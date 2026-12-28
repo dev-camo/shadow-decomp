@@ -14,7 +14,9 @@ class CameraMode;
 } // namespace System
 } // namespace SonicteamUSA
 
-struct UnkSetCameraData_801C7D58;
+namespace PJSCamera {
+struct SetCameraData;
+}
 
 /* Addresses in this header are USA (GUPE8P) ones. */
 
@@ -38,7 +40,7 @@ class UnkCameraSources_801C9200 {
      * (CameraRequest::Flag). */
     u32 GetFlags() const;
     /* 0x801C8D64 (name inferred): the parameter block of the active source; for a set-data entry,
-     * the entry's m_cameraParams. */
+     * the entry's m_adjustParams. */
     const SonicteamUSA::System::Camera::CameraAdjustParam *GetParams() const;
     /* 0x801C8D94: the word of the active source: field_0x2C, the set-data entry's m_adjustId or
      * field_0xC. */
@@ -79,14 +81,14 @@ class UnkCameraSources_801C9200 {
      * CreateCameraMode's arg2 (name inferred). data points to const: the original loads the entry's
      * m_mode before computing the other two arguments; with a pointer to a non-const entry the
      * compiler places that load after them. */
-    void SetData(const UnkSetCameraData_801C7D58 *data, int index);
+    void SetData(const PJSCamera::SetCameraData *data, int index);
 
     /* The entry of the set-data source.
      * Matching workaround: the accessor and its name are inferred; no release has a copy. The stage
      * camera manager's UpdateSlot keeps the entry in r30 (USA (GUPE8P) 0x801CACC4), and with a
      * direct read of m_data the compiler keeps it in r29. Revisit if a copy is found or a direct
      * read gives r30. */
-    const UnkSetCameraData_801C7D58 *GetData() const {
+    const PJSCamera::SetCameraData *GetData() const {
         return m_data;
     }
 
@@ -97,7 +99,7 @@ class UnkCameraSources_801C9200 {
     /* 0x10 */ const SonicteamUSA::System::Camera::CameraAdjustParam *m_defaultParams;
     /* 0x14 */ u32 m_defaultFlags;
     /* 0x18 */ boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> m_dataMode;
-    /* 0x20 */ const UnkSetCameraData_801C7D58 *m_data;
+    /* 0x20 */ const PJSCamera::SetCameraData *m_data;
     /* 0x24 */ boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> m_externalMode;
     /* 0x2C */ int field_0x2C;
     /* The copy that SetExternal allocates; ClearExternal and Clear free it. */

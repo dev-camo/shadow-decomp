@@ -7,6 +7,7 @@
 #include "Game/CameraMode.h"
 #include "Game/SetCameraData.h"
 
+using PJSCamera::SetCameraData;
 using SonicteamUSA::System::Camera::CameraAdjustParam;
 using SonicteamUSA::System::Camera::CameraMode;
 using SonicteamUSA::System::Camera::CreateCameraMode;
@@ -27,7 +28,7 @@ UnkCameraSources_801C9200::~UnkCameraSources_801C9200() {
     ReleaseCameraMode(m_defaultMode);
 }
 
-void UnkCameraSources_801C9200::SetData(const UnkSetCameraData_801C7D58 *data, int index) {
+void UnkCameraSources_801C9200::SetData(const SetCameraData *data, int index) {
     m_dataMode = CreateCameraMode(data->m_mode, &data->m_modeParams, index);
     m_data = data;
     if (m_state == 0) {
@@ -125,7 +126,7 @@ const CameraAdjustParam *UnkCameraSources_801C9200::GetParams() const {
         return m_externalParams;
     }
     if (m_state == 1) {
-        return &m_data->m_cameraParams;
+        return &m_data->m_adjustParams;
     }
     return m_defaultParams;
 }

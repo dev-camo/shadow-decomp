@@ -9,7 +9,7 @@
  *
  * The name BitSet32 comes from the camera editor in the Xbox releases. Its class
  * PJSCamera::EditBitSet32 edits the BitSet32 of a camera's set data
- * (UnkSetCameraData_801C7D58::m_setFlag, at 0x16AC72 in the North American release), and
+ * (PJSCamera::SetCameraData::m_setFlag, at 0x16AC72 in the North American release), and
  * PJSCamera::EditBitUint32 edits the word m_modeFlag, a plain u32 (0x16AB87). BitArray and the
  * names of the members are inferred, and so is the meaning of the array's parameter.
  *

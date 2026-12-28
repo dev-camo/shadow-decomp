@@ -7,7 +7,9 @@
 #include "layout_check.h"
 #include <vector>
 
+namespace PJSCamera {
 class SetCameraDataManager;
+}
 
 namespace PJSCamera {
 class StageCameraManager;
@@ -44,7 +46,7 @@ class UnkFollowerManager_80099954 {
     void fn_801CF04C(u32 index);
 
     /* 0x00 */ int m_count;
-    /* 0x04 */ SetCameraDataManager *m_setData;
+    /* 0x04 */ PJSCamera::SetCameraDataManager *m_setData;
     /* 0x08 */ std::vector<PJSCamera::StageCameraManager *> m_managers;
 };
 CHECK_SIZEOF(UnkFollowerManager_80099954, 0x14);
