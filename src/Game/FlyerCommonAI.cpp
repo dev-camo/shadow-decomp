@@ -45,7 +45,7 @@ void EnemyAIState_FlyerCommonAI_WaitFloating::Enter() {
     m_ai->field_0x78 = 1;
     m_ai->field_0x7C = 0.0f;
     m_ai->field_0x80.Clear();
-    fn_8019B0F8(m_ai->m_enemy, &m_ai->m_enemy->field_0x60);
+    fn_8019B0F8(m_ai->m_enemy, &m_ai->m_enemy->GetHomeRotation());
 }
 
 void EnemyAIState_FlyerCommonAI_WaitFloating::Update() {
@@ -56,7 +56,7 @@ void EnemyAIState_FlyerCommonAI_WaitFloating::Update() {
             return;
         }
     } else {
-        Vector3 direction = RotateY(Vector3(0.0f, 0.0f, -1.0f), fn_80183EAC(m_ai->m_enemy)->y);
+        Vector3 direction = RotateY(Vector3(0.0f, 0.0f, -1.0f), m_ai->m_enemy->GetHomeRotation().y);
         m_ai->field_0x60.fn_8019F2E0(&direction);
     }
 
@@ -74,19 +74,19 @@ void EnemyAIState_FlyerCommonAI_WaitFloating::Update() {
             }
         }
 
-        Vector3 offset = m_ai->m_enemy->field_0x48 - *fn_8017C690(m_ai->m_enemy);
+        Vector3 offset = m_ai->m_enemy->GetHomePosition() - *fn_8017C690(m_ai->m_enemy);
         float width = m_ai->field_0x74->GetFloatWidth();
         float wave = std::sin(0.5f * m_ai->field_0x7C * g_pi / width);
         float swing = wave * width;
         switch (m_ai->field_0x74->field_0x2D8) {
         case 0:
-            offset -= RotateY(Vector3(swing, 0.0f, 0.0f), fn_80183EAC(m_ai->m_enemy)->y);
+            offset -= RotateY(Vector3(swing, 0.0f, 0.0f), m_ai->m_enemy->GetHomeRotation().y);
             break;
         case 1:
             offset.y += swing;
             break;
         case 2:
-            offset += RotateY(Vector3(swing, 0.0f, 0.0f), fn_80183EAC(m_ai->m_enemy)->y);
+            offset += RotateY(Vector3(swing, 0.0f, 0.0f), m_ai->m_enemy->GetHomeRotation().y);
             break;
         case 3:
             offset.y -= swing;

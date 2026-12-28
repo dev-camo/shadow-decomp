@@ -1,25 +1,20 @@
-/* Two SoldierCommonBase members and an Enemy accessor; original filename unknown. The functions
- * are defined in reverse address order: the compiler emits functions in reverse definition
- * order. */
+/* SoldierCommonBase sets up the waiting points here. The file name is unknown.
+ * Definitions are in reverse order because the compiler emits the last one first. */
 #include "Game/SoldierCommonBase.h"
 #include "Game/GunSoldierStateData.h"
 #include "Game/Random.h"
 #include "Game/SharedConstants.h"
 #include "Game/Geometry.h"
 
-Vector3 *fn_80198BD8(Enemy *enemy) {
-    return &enemy->field_0x48;
-}
-
 /* Sets record 3's vector to a random x between -field_0x284 and field_0x284, turned about the y
- * axis by a random angle between 0 and pi, plus field_0x48 (behaviour inferred from the callees). */
+ * axis by a random angle between 0 and pi, plus the home position (inferred). */
 void SoldierCommonBase::fn_80198B5C() {
     Vector3 &offset = field_0x288[3].field_0x0;
     offset.x = RandomRange(-field_0x284, field_0x284);
     offset.y = 0.0f;
     offset.z = 0.0f;
     offset = RotateY(offset, RandomRange(0.0f, g_pi));
-    offset += *fn_80198BD8(this);
+    offset += GetHomePosition();
 }
 
 /* Sets up field_0x270-field_0x27C and the records at field_0x288 from the parameters and

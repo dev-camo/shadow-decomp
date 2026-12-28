@@ -450,7 +450,7 @@ void EnemyAIState_BkSoldierAI_AttackVacuum::Exit() {
 
 void EnemyAIState_BkSoldierAI_GoHome::Enter() {
     m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017EE98(), true);
-    m_ai->m_enemy->fn_8017DE10(m_ai->m_enemy->field_0x48);
+    m_ai->m_enemy->fn_8017DE10(m_ai->m_enemy->GetHomePosition());
 }
 
 void EnemyAIState_BkSoldierAI_GoHome::Update() {
@@ -470,7 +470,7 @@ void EnemyAIState_BkSoldierAI_GoHome::Exit() {}
 
 void EnemyAIState_BkSoldierAI_AppearHome::Enter() {
     m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017EE98(), true);
-    m_ai->m_enemy->fn_8017DE10(m_ai->m_enemy->field_0x48);
+    m_ai->m_enemy->fn_8017DE10(m_ai->m_enemy->GetHomePosition());
 }
 
 void EnemyAIState_BkSoldierAI_AppearHome::Update() {

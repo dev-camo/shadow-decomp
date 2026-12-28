@@ -118,7 +118,7 @@ extern "C" void fn_8019B000(const Enemy *enemy, Vector3 *out, float range) {
         maxRange = range;
     }
     Vector3 offset(0.0f, 0.0f, RandomRange(0.0f, maxRange));
-    *out = enemy->field_0x48;
+    *out = enemy->GetHomePosition();
     *out += RotateY(offset, RandomRange(0.0f, ToRadians(360.0f)));
 }
 
@@ -197,12 +197,12 @@ extern "C" Vector3 fn_8019AADC(Enemy *enemy, const Vector3 *center, float range)
     float angle = RandomRange(0.0f, DegreesToRadians(360.0f));
     offset = *center + RotateY(offset, angle);
     if (!enemy->m_boundary.IsInMoveRange(offset)) {
-        Vector3 diff = offset - enemy->field_0x48;
+        Vector3 diff = offset - enemy->GetHomePosition();
         diff.y = 0.0f;
         diff.Normalize();
         diff *= enemy->GetMoveRange() - 1.0f;
-        offset.x = diff.x + enemy->field_0x48.x;
-        offset.z = diff.z + enemy->field_0x48.z;
+        offset.x = diff.x + enemy->GetHomePosition().x;
+        offset.z = diff.z + enemy->GetHomePosition().z;
     }
     return offset;
 }

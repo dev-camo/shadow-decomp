@@ -97,13 +97,7 @@ const Unk801A35ACEntry s_chibiModelParts[3] = {
 BkChibiChaos::BkChibiChaos(BkChaos *owner) : m_owner(owner), m_flags(0) {
     m_charInfo = CreateEnemyCharInfo(CharInfo::ID_BK_CHAOS);
     m_charInfo->fn_8019FD64(CharCommandHandler(boost::bind(&BkChibiChaos::OnCommand, this, _1)));
-    /* Matching workaround: using .get()-> loads m_owner before m_charInfo for the
-     * Vector3::operator= call, matching the original order. Measured ordinary forms
-     * (m_charInfo->m_position, const Vector3 &pos, const Vector3 *pos,
-     * BkChaos *parent = m_owner, Vector3 pos, and owner->Enemy::field_0x48) all load
-     * m_charInfo first or copy through a temporary. Revisit if boost::shared_ptr::operator-> or an
-     * original position accessor produces that load order directly. */
-    m_charInfo.get()->m_position = m_owner->Enemy::field_0x48;
+    m_charInfo->m_position = m_owner->GetHomePosition();
     m_model = EnemyRender::Create(RESOURCE_BK_CHAOS, Unk801A35ACDescriptor(s_chibiModelParts, 3));
     if (m_model) {
         m_model->SetModelPose(m_charInfo->m_position, m_charInfo->m_rotation);
@@ -154,15 +148,15 @@ BkChibiChaos::~BkChibiChaos() {
 Vector3 BkChibiChaos::GetRandomPosition() {
     Vector3 position(RandomRange(10.0f, m_owner->GetMoveRange()), 0.0f, 0.0f);
     position = RotateY(position, RandomRange(0.0f, 2.0f * g_pi));
-    position.x += m_owner->Enemy::field_0x48.x;
+    position.x += m_owner->GetHomePosition().x;
     position.y = RandomRange(m_owner->m_moveHeightMin, m_owner->m_moveHeightMax);
-    position.z += m_owner->Enemy::field_0x48.z;
+    position.z += m_owner->GetHomePosition().z;
     return position;
 }
 
 void BkChibiChaos::PlaceAtRandomPosition() {
     m_charInfo->m_position = GetRandomPosition();
-    Angle2 angles = ForwardToAngles(m_charInfo->m_position - *fn_80198BD8(m_owner));
+    Angle2 angles = ForwardToAngles(m_charInfo->m_position - m_owner->GetHomePosition());
     m_charInfo->m_rotation.x = angles.x;
     m_charInfo->m_rotation.y = angles.y;
 }
@@ -188,7 +182,7 @@ void BkChibiChaos::Update(float dt) {
         m_destination = RotateY(m_destination, RandomRange(-turn, turn));
         m_destination.y = 0.8f * m_destination.y +
                           0.2f * RandomRange(m_owner->m_moveHeightMin, m_owner->m_moveHeightMax);
-        Vector3 target(m_owner->Enemy::field_0x48);
+        Vector3 target(m_owner->GetHomePosition());
         target.x += m_destination.x;
         target.y = m_destination.y;
         target.z += m_destination.z;
@@ -211,11 +205,11 @@ void BkChibiChaos::Update(float dt) {
         Angle2 angles = ForwardToAngles(m_charInfo->m_velocity);
         m_charInfo->m_rotation.x = LerpAngle(m_charInfo->m_rotation.x, angles.x, 0.1f);
         m_charInfo->m_rotation.y = LerpAngle(m_charInfo->m_rotation.y, angles.y, 0.1f);
-        Vector3 fromOwner(m_charInfo->m_position - m_owner->Enemy::field_0x48);
+        Vector3 fromOwner(m_charInfo->m_position - m_owner->GetHomePosition());
         fromOwner.y = 0.0f;
         if (fromOwner.Length() > m_owner->GetMoveRange()) {
             Vector3 position(fromOwner.Normalized() * m_owner->GetMoveRange() +
-                             m_owner->Enemy::field_0x48);
+                             m_owner->GetHomePosition());
             m_charInfo->m_position.x = position.x;
             m_charInfo->m_position.z = position.z;
         }

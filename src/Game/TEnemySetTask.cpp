@@ -27,18 +27,6 @@ void TEnemySetBase::fn_8019B360(SetAdapter *owner) {
     fn_801A724C(owner);
 }
 
-extern "C" {
-/* Stores pos at enemy->field_0x48 (unchecked non-null enemy). */
-void fn_801A735C(Enemy *enemy, const Vector3 &pos) {
-    enemy->field_0x48 = pos;
-}
-
-/* Stores rot at enemy->field_0x60 (unchecked non-null enemy). */
-void fn_801A7340(Enemy *enemy, const Angle3 &rot) {
-    enemy->field_0x60 = rot;
-}
-}
-
 /* Initializes enemy position, rotation, and boundary from owner (requires non-null owner,
  * m_enemy, and owner->GetParamBlock()). */
 void TEnemySetBase::fn_801A724C(SetAdapter *owner) {
@@ -49,8 +37,8 @@ void TEnemySetBase::fn_801A724C(SetAdapter *owner) {
     rot.x = NormalizeAngle(rot.x);
     rot.y = NormalizeAngle(rot.y);
     rot.z = NormalizeAngle(rot.z);
-    fn_801A735C(m_enemy, pos);
-    fn_801A7340(m_enemy, rot);
+    m_enemy->SetHomePosition(pos);
+    m_enemy->SetHomeRotation(rot);
     *fn_8017C690(m_enemy) = pos;
     *fn_8017C684(m_enemy) = rot;
     const EnemySetDataCommon *data =

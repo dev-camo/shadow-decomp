@@ -215,7 +215,7 @@ void EnemyAIState_GunBigfootAI_WaitHovering::Enter() {
 void EnemyAIState_GunBigfootAI_WaitHovering::Update() {
     switch (m_ai->field_0x24) {
     case 0: {
-        fn_8019B0F8(m_ai->m_enemy, &m_ai->m_enemy->field_0x60);
+        fn_8019B0F8(m_ai->m_enemy, &m_ai->m_enemy->GetHomeRotation());
         m_ai->m_enemy->fn_8019ABF4();
         float amplitude = m_ai->m_bigfoot->m_setData.offsetY;
         if (amplitude > 0.1f) {
@@ -233,9 +233,9 @@ void EnemyAIState_GunBigfootAI_WaitHovering::Update() {
                     m_ai->m_hoverSwingDir = true;
                 }
             }
-            Vector3 offset = m_ai->m_enemy->field_0x48 - *fn_8017C690(m_ai->m_enemy);
+            Vector3 offset = m_ai->m_enemy->GetHomePosition() - *fn_8017C690(m_ai->m_enemy);
             float sway = amplitude * std::sin(0.5f * m_ai->m_hoverSwingOffset * g_pi / amplitude);
-            offset -= RotateY(Vector3(sway, 0.0f, 0.0f), fn_80183EAC(m_ai->m_enemy)->y);
+            offset -= RotateY(Vector3(sway, 0.0f, 0.0f), m_ai->m_enemy->GetHomeRotation().y);
             if (offset.Length() > 2.0f * step) {
                 offset.Normalize();
                 offset *= step;
@@ -284,7 +284,7 @@ void EnemyAIState_GunBigfootAI_WaitActAttack::Update() {
         break;
     case 1:
         if (m_ai->m_enemy->fn_8019AD0C()) {
-            fn_8019B0F8(m_ai->m_enemy, &m_ai->m_enemy->field_0x60);
+            fn_8019B0F8(m_ai->m_enemy, &m_ai->m_enemy->GetHomeRotation());
             m_ai->field_0x24++;
         }
         break;

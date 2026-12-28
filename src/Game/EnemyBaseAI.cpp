@@ -757,7 +757,7 @@ void EnemyAIState_EnemyBaseAI_Guard::Update() {
 void EnemyAIState_EnemyBaseAI_Guard::Exit() {}
 
 void EnemyAIState_EnemyBaseAI_Wait::Enter() {
-    m_ai->m_enemy->fn_8017DE10(m_ai->m_enemy->field_0x48);
+    m_ai->m_enemy->fn_8017DE10(m_ai->m_enemy->GetHomePosition());
     Vector3 offset(m_ai->m_enemy->field_0x6C - *fn_8017C690(m_ai->m_enemy));
     offset.y = 0.0f;
     if (fn_8019B298(m_ai->m_enemy, &m_ai->m_enemy->field_0x6C) < 10.0f &&
@@ -778,7 +778,7 @@ void EnemyAIState_EnemyBaseAI_Wait::Update() {
     switch (m_ai->field_0x24) {
     case 0:
         if (m_ai->m_enemy->fn_8019AD0C()) {
-            fn_8019B0F8(m_ai->m_enemy, &m_ai->m_enemy->field_0x60);
+            fn_8019B0F8(m_ai->m_enemy, &m_ai->m_enemy->GetHomeRotation());
             m_ai->field_0x24++;
         }
         break;
@@ -809,7 +809,7 @@ void UnkEnemyAIState_8019BC58::Update() {
 
 void EnemyAIState_EnemyBaseAI_GoHome::Enter() {
     m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017EE98(), true);
-    m_ai->m_enemy->fn_8017DE10(m_ai->m_enemy->field_0x48);
+    m_ai->m_enemy->fn_8017DE10(m_ai->m_enemy->GetHomePosition());
 }
 
 void EnemyAIState_EnemyBaseAI_GoHome::Update() {

@@ -140,7 +140,7 @@ void EnemyAIState_BkWingSmallAI_Attack::Update() {
                 m_ai->field_0x8C->fn_80193434(&position);
                 m_ai->m_enemy->fn_8017DE10(position);
             } else {
-                m_ai->m_enemy->fn_8017DE10(m_ai->m_enemy->field_0x48);
+                m_ai->m_enemy->fn_8017DE10(m_ai->m_enemy->GetHomePosition());
             }
             m_ai->field_0x24++;
         }

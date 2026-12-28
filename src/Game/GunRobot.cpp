@@ -184,7 +184,7 @@ void GunRobot::fn_8019B35C(SetAdapter *owner) {
 /* The point of patrol index: the start position, the start moved by Pos1 or Pos2, or (3) a
  * random point within Pos1's ActionTime of the start. */
 Vector3 GunRobot::GetWaitActPosition(WaitActPointIndex index) const {
-    Vector3 position(field_0x48);
+    Vector3 position(GetHomePosition());
     switch (index) {
     case WAIT_ACT_POS0:
         break;

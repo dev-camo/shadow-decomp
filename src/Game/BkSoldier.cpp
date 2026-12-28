@@ -161,8 +161,8 @@ inline Enemy::Enemy(UnkEnemyKind kind)
     m_charInfo = CreateEnemyCharInfo(m_charInfoId);
     m_charInfo->SetName(fn_8019A8F4(kind));
     field_0x38 = m_charInfo;
-    field_0x48.Clear();
-    field_0x60.Clear();
+    m_homePosition.Clear();
+    m_homeRotation.Clear();
     field_0x54.Clear();
     field_0x6C.Clear();
     field_0x84.Clear();
@@ -390,7 +390,7 @@ void BkSoldierBase::fn_8019B360(SetAdapter *owner) {
     if (m_setData.pos2WaitType > 2) {
         m_setData.pos2WaitType = 2;
     }
-    fn_801989D4(m_setData, m_enemy->field_0x48);
+    fn_801989D4(m_setData, m_enemy->GetHomePosition());
     if (field_0x274 == 4 || field_0x274 == 5) {
         fn_8017C690(this)->x += m_setData.pos1X;
         fn_8017C690(this)->y += m_setData.pos1WaitSec;
