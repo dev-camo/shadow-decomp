@@ -40,14 +40,12 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
 class ThreatObjHolder;
 
-/* One model that a ThreatObj can use (name inferred). The first word is the second argument of the
- * model's RequestMotion when the object becomes active; the second word is that argument once
- * stMtnControlWorkFlag(motion, 0, 3, ST_MTN_FLAG_CTRL_READ) is set (inferred: the motion has
- * finished), or -1 to pause the motion instead. The file is the break model file (from its name)
- * whose clump SetEffectCrash3D_R breaks into pieces when the object breaks. */
+/* One model that a ThreatObj can use (name inferred). The motions are numbers in the model's motion
+ * pack. The file is the break model file (from its name) whose clump SetEffectCrash3D_R breaks into
+ * pieces when the object breaks. */
 struct ThreatObjModel {
-    /* 0x0 */ int field_0x0;
-    /* 0x4 */ int field_0x4;
+    /* 0x0 */ int appearMotion; /* the first motion, played when the object appears */
+    /* 0x4 */ int nextMotion;   /* follows when that one has ended; -1 to pause it there */
     /* 0x8 */ const char *breakFile;
 };
 CHECK_SIZEOF(ThreatObjModel, 0xC);
@@ -68,10 +66,20 @@ struct ThreatObjParams {
 CHECK_SIZEOF(ThreatObjParams, 0x8);
 
 /* ThreatObj (class name from the RTTI name strings of its boost::bind callback): the breakable
- * model. It starts idle, becomes active when the character that PlayerManager::GetPlayer returns
+ * model. It waits hidden, becomes active when the character that PlayerManager::GetPlayer returns
  * comes within the holder's radius, and is finished once an attack has broken it. */
 class ThreatObj {
   public:
+    /* The values of m_state (names inferred). */
+    enum State {
+        STATE_WAITING = 0, /* hidden, until the character is in range */
+        STATE_ACTIVE = 1,
+        STATE_BROKEN = 2 /* the holder releases the object at its next update */
+    };
+
+    /* The numbers of the sounds in THREATOBJ.BIN, with their names in that file. */
+    enum Sound { SOUND_APPEAR = 0, SOUND_BREAK = 1, SOUND_INTERVAL = 2 };
+
     ThreatObj(ThreatObjHolder *holder, SetAdapter *owner);
     ~ThreatObj();
 
@@ -93,10 +101,10 @@ class ThreatObj {
     /* 0x04 */ const ThreatObjModel *m_modelEntry;
     /* 0x08 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x10 */ boost::shared_ptr<GadgetModelInfo> m_model;
-    /* 0x18 */ int m_state; /* 0 idle, 1 active, 2 broken (inferred) */
+    /* 0x18 */ State m_state;
     /* 0x1C */ float m_health;
-    /* 0x20 */ int m_recordValue;   /* word 0x8 of THREATOBJ.BIN's record with id 2, or -1 */
-    /* 0x24 */ float m_repeatTimer; /* time left until the next AudioManager::Play call */
+    /* 0x20 */ int m_intervalSoundId; /* the id of SOUND_INTERVAL, or -1 without one */
+    /* 0x24 */ float m_intervalTimer; /* the seconds left until it plays again */
 };
 CHECK_SIZEOF(ThreatObj, 0x28);
 
@@ -156,9 +164,9 @@ static const ThreatObjModelTable s_modelTables[] = {
 static unsigned s_maxModelCount = Max(kModelCountA, kModelCountB);
 
 ThreatObj::ThreatObj(ThreatObjHolder *holder, SetAdapter *owner) : m_holder(holder) {
-    m_state = 0;
+    m_state = STATE_WAITING;
     m_health = 2.0f;
-    m_recordValue = -1;
+    m_intervalSoundId = -1;
     m_modelEntry = &ThreatObjHolder::s_modelTable->models[m_holder->GetParams()->modelType];
     m_charInfo = CreateGadgetCharInfo(CharInfo::ID_THREAT_OBJ_HOLDER, CharInfo::CATEGORY_GADGET);
     m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "THREATOBJ.BIN");
@@ -168,11 +176,11 @@ ThreatObj::ThreatObj(ThreatObjHolder *holder, SetAdapter *owner) : m_holder(hold
     GadgetBuilder::SoundInfo *soundInfo = GadgetBuilder::FindSoundInfo(
         static_cast<GadgetBuilder::GadgetData *>(
             ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, "THREATOBJ.BIN")),
-        2);
+        SOUND_INTERVAL);
 
     if (soundInfo != 0) {
-        m_recordValue = soundInfo->soundId;
-        m_repeatTimer = RandomRange(2.5f, 3.0f);
+        m_intervalSoundId = soundInfo->soundId;
+        m_intervalTimer = RandomRange(2.5f, 3.0f);
     }
 
     CopyFromOwner(owner);
@@ -183,12 +191,12 @@ ThreatObj::~ThreatObj() {}
 
 void ThreatObj::Update(float dt) {
     switch (m_state) {
-    case 0:
+    case STATE_WAITING:
         if (IsCharacterInRange()) {
             m_model->Show();
             m_model->SetupMotion(m_holder->GetParams()->modelType);
             m_model->EnableMotionYMove();
-            m_model->RequestMotion(m_holder->GetParams()->modelType, m_modelEntry->field_0x0);
+            m_model->RequestMotion(m_holder->GetParams()->modelType, m_modelEntry->appearMotion);
             m_model->EnableCollisionSetting(m_holder->GetParams()->modelType, m_charInfo);
 
             {
@@ -203,12 +211,12 @@ void ThreatObj::Update(float dt) {
                 }
             }
 
-            m_state = 1;
+            m_state = STATE_ACTIVE;
 
             GadgetBuilder::SoundInfo *soundInfo = GadgetBuilder::FindSoundInfo(
                 static_cast<GadgetBuilder::GadgetData *>(
                     ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, "THREATOBJ.BIN")),
-                0);
+                SOUND_APPEAR);
 
             if (soundInfo != 0) {
                 AudioManager::Instance()->Play(soundInfo->soundId, &m_charInfo->m_position, 0,
@@ -217,28 +225,28 @@ void ThreatObj::Update(float dt) {
         }
         break;
 
-    case 1: {
+    case STATE_ACTIVE: {
         boost::shared_ptr<_stMtnPlayWork> motion =
             m_model->GetMotionPlayWork(m_holder->GetParams()->modelType).lock();
 
         if (motion.get() != 0) {
             if (stMtnControlWorkFlag(motion.get(), 0, 3, ST_MTN_FLAG_CTRL_READ)) {
-                if (m_modelEntry->field_0x4 != -1) {
+                if (m_modelEntry->nextMotion != -1) {
                     m_model->RequestMotion(m_holder->GetParams()->modelType,
-                                           m_modelEntry->field_0x4);
+                                           m_modelEntry->nextMotion);
                 } else {
                     m_model->PauseMotion(m_holder->GetParams()->modelType);
                 }
             }
         }
 
-        if (m_recordValue != -1) {
-            m_repeatTimer -= dt;
+        if (m_intervalSoundId != -1) {
+            m_intervalTimer -= dt;
 
-            if (m_repeatTimer < 0.0f) {
-                AudioManager::Instance()->Play(m_recordValue, &m_charInfo->m_position, 0,
+            if (m_intervalTimer < 0.0f) {
+                AudioManager::Instance()->Play(m_intervalSoundId, &m_charInfo->m_position, 0,
                                                SE_OPTION_POSITION);
-                m_repeatTimer = RandomRange(2.5f, 3.0f);
+                m_intervalTimer = RandomRange(2.5f, 3.0f);
             }
         }
         break;
@@ -288,7 +296,7 @@ bool ThreatObj::IsCharacterInRange() {
 }
 
 void ThreatObj::OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
-    if (m_state == 1) {
+    if (m_state == STATE_ACTIVE) {
         m_health -= param.m_damage;
 
         if (m_health < 0.0f || IsZero(m_health)) {
@@ -315,14 +323,14 @@ void ThreatObj::OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &
             GadgetBuilder::SoundInfo *soundInfo = GadgetBuilder::FindSoundInfo(
                 static_cast<GadgetBuilder::GadgetData *>(
                     ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, "THREATOBJ.BIN")),
-                1);
+                SOUND_BREAK);
 
             if (soundInfo != 0) {
                 AudioManager::Instance()->Play(soundInfo->soundId, &m_charInfo->m_position, 0,
                                                SE_OPTION_POSITION);
             }
 
-            m_state = 2;
+            m_state = STATE_BROKEN;
         } else {
             param.m_result = ATTACK_RESULT_DAMAGED;
         }
@@ -360,7 +368,7 @@ void ThreatObjHolder::Create(SetAdapter *owner) {
 
 void ThreatObjHolder::UpdateBody(float dt) {
     if (m_threatObj.get() != 0) {
-        if (m_threatObj->m_state == 2) {
+        if (m_threatObj->m_state == ThreatObj::STATE_BROKEN) {
             m_threatObj.reset();
             m_owner->Deactivate();
             Finish();

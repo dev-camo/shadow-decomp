@@ -47,7 +47,7 @@ BreakObj::BreakObj(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
         }
     }
 
-    m_state = STATE_RESET;
+    m_state = STATE_START;
     ReadOwner(m_owner);
     UpdateModelMatrix();
 }
@@ -65,7 +65,7 @@ void BreakObj::UpdateBody(float dt) {
     }
 
     switch (m_state) {
-    case STATE_RESET:
+    case STATE_START:
         m_state = STATE_WAITING;
         break;
     case STATE_WAITING:
@@ -136,10 +136,10 @@ void BreakObj::OnDamage(AttackCallbackParam &param) {
 
             if (boost::shared_ptr<CharInfo> attacker = attack->m_owner.lock()) {
                 switch (m_kind) {
-                case 0:
+                case KIND_GUN:
                     AddScore(attacker, SCORE_BREAK_OBJ_GUN);
                     break;
-                case 1:
+                case KIND_BK:
                     AddScore(attacker, SCORE_BREAK_OBJ_BK);
                     break;
                 }

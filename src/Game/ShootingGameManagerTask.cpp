@@ -13,14 +13,16 @@
 #include "Game/TaskManager.h"
 #include "boost/shared_ptr.hpp"
 
+using ShootingGame::GameEntry;
+using ShootingGame::GameTable;
 using ShootingGame::ManagerTask;
 
-UnkShootingGameTable_8013D818::UnkShootingGameTable_8013D818() {
+GameTable::GameTable() {
     Clear();
 }
 
-void UnkShootingGameTable_8013D818::AddCount(int id, int delta) {
-    if (id >= 0 && id < kShootingGameEntryCount) {
+void GameTable::AddCount(int id, int delta) {
+    if (id >= 0 && id < kGameEntryCount) {
         m_entries[id].m_count += delta;
 
         if (delta <= 0) {
@@ -29,28 +31,28 @@ void UnkShootingGameTable_8013D818::AddCount(int id, int delta) {
     }
 }
 
-s32 UnkShootingGameTable_8013D818::GetCount(int id) const {
-    if (id >= 0 && id < kShootingGameEntryCount) {
+s32 GameTable::GetCount(int id) const {
+    if (id >= 0 && id < kGameEntryCount) {
         return m_entries[id].m_count;
     }
 
     return 0;
 }
 
-void UnkShootingGameTable_8013D818::Start(int id) {
-    if (id >= 0 && id < kShootingGameEntryCount) {
+void GameTable::Start(int id) {
+    if (id >= 0 && id < kGameEntryCount) {
         m_entries[id].m_count = 0;
-        m_entries[id].m_state = kShootingGameStarted;
+        m_entries[id].m_state = GameEntry::STATE_STARTED;
         m_entries[id].m_flags.Clear();
         AudioManager::Instance()->Play(0x7436, 0, 0);
     }
 }
 
-void UnkShootingGameTable_8013D818::Finish(int id, boost::weak_ptr<CharInfo> player) {
-    if (id >= 0 && id < kShootingGameEntryCount) {
-        m_entries[id].m_state = kShootingGameFinished;
+void GameTable::Finish(int id, boost::weak_ptr<CharInfo> player) {
+    if (id >= 0 && id < kGameEntryCount) {
+        m_entries[id].m_state = GameEntry::STATE_FINISHED;
 
-        if (!m_entries[id].m_flags.Test(0)) {
+        if (!m_entries[id].m_flags.Test(GameEntry::FLAG_FINISHED)) {
             if (!player.expired()) {
                 if (boost::shared_ptr<CharInfo> character = player.lock()) {
                     int count = m_entries[id].m_count;
@@ -81,35 +83,35 @@ void UnkShootingGameTable_8013D818::Finish(int id, boost::weak_ptr<CharInfo> pla
                 }
             }
 
-            m_entries[id].m_flags.Set(0);
+            m_entries[id].m_flags.Set(GameEntry::FLAG_FINISHED);
         }
     }
 }
 
-void UnkShootingGameTable_8013D818::Reset(int id) {
-    if (id >= 0 && id < kShootingGameEntryCount) {
+void GameTable::Reset(int id) {
+    if (id >= 0 && id < kGameEntryCount) {
         m_entries[id].m_count = 0;
-        m_entries[id].m_state = kShootingGameReset;
+        m_entries[id].m_state = GameEntry::STATE_RESET;
         m_entries[id].m_flags.Clear();
     }
 }
 
-void UnkShootingGameTable_8013D818::SetFlag(int id) {
-    if (id >= 0 && id < kShootingGameEntryCount) {
-        m_entries[id].m_flags.Set(1);
+void GameTable::SetHitMotionEnded(int id) {
+    if (id >= 0 && id < kGameEntryCount) {
+        m_entries[id].m_flags.Set(GameEntry::FLAG_HIT_MOTION_ENDED);
     }
 }
 
-bool UnkShootingGameTable_8013D818::TestFlag(int id) const {
-    if (id >= 0 && id < kShootingGameEntryCount) {
-        return m_entries[id].m_flags.Test(1);
+bool GameTable::HasHitMotionEnded(int id) const {
+    if (id >= 0 && id < kGameEntryCount) {
+        return m_entries[id].m_flags.Test(GameEntry::FLAG_HIT_MOTION_ENDED);
     }
 
     return false;
 }
 
-void UnkShootingGameTable_8013D818::SetRange(int id, MotionRange *range) {
-    if (id >= 0 && id < kShootingGameEntryCount) {
+void GameTable::SetRange(int id, MotionRange *range) {
+    if (id >= 0 && id < kGameEntryCount) {
         m_entries[id].m_startFrame = range->startFrame;
         m_entries[id].m_endFrame = range->endFrame;
         m_entries[id].m_currentFrame = range->currentFrame;
@@ -117,19 +119,19 @@ void UnkShootingGameTable_8013D818::SetRange(int id, MotionRange *range) {
     }
 }
 
-float UnkShootingGameTable_8013D818::GetCurrentFrame(int id) const {
-    if (id >= 0 && id < kShootingGameEntryCount) {
+float GameTable::GetCurrentFrame(int id) const {
+    if (id >= 0 && id < kGameEntryCount) {
         return m_entries[id].m_currentFrame;
     }
 
     return 0.0f;
 }
 
-UnkShootingGameTable_8013D818 *ManagerTask::s_table;
+GameTable *ManagerTask::s_table;
 ManagerTask *ManagerTask::s_instance;
 
 void ManagerTask::Init() {
-    s_table = new UnkShootingGameTable_8013D818;
+    s_table = new GameTable;
     s_instance = Create();
 }
 

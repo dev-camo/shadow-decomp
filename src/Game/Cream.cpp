@@ -48,22 +48,43 @@ static const float s_object2Height = MetersToUnits(0.8f);
 static const float s_object2FarDistance = MetersToUnits(8.0f);
 
 /* The state that the owner remembers between the creations of a Cream (class name from RTTI,
- * derived from SetAdapterState): bit 0 of the flags is set once the Cream has been touched, bit 1
- * once it has been attacked (behaviour inferred). */
+ * derived from SetAdapterState). */
 class CreamSetState : public SetAdapterState {
   public:
+    /* Flag bits (names inferred). */
+    enum Flag { FLAG_TOUCHED = 0, FLAG_ATTACKED = 1 };
+
     CreamSetState() {
         m_flags.Clear();
     }
 
     virtual ~CreamSetState() {}
 
-    /* 0x04 */ BitSet32 m_flags;
+    /* 0x04 */ BitSet32 m_flags; /* Flag bits */
 };
 CHECK_SIZEOF(CreamSetState, 0x8);
 
 class Cream : public Gadget {
   public:
+    /* The values of m_state, named after the motions of CREAM.MTP that they show (names
+     * inferred). */
+    enum State {
+        STATE_CROUCHING = 0, /* until the first touch of a player's character */
+        STATE_THANKING = 1,  /* until the motion ends */
+        STATE_BEGGING = 2,
+        STATE_DAMAGED = 3, /* attacked; until the motion ends */
+        STATE_CRYING = 4
+    };
+
+    /* The numbers of the motions of CREAM.MTP, with their names in that file. */
+    enum Motion {
+        MOTION_BEG = 1,
+        MOTION_CROUCH = 2,
+        MOTION_CRY = 3,
+        MOTION_DAMAGE = 4,
+        MOTION_THANK = 5
+    };
+
     Cream(Task *parent, SetAdapter *owner);
     virtual ~Cream();
     virtual void UpdateBody(float dt);
@@ -78,7 +99,7 @@ class Cream : public Gadget {
     /* Places the model at the Cream's position, the probe and the object at 0x44 at the character
      * info, and the second object s_object2Height above the character info (name inferred). */
     void UpdateModelMatrix();
-    /* Blends the model's motion control to the motion with the given index (name inferred). */
+    /* Blends the model's motion control to a motion, a Motion value (name inferred). */
     void SetMotion(int motion);
     /* The attack object's callback (behaviour inferred): an accepted attack plays the attack
      * motion and is reported once. */
@@ -93,9 +114,7 @@ class Cream : public Gadget {
     /* 0x54 */ boost::shared_ptr<CharaColliBase> m_probe;
     /* 0x5C */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x64 */ CreamSetState *m_data;
-    /* The state (names inferred from the code that sets them): 0 waiting, 1 touched for the first
-     * time, 2 touched before, 3 attacked, 4 after the attack motion. */
-    /* 0x68 */ s32 m_state;
+    /* 0x68 */ State m_state;
     /* 0x6C */ bool m_touched; /* the probe reported a hit in the last update */
     /* 0x6D */ u8 m_comId;     /* the owner's com id (SetAdapter::GetComId) */
 };
@@ -129,15 +148,15 @@ Cream::Cream(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_touched
     m_model->SetupMotion(0);
     m_model->EnableMotionYMove();
 
-    if (!m_data->m_flags.Test(0)) {
-        m_state = 0;
-        m_model->RequestMotion(0, 2);
+    if (!m_data->m_flags.Test(CreamSetState::FLAG_TOUCHED)) {
+        m_state = STATE_CROUCHING;
+        m_model->RequestMotion(0, MOTION_CROUCH);
         m_object2 = GiMissionTarget::Create(Mission::Type::Hero, 0);
         m_object2->SetFarDistance(s_object2FarDistance);
         m_object2->SetVisible(true);
     } else {
-        m_state = 2;
-        m_model->RequestMotion(0, 1);
+        m_state = STATE_BEGGING;
+        m_model->RequestMotion(0, MOTION_BEG);
     }
 
     ReadOwner(owner);
@@ -159,14 +178,14 @@ void Cream::Create(SetAdapter *owner) {
 void Cream::UpdateBody(float dt) {
     if (IsTouchedByPlayerCharacter(m_probe->GetHits())) {
         if (!m_touched) {
-            if (m_state == 0 || m_state == 4) {
-                if (m_data->m_flags.Test(0)) {
-                    SetMotion(1);
-                    m_state = 2;
+            if (m_state == STATE_CROUCHING || m_state == STATE_CRYING) {
+                if (m_data->m_flags.Test(CreamSetState::FLAG_TOUCHED)) {
+                    SetMotion(MOTION_BEG);
+                    m_state = STATE_BEGGING;
                 } else {
-                    SetMotion(5);
-                    m_state = 1;
-                    m_data->m_flags.Set(0);
+                    SetMotion(MOTION_THANK);
+                    m_state = STATE_THANKING;
+                    m_data->m_flags.Set(CreamSetState::FLAG_TOUCHED);
 
                     {
                         boost::shared_ptr<Mission::Mission> mission =
@@ -196,19 +215,19 @@ void Cream::UpdateBody(float dt) {
     }
 
     switch (m_state) {
-    case 3:
+    case STATE_DAMAGED:
         if (stMtnControlWorkFlag(m_model->GetMotionPlayWork(0).lock().get(), 0, 3,
                                  ST_MTN_FLAG_CTRL_READ)) {
-            SetMotion(3);
-            m_state = 4;
+            SetMotion(MOTION_CRY);
+            m_state = STATE_CRYING;
         }
         break;
 
-    case 1:
+    case STATE_THANKING:
         if (stMtnControlWorkFlag(m_model->GetMotionPlayWork(0).lock().get(), 0, 3,
                                  ST_MTN_FLAG_CTRL_READ)) {
-            SetMotion(1);
-            m_state = 2;
+            SetMotion(MOTION_BEG);
+            m_state = STATE_BEGGING;
         }
         break;
     }
@@ -261,13 +280,13 @@ void Cream::SetMotion(int motion) {
 }
 
 void Cream::OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
-    if (IsAttackedByPlayerOrNpc(param) && m_state != 4 && m_state != 3) {
+    if (IsAttackedByPlayerOrNpc(param) && m_state != STATE_CRYING && m_state != STATE_DAMAGED) {
         param.m_result = ATTACK_RESULT_DAMAGED;
-        m_state = 3;
-        m_model->RequestMotion(0, 4);
+        m_state = STATE_DAMAGED;
+        m_model->RequestMotion(0, MOTION_DAMAGE);
         AudioManager::Instance()->Play(0x7446, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
 
-        if (!m_data->m_flags.Test(1)) {
+        if (!m_data->m_flags.Test(CreamSetState::FLAG_ATTACKED)) {
             {
                 boost::shared_ptr<CharInfo> attacker = GetAttacker(param);
 
@@ -276,7 +295,7 @@ void Cream::OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &para
                 }
             }
 
-            m_data->m_flags.Set(1);
+            m_data->m_flags.Set(CreamSetState::FLAG_ATTACKED);
         }
     } else {
         param.m_result = ATTACK_RESULT_IGNORED;
