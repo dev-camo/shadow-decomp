@@ -66,6 +66,9 @@ void ContainerUnbreak::UpdateBody(float dt) {
         }
         break;
 
+    case STATE_UNUSED_2:
+        break;
+
     case STATE_FINISHED:
         m_owner->Deactivate();
         Finish();

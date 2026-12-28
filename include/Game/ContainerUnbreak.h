@@ -20,13 +20,15 @@ namespace Container {
  * (behaviour inferred from the code). Method, member and constant names are inferred. */
 class ContainerUnbreak : public Gadget {
   public:
-    /* The values of m_state (names inferred; the first two as in ContainerNormal). Only
-     * STATE_START and STATE_WAITING are entered by this class's code. */
+    /* The values of m_state (names inferred; the first two as in ContainerNormal). Only STATE_START
+     * and STATE_WAITING are entered by this class's code; the update has nothing to do in
+     * STATE_UNUSED_2. */
     enum State {
         /* Entered by the constructor and ReadOwner. */
         STATE_START = 0,
         /* Entered by the update in STATE_START. */
         STATE_WAITING = 1,
+        STATE_UNUSED_2 = 2,
         /* The update calls SetAdapter::Deactivate on m_owner and finishes the task. */
         STATE_FINISHED = 3
     };

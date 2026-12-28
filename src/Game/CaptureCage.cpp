@@ -107,6 +107,9 @@ void CaptureCage::UpdateBody(float dt) {
         m_state = STATE_INTACT;
         break;
 
+    case STATE_INTACT:
+        break;
+
     case STATE_BREAKING:
         m_model->DisableAllCollisionSettings();
         m_model->DeleteAllModels();

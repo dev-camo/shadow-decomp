@@ -29,7 +29,8 @@ class SetMagmaGuard : public Gadget {
         STATE_START,      /* after construction or a reset */
         STATE_WAITING,    /* not yet activated; attacks can reduce health */
         STATE_ACTIVATING, /* health is used up; next UpdateBody flips the switch and marks owner */
-        STATE_ACTIVE      /* activated (or started active from SetAdapter::FLAG_TYPE_SPECIFIC) */
+        STATE_ACTIVE,     /* activated (or started active from SetAdapter::FLAG_TYPE_SPECIFIC) */
+        STATE_UNUSED_4    /* nothing stores it, and the update has nothing to do in it */
     };
 
     /* m_flags bits (names inferred). */

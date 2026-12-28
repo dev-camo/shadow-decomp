@@ -122,6 +122,9 @@ void Parachute::Update(float dt) {
         }
         break;
 
+    case STATE_DESCENDING:
+        break;
+
     case STATE_RELEASE:
         if (boost::shared_ptr<CharInfo> rider = m_rider.lock()) {
             rider->ReceiveCommand(new Player::CancelBehaviorCommand(4));

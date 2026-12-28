@@ -68,6 +68,8 @@ void BreakObj::UpdateBody(float dt) {
     case STATE_RESET:
         m_state = STATE_WAITING;
         break;
+    case STATE_WAITING:
+        break;
     case STATE_HIT:
         StartBreakEffect();
         m_owner->Deactivate();

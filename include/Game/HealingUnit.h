@@ -28,8 +28,8 @@ namespace HealingUnit {
  * parameters' pointer, reference and const spellings. */
 class HealingBlast : public Task {
   public:
-    /* The values of m_state (names inferred). Nothing stores 1. */
-    enum State { STATE_START = 0, STATE_RUNNING = 2, STATE_FINISHED = 3 };
+    /* The values of m_state (names inferred). Nothing stores STATE_UNUSED_1. */
+    enum State { STATE_START = 0, STATE_UNUSED_1 = 1, STATE_RUNNING = 2, STATE_FINISHED = 3 };
 
     /* Builds the Task under parent, sets the task name to s_name, builds the character info
      * (CreateGadgetCharInfo with ID_HEALING_UNIT and "HealingBlast") and copies *position to its

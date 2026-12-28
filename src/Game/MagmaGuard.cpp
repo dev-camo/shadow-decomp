@@ -119,6 +119,7 @@ void SetMagmaGuard::UpdateBody(float dt) {
         m_owner->KeepState();
         break;
     case STATE_ACTIVE:
+    case STATE_UNUSED_4:
         break;
     }
 

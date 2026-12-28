@@ -91,6 +91,8 @@ void SecretKey::UpdateBody(float dt) {
             m_state = STATE_WAITING;
         }
         break;
+    case STATE_WAITING:
+        break;
     case STATE_TAKEN:
         fn_8011BED0(m_keyId);
         AudioManager::Instance()->Play(0xE017, 0, 0);
