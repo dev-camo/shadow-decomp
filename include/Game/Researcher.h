@@ -27,7 +27,8 @@ CHECK_SIZEOF(ResearcherCharInfo, 0x6C);
 
 /* The word that the gadget parameter "Type 0:FaceUp 1:FaceDown" fills. */
 struct ResearcherParams {
-    /* 0x0 */ u32 type; /* 0 face up, 1 face down (from the parameter's label) */
+    /* Researcher::Type value (0:FaceUp, 1:FaceDown, from the parameter label). */
+    /* 0x0 */ u32 type;
 };
 CHECK_SIZEOF(ResearcherParams, 0x4);
 
@@ -41,6 +42,19 @@ CHECK_SIZEOF(ResearcherParams, 0x4);
  * member names are inferred. */
 class Researcher : public Gadget {
   public:
+    /* Placement posture types (names from parameter label "Type 0:FaceUp 1:FaceDown"). */
+    enum Type { TYPE_FACE_UP = 0, TYPE_FACE_DOWN = 1 };
+
+    /* Gadget states stored in m_state (names inferred from UpdateBody, ResetFromOwner, and
+     * OnCommand; m_state stays s32 because the PS2 release SLUS-21261 accesses it as a four-byte
+     * word at 0x622648, 0x622944, 0x622988, 0x6229DC, 0x622AB8, and 0x623008). */
+    enum State {
+        STATE_WAITING = 0,
+        STATE_DELAY_FADE = 1,
+        STATE_FADING_OUT = 2,
+        STATE_WAIT_FINISH = 3
+    };
+
     Researcher(Task *parent, SetAdapter *owner);
     virtual ~Researcher();
     virtual void UpdateBody(float dt);
@@ -73,9 +87,10 @@ class Researcher : public Gadget {
     /* 0x48 */ boost::shared_ptr<Target> m_target;
     /* 0x50 */ boost::shared_ptr<GiMissionTarget> m_missionTarget;
     /* 0x58 */ ResearcherParams m_params;
-    /* 0 waiting for the command, 1 after it, 2 fading out, 3 faded out (inferred). */
+    /* Current gadget state (State; see UpdateBody, ResetFromOwner, and OnCommand). */
     /* 0x5C */ s32 m_state;
-    /* 0x60 */ float m_timer; /* counts down by dt in states 1 to 3 */
+    /* Counts down by dt in STATE_DELAY_FADE, STATE_FADING_OUT, and STATE_WAIT_FINISH. */
+    /* 0x60 */ float m_timer;
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */
 CHECK_SIZEOF(Researcher, 0x68);

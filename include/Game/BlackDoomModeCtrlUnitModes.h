@@ -126,6 +126,11 @@ CHECK_SIZEOF(BlackDoomModeCtrlUnit_GET_ATK, 0x20);
 /* Chooses the next attack after a wait (behaviour from Update). */
 class BlackDoomModeCtrlUnit_ATK_READY : public BlackDoomCtrlUnit {
   public:
+    /* Mode states stored in m_state (names inferred from Update; m_state stays s32 because the PS2
+     * release SLUS-21261 accesses it as a four-byte word at 0x567318, 0x5697C4, 0x56984C,
+     * 0x569A40, and 0x569A58). */
+    enum State { STATE_WAIT_FADE_IN = 0, STATE_WAIT_ALTER_EGOS = 1, STATE_SELECT_ATTACK = 2 };
+
     BlackDoomModeCtrlUnit_ATK_READY(BlackDoomVarParam *param)
         : BossCtrlUnit(param), BlackDoomCtrlUnit(param) {
         stMtnPrepareBlendWithTarget(m_blackDoomParam->m_motion, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
@@ -141,17 +146,16 @@ class BlackDoomModeCtrlUnit_ATK_READY : public BlackDoomCtrlUnit {
         m_blackDoomParam->m_damageDisabled = 1;
         m_blackDoomParam->m_moveAcceleration = m_blackDoomParam->m_params.moveAcceleration;
         m_blackDoomParam->m_comboDamage = 0.0f;
-        m_state = 0;
+        m_state = STATE_WAIT_FADE_IN;
     }
     virtual ~BlackDoomModeCtrlUnit_ATK_READY();
     virtual bool Update(float arg);
 
-    /* The time waited in state 2 (name inferred). Set to the variables' m_attackWait when state 2
-     * begins and counted up from there; not set by the constructor (Update writes it before it
-     * reads it). */
+    /* The time waited in STATE_SELECT_ATTACK (name inferred). Set to the variables' m_attackWait
+     * when STATE_SELECT_ATTACK begins and counted up from there; not set by the constructor
+     * (Update writes it before it reads it). */
     /* 0x0C */ float m_time;
-    /* 0: waiting for the motion; 1: waiting for the alter egos; 2: waiting before the choice
-     * (state names inferred from Update). */
+    /* Current mode state (State; see Update). */
     /* 0x10 */ s32 m_state;
 };
 CHECK_SIZEOF(BlackDoomModeCtrlUnit_ATK_READY, 0x24);

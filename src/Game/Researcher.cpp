@@ -42,7 +42,8 @@ static boost::shared_ptr<GadgetCharInfo> CreateCharInfo(CharInfo::Id id,
     return info;
 }
 
-Researcher::Researcher(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_state(0) {
+Researcher::Researcher(Task *parent, SetAdapter *owner)
+    : Gadget(parent, owner), m_state(STATE_WAITING) {
     m_name = s_name;
     m_charInfo = CreateCharInfo(CharInfo::ID_RESEARCHER, CharInfo::CATEGORY_GADGET);
     m_charInfo->PrepareReceiveCommand();
@@ -78,28 +79,28 @@ void Researcher::Create(SetAdapter *owner) {
 
 void Researcher::UpdateBody(float dt) {
     switch (m_state) {
-    case 1:
+    case STATE_DELAY_FADE:
         m_timer -= dt;
         if (m_timer < 0.0f) {
             m_timer = 2.0f;
-            m_state = 2;
+            m_state = STATE_FADING_OUT;
         }
         break;
 
-    case 2:
+    case STATE_FADING_OUT:
         m_timer -= dt;
         if (m_timer < 0.0f) {
             m_model->DisableAllCollisionSettings();
             m_model->ReleaseAllMotions();
             m_model->DeleteAllModels();
             m_timer = 0.5f;
-            m_state = 3;
+            m_state = STATE_WAIT_FINISH;
         } else {
             m_model->SetOpacity(m_timer / 2.0f);
         }
         break;
 
-    case 3:
+    case STATE_WAIT_FINISH:
         m_timer -= dt;
         if (m_timer < 0.0f) {
             m_particleCtrl->Stop();
@@ -125,7 +126,7 @@ void Researcher::ResetFromOwner(SetAdapter *owner) {
         m_model->DeleteAllModels();
         m_model->DisableAllCollisionSettings();
         m_model->ReleaseAllMotions();
-        m_state = 0;
+        m_state = STATE_WAITING;
         m_timer = 0.0f;
         SetupModel();
     }
@@ -170,7 +171,7 @@ void Researcher::UpdateModelMatrix() {
 void Researcher::OnCommand(CharCommand &command) {
     switch (command.m_type) {
     case 16:
-        if (m_state == 0) {
+        if (m_state == STATE_WAITING) {
             Mission::Type::Id type = Mission::Type::Hero;
             if (g_gameState.sequence.isHardMode) {
                 type = Mission::Type::Normal;
@@ -201,7 +202,7 @@ void Researcher::OnCommand(CharCommand &command) {
             AudioManager::Instance()->Play(0x7634, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
             m_owner->DeactivateAndKeepState();
             m_timer = 0.5f;
-            m_state = 1;
+            m_state = STATE_DELAY_FADE;
         }
         break;
     }
@@ -210,7 +211,8 @@ void Researcher::OnCommand(CharCommand &command) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {PARAM_UINT32, "Type 0:FaceUp 1:FaceDown", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_UINT32, "Type 0:FaceUp 1:FaceDown", Researcher::TYPE_FACE_UP, Researcher::TYPE_FACE_UP,
+     Researcher::TYPE_FACE_DOWN, 0.0f, 0.0f, 0.0f, GetParamName, 0},
     {PARAM_END},
 };
 

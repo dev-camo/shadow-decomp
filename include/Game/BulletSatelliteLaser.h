@@ -19,13 +19,18 @@ namespace BulletSatelliteLaser {
  * finishes at once (behaviour inferred). Method and member names are inferred. */
 class SatelliteLaser : public Task {
   public:
+    /* Weapon variant values stored in m_kind (names from SatelliteLaser01 and SatelliteLaser02;
+     * m_kind stays int because the PS2 release SLUS-21261 accesses it as a four-byte word at
+     * 0x54E61C and 0x54E3A8). */
+    enum Kind { KIND_01 = 0, KIND_02 = 1 };
+
     SatelliteLaser(const Weapon::Bullet::BulletParam &params, int kind);
     virtual ~SatelliteLaser();
     /* Counts m_timer down by dt; when it reaches 0 or less, calls Explode and finishes the task. */
     virtual void Update(float dt);
 
     /* Creates the CommonBomb at m_position for the owner (fn_801DD040) with type 0 and the value 10
-     * for kind 0, and type 1 and the value 18 for any other kind; it hits gadgets and, for
+     * for KIND_01, and type 1 and the value 18 for any other kind; it hits gadgets and, for
      * Side::Player, enemies or, for Side::Enemy, players and vehicles. Then plays sound 0xE028 and
      * calls fn_8034DF48(7, -2), discarding the result. */
     void Explode();
@@ -34,7 +39,7 @@ class SatelliteLaser : public Task {
     /* 0x30 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
     /* 0x38 */ Weapon::Bullet::Side::Id m_side;
     /* 0x3C */ Vector3 m_position; /* the target's position at construction */
-    /* 0x48 */ int m_kind;         /* 0 or 1, from the create function */
+    /* 0x48 */ int m_kind;         /* Kind value (KIND_01 or KIND_02), from the create function */
     /* 0x4C */ float m_timer;      /* time left until the explosion; starts at 1 */
 };
 CHECK_SIZEOF(SatelliteLaser, 0x50);

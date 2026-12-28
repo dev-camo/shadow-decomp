@@ -262,22 +262,23 @@ bool BlackDoomModeCtrlUnit_ATK_DISK::Update(float arg) {
 
 BlackDoomModeCtrlUnit_ATK_READY::~BlackDoomModeCtrlUnit_ATK_READY() {}
 
-/* State 0 waits for the variables' m_alpha to reach 1. When m_activeAlterEgoCount is zero and
- * the first alter ego slot is idle, it releases that slot and sets the alter ego count
+/* STATE_WAIT_FADE_IN waits for the variables' m_alpha to reach 1. When m_activeAlterEgoCount is
+ * zero and the first alter ego slot is idle, it releases that slot and sets the alter ego count
  * m_targetAlterEgoCount: from the settings when they give one (m_attackWait keeps its value),
  * otherwise from the boss's health, with the wait m_attackWait from the settings. At a quarter of
  * the health or less the count keeps its value unless it is above 6; then it is capped at 6 and
- * the wait is raised to at least 1 instead of being taken from the settings. State 1 waits until
- * m_activeAlterEgoCount reaches the count. State 2 starts with m_time at the wait, so the first
- * choice is immediate. Each choice picks an attack at random among those not chosen since the
- * flags were last cleared (MODE_ATK_DISK, MODE_ATK_METEOR and MODE_ATK_BOOMERANG). When the count
- * is not zero and the first alter ego slot is waiting (STATE_FOLLOW), the attack goes to the last
- * waiting slot; otherwise the boss requests it for itself, counts it in m_targetAlterEgoCount and
- * shortens the wait by 0.2. When the draw rounds to 1 no attack is chosen: the boss path then
- * requests MODE_NONE, and the alter-ego path changes no slot. */
+ * the wait is raised to at least 1 instead of being taken from the settings. STATE_WAIT_ALTER_EGOS
+ * waits until m_activeAlterEgoCount reaches the count. STATE_SELECT_ATTACK starts with m_time at
+ * the wait, so the first choice is immediate. Each choice picks an attack at random among those
+ * not chosen since the flags were last cleared (MODE_ATK_DISK, MODE_ATK_METEOR and
+ * MODE_ATK_BOOMERANG). When the count is not zero and the first alter ego slot is waiting
+ * (STATE_FOLLOW), the attack goes to the last waiting slot; otherwise the boss requests it for
+ * itself, counts it in m_targetAlterEgoCount and shortens the wait by 0.2. When the draw rounds to
+ * 1 no attack is chosen: the boss path then requests MODE_NONE, and the alter-ego path changes no
+ * slot. */
 bool BlackDoomModeCtrlUnit_ATK_READY::Update(float arg) {
     switch (m_state) {
-    case 0:
+    case STATE_WAIT_FADE_IN:
         if (m_blackDoomParam->m_alpha < 1.0f) {
             break;
         }
@@ -310,19 +311,19 @@ bool BlackDoomModeCtrlUnit_ATK_READY::Update(float arg) {
             }
         }
         if (m_blackDoomParam->m_targetAlterEgoCount == 0) {
-            m_state = 2;
+            m_state = STATE_SELECT_ATTACK;
             m_time = m_blackDoomParam->m_attackWait;
         } else {
-            m_state = 1;
+            m_state = STATE_WAIT_ALTER_EGOS;
         }
         break;
-    case 1:
+    case STATE_WAIT_ALTER_EGOS:
         if (m_blackDoomParam->m_activeAlterEgoCount >= m_blackDoomParam->m_targetAlterEgoCount) {
-            m_state = 2;
+            m_state = STATE_SELECT_ATTACK;
             m_time = m_blackDoomParam->m_attackWait;
         }
         break;
-    case 2:
+    case STATE_SELECT_ATTACK:
         m_time += arg;
         if (m_time < m_blackDoomParam->m_attackWait) {
             break;
@@ -372,7 +373,8 @@ bool BlackDoomModeCtrlUnit_ATK_READY::Update(float arg) {
                 m_blackDoomParam->m_alterEgos[0].m_state ==
                     UnkBlackDoomAlterEgoSlot::STATE_FOLLOW) {
                 /* The count is assumed to be at most the 10 slots: it is capped at 6 only in the
-                 * low-health case of state 0, and the choices below increment it unchecked. */
+                 * low-health case of STATE_WAIT_FADE_IN, and the choices below increment it
+                 * unchecked. */
                 for (i = m_blackDoomParam->m_targetAlterEgoCount - 1; i >= 0; i--) {
                     if (m_blackDoomParam->m_alterEgos[i].m_state ==
                         UnkBlackDoomAlterEgoSlot::STATE_FOLLOW) {

@@ -74,7 +74,7 @@ void StageMovie::SubtitlePlayer::Update(s32 prevFrame, s32 curFrame) {
 
 StageMovie::StageMovie(const char *path)
     : StageBase::Base(StageBase::Kind::Movie), m_curFrame(0), m_prevFrame(0), m_unskippable(true),
-      m_startDelay(2), m_retryCount(0), m_forceStop(false), m_state(0),
+      m_startDelay(2), m_retryCount(0), m_forceStop(false), m_state(STATE_START),
       m_subtitles(new SubtitlePlayer(path)) {
     NowLoading::Hide();
     strcpy(m_filename, path);
@@ -97,20 +97,20 @@ static TMovieManager *GetMovieManager() {
 
 StageBase::EndMode::Id StageMovie::Update() {
     switch (m_state) {
-    case 0:
+    case STATE_START:
         if (m_startDelay == 0) {
             if (StartMovie()) {
                 if (m_eventId != 0x3E9) {
                     FadeIn(TRUE, 0.0f);
-                    m_state = 1;
+                    m_state = STATE_PLAYING;
                 } else {
-                    m_state = 4;
+                    m_state = STATE_WAIT_FADE_IN;
                     m_fadeDelay = 0.5f;
                 }
             } else {
                 m_retryCount++;
                 if (m_retryCount > 100) {
-                    m_state = 2;
+                    m_state = STATE_FAILED;
                 }
             }
         } else {
@@ -118,7 +118,7 @@ StageBase::EndMode::Id StageMovie::Update() {
         }
         return StageBase::EndMode::Running;
 
-    case 1:
+    case STATE_PLAYING:
         if (lbl_805EE0B0 != 0) {
             if ((!m_unskippable &&
                  (UnkObjectSingleton_80051734::Instance()->m_states[4].pressed & 0x400) == 0x400) ||
@@ -127,14 +127,14 @@ StageBase::EndMode::Id StageMovie::Update() {
             }
             return StageBase::EndMode::Running;
         }
-        m_state = 3;
+        m_state = STATE_FINISHED;
         break;
 
-    case 4:
+    case STATE_WAIT_FADE_IN:
         m_fadeDelay -= g_gameState.frameTime.character.time;
         if (m_fadeDelay <= 0.0f) {
             FadeIn(TRUE, 0.0f);
-            m_state = 1;
+            m_state = STATE_PLAYING;
         }
         return StageBase::EndMode::Running;
     }
