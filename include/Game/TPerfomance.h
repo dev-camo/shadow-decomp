@@ -10,12 +10,12 @@
  * GameCube releases. The name is inferred. */
 extern float g_unclampedFrameTime;
 
-/* The two timing records that RenderStart and RenderStop update (placeholder name after their
- * address in USA (GUPE8P)). That they belong to Game/TPerfomance.cpp is inferred: the PS2 release
- * (SLUS-21261) has them at 0x9CFB80, directly in front of the unclamped frame time (0x9CFBC0). */
-struct UnkTiming_80573B78 {
-    /* Start stores the time and Stop the time elapsed since then (names inferred). The PS2 release
-     * (SLUS-21261) has a copy of each, at 0x301250 and 0x301280. */
+/* Measures how long the rendering of a frame takes (all names inferred). Nothing in the releases
+ * reads the result. That the two timers belong to Game/TPerfomance.cpp is inferred as well: the PS2
+ * release (SLUS-21261) has them at 0x9CFB80, directly in front of the unclamped frame time
+ * (0x9CFBC0). */
+struct RenderTimer {
+    /* The PS2 release has a copy of each function, at 0x301250 and 0x301280. */
     void Start() {
         m_startTime = RsMicroTimer();
     }
@@ -23,26 +23,24 @@ struct UnkTiming_80573B78 {
         m_elapsedTime = RsMicroTimer() - m_startTime;
     }
 
-    /* Both in microseconds (names inferred). */
+    /* Both in microseconds. */
     /* 0x00 */ s64 m_elapsedTime;
     /* 0x08 */ s64 m_startTime;
     /* 0x10 */ u8 field_0x10[0x20 - 0x10];
 };
-CHECK_SIZEOF(UnkTiming_80573B78, 0x20);
+CHECK_SIZEOF(RenderTimer, 0x20);
 
-extern UnkTiming_80573B78 lbl_80573B78[2];
+extern RenderTimer g_renderTimers[2];
 
-extern "C" {
-/* Start and stop the timing record index (USA (GUPE8P) 0x801CFFDC and 0x801CFEEC). Neither checks
- * index; the table has two records (0 and 1), and the callers pass 0. Both are inline (inferred):
+/* Start and stop one of the timers (USA (GUPE8P) 0x801CFFDC and 0x801CFEEC). RenderStart and
+ * RenderStop use the first one, and nothing uses the second. Both functions are inline (inferred):
  * the only copy of each stands right behind the one function that calls it, and the PS2 release
  * expands both in RenderStart's Update (0x301170). */
-inline void fn_801CFFDC(int index) {
-    lbl_80573B78[index].Start();
+inline void StartRenderTimer(int index) {
+    g_renderTimers[index].Start();
 }
-inline void fn_801CFEEC(int index) {
-    lbl_80573B78[index].Stop();
-}
+inline void StopRenderTimer(int index) {
+    g_renderTimers[index].Stop();
 }
 
 #endif
