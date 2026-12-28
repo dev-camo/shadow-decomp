@@ -135,8 +135,8 @@ class TPjsEventActionScene : public TPjsEventActionData, public Task {
     /* 0x234 */ UnkSceneTableA_80170C58 m_player;
     /* 0x1040 */ UnkSceneTableB_80170C58 m_object;
     /* 0x164C */ UnkSceneTableB_80170C58 m_asobi;
-    /* The texture animation node the scene's actors attach to their main clumps (fn_8017066C); may
-     * be null. */
+    /* The texture animation node the scene's actors attach to their main clumps (OnClumpLoaded);
+     * may be null. */
     /* 0x1C58 */ UnkManagerNode_80013BC4 *field_0x1C58;
     /* 0x1C5C */ u8 field_0x1C5C[0x1C60 - 0x1C5C];
 };

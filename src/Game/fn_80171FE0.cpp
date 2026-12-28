@@ -38,7 +38,7 @@ void UnkSceneTableB_80170C58::fn_80172468() {
 
 bool UnkSceneTableB_80170C58::fn_80172400() {
     for (int i = 0; i < 32; i++) {
-        if (field_0x0[i].field_0x2C != 0 && field_0x0[i].field_0x2C->fn_8016FEC4()) {
+        if (field_0x0[i].field_0x2C != 0 && field_0x0[i].field_0x2C->IsLoading()) {
             return true;
         }
     }
@@ -48,12 +48,12 @@ bool UnkSceneTableB_80170C58::fn_80172400() {
 bool UnkSceneTableB_80170C58::fn_80172248(TOneFile *archive, int index) {
     const char *name = archive->GetEntry(index)->name;
     if (nFileName::CheckFileExt(name, ".DFF")) {
-        fn_801720D8(name)->field_0x2C->fn_80170730(archive, index);
+        fn_801720D8(name)->field_0x2C->LoadClump(archive, index);
     } else if (nFileName::CheckFileExt(archive->GetEntry(index)->name, ".MTN")) {
         UnkSceneActorB_80170C58 *record = fn_801720D8(name);
-        record->field_0x2C->fn_80170540(archive, index, 0, ParseEventCutNumber(name));
+        record->field_0x2C->LoadMotion(archive, index, 0, ParseEventCutNumber(name));
     } else if (nFileName::CheckFileExt(archive->GetEntry(index)->name, ".BON")) {
-        fn_801720D8(name)->field_0x2C->fn_801703EC(archive, index);
+        fn_801720D8(name)->field_0x2C->LoadBone(archive, index);
     } else {
         UnkObject_801723E0::Instance()->LogMessage(
             "[%s]...ヘンなデータがオブジェクトとして読まれてる可能性あり", name);
@@ -92,7 +92,7 @@ UnkSceneActorB_80170C58 *UnkSceneTableB_80170C58::fn_801720D8(const char *fileNa
     strcpy(field_0x0[freeIndex].field_0x0, actorName);
     FreeMemory(actorName);
     field_0x0[freeIndex].field_0x2C =
-        new UnkActor_80170A9C(field_0x0[freeIndex].field_0x0, field_0x608);
+        new TPjsEventActionModelMotion(field_0x0[freeIndex].field_0x0, field_0x608);
     return &field_0x0[freeIndex];
 }
 
@@ -100,9 +100,9 @@ void UnkSceneTableB_80170C58::fn_80172064(bool visible) {
     for (int i = 0; i < 32; i++) {
         if (field_0x0[i].field_0x0[0] != 0 && field_0x0[i].field_0x2C != 0) {
             if (visible) {
-                field_0x0[i].field_0x2C->fn_8016F88C();
+                field_0x0[i].field_0x2C->Show();
             } else {
-                field_0x0[i].field_0x2C->fn_8016F7F4();
+                field_0x0[i].field_0x2C->Hide();
             }
         }
     }
@@ -116,7 +116,7 @@ void UnkSceneTableB_80170C58::fn_80171FE0(float time) {
     field_0x604 = time;
     for (int i = 0; i < 32; i++) {
         if (field_0x0[i].field_0x0[0] != 0 && field_0x0[i].field_0x2C != 0) {
-            field_0x0[i].field_0x2C->fn_8016FAAC(field_0x600, field_0x604);
+            field_0x0[i].field_0x2C->Update(field_0x600, field_0x604);
         }
     }
 }

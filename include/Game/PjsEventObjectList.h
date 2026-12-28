@@ -12,7 +12,7 @@ struct UnkSceneActorB_80170C58 {
     /* The actor's name; empty for a free record (fn_801720D8). */
     /* 0x00 */ char field_0x0[0x2C];
     /* The record's actor, or null. */
-    /* 0x2C */ UnkActor_80170A9C *field_0x2C;
+    /* 0x2C */ TPjsEventActionModelMotion *field_0x2C;
 };
 CHECK_SIZEOF(UnkSceneActorB_80170C58, 0x30);
 
@@ -29,7 +29,7 @@ struct UnkSceneTableB_80170C58 {
     /* 0x604 */ float field_0x604;
     /* 0x608 */ TPjsEventActionScene *field_0x608;
 
-    /* Whether any actor is still loading (fn_8016FEC4). */
+    /* Whether any actor is still loading (IsLoading). */
     bool fn_80172400();
     /* As UnkSceneTableA_80170C58::ReleaseActor.
      *
@@ -48,9 +48,9 @@ struct UnkSceneTableB_80170C58 {
     void fn_80172468();
     void fn_80171FE0(float time);
     void fn_80172064(bool visible);
-    /* Gives archive entry index to the actor its name belongs to: .DFF as its model (fn_80170730),
-     * .MTN as a motion for the cut after "_CT" (fn_80170540), .BON (fn_801703EC). Returns false
-     * for other kinds. */
+    /* Gives archive entry index to the actor its name belongs to: .DFF as its model (LoadClump),
+     * .MTN as a motion for the cut after "_CT" (LoadMotion), .BON (LoadBone). Returns false for
+     * other kinds. */
     bool fn_80172248(TOneFile *archive, int index);
     /* Returns the record of the actor that fileName belongs to, creating the actor in the first
      * free record when none has its name; null when the table is full. */

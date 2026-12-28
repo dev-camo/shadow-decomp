@@ -2559,7 +2559,7 @@ Game/ScoreCounters.cpp:
 Game/VehicleHealth.cpp:
 	.text       start:0x8016FA50 end:0x8016FA60
 
-Game/fn_8016F67C.cpp:
+Game/TPjsEventActionModelMotion.cpp:
 	.text       start:0x8016FA60 end:0x8017103C
 	.sbss       start:0x805F0328 end:0x805F0340
 	.sdata2     start:0x805F5CB8 end:0x805F5CD0

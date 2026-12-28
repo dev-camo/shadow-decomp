@@ -116,7 +116,7 @@ void UnkSceneTableA_80170C58::fn_80172C98() {
 
 bool UnkSceneTableA_80170C58::fn_80172C30() {
     for (int i = 0; i < 64; i++) {
-        if (field_0x0[i].field_0x34 != 0 && field_0x0[i].field_0x34->fn_8016FEC4()) {
+        if (field_0x0[i].field_0x34 != 0 && field_0x0[i].field_0x34->IsLoading()) {
             return true;
         }
     }
@@ -127,17 +127,17 @@ bool UnkSceneTableA_80170C58::fn_801729F0(TOneFile *archive, int index) {
     const char *name = archive->GetEntry(index)->name;
     if (nFileName::CheckFileExt(name, ".DFF")) {
         UnkSceneActorA_80170C58 *record = fn_801726A0(name);
-        record->field_0x34->fn_80170730(archive, index);
+        record->field_0x34->LoadClump(archive, index);
         record->field_0x34->m_worldIndex = lbl_804C39E0[fn_80172E24(name)].worldIndex;
-        record->field_0x34->field_0xE30 = lbl_804C39E0[fn_80172E24(name)].opacity;
+        record->field_0x34->m_opacity = lbl_804C39E0[fn_80172E24(name)].opacity;
     } else if (nFileName::CheckFileExt(archive->GetEntry(index)->name, ".MTN")) {
         UnkSceneActorA_80170C58 *record = fn_801726A0(name);
-        record->field_0x34->fn_80170540(archive, index, fn_80172868(name),
-                                        ParseEventCutNumber(name));
+        record->field_0x34->LoadMotion(archive, index, fn_80172868(name),
+                                       ParseEventCutNumber(name));
     } else if (nFileName::CheckFileExt(archive->GetEntry(index)->name, ".BON")) {
-        fn_801726A0(name)->field_0x34->fn_801703EC(archive, index);
+        fn_801726A0(name)->field_0x34->LoadBone(archive, index);
     } else if (nFileName::CheckFileExt(archive->GetEntry(index)->name, ".DMA")) {
-        fn_801726A0(name)->field_0x34->fn_8017061C(archive, index);
+        fn_801726A0(name)->field_0x34->LoadDMorph(archive, index);
     } else {
         return false;
     }
@@ -151,9 +151,9 @@ void UnkSceneTableA_80170C58::fn_80172930() {
             /* The original tests the record's address (USA (GUPE8P) 0x8017295C; also the North
              * American Xbox release, 0x22CB15). */
             if (record != 0) {
-                UnkActor_80170A9C *modelActor = FindModelActor(record);
+                TPjsEventActionModelMotion *modelActor = FindModelActor(record);
                 if (modelActor != 0) {
-                    record->field_0x34->fn_8016F7D0(modelActor, 0x1E);
+                    record->field_0x34->AttachTo(modelActor, 0x1E);
                 }
             }
         }
@@ -212,7 +212,7 @@ UnkSceneActorA_80170C58 *UnkSceneTableA_80170C58::fn_801726A0(const char *fileNa
     field_0x0[freeIndex].field_0x30 = fn_80172D90(actorName);
     FreeMemory(actorName);
     field_0x0[freeIndex].field_0x34 =
-        new UnkActor_80170A9C(field_0x0[freeIndex].field_0x0, field_0xE08);
+        new TPjsEventActionModelMotion(field_0x0[freeIndex].field_0x0, field_0xE08);
     return &field_0x0[freeIndex];
 }
 
@@ -220,9 +220,9 @@ void UnkSceneTableA_80170C58::fn_8017262C(bool visible) {
     for (int i = 0; i < 64; i++) {
         if (field_0x0[i].field_0x0[0] != 0 && field_0x0[i].field_0x34 != 0) {
             if (visible) {
-                field_0x0[i].field_0x34->fn_8016F88C();
+                field_0x0[i].field_0x34->Show();
             } else {
-                field_0x0[i].field_0x34->fn_8016F7F4();
+                field_0x0[i].field_0x34->Hide();
             }
         }
     }
@@ -235,13 +235,13 @@ void UnkSceneTableA_80170C58::fn_80172560(float time) {
     for (int i = 0; i < 64; i++) {
         if (field_0x0[i].field_0x0[0] != 0 && field_0x0[i].field_0x34 != 0 &&
             field_0x0[i].field_0x30 == FACE_PART_NONE) {
-            field_0x0[i].field_0x34->fn_8016FAAC(field_0xE00, field_0xE04);
+            field_0x0[i].field_0x34->Update(field_0xE00, field_0xE04);
         }
     }
     for (int i = 0; i < 64; i++) {
         if (field_0x0[i].field_0x0[0] != 0 && field_0x0[i].field_0x34 != 0 &&
             field_0x0[i].field_0x30 != FACE_PART_NONE) {
-            field_0x0[i].field_0x34->fn_8016FAAC(field_0xE00, field_0xE04);
+            field_0x0[i].field_0x34->Update(field_0xE00, field_0xE04);
         }
     }
 }

@@ -59,7 +59,7 @@ TPjsEventActionScene::TPjsEventActionScene(Task *parent, int scene)
     m_object.field_0x608 = this;
     //! @bug The owner of the third actor table (m_asobi.field_0x608) is never set, and the
     //! table's constructor leaves it unset. LoadSceneEntries loads "ASOBI" entries into that table,
-    //! whose fn_801720D8 passes the owner to each new actor, and fn_8017066C reads
+    //! whose fn_801720D8 passes the owner to each new actor, and OnClumpLoaded reads
     //! owner->field_0x1C58 once the actor's model has loaded. Builds without SHADOW_MATCHING set
     //! it like the other two tables.
 #ifndef SHADOW_MATCHING
@@ -378,7 +378,8 @@ UnkManager_80170D8C *UnkDeadStripped_80170D8C() {
 void TPjsEventActionScene::SpawnFrameEffect(int frameId, bool start, u32 effectId) {
     for (u32 i = 0; i < 64; i++) {
         if (m_player.field_0x0[i].field_0x34 != 0) {
-            UnkFrameRef_8016F67C found = m_player.field_0x0[i].field_0x34->fn_8016F67C(frameId);
+            TPjsEventActionModelMotion::FrameRef found =
+                m_player.field_0x0[i].field_0x34->FindFrame(frameId);
             if (found.frame != 0 && start) {
                 Matrix34 matrix(ToMatrix34(&found.frame->modelling));
                 LaunchEffectAtMatrix(EFFECT_LAUNCHER_COMMON, &matrix, effectId, 0);
@@ -387,7 +388,8 @@ void TPjsEventActionScene::SpawnFrameEffect(int frameId, bool start, u32 effectI
     }
     for (u32 i = 0; i < 32; i++) {
         if (m_object.field_0x0[i].field_0x2C != 0) {
-            UnkFrameRef_8016F67C found = m_object.field_0x0[i].field_0x2C->fn_8016F67C(frameId);
+            TPjsEventActionModelMotion::FrameRef found =
+                m_object.field_0x0[i].field_0x2C->FindFrame(frameId);
             if (found.frame != 0 && start) {
                 Matrix34 matrix(ToMatrix34(&found.frame->modelling));
                 LaunchEffectAtMatrix(EFFECT_LAUNCHER_COMMON, &matrix, effectId, 0);
