@@ -1,6 +1,7 @@
-/* TFogSet blends the active fog records for the stage. File name inferred
- * from the class name in RTTI. */
+/* TFogSet, which applies the stage's fog records to the camera. The file name is inferred from the
+ * class name in RTTI. */
 #include "Game/TFogSet.h"
+#include "Game/FogData.h"
 #include "Game/GameState.h"
 #include "Game/TBlockManage.h"
 #include "Game/UnkSingleton_8000DCC0.h"
@@ -11,10 +12,10 @@
 
 const char *TFogSet::s_name = "TFogSet";
 
-TFogSet::TFogSet(Task *parent, int index) : Task(parent), field_0x2C(true) {
+TFogSet::TFogSet(Task *parent, int blockManageIndex) : Task(parent), m_isFirstUpdate(true) {
     m_name = s_name;
-    UnkFogData_8016A4C8::Instance()->Load();
-    field_0x28 = index;
+    FogData::Instance()->Load();
+    m_blockManageIndex = blockManageIndex;
     UnkSingleton_8000DCC0::Instance()->SetNearPlane(1.0f);
     UnkSingleton_8000DCC0::Instance()->SetFarPlane(30000.0f);
     LandManager *manager = LandManager::Instance();
@@ -22,20 +23,20 @@ TFogSet::TFogSet(Task *parent, int index) : Task(parent), field_0x2C(true) {
 }
 
 TFogSet::~TFogSet() {
-    UnkFogData_8016A4C8::Instance()->Unload();
-    fn_8016A35C();
+    FogData::Instance()->Unload();
+    ClearFog();
 }
 
 void TFogSet::Update(float) {
-    if (UnkFogData_8016A4C8::Instance()->m_state != 2) {
+    if (FogData::Instance()->m_state != FogData::STATE_LOADED) {
         return;
     }
-    if (UnkFogData_8016A4C8::Instance()->field_0x8 != 0) {
+    if (FogData::Instance()->m_isSuspended) {
         return;
     }
 
-    u8 active[kFogRecordCount];
-    fn_8016A3A4(active);
+    u8 active[FogData::RECORD_MAX];
+    GetActiveRecords(active);
 
     int fogCount = 0;
     int count = 0;
@@ -57,11 +58,11 @@ void TFogSet::Update(float) {
     color.blue = (packed >> 8) & 0xFF;
     color.alpha = packed & 0xFF;
 #endif
-    if (field_0x2C) {
+    if (m_isFirstUpdate) {
         nearPlane = 1.0f;
         farPlane = 30000.0f;
         fogPlane = 1.0f;
-        field_0x2C = false;
+        m_isFirstUpdate = false;
     }
 
     float nearSum = nearPlane;
@@ -70,23 +71,22 @@ void TFogSet::Update(float) {
     int red = color.red;
     int green = color.green;
     int blue = color.blue;
-    for (int i = 0; i < kFogRecordCount; i++) {
+    for (int i = 0; i < FogData::RECORD_MAX; i++) {
         if (active[i]) {
-            UnkFogRecord_8016A108 *record = &UnkFogData_8016A4C8::Instance()->m_data[i];
-            nearSum += record->field_0x10;
-            farSum += record->field_0x14;
-            /* Type 1 records also contribute to the fog distance and colour. Every fog file on the
-             * disc has records of type 0: of the 936 records in the 39 files, the same in the three
-             * regions, 900 are type 0 (15 of them with selection bits set, most of the rest all
-             * zero) and 36 are type 1. The original compares the type with 1 and then branches on
-             * >= and unconditionally to the same target (0x8016A644-0x8016A650), the code of a
-             * switch over 0 and 1. */
-            switch (record->field_0x18) {
-            case 0:
+            FogRecord *record = &FogData::Instance()->m_data[i];
+            nearSum += record->nearPlane;
+            farSum += record->farPlane;
+            /* Of the 936 records in the 39 fog files on the disc, the same in the three regions,
+             * 900 have no fog and 36 have linear fog. 15 of those without fog apply to some block
+             * and only set the planes. The original compares the type with 1 and then branches on
+             * >= and unconditionally to the same target (USA (GUPE8P) 0x8016A644-0x8016A650), which
+             * is the code of a switch over both types. */
+            switch (record->fogType) {
+            case rwFOGTYPENAFOGTYPE:
                 break;
-            case 1:
+            case rwFOGTYPELINEAR:
                 fogCount++;
-                fogSum += record->field_0x1C;
+                fogSum += record->fogPlane;
                 red += record->red;
                 green += record->green;
                 blue += record->blue;
@@ -136,7 +136,7 @@ void TFogSet::Update(float) {
                          reinterpret_cast<void *>(std::uintptr_t(rwFOGTYPELINEAR)));
         LandManager *manager = LandManager::Instance();
         manager->m_fogEnabled = true;
-        //! @bug Update and fn_8016A35C both copy the incoming low byte of r31.
+        //! @bug Update and ClearFog both copy the incoming low byte of r31.
         /* Matching workaround: the original never sets alpha. Clear it in portable builds at both
          * stores. Revisit if the original colour type is recovered. */
         BackgroundColor globalColor;
@@ -153,14 +153,14 @@ void TFogSet::Update(float) {
     }
 }
 
-void TFogSet::fn_8016A3A4(u8 *active) {
-    TBlockManage *blockManager = TBlockManage::s_instances[field_0x28];
+void TFogSet::GetActiveRecords(u8 *active) {
+    TBlockManage *blockManager = TBlockManage::s_instances[m_blockManageIndex];
     if (blockManager == 0) {
         //! @bug The original returns without filling the buffer that Update reads.
         /* Matching workaround: the original branches straight to the epilogue. Treat all
          * records as inactive in portable builds. Revisit if the caller initialises active. */
 #ifndef SHADOW_MATCHING
-        memset(active, 0, kFogRecordCount);
+        memset(active, 0, FogData::RECORD_MAX);
 #endif
         return;
     }
@@ -183,10 +183,10 @@ void TFogSet::fn_8016A3A4(u8 *active) {
 
     int word;
     int record;
-    memset(active, 0, kFogRecordCount);
-    for (record = 0; record < kFogRecordCount; record++) {
+    memset(active, 0, FogData::RECORD_MAX);
+    for (record = 0; record < FogData::RECORD_MAX; record++) {
         for (word = 0; word < 4; word++) {
-            if (mask[word] & UnkFogData_8016A4C8::Instance()->m_data[record].field_0x0[word]) {
+            if (mask[word] & FogData::Instance()->m_data[record].blockMask[word]) {
                 active[record] = 1;
                 break;
             }
@@ -194,7 +194,7 @@ void TFogSet::fn_8016A3A4(u8 *active) {
     }
 }
 
-void TFogSet::fn_8016A35C() {
+void TFogSet::ClearFog() {
     LandManager *manager = LandManager::Instance();
     manager->m_fogEnabled = false;
     //! @bug As in Update, the original leaves the fourth byte unset.

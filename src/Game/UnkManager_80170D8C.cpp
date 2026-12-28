@@ -12,7 +12,7 @@
  * MessageManager::Instance, as fn_80173C70 does, because the accessor's static object has a
  * weak_ptr to destroy. */
 #include "Game/UnkManager_80170D8C.h"
-#include "Game/TFogSet.h"
+#include "Game/FogData.h"
 #include "Game/TPjsEventActionFade.h"
 #include "Game/TPjsEventActionManager.h"
 #include "Game/AllocateMemory.h"
@@ -39,7 +39,7 @@ bool UnkManager_80170D8C::fn_8017411C() {
     request.size = 0;
     request.userData = this;
     request.callback = fn_80173FA8;
-    UnkFogData_8016A4C8::Instance()->field_0x8 = true;
+    FogData::Instance()->m_isSuspended = true;
     field_0xC = UnkSingleton_8000DCC0::Instance()->field_0x0->farPlane;
     UnkSingleton_8000DCC0::Instance()->SetFarPlane(30000.0f);
     if (FileManager::Instance()->LoadAsync(&request, READ_PRIORITY_NORMAL)) {
@@ -52,7 +52,7 @@ bool UnkManager_80170D8C::fn_8017411C() {
 
 bool UnkManager_80170D8C::fn_8017409C() {
     m_state = STATE_NONE;
-    UnkFogData_8016A4C8::Instance()->field_0x8 = false;
+    FogData::Instance()->m_isSuspended = false;
     UnkSingleton_8000DCC0::Instance()->SetFarPlane(field_0xC);
     if (field_0x8 != 0) {
         FreeMemory(field_0x8);

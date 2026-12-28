@@ -2476,7 +2476,7 @@ Game/GadgetUtility.cpp:
 	.sbss       start:0x805EF850 end:0x805EF858
 	.sdata2     start:0x805F51A8 end:0x805F51B0
 
-Game/fn_8016A108.cpp:
+Game/FogData.cpp:
 	.text       start:0x8016A4B0 end:0x8016A704
 	.rodata     start:0x804C3668 end:0x804C3680
 	.sbss       start:0x805EF858 end:0x805EF860
