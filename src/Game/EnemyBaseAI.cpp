@@ -176,23 +176,23 @@ Unk8019F944::Unk8019F944() : field_0x0(0), field_0x4(0), field_0x8(0) {
 #endif
 }
 
-Unk8019F85C::Unk8019F85C() : field_0x0(0), field_0x8(0) {}
+Unk8019F85C::Unk8019F85C() : field_0x8(0) {}
 
 void Unk8019F85C::fn_8019F74C() {
     field_0x8 = 1;
-    field_0xC = *field_0x4->fn_8017C3C8() - *fn_8017C690(field_0x0);
+    field_0xC = *field_0x4->fn_8017C3C8() - *fn_8017C690(m_enemy);
     Vector3 vector(field_0xC);
     vector.y = 0.0f;
     field_0x18 = vector.Length();
     if (field_0x18 > 0.1f) {
-        field_0x1C = fn_8019B184(field_0x0, &field_0xC);
+        field_0x1C = fn_8019B184(m_enemy, &field_0xC);
         vector = -field_0xC;
-        field_0x20 = fn_8019B184(field_0x0, &vector);
+        field_0x20 = fn_8019B184(m_enemy, &vector);
         field_0x24 = std::atan2(-field_0xC.x, -field_0xC.z);
     } else {
         field_0x1C = 0.0f;
         field_0x20 = g_pi;
-        field_0x24 = fn_8017C684(field_0x0)->y;
+        field_0x24 = fn_8017C684(m_enemy)->y;
     }
 }
 
@@ -227,13 +227,13 @@ const Vector3 *Unk8019F85C::fn_8019F65C() {
 bool Unk8019F2D4::fn_8019F53C(const Vector3 *direction) {
     float yaw = std::atan2(-direction->x, -direction->z);
     float limit = field_0x8 * field_0x4->GetDeltaTime();
-    float step = std::fabs(0.5f * NormalizeAngle(fn_8017C684(field_0x0)->y - yaw));
+    float step = std::fabs(0.5f * NormalizeAngle(fn_8017C684(m_enemy)->y - yaw));
     step = limit < step ? limit : step;
     float minimum = DegreesToRadians(1.0f);
     step = step > minimum ? step : minimum;
     bool done = false;
-    fn_8017C684(field_0x0)->y = AdjustAngle(yaw, fn_8017C684(field_0x0)->y, step);
-    if (std::fabs(yaw - fn_8017C684(field_0x0)->y) < DegreesToRadians(1.0f)) {
+    fn_8017C684(m_enemy)->y = AdjustAngle(yaw, fn_8017C684(m_enemy)->y, step);
+    if (std::fabs(yaw - fn_8017C684(m_enemy)->y) < DegreesToRadians(1.0f)) {
         done = true;
     }
     return done;
@@ -247,35 +247,28 @@ bool Unk8019F2D4::fn_8019F2E0(const Vector3 *direction) {
         angles.x = DegreesToRadians(-45.0f);
     }
     float limit = field_0x8 * field_0x4->GetDeltaTime();
-    float pitchStep = std::fabs(0.5f * NormalizeAngle(fn_8017C684(field_0x0)->x - angles.x));
-    float yawStep = std::fabs(0.5f * NormalizeAngle(fn_8017C684(field_0x0)->y - angles.y));
+    float pitchStep = std::fabs(0.5f * NormalizeAngle(fn_8017C684(m_enemy)->x - angles.x));
+    float yawStep = std::fabs(0.5f * NormalizeAngle(fn_8017C684(m_enemy)->y - angles.y));
     pitchStep = limit < pitchStep ? limit : pitchStep;
     float minimum = DegreesToRadians(1.0f);
     pitchStep = pitchStep > minimum ? pitchStep : minimum;
     yawStep = limit < yawStep ? limit : yawStep;
     yawStep = yawStep > minimum ? yawStep : minimum;
-    fn_8017C684(field_0x0)->y = AdjustAngle(angles.y, fn_8017C684(field_0x0)->y, yawStep);
-    fn_8017C684(field_0x0)->x = AdjustAngle(angles.x, fn_8017C684(field_0x0)->x, pitchStep);
-    fn_8017C684(field_0x0)->z = AdjustAngle(0.0f, fn_8017C684(field_0x0)->z, limit);
+    fn_8017C684(m_enemy)->y = AdjustAngle(angles.y, fn_8017C684(m_enemy)->y, yawStep);
+    fn_8017C684(m_enemy)->x = AdjustAngle(angles.x, fn_8017C684(m_enemy)->x, pitchStep);
+    fn_8017C684(m_enemy)->z = AdjustAngle(0.0f, fn_8017C684(m_enemy)->z, limit);
     bool pitchDone = false;
     bool yawDone = false;
-    if (std::fabs(angles.y - fn_8017C684(field_0x0)->y) < DegreesToRadians(1.0f)) {
+    if (std::fabs(angles.y - fn_8017C684(m_enemy)->y) < DegreesToRadians(1.0f)) {
         yawDone = true;
     }
-    if (std::fabs(angles.x - fn_8017C684(field_0x0)->x) < DegreesToRadians(1.0f)) {
+    if (std::fabs(angles.x - fn_8017C684(m_enemy)->x) < DegreesToRadians(1.0f)) {
         pitchDone = true;
     }
     return pitchDone & yawDone;
 }
 
-// Matching workaround: auto_inline off for these four functions. The original calls Unk8019F2D4's
-// constructor, fn_8019F160 and fn_8019F114 out of line from EnemyBaseAI's constructor (0x8019EE74,
-// 0x8019EEA0, 0x8019EEB4). Without the pragma they are expanded there, and the constructor grows
-// from 0x19C to 0x1B0 bytes. fn_8019F16C, defined between them, stays out of line either way (it
-// calls fn_8019F944). Revisit when forms of these functions that stay out of line on their own are
-// found.
-#pragma auto_inline off
-Unk8019F2D4::Unk8019F2D4() : field_0x0(0) {}
+Unk8019F2D4::Unk8019F2D4() {}
 
 void Unk8019F944::fn_8019F16C(EnemyBaseAI *ai) {
     field_0x0 = ai;
@@ -284,16 +277,15 @@ void Unk8019F944::fn_8019F16C(EnemyBaseAI *ai) {
 }
 
 void Unk8019F85C::fn_8019F160(Enemy *enemy, EnemyBaseAI *ai) {
-    field_0x0 = enemy;
+    SetEnemy(enemy);
     field_0x4 = ai;
 }
 
 void Unk8019F2D4::fn_8019F114(Enemy *enemy, EnemyBaseAI *ai) {
-    field_0x0 = enemy;
+    SetEnemy(enemy);
     field_0x4 = ai;
-    field_0x8 = field_0x0->m_parameter->fn_8019AD04();
+    field_0x8 = m_enemy->m_parameter->fn_8019AD04();
 }
-#pragma auto_inline reset
 
 EnemyBaseAI::EnemyBaseAI() {
     field_0x28.fn_8019F16C(this);

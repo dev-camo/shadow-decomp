@@ -226,7 +226,7 @@ static void fn_8018F630(_stMtnCallbackParam *data) {
 
 BkSoldierBase::BkSoldierBase()
     : SoldierCommonBase(ENEMY_BK_SOLDIER), field_0x354(0), field_0x35C(RandomRange(8.0f, 12.0f)) {
-    m_enemy = this;
+    SetEnemy(this);
     fn_8019B4BC(&lbl_805F5248);
     field_0x348 = 0;
     //! @bug Display can test the damage and death motions before the first hit sets their
@@ -864,7 +864,7 @@ const char *GetBkSoldierParamLabel(GadgetParamCursor *cursor) {
 
 BkSoldier::BkSoldier(Task *parent, SetAdapter *owner)
     : EnemyTemplate<BkSoldierBase, BkSoldierAI>(parent, owner) {
-    m_enemy = this;
+    SetEnemy(this);
     m_name = s_name;
 }
 

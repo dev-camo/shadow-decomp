@@ -160,7 +160,7 @@ UnkGunBeetleSetData_801949C0::UnkGunBeetleSetData_801949C0()
     : bodyType(0), weaponType(0), sparkDischarge(2.0f), sparkWait(2.0f) {}
 
 GunBeetleBase::GunBeetleBase() : FlyerCommonBase(ENEMY_GUN_BEETLE), m_weapon(0) {
-    m_enemy = this;
+    SetEnemy(this);
     fn_8019B4BC(&lbl_805F5470);
     m_status->fn_8017B788(0);
     m_sparkState = 0;
@@ -391,7 +391,7 @@ const char *GetGunBeetleParamLabel(GadgetParamCursor *cursor) {
 
 GunBeetle::GunBeetle(Task *parent, SetAdapter *owner)
     : EnemyTemplate<GunBeetleBase, GunBeetleAI>(parent, owner) {
-    m_enemy = this;
+    SetEnemy(this);
     m_name = s_name;
 }
 

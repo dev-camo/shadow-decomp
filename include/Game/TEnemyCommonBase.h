@@ -14,7 +14,7 @@ class TEnemyCommonBase : public EnemyRefBase, public EnemyParamCommon, public En
      * USA (GUPE8P)) are in BkSoldier's file, the first that calls them. kind is passed on to the
      * bases. */
     TEnemyCommonBase(UnkEnemyKind kind) : EnemyRefBase(kind) {
-        m_enemy = this;
+        SetEnemy(this);
         m_parameter = this;
         m_status = this;
     }

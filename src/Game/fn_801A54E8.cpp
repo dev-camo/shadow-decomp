@@ -77,13 +77,13 @@ void Unk801A5E50::fn_801A5EA8(const Vector3 &position) {
     field_0x20.Set(touched);
 }
 
-Unk801A5E50::Unk801A5E50() : m_enemy(0) {
+Unk801A5E50::Unk801A5E50() {
     field_0x14.Set(0.0f, 0.0f, 0.0f);
     field_0x20.Reset(false);
 }
 
 void Unk801A5E50::fn_801A5DF0(Enemy *enemy) {
-    m_enemy = enemy;
+    SetEnemy(enemy);
     m_sphere.m_center = *fn_8017C690(m_enemy);
     m_sphere.m_radius = m_enemy->m_parameter->fn_8019B48C()[0];
 }

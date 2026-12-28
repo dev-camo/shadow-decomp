@@ -11,7 +11,7 @@
 class EnemyRefBase : public Enemy, public virtual EnemyReferer {
   public:
     EnemyRefBase(UnkEnemyKind kind) : Enemy(kind) {
-        m_enemy = this;
+        SetEnemy(this);
     }
     virtual ~EnemyRefBase() {}
 };

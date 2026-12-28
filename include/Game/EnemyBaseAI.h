@@ -53,10 +53,10 @@ CHECK_SIZEOF(Unk8019F944, 0x10);
 /* The object at EnemyBaseAI 0x38 (type name unknown). fn_8019F74C computes values for the
  * vector from the enemy's position (fn_8017C690) to the point returned by fn_8017C3C8.
  * The getters reuse them until EnemyBaseAI::PreUpdate clears the byte at 0x8. */
-struct Unk8019F85C {
-    /* Clears the word at 0x0 and the byte at 0x8 (0x8019F85C). */
+struct Unk8019F85C : public EnemyReferer {
+    /* Clears m_enemy and the byte at 0x8 (0x8019F85C). */
     Unk8019F85C();
-    /* Stores enemy at 0x0 and ai at 0x4 (0x8019F160). */
+    /* Sets m_enemy and stores ai at 0x4 (0x8019F160). */
     void fn_8019F160(Enemy *enemy, EnemyBaseAI *ai);
     /* When the byte at 0x8 is clear, each first calls fn_8019F74C. fn_8019F65C returns the address
      * of the vector at 0xC and fn_8019F698, fn_8019F6D4 and fn_8019F710 the floats at 0x20, 0x24
@@ -71,7 +71,6 @@ struct Unk8019F85C {
      * in field_0x24; otherwise 0, pi and the y angle of the enemy's fn_8017C684 (0x8019F74C). */
     void fn_8019F74C();
 
-    /* 0x00 */ Enemy *field_0x0;
     /* 0x04 */ EnemyBaseAI *field_0x4;
     /* 0x08 */ unsigned char field_0x8;
     /* 0x0C */ Vector3 field_0xC;
@@ -86,7 +85,7 @@ struct Unk8019F85C {
     Unk8019F85C(const Unk8019F85C &);
     Unk8019F85C &operator=(const Unk8019F85C &);
 };
-CHECK_OFFSETOF(Unk8019F85C, field_0x0, 0x0);
+CHECK_OFFSETOF(Unk8019F85C, m_enemy, 0x0);
 CHECK_OFFSETOF(Unk8019F85C, field_0x4, 0x4);
 CHECK_OFFSETOF(Unk8019F85C, field_0x8, 0x8);
 CHECK_OFFSETOF(Unk8019F85C, field_0xC, 0xC);
@@ -97,11 +96,11 @@ CHECK_OFFSETOF(Unk8019F85C, field_0x24, 0x24);
 CHECK_SIZEOF(Unk8019F85C, 0x28);
 
 /* The object at EnemyBaseAI 0x60 (placeholder type name). */
-struct Unk8019F2D4 {
-    /* Clears the word at 0x0 (0x8019F2D4). */
+struct Unk8019F2D4 : public EnemyReferer {
+    /* Clears m_enemy (0x8019F2D4). */
     Unk8019F2D4();
-    /* Stores enemy at 0x0 and ai at 0x4 and the float that the enemy's parameter object's slot 0x34
-     * returns at 0x8 (0x8019F114). */
+    /* Sets m_enemy, stores ai at 0x4 and gets field_0x8 from slot 0x34 of the enemy's parameter
+     * object (0x8019F114). */
     void fn_8019F114(Enemy *enemy, EnemyBaseAI *ai);
     /* Turn the enemy's fn_8017C684 angles towards direction with AdjustAngle, which returns the
      * target when it is within the step. The step is half the remaining difference, first capped
@@ -115,7 +114,6 @@ struct Unk8019F2D4 {
     bool fn_8019F2E0(const Vector3 *direction);
     bool fn_8019F53C(const Vector3 *direction);
 
-    /* 0x0 */ Enemy *field_0x0;
     /* 0x4 */ EnemyBaseAI *field_0x4;
     /* 0x8 */ float field_0x8;
 
@@ -125,7 +123,7 @@ struct Unk8019F2D4 {
     Unk8019F2D4(const Unk8019F2D4 &);
     Unk8019F2D4 &operator=(const Unk8019F2D4 &);
 };
-CHECK_OFFSETOF(Unk8019F2D4, field_0x0, 0x0);
+CHECK_OFFSETOF(Unk8019F2D4, m_enemy, 0x0);
 CHECK_OFFSETOF(Unk8019F2D4, field_0x4, 0x4);
 CHECK_OFFSETOF(Unk8019F2D4, field_0x8, 0x8);
 CHECK_SIZEOF(Unk8019F2D4, 0xC);

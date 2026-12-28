@@ -138,7 +138,7 @@ const Weapon::Kind::Id lbl_804C62C4[4] = {Weapon::Kind::None, Weapon::Kind::EggG
 const char *EggPawn::s_name = "EggPawn";
 
 EggPawnBase::EggPawnBase() : EnemyWalker(ENEMY_EGG_PAWN), field_0x2E0(0) {
-    m_enemy = this;
+    SetEnemy(this);
     fn_8019B4BC(&lbl_805F4F40);
     field_0x270 = false;
     field_0x2EC = 0.0f;
@@ -480,7 +480,7 @@ void EggPawnBase::fn_801A8020(AttackCallbackParam *param) {
 
 EggPawn::EggPawn(Task *parent, SetAdapter *owner)
     : EnemyTemplate<EggPawnBase, EggPawnAI>(parent, owner) {
-    m_enemy = this;
+    SetEnemy(this);
     m_name = s_name;
 }
 

@@ -130,7 +130,7 @@ GadgetTypeInfo g_bkGiantGadgetTypeInfo = {
 
 BkGiant::BkGiant()
     : EnemyWalkerCommon(ENEMY_BK_GIANT), m_weapon(NULL), m_voiceTimer(RandomRange(8.0f, 12.0f)) {
-    m_enemy = this;
+    SetEnemy(this);
     fn_8019B4BC(&s_motionSequences);
     m_hitCount = 0;
     m_hitTimer = 0.0f;
@@ -353,7 +353,7 @@ void BkGiant::fn_801812C8() {
 
 BkGiantTask::BkGiantTask(Task *parent, SetAdapter *owner)
     : EnemyTemplate<BkGiant, BkGiantAI>(parent, owner) {
-    m_enemy = this;
+    SetEnemy(this);
     m_name = s_name;
 }
 

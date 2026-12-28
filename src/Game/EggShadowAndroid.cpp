@@ -198,7 +198,7 @@ void Belt::Stop() {
 EggShadowAndroid::EggShadowAndroid()
     : EnemyWalkerCommon(ENEMY_EGG_SHADOW_ANDROID), m_beltTask(NULL), m_hitByHomingAttack(false),
       m_noGravity(false) {
-    m_enemy = this;
+    SetEnemy(this);
     m_muzzleIndex = 0;
     m_waitMotionCount = RandomInt(5) + 2;
     unsigned int motion = ResourceManager::Instance()->GetMotionId(RESOURCE_EGG_SHADOW_ANDROID, 7);
@@ -490,7 +490,7 @@ void EggShadowAndroid::UpdatePosition() {
 
 EggShadowAndroidTask::EggShadowAndroidTask(Task *parent, SetAdapter *owner)
     : EnemyTemplate<EggShadowAndroid, EggShadowAndroidAI>(parent, owner) {
-    m_enemy = this;
+    SetEnemy(this);
     m_name = s_name;
 }
 

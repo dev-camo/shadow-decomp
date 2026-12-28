@@ -118,7 +118,7 @@ void fn_801963D0(_stMtnCallbackParam *data) {
 }
 
 GunRobot::GunRobot() : EnemyWalker(ENEMY_GUN_ROBOT), m_weapon(0) {
-    m_enemy = this;
+    SetEnemy(this);
     fn_8019B4BC(&lbl_805F54C0);
     field_0x2E0 = 0.0f;
     field_0x2E4 = false;
@@ -461,7 +461,7 @@ bool GunRobot::fn_8019531C() {
 
 GunRobotTask::GunRobotTask(Task *parent, SetAdapter *owner)
     : EnemyTemplate<GunRobot, GunRobotAI>(parent, owner) {
-    m_enemy = this;
+    SetEnemy(this);
     m_name = s_name;
 }
 

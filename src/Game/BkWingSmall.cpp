@@ -36,7 +36,7 @@ const Unk801A35ACEntry lbl_805F5388[1] = {
 };
 
 BkWingSmallBase::BkWingSmallBase() : FlyerCommonBase(ENEMY_BK_WING_SMALL) {
-    m_enemy = this;
+    SetEnemy(this);
     fn_8019B4BC(&lbl_805F5380);
     m_status->fn_8017B788(0);
     field_0x348 = RandomRange(8.0f, 12.0f);
@@ -148,7 +148,7 @@ const char *GetBkWingSmallParamLabel(GadgetParamCursor *cursor) {
 
 BkWingSmall::BkWingSmall(Task *parent, SetAdapter *owner)
     : EnemyTemplate<BkWingSmallBase, BkWingSmallAI>(parent, owner) {
-    m_enemy = this;
+    SetEnemy(this);
     m_name = s_name;
 }
 

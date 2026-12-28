@@ -152,7 +152,7 @@ static void AimNinjaArm(_stMtnCallbackParam *data) {
 BkNinja::BkNinja() : EnemyWalkerCommon(ENEMY_BK_NINJA), m_weapon(0) {
     m_warpPos = POS_0;
     m_warping = false;
-    m_enemy = this;
+    SetEnemy(this);
     fn_8019B4BC(&s_motionSequences);
     m_disappearing = false;
     m_disappearMatrix.SetIdentity();
@@ -602,7 +602,7 @@ bool BkNinja::IsAttackingTarget() {
 
 BkNinjaTask::BkNinjaTask(Task *parent, SetAdapter *owner)
     : EnemyTemplate<BkNinja, BkNinjaAI>(parent, owner) {
-    m_enemy = this;
+    SetEnemy(this);
     m_name = s_name;
 }
 

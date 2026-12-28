@@ -42,8 +42,9 @@ CHECK_SIZEOF(EnemyColliDetectArgs, 0x8);
 
 /* Original class name, from the type name of the boost::bind expression in this class's fn_801A9C70
  * (.rodata 0x804CC9C0, USA (GUPE8P)), which binds one of its members to itself with an
- * AttackCallbackParam & argument. EnemyStatusCommon holds one at 0x08. */
-class EnemyCharaColliModule {
+ * AttackCallbackParam & argument. EnemyStatusCommon holds one at 0x08. Its constructor sets the
+ * enemy pointer here and in m_motionSequence (0x8018F314 and 0x8018F320, USA). */
+class EnemyCharaColliModule : public EnemyReferer {
   public:
     EnemyCharaColliModule();
     /* Calls 0x801AA344 (USA) and destroys the members at 0xC and 0x4 (0x801AA384, USA). */
@@ -81,9 +82,6 @@ class EnemyCharaColliModule {
     /* Passes flags and -1 to slot 0x58 of m_collision when it is not null. */
     void fn_801A9578(unsigned int flags);
 
-    /* Cleared by the constructor; EnemyStatusCommon's constructor stores its enemy here
-     * (0x8018F314, USA). */
-    /* 0x00 */ Enemy *m_enemy;
     /* 0x04 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_collision;
     /* Holds the bind of EnemyStatusCommon's slot 0xD0 (fn_801A8CE8). */
     /* 0x0C */ CallbackSlot<void, EnemyColliDetectArgs &> m_detectCallback;
@@ -93,6 +91,7 @@ class EnemyCharaColliModule {
     EnemyCharaColliModule(const EnemyCharaColliModule &);
     EnemyCharaColliModule &operator=(const EnemyCharaColliModule &);
 };
+CHECK_OFFSETOF(EnemyCharaColliModule, m_enemy, 0x0);
 CHECK_SIZEOF(EnemyCharaColliModule, 0x18);
 
 /* Original RTTI name. Its RTTI base list (0x8053ACD0, USA) has EnemyReferer at 0x3C and
@@ -141,8 +140,8 @@ class EnemyStatusCommon : public virtual EnemyReferer, public EnemyStatFunc {
      * them come with this constructor and the movement component's: EnemyStatFunc's (0xB8 bytes)
      * and EnemyMoveFlyer's or EnemyMoveWalker's (0x38). */
     EnemyStatusCommon() {
-        field_0x8.m_enemy = m_enemy;
-        m_motionSequence.m_enemy = m_enemy;
+        field_0x8.SetEnemy(m_enemy);
+        m_motionSequence.SetEnemy(m_enemy);
         field_0x6C = 0;
         field_0x6D = 1;
         field_0x70 = -1;

@@ -215,7 +215,7 @@ static const Weapon::Kind::Id s_weaponKinds[7] = {
 GunSoldierBase::GunSoldierBase()
     : SoldierCommonBase(ENEMY_GUN_SOLDIER), m_weapon(0), field_0x354(false), field_0x355(false),
       m_recovered(false), field_0x357(false), field_0x358(false) {
-    m_enemy = this;
+    SetEnemy(this);
     fn_8019B4BC(&lbl_805F5600);
     field_0x344 = 0;
 }
@@ -878,7 +878,7 @@ const char *GetGunSoldierParamLabel(GadgetParamCursor *cursor) {
 
 GunSoldier::GunSoldier(Task *parent, SetAdapter *owner)
     : EnemyTemplate<GunSoldierBase, GunSoldierAI>(parent, owner) {
-    m_enemy = this;
+    SetEnemy(this);
     m_name = s_name;
     fn_801971FC();
 }

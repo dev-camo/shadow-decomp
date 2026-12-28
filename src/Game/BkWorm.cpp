@@ -80,7 +80,7 @@ const int lbl_804C982C[3] = {6, 7, 8};
 static Vector3 s_effectAngles(0.0f, ToRadians(90.0f), 0.0f);
 
 BkWormBase::BkWormBase() : EnemyWalkerCommon(ENEMY_BK_WORM) {
-    m_enemy = this;
+    SetEnemy(this);
     fn_8017B788(0);
     field_0x5C = false;
     field_0x2B0 = RandomRange(8.0f, 12.0f);
@@ -313,7 +313,7 @@ const char *GetBkWormParamLabel(GadgetParamCursor *cursor) {
 
 BkWorm::BkWorm(Task *parent, SetAdapter *owner)
     : EnemyTemplate<BkWormBase, BkWormAI>(parent, owner) {
-    m_enemy = this;
+    SetEnemy(this);
     m_name = s_name;
     fn_8019B4BC(&lbl_805F53F0);
 }

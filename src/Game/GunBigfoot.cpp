@@ -189,7 +189,7 @@ static void AimGun(_stMtnCallbackParam *data) {
 }
 
 GunBigfoot::GunBigfoot() : EnemyWalkerCommon(ENEMY_GUN_BIGFOOT), m_weapon(NULL) {
-    m_enemy = this;
+    SetEnemy(this);
     fn_8019B4BC(&s_motionSequences);
     m_missileIndex = 0;
     m_hovering = false;
@@ -445,7 +445,7 @@ ScoreId GunBigfoot::GetScoreId() {
 
 GunBigfootTask::GunBigfootTask(Task *parent, SetAdapter *owner)
     : EnemyTemplate<GunBigfoot, GunBigfootAI>(parent, owner) {
-    m_enemy = this;
+    SetEnemy(this);
     m_name = s_name;
 }
 
