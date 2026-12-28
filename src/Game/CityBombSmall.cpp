@@ -29,6 +29,7 @@
 #include "Game/PlayerManager.h"
 #include "Game/TaskManager.h"
 #include "Game/ScoreData.h"
+#include "Game/SoundId.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -163,7 +164,8 @@ void CityBombSmall::UpdateBody(float dt) {
 
         if (m_stateFlags.Test(FLAG_TRIGGERED)) {
             m_particleCtrl->PlayExternal(2);
-            AudioManager::Instance()->Play(0x7131, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(SE_Z1049_LASER1, &m_charInfo->m_position, 0,
+                                           SE_OPTION_POSITION);
             m_state = STATE_COUNTDOWN;
             m_stateFlags.Reset(FLAG_TRIGGERED);
         }
@@ -187,7 +189,8 @@ void CityBombSmall::UpdateBody(float dt) {
             SetEffectCrash3D_R(&parameters);
 
             fn_801DD0BC(&m_charInfo->m_position, 1, 7, 8.0f);
-            AudioManager::Instance()->Play(0x714C, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(SE_Z1076_BOMBEXPL2, &m_charInfo->m_position, 0,
+                                           SE_OPTION_POSITION);
             SwitchManager::Instance()->SetStateAndKeep(m_comId, 1);
             m_missionTarget.reset();
             m_owner->DeactivateAndKeepState();

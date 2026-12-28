@@ -20,6 +20,7 @@
 #include "Game/Geometry.h"
 #include "Game/TaskManager.h"
 #include "Game/ScoreData.h"
+#include "Game/SoundId.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -32,14 +33,14 @@ using SonicteamUSA::System::CharaColli::CharaColliBase;
  * and only type 1 has a broken model (2000); types 0 to 2 are damaged only by explosions, types 3
  * and 4 by every kind of attack but body blows, jumps, dashes, homing attacks and fire. */
 static const CityGadgetType s_types[] = {
-    {0, 1000, -1, 0x7135, ATTACK_KIND_EXPLOSION, 1.0f},
-    {0, 1000, 2000, 0x7135, ATTACK_KIND_EXPLOSION, 1.0f},
-    {1, 1001, -1, 0x7136, ATTACK_KIND_EXPLOSION, 1.0f},
-    {2, 1002, -1, 0x7138,
+    {0, 1000, -1, SE_Z1053_BRKBLDG, ATTACK_KIND_EXPLOSION, 1.0f},
+    {0, 1000, 2000, SE_Z1053_BRKBLDG, ATTACK_KIND_EXPLOSION, 1.0f},
+    {1, 1001, -1, SE_Z1054_BRKGUNHUGE, ATTACK_KIND_EXPLOSION, 1.0f},
+    {2, 1002, -1, SE_Z1056_BRKCITY01,
      ATTACK_KIND_CHAOS_BLAST | ATTACK_KIND_VEHICLE | ATTACK_KIND_BULLET | ATTACK_KIND_STICK |
          ATTACK_KIND_LASER | ATTACK_KIND_EXPLOSION | ATTACK_KIND_HOMING_BULLET,
      1.0f},
-    {3, 1003, -1, 0x713A,
+    {3, 1003, -1, SE_Z1058_BRKCITY03,
      ATTACK_KIND_CHAOS_BLAST | ATTACK_KIND_VEHICLE | ATTACK_KIND_BULLET | ATTACK_KIND_STICK |
          ATTACK_KIND_LASER | ATTACK_KIND_EXPLOSION | ATTACK_KIND_HOMING_BULLET,
      1.0f},

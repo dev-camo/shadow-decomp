@@ -19,6 +19,7 @@
 #include "Game/ResourceRequest.h"
 #include "Game/MessageManager.h"
 #include "Game/TaskManager.h"
+#include "Game/SoundId.h"
 #include "layout_check.h"
 
 using SonicteamUSA::System::Camera::CameraManager;
@@ -131,9 +132,10 @@ void BDHologram::UpdateBody(float dt) {
             if (branch != -1) {
                 MessageManager::Instance()->EntryMessage(m_params.voiceId, branch, 0, 0);
             }
-            AudioManager::Instance()->Play(0x7941, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(SE_Z9065_HOLOGRAM2, &m_charInfo->m_position, 0,
+                                           SE_OPTION_POSITION);
         } else {
-            AudioManager::Instance()->Play(0x7940, &m_charInfo->m_position, this,
+            AudioManager::Instance()->Play(SE_Z9064_HOLOGRAM1_LP, &m_charInfo->m_position, this,
                                            SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 2);
         }
         break;

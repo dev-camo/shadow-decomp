@@ -43,10 +43,10 @@ class BAShield : public Gadget {
      * info's rotation (name inferred). */
     void UpdateModelMatrix();
     /* Replaces the particle control, if there is one, and calls Play on the new one; calls the
-     * model's DisableCollision and plays sound 0x793C (name inferred). */
+     * model's DisableCollision and plays SE_Z9060_BASHIELD2 (name inferred). */
     void TurnOff();
     /* Replaces the particle control, if there is one, and calls PlayRefExternal on the new one;
-     * calls the model's EnableCollision and plays sound 0x793B (name inferred). */
+     * calls the model's EnableCollision and plays SE_Z9059_BASHIELD1 (name inferred). */
     void TurnOn();
     /* Creates the particle control and hands it to the model's parts (name inferred). */
     void CreateParticleCtrl();

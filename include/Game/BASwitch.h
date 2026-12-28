@@ -80,7 +80,7 @@ class BASwitch : public Gadget {
     /* m_flags bits (names inferred). */
     enum Flag {
         FLAG_RECOVERING,      /* the recovery time is running */
-        FLAG_PENDING_ON_SOUND /* sound 0x793A is pending until the base motion ends */
+        FLAG_PENDING_ON_SOUND /* SE_Z9058_BASWITCH2 is pending until the base motion ends */
     };
 
     BASwitch(Task *parent, SetAdapter *owner);
@@ -112,7 +112,7 @@ class BASwitch : public Gadget {
      * switch records. Any other state is set to 1: motion 2, ShowState(2), the count goes up by
      * one, FLAG_PENDING_ON_SOUND is set and the switch is marked on. The count changes only when
      * the stage has a dark mission, and the table is written only when the id has a record or a
-     * free record is left (SetSwitchRecordOff, SetSwitchRecordOn). Both play sound 0x7939. */
+     * free record is left (SetSwitchRecordOff, SetSwitchRecordOn). Both play SE_Z9057_BASWITCH1. */
     void Toggle();
     /* Loads the three models, gives the base model's attack object the callback OnDamage when its
      * weak pointer can be locked, creates a particle control for each model that exists and calls
@@ -140,9 +140,9 @@ class BASwitch : public Gadget {
     /* 0x74 */ float m_recoveryTime; /* seconds left in which attacks are rejected */
     /* 0x78 */ s32 m_comId;
     /* 0x7C */ boost::shared_ptr<Target> m_target; /* name inferred */
-    /* Flag bits. FLAG_RECOVERING: the recovery time is running; FLAG_PENDING_ON_SOUND: sound 0x793A
-     * is pending, set when the switch is turned on and cleared when the base model's IsMotionEnd(0)
-     * reports true and the sound is played (inferred). */
+    /* Flag bits. FLAG_RECOVERING: the recovery time is running; FLAG_PENDING_ON_SOUND:
+     * SE_Z9058_BASWITCH2 is pending, set when the switch is turned on and cleared when the base
+     * model's IsMotionEnd(0) reports true and the sound is played (inferred). */
     /* 0x84 */ BitSet32 m_flags;
 };
 CHECK_SIZEOF(BASwitch, 0x88);

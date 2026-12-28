@@ -35,6 +35,7 @@
 #include "Game/PlayerManager.h"
 #include "Game/TaskManager.h"
 #include "Game/ScoreData.h"
+#include "Game/SoundId.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
@@ -125,7 +126,7 @@ Helicopter::Helicopter(Task *parent, SetAdapter *owner) : Gadget(parent, owner),
         m_particleCtrl->PlayRefExternal(-1);
     }
 
-    m_sound = PlayLoopFollowing(0x713B, &m_charInfo->m_position, this);
+    m_sound = PlayLoopFollowing(SE_Z1059_HELLICOPTER1, &m_charInfo->m_position, this);
 }
 
 Helicopter::~Helicopter() {
@@ -164,7 +165,8 @@ void Helicopter::UpdateBody(float dt) {
         CameraManager::Instance()->StartShake(0.7f, 1.6f, 8.0f, 0);
         ReleaseRider();
         m_sound.Stop();
-        AudioManager::Instance()->Play(0x713C, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+        AudioManager::Instance()->Play(SE_Z1060_HELLICOPTER2, &m_charInfo->m_position, 0,
+                                       SE_OPTION_POSITION);
         m_owner->DeactivateUntilOutOfRange();
         Finish();
     } else {

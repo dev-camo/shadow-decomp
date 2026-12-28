@@ -82,10 +82,10 @@ class SetBKTank : public PathObject {
      * id 0x11) is created if it has expired and effect 8 (0x70) is created. On stopping, effect 9
      * (0x6F) is created if it has expired and effect 0 stops; on starting to move, effect 0 (0x11)
      * is created if it has expired and effect 9 stops. Effect 7 stops when m_speed falls below 180.
-     * Sounds at the character info's position: 0x714F (AudioManager::Play) while stationary, 0x714D
-     * (AudioManager::Play) while moving and 0x7160 (AudioManager::Play) on starting to move.
-     * Stopping an effect here clears its ELEMENT_ACTIVE, and only effects that still exist are
-     * changed. */
+     * Sounds at the character info's position: SE_Z1079_BKTANK3_LP (AudioManager::Play) while
+     * stationary, SE_Z1077_BKTANK1_LP (AudioManager::Play) while moving and SE_Z1090_WARPHOLE
+     * (AudioManager::Play) on starting to move. Stopping an effect here clears its ELEMENT_ACTIVE,
+     * and only effects that still exist are changed. */
     virtual void Update(float dt);
     /* Builds the character info (CreateGadgetCharInfo with ID_BK_TANK and "SetBKTank"), adds it to
      * the table of character infos (CharInfoTable::Add, result unused), sets its m_rotateOrder to
@@ -125,13 +125,13 @@ class SetBKTank : public PathObject {
      * subtracts param's m_damage from m_health, sets m_hitTimer to 0.05 and m_damageTimer to 2, and
      * creates an effect at param's m_point and m_normal (PlayStageEffect): effect 3 (0x71) when
      * m_health is now above 149.98999 (it also fetches the effect manager and discards it), effect
-     * 4 (0x64) when it is above 50 and effect 6 (0x7F) otherwise, playing the sound 0x7150 for the
-     * first two and 0x7152 for the last. When m_barrierShown is clear, it creates effect 1 (0x12)
-     * when m_health is above 149.98999, or effect 2 (0x63) when it is above 50, and sets
+     * 4 (0x64) when it is above 50 and effect 6 (0x7F) otherwise, playing SE_Z1080_BKTANK4 for the
+     * first two and SE_Z1082_BKTANK6 for the last. When m_barrierShown is clear, it creates effect
+     * 1 (0x12) when m_health is above 149.98999, or effect 2 (0x63) when it is above 50, and sets
      * m_barrierShown in either case. When m_barrierShown is set and m_health has dropped from above
      * 149.98999 to that or less in this hit, it requests effect 1 to stop (RequestStop) and creates
      * effect 2 (0x63); otherwise, when it has dropped from above 50 to 50 or less, it requests
-     * effect 2 to stop, creates effect 5 (0x13) and plays the sound 0x7151. The result is
+     * effect 2 to stop, creates effect 5 (0x13) and plays SE_Z1081_BKTANK5. The result is
      * ATTACK_RESULT_DAMAGED while m_health stays above 0 and ATTACK_RESULT_DESTROYED otherwise. The
      * effects 1, 2 and 5 are created at the GetNodeMatrix matrix, the sounds play at the character
      * info's position, and a stop is requested only when the effect still exists. */
@@ -144,8 +144,8 @@ class SetBKTank : public PathObject {
     /* When there is a model and the data has a part 1 (GadgetModelInfo::GetPartInfo), breaks the
      * clump that ResourceManager::GetData returns for the part's name (key RESOURCE_STAGE_GADGET;
      * not tested) into pieces at the character info's place (SetEffectCrash3D_R): with a speed of 2
-     * and a time of 150, and the clump's particle effects play. In every case it then plays the
-     * sound 0x7153 at the character info's position. */
+     * and a time of 150, and the clump's particle effects play. In every case it then plays
+     * SE_Z1083_BKTANK7 at the character info's position. */
     void StartCrashEffect();
     /* STAGE_BARRIER_BROKEN resets m_charCollision and, when the model's collision 0
      * (GadgetModelInfo::GetCollision) still exists and CharaColliManager::GetAttack gives it an

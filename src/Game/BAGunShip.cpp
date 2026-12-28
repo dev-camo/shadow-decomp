@@ -32,6 +32,7 @@
 #include "Game/PlayerManager.h"
 #include "Game/TaskManager.h"
 #include "Game/ScoreData.h"
+#include "Game/SoundId.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
@@ -129,7 +130,7 @@ void BAGunShip::UpdateBody(float dt) {
     }
 
     if (m_gunFlags.Test(FLAG_ENGINE_SOUND)) {
-        AudioManager::Instance()->Play(0x792F, &m_charInfo->m_position, this,
+        AudioManager::Instance()->Play(SE_Z9047_BASHIP_FLYING_LP, &m_charInfo->m_position, this,
                                        SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 2);
     }
 
@@ -174,7 +175,7 @@ void BAGunShip::UpdateBody(float dt) {
                     m_particleCtrl->PlayRefExternal(-1);
                 }
 
-                AudioManager::Instance()->Play(0x792E, &m_charInfo->m_position, 0,
+                AudioManager::Instance()->Play(SE_Z9046_BASHIP_WARP, &m_charInfo->m_position, 0,
                                                SE_OPTION_POSITION);
                 m_gunFlags.Set(FLAG_ENGINE_SOUND);
                 m_target->SetFlags(1);
@@ -367,7 +368,7 @@ void BAGunShip::OnDamage(AttackCallbackParam &param) {
 
             if (m_health > 0.0f) {
                 param.m_result = ATTACK_RESULT_DAMAGED;
-                AudioManager::Instance()->Play(0x7931, &m_charInfo->m_position, 0,
+                AudioManager::Instance()->Play(SE_Z9049_BASHIP_EXPL1, &m_charInfo->m_position, 0,
                                                SE_OPTION_POSITION);
             } else {
                 param.m_result = ATTACK_RESULT_DESTROYED;
@@ -377,7 +378,7 @@ void BAGunShip::OnDamage(AttackCallbackParam &param) {
                     AddScore(attacker, SCORE_DOOM_BA_GUN_SHIP);
                 }
 
-                AudioManager::Instance()->Play(0x7932, &m_charInfo->m_position, 0,
+                AudioManager::Instance()->Play(SE_Z9050_BASHIP_EXPL2, &m_charInfo->m_position, 0,
                                                SE_OPTION_POSITION);
             }
         }
@@ -431,7 +432,8 @@ float BAGunShip::Shoot() {
                                            Vector3(0.0f, 0.0f, 0.0f));
 
         Weapon::Bullet::Create(Weapon::Kind::BKBattery, params);
-        AudioManager::Instance()->Play(0x7930, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+        AudioManager::Instance()->Play(SE_Z9048_BASHIP_SHOT, &m_charInfo->m_position, 0,
+                                       SE_OPTION_POSITION);
     }
 
     return m_params.interval;

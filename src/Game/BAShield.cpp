@@ -6,6 +6,7 @@
 #include "Game/AudioManager.h"
 #include "Game/ResourceRequest.h"
 #include "Game/TaskManager.h"
+#include "Game/SoundId.h"
 
 static const char *s_modelFile = "BASHIELD.BIN";
 
@@ -55,7 +56,7 @@ void BAShield::UpdateBody(float dt) {
                     TurnOn();
                     m_flags.Reset(FLAG_OFF);
                 }
-                AudioManager::Instance()->Play(0x793D, &m_charInfo->m_position, this,
+                AudioManager::Instance()->Play(SE_Z9061_BASHIELD3_LP, &m_charInfo->m_position, this,
                                                SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 2);
             }
         } else {
@@ -64,7 +65,7 @@ void BAShield::UpdateBody(float dt) {
                     TurnOn();
                     m_flags.Reset(FLAG_OFF);
                 }
-                AudioManager::Instance()->Play(0x793D, &m_charInfo->m_position, this,
+                AudioManager::Instance()->Play(SE_Z9061_BASHIELD3_LP, &m_charInfo->m_position, this,
                                                SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 2);
             } else {
                 if (!m_flags.Test(FLAG_OFF)) {
@@ -133,7 +134,8 @@ void BAShield::TurnOff() {
     if (m_model.get() != 0) {
         m_model->DisableCollision(m_modelType, -1);
     }
-    AudioManager::Instance()->Play(0x793C, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+    AudioManager::Instance()->Play(SE_Z9060_BASHIELD2, &m_charInfo->m_position, 0,
+                                   SE_OPTION_POSITION);
 }
 
 void BAShield::TurnOn() {
@@ -145,7 +147,8 @@ void BAShield::TurnOn() {
     if (m_model.get() != 0) {
         m_model->EnableCollision(m_modelType, -1);
     }
-    AudioManager::Instance()->Play(0x793B, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+    AudioManager::Instance()->Play(SE_Z9059_BASHIELD1, &m_charInfo->m_position, 0,
+                                   SE_OPTION_POSITION);
 }
 
 void BAShield::CreateParticleCtrl() {
