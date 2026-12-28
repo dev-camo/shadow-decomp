@@ -10,6 +10,14 @@
 namespace Chao {
 namespace CSD {
 
+/* Texture addressing modes passed to RenderState::SetAddressing and CTexList::SetAddressing
+ * (names inferred from CTexListRW::SetAddressing). */
+enum TextureAddress { TEXTURE_ADDRESS_WRAP = 0, TEXTURE_ADDRESS_CLAMP = 1 };
+
+/* Texture filter modes passed to RenderState::SetFilter and CTexList::SetFilter (names inferred
+ * from CTexListRW::SetFilter). */
+enum TextureFilter { TEXTURE_FILTER_NEAREST = 0, TEXTURE_FILTER_LINEAR = 1 };
+
 /* A loader of a scene's texture list (class name from the game's RTTI, which names
  * RCPtr<Chao::CSD::CTexList>). Its RenderWare implementation, in csdTexListRW.cpp, has the vtable
  * 0x8055FC48 (class name CTexListRW inferred from that file name). Every virtual slot is pure, the
@@ -26,8 +34,8 @@ class CTexList : public CBase {
     /* Loads the texture list from file data in memory. */
     virtual int Load(const void *data, u32 size) = 0;
     /* RenderState passes its settings on through these three, each with its three words at 0x30
-     * and their count. The RenderWare implementations read only the texture, the filter, and the
-     * two addressing modes. */
+     * and their count. The RenderWare implementations read only the texture, the filter
+     * (TextureFilter), and the two addressing modes (TextureAddress). */
     virtual void SetTexture(int texture, const std::int32_t *values, int valueCount) = 0;
     virtual void SetFilter(int texture, int filter, const std::int32_t *values, int valueCount) = 0;
     virtual void SetAddressing(int addressU, int addressV, const std::int32_t *values,

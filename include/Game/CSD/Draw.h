@@ -16,8 +16,8 @@ void DrawScene(const Scene *scene, const RCPtr<CTexList> &texList, const FontCol
                const MotionPalette *palette);
 void DrawLayer(const Scene *scene, const LayerData *layer, const RCPtr<CTexList> &texList,
                const FontCollection *fonts, const MotionPaletteLayer *paletteLayer);
-/* Draws an element of type 1 (a quad) or 2 (text) when the element's enabled and the entry's
- * updated are nonzero and the entry's combinedHidden is zero. */
+/* Draws an element of type NODE_TYPE_QUAD or NODE_TYPE_TEXT when the element's enabled and the
+ * entry's updated are nonzero and the entry's combinedHidden is zero. */
 void DrawElement(const Scene *scene, const Node *element, const RCPtr<CTexList> &texList,
                  const FontCollection *fonts, MotionPattern *entry);
 void DrawQuadElement(const Scene *scene, const Node *element, const RCPtr<CTexList> &texList,

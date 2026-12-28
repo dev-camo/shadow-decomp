@@ -12,6 +12,10 @@ namespace CSD {
 struct Vertex;
 struct PlainVertex;
 
+/* Blend modes passed to RenderState::SetBlendMode and CPlatform::SetBlendMode (names inferred
+ * from CPlatformRW::SetBlendMode). Note that NodeBlendMode numbers them the other way round. */
+enum BlendMode { BLEND_MODE_ADD = 0, BLEND_MODE_ALPHA = 1 };
+
 /* The library's interface to the target system: message output and 2D drawing. The class name is
  * inferred from its RenderWare implementation's name, CPlatformRW (from that class's assert text),
  * without the RW suffix. Three vtables are involved: this class's (0x8055FC10, every slot pure
@@ -34,8 +38,8 @@ class CPlatform : public CBase {
      * DrawPrimitive2D from CPlatformRW's assert text); the parameters are inferred from those
      * calls (the array is RenderState's three words at 0x30, passed with their count). All seven
      * implementations ignore values and valueCount. SetBlendMode sets the two blend factors for
-     * additive (0) or normal alpha blending (1). BeginDrawPrimitive2D and
-     * BeginDrawPlainPrimitive2D set the vertex-alpha render state to whether mode is 1;
+     * additive (BLEND_MODE_ADD) or normal alpha blending (BLEND_MODE_ALPHA). BeginDrawPrimitive2D
+     * and BeginDrawPlainPrimitive2D set the vertex-alpha render state to whether mode is 1;
      * EndDrawPrimitive2D and EndDrawPlainPrimitive2D leave the corresponding state (empty in
      * CPlatformRW). DrawPrimitive2D and DrawPlainPrimitive2D each draw one triangle strip of
      * vertexCount textured (Vertex) or untextured (PlainVertex) vertices; DrawQuadElement and

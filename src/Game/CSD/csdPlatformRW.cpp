@@ -12,17 +12,18 @@ void CPlatformRW::SetBlendMode(int blendMode, const std::int32_t *values, int va
     int destBlend;
 
     //! @bug An unsupported first element can leave the mode at -1. Both state calls then
-    //! read unset blend factors. Portable builds default to normal alpha blending (mode 1).
+    //! read unset blend factors. Portable builds default to normal alpha blending
+    //! (BLEND_MODE_ALPHA).
 #ifndef SHADOW_MATCHING
     srcBlend = rwBLENDSRCALPHA;
     destBlend = rwBLENDINVSRCALPHA;
 #endif
     switch (blendMode) {
-    case 0:
+    case BLEND_MODE_ADD:
         srcBlend = rwBLENDSRCALPHA;
         destBlend = rwBLENDONE;
         break;
-    case 1:
+    case BLEND_MODE_ALPHA:
         srcBlend = rwBLENDSRCALPHA;
         destBlend = rwBLENDINVSRCALPHA;
         break;

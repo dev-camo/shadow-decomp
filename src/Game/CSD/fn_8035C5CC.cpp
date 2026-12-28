@@ -614,11 +614,11 @@ void ApplyScreenAspect(MotionPattern *entry, const Scene *scene) {
     }
 }
 
-/* Sets the texture region of a type 1 element's quad from the entry's pattern: the glyph of the
- * pattern, or the blend of the glyphs of two patterns, with the element's flips applied. The quad
- * is given the layout of a textured quad if it was not one. */
+/* Sets the texture region of a NODE_TYPE_QUAD element's quad from the entry's pattern: the glyph
+ * of the pattern, or the blend of the glyphs of two patterns, with the element's flips applied.
+ * The quad is given the layout of a textured quad if it was not one. */
 void SetEntryPattern(MotionPattern *entry, const Node *element, const Scene *scene) {
-    if (element->type != 1) {
+    if (element->type != NODE_TYPE_QUAD) {
         return;
     }
 
@@ -781,18 +781,18 @@ ChannelValue EvaluateTrack(const KeyTrack *track, f32 frame, int channel, f32 sp
     }
 
     switch (channel) {
-    case 0:
-    case 12:
-    case 13:
-    case 14:
+    case CHANNEL_HIDDEN:
+    case CHANNEL_FIELD_0x30:
+    case CHANNEL_FIELD_0x30 + 1:
+    case CHANNEL_FIELD_0x30 + 2:
         return HoldKeyValue(first, second, frame);
-    case 1:
-    case 2:
-    case 3:
-    case 4:
-    case 5:
+    case CHANNEL_TRANSLATE_X:
+    case CHANNEL_TRANSLATE_Y:
+    case CHANNEL_ROTATION:
+    case CHANNEL_SCALE_X:
+    case CHANNEL_SCALE_Y:
         return InterpolateKeys(first, second, frame);
-    case 6: {
+    case CHANNEL_PATTERN: {
         ChannelValue value = InterpolateKeys(first, second, frame);
         f32 blend;
 
@@ -806,11 +806,11 @@ ChannelValue EvaluateTrack(const KeyTrack *track, f32 frame, int channel, f32 sp
                                         static_cast<int>(second->value.number), blend);
         return value;
     }
-    case 7:
-    case 8:
-    case 9:
-    case 10:
-    case 11:
+    case CHANNEL_TINT:
+    case CHANNEL_COLOR_0:
+    case CHANNEL_COLOR_0 + 1:
+    case CHANNEL_COLOR_0 + 2:
+    case CHANNEL_COLOR_0 + 3:
         return InterpolateColor(first, second, frame);
     }
     return HoldKeyValue(first, second, frame);

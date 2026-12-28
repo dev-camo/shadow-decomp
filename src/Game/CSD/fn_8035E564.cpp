@@ -19,11 +19,11 @@ static inline void SetElementState(const Node *element, const MotionPattern *ent
     }
 
     switch (GetBlendMode(element)) {
-    case 0:
-        GetRenderState().SetBlendMode(1);
+    case NODE_BLEND_NORMAL:
+        GetRenderState().SetBlendMode(BLEND_MODE_ALPHA);
         break;
-    case 1:
-        GetRenderState().SetBlendMode(0);
+    case NODE_BLEND_ADD:
+        GetRenderState().SetBlendMode(BLEND_MODE_ADD);
         break;
     }
 
@@ -67,13 +67,13 @@ void DrawElement(const Scene *scene, const Node *element, const RCPtr<CTexList> 
                  const FontCollection *fonts, MotionPattern *entry) {
     if (element->enabled != 0 && entry->combinedHidden == 0 && entry->updated != 0) {
         switch (element->type) {
-        case 0:
+        case NODE_TYPE_NULL:
             /* Not drawn. */
             return;
-        case 1:
+        case NODE_TYPE_QUAD:
             DrawQuadElement(scene, element, texList, entry);
             break;
-        case 2:
+        case NODE_TYPE_TEXT:
             DrawTextElement(scene, element, texList, fonts, entry);
             break;
         }
