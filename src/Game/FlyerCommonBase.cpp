@@ -23,7 +23,7 @@ void FlyerCommonBase::fn_80193790(UnkFlyerSetData_801907A8 *setData) {
     if (fn_80183ACC()) {
         field_0x268.fn_801A6688(&m_enemy->GetHomePosition(), m_enemy->GetHomeRotation(),
                                 setData->field_0x24, setData->pathMirror != 0, 0);
-        field_0x2E0 = setData->moveSpeedRatio * m_enemy->m_parameter->fn_80181F04();
+        field_0x2E0 = setData->moveSpeedRatio * m_enemy->m_parameter->GetMoveSpeed();
         field_0x2E4 = 0.0f;
         field_0x300.Clear();
         field_0x268.fn_801A6588(0.0f, &m_enemy->GetPosition(), &m_enemy->GetRotation());

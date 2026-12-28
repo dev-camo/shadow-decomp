@@ -164,9 +164,9 @@ inline Enemy::Enemy(UnkEnemyKind kind)
     m_homePosition.Clear();
     m_homeRotation.Clear();
     field_0x54.Clear();
-    field_0x6C.Clear();
-    field_0x84.Clear();
-    field_0x78.Clear();
+    m_destination.Clear();
+    m_desiredRotation.Clear();
+    m_rotatedForward.Clear();
     field_0xEC = 0.0f;
     field_0xF0 = 1.0f;
     field_0xF4 = 0;
@@ -176,7 +176,7 @@ inline Enemy::Enemy(UnkEnemyKind kind)
 
 /* Node 21 is armRu, the right upper arm in SOLDIERBK.BON. The search cylinder
  * tests the nearest player's position, or the soldier's own if there is no player.
- * While aiming and in range, turn towards Enemy::field_0x6C with pitch and yaw
+ * While aiming and in range, turn towards the destination with pitch and yaw
  * limited to 30 and 10 degrees. Otherwise ease both angles back to zero. */
 static void fn_8018F630(_stMtnCallbackParam *data) {
     BkSoldierBase *soldier = static_cast<BkSoldierBase *>(data->argument);
@@ -188,7 +188,7 @@ static void fn_8018F630(_stMtnCallbackParam *data) {
     body = fn_8018F870(&soldier->GetRotation(), ROTATE_ORDER_XYZ);
     if (soldier->m_aimArm && soldier->fn_8018D120()) {
         SetTranslation(&body, position);
-        Vector3 local(body.Inverse() * soldier->Enemy::field_0x6C);
+        Vector3 local(body.Inverse() * soldier->GetDestination());
         Vector3 direction(local.Normalized());
         angles = ForwardToAngles(direction);
         float limit = 30.0f * (g_pi / 180.0f);
@@ -640,7 +640,7 @@ void BkSoldierBase::fn_801A8020(AttackCallbackParam *param) {
     boost::shared_ptr<CharaColliAttack> attack(param->m_attacker);
     if (!field_0x34C.expired() && attack) {
         if (attack->m_kindFlags & ATTACK_KIND_BULLET) {
-            if (std::fabs(fn_8019B184(m_enemy, &param->m_direction)) < 0.5f * g_pi) {
+            if (std::fabs(m_enemy->GetYawDifference(param->m_direction)) < 0.5f * g_pi) {
                 param->m_result = ATTACK_RESULT_BLOCKED;
                 fn_8017B83C()->Set(5);
                 fn_8019AA40(this, 0x6076, true);
@@ -750,7 +750,7 @@ void BkSoldierBase::fn_801A84D4() {
 void BkSoldierBase::fn_8019B43C(float dt) {
     if (m_setData.rideAirSaucer != 0) {
         if (boost::shared_ptr<Vehicle::TVehicleBase> vehicle = field_0x368.lock()) {
-            Vector3 toTarget = Enemy::field_0x6C - GetPosition();
+            Vector3 toTarget = GetDestination() - GetPosition();
             vehicle->m_rotation.y = GetRotation().y;
             vehicle->ReceiveCommand(new AccelerateInputCommand(toTarget.Normalized(), 4));
             vehicle->GetPosition(&GetPosition(), &GetRotation());

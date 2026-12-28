@@ -194,7 +194,7 @@ void EnemyAIState_EggShadowAndroidAI_MissileAttack::Enter() {
 
 void EnemyAIState_EggShadowAndroidAI_MissileAttack::Update() {
     if (m_ai->m_enemy->m_status->fn_8017B700()) {
-        if (fn_8019AF04(m_ai->m_enemy) &&
+        if (m_ai->m_enemy->CheckNearestPlayer() &&
             std::fabs(m_ai->m_targetInfo.GetYawError()) < DegreesToRadians(5.0f)) {
             m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017FA78(), true);
         } else {

@@ -36,7 +36,7 @@ class EnemyParaFunc {
     /* 0x1C */ virtual const float *fn_8019B48C() const {
         return 0;
     }
-    /* 0x20 */ virtual float fn_80181F04() const {
+    /* 0x20 */ virtual float GetMoveSpeed() const {
         return 0.0f;
     }
     /* 0x24 */ virtual float fn_8019B494() const {
@@ -51,7 +51,7 @@ class EnemyParaFunc {
     /* 0x30 */ virtual float fn_8019B4AC() const {
         return 0.0f;
     }
-    /* 0x34 */ virtual float fn_8019AD04() const {
+    /* 0x34 */ virtual float GetTurnSpeed() const {
         return 0.0f;
     }
     /* 0x38 */ virtual int fn_8019B4B4() const {

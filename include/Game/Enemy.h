@@ -79,8 +79,12 @@ class Enemy : public EnemyParamObjBase,
     virtual ~Enemy() {
         EnemyManager::Instance()->Unregister(m_registrationId);
     }
-    virtual bool fn_8019AD0C();
-    virtual bool fn_8019ABF4();
+    // Returns true only if the XZ distance is below 10 at the start of this step.
+    // Otherwise, turn first and add to the movement delta once aligned.
+    virtual bool MoveToDestination();
+    // Allow at least one degree per step. Return true if the remaining yaw difference
+    // is less than one degree in magnitude, without wrapping it for this test.
+    virtual bool TurnToDesiredYaw();
 
     /* The first call (USA (GUPE8P) 0x80183360) is in BkWormAI. The copy at 0x8018346C follows
      * that caller. The PS2 release (SLUS-21261, 0x3DD558) calls the boundary getter directly.
@@ -168,12 +172,41 @@ class Enemy : public EnemyParamObjBase,
         return m_charInfo->m_acceleration;
     }
 
-    /* Copies vector into field_0x6C. Defined in the class: the original calls it out of line, and
-     * the DOL keeps the EggPawnAI file's copy (0x8017DE10, USA), which follows its first caller
-     * there. */
-    void fn_8017DE10(const Vector3 &vector) {
-        field_0x6C = vector;
+    /* The destination also serves as an aim point in BkChaos and BkSoldier.
+     * The setter follows its first caller in EggPawnAI (USA 0x8017DE10).
+     * The method names and qualifiers are inferred. */
+    void SetDestination(const Vector3 &destination) {
+        m_destination = destination;
     }
+
+    // The PS2 release (SLUS-21261) calls this getter at 0x3B97DC in MoveToDestination.
+    const Vector3 &GetDestination() const {
+        return m_destination;
+    }
+
+    float GetDestinationDistance(); // XZ plane
+    float GetHorizontalDistance(const Vector3 &target);
+    float GetDistance(const Vector3 &point);
+    float GetDistanceSquared(const Vector3 &point);
+
+    /* GetDirectionYaw measures from +Z. GetYawDifference subtracts that angle from the
+     * current yaw and wraps the result. SetDesiredDirection uses the enemy's forward
+     * axis, -Z. EnemyStatusCommon passes a negated vector directly to GetDirectionYaw. */
+    float GetDirectionYaw(const Vector3 &direction) const;
+    float GetYawDifference(const Vector3 &direction);
+    void SetDesiredDirection(const Vector3 &direction);
+    // In the original, the forward vector also depends on the stack contents.
+    void SetDesiredRotation(const Angle3 &rotation);
+
+    /* Choose a distance between half the range and the full range. On or outside the
+     * movement boundary, rescale the XZ offset from home to the movement radius minus one. */
+    Vector3 GetRandomPositionAround(const Vector3 &center, float range);
+    // Use the movement radius unless range is positive and smaller.
+    void GetRandomPositionNearHome(Vector3 *out, float range) const;
+
+    // Save the nearest player even when outside the search boundary. Return true only
+    // when the player exists and is inside it.
+    bool CheckNearestPlayer();
 
     /* Returns the enemy's kind (name inferred). The original keeps one copy (USA (GUPE8P)
      * 0x801A642C) in EnemyParamCommon's file, after the first caller that does not expand it. */
@@ -200,7 +233,7 @@ class Enemy : public EnemyParamObjBase,
      * it. fn_8018D120, fn_8019531C and BkNinja::BkNinja::IsAttackingTarget are as small as the
      * functions that the compiler expands automatically but stay calls in their own files (USA
      * (GUPE8P) 0x8018F6B8, 0x8019644C and 0x802ADB6C), so each of them contains a call that could
-     * be expanded as well. In fn_8019AF04 the smart pointer's operator-> stays a call
+     * be expanded as well. In CheckNearestPlayer the smart pointer's operator-> stays a call
      * (0x8019AF80): when a whole statement or condition, such as one side of an &&, is one call of
      * an inline function, the calls in its arguments stay calls. Revisit when a release with a
      * copy turns up. */
@@ -215,13 +248,13 @@ class Enemy : public EnemyParamObjBase,
     /* 0x2C */ unsigned int field_0x2C;
     /* 0x30 */ boost::shared_ptr<EnemyCharInfo> m_charInfo;
     /* 0x38 */ boost::weak_ptr<EnemyCharInfo> m_weakCharInfo;
-    /* 0x40 */ boost::weak_ptr<CharInfo> field_0x40;
+    /* 0x40 */ boost::weak_ptr<CharInfo> m_nearestPlayer;
     /* 0x48 */ Vector3 m_homePosition;
     /* 0x54 */ Vector3 field_0x54;
     /* 0x60 */ Angle3 m_homeRotation;
-    /* 0x6C */ Vector3 field_0x6C;
-    /* 0x78 */ Vector3 field_0x78;
-    /* 0x84 */ Angle3 field_0x84;
+    /* 0x6C */ Vector3 m_destination;
+    /* 0x78 */ Vector3 m_rotatedForward;
+    /* 0x84 */ Angle3 m_desiredRotation;
     // Actual uninitialized region; field types remain unmapped, not alignment padding.
     /* 0x90 */ unsigned char field_0x90[0xC];
     /* 0x9C */ Vector3 field_0x9C;
@@ -263,40 +296,6 @@ void fn_8019AA40(Enemy *enemy, int id, bool flag);
 void fn_8019AAA4(Enemy *enemy, float value, int bit);
 /* Stores value in field_0xEC (behaviour from its body). */
 void fn_8019AAD4(Enemy *enemy, float value);
-/* Returns center plus a random offset (behaviour inferred from the body, which draws a length
- * between half of range and range and an angle, and corrects a point that IsInMoveRange
- * rejects). */
-Vector3 fn_8019AADC(Enemy *enemy, const Vector3 *center, float range);
-/* Stores in field_0x40 the character info that PlayerManager::GetNearestPlayer returns for the
- * enemy's position and returns whether it locks to a non-null pointer whose m_position IsInBoundary
- * accepts (behaviour from its body). */
-bool fn_8019AF04(Enemy *enemy);
-/* Stores in out the home position plus (0, 0, length) turned by a random angle (RotateY), where
- * length is random up to range when range is above 0 and below GetMoveRange(), and up to that value
- * otherwise (behaviour from its body). */
-void fn_8019B000(const Enemy *enemy, Vector3 *out, float range);
-/* Returns the length of the enemy's position minus target with the y component replaced by 0.0f
- * (behaviour from its body). */
-float fn_8019B298(Enemy *enemy, const Vector3 *target);
-/* Stores in field_0x84 the pitch and yaw that ForwardToAngles gives for direction, and 0.0f. */
-void fn_8019B0B0(Enemy *enemy, const Vector3 *direction);
-/* Copies the goal angles to field_0x84. In the original, the transformed forward vector
- * stored in field_0x78 also depends on the initial contents of the stack matrix. */
-void fn_8019B0F8(Enemy *enemy, const Angle3 *rotation);
-/* Returns std::atan2 of direction's x and z (behaviour from its body). The reference is inferred:
- * EnemyStatusCommon::fn_801A8020 passes the result of a negation directly, without a copy. */
-float fn_8019B1D8(Enemy *enemy, const Vector3 &direction);
-/* The current yaw minus the angle that fn_8019B1D8 gives for direction (std::atan2 of its x and z),
- * wrapped by NormalizeAngle (behaviour from its body). */
-float fn_8019B184(Enemy *enemy, const Vector3 *direction);
-/* Returns the squared length (Vector3::LengthSquared) of the enemy's position minus point
- * (behaviour from its body). */
-float fn_8019B200(Enemy *enemy, const Vector3 *point);
-/* Returns the distance from the enemy's position to point (behaviour from its body). */
-float fn_8019B24C(Enemy *enemy, const Vector3 *point);
-/* The length of the x and z components of the enemy's position minus target (behaviour from its
- * body). */
-float fn_8019B298(Enemy *enemy, const Vector3 *target);
 }
 
 /* The default components Enemy's constructor points each interface at until the derived class

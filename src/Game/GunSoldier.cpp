@@ -35,8 +35,7 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
 namespace GunSoldier {
 
-/* The squared distance within which a waiting soldier reacts: it is compared with fn_8019B200,
- * the squared distance from the enemy to its control component's position. */
+// Outside the search boundary, the target must be within this range for messages 0 and 1.
 static const float s_reactRangeSquared = MetersToUnits(30.0f) * MetersToUnits(30.0f);
 
 /* GetGunSoldierDataIndex selects the suffix of the data file name. */
@@ -448,7 +447,7 @@ void GunSoldierBase::fn_8019B3A8(float dt) {
         }
     } else {
         if (!field_0x355 &&
-            fn_8019B200(this, &m_control->GetTargetPosition()) < s_reactRangeSquared &&
+            GetDistanceSquared(m_control->GetTargetPosition()) < s_reactRangeSquared &&
             field_0x274 != 5) {
             int type = field_0x288[field_0x280].field_0x14;
             if (type == 0) {
@@ -683,7 +682,7 @@ void GunSoldierBase::fn_801A8020(AttackCallbackParam *param) {
     boost::shared_ptr<CharaColliAttack> attack(param->m_attacker);
     if (!m_shield.expired() && attack) {
         if (attack->m_kindFlags & ATTACK_KIND_BULLET) {
-            if (std::fabs(fn_8019B184(m_enemy, &param->m_direction)) < 0.5f * g_pi) {
+            if (std::fabs(m_enemy->GetYawDifference(param->m_direction)) < 0.5f * g_pi) {
                 param->m_result = ATTACK_RESULT_BLOCKED;
                 fn_8017B83C()->Set(5);
                 fn_8019AA40(this, 0x6074, true);

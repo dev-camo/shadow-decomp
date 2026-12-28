@@ -11,11 +11,10 @@
  * - fn_8019A908, fn_8019A954, fn_8019A9DC, fn_8019AA40: enemy must be non-null; when flag is true,
  *   enemy->m_charInfo must be non-null (and for fn_8019A908, stay alive while the sound handle is
  *   active); AudioManager::Instance() must return non-null.
- * - fn_8019AAA4, fn_8019AAD4, fn_8019AADC, fn_8019AEE0, fn_8019AF04, fn_8019B000, fn_8019B0B0,
- *   fn_8019B0F8, fn_8019B184, fn_8019B1D8, fn_8019B200, fn_8019B24C, fn_8019B298,
- *   Enemy::fn_8019ABF4, Enemy::fn_8019AD0C: all pointer parameters (and this->m_parameter,
- *   this->m_display, this->m_charInfo, PlayerManager::Instance()) must be non-null where
- *   dereferenced unchecked. */
+ * - fn_8019AAA4 and fn_8019AAD4 require a non-null enemy.
+ * - The movement and search methods require the character info and the components they
+ *   use. CheckNearestPlayer requires a live PlayerManager. GetRandomPositionNearHome
+ *   requires a non-null output pointer. */
 #include "Game/Enemy.h"
 
 #include "Game/AdjustAngle.h"
@@ -37,10 +36,6 @@
 #include "Game/NearZero.h"
 #include "layout_check.h"
 
-extern "C" {
-float fn_8019AEE0(Enemy *enemy);
-}
-
 struct UnkEnemyResourceEntry_8019A890 {
     /* 0x0 */ u32 field_0x0;
     /* 0x4 */ u32 field_0x4;
@@ -60,36 +55,35 @@ static const char *s_enemyNames[16] = {
 #include "Game/PlayerManager.h"
 #include <cmath>
 
-extern "C" float fn_8019B298(Enemy *enemy, const Vector3 *target) {
-    Vector3 diff(enemy->GetPosition());
-    diff -= *target;
+float Enemy::GetHorizontalDistance(const Vector3 &target) {
+    Vector3 diff(GetPosition());
+    diff -= target;
     diff.y = 0.0f;
     return diff.Length();
 }
 
-extern "C" float fn_8019B24C(Enemy *enemy, const Vector3 *point) {
-    Vector3 diff(enemy->GetPosition());
-    diff -= *point;
+float Enemy::GetDistance(const Vector3 &point) {
+    Vector3 diff(GetPosition());
+    diff -= point;
     return diff.Length();
 }
 
-extern "C" float fn_8019B200(Enemy *enemy, const Vector3 *point) {
-    Vector3 diff(enemy->GetPosition());
-    diff -= *point;
+float Enemy::GetDistanceSquared(const Vector3 &point) {
+    Vector3 diff(GetPosition());
+    diff -= point;
     return diff.LengthSquared();
 }
 
-extern "C" float fn_8019B1D8(Enemy *enemy, const Vector3 &direction) {
-    (void)enemy;
+float Enemy::GetDirectionYaw(const Vector3 &direction) const {
     return std::atan2(direction.x, direction.z);
 }
 
-extern "C" float fn_8019B184(Enemy *enemy, const Vector3 *direction) {
-    float angle = fn_8019B1D8(enemy, *direction);
-    return NormalizeAngle(enemy->GetRotation().y - angle);
+float Enemy::GetYawDifference(const Vector3 &direction) {
+    float angle = GetDirectionYaw(direction);
+    return NormalizeAngle(GetRotation().y - angle);
 }
 
-extern "C" void fn_8019B0F8(Enemy *enemy, const Angle3 *rotation) {
+void Enemy::SetDesiredRotation(const Angle3 &rotation) {
     Matrix34 mtx;
     //! @bug The original rotates an uninitialized matrix before transforming the forward
     //! vector. Portable builds start with the identity matrix.
@@ -97,57 +91,52 @@ extern "C" void fn_8019B0F8(Enemy *enemy, const Angle3 *rotation) {
     mtx.SetIdentity();
 #endif
     Vector3 forward(0.0f, 0.0f, -1.0f);
-    RotateMatrix(&mtx, rotation, ROTATE_ORDER_ZXY);
+    RotateMatrix(&mtx, &rotation, ROTATE_ORDER_ZXY);
     forward = mtx * forward;
-    enemy->field_0x78 = forward;
-    enemy->field_0x84.x = rotation->x;
-    enemy->field_0x84.y = rotation->y;
-    enemy->field_0x84.z = rotation->z;
+    m_rotatedForward = forward;
+    m_desiredRotation = rotation;
 }
 
-extern "C" void fn_8019B0B0(Enemy *enemy, const Vector3 *direction) {
-    Angle2 angles = ForwardToAngles(*direction);
-    enemy->field_0x84.x = angles.x;
-    enemy->field_0x84.y = angles.y;
-    enemy->field_0x84.z = 0.0f;
+void Enemy::SetDesiredDirection(const Vector3 &direction) {
+    Angle2 angles = ForwardToAngles(direction);
+    m_desiredRotation.Set(angles.x, angles.y, 0.0f);
 }
 
-extern "C" void fn_8019B000(const Enemy *enemy, Vector3 *out, float range) {
-    float maxRange = enemy->GetMoveRange();
+void Enemy::GetRandomPositionNearHome(Vector3 *out, float range) const {
+    float maxRange = GetMoveRange();
     if (0.0f < range && range < maxRange) {
         maxRange = range;
     }
     Vector3 offset(0.0f, 0.0f, RandomRange(0.0f, maxRange));
-    *out = enemy->GetHomePosition();
+    *out = GetHomePosition();
     *out += RotateY(offset, RandomRange(0.0f, ToRadians(360.0f)));
 }
 
-extern "C" bool fn_8019AF04(Enemy *enemy) {
-    boost::weak_ptr<CharInfo> nearest =
-        PlayerManager::Instance()->GetNearestPlayer(&enemy->GetPosition());
+bool Enemy::CheckNearestPlayer() {
+    boost::weak_ptr<CharInfo> nearest = PlayerManager::Instance()->GetNearestPlayer(&GetPosition());
     boost::shared_ptr<CharInfo> locked = nearest.lock();
-    if (locked && enemy->IsInBoundary(locked->m_position)) {
-        enemy->field_0x40 = nearest;
+    if (locked && IsInBoundary(locked->m_position)) {
+        m_nearestPlayer = nearest;
         return true;
     }
-    enemy->field_0x40 = nearest;
+    m_nearestPlayer = nearest;
     return false;
 }
 
-extern "C" float fn_8019AEE0(Enemy *enemy) {
-    return fn_8019B298(enemy, &enemy->field_0x6C);
+float Enemy::GetDestinationDistance() {
+    return GetHorizontalDistance(GetDestination());
 }
 
-bool Enemy::fn_8019AD0C() {
-    if (fn_8019AEE0(this) < 10.0f) {
+bool Enemy::MoveToDestination() {
+    if (GetDestinationDistance() < 10.0f) {
         return true;
     }
-    Vector3 dir = field_0x6C - GetPosition();
+    Vector3 dir = GetDestination() - GetPosition();
     dir.y = 0.0f;
-    fn_8019B0B0(this, &dir);
-    if (fn_8019ABF4()) {
+    SetDesiredDirection(dir);
+    if (TurnToDesiredYaw()) {
         float dt = GetDeltaTime();
-        float speed = m_parameter->fn_80181F04();
+        float speed = m_parameter->GetMoveSpeed();
         float step = speed * dt;
         float dist = dir.Length();
         if (step > dist) {
@@ -169,35 +158,35 @@ bool Enemy::fn_8019AD0C() {
     return false;
 }
 
-bool Enemy::fn_8019ABF4() {
+bool Enemy::TurnToDesiredYaw() {
     float dt = GetDeltaTime();
-    float turnSpeed = m_parameter->fn_8019AD04();
+    float turnSpeed = m_parameter->GetTurnSpeed();
     float maxStep = turnSpeed * dt;
-    float halfDiff = std::fabs(0.5f * NormalizeAngle(field_0x84.y - GetRotation().y));
+    float halfDiff = std::fabs(0.5f * NormalizeAngle(m_desiredRotation.y - GetRotation().y));
     float step = maxStep < halfDiff ? maxStep : halfDiff;
     float minStep = DegreesToRadians(1.0f);
     float turnStep = step > minStep ? step : minStep;
-    float newY = AdjustAngle(field_0x84.y, GetRotation().y, turnStep);
+    float newY = AdjustAngle(m_desiredRotation.y, GetRotation().y, turnStep);
     GetRotation().y = newY;
     float tol = DegreesToRadians(1.0f);
-    if (std::fabs(field_0x84.y - GetRotation().y) < tol) {
+    if (std::fabs(m_desiredRotation.y - GetRotation().y) < tol) {
         return true;
     }
     return false;
 }
 
-extern "C" Vector3 fn_8019AADC(Enemy *enemy, const Vector3 *center, float range) {
+Vector3 Enemy::GetRandomPositionAround(const Vector3 &center, float range) {
     float len = RandomRange(0.5f * range, range);
     Vector3 offset(0.0f, 0.0f, len);
     float angle = RandomRange(0.0f, DegreesToRadians(360.0f));
-    offset = *center + RotateY(offset, angle);
-    if (!enemy->m_boundary.IsInMoveRange(offset)) {
-        Vector3 diff = offset - enemy->GetHomePosition();
+    offset = center + RotateY(offset, angle);
+    if (!m_boundary.IsInMoveRange(offset)) {
+        Vector3 diff = offset - GetHomePosition();
         diff.y = 0.0f;
         diff.Normalize();
-        diff *= enemy->GetMoveRange() - 1.0f;
-        offset.x = diff.x + enemy->GetHomePosition().x;
-        offset.z = diff.z + enemy->GetHomePosition().z;
+        diff *= GetMoveRange() - 1.0f;
+        offset.x = diff.x + GetHomePosition().x;
+        offset.z = diff.z + GetHomePosition().z;
     }
     return offset;
 }

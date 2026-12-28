@@ -370,18 +370,17 @@ static void CopyNodePosition(_stMtnCallbackParam *data) {
     data->matrix->values[2][3] = translation.z;
 }
 
-/* Motion callback of the two arm frames 0x1776 and 0x1774 (name and behaviour inferred; registered
- * with the enemy). While the display's state is 1 the arm turns towards field_0x6C, with the pitch
- * held between -80 and 40 degrees and the yaw to 60 degrees either way. The farther the target is
- * beyond 50 times m_bodyScale, the more the arm's scale along z grows (only while
- * m_armStretchCount counts down). */
+/* Motion callback for arm frames 0x1776 and 0x1774 (name inferred). In display state 1,
+ * turn the arm towards the destination. Clamp the target pitch to [-80, 40] degrees and
+ * yaw to [-60, 60]. While m_armStretchCount counts down, the target scale along Z is the
+ * distance divided by (50 * m_bodyScale), with a minimum of 1. */
 static void StretchChaosArm(_stMtnCallbackParam *data) {
     BkChaos *chaos = static_cast<BkChaos *>(data->argument);
     Matrix34 node;
     MotionMatrixToMatrix34(&node, data->matrix);
     float targetScale = 1.0f;
     Angle2 angles;
-    Vector3 offset(chaos->Enemy::field_0x6C - chaos->GetPosition());
+    Vector3 offset(chaos->GetDestination() - chaos->GetPosition());
     float distance = offset.Length();
     float range = 50.0f * chaos->m_bodyScale;
     float ratio = 1.0f;
@@ -390,7 +389,7 @@ static void StretchChaosArm(_stMtnCallbackParam *data) {
     }
     u32 armIndex = data->nodeId != 0x1774 ? 1 : 0;
     if (chaos->fn_8017CC74()->fn_801A4494() == 1) {
-        Vector3 local(node.Inverse() * chaos->Enemy::field_0x6C);
+        Vector3 local(node.Inverse() * chaos->GetDestination());
         Vector3 direction(local.Normalized());
         angles = ForwardToAngles(direction);
         float tilt = (1.0f - ratio) * (armIndex ? 0.0012f : -0.0012f);
@@ -729,7 +728,7 @@ bool BkChaos::IsTargetInRollingRange() {
     Vector3 target(m_enemy->m_control->GetTargetPosition());
     if (std::fabs(target.y) < 20.0f) {
         target.y = 0.0f;
-        if (fn_8019B298(this, &target) < s_rollingRange * m_bodyScale) {
+        if (GetHorizontalDistance(target) < s_rollingRange * m_bodyScale) {
             return true;
         }
     }
