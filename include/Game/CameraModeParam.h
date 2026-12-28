@@ -142,6 +142,4 @@ CHECK_OFFSETOF(CameraModeParam, m_extraLook, 0x40);
 } // namespace System
 } // namespace SonicteamUSA
 
-extern const SonicteamUSA::System::Camera::CameraModeParam lbl_805812E4;
-
 #endif

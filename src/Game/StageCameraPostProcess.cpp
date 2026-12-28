@@ -44,11 +44,12 @@ StageCameraPostProcess::~StageCameraPostProcess() {}
 
 void StageCameraPostProcess::ResetTransparency() {
     if (m_playerFaded) {
-        int index = m_manager->GetIndex();
+        int index = m_manager->GetUnitIndex();
         boost::shared_ptr<CharInfo> player(
             PlayerManager::Instance()->GetPlayerByUser(index).lock());
         if (player.get() != 0) {
-            player->ReceiveCommand(new SetTransparentCommand(false, 1.0f, m_manager->GetIndex()));
+            player->ReceiveCommand(
+                new SetTransparentCommand(false, 1.0f, m_manager->GetUnitIndex()));
         }
         m_playerFaded = false;
     }
@@ -57,7 +58,8 @@ void StageCameraPostProcess::ResetTransparency() {
          it != m_fadedChars.end(); ++it) {
         boost::shared_ptr<CharInfo> target(it->lock());
         if (target.get() != 0) {
-            target->ReceiveCommand(new SetTransparentCommand(false, 1.0f, m_manager->GetIndex()));
+            target->ReceiveCommand(
+                new SetTransparentCommand(false, 1.0f, m_manager->GetUnitIndex()));
         }
     }
     m_fadedChars.clear();
@@ -69,7 +71,7 @@ void StageCameraPostProcess::Update(float) {
         return;
     }
 
-    int index = m_manager->GetIndex();
+    int index = m_manager->GetUnitIndex();
     boost::shared_ptr<CharInfo> player(PlayerManager::Instance()->GetPlayerByUser(index).lock());
     if (player.get() != 0) {
         boost::shared_ptr<SonicteamUSA::System::Camera::CameraRequest> request(
@@ -139,7 +141,8 @@ bool StageCameraPostProcess::RemoveIfNotOccluding(boost::weak_ptr<CharInfo> entr
         std::vector<boost::shared_ptr<CharInfo> >::iterator it =
             std::find(m_currentHits.begin(), m_currentHits.end(), target);
         if (it == m_currentHits.end()) {
-            target->ReceiveCommand(new SetTransparentCommand(false, 1.0f, m_manager->GetIndex()));
+            target->ReceiveCommand(
+                new SetTransparentCommand(false, 1.0f, m_manager->GetUnitIndex()));
             return true;
         }
         return false;

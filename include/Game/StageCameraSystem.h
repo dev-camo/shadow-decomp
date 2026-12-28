@@ -37,7 +37,7 @@ class UnkFollowerManager_80099954 {
     /* Forwards mode to ClearExternal on the manager for mode->field_0xA0 (requires live mode). */
     void fn_801CE9F4(boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> mode);
     /* Forwards mode and the values to SetExternal on the manager for mode->field_0xA0 (requires
-     * live mode). The parameter types follow UnkCameraSources_801C9200::SetExternal
+     * live mode). The parameter types follow PJSCamera::StageBaseCamera::SetExternal
      * (Game/StageBaseCamera.h), which receives them unchanged; the Coaster gadget passes 2, a
      * camera parameter block, 0 and 1 (USA (GUPE8P) 0x801313F8). */
     void fn_801CEA54(boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> mode, int arg1,

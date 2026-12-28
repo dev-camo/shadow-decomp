@@ -12,8 +12,8 @@ namespace Camera {
  * times have no known reader. That they are a word and two arrays of four follows from the
  * constructors, which clear the word and then each array with a memset of its own, and from the
  * implicit copies in ExternalCameraRequest's constructor (USA (GUPE8P) 0x801C8B9C) and in
- * UnkCameraSources_801C9200::SetExternal (0x801C9018), which copy each array in pairs of words. The
- * type of the arrays' elements is not known: byte arrays are copied the same way. */
+ * PJSCamera::StageBaseCamera::SetExternal (0x801C9018), which copy each array in pairs of words.
+ * The type of the arrays' elements is not known: byte arrays are copied the same way. */
 class CameraAdjustParam {
   public:
     /* No time at all, sec for both times, or a value for each; the other members are cleared. */
