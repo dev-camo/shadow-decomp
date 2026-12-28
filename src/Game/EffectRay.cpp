@@ -305,7 +305,7 @@ void EffectRay::ParseCommands() {
  * extent precede their cases. Declaring them at first use changes register allocation
  * across the shape switch. Revisit if the original emitter helpers are recovered. */
 void EffectRay::EmitRays(float deltaTime) {
-    const UnkEffectParticleShape *shape;
+    const EffectEmitterShape *shape;
     const UnkEffectElementData6 *definition =
         static_cast<const UnkEffectElementData6 *>(m_definition);
     int quantity = 0;
@@ -359,8 +359,7 @@ void EffectRay::EmitRays(float deltaTime) {
             break;
         }
         case EFFECT_EMITTER_SHAPE_CYLINDER: {
-            const UnkEffectParticleShape0 *data =
-                static_cast<const UnkEffectParticleShape0 *>(shape);
+            const EffectEmitterCylinder *data = static_cast<const EffectEmitterCylinder *>(shape);
             angleRange = data->angle;
             float angle;
             if ((m_definitionFlags & EFFECT_DEF_UNIFORM_ANGLE) != 0 && quantity > 1) {
@@ -397,8 +396,7 @@ void EffectRay::EmitRays(float deltaTime) {
             break;
         }
         case EFFECT_EMITTER_SHAPE_SPHERE: {
-            const UnkEffectParticleShape1 *data =
-                static_cast<const UnkEffectParticleShape1 *>(shape);
+            const EffectEmitterSphere *data = static_cast<const EffectEmitterSphere *>(shape);
             float radius;
             float spread;
             float range = data->angle;
@@ -426,8 +424,7 @@ void EffectRay::EmitRays(float deltaTime) {
             break;
         }
         case EFFECT_EMITTER_SHAPE_BOX: {
-            const UnkEffectParticleShape2 *data =
-                static_cast<const UnkEffectParticleShape2 *>(shape);
+            const EffectEmitterBox *data = static_cast<const EffectEmitterBox *>(shape);
             extent = data->width;
             ray->m_position.x = extent * EffectSystem::GetInstance()->Random() - extent * 0.5f;
             extent = data->height;

@@ -339,7 +339,7 @@ void EffectParticle::ParseCommands() {
  * first use adds a copy after each node constructor. Revisit when the original emitter
  * helpers are recovered. */
 void EffectParticle::EmitParticles(float deltaTime) {
-    const UnkEffectParticleShape *shape;
+    const EffectEmitterShape *shape;
     int quantity = 0;
     float generated = m_genQuantity * deltaTime;
     if (generated < 1.0f) {
@@ -386,7 +386,7 @@ void EffectParticle::EmitParticles(float deltaTime) {
         } else {
             m_head = m_tail = particle;
         }
-        const UnkEffectParticleData124 *parameters = m_particleData;
+        const EffectParticleParam *parameters = m_particleData;
         float speed =
             parameters->speedRange * EffectSystem::GetInstance()->Random() + parameters->speed;
         shape = m_emitterData->shape;
@@ -407,8 +407,7 @@ void EffectParticle::EmitParticles(float deltaTime) {
             break;
         }
         case EFFECT_EMITTER_SHAPE_CYLINDER: {
-            const UnkEffectParticleShape0 *data =
-                static_cast<const UnkEffectParticleShape0 *>(shape);
+            const EffectEmitterCylinder *data = static_cast<const EffectEmitterCylinder *>(shape);
             angleRange = data->angle;
             float angle;
             if ((m_definitionFlags & EFFECT_DEF_UNIFORM_ANGLE) != 0 && quantity > 1) {
@@ -445,8 +444,7 @@ void EffectParticle::EmitParticles(float deltaTime) {
             break;
         }
         case EFFECT_EMITTER_SHAPE_SPHERE: {
-            const UnkEffectParticleShape1 *data =
-                static_cast<const UnkEffectParticleShape1 *>(shape);
+            const EffectEmitterSphere *data = static_cast<const EffectEmitterSphere *>(shape);
             float radius;
             float spread;
             float range = data->angle;
@@ -474,8 +472,7 @@ void EffectParticle::EmitParticles(float deltaTime) {
             break;
         }
         case EFFECT_EMITTER_SHAPE_BOX: {
-            const UnkEffectParticleShape2 *data =
-                static_cast<const UnkEffectParticleShape2 *>(shape);
+            const EffectEmitterBox *data = static_cast<const EffectEmitterBox *>(shape);
             extent = data->width;
             particle->m_position.x = extent * EffectSystem::GetInstance()->Random() - extent * 0.5f;
             extent = data->height;

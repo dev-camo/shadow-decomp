@@ -7,18 +7,18 @@
 namespace Effect {
 namespace System {
 
-/* Accessed payload prefixes; original type names and complete extents are unknown, and member
- * names are inferred. */
-struct UnkEffectShimmerData0 : UnkEffectShimmerData {
+/* Accessed payload prefixes; type and member names are inferred from EffectShimmer and
+ * EffectShimmerRW3, and complete serialized extents are unknown. */
+struct EffectShimmerWaveParam : EffectShimmerParam {
     /* 0x04 */ int divisions[2];
     /* 0x0C */ float dimensions[2];
     /* 0x14 */ Vector2 amplitude;
     /* 0x1C */ Vector2 cycle;
     /* 0x24 */ Vector2 waveLength;
 };
-CHECK_SIZEOF(UnkEffectShimmerData0, 0x2C);
+CHECK_SIZEOF(EffectShimmerWaveParam, 0x2C);
 
-struct UnkEffectShimmerData1 : UnkEffectShimmerData {
+struct EffectShimmerRadialParam : EffectShimmerParam {
     /* 0x04 */ int divisions[2];
     /* 0x0C */ unsigned char repetitions;
     /* 0x10 */ float dimensions[2];
@@ -26,7 +26,7 @@ struct UnkEffectShimmerData1 : UnkEffectShimmerData {
     /* 0x1C */ float cycle;
     /* 0x20 */ float waveLength;
 };
-CHECK_SIZEOF(UnkEffectShimmerData1, 0x24);
+CHECK_SIZEOF(EffectShimmerRadialParam, 0x24);
 
 /* Class identities and inheritance are recorded in the original RTTI. */
 class EffCmd2DAmplitudeExec : public EffCmdVector2Exec {
@@ -95,10 +95,10 @@ EffectShimmer::EffectShimmer(UnkEffectElementData10 *definition, EffectLaunchInf
         m_commandPool->m_blockStride * (m_commandPool->m_usedCount + m_commandPool->m_freeCount) +
         sizeof(EffectPool);
     m_command = definition->command;
-    UnkEffectShimmerData *parameters = definition->parameters;
+    EffectShimmerParam *parameters = definition->parameters;
     switch (parameters->type) {
     case EFFECT_SHIMMER_WAVE: {
-        UnkEffectShimmerData0 *data = static_cast<UnkEffectShimmerData0 *>(parameters);
+        EffectShimmerWaveParam *data = static_cast<EffectShimmerWaveParam *>(parameters);
         m_divisions[0] = data->divisions[0];
         m_divisions[1] = data->divisions[1];
         m_dimensions[0] = data->dimensions[0];
@@ -112,7 +112,7 @@ EffectShimmer::EffectShimmer(UnkEffectElementData10 *definition, EffectLaunchInf
         break;
     }
     case EFFECT_SHIMMER_RADIAL: {
-        UnkEffectShimmerData1 *data = static_cast<UnkEffectShimmerData1 *>(parameters);
+        EffectShimmerRadialParam *data = static_cast<EffectShimmerRadialParam *>(parameters);
         m_divisions[0] = data->divisions[0];
         m_divisions[1] = data->divisions[1];
         m_dimensions[0] = data->dimensions[0];

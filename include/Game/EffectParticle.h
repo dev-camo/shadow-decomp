@@ -10,8 +10,8 @@ namespace System {
 class EffectCommandExec;
 struct EffectCommandData;
 struct EffectPool;
-struct UnkEffectParticleData120;
-struct UnkEffectParticleData124;
+struct EffectEmitterParam;
+struct EffectParticleParam;
 struct UnkEffectElementData2;
 struct UnkEffectElementData5;
 
@@ -78,8 +78,8 @@ class EffectParticle : public EffectElement {
     /* 0x118 */ float m_friction;
     /* 0x11C */ float m_genQuantity;
     /* Borrowed definition views have measured prefixes; full serialized extents are unknown. */
-    /* 0x120 */ const UnkEffectParticleData120 *m_emitterData;
-    /* 0x124 */ const UnkEffectParticleData124 *m_particleData;
+    /* 0x120 */ const EffectEmitterParam *m_emitterData;
+    /* 0x124 */ const EffectParticleParam *m_particleData;
     /* 0x128 */ const EffectCommandData *m_command;
     /* 0x12C */ EffectCommandExec *m_commandHead;
     /* 0x130 */ EffectCommandExec *m_commandTail;
