@@ -15,7 +15,7 @@
 
 namespace StageAction {
 
-TryAgainAction::TryAgainAction() : m_state(0) {
+TryAgainAction::TryAgainAction() : m_state(STATE_CREATE_MENU) {
     StageActionManager *mgr = StageActionManager::Instance();
     mgr->m_isLocked = true;
     g_gameState.currentStage.SetStopped(true);
@@ -47,16 +47,16 @@ void TryAgainAction::Update() {
     const StageInfo *record = StageInfoTable::Instance()->GetRecord(g_gameState.currentStage.stage);
 
     switch (m_state) {
-    case 0:
+    case STATE_CREATE_MENU:
         if (GiGameOver::Create()) {
             m_selection = true;
             GiGameOver::SetChoice(m_selection);
-            m_state = 1;
+            m_state = STATE_SELECT;
         } else {
-            m_state = 4;
+            m_state = STATE_NO_MENU;
         }
         break;
-    case 1:
+    case STATE_SELECT:
         if (!GiGameOver::IsBusy() &&
             Sonicteam::System::Singleton<SaveMessageManager, Sonicteam::System::CreateStatic<
                                                                  SaveMessageManager> >::Instance()
@@ -93,11 +93,11 @@ void TryAgainAction::Update() {
             } else if (confirm) {
                 AudioManager::Instance()->Play(0xE003, 0, 0);
                 GiGameOver::Confirm();
-                m_state = 2;
+                m_state = STATE_WAIT_CLOSE;
             }
         }
         break;
-    case 2:
+    case STATE_WAIT_CLOSE:
         if (!GiGameOver::IsBusy()) {
             if (record != 0 && (record->flags & StageInfo::FLAG_TWO_PLAYER) != 0) {
                 StageActionManager::Instance()->ChangeEntry(StageAction::End, true);
@@ -113,10 +113,10 @@ void TryAgainAction::Update() {
             } else {
                 StageActionManager::Instance()->ChangeEntry(StageAction::End, true);
             }
-            m_state = 3;
+            m_state = STATE_DONE;
         }
         break;
-    case 4:
+    case STATE_NO_MENU:
         StageActionManager::Instance()->ChangeEntry(StageAction::End, true);
         break;
     }

@@ -11,7 +11,7 @@ using SonicteamUSA::System::Fade::FadeManager;
 
 namespace StageAction {
 
-DeadAction::DeadAction() : m_state(0) {
+DeadAction::DeadAction() : m_state(STATE_COUNTDOWN) {
     StageActionManager *manager = StageActionManager::Instance();
     manager->m_isLocked = true;
     m_timer = 30;
@@ -27,16 +27,16 @@ void DeadAction::Update() {
     }
 
     switch (m_state) {
-    case 0:
+    case STATE_COUNTDOWN:
         m_timer--;
         if (m_timer == 0) {
             static const RwRGBA s_black = {0, 0, 0, 0};
-            m_state = 1;
+            m_state = STATE_WAIT_FADE;
             SetFadeColor(&s_black);
             FadeOut(TRUE, TRUE, 1.0f);
         }
         break;
-    case 1:
+    case STATE_WAIT_FADE:
         if (GetFadeState() == FadeManager::STATE_COVERED) {
             StageActionManager::Instance()->ChangeEntry(StageAction::Continue, true);
         }

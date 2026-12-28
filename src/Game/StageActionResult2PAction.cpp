@@ -74,36 +74,36 @@ Result2PAction::Result2PAction() {
             s32 rings1 = StageStatus::Instance()->GetPlayer(1)->m_rings.Get();
             if (rings0 == rings1) {
                 g_gameState.roundWinner = -1;
-                m_result = 0;
+                m_result = RESULT_DRAW;
             } else if (rings0 < rings1) {
                 g_gameState.sequence.playedRoundCount++;
                 g_gameState.sequence.secondPlayerWins++;
                 g_gameState.roundWinner = 1;
-                m_result = 1;
+                m_result = RESULT_ROUND_WIN;
             } else {
                 g_gameState.sequence.playedRoundCount++;
                 g_gameState.sequence.firstPlayerWins++;
                 g_gameState.roundWinner = 0;
-                m_result = 1;
+                m_result = RESULT_ROUND_WIN;
             }
-            m_state = 0;
+            m_state = STATE_PLAY_TIME_UP;
         } else if (dead0 && dead1) {
             g_gameState.roundWinner = -1;
-            m_result = 0;
-            m_state = 2;
+            m_result = RESULT_DRAW;
+            m_state = STATE_PLAY_DRAW;
         } else if (dead0) {
             g_gameState.sequence.playedRoundCount++;
             g_gameState.sequence.secondPlayerWins++;
             g_gameState.roundWinner = 1;
-            m_result = 1;
-            m_state = 4;
+            m_result = RESULT_ROUND_WIN;
+            m_state = STATE_WAIT_DEATH_DELAY;
             m_timer = 1.0f;
         } else {
             g_gameState.sequence.playedRoundCount++;
             g_gameState.sequence.firstPlayerWins++;
             g_gameState.roundWinner = 0;
-            m_result = 1;
-            m_state = 4;
+            m_result = RESULT_ROUND_WIN;
+            m_state = STATE_WAIT_DEATH_DELAY;
             m_timer = 1.0f;
         }
     }
@@ -145,18 +145,18 @@ void Result2PAction::Update() {
     m_timer -= g_gameState.frameTime.play.time;
 
     switch (m_state) {
-    case 0:
+    case STATE_PLAY_TIME_UP:
         if (m_project != 0) {
             scene = m_project->GetScene("TimeUp");
             scene->SetMotion("Default");
             scene->SetSpeed(1.0f);
-            m_state = 1;
+            m_state = STATE_WAIT_TIME_UP;
         }
         break;
-    case 1:
+    case STATE_WAIT_TIME_UP:
         if (m_project->GetScene("TimeUp")->IsPaused()) {
-            if (m_result == 0) {
-                m_state = 2;
+            if (m_result == RESULT_DRAW) {
+                m_state = STATE_PLAY_DRAW;
             } else {
                 AudioManager::Instance()->StopBGM();
                 g_gameState.sequence.canSkipEvent = false;
@@ -165,33 +165,33 @@ void Result2PAction::Update() {
                     g_gameState.sequence.secondPlayerWins == winsNeeded) {
                     static const RwRGBA kWhite = {0xFF, 0xFF, 0xFF, 0xFF};
                     SetFadeColor(&kWhite);
-                    m_result = 2;
+                    m_result = RESULT_MATCH_WIN;
                 } else {
                     static const RwRGBA kBlack = {0, 0, 0, 0};
                     SetFadeColor(&kBlack);
                 }
                 FadeOut(FALSE, TRUE, 1.0f);
-                m_state = 5;
+                m_state = STATE_START_EVENT;
             }
         }
         break;
-    case 2:
+    case STATE_PLAY_DRAW:
         if (m_project != 0) {
             scene = m_project->GetScene("Result");
             scene->SetMotion("Draw");
             scene->SetSpeed(1.0f);
-            m_state = 3;
+            m_state = STATE_WAIT_DRAW;
         }
         break;
-    case 3:
+    case STATE_WAIT_DRAW:
         if (m_project->GetScene("Result")->IsPaused()) {
             static const RwRGBA kBlack = {0, 0, 0, 0};
             SetFadeColor(&kBlack);
             FadeOut(FALSE, TRUE, 1.0f);
-            m_state = 11;
+            m_state = STATE_FINISH;
         }
         break;
-    case 4:
+    case STATE_WAIT_DEATH_DELAY:
         if (m_timer < 0.0f) {
             AudioManager::Instance()->StopBGM();
             g_gameState.sequence.canSkipEvent = false;
@@ -200,16 +200,16 @@ void Result2PAction::Update() {
                 g_gameState.sequence.secondPlayerWins == winsNeeded) {
                 static const RwRGBA kWhite = {0xFF, 0xFF, 0xFF, 0xFF};
                 SetFadeColor(&kWhite);
-                m_result = 2;
+                m_result = RESULT_MATCH_WIN;
             } else {
                 static const RwRGBA kBlack = {0, 0, 0, 0};
                 SetFadeColor(&kBlack);
             }
             FadeOut(FALSE, TRUE, 1.0f);
-            m_state = 5;
+            m_state = STATE_START_EVENT;
         }
         break;
-    case 5:
+    case STATE_START_EVENT:
         if (GetFadeState() == FadeManager::STATE_COVERED) {
             int eventId;
             switch (g_gameState.sequence.characters[g_gameState.roundWinner]) {
@@ -238,10 +238,10 @@ void Result2PAction::Update() {
             EventControl::Instance()->StartEvent(eventId);
             g_gameState.displayFlags.isShown[0] = 0;
             PlayerManager::Instance()->HidePlayers();
-            m_state = 6;
+            m_state = STATE_WAIT_EVENT_START;
         }
         break;
-    case 6: {
+    case STATE_WAIT_EVENT_START: {
         TPjsEventActionManager *ev = EventControl::Instance()->GetManager();
         if (ev != 0) {
             if (ev->m_state != TPjsEventActionManager::STATE_PLAY) {
@@ -249,14 +249,14 @@ void Result2PAction::Update() {
             }
             ev->SetScenePaused(true);
             m_waitFrames = 0;
-            m_state = 7;
+            m_state = STATE_WAIT_BLOCK_LOAD;
         } else {
             m_waitFrames = 0;
-            m_state = 7;
+            m_state = STATE_WAIT_BLOCK_LOAD;
         }
         break;
     }
-    case 7:
+    case STATE_WAIT_BLOCK_LOAD:
         m_waitFrames++;
         if (m_waitFrames > 2) {
             TBlockManage *blockManager = TBlockManage::s_instances[0];
@@ -267,18 +267,18 @@ void Result2PAction::Update() {
                 }
                 FadeIn(TRUE, 0.0f);
                 g_gameState.splitScreen.screenMode = ScreenMode::Single;
-                m_state = 8;
+                m_state = STATE_SHOW_RESULT;
                 m_timer = 3.8f;
             }
         }
         break;
-    case 8:
+    case STATE_SHOW_RESULT:
         if (GetFadeState() == FadeManager::STATE_CLEAR && m_project != 0) {
-            if (m_result == 2) {
+            if (m_result == RESULT_MATCH_WIN) {
                 scene = m_project->GetScene("Result");
                 scene->SetMotion("Winner");
                 scene->SetSpeed(1.0f);
-                m_state = 10;
+                m_state = STATE_WAIT_MATCH_RESULT;
                 if (g_gameState.sequence.roundCount == 1) {
                     AudioManager::Instance()->PlaySerif(0x28, -1, -1);
                 } else if (g_gameState.sequence.roundCount ==
@@ -288,7 +288,7 @@ void Result2PAction::Update() {
                     AudioManager::Instance()->PlaySerif(0x24, -1, -1);
                 }
             } else {
-                m_state = 9;
+                m_state = STATE_WAIT_ROUND_RESULT;
                 if (g_gameState.sequence.playedRoundCount == 1) {
                     AudioManager::Instance()->PlaySerif(0x22, -1, -1);
                 } else {
@@ -297,30 +297,30 @@ void Result2PAction::Update() {
             }
         }
         break;
-    case 9:
+    case STATE_WAIT_ROUND_RESULT:
         if (m_timer < 0.0f) {
             static const RwRGBA kBlack = {0, 0, 0, 0};
             SetFadeColor(&kBlack);
             FadeOut(FALSE, TRUE, 1.0f);
-            m_state = 11;
+            m_state = STATE_FINISH;
         }
         break;
-    case 10:
+    case STATE_WAIT_MATCH_RESULT:
         if (m_timer < 0.0f) {
             static const RwRGBA kBlack = {0, 0, 0, 0};
             SetFadeColor(&kBlack);
             FadeOut(FALSE, TRUE, 1.0f);
-            m_state = 11;
+            m_state = STATE_FINISH;
         }
         break;
-    case 11:
+    case STATE_FINISH:
         if (GetFadeState() == FadeManager::STATE_COVERED) {
-            if (m_result == 0) {
+            if (m_result == RESULT_DRAW) {
                 StageActionManager::Instance()->ChangeEntry(StageAction::Restart, true);
             } else {
                 g_gameState.sequence.canSkipEvent = true;
                 EventControl::Instance()->RequestSkip();
-                if (m_result == 2) {
+                if (m_result == RESULT_MATCH_WIN) {
                     StageActionManager::Instance()->ChangeEntry(StageAction::TryAgain, true);
                 } else {
                     StageActionManager *mgr = StageActionManager::Instance();

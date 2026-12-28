@@ -30,7 +30,7 @@ using SonicteamUSA::System::Fade::FadeManager;
 
 namespace StageAction {
 
-ContinueAction::ContinueAction() : m_state(0), m_timer(0) {
+ContinueAction::ContinueAction() : m_state(STATE_WAIT_FADE), m_timer(0) {
     StageActionManager *mgr = StageActionManager::Instance();
     mgr->m_isLocked = true;
     FadeOut(FALSE, TRUE, 1.0f);
@@ -46,7 +46,7 @@ ContinueAction::~ContinueAction() {
 
 void ContinueAction::Update() {
     switch (m_state) {
-    case 0:
+    case STATE_WAIT_FADE:
         if (GetFadeState() == FadeManager::STATE_COVERED) {
             MessageManager::Instance()->Clear();
             Sonicteam::System::Singleton<
@@ -67,10 +67,10 @@ void ContinueAction::Update() {
             NpcManager::Instance()->FinishForContinue();
             GadgetMultiTrigerManagerSingleton::Instance()->fn_80165D4C();
             m_timer = 2;
-            m_state = 1;
+            m_state = STATE_RESET_PLAYERS;
         }
         break;
-    case 1:
+    case STATE_RESET_PLAYERS:
         if (m_timer-- < 0) {
             if (StageStatus::Instance()->GetPlayer(0)->m_lives.m_count == 0) {
                 SetManager::Instance()->Continue();
@@ -90,11 +90,11 @@ void ContinueAction::Update() {
                     }
                 }
                 m_timer = 2;
-                m_state = 2;
+                m_state = STATE_REINIT;
             }
         }
         break;
-    case 2:
+    case STATE_REINIT:
         if (m_timer-- < 0) {
             SetManager::Instance()->Continue();
             new TStageInitalizeTask(TaskManager::Instance()->GetTaskRoot(TaskRoot::Scene),
@@ -118,7 +118,7 @@ void ContinueAction::Update() {
 }
 
 bool ContinueAction::IsStageReset() {
-    if (m_state == 2) {
+    if (m_state == STATE_REINIT) {
         return true;
     }
     return false;

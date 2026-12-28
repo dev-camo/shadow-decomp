@@ -152,6 +152,23 @@ CHECK_SIZEOF(PauseAction, 0x4);
 
 class GoalAction : public IAction {
   public:
+    /* Goal sequence states (names inferred from Update; 4-byte enumeration in GameCube releases,
+     * single-byte enumeration in the PS2 release (SLUS-21261): sb at 0x4CF7D4, lbu at
+     * 0x4CF98C). */
+    enum State {
+        STATE_WAIT_FADE_OUT = 0,
+        STATE_WAIT_EVENT_START = 1,
+        STATE_WAIT_BLOCK_LOAD = 2,
+        STATE_WAIT_CLEAR_JINGLE = 3,
+        STATE_WAIT_RESULT = 4,
+        STATE_WAIT_LAST_STORY = 5,
+        STATE_WAIT_HARD_MODE = 6,
+        STATE_START_POST_EVENT = 7,
+        STATE_WAIT_POST_EVENT_START = 8,
+        STATE_WAIT_POST_EVENT_END = 9,
+        STATE_FINISH = 10
+    };
+
     /* Freezes players, stops the play (CurrentStage::SetStopped), locks stage action requests,
      * stops sound (requires live sound manager), runs InitGoal(), saves/clears
      * g_gameState.sequence.canSkipEvent, sets g_gameState.currentStage.isDeathDisabled, and calls
@@ -162,15 +179,16 @@ class GoalAction : public IAction {
      * the messages and stops all sounds (AudioManager::StopAll). */
     ~GoalAction();
 
-    /* Drives the 11-state goal sequence (0..10): white fade-out, goal event playback, result
-     * screen, optional post-stage event, save-data update (SaveResult), and the request of the next
-     * action (StageAction::Save or StageAction::End). Requires live sound manager, a live block
-     * manager, and a matching stage record from StageInfoTable::Instance()->FindRecord(-1). */
+    /* Drives the 11-state goal sequence (STATE_WAIT_FADE_OUT..STATE_FINISH): white fade-out, goal
+     * event playback, result screen, optional post-stage event, save-data update (SaveResult), and
+     * the request of the next action (StageAction::Save or StageAction::End). Requires live sound
+     * manager, a live block manager, and a matching stage record from
+     * StageInfoTable::Instance()->FindRecord(-1). */
     virtual void Update(); /* 0x8020523C */
 
-    /* Starts white fade-out (scale 3.0f), initializes m_state = 0 and m_timer = 60, selects
-     * m_missionType (0..2) from completed missions (or the save data's lastEndMode when
-     * g_gameState.currentStage.isBoss is set), and stores m_missionType in
+    /* Starts white fade-out (scale 3.0f), initializes m_state = STATE_WAIT_FADE_OUT and
+     * m_timer = 60, selects m_missionType (0..2) from completed missions (or the save data's
+     * lastEndMode when g_gameState.currentStage.isBoss is set), and stores m_missionType in
      * g_gameState.currentStage.clearedMission (name inferred). */
     void InitGoal(); /* 0x802050A0 */
     /* Commits stage completion, route progression, rank/score/time records, secret keys, and A-rank
@@ -184,14 +202,14 @@ class GoalAction : public IAction {
      * a truncated value fitting in s32 for UnkGameTime_801E45A4(float). */
     void SaveResult(); /* 0x80204D00 */
 
-    /* 0x04 */ s32 m_timer;                     /* name inferred; countdown/elapsed ticks */
-    /* 0x08 */ s32 m_prevTimer;                 /* name inferred; m_timer from previous update */
-    /* 0x0C */ s32 m_waitFrames;                /* name inferred; frames waited in state 2 */
+    /* 0x04 */ s32 m_timer;      /* name inferred; countdown/elapsed ticks */
+    /* 0x08 */ s32 m_prevTimer;  /* name inferred; m_timer from previous update */
+    /* 0x0C */ s32 m_waitFrames; /* name inferred; frames waited in STATE_WAIT_BLOCK_LOAD */
     /* 0x10 */ Mission::Type::Id m_missionType; /* name inferred */
     /* 0x14 */ bool m_savedCanSkipEvent;        /* name inferred; saved sequence.canSkipEvent */
     /* 0x15 */ u8 field_0x15[0x18 - 0x15];
     /* 0x18 */ s32 m_voiceId; /* name inferred; clear voice ID or -1 */
-    /* 0x1C */ s32 m_state;   /* name inferred; 0..10 */
+    /* 0x1C */ State m_state; /* name inferred */
 
   private:
     GoalAction(const GoalAction &);
@@ -201,28 +219,33 @@ CHECK_SIZEOF(GoalAction, 0x20);
 
 class RestartAction : public IAction {
   public:
+    /* Restart sequence states (names inferred from Update; 4-byte enumeration in GameCube
+     * releases, single-byte enumeration in the PS2 release (SLUS-21261): sb at 0x4D163C, lbu at
+     * 0x4D109C). */
+    enum State { STATE_WAIT_FADE = 0, STATE_RESET_PLAYERS = 1, STATE_REINIT = 2 };
+
     /* Locks stage action requests, fades out with the logo (FadeOut), stops the play
      * (CurrentStage::SetStopped), sets g_gameState.frameTime.play.scale = 0.0f, deletes all bullets
-     * (BulletManager::Clear), and initializes m_state/m_timer = 0. */
+     * (BulletManager::Clear), and initializes m_state = STATE_WAIT_FADE and m_timer = 0. */
     RestartAction();
     /* Unlocks stage action requests, restores g_gameState.frameTime.play.scale = 1.0f, and resets
      * timer via g_gameState.clock.ResetStageTime(). */
     ~RestartAction();
 
-    /* State 0: once the screen is covered (GetFadeState), clears messages/owners/effects and enters
-     * state 1 (m_timer = 2). State 1: after countdown, calls StageStatus::Reset(false), puts the
-     * players back to their start positions (PlacePlayers(false)) and resets them, and enters state
-     * 2 (m_timer = 2). State 2: after countdown, creates a TStageInitalizeTask that keeps the
-     * players, requests StageAction::Init, resets
-     * owners/missions/switches/enemies/renderer/players, calls the stage's own startOver function
-     * (StageInfo) if it has one, sets the three time scales of g_gameState.frameTime to 1.0f, and
-     * calls GameClock::ResetStageTime. */
+    /* STATE_WAIT_FADE: once the screen is covered (GetFadeState), clears messages/owners/effects
+     * and enters STATE_RESET_PLAYERS (m_timer = 2). STATE_RESET_PLAYERS: after countdown, calls
+     * StageStatus::Reset(false), puts the players back to their start positions
+     * (PlacePlayers(false)) and resets them, and enters STATE_REINIT (m_timer = 2). STATE_REINIT:
+     * after countdown, creates a TStageInitalizeTask that keeps the players, requests
+     * StageAction::Init, resets owners/missions/switches/enemies/renderer/players, calls the
+     * stage's own startOver function (StageInfo) if it has one, sets the three time scales of
+     * g_gameState.frameTime to 1.0f, and calls GameClock::ResetStageTime. */
     virtual void Update(); /* 0x80205F28 */
-    /* Returns true when m_state == 2. */
+    /* Returns true when m_state == STATE_REINIT. */
     virtual bool IsStageReset(); /* 0x80205F14 */
 
-    /* 0x4 */ s32 m_state; /* name inferred; 0=fade, 1=reset, 2=init */
-    /* 0x8 */ s32 m_timer; /* name inferred; countdown ticks */
+    /* 0x4 */ State m_state; /* name inferred */
+    /* 0x8 */ s32 m_timer;   /* name inferred; countdown ticks */
 
   private:
     RestartAction(const RestartAction &);
@@ -232,27 +255,34 @@ CHECK_SIZEOF(RestartAction, 0xC);
 
 class ContinueAction : public IAction {
   public:
+    /* Continue sequence states (names inferred from Update; 4-byte enumeration in GameCube
+     * releases, single-byte enumeration in the PS2 release (SLUS-21261): sb at 0x4CE8DC, lbu at
+     * 0x4CE2AC). */
+    enum State { STATE_WAIT_FADE = 0, STATE_RESET_PLAYERS = 1, STATE_REINIT = 2 };
+
     /* Locks stage action requests, fades out (FadeOut), stops the play (CurrentStage::SetStopped),
-     * sets g_gameState.frameTime.play.scale = 0.0f, and initializes m_state/m_timer = 0. */
+     * sets g_gameState.frameTime.play.scale = 0.0f, and initializes m_state = STATE_WAIT_FADE and
+     * m_timer = 0. */
     ContinueAction();
     /* Unlocks stage action requests and restores g_gameState.frameTime.play.scale = 1.0f. */
     ~ContinueAction();
 
-    /* State 0: once the screen is covered (GetFadeState), clears messages/effects/owners/switch
-     * counter and enters state 1 (m_timer = 2). State 1: after countdown, requests
-     * StageAction::TryAgain if player 0 has no lives left; otherwise resets stage state (including
-     * MissionManager::Instance()->Continue() on USA), puts the players back to their start
-     * positions (PlacePlayers(true)) and resets them, and enters state 2 (m_timer = 2). State 2:
-     * after countdown, creates a TStageInitalizeTask that keeps the players, requests
-     * StageAction::Init, resets enemies (and calls MissionManager::Instance()->Continue() on
-     * Japan/PAL)/renderer, calls the stage's own resume function (StageInfo) if it has one, and
-     * sets character.scale and field_0x24 of g_gameState.frameTime to 1.0f. */
+    /* STATE_WAIT_FADE: once the screen is covered (GetFadeState), clears
+     * messages/effects/owners/switch counter and enters STATE_RESET_PLAYERS (m_timer = 2).
+     * STATE_RESET_PLAYERS: after countdown, requests StageAction::TryAgain if player 0 has no
+     * lives left; otherwise resets stage state (including MissionManager::Instance()->Continue()
+     * on USA), puts the players back to their start positions (PlacePlayers(true)) and resets
+     * them, and enters STATE_REINIT (m_timer = 2). STATE_REINIT: after countdown, creates a
+     * TStageInitalizeTask that keeps the players, requests StageAction::Init, resets enemies (and
+     * calls MissionManager::Instance()->Continue() on Japan/PAL)/renderer, calls the stage's own
+     * resume function (StageInfo) if it has one, and sets character.scale and field_0x24 of
+     * g_gameState.frameTime to 1.0f. */
     virtual void Update(); /* 0x802043AC */
-    /* Returns true when m_state == 2. */
+    /* Returns true when m_state == STATE_REINIT. */
     virtual bool IsStageReset(); /* 0x80204398 */
 
-    /* 0x4 */ s32 m_state; /* name inferred; 0=fade, 1=reset, 2=init */
-    /* 0x8 */ s32 m_timer; /* name inferred; countdown ticks */
+    /* 0x4 */ State m_state; /* name inferred */
+    /* 0x8 */ s32 m_timer;   /* name inferred; countdown ticks */
 
   private:
     ContinueAction(const ContinueAction &);
@@ -262,6 +292,11 @@ CHECK_SIZEOF(ContinueAction, 0xC);
 
 class DeadAction : public IAction {
   public:
+    /* Death sequence states (names inferred from Update; 4-byte enumeration in GameCube releases,
+     * single-byte enumeration in the PS2 release (SLUS-21261): sb at 0x4CEB50, lbu at 0x4CE9F4,
+     * sb at 0x4CEA30). */
+    enum State { STATE_COUNTDOWN = 0, STATE_WAIT_FADE = 1 };
+
     DeadAction();
     ~DeadAction();
 
@@ -271,8 +306,8 @@ class DeadAction : public IAction {
      * requests StageAction::Continue once the screen is covered (GetFadeState). */
     virtual void Update(); /* 0x80204794 */
 
-    /* 0x4 */ s32 m_state; /* name inferred; 0 = countdown, 1 = waiting for fade */
-    /* 0x8 */ s32 m_timer; /* name inferred; initialized to 30 */
+    /* 0x4 */ State m_state; /* name inferred */
+    /* 0x8 */ s32 m_timer;   /* name inferred; initialized to 30 */
 
   private:
     DeadAction(const DeadAction &);
@@ -310,6 +345,17 @@ CHECK_SIZEOF(SaveAction, 0x10);
 
 class TryAgainAction : public IAction {
   public:
+    /* Try-again menu states (names inferred from Update; 4-byte enumeration in GameCube releases,
+     * single-byte enumeration in the PS2 release (SLUS-21261): sb at 0x60B8F0, lbu at 0x60B884).
+     * Update has no case for STATE_DONE. */
+    enum State {
+        STATE_CREATE_MENU = 0,
+        STATE_SELECT = 1,
+        STATE_WAIT_CLOSE = 2,
+        STATE_DONE = 3,
+        STATE_NO_MENU = 4
+    };
+
     /* Locks stage action requests, stops the play (CurrentStage::SetStopped), sets
      * g_gameState.frameTime.play.scale = 0.0f, disables the messages (MessageManager::Disable),
      * sets the end mode of the action manager to EndMode::Exit, and calls
@@ -323,12 +369,13 @@ class TryAgainAction : public IAction {
      * UnkProgress_801E5040 (the one in its first half), requests StageAction::Save, and sets the
      * end mode to EndMode::Exit. Otherwise reads the record of the current stage
      * (g_gameState.currentStage.stage, unchecked) and drives the try-again menu (requires live
-     * sound manager from AudioManager::Instance() for menu sounds). State 0 enters state 1 whenever
-     * GiGameOver::Create() returns true, including when allocating the GiGameOver task fails and
-     * leaves no instance (SetChoice/IsBusy/Confirm/Close all tolerate that). */
+     * sound manager from AudioManager::Instance() for menu sounds). STATE_CREATE_MENU enters
+     * STATE_SELECT whenever GiGameOver::Create() returns true, including when allocating the
+     * GiGameOver task fails and leaves no instance (SetChoice/IsBusy/Confirm/Close all tolerate
+     * that). */
     virtual void Update(); /* 0x802E5E0C */
 
-    /* 0x4 */ s32 m_state;      /* name inferred; 0=init, 1=menu, 2=closing, 3=done, 4=fallback */
+    /* 0x4 */ State m_state;    /* name inferred */
     /* 0x8 */ bool m_selection; /* name inferred; true = retry, false = quit */
 
   private:
@@ -341,6 +388,11 @@ CHECK_SIZEOF(TryAgainAction, 0xC);
 
 class FlashbackAction : public IAction {
   public:
+    /* Flashback queue states (names inferred from Update; 4-byte enumeration in GameCube
+     * releases, single-byte enumeration in the PS2 release (SLUS-21261): sb at 0x65E060, lbu at
+     * 0x65DDA4). */
+    enum State { STATE_POLL_QUEUE = 0, STATE_WAIT_LAUNCH = 1 };
+
     /* Ends the players' DarkAwake and HeroAwake states (PlayerManager::EndAwake), stops the play
      * (CurrentStage::SetStopped, play speed 0) and the split screen, disables the pause menu and
      * the messages, which get the layout for events (MessageManager::m_useCutsceneLayout), mutes
@@ -350,17 +402,18 @@ class FlashbackAction : public IAction {
      * enables the messages and clears m_useCutsceneLayout. */
     ~FlashbackAction();
 
-    /* State 0: when no event runs (EventControl::Instance()->m_manager == 0), peeks
+    /* STATE_POLL_QUEUE: when no event runs (EventControl::Instance()->m_manager == 0), peeks
      * g_stageSequenceArgs.m_flashbackQueue.Front() into m_entry (borrowed pointer to queue slot 0).
      * If non-null and entry->stageNumber matches g_gameState.currentStage.stageNumber (and is
-     * non-zero), transitions to state 1; otherwise requests StageAction::End. State 1: when the
-     * stage's archive has been read (IsStageDataLoaded), launches m_entry->eventId via StartEvent,
-     * pops the queue, and returns to state 0. The selected entry must remain at the front of
-     * g_stageSequenceArgs.m_flashbackQueue (no external Pop, Clear, or queue rebuild) between state
-     * 0 and state 1 so m_entry still refers to the same entry when launched and popped. */
+     * non-zero), transitions to STATE_WAIT_LAUNCH; otherwise requests StageAction::End.
+     * STATE_WAIT_LAUNCH: when the stage's archive has been read (IsStageDataLoaded), launches
+     * m_entry->eventId via StartEvent, pops the queue, and returns to STATE_POLL_QUEUE. The
+     * selected entry must remain at the front of g_stageSequenceArgs.m_flashbackQueue (no external
+     * Pop, Clear, or queue rebuild) between STATE_POLL_QUEUE and STATE_WAIT_LAUNCH so m_entry still
+     * refers to the same entry when launched and popped. */
     virtual void Update(); /* 0x80353BF4 */
 
-    /* 0x4 */ s32 m_state;             /* name inferred; 0 = poll queue, 1 = wait to launch */
+    /* 0x4 */ State m_state;           /* name inferred */
     /* 0x8 */ FlashbackEntry *m_entry; /* name inferred; borrowed pointer from m_flashbackQueue */
 
   private:
@@ -373,8 +426,14 @@ CHECK_SIZEOF(FlashbackAction, 0xC);
 
 class TimeupAction : public IAction {
   public:
+    /* Time-up sequence states (names inferred from Update; 4-byte enumeration in GameCube releases,
+     * single-byte enumeration in the PS2 release (SLUS-21261): sb at 0x6614C0, lbu at 0x6612E4,
+     * sb at 0x661320). */
+    enum State { STATE_COUNTDOWN = 0, STATE_WAIT_FADE = 1 };
+
     /* Locks stage action requests, freezes players (PlayerManager::EndAwake +
-     * PlayerManager::StopChaosControl), and initializes m_state = 0 and m_timer = 1. */
+     * PlayerManager::StopChaosControl), and initializes m_state = STATE_COUNTDOWN and
+     * m_timer = 1. */
     TimeupAction();
     ~TimeupAction();
 
@@ -385,8 +444,8 @@ class TimeupAction : public IAction {
      * player 0 has no lives left and StageAction::Restart otherwise. */
     virtual void Update(); /* 0x80351BDC */
 
-    /* 0x4 */ s32 m_state; /* name inferred; 0 = countdown, 1 = waiting for fade */
-    /* 0x8 */ s32 m_timer; /* name inferred; initialized to 1 */
+    /* 0x4 */ State m_state; /* name inferred */
+    /* 0x8 */ s32 m_timer;   /* name inferred; initialized to 1 */
 
   private:
     TimeupAction(const TimeupAction &);
