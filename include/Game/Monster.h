@@ -66,7 +66,7 @@ class Monster : public Gadget {
     /* Acts on the kind of a MonsterControl gadget (name inferred): KIND_START starts a waiting
      * monster, KIND_MISS takes 75 units off m_leadDistance of a walking one and KIND_END finishes
      * it; each plays sound 0x744F when it acts. */
-    void OnControl(int kind);
+    void OnControl(MonsterControlParams::Kind kind);
     /* The callback of the probe's attack object (name inferred). */
     void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 

@@ -94,7 +94,7 @@ void RestartAction::Update() {
             StageActionManager::Instance()->ChangeEntry(StageAction::Init, true);
             SetManager::Instance()->Restart();
             MissionManager::Instance()->Restart();
-            GadgetMultiTrigerManagerSingleton::Instance()->fn_80165D4C();
+            GadgetMultiTrigerManagerSingleton::Instance()->Reset();
             EnemyManager::Instance()->Restart();
             CLIGHT::Instance()->ClearNumPlayer();
             PlayerManager::Instance()->ShowPlayers();

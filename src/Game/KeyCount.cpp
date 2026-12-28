@@ -4,12 +4,11 @@
 #include "Game/KeyCount.h"
 #include "Game/GameState.h"
 #include "Game/SecretKey.h"
-#include "Game/fn_8011BE9C.h"
 
 void KeyCount::Reset() {
     m_changeFrame = g_gameState.clock.stageFrameCount;
     if (g_gameState.currentStage.isBoss) {
-        fn_8011BE14();
+        SecretKey::LoadKeys();
     }
 }
 
@@ -21,7 +20,7 @@ u32 KeyCount::Get() const {
     if (g_gameState.currentStage.isBoss) {
         return 0;
     }
-    return fn_8011BE9C();
+    return SecretKey::GetKeyCount();
 }
 
 u32 KeyCount::GetChangeFrame() const {

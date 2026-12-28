@@ -27,7 +27,7 @@
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
-/* The height added to the character info's position for fn_8011E938's input position (name
+/* The height added to the character info's position for WeaponTask::CreateOnGround (name
  * inferred). */
 static const float s_weaponHeight = MetersToUnits(2.0f);
 
@@ -179,7 +179,7 @@ void Stick::UpdateBody(float dt) {
             const Weapon::Kind::Id weaponKind = m_params.weapon;
             Vector3 position = m_charInfo->m_position;
             position.y += s_weaponHeight;
-            fn_8011E938(weaponKind, &position, &m_charInfo->m_rotation);
+            SetWeapon::WeaponTask::CreateOnGround(weaponKind, &position, &m_charInfo->m_rotation);
             m_state = STATE_DROPPED;
         }
         break;
@@ -191,7 +191,7 @@ void Stick::UpdateBody(float dt) {
             const Weapon::Kind::Id weaponKind = m_params.weapon;
             Vector3 position = m_charInfo->m_position;
             position.y += s_weaponHeight;
-            fn_8011E938(weaponKind, &position, &m_charInfo->m_rotation);
+            SetWeapon::WeaponTask::CreateOnGround(weaponKind, &position, &m_charInfo->m_rotation);
         }
         break;
     }

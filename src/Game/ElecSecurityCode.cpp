@@ -19,7 +19,7 @@
 #include "Game/GadgetCrash3D.h"
 #include "Game/SharedConstants.h"
 #include "Game/GameState.h"
-#include "Game/UnkPartFrameSearch.h"
+#include "Game/PartFrameSearch.h"
 #include "Game/ResourceManager.h"
 #include "Game/GadgetData.h"
 #include "Game/AudioManager.h"
@@ -47,11 +47,11 @@ static const float s_targetHeights[3] = {15.0f, 10.0f, 6.5f};
 /* The name of the character info (identifier inferred). */
 static const char s_name[] = "ElecSecurityCode";
 
-/* The part callback (placeholder name; ElecFireWall's fn_801F7778 has the same body): stores the
- * frame of the clump of the part whose word at 0x8 equals the searched id and stops the walk once
- * a frame is found (behaviour inferred). */
-static GadgetModelPart *fn_80157A6C(GadgetModelPart *part, void *userData) {
-    UnkPartFrameSearch *search = static_cast<UnkPartFrameSearch *>(userData);
+/* The part callback (name inferred; ElecFireWall's and ElecCoreProgram's have the same body):
+ * stores the frame of the clump of the part whose id equals the searched id and stops the walk once
+ * a frame is found. */
+static GadgetModelPart *FindPartFrame(GadgetModelPart *part, void *userData) {
+    PartFrameSearch *search = static_cast<PartFrameSearch *>(userData);
 
     if (search != 0 && part->clump != 0 && part->id == search->id) {
         search->frame = static_cast<RwFrame *>(part->clump->object.parent);
@@ -212,11 +212,11 @@ bool ElecSecurityCode::Update(float dt) {
 }
 
 /* The predicate that Move passes to MoveSphereThroughCollision with the character info as the
- * context (placeholder name; behaviour inferred): collision objects that are not the character
- * colliders of a living character info are tested; a character collider is skipped when bit
- * 0x100000 of the record's flags is set, when its owner is a player, an NPC or a vehicle (by its
- * category), or when its owner is the code's own character info. */
-static bool fn_80156BA8(const UnkProbeFilterRecord *record) {
+ * context (name inferred): collision objects that are not the character colliders of a living
+ * character info are tested; a character collider is skipped when bit 0x100000 of the record's
+ * flags is set, when its owner is a player, an NPC or a vehicle (by its category), or when its
+ * owner is the code's own character info. */
+static bool IsObstacle(const UnkProbeFilterRecord *record) {
     CharInfo *owner = 0;
     CharaColliBaseCharInfo *collider = dynamic_cast<CharaColliBaseCharInfo *>(record->target);
 
@@ -319,9 +319,8 @@ void ElecSecurityCode::Move(float dt) {
     /* The sphere's centre is its radius above the position. */
     start.y += radius;
     m_charInfo->m_position.y += radius;
-    MoveSphereThroughCollision(&m_charInfo->m_position, &start, &m_charInfo->m_velocity,
-                               fn_80156BA8, reinterpret_cast<std::intptr_t>(m_charInfo.get()),
-                               radius);
+    MoveSphereThroughCollision(&m_charInfo->m_position, &start, &m_charInfo->m_velocity, IsObstacle,
+                               reinterpret_cast<std::intptr_t>(m_charInfo.get()), radius);
     m_charInfo->m_position.y -= radius;
 }
 
@@ -345,13 +344,13 @@ void ElecSecurityCode::UpdateModelMatrix() {
 
 void ElecSecurityCode::RotateParts(float dt) {
     if (m_model != 0) {
-        UnkPartFrameSearch search;
+        PartFrameSearch search;
         int i;
 
         for (i = 0; i < 3; i++) {
             search.id = m_type * 3 + i;
             search.frame = 0;
-            m_model->ForAllParts(fn_80157A6C, &search);
+            m_model->ForAllParts(FindPartFrame, &search);
             m_partFrames[i] = search.frame;
             if (search.frame != 0) {
                 m_partMatrices[i] = search.frame->modelling;

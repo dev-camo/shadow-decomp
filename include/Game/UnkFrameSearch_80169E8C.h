@@ -9,8 +9,8 @@
  * callback looks up the frame with the given id below the clump's frame
  * (nRenderWare::SearchFrameFromFrameID) and stores the result in frame; it returns null once a
  * frame is found and the part otherwise (behaviour inferred). The callers zero both members and
- * then set the id. UnkPartFrameSearch has the same layout but another meaning: the ELEC_FIREWALL
- * and ELEC_CORE callbacks compare its id with the part's word at 0x8. */
+ * then set the id. PartFrameSearch has the same layout but another meaning: the callbacks that take
+ * it compare its id with the part's id. */
 struct UnkFrameSearch_80169E8C {
     UnkFrameSearch_80169E8C() : id(0), frame(0) {}
 

@@ -217,22 +217,22 @@ GadgetTypeInfo g_eggBalloonColiGadgetTypeInfo = {
 namespace EggBalloon {
 
 bool OnStageInitialize() {
-    fn_8014565C();
+    CreateController();
     return true;
 }
 
 bool OnStageResume() {
-    fn_801455E8();
+    ResumeController();
     return true;
 }
 
 bool OnStageStartOver() {
-    fn_8014559C();
+    RestartController();
     return true;
 }
 
 bool OnStageFinish() {
-    fn_80145614();
+    DestroyController();
     return true;
 }
 

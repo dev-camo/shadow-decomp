@@ -28,7 +28,7 @@ enum {
     KEY_FREE = -1,
 };
 
-/* The key list (name inferred; see fn_8011BDA4 to fn_8011BED0 in the header). */
+/* The key list (name inferred; see SaveKeys to AddKey in the header). */
 static s32 s_keys[KEY_COUNT];
 
 /* Whether id is in the key list. An inline function (name inferred) that UpdateBody expands: it
@@ -95,7 +95,7 @@ void SecretKey::UpdateBody(float dt) {
     case STATE_WAITING:
         break;
     case STATE_TAKEN:
-        fn_8011BED0(m_keyId);
+        AddKey(m_keyId);
         AudioManager::Instance()->Play(0xE017, 0, 0);
         Finish();
         break;
@@ -165,7 +165,7 @@ void SecretKey::Finish() {
 
 void SecretKey::SecretKey::Initialize() {
     RequestResourceByIndex(CommonGadgetFile::SECRETKEY_BIN, REQUEST_BIN);
-    fn_8011BE14();
+    LoadKeys();
 }
 
 void SecretKey::SecretKey::Finalize() {}
@@ -203,7 +203,7 @@ void VacuumSecretKey::Update(float dt) {
 }
 
 void VacuumSecretKey::OnArrived() {
-    fn_8011BED0(m_keyId);
+    AddKey(m_keyId);
 
     /* Not used, but the prototype computes it (0x8011AF20). */
     Vector3 position = GetPosition();
@@ -211,9 +211,7 @@ void VacuumSecretKey::OnArrived() {
     AudioManager::Instance()->Play(0xE017, 0, 0);
 }
 
-} // namespace SecretKey
-
-extern "C" bool fn_8011BED0(s32 id) {
+bool AddKey(s32 id) {
     for (int i = 0; i < KEY_COUNT; i++) {
         if (s_keys[i] == KEY_FREE) {
             s_keys[i] = id;
@@ -225,7 +223,7 @@ extern "C" bool fn_8011BED0(s32 id) {
     return false;
 }
 
-extern "C" u32 fn_8011BE9C(void) {
+u32 GetKeyCount() {
     u32 count = 0;
 
     for (int i = 0; i < KEY_COUNT; i++) {
@@ -237,7 +235,7 @@ extern "C" u32 fn_8011BE9C(void) {
     return count;
 }
 
-extern "C" void fn_8011BE14(void) {
+void LoadKeys() {
     for (int i = 0; i < KEY_COUNT; i++) {
         s_keys[i] = KEY_FREE;
     }
@@ -253,7 +251,7 @@ extern "C" void fn_8011BE14(void) {
     }
 }
 
-extern "C" bool fn_8011BDA4(void) {
+bool SaveKeys() {
     UnkObject_800BB74C *object = UnkObject_800BB74C::Instance();
 
     if (object != 0) {
@@ -268,6 +266,8 @@ extern "C" bool fn_8011BDA4(void) {
 
     return false;
 }
+
+} // namespace SecretKey
 
 GadgetTypeInfo g_secretKeyGadgetTypeInfo = {
     "SECRETKEY",

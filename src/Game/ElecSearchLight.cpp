@@ -64,12 +64,12 @@ static void OnHitChar(boost::shared_ptr<CharInfo> hit, void *context) {}
 
 const char *ElecSearchLight::s_name = "ElecSearchLight";
 
-/* The part callback (placeholder name; ElecBomb's has the same body): for a part whose bit (1 <<
- * its word at 0x8) is set in the mask passed as the user data, calls
- * objRpClumpForAllAtomicsToRender on its clump when bit 0x8000 of the mask is set and
- * objRpClumpForAllAtomicsToHide otherwise. Those set and clear the render flag (0x4) of the clump's
- * atomics, so the comments at the calls say "shows" and "hides". */
-static GadgetModelPart *fn_80154DA0(GadgetModelPart *part, void *userData);
+/* The part callback (name inferred; ElecBomb's has the same body): for a part whose bit (1 << its
+ * id) is set in the mask passed as the user data, calls objRpClumpForAllAtomicsToRender on its
+ * clump when bit 0x8000 of the mask is set and objRpClumpForAllAtomicsToHide otherwise. Those set
+ * and clear the render flag (0x4) of the clump's atomics, so the comments at the calls say "shows"
+ * and "hides". */
+static GadgetModelPart *SetPartVisibility(GadgetModelPart *part, void *userData);
 
 ElecSearchLight::ElecSearchLight(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
@@ -99,7 +99,7 @@ ElecSearchLight::ElecSearchLight(Task *parent, SetAdapter *owner) : Gadget(paren
     m_switchState = SwitchManager::Instance()->GetState(m_comId);
 
     /* Shows parts 0 to 2. */
-    m_model->ForAllParts(fn_80154DA0, reinterpret_cast<void *>(0x8007));
+    m_model->ForAllParts(SetPartVisibility, reinterpret_cast<void *>(0x8007));
     m_brightness = 1.0f;
     UpdateModelMatrix();
 
@@ -114,7 +114,7 @@ ElecSearchLight::~ElecSearchLight() {
     }
 }
 
-static GadgetModelPart *fn_80154DA0(GadgetModelPart *part, void *userData) {
+static GadgetModelPart *SetPartVisibility(GadgetModelPart *part, void *userData) {
     /* userData carries the bit mask, not a pointer. */
     u32 mask = static_cast<u32>(reinterpret_cast<std::uintptr_t>(userData));
 
@@ -139,11 +139,11 @@ void ElecSearchLight::FadeIn(float dt) {
     m_timer = previous + dt;
     if (previous < 0.666667f && 0.666667f <= m_timer) {
         /* Shows part 0. */
-        m_model->ForAllParts(fn_80154DA0, reinterpret_cast<void *>(0x8001));
+        m_model->ForAllParts(SetPartVisibility, reinterpret_cast<void *>(0x8001));
     } else if (previous < 1.0f && 1.0f <= m_timer) {
         /* Shows parts 1 and 2 and hides part 3. */
-        m_model->ForAllParts(fn_80154DA0, reinterpret_cast<void *>(0x8006));
-        m_model->ForAllParts(fn_80154DA0, reinterpret_cast<void *>(0x8));
+        m_model->ForAllParts(SetPartVisibility, reinterpret_cast<void *>(0x8006));
+        m_model->ForAllParts(SetPartVisibility, reinterpret_cast<void *>(0x8));
     }
 
     if (m_timer < 0.666667f) {
@@ -183,7 +183,7 @@ void ElecSearchLight::UpdateBody(float dt) {
 
         case STATE_RELEASED:
             /* Hides parts 0 to 2. */
-            m_model->ForAllParts(fn_80154DA0, reinterpret_cast<void *>(0x7));
+            m_model->ForAllParts(SetPartVisibility, reinterpret_cast<void *>(0x7));
             m_brightness = 0.0f;
             m_state = STATE_BROKEN;
             m_timer = 0.0f;
@@ -208,7 +208,7 @@ void ElecSearchLight::UpdateBody(float dt) {
                         m_timer = 0.0f;
                         m_yaw = 0.0f;
                         /* Shows part 3. */
-                        m_model->ForAllParts(fn_80154DA0, reinterpret_cast<void *>(0x8008));
+                        m_model->ForAllParts(SetPartVisibility, reinterpret_cast<void *>(0x8008));
                     }
                 }
             }
@@ -247,7 +247,7 @@ void ElecSearchLight::UpdateBody(float dt) {
 
         case STATE_RELEASED:
             /* Hides parts 0 to 2. */
-            m_model->ForAllParts(fn_80154DA0, reinterpret_cast<void *>(0x7));
+            m_model->ForAllParts(SetPartVisibility, reinterpret_cast<void *>(0x7));
             m_brightness = 0.0f;
             m_state = STATE_BROKEN;
             m_timer = 0.0f;
@@ -268,7 +268,7 @@ void ElecSearchLight::UpdateBody(float dt) {
                         m_timer = 0.0f;
                         m_yaw = 0.0f;
                         /* Shows part 3. */
-                        m_model->ForAllParts(fn_80154DA0, reinterpret_cast<void *>(0x8008));
+                        m_model->ForAllParts(SetPartVisibility, reinterpret_cast<void *>(0x8008));
                     }
                 }
             }

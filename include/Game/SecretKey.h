@@ -8,7 +8,6 @@
 #include "Game/Target.h"
 #include "Game/VacuumObject.h"
 #include "Game/GadgetCharCollision.h"
-#include "Game/fn_8011BE9C.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
@@ -20,11 +19,11 @@ namespace SecretKey {
  * set STATE_RESET. UpdateBody first updates the model, which can run the collision callback, and
  * then reads the state. The callback sets STATE_TAKEN whenever a player touches the key, whatever
  * the state was. In STATE_RESET the key finishes if its id is already in the file's key list and
- * otherwise moves to STATE_WAITING. In STATE_TAKEN it passes its id to fn_8011BED0 (stored only
- * when the list has a free entry), requests sound 0xE017 from AudioManager::Play, whose result is
- * not checked, and finishes. A touch that the model update of the first update after construction
- * or a reset reports therefore takes the STATE_TAKEN path without the list check (behaviour
- * inferred). Method and member names are inferred. */
+ * otherwise moves to STATE_WAITING. In STATE_TAKEN it passes its id to AddKey (stored only when the
+ * list has a free entry), requests sound 0xE017 from AudioManager::Play, whose result is not
+ * checked, and finishes. A touch that the model update of the first update after construction or a
+ * reset reports therefore takes the STATE_TAKEN path without the list check (behaviour inferred).
+ * Method and member names are inferred. */
 class SecretKey : public Gadget {
   public:
     /* The values of m_state (names inferred). An enumeration: the PS2 release (SLUS-21261) keeps
@@ -40,8 +39,8 @@ class SecretKey : public Gadget {
 
     /* Creates the gadget under the Gadget root (name inferred). */
     static void Create(SetAdapter *owner);
-    /* Requests SECRETKEY.BIN and calls fn_8011BE14, which clears the key list and copies it back
-     * from the selected record when UnkObject_800BB74C::Instance does not return null (name
+    /* Requests SECRETKEY.BIN and calls LoadKeys, which clears the key list and copies it back from
+     * the selected record when UnkObject_800BB74C::Instance does not return null (name
      * inferred). */
     static void Initialize();
     /* The descriptor's unload hook; does nothing (name inferred). */
@@ -89,8 +88,7 @@ class VacuumSecretKey : public VacuumObject {
     /* Advances the base object; then, when the model is not null, places the model at the
      * object's position and rotation and advances it by dt. */
     virtual void Update(float dt);
-    /* Passes the key's id to fn_8011BED0 and requests sound 0xE017, as SecretKey does in
-     * STATE_TAKEN. */
+    /* Passes the key's id to AddKey and requests sound 0xE017, as SecretKey does in STATE_TAKEN. */
     virtual void OnArrived();
 
     /* 0x08 */ boost::shared_ptr<GadgetModelInfo> m_model;
@@ -98,25 +96,27 @@ class VacuumSecretKey : public VacuumObject {
 };
 CHECK_SIZEOF(VacuumSecretKey, 0x14);
 
-} // namespace SecretKey
+/* The functions of the file's list of five key ids, in which -1 marks a free entry (behaviour
+ * inferred). Their names and namespace, the bool and u32 results and the s32 parameter are
+ * inferred. */
 
-/* The file's list of five key ids, in which -1 marks a free entry (behaviour inferred; the
- * original names are unknown, and the bool and u32 results and the s32 parameter are inferred). */
-extern "C" {
 /* Copies the list into the five words at 0x4C of the current stage's record in UnkObject_800BB74C
  * and returns true; returns false without copying when UnkObject_800BB74C::Instance returns null.
  * Its only caller is GoalAction::SaveResult. */
-bool fn_8011BDA4(void);
+bool SaveKeys();
 /* Sets every entry to -1, then copies those five words back when UnkObject_800BB74C::Instance does
- * not return null. Its callers are the SECRETKEY descriptor's first hook and KeyCount::Reset, which
- * calls it when g_gameState.currentStage.isBoss is set. */
-void fn_8011BE14(void);
-/* fn_8011BE9C, declared in Game/fn_8011BE9C.h, returns the number of entries that are not -1. Its
- * callers are the SECRETDOOR gadget and KeyCount::Get, which returns 0 instead when
+ * not return null. Its callers are SecretKey::Initialize and KeyCount::Reset, which calls it when
  * g_gameState.currentStage.isBoss is set. */
+void LoadKeys();
+/* Returns the number of entries that are not -1, the keys found in the stage. Its callers are the
+ * SECRETDOOR gadget, which compares the result with a signed member as unsigned (cmplw at USA
+ * (GUPE8P) 0x8011B8D4), and KeyCount::Get, which returns 0 instead when
+ * g_gameState.currentStage.isBoss is set. */
+u32 GetKeyCount();
 /* Stores id in the first entry that is -1, calls KeyCount::MarkChanged and returns true; returns
  * false when no entry is -1. Its only caller in the retail games is SecretKey::UpdateBody. */
-bool fn_8011BED0(s32 id);
-}
+bool AddKey(s32 id);
+
+} // namespace SecretKey
 
 #endif

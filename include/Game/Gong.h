@@ -5,11 +5,13 @@
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/BitSet.h"
-#include "Game/Render.h"
 #include "Game/UnkObject_801695B8.h"
 #include "boost/shared_ptr.hpp"
 #include <dolphin/types.h>
 #include "layout_check.h"
+
+class RednerDrawArgs;
+class Render;
 
 namespace Chao {
 namespace CSD {
@@ -81,20 +83,37 @@ CHECK_SIZEOF(Gong, 0x68);
 
 namespace CSD {
 
-/* Gong::CSD::GongCSD (class name from RTTI): a task that plays a scene of the CSD project
- * PR0302RINGANM through a draw layer and finishes when the scene's motion ends. fn_80136B5C
- * creates it. Member and method names are inferred. */
+/* Gong::CSD::GongCSD (class name from RTTI): a task that shows a number of rings with a motion of
+ * the CSD project PR0302RINGANM, through a draw layer, and finishes when the motion ends (behaviour
+ * inferred). The gong, the fire ring and the shooting game play it beside the command for that
+ * number of rings. Member and method names are inferred. */
 class GongCSD : public Task {
   public:
+    /* The motions of the project's scene, after their names in the file: "RING_-50", "RING_5" and
+     * so on. An enumeration in the original too: the value is a word in the GameCube releases and
+     * the PS2 release (SLUS-21261) tests a single byte of it (0x425688), as the enumerations of the
+     * two compilers are. */
+    enum Motion {
+        MOTION_RING_MINUS_50 = 0,
+        MOTION_RING_5 = 1,
+        MOTION_RING_10 = 2,
+        MOTION_RING_15 = 3,
+        MOTION_RING_50 = 4,
+        MOTION_NONE = 5 /* no motion of the file: Create does nothing */
+    };
+
     /* The bits of m_soundFlags (name inferred). */
     enum SoundFlag {
         SOUND_FLAG_REPEAT = 0 /* repeat a sound every 0.2 seconds */
     };
 
-    /* motion: the index of the scene's motion. */
-    GongCSD(Task *parent, int motion);
+    GongCSD(Task *parent, Motion motion);
     virtual ~GongCSD();
     virtual void Update(float dt);
+
+    /* Creates the task under the Gadget root unless motion is MOTION_NONE (name and its place in
+     * this class inferred). */
+    static void Create(Motion motion);
 
     /* The draw layer's callback: draws the project. */
     void OnDraw(RednerDrawArgs &args);

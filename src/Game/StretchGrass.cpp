@@ -76,9 +76,9 @@ struct StretchGrassHitContext {
 };
 CHECK_SIZEOF(StretchGrassHitContext, 0x18);
 
-/* The atomic callback of OnDraw (placeholder name): sets every delta morph target weight of the
- * atomic to the value that data points to, and the radius of its bounding sphere to 500. */
-static RpAtomic *fn_8014D7F8(RpAtomic *atomic, void *data) {
+/* The atomic callback of OnDraw (name inferred): sets every delta morph target weight of the atomic
+ * to the value that data points to, and the radius of its bounding sphere to 500. */
+static RpAtomic *SetAtomicMorphWeight(RpAtomic *atomic, void *data) {
     if (atomic->geometry != NULL) {
         RwInt32 numTargets = RpDMorphGeometryGetNumDMorphTargets(atomic->geometry);
 
@@ -370,7 +370,7 @@ void SetStretchGrass::OnDraw(RednerDrawArgs &args) {
         if (m_drawState == s_activeState && m_drawStretch != 0.0f) {
             float weight = m_drawStretch;
 
-            RpClumpForAllAtomics(m_clump, fn_8014D7F8, &weight);
+            RpClumpForAllAtomics(m_clump, SetAtomicMorphWeight, &weight);
 
             RwFrame *frame = static_cast<RwFrame *>(m_clump->object.parent);
 

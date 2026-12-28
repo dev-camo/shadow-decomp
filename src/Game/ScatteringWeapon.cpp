@@ -49,7 +49,7 @@ class Impl : public Task {
      * "ground found" (inferred). */
     /* 0x30 */ BitSet32 m_sweepFlags;
     /* fn_801BFC68 passes both to fn_801BFDD0, which assigns its probe's hit point and the hit's
-     * vector at 0x20 to them when the probe hits; PutDown passes them to fn_8011E630. */
+     * vector at 0x20 to them when the probe hits; PutDown passes them to WeaponTask::PutDown. */
     /* 0x34 */ Vector3 m_landPosition;
     /* 0x40 */ Vector3 m_landDirection;
     /* 0x4C */ Vector3 m_position;
@@ -146,7 +146,7 @@ void Impl::Turn(float dt) {
 /* Requires m_item to be set (reads its m_ammo without a null check). */
 void Impl::PutDown() {
     if (m_item->m_ammo != 0) {
-        fn_8011E630(m_item, &m_landPosition, &m_landDirection);
+        SetWeapon::WeaponTask::PutDown(m_item, &m_landPosition, &m_landDirection);
     }
 }
 

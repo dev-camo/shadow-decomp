@@ -1,10 +1,11 @@
 /* SetWeapon (class names from RTTI; the gadget's descriptor is "SET_WEAPON"): weapons lying in the
- * stage. SetWeaponTask places a weapon of the kind its "weapon" parameter selects; fn_8011E630 and
- * fn_8011E938 put weapons down for other objects, each kept by a WeaponTask for 30 seconds. A
- * weapon is an Arms: the weapon item, the model of SETWEAPON.BIN and a character info that hands
- * the weapon to the character that uses it (behaviour inferred). File name inferred from the
- * namespace. Method names marked "(name inferred)" in the header are not original. Definitions are
- * in reverse address order (deferred inlining emits functions last-defined first).
+ * stage. SetWeaponTask places a weapon of the kind its "weapon" parameter selects;
+ * WeaponTask::PutDown and WeaponTask::CreateOnGround put weapons down for other objects, each kept
+ * by a WeaponTask for 30 seconds. A weapon is an Arms: the weapon item, the model of SETWEAPON.BIN
+ * and a character info that hands the weapon to the character that uses it (behaviour inferred).
+ * File name inferred from the namespace. Method names marked "(name inferred)" in the header are
+ * not original. Definitions are in reverse address order (deferred inlining emits functions
+ * last-defined first).
  *
  * The character info's command handler is a boost::function object built with
  * boost::bind(&Arms::OnCommand, this, _1); its manager, invoker and copy functions come from the
@@ -265,13 +266,14 @@ static const char *GetParamLabel(GadgetParamCursor *cursor) {
     return 0;
 }
 
-/* The probe filter of fn_8011E938: accepts the records with bit 0 of the flags set (behaviour
- * inferred). */
-static bool fn_8011EB7C(const UnkProbeFilterRecord *record) {
+/* The probe filter of WeaponTask::CreateOnGround: accepts the records with bit 0 of the flags set
+ * (name inferred). */
+static bool IsGroundProbeTarget(const UnkProbeFilterRecord *record) {
     return record->flags & 1;
 }
 
-extern "C" void fn_8011E938(Weapon::Kind::Id kind, const Vector3 *position, Angle3 *rotation) {
+void SetWeapon::WeaponTask::CreateOnGround(Weapon::Kind::Id kind, const Vector3 *position,
+                                           Angle3 *rotation) {
     Vector3 ground = *position;
     Vector3 start;
     Vector3 end;
@@ -280,8 +282,8 @@ extern "C" void fn_8011E938(Weapon::Kind::Id kind, const Vector3 *position, Angl
     end.y -= 1000.0f;
 
     Line segment(start, end);
-    CollisionResult *hit =
-        ProbeWorldSingleton::Instance()->fn_80021E24(&segment, 3, CULLING_GROUP_8, fn_8011EB7C, 0);
+    CollisionResult *hit = ProbeWorldSingleton::Instance()->fn_80021E24(
+        &segment, 3, CULLING_GROUP_8, IsGroundProbeTarget, 0);
 
     if (hit != 0) {
         if (hit->GetHit() != 0) {
@@ -305,8 +307,8 @@ extern "C" void fn_8011E938(Weapon::Kind::Id kind, const Vector3 *position, Angl
     }
 }
 
-extern "C" void fn_8011E630(const boost::shared_ptr<Weapon::Item> &item, const Vector3 *position,
-                            const Vector3 *direction) {
+void SetWeapon::WeaponTask::PutDown(const boost::shared_ptr<Weapon::Item> &item,
+                                    const Vector3 *position, const Vector3 *direction) {
     Angle3 rotation;
 
     GetAngleXZ(direction, &rotation.x, &rotation.z);

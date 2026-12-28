@@ -27,7 +27,12 @@ struct OrnamentParams {
 };
 CHECK_SIZEOF(OrnamentParams, 0x10);
 
-/* Class name from RTTI. Original member layout/alignment at 0x89-0x8F is unrecovered. */
+/* ArtWork::Ornament (class name from RTTI; the "ART WORK" and "ART WORK ZONE" gadgets, with the
+ * model files ARTISTWORK.BIN and ARTWORKZONE.BIN): an ornament that nothing breaks. It shows the
+ * model named by the crash info with the id of its "model" parameter, with that model's motion,
+ * collision, effects and loop sound as far as the file has them. When the file has no crash info
+ * with that id, the constructor calls Gadget::MarkError and Gadget::Deactivate and finishes the
+ * task (behaviour inferred). Method and member names are inferred. */
 class Ornament : public Gadget {
   public:
     /* The values of m_state (names inferred). */
@@ -55,27 +60,30 @@ class Ornament : public Gadget {
     static void Finalize();
     static void FinalizeZone();
 
-    void fn_800E5B18();
-    void fn_800E5BB8(SetAdapter *owner);
+    /* Copies the owner's position, rotation and parameters and returns to STATE_START (name
+     * inferred). */
+    void ReadOwner(SetAdapter *owner);
+    /* When the model pointer is non-null, places the model at the character info, turned by the
+     * character info's rotation about the y, x and z axes in that order and scaled by the
+     * parameters (name inferred). */
+    void UpdateModelMatrix();
 
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x40 */ boost::shared_ptr<GadgetBuilder::CrashInfoCtrl> m_crashInfo;
     /* 0x48 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
-    /* 0x50 */ int field_0x50;
+    /* The model parameter m_crashInfo was loaded for (inferred from the same member of BreakWall,
+     * SecurityLaser and PopFooting, which compare it with the model parameter on reset); this class
+     * only writes it. */
+    /* 0x50 */ int m_loadedModelIndex;
     /* 0x54 */ OrnamentParams m_params;
     /* 0x64 */ GadgetBuilder::GadgetData *m_gadgetData;
     /* 0x68 */ State m_state;
     /* 0x6C */ AudioLoopHandle m_sound;
-    /* 0x88 */ bool field_0x88;
-    /* Unaccessed allocation extent; original members/alignment unknown. */
-    /* 0x89 */ u8 unknown_0x89[7];
-
-  private:
-    /* Copying is unrecovered. */
-    Ornament(const Ornament &);
-    Ornament &operator=(const Ornament &);
+    /* The model has a motion with its name. Only the constructor sets or clears it. */
+    /* 0x88 */ bool m_hasMotion;
 };
+/* This layout uses 7 bytes of tail padding from Task's 8-byte alignment. */
 CHECK_SIZEOF(Ornament, 0x90);
 } // namespace ArtWork
 

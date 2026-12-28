@@ -12,10 +12,12 @@
  * lengths from metres to the game's units. */
 struct MonsterControlParams {
     /* The values of kind, named after the descriptor's label "0:START 1:MISS 2:END". What they do
-     * stands at Monster::OnControl. */
+     * stands at Monster::OnControl. An enumeration in the original too: the member is a word in the
+     * GameCube releases and a single byte in the PS2 release (SLUS-21261, 0x42BF84), as the
+     * enumerations of the two compilers are. */
     enum Kind { KIND_START = 0, KIND_MISS = 1, KIND_END = 2 };
 
-    /* 0x0 */ s32 kind;      /* Kind; passed on to the monster */
+    /* 0x0 */ Kind kind;     /* passed on to the monster */
     /* 0x4 */ float xLength; /* X_LENGTH m */
     /* 0x8 */ float yLength; /* Y_LENGTH m */
     /* 0xC */ float zLength; /* Z_LENGTH m */

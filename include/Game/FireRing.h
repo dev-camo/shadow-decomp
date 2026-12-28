@@ -17,9 +17,9 @@ namespace FireRing {
 /* FireRing::FireRing (class name from RTTI; the gadget's descriptor is "FIRE_RING"): a ring that
  * shows the FIRERING.BIN model and has two probes, offset by (0, 0, 14) and (0, 0, -14). A
  * character that touches one probe and then the other has passed through the ring: the ring sends
- * it the command for five rings (SendGetItemCommand), calls fn_80136B5C(1) and finishes once
- * m_timer, set to 0.5, has counted down. Some attacks finish it too (see OnDamage). Behaviour
- * inferred; method names marked "(name inferred)" are not original. */
+ * it the command for five rings (SendGetItemCommand), shows that number (Gong::CSD::GongCSD) and
+ * finishes once m_timer, set to 0.5, has counted down. Some attacks finish it too (see OnDamage).
+ * Behaviour inferred; method names marked "(name inferred)" are not original. */
 class FireRing : public Gadget {
   public:
     /* The values of m_state (names inferred). */

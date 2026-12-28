@@ -27,7 +27,7 @@ namespace EggBalloon {
 
 /* EggBalloon::SetEggBalloon (class name from RTTI, with PathObject as its only base): the object of
  * EGGBALLOON.BIN that this file creates together with its EggBalloonController::Controller
- * (fn_8014565C); the EGG_BALLOON descriptor has no create function. While a command keeps its
+ * (CreateController); the EGG_BALLOON descriptor has no create function. While a command keeps its
  * firing time running it shoots from three of six frames (Weapon::Bullet::Create) or drops bombs
  * from another frame (SpawnThrowBomb); AttackStartCommand::KIND_FAN clears the other kinds'
  * firing, aiming and drop flags, and either sets FLAG_FAN_ATTACK with a new firing time or, when
@@ -216,19 +216,20 @@ class SetEggBalloon : public PathObject {
 };
 CHECK_SIZEOF(SetEggBalloon, 0x294);
 
-} // namespace EggBalloon
+/* Stage controller helpers called by Game/EggBalloonColi.cpp (names and namespace placement
+ * inferred from bodies and callers). */
 
-extern "C" {
-/* Destroys the controller when there is one and creates a new SetEggBalloon with its controller
- * (fn_8014565C). Called from 0x802733F4. */
-void fn_8014559C(void);
-/* Calls the controller's fn_802742D4 when there is a controller. Called from 0x80273418. */
-void fn_801455E8(void);
-/* Destroys the controller when there is one. Called from 0x802733D0. */
-void fn_80145614(void);
 /* Creates a SetEggBalloon and an EggBalloonController::Controller for it under the Manager root,
- * which becomes the file's controller (null when its allocation fails). Called from 0x8027343C. */
-void fn_8014565C(void);
-}
+ * which becomes the file's controller (null when its allocation fails). */
+void CreateController();
+/* Destroys the controller when there is one. */
+void DestroyController();
+/* Calls the controller's Resume when there is a controller. */
+void ResumeController();
+/* Destroys the controller when there is one and creates a new SetEggBalloon with its controller
+ * (CreateController). */
+void RestartController();
+
+} // namespace EggBalloon
 
 #endif

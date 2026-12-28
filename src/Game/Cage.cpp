@@ -55,18 +55,18 @@ static void BindOrRelease(boost::shared_ptr<CharInfo> hit, void *arg) {
 
 /* Multiplies the atomic's bounding sphere radius by the float that data points to, after updating
  * the sphere when the atomic's interpolator marks it dirty; does nothing when atomic or data is
- * null. Returns atomic, so the walk goes on. */
-static RpAtomic *fn_800F3014(RpAtomic *atomic, void *data) {
+ * null. Returns atomic, so the walk goes on (name inferred). */
+static RpAtomic *ScaleAtomicBoundingSphere(RpAtomic *atomic, void *data) {
     if (atomic != NULL && data != NULL) {
         RpAtomicGetBoundingSphere(atomic)->radius *= *static_cast<float *>(data);
     }
     return atomic;
 }
 
-/* Passes each atomic of the part's clump to fn_800F3014 with data; returns part, so the walk goes
- * on. */
-static GadgetModelPart *fn_800F2FD4(GadgetModelPart *part, void *data) {
-    RpClumpForAllAtomics(part->clump, fn_800F3014, data);
+/* Passes each atomic of the part's clump to ScaleAtomicBoundingSphere with data; returns part, so
+ * the walk goes on (name inferred). */
+static GadgetModelPart *ScalePartBoundingSpheres(GadgetModelPart *part, void *data) {
+    RpClumpForAllAtomics(part->clump, ScaleAtomicBoundingSphere, data);
     return part;
 }
 
@@ -236,7 +236,7 @@ void Cage::ScaleBoundingSpheres() {
             scale = m_params.scaleZ;
         }
 
-        m_model->ForAllParts(fn_800F2FD4, &scale);
+        m_model->ForAllParts(ScalePartBoundingSpheres, &scale);
     }
 }
 

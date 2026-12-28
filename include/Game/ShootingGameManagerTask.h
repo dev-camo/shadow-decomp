@@ -88,8 +88,8 @@ class GameTable {
      * inferred). */
     void Start(int id);
     /* Enters STATE_FINISHED. Unless FLAG_FINISHED is set, sets it and, when player still exists,
-     * gives player a number of rings that depends on the count, which can be negative, and passes a
-     * rank from 0 to 5 to fn_80136B5C (name inferred). */
+     * sends player the command for a number of rings that depends on the count, which can be
+     * negative, and shows that number unless it is 0 (Gong::CSD::GongCSD; name inferred). */
     void Finish(int id, boost::weak_ptr<CharInfo> player);
     /* Clears the count and the flags and enters STATE_RESET (name inferred). */
     void Reset(int id);
