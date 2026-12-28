@@ -30,6 +30,13 @@ CHECK_SIZEOF(OrnamentParams, 0x10);
 /* Class name from RTTI. Original member layout/alignment at 0x89-0x8F is unrecovered. */
 class Ornament : public Gadget {
   public:
+    /* The values of m_state (names inferred). */
+    enum State {
+        STATE_START = 0, /* after a read of the owner, until the next update */
+        STATE_ACTIVE = 1,
+        STATE_UNUSED_2 = 2 /* nothing stores it */
+    };
+
     static const char *s_name;
 
     Ornament(Task *parent, SetAdapter *owner, const char *fileName);
@@ -47,7 +54,7 @@ class Ornament : public Gadget {
     /* 0x50 */ int field_0x50;
     /* 0x54 */ OrnamentParams m_params;
     /* 0x64 */ GadgetBuilder::GadgetData *m_gadgetData;
-    /* 0x68 */ int m_state;
+    /* 0x68 */ State m_state;
     /* 0x6C */ AudioLoopHandle m_sound;
     /* 0x88 */ bool field_0x88;
     /* Unaccessed allocation extent; original members/alignment unknown. */

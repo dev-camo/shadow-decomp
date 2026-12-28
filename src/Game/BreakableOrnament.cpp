@@ -61,13 +61,13 @@ BreakableOrnament::BreakableOrnament(Task *parent, SetAdapter *owner, const char
     if (m_model->SetupMotion(modelName)) {
         m_model->EnableMotionYMove();
         m_model->RequestMotion(modelName, 1);
-        m_stateFlags.Set(0);
+        m_stateFlags.Set(FLAG_HAS_MOTION);
         if (m_model->EnableCollisionSetting(collisionName, boost::weak_ptr<CharInfo>(m_charInfo),
                                             modelName)) {
             attached = true;
         }
     } else {
-        m_stateFlags.Reset(0);
+        m_stateFlags.Reset(FLAG_HAS_MOTION);
         if (m_model->EnableCollisionSetting(collisionName, boost::weak_ptr<CharInfo>(m_charInfo))) {
             attached = true;
         }
@@ -103,7 +103,7 @@ void BreakableOrnament::UpdateBody(float dt) {
         m_particleCtrl->Update(dt);
     }
 
-    if (m_stateFlags.Test(2)) {
+    if (m_stateFlags.Test(FLAG_HAS_SWITCH)) {
         s32 comId;
 
         m_owner->GetComId(&comId);
@@ -123,8 +123,8 @@ void BreakableOrnament::UpdateBody(float dt) {
     }
 
     switch (m_state) {
-    case 0: {
-        m_state = 1;
+    case STATE_START: {
+        m_state = STATE_INTACT;
         if (m_model.get() != 0) {
             m_particleCtrl = CreateGadgetParticleCtrl();
 
@@ -147,8 +147,8 @@ void BreakableOrnament::UpdateBody(float dt) {
         break;
     }
 
-    case 1:
-        if (m_stateFlags.Test(0)) {
+    case STATE_INTACT:
+        if (m_stateFlags.Test(FLAG_HAS_MOTION)) {
             boost::shared_ptr<_stMtnPlayWork> motion =
                 m_model->GetMotionPlayWork(m_crashInfo->GetModelName()).lock();
 
@@ -171,7 +171,7 @@ void BreakableOrnament::UpdateBody(float dt) {
         }
         break;
 
-    case 2:
+    case STATE_BREAKING:
         StartCrashEffect();
         m_particleCtrl.reset();
         m_sound.Stop();
@@ -181,7 +181,7 @@ void BreakableOrnament::UpdateBody(float dt) {
         }
         break;
 
-    case 3: {
+    case STATE_WRECK_MOTION: {
         boost::shared_ptr<_stMtnPlayWork> motion =
             m_model->GetMotionPlayWork(m_crashInfo->GetWreckModelName()).lock();
 
@@ -203,14 +203,13 @@ void BreakableOrnament::UpdateBody(float dt) {
             if (!stMtnControlWorkFlag(motion.get(), 0, ST_MTN_FLG_LOOP, ST_MTN_FLAG_CTRL_READ) &&
                 stMtnControlWorkFlag(motion.get(), 0, 3, ST_MTN_FLAG_CTRL_READ)) {
                 m_model->PauseMotion(m_crashInfo->GetWreckModelName());
-                m_state = 4;
+                m_state = STATE_BROKEN;
             }
         }
         break;
     }
 
-    case 4:
-        /* The broken state, set by case 3 and ShowBrokenModel, has nothing to do. */
+    case STATE_BROKEN:
         break;
     }
 
@@ -282,26 +281,26 @@ void BreakableOrnament::ReadOwner(SetAdapter *owner) {
     owner->GetPosition(&m_charInfo->m_position);
     owner->GetRotation(&m_charInfo->m_rotation);
     owner->GetParams(&m_modelIndex, sizeof(m_modelIndex));
-    m_state = 0;
+    m_state = STATE_START;
 
     u32 ownerFlags;
 
     owner->GetInitialFlags(&ownerFlags);
     if (ownerFlags & SetAdapter::FLAG_TYPE_SPECIFIC) {
-        m_stateFlags.Set(1);
+        m_stateFlags.Set(FLAG_PIECES_BOUNCE);
     } else {
-        m_stateFlags.Reset(1);
+        m_stateFlags.Reset(FLAG_PIECES_BOUNCE);
     }
 
     s32 comId;
 
     owner->GetComId(&comId);
     if (comId > 0) {
-        m_stateFlags.Set(2);
+        m_stateFlags.Set(FLAG_HAS_SWITCH);
     } else {
-        m_stateFlags.Reset(2);
+        m_stateFlags.Reset(FLAG_HAS_SWITCH);
     }
-    m_stateFlags.Reset(3);
+    m_stateFlags.Reset(FLAG_FADING_OUT);
 }
 
 void BreakableOrnament::UpdateModelMatrix() {
@@ -318,7 +317,7 @@ void BreakableOrnament::UpdateModelMatrix() {
 }
 
 void BreakableOrnament::OnDamage(AttackCallbackParam &param) {
-    if (m_state == 1) {
+    if (m_state == STATE_INTACT) {
         if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
             if ((attack->m_kindFlags & ATTACK_KIND_JUMP) != 0) {
                 param.m_result = ATTACK_RESULT_BLOCKED;
@@ -328,7 +327,7 @@ void BreakableOrnament::OnDamage(AttackCallbackParam &param) {
             m_health -= param.m_damage;
             if (m_health <= 0.0f) {
                 param.m_result = ATTACK_RESULT_DESTROYED;
-                m_state = 2;
+                m_state = STATE_BREAKING;
                 if (boost::shared_ptr<CharInfo> attacker = attack->m_owner.lock()) {
                     AddScore(attacker, SCORE_STAGE_BREAK_OBJ);
                 }
@@ -371,7 +370,7 @@ void BreakableOrnament::StartCrashEffect() {
                 parameters.clump = clump;
                 parameters.playsEffects = 1;
                 parameters.time = 90;
-                if (m_stateFlags.Test(1)) {
+                if (m_stateFlags.Test(FLAG_PIECES_BOUNCE)) {
                     parameters.groundY = m_charInfo->m_position.y;
                     parameters.bounce = 1;
                 }
@@ -406,13 +405,13 @@ bool BreakableOrnament::ShowBrokenModel() {
                                             m_crashInfo->GetWreckModelName());
             m_model->RequestMotion(m_crashInfo->GetWreckModelName());
             UpdateModelMatrix();
-            m_state = 3;
+            m_state = STATE_WRECK_MOTION;
         } else if (m_crashInfo->GetWreckCollisionName() != 0) {
             m_model->EnableCollisionSetting(m_crashInfo->GetWreckCollisionName(),
                                             boost::weak_ptr<CharInfo>(m_charInfo));
-            m_state = 4;
+            m_state = STATE_BROKEN;
         } else {
-            m_state = 4;
+            m_state = STATE_BROKEN;
         }
 
         if (m_model.get() != 0) {
@@ -445,9 +444,9 @@ bool BreakableOrnament::IsFinished() {
         return true;
     }
 
-    if (!m_stateFlags.Test(3)) {
+    if (!m_stateFlags.Test(FLAG_FADING_OUT)) {
         if (IsOutOfRange()) {
-            m_stateFlags.Set(3);
+            m_stateFlags.Set(FLAG_FADING_OUT);
             if (m_model.get() != 0) {
                 m_model->FadeOut(-1.0f);
             }

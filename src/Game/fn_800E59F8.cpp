@@ -67,8 +67,8 @@ void ArtWork::Ornament::UpdateBody(float dt) {
         m_particleCtrl->Update(dt);
     }
     switch (m_state) {
-    case 0: {
-        m_state = 1;
+    case STATE_START: {
+        m_state = STATE_ACTIVE;
         if (m_model.get() != 0) {
             m_particleCtrl = CreateGadgetParticleCtrl();
             WeakGadgetParticleCtrl weakParticleCtrl;
@@ -87,7 +87,7 @@ void ArtWork::Ornament::UpdateBody(float dt) {
         }
         break;
     }
-    case 1:
+    case STATE_ACTIVE:
         if (field_0x88) {
             boost::shared_ptr<_stMtnPlayWork> motion =
                 m_model->GetMotionPlayWork(m_crashInfo->GetModelName()).lock();
@@ -107,8 +107,7 @@ void ArtWork::Ornament::UpdateBody(float dt) {
             }
         }
         break;
-    case 2:
-        /* Nothing in this file stores 2, but the original switch emits a case for it. */
+    case STATE_UNUSED_2:
         break;
     }
     fn_800E5B18();
@@ -155,7 +154,7 @@ void ArtWork::Ornament::fn_800E5BB8(SetAdapter *owner) {
     owner->GetPosition(&m_charInfo->m_position);
     owner->GetRotation(&m_charInfo->m_rotation);
     owner->GetParams(&m_params, sizeof(m_params));
-    m_state = 0;
+    m_state = STATE_START;
 }
 
 void ArtWork::Ornament::fn_800E5B18() {

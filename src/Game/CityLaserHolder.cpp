@@ -58,7 +58,7 @@ struct CityLaserParams {
 CHECK_SIZEOF(CityLaserParams, 0xC);
 
 /* Two words per mode (names inferred): the mask that the laser passes to fn_801DD0BC for each bomb,
- * and whether state 3 plays the model's particle effects. */
+ * and whether STATE_FIRING plays the model's particle effects. */
 struct CityLaserConfig {
     /* (name inferred): a bit mask that the CommonBomb task tests against the category of the
      * character that is hit */
@@ -71,13 +71,23 @@ static const CityLaserConfig s_configs[2] = {{7, 1}, {6, 0}};
 
 class CityLaser {
   public:
+    /* The values of m_state (names inferred: the models of CITYLASER.BIN that two of them show are
+     * called "LaserPredict" and "Laser"). */
+    enum State {
+        STATE_WAITING = 0,    /* until the first player comes into range */
+        STATE_COUNTDOWN = 1,  /* until m_timer has run out */
+        STATE_PREDICTING = 2, /* shows where the beam will be; only in mode 0 */
+        STATE_FIRING = 3,
+        STATE_FINISHED = 4 /* the holder finishes */
+    };
+
     CityLaser(CityLaserHolder *holder, SetAdapter *owner);
     ~CityLaser();
 
     /* Runs the state machine for one frame (name inferred). */
     void Update(float dt);
     /* Changes the state and sets up what the new one shows (name inferred). */
-    void SetState(int state);
+    void SetState(State state);
     /* Re-reads the owner's position and byte and redraws the shapes (name inferred). */
     void ReadOwner(SetAdapter *owner);
     /* Places the model at the character info's position (name inferred). */
@@ -97,7 +107,7 @@ class CityLaser {
 
     /* 0x00 */ CityLaserHolder *m_holder;
     /* 0x04 */ const CityLaserConfig *m_config;
-    /* 0x08 */ s32 m_state;
+    /* 0x08 */ State m_state;
     /* 0x0C */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x14 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x1C */ boost::shared_ptr<CharaColliBase> m_probe;
@@ -139,7 +149,7 @@ static bool IsExpired(boost::weak_ptr<CharaColliBase> target) {
 }
 
 CityLaser::CityLaser(CityLaserHolder *holder, SetAdapter *owner)
-    : m_holder(holder), m_config(&s_configs[m_holder->m_params.mode]), m_state(0) {
+    : m_holder(holder), m_config(&s_configs[m_holder->m_params.mode]), m_state(STATE_WAITING) {
     m_timer = 0.0f;
     m_probe.reset();
     m_hits.clear();
@@ -157,44 +167,44 @@ CityLaser::~CityLaser() {}
 
 void CityLaser::Update(float dt) {
     switch (m_state) {
-    case 0: {
+    case STATE_WAITING: {
         boost::shared_ptr<CharInfo> character =
             PlayerManager::Instance()->GetPlayer(g_player1Id).lock();
 
         if (character.get() != 0) {
             Vector3 distance = character->m_position - m_charInfo->m_position;
             if (distance.Length() < m_holder->m_params.rangeLength) {
-                SetState(1);
+                SetState(STATE_COUNTDOWN);
             }
         }
         break;
     }
-    case 1:
+    case STATE_COUNTDOWN:
         m_timer -= dt;
         if (m_timer < 0.0f) {
             if (m_holder->m_params.mode == 0) {
-                SetState(2);
+                SetState(STATE_PREDICTING);
             } else {
-                SetState(3);
+                SetState(STATE_FIRING);
             }
         }
         break;
-    case 2: {
+    case STATE_PREDICTING: {
         boost::shared_ptr<_stMtnPlayWork> motion = m_model->GetMotionPlayWork(0).lock();
 
         if (motion.get() != 0) {
             if (stMtnControlWorkFlag(motion.get(), 0, 3, ST_MTN_FLAG_CTRL_READ)) {
-                SetState(3);
+                SetState(STATE_FIRING);
             }
         }
         break;
     }
-    case 3: {
+    case STATE_FIRING: {
         boost::shared_ptr<_stMtnPlayWork> motion = m_model->GetMotionPlayWork(1).lock();
 
         if (motion.get() != 0) {
             if (stMtnControlWorkFlag(motion.get(), 0, 3, ST_MTN_FLAG_CTRL_READ)) {
-                SetState(4);
+                SetState(STATE_FINISHED);
             } else if (m_probe.get() != 0) {
                 CollisionResultList *hits = m_probe->GetHits();
 
@@ -276,9 +286,9 @@ void CityLaser::ReadOwner(SetAdapter *owner) {
     m_model->UpdateMotion();
 }
 
-void CityLaser::SetState(int state) {
+void CityLaser::SetState(State state) {
     switch (m_state) {
-    case 2:
+    case STATE_PREDICTING:
         if (m_particleCtrl.get() != 0) {
             m_particleCtrl->Stop();
             m_particleCtrl.reset();
@@ -286,7 +296,7 @@ void CityLaser::SetState(int state) {
         m_model->ReleaseMotion(0);
         m_model->DeleteAllModels();
         break;
-    case 3:
+    case STATE_FIRING:
         if (m_particleCtrl.get() != 0) {
             m_particleCtrl->Stop();
             m_particleCtrl.reset();
@@ -299,10 +309,10 @@ void CityLaser::SetState(int state) {
     }
 
     switch (state) {
-    case 1:
+    case STATE_COUNTDOWN:
         m_timer = m_holder->m_params.timer;
         break;
-    case 2:
+    case STATE_PREDICTING:
         m_model->CreateModel(0, 0);
         m_model->SetupMotion(0);
         m_model->RequestMotion(0);
@@ -318,7 +328,7 @@ void CityLaser::SetState(int state) {
         AudioManager::Instance()->Play(0x7131, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         AudioManager::Instance()->Play(0x7132, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         break;
-    case 3: {
+    case STATE_FIRING: {
         m_model->CreateModel(1, 0);
         m_model->SetupMotion(1);
         m_model->RequestMotion(1);
@@ -399,7 +409,7 @@ void CityLaserHolder::Create(SetAdapter *owner) {
 void CityLaserHolder::UpdateBody(float dt) {
     if (m_laser.get() != 0) {
         m_laser->Update(dt);
-        if (m_laser->m_state == 4) {
+        if (m_laser->m_state == CityLaser::STATE_FINISHED) {
             Deactivate();
             Finish();
         }

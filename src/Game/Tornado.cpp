@@ -39,7 +39,7 @@ bool TornadoCharInfo::AttachTarget(int comId, boost::shared_ptr<CharInfo> victim
 }
 
 TornadoTowing::TornadoTowing(Task *parent, Tornado *tornado, boost::shared_ptr<CharInfo> charInfo)
-    : Task(parent), m_tornado(tornado), m_state(0), m_charInfo(charInfo) {
+    : Task(parent), m_tornado(tornado), m_state(STATE_START), m_charInfo(charInfo) {
     m_name = s_name;
 
     charInfo->ReceiveCommand(new Player::IgnoreInputCommand(
@@ -102,11 +102,11 @@ TornadoTowing::TornadoTowing(Task *parent, Tornado *tornado, boost::shared_ptr<C
         m_effect = fn_8034DEE4(7, -2);
     }
 
-    m_state = 1;
+    m_state = STATE_MOVING;
 }
 
 TornadoTowing::~TornadoTowing() {
-    if (m_state != 4) {
+    if (m_state != STATE_LAUNCHED) {
         boost::shared_ptr<CharInfo> charInfo = m_charInfo.lock();
 
         if (charInfo.get() != 0) {
@@ -126,20 +126,20 @@ void TornadoTowing::Update(float dt) {
 
     if (charInfo.get() != 0) {
         switch (m_state) {
-        case 1:
+        case STATE_MOVING:
             if (MoveToCylinder(charInfo, dt)) {
-                m_state = 2;
+                m_state = STATE_RISING;
             }
             break;
-        case 2:
+        case STATE_RISING:
             if (Rise(charInfo, dt)) {
-                m_state = 3;
+                m_state = STATE_CIRCLING;
             }
             break;
-        case 3:
+        case STATE_CIRCLING:
             if (Circle(charInfo, dt)) {
                 Launch(charInfo);
-                m_state = 4;
+                m_state = STATE_LAUNCHED;
                 Finish();
             }
             break;
