@@ -51,10 +51,11 @@ void EnemyCharaColliModule::fn_801A9C70() {
 
     int index = m_enemy->m_parameter->fn_8019B4B4();
     if (index >= 0) {
-        void *data = fn_8019A890(m_enemy->GetResourceKey(), index);
-        if (data != 0) {
+        const UnkRangeDesc_80037668 *ranges =
+            GetEnemyCollisionData(m_enemy->GetResourceKey(), index);
+        if (ranges != 0) {
             collision = CharaColliManagerSingleton::Instance()->CreateGeneralBone(
-                m_enemy->GetCharInfo(), data, m_enemy->m_display->fn_8017CC74()->GetControl(),
+                m_enemy->GetCharInfo(), ranges, m_enemy->m_display->fn_8017CC74()->GetControl(),
                 group, 0);
         }
     }
