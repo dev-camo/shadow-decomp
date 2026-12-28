@@ -23,6 +23,20 @@ struct UnkEffectElementData10;
 /* Class name from RTTI; method names, qualifiers and member names are inferred from use. */
 class EffectManager {
   public:
+    /* Last error recorded by Create / RelocateEffectFile. An enumeration in the original too: the
+     * value is a word in the GameCube releases (USA (GUPE8P) 0x80425660) and a single byte in the
+     * PS2 release (SLUS-21261, 0x5D3530), as the enumerations of the two compilers are. The names
+     * are inferred from the error sites. ERROR_NONE is also retained when the launch info has no
+     * file data. */
+    enum ErrorCode {
+        ERROR_NONE = 0,
+        ERROR_NULL_LAUNCH_INFO = 1,
+        ERROR_BAD_SIGNATURE = 2,
+        ERROR_UNSUPPORTED_VERSION = 3,
+        ERROR_ELEMENT_NOT_FOUND = 4,
+        ERROR_CREATE_ELEMENT_FAILED = 5
+    };
+
     EffectManager();
     virtual ~EffectManager();
     virtual boost::weak_ptr<EffectElement> Create(EffectLaunchInfo *info, int id);
@@ -61,10 +75,8 @@ class EffectManager {
      * the game sets them. */
     /* 0x24 */ bool m_hidden;
     /* 0x25 */ bool m_paused;
-    /* Last error from Create / RelocateEffectFile: 0 none (also when the launch information has
-     * no file data), 1 null info, 2 bad signature, 3 unsupported version, 4 id not found,
-     * 5 element creation failed or inactive. */
-    /* 0x28 */ unsigned int m_lastError;
+    /* Last error from Create / RelocateEffectFile. */
+    /* 0x28 */ ErrorCode m_lastError;
 };
 CHECK_SIZEOF(EffectManager, 0x2C);
 

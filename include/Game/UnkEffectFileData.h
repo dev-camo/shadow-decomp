@@ -24,13 +24,13 @@ enum DefinitionFlag {
     EFFECT_DEF_PUNCH_THROUGH = 0x8,
     /* Looks up and binds definition->texture (ParticleRW3, ParticleUSA, Particle3DUSA). */
     EFFECT_DEF_USE_TEXTURE = 0x10,
-    /* Negates initial velocity in sphere emitter shape 1 (Particle, Ray). */
+    /* Negates initial velocity in EFFECT_EMITTER_SHAPE_SPHERE (Particle, Ray). */
     EFFECT_DEF_INVERT_VELOCITY = 0x20,
-    /* Spaces spawn angles evenly across angleRange in cylinder/cone shape 0 when quantity > 1
-     * (Particle, Ray). */
+    /* Spaces spawn angles evenly across angleRange in EFFECT_EMITTER_SHAPE_CYLINDER when
+     * quantity > 1 (Particle, Ray). */
     EFFECT_DEF_UNIFORM_ANGLE = 0x40,
-    /* Uses the full data->radius when it exceeds 0.0001f instead of random [0, radius] in shapes 0
-     * and 1 (Particle, Ray). */
+    /* Uses the full data->radius when it exceeds 0.0001f instead of random [0, radius] in
+     * EFFECT_EMITTER_SHAPE_CYLINDER and EFFECT_EMITTER_SHAPE_SPHERE (Particle, Ray). */
     EFFECT_DEF_FIXED_RADIUS = 0x80,
     /* Skips per-unit lifetime expiration (Particle, Ray, Locus); on stop request EffectLocus
      * drains units from m_head at m_interval. */
@@ -89,11 +89,19 @@ struct EffectCommandData;
 struct EffectGlobalParamData;
 struct UnkEffectShimmerData;
 
+/* Serialized emitter shape kind in UnkEffectParticleShape::type (names inferred from the
+ * EffectParticle and EffectRay spawn switch cases). */
+enum EffectEmitterShapeType {
+    EFFECT_EMITTER_SHAPE_CYLINDER = 0,
+    EFFECT_EMITTER_SHAPE_SPHERE = 1,
+    EFFECT_EMITTER_SHAPE_BOX = 2
+};
+
 /* Particle definition subrecords. Names and types are inferred from the base Particle
  * constructor, spawning path and command users. These are accessed views; the full serialized
  * record extents are unknown. */
 struct UnkEffectParticleShape {
-    /* 0x00 */ int type;
+    /* 0x00 */ int type; /* an EffectEmitterShapeType */
     /* 0x04 */ unsigned int flags;
 };
 CHECK_SIZEOF(UnkEffectParticleShape, 0x8);

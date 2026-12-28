@@ -405,7 +405,7 @@ void EffectParticle::EmitParticles(float deltaTime) {
             particle->m_velocity = velocity;
             break;
         }
-        case 0: {
+        case EFFECT_EMITTER_SHAPE_CYLINDER: {
             const UnkEffectParticleShape0 *data =
                 static_cast<const UnkEffectParticleShape0 *>(shape);
             angleRange = data->angle;
@@ -443,7 +443,7 @@ void EffectParticle::EmitParticles(float deltaTime) {
                                      cosine * (spreadSine * speed));
             break;
         }
-        case 1: {
+        case EFFECT_EMITTER_SHAPE_SPHERE: {
             const UnkEffectParticleShape1 *data =
                 static_cast<const UnkEffectParticleShape1 *>(shape);
             float radius;
@@ -472,7 +472,7 @@ void EffectParticle::EmitParticles(float deltaTime) {
             }
             break;
         }
-        case 2: {
+        case EFFECT_EMITTER_SHAPE_BOX: {
             const UnkEffectParticleShape2 *data =
                 static_cast<const UnkEffectParticleShape2 *>(shape);
             extent = data->width;
