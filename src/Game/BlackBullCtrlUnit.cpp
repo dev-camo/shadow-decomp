@@ -31,6 +31,7 @@ using SonicteamUSA::System::CharaColli::CharaColliBase;
 using SonicteamUSA::System::CharaColli::CharaColliManager;
 using SonicteamUSA::System::Collision::CollisionResultList;
 #include "Game/AudioManager.h"
+#include "Game/SoundId.h"
 
 using Sonicteam::System::Geometry::Line;
 
@@ -507,8 +508,8 @@ bool BlackBullCtrlUnit_FireBall::Update(float arg) {
     if ((m_position - m_start).Length() > m_blackBullParam->m_params.fireBallMaxDistance) {
         return true;
     }
-    AudioManager::Instance()->Play(0x7B37, &m_position, this, SE_OPTION_POSITION | SE_OPTION_RENEW,
-                                   0, 3);
+    AudioManager::Instance()->Play(SE_ZB055_FIRE1, &m_position, this,
+                                   SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 3);
     if (landed) {
         switch (m_kind) {
         case KIND_EXPLOSION:
@@ -585,7 +586,7 @@ bool BlackBullCtrlUnit_FireExplosion::Update(float arg) {
     m_time += arg;
     if (m_radius < 0.0f && m_time > 0.167f) {
         m_radius = m_maxRadius;
-        AudioManager::Instance()->Play(0x7B38, &m_center, 0, SE_OPTION_POSITION);
+        AudioManager::Instance()->Play(SE_ZB056_FIRE2, &m_center, 0, SE_OPTION_POSITION);
     }
     if (m_time > 0.5f) {
         return true;
@@ -594,7 +595,7 @@ bool BlackBullCtrlUnit_FireExplosion::Update(float arg) {
     Vector3 offset(m_blackBullParam->m_playerPosition - m_center);
     if (offset.Length() < m_radius) {
         CharaColliManager *manager = CharaColliManagerSingleton::Instance();
-        AudioManager::Instance()->Play(0x7B39, &m_blackBullParam->m_playerPosition, 0,
+        AudioManager::Instance()->Play(SE_ZB057_FIRE3, &m_blackBullParam->m_playerPosition, 0,
                                        SE_OPTION_POSITION);
         m_probe = manager->CreateSphere(m_blackBullParam->m_playerPosition, 10.0f, 0,
                                         CULLING_GROUP_BOSS, 0, g_noOwner, g_zeroVector);
@@ -641,7 +642,7 @@ BlackBullCtrlUnit_WaveRingFire::BlackBullCtrlUnit_WaveRingFire(BlackBullVarParam
     m_matrix = g_identityMatrix;
     m_matrix.Scale(m_scale, 1.0f, m_scale);
     m_matrix.Translate(m_center);
-    AudioManager::Instance()->Play(0x7B38, &m_center, 0, SE_OPTION_POSITION);
+    AudioManager::Instance()->Play(SE_ZB056_FIRE2, &m_center, 0, SE_OPTION_POSITION);
 }
 
 BlackBullCtrlUnit_WaveRingFire::~BlackBullCtrlUnit_WaveRingFire() {
@@ -665,8 +666,8 @@ bool BlackBullCtrlUnit_WaveRingFire::Update(float arg) {
     m_matrix = g_identityMatrix;
     m_matrix.Translate(m_center);
     m_matrix.Scale(m_scale, 1.0f, m_scale);
-    AudioManager::Instance()->Play(0x7B3A, &m_center, this, SE_OPTION_POSITION | SE_OPTION_RENEW, 0,
-                                   3);
+    AudioManager::Instance()->Play(SE_ZB058_FIRE4, &m_center, this,
+                                   SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 3);
 
     Vector3 offset(m_blackBullParam->m_playerPosition - m_center);
     float height = offset.y;
@@ -676,7 +677,7 @@ bool BlackBullCtrlUnit_WaveRingFire::Update(float arg) {
         120.0f * m_scale - m_blackBullParam->m_params.fireWaveThickness < distance &&
         std::fabs(height) < m_blackBullParam->m_params.fireWaveHalfHeight) {
         CharaColliManager *manager = CharaColliManagerSingleton::Instance();
-        AudioManager::Instance()->Play(0x7B39, &m_blackBullParam->m_playerPosition, 0,
+        AudioManager::Instance()->Play(SE_ZB057_FIRE3, &m_blackBullParam->m_playerPosition, 0,
                                        SE_OPTION_POSITION);
         m_probe = manager->CreateSphere(m_blackBullParam->m_playerPosition, 10.0f, 0,
                                         CULLING_GROUP_BOSS, 0, g_noOwner, g_zeroVector);
@@ -769,8 +770,8 @@ BlackBullCtrlUnit_WallFire::~BlackBullCtrlUnit_WallFire() {
 
 bool BlackBullCtrlUnit_WallFire::Update(float arg) {
     m_position += m_velocity * arg;
-    AudioManager::Instance()->Play(0x7B3A, &m_position, this, SE_OPTION_POSITION | SE_OPTION_RENEW,
-                                   0, 3);
+    AudioManager::Instance()->Play(SE_ZB058_FIRE4, &m_position, this,
+                                   SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 3);
     if (m_probe) {
         m_probe.reset();
     }
@@ -787,7 +788,7 @@ bool BlackBullCtrlUnit_WallFire::Update(float arg) {
             CharaColliManager *manager = CharaColliManagerSingleton::Instance();
             m_probe = manager->CreateSphere(m_blackBullParam->m_playerPosition, 10.0f, 0,
                                             CULLING_GROUP_BOSS, 0, g_noOwner, g_zeroVector);
-            AudioManager::Instance()->Play(0x7B39, &m_blackBullParam->m_playerPosition, 0,
+            AudioManager::Instance()->Play(SE_ZB057_FIRE3, &m_blackBullParam->m_playerPosition, 0,
                                            SE_OPTION_POSITION);
             if (m_probe) {
                 m_probe->SetField0x2C(1);
@@ -843,40 +844,40 @@ void BlackBullCtrlUnit_CheckMotionAttribute::OnMotionEvent(u16 id, void *payload
     case 0x5001:
         switch (*static_cast<s32 *>(payload)) {
         case 0x2E:
-            AudioManager::Instance()->Play(0x7B2E, &m_blackBullParam->m_charInfo->m_position, 0,
-                                           SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(
+                SE_ZB046_VOICE1, &m_blackBullParam->m_charInfo->m_position, 0, SE_OPTION_POSITION);
             break;
         case 0x30:
-            AudioManager::Instance()->Play(0x7B30, &m_blackBullParam->m_charInfo->m_position, 0,
-                                           SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(
+                SE_ZB048_VOICE3, &m_blackBullParam->m_charInfo->m_position, 0, SE_OPTION_POSITION);
             break;
         case 0x31:
-            AudioManager::Instance()->Play(0x7B31, &m_blackBullParam->m_charInfo->m_position, 0,
-                                           SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(
+                SE_ZB049_VOICE4, &m_blackBullParam->m_charInfo->m_position, 0, SE_OPTION_POSITION);
             break;
         case 0x32:
-            AudioManager::Instance()->Play(0x7B32, &m_blackBullParam->m_charInfo->m_position, 0,
-                                           SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(
+                SE_ZB050_VOICE5, &m_blackBullParam->m_charInfo->m_position, 0, SE_OPTION_POSITION);
             break;
         case 0x34:
-            AudioManager::Instance()->Play(0x7B34, &m_blackBullParam->m_charInfo->m_position, 0,
-                                           SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(
+                SE_ZB052_FLYING, &m_blackBullParam->m_charInfo->m_position, 0, SE_OPTION_POSITION);
             break;
         case 0x3C:
-            AudioManager::Instance()->Play(0x7B3C, &m_blackBullParam->m_charInfo->m_position, 0,
-                                           SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(
+                SE_ZB060_VOICE7, &m_blackBullParam->m_charInfo->m_position, 0, SE_OPTION_POSITION);
             break;
         case 0x3D:
-            AudioManager::Instance()->Play(0x7B3D, &m_blackBullParam->m_charInfo->m_position, 0,
-                                           SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(
+                SE_ZB061_DEAD1, &m_blackBullParam->m_charInfo->m_position, 0, SE_OPTION_POSITION);
             break;
         case 0x3E:
-            AudioManager::Instance()->Play(0x7B3E, &m_blackBullParam->m_charInfo->m_position, 0,
-                                           SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(
+                SE_ZB062_VOICE8, &m_blackBullParam->m_charInfo->m_position, 0, SE_OPTION_POSITION);
             break;
         case 0x3F:
-            AudioManager::Instance()->Play(0x7B3F, &m_blackBullParam->m_charInfo->m_position, 0,
-                                           SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(SE_ZB063_RUSH, &m_blackBullParam->m_charInfo->m_position,
+                                           0, SE_OPTION_POSITION);
             break;
         }
         break;

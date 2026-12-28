@@ -16,6 +16,7 @@
 #include "Game/GameState.h"
 #include "Game/StageActionManager.h"
 #include "Game/AudioManager.h"
+#include "Game/SoundId.h"
 #include "Game/CharaColliManager.h"
 #include "Game/SetControl.h"
 #include "Game/Geometry.h"
@@ -72,14 +73,14 @@ void BlackBull0412ModeCtrlUnit_ATK_CHARGE::OnMotionCallback(_stMtnCallbackParam 
 }
 
 /* Hit callback of the probes: stores the offset of the hit from the boss and the attack's m_damage
- * (set to 1.0f by Update) in the parameter, and plays sound 0x7B41 at the player's position
+ * (set to 1.0f by Update) in the parameter, and plays SE_ZB065_HEADATTACK at the player's position
  * (m_playerPosition). */
 void BlackBull0412ModeCtrlUnit_ATK_CHARGE::OnHitBefore(AttackCallbackParam &param) {
     boost::weak_ptr<CharaColliAttack> attackWeak = param.m_attacker;
     param.m_direction = param.m_point - m_blackBull0412Param->m_charInfo->m_position;
     /* Locked without a test, as in the original: the attack calls this while it exists. */
     param.m_damage = attackWeak.lock()->m_damage;
-    AudioManager::Instance()->Play(0x7B41, &m_blackBull0412Param->m_playerPosition, 0,
+    AudioManager::Instance()->Play(SE_ZB065_HEADATTACK, &m_blackBull0412Param->m_playerPosition, 0,
                                    SE_OPTION_POSITION);
 }
 

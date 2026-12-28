@@ -187,7 +187,7 @@ class BlackDoomCtrlUnit_CheckMotionAttribute : public BlackDoomCtrlUnit,
     virtual bool Update(float arg) {
         return BossCtrlUnit_CheckMotionAttribute::Update(arg);
     }
-    /* Plays sound 0x803B at the boss for event 0x5001 with payload 0x3B, and keeps the payload
+    /* Plays SE_ZG059_THEEND at the boss for event 0x5001 with payload 0x3B, and keeps the payload
      * of event 0x5000 in BlackDoomVarParam::m_motionAttribute. */
     virtual void OnMotionEvent(u16 id, void *payload);
 };

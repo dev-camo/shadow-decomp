@@ -10,6 +10,7 @@
 #include "Game/SharedConstants.h"
 #include "Game/ThrowBomb.h"
 #include "Game/AudioManager.h"
+#include "Game/SoundId.h"
 #include "Game/fn_80209B58.h"
 #include "Game/Geometry.h"
 #include "boost/shared_ptr.hpp"
@@ -41,8 +42,9 @@ HeavyDog0510CtrlUnit_Move::~HeavyDog0510CtrlUnit_Move() {}
  *   m_orbitRadius is not included.
  * - m_acceleration gets the change of the velocity divided by arg, and m_travelDistance grows by
  *   the length of the velocity scaled by arg (a length, so it grows even for a negative arg).
- * - While the length of the velocity is greater than m_params.moveSpeedThreshold, sound 0x7D43 is
- *   passed to AudioManager::Play at the position of the boss with this unit as its owner.
+ * - While the length of the velocity is greater than m_params.moveSpeedThreshold,
+ *   SE_ZD067_BFHOVERING_LP is passed to AudioManager::Play at the position of the boss with this
+ *   unit as its owner.
  * While m_moveStopped is not zero, m_velocity and m_acceleration are set to the zero vector
  * instead. Either way m_destinationDistance gets the magnitude of m_destination.y minus the
  * height, and the result is false. */
@@ -107,8 +109,9 @@ bool HeavyDog0510CtrlUnit_Move::Update(float arg) {
 
         if (m_heavyDog0510Param->m_velocity.Length() >
             m_heavyDog0510Param->m_params.moveSpeedThreshold) {
-            AudioManager::Instance()->Play(0x7D43, &m_heavyDog0510Param->m_charInfo->m_position,
-                                           this, SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 3);
+            AudioManager::Instance()->Play(SE_ZD067_BFHOVERING_LP,
+                                           &m_heavyDog0510Param->m_charInfo->m_position, this,
+                                           SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 3);
         }
     } else {
         m_heavyDog0510Param->m_velocity = g_zeroVector;

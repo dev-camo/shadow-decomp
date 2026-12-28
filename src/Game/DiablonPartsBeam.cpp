@@ -5,6 +5,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/MinMax.h"
 #include "Game/AudioManager.h"
+#include "Game/SoundId.h"
 #include "Game/CharaColliManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
@@ -133,7 +134,8 @@ void Beam::OnAction(const Action &action) {
 void Beam::StartBeam() {
     m_beamEffect = m_diablon->m_effect->RequestEffect(&m_matrix, 0x14);
     CreateAttack();
-    AudioManager::Instance()->Play(0x7E31, &m_diablon->m_position, 0, SE_OPTION_POSITION);
+    AudioManager::Instance()->Play(SE_ZE049_ELECSHOT, &m_diablon->m_position, 0,
+                                   SE_OPTION_POSITION);
 }
 
 void Beam::UpdateMatrix() {
@@ -238,7 +240,8 @@ void Beam::OnHitAfter(AttackCallbackParam &param) {}
 
 void Beam::StartChargeEffect() {
     m_chargeEffect = m_diablon->m_effect->RequestEffect(m_sourceMatrix, 2);
-    AudioManager::Instance()->Play(0x7E30, &m_diablon->m_position, 0, SE_OPTION_POSITION);
+    AudioManager::Instance()->Play(SE_ZE048_CHARGING, &m_diablon->m_position, 0,
+                                   SE_OPTION_POSITION);
 }
 
 void Beam::StopChargeEffect() {

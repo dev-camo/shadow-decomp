@@ -77,8 +77,8 @@ class Bomb : public PartsBase {
      * CreateAttack for its attack object and keeps it in m_attack; when that locks, makes it a
      * laser with the strength 4, the damage 1 and the callbacks OnHitBefore and OnHitAfter
      * (SetAttack) and stores the diablon in its m_owner. Then, in either case, stops m_sound,
-     * requests sound 0x7E34 at the diablon's position (AudioManager::Play plays nothing when its
-     * sound setup returns null) and asks fn_8034DE08 for an object of kind 7 there with -2,
+     * requests SE_ZE052_ELECEXPL at the diablon's position (AudioManager::Play plays nothing when
+     * its sound setup returns null) and asks fn_8034DE08 for an object of kind 7 there with -2,
      * discarding the result. */
     void Explode();
     /* Asks the diablon's Effect for effect 0x32 (RequestEffect) and, when it locks, passes a
@@ -92,9 +92,9 @@ class Bomb : public PartsBase {
      * is not tested for null) and resets m_effect; then, in either case, stops m_sound. */
     void StopEffect();
     /* Asks the diablon's Effect for effect 0 (RequestEffect, which keeps m_matrix as the effect's
-     * matrix source when the effect locks) and keeps it in m_effect, then starts sound 0x7E33 that
-     * follows the diablon's position, with this part as its owner, and keeps its handle in
-     * m_sound. */
+     * matrix source when the effect locks) and keeps it in m_effect, then starts
+     * SE_ZE051_CHARGING_LP following the diablon's position, with this part as its owner, and keeps
+     * its handle in m_sound. */
     void StartEffect();
 
     /* 0x24 */ boost::weak_ptr< ::Effect::System::EffectElement> m_effect;

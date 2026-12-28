@@ -10,6 +10,7 @@
 #include "Game/PlayerUtility.h"
 #include "Game/StageActionManager.h"
 #include "Game/AudioManager.h"
+#include "Game/SoundId.h"
 #include "Game/UnkPtrList_80028B30.h"
 #include "Game/CharaColliManager.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
@@ -425,7 +426,7 @@ class EggMecaModeCtrlUnit_DASH : public EggMecaCtrlUnit {
     virtual ~EggMecaModeCtrlUnit_DASH() {}
 
     /* Drives the boss along its heading at m_params.dashAcceleration (IntegrateMotion with
-     * m_params.dashDrag), checks for the end of the dash and plays sound 0x7C2F. */
+     * m_params.dashDrag), checks for the end of the dash and plays SE_ZC047_ROLLERDASH_LP. */
     virtual bool Update(float arg) {
         Vector3 velocity(g_zeroVector);
         fn_801F8040(&velocity.x, &velocity.z, m_eggMecaParam->m_charInfo->m_rotation.y,
@@ -435,7 +436,8 @@ class EggMecaModeCtrlUnit_DASH : public EggMecaCtrlUnit {
                         &m_eggMecaParam->m_charInfo->m_velocity, &velocity,
                         m_eggMecaParam->m_params.dashDrag, g_gameState.frameTime.character.time);
         CheckDashEnd();
-        AudioManager::Instance()->Play(0x7C2F, &m_eggMecaParam->m_charInfo->m_position, this,
+        AudioManager::Instance()->Play(SE_ZC047_ROLLERDASH_LP,
+                                       &m_eggMecaParam->m_charInfo->m_position, this,
                                        SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 5);
         return false;
     }
@@ -510,15 +512,15 @@ class EggMecaModeCtrlUnit_ATK_SHOOT : public EggMecaCtrlUnit {
         m_eggMecaParam->m_moveStopped = 1;
         m_eggMecaParam->m_turnStopped = 0;
         m_eggMecaParam->m_turnSpeedDegrees = m_eggMecaParam->m_params.shootTurnSpeed;
-        AudioManager::Instance()->Play(0x7C36, &m_eggMecaParam->m_charInfo->m_position, 0,
+        AudioManager::Instance()->Play(SE_ZC054_HAMMER4, &m_eggMecaParam->m_charInfo->m_position, 0,
                                        SE_OPTION_POSITION);
     }
     virtual ~EggMecaModeCtrlUnit_ATK_SHOOT() {}
 
     /* At the end of MOTION_SHOOT_START starts MOTION_SHOOT, requests IronBall::STATE_THROW, plays
-     * sound 0x7C37 and in stages 310 and 411 queues message 0xC0 or 0xCC
+     * SE_ZC055_HAMMER5 and in stages 310 and 411 queues message 0xC0 or 0xCC
      * (MessageManager::EntryMessage); at the end of MOTION_SHOOT starts MOTION_SHOOT_END and plays
-     * sound 0x7C38; at the end of any other motion requests MODE_WAIT. */
+     * SE_ZC056_HAMMER6; at the end of any other motion requests MODE_WAIT. */
     virtual bool Update(float arg) {
         u16 current = stMtnGetMotionId(m_eggMecaParam->m_motion, 0);
         if (current ==
@@ -531,7 +533,8 @@ class EggMecaModeCtrlUnit_ATK_SHOOT : public EggMecaCtrlUnit {
                                              EggMecaModeCtrlUnit::MOTION_SHOOT);
                 stMtnRequestBlendFrame(m_eggMecaParam->m_motion, 0, 10.0f);
                 m_eggMecaParam->m_requestedIronBallState = EggMecaCtrlUnit_IronBall::STATE_THROW;
-                AudioManager::Instance()->Play(0x7C37, &m_eggMecaParam->m_charInfo->m_position, 0,
+                AudioManager::Instance()->Play(SE_ZC055_HAMMER5,
+                                               &m_eggMecaParam->m_charInfo->m_position, 0,
                                                SE_OPTION_POSITION);
                 m_eggMecaParam->m_turnStopped = 1;
                 switch (g_gameState.currentStage.stageNumber) {
@@ -556,7 +559,8 @@ class EggMecaModeCtrlUnit_ATK_SHOOT : public EggMecaCtrlUnit {
                 stMtnRequestBlendFrame(m_eggMecaParam->m_motion, 0, 10.0f);
                 m_eggMecaParam->m_turnStopped = 0;
                 m_eggMecaParam->m_turnSpeedDegrees = m_eggMecaParam->m_params.turnSpeed;
-                AudioManager::Instance()->Play(0x7C38, &m_eggMecaParam->m_charInfo->m_position, 0,
+                AudioManager::Instance()->Play(SE_ZC056_HAMMER6,
+                                               &m_eggMecaParam->m_charInfo->m_position, 0,
                                                SE_OPTION_POSITION);
             }
         } else if (stMtnControlWorkFlag(m_eggMecaParam->m_motion, 0, 3, ST_MTN_FLAG_CTRL_READ)) {
@@ -602,7 +606,7 @@ class EggMecaModeCtrlUnit_ATK_BOMB : public EggMecaCtrlUnit {
   public:
     /* Starts MOTION_HAMMER and launches m_params.bombCount bombs around the boss at even angles
      * from its heading, at the speed m_params.bombAngularSpeed below half health and 0 otherwise;
-     * plays sound 0x7C3A and queues message 0xCB (MessageManager::EntryMessage). */
+     * plays SE_ZC058_DEVIDE1 and queues message 0xCB (MessageManager::EntryMessage). */
     EggMecaModeCtrlUnit_ATK_BOMB(EggMecaVarParam *param)
         : BossCtrlUnit(param), EggMecaCtrlUnit(param) {
         stMtnPrepareBlendWithTarget(m_eggMecaParam->m_motion, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
@@ -627,13 +631,13 @@ class EggMecaModeCtrlUnit_ATK_BOMB : public EggMecaCtrlUnit {
                                              speed)));
             }
         }
-        AudioManager::Instance()->Play(0x7C3A, &m_eggMecaParam->m_charInfo->m_position, 0,
+        AudioManager::Instance()->Play(SE_ZC058_DEVIDE1, &m_eggMecaParam->m_charInfo->m_position, 0,
                                        SE_OPTION_POSITION);
         m_eggMecaParam->m_charInfo->m_position.y = 0.0f;
         MessageManager::Instance()->EntryMessage(0xCB, 0, 0, 0);
     }
     virtual ~EggMecaModeCtrlUnit_ATK_BOMB() {}
-    /* At the end of MOTION_HAMMER, start MOTION_HAMMER_END and play sound 0x7C3B. At the end of
+    /* At the end of MOTION_HAMMER, start MOTION_HAMMER_END and play SE_ZC059_DEVIDE2. At the end of
      * any other motion, request MODE_WAIT. */
     virtual bool Update(float arg) {
         u16 current = stMtnGetMotionId(m_eggMecaParam->m_motion, 0);
@@ -653,7 +657,8 @@ class EggMecaModeCtrlUnit_ATK_BOMB : public EggMecaCtrlUnit {
                                          m_eggMecaParam->m_motionIdBase +
                                              EggMecaModeCtrlUnit::MOTION_HAMMER_END);
                 stMtnRequestBlendFrame(m_eggMecaParam->m_motion, 0, 10.0f);
-                AudioManager::Instance()->Play(0x7C3B, &m_eggMecaParam->m_charInfo->m_position, 0,
+                AudioManager::Instance()->Play(SE_ZC059_DEVIDE2,
+                                               &m_eggMecaParam->m_charInfo->m_position, 0,
                                                SE_OPTION_POSITION);
             }
         } else if (stMtnControlWorkFlag(param->m_motion, 0, 3, ST_MTN_FLAG_CTRL_READ)) {
@@ -681,7 +686,7 @@ class EggMecaModeCtrlUnit_ATK_LASER : public EggMecaCtrlUnit {
     virtual ~EggMecaModeCtrlUnit_ATK_LASER() {}
 
     /* At the end of MOTION_LASER_START, start MOTION_LASER, ask both lasers to charge
-     * (m_requestedLaserStates) and play sound 0x7C3C. During other motions, play sound 0x7C3D
+     * (m_requestedLaserStates) and play SE_ZC060_LASER1. During other motions, play SE_ZC061_LASER2
      * while the first laser fires and request MODE_WAIT when both lasers are off. */
     virtual bool Update(float arg) {
         u16 current = stMtnGetMotionId(m_eggMecaParam->m_motion, 0);
@@ -702,11 +707,12 @@ class EggMecaModeCtrlUnit_ATK_LASER : public EggMecaCtrlUnit {
                 m_eggMecaParam->m_turnSpeedDegrees = m_eggMecaParam->m_params.laserTurnSpeed;
                 m_eggMecaParam->m_requestedLaserStates[1] = EggMecaCtrlUnit_Laser::STATE_CHARGE;
                 m_eggMecaParam->m_requestedLaserStates[0] = EggMecaCtrlUnit_Laser::STATE_CHARGE;
-                AudioManager::Instance()->Play(0x7C3C, &m_eggMecaParam->m_charInfo->m_position, 0,
+                AudioManager::Instance()->Play(SE_ZC060_LASER1,
+                                               &m_eggMecaParam->m_charInfo->m_position, 0,
                                                SE_OPTION_POSITION);
             }
         } else if (param->m_laserStates[0] == EggMecaCtrlUnit_Laser::STATE_FIRE) {
-            AudioManager::Instance()->Play(0x7C3D, &param->m_charInfo->m_position, this,
+            AudioManager::Instance()->Play(SE_ZC061_LASER2, &param->m_charInfo->m_position, this,
                                            SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 3);
         } else if (param->m_laserStates[0] == EggMecaCtrlUnit_Laser::STATE_OFF &&
                    param->m_laserStates[1] == EggMecaCtrlUnit_Laser::STATE_OFF) {
@@ -739,14 +745,15 @@ class EggMecaModeCtrlUnit_ATK_JUMP : public EggMecaCtrlUnit {
             MessageManager::Instance()->EntryMessage(0xD7, 0, 0, 0);
             break;
         }
-        AudioManager::Instance()->Play(0x7C33, &m_eggMecaParam->m_charInfo->m_position, 0,
+        AudioManager::Instance()->Play(SE_ZC051_HAMMER1, &m_eggMecaParam->m_charInfo->m_position, 0,
                                        SE_OPTION_POSITION);
     }
     virtual ~EggMecaModeCtrlUnit_ATK_JUMP() {}
 
     /* MOTION_JUMP_START crouches; at its end the boss jumps (MOTION_JUMP) towards the player under
-     * m_params.gravity. On landing it plays MOTION_LANDING, sound 0x7C34 and a rumble; the landing
-     * motion adds a shock wave when m_motionAttribute asks for one and ends with MODE_WAIT. */
+     * m_params.gravity. On landing it plays MOTION_LANDING, SE_ZC052_HAMMER2 and a rumble; the
+     * landing motion adds a shock wave when m_motionAttribute asks for one and ends with
+     * MODE_WAIT. */
     virtual bool Update(float arg) {
         u16 current = stMtnGetMotionId(m_eggMecaParam->m_motion, 0);
         EggMecaVarParam *param = m_eggMecaParam;
@@ -786,7 +793,8 @@ class EggMecaModeCtrlUnit_ATK_JUMP : public EggMecaCtrlUnit {
                 stMtnRequestBlendFrame(m_eggMecaParam->m_motion, 0, 10.0f);
                 m_eggMecaParam->m_turnStopped = 0;
                 m_eggMecaParam->m_turnSpeedDegrees = m_eggMecaParam->m_params.landingTurnSpeed;
-                AudioManager::Instance()->Play(0x7C34, &m_eggMecaParam->m_charInfo->m_position, 0,
+                AudioManager::Instance()->Play(SE_ZC052_HAMMER2,
+                                               &m_eggMecaParam->m_charInfo->m_position, 0,
                                                SE_OPTION_POSITION);
                 fn_8034DE08(8, &m_eggMecaParam->m_charInfo->m_position, -2);
             }
@@ -795,8 +803,9 @@ class EggMecaModeCtrlUnit_ATK_JUMP : public EggMecaCtrlUnit {
                 if (param->m_motionAttribute->field_0x0 == 1) {
                     m_eggMecaParam->m_ctrlUnits->PushBack(boost::shared_ptr<BossCtrlUnit>(
                         new EggMecaCtrlUnit_ShockWave(m_eggMecaParam, 1)));
-                    AudioManager::Instance()->Play(0x7C35, &m_eggMecaParam->m_charInfo->m_position,
-                                                   0, SE_OPTION_POSITION);
+                    AudioManager::Instance()->Play(SE_ZC053_HAMMER3,
+                                                   &m_eggMecaParam->m_charInfo->m_position, 0,
+                                                   SE_OPTION_POSITION);
                 }
                 m_eggMecaParam->m_motionAttribute = 0;
             }

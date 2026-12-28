@@ -41,6 +41,7 @@
 #include "Game/UnkRegistry_8010A458.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
+#include "Game/SoundId.h"
 #include "Game/CharaColliManager.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "boost/bind.hpp"
@@ -800,8 +801,8 @@ HeavyDogCtrlUnit_Barrier::~HeavyDogCtrlUnit_Barrier() {
 bool HeavyDogCtrlUnit_Barrier::Update(float arg) {
     m_time += arg;
     m_radius = m_heavyDogParam->m_params.barrierRadius;
-    AudioManager::Instance()->Play(0x7D36, &m_position, this, SE_OPTION_POSITION | SE_OPTION_RENEW,
-                                   0, 3);
+    AudioManager::Instance()->Play(SE_ZD054_ATTACK360_LP, &m_position, this,
+                                   SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 3);
     switch (m_state) {
     case STATE_GROWING:
         if (m_time < 0.5f) {

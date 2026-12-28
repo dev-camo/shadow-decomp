@@ -8,6 +8,7 @@
 #include "Game/SharedConstants.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/AudioManager.h"
+#include "Game/SoundId.h"
 #include "Game/Geometry.h"
 #include "Game/MotionControl.h"
 #include "Game/MessageManager.h"
@@ -155,7 +156,7 @@ class DevilDoomModeCtrlUnit_CHAOS_CONTROL : public DevilDoomCtrlUnit {
             m_warpForPsycho = 0;
         }
         MessageManager::Instance()->EntryMessage(429, 0, 0, 0);
-        AudioManager::Instance()->Play(0x8134, 0, 0);
+        AudioManager::Instance()->Play(SE_ZH052_BDMOVE1, 0, 0);
         fn_8034DF48(8, -2);
     }
     virtual ~DevilDoomModeCtrlUnit_CHAOS_CONTROL();
@@ -334,7 +335,7 @@ class DevilDoomModeCtrlUnit_START : public DevilDoomCtrlUnit {
         m_devilDoomParam->m_attackPhase = DevilDoomVarParam::ATTACK_PHASE_NONE;
         m_devilDoomParam->m_wingsEnabled = 0;
         MessageManager::Instance()->EntryMessage(420, 0, 0, 0);
-        AudioManager::Instance()->Play(0x8144, 0, 0);
+        AudioManager::Instance()->Play(SE_ZH068_BDDAMAGE3, 0, 0);
         CreateCsdOneShot("CsdFiles/BChara_DevDoom", "bchara", "open");
     }
     virtual ~DevilDoomModeCtrlUnit_START();
@@ -389,7 +390,7 @@ class DevilDoomModeCtrlUnit_BELOW_HALF : public DevilDoomCtrlUnit {
             m_devilDoomParam, m_devilDoomParam->m_motionIdBase + 25));
         m_devilDoomParam->m_attackPhase = DevilDoomVarParam::ATTACK_PHASE_NONE;
         MessageManager::Instance()->EntryMessage(424, 0, 0, 0);
-        AudioManager::Instance()->Play(0x8144, 0, 0);
+        AudioManager::Instance()->Play(SE_ZH068_BDDAMAGE3, 0, 0);
         fn_8034DF48(12, -2);
     }
     virtual ~DevilDoomModeCtrlUnit_BELOW_HALF();
@@ -430,7 +431,7 @@ class DevilDoomModeCtrlUnit_DEATH : public DevilDoomCtrlUnit {
         m_devilDoomParam->m_attackPhase = DevilDoomVarParam::ATTACK_PHASE_NONE;
         m_devilDoomParam->m_wingsEnabled = 0;
         MessageManager::Instance()->EntryMessage(425, 0, 0, 0);
-        AudioManager::Instance()->Play(0x8145, 0, 0);
+        AudioManager::Instance()->Play(SE_ZH069_THEEND, 0, 0);
         fn_8034DF48(7, -2);
     }
     virtual ~DevilDoomModeCtrlUnit_DEATH();

@@ -19,6 +19,7 @@
 #include "Game/UnkMotionEventPayload_802A5A20.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
+#include "Game/SoundId.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "rw/rpworld.h"
@@ -210,8 +211,9 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
             }
 #endif
         }
-        AudioManager::Instance()->Play(0x8031, &m_blackDoomParam->m_alterEgos[m_slot].m_position,
-                                       this, SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 3);
+        AudioManager::Instance()->Play(SE_ZG049_BLACKHOLE_LP,
+                                       &m_blackDoomParam->m_alterEgos[m_slot].m_position, this,
+                                       SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 3);
         UpdateDiskHands();
         if (m_motionAttribute) {
             Vector3 velocity(m_blackDoomParam->m_targetPosition - m_points[m_point]);
@@ -276,7 +278,7 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
         m_time -= arg;
         UpdateMeteorPoints();
         if (m_charging) {
-            AudioManager::Instance()->Play(0x8031,
+            AudioManager::Instance()->Play(SE_ZG049_BLACKHOLE_LP,
                                            &m_blackDoomParam->m_alterEgos[m_slot].m_position, this,
                                            SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 3);
         }
@@ -351,8 +353,9 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
                 effect->SetBasePosition(position);
                 effect->SetTimeScaleSource(&g_gameState.frameTime.character.scale);
             }
-            AudioManager::Instance()->Play(
-                0x8037, &m_blackDoomParam->m_alterEgos[m_slot].m_position, 0, SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(SE_ZG055_BOOMERANG1,
+                                           &m_blackDoomParam->m_alterEgos[m_slot].m_position, 0,
+                                           SE_OPTION_POSITION);
             m_motionAttribute = 0;
         }
         if (m_motionAttribute) {

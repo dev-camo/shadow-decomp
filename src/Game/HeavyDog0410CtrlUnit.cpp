@@ -13,6 +13,7 @@
 #include "Game/GameState.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
+#include "Game/SoundId.h"
 #include "Game/CharaColliManager.h"
 #include "Game/RpAtomicMCC.h"
 #include "Game/LandManager.h"
@@ -169,8 +170,8 @@ HeavyDog0410CtrlUnit_Mine::~HeavyDog0410CtrlUnit_Mine() {
  *   state stays STATE_HIT_BLINK until the blink duration expires or OnDamage changes it.
  * - STATE_BLINK: becomes STATE_EXPLODE and clears m_time once m_time is above m_mineBlinkDuration.
  *   Until then the colour for the models gets alpha 0 while the number of whole tenths in m_time is
- *   even, and sound 0x7D38 is passed to AudioManager::Play at the mine's position in the update
- *   where that number turns even.
+ *   even, and SE_ZD056_COUNTDOWN is passed to AudioManager::Play at the mine's position in the
+ *   update where that number turns even.
  * - STATE_EXPLODE: requests a CommonBomb at the mine's position (fn_801DD0BC with 0, 1 and 1.0),
  *   releases the Target and the probe when they exist and becomes STATE_WAIT_REMOVE. This change
  *   does not clear m_time.
@@ -207,7 +208,8 @@ bool HeavyDog0410CtrlUnit_Mine::Update(float arg) {
             m_time = 0.0f;
         } else if (static_cast<int>(m_time / 0.1f) % 2 == 0) {
             if (static_cast<int>((m_time - arg) / 0.1f) % 2 != 0) {
-                AudioManager::Instance()->Play(0x7D38, &m_position, 0, SE_OPTION_POSITION);
+                AudioManager::Instance()->Play(SE_ZD056_COUNTDOWN, &m_position, 0,
+                                               SE_OPTION_POSITION);
             }
             color.alpha = 0;
         }
@@ -311,7 +313,8 @@ HeavyDog0410CtrlUnit_Dust::~HeavyDog0410CtrlUnit_Dust() {
 }
 
 bool HeavyDog0410CtrlUnit_Dust::Update(float arg) {
-    AudioManager::Instance()->Play(0x7D3C, &m_heavyDog0410Param->m_charInfo->m_position, this,
+    AudioManager::Instance()->Play(SE_ZD060_HDHOVERING_LP,
+                                   &m_heavyDog0410Param->m_charInfo->m_position, this,
                                    SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 3);
     return false;
 }

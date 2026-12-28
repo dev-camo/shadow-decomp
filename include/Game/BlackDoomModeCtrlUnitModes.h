@@ -7,6 +7,7 @@
 #include "Game/EffectManagerPJS.h"
 #include "Game/GameState.h"
 #include "Game/AudioManager.h"
+#include "Game/SoundId.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/Geometry.h"
 #include "Game/MotionControl.h"
@@ -137,8 +138,8 @@ class BlackDoomModeCtrlUnit_ATK_READY : public BlackDoomCtrlUnit {
         stMtnRequestSingleMotion(m_blackDoomParam->m_motion, m_blackDoomParam->m_motionIdBase + 7);
         stMtnRequestBlendFrame(m_blackDoomParam->m_motion, 0, 10.0f);
         if (m_blackDoomParam->m_fadeOut) {
-            AudioManager::Instance()->Play(0x802F, &m_blackDoomParam->m_charInfo->m_position, 0,
-                                           SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(
+                SE_ZG047_BDMOVE2, &m_blackDoomParam->m_charInfo->m_position, 0, SE_OPTION_POSITION);
         }
         m_blackDoomParam->m_fadeOut = 0;
         m_blackDoomParam->m_moveStopped = 0;
@@ -326,8 +327,8 @@ class BlackDoomModeCtrlUnit_ATK_BOOMERANG : public BlackDoomCtrlUnit {
             effect->SetTranslationSource(&m_effectPosition);
             effect->SetTimeScaleSource(&g_gameState.frameTime.character.scale);
         }
-        AudioManager::Instance()->Play(0x8037, &m_blackDoomParam->m_charInfo->m_position, 0,
-                                       SE_OPTION_POSITION);
+        AudioManager::Instance()->Play(
+            SE_ZG055_BOOMERANG1, &m_blackDoomParam->m_charInfo->m_position, 0, SE_OPTION_POSITION);
         m_blackDoomParam->m_motionAttribute = 0;
         switch (g_gameState.currentStage.stageNumber) {
         case 610:

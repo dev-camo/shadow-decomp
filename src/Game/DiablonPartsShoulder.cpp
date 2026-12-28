@@ -4,6 +4,7 @@
 #include "Game/DiablonPartsShoulder.h"
 #include "Game/DiablonEffect.h"
 #include "Game/AudioManager.h"
+#include "Game/SoundId.h"
 
 namespace Boss {
 namespace Diablon {
@@ -73,9 +74,9 @@ void Shoulder::Update(float dt) {
     ModelBase::Update(dt);
 }
 
-/* Plays motion 1 unless it is the current one, starts effects 7 and 0xE at frame 0 and plays sound
- * 0x7E3E at the diablon's position. m_diablon and its m_effect must be live, with the same
- * time-scale and matrix requirements as the constructor's request. */
+/* Plays motion 1 unless it is the current one, starts effects 7 and 0xE at frame 0 and plays
+ * SE_ZE062_SHIELDON at the diablon's position. m_diablon and its m_effect must be live, with the
+ * same time-scale and matrix requirements as the constructor's request. */
 void Shoulder::EnterBarrierOn() {
     if (GetMotion() != 1) {
         PlayMotion(1, 0.0f);
@@ -83,15 +84,16 @@ void Shoulder::EnterBarrierOn() {
     Matrix34 *frameMatrix = GetFrameMatrix(0);
     m_barrierEffect1 = m_diablon->m_effect->RequestEffect(frameMatrix, 7);
     m_barrierEffect2 = m_diablon->m_effect->RequestEffect(frameMatrix, 0xE);
-    AudioManager::Instance()->Play(0x7E3E, &m_diablon->m_position, 0, SE_OPTION_POSITION);
+    AudioManager::Instance()->Play(SE_ZE062_SHIELDON, &m_diablon->m_position, 0,
+                                   SE_OPTION_POSITION);
 }
 
 /* Plays motion 0 unless it is the current one, asks effects 7 and 0xE to stop
  * (EffectElement::RequestStop, which also clears their matrix, translation and rotation sources
  * but keeps their time-scale source, so the time-scale storage must stay valid while the stopping
- * effects use it) and forgets them, then plays sound 0x7E3F at the diablon's position. m_diablon
- * must be live; the locked effect pointers are trusted to be non-null while the effects have not
- * expired. */
+ * effects use it) and forgets them, then plays SE_ZE063_SHIELDOFF at the diablon's position.
+ * m_diablon must be live; the locked effect pointers are trusted to be non-null while the effects
+ * have not expired. */
 void Shoulder::EnterBarrierOff() {
     if (GetMotion() != 0) {
         PlayMotion(0, 0.0f);
@@ -104,7 +106,8 @@ void Shoulder::EnterBarrierOff() {
         m_barrierEffect2.lock()->RequestStop();
         m_barrierEffect2.reset();
     }
-    AudioManager::Instance()->Play(0x7E3F, &m_diablon->m_position, 0, SE_OPTION_POSITION);
+    AudioManager::Instance()->Play(SE_ZE063_SHIELDOFF, &m_diablon->m_position, 0,
+                                   SE_OPTION_POSITION);
 }
 
 PartsBase *CreateShoulder(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon,

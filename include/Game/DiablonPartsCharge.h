@@ -23,7 +23,7 @@ namespace Parts {
  * reaches m_params->chargeInterval it subtracts that interval once, raises the level by one and
  * starts effect 0x1F at the matrix, so the level rises at most once per update and any excess time
  * carries over even when dt spans several intervals. When the level reaches 5 it also sends
- * message m_params->chargeFullMessageId and plays sound 0x7E2F. Whenever the id that
+ * message m_params->chargeFullMessageId and plays SE_ZE047_CHARGED. Whenever the id that
  * s_levelEffectIds selects for the level changes, Update stops the current level effect, caches
  * the new id and, unless that id is -1 (levels 0 to 2), requests a new level effect at the matrix
  * (see m_levelEffectId). Method and member names are inferred, as are the pointer, reference and

@@ -13,6 +13,7 @@
 #include "Game/StageActionManager.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/AudioManager.h"
+#include "Game/SoundId.h"
 #include "Game/Geometry.h"
 #include "Game/fn_8041116C_matrix_stack.h"
 #include "Game/MotionControl.h"
@@ -326,7 +327,7 @@ bool DevilDoomModeCtrlUnit_CHAOS_CONTROL::Update(float arg) {
             m_devilDoomParam->m_nextMode = DevilDoomModeCtrlUnit::MODE_WAIT;
         }
         if (previousTimer <= m_devilDoomParam->m_params.chaosControlDelay) {
-            AudioManager::Instance()->Play(0x8135, 0, 0);
+            AudioManager::Instance()->Play(SE_ZH053_BDMOVE2, 0, 0);
         }
     }
     return false;
