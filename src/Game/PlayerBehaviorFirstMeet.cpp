@@ -2,7 +2,7 @@
  * meets its character for the first time. File name inferred from the class. Definitions are in
  * reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/PlayerBehaviorFirstMeet.h"
-#include "Game/CameraMotion.h"
+#include "Game/KeyFrameCamera.h"
 #include "Game/KeyFrameMotion.h"
 #include "Game/Npc.h"
 #include "Game/NpcNameDisplay.h"
@@ -59,7 +59,7 @@ void FirstMeet::Update(float dt) {
     MoveWithCollision(m_player, 0);
     m_speed = 60.0f * dt;
     if (m_demoStarted) {
-        if (m_motion == 0 || fn_80011B7C(m_motion, &m_time, &m_speed) != 0) {
+        if (m_motion == 0 || AdvanceMotionFrame(m_motion, &m_frame, &m_speed) != 0) {
             m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Idle));
         }
     }
@@ -97,7 +97,7 @@ void FirstMeet::StartCamera() {
     if (motion < 0) {
         return;
     }
-    m_motion = static_cast<UnkCameraMotion_80012510 *>(resources->GetCameraMotion(key, motion));
+    m_motion = resources->GetCameraMotion(key, motion);
     m_cameraMode = SonicteamUSA::System::Camera::CreateCameraModeUser(0, 0);
     if (m_cameraMode.get() != 0) {
         m_cameraMode->m_switchOnCallback =
@@ -106,7 +106,7 @@ void FirstMeet::StartCamera() {
             CameraUpdateCallback(boost::bind(&FirstMeet::OnUpdate, this, _1));
     }
     if (m_motion != 0) {
-        m_time = m_motion->field_0x4;
+        m_frame = m_motion->startFrame;
     }
     m_request = fn_801CED24(m_cameraMode, 0, 0, 0, 0, 0, 1);
 }
@@ -127,7 +127,7 @@ void FirstMeet::UpdateCamera() {
         matrix.RotateX(m_npc->m_rotation.x);
         matrix.RotateZ(m_npc->m_rotation.z);
         matrix.Translate(0.0f, -m_npc->GetCenterHeight(), 0.0f);
-        fn_8000FBFC(m_cameraMode, m_motion, &matrix, m_time);
+        ApplyCameraMotionToMode(m_cameraMode, m_motion, &matrix, m_frame);
     }
 }
 

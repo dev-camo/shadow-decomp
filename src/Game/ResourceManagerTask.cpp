@@ -102,7 +102,7 @@ unsigned int ResourceManager::GetMotionId(int key, const char *name) {
     return 0;
 }
 
-void *ResourceManager::GetCameraMotion(int key, int index) {
+KeyFrameMotion *ResourceManager::GetCameraMotion(int key, int index) {
     ResourceMap::iterator it = m_resources.find(key);
     if (it != m_resources.end()) {
         return it->second->GetCameraMotion(index);

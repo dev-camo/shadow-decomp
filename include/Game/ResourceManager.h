@@ -23,7 +23,7 @@ class ResourceManager : public Sonicteam::System::Singleton<ResourceManager> {
     /* Returns the loading state of the resource under key, or LOAD_FAILED when key is absent. */
     Resource::LoadState GetLoadState(int key);
     /* Returns the camera motion of the resource's file with that index. */
-    void *GetCameraMotion(int key, int index);
+    KeyFrameMotion *GetCameraMotion(int key, int index);
     /* Return the motion id of the resource's file with that name or index. */
     unsigned int GetMotionId(int key, const char *name);
     unsigned int GetMotionId(int key, int index);

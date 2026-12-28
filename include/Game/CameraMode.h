@@ -68,10 +68,10 @@ class CameraMode {
      *
      * Matching workaround: SetPoints, SetAngles and SetViewAngle are inferred inline functions, of
      * which no copy is known. Where they are used, the smart pointer's operator-> in front of the
-     * view's function stays a call (0x8000DA1C, called by fn_8000FBFC for example): this compiler
-     * does not expand the calls in the object expression and the arguments of an inline call that
-     * is a whole statement. A direct call of the view's function expands operator->. Revisit if a
-     * build with a copy turns up. */
+     * view's function stays a call (0x8000DA1C, called by ApplyCameraMotionToMode for example):
+     * this compiler does not expand the calls in the object expression and the arguments of an
+     * inline call that is a whole statement. A direct call of the view's function expands
+     * operator->. Revisit if a build with a copy turns up. */
     void SetPoints(const Vector3 &eye, const Vector3 &look) {
         m_view.SetPoints(eye, look);
     }

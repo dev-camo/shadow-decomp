@@ -4,7 +4,7 @@
 #include "Game/BossVarParam.h"
 #include "Game/CameraModeFixLookChar.h"
 #include "Game/CameraModeUser.h"
-#include "Game/CameraMotion.h"
+#include "Game/KeyFrameCamera.h"
 #include "Game/CharInfo.h"
 #include "Game/ExternalCameraRequest.h"
 #include "Game/KeyFrameMotion.h"
@@ -19,7 +19,7 @@
 #include "Game/SetClumpWorld.h"
 #include "Game/TestEffBelt.h"
 #include "Game/TGiHPGaugeBoss.h"
-#include "Game/UnkCameraResource_80011CE8.h"
+#include "Game/KeyFrameFile.h"
 #include "Game/CameraManager.h"
 #include "Game/TTextureChangeManager.h"
 #include "Game/PlayerManager.h"
@@ -123,21 +123,21 @@ BossCtrlUnit_PlayCameraMotion::BossCtrlUnit_PlayCameraMotion(BossVarParam *param
 
 void BossCtrlUnit_PlayCameraMotion::Init(int motionId, float arg4, float arg5) {
     m_phase = 3;
-    //! @bug m_motion is set only when the resource has data, and m_time only when the motion
+    //! @bug m_motion is set only when the resource has data, and m_frame only when the motion
     //! exists, but Update and ApplyMotion read them.
     /* Matching workaround: neither constructor stores 0x10 or 0xC before this point, and Init
      * stores them only inside its two tests (USA (GUPE8P) 0x80291E4C and 0x80291E60). Clear them
      * outside matching builds. Revisit if an earlier writer is found. */
 #ifndef SHADOW_MATCHING
     m_motion = 0;
-    m_time = 0.0f;
+    m_frame = 0.0f;
 #endif
     void *data = ResourceManager::Instance()->GetData(RESOURCE_BOSS, motionId);
     if (data != 0) {
-        m_motion = static_cast<UnkCameraMotion_80012510 *>(
-            fn_80011CE8(static_cast<UnkCameraResource_80011CE8 *>(data), 2));
+        m_motion =
+            GetKeyFrameMotion(static_cast<KeyFrameFile *>(data), KeyFrameMotion::TYPE_CAMERA);
         if (m_motion != 0) {
-            m_time = m_motion->field_0x4;
+            m_frame = m_motion->startFrame;
         }
     }
     m_cameraMode = CreateCameraModeUser(0, 0);
@@ -156,7 +156,7 @@ BossCtrlUnit_PlayCameraMotion::~BossCtrlUnit_PlayCameraMotion() {
 
 bool BossCtrlUnit_PlayCameraMotion::Update(float arg) {
     float speed = arg * 60.0f;
-    //! @bug fn_80011B7C reads the motion without a null test (USA (GUPE8P) 0x80291798).
+    //! @bug AdvanceMotionFrame reads the motion without a null test (USA (GUPE8P) 0x80291798).
     /* Matching workaround: outside matching builds a missing motion counts as ended, so the unit
      * finishes under the same condition as at the end of a motion. Revisit with a caller that
      * needs another outcome. */
@@ -165,7 +165,7 @@ bool BossCtrlUnit_PlayCameraMotion::Update(float arg) {
         return m_param->m_battleActive != 0;
     }
 #endif
-    if (fn_80011B7C(m_motion, &m_time, &speed) != 0 && m_param->m_battleActive != 0) {
+    if (AdvanceMotionFrame(m_motion, &m_frame, &speed) != 0 && m_param->m_battleActive != 0) {
         return true;
     }
     return false;
@@ -173,7 +173,7 @@ bool BossCtrlUnit_PlayCameraMotion::Update(float arg) {
 
 void BossCtrlUnit_PlayCameraMotion::ApplyMotion() {
     if (m_motion != 0) {
-        fn_8000FBFC(m_cameraMode, m_motion, &m_matrix, m_time);
+        ApplyCameraMotionToMode(m_cameraMode, m_motion, &m_matrix, m_frame);
     }
 }
 

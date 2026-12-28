@@ -5,7 +5,8 @@
 #include "Game/ExternalCameraRequest.h"
 #include "layout_check.h"
 
-struct UnkCameraMotion_80012510;
+struct KeyFrameFile;
+struct KeyFrameMotion;
 class TOneFile;
 
 /* ".SNB", the extension of the files that PjsEventCamera loads (name inferred). The scene tests
@@ -30,7 +31,7 @@ class PjsEventCamera {
      * OnLoaded. */
     bool Load(TOneFile *archive, int index);
     /* The archive's callback: stores the file (data) in the object (user), and the file's camera
-     * motion when it is a motion file (fn_80010648). */
+     * motion when it is a key frame file (PrepareKeyFrameFile). */
     static void OnLoaded(void *data, void *user);
     /* Whether there is no camera motion yet. */
     bool IsLoading() const;
@@ -47,8 +48,8 @@ class PjsEventCamera {
     float GetEndFrame() const;
 
     /* The camera motion in the loaded file, and the file. */
-    /* 0x00 */ const UnkCameraMotion_80012510 *m_motion;
-    /* 0x04 */ void *m_data;
+    /* 0x00 */ const KeyFrameMotion *m_motion;
+    /* 0x04 */ KeyFrameFile *m_file;
     /* 0x08 */ float m_frame;
     /* The motion has reached its end. */
     /* 0x0C */ bool m_isFinished;

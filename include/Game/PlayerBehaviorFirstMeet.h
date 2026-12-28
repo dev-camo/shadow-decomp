@@ -8,7 +8,7 @@
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
 
-struct UnkCameraMotion_80012510;
+struct KeyFrameMotion;
 
 class CharCommand;
 
@@ -21,7 +21,7 @@ namespace Behavior {
 
 /* Player::Behavior::FirstMeet (class name from RTTI): a camera motion shows an NPC when the player
  * meets its character for the first time, 0x44 bytes. The names of its functions and members are
- * inferred. m_motion, m_time, m_speed and m_cameraMode are called as in the camera work of
+ * inferred. m_motion, m_frame, m_speed and m_cameraMode are called as in the camera work of
  * Game/PlayerEffect.cpp. */
 class FirstMeet : public Behavior {
   public:
@@ -45,7 +45,7 @@ class FirstMeet : public Behavior {
     static const char *s_name;
 
   private:
-    /* Gives the camera its place in the motion at m_time, relative to the NPC's feet and rotation.
+    /* Gives the camera its place in the motion at m_frame, relative to the NPC's feet and rotation.
      * Does nothing without a motion. */
     void UpdateCamera();
     /* The callbacks of m_cameraMode; both only call UpdateCamera. */
@@ -64,9 +64,9 @@ class FirstMeet : public Behavior {
     bool CanStartDemo() const;
 
     /* 0x1C */ boost::shared_ptr<Npc::Npc> m_npc; /* the same character as m_player */
-    /* 0x24 */ UnkCameraMotion_80012510 *m_motion;
-    /* 0x28 */ float m_time;  /* frames, as the motion counts them */
-    /* 0x2C */ float m_speed; /* frames that Update adds to m_time */
+    /* 0x24 */ KeyFrameMotion *m_motion;
+    /* 0x28 */ float m_frame; /* of the motion */
+    /* 0x2C */ float m_speed; /* frames that Update adds to m_frame */
     /* 0x30 */ bool m_demoStarted;
     /* 0x34 */ boost::weak_ptr<PJSCamera::ExternalCameraRequest> m_request;
     /* 0x3C */ boost::shared_ptr<SonicteamUSA::System::Camera::CameraModeUser> m_cameraMode;

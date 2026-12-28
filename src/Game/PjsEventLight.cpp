@@ -4,10 +4,11 @@
 #include "Game/PjsEventLight.h"
 #include "Game/FileName.h"
 #include "Game/TOneFile.h"
-#include "Game/UnkCameraResource_80011CE8.h"
+#include "Game/KeyFrameFile.h"
+#include "Game/KeyFrameMotion.h"
 #include "Game/AllocateMemory.h"
 #include "Game/GameState.h"
-#include "Game/UnkLightAnim_80048A44.h"
+#include "Game/LightMotionPlayer.h"
 #include <cstring>
 #include <dolphin/types.h>
 #include "layout_check.h"
@@ -21,8 +22,8 @@ const char g_snnExtension[] = ".SNN";
 
 PjsEventLight::PjsEventLight() {
     m_motion = 0;
-    m_data = 0;
-    m_lightAnim = 0;
+    m_file = 0;
+    m_motionPlayer = 0;
     m_frame = 0.0f;
     m_isFinished = false;
     m_isLoading = false;
@@ -34,13 +35,13 @@ PjsEventLight::~PjsEventLight() {
 }
 
 void PjsEventLight::Release() {
-    if (m_lightAnim != 0) {
-        delete m_lightAnim;
-        m_lightAnim = 0;
+    if (m_motionPlayer != 0) {
+        delete m_motionPlayer;
+        m_motionPlayer = 0;
     }
-    if (m_data != 0) {
-        FreeMemory(m_data);
-        m_data = 0;
+    if (m_file != 0) {
+        FreeMemory(m_file);
+        m_file = 0;
     }
 }
 
@@ -59,7 +60,7 @@ bool PjsEventLight::IsLoading() const {
 }
 
 void PjsEventLight::SetFrame(float frame) {
-    if (m_lightAnim != 0) {
+    if (m_motionPlayer != 0) {
         m_frame = frame;
         Update();
     }
@@ -69,21 +70,19 @@ void PjsEventLight::Update() {
     if (m_frame < 0.0f) {
         return;
     }
-    if (m_lightAnim->Update(1.0f / static_cast<float>(g_gameState.refreshRate)) != 0) {
+    if (m_motionPlayer->Update(1.0f / static_cast<float>(g_gameState.refreshRate)) != 0) {
         m_isFinished = true;
     }
 }
 
 void PjsEventLight::OnLoaded(void *data, void *user) {
     PjsEventLight *light = static_cast<PjsEventLight *>(user);
-    light->m_data = data;
-    if (fn_80010648(light->m_data) != 0) {
-        /* Kind 4: the data of the loaded file's NSML chunk, or null when it has none. */
-        light->m_motion = static_cast<const UnkCameraMotion_80012510 *>(
-            fn_80011CE8(static_cast<UnkCameraResource_80011CE8 *>(light->m_data), 4));
+    light->m_file = static_cast<KeyFrameFile *>(data);
+    if (PrepareKeyFrameFile(light->m_file) != 0) {
+        light->m_motion = GetKeyFrameMotion(light->m_file, KeyFrameMotion::TYPE_LIGHT);
     }
-    light->m_lightAnim =
-        new UnkLightAnim_80048A44(light->m_motion, UnkLightAnim_80048A44::KIND_ENTRY, 0, NULL);
+    light->m_motionPlayer =
+        new LightMotionPlayer(light->m_motion, LightMotionPlayer::KIND_ENTRY, 0, NULL);
     light->Update();
     light->m_isLoading = false;
 }

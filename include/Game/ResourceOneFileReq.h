@@ -95,8 +95,8 @@ class ResourceOneFileReq : public Resource {
     virtual unsigned int GetBoneId(const char *name);
     virtual unsigned int GetMotionId(int index);
     virtual unsigned int GetMotionId(const char *name);
-    virtual void *GetCameraMotion(int index);
-    virtual void *GetCameraMotion(const char *name);
+    virtual KeyFrameMotion *GetCameraMotion(int index);
+    virtual KeyFrameMotion *GetCameraMotion(const char *name);
     virtual int GetIndex(const char *name);
     virtual u32 GetDataSize(int index);
     virtual u32 GetDataSize(const char *name);

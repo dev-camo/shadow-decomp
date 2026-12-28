@@ -8,7 +8,8 @@
 #include <cstring>
 #include "Game/Singleton.h"
 #include "Game/FileName.h"
-#include "Game/UnkCameraResource_80011CE8.h"
+#include "Game/KeyFrameFile.h"
+#include "Game/KeyFrameMotion.h"
 #include "Game/TOneFile.h"
 #include "Game/AllocateMemory.h"
 /* The order of these three headers sets the order of the singletons' instance pointers in .sbss
@@ -185,21 +186,23 @@ unsigned int ResourceOneFile::GetMotionId(const char *name) {
     return 0;
 }
 
-void *ResourceOneFile::GetCameraMotion(int index) {
+KeyFrameMotion *ResourceOneFile::GetCameraMotion(int index) {
     int i = index - 2;
     if (m_records != NULL && m_records[i].data != NULL) {
-        return fn_80011CE8(static_cast<UnkCameraResource_80011CE8 *>(m_records[i].data), 2);
+        return GetKeyFrameMotion(static_cast<KeyFrameFile *>(m_records[i].data),
+                                 KeyFrameMotion::TYPE_CAMERA);
     }
     return NULL;
 }
 
 /* A record with that name but no data does not end the search. */
-void *ResourceOneFile::GetCameraMotion(const char *name) {
+KeyFrameMotion *ResourceOneFile::GetCameraMotion(const char *name) {
     for (int i = m_recordCount - 1; i >= 0; i--) {
         if (strcmp(m_records[i].name, name) == 0) {
             void *data = m_records[i].data;
             if (data != NULL) {
-                return fn_80011CE8(static_cast<UnkCameraResource_80011CE8 *>(data), 2);
+                return GetKeyFrameMotion(static_cast<KeyFrameFile *>(data),
+                                         KeyFrameMotion::TYPE_CAMERA);
             }
         }
     }
@@ -312,7 +315,7 @@ bool ResourceOneFile::LoadFiles(TOneFile *file) {
         } else if (nFileName::CheckFileExt(entry->name, ".SNB")) {
             m_records[i].data = file->OneFileLoadData(index, NULL, NULL);
             m_records[i].type = Record::TYPE_SNB;
-            fn_80010648(m_records[i].data);
+            PrepareKeyFrameFile(static_cast<KeyFrameFile *>(m_records[i].data));
             m_records[i].size = entry->size;
         } else if (nFileName::CheckFileExt(entry->name, ".EFD")) {
             m_records[i].data = file->OneFileLoadData(index, NULL, NULL);

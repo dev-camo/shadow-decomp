@@ -4,6 +4,8 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
+struct KeyFrameMotion;
+
 /* Class names come from RTTI. Resource's vtable (0x8051C66C in USA, GUPE8P) has the destructor
  * (0x80012890) and 14 null entries for pure virtual functions; ResourceOneFile and
  * ResourceOneFileReq override them all. The North American Xbox release names Read (0x4F100 and
@@ -54,10 +56,10 @@ class Resource {
      * MotionResourceLoadGroup), by index (0x80014790) or by name (0x80014718), or 0. */
     virtual unsigned int GetMotionId(int index) = 0;
     virtual unsigned int GetMotionId(const char *name) = 0;
-    /* Return the camera motion of a file, its "NSMC" chunk data (fn_80011CE8 with kind 2), by index
-     * (0x800146C8) or by name (0x80014640), or null. ResourceOneFileReq's return null. */
-    virtual void *GetCameraMotion(int index) = 0;
-    virtual void *GetCameraMotion(const char *name) = 0;
+    /* Return the camera motion of a .SNB file (GetKeyFrameMotion), by index (0x800146C8) or by name
+     * (0x80014640), or null. ResourceOneFileReq's return null. */
+    virtual KeyFrameMotion *GetCameraMotion(int index) = 0;
+    virtual KeyFrameMotion *GetCameraMotion(const char *name) = 0;
     /* Returns the index of the file with that name, or -1 (0x80014870). */
     virtual int GetIndex(const char *name) = 0;
     /* Return the size of a file's data, by index (0x8001461C) or by name (0x800145A4), or 0. */

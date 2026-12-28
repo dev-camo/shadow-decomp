@@ -6,7 +6,7 @@
 #include "Game/DiablonExecuter.h"
 #include "Game/AngleConversion.h"
 #include "Game/CameraModeUser.h"
-#include "Game/CameraMotion.h"
+#include "Game/KeyFrameCamera.h"
 #include "Game/CharCommand.h"
 /* Matching workaround: included for its never-called CastToCharaColliBaseCharInfo, which stands in
  * for the original's unknown inline function: the unit's .data starts with the 0xC-byte RTTI base
@@ -76,7 +76,7 @@ class Event : public BehaviorBase {
     /* Places the boss and the two characters as the current event's entry gives (name
      * inferred from the body). */
     void PlaceCharacters();
-    /* Applies the camera motion at m_time to m_cameraMode, placed by a matrix built from the
+    /* Applies the camera motion at m_frame to m_cameraMode, placed by a matrix built from the
      * boss's position and yaw (does nothing while m_motion is null). */
     void UpdateCamera();
     void OnSwitchOn(SonicteamUSA::System::Camera::CameraModeUser::SwitchEventArgs &args);
@@ -95,8 +95,8 @@ class Event : public BehaviorBase {
 
     /* 0x14 */ boost::weak_ptr<PJSCamera::ExternalCameraRequest> m_request;
     /* 0x1C */ boost::shared_ptr<SonicteamUSA::System::Camera::CameraModeUser> m_cameraMode;
-    /* 0x24 */ UnkCameraMotion_80012510 *m_motion;
-    /* 0x28 */ float m_time;
+    /* 0x24 */ KeyFrameMotion *m_motion;
+    /* 0x28 */ float m_frame;
     /* 0x2C */ float m_speed;
     /* Flag bits. */
     /* 0x30 */ BitSet32 m_flags;
@@ -212,11 +212,11 @@ void Event::Update(float dt) {
     case STATE_PLAYING:
         m_speed = 60.0f * dt;
         if (m_motion != 0 && !m_flags.Test(FLAG_GOAL_REQUESTED) && m_eventId == EVENT_DEFEAT &&
-            m_time >= m_motion->field_0x8 - 60.0f) {
+            m_frame >= m_motion->endFrame - 60.0f) {
             m_flags.Set(FLAG_GOAL_REQUESTED);
             StageActionManager::Instance()->ChangeEntry(StageAction::Goal, false);
         }
-        if (m_motion == 0 || fn_80011B7C(m_motion, &m_time, &m_speed) != 0) {
+        if (m_motion == 0 || AdvanceMotionFrame(m_motion, &m_frame, &m_speed) != 0) {
             EndEvent();
             if (s_events[m_eventId].m_nextBehavior != Type::None) {
                 m_diablon->m_executer->ChangeBehavior(
@@ -301,7 +301,7 @@ void Event::StartCamera() {
     if (motion < 0) {
         return;
     }
-    m_motion = static_cast<UnkCameraMotion_80012510 *>(resources->GetCameraMotion(key, motion));
+    m_motion = resources->GetCameraMotion(key, motion);
     m_cameraMode = SonicteamUSA::System::Camera::CreateCameraModeUser(0, 0);
     if (m_cameraMode.get() != 0) {
         m_cameraMode->m_switchOnCallback =
@@ -310,7 +310,7 @@ void Event::StartCamera() {
             CameraUpdateCallback(boost::bind(&Event::OnUpdate, this, _1));
     }
     if (m_motion != 0) {
-        m_time = m_motion->field_0x4;
+        m_frame = m_motion->startFrame;
     }
     m_request = fn_801CED24(m_cameraMode, 0, 0, 0, 0, 0, 1);
 }
@@ -327,7 +327,7 @@ void Event::UpdateCamera() {
     if (m_motion != 0) {
         Matrix34 matrix = Matrix34::Translation(m_diablon->m_position);
         matrix.RotateY(m_diablon->m_rotation.y);
-        fn_8000FBFC(m_cameraMode, m_motion, &matrix, m_time);
+        ApplyCameraMotionToMode(m_cameraMode, m_motion, &matrix, m_frame);
     }
 }
 

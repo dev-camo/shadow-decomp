@@ -170,7 +170,7 @@ class CLIGHT : public Sonicteam::System::Singleton<CLIGHT> {
 
     /* Accessors for a light, an entry and a light's description. index is not checked.
      * Matching workaround: three inferred inline members (names inferred); no release has a copy.
-     * UnkLightAnim_80048A44's constructor reads the index before it calls Instance() (USA (GUPE8P)
+     * LightMotionPlayer's constructor reads the index before it calls Instance() (USA (GUPE8P)
      * 0x80048C1C, 0x80048C44 and 0x80048CC0), as the compiler does for the argument of an inline
      * function but not in the plain form, an index of the array itself. The PS2 release
      * (SLUS-21261) reads it first as well (0x46B234, 0x46B284 and 0x46B2C8), and in front of
@@ -188,12 +188,12 @@ class CLIGHT : public Sonicteam::System::Singleton<CLIGHT> {
 
     /* 0x000 */ RP_Light *m_lights[LIGHT_COUNT];
     /* 0x020 */ REGLIGHT_STRUCT m_regTable[ENTRY_COUNT];
-    /* Not written by any recovered function. UnkLightAnim_80048A44's constructor (USA (GUPE8P)
+    /* Not written by any recovered function. LightMotionPlayer's constructor (USA (GUPE8P)
      * 0x80048A44) reads element n as the description of light n: when the element's type is the
-     * light type of the animation's kind, it copies the element's colour and its angles or
-     * position. A light index is at most 7, and the constructor does not check n: an n above 3
-     * reads past this member. The element type is inferred from the 0x30-byte stride, the signed
-     * type byte at offset 0 and those copies. */
+     * light type of the player's kind, it copies the element's colour and its angles or position. A
+     * light index is at most 7, and the constructor does not check n: an n above 3 reads past this
+     * member. The element type is inferred from the 0x30-byte stride, the signed type byte at
+     * offset 0 and those copies. */
     /* 0x394 */ RP_LightInfo field_0x394[4];
     /* 0x454 */ s8 m_appliedNum;
     /* 0x455 */ s8 m_defaultNum;

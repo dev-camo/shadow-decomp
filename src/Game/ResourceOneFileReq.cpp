@@ -299,11 +299,11 @@ unsigned int ResourceOneFileReq::GetMotionId(const char *name) {
     return 0;
 }
 
-void *ResourceOneFileReq::GetCameraMotion(int index) {
+KeyFrameMotion *ResourceOneFileReq::GetCameraMotion(int index) {
     return NULL;
 }
 
-void *ResourceOneFileReq::GetCameraMotion(const char *name) {
+KeyFrameMotion *ResourceOneFileReq::GetCameraMotion(const char *name) {
     return NULL;
 }
 

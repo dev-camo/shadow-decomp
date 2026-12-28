@@ -9,7 +9,7 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-struct UnkCameraMotion_80012510;
+struct KeyFrameMotion;
 
 struct BossVarParam;
 struct RpClump;
@@ -204,28 +204,28 @@ class BossCtrlUnit_PlayCameraMotion : public BossCtrlUnit {
     BossCtrlUnit_PlayCameraMotion(BossVarParam *param, int motionId, float arg4, float arg5);
     /* Withdraws the camera request (fn_801CEAD4). */
     virtual ~BossCtrlUnit_PlayCameraMotion();
-    /* Advances the motion time by arg scaled to frames (fn_80011B7C); returns true when the motion
+    /* Moves the motion on by arg, converted to frames (AdvanceMotionFrame); returns true when it
      * reports its end while BossVarParam::m_battleActive is not zero. In matching builds m_motion
      * must not be null; other builds treat a missing motion as ended. */
     virtual bool Update(float arg);
 
     /* Sets m_phase to 3, finds the camera motion motionId in the boss resources (key
-     * RESOURCE_BOSS), starts at its start time, creates a CameraModeUser whose switch-on callback
+     * RESOURCE_BOSS), starts at its first frame, creates a CameraModeUser whose switch-on callback
      * and update callback call OnSwitchOn and OnUpdate, and requests a camera with that mode (name
-     * inferred). Neither constructor initializes m_motion or m_time: in matching builds, when the
+     * inferred). Neither constructor initializes m_motion or m_frame: in matching builds, when the
      * resource has no data, both keep whatever the allocation held, and Update and ApplyMotion read
      * them (other builds clear them; see Init). The callbacks keep this, so the mode must not
      * outlive the unit; the destructor only withdraws the request. */
     void Init(int motionId, float arg4, float arg5);
-    /* Applies the motion at m_time, transformed by m_matrix, to the camera mode when there is a
-     * motion (fn_8000FBFC; name inferred). */
+    /* Applies the motion at m_frame, transformed by m_matrix, to the camera mode when there is a
+     * motion (ApplyCameraMotionToMode; name inferred). */
     void ApplyMotion();
     /* The camera mode's callbacks: both apply the motion (names inferred). */
     void OnSwitchOn(SonicteamUSA::System::Camera::CameraModeUser::SwitchEventArgs &args);
     void OnUpdate(SonicteamUSA::System::Camera::CameraModeUser::UpdateEventArgs &args);
 
-    /* 0x0C */ float m_time;
-    /* 0x10 */ UnkCameraMotion_80012510 *m_motion;
+    /* 0x0C */ float m_frame;
+    /* 0x10 */ KeyFrameMotion *m_motion;
     /* 0x14 */ boost::weak_ptr<PJSCamera::ExternalCameraRequest> m_request;
     /* 0x1C */ boost::shared_ptr<SonicteamUSA::System::Camera::CameraModeUser> m_cameraMode;
     /* 0x24 */ Matrix34 m_matrix;

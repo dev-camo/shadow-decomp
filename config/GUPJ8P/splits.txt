@@ -97,21 +97,21 @@ Game/CameraViewWindow.cpp:
 	.text       start:0x8000F860 end:0x8000F8B4
 	.sdata2     start:0x805F1DC8 end:0x805F1DD0
 
-Game/fn_8000F8B4.cpp:
+Game/KeyFrameCamera.cpp:
 	.text       start:0x8000F8B4 end:0x80010290
 	.sdata2     start:0x805F1DD0 end:0x805F1E00
 
-Game/fn_80010290.cpp:
-	.text       start:0x80010290 end:0x8001102C
-	.data       start:0x8051CC58 end:0x8051CCA0
+Game/KeyFrameFile.cpp:
+	.text       start:0x80010290 end:0x800106B4
 	.sdata2     start:0x805F1E00 end:0x805F1E18
 
-Game/fn_8001102C.cpp:
-	.text       start:0x8001102C end:0x800115DC
-	.data       start:0x8051CCA0 end:0x8051CCF0
+Game/KeyFrameLight.cpp:
+	.text       start:0x800106B4 end:0x8001102C
+	.data       start:0x8051CC58 end:0x8051CCA0
 
-Game/fn_800115DC.cpp:
-	.text       start:0x800115DC end:0x800122A0
+Game/KeyFrameMotion.cpp:
+	.text       start:0x8001102C end:0x800122A0
+	.data       start:0x8051CCA0 end:0x8051CCF0
 	.sdata2     start:0x805F1E18 end:0x805F1E48
 
 Game/ResourceManagerTask.cpp:
@@ -481,7 +481,7 @@ Game/CLIGHT.cpp:
 	.sdata      start:0x805E3ED8 end:0x805E3EE0
 	.sdata2     start:0x805F2258 end:0x805F2268
 
-Game/UnkLightAnim_80048A44.cpp:
+Game/LightMotionPlayer.cpp:
 	.text       start:0x80048864 end:0x80048EB8
 	.rodata     start:0x804AC118 end:0x804AC128
 	.data       start:0x8051DB18 end:0x8051DB60
