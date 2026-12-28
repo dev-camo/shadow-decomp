@@ -89,9 +89,9 @@ void SetParticle::CopyFromOwner(SetAdapter *owner) {
     m_matrix.Scale(m_params.scaleX, m_params.scaleY, m_params.scaleZ);
 }
 
-extern "C" void fn_8011DC94(void) {}
+void SetParticle::Initialize() {}
 
-extern "C" void fn_8011DC90(void) {}
+void SetParticle::Finalize() {}
 
 void SetParticle::Create(SetAdapter *owner) {
     new SetParticle(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
@@ -105,6 +105,16 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_805275B8 = {
-    "PARTICLE", fn_8011DC94, fn_8011DC90, SetParticle::Create, 0, 0, 0x258A, 1, 0, 10, s_paramInfo,
+GadgetTypeInfo g_setParticleGadgetTypeInfo = {
+    "PARTICLE",
+    SetParticle::Initialize,
+    SetParticle::Finalize,
+    SetParticle::Create,
+    0,
+    0,
+    0x258A,
+    1,
+    0,
+    10,
+    s_paramInfo,
 };

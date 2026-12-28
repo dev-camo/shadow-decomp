@@ -52,6 +52,10 @@ class Tornado : public Gadget {
 
     /* Creates the gadget under the Gadget root. */
     static void Create(SetAdapter *owner);
+    /* Requests TORNADO.BIN (name inferred). */
+    static void Initialize();
+    /* The descriptor's unload hook; does nothing (name inferred). */
+    static void Finalize();
 
     /* Copies the owner's position, com id and parameters, converts the parameters and raises the
      * character info by the cylinder's offset. */

@@ -242,13 +242,11 @@ void Cage::ScaleBoundingSpheres() {
 
 } // namespace Cage
 
-/* The descriptor's initialize hook: lists the model file that the constructor loads. */
-extern "C" void fn_800F2228(void) {
+void Cage::Cage::Initialize() {
     RequestResource("CASE.BIN", REQUEST_BIN);
 }
 
-/* The descriptor's finalize hook; empty. */
-extern "C" void fn_800F2224(void) {}
+void Cage::Cage::Finalize() {}
 
 void Cage::Cage::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
@@ -264,6 +262,16 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_80524FCC = {
-    "CAGE", fn_800F2228, fn_800F2224, Cage::Cage::Create, 0, 0, 7, 1, 0, 10, s_paramInfo,
+GadgetTypeInfo g_cageGadgetTypeInfo = {
+    "CAGE",
+    Cage::Cage::Initialize,
+    Cage::Cage::Finalize,
+    Cage::Cage::Create,
+    0,
+    0,
+    7,
+    1,
+    0,
+    10,
+    s_paramInfo,
 };

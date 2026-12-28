@@ -209,12 +209,11 @@ void JumpBoard::OnCollision(ColliDetectArgs &args) {
 
 } // namespace JumpBoard
 
-/* Lists the board's model resource, the number the constructor loads the model from. */
-extern "C" void fn_8010E570(void) {
+void JumpBoard::JumpBoard::Initialize() {
     RequestResourceByIndex(CommonGadgetFile::JUMPBOARD_BIN, REQUEST_BIN);
 }
 
-extern "C" void fn_8010E56C(void) {}
+void JumpBoard::JumpBoard::Finalize() {}
 
 void JumpBoard::JumpBoard::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
@@ -229,6 +228,14 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_80526784 = {
-    "JUMP_BOARD", fn_8010E570, fn_8010E56C, JumpBoard::JumpBoard::Create, 0, 0, 4, 1, 0,
-    10,           s_paramInfo};
+GadgetTypeInfo g_jumpBoardGadgetTypeInfo = {"JUMP_BOARD",
+                                            JumpBoard::JumpBoard::Initialize,
+                                            JumpBoard::JumpBoard::Finalize,
+                                            JumpBoard::JumpBoard::Create,
+                                            0,
+                                            0,
+                                            4,
+                                            1,
+                                            0,
+                                            10,
+                                            s_paramInfo};

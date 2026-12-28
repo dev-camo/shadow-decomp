@@ -257,16 +257,26 @@ void FireRing::OnHitB(ColliDetectArgs &args) {
 
 } // namespace FireRing
 
-extern "C" void fn_801352FC(void) {
+void FireRing::FireRing::Initialize() {
     RequestResource("FIRERING.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_801352F8(void) {}
+void FireRing::FireRing::Finalize() {}
 
 void FireRing::FireRing::Create(SetAdapter *owner) {
     new FireRing(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
-GadgetTypeInfo lbl_80528B74 = {
-    "FIRE_RING", fn_801352FC, fn_801352F8, FireRing::FireRing::Create, 0, 0, 0xC85, 1, 0, 10, 0,
+GadgetTypeInfo g_fireRingGadgetTypeInfo = {
+    "FIRE_RING",
+    FireRing::FireRing::Initialize,
+    FireRing::FireRing::Finalize,
+    FireRing::FireRing::Create,
+    0,
+    0,
+    0xC85,
+    1,
+    0,
+    10,
+    0,
 };

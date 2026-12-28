@@ -357,14 +357,11 @@ void HealingBlast::OnCollision(ColliDetectArgs &args) {
 
 } // namespace HealingUnit
 
-/* The descriptor's first hook: adds HEALINGUNIT.BIN to the resource requests (RequestResource with
- * REQUEST_BIN). */
-extern "C" void fn_801074E0(void) {
+void HealingUnit::HealingUnit::Initialize() {
     RequestResource("HEALINGUNIT.BIN", REQUEST_BIN);
 }
 
-/* The descriptor's second hook: does nothing. */
-extern "C" void fn_801074DC(void) {}
+void HealingUnit::HealingUnit::Finalize() {}
 
 void HealingUnit::HealingUnit::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
@@ -418,10 +415,10 @@ void HealingUnit::HealingBlast::Create(const boost::weak_ptr<CharInfo> &owner,
     new HealingBlast(parent, owner, position, type, 1.0f);
 }
 
-GadgetTypeInfo lbl_80526234 = {
+GadgetTypeInfo g_healingUnitGadgetTypeInfo = {
     "HEALING_UNIT",
-    fn_801074E0,
-    fn_801074DC,
+    HealingUnit::HealingUnit::Initialize,
+    HealingUnit::HealingUnit::Finalize,
     HealingUnit::HealingUnit::Create,
     0,
     0,

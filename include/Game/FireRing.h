@@ -44,6 +44,10 @@ class FireRing : public Gadget {
 
     /* Creates the gadget under the Gadget root (name inferred). */
     static void Create(SetAdapter *owner);
+    /* Requests FIRERING.BIN (name inferred). */
+    static void Initialize();
+    /* The descriptor's unload hook; does nothing (name inferred). */
+    static void Finalize();
 
     /* Copies the owner's position and rotation into the character info, returns to STATE_START and
      * clears the timer and the pass flags (name inferred). */

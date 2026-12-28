@@ -63,6 +63,10 @@ class ContainerUnbreak : public Gadget {
     /* The descriptor's factory: creates the gadget under the Gadget root (only when the allocation
      * succeeds; the result is not kept). */
     static void Create(SetAdapter *owner);
+    /* Requests CONTAINERUNBREAK.BIN (name inferred). */
+    static void Initialize();
+    /* The descriptor's unload hook; does nothing (name inferred). */
+    static void Finalize();
 
     /* Copies the owner's position and rotation (SetAdapter::GetPosition, SetAdapter::GetRotation)
      * to m_charInfo and its parameter block into m_kind (SetAdapter::GetParams with 4 bytes, as in

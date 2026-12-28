@@ -91,6 +91,10 @@ class Vine : public Gadget {
 
     /* Creates the gadget under the Gadget root. */
     static void Create(SetAdapter *owner);
+    /* Requests VINE.BIN (name inferred). */
+    static void Initialize();
+    /* The descriptor's unload hook; does nothing (name inferred). */
+    static void Finalize();
 
     /* Enters state and restarts its steps. */
     void SetState(State state) {

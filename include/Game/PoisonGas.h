@@ -42,6 +42,10 @@ class PoisonGas : public Gadget {
 
     /* Creates the gadget under the Gadget root (name inferred). */
     static void Create(SetAdapter *owner);
+    /* The descriptor's load hook; does nothing (name inferred). */
+    static void Initialize();
+    /* The descriptor's unload hook; does nothing (name inferred). */
+    static void Finalize();
 
     /* Copies the owner's position, rotation and com id into the gadget, and its scale parameters
      * when the owner's parameter block has their size (SetAdapter::GetParams), and returns to

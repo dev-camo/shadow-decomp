@@ -848,11 +848,11 @@ FleetHolder::FleetHolder(Task *parent, SetAdapter *owner) : Gadget(parent, owner
 
 FleetHolder::~FleetHolder() {}
 
-extern "C" void fn_800CC030(void) {
+void FleetHolder::Initialize() {
     RequestResource("EGGFLEET.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_800CC02C(void) {}
+void FleetHolder::Finalize() {}
 
 void FleetHolder::Create(SetAdapter *owner) {
     FleetHolder *holder =
@@ -903,6 +903,16 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_80522E90 = {
-    "EggFleet", fn_800CC030, fn_800CC02C, FleetHolder::Create, 0, 0, 0x1069, 1, 0, 30, s_paramInfo,
+GadgetTypeInfo g_fleetHolderGadgetTypeInfo = {
+    "EggFleet",
+    FleetHolder::Initialize,
+    FleetHolder::Finalize,
+    FleetHolder::Create,
+    0,
+    0,
+    0x1069,
+    1,
+    0,
+    30,
+    s_paramInfo,
 };

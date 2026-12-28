@@ -41,6 +41,10 @@ class BreakWall : public Gadget {
 
     /* Creates the gadget under the Gadget root (name inferred). */
     static void Create(SetAdapter *owner);
+    /* Requests BREAKWALL.BIN (name inferred). */
+    static void Initialize();
+    /* The descriptor's unload hook; does nothing (name inferred). */
+    static void Finalize();
 
     /* Copies the owner's position, rotation and model parameter into the gadget, returns to
      * STATE_START and restores the full health (name inferred). */

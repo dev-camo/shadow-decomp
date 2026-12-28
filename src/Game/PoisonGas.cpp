@@ -180,9 +180,9 @@ void PoisonGas::OnDamage(AttackCallbackParam &param) {
 
 } // namespace PoisonGas
 
-extern "C" void fn_80110818(void) {}
+void PoisonGas::PoisonGas::Initialize() {}
 
-extern "C" void fn_80110814(void) {}
+void PoisonGas::PoisonGas::Finalize() {}
 
 void PoisonGas::PoisonGas::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
@@ -197,7 +197,16 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_805269C4 = {
-    "POISON_GAS", fn_80110818, fn_80110814, PoisonGas::PoisonGas::Create, 0, 0, 0x35, 1, 0,
-    10,           s_paramInfo,
+GadgetTypeInfo g_poisonGasGadgetTypeInfo = {
+    "POISON_GAS",
+    PoisonGas::PoisonGas::Initialize,
+    PoisonGas::PoisonGas::Finalize,
+    PoisonGas::PoisonGas::Create,
+    0,
+    0,
+    0x35,
+    1,
+    0,
+    10,
+    s_paramInfo,
 };

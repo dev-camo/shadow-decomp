@@ -38,9 +38,9 @@ MonsterControl::MonsterControl(Task *parent, SetAdapter *owner) : Gadget(parent,
 
 MonsterControl::~MonsterControl() {}
 
-extern "C" void fn_8013A594(void) {}
+void MonsterControl::Initialize() {}
 
-extern "C" void fn_8013A590(void) {}
+void MonsterControl::Finalize() {}
 
 void MonsterControl::Create(SetAdapter *owner) {
     new MonsterControl(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
@@ -107,7 +107,16 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_80528F9C = {
-    "MonsterControl", fn_8013A594, fn_8013A590, MonsterControl::Create, 0, 0, 0xBC8, 1, 0, 10,
+GadgetTypeInfo g_monsterControlGadgetTypeInfo = {
+    "MonsterControl",
+    MonsterControl::Initialize,
+    MonsterControl::Finalize,
+    MonsterControl::Create,
+    0,
+    0,
+    0xBC8,
+    1,
+    0,
+    10,
     s_paramInfo,
 };

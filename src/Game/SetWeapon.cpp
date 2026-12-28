@@ -233,11 +233,11 @@ void SetWeaponTask::UpdateArms() {
 
 } // namespace SetWeapon
 
-extern "C" void fn_8011EC80(void) {
+void SetWeapon::SetWeaponTask::Initialize() {
     RequestResourceByIndex(CommonGadgetFile::SETWEAPON_BIN, REQUEST_BIN);
 }
 
-extern "C" void fn_8011EC7C(void) {}
+void SetWeapon::SetWeaponTask::Finalize() {}
 
 void SetWeapon::SetWeaponTask::Create(SetAdapter *owner) {
     new SetWeaponTask(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
@@ -328,7 +328,16 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_80527734 = {
-    "SET_WEAPON", fn_8011EC80, fn_8011EC7C, SetWeapon::SetWeaponTask::Create, 0, 0, 0x20, 1, 0,
-    10,           s_paramInfo,
+GadgetTypeInfo g_setWeaponGadgetTypeInfo = {
+    "SET_WEAPON",
+    SetWeapon::SetWeaponTask::Initialize,
+    SetWeapon::SetWeaponTask::Finalize,
+    SetWeapon::SetWeaponTask::Create,
+    0,
+    0,
+    0x20,
+    1,
+    0,
+    10,
+    s_paramInfo,
 };

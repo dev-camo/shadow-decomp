@@ -301,13 +301,12 @@ void Elevator::OnCollision(ColliDetectArgs &args) {
 
 } // namespace Elevator
 
-/* The descriptor's load hook: adds the model file to the list of resources to load (name
- * inferred). It takes the string's address instead of loading s_modelFile. */
-extern "C" void fn_80147B34(void) {
+/* Uses the literal: the original takes the string's address here instead of loading s_modelFile. */
+void Elevator::Elevator::Initialize() {
     RequestResource("ELEVATOR.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_80147B30(void) {}
+void Elevator::Elevator::Finalize() {}
 
 void Elevator::Elevator::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
@@ -323,7 +322,16 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_80529CB0 = {
-    "ELEVATOR", fn_80147B34, fn_80147B30, Elevator::Elevator::Create, 0, 0, 0x1132, 1,
-    0,          10,          s_paramInfo,
+GadgetTypeInfo g_elevatorGadgetTypeInfo = {
+    "ELEVATOR",
+    Elevator::Elevator::Initialize,
+    Elevator::Elevator::Finalize,
+    Elevator::Elevator::Create,
+    0,
+    0,
+    0x1132,
+    1,
+    0,
+    10,
+    s_paramInfo,
 };

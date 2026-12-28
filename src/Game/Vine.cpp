@@ -548,11 +548,11 @@ float Vine::GetLoseDistanceSq() {
 } // namespace Vine
 
 /* Uses the literal: the original takes the string's address here instead of loading s_modelFile. */
-extern "C" void fn_8014EE20(void) {
+void Vine::Vine::Initialize() {
     RequestResource("VINE.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_8014EE1C(void) {}
+void Vine::Vine::Finalize() {}
 
 void Vine::Vine::Create(SetAdapter *owner) {
     new Vine(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
@@ -565,8 +565,18 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_8052A494 = {
-    "FIRE_VINE", fn_8014EE20, fn_8014EE1C, Vine::Vine::Create, 0, 0, 0x1131, 1, 0, 10, s_paramInfo,
+GadgetTypeInfo g_vineGadgetTypeInfo = {
+    "FIRE_VINE",
+    Vine::Vine::Initialize,
+    Vine::Vine::Finalize,
+    Vine::Vine::Create,
+    0,
+    0,
+    0x1131,
+    1,
+    0,
+    10,
+    s_paramInfo,
 };
 
 namespace Vine {

@@ -16,9 +16,9 @@ using SonicteamUSA::System::Collision::CollisionResultList;
 
 const char *BlockChange::s_name = "BlockChange";
 
-extern "C" void fn_800ED9E4(void) {}
+void BlockChange::Initialize() {}
 
-extern "C" void fn_800ED9E0(void) {}
+void BlockChange::Finalize() {}
 
 void BlockChange::Create(SetAdapter *owner) {
     new BlockChange(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
@@ -122,6 +122,16 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_80524BD4 = {
-    "BlockChange", fn_800ED9E4, fn_800ED9E0, BlockChange::Create, 0, 0, 0x59, 1, 0, 10, s_paramInfo,
+GadgetTypeInfo g_blockChangeGadgetTypeInfo = {
+    "BlockChange",
+    BlockChange::Initialize,
+    BlockChange::Finalize,
+    BlockChange::Create,
+    0,
+    0,
+    0x59,
+    1,
+    0,
+    10,
+    s_paramInfo,
 };

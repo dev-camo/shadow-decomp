@@ -54,6 +54,10 @@ class Monster : public Gadget {
 
     /* Creates the gadget under the Gadget root (name inferred). */
     static void Create(SetAdapter *owner);
+    /* Requests MONSTER.BIN (name inferred). */
+    static void Initialize();
+    /* The descriptor's unload hook; does nothing (name inferred). */
+    static void Finalize();
 
     /* Reads the parameters from the owner and scales them (name inferred). */
     void ReadOwner(SetAdapter *owner);

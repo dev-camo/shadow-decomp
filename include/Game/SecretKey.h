@@ -40,6 +40,12 @@ class SecretKey : public Gadget {
 
     /* Creates the gadget under the Gadget root (name inferred). */
     static void Create(SetAdapter *owner);
+    /* Requests SECRETKEY.BIN and calls fn_8011BE14, which clears the key list and copies it back
+     * from the selected record when UnkObject_800BB74C::Instance does not return null (name
+     * inferred). */
+    static void Initialize();
+    /* The descriptor's unload hook; does nothing (name inferred). */
+    static void Finalize();
 
     /* Copies the owner's position, rotation and key id into the gadget and clears m_state (name
      * inferred). */

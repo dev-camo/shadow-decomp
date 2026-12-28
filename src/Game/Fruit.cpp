@@ -205,11 +205,11 @@ bool FruitTask::SetupPart2000() {
 
 } // namespace Fruit
 
-extern "C" void fn_80105368(void) {
+void Fruit::FruitTask::Initialize() {
     RequestResourceByIndex(CommonGadgetFile::FRUIT_BIN, REQUEST_BIN);
 }
 
-extern "C" void fn_80105364(void) {}
+void Fruit::FruitTask::Finalize() {}
 
 void Fruit::FruitTask::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
@@ -217,6 +217,16 @@ void Fruit::FruitTask::Create(SetAdapter *owner) {
     new FruitTask(parent, owner);
 }
 
-GadgetTypeInfo lbl_805260A4 = {
-    "Fruit", fn_80105368, fn_80105364, Fruit::FruitTask::Create, 0, 0, 0x22, 1, 0, 10, 0,
+GadgetTypeInfo g_fruitGadgetTypeInfo = {
+    "Fruit",
+    Fruit::FruitTask::Initialize,
+    Fruit::FruitTask::Finalize,
+    Fruit::FruitTask::Create,
+    0,
+    0,
+    0x22,
+    1,
+    0,
+    10,
+    0,
 };

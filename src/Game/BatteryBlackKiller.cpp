@@ -482,7 +482,7 @@ bool BatteryBlackKiller::fn_801B624C() {
 
 /* The descriptor of the gadget type "BatteryBlackKiller" (layout in GadgetTypeInfo.h). Its name,
  * like the name of the vehicle kind record below, is copied in by the static initialiser. */
-GadgetTypeInfo lbl_80524920 = {
+GadgetTypeInfo g_batteryBlackKillerGadgetTypeInfo = {
     Vehicle::BatteryBlackKiller::s_name,
     Vehicle::BatteryBlackKiller::Initialize,
     Vehicle::BatteryBlackKiller::Finalize,

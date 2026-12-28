@@ -41,11 +41,11 @@ static const char *s_breakFiles[] = {"CN0000STONESTATUEBRK.DFF", "CN0000STONESTA
 
 const char *StoneStatue::s_name = "StoneStatue";
 
-extern "C" void fn_800DD604(void) {
+void StoneStatue::Initialize() {
     RequestResource("STONESTATUE.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_800DD600(void) {}
+void StoneStatue::Finalize() {}
 
 void StoneStatue::Create(SetAdapter *owner) {
     new StoneStatue(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
@@ -303,7 +303,16 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_80523BE0 = {
-    "STONE_STATUE", fn_800DD604, fn_800DD600, StoneStatue::Create, 0, 0, 0x838, 1, 0, 10,
+GadgetTypeInfo g_stoneStatueGadgetTypeInfo = {
+    "STONE_STATUE",
+    StoneStatue::Initialize,
+    StoneStatue::Finalize,
+    StoneStatue::Create,
+    0,
+    0,
+    0x838,
+    1,
+    0,
+    10,
     s_paramInfo,
 };

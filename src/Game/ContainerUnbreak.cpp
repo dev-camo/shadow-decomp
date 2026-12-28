@@ -133,14 +133,11 @@ void ContainerUnbreak::OnCommand(CharCommand &command) {
 
 } // namespace Container
 
-/* The descriptor's first hook: adds CONTAINERUNBREAK.BIN to the resource requests
- * (RequestResourceByIndex with REQUEST_BIN). */
-extern "C" void fn_800FBDEC(void) {
+void Container::ContainerUnbreak::Initialize() {
     RequestResourceByIndex(CommonGadgetFile::CONTAINERUNBREAK_BIN, REQUEST_BIN);
 }
 
-/* The descriptor's second hook: does nothing. */
-extern "C" void fn_800FBDE8(void) {}
+void Container::ContainerUnbreak::Finalize() {}
 
 void Container::ContainerUnbreak::Create(SetAdapter *owner) {
     new ContainerUnbreak(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
@@ -151,10 +148,10 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_805257A4 = {
+GadgetTypeInfo g_containerUnbreakGadgetTypeInfo = {
     "UNBRK_CONTAINER",
-    fn_800FBDEC,
-    fn_800FBDE8,
+    Container::ContainerUnbreak::Initialize,
+    Container::ContainerUnbreak::Finalize,
     Container::ContainerUnbreak::Create,
     0,
     0,

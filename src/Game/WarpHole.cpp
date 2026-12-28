@@ -348,11 +348,11 @@ void ManagerTask::Create(const Vector3 &position, const boost::shared_ptr<Player
 
 } // namespace WarpHole
 
-extern "C" void fn_80129594(void) {
+void WarpHole::SetWarpHole::Initialize() {
     WarpHole::WarpStateTable::Instance()->Initialize();
 }
 
-extern "C" void fn_801294AC(void) {
+void WarpHole::SetWarpHole::Finalize() {
     WarpHole::WarpStateTable::Instance()->Finalize();
 }
 
@@ -360,6 +360,16 @@ void WarpHole::SetWarpHole::Create(SetAdapter *owner) {
     new SetWarpHole(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
-GadgetTypeInfo lbl_805280DC = {
-    "WARP_HOLE", fn_80129594, fn_801294AC, WarpHole::SetWarpHole::Create, 0, 0, 0x1F, 1, 0, 10, 0,
+GadgetTypeInfo g_warpHoleGadgetTypeInfo = {
+    "WARP_HOLE",
+    WarpHole::SetWarpHole::Initialize,
+    WarpHole::SetWarpHole::Finalize,
+    WarpHole::SetWarpHole::Create,
+    0,
+    0,
+    0x1F,
+    1,
+    0,
+    10,
+    0,
 };

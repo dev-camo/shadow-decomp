@@ -59,6 +59,10 @@ class Catapult : public Gadget {
 
     /* Creates the gadget under the Gadget root (name inferred). */
     static void Create(SetAdapter *owner);
+    /* Requests CATAPULT.BIN (name inferred). */
+    static void Initialize();
+    /* The descriptor's unload hook; does nothing (name inferred). */
+    static void Finalize();
 
     /* Reads the position, rotation and parameters from the owner and returns to STATE_START (name
      * inferred). */

@@ -575,11 +575,11 @@ void Ring::ClearTargetFlags() {
 
 } // namespace RegularRing
 
-extern "C" void fn_801123A8(void) {
+void RegularRing::Ring::Initialize() {
     RequestResourceByIndex(CommonGadgetFile::RING_BIN, REQUEST_BIN);
 }
 
-extern "C" void fn_801123A4(void) {}
+void RegularRing::Ring::Finalize() {}
 
 void RegularRing::Ring::Create(SetAdapter *owner) {
     new Ring(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
@@ -650,6 +650,16 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_80526BE4 = {
-    "RING", fn_801123A8, fn_801123A4, RegularRing::Ring::Create, 0, 0, 0x10, 1, 0, 10, s_paramInfo,
+GadgetTypeInfo g_ringGadgetTypeInfo = {
+    "RING",
+    RegularRing::Ring::Initialize,
+    RegularRing::Ring::Finalize,
+    RegularRing::Ring::Create,
+    0,
+    0,
+    0x10,
+    1,
+    0,
+    10,
+    s_paramInfo,
 };

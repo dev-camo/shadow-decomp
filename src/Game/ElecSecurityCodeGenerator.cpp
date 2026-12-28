@@ -166,15 +166,12 @@ bool ElecSecurityCodeGenerator::IsCharInfoInRange() {
     return false;
 }
 
-/* The descriptor's first hook: queues SECURITY.BIN for loading and creates the owner set for the
- * kind 0x7D4, the descriptor's id. */
-extern "C" void fn_80157C2C(void) {
+void ElecSecurityCodeGenerator::Initialize() {
     RequestResource("SECURITY.BIN", REQUEST_BIN);
     s_ownerSet = new UnkOwnerSet_80260E48(0x7D4);
 }
 
-/* The descriptor's second hook: destroys the set. */
-extern "C" void fn_80157C04(void) {
+void ElecSecurityCodeGenerator::Finalize() {
     delete s_ownerSet;
 }
 
@@ -188,10 +185,10 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_8052AAF0 = {
+GadgetTypeInfo g_elecSecurityCodeGeneratorGadgetTypeInfo = {
     "ELEC_SECURITY",
-    fn_80157C2C,
-    fn_80157C04,
+    ElecSecurityCodeGenerator::Initialize,
+    ElecSecurityCodeGenerator::Finalize,
     ElecSecurityCodeGenerator::Create,
     0,
     0,

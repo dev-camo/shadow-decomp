@@ -253,13 +253,11 @@ void CaptureCage::OnCollision(ColliDetectArgs &args) {
 
 } // namespace CaptureCage
 
-/* The descriptor's initialize hook: lists the model file that the constructor loads. */
-extern "C" void fn_800F34E0(void) {
+void CaptureCage::CaptureCage::Initialize() {
     RequestResource(s_modelFile, REQUEST_BIN);
 }
 
-/* The descriptor's finalize hook; empty. */
-extern "C" void fn_800F34DC(void) {}
+void CaptureCage::CaptureCage::Finalize() {}
 
 void CaptureCage::CaptureCage::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
@@ -274,10 +272,10 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_80525118 = {
+GadgetTypeInfo g_captureCageGadgetTypeInfo = {
     "CAPTURE_CAGE",
-    fn_800F34E0,
-    fn_800F34DC,
+    CaptureCage::CaptureCage::Initialize,
+    CaptureCage::CaptureCage::Finalize,
     CaptureCage::CaptureCage::Create,
     0,
     0,

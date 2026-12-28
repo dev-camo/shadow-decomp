@@ -460,25 +460,25 @@ bool BreakableOrnament::IsFinished() {
 
 } // namespace ArtWork
 
-extern "C" void fn_800E3FDC(void) {
+void ArtWork::BreakableOrnament::Initialize() {
     RequestResource("ARTISTGADGET.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_800E3FD8(void) {}
+void ArtWork::BreakableOrnament::Finalize() {}
 
-extern "C" void fn_800E3F78(SetAdapter *owner) {
+void ArtWork::BreakableOrnament::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
 
     new ArtWork::BreakableOrnament(parent, owner, "ARTISTGADGET.BIN");
 }
 
-extern "C" void fn_800E3F4C(void) {
+void ArtWork::BreakableOrnament::InitializeZone() {
     RequestResource("ARTGADGETZONE.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_800E3F48(void) {}
+void ArtWork::BreakableOrnament::FinalizeZone() {}
 
-extern "C" void fn_800E3EE8(SetAdapter *owner) {
+void ArtWork::BreakableOrnament::CreateZone(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
 
     new ArtWork::BreakableOrnament(parent, owner, "ARTGADGETZONE.BIN");
@@ -489,10 +489,30 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_80524340 = {
-    "ART GADGET", fn_800E3FDC, fn_800E3FD8, fn_800E3F78, 0, 0, 0x2589, 1, 0, 10, s_paramInfo,
+GadgetTypeInfo g_breakableOrnamentGadgetTypeInfo = {
+    "ART GADGET",
+    ArtWork::BreakableOrnament::Initialize,
+    ArtWork::BreakableOrnament::Finalize,
+    ArtWork::BreakableOrnament::Create,
+    0,
+    0,
+    0x2589,
+    1,
+    0,
+    10,
+    s_paramInfo,
 };
 
-GadgetTypeInfo lbl_80524364 = {
-    "ART GADGET ZONE", fn_800E3F4C, fn_800E3F48, fn_800E3EE8, 0, 0, 0x2591, 1, 0, 10, s_paramInfo,
+GadgetTypeInfo g_breakableOrnamentZoneGadgetTypeInfo = {
+    "ART GADGET ZONE",
+    ArtWork::BreakableOrnament::InitializeZone,
+    ArtWork::BreakableOrnament::FinalizeZone,
+    ArtWork::BreakableOrnament::CreateZone,
+    0,
+    0,
+    0x2591,
+    1,
+    0,
+    10,
+    s_paramInfo,
 };

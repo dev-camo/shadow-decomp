@@ -133,6 +133,10 @@ class SetWarpHole : public Gadget {
 
     /* Creates the gadget under the Gadget root (name inferred). */
     static void Create(SetAdapter *owner);
+    /* Calls Initialize of the WarpStateTable (name inferred). */
+    static void Initialize();
+    /* Calls Finalize of the WarpStateTable (name inferred). */
+    static void Finalize();
 
     /* Copies the owner's position, rotation and com id, returns to STATE_START and passes
      * field_0x4C to Vector3::Clear (name inferred). */

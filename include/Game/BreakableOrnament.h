@@ -69,6 +69,17 @@ class BreakableOrnament : public Gadget {
      * returns true (name inferred). */
     virtual bool IsFinished();
 
+    /* Create the gadget under the Gadget root for the "ART GADGET" and "ART GADGET ZONE"
+     * descriptors (names inferred). */
+    static void Create(SetAdapter *owner);
+    static void CreateZone(SetAdapter *owner);
+    /* Request ARTISTGADGET.BIN and ARTGADGETZONE.BIN (names inferred). */
+    static void Initialize();
+    static void InitializeZone();
+    /* The descriptors' unload hooks; do nothing (names inferred). */
+    static void Finalize();
+    static void FinalizeZone();
+
     /* Copies the owner's position and its rotation (converted to radians), and the model parameter
      * only when the owner's parameter size is 4 (SetAdapter::GetParams; otherwise m_modelIndex
      * keeps its value); returns to STATE_START, sets or clears FLAG_PIECES_BOUNCE and

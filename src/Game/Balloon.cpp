@@ -358,11 +358,11 @@ void Balloon::OnCommand(CharCommand &command) {
 
 } // namespace Balloon
 
-extern "C" void fn_800E6AC8(void) {
+void Balloon::Balloon::Initialize() {
     RequestResourceByIndex(CommonGadgetFile::BALLOON_BIN, REQUEST_BIN);
 }
 
-extern "C" void fn_800E6AC4(void) {}
+void Balloon::Balloon::Finalize() {}
 
 void Balloon::Balloon::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
@@ -483,7 +483,16 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_80524708 = {
-    "BALLOON", fn_800E6AC8, fn_800E6AC4, Balloon::Balloon::Create, 0, 0, 0x13, 1,
-    0,         10,          s_paramInfo,
+GadgetTypeInfo g_balloonGadgetTypeInfo = {
+    "BALLOON",
+    Balloon::Balloon::Initialize,
+    Balloon::Balloon::Finalize,
+    Balloon::Balloon::Create,
+    0,
+    0,
+    0x13,
+    1,
+    0,
+    10,
+    s_paramInfo,
 };

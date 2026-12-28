@@ -92,6 +92,10 @@ class Cream : public Gadget {
 
     /* Creates the gadget under the Gadget root (name inferred). */
     static void Create(SetAdapter *owner);
+    /* Requests CREAM.BIN (name inferred). */
+    static void Initialize();
+    /* The descriptor's unload hook; does nothing (name inferred). */
+    static void Finalize();
 
     /* Reads the position, the rotation and the com id from the owner and places the character info
      * the height s_charInfoHeight above the position (name inferred). */
@@ -165,11 +169,11 @@ Cream::Cream(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_touched
 
 Cream::~Cream() {}
 
-extern "C" void fn_80134840(void) {
+void Cream::Initialize() {
     RequestResource("CREAM.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_8013483C(void) {}
+void Cream::Finalize() {}
 
 void Cream::Create(SetAdapter *owner) {
     new Cream(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
@@ -302,6 +306,6 @@ void Cream::OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &para
     }
 }
 
-GadgetTypeInfo lbl_80528AB0 = {
-    "Cream", fn_80134840, fn_8013483C, Cream::Create, 0, 0, 0xBBD, 1, 0, 10, 0,
+GadgetTypeInfo g_creamGadgetTypeInfo = {
+    "Cream", Cream::Initialize, Cream::Finalize, Cream::Create, 0, 0, 0xBBD, 1, 0, 10, 0,
 };

@@ -25,6 +25,10 @@ class TornadoCollision : public Task {
 
     /* Creates the task under the Gadget root (name inferred). */
     static void Create(SetAdapter *owner);
+    /* The descriptor's load hook; does nothing (name inferred). */
+    static void Initialize();
+    /* The descriptor's unload hook; does nothing (name inferred). */
+    static void Finalize();
 
     /* Offers charInfo to the character info of each tornado (ID_TORNADO) until one accepts it for
      * this task's com id (name inferred). */
@@ -65,9 +69,9 @@ TornadoCollision::~TornadoCollision() {
     }
 }
 
-extern "C" void fn_800DF91C(void) {}
+void TornadoCollision::Initialize() {}
 
-extern "C" void fn_800DF918(void) {}
+void TornadoCollision::Finalize() {}
 
 void TornadoCollision::Create(SetAdapter *owner) {
     new TornadoCollision(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
@@ -161,7 +165,16 @@ static GadgetParamInfo lbl_80523F00[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_80523F50 = {
-    "TORNADO_COLLI", fn_800DF91C, fn_800DF918, TornadoCollision::Create, 0, 0, 0x835, 1, 0, 20,
+GadgetTypeInfo g_tornadoCollisionGadgetTypeInfo = {
+    "TORNADO_COLLI",
+    TornadoCollision::Initialize,
+    TornadoCollision::Finalize,
+    TornadoCollision::Create,
+    0,
+    0,
+    0x835,
+    1,
+    0,
+    20,
     lbl_80523F00,
 };

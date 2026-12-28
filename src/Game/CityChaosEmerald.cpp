@@ -42,11 +42,11 @@ CityChaosEmerald::~CityChaosEmerald() {
     m_sound.Stop();
 }
 
-extern "C" void fn_800DFDD0(void) {
+void CityChaosEmerald::Initialize() {
     RequestResource("CITYCHAOSEMERALD.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_800DFDCC(void) {}
+void CityChaosEmerald::Finalize() {}
 
 void CityChaosEmerald::Create(SetAdapter *owner) {
     new CityChaosEmerald(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
@@ -90,10 +90,10 @@ void CityChaosEmerald::OnCollision(ColliDetectArgs &args) {
     }
 }
 
-GadgetTypeInfo lbl_80523F9C = {
+GadgetTypeInfo g_cityChaosEmeraldGadgetTypeInfo = {
     "CityChaosEmerald",
-    fn_800DFDD0,
-    fn_800DFDCC,
+    CityChaosEmerald::Initialize,
+    CityChaosEmerald::Finalize,
     CityChaosEmerald::Create,
     0,
     0,

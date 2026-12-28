@@ -39,6 +39,10 @@ class SpringPanel : public Gadget {
 
     /* Creates the gadget under the Gadget root (name inferred). */
     static void Create(SetAdapter *owner);
+    /* Requests SPRINGPANEL.BIN (name inferred). */
+    static void Initialize();
+    /* The descriptor's unload hook; does nothing (name inferred). */
+    static void Finalize();
 
     /* Copies the owner's position and its rotation (converted to radians) into the character
      * info, and the owner's parameters into m_params only when the owner's parameter size is 8

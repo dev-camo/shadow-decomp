@@ -47,6 +47,10 @@ class Score : public Gadget {
 
     /* Creates the gadget under the Gadget root (name inferred). */
     static void Create(SetAdapter *owner);
+    /* Requests SHOOTINGGAMESCORE.BIN (name inferred). */
+    static void Initialize();
+    /* The descriptor's unload hook; does nothing (name inferred). */
+    static void Finalize();
 
     /* Copies the owner's position, rotation and "Id" parameter, resets the state, the timer and the
      * shown count and clears m_scoreMaterials (name inferred). */

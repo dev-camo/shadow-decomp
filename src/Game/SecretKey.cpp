@@ -163,15 +163,12 @@ void SecretKey::Finish() {
 
 } // namespace SecretKey
 
-/* Lists the key's model resource, the number the constructor loads the model from, and calls
- * fn_8011BE14, which clears the key list and copies it back from the selected record when
- * UnkObject_800BB74C::Instance does not return null. */
-extern "C" void fn_8011BF8C(void) {
+void SecretKey::SecretKey::Initialize() {
     RequestResourceByIndex(CommonGadgetFile::SECRETKEY_BIN, REQUEST_BIN);
     fn_8011BE14();
 }
 
-extern "C" void fn_8011BF88(void) {}
+void SecretKey::SecretKey::Finalize() {}
 
 void SecretKey::SecretKey::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
@@ -272,8 +269,18 @@ extern "C" bool fn_8011BDA4(void) {
     return false;
 }
 
-GadgetTypeInfo lbl_805271CC = {
-    "SECRETKEY", fn_8011BF8C, fn_8011BF88, SecretKey::SecretKey::Create, 0, 0, 0x1D, 1, 0, 10, 0,
+GadgetTypeInfo g_secretKeyGadgetTypeInfo = {
+    "SECRETKEY",
+    SecretKey::SecretKey::Initialize,
+    SecretKey::SecretKey::Finalize,
+    SecretKey::SecretKey::Create,
+    0,
+    0,
+    0x1D,
+    1,
+    0,
+    10,
+    0,
 };
 
 namespace SecretKey {

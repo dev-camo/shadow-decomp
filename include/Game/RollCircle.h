@@ -94,6 +94,10 @@ class RollCircle : public Gadget {
 
     /* Creates the gadget under the Gadget root (name inferred). */
     static void Create(SetAdapter *owner);
+    /* Requests ROLLCIRCLE.BIN (name inferred). */
+    static void Initialize();
+    /* The descriptor's unload hook; does nothing (name inferred). */
+    static void Finalize();
 
     /* Reads the position, the rotation and the parameters from the owner, converts the parameters,
      * reserves room for OBJ_NUM queued indices, sets the offset of the first object from the centre

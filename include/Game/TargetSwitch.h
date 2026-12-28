@@ -61,6 +61,10 @@ class TargetSwitch : public Gadget {
 
     /* Creates the gadget under the Gadget root. */
     static void Create(SetAdapter *owner);
+    /* Requests TARGETSWITCH.BIN (name inferred). */
+    static void Initialize();
+    /* The descriptor's unload hook; does nothing (name inferred). */
+    static void Finalize();
 
     /* Copies the owner's position and its rotation (converted to radians). Copies the owner's
      * parameters only when the owner's parameter size equals sizeof(TargetSwitchParams), 0x18

@@ -10,25 +10,23 @@
  * whose hooks load and release the current stage's gadget and effect files. The set-object type
  * table at 0x8052B080 (USA (GUPE8P)) lists the first record at 0x8052B1E4 and the second at
  * 0x8052B428. */
-extern GadgetTypeInfo lbl_8052B678;
-extern GadgetTypeInfo lbl_8052B69C;
+extern GadgetTypeInfo g_gadgetStageDataStartGadgetTypeInfo;
+extern GadgetTypeInfo g_gadgetStageDataEndGadgetTypeInfo;
 
-extern "C" {
-/* The hooks of the two records (behaviour from their bodies). GadgetStageDataStart's first hook
- * empties the resource request list g_resourceRequests (ClearResourceRequests); its second hook is
- * empty. GadgetStageDataEnd's first hook formats "stg%04d/stg%04d_gdt.one" with
- * g_gameState.currentStage.stageNumber for both numbers and, when the file manager's m_exists
- * returns true for that path, passes a ResourceOneFileReq for it with g_resourceRequests (or a null
- * resource when the allocation fails) to ResourceManager::Register with RESOURCE_STAGE_GADGET. It
- * then formats "stg%04d/stg%04d_fx.one" the same way and, when that path passes the same test,
- * stores the launcher Effect::PJS::Launcher::Create creates for it as the launch info that
- * PlayStageEffect uses. Its second hook releases that launch info and calls ResourceManager::Remove
- * with RESOURCE_STAGE_GADGET. */
-void fn_80168FF4(void);
-void fn_80168FF0(void);
-void fn_80168E64(void);
-void fn_80168D68(void);
-}
+/* The hooks of the two records (names inferred, behaviour from their bodies).
+ * GadgetStageDataStart's first hook empties the resource request list g_resourceRequests
+ * (ClearResourceRequests); its second hook is empty. GadgetStageDataEnd's first hook formats
+ * "stg%04d/stg%04d_gdt.one" with g_gameState.currentStage.stageNumber for both numbers and, when
+ * the file manager's m_exists returns true for that path, passes a ResourceOneFileReq for it with
+ * g_resourceRequests (or a null resource when the allocation fails) to ResourceManager::Register
+ * with RESOURCE_STAGE_GADGET. It then formats "stg%04d/stg%04d_fx.one" the same way and, when that
+ * path passes the same test, stores the launcher Effect::PJS::Launcher::Create creates for it as
+ * the launch info that PlayStageEffect uses. Its second hook releases that launch info and calls
+ * ResourceManager::Remove with RESOURCE_STAGE_GADGET. */
+void InitializeGadgetStageDataStart();
+void FinalizeGadgetStageDataStart();
+void InitializeGadgetStageDataEnd();
+void FinalizeGadgetStageDataEnd();
 
 /* PlayStageEffect (name inferred) creates effect id of the stage's effect file, places it, clears
  * its ELEMENT_PAUSED and returns it. The pointer is empty when no effect was created (behaviour

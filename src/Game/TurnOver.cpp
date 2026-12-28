@@ -428,11 +428,11 @@ void TurnOverTask::PlaySound(Sound sound) {
 
 } // namespace TurnOver
 
-extern "C" void fn_80125620(void) {
+void TurnOver::TurnOverTask::InitializeTurnOver() {
     RequestResource("TURNOVER.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_8012561C(void) {}
+void TurnOver::TurnOverTask::FinalizeTurnOver() {}
 
 void TurnOver::TurnOverTask::CreateTurnOver(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
@@ -440,11 +440,11 @@ void TurnOver::TurnOverTask::CreateTurnOver(SetAdapter *owner) {
     new TurnOverTask(parent, owner, RESOURCE_STAGE_GADGET, "TURNOVER.BIN");
 }
 
-extern "C" void fn_8012558C(void) {
+void TurnOver::TurnOverTask::InitializeTank() {
     RequestResource("TANK.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_80125588(void) {}
+void TurnOver::TurnOverTask::FinalizeTank() {}
 
 void TurnOver::TurnOverTask::CreateTank(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
@@ -458,12 +458,30 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_80527E0C = {
-    "TURNOVER", fn_80125620, fn_8012561C, TurnOver::TurnOverTask::CreateTurnOver, 0, 0, 0x23, 1,
-    0,          10,          s_paramInfo,
+GadgetTypeInfo g_turnOverGadgetTypeInfo = {
+    "TURNOVER",
+    TurnOver::TurnOverTask::InitializeTurnOver,
+    TurnOver::TurnOverTask::FinalizeTurnOver,
+    TurnOver::TurnOverTask::CreateTurnOver,
+    0,
+    0,
+    0x23,
+    1,
+    0,
+    10,
+    s_paramInfo,
 };
 
-GadgetTypeInfo lbl_80527E30 = {
-    "TANK", fn_8012558C, fn_80125588, TurnOver::TurnOverTask::CreateTank, 0, 0, 0x21, 1,
-    0,      10,          s_paramInfo,
+GadgetTypeInfo g_tankGadgetTypeInfo = {
+    "TANK",
+    TurnOver::TurnOverTask::InitializeTank,
+    TurnOver::TurnOverTask::FinalizeTank,
+    TurnOver::TurnOverTask::CreateTank,
+    0,
+    0,
+    0x21,
+    1,
+    0,
+    10,
+    s_paramInfo,
 };

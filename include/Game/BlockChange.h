@@ -50,6 +50,10 @@ class BlockChange : public Task {
 
     /* Creates the task under the Gadget root when its allocation succeeds (name inferred). */
     static void Create(SetAdapter *owner);
+    /* The descriptor's load hook; does nothing (name inferred). */
+    static void Initialize();
+    /* The descriptor's unload hook; does nothing (name inferred). */
+    static void Finalize();
 
     /* Copies the owner's position into m_position and its parameter block into m_params (see
      * BlockChangeParams) (name inferred). */

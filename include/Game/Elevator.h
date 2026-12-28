@@ -91,6 +91,10 @@ class Elevator : public Gadget {
 
     /* Creates the gadget under the Gadget root when its allocation succeeds. */
     static void Create(SetAdapter *owner);
+    /* Requests ELEVATOR.BIN (name inferred). */
+    static void Initialize();
+    /* The descriptor's unload hook; does nothing (name inferred). */
+    static void Finalize();
 
     /* Copies the owner's position and rotation (converted to radians) into the character info, the
      * owner's parameters into m_params only when their size is sizeof(ElevatorParams), 0x10

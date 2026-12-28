@@ -166,6 +166,10 @@ class ChaoHolder : public Gadget {
 
     /* Creates the gadget under the Gadget root and its Chao (name inferred). */
     static void Create(SetAdapter *owner);
+    /* Requests CHAO.BIN and CHEEZ.BIN (name inferred). */
+    static void Initialize();
+    /* The descriptor's unload hook; does nothing (name inferred). */
+    static void Finalize();
 
     /* Reads the parameters from the owner (name inferred). */
     void ReadParams(SetAdapter *owner);
@@ -504,12 +508,12 @@ ChaoHolder::ChaoHolder(Task *parent, SetAdapter *owner) : Gadget(parent, owner) 
 
 ChaoHolder::~ChaoHolder() {}
 
-extern "C" void fn_8012DE94(void) {
+void ChaoHolder::Initialize() {
     RequestResource("CHAO.BIN", REQUEST_BIN);
     RequestResource("CHEEZ.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_8012DE90(void) {}
+void ChaoHolder::Finalize() {}
 
 void ChaoHolder::Create(SetAdapter *owner) {
     ChaoHolder *holder =
@@ -555,6 +559,16 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_805285D8 = {
-    "Chao", fn_8012DE94, fn_8012DE90, ChaoHolder::Create, 0, 0, 0xBBE, 1, 0, 10, s_paramInfo,
+GadgetTypeInfo g_chaoHolderGadgetTypeInfo = {
+    "Chao",
+    ChaoHolder::Initialize,
+    ChaoHolder::Finalize,
+    ChaoHolder::Create,
+    0,
+    0,
+    0xBBE,
+    1,
+    0,
+    10,
+    s_paramInfo,
 };

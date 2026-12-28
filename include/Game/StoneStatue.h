@@ -54,6 +54,10 @@ class StoneStatue : public Gadget {
 
     /* Creates the gadget under the Gadget root (name inferred). */
     static void Create(SetAdapter *owner);
+    /* Requests STONESTATUE.BIN (name inferred). */
+    static void Initialize();
+    /* The descriptor's unload hook; does nothing (name inferred). */
+    static void Finalize();
 
     /* Reads the position, the rotation and the parameters from the owner, clears m_tracking and
      * restores the remembered health to 2 (name inferred). */

@@ -49,6 +49,10 @@ class Gong : public Gadget {
 
     /* Creates the gadget under the Gadget root. */
     static void Create(SetAdapter *owner);
+    /* Requests GONG.BIN and the file of the CSD project "PR0302RINGANM" (name inferred). */
+    static void Initialize();
+    /* The descriptor's unload hook; does nothing (name inferred). */
+    static void Finalize();
 
     /* Reads the position, the rotation and the parameters from the owner and clears the state,
      * the hit count and the flags. */

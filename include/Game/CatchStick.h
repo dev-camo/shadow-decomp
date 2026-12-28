@@ -30,6 +30,10 @@ class CatchStick : public Gadget {
 
     /* Creates the gadget under the Gadget root (name inferred). */
     static void Create(SetAdapter *owner);
+    /* The descriptor's load hook; does nothing (name inferred). */
+    static void Initialize();
+    /* The descriptor's unload hook; does nothing (name inferred). */
+    static void Finalize();
 
     /* Copies the owner's position and its rotation, converted from degrees to radians
      * (SetAdapter::GetRotation), into the character info, and the owner's parameters into m_length

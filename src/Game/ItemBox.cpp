@@ -424,11 +424,11 @@ void SetItemBoxTask::UpdateBox() {
 
 } // namespace SetItem
 
-extern "C" void fn_8010BBC0(void) {
+void SetItem::SetItemBoxTask::Initialize() {
     RequestResourceByIndex(CommonGadgetFile::ITEMBOX_BIN, REQUEST_BIN);
 }
 
-extern "C" void fn_8010BBBC(void) {}
+void SetItem::SetItemBoxTask::Finalize() {}
 
 void SetItem::SetItemBoxTask::Create(SetAdapter *owner) {
     new SetItemBoxTask(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
@@ -534,9 +534,18 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_805265B0 = {
-    "ITEM_BOX", fn_8010BBC0, fn_8010BBBC, SetItem::SetItemBoxTask::Create, 0, 0, 0x12, 1,
-    0,          10,          s_paramInfo,
+GadgetTypeInfo g_itemBoxGadgetTypeInfo = {
+    "ITEM_BOX",
+    SetItem::SetItemBoxTask::Initialize,
+    SetItem::SetItemBoxTask::Finalize,
+    SetItem::SetItemBoxTask::Create,
+    0,
+    0,
+    0x12,
+    1,
+    0,
+    10,
+    s_paramInfo,
 };
 
 const char *SetItem::ItemBox::s_itemNames[SetItem::ItemBox::TYPE_COUNT] = {

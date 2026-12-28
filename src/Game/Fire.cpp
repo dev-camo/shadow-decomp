@@ -157,9 +157,9 @@ void Fire::OnHitBefore(AttackCallbackParam &param) {
 
 } // namespace Fire
 
-extern "C" void fn_8010403C(void) {}
+void Fire::Fire::Initialize() {}
 
-extern "C" void fn_80104038(void) {}
+void Fire::Fire::Finalize() {}
 
 void Fire::Fire::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
@@ -174,6 +174,16 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_80525FA4 = {
-    "FIRE", fn_8010403C, fn_80104038, Fire::Fire::Create, 0, 0, 0x34, 1, 0, 10, s_paramInfo,
+GadgetTypeInfo g_fireGadgetTypeInfo = {
+    "FIRE",
+    Fire::Fire::Initialize,
+    Fire::Fire::Finalize,
+    Fire::Fire::Create,
+    0,
+    0,
+    0x34,
+    1,
+    0,
+    10,
+    s_paramInfo,
 };

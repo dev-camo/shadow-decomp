@@ -221,11 +221,11 @@ void Switch::ShowState() {
 
 } // namespace Switch
 
-extern "C" void fn_8012315C(void) {
+void Switch::Switch::Initialize() {
     RequestResourceByIndex(CommonGadgetFile::SWITCH_BIN, REQUEST_BIN);
 }
 
-extern "C" void fn_80123158(void) {}
+void Switch::Switch::Finalize() {}
 
 void Switch::Switch::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
@@ -250,6 +250,16 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_80527B40 = {
-    "SWITCH", fn_8012315C, fn_80123158, Switch::Switch::Create, 0, 0, 0x15, 1, 0, 10, s_paramInfo,
+GadgetTypeInfo g_switchGadgetTypeInfo = {
+    "SWITCH",
+    Switch::Switch::Initialize,
+    Switch::Switch::Finalize,
+    Switch::Switch::Create,
+    0,
+    0,
+    0x15,
+    1,
+    0,
+    10,
+    s_paramInfo,
 };

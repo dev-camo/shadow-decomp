@@ -396,11 +396,11 @@ void Weight::OnDamage(AttackCallbackParam &param) {
 
 } // namespace Weight
 
-extern "C" void fn_8012AC28(void) {
+void Weight::Weight::Initialize() {
     RequestResource("WEIGHT.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_8012AC24(void) {}
+void Weight::Weight::Finalize() {}
 
 void Weight::Weight::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
@@ -437,6 +437,16 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_80528344 = {
-    "WEIGHT", fn_8012AC28, fn_8012AC24, Weight::Weight::Create, 0, 0, 0x19, 1, 0, 10, s_paramInfo,
+GadgetTypeInfo g_weightGadgetTypeInfo = {
+    "WEIGHT",
+    Weight::Weight::Initialize,
+    Weight::Weight::Finalize,
+    Weight::Weight::Create,
+    0,
+    0,
+    0x19,
+    1,
+    0,
+    10,
+    s_paramInfo,
 };

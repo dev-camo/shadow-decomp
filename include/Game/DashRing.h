@@ -35,6 +35,10 @@ class DashRing : public Gadget {
 
     /* Creates the gadget under the Gadget root (name inferred). */
     static void Create(SetAdapter *owner);
+    /* Requests DASHRING.BIN (name inferred). */
+    static void Initialize();
+    /* The descriptor's unload hook; does nothing (name inferred). */
+    static void Finalize();
 
     /* Reads the position, rotation and parameters from the owner (name inferred). */
     void ReadOwner(SetAdapter *owner);

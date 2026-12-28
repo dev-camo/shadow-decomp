@@ -733,15 +733,16 @@ extern "C" void fn_8014559C(void) {
     fn_8014565C();
 }
 
-/* The descriptor's load hook: adds the model file to the list of resources to load (name
- * inferred). */
-extern "C" void fn_80145570(void) {
+namespace EggBalloon {
+
+/* The descriptor's load hook: adds the model file to the list of resources to load (name and
+ * namespace placement inferred). */
+void Initialize() {
     RequestResource("EGGBALLOON.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_8014556C(void) {}
-
-namespace EggBalloon {
+/* The descriptor's unload hook (name and namespace placement inferred). */
+void Finalize() {}
 
 boost::weak_ptr<CharInfo> SetEggBalloon::GetCharInfo() {
     return m_charInfo;
@@ -749,6 +750,6 @@ boost::weak_ptr<CharInfo> SetEggBalloon::GetCharInfo() {
 
 } // namespace EggBalloon
 
-GadgetTypeInfo lbl_80529AF4 = {
-    "EGG_BALLOON", fn_80145570, fn_8014556C, 0, 0, 0, 0x1450, 1, 0x80, 10, 0,
+GadgetTypeInfo g_eggBalloonGadgetTypeInfo = {
+    "EGG_BALLOON", EggBalloon::Initialize, EggBalloon::Finalize, 0, 0, 0, 0x1450, 1, 0x80, 10, 0,
 };

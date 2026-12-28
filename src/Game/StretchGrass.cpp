@@ -401,16 +401,14 @@ void SetStretchGrass::OnCommand(CharCommand &command) {
 
 } // namespace StretchGrass
 
-/* The descriptor's first hook: lists the three resource files for loading and clears
- * s_activeState. */
-extern "C" void fn_8014BD6C(void) {
+void StretchGrass::SetStretchGrass::Initialize() {
     RequestResource("JG0404STRETCH.DFF", REQUEST_FILE);
     RequestResource("JG0404STRETCHONE.DFF", REQUEST_FILE);
     RequestResource("JG0404STRETCH.DMA", REQUEST_FILE);
     s_activeState = 0;
 }
 
-extern "C" void fn_8014BD68(void) {}
+void StretchGrass::SetStretchGrass::Finalize() {}
 
 void StretchGrass::SetStretchGrass::Create(SetAdapter *owner) {
     new SetStretchGrass(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
@@ -425,7 +423,16 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_8052A2F0 = {
-    "NOBI_KUSA", fn_8014BD6C, fn_8014BD68, StretchGrass::SetStretchGrass::Create, 0, 0, 0x1137, 1,
-    0,           10,          s_paramInfo,
+GadgetTypeInfo g_stretchGrassGadgetTypeInfo = {
+    "NOBI_KUSA",
+    StretchGrass::SetStretchGrass::Initialize,
+    StretchGrass::SetStretchGrass::Finalize,
+    StretchGrass::SetStretchGrass::Create,
+    0,
+    0,
+    0x1137,
+    1,
+    0,
+    10,
+    s_paramInfo,
 };

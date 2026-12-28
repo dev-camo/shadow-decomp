@@ -249,11 +249,11 @@ void SecretDoor::UpdateModelMatrix() {
 
 } // namespace SecretDoor
 
-extern "C" void fn_8011B62C(void) {
+void SecretDoor::SecretDoor::Initialize() {
     RequestResource(s_modelFile, REQUEST_BIN);
 }
 
-extern "C" void fn_8011B628(void) {}
+void SecretDoor::SecretDoor::Finalize() {}
 
 void SecretDoor::SecretDoor::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
@@ -261,6 +261,16 @@ void SecretDoor::SecretDoor::Create(SetAdapter *owner) {
     new SecretDoor(parent, owner);
 }
 
-GadgetTypeInfo lbl_80527158 = {
-    "SECRETDOOR", fn_8011B62C, fn_8011B628, SecretDoor::SecretDoor::Create, 0, 0, 0x1E, 1, 0, 10, 0,
+GadgetTypeInfo g_secretDoorGadgetTypeInfo = {
+    "SECRETDOOR",
+    SecretDoor::SecretDoor::Initialize,
+    SecretDoor::SecretDoor::Finalize,
+    SecretDoor::SecretDoor::Create,
+    0,
+    0,
+    0x1E,
+    1,
+    0,
+    10,
+    0,
 };

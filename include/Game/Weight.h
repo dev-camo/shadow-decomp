@@ -86,6 +86,10 @@ class Weight : public Gadget {
 
     /* Creates the gadget under the Gadget root. */
     static void Create(SetAdapter *owner);
+    /* Requests WEIGHT.BIN (name inferred). */
+    static void Initialize();
+    /* The descriptor's unload hook; does nothing (name inferred). */
+    static void Finalize();
 
     /* Reads the position, rotation and com id from the owner, and the parameters when the owner's
      * block is 0x24 bytes (SetAdapter::GetParams); raises the character info by "height" above the

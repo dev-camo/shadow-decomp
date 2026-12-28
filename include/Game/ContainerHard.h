@@ -98,6 +98,10 @@ class ContainerHard : public GadgetPickup::PickupBase {
      * and Reset with owner and creates a GadgetPickup::SetPickupBaseTask for it under the Gadget
      * root (only when the allocation succeeds; the result is not kept). */
     static void Create(SetAdapter *owner);
+    /* Requests CONTAINERHARD.BIN (name inferred). */
+    static void Initialize();
+    /* The descriptor's unload hook; does nothing (name inferred). */
+    static void Finalize();
 
     /* What the container is worth (name inferred): passed to AddScore when it breaks, and to
      * fn_8027B338 and fn_80254384, which build its thrown and its vacuumed form. */

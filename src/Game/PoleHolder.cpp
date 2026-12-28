@@ -699,11 +699,11 @@ PoleHolder::PoleHolder(Task *parent, SetAdapter *owner) : Gadget(parent, owner) 
 
 PoleHolder::~PoleHolder() {}
 
-extern "C" void fn_800D7E88(void) {
+void PoleHolder::Initialize() {
     RequestResource("STONEPOLE.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_800D7E84(void) {}
+void PoleHolder::Finalize() {}
 
 void PoleHolder::Create(SetAdapter *owner) {
     PoleHolder *holder =
@@ -775,6 +775,16 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_8052383C = {
-    "STONE_POLE", fn_800D7E88, fn_800D7E84, PoleHolder::Create, 0, 0, 0x837, 1, 0, 20, s_paramInfo,
+GadgetTypeInfo g_poleHolderGadgetTypeInfo = {
+    "STONE_POLE",
+    PoleHolder::Initialize,
+    PoleHolder::Finalize,
+    PoleHolder::Create,
+    0,
+    0,
+    0x837,
+    1,
+    0,
+    20,
+    s_paramInfo,
 };

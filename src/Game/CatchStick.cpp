@@ -151,9 +151,9 @@ void CatchStick::OnCollision(GadgetColliDetectArgs &args) {
     ForEachPlayerCharacterHit(args, SendTouchLine, &context);
 }
 
-extern "C" void fn_800F4B5C(void) {}
+void CatchStick::Initialize() {}
 
-extern "C" void fn_800F4B58(void) {}
+void CatchStick::Finalize() {}
 
 void CatchStick::Create(SetAdapter *owner) {
     new CatchStick(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
@@ -164,6 +164,16 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_80525278 = {
-    "CATCHSTICK", fn_800F4B5C, fn_800F4B58, CatchStick::Create, 0, 0, 0x5A, 1, 0, 10, s_paramInfo,
+GadgetTypeInfo g_catchStickGadgetTypeInfo = {
+    "CATCHSTICK",
+    CatchStick::Initialize,
+    CatchStick::Finalize,
+    CatchStick::Create,
+    0,
+    0,
+    0x5A,
+    1,
+    0,
+    10,
+    s_paramInfo,
 };

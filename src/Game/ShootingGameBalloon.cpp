@@ -307,12 +307,12 @@ void BalloonGenerator::OnCommand(CharCommand &command) {
     }
 }
 
-extern "C" void fn_8013AEE4(void) {
+void BalloonGenerator::Initialize() {
     RequestResource("SHOOTINGGAMEBALLOON.BIN", REQUEST_BIN);
     ManagerTask::Init();
 }
 
-extern "C" void fn_8013AEC4(void) {
+void BalloonGenerator::Finalize() {
     ManagerTask::Release();
 }
 
@@ -368,8 +368,17 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_805291B8 = {
-    "PARK_BALLOON", fn_8013AEE4, fn_8013AEC4, BalloonGenerator::Create, 0, 0, 0xC82, 1, 0, 10,
+GadgetTypeInfo g_shootingGameBalloonGadgetTypeInfo = {
+    "PARK_BALLOON",
+    BalloonGenerator::Initialize,
+    BalloonGenerator::Finalize,
+    BalloonGenerator::Create,
+    0,
+    0,
+    0xC82,
+    1,
+    0,
+    10,
     s_paramInfo,
 };
 

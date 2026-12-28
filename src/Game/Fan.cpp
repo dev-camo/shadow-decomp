@@ -525,11 +525,11 @@ static const char *GetParamLabel(GadgetParamCursor *cursor) {
 
 } // namespace Fan
 
-extern "C" void fn_80102300(void) {
+void Fan::Fan::Initialize() {
     RequestResource("FAN.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_801022FC(void) {}
+void Fan::Fan::Finalize() {}
 
 void Fan::Fan::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
@@ -537,11 +537,11 @@ void Fan::Fan::Create(SetAdapter *owner) {
     new Fan(parent, owner, RESOURCE_COMMON_GADGET);
 }
 
-extern "C" void fn_80102278(void) {
+void Fan::Fan::InitializeStage() {
     RequestResource("FAN.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_80102274(void) {}
+void Fan::Fan::FinalizeStage() {}
 
 void Fan::Fan::CreateStage(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
@@ -563,11 +563,21 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_80525E24 = {
-    "FAN", fn_80102300, fn_801022FC, Fan::Fan::Create, 0, 0, 0x1A, 1, 0, 10, s_paramInfo,
+GadgetTypeInfo g_fanGadgetTypeInfo = {
+    "FAN", Fan::Fan::Initialize, Fan::Fan::Finalize, Fan::Fan::Create, 0, 0, 0x1A, 1, 0,
+    10,    s_paramInfo,
 };
 
-GadgetTypeInfo lbl_80525E48 = {
-    "FAN STAGE", fn_80102278, fn_80102274, Fan::Fan::CreateStage, 0, 0, 0x2594,
-    1,           0,           10,          s_paramInfo,
+GadgetTypeInfo g_fanStageGadgetTypeInfo = {
+    "FAN STAGE",
+    Fan::Fan::InitializeStage,
+    Fan::Fan::FinalizeStage,
+    Fan::Fan::CreateStage,
+    0,
+    0,
+    0x2594,
+    1,
+    0,
+    10,
+    s_paramInfo,
 };

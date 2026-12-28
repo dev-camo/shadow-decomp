@@ -84,11 +84,11 @@ void Footing::UpdateModelMatrix() {
     }
 }
 
-extern "C" void fn_80149360(void) {
+void Footing::Initialize() {
     RequestResource("FOOTING.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_8014935C(void) {}
+void Footing::Finalize() {}
 
 void Footing::Create(SetAdapter *owner) {
     new Footing(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
@@ -99,6 +99,7 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_80529D68 = {
-    "FOOTING", fn_80149360, fn_8014935C, Footing::Create, 0, 0, 0x1130, 1, 0, 10, s_paramInfo,
+GadgetTypeInfo g_footingGadgetTypeInfo = {
+    "FOOTING", Footing::Initialize, Footing::Finalize, Footing::Create, 0, 0, 0x1130, 1, 0,
+    10,        s_paramInfo,
 };

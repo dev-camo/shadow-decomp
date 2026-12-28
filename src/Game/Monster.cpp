@@ -104,11 +104,11 @@ Monster::~Monster() {
     CharInfoTableSingleton::Instance()->Remove(m_charInfo);
 }
 
-extern "C" void fn_801392A0(void) {
+void Monster::Initialize() {
     RequestResource("MONSTER.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_8013929C(void) {}
+void Monster::Finalize() {}
 
 void Monster::Create(SetAdapter *owner) {
     new Monster(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
@@ -372,6 +372,7 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_80528DEC = {
-    "Monster", fn_801392A0, fn_8013929C, Monster::Create, 0, 0, 0xBC7, 1, 0, 10, s_paramInfo,
+GadgetTypeInfo g_monsterGadgetTypeInfo = {
+    "Monster", Monster::Initialize, Monster::Finalize, Monster::Create, 0, 0, 0xBC7, 1, 0,
+    10,        s_paramInfo,
 };

@@ -55,6 +55,10 @@ class Cage : public Gadget {
 
     /* Creates the gadget under the Gadget root (name inferred). */
     static void Create(SetAdapter *owner);
+    /* Requests CASE.BIN (name inferred). */
+    static void Initialize();
+    /* The descriptor's unload hook; does nothing (name inferred). */
+    static void Finalize();
 
     /* Copies the owner's position, rotation, parameters (SetAdapter::GetParams, only when the
      * owner's parameter block has their size) and com id, and sets STATE_CLOSED (name inferred). */
