@@ -28,21 +28,31 @@ class ExternalCameraRequest;
  * tail from 0xC is unmapped. */
 class BossCtrlUnit {
   public:
+    /* Update pass selector for m_phase (type and enumerator names inferred from BossCtrl,
+     * BossModeCtrlUnit, and BossAfterCtrl; the GameCube builds access four bytes and the PS2
+     * release (SLUS-21261) one: sb at 0x56DDD0, 0x56E080, 0x56DDF0, and 0x56B928; lbu at 0x440234
+     * and 0x4AAA74, which supports an enumeration). BossCtrlUnit initializes m_phase to
+     * PHASE_PRE_MODE (kept by units that do not reassign it, such as
+     * BossCtrlUnit_CheckFirstDamage, HeavyDogCtrlUnit_Barrier, and HeavyDog0410CtrlUnit_Mine),
+     * while BossModeCtrlUnit selects PHASE_MODE. */
+    enum Phase { PHASE_PRE_MODE = 0, PHASE_MODE = 1, PHASE_POST_MODE = 2, PHASE_AFTER_CTRL = 3 };
+
     /* Inline: every derived constructor expands it. */
-    BossCtrlUnit(BossVarParam *param) : m_phase(0), m_param(param) {}
+    BossCtrlUnit(BossVarParam *param) : m_phase(PHASE_PRE_MODE), m_param(param) {}
     /* Inline: HeavyDog0410CtrlUnit's destructor (0x8024EA8C) stores BossCtrlUnit's vtable for the
      * virtual base instead of calling this destructor. The copy the linker keeps is 0x80231EF0. */
     virtual ~BossCtrlUnit() {}
     /* Pure (null in BossCtrlUnit's vtable). BossCtrl's object (USA (GUPE8P) 0x80179BB0) calls it on
-     * units in passes 0, 1 and 2 and BossAfterCtrl's object (0x801F1D1C) calls it on pass 3 (see
-     * m_phase), passing g_gameState.frameTime.character.time and removing units whose Update
-     * returns true (name inferred). */
+     * units in passes PHASE_PRE_MODE, PHASE_MODE, and PHASE_POST_MODE and BossAfterCtrl's object
+     * (0x801F1D1C) calls it on PHASE_AFTER_CTRL (see m_phase), passing
+     * g_gameState.frameTime.character.time and removing units whose Update returns true (name
+     * inferred). */
     virtual bool Update(float arg) = 0;
 
-    /* Update pass selector. BossCtrl's object updates its units in three passes, those whose word
-     * here is 0, then 1, then 2 (0x80179BB0); BossAfterCtrl's object updates those whose word here
-     * is 3 (0x801F1D1C). */
-    /* 0x04 */ s32 m_phase;
+    /* Update pass selector. BossCtrl's object updates its units in three passes, those whose phase
+     * is PHASE_PRE_MODE, then PHASE_MODE, then PHASE_POST_MODE (0x80179BB0); BossAfterCtrl's object
+     * updates those whose phase is PHASE_AFTER_CTRL (0x801F1D1C). */
+    /* 0x04 */ Phase m_phase;
     /* 0x08 */ BossVarParam *m_param;
 };
 CHECK_SIZEOF(BossCtrlUnit, 0xC);
@@ -150,10 +160,11 @@ class BossCtrlUnit_FixLookCharCamera : public virtual BossCtrlUnit {
 CHECK_SIZEOF(BossCtrlUnit_FixLookCharCamera, 0x40);
 
 /* BossCtrlUnit_StageObject: a stage object of a boss arena (behaviour inferred). The constructor
- * sets m_phase to 3, keeps radius in m_radius and a copy of *position in m_position, and creates up
- * to two clumps from the resources with key RESOURCE_BOSS (model and secondModel; no second clump
- * when secondModel is -1), placed at position with the three angles at rotation. When animation is
- * not null, the first clump also gets that texture animation. The parameter names are inferred. */
+ * sets m_phase to PHASE_AFTER_CTRL, keeps radius in m_radius and a copy of *position in
+ * m_position, and creates up to two clumps from the resources with key RESOURCE_BOSS (model and
+ * secondModel; no second clump when secondModel is -1), placed at position with the three angles
+ * at rotation. When animation is not null, the first clump also gets that texture animation. The
+ * parameter names are inferred. */
 class BossCtrlUnit_StageObject : public BossCtrlUnit {
   public:
     BossCtrlUnit_StageObject(BossVarParam *param, const Vector3 *position, const Vector3 *rotation,
@@ -174,7 +185,7 @@ class BossCtrlUnit_StageObject : public BossCtrlUnit {
 CHECK_SIZEOF(BossCtrlUnit_StageObject, 0x28);
 
 /* BossCtrlUnit_Shadow: drops a shadow below the boss (behaviour inferred from Update). The
- * constructor sets m_phase to 3 and keeps size in m_size. */
+ * constructor sets m_phase to PHASE_AFTER_CTRL and keeps size in m_size. */
 class BossCtrlUnit_Shadow : public BossCtrlUnit {
   public:
     BossCtrlUnit_Shadow(BossVarParam *param, float size);
@@ -209,13 +220,13 @@ class BossCtrlUnit_PlayCameraMotion : public BossCtrlUnit {
      * must not be null; other builds treat a missing motion as ended. */
     virtual bool Update(float arg);
 
-    /* Sets m_phase to 3, finds the camera motion motionId in the boss resources (key
-     * RESOURCE_BOSS), starts at its first frame, creates a CameraModeUser whose switch-on callback
-     * and update callback call OnSwitchOn and OnUpdate, and requests a camera with that mode (name
-     * inferred). Neither constructor initializes m_motion or m_frame: in matching builds, when the
-     * resource has no data, both keep whatever the allocation held, and Update and ApplyMotion read
-     * them (other builds clear them; see Init). The callbacks keep this, so the mode must not
-     * outlive the unit; the destructor only releases the request. */
+    /* Sets m_phase to PHASE_AFTER_CTRL, finds the camera motion motionId in the boss resources
+     * (key RESOURCE_BOSS), starts at its first frame, creates a CameraModeUser whose switch-on
+     * callback and update callback call OnSwitchOn and OnUpdate, and requests a camera with that
+     * mode (name inferred). Neither constructor initializes m_motion or m_frame: in matching
+     * builds, when the resource has no data, both keep whatever the allocation held, and Update
+     * and ApplyMotion read them (other builds clear them; see Init). The callbacks keep this, so
+     * the mode must not outlive the unit; the destructor only releases the request. */
     void Init(int motionId, float arg4, float arg5);
     /* Applies the motion at m_frame, transformed by m_matrix, to the camera mode when there is a
      * motion (ApplyCameraMotionToMode; name inferred). */
@@ -240,8 +251,8 @@ class BossCtrlUnit_PlayCameraMotion : public BossCtrlUnit {
 };
 CHECK_SIZEOF(BossCtrlUnit_PlayCameraMotion, 0x54);
 
-/* BossCtrlUnit_DamageEff: constructor at 0x80292528. It sets m_phase to 2 and passes the
- * variables' m_render and m_materialParam with four float constants to fn_80336888. The Egg
+/* BossCtrlUnit_DamageEff: constructor at 0x80292528. It sets m_phase to PHASE_POST_MODE and passes
+ * the variables' m_render and m_materialParam with four float constants to fn_80336888. The Egg
  * Mecha's damage callback creates one for each hit (0x802A63CC). The region from 0xC is not set by
  * the constructor and not mapped. */
 class BossCtrlUnit_DamageEff : public BossCtrlUnit {

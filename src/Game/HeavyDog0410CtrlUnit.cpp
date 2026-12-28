@@ -32,7 +32,7 @@ using SonicteamUSA::System::CharaColli::CharaColliManager;
 
 HeavyDog0410CtrlUnit_Move::HeavyDog0410CtrlUnit_Move(HeavyDog0410VarParam *param)
     : BossCtrlUnit(param), HeavyDog0410CtrlUnit(param) {
-    m_phase = 2;
+    m_phase = PHASE_POST_MODE;
 }
 
 HeavyDog0410CtrlUnit_Move::~HeavyDog0410CtrlUnit_Move() {}
@@ -293,7 +293,7 @@ void HeavyDog0410CtrlUnit_Mine::OnDamage(AttackCallbackParam &param) {
 
 HeavyDog0410CtrlUnit_Dust::HeavyDog0410CtrlUnit_Dust(HeavyDog0410VarParam *param)
     : BossCtrlUnit(param), HeavyDog0410CtrlUnit(param) {
-    m_phase = 3;
+    m_phase = PHASE_AFTER_CTRL;
     m_effect = Effect::PJS::EffectManagerPJS::Instance()->Create(
         boost::shared_ptr<EffectLaunchInfo>(m_heavyDog0410Param->m_effectLaunchInfo), 0x16);
 

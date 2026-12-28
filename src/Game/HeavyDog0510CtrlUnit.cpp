@@ -19,7 +19,7 @@
 
 HeavyDog0510CtrlUnit_Move::HeavyDog0510CtrlUnit_Move(HeavyDog0510VarParam *param)
     : BossCtrlUnit(param), HeavyDog0510CtrlUnit(param) {
-    m_phase = 2;
+    m_phase = PHASE_POST_MODE;
 }
 
 HeavyDog0510CtrlUnit_Move::~HeavyDog0510CtrlUnit_Move() {}
@@ -127,7 +127,7 @@ HeavyDog0510CtrlUnit_Bomb::HeavyDog0510CtrlUnit_Bomb(HeavyDog0510VarParam *param
                                                      const Vector3 *position,
                                                      const Vector3 *velocity)
     : BossCtrlUnit(param), HeavyDog0510CtrlUnit(param) {
-    m_phase = 2;
+    m_phase = PHASE_POST_MODE;
     m_bomb = CreateThrowBomb(m_heavyDog0510Param->m_bossTask, 0);
 
     boost::shared_ptr<ThrowBomb> bomb(m_bomb.lock());

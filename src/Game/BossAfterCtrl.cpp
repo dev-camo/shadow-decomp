@@ -9,10 +9,10 @@
 #include "Game/UnkPtrList_80028B30.h"
 #include "boost/shared_ptr.hpp"
 
-/* Update walks the variables' control unit list and updates the units whose m_phase is 3, which
- * BossCtrl's object does not update, removing each one whose Update returns true (behaviour
- * inferred). It does not test the list pointer, which BossCtrl's object clears in its
- * destructor. */
+/* Update walks the variables' control unit list and updates the units whose m_phase is
+ * PHASE_AFTER_CTRL, which BossCtrl's object does not update, removing each one whose Update
+ * returns true (behaviour inferred). It does not test the list pointer, which BossCtrl's object
+ * clears in its destructor. */
 class UnkBossAfterCtrlImpl_801F1E1C {
   public:
     UnkBossAfterCtrlImpl_801F1E1C(BossVarParam *param);
@@ -33,9 +33,9 @@ void UnkBossAfterCtrlImpl_801F1E1C::Update(float arg) {
     UnkPtrList_80028B30<BossCtrlUnit>::Iterator it(m_param->m_ctrlUnits->Begin());
 
     while (it != m_param->m_ctrlUnits->End()) {
-        s32 unitPhase = (*it)->m_phase;
+        BossCtrlUnit::Phase unitPhase = (*it)->m_phase;
 
-        if (unitPhase == 3 && (*it)->Update(arg)) {
+        if (unitPhase == BossCtrlUnit::PHASE_AFTER_CTRL && (*it)->Update(arg)) {
             m_param->m_ctrlUnits->Erase(it++);
         } else {
             it++;

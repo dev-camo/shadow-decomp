@@ -11,7 +11,7 @@
 
 BlackBull0412CtrlUnit_MoveMotion::BlackBull0412CtrlUnit_MoveMotion(BlackBull0412VarParam *param)
     : BossCtrlUnit(param), BlackBull0412CtrlUnit(param) {
-    m_phase = 2;
+    m_phase = PHASE_POST_MODE;
 }
 
 BlackBull0412CtrlUnit_MoveMotion::~BlackBull0412CtrlUnit_MoveMotion() {}

@@ -78,7 +78,7 @@ void TurnMatrixTowards(Matrix34 *matrix, const Vector3 *target, float maxAngle) 
 
 DevilDoomCtrlUnit_GetStatus::DevilDoomCtrlUnit_GetStatus(DevilDoomVarParam *param)
     : BossCtrlUnit(param), DevilDoomCtrlUnit(param) {
-    m_phase = 0;
+    m_phase = PHASE_PRE_MODE;
     /* DevilDoomVarParam leaves m_targetPosition and m_previousTargetPosition unset. The only
      * player-dependent stores are this constructor's copy of the player position into
      * m_previousTargetPosition and Update's copy into m_targetPosition (while m_targetFixed is
@@ -172,7 +172,7 @@ bool DevilDoomCtrlUnit_GetStatus::Update(float arg) {
 DevilDoomCtrlUnit_AttackCallback::DevilDoomCtrlUnit_AttackCallback(DevilDoomVarParam *param,
                                                                    int index)
     : BossCtrlUnit(param), DevilDoomCtrlUnit(param) {
-    m_phase = 0;
+    m_phase = PHASE_PRE_MODE;
 
     UnkPtrList_80028B30<CharaColliBase>::Iterator it;
     int i;
@@ -249,7 +249,7 @@ void DevilDoomCtrlUnit_AttackCallbackChest::OnDamage(AttackCallbackParam &param)
 
 DevilDoomCtrlUnit_Move::DevilDoomCtrlUnit_Move(DevilDoomVarParam *param)
     : BossCtrlUnit(param), DevilDoomCtrlUnit(param) {
-    m_phase = 2;
+    m_phase = PHASE_POST_MODE;
 }
 
 DevilDoomCtrlUnit_Move::~DevilDoomCtrlUnit_Move() {}
@@ -298,7 +298,7 @@ bool DevilDoomCtrlUnit_FixLookCharCamera::UpdateCondition() {
 
 DevilDoomCtrlUnit_AdjustEye::DevilDoomCtrlUnit_AdjustEye(DevilDoomVarParam *param)
     : BossCtrlUnit(param), DevilDoomCtrlUnit(param) {
-    m_phase = 2;
+    m_phase = PHASE_POST_MODE;
     m_callback = GetMotionCallback();
     stMtnSetNodeCallback(m_devilDoomParam->m_motion, 0x403, DispatchMotionCallback, &m_callback);
     stMtnSetNodeCallback(m_devilDoomParam->m_motion, 0x3F9, DispatchMotionCallback, &m_callback);
@@ -407,7 +407,7 @@ void DevilDoomCtrlUnit_AdjustEye::OnMotionCallback(_stMtnCallbackParam &param) {
 
 DevilDoomCtrlUnit_AdjustNeck::DevilDoomCtrlUnit_AdjustNeck(DevilDoomVarParam *param)
     : BossCtrlUnit(param), DevilDoomCtrlUnit(param) {
-    m_phase = 2;
+    m_phase = PHASE_POST_MODE;
     m_callback = GetMotionCallback();
     stMtnSetNodeCallback(m_devilDoomParam->m_motion, 0x3FE, DispatchMotionCallback, &m_callback);
     stMtnSetNodeCallback(m_devilDoomParam->m_motion, 0x3F4, DispatchMotionCallback, &m_callback);
@@ -459,7 +459,7 @@ void DevilDoomCtrlUnit_AdjustNeck::OnMotionCallback(_stMtnCallbackParam &param) 
 
 DevilDoomCtrlUnit_CheckInterrupt::DevilDoomCtrlUnit_CheckInterrupt(DevilDoomVarParam *param)
     : BossCtrlUnit(param), DevilDoomCtrlUnit(param) {
-    m_phase = 2;
+    m_phase = PHASE_POST_MODE;
 }
 
 DevilDoomCtrlUnit_CheckInterrupt::~DevilDoomCtrlUnit_CheckInterrupt() {}
@@ -492,7 +492,7 @@ DevilDoomCtrlUnit_FireBreath::DevilDoomCtrlUnit_FireBreath(DevilDoomVarParam *pa
                                                            const Vector3 *position,
                                                            const Vector3 *direction)
     : BossCtrlUnit(param), DevilDoomCtrlUnit(param) {
-    m_phase = 2;
+    m_phase = PHASE_POST_MODE;
     m_position = m_tipPosition = *position;
     m_direction = *direction;
     m_segmentCount = 0;
@@ -687,7 +687,7 @@ void DevilDoomCtrlUnit_FireBreath::OnHitBefore(AttackCallbackParam &param) {
 
 DevilDoomCtrlUnit_WingControl::DevilDoomCtrlUnit_WingControl(DevilDoomVarParam *param)
     : BossCtrlUnit(param), DevilDoomCtrlUnit(param) {
-    m_phase = 2;
+    m_phase = PHASE_POST_MODE;
 
     m_motions[0] = stMtnCreatePlayWork(ResourceManager::Instance()->GetBoneId(RESOURCE_BOSS, 7), 2);
     m_motions[1] = stMtnCreatePlayWork(ResourceManager::Instance()->GetBoneId(RESOURCE_BOSS, 8), 2);
@@ -1050,7 +1050,7 @@ float DevilDoomCtrlUnit_WingControl::CalcWingAngle() {
 
 DevilDoomCtrlUnit_BallControl::DevilDoomCtrlUnit_BallControl(DevilDoomVarParam *param)
     : BossCtrlUnit(param), DevilDoomCtrlUnit(param) {
-    m_phase = 2;
+    m_phase = PHASE_POST_MODE;
 
     m_motion = stMtnCreatePlayWork(ResourceManager::Instance()->GetBoneId(RESOURCE_BOSS, 6), 1);
     Vector3 position;
@@ -1089,7 +1089,7 @@ void DevilDoomCtrlUnit_BallControl::OnMotionCallback(_stMtnCallbackParam &param)
 
 DevilDoomCtrlUnit_Cloud::DevilDoomCtrlUnit_Cloud(DevilDoomVarParam *param)
     : BossCtrlUnit(param), DevilDoomCtrlUnit(param) {
-    m_phase = 2;
+    m_phase = PHASE_POST_MODE;
 
     for (int i = 0; i < 3; i++) {
         m_clumps[i] = 0;
@@ -1163,7 +1163,7 @@ void DevilDoomCtrlUnit_CheckMotionAttribute::OnMotionEvent(u16 id, void *payload
 
 DevilDoomCtrlUnit_AdjustTarget::DevilDoomCtrlUnit_AdjustTarget(DevilDoomVarParam *param)
     : BossCtrlUnit(param), DevilDoomCtrlUnit(param) {
-    m_phase = 3;
+    m_phase = PHASE_AFTER_CTRL;
 }
 
 DevilDoomCtrlUnit_AdjustTarget::~DevilDoomCtrlUnit_AdjustTarget() {}
@@ -1221,7 +1221,7 @@ DevilDoomCtrlUnit::DevilDoomCtrlUnit(DevilDoomVarParam *param)
 
 DevilDoomCtrlUnit_DoomsEye::DevilDoomCtrlUnit_DoomsEye(DevilDoomVarParam *param, u16 motionId)
     : BossCtrlUnit(param), DevilDoomCtrlUnit(param) {
-    m_phase = 3;
+    m_phase = PHASE_AFTER_CTRL;
 
     RpClump *source = (RpClump *)ResourceManager::Instance()->GetData(RESOURCE_BOSS, 4);
     m_clump = 0;
