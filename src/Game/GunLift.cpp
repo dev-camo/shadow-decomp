@@ -214,7 +214,7 @@ void GunLift::fn_801B62C4(const boost::weak_ptr<CharInfo> &character) {
     m_gunModel->SetupMotion(2);
     m_gunModel->EnableMotionYMove();
     m_gunModel->RequestMotion(2, 1);
-    m_liftFlags.Set(4);
+    m_liftFlags.Set(FLAG_GUN_MOTION_ACTIVE);
 
     m_gunParticleCtrl.reset();
     m_gunParticleCtrl = CreateGadgetParticleCtrl();
@@ -251,7 +251,7 @@ void GunLift::fn_801B6254() {
     m_gunParticleCtrl.reset();
 
     m_gunModel->ReleaseMotion(2);
-    m_liftFlags.Reset(4);
+    m_liftFlags.Reset(FLAG_GUN_MOTION_ACTIVE);
 
     {
         boost::shared_ptr<CharaColliBase> probe = m_turretModel->GetCollision(1).lock();
@@ -283,8 +283,8 @@ void GunLift::fn_801B6254() {
     m_speed = 0.0f;
     fn_801CEAD4(m_cameraRequest);
 
-    m_liftFlags.Reset(0);
-    m_liftFlags.Reset(3);
+    m_liftFlags.Reset(FLAG_FIRING);
+    m_liftFlags.Reset(FLAG_MOVE_SOUND_PLAYING);
     m_moveSound.Stop();
     m_accelerateSound.Stop();
     fn_8034DB60(m_shotObject);
@@ -292,7 +292,7 @@ void GunLift::fn_801B6254() {
 
 void GunLift::Update(float dt) {
     if (field_0x70.Test(0) && m_path.IsValid()) {
-        if (m_liftFlags.Test(2)) {
+        if (m_liftFlags.Test(FLAG_ACCELERATING)) {
             m_speed += *m_speeds->acceleration * dt;
             m_speed = Clamp(m_speed, 0.0f, *m_speeds->maxSpeed);
         } else if (m_speed > *m_speeds->cruiseSpeed) {
@@ -307,32 +307,32 @@ void GunLift::Update(float dt) {
                                                                   &m_liftInfo->m_position, 0, 0)) {
             m_speed = 0.0f;
 
-            if (m_liftFlags.Test(3)) {
+            if (m_liftFlags.Test(FLAG_MOVE_SOUND_PLAYING)) {
                 AudioManager::Instance()->Play(0x7636, &m_turretInfo->m_position, 0,
                                                SE_OPTION_POSITION);
                 m_moveSound.Stop();
                 m_accelerateSound.Stop();
-                m_liftFlags.Reset(3);
+                m_liftFlags.Reset(FLAG_MOVE_SOUND_PLAYING);
             }
         } else {
-            if (!m_liftFlags.Test(3)) {
+            if (!m_liftFlags.Test(FLAG_MOVE_SOUND_PLAYING)) {
                 m_moveSound = PlayLoopFollowing(0x7635, &m_liftInfo->m_position, this);
                 AudioManager::Instance()->Play(0x7636, &m_turretInfo->m_position, 0,
                                                SE_OPTION_POSITION);
-                m_liftFlags.Set(3);
+                m_liftFlags.Set(FLAG_MOVE_SOUND_PLAYING);
             }
 
-            if (m_liftFlags.Test(2) && m_accelerateSound.m_owner == 0) {
+            if (m_liftFlags.Test(FLAG_ACCELERATING) && m_accelerateSound.m_owner == 0) {
                 m_accelerateSound = PlayLoopFollowing(0x7647, &m_liftInfo->m_position, this);
             }
         }
 
-        if (m_liftFlags.Test(4)) {
+        if (m_liftFlags.Test(FLAG_GUN_MOTION_ACTIVE)) {
             boost::shared_ptr<_stMtnPlayWork> motion = m_gunModel->GetMotionPlayWork(2).lock();
 
             if (motion) {
                 if (stMtnControlWorkFlag(motion.get(), 0, 3, ST_MTN_FLAG_CTRL_READ)) {
-                    m_liftFlags.Reset(4);
+                    m_liftFlags.Reset(FLAG_GUN_MOTION_ACTIVE);
                 } else {
                     _stMtnPlayWork *control = motion.get();
                     unsigned short eventId;
@@ -385,7 +385,7 @@ void GunLift::Update(float dt) {
             }
         }
 
-        if (m_liftFlags.Test(0)) {
+        if (m_liftFlags.Test(FLAG_FIRING)) {
             m_shotTimer -= dt;
 
             if (m_shotTimer < 0.0f) {
@@ -494,12 +494,12 @@ void GunLift::OnCommand(CharCommand *command) {
             command->m_flags |= CharCommand::FLAG_RECEIVED;
             break;
         case 6:
-            m_liftFlags.Set(0);
+            m_liftFlags.Set(FLAG_FIRING);
             m_shotTimer = 0.0f;
             command->m_flags |= CharCommand::FLAG_RECEIVED;
             break;
         case 7:
-            m_liftFlags.Reset(0);
+            m_liftFlags.Reset(FLAG_FIRING);
             fn_8034DB60(m_shotObject);
             command->m_flags |= CharCommand::FLAG_RECEIVED;
             break;
@@ -508,10 +508,10 @@ void GunLift::OnCommand(CharCommand *command) {
             command->m_flags |= CharCommand::FLAG_RECEIVED;
             break;
         case 2:
-            m_liftFlags.Set(2);
+            m_liftFlags.Set(FLAG_ACCELERATING);
             break;
         case 3:
-            m_liftFlags.Reset(2);
+            m_liftFlags.Reset(FLAG_ACCELERATING);
             m_accelerateSound.Stop();
             break;
         }
