@@ -101,11 +101,15 @@ CHECK_SIZEOF(BlackBullCtrlUnit_FireExplosion, 0x48);
 
 /* BlackBullCtrlUnit_FireBall (class name from RTTI): a fireball of radius m_radius that flies from
  * m_start along m_velocity with an attacking probe at m_position. When it hits the ground it leaves
- * a fire explosion (m_kind 0) or a wave ring of fire without (1) or with (2) walls; it also ends
- * m_blackBullParam->m_params.fireBallMaxDistance from where it started (behaviour from the bodies;
- * member names inferred). */
+ * a fire explosion (KIND_EXPLOSION) or a wave ring of fire without (KIND_WAVE_RING) or with
+ * (KIND_WAVE_RING_WALLS) walls; it also ends m_blackBullParam->m_params.fireBallMaxDistance from
+ * where it started (behaviour from the bodies; member names inferred). */
 class BlackBullCtrlUnit_FireBall : public BlackBullCtrlUnit, public AttackCallbackContainer {
   public:
+    /* Impact payload selected by m_kind (names inferred from Update; m_kind is a 4-byte word in
+     * the PS2 release SLUS-21261 at 0x50A714 and 0x50AB70). */
+    enum Kind { KIND_EXPLOSION = 0, KIND_WAVE_RING = 1, KIND_WAVE_RING_WALLS = 2 };
+
     BlackBullCtrlUnit_FireBall(BlackBullVarParam *param, const Vector3 *position,
                                const Vector3 *velocity, int kind);
     virtual ~BlackBullCtrlUnit_FireBall();

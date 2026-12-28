@@ -268,6 +268,10 @@ CHECK_SIZEOF(HeavyDogCtrlUnit_DestroyEffect, 0x3C);
  * 0x10 (the parameter names and the type of arg are inferred). */
 class HeavyDogCtrlUnit_Barrier : public HeavyDogCtrlUnit, public AttackCallbackContainer {
   public:
+    /* Inferred from Update's growth and full-radius phases (m_state is a 4-byte word in the PS2
+     * release SLUS-21261 at 0x51A604, 0x51A890 and 0x51ABC0). */
+    enum State { STATE_GROWING = 0, STATE_ACTIVE = 1 };
+
     HeavyDogCtrlUnit_Barrier(HeavyDogVarParam *param, const Vector3 *position, bool arg);
     virtual ~HeavyDogCtrlUnit_Barrier();
     virtual bool Update(float arg);
@@ -277,7 +281,7 @@ class HeavyDogCtrlUnit_Barrier : public HeavyDogCtrlUnit, public AttackCallbackC
 
     /* The constructor's arg; only selects between two identical effect requests there. */
     /* 0x10 */ u8 m_flag;
-    /* 0 while the barrier grows, 1 once it has its full radius. */
+    /* STATE_GROWING while the barrier grows, STATE_ACTIVE once it has its full radius. */
     /* 0x14 */ s32 m_state;
     /* 0x18 */ float m_time;
     /* 0x1C */ float m_radius;

@@ -174,9 +174,9 @@ BlackBull0412ModeCtrlUnit_ATK_CLOSERANGE::~BlackBull0412ModeCtrlUnit_ATK_CLOSERA
     m_blackBull0412Param->m_neckTrackEnabled = 1;
 }
 
-/* When the variables' m_motionAttribute is set, fires a fireball (kind 0) straight down from the
- * translation of model frame 5030 at the speed in m_params.fireBallSpeed. Requests WAIT when the
- * motion ends. */
+/* When the variables' m_motionAttribute is set, fires a fireball (KIND_EXPLOSION) straight down
+ * from the translation of model frame 5030 at the speed in m_params.fireBallSpeed. Requests WAIT
+ * when the motion ends. */
 bool BlackBull0412ModeCtrlUnit_ATK_CLOSERANGE::Update(float arg) {
     if (m_blackBull0412Param->m_motionAttribute) {
         Vector3 translation;
@@ -187,7 +187,8 @@ bool BlackBull0412ModeCtrlUnit_ATK_CLOSERANGE::Update(float arg) {
         Vector3 velocity(0.0f, -1.0f, 0.0f);
         velocity *= m_blackBull0412Param->m_params.fireBallSpeed;
         m_blackBull0412Param->AddCtrlUnit(
-            new BlackBullCtrlUnit_FireBall(m_blackBull0412Param, &position, &velocity, 0));
+            new BlackBullCtrlUnit_FireBall(m_blackBull0412Param, &position, &velocity,
+                                           BlackBullCtrlUnit_FireBall::KIND_EXPLOSION));
         m_blackBull0412Param->m_motionAttribute = 0;
     }
     if (stMtnControlWorkFlag(m_blackBull0412Param->m_motion, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
@@ -246,9 +247,9 @@ BlackBull0412ModeCtrlUnit_ATK_BREATH::~BlackBull0412ModeCtrlUnit_ATK_BREATH() {
     m_blackBull0412Param->m_turnStopped = 0;
 }
 
-/* When the variables' m_motionAttribute is set, fires a fireball (kind 0) from the translation of
- * model frame 5030 along its z axis (the negated third column of its matrix), at the speed in
- * m_params.fireBallSpeed. Requests WAIT when the motion ends. */
+/* When the variables' m_motionAttribute is set, fires a fireball (KIND_EXPLOSION) from the
+ * translation of model frame 5030 along its z axis (the negated third column of its matrix), at the
+ * speed in m_params.fireBallSpeed. Requests WAIT when the motion ends. */
 bool BlackBull0412ModeCtrlUnit_ATK_BREATH::Update(float arg) {
     if (m_blackBull0412Param->m_motionAttribute) {
         MotionTransform *transform = stMtnGetNodeTransform(m_blackBull0412Param->m_motion, 5030);
@@ -262,7 +263,8 @@ bool BlackBull0412ModeCtrlUnit_ATK_BREATH::Update(float arg) {
         velocity.Normalize();
         velocity *= m_blackBull0412Param->m_params.fireBallSpeed;
         m_blackBull0412Param->AddCtrlUnit(
-            new BlackBullCtrlUnit_FireBall(m_blackBull0412Param, &position, &velocity, 0));
+            new BlackBullCtrlUnit_FireBall(m_blackBull0412Param, &position, &velocity,
+                                           BlackBullCtrlUnit_FireBall::KIND_EXPLOSION));
         m_blackBull0412Param->m_motionAttribute = 0;
     }
     if (stMtnControlWorkFlag(m_blackBull0412Param->m_motion, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
