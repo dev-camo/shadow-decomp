@@ -32,8 +32,8 @@ class CameraRequest {
         /* The mode is switched on and updated even while another request is the current one. */
         FLAG_KEEP_RUNNING = 0x2,
         /* For the modes with a fixed look point (PJSCamera::CameraModeFixLook and its two sisters):
-         * they run no collision process, or the one that tests the movement of the eye before it
-         * looks for a wall in front of the target. */
+         * with the first of these flags they run no collision process, with the second they run
+         * PJSCamera::Collision::ProcessDeltaMoveNoLook in place of ProcessRay2Eye. */
         FLAG_NO_COLLI = 0x4,
         FLAG_NO_LOOK_COLLI = 0x8
     };

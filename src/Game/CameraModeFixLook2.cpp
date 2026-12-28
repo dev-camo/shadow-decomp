@@ -94,7 +94,7 @@ void CameraModeFixLook2::OnUpdate(CameraRequest *, float) {
     m_view.SetUp(target->m_worldUp);
 
     if (m_process) {
-        m_process->UnkSlot1(this, &point, &target->m_cameraTargetPos);
+        m_process->Update(this, point, target->m_cameraTargetPos);
     }
 
     field_0xB4->currentRate = fraction;
@@ -107,9 +107,9 @@ void CameraModeFixLook2::OnSwitchOn(CameraRequest *request) {
     if (request->m_flags & CameraRequest::FLAG_NO_COLLI) {
         m_process.reset();
     } else if (request->m_flags & CameraRequest::FLAG_NO_LOOK_COLLI) {
-        m_process = fn_801C68E8();
+        m_process = Collision::CreateProcessDeltaMoveNoLook();
     } else {
-        m_process = fn_801C6EB0();
+        m_process = Collision::CreateProcessRay2Eye();
     }
 }
 

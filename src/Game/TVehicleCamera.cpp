@@ -41,7 +41,7 @@ TVehicleCamera::TVehicleCamera(const Vector3 *position, const Angle3 *rotation,
     m_target.m_offset = *offset;
     m_distance = offset->Length();
     m_first = true;
-    m_collision = fn_801C6EB0();
+    m_collision = PJSCamera::Collision::CreateProcessRay2Eye();
 }
 
 TVehicleCamera::~TVehicleCamera() {
@@ -83,9 +83,9 @@ void TVehicleCamera::OnUpdate(CameraModeUser::UpdateEventArgs &args) {
     }
 
     m_camera->SetPoints(m_cameraPosition, *m_target.m_position);
-    /* The process runs only when the pointer holds one (it is tested; fn_801C6EB0 sets it). */
+    /* The process runs only when the pointer holds one (it is tested; the constructor sets it). */
     if (m_collision) {
-        m_collision->UnkSlot1(m_camera.get(), m_target.m_position, &m_cameraPosition);
+        m_collision->Update(m_camera.get(), *m_target.m_position, m_cameraPosition);
     }
 }
 
