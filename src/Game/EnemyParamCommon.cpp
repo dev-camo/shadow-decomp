@@ -55,82 +55,85 @@ const EnemyKnockbackParams g_enemyKnockbackParams[15] = {
     {40.0f, 1.2f, 1.0f}, {0.0f, 0.0f, 0.0f},  {50.0f, 1.3f, 1.0f},
 };
 
-const UnkEnemyParaEntry_801A6230 lbl_804CC6B8[] = {
+/* Each list ends with {-1, 0}. EnemyTarget reads the terminator only for
+ * enemies with a single target, since it checks at most two slots. */
+const EnemyTargetDesc s_gunSoldierTargets[] = {
     {40, 0xc80},
     {-1, 0x0},
 };
 
-const UnkEnemyParaEntry_801A6230 lbl_804CC6C8[] = {
+const EnemyTargetDesc s_bkSoldierTargets[] = {
     {10, 0xc80},
     {-1, 0x0},
 };
 
-const UnkEnemyParaEntry_801A6230 lbl_804CC6D8[] = {
+const EnemyTargetDesc s_eggPawnTargets[] = {
     {10, 0xc80},
     {-1, 0x0},
 };
 
-const UnkEnemyParaEntry_801A6230 lbl_804CC6E8[] = {
+const EnemyTargetDesc s_gunBeetleTargets[] = {
     {1000, 0xc80},
     {-1, 0x0},
 };
 
-const UnkEnemyParaEntry_801A6230 lbl_804CC6F8[] = {
+const EnemyTargetDesc s_bkWingSmallTargets[] = {
     {4101, 0xc80},
     {-1, 0x0},
 };
 
-const UnkEnemyParaEntry_801A6230 lbl_804CC708[] = {
+const EnemyTargetDesc s_bkWingLargeTargets[] = {
     {3151, 0xc80},
     {-1, 0x0},
 };
 
-const UnkEnemyParaEntry_801A6230 lbl_804CC718[] = {
+const EnemyTargetDesc s_bkLarvaTargets[] = {
     {2000, 0xc80},
     {-1, 0x0},
 };
 
-const UnkEnemyParaEntry_801A6230 lbl_804CC728[] = {
+const EnemyTargetDesc s_gunRobotTargets[] = {
     {30, 0x1400},
     {10, 0x800},
     {-1, 0x0},
 };
 
-const UnkEnemyParaEntry_801A6230 lbl_804CC740[] = {
+const EnemyTargetDesc s_gunBigfootTargets[] = {
     {9000, 0x1400},
     {3201, 0x800},
     {-1, 0x0},
 };
 
-const UnkEnemyParaEntry_801A6230 lbl_804CC758[] = {
+/* Both targets use the worm's head node, with different flags. */
+const EnemyTargetDesc s_bkWormTargets[] = {
     {3007, 0xc80},
     {3007, 0x1000},
     {-1, 0x0},
 };
 
-const UnkEnemyParaEntry_801A6230 lbl_804CC770[] = {
+const EnemyTargetDesc s_bkGiantTargets[] = {
     {30, 0x1400},
     {10, 0x800},
     {-1, 0x0},
 };
 
-const UnkEnemyParaEntry_801A6230 lbl_804CC788[] = {
+const EnemyTargetDesc s_bkChaosTargets[] = {
     {5000, 0xc80},
     {-1, 0x0},
 };
 
-const UnkEnemyParaEntry_801A6230 lbl_804CC798[] = {
+const EnemyTargetDesc s_bkNinjaTargets[] = {
     {30, 0x1400},
     {10, 0x800},
     {-1, 0x0},
 };
 
-const UnkEnemyParaEntry_801A6230 lbl_804CC7B0[] = {
+const EnemyTargetDesc s_eggPierrotTargets[] = {
     {10, 0x480},
     {-1, 0x0},
 };
 
-const UnkEnemyParaEntry_801A6230 lbl_804CC7C0[] = {
+const EnemyTargetDesc s_eggShadowAndroidTargets[] = {
     {10, 0xc80},
     {-1, 0x0},
 };
@@ -139,10 +142,11 @@ const unsigned short lbl_804CC7D0[15] = {
     48, 3, 0, 12, 0, 22, 6, 5, 8, 0, 0, 5, 22, 8, 1,
 };
 
-const UnkEnemyParaEntry_801A6230 *lbl_8053AA40[15] = {
-    lbl_804CC6B8, lbl_804CC6E8, lbl_804CC740, lbl_804CC728, lbl_804CC770,
-    lbl_804CC6C8, lbl_804CC708, lbl_804CC6F8, lbl_804CC758, lbl_804CC718,
-    lbl_804CC788, lbl_804CC798, lbl_804CC6D8, lbl_804CC7B0, lbl_804CC7C0,
+const EnemyTargetDesc *g_enemyTargetDescs[15] = {
+    s_gunSoldierTargets, s_gunBeetleTargets,  s_gunBigfootTargets,       s_gunRobotTargets,
+    s_bkGiantTargets,    s_bkSoldierTargets,  s_bkWingLargeTargets,      s_bkWingSmallTargets,
+    s_bkWormTargets,     s_bkLarvaTargets,    s_bkChaosTargets,          s_bkNinjaTargets,
+    s_eggPawnTargets,    s_eggPierrotTargets, s_eggShadowAndroidTargets,
 };
 
 const UnkEnemyParaEntry_800C9178 lbl_805F5800 = {1, -1, -1, 0, 0};
@@ -222,8 +226,8 @@ const EnemyKnockbackParams *EnemyParamCommon::GetKnockbackParams() const {
     return &g_enemyKnockbackParams[m_enemy->GetKind()];
 }
 
-const UnkEnemyParaEntry_801A6230 *EnemyParamCommon::fn_8019B4F8() const {
-    return lbl_8053AA40[m_enemy->GetKind()];
+const EnemyTargetDesc *EnemyParamCommon::GetTargetDescs() const {
+    return g_enemyTargetDescs[m_enemy->GetKind()];
 }
 
 unsigned short fn_801A61E4(EnemyKind kind) {

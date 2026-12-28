@@ -7,7 +7,6 @@
 /* Original type name unknown. The parameter setters retain a borrowed pointer to
  * an immutable per-enemy record; the record layout is not needed here. */
 struct UnkEnemyParaData_8017B8E4;
-struct UnkEnemyParaEntry_801A6230;
 
 /* One row per EnemyKind. The names and grouping are inferred from the parameter query
  * and its callers. */
@@ -29,6 +28,14 @@ struct EnemyKnockbackParams {
     /* 0x08 */ float field_0x08;
 };
 CHECK_SIZEOF(EnemyKnockbackParams, 0x0C);
+
+/* EnemyTarget uses the node's translation as the target position. A negative node id
+ * leaves that slot empty. The names are inferred. */
+struct EnemyTargetDesc {
+    /* 0x00 */ int nodeId;
+    /* 0x04 */ unsigned int flags;
+};
+CHECK_SIZEOF(EnemyTargetDesc, 0x08);
 
 /* EnemyParaFunc is the original RTTI name. The query names and types are inferred from
  * the implementations, the resource tables and the callers.
@@ -124,7 +131,7 @@ class EnemyParaFunc {
     /* 0x70 */ virtual const EnemyKnockbackParams *GetKnockbackParams() const {
         return 0;
     }
-    /* 0x74 */ virtual const UnkEnemyParaEntry_801A6230 *fn_8019B4F8() const {
+    /* 0x74 */ virtual const EnemyTargetDesc *GetTargetDescs() const {
         return 0;
     }
 };

@@ -275,7 +275,7 @@ class EnemyStatusCommon : public virtual EnemyReferer, public EnemyStatFunc {
             field_0x8.fn_801A9508(-1);
         }
     }
-    virtual void fn_801A7F64(bool);
+    virtual void SetTargetsEnabled(bool enable);
     /* Reports death or revival to EnemyManager (name inferred). */
     virtual void UpdateEnemyCounts(int change);
     // Gives the character the points for defeating or capturing the enemy, those of the row that
@@ -323,8 +323,8 @@ class EnemyStatusCommon : public virtual EnemyReferer, public EnemyStatFunc {
 
     /* 0x08 */ EnemyCharaColliModule field_0x8;
     /* 0x20 */ EnemyMotionSequenceModule m_motionSequence; /* name from its type */
-    // The enemy's Target objects (name inferred): fn_801A9138 (USA (GUPE8P)) stores
-    // EnemyTarget::Create's result here.
+    // Created in fn_801A9138 in USA (GUPE8P) and fn_801A8CE8 in Japan (GUPJ8P)
+    // and PAL (GUPP8P).
     /* 0x64 */ boost::shared_ptr<EnemyTarget> m_targets;
     /* 0x6C */ unsigned char field_0x6C; /* the constructor stores 0 */
     /* 0x6D */ unsigned char field_0x6D; /* the constructor stores 1 */

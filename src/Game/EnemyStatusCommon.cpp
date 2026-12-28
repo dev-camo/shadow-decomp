@@ -257,13 +257,13 @@ void EnemyStatusCommon::fn_801A9138() {
     /* USA (GUPE8P) creates the target list here; Japan (GUPJ8P) and PAL (GUPP8P) create it in
      * fn_801A8CE8. */
 #if defined(VERSION_GUPE8P)
-    m_targets = EnemyTarget::Create(m_enemy, m_enemy->m_parameter->fn_8019B4F8());
+    m_targets = EnemyTarget::Create(m_enemy, m_enemy->m_parameter->GetTargetDescs());
 #endif
 }
 
 void EnemyStatusCommon::fn_801A8CE8() {
 #if !defined(VERSION_GUPE8P)
-    m_targets = EnemyTarget::Create(m_enemy, m_enemy->m_parameter->fn_8019B4F8());
+    m_targets = EnemyTarget::Create(m_enemy, m_enemy->m_parameter->GetTargetDescs());
 #endif
     field_0x8.fn_801A9C70();
     field_0x8.m_detectCallback = boost::function1<void, EnemyColliDetectArgs &>(
@@ -313,10 +313,10 @@ void EnemyStatusCommon::BeginStatusUpdate(float dt) {
         }
 /* Japan (GUPJ8P) and PAL (GUPP8P) create the target list in fn_801A8CE8 and check it here. */
 #if defined(VERSION_GUPE8P)
-        m_targets->fn_80319964();
+        m_targets->Disable();
 #else
         if (m_targets) {
-            m_targets->fn_80319964();
+            m_targets->Disable();
         }
 #endif
     } else if (!IsDead() && WasDead()) {
@@ -326,10 +326,10 @@ void EnemyStatusCommon::BeginStatusUpdate(float dt) {
         fn_801A84D8();
         fn_801A89CC(true, true);
 #if defined(VERSION_GUPE8P)
-        m_targets->fn_803199D0();
+        m_targets->Enable();
 #else
         if (m_targets) {
-            m_targets->fn_803199D0();
+            m_targets->Enable();
         }
 #endif
     }
@@ -487,12 +487,12 @@ void EnemyStatusCommon::fn_801A7FA0() {
 #endif
 }
 
-void EnemyStatusCommon::fn_801A7F64(bool enable) {
+void EnemyStatusCommon::SetTargetsEnabled(bool enable) {
     if (m_targets) {
         if (enable) {
-            m_targets->fn_803199D0();
+            m_targets->Enable();
         } else {
-            m_targets->fn_80319964();
+            m_targets->Disable();
         }
     }
 }
