@@ -117,13 +117,13 @@ static void BuildTextEntry(MotionPattern *entry, const Node *element, const Scen
 void BuildEntry(MotionPattern *entry, const Node *element, const Scene *scene,
                 const FontCollection *fonts) {
     switch (element->type) {
-    case 0:
+    case NODE_TYPE_NULL:
         BuildQuadEntry(entry, element);
         break;
-    case 1:
+    case NODE_TYPE_QUAD:
         BuildQuadEntry(entry, element);
         break;
-    case 2:
+    case NODE_TYPE_TEXT:
         BuildTextEntry(entry, element, scene, fonts);
         break;
     }

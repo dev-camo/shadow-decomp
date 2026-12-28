@@ -95,18 +95,18 @@ void CTexListRW::SetAddressing(int addressU, int addressV, const std::int32_t *v
     int v;
 
     switch (addressU) {
-    case 0:
+    case TEXTURE_ADDRESS_WRAP:
         u = rwTEXTUREADDRESSWRAP;
         break;
-    case 1:
+    case TEXTURE_ADDRESS_CLAMP:
         u = rwTEXTUREADDRESSCLAMP;
         break;
     }
     switch (addressV) {
-    case 0:
+    case TEXTURE_ADDRESS_WRAP:
         v = rwTEXTUREADDRESSWRAP;
         break;
-    case 1:
+    case TEXTURE_ADDRESS_CLAMP:
         v = rwTEXTUREADDRESSCLAMP;
         break;
     }
@@ -118,10 +118,10 @@ void CTexListRW::SetFilter(int texture, int filter, const std::int32_t *values, 
     int rwFilter;
 
     switch (filter) {
-    case 0:
+    case TEXTURE_FILTER_NEAREST:
         rwFilter = rwFILTERNEAREST;
         break;
-    case 1:
+    case TEXTURE_FILTER_LINEAR:
         rwFilter = rwFILTERLINEAR;
         break;
     }

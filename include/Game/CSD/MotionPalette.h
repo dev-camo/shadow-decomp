@@ -74,14 +74,26 @@ struct PlainVertex {
 };
 CHECK_SIZEOF(Chao::CSD::PlainVertex, 0xC);
 
-/* File data of one element of a scene layer. Type 0 and 1 elements are single quads, type 2
- * elements draw their text with a font. A type 1 element picks the texture region of its quad from
- * a table of patterns (names inferred from SetEntryPattern in fn_8035C5CC.cpp): the table has
- * patternCount glyph indices (-1 for none) into the scene's glyphs. The element's stored channel
- * values (names inferred from EvaluateChannels in fn_8035C5CC.cpp, which reads them through
- * GetChannelValue) have one word for each set bit of channelMask, in channel order; when the mask
- * is full, EvaluateChannels indexes the 15 words by channel directly. An element whose enabled is
- * zero is neither updated nor drawn. charSpacing is present only when version is at least 1 (the
+/* Values of Node::type (names inferred from BuildEntry, DrawElement, SetEntryPattern, and retail
+ * CSD project node names such as "Null_1"). NODE_TYPE_NULL and NODE_TYPE_QUAD build single-quad
+ * entries, while DrawElement skips NODE_TYPE_NULL and SetEntryPattern applies only to
+ * NODE_TYPE_QUAD. */
+enum NodeType { NODE_TYPE_NULL = 0, NODE_TYPE_QUAD = 1, NODE_TYPE_TEXT = 2 };
+
+/* Recognized values of GetBlendMode(element) from the low byte of Node::packed (names inferred
+ * from SetElementState, which maps NODE_BLEND_NORMAL to BLEND_MODE_ALPHA and NODE_BLEND_ADD to
+ * BLEND_MODE_ADD, leaving the render state's blend mode unchanged for other low-byte values). */
+enum NodeBlendMode { NODE_BLEND_NORMAL = 0, NODE_BLEND_ADD = 1 };
+
+/* File data of one element of a scene layer. NODE_TYPE_NULL and NODE_TYPE_QUAD elements build
+ * single-quad entries (NODE_TYPE_NULL is not drawn); NODE_TYPE_TEXT elements draw their text with
+ * a font. A NODE_TYPE_QUAD element picks the texture region of its quad from a table of patterns
+ * (names inferred from SetEntryPattern in fn_8035C5CC.cpp): the table has patternCount glyph
+ * indices (-1 for none) into the scene's glyphs. The element's stored channel values (names
+ * inferred from EvaluateChannels in fn_8035C5CC.cpp, which reads them through GetChannelValue)
+ * have one word for each set bit of channelMask, in channel order; when the mask is full,
+ * EvaluateChannels indexes the 15 words by channel directly. An element whose enabled is zero is
+ * neither updated nor drawn. charSpacing is present only when version is at least 1 (the
  * 0x4C-byte version-0 records in GameCube project files omit it). */
 struct Node {
     /* 0x00 */ s32 version;
@@ -103,10 +115,12 @@ CHECK_SIZEOF(Chao::CSD::Node, 0x50);
 
 /* Fields of an element's packed word (fn_803616E4.cpp). The names are inferred from what
  * DrawQuadElement and DrawTextElement pass on to RenderState, and from SetEntryPattern, which swaps
- * the u or the v corners of a pattern when the flip is set. GetBlendMode is 0 for normal and 1 for
- * additive blending; RenderState numbers them the other way round. fn_80361720 chooses the argument
- * of SetField0x24. They are functions and not members: the North American Xbox release passes the
- * element on the stack. */
+ * the u or the v corners of a pattern when the flip is set. GetBlendMode returns the low byte of
+ * Node::packed; SetElementState maps NODE_BLEND_NORMAL to BLEND_MODE_ALPHA and NODE_BLEND_ADD to
+ * BLEND_MODE_ADD, leaving the render state's blend mode unchanged for other values
+ * (CPlatform::SetBlendMode and RenderState number them the other way round: BLEND_MODE_ADD = 0,
+ * BLEND_MODE_ALPHA = 1). fn_80361720 chooses the argument of SetField0x24. They are functions and
+ * not members: the North American Xbox release passes the element on the stack. */
 int GetAddressV(const Node *element);
 int GetAddressU(const Node *element);
 int GetFlipV(const Node *element);

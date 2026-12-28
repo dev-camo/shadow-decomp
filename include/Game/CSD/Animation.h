@@ -86,7 +86,8 @@ int FindSceneNameIndex(const Scene *scene, const char *name);
 void SetEntryColors(MotionPattern *entry);
 void TintEntryColors(MotionPattern *entry);
 
-/* Sets the texture region of a type 1 element's quad from the entry's pattern (name inferred). */
+/* Sets the texture region of a NODE_TYPE_QUAD element's quad from the entry's pattern (name
+ * inferred). */
 void SetEntryPattern(MotionPattern *entry, const Node *element, const Scene *scene);
 
 /* Rescales an entry's vertices for the screen: each is transformed by the entry's matrix into the
