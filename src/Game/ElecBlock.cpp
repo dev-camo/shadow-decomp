@@ -39,9 +39,9 @@ ElecBlock::ElecBlock(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
 
     m_height = m_params.initialY;
     if (m_params.initialY == 0.0f) {
-        m_state = 3;
+        m_state = STATE_AT_REST;
     } else {
-        m_state = 0;
+        m_state = STATE_WAITING;
     }
     m_speed = 0.0f;
     UpdateModelMatrix();
@@ -60,38 +60,39 @@ void ElecBlock::UpdateBody(float dt) {
     }
 
     switch (m_state) {
-    case 0:
+    case STATE_WAITING:
         if (IsCharInfoInRange()) {
-            m_state = 1;
+            m_state = STATE_MOVING;
             AudioManager::Instance()->Play(0x723D, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         }
         break;
 
-    case 1:
+    case STATE_MOVING:
         if (m_params.initialY < 0.0f) {
             Accelerate(&m_height, &m_speed, 200.0f, 2000.0f, dt);
             if (m_height > 0.0f) {
                 m_height = 0.0f;
-                m_state = 3;
+                m_state = STATE_AT_REST;
             }
         } else {
             Accelerate(&m_height, &m_speed, -200.0f, 2000.0f, dt);
             if (m_height < 0.0f) {
                 m_height = 0.0f;
-                m_state = 3;
+                m_state = STATE_AT_REST;
             }
         }
         break;
 
-    case 2:
+    case STATE_SETTLING:
         Integrate(&m_height, &m_speed, -1.0f * m_height, 10.0f, dt);
         if (std::fabs(m_speed) < 0.001667f) {
             m_height = 0.0f;
-            m_state = 3;
+            m_state = STATE_AT_REST;
         }
         break;
 
-    case 3: /* at rest */
+    case STATE_AT_REST:
+    case STATE_UNUSED_4:
         break;
     }
 
@@ -100,7 +101,7 @@ void ElecBlock::UpdateBody(float dt) {
 
 void ElecBlock::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
-    m_state = 0;
+    m_state = STATE_WAITING;
     m_height = m_params.initialY;
     UpdateModelMatrix();
 

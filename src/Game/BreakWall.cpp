@@ -101,7 +101,7 @@ void BreakWall::UpdateBody(float dt) {
     }
 
     switch (m_state) {
-    case 0:
+    case STATE_START:
         if (m_model.get() != 0) {
             m_particleCtrl = CreateGadgetParticleCtrl();
 
@@ -112,10 +112,14 @@ void BreakWall::UpdateBody(float dt) {
         if (m_particleCtrl.get() != 0) {
             m_particleCtrl->PlayRefExternal(-1);
         }
-        m_state = 1;
+        m_state = STATE_INTACT;
         break;
 
-    case 3:
+    case STATE_INTACT:
+    case STATE_CRACKED:
+        break;
+
+    case STATE_BREAKING:
         StartCrashEffect();
         if (boost::shared_ptr<CharInfo> breaker = m_breaker.lock()) {
             AddScore(breaker, SCORE_STAGE_BREAK_OBJ);
@@ -167,7 +171,7 @@ void BreakWall::ReadOwner(SetAdapter *owner) {
     owner->GetPosition(&m_charInfo->m_position);
     owner->GetRotation(&m_charInfo->m_rotation);
     owner->GetParams(&m_modelIndex, sizeof(m_modelIndex));
-    m_state = 0;
+    m_state = STATE_START;
     m_health = 3.0f;
 }
 
@@ -185,22 +189,22 @@ void BreakWall::UpdateModelMatrix() {
 void BreakWall::OnCommand(CharCommand &command) {
     switch (command.m_type) {
     case CharCommand::TYPE_RIDE:
-        if (m_state == 1) {
+        if (m_state == STATE_INTACT) {
             ShowCrackedModel();
-            m_state = 2;
+            m_state = STATE_CRACKED;
         }
         break;
     case CharCommand::TYPE_WALL_JUMP:
-        if (m_state == 2) {
+        if (m_state == STATE_CRACKED) {
             m_breaker = static_cast<WallJumpCommand &>(command).m_jumper;
-            m_state = 3;
+            m_state = STATE_BREAKING;
         }
         break;
     }
 }
 
 void BreakWall::OnDamage(AttackCallbackParam &param) {
-    if (m_state == 1 || m_state == 2) {
+    if (m_state == STATE_INTACT || m_state == STATE_CRACKED) {
         boost::weak_ptr<CharInfo> attacker;
 
         if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
@@ -214,13 +218,13 @@ void BreakWall::OnDamage(AttackCallbackParam &param) {
 
         m_health -= param.m_damage;
         if (m_health <= 0.0f) {
-            m_state = 3;
+            m_state = STATE_BREAKING;
             param.m_result = ATTACK_RESULT_DESTROYED;
             m_breaker = attacker;
         } else {
-            if (m_state == 1) {
+            if (m_state == STATE_INTACT) {
                 ShowCrackedModel();
-                m_state = 2;
+                m_state = STATE_CRACKED;
             }
             param.m_result = ATTACK_RESULT_DAMAGED;
         }
@@ -274,7 +278,7 @@ bool BreakWall::ShowBrokenModel() {
             m_model->EnableCollisionSetting(m_crashInfo->GetWreckCollisionName(),
                                             boost::weak_ptr<CharInfo>(m_charInfo));
         }
-        m_state = 4;
+        m_state = STATE_BROKEN;
         return true;
     }
     return false;

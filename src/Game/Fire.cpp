@@ -76,10 +76,12 @@ void Fire::UpdateBody(float dt) {
     m_charCollision->Update(dt);
 
     switch (m_state) {
-    case 0:
-        m_state = 1;
+    case STATE_START:
+        m_state = STATE_WAITING;
         break;
-    case 2:
+    case STATE_WAITING:
+        break;
+    case STATE_OFF:
         PlayCommonEffect(&m_charInfo->m_position, 0x29C);
         Deactivate();
         Finish();
@@ -96,7 +98,7 @@ void Fire::ReadOwner(SetAdapter *owner) {
     owner->GetPosition(&m_charInfo->m_position);
     owner->GetRotation(&m_charInfo->m_rotation);
     owner->GetParams(&m_scale, sizeof(m_scale));
-    m_state = 0;
+    m_state = STATE_START;
 }
 
 void Fire::UpdatePositions() {
@@ -120,13 +122,13 @@ void Fire::StopEffect() {
 }
 
 void Fire::OnCommand(CharCommand &command) {
-    if (m_state == 1 && command.m_type == CharCommand::TYPE_VACUUM) {
-        m_state = 2;
+    if (m_state == STATE_WAITING && command.m_type == CharCommand::TYPE_VACUUM) {
+        m_state = STATE_OFF;
     }
 }
 
 void Fire::OnDamage(AttackCallbackParam &param) {
-    if (m_state == 1) {
+    if (m_state == STATE_WAITING) {
         if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
             if ((attack->m_kindFlags & (ATTACK_KIND_BODY | ATTACK_KIND_DASH |
                                         ATTACK_KIND_CHAOS_BLAST | ATTACK_KIND_STICK)) == 0) {
@@ -139,7 +141,7 @@ void Fire::OnDamage(AttackCallbackParam &param) {
             }
 
             param.m_result = ATTACK_RESULT_DESTROYED;
-            m_state = 2;
+            m_state = STATE_OFF;
             return;
         }
     }
@@ -148,8 +150,8 @@ void Fire::OnDamage(AttackCallbackParam &param) {
 }
 
 void Fire::OnHitBefore(AttackCallbackParam &param) {
-    if (m_state == 1) {
-        m_state = 2;
+    if (m_state == STATE_WAITING) {
+        m_state = STATE_OFF;
     }
 }
 

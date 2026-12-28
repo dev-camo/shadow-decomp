@@ -120,13 +120,16 @@ void Catapult::UpdateBody(float dt) {
     }
 
     switch (m_state) {
-    case 0:
-        m_state = 1;
+    case STATE_START:
+        m_state = STATE_READY;
         m_timer = 1.0f;
         break;
 
-    case 2:
-        if (m_flags.Test(0)) {
+    case STATE_READY:
+        break;
+
+    case STATE_RIDDEN:
+        if (m_flags.Test(FLAG_LAUNCH)) {
             m_model->RequestMotion(m_modelIndex, 2);
             m_model->DisableCollisionCallbacks(1.0f);
 
@@ -139,15 +142,15 @@ void Catapult::UpdateBody(float dt) {
             }
 
             m_timer = 1.0f;
-            m_state = 3;
-            m_flags.Reset(0);
+            m_state = STATE_RISING;
+            m_flags.Reset(FLAG_LAUNCH);
         }
         break;
 
-    case 3:
+    case STATE_RISING:
         m_timer -= dt;
         if (m_timer <= 0.0f) {
-            m_state = 0;
+            m_state = STATE_START;
         }
         break;
     }
@@ -214,7 +217,7 @@ void Catapult::ReadOwner(SetAdapter *owner) {
     owner->GetPosition(&m_charInfo->m_position);
     owner->GetRotation(&m_charInfo->m_rotation);
     owner->GetParams(&m_params, sizeof(m_params));
-    m_state = 0;
+    m_state = STATE_START;
 }
 
 void Catapult::UpdateModelMatrix() {
@@ -231,9 +234,9 @@ void Catapult::UpdateModelMatrix() {
 void Catapult::OnCommand(CharCommand &command) {
     switch (command.m_type) {
     case CharCommand::TYPE_RIDE:
-        if (m_state == 1 || m_state == 3) {
-            m_flags.Set(1);
-            m_state = 2;
+        if (m_state == STATE_READY || m_state == STATE_RISING) {
+            m_flags.Set(FLAG_RIDDEN);
+            m_state = STATE_RIDDEN;
             m_model->RequestMotion(m_modelIndex, 1);
             m_charInfo->SetId(CharInfo::ID_CATAPULT_RIDDEN);
             AudioManager::Instance()->Play(0x7548, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
@@ -241,21 +244,21 @@ void Catapult::OnCommand(CharCommand &command) {
         break;
 
     case CharCommand::TYPE_LEAVE:
-        if (m_state == 2 && m_flags.Test(1)) {
+        if (m_state == STATE_RIDDEN && m_flags.Test(FLAG_RIDDEN)) {
             m_timer = 1.5f;
-            m_state = 3;
+            m_state = STATE_RISING;
             m_model->EnableCollisionCallbacks();
             m_model->RequestMotion(m_modelIndex, 2);
-            m_flags.Reset(1);
+            m_flags.Reset(FLAG_RIDDEN);
             m_charInfo->SetId(CharInfo::ID_CATAPULT);
         }
         break;
 
     case CharCommand::TYPE_USE:
-        if (m_state == 2 && m_flags.Test(1)) {
+        if (m_state == STATE_RIDDEN && m_flags.Test(FLAG_RIDDEN)) {
             m_user = static_cast<UseCommand &>(command).m_user;
-            m_flags.Set(0);
-            m_flags.Reset(1);
+            m_flags.Set(FLAG_LAUNCH);
+            m_flags.Reset(FLAG_RIDDEN);
             m_charInfo->SetId(CharInfo::ID_CATAPULT);
             AudioManager::Instance()->Play(0x7549, 0, 0);
         }

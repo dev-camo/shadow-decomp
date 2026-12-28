@@ -143,7 +143,7 @@ Fan::~Fan() {
 }
 
 void Fan::UpdateBody(float dt) {
-    m_state.Reset(0);
+    m_flags.Reset(FLAG_BLOWING);
 
     if (m_model.get() != 0) {
         m_model->Update(dt);
@@ -154,11 +154,11 @@ void Fan::UpdateBody(float dt) {
 
     UpdateRunning(dt);
 
-    switch (m_step) {
-    case 0:
-        m_step = 1;
+    switch (m_state) {
+    case STATE_START:
+        m_state = STATE_ACTIVE;
         break;
-    case 1: {
+    case STATE_ACTIVE: {
         boost::shared_ptr<CharInfo> target(m_target.lock());
 
         if (target.get() != 0 && IsPlayerInStream(target)) {
@@ -168,7 +168,7 @@ void Fan::UpdateBody(float dt) {
                 if (IsInRange(&target->m_position, &m_charInfo->m_position)) {
                     release = false;
 
-                    if (!m_state.Test(0)) {
+                    if (!m_flags.Test(FLAG_BLOWING)) {
                         Player::PlayerBase *player =
                             dynamic_cast<Player::PlayerBase *>(target.get());
 
@@ -179,11 +179,11 @@ void Fan::UpdateBody(float dt) {
                     }
                 }
 
-                if (!m_state.Test(0) && IsPlayerOnGround(target)) {
+                if (!m_flags.Test(FLAG_BLOWING) && IsPlayerOnGround(target)) {
                     release = true;
                 }
             } else if (m_params.type == 1) {
-                if (m_state.Test(0)) {
+                if (m_flags.Test(FLAG_BLOWING)) {
                     release = false;
                 }
             }
@@ -195,8 +195,8 @@ void Fan::UpdateBody(float dt) {
         }
         break;
     }
-    case 2:
-        /* Nothing in this file stores 2, but the original switch emits a case for it. */
+    case STATE_UNUSED_2:
+    case STATE_UNUSED_3:
         break;
     }
 
@@ -256,15 +256,15 @@ void Fan::CopyFromOwner(SetAdapter *owner) {
     owner->GetRotation(&m_charInfo->m_rotation);
     owner->GetParams(&m_params, sizeof(m_params));
 
-    m_step = 0;
+    m_state = STATE_START;
     m_timer = 0.0f;
     m_speedStep = 0.0f;
     m_speed = 1.0f;
-    m_state.Clear();
-    m_state.Set(2);
+    m_flags.Clear();
+    m_flags.Set(FLAG_RUNNING);
 
     if (m_params.secActive > 0.0f && m_params.secNegative > 0.0f) {
-        m_state.Set(3);
+        m_flags.Set(FLAG_ALTERNATING);
         m_timer = m_params.secActive;
     }
 
@@ -275,7 +275,7 @@ void Fan::CopyFromOwner(SetAdapter *owner) {
     }
 
     if (m_params.type == 1 && g_gameState.currentStage.stageNumber == 501) {
-        m_state.Set(4);
+        m_flags.Set(FLAG_SOUND_WITHOUT_POSITION);
     }
 }
 
@@ -298,7 +298,7 @@ void Fan::UpdateModelMatrix() {
 }
 
 void Fan::OnCollision(ColliDetectArgs &args) {
-    if (m_state.Test(2)) {
+    if (m_flags.Test(FLAG_RUNNING)) {
         boost::shared_ptr<CharInfo> target(
             PlayerManager::Instance()->GetNearestPlayer(&m_charInfo->m_position));
 
@@ -315,7 +315,7 @@ void Fan::OnCollision(ColliDetectArgs &args) {
         }
     }
 
-    if (m_state.Test(2)) {
+    if (m_flags.Test(FLAG_RUNNING)) {
         HitContext context;
 
         context.m_charInfo = m_charInfo;
@@ -323,7 +323,7 @@ void Fan::OnCollision(ColliDetectArgs &args) {
         ForEachPlayerHit(args, BlowChar, &context);
 
         if (context.m_hit) {
-            m_state.Set(0);
+            m_flags.Set(FLAG_BLOWING);
         }
     }
 }
@@ -377,13 +377,13 @@ void Fan::CreateProbe() {
 void Fan::UpdateRunning(float dt) {
     if (m_params.id >= 0) {
         if (SwitchManager::Instance()->GetState(m_params.id) == 1) {
-            m_state.Set(2);
+            m_flags.Set(FLAG_RUNNING);
         } else {
-            m_state.Reset(2);
+            m_flags.Reset(FLAG_RUNNING);
         }
     }
 
-    if (m_state.Test(2)) {
+    if (m_flags.Test(FLAG_RUNNING)) {
         if (m_effect.expired()) {
             Vector3 direction(0.0f, 0.0f, -1.0f);
 
@@ -401,7 +401,7 @@ void Fan::UpdateRunning(float dt) {
                 stMtnRequestFrameSpeed(motion.get(), 0, m_speed);
             }
 
-            if (m_state.Test(4)) {
+            if (m_flags.Test(FLAG_SOUND_WITHOUT_POSITION)) {
                 AudioManager::Instance()->Play(0x101A, 0, this, SE_OPTION_RENEW, 0, 2);
             } else {
                 AudioManager::Instance()->Play(0x101A, &m_charInfo->m_position, this,
@@ -430,16 +430,16 @@ void Fan::UpdateRunning(float dt) {
         }
     }
 
-    if (m_state.Test(3)) {
+    if (m_flags.Test(FLAG_ALTERNATING)) {
         m_timer -= dt;
 
         if (m_timer <= 0.0f) {
-            if (m_state.Test(2)) {
-                m_state.Reset(2);
+            if (m_flags.Test(FLAG_RUNNING)) {
+                m_flags.Reset(FLAG_RUNNING);
                 m_timer = m_params.secNegative;
                 m_speedStep = 0.0f;
             } else {
-                m_state.Set(2);
+                m_flags.Set(FLAG_RUNNING);
                 m_timer = m_params.secActive;
                 m_speedStep = 0.0f;
             }

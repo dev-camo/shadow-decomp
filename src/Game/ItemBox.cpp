@@ -132,10 +132,10 @@ ItemBox::ItemBox(int type, float delay) {
     m_target = fn_801E7128(boost::weak_ptr<CharInfo>(m_charInfo), 0xC90);
     m_target->SetRange(MetersToUnits(5.0f));
 
-    m_state = 0;
+    m_state = STATE_START;
     m_delay = delay;
     m_flags.Clear();
-    m_flags.Set(0);
+    m_flags.Set(FLAG_ENABLED);
 }
 
 ItemBox::~ItemBox() {
@@ -149,7 +149,7 @@ void ItemBox::Update(float dt) {
 
     m_delay -= dt;
 
-    if (!m_flags.Test(2) && m_delay < 0.0f) {
+    if (!m_flags.Test(FLAG_CALLBACKS_SET) && m_delay < 0.0f) {
         m_model->m_collisionCallback =
             ColliDetectCallback(boost::bind(&ItemBox::OnCollision, this, _1));
 
@@ -161,20 +161,22 @@ void ItemBox::Update(float dt) {
             attack->m_damageCallback = AttackCallback(boost::bind(&ItemBox::OnDamage, this, _1));
         }
 
-        m_flags.Set(2);
+        m_flags.Set(FLAG_CALLBACKS_SET);
     }
 
     switch (m_state) {
-    case 0:
+    case STATE_START:
         if (m_type == kItemRoulette) {
             m_icon.m_item = 0;
-            m_state = 2;
+            m_state = STATE_ROULETTE;
         } else {
-            m_state = 1;
+            m_state = STATE_WAITING;
         }
         LoadIcon();
         break;
-    case 2:
+    case STATE_WAITING:
+        break;
+    case STATE_ROULETTE:
         m_icon.m_timer -= dt;
         if (m_icon.m_timer <= 0.0f) {
             m_icon.m_timer = 0.5f;
@@ -185,13 +187,13 @@ void ItemBox::Update(float dt) {
             LoadIcon();
         }
         break;
-    /* Cases 3 and 4 are separate: the original has a copy of the same block for each
+    /* The last two cases are separate: the original has a copy of the same block for each
      * (0x8010CF2C and 0x8010CF3C); one shared case body gives a single block. */
-    case 3:
-        m_flags.Set(1);
+    case STATE_TAKEN:
+        m_flags.Set(FLAG_TAKEN);
         break;
-    case 4:
-        m_flags.Set(1);
+    case STATE_VACUUMED:
+        m_flags.Set(FLAG_TAKEN);
         break;
     }
 }
@@ -224,7 +226,7 @@ void ItemBox::UpdateModels() {
 }
 
 void ItemBox::OnCollision(ColliDetectArgs &args) {
-    if (m_flags.Test(0) && (m_state == 1 || m_state == 2)) {
+    if (m_flags.Test(FLAG_ENABLED) && (m_state == STATE_WAITING || m_state == STATE_ROULETTE)) {
         ItemBoxHitContext context;
 
         context.position = m_charInfo->m_position;
@@ -232,7 +234,7 @@ void ItemBox::OnCollision(ColliDetectArgs &args) {
         ForEachPlayerOrNpcHit(args, GiveItem, &context);
 
         if (context.done) {
-            m_state = 3;
+            m_state = STATE_TAKEN;
         }
     }
 }
@@ -240,7 +242,7 @@ void ItemBox::OnCollision(ColliDetectArgs &args) {
 void ItemBox::OnDamage(AttackCallbackParam &param) {
     param.m_result = ATTACK_RESULT_BLOCKED;
 
-    if (m_flags.Test(0) && (m_state == 1 || m_state == 2)) {
+    if (m_flags.Test(FLAG_ENABLED) && (m_state == STATE_WAITING || m_state == STATE_ROULETTE)) {
         boost::weak_ptr<CharaColliAttack> attackRef(param.m_attacker);
 
         if (boost::shared_ptr<CharaColliAttack> attack = attackRef.lock()) {
@@ -251,7 +253,7 @@ void ItemBox::OnDamage(AttackCallbackParam &param) {
                     context.position = m_charInfo->m_position;
                     context.item = m_icon.m_item;
                     GiveItem(attacker, &context);
-                    m_state = 3;
+                    m_state = STATE_TAKEN;
                     param.m_result = ATTACK_RESULT_DESTROYED;
                 }
             }
@@ -310,13 +312,13 @@ namespace SetItem {
 void ItemBox::OnCommand(CharCommand &command) {
     switch (command.m_type) {
     case CharCommand::TYPE_BIND:
-        m_flags.Reset(0);
+        m_flags.Reset(FLAG_ENABLED);
         if (m_target->TestFlags(1)) {
             m_target->ClearFlags(1);
         }
         break;
     case CharCommand::TYPE_RELEASE:
-        m_flags.Set(0);
+        m_flags.Set(FLAG_ENABLED);
         if (!m_target->TestFlags(1)) {
             m_target->SetFlags(1);
         }
@@ -330,7 +332,7 @@ void ItemBox::OnCommand(CharCommand &command) {
                 item = m_icon.m_item;
             }
             fn_8010B348(&vacuum, item, &m_charInfo->m_position, &m_charInfo->m_rotation);
-            m_state = 4;
+            m_state = STATE_VACUUMED;
         }
         break;
     }

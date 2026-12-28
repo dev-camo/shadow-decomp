@@ -124,6 +124,14 @@ namespace CircusBall {
 
 class CircusBall : public Gadget {
   public:
+    /* The values of m_state (names inferred). Nothing stores STATE_UNUSED_3. */
+    enum State {
+        STATE_START = 0,   /* after construction or a reset, until the next update */
+        STATE_WAITING = 1, /* hidden, until the switch is on */
+        STATE_ACTIVE = 2,
+        STATE_UNUSED_3 = 3
+    };
+
     CircusBall(Task *parent, SetAdapter *owner);
     virtual ~CircusBall();
     virtual void UpdateBody(float dt);
@@ -152,7 +160,7 @@ class CircusBall : public Gadget {
     /* 0x50 */ GadgetBuilder::GadgetData *m_gadgetData;
     /* 0x54 */ CircusBallParams m_params;
     /* 0x64 */ Vector3 m_position;
-    /* 0x70 */ s32 m_state; /* 0 not started, 1 waiting for the switch, 2 active (inferred) */
+    /* 0x70 */ State m_state;
     /* 0x74 */ s32 m_comId; /* the owner's com id (SetAdapter::GetComId) */
 };
 CHECK_SIZEOF(CircusBall, 0x78);
@@ -197,22 +205,22 @@ void CircusBall::UpdateBody(float dt) {
     }
 
     switch (m_state) {
-    case 0:
+    case STATE_START:
         /* A normal ball is active at once, a key ball waits for its switch. */
         if (m_params.type == 0) {
-            m_state = 2;
+            m_state = STATE_ACTIVE;
             StartCollision();
         } else {
-            m_state = 1;
+            m_state = STATE_WAITING;
             m_model->Hide();
         }
         break;
 
-    case 1:
+    case STATE_WAITING:
         if (SwitchManager::Instance()->GetState(m_comId) == 1) {
             m_model->Show();
             m_model->RequestMotion(0, 1);
-            m_state = 2;
+            m_state = STATE_ACTIVE;
             StartCollision();
 
             GadgetBuilder::SoundInfo *soundInfo =
@@ -225,7 +233,8 @@ void CircusBall::UpdateBody(float dt) {
         }
         break;
 
-    case 2:
+    case STATE_ACTIVE:
+    case STATE_UNUSED_3:
         break;
     }
 
@@ -260,7 +269,7 @@ void CircusBall::ReadOwner(SetAdapter *owner) {
     owner->GetRotation(&m_charInfo->m_rotation);
     owner->GetParams(&m_params, sizeof(m_params));
     owner->GetComId(&m_comId);
-    m_state = 0;
+    m_state = STATE_START;
 }
 
 void CircusBall::UpdateModelMatrix() {

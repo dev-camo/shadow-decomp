@@ -27,6 +27,16 @@ CHECK_SIZEOF(ElecBlockParams, 0x1C);
  * (behaviour inferred). Method names marked "(name inferred)" are not original. */
 class ElecBlock : public Gadget {
   public:
+    /* The values of m_state (names inferred, the words as in ElecFireWall). Nothing in this unit
+     * stores STATE_SETTLING and STATE_UNUSED_4. */
+    enum State {
+        STATE_WAITING = 0,  /* until a character info comes into range */
+        STATE_MOVING = 1,   /* accelerates to the position */
+        STATE_SETTLING = 2, /* eases m_height to 0 with Integrate */
+        STATE_AT_REST = 3,
+        STATE_UNUSED_4 = 4
+    };
+
     ElecBlock(Task *parent, SetAdapter *owner);
     virtual ~ElecBlock();
     virtual void UpdateBody(float dt);
@@ -56,10 +66,7 @@ class ElecBlock : public Gadget {
     /* 0x4C */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x54 */ GadgetModelInfo *m_model;
     /* 0x58 */ s32 m_loadedBlockType; /* the block type the model was set up with */
-    /* The state (inferred from the update): 0 waiting for a character info in range, 1 moving to
-     * the position, 2 easing m_height to 0 with Integrate (no code in this unit sets it), 3 at
-     * rest. */
-    /* 0x5C */ s32 m_state;
+    /* 0x5C */ State m_state;
     /* 0x60 */ float m_height; /* offset above the position; starts at m_params.initialY */
     /* 0x64 */ float m_speed;  /* rate of change of m_height (inferred) */
     /* 0x68 */ boost::shared_ptr<CharInfo> field_0x68; /* only constructed and destroyed */
