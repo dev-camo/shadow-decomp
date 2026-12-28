@@ -16,6 +16,7 @@
 #include "Game/GameState.h"
 #include "Game/Fade.h"
 #include "Game/MissionManager.h"
+#include "Game/ResultTask.h"
 #include "Game/StageActionManager.h"
 #include "Game/CharacterResourceManager.h"
 #include "Game/StageStatus.h"
@@ -207,26 +208,26 @@ void GoalAction::Update() {
                     Sonicteam::System::Singleton<
                         UnkManager_80117578,
                         Sonicteam::System::CreateStatic<UnkManager_80117578> >::Instance()
-                        ->Open(3);
+                        ->Open(ResultTask::TYPE_BOSS);
                 } else {
                     switch (m_missionType) {
                     case Mission::Type::Dark:
                         Sonicteam::System::Singleton<
                             UnkManager_80117578,
                             Sonicteam::System::CreateStatic<UnkManager_80117578> >::Instance()
-                            ->Open(1);
+                            ->Open(ResultTask::TYPE_DARK);
                         break;
                     case Mission::Type::Hero:
                         Sonicteam::System::Singleton<
                             UnkManager_80117578,
                             Sonicteam::System::CreateStatic<UnkManager_80117578> >::Instance()
-                            ->Open(0);
+                            ->Open(ResultTask::TYPE_HERO);
                         break;
                     case Mission::Type::Normal:
                         Sonicteam::System::Singleton<
                             UnkManager_80117578,
                             Sonicteam::System::CreateStatic<UnkManager_80117578> >::Instance()
-                            ->Open(2);
+                            ->Open(ResultTask::TYPE_NORMAL);
                         break;
                     }
                 }

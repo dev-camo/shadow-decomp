@@ -37,7 +37,7 @@ static const int kArmsModelId = 0xDF;
 
 namespace SetWeapon {
 
-Arms::Arms(const boost::shared_ptr<Weapon::Item> &item, u32 bit) {
+Arms::Arms(const boost::shared_ptr<Weapon::Item> &item, u32 flag) {
     m_charInfo = CreateGadgetCharInfo(CharInfo::ID_WEAPON, CharInfo::CATEGORY_GADGET);
     m_charInfo->m_commandUnit = boost::shared_ptr<CharCommandUnit>(new CharCommandUnit());
     m_charInfo->m_commandUnit->m_handler =
@@ -49,8 +49,8 @@ Arms::Arms(const boost::shared_ptr<Weapon::Item> &item, u32 bit) {
 
     m_flags.Clear();
     m_item = item;
-    if (bit != 0) {
-        m_flags.Set(bit);
+    if (flag != 0) {
+        m_flags.Set(flag);
     }
 
     if (m_item.get() != 0) {
@@ -100,7 +100,7 @@ void Arms::UpdateModels() {
         m_model->SetMatrix(&matrix);
     }
 
-    if (m_item.get() != 0 && !m_flags.Test(1)) {
+    if (m_item.get() != 0 && !m_flags.Test(FLAG_KEEP_ITEM_PLACE)) {
         Vector3 position = m_charInfo->m_position;
         position.y += 5.0f;
         m_item->SetTransform(&position, &m_charInfo->m_rotation);
@@ -118,7 +118,7 @@ void Arms::OnCommand(CharCommand &command) {
                 if (m_model.get() != 0) {
                     m_model->DisableCollisionSetting(0);
                 }
-                m_flags.Set(0);
+                m_flags.Set(FLAG_TAKEN);
             }
         }
         break;
@@ -139,7 +139,7 @@ WeaponTask::WeaponTask(Task *parent, boost::shared_ptr<Arms> arms) : Task(parent
     m_name = s_name;
     m_arms = arms;
     m_timer = 30.0f;
-    m_state.Clear();
+    m_flags.Clear();
 }
 
 WeaponTask::~WeaponTask() {}
@@ -147,25 +147,25 @@ WeaponTask::~WeaponTask() {}
 void WeaponTask::Update(float dt) {
     m_timer -= dt;
     if (m_timer <= 0.0f) {
-        m_state.Set(2);
+        m_flags.Set(FLAG_FINISH);
     } else if (m_timer <= 3.0f) {
-        m_state.Set(3);
+        m_flags.Set(FLAG_ENDING);
     }
 
-    if (!m_state.Test(4) && m_state.Test(3)) {
+    if (!m_flags.Test(FLAG_BLINKING) && m_flags.Test(FLAG_ENDING)) {
         m_arms->StartBlink();
-        m_state.Set(4);
+        m_flags.Set(FLAG_BLINKING);
     }
 
     if (m_arms.get() != 0) {
         if (m_arms->IsFarFromCameras(1000000.0f)) {
-            m_state.Set(2);
+            m_flags.Set(FLAG_FINISH);
         } else if (m_arms->IsTaken()) {
-            m_state.Set(2);
+            m_flags.Set(FLAG_FINISH);
         }
     }
 
-    if (m_state.Test(2)) {
+    if (m_flags.Test(FLAG_FINISH)) {
         Finish();
     } else {
         m_arms->Update(dt);
@@ -314,8 +314,8 @@ extern "C" void fn_8011E630(const boost::shared_ptr<Weapon::Item> &item, const V
 
     GetAngleXZ(direction, &rotation.x, &rotation.z);
 
-    boost::shared_ptr<SetWeapon::Arms> arms =
-        boost::shared_ptr<SetWeapon::Arms>(new SetWeapon::Arms(item, 1));
+    boost::shared_ptr<SetWeapon::Arms> arms = boost::shared_ptr<SetWeapon::Arms>(
+        new SetWeapon::Arms(item, SetWeapon::Arms::FLAG_KEEP_ITEM_PLACE));
 
     arms->SetTransform(position, &rotation);
 

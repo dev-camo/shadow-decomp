@@ -17,22 +17,29 @@ class CharCommand;
 namespace SetWeapon {
 
 /* SetWeapon::Arms (class name from the RTTI of boost's checked_deleter<SetWeapon::Arms>, which owns
- * it through shared pointers): a weapon item lying in the stage with the model 0xDF and a
- * character info whose command handler gives the weapon to the character that uses it. Member
- * names and method names are inferred from the code. */
+ * it through shared pointers): a weapon item lying in the stage with the model 0xDF and a character
+ * info whose command handler sends the character that uses it a command for the weapon (see
+ * OnCommand). Member names and method names are inferred from the code. */
 class Arms {
   public:
-    /* Sets that bit of m_flags when bit is not 0 (fn_8011E630 passes 1, which keeps UpdateModels
-     * from placing the item; the other creators pass 0). */
-    Arms(const boost::shared_ptr<Weapon::Item> &item, u32 bit);
+    /* Flag bits (names inferred). */
+    enum Flag {
+        FLAG_TAKEN = 0, /* used up: OnCommand has sent the command for the weapon */
+        /* UpdateModels leaves the item where it is. fn_8011E630 sets it: its item lies where it has
+         * fallen (see ScatteringWeapon). */
+        FLAG_KEEP_ITEM_PLACE = 1
+    };
+
+    /* flag is a Flag to set at once, or 0 for none. */
+    Arms(const boost::shared_ptr<Weapon::Item> &item, u32 flag);
     ~Arms();
 
     /* Moves the character info and updates the models (name inferred). rotation is not const:
      * the original loads each of its components only after storing the previous one, as this
      * compiler does when the stores may change the source. */
     void SetTransform(const Vector3 *position, Angle3 *rotation);
-    /* Places the model at the character info, and the item 5 units above it unless bit 1 of
-     * m_flags is set (name inferred). */
+    /* Places the model at the character info, and the item 5 units above it unless
+     * FLAG_KEEP_ITEM_PLACE is set (name inferred). */
     void UpdateModels();
     /* Advances the model and the item by dt (name inferred). */
     void Update(float dt);
@@ -43,30 +50,38 @@ class Arms {
     /* Makes the item blink when there is one; WeaponTask calls it once, when its time falls to 3
      * seconds (name inferred). */
     void StartBlink();
-    /* The command handler of the character info: on a UseCommand, unless the weapon was taken
-     * already, sends a Player::AddWeaponCommand for the item to the user, calls the model's
-     * DisableCollisionSetting with 0 and sets bit 0 of m_flags (name inferred). */
+    /* The command handler of the character info (name inferred): on a UseCommand, while FLAG_TAKEN
+     * is clear, there is an item and the command's user still exists, sends the user a
+     * Player::AddWeaponCommand with the item's kind and ammunition, calls the model's
+     * DisableCollisionSetting with 0 when there is a model, and sets FLAG_TAKEN. */
     void OnCommand(CharCommand &command);
 
-    /* Whether a character took the weapon (bit 0 of m_flags; name inferred). */
+    /* Whether the item has been used up (name inferred). */
     bool IsTaken() const {
-        return m_flags.Test(0);
+        return m_flags.Test(FLAG_TAKEN);
     }
 
     /* 0x00 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x08 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x10 */ boost::shared_ptr<Weapon::Item> m_item;
-    /* 0x18 */ BitSet32 m_flags;
+    /* 0x18 */ BitSet32 m_flags; /* Flag bits */
 };
 CHECK_SIZEOF(SetWeapon::Arms, 0x1C);
 
 /* SetWeapon::WeaponTask (class name from RTTI, with Task as its only base): the task that keeps a
- * weapon lying in the stage for 30 seconds (behaviour inferred). It finishes when the time runs
- * out or, while it has arms, when their IsFarFromCameras(1000000.0f) is true (no camera is closer
- * than 1000 units) or, failing that, when the weapon has been taken. Member names are inferred from
- * the code. */
+ * weapon lying in the stage for 30 seconds (behaviour inferred). It finishes when the time runs out
+ * or, while it has arms, when their IsFarFromCameras(1000000.0f) is true (no camera is closer than
+ * 1000 units) or, failing that, when their IsTaken is true. Member names are inferred from the
+ * code. */
 class WeaponTask : public Task {
   public:
+    /* Flag bits (names inferred). Nothing uses bits 0 and 1. */
+    enum Flag {
+        FLAG_FINISH = 2, /* this update finishes the task */
+        FLAG_ENDING = 3, /* set from 3 seconds before the end */
+        FLAG_BLINKING = 4
+    };
+
     WeaponTask(Task *parent, boost::shared_ptr<Arms> arms);
     virtual ~WeaponTask();
     virtual void Update(float dt);
@@ -74,10 +89,8 @@ class WeaponTask : public Task {
     static const char *s_name;
 
     /* 0x28 */ boost::shared_ptr<Arms> m_arms;
-    /* 0x30 */ float m_timer; /* seconds left */
-    /* Bit 2 finishes the task, bit 3 is set from 3 seconds before the end, bit 4 once the item
-     * blinks (inferred). */
-    /* 0x34 */ BitSet32 m_state;
+    /* 0x30 */ float m_timer;    /* seconds left */
+    /* 0x34 */ BitSet32 m_flags; /* Flag bits */
 };
 CHECK_SIZEOF(SetWeapon::WeaponTask, 0x38);
 
