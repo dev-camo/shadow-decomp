@@ -236,7 +236,7 @@ GunSoldierBase::~GunSoldierBase() {
  * control. */
 void GunSoldierBase::fn_8019B35C(SetAdapter *owner) {
     fn_8019B360(owner);
-    fn_8019B404(*fn_8017C690(this), *fn_8017C684(this));
+    fn_8019B404(GetPosition(), GetRotation());
     m_control->fn_8017C680();
 }
 
@@ -310,9 +310,9 @@ void GunSoldierBase::fn_8019B360(SetAdapter *owner) {
         m_parameters.weaponType = 0;
     }
     if (field_0x274 == 4) {
-        fn_8017C690(this)->x += m_parameters.pos1X;
-        fn_8017C690(this)->y += m_parameters.pos1WaitSec;
-        fn_8017C690(this)->z += m_parameters.pos1Z;
+        GetPosition().x += m_parameters.pos1X;
+        GetPosition().y += m_parameters.pos1WaitSec;
+        GetPosition().z += m_parameters.pos1Z;
     }
 }
 
@@ -378,7 +378,7 @@ void GunSoldierBase::fn_801A84DC() {
         m_shield.reset();
     }
     if (m_weapon != 0) {
-        float angle = fn_8017C684(this)->y;
+        float angle = GetRotation().y;
         if (m_enemy->m_status->GetDamageDirection() == DAMAGE_BACK) {
             angle = -angle;
         }
@@ -502,7 +502,7 @@ bool GunSoldierBase::fn_8019B40C(UnkEnemyDispEvent_8019B40C *event) {
         fn_8017CA2C();
         break;
     case 2:
-        fn_8034DE08(10, fn_8017C690(this), -2);
+        fn_8034DE08(10, &GetPosition(), -2);
         fn_8019AA40(this, 0x600C, true);
         break;
     }

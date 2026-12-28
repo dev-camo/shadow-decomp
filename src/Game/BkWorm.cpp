@@ -105,7 +105,7 @@ ScoreId BkWormBase::GetScoreId() {
 }
 
 void BkWormBase::fn_801A7FA0() {
-    if (m_enemy->IsInBoundary(*fn_8017C690(m_enemy))) {
+    if (m_enemy->IsInBoundary(m_enemy->GetPosition())) {
         fn_8017B710(1);
     }
 }
@@ -144,14 +144,14 @@ void BkWormBase::fn_801A84DC() {
     EnemyStatusCommon::fn_801A84DC();
     frame = fn_8019448C(0xBBF);
     weaponType = m_setData.weaponType;
-    SpawnScatteringWeapon(GetMatrixTranslation(*frame), *fn_8017C684(this),
-                          Vector3(0.0f, 40.0f, 0.0f), lbl_804C97C0[weaponType].kind, -1);
+    SpawnScatteringWeapon(GetMatrixTranslation(*frame), GetRotation(), Vector3(0.0f, 40.0f, 0.0f),
+                          lbl_804C97C0[weaponType].kind, -1);
 }
 
 void BkWormBase::fn_8019B3A8(float dt) {
     EnemyWalkerCommon::fn_8019B3A8(dt);
     if (!IsDead() && IsDamaged() && !WasDamaged()) {
-        AudioManager::Instance()->Play(0x602A, fn_8017C690(m_enemy), 0, SE_OPTION_POSITION);
+        AudioManager::Instance()->Play(0x602A, &m_enemy->GetPosition(), 0, SE_OPTION_POSITION);
     } else {
         if (m_enemy->IsInBoundary(*m_enemy->m_control->fn_8017C3C8())) {
             if ((field_0x2B0 -= dt) < 0.0f) {
@@ -182,8 +182,8 @@ int BkWormBase::fn_8019B4D0() const {
 void BkWormBase::fn_801834D4() {
     Matrix34 *frame = fn_8019448C(m_enemy->m_parameter->fn_80192B58());
     if (frame) {
-        AudioManager::Instance()->Play(0x6009, fn_8017C690(m_enemy), 0, SE_OPTION_POSITION);
-        AudioManager::Instance()->Play(0x602B, fn_8017C690(m_enemy), 0, SE_OPTION_POSITION);
+        AudioManager::Instance()->Play(0x6009, &m_enemy->GetPosition(), 0, SE_OPTION_POSITION);
+        AudioManager::Instance()->Play(0x602B, &m_enemy->GetPosition(), 0, SE_OPTION_POSITION);
         fn_801A1ED8(frame, 0x6E);
     }
 }
@@ -196,12 +196,12 @@ bool BkWormBase::fn_8019B40C(UnkEnemyDispEvent_8019B40C *event) {
     case 5:
         UnkManager_80009548::Instance()->StartShake(
             0.5f, SonicteamUSA::System::Camera::CAMERA_SHAKE_WEAK, 0);
-        fn_8034DE08(8, fn_8017C690(this), -2);
+        fn_8034DE08(8, &GetPosition(), -2);
         fn_8019AA40(this, 0x6023, true);
         if (g_gameState.currentStage.stageNumber == 601) {
-            fn_801A1F54(fn_8017C690(m_enemy), &s_effectAngles, 0x293);
+            fn_801A1F54(&m_enemy->GetPosition(), &s_effectAngles, 0x293);
         } else {
-            fn_801A1F54(fn_8017C690(m_enemy), &s_effectAngles, 0x85);
+            fn_801A1F54(&m_enemy->GetPosition(), &s_effectAngles, 0x85);
         }
         break;
     case 19:
@@ -217,7 +217,7 @@ bool BkWormBase::fn_8019B40C(UnkEnemyDispEvent_8019B40C *event) {
     case 10:
         UnkManager_80009548::Instance()->StartShake(
             0.5f, SonicteamUSA::System::Camera::CAMERA_SHAKE_WEAK, 0);
-        fn_8034DE08(8, fn_8017C690(this), -2);
+        fn_8034DE08(8, &GetPosition(), -2);
         StopBurrowEffect(1);
         AudioManager::Instance()->Play(0x6023, &m_enemy->field_0x6C, 0, SE_OPTION_POSITION);
         if (g_gameState.currentStage.stageNumber == 601) {
@@ -323,7 +323,7 @@ BkWorm::~BkWorm() {}
 void BkWorm::fn_8019B35C(SetAdapter *owner) {
     int weaponType = m_setData.weaponType;
     fn_8019B360(owner);
-    fn_8019B404(*fn_8017C690(m_enemy), *fn_8017C684(m_enemy));
+    fn_8019B404(m_enemy->GetPosition(), m_enemy->GetRotation());
     m_control->fn_8017C680();
     if (weaponType != m_setData.weaponType) {
         fn_801919C0();

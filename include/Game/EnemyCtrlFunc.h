@@ -4,14 +4,14 @@
 #include "Game/Geometry.h"
 #include "layout_check.h"
 
-/* Original RTTI name. Seven virtual slots and no virtual destructor; the vptr follows 0x18 bytes
- * of data. Method placeholders name the base implementations in its original vtable. Slot 0x10's
- * base returns this, i.e. the vector at 0x0, and slot 0x14's returns the angles at 0xC (const
- * inferred for both); EnemyBaseAI's overrides return a character info's position and rotation
- * angles instead (or the enemy's, from fn_8017C690 and fn_8017C684), and its slot 0x18 that
- * rotation's y angle. Slot 0x1C returns a vector by value (its base copies the vector at 0x0). The
- * float parameters of slots 0x0C and 0x1C come from the callers, which pass f1, and the overrides,
- * which read it; slot 0x18 returns a float in f1. */
+/* Original RTTI name. Seven virtual slots and no virtual destructor; the vptr follows 0x18 bytes of
+ * data. Method placeholders name the base implementations in its original vtable. Slot 0x10's base
+ * returns this, i.e. the vector at 0x0, and slot 0x14's returns the angles at 0xC (const inferred
+ * for both); EnemyBaseAI's overrides return a character info's position and rotation angles instead
+ * (or the enemy's, from GetPosition and GetRotation), and its slot 0x18 that rotation's y angle.
+ * Slot 0x1C returns a vector by value (its base copies the vector at 0x0). The float parameters of
+ * slots 0x0C and 0x1C come from the callers, which pass f1, and the overrides, which read it; slot
+ * 0x18 returns a float in f1. */
 class EnemyCtrlFunc {
   public:
     /* Its copy (0x8019B370, USA (GUPE8P)) stores the vtable and Angle3's three zeros at 0xC; the

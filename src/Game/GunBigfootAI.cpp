@@ -233,7 +233,7 @@ void EnemyAIState_GunBigfootAI_WaitHovering::Update() {
                     m_ai->m_hoverSwingDir = true;
                 }
             }
-            Vector3 offset = m_ai->m_enemy->GetHomePosition() - *fn_8017C690(m_ai->m_enemy);
+            Vector3 offset = m_ai->m_enemy->GetHomePosition() - m_ai->m_enemy->GetPosition();
             float sway = amplitude * std::sin(0.5f * m_ai->m_hoverSwingOffset * g_pi / amplitude);
             offset -= RotateY(Vector3(sway, 0.0f, 0.0f), m_ai->m_enemy->GetHomeRotation().y);
             if (offset.Length() > 2.0f * step) {
@@ -278,7 +278,7 @@ void EnemyAIState_GunBigfootAI_WaitActAttack::Update() {
         if (m_ai->m_enemy->m_status->fn_8017B700()) {
             m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017EE98(), true);
             m_ai->m_enemy->fn_8017DE10(
-                fn_8019AADC(m_ai->m_enemy, fn_8017C690(m_ai->m_enemy), 30.0f));
+                fn_8019AADC(m_ai->m_enemy, &m_ai->m_enemy->GetPosition(), 30.0f));
             m_ai->field_0x24++;
         }
         break;
@@ -376,7 +376,7 @@ void EnemyAIState_GunBigfootAI_HoverAttack::Update() {
         if (m_ai->m_enemy->m_status->fn_8017B700()) {
             m_ai->m_enemy->m_status->fn_8017B61C(GunBigfoot::MOTION_WAIT_HOVERING, true);
             m_ai->m_enemy->fn_8017DE10(
-                fn_8019AADC(m_ai->m_enemy, fn_8017C690(m_ai->m_enemy), 30.0f));
+                fn_8019AADC(m_ai->m_enemy, &m_ai->m_enemy->GetPosition(), 30.0f));
             m_ai->field_0x24++;
         }
         break;
@@ -390,7 +390,7 @@ void EnemyAIState_GunBigfootAI_HoverAttack::Update() {
             m_ai->m_timer.Set(1.0f);
             m_ai->field_0x24 = 0;
         } else {
-            Vector3 direction = m_ai->m_enemy->field_0x6C - *fn_8017C690(m_ai->m_enemy);
+            Vector3 direction = m_ai->m_enemy->field_0x6C - m_ai->m_enemy->GetPosition();
             float speed = m_ai->m_enemy->m_parameter->fn_80181F04() * fn_8017C3B0(m_ai->m_enemy);
             float distance = direction.Length();
             if (speed > distance) {

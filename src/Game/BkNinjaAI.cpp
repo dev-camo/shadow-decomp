@@ -171,8 +171,8 @@ void BkNinjaAI::fn_8019D1C8() {
 void EnemyAIState_BkNinjaAI_WaitWarp::Enter() {
     m_ai->m_ninja->m_warping = true;
     m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_ninja->GetWarpWaitMotion(), true);
-    *fn_8017C690(m_ai->m_enemy) = m_ai->m_ninja->GetWarpPosition();
-    fn_8017C684(m_ai->m_enemy)->y = m_ai->m_ninja->GetWarpRotationY();
+    m_ai->m_enemy->GetPosition() = m_ai->m_ninja->GetWarpPosition();
+    m_ai->m_enemy->GetRotation().y = m_ai->m_ninja->GetWarpRotationY();
     m_ai->m_ninja->StartDisappear();
     m_ai->m_timer.Set(1.0f);
     m_ai->field_0x24 = 0;
@@ -221,8 +221,8 @@ void EnemyAIState_BkNinjaAI_WaitWarp::Update() {
         } else if (m_ai->m_timer.IsExpired()) {
             m_ai->m_ninja->SwitchWarpPos();
             m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_ninja->GetWarpWaitMotion(), true);
-            *fn_8017C690(m_ai->m_enemy) = m_ai->m_ninja->GetWarpPosition();
-            fn_8017C684(m_ai->m_enemy)->y = m_ai->m_ninja->GetWarpRotationY();
+            m_ai->m_enemy->GetPosition() = m_ai->m_ninja->GetWarpPosition();
+            m_ai->m_enemy->GetRotation().y = m_ai->m_ninja->GetWarpRotationY();
             m_ai->m_timer.Set(1.0f);
             m_ai->field_0x24 = 0;
         }
@@ -250,9 +250,9 @@ void EnemyAIState_BkNinjaAI_MoveDisappear::Update() {
     switch (m_ai->field_0x24) {
     case 0:
         if (m_ai->m_timer.IsExpired()) {
-            *fn_8017C690(m_ai->m_enemy) =
+            m_ai->m_enemy->GetPosition() =
                 m_ai->m_ninja->FindPositionAround(*m_ai->fn_8017C3C8(), 100.0f);
-            fn_8017C684(m_ai->m_enemy)->y = m_ai->field_0x38.fn_8019F6D4();
+            m_ai->m_enemy->GetRotation().y = m_ai->field_0x38.fn_8019F6D4();
             m_ai->m_timer.Set(1.0f);
             m_ai->field_0x24++;
         }
@@ -277,10 +277,10 @@ void EnemyAIState_BkNinjaAI_AppearHome::Enter() {
     m_ai->m_enemy->m_status->fn_8017B61C(BkNinja::MOTION_WAIT_TYPE0, true);
     /* Take the home address before looking up the current position. */
     const Vector3 &home = m_ai->m_enemy->GetHomePosition();
-    Vector3 &current = *fn_8017C690(m_ai->m_enemy);
+    Vector3 &current = m_ai->m_enemy->GetPosition();
     current = home;
-    *fn_8017C684(m_ai->m_enemy) = m_ai->m_enemy->GetHomeRotation();
-    fn_8017C684(m_ai->m_enemy)->y = m_ai->field_0x38.fn_8019F6D4();
+    m_ai->m_enemy->GetRotation() = m_ai->m_enemy->GetHomeRotation();
+    m_ai->m_enemy->GetRotation().y = m_ai->field_0x38.fn_8019F6D4();
     m_ai->m_timer.Set(1.0f);
     m_ai->m_ninja->StartDisappear();
     m_ai->field_0x24 = 0;

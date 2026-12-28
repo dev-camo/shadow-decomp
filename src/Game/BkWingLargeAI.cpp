@@ -167,7 +167,7 @@ void BkWingLargeAI::CreateVehicle() {
     }
     Vehicle::VehicleTask *task = Vehicle::CreateVehicle(kind);
     if (task != 0) {
-        task->fn_801B5D24(fn_8017C690(m_enemy), fn_8017C684(m_enemy));
+        task->fn_801B5D24(&m_enemy->GetPosition(), &m_enemy->GetRotation());
         task->fn_801B5CE8();
         SetAdapter *owner = m_enemy->m_set->fn_8017D788();
         if (owner != 0) {
@@ -175,7 +175,7 @@ void BkWingLargeAI::CreateVehicle() {
         } else {
             task->fn_801B5D1C(500.0f);
         }
-        AudioManager::Instance()->Play(0x6045, fn_8017C690(m_enemy), 0, SE_OPTION_POSITION);
+        AudioManager::Instance()->Play(0x6045, &m_enemy->GetPosition(), 0, SE_OPTION_POSITION);
         m_enemy->m_display->fn_801812C8();
     }
 }
@@ -242,8 +242,8 @@ void EnemyAIState_BkWingLargeAI_DeadToAirWing::Enter() {
 }
 
 void EnemyAIState_BkWingLargeAI_DeadToAirWing::Update() {
-    fn_8017C684(m_ai->m_enemy)->x = LerpAngle(fn_8017C684(m_ai->m_enemy)->x, 0.0f, 0.5f);
-    fn_8017C684(m_ai->m_enemy)->z = LerpAngle(fn_8017C684(m_ai->m_enemy)->z, 0.0f, 0.5f);
+    m_ai->m_enemy->GetRotation().x = LerpAngle(m_ai->m_enemy->GetRotation().x, 0.0f, 0.5f);
+    m_ai->m_enemy->GetRotation().z = LerpAngle(m_ai->m_enemy->GetRotation().z, 0.0f, 0.5f);
     if (m_ai->m_enemy->m_status->fn_8017B700()) {
         m_ai->CreateVehicle();
         m_ai->m_enemy->m_set->fn_80180BE4();

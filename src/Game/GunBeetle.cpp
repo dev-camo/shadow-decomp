@@ -206,7 +206,7 @@ void GunBeetleBase::fn_801A84DC() {
     EnemyStatusCommon::fn_801A84DC();
     if (m_weapon != 0) {
         if (s_weaponKinds[m_setData.weaponType] != Weapon::Kind::None) {
-            Vector3 offset = RotateY(Vector3(0.0f, 0.0f, 5.0f), fn_8017C684(this)->y);
+            Vector3 offset = RotateY(Vector3(0.0f, 0.0f, 5.0f), GetRotation().y);
             if (m_weapon->m_weapon != 0) {
                 m_weapon->m_weapon->fn_801AA8A0(offset);
             }
@@ -299,7 +299,7 @@ void GunBeetleBase::fn_8019B3A8(float dt) {
 void GunBeetleBase::fn_8019B35C(SetAdapter *owner) {
     int previousBodyType = m_setData.bodyType;
     fn_8019B360(owner);
-    fn_8019B404(*fn_8017C690(this), *fn_8017C684(this));
+    fn_8019B404(GetPosition(), GetRotation());
     m_control->fn_8017C680();
     if (m_weapon != 0) {
         delete m_weapon;

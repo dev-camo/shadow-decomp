@@ -115,14 +115,14 @@ void BakudanManager::Update() {
                 Vector3 toTarget(*m_owner->m_control->fn_8017C3C8() - start);
                 // Throws only when the target lies ahead: the dot product of the (unnormalized)
                 // offset to it and the enemy's facing must exceed 0.5.
-                if (Dot(toTarget, RotateY(Vector3(0.0f, 0.0f, -1.0f), fn_8017C684(m_owner)->y)) >
+                if (Dot(toTarget, RotateY(Vector3(0.0f, 0.0f, -1.0f), m_owner->GetRotation().y)) >
                     0.5f) {
                     float distance = toTarget.Length();
                     if (distance < 100.0f) {
                         distance = 100.0f;
                     }
                     Vector3 velocity(0.0f, distance, -distance);
-                    float yaw = fn_8017C684(m_owner)->y;
+                    float yaw = m_owner->GetRotation().y;
                     velocity =
                         RotateY(velocity, yaw + DegreesToRadians(RandomRange(-10.0f, 10.0f)));
                     velocity = RotateX(velocity, DegreesToRadians(RandomRange(-5.0f, 5.0f)));
@@ -228,7 +228,7 @@ PierrotBall::PierrotBall(EggPierrot *owner)
     m_rotation.Clear();
 
     m_collision = CharaColliManagerSingleton::Instance()->CreateSphere(
-        *fn_8017C690(m_owner), GetRadius(), g_unk_805F56D0[0], CULLING_GROUP_BOSS, 0,
+        m_owner->GetPosition(), GetRadius(), g_unk_805F56D0[0], CULLING_GROUP_BOSS, 0,
         fn_8017D014(m_owner), g_zeroVector);
     if (m_collision) {
         boost::weak_ptr<CharaColliAttack> attackRef =
@@ -242,7 +242,7 @@ PierrotBall::PierrotBall(EggPierrot *owner)
         }
     }
     m_model.fn_801A3CA4(m_owner->GetResourceKey(), 2, 0);
-    SetTransform(*fn_8017C690(m_owner), *fn_8017C684(m_owner));
+    SetTransform(m_owner->GetPosition(), m_owner->GetRotation());
     m_target = fn_801E7128(boost::weak_ptr<CharInfo>(fn_8017D014(m_owner)), 0x40800);
 }
 
@@ -255,7 +255,7 @@ PierrotBall::~PierrotBall() {
 
 void PierrotBall::Update() {
     UpdateRadius();
-    Vector3 center(*fn_8017C690(m_owner) + Vector3(0.0f, m_radius, 0.0f));
+    Vector3 center(m_owner->GetPosition() + Vector3(0.0f, m_radius, 0.0f));
     switch (m_state) {
     case STATE_START:
         m_target->SetFlags(1);
@@ -315,7 +315,7 @@ void PierrotBall::Explode() {
     } else if (m_hp < 5.0f) {
         level = 1;
     }
-    const Vector3 &center = *fn_8017C690(m_owner) + Vector3(0.0f, m_radius, 0.0f);
+    const Vector3 &center = m_owner->GetPosition() + Vector3(0.0f, m_radius, 0.0f);
     fn_801DD0BC(&center, level, 3, 1.0f);
     UnkManager_80009548::Instance()->StartShake(
         0.5f,
@@ -326,7 +326,7 @@ void PierrotBall::Explode() {
     if (level == 2) {
         vibration = 7;
     }
-    fn_8034DE08(vibration, fn_8017C690(m_owner), -2);
+    fn_8034DE08(vibration, &m_owner->GetPosition(), -2);
     fn_8019AA40(m_owner, 0x604F, true);
 }
 
@@ -441,7 +441,7 @@ EggPierrot::~EggPierrot() {
 
 void EggPierrot::fn_8019B35C(SetAdapter *owner) {
     fn_8019B360(owner);
-    fn_8019B404(*fn_8017C690(this), *fn_8017C684(this));
+    fn_8019B404(GetPosition(), GetRotation());
     m_control->fn_8017C680();
 }
 
@@ -449,9 +449,9 @@ void EggPierrot::fn_8019B360(SetAdapter *owner) {
     TEnemySetBase::fn_8019B360(owner);
     owner->GetParams(&m_setData, sizeof(m_setData));
     if (m_setData.appearType == APPEAR_OFFSET) {
-        fn_8017C690(this)->x += m_setData.offsetX;
-        fn_8017C690(this)->y += m_setData.offsetY;
-        fn_8017C690(this)->z += m_setData.offsetZ;
+        GetPosition().x += m_setData.offsetX;
+        GetPosition().y += m_setData.offsetY;
+        GetPosition().z += m_setData.offsetZ;
     }
 }
 
@@ -517,21 +517,21 @@ void EggPierrot::BeginStatusUpdate(float dt) {
 
 void EggPierrot::fn_8019B3A4(float dt) {
     if (m_ball) {
-        *fn_8017C690(this) += Vector3(0.0f, 2.0f * m_ball->GetRadius(), 0.0f);
+        GetPosition() += Vector3(0.0f, 2.0f * m_ball->GetRadius(), 0.0f);
     }
     EnemyDispCommon::fn_8019B3A4(dt);
     if (m_ball) {
-        *fn_8017C690(this) -= Vector3(0.0f, 2.0f * m_ball->GetRadius(), 0.0f);
+        GetPosition() -= Vector3(0.0f, 2.0f * m_ball->GetRadius(), 0.0f);
     }
 }
 
 void EggPierrot::fn_8019B3A8(float dt) {
-    Vector3 position(*fn_8017C690(this));
+    Vector3 position(GetPosition());
     if (m_ball) {
-        *fn_8017C690(this) += Vector3(0.0f, 2.0f * m_ball->GetRadius(), 0.0f);
+        GetPosition() += Vector3(0.0f, 2.0f * m_ball->GetRadius(), 0.0f);
     }
     EnemyWalkerCommon::fn_8019B3A8(dt);
-    *fn_8017C690(this) = position;
+    GetPosition() = position;
     if (m_boundary.IsInMoveRange(*m_control->fn_8017C3C8())) {
         m_isTargetInMoveRange = true;
     } else {
@@ -562,7 +562,7 @@ bool EggPierrot::fn_8019B40C(UnkEnemyDispEvent_8019B40C *event) {
     }
     switch (event->field_0x0) {
     case 0xC:
-        fn_8034DE08(10, fn_8017C690(this), -2);
+        fn_8034DE08(10, &GetPosition(), -2);
         if (s_variant != -1) {
             static const unsigned short s_attackSounds[3] = {0x6056, 0x6057, 0x6058};
             fn_8019AA40(this, s_attackSounds[s_variant], true);

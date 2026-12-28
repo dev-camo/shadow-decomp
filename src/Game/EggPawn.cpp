@@ -168,9 +168,9 @@ void EggPawnBase::fn_8019B360(SetAdapter *owner) {
     TEnemySetBase::fn_8019B360(owner);
     owner->GetParams(&m_setData, sizeof(m_setData));
     if (m_setData.appearType != 0) {
-        fn_8017C690(this)->x += m_setData.offsetPosX;
-        fn_8017C690(this)->y += m_setData.offsetPosY;
-        fn_8017C690(this)->z += m_setData.offsetPosZ;
+        GetPosition().x += m_setData.offsetPosX;
+        GetPosition().y += m_setData.offsetPosY;
+        GetPosition().z += m_setData.offsetPosZ;
     }
     if (m_setData.haveShield != 0) {
         field_0x270 = true;
@@ -202,7 +202,7 @@ void EggPawnBase::fn_801A84DC() {
         field_0x2E4.reset();
     }
     if (field_0x2E0 != 0) {
-        float yaw = fn_8017C684(this)->y;
+        float yaw = GetRotation().y;
         if (m_enemy->m_status->GetDamageDirection() == DAMAGE_BACK) {
             yaw = -yaw;
         }
@@ -248,7 +248,7 @@ bool EggPawnBase::fn_8019B40C(UnkEnemyDispEvent_8019B40C *event) {
     }
     switch (event->field_0x0) {
     case 12:
-        fn_8034DE08(10, fn_8017C690(this), -2);
+        fn_8034DE08(10, &GetPosition(), -2);
         fn_8019AA40(this, 0x6017, true);
         return true;
     case 11:
@@ -351,17 +351,9 @@ float EggPawnBase::fn_80181F04() const {
     return EnemyParamCommon::fn_80181F04();
 }
 
-Vector3 *fn_8017C690(Enemy *enemy) {
-    return &enemy->m_charInfo->m_position;
-}
-
-Angle3 *fn_8017C684(Enemy *enemy) {
-    return &enemy->m_charInfo->m_rotation;
-}
-
 void EggPawnBase::fn_8019B35C(SetAdapter *owner) {
     fn_8019B360(owner);
-    fn_8019B404(*fn_8017C690(this), *fn_8017C684(this));
+    fn_8019B404(GetPosition(), GetRotation());
     m_control->fn_8017C680();
 }
 

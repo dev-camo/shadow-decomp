@@ -215,7 +215,7 @@ EggShadowAndroid::~EggShadowAndroid() {
 
 void EggShadowAndroid::fn_8019B35C(SetAdapter *owner) {
     fn_8019B360(owner);
-    fn_8019B404(*fn_8017C690(this), *fn_8017C684(this));
+    fn_8019B404(GetPosition(), GetRotation());
     m_control->fn_8017C680();
 }
 
@@ -223,9 +223,9 @@ void EggShadowAndroid::fn_8019B360(SetAdapter *owner) {
     TEnemySetBase::fn_8019B360(owner);
     owner->GetParams(&m_setData, sizeof(m_setData));
     if (m_setData.appearType == APPEAR_OFFSET) {
-        fn_8017C690(this)->x += m_setData.offsetX;
-        fn_8017C690(this)->y += m_setData.offsetY;
-        fn_8017C690(this)->z += m_setData.offsetZ;
+        GetPosition().x += m_setData.offsetX;
+        GetPosition().y += m_setData.offsetY;
+        GetPosition().z += m_setData.offsetZ;
     }
 }
 
@@ -313,7 +313,7 @@ void EggShadowAndroid::CreateLockonTarget() {
     m_lockonTarget = boost::shared_ptr<Weapon::LockonTarget>(new Weapon::LockonTarget());
     if (m_lockonTarget) {
         boost::weak_ptr<CharInfo> target =
-            PlayerManager::Instance()->GetNearestPlayer(fn_8017C690(this));
+            PlayerManager::Instance()->GetNearestPlayer(&GetPosition());
         if (!target.expired()) {
             boost::shared_ptr<CharInfo> character = target.lock();
             boost::shared_ptr<Player::PlayerBase> player =
@@ -483,7 +483,7 @@ void EggShadowAndroid::UpdatePosition() {
         status.Set(Player::PlayerStatus::AirAttack);
     }
     *fn_8029C750(this) += Vector3(0.0f, -320.0f, 0.0f);
-    IntegratePlayerMotion(fn_8017C690(this), fn_8028F324(this), *fn_8029C750(this),
+    IntegratePlayerMotion(&GetPosition(), fn_8028F324(this), *fn_8029C750(this),
                           Vector3(0.0f, 1.0f, 0.0f), status, fn_8017C3B0(this));
     fn_8029C750(this)->Clear();
 }

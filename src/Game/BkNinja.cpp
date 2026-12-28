@@ -118,7 +118,7 @@ static void AimNinjaArm(_stMtnCallbackParam *data) {
     Vector3 position(GetTranslation(&node));
     Angle2 angles;
     Matrix34 body;
-    body = fn_8018F870(fn_8017C684(ninja), ROTATE_ORDER_XYZ);
+    body = fn_8018F870(&ninja->GetRotation(), ROTATE_ORDER_XYZ);
     if (ninja->IsAttackingTarget()) {
         Vector3 target(ninja->m_control->fn_80196628(-1.0f));
         SetTranslation(&body, position);
@@ -141,7 +141,7 @@ static void AimNinjaArm(_stMtnCallbackParam *data) {
     ninja->m_armAngles.y = LerpAngle(ninja->m_armAngles.y, angles.y, 0.2f * fn_8018F860(ninja));
     Matrix34 turn;
     turn.SetIdentity();
-    turn.RotateY(ninja->m_armAngles.y + fn_8017C684(ninja)->y);
+    turn.RotateY(ninja->m_armAngles.y + ninja->GetRotation().y);
     turn.RotateX(ninja->m_armAngles.x);
     turn *= body.Inverse();
     node = turn * node;
@@ -234,7 +234,7 @@ bool BkNinja::WasInAir() {
 
 void BkNinja::fn_8019B35C(SetAdapter *owner) {
     fn_8019B360(owner);
-    fn_8019B404(*fn_8017C690(this), *fn_8017C684(this));
+    fn_8019B404(GetPosition(), GetRotation());
     m_control->fn_8017C680();
 }
 
@@ -281,9 +281,9 @@ void BkNinja::fn_8019B360(SetAdapter *owner) {
     TEnemySetBase::fn_8019B360(owner);
     owner->GetParams(&m_setData, sizeof(m_setData));
     if (m_setData.appearType != APPEAR_STAND) {
-        fn_8017C690(this)->x += m_setData.pos0X;
-        fn_8017C690(this)->y += m_setData.pos0Y;
-        fn_8017C690(this)->z += m_setData.pos0Z;
+        GetPosition().x += m_setData.pos0X;
+        GetPosition().y += m_setData.pos0Y;
+        GetPosition().z += m_setData.pos0Z;
         m_setData.pos0X += GetHomePosition().x;
         m_setData.pos0Y += GetHomePosition().y;
         m_setData.pos0Z += GetHomePosition().z;
@@ -335,7 +335,7 @@ void BkNinja::fn_8019B3A0() {
         Vehicle::VehicleTask *task = Vehicle::CreateVehicle(Vehicle::Kind::AirSaucer);
         if (task != 0) {
             task->fn_801B5D1C(m_set->fn_8017D788()->GetRangeWithMargin());
-            task->fn_801B5D24(fn_8017C690(this), fn_8017C684(this));
+            task->fn_801B5D24(&GetPosition(), &GetRotation());
             m_vehicle = task->fn_8018DF2C();
             boost::shared_ptr<Vehicle::TVehicleBase> vehicle = m_vehicle.lock();
             if (vehicle) {
@@ -530,8 +530,8 @@ void BkNinja::LeaveVehicle() {
         vehicle->fn_801B6254();
         vehicle->fn_801B6718(boost::weak_ptr<CharInfo>(fn_8017D014(this)));
         m_vehicle.reset();
-        fn_8017C684(this)->x = 0.0f;
-        fn_8017C684(this)->z = 0.0f;
+        GetRotation().x = 0.0f;
+        GetRotation().z = 0.0f;
     }
 }
 
@@ -539,7 +539,7 @@ void BkNinja::fn_801A84DC() {
     EnemyStatusCommon::fn_801A84DC();
     fn_8019A954(this, 0x606C, true);
     if (m_weapon != 0) {
-        float yaw = fn_8017C684(this)->y;
+        float yaw = GetRotation().y;
         if (GetDamageDirection() == DAMAGE_BACK) {
             yaw = -yaw;
         }
@@ -562,9 +562,9 @@ void BkNinja::fn_8019B43C(float deltaTime) {
             Vector3 position;
             Angle3 rotation;
             vehicle->fn_801B65DC(&position, &rotation);
-            fn_8017C690(this)->y = position.y;
-            vehicle->SetPosition(fn_8017C690(this), fn_8017C684(this));
-            vehicle->GetPosition(fn_8017C690(this), fn_8017C684(this));
+            GetPosition().y = position.y;
+            vehicle->SetPosition(&GetPosition(), &GetRotation());
+            vehicle->GetPosition(&GetPosition(), &GetRotation());
             return;
         }
     }

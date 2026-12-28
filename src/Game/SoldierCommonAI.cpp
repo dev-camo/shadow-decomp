@@ -122,7 +122,7 @@ void EnemyAIState_SoldierCommonAI_WaitAction_Moving::Update() {
         m_ai->fn_8019D278();
         return;
     }
-    Vector3 direction = m_ai->m_enemy->field_0x6C - *fn_8017C690(m_ai->m_enemy);
+    Vector3 direction = m_ai->m_enemy->field_0x6C - m_ai->m_enemy->GetPosition();
     direction.y = 0.0f;
     switch (m_ai->field_0x24) {
     case 0:
@@ -130,7 +130,7 @@ void EnemyAIState_SoldierCommonAI_WaitAction_Moving::Update() {
             m_ai->m_enemy->m_display->fn_8017F234(false);
         } else {
             float speed = Dot(direction.Normalized(),
-                              RotateY(Vector3(0.0f, 0.0f, -1.0f), fn_8017C684(m_ai->m_enemy)->y));
+                              RotateY(Vector3(0.0f, 0.0f, -1.0f), m_ai->m_enemy->GetRotation().y));
             if (speed < 0.0f) {
                 speed = 0.2f;
             }

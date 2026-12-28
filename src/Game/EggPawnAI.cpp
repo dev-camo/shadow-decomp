@@ -242,7 +242,7 @@ void EnemyAIState_EggPawnAI_WeaponAttack::Update() {
         if (m_ai->m_enemy->m_status->fn_8017B700()) {
             m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_pawn->fn_8017EE98(), true);
             m_ai->m_enemy->fn_8017DE10(
-                fn_8019AADC(m_ai->m_pawn, fn_8017C690(m_ai->m_enemy), 30.0f));
+                fn_8019AADC(m_ai->m_pawn, &m_ai->m_enemy->GetPosition(), 30.0f));
             m_ai->m_timer.Set(2.0f);
             m_ai->field_0x24++;
         }

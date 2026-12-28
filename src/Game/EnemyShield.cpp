@@ -35,7 +35,7 @@ struct UnkEnemyShieldState_801A7478 {
     }
 
     /* Borrowed raw owner pointer; while retained, owner must remain live (fn_801A79F0 reads
-     * m_owner->field_0xEC in state 0 and fn_801A7B40 reads fn_8017C684(m_owner) on detachment),
+     * m_owner->field_0xEC in state 0 and fn_801A7B40 reads m_owner->GetRotation() on detachment),
      * or the shield must be detached (fn_801A7C04) or cleared (fn_801A7478_inline) before owner
      * teardown. */
     /* 0x00 */ Enemy *m_owner;
@@ -136,7 +136,7 @@ void UnkEnemyShieldState_801A7478::fn_801A7B40() {
         GetRotZXY(&m_rot, &mtx);
     }
     if (m_owner != 0) {
-        m_vel = RotateY(Vector3(0.0f, 50.0f, 5.0f), fn_8017C684(m_owner)->y);
+        m_vel = RotateY(Vector3(0.0f, 50.0f, 5.0f), m_owner->GetRotation().y);
     }
     m_model.fn_801A37C8();
 }

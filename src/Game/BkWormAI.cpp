@@ -194,16 +194,16 @@ void BkWormAI::fn_8019CCB4() {
 }
 
 void BkWormAI::ChooseMoveTarget(Vector3 *out) {
-    Vector3 offset(m_enemy->GetHomePosition() - *fn_8017C690(m_enemy));
+    Vector3 offset(m_enemy->GetHomePosition() - m_enemy->GetPosition());
     offset.y = 0.0f;
     if (offset.Length() < m_enemy->GetMoveRange() - 50.0f) {
-        *out = *fn_8017C690(m_enemy) +
+        *out = m_enemy->GetPosition() +
                RotateY(Vector3(0.0f, 0.0f, 50.0f), RandomRange(0.0f, DegreesToRadians(360.0f)));
     } else {
         offset.Normalize();
         offset *= 50.0f;
-        *out = *fn_8017C690(m_enemy) + RotateY(offset, RandomRange(0.0f, DegreesToRadians(90.0f)) -
-                                                           DegreesToRadians(45.0f));
+        *out = m_enemy->GetPosition() + RotateY(offset, RandomRange(0.0f, DegreesToRadians(90.0f)) -
+                                                            DegreesToRadians(45.0f));
     }
 }
 
@@ -221,7 +221,7 @@ void EnemyAIState_BkWormAI_WaitAppear::Update() {
     switch (m_ai->field_0x24) {
     case 0:
         if (m_ai->m_enemy->IsInBoundary(*m_ai->fn_8017C3C8()) && m_ai->m_timer.IsExpired()) {
-            m_ai->m_worm->PlayBurrowEffect(fn_8017C690(m_ai->m_enemy), 1);
+            m_ai->m_worm->PlayBurrowEffect(&m_ai->m_enemy->GetPosition(), 1);
             m_ai->m_timer.Set(1.0f);
             m_ai->field_0x24++;
         }
@@ -245,7 +245,7 @@ void EnemyAIState_BkWormAI_Appear::Enter() {
     display->m_enabled = true;
     m_ai->m_waitToAppear = false;
     m_ai->m_enemy->m_status->fn_8017B61C(1, true);
-    fn_8017C684(m_ai->m_enemy)->y = -fn_8019B1D8(m_ai->m_enemy, *m_ai->field_0x38.fn_8019F65C());
+    m_ai->m_enemy->GetRotation().y = -fn_8019B1D8(m_ai->m_enemy, *m_ai->field_0x38.fn_8019F65C());
 }
 
 void EnemyAIState_BkWormAI_Appear::Update() {
@@ -317,7 +317,7 @@ void EnemyAIState_BkWormAI_Move::Enter() {
 }
 
 void EnemyAIState_BkWormAI_Move::Update() {
-    Vector3 direction(m_ai->m_enemy->field_0x6C - *fn_8017C690(m_ai->m_enemy));
+    Vector3 direction(m_ai->m_enemy->field_0x6C - m_ai->m_enemy->GetPosition());
     switch (m_ai->field_0x24) {
     case 0:
         if (m_ai->field_0x60.fn_8019F53C(&direction)) {
@@ -336,7 +336,7 @@ void EnemyAIState_BkWormAI_Move::Update() {
             m_ai->m_enemy->fn_8017DE10(position);
             /* The destination address is taken before the position lookup. */
             const Vector3 &target = m_ai->m_enemy->field_0x6C;
-            Vector3 &current = *fn_8017C690(m_ai->m_enemy);
+            Vector3 &current = m_ai->m_enemy->GetPosition();
             current = target;
             m_ai->m_worm->StopBurrowEffect(0);
             m_ai->field_0x28.fn_8019F9F0();

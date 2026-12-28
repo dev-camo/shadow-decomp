@@ -56,7 +56,7 @@ void EnemyDispCommon::fn_8019B3A0() {
     ResourceManager::Instance();
     fn_801919C0();
     if (field_0x14) {
-        field_0x14->SetPose(*fn_8017C690(m_enemy), *fn_8017C684(m_enemy));
+        field_0x14->SetPose(m_enemy->GetPosition(), m_enemy->GetRotation());
         field_0x14->UpdateMotion(0.0f);
         field_0x14->Hide();
         field_0x14->SetAlpha(m_enemy->field_0xEC);
@@ -103,11 +103,11 @@ void EnemyDispCommon::fn_801A128C() {
     if (motion && (frame = motion->fn_801A46E4(m_enemy->m_parameter->fn_80192B58())) != 0) {
         GetTranslation(&position, frame);
     } else {
-        position = *fn_8017C690(m_enemy);
+        position = m_enemy->GetPosition();
     }
     fn_80356544(Vector3(position.x, m_enemy->m_movement->fn_8019B458(), position.z),
                 *m_enemy->m_movement->fn_8017CAC8(),
-                RotateY(Vector3(0.0f, 0.0f, -1.0f), fn_8017C684(m_enemy)->y), field_0x38,
+                RotateY(Vector3(0.0f, 0.0f, -1.0f), m_enemy->GetRotation().y), field_0x38,
                 field_0x34);
 }
 
@@ -126,7 +126,7 @@ void EnemyDispCommon::fn_801A102C() {
             field_0x24->SetValue(value);
 
             Matrix34 *frame = fn_8019448C(m_enemy->m_parameter->fn_80192B58());
-            Vector3 position(*fn_8017C690(m_enemy));
+            Vector3 position(m_enemy->GetPosition());
             if (frame) {
                 GetTranslation(&position, frame);
                 position.y += 0.5f * m_enemy->m_parameter->fn_8019B48C()[1];
@@ -160,7 +160,7 @@ void EnemyDispCommon::fn_801A102C() {
 
 void EnemyDispCommon::fn_8019B3A4(float dt) {
     if (field_0x14) {
-        field_0x14->SetPose(*fn_8017C690(m_enemy), *fn_8017C684(m_enemy));
+        field_0x14->SetPose(m_enemy->GetPosition(), m_enemy->GetRotation());
         field_0x14->UpdateMotion(dt);
     }
 }
@@ -170,7 +170,7 @@ void EnemyDispCommon::fn_8019B3A4(float dt) {
  * The timer field_0x1C counts down by dt. */
 void EnemyDispCommon::fn_8019B3A8(float dt) {
     if (field_0x14) {
-        Vector3 offset(*fn_8017C690(m_enemy));
+        Vector3 offset(m_enemy->GetPosition());
         if (m_enemy->m_status->fn_8017B6F8() != m_enemy->m_parameter->fn_8019B4D0() &&
             m_enemy->m_status->fn_8017B6F8() != m_enemy->m_parameter->fn_80180C58()) {
             if (m_enemy->m_status->IsDamaged() && !m_enemy->m_status->WasDamaged()) {
@@ -205,7 +205,7 @@ void EnemyDispCommon::fn_8019B3A8(float dt) {
         }
 
         field_0x14->SetPosition(offset);
-        field_0x14->SetRotation(*fn_8017C684(m_enemy));
+        field_0x14->SetRotation(m_enemy->GetRotation());
         const Matrix34 *transform = fn_8019B3AC();
         if (transform) {
             field_0x14->UpdateModel(transform);
@@ -289,33 +289,37 @@ void EnemyDispCommon::fn_8019B414(const Vector3 &position, const Vector3 &direct
     case ENEMY_GROUP_GUN:
         if (m_enemy->GetKind() == ENEMY_GUN_SOLDIER) {
             if (static_cast<int>(2.0f * RandomFloat()) != 0) {
-                AudioManager::Instance()->Play(0x6000, fn_8017C690(m_enemy), 0, SE_OPTION_POSITION);
+                AudioManager::Instance()->Play(0x6000, &m_enemy->GetPosition(), 0,
+                                               SE_OPTION_POSITION);
             } else {
-                AudioManager::Instance()->Play(0x6001, fn_8017C690(m_enemy), 0, SE_OPTION_POSITION);
+                AudioManager::Instance()->Play(0x6001, &m_enemy->GetPosition(), 0,
+                                               SE_OPTION_POSITION);
             }
             fn_801A1F54(&position, &angles, 0x225);
         } else {
             if (static_cast<int>(2.0f * RandomFloat()) != 0) {
-                AudioManager::Instance()->Play(0x6002, fn_8017C690(m_enemy), 0, SE_OPTION_POSITION);
+                AudioManager::Instance()->Play(0x6002, &m_enemy->GetPosition(), 0,
+                                               SE_OPTION_POSITION);
             } else {
-                AudioManager::Instance()->Play(0x6003, fn_8017C690(m_enemy), 0, SE_OPTION_POSITION);
+                AudioManager::Instance()->Play(0x6003, &m_enemy->GetPosition(), 0,
+                                               SE_OPTION_POSITION);
             }
             fn_801A1F54(&position, &angles, 0x6A);
         }
         break;
     case ENEMY_GROUP_BK:
         if (static_cast<int>(2.0f * RandomFloat()) != 0) {
-            AudioManager::Instance()->Play(0x6004, fn_8017C690(m_enemy), 0, SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(0x6004, &m_enemy->GetPosition(), 0, SE_OPTION_POSITION);
         } else {
-            AudioManager::Instance()->Play(0x6005, fn_8017C690(m_enemy), 0, SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(0x6005, &m_enemy->GetPosition(), 0, SE_OPTION_POSITION);
         }
         fn_801A1F54(&position, &angles, 0x69);
         break;
     case ENEMY_GROUP_EGG:
         if (static_cast<int>(2.0f * RandomFloat()) != 0) {
-            AudioManager::Instance()->Play(0x6002, fn_8017C690(m_enemy), 0, SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(0x6002, &m_enemy->GetPosition(), 0, SE_OPTION_POSITION);
         } else {
-            AudioManager::Instance()->Play(0x6003, fn_8017C690(m_enemy), 0, SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(0x6003, &m_enemy->GetPosition(), 0, SE_OPTION_POSITION);
         }
         fn_801A1F54(&position, &angles, 0x6A);
         break;
@@ -332,20 +336,20 @@ void EnemyDispCommon::fn_801834D4() {
             if (m_enemy->GetKind() != ENEMY_GUN_SOLDIER) {
                 fn_801A1ED8(frame, 0x72);
                 if (m_enemy->GetKind() == ENEMY_GUN_BIGFOOT) {
-                    AudioManager::Instance()->Play(0x6008, fn_8017C690(m_enemy), 0,
+                    AudioManager::Instance()->Play(0x6008, &m_enemy->GetPosition(), 0,
                                                    SE_OPTION_POSITION);
                 } else {
-                    AudioManager::Instance()->Play(0x6007, fn_8017C690(m_enemy), 0,
+                    AudioManager::Instance()->Play(0x6007, &m_enemy->GetPosition(), 0,
                                                    SE_OPTION_POSITION);
                 }
             }
             break;
         case ENEMY_GROUP_BK:
-            AudioManager::Instance()->Play(0x6009, fn_8017C690(m_enemy), 0, SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(0x6009, &m_enemy->GetPosition(), 0, SE_OPTION_POSITION);
             fn_801A1ED8(frame, 0x78);
             break;
         case ENEMY_GROUP_EGG:
-            AudioManager::Instance()->Play(0x6007, fn_8017C690(m_enemy), 0, SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(0x6007, &m_enemy->GetPosition(), 0, SE_OPTION_POSITION);
             fn_801A1ED8(frame, 0x72);
             break;
         }

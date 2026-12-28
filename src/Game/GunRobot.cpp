@@ -86,7 +86,7 @@ void fn_801963D0(_stMtnCallbackParam *data) {
     Vector3 position(GetTranslation(&node));
     Angle2 angles;
     Matrix34 body;
-    body = fn_8018F870(fn_8017C684(robot), ROTATE_ORDER_XYZ);
+    body = fn_8018F870(&robot->GetRotation(), ROTATE_ORDER_XYZ);
     if (robot->fn_8019531C()) {
         Vector3 target(robot->m_control->fn_80196628(-1.0f));
         SetTranslation(&body, position);
@@ -109,7 +109,7 @@ void fn_801963D0(_stMtnCallbackParam *data) {
     robot->field_0x2E8.y = LerpAngle(robot->field_0x2E8.y, angles.y, 0.2f * fn_8018F860(robot));
     Matrix34 turn;
     turn.SetIdentity();
-    turn.RotateY(robot->field_0x2E8.y + fn_8017C684(robot)->y);
+    turn.RotateY(robot->field_0x2E8.y + robot->GetRotation().y);
     turn.RotateX(robot->field_0x2E8.x);
     turn *= body.Inverse();
     node = turn * node;
@@ -151,9 +151,9 @@ void GunRobot::fn_8019B360(SetAdapter *owner) {
     TEnemySetBase::fn_8019B360(owner);
     owner->GetParams(&m_setData, sizeof(m_setData));
     if (m_setData.appearType != 0) {
-        fn_8017C690(this)->x += m_setData.offsetX;
-        fn_8017C690(this)->y += m_setData.offsetY;
-        fn_8017C690(this)->z += m_setData.offsetZ;
+        GetPosition().x += m_setData.offsetX;
+        GetPosition().y += m_setData.offsetY;
+        GetPosition().z += m_setData.offsetZ;
     }
     if (m_setData.appearType == 2) {
         field_0x2E0 = 1.0f;
@@ -166,7 +166,7 @@ void GunRobot::fn_8019B35C(SetAdapter *owner) {
     int previousBodyType = m_setData.bodyType;
     int previousWeaponType = m_setData.weaponType;
     fn_8019B360(owner);
-    fn_8019B404(*fn_8017C690(this), *fn_8017C684(this));
+    fn_8019B404(GetPosition(), GetRotation());
     m_control->fn_8017C680();
     if (previousBodyType != m_setData.bodyType) {
         fn_801919C0();
@@ -209,7 +209,7 @@ Vector3 GunRobot::GetWaitActPosition(WaitActPointIndex index) const {
 void GunRobot::fn_801A84DC() {
     EnemyStatusCommon::fn_801A84DC();
     if (m_weapon != 0) {
-        float angle = fn_8017C684(this)->y;
+        float angle = GetRotation().y;
         if (m_enemy->m_status->GetDamageDirection() == DAMAGE_BACK) {
             angle = -angle;
         }
@@ -266,7 +266,7 @@ void GunRobot::fn_8019B3A8(float dt) {
             m_effect.lock()->RequestStop();
         }
     } else if (m_effect.expired()) {
-        m_effect = fn_801A1E8C(fn_8017C690(this), &g_zeroVector, 0x88);
+        m_effect = fn_801A1E8C(&GetPosition(), &g_zeroVector, 0x88);
         fn_8019AA40(this, 0x601E, true);
     }
     field_0x2E5 = false;
@@ -297,7 +297,7 @@ bool GunRobot::fn_8019B40C(UnkEnemyDispEvent_8019B40C *event) {
     case 14:
         UnkManager_80009548::Instance()->StartShake(
             0.5f, SonicteamUSA::System::Camera::CAMERA_SHAKE_WEAK, 0);
-        fn_8034DE08(8, fn_8017C690(this), -2);
+        fn_8034DE08(8, &GetPosition(), -2);
         fn_8019AA40(this, 0x601C, true);
         return true;
     case 13:

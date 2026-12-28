@@ -39,8 +39,8 @@ void TEnemySetBase::fn_801A724C(SetAdapter *owner) {
     rot.z = NormalizeAngle(rot.z);
     m_enemy->SetHomePosition(pos);
     m_enemy->SetHomeRotation(rot);
-    *fn_8017C690(m_enemy) = pos;
-    *fn_8017C684(m_enemy) = rot;
+    m_enemy->GetPosition() = pos;
+    m_enemy->GetRotation() = rot;
     const EnemySetDataCommon *data =
         static_cast<const EnemySetDataCommon *>(owner->GetParamBlock());
     m_enemy->m_boundary.Setup(pos, rot, *data);

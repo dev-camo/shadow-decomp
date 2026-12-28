@@ -239,7 +239,7 @@ void EnemyAIState_EggPierrotAI_Ottoto::Enter() {
     m_ai->m_enemy->m_status->fn_8017B61C(EggPierrot::MOTION_OTTOTO, true);
     m_ai->m_pierrot->StopBakudan();
     const Vector3 *home = &m_ai->m_enemy->GetHomePosition();
-    const Vector3 *position = fn_8017C690(m_ai->m_enemy);
+    const Vector3 *position = &m_ai->m_enemy->GetPosition();
     Vector3 target(LerpVector(position, home, 0.2f));
     m_ai->m_enemy->fn_8017DE10(fn_8019AADC(m_ai->m_enemy, &target, 5.0f));
     m_ai->m_timer.Set(3.0f);
@@ -249,7 +249,7 @@ void EnemyAIState_EggPierrotAI_Ottoto::Enter() {
 void EnemyAIState_EggPierrotAI_Ottoto::Update() {
     fn_8019B0B0(m_ai->m_enemy, m_ai->field_0x38.fn_8019F65C());
     m_ai->m_enemy->fn_8019ABF4();
-    Vector3 direction(m_ai->m_enemy->field_0x6C - *fn_8017C690(m_ai->m_enemy));
+    Vector3 direction(m_ai->m_enemy->field_0x6C - m_ai->m_enemy->GetPosition());
     float speed = m_ai->m_enemy->m_parameter->fn_80181F04() * fn_8017C3B0(m_ai->m_enemy);
     float distance = direction.Length();
     if (speed > distance) {
@@ -263,7 +263,7 @@ void EnemyAIState_EggPierrotAI_Ottoto::Update() {
         fn_8019B298(m_ai->m_enemy, &m_ai->m_enemy->field_0x6C) < 2.0f) {
         m_ai->m_timer.Set(3.0f);
         const Vector3 *home = &m_ai->m_enemy->GetHomePosition();
-        const Vector3 *position = fn_8017C690(m_ai->m_enemy);
+        const Vector3 *position = &m_ai->m_enemy->GetPosition();
         Vector3 target(LerpVector(position, home, 0.01f));
         m_ai->m_enemy->fn_8017DE10(fn_8019AADC(m_ai->m_enemy, &target, 5.0f));
     }

@@ -74,7 +74,7 @@ void EnemyAIState_FlyerCommonAI_WaitFloating::Update() {
             }
         }
 
-        Vector3 offset = m_ai->m_enemy->GetHomePosition() - *fn_8017C690(m_ai->m_enemy);
+        Vector3 offset = m_ai->m_enemy->GetHomePosition() - m_ai->m_enemy->GetPosition();
         float width = m_ai->field_0x74->GetFloatWidth();
         float wave = std::sin(0.5f * m_ai->field_0x7C * g_pi / width);
         float swing = wave * width;

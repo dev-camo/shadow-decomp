@@ -189,7 +189,7 @@ static void fn_8018F630(_stMtnCallbackParam *data) {
     Vector3 position(GetTranslation(&node));
     Angle2 angles;
     Matrix34 body;
-    body = fn_8018F870(fn_8017C684(soldier), ROTATE_ORDER_XYZ);
+    body = fn_8018F870(&soldier->GetRotation(), ROTATE_ORDER_XYZ);
     if (soldier->m_aimArm && soldier->fn_8018D120()) {
         SetTranslation(&body, position);
         Vector3 local(body.Inverse() * soldier->Enemy::field_0x6C);
@@ -214,7 +214,7 @@ static void fn_8018F630(_stMtnCallbackParam *data) {
         LerpAngle(soldier->m_armAngles.y, angles.y, 0.1f * fn_8018F860(soldier));
     Matrix34 turn;
     turn.SetIdentity();
-    turn.RotateY(soldier->m_armAngles.y + fn_8017C684(soldier)->y);
+    turn.RotateY(soldier->m_armAngles.y + soldier->GetRotation().y);
     turn.RotateX(soldier->m_armAngles.x);
     turn *= body.Inverse();
     node = turn * node;
@@ -286,7 +286,7 @@ ScoreId BkSoldierBase::GetScoreId() {
 
 void BkSoldierBase::fn_8019B35C(SetAdapter *owner) {
     fn_8019B360(owner);
-    fn_8019B404(*fn_8017C690(this), *fn_8017C684(this));
+    fn_8019B404(GetPosition(), GetRotation());
     m_control->fn_8017C680();
 }
 
@@ -392,9 +392,9 @@ void BkSoldierBase::fn_8019B360(SetAdapter *owner) {
     }
     fn_801989D4(m_setData, m_enemy->GetHomePosition());
     if (field_0x274 == 4 || field_0x274 == 5) {
-        fn_8017C690(this)->x += m_setData.pos1X;
-        fn_8017C690(this)->y += m_setData.pos1WaitSec;
-        fn_8017C690(this)->z += m_setData.pos1Z;
+        GetPosition().x += m_setData.pos1X;
+        GetPosition().y += m_setData.pos1WaitSec;
+        GetPosition().z += m_setData.pos1Z;
     }
     if (field_0x274 == 5) {
         field_0x360 = 1.0f;
@@ -461,7 +461,7 @@ void BkSoldierBase::fn_8019B3A0() {
         Vehicle::VehicleTask *task = Vehicle::CreateVehicle(Vehicle::Kind::AirSaucer);
         if (task != 0) {
             task->fn_801B5D1C(m_enemy->m_set->fn_8017D788()->GetRangeWithMargin());
-            task->fn_801B5D24(fn_8017C690(m_enemy), fn_8017C684(m_enemy));
+            task->fn_801B5D24(&m_enemy->GetPosition(), &m_enemy->GetRotation());
             field_0x368 = task->fn_8018DF2C();
             boost::shared_ptr<Vehicle::TVehicleBase> vehicle = field_0x368.lock();
             if (vehicle) {
@@ -535,7 +535,7 @@ bool BkSoldierBase::fn_8019B40C(UnkEnemyDispEvent_8019B40C *event) {
         fn_8017CA2C();
         break;
     case 4:
-        fn_8034DE08(10, fn_8017C690(this), -2);
+        fn_8034DE08(10, &GetPosition(), -2);
         fn_8019AA40(this, 0x6010, true);
         break;
     case 7:
@@ -677,7 +677,7 @@ void BkSoldierBase::fn_801A8020(AttackCallbackParam *param) {
 
 void BkSoldierBase::fn_801812C8() {
     EnemyDispCommon::fn_801812C8();
-    AudioManager::Instance()->Play(0x6012, fn_8017C690(this), 0, SE_OPTION_POSITION);
+    AudioManager::Instance()->Play(0x6012, &GetPosition(), 0, SE_OPTION_POSITION);
 }
 
 void BkSoldierBase::fn_8018D3B0() {
@@ -713,8 +713,8 @@ void BkSoldierBase::fn_8018D178() {
         vehicle->fn_801B6254();
         vehicle->fn_801B6718(boost::weak_ptr<CharInfo>(fn_8017D014(this)));
         field_0x368.reset();
-        fn_8017C684(this)->x = 0.0f;
-        fn_8017C684(this)->z = 0.0f;
+        GetRotation().x = 0.0f;
+        GetRotation().z = 0.0f;
     }
 }
 
@@ -733,7 +733,7 @@ void BkSoldierBase::fn_801A84DC() {
         field_0x34C.reset();
     }
     if (field_0x354 != 0) {
-        float yaw = fn_8017C684(this)->y;
+        float yaw = GetRotation().y;
         if (m_enemy->m_status->GetDamageDirection() == DAMAGE_BACK) {
             yaw = -yaw;
         }
@@ -754,10 +754,10 @@ void BkSoldierBase::fn_801A84D4() {
 void BkSoldierBase::fn_8019B43C(float dt) {
     if (m_setData.rideAirSaucer != 0) {
         if (boost::shared_ptr<Vehicle::TVehicleBase> vehicle = field_0x368.lock()) {
-            Vector3 toTarget = Enemy::field_0x6C - *fn_8017C690(this);
-            vehicle->m_rotation.y = fn_8017C684(this)->y;
+            Vector3 toTarget = Enemy::field_0x6C - GetPosition();
+            vehicle->m_rotation.y = GetRotation().y;
             vehicle->ReceiveCommand(new AccelerateInputCommand(toTarget.Normalized(), 4));
-            vehicle->GetPosition(fn_8017C690(this), fn_8017C684(this));
+            vehicle->GetPosition(&GetPosition(), &GetRotation());
             return;
         }
     }
