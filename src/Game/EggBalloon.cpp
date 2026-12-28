@@ -227,10 +227,10 @@ void SetEggBalloon::Update(float dt) {
             m_timer = 0.0f;
             m_state = STATE_FINISHED;
             m_flags.Set(FLAG_FINISHED);
-            m_flags.Reset(FLAG_FIRE_3TO5);
-            m_flags.Reset(FLAG_FIRE_0TO2);
-            m_flags.Reset(FLAG_DROP);
-            m_flags.Reset(FLAG_KIND3);
+            m_flags.Reset(FLAG_FIRE_RIGHT_GUN);
+            m_flags.Reset(FLAG_FIRE_LEFT_GUN);
+            m_flags.Reset(FLAG_BOMB_ATTACK);
+            m_flags.Reset(FLAG_FAN_ATTACK);
         }
         break;
 
@@ -451,9 +451,9 @@ void SetEggBalloon::FindFrames(int set) {
 }
 
 void SetEggBalloon::Aim() {
-    if (m_flags.Test(FLAG_AIM_3TO5)) {
+    if (m_flags.Test(FLAG_AIM_RIGHT_GUN)) {
         AimAt(3, 6);
-    } else if (m_flags.Test(FLAG_AIM_0TO2)) {
+    } else if (m_flags.Test(FLAG_AIM_LEFT_GUN)) {
         AimAt(0, 3);
     } else {
         float step = DegreesToRadians(0.5f);
@@ -522,22 +522,22 @@ void SetEggBalloon::AimAt(int first, int last) {
 }
 
 void SetEggBalloon::Fire() {
-    if (m_flags.Test(FLAG_FIRE_3TO5)) {
+    if (m_flags.Test(FLAG_FIRE_RIGHT_GUN)) {
         if (m_shotTimer > 0.0f) {
             return;
         }
         m_shotTimer = FireShots();
-    } else if (m_flags.Test(FLAG_FIRE_0TO2)) {
+    } else if (m_flags.Test(FLAG_FIRE_LEFT_GUN)) {
         if (m_shotTimer > 0.0f) {
             return;
         }
         m_shotTimer = FireShots();
-    } else if (m_flags.Test(FLAG_DROP)) {
+    } else if (m_flags.Test(FLAG_BOMB_ATTACK)) {
         if (m_shotTimer > 0.0f) {
             return;
         }
         m_shotTimer = Drop();
-    } else if (m_flags.Test(FLAG_KIND3)) {
+    } else if (m_flags.Test(FLAG_FAN_ATTACK)) {
         /* The original tests the flag and does nothing for it (the body, if there was one, is
          * unknown; revisit if found). */
     }
@@ -567,62 +567,62 @@ void SetEggBalloon::OnCommand(CharCommand &command) {
             static_cast<GadgetCommand::AttackStartCommand &>(command);
 
         switch (start.m_kind) {
-        case 0:
-            m_flags.Reset(FLAG_FIRE_0TO2);
-            m_flags.Reset(FLAG_AIM_0TO2);
-            m_flags.Reset(FLAG_DROP);
-            m_flags.Reset(FLAG_KIND3);
-            if (m_flags.Test(FLAG_FIRE_3TO5)) {
+        case GadgetCommand::AttackStartCommand::KIND_RIGHT_GUN:
+            m_flags.Reset(FLAG_FIRE_LEFT_GUN);
+            m_flags.Reset(FLAG_AIM_LEFT_GUN);
+            m_flags.Reset(FLAG_BOMB_ATTACK);
+            m_flags.Reset(FLAG_FAN_ATTACK);
+            if (m_flags.Test(FLAG_FIRE_RIGHT_GUN)) {
                 m_fireTime += start.m_time;
             } else {
                 m_fireTime = start.m_time;
-                m_flags.Set(FLAG_FIRE_3TO5);
-                m_flags.Set(FLAG_AIM_3TO5);
+                m_flags.Set(FLAG_FIRE_RIGHT_GUN);
+                m_flags.Set(FLAG_AIM_RIGHT_GUN);
             }
             m_shotInterval = start.m_interval;
             break;
 
-        case 1:
-            m_flags.Reset(FLAG_FIRE_3TO5);
-            m_flags.Reset(FLAG_AIM_3TO5);
-            m_flags.Reset(FLAG_DROP);
-            m_flags.Reset(FLAG_KIND3);
-            if (m_flags.Test(FLAG_FIRE_0TO2)) {
+        case GadgetCommand::AttackStartCommand::KIND_LEFT_GUN:
+            m_flags.Reset(FLAG_FIRE_RIGHT_GUN);
+            m_flags.Reset(FLAG_AIM_RIGHT_GUN);
+            m_flags.Reset(FLAG_BOMB_ATTACK);
+            m_flags.Reset(FLAG_FAN_ATTACK);
+            if (m_flags.Test(FLAG_FIRE_LEFT_GUN)) {
                 m_fireTime += start.m_time;
             } else {
                 m_fireTime = start.m_time;
-                m_flags.Set(FLAG_FIRE_0TO2);
-                m_flags.Set(FLAG_AIM_0TO2);
+                m_flags.Set(FLAG_FIRE_LEFT_GUN);
+                m_flags.Set(FLAG_AIM_LEFT_GUN);
             }
             m_shotInterval = start.m_interval;
             break;
 
-        case 2:
-            m_flags.Reset(FLAG_FIRE_3TO5);
-            m_flags.Reset(FLAG_AIM_3TO5);
-            m_flags.Reset(FLAG_FIRE_0TO2);
-            m_flags.Reset(FLAG_AIM_0TO2);
-            m_flags.Reset(FLAG_KIND3);
-            if (m_flags.Test(FLAG_DROP)) {
+        case GadgetCommand::AttackStartCommand::KIND_BOMB:
+            m_flags.Reset(FLAG_FIRE_RIGHT_GUN);
+            m_flags.Reset(FLAG_AIM_RIGHT_GUN);
+            m_flags.Reset(FLAG_FIRE_LEFT_GUN);
+            m_flags.Reset(FLAG_AIM_LEFT_GUN);
+            m_flags.Reset(FLAG_FAN_ATTACK);
+            if (m_flags.Test(FLAG_BOMB_ATTACK)) {
                 m_fireTime += start.m_time;
             } else {
                 m_fireTime = start.m_time;
-                m_flags.Set(FLAG_DROP);
+                m_flags.Set(FLAG_BOMB_ATTACK);
             }
             m_shotInterval = start.m_interval;
             break;
 
-        case 3:
-            m_flags.Reset(FLAG_FIRE_3TO5);
-            m_flags.Reset(FLAG_AIM_3TO5);
-            m_flags.Reset(FLAG_FIRE_0TO2);
-            m_flags.Reset(FLAG_AIM_0TO2);
-            m_flags.Reset(FLAG_DROP);
-            if (m_flags.Test(FLAG_KIND3)) {
+        case GadgetCommand::AttackStartCommand::KIND_FAN:
+            m_flags.Reset(FLAG_FIRE_RIGHT_GUN);
+            m_flags.Reset(FLAG_AIM_RIGHT_GUN);
+            m_flags.Reset(FLAG_FIRE_LEFT_GUN);
+            m_flags.Reset(FLAG_AIM_LEFT_GUN);
+            m_flags.Reset(FLAG_BOMB_ATTACK);
+            if (m_flags.Test(FLAG_FAN_ATTACK)) {
                 m_fireTime += start.m_time;
             } else {
                 m_fireTime = start.m_time;
-                m_flags.Set(FLAG_KIND3);
+                m_flags.Set(FLAG_FAN_ATTACK);
             }
             break;
         }
@@ -630,12 +630,12 @@ void SetEggBalloon::OnCommand(CharCommand &command) {
     }
 
     case 0x304:
-        m_flags.Reset(FLAG_FIRE_3TO5);
-        m_flags.Reset(FLAG_AIM_3TO5);
-        m_flags.Reset(FLAG_FIRE_0TO2);
-        m_flags.Reset(FLAG_AIM_0TO2);
-        m_flags.Reset(FLAG_DROP);
-        m_flags.Reset(FLAG_KIND3);
+        m_flags.Reset(FLAG_FIRE_RIGHT_GUN);
+        m_flags.Reset(FLAG_AIM_RIGHT_GUN);
+        m_flags.Reset(FLAG_FIRE_LEFT_GUN);
+        m_flags.Reset(FLAG_AIM_LEFT_GUN);
+        m_flags.Reset(FLAG_BOMB_ATTACK);
+        m_flags.Reset(FLAG_FAN_ATTACK);
         m_fireTime = 0.0f;
         break;
     }
@@ -665,10 +665,10 @@ float SetEggBalloon::FireShots() {
     int first;
     int last;
 
-    if (m_flags.Test(FLAG_FIRE_3TO5)) {
+    if (m_flags.Test(FLAG_FIRE_RIGHT_GUN)) {
         first = 3;
         last = 6;
-    } else if (m_flags.Test(FLAG_FIRE_0TO2)) {
+    } else if (m_flags.Test(FLAG_FIRE_LEFT_GUN)) {
         first = 0;
         last = 3;
     } else {

@@ -29,15 +29,16 @@ namespace EggBalloon {
  * EGGBALLOON.BIN that this file creates together with its EggBalloonController::Controller
  * (fn_8014565C); the EGG_BALLOON descriptor has no create function. While a command keeps its
  * firing time running it shoots from three of six frames (Weapon::Bullet::Create) or drops bombs
- * from another frame (SpawnThrowBomb); command kind 3 clears the other kinds' firing, aiming and
- * drop flags, and either sets FLAG_KIND3 with a new firing time or, when that flag is already set,
- * adds to the firing time; Fire does nothing for it. While either aiming flag is set it turns three
- * of its six aim frames towards the nearest character (towards the zero vector when there is none),
- * and without one it turns all six back towards zero. Update runs Aim and Fire only when
- * fn_80169CD0 returns false, whatever flags and firing time remain set. It switches to its second
- * model set once its health (400 at construction) falls below 300 (see Update, OnCommand, Aim and
- * OnDamage). Behaviour inferred; method, member and constant names are inferred unless PathObject
- * gives them, and so are the parameters' reference and const spellings. */
+ * from another frame (SpawnThrowBomb); AttackStartCommand::KIND_FAN clears the other kinds'
+ * firing, aiming and drop flags, and either sets FLAG_FAN_ATTACK with a new firing time or, when
+ * that flag is already set, adds to the firing time; Fire does nothing for it. While either aiming
+ * flag is set it turns three of its six aim frames towards the nearest character (towards the zero
+ * vector when there is none), and without one it turns all six back towards zero. Update runs Aim
+ * and Fire only when fn_80169CD0 returns false, whatever flags and firing time remain set. It
+ * switches to its second model set once its health (400 at construction) falls below 300 (see
+ * Update, OnCommand, Aim and OnDamage). Behaviour inferred; method, member and constant names are
+ * inferred unless PathObject gives them, and so are the parameters' reference and const
+ * spellings. */
 class SetEggBalloon : public PathObject {
   public:
     /* The values of m_state (names inferred from what each state does). Nothing stores 1. */
@@ -52,16 +53,17 @@ class SetEggBalloon : public PathObject {
         STATE_FINISHED = 8
     };
 
-    /* The bits of m_flags (names inferred from where they are set, cleared and tested). */
+    /* The bits of m_flags (names inferred from where they are set, cleared and tested, and from
+     * the E_B_COLI gadget's AttackStartCommand labels). */
     enum Flag {
-        FLAG_FINISHED = 0,  /* set on entering STATE_FINISHED; IsFinished returns it */
-        FLAG_FIRE_3TO5 = 1, /* shots from m_shotFrames[3-5] (command kind 0) */
-        FLAG_FIRE_0TO2 = 2, /* shots from m_shotFrames[0-2] (command kind 1) */
-        FLAG_DROP = 3,      /* drop requests from m_dropFrames[0] (command kind 2) */
-        FLAG_KIND3 = 4,     /* command kind 3, which can set m_fireTime; Fire does nothing for it */
-        FLAG_AIM_3TO5 = 5,  /* aim m_angles[3-5] (set with FLAG_FIRE_3TO5) */
-        FLAG_AIM_0TO2 = 6,  /* aim m_angles[0-2] (set with FLAG_FIRE_0TO2) */
-        FLAG_HIT_SOUND = 7  /* toggled by each accepted hit that leaves m_health above 0 */
+        FLAG_FINISHED = 0,       /* set on entering STATE_FINISHED; IsFinished returns it */
+        FLAG_FIRE_RIGHT_GUN = 1, /* shots from m_shotFrames[3-5] (KIND_RIGHT_GUN) */
+        FLAG_FIRE_LEFT_GUN = 2,  /* shots from m_shotFrames[0-2] (KIND_LEFT_GUN) */
+        FLAG_BOMB_ATTACK = 3,    /* bomb drops from m_dropFrames[0] (KIND_BOMB) */
+        FLAG_FAN_ATTACK = 4,     /* KIND_FAN; can set m_fireTime, Fire does nothing for it */
+        FLAG_AIM_RIGHT_GUN = 5,  /* aim m_angles[3-5] (set with FLAG_FIRE_RIGHT_GUN) */
+        FLAG_AIM_LEFT_GUN = 6,   /* aim m_angles[0-2] (set with FLAG_FIRE_LEFT_GUN) */
+        FLAG_HIT_SOUND = 7       /* toggled by each accepted hit that leaves m_health above 0 */
     };
 
     /* Stores 400 in m_health and constructs the members; the timers, the state, the flags and
@@ -110,10 +112,11 @@ class SetEggBalloon : public PathObject {
      * PlayRefExternal when that pointer is not null. */
     virtual void UnkSlot8();
     /* Command 0x303 (GadgetCommand::AttackStartCommand) selects the firing of the command's kind
-     * (0: FLAG_FIRE_3TO5 with FLAG_AIM_3TO5, 1: FLAG_FIRE_0TO2 with FLAG_AIM_0TO2, 2: FLAG_DROP,
-     * 3: FLAG_KIND3, which sets a firing time but fires nothing): it clears the other kinds'
+     * (KIND_RIGHT_GUN: FLAG_FIRE_RIGHT_GUN with FLAG_AIM_RIGHT_GUN, KIND_LEFT_GUN:
+     * FLAG_FIRE_LEFT_GUN with FLAG_AIM_LEFT_GUN, KIND_BOMB: FLAG_BOMB_ATTACK, KIND_FAN:
+     * FLAG_FAN_ATTACK, which sets a firing time but fires nothing): it clears the other kinds'
      * flags, adds the command's time to m_fireTime when the kind's firing flag is already set,
-     * otherwise stores the time and sets the kind's flags, and, except for kind 3, stores the
+     * otherwise stores the time and sets the kind's flags, and, except for KIND_FAN, stores the
      * command's interval in m_shotInterval. Command 0x304 (GadgetCommand::AttackEndCommand, whose
      * members are not read) clears the four firing flags and both aiming flags and zeroes
      * m_fireTime. Other commands and kinds are ignored. */
@@ -126,10 +129,10 @@ class SetEggBalloon : public PathObject {
      * played at the character info's position; otherwise the result is ATTACK_RESULT_DESTROYED.
      * Every other attack is blocked. */
     void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* For the shot frames 3-5 (FLAG_FIRE_3TO5) or else 0-2 (FLAG_FIRE_0TO2), shoots a bullet of
-     * Weapon::Kind::EggBazooka (Weapon::Bullet::Create) from each frame whose pointer is not null,
-     * along (0, 0, 1) transformed by the frame's matrix (RwV3dTransformVector) and with the
-     * character info as owner. It then returns 1 when m_shotInterval is 0 or less (<= 0) and
+    /* For the shot frames 3-5 (FLAG_FIRE_RIGHT_GUN) or else 0-2 (FLAG_FIRE_LEFT_GUN), shoots a
+     * bullet of Weapon::Kind::EggBazooka (Weapon::Bullet::Create) from each frame whose pointer is
+     * not null, along (0, 0, 1) transformed by the frame's matrix (RwV3dTransformVector) and with
+     * the character info as owner. It then returns 1 when m_shotInterval is 0 or less (<= 0) and
      * m_shotInterval otherwise, so a NaN interval is returned unchanged. Without either flag it
      * shoots nothing and returns 1. */
     float FireShots();
@@ -138,10 +141,10 @@ class SetEggBalloon : public PathObject {
      * is 0 or less (<= 0) and m_shotInterval otherwise, so a NaN interval is returned unchanged. */
     float Drop();
     /* Unless m_shotTimer is above 0 (a NaN timer is not), stores in it what FireShots returns
-     * for FLAG_FIRE_3TO5 or FLAG_FIRE_0TO2, or what Drop returns for FLAG_DROP, testing the flags
-     * in that order. FLAG_KIND3 is tested (USA 0x80146068) and Fire then returns, so kind 3 fires
-     * nothing even with a positive m_fireTime. Update calls Fire only when fn_80169CD0 returned
-     * false and m_fireTime is above 0. */
+     * for FLAG_FIRE_RIGHT_GUN or FLAG_FIRE_LEFT_GUN, or what Drop returns for FLAG_BOMB_ATTACK,
+     * testing the flags in that order. FLAG_FAN_ATTACK is tested (USA 0x80146068) and Fire then
+     * returns, so KIND_FAN fires nothing even with a positive m_fireTime. Update calls Fire only
+     * when fn_80169CD0 returned false and m_fireTime is above 0. */
     void Fire();
     /* For each index from first to last - 1: views the nearest character info's position (the zero
      * vector when the weak pointer that PlayerManager::GetNearestPlayer returns for the character
@@ -149,9 +152,9 @@ class SetEggBalloon : public PathObject {
      * the angles of that direction (ZAxisToRotation), clamps both to -40..40 degrees and moves
      * m_angles towards them by at most half a degree (AdjustAngle). */
     void AimAt(int first, int last);
-    /* Aims the angles 3-5 (FLAG_AIM_3TO5) or else 0-2 (FLAG_AIM_0TO2); without either flag, moves
-     * every angle towards 0 by at most half a degree. Update calls it only when fn_80169CD0
-     * returned false; otherwise the angles keep their values. */
+    /* Aims the angles 3-5 (FLAG_AIM_RIGHT_GUN) or else 0-2 (FLAG_AIM_LEFT_GUN); without either
+     * flag, moves every angle towards 0 by at most half a degree. Update calls it only when
+     * fn_80169CD0 returned false; otherwise the angles keep their values. */
     void Aim();
     /* Keeps the frames 0x1E and 0x14 of the model as m_dropFrames, the frames 10 of the shot
      * parts of the given set as m_shotFrames and the frames 1-6 as m_sightFrames, and replaces
