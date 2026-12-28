@@ -106,7 +106,7 @@ class ResultTask : public Task {
     /* The number of lines shown. */
     /* 0xAC */ s32 m_count;
     /* 0xB0 */ float m_timer;
-    /* Counts down in STATE_RANK; sound 0xE009 plays when it runs out. */
+    /* Counts down in STATE_RANK; SE_SY09_RANKING plays when it runs out. */
     /* 0xB4 */ float m_rankSoundTimer;
     /* Counts down in STATE_WAIT; when it runs out with rank RANK_A (0), voice 0x24E plays. */
     /* 0xB8 */ float m_rankVoiceTimer;

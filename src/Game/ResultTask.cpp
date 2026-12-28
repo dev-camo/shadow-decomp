@@ -14,6 +14,7 @@
 #include "Game/UnkManager_80117578.h"
 #include "Game/TCsdSystem.h"
 #include "Game/AudioManager.h"
+#include "Game/SoundId.h"
 #include "Game/PadButtonSet.h"
 #include <cstdio>
 #include <dolphin/types.h>
@@ -568,7 +569,7 @@ void ResultTask::Update(float dt) {
         m_timer -= dt;
         m_rankSoundTimer -= dt;
         if (m_rankSoundTimer <= 0.0f) {
-            AudioManager::Instance()->Play(0xE009, 0, 0);
+            AudioManager::Instance()->Play(SE_SY09_RANKING, 0, 0);
             m_rankSoundTimer = 10000.0f;
         }
         if (m_timer <= 0.0f) {
@@ -726,7 +727,7 @@ void ResultTask::DrawItems() {
 
 /* Counts the timer down; when it runs out, shows one more line and waits that line's delay. Returns
  * true when the line just shown is the end marker (ResultItem::TYPE_END), otherwise requests sound
- * 0xE007 and returns false. */
+ * SE_SY07_COUNTEND and returns false. */
 bool ResultTask::RevealNext(float dt) {
     m_timer -= dt;
     if (m_timer <= 0.0f) {
@@ -735,7 +736,7 @@ bool ResultTask::RevealNext(float dt) {
         if (m_items[m_count - 1].type == ResultItem::TYPE_END) {
             return true;
         }
-        AudioManager::Instance()->Play(0xE007, 0, 0);
+        AudioManager::Instance()->Play(SE_SY07_COUNTEND, 0, 0);
     }
     return false;
 }

@@ -21,6 +21,7 @@
 #include "Game/LoadingCsdProject.h"
 #include "Game/AdvMessageManager.h"
 #include "Game/AudioManager.h"
+#include "Game/SoundId.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/MenuInput.h"
 #include "Game/fn_802C8308.h"
@@ -337,36 +338,36 @@ void Phase::phaseImpl::UpdateBrowse() {
             if (current.gridRow > 0) {
                 if (IsSelectable(current.gridCol, current.gridRow - 1)) {
                     s_settings.Get().gridRow--;
-                    AudioManager::Instance()->Play(0xE002, 0, NULL);
+                    AudioManager::Instance()->Play(SE_SY02_CURSOL, 0, NULL);
                 }
             }
         } else if (IsMenuButtonPressed(MENU_BUTTON_DOWN, 4)) {
             if (s_settings.Get().gridRow < 2) {
                 if (IsSelectable(s_settings.Get().gridCol, s_settings.Get().gridRow + 1)) {
                     s_settings.Get().gridRow++;
-                    AudioManager::Instance()->Play(0xE002, 0, NULL);
+                    AudioManager::Instance()->Play(SE_SY02_CURSOL, 0, NULL);
                 }
             }
         } else if (IsMenuButtonPressed(MENU_BUTTON_LEFT, 4)) {
             if (s_settings.Get().gridCol > 0) {
                 if (IsSelectable(s_settings.Get().gridCol - 1, s_settings.Get().gridRow)) {
                     s_settings.Get().gridCol--;
-                    AudioManager::Instance()->Play(0xE002, 0, NULL);
+                    AudioManager::Instance()->Play(SE_SY02_CURSOL, 0, NULL);
                 }
             }
         } else if (IsMenuButtonPressed(MENU_BUTTON_RIGHT, 4)) {
             if (s_settings.Get().gridCol < 1) {
                 if (IsSelectable(s_settings.Get().gridCol + 1, s_settings.Get().gridRow)) {
                     s_settings.Get().gridCol++;
-                    AudioManager::Instance()->Play(0xE002, 0, NULL);
+                    AudioManager::Instance()->Play(SE_SY02_CURSOL, 0, NULL);
                 }
             }
         } else if (IsMenuButtonPressed(MENU_BUTTON_DECIDE, 4)) {
             ChangeState(STATE_EDIT, true);
-            AudioManager::Instance()->Play(0xE003, 0, NULL);
+            AudioManager::Instance()->Play(SE_SY03_OK, 0, NULL);
         } else if (IsMenuButtonPressed(MENU_BUTTON_CANCEL, 4)) {
             ChangeState(STATE_CLOSE, true);
-            AudioManager::Instance()->Play(0xE004, 0, NULL);
+            AudioManager::Instance()->Play(SE_SY04_CANCEL, 0, NULL);
         }
 
         if (s_settings.IsChanged()) {
@@ -396,7 +397,7 @@ void Phase::phaseImpl::UpdateEdit() {
         if (s_settings.Get().value[row] > 0) {
             s_settings.Get().value[row]--;
             m_repeatDelay = 2;
-            AudioManager::Instance()->Play(0xE002, 0, NULL);
+            AudioManager::Instance()->Play(SE_SY02_CURSOL, 0, NULL);
             if (s_settings.Get().value[row] < s_settings.Get().first[row]) {
                 s_settings.Get().first[row] = s_settings.Get().value[row];
             }
@@ -405,7 +406,7 @@ void Phase::phaseImpl::UpdateEdit() {
         if (s_settings.Get().value[row] < s_rows[row].count - 1) {
             s_settings.Get().value[row]++;
             m_repeatDelay = 2;
-            AudioManager::Instance()->Play(0xE002, 0, NULL);
+            AudioManager::Instance()->Play(SE_SY02_CURSOL, 0, NULL);
             if (s_settings.Get().value[row] > s_settings.Get().first[row] + 6) {
                 s_settings.Get().first[row] = s_settings.Get().value[row] - 6;
             }
@@ -414,7 +415,7 @@ void Phase::phaseImpl::UpdateEdit() {
         switch (row) {
         case kRowLoad:
             ChangeState(STATE_LOAD_SAVE, true);
-            AudioManager::Instance()->Play(0xE003, 0, NULL);
+            AudioManager::Instance()->Play(SE_SY03_OK, 0, NULL);
             break;
         case kRowSound: {
             int bgm;
@@ -439,7 +440,7 @@ void Phase::phaseImpl::UpdateEdit() {
         case kRowAudio:
             if (AreSettingsChanged()) {
                 ApplySettings();
-                AudioManager::Instance()->Play(0xE003, 0, NULL);
+                AudioManager::Instance()->Play(SE_SY03_OK, 0, NULL);
                 ChangeState(STATE_BROWSE, true);
             }
             break;
@@ -447,7 +448,7 @@ void Phase::phaseImpl::UpdateEdit() {
             if (AreSettingsChanged()) {
                 ChangeState(STATE_APPLY, true);
                 FadeOut(FALSE, TRUE, 1.0f);
-                AudioManager::Instance()->Play(0xE003, 0, NULL);
+                AudioManager::Instance()->Play(SE_SY03_OK, 0, NULL);
             }
             break;
         }
@@ -459,7 +460,7 @@ void Phase::phaseImpl::UpdateEdit() {
         }
         s_settings.Cancel();
         ChangeState(STATE_BROWSE, true);
-        AudioManager::Instance()->Play(0xE004, 0, NULL);
+        AudioManager::Instance()->Play(SE_SY04_CANCEL, 0, NULL);
     }
 }
 

@@ -16,6 +16,7 @@
 #include "Game/TMessageDisp.h"
 #include "Game/GamePeripheral.h"
 #include "Game/AudioManager.h"
+#include "Game/SoundId.h"
 #include "Game/DrawUtility.h"
 #include "Game/PalSel.h"
 #include "Game/PadButtonSet.h"
@@ -321,7 +322,7 @@ void SaveMessageState::UpdateInput() {
     if (entry->optionCount > 0) {
         if (IsButtonSetPressed(BUTTON_SET_DECIDE, m_pad)) {
             m_result = entry->results[m_selected];
-            AudioManager::Instance()->Play(0xE003, 0, NULL);
+            AudioManager::Instance()->Play(SE_SY03_OK, 0, NULL);
         } else if (entry->optionLayout != 0 && entry->optionCount > 1) {
             u32 masks[2][4] = {
                 {PadState::DIRECTION_LEFT, PadState::DIRECTION_RIGHT, 0, 0},
@@ -332,29 +333,29 @@ void SaveMessageState::UpdateInput() {
                 if (--m_selected < 0) {
                     m_selected = 0;
                 } else {
-                    AudioManager::Instance()->Play(0xE002, 0, NULL);
+                    AudioManager::Instance()->Play(SE_SY02_CURSOL, 0, NULL);
                 }
             } else if (GamePeripheralSingleton::Instance()->IsPressed(
                            m_pad, masks[entry->optionLayout - 1][1])) {
                 if (++m_selected >= entry->optionCount) {
                     m_selected = entry->optionCount - 1;
                 } else {
-                    AudioManager::Instance()->Play(0xE002, 0, NULL);
+                    AudioManager::Instance()->Play(SE_SY02_CURSOL, 0, NULL);
                 }
             }
         }
     } else if (entry->answerMode == 1) {
         if (GamePeripheralSingleton::Instance()->IsPressed(m_pad, PadState::BUTTON_A)) {
             m_result = entry->results[0];
-            AudioManager::Instance()->Play(0xE003, 0, NULL);
+            AudioManager::Instance()->Play(SE_SY03_OK, 0, NULL);
         } else if (GamePeripheralSingleton::Instance()->IsPressed(m_pad, PadState::BUTTON_B)) {
             m_result = entry->results[1];
-            AudioManager::Instance()->Play(0xE004, 0, NULL);
+            AudioManager::Instance()->Play(SE_SY04_CANCEL, 0, NULL);
         }
     } else if (entry->answerMode == 2) {
         if (IsButtonSetPressed(BUTTON_SET_START, m_pad)) {
             m_result = entry->results[0];
-            AudioManager::Instance()->Play(0xE003, 0, NULL);
+            AudioManager::Instance()->Play(SE_SY03_OK, 0, NULL);
         }
     }
 }

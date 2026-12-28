@@ -14,6 +14,7 @@
 #include "Game/StageStatus.h"
 #include "Game/TCsdSystem.h"
 #include "Game/AudioManager.h"
+#include "Game/SoundId.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
@@ -30,7 +31,7 @@ using Chao::CSD::RCPtr;
  * StageStatus::GetPlayer(0) returns null. Otherwise:
  * - while g_gameState.clock.timeLimit is positive, it processes g_gameState.clock.remainingTime:
  *   UpdateRemainingTime colours m_numbers[4], updates the step state and pulse, and at a step asks
- *   for sound 0xE016 when g_gameState.displayFlags.isShown[2] is set. The time itself is drawn
+ *   for SE_SY22_SWITCH when g_gameState.displayFlags.isShown[2] is set. The time itself is drawn
  *   only while that is set too;
  * - it draws the stage time (clock.stageTime) with m_numbers[0], except in two-player play
  *   (g_gameState.currentStage.isTwoPlayer set) when the time in clock.remainingTime was just drawn:
@@ -293,7 +294,7 @@ void TGiScoreDisplayImpl::UpdateRemainingTime(boost::shared_ptr<TGiNumberDisplay
     if (step) {
         m_pulse = 1.5f;
         if (g_gameState.displayFlags.isShown[2]) {
-            AudioManager::Instance()->Play(0xE016, 0, 0);
+            AudioManager::Instance()->Play(SE_SY22_SWITCH, 0, 0);
         }
     }
     m_lastTime = time;

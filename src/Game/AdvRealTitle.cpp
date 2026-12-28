@@ -21,6 +21,7 @@
 #include "Game/AdvModeManager.h"
 #include "Game/SaveCycleController.h"
 #include "Game/AudioManager.h"
+#include "Game/SoundId.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/MenuInput.h"
 #include "Game/fn_802C8308.h"
@@ -271,7 +272,7 @@ void Phase::phaseImpl::UpdateTitle() {
                 m_nextState = STATE_MAIN_MENU;
                 m_restart = true;
                 m_step = STEP_2;
-                AudioManager::Instance()->Play(0xE003, 0, NULL);
+                AudioManager::Instance()->Play(SE_SY03_OK, 0, NULL);
             }
         } else {
             m_nextState = STATE_LOGO;
@@ -322,23 +323,23 @@ void Phase::phaseImpl::UpdateMainMenu() {
             if (IsMenuButtonPressed(MENU_BUTTON_DECIDE, 4)) {
                 if (current.menu == MAIN_2P && !HasTwoPads()) {
                     m_step = STEP_3;
-                    AudioManager::Instance()->Play(0xE004, 0, NULL);
+                    AudioManager::Instance()->Play(SE_SY04_CANCEL, 0, NULL);
                 } else {
                     m_step = STEP_2;
-                    AudioManager::Instance()->Play(0xE003, 0, NULL);
+                    AudioManager::Instance()->Play(SE_SY03_OK, 0, NULL);
                 }
             } else if (IsMenuButtonPressed(MENU_BUTTON_CANCEL, 4)) {
                 ChangeState(STATE_TITLE, true);
-                AudioManager::Instance()->Play(0xE004, 0, NULL);
+                AudioManager::Instance()->Play(SE_SY04_CANCEL, 0, NULL);
             } else if (IsMenuButtonPressed(MENU_BUTTON_UP, 4)) {
                 if (current.menu > MAIN_1P) {
                     current.menu--;
-                    AudioManager::Instance()->Play(0xE002, 0, NULL);
+                    AudioManager::Instance()->Play(SE_SY02_CURSOL, 0, NULL);
                 }
             } else if (IsMenuButtonPressed(MENU_BUTTON_DOWN, 4)) {
                 if (current.menu < MAIN_OPTIONS) {
                     current.menu++;
-                    AudioManager::Instance()->Play(0xE002, 0, NULL);
+                    AudioManager::Instance()->Play(SE_SY02_CURSOL, 0, NULL);
                 }
             }
         }
@@ -395,22 +396,22 @@ void Phase::phaseImpl::UpdateOnePlayer() {
     case STEP_1:
         if (IsMenuButtonPressed(MENU_BUTTON_DECIDE, 4)) {
             m_step = STEP_4;
-            AudioManager::Instance()->Play(0xE003, 0, NULL);
+            AudioManager::Instance()->Play(SE_SY03_OK, 0, NULL);
         } else if (IsMenuButtonPressed(MENU_BUTTON_CANCEL, 4)) {
             m_tours.GetTour(s_sceneNames[SCENE_MENU])->fn_8003DA58("1PClose", 1);
             m_nextState = STATE_MAIN_MENU;
             m_restart = false;
             m_step = STEP_2;
-            AudioManager::Instance()->Play(0xE004, 0, NULL);
+            AudioManager::Instance()->Play(SE_SY04_CANCEL, 0, NULL);
         } else if (IsMenuButtonPressed(MENU_BUTTON_UP, 4)) {
             if (current.subMenu[kOnePlayer] > ONE_PLAYER_STORY) {
                 current.subMenu[kOnePlayer]--;
-                AudioManager::Instance()->Play(0xE002, 0, NULL);
+                AudioManager::Instance()->Play(SE_SY02_CURSOL, 0, NULL);
             }
         } else if (IsMenuButtonPressed(MENU_BUTTON_DOWN, 4)) {
             if (current.subMenu[kOnePlayer] < hardItems + ONE_PLAYER_SELECT) {
                 current.subMenu[kOnePlayer]++;
-                AudioManager::Instance()->Play(0xE002, 0, NULL);
+                AudioManager::Instance()->Play(SE_SY02_CURSOL, 0, NULL);
             }
         }
         if (s_settings.IsChanged()) {
@@ -467,7 +468,7 @@ void Phase::phaseImpl::UpdateHardMode() {
     case STEP_1:
         if (IsMenuButtonPressed(MENU_BUTTON_DECIDE, 4)) {
             s_settings.m_returnState = m_state;
-            AudioManager::Instance()->Play(0xE003, 0, NULL);
+            AudioManager::Instance()->Play(SE_SY03_OK, 0, NULL);
             StartHardMode(current.subMenu[kHard] != HARD_ITEM_NEW);
             m_nextState = STATE_START_HARD;
             m_restart = false;
@@ -478,16 +479,16 @@ void Phase::phaseImpl::UpdateHardMode() {
             m_nextState = STATE_ONE_PLAYER;
             m_restart = false;
             m_step = STEP_2;
-            AudioManager::Instance()->Play(0xE004, 0, NULL);
+            AudioManager::Instance()->Play(SE_SY04_CANCEL, 0, NULL);
         } else if (IsMenuButtonPressed(MENU_BUTTON_UP, 4)) {
             if (current.subMenu[kHard] > HARD_ITEM_NEW) {
                 current.subMenu[kHard]--;
-                AudioManager::Instance()->Play(0xE002, 0, NULL);
+                AudioManager::Instance()->Play(SE_SY02_CURSOL, 0, NULL);
             }
         } else if (IsMenuButtonPressed(MENU_BUTTON_DOWN, 4) && m_hardResume) {
             if (current.subMenu[kHard] < HARD_ITEM_RESUME) {
                 current.subMenu[kHard]++;
-                AudioManager::Instance()->Play(0xE002, 0, NULL);
+                AudioManager::Instance()->Play(SE_SY02_CURSOL, 0, NULL);
             }
         }
         if (s_settings.IsChanged()) {

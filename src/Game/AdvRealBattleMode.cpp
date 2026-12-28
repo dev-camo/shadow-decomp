@@ -17,6 +17,7 @@
 #include "Game/CsdProjectCache.h"
 #include "Game/AdvModeManager.h"
 #include "Game/AudioManager.h"
+#include "Game/SoundId.h"
 
 #include "Game/MenuInput.h"
 #include "Game/fn_802C8308.h"
@@ -328,7 +329,7 @@ bool Phase::phaseImpl::UpdateCharacterSelect() {
         }
         if (IsMenuButtonPressed(MENU_BUTTON_DECIDE, 4) ||
             IsMenuButtonPressed(MENU_BUTTON_START, 4)) {
-            AudioManager::Instance()->Play(0xE003, 0, NULL);
+            AudioManager::Instance()->Play(SE_SY03_OK, 0, NULL);
             g_gameState.sequence.characters[0] =
                 static_cast<UnkCharacterId>(m_settings.Get().cursor[0] + CHARACTER_SHADOW);
 #if defined(VERSION_GUPE8P)
@@ -347,11 +348,11 @@ bool Phase::phaseImpl::UpdateCharacterSelect() {
             }
             m_step = STEP_2;
         } else if (IsMenuButtonPressed(MENU_BUTTON_CANCEL, 4)) {
-            AudioManager::Instance()->Play(0xE004, 0, NULL);
+            AudioManager::Instance()->Play(SE_SY04_CANCEL, 0, NULL);
             m_nextMode = AdvModeManager::MODE_TITLE;
             ChangeState(STATE_CLOSE, true);
         } else if (MoveCursor(&m_settings.Get().cursor[0], 4)) {
-            AudioManager::Instance()->Play(0xE002, 0, NULL);
+            AudioManager::Instance()->Play(SE_SY02_CURSOL, 0, NULL);
         }
         break;
     case STEP_2:
@@ -392,7 +393,7 @@ bool Phase::phaseImpl::UpdateCharacterSelect() {
         }
         if (IsMenuButtonPressed(MENU_BUTTON_DECIDE, 5) ||
             IsMenuButtonPressed(MENU_BUTTON_START, 5)) {
-            AudioManager::Instance()->Play(0xE003, 0, NULL);
+            AudioManager::Instance()->Play(SE_SY03_OK, 0, NULL);
             g_gameState.sequence.characters[1] =
                 static_cast<UnkCharacterId>(m_settings.Get().cursor[1] + CHARACTER_SHADOW);
 #if defined(VERSION_GUPE8P)
@@ -413,7 +414,7 @@ bool Phase::phaseImpl::UpdateCharacterSelect() {
         } else if (IsMenuButtonPressed(MENU_BUTTON_CANCEL, 4) ||
                    IsMenuButtonPressed(MENU_BUTTON_CANCEL, 5)) {
             AudioManager::Instance()->StopAllSerif();
-            AudioManager::Instance()->Play(0xE004, 0, NULL);
+            AudioManager::Instance()->Play(SE_SY04_CANCEL, 0, NULL);
             scene = m_project->GetScene("Cursor2P");
             scene->SetMotion("Close");
             scene->SetFrame(scene->GetMotionStart("Close"));
@@ -432,7 +433,7 @@ bool Phase::phaseImpl::UpdateCharacterSelect() {
             node->SetTint(s_p1Shadow2pTint);
             m_step = STEP_1;
         } else if (MoveCursor(&m_settings.Get().cursor[1], 5)) {
-            AudioManager::Instance()->Play(0xE002, 0, NULL);
+            AudioManager::Instance()->Play(SE_SY02_CURSOL, 0, NULL);
         }
         break;
     case STEP_4:
@@ -532,7 +533,7 @@ bool Phase::phaseImpl::UpdateMatchSelect() {
         }
         if (IsMenuButtonPressed(MENU_BUTTON_DECIDE, 4) ||
             IsMenuButtonPressed(MENU_BUTTON_DECIDE, 5)) {
-            AudioManager::Instance()->Play(0xE003, 0, NULL);
+            AudioManager::Instance()->Play(SE_SY03_OK, 0, NULL);
             if (m_settings.Get().matchOption == 0) {
                 StartThreeMatches();
             } else {
@@ -543,7 +544,7 @@ bool Phase::phaseImpl::UpdateMatchSelect() {
             ChangeState(STATE_CLOSE, true);
         } else if (IsMenuButtonPressed(MENU_BUTTON_CANCEL, 4) ||
                    IsMenuButtonPressed(MENU_BUTTON_CANCEL, 5)) {
-            AudioManager::Instance()->Play(0xE004, 0, NULL);
+            AudioManager::Instance()->Play(SE_SY04_CANCEL, 0, NULL);
             scene = m_project->GetScene("Arena");
             scene->SetMotion("ArenaOpen");
             scene->SetFrame(scene->GetMotionEnd("ArenaOpen"));
@@ -558,13 +559,13 @@ bool Phase::phaseImpl::UpdateMatchSelect() {
                    IsMenuButtonPressed(MENU_BUTTON_UP, 5)) {
             if (m_settings.Get().matchOption != 0) {
                 m_settings.Get().matchOption--;
-                AudioManager::Instance()->Play(0xE002, 0, NULL);
+                AudioManager::Instance()->Play(SE_SY02_CURSOL, 0, NULL);
             }
         } else if (IsMenuButtonPressed(MENU_BUTTON_DOWN, 4) ||
                    IsMenuButtonPressed(MENU_BUTTON_DOWN, 5)) {
             if (m_settings.Get().matchOption < 3) {
                 m_settings.Get().matchOption++;
-                AudioManager::Instance()->Play(0xE002, 0, NULL);
+                AudioManager::Instance()->Play(SE_SY02_CURSOL, 0, NULL);
             }
         }
         break;

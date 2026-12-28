@@ -20,6 +20,7 @@
 #include "Game/AdvModeManager.h"
 #include "Game/AdvMessageManager.h"
 #include "Game/AudioManager.h"
+#include "Game/SoundId.h"
 #include "Game/fn_80169BB0.h"
 
 #include "Game/MenuInput.h"
@@ -250,7 +251,7 @@ void Phase::phaseImpl::UpdateMenu() {
                 }
             }
             if (m_item != previous) {
-                AudioManager::Instance()->Play(0xE002, 0, NULL);
+                AudioManager::Instance()->Play(SE_SY02_CURSOL, 0, NULL);
             }
         } else if (IsMenuButtonPressed(MENU_BUTTON_DECIDE, 4)) {
             switch (m_item) {
@@ -258,32 +259,32 @@ void Phase::phaseImpl::UpdateMenu() {
                 SetupNewStory();
                 m_state = STATE_START;
                 m_step = STEP_0;
-                AudioManager::Instance()->Play(0xE003, 0, NULL);
+                AudioManager::Instance()->Play(SE_SY03_OK, 0, NULL);
                 GamePeripheralSingleton::Instance()->SetUserPad(GetLastDecidePad());
                 break;
             case ITEM_CONTINUE:
                 m_state = STATE_CONTINUE;
                 m_step = STEP_0;
-                AudioManager::Instance()->Play(0xE003, 0, NULL);
+                AudioManager::Instance()->Play(SE_SY03_OK, 0, NULL);
                 GamePeripheralSingleton::Instance()->SetUserPad(GetLastDecidePad());
                 break;
             case ITEM_LIBRARY:
                 SetupLibraryStory();
                 m_state = STATE_LIBRARY;
                 m_step = STEP_0;
-                AudioManager::Instance()->Play(0xE003, 0, NULL);
+                AudioManager::Instance()->Play(SE_SY03_OK, 0, NULL);
                 break;
             case ITEM_LAST_STORY:
                 SetupLastStory();
                 m_state = STATE_START;
                 m_step = STEP_0;
-                AudioManager::Instance()->Play(0xE003, 0, NULL);
+                AudioManager::Instance()->Play(SE_SY03_OK, 0, NULL);
                 GamePeripheralSingleton::Instance()->SetUserPad(GetLastDecidePad());
                 break;
             }
         } else if (IsMenuButtonPressed(MENU_BUTTON_CANCEL, 4)) {
             m_step = STEP_3;
-            AudioManager::Instance()->Play(0xE004, 0, NULL);
+            AudioManager::Instance()->Play(SE_SY04_CANCEL, 0, NULL);
         }
         break;
     case STEP_3:
@@ -350,28 +351,28 @@ void Phase::phaseImpl::UpdateLibrary() {
             SetupLibraryStory();
             m_state = STATE_START;
             m_step = STEP_0;
-            AudioManager::Instance()->Play(0xE003, 0, NULL);
+            AudioManager::Instance()->Play(SE_SY03_OK, 0, NULL);
             GamePeripheralSingleton::Instance()->SetUserPad(GetLastDecidePad());
         } else if (IsMenuButtonRepeated(MENU_BUTTON_UP, 4)) {
             if (m_entry > 1) {
                 m_entry--;
                 m_page = m_entry / 8 + (m_entry % 8 != 0 ? 1 : 0);
                 m_moveDelay = 2;
-                AudioManager::Instance()->Play(0xE002, 0, NULL);
+                AudioManager::Instance()->Play(SE_SY02_CURSOL, 0, NULL);
             }
         } else if (IsMenuButtonRepeated(MENU_BUTTON_DOWN, 4)) {
             if (m_entry < m_entryCount) {
                 m_entry++;
                 m_page = m_entry / 8 + (m_entry % 8 != 0 ? 1 : 0);
                 m_moveDelay = 2;
-                AudioManager::Instance()->Play(0xE002, 0, NULL);
+                AudioManager::Instance()->Play(SE_SY02_CURSOL, 0, NULL);
             }
         } else if (IsMenuButtonRepeated(MENU_BUTTON_L, 4)) {
             if (m_page > 1) {
                 m_page--;
                 m_entry -= 8;
                 m_moveDelay = 2;
-                AudioManager::Instance()->Play(0xE002, 0, NULL);
+                AudioManager::Instance()->Play(SE_SY02_CURSOL, 0, NULL);
                 m_tours.GetTour(s_sceneNames[SCENE_PAGE_NUMBER])->fn_8003D9B0();
                 m_tours.GetTour(s_sceneNames[SCENE_PAGE_NUMBER])->fn_8003DA58("arrowL", 1);
             }
@@ -383,7 +384,7 @@ void Phase::phaseImpl::UpdateLibrary() {
                     m_entry = m_entryCount;
                 }
                 m_moveDelay = 2;
-                AudioManager::Instance()->Play(0xE002, 0, NULL);
+                AudioManager::Instance()->Play(SE_SY02_CURSOL, 0, NULL);
                 m_tours.GetTour(s_sceneNames[SCENE_PAGE_NUMBER])->fn_8003D9B0();
                 m_tours.GetTour(s_sceneNames[SCENE_PAGE_NUMBER])->fn_8003DA58("arrowR", 1);
             }
@@ -396,7 +397,7 @@ void Phase::phaseImpl::UpdateLibrary() {
             m_tours.GetTour(s_sceneNames[SCENE_WINDOW])->fn_8003DA58("Open", 1);
             m_tours.fn_8003C8D8(s_sceneNames[SCENE_WINDOW], true);
             m_step = STEP_3;
-            AudioManager::Instance()->Play(0xE004, 0, NULL);
+            AudioManager::Instance()->Play(SE_SY04_CANCEL, 0, NULL);
         }
         break;
     case STEP_3:
