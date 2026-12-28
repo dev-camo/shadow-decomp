@@ -132,6 +132,10 @@ StageBase::EndMode::Id StageMovie::Update() {
         m_state = STATE_FINISHED;
         break;
 
+    case STATE_FAILED:
+    case STATE_FINISHED:
+        break;
+
     case STATE_WAIT_FADE_IN:
         m_fadeDelay -= g_gameState.frameTime.character.time;
         if (m_fadeDelay <= 0.0f) {

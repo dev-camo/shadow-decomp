@@ -329,6 +329,8 @@ void HealingBlast::Update(float dt) {
     case STATE_START:
         m_state = STATE_RUNNING;
         break;
+    case STATE_UNUSED_1:
+        break;
     case STATE_RUNNING:
         m_timer -= dt;
         if (m_timer <= 0.0f) {

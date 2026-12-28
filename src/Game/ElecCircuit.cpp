@@ -94,6 +94,7 @@ void ElecCircuit::UpdateBody(float dt) {
         }
         break;
     case STATE_UNUSED_2:
+    case STATE_OPEN:
         break;
     }
 

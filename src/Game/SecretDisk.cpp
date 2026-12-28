@@ -66,6 +66,8 @@ void SecretDisk::UpdateBody(float dt) {
         }
         m_state = STATE_WAITING;
         break;
+    case STATE_WAITING:
+        break;
     case STATE_COLLECTED: {
         boost::shared_ptr<Mission::Mission> mission =
             MissionManager::Instance()->GetMission(Mission::Type::Hero).lock();

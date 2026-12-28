@@ -108,6 +108,8 @@ void SlotSwitch::Update() {
     case STATE_START:
         m_state = STATE_TURN;
         break;
+    case STATE_TURN:
+        break;
     case STATE_STOP:
         if (current != previous && current == m_targetMark) {
             m_mech->GetEffectController()->PlaySound2D(0x7F32);

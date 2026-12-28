@@ -122,6 +122,9 @@ void ElecFireWall::UpdateBody(float dt) {
         }
         break;
 
+    case STATE_AT_REST:
+        break;
+
     case STATE_BREAKING:
         ShowBreakEffect();
         Deactivate();

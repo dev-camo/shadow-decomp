@@ -196,6 +196,9 @@ void Switch::OnDamage(AttackCallbackParam &param) {
         }
         break;
 
+    case TYPE_ON_TOUCH:
+        break;
+
     case TYPE_ON_ALWAYS:
         SwitchManager::Instance()->SetState(m_comId, 1);
         break;

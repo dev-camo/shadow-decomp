@@ -262,6 +262,8 @@ void Body::HandleMotionEvents() {
                                                SE_OPTION_POSITION);
                 fn_8034DF48(12, -2);
                 break;
+            case 0x1E:
+                break;
             case 0x1F:
                 AudioManager::Instance()->Play(SE_ZE054_DOWN, &m_diablon->m_position, 0,
                                                SE_OPTION_POSITION);

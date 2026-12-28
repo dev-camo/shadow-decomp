@@ -92,6 +92,8 @@ void ResourceOneFile::Read() {
             }
         }
         break;
+    case LOAD_READING:
+        break;
     case LOAD_READ:
         if (m_readParam.file != NULL) {
             LoadFiles(m_readParam.file);
@@ -103,6 +105,7 @@ void ResourceOneFile::Read() {
         }
         break;
     case LOAD_FINISHED:
+    case LOAD_FAILED:
         break;
     }
 }
