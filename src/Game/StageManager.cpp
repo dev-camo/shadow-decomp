@@ -339,7 +339,7 @@ bool StageManager::UpdateStage() {
  * accessor: its callers are in later files. The PS2 release has neither the function nor the
  * accessor there. Revisit if a build that keeps the function turns up. */
 Sonicteam::System::Peripheral::KeyboardEntry *UnkDeadStripped_80177D1C() {
-    return fn_80177D1C()->GetEntry(0);
+    return GetKeyboardManager()->GetEntry(0);
 }
 
 StageManager *GetStageManager() {

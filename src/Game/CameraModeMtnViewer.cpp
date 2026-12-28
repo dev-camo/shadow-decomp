@@ -4,28 +4,28 @@
  * in-class virtual functions GetId and CameraMode's OnInput (0x80008D48). The out-of-line copies of
  * the other inline functions follow the function that first calls them: the vector's three-float
  * constructor (0x80008E1C) after OnSwitchOn, and the vector's scaling operator, assignment and copy
- * constructor after OnUpdate. */
+ * constructor and GetPadManager (0x80009208) after OnUpdate, in reverse order of first use. */
 #include "Game/AngleConversion.h"
 #include "Game/CameraMode.h"
 #include "Game/Singleton.h"
-/* Matching workaround: the headers DefaultDebugListener.h, KeyboardManager.h and MouseManager.h, in
- * this order, for the start of the file's .sbss (USA 0x805EDF80-0x805EDF8C). It begins with the
- * static pointers of the inline accessors fn_80049108, fn_80177D1C and fn_8034A1D4, in this order,
- * followed by the pointer of fn_80009208 (defined below) and the guard of the instance that it
- * constructs; the guards of the other three are in the files of their copies (0x805EE174,
- * 0x805EF331 and 0x805F0DA8). The compiler emits the function-local statics of an inline function
- * that is not a template in every file that defines it, in definition order, also when the file
- * does not call it, before those of the file's own functions, and those of a template's function
- * only where it is instantiated: the guard of CreateStatic's Create comes when fn_80009208 is
- * compiled (measured). The linker keeps the first copy. Declared without their bodies, the three
- * accessors leave the pointers out of this file's .sbss (measured); defined, each compiles to the
- * code of its copy (measured). That the original file included the headers of these classes in this
- * order is inferred from that .sbss; the accessors keep the C linkage of their placeholder symbols.
- * DefaultDebugListener's type info names Singleton<DefaultDebugListener,
+/* Matching workaround: the headers DefaultDebugListener.h, KeyboardManager.h and MouseManager.h,
+ * which this file does not use otherwise, stand in this order before PadManager.h for the start of
+ * the file's .sbss (USA 0x805EDF80-0x805EDF91). It begins with the static pointers of the inline
+ * accessors GetDefaultDebugListener, GetKeyboardManager, GetMouseManager and GetPadManager, in this
+ * order, followed by the guard of the object that the last one constructs. The guards of the other
+ * three are in the files of their copies (0x805EE174, 0x805EF331 and 0x805F0DA8). The compiler
+ * emits the function-local statics of an inline function that is not a template in every file that
+ * defines it, in definition order, also when the file does not call it, before those of the file's
+ * own functions, and those of a template's function only where it is instantiated: the guard of
+ * CreateStatic's Create comes when the copy of GetPadManager is compiled (measured). The linker
+ * keeps the first copy. Declared without their bodies, the first three accessors leave the pointers
+ * out of this file's .sbss (measured); defined, each compiles to the code of its copy (measured).
+ * That the original file included the headers of these classes in this order is inferred from that
+ * .sbss. DefaultDebugListener's type info names Singleton<DefaultDebugListener,
  * CreateStatic<DefaultDebugListener>> as a base, but the static data member of Game/Singleton.h's
- * Singleton would come after the guard (measured), so fn_80049108 is written as a free function;
- * how the original declares that pointer is not established. Revisit when the original headers or
- * names are found. */
+ * Singleton would come after the guard (measured), so GetDefaultDebugListener is written as a free
+ * function; how the original declares that pointer is not established. Revisit when the original
+ * headers or names are found. */
 #include "Game/DefaultDebugListener.h"
 #include "Game/KeyboardManager.h"
 #include "Game/MouseManager.h"
@@ -48,20 +48,7 @@ CameraModeMtnViewer::~CameraModeMtnViewer() {}
 } // namespace SonicteamUSA
 
 using Sonicteam::System::Peripheral::PadEntry;
-using Sonicteam::System::Peripheral::PadManager;
 using Sonicteam::System::Peripheral::PadState;
-
-/* Returns the one PadManager, which CreateStatic::Create constructs at the first call (0x80009208);
- * the name of the pointer is inferred. */
-PadManager *fn_80009208(void) {
-    static PadManager *s_instance;
-
-    if (s_instance == 0) {
-        s_instance = Sonicteam::System::CreateStatic<PadManager>::Create();
-    }
-
-    return s_instance;
-}
 
 namespace SonicteamUSA {
 namespace System {
@@ -76,7 +63,7 @@ namespace Camera {
  * Each test compares the masked word with the mask, as the original does (rlwinm and cmplwi at
  * 0x80008E70); testing the masked word alone gives 216 instructions instead of 222 (measured). */
 void CameraModeMtnViewer::OnUpdate(CameraRequest *, float) {
-    PadEntry *element = fn_80009208()->GetEntry(0);
+    PadEntry *element = GetPadManager()->GetEntry(0);
 
     if (element == NULL || (element->state.held & PadState::BUTTON_L2) == PadState::BUTTON_L2 ||
         (element->state.held & PadState::BUTTON_R2) == PadState::BUTTON_R2) {

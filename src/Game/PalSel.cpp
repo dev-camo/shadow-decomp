@@ -354,9 +354,9 @@ BOOL PalSel::Update() {
         PadState input;
         BOOL pressed = FALSE;
         input.pressed = 0;
-        fn_80009208()->Update();
-        for (unsigned int i = 0; i < fn_80009208()->GetCount(); i++) {
-            PadEntry *entry = fn_80009208()->GetEntry(i);
+        GetPadManager()->Update();
+        for (unsigned int i = 0; i < GetPadManager()->GetCount(); i++) {
+            PadEntry *entry = GetPadManager()->GetEntry(i);
             if (entry != NULL && entry->status == 0) {
                 pressed = TRUE;
                 input.pressed |= entry->state.pressed;

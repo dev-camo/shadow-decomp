@@ -8,7 +8,7 @@ namespace Peripheral {
 Pad2MouseImplementor::~Pad2MouseImplementor() {}
 
 bool Pad2MouseImplementor::Read(MouseSample *sample) {
-    PadEntry *entry = fn_80009208()->GetEntry(m_pad);
+    PadEntry *entry = GetPadManager()->GetEntry(m_pad);
     if (entry) {
         sample->x = static_cast<int>(4.0f * entry->state.stick.x);
         sample->y = static_cast<int>(4.0f * entry->state.stick.y);

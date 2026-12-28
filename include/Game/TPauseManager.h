@@ -123,7 +123,7 @@ class TPauseManager : public Task, public HandleUser {
      * StageAction::Pause. */
     void fn_801E2F88();
     /* Asks for the tasks to resume and goes to PAUSE_STATE_STEP when KeyboardManager::GetEntry
-     * returns an object for index 0 of fn_80177D1C's keyboard manager and that object's
+     * returns an object for index 0 of the one keyboard manager and that object's
      * m_pressedKey is 0x47 (Scroll Lock). */
     void fn_801E30C4();
     /* Asks SaveMessageManager::PollMessage about id 0x14 for the pad in field_0x50. For the answer

@@ -42,16 +42,15 @@ CHECK_SIZEOF(DefaultDebugListener, 0x4);
 } // namespace System
 } // namespace Sonicteam
 
-extern "C" {
-
 /* Returns the one DefaultDebugListener, which CreateStatic<DefaultDebugListener>::Create (USA
- * (GUPE8P) 0x8004913C) constructs at the first call. The name is a placeholder after the
- * out-of-line copy (0x80049108) that its one caller calls (0x800490E8). Defined inline (inferred
- * from the place of its static pointer, see Game/CameraModeMtnViewer.cpp); the name of the pointer
- * is inferred. A file that includes this header also gets a weak copy of the Singleton base's
- * static data member (Game/Singleton.h) after its other .sbss data (measured); nothing reads it,
- * so the link drops every copy. */
-inline Sonicteam::System::Diagnostics::DefaultDebugListener *fn_80049108(void) {
+ * (GUPE8P) 0x8004913C) constructs at the first call (name inferred). Its one caller calls the
+ * out-of-line copy (0x80049108) at 0x800490E8. Defined inline: the place of its static pointer
+ * shows it (see Game/CameraModeMtnViewer.cpp), and the E3 2005 prototype (G9SJ8P) expands it into
+ * the application's event handler (see Game/main.cpp). The name of the pointer is inferred. A file
+ * that includes this header also gets a weak copy of the Singleton base's static data member
+ * (Game/Singleton.h) after its other .sbss data (measured). Nothing reads it, so the link drops
+ * every copy. */
+inline Sonicteam::System::Diagnostics::DefaultDebugListener *GetDefaultDebugListener() {
     static Sonicteam::System::Diagnostics::DefaultDebugListener *s_instance;
 
     if (s_instance == 0) {
@@ -60,7 +59,6 @@ inline Sonicteam::System::Diagnostics::DefaultDebugListener *fn_80049108(void) {
     }
 
     return s_instance;
-}
 }
 
 #endif

@@ -28,9 +28,9 @@ const PadState *GetPadEntryState(const PadEntry *entry) {
 BOOL ProgressiveSel::ReadInput(PadState *input) {
     BOOL found = FALSE;
 
-    fn_80009208()->Update();
-    for (unsigned int i = 0; i < fn_80009208()->GetCount(); i++) {
-        PadEntry *entry = fn_80009208()->GetEntry(i);
+    GetPadManager()->Update();
+    for (unsigned int i = 0; i < GetPadManager()->GetCount(); i++) {
+        PadEntry *entry = GetPadManager()->GetEntry(i);
         if (entry != NULL && entry->status == 0) {
             *input = *GetPadEntryState(entry);
             found = TRUE;

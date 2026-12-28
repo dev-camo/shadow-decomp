@@ -70,7 +70,7 @@ Implementor::Implementor(int pad) : m_pad(pad) {
 Implementor::~Implementor() {}
 
 bool Implementor::Read(KeyboardSample *samples, unsigned int count) {
-    PadEntry *entry = fn_80009208()->GetEntry(m_pad);
+    PadEntry *entry = GetPadManager()->GetEntry(m_pad);
     if (entry) {
         unsigned int flags = entry->state.held;
         std::memset(m_sample.keys, 0, sizeof(m_sample.keys));

@@ -7,11 +7,11 @@
  * variable next to charSet_Debug is in the unnamed namespace of main.cpp.
  *
  * The compiler expands the static functions into AppEventHandler except Initialize, which stays out
- * of line because it calls the inline fn_80049108 (at level 1 a function that calls an inline
- * function is not expanded). The link drops the copies of the others. The E3 2005 prototype
- * (G9SJ8P) has the handler at 0x8005F93C with Initialize, fn_80049108 and the listener's
- * construction expanded into it. Definitions are in reverse address order (deferred inlining emits
- * functions last-defined first). */
+ * of line because it calls the inline GetDefaultDebugListener (at level 1 a function that calls an
+ * inline function is not expanded). The link drops the copies of the others. The E3 2005 prototype
+ * (G9SJ8P) has the handler at 0x8005F93C with Initialize, GetDefaultDebugListener and the
+ * listener's construction expanded into it. Definitions are in reverse address order (deferred
+ * inlining emits functions last-defined first). */
 #include "Game/main.h"
 #include "Game/DefaultDebugListener.h"
 #include "Game/GameSystem.h"
@@ -47,7 +47,7 @@ static RwBool Initialize(void) {
             RsGlobal.height = 480;
         }
         RsGlobal.appName = "RW3 Static Geometry Construction Example";
-        fn_80049108();
+        GetDefaultDebugListener();
         return TRUE;
     }
     return FALSE;
