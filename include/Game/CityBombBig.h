@@ -16,36 +16,41 @@
 
 /* CityBombBig (class name from RTTI; the gadget's descriptor is "CITY_BOMB_BIG"): the
  * CITYBOMBBIG.BIN model, with sound 0x714A started by the constructor (PlayLoopAt). Reading the
- * owner puts it in state 1 with a health of 10. Command 0x1A puts it in state 0 unless it is in
- * state 2, and command 0x1B puts it back in state 1 from state 0. Only in state 1 do attacks
- * subtract their damage from the health; the attack after which the health is below 0, or 0 as
- * IsNearZero judges it, sets bit 0 of m_stateFlags. An update in state 1 that finds the bit set
- * enters state 2, and from then on each update subtracts its time step from m_countdown (1 after
- * ReadOwner). When m_countdown is below 0, or 0 as IsNearZero judges it, the gadget requests a
- * CommonBomb at its position (fn_801DD0BC) and finishes (see UpdateBody). Behaviour, method, member
- * and constant names are inferred. */
+ * owner puts it in STATE_ARMED with a health of 10. Command 0x1A puts it in STATE_IDLE unless it
+ * is in STATE_COUNTDOWN, and command 0x1B puts it back in STATE_ARMED from STATE_IDLE. Only in
+ * STATE_ARMED do attacks subtract their damage from the health; the attack after which the health
+ * is below 0, or 0 as IsNearZero judges it, sets FLAG_TRIGGERED in m_stateFlags. An update in
+ * STATE_ARMED that finds FLAG_TRIGGERED set enters STATE_COUNTDOWN, and from then on each update
+ * subtracts its time step from m_countdown (1 after ReadOwner). When m_countdown is below 0, or 0
+ * as IsNearZero judges it, the gadget requests a CommonBomb at its position (fn_801DD0BC) and
+ * finishes (see UpdateBody). Behaviour, method, member and constant names are inferred. */
 class CityBombBig : public Gadget {
   public:
-    /* m_state values (names inferred: attacks only count in STATE_ARMED). */
+    /* m_state values (names inferred: attacks only count in STATE_ARMED; four-byte enumeration in
+     * the GameCube builds, single-byte enumeration in the PS2 release (SLUS-21261) at 0x5E550C,
+     * 0x5E55FC, 0x5E5608, 0x5E5624, and 0x5E5634). */
     enum State { STATE_IDLE, STATE_ARMED, STATE_COUNTDOWN };
+    /* m_stateFlags bits (name inferred). */
+    enum Flag { FLAG_TRIGGERED = 0 };
 
     CityBombBig(Task *parent, SetAdapter *owner);
     virtual ~CityBombBig();
-    /* State 1, when bit 0 of m_stateFlags is set: passes 1 to the particle control's Stop, stops
-     * the sound, passes 2 to its PlayExternal, plays sounds 0x7131 and 0x7132 at the character
-     * info's position, enters state 2 and clears the bit. State 2: subtracts dt from m_countdown.
-     * When the result is below 0, or 0 as IsNearZero judges it, it calls the model's Hide and
-     * DisableAllCollisionSettings and the particle control's Stop, starts the crash effect at the
-     * character info's place (SetEffectCrash3D_R, with the resource that ResourceManager::GetData
-     * looks up for RESOURCE_STAGE_GADGET under the name of the model's entry 1000, which
-     * GadgetModelInfo::GetPartInfo finds and the code reads without a test; the lookup result is
-     * null when the resource is absent and is not tested; the pieces keep falling), passes the
-     * position, 2, 7 and 25 to fn_801DD0BC (a CommonBomb request), plays sound 0x714B there, adds
-     * one to the count of the dark mission (of the normal one when g_gameState.sequence.isHardMode
-     * is set) if there is one, turns the switch of its com id on (SwitchManager::SetStateAndKeep),
-     * shakes the camera (duration 2.2, amplitude 3, frequency 15), releases m_missionTarget, calls
-     * SetAdapter::DeactivateAndKeepState on its owner and finishes the task. In every state it then
-     * advances the model by dt and, when it is not null, the particle control. */
+    /* STATE_ARMED, when FLAG_TRIGGERED is set in m_stateFlags: passes 1 to the particle control's
+     * Stop, stops the sound, passes 2 to its PlayExternal, plays sounds 0x7131 and 0x7132 at the
+     * character info's position, enters STATE_COUNTDOWN and clears the flag. STATE_COUNTDOWN:
+     * subtracts dt from m_countdown. When the result is below 0, or 0 as IsNearZero judges it, it
+     * calls the model's Hide and DisableAllCollisionSettings and the particle control's Stop,
+     * starts the crash effect at the character info's place (SetEffectCrash3D_R, with the resource
+     * that ResourceManager::GetData looks up for RESOURCE_STAGE_GADGET under the name of the
+     * model's entry 1000, which GadgetModelInfo::GetPartInfo finds and the code reads without a
+     * test; the lookup result is null when the resource is absent and is not tested; the pieces
+     * keep falling), passes the position, 2, 7 and 25 to fn_801DD0BC (a CommonBomb request), plays
+     * sound 0x714B there, adds one to the count of the dark mission (of the normal one when
+     * g_gameState.sequence.isHardMode is set) if there is one, turns the switch of its com id on
+     * (SwitchManager::SetStateAndKeep), shakes the camera (duration 2.2, amplitude 3, frequency
+     * 15), releases m_missionTarget, calls SetAdapter::DeactivateAndKeepState on its owner and
+     * finishes the task. In every state it then advances the model by dt and, when it is not null,
+     * the particle control. */
     virtual void UpdateBody(float dt);
     /* Rereads the owner (ReadOwner), places the model (UpdateModelMatrix) and calls the model's
      * UpdateMotion and DrawDebug. */
@@ -59,21 +64,22 @@ class CityBombBig : public Gadget {
     static void Create(SetAdapter *owner);
 
     /* Copies the owner's position, rotation and com id, restores the health (10) and the
-     * countdown (1), enters state 1 and clears m_stateFlags. */
+     * countdown (1), enters STATE_ARMED and clears m_stateFlags. */
     void ReadOwner(SetAdapter *owner);
     /* Places the model at the character info's position, turned about the y axis by the
      * character info's rotation, and passes that position to m_target (fn_800CCE38). When
      * m_missionTarget is not null, passes it the position s_objectHeight above the character
      * info's position (GiMissionTarget::SetPosition). */
     void UpdateModelMatrix();
-    /* The character info's command handler: command 0x1A enters state 0 unless the state is 2,
-     * command 0x1B enters state 1 only from state 0. Every command is marked as received. */
+    /* The character info's command handler: command 0x1A enters STATE_IDLE unless the state is
+     * STATE_COUNTDOWN, command 0x1B enters STATE_ARMED only from STATE_IDLE. Every command is
+     * marked as received. */
     void OnCommand(CharCommand &command);
     /* The damage callback. In STATE_ARMED every attack takes its damage from the health
      * (ATTACK_RESULT_DAMAGED), and the parameter's m_normal is copied to its field_0x40. When the
      * health is then below 0, or 0 as IsNearZero judges it, the result is ATTACK_RESULT_DESTROYED
-     * and, unless bit 0 of m_stateFlags is already set, the attacker (GetAttacker), when there is
-     * one, gets SCORE_CITY_BIG_BOMB and the bit is set. Outside that state attacks are blocked. */
+     * and, unless FLAG_TRIGGERED is already set, the attacker (GetAttacker), when there is one,
+     * gets SCORE_CITY_BIG_BOMB and the flag is set. Outside that state attacks are blocked. */
     void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     static const char *s_name;
@@ -83,10 +89,10 @@ class CityBombBig : public Gadget {
     /* 0x40 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
     /* 0x48 */ boost::shared_ptr<Target> m_target;
     /* 0x50 */ boost::shared_ptr<GiMissionTarget> m_missionTarget;
-    /* 0x58 */ s32 m_state; /* a State */
+    /* 0x58 */ State m_state;
     /* 0x5C */ BitSet32 m_stateFlags;
     /* 0x60 */ float m_health;
-    /* 0x64 */ float m_countdown; /* reduced by each update's time step in state 2 */
+    /* 0x64 */ float m_countdown; /* reduced by each update's time step in STATE_COUNTDOWN */
     /* 0x68 */ s32 m_comId;       /* the owner's com id (SetAdapter::GetComId) */
     /* 0x6C */ AudioLoopHandle m_sound;
 };

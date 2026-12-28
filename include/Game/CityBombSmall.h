@@ -27,7 +27,8 @@
  * finishes (see OnCommand). Behaviour, method, member and constant names are inferred. */
 class CityBombSmall : public Gadget {
   public:
-    /* m_state values (names inferred). */
+    /* m_state values (names inferred; four-byte enumeration in the GameCube builds, single-byte
+     * enumeration in the PS2 release (SLUS-21261) at 0x5E704C, 0x5E715C, and 0x5E7200). */
     enum State { STATE_WAITING, STATE_COUNTDOWN, STATE_VACUUMED };
     /* m_stateFlags bits (name inferred). */
     enum Flag { FLAG_TRIGGERED = 0 };
@@ -101,7 +102,7 @@ class CityBombSmall : public Gadget {
     /* 0x4C */ boost::shared_ptr<Target> m_target;
     /* Created by the constructor only in Stage::City2. */
     /* 0x54 */ boost::shared_ptr<GiMissionTarget> m_missionTarget;
-    /* 0x5C */ s32 m_state; /* a State */
+    /* 0x5C */ State m_state;
     /* 0x60 */ BitSet32 m_stateFlags;
     /* 0x64 */ float m_health;
     /* 0x68 */ float m_countdown; /* reduced by each update's time step in STATE_COUNTDOWN */

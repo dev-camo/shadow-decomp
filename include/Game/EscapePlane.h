@@ -36,7 +36,9 @@ namespace EscapePlane {
  * spellings. */
 class SetEscapePlane : public PathObject {
   public:
-    /* The values of m_state (names inferred from what each state does). Nothing stores 1. */
+    /* The values of m_state (names inferred from what each state does; four-byte enumeration in
+     * the GameCube builds, single-byte enumeration in the PS2 release (SLUS-21261) at 0x5169C4,
+     * 0x5169F8, 0x516A8C, 0x516B20, 0x516BB0, 0x516BC4, and 0x516BF4). Nothing stores 1. */
     enum State {
         STATE_START = 0,
         STATE_STAGE0 = 2, /* until m_health is below 600 */
@@ -139,7 +141,7 @@ class SetEscapePlane : public PathObject {
     /* 0x2C */ float m_health;   /* 800 at construction */
     /* 0x30 */ float m_timer;    /* the STATE_DEFEATED/STATE_COUNTDOWN timer */
     /* 0x34 */ float m_hitTimer; /* 0.5 after an accepted hit; hits are ignored above 0 */
-    /* 0x38 */ s32 m_state;      /* a State */
+    /* 0x38 */ State m_state;
     /* 0x3C */ s32 m_hitRangeId; /* from OnDamage; SetStage tests it for 1, 3 and 5 */
     /* 0x40 */ BitSet32 m_flags; /* Flag bits */
     /* 0x44 */ RwFrame *m_frames[3];

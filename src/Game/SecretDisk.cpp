@@ -53,7 +53,7 @@ void SecretDisk::UpdateBody(float dt) {
     }
 
     switch (m_state) {
-    case 0:
+    case STATE_START:
         if (m_model.get() != 0) {
             m_particleCtrl = CreateGadgetParticleCtrl();
 
@@ -64,9 +64,9 @@ void SecretDisk::UpdateBody(float dt) {
         if (m_particleCtrl.get() != 0) {
             m_particleCtrl->PlayRefExternal(-1);
         }
-        m_state = 1;
+        m_state = STATE_WAITING;
         break;
-    case 2: {
+    case STATE_COLLECTED: {
         boost::shared_ptr<Mission::Mission> mission =
             MissionManager::Instance()->GetMission(Mission::Type::Hero).lock();
 
@@ -98,7 +98,7 @@ void SecretDisk::ResetFromOwner(SetAdapter *owner) {
 void SecretDisk::CopyFromOwner(SetAdapter *owner) {
     owner->GetPosition(&m_charInfo->m_position);
     owner->GetRotation(&m_charInfo->m_rotation);
-    m_state = 0;
+    m_state = STATE_START;
 }
 
 void SecretDisk::UpdateModelMatrix() {
@@ -116,8 +116,8 @@ void SecretDisk::UpdateModelMatrix() {
 }
 
 void SecretDisk::OnCollision(ColliDetectArgs &args) {
-    if (m_state == 1 && IsTouchedByPlayer(args)) {
-        m_state = 2;
+    if (m_state == STATE_WAITING && IsTouchedByPlayer(args)) {
+        m_state = STATE_COLLECTED;
     }
 }
 

@@ -30,18 +30,18 @@ HintController::~HintController() {}
 
 void HintController::UpdateBody(float dt) {
     switch (m_state) {
-    case 0:
+    case STATE_NEXT:
         if (s_entries[m_index].messageId != -1) {
             m_entry = &s_entries[m_index];
             m_timer = m_entry->delay;
             m_index++;
-            m_state = 1;
+            m_state = STATE_WAIT;
         } else {
-            m_state = 2;
+            m_state = STATE_FINISH;
         }
         break;
 
-    case 1:
+    case STATE_WAIT:
         m_timer -= dt;
         if (m_timer <= 0.0f) {
             if (m_entry->branch >= 0) {
@@ -62,11 +62,11 @@ void HintController::UpdateBody(float dt) {
                 }
             }
 
-            m_state = 0;
+            m_state = STATE_NEXT;
         }
         break;
 
-    case 2:
+    case STATE_FINISH:
         Deactivate();
         Finish();
         break;
@@ -80,7 +80,7 @@ void HintController::ResetFromOwner(SetAdapter *owner) {}
 void HintController::ReadOwner(SetAdapter *owner) {
     owner->GetPosition(&m_charInfo->m_position);
     owner->GetRotation(&m_charInfo->m_rotation);
-    m_state = 0;
+    m_state = STATE_NEXT;
     m_timer = 0.0f;
     m_entry = 0;
     m_index = 0;

@@ -20,6 +20,11 @@ namespace SecretDisk {
  * marks itself finished (behaviour inferred). Method and member names are inferred. */
 class SecretDisk : public Gadget {
   public:
+    /* Gadget states (names inferred from CopyFromOwner, UpdateBody, and OnCollision; four-byte
+     * enumeration in the GameCube builds, single-byte enumeration in the PS2 release (SLUS-21261)
+     * at 0x5F8CB4 and 0x5F8CE0). */
+    enum State { STATE_START = 0, STATE_WAITING = 1, STATE_COLLECTED = 2 };
+
     SecretDisk(Task *parent, SetAdapter *owner);
     virtual ~SecretDisk();
     virtual void UpdateBody(float dt);
@@ -32,14 +37,14 @@ class SecretDisk : public Gadget {
     /* Creates the gadget under the Gadget root (name inferred). */
     static void Create(SetAdapter *owner);
 
-    /* Copies the owner's position and rotation into the gadget and clears m_state (name
-     * inferred). */
+    /* Copies the owner's position and rotation into the gadget and resets m_state to STATE_START
+     * (name inferred). */
     void CopyFromOwner(SetAdapter *owner);
     /* Places the model at the character info and, while there is one, the mission target
      * s_objectHeight above the character info's position (name inferred). */
     void UpdateModelMatrix();
-    /* The model's collision callback: in state 1, the touch of a player moves the gadget to state 2
-     * (name inferred). */
+    /* The model's collision callback: in STATE_WAITING, the touch of a player moves the gadget to
+     * STATE_COLLECTED (name inferred). */
     void OnCollision(ColliDetectArgs &args);
 
     static const char *s_name;
@@ -48,8 +53,7 @@ class SecretDisk : public Gadget {
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x40 */ boost::shared_ptr<GiMissionTarget> m_missionTarget;
     /* 0x48 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
-    /* 0 after construction or a reset, 1 while waiting for a hit, 2 once hit (inferred). */
-    /* 0x50 */ s32 m_state;
+    /* 0x50 */ State m_state;
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */
 CHECK_SIZEOF(SecretDisk, 0x58);

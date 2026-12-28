@@ -116,14 +116,14 @@ GadgetTypeInfo g_cityBombBigGadgetTypeInfo = {
 void CityBombBig::UpdateBody(float dt) {
     switch (m_state) {
     case STATE_ARMED:
-        if (m_stateFlags.Test(0)) {
+        if (m_stateFlags.Test(FLAG_TRIGGERED)) {
             m_particleCtrl->Stop(1);
             m_sound.Stop();
             m_particleCtrl->PlayExternal(2);
             AudioManager::Instance()->Play(0x7131, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
             AudioManager::Instance()->Play(0x7132, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
             m_state = STATE_COUNTDOWN;
-            m_stateFlags.Reset(0);
+            m_stateFlags.Reset(FLAG_TRIGGERED);
         }
         break;
 
@@ -232,12 +232,12 @@ void CityBombBig::OnDamage(AttackCallbackParam &param) {
         param.field_0x40 = param.m_normal;
         if (m_health < 0.0f || IsNearZero(m_health)) {
             param.m_result = ATTACK_RESULT_DESTROYED;
-            if (!m_stateFlags.Test(0)) {
+            if (!m_stateFlags.Test(FLAG_TRIGGERED)) {
                 boost::shared_ptr<CharInfo> attacker = GetAttacker(param);
                 if (attacker.get() != 0) {
                     AddScore(attacker, SCORE_CITY_BIG_BOMB);
                 }
-                m_stateFlags.Set(0);
+                m_stateFlags.Set(FLAG_TRIGGERED);
             }
         }
     }
