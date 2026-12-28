@@ -145,18 +145,12 @@ class TPjsEventActionModelMotion {
     /* The archive's callbacks for these requests: they store the part and connect it with the
      * others. The words "clump", "dmorph" and "motion" are those of the North American Xbox
      * release, which prints "clump CB", "dmorph CB", "motion CB" and, for the skeleton, "born CB"
-     * there (0x22A453, 0x22A222, 0x22A8BA, 0x22AA72).
-     *
-     * The first three have parameters of the types that the archive passes because OnClumpLoaded
-     * keeps its arguments in the lowest saved registers, r28 and r29 (USA (GUPE8P)
-     * 0x80170680-0x80170684), as this compiler keeps parameters; a local variable that a void
-     * pointer is converted to gets a register above those of the scene. The types of the other two
-     * are inferred from that. */
-    static void OnClumpLoaded(RpClump *clump, TPjsEventActionModelMotion *actor);
-    static void OnDMorphLoaded(RpDMorphAnimation *animation, TPjsEventActionModelMotion *actor);
-    static void OnBoneLoaded(PackEntry *bone, TPjsEventActionModelMotion *actor);
-    /* user is the MotionRequest. A motion that arrives before the skeleton is stored, too, but the
-     * call is also repeated later. */
+     * there (0x22A453, 0x22A222, 0x22A8BA, 0x22AA72). user is the actor. */
+    static void OnClumpLoaded(void *data, void *user);
+    static void OnDMorphLoaded(void *data, void *user);
+    static void OnBoneLoaded(void *data, void *user);
+    /* Here user is the MotionRequest. A motion that arrives before the skeleton is stored, too, but
+     * the call is also repeated later. */
     static void OnMotionLoaded(void *data, void *user);
 
     /* What the callbacks call. The North American Xbox release passes the actor to these three on
