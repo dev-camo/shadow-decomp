@@ -161,8 +161,8 @@ void StartAttackCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
             if (player->m_status.Test(PlayerStatus::HasWeapon)) {
                 switch (player->m_weapon->GetType()) {
                 case Weapon::Type::Gun:
-                case Weapon::Type::Lockon:
                 case Weapon::Type::Laser:
+                case Weapon::Type::Lockon:
                     player->m_weapon->StartUse();
                     break;
                 case Weapon::Type::Stick:

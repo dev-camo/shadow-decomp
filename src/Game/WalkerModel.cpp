@@ -308,13 +308,13 @@ void WalkerModelImpl::UpdateDamage(float dt) {
             SetState(WalkerModel::STATE_GROUND);
         }
         break;
+    case 200:
+        /* Nothing in this file sets step 200 or 201. */
+        break;
     case 201:
         if (m_model->GetMotion() != 7) {
             SetState(WalkerModel::STATE_GROUND);
         }
-        break;
-    case 200:
-        /* Nothing in this file sets step 200 or 201. */
         break;
     }
 }

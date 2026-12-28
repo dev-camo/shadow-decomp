@@ -145,16 +145,15 @@ void CameraControl::Update(float dt) {
 
 void CameraControl::OnAction(const Action &action) {
     switch (action.m_type) {
-    /* The dispatch covers contiguous cases containing TYPE_EVENT_INTRO through TYPE_EVENT_DEFEAT;
-     * its full extent is unknown. */
     case Action::TYPE_EVENT_INTRO:
-    case Action::TYPE_EVENT_DEFEAT:
         break;
     case Action::TYPE_EVENT_TO_UNDER:
         if (m_camera != 0) {
             m_camera->SetSecondOffset(Vector3(0.0f, 10.0f, 0.0f));
             m_camera->SetSecondLimits(Vector2(80.0f, 10.0f));
         }
+        break;
+    case Action::TYPE_EVENT_DEFEAT:
         break;
     }
 }

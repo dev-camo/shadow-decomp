@@ -136,14 +136,14 @@ NpcNameDisplay::~NpcNameDisplay() {
 
 void NpcNameDisplay::Update(f32) {
     switch (m_state) {
+    case STATE_LOADING:
+        break;
     case STATE_LOADED:
         if (m_closing) {
             Finish();
         } else {
             fn_8003FE2C();
         }
-        break;
-    case STATE_LOADING:
         break;
     }
 }

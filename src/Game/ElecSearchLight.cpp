@@ -176,9 +176,6 @@ void ElecSearchLight::UpdateBody(float dt) {
             Search();
             break;
 
-        case 1:
-            break;
-
         case 2:
             PullTarget();
             break;

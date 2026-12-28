@@ -84,14 +84,14 @@ void TFogSet::Update(float) {
              * >= and unconditionally to the same target (USA (GUPE8P) 0x8016A644-0x8016A650), which
              * is the code of a switch over both types. */
             switch (record->fogType) {
-            case rwFOGTYPENAFOGTYPE:
-                break;
             case rwFOGTYPELINEAR:
                 fogCount++;
                 fogSum += record->fogPlane;
                 red += record->red;
                 green += record->green;
                 blue += record->blue;
+                break;
+            case rwFOGTYPENAFOGTYPE:
                 break;
             }
             count++;

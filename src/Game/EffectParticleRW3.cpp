@@ -66,13 +66,13 @@ EffectParticleRW3::EffectParticleRW3(System::UnkEffectElementData2 *definition,
             PTANKEXT(m_atomic)->instFlags |= rpPTANKIFLAGBLENDSTATE;
         }
         break;
+    case 3:
+        /* Mode 3 sets no PTank blend state here (EffectParticleUSA sets m_renderGroup = 4). */
+        break;
     case 2:
         PTANKEXT(m_atomic)->publicData.srcBlend = rwBLENDDESTCOLOR;
         PTANKEXT(m_atomic)->publicData.dstBlend = rwBLENDZERO;
         PTANKEXT(m_atomic)->instFlags |= rpPTANKIFLAGBLENDSTATE;
-        break;
-    case 3:
-        /* Mode 3 sets no PTank blend state here (EffectParticleUSA sets m_renderGroup = 4). */
         break;
     }
     if ((m_definitionFlags & System::EFFECT_DEF_USE_TEXTURE) != 0 && definition->texture != 0) {

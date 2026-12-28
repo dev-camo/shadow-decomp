@@ -80,11 +80,11 @@ void Dead::OnCommand(CharCommand *command) {
      * TYPE_CONTROL_VEHICLE never comes to the switch. */
     if (command->m_type >= PlayerCommand::TYPE_DUMMY) {
         switch (command->m_type) {
-        case CharCommand::TYPE_CONTROL_VEHICLE:
         case PlayerCommand::TYPE_CANCEL_BEHAVIOR:
-        case PlayerCommand::TYPE_END_USE_WEAPON:
         case PlayerCommand::TYPE_IGNORE_INPUT:
         case PlayerCommand::TYPE_RESET:
+        case PlayerCommand::TYPE_END_USE_WEAPON:
+        case CharCommand::TYPE_CONTROL_VEHICLE:
             break;
         default:
             command->m_flags |= CharCommand::FLAG_RECEIVED;

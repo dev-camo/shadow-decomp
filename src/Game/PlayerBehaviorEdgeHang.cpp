@@ -46,8 +46,6 @@ void EdgeHang::OnCommand(CharCommand *command) {
         m_action = ACTION_CLIMB;
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
-    case PlayerCommand::TYPE_END_JUMP:
-        break;
     case PlayerCommand::TYPE_START_ACTION:
         m_action = ACTION_LET_GO;
         command->m_flags |= CharCommand::FLAG_RECEIVED;

@@ -44,13 +44,13 @@ void IgnoreCommandDuringChaosPower(CharCommand *command) {
     case PlayerCommand::TYPE_TOUCH_HANG:
     case PlayerCommand::TYPE_LAUNCH:
     case PlayerCommand::TYPE_STREAM:
+    case PlayerCommand::TYPE_PRESS_GROUND:
+    case PlayerCommand::TYPE_ACTING_ACCELERATE:
+    case PlayerCommand::TYPE_ELECTRIC_CIRCUIT:
     case PlayerCommand::TYPE_SET_MOTION:
     case PlayerCommand::TYPE_SET_EXTERNAL_MOTION:
     case PlayerCommand::TYPE_START_EXTERNAL_CONTROL:
     case PlayerCommand::TYPE_END_EXTERNAL_CONTROL:
-    case PlayerCommand::TYPE_PRESS_GROUND:
-    case PlayerCommand::TYPE_ELECTRIC_CIRCUIT:
-    case PlayerCommand::TYPE_ACTING_ACCELERATE:
         command->SetReceived();
         break;
     }

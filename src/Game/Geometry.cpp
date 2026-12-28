@@ -47,6 +47,9 @@ Angle3 QuatToRotation(const Quat &quaternion, RotateOrder order) {
     Matrix34 matrix(Matrix34::Rotation(quaternion));
 
     switch (order) {
+    case ROTATE_ORDER_XYZ:
+    case ROTATE_ORDER_YXZ:
+        break;
     case ROTATE_ORDER_ZXY: {
         Vector3 rotatedUp;
         Vector3 rotatedForward;
@@ -56,9 +59,6 @@ Angle3 QuatToRotation(const Quat &quaternion, RotateOrder order) {
 
         return ForwardUpToRotationZXY(rotatedForward, rotatedUp);
     }
-    case ROTATE_ORDER_XYZ:
-    case ROTATE_ORDER_YXZ:
-        break;
     }
     return Angle3(0.0f, 0.0f, 0.0f);
 }

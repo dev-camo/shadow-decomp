@@ -139,8 +139,8 @@ void Grind::OnCommand(CharCommand *command) {
         m_flags.Set(FLAG_THROW);
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
-    case CharCommand::TYPE_SET_POSITION:
     case PlayerCommand::TYPE_LAUNCH:
+    case CharCommand::TYPE_SET_POSITION:
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case CharCommand::TYPE_SET_ANGLE:

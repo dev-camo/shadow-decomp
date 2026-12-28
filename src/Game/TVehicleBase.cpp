@@ -222,13 +222,13 @@ Kind::Id TVehicleBase::GetKind() {
 /* command must be non-null. */
 void TVehicleBase::fn_801B6860(CharCommand *command) {
     switch (command->m_type) {
-    case CharCommand::TYPE_RIDE:
-    case CharCommand::TYPE_LEAVE:
     case Player::PlayerCommand::TYPE_CANCEL_BEHAVIOR:
     case Player::PlayerCommand::TYPE_LAUNCH:
-    case Player::PlayerCommand::TYPE_STREAM:
     case Player::PlayerCommand::TYPE_START_EXTERNAL_CONTROL:
     case Player::PlayerCommand::TYPE_END_EXTERNAL_CONTROL:
+    case Player::PlayerCommand::TYPE_STREAM:
+    case CharCommand::TYPE_RIDE:
+    case CharCommand::TYPE_LEAVE:
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     }
