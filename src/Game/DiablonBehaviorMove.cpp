@@ -12,6 +12,10 @@ namespace Behavior {
 
 class Move : public BehaviorBase {
   public:
+    /* Values stored in m_state (names inferred from Initialize and Update; m_state stays s32 to
+     * match ++m_state and four-byte word accesses in the PS2 release). */
+    enum State { STATE_ACCELERATE = 0, STATE_DECELERATE = 1 };
+
     explicit Move(const boost::shared_ptr<Diablon> &diablon);
     virtual ~Move();
     virtual void Initialize(s32 previousId, const InitializeArgs &args);
@@ -26,7 +30,7 @@ class Move : public BehaviorBase {
 
     /* 0x14 */ Vector3 m_targetPos;
     /* 0x20 */ float m_dir;
-    /* 0x24 */ s32 m_state;
+    /* 0x24 */ s32 m_state; /* a State value (2 after STATE_DECELERATE finishes) */
 };
 CHECK_SIZEOF(Boss::Diablon::Behavior::Move, 0x28);
 
@@ -50,7 +54,7 @@ void Move::Initialize(s32, const InitializeArgs &) {
         Parts::ActionMove action(Parts::ActionMove::DIRECTION_RETREAT);
         m_diablon->m_executer->SendAction(action);
     }
-    m_state = 0;
+    m_state = STATE_ACCELERATE;
 }
 
 /* Precondition: m_diablon must be non-null. */
@@ -61,13 +65,13 @@ void Move::Exit(s32) {
 }
 
 /* Preconditions: m_diablon and m_diablon->m_params must be non-null; Initialize() must have
- * initialized m_targetPos, m_dir, and m_state; state 1 requires non-null m_diablon->m_executer when
- * velocity falls below the stop threshold. */
+ * initialized m_targetPos, m_dir, and m_state; STATE_DECELERATE requires non-null
+ * m_diablon->m_executer when velocity falls below the stop threshold. */
 void Move::Update(float dt) {
     Vector3 dir(0.0f, 0.0f, -1.0f * m_dir);
     dir = RotateY(dir, m_diablon->m_rotation.y);
     switch (m_state) {
-    case 0: {
+    case STATE_ACCELERATE: {
         m_diablon->m_acceleration = dir * m_diablon->m_params->moveAccel;
         float dist = GetTargetProjection();
         if (m_dir > 0.0f) {
@@ -81,7 +85,7 @@ void Move::Update(float dt) {
         }
         break;
     }
-    case 1:
+    case STATE_DECELERATE:
         if (m_diablon->m_velocity.LengthSquared() < 9.0f) {
             m_diablon->m_velocity.Clear();
             m_diablon->m_executer->ChangeBehavior(InitializeArgs(Type::Idle));

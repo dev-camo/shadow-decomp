@@ -11,6 +11,16 @@ namespace Behavior {
 
 class Bomb : public BehaviorBase {
   public:
+    /* Values stored in m_state (names inferred from Initialize and Update; m_state stays s32 to
+     * match ++m_state and four-byte word accesses in the PS2 release). */
+    enum State {
+        STATE_START = 0,
+        STATE_WAIT_START = 1,
+        STATE_GROW = 2,
+        STATE_END = 100,
+        STATE_FINISH = 101
+    };
+
     explicit Bomb(const boost::shared_ptr<Diablon> &diablon)
         : BehaviorBase(diablon, "Bomb", Type::Bomb) {}
     virtual ~Bomb();
@@ -24,7 +34,7 @@ class Bomb : public BehaviorBase {
 
     /* 0x14 */ bool m_active;
     /* 0x18 */ float m_timer;
-    /* 0x1C */ s32 m_state;
+    /* 0x1C */ s32 m_state; /* a State value (102 after STATE_FINISH) */
 };
 CHECK_SIZEOF(Boss::Diablon::Behavior::Bomb, 0x20);
 
@@ -34,7 +44,7 @@ Bomb::~Bomb() {}
 void Bomb::Initialize(s32, const InitializeArgs &) {
     m_diablon->m_flags.Set(Diablon::FLAG_PAUSE_DESIRE_UPDATE);
     m_active = false;
-    m_state = 0;
+    m_state = STATE_START;
 }
 
 /* Preconditions: m_diablon must be non-null; Initialize() must have initialized m_active. */
@@ -47,17 +57,17 @@ void Bomb::Exit(s32) {
 }
 
 /* Preconditions: m_diablon, m_diablon->m_params, and m_diablon->m_executer must be non-null;
- * Initialize() must have initialized m_active and m_state (state 2 also requires m_timer
- * initialized by state 1). */
+ * Initialize() must have initialized m_active and m_state (STATE_GROW also requires m_timer
+ * initialized by STATE_WAIT_START). */
 void Bomb::Update(float dt) {
     switch (m_state) {
-    case 0:
+    case STATE_START:
         m_diablon->m_executer->SendAction(Parts::Action(Parts::Action::TYPE_BOMB_START));
         m_active = true;
         MessageManager::Instance()->EntryMessage(m_diablon->m_params->bombMessageId, 0, 1, 0);
         ++m_state;
         break;
-    case 1:
+    case STATE_WAIT_START:
         if (m_diablon->m_flags.Test(Diablon::FLAG_BODY_MOTION_END)) {
             m_diablon->m_executer->SendAction(Parts::Action(Parts::Action::TYPE_BOMB_EXPLODE));
             m_diablon->m_executer->SendAction(
@@ -66,19 +76,19 @@ void Bomb::Update(float dt) {
             ++m_state;
         }
         break;
-    case 2:
+    case STATE_GROW:
         m_timer += dt;
         if (m_timer >= m_diablon->m_params->bombGrowDuration &&
             m_diablon->m_flags.Test(Diablon::FLAG_BODY_MOTION_END)) {
-            m_state = 100;
+            m_state = STATE_END;
         }
         break;
-    case 100:
+    case STATE_END:
         m_diablon->m_executer->SendAction(Parts::Action(Parts::Action::TYPE_BOMB_END));
         m_active = false;
         ++m_state;
         break;
-    case 101:
+    case STATE_FINISH:
         m_diablon->m_executer->ChangeBehavior(InitializeArgs(Type::Idle));
         ++m_state;
         break;

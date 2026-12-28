@@ -45,6 +45,22 @@ namespace Behavior {
  * factory (0x802D377C) allocates 0x40 bytes; the vtable is at 0x80558594. */
 class Event : public BehaviorBase {
   public:
+    /* Bit indices in m_flags (names inferred from Exit, Update, StartEvent, and EndEvent). */
+    enum Flag {
+        /* Set when Update starts the event and requests StageAction::Event; only Initialize clears
+         * it. Exit then requests StageAction::Play, and EndEvent sends the messages of
+         * EVENT_TO_UNDER between MessageManager::Enable and Disable. StartEvent tests it as well,
+         * but Initialize clears the flags just before it calls StartEvent, so it is never set
+         * there. */
+        FLAG_DEMO_ACTIVE = 0,
+        /* Set once EVENT_DEFEAT has requested StageAction::Goal. */
+        FLAG_GOAL_REQUESTED = 1
+    };
+
+    /* Values stored in m_state (names inferred from Initialize and Update; m_state stays s32 to
+     * match m_state++ and four-byte word accesses in the PS2 release). */
+    enum State { STATE_WAIT_PARTNER = 0, STATE_DELAY = 1, STATE_PLAYING = 2 };
+
     explicit Event(const boost::shared_ptr<Diablon> &diablon);
     virtual ~Event();
     virtual void Initialize(s32 previousId, const InitializeArgs &args);
@@ -80,13 +96,13 @@ class Event : public BehaviorBase {
     /* 0x24 */ UnkCameraMotion_80012510 *m_motion;
     /* 0x28 */ float m_time;
     /* 0x2C */ float m_speed;
-    /* Bit 0 is set while the demo runs (Exit then requests StageAction::Play); bit 1 once
-     * EVENT_DEFEAT has sent its end signal (requested StageAction::Goal). */
+    /* Flag bits. */
     /* 0x30 */ BitSet32 m_flags;
     /* The index into s_events, from Initialize's InitializeArgsEvent. */
     /* 0x34 */ EventId m_eventId;
     /* The delay before the event starts. */
     /* 0x38 */ float m_timer;
+    /* Current event phase (a State value). */
     /* 0x3C */ s32 m_state;
 };
 CHECK_SIZEOF(Boss::Diablon::Behavior::Event, 0x40);
@@ -158,7 +174,7 @@ void Event::Initialize(s32, const InitializeArgs &args) {
     m_flags.Clear();
     StartEvent();
     m_timer = s_events[m_eventId].m_delay;
-    m_state = 0;
+    m_state = STATE_WAIT_PARTNER;
 }
 
 /* Preconditions: m_diablon must be non-null; Initialize() must have initialised m_flags. */
@@ -166,7 +182,7 @@ void Event::Exit(s32) {
     m_diablon->m_flags.Reset(Diablon::FLAG_PAUSE_DESIRE_UPDATE);
     m_diablon->m_flags.Reset(Diablon::FLAG_PAUSE_DESIRE_SELECT);
     fn_801CEAD4(m_request);
-    if (m_flags.Test(0)) {
+    if (m_flags.Test(FLAG_DEMO_ACTIVE)) {
         StageActionManager::Instance()->ChangeEntry(StageAction::Play, false);
     }
 }
@@ -175,27 +191,27 @@ void Event::Exit(s32) {
  * initialised m_eventId, m_timer and m_state. */
 void Event::Update(float dt) {
     switch (m_state) {
-    case 0:
+    case STATE_WAIT_PARTNER:
         if (HasPartner()) {
             m_state++;
         }
         break;
-    case 1:
+    case STATE_DELAY:
         m_timer -= dt;
         if (m_timer <= 0.0f) {
             StageActionManager::Instance()->ChangeEntry(StageAction::Event, false);
-            m_flags.Set(0);
+            m_flags.Set(FLAG_DEMO_ACTIVE);
             PlaceCharacters();
             m_diablon->m_executer->SendAction(Parts::Action(s_events[m_eventId].m_action));
             StartCamera();
             m_state++;
         }
         break;
-    case 2:
+    case STATE_PLAYING:
         m_speed = 60.0f * dt;
-        if (m_motion != 0 && !m_flags.Test(1) && m_eventId == EVENT_DEFEAT &&
+        if (m_motion != 0 && !m_flags.Test(FLAG_GOAL_REQUESTED) && m_eventId == EVENT_DEFEAT &&
             m_time >= m_motion->field_0x8 - 60.0f) {
-            m_flags.Set(1);
+            m_flags.Set(FLAG_GOAL_REQUESTED);
             StageActionManager::Instance()->ChangeEntry(StageAction::Goal, false);
         }
         if (m_motion == 0 || fn_80011B7C(m_motion, &m_time, &m_speed) != 0) {
@@ -231,12 +247,12 @@ void Event::StartEvent() {
         break;
     }
     case EVENT_DEFEAT:
-        if (m_flags.Test(0)) {
+        if (m_flags.Test(FLAG_DEMO_ACTIVE)) {
             manager->Enable();
         }
         manager->EntryMessage(m_diablon->m_params->defeatMessageId1, 0, 1, 0);
         manager->EntryMessage(m_diablon->m_params->defeatMessageId2, 0, 0, 0);
-        if (m_flags.Test(0)) {
+        if (m_flags.Test(FLAG_DEMO_ACTIVE)) {
             manager->Disable();
         }
         m_diablon->m_executer->SendAction(Parts::Action(Parts::Action::TYPE_DEFEAT_START));
@@ -255,18 +271,18 @@ void Event::EndEvent() {
          * Update does. */
         break;
     case EVENT_TO_UNDER:
-        if (m_flags.Test(0)) {
+        if (m_flags.Test(FLAG_DEMO_ACTIVE)) {
             manager->Enable();
         }
         manager->EntryMessage(m_diablon->m_params->toUnderMessageId1, 0, 1, 0);
         manager->EntryMessage(m_diablon->m_params->toUnderMessageId2, 0, 0, 0);
-        if (m_flags.Test(0)) {
+        if (m_flags.Test(FLAG_DEMO_ACTIVE)) {
             manager->Disable();
         }
         break;
     case EVENT_DEFEAT:
-        if (!m_flags.Test(1)) {
-            m_flags.Set(1);
+        if (!m_flags.Test(FLAG_GOAL_REQUESTED)) {
+            m_flags.Set(FLAG_GOAL_REQUESTED);
             StageActionManager::Instance()->ChangeEntry(StageAction::Goal, false);
         }
         break;
