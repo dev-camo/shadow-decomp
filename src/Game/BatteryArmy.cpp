@@ -413,7 +413,7 @@ void BatteryArmy::OnCameraUpdate(CameraUpdateEventArgs &args) {
         Vector3 eye(ltm->pos.x, ltm->pos.y, ltm->pos.z);
 
         eye.y += 0.5f;
-        m_camera->SetStart(eye);
+        m_camera->SetEye(eye);
 
         RwMatrix *aim = RwFrameGetLTM(m_frames[2]);
         RwV3d forward = {0.0f, 0.0f, 1.0f};
@@ -428,7 +428,7 @@ void BatteryArmy::OnCameraUpdate(CameraUpdateEventArgs &args) {
 
         Vector3 target(forward.x, forward.y, forward.z);
 
-        m_camera->SetEnd(target);
+        m_camera->SetLook(target);
         UpdateAimEffect();
     }
 }

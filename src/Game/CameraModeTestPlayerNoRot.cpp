@@ -24,14 +24,14 @@ CameraModeTestPlayerNoRot::~CameraModeTestPlayerNoRot() {}
 
 /* Does nothing unless the character info that PlayerManager::GetPlayerByUser returns for the word
  * at 0xA0 locks to a non-null pointer. Then, with "target" for its position and "element" for
- * m_states[0] of fn_80051734's object, it places the start point at the target plus field_0xAC and:
- * - turns it about the target at the same distance: to the pitch and yaw of the start point minus
- *   the target (GetAngleXY) plus twice element.substick.y and element.substick.x, as degrees, with
- *   the pitch at least -89.9 degrees;
+ * m_states[0] of fn_80051734's object, it places the eye at the target plus field_0xAC and:
+ * - turns it about the target at the same distance: to the pitch and yaw of the eye minus the
+ *   target (GetAngleXY) plus twice element.substick.y and element.substick.x, as degrees, with the
+ *   pitch at least -89.9 degrees;
  * - clamps its height over the target to 0 to 60;
- * - stores in the mode the start point and, as the end point, the start point minus its horizontal
- *   offset and height, which is the target's position up to rounding, and keeps the start point
- *   minus the target in field_0xAC.
+ * - stores in the mode the eye and, as the look point, the eye minus its horizontal offset and
+ *   height, which is the target's position up to rounding, and keeps the eye minus the target in
+ *   field_0xAC.
  * The update assumes that field_0xAC was initialised. The constructor (USA 0x801C68AC) leaves it
  * untouched, and UnkSlot2 stores it (0x801C6594-0x801C659C) only when its lookup by g_player1Id
  * locks; a failed lookup there leaves it unchanged. This function uses a different lookup and, when
@@ -43,15 +43,15 @@ void CameraModeTestPlayerNoRot::UnkSlot1(SonicteamUSA::System::Camera::CameraReq
 
     character = PlayerManager::Instance()->GetPlayerByUser(field_0xA0).lock();
     if (character) {
-        Vector3 start(m_points.m_start);
+        Vector3 eye(m_view.m_eye);
         Vector3 target(character->m_position);
 
-        start = target + field_0xAC;
+        eye = target + field_0xAC;
 
         float turnY = UnkObjectSingleton_80051734::Instance()->m_states[0].substick.x;
         float turnX = UnkObjectSingleton_80051734::Instance()->m_states[0].substick.y;
         Matrix34 matrix(g_identityMatrix);
-        Vector3 offset(start - target);
+        Vector3 offset(eye - target);
         Angle3 angles;
 
         GetAngleXY(offset, &angles.x, &angles.y);
@@ -67,14 +67,14 @@ void CameraModeTestPlayerNoRot::UnkSlot1(SonicteamUSA::System::Camera::CameraReq
 
         rotated = RotateX(rotated, pitch);
         rotated = RotateY(rotated, yaw);
-        start = rotated + target;
+        eye = rotated + target;
 
-        Vector3 flat(start - target);
+        Vector3 flat(eye - target);
 
         flat.y = 0.0f;
         flat.Length();
 
-        float height = start.y - target.y;
+        float height = eye.y - target.y;
 
         if (height > 60.0f) {
             height = 60.0f;
@@ -83,25 +83,25 @@ void CameraModeTestPlayerNoRot::UnkSlot1(SonicteamUSA::System::Camera::CameraReq
         }
 
         flat.y = height;
-        start.y = target.y + flat.y;
+        eye.y = target.y + flat.y;
 
-        const Vector3 &end = start - flat;
+        const Vector3 &look = eye - flat;
 
-        m_points.SetPoints(start, end);
-        field_0xAC = start - target;
+        m_view.SetPoints(eye, look);
+        field_0xAC = eye - target;
     }
 }
 
 /* When the character info that PlayerManager::GetPlayer returns for g_player1Id locks to a non-null
  * pointer, copies the points and the roll of camera unit 0's view into the mode's and keeps the new
- * start point minus the character info's position in field_0xAC. */
+ * eye minus the character info's position in field_0xAC. */
 void CameraModeTestPlayerNoRot::UnkSlot2(SonicteamUSA::System::Camera::CameraRequest *) {
     boost::shared_ptr<CharInfo> character =
         PlayerManager::Instance()->GetPlayer(g_player1Id).lock();
 
     if (character) {
-        m_points.SetPoints(CameraManager::Instance()->GetView(0));
-        field_0xAC = m_points.m_start - character->m_position;
+        m_view.SetPoints(CameraManager::Instance()->GetView(0));
+        field_0xAC = m_view.m_eye - character->m_position;
     }
 }
 

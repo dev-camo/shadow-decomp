@@ -33,30 +33,30 @@ void CameraModeSetCamEdit::UnkSlot2(SonicteamUSA::System::Camera::CameraRequest 
 
 void CameraModeSetCamEdit::UnkSlot3(SonicteamUSA::System::Camera::CameraRequest *) {}
 
-/* The update with the flags, with "element" for m_states[0] of fn_80051734's object and "the
- * three bits" for bits 0x10, 0x8 and 0x8000 of element.notHeld, all set:
+/* The update with the flags, with "element" for m_states[0] of fn_80051734's object and "the three
+ * bits" for bits 0x10, 0x8 and 0x8000 of element.notHeld, all set:
  * - when field_0xC0 is not 0 and the three bits are set, rotates (element.stick.x, 0,
- *   element.stick.y) about the y axis by the angle that std::atan2 gives for the x and z of
- *   the end point minus the start point, minus 180 degrees, and adds its x and z times field_0xB8
- *   to the end point's;
+ *   element.stick.y) about the y axis by the angle that std::atan2 gives for the x and z of the
+ *   look point minus the eye, minus 180 degrees, and adds its x and z times field_0xB8 to the look
+ *   point's;
  * - when field_0xC4 and field_0xC8 are not 0 and the three bits are set, adds element.substick.x
  *   and element.substick.y, as degrees, to the y and x of field_0xAC;
- * - when field_0xC4 and field_0xCC are not 0 and bit 0x10 of element.held is set, adds
- *   0.4 * field_0xB8 * element.stick.y to field_0xBC;
- * - when field_0xC0 is not 0 and bit 0x8 of element.held is set, adds -field_0xB8 *
- *   element.stick.y to the end point's y.
- * When field_0xC4 is not 0 it then stores the end point in the mode, and as the start point the end
- * point plus (0, 0, field_0xBC) rotated about the x axis by field_0xAC.x and about the y axis by
- * field_0xAC.y. Otherwise it stores the distance from the end point to the start point in
- * field_0xBC and the pitch and yaw of that direction, normalised by Vector3::Normalize
- * (GetAngleXY), in field_0xAC.x and field_0xAC.y, and stores only the moved end point in the mode.
+ * - when field_0xC4 and field_0xCC are not 0 and bit 0x10 of element.held is set, adds 0.4 *
+ *   field_0xB8 * element.stick.y to field_0xBC;
+ * - when field_0xC0 is not 0 and bit 0x8 of element.held is set, adds -field_0xB8 * element.stick.y
+ *   to the look point's y.
+ * When field_0xC4 is not 0 it then stores the look point in the mode, and as the eye the look point
+ * plus (0, 0, field_0xBC) rotated about the x axis by field_0xAC.x and about the y axis by
+ * field_0xAC.y. Otherwise it stores the distance from the look point to the eye in field_0xBC and
+ * the pitch and yaw of that direction, normalised by Vector3::Normalize (GetAngleXY), in
+ * field_0xAC.x and field_0xAC.y, and stores only the moved look point in the mode.
  * Matching workaround: in the third and fourth tests' bodies element.stick.y is read through a
  * local reference to the element: read straight from fn_80051734's result it is loaded before
  * field_0xB8, while the original loads field_0xB8 first (0x801C5B00, 0x801C5B40; measured). How the
  * original source held the value is not known. Revisit when the original form of these reads is
  * found. */
 void CameraModeSetCamEdit::fn_801C593C() {
-    Vector3 end(m_points.m_end);
+    Vector3 look(m_view.m_look);
 
     if (field_0xC0 != 0 &&
         (UnkObjectSingleton_80051734::Instance()->m_states[0].notHeld & 0x10) == 0x10 &&
@@ -65,12 +65,12 @@ void CameraModeSetCamEdit::fn_801C593C() {
         float moveX = UnkObjectSingleton_80051734::Instance()->m_states[0].stick.x;
         float moveZ = UnkObjectSingleton_80051734::Instance()->m_states[0].stick.y;
         Vector3 move(moveX, 0.0f, moveZ);
-        Vector3 view = m_points.GetDirection();
+        Vector3 view = m_view.GetDirection();
 
         const float halfTurn = 180.0f * (g_pi / 180.0f);
         move = RotateY(move, std::atan2(view.x, view.z) - halfTurn);
-        end.z += move.z * field_0xB8;
-        end.x += move.x * field_0xB8;
+        look.z += move.z * field_0xB8;
+        look.x += move.x * field_0xB8;
     }
 
     if (field_0xC4 != 0 && field_0xC8 != 0 &&
@@ -95,7 +95,7 @@ void CameraModeSetCamEdit::fn_801C593C() {
         (UnkObjectSingleton_80051734::Instance()->m_states[0].held & 0x8) == 0x8) {
         const PadState &element = UnkObjectSingleton_80051734::Instance()->m_states[0];
 
-        end.y += -field_0xB8 * element.stick.y;
+        look.y += -field_0xB8 * element.stick.y;
     }
 
     if (field_0xC4 != 0) {
@@ -104,34 +104,32 @@ void CameraModeSetCamEdit::fn_801C593C() {
         offset = RotateX(offset, field_0xAC.x);
         offset = RotateY(offset, field_0xAC.y);
 
-        const Vector3 &start = offset + end;
+        const Vector3 &eye = offset + look;
 
-        m_points.SetPoints(start, end);
+        m_view.SetPoints(eye, look);
     } else {
-        Vector3 direction = m_points.m_start - end;
+        Vector3 direction = m_view.m_eye - look;
 
         field_0xBC = direction.Length();
         direction.Normalize();
         GetAngleXY(direction, &field_0xAC.x, &field_0xAC.y);
-        m_points.SetEnd(end);
+        m_view.SetLook(look);
     }
 }
 
 /* The update without the flags, with "element" for m_states[0] of fn_80051734's object. When the
  * length of (element.substick.x, element.substick.y) is above 0.25 (a NaN length is not) or bit
- * 0x10 of element.held is set, it turns the start point around the end point: it adds the two
- * floats, as degrees, to the y and x of field_0xAC when bits 0x10, 0x8 and 0x8000 of
- * element.notHeld are all set, adds 0.4 * element.stick.y * field_0xB8 to field_0xBC when bit 0x10
- * of element.held is set, and places the start point as fn_801C593C does. Otherwise it moves the
- * end point as fn_801C593C does (the bits of notHeld, then bit 0x8 of held for the y) and takes
- * field_0xBC and field_0xAC from the points.
- * The four floats are read once at the start.
+ * 0x10 of element.held is set, it turns the eye around the look point: it adds the two floats, as
+ * degrees, to the y and x of field_0xAC when bits 0x10, 0x8 and 0x8000 of element.notHeld are all
+ * set, adds 0.4 * element.stick.y * field_0xB8 to field_0xBC when bit 0x10 of element.held is set,
+ * and places the eye as fn_801C593C does. Otherwise it moves the look point as fn_801C593C does
+ * (the bits of notHeld, then bit 0x8 of held for the y) and takes field_0xBC and field_0xAC from
+ * the points. The four floats are read once at the start.
  * Matching workaround: both updates name the half turn and use the same calculation as
- * DegreesToRadians. Calling the helper here puts the result in f30 instead of f28 across
- * std::atan2 (0x801C5848), even with a named result. Revisit if the original angle conversion
- * is recovered. */
+ * DegreesToRadians. Calling the helper here puts the result in f30 instead of f28 across std::atan2
+ * (0x801C5848), even with a named result. Revisit if the original angle conversion is recovered. */
 void CameraModeSetCamEdit::fn_801C562C() {
-    Vector3 end(m_points.m_end);
+    Vector3 look(m_view.m_look);
     int orbit = 0;
     float moveX = UnkObjectSingleton_80051734::Instance()->m_states[0].stick.x;
     float moveZ = UnkObjectSingleton_80051734::Instance()->m_states[0].stick.y;
@@ -161,32 +159,32 @@ void CameraModeSetCamEdit::fn_801C562C() {
         offset = RotateX(offset, field_0xAC.x);
         offset = RotateY(offset, field_0xAC.y);
 
-        const Vector3 &start = offset + end;
+        const Vector3 &eye = offset + look;
 
-        m_points.SetPoints(start, end);
+        m_view.SetPoints(eye, look);
     } else {
         if ((UnkObjectSingleton_80051734::Instance()->m_states[0].notHeld & 0x10) == 0x10 &&
             (UnkObjectSingleton_80051734::Instance()->m_states[0].notHeld & 0x8) == 0x8 &&
             (UnkObjectSingleton_80051734::Instance()->m_states[0].notHeld & 0x8000) == 0x8000) {
             Vector3 move(moveX, 0.0f, moveZ);
-            Vector3 view = m_points.GetDirection();
+            Vector3 view = m_view.GetDirection();
 
             const float halfTurn = 180.0f * (g_pi / 180.0f);
             move = RotateY(move, std::atan2(view.x, view.z) - halfTurn);
-            end.z += move.z * field_0xB8;
-            end.x += move.x * field_0xB8;
+            look.z += move.z * field_0xB8;
+            look.x += move.x * field_0xB8;
         }
 
         if ((UnkObjectSingleton_80051734::Instance()->m_states[0].held & 0x8) == 0x8) {
-            end.y += moveZ * -field_0xB8;
+            look.y += moveZ * -field_0xB8;
         }
 
-        Vector3 direction = m_points.m_start - end;
+        Vector3 direction = m_view.m_eye - look;
 
         field_0xBC = direction.Length();
         direction.Normalize();
         GetAngleXY(direction, &field_0xAC.x, &field_0xAC.y);
-        m_points.SetEnd(end);
+        m_view.SetLook(look);
     }
 }
 

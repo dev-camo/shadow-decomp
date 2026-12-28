@@ -20,6 +20,7 @@
 #include <cmath>
 
 using SonicteamUSA::System::Camera::CameraAdjustParam;
+using SonicteamUSA::System::Camera::ProjectPosition;
 
 namespace Vehicle {
 
@@ -84,10 +85,10 @@ void AirWingCameraImpl::UpdateCamera() {
     offset = RotateY(offset, camRot.y);
 
     Vector3 camPos = pathPos + offset;
-    m_camera->SetStart(camPos);
+    m_camera->SetEye(camPos);
     m_camera->SetAngles(camRot);
 
-    Vector3 screenPos = fn_8000F57C(&m_camera.get()->m_points, m_targetPosition, 0);
+    Vector3 screenPos = ProjectPosition(m_camera.get()->m_view, *m_targetPosition, 0);
 
     Vector3 relPos;
     relPos = *m_targetPosition - pathPos;
@@ -119,7 +120,7 @@ void AirWingCameraImpl::UpdateCamera() {
     }
 
     camPos += perpendicular + parallel;
-    m_camera->SetStart(camPos);
+    m_camera->SetEye(camPos);
     m_camera->SetAngles(camRot);
 }
 

@@ -480,14 +480,14 @@ void TVehicleBase::fn_801B5FA4() {
 bool TVehicleBase::fn_801B5EE4(float radius) {
     Vector3 camera;
 
-    camera = CameraManager::Instance()->GetStart(0);
+    camera = CameraManager::Instance()->GetEye(0);
     radius *= radius;
     if (DistanceSquared(camera, m_position) < radius) {
         return false;
     }
 
     if (g_gameState.currentStage.isTwoPlayer) {
-        camera = CameraManager::Instance()->GetStart(1);
+        camera = CameraManager::Instance()->GetEye(1);
         if (DistanceSquared(camera, m_position) < radius) {
             return false;
         }

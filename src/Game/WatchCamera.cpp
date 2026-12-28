@@ -299,12 +299,12 @@ void SetWatchCamera::StopCamera() {
 
 void SetWatchCamera::OnCameraUpdate(CameraUpdateEventArgs &args) {
     if (m_cameraMode.get() != 0) {
-        m_cameraMode->SetStart(m_charInfo->m_position);
+        m_cameraMode->SetEye(m_charInfo->m_position);
 
         Vector3 lookPosition(m_params.lookPosX, m_params.lookPosY, m_params.lookPosZ);
 
         lookPosition += m_charInfo->m_position;
-        m_cameraMode->SetEnd(lookPosition);
+        m_cameraMode->SetLook(lookPosition);
     }
 }
 
@@ -426,7 +426,7 @@ void Monitor::Update(float dt) {
 
         matrix = CameraManager::Instance()->GetMatrix(0);
         GetTranslation(&matrixPosition, &matrix);
-        Vector3 direction = CameraManager::Instance()->GetEnd(0) - matrixPosition;
+        Vector3 direction = CameraManager::Instance()->GetLook(0) - matrixPosition;
         direction.Normalize();
         direction *= distance;
         const Vector3 &modelPosition = matrixPosition + direction;

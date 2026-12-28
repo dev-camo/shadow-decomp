@@ -798,7 +798,7 @@ void ThrowBombImpl::Explode() {
         } else {
             fn_801DD0BC(&m_charInfo->m_position, m_explosionType, 7, m_explosionRadius);
         }
-        const Vector3 &camera = CameraManager::Instance()->GetStart(0);
+        const Vector3 &camera = CameraManager::Instance()->GetEye(0);
 
         if ((camera - m_charInfo->m_position).LengthSquared() < 40000.0f) {
             CameraManager::Instance()->StartShake(

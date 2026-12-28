@@ -117,10 +117,10 @@ void fn_80271BA8(SonicteamUSA::System::Camera::CameraScreenManager *singleton, s
 void fn_80271D28(SonicteamUSA::System::Camera::CameraScreenManager *singleton, s32 index);
 void fn_80271D84(SonicteamUSA::System::Camera::CameraScreenManager *singleton, s32 value);
 /* Returns the screen type of user index in the singleton's split mode, the word at 0x20
- * (GetScreenType; behaviour from its body). Requires the mode in 0..2 and index in 0..1: the
- * lookup indexes the table without a check, and mode 3's table entry is null. The result is 0..4,
- * or -1 for user 1 in mode 0, which has no second screen. PJSCamera::CameraModeGeneral passes the
- * result to fn_8000F57C and fn_80272DB0, which writes (1.0, 1.0) for -1. */
+ * (GetScreenType; behaviour from its body). Requires the mode in 0..2 and index in 0..1: the lookup
+ * indexes the table without a check, and mode 3's table entry is null. The result is 0..4, or -1
+ * for user 1 in mode 0, which has no second screen. PJSCamera::CameraModeGeneral passes the result
+ * to ProjectPosition and fn_80272DB0, which writes (1.0, 1.0) for -1. */
 int fn_80271D8C(const SonicteamUSA::System::Camera::CameraScreenManager *singleton, int index);
 }
 

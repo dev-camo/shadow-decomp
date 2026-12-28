@@ -46,12 +46,12 @@ struct UnkGeneralState_801C4594 {
     /* 0x801C3534. */
     bool fn_801C3534(const Vector3 &direction, const Vector3 &center, float limit);
     /* 0x801C36FC. */
-    void fn_801C36FC(Vector3 *start, float dt);
+    void fn_801C36FC(Vector3 *eye, float dt);
     /* 0x801C3994. */
     void fn_801C3994(float dt);
     /* 0x801C3AFC. */
-    void fn_801C3AFC(Vector3 *result, const SonicteamUSA::System::Camera::CameraView *points,
-                     const Vector3 &view, float dt);
+    void fn_801C3AFC(Vector3 *result, const SonicteamUSA::System::Camera::CameraView *view,
+                     const Vector3 &direction, float dt);
     /* 0x801C3F44. */
     void fn_801C3F44(float dt);
     /* 0x801C4070. */

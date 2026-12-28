@@ -609,19 +609,19 @@ void Coaster::OnPathCallback(CameraUpdateEventArgs &args) {
         matrix.RotateY(DegreesToRadians(180.0f));
     }
 
-    Vector3 start(0.0f, s_stage->field_0x4, 0.0f);
-    start += Vector3(0.0f, s_stage->field_0x18, s_stage->field_0x1C);
+    Vector3 eye(0.0f, s_stage->field_0x4, 0.0f);
+    eye += Vector3(0.0f, s_stage->field_0x18, s_stage->field_0x1C);
 
-    start = matrix * start + m_charInfo->m_position;
+    eye = matrix * eye + m_charInfo->m_position;
 
-    Vector3 end(0.0f, s_stage->field_0x4, 0.0f);
-    end.y += s_stage->field_0x20;
-    end = matrix * end + m_charInfo->m_position;
-    m_follower.get()->m_points.SetPoints(start, end);
+    Vector3 look(0.0f, s_stage->field_0x4, 0.0f);
+    look.y += s_stage->field_0x20;
+    look = matrix * look + m_charInfo->m_position;
+    m_follower.get()->m_view.SetPoints(eye, look);
 
     Vector3 up(0.0f, 1.0f, 0.0f);
     up = matrix * up;
-    m_follower.get()->m_points.SetUp(up);
+    m_follower.get()->m_view.SetUp(up);
 }
 
 void Coaster::SendCommand(boost::shared_ptr<CharInfo> hit) {

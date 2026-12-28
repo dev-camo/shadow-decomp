@@ -14,17 +14,17 @@
 using SonicteamUSA::System::Camera::CameraManager;
 
 /* Matching workaround: stands in for a function that the linker removed. A copy of an inline
- * function stands behind the first function that calls it; those of the camera manager's GetEnd and
- * GetStart (USA (GUPE8P) 0x800101F8 and 0x80010244) stand behind fn_80010010, but no function of
+ * function stands behind the first function that calls it; those of the camera manager's GetLook
+ * and GetEye (USA (GUPE8P) 0x800101F8 and 0x80010244) stand behind fn_80010010, but no function of
  * this file calls them. That the function was in this file, and not at the start of the next one,
- * follows from the North American Xbox release: there the copies of GetEnd (0x23C60) and
+ * follows from the North American Xbox release: there the copies of GetLook (0x23C60) and
  * GetViewAngles (0x23C90) stand between fn_8000FBFC (0x23950) and fn_80010010 (0x23CC0), which do
- * not call them either. So it also read the view angles. The PS2 release (SLUS-21261) has GetEnd's
+ * not call them either. So it also read the view angles. The PS2 release (SLUS-21261) has GetLook's
  * copy behind fn_80010010 as well (0x3CB380). What the function did with the values is not known.
  * Revisit if a build that keeps it turns up. */
-void UnkDeadStripped_800101F8(Vector3 *start, Vector3 *end) {
-    *start = CameraManager::Instance()->GetStart(0);
-    *end = CameraManager::Instance()->GetEnd(0);
+void UnkDeadStripped_800101F8(Vector3 *eye, Vector3 *look) {
+    *eye = CameraManager::Instance()->GetEye(0);
+    *look = CameraManager::Instance()->GetLook(0);
 }
 
 extern "C" {
@@ -34,8 +34,8 @@ void fn_80010010(const UnkCameraMotion_80012510 *motion, float time, const Vecto
         return;
     }
 
-    Vector3 start(0.0f, 0.0f, -1.0f);
-    Vector3 end(0.0f, 0.0f, 0.0f);
+    Vector3 eye(0.0f, 0.0f, -1.0f);
+    Vector3 look(0.0f, 0.0f, 0.0f);
     UnkCameraMotionSample_8000F9E8 sample;
     Vector3 origin;
     if (offset != NULL) {
@@ -46,24 +46,24 @@ void fn_80010010(const UnkCameraMotion_80012510 *motion, float time, const Vecto
 
     fn_8000F9E8(&sample, motion, time);
     if (sample.m_flags & 0x1) {
-        start.x = sample.m_start.x + origin.x;
+        eye.x = sample.m_eye.x + origin.x;
     }
     if (sample.m_flags & 0x2) {
-        start.y = sample.m_start.y + origin.y;
+        eye.y = sample.m_eye.y + origin.y;
     }
     if (sample.m_flags & 0x4) {
-        start.z = sample.m_start.z + origin.z;
+        eye.z = sample.m_eye.z + origin.z;
     }
     if (sample.m_flags & 0x8) {
-        end.x = sample.m_end.x + origin.x;
+        look.x = sample.m_look.x + origin.x;
     }
     if (sample.m_flags & 0x10) {
-        end.y = sample.m_end.y + origin.y;
+        look.y = sample.m_look.y + origin.y;
     }
     if (sample.m_flags & 0x20) {
-        end.z = sample.m_end.z + origin.z;
+        look.z = sample.m_look.z + origin.z;
     }
-    CameraManager::Instance()->SetPoints(start, end, 0);
+    CameraManager::Instance()->SetPoints(eye, look, 0);
     if (sample.m_flags & 0x40) {
         CameraManager::Instance()->SetRoll(sample.field_0x18 * g_pi / 32768.0f, 0);
     }
@@ -83,29 +83,29 @@ void fn_8000FBFC(boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> mod
         return;
     }
 
-    Vector3 start(0.0f, 0.0f, -1.0f);
-    Vector3 end(0.0f, 0.0f, 0.0f);
+    Vector3 eye(0.0f, 0.0f, -1.0f);
+    Vector3 look(0.0f, 0.0f, 0.0f);
     UnkCameraMotionSample_8000F9E8 sample;
     float roll = 0.0f;
 
     fn_8000F9E8(&sample, motion, time);
     if (sample.m_flags & 0x1) {
-        start.x = sample.m_start.x;
+        eye.x = sample.m_eye.x;
     }
     if (sample.m_flags & 0x2) {
-        start.y = sample.m_start.y;
+        eye.y = sample.m_eye.y;
     }
     if (sample.m_flags & 0x4) {
-        start.z = sample.m_start.z;
+        eye.z = sample.m_eye.z;
     }
     if (sample.m_flags & 0x8) {
-        end.x = sample.m_end.x;
+        look.x = sample.m_look.x;
     }
     if (sample.m_flags & 0x10) {
-        end.y = sample.m_end.y;
+        look.y = sample.m_look.y;
     }
     if (sample.m_flags & 0x20) {
-        end.z = sample.m_end.z;
+        look.z = sample.m_look.z;
     }
     if (sample.m_flags & 0x40) {
         roll = sample.field_0x18 * g_pi / 32768.0f;
@@ -117,14 +117,14 @@ void fn_8000FBFC(boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> mod
     Vector3 up(0.0f, 1.0f, 0.0f);
     Vector3 direction;
     Angle3 angles;
-    start = *matrix * start;
-    end = *matrix * end;
+    eye = *matrix * eye;
+    look = *matrix * look;
     if (roll != 0.0f) {
         up.x = -std::sin(roll);
         up.y = std::cos(roll);
     }
 
-    direction = end - start;
+    direction = look - eye;
     if (direction.y != 0.0f) {
         direction.Normalize();
         /* Tilts the up vector by the direction's pitch. */
@@ -137,7 +137,7 @@ void fn_8000FBFC(boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> mod
     }
     up = matrix->TransformDirection(up);
     angles = ForwardUpToRotationZXY(direction, up);
-    mode->SetPoints(start, end);
+    mode->SetPoints(eye, look);
     mode->SetAngles(angles);
 }
 
@@ -149,32 +149,32 @@ void fn_8000F9E8(UnkCameraMotionSample_8000F9E8 *sample, const UnkCameraMotion_8
     for (s32 i = 0; i < motion->field_0xC; i++, track++) {
         switch (track->field_0x0 & ~0xFF) {
         case 0x100:
-            if (fn_80011A34(&sample->m_start.x, track, time)) {
+            if (fn_80011A34(&sample->m_eye.x, track, time)) {
                 sample->m_flags |= 0x1;
             }
             break;
         case 0x200:
-            if (fn_80011A34(&sample->m_start.y, track, time)) {
+            if (fn_80011A34(&sample->m_eye.y, track, time)) {
                 sample->m_flags |= 0x2;
             }
             break;
         case 0x400:
-            if (fn_80011A34(&sample->m_start.z, track, time)) {
+            if (fn_80011A34(&sample->m_eye.z, track, time)) {
                 sample->m_flags |= 0x4;
             }
             break;
         case 0x40000:
-            if (fn_80011A34(&sample->m_end.x, track, time)) {
+            if (fn_80011A34(&sample->m_look.x, track, time)) {
                 sample->m_flags |= 0x8;
             }
             break;
         case 0x80000:
-            if (fn_80011A34(&sample->m_end.y, track, time)) {
+            if (fn_80011A34(&sample->m_look.y, track, time)) {
                 sample->m_flags |= 0x10;
             }
             break;
         case 0x100000:
-            if (fn_80011A34(&sample->m_end.z, track, time)) {
+            if (fn_80011A34(&sample->m_look.z, track, time)) {
                 sample->m_flags |= 0x20;
             }
             break;

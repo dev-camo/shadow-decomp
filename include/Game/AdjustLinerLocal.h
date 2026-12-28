@@ -22,17 +22,17 @@ class AdjustLinerLocal : public SonicteamUSA::System::Camera::CameraAdjust {
     /* Returns 2 (0x801CF750). */
     virtual int UnkSlot0();
     /* 0x801CF9C4. */
-    virtual void UnkSlot1(const SonicteamUSA::System::Camera::CameraView *points,
+    virtual void UnkSlot1(const SonicteamUSA::System::Camera::CameraView *view,
                           SonicteamUSA::System::Camera::CameraMode *mode);
     /* 0x801CF7A0. */
     virtual void UnkSlot2(SonicteamUSA::System::Camera::CameraMode *mode, float arg1);
     /* 0x801CFA94. */
     virtual ~AdjustLinerLocal();
 
-    /* UnkSlot1 stores the start point of the record at 0x30 minus the vector at 0x40 of the part at
-     * 0xF8 of the mode's camera unit. */
+    /* UnkSlot1 stores the eye of the record at 0x30 minus the vector at 0x40 of the part at 0xF8 of
+     * the mode's camera unit. */
     /* 0xB0 */ Vector3 field_0xB0;
-    /* UnkSlot1 stores the end point of the record at 0x30 minus its start point, normalised with
+    /* UnkSlot1 stores the look point of the record at 0x30 minus its eye, normalised with
      * Vector3::Normalize, and the length before normalisation in field_0xC8. */
     /* 0xBC */ Vector3 field_0xBC;
     /* 0xC8 */ float field_0xC8;

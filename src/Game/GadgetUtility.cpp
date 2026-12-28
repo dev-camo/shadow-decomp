@@ -167,18 +167,15 @@ extern "C" bool fn_80169CD0(void) {
 extern "C" bool fn_80169BE4(const Vector3 *position, float squaredDistance) {
     if (g_gameState.currentStage.isTwoPlayer) {
         bool outOfRange = true;
-        if ((CameraManager::Instance()->GetStart(0) - *position).LengthSquared() <
-            squaredDistance) {
+        if ((CameraManager::Instance()->GetEye(0) - *position).LengthSquared() < squaredDistance) {
             outOfRange = false;
         }
-        if ((CameraManager::Instance()->GetStart(1) - *position).LengthSquared() <
-            squaredDistance) {
+        if ((CameraManager::Instance()->GetEye(1) - *position).LengthSquared() < squaredDistance) {
             outOfRange = false;
         }
         return outOfRange;
     }
-    return !((CameraManager::Instance()->GetStart(0) - *position).LengthSquared() <
-             squaredDistance);
+    return !((CameraManager::Instance()->GetEye(0) - *position).LengthSquared() < squaredDistance);
 }
 
 extern "C" boost::weak_ptr<Vibration::RequestHandle>

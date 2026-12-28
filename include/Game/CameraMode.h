@@ -34,7 +34,7 @@ class CameraMode {
   public:
     /* The constructor (0x8000E9BC) constructs this record first and the destructor (0x8000E954)
      * destroys it last (name inferred). */
-    /* 0x00 */ CameraView m_points;
+    /* 0x00 */ CameraView m_view;
     /* The constructor copies its parameter block argument into this member when the argument is
      * not null (name inferred). */
     /* 0x34 */ CameraModeParam m_params;
@@ -80,11 +80,11 @@ class CameraMode {
     /* Calls UnkSlot1 with its arguments (placeholder name). */
     void fn_8000E928(CameraRequest *entry, float arg1);
 
-    /* Set parts of the view through the function of the same name of m_points (names inferred).
-     * SetStart, SetEnd, SetRoll and SetViewAngles call an inline function of the view, so this
+    /* Set parts of the view through the function of the same name of m_view (names inferred).
+     * SetEye, SetLook, SetRoll and SetViewAngles call an inline function of the view, so this
      * compiler does not expand them. The game has their copies behind the camera manager's
-     * functions of the same names, of which the linker removed all but SetRoll: SetEnd at USA
-     * (GUPE8P) 0x8000DB50, SetStart at 0x8000DB78, SetRoll at 0x8000DAB0, SetViewAngles at
+     * functions of the same names, of which the linker removed all but SetRoll: SetLook at USA
+     * (GUPE8P) 0x8000DB50, SetEye at 0x8000DB78, SetRoll at 0x8000DAB0, SetViewAngles at
      * 0x8000D968.
      *
      * Matching workaround: SetPoints, SetAngles and SetViewAngle are inferred inline functions, of
@@ -93,26 +93,26 @@ class CameraMode {
      * does not expand the calls in the object expression and the arguments of an inline call that
      * is a whole statement. A direct call of the view's function expands operator->. Revisit if a
      * build with a copy turns up. */
-    void SetPoints(const Vector3 &start, const Vector3 &end) {
-        m_points.SetPoints(start, end);
+    void SetPoints(const Vector3 &eye, const Vector3 &look) {
+        m_view.SetPoints(eye, look);
     }
-    void SetStart(const Vector3 &start) {
-        m_points.SetStart(start);
+    void SetEye(const Vector3 &eye) {
+        m_view.SetEye(eye);
     }
-    void SetEnd(const Vector3 &end) {
-        m_points.SetEnd(end);
+    void SetLook(const Vector3 &look) {
+        m_view.SetLook(look);
     }
     void SetAngles(const Angle3 &angles) {
-        m_points.SetAngles(angles);
+        m_view.SetAngles(angles);
     }
     void SetRoll(float roll) {
-        m_points.SetRoll(roll);
+        m_view.SetRoll(roll);
     }
     void SetViewAngle(float angle) {
-        m_points.SetViewAngle(angle);
+        m_view.SetViewAngle(angle);
     }
     void SetViewAngles(const ViewAngles &angles) {
-        m_points.SetViewAngles(angles);
+        m_view.SetViewAngles(angles);
     }
     u32 GetFieldA0() const {
         return field_0xA0;

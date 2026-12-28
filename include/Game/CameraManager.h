@@ -62,16 +62,16 @@ class CameraManager
     void StopShake(int index);
 
     /* Each calls the function of the same name of the unit's camera mode, if it has one.
-     * fn_80010010 calls SetPoints, SetRoll and SetViewAngle; the linker removed the other four.
-     * The E3 2005 prototype (G9SJ8P), where the functions have no index, still has SetStart at
+     * fn_80010010 calls SetPoints, SetRoll and SetViewAngle; the linker removed the other four. The
+     * E3 2005 prototype (G9SJ8P), where the functions have no index, still has SetEye at
      * 0x8001CE60, SetAngles at 0x8001CAC4 and SetViewAngles at 0x8001C858, among the others in the
-     * order given here. SetEnd is inferred from the copies of the camera mode's functions, which
-     * each follow the first function that calls them: those of SetEnd and SetStart stand behind
+     * order given here. SetLook is inferred from the copies of the camera mode's functions, which
+     * each follow the first function that calls them: those of SetLook and SetEye stand behind
      * SetPoints (USA (GUPE8P) 0x8000DB50 and 0x8000DB78) and that of SetViewAngles in front of
      * SetViewAngle (0x8000D968), where the removed functions were. */
-    void SetStart(const Vector3 &start, int index);
-    void SetEnd(const Vector3 &end, int index);
-    void SetPoints(const Vector3 &start, const Vector3 &end, int index);
+    void SetEye(const Vector3 &eye, int index);
+    void SetLook(const Vector3 &look, int index);
+    void SetPoints(const Vector3 &eye, const Vector3 &look, int index);
     void SetRoll(float roll, int index);
     void SetAngles(const Angle3 &angles, int index);
     void SetViewAngle(float angle, int index);
@@ -86,12 +86,12 @@ class CameraManager
         return GetUnit(index)->m_view;
     }
 
-    const Vector3 &GetStart(int index) {
-        return GetUnit(index)->m_view.GetStart();
+    const Vector3 &GetEye(int index) {
+        return GetUnit(index)->m_view.GetEye();
     }
 
-    const Vector3 &GetEnd(int index) {
-        return GetUnit(index)->m_view.GetEnd();
+    const Vector3 &GetLook(int index) {
+        return GetUnit(index)->m_view.GetLook();
     }
 
     const ViewAngles &GetViewAngles(int index) {

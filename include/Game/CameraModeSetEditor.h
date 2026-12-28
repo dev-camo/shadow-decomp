@@ -8,9 +8,9 @@
 namespace PJSCamera {
 
 /* PJSCamera::CameraModeSetEditor (class name from RTTI): a camera mode that turns and moves with
- * the floats and bits of the first element of fn_80051734's object and looks at its end point
- * from a distance. Create allocates 0xC0 bytes. The virtual functions are declared in the order
- * of its vtable (0x8053C1A0). */
+ * the floats and bits of the first element of fn_80051734's object and looks at its look point from
+ * a distance. Create allocates 0xC0 bytes. The virtual functions are declared in the order of its
+ * vtable (0x8053C1A0). */
 class CameraModeSetEditor : public PJSCameraMode {
   public:
     /* 0x801C6004. */
@@ -30,16 +30,16 @@ class CameraModeSetEditor : public PJSCameraMode {
     /* 0x801C5FAC. */
     virtual ~CameraModeSetEditor();
 
-    /* The angles in radians that UnkSlot1 rotates the offset of the start point by: x about the
-     * x axis, then y about the y axis (z is only cleared). */
+    /* The angles in radians that UnkSlot1 rotates the offset of the eye by: x about the x axis,
+     * then y about the y axis (z is only cleared). */
     /* 0xAC */ Angle3 field_0xAC;
-    /* The factor of UnkSlot1's movement of the end point's x and z (10 after construction); its
+    /* The factor of UnkSlot1's movement of the look point's x and z (10 after construction); its
      * movement of the y uses the constant -10 instead. */
     /* 0xB8 */ float field_0xB8;
-    /* The z of the start point's offset from the end point before the offset is rotated by
-     * field_0xAC.x and then field_0xAC.y (100 after construction). UnkSlot1 adds twice field_0x14
-     * of the first element of fn_80051734's object to it with no clamp (USA (GUPE8P)
-     * 0x801C5EEC-0x801C5EF4), so nothing keeps it positive. */
+    /* The z of the eye's offset from the look point before the offset is rotated by field_0xAC.x
+     * and then field_0xAC.y (100 after construction). UnkSlot1 adds twice field_0x14 of the first
+     * element of fn_80051734's object to it with no clamp (USA (GUPE8P) 0x801C5EEC-0x801C5EF4), so
+     * nothing keeps it positive. */
     /* 0xBC */ float field_0xBC;
 };
 CHECK_OFFSETOF(CameraModeSetEditor, field_0xAC, 0xAC);

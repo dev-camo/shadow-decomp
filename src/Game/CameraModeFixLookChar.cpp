@@ -21,30 +21,30 @@ using SonicteamUSA::System::Camera::CameraModeParam;
 CameraModeFixLookChar::CameraModeFixLookChar(const CameraModeParam *params, int arg1)
     : PJSCameraMode(params, arg1), m_behindOffset(60.0f), m_headOffset(0.0f),
       m_offset(g_zeroVector) {
-    m_points = fn_8000B3B4(m_params);
+    m_view = fn_8000B3B4(m_params);
     m_behindOffset = m_params.m_float[0];
     m_headOffset = m_params.m_float[1];
 }
 
 CameraModeFixLookChar::~CameraModeFixLookChar() {}
 
-/* Does nothing unless m_target locks to a non-null character info. Then the end point is that
+/* Does nothing unless m_target locks to a non-null character info. Then the look point is that
  * character info's position plus m_offset rotated by its rotation (RotateVector, in its rotate
- * order), and is set with the current start point. Then, only when the character info that
+ * order), and is set with the current eye. Then, only when the character info that
  * PlayerManager::GetPlayerByUser returns for the word at 0xA0 locks to a non-null pointer: the
- * target point is that character info's position with m_headOffset added to its y; the start point
- * is the target point moved m_behindOffset further along the direction from the end point to the
- * target point (the scale divides by the distance between them with no check for 0), and is set
- * with the end point; and the collision process, when the shared pointer to it is not null, is run
- * with the target point and the second character info's position. */
+ * target point is that character info's position with m_headOffset added to its y; the eye is the
+ * target point moved m_behindOffset further along the direction from the look point to the target
+ * point (the scale divides by the distance between them with no check for 0), and is set with the
+ * look point; and the collision process, when the shared pointer to it is not null, is run with the
+ * target point and the second character info's position. */
 void CameraModeFixLookChar::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, float) {
     boost::shared_ptr<CharInfo> owner(m_target.lock());
 
     if (owner) {
-        Vector3 end(owner->m_position +
-                    RotateVector(m_offset, &owner->m_rotation, owner->m_rotateOrder));
+        Vector3 look(owner->m_position +
+                     RotateVector(m_offset, &owner->m_rotation, owner->m_rotateOrder));
 
-        m_points.SetEnd(end);
+        m_view.SetLook(look);
 
         boost::shared_ptr<CharInfo> character(
             PlayerManager::Instance()->GetPlayerByUser(field_0xA0).lock());
@@ -54,13 +54,13 @@ void CameraModeFixLookChar::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest
             Vector3 target(character->m_position);
 
             target.y += m_headOffset;
-            offset = target - end;
+            offset = target - look;
 
             float distance = offset.Length();
 
             offset *= (distance + m_behindOffset) / distance;
 
-            SetPoints(offset + end, m_points.m_end);
+            SetPoints(offset + look, m_view.m_look);
 
             if (m_process) {
                 m_process->UnkSlot1(this, &target, &character->m_position);

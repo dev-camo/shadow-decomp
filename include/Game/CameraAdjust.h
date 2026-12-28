@@ -33,10 +33,10 @@ class CameraAdjust {
     /* 0x8000B158. */
     CameraAdjust(const CameraAdjustParam &params);
 
-    /* Starts an adjustment towards points: copies them into both views, resets the elapsed time,
-     * sets the state and both phases to 1 (a phase whose duration in m_params is near zero or not
-     * positive starts at 2) and calls UnkSlot1 (behaviour from its body; placeholder name). */
-    void fn_8000AF74(const CameraView *points, CameraMode *mode);
+    /* Starts an adjustment from view to the mode's: copies it into both views, resets the elapsed
+     * time, sets the state and both phases to 1 (a phase whose duration in m_params is near zero or
+     * not positive starts at 2) and calls UnkSlot1 (behaviour from its body; placeholder name). */
+    void fn_8000AF74(const CameraView *view, CameraMode *mode);
     /* Advances the adjustment by delta and returns the view to use: the mode's own view unless the
      * state is 1, otherwise the adjusted view at 0x64, which takes over the mode's points and roll
      * once the first phase has reached 2 and its view angles once the second one has (behaviour
@@ -78,7 +78,7 @@ class CameraAdjust {
     /* The PJSCamera adjusters return the id that PJSCameraFactory registers them with (1-4). */
     virtual int UnkSlot0() = 0;
     /* fn_8000AF74 calls this with the view it was given and a camera mode. */
-    virtual void UnkSlot1(const CameraView *points, CameraMode *mode) = 0;
+    virtual void UnkSlot1(const CameraView *view, CameraMode *mode) = 0;
     /* fn_8000ADD0 calls this with its camera mode and float arguments. */
     virtual void UnkSlot2(CameraMode *mode, float arg1) = 0;
     /* Return arg0 divided by arg1 (0x8000ADC8, 0x8000ADC0). fn_8000ADD0 passes m_currentSec and the

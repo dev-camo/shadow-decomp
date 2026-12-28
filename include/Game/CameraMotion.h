@@ -16,18 +16,18 @@ class CameraMode;
 } // namespace System
 } // namespace SonicteamUSA
 
-/* The values of a camera motion at one time (placeholder name): fn_8000F9E8 sets a value's bit
- * of the flags when its track's reader returns nonzero. The constructor initialises nothing, so
- * only the flags are always written. The start and end points are the camera's points, and the
- * two angles are in units of a half turn per 0x8000 (their use in fn_8000FBFC and fn_80010010). */
+/* The values of a camera motion at one time (placeholder name): fn_8000F9E8 sets a value's bit of
+ * the flags when its track's reader returns nonzero. The constructor initialises nothing, so only
+ * the flags are always written. The eye and look points are the camera's points, and the two angles
+ * are in units of a half turn per 0x8000 (their use in fn_8000FBFC and fn_80010010). */
 struct UnkCameraMotionSample_8000F9E8 {
     /* Does nothing; called out of line (0x8001000C). */
     UnkCameraMotionSample_8000F9E8();
 
-    /* 0x00 */ Vector3 m_start; /* flags 0x1, 0x2 and 0x4 */
-    /* 0x0C */ Vector3 m_end;   /* flags 0x8, 0x10 and 0x20 */
-    /* 0x18 */ s32 field_0x18;  /* flag 0x40 */
-    /* 0x1C */ s32 field_0x1C;  /* flag 0x80: the view angle */
+    /* 0x00 */ Vector3 m_eye;  /* flags 0x1, 0x2 and 0x4 */
+    /* 0x0C */ Vector3 m_look; /* flags 0x8, 0x10 and 0x20 */
+    /* 0x18 */ s32 field_0x18; /* flag 0x40 */
+    /* 0x1C */ s32 field_0x1C; /* flag 0x80: the view angle */
     /* 0x20 */ u32 m_flags;
 };
 CHECK_SIZEOF(UnkCameraMotionSample_8000F9E8, 0x24);
@@ -61,17 +61,17 @@ void fn_8000F8B4(UnkCameraChunk_8000F8B4 *chunk);
  * motion must hold valid tracks with supported encodings for the values to be set. */
 void fn_8000F9E8(UnkCameraMotionSample_8000F9E8 *sample, const UnkCameraMotion_80012510 *motion,
                  float time);
-/* Applies the camera motion at time, transformed by matrix, to the camera mode (behaviour
- * inferred; the by-value pointer and the const qualifiers are inferred). motion must not be null;
- * it is skipped unless the low halfword of its flags is 2, and on that path mode and matrix must
- * be live. Values without a flag keep their defaults before the matrix is applied: start
- * (0, 0, -1), end (0, 0, 0). */
+/* Applies the camera motion at time, transformed by matrix, to the camera mode (behaviour inferred;
+ * the by-value pointer and the const qualifiers are inferred). motion must not be null; it is
+ * skipped unless the low halfword of its flags is 2, and on that path mode and matrix must be live.
+ * Values without a flag keep their defaults before the matrix is applied: eye (0, 0, -1), look
+ * point (0, 0, 0). */
 void fn_8000FBFC(boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> mode,
                  const UnkCameraMotion_80012510 *motion, const Matrix34 *matrix, float time);
-/* Applies the camera motion at time to the mode of camera unit 0 (behaviour from its body).
- * motion must not be null; it is skipped unless the low halfword of its flags is 2. offset, when
- * not null, is added only to the coordinates whose flags are set: the others keep their defaults,
- * start (0, 0, -1) and end (0, 0, 0), so a missing start z stays -1 whatever the offset. */
+/* Applies the camera motion at time to the mode of camera unit 0 (behaviour from its body). motion
+ * must not be null; it is skipped unless the low halfword of its flags is 2. offset, when not null,
+ * is added only to the coordinates whose flags are set: the others keep their defaults, eye
+ * (0, 0, -1) and look point (0, 0, 0), so a missing z of the eye stays -1 whatever the offset. */
 void fn_80010010(const UnkCameraMotion_80012510 *motion, float time, const Vector3 *offset);
 }
 

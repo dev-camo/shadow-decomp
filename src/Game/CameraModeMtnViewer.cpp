@@ -69,18 +69,18 @@ namespace Camera {
 /* Moves the two points with the values of element 0 of the array of the one PadManager (behaviour
  * from the body; what the element's bits and floats stand for is not established). Does nothing
  * when there is no element or when bit 0x4000 or bit 0x8000 of state.held is set. Otherwise, with
- * "offset" for the start point minus the end point:
+ * "offset" for the eye minus the look point:
  * - builds a matrix from the identity with three rotations in this order: about the y axis by the
  *   offset's yaw plus 2 degrees times substick.x, about the x axis by 2 degrees times substick.y,
- *   and about the y axis by minus the yaw; sets the start point to the end point plus the offset
+ *   and about the y axis by minus the yaw; sets the eye to the look point plus the offset
  *   transformed by that matrix;
  * - adds to both points the vector (stick.x, 0, stick.y), transformed by the rotation about the y
  *   axis by the new offset's yaw and scaled by a 25th of the new offset's length;
  * - adds half that scale to the y of both points when bit 0x40 is set and subtracts it when bit
  *   0x80 is set;
  * - takes a factor of 1, plus 0.03 when bit 0x1000 is set, minus 0.03 when bit 0x2000 is set, and,
- *   when the offset is longer than 0.1 or the factor is above 1, sets the start point to the end
- *   point plus the offset times the factor.
+ *   when the offset is longer than 0.1 or the factor is above 1, sets the eye to the look point
+ *   plus the offset times the factor.
  * It then stores both points in the mode. Each bit test compares the masked held word with the
  * mask, as the original does (rlwinm and cmplwi at 0x80008E70); testing the masked word alone gives
  * 216 instructions instead of 222 (measured). */
@@ -93,49 +93,49 @@ void CameraModeMtnViewer::UnkSlot1(CameraRequest *, float) {
     }
 
     Vector3 offset;
-    Vector3 start(m_points.m_start);
-    Vector3 end(m_points.m_end);
+    Vector3 eye(m_view.m_eye);
+    Vector3 look(m_view.m_look);
 
     {
         float turnY = element->state.substick.x;
         float turnX = element->state.substick.y;
         Matrix34 matrix(g_identityMatrix);
 
-        offset = start - end;
+        offset = eye - look;
 
         Angle3 angles;
         GetAngleXY(offset, &angles.x, &angles.y);
         matrix.RotateY(angles.y + DegreesToRadians(2.0f * turnY));
         matrix.RotateX(DegreesToRadians(2.0f * turnX));
         matrix.RotateY(-angles.y);
-        start = matrix * offset + end;
+        eye = matrix * offset + look;
     }
 
-    float scale = (start - end).Length() / 25.0f;
+    float scale = (eye - look).Length() / 25.0f;
 
     {
         float moveX = element->state.stick.x;
         float moveZ = element->state.stick.y;
         Matrix34 matrix(g_identityMatrix);
 
-        offset = start - end;
+        offset = eye - look;
 
         Angle3 angles;
         GetAngleXY(offset, &angles.x, &angles.y);
         matrix.RotateY(angles.y);
         offset = Vector3(moveX, 0.0f, moveZ);
         offset = matrix * offset;
-        start += offset * scale;
-        end += offset * scale;
+        eye += offset * scale;
+        look += offset * scale;
     }
 
     if ((element->state.held & 0x40) == 0x40) {
-        start.y += 0.5f * scale;
-        end.y += 0.5f * scale;
+        eye.y += 0.5f * scale;
+        look.y += 0.5f * scale;
     }
     if ((element->state.held & 0x80) == 0x80) {
-        start.y -= 0.5f * scale;
-        end.y -= 0.5f * scale;
+        eye.y -= 0.5f * scale;
+        look.y -= 0.5f * scale;
     }
 
     float factor = 1.0f;
@@ -146,21 +146,21 @@ void CameraModeMtnViewer::UnkSlot1(CameraRequest *, float) {
     if ((element->state.held & 0x2000) == 0x2000) {
         factor -= 0.03f;
     }
-    if ((start - end).Length() > 0.1f || factor > 1.0f) {
-        start = (start - end) * factor + end;
+    if ((eye - look).Length() > 0.1f || factor > 1.0f) {
+        eye = (eye - look) * factor + look;
     }
 
-    m_points.SetPoints(start, end);
+    m_view.SetPoints(eye, look);
 }
 
-/* Clears the roll and sets the points: the start to (0, 10, 20), then the end to the origin. Each
- * new point is constructed in the argument of SetStart and SetEnd, where the original calls the
+/* Clears the roll and puts the eye at (0, 10, 20) and then the look point at the origin. Each new
+ * point is constructed in the argument of SetEye and SetLook, where the original calls the
  * out-of-line copy of the vector's constructor (0x80008DD0, 0x80008DF4). */
 void CameraModeMtnViewer::UnkSlot2(CameraRequest *) {
-    m_points.SetRoll(0.0f);
+    m_view.SetRoll(0.0f);
 
-    m_points.SetStart(Vector3(0.0f, 10.0f, 20.0f));
-    m_points.SetEnd(Vector3(0.0f, 0.0f, 0.0f));
+    m_view.SetEye(Vector3(0.0f, 10.0f, 20.0f));
+    m_view.SetLook(Vector3(0.0f, 0.0f, 0.0f));
 }
 
 void CameraModeMtnViewer::UnkSlot3(CameraRequest *) {}

@@ -7,9 +7,9 @@
 
 namespace PJSCamera {
 
-/* PJSCamera::CameraModeTestPlayerNoRot (class name from RTTI): a camera mode that keeps its start
- * point at an offset from the position of the character info that PlayerManager::GetPlayerByUser
- * returns for the mode's word at 0xA0 and turns that offset with the floats of the first element of
+/* PJSCamera::CameraModeTestPlayerNoRot (class name from RTTI): a camera mode that keeps its eye at
+ * an offset from the position of the character info that PlayerManager::GetPlayerByUser returns for
+ * the mode's word at 0xA0 and turns that offset with the floats of the first element of
  * fn_80051734's object. Create allocates 0xB8 bytes. The virtual functions are declared in the
  * order of its vtable (0x8053C220). */
 class CameraModeTestPlayerNoRot : public PJSCameraMode {
@@ -33,9 +33,9 @@ class CameraModeTestPlayerNoRot : public PJSCameraMode {
     /* 0x801C6854. */
     virtual ~CameraModeTestPlayerNoRot();
 
-    /* The start point minus the position of the character info that UnkSlot1 or UnkSlot2 looks
-     * up, stored by each of them. The constructor does not initialise it, and UnkSlot1 reads it
-     * without checking that UnkSlot2 stored it, so the update assumes it was initialised. */
+    /* The eye minus the position of the character info that UnkSlot1 or UnkSlot2 looks up, stored
+     * by each of them. The constructor does not initialise it, and UnkSlot1 reads it without
+     * checking that UnkSlot2 stored it, so the update assumes it was initialised. */
     /* 0xAC */ Vector3 field_0xAC;
 };
 CHECK_OFFSETOF(CameraModeTestPlayerNoRot, field_0xAC, 0xAC);

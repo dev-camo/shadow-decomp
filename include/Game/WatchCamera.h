@@ -71,10 +71,10 @@ class Monitor {
     ~Monitor();
 
     /* When there is a model: places it at camera unit 0's matrix, moved 1.1 units from the camera's
-     * position towards the end point of its view (not moved when the two are too close to normalise
-     * their difference, which Vector3::Normalize then zeroes), with the x and y axes scaled by
-     * twice the x and y of the view window of CameraScreenManager's camera times 1.1 (the code of
-     * RainEffect's UpdateModelMatrix). dt is not used. */
+     * position towards the look point of its view (not moved when the two are too close to
+     * normalise their difference, which Vector3::Normalize then zeroes), with the x and y axes
+     * scaled by twice the x and y of the view window of CameraScreenManager's camera times 1.1 (the
+     * code of RainEffect's UpdateModelMatrix). dt is not used. */
     void Update(float dt);
     /* Hide and show the model when there is one. The gadget does the same with its own model when
      * its camera starts and stops. */
@@ -200,8 +200,8 @@ class SetWatchCamera : public Gadget {
     /* Passes the request to fn_801CEAD4, releases the camera mode when there is one and hides the
      * monitor and the sight when they exist. */
     void StopCamera();
-    /* The camera mode's callback: when there is a camera mode, sets its start point to the gadget's
-     * position and its end point to the look position. */
+    /* The camera mode's callback: when there is a camera mode, sets its eye to the gadget's
+     * position and its look point to the look position. */
     void OnCameraUpdate(CameraUpdateEventArgs &args);
     /* When the character info that PlayerManager::GetPlayer finds for g_player1Id still exists (its
      * weak pointer locks), copies its position to m_targetPosition and returns false when

@@ -20,8 +20,8 @@ CameraAdjust::CameraAdjust(const CameraAdjustParam &params)
 
 CameraAdjust::~CameraAdjust() {}
 
-void CameraAdjust::fn_8000AF74(const CameraView *points, CameraMode *mode) {
-    field_0x30 = field_0x64 = *points;
+void CameraAdjust::fn_8000AF74(const CameraView *view, CameraMode *mode) {
+    field_0x30 = field_0x64 = *view;
     m_currentSec = 0.0f;
     m_status = field_0xA4 = field_0xA8 = 1;
 
@@ -32,12 +32,12 @@ void CameraAdjust::fn_8000AF74(const CameraView *points, CameraMode *mode) {
         field_0xA8 = 2;
     }
 
-    UnkSlot1(points, mode);
+    UnkSlot1(view, mode);
 }
 
 CameraView *CameraAdjust::fn_8000ADD0(CameraMode *mode, float delta) {
     if (m_status != 1) {
-        return &mode->m_points;
+        return &mode->m_view;
     }
 
     int firstDone = 0;
@@ -56,8 +56,7 @@ CameraView *CameraAdjust::fn_8000ADD0(CameraMode *mode, float delta) {
             field_0xA4 = 2;
         }
     } else {
-        field_0x64.SetPoints(mode->m_points.m_start, mode->m_points.m_end,
-                             mode->m_points.GetRoll());
+        field_0x64.SetPoints(mode->m_view.m_eye, mode->m_view.m_look, mode->m_view.GetRoll());
     }
 
     if (field_0xA8 == 1) {
@@ -71,7 +70,7 @@ CameraView *CameraAdjust::fn_8000ADD0(CameraMode *mode, float delta) {
             field_0xA8 = 2;
         }
     } else {
-        field_0x64.SetViewAngles(mode->m_points.GetViewAngles());
+        field_0x64.SetViewAngles(mode->m_view.GetViewAngles());
     }
 
     if (field_0xA4 == 2 && field_0xA8 == 2) {
@@ -90,7 +89,7 @@ float CameraAdjust::UnkSlot4(float arg0, float arg1) {
 
 void CameraAdjust::fn_8000AD90(CameraMode *mode) {
     const ViewAngles &from = field_0x30.GetViewAngles();
-    const ViewAngles &to = mode->m_points.GetViewAngles();
+    const ViewAngles &to = mode->m_view.GetViewAngles();
     float x = from.x + m_aovRate * (to.x - from.x);
     float y = from.y + m_aovRate * (to.y - from.y);
     field_0x64.m_viewAngles.x = x;
@@ -99,7 +98,7 @@ void CameraAdjust::fn_8000AD90(CameraMode *mode) {
 
 void CameraAdjust::fn_8000ABA8(CameraMode *mode) {
     const Vector3 &from = field_0x30.m_up;
-    const Vector3 &to = mode->m_points.m_up;
+    const Vector3 &to = mode->m_view.m_up;
     if (IsNearEqual(from, to)) {
         return;
     }

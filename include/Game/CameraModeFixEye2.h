@@ -7,11 +7,11 @@
 
 namespace PJSCamera {
 
-/* The object that PJSCamera::CameraModeFixEye2 owns (placeholder name after its constructor at
- * USA (GUPE8P) 0x801C0F90; the original class is unknown): the two ends of the segment that the
- * mode moves its start point along and the clamped fraction of the last point on it. */
+/* The object that PJSCamera::CameraModeFixEye2 owns (placeholder name after its constructor at USA
+ * (GUPE8P) 0x801C0F90; the original class is unknown): the two ends of the segment that the mode
+ * moves its eye along and the clamped fraction of the last point on it. */
 struct UnkFixEye2Segment_801C0F90 {
-    /* 0x801C0F90: copies lbl_8056EE28 into both ends and clears the fraction. Its only caller is
+    /* 0x801C0F90: copies g_defaultEye into both ends and clears the fraction. Its only caller is
      * the mode's constructor. */
     UnkFixEye2Segment_801C0F90();
     /* Empty. Declared in the class (inferred): boost::checked_delete for this class is called out
@@ -29,10 +29,9 @@ struct UnkFixEye2Segment_801C0F90 {
 };
 CHECK_SIZEOF(UnkFixEye2Segment_801C0F90, 0x1C);
 
-/* PJSCamera::CameraModeFixEye2 (class name from RTTI): a camera mode that keeps its start point on
- * a segment and takes its end point from the target information of its camera unit. Create
- * allocates 0xB0 bytes. The virtual functions are declared in the order of its vtable
- * (0x8053BFB8). */
+/* PJSCamera::CameraModeFixEye2 (class name from RTTI): a camera mode that keeps its eye on a
+ * segment and takes its look point from the target information of its camera unit. Create allocates
+ * 0xB0 bytes. The virtual functions are declared in the order of its vtable (0x8053BFB8). */
 class CameraModeFixEye2 : public PJSCameraMode {
   public:
     /* 0x801C0E90. */

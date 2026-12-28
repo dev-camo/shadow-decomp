@@ -19,8 +19,8 @@ class CameraTargetInfo;
 
 /* The state of a unit at the end of its last update (name inferred): its view, the velocity of the
  * eye and the position of the target. PJSCamera::AdjustLinerLocal's UnkSlot1 subtracts the vector
- * at 0x40 from the adjuster's start point. The size follows from the unit, whose 0x144 bytes end
- * with this member. */
+ * at 0x40 from the adjuster's eye. The size follows from the unit, whose 0x144 bytes end with this
+ * member. */
 struct CameraSnapshot {
     /* Defined in Game/AdjustCosRot.cpp (USA (GUPE8P) 0x80359164 and 0x80359118); the destructor
      * destroys the view at 0x0. */
@@ -29,8 +29,7 @@ struct CameraSnapshot {
 
     /* The unit's view as of its last update (CameraManagerUnit::Update). */
     /* 0x00 */ CameraView field_0x0;
-    /* The start point's velocity at the last update (its change divided by dt; zero when dt is
-     * near 0). */
+    /* The eye's velocity at the last update (its change divided by dt; zero when dt is near 0). */
     /* 0x34 */ Vector3 field_0x34;
     /* The first vector of the unit's target information at the last update. */
     /* 0x40 */ Vector3 field_0x40;

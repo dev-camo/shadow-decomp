@@ -6,12 +6,15 @@
 #include "Game/Geometry.h"
 #include <cmath>
 
-using SonicteamUSA::System::Camera::ViewAngles;
+namespace SonicteamUSA {
+namespace System {
+namespace Camera {
 
-extern "C" {
+void GetViewWindow(Vector2 *window, const ViewAngles &angles) {
+    window->x = std::tan(0.5f * angles.x);
+    window->y = std::tan(0.5f * angles.y);
+}
 
-void fn_8000F860(Vector2 *tangents, const ViewAngles *angles) {
-    tangents->x = std::tan(0.5f * angles->x);
-    tangents->y = std::tan(0.5f * angles->y);
-}
-}
+} // namespace Camera
+} // namespace System
+} // namespace SonicteamUSA

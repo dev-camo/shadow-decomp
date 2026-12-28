@@ -17,7 +17,7 @@ class CameraModeStop : public CameraMode {
     virtual int UnkSlot0();
     /* Does nothing (0x800095B4). */
     virtual void UnkSlot1(CameraRequest *entry, float arg1);
-    /* Copies the points and the roll of the camera manager's first view into m_points
+    /* Copies the points and the roll of the camera manager's first view into m_view
      * (0x80009330). */
     virtual void UnkSlot2(CameraRequest *entry);
     /* Does nothing (0x8000932C). */

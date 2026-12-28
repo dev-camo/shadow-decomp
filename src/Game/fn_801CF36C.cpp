@@ -8,12 +8,16 @@
 
 using SonicteamUSA::System::Camera::CameraAdjustParam;
 using SonicteamUSA::System::Camera::CameraModeParam;
+using SonicteamUSA::System::Camera::g_defaultEye;
+using SonicteamUSA::System::Camera::g_defaultLook;
+using SonicteamUSA::System::Camera::g_defaultRoll;
+using SonicteamUSA::System::Camera::g_defaultViewAngles;
 
 const int g_unk805F5D18 = 10;
 int g_unk805E87D8 = 2;
 
 const CameraModeParam lbl_805812E4 =
-    CameraModeParam(lbl_8056EE28, lbl_8056EE34, g_unk805F1708, g_unk805EDFA8, 1);
+    CameraModeParam(g_defaultEye, g_defaultLook, g_defaultRoll, g_defaultViewAngles, 1);
 const CameraAdjustParam lbl_8058135C = CameraAdjustParam(0.2f);
 
 UnkModeHolder_801CF3C0::UnkModeHolder_801CF3C0(int arg) {

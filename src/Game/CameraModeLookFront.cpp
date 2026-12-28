@@ -100,10 +100,10 @@ void UnkLookFrontState_801C557C::fn_801C5330(const Vector3 *target, float maxYaw
 }
 
 /* When the length of the player's velocity is above s_minTurnSpeed, turns field_0x18 towards it by
- * at most arg2 times field_0xC and field_0x10 degrees (fn_801C5330). It then sets the mode's end
- * point to the player's position plus field_0x18 times field_0x0, and its start point to the raised
- * point (the player's position plus PlayerBase::GetUp's vector, normalised, times field_0x8) moved
- * by field_0x4 away from the end point. */
+ * at most arg2 times field_0xC and field_0x10 degrees (fn_801C5330). It then sets the mode's look
+ * point to the player's position plus field_0x18 times field_0x0, and its eye to the raised point
+ * (the player's position plus PlayerBase::GetUp's vector, normalised, times field_0x8) moved by
+ * field_0x4 away from the look point. */
 void UnkLookFrontState_801C557C::fn_801C51D4(CameraModeLookFront *mode,
                                              boost::shared_ptr<Player::Player> player, float arg2) {
     if (player->m_velocity.Length() > s_minTurnSpeed) {
@@ -115,21 +115,21 @@ void UnkLookFrontState_801C557C::fn_801C51D4(CameraModeLookFront *mode,
 
     ahead *= field_0x0;
 
-    Vector3 end = ahead + player->m_position;
+    Vector3 look = ahead + player->m_position;
     Vector3 raised = player->GetUp();
 
     raised.Normalize();
     raised *= field_0x8;
     raised += player->m_position;
 
-    Vector3 back = raised - end;
+    Vector3 back = raised - look;
 
     back.Normalize();
     back *= field_0x4;
 
-    const Vector3 &start = back + raised;
+    const Vector3 &eye = back + raised;
 
-    mode->m_points.SetPoints(start, end);
+    mode->m_view.SetPoints(eye, look);
 }
 
 /* When params is not null, copies its pair at 0x1C into the mode's view angles and the first six of
@@ -137,7 +137,7 @@ void UnkLookFrontState_801C557C::fn_801C51D4(CameraModeLookFront *mode,
 CameraModeLookFront::CameraModeLookFront(const CameraModeParam *params, int arg1)
     : PJSCameraMode(params, arg1), field_0xAC(new UnkLookFrontState_801C557C) {
     if (params != NULL) {
-        m_points.SetViewAngles(params->GetViewAngles());
+        m_view.SetViewAngles(params->GetViewAngles());
         field_0xAC->field_0x0 = params->m_float[0];
         field_0xAC->field_0x4 = params->m_float[1];
         field_0xAC->field_0x8 = params->m_float[2];

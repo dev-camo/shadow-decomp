@@ -15,12 +15,17 @@ using SonicteamUSA::System::Camera::CameraAdjustParam;
 using SonicteamUSA::System::Camera::CameraModeParam;
 using SonicteamUSA::System::Camera::CameraView;
 using SonicteamUSA::System::Camera::CameraViewParam;
+using SonicteamUSA::System::Camera::g_defaultEye;
+using SonicteamUSA::System::Camera::g_defaultLook;
+using SonicteamUSA::System::Camera::g_defaultRoll;
+using SonicteamUSA::System::Camera::g_defaultViewAngles;
 using SonicteamUSA::System::Camera::ViewAngles;
 
 CameraViewParam::CameraViewParam()
-    : m_eyeX(lbl_8056EE28.x), m_eyeY(lbl_8056EE28.y), m_eyeZ(lbl_8056EE28.z),
-      m_lookX(lbl_8056EE34.x), m_lookY(lbl_8056EE34.y), m_lookZ(lbl_8056EE34.z),
-      field_0x18(g_unk805F1708), field_0x1C(g_unk805EDFA8.x), field_0x20(g_unk805EDFA8.y) {}
+    : m_eyeX(g_defaultEye.x), m_eyeY(g_defaultEye.y), m_eyeZ(g_defaultEye.z),
+      m_lookX(g_defaultLook.x), m_lookY(g_defaultLook.y), m_lookZ(g_defaultLook.z),
+      field_0x18(g_defaultRoll), field_0x1C(g_defaultViewAngles.x),
+      field_0x20(g_defaultViewAngles.y) {}
 
 CameraViewParam::CameraViewParam(const Vector3 &eye, const Vector3 &look, float value,
                                  const ViewAngles &pair)

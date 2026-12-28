@@ -35,6 +35,7 @@ using SonicteamUSA::System::Camera::CameraMode;
 using SonicteamUSA::System::Camera::CameraModeParam;
 using SonicteamUSA::System::Camera::CameraScreenManager;
 using SonicteamUSA::System::Camera::CameraView;
+using SonicteamUSA::System::Camera::ProjectPosition;
 using SonicteamUSA::System::Camera::ViewAngles;
 using SonicteamUSA::System::Collision::CollisionResult;
 using SonicteamUSA::System::Collision::CollisionResultList;
@@ -157,18 +158,18 @@ float fn_801C47F4(float delta, float value, float low, float high, float speed) 
     return ratio;
 }
 
-/* Whether position, projected for points with the scale of screen (fn_8000F57C), lies beyond the
+/* Whether position, projected for view with the scale of screen (ProjectPosition), lies beyond the
  * camera's near plane and within limit in x and y by magnitude (behaviour from its body). screen
  * comes from fn_80271D8C and may be -1 (split mode 0's missing second screen), for which
  * fn_80272DB0 gives the full-screen scale. */
-bool fn_801C4758(const CameraView *points, const Vector3 *position, const Vector2 *limit,
+bool fn_801C4758(const CameraView *view, const Vector3 *position, const Vector2 *limit,
                  int screen) {
-    Vector3 view(fn_8000F57C(points, position, screen));
+    Vector3 projected(ProjectPosition(*view, *position, screen));
 
     RwCamera *camera = CameraScreenManager::Instance()->field_0x0;
 
-    if (-view.z > camera->nearPlane && std::fabs(view.x) < limit->x &&
-        std::fabs(view.y) < limit->y) {
+    if (-projected.z > camera->nearPlane && std::fabs(projected.x) < limit->x &&
+        std::fabs(projected.y) < limit->y) {
         return true;
     }
     return false;
@@ -217,8 +218,8 @@ void UnkGeneralState_801C4594::fn_801C4344(SonicteamUSA::System::Camera::CameraR
     if (!(entry->field_0x14 & 1) || !fn_801C33CC()) {
         const CameraView &view = CameraManager::Instance()->GetView(field_0x14);
 
-        field_0x74.SetPoints(view.m_start, view.m_end);
-        fn_801C4B18(&field_0xF4, &field_0xF8, &field_0x74.m_start, &field_0xE8,
+        field_0x74.SetPoints(view.m_eye, view.m_look);
+        fn_801C4B18(&field_0xF4, &field_0xF8, &field_0x74.m_eye, &field_0xE8,
                     &field_0x18->field_0x30);
         if (field_0xF4 < *field_0x4) {
             float ratio = (field_0xF4 - s_unk805EF8B0) / (*field_0x4 - s_unk805EF8B0);
@@ -228,7 +229,7 @@ void UnkGeneralState_801C4594::fn_801C4344(SonicteamUSA::System::Camera::CameraR
             field_0xFC = *field_0x10;
         }
         if (field_0xF4 > s_unk805EF8BC || field_0xF4 < s_unk805EF8B8) {
-            Vector3 direction(field_0x74.m_start - field_0xE8);
+            Vector3 direction(field_0x74.m_eye - field_0xE8);
 
             fn_801C3534(direction, field_0xE8, s_unk805EF8B0);
         } else if (field_0xF8 > field_0xFC && field_0xF8 < s_unk805EF8C4 &&
@@ -288,42 +289,41 @@ void UnkGeneralState_801C4594::fn_801C4070() {
 void UnkGeneralState_801C4594::fn_801C3F44(float dt) {
     fn_801C409C();
 
-    const CameraView *points = &field_0x70->m_points;
-    Vector3 start;
+    const CameraView *view = &field_0x70->m_view;
+    Vector3 eye;
 
-    fn_801C3AFC(&start, points, points->GetDirection(), dt);
+    fn_801C3AFC(&eye, view, view->GetDirection(), dt);
     if (!field_0xE0.Test(0)) {
-        Vector3 from(start);
+        Vector3 from(eye);
 
-        if (fn_801C72B8(&field_0x70->m_points.m_start, &from, &start, s_unk805EF8E8)) {
+        if (fn_801C72B8(&field_0x70->m_view.m_eye, &from, &eye, s_unk805EF8E8)) {
             field_0xE0.Set(2);
         }
     }
 
-    Vector3 offset(start - field_0x70->m_points.m_start);
-    Vector3 toCenter(field_0xE8 - start);
+    Vector3 offset(eye - field_0x70->m_view.m_eye);
+    Vector3 toCenter(field_0xE8 - eye);
 
     field_0x74.Move(offset);
     field_0x74.SetDistance(toCenter.Length());
-    fn_801C4B18(&field_0xF4, &field_0xF8, &field_0x74.m_start, &field_0xE8,
-                &field_0x18->field_0x30);
+    fn_801C4B18(&field_0xF4, &field_0xF8, &field_0x74.m_eye, &field_0xE8, &field_0x18->field_0x30);
     field_0xA8 = field_0x74;
 }
 
-void UnkGeneralState_801C4594::fn_801C3AFC(Vector3 *result, const CameraView *points,
-                                           const Vector3 &view, float dt) {
-    *result = points->m_start;
+void UnkGeneralState_801C4594::fn_801C3AFC(Vector3 *result, const CameraView *view,
+                                           const Vector3 &direction, float dt) {
+    *result = view->m_eye;
 
     Vector3 motion(field_0x18->field_0xC * dt);
 
     if (!IsNearZero(motion)) {
         Vector3 flatMotion;
-        Vector3 flatView;
+        Vector3 flatDirection;
 
         SplitVector(NULL, &flatMotion, motion, field_0x18->field_0x30);
-        SplitVector(NULL, &flatView, view, field_0x18->field_0x30);
+        SplitVector(NULL, &flatDirection, direction, field_0x18->field_0x30);
 
-        float angle = AngleBetween(&flatMotion, &flatView);
+        float angle = AngleBetween(&flatMotion, &flatDirection);
 
         if (angle > DegreesToRadians(125.0f)) {
             float weight = (angle - DegreesToRadians(125.0f)) / DegreesToRadians(40.0f);
@@ -432,18 +432,18 @@ void UnkGeneralState_801C4594::fn_801C3AFC(Vector3 *result, const CameraView *po
 
 void UnkGeneralState_801C4594::fn_801C3994(float dt) {
     if (field_0xE0.Test(1)) {
-        Vector3 start(field_0x74.m_start);
+        Vector3 eye(field_0x74.m_eye);
 
-        fn_801C36FC(&start, dt);
+        fn_801C36FC(&eye, dt);
 
-        Vector3 from(start);
+        Vector3 from(eye);
 
-        fn_801C72B8(&field_0x74.m_start, &from, &start, s_unk805EF8E8);
+        fn_801C72B8(&field_0x74.m_eye, &from, &eye, s_unk805EF8E8);
 
         float across;
         float along;
 
-        fn_801C4B18(&across, &along, &start, &field_0xE8, &field_0x18->field_0x30);
+        fn_801C4B18(&across, &along, &eye, &field_0xE8, &field_0x18->field_0x30);
         if (s_unk805EF8B8 < across && across < s_unk805EF8BC && field_0xFC < along &&
             along < s_unk805EF8C0) {
             float alongDelta = along - field_0xF8;
@@ -452,8 +452,8 @@ void UnkGeneralState_801C4594::fn_801C3994(float dt) {
                                         s_unk805EF8BC, field_0x130);
             field_0x138.y =
                 fn_801C47F4(alongDelta, field_0xF8, field_0xFC, s_unk805EF8C0, field_0x130);
-            field_0x74.SetStart(start);
-            fn_801C4B18(&field_0xF4, &field_0xF8, &field_0x74.m_start, &field_0xE8,
+            field_0x74.SetEye(eye);
+            fn_801C4B18(&field_0xF4, &field_0xF8, &field_0x74.m_eye, &field_0xE8,
                         &field_0x18->field_0x30);
             return;
         }
@@ -462,10 +462,10 @@ void UnkGeneralState_801C4594::fn_801C3994(float dt) {
     field_0x138 = g_zeroVector2;
 }
 
-void UnkGeneralState_801C4594::fn_801C36FC(Vector3 *start, float dt) {
+void UnkGeneralState_801C4594::fn_801C36FC(Vector3 *eye, float dt) {
     if (!IsZero(field_0x130)) {
         /* Nothing reads this copy; the original makes it all the same. */
-        Vector3 original(*start);
+        Vector3 original(*eye);
         float alongDelta;
         float across = dt * (field_0x130 * s_unk805EF8D8) + field_0xF4;
 
@@ -494,19 +494,19 @@ void UnkGeneralState_801C4594::fn_801C36FC(Vector3 *start, float dt) {
         field_0x138.y = fn_801C47F4(alongDelta, field_0xF8, field_0xFC, s_unk805EF8C0, field_0x130);
         if (s_unk805EF8B8 < across && across < s_unk805EF8BC && field_0xFC < along &&
             along < s_unk805EF8C0) {
-            fn_801C49E8(start, &field_0xE8, &field_0x18->field_0x30, acrossDelta, alongDelta);
+            fn_801C49E8(eye, &field_0xE8, &field_0x18->field_0x30, acrossDelta, alongDelta);
         } else {
             field_0x138.Clear();
         }
     }
     if (!IsZero(field_0x134)) {
-        Vector3 offset(*start - field_0xE8);
+        Vector3 offset(*eye - field_0xE8);
 
         float angle = DegreesToRadians(dt * (150.0f * field_0x134));
         Matrix34 rotation(AxisAngleToMatrix(field_0x18->field_0x30, angle));
 
         offset = rotation * offset;
-        *start = offset + field_0xE8;
+        *eye = offset + field_0xE8;
     }
 }
 
@@ -519,7 +519,7 @@ bool UnkGeneralState_801C4594::fn_801C3534(const Vector3 &direction, const Vecto
     flat *= *field_0x8;
     flat += field_0x18->field_0x30 * *field_0xC;
 
-    Vector3 start(center + flat);
+    Vector3 eye(center + flat);
     UnkSphere_80021C04 sphere(&center, s_unk805EF8E8);
     Vector3 motion(flat);
     boost::shared_ptr<CollisionResultList> list(ProbeWorldSingleton::Instance()->fn_80021934(
@@ -530,18 +530,18 @@ bool UnkGeneralState_801C4594::fn_801C3534(const Vector3 &direction, const Vecto
          * whole motion from the centre. */
         UnkProbeIterator_80027374 iterator(list->Begin());
 
-        start = center + motion;
+        eye = center + motion;
 
         float across;
         float along;
 
-        fn_801C4B18(&across, &along, &start, &center, &field_0x18->field_0x30);
+        fn_801C4B18(&across, &along, &eye, &center, &field_0x18->field_0x30);
         if (across < limit) {
             return false;
         }
     }
-    field_0x74.SetStart(start);
-    field_0x74.SetEnd(center);
+    field_0x74.SetEye(eye);
+    field_0x74.SetLook(center);
     field_0xE0.Set(0);
     field_0xE0.Set(3);
     return true;
@@ -572,11 +572,11 @@ bool UnkGeneralState_801C4594::fn_801C33CC() {
 }
 
 void UnkGeneralState_801C4594::fn_801C3314(float dt) {
-    Vector3 start(field_0x74.m_start);
+    Vector3 eye(field_0x74.m_eye);
 
     fn_801C2DC8(dt);
-    if (fn_801C7920(&start, &field_0x74.m_start, s_unk805EF8E8)) {
-        Vector3 direction(field_0x74.m_start - field_0xE8);
+    if (fn_801C7920(&eye, &field_0x74.m_eye, s_unk805EF8E8)) {
+        Vector3 direction(field_0x74.m_eye - field_0xE8);
 
         fn_801C3534(direction, field_0xE8, 0.0f);
         field_0x10C = 0.0f;
@@ -586,10 +586,10 @@ void UnkGeneralState_801C4594::fn_801C3314(float dt) {
 }
 
 void UnkGeneralState_801C4594::fn_801C2DC8(float dt) {
-    CameraView *points = &field_0x74;
+    CameraView *view = &field_0x74;
     PJSCamera::PJSCameraTargetInfo *target = field_0x18;
-    Vector3 offset(points->m_start - target->m_cameraTargetPos);
-    Line segment(points->m_start, target->m_cameraTargetPos);
+    Vector3 offset(view->m_eye - target->m_cameraTargetPos);
+    Line segment(view->m_eye, target->m_cameraTargetPos);
     boost::shared_ptr<CollisionResultList> list(ProbeWorldSingleton::Instance()->fn_80021FE4(
         &segment, 1, CULLING_GROUP_CAMERA, fn_801C7D04, 0));
 
@@ -607,12 +607,12 @@ void UnkGeneralState_801C4594::fn_801C2DC8(float dt) {
         const Vector3 *normal = &hit->GetNormal();
 
         if (field_0xE0.Test(1)) {
-            Vector3 direction(field_0x74.m_start - field_0xE8);
+            Vector3 direction(field_0x74.m_eye - field_0xE8);
 
             /* Both arms stop the rotation; the original has the three statements twice
              * (0x801C2EF4 and 0x801C2F14 in USA). */
             if (!fn_801C3534(direction, field_0xE8, s_unk805EF8B8)) {
-                *points = field_0xA8;
+                *view = field_0xA8;
                 field_0x10C = 0.0f;
                 field_0x100.Clear();
                 field_0xDC.Reset(0);
@@ -633,7 +633,7 @@ void UnkGeneralState_801C4594::fn_801C2DC8(float dt) {
                     field_0x100.Clear();
                     field_0xDC.Reset(0);
 
-                    Vector3 direction(field_0x74.m_start - field_0xE8);
+                    Vector3 direction(field_0x74.m_eye - field_0xE8);
 
                     if (!fn_801C3534(direction, field_0xE8, s_unk805EF8B0)) {
                         direction = field_0x18->field_0x24;
@@ -662,22 +662,22 @@ void UnkGeneralState_801C4594::fn_801C2DC8(float dt) {
     }
     if (field_0xDC.Test(0)) {
         Matrix34 rotation = GetAxisAngleMatrix(field_0x100, -ToRadians(field_0x10C * dt));
-        Vector3 start(rotation * offset + target->m_cameraTargetPos);
+        Vector3 eye(rotation * offset + target->m_cameraTargetPos);
 
-        fn_801C4928(&start, &field_0xE8, &field_0x18->field_0x30);
+        fn_801C4928(&eye, &field_0xE8, &field_0x18->field_0x30);
 
         float along;
         float across;
 
-        fn_801C4B18(&across, &along, &points->m_start, &field_0xE8, &field_0x18->field_0x30);
+        fn_801C4B18(&across, &along, &view->m_eye, &field_0xE8, &field_0x18->field_0x30);
         if (along < *field_0xC) {
             float newAlong;
             float newAcross;
 
-            fn_801C4B18(&newAcross, &newAlong, &start, &field_0xE8, &field_0x18->field_0x30);
-            start += field_0x18->field_0x30 * -(newAlong - along);
+            fn_801C4B18(&newAcross, &newAlong, &eye, &field_0xE8, &field_0x18->field_0x30);
+            eye += field_0x18->field_0x30 * -(newAlong - along);
         }
-        field_0x74.SetStart(start);
+        field_0x74.SetEye(eye);
     }
 }
 
@@ -688,9 +688,9 @@ void UnkGeneralState_801C4594::fn_801C2C24(float dt) {
         float across;
         float along;
 
-        fn_801C4B18(&across, &along, &field_0x74.m_start, &field_0xE8, &field_0x18->field_0x30);
+        fn_801C4B18(&across, &along, &field_0x74.m_eye, &field_0xE8, &field_0x18->field_0x30);
         if (across > s_unk805EF8B4 || along > s_unk805EF8C4) {
-            Vector3 direction(field_0x74.m_start - field_0xE8);
+            Vector3 direction(field_0x74.m_eye - field_0xE8);
 
             if (fn_801C3534(direction, field_0xE8, s_unk805EF8B0)) {
                 field_0x110 = 0.0f;
@@ -702,7 +702,7 @@ void UnkGeneralState_801C4594::fn_801C2C24(float dt) {
     if (field_0xDC.Test(1)) {
         field_0x114 = field_0x114 + dt;
         if (field_0x114 > 1.0f) {
-            Vector3 direction(field_0x74.m_start - field_0xE8);
+            Vector3 direction(field_0x74.m_eye - field_0xE8);
 
             if (fn_801C3534(direction, field_0xE8, s_unk805EF8B0)) {
                 field_0x114 = 0.0f;
@@ -720,32 +720,31 @@ void UnkGeneralState_801C4594::fn_801C2C24(float dt) {
 }
 
 void UnkGeneralState_801C4594::fn_801C2BE8() {
-    fn_801C4B18(&field_0xF4, &field_0xF8, &field_0x74.m_start, &field_0xE8,
-                &field_0x18->field_0x30);
+    fn_801C4B18(&field_0xF4, &field_0xF8, &field_0x74.m_eye, &field_0xE8, &field_0x18->field_0x30);
 }
 
 void UnkGeneralState_801C4594::fn_801C282C(float dt) {
-    field_0x74 = field_0x70->m_points;
+    field_0x74 = field_0x70->m_view;
     if (field_0xE0.Test(6)) {
-        Vector3 start(field_0x74.m_start);
+        Vector3 eye(field_0x74.m_eye);
 
-        start += field_0x18->field_0xC * dt;
-        field_0x140 = start - field_0xE8;
+        eye += field_0x18->field_0xC * dt;
+        field_0x140 = eye - field_0xE8;
         field_0x14C = field_0x140.Length();
         field_0x140.Normalize();
     }
 
-    Vector3 start(field_0xE8 + field_0x140 * field_0x14C);
-    Vector3 offset(start - field_0x74.m_start);
+    Vector3 eye(field_0xE8 + field_0x140 * field_0x14C);
+    Vector3 offset(eye - field_0x74.m_eye);
 
     field_0x74.Move(offset);
 
-    Vector3 direction(field_0x74.m_start - field_0xE8);
+    Vector3 direction(field_0x74.m_eye - field_0xE8);
 
     direction.Normalize();
 
     {
-        const Vector3 &probeEnd = field_0x74.m_start + direction * s_unk805EF8E8;
+        const Vector3 &probeEnd = field_0x74.m_eye + direction * s_unk805EF8E8;
         boost::shared_ptr<CollisionResult> hit(fn_801C7C70(&field_0xE8, &probeEnd));
 
         /* Only the result is tested: a non-null result must hold a valid hit record. */
@@ -754,13 +753,13 @@ void UnkGeneralState_801C4594::fn_801C282C(float dt) {
 
             hitPosition += direction * -s_unk805EF8E8;
 
-            Vector3 hitOffset(hitPosition - field_0x74.m_start);
+            Vector3 hitOffset(hitPosition - field_0x74.m_eye);
 
             field_0x74.Move(hitOffset);
             field_0xE0.Set(2);
         }
     }
-    field_0x140 = field_0x74.m_start - field_0xE8;
+    field_0x140 = field_0x74.m_eye - field_0xE8;
     field_0x140.Normalize();
     field_0xA8 = field_0x74;
 }
@@ -793,8 +792,8 @@ void UnkGeneralState_801C4594::fn_801C2510(float dt) {
         field_0x120.Add(step);
     }
     if (field_0xE0.Test(1) && field_0x130 < 0.0f) {
-        Vector3 view(fn_8000F57C(&field_0x74, &field_0xE8,
-                                 fn_80271D8C(CameraScreenManager::Instance(), field_0x14)));
+        Vector3 projected(ProjectPosition(
+            field_0x74, field_0xE8, fn_80271D8C(CameraScreenManager::Instance(), field_0x14)));
         float scale = 0.0f;
 
         if (field_0x138.x < scale && field_0x138.y < scale) {
@@ -805,25 +804,25 @@ void UnkGeneralState_801C4594::fn_801C2510(float dt) {
             scale = field_0x138.x;
         }
         scale = 1.0f + scale;
-        field_0x120.x = Min(scale * std::fabs(view.x), field_0x120.x);
-        field_0x120.y = Min(scale * std::fabs(view.y), field_0x120.y);
+        field_0x120.x = Min(scale * std::fabs(projected.x), field_0x120.x);
+        field_0x120.y = Min(scale * std::fabs(projected.y), field_0x120.y);
     }
 }
 
 void UnkGeneralState_801C4594::fn_801C21D8(float) {
-    /* May be -1 in split mode 0; fn_8000F57C and fn_80272DB0 then use the full-screen scale. */
+    /* May be -1 in split mode 0; ProjectPosition and fn_80272DB0 then use the full-screen scale. */
     int screen = fn_80271D8C(CameraScreenManager::Instance(), field_0x14);
-    Vector3 view(fn_8000F57C(&field_0x74, &field_0xE8, screen));
-    Vector2 limited(view.x, view.y);
+    Vector3 projected(ProjectPosition(field_0x74, field_0xE8, screen));
+    Vector2 limited(projected.x, projected.y);
 
     if (IsZero(field_0x120.x) && IsZero(field_0x120.y)) {
-        field_0x74.SetEnd(field_0xE8);
+        field_0x74.SetLook(field_0xE8);
         limited.Clear();
     } else {
         RwCamera *camera = CameraScreenManager::Instance()->field_0x0;
 
-        if (-view.z < camera->nearPlane) {
-            field_0x74.SetEnd(field_0xE8);
+        if (-projected.z < camera->nearPlane) {
+            field_0x74.SetLook(field_0xE8);
             limited.Clear();
         } else {
             /* A copy, because the original calls the getter (USA (GUPE8P) 0x801C22D0); the compiler
@@ -845,15 +844,15 @@ void UnkGeneralState_801C4594::fn_801C21D8(float) {
             /* Both upper limits use the by-value minimum from BkWingSmallAI. Writing the y
              * minimum as a ternary changes seven instructions. The lower limits select the
              * negative bound on ties and unordered comparisons. */
-            if (std::fabs(view.x) > field_0x120.x) {
+            if (std::fabs(projected.x) > field_0x120.x) {
                 limited.x = MinFloat(limited.x, field_0x120.x);
                 limited.x = limited.x > -field_0x120.x ? limited.x : -field_0x120.x;
-                yawExcess = view.x - limited.x;
+                yawExcess = projected.x - limited.x;
             }
-            if (std::fabs(view.y) > field_0x120.y) {
+            if (std::fabs(projected.y) > field_0x120.y) {
                 limited.y = MinFloat(limited.y, field_0x120.y);
                 limited.y = limited.y > -field_0x120.y ? limited.y : -field_0x120.y;
-                pitchExcess = view.y - limited.y;
+                pitchExcess = projected.y - limited.y;
             }
             if (!IsZero(yawExcess)) {
                 float halfWidth = distance * std::tan(0.5f * fovX);
@@ -925,12 +924,12 @@ void CameraModeGeneral::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, 
     field_0xAC->fn_801C21D8(arg1);
     field_0xAC->fn_801C21D4();
     field_0xAC->fn_801C4150();
-    m_points = field_0xAC->field_0x74;
+    m_view = field_0xAC->field_0x74;
 }
 
 void CameraModeGeneral::UnkSlot2(SonicteamUSA::System::Camera::CameraRequest *entry) {
     field_0xAC->fn_801C4344(entry);
-    m_points = field_0xAC->field_0x74;
+    m_view = field_0xAC->field_0x74;
 }
 
 void CameraModeGeneral::UnkSlot3(SonicteamUSA::System::Camera::CameraRequest *entry) {

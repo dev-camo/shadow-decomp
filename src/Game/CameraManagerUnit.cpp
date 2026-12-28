@@ -58,7 +58,7 @@ void CameraManagerUnit::Update(float dt) {
         }
 
         boost::shared_ptr<CameraMode> mode = current->m_mode;
-        CameraView points;
+        CameraView view;
         mode->fn_8000E928(current.get(), dt);
         for (it++; it != m_requests.end(); it++) {
             boost::shared_ptr<CameraRequest> other = it->lock();
@@ -69,31 +69,31 @@ void CameraManagerUnit::Update(float dt) {
         }
 
         if (current->m_adjust != NULL) {
-            points = *current->m_adjust->fn_8000ADD0(current->m_mode.get(), dt);
+            view = *current->m_adjust->fn_8000ADD0(current->m_mode.get(), dt);
         } else {
-            points = mode->m_points;
+            view = mode->m_view;
         }
 
         if (m_shake) {
-            m_shake->Apply(&points, dt);
+            m_shake->Apply(&view, dt);
             if (m_shake->IsFinished()) {
                 CameraShake::Destroy(m_shake);
             }
         }
 
-        m_view = points;
+        m_view = view;
         if (field_0xD0 == 0) {
-            field_0x9C = points;
+            field_0x9C = view;
         }
         m_matrix = m_view.GetMatrix();
         m_viewMatrix = m_view.GetViewMatrix();
     }
 
-    field_0xF8.field_0x34 = m_view.m_start - field_0xF8.field_0x0.m_start;
+    field_0xF8.field_0x34 = m_view.m_eye - field_0xF8.field_0x0.m_eye;
     if (IsNearZero(dt)) {
         field_0xF8.field_0x34 = g_zeroVector;
     } else {
-        field_0xF8.field_0x34 = m_view.m_start - field_0xF8.field_0x0.m_start;
+        field_0xF8.field_0x34 = m_view.m_eye - field_0xF8.field_0x0.m_eye;
         field_0xF8.field_0x34 = field_0xF8.field_0x34 * (1.0f / dt);
     }
     field_0xF8.field_0x40 = m_targetInfo->m_cameraTargetPos;

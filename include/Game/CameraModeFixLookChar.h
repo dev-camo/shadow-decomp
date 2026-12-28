@@ -12,12 +12,12 @@ class CharInfo;
 
 namespace PJSCamera {
 
-/* PJSCamera::CameraModeFixLookChar (class name from RTTI): a camera mode that sets its end point to
- * a point fixed relative to one character info (m_target) and its start point on the line from
- * that end point through a point above a second character info, the one that
- * PlayerManager::GetPlayerByUser returns for the mode's word at 0xA0; then it runs its collision
- * process when it has one. Create allocates 0xD0 bytes. The virtual functions are declared in the
- * order of its vtable (0x80542670). */
+/* PJSCamera::CameraModeFixLookChar (class name from RTTI): a camera mode that sets its look point
+ * to a point fixed relative to one character info (m_target) and its eye on the line from that look
+ * point through a point above a second character info, the one that PlayerManager::GetPlayerByUser
+ * returns for the mode's word at 0xA0; then it runs its collision process when it has one. Create
+ * allocates 0xD0 bytes. The virtual functions are declared in the order of its vtable
+ * (0x80542670). */
 class CameraModeFixLookChar : public PJSCameraMode {
   public:
     /* 0x801FAA04. */
@@ -32,7 +32,7 @@ class CameraModeFixLookChar : public PJSCameraMode {
     /* 0x801FA7F8. Once the owner's character info locks, it passes the player manager
      * (PlayerManager) to PlayerManager::GetPlayerByUser, which reads the manager's player list at
      * once, so a live player manager is required. When the second character info also locks, it
-     * divides by the length from the computed end point to the height-adjusted target, so the two
+     * divides by the length from the computed look point to the height-adjusted target, so the two
      * points must be distinct with a finite, nonzero separation (the original does not check
      * either). */
     virtual void UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *entry, float arg1);
@@ -43,21 +43,21 @@ class CameraModeFixLookChar : public PJSCameraMode {
     /* 0x801FA990. */
     virtual ~CameraModeFixLookChar();
 
-    /* The distance beyond the target point (see m_headOffset) at which UnkSlot1 places the start
-     * point. The constructor sets it to 60 and then to m_float[0] of the mode's copy of the
-     * parameter block. The E3 2005 prototype (G9SJ8P) displays this float as "BehindOfst" and the
-     * next one as "HeadOfst" (0x80264B54; names inferred from these labels). */
+    /* The distance beyond the target point (see m_headOffset) at which UnkSlot1 places the eye. The
+     * constructor sets it to 60 and then to m_float[0] of the mode's copy of the parameter block.
+     * The E3 2005 prototype (G9SJ8P) displays this float as "BehindOfst" and the next one as
+     * "HeadOfst" (0x80264B54; names inferred from these labels). */
     /* 0xAC */ float m_behindOffset;
     /* The height that UnkSlot1 adds to the y of the second character info's position for the
      * target point. The constructor sets it to 0 and then to m_float[1] of the mode's copy
      * of the parameter block. */
     /* 0xB0 */ float m_headOffset;
-    /* The character info that the end point follows (name inferred). Empty after construction;
+    /* The character info that the look point follows (name inferred). Empty after construction;
      * this file never assigns it. BossCtrlUnit_FixLookCharCamera::Update assigns it (through
      * 0x802914B0, USA (GUPE8P)) after a dynamic cast of the camera mode that fn_8026F6A4 returns.
      * While it is empty or expired, UnkSlot1 does nothing. */
     /* 0xB4 */ boost::weak_ptr<CharInfo> m_target;
-    /* The end point's offset from m_target's position before rotation by m_target's rotation (name
+    /* The look point's offset from m_target's position before rotation by m_target's rotation (name
      * inferred). Constructed from g_zeroVector; BossCtrlUnit_FixLookCharCamera::Update assigns it
      * (through 0x8029148C). */
     /* 0xBC */ Vector3 m_offset;
