@@ -111,7 +111,7 @@ bool BlackDoomCtrlUnit_GetStatus::Update(float arg) {
         m_blackDoomParam->m_recentDamageTimer = 0.0f;
     }
 
-    float health = m_blackDoomParam->field_0x24 / m_blackDoomParam->field_0x8;
+    float health = m_blackDoomParam->m_hp / m_blackDoomParam->m_fullHp;
     if (health <= 0.25f) {
         m_blackDoomParam->m_healthWaitScale = 0.7f;
     } else if (health <= 0.5f) {
@@ -128,8 +128,8 @@ BlackDoomCtrlUnit_AttackCallback::BlackDoomCtrlUnit_AttackCallback(BlackDoomVarP
 
     UnkPtrList_80028B30<CharaColliBase>::Iterator it;
     int index;
-    for (it = m_blackDoomParam->field_0x54->m_probes.Begin(), index = 0;
-         it != m_blackDoomParam->field_0x54->m_probes.End(); it++, index++) {
+    for (it = m_blackDoomParam->m_charaColli->m_probes.Begin(), index = 0;
+         it != m_blackDoomParam->m_charaColli->m_probes.End(); it++, index++) {
         if (index == 0) {
             boost::weak_ptr<CharaColliAttack> attackWeak =
                 CharaColliManagerSingleton::Instance()->GetAttack(*it);
@@ -155,7 +155,7 @@ void BlackDoomCtrlUnit_AttackCallback::OnHitBefore(AttackCallbackParam &param) {
 }
 
 void BlackDoomCtrlUnit_AttackCallback::OnDamage(AttackCallbackParam &param) {
-    if (m_blackDoomParam->field_0x19) {
+    if (m_blackDoomParam->m_invincible) {
         param.m_result = ATTACK_RESULT_BLOCKED;
         return;
     }
@@ -165,12 +165,12 @@ void BlackDoomCtrlUnit_AttackCallback::OnDamage(AttackCallbackParam &param) {
     Vector3 effectVector(g_zeroVector);
     fn_801A1F54(&param.m_point, &effectVector, 0x69);
 
-    float previousHealth = m_blackDoomParam->field_0x24;
-    m_blackDoomParam->field_0x24 = previousHealth - param.m_damage;
-    if (m_blackDoomParam->field_0x24 < 0.0f) {
-        m_blackDoomParam->field_0x24 = 0.0f;
+    float previousHealth = m_blackDoomParam->m_hp;
+    m_blackDoomParam->m_hp = previousHealth - param.m_damage;
+    if (m_blackDoomParam->m_hp < 0.0f) {
+        m_blackDoomParam->m_hp = 0.0f;
     }
-    float health = m_blackDoomParam->field_0x24;
+    float health = m_blackDoomParam->m_hp;
     m_blackDoomParam->m_comboDamage += param.m_damage;
     m_blackDoomParam->m_recentDamage += param.m_damage;
     StageStatus::Instance()->m_gauges.Add(HeroDarkGauges::HERO,
@@ -179,16 +179,16 @@ void BlackDoomCtrlUnit_AttackCallback::OnDamage(AttackCallbackParam &param) {
 
     boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock();
     if (health <= 0.0f) {
-        m_blackDoomParam->field_0x14 = BlackDoomCtrlUnit::MODE_DEATH;
+        m_blackDoomParam->m_nextMode = BlackDoomCtrlUnit::MODE_DEATH;
         return;
     }
-    if (previousHealth / m_blackDoomParam->field_0x8 >= 0.5f &&
-        health / m_blackDoomParam->field_0x8 < 0.5f) {
-        m_blackDoomParam->field_0x14 = BlackDoomCtrlUnit::MODE_BELOW_HALF;
+    if (previousHealth / m_blackDoomParam->m_fullHp >= 0.5f &&
+        health / m_blackDoomParam->m_fullHp < 0.5f) {
+        m_blackDoomParam->m_nextMode = BlackDoomCtrlUnit::MODE_BELOW_HALF;
         return;
     }
     if (attack->m_kindFlags & ATTACK_KIND_HOMING_ATTACK) {
-        m_blackDoomParam->field_0x14 = BlackDoomCtrlUnit::MODE_GET_ATK;
+        m_blackDoomParam->m_nextMode = BlackDoomCtrlUnit::MODE_GET_ATK;
         return;
     }
 }
@@ -382,14 +382,14 @@ BlackDoomCtrlUnit_FixLookCharCamera::BlackDoomCtrlUnit_FixLookCharCamera(BlackDo
     : BossCtrlUnit(param), BlackDoomCtrlUnit(param), BossCtrlUnit_FixLookCharCamera(param) {}
 
 /* The override of BossCtrlUnit_FixLookCharCamera::UpdateCondition: returns false while the
- * variables' field_0x1B is set, and while m_playerPosition lies below the boss and within the
+ * variables' m_fadeOut is set, and while m_playerPosition lies below the boss and within the
  * horizontal distance m_params.cameraDisableDist of it; otherwise true (behaviour from the
  * body). */
 bool BlackDoomCtrlUnit_FixLookCharCamera::UpdateCondition() {
     Vector3 offset(m_blackDoomParam->m_playerPosition - m_blackDoomParam->m_charInfo->m_position);
     float height = offset.y;
     offset.y = 0.0f;
-    if (m_blackDoomParam->field_0x1B) {
+    if (m_blackDoomParam->m_fadeOut) {
         return false;
     }
     if (height < 0.0f && offset.Length() < m_blackDoomParam->m_params.cameraDisableDist) {
@@ -416,7 +416,7 @@ BlackDoomCtrlUnit_Disk::BlackDoomCtrlUnit_Disk(BlackDoomVarParam *param, const V
     m_landed = 0;
 
     m_effect = Effect::PJS::EffectManagerPJS::Instance()->Create(
-        boost::shared_ptr<EffectLaunchInfo>(m_blackDoomParam->field_0x6C), 0xF);
+        boost::shared_ptr<EffectLaunchInfo>(m_blackDoomParam->m_effectLaunchInfo), 0xF);
     boost::shared_ptr<EffectElement> effect = m_effect.lock();
     if (effect) {
         effect->SetMatrixSource(&m_effectMatrix);
@@ -468,7 +468,8 @@ bool BlackDoomCtrlUnit_Disk::Update(float arg) {
         UnkProbeHit_8001E9BC *hit = hits->GetFirst()->GetHit();
         boost::shared_ptr<EffectElement> effect =
             Effect::PJS::EffectManagerPJS::Instance()
-                ->Create(boost::shared_ptr<EffectLaunchInfo>(m_blackDoomParam->field_0x6C), 0x1A)
+                ->Create(boost::shared_ptr<EffectLaunchInfo>(m_blackDoomParam->m_effectLaunchInfo),
+                         0x1A)
                 .lock();
         if (effect) {
             effect->SetBasePosition(hit->GetPoint());
@@ -528,7 +529,8 @@ void BlackDoomCtrlUnit_Disk::OnHitBefore(AttackCallbackParam &param) {
 
     boost::shared_ptr<EffectElement> effect =
         Effect::PJS::EffectManagerPJS::Instance()
-            ->Create(boost::shared_ptr<EffectLaunchInfo>(m_blackDoomParam->field_0x6C), 0x1A)
+            ->Create(boost::shared_ptr<EffectLaunchInfo>(m_blackDoomParam->m_effectLaunchInfo),
+                     0x1A)
             .lock();
     if (effect) {
         effect->SetBasePosition(param.m_point);
@@ -544,7 +546,7 @@ BlackDoomCtrlUnit_Meteor::BlackDoomCtrlUnit_Meteor(BlackDoomVarParam *param,
     m_velocity = *velocity;
 
     m_effect = Effect::PJS::EffectManagerPJS::Instance()->Create(
-        boost::shared_ptr<EffectLaunchInfo>(m_blackDoomParam->field_0x6C), 3);
+        boost::shared_ptr<EffectLaunchInfo>(m_blackDoomParam->m_effectLaunchInfo), 3);
     boost::shared_ptr<EffectElement> effect = m_effect.lock();
     if (effect) {
         effect->SetTranslationSource(&m_position);
@@ -587,7 +589,8 @@ BlackDoomCtrlUnit_Meteor::~BlackDoomCtrlUnit_Meteor() {
         effect.reset();
     }
     effect = Effect::PJS::EffectManagerPJS::Instance()
-                 ->Create(boost::shared_ptr<EffectLaunchInfo>(m_blackDoomParam->field_0x6C), 0x12)
+                 ->Create(boost::shared_ptr<EffectLaunchInfo>(m_blackDoomParam->m_effectLaunchInfo),
+                          0x12)
                  .lock();
     if (effect) {
         effect->SetBasePosition(m_position);
@@ -666,7 +669,7 @@ BlackDoomCtrlUnit_Boomerang::BlackDoomCtrlUnit_Boomerang(BlackDoomVarParam *para
 #endif
 
     m_effect = Effect::PJS::EffectManagerPJS::Instance()->Create(
-        boost::shared_ptr<EffectLaunchInfo>(m_blackDoomParam->field_0x6C), 0xC);
+        boost::shared_ptr<EffectLaunchInfo>(m_blackDoomParam->m_effectLaunchInfo), 0xC);
     boost::shared_ptr<EffectElement> effect = m_effect.lock();
     if (effect) {
         effect->SetTranslationSource(&m_position);
@@ -682,7 +685,8 @@ BlackDoomCtrlUnit_Boomerang::~BlackDoomCtrlUnit_Boomerang() {
         effect.reset();
     }
     effect = Effect::PJS::EffectManagerPJS::Instance()
-                 ->Create(boost::shared_ptr<EffectLaunchInfo>(m_blackDoomParam->field_0x6C), 0x16)
+                 ->Create(boost::shared_ptr<EffectLaunchInfo>(m_blackDoomParam->m_effectLaunchInfo),
+                          0x16)
                  .lock();
     if (effect) {
         effect->SetBasePosition(m_lastPosition);
@@ -720,7 +724,8 @@ bool BlackDoomCtrlUnit_Boomerang::Update(float arg) {
         m_position = hit->GetPoint();
         boost::shared_ptr<EffectElement> effect =
             Effect::PJS::EffectManagerPJS::Instance()
-                ->Create(boost::shared_ptr<EffectLaunchInfo>(m_blackDoomParam->field_0x6C), 0x16)
+                ->Create(boost::shared_ptr<EffectLaunchInfo>(m_blackDoomParam->m_effectLaunchInfo),
+                         0x16)
                 .lock();
         if (effect) {
             effect->SetBasePosition(m_position);
@@ -806,7 +811,7 @@ BlackDoomCtrlUnit_DispEye::BlackDoomCtrlUnit_DispEye(BlackDoomVarParam *param)
         m_materialParam = new MaterialParam;
         if (m_materialParam != 0) {
             m_materialParam->lightNum = 8;
-            m_materialParam->SetAlpha(m_blackDoomParam->field_0x38);
+            m_materialParam->SetAlpha(m_blackDoomParam->m_alpha);
             SetClumpMaterialParam(m_clump, m_materialParam);
         }
     }
@@ -828,21 +833,21 @@ BlackDoomCtrlUnit_DispEye::~BlackDoomCtrlUnit_DispEye() {
     }
 }
 
-/* Places the eye at the boss's motion node 30 moved by field_0x48, and fades it with the boss
+/* Places the eye at the boss's motion node 30 moved by m_modelOffset, and fades it with the boss
  * (behaviour from the body). */
 bool BlackDoomCtrlUnit_DispEye::Update(float arg) {
-    if (m_blackDoomParam->field_0x3C == 0 || m_frame == 0) {
+    if (m_blackDoomParam->m_motion == 0 || m_frame == 0) {
         return false;
     }
-    MotionTransform *transform = stMtnGetNodeTransform(m_blackDoomParam->field_0x3C, 30);
+    MotionTransform *transform = stMtnGetNodeTransform(m_blackDoomParam->m_motion, 30);
     RwMatrix *matrix = &m_frame->modelling;
     MotionMatrixToRwMatrix(matrix, &transform->matrix);
-    matrix->pos.x += m_blackDoomParam->field_0x48.x;
-    matrix->pos.y += m_blackDoomParam->field_0x48.y;
-    matrix->pos.z += m_blackDoomParam->field_0x48.z;
+    matrix->pos.x += m_blackDoomParam->m_modelOffset.x;
+    matrix->pos.y += m_blackDoomParam->m_modelOffset.y;
+    matrix->pos.z += m_blackDoomParam->m_modelOffset.z;
     RwFrameUpdateObjects(m_frame);
     if (m_materialParam != 0) {
-        m_materialParam->SetAlpha(m_blackDoomParam->field_0x38);
+        m_materialParam->SetAlpha(m_blackDoomParam->m_alpha);
     }
     return false;
 }
@@ -870,13 +875,13 @@ BlackDoomCtrlUnit_DispAura::BlackDoomCtrlUnit_DispAura(BlackDoomVarParam *param)
         WorldIndex index = GetWorldIndex(GetClumpWorldParm(m_clump));
         RpWorld *world = LandManager::Instance()->GetWorld(index);
         SetClumpWorld(world, m_clump);
-        if (m_blackDoomParam->field_0x3C != 0) {
-            m_motionBinding = new MotionBinding(m_clump, m_blackDoomParam->field_0x3C);
+        if (m_blackDoomParam->m_motion != 0) {
+            m_motionBinding = new MotionBinding(m_clump, m_blackDoomParam->m_motion);
         }
         m_materialParam = new MaterialParam;
         if (m_materialParam != 0) {
             m_materialParam->lightNum = 8;
-            m_materialParam->SetAlpha(m_blackDoomParam->field_0x38);
+            m_materialParam->SetAlpha(m_blackDoomParam->m_alpha);
             SetClumpMaterialParam(m_clump, m_materialParam);
         }
     }
@@ -907,12 +912,12 @@ BlackDoomCtrlUnit_DispAura::~BlackDoomCtrlUnit_DispAura() {
  * 0x8030 at the boss while the boss is visible (behaviour from the body). */
 bool BlackDoomCtrlUnit_DispAura::Update(float arg) {
     if (m_motionBinding != 0) {
-        m_motionBinding->Update(&m_blackDoomParam->field_0x48);
+        m_motionBinding->Update(&m_blackDoomParam->m_modelOffset);
     }
     if (m_materialParam != 0) {
-        m_materialParam->SetAlpha(m_blackDoomParam->field_0x38);
+        m_materialParam->SetAlpha(m_blackDoomParam->m_alpha);
     }
-    if (m_blackDoomParam->field_0x38 > 0.0f) {
+    if (m_blackDoomParam->m_alpha > 0.0f) {
         AudioManager::Instance()->Play(0x8030, &m_blackDoomParam->m_charInfo->m_position, this,
                                        SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 3);
     }

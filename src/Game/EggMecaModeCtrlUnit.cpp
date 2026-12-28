@@ -1,6 +1,6 @@
 /* EggMecaModeCtrlUnit (class name from RTTI): the control unit of the Egg Mecha bosses that runs
  * their current mode through the mode units of EggMecaModeCtrlUnit.h. BossModeCtrlUnit::Update
- * passes CreateUnit BossVarParam::field_0xC, which it fills from the mode requested in field_0x14
+ * passes CreateUnit BossVarParam::m_mode, which it fills from the mode requested in m_nextMode
  * (see BossVarParam). File name inferred from the class. The linker keeps this file's copies of
  * the mode units' inline methods and vtables. The methods below are in reverse address order
  * (deferred inlining emits functions last-defined first). */

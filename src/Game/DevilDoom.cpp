@@ -93,14 +93,14 @@ static GadgetParamInfo s_paramInfo[] = {
 
 void DevilDoom::Init() {
     ReadOwner();
-    m_varParam.field_0x4 = &s_paramTable;
+    m_varParam.m_paramTable = &s_paramTable;
     new BossCtrl(this, &m_varParam);
 
-    /* Two statements: the original stores field_0x8 and loads it back for field_0x24, which a
+    /* Two statements: the original stores m_fullHp and loads it back for m_hp, which a
      * chained assignment does not do. */
-    m_varParam.field_0x8 = 200.0f;
-    m_varParam.field_0x24 = m_varParam.field_0x8;
-    m_varParam.field_0x6C = g_bossEffectLaunchInfo;
+    m_varParam.m_fullHp = 200.0f;
+    m_varParam.m_hp = m_varParam.m_fullHp;
+    m_varParam.m_effectLaunchInfo = g_bossEffectLaunchInfo;
     m_varParam.field_0x1BC = g_zeroVector;
 
     m_varParam.AddCtrlUnit(new DevilDoomCtrlUnit_AttackCallbackEyeR(&m_varParam, 0));
@@ -123,9 +123,9 @@ void DevilDoom::Init() {
     m_varParam.AddCtrlUnit(new DevilDoomCtrlUnit_AdjustTarget(&m_varParam));
 
     if (field_0x31) {
-        m_varParam.field_0x14 = DevilDoomModeCtrlUnit::MODE_WAIT;
+        m_varParam.m_nextMode = DevilDoomModeCtrlUnit::MODE_WAIT;
     } else {
-        m_varParam.field_0x14 = DevilDoomModeCtrlUnit::MODE_START;
+        m_varParam.m_nextMode = DevilDoomModeCtrlUnit::MODE_START;
     }
 }
 

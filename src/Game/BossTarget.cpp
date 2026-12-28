@@ -13,10 +13,10 @@
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 
-/* The boss's targets: one Target for each entry of the list at UnkBossParamTable::field_0x18,
- * created for the boss's character info with the entry's first word. While the boss has a motion,
- * Update moves each target to the entry's offset transformed by the matrix of the entry's motion
- * node, and clears flag 0x1 of every target while the variables' field_0x18 is non-zero and sets it
+/* The boss's targets: one Target for each entry of the list at UnkBossParamTable::targets, created
+ * for the boss's character info with the entry's first word. While the boss has a motion, Update
+ * moves each target to the entry's offset transformed by the matrix of the entry's motion node, and
+ * clears flag 0x1 of every target while the variables' m_damageDisabled is non-zero and sets it
  * otherwise (behaviour inferred). Two preconditions are unchecked. The factory fn_801E7128 assumes
  * its allocation succeeds: when operator new fails, the branch at USA (GUPE8P) 0x801E7150 skips
  * Target's constructor, but the null pointer still goes on to the registration at 0x801E7AF4, which
@@ -24,39 +24,39 @@
  * entry holds a target and that the records still run in step with the targets, each with a motion
  * node that stMtnGetNodeTransform finds and a valid offset pointer. */
 UnkBossTargetImpl_8017B218::UnkBossTargetImpl_8017B218(BossVarParam *param) : m_param(param) {
-    const UnkBossParamRecord2 *record = m_param->field_0x4->field_0x18;
+    const UnkBossParamRecord2 *record = m_param->m_paramTable->targets;
     /* Never used, but the original constructs and destroys it, too. */
     boost::shared_ptr<Target> target;
 
-    while (record != 0 && record->field_0x0 != 0) {
-        m_targets.PushBack(fn_801E7128(m_param->m_charInfo, record->field_0x0));
+    while (record != 0 && record->flags != 0) {
+        m_targets.PushBack(fn_801E7128(m_param->m_charInfo, record->flags));
         record++;
     }
-    m_param->field_0x64 = this;
+    m_param->m_bossTarget = this;
 }
 
 UnkBossTargetImpl_8017B218::~UnkBossTargetImpl_8017B218() {
     if (m_targets.Size() > 0) {
         m_targets.Clear();
     }
-    m_param->field_0x64 = 0;
+    m_param->m_bossTarget = 0;
 }
 
 void UnkBossTargetImpl_8017B218::Update(float arg) {
-    if (m_param->field_0x3C != 0) {
+    if (m_param->m_motion != 0) {
         UnkPtrList_80028B30<Target>::Iterator it;
         const UnkBossParamRecord2 *record;
 
-        for (it = m_targets.Begin(), record = m_param->field_0x4->field_0x18; it != m_targets.End();
+        for (it = m_targets.Begin(), record = m_param->m_paramTable->targets; it != m_targets.End();
              it++, record++) {
             Matrix34 matrix;
 
             MotionMatrixToMatrix34(
-                &matrix, &stMtnGetNodeTransform(m_param->field_0x3C, record->field_0x4)->matrix);
-            fn_800CCE38((*it).get(), matrix.TransformPoint(*record->field_0x8));
-            if (m_param->field_0x18 != 0 && ((*it)->m_flags & 1)) {
+                &matrix, &stMtnGetNodeTransform(m_param->m_motion, record->nodeId)->matrix);
+            fn_800CCE38((*it).get(), matrix.TransformPoint(*record->offset));
+            if (m_param->m_damageDisabled != 0 && ((*it)->m_flags & 1)) {
                 (*it)->ClearFlags(1);
-            } else if (m_param->field_0x18 == 0 && !((*it)->m_flags & 1)) {
+            } else if (m_param->m_damageDisabled == 0 && !((*it)->m_flags & 1)) {
                 (*it)->SetFlags(1);
             }
         }

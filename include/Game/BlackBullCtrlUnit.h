@@ -126,7 +126,7 @@ CHECK_SIZEOF(BlackBullCtrlUnit_FireBall, 0x60);
 
 /* BlackBullCtrlUnit_AttackCallback (class name from RTTI): the base of the units that take the hits
  * on one of the boss's probes. Its constructor installs OnHitBefore and OnDamage of this unit on
- * the attack object of probe number index of the variables' field_0x54. The destructor and Update
+ * the attack object of probe number index of the variables' m_charaColli. The destructor and Update
  * are inline; the copies the linker keeps are at USA (GUPE8P) 0x80232AB0 (destructor) and
  * 0x80233580 (Update). */
 class BlackBullCtrlUnit_AttackCallback : public BlackBullCtrlUnit, public AttackCallbackContainer {
@@ -141,8 +141,8 @@ CHECK_SIZEOF(BlackBullCtrlUnit_AttackCallback, 0x20);
 
 /* The hit units of the boss's body, eye and other probes (class names from RTTI). Their
  * constructors are inline (the copies the linker keeps are at USA (GUPE8P) 0x80232BD8, 0x80232B48
- * and 0x80232A20); their destructors are implicit. A hit while the variables' field_0x19 is set is
- * blocked. The body and other probes only show the damage effect; the eye takes the damage
+ * and 0x80232A20); their destructors are implicit. A hit while the variables' m_invincible is set
+ * is blocked. The body and other probes only show the damage effect; the eye takes the damage
  * (behaviour from the bodies). */
 class BlackBullCtrlUnit_AttackCallbackBody : public BlackBullCtrlUnit_AttackCallback {
   public:

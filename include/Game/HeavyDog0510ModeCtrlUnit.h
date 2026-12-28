@@ -22,8 +22,8 @@
 
 /* The mode units of the HEAVY_DOG_0510 boss (class names and bases from RTTI): the units that
  * HeavyDog0510ModeCtrlUnit::CreateUnit (HeavyDog0510ModeCtrlUnit.cpp) creates for the mode in
- * BossVarParam::field_0xC. Their Update bodies request the next mode by storing its number in
- * BossVarParam::field_0x14, which BossModeCtrlUnit::Update moves to field_0xC and passes to
+ * BossVarParam::m_mode. Their Update bodies request the next mode by storing its number in
+ * BossVarParam::m_nextMode, which BossModeCtrlUnit::Update moves to m_mode and passes to
  * CreateUnit (see BossVarParam). The number selects a CreateUnit case or the default: MODE_WAIT,
  * which several units request, has no case and gives WAIT. All their methods are inline; the
  * linker keeps the copies and vtables of that file.
@@ -42,9 +42,9 @@ class HeavyDog0510ModeCtrlUnit_WAIT : public HeavyDog0510CtrlUnit {
 
     virtual bool Update(float arg) {
         if (m_heavyDog0510Param->m_energy >= m_heavyDog0510Param->m_maxEnergy) {
-            m_heavyDog0510Param->field_0x14 = HeavyDogCtrlUnit::MODE_CHASE;
+            m_heavyDog0510Param->m_nextMode = HeavyDogCtrlUnit::MODE_CHASE;
         } else {
-            m_heavyDog0510Param->field_0x14 = HeavyDogCtrlUnit::MODE_ESCAPE;
+            m_heavyDog0510Param->m_nextMode = HeavyDogCtrlUnit::MODE_ESCAPE;
         }
         return false;
     }
@@ -100,7 +100,7 @@ class HeavyDog0510ModeCtrlUnit_CHASE : public HeavyDog0510CtrlUnit {
                 m_heavyDog0510Param->m_params.barrierRadius - 30.0f &&
             m_heavyDog0510Param->m_targetHeightDiff <
                 m_heavyDog0510Param->m_params.arrivalDistance) {
-            m_heavyDog0510Param->field_0x14 = HeavyDogCtrlUnit::MODE_ATK_BARRIER;
+            m_heavyDog0510Param->m_nextMode = HeavyDogCtrlUnit::MODE_ATK_BARRIER;
         }
 
         if (m_heavyDog0510Param->m_targetPosition.y < -52.0f) {
@@ -108,7 +108,7 @@ class HeavyDog0510ModeCtrlUnit_CHASE : public HeavyDog0510CtrlUnit {
                 /* The same bomb as in HeavyDog0510ModeCtrlUnit_ATK_MINE's constructor. */
                 Matrix34 matrix;
                 MotionTransform *transform =
-                    stMtnGetNodeTransform(m_heavyDog0510Param->field_0x3C, 0x1194);
+                    stMtnGetNodeTransform(m_heavyDog0510Param->m_motion, 0x1194);
 
                 MotionMatrixToMatrix34(&matrix, &transform->matrix);
                 Vector3 position(GetTranslation(&matrix));
@@ -177,7 +177,7 @@ class HeavyDog0510ModeCtrlUnit_ESCAPE : public HeavyDog0510CtrlUnit {
         }
 
         if (m_heavyDog0510Param->m_energy >= m_heavyDog0510Param->m_maxEnergy) {
-            m_heavyDog0510Param->field_0x14 = HeavyDogCtrlUnit::MODE_WAIT;
+            m_heavyDog0510Param->m_nextMode = HeavyDogCtrlUnit::MODE_WAIT;
             MessageManager::Instance()->EntryMessage(0xF1, 0, 0, 0);
         }
 
@@ -186,7 +186,7 @@ class HeavyDog0510ModeCtrlUnit_ESCAPE : public HeavyDog0510CtrlUnit {
                 /* The same bomb as in HeavyDog0510ModeCtrlUnit_ATK_MINE's constructor. */
                 Matrix34 matrix;
                 MotionTransform *transform =
-                    stMtnGetNodeTransform(m_heavyDog0510Param->field_0x3C, 0x1194);
+                    stMtnGetNodeTransform(m_heavyDog0510Param->m_motion, 0x1194);
 
                 MotionMatrixToMatrix34(&matrix, &transform->matrix);
                 Vector3 position(GetTranslation(&matrix));
@@ -226,28 +226,28 @@ class HeavyDog0510ModeCtrlUnit_GET_ATK : public HeavyDog0510CtrlUnit {
   public:
     HeavyDog0510ModeCtrlUnit_GET_ATK(HeavyDog0510VarParam *param)
         : BossCtrlUnit(param), HeavyDog0510CtrlUnit(param) {
-        m_heavyDog0510Param->field_0x18 = 1;
+        m_heavyDog0510Param->m_damageDisabled = 1;
         m_heavyDog0510Param->m_moveStopped = 1;
         m_heavyDog0510Param->m_comboHits++;
         m_timer = 0.0f;
     }
 
     virtual ~HeavyDog0510ModeCtrlUnit_GET_ATK() {
-        m_heavyDog0510Param->field_0x18 = 0;
+        m_heavyDog0510Param->m_damageDisabled = 0;
     }
 
     virtual bool Update(float arg) {
-        if (m_heavyDog0510Param->field_0x18) {
+        if (m_heavyDog0510Param->m_damageDisabled) {
             m_timer += g_gameState.frameTime.play.time;
             if (m_timer > m_heavyDog0510Param->m_params.hitInvincibleTime) {
-                m_heavyDog0510Param->field_0x14 = HeavyDogCtrlUnit::MODE_WAIT;
+                m_heavyDog0510Param->m_nextMode = HeavyDogCtrlUnit::MODE_WAIT;
             }
         }
         return false;
     }
 
     /* Cleared by the constructor; Update adds g_gameState.frameTime.play.time while
-     * BossVarParam::field_0x18 is set (name inferred). */
+     * BossVarParam::m_damageDisabled is set (name inferred). */
     /* 0x10 */ float m_timer;
 };
 CHECK_SIZEOF(HeavyDog0510ModeCtrlUnit_GET_ATK, 0x24);
@@ -256,33 +256,32 @@ class HeavyDog0510ModeCtrlUnit_START : public HeavyDog0510CtrlUnit {
   public:
     HeavyDog0510ModeCtrlUnit_START(HeavyDog0510VarParam *param)
         : BossCtrlUnit(param), HeavyDog0510CtrlUnit(param) {
-        stMtnRequestSingleMotion(m_heavyDog0510Param->field_0x3C,
-                                 m_heavyDog0510Param->field_0x44 + 3);
+        stMtnRequestSingleMotion(m_heavyDog0510Param->m_motion,
+                                 m_heavyDog0510Param->m_motionIdBase + 3);
         m_heavyDog0510Param->m_charInfo->m_position = g_zeroVector;
         m_heavyDog0510Param->m_charInfo->m_rotation = g_zeroRotation;
-        m_heavyDog0510Param->field_0x18 = 1;
+        m_heavyDog0510Param->m_damageDisabled = 1;
         m_heavyDog0510Param->m_moveStopped = 1;
         m_heavyDog0510Param->m_turnStopped = 1;
         m_heavyDog0510Param->AddCtrlUnit(new BossCtrlUnit_PlayCameraMotion(
             m_heavyDog0510Param, 10, &g_zeroVector, &g_zeroRotation, 0.0f, 0.0f));
-        m_heavyDog0510Param->field_0x1A = 0;
+        m_heavyDog0510Param->m_battleActive = 0;
         MessageManager::Instance()->EntryMessage(0xEC, 0, 0, 0);
         CreateCsdOneShot("CsdFiles/BChara_BFalcon", "bchara", "open");
     }
 
     virtual ~HeavyDog0510ModeCtrlUnit_START() {
-        stMtnPrepareBlendWithTarget(m_heavyDog0510Param->field_0x3C, ST_MTN_BLEND_TYPE_TRANS, -1,
-                                    -1);
-        stMtnRequestBlendFrame(m_heavyDog0510Param->field_0x3C, 0, 20.0f);
-        stMtnRequestSingleMotion(m_heavyDog0510Param->field_0x3C,
-                                 m_heavyDog0510Param->field_0x44 + 1);
-        m_heavyDog0510Param->field_0x18 = 0;
-        m_heavyDog0510Param->field_0x1A = 1;
+        stMtnPrepareBlendWithTarget(m_heavyDog0510Param->m_motion, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
+        stMtnRequestBlendFrame(m_heavyDog0510Param->m_motion, 0, 20.0f);
+        stMtnRequestSingleMotion(m_heavyDog0510Param->m_motion,
+                                 m_heavyDog0510Param->m_motionIdBase + 1);
+        m_heavyDog0510Param->m_damageDisabled = 0;
+        m_heavyDog0510Param->m_battleActive = 1;
     }
 
     virtual bool Update(float arg) {
-        if (stMtnControlWorkFlag(m_heavyDog0510Param->field_0x3C, 0, 3, ST_MTN_FLAG_CTRL_READ)) {
-            m_heavyDog0510Param->field_0x14 = HeavyDogCtrlUnit::MODE_WAIT;
+        if (stMtnControlWorkFlag(m_heavyDog0510Param->m_motion, 0, 3, ST_MTN_FLAG_CTRL_READ)) {
+            m_heavyDog0510Param->m_nextMode = HeavyDogCtrlUnit::MODE_WAIT;
         }
         return false;
     }
@@ -293,31 +292,30 @@ class HeavyDog0510ModeCtrlUnit_BELOW_HALF : public HeavyDog0510CtrlUnit {
   public:
     HeavyDog0510ModeCtrlUnit_BELOW_HALF(HeavyDog0510VarParam *param)
         : BossCtrlUnit(param), HeavyDog0510CtrlUnit(param) {
-        stMtnRequestSingleMotion(m_heavyDog0510Param->field_0x3C,
-                                 m_heavyDog0510Param->field_0x44 + 4);
-        m_heavyDog0510Param->field_0x18 = 1;
+        stMtnRequestSingleMotion(m_heavyDog0510Param->m_motion,
+                                 m_heavyDog0510Param->m_motionIdBase + 4);
+        m_heavyDog0510Param->m_damageDisabled = 1;
         m_heavyDog0510Param->m_moveStopped = 1;
         m_heavyDog0510Param->m_turnStopped = 1;
         m_heavyDog0510Param->AddCtrlUnit(
             new BossCtrlUnit_PlayCameraMotion(m_heavyDog0510Param, 8, 0.0f, 0.0f));
-        m_heavyDog0510Param->field_0x1A = 0;
+        m_heavyDog0510Param->m_battleActive = 0;
         MessageManager::Instance()->EntryMessage(0xEE, 0, 0, 0);
         fn_8034DF48(12, -2);
     }
 
     virtual ~HeavyDog0510ModeCtrlUnit_BELOW_HALF() {
-        stMtnPrepareBlendWithTarget(m_heavyDog0510Param->field_0x3C, ST_MTN_BLEND_TYPE_TRANS, -1,
-                                    -1);
-        stMtnRequestBlendFrame(m_heavyDog0510Param->field_0x3C, 0, 40.0f);
-        stMtnRequestSingleMotion(m_heavyDog0510Param->field_0x3C,
-                                 m_heavyDog0510Param->field_0x44 + 1);
-        m_heavyDog0510Param->field_0x18 = 0;
-        m_heavyDog0510Param->field_0x1A = 1;
+        stMtnPrepareBlendWithTarget(m_heavyDog0510Param->m_motion, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
+        stMtnRequestBlendFrame(m_heavyDog0510Param->m_motion, 0, 40.0f);
+        stMtnRequestSingleMotion(m_heavyDog0510Param->m_motion,
+                                 m_heavyDog0510Param->m_motionIdBase + 1);
+        m_heavyDog0510Param->m_damageDisabled = 0;
+        m_heavyDog0510Param->m_battleActive = 1;
     }
 
     virtual bool Update(float arg) {
-        if (stMtnControlWorkFlag(m_heavyDog0510Param->field_0x3C, 0, 3, ST_MTN_FLAG_CTRL_READ)) {
-            m_heavyDog0510Param->field_0x14 = HeavyDogCtrlUnit::MODE_WAIT;
+        if (stMtnControlWorkFlag(m_heavyDog0510Param->m_motion, 0, 3, ST_MTN_FLAG_CTRL_READ)) {
+            m_heavyDog0510Param->m_nextMode = HeavyDogCtrlUnit::MODE_WAIT;
         }
         return false;
     }
@@ -329,16 +327,16 @@ class HeavyDog0510ModeCtrlUnit_DESTROY : public HeavyDog0510CtrlUnit {
     HeavyDog0510ModeCtrlUnit_DESTROY(HeavyDog0510VarParam *param)
         : BossCtrlUnit(param), HeavyDog0510CtrlUnit(param) {
         m_goalRequested = false;
-        stMtnRequestSingleMotion(m_heavyDog0510Param->field_0x3C,
-                                 m_heavyDog0510Param->field_0x44 + 2);
+        stMtnRequestSingleMotion(m_heavyDog0510Param->m_motion,
+                                 m_heavyDog0510Param->m_motionIdBase + 2);
         m_heavyDog0510Param->m_charInfo->m_position = g_zeroVector;
         m_heavyDog0510Param->m_charInfo->m_rotation = g_zeroRotation;
-        m_heavyDog0510Param->field_0x18 = 1;
+        m_heavyDog0510Param->m_damageDisabled = 1;
         m_heavyDog0510Param->m_moveStopped = 1;
         m_heavyDog0510Param->m_turnStopped = 1;
         m_heavyDog0510Param->AddCtrlUnit(new BossCtrlUnit_PlayCameraMotion(
             m_heavyDog0510Param, 9, &g_zeroVector, &g_zeroRotation, 0.0f, 0.0f));
-        m_heavyDog0510Param->field_0x1A = 0;
+        m_heavyDog0510Param->m_battleActive = 0;
         MessageManager::Instance()->EntryMessage(0xEF, 0, 0, 0);
         m_heavyDog0510Param->AddCtrlUnit(new HeavyDogCtrlUnit_DestroyEffect(m_heavyDog0510Param));
         fn_8034DF48(7, -2);
@@ -350,7 +348,7 @@ class HeavyDog0510ModeCtrlUnit_DESTROY : public HeavyDog0510CtrlUnit {
         if (!m_goalRequested) {
             MotionRange range;
 
-            stMtnGetRange(m_heavyDog0510Param->field_0x3C, 0, &range);
+            stMtnGetRange(m_heavyDog0510Param->m_motion, 0, &range);
             if (range.currentFrame > range.endFrame - 60.0f) {
                 StageActionManager::Instance()->ChangeEntry(StageAction::Goal, false);
                 m_goalRequested = true;
@@ -374,7 +372,7 @@ class HeavyDog0510ModeCtrlUnit_ATK_ROCKET : public HeavyDog0510CtrlUnit {
     virtual ~HeavyDog0510ModeCtrlUnit_ATK_ROCKET() {}
 
     virtual bool Update(float arg) {
-        m_heavyDog0510Param->field_0x14 = HeavyDogCtrlUnit::MODE_WAIT;
+        m_heavyDog0510Param->m_nextMode = HeavyDogCtrlUnit::MODE_WAIT;
         return false;
     }
 };
@@ -417,7 +415,7 @@ class HeavyDog0510ModeCtrlUnit_ATK_BARRIER : public HeavyDog0510CtrlUnit {
         case 1:
             if (m_timer > m_heavyDog0510Param->m_params.barrierDuration) {
                 MessageManager::Instance()->EntryMessage(0xF0, 0, 0, 0);
-                m_heavyDog0510Param->field_0x14 = HeavyDogCtrlUnit::MODE_WAIT;
+                m_heavyDog0510Param->m_nextMode = HeavyDogCtrlUnit::MODE_WAIT;
             }
             break;
         }
@@ -444,7 +442,7 @@ class HeavyDog0510ModeCtrlUnit_ATK_MINE : public HeavyDog0510CtrlUnit {
          * is not expanded, as it calls other inline functions, whereas the original has the code in
          * place in all three functions. */
         Matrix34 matrix;
-        MotionTransform *transform = stMtnGetNodeTransform(m_heavyDog0510Param->field_0x3C, 0x1194);
+        MotionTransform *transform = stMtnGetNodeTransform(m_heavyDog0510Param->m_motion, 0x1194);
 
         MotionMatrixToMatrix34(&matrix, &transform->matrix);
         Vector3 position(GetTranslation(&matrix));
@@ -465,7 +463,7 @@ class HeavyDog0510ModeCtrlUnit_ATK_MINE : public HeavyDog0510CtrlUnit {
     virtual ~HeavyDog0510ModeCtrlUnit_ATK_MINE() {}
 
     virtual bool Update(float arg) {
-        m_heavyDog0510Param->field_0x14 = HeavyDogCtrlUnit::MODE_WAIT;
+        m_heavyDog0510Param->m_nextMode = HeavyDogCtrlUnit::MODE_WAIT;
         return false;
     }
 };
@@ -481,7 +479,7 @@ class HeavyDog0510ModeCtrlUnit_MOVETEST : public HeavyDog0510CtrlUnit {
     virtual bool Update(float arg) {
         m_heavyDog0510Param->m_destination.y = m_heavyDog0510Param->m_targetPosition.y;
         m_heavyDog0510Param->m_destOrbitAngle = m_heavyDog0510Param->m_targetOrbitAngle;
-        m_heavyDog0510Param->field_0x14 = HeavyDogCtrlUnit::MODE_WAIT;
+        m_heavyDog0510Param->m_nextMode = HeavyDogCtrlUnit::MODE_WAIT;
         return false;
     }
 };

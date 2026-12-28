@@ -128,7 +128,7 @@ bool DevilDoomCtrlUnit_BitAttackControl::Update(float arg) {
         Finish();
         return false;
     }
-    if (!m_devilDoomParam->field_0x1A) {
+    if (!m_devilDoomParam->m_battleActive) {
         Finish();
         return false;
     }
@@ -438,7 +438,7 @@ DevilDoomCtrlUnit_Bit::~DevilDoomCtrlUnit_Bit() {
  * STATE_BREAK breaks, STATE_REMOVE_RESPAWN (not entered) and STATE_REMOVE_DONE remove the bit,
  * STATE_WAIT_DONE waits for the attack to end, and STATE_WAIT_RESPAWN waits to appear again. */
 bool DevilDoomCtrlUnit_Bit::Update(float arg) {
-    if (m_devilDoomParam->field_0x24 <= 0.0f) {
+    if (m_devilDoomParam->m_hp <= 0.0f) {
         return true;
     }
     UnkDevilDoomSubEntry_8030C868 *place = &m_devilDoomParam->m_bitGroups[m_group].m_slots[m_slot];
@@ -453,7 +453,7 @@ bool DevilDoomCtrlUnit_Bit::Update(float arg) {
     case STATE_AIM:
         m_nextState = STATE_NONE;
         place->m_recall = 0;
-        if (!place->m_hold && m_devilDoomParam->field_0x1A) {
+        if (!place->m_hold && m_devilDoomParam->m_battleActive) {
             switch (m_devilDoomParam->m_bitPattern) {
             case DevilDoomVarParam::BIT_PATTERN_1:
                 /* Fires when the player is within 45 degrees of the bit, seen from the boss. */
@@ -520,7 +520,7 @@ bool DevilDoomCtrlUnit_Bit::Update(float arg) {
         }
         break;
     case STATE_CHARGE:
-        if (place->m_recall || !m_devilDoomParam->field_0x1A) {
+        if (place->m_recall || !m_devilDoomParam->m_battleActive) {
             m_state = m_nextState;
             break;
         }
@@ -569,7 +569,7 @@ bool DevilDoomCtrlUnit_Bit::Update(float arg) {
         }
         break;
     case STATE_LASER:
-        if (place->m_recall || !m_devilDoomParam->field_0x1A) {
+        if (place->m_recall || !m_devilDoomParam->m_battleActive) {
             m_state = m_nextState;
             break;
         }
@@ -685,7 +685,7 @@ bool DevilDoomCtrlUnit_Bit::Appear() {
     m_matrix = g_identityMatrix;
 
     m_bodyEffect = Effect::PJS::EffectManagerPJS::Instance()->Create(
-        boost::shared_ptr<EffectLaunchInfo>(m_devilDoomParam->field_0x6C), 6);
+        boost::shared_ptr<EffectLaunchInfo>(m_devilDoomParam->m_effectLaunchInfo), 6);
     boost::shared_ptr<EffectElement> effect(m_bodyEffect.lock());
     if (effect) {
         effect->SetMatrixSource(&m_matrix);
@@ -717,7 +717,7 @@ bool DevilDoomCtrlUnit_Bit::Appear() {
     Vector3 start;
     m_devilDoomParam->m_bitGroups[m_group].m_slots[m_slot].m_blend = 0.0f;
     for (int i = 0; i < 3; i++) {
-        transform = stMtnGetNodeTransform(m_devilDoomParam->field_0x3C, i + 0x42F);
+        transform = stMtnGetNodeTransform(m_devilDoomParam->m_motion, i + 0x42F);
         point.x = transform->matrix.values[0][3];
         point.y = transform->matrix.values[1][3];
         point.z = transform->matrix.values[2][3];
@@ -730,7 +730,8 @@ bool DevilDoomCtrlUnit_Bit::Appear() {
 
         effect =
             Effect::PJS::EffectManagerPJS::Instance()
-                ->Create(boost::shared_ptr<EffectLaunchInfo>(m_devilDoomParam->field_0x6C), 0x23)
+                ->Create(boost::shared_ptr<EffectLaunchInfo>(m_devilDoomParam->m_effectLaunchInfo),
+                         0x23)
                 .lock();
         if (effect) {
             Matrix34 matrix;
@@ -762,7 +763,7 @@ bool DevilDoomCtrlUnit_Bit::Appear() {
 
 void DevilDoomCtrlUnit_Bit::StartCharge() {
     m_chargeEffect = Effect::PJS::EffectManagerPJS::Instance()->Create(
-        boost::shared_ptr<EffectLaunchInfo>(m_devilDoomParam->field_0x6C), 0xA);
+        boost::shared_ptr<EffectLaunchInfo>(m_devilDoomParam->m_effectLaunchInfo), 0xA);
     boost::shared_ptr<EffectElement> effect(m_chargeEffect.lock());
     if (effect) {
         effect->SetMatrixSource(&m_matrix);
@@ -796,9 +797,10 @@ void DevilDoomCtrlUnit_Bit::Break() {
     }
     m_devilDoomParam->m_bitGroups[m_group].m_slots[m_slot].m_active = 0;
 
-    effect = Effect::PJS::EffectManagerPJS::Instance()
-                 ->Create(boost::shared_ptr<EffectLaunchInfo>(m_devilDoomParam->field_0x6C), 0)
-                 .lock();
+    effect =
+        Effect::PJS::EffectManagerPJS::Instance()
+            ->Create(boost::shared_ptr<EffectLaunchInfo>(m_devilDoomParam->m_effectLaunchInfo), 0)
+            .lock();
     if (effect) {
         effect->SetBasePosition(GetTranslation(&m_matrix));
         effect->SetTimeScaleSource(&g_gameState.frameTime.character.scale);
@@ -877,14 +879,14 @@ void DevilDoomCtrlUnit_BitLaser::Init() {
     m_beamMatrix = m_matrix = g_identityMatrix;
 
     m_beamEffect = Effect::PJS::EffectManagerPJS::Instance()->Create(
-        boost::shared_ptr<EffectLaunchInfo>(m_devilDoomParam->field_0x6C), 0x1B);
+        boost::shared_ptr<EffectLaunchInfo>(m_devilDoomParam->m_effectLaunchInfo), 0x1B);
     boost::shared_ptr<EffectElement> effect(m_beamEffect.lock());
     if (effect) {
         effect->SetMatrixSource(&m_beamMatrix);
         effect->SetTimeScaleSource(&g_gameState.frameTime.character.scale);
     }
     m_startEffect = Effect::PJS::EffectManagerPJS::Instance()->Create(
-        boost::shared_ptr<EffectLaunchInfo>(m_devilDoomParam->field_0x6C), 0x1D);
+        boost::shared_ptr<EffectLaunchInfo>(m_devilDoomParam->m_effectLaunchInfo), 0x1D);
     effect = m_startEffect.lock();
     if (effect) {
         effect->SetMatrixSource(&m_matrix);

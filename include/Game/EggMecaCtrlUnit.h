@@ -89,7 +89,7 @@ CHECK_SIZEOF(EggMecaCtrlUnit_GetStatus, 0x1C);
  * empty hook. */
 class EggMecaModeCtrlUnit : public EggMecaCtrlUnit, public BossModeCtrlUnit {
   public:
-    /* Mode numbers stored in BossVarParam::field_0xC and field_0x14 (names inferred from the
+    /* Mode numbers stored in BossVarParam::m_mode and m_nextMode (names inferred from the
      * EggMecaModeCtrlUnit_* RTTI class names). Mode 7 has no unit of its own. */
     enum Mode {
         MODE_NONE = 0,
@@ -110,7 +110,7 @@ class EggMecaModeCtrlUnit : public EggMecaCtrlUnit, public BossModeCtrlUnit {
         MODE_DEATH = 16
     };
 
-    /* Boss-relative motion offsets added to BossVarParam::field_0x44 (names inferred from the
+    /* Boss-relative motion offsets added to BossVarParam::m_motionIdBase (names inferred from the
      * mode units that play each motion). */
     enum Motion {
         MOTION_HAMMER = 1,

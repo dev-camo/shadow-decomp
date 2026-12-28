@@ -22,7 +22,7 @@ bool BlackBull0412CtrlUnit_MoveMotion::Update(float arg) {
     }
 
     u32 targetOffset = 0;
-    u32 current = stMtnGetMotionId(m_blackBull0412Param->field_0x3C, 0);
+    u32 current = stMtnGetMotionId(m_blackBull0412Param->m_motion, 0);
 
     float absAngle = std::fabs(m_blackBull0412Param->m_remainingTurn);
     if (absAngle * (180.0f / g_pi) > m_blackBull0412Param->m_params.turnMotionAngle) {
@@ -32,14 +32,14 @@ bool BlackBull0412CtrlUnit_MoveMotion::Update(float arg) {
         } else if (m_blackBull0412Param->m_remainingTurn >
                    m_blackBull0412Param->m_params.turnHardAngle * (g_pi / 180.0f)) {
             targetOffset = 11;
-        } else if (current != static_cast<u16>(m_blackBull0412Param->field_0x44 + 7) &&
-                   current != static_cast<u16>(m_blackBull0412Param->field_0x44 + 8) &&
-                   current != static_cast<u16>(m_blackBull0412Param->field_0x44 + 9) &&
-                   current != static_cast<u16>(m_blackBull0412Param->field_0x44 + 5)) {
+        } else if (current != static_cast<u16>(m_blackBull0412Param->m_motionIdBase + 7) &&
+                   current != static_cast<u16>(m_blackBull0412Param->m_motionIdBase + 8) &&
+                   current != static_cast<u16>(m_blackBull0412Param->m_motionIdBase + 9) &&
+                   current != static_cast<u16>(m_blackBull0412Param->m_motionIdBase + 5)) {
             targetOffset = 5;
         }
-    } else if (stMtnControlWorkFlag(m_blackBull0412Param->field_0x3C, 0, 3,
-                                    ST_MTN_FLAG_CTRL_READ) != 0) {
+    } else if (stMtnControlWorkFlag(m_blackBull0412Param->m_motion, 0, 3, ST_MTN_FLAG_CTRL_READ) !=
+               0) {
         int roll = static_cast<int>(6.0f * RandomFloat());
         switch (roll) {
         case 0:
@@ -58,16 +58,16 @@ bool BlackBull0412CtrlUnit_MoveMotion::Update(float arg) {
     }
 
     if (targetOffset != 0 &&
-        current != static_cast<u16>(m_blackBull0412Param->field_0x44 + targetOffset)) {
-        stMtnPrepareBlendWithTarget(m_blackBull0412Param->field_0x3C, ST_MTN_BLEND_TYPE_TRANS, -1,
+        current != static_cast<u16>(m_blackBull0412Param->m_motionIdBase + targetOffset)) {
+        stMtnPrepareBlendWithTarget(m_blackBull0412Param->m_motion, ST_MTN_BLEND_TYPE_TRANS, -1,
                                     -1);
-        stMtnRequestSingleMotion(m_blackBull0412Param->field_0x3C,
-                                 m_blackBull0412Param->field_0x44 + targetOffset);
-        if (targetOffset == 7 || IsMotionPlaying(m_blackBull0412Param->field_0x3C,
-                                                 m_blackBull0412Param->field_0x44 + 7)) {
-            stMtnRequestBlendFrame(m_blackBull0412Param->field_0x3C, 0, 10.0f);
+        stMtnRequestSingleMotion(m_blackBull0412Param->m_motion,
+                                 m_blackBull0412Param->m_motionIdBase + targetOffset);
+        if (targetOffset == 7 || IsMotionPlaying(m_blackBull0412Param->m_motion,
+                                                 m_blackBull0412Param->m_motionIdBase + 7)) {
+            stMtnRequestBlendFrame(m_blackBull0412Param->m_motion, 0, 10.0f);
         } else {
-            stMtnRequestBlendFrame(m_blackBull0412Param->field_0x3C, 0, 40.0f);
+            stMtnRequestBlendFrame(m_blackBull0412Param->m_motion, 0, 40.0f);
         }
     }
 

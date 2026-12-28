@@ -1,7 +1,7 @@
 /* HeavyDog0510ModeCtrlUnit (class name from RTTI): the control unit of the HEAVY_DOG_0510 boss
  * that runs its current mode through the mode units of HeavyDog0510ModeCtrlUnit.h.
- * BossModeCtrlUnit::Update passes CreateUnit BossVarParam::field_0xC, which it fills from the
- * mode requested in field_0x14 (see BossVarParam). File name inferred from the class. The linker
+ * BossModeCtrlUnit::Update passes CreateUnit BossVarParam::m_mode, which it fills from the
+ * mode requested in m_nextMode (see BossVarParam). File name inferred from the class. The linker
  * keeps this file's copies of the inline methods and vtables of the mode units and of
  * HeavyDog0510CtrlUnit. The methods below are in reverse address order (deferred inlining emits
  * functions last-defined first). */

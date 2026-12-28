@@ -221,8 +221,8 @@ CHECK_SIZEOF(EggMecaParams, 0x120);
 struct EggMecaVarParam : public BossVarParam {
     EggMecaVarParam() {
         m_charInfo = boost::shared_ptr<BossCharInfo>(new BossCharInfo(CharInfo::ID_EGG_MECA));
-        field_0x24 = 0.0f;
-        field_0x48 = g_zeroVector;
+        m_hp = 0.0f;
+        m_modelOffset = g_zeroVector;
         m_playerOnGround = 0;
         m_moveStopped = 0;
         m_turnStopped = 0;

@@ -280,7 +280,7 @@ HeavyDog0410CtrlUnit_Dust::HeavyDog0410CtrlUnit_Dust(HeavyDog0410VarParam *param
     : BossCtrlUnit(param), HeavyDog0410CtrlUnit(param) {
     m_phase = 3;
     m_effect = Effect::PJS::EffectManagerPJS::Instance()->Create(
-        boost::shared_ptr<EffectLaunchInfo>(m_heavyDog0410Param->field_0x6C), 0x16);
+        boost::shared_ptr<EffectLaunchInfo>(m_heavyDog0410Param->m_effectLaunchInfo), 0x16);
 
     boost::shared_ptr<EffectElement> effect(m_effect.lock());
     if (effect) {

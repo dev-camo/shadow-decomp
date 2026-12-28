@@ -84,16 +84,16 @@ static GadgetParamInfo s_paramInfo[] = {
 
 void HeavyDog0510::Init() {
     ReadOwner();
-    m_varParam.field_0x4 = &s_paramTable;
+    m_varParam.m_paramTable = &s_paramTable;
     new BossCtrl(this, &m_varParam);
 
-    /* field_0x8 is stored and loaded back for field_0x24, which a chained assignment does not
+    /* m_fullHp is stored and loaded back for m_hp, which a chained assignment does not
      * do. */
-    m_varParam.field_0x8 = 140.0f;
+    m_varParam.m_fullHp = 140.0f;
     m_varParam.m_params.arrivalDistance = 0.5f * m_varParam.m_params.barrierHeight;
-    m_varParam.field_0x24 = m_varParam.field_0x8;
+    m_varParam.m_hp = m_varParam.m_fullHp;
     m_varParam.m_launcherHealth = m_varParam.m_params.launcherHealth;
-    m_varParam.field_0x6C = g_bossEffectLaunchInfo;
+    m_varParam.m_effectLaunchInfo = g_bossEffectLaunchInfo;
     m_varParam.m_destination = m_varParam.m_homePosition = m_varParam.m_charInfo->m_position;
     m_varParam.m_faceVelocity = 0;
 
@@ -131,9 +131,9 @@ void HeavyDog0510::Init() {
     m_varParam.AddCtrlUnit(new BossCtrlUnit_Shadow(&m_varParam, m_varParam.m_params.shadowSize));
 
     if (field_0x31) {
-        m_varParam.field_0x14 = HeavyDogCtrlUnit::MODE_WAIT;
+        m_varParam.m_nextMode = HeavyDogCtrlUnit::MODE_WAIT;
     } else {
-        m_varParam.field_0x14 = HeavyDogCtrlUnit::MODE_START;
+        m_varParam.m_nextMode = HeavyDogCtrlUnit::MODE_START;
     }
 }
 

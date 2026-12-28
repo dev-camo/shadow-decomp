@@ -74,14 +74,14 @@ extern "C" void fn_80283514(void) {}
 
 void BlackDoom::Init() {
     ReadOwner();
-    m_varParam.field_0x4 = &s_paramTable;
+    m_varParam.m_paramTable = &s_paramTable;
     new BossCtrl(this, &m_varParam);
 
-    /* Two statements: the original stores field_0x8 and loads it back for field_0x24, which a
+    /* Two statements: the original stores m_fullHp and loads it back for m_hp, which a
      * chained assignment does not do. */
-    m_varParam.field_0x8 = 100.0f;
-    m_varParam.field_0x24 = m_varParam.field_0x8;
-    m_varParam.field_0x6C = g_bossEffectLaunchInfo;
+    m_varParam.m_fullHp = 100.0f;
+    m_varParam.m_hp = m_varParam.m_fullHp;
+    m_varParam.m_effectLaunchInfo = g_bossEffectLaunchInfo;
     m_varParam.m_homePosition = m_varParam.m_charInfo->m_position;
 
     m_varParam.AddCtrlUnit(new BlackDoomCtrlUnit_AttackCallback(&m_varParam));
@@ -131,9 +131,9 @@ void BlackDoom::Init() {
     m_varParam.AddCtrlUnit(new BlackDoomCtrlUnit_DispAura(&m_varParam));
 
     if (field_0x31) {
-        m_varParam.field_0x14 = BlackDoomCtrlUnit::MODE_WAIT;
+        m_varParam.m_nextMode = BlackDoomCtrlUnit::MODE_WAIT;
     } else {
-        m_varParam.field_0x14 = BlackDoomCtrlUnit::MODE_START;
+        m_varParam.m_nextMode = BlackDoomCtrlUnit::MODE_START;
     }
 }
 

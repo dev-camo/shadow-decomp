@@ -12,13 +12,13 @@
 #include "boost/shared_ptr.hpp"
 
 /* The boss's motion. The constructor creates it from the bone id that the boss resource gives for
- * the table's field_0x4, stores it in the variables' field_0x3C and stores in their field_0x44 the
- * resource's value for the table's field_0x8 less the table's field_0xC. Update creates the motion
- * binding once it has the motion and the variables have a clump, passes the character info's
- * position and rotation to the motion, sets the frame speed and the blend speed of each of its
- * players to g_gameState.frameTime.character.scale, updates the motion (stMtnUpdatePlayWork),
- * copies its position back to the character info and passes the variables' field_0x48 to the motion
- * binding (behaviour inferred). */
+ * the table's boneIndex, stores it in the variables' m_motion and stores in their m_motionIdBase
+ * the resource's value for the table's motionIndex less the table's firstMotionNumber. Update
+ * creates the motion binding once it has the motion and the variables have a clump, passes the
+ * character info's position and rotation to the motion, sets the frame speed and the blend speed of
+ * each of its players to g_gameState.frameTime.character.scale, updates the motion
+ * (stMtnUpdatePlayWork), copies its position back to the character info and passes the variables'
+ * m_modelOffset to the motion binding (behaviour inferred). */
 class UnkBossMotionImpl_8017A66C {
   public:
     UnkBossMotionImpl_8017A66C(BossVarParam *param);
@@ -27,7 +27,7 @@ class UnkBossMotionImpl_8017A66C {
         if (m_motion != 0) {
             stMtnDestroyPlayWork(m_motion);
             m_motion = 0;
-            m_param->field_0x3C = 0;
+            m_param->m_motion = 0;
         }
         if (m_motionBinding != 0) {
             delete m_motionBinding;
@@ -56,18 +56,18 @@ CHECK_SIZEOF(UnkBossMotionImpl_8017A66C, 0xC);
 UnkBossMotionImpl_8017A66C::UnkBossMotionImpl_8017A66C(BossVarParam *param)
     : m_motionBinding(0), m_param(param) {
     unsigned int boneId =
-        ResourceManager::Instance()->GetBoneId(RESOURCE_BOSS, m_param->field_0x4->field_0x4);
+        ResourceManager::Instance()->GetBoneId(RESOURCE_BOSS, m_param->m_paramTable->boneIndex);
 
-    m_param->field_0x44 =
-        ResourceManager::Instance()->GetMotionId(RESOURCE_BOSS, m_param->field_0x4->field_0x8);
-    m_param->field_0x44 -= m_param->field_0x4->field_0xC;
-    m_motion = stMtnCreatePlayWork(boneId, m_param->field_0x4->field_0x10);
-    m_param->field_0x3C = m_motion;
+    m_param->m_motionIdBase =
+        ResourceManager::Instance()->GetMotionId(RESOURCE_BOSS, m_param->m_paramTable->motionIndex);
+    m_param->m_motionIdBase -= m_param->m_paramTable->firstMotionNumber;
+    m_motion = stMtnCreatePlayWork(boneId, m_param->m_paramTable->playerCount);
+    m_param->m_motion = m_motion;
 }
 
 void UnkBossMotionImpl_8017A66C::Update(float arg) {
-    if (m_motionBinding == 0 && m_motion != 0 && m_param->field_0x2C != 0) {
-        m_motionBinding = new MotionBinding(m_param->field_0x2C, m_motion);
+    if (m_motionBinding == 0 && m_motion != 0 && m_param->m_clump != 0) {
+        m_motionBinding = new MotionBinding(m_param->m_clump, m_motion);
     }
 
     Vector3 position;
@@ -91,7 +91,7 @@ void UnkBossMotionImpl_8017A66C::Update(float arg) {
     m_param->m_charInfo->m_position.y = motionPosition.y;
     m_param->m_charInfo->m_position.z = motionPosition.z;
     if (m_motionBinding != 0) {
-        m_motionBinding->Update(&m_param->field_0x48);
+        m_motionBinding->Update(&m_param->m_modelOffset);
     }
 }
 
