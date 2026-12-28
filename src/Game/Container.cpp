@@ -51,7 +51,7 @@ void ContainerNormal::Initialize(SetAdapter *owner) {
     m_charInfo = boost::shared_ptr<PickupCharInfo>(new PickupCharInfo(ID_CONTAINER));
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&ContainerNormal::OnCommand, this, _1));
-    m_charInfo->fn_801E4160(boost::weak_ptr<CharInfo>(m_charInfo), 0x80, 30.0f);
+    m_charInfo->CreateTarget(boost::weak_ptr<CharInfo>(m_charInfo), 0x80, 30.0f);
     m_charInfo->SetName("ContainerNormal");
     m_charInfo->SetCategory(CharInfo::CATEGORY_GADGET);
     m_charInfo->m_grabHandler = PickupCharInfo::SetGrabPositionHandler(
@@ -131,14 +131,14 @@ void ContainerNormal::Update(float dt) {
         break;
     }
 
-    m_charInfo->fn_801E413C(&m_charInfo->m_position);
+    m_charInfo->SetTargetPosition(&m_charInfo->m_position);
 }
 
 bool ContainerNormal::TestFlags(const BitSet32 &flags) {
-    if (flags.Test(0) && m_flags.Test(FLAG_PICKED)) {
+    if (flags.Test(TEST_PICKED) && m_flags.Test(FLAG_PICKED)) {
         return true;
     }
-    if (flags.Test(1) && m_flags.Test(FLAG_DONE)) {
+    if (flags.Test(TEST_DONE) && m_flags.Test(FLAG_DONE)) {
         return true;
     }
     return false;

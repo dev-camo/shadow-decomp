@@ -15,7 +15,6 @@
 #include "Game/CharCommonCommand.h"
 #include "Game/Target.h"
 #include "Game/CharaColliManager.h"
-#include "Game/fn_801072C4.h"
 #include "Game/fn_801BFC28.h"
 #include "Game/fn_8033F0F8.h"
 #include "Game/ResourceRequest.h"
@@ -68,7 +67,7 @@ void HealingUnit::Initialize(SetAdapter *owner) {
     m_charInfo = boost::shared_ptr<PickupCharInfo>(new PickupCharInfo(ID_HEALING_UNIT));
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&HealingUnit::OnCommand, this, _1));
-    m_charInfo->fn_801E4160(boost::weak_ptr<CharInfo>(m_charInfo), 0x80, 30.0f);
+    m_charInfo->CreateTarget(boost::weak_ptr<CharInfo>(m_charInfo), 0x80, 30.0f);
     m_charInfo->SetName("HealingUnit");
     m_charInfo->m_grabHandler = PickupCharInfo::SetGrabPositionHandler(
         boost::bind(&HealingUnit::OnSetGrabPosition, this, _1));
@@ -115,7 +114,7 @@ void HealingUnit::Update(float dt) {
         break;
 
     case STATE_BURST:
-        fn_80107060(m_picker, &m_charInfo->m_position, 0);
+        HealingBlast::Create(m_picker, &m_charInfo->m_position, HealingBlast::TYPE_LEVEL1);
         if (boost::shared_ptr<CharInfo> picker = m_picker.lock()) {
             AddScore(picker, SCORE_HEALING_UNIT);
         }
@@ -129,14 +128,14 @@ void HealingUnit::Update(float dt) {
 
     Vector3 targetPosition = m_charInfo->m_position;
     targetPosition.y += 8.0f;
-    m_charInfo->fn_801E413C(&targetPosition);
+    m_charInfo->SetTargetPosition(&targetPosition);
 }
 
 bool HealingUnit::TestFlags(const BitSet32 &flags) {
-    if (flags.Test(0) && m_flags.Test(FLAG_PICKED)) {
+    if (flags.Test(TEST_PICKED) && m_flags.Test(FLAG_PICKED)) {
         return true;
     }
-    if (flags.Test(1) && m_flags.Test(FLAG_DONE)) {
+    if (flags.Test(TEST_DONE) && m_flags.Test(FLAG_DONE)) {
         return true;
     }
     return false;
@@ -279,7 +278,7 @@ static void SendRecover(boost::shared_ptr<CharInfo> hit, void *arg) {
 }
 
 HealingBlast::HealingBlast(Task *parent, const boost::weak_ptr<CharInfo> &owner,
-                           const Vector3 *position, int type, float amount)
+                           const Vector3 *position, Type type, float amount)
     : Task(parent) {
     m_name = s_name;
     m_charInfo =
@@ -289,11 +288,11 @@ HealingBlast::HealingBlast(Task *parent, const boost::weak_ptr<CharInfo> &owner,
     float radius = 0.0f;
     int effectId = 0;
     switch (type) {
-    case 0:
+    case TYPE_LEVEL1:
         radius = 20.0f;
         effectId = 0xC5;
         break;
-    case 1:
+    case TYPE_LEVEL2:
         radius = 40.0f;
         effectId = 0x2DA;
         break;
@@ -379,15 +378,15 @@ void HealingUnit::HealingUnit::Create(SetAdapter *owner) {
 
 /* Initializes the unit without an owner, moves it to position and rotation, and creates the task
  * that updates it under the Gadget root (only when the allocation succeeds), calling its SetRadius
- * with radius without testing the allocation (placeholder name).
+ * with radius without testing the allocation (name inferred).
  *
  * Matching workaround: unit is a non-const reference, a spelling inferred from the bytes: with a
  * const reference the object-pointer load for the first virtual call moves from function offset
  * 0x28 (USA (GUPE8P) 0x80107384) to 0x1C, ahead of the two argument register copies and the
  * argument 0, so the four words at 0x1C-0x28 differ. Revisit when a caller of another shape or the
  * original helper is recovered. */
-static void fn_8010735C(boost::shared_ptr<GadgetPickup::PickupBase> &unit, const Vector3 *position,
-                        const Angle3 *rotation, float radius) {
+static void CreatePickupTask(boost::shared_ptr<GadgetPickup::PickupBase> &unit,
+                             const Vector3 *position, const Angle3 *rotation, float radius) {
     unit->Initialize(0);
     unit->Reset(position, rotation);
 
@@ -396,26 +395,27 @@ static void fn_8010735C(boost::shared_ptr<GadgetPickup::PickupBase> &unit, const
     task->SetRadius(radius);
 }
 
-extern "C" void fn_801072C4(const Vector3 *position, const Angle3 *rotation,
-                            const boost::weak_ptr<CharInfo> &owner, float radius) {
+void HealingUnit::HealingUnit::Create(const Vector3 *position, const Angle3 *rotation,
+                                      const boost::weak_ptr<CharInfo> &owner, float radius) {
     boost::shared_ptr<GadgetPickup::PickupBase> unit =
-        boost::shared_ptr<GadgetPickup::PickupBase>(new HealingUnit::HealingUnit(owner));
+        boost::shared_ptr<GadgetPickup::PickupBase>(new HealingUnit(owner));
 
-    fn_8010735C(unit, position, rotation, radius);
+    CreatePickupTask(unit, position, rotation, radius);
 }
 
-extern "C" void fn_801070CC(const Vector3 *position, const Angle3 *rotation, float radius) {
+void HealingUnit::HealingUnit::Create(const Vector3 *position, const Angle3 *rotation,
+                                      float radius) {
     boost::shared_ptr<GadgetPickup::PickupBase> unit =
-        boost::shared_ptr<GadgetPickup::PickupBase>(new HealingUnit::HealingUnit());
+        boost::shared_ptr<GadgetPickup::PickupBase>(new HealingUnit());
 
-    fn_8010735C(unit, position, rotation, radius);
+    CreatePickupTask(unit, position, rotation, radius);
 }
 
-extern "C" void fn_80107060(const boost::weak_ptr<CharInfo> &owner, const Vector3 *position,
-                            int type) {
+void HealingUnit::HealingBlast::Create(const boost::weak_ptr<CharInfo> &owner,
+                                       const Vector3 *position, Type type) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
 
-    new HealingUnit::HealingBlast(parent, owner, position, type, 1.0f);
+    new HealingBlast(parent, owner, position, type, 1.0f);
 }
 
 GadgetTypeInfo lbl_80526234 = {

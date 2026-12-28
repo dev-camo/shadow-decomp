@@ -26,27 +26,32 @@ namespace GadgetPickup {
  * and const spellings are inferred too. */
 class PickupBase : public GadgetCharInfo {
   public:
+    /* The bits of TestFlags's argument (names inferred): whether the player has picked the object
+     * up, and whether it is used up. */
+    enum Test { TEST_PICKED = 0, TEST_DONE = 1 };
+
     PickupBase(Id id) : GadgetCharInfo(id) {}
     virtual ~PickupBase() {}
 
     /* Copies position to the character info's position and rotation to its rotation (0x801689FC,
      * behaviour from its body). */
     virtual void SetTransform(const Vector3 *position, const Angle3 *rotation);
-    /* The HEALING_UNIT gadget's Create passes its owner and the unit factories pass null. This
-     * implementation (0x800EDB38) does nothing. */
+    /* The Create functions of the descriptors pass their owner, and those that hand out an object
+     * without a descriptor pass null. This implementation (0x800EDB38) does nothing. */
     virtual void Initialize(SetAdapter *owner) {}
     /* Called by PickupBaseTask's update with the update's dt. */
     virtual void Update(float dt) = 0;
-    /* Place the object and start it anew. After Initialize, the Create functions of the gadgets
-     * pass their owner, and the unit factories a position and a rotation; the second function does
-     * nothing here (0x800EDB34). They have one name because the North American Xbox release has
-     * them the other way round in the tables of all six classes (Bomb::Bomb: 0x1894A0 for the
-     * position, then 0x189430 for the owner), and Microsoft's compiler reverses the order of
-     * overloaded virtual functions. */
+    /* Place the object and start it anew. After Initialize, the Create functions of the descriptors
+     * pass their owner, and the others a position and a rotation; the second function does nothing
+     * here (0x800EDB34). They have one name because the North American Xbox release has them the
+     * other way round in the tables of all six classes (Bomb::Bomb: 0x1894A0 for the position, then
+     * 0x189430 for the owner), and Microsoft's compiler reverses the order of overloaded virtual
+     * functions. */
     virtual void Reset(SetAdapter *owner) = 0;
     virtual void Reset(const Vector3 *position, const Angle3 *rotation) {}
-    /* PickupBaseTask's update passes flags with only bit 1 set and finishes the task when the
-     * result is true; PickupBaseTask::fn_801687A4 passes bits 0 and 1. */
+    /* Whether one of the conditions that flags asks for is true. PickupBaseTask's update asks for
+     * TEST_DONE and finishes the task when the result is true; PickupBaseTask::IsPickedOrDone asks
+     * for both. */
     virtual bool TestFlags(const BitSet32 &flags) = 0;
 
     /* 0x6C */ u8 field_0x6C[0x70 - 0x6C];
@@ -57,9 +62,8 @@ CHECK_SIZEOF(PickupBase, 0x70);
  * updates a pickup object. Its constructor (0x80168944) builds the Task under parent, copies unit,
  * zeroes m_radiusSq and takes the object's name (CharInfo::m_name) as the task's name. Its update
  * (0x80168834) calls the object's Update with dt, then finishes the task when the object's
- * TestFlags, given flags with only bit 1 set, reports true, and also, only when m_radiusSq > 0
- * (0, a negative value and a NaN skip it), when fn_80169BE4 reports true for the object
- * (behaviour inferred). */
+ * TestFlags reports true for TEST_DONE, and also, only when m_radiusSq > 0 (0, a negative value and
+ * a NaN skip it), when fn_80169BE4 reports true for the object (behaviour inferred). */
 class PickupBaseTask : public Task {
   public:
     PickupBaseTask(Task *parent, const boost::shared_ptr<PickupBase> &unit);
@@ -68,9 +72,9 @@ class PickupBaseTask : public Task {
 
     /* Stores radius * radius in m_radiusSq (0x80168798, behaviour from its body; name inferred). */
     void SetRadius(float radius);
-    /* Returns the object's TestFlags for flags with bits 0 and 1 set (0x801687A4, behaviour from
-     * its body). */
-    bool fn_801687A4();
+    /* Returns the object's TestFlags for TEST_PICKED and TEST_DONE (0x801687A4, behaviour from its
+     * body; name inferred). */
+    bool IsPickedOrDone();
     /* Calls the object's Reset with owner (0x80168804, behaviour from its body; name inferred). */
     void ResetFromOwner(SetAdapter *owner);
 
@@ -97,8 +101,8 @@ class SetPickupBaseTask : public Gadget {
     /* When m_task is set, moves it below the PostManager root and finishes it (0x8016867C). */
     virtual ~SetPickupBaseTask();
     /* Does nothing when m_task is null. Otherwise calls m_task's Update with dt and, when its
-     * fn_801687A4 is true, moves it below the Gadget root, clears m_task, calls Gadget::Deactivate
-     * and finishes the gadget (0x801685F0). */
+     * IsPickedOrDone is true, moves it below the Gadget root, clears m_task, calls
+     * Gadget::Deactivate and finishes the gadget (0x801685F0). */
     virtual void UpdateBody(float dt);
     /* Does nothing when m_task is null. Otherwise passes owner to m_task's ResetFromOwner, then
      * stores in its m_radiusSq the square of the sum of SetAdapter::GetRange's value for owner and

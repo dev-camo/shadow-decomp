@@ -90,7 +90,8 @@ class ContainerHard : public GadgetPickup::PickupBase {
     virtual void Update(float dt);
     /* As ContainerNormal::Reset. */
     virtual void Reset(SetAdapter *owner);
-    /* True when bit 0 of flags and FLAG_PICKED are set, or bit 1 of flags and FLAG_DONE. */
+    /* True when TEST_PICKED of flags and FLAG_PICKED are set, or TEST_DONE of flags and
+     * FLAG_DONE. */
     virtual bool TestFlags(const BitSet32 &flags);
 
     /* The descriptor's factory: builds a ContainerHard in a shared pointer, calls its Initialize

@@ -12,6 +12,8 @@
 #include "Game/ThrowObject.h"
 #include "layout_check.h"
 
+using HealingUnit::HealingBlast;
+
 /* The radius of the bomb's swept sphere, and the range of a bomb that fn_8033ED10 creates (names
  * inferred from what the code does with them). */
 static const float s_radius = MetersToUnits(0.5f);
@@ -35,8 +37,8 @@ class Bomb : public ThrowObject {
     virtual void Update(float dt);
     /* No-op when range expires. */
     virtual void OnRangeOver();
-    /* Spawns a BombBlast (fn_800ED9E8) when m_kind == 0 or a HealingBlast (fn_80107060 with
-     * type 0) when m_kind == 1 at GetPosition(); does nothing for other m_kind values. */
+    /* Creates a BombBlast when m_kind == 0 or a HealingBlast of TYPE_LEVEL1 when m_kind == 1 at
+     * GetPosition(); does nothing for other m_kind values. */
     virtual void OnHit();
 
     /* When there is a model, passes it the product of the translation to GetPosition() and
@@ -93,10 +95,10 @@ void Bomb::OnHit() {
 
     switch (m_kind) {
     case 0:
-        fn_800ED9E8(&position);
+        ::Bomb::BombBlast::Create(&position);
         break;
     case 1:
-        fn_80107060(GetOwner(), &position, 0);
+        HealingBlast::Create(GetOwner(), &position, HealingBlast::TYPE_LEVEL1);
         break;
     }
 }

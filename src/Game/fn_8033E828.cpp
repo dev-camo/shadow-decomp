@@ -163,7 +163,7 @@ void fn_8033E828(int select, int value, const Vector3 *position, const Angle3 *r
     case 4: {
         Vector3 pos(*position);
         pos.y -= 10.0f;
-        fn_801070CC(&pos, rotation, 500.0f);
+        HealingUnit::HealingUnit::Create(&pos, rotation, 500.0f);
         break;
     }
     case 5: {

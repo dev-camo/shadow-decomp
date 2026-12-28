@@ -1580,7 +1580,7 @@ static void UpdateRightHand(_stMtnCallbackParam *data) {
     frame.RotateY(rotation.y);
     frame.RotateX(rotation.x);
     frame.RotateZ(rotation.z);
-    held->fn_801E41C4(&frame);
+    held->SetGrabPosition(&frame);
 }
 
 static void UpdateHead(_stMtnCallbackParam *data) {

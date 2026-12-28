@@ -34,7 +34,7 @@ void PickupBaseTask::Update(float dt) {
     m_unit->Update(dt);
 
     BitSet32 flags;
-    flags.Set(1);
+    flags.Set(PickupBase::TEST_DONE);
     if (m_unit->TestFlags(flags)) {
         Finish();
     }
@@ -48,10 +48,10 @@ void PickupBaseTask::ResetFromOwner(SetAdapter *owner) {
     m_unit->Reset(owner);
 }
 
-bool PickupBaseTask::fn_801687A4() {
+bool PickupBaseTask::IsPickedOrDone() {
     BitSet32 flags;
-    flags.Set(0);
-    flags.Set(1);
+    flags.Set(PickupBase::TEST_PICKED);
+    flags.Set(PickupBase::TEST_DONE);
     return m_unit->TestFlags(flags);
 }
 
@@ -78,7 +78,7 @@ SetPickupBaseTask::~SetPickupBaseTask() {
 void SetPickupBaseTask::UpdateBody(float dt) {
     if (m_task != 0) {
         m_task->Update(dt);
-        if (m_task->fn_801687A4()) {
+        if (m_task->IsPickedOrDone()) {
             Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
             m_task->SetParent(parent);
             m_task = 0;

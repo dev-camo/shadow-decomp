@@ -30,10 +30,10 @@ namespace Bullet {
 /* Weapon::Bullet::Cannon (class name from RTTI, with Weapon::Bullet::BulletBase as its only direct
  * base): self-owning ballistic projectile affected by gravity (must be heap-allocated with new).
  * Each update advances its parabolic motion, tests m_attack along the step with TestHit, and
- * detonates on impact (spawning a HealingBlast via fn_80107060 for HealCannon01 and HealCannon02,
- * or a CannonBomb for the other kinds) or deletes itself once m_distance reaches s_maxDistance.
- * kind must be below CannonKind::Count (it indexes s_cannonParams without a bounds check). Member
- * names and non-virtual method names are inferred from the bodies. */
+ * detonates on impact (creating a HealingBlast for HealCannon01 and HealCannon02, or a CannonBomb
+ * for the other kinds) or deletes itself once m_distance reaches s_maxDistance. kind must be below
+ * CannonKind::Count (it indexes s_cannonParams without a bounds check). Member names and
+ * non-virtual method names are inferred from the bodies. */
 class Cannon : public BulletBase {
   public:
     /* Initializes motion, range and attack callbacks for kind and tests at once what lies before
@@ -62,9 +62,10 @@ class Cannon : public BulletBase {
      * ATTACK_RESULT_DAMAGED, ATTACK_RESULT_DESTROYED and ATTACK_RESULT_BLOCKED. */
     void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     void OnHitAfter(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* Handles impact: for HealCannon01 and HealCannon02 plays sound 0xE02E and spawns a
-     * HealingBlast via fn_80107060; for other kinds spawns a CannonBomb carrying m_attack when
-     * hit.m_attackResult is ATTACK_RESULT_DAMAGED or ATTACK_RESULT_DESTROYED (name inferred). */
+    /* Handles impact: for HealCannon01 and HealCannon02 plays sound 0xE02E and creates a
+     * HealingBlast of TYPE_LEVEL1 and TYPE_LEVEL2; for other kinds spawns a CannonBomb carrying
+     * m_attack when hit.m_attackResult is ATTACK_RESULT_DAMAGED or ATTACK_RESULT_DESTROYED (name
+     * inferred). */
     void OnHit(const BulletHit &hit);
     /* Plays the trail effect of the bullet's kind, when it has one, and moves it to the bullet
      * (name inferred). */

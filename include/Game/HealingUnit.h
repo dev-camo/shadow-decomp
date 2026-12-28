@@ -24,23 +24,30 @@ namespace HealingUnit {
  * and an effect. The first time m_charCollision passes the probe's hits on, OnCollision sends the
  * character infos in them RecoverCommands (see OnCollision). The 1-second timer counts down from
  * the second update on; the update that finds it <= 0 enters STATE_FINISHED and the next one marks
- * the task finished. Created by fn_80107060. Method and member names are inferred, and so are the
- * parameters' pointer, reference and const spellings. */
+ * the task finished. Method and member names are inferred, and so are the parameters' pointer,
+ * reference and const spellings. */
 class HealingBlast : public Task {
   public:
+    /* The two sizes of the blast (names inferred: the effect of the smaller one is called
+     * "healsphere" in COMMONEFFECT.EFD, that of the larger one "healspherelv2"). An enumeration in
+     * the original too: the constructor compares a word in the GameCube releases (USA (GUPE8P)
+     * 0x80107B18) and a single byte in the PS2 release (SLUS-21261, 0x4446C0), as the enumerations
+     * of the two compilers are. */
+    enum Type { TYPE_LEVEL1 = 0, TYPE_LEVEL2 = 1 };
+
     /* The values of m_state (names inferred). Nothing stores STATE_UNUSED_1. */
     enum State { STATE_START = 0, STATE_UNUSED_1 = 1, STATE_RUNNING = 2, STATE_FINISHED = 3 };
 
     /* Builds the Task under parent, sets the task name to s_name, builds the character info
      * (CreateGadgetCharInfo with ID_HEALING_UNIT and "HealingBlast") and copies *position to its
-     * position. type 0 gives a probe radius of 20 and effect 0xC5, type 1 a radius of 40 and effect
-     * 0x2DA, and any other value a radius of 0 and effect 0. Creates the sphere probe at the
-     * character info's position (CreateSphere with 0x40000, CULLING_GROUP_PLAYER_ATTACK, 0, an
+     * position. TYPE_LEVEL1 gives a probe radius of 20 and effect 0xC5, TYPE_LEVEL2 a radius of 40
+     * and effect 0x2DA, and any other value a radius of 0 and effect 0. Creates the sphere probe at
+     * the character info's position (CreateSphere with 0x40000, CULLING_GROUP_PLAYER_ATTACK, 0, an
      * empty owner and g_zeroVector), wraps it in m_charCollision with OnCollision as its collision
      * callback, starts the effect at the position with the direction (0, 1, 0), stores amount,
      * enters STATE_START with the timer at 1 and copies owner. */
     HealingBlast(Task *parent, const boost::weak_ptr<CharInfo> &owner, const Vector3 *position,
-                 int type, float amount);
+                 Type type, float amount);
     /* Clears the effect's active flag while the effect exists, before the members are
      * destroyed. */
     virtual ~HealingBlast();
@@ -49,6 +56,11 @@ class HealingBlast : public Task {
      * task. Then, in every state, updates m_charCollision when it is not null, which can call
      * OnCollision in the same update. */
     virtual void Update(float dt);
+
+    /* Creates a HealingBlast under the Gadget root (only when the allocation succeeds) with owner,
+     * position, type and the amount 1. The unit and ThrowVacuumBomb::Bomb::OnHit pass TYPE_LEVEL1,
+     * Weapon::Bullet::Cannon::OnHit passes both types. */
+    static void Create(const boost::weak_ptr<CharInfo> &owner, const Vector3 *position, Type type);
 
     /* The collision callback of m_charCollision: sends everything in the probe that can recover a
      * RecoverCommand with the owner and the amount (ForEachRecoverableHit, SendRecover). Then
@@ -62,7 +74,7 @@ class HealingBlast : public Task {
     /* 0x38 */ boost::weak_ptr<CharInfo> m_owner; /* the sender of the RecoverCommands */
     /* 0x40 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
     /* 0x48 */ State m_state;
-    /* 0x4C */ float m_amount; /* passed to each RecoverCommand; fn_80107060 passes 1 */
+    /* 0x4C */ float m_amount; /* passed to each RecoverCommand; Create passes 1 */
     /* 0x50 */ float m_timer;  /* seconds left in STATE_RUNNING */
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */
@@ -78,14 +90,14 @@ CHECK_SIZEOF(HealingBlast, 0x58);
  *   handler place it at the grab matrix (UpdateHeldPosition).
  * - In STATE_HELD a ThrowCommand or CastCommand starts STATE_FLYING: UpdateMotion moves it under an
  *   acceleration and passes its movement to fn_801BFC28, whose true result enters STATE_BURST. Each
- *   update in STATE_BURST creates a HealingBlast (type 0) at its position with the picker as owner
- *   and sets FLAG_DONE.
+ *   update in STATE_BURST creates a HealingBlast of TYPE_LEVEL1 at its position with the picker as
+ *   owner and sets FLAG_DONE.
  * - In STATE_WAITING a VacuumCommand hands the model to fn_8033F0F8 and enters STATE_VACUUMED,
  *   where each update sets FLAG_DONE.
- * GadgetPickup::PickupBaseTask's update calls Update and then TestFlags with bit 1, which reports
- * FLAG_DONE, and finishes the task when it is true. Method, member and
- * constant names are inferred, and so are the parameters' pointer, reference and const spellings
- * unless a comment gives the evidence. */
+ * GadgetPickup::PickupBaseTask's update calls Update and then TestFlags with TEST_DONE, which
+ * reports FLAG_DONE, and finishes the task when it is true. Method, member and constant names are
+ * inferred, and so are the parameters' pointer, reference and const spellings unless a comment
+ * gives the evidence. */
 class HealingUnit : public GadgetPickup::PickupBase {
   public:
     /* The values of m_state (names inferred from what each state does). */
@@ -131,7 +143,7 @@ class HealingUnit : public GadgetPickup::PickupBase {
     virtual void SetTransform(const Vector3 *position, const Angle3 *rotation);
     /* owner is not used. Clears m_flags and sets bit 1 of m_sweepFlags; builds m_charInfo (a
      * PickupCharInfo with ID_HEALING_UNIT), installs OnCommand as its command unit's handler,
-     * creates its target (fn_801E4160 with 0x80 and 30), calls its SetName with "HealingUnit" and
+     * creates its target (CreateTarget with 0x80 and 30), calls its SetName with "HealingUnit" and
      * installs OnSetGrabPosition as its grab position handler; loads the model from HEALINGUNIT.BIN
      * and calls its CreateModel(0, 0) and EnableCollisionSetting(0, m_charInfo). None of the
      * pointers is tested for null. */
@@ -143,11 +155,12 @@ class HealingUnit : public GadgetPickup::PickupBase {
      *   (a request; null when its allocation fails, sent either way), then enters STATE_HELD.
      * - STATE_HELD: UpdateHeldPosition.
      * - STATE_FLYING: SetTransform with m_charInfo's position and rotation.
-     * - STATE_BURST: creates a HealingBlast with fn_80107060 (the picker as owner, m_charInfo's
-     *   position, type 0), passes the picker to AddScore with SCORE_HEALING_UNIT when it still
-     *   exists, and sets FLAG_DONE; it stays in this state.
+     * - STATE_BURST: creates a HealingBlast (the picker as owner, m_charInfo's position,
+     *   TYPE_LEVEL1), passes the picker to AddScore with SCORE_HEALING_UNIT when it still exists,
+     *   and sets FLAG_DONE; it stays in this state.
      * - STATE_VACUUMED: sets FLAG_DONE.
-     * Last, in every state, passes m_charInfo's position raised by 8 to its fn_801E413C. */
+     * Last, in every state, moves m_charInfo's target to 8 above its position
+     * (SetTargetPosition). */
     virtual void Update(float dt);
     /* When m_charInfo is not null, copies the owner's position and rotation to it; then enters
      * STATE_START and calls SetTransform with m_charInfo's position and rotation. */
@@ -155,13 +168,24 @@ class HealingUnit : public GadgetPickup::PickupBase {
     /* When m_charInfo is not null, copies *position and *rotation to it; then enters STATE_START
      * and calls SetTransform with m_charInfo's position and rotation. */
     virtual void Reset(const Vector3 *position, const Angle3 *rotation);
-    /* True when bit 0 of flags and FLAG_PICKED are set, or bit 1 of flags and FLAG_DONE. */
+    /* True when TEST_PICKED of flags and FLAG_PICKED are set, or TEST_DONE of flags and
+     * FLAG_DONE. */
     virtual bool TestFlags(const BitSet32 &flags);
 
     /* The descriptor's factory: builds a HealingUnit in a shared pointer, calls its Initialize and
      * Reset with owner and creates a GadgetPickup::SetPickupBaseTask for it under the Gadget root
      * (only when the allocation succeeds; the result is not kept). */
     static void Create(SetAdapter *owner);
+    /* Hand out a unit without a descriptor: build a HealingUnit in a shared pointer, call its
+     * Initialize with null and its Reset with position and rotation, create a
+     * GadgetPickup::PickupBaseTask for it under the Gadget root (only when the allocation succeeds)
+     * and call SetRadius(radius) on the result without testing it for null. The task keeps radius
+     * squared and, only when that is > 0 (a NaN skips it), also finishes when no camera is closer
+     * to the unit than radius (fn_80169BE4; behaviour inferred). The BombServer gadget calls the
+     * first one, for a unit with an owner, and fn_8033E828 the second one. */
+    static void Create(const Vector3 *position, const Angle3 *rotation,
+                       const boost::weak_ptr<CharInfo> &owner, float radius);
+    static void Create(const Vector3 *position, const Angle3 *rotation, float radius);
 
     /* While FLAG_ACCELERATE is set, adds field_0x90 * field_0x8C to m_charInfo's acceleration.
      * Advances m_charInfo's position and velocity by IntegrateMotion with that acceleration, a drag
@@ -209,17 +233,5 @@ class HealingUnit : public GadgetPickup::PickupBase {
 CHECK_SIZEOF(HealingUnit, 0xE8);
 
 } // namespace HealingUnit
-
-extern "C" {
-/* Creates a HealingUnit::HealingBlast under the Gadget root (only when the allocation succeeds)
- * with owner, position, type and the amount 1. The unit and fn_8033EE64 pass type 0, fn_80053010
- * passes 0 and 1. */
-void fn_80107060(const boost::weak_ptr<CharInfo> &owner, const Vector3 *position, int type);
-/* As fn_801072C4 (Game/fn_801072C4.h) for a unit without an owner: builds a HealingUnit in a shared
- * pointer, calls its Initialize with null and its Reset with position and rotation, creates a
- * GadgetPickup::PickupBaseTask for it under the Gadget root (only when the allocation succeeds) and
- * calls SetRadius(radius) on the result without testing it for null. fn_8033E828 is the caller. */
-void fn_801070CC(const Vector3 *position, const Angle3 *rotation, float radius);
-}
 
 #endif
