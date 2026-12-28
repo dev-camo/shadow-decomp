@@ -12,6 +12,7 @@
 #include "Game/EnemyRender.h"
 #include "Game/Task.h"
 #include "Game/AudioManager.h"
+#include "Game/SoundId.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/CharaColliManager.h"
 #include "Game/Geometry.h"
@@ -149,7 +150,7 @@ void BkWingLargeAirCutter::Update(float dt) {
         Finish();
     } else if ((m_soundTimer -= dt) < 0.0f) {
         m_soundTimer = 1.0f;
-        AudioManager::Instance()->Play(0x6044, &m_position, 0, SE_OPTION_POSITION);
+        AudioManager::Instance()->Play(SE_EN068_AIRBOLT3, &m_position, 0, SE_OPTION_POSITION);
     }
 }
 
@@ -226,7 +227,7 @@ bool BkWingLargeBase::fn_8019B40C(UnkEnemyDispEvent_8019B40C *event) {
         fn_80190EC8(GetPosition(), GetRotation());
         break;
     case 0xF:
-        fn_8019AA40(this, 0x2056, true);
+        PlaySound(SE_WV86_AWFLYING);
         break;
     }
     return true;
@@ -275,7 +276,7 @@ void BkWingLargeBase::fn_8019B3A8(float dt) {
     EnemyDispCommon::fn_8019B3A8(dt);
     if (field_0x30C != 0) {
         if (m_wingSound.m_owner == 0) {
-            m_wingSound = fn_8019A908(this, 0x6043, true);
+            m_wingSound = PlayLoopSound(SE_EN067_AIRBOLT2);
         }
     } else {
         m_wingSound.Stop();
@@ -284,7 +285,7 @@ void BkWingLargeBase::fn_8019B3A8(float dt) {
 
 void BkWingLargeBase::fn_801812C8() {
     EnemyDispCommon::fn_801812C8();
-    fn_8019AA40(this, 0x6042, true);
+    PlaySound(SE_EN066_AIRBOLT1);
 }
 
 /* Label callback of the table's later entries (name inferred): returns an empty label. */

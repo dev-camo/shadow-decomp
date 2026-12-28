@@ -40,6 +40,7 @@
 #include "Game/Bullet.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
+#include "Game/SoundId.h"
 #include "Game/CharaColliManager.h"
 #include "Game/fn_801A35AC.h"
 #include "Game/fn_801A4430.h"
@@ -404,9 +405,9 @@ void EggLastMech::OnDamage(AttackCallbackParam &param) {
          (ATTACK_KIND_CHAOS_BLAST | ATTACK_KIND_EXPLOSION | ATTACK_KIND_HOMING_BULLET))) {
         param.m_result = ATTACK_RESULT_DAMAGED;
         if (RandomInt(2) != 0) {
-            m_effectController->PlaySoundAtMech(0x6002);
+            m_effectController->PlaySoundAtMech(SE_EN002_MECHDAMAGE1);
         } else {
-            m_effectController->PlaySoundAtMech(0x6003);
+            m_effectController->PlaySoundAtMech(SE_EN003_MECHDAMAGE2);
         }
     } else if (part != 0 && part->field_0x20 == kTargetFrame) {
         param.m_result = ATTACK_RESULT_DAMAGED;
@@ -588,7 +589,7 @@ void EggLastMech::SpawnBomb(SlotSide side) {
     UnkParams_80145B58 params(position, velocity, 10.0f, true);
     params.field_0x1C = 20.0f;
     SpawnThrowBomb(TaskManager::Instance()->GetTaskRoot(TaskRoot::Enemy), 2, &params);
-    AudioManager::Instance()->Play(0x6037, &position, 0, SE_OPTION_POSITION);
+    AudioManager::Instance()->Play(SE_EN055_KUMIBOMB, &position, 0, SE_OPTION_POSITION);
 }
 
 /* The game converts the result to bool again (clrlwi, subic, subfe). The PS2 release

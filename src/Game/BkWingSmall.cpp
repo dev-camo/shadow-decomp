@@ -6,6 +6,7 @@
 #include "Game/Random.h"
 #include "Game/ResourceOneFile.h"
 #include "Game/ResourceManager.h"
+#include "Game/SoundId.h"
 #include "Game/fn_801A35AC.h"
 #include "Game/TaskManager.h"
 
@@ -60,24 +61,24 @@ void BkWingSmallBase::fn_801919C0() {
 void BkWingSmallBase::fn_8019B3A8(float dt) {
     EnemyDispCommon::fn_8019B3A8(dt);
     if (IsDead() && !WasDead()) {
-        fn_8019A954(this, 0x6041, true);
+        PlayVoice(SE_EN065_BKFVOICE4);
     }
     if (m_enemy->IsInBoundary(m_enemy->m_control->GetTargetPosition())) {
         if ((field_0x348 -= dt) < 0.0f) {
             field_0x348 = RandomRange(8.0f, 12.0f);
-            fn_8019A954(this, 0x603E, true);
+            PlayVoice(SE_EN062_BKFVOICE1);
         }
     }
 }
 
 void BkWingSmallBase::fn_801812C8() {
     EnemyDispCommon::fn_801812C8();
-    fn_8019AA40(this, 0x603B, true);
+    PlaySound(SE_EN059_BKFWARP);
 }
 
 void BkWingSmallBase::fn_8019B414(const Vector3 &position, const Vector3 &direction) {
     EnemyDispCommon::fn_8019B414(position, direction);
-    fn_8019AA40(this, 0x6040, true);
+    PlaySound(SE_EN064_BKFVOICE3);
 }
 
 void BkWingSmallBase::fn_8019B35C(SetAdapter *owner) {
@@ -98,7 +99,7 @@ bool BkWingSmallBase::fn_8019B40C(UnkEnemyDispEvent_8019B40C *event) {
     }
     switch (event->field_0x0) {
     case 6:
-        fn_8019A9DC(this, 0x603C, true);
+        PlayLimitedSound(SE_EN060_BKFLYING);
         break;
     }
     return true;

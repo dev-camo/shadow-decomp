@@ -23,6 +23,7 @@
 #include "Game/CharacterResourceManager.h"
 #include "Game/Bullet.h"
 #include "Game/ResourceManager.h"
+#include "Game/SoundId.h"
 #include "Game/EnemyManager.h"
 #include "Game/fn_801A35AC.h"
 #include "Game/Geometry.h"
@@ -321,7 +322,7 @@ void EggShadowAndroid::CreateLockonTarget() {
             if (player && player->m_target != 0) {
                 m_lockonTarget->SetTarget(player->m_target->GetTarget());
                 m_lockonTarget->CreateMark();
-                fn_8019AA40(this, 0x605D, true);
+                PlaySound(SE_EN093_SDLOCKON);
             }
         }
     }
@@ -345,7 +346,7 @@ void EggShadowAndroid::ShootMissile() {
                                                m_lockonTarget, Weapon::Bullet::Side::Enemy,
                                                position, direction, g_zeroVector);
             g_eggShadowAndroidBulletDescription.create(params);
-            fn_8019AA40(this, 0x605E, true);
+            PlaySound(SE_EN094_SDMISSILE);
         }
         m_lockonTarget.reset();
     }

@@ -5,6 +5,7 @@
 #include "Game/Enemy.h"
 #include "Game/EnemyParaFunc.h"
 #include "Game/EnemyStatFunc.h"
+#include "Game/SoundId.h"
 #include "Game/FlyerCommonBase.h"
 #include "Game/MinMax.h"
 #include "Game/TEnemyAIState.h"
@@ -107,7 +108,7 @@ void BkWingSmallAI::fn_8019D278() {
 
 void EnemyAIState_BkWingSmallAI_Caution::Enter() {
     m_ai->m_enemy->m_status->fn_8017B61C(m_ai->field_0x8C->fn_8018019C(), true);
-    fn_8019A954(m_ai->m_enemy, 0x603F, true);
+    m_ai->m_enemy->PlayVoice(SE_EN063_BKFVOICE2);
 }
 
 void EnemyAIState_BkWingSmallAI_Caution::Update() {
@@ -122,7 +123,7 @@ void EnemyAIState_BkWingSmallAI_Caution::Exit() {}
 void EnemyAIState_BkWingSmallAI_Attack::Enter() {
     m_ai->m_enemy->m_status->fn_8017B61C(m_ai->field_0x8C->fn_8017FA78(), true);
     m_ai->m_enemy->SetDestination(m_ai->GetAimPosition(-1.0f) + Vector3(0.0f, 5.0f, 0.0f));
-    fn_8019AA40(m_ai->m_enemy, 0x603D, true);
+    m_ai->m_enemy->PlaySound(SE_EN061_BKFATTACK);
     m_ai->m_timer.Set(3.0f);
     m_ai->m_step = 0;
 }

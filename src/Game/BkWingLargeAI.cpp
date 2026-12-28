@@ -12,6 +12,7 @@
 #include "Game/TEnemyAIState.h"
 #include "Game/EnemyRender.h"
 #include "Game/AudioManager.h"
+#include "Game/SoundId.h"
 #include "Game/Vehicle.h"
 #include "Game/VehicleTask.h"
 #include "Game/Geometry.h"
@@ -175,7 +176,8 @@ void BkWingLargeAI::CreateVehicle() {
         } else {
             task->fn_801B5D1C(500.0f);
         }
-        AudioManager::Instance()->Play(0x6045, &m_enemy->GetPosition(), 0, SE_OPTION_POSITION);
+        AudioManager::Instance()->Play(SE_EN069_AIRBOLT4, &m_enemy->GetPosition(), 0,
+                                       SE_OPTION_POSITION);
         m_enemy->m_display->fn_801812C8();
     }
 }
@@ -217,7 +219,7 @@ void EnemyAIState_BkWingLargeAI_Caution::Exit() {}
 
 void EnemyAIState_BkWingLargeAI_Attack::Enter() {
     m_ai->m_wing->fn_80183AD4();
-    fn_8019AA40(m_ai->m_enemy, 0x6044, true);
+    m_ai->m_enemy->PlaySound(SE_EN068_AIRBOLT3);
 }
 
 void EnemyAIState_BkWingLargeAI_Attack::Update() {

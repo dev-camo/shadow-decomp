@@ -13,6 +13,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/ResourceOneFile.h"
 #include "Game/ResourceManager.h"
+#include "Game/SoundId.h"
 #include "Game/UnkEnemyParaData_8017B8E4.h"
 #include "Game/fn_801A4430.h"
 #include "Game/fn_801A35AC.h"
@@ -270,7 +271,7 @@ void GunRobot::fn_8019B3A8(float dt) {
         }
     } else if (m_effect.expired()) {
         m_effect = LaunchEnemyEffectFollowingTransform(&GetPosition(), &g_zeroVector, 0x88);
-        fn_8019AA40(this, 0x601E, true);
+        PlaySound(SE_EN030_GRBODASH);
     }
     field_0x2E5 = false;
 }
@@ -301,10 +302,10 @@ bool GunRobot::fn_8019B40C(UnkEnemyDispEvent_8019B40C *event) {
         CameraManager::Instance()->StartShake(0.5f, SonicteamUSA::System::Camera::CAMERA_SHAKE_WEAK,
                                               0);
         fn_8034DE08(8, &GetPosition(), -2);
-        fn_8019AA40(this, 0x601C, true);
+        PlaySound(SE_EN028_GRLANDING);
         return true;
     case 13:
-        fn_8019AA40(this, 0x601D, true);
+        PlaySound(SE_EN029_GRFOOTSTEP);
         return true;
     case 25:
         if (m_enemy->m_movement->IsOnGround()) {

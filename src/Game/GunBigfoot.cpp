@@ -21,6 +21,7 @@
 #include "Game/Bullet.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
+#include "Game/SoundId.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/fn_801A35AC.h"
 #include "Game/ScatteringWeapon.h"
@@ -297,7 +298,7 @@ void GunBigfoot::fn_8019B3A8(float dt) {
     EnemyWalkerCommon::fn_8019B3A8(dt);
     if (m_hoverSoundActive) {
         if (m_hoverSound.m_owner == NULL) {
-            m_hoverSound = fn_8019A908(this, 0x6022, true);
+            m_hoverSound = PlayLoopSound(SE_EN034_BFHOVERING);
         }
     } else {
         m_hoverSound.Stop();
@@ -388,14 +389,14 @@ bool GunBigfoot::fn_8019B40C(UnkEnemyDispEvent_8019B40C *event) {
         CameraManager::Instance()->StartShake(0.5f, SonicteamUSA::System::Camera::CAMERA_SHAKE_WEAK,
                                               0);
         fn_8034DE08(8, &GetPosition(), -2);
-        fn_8019AA40(this, 0x601F, true);
+        PlaySound(SE_EN031_BFLANDING);
         return true;
     case 0x11:
-        fn_8019AA40(this, 0x6020, true);
+        PlaySound(SE_EN032_BFFOOTSTEP);
         fn_8017CA2C();
         return true;
     case 0x10:
-        fn_8019AA40(this, 0x6021, true);
+        PlaySound(SE_EN033_BFSTARTUP);
         return true;
     case 0x1A:
         m_hoverSoundActive = true;

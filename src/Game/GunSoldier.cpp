@@ -23,6 +23,7 @@
 #include "Game/fn_80169BB0.h"
 #include "Game/ResourceOneFile.h"
 #include "Game/ResourceManager.h"
+#include "Game/SoundId.h"
 #include "Game/EnemyRender.h"
 #include "Game/fn_801A35AC.h"
 #include "Game/fn_801A4430.h"
@@ -388,7 +389,7 @@ void GunSoldierBase::fn_801A84DC() {
     }
     if (field_0x274 != 5) {
         field_0x274 = 5;
-        fn_8019A954(this, 0x600E, true);
+        PlayVoice(SE_EN014_GUNVOICE2);
     }
     fn_8019B41C(false);
 }
@@ -467,7 +468,7 @@ void GunSoldierBase::fn_8019B3A8(float dt) {
         m_weapon->fn_801AB4F4(dt);
     }
     if (IsDamaged() && !WasDamaged()) {
-        fn_8019A954(this, 0x600D, true);
+        PlayVoice(SE_EN013_GUNVOICE1);
     }
 }
 
@@ -493,16 +494,16 @@ bool GunSoldierBase::fn_8019B40C(UnkEnemyDispEvent_8019B40C *event) {
     switch (event->field_0x0) {
     case 0:
         if (field_0x274 == 5) {
-            fn_8019AA40(this, 0x6006, true);
+            PlaySound(SE_EN006_GSTUMBLEDOWN);
         }
         break;
     case 1:
-        fn_8019AA40(this, 0x600B, true);
+        PlaySound(SE_EN011_GUNFOOTSTEP);
         fn_8017CA2C();
         break;
     case 2:
         fn_8034DE08(10, &GetPosition(), -2);
-        fn_8019AA40(this, 0x600C, true);
+        PlaySound(SE_EN012_GUNLANDING);
         break;
     }
     return true;
@@ -685,7 +686,7 @@ void GunSoldierBase::fn_801A8020(AttackCallbackParam *param) {
             if (std::fabs(m_enemy->GetYawDifference(param->m_direction)) < 0.5f * g_pi) {
                 param->m_result = ATTACK_RESULT_BLOCKED;
                 fn_8017B83C()->Set(5);
-                fn_8019AA40(this, 0x6074, true);
+                PlaySound(SE_EN116_GUNSHIELD1);
                 return;
             }
         }
@@ -693,12 +694,12 @@ void GunSoldierBase::fn_801A8020(AttackCallbackParam *param) {
             m_shield.lock()->fn_801A7508(param);
             param->m_result = ATTACK_RESULT_DAMAGED;
             if (m_shield.lock()->fn_801A74E8()) {
-                fn_8019AA40(this, 0x6075, true);
+                PlaySound(SE_EN117_GUNSHIELD2);
                 m_knockbackPending = true;
                 m_shield.reset();
                 field_0x270 = false;
             } else {
-                fn_8019AA40(this, 0x6074, true);
+                PlaySound(SE_EN116_GUNSHIELD1);
                 fn_8017B83C()->Set(5);
             }
         }

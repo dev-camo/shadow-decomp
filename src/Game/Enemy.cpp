@@ -8,9 +8,8 @@
  * ResourceManager::GetData returns non-null, the buffer must be a 16-byte-record array terminated
  * by a record with word 0x4 == 0.
  * - fn_8019A8F4: index must be in [0, 15] (s_enemyNames is indexed unchecked).
- * - fn_8019A908, fn_8019A954, fn_8019A9DC, fn_8019AA40: enemy must be non-null; when flag is true,
- *   enemy->m_charInfo must be non-null (and for fn_8019A908, stay alive while the sound handle is
- *   active); AudioManager::Instance() must return non-null.
+ * - One-shot sounds use AudioManager. PlayLoopSound registers loops with AudioLoopManager.
+ *   Positional sounds require m_charInfo. Positional loops keep a pointer to its position.
  * - The movement and search methods require the character info and the components they
  *   use. CheckNearestPlayer requires a live PlayerManager. GetRandomPositionNearHome
  *   requires a non-null output pointer. */
@@ -205,40 +204,41 @@ void Enemy::SetCameraTransparency(float value, int cameraIndex) {
     }
 }
 
-extern "C" void fn_8019AA40(Enemy *enemy, int id, bool flag) {
-    if (flag) {
-        AudioManager::Instance()->Play(id, &enemy->m_charInfo->m_position, 0, SE_OPTION_POSITION);
+void Enemy::PlaySound(int id, bool positional) {
+    if (positional) {
+        AudioManager::Instance()->Play(id, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
     } else {
         AudioManager::Instance()->Play(id, 0, 0);
     }
 }
 
-extern "C" void fn_8019A9DC(Enemy *enemy, int id, bool flag) {
-    if (flag) {
-        AudioManager::Instance()->Play(id, &enemy->m_charInfo->m_position, 0, SE_OPTION_POSITION);
+void Enemy::PlayLimitedSound(int id, bool positional) {
+    if (positional) {
+        AudioManager::Instance()->Play(id, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
     } else {
         AudioManager::Instance()->Play(id, 0, 0);
     }
 }
 
-extern "C" void fn_8019A954(Enemy *enemy, int id, bool flag) {
-    u32 frame = g_gameState.clock.stageFrameCount;
-    if (enemy->field_0xFC != frame - enemy->field_0x2C) {
-        enemy->field_0xFC = frame - enemy->field_0x2C;
-        if (flag) {
-            AudioManager::Instance()->Play(id, &enemy->m_charInfo->m_position, 0,
-                                           SE_OPTION_POSITION);
-        } else {
-            AudioManager::Instance()->Play(id, 0, 0);
-        }
+void Enemy::PlayVoice(int id, bool positional) {
+    const u32 stageFrame = g_gameState.clock.stageFrameCount;
+    if (m_lastVoiceFrame == stageFrame - m_creationFrame) {
+        return;
+    }
+
+    m_lastVoiceFrame = stageFrame - m_creationFrame;
+    if (positional) {
+        AudioManager::Instance()->Play(id, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+    } else {
+        AudioManager::Instance()->Play(id, 0, 0);
     }
 }
 
-extern "C" AudioLoopHandle fn_8019A908(Enemy *enemy, u16 id, bool flag) {
-    if (flag) {
-        return PlayLoopFollowingByTable(id, &enemy->m_charInfo->m_position, enemy);
+AudioLoopHandle Enemy::PlayLoopSound(u16 id, bool positional) {
+    if (positional) {
+        return PlayLoopFollowingByTable(id, &m_charInfo->m_position, this);
     }
-    return PlayLoop(id, enemy);
+    return PlayLoop(id, this);
 }
 
 extern "C" const char *fn_8019A8F4(int index) {

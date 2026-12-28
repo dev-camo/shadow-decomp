@@ -20,6 +20,7 @@
 #include "Game/Bullet.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
+#include "Game/SoundId.h"
 #include "Game/fn_801A35AC.h"
 #include "Game/ScatteringWeapon.h"
 #include "Game/RangeBase.h"
@@ -125,7 +126,7 @@ void BkWormBase::fn_801A8020(AttackCallbackParam *param) {
             return;
         }
     }
-    fn_8019AA40(this, 0x6025, true);
+    PlaySound(SE_EN037_BKWORMNODMG);
     param->m_result = ATTACK_RESULT_BLOCKED;
 }
 
@@ -154,12 +155,13 @@ void BkWormBase::fn_801A84DC() {
 void BkWormBase::fn_8019B3A8(float dt) {
     EnemyWalkerCommon::fn_8019B3A8(dt);
     if (!IsDead() && IsDamaged() && !WasDamaged()) {
-        AudioManager::Instance()->Play(0x602A, &m_enemy->GetPosition(), 0, SE_OPTION_POSITION);
+        AudioManager::Instance()->Play(SE_EN042_BKWORMVOICE2, &m_enemy->GetPosition(), 0,
+                                       SE_OPTION_POSITION);
     } else {
         if (m_enemy->IsInBoundary(m_enemy->m_control->GetTargetPosition())) {
             if ((field_0x2B0 -= dt) < 0.0f) {
                 field_0x2B0 = RandomRange(8.0f, 12.0f);
-                fn_8019A954(this, 0x6029, true);
+                PlayVoice(SE_EN041_BKWORMVOICE1);
             }
         }
     }
@@ -185,8 +187,10 @@ int BkWormBase::fn_8019B4D0() const {
 void BkWormBase::fn_801834D4() {
     Matrix34 *frame = fn_8019448C(m_enemy->m_parameter->fn_80192B58());
     if (frame) {
-        AudioManager::Instance()->Play(0x6009, &m_enemy->GetPosition(), 0, SE_OPTION_POSITION);
-        AudioManager::Instance()->Play(0x602B, &m_enemy->GetPosition(), 0, SE_OPTION_POSITION);
+        AudioManager::Instance()->Play(SE_EN009_BKEXPLOSION, &m_enemy->GetPosition(), 0,
+                                       SE_OPTION_POSITION);
+        AudioManager::Instance()->Play(SE_EN043_BKWORMVOICE3, &m_enemy->GetPosition(), 0,
+                                       SE_OPTION_POSITION);
         LaunchEnemyEffectAtMatrix(frame, 0x6E); // Worm_Dead
     }
 }
@@ -200,7 +204,7 @@ bool BkWormBase::fn_8019B40C(UnkEnemyDispEvent_8019B40C *event) {
         CameraManager::Instance()->StartShake(0.5f, SonicteamUSA::System::Camera::CAMERA_SHAKE_WEAK,
                                               0);
         fn_8034DE08(8, &GetPosition(), -2);
-        fn_8019AA40(this, 0x6023, true);
+        PlaySound(SE_EN035_BKWORMAPPEAR);
         if (g_gameState.currentStage.stageNumber == 601) {
             LaunchEnemyEffectAtDirection(m_enemy->GetPosition(), &s_holeDirection, 0x293);
         } else {
@@ -208,10 +212,10 @@ bool BkWormBase::fn_8019B40C(UnkEnemyDispEvent_8019B40C *event) {
         }
         break;
     case 19:
-        fn_8019AA40(this, 0x6027, true);
+        PlaySound(SE_EN039_BKWORMCHARGE);
         break;
     case 20:
-        fn_8019AA40(this, 0x6026, true);
+        PlaySound(SE_EN038_BKWORMLOCKON);
         fn_80192394();
         break;
     case 9:
@@ -222,7 +226,8 @@ bool BkWormBase::fn_8019B40C(UnkEnemyDispEvent_8019B40C *event) {
                                               0);
         fn_8034DE08(8, &GetPosition(), -2);
         StopHoleEffect(1);
-        AudioManager::Instance()->Play(0x6023, &m_enemy->GetDestination(), 0, SE_OPTION_POSITION);
+        AudioManager::Instance()->Play(SE_EN035_BKWORMAPPEAR, &m_enemy->GetDestination(), 0,
+                                       SE_OPTION_POSITION);
         if (g_gameState.currentStage.stageNumber == 601) {
             LaunchEnemyEffectAtDirection(m_enemy->GetDestination(), &s_holeDirection, 0x293);
         } else {
@@ -284,7 +289,7 @@ void BkWormBase::fn_80192268() {
             fn_80192608(frame, field_0x2B4[i], weapon.kind);
             field_0x2B4[i].reset();
             if (i & 1) {
-                fn_8019AA40(this, 0x6028, true);
+                PlaySound(SE_EN040_BKWORMSHOOTER);
             }
         }
     }

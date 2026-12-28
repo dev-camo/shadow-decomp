@@ -103,6 +103,23 @@ class Enemy : public EnemyParamObjBase,
      * index clears the mask. */
     void SetCameraTransparency(float value, int cameraIndex);
 
+    /* All 87 calls to these four methods in each GameCube release pass true for positional.
+     * The North American Xbox release passes the enemy in ecx (0xC28A0, 0xC2900 and 0xC2650).
+     * The names and default arguments are inferred. */
+    void PlaySound(int id, bool positional = true);
+
+    /* EggPawnBase and BkWingSmallBase pass the only two IDs with use limits in
+     * AudioDataEnemy.bin. AudioTableUnit enforces those limits. PlaySound and PlayLimitedSound
+     * have identical bodies on GameCube and PS2 (SLUS-21261, 0x3B9370 and 0x3B92B0). */
+    void PlayLimitedSound(int id, bool positional = true);
+
+    /* Request at most one voice per frame, even if the audio manager refuses it. The initial
+     * zero in m_lastVoiceFrame also blocks requests on the frame of construction. */
+    void PlayVoice(int id, bool positional = true);
+
+    /* A positional loop follows the enemy. Its position must stay alive until the loop stops. */
+    AudioLoopHandle PlayLoopSound(u16 id, bool positional = true);
+
     /* The first call (USA (GUPE8P) 0x80183360) is in BkWormAI. The copy at 0x8018346C follows
      * that caller. The PS2 release (SLUS-21261, 0x3DD558) calls the boundary getter directly.
      * The name, inline definition and const qualifier are inferred. */
@@ -258,11 +275,11 @@ class Enemy : public EnemyParamObjBase,
         return m_boundary.IsInSearchRange(position);
     }
 
-    /* 0x1C */ CharInfo::Id m_charInfoId; /* for the kind (name inferred) */
-    /* 0x20 */ UnkEnemyKind m_kind;       /* name inferred */
-    /* 0x24 */ ResourceKey m_resourceKey; /* the kind's data file (name inferred) */
-    /* 0x28 */ int m_registrationId;      /* from EnemyManager::Register (name inferred) */
-    /* 0x2C */ unsigned int field_0x2C;
+    /* 0x1C */ CharInfo::Id m_charInfoId;    /* for the kind (name inferred) */
+    /* 0x20 */ UnkEnemyKind m_kind;          /* name inferred */
+    /* 0x24 */ ResourceKey m_resourceKey;    /* the kind's data file (name inferred) */
+    /* 0x28 */ int m_registrationId;         /* from EnemyManager::Register (name inferred) */
+    /* 0x2C */ unsigned int m_creationFrame; /* stage frame when this enemy was created */
     /* 0x30 */ boost::shared_ptr<EnemyCharInfo> m_charInfo;
     /* 0x38 */ boost::weak_ptr<EnemyCharInfo> m_weakCharInfo;
     /* 0x40 */ boost::weak_ptr<CharInfo> m_nearestPlayer;
@@ -280,7 +297,8 @@ class Enemy : public EnemyParamObjBase,
     /* 0xF0 */ float m_cameraTransparency;
     /* 0xF4 */ unsigned int m_cameraTransparencyMask;
     /* 0xF8 */ unsigned int field_0xF8;
-    /* 0xFC */ unsigned int field_0xFC;
+    /* Frames since creation at the last request through PlayVoice. */
+    /* 0xFC */ unsigned int m_lastVoiceFrame;
 };
 CHECK_SIZEOF(Enemy, 0x100);
 
@@ -290,13 +308,6 @@ extern "C" {
 /* Returns the matrix that SetRotationMatrix builds from rotation and order (USA 0x8018F870,
  * behaviour from its body). */
 Matrix34 fn_8018F870(const Angle3 *rotation, RotateOrder order);
-/* Play sound `id` through the sound manager, passing the m_charInfo object as its position when
- * `flag` is set (behaviour inferred). fn_8019A954 first returns when field_0xFC already holds
- * g_gameState.clock.stageFrameCount less field_0x2C, and otherwise stores that value. */
-void fn_8019A954(Enemy *enemy, int id, bool flag);
-/* Plays sound `id` as fn_8019A954 does and returns the handle of the playing sound (behaviour
- * inferred). */
-AudioLoopHandle fn_8019A908(Enemy *enemy, u16 id, bool flag);
 /* Defined in Game/Enemy.cpp: {0x202, 0}. EggPierrot's ball passes the first word to its probe
  * (CreateSphere) as the flags (meaning unknown). */
 extern const u32 g_unk_805F56D0[2];
@@ -305,8 +316,6 @@ extern const u32 g_unk_805F56D0[2];
  * is 0 (behaviour from its body). EggLastMech and BkChaos's chibis pass it to CharaColliManager as
  * the collision data. */
 void *fn_8019A890(int key, int index);
-void fn_8019A9DC(Enemy *enemy, int id, bool flag);
-void fn_8019AA40(Enemy *enemy, int id, bool flag);
 }
 
 /* The default components Enemy's constructor points each interface at until the derived class

@@ -25,6 +25,7 @@
 #include "Game/EnemyRender.h"
 #include "Game/GameState.h"
 #include "Game/Random.h"
+#include "Game/SoundId.h"
 #include "Game/CameraManager.h"
 #include "Game/fn_801A35AC.h"
 #include "Game/fn_801A4430.h"
@@ -434,7 +435,7 @@ void EnemyBaseAI::fn_8019DC9C(CharCommand &command) {
         Matrix34 *matrix = m_enemy->m_display->fn_8019448C(m_enemy->m_parameter->fn_80192B58());
         if (matrix != 0) {
             LaunchEnemyEffectAtMatrix(matrix, 0x2AA);
-            fn_8019AA40(m_enemy, 0xE02F, true);
+            m_enemy->PlaySound(SE_SY47_HEALCANNON3);
         }
         if (!m_enemy->m_status->fn_8017B83C()->Test(0xD) && !recover.m_sender.expired()) {
             SetAdapter *owner = m_enemy->m_set->fn_8017D788();

@@ -23,6 +23,7 @@
 #include "Game/SharedConstants.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/ResourceManager.h"
+#include "Game/SoundId.h"
 #include "Game/EnemyManager.h"
 #include "Game/fn_801A35AC.h"
 #include "Game/fn_801A4430.h"
@@ -235,7 +236,7 @@ void EggPawnBase::fn_8019B3A8(float dt) {
     }
     if (field_0x2F1) {
         if (!fn_8017CC40()) {
-            fn_8019AA40(this, 0x601A, true);
+            PlaySound(SE_EN026_EPDASH);
         }
         fn_8017CBAC();
     }
@@ -249,17 +250,17 @@ bool EggPawnBase::fn_8019B40C(UnkEnemyDispEvent_8019B40C *event) {
     switch (event->field_0x0) {
     case 12:
         fn_8034DE08(10, &GetPosition(), -2);
-        fn_8019AA40(this, 0x6017, true);
+        PlaySound(SE_EN023_EPLANDING);
         return true;
     case 11:
-        fn_8019A9DC(this, 0x6018, true);
+        PlayLimitedSound(SE_EN024_EPFOOTSTEP);
         fn_8017CA2C();
         return true;
     case 34:
         field_0x2F1 = true;
         break;
     case 35:
-        fn_8019AA40(this, 0x601B, true);
+        PlaySound(SE_EN027_EPSPEAR);
         break;
     }
     return false;
@@ -449,7 +450,7 @@ void EggPawnBase::fn_801A8020(AttackCallbackParam *param) {
             if (std::fabs(m_enemy->GetYawDifference(param->m_direction)) < 0.5f * g_pi) {
                 param->m_result = ATTACK_RESULT_BLOCKED;
                 fn_8017B83C()->Set(5);
-                fn_8019AA40(this, 0x6074, true);
+                PlaySound(SE_EN116_GUNSHIELD1);
                 return;
             }
         }
@@ -457,12 +458,12 @@ void EggPawnBase::fn_801A8020(AttackCallbackParam *param) {
             field_0x2E4.lock()->fn_801A7508(param);
             param->m_result = ATTACK_RESULT_DAMAGED;
             if (field_0x2E4.lock()->fn_801A74E8()) {
-                fn_8019AA40(this, 0x6075, true);
+                PlaySound(SE_EN117_GUNSHIELD2);
                 m_knockbackPending = true;
                 field_0x2E4.reset();
                 field_0x270 = false;
             } else {
-                fn_8019AA40(this, 0x6074, true);
+                PlaySound(SE_EN116_GUNSHIELD1);
                 fn_8017B83C()->Set(5);
             }
         }
