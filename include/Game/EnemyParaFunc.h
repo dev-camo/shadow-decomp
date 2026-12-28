@@ -9,6 +9,18 @@
 struct UnkEnemyParaData_8017B8E4;
 struct UnkEnemyParaEntry_801A6230;
 
+/* One row per EnemyKind. The names and grouping are inferred from the parameter query
+ * and its callers. */
+struct EnemyDimensions {
+    /* 0x00 */ float radius; /* Wall probe and fallback collision sphere. */
+    /* 0x04 */ float height;
+    /* 0x08 */ float groundProbeOffsetY;
+    /* 0x0C */ float wallSphereOffsetY; /* Used when the center node is missing. */
+    /* 0x10 */ float shadowWidth;
+    /* 0x14 */ float shadowLength;
+};
+CHECK_SIZEOF(EnemyDimensions, 0x18);
+
 /* EnemyParaFunc is the original RTTI name. The query names and types are inferred from
  * the implementations, the resource tables and the callers.
  *
@@ -33,7 +45,7 @@ class EnemyParaFunc {
     /* 0x18 */ virtual const char *GetMotionFileName() const {
         return 0;
     }
-    /* 0x1C */ virtual const float *fn_8019B48C() const {
+    /* 0x1C */ virtual const EnemyDimensions *GetDimensions() const {
         return 0;
     }
     /* 0x20 */ virtual float GetMoveSpeed() const {
@@ -57,7 +69,9 @@ class EnemyParaFunc {
     /* 0x38 */ virtual int GetCollisionDataIndex() const {
         return 0;
     }
-    /* 0x3C */ virtual int fn_80192B58() const {
+    /* The attachment point used for collision, effects and shadows. Depending on the
+     * model this can be the root, chest, body or head. */
+    /* 0x3C */ virtual int GetCenterNodeId() const {
         return 0;
     }
     /* 0x40 */ virtual void fn_8019B4BC(const UnkEnemyParaData_8017B8E4 *data) {}

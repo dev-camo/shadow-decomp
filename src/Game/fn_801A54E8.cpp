@@ -48,12 +48,12 @@ void Unk801A5E50::fn_801A5EA8(const Vector3 &position) {
     field_0x14.Clear();
     bool touched = false;
     Vector3 difference = position - m_enemy->m_display->fn_8019B3DC();
-    Matrix34 *matrix = m_enemy->m_display->fn_8019448C(m_enemy->m_parameter->fn_80192B58());
+    Matrix34 *matrix = m_enemy->m_display->fn_8019448C(m_enemy->m_parameter->GetCenterNodeId());
     if (matrix != 0) {
         m_sphere.m_center = GetTranslation(matrix) + difference;
     } else {
         m_sphere.m_center = m_enemy->GetPosition();
-        m_sphere.m_center.y += m_enemy->m_parameter->fn_8019B48C()[3];
+        m_sphere.m_center.y += m_enemy->m_parameter->GetDimensions()->wallSphereOffsetY;
     }
     UnkWorld_80020D40 *world = ProbeWorldSingleton::Instance();
     CollisionResultList *hits = world->fn_80021CA4(&m_sphere, 1, CULLING_GROUP_ALL, 0, 0, 0);
@@ -85,7 +85,7 @@ Unk801A5E50::Unk801A5E50() {
 void Unk801A5E50::fn_801A5DF0(Enemy *enemy) {
     SetEnemy(enemy);
     m_sphere.m_center = m_enemy->GetPosition();
-    m_sphere.m_radius = m_enemy->m_parameter->fn_8019B48C()[0];
+    m_sphere.m_radius = m_enemy->m_parameter->GetDimensions()->radius;
 }
 
 EnemyMoveCommon::EnemyMoveCommon() {
@@ -150,7 +150,7 @@ void EnemyMoveCommon::fn_8019B43C(float delta) {
     }
     movement.y -= delta * m_enemy->m_parameter->fn_8019B4E0();
     Vector3 probePosition = m_enemy->GetPosition() + movement;
-    probePosition.y += m_enemy->m_parameter->fn_8019B48C()[2];
+    probePosition.y += m_enemy->m_parameter->GetDimensions()->groundProbeOffsetY;
     Vector3 position = probePosition;
     probePosition.y += 10.0f;
     field_0x3C = -999999.0f;
@@ -172,7 +172,7 @@ void EnemyMoveCommon::fn_8019B43C(float delta) {
         }
     }
     field_0x38 = position.y - field_0x3C;
-    position.y -= m_enemy->m_parameter->fn_8019B48C()[2];
+    position.y -= m_enemy->m_parameter->GetDimensions()->groundProbeOffsetY;
     if ((flags & 0x20) != 0) {
         field_0x60 = true;
         if (field_0x38 < 5.0f) {

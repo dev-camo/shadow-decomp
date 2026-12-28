@@ -185,7 +185,7 @@ int BkWormBase::fn_8019B4D0() const {
 }
 
 void BkWormBase::fn_801834D4() {
-    Matrix34 *frame = fn_8019448C(m_enemy->m_parameter->fn_80192B58());
+    Matrix34 *frame = fn_8019448C(m_enemy->m_parameter->GetCenterNodeId());
     if (frame) {
         AudioManager::Instance()->Play(SE_EN009_BKEXPLOSION, &m_enemy->GetPosition(), 0,
                                        SE_OPTION_POSITION);

@@ -32,11 +32,11 @@ EnemyDispCommon::EnemyDispCommon() {
     field_0x21 = true;
     field_0x22 = true;
     field_0x3C = 1.0f;
-    field_0x34 = 10.0f;
-    // The original stores 10.0f in field_0x38 and then 1.0f (USA 0x801A1D38 and 0x801A1D3C);
+    m_shadowWidth = 10.0f;
+    // The original stores 10.0f then 1.0f in m_shadowRatio (USA 0x801A1D38 and 0x801A1D3C).
     // fn_8019B3A0 sets both shadow floats again before they are used.
-    field_0x38 = 10.0f;
-    field_0x38 = 1.0f;
+    m_shadowRatio = 10.0f;
+    m_shadowRatio = 1.0f;
 }
 
 EnemyDispCommon::~EnemyDispCommon() {}
@@ -51,8 +51,7 @@ void EnemyDispCommon::fn_8019B404(const Vector3 &position, Angle3 rotation) {
 
 /* Builds the model (slot 0x64), places it hidden, installs fn_8019B408 as its motion event
  * callback and creates the HP gauge and, for GUN and Black Arms in missions that ask for them, the
- * mission target marker; then reads the shadow size and ratio from the parameters (behaviour from
- * the body). */
+ * mission target marker. Converts the shadow length to a ratio of length to width. */
 void EnemyDispCommon::fn_8019B3A0() {
     // The original gets the resource manager and does not use it (USA 0x801A1720).
     ResourceManager::Instance();
@@ -82,16 +81,15 @@ void EnemyDispCommon::fn_8019B3A0() {
         field_0x24->SetEnabled(false);
     }
     fn_801A102C();
-    field_0x34 = m_enemy->m_parameter->fn_8019B48C()[4];
-    field_0x38 = m_enemy->m_parameter->fn_8019B48C()[5];
-    if (!IsNearZero(field_0x38)) {
-        field_0x38 /= field_0x34;
+    m_shadowWidth = m_enemy->m_parameter->GetDimensions()->shadowWidth;
+    m_shadowRatio = m_enemy->m_parameter->GetDimensions()->shadowLength;
+    if (!IsNearZero(m_shadowRatio)) {
+        m_shadowRatio /= m_shadowWidth;
     }
 }
 
-/* Queues the enemy's shadow below the frame that parameter slot 0x3C names (or the enemy's
- * position) at the height that movement slot 0x28 returns, turned by the enemy's y rotation
- * (behaviour from the body and fn_80356544). */
+/* Queues a shadow under the center node, or under the enemy's position if the node is
+ * missing. Movement slot 0x28 gives the ground height. The shadow follows the enemy's yaw. */
 void EnemyDispCommon::fn_801A128C() {
     if (m_enemy->m_status->fn_8017B728()) {
         return;
@@ -102,20 +100,20 @@ void EnemyDispCommon::fn_801A128C() {
     Vector3 position;
     Unk801A4430 *motion = m_enemy->m_display->fn_8017CC74();
     Matrix34 *frame;
-    if (motion && (frame = motion->fn_801A46E4(m_enemy->m_parameter->fn_80192B58())) != 0) {
+    if (motion && (frame = motion->fn_801A46E4(m_enemy->m_parameter->GetCenterNodeId())) != 0) {
         GetTranslation(&position, frame);
     } else {
         position = m_enemy->GetPosition();
     }
     fn_80356544(Vector3(position.x, m_enemy->m_movement->fn_8019B458(), position.z),
                 *m_enemy->m_movement->fn_8017CAC8(),
-                RotateY(Vector3(0.0f, 0.0f, -1.0f), m_enemy->GetRotation().y), field_0x38,
-                field_0x34);
+                RotateY(Vector3(0.0f, 0.0f, -1.0f), m_enemy->GetRotation().y), m_shadowRatio,
+                m_shadowWidth);
 }
 
-/* Updates the HP gauge (value, width, position above the frame that parameter slot 0x3C names)
- * and the mission target marker 5 units above it, hiding both when status slot 0x40 is set
- * (behaviour from the body). */
+/* Put the HP gauge half the enemy's height above the center node. If the node is missing,
+ * use the enemy's position instead. The mission target marker sits 5 units above the gauge.
+ * Status slot 0x40 hides both. */
 void EnemyDispCommon::fn_801A102C() {
     if (field_0x24) {
         if (!m_enemy->m_status->fn_8017B728()) {
@@ -127,11 +125,11 @@ void EnemyDispCommon::fn_801A102C() {
             }
             field_0x24->SetValue(value);
 
-            Matrix34 *frame = fn_8019448C(m_enemy->m_parameter->fn_80192B58());
+            Matrix34 *frame = fn_8019448C(m_enemy->m_parameter->GetCenterNodeId());
             Vector3 position(m_enemy->GetPosition());
             if (frame) {
                 GetTranslation(&position, frame);
-                position.y += 0.5f * m_enemy->m_parameter->fn_8019B48C()[1];
+                position.y += 0.5f * m_enemy->m_parameter->GetDimensions()->height;
             }
             field_0x24->SetPosition(position);
             if (!field_0x24->IsEnabled()) {
@@ -335,7 +333,7 @@ void EnemyDispCommon::fn_8019B414(const Vector3 &position, const Vector3 &direct
 /* The enemy group selects the effect at the center node and the sound at the enemy's
  * position. GUN soldiers skip both, and Bigfoot uses its own sound. */
 void EnemyDispCommon::fn_801834D4() {
-    Matrix34 *frame = fn_8019448C(m_enemy->m_parameter->fn_80192B58());
+    Matrix34 *frame = fn_8019448C(m_enemy->m_parameter->GetCenterNodeId());
     if (frame) {
         switch (m_enemy->m_parameter->GetGroup()) {
         case ENEMY_GROUP_GUN:
@@ -366,16 +364,15 @@ void EnemyDispCommon::fn_801834D4() {
 
 /* As fn_8019B418, without the sound. */
 void EnemyDispCommon::fn_801812C8() {
-    Matrix34 *frame = fn_8019448C(m_enemy->m_parameter->fn_80192B58());
+    Matrix34 *frame = fn_8019448C(m_enemy->m_parameter->GetCenterNodeId());
     if (frame) {
         LaunchEnemyEffectAtMatrix(frame, 0xE0);
     }
 }
 
-/* Plays effect 0xE0 at the frame that parameter slot 0x3C names and sound
- * 0xE015 (behaviour from the body). */
+/* Skip both effect 0xE0 and its sound if the center node is missing. */
 void EnemyDispCommon::fn_8019B418() {
-    Matrix34 *frame = fn_8019448C(m_enemy->m_parameter->fn_80192B58());
+    Matrix34 *frame = fn_8019448C(m_enemy->m_parameter->GetCenterNodeId());
     if (frame) {
         LaunchEnemyEffectAtMatrix(frame, 0xE0);
         m_enemy->PlaySound(SE_SY21_WARPOUT);

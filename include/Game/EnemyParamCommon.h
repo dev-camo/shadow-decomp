@@ -17,7 +17,7 @@ class EnemyParamCommon : public virtual EnemyReferer, public EnemyParaFunc {
     virtual const char *GetModelFileName() const;
     virtual const char *GetBoneFileName() const;
     virtual const char *GetMotionFileName() const;
-    virtual const float *fn_8019B48C() const;
+    virtual const EnemyDimensions *GetDimensions() const;
     virtual float GetMoveSpeed() const;
     virtual float fn_8019B494() const;
     virtual float fn_8019B49C() const;
@@ -25,7 +25,7 @@ class EnemyParamCommon : public virtual EnemyReferer, public EnemyParaFunc {
     virtual float fn_8019B4AC() const;
     virtual float GetTurnSpeed() const;
     virtual int GetCollisionDataIndex() const;
-    virtual int fn_80192B58() const;
+    virtual int GetCenterNodeId() const;
     // Slots 0x40 and 0x44 are defined in the class: the DOL keeps the EggPawn file's copies
     // (0x8017B8E4 and 0x8017B8EC, USA), among that file's copies for EggPawn's vtable.
     virtual void fn_8019B4BC(const UnkEnemyParaData_8017B8E4 *data) {

@@ -68,8 +68,8 @@ class EnemyDispCommon : public virtual EnemyReferer, public EnemyDispFunc {
     // constructor (0x801A1D54) and destructor (0x800BEE0C) are shared_ptr's.
     /* 0x24 */ boost::shared_ptr<GiHPGaugeEnemy> field_0x24;
     /* 0x2C */ boost::shared_ptr<GiMissionTarget> field_0x2C;
-    /* 0x34 */ float field_0x34;
-    /* 0x38 */ float field_0x38;
+    /* 0x34 */ float m_shadowWidth;
+    /* 0x38 */ float m_shadowRatio;
     /* 0x3C */ float field_0x3C; // slots 0x34 and 0x30 read and write it (0x801A0BAC, 0x801A0BB4)
 
   private:
@@ -88,6 +88,8 @@ CHECK_OFFSETOF(EnemyDispCommon, field_0x1C, 0x1C);
 CHECK_OFFSETOF(EnemyDispCommon, field_0x22, 0x22);
 CHECK_OFFSETOF(EnemyDispCommon, field_0x24, 0x24);
 CHECK_OFFSETOF(EnemyDispCommon, field_0x2C, 0x2C);
+CHECK_OFFSETOF(EnemyDispCommon, m_shadowWidth, 0x34);
+CHECK_OFFSETOF(EnemyDispCommon, m_shadowRatio, 0x38);
 CHECK_OFFSETOF(EnemyDispCommon, field_0x3C, 0x3C);
 CHECK_SIZEOF(EnemyDispCommon, 0x44);
 

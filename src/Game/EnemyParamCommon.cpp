@@ -11,11 +11,11 @@ const EnemyGroup s_enemyGroups[15] = {
     ENEMY_GROUP_BK,  ENEMY_GROUP_BK,  ENEMY_GROUP_EGG, ENEMY_GROUP_EGG, ENEMY_GROUP_EGG,
 };
 
-const short lbl_804CC29C[15] = {
+const short s_centerNodeIds[15] = {
     40, 1000, 3201, 10, 10, 10, 3151, 4101, 3007, 2000, 5000, 10, 10, 10, 10,
 };
 
-const float lbl_804CC2BC[15][6] = {
+const EnemyDimensions s_enemyDimensions[15] = {
     {7.0f, 22.0f, 0.0f, 10.0f, 5.0f, 4.0f},    {15.0f, 22.0f, -8.0f, 0.0f, 9.0f, 8.0f},
     {20.0f, 40.0f, 0.0f, 0.0f, 20.0f, 18.0f},  {18.0f, 30.0f, 0.0f, 0.0f, 15.0f, 12.0f},
     {15.0f, 50.0f, 0.0f, 20.0f, 13.0f, 12.0f}, {10.0f, 30.0f, 0.0f, 20.0f, 7.0f, 6.0f},
@@ -177,12 +177,12 @@ int EnemyParamCommon::GetCollisionDataIndex() const {
     return GetEnemyCollisionDataIndex(m_enemy->GetKind());
 }
 
-int EnemyParamCommon::fn_80192B58() const {
-    return lbl_804CC29C[m_enemy->GetKind()];
+int EnemyParamCommon::GetCenterNodeId() const {
+    return s_centerNodeIds[m_enemy->GetKind()];
 }
 
-const float *EnemyParamCommon::fn_8019B48C() const {
-    return lbl_804CC2BC[m_enemy->GetKind()];
+const EnemyDimensions *EnemyParamCommon::GetDimensions() const {
+    return &s_enemyDimensions[m_enemy->GetKind()];
 }
 
 float EnemyParamCommon::GetMoveSpeed() const {

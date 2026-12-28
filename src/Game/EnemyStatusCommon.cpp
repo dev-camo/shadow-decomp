@@ -61,10 +61,11 @@ void EnemyCharaColliModule::fn_801A9C70() {
     }
 
     if (!collision) {
-        UnkSphere_80035CEC sphere(Vector3(0.0f, 0.0f, 0.0f), *m_enemy->m_parameter->fn_8019B48C());
+        UnkSphere_80035CEC sphere(Vector3(0.0f, 0.0f, 0.0f),
+                                  m_enemy->m_parameter->GetDimensions()->radius);
         UnkRangeDesc_80037668 ranges[2] = {};
         ranges[0].shape.data = &sphere;
-        ranges[0].field_0xC = m_enemy->m_parameter->fn_80192B58();
+        ranges[0].field_0xC = m_enemy->m_parameter->GetCenterNodeId();
 
         if (m_enemy->m_display->fn_8017CC74() != 0) {
             collision = CharaColliManagerSingleton::Instance()->CreateGeneralBone(
@@ -72,7 +73,7 @@ void EnemyCharaColliModule::fn_801A9C70() {
                 group, 0);
         } else {
             collision = CharaColliManagerSingleton::Instance()->CreateSphere(
-                m_enemy->GetCharInfo(), *m_enemy->m_parameter->fn_8019B48C(), 0, group, 0,
+                m_enemy->GetCharInfo(), m_enemy->m_parameter->GetDimensions()->radius, 0, group, 0,
                 g_zeroVector);
         }
     }
