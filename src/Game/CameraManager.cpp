@@ -26,7 +26,7 @@ using SonicteamUSA::System::Camera::ViewAngles;
 CameraManager::CameraManager() : m_factory(NULL) {
     m_units.clear();
     m_units.reserve(2);
-    CameraScreenManager::Instance()->fn_80271DB0();
+    CameraScreenManager::Instance()->CreateScreens();
 }
 
 CameraManager::~CameraManager() {

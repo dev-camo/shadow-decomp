@@ -434,7 +434,7 @@ void Monitor::Update(float dt) {
         const Vector3 &modelPosition = matrixPosition + direction;
         SetTranslation(&matrix, modelPosition);
 
-        RwCamera *camera = CameraScreenManager::Instance()->field_0x0;
+        RwCamera *camera = CameraScreenManager::Instance()->m_camera;
 
         matrix.Scale(2.0f * (camera->viewWindow.x * distance),
                      2.0f * (camera->viewWindow.y * distance), 1.0f);

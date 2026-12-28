@@ -7,6 +7,8 @@
 #include "Game/StageTriggerEvent.h"
 #include <dolphin/types.h>
 
+namespace ScreenMode = SonicteamUSA::System::Camera::ScreenMode;
+
 namespace StageAction {
 
 InitAction::State InitAction::s_state;
@@ -15,7 +17,7 @@ InitAction::InitAction() {
     g_gameState.currentStage.SetStopped(true);
     g_gameState.frameTime.play.scale = 0.0f;
     s_state = STATE_WAIT;
-    g_gameState.splitScreen.screenMode = 0;
+    g_gameState.splitScreen.screenMode = ScreenMode::Single;
     g_gameState.currentStage.SetStopped(true);
 }
 

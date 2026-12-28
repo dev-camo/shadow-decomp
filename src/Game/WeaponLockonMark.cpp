@@ -9,7 +9,7 @@
 #include "Game/Target.h"
 #include "Game/Render.h"
 #include "Game/ResourceManager.h"
-#include "Game/UnkScreen_80272E94.h"
+#include "Game/CameraScreen.h"
 #include "Game/CameraScreenManager.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
@@ -193,14 +193,13 @@ void LockonMarkImpl::BuildQuad(RwIm2DVertex *vertices, const Vector3 &pos, float
 
 void LockonMarkImpl::OnDraw(RednerDrawArgs &) {
     float nearZ = RwIm2DGetNearScreenZ();
-    int index = CameraScreenManager::Instance()->fn_800623A8();
-    Vector3 projected = Transform3DTo2D(m_position, index);
+    int userId = CameraScreenManager::Instance()->GetCurrentUserID();
+    Vector3 projected = Transform3DTo2D(m_position, userId);
     Vector3 screenPos;
     screenPos.x = projected.x;
     screenPos.y = projected.y;
     screenPos.z = nearZ;
-    UnkRect_80272E94<int> *rect =
-        GetScreenRectangle(CameraScreenManager::Instance()->fn_800623A0());
+    Rect<int> *rect = GetScreenRectangle(CameraScreenManager::Instance()->GetCurrentScreenType());
     screenPos.x -= static_cast<float>(rect->GetX());
     screenPos.y -= static_cast<float>(rect->GetY());
     float halfSize = 32.0f;

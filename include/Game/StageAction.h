@@ -401,7 +401,7 @@ class EndAction : public IAction {
      * AudioManager::Instance()->SetMute() (requires live sound manager). */
     EndAction();
     /* Releases sound restriction via AudioManager::Instance()->ReleaseMute() (requires live sound
-     * manager), clears g_gameState.splitScreen.screenMode, and has the stage end
+     * manager), ends the split screen (SplitScreen::screenMode), and has the stage end
      * (StageManager::RequestFinalize). */
     ~EndAction();
 

@@ -8,6 +8,8 @@
 #include "Game/StageInfoTable.h"
 #include <dolphin/types.h>
 
+namespace ScreenMode = SonicteamUSA::System::Camera::ScreenMode;
+
 namespace StageAction {
 
 PlayAction::PlayAction() {
@@ -16,7 +18,7 @@ PlayAction::PlayAction() {
     g_gameState.frameTime.play.scale = 1.0f;
     if ((StageInfoTable::Instance()->GetRecord(g_gameState.currentStage.stage)->flags &
          StageInfo::FLAG_SPLIT_SCREEN) != 0) {
-        g_gameState.splitScreen.screenMode = 1;
+        g_gameState.splitScreen.screenMode = ScreenMode::LeftRight;
         g_gameState.splitScreen.cameraUnitIndices[0] = 0;
         g_gameState.splitScreen.cameraUnitIndices[1] = 1;
 #if !defined(VERSION_GUPE8P)
@@ -24,7 +26,7 @@ PlayAction::PlayAction() {
         StageStatus::Instance()->m_gauges.Lock(HeroDarkGauges::DARK);
 #endif
     } else {
-        g_gameState.splitScreen.screenMode = 0;
+        g_gameState.splitScreen.screenMode = ScreenMode::Single;
     }
     TPauseManager *pause = TPauseManager::Instance();
     if (pause != 0) {

@@ -42,9 +42,9 @@ void CameraRender::Update(float dt) {
     RpWorld *world = CLIGHT::Instance()->m_world;
 
     if (world != 0) {
-        RpWorldAddCamera(world, CameraScreenManager::Instance()->field_0x0);
+        RpWorldAddCamera(world, CameraScreenManager::Instance()->m_camera);
     }
-    RwCameraBeginUpdate(CameraScreenManager::Instance()->field_0x0);
+    RwCameraBeginUpdate(CameraScreenManager::Instance()->m_camera);
     SetRenderState();
 
     if (world != 0) {
@@ -63,11 +63,11 @@ CameraRenderClose::CameraRenderClose(Task *parent) : Task(parent) {
  * update before the world is checked, then removes the camera from CLIGHT's world only when there
  * is one. */
 void CameraRenderClose::Update(float dt) {
-    RwCameraEndUpdate(CameraScreenManager::Instance()->field_0x0);
+    RwCameraEndUpdate(CameraScreenManager::Instance()->m_camera);
 
     RpWorld *world = CLIGHT::Instance()->m_world;
     if (world != 0) {
-        RpWorldRemoveCamera(world, CameraScreenManager::Instance()->field_0x0);
+        RpWorldRemoveCamera(world, CameraScreenManager::Instance()->m_camera);
     }
 }
 
@@ -87,8 +87,8 @@ void RenderStart::Update(float dt) {
     }
     /* The clear reads the four bytes as an RwRGBA, although TFogSet stores blue first (see
      * BackgroundColor). */
-    RwCameraClear(CameraScreenManager::Instance()->field_0x0,
-                  (RwRGBA *)&g_gameState.backgroundColor, rwCAMERACLEARIMAGE | rwCAMERACLEARZ);
+    RwCameraClear(CameraScreenManager::Instance()->m_camera, (RwRGBA *)&g_gameState.backgroundColor,
+                  rwCAMERACLEARIMAGE | rwCAMERACLEARZ);
     fn_801CFFDC(0);
 }
 
@@ -100,7 +100,7 @@ RenderStop::RenderStop(Task *parent) : Task(parent) {
 /* Records in record 0 the time elapsed since RenderStart's update, then passes
  * CameraScreenManager's camera to RsCameraShowRaster. */
 void RenderStop::Update(float dt) {
-    RwCamera *camera = CameraScreenManager::Instance()->field_0x0;
+    RwCamera *camera = CameraScreenManager::Instance()->m_camera;
 
     fn_801CFEEC(0);
     RsCameraShowRaster(camera);
@@ -118,9 +118,9 @@ CameraMatrixChangeFor2D::CameraMatrixChangeFor2D(Task *parent, bool set2D) : Tas
 
 void CameraMatrixChangeFor2D::Update(float dt) {
     if (m_set2D) {
-        CameraScreenManager::Instance()->fn_80271A68();
+        CameraScreenManager::Instance()->Set2D();
     } else {
-        CameraScreenManager::Instance()->fn_8027195C();
+        CameraScreenManager::Instance()->Reset2D();
     }
 }
 

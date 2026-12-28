@@ -5,6 +5,7 @@
 #include "Game/AdjustAngle.h"
 #include "Game/AngleConversion.h"
 #include "Game/CameraUtility.h"
+#include "Game/ScreenMode.h"
 #include "Game/CharCommand.h"
 #include "Game/CharInfo.h"
 #include "Game/Enemy.h"
@@ -37,6 +38,7 @@
 using SonicteamUSA::System::Camera::CameraManager;
 using SonicteamUSA::System::Camera::CameraView;
 using SonicteamUSA::System::Camera::ProjectPosition;
+namespace ScreenType = SonicteamUSA::System::Camera::ScreenType;
 
 EnemyAIState_EnemyBaseAI_None::EnemyAIState_EnemyBaseAI_None() : m_ai(0) {}
 
@@ -537,14 +539,14 @@ Vector3 EnemyBaseAI::fn_80196628(float radius) {
         if (player->GetUserID() != -1) {
             const CameraView &view = CameraManager::Instance()->GetView(player->GetUserID());
 
-            Vector3 enemyScreen(ProjectPosition(view, m_enemy->GetPosition(), 0));
+            Vector3 enemyScreen(ProjectPosition(view, m_enemy->GetPosition(), ScreenType::Full));
             bool enemyVisible = true;
             if (enemyScreen.x < -1.0f || enemyScreen.x > 1.0f || enemyScreen.y < -1.0f ||
                 enemyScreen.y > 1.0f || enemyScreen.z > 0.0f) {
                 enemyVisible = false;
             }
 
-            Vector3 playerScreen(ProjectPosition(view, player->m_position, 0));
+            Vector3 playerScreen(ProjectPosition(view, player->m_position, ScreenType::Full));
             bool playerVisible = true;
             if (playerScreen.x < -1.0f || playerScreen.x > 1.0f || playerScreen.y < -1.0f ||
                 playerScreen.y > 1.0f || playerScreen.z > 0.0f) {

@@ -1,60 +1,62 @@
 #ifndef GAME_CAMERASCREEN_H
 #define GAME_CAMERASCREEN_H
 
+#include "Game/Rect.h"
+#include "Game/ScreenMode.h"
 #include "rw/rwcore.h"
 #include "layout_check.h"
+
+struct Vector2;
 
 namespace SonicteamUSA {
 namespace System {
 namespace Camera {
 
-/* SonicteamUSA::System::Camera::CameraScreen (class name from RTTI: the screen singleton holds
+/* A part of the picture with rasters of its own (class name from RTTI: CameraScreenManager holds
  * its screens in shared pointers whose counter is sp_counted_base_impl<CameraScreen *,
- * checked_deleter<CameraScreen>>, and calls Apply on them). One per screen of the split-screen
- * table. */
+ * checked_deleter<CameraScreen>>). There is one for each ScreenType from Full to Lower. */
 class CameraScreen {
   public:
-    /* For screen == 0, borrows CameraScreenManager::Instance()->field_0x4 and field_0xC (not
-         * destroyed in the destructor). For non-zero screen (requires 0 < screen < 5 and
-         * CameraScreenManager::Instance() non-null with valid parent rasters at field_0x8 and
-         * field_0xC), allocates camera and z-buffer rasters via RwRasterCreate and binds them as
-         * sub-rasters clipped to *GetScreenRectangle(screen) via RwRasterSubRaster. Both
-         * allocations must succeed (their results are passed directly to RwRasterSubRaster, which
-         * dereferences the destination raster), and both RwRasterSubRaster bindings must succeed
-         * for a usable camera pair (their return values are ignored). Both the borrowed screen-0
-         * rasters and the parent rasters backing split-screen sub-rasters must outlive camera
-         * use. */
-    CameraScreen(int screen);
-    /* For screen != 0, destroys m_frameBuffer and m_zBuffer via RwRasterDestroy when m_frameBuffer
-     * is
-         * non-null (instances with screen != 0 own their sub-raster handles and must not be copied),
-         * then clears both pointers. Callers must not leave the camera pointing at destroyed
-         * sub-rasters after destruction. */
+    /* ScreenType::Full borrows the manager's frame buffer and Z buffer. The other types get two new
+     * rasters, which cover the screen's rectangle (GetScreenRectangle) in the manager's parent
+     * frame buffer and in its Z buffer. The manager's rasters have to exist and to outlive the
+     * screen, and nothing checks whether the new ones can be created. */
+    CameraScreen(int screenType);
+    /* Destroys the two rasters unless they are the manager's. The camera must not use them any
+     * more. */
     ~CameraScreen();
-    /* Installs m_frameBuffer and m_zBuffer on CameraScreenManager::Instance()->field_0x0
-         * (requires CameraScreenManager::Instance() and field_0x0 non-null). */
+    /* Gives the manager's camera this screen's frame buffer and Z buffer. */
     void Apply();
 
-    /* 0x0 */ int m_screen;
+    /* 0x0 */ int m_screenType;
     /* 0x4 */ RwRaster *m_frameBuffer;
     /* 0x8 */ RwRaster *m_zBuffer;
 };
+CHECK_SIZEOF(CameraScreen, 0xC);
 
-/* Original names: the North American Xbox release gives the full names of the next two functions in
- * the messages of their checks (0x2CC20 and 0x2CC50), where the parameters are called UserID and
- * ScreenType. A screen type is an index of the screen table: 0 is the full screen, 1 and 2 are the
- * left and the right half, 3 and 4 the upper and the lower half, and -1 is no screen.
- *
- * Returns the screen type of a user (0 or 1) in a split mode (0..2): -1 for user 1 in mode 0. Mode
- * 3 has a null table entry and must not be indexed. */
-int GetScreenType(int mode, int userId);
-/* Returns the user that a screen type (0..4) belongs to, the first word of its table record. */
+/* The names of the next four functions are original: the North American Xbox release gives them in
+ * full in the messages of their checks (0x2CC20, 0x2CC50, 0x2CC80 and 0x2CCB0), where the
+ * parameters are called UserID and ScreenType. The GameCube releases check nothing, so the mode has
+ * to be one of ScreenMode, the user 0 or 1, and the type one from Full to Lower. */
+
+/* Returns the screen type of a user in a screen mode. */
+int GetScreenType(int screenMode, int userId);
+/* Returns the user that a screen belongs to. */
 int GetScreenUserID(int screenType);
+/* Return the part of the picture that a screen covers and the part that its 2D elements are placed
+ * in, both in pixels. The two are the same in the GameCube releases. The North American Xbox
+ * release draws the picture with 512 by 384 pixels into a texture (0x4E5D64), but the 2D elements
+ * with the display's 640 by 480 (0x541A5C). */
+Rect<int> *GetScreenRectangle(int screenType);
+Rect<int> *Get2DDrawRectangle(int screenType);
+/* Stores the factors by which the view angles of a camera change when it draws a screen (name
+ * inferred). The vertical angle grows by 480/448. The left and the right half take half of the
+ * horizontal angle, the upper and the lower half take half of the vertical one, and in these four
+ * both angles grow by another quarter. For ScreenType::None both factors are 1. */
+void GetViewAngleScale(Vector2 *scale, int screenType);
 
 } // namespace Camera
 } // namespace System
 } // namespace SonicteamUSA
-
-CHECK_SIZEOF(SonicteamUSA::System::Camera::CameraScreen, 0xC);
 
 #endif

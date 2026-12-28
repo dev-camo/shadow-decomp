@@ -237,7 +237,7 @@ bool fn_801E2234(void) {
     Sonicteam::System::Singleton<
         Effect::PJS::EffectManagerPJS,
         Sonicteam::System::CreateStatic<Effect::PJS::EffectManagerPJS> >::Instance();
-    Rt2dOpen(CameraScreenManager::Instance()->field_0x0);
+    Rt2dOpen(CameraScreenManager::Instance()->m_camera);
     CreateSingletons();
     CARDInit();
 #if !defined(VERSION_GUPE8P)

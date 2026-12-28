@@ -10,7 +10,7 @@
 #include "Game/Render.h"
 #include "Game/Task.h"
 #include "Game/TCsdSystem.h"
-#include "Game/UnkScreen_80272E94.h"
+#include "Game/CameraScreen.h"
 #include "Game/CameraScreenManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
@@ -23,6 +23,8 @@ using Chao::CSD::RCPtr;
 using SonicteamUSA::System::Camera::CameraScreenManager;
 using SonicteamUSA::System::Camera::GetScreenRectangle;
 using SonicteamUSA::System::Camera::Transform3DTo2D;
+
+namespace ScreenType = SonicteamUSA::System::Camera::ScreenType;
 
 /* The defaults of each arrow's distances. */
 static const float s_nearDistance = MetersToUnits(2.0f);
@@ -39,15 +41,15 @@ class VehicleArrowImpl {
     VehicleArrowImpl();
     ~VehicleArrowImpl();
 
-    /* For screen 0. Projects the position with camera unit 0 (Transform3DTo2D). Returns false when
+    /* For the whole screen. Projects the position for user 0 (Transform3DTo2D). Returns false when
      * its z is below the near plane or above the far plane of CameraScreenManager's camera, below
-     * the near distance or above the far distance, or when its x or y is outside screen 0's
+     * the near distance or above the far distance, or when its x or y is outside the screen's
      * rectangle (GetScreenRectangle). Otherwise it gives the scene the projected point as its
      * translation and the scale distance divided by z as both scales, and returns true. */
     bool PlaceScene(RCPtr<CScene> scene);
-    /* As above for another screen, with the camera unit lbl_805F0170 and the screen's rectangle;
-     * the translation is taken from the rectangle's corner. */
-    bool PlaceScene(RCPtr<CScene> scene, int screen);
+    /* The same for one of two screens and the current user; the translation is taken from the
+     * corner of the screen's rectangle. */
+    bool PlaceScene(RCPtr<CScene> scene, int screenType);
     /* The draw layer's callback. Does nothing unless g_gameState.displayFlags.isShown[0] is set,
      * the arrow is visible and there is a project with the scene "VHArrow". It places the scene for
      * the current screen and returns without drawing when that fails; otherwise it updates the
@@ -90,13 +92,13 @@ VehicleArrowImpl::~VehicleArrowImpl() {
 }
 
 bool VehicleArrowImpl::PlaceScene(RCPtr<CScene> scene) {
-    CameraScreenManager *singleton = CameraScreenManager::Instance();
+    CameraScreenManager *screenManager = CameraScreenManager::Instance();
     Vector3 projected(Transform3DTo2D(m_position, 0));
 
-    if (projected.z < singleton->field_0x0->nearPlane) {
+    if (projected.z < screenManager->m_camera->nearPlane) {
         return false;
     }
-    if (projected.z > singleton->field_0x0->farPlane) {
+    if (projected.z > screenManager->m_camera->farPlane) {
         return false;
     }
     if (projected.z < m_nearDistance) {
@@ -106,7 +108,7 @@ bool VehicleArrowImpl::PlaceScene(RCPtr<CScene> scene) {
         return false;
     }
 
-    UnkRect_80272E94<int> *rect = GetScreenRectangle(0);
+    Rect<int> *rect = GetScreenRectangle(ScreenType::Full);
 
     if (projected.x > rect->GetRight() || projected.x < rect->GetX() ||
         projected.y > rect->GetBottom() || projected.y < rect->GetY()) {
@@ -119,14 +121,14 @@ bool VehicleArrowImpl::PlaceScene(RCPtr<CScene> scene) {
     return true;
 }
 
-bool VehicleArrowImpl::PlaceScene(RCPtr<CScene> scene, int screen) {
-    CameraScreenManager *singleton = CameraScreenManager::Instance();
-    Vector3 projected(Transform3DTo2D(m_position, singleton->fn_800623A8()));
+bool VehicleArrowImpl::PlaceScene(RCPtr<CScene> scene, int screenType) {
+    CameraScreenManager *screenManager = CameraScreenManager::Instance();
+    Vector3 projected(Transform3DTo2D(m_position, screenManager->GetCurrentUserID()));
 
-    if (projected.z < singleton->field_0x0->nearPlane) {
+    if (projected.z < screenManager->m_camera->nearPlane) {
         return false;
     }
-    if (projected.z > singleton->field_0x0->farPlane) {
+    if (projected.z > screenManager->m_camera->farPlane) {
         return false;
     }
     if (projected.z < m_nearDistance) {
@@ -136,7 +138,7 @@ bool VehicleArrowImpl::PlaceScene(RCPtr<CScene> scene, int screen) {
         return false;
     }
 
-    UnkRect_80272E94<int> *rect = GetScreenRectangle(screen);
+    Rect<int> *rect = GetScreenRectangle(screenType);
 
     if (projected.x > rect->GetRight() || projected.x < rect->GetX() ||
         projected.y > rect->GetBottom() || projected.y < rect->GetY()) {
@@ -156,14 +158,14 @@ void VehicleArrowImpl::OnDraw(RednerDrawArgs &args) {
         RCPtr<CScene> scene = m_project->GetScene("VHArrow");
 
         if (scene != NULL) {
-            int screen = CameraScreenManager::Instance()->fn_800623A0();
+            int screenType = CameraScreenManager::Instance()->GetCurrentScreenType();
 
-            if (screen == 0) {
+            if (screenType == ScreenType::Full) {
                 if (!PlaceScene(scene)) {
                     return;
                 }
             } else {
-                if (!PlaceScene(scene, screen)) {
+                if (!PlaceScene(scene, screenType)) {
                     return;
                 }
             }

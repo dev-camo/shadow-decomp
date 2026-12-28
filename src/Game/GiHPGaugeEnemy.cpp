@@ -9,7 +9,7 @@
 #include "Game/GameState.h"
 #include "Game/Render.h"
 #include "Game/TCsdSystem.h"
-#include "Game/UnkScreen_80272E94.h"
+#include "Game/CameraScreen.h"
 #include "Game/CameraScreenManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
@@ -41,7 +41,7 @@ class GiHPGaugeEnemyImpl {
      * by z, multiplies them by that rectangle's width and height and divides them by the draw
      * rectangle's (Get2DDrawRectangle), gives the scene the translation of the point from the
      * screen rectangle's corner and the two scales, and returns true. */
-    bool PlaceScene(RCPtr<CScene> scene, int screen);
+    bool PlaceScene(RCPtr<CScene> scene, int screenType);
     /* Does nothing unless the scene has the nodes "outline", "outlinel" and "outliner". Otherwise
      * the factor is a quarter of the width, or 1 when the width is negative: it becomes the x
      * scale of "outline", and each of the three nodes gets its x translation from the project
@@ -73,8 +73,9 @@ class GiHPGaugeEnemyImpl {
         m_scaleDistance = distance;
     }
     /* The original calls an out-of-line copy of this member (0x800BF08C) from
-     * GiHPGaugeEnemy::SetPosition (0x800BF068; the call is at 0x800BF078). This compiler does not expand an inline function
-     * whose body calls another inline function, here the vector's assignment. */
+     * GiHPGaugeEnemy::SetPosition (0x800BF068; the call is at 0x800BF078). This compiler does not
+     * expand an inline function whose body calls another inline function, here the vector's
+     * assignment. */
     void SetPosition(const Vector3 &position) {
         m_position = position;
     }
@@ -157,15 +158,15 @@ GiHPGaugeEnemyImpl::~GiHPGaugeEnemyImpl() {
     }
 }
 
-bool GiHPGaugeEnemyImpl::PlaceScene(RCPtr<CScene> scene, int screen) {
-    CameraScreenManager *singleton = CameraScreenManager::Instance();
+bool GiHPGaugeEnemyImpl::PlaceScene(RCPtr<CScene> scene, int screenType) {
+    CameraScreenManager *screenManager = CameraScreenManager::Instance();
 
-    m_screenPosition = Transform3DTo2D(m_position, singleton->fn_800623A8());
+    m_screenPosition = Transform3DTo2D(m_position, screenManager->GetCurrentUserID());
 
-    if (m_screenPosition.z < singleton->field_0x0->nearPlane) {
+    if (m_screenPosition.z < screenManager->m_camera->nearPlane) {
         return false;
     }
-    if (m_screenPosition.z > singleton->field_0x0->farPlane) {
+    if (m_screenPosition.z > screenManager->m_camera->farPlane) {
         return false;
     }
     if (m_screenPosition.z < m_nearDistance) {
@@ -175,20 +176,21 @@ bool GiHPGaugeEnemyImpl::PlaceScene(RCPtr<CScene> scene, int screen) {
         return false;
     }
 
-    UnkRect_80272E94<int> *first = GetScreenRectangle(screen);
+    Rect<int> *screenRect = GetScreenRectangle(screenType);
 
-    if (m_screenPosition.x > first->GetRight() || m_screenPosition.x < first->GetX() ||
-        m_screenPosition.y > first->GetBottom() || m_screenPosition.y < first->GetY()) {
+    if (m_screenPosition.x > screenRect->GetRight() || m_screenPosition.x < screenRect->GetX() ||
+        m_screenPosition.y > screenRect->GetBottom() || m_screenPosition.y < screenRect->GetY()) {
         return false;
     }
 
     m_scaleX = m_scaleY = m_scaleDistance / m_screenPosition.z;
 
-    UnkRect_80272E94<int> *second = Get2DDrawRectangle(screen);
+    Rect<int> *drawRect = Get2DDrawRectangle(screenType);
 
-    m_scaleX = m_scaleX * first->size.w / second->size.w;
-    m_scaleY = m_scaleY * first->size.h / second->size.h;
-    scene->SetTranslation(m_screenPosition.x - first->pos.x, m_screenPosition.y - first->pos.y);
+    m_scaleX = m_scaleX * screenRect->size.w / drawRect->size.w;
+    m_scaleY = m_scaleY * screenRect->size.h / drawRect->size.h;
+    scene->SetTranslation(m_screenPosition.x - screenRect->pos.x,
+                          m_screenPosition.y - screenRect->pos.y);
     scene->SetScale(m_scaleX, m_scaleY);
     return true;
 }
@@ -221,9 +223,9 @@ void GiHPGaugeEnemyImpl::OnDraw(RednerDrawArgs &args) {
         RCPtr<CScene> scene = m_project->GetScene("HPBar");
 
         if (scene != NULL) {
-            int screen = CameraScreenManager::Instance()->fn_800623A0();
+            int screenType = CameraScreenManager::Instance()->GetCurrentScreenType();
 
-            if (!PlaceScene(scene, screen)) {
+            if (!PlaceScene(scene, screenType)) {
                 return;
             }
 

@@ -9,6 +9,9 @@
 
 using SonicteamUSA::System::Camera::CameraScreenManager;
 
+namespace ScreenMode = SonicteamUSA::System::Camera::ScreenMode;
+namespace ScreenType = SonicteamUSA::System::Camera::ScreenType;
+
 /* Which CameraMatrixChangeFor2D task a level begins with (names inferred from the names of these
  * tasks). An enumeration: the PS2 release (SLUS-21261) keeps it in one byte (0x7E8A3C). */
 enum Matrix2DChange { MATRIX_2D_KEEP, MATRIX_2D_SET, MATRIX_2D_RESET };
@@ -93,7 +96,7 @@ CameraStart::CameraStart(Task *parent) : Task(parent) {
 }
 
 void CameraStart::Update(float dt) {
-    fn_80271D84(CameraScreenManager::Instance(), g_gameState.splitScreen.screenMode);
+    CameraScreenManager::Instance()->SetScreenMode(g_gameState.splitScreen.screenMode);
 }
 
 CameraEnd::CameraEnd(Task *parent) : Task(parent) {
@@ -106,39 +109,39 @@ RenderDiv::RenderDiv(Task *parent) : Task(parent) {
     SetUpdateWhilePaused();
 }
 
-/* Updates the active viewport and camera mode for single-screen (mode 0) or two-pass split-screen
- * (modes 1 and 2) rendering, updating the tasks below this one between the two passes; modes
- * outside 0..2 are ignored. */
+/* Chooses the screen and the camera unit that the tasks below this one draw with. When the screen
+ * is divided, it does so for the first user and updates those tasks itself. Then it does so for the
+ * second user, for whom they are updated after this function (Task::UpdateDescendants). */
 void RenderDiv::Update(float dt) {
-    CameraScreenManager *singleton = CameraScreenManager::Instance();
+    CameraScreenManager *screenManager = CameraScreenManager::Instance();
     g_gameState.splitScreen.userId = 0;
-    if (g_gameState.splitScreen.screenMode == 0) {
-        g_gameState.splitScreen.screenType = 0;
-        fn_80271D28(singleton, 0);
-        fn_80271BA8(singleton,
-                    g_gameState.splitScreen.cameraUnitIndices[g_gameState.splitScreen.userId]);
-    } else if (g_gameState.splitScreen.screenMode == 1) {
-        g_gameState.splitScreen.screenType = 1;
-        fn_80271D28(singleton, 1);
-        fn_80271BA8(singleton,
-                    g_gameState.splitScreen.cameraUnitIndices[g_gameState.splitScreen.userId]);
+    if (g_gameState.splitScreen.screenMode == ScreenMode::Single) {
+        g_gameState.splitScreen.screenType = ScreenType::Full;
+        screenManager->SetCurrentScreen(ScreenType::Full);
+        screenManager->SetView(
+            g_gameState.splitScreen.cameraUnitIndices[g_gameState.splitScreen.userId]);
+    } else if (g_gameState.splitScreen.screenMode == ScreenMode::LeftRight) {
+        g_gameState.splitScreen.screenType = ScreenType::Left;
+        screenManager->SetCurrentScreen(ScreenType::Left);
+        screenManager->SetView(
+            g_gameState.splitScreen.cameraUnitIndices[g_gameState.splitScreen.userId]);
         UpdateDescendants(dt);
-        g_gameState.splitScreen.screenType = 2;
+        g_gameState.splitScreen.screenType = ScreenType::Right;
         g_gameState.splitScreen.userId++;
-        fn_80271D28(singleton, 2);
-        fn_80271BA8(singleton,
-                    g_gameState.splitScreen.cameraUnitIndices[g_gameState.splitScreen.userId]);
-    } else if (g_gameState.splitScreen.screenMode == 2) {
-        g_gameState.splitScreen.screenType = 3;
-        fn_80271D28(singleton, 3);
-        fn_80271BA8(singleton,
-                    g_gameState.splitScreen.cameraUnitIndices[g_gameState.splitScreen.userId]);
+        screenManager->SetCurrentScreen(ScreenType::Right);
+        screenManager->SetView(
+            g_gameState.splitScreen.cameraUnitIndices[g_gameState.splitScreen.userId]);
+    } else if (g_gameState.splitScreen.screenMode == ScreenMode::UpperLower) {
+        g_gameState.splitScreen.screenType = ScreenType::Upper;
+        screenManager->SetCurrentScreen(ScreenType::Upper);
+        screenManager->SetView(
+            g_gameState.splitScreen.cameraUnitIndices[g_gameState.splitScreen.userId]);
         UpdateDescendants(dt);
-        g_gameState.splitScreen.screenType = 4;
+        g_gameState.splitScreen.screenType = ScreenType::Lower;
         g_gameState.splitScreen.userId++;
-        fn_80271D28(singleton, 4);
-        fn_80271BA8(singleton,
-                    g_gameState.splitScreen.cameraUnitIndices[g_gameState.splitScreen.userId]);
+        screenManager->SetCurrentScreen(ScreenType::Lower);
+        screenManager->SetView(
+            g_gameState.splitScreen.cameraUnitIndices[g_gameState.splitScreen.userId]);
     }
 }
 
@@ -147,12 +150,12 @@ RenderStatic::RenderStatic(Task *parent) : Task(parent) {
 }
 
 void RenderStatic::Update(float dt) {
-    CameraScreenManager *singleton = CameraScreenManager::Instance();
+    CameraScreenManager *screenManager = CameraScreenManager::Instance();
     g_gameState.splitScreen.userId = 0;
-    g_gameState.splitScreen.screenType = 0;
-    fn_80271D28(singleton, 0);
-    fn_80271BA8(singleton,
-                g_gameState.splitScreen.cameraUnitIndices[g_gameState.splitScreen.userId]);
+    g_gameState.splitScreen.screenType = ScreenType::Full;
+    screenManager->SetCurrentScreen(ScreenType::Full);
+    screenManager->SetView(
+        g_gameState.splitScreen.cameraUnitIndices[g_gameState.splitScreen.userId]);
 }
 
 /* Creates the attach tasks under the Render root, the levels' tasks under these, and the tasks that

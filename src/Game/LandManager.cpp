@@ -590,7 +590,7 @@ void LandDispManager::Update(float dt) {
     if (m_index == WORLD_N) {
         LandManager::Instance();
     }
-    LandManager::Instance()->Render(CameraScreenManager::Instance()->field_0x0, m_index);
+    LandManager::Instance()->Render(CameraScreenManager::Instance()->m_camera, m_index);
 }
 
 void LandDispManager::CreateAll() {

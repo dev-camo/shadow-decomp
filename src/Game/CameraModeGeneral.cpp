@@ -15,7 +15,7 @@
 #include "Game/PlayerBase.h"
 #include "Game/BitSet.h"
 #include "Game/CameraManager.h"
-#include "Game/UnkScreen_80272E94.h"
+#include "Game/CameraScreen.h"
 #include "Game/CameraScreenManager.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/CharaColliManager.h"
@@ -36,6 +36,7 @@ using SonicteamUSA::System::Camera::CameraModeParam;
 using SonicteamUSA::System::Camera::CameraRequest;
 using SonicteamUSA::System::Camera::CameraScreenManager;
 using SonicteamUSA::System::Camera::CameraView;
+using SonicteamUSA::System::Camera::GetViewAngleScale;
 using SonicteamUSA::System::Camera::ProjectPosition;
 using SonicteamUSA::System::Camera::ViewAngles;
 using SonicteamUSA::System::Collision::CollisionResult;
@@ -159,15 +160,14 @@ float fn_801C47F4(float delta, float value, float low, float high, float speed) 
     return ratio;
 }
 
-/* Whether position, projected for view with the scale of screen (ProjectPosition), lies beyond the
- * camera's near plane and within limit in x and y by magnitude (behaviour from its body). screen
- * comes from fn_80271D8C and may be -1 (split mode 0's missing second screen), for which
- * fn_80272DB0 gives the full-screen scale. */
+/* Whether position, projected for view and a screen (ProjectPosition), lies beyond the camera's
+ * near plane and within limit in x and y by magnitude (behaviour from its body). The screen type
+ * may be ScreenType::None. */
 bool fn_801C4758(const CameraView *view, const Vector3 *position, const Vector2 *limit,
-                 int screen) {
-    Vector3 projected(ProjectPosition(*view, *position, screen));
+                 int screenType) {
+    Vector3 projected(ProjectPosition(*view, *position, screenType));
 
-    RwCamera *camera = CameraScreenManager::Instance()->field_0x0;
+    RwCamera *camera = CameraScreenManager::Instance()->m_camera;
 
     if (-projected.z > camera->nearPlane && std::fabs(projected.x) < limit->x &&
         std::fabs(projected.y) < limit->y) {
@@ -238,7 +238,7 @@ void UnkGeneralState_801C4594::fn_801C4344(CameraRequest *request) {
                    IsNearEqual(field_0x74.m_roll, view.m_roll) &&
                    IsNearEqual(field_0x74.m_up, view.m_up) &&
                    fn_801C4758(&field_0x74, &field_0xE8, &field_0x120,
-                               fn_80271D8C(CameraScreenManager::Instance(), field_0x14))) {
+                               CameraScreenManager::Instance()->GetUserScreenType(field_0x14))) {
             request->ChangeAdjust(PJSCamera::Adjust::None, 0);
         }
     }
@@ -793,8 +793,9 @@ void UnkGeneralState_801C4594::fn_801C2510(float dt) {
         field_0x120.Add(step);
     }
     if (field_0xE0.Test(1) && field_0x130 < 0.0f) {
-        Vector3 projected(ProjectPosition(
-            field_0x74, field_0xE8, fn_80271D8C(CameraScreenManager::Instance(), field_0x14)));
+        Vector3 projected(
+            ProjectPosition(field_0x74, field_0xE8,
+                            CameraScreenManager::Instance()->GetUserScreenType(field_0x14)));
         float scale = 0.0f;
 
         if (field_0x138.x < scale && field_0x138.y < scale) {
@@ -811,16 +812,16 @@ void UnkGeneralState_801C4594::fn_801C2510(float dt) {
 }
 
 void UnkGeneralState_801C4594::fn_801C21D8(float) {
-    /* May be -1 in split mode 0; ProjectPosition and fn_80272DB0 then use the full-screen scale. */
-    int screen = fn_80271D8C(CameraScreenManager::Instance(), field_0x14);
-    Vector3 projected(ProjectPosition(field_0x74, field_0xE8, screen));
+    /* ScreenType::None for unit 1 while the screen is not divided. */
+    int screenType = CameraScreenManager::Instance()->GetUserScreenType(field_0x14);
+    Vector3 projected(ProjectPosition(field_0x74, field_0xE8, screenType));
     Vector2 limited(projected.x, projected.y);
 
     if (IsZero(field_0x120.x) && IsZero(field_0x120.y)) {
         field_0x74.SetLook(field_0xE8);
         limited.Clear();
     } else {
-        RwCamera *camera = CameraScreenManager::Instance()->field_0x0;
+        RwCamera *camera = CameraScreenManager::Instance()->m_camera;
 
         if (-projected.z < camera->nearPlane) {
             field_0x74.SetLook(field_0xE8);
@@ -831,11 +832,11 @@ void UnkGeneralState_801C4594::fn_801C21D8(float) {
             ViewAngles fov = field_0x74.GetViewAngles();
             float fovX = fov.x;
             float fovY = fov.y;
-            Vector2 aspect;
+            Vector2 viewAngleScale;
 
-            fn_80272DB0(&aspect, screen);
-            fovX *= aspect.x;
-            fovY *= aspect.y;
+            GetViewAngleScale(&viewAngleScale, screenType);
+            fovX *= viewAngleScale.x;
+            fovY *= viewAngleScale.y;
 
             Vector3 direction(field_0x74.GetDirection());
             float distance = direction.Length();

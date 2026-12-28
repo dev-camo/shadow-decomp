@@ -20,10 +20,10 @@ namespace StageAction {
 class ShowAction : public IAction {
   public:
     /* Stops the play (CurrentStage::SetStopped), pauses sound in mode 1 (requires live sound
-     * manager), clears g_gameState.splitScreen.screenMode and g_gameState.sequence.canSkipEvent,
-     * registers OnDraw on a layer in RenderLevel_SpriteFront (requires
-     * RenderLevelManager::Instance() and the layer non-null), loads "CsdFiles/2P_Start", clears
-     * g_gameState.displayFlags.isShown[0], and stops BGM via AudioManager::StopBGM.
+     * manager), ends the split screen (SplitScreen::screenMode), clears
+     * g_gameState.sequence.canSkipEvent, registers OnDraw on a layer in RenderLevel_SpriteFront
+     * (requires RenderLevelManager::Instance() and the layer non-null), loads "CsdFiles/2P_Start",
+     * clears g_gameState.displayFlags.isShown[0], and stops BGM via AudioManager::StopBGM.
      *
      * Draw-callback lifetime: binds raw `this` to m_layer->m_drawCallback before m_project is
      * assigned and leaves m_sceneStarted uninitialized until the Update() of state 0 sets it to

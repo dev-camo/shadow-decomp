@@ -49,7 +49,7 @@ void CameraModeSetEditor::OnUpdate(CameraRequest *, float) {
         float moveX = UnkObjectSingleton_80051734::Instance()->m_states[0].stick.x;
         float moveZ = UnkObjectSingleton_80051734::Instance()->m_states[0].stick.y;
         Vector3 move(moveX, 0.0f, moveZ);
-        RwCamera *camera = CameraScreenManager::Instance()->field_0x0;
+        RwCamera *camera = CameraScreenManager::Instance()->m_camera;
 
         if (camera != NULL) {
             RwFrame *frame = RwCameraGetFrame(camera);

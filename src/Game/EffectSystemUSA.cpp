@@ -58,7 +58,7 @@ float EffectSystemUSA::Random() {
 
 /* Returns the RenderWare camera of CameraScreenManager. */
 RwCamera *EffectSystemUSA::GetCamera() {
-    return Camera::CameraScreenManager::Instance()->field_0x0;
+    return Camera::CameraScreenManager::Instance()->m_camera;
 }
 
 } // namespace Effect

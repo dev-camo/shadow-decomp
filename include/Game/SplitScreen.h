@@ -1,6 +1,7 @@
 #ifndef GAME_SPLITSCREEN_H
 #define GAME_SPLITSCREEN_H
 
+#include "Game/ScreenMode.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
 
@@ -15,12 +16,12 @@ struct SplitScreen {
     /* The names of the members are inferred. The words are signed: RenderDiv::Update compares
      * screenMode with 0, 1 and 2 as a signed word. */
 
-    /* 0 for the whole screen, 1 for a left and a right half, 2 for an upper and a lower half. */
+    /* One of SonicteamUSA::System::Camera::ScreenMode. */
     /* 0x00 */ s32 screenMode;
     /* The camera unit of each user. */
     /* 0x04 */ s32 cameraUnitIndices[2];
-    /* The part of the screen that is being drawn (see GetScreenType): 0 for the whole screen, 1 and
-     * 2 for the left and the right half, 3 and 4 for the upper and the lower half. */
+    /* The part of the screen that is being drawn, one of
+     * SonicteamUSA::System::Camera::ScreenType. */
     /* 0x0C */ s32 screenType;
     /* The user whose part of the screen is being drawn, 0 or 1. */
     /* 0x10 */ s32 userId;

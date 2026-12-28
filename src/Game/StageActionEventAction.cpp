@@ -10,6 +10,8 @@
 #include "Game/MessageManager.h"
 #include "Game/AudioManager.h"
 
+namespace ScreenMode = SonicteamUSA::System::Camera::ScreenMode;
+
 namespace {
 /* Cached sound-restriction mode saved in EventAction::EventAction and passed to
  * AudioManager::ReleaseMuteForEvent in EventAction::~EventAction (USA (GUPE8P) .sbss 0x805EFC18;
@@ -24,7 +26,7 @@ EventAction::EventAction() {
     g_gameState.currentStage.SetStopped(true);
 
     g_gameState.frameTime.play.scale = 0.0f;
-    g_gameState.splitScreen.screenMode = 0;
+    g_gameState.splitScreen.screenMode = ScreenMode::Single;
     TPauseManager *pause = TPauseManager::Instance();
     if (pause != 0) {
         pause->Disable();

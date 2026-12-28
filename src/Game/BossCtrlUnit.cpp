@@ -442,7 +442,7 @@ BossCtrlUnit_StageObject::~BossCtrlUnit_StageObject() {
 bool BossCtrlUnit_StageObject::Update(float arg) {
     bool blocking = false;
     Vector3 camera(
-        CameraManager::Instance()->GetEye(CameraScreenManager::Instance()->fn_800623A8()));
+        CameraManager::Instance()->GetEye(CameraScreenManager::Instance()->GetCurrentUserID()));
     boost::weak_ptr<CharInfo> player = PlayerManager::Instance()->GetPlayer(g_player1Id);
     boost::shared_ptr<CharInfo> playerInfo = player.lock();
     Vector3 playerPosition;

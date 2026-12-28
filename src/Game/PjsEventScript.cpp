@@ -45,7 +45,7 @@ bool PjsEventScript::Load() {
     request.userData = this;
     request.callback = OnLoaded;
     FogData::Instance()->m_isSuspended = true;
-    m_savedFarPlane = CameraScreenManager::Instance()->field_0x0->farPlane;
+    m_savedFarPlane = CameraScreenManager::Instance()->m_camera->farPlane;
     CameraScreenManager::Instance()->SetFarPlane(30000.0f);
     if (FileManager::Instance()->LoadAsync(&request, READ_PRIORITY_NORMAL)) {
         m_state = STATE_LOADING;

@@ -73,7 +73,7 @@ TMessageDisp::~TMessageDisp() {
 }
 
 void TMessageDisp::Init() {
-    RwCamera *cam = CameraScreenManager::Instance()->field_0x0;
+    RwCamera *cam = CameraScreenManager::Instance()->m_camera;
     Rt2dDeviceSetFlat(1.01f * cam->nearPlane);
     m_activeFont = NULL;
     memset(m_fonts, 0, sizeof(m_fonts));
