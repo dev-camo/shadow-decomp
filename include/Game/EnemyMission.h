@@ -7,18 +7,17 @@
 
 namespace Mission {
 
-/* Mission::EnemyMission (class name from RTTI, with Mission::CountMission as its base): 0xA0 bytes
- * with its Mission part (the mission factory allocates 0xA0 bytes for one). Its vtable (USA
- * 0x8053E4B0) replaces the destructor and fn_8016AF38, which returns 3, and adds a slot for its
- * fn_8016AA98 (all defined in EnemyMission.cpp). */
+/* Mission::EnemyMission (class name from RTTI, with Mission::CountMission as its base): the mission
+ * of Kind::Enemy, a CountMission that counts the dead enemies of a group, 0xA0 bytes with its
+ * Mission part. It cannot fail by counting. The signatures and the member's name are inferred. */
 class EnemyMission : public CountMission {
   public:
-    /* The constructor (USA 0x801F3A6C) passes id, index, arg3, 0, arg4 and 0 to
-     * CountMission. The parameter types and the group member's name are inferred. */
-    EnemyMission(int id, int index, EnemyGroup group, int arg3, int arg4);
+    EnemyMission(int id, Type::Id type, EnemyGroup group, int maxCount, int startCount);
     virtual ~EnemyMission();
-    virtual int fn_8016AF38();
-    virtual void fn_8016AA98();
+    virtual int GetKind();
+    /* Sets the count to the number of dead enemies of m_group. EnemyManager::GetDeadCount does not
+     * check the group, which must be from 0 to 2. */
+    virtual void OnUpdate(float dt);
 
     /* 0x58 */ EnemyGroup m_group;
 };

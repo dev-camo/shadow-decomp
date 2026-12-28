@@ -1,102 +1,104 @@
-/* Mission::CountMission (class name from RTTI): a mission with two counters that derives virtually
- * from Mission::Mission. File name inferred from the class. Definitions are in reverse address
- * order (deferred inlining emits functions last-defined first); the object also emits Mission's two
- * in-class virtual functions, which its vtable uses, before these. */
+/* Mission::CountMission (class name from RTTI): a mission that counts successes and failures. File
+ * name inferred from the class. Definitions are in reverse address order (deferred inlining emits
+ * functions last-defined first); the object also emits Mission's two in-class virtual functions,
+ * which its vtable uses, before these. */
 #include "Game/CountMission.h"
 
 namespace Mission {
 
-CountMission::CountMission(int id, int index, int arg2, int failureCount, int arg4, int arg5)
-    : Mission(id, index), field_0x8(arg2), m_FailureCount(failureCount), field_0x10(arg4),
-      field_0x14(arg5), field_0x28(id, index, arg2) {
-    fn_8016AF48();
+CountMission::CountMission(int id, Type::Id type, int maxCount, int failureCount, int startCount,
+                           int startFailures)
+    : Mission(id, type), m_maxCount(maxCount), m_FailureCount(failureCount),
+      m_startCount(startCount), m_startFailures(startFailures),
+      m_countMessages(id, type, maxCount) {
+    OnRestart();
 }
 
 CountMission::~CountMission() {}
 
-int CountMission::fn_8016B240(int which) {
-    if (which == 0) {
-        return field_0x18;
+int CountMission::GetCount(int counter) {
+    if (counter == Counter::Success) {
+        return m_count;
     }
-    return field_0x1C;
+    return m_failures;
 }
 
-int CountMission::fn_8016B238() {
-    return field_0x8;
+int CountMission::GetMaxCount() {
+    return m_maxCount;
 }
 
-int CountMission::fn_8016B230() {
+int CountMission::GetFailureCount() {
     return m_FailureCount;
 }
 
-void CountMission::AddCount(int value, int which) {
-    if (which == 0) {
+void CountMission::AddCount(int value, int counter) {
+    if (counter == Counter::Success) {
         if (value < 0) {
-            field_0x18 += value;
-            if (field_0x18 < 0) {
-                field_0x18 = 0;
+            m_count += value;
+            if (m_count < 0) {
+                m_count = 0;
             }
         } else {
-            field_0x18 += value;
-            field_0x28.Update(field_0x18);
-            if (field_0x18 >= field_0x8) {
-                fn_8016B2A4();
+            m_count += value;
+            m_countMessages.Update(m_count);
+            if (m_count >= m_maxCount) {
+                Complete();
             }
         }
     } else if (m_FailureCount != 0) {
-        field_0x1C += value;
-        if (field_0x1C >= m_FailureCount) {
-            fn_8016B270();
+        m_failures += value;
+        if (m_failures >= m_FailureCount) {
+            Fail();
         }
     }
 }
 
-void CountMission::SetCount(int value, int which) {
-    if (which == 0) {
+void CountMission::SetCount(int value, int counter) {
+    if (counter == Counter::Success) {
         if (value < 0) {
-            field_0x18 = 0;
+            m_count = 0;
         } else {
-            field_0x18 = value;
-            field_0x28.Update(field_0x18);
-            if (field_0x18 >= field_0x8) {
-                fn_8016B2A4();
+            m_count = value;
+            m_countMessages.Update(m_count);
+            if (m_count >= m_maxCount) {
+                Complete();
             }
         }
     } else if (m_FailureCount != 0) {
-        field_0x1C = value;
-        if (field_0x1C >= m_FailureCount) {
-            fn_8016B270();
+        m_failures = value;
+        if (m_failures >= m_FailureCount) {
+            Fail();
         }
     }
 }
 
-void CountMission::SetMaxCount(int value, int which) {
-    if (which == 0) {
-        field_0x8 = value;
+void CountMission::SetMaxCount(int value, int counter) {
+    if (counter == Counter::Success) {
+        m_maxCount = value;
     } else {
         m_FailureCount = value;
     }
 }
 
-void CountMission::fn_8016AF40() {
-    field_0x20 = field_0x18;
-    field_0x24 = field_0x1C;
-    field_0x28.Save();
+void CountMission::OnSave() {
+    m_savedCount = m_count;
+    m_savedFailures = m_failures;
+    m_countMessages.Save();
 }
 
-void CountMission::fn_8016AF44() {
-    field_0x18 = field_0x20;
-    field_0x1C = field_0x24;
-    field_0x28.Restore();
+void CountMission::OnContinue() {
+    m_count = m_savedCount;
+    m_failures = m_savedFailures;
+    m_countMessages.Restore();
 }
 
-void CountMission::fn_8016AF48() {
-    field_0x18 = field_0x20 = field_0x10;
-    field_0x1C = field_0x24 = field_0x14;
-    field_0x28.Reset();
+void CountMission::OnRestart() {
+    m_count = m_savedCount = m_startCount;
+    m_failures = m_savedFailures = m_startFailures;
+    m_countMessages.Reset();
 }
 
-int CountMission::fn_8016AF38() {
+int CountMission::GetKind() {
     return Kind::Count;
 }
 

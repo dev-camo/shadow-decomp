@@ -3,36 +3,37 @@
 
 #include "Game/Mission.h"
 #include "Game/TimerMessage.h"
-#include <dolphin/types.h>
 #include "layout_check.h"
 
 namespace Mission {
 
-/* Mission::TimerMission (class name from RTTI, with Mission::Mission as its virtual base): 0x80
- * bytes with its Mission part (0x3C before it; the mission factory allocates 0x80 bytes for one).
- * The overrides are described at their Mission declarations; the signatures are inferred from the
- * implementations noted. */
+/* Mission::TimerMission (class name from RTTI, with Mission::Mission as its virtual base): a
+ * mission that fails when the time is up, 0x80 bytes with its Mission part (0x3C before it). The
+ * time runs in the stage's clock (g_gameState.clock), which MissionManager::Initialize sets to the
+ * longest time limit of the stage's missions. The signatures are inferred from the
+ * implementations. */
 class TimerMission : public virtual Mission {
   public:
-    /* Constructs the Mission part with id and index unless a derived class does, stores time at
-     * 0x8 and constructs the message manager at 0xC (fn_802C8E50; the parameter types of id and
-     * index are inferred). */
-    TimerMission(int id, int index, float time);
+    /* timeLimit is in seconds. */
+    TimerMission(int id, Type::Id type, float timeLimit);
     virtual ~TimerMission();
-    virtual int fn_8016AF38();
-    virtual int fn_8016AA90() {
-        return 1;
+    virtual int GetKind();
+    virtual bool HasTimeLimit() {
+        return true;
     }
-    virtual float fn_8016B228() {
-        return field_0x8;
+    virtual float GetTimeLimit() {
+        return m_timeLimit;
     }
-    virtual void fn_8016AF40();
-    virtual void fn_8016AF44();
-    virtual void fn_8016AF48();
-    virtual void fn_8016AA98();
+    /* Call the messages' function for the same. */
+    virtual void OnSave();
+    virtual void OnContinue();
+    virtual void OnRestart();
+    /* Passes the remaining time of the stage's clock to the messages (TimerMessageManage::Update)
+     * and lets the mission fail when it is 0, as IsNearZero judges it. */
+    virtual void OnUpdate(float dt);
 
-    /* 0x08 */ float field_0x8;
-    /* 0x0C */ TimerMessageManage field_0xC;
+    /* 0x08 */ float m_timeLimit;
+    /* 0x0C */ TimerMessageManage m_timerMessages;
 };
 CHECK_SIZEOF(TimerMission, 0x80);
 

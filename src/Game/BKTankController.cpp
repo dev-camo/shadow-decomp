@@ -51,10 +51,9 @@ class UnkPathControl_80322450 {
   public:
     UnkPathControl_80322450();
 
-    /* Does nothing when the mission that fn_800740E4 returns for 2 exists and its word at 0xC is
-     * 2. Otherwise selects the route and calls SetupPath; then, whether or not the path exists, a
-     * fraction from 0 to 1 sets the distance to that fraction of what GetLength returns for the
-     * path. */
+    /* Does nothing when there is a hero mission and it has failed. Otherwise selects the route and
+     * calls SetupPath; then, whether or not the path exists, a fraction from 0 to 1 sets the
+     * distance to that fraction of what GetLength returns for the path. */
     void SetRoute(int route, float fraction);
     /* Goes on to the next route. Returns false when there is none (the route number stays one
      * past the last) or when SetupPath returns false for it. */
@@ -143,7 +142,7 @@ void UnkPathControl_80322450::SetRoute(int route, float fraction) {
     boost::shared_ptr<Mission::Mission> mission =
         fn_800740E4(MissionManager::Instance(), Mission::Type::Hero).lock();
 
-    if (mission.get() != 0 && mission->Field0xCEquals(2)) {
+    if (mission.get() != 0 && mission->IsFailed()) {
         return;
     }
 
@@ -229,7 +228,7 @@ void Controller::Update(float dt) {
                 fn_800740E4(MissionManager::Instance(), Mission::Type::Hero).lock();
 
             if (mission.get() != 0) {
-                mission->fn_8016B270();
+                mission->Fail();
             }
             m_state = STATE_DONE;
         }
@@ -248,7 +247,7 @@ void Controller::Update(float dt) {
                 fn_800740E4(MissionManager::Instance(), Mission::Type::Hero).lock();
 
             if (mission.get() != 0) {
-                mission->AddCount(1, 0);
+                mission->AddCount(1, Mission::Counter::Success);
             }
             m_state = STATE_DONE;
         }
@@ -324,7 +323,7 @@ void Controller::OnCommand(CharCommand &command) {
         boost::shared_ptr<Mission::Mission> mission =
             fn_800740E4(MissionManager::Instance(), Mission::Type::Hero).lock();
 
-        if (mission.get() != 0 && mission->Field0xCEquals(2)) {
+        if (mission.get() != 0 && mission->IsFailed()) {
             return;
         }
 

@@ -70,10 +70,11 @@ class SetHintCollision : public Gadget {
     /* The collision callback of m_charCollision, a one-shot message request: unless bit 1 of
      * m_hintFlags is set, when a player touches the probe, or an NPC while bit 0 of m_hintFlags is
      * set, it requests "Message Id" with "Brunch" through UnkManager_80109D64::EntryMessage, or
-     * with a negative "Brunch" with the branch that the mission manager's field_0x20 holds (0-2;
-     * for other values it requests nothing). UnkManager_80109D64::EntryMessage's result is ignored,
-     * so a request that fails (-1) still counts. Either way it then sets bit 1 of m_hintFlags and
-     * the state 3, which consumes the activation; CopyFromOwner clears bit 1 again. */
+     * with a negative "Brunch" with the type of the selected mission as the branch
+     * (MissionManager::m_selected, 0-2; for other values it requests nothing).
+     * UnkManager_80109D64::EntryMessage's result is ignored, so a request that fails (-1) still
+     * counts. Either way it then sets bit 1 of m_hintFlags and the state 3, which consumes the
+     * activation; CopyFromOwner clears bit 1 again. */
     void OnCollision(ColliDetectArgs &args);
     /* Releases the Target and sets bit 0 of m_hintFlags; then creates a Target (fn_801E72DC) whose
      * flags have "H" as 0x200000 and "D" as 0x400000: 0x200000 for "flag" 0 and 4, 0x400000 for

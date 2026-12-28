@@ -60,11 +60,11 @@ class SetCharacterTask : public Gadget {
     static void Create(SetAdapter *owner);
 
     /* Reads the character from the owner's parameters (SetAdapter::GetParams copies them only when
-     * the owner's parameter size is 8). It returns at once when the weak pointer that fn_800740E4
-     * gives for the id that GetCharacterMission returns for the character has not expired and its
-     * mission's word at 0xC is 2. Otherwise it takes the weak pointer that NpcManager::GetNpc
-     * returns for the character, creates the NPC (Player::Npc::Spawn) when it has expired, and
-     * passes it to PlaceCharacter unless that one has expired too (name and behaviour inferred). */
+     * the owner's parameter size is 8). It returns at once when the character's mission
+     * (GetCharacterMission) exists and has failed. Otherwise it takes the weak pointer that
+     * NpcManager::GetNpc returns for the character, creates the NPC (Player::Npc::Spawn) when it
+     * has expired, and passes it to PlaceCharacter unless that one has expired too (name and
+     * behaviour inferred). */
     void SetCharacter(SetAdapter *owner);
     /* Does nothing unless the character info is a live NPC that is not active. Warps the NPC to the
      * position and rotation of the owner, sets its contact range to the "ContactRange(m)"
@@ -103,7 +103,7 @@ void SetCharacterTask::SetCharacter(SetAdapter *owner) {
         boost::weak_ptr<Mission::Mission> mission =
             fn_800740E4(MissionManager::Instance(), GetCharacterMission(character));
 
-        if (!mission.expired() && mission.lock()->field_0xC == 2) {
+        if (!mission.expired() && mission.lock()->IsFailed()) {
             return;
         }
     }

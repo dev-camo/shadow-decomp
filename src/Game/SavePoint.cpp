@@ -92,8 +92,7 @@ void PauseWatch::Update(float dt) {
  * - While the gadget's character info is alive, saves the point s_saveHeight above it (along its
  *   own up direction), its rotation and the "priority" parameter with SavePoints::Save, and plays
  *   sound 0xE013, also when SavePoints::Save rejects the index.
- * - Lets the managers save: NpcManager, MissionManager (fn_8016DFF8), SetManager, EnemyManager and
- *   SwitchManager.
+ * - Lets the managers save: NpcManager, MissionManager, SetManager, EnemyManager and SwitchManager.
  * - Gives the player ITEM_1UP for 100 rings or more, 20 rings for 50 or more and 10 rings for fewer
  *   (nothing for a negative number); the rings counted are those of player 0.
  * - Calls BASwitch::SaveSwitches. */
@@ -117,7 +116,7 @@ static void SaveStage(boost::shared_ptr<CharInfo> hit, void *arg) {
         }
 
         NpcManager::Instance()->Save();
-        MissionManager::Instance()->fn_8016DFF8();
+        MissionManager::Instance()->Save();
         SetManager::Instance()->Save();
         EnemyManager::Instance()->Save();
         SwitchManager::Instance()->Save();

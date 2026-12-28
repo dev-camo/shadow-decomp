@@ -174,9 +174,9 @@ void Cream::UpdateBody(float dt) {
                             fn_800740E4(MissionManager::Instance(), Mission::Type::Hero).lock();
 
                         if (mission.get() != 0) {
-                            mission->AddCount(1, 0);
+                            mission->AddCount(1, Mission::Counter::Success);
 
-                            if (mission->Field0xCEquals(1)) {
+                            if (mission->IsCompleted()) {
                                 UnkManager_80109D64::Instance()->EntryMessage(0x3D1, 0, 0, 0);
                             } else {
                                 UnkManager_80109D64::Instance()->EntryMessage(0x3D0, 0, 0, 0);

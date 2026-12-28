@@ -26,7 +26,7 @@
  * 0x800740E4); without it the function becomes global and moves to the end of .text. Revisit when
  * MissionManager defines it as an inline member. */
 extern "C" inline boost::weak_ptr<Mission::Mission> fn_800740E4(MissionManager *manager, int id) {
-    return manager->field_0x8[id];
+    return manager->m_missions[id];
 }
 
 namespace Player {
@@ -134,14 +134,14 @@ void Npc::Update() {
                 boost::dynamic_pointer_cast<PlayerBase>(nearest.lock());
             SetActive(true);
             SetFollowTarget(player);
-            MissionManager::Instance()->fn_8016DE3C(GetMissionType());
+            MissionManager::Instance()->SelectMission(GetMissionType());
             s32 &metFlag = g_gameState.sequence.metCharacters[m_character];
             {
                 boost::weak_ptr<Mission::Mission> weakMission =
                     fn_800740E4(MissionManager::Instance(), GetMissionType());
                 boost::shared_ptr<Mission::Mission> mission = weakMission.lock();
-                if (mission && !mission->Field0xCEquals(2)) {
-                    mission->SetField0x14(1);
+                if (mission && !mission->IsFailed()) {
+                    mission->SetInProgress(true);
                 }
             }
             CallMessageChangeNpc(m_self);

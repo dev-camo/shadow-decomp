@@ -39,7 +39,7 @@ static bool CompareCountDescending(CountMessagePtr a, CountMessagePtr b) {
     return a->m_triggerCount > b->m_triggerCount;
 }
 
-CountMessageManage::CountMessageManage(int id, int missionType, int maxCount)
+CountMessageManage::CountMessageManage(int id, Type::Id missionType, int maxCount)
     : MessageManage(id, missionType), m_maxCount(maxCount), m_nextCount(MESSAGE_COUNT_NONE) {
     m_messages.reserve(m_recordCount);
     m_savedMessages.reserve(m_recordCount);
@@ -58,7 +58,7 @@ void CountMessageManage::Update(int count) {
         {
             CountMessagePtr message = m_messages.back();
             const MessageRecord *record = message->m_record;
-            if (record->targetMissionType == -1 && m_missionType == selected) {
+            if (record->targetMissionType == Type::None && m_missionType == selected) {
                 message->Show(m_missionType);
             } else if (record->targetMissionType == selected) {
                 message->Show(record->targetMissionType);

@@ -11,8 +11,8 @@
  * boost::checked_deleter<folderTargetWindow> and of its counted-pointer record in TGiPause's file):
  * the part of the pause screen with the two target windows. Their scenes, "TargetDark" and
  * "TargetHero", come from the "Root/TargetWindow" scene list of TGiPause's target window project
- * ("CsdFiles/TWindow"). Each window belongs to one mission (the ids 0 and 2 of fn_800740E4); the
- * window that is open shows two numbers of the mission as "count/total" (meaning inferred) in
+ * ("CsdFiles/TWindow"). Each window belongs to one mission (the dark and the hero one); the window
+ * that is open shows the mission's successes and the number that completes it as "count/total" in
  * digits. TGiPause creates the folder, calls fn_800BC0C0 from its update and fn_800BBF9C from its
  * draw callback. Private helper and member names are inferred. */
 class folderTargetWindow {
@@ -50,12 +50,12 @@ class folderTargetWindow {
         /* 0 closed, 1 opening, 2 open, 3 closing (meanings inferred from the motions that
          * fn_800BC0C0 queues at each change). */
         /* 0x00 */ int state;
-        /* Whether the mission's word at 0x8 equals the word at 0x20 of MissionManager; updated
+        /* Whether the window's mission is the selected one (MissionManager::m_selected); updated
          * only in the states 0 and 2, while the mission exists. */
         /* 0x04 */ bool field_0x4;
-        /* Set from the mission's word at 0x4 while its byte at 0x14 is non-zero, cleared when
-         * the mission does not exist. ResetWindows leaves it unset in matching builds and
-         * sets it to false in portable builds. */
+        /* Whether the mission is one with a target window, judged by its number; set while the
+         * mission is in progress, cleared when it does not exist (see fn_800BC0C0). ResetWindows
+         * leaves it unset in matching builds and sets it to false in portable builds. */
         /* 0x05 */ bool field_0x5;
         /* 0x08 */ TPjsSceneTour scene;
     };

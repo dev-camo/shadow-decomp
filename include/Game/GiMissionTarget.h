@@ -15,10 +15,10 @@ class GiMissionTargetImpl;
 /* GiMissionTarget (class name from the RTTI names of boost::checked_deleter<GiMissionTarget> and of
  * the shared_ptr counter that deletes it): the mission target marker that the gadgets and enemies
  * of a mission show over themselves, the model common/mtargetr.dff (dark mission) or
- * common/mtargetb.dff (hero mission) drawn facing the camera while its mission is the active one.
- * It owns an implementation object; IsVisible, SetVisible, SetPosition and SetFarDistance access
- * that object. The scoped_ptr member follows from the member destructor's call to checked_delete
- * (USA (GUPE8P) 0x802B4604). In the North American Xbox release IsVisible (0x2878F0), SetVisible
+ * common/mtargetb.dff (hero mission) drawn facing the camera while its mission is selected. It owns
+ * an implementation object; IsVisible, SetVisible, SetPosition and SetFarDistance access that
+ * object. The scoped_ptr member follows from the member destructor's call to checked_delete (USA
+ * (GUPE8P) 0x802B4604). In the North American Xbox release IsVisible (0x2878F0), SetVisible
  * (0x287900), SetPosition (0x287910) and SetFarDistance (0x287930) use thiscall, whereas Create
  * (0x287FE0), LoadModel (0x287810) and UnloadModels (0x2878A0) use cdecl (static-member placement
  * for the last three and all method names are inferred). Unchecked contract: the implementation's

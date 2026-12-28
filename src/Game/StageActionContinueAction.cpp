@@ -79,7 +79,7 @@ void ContinueAction::Update() {
             } else {
                 StageStatus::Instance()->Continue();
 #if defined(VERSION_GUPE8P)
-                MissionManager::Instance()->fn_8016DF7C();
+                MissionManager::Instance()->Continue();
 #endif
                 NpcManager::Instance()->Continue();
                 PlacePlayers(true);
@@ -103,7 +103,7 @@ void ContinueAction::Update() {
             StageActionManager::Instance()->ChangeEntry(StageAction::Init, true);
             EnemyManager::Instance()->Continue();
 #if !defined(VERSION_GUPE8P)
-            MissionManager::Instance()->fn_8016DF7C();
+            MissionManager::Instance()->Continue();
 #endif
             CLIGHT::Instance()->ClearNumPlayer();
             const StageInfo *record =

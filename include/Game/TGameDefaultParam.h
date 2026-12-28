@@ -115,7 +115,7 @@ class TGameDefaultParam : public Sonicteam::System::Singleton<TGameDefaultParam>
     void HandleGoalEventPosD(TGameDefaultParam *param);
     void HandleGoalEventPosX(TGameDefaultParam *param);
     void HandleStart2P(TGameDefaultParam *param);
-    void ReadMissionCount(int level, int id);
+    void ReadMissionCount(int missionType, int key);
     void HandleMissionCountH(TGameDefaultParam *param);
     void HandleMissionCountN(TGameDefaultParam *param);
     void HandleMissionCountD(TGameDefaultParam *param);

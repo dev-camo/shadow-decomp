@@ -14,11 +14,10 @@ namespace SecretDisk {
 
 /* SecretDisk::SecretDisk (class name from RTTI): a gadget, in the namespace SecretDisk, that shows
  * the SECRETDISK.BIN model at the owner's position with a mission target (GiMissionTarget::Create)
- * above it. Once a player has touched the model, the gadget calls AddCount(1, 0) on the mission
- * that fn_800740E4 returns for 2 when it locks to a non-null pointer, starts an effect 6 units
- * below its position, plays a sound, calls SetAdapter::DeactivateAndKeepState on its owner (through
- * Gadget::DeactivateAndKeepState) and marks itself finished (behaviour inferred). Method and member
- * names are inferred. */
+ * above it. Once a player has touched the model, the gadget adds one to the count of the hero
+ * mission if there is one, starts an effect 6 units below its position, plays a sound, calls
+ * SetAdapter::DeactivateAndKeepState on its owner (through Gadget::DeactivateAndKeepState) and
+ * marks itself finished (behaviour inferred). Method and member names are inferred. */
 class SecretDisk : public Gadget {
   public:
     SecretDisk(Task *parent, SetAdapter *owner);

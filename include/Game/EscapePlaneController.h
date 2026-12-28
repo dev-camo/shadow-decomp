@@ -39,9 +39,8 @@ class Controller : public Task {
      *   path control unless flag 0 is set, then places the model and updates the object. When the
      *   path control reported the end of its path and its NextRoute returns false, the state
      *   becomes ended. When the object's IsFinished returns true, the state becomes finished;
-     * - finished and ended: update the object if the pointer is not null, call AddCount(1, 0)
-     *   (finished) or fn_8016B270 (ended) on the mission that fn_800740E4 returns for 0 if it
-     *   exists, and go on to done;
+     * - finished and ended: update the object if the pointer is not null, add one to the count of
+     *   the dark mission (finished) or let it fail (ended) if there is one, and go on to done;
      * - done: updates the object if the pointer is not null. */
     virtual void Update(float dt);
 

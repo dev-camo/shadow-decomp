@@ -392,10 +392,10 @@ void GoalAction::InitGoal() {
     m_timer = 0x3C;
     m_missionType = Mission::Type::Normal;
     if (!g_gameState.currentStage.isBoss) {
-        for (int i = 0; i < 3; ++i) {
+        for (int i = 0; i < Mission::Type::Count; ++i) {
             boost::shared_ptr<Mission::Mission> mission =
                 fn_800740E4(MissionManager::Instance(), i).lock();
-            if (mission && mission->Field0xCEquals(1)) {
+            if (mission && mission->IsCompleted()) {
                 m_missionType = static_cast<Mission::Type::Id>(i);
             }
         }

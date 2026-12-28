@@ -6,9 +6,9 @@
 
 /* The text languages, in the order of the suffixes in g_languageSuffixes. The enumerators follow
  * the values of TGameDefaultParam's LANGUAGE key (type and enumerator names inferred). The original
- * has an enum here: Mission::Mission's fn_8016AF4C and ResultTask::Init keep the language in a
- * variable before they index the suffixes, and GC/2.7 leaves such a variable alone for an enum,
- * while it replaces an int by the value it was set from. */
+ * has an enum here: Mission::Mission's OnFail and ResultTask::Init keep the language in a variable
+ * before they index the suffixes, and GC/2.7 leaves such a variable alone for an enum, while it
+ * replaces an int by the value it was set from. */
 enum Language {
     LANGUAGE_JAPANESE,
     LANGUAGE_ENGLISH,

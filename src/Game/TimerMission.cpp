@@ -1,38 +1,38 @@
-/* Mission::TimerMission (class name from RTTI): a virtual-base Mission with a countdown duration
- * and TimerMessageManage. Definitions are in reverse address order (deferred inlining emits
- * last-defined first). */
+/* Mission::TimerMission (class name from RTTI, file name inferred): a mission that fails when the
+ * time is up. Definitions are in reverse address order (deferred inlining emits last-defined
+ * first). */
 #include "Game/TimerMission.h"
 #include "Game/GameState.h"
 #include "Game/NearZero.h"
 
 namespace Mission {
 
-TimerMission::TimerMission(int id, int index, float time)
-    : Mission(id, index), field_0x8(time), field_0xC(id, index, time) {}
+TimerMission::TimerMission(int id, Type::Id type, float timeLimit)
+    : Mission(id, type), m_timeLimit(timeLimit), m_timerMessages(id, type, timeLimit) {}
 
 TimerMission::~TimerMission() {}
 
-void TimerMission::fn_8016AA98() {
-    float timer = g_gameState.clock.remainingTime;
-    field_0xC.Update(timer);
-    if (IsNearZero(timer)) {
-        fn_8016B270();
+void TimerMission::OnUpdate(float dt) {
+    float remainingTime = g_gameState.clock.remainingTime;
+    m_timerMessages.Update(remainingTime);
+    if (IsNearZero(remainingTime)) {
+        Fail();
     }
 }
 
-void TimerMission::fn_8016AF40() {
-    field_0xC.Save();
+void TimerMission::OnSave() {
+    m_timerMessages.Save();
 }
 
-void TimerMission::fn_8016AF44() {
-    field_0xC.Restore();
+void TimerMission::OnContinue() {
+    m_timerMessages.Restore();
 }
 
-void TimerMission::fn_8016AF48() {
-    field_0xC.Reset();
+void TimerMission::OnRestart() {
+    m_timerMessages.Reset();
 }
 
-int TimerMission::fn_8016AF38() {
+int TimerMission::GetKind() {
     return Kind::Timer;
 }
 

@@ -32,8 +32,8 @@ template <class T> void Fill(T *values, T value, u32 count) {
  * - [0]: the gauges, the score and the command window. The draw callbacks of their tasks draw only
  *   while it is set, for example those at USA (GUPE8P) 0x800BCFA4, 0x800BD950 and 0x800BE468.
  * - [1]: the result of the stage, which ResultTask::Update draws.
- * - [2]: the time limit of the mission, which TGiScoreDisplay draws. MissionManager sets it when
- *   the active mission slot (or every mission slot) is a timer mission, and clears it otherwise. */
+ * - [2]: the time limit of the mission, which TGiScoreDisplay draws. MissionManager sets it while
+ *   the selected mission, or every mission, has a time limit, and clears it otherwise. */
 struct DisplayFlags {
     /* Both clear all three (names inferred). GameState::Init calls this Init (USA (GUPE8P)
      * 0x800CBBA8), so Init contains a call that could be expanded as well. The PS2 release

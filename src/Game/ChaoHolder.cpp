@@ -263,9 +263,9 @@ void Chao::Update(float dt) {
                                 fn_800740E4(MissionManager::Instance(), Mission::Type::Hero).lock();
 
                             if (mission.get() != 0) {
-                                mission->AddCount(1, 0);
+                                mission->AddCount(1, Mission::Counter::Success);
 
-                                if (!mission->Field0xCEquals(1)) {
+                                if (!mission->IsCompleted()) {
                                     UnkManager_80109D64::Instance()->EntryMessage(
                                         0x3D2, fn_801FAAC4(Mission::Type::Hero), 0, 0);
                                 }

@@ -13,21 +13,19 @@ typedef boost::shared_ptr<BasicMessage> BasicMessagePtr;
 
 BasicMessage::~BasicMessage() {}
 
-/* Whether OnEvent removes message for event (name inferred):
- * - event 1 (mission complete): when record->mode is BASIC_COMPLETE, after calling
- *   Show(missionType);
- * - event 2 (mission failed): when record->mode is BASIC_FAILED; Show(missionType) is called first
- *   only when record->targetMissionType is -1 or equals MissionManager::m_selected;
- * - otherwise the message is kept. */
-static bool HandleAndMatchEvent(BasicMessagePtr message, int missionType, s32 event) {
+/* Shows message if it belongs to event, and returns whether it does; OnEvent then removes it (name
+ * inferred). A message about a failure (BASIC_FAILED) for another mission than the selected one is
+ * removed without being shown, unless its targetMissionType is Type::None. */
+static bool HandleAndMatchEvent(BasicMessagePtr message, Type::Id missionType, int event) {
     const MessageRecord *record = message->m_record;
 
-    if (event == 1 && record->mode == MessageRecord::BASIC_COMPLETE) {
+    if (event == BasicMessageManage::EVENT_COMPLETED &&
+        record->mode == MessageRecord::BASIC_COMPLETE) {
         message->Show(missionType);
         return true;
     }
-    if (event == 2 && record->mode == MessageRecord::BASIC_FAILED) {
-        if (record->targetMissionType == -1) {
+    if (event == BasicMessageManage::EVENT_FAILED && record->mode == MessageRecord::BASIC_FAILED) {
+        if (record->targetMissionType == Type::None) {
             message->Show(missionType);
             return true;
         }
@@ -39,7 +37,8 @@ static bool HandleAndMatchEvent(BasicMessagePtr message, int missionType, s32 ev
     return false;
 }
 
-BasicMessageManage::BasicMessageManage(int id, int missionType) : MessageManage(id, missionType) {
+BasicMessageManage::BasicMessageManage(int id, Type::Id missionType)
+    : MessageManage(id, missionType) {
     m_messages.reserve(4);
     m_savedMessages.reserve(4);
     Reset();
@@ -47,7 +46,7 @@ BasicMessageManage::BasicMessageManage(int id, int missionType) : MessageManage(
 
 BasicMessageManage::~BasicMessageManage() {}
 
-void BasicMessageManage::OnEvent(s32 event) {
+void BasicMessageManage::OnEvent(int event) {
     m_messages.erase(std::remove_if(m_messages.begin(), m_messages.end(),
                                     boost::bind(HandleAndMatchEvent, _1, m_missionType, event)),
                      m_messages.end());

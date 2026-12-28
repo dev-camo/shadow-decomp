@@ -1,58 +1,57 @@
-/* Mission::TimerCountMission (class name from RTTI): derives from CountMission and TimerMission.
- * Each override except fn_8016AF38, which returns 6, passes the call on to the base that implements
- * it; the overrides of fn_8016AF40, fn_8016AF44 and fn_8016AF48 call both bases, the CountMission
- * part first. File name inferred from the class. Definitions are in reverse address order
- * (deferred inlining emits functions last-defined first). */
+/* Mission::TimerCountMission (class name from RTTI): a CountMission with a time limit. File name
+ * inferred from the class. Definitions are in reverse address order (deferred inlining emits
+ * functions last-defined first). */
 #include "Game/TimerCountMission.h"
 
 namespace Mission {
 
-TimerCountMission::TimerCountMission(int id, int index, int count, float time)
-    : Mission(id, index), CountMission(id, index, count, 0, 0, 0), TimerMission(id, index, time) {}
+TimerCountMission::TimerCountMission(int id, Type::Id type, int maxCount, float timeLimit)
+    : Mission(id, type), CountMission(id, type, maxCount, 0, 0, 0),
+      TimerMission(id, type, timeLimit) {}
 
 TimerCountMission::~TimerCountMission() {}
 
-void TimerCountMission::fn_8016AF40() {
-    CountMission::fn_8016AF40();
-    TimerMission::fn_8016AF40();
+void TimerCountMission::OnSave() {
+    CountMission::OnSave();
+    TimerMission::OnSave();
 }
 
-void TimerCountMission::fn_8016AF44() {
-    CountMission::fn_8016AF44();
-    TimerMission::fn_8016AF44();
+void TimerCountMission::OnContinue() {
+    CountMission::OnContinue();
+    TimerMission::OnContinue();
 }
 
-void TimerCountMission::fn_8016AF48() {
-    CountMission::fn_8016AF48();
-    TimerMission::fn_8016AF48();
+void TimerCountMission::OnRestart() {
+    CountMission::OnRestart();
+    TimerMission::OnRestart();
 }
 
-int TimerCountMission::fn_8016AF38() {
+int TimerCountMission::GetKind() {
     return Kind::TimerCount;
 }
 
-void TimerCountMission::fn_8016AA98() {
-    TimerMission::fn_8016AA98();
+void TimerCountMission::OnUpdate(float dt) {
+    TimerMission::OnUpdate(dt);
 }
 
-int TimerCountMission::fn_8016B240(int which) {
-    return CountMission::fn_8016B240(which);
+int TimerCountMission::GetCount(int counter) {
+    return CountMission::GetCount(counter);
 }
 
-int TimerCountMission::fn_8016B238() {
-    return CountMission::fn_8016B238();
+int TimerCountMission::GetMaxCount() {
+    return CountMission::GetMaxCount();
 }
 
-int TimerCountMission::fn_8016B230() {
-    return CountMission::fn_8016B230();
+int TimerCountMission::GetFailureCount() {
+    return CountMission::GetFailureCount();
 }
 
-void TimerCountMission::AddCount(int value, int which) {
-    CountMission::AddCount(value, which);
+void TimerCountMission::AddCount(int value, int counter) {
+    CountMission::AddCount(value, counter);
 }
 
-void TimerCountMission::SetCount(int value, int which) {
-    CountMission::SetCount(value, which);
+void TimerCountMission::SetCount(int value, int counter) {
+    CountMission::SetCount(value, counter);
 }
 
 } // namespace Mission

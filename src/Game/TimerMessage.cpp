@@ -23,7 +23,7 @@ static bool CompareTimeAscending(TimerMessagePtr a, TimerMessagePtr b) {
     return a->m_triggerTime < b->m_triggerTime;
 }
 
-TimerMessageManage::TimerMessageManage(int id, int missionType, float duration)
+TimerMessageManage::TimerMessageManage(int id, Type::Id missionType, float duration)
     : MessageManage(id, missionType), m_duration(duration), m_nextTime(MESSAGE_TIME_NONE) {
     m_messages.reserve(m_recordCount);
     m_savedMessages.reserve(m_recordCount);
@@ -42,7 +42,7 @@ void TimerMessageManage::Update(float time) {
         {
             TimerMessagePtr message = m_messages.back();
             const MessageRecord *record = message->m_record;
-            if (record->targetMissionType == -1 && m_missionType == selected) {
+            if (record->targetMissionType == Type::None && m_missionType == selected) {
                 message->Show(m_missionType);
             } else if (record->targetMissionType == selected) {
                 message->Show(record->targetMissionType);

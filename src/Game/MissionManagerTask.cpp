@@ -1,6 +1,5 @@
-/* Mission::MissionManagerTask and mission manager (MissionManager) implementation.
- * Definitions are ordered to match the original translation unit (deferred inlining emits
- * last-defined first). */
+/* Mission::MissionManagerTask and MissionManager. Definitions are ordered to match the original
+ * translation unit (deferred inlining emits last-defined first). */
 #include "Game/MissionManagerTask.h"
 #include "Game/MinMax.h"
 #include "Game/UnkActor_800740E4.h"
@@ -16,17 +15,17 @@ namespace Mission {
 const char *MissionManagerTask::s_name = "MissionManagerTask";
 
 MissionManagerTask::~MissionManagerTask() {
-    MissionManager::Instance()->fn_8016D89C();
+    MissionManager::Instance()->Finalize();
 }
 
 void MissionManagerTask::Update(float dt) {
-    MissionManager::Instance()->fn_8016D974(dt);
+    MissionManager::Instance()->Update(dt);
 }
 
 } // namespace Mission
 
 MissionManager::MissionManager()
-    : field_0x0(0), m_stage(Stage::None), m_selected(Mission::Type::Normal) {}
+    : m_task(0), m_stage(Stage::None), m_selected(Mission::Type::Normal) {}
 
 MissionManager::~MissionManager() {}
 
@@ -34,47 +33,47 @@ void MissionManager::Initialize(Task *parent, Stage::Id stage) {
     m_stage = stage;
     m_savedSelected = Mission::Type::Normal;
     m_selected = Mission::Type::Normal;
-    fn_8016DE3C(m_selected);
+    SelectMission(m_selected);
 
     if (g_gameState.sequence.isHardMode) {
-        field_0x8[Mission::Type::Normal] = field_0x30.fn_8016B384(
+        m_missions[Mission::Type::Normal] = m_factory.CreateMission(
             StageInfoTable::Instance()->GetRecord(stage)->hardMissionId, Mission::Type::Normal);
     } else {
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < Mission::Type::Count; i++) {
             s32 id = StageInfoTable::Instance()->GetMissionId(m_stage, i);
-            field_0x8[i] = field_0x30.fn_8016B384(id, i);
+            m_missions[i] = m_factory.CreateMission(id, static_cast<Mission::Type::Id>(i));
         }
     }
 
-    field_0x28 = 0;
-    field_0x2C = -1.0f;
-    field_0x29 = 0;
+    m_hasTimeLimit = false;
+    m_timeLimit = -1.0f;
+    m_allHaveTimeLimit = false;
 
-    int activeCount = 0;
-    int timerCount = 0;
-    for (int i = 0; i < 3; i++) {
-        if (field_0x8[i].get() != 0) {
-            activeCount++;
-            if ((u8)field_0x8[i]->fn_8016AA90() != 0) {
-                float duration = field_0x8[i]->fn_8016B228();
-                field_0x2C = Max(field_0x2C, duration);
-                timerCount++;
+    int missionCount = 0;
+    int timeLimitCount = 0;
+    for (int i = 0; i < Mission::Type::Count; i++) {
+        if (m_missions[i]) {
+            missionCount++;
+            if (m_missions[i]->HasTimeLimit()) {
+                float timeLimit = m_missions[i]->GetTimeLimit();
+                m_timeLimit = Max(m_timeLimit, timeLimit);
+                timeLimitCount++;
             }
         }
     }
 
-    if (timerCount > 0) {
-        field_0x28 = 1;
-        if (timerCount == activeCount) {
-            field_0x29 = 1;
+    if (timeLimitCount > 0) {
+        m_hasTimeLimit = true;
+        if (timeLimitCount == missionCount) {
+            m_allHaveTimeLimit = true;
         }
     }
 
     g_gameState.clock.ResetStageTime();
-    if (field_0x28 != 0) {
-        field_0x2C -= 0.001f;
-        g_gameState.clock.SetTimeLimit(field_0x2C);
-        if (field_0x29 != 0) {
+    if (m_hasTimeLimit) {
+        m_timeLimit -= 0.001f;
+        g_gameState.clock.SetTimeLimit(m_timeLimit);
+        if (m_allHaveTimeLimit) {
             g_gameState.displayFlags.isShown[2] = 1;
         } else {
             g_gameState.displayFlags.isShown[2] = 0;
@@ -84,69 +83,69 @@ void MissionManager::Initialize(Task *parent, Stage::Id stage) {
         g_gameState.displayFlags.isShown[2] = 0;
     }
 
-    fn_8016E070();
-    field_0x0 = new Mission::MissionManagerTask(parent);
+    SelectStartMission();
+    m_task = new Mission::MissionManagerTask(parent);
 }
 
-void MissionManager::fn_8016E070() {
-    for (int i = 0; i < 3; i++) {
-        if (field_0x8[i].get() != 0) {
-            switch (field_0x8[i]->GetMissionId()) {
-            case 0x1C:
-                field_0x8[i]->SetField0x14(1);
-                field_0x8[i].get()->field_0x15 = 1;
+void MissionManager::SelectStartMission() {
+    for (int i = 0; i < Mission::Type::Count; i++) {
+        if (m_missions[i]) {
+            switch (m_missions[i]->GetMissionId()) {
+            case 28:
+                m_missions[i]->SetInProgress(true);
+                m_missions[i]->m_savedIsInProgress = true;
                 m_savedSelected = static_cast<Mission::Type::Id>(i);
                 m_selected = static_cast<Mission::Type::Id>(i);
-                fn_8016DE3C(m_selected);
+                SelectMission(m_selected);
                 break;
             }
         }
     }
 }
 
-void MissionManager::fn_8016DFF8() {
-    for (int i = 0; i < 3; i++) {
-        if (field_0x8[i].get() != 0) {
-            field_0x8[i].get()->fn_8016B170();
+void MissionManager::Save() {
+    for (int i = 0; i < Mission::Type::Count; i++) {
+        if (m_missions[i]) {
+            m_missions[i]->Save();
         }
     }
-    if (field_0x28 != 0) {
+    if (m_hasTimeLimit) {
         g_gameState.clock.SaveRemainingTime();
     }
     m_savedSelected = m_selected;
 }
 
-void MissionManager::fn_8016DF7C() {
-    for (int i = 0; i < 3; i++) {
-        if (field_0x8[i].get() != 0) {
-            field_0x8[i].get()->fn_8016B110();
+void MissionManager::Continue() {
+    for (int i = 0; i < Mission::Type::Count; i++) {
+        if (m_missions[i]) {
+            m_missions[i]->Continue();
         }
     }
-    if (field_0x28 != 0) {
+    if (m_hasTimeLimit) {
         g_gameState.clock.RestoreRemainingTime();
     }
-    fn_8016DE3C(m_savedSelected);
+    SelectMission(m_savedSelected);
 }
 
-void MissionManager::fn_8016DEF4() {
-    for (int i = 0; i < 3; i++) {
-        if (field_0x8[i].get() != 0) {
-            field_0x8[i].get()->fn_8016B0AC();
+void MissionManager::Restart() {
+    for (int i = 0; i < Mission::Type::Count; i++) {
+        if (m_missions[i]) {
+            m_missions[i]->Restart();
         }
     }
-    if (field_0x28 != 0) {
-        g_gameState.clock.SetTimeLimit(field_0x2C);
+    if (m_hasTimeLimit) {
+        g_gameState.clock.SetTimeLimit(m_timeLimit);
     }
-    fn_8016DE3C(Mission::Type::Normal);
-    fn_8016E070();
+    SelectMission(Mission::Type::Normal);
+    SelectStartMission();
 }
 
-void MissionManager::fn_8016DE3C(Mission::Type::Id type) {
+void MissionManager::SelectMission(Mission::Type::Id type) {
     m_selected = type;
     NpcManager::Instance()->ShowNpcs(m_selected);
-    if (field_0x28 != 0 && field_0x29 == 0) {
-        if (field_0x8[type].get() != 0) {
-            if ((u8)field_0x8[type].get()->fn_8016AA90() != 0) {
+    if (m_hasTimeLimit && !m_allHaveTimeLimit) {
+        if (m_missions[type]) {
+            if (m_missions[type]->HasTimeLimit()) {
                 g_gameState.displayFlags.isShown[2] = 1;
             } else {
                 g_gameState.displayFlags.isShown[2] = 0;
@@ -157,44 +156,43 @@ void MissionManager::fn_8016DE3C(Mission::Type::Id type) {
     }
 }
 
-u8 MissionManager::fn_8016DDC4(Mission::Type::Id type) {
+bool MissionManager::IsSelectable(Mission::Type::Id type) {
     if (g_gameState.currentStage.isBoss) {
-        return 0;
+        return false;
     }
     if (type == Mission::Type::Normal) {
-        return 1;
+        return true;
     }
-    if (field_0x8[type].get() != 0) {
-        return field_0x8[type]->GetField0x14();
+    if (m_missions[type]) {
+        return m_missions[type]->IsInProgress();
     }
-    return 0;
+    return false;
 }
 
-bool MissionManager::fn_8016DA34() {
+bool MissionManager::CompleteGoalMission() {
     std::vector<boost::shared_ptr<Mission::Mission> > goalMissions;
     goalMissions.clear();
-    goalMissions.reserve(3);
+    goalMissions.reserve(Mission::Type::Count);
 
-    for (int i = 0; i < 3; i++) {
-        if (field_0x8[i].get() != 0 &&
-            (field_0x8[i].get()->fn_8016AF38() == Mission::Kind::TimerGoal ||
-             field_0x8[i].get()->fn_8016AF38() == Mission::Kind::Goal)) {
-            goalMissions.push_back(field_0x8[i]);
+    for (int i = 0; i < Mission::Type::Count; i++) {
+        if (m_missions[i] && (m_missions[i]->GetKind() == Mission::Kind::TimerGoal ||
+                              m_missions[i]->GetKind() == Mission::Kind::Goal)) {
+            goalMissions.push_back(m_missions[i]);
         }
     }
 
     for (std::vector<boost::shared_ptr<Mission::Mission> >::iterator it = goalMissions.begin();
          it != goalMissions.end(); ++it) {
-        if (it->get()->fn_8016AF38() == Mission::Kind::TimerGoal && !(*it)->Field0xCEquals(2)) {
-            it->get()->fn_8016B2A4();
+        if ((*it)->GetKind() == Mission::Kind::TimerGoal && !(*it)->IsFailed()) {
+            (*it)->Complete();
             return true;
         }
     }
 
     for (std::vector<boost::shared_ptr<Mission::Mission> >::iterator it = goalMissions.begin();
          it != goalMissions.end(); ++it) {
-        if (it->get()->fn_8016AF38() == Mission::Kind::Goal) {
-            it->get()->fn_8016B2A4();
+        if ((*it)->GetKind() == Mission::Kind::Goal) {
+            (*it)->Complete();
             return true;
         }
     }
@@ -202,28 +200,28 @@ bool MissionManager::fn_8016DA34() {
     return false;
 }
 
-void MissionManager::fn_8016D9D8() {
-    for (int i = 0; i < 3; i++) {
-        if (field_0x8[i].get() != 0 && field_0x8[i].get()->field_0xC != 2) {
+void MissionManager::CheckAllFailed() {
+    for (int i = 0; i < Mission::Type::Count; i++) {
+        if (m_missions[i] && m_missions[i]->m_state != Mission::Mission::STATE_FAILED) {
             return;
         }
     }
     StageActionManager::Instance()->ChangeEntry(StageAction::Timeup, false);
 }
 
-void MissionManager::fn_8016D974(float dt) {
-    for (int i = 0; i < 3; i++) {
-        if (field_0x8[i].get() != 0) {
-            field_0x8[i].get()->fn_8016B1D0(dt);
+void MissionManager::Update(float dt) {
+    for (int i = 0; i < Mission::Type::Count; i++) {
+        if (m_missions[i]) {
+            m_missions[i]->Update(dt);
         }
     }
 }
 
-void MissionManager::fn_8016D89C() {
+void MissionManager::Finalize() {
     m_stage = Stage::None;
-    for (int i = 0; i < 3; i++) {
-        field_0x8[i].reset();
+    for (int i = 0; i < Mission::Type::Count; i++) {
+        m_missions[i].reset();
     }
     g_gameState.clock.ClearTimeLimit();
-    field_0x0 = 0;
+    m_task = 0;
 }

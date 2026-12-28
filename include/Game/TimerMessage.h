@@ -51,10 +51,9 @@ CHECK_SIZEOF(TimerMessage, 0xC);
  * Removals in Update leave the snapshot unchanged. Method and member names are inferred. */
 class TimerMessageManage : public MessageManage {
   public:
-    /* Stores duration and MESSAGE_TIME_NONE, reserves room in each list for as many messages as
-     * the message list has records, then builds the messages (Reset, called through the vtable).
-     * Parameter types of id and missionType are inferred, as for MessageManage. */
-    TimerMessageManage(int id, int missionType, float duration);
+    /* Stores duration and MESSAGE_TIME_NONE, reserves room in each list for as many messages as the
+     * message list has records, then builds the messages (Reset, called through the vtable). */
+    TimerMessageManage(int id, Type::Id missionType, float duration);
     ~TimerMessageManage();
     /* Saves the snapshot: replaces m_savedMessages with the current messages of m_messages. */
     virtual void Save();
@@ -69,7 +68,7 @@ class TimerMessageManage : public MessageManage {
     /* Repeats while m_nextTime >= 0, or m_nextTime is 0 as IsNearZero judges it, and returns unless
      * time <= m_nextTime or time equals m_nextTime as IsNearEqual judges it. Each pass reads
      * MissionManager::m_selected and takes the last message of m_messages, then:
-     * - when targetMissionType is -1 and m_missionType equals m_selected, calls
+     * - when targetMissionType is Type::None and m_missionType equals m_selected, calls
      *   Show(m_missionType);
      * - otherwise, when targetMissionType equals m_selected, calls Show(targetMissionType);
      * and then removes the message and calls UpdateNextTime. A message that fails both tests is

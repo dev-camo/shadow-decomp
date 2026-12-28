@@ -6,50 +6,51 @@
 #include <map>
 #include "layout_check.h"
 
-/* A mission id's entry in the MissionFactory (placeholder name). fn_8016B384 selects the class of
- * the mission it creates by the kind and passes words of the entry to that class's constructor:
- * 0x8 and 0xC for a CountMission or TimerCountMission, 0x4 and 0x8 for an EnemyMission, 0x8 for the
- * others except Mission and GoalMission. */
-struct UnkRecord_8016C508 {
-    /* Stores 1 at 0x8 and 0 at 0xC (arg1 is a placeholder). RegistInfo stores the four words in
-     * place; the PS2 release (SLUS-21261) has a copy (0x4292D0), which it calls. */
-    UnkRecord_8016C508(int kind, int arg1)
-        : m_kind(kind), field_0x4(arg1), field_0x8(1), field_0xC(0) {}
+/* What MissionFactory knows of a mission (struct and member names inferred, Info after
+ * RegistInfo). */
+struct MissionInfo {
+    /* RegistInfo stores the four words in place; the PS2 release (SLUS-21261) has a copy of the
+     * constructor (0x4292D0), which it calls. */
+    MissionInfo(int kind, int group) : kind(kind), group(group), maxCount(1), failureCount(0) {}
 
-    /* 0x0 */ int m_kind; /* a Mission::Kind (name inferred) */
-    /* 0x4 */ int field_0x4;
-    /* 0x8 */ int field_0x8;
-    /* 0xC */ int field_0xC;
+    /* 0x0 */ int kind;  /* a Mission::Kind; an int, since the PS2 release stores a word */
+    /* 0x4 */ int group; /* the EnemyGroup of an EnemyMission, 0 for the other kinds */
+    /* The numbers of TGameDefaultParam's MISSIONCOUNT keys, or 1 and 0. The first is the number
+     * that completes the mission, or the time limit in seconds for Kind::Timer and Kind::TimerGoal.
+     * The second is the number of failures that ends a mission of Kind::Count, and the time limit
+     * for Kind::TimerCount. */
+    /* 0x8 */ int maxCount;
+    /* 0xC */ int failureCount;
 };
-CHECK_SIZEOF(UnkRecord_8016C508, 0x10);
+CHECK_SIZEOF(MissionInfo, 0x10);
 
-/* MissionFactory: an entry for each mission id, and the function that creates the mission of an
- * entry. The mission manager keeps it at 0x30. The class has no type record; its name and that of
- * RegistInfo come from the North American Xbox release, whose RegistInfo (0x22F530) has the message
- * "MissionFactory::RegistInfo() MissionId:[%d] is already registed. So, overwrited." (0x46F0A0) and
- * is called by the constructor (0x22F5C0) with the same 41 ids. The text does not tell whether the
- * class stands in the namespace Mission. */
+/* MissionFactory: what is known of each mission, and the function that creates it. MissionManager
+ * holds one. The class has no type record; its name and that of RegistInfo come from the North
+ * American Xbox release, whose RegistInfo (0x22F530) has the message "MissionFactory::RegistInfo()
+ * MissionId:[%d] is already registed. So, overwrited." (0x46F0A0) and is called by the constructor
+ * (0x22F5C0) with the same 41 ids. The text does not tell whether the class stands in the namespace
+ * Mission. The other names are inferred. */
 class MissionFactory {
   public:
-    /* Adds the 41 entries of mission ids 0 to 40. */
+    /* Registers the missions 0 to 40. */
     MissionFactory();
     ~MissionFactory();
-    /* Adds the entry {kind, arg2, 1, 0} for id unless id has one: insert keeps the old entry,
-     * whatever the message says (arg2 is a placeholder). */
-    void RegistInfo(int id, int kind, int arg2);
-    /* Creates the mission for id's entry, passing id and index to its constructor; the result holds
-     * null when there is no entry for id, when the entry's kind is none of the eight or when
-     * allocating the mission object fails. If allocating the shared_ptr's count fails, the count's
-     * constructor deletes the mission and passes std::bad_alloc to boost::throw_exception. The Xbox
-     * release passes the object in ecx (0x22EB90), so it is a member. */
-    boost::shared_ptr<Mission::Mission> fn_8016B384(int id, int index) const;
-    /* Returns id's entry, or null when it has none. */
-    const UnkRecord_8016C508 *fn_8016C3D8(int id) const;
-    /* Replaces id's entry with record when id has one. */
-    void fn_8016C2AC(int id, const UnkRecord_8016C508 &record);
+    /* Adds MissionInfo(kind, group) for id unless id has an entry: insert keeps the old one,
+     * whatever the message says. */
+    void RegistInfo(int id, int kind, int group);
+    /* Creates the mission with id: an object of the class for its kind, or null when the id is not
+     * registered (StageInfo uses -1 for a mission that a stage does not have), when the kind is
+     * unknown or when the allocation fails. If allocating the shared pointer's count fails, the
+     * count's constructor deletes the mission and passes std::bad_alloc to
+     * boost::throw_exception. */
+    boost::shared_ptr<Mission::Mission> CreateMission(int id, Mission::Type::Id type) const;
+    /* The entry of id, or null when it has none. */
+    const MissionInfo *GetInfo(int id) const;
+    /* Replaces the entry of id when it has one. */
+    void SetInfo(int id, const MissionInfo &info);
 
   private:
-    /* 0x0 */ std::map<int, UnkRecord_8016C508> field_0x0;
+    /* 0x0 */ std::map<int, MissionInfo> m_infos;
 
     /* Copying is disabled in this reconstructed interface because the copy contract is
      * unrecovered. */

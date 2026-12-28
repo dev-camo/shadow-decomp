@@ -37,32 +37,31 @@ class Controller : public Task {
      *   updates it once with the object's character info, places the model and goes on to moving;
      * - moving, while the object pointer is not null and the wait time is not above 0: updates the
      *   path control unless flag 0 is set, then places the model and updates the object. When the
-     *   path control reported the end of its path and its NextRoute returns false, fn_8016B270 is
-     *   called on the mission that fn_800740E4 returns for 2 if it exists, and the state becomes
-     *   done. When the object's IsFinished returns true, the state becomes finished (also right
-     *   after it became done);
-     * - finished: updates the object if the pointer is not null, calls AddCount(1, 0) on that
-     *   mission if it exists and goes on to done;
+     *   path control reported the end of its path and its NextRoute returns false, the hero
+     *   mission, if there is one, fails (Mission::Fail) and the state becomes done. When the
+     *   object's IsFinished returns true, the state becomes finished (also right after it became
+     *   done);
+     * - finished: updates the object if the pointer is not null, adds one to the count of the hero
+     *   mission if there is one and goes on to done;
      * - done: updates the object if the pointer is not null. */
     virtual void Update(float dt);
 
     /* The command handler of m_charInfo, by command id:
      * - 0x301 (GadgetCommand::MoveStartCommand): clears the wait time and flag 0;
-     * - 0x302 (GadgetCommand::MoveEndCommand): takes the command's wait time and sets flag 0
-     *   when it is <= 0 (an ordered comparison, so a NaN does not set it);
+     * - 0x302 (GadgetCommand::MoveEndCommand): takes the command's wait time and sets flag 0 when
+     *   it is <= 0 (an ordered comparison, so a NaN does not set it);
      * - 9 (SwitchCommand): when the path control exists, toggles switched of the route that the
      *   command names (0 to 3);
      * - 6 (AccelerateCommand): when the path control exists, makes x of the command's vector its
      *   target speed; then, when z of the vector is <= 0, makes the speed the target speed and the
      *   acceleration 0, and otherwise makes the acceleration (target speed - speed) / z; clears
      *   flag 0 in either case;
-     * - 2 (SetPositionCommand): does nothing when the mission that fn_800740E4 returns for 2
-     *   exists and its word at 0xC is 2. Otherwise, when the path control exists, resets its
-     *   speeds and selects the route x of the command's position (converted to an integer), if
-     *   that route is not before the current one, with y as the fraction for SetRoute, which
-     *   writes the distance only when 0 <= y && y <= 1; else the current route with the fraction
-     *   0 (the last route when the routes were used up, going back from done to moving); clears
-     *   flag 0 in either case.
+     * - 2 (SetPositionCommand): does nothing when there is a hero mission and it has failed.
+     *   Otherwise, when the path control exists, resets its speeds and selects the route x of the
+     *   command's position (converted to an integer), if that route is not before the current one,
+     *   with y as the fraction for SetRoute, which writes the distance only when 0 <= y && y <= 1;
+     *   else the current route with the fraction 0 (the last route when the routes were used up,
+     *   going back from done to moving); clears flag 0 in either case.
      * Each case converts the command with dynamic_cast and does nothing when that fails. */
     void OnCommand(CharCommand &command);
 

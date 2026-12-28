@@ -431,10 +431,10 @@ int TPauseManager::fn_801E3404() {
                 fn_800740E4(MissionManager::Instance(), selection).lock();
             if (selection == 1 && record->missions[selection].missionId == -1) {
                 AudioManager::Instance()->Play(0xE005, 0, 0);
-            } else if (selection != 1 && mission.get() != 0 && !mission->GetField0x14()) {
+            } else if (selection != 1 && mission.get() != 0 && !mission->IsInProgress()) {
                 AudioManager::Instance()->Play(0xE005, 0, 0);
             } else {
-                MissionManager::Instance()->fn_8016DE3C(
+                MissionManager::Instance()->SelectMission(
                     static_cast<Mission::Type::Id>(m_status.selections.field_0x0[0]));
                 AudioManager::Instance()->Play(0xE003, 0, 0);
                 return fn_801E333C();

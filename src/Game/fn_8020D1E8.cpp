@@ -8,12 +8,12 @@
 #include "Game/MissionManager.h"
 #include "boost/shared_ptr.hpp"
 
-int GetRemainingEnemyCount(int id) {
+int GetRemainingEnemyCount(int missionType) {
     boost::shared_ptr<Mission::Mission> mission =
-        fn_800740E4(MissionManager::Instance(), id).lock();
+        fn_800740E4(MissionManager::Instance(), missionType).lock();
 
-    if (mission.get() != 0 && mission->fn_8016AF38() == Mission::Kind::Enemy) {
-        return mission->fn_8016B238() - mission->fn_8016B240(0);
+    if (mission.get() != 0 && mission->GetKind() == Mission::Kind::Enemy) {
+        return mission->GetMaxCount() - mission->GetCount(Mission::Counter::Success);
     }
     return -1;
 }
@@ -22,10 +22,10 @@ int GetEnemyMissionMask() {
     MissionManager *manager = MissionManager::Instance();
     int mask = 0;
 
-    for (int i = 0; i < 3; i++) {
+    for (int i = 0; i < Mission::Type::Count; i++) {
         boost::shared_ptr<Mission::Mission> mission = fn_800740E4(manager, i).lock();
 
-        if (mission.get() != 0 && mission->fn_8016AF38() == Mission::Kind::Enemy) {
+        if (mission.get() != 0 && mission->GetKind() == Mission::Kind::Enemy) {
             mask |= 1 << i;
         }
     }

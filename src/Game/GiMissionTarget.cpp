@@ -37,8 +37,8 @@ class GiMissionTargetImpl {
     ~GiMissionTargetImpl();
 
     /* The draw layer's callback. Does nothing unless g_gameState.displayFlags.isShown[0] is set,
-     * the target is visible, its mission is the active one (MissionManager's field_0x20) and it has
-     * a model. It moves the model to the position and, when the projected depth is between the near
+     * the target is visible, its mission is selected (MissionManager::m_selected) and it has a
+     * model. It moves the model to the position and, when the projected depth is between the near
      * and far distances, turns it to face the camera (with its up axis downwards when m_upsideDown
      * is set), scales it up beyond 200 units of depth so that it keeps its size on the screen and
      * renders it. */

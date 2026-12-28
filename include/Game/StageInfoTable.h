@@ -14,7 +14,7 @@
 struct StageMission {
     /* The stage that follows in the story after this mission, Stage::End for none. */
     /* 0x0 */ Stage::Id nextStage;
-    /* The number of the mission in MissionManager's table, -1 when the stage has no such
+    /* The number of the mission in MissionFactory's table, -1 when the stage has no such
      * mission. */
     /* 0x4 */ s32 missionId;
     /* The message whose voice StageAction::GoalAction plays when the mission has been completed, -1

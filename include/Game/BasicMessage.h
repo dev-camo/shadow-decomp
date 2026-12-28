@@ -25,8 +25,12 @@ CHECK_SIZEOF(BasicMessage, 0x8);
  * are inferred. */
 class BasicMessageManage : public MessageManage {
   public:
+    /* What a mission tells its messages (names inferred). OnEvent takes an int: the PS2 release
+     * (SLUS-21261) passes a word on (0x5FA790), where a small enumeration takes one byte. */
+    enum Event { EVENT_COMPLETED = 1, EVENT_FAILED = 2 };
+
     /* Reserves room for four messages in each list, then builds the messages (Reset). */
-    BasicMessageManage(int id, int missionType);
+    BasicMessageManage(int id, Type::Id missionType);
     ~BasicMessageManage();
     /* Saves the snapshot: replaces m_savedMessages with the current messages of m_messages. */
     virtual void Save();
@@ -37,12 +41,11 @@ class BasicMessageManage : public MessageManage {
      * added holds null; a failure to allocate the shared pointer's control block goes to the
      * deleter and boost::throw_exception instead. */
     virtual void Reset();
-    /* Removes the current messages selected for event (1 = mission complete, 2 = mission failed;
-     * name and void return inferred). The s32 parameter type is inferred: the game emits two
-     * copies of boost::_bi::list1<...>::operator[]<T>(const boost::_bi::value<T> &) (USA
-     * 0x802EC4BC for long and 0x802EC4C4 for int), one for event and one for m_missionType, so
-     * the two have different types. */
-    void OnEvent(s32 event);
+    /* Shows the messages for event and removes them (name and void return inferred). The mission's
+     * type and event have different types: the object has two copies of
+     * boost::_bi::list1<...>::operator[]<T>(const boost::_bi::value<T> &), one for each (USA
+     * 0x802EC4BC and 0x802EC4C4). */
+    void OnEvent(int event);
 
     /* 0x10 */ std::vector<boost::shared_ptr<BasicMessage> > m_messages;
     /* 0x1C */ std::vector<boost::shared_ptr<BasicMessage> > m_savedMessages;

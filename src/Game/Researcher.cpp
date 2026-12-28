@@ -182,7 +182,7 @@ void Researcher::OnCommand(CharCommand &command) {
                     fn_800740E4(MissionManager::Instance(), type).lock();
 
                 if (mission.get() != 0) {
-                    mission->AddCount(1, 0);
+                    mission->AddCount(1, Mission::Counter::Success);
                 }
             }
 

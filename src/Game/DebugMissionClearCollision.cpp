@@ -1,11 +1,11 @@
 /* DebugMissionClearCollision (class name from RTTI): the debug counterpart of
  * MissionClearCollision. Once the character info that PlayerManager::GetPlayerByUser returns for 0
- * comes within 10 units of it, it finishes: for the parameter "0:DK 1:NM 2:HR 3:BOSS" set to 3 it
- * requests StageAction::Goal; otherwise, when fn_800740E4 returns a mission for the type whose word
- * at 0xC is not 1, it stores 1 in the mission's byte at 0x14 and calls fn_8016B2A4 on it. Until
- * then it turns about its y axis by a quarter turn per unit of dt and queues its debug shapes
- * (behaviour inferred). File name inferred from the class. Definitions are in reverse address order
- * (deferred inlining emits functions last-defined first). */
+ * comes within 10 units of it, it requests StageAction::Goal when the parameter "0:DK 1:NM 2:HR
+ * 3:BOSS" is 3 and otherwise marks the mission of that type as in progress and completes it, if
+ * there is one that is not completed yet; then it finishes. Until then it turns about its y axis by
+ * a quarter turn per unit of dt and queues its debug shapes (behaviour inferred). File name
+ * inferred from the class. Definitions are in reverse address order (deferred inlining emits
+ * functions last-defined first). */
 #include "Game/DebugMissionClearCollision.h"
 #include "Game/AngleConversion.h"
 #include "Game/DebugDisp.h"
@@ -116,9 +116,9 @@ void DebugMissionClearCollision::UpdateBody(float dt) {
             boost::shared_ptr<Mission::Mission> mission =
                 fn_800740E4(MissionManager::Instance(), type).lock();
 
-            if (mission.get() != 0 && !mission->Field0xCEquals(1)) {
-                mission->SetField0x14(1);
-                mission->fn_8016B2A4();
+            if (mission.get() != 0 && !mission->IsCompleted()) {
+                mission->SetInProgress(true);
+                mission->Complete();
                 m_owner->Deactivate();
                 Finish();
                 return;
