@@ -37,7 +37,8 @@ using SonicteamUSA::System::CharaColli::CharaColliBaseCharInfo;
 /* The most a chasing code turns its pitch and its yaw per update, in radians (inferred: the step is
  * passed to AdjustAngle without dt). */
 static const float s_turnStep = 0.33333f * g_pi;
-/* How fast a code spins its character info's yaw in state 0, in radians per second (inferred). */
+/* How fast a code spins its character info's yaw in STATE_GROWING, in radians per second
+ * (inferred). */
 static const float s_spinSpeed = 6.0f * g_pi;
 
 /* The height of the target above the character info for each type (name inferred). */
@@ -63,10 +64,10 @@ static GadgetModelPart *fn_80157A6C(GadgetModelPart *part, void *userData) {
 
 ElecSecurityCode::ElecSecurityCode(s32 type, const Vector3 &position,
                                    ElecSecurityCodeGenerator *generator, const Angle2 &rotation,
-                                   s32 splitSide)
+                                   SplitSide splitSide)
     : m_type(type), m_rotation(rotation), m_splitSide(splitSide) {
     m_time = 0.0f;
-    m_state = 0;
+    m_state = STATE_GROWING;
     m_scale.x = m_scale.z = 0.0f;
     m_scale.y = 3.0f;
     m_partAngles[0] = m_partAngles[1] = m_partAngles[2] = 0.0f;
@@ -109,7 +110,7 @@ ElecSecurityCode::~ElecSecurityCode() {
     fn_801E7108(m_target);
 }
 
-bool ElecSecurityCode::fn_80156C78(float dt) {
+bool ElecSecurityCode::Update(float dt) {
     if (m_model != 0) {
         m_model->Update(dt);
     }
@@ -119,7 +120,7 @@ bool ElecSecurityCode::fn_80156C78(float dt) {
     }
 
     switch (m_state) {
-    case 0: {
+    case STATE_GROWING: {
         m_time += dt;
 
         float progress = m_time;
@@ -135,26 +136,26 @@ bool ElecSecurityCode::fn_80156C78(float dt) {
                 }
             }
 
-            m_state = 1;
+            m_state = STATE_CHASING;
         }
 
         m_scale.x = m_scale.z = progress;
         m_scale.y = 2.0f * (1.0f - progress) + 1.0f;
         m_charInfo->m_rotation.y += s_spinSpeed * dt;
 
-        if (m_splitSide != 0) {
+        if (m_splitSide != SPLIT_SIDE_NONE) {
             MoveApart(dt);
         }
         break;
     }
 
-    case 1:
+    case STATE_CHASING:
         Chase(dt);
         AudioManager::Instance()->Play(0x723B, &m_charInfo->m_position, this,
                                        SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 5);
         break;
 
-    case 2:
+    case STATE_HIT:
         if (boost::shared_ptr<CharaColliAttack> attack = m_attack.lock()) {
             attack->m_attackEnabled = false;
 
@@ -189,10 +190,10 @@ bool ElecSecurityCode::fn_80156C78(float dt) {
 
             m_generator->m_codes.push_back(
                 new ElecSecurityCode(m_type + 1, m_charInfo->m_position + direction * 5.0f,
-                                     m_generator, ForwardToAngles(direction), 1));
+                                     m_generator, ForwardToAngles(direction), SPLIT_SIDE_RIGHT));
             m_generator->m_codes.push_back(
                 new ElecSecurityCode(m_type + 1, m_charInfo->m_position - direction * 5.0f,
-                                     m_generator, ForwardToAngles(direction), 2));
+                                     m_generator, ForwardToAngles(direction), SPLIT_SIDE_LEFT));
 
             m_generator->field_0x3C = nearest;
             return false;
@@ -201,8 +202,7 @@ bool ElecSecurityCode::fn_80156C78(float dt) {
             return false;
         }
         break;
-    case 3:
-        /* Nothing in this file stores 3, but the original tests for it. */
+    case STATE_UNUSED_3:
         break;
     }
 
@@ -274,10 +274,10 @@ void ElecSecurityCode::MoveApart(float dt) {
     Angle2 rotation = ForwardToAngles(toNearest);
 
     switch (m_splitSide) {
-    case 1:
+    case SPLIT_SIDE_RIGHT:
         rotation.y -= 0.85f * g_pi;
         break;
-    case 2:
+    case SPLIT_SIDE_LEFT:
         rotation.y += 0.85f * g_pi;
         break;
     }
@@ -412,9 +412,9 @@ void ElecSecurityCode::OnHitBefore(AttackCallbackParam &param) {
 void ElecSecurityCode::OnHitAfter(AttackCallbackParam &param) {}
 
 void ElecSecurityCode::OnDamage(AttackCallbackParam &param) {
-    if (m_state == 1) {
+    if (m_state == STATE_CHASING) {
         param.m_result = ATTACK_RESULT_DESTROYED;
-        m_state = 2;
+        m_state = STATE_HIT;
     } else {
         param.m_result = ATTACK_RESULT_BLOCKED;
     }

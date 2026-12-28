@@ -66,6 +66,16 @@ class SetEggBalloon : public PathObject {
         FLAG_HIT_SOUND = 7       /* toggled by each accepted hit that leaves m_health above 0 */
     };
 
+    /* The values of SetStage's parameter, named after the share of the health that is gone, in
+     * percent (names inferred): SetStage passes the same numbers, and 100 for STAGE_DESTROYED, to
+     * m_damageParticleCtrl. */
+    enum Stage {
+        STAGE_DAMAGE_25 = 0,
+        STAGE_DAMAGE_50 = 1,
+        STAGE_DAMAGE_75 = 2,
+        STAGE_DESTROYED = 3
+    };
+
     /* Stores 400 in m_health and constructs the members; the timers, the state, the flags and
      * the frame pointers are first set by Initialize and FindFrames. */
     SetEggBalloon();
@@ -77,10 +87,10 @@ class SetEggBalloon : public PathObject {
      * dt and counts m_hitTimer down to no less than 0; unless fn_80169CD0 returns true, it counts
      * m_fireTime and m_shotTimer down the same way. Then it runs the state:
      * - STATE_START creates m_particleCtrl when there is a model and enters STATE_STAGE0.
-     * - STATE_STAGE0 to STATE_STAGE3 call SetStage with 0 to 3 once m_health is below 300, 200 or
-     *   100, or is 0 or less, and enter the next state; the first three also queue the message
-     *   0x430, 0x431 or 0x432 in the branch of the selected mission (GetMessageBranch) if one is
-     *   selected.
+     * - STATE_STAGE0 to STATE_STAGE3 call SetStage with STAGE_DAMAGE_25 to STAGE_DESTROYED once
+     *   m_health is below 300, 200 or 100, or is 0 or less, and enter the next state; the first
+     *   three also queue the message 0x430, 0x431 or 0x432 in the branch of the selected mission
+     *   (GetMessageBranch) if one is selected.
      * - STATE_DEFEATED sets m_timer to 2; once STATE_COUNTDOWN has counted it down to 0 or less, it
      *   enters STATE_FINISHED, sets FLAG_FINISHED and clears the four firing flags (bits 1-4).
      * Last, when fn_80169CD0 returned false (the second count-down ran), it calls Aim and, while
@@ -159,12 +169,12 @@ class SetEggBalloon : public PathObject {
      * parts of the given set as m_shotFrames and the frames 1-6 as m_sightFrames, and replaces
      * each target with a new one (fn_801E72DC(0x2800)). The model pointer is not tested. */
     void FindFrames(int set);
-    /* Stage 0 releases the frames, the targets and both particle controls, switches the model (not
-     * tested for null) to its second set, finds the frames of set 1 and, when there is a model,
-     * creates m_damageParticleCtrl and m_particleCtrl again. Each stage then passes its values to
-     * m_damageParticleCtrl (Play, PlayRefExternal) when it is not null, and stages 0-3 play the
-     * sound 0x7550 at the character info's position; other values do nothing. */
-    void SetStage(int stage);
+    /* STAGE_DAMAGE_25 releases the frames, the targets and both particle controls, switches the
+     * model (not tested for null) to its second set, finds the frames of set 1 and, when there is a
+     * model, creates m_damageParticleCtrl and m_particleCtrl again. Each stage then passes its
+     * values to m_damageParticleCtrl (Play, PlayRefExternal) when it is not null and plays the
+     * sound 0x7550 at the character info's position. */
+    void SetStage(Stage stage);
     /* Keeps the frames 0xC9 of the aim parts of the given set as m_aimFrames and copies each
      * one's modelling matrix to m_aimMatrices; the found frames are not tested. */
     void FindMatrixFrames(int set);
@@ -188,13 +198,13 @@ class SetEggBalloon : public PathObject {
     /* 0x01C */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
     /* From GiMissionTarget::Create(Mission::Type::Hero, 0). */
     /* 0x024 */ boost::shared_ptr<GiMissionTarget> field_0x24;
-    /* 0x02C */ float m_health;           /* 400 at construction */
-    /* 0x030 */ float m_hitTimer;         /* 0.5 after an accepted hit; hits are ignored above 0 */
-    /* 0x034 */ float m_fireTime;         /* the firing time left (OnCommand) */
-    /* 0x038 */ float m_shotTimer;        /* the time to the next shot or drop */
-    /* 0x03C */ float m_shotInterval;     /* from OnCommand; 1 after Initialize */
-    /* 0x040 */ float m_timer;            /* the STATE_DEFEATED/STATE_COUNTDOWN timer */
-    /* 0x044 */ s32 m_state;              /* a State */
+    /* 0x02C */ float m_health;       /* 400 at construction */
+    /* 0x030 */ float m_hitTimer;     /* 0.5 after an accepted hit; hits are ignored above 0 */
+    /* 0x034 */ float m_fireTime;     /* the firing time left (OnCommand) */
+    /* 0x038 */ float m_shotTimer;    /* the time to the next shot or drop */
+    /* 0x03C */ float m_shotInterval; /* from OnCommand; 1 after Initialize */
+    /* 0x040 */ float m_timer;        /* the STATE_DEFEATED/STATE_COUNTDOWN timer */
+    /* 0x044 */ State m_state;
     /* 0x048 */ BitSet32 m_flags;         /* Flag bits */
     /* 0x04C */ RwFrame *m_dropFrames[2]; /* frames 0x1E and 0x14 */
     /* 0x054 */ RwFrame *m_shotFrames[6];

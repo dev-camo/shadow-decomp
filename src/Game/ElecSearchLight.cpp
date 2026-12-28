@@ -93,7 +93,7 @@ ElecSearchLight::ElecSearchLight(Task *parent, SetAdapter *owner) : Gadget(paren
 
     CopyFromOwner(m_owner);
     m_timer = 0.0f;
-    m_state = 0;
+    m_state = STATE_SEARCHING;
     m_pitch = 0.0f;
     m_yaw = 0.0f;
     m_switchState = SwitchManager::Instance()->GetState(m_comId);
@@ -156,54 +156,55 @@ void ElecSearchLight::FadeIn(float dt) {
         InterpolateMaterialColor(material3, m_timer, 1.0f, 1.5f, s_fadeColor0, s_fadeColor2);
         m_brightness = 1.0f - (1.5f - m_timer) / 0.5f;
     } else {
-        m_state = 0;
+        m_state = STATE_SEARCHING;
         m_brightness = 1.0f;
         m_timer = 0.0f;
     }
 }
 
-/* The two switches repeat the cases 2 to 5: the original has a separate copy of each in both. */
+/* The two inner switches repeat the cases from STATE_PULLING on: the original has a separate copy
+ * of each in both. */
 void ElecSearchLight::UpdateBody(float dt) {
     if (m_model != 0) {
         m_model->Update(dt);
     }
 
     switch (m_params.type) {
-    case 0:
+    case TYPE_NORMAL:
         switch (m_state) {
-        case 0:
+        case STATE_SEARCHING:
             Sweep();
             Search();
             break;
 
-        case 2:
+        case STATE_PULLING:
             PullTarget();
             break;
 
-        case 3:
+        case STATE_RELEASED:
             /* Hides parts 0 to 2. */
             m_model->ForAllParts(fn_80154DA0, reinterpret_cast<void *>(0x7));
             m_brightness = 0.0f;
-            m_state = 4;
+            m_state = STATE_BROKEN;
             m_timer = 0.0f;
             StartBreakEffect();
             m_model->DisableCollision(0, -1);
             break;
 
-        case 4:
+        case STATE_BROKEN:
             m_timer += dt;
             if (m_timer >= 3.0f) {
                 boost::shared_ptr<CharInfo> nearest(
                     PlayerManager::Instance()->GetNearestPlayer(&m_charInfo->m_position));
 
                 if (nearest.get() != 0) {
-                    /* The copy of the difference is the argument, here and for type 1 below
+                    /* The copy of the difference is the argument, here and for TYPE_ENEMY_ID below
                      * (spelling inferred): the original calls Vector3::LengthSquared with the
                      * pointer that the copy constructor returns (USA (GUPE8P) calls at 0x801547D0
                      * and 0x801549EC). */
                     if (Vector3(m_charInfo->m_position - nearest->m_position).LengthSquared() >
                         10000.0f) {
-                        m_state = 5;
+                        m_state = STATE_FADING_IN;
                         m_timer = 0.0f;
                         m_yaw = 0.0f;
                         /* Shows part 3. */
@@ -213,16 +214,16 @@ void ElecSearchLight::UpdateBody(float dt) {
             }
             break;
 
-        case 5:
+        case STATE_FADING_IN:
             FadeIn(dt);
             m_model->EnableCollision(0, -1);
             break;
         }
         break;
 
-    case 1:
+    case TYPE_ENEMY_ID:
         switch (m_state) {
-        case 0:
+        case STATE_SEARCHING:
             Sweep();
             if (SwitchManager::Instance()->GetState(m_comId) == 1 && m_switchState != 1) {
                 boost::shared_ptr<CharInfo> nearest(PlayerManager::Instance()->GetNearestPlayer(
@@ -230,31 +231,31 @@ void ElecSearchLight::UpdateBody(float dt) {
 
                 if (nearest.get() != 0) {
                     m_target = nearest;
-                    m_state = 1;
+                    m_state = STATE_TURNING;
                 }
             }
             m_switchState = SwitchManager::Instance()->GetState(m_comId);
             break;
 
-        case 1:
+        case STATE_TURNING:
             TurnToTarget(dt);
             break;
 
-        case 2:
+        case STATE_PULLING:
             PullTarget();
             break;
 
-        case 3:
+        case STATE_RELEASED:
             /* Hides parts 0 to 2. */
             m_model->ForAllParts(fn_80154DA0, reinterpret_cast<void *>(0x7));
             m_brightness = 0.0f;
-            m_state = 4;
+            m_state = STATE_BROKEN;
             m_timer = 0.0f;
             StartBreakEffect();
             m_model->DisableCollision(0, -1);
             break;
 
-        case 4:
+        case STATE_BROKEN:
             m_timer += dt;
             if (m_timer >= 3.0f) {
                 boost::shared_ptr<CharInfo> nearest(
@@ -263,7 +264,7 @@ void ElecSearchLight::UpdateBody(float dt) {
                 if (nearest.get() != 0) {
                     if (Vector3(m_charInfo->m_position - nearest->m_position).LengthSquared() >
                         10000.0f) {
-                        m_state = 5;
+                        m_state = STATE_FADING_IN;
                         m_timer = 0.0f;
                         m_yaw = 0.0f;
                         /* Shows part 3. */
@@ -273,7 +274,7 @@ void ElecSearchLight::UpdateBody(float dt) {
             }
             break;
 
-        case 5:
+        case STATE_FADING_IN:
             FadeIn(dt);
             m_model->EnableCollision(0, -1);
             break;
@@ -409,7 +410,7 @@ void ElecSearchLight::Catch(const Vector3 *position) {
         new Player::SetMotionCommand(Player::PlayerMotion::STATE_LAUNCH, 0.0f, 2));
     m_target->ReceiveCommand(new SetPositionCommand(*position, 4));
     m_target->ReceiveCommand(new SetAngleCommand(angles, ROTATE_ORDER_ZXY, 4));
-    m_state = 2;
+    m_state = STATE_PULLING;
 }
 
 void ElecSearchLight::PullTarget() {
@@ -422,7 +423,7 @@ void ElecSearchLight::PullTarget() {
         m_target->ReceiveCommand(new Player::EndExternalControlCommand(4));
         m_target->ReceiveCommand(new ClrVelocityCommand(4));
         m_target->ReceiveCommand(new Player::HomingJumpCommand(Vector3(0.0f, 1.5f, 0.0f), 4));
-        m_state = 3;
+        m_state = STATE_RELEASED;
     }
 }
 
@@ -579,7 +580,7 @@ void ElecSearchLight::Create(SetAdapter *owner) {
 }
 
 /* The names of the values of the "Type" parameter. */
-static const char *s_typeLabels[2] = {"NORMAL", "ENEMY_ID"};
+static const char *s_typeLabels[ElecSearchLight::TYPE_COUNT] = {"NORMAL", "ENEMY_ID"};
 
 /* The label callback of the descriptor's "Type" entry (name inferred). */
 static const char *GetParamLabel(GadgetParamCursor *cursor) {
@@ -592,7 +593,8 @@ static const char *GetParamLabel(GadgetParamCursor *cursor) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {PARAM_SINT32, "Type", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
+    {PARAM_SINT32, "Type", ElecSearchLight::TYPE_NORMAL, ElecSearchLight::TYPE_NORMAL,
+     ElecSearchLight::TYPE_ENEMY_ID, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
     {PARAM_SINGLE, "RotateRange", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetParamName, 0},
     {PARAM_SINGLE, "RotateSpeed", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetParamName, 0},
     {PARAM_SINGLE, "LightLength", 0, 0, 0, 100.0f, 40.0f, 1000.0f, GetParamName, 0},

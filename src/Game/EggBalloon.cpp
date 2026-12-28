@@ -175,7 +175,7 @@ void SetEggBalloon::Update(float dt) {
 
     case STATE_STAGE0:
         if (m_health < 300.0f) {
-            SetStage(0);
+            SetStage(STAGE_DAMAGE_25);
             m_state = STATE_STAGE1;
 
             int branch = GetMessageBranch(MissionManager::Instance()->m_selected);
@@ -187,7 +187,7 @@ void SetEggBalloon::Update(float dt) {
 
     case STATE_STAGE1:
         if (m_health < 200.0f) {
-            SetStage(1);
+            SetStage(STAGE_DAMAGE_50);
             m_state = STATE_STAGE2;
 
             int branch = GetMessageBranch(MissionManager::Instance()->m_selected);
@@ -199,7 +199,7 @@ void SetEggBalloon::Update(float dt) {
 
     case STATE_STAGE2:
         if (m_health < 100.0f) {
-            SetStage(2);
+            SetStage(STAGE_DAMAGE_75);
             m_state = STATE_STAGE3;
 
             int branch = GetMessageBranch(MissionManager::Instance()->m_selected);
@@ -211,7 +211,7 @@ void SetEggBalloon::Update(float dt) {
 
     case STATE_STAGE3:
         if (m_health <= 0.0f) {
-            SetStage(3);
+            SetStage(STAGE_DESTROYED);
             m_state = STATE_DEFEATED;
         }
         break;
@@ -338,9 +338,9 @@ void SetEggBalloon::OnDamage(AttackCallbackParam &param) {
     }
 }
 
-void SetEggBalloon::SetStage(int stage) {
+void SetEggBalloon::SetStage(Stage stage) {
     switch (stage) {
-    case 0:
+    case STAGE_DAMAGE_25:
         ReleaseFrames();
         m_damageParticleCtrl.reset();
         m_particleCtrl.reset();
@@ -377,7 +377,7 @@ void SetEggBalloon::SetStage(int stage) {
         AudioManager::Instance()->Play(0x7550, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         break;
 
-    case 1:
+    case STAGE_DAMAGE_50:
         if (m_damageParticleCtrl.get() != 0) {
             m_damageParticleCtrl->Play(25);
             m_damageParticleCtrl->Play(50);
@@ -386,7 +386,7 @@ void SetEggBalloon::SetStage(int stage) {
         AudioManager::Instance()->Play(0x7550, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         break;
 
-    case 2:
+    case STAGE_DAMAGE_75:
         if (m_damageParticleCtrl.get() != 0) {
             m_damageParticleCtrl->Play(25);
             m_damageParticleCtrl->Play(50);
@@ -396,7 +396,7 @@ void SetEggBalloon::SetStage(int stage) {
         AudioManager::Instance()->Play(0x7550, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         break;
 
-    case 3:
+    case STAGE_DESTROYED:
         if (m_damageParticleCtrl.get() != 0) {
             m_damageParticleCtrl->Play(100);
         }

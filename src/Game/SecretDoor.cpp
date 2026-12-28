@@ -109,15 +109,15 @@ SecretDoor::SecretDoor(Task *parent, SetAdapter *owner) : Gadget(parent, owner) 
 SecretDoor::~SecretDoor() {}
 
 /* Advances the model when it exists, plays sound 0xE019 (no position, keyed to the gadget) while
- * bit 0 of m_flags is set, works on m_state and finally places the model (UpdateModelMatrix).
- * m_model is checked only before its Update; the model calls of STATE_START, of the opening, of
+ * FLAG_OPENING is set, works on m_state and finally places the model (UpdateModelMatrix). m_model
+ * is checked only before its Update; the model calls of STATE_START, of the opening, of
  * STATE_OPENING and of RemoveLocks do not check it. */
 void SecretDoor::UpdateBody(float dt) {
     if (m_model.get() != 0) {
         m_model->Update(dt);
     }
 
-    if (m_flags.Test(0)) {
+    if (m_flags.Test(FLAG_OPENING)) {
         AudioManager::Instance()->Play(0xE019, 0, this, SE_OPTION_RENEW, 0, 2);
     }
 
@@ -134,7 +134,7 @@ void SecretDoor::UpdateBody(float dt) {
             m_model->DisableCollisionSetting(1);
             m_state = STATE_OPENING;
             m_model->RequestMotion(0);
-            m_flags.Set(0);
+            m_flags.Set(FLAG_OPENING);
         }
         break;
 
@@ -160,7 +160,7 @@ void SecretDoor::UpdateBody(float dt) {
                 m_model->DisableCollisionSetting(1);
                 m_state = STATE_OPENING;
                 m_model->RequestMotion(0);
-                m_flags.Set(0);
+                m_flags.Set(FLAG_OPENING);
 
                 /* The original reads m_owner once (0x8011B99C) and passes that value to both calls;
                  * a member read after the first call would be loaded again, because the call may
@@ -197,7 +197,7 @@ void SecretDoor::UpdateBody(float dt) {
 
     case STATE_OPENING:
         if (m_model->IsMotionEnd(0)) {
-            m_flags.Reset(0);
+            m_flags.Reset(FLAG_OPENING);
             m_state = STATE_OPEN;
         }
         break;

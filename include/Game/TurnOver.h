@@ -33,16 +33,42 @@ CHECK_SIZEOF(TurnOverParams, 0x8);
  * in the resource key that the constructor passes with it to ResourceManager::GetData and
  * CreateGadgetModelInfo (the common or the stage's gadget file). The gadget shows the model entry
  * that the parameter "model" selects and keeps a LineTarget on the segment between the model's
- * frames 1000 and 1001. In STATE_IDLE, a ReadyCommand requests motion 1 of the entry
+ * frames 1000 and 1001. In STATE_IDLE, a ReadyCommand requests MOTION_ON of the entry
  * (GadgetModelInfo::RequestMotion) and enters STATE_LIFTING. In STATE_LIFTING, a UseCommand records
- * its user, requests motion 2 and enters STATE_TURNING, and a CancelCommand clears the user,
- * requests motion 3 and enters STATE_CANCELLING, which returns to STATE_IDLE. After STATE_TURNING
+ * its user, requests MOTION_UP and enters STATE_TURNING, and a CancelCommand clears the user,
+ * requests MOTION_OFF and enters STATE_CANCELLING, which returns to STATE_IDLE. After STATE_TURNING
  * the gadget waits in STATE_WAITING and STATE_FINISHING and then finishes (see UpdateBody).
  * ScoreCommands go on to the recorded user (see OnCommand). Behaviour inferred; method, member and
  * state names are not original, and the parameters' pointer, reference and const spellings are
  * inferred. */
 class TurnOverTask : public Gadget {
   public:
+    /* The values of m_state (names inferred from the commands and motions that lead to them). */
+    enum State {
+        STATE_RESET = 0,
+        STATE_IDLE = 1,
+        STATE_LIFTING = 2,
+        STATE_CANCELLING = 3,
+        STATE_TURNING = 4,
+        STATE_WAITING = 5,
+        STATE_FINISHING = 6
+    };
+
+    /* The bits of m_soundFlags (name inferred). Nothing uses bit 0. */
+    enum SoundFlag {
+        /* STATE_LIFTING has made its lift-up sound request, whether or not the lookup found a
+         * sound; an accepted ReadyCommand clears it. */
+        SOUND_FLAG_LIFTUP_REQUESTED = 1
+    };
+
+    /* The numbers of the motions of a model entry, named after the endings of their names in
+     * TANK.MTP and in most of the turn-over models' files: "_on", "_up" and "_off". In three of the
+     * files they end in "_up", "_flp" and "_dwn". */
+    enum Motion { MOTION_ON = 1, MOTION_UP = 2, MOTION_OFF = 3 };
+
+    /* What PlaySound plays, named after the suffixes in its code: "_liftup" and "_cancel". */
+    enum Sound { SOUND_LIFTUP = 0, SOUND_CANCEL = 1 };
+
     /* modelKey goes to ResourceManager::GetData and CreateGadgetModelInfo together with fileName:
      * the common gadget file for "TANK", the stage's for "TURNOVER". After building the probe
      * (CreateProbe), the constructor passes -1 to the probe's UnkSlot2 when m_charCollision is not
@@ -56,13 +82,13 @@ class TurnOverTask : public Gadget {
      *   and hands it to the model's parts (AddPartToParticleCtrl); passes 4 to its PlayRefExternal
      *   when there is one; enters STATE_IDLE.
      * - STATE_IDLE: nothing (it waits for a ReadyCommand).
-     * - STATE_LIFTING: while bit 1 of m_soundFlags is clear, counts m_timer down by dt and, once it
-     *   is <= 0, requests the lift-up sound (PlaySound(0)) and sets the bit, also when there is no
+     * - STATE_LIFTING: while SOUND_FLAG_LIFTUP_REQUESTED is clear, counts m_timer down by dt and,
+     *   once it is <= 0, passes SOUND_LIFTUP to PlaySound and sets the bit, also when there is no
      *   such sound.
      * - STATE_CANCELLING: once the model's IsMotionEnd reports true for the entry, enters
      *   STATE_IDLE, passes 1 to the particle control's Play when there is one, passes 5 and the
-     *   character info's position to fn_80169B80 and requests the cancel sound (PlaySound(1), whose
-     *   lookup can fail as well).
+     *   character info's position to fn_80169B80 and SOUND_CANCEL to PlaySound, whose lookup can
+     *   fail as well.
      * - STATE_TURNING: when m_motion has expired, enters STATE_WAITING, passes -1 to the probe's
      *   UnkSlot2 when m_charCollision is not null and passes 8, 2.0 and the character info's
      *   position to fn_80169AEC. Otherwise, when stMtnControlWorkFlag(motion, 0, 3,
@@ -104,8 +130,8 @@ class TurnOverTask : public Gadget {
     void UpdateLineTarget();
     /* The character info's command handler (name inferred; see the class comment). Each accepted
      * ReadyCommand, UseCommand or CancelCommand calls UpdatePositions after it requests the motion.
-     * - ReadyCommand, only in STATE_IDLE: sets m_timer to 0.2, clears bit 1 of m_soundFlags and
-     *   passes 1 to the particle control's Play when there is one.
+     * - ReadyCommand, only in STATE_IDLE: sets m_timer to 0.2, clears SOUND_FLAG_LIFTUP_REQUESTED
+     *   and passes 1 to the particle control's Play when there is one.
      * - UseCommand, only in STATE_LIFTING: sets m_timer to 2, keeps the motion control of the entry
      *   (GadgetModelInfo::GetMotionPlayWork) in m_motion, passes 2 to the particle control's Play
      *   when there is one and -1 to the probe's UnkSlot1 when m_charCollision is not null.
@@ -128,20 +154,9 @@ class TurnOverTask : public Gadget {
     void CreateProbe();
     /* Releases m_charCollision (name inferred). */
     void ReleaseProbe();
-    /* Plays the sound with the name of the model and "_liftup" (sound 0) or "_cancel" (sound 1)
-     * behind it, when there is one; other values do nothing (name inferred). */
-    void PlaySound(int sound);
-
-    /* The values of m_state (names inferred from the commands and motions that lead to them). */
-    enum State {
-        STATE_RESET = 0,
-        STATE_IDLE = 1,
-        STATE_LIFTING = 2,
-        STATE_CANCELLING = 3,
-        STATE_TURNING = 4,
-        STATE_WAITING = 5,
-        STATE_FINISHING = 6
-    };
+    /* Plays the sound with the name of the model and the suffix that sound selects behind it, when
+     * there is one (name inferred). */
+    void PlaySound(Sound sound);
 
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
@@ -153,7 +168,7 @@ class TurnOverTask : public Gadget {
     /* The user of the last accepted UseCommand; an accepted CancelCommand clears it; resets do not
      * touch it. */
     /* 0x60 */ boost::weak_ptr<CharInfo> m_user;
-    /* 0x68 */ s32 m_state;
+    /* 0x68 */ State m_state;
     /* The model's frames with the ids 1000 and 1001 (null when not found), searched by the
      * constructor and by a reset that changes the model entry; nothing checks them for null. */
     /* 0x6C */ RwFrame *m_frame1000;
@@ -166,9 +181,8 @@ class TurnOverTask : public Gadget {
     /* 0x78 */ s32 m_modelIndex; /* the entry identifier passed to the model lookups */
     /* 0x7C */ TurnOverParams m_params;
     /* 0x84 */ GadgetBuilder::GadgetData *m_gadgetData; /* the data of the model's file */
-    /* Bit 1: set once STATE_LIFTING has made its lift-up sound request (whether or not the lookup
-     * found a sound); an accepted ReadyCommand clears it. The constructor starts it clear;
-     * ReadOwner and ResetFromOwner do not touch it. */
+    /* SoundFlag bits. The constructor starts them clear; ReadOwner and ResetFromOwner do not touch
+     * them. */
     /* 0x88 */ BitSet32 m_soundFlags;
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */

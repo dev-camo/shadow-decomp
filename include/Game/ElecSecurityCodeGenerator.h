@@ -28,6 +28,12 @@ CHECK_SIZEOF(ElecSecurityCodeGeneratorParams, 0x8);
  * inferred)" are not original. */
 class ElecSecurityCodeGenerator : public Gadget {
   public:
+    /* The values of m_state (names inferred). */
+    enum State {
+        STATE_WAITING = 0, /* for a character info in range */
+        STATE_ACTIVE = 1   /* updates the codes */
+    };
+
     ElecSecurityCodeGenerator(Task *parent, SetAdapter *owner);
     virtual ~ElecSecurityCodeGenerator();
     virtual void UpdateBody(float dt);
@@ -50,17 +56,15 @@ class ElecSecurityCodeGenerator : public Gadget {
     static const char *s_name;
 
     /* 0x30 */ std::list<ElecSecurityCode *> m_codes;
-    /* Assigned by ElecSecurityCode's update (fn_80156C78); when set, the generator passes it to
-     * AddScore with SCORE_ELEC_GUN_SECURITY or SCORE_ELEC_EGG_SECURITY as it finishes. */
+    /* Assigned by ElecSecurityCode::Update; when set, the generator passes it to AddScore with
+     * SCORE_ELEC_GUN_SECURITY or SCORE_ELEC_EGG_SECURITY as it finishes. */
     /* 0x3C */ boost::shared_ptr<CharInfo> field_0x3C;
     /* 0x44 */ ElecSecurityCodeGeneratorParams m_params;
     /* 0x4C */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x54 */ GadgetModelInfo *m_model; /* created by the debug display only */
     /* 0x58 */ u8 m_comId;               /* the owner's com id (SetAdapter::GetComId) */
     /* 0x5C */ s32 m_loadedType;         /* the type the model was set up with */
-    /* The state (inferred from the update): 0 waiting for a character info in range, 1 updating
-     * the codes. */
-    /* 0x60 */ s32 m_state;
+    /* 0x60 */ s32 m_state;              /* State */
     /* Unclassified storage in the original 0x68-byte allocation; no accesses are identified. */
     /* 0x64 */ u8 field_0x64[4];
 };

@@ -117,11 +117,11 @@ void TurnOverTask::UpdateBody(float dt) {
         m_state = STATE_IDLE;
         break;
     case STATE_LIFTING:
-        if (!m_soundFlags.Test(1)) {
+        if (!m_soundFlags.Test(SOUND_FLAG_LIFTUP_REQUESTED)) {
             m_timer -= dt;
             if (m_timer <= 0.0f) {
-                PlaySound(0);
-                m_soundFlags.Set(1);
+                PlaySound(SOUND_LIFTUP);
+                m_soundFlags.Set(SOUND_FLAG_LIFTUP_REQUESTED);
             }
         }
         break;
@@ -134,7 +134,7 @@ void TurnOverTask::UpdateBody(float dt) {
             }
 
             fn_80169B80(5, &m_charInfo->m_position);
-            PlaySound(1);
+            PlaySound(SOUND_CANCEL);
         }
         break;
     case STATE_TURNING:
@@ -306,8 +306,8 @@ void TurnOverTask::OnCommand(CharCommand &command) {
         if (m_state == STATE_IDLE) {
             m_state = STATE_LIFTING;
             m_timer = 0.2f;
-            m_soundFlags.Reset(1);
-            m_model->RequestMotion(m_modelIndex, 1);
+            m_soundFlags.Reset(SOUND_FLAG_LIFTUP_REQUESTED);
+            m_model->RequestMotion(m_modelIndex, MOTION_ON);
             UpdatePositions();
 
             if (m_particleCtrl.get() != 0) {
@@ -320,7 +320,7 @@ void TurnOverTask::OnCommand(CharCommand &command) {
             m_user = static_cast<UseCommand &>(command).m_user;
             m_state = STATE_TURNING;
             m_timer = 2.0f;
-            m_model->RequestMotion(m_modelIndex, 2);
+            m_model->RequestMotion(m_modelIndex, MOTION_UP);
             UpdatePositions();
             m_motion = m_model->GetMotionPlayWork(m_modelIndex);
 
@@ -337,7 +337,7 @@ void TurnOverTask::OnCommand(CharCommand &command) {
         if (m_state == STATE_LIFTING) {
             m_user.reset();
             m_state = STATE_CANCELLING;
-            m_model->RequestMotion(m_modelIndex, 3);
+            m_model->RequestMotion(m_modelIndex, MOTION_OFF);
             UpdatePositions();
         }
         break;
@@ -397,9 +397,9 @@ void TurnOverTask::ReleaseProbe() {
     m_charCollision.reset();
 }
 
-void TurnOverTask::PlaySound(int sound) {
+void TurnOverTask::PlaySound(Sound sound) {
     switch (sound) {
-    case 0: {
+    case SOUND_LIFTUP: {
         const char *modelName = m_model->GetModelName();
         char name[64];
 
@@ -411,7 +411,7 @@ void TurnOverTask::PlaySound(int sound) {
         }
         break;
     }
-    case 1: {
+    case SOUND_CANCEL: {
         const char *modelName = m_model->GetModelName();
         char name[64];
 

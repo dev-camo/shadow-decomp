@@ -21,7 +21,7 @@ namespace Door {
  * file ends in "_negative" or "_close") and the entry 1000 above it (m_motionModel; "_active" or
  * "_open"), which plays the opening and closing motions. Only one of them is shown at a time
  * (ShowModels). Its parameters have the names, order and layout of the DOOR gadget's, so it uses
- * SetDoorParams. A key door (TYPE_KEY) waits until the switch of its com id is on (SwitchManager)
+ * SetDoorParams and its Type. A key door waits until the switch of its com id is on (SwitchManager)
  * and then opens for good; a normal door (TYPE_NORMAL) starts opening in an update in which a
  * player is in its box probe (see OnCollision; FLAG_TOUCHED in m_flags), and once it is open, it
  * starts closing in the first update without one. Member names, method names and the method
@@ -29,9 +29,6 @@ namespace Door {
  * OnCollision's type, which the RTTI of its boost::bind callback gives. */
 class SetBaseDoor : public Gadget {
   public:
-    /* Parameter "type" values (names from s_typeLabels: "type : normal", "type : key"). */
-    enum Type { TYPE_NORMAL = 0, TYPE_KEY = 1, TYPE_COUNT = 2 };
-
     /* State values (names inferred from UpdateBody and ReadOwner). */
     enum State {
         STATE_START = 0,
@@ -53,6 +50,10 @@ class SetBaseDoor : public Gadget {
         FLAG_MOVING = 1
     };
 
+    /* The numbers of the motions of m_motionModel's entries. Their names in the .MTP files end in
+     * "_op" or "_o" and in "_cl" or "_c". */
+    enum Motion { MOTION_OPEN = 1, MOTION_CLOSE = 2 };
+
     /* Reads the owner's parameters (SetAdapter::GetParams copies them only when the owner's block
      * is 0x20 bytes), creates the character info, loads the models and shows m_model, creates the
      * box probe and wraps it in m_charCollision, whose collision callback is OnCollision, and then
@@ -71,15 +72,15 @@ class SetBaseDoor : public Gadget {
      *   m_particleCtrl's PlayRefExternal when it exists; when m_motionModel is not null, does the
      *   same with m_motionParticleCtrl (without the PlayRefExternal call).
      * - STATE_LOCKED: when the switch of m_comId is on, enters STATE_UNLOCKED and shows
-     *   m_motionModel, requests its motion 1, passes -1 to m_motionParticleCtrl's Play and calls
+     *   m_motionModel, requests MOTION_OPEN, passes -1 to m_motionParticleCtrl's Play and calls
      *   m_particleCtrl's Hide (each only when that object exists) and plays SE_Z8060_DOORUNLOCKED.
      *   STATE_UNLOCKED has no step.
-     * - STATE_CLOSED: when FLAG_TOUCHED is set, shows m_motionModel, requests its motion 1, makes
+     * - STATE_CLOSED: when FLAG_TOUCHED is set, shows m_motionModel, requests MOTION_OPEN, makes
      *   the same two particle control calls as STATE_LOCKED, enters STATE_OPENING and sets
      *   FLAG_MOVING.
      * - STATE_OPENING: when m_motionModel's motion has ended (GadgetModelInfo::IsMotionEnd), enters
      *   STATE_OPEN, clears FLAG_MOVING and plays SE_Z8071_METALDOOR2.
-     * - STATE_OPEN: when FLAG_TOUCHED is clear, requests m_motionModel's motion 2 (when the model
+     * - STATE_OPEN: when FLAG_TOUCHED is clear, requests MOTION_CLOSE of m_motionModel (when it
      *   exists), enters STATE_CLOSING and sets FLAG_MOVING.
      * - STATE_CLOSING: when m_motionModel's motion has ended, enters STATE_CLOSED, shows m_model,
      *   sets the start frame of m_model's motion to -1 when that motion is alive and locks, calls

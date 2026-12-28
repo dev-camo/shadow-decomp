@@ -12,12 +12,6 @@
 
 namespace SecretDoor {
 
-/* The values of m_state (names inferred from what UpdateBody does in each state): STATE_START is
- * set by ReadOwner, and the next update looks up the character; STATE_UNLOCK makes one removal
- * attempt (RemoveLocks with a count of 1) each time the timer runs out while m_pendingLocks is above
- * 0; STATE_OPENING waits for the end of the model's motion 0. */
-enum { STATE_START = 0, STATE_WAIT_KEYS = 1, STATE_UNLOCK = 2, STATE_OPENING = 3, STATE_OPEN = 4 };
-
 /* The number of keys (name inferred): the size of fn_8011BE9C's table, the most lock parts that
  * STATE_START removes when the owner has SetAdapter::FLAG_TYPE_SPECIFIC, and the handled count at
  * which the door opens. */
@@ -33,6 +27,24 @@ static const int KEY_COUNT = 5;
  * it opens (see UpdateBody). Behaviour inferred; method, member and constant names are inferred. */
 class SecretDoor : public Gadget {
   public:
+    /* The values of m_state (names inferred from what UpdateBody does in each state). */
+    enum State {
+        STATE_START = 0, /* set by ReadOwner; the next update looks up the character */
+        STATE_WAIT_KEYS = 1,
+        /* Makes one removal attempt (RemoveLocks with a count of 1) each time the timer runs out
+         * while m_pendingLocks is above 0. */
+        STATE_UNLOCK = 2,
+        STATE_OPENING = 3, /* until the end of the model's motion 0 */
+        STATE_OPEN = 4
+    };
+
+    /* The bits of m_flags (name inferred). */
+    enum Flag {
+        /* Set with STATE_OPENING and cleared once the model's motion has ended; while it is set,
+         * every update plays sound 0xE019. */
+        FLAG_OPENING = 0
+    };
+
     SecretDoor(Task *parent, SetAdapter *owner);
     virtual ~SecretDoor();
     virtual void UpdateBody(float dt);
@@ -62,16 +74,14 @@ class SecretDoor : public Gadget {
     /* The character info that PlayerManager::GetPlayer returns for g_player1Id, looked up on each
      * update in STATE_START. */
     /* 0x40 */ boost::weak_ptr<CharInfo> m_character;
-    /* 0x48 */ s32 m_state;    /* STATE_ values */
+    /* 0x48 */ State m_state;
     /* 0x4C */ float m_timer;  /* the time left until the next removal attempt (STATE_UNLOCK) */
     /* 0x50 */ s32 m_keyCount; /* the result of fn_8011BE9C already handled */
     /* The removal attempts still to make in STATE_UNLOCK; each attempt lowers it, whether or not
      * a clump was removed. */
     /* 0x54 */ s32 m_pendingLocks;
     /* 0x58 */ u8 m_comId; /* the owner's com id (SetAdapter::GetComId); nothing here reads it */
-    /* Bit 0 is set when the door starts to open (STATE_OPENING) and cleared in STATE_OPENING once
-     * the model's motion has ended; while it is set, every update plays sound 0xE019. The
-     * constructor clears every bit and ReadOwner does not touch them. */
+    /* Flag bits. The constructor clears them and ReadOwner does not touch them. */
     /* 0x5C */ BitSet32 m_flags;
 };
 CHECK_SIZEOF(SecretDoor, 0x60);
