@@ -141,7 +141,7 @@ u32 UnkCameraSources_801C9200::GetFlags() const {
         return m_externalFlags;
     }
     if (m_state == 1) {
-        return m_data->GetEntryFlags();
+        return m_data->GetRequestFlags();
     }
     return m_defaultFlags;
 }

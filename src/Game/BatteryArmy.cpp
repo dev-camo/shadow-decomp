@@ -283,7 +283,7 @@ void BatteryArmy::fn_801B62C4(const boost::weak_ptr<CharInfo> &character) {
     TVehicleBase::fn_801B62C4(character);
 
     m_camera = CreateCameraModeUser(0, 0);
-    m_camera->m_callback =
+    m_camera->m_updateCallback =
         CameraUpdateCallback(boost::bind(&BatteryArmy::OnCameraUpdate, this, _1));
     m_cameraRequest = fn_801CED24(m_camera, 0, 0, 0, 0, 0, 0);
 

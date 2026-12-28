@@ -210,18 +210,18 @@ class BossCtrlUnit_PlayCameraMotion : public BossCtrlUnit {
     virtual bool Update(float arg);
 
     /* Sets m_phase to 3, finds the camera motion motionId in the boss resources (key
-     * RESOURCE_BOSS), starts at its start time, creates a CameraModeUser whose switch callback at
-     * 0xAC and update callback call OnSwitch and OnUpdate, and requests a camera with that mode
-     * (name inferred). Neither constructor initializes m_motion or m_time: in matching builds, when
-     * the resource has no data, both keep whatever the allocation held, and Update and ApplyMotion
-     * read them (other builds clear them; see Init). The callbacks keep this, so the mode must not
+     * RESOURCE_BOSS), starts at its start time, creates a CameraModeUser whose switch-on callback
+     * and update callback call OnSwitchOn and OnUpdate, and requests a camera with that mode (name
+     * inferred). Neither constructor initializes m_motion or m_time: in matching builds, when the
+     * resource has no data, both keep whatever the allocation held, and Update and ApplyMotion read
+     * them (other builds clear them; see Init). The callbacks keep this, so the mode must not
      * outlive the unit; the destructor only withdraws the request. */
     void Init(int motionId, float arg4, float arg5);
     /* Applies the motion at m_time, transformed by m_matrix, to the camera mode when there is a
      * motion (fn_8000FBFC; name inferred). */
     void ApplyMotion();
     /* The camera mode's callbacks: both apply the motion (names inferred). */
-    void OnSwitch(SonicteamUSA::System::Camera::CameraModeUser::SwitchEventArgs &args);
+    void OnSwitchOn(SonicteamUSA::System::Camera::CameraModeUser::SwitchEventArgs &args);
     void OnUpdate(SonicteamUSA::System::Camera::CameraModeUser::UpdateEventArgs &args);
 
     /* 0x0C */ float m_time;

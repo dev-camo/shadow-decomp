@@ -72,9 +72,8 @@ class UnkCameraSources_801C9200 {
      * are destroyed. It does not free the copy at m_externalParams. */
     ~UnkCameraSources_801C9200();
 
-    /* 0x801C8CC4 (name inferred): the flags of the active source; for a set-data entry, 0x1, 0x4
-     * and 0x8 for SET_CAMERA_BIT_RESET_START, SET_CAMERA_BIT_NO_COLLI and
-     * SET_CAMERA_BIT_NO_LOOK_COLLI of the entry. */
+    /* 0x801C8CC4 (name inferred): the flags that the active source has for a request
+     * (CameraRequest::Flag). */
     u32 GetFlags() const;
     /* 0x801C8D64 (name inferred): the parameter block of the active source; for a set-data entry,
      * the entry's m_cameraParams. */

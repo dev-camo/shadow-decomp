@@ -42,8 +42,8 @@ bool CameraManagerUnit::HasRequest() {
 }
 
 /* While the tasks are paused, a current request whose priority is from 0 to 0x400 stops the update.
- * Otherwise the current request's mode is updated, then the mode of every other live request
- * flagged 2. The unit's view becomes the adjuster's result (or the mode's view without an
+ * Otherwise the current request's mode is updated, then the mode of every other live request with
+ * FLAG_KEEP_RUNNING. The unit's view becomes the adjuster's result (or the mode's view without an
  * adjuster), shaken while a shake is active, and the two matrices are rebuilt from it. When the
  * current request has expired, only the snapshot is renewed. The current request's mode and the
  * target information must be live. */
@@ -61,12 +61,12 @@ void CameraManagerUnit::Update(float dt) {
 
         boost::shared_ptr<CameraMode> mode = current->m_mode;
         CameraView view;
-        mode->fn_8000E928(current.get(), dt);
+        mode->Update(current.get(), dt);
         for (it++; it != m_requests.end(); it++) {
             boost::shared_ptr<CameraRequest> other = it->lock();
-            if (other && (other->field_0x14 & 2)) {
+            if (other && (other->m_flags & CameraRequest::FLAG_KEEP_RUNNING)) {
                 boost::shared_ptr<CameraMode> otherMode = other->m_mode;
-                otherMode->UnkSlot1(other.get(), dt);
+                otherMode->OnUpdate(other.get(), dt);
             }
         }
 
@@ -117,15 +117,15 @@ void CameraManagerUnit::RemoveExpiredMode() {
     }
 }
 
-/* Inserts request before the first request for which fn_8000EC28 holds. A request that becomes the
- * first one ends the previous first request (unless that one is flagged 2), is started and has its
- * adjuster set to the unit's view; any other request flagged 2 is started as well (behaviour
- * from its body; the meaning of the flag is inferred). request must be live and hold a live mode,
- * and every listed request must still be live. */
+/* Of several requests with the same priority the newest one stands first. A new current request
+ * switches the mode of the one before off (unless that one keeps running) and its own mode on, and
+ * its adjuster starts from the unit's view. Any other request switches its mode on only when it
+ * keeps running. request must be live and hold a live mode, and every listed request must still be
+ * live. */
 void CameraManagerUnit::AddRequest(boost::shared_ptr<CameraRequest> request) {
     std::list<boost::weak_ptr<CameraRequest> >::iterator it;
     for (it = m_requests.begin(); it != m_requests.end(); it++) {
-        if (fn_8000EC28(request.get(), it->lock().get())) {
+        if (HasPriorityOver(request.get(), it->lock().get())) {
             break;
         }
     }
@@ -133,25 +133,23 @@ void CameraManagerUnit::AddRequest(boost::shared_ptr<CameraRequest> request) {
     if (it == m_requests.begin()) {
         if (!m_requests.empty()) {
             boost::shared_ptr<CameraRequest> current = m_requests.front().lock();
-            if (!(current->field_0x14 & 2)) {
-                current->m_mode->fn_8000E88C(current.get());
+            if (!(current->m_flags & CameraRequest::FLAG_KEEP_RUNNING)) {
+                current->m_mode->SwitchOff(current.get());
             }
         }
-        request->m_mode->fn_8000E8D8(request.get());
+        request->m_mode->SwitchOn(request.get());
         if (request->m_adjust != NULL) {
             request->m_adjust->Start(&m_view, request->m_mode.get());
         }
-    } else if (request->field_0x14 & 2) {
-        request->m_mode->fn_8000E8D8(request.get());
+    } else if (request->m_flags & CameraRequest::FLAG_KEEP_RUNNING) {
+        request->m_mode->SwitchOn(request.get());
     }
     m_requests.insert(it, boost::weak_ptr<CameraRequest>(request));
 }
 
-/* Removes request, whose last shared pointer is being released, from the unit's requests. When it
- * was the first (current) request, the mode is told it ended and the next request, if any, is
- * started and adjusted to the unit's view; any other started request (flag 2) also tells its
- * mode (behaviour from its body; the meaning of the flag is inferred). request must be live and
- * hold a live mode. */
+/* The request that is being deleted is the expired one. When it was the current one, the next
+ * request becomes the current one: its mode is switched on (unless it kept running), and its
+ * adjuster starts from the unit's view. request must be live and hold a live mode. */
 void CameraManagerUnit::RemoveRequest(CameraRequest *request) {
     std::list<boost::weak_ptr<CameraRequest> >::iterator it;
     for (it = m_requests.begin(); it != m_requests.end(); it++) {
@@ -161,20 +159,20 @@ void CameraManagerUnit::RemoveRequest(CameraRequest *request) {
     }
 
     if (it == m_requests.begin()) {
-        request->m_mode->fn_8000E88C(request);
+        request->m_mode->SwitchOff(request);
         if (m_requests.size() > 1) {
             std::list<boost::weak_ptr<CameraRequest> >::iterator next = m_requests.begin();
             next++;
             boost::shared_ptr<CameraRequest> nextRequest = next->lock();
-            if (!(nextRequest->field_0x14 & 2)) {
-                nextRequest->m_mode->fn_8000E8D8(nextRequest.get());
+            if (!(nextRequest->m_flags & CameraRequest::FLAG_KEEP_RUNNING)) {
+                nextRequest->m_mode->SwitchOn(nextRequest.get());
             }
             if (nextRequest->m_adjust != NULL) {
                 nextRequest->m_adjust->Start(&m_view, nextRequest->m_mode.get());
             }
         }
-    } else if (it != m_requests.end() && (request->field_0x14 & 2)) {
-        request->m_mode->fn_8000E88C(request);
+    } else if (it != m_requests.end() && (request->m_flags & CameraRequest::FLAG_KEEP_RUNNING)) {
+        request->m_mode->SwitchOff(request);
     }
     m_requests.erase(it);
 }
@@ -197,14 +195,14 @@ CameraManagerUnit::~CameraManagerUnit() {
 /* Deletes a mode whose last shared pointer was released, after its unit has dropped it. mode must
  * not be null, although CreateCameraMode would pass on the null pointer of a failed allocation. */
 static void DeleteCameraMode(CameraMode *mode) {
-    CameraManager::Instance()->GetUnit(mode->field_0xA0)->RemoveExpiredMode();
+    CameraManager::Instance()->GetUnit(mode->m_unitIndex)->RemoveExpiredMode();
     delete mode;
 }
 
 /* Deletes a request whose last shared pointer was released, after its mode's unit has removed it.
  * request and its mode must be live. */
 static void DeleteCameraRequest(CameraRequest *request) {
-    CameraManager::Instance()->GetUnit(request->m_mode->field_0xA0)->RemoveRequest(request);
+    CameraManager::Instance()->GetUnit(request->m_mode->m_unitIndex)->RemoveRequest(request);
     delete request;
 }
 
@@ -225,7 +223,7 @@ boost::shared_ptr<CameraRequest> CreateCameraRequest(boost::shared_ptr<CameraMod
                                                      const CameraAdjustParam *params, int flags) {
     boost::shared_ptr<CameraRequest> request(
         new CameraRequest(mode, priority, adjustId, params, flags), DeleteCameraRequest);
-    CameraManager::Instance()->GetUnit(mode->field_0xA0)->AddRequest(request);
+    CameraManager::Instance()->GetUnit(mode->m_unitIndex)->AddRequest(request);
     return request;
 }
 

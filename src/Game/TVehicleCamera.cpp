@@ -24,9 +24,12 @@ namespace Vehicle {
 TVehicleCamera::TVehicleCamera(const Vector3 *position, const Angle3 *rotation,
                                const Vector3 *offset) {
     m_camera = CreateCameraModeUser(0, 0);
-    m_camera->field_0xAC = CameraSwitchCallback(boost::bind(&TVehicleCamera::OnEnter, this, _1));
-    m_camera->m_callback = CameraUpdateCallback(boost::bind(&TVehicleCamera::OnUpdate, this, _1));
-    m_camera->field_0xB8 = CameraSwitchCallback(boost::bind(&TVehicleCamera::OnLeave, this, _1));
+    m_camera->m_switchOnCallback =
+        CameraSwitchCallback(boost::bind(&TVehicleCamera::OnSwitchOn, this, _1));
+    m_camera->m_updateCallback =
+        CameraUpdateCallback(boost::bind(&TVehicleCamera::OnUpdate, this, _1));
+    m_camera->m_switchOffCallback =
+        CameraSwitchCallback(boost::bind(&TVehicleCamera::OnSwitchOff, this, _1));
     m_request = fn_801CED24(m_camera, 0, 0, 0, -1, 0, 0);
 
     m_target.m_position = position;
@@ -42,11 +45,11 @@ TVehicleCamera::~TVehicleCamera() {
     ReleaseCameraModeUser(m_camera);
 }
 
-void TVehicleCamera::OnEnter(CameraModeUser::SwitchEventArgs &args) {
+void TVehicleCamera::OnSwitchOn(CameraModeUser::SwitchEventArgs &args) {
     (void)args;
 }
 
-void TVehicleCamera::OnLeave(CameraModeUser::SwitchEventArgs &args) {
+void TVehicleCamera::OnSwitchOff(CameraModeUser::SwitchEventArgs &args) {
     (void)args;
 }
 

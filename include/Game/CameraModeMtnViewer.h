@@ -8,31 +8,24 @@ namespace SonicteamUSA {
 namespace System {
 namespace Camera {
 
-/* A camera mode that moves its two points with the values of the first element of PadManager. It
- * adds no members (Create allocates 0xAC bytes). The virtual functions are declared in the order of
- * its vtable (0x8051C40C). */
+/* SonicteamUSA::System::Camera::CameraModeMtnViewer (class name from RTTI): a camera that the
+ * player of the first pad leads freely, by its name for a viewer of motions. */
 class CameraModeMtnViewer : public CameraMode {
   public:
-    CameraModeMtnViewer(const CameraModeParam *params, int arg1) : CameraMode(params, arg1) {}
-    /* Creates a mode with new (0x80008D4C; name inferred). CameraFactory's constructor
-     * (0x8000BD6C) registers it with the id -0x3FF and the name "MtnViewer". */
-    static CameraMode *Create(const CameraModeParam *params, int arg1);
+    CameraModeMtnViewer(const CameraModeParam *params, int unitIndex)
+        : CameraMode(params, unitIndex) {}
+    /* The create function that CameraFactory registers (name inferred). */
+    static CameraMode *Create(const CameraModeParam *params, int unitIndex);
 
-    /* Returns -0x3FF. Defined in the class (inferred): the compiler emits, with the vtable, the
-     * copies of the in-class virtual functions in slot order before the file's other functions,
-     * which puts this one at 0x80008D40 before CameraMode's UnkSlot4; defined out of the class,
-     * UnkSlot4's copy comes first and this function takes its place among the file's other
-     * functions (measured). */
-    virtual int UnkSlot0() {
+    /* Defined in the class: the copy (0x80008D40) stands before that of CameraMode's OnInput. The
+     * compiler emits the inline virtual functions with the vtable, in the order of the slots
+     * (measured). */
+    virtual int GetId() {
         return -0x3FF;
     }
-    /* 0x80008E2C. */
-    virtual void UnkSlot1(CameraRequest *entry, float arg1);
-    /* 0x80008DA8. */
-    virtual void UnkSlot2(CameraRequest *entry);
-    /* Does nothing (0x80008DA4). */
-    virtual void UnkSlot3(CameraRequest *entry);
-    /* 0x80009274. */
+    virtual void OnUpdate(CameraRequest *request, float dt);
+    virtual void OnSwitchOn(CameraRequest *request);
+    virtual void OnSwitchOff(CameraRequest *request);
     virtual ~CameraModeMtnViewer();
 };
 CHECK_SIZEOF(CameraModeMtnViewer, 0xAC);

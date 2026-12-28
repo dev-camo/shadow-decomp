@@ -13,25 +13,25 @@ class CameraModeFree : public PJSCameraMode {
   public:
     /* Defined in the class (inferred): Create constructs the mode in place (0x801C18BC-0x801C18D0)
      * and the file has no out-of-line copy. */
-    CameraModeFree(const SonicteamUSA::System::Camera::CameraModeParam *params, int arg1)
-        : PJSCameraMode(params, arg1), m_moveSpeed(2.5f) {}
+    CameraModeFree(const SonicteamUSA::System::Camera::CameraModeParam *params, int unitIndex)
+        : PJSCameraMode(params, unitIndex), m_moveSpeed(2.5f) {}
     /* Creates a mode with new (0x801C188C; name inferred). PJSCameraFactory's constructor
      * registers it with the id 1 and the name "Free" (0x801D04E8). */
     static SonicteamUSA::System::Camera::CameraMode *
-    Create(const SonicteamUSA::System::Camera::CameraModeParam *params, int arg1);
+    Create(const SonicteamUSA::System::Camera::CameraModeParam *params, int unitIndex);
 
     /* Returns 1, the id of this mode in PJSCameraFactory (0x801C1884). */
-    virtual int UnkSlot0();
+    virtual int GetId();
     /* 0x801C1A68. */
-    virtual void UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *entry, float arg1);
+    virtual void OnUpdate(SonicteamUSA::System::Camera::CameraRequest *request, float dt);
     /* 0x801C1998. */
-    virtual void UnkSlot2(SonicteamUSA::System::Camera::CameraRequest *entry);
+    virtual void OnSwitchOn(SonicteamUSA::System::Camera::CameraRequest *request);
     /* 0x801C18EC. */
-    virtual void UnkSlot3(SonicteamUSA::System::Camera::CameraRequest *entry);
+    virtual void OnSwitchOff(SonicteamUSA::System::Camera::CameraRequest *request);
     /* 0x801C1D40. */
     virtual ~CameraModeFree();
 
-    /* The factor of UnkSlot1's movement (2.5 after construction). The E3 2005 prototype (G9SJ8P)
+    /* The factor of OnUpdate's movement (2.5 after construction). The E3 2005 prototype (G9SJ8P)
      * displays it as "Move Speed" (0x80219CB0; name inferred from this label). */
     /* 0xAC */ float m_moveSpeed;
 };

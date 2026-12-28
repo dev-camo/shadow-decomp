@@ -148,11 +148,11 @@ LamborghiniImpl::LamborghiniImpl(const boost::weak_ptr<CharInfo> &first,
                                  const boost::weak_ptr<CharInfo> &second)
     : m_first(first), m_second(second) {
     m_cameraMode = CreateCameraModeUser(0, 0);
-    m_cameraMode->field_0xAC =
+    m_cameraMode->m_switchOnCallback =
         CameraSwitchCallback(boost::bind(&LamborghiniImpl::OnSwitchOn, this, _1));
-    m_cameraMode->m_callback =
+    m_cameraMode->m_updateCallback =
         CameraUpdateCallback(boost::bind(&LamborghiniImpl::OnCameraUpdate, this, _1));
-    m_cameraMode->field_0xB8 =
+    m_cameraMode->m_switchOffCallback =
         CameraSwitchCallback(boost::bind(&LamborghiniImpl::OnSwitchOff, this, _1));
 
     m_firstOffset.Clear();

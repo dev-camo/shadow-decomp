@@ -7,26 +7,20 @@ namespace SonicteamUSA {
 namespace System {
 namespace Camera {
 
-/* SonicteamUSA::System::Camera::CameraModeStop (class name from RTTI): a camera mode that copies
- * the current camera points when entered and holds them unchanged on update. Adds no members
- * (Create allocates 0xAC bytes at 0x800092EC); its vtable is at 0x8051C43C. */
+/* SonicteamUSA::System::Camera::CameraModeStop (class name from RTTI): a camera that stands still.
+ * It takes over the points of unit 0's view when it is switched on, and no update changes them. */
 class CameraModeStop : public CameraMode {
   public:
-    CameraModeStop(const CameraModeParam *params, int arg1) : CameraMode(params, arg1) {}
-    /* Returns -0x400 (0x800092CC). */
-    virtual int UnkSlot0();
-    /* Does nothing (0x800095B4). */
-    virtual void UnkSlot1(CameraRequest *entry, float arg1);
-    /* Copies the points and the roll of the camera manager's first view into m_view
-     * (0x80009330). */
-    virtual void UnkSlot2(CameraRequest *entry);
-    /* Does nothing (0x8000932C). */
-    virtual void UnkSlot3(CameraRequest *entry);
+    CameraModeStop(const CameraModeParam *params, int unitIndex) : CameraMode(params, unitIndex) {}
+
+    virtual int GetId();
+    virtual void OnUpdate(CameraRequest *request, float dt);
+    virtual void OnSwitchOn(CameraRequest *request);
+    virtual void OnSwitchOff(CameraRequest *request);
     virtual ~CameraModeStop();
 
-    /* Creates a mode with new (0x800092D4; name inferred). CameraFactory's constructor
-     * (0x8000BD6C) registers it with the id -0x400 and the name "Stop". */
-    static CameraMode *Create(const CameraModeParam *params, int arg1);
+    /* The create function that CameraFactory registers (name inferred). */
+    static CameraMode *Create(const CameraModeParam *params, int unitIndex);
 };
 CHECK_SIZEOF(CameraModeStop, 0xAC);
 

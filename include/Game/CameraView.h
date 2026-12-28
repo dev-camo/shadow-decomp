@@ -43,7 +43,7 @@ extern Vector3 g_defaultUp;
  * Matching workaround: SetEye and SetRoll are inferred inline functions, of which no copy is known.
  * CameraMode's SetRoll (USA 0x8000DAB0) is a single store and nevertheless stays a call, so it
  * contains a call that could be expanded as well. SetEye is inferred as the counterpart of SetLook
- * from CameraModeMtnViewer's UnkSlot2, which sets one point after the other. For the new eye it
+ * from CameraModeMtnViewer's OnSwitchOn, which sets one point after the other. For the new eye it
  * calls the vector's constructor (0x80008DD0), as this compiler does in the arguments of an inline
  * call that is a whole statement. A call of GetLook would stay there as well, so the inline
  * function takes the look point from the view itself. Revisit if a build with a copy turns up. */

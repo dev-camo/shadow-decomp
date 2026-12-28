@@ -9,7 +9,7 @@ namespace SonicteamUSA {
 namespace System {
 namespace Camera {
 class CameraMode;
-struct CameraRequest;
+class CameraRequest;
 } // namespace Camera
 } // namespace System
 } // namespace SonicteamUSA

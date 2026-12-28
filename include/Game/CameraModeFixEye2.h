@@ -35,19 +35,19 @@ CHECK_SIZEOF(UnkFixEye2Segment_801C0F90, 0x1C);
 class CameraModeFixEye2 : public PJSCameraMode {
   public:
     /* 0x801C0E90. */
-    CameraModeFixEye2(const SonicteamUSA::System::Camera::CameraModeParam *params, int arg1);
+    CameraModeFixEye2(const SonicteamUSA::System::Camera::CameraModeParam *params, int unitIndex);
     /* Creates a mode with new (0x801C0CA4; name inferred). PJSCameraFactory's constructor
      * registers it with the id 12 (0x801D05FC). */
     static SonicteamUSA::System::Camera::CameraMode *
-    Create(const SonicteamUSA::System::Camera::CameraModeParam *params, int arg1);
+    Create(const SonicteamUSA::System::Camera::CameraModeParam *params, int unitIndex);
 
     /* Returns 12, the id of this mode in PJSCameraFactory (0x801C0C9C). */
-    virtual int UnkSlot0();
+    virtual int GetId();
     /* 0x801C0CFC. */
-    virtual void UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *entry, float arg1);
+    virtual void OnUpdate(SonicteamUSA::System::Camera::CameraRequest *request, float dt);
     /* Do nothing (0x801C0CF8, 0x801C0CF4). */
-    virtual void UnkSlot2(SonicteamUSA::System::Camera::CameraRequest *entry);
-    virtual void UnkSlot3(SonicteamUSA::System::Camera::CameraRequest *entry);
+    virtual void OnSwitchOn(SonicteamUSA::System::Camera::CameraRequest *request);
+    virtual void OnSwitchOff(SonicteamUSA::System::Camera::CameraRequest *request);
     /* 0x801C0DB4. */
     virtual ~CameraModeFixEye2();
 

@@ -3,6 +3,7 @@
 
 #include "Game/CameraAdjustParam.h"
 #include "Game/CameraModeParam.h"
+#include "Game/CameraRequest.h"
 #include "Game/CharaColliBase.h"
 #include "Game/BitSet.h"
 #include "Game/Geometry.h"
@@ -79,8 +80,7 @@ enum UnkSetCameraBit_801C7D58 {
 struct UnkSetCameraData_801C7D58 {
     ~UnkSetCameraData_801C7D58();
 
-    /* The flags that a camera entry gets from this set-data entry: 0x1, 0x4 and 0x8 for
-     * SET_CAMERA_BIT_RESET_START, SET_CAMERA_BIT_NO_COLLI and SET_CAMERA_BIT_NO_LOOK_COLLI.
+    /* The flags for a request of this camera.
      * Matching workaround: the function and its name are inferred. The GameCube, PS2 and Xbox
      * releases have only expanded copies: in the camera sources' GetFlags (USA (GUPE8P) 0x801C8CC4,
      * PS2 (SLUS-21261) 0x447648, North American Xbox 0x160840) and in the stage camera manager's
@@ -90,18 +90,20 @@ struct UnkSetCameraData_801C7D58 {
      * 0x801C8CFC, PS2 0x44764C), so the function takes a reference to it: with m_setFlag itself in
      * the three tests, GetFlags differs in 30 of its 40 words. Revisit if a copy is found or
      * written-out tests give these registers. */
-    u32 GetEntryFlags() const {
+    u32 GetRequestFlags() const {
+        using SonicteamUSA::System::Camera::CameraRequest;
+
         u32 flags = 0;
         const BitSet32 &bits = m_setFlag;
 
         if (bits.Test(SET_CAMERA_BIT_RESET_START)) {
-            flags |= 0x1;
+            flags |= CameraRequest::FLAG_RESET_START;
         }
         if (bits.Test(SET_CAMERA_BIT_NO_COLLI)) {
-            flags |= 0x4;
+            flags |= CameraRequest::FLAG_NO_COLLI;
         }
         if (bits.Test(SET_CAMERA_BIT_NO_LOOK_COLLI)) {
-            flags |= 0x8;
+            flags |= CameraRequest::FLAG_NO_LOOK_COLLI;
         }
         return flags;
     }
@@ -109,7 +111,7 @@ struct UnkSetCameraData_801C7D58 {
     /* 0x00 */ u32 field_0x0;
     /* The id under which PJSCameraFactory registers the camera mode; 0 ("Command") stands for an
      * entry that has a command instead of a camera mode. Compared as signed: with 0 at 0x801C9BA8
-     * and with a camera mode's UnkSlot0 result at 0x801CA6C8 and 0x801CA76C. */
+     * and with a camera mode's id at 0x801CA6C8 and 0x801CA76C. */
     /* 0x04 */ int m_mode;
     /* The priority of the entry. Compared as signed: with an int argument at 0x801C9E30 and with -1
      * at 0x801CA984. */

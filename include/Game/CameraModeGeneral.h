@@ -66,22 +66,24 @@ struct UnkGeneralState_801C4594 {
     void fn_801C424C();
     /* 0x801C4304. */
     void fn_801C4304();
-    /* 0x801C4344 (CameraModeGeneral::UnkSlot2 calls it): entry is read without a check (its word
-     * at 0x14), so it must be a live entry; the target in field_0x18 is copied into field_0x1C. */
-    void fn_801C4344(SonicteamUSA::System::Camera::CameraRequest *entry);
+    /* 0x801C4344 (CameraModeGeneral::OnSwitchOn calls it): request must not be null. The target in
+     * field_0x18 is copied into field_0x1C. */
+    void fn_801C4344(SonicteamUSA::System::Camera::CameraRequest *request);
 
-    /* The bodies of CameraModeGeneral's UnkSlot3 and UnkSlot4, which forward to them (inline
-     * members inferred, names after the slots). Matching workaround: the original's slots call
-     * boost::scoped_ptr's operator-> out of line (USA (GUPE8P) 0x801C1E1C, called at 0x801C1DB8
-     * and 0x801C1E34) and then have no other call, or set the flags inline; the operator is
-     * expanded when the slots reach the members directly. Revisit when the original members are
+    /* The bodies of CameraModeGeneral's OnSwitchOff and OnInput, which forward to them (inline
+     * members inferred, named like the slots). Matching workaround: the original's slots call
+     * boost::scoped_ptr's operator-> out of line (USA (GUPE8P) 0x801C1E1C, called at 0x801C1DB8 and
+     * 0x801C1E34) and then have no other call, or set the flags inline; the operator is expanded
+     * when the slots reach the members directly. Revisit when the original members are
      * identified. */
-    void UnkSlot3(SonicteamUSA::System::Camera::CameraRequest *) {}
-    void UnkSlot4(int flags) {
-        if (flags & 1) {
+    void OnSwitchOff(SonicteamUSA::System::Camera::CameraRequest *) {}
+    void OnInput(int flags) {
+        using SonicteamUSA::System::Camera::CameraMode;
+
+        if (flags & CameraMode::INPUT_FLAG_SUB_STICK) {
             field_0xE0.Set(1);
         }
-        if (flags & 2) {
+        if (flags & CameraMode::INPUT_FLAG_PARALLEL_MOVE) {
             field_0xE0.Set(5);
             if (!field_0xDC.Test(2)) {
                 field_0xE0.Set(6);
@@ -94,7 +96,7 @@ struct UnkGeneralState_801C4594 {
     /* 0x08 */ const float *field_0x8;
     /* 0x0C */ const float *field_0xC;
     /* 0x10 */ const float *field_0x10;
-    /* The index of the mode's camera unit (CameraMode's word at 0xA0). */
+    /* The index of the mode's camera unit (CameraMode::m_unitIndex). */
     /* 0x14 */ int field_0x14;
     /* The unit's target information, which the unit owns. The constructor looks it up once, and
      * fn_801C4344 and the update functions dereference it without a check or a new lookup, so it
@@ -146,21 +148,21 @@ CHECK_SIZEOF(UnkGeneralState_801C4594, 0x150);
 class CameraModeGeneral : public PJSCameraMode {
   public:
     /* 0x801C2168. */
-    CameraModeGeneral(const SonicteamUSA::System::Camera::CameraModeParam *params, int arg1);
+    CameraModeGeneral(const SonicteamUSA::System::Camera::CameraModeParam *params, int unitIndex);
     /* Creates a mode with new (0x801C200C; name inferred, as for the other modes). */
     static SonicteamUSA::System::Camera::CameraMode *
-    Create(const SonicteamUSA::System::Camera::CameraModeParam *params, int arg1);
+    Create(const SonicteamUSA::System::Camera::CameraModeParam *params, int unitIndex);
 
     /* Returns 0xA, the id of this mode in PJSCameraFactory (0x801C1D98). */
-    virtual int UnkSlot0();
+    virtual int GetId();
     /* 0x801C1E88. */
-    virtual void UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *entry, float arg1);
+    virtual void OnUpdate(SonicteamUSA::System::Camera::CameraRequest *request, float dt);
     /* 0x801C1E48. */
-    virtual void UnkSlot2(SonicteamUSA::System::Camera::CameraRequest *entry);
+    virtual void OnSwitchOn(SonicteamUSA::System::Camera::CameraRequest *request);
     /* Does nothing but take the state (0x801C1E24). */
-    virtual void UnkSlot3(SonicteamUSA::System::Camera::CameraRequest *entry);
+    virtual void OnSwitchOff(SonicteamUSA::System::Camera::CameraRequest *request);
     /* 0x801C1DA0. */
-    virtual void UnkSlot4(int flags);
+    virtual void OnInput(int flags);
     /* 0x801C205C. */
     virtual ~CameraModeGeneral();
 

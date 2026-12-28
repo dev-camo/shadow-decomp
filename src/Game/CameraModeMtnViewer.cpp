@@ -1,10 +1,10 @@
 /* SonicteamUSA::System::Camera::CameraModeMtnViewer (class name from RTTI), USA (GUPE8P)
  * 0x80008D40-0x800092CC, the first file of .text. File name inferred from the class. Definitions
  * are in reverse address order (deferred inlining emits functions last-defined first), after the
- * in-class virtual functions UnkSlot0 and CameraMode's UnkSlot4 (0x80008D48). The out-of-line
- * copies of the other inline functions follow the function that first calls them: the vector's
- * three-float constructor (0x80008E1C) after UnkSlot2, and the vector's scaling operator,
- * assignment and copy constructor after UnkSlot1. */
+ * in-class virtual functions GetId and CameraMode's OnInput (0x80008D48). The out-of-line copies of
+ * the other inline functions follow the function that first calls them: the vector's three-float
+ * constructor (0x80008E1C) after OnSwitchOn, and the vector's scaling operator, assignment and copy
+ * constructor after OnUpdate. */
 #include "Game/AngleConversion.h"
 #include "Game/CameraMode.h"
 #include "Game/Singleton.h"
@@ -66,25 +66,17 @@ namespace SonicteamUSA {
 namespace System {
 namespace Camera {
 
-/* Moves the two points with the values of element 0 of the array of the one PadManager (behaviour
- * from the body; what the element's bits and floats stand for is not established). Does nothing
- * when there is no element or when bit 0x4000 or bit 0x8000 of state.held is set. Otherwise, with
- * "offset" for the eye minus the look point:
- * - builds a matrix from the identity with three rotations in this order: about the y axis by the
- *   offset's yaw plus 2 degrees times substick.x, about the x axis by 2 degrees times substick.y,
- *   and about the y axis by minus the yaw; sets the eye to the look point plus the offset
- *   transformed by that matrix;
- * - adds to both points the vector (stick.x, 0, stick.y), transformed by the rotation about the y
- *   axis by the new offset's yaw and scaled by a 25th of the new offset's length;
- * - adds half that scale to the y of both points when bit 0x40 is set and subtracts it when bit
- *   0x80 is set;
- * - takes a factor of 1, plus 0.03 when bit 0x1000 is set, minus 0.03 when bit 0x2000 is set, and,
- *   when the offset is longer than 0.1 or the factor is above 1, sets the eye to the look point
- *   plus the offset times the factor.
- * It then stores both points in the mode. Each bit test compares the masked held word with the
- * mask, as the original does (rlwinm and cmplwi at 0x80008E70); testing the masked word alone gives
- * 216 instructions instead of 222 (measured). */
-void CameraModeMtnViewer::UnkSlot1(CameraRequest *, float) {
+/* The first pad leads the camera (the button masks are those of s_buttons in
+ * Game/ManagerImpGc.cpp):
+ * - the sub stick turns the eye around the look point;
+ * - the stick moves both points sideways and forwards, up and down (0x40 and 0x80) raise and lower
+ *   them, faster the longer the distance between the points is;
+ * - L (0x1000) moves the eye away from the look point and R (0x2000) moves it closer, down to a
+ *   distance of 0.1.
+ * Nothing happens while 0x4000 or 0x8000 of held is set, which no button of a GameCube pad does.
+ * Each test compares the masked word with the mask, as the original does (rlwinm and cmplwi at
+ * 0x80008E70); testing the masked word alone gives 216 instructions instead of 222 (measured). */
+void CameraModeMtnViewer::OnUpdate(CameraRequest *, float) {
     PadEntry *element = fn_80009208()->GetEntry(0);
 
     if (element == NULL || (element->state.held & 0x4000) == 0x4000 ||
@@ -156,17 +148,17 @@ void CameraModeMtnViewer::UnkSlot1(CameraRequest *, float) {
 /* Clears the roll and puts the eye at (0, 10, 20) and then the look point at the origin. Each new
  * point is constructed in the argument of SetEye and SetLook, where the original calls the
  * out-of-line copy of the vector's constructor (0x80008DD0, 0x80008DF4). */
-void CameraModeMtnViewer::UnkSlot2(CameraRequest *) {
+void CameraModeMtnViewer::OnSwitchOn(CameraRequest *) {
     m_view.SetRoll(0.0f);
 
     m_view.SetEye(Vector3(0.0f, 10.0f, 20.0f));
     m_view.SetLook(Vector3(0.0f, 0.0f, 0.0f));
 }
 
-void CameraModeMtnViewer::UnkSlot3(CameraRequest *) {}
+void CameraModeMtnViewer::OnSwitchOff(CameraRequest *) {}
 
-CameraMode *CameraModeMtnViewer::Create(const CameraModeParam *params, int arg1) {
-    return new CameraModeMtnViewer(params, arg1);
+CameraMode *CameraModeMtnViewer::Create(const CameraModeParam *params, int unitIndex) {
+    return new CameraModeMtnViewer(params, unitIndex);
 }
 
 } // namespace Camera

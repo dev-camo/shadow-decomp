@@ -14,12 +14,13 @@
 using PJSCamera::CameraModeFixLookChar;
 using SonicteamUSA::System::Camera::CameraMode;
 using SonicteamUSA::System::Camera::CameraModeParam;
+using SonicteamUSA::System::Camera::CameraRequest;
 
 /* Initialises m_behindOffset to 60 and m_headOffset to 0, replaces the record at 0x0 with one built
  * from the mode's copy of the parameter block, then sets m_behindOffset and m_headOffset to the
  * first two of that copy's m_float. */
-CameraModeFixLookChar::CameraModeFixLookChar(const CameraModeParam *params, int arg1)
-    : PJSCameraMode(params, arg1), m_behindOffset(60.0f), m_headOffset(0.0f),
+CameraModeFixLookChar::CameraModeFixLookChar(const CameraModeParam *params, int unitIndex)
+    : PJSCameraMode(params, unitIndex), m_behindOffset(60.0f), m_headOffset(0.0f),
       m_offset(g_zeroVector) {
     m_view = m_params.m_viewParam.GetView();
     m_behindOffset = m_params.m_float[0];
@@ -31,13 +32,13 @@ CameraModeFixLookChar::~CameraModeFixLookChar() {}
 /* Does nothing unless m_target locks to a non-null character info. Then the look point is that
  * character info's position plus m_offset rotated by its rotation (RotateVector, in its rotate
  * order), and is set with the current eye. Then, only when the character info that
- * PlayerManager::GetPlayerByUser returns for the word at 0xA0 locks to a non-null pointer: the
- * target point is that character info's position with m_headOffset added to its y; the eye is the
- * target point moved m_behindOffset further along the direction from the look point to the target
- * point (the scale divides by the distance between them with no check for 0), and is set with the
- * look point; and the collision process, when the shared pointer to it is not null, is run with the
- * target point and the second character info's position. */
-void CameraModeFixLookChar::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, float) {
+ * PlayerManager::GetPlayerByUser returns for the mode's m_unitIndex locks to a non-null pointer:
+ * the target point is that character info's position with m_headOffset added to its y; the eye is
+ * the target point moved m_behindOffset further along the direction from the look point to the
+ * target point (the scale divides by the distance between them with no check for 0), and is set
+ * with the look point; and the collision process, when the shared pointer to it is not null, is run
+ * with the target point and the second character info's position. */
+void CameraModeFixLookChar::OnUpdate(CameraRequest *, float) {
     boost::shared_ptr<CharInfo> owner(m_target.lock());
 
     if (owner) {
@@ -47,7 +48,7 @@ void CameraModeFixLookChar::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest
         m_view.SetLook(look);
 
         boost::shared_ptr<CharInfo> character(
-            PlayerManager::Instance()->GetPlayerByUser(field_0xA0).lock());
+            PlayerManager::Instance()->GetPlayerByUser(m_unitIndex).lock());
 
         if (character) {
             Vector3 offset;
@@ -69,26 +70,25 @@ void CameraModeFixLookChar::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest
     }
 }
 
-/* With bit 0x4 of the entry's flags set, empties the shared pointer to the collision process;
- * otherwise assigns it the shared pointer that fn_801C68E8 returns when bit 0x8 is set, or that
- * fn_801C6EB0 returns when it is clear (see CameraModeFixLook2::UnkSlot2). entry is read without
- * a null check. */
-void CameraModeFixLookChar::UnkSlot2(SonicteamUSA::System::Camera::CameraRequest *entry) {
-    if (entry->field_0x14 & 0x4) {
+/* The collision process depends on the request's flags: none with FLAG_NO_COLLI, a
+ * ProcessDeltaMoveNoLook with FLAG_NO_LOOK_COLLI, otherwise a ProcessRay2Eye. When the allocation
+ * of a process fails, m_process holds a null pointer and OnUpdate runs none. */
+void CameraModeFixLookChar::OnSwitchOn(CameraRequest *request) {
+    if (request->m_flags & CameraRequest::FLAG_NO_COLLI) {
         m_process.reset();
-    } else if (entry->field_0x14 & 0x8) {
+    } else if (request->m_flags & CameraRequest::FLAG_NO_LOOK_COLLI) {
         m_process = fn_801C68E8();
     } else {
         m_process = fn_801C6EB0();
     }
 }
 
-void CameraModeFixLookChar::UnkSlot3(SonicteamUSA::System::Camera::CameraRequest *) {}
+void CameraModeFixLookChar::OnSwitchOff(CameraRequest *) {}
 
-CameraMode *CameraModeFixLookChar::Create(const CameraModeParam *params, int arg1) {
-    return new CameraModeFixLookChar(params, arg1);
+CameraMode *CameraModeFixLookChar::Create(const CameraModeParam *params, int unitIndex) {
+    return new CameraModeFixLookChar(params, unitIndex);
 }
 
-int CameraModeFixLookChar::UnkSlot0() {
+int CameraModeFixLookChar::GetId() {
     return 0xE;
 }

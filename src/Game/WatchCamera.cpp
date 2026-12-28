@@ -274,7 +274,7 @@ void SetWatchCamera::OnCollision(ColliDetectArgs &args) {
 
 void SetWatchCamera::StartCamera() {
     m_cameraMode = CreateCameraModeUser(0, 0);
-    m_cameraMode->m_callback =
+    m_cameraMode->m_updateCallback =
         CameraUpdateCallback(boost::bind(&SetWatchCamera::OnCameraUpdate, this, _1));
     m_cameraRequest = fn_801CED24(m_cameraMode, 0, 0, 0, 0, 0, 0);
 

@@ -47,8 +47,8 @@ class TVehicleCamera {
 
     /* The camera mode's enter (0x801B7948), leave (0x801B7944) and update (0x801B7790) callbacks
      * (names inferred, as in AirWingCamera.cpp). Enter and leave do nothing. */
-    void OnEnter(SonicteamUSA::System::Camera::CameraModeUser::SwitchEventArgs &args);
-    void OnLeave(SonicteamUSA::System::Camera::CameraModeUser::SwitchEventArgs &args);
+    void OnSwitchOn(SonicteamUSA::System::Camera::CameraModeUser::SwitchEventArgs &args);
+    void OnSwitchOff(SonicteamUSA::System::Camera::CameraModeUser::SwitchEventArgs &args);
     void OnUpdate(SonicteamUSA::System::Camera::CameraModeUser::UpdateEventArgs &args);
 
     /* The values of the constructor's three arguments (placeholder name after the out-of-line

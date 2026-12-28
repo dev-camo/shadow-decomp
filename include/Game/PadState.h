@@ -36,7 +36,7 @@ CHECK_OFFSETOF(PadStick, raw, 0x8);
 /* The first 0x28 bytes of each PadEntry returned by PadManager::GetEntry (names and namespace
  * inferred): PadState::PadState() sets it up and PadEntry's constructor calls it before storing
  * status. Recovered view: the constructor clears held, notHeld, pressed and released and sets the
- * stick floats; of the readers, CameraModeMtnViewer::UnkSlot1 (USA (GUPE8P) 0x80008E2C) tests bits
+ * stick floats; of the readers, CameraModeMtnViewer::OnUpdate (USA (GUPE8P) 0x80008E2C) tests bits
  * of held and reads the four stick floats as two pairs of signed amounts, and PalSel ORs pressed of
  * the elements whose status is 0. UnkObject_80051734 (Game/UnkObject_80051734.h) holds six of these
  * states, which the camera modes and vehicles read. stick.raw and substick.raw hold two signed

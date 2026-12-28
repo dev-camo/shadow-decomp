@@ -350,7 +350,7 @@ class CameraDemo : public Task {
     virtual void Update(float dt);
 
     void UpdateCamera();
-    void OnSwitch(CameraModeUser::SwitchEventArgs &args);
+    void OnSwitchOn(CameraModeUser::SwitchEventArgs &args);
     void OnUpdate(CameraModeUser::UpdateEventArgs &args);
     void Start();
     void CreateCameraMode();
@@ -523,7 +523,7 @@ void CameraDemo::UpdateCamera() {
     }
 }
 
-void CameraDemo::OnSwitch(CameraModeUser::SwitchEventArgs &) {
+void CameraDemo::OnSwitchOn(CameraModeUser::SwitchEventArgs &) {
     UpdateCamera();
 }
 
@@ -548,9 +548,9 @@ void CameraDemo::Start() {
 void CameraDemo::CreateCameraMode() {
     m_cameraMode = CreateCameraModeUser(0, 0);
     if (m_cameraMode.get() != 0) {
-        m_cameraMode->field_0xAC =
-            CameraSwitchCallback(boost::bind(&CameraDemo::OnSwitch, this, _1));
-        m_cameraMode->m_callback =
+        m_cameraMode->m_switchOnCallback =
+            CameraSwitchCallback(boost::bind(&CameraDemo::OnSwitchOn, this, _1));
+        m_cameraMode->m_updateCallback =
             CameraUpdateCallback(boost::bind(&CameraDemo::OnUpdate, this, _1));
     }
     if (m_motion != 0) {

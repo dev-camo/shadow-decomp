@@ -12,8 +12,8 @@ namespace PJSCamera {
 
 /* The object that PJSCamera::CameraModeFixLook2 owns at 0xB4 (placeholder name after its
  * constructor, USA (GUPE8P) 0x801C1804; the original class is unknown). It holds the second end of
- * the segment along which UnkSlot1 measures the target's fraction, the look point for the fraction
- * 1, the two pairs of floats that UnkSlot1 interpolates between by that fraction, and the fraction
+ * the segment along which OnUpdate measures the target's fraction, the look point for the fraction
+ * 1, the two pairs of floats that OnUpdate interpolates between by that fraction, and the fraction
  * of the last update. CameraModeFixLook2's constructor overwrites the four floats and the two
  * vectors from its copy of the parameter block. */
 struct UnkFixLook2State_801C1804 {
@@ -29,11 +29,11 @@ struct UnkFixLook2State_801C1804 {
     /* The E3 2005 prototype (G9SJ8P) displays the four floats as "Boffset1", "Hoffset1", "Boffset2"
      * and "Hoffset2" and the last member as "CurrentRate" (0x8021961C). The names are inferred from
      * these labels and from "BehindOfst" and "HeadOfst" of CameraModeFixLook. */
-    /* The factor along the unit direction from the look point to the target point that UnkSlot1
+    /* The factor along the unit direction from the look point to the target point that OnUpdate
      * adds to the target point for the eye, at the fraction 0 (behindOffset1) and 1
      * (behindOffset2). */
     /* 0x00 */ float behindOffset1;
-    /* The factor of the target's vector at 0x30 that UnkSlot1 adds to the target's vector at 0x0
+    /* The factor of the target's vector at 0x30 that OnUpdate adds to the target's vector at 0x0
      * for the target point, at the fraction 0 (headOffset1) and 1 (headOffset2). */
     /* 0x04 */ float headOffset1;
     /* 0x08 */ float behindOffset2;
@@ -44,7 +44,7 @@ struct UnkFixLook2State_801C1804 {
     /* The look point at the fraction 1; at the fraction 0 it is the look point of the mode's copy
      * of the parameter block. */
     /* 0x1C */ Vector3 field_0x1C;
-    /* The fraction that UnkSlot1 used last. */
+    /* The fraction that OnUpdate used last. */
     /* 0x28 */ float currentRate;
 
   private:
@@ -65,25 +65,25 @@ CHECK_SIZEOF(UnkFixLook2State_801C1804, 0x2C);
 class CameraModeFixLook2 : public PJSCameraMode {
   public:
     /* 0x801C16E8. */
-    CameraModeFixLook2(const SonicteamUSA::System::Camera::CameraModeParam *params, int arg1);
+    CameraModeFixLook2(const SonicteamUSA::System::Camera::CameraModeParam *params, int unitIndex);
     /* Creates a mode with new (0x801C1330; name inferred). PJSCameraFactory's constructor
      * registers it with the id 0xD and the name "FixLook2" (0x801D0618). */
     static SonicteamUSA::System::Camera::CameraMode *
-    Create(const SonicteamUSA::System::Camera::CameraModeParam *params, int arg1);
+    Create(const SonicteamUSA::System::Camera::CameraModeParam *params, int unitIndex);
 
     /* Returns 0xD, the id of this mode in PJSCameraFactory (0x801C1328). */
-    virtual int UnkSlot0();
+    virtual int GetId();
     /* 0x801C1410. */
-    virtual void UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *entry, float arg1);
+    virtual void OnUpdate(SonicteamUSA::System::Camera::CameraRequest *request, float dt);
     /* 0x801C1384. */
-    virtual void UnkSlot2(SonicteamUSA::System::Camera::CameraRequest *entry);
+    virtual void OnSwitchOn(SonicteamUSA::System::Camera::CameraRequest *request);
     /* Does nothing (0x801C1380). */
-    virtual void UnkSlot3(SonicteamUSA::System::Camera::CameraRequest *entry);
+    virtual void OnSwitchOff(SonicteamUSA::System::Camera::CameraRequest *request);
     /* 0x801C1600. */
     virtual ~CameraModeFixLook2();
 
-    /* The shared pointer to the collision process: UnkSlot2 empties it or assigns it the result
-     * of a process factory (null when the factory's allocation failed), and UnkSlot1 runs the
+    /* The shared pointer to the collision process: OnSwitchOn empties it or assigns it the result
+     * of a process factory (null when the factory's allocation failed), and OnUpdate runs the
      * process when it is not null (name inferred). */
     /* 0xAC */ boost::shared_ptr<Collision::ProcessBase> m_process;
     /* The state: the constructor allocates it and then writes to it without checking for a null

@@ -14,10 +14,11 @@ using PJSCamera::CameraModeSetEditor;
 using Sonicteam::System::Peripheral::PadState;
 using SonicteamUSA::System::Camera::CameraMode;
 using SonicteamUSA::System::Camera::CameraModeParam;
+using SonicteamUSA::System::Camera::CameraRequest;
 using SonicteamUSA::System::Camera::CameraScreenManager;
 
-CameraModeSetEditor::CameraModeSetEditor(const CameraModeParam *params, int arg1)
-    : PJSCameraMode(params, arg1), field_0xB8(10.0f), field_0xBC(100.0f) {
+CameraModeSetEditor::CameraModeSetEditor(const CameraModeParam *params, int unitIndex)
+    : PJSCameraMode(params, unitIndex), field_0xB8(10.0f), field_0xBC(100.0f) {
     field_0xAC.Clear();
 }
 
@@ -40,7 +41,7 @@ CameraModeSetEditor::~CameraModeSetEditor() {}
  * constant first (0x801C5EE4, 0x801C5F10); a local pointer to the object gives the original's order
  * too (measured). How the original source held the value is not known. Revisit when the original
  * form of these reads is found. */
-void CameraModeSetEditor::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, float) {
+void CameraModeSetEditor::OnUpdate(CameraRequest *, float) {
     Vector3 look(m_view.m_look);
 
     if ((UnkObjectSingleton_80051734::Instance()->m_states[0].notHeld & 0x10) == 0x10 &&
@@ -88,14 +89,14 @@ void CameraModeSetEditor::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *
     m_view.SetPoints(eye, look);
 }
 
-void CameraModeSetEditor::UnkSlot2(SonicteamUSA::System::Camera::CameraRequest *) {}
+void CameraModeSetEditor::OnSwitchOn(CameraRequest *) {}
 
-void CameraModeSetEditor::UnkSlot3(SonicteamUSA::System::Camera::CameraRequest *) {}
+void CameraModeSetEditor::OnSwitchOff(CameraRequest *) {}
 
-CameraMode *CameraModeSetEditor::Create(const CameraModeParam *params, int arg1) {
-    return new CameraModeSetEditor(params, arg1);
+CameraMode *CameraModeSetEditor::Create(const CameraModeParam *params, int unitIndex) {
+    return new CameraModeSetEditor(params, unitIndex);
 }
 
-int CameraModeSetEditor::UnkSlot0() {
+int CameraModeSetEditor::GetId() {
     return 5;
 }

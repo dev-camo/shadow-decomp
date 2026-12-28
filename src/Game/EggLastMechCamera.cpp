@@ -116,9 +116,9 @@ void EggLastMechCamera::PlayMotion(int id, const Vector3 &position, const Angle3
     if (m_motion != 0) {
         m_cameraMode = CreateCameraModeUser(0, 0);
         if (m_cameraMode.get() != 0) {
-            m_cameraMode->field_0xAC =
-                CameraSwitchCallback(boost::bind(&EggLastMechCamera::OnSwitch, this, _1));
-            m_cameraMode->m_callback =
+            m_cameraMode->m_switchOnCallback =
+                CameraSwitchCallback(boost::bind(&EggLastMechCamera::OnSwitchOn, this, _1));
+            m_cameraMode->m_updateCallback =
                 CameraUpdateCallback(boost::bind(&EggLastMechCamera::OnUpdate, this, _1));
         }
         m_time = m_motion->field_0x4;
@@ -199,7 +199,8 @@ float EggLastMechCamera::GetRemainingTime() {
     return 0.0f;
 }
 
-void EggLastMechCamera::OnSwitch(SonicteamUSA::System::Camera::CameraModeUser::SwitchEventArgs &) {
+void EggLastMechCamera::OnSwitchOn(
+    SonicteamUSA::System::Camera::CameraModeUser::SwitchEventArgs &) {
     ApplyMotion();
 }
 

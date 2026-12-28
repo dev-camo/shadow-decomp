@@ -6,6 +6,7 @@
 using PJSCamera::PJSCameraMode;
 using SonicteamUSA::System::Camera::CameraModeParam;
 
-PJSCameraMode::PJSCameraMode(const CameraModeParam *params, int arg1) : CameraMode(params, arg1) {}
+PJSCameraMode::PJSCameraMode(const CameraModeParam *params, int unitIndex)
+    : CameraMode(params, unitIndex) {}
 
 PJSCameraMode::~PJSCameraMode() {}

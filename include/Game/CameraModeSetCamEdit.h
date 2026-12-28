@@ -14,23 +14,24 @@ namespace PJSCamera {
 class CameraModeSetCamEdit : public PJSCameraMode {
   public:
     /* 0x801C5CD4. */
-    CameraModeSetCamEdit(const SonicteamUSA::System::Camera::CameraModeParam *params, int arg1);
+    CameraModeSetCamEdit(const SonicteamUSA::System::Camera::CameraModeParam *params,
+                         int unitIndex);
     /* Creates a mode with new (0x801C55DC; name inferred). PJSCameraFactory's constructor
      * registers it with the id 6 and the name "SetCamEdit" (0x801D0558). */
     static SonicteamUSA::System::Camera::CameraMode *
-    Create(const SonicteamUSA::System::Camera::CameraModeParam *params, int arg1);
+    Create(const SonicteamUSA::System::Camera::CameraModeParam *params, int unitIndex);
 
     /* Returns 6, the id of this mode in PJSCameraFactory (0x801C55D4). */
-    virtual int UnkSlot0();
+    virtual int GetId();
     /* Calls fn_801C593C when field_0xD0 is not 0, otherwise fn_801C562C (0x801C5C48). */
-    virtual void UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *entry, float arg1);
+    virtual void OnUpdate(SonicteamUSA::System::Camera::CameraRequest *request, float dt);
     /* Do nothing (0x801C5C44, 0x801C5C40). */
-    virtual void UnkSlot2(SonicteamUSA::System::Camera::CameraRequest *entry);
-    virtual void UnkSlot3(SonicteamUSA::System::Camera::CameraRequest *entry);
+    virtual void OnSwitchOn(SonicteamUSA::System::Camera::CameraRequest *request);
+    virtual void OnSwitchOff(SonicteamUSA::System::Camera::CameraRequest *request);
     /* 0x801C5C7C. */
     virtual ~CameraModeSetCamEdit();
 
-    /* The two updates that UnkSlot1 chooses between (0x801C562C, 0x801C593C). */
+    /* The two updates that OnUpdate chooses between (0x801C562C, 0x801C593C). */
     void fn_801C562C();
     void fn_801C593C();
 
@@ -49,7 +50,7 @@ class CameraModeSetCamEdit : public PJSCameraMode {
     /* Flags of fn_801C593C, all 1 after construction: field_0xC0 enables the movement of the look
      * point; field_0xC4 enables the turns and the change of field_0xBC, which also need field_0xC8
      * and field_0xCC respectively, and the placement of the eye by field_0xAC and field_0xBC
-     * (otherwise both are taken from the points). UnkSlot1 tests field_0xD0. */
+     * (otherwise both are taken from the points). OnUpdate tests field_0xD0. */
     /* 0xC0 */ int field_0xC0;
     /* 0xC4 */ int field_0xC4;
     /* 0xC8 */ int field_0xC8;

@@ -35,8 +35,8 @@ class AirWingCameraImpl {
     ~AirWingCameraImpl();
 
     void UpdateCamera();
-    void OnEnter(SonicteamUSA::System::Camera::CameraModeUser::SwitchEventArgs &args);
-    void OnLeave(SonicteamUSA::System::Camera::CameraModeUser::SwitchEventArgs &args);
+    void OnSwitchOn(SonicteamUSA::System::Camera::CameraModeUser::SwitchEventArgs &args);
+    void OnSwitchOff(SonicteamUSA::System::Camera::CameraModeUser::SwitchEventArgs &args);
     void OnUpdate(SonicteamUSA::System::Camera::CameraModeUser::UpdateEventArgs &args);
 
     /* 0x00 */ const Vector3 *m_targetPosition;
@@ -50,10 +50,12 @@ AirWingCameraImpl::AirWingCameraImpl(const Vector3 *targetPosition,
                                      const UnkPathFollower_801B42E0 *pathFollower)
     : m_targetPosition(targetPosition), m_pathFollower(pathFollower) {
     m_camera = CreateCameraModeUser(0, 0);
-    m_camera->field_0xAC = CameraSwitchCallback(boost::bind(&AirWingCameraImpl::OnEnter, this, _1));
-    m_camera->m_callback =
+    m_camera->m_switchOnCallback =
+        CameraSwitchCallback(boost::bind(&AirWingCameraImpl::OnSwitchOn, this, _1));
+    m_camera->m_updateCallback =
         CameraUpdateCallback(boost::bind(&AirWingCameraImpl::OnUpdate, this, _1));
-    m_camera->field_0xB8 = CameraSwitchCallback(boost::bind(&AirWingCameraImpl::OnLeave, this, _1));
+    m_camera->m_switchOffCallback =
+        CameraSwitchCallback(boost::bind(&AirWingCameraImpl::OnSwitchOff, this, _1));
 
     CameraAdjustParam params(0.5f);
     m_request = fn_801CED24(m_camera, 0, 2, &params, -1, 0, 0);
@@ -126,13 +128,13 @@ void AirWingCameraImpl::UpdateCamera() {
     m_camera->SetAngles(camRot);
 }
 
-void AirWingCameraImpl::OnEnter(
+void AirWingCameraImpl::OnSwitchOn(
     SonicteamUSA::System::Camera::CameraModeUser::SwitchEventArgs &args) {
     (void)args;
     UpdateCamera();
 }
 
-void AirWingCameraImpl::OnLeave(
+void AirWingCameraImpl::OnSwitchOff(
     SonicteamUSA::System::Camera::CameraModeUser::SwitchEventArgs &args) {
     (void)args;
 }

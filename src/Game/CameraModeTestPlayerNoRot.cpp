@@ -16,14 +16,15 @@ using PJSCamera::CameraModeTestPlayerNoRot;
 using SonicteamUSA::System::Camera::CameraManager;
 using SonicteamUSA::System::Camera::CameraMode;
 using SonicteamUSA::System::Camera::CameraModeParam;
+using SonicteamUSA::System::Camera::CameraRequest;
 
-CameraModeTestPlayerNoRot::CameraModeTestPlayerNoRot(const CameraModeParam *params, int arg1)
-    : PJSCameraMode(params, arg1) {}
+CameraModeTestPlayerNoRot::CameraModeTestPlayerNoRot(const CameraModeParam *params, int unitIndex)
+    : PJSCameraMode(params, unitIndex) {}
 
 CameraModeTestPlayerNoRot::~CameraModeTestPlayerNoRot() {}
 
-/* Does nothing unless the character info that PlayerManager::GetPlayerByUser returns for the word
- * at 0xA0 locks to a non-null pointer. Then, with "target" for its position and "element" for
+/* Does nothing unless the character info that PlayerManager::GetPlayerByUser returns for the mode's
+ * m_unitIndex locks to a non-null pointer. Then, with "target" for its position and "element" for
  * m_states[0] of fn_80051734's object, it places the eye at the target plus field_0xAC and:
  * - turns it about the target at the same distance: to the pitch and yaw of the eye minus the
  *   target (GetAngleXY) plus twice element.substick.y and element.substick.x, as degrees, with the
@@ -33,15 +34,15 @@ CameraModeTestPlayerNoRot::~CameraModeTestPlayerNoRot() {}
  *   height, which is the target's position up to rounding, and keeps the eye minus the target in
  *   field_0xAC.
  * The update assumes that field_0xAC was initialised. The constructor (USA 0x801C68AC) leaves it
- * untouched, and UnkSlot2 stores it (0x801C6594-0x801C659C) only when its lookup by g_player1Id
+ * untouched, and OnSwitchOn stores it (0x801C6594-0x801C659C) only when its lookup by g_player1Id
  * locks; a failed lookup there leaves it unchanged. This function uses a different lookup and, when
  * that lock succeeds, passes field_0xAC to Vector3::Sum (0x801C665C-0x801C6660) without checking
- * that UnkSlot2 stored it. The original also copies the identity matrix into a local (0x801C668C)
+ * that OnSwitchOn stored it. The original also copies the identity matrix into a local (0x801C668C)
  * and computes the horizontal distance (0x801C67A4) without using either. */
-void CameraModeTestPlayerNoRot::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, float) {
+void CameraModeTestPlayerNoRot::OnUpdate(CameraRequest *, float) {
     boost::shared_ptr<CharInfo> character;
 
-    character = PlayerManager::Instance()->GetPlayerByUser(field_0xA0).lock();
+    character = PlayerManager::Instance()->GetPlayerByUser(m_unitIndex).lock();
     if (character) {
         Vector3 eye(m_view.m_eye);
         Vector3 target(character->m_position);
@@ -95,7 +96,7 @@ void CameraModeTestPlayerNoRot::UnkSlot1(SonicteamUSA::System::Camera::CameraReq
 /* When the character info that PlayerManager::GetPlayer returns for g_player1Id locks to a non-null
  * pointer, copies the points and the roll of camera unit 0's view into the mode's and keeps the new
  * eye minus the character info's position in field_0xAC. */
-void CameraModeTestPlayerNoRot::UnkSlot2(SonicteamUSA::System::Camera::CameraRequest *) {
+void CameraModeTestPlayerNoRot::OnSwitchOn(CameraRequest *) {
     boost::shared_ptr<CharInfo> character =
         PlayerManager::Instance()->GetPlayer(g_player1Id).lock();
 
@@ -105,12 +106,12 @@ void CameraModeTestPlayerNoRot::UnkSlot2(SonicteamUSA::System::Camera::CameraReq
     }
 }
 
-void CameraModeTestPlayerNoRot::UnkSlot3(SonicteamUSA::System::Camera::CameraRequest *) {}
+void CameraModeTestPlayerNoRot::OnSwitchOff(CameraRequest *) {}
 
-CameraMode *CameraModeTestPlayerNoRot::Create(const CameraModeParam *params, int arg1) {
-    return new CameraModeTestPlayerNoRot(params, arg1);
+CameraMode *CameraModeTestPlayerNoRot::Create(const CameraModeParam *params, int unitIndex) {
+    return new CameraModeTestPlayerNoRot(params, unitIndex);
 }
 
-int CameraModeTestPlayerNoRot::UnkSlot0() {
+int CameraModeTestPlayerNoRot::GetId() {
     return 3;
 }

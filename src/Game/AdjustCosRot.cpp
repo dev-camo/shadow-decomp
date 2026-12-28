@@ -66,7 +66,7 @@ AdjustCosRot::AdjustCosRot(const CameraAdjustParam &params) : CameraAdjust(param
 AdjustCosRot::~AdjustCosRot() {}
 
 void AdjustCosRot::OnStart(const CameraView *, CameraMode *mode) {
-    const CameraSnapshot &snapshot = CameraManager::Instance()->GetSnapshot(mode->field_0xA0);
+    const CameraSnapshot &snapshot = CameraManager::Instance()->GetSnapshot(mode->m_unitIndex);
 
     m_startOffset = m_startView.m_eye - snapshot.targetPosition;
     m_direction = m_startView.m_look - m_startView.m_eye;
@@ -82,11 +82,11 @@ void AdjustCosRot::AdjustPoints(CameraMode *mode, float) {
     const Vector3 &modeEye = mode->m_view.m_eye;
     float roll = m_startView.m_roll + (mode->m_view.m_roll - m_startView.m_roll) * m_positionRate;
     boost::shared_ptr<CharInfo> character =
-        PlayerManager::Instance()->GetPlayerByUser(mode->field_0xA0).lock();
+        PlayerManager::Instance()->GetPlayerByUser(mode->m_unitIndex).lock();
 
     if (character) {
         const SonicteamUSA::System::Camera::CameraTargetInfo *target =
-            CameraManager::Instance()->GetTargetInfo(mode->field_0xA0);
+            CameraManager::Instance()->GetTargetInfo(mode->m_unitIndex);
         Vector3 offset(modeEye - target->m_cameraTargetPos);
 
         eye = RotateLerp(m_startOffset, offset, m_positionRate, m_view.GetUp()) +
