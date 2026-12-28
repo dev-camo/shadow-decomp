@@ -53,8 +53,12 @@ enum RowId {
 };
 
 static const char *s_projectName = "csdFiles/Options";
+/* Scene indices into s_sceneNames (names from the CSD scene strings; the project spells the first
+ * "backgound"). */
+enum Scene { SCENE_BACKGROUND = 0, SCENE_MENU = 1, SCENE_FONT_NULL = 2, SCENE_COUNT = 3 };
+
 /* The scenes of the project: the background, the menu and the choice text. */
-static const char *const s_sceneNames[3] = {"backgound", "menu", "fontnull"};
+static const char *const s_sceneNames[SCENE_COUNT] = {"backgound", "menu", "fontnull"};
 
 /* The text ids that each row offers (the Sound row's list is built at run time from the BGM that
  * the save data has unlocked, see OptionValues::LoadFromGameState). */
@@ -309,8 +313,8 @@ void Phase::phaseImpl::ChangeState(State state, bool restart) {
 void Phase::phaseImpl::UpdateLoad() {
     if (LoadProject()) {
         StartScenes();
-        m_tours.GetTour(s_sceneNames[0])->fn_8003DA58("BGOpen", 1);
-        m_tours.GetTour(s_sceneNames[1])->fn_8003DA58("MenuOpen", 1);
+        m_tours.GetTour(s_sceneNames[SCENE_BACKGROUND])->fn_8003DA58("BGOpen", 1);
+        m_tours.GetTour(s_sceneNames[SCENE_MENU])->fn_8003DA58("MenuOpen", 1);
         ChangeState(STATE_BROWSE, true);
     } else {
         ChangeState(STATE_FAILED, true);
@@ -320,7 +324,7 @@ void Phase::phaseImpl::UpdateLoad() {
 /* Browses the grid with directional buttons, edits the row with decide and closes with cancel;
  * when the selection or the state has changed, moves the menu to the selected row and commits. */
 void Phase::phaseImpl::UpdateBrowse() {
-    if (m_tours.GetTour(s_sceneNames[1])->fn_8003DBB0() &&
+    if (m_tours.GetTour(s_sceneNames[SCENE_MENU])->fn_8003DBB0() &&
         Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()->IsHidden()) {
         m_ready = true;
         if (IsMenuButtonPressed(MENU_BUTTON_UP, 4)) {
@@ -367,8 +371,8 @@ void Phase::phaseImpl::UpdateBrowse() {
 
         if (s_settings.IsChanged()) {
             RowId row = s_grid[s_settings.Get().gridRow][s_settings.Get().gridCol];
-            m_tours.GetTour(s_sceneNames[1])->fn_8003D9B0();
-            m_tours.GetTour(s_sceneNames[1])->fn_8003DA58(s_rows[row].node, 1);
+            m_tours.GetTour(s_sceneNames[SCENE_MENU])->fn_8003D9B0();
+            m_tours.GetTour(s_sceneNames[SCENE_MENU])->fn_8003DA58(s_rows[row].node, 1);
             s_settings.Commit();
         }
     }
@@ -379,7 +383,7 @@ void Phase::phaseImpl::UpdateBrowse() {
  * rows apply a change), cancel returns to STATE_BROWSE. */
 void Phase::phaseImpl::UpdateEdit() {
     int row = s_settings.Get().GetSelectedRow();
-    if (!m_tours.GetTour(s_sceneNames[1])->fn_8003DBB0()) {
+    if (!m_tours.GetTour(s_sceneNames[SCENE_MENU])->fn_8003DBB0()) {
         return;
     }
     m_ready = true;
@@ -525,8 +529,8 @@ void Phase::phaseImpl::UpdateApply() {
 void Phase::phaseImpl::UpdateClose() {
     switch (m_step) {
     case STEP_0:
-        m_tours.GetTour(s_sceneNames[0])->fn_8003DA58("BGClose", 1);
-        m_tours.GetTour(s_sceneNames[1])->fn_8003DA58("MenuClose", 1);
+        m_tours.GetTour(s_sceneNames[SCENE_BACKGROUND])->fn_8003DA58("BGClose", 1);
+        m_tours.GetTour(s_sceneNames[SCENE_MENU])->fn_8003DA58("MenuClose", 1);
         m_step = STEP_1;
         break;
     case STEP_1:
@@ -574,7 +578,7 @@ bool Phase::phaseImpl::Draw() {
     case STATE_BROWSE: {
         RowId row = s_grid[s_settings.Get().gridRow][s_settings.Get().gridCol];
         RCPtr<CNode> box =
-            m_tours.GetTour(s_sceneNames[1])->fn_8003CBEC()->GetNode(s_rows[row].box);
+            m_tours.GetTour(s_sceneNames[SCENE_MENU])->fn_8003CBEC()->GetNode(s_rows[row].box);
         Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()->SetColor(
             1.0f, AdvMessageManager::COLOR_WHITE);
         Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()->DrawAtNode(
@@ -586,7 +590,7 @@ bool Phase::phaseImpl::Draw() {
     case STATE_APPLY: {
         RowId row = s_grid[s_settings.Get().gridRow][s_settings.Get().gridCol];
         RCPtr<CNode> box =
-            m_tours.GetTour(s_sceneNames[1])->fn_8003CBEC()->GetNode(s_rows[row].box);
+            m_tours.GetTour(s_sceneNames[SCENE_MENU])->fn_8003CBEC()->GetNode(s_rows[row].box);
         Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()->SetColor(
             1.0f, AdvMessageManager::COLOR_WHITE);
         Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()->DrawAtNode(
@@ -616,7 +620,7 @@ void Phase::phaseImpl::DrawChoices(RowId row, bool editing) {
             if (i > s_settings.Get().first[row] + 6) {
                 break;
             }
-            RCPtr<CNode> node = m_tours.GetTour(s_sceneNames[2])
+            RCPtr<CNode> node = m_tours.GetTour(s_sceneNames[SCENE_FONT_NULL])
                                     ->fn_8003CBEC()
                                     ->GetNode(s_textNodes[i - s_settings.Get().first[row]]);
             if (i == s_settings.Get().value[row]) {
@@ -643,9 +647,9 @@ bool Phase::phaseImpl::LoadProject() {
         Singleton<CsdProjectCache, CreateStatic<CsdProjectCache> >::Instance()->Load(s_projectName);
     if (m_project != NULL) {
         RCPtr<CSceneList> scenes = m_project->CreateScenes(0);
-        m_tours.fn_8003CEF8(scenes, s_sceneNames, 3);
-        m_tours.fn_8003C8D8(s_sceneNames[0], true);
-        m_tours.fn_8003C8D8(s_sceneNames[1], true);
+        m_tours.fn_8003CEF8(scenes, s_sceneNames, SCENE_COUNT);
+        m_tours.fn_8003C8D8(s_sceneNames[SCENE_BACKGROUND], true);
+        m_tours.fn_8003C8D8(s_sceneNames[SCENE_MENU], true);
         m_effect = boost::shared_ptr<AdvCsdEffect>(new AdvCsdEffect(scenes));
         return true;
     }
@@ -743,19 +747,20 @@ void Phase::phaseImpl::ApplySettings() {
 void Phase::phaseImpl::StartScenes() {
     m_tours.fn_8003CE5C();
     if (m_noAudio) {
-        RCPtr<CNode> node = m_tours.GetTour(s_sceneNames[1])->fn_8003CBEC()->GetNode("icn_audio");
+        RCPtr<CNode> node =
+            m_tours.GetTour(s_sceneNames[SCENE_MENU])->fn_8003CBEC()->GetNode("icn_audio");
         node->SetHidden(1);
     }
     if (m_noSubtitle) {
         RCPtr<CNode> node =
-            m_tours.GetTour(s_sceneNames[1])->fn_8003CBEC()->GetNode("icn_subtitle");
+            m_tours.GetTour(s_sceneNames[SCENE_MENU])->fn_8003CBEC()->GetNode("icn_subtitle");
         node->SetHidden(1);
     }
     if (UsesJapaneseButtons()) {
         RCPtr<CNode> node;
-        node = m_tours.GetTour(s_sceneNames[1])->fn_8003CBEC()->GetNode("select_btn");
+        node = m_tours.GetTour(s_sceneNames[SCENE_MENU])->fn_8003CBEC()->GetNode("select_btn");
         node->SetPattern(3);
-        node = m_tours.GetTour(s_sceneNames[1])->fn_8003CBEC()->GetNode("exit_btn");
+        node = m_tours.GetTour(s_sceneNames[SCENE_MENU])->fn_8003CBEC()->GetNode("exit_btn");
         node->SetPattern(3);
     }
     m_repeatDelay = 0;
