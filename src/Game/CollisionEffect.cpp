@@ -6,6 +6,7 @@
 #include "Game/SharedConstants.h"
 #include "Game/GameState.h"
 #include "Game/Geometry.h"
+#include "Game/SoundId.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include <cmath>
@@ -20,24 +21,28 @@ using Effect::System::EffectElement;
  * change entry 14 here and, through SetPlayerGroundEffect and ResetPlayerGroundEffect, in the
  * player's table. */
 static GroundEffect s_effects[16] = {
-    {0x20, 0x56, -1, 0x7004}, {-1, -1, -1, 0x7005},     {-1, -1, -1, 0x7006},
-    {0x22, 0x35, -1, 0x7007}, {0x21, 0x2E, -1, 0x7008}, {0x21, 0x2E, -1, 0x7009},
-    {0x20, 0x32, -1, 0x700A}, {-1, -1, -1, 0x700B},     {-1, -1, -1, 0x700C},
-    {0x67, 0x64, -1, 0x700D}, {0x2B, 0x2F, -1, 0x700E}, {-1, 0x59, -1, 0x700F},
-    {-1, 0x1A6, -1, 0x7010},  {-1, -1, -1, 0x7011},     {-1, -1, -1, 0x7012},
-    {-1, -1, -1, -1},
+    {0x20, 0x56, -1, SE_Z0004_FOOTSTEP_A}, {-1, -1, -1, SE_Z0005_FOOTSTEP_B},
+    {-1, -1, -1, SE_Z0006_FOOTSTEP_C},     {0x22, 0x35, -1, SE_Z0007_FOOTSTEP_D},
+    {0x21, 0x2E, -1, SE_Z0008_FOOTSTEP_E}, {0x21, 0x2E, -1, SE_Z0009_FOOTSTEP_F},
+    {0x20, 0x32, -1, SE_Z0010_FOOTSTEP_G}, {-1, -1, -1, SE_Z0011_FOOTSTEP_H},
+    {-1, -1, -1, SE_Z0012_FOOTSTEP_I},     {0x67, 0x64, -1, SE_Z0013_FOOTSTEP_J},
+    {0x2B, 0x2F, -1, SE_Z0014_FOOTSTEP_K}, {-1, 0x59, -1, SE_Z0015_FOOTSTEP_L},
+    {-1, 0x1A6, -1, SE_Z0016_FOOTSTEP_M},  {-1, -1, -1, SE_Z0017_FOOTSTEP_N},
+    {-1, -1, -1, SE_Z0018_FOOTSTEP_O},     {-1, -1, -1, -1},
 };
 
 /* The defaults that ResetStageCollisionEffect restores in s_effects. This table and s_effects
  * hold the same values as PlayerEffect.cpp's s_defaultEffects and s_effects, which suggests a
  * shared definition that is not recovered. */
 static const GroundEffect s_defaultEffects[16] = {
-    {0x20, 0x56, -1, 0x7004}, {-1, -1, -1, 0x7005},     {-1, -1, -1, 0x7006},
-    {0x22, 0x35, -1, 0x7007}, {0x21, 0x2E, -1, 0x7008}, {0x21, 0x2E, -1, 0x7009},
-    {0x20, 0x32, -1, 0x700A}, {-1, -1, -1, 0x700B},     {-1, -1, -1, 0x700C},
-    {0x67, 0x64, -1, 0x700D}, {0x2B, 0x2F, -1, 0x700E}, {-1, 0x59, -1, 0x700F},
-    {-1, 0x1A6, -1, 0x7010},  {-1, -1, -1, 0x7011},     {-1, -1, -1, 0x7012},
-    {-1, -1, -1, -1},
+    {0x20, 0x56, -1, SE_Z0004_FOOTSTEP_A}, {-1, -1, -1, SE_Z0005_FOOTSTEP_B},
+    {-1, -1, -1, SE_Z0006_FOOTSTEP_C},     {0x22, 0x35, -1, SE_Z0007_FOOTSTEP_D},
+    {0x21, 0x2E, -1, SE_Z0008_FOOTSTEP_E}, {0x21, 0x2E, -1, SE_Z0009_FOOTSTEP_F},
+    {0x20, 0x32, -1, SE_Z0010_FOOTSTEP_G}, {-1, -1, -1, SE_Z0011_FOOTSTEP_H},
+    {-1, -1, -1, SE_Z0012_FOOTSTEP_I},     {0x67, 0x64, -1, SE_Z0013_FOOTSTEP_J},
+    {0x2B, 0x2F, -1, SE_Z0014_FOOTSTEP_K}, {-1, 0x59, -1, SE_Z0015_FOOTSTEP_L},
+    {-1, 0x1A6, -1, SE_Z0016_FOOTSTEP_M},  {-1, -1, -1, SE_Z0017_FOOTSTEP_N},
+    {-1, -1, -1, SE_Z0018_FOOTSTEP_O},     {-1, -1, -1, -1},
 };
 
 /* The effect that entry 14 takes in the stage with the number stageNumber (struct and member names
@@ -49,16 +54,16 @@ struct StageCollisionEffect {
 CHECK_SIZEOF(StageCollisionEffect, 0x14);
 
 static StageCollisionEffect s_stageEffects[11] = {
-    {301, {0x25D, -1, -1, 0x7012}},
-    {400, {0x268, 0x262, -1, 0x7012}},
-    {401, {0x247, 0x24D, -1, 0x7012}},
-    {402, {0x68, 0x61, -1, 0x7012}},
-    {404, {0x2B, 0x2F, -1, 0x7012}},
-    {503, {0x244, -1, -1, 0x7012}},
-    {504, {0x24C, 0x251, -1, 0x7012}},
-    {601, {-1, -1, 0x241, 0x7012}},
-    {602, {-1, -1, 0x144, 0x7012}},
-    {802, {-1, -1, 0x242, 0x7012}},
+    {301, {0x25D, -1, -1, SE_Z0018_FOOTSTEP_O}},
+    {400, {0x268, 0x262, -1, SE_Z0018_FOOTSTEP_O}},
+    {401, {0x247, 0x24D, -1, SE_Z0018_FOOTSTEP_O}},
+    {402, {0x68, 0x61, -1, SE_Z0018_FOOTSTEP_O}},
+    {404, {0x2B, 0x2F, -1, SE_Z0018_FOOTSTEP_O}},
+    {503, {0x244, -1, -1, SE_Z0018_FOOTSTEP_O}},
+    {504, {0x24C, 0x251, -1, SE_Z0018_FOOTSTEP_O}},
+    {601, {-1, -1, 0x241, SE_Z0018_FOOTSTEP_O}},
+    {602, {-1, -1, 0x144, SE_Z0018_FOOTSTEP_O}},
+    {802, {-1, -1, 0x242, SE_Z0018_FOOTSTEP_O}},
     {-1, {-1, -1, -1, -1}},
 };
 

@@ -14,6 +14,7 @@
 #include "Game/WeaponVacuumBase.h"
 #include "Game/Geometry.h"
 #include "Game/TaskManager.h"
+#include "Game/SoundId.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
@@ -321,7 +322,7 @@ void VacuumObjectTask::Update(float dt) {
             !m_object->GetFlags()->Test(VacuumObject::FLAG_ARRIVAL_SE_REQUESTED)) {
             m_object->GetFlags()->Set(VacuumObject::FLAG_ARRIVAL_SE_REQUESTED);
             Vector3 position = m_object->GetPosition();
-            AudioManager::Instance()->Play(0x2026, &position, 0, SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(SE_WV38_VPSTUCK, &position, 0, SE_OPTION_POSITION);
         }
         if (m_object->GetFlags()->Test(VacuumObject::FLAG_SHOT)) {
             Finish();

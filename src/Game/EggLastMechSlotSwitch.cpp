@@ -23,6 +23,7 @@
 #include "Game/fn_801A35AC.h"
 #include "Game/fn_801A4430.h"
 #include "Game/Geometry.h"
+#include "Game/SoundId.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
@@ -112,7 +113,7 @@ void SlotSwitch::Update() {
         break;
     case STATE_STOP:
         if (current != previous && current == m_targetMark) {
-            m_mech->GetEffectController()->PlaySound2D(0x7F32);
+            m_mech->GetEffectController()->PlaySound2D(SE_ZF050_SLOTSTEP);
             m_settleTimer = 0.2f;
             m_state = STATE_SETTLE;
         }
@@ -193,7 +194,7 @@ void SlotSwitch::OnDamage(AttackCallbackParam &param) {
 
     param.m_result = ATTACK_RESULT_DAMAGED;
     m_model->PlayMotion(0x10, 0.0f);
-    m_mech->GetEffectController()->PlaySoundAtMech(0x7F33);
+    m_mech->GetEffectController()->PlaySoundAtMech(SE_ZF051_SLOTBUTTON);
     m_mech->m_slotManager->StopSlotByPlayer(m_index);
     m_mech->ApplyDamage(param);
     if (m_mech->GetSlotManager()->GetSpinningMask()) {

@@ -24,6 +24,7 @@
 #include "Game/GadgetParticleCtrl.h"
 #include "Game/StageManager.h"
 #include "Game/MissionManager.h"
+#include "Game/SoundId.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
@@ -228,7 +229,7 @@ void Controller::Update(float dt) {
                 info->m_rotation.y += s_turnStep;
                 info->m_rotation.x = 0.0f;
                 info->m_rotation.z = 0.0f;
-                AudioManager::Instance()->Play(0x754C, &info->m_position, this,
+                AudioManager::Instance()->Play(SE_Z5076_EBENGINE, &info->m_position, this,
                                                SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 2);
             }
         }

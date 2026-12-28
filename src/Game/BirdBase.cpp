@@ -25,6 +25,7 @@
 #include "Game/fn_801BFC28.h"
 #include "Game/Geometry.h"
 #include "Game/CharCommonCommand.h"
+#include "Game/SoundId.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
@@ -333,7 +334,7 @@ void BirdBase::UpdateFly(float dt) {
     }
 
     if (fn_801B64F8() <= 0.0f) {
-        AudioManager::Instance()->Play(0x205B, &m_position, 0, SE_OPTION_POSITION);
+        AudioManager::Instance()->Play(SE_WV91_AWVOICE4, &m_position, 0, SE_OPTION_POSITION);
         fn_801B6030(0);
         m_state = STATE_DESTROYED;
         m_substate = 0;
@@ -372,7 +373,7 @@ void BirdBase::ApplyDamage(float damage, const Vector3 *position, const Vector3 
             m_model->ChangeState(BirdModelBase::STATE_DAMAGE);
             fn_801B6510(-std::floor(damage));
             m_damageCooldown = m_params->damageCooldown;
-            AudioManager::Instance()->Play(0x205A, &m_position, 0, SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(SE_WV90_AWVOICE3, &m_position, 0, SE_OPTION_POSITION);
             vibration = 4;
         }
     } else if (damage >= 0.3f) {

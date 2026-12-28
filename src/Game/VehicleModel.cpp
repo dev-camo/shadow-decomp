@@ -27,6 +27,7 @@
 #include "Game/MotionControl.h"
 #include "Game/MotionRange.h"
 #include "Game/Geometry.h"
+#include "Game/SoundId.h"
 #include "boost/scoped_array.hpp"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -50,7 +51,8 @@ CHECK_SIZEOF(EventFeedback, 0x8);
  * that the event's payload points to (name inferred). Neither event checks the index, so a motion
  * must only pass 0 to 5. */
 static const EventFeedback s_eventFeedback[6] = {
-    {0x204F, -1}, {0x2050, 1}, {0x204C, -1}, {0x2051, -1}, {0x2056, -1}, {0x2057, -1},
+    {SE_WV79_JVJUMP, -1},   {SE_WV80_JVLANDING, 1}, {SE_WV76_JVFOOTSTEP, -1},
+    {SE_WV81_JVERNIER, -1}, {SE_WV86_AWFLYING, -1}, {SE_WV87_AWIND, -1},
 };
 
 /* The model's state (0x6C bytes; constructor USA (GUPE8P) 0x8023037C, destructor 0x802302BC). */
