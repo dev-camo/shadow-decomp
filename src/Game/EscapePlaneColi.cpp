@@ -22,25 +22,29 @@
 #include "boost/bind.hpp"
 #include "boost/shared_ptr.hpp"
 
+/* Parameter "type" values (names from s_typeLabels). */
+enum Type { TYPE_MOVE = 0, TYPE_STOP = 1, TYPE_ACCELERATE = 2, TYPE_SET_POS = 3, TYPE_COUNT = 4 };
+
 /* The labels of the parameter "type", and those of the two parameters after it, which depend on
  * the type. */
-static const char *s_typeLabels[4] = {"type : Move", "type : Stop", "type : Accelerate",
-                                      "type : SetPos"};
+static const char *s_typeLabels[TYPE_COUNT] = {"type : Move", "type : Stop", "type : Accelerate",
+                                               "type : SetPos"};
 static const char *s_timeLabels[3] = {"no timer", "sec", "route"};
 static const char *s_valueLabels[3] = {"Not in Use", "speed", "rate(0.0 - 1.0)"};
 
 /* The label callback of the descriptor's last three parameters (name inferred): the labels of the
- * two floats follow the value of the last "type" label request. The fifth is "route" for the type 3
- * and otherwise "sec" when its value is above 0 and "no timer" when it is not; the sixth is "speed"
- * for the type 2, "rate(0.0 - 1.0)" for the type 3 and otherwise "Not in Use". */
+ * two floats follow the value of the last "type" label request. The fifth is "route" for
+ * TYPE_SET_POS and otherwise "sec" when its value is above 0 and "no timer" when it is not; the
+ * sixth is "speed" for TYPE_ACCELERATE, "rate(0.0 - 1.0)" for TYPE_SET_POS and otherwise "Not in
+ * Use". */
 static const char *GetParamLabel(GadgetParamCursor *cursor) {
-    static s32 s_type = 0;
+    static s32 s_type = TYPE_MOVE;
 
     if (cursor->m_index == 3) {
         s_type = cursor->m_value;
         return s_typeLabels[cursor->m_value];
     } else if (cursor->m_index == 4) {
-        if (s_type == 3) {
+        if (s_type == TYPE_SET_POS) {
             return s_timeLabels[2];
         }
         if (cursor->m_floatValue > 0.0f) {
@@ -48,10 +52,10 @@ static const char *GetParamLabel(GadgetParamCursor *cursor) {
         }
         return s_timeLabels[0];
     } else if (cursor->m_index == 5) {
-        if (s_type == 2) {
+        if (s_type == TYPE_ACCELERATE) {
             return s_valueLabels[1];
         }
-        if (s_type == 3) {
+        if (s_type == TYPE_SET_POS) {
             return s_valueLabels[2];
         }
         return s_valueLabels[0];
@@ -74,12 +78,12 @@ void Finalize() {}
  * (ID_ESCAPE_PLANE) touches the collision, it looks up the first character info in CharInfoTable
  * with ID_ESCAPE_PLANE_CONTROLLER (that of an EscapePlaneController::Controller). When there is
  * such an entry and its character info still exists, it sends that one a command chosen by the
- * parameter "type": 0 a GadgetCommand::MoveStartCommand and 1 a GadgetCommand::MoveEndCommand with
- * the fifth parameter, 2 an AccelerateCommand with the vector (sixth parameter, 0, 0) and 3 a
- * SetPositionCommand with the vector (fifth parameter, sixth parameter, 0); other types send
- * nothing. Whether or not a command was sent, it then sets CommandCollision::FLAG_TRIGGERED in the
- * CommandCollision's flags, and the CommandCollision does not call it while that bit is set.
- * Without such a touch it does nothing. */
+ * parameter "type": TYPE_MOVE a GadgetCommand::MoveStartCommand and TYPE_STOP a
+ * GadgetCommand::MoveEndCommand with the fifth parameter, TYPE_ACCELERATE an AccelerateCommand with
+ * the vector (sixth parameter, 0, 0) and TYPE_SET_POS a SetPositionCommand with the vector (fifth
+ * parameter, sixth parameter, 0); other types send nothing. Whether or not a command was sent, it
+ * then sets CommandCollision::FLAG_TRIGGERED in the CommandCollision's flags, and the
+ * CommandCollision does not call it while that bit is set. Without such a touch it does nothing. */
 static void OnCollision(CommandCollision::Args &args) {
     ColliDetectArgs *detectArgs = args.m_detectArgs;
     CommandCollision::Params *params = args.m_params;
@@ -99,22 +103,22 @@ static void OnCollision(CommandCollision::Args &args) {
         if (node != 0) {
             if (boost::shared_ptr<CharInfo> charInfo = node->charInfo.lock()) {
                 switch (params->m_type) {
-                case 0:
+                case TYPE_MOVE:
                     charInfo->ReceiveCommand(
                         new GadgetCommand::MoveStartCommand(params->field_0x10, 4));
                     break;
 
-                case 1:
+                case TYPE_STOP:
                     charInfo->ReceiveCommand(
                         new GadgetCommand::MoveEndCommand(params->field_0x10, 4));
                     break;
 
-                case 2:
+                case TYPE_ACCELERATE:
                     charInfo->ReceiveCommand(
                         new AccelerateCommand(Vector3(params->field_0x14, 0.0f, 0.0f), 4));
                     break;
 
-                case 3: {
+                case TYPE_SET_POS: {
                     /* Stored member by member: the original stores x before it reads the sixth
                      * parameter (0x8025E68C-0x8025E6A4). */
                     Vector3 position;
@@ -149,7 +153,7 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_SINGLE, "X", 0, 0, 0, 100.0f, 1.0f, 10000.0f, GetParamName, 0},
     {PARAM_SINGLE, "Y", 0, 0, 0, 100.0f, 1.0f, 10000.0f, GetParamName, 0},
     {PARAM_SINGLE, "Z", 0, 0, 0, 100.0f, 1.0f, 10000.0f, GetParamName, 0},
-    {PARAM_SINT32, "type", 0, 0, 3, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
+    {PARAM_SINT32, "type", TYPE_MOVE, TYPE_MOVE, TYPE_SET_POS, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
     {PARAM_SINGLE, "sec", 0, 0, 0, 1.0f, 0.0f, 10000.0f, GetParamLabel, 0},
     {PARAM_SINGLE, "Not in Use", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetParamLabel, 0},
     {PARAM_END},
