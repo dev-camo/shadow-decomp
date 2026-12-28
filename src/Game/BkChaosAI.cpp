@@ -213,7 +213,7 @@ void EnemyAIState_BkChaosAI_WaitChibi::Update() {
         m_ai->m_stateMachine.ChangeState(EnemyAIState_BkChaosAI_Wait::Instance());
         return;
     }
-    if (m_ai->m_enemy->IsInBoundary(*m_ai->fn_8017C3C8())) {
+    if (m_ai->m_enemy->IsInBoundary(m_ai->GetTargetPosition())) {
         fn_8019B0B0(m_ai->m_enemy, &m_ai->m_targetInfo.GetDirection());
     } else {
         fn_8019B0F8(m_ai->m_enemy, &m_ai->m_enemy->GetHomeRotation());
@@ -284,7 +284,7 @@ void EnemyAIState_BkChaosAI_Caution::Update() {
         }
         break;
     }
-    if (!m_ai->m_enemy->IsInBoundary(*m_ai->fn_8017C3C8())) {
+    if (!m_ai->m_enemy->IsInBoundary(m_ai->GetTargetPosition())) {
         m_ai->m_stateMachine.ChangeState(EnemyAIState_BkChaosAI_Wait::Instance());
     }
 }
@@ -296,9 +296,8 @@ void EnemyAIState_BkChaosAI_AttackStrech::Enter() {
     m_ai->m_step = 0;
 }
 
-/* Steps: 0 moves towards the target (fn_80196628) until fn_8019ABF4 or the 3 second timer, then
- * plays MOTION_ATTACK_STRECH; 1 waits for the motion to end and returns to Wait. With no
- * m_combinedCount left it goes to Caution. */
+/* Update the aim point until the enemy finishes turning or three seconds pass. Then play
+ * MOTION_ATTACK_STRECH and return to Wait. Losing the last chibi returns the enemy to Caution. */
 void EnemyAIState_BkChaosAI_AttackStrech::Update() {
     if (m_ai->m_chaos->m_combinedCount <= 0) {
         m_ai->m_stateMachine.ChangeState(EnemyAIState_BkChaosAI_Caution::Instance());
@@ -306,7 +305,7 @@ void EnemyAIState_BkChaosAI_AttackStrech::Update() {
     }
     switch (m_ai->m_step) {
     case 0:
-        m_ai->m_enemy->fn_8017DE10(m_ai->fn_80196628(-1.0f));
+        m_ai->m_enemy->fn_8017DE10(m_ai->GetAimPosition(-1.0f));
         if (m_ai->m_enemy->fn_8019ABF4() || m_ai->m_timer.IsExpired()) {
             m_ai->m_enemy->m_status->fn_8017B61C(BkChaos::MOTION_ATTACK_STRECH, true);
             m_ai->m_step++;

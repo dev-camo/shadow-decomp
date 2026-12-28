@@ -208,7 +208,7 @@ void BkWingLargeBase::fn_801919C0() {
 void BkWingLargeBase::fn_8019B35C(SetAdapter *owner) {
     fn_8019B360(owner);
     fn_8019B404(GetPosition(), GetRotation());
-    m_control->fn_8017C680();
+    m_control->ResetCtrl();
 }
 
 void BkWingLargeBase::fn_8019B360(SetAdapter *owner) {

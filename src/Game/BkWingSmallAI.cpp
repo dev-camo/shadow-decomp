@@ -121,7 +121,7 @@ void EnemyAIState_BkWingSmallAI_Caution::Exit() {}
 
 void EnemyAIState_BkWingSmallAI_Attack::Enter() {
     m_ai->m_enemy->m_status->fn_8017B61C(m_ai->field_0x8C->fn_8017FA78(), true);
-    m_ai->m_enemy->fn_8017DE10(m_ai->fn_80196628(-1.0f) + Vector3(0.0f, 5.0f, 0.0f));
+    m_ai->m_enemy->fn_8017DE10(m_ai->GetAimPosition(-1.0f) + Vector3(0.0f, 5.0f, 0.0f));
     fn_8019AA40(m_ai->m_enemy, 0x603D, true);
     m_ai->m_timer.Set(3.0f);
     m_ai->m_step = 0;

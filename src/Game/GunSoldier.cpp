@@ -236,7 +236,7 @@ GunSoldierBase::~GunSoldierBase() {
 void GunSoldierBase::fn_8019B35C(SetAdapter *owner) {
     fn_8019B360(owner);
     fn_8019B404(GetPosition(), GetRotation());
-    m_control->fn_8017C680();
+    m_control->ResetCtrl();
 }
 
 /* Limits value to [minimum, maximum] (helper name inferred). */
@@ -318,7 +318,7 @@ void GunSoldierBase::fn_8019B360(SetAdapter *owner) {
 /* Outside the boundary in appear type OFFSETPOS (4) the weapon is put away and the enemy turns
  * inactive; otherwise the weapon is readied and the enemy turns active (as in BkGiant). */
 void GunSoldierBase::fn_801A7FA0() {
-    if (field_0x274 == 4 && !IsInBoundary(*m_control->fn_8017C3C8())) {
+    if (field_0x274 == 4 && !IsInBoundary(m_control->GetTargetPosition())) {
         if (m_weapon != 0) {
             m_weapon->fn_801AA830();
         }
@@ -435,7 +435,7 @@ void GunSoldierBase::fn_8019B3A0() {
  * weapon with the hand matrix and plays sound 0x600D when the status asks for it. */
 void GunSoldierBase::fn_8019B3A8(float dt) {
     EnemyWalkerCommon::fn_8019B3A8(dt);
-    if (IsInBoundary(*m_control->fn_8017C3C8())) {
+    if (IsInBoundary(m_control->GetTargetPosition())) {
         if (!field_0x354) {
             if (field_0x274 == 5) {
                 field_0x35C.RequestOnce(3);
@@ -447,7 +447,8 @@ void GunSoldierBase::fn_8019B3A8(float dt) {
             field_0x354 = true;
         }
     } else {
-        if (!field_0x355 && fn_8019B200(this, m_control->fn_8017C3C8()) < s_reactRangeSquared &&
+        if (!field_0x355 &&
+            fn_8019B200(this, &m_control->GetTargetPosition()) < s_reactRangeSquared &&
             field_0x274 != 5) {
             int type = field_0x288[field_0x280].field_0x14;
             if (type == 0) {

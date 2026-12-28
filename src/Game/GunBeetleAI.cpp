@@ -96,7 +96,7 @@ void EnemyAIState_GunBeetleAI_Attack::Enter() {
 }
 
 void EnemyAIState_GunBeetleAI_Attack::Update() {
-    if (!m_ai->m_enemy->IsInBoundary(*m_ai->fn_8017C3C8())) {
+    if (!m_ai->m_enemy->IsInBoundary(m_ai->GetTargetPosition())) {
         m_ai->m_stateMachine.ChangeState(EnemyAIState_FlyerCommonAI_WaitFloating::Instance());
     } else {
         Vector3 direction(m_ai->m_targetInfo.GetDirection());

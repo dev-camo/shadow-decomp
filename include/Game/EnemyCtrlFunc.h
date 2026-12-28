@@ -4,40 +4,40 @@
 #include "Game/Geometry.h"
 #include "layout_check.h"
 
-/* Original RTTI name. Seven virtual slots and no virtual destructor; the vptr follows 0x18 bytes of
- * data. Method placeholders name the base implementations in its original vtable. Slot 0x10's base
- * returns this, i.e. the vector at 0x0, and slot 0x14's returns the angles at 0xC (const inferred
- * for both); EnemyBaseAI's overrides return a character info's position and rotation angles instead
- * (or the enemy's, from GetPosition and GetRotation), and its slot 0x18 that rotation's y angle.
- * Slot 0x1C returns a vector by value (its base copies the vector at 0x0). The float parameters of
- * slots 0x0C and 0x1C come from the callers, which pass f1, and the overrides, which read it; slot
- * 0x18 returns a float in f1. */
+/* Original RTTI name. The method and member names are inferred. The vptr follows
+ * 0x18 bytes of data. There is no virtual destructor.
+ *
+ * The base returns its own target position and rotation and copies the position for GetAimPosition.
+ * GetTargetYaw returns zero. EnemyBaseAI uses the nearest player for position and aim, but player
+ * one for rotation and yaw. With no such player it uses the enemy's own position or rotation.
+ *
+ * The callers pass the time step and aim radius in f1. EnemyBaseAI reads both. The yaw also
+ * returns in f1. */
 class EnemyCtrlFunc {
   public:
-    /* Its copy (0x8019B370, USA (GUPE8P)) stores the vtable and Angle3's three zeros at 0xC; the
-     * vector at 0x0 stays uninitialised. */
+    /* The constructor (USA (GUPE8P) 0x8019B370) stores the vtable and three zeros at 0xC. It
+     * leaves m_targetPosition untouched. The default controller has static storage. */
     EnemyCtrlFunc();
 
-    /* 0x00 */ Vector3 field_0x0;
-    /* 0x0C */ Angle3 field_0xC;
+    /* 0x00 */ Vector3 m_targetPosition;
+    /* 0x0C */ Angle3 m_targetRotation;
 
-    virtual void fn_8019B420();     // 0x08
+    virtual void SetupCtrl();       // 0x08
     virtual void UpdateCtrl(float); // 0x0C
-    // 0x10 and 0x20 are defined in the class: the DOL keeps the EggPawn file's copies (0x8017C3C8
-    // and 0x8017C680, USA), which follow their first callers there, and this class's vtable
-    // (0x8053A4DC, USA) lists them.
-    virtual const Vector3 *fn_8017C3C8() { // 0x10
-        return &field_0x0;
+    // GetTargetPosition and ResetCtrl are defined in the class. EggPawn's copies follow their
+    // first callers (USA 0x8017C3C8 and 0x8017C680). The vtable at 0x8053A4DC lists them.
+    virtual const Vector3 &GetTargetPosition() { // 0x10
+        return m_targetPosition;
     }
-    virtual const Angle3 *fn_8019B428(); // 0x14
-    virtual float fn_8019B430();         // 0x18
+    virtual const Angle3 &GetTargetRotation(); // 0x14
+    virtual float GetTargetYaw();              // 0x18
     /* Defined in the class: the DOL keeps the GunRobot file's copy (0x80196628, USA). */
-    virtual Vector3 fn_80196628(float) { // 0x1C
-        return field_0x0;
+    virtual Vector3 GetAimPosition(float) { // 0x1C
+        return m_targetPosition;
     }
-    virtual void fn_8017C680() {} // 0x20
+    virtual void ResetCtrl() {} // 0x20
 };
-CHECK_OFFSETOF(EnemyCtrlFunc, field_0xC, 0xC);
+CHECK_OFFSETOF(EnemyCtrlFunc, m_targetRotation, 0xC);
 CHECK_SIZEOF(EnemyCtrlFunc, 0x1C);
 
 #endif

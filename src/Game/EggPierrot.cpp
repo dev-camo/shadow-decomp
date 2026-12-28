@@ -113,7 +113,7 @@ void BakudanManager::Update() {
             Unk801A4430 *frames = m_owner->fn_8017CC74();
             if (frames != 0 && frames->fn_801A46E4(s_bombFrames[2]) != 0) {
                 Vector3 start(GetMatrixTranslation(*frames->fn_801A46E4(s_bombFrames[2])));
-                Vector3 toTarget(*m_owner->m_control->fn_8017C3C8() - start);
+                Vector3 toTarget(m_owner->m_control->GetTargetPosition() - start);
                 // Throws only when the target lies ahead: the dot product of the (unnormalized)
                 // offset to it and the enemy's facing must exceed 0.5.
                 if (Dot(toTarget, RotateY(Vector3(0.0f, 0.0f, -1.0f), m_owner->GetRotation().y)) >
@@ -443,7 +443,7 @@ EggPierrot::~EggPierrot() {
 void EggPierrot::fn_8019B35C(SetAdapter *owner) {
     fn_8019B360(owner);
     fn_8019B404(GetPosition(), GetRotation());
-    m_control->fn_8017C680();
+    m_control->ResetCtrl();
 }
 
 void EggPierrot::fn_8019B360(SetAdapter *owner) {
@@ -476,7 +476,7 @@ void EggPierrot::fn_8017B718(unsigned char value) {
 }
 
 void EggPierrot::fn_801A7FA0() {
-    if (m_setData.appearType == APPEAR_OFFSET && !IsInBoundary(*m_control->fn_8017C3C8())) {
+    if (m_setData.appearType == APPEAR_OFFSET && !IsInBoundary(m_control->GetTargetPosition())) {
         m_status->fn_8017B718(1);
         m_status->fn_8017B710(0);
     } else {
@@ -533,7 +533,7 @@ void EggPierrot::fn_8019B3A8(float dt) {
     }
     EnemyWalkerCommon::fn_8019B3A8(dt);
     GetPosition() = position;
-    if (m_boundary.IsInMoveRange(*m_control->fn_8017C3C8())) {
+    if (m_boundary.IsInMoveRange(m_control->GetTargetPosition())) {
         m_isTargetInMoveRange = true;
     } else {
         m_isTargetInMoveRange = false;

@@ -220,7 +220,7 @@ void EnemyAIState_BkWormAI_WaitAppear::Enter() {
 void EnemyAIState_BkWormAI_WaitAppear::Update() {
     switch (m_ai->m_step) {
     case 0:
-        if (m_ai->m_enemy->IsInBoundary(*m_ai->fn_8017C3C8()) && m_ai->m_timer.IsExpired()) {
+        if (m_ai->m_enemy->IsInBoundary(m_ai->GetTargetPosition()) && m_ai->m_timer.IsExpired()) {
             m_ai->m_worm->PlayHoleEffect(m_ai->m_enemy->GetPosition(), 1);
             m_ai->m_timer.Set(1.0f);
             m_ai->m_step++;

@@ -192,7 +192,7 @@ void EnemyAIState_GunBigfootAI_WaitCrouching::Enter() {
 void EnemyAIState_GunBigfootAI_WaitCrouching::Update() {
     switch (m_ai->m_step) {
     case 0:
-        if (m_ai->m_enemy->IsInBoundary(*m_ai->fn_8017C3C8())) {
+        if (m_ai->m_enemy->IsInBoundary(m_ai->GetTargetPosition())) {
             m_ai->m_enemy->m_status->fn_8017B61C(GunBigfoot::MOTION_STAND_UP, true);
             m_ai->m_step++;
         }
@@ -242,7 +242,7 @@ void EnemyAIState_GunBigfootAI_WaitHovering::Update() {
             }
             *fn_80181F0C(m_ai->m_enemy) += offset;
         }
-        if (m_ai->m_enemy->IsInBoundary(*m_ai->fn_8017C3C8())) {
+        if (m_ai->m_enemy->IsInBoundary(m_ai->GetTargetPosition())) {
             if (m_ai->m_bigfoot->m_setData.appearType == GunBigfoot::APPEAR_HOVERING) {
                 m_ai->m_enemy->m_status->fn_8017B61C(GunBigfoot::MOTION_HOVER_END, true);
                 m_ai->m_bigfoot->m_hovering = false;
@@ -269,7 +269,7 @@ void EnemyAIState_GunBigfootAI_WaitActAttack::Enter() {
 }
 
 void EnemyAIState_GunBigfootAI_WaitActAttack::Update() {
-    if (m_ai->m_enemy->IsInBoundary(*m_ai->fn_8017C3C8())) {
+    if (m_ai->m_enemy->IsInBoundary(m_ai->GetTargetPosition())) {
         m_ai->fn_8019D1C8();
         return;
     }
@@ -305,8 +305,8 @@ void EnemyAIState_GunBigfootAI_GunAttack::Enter() {
 }
 
 void EnemyAIState_GunBigfootAI_GunAttack::Update() {
-    m_ai->m_bigfoot->SetAimPosition(*m_ai->fn_8017C3C8() +
-                                    RotateY(Vector3(0.0f, 0.0f, -20.0f), m_ai->fn_8019B430()));
+    m_ai->m_bigfoot->SetAimPosition(m_ai->GetTargetPosition() +
+                                    RotateY(Vector3(0.0f, 0.0f, -20.0f), m_ai->GetTargetYaw()));
     switch (m_ai->m_step) {
     case -1:
         if (m_ai->m_enemy->m_status->fn_8017B708()) {
@@ -323,7 +323,7 @@ void EnemyAIState_GunBigfootAI_GunAttack::Update() {
         }
         break;
     case 1:
-        if (!m_ai->m_enemy->IsInBoundary(*m_ai->fn_8017C3C8())) {
+        if (!m_ai->m_enemy->IsInBoundary(m_ai->GetTargetPosition())) {
             m_ai->fn_8019D428();
         } else if (m_ai->m_timer.IsExpired()) {
             fn_8019B0B0(m_ai->m_enemy, &m_ai->m_targetInfo.GetDirection());
@@ -350,14 +350,14 @@ void EnemyAIState_GunBigfootAI_HoverAttack::Enter() {
 }
 
 void EnemyAIState_GunBigfootAI_HoverAttack::Update() {
-    if (!m_ai->m_enemy->IsInBoundary(*m_ai->fn_8017C3C8())) {
+    if (!m_ai->m_enemy->IsInBoundary(m_ai->GetTargetPosition())) {
         m_ai->fn_8019D428();
         return;
     }
     switch (m_ai->m_step) {
     case 0: {
-        m_ai->m_bigfoot->SetAimPosition(m_ai->fn_80196628(-1.0f) +
-                                        RotateY(Vector3(0.0f, 0.0f, -20.0f), m_ai->fn_8019B430()));
+        m_ai->m_bigfoot->SetAimPosition(m_ai->GetAimPosition(-1.0f) +
+                                        RotateY(Vector3(0.0f, 0.0f, -20.0f), m_ai->GetTargetYaw()));
         Vector3 target(m_ai->m_targetInfo.GetDirection());
         m_ai->m_turnControl.TurnYawToDirection(target);
         if (m_ai->m_timer.IsExpired()) {
@@ -371,8 +371,8 @@ void EnemyAIState_GunBigfootAI_HoverAttack::Update() {
     case 1: {
         float ratio = m_ai->m_timer.GetRatio();
         m_ai->m_bigfoot->SetAimPosition(
-            m_ai->fn_80196628(-1.0f) +
-            RotateY(Vector3(0.0f, 0.0f, -20.0f * ratio), m_ai->fn_8019B430()));
+            m_ai->GetAimPosition(-1.0f) +
+            RotateY(Vector3(0.0f, 0.0f, -20.0f * ratio), m_ai->GetTargetYaw()));
         if (m_ai->m_enemy->m_status->fn_8017B700()) {
             m_ai->m_enemy->m_status->fn_8017B61C(GunBigfoot::MOTION_WAIT_HOVERING, true);
             m_ai->m_enemy->fn_8017DE10(
@@ -382,8 +382,8 @@ void EnemyAIState_GunBigfootAI_HoverAttack::Update() {
         break;
     }
     case 2: {
-        m_ai->m_bigfoot->SetAimPosition(m_ai->fn_80196628(-1.0f) +
-                                        RotateY(Vector3(0.0f, 0.0f, -20.0f), m_ai->fn_8019B430()));
+        m_ai->m_bigfoot->SetAimPosition(m_ai->GetAimPosition(-1.0f) +
+                                        RotateY(Vector3(0.0f, 0.0f, -20.0f), m_ai->GetTargetYaw()));
         Vector3 target(m_ai->m_targetInfo.GetDirection());
         m_ai->m_turnControl.TurnYawToDirection(target);
         if (fn_8019B298(m_ai->m_enemy, &m_ai->m_enemy->field_0x6C) < 2.0f) {

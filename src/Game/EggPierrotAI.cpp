@@ -276,7 +276,7 @@ void EnemyAIState_EggPierrotAI_Ottoto::Exit() {
 
 void EnemyAIState_EggPierrotAI_DashAttack::Enter() {
     m_ai->m_pierrot->StopBakudan();
-    m_ai->m_enemy->fn_8017DE10(m_ai->fn_80196628(-1.0f));
+    m_ai->m_enemy->fn_8017DE10(m_ai->GetAimPosition(-1.0f));
     m_ai->m_enemy->m_status->fn_8017B61C(EggPierrot::MOTION_DASH_ATTACK, true);
     m_ai->m_timer.Set(3.0f);
     m_ai->m_step = 0;
@@ -292,12 +292,12 @@ void EnemyAIState_EggPierrotAI_DashAttack::Update() {
         }
         break;
     case 1:
-        if (!m_ai->m_enemy->IsInBoundary(*m_ai->fn_8017C3C8())) {
+        if (!m_ai->m_enemy->IsInBoundary(m_ai->GetTargetPosition())) {
             m_ai->fn_8019D428();
         } else if (!m_ai->m_pierrot->m_isTargetInMoveRange) {
             m_ai->fn_8019D1C8();
         } else if (m_ai->m_timer.IsExpired()) {
-            m_ai->m_enemy->fn_8017DE10(m_ai->fn_80196628(-1.0f));
+            m_ai->m_enemy->fn_8017DE10(m_ai->GetAimPosition(-1.0f));
             m_ai->m_enemy->m_status->fn_8017B61C(EggPierrot::MOTION_DASH_ATTACK, true);
             m_ai->m_timer.Set(3.0f);
             m_ai->m_step--;
@@ -318,7 +318,7 @@ void EnemyAIState_EggPierrotAI_BakudanAttack::Enter() {
 void EnemyAIState_EggPierrotAI_BakudanAttack::Update() {
     fn_8019B0B0(m_ai->m_enemy, &m_ai->m_targetInfo.GetDirection());
     m_ai->m_enemy->fn_8019ABF4();
-    if (!m_ai->m_enemy->IsInBoundary(*m_ai->fn_8017C3C8())) {
+    if (!m_ai->m_enemy->IsInBoundary(m_ai->GetTargetPosition())) {
         m_ai->fn_8019D428();
     } else if (m_ai->m_pierrot->m_isTargetInMoveRange) {
         m_ai->fn_8019D1C8();

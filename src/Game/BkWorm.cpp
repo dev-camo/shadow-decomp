@@ -156,7 +156,7 @@ void BkWormBase::fn_8019B3A8(float dt) {
     if (!IsDead() && IsDamaged() && !WasDamaged()) {
         AudioManager::Instance()->Play(0x602A, &m_enemy->GetPosition(), 0, SE_OPTION_POSITION);
     } else {
-        if (m_enemy->IsInBoundary(*m_enemy->m_control->fn_8017C3C8())) {
+        if (m_enemy->IsInBoundary(m_enemy->m_control->GetTargetPosition())) {
             if ((field_0x2B0 -= dt) < 0.0f) {
                 field_0x2B0 = RandomRange(8.0f, 12.0f);
                 fn_8019A954(this, 0x6029, true);
@@ -327,7 +327,7 @@ void BkWorm::fn_8019B35C(SetAdapter *owner) {
     int weaponType = m_setData.weaponType;
     fn_8019B360(owner);
     fn_8019B404(m_enemy->GetPosition(), m_enemy->GetRotation());
-    m_control->fn_8017C680();
+    m_control->ResetCtrl();
     if (weaponType != m_setData.weaponType) {
         fn_801919C0();
     }

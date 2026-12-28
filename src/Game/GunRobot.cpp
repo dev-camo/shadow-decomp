@@ -76,7 +76,7 @@ const Unk801A35ACEntry lbl_804CA1A0[3] = {{6, -1}, {7, 30}, {8, 10}};
 const char *GunRobotTask::s_name = "GunRobot";
 
 /* Motion node callback for node 25 (registered by fn_801919C0 with the robot as its argument):
- * while fn_8019531C holds, turns the node towards the position the AI's fn_80196628(-1.0f) returns.
+ * while fn_8019531C holds, turns the node towards the result of GetAimPosition(-1.0f).
  * ForwardToAngles gives the direction's pitch in x and yaw in y. The pitch is applied about x
  * (Matrix34::RotateX) and limited to 30 degrees, but the original tests its upper limit with 20
  * (USA (GUPE8P) 0x801964F4), so a pitch between 20 and 30 becomes 30. The yaw is limited to 10
@@ -91,7 +91,7 @@ void fn_801963D0(_stMtnCallbackParam *data) {
     Matrix34 body;
     body = fn_8018F870(&robot->GetRotation(), ROTATE_ORDER_XYZ);
     if (robot->fn_8019531C()) {
-        Vector3 target(robot->m_control->fn_80196628(-1.0f));
+        Vector3 target(robot->m_control->GetAimPosition(-1.0f));
         SetTranslation(&body, position);
         Vector3 local(body.Inverse() * target);
         Vector3 direction(local.Normalized());
@@ -170,7 +170,7 @@ void GunRobot::fn_8019B35C(SetAdapter *owner) {
     int previousWeaponType = m_setData.weaponType;
     fn_8019B360(owner);
     fn_8019B404(GetPosition(), GetRotation());
-    m_control->fn_8017C680();
+    m_control->ResetCtrl();
     if (previousBodyType != m_setData.bodyType) {
         fn_801919C0();
     }
@@ -391,7 +391,7 @@ int GunRobot::GetDashMotion() const {
  * first time it counts down), and is then shown. */
 void GunRobot::fn_801A7FA0() {
     if (m_setData.appearType != 0 || m_setData.appearType == 2) {
-        if (!m_enemy->IsInBoundary(*m_control->fn_8017C3C8())) {
+        if (!m_enemy->IsInBoundary(m_control->GetTargetPosition())) {
             if (m_weapon != 0) {
                 m_weapon->fn_801AA830();
             }
@@ -456,7 +456,7 @@ WaitActMoveType GunRobot::GetWaitActMoveType() {
 }
 
 bool GunRobot::fn_8019531C() {
-    if (fn_8017B6F8() == fn_8017FA78() && IsInBoundary(*m_control->fn_8017C3C8())) {
+    if (fn_8017B6F8() == fn_8017FA78() && IsInBoundary(m_control->GetTargetPosition())) {
         return true;
     }
     return false;

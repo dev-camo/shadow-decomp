@@ -287,7 +287,7 @@ ScoreId BkSoldierBase::GetScoreId() {
 void BkSoldierBase::fn_8019B35C(SetAdapter *owner) {
     fn_8019B360(owner);
     fn_8019B404(GetPosition(), GetRotation());
-    m_control->fn_8017C680();
+    m_control->ResetCtrl();
 }
 
 void BkSoldierBase::fn_8019B360(SetAdapter *owner) {
@@ -403,7 +403,7 @@ void BkSoldierBase::fn_8019B360(SetAdapter *owner) {
 
 void BkSoldierBase::fn_801A7FA0() {
     if (field_0x274 == 4 || field_0x274 == 5) {
-        if (!m_enemy->IsInBoundary(*m_control->fn_8017C3C8())) {
+        if (!m_enemy->IsInBoundary(m_control->GetTargetPosition())) {
             m_enemy->m_status->fn_8017B710(0);
             m_enemy->m_status->fn_8017B718(1);
             if (field_0x354 != 0) {
@@ -497,7 +497,7 @@ void BkSoldierBase::fn_8019B3A8(float dt) {
         field_0x354->fn_801AA8E4(field_0xEC);
         field_0x354->fn_801AB4F4(dt);
     }
-    if (m_enemy->IsInBoundary(*m_enemy->m_control->fn_8017C3C8())) {
+    if (m_enemy->IsInBoundary(m_enemy->m_control->GetTargetPosition())) {
         float timer = field_0x35C - dt;
         field_0x35C = timer;
         if (timer < 0.0f) {
@@ -719,7 +719,7 @@ void BkSoldierBase::fn_8018D178() {
 }
 
 bool BkSoldierBase::fn_8018D120() {
-    if (IsInBoundary(*m_control->fn_8017C3C8())) {
+    if (IsInBoundary(m_control->GetTargetPosition())) {
         return true;
     }
     return false;

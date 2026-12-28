@@ -405,14 +405,14 @@ void EnemyAIState_GunSoldierAI_Thanks::Update() {
         }
         break;
     case 1:
-        if (!m_ai->m_enemy->IsInBoundary(*m_ai->fn_8017C3C8())) {
+        if (!m_ai->m_enemy->IsInBoundary(m_ai->GetTargetPosition())) {
             float time = RandomRange(5.0f, 15.0f);
             m_ai->m_timer.Set(time);
             m_ai->m_step = 2;
         }
         break;
     case 2:
-        if (m_ai->m_enemy->IsInBoundary(*m_ai->fn_8017C3C8()) || m_ai->m_timer.IsExpired()) {
+        if (m_ai->m_enemy->IsInBoundary(m_ai->GetTargetPosition()) || m_ai->m_timer.IsExpired()) {
             m_ai->m_enemy->m_status->fn_8017B61C(13, true);
             m_ai->m_step = 0;
         }
@@ -451,7 +451,7 @@ void EnemyAIState_GunSoldierAI_ChaseTarget::Enter() {
 
 void EnemyAIState_GunSoldierAI_ChaseTarget::Update() {
     m_ai->m_turnControl.TurnYawToDirection(m_ai->m_targetInfo.GetDirection());
-    if (!m_ai->m_enemy->IsInBoundary(*m_ai->fn_8017C3C8())) {
+    if (!m_ai->m_enemy->IsInBoundary(m_ai->GetTargetPosition())) {
         m_ai->m_stateMachine.ChangeState(EnemyAIState_GunSoldierAI_GoHome::Instance());
     } else if (m_ai->m_targetInfo.GetDistanceXZ() < 15.0f) {
         m_ai->m_stateMachine.ChangeState(EnemyAIState_GunSoldierAI_NearAttack::Instance());
@@ -467,7 +467,7 @@ void EnemyAIState_GunSoldierAI_NearAttack::Enter() {
 
 void EnemyAIState_GunSoldierAI_NearAttack::Update() {
     m_ai->m_turnControl.TurnYawToDirection(m_ai->m_targetInfo.GetDirection());
-    if (!m_ai->m_enemy->IsInBoundary(*m_ai->fn_8017C3C8())) {
+    if (!m_ai->m_enemy->IsInBoundary(m_ai->GetTargetPosition())) {
         m_ai->m_stateMachine.ChangeState(EnemyAIState_GunSoldierAI_GoHome::Instance());
         return;
     }
@@ -520,7 +520,7 @@ void EnemyAIState_GunSoldierAI_Attack::Update() {
         }
         break;
     }
-    if (!m_ai->m_enemy->IsInBoundary(*m_ai->fn_8017C3C8())) {
+    if (!m_ai->m_enemy->IsInBoundary(m_ai->GetTargetPosition())) {
         m_ai->m_stateMachine.ChangeState(EnemyAIState_GunSoldierAI_GoHome::Instance());
     }
 }
@@ -538,7 +538,7 @@ void EnemyAIState_GunSoldierAI_GoHome::Enter() {
 void EnemyAIState_GunSoldierAI_GoHome::Update() {
     Vector3 direction = m_ai->m_enemy->field_0x6C - m_ai->m_enemy->GetPosition();
     m_ai->m_turnControl.TurnYawToDirection(direction);
-    if (m_ai->m_enemy->IsInBoundary(*m_ai->fn_8017C3C8())) {
+    if (m_ai->m_enemy->IsInBoundary(m_ai->GetTargetPosition())) {
         m_ai->m_stateMachine.ChangeState(EnemyAIState_GunSoldierAI_Caution::Instance());
     } else {
         direction.y = 0.0f;

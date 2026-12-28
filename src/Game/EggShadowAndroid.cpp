@@ -216,7 +216,7 @@ EggShadowAndroid::~EggShadowAndroid() {
 void EggShadowAndroid::fn_8019B35C(SetAdapter *owner) {
     fn_8019B360(owner);
     fn_8019B404(GetPosition(), GetRotation());
-    m_control->fn_8017C680();
+    m_control->ResetCtrl();
 }
 
 void EggShadowAndroid::fn_8019B360(SetAdapter *owner) {
@@ -230,7 +230,7 @@ void EggShadowAndroid::fn_8019B360(SetAdapter *owner) {
 }
 
 void EggShadowAndroid::fn_801A7FA0() {
-    if (m_setData.appearType == APPEAR_OFFSET && !IsInBoundary(*m_control->fn_8017C3C8())) {
+    if (m_setData.appearType == APPEAR_OFFSET && !IsInBoundary(m_control->GetTargetPosition())) {
         m_status->fn_8017B718(1);
         m_status->fn_8017B710(0);
     } else {

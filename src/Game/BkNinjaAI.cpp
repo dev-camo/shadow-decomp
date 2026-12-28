@@ -216,7 +216,7 @@ void EnemyAIState_BkNinjaAI_WaitWarp::Update() {
         }
         break;
     case 4:
-        if (m_ai->m_enemy->IsInBoundary(*m_ai->fn_8017C3C8())) {
+        if (m_ai->m_enemy->IsInBoundary(m_ai->GetTargetPosition())) {
             m_ai->m_stateMachine.ChangeState(EnemyAIState_BkNinjaAI_AppearHome::Instance());
         } else if (m_ai->m_timer.IsExpired()) {
             m_ai->m_ninja->SwitchWarpPos();
@@ -251,7 +251,7 @@ void EnemyAIState_BkNinjaAI_MoveDisappear::Update() {
     case 0:
         if (m_ai->m_timer.IsExpired()) {
             m_ai->m_enemy->GetPosition() =
-                m_ai->m_ninja->FindPositionAround(*m_ai->fn_8017C3C8(), 100.0f);
+                m_ai->m_ninja->FindPositionAround(m_ai->GetTargetPosition(), 100.0f);
             m_ai->m_enemy->GetRotation().y = m_ai->m_targetInfo.GetYaw();
             m_ai->m_timer.Set(1.0f);
             m_ai->m_step++;
@@ -304,7 +304,7 @@ void EnemyAIState_BkNinjaAI_AppearHome::Update() {
         break;
     case 2:
         if (m_ai->m_enemy->m_status->fn_8017B708()) {
-            if (!m_ai->m_enemy->IsInBoundary(*m_ai->fn_8017C3C8())) {
+            if (!m_ai->m_enemy->IsInBoundary(m_ai->GetTargetPosition())) {
                 m_ai->fn_8019D428();
             } else {
                 m_ai->fn_8019D1C8();
@@ -341,7 +341,7 @@ void EnemyAIState_BkNinjaAI_GunAttack::Update() {
         break;
     case 1:
         if (m_ai->m_enemy->m_status->fn_8017B700()) {
-            if (!m_ai->m_enemy->IsInBoundary(*m_ai->fn_8017C3C8())) {
+            if (!m_ai->m_enemy->IsInBoundary(m_ai->GetTargetPosition())) {
                 m_ai->fn_8019D428();
                 break;
             }

@@ -223,7 +223,7 @@ void EggPawnBase::fn_8019B3A0() {
         field_0x2E0 = new EnemyWeapon(boost::weak_ptr<CharInfo>(fn_8017D014(this)),
                                       lbl_804C62C4[fn_8017C8BC()]);
     }
-    m_control->fn_8017C680();
+    m_control->ResetCtrl();
 }
 
 void EggPawnBase::fn_8019B3A8(float dt) {
@@ -354,7 +354,7 @@ float EggPawnBase::fn_80181F04() const {
 void EggPawnBase::fn_8019B35C(SetAdapter *owner) {
     fn_8019B360(owner);
     fn_8019B404(GetPosition(), GetRotation());
-    m_control->fn_8017C680();
+    m_control->ResetCtrl();
 }
 
 float EggPawnBase::GetWaitActMoveSpeedRatio(WaitActPointIndex index) {
@@ -414,7 +414,7 @@ WaitActMoveType EggPawnBase::GetWaitActMoveType() {
 
 void EggPawnBase::fn_801A7FA0() {
     if (m_setData.appearType != 0 || m_setData.appearType == 2) {
-        if (!m_enemy->IsInBoundary(*m_control->fn_8017C3C8())) {
+        if (!m_enemy->IsInBoundary(m_control->GetTargetPosition())) {
             if (field_0x2E0 != 0) {
                 field_0x2E0->fn_801AA830();
             }

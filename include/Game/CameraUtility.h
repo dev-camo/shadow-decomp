@@ -26,8 +26,8 @@ void GetViewWindow(Vector2 *window, const ViewAngles &angles);
  * screenType, which can be ScreenType::None for factors of 1. CameraScreenManager::SetView
  * multiplies the angles by these factors, not their tangents, so where a factor is not 1 the two
  * can disagree about a position near the edge of the view. The divisions are not checked: z and the
- * tangents must be nonzero. EnemyBaseAI::fn_80196628 tests whether a result lies within -1 to 1 in
- * x and y and not above 0 in z. */
+ * tangents must be nonzero. EnemyBaseAI::GetAimPosition tests whether x and y lie in
+ * [-1, 1] and z is at most zero. */
 Vector3 ProjectPosition(const CameraView &view, const Vector3 &position, int screenType);
 /* Converts position, in coordinates from -1 to 1, to a point in the rectangle of the screen type
  * (name inferred), which must not be ScreenType::None. Coordinates are not clipped and can fall

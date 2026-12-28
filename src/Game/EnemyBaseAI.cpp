@@ -185,7 +185,7 @@ EnemyTargetInfo::EnemyTargetInfo() : m_isUpdated(false) {}
 
 void EnemyTargetInfo::Update() {
     m_isUpdated = true;
-    m_direction = *m_ai->fn_8017C3C8() - m_enemy->GetPosition();
+    m_direction = m_ai->GetTargetPosition() - m_enemy->GetPosition();
     Vector3 offset(m_direction);
     offset.y = 0.0f;
     m_distanceXZ = offset.Length();
@@ -304,7 +304,7 @@ EnemyBaseAI::EnemyBaseAI() {
     }
 }
 
-void EnemyBaseAI::fn_8019B420() {
+void EnemyBaseAI::SetupCtrl() {
     fn_8019D4D8();
 }
 
@@ -495,26 +495,26 @@ void EnemyBaseAI::fn_8019DC9C(CharCommand &command) {
     }
 }
 
-const Vector3 *EnemyBaseAI::fn_8017C3C8() {
+const Vector3 &EnemyBaseAI::GetTargetPosition() {
     boost::weak_ptr<CharInfo> target =
         PlayerManager::Instance()->GetNearestPlayer(&m_enemy->GetPosition());
     if (!target.expired()) {
         boost::shared_ptr<CharInfo> character = target.lock();
-        return &character->m_position;
+        return character->m_position;
     }
-    return &m_enemy->GetPosition();
+    return m_enemy->GetPosition();
 }
 
-const Angle3 *EnemyBaseAI::fn_8019B428() {
+const Angle3 &EnemyBaseAI::GetTargetRotation() {
     boost::weak_ptr<CharInfo> target = PlayerManager::Instance()->GetPlayer(g_player1Id);
     boost::shared_ptr<CharInfo> character = target.lock();
     if (character) {
-        return &character->m_rotation;
+        return character->m_rotation;
     }
-    return &m_enemy->GetRotation();
+    return m_enemy->GetRotation();
 }
 
-float EnemyBaseAI::fn_8019B430() {
+float EnemyBaseAI::GetTargetYaw() {
     boost::weak_ptr<CharInfo> target = PlayerManager::Instance()->GetPlayer(g_player1Id);
     boost::shared_ptr<CharInfo> character = target.lock();
     if (character) {
@@ -523,14 +523,17 @@ float EnemyBaseAI::fn_8019B430() {
     return m_enemy->GetRotation().y;
 }
 
-/* When the character info nearest to the enemy (PlayerManager::GetNearestPlayer) has not expired
- * and its m_userID is not -1: returns its position, moved sideways by 30 or 50 when the enemy's
- * position projected for the view of the camera unit with that index (ProjectPosition) lies outside
- * -1 to 1 in x or y or above 0 in z (30 when its own projection lies inside), then by radius in a
- * random direction about the y axis when radius is above 0. Otherwise returns the enemy's position.
- * The original casts the character info to Player::PlayerBase and uses the result without testing
- * it. */
-Vector3 EnemyBaseAI::fn_80196628(float radius) {
+/* Aim at the nearest player. With no player or a user ID of -1, use the enemy's own position.
+ * Both calls to ProjectPosition use that player's view and the full screen, even in a split
+ * view. The AI counts a point as off screen if x or y is outside [-1, 1] or z is positive.
+ * When the enemy is off screen, shift the aim sideways by 30 units if the player is on
+ * screen or 50 if both are off screen. With a horizontal separation below 1e-6f, Normalize
+ * gives a zero vector and there is no shift. A positive radius adds a random horizontal
+ * offset of that length.
+ *
+ * PlayerManager holds the player objects. The original uses the result of the cast to
+ * Player::PlayerBase without testing it. */
+Vector3 EnemyBaseAI::GetAimPosition(float radius) {
     boost::weak_ptr<CharInfo> target =
         PlayerManager::Instance()->GetNearestPlayer(&m_enemy->GetPosition());
     if (!target.expired()) {
@@ -739,7 +742,7 @@ void EnemyAIState_EnemyBaseAI_Caution::Update() {
         }
         break;
     }
-    if (!m_ai->m_enemy->IsInBoundary(*m_ai->fn_8017C3C8())) {
+    if (!m_ai->m_enemy->IsInBoundary(m_ai->GetTargetPosition())) {
         m_ai->m_stateMachine.ChangeState(EnemyAIState_EnemyBaseAI_GoHome::Instance());
     }
 }

@@ -118,17 +118,21 @@ CHECK_SIZEOF(EnemyTurnControl, 0xC);
  * which makes a state current (slot 0x38 through slot 0x3C) except the empty slot 0x5C. */
 class EnemyBaseAI : public virtual EnemyReferer, public EnemyCtrlFunc {
   public:
-    virtual void fn_8019B420();
+    // TEnemySetBase calls SetupCtrl before the first update. SetupCtrl and ResetCtrl both call
+    // slot 0x38 to choose the starting state.
+    virtual void SetupCtrl();
     // UpdateCtrl calls PreUpdate and PostUpdate even without a current state (names inferred).
     // A state can serve several enemies. UpdateCtrl sets its owner before calling Update.
     virtual void UpdateCtrl(float);
-    virtual const Vector3 *fn_8017C3C8();
-    virtual const Angle3 *fn_8019B428();
-    virtual float fn_8019B430();
-    virtual Vector3 fn_80196628(float);
-    /* Calls slot 0x38. Defined in the class: the DOL keeps the EggPawn file's copy (0x8017B50C,
-     * USA), among that file's copies for EggPawn's vtable. */
-    virtual void fn_8017C680() {
+    // The position and rotation belong to the selected player or to the enemy. The return
+    // types are inferred.
+    virtual const Vector3 &GetTargetPosition();
+    virtual const Angle3 &GetTargetRotation();
+    virtual float GetTargetYaw();
+    virtual Vector3 GetAimPosition(float radius);
+    /* Defined in the class: the DOL keeps the EggPawn file's copy (USA 0x8017B50C), among
+     * that file's copies for EggPawn's vtable. */
+    virtual void ResetCtrl() {
         fn_8019D4D8();
     }
     virtual ~EnemyBaseAI() {}

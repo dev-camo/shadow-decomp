@@ -107,7 +107,7 @@ const int s_waitTypeMotions[4] = {
 
 /* Motion node callback for node 21 (the weapon arm, whose hand at node 24 holds m_weapon; name
  * inferred): while IsAttackingTarget holds, turns the node towards the position that the AI's
- * fn_80196628(-1.0f) (slot 0x1C) returns, by at most 30 degrees about x and 10 degrees about y,
+ * GetAimPosition(-1.0f) (slot 0x1C) returns, by at most 30 degrees about x and 10 degrees about y,
  * easing the stored angles with 0.2 of the frame time. That position is the targeted player's,
  * moved 30 or 50 units sideways when the enemy is off screen in the player's view, or the enemy's
  * own position when there is no player or view (a negative radius adds no random offset). */
@@ -121,7 +121,7 @@ static void AimNinjaArm(_stMtnCallbackParam *data) {
     Matrix34 body;
     body = fn_8018F870(&ninja->GetRotation(), ROTATE_ORDER_XYZ);
     if (ninja->IsAttackingTarget()) {
-        Vector3 target(ninja->m_control->fn_80196628(-1.0f));
+        Vector3 target(ninja->m_control->GetAimPosition(-1.0f));
         SetTranslation(&body, position);
         Vector3 local(body.Inverse() * target);
         Vector3 direction(local.Normalized());
@@ -236,7 +236,7 @@ bool BkNinja::WasInAir() {
 void BkNinja::fn_8019B35C(SetAdapter *owner) {
     fn_8019B360(owner);
     fn_8019B404(GetPosition(), GetRotation());
-    m_control->fn_8017C680();
+    m_control->ResetCtrl();
 }
 
 /* The ground probe's predicate: accepts records with flag bit 0 or bit 6 set (name inferred). */
@@ -295,7 +295,7 @@ void BkNinja::fn_8019B360(SetAdapter *owner) {
 }
 
 void BkNinja::fn_801A7FA0() {
-    if (m_setData.appearType == APPEAR_OFFSET && !IsInBoundary(*m_control->fn_8017C3C8())) {
+    if (m_setData.appearType == APPEAR_OFFSET && !IsInBoundary(m_control->GetTargetPosition())) {
         fn_8017B718(1);
         fn_8017B710(0);
         if (m_weapon != 0) {
@@ -406,7 +406,7 @@ void BkNinja::fn_8019B3A8(float dt) {
     if (IsDamaged() && !WasDamaged()) {
         fn_8019A954(this, 0x606B, true);
     }
-    if (IsInBoundary(*m_control->fn_8017C3C8())) {
+    if (IsInBoundary(m_control->GetTargetPosition())) {
         float timer = m_voiceTimer - dt;
         m_voiceTimer = timer;
         if (timer < 0.0f) {
@@ -595,7 +595,7 @@ void BkNinja::StartDisappear() {
 }
 
 bool BkNinja::IsAttackingTarget() {
-    if (fn_8017B6F8() == fn_8017FA78() && IsInBoundary(*m_control->fn_8017C3C8())) {
+    if (fn_8017B6F8() == fn_8017FA78() && IsInBoundary(m_control->GetTargetPosition())) {
         return true;
     }
     return false;
