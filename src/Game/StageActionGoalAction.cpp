@@ -129,7 +129,7 @@ void GoalAction::Update() {
                     eventId = EventMovieManager::Instance()->GetGoalEventId(metCharacter);
                     break;
                 case Mission::Type::Normal:
-                    eventId = EventMovieManager::Instance()->GetGoalEventId(0xE);
+                    eventId = EventMovieManager::Instance()->GetGoalEventId(CHARACTER_SHADOW);
                     break;
                 }
             }

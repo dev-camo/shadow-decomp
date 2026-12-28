@@ -9,6 +9,7 @@
 #include "Game/EventMovieManager.h"
 #include "Game/GameState.h"
 #include "Game/StageInfoTable.h"
+#include "Game/UnkCharacterId.h"
 #include "Game/UnkObject_800BB74C.h"
 
 static const EventMovie s_eventMovieBit0 = {1001, 0};
@@ -293,16 +294,24 @@ static StageMovies s_stageMovies[65] = {
 };
 // clang-format on
 
-/* The goal event of each of the 13 goal kinds (GetGoalEventId) for each value of
- * StageInfo::goalEventColumn (0 when the kind has none there). */
+/* The goal events (GetGoalEventId): a row for each character that Shadow meets at the goal
+ * (UnkCharacterId, CHARACTER_NONE to CHARACTER_DOOMS_EYE) and a column for each Chaos Emerald
+ * (ChaosEmerald::Id); 0 where there is none. The archives of the events have the models of that
+ * character and that emerald. */
 static s32 s_goalEvents[13][8] = {
-    {900, 0, 800, 801, 901, 802, 0, 803},   {902, 0, 809, 810, 903, 811, 812, 813},
-    {922, 0, 0, 0, 923, 821, 0, 0},         {914, 0, 0, 817, 915, 0, 818, 819},
-    {904, 0, 0, 0, 905, 0, 0, 0},           {920, 0, 0, 814, 921, 0, 815, 816},
-    {918, 0, 0, 0, 919, 822, 823, 824},     {924, 0, 0, 0, 925, 0, 825, 826},
-    {912, 0, 0, 0, 913, 0, 0, 0},           {916, 0, 0, 0, 917, 0, 0, 0},
-    {906, 0, 0, 0, 907, 0, 0, 0},           {910, 0, 0, 0, 911, 0, 820, 0},
-    {908, 0, 804, 805, 909, 806, 807, 808},
+    {900, 0, 800, 801, 901, 802, 0, 803},   /* Shadow alone */
+    {902, 0, 809, 810, 903, 811, 812, 813}, /* Sonic */
+    {922, 0, 0, 0, 923, 821, 0, 0},         /* Tails */
+    {914, 0, 0, 817, 915, 0, 818, 819},     /* Knuckles */
+    {904, 0, 0, 0, 905, 0, 0, 0},           /* Amy */
+    {920, 0, 0, 814, 921, 0, 815, 816},     /* Rouge */
+    {918, 0, 0, 0, 919, 822, 823, 824},     /* Omega */
+    {924, 0, 0, 0, 925, 0, 825, 826},       /* Vector */
+    {912, 0, 0, 0, 913, 0, 0, 0},           /* Espio */
+    {916, 0, 0, 0, 917, 0, 0, 0},           /* Maria */
+    {906, 0, 0, 0, 907, 0, 0, 0},           /* Charmy */
+    {910, 0, 0, 0, 911, 0, 820, 0},         /* Eggman's monitor */
+    {908, 0, 804, 805, 909, 806, 807, 808}, /* Doom's Eye */
 };
 
 /* The goal events of the stages for two players, chosen by bit 0 of the frame counter
@@ -395,9 +404,9 @@ void EventMovieManager::SetAllKinds(EventMovieKind kind) {
     }
 }
 
-int EventMovieManager::GetGoalEventId(int goalKind) {
-    if (goalKind < 0 || goalKind > 12) {
-        goalKind = 0;
+int EventMovieManager::GetGoalEventId(int character) {
+    if (character < CHARACTER_NONE || character > CHARACTER_DOOMS_EYE) {
+        character = CHARACTER_NONE;
     }
     const StageInfo *record = StageInfoTable::Instance()->FindRecord(-1);
     if (record != 0) {
@@ -407,8 +416,8 @@ int EventMovieManager::GetGoalEventId(int goalKind) {
         if (record->flags & StageInfo::FLAG_LAST_BOSS) {
             return 926;
         }
-        int column = StageInfoTable::Instance()->FindRecord(-1)->goalEventColumn;
-        int event = s_goalEvents[goalKind][column];
+        ChaosEmerald::Id emerald = StageInfoTable::Instance()->FindRecord(-1)->chaosEmerald;
+        int event = s_goalEvents[character][emerald];
         if (event == 0) {
             event = 900;
         }
