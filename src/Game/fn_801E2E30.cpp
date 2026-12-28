@@ -59,14 +59,6 @@ template <typename T> const T &Clamp(const T &value, const T &low, const T &high
 
 } // namespace
 
-/* Tests all requested button bits (name inferred). The unchecked pad index must be 0 to 5.
- * Matching workaround: with direct subscripts, the final 0x10 test in fn_801E3404 uses an
- * indexed load where the original adds the pad offset first. Revisit when the original pad
- * interface is known. */
-static inline bool HasButtons(const UnkObject_80051734 &input, u32 pad, u32 mask) {
-    return (input.m_states[pad].pressed & mask) == mask;
-}
-
 TPauseManager::TPauseManager(Task *parent) : Task(parent) {
     field_0x3C = 0;
     field_0x3D = 1;
@@ -254,14 +246,14 @@ int TPauseManager::fn_801E3A28() {
      * 0x801E3B00 (USA). */
     u32 pad = UnkObjectSingleton_80051734::Instance()->m_userPads[0];
     if (field_0x4D) {
-        if (HasButtons(*UnkObjectSingleton_80051734::Instance(), pad, 0x400)) {
+        if (UnkObjectSingleton_80051734::Instance()->IsPressed(pad, 0x400)) {
             return 0;
         }
     }
     if (g_gameState.currentStage.isTwoPlayer) {
         pad = UnkObjectSingleton_80051734::Instance()->m_userPads[1];
         if (field_0x4D) {
-            if (HasButtons(*UnkObjectSingleton_80051734::Instance(), pad, 0x400)) {
+            if (UnkObjectSingleton_80051734::Instance()->IsPressed(pad, 0x400)) {
                 return 1;
             }
         }
@@ -294,18 +286,7 @@ int TPauseManager::fn_801E3404() {
         pad = UnkObjectSingleton_80051734::Instance()->m_userPads[0];
     }
 
-    UnkObject_80051734 *object = UnkObjectSingleton_80051734::Instance();
-    bool down;
-    if (HasButtons(*object, pad, 0x80080)) {
-        down = true;
-    } else if (HasButtons(*object, pad, 0x80)) {
-        down = true;
-    } else if (HasButtons(*object, pad, 0x80000)) {
-        down = true;
-    } else {
-        down = false;
-    }
-    if (down) {
+    if (UnkObjectSingleton_80051734::Instance()->IsPressed(pad, 0x80080)) {
         m_status.selections.field_0x0[1]++;
         if (field_0x3D == 0 && m_status.selections.field_0x0[1] == 1) {
             m_status.selections.field_0x0[1] = 2;
@@ -315,94 +296,55 @@ int TPauseManager::fn_801E3404() {
         } else {
             AudioManager::Instance()->Play(0xE002, 0, 0);
         }
-    } else {
-        UnkObject_80051734 *object = UnkObjectSingleton_80051734::Instance();
-        bool up;
-        if (HasButtons(*object, pad, 0x40040)) {
-            up = true;
-        } else if (HasButtons(*object, pad, 0x40)) {
-            up = true;
-        } else if (HasButtons(*object, pad, 0x40000)) {
-            up = true;
+    } else if (UnkObjectSingleton_80051734::Instance()->IsPressed(pad, 0x40040)) {
+        m_status.selections.field_0x0[1]--;
+        if (field_0x3D == 0 && m_status.selections.field_0x0[1] == 1) {
+            m_status.selections.field_0x0[1] = 0;
+            AudioManager::Instance()->Play(0xE002, 0, 0);
+        } else if (m_status.selections.field_0x0[1] < 0) {
+            m_status.selections.field_0x0[1] = 0;
         } else {
-            up = false;
+            AudioManager::Instance()->Play(0xE002, 0, 0);
         }
-        if (up) {
-            m_status.selections.field_0x0[1]--;
-            if (field_0x3D == 0 && m_status.selections.field_0x0[1] == 1) {
-                m_status.selections.field_0x0[1] = 0;
-                AudioManager::Instance()->Play(0xE002, 0, 0);
-            } else if (m_status.selections.field_0x0[1] < 0) {
-                m_status.selections.field_0x0[1] = 0;
-            } else {
-                AudioManager::Instance()->Play(0xE002, 0, 0);
+    } else if (UnkObjectSingleton_80051734::Instance()->IsPressed(pad, 0x100100)) {
+        int selection = m_status.selections.field_0x0[0];
+        int next = selection - 1;
+        if (next < 0) {
+            next = 0;
+        }
+        if (record->missions[next].missionId == -1) {
+            next--;
+            if (next < 0) {
+                next = 0;
             }
-        } else {
-            UnkObject_80051734 *object = UnkObjectSingleton_80051734::Instance();
-            bool left;
-            if (HasButtons(*object, pad, 0x100100)) {
-                left = true;
-            } else if (HasButtons(*object, pad, 0x100)) {
-                left = true;
-            } else if (HasButtons(*object, pad, 0x100000)) {
-                left = true;
-            } else {
-                left = false;
+            if (record->missions[next].missionId == -1) {
+                next = selection;
             }
-            if (left) {
-                int selection = m_status.selections.field_0x0[0];
-                int next = selection - 1;
-                if (next < 0) {
-                    next = 0;
-                }
-                if (record->missions[next].missionId == -1) {
-                    next--;
-                    if (next < 0) {
-                        next = 0;
-                    }
-                    if (record->missions[next].missionId == -1) {
-                        next = selection;
-                    }
-                }
-                if (next != selection) {
-                    m_status.selections.field_0x0[0] = next;
-                    m_status.selections.field_0x0[1] = 0;
-                    fn_801E32C4();
-                }
-            } else {
-                UnkObject_80051734 *object = UnkObjectSingleton_80051734::Instance();
-                bool right;
-                if (HasButtons(*object, pad, 0x200200)) {
-                    right = true;
-                } else if (HasButtons(*object, pad, 0x200)) {
-                    right = true;
-                } else if (HasButtons(*object, pad, 0x200000)) {
-                    right = true;
-                } else {
-                    right = false;
-                }
-                if (right) {
-                    int selection = m_status.selections.field_0x0[0];
-                    int next = selection + 1;
-                    if (next >= 3) {
-                        next = 2;
-                    }
-                    if (record->missions[next].missionId == -1) {
-                        next++;
-                        if (next >= 3) {
-                            next = 2;
-                        }
-                        if (record->missions[next].missionId == -1) {
-                            next = selection;
-                        }
-                    }
-                    if (next != selection) {
-                        m_status.selections.field_0x0[0] = next;
-                        m_status.selections.field_0x0[1] = 0;
-                        fn_801E32C4();
-                    }
-                }
+        }
+        if (next != selection) {
+            m_status.selections.field_0x0[0] = next;
+            m_status.selections.field_0x0[1] = 0;
+            fn_801E32C4();
+        }
+    } else if (UnkObjectSingleton_80051734::Instance()->IsPressed(pad, 0x200200)) {
+        int selection = m_status.selections.field_0x0[0];
+        int next = selection + 1;
+        if (next >= 3) {
+            next = 2;
+        }
+        if (record->missions[next].missionId == -1) {
+            next++;
+            if (next >= 3) {
+                next = 2;
             }
+            if (record->missions[next].missionId == -1) {
+                next = selection;
+            }
+        }
+        if (next != selection) {
+            m_status.selections.field_0x0[0] = next;
+            m_status.selections.field_0x0[1] = 0;
+            fn_801E32C4();
         }
     }
 
@@ -410,7 +352,7 @@ int TPauseManager::fn_801E3404() {
         !g_gameState.currentStage.isBoss && !g_gameState.sequence.isHardMode &&
         (StageInfoTable::Instance()->FindRecord(-1)->flags & StageInfo::FLAG_LAST_STORY) == 0 &&
         (StageInfoTable::Instance()->FindRecord(-1)->flags & StageInfo::FLAG_TWO_PLAYER) == 0 &&
-        HasButtons(*UnkObjectSingleton_80051734::Instance(), pad, 0x10)) {
+        UnkObjectSingleton_80051734::Instance()->IsPressed(pad, 0x10)) {
         if (g_gameState.buildSettings.rom >= ROM_ALPHA ||
             g_gameState.buildSettings.rom < ROM_E3_MEDIA) {
             return 2;
@@ -486,7 +428,7 @@ bool TPauseManager::fn_801E3260() {
     /* m_userPads[0] must be 0 to 5: it indexes m_states unchecked at 0x801E3294 (USA). */
     u32 pad = UnkObjectSingleton_80051734::Instance()->m_userPads[0];
     if (field_0x4D) {
-        if (HasButtons(*UnkObjectSingleton_80051734::Instance(), pad, 0x10)) {
+        if (UnkObjectSingleton_80051734::Instance()->IsPressed(pad, 0x10)) {
             return true;
         }
     }

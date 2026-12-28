@@ -246,10 +246,8 @@ void TPjsEventActionScene::Update(float dt) {
         m_subFrame = s_totalFrame - m_startFrame;
         if (m_subFrame < 0.0f) {
             m_subFrame = 0.0f;
-        } else if ((Singleton<UnkObject_80051734, CreateStatic<UnkObject_80051734> >::Instance()
-                        ->GetElement(0)
-                        .pressed &
-                    1) == 1) {
+        } else if (Singleton<UnkObject_80051734, CreateStatic<UnkObject_80051734> >::Instance()
+                       ->IsPressed(0, 0x1)) {
             m_asobiStartFrame = m_subFrame;
         }
         SetTextureChangeTime(s_totalFrame);

@@ -325,14 +325,14 @@ void SaveMessageState::UpdateInput() {
                 {0x00100100, 0x00200200, 0, 0},
                 {0x00040040, 0x00080080, 0, 0},
             };
-            if (UnkObjectSingleton_80051734::Instance()->TestPadMask(
+            if (UnkObjectSingleton_80051734::Instance()->IsPressed(
                     m_pad, masks[entry->optionLayout - 1][0])) {
                 if (--m_selected < 0) {
                     m_selected = 0;
                 } else {
                     AudioManager::Instance()->Play(0xE002, 0, NULL);
                 }
-            } else if (UnkObjectSingleton_80051734::Instance()->TestPadMask(
+            } else if (UnkObjectSingleton_80051734::Instance()->IsPressed(
                            m_pad, masks[entry->optionLayout - 1][1])) {
                 if (++m_selected >= entry->optionCount) {
                     m_selected = entry->optionCount - 1;
@@ -342,10 +342,10 @@ void SaveMessageState::UpdateInput() {
             }
         }
     } else if (entry->answerMode == 1) {
-        if ((UnkObjectSingleton_80051734::Instance()->GetPressedButtons(m_pad) & 1) == 1) {
+        if (UnkObjectSingleton_80051734::Instance()->IsPressed(m_pad, 0x1)) {
             m_result = entry->results[0];
             AudioManager::Instance()->Play(0xE003, 0, NULL);
-        } else if ((UnkObjectSingleton_80051734::Instance()->GetPressedButtons(m_pad) & 2) == 2) {
+        } else if (UnkObjectSingleton_80051734::Instance()->IsPressed(m_pad, 0x2)) {
             m_result = entry->results[1];
             AudioManager::Instance()->Play(0xE004, 0, NULL);
         }

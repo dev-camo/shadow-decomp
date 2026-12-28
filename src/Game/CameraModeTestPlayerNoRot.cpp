@@ -49,8 +49,8 @@ void CameraModeTestPlayerNoRot::OnUpdate(CameraRequest *, float) {
 
         eye = target + field_0xAC;
 
-        float turnY = UnkObjectSingleton_80051734::Instance()->m_states[0].substick.x;
-        float turnX = UnkObjectSingleton_80051734::Instance()->m_states[0].substick.y;
+        float turnY = UnkObjectSingleton_80051734::Instance()->GetSubstickX(0);
+        float turnX = UnkObjectSingleton_80051734::Instance()->GetSubstickY(0);
         Matrix34 matrix(g_identityMatrix);
         Vector3 offset(eye - target);
         Angle3 angles;

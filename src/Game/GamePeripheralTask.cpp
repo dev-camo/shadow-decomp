@@ -206,7 +206,7 @@ bool UnkObject_80051734::TestPadMaskRepeat(unsigned int pad, unsigned int mask, 
     }
 
     if (pad < 2) {
-        if (TestPadMask(pad, mask)) {
+        if (IsPressed(pad, mask)) {
             return true;
         }
 

@@ -1,7 +1,5 @@
 /* Button-mask tests (placeholder file name; see Game/fn_803560C8.h). Definitions are in reverse
- * address order (the compiler emits functions last-defined first). IsButtonSetTriggered tests the
- * pressed word of the pad's state through UnkObject_80051734::TestPadMask; IsButtonSetHeld writes
- * the same mask check in place against m_states[pad].held. */
+ * address order (the compiler emits functions last-defined first). */
 #include "Game/fn_803560C8.h"
 #include "Game/UnkObject_80051734.h"
 
@@ -22,12 +20,12 @@ extern "C" void InitButtonMaskTable(void) {
 extern "C" bool IsButtonSetTriggered(int set, int pad) {
     for (int i = 0; i < 3; i++) {
         if (s_currentMaskSets[set][i] != 0 &&
-            UnkObjectSingleton_80051734::Instance()->TestPadMask(pad, s_currentMaskSets[set][i])) {
+            UnkObjectSingleton_80051734::Instance()->IsPressed(pad, s_currentMaskSets[set][i])) {
             if (set == 1) {
 #if defined(VERSION_GUPE8P)
                 /* USA: records the last of pads 0 and 1 in which the mask is pressed. */
                 for (unsigned int j = 0; j < 2; j++) {
-                    if (UnkObjectSingleton_80051734::Instance()->TestPadMask(
+                    if (UnkObjectSingleton_80051734::Instance()->IsPressed(
                             j, s_currentMaskSets[set][i])) {
                         s_lastPad = j;
                     }
@@ -42,7 +40,7 @@ extern "C" bool IsButtonSetTriggered(int set, int pad) {
                  * Matching workaround: the two mapped pads are held in an array, like the member
                  * that they come from. In two variables they get other registers (13 words
                  * differ). Revisit when the original's variables are known. */
-                u32 index = pad;
+                unsigned int index = pad;
                 unsigned int userPads[2];
                 userPads[0] = UnkObjectSingleton_80051734::Instance()->m_userPads[0];
                 userPads[1] = UnkObjectSingleton_80051734::Instance()->m_userPads[1];
@@ -56,7 +54,7 @@ extern "C" bool IsButtonSetTriggered(int set, int pad) {
                         if (j == userPads[0] || j == userPads[1]) {
                             continue;
                         }
-                        if (UnkObjectSingleton_80051734::Instance()->TestPadMask(
+                        if (UnkObjectSingleton_80051734::Instance()->IsPressed(
                                 j, s_currentMaskSets[set][i])) {
                             s_lastPad = j;
                             break;
@@ -90,25 +88,10 @@ extern "C" bool IsButtonSetRepeated(int set, u32 pad) {
 }
 
 extern "C" bool IsButtonSetHeld(int set, u32 pad) {
-    unsigned int mask;
     for (int i = 0; i < 3; i++) {
-        mask = s_currentMaskSets[set][i];
-        if (mask != 0) {
-            unsigned int buttons = UnkObjectSingleton_80051734::Instance()->m_states[pad].held;
-            bool pressed;
-            if ((mask & buttons) == mask) {
-                pressed = true;
-            } else if ((mask & 0x3C0) != 0 && ((mask & 0x3C0) & buttons) == (mask & 0x3C0)) {
-                pressed = true;
-            } else if ((mask & 0x3C0000) != 0 &&
-                       ((mask & 0x3C0000) & buttons) == (mask & 0x3C0000)) {
-                pressed = true;
-            } else {
-                pressed = false;
-            }
-            if (pressed) {
-                return true;
-            }
+        if (s_currentMaskSets[set][i] != 0 &&
+            UnkObjectSingleton_80051734::Instance()->IsHeld(pad, s_currentMaskSets[set][i])) {
+            return true;
         }
     }
     return false;

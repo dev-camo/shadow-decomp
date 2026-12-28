@@ -158,10 +158,8 @@ void StaffRollTask::Update(float dt) {
  * Portable builds return before that read; the matching build keeps the original order. */
 int StaffRollTask::Advance(float dt) {
     if ((m_noSkip == 0 &&
-         (Singleton<UnkObject_80051734, CreateStatic<UnkObject_80051734> >::Instance()
-              ->GetElement(4)
-              .pressed &
-          0x400) == 0x400) ||
+         Singleton<UnkObject_80051734, CreateStatic<UnkObject_80051734> >::Instance()->IsPressed(
+             4, 0x400)) ||
         m_skip != 0) {
         return 0;
     }
