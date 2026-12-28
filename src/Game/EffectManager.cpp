@@ -13,8 +13,8 @@ EffectElement::EffectElement(UnkEffectElementData *definition, EffectLaunchInfo 
                              EffectManager *manager)
     : m_loopDepth(0), m_stoppedLoopDepth(0), m_size(sizeof(EffectElement)), m_elapsed(0.0f),
       m_timeScale(1.0f), m_timeScaleSource(0), m_flags(ELEMENT_ACTIVE), m_manager(manager),
-      m_renderGroup(0), m_definition(definition), m_matrixSource(0), m_translationSource(0),
-      m_rotationSource(0) {
+      m_renderGroup(RENDER_GROUP_OPAQ), m_definition(definition), m_matrixSource(0),
+      m_translationSource(0), m_rotationSource(0) {
     m_transform = g_identityMatrix;
     m_baseTransform = g_identityMatrix;
     m_previousTranslation.Set(0.0f, 0.0f, 0.0f);
@@ -113,31 +113,31 @@ bool EffectManager::RelocateEffectFile(void *data) {
     }
     for (UnkEffectElementData *record = file->first; record != 0; record = record->next) {
         switch (record->type) {
-        case 2:
+        case EFFECT_ELEMENT_PARTICLE:
             RelocateParticle(static_cast<UnkEffectElementData2 *>(record), base);
             break;
-        case 3:
+        case EFFECT_ELEMENT_ARRANGER:
             RelocateArranger(static_cast<UnkEffectElementData3 *>(record), base);
             break;
-        case 4:
+        case EFFECT_ELEMENT_OBJECT:
             RelocateObject(static_cast<UnkEffectElementData4 *>(record), base);
             break;
-        case 5:
+        case EFFECT_ELEMENT_PARTICLE_3D:
             RelocateParticle3D(static_cast<UnkEffectElementData5 *>(record), base);
             break;
-        case 6:
+        case EFFECT_ELEMENT_RAY:
             RelocateRay(static_cast<UnkEffectElementData6 *>(record), base);
             break;
-        case 7:
+        case EFFECT_ELEMENT_LOCUS:
             RelocateLocus(static_cast<UnkEffectElementData7 *>(record), base);
             break;
-        case 8:
+        case EFFECT_ELEMENT_GLOBAL_PARAM:
             RelocateGlobalParam(static_cast<UnkEffectElementData8 *>(record), base);
             break;
-        case 9:
+        case EFFECT_ELEMENT_LENS_FLARE:
             RelocateLensFlare(static_cast<UnkEffectElementData9 *>(record), base);
             break;
-        case 10:
+        case EFFECT_ELEMENT_SHIMMER:
             RelocateShimmer(static_cast<UnkEffectElementData10 *>(record), base);
             break;
         }

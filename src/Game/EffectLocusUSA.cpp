@@ -21,17 +21,17 @@ EffectLocusUSA::EffectLocusUSA(::Effect::System::UnkEffectElementData7 *definiti
         return;
     }
     switch (definition->blendMode) {
-    case 0:
-        m_renderGroup = 2;
+    case ::Effect::System::EFFECT_BLEND_NORMAL:
+        m_renderGroup = ::Effect::System::RENDER_GROUP_TRANS;
         break;
-    case 1:
-        m_renderGroup = 3;
+    case ::Effect::System::EFFECT_BLEND_ADD:
+        m_renderGroup = ::Effect::System::RENDER_GROUP_ADD;
         break;
-    case 3:
-        m_renderGroup = 4;
+    case ::Effect::System::EFFECT_BLEND_SUB:
+        m_renderGroup = ::Effect::System::RENDER_GROUP_SUB;
         break;
-    case 2:
-        m_renderGroup = 3;
+    case ::Effect::System::EFFECT_BLEND_MULTIPLY:
+        m_renderGroup = ::Effect::System::RENDER_GROUP_ADD;
         break;
     }
 }
@@ -42,11 +42,11 @@ void EffectLocusUSA::Update(float dt) {
         (m_flags & ::Effect::System::ELEMENT_PAUSED) == 0) {
         if ((m_commandFlags & ::Effect::System::COMMAND_GLARE_CHANGED) != 0) {
             if ((m_commandFlags & ::Effect::System::COMMAND_GLARE_ENABLED) != 0) {
-                if (m_renderGroup != 5) {
+                if (m_renderGroup != ::Effect::System::RENDER_GROUP_GLARE) {
                     m_savedRenderGroup = m_renderGroup;
-                    m_renderGroup = 5;
+                    m_renderGroup = ::Effect::System::RENDER_GROUP_GLARE;
                 }
-            } else if (m_renderGroup == 5) {
+            } else if (m_renderGroup == ::Effect::System::RENDER_GROUP_GLARE) {
                 m_renderGroup = m_savedRenderGroup;
             }
             m_commandFlags &= ~static_cast<unsigned int>(::Effect::System::COMMAND_GLARE_CHANGED);

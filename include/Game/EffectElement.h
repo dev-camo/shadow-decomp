@@ -25,6 +25,22 @@ enum {
     ELEMENT_STOP_REQUESTED = 0x10 /* set by RequestStop */
 };
 
+/* Render groups stored in EffectElement::m_renderGroup and passed to EffectManager::Render (names
+ * inferred from EffectManagerUSA::DrawOpaq through DrawShimmer and the EffectDraw*Task RTTI
+ * classes). In the PS2 release SLUS-21261, m_renderGroup is loaded and stored as a 4-byte word
+ * (0x5D2548, 0x5D4AF8), as is m_savedRenderGroup (0x3F2E28..0x3F2E58), while Render's argument
+ * arrives in a1, moves to s3 at 0x5D2504, and is compared against m_renderGroup at 0x5D254C;
+ * the fields remain int and keeping int for Render's parameter is inferred. */
+enum RenderGroup {
+    RENDER_GROUP_OPAQ = 0,
+    RENDER_GROUP_PUNCH = 1,
+    RENDER_GROUP_TRANS = 2,
+    RENDER_GROUP_ADD = 3,
+    RENDER_GROUP_SUB = 4,
+    RENDER_GROUP_GLARE = 5,
+    RENDER_GROUP_SHIMMER = 6
+};
+
 /* Class name from RTTI. Method and member names are inferred where not placeholders. */
 class EffectElement {
   public:
@@ -114,7 +130,7 @@ class EffectElement {
     /* 0x1C */ EffectManager *m_manager;
     /* 0x20 */ boost::shared_ptr<EffectElement> m_updatePrev;
     /* 0x28 */ boost::shared_ptr<EffectElement> m_updateNext;
-    /* Render group tested by EffectManager::Render(int group). */
+    /* Render group (a RenderGroup value) tested by EffectManager::Render(int group). */
     /* 0x30 */ int m_renderGroup;
     /* 0x34 */ boost::shared_ptr<EffectElement> m_renderPrev;
     /* 0x3C */ boost::shared_ptr<EffectElement> m_renderNext;

@@ -85,39 +85,40 @@ CHECK_SIZEOF(EffectShimmerPJS, 0x1D8);
 
 /* Original preconditions: when info casts to EffectLaunchInfoUSA *, definition must be non-null
  * and its dynamic type must match its type tag (UnkEffectElementData2 through
- * UnkEffectElementData10 for tags 2..10); each new expression returns 0 on allocation failure.
- * Other tags and non-EffectLaunchInfoUSA calls forward to EffectManagerUSA::CreateElement. */
+ * UnkEffectElementData10 for EFFECT_ELEMENT_PARTICLE through EFFECT_ELEMENT_SHIMMER); each new
+ * expression returns 0 on allocation failure. Other tags and non-EffectLaunchInfoUSA calls forward
+ * to EffectManagerUSA::CreateElement. */
 System::EffectElement *EffectManagerPJS::CreateElement(System::UnkEffectElementData *definition,
                                                        System::EffectLaunchInfo *info) {
     SonicteamUSA::System::Effect::EffectLaunchInfoUSA *usaInfo =
         dynamic_cast<SonicteamUSA::System::Effect::EffectLaunchInfoUSA *>(info);
     if (usaInfo != 0) {
         switch (definition->type) {
-        case 2:
+        case System::EFFECT_ELEMENT_PARTICLE:
             return new EffectParticlePJS(static_cast<System::UnkEffectElementData2 *>(definition),
                                          usaInfo, this);
-        case 3:
+        case System::EFFECT_ELEMENT_ARRANGER:
             return new EffectArrangerPJS(static_cast<System::UnkEffectElementData3 *>(definition),
                                          usaInfo, this);
-        case 4:
+        case System::EFFECT_ELEMENT_OBJECT:
             return new EffectObjectPJS(static_cast<System::UnkEffectElementData4 *>(definition),
                                        usaInfo, this);
-        case 5:
+        case System::EFFECT_ELEMENT_PARTICLE_3D:
             return new EffectParticle3DPJS(static_cast<System::UnkEffectElementData5 *>(definition),
                                            usaInfo, this);
-        case 6:
+        case System::EFFECT_ELEMENT_RAY:
             return new EffectRayPJS(static_cast<System::UnkEffectElementData6 *>(definition),
                                     usaInfo, this);
-        case 7:
+        case System::EFFECT_ELEMENT_LOCUS:
             return new EffectLocusPJS(static_cast<System::UnkEffectElementData7 *>(definition),
                                       usaInfo, this);
-        case 8:
+        case System::EFFECT_ELEMENT_GLOBAL_PARAM:
             return new EffectGlobalParamPJS(
                 static_cast<System::UnkEffectElementData8 *>(definition), usaInfo, this);
-        case 9:
+        case System::EFFECT_ELEMENT_LENS_FLARE:
             return new EffectLensFlarePJS(static_cast<System::UnkEffectElementData9 *>(definition),
                                           usaInfo, this);
-        case 10:
+        case System::EFFECT_ELEMENT_SHIMMER:
             return new EffectShimmerPJS(static_cast<System::UnkEffectElementData10 *>(definition),
                                         usaInfo, this);
         }

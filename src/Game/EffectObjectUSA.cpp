@@ -15,12 +15,13 @@ namespace SonicteamUSA {
 namespace System {
 namespace Effect {
 
-/* With launch information from the USA resource loader, sets m_renderGroup to 0 and clones m_clump
- * from the model that the resource file holds under the definition's name and ".dff"; without a
- * model the element is deactivated. Then, with a model, fills m_materialParam from the element
- * colour (channel bytes scaled to 0..1, lightNum = 4, uvAnimTime = 0.0f) and applies it to m_clump.
- * Unchecked: definition->model must be non-null when a resource file is present, and its name
- * plus ".dff" and the terminator must fit the 0x28-byte buffer (strcpy/strcat have no bound). */
+/* With launch information from the USA resource loader, sets m_renderGroup to RENDER_GROUP_OPAQ
+ * and clones m_clump from the model that the resource file holds under the definition's name and
+ * ".dff"; without a model the element is deactivated. Then, with a model, fills m_materialParam
+ * from the element colour (channel bytes scaled to 0..1, lightNum = 4, uvAnimTime = 0.0f) and
+ * applies it to m_clump. Unchecked: definition->model must be non-null when a resource file is
+ * present, and its name plus ".dff" and the terminator must fit the 0x28-byte buffer
+ * (strcpy/strcat have no bound). */
 EffectObjectUSA::EffectObjectUSA(::Effect::System::UnkEffectElementData4 *definition,
                                  ::Effect::System::EffectLaunchInfo *info,
                                  ::Effect::System::EffectManager *manager)
@@ -35,7 +36,7 @@ EffectObjectUSA::EffectObjectUSA(::Effect::System::UnkEffectElementData4 *defini
         if (infoUSA->m_resource != 0) {
             const char *modelName = definition->model->name;
             char fileName[0x28];
-            m_renderGroup = 0;
+            m_renderGroup = ::Effect::System::RENDER_GROUP_OPAQ;
             std::strcpy(fileName, modelName);
             std::strcat(fileName, ".dff");
             fn_803B1F68(fileName);

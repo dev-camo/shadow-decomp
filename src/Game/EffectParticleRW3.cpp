@@ -44,7 +44,7 @@ EffectParticleRW3::EffectParticleRW3(System::UnkEffectElementData2 *definition,
     PTANKEXT(m_atomic)->actPCount = 0;
     PTANKEXT(m_atomic)->publicData.vertexAlphaBlend = TRUE;
     switch (definition->blendMode) {
-    case 0:
+    case System::EFFECT_BLEND_NORMAL:
         if ((m_definitionFlags & System::EFFECT_DEF_ALPHA_BLEND) != 0) {
             PTANKEXT(m_atomic)->publicData.srcBlend = rwBLENDSRCALPHA;
             PTANKEXT(m_atomic)->publicData.dstBlend = rwBLENDINVSRCALPHA;
@@ -55,7 +55,7 @@ EffectParticleRW3::EffectParticleRW3(System::UnkEffectElementData2 *definition,
             PTANKEXT(m_atomic)->instFlags |= rpPTANKIFLAGBLENDSTATE;
         }
         break;
-    case 1:
+    case System::EFFECT_BLEND_ADD:
         if ((m_definitionFlags & System::EFFECT_DEF_ALPHA_BLEND) != 0) {
             PTANKEXT(m_atomic)->publicData.srcBlend = rwBLENDSRCALPHA;
             PTANKEXT(m_atomic)->publicData.dstBlend = rwBLENDONE;
@@ -66,10 +66,11 @@ EffectParticleRW3::EffectParticleRW3(System::UnkEffectElementData2 *definition,
             PTANKEXT(m_atomic)->instFlags |= rpPTANKIFLAGBLENDSTATE;
         }
         break;
-    case 3:
-        /* Mode 3 sets no PTank blend state here (EffectParticleUSA sets m_renderGroup = 4). */
+    case System::EFFECT_BLEND_SUB:
+        /* EFFECT_BLEND_SUB sets no PTank blend state here (EffectParticleUSA sets
+         * m_renderGroup = RENDER_GROUP_SUB). */
         break;
-    case 2:
+    case System::EFFECT_BLEND_MULTIPLY:
         PTANKEXT(m_atomic)->publicData.srcBlend = rwBLENDDESTCOLOR;
         PTANKEXT(m_atomic)->publicData.dstBlend = rwBLENDZERO;
         PTANKEXT(m_atomic)->instFlags |= rpPTANKIFLAGBLENDSTATE;

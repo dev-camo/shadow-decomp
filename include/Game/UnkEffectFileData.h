@@ -17,10 +17,10 @@ enum DefinitionFlag {
      * Particle3DRW3, RayRW3, LocusRW3). */
     EFFECT_DEF_DISABLE_FOG = 0x2,
     /* Uses source-alpha blending in RW3 (rwBLENDSRCALPHA) and selects punch/trans render groups in
-     * USA for blendMode 0 (ParticleRW3, ParticleUSA, Particle3DUSA, RayUSA). */
+     * USA for EFFECT_BLEND_NORMAL (ParticleRW3, ParticleUSA, Particle3DUSA, RayUSA). */
     EFFECT_DEF_ALPHA_BLEND = 0x4,
-    /* With EFFECT_DEF_ALPHA_BLEND and blendMode 0, selects the punch-through render group (1) over
-     * the translucent group (2) (ParticleUSA, Particle3DUSA, RayUSA). */
+    /* With EFFECT_DEF_ALPHA_BLEND and EFFECT_BLEND_NORMAL, selects RENDER_GROUP_PUNCH over
+     * RENDER_GROUP_TRANS (ParticleUSA, Particle3DUSA, RayUSA). */
     EFFECT_DEF_PUNCH_THROUGH = 0x8,
     /* Looks up and binds definition->texture (ParticleRW3, ParticleUSA, Particle3DUSA). */
     EFFECT_DEF_USE_TEXTURE = 0x10,
@@ -64,11 +64,26 @@ enum DefinitionFlag {
     EFFECT_DEF_GRADIENT_COLOR = 0x100000
 };
 
+/* Serialized element type tags stored in UnkEffectElementData::type (names inferred from the RTTI
+ * classes created by EffectManagerPJS::CreateElement and its bases; kept as short because the file
+ * record and the PS2 release SLUS-21261 at 0x5D3EF8 load it as a signed 16-bit value). */
+enum EffectElementType {
+    EFFECT_ELEMENT_PARTICLE = 2,
+    EFFECT_ELEMENT_ARRANGER = 3,
+    EFFECT_ELEMENT_OBJECT = 4,
+    EFFECT_ELEMENT_PARTICLE_3D = 5,
+    EFFECT_ELEMENT_RAY = 6,
+    EFFECT_ELEMENT_LOCUS = 7,
+    EFFECT_ELEMENT_GLOBAL_PARAM = 8,
+    EFFECT_ELEMENT_LENS_FLARE = 9,
+    EFFECT_ELEMENT_SHIMMER = 10
+};
+
 /* Accessed record prefix; the remaining serialized layout is not yet known. Member names are
  * inferred from RelocateEffectFile and the element constructors. */
 struct UnkEffectElementData {
     /* 0x00 */ unsigned char field_0x0[0x20];
-    /* 0x20 */ short type;
+    /* 0x20 */ short type; /* an EffectElementType */
     /* 0x24 */ int id;
     /* 0x28 */ UnkEffectElementData *next;
 };
@@ -165,10 +180,21 @@ struct UnkEffectTextureName {
 };
 CHECK_OFFSETOF(UnkEffectTextureName, dictionary, 0x20);
 
+/* Serialized blend mode stored in the blendMode member of particle, 3D particle, ray, and locus
+ * definitions (names inferred from EffectParticleRW3 and the USA render-group switches; kept as
+ * int because the file record and the PS2 release SLUS-21261 at 0x3F2FA8 load it as a 4-byte
+ * word). */
+enum EffectBlendMode {
+    EFFECT_BLEND_NORMAL = 0,
+    EFFECT_BLEND_ADD = 1,
+    EFFECT_BLEND_MULTIPLY = 2,
+    EFFECT_BLEND_SUB = 3
+};
+
 struct UnkEffectElementData2 : UnkEffectElementData {
     /* 0x2C */ UnkEffectParticleData124 particle;
     /* 0x4C */ unsigned int renderFlags;
-    /* 0x50 */ int blendMode;
+    /* 0x50 */ int blendMode;          /* an EffectBlendMode */
     /* 0x54 */ unsigned char color[4]; /* ARGB */
     /* 0x58 */ const UnkEffectTextureName *texture;
     /* 0x5C */ UnkEffectParticleData120 emitter;
@@ -207,7 +233,7 @@ CHECK_SIZEOF(UnkEffectElementData4, 0x44);
 struct UnkEffectElementData5 : UnkEffectElementData {
     /* 0x2C */ UnkEffectParticleData124 particle;
     /* 0x4C */ unsigned int renderFlags;
-    /* 0x50 */ int blendMode;          /* Read signed by EffectParticle3DUSA's constructor. */
+    /* 0x50 */ int blendMode;          /* EffectBlendMode; read signed by EffectParticle3DUSA. */
     /* 0x54 */ unsigned char color[4]; /* ARGB */
     /* 0x58 */ const UnkEffectTextureName *texture;
     /* Model name: EffectParticle3DUSA's constructor appends ".dff" to it. */
@@ -225,7 +251,7 @@ struct UnkEffectElementData6 : UnkEffectElementData {
     /* 0x40 */ float width;
     /* 0x44 */ float friction;
     /* 0x48 */ unsigned int renderFlags;
-    /* 0x4C */ int blendMode;          /* Read signed by EffectRayUSA's constructor. */
+    /* 0x4C */ int blendMode;          /* EffectBlendMode; read signed by EffectRayUSA. */
     /* 0x50 */ unsigned char color[4]; /* ARGB */
     /* 0x54 */ const EffectCommandData *command;
     /* 0x58 */ UnkEffectParticleData120 emitter;
@@ -237,7 +263,7 @@ struct UnkEffectElementData7 : UnkEffectElementData {
     /* 0x30 */ float lifetime;
     /* 0x34 */ int field_0x34;
     /* 0x38 */ unsigned int renderFlags;
-    /* 0x3C */ int blendMode;
+    /* 0x3C */ int blendMode;          /* an EffectBlendMode */
     /* 0x40 */ unsigned char color[4]; /* ARGB */
     /* 0x44 */ unsigned int emitterFlags;
     /* 0x48 */ short capacity;
