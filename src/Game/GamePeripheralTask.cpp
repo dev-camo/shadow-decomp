@@ -48,15 +48,15 @@ void UnkObject_80051734::Initialize() {
 
     {
         std::auto_ptr<IManagerImp> manager(new PJSPeripheral::ManagerImpGc);
-        fn_80009208()->SetManager(manager);
+        GetPadManager()->SetManager(manager);
         for (unsigned int pad = 0; pad < 2; pad++) {
-            m_entries[pad] = fn_80009208()->GetEntry(pad);
+            m_entries[pad] = GetPadManager()->GetEntry(pad);
         }
     }
     {
         std::auto_ptr<IMouseManagerImp> mouse(new Pad2MouseImplementor(3));
-        fn_8034A1D4()->SetManager(mouse, 0);
-        fn_8034A1D4()->GetEntry(0)->SetMoveScale(1.5f);
+        GetMouseManager()->SetManager(mouse, 0);
+        GetMouseManager()->GetEntry(0)->SetMoveScale(1.5f);
     }
     {
         /* Scroll Lock for Y, Pause for Z and F2 for R. */
@@ -65,7 +65,7 @@ void UnkObject_80051734::Initialize() {
         keyboard->m_keys[5].SetKey(0x48);
         keyboard->m_keys[13].SetKey(0x3B);
         std::auto_ptr<IKeyboardManagerImp> keyboardOwner(keyboard);
-        fn_80177D1C()->SetManager(keyboardOwner);
+        GetKeyboardManager()->SetManager(keyboardOwner);
     }
 }
 
@@ -244,6 +244,6 @@ GamePeripheralTask::GamePeripheralTask(Task *parent) : Task(parent) {
 GamePeripheralTask::~GamePeripheralTask() {}
 
 void GamePeripheralTask::Update(float dt) {
-    fn_80009208()->Update();
+    GetPadManager()->Update();
     UnkObjectSingleton_80051734::Instance()->Update();
 }

@@ -473,7 +473,7 @@ int TPauseManager::fn_801E3120() {
 }
 
 void TPauseManager::fn_801E30C4() {
-    KeyboardEntry *entry = fn_80177D1C()->GetEntry(0);
+    KeyboardEntry *entry = GetKeyboardManager()->GetEntry(0);
     if (entry != 0) {
         switch (entry->m_pressedKey) {
         case 0x47: /* Scroll Lock (USB HID usage id) */

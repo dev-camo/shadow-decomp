@@ -72,12 +72,13 @@ CHECK_OFFSETOF(KeyboardManager, m_manager, 0x60);
 } // namespace System
 } // namespace Sonicteam
 
-/* Returns the one KeyboardManager, which CreateStatic::Create (Game/Singleton.h) constructs at its
- * first call. The name is a placeholder after the out-of-line copy (USA (GUPE8P) 0x80177D1C) that
- * the callers call; that copy expands Create, calls the constructor (0x80177D48) and registers the
- * destructor (0x80177D5C). Defined inline (inferred from the place of its static pointer, see
- * Game/CameraModeMtnViewer.cpp); the name of the pointer is inferred. */
-extern "C" inline Sonicteam::System::Peripheral::KeyboardManager *fn_80177D1C(void) {
+/* Returns the one KeyboardManager, which CreateStatic::Create (Game/Singleton.h) constructs at the
+ * first call (name inferred). Defined inline: in the North American Xbox release its callers, among
+ * them TPauseManager::fn_801E30C4 (0x5A280) and UnkObject_80051734::Initialize (0x2A7B00), test the
+ * pointer (0x5496B4) themselves and call only Create (0x5A110). Those of the GameCube releases call
+ * the out-of-line copy (USA (GUPE8P) 0x80177D1C), which expands Create: it calls the constructor
+ * (0x80177D48) and registers the destructor (0x80177D5C). The name of the pointer is inferred. */
+inline Sonicteam::System::Peripheral::KeyboardManager *GetKeyboardManager() {
     static Sonicteam::System::Peripheral::KeyboardManager *s_instance;
 
     if (s_instance == 0) {

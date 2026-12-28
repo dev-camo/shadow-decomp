@@ -2,6 +2,7 @@
 #define GAME_PADMANAGER_H
 
 #include "Game/PadState.h"
+#include "Game/Singleton.h"
 #include <memory>
 
 namespace Sonicteam {
@@ -12,9 +13,9 @@ class IManagerImp;
 
 /* Pad manager owning IManagerImp (class name and namespace inferred from IManagerImp and the
  * neighbouring Sonicteam::System::Peripheral units; because the interface is IManagerImp rather
- * than IPadManagerImp, the original class may simply be Manager). fn_80009208 constructs its single
- * instance on first use. The last word before the next file's .bss may be padding; no known access
- * to it. */
+ * than IPadManagerImp, the original class may simply be Manager). GetPadManager constructs its
+ * single instance on first use. The last word before the next file's .bss may be padding; no known
+ * access to it. */
 class PadManager {
   public:
     PadManager();
@@ -48,8 +49,21 @@ CHECK_SIZEOF(PadManager, 0xBC);
 } // namespace System
 } // namespace Sonicteam
 
-/* Returns the one PadManager, constructed at the first call (0x80009208, defined in
- * Game/CameraModeMtnViewer.cpp; placeholder name). */
-extern "C" Sonicteam::System::Peripheral::PadManager *fn_80009208(void);
+/* Returns the one PadManager, which CreateStatic::Create (Game/Singleton.h) constructs at the first
+ * call (name inferred). Defined inline: the PS2 release (SLUS-21261) expands it in functions of
+ * three files, PlayerInput::SetUser, CameraModeMtnViewer::OnUpdate and GamePeripheralTask::Update,
+ * which test one pointer (0x9C5518, at 0x3AA0E0, 0x3FBB44 and 0x65B6AC). The GameCube releases keep
+ * the copy of Game/CameraModeMtnViewer.cpp (USA (GUPE8P) 0x80009208). The name of the pointer is
+ * inferred. */
+inline Sonicteam::System::Peripheral::PadManager *GetPadManager() {
+    static Sonicteam::System::Peripheral::PadManager *s_instance;
+
+    if (s_instance == 0) {
+        s_instance =
+            Sonicteam::System::CreateStatic<Sonicteam::System::Peripheral::PadManager>::Create();
+    }
+
+    return s_instance;
+}
 
 #endif

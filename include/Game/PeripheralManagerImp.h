@@ -32,7 +32,7 @@ struct PadLimits {
 };
 CHECK_SIZEOF(PadLimits, 0x8);
 
-/* The pad manager interface, owned by fn_80009208's array. Names and signatures
+/* The pad manager interface, owned by PadManager (Game/PadManager.h). Names and signatures
  * inferred from the calls at 0x8040D8DC and 0x8040D9EC and the GameCube slots
  * at 0x80358AF0, 0x80358AE8, 0x80358938 and 0x80358908 (USA). */
 class IManagerImp {

@@ -34,7 +34,7 @@ void PlayerInput::SetUser(int index) {
     m_padIndex = mapping->m_userPads[index];
 
     if (m_padIndex < 2) {
-        m_pad = fn_80009208()->GetEntry(m_padIndex);
+        m_pad = GetPadManager()->GetEntry(m_padIndex);
     } else {
         m_pad = 0;
     }

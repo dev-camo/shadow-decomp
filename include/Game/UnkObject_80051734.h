@@ -120,7 +120,7 @@ class UnkObject_80051734 {
     /* For each of the two pads, the number of frames each button of s_heldMasks has been held
      * (0 when it is not held). */
     /* 0x000 */ short m_holdFrames[2][8];
-    /* The input entries of fn_80009208's array that the two pads read (Initialize). */
+    /* The entries of the one PadManager that the two pads read (Initialize). */
     /* 0x020 */ Sonicteam::System::Peripheral::PadEntry *m_entries[2];
     /* States 0 and 1 are the two pads, 3 their merge (Update), and 4 and 5 copies of the states
      * that m_userPads selects. State 2 is not written here. */
