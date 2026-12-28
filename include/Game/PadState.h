@@ -7,8 +7,9 @@ namespace Sonicteam {
 namespace System {
 namespace Peripheral {
 
-/* One stick of PadState (type, roles, and namespace inferred). NormalizeStick reads the two signed
- * raw axes at +0x8 and +0xA and writes their normalized values at +0x0 and +0x4.
+/* One stick of PadState (type, roles, and namespace inferred), with x to the right and y down.
+ * NormalizeStick reads the two signed raw axes at +0x8 and +0xA and writes their normalized values
+ * at +0x0 and +0x4.
  *
  * Matching workaround: the constructor and Reset are inferred inline functions (the name Reset is
  * inferred after PadState::Reset). PadEntry() calls PadState() (USA (GUPE8P) 0x8040DCC4) and
@@ -33,17 +34,53 @@ struct PadStick {
 CHECK_SIZEOF(PadStick, 0xC);
 CHECK_OFFSETOF(PadStick, raw, 0x8);
 
-/* The first 0x28 bytes of each PadEntry returned by PadManager::GetEntry (names and namespace
- * inferred): PadState::PadState() sets it up and PadEntry's constructor calls it before storing
- * status. Recovered view: the constructor clears held, notHeld, pressed and released and sets the
- * stick floats; of the readers, CameraModeMtnViewer::OnUpdate (USA (GUPE8P) 0x80008E2C) tests bits
- * of held and reads the four stick floats as two pairs of signed amounts, and PalSel ORs pressed of
- * the elements whose status is 0. UnkObject_80051734 (Game/UnkObject_80051734.h) holds six of these
- * states, which the camera modes and vehicles read. stick.raw and substick.raw hold two signed
- * halfwords each: the constructor clears them with halfword stores, and the input update (USA
- * 0x80349D40) compares their absolute values. The poll updates the four button words with held,
- * inverted, newly pressed and newly released button masks. */
+/* The buttons and sticks of a pad (names and namespace inferred). PadManager::Update fills one in
+ * each PadEntry, and UnkObject_80051734 (Game/UnkObject_80051734.h) keeps six for the game, which
+ * adds the bits of the stick. */
 struct PadState {
+    /* The bits of the four button words (names inferred). All releases have the buttons of their
+     * pads in one order: the GameCube ones take it from s_buttons in Game/ManagerImpGc.cpp, the PS2
+     * release (SLUS-21261) from the table at 0x8620F0, and the North American Xbox release sets the
+     * bits in the code from 0x2AAD9A on. A pad sets only the bits of the buttons that it has. The
+     * name C follows from the place between B and X. Pad2Keyboard::Implementor has a key for each
+     * of the 18 buttons. */
+    enum Button {
+        BUTTON_A = 0x1,  /* PS2: the cross */
+        BUTTON_B = 0x2,  /* PS2: the circle */
+        BUTTON_C = 0x4,  /* Xbox: the white button; not on the other pads */
+        BUTTON_X = 0x8,  /* PS2: the square */
+        BUTTON_Y = 0x10, /* PS2: the triangle */
+        BUTTON_Z = 0x20, /* Xbox: the black button; not on the PS2's pad */
+        /* The four directions of the control pad */
+        BUTTON_UP = 0x40,
+        BUTTON_DOWN = 0x80,
+        BUTTON_LEFT = 0x100,
+        BUTTON_RIGHT = 0x200,
+        BUTTON_START = 0x400,
+        BUTTON_SELECT = 0x800, /* Xbox: BACK; GameCube: Z sets it as well */
+        BUTTON_L = 0x1000,     /* PS2: L1 */
+        BUTTON_R = 0x2000,     /* PS2: R1 */
+        /* Only the PS2 release sets these four */
+        BUTTON_L2 = 0x4000,
+        BUTTON_R2 = 0x8000,
+        BUTTON_L3 = 0x10000,
+        BUTTON_R3 = 0x20000,
+        /* The first stick, pushed more than half way (UnkObject_80051734::Update) */
+        STICK_UP = 0x40000,
+        STICK_DOWN = 0x80000,
+        STICK_LEFT = 0x100000,
+        STICK_RIGHT = 0x200000,
+
+        BUTTON_DIRECTIONS = BUTTON_UP | BUTTON_DOWN | BUTTON_LEFT | BUTTON_RIGHT,
+        STICK_DIRECTIONS = STICK_UP | STICK_DOWN | STICK_LEFT | STICK_RIGHT,
+
+        /* A direction of either, for UnkObject_80051734's IsHeld and IsPressed */
+        DIRECTION_UP = BUTTON_UP | STICK_UP,
+        DIRECTION_DOWN = BUTTON_DOWN | STICK_DOWN,
+        DIRECTION_LEFT = BUTTON_LEFT | STICK_LEFT,
+        DIRECTION_RIGHT = BUTTON_RIGHT | STICK_RIGHT
+    };
+
     /* USA (GUPE8P) 0x8040DD24: clears the words and halfwords and stores 0.0f in the four floats,
      * in member order. UnkObject_80051734's constructor passes it to __construct_array, so it is
      * the default constructor. */
@@ -54,13 +91,12 @@ struct PadState {
      * UnkObject_80051734::Update calls it on the merged state when either selector is 2 or more. */
     void Reset();
 
+    /* The buttons that are down, the others, and those that went down and up in the last update. */
     /* 0x00 */ unsigned int held;
     /* 0x04 */ unsigned int notHeld;
-    /* PalSel ORs this word of every element whose status is 0 and tests bits 0x401, 0x200 and 0x100
-     * of the result; ProgressiveSel tests the same bits of the first such element (meaning
-     * inferred: confirm, next and previous). */
     /* 0x08 */ unsigned int pressed;
     /* 0x0C */ unsigned int released;
+    /* The control stick and the C stick. */
     /* 0x10 */ PadStick stick;
     /* 0x1C */ PadStick substick;
 };

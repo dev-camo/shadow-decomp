@@ -14,13 +14,15 @@
  * update. */
 class UnkObject_80051734 {
   public:
+    typedef Sonicteam::System::Peripheral::PadState PadState;
+
     UnkObject_80051734();
     ~UnkObject_80051734();
 
     /* Whether a pad's buttons are all down, are all up, or all went down in this update (names
-     * inferred). For IsHeld and IsPressed it is also enough when all the directions of the control
-     * pad among them (0x3C0) are, or all those of the stick (0x3C0000): asking for a direction of
-     * both is asking for either. pad must be 0 to 5 (unchecked).
+     * inferred). buttons are bits of PadState::Button. For IsHeld and IsPressed it is also enough
+     * when all the directions of the control pad among them are, or all those of the stick, so
+     * DIRECTION_UP asks for either. pad must be 0 to 5 (unchecked).
      *
      * The North American Xbox release has IsPressed as a function of its own (0x59F70), which that
      * of SaveMessageState::UpdateInput (0x2A5EC9 and 0x2A5F15) and that of TestPadMaskRepeat
@@ -37,11 +39,11 @@ class UnkObject_80051734 {
         if ((m_states[pad].held & buttons) == buttons) {
             return true;
         }
-        unsigned int directionButtons = buttons & 0x3C0;
+        unsigned int directionButtons = buttons & PadState::BUTTON_DIRECTIONS;
         if (directionButtons != 0 && (m_states[pad].held & directionButtons) == directionButtons) {
             return true;
         }
-        unsigned int stickDirections = buttons & 0x3C0000;
+        unsigned int stickDirections = buttons & PadState::STICK_DIRECTIONS;
         if (stickDirections != 0 && (m_states[pad].held & stickDirections) == stickDirections) {
             return true;
         }
@@ -54,12 +56,12 @@ class UnkObject_80051734 {
         if ((m_states[pad].pressed & buttons) == buttons) {
             return true;
         }
-        unsigned int directionButtons = buttons & 0x3C0;
+        unsigned int directionButtons = buttons & PadState::BUTTON_DIRECTIONS;
         if (directionButtons != 0 &&
             (m_states[pad].pressed & directionButtons) == directionButtons) {
             return true;
         }
-        unsigned int stickDirections = buttons & 0x3C0000;
+        unsigned int stickDirections = buttons & PadState::STICK_DIRECTIONS;
         if (stickDirections != 0 && (m_states[pad].pressed & stickDirections) == stickDirections) {
             return true;
         }
@@ -122,7 +124,7 @@ class UnkObject_80051734 {
     /* 0x020 */ Sonicteam::System::Peripheral::PadEntry *m_entries[2];
     /* States 0 and 1 are the two pads, 3 their merge (Update), and 4 and 5 copies of the states
      * that m_userPads selects. State 2 is not written here. */
-    /* 0x028 */ Sonicteam::System::Peripheral::PadState m_states[6];
+    /* 0x028 */ PadState m_states[6];
     /* Set once Initialize has installed the managers. */
     /* 0x118 */ bool m_initialized;
     /* The pad indices copied to states 4 and 5: the pads of the two users (see

@@ -16,6 +16,8 @@ void Implementor::SetMask(int index, unsigned int value) {
     m_keys[index].SetMask(value);
 }
 
+/* The arrow keys for the directions, Return for X, Backspace for Y, the right Shift key for R and
+ * the left Control key for L. */
 void Implementor::SetDefaults() {
     SetKey(6, 82);
     SetKey(7, 81);

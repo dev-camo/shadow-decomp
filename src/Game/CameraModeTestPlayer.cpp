@@ -22,11 +22,10 @@ using SonicteamUSA::System::Camera::CameraRequest;
 CameraModeTestPlayer::~CameraModeTestPlayer() {}
 
 /* Does nothing unless the character info that PlayerManager::GetPlayerByUser returns for the mode's
- * m_unitIndex locks to a non-null pointer. Then, with "target" for its position and "element" for
- * m_states[0] of fn_80051734's object:
+ * m_unitIndex locks to a non-null pointer. Then, with "target" for its position:
  * - turns the eye about the target at the same distance: to the pitch and yaw of the eye minus the
- *   target (GetAngleXY) plus twice element.substick.y and element.substick.x, as degrees, with the
- *   pitch at least -89.9 degrees;
+ *   target (GetAngleXY) plus twice the y and the x of the first pad's second stick, as degrees,
+ *   with the pitch at least -89.9 degrees;
  * - clamps the eye's height over the target to 0 to 2 metres, and its horizontal distance from the
  *   target to at most 12 metres; a nonzero distance below 1.5 metres is scaled up to that (the
  *   scale divides by the distance with no check for 0); while that distance is below 2.5 metres,

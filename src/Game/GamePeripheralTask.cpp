@@ -16,11 +16,11 @@ using Sonicteam::System::Peripheral::Pad2MouseImplementor;
 using Sonicteam::System::Peripheral::PadState;
 using Sonicteam::System::Peripheral::Pad2Keyboard::Implementor;
 
-/* The buttons whose hold time m_holdFrames counts, in counter order: the four bits of the 0x3C0
- * group and the four stick directions of the 0x3C0000 group (TestPadMaskRepeat tests both
- * groups). */
+/* The buttons whose hold time m_holdFrames counts, in counter order: the directions of the control
+ * pad and those of the stick. */
 static const unsigned int s_heldMasks[8] = {
-    0x40, 0x80, 0x200, 0x100, 0x40000, 0x80000, 0x200000, 0x100000,
+    PadState::BUTTON_UP, PadState::BUTTON_DOWN, PadState::BUTTON_RIGHT, PadState::BUTTON_LEFT,
+    PadState::STICK_UP,  PadState::STICK_DOWN,  PadState::STICK_RIGHT,  PadState::STICK_LEFT,
 };
 
 const char *GamePeripheralTask::s_name = "GamePeripheralTask";
@@ -59,6 +59,7 @@ void UnkObject_80051734::Initialize() {
         fn_8034A1D4()->GetEntry(0)->SetMoveScale(1.5f);
     }
     {
+        /* Scroll Lock for Y, Pause for Z and F2 for R. */
         Implementor *keyboard = new Implementor(3);
         keyboard->m_keys[4].SetKey(0x47);
         keyboard->m_keys[5].SetKey(0x48);
@@ -81,57 +82,63 @@ void UnkObject_80051734::Update() {
         unsigned int previousHeld = m_states[pad].held;
         m_states[pad] = *GetPadEntryState(m_entries[pad]);
 
-        if (m_states[pad].held & 0x20) {
-            m_states[pad].held |= 0x800;
+        if (m_states[pad].held & PadState::BUTTON_Z) {
+            m_states[pad].held |= PadState::BUTTON_SELECT;
         }
-        if (m_states[pad].notHeld & 0x20) {
-            m_states[pad].notHeld |= 0x800;
+        if (m_states[pad].notHeld & PadState::BUTTON_Z) {
+            m_states[pad].notHeld |= PadState::BUTTON_SELECT;
         }
-        if (m_states[pad].pressed & 0x20) {
-            m_states[pad].pressed |= 0x800;
+        if (m_states[pad].pressed & PadState::BUTTON_Z) {
+            m_states[pad].pressed |= PadState::BUTTON_SELECT;
         }
-        if (m_states[pad].released & 0x20) {
-            m_states[pad].released |= 0x800;
+        if (m_states[pad].released & PadState::BUTTON_Z) {
+            m_states[pad].released |= PadState::BUTTON_SELECT;
         }
 
         if (m_states[pad].stick.x > 0.5f) {
-            m_states[pad].held |= 0x200000;
-            m_states[pad].notHeld &= ~0x200000;
+            m_states[pad].held |= PadState::STICK_RIGHT;
+            m_states[pad].notHeld &= ~PadState::STICK_RIGHT;
         } else if (m_states[pad].stick.x < -0.5f) {
-            m_states[pad].held |= 0x100000;
-            m_states[pad].notHeld &= ~0x100000;
+            m_states[pad].held |= PadState::STICK_LEFT;
+            m_states[pad].notHeld &= ~PadState::STICK_LEFT;
         }
         if (m_states[pad].stick.y > 0.5f) {
-            m_states[pad].held |= 0x80000;
-            m_states[pad].notHeld &= ~0x80000;
+            m_states[pad].held |= PadState::STICK_DOWN;
+            m_states[pad].notHeld &= ~PadState::STICK_DOWN;
         } else if (m_states[pad].stick.y < -0.5f) {
-            m_states[pad].held |= 0x40000;
-            m_states[pad].notHeld &= ~0x40000;
+            m_states[pad].held |= PadState::STICK_UP;
+            m_states[pad].notHeld &= ~PadState::STICK_UP;
         }
 
-        if ((previousNotHeld & 0x40000) && (m_states[pad].held & 0x40000)) {
-            m_states[pad].pressed |= 0x40000;
+        if ((previousNotHeld & PadState::STICK_UP) && (m_states[pad].held & PadState::STICK_UP)) {
+            m_states[pad].pressed |= PadState::STICK_UP;
         }
-        if ((previousNotHeld & 0x80000) && (m_states[pad].held & 0x80000)) {
-            m_states[pad].pressed |= 0x80000;
+        if ((previousNotHeld & PadState::STICK_DOWN) &&
+            (m_states[pad].held & PadState::STICK_DOWN)) {
+            m_states[pad].pressed |= PadState::STICK_DOWN;
         }
-        if ((previousNotHeld & 0x200000) && (m_states[pad].held & 0x200000)) {
-            m_states[pad].pressed |= 0x200000;
+        if ((previousNotHeld & PadState::STICK_RIGHT) &&
+            (m_states[pad].held & PadState::STICK_RIGHT)) {
+            m_states[pad].pressed |= PadState::STICK_RIGHT;
         }
-        if ((previousNotHeld & 0x100000) && (m_states[pad].held & 0x100000)) {
-            m_states[pad].pressed |= 0x100000;
+        if ((previousNotHeld & PadState::STICK_LEFT) &&
+            (m_states[pad].held & PadState::STICK_LEFT)) {
+            m_states[pad].pressed |= PadState::STICK_LEFT;
         }
-        if ((previousHeld & 0x40000) && (m_states[pad].notHeld & 0x40000)) {
-            m_states[pad].released |= 0x40000;
+        if ((previousHeld & PadState::STICK_UP) && (m_states[pad].notHeld & PadState::STICK_UP)) {
+            m_states[pad].released |= PadState::STICK_UP;
         }
-        if ((previousHeld & 0x80000) && (m_states[pad].notHeld & 0x80000)) {
-            m_states[pad].released |= 0x80000;
+        if ((previousHeld & PadState::STICK_DOWN) &&
+            (m_states[pad].notHeld & PadState::STICK_DOWN)) {
+            m_states[pad].released |= PadState::STICK_DOWN;
         }
-        if ((previousHeld & 0x200000) && (m_states[pad].notHeld & 0x200000)) {
-            m_states[pad].released |= 0x200000;
+        if ((previousHeld & PadState::STICK_RIGHT) &&
+            (m_states[pad].notHeld & PadState::STICK_RIGHT)) {
+            m_states[pad].released |= PadState::STICK_RIGHT;
         }
-        if ((previousHeld & 0x100000) && (m_states[pad].notHeld & 0x100000)) {
-            m_states[pad].released |= 0x100000;
+        if ((previousHeld & PadState::STICK_LEFT) &&
+            (m_states[pad].notHeld & PadState::STICK_LEFT)) {
+            m_states[pad].released |= PadState::STICK_LEFT;
         }
 
         /* Matching workaround: count is declared outside the loop, before counters; declared

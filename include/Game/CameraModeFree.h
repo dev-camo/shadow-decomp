@@ -6,9 +6,9 @@
 
 namespace PJSCamera {
 
-/* PJSCamera::CameraModeFree (class name from RTTI): a camera mode that moves and turns with the
- * floats and bits of the first element of fn_80051734's object. Create allocates 0xB0 bytes.
- * The virtual functions are declared in the order of its vtable (0x8053C078). */
+/* PJSCamera::CameraModeFree (class name from RTTI): a camera mode in which the first pad moves and
+ * turns the camera freely. Create allocates 0xB0 bytes. The virtual functions are declared in the
+ * order of its vtable (0x8053C078). */
 class CameraModeFree : public PJSCameraMode {
   public:
     /* Defined in the class (inferred): Create constructs the mode in place (0x801C18BC-0x801C18D0)

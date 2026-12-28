@@ -5,13 +5,18 @@
 #include "Game/PadManager.h"
 
 using Sonicteam::System::Peripheral::PadEntry;
+using Sonicteam::System::Peripheral::PadState;
 
 namespace Player {
 
-/* The pad's buttons for each bit of m_buttons. */
+/* The pad's button for each bit of m_buttons. */
 static const u32 s_buttonMasks[22] = {
-    0x400, 0x400, 0x2,  0x1,   0x1,   0x2,  0x8, 0x10,   0x2000, 0x100,  0x80,
-    0x200, 0x40,  0x80, 0x100, 0x200, 0x20, 0x4, 0x1000, 0x2000, 0x4000, 0x8000,
+    PadState::BUTTON_START, PadState::BUTTON_START, PadState::BUTTON_B,    PadState::BUTTON_A,
+    PadState::BUTTON_A,     PadState::BUTTON_B,     PadState::BUTTON_X,    PadState::BUTTON_Y,
+    PadState::BUTTON_R,     PadState::BUTTON_LEFT,  PadState::BUTTON_DOWN, PadState::BUTTON_RIGHT,
+    PadState::BUTTON_UP,    PadState::BUTTON_DOWN,  PadState::BUTTON_LEFT, PadState::BUTTON_RIGHT,
+    PadState::BUTTON_Z,     PadState::BUTTON_C,     PadState::BUTTON_L,    PadState::BUTTON_R,
+    PadState::BUTTON_L2,    PadState::BUTTON_R2,
 };
 
 PlayerInput::PlayerInput()

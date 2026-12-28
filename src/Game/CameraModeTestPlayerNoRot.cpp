@@ -24,11 +24,11 @@ CameraModeTestPlayerNoRot::CameraModeTestPlayerNoRot(const CameraModeParam *para
 CameraModeTestPlayerNoRot::~CameraModeTestPlayerNoRot() {}
 
 /* Does nothing unless the character info that PlayerManager::GetPlayerByUser returns for the mode's
- * m_unitIndex locks to a non-null pointer. Then, with "target" for its position and "element" for
- * m_states[0] of fn_80051734's object, it places the eye at the target plus field_0xAC and:
+ * m_unitIndex locks to a non-null pointer. Then, with "target" for its position, it places the eye
+ * at the target plus field_0xAC and:
  * - turns it about the target at the same distance: to the pitch and yaw of the eye minus the
- *   target (GetAngleXY) plus twice element.substick.y and element.substick.x, as degrees, with the
- *   pitch at least -89.9 degrees;
+ *   target (GetAngleXY) plus twice the y and the x of the first pad's second stick, as degrees,
+ *   with the pitch at least -89.9 degrees;
  * - clamps its height over the target to 0 to 60;
  * - stores in the mode the eye and, as the look point, the eye minus its horizontal offset and
  *   height, which is the target's position up to rounding, and keeps the eye minus the target in

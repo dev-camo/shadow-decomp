@@ -165,7 +165,7 @@ BOOL ProgressiveSel::Update() {
             timedOut = TRUE;
         }
         if (pressed || timedOut) {
-            if ((input.pressed & 0x401) || timedOut) {
+            if ((input.pressed & (PadState::BUTTON_START | PadState::BUTTON_A)) || timedOut) {
                 switch (m_selection) {
                 case SELECTION_NO:
                     m_state = STATE_RESULT;
@@ -178,12 +178,12 @@ BOOL ProgressiveSel::Update() {
                     break;
                 }
                 m_timer = 0;
-            } else if (input.pressed & 0x200) {
+            } else if (input.pressed & PadState::BUTTON_RIGHT) {
                 if (m_selection < SELECTION_NO) {
                     m_selection++;
                 }
                 m_timer = 0;
-            } else if (input.pressed & 0x100) {
+            } else if (input.pressed & PadState::BUTTON_LEFT) {
                 if (m_selection > SELECTION_YES) {
                     m_selection--;
                 }

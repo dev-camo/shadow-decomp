@@ -41,6 +41,7 @@
 #include "CRI/adx_t.h"
 #include <cstdio>
 
+using Sonicteam::System::Peripheral::PadState;
 using SonicteamUSA::System::Fade::FadeManager;
 
 const char *TPjsEventActionManager::s_name = "TPjsEventActionManager";
@@ -141,7 +142,7 @@ static char s_songFileName[0x20];
 
 void TPjsEventActionManager::Update(float) {
     if (GetFadeState() == FadeManager::STATE_CLEAR &&
-        UnkObjectSingleton_80051734::Instance()->IsPressed(4, 0x400) &&
+        UnkObjectSingleton_80051734::Instance()->IsPressed(4, PadState::BUTTON_START) &&
         !EventControl::Instance()->m_isFirstTime && g_gameState.sequence.canSkipEvent) {
         m_isSkipRequested = true;
     }

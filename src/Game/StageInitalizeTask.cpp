@@ -32,6 +32,8 @@
 #include "Game/PlayerManager.h"
 #include "layout_check.h"
 
+using Sonicteam::System::Peripheral::PadState;
+
 /* Matching workaround: nothing uses these two vectors. The file's static initialiser is empty
  * (0x801773A8), so it defines objects whose constructor does nothing; the linker removed the
  * objects and kept the initialiser. The E3 2005 prototype (G9SJ8P) still has 0x18 bytes that
@@ -171,10 +173,10 @@ void TStageKeyNoInput::Update(float dt) {
         return;
     }
     if (m_delayFrames == 0) {
-        if (!UnkObjectSingleton_80051734::Instance()->IsHeld(4, 0x1) &&
-            !UnkObjectSingleton_80051734::Instance()->IsHeld(4, 0x2) &&
-            !UnkObjectSingleton_80051734::Instance()->IsHeld(4, 0x8) &&
-            !UnkObjectSingleton_80051734::Instance()->IsHeld(4, 0x10) &&
+        if (!UnkObjectSingleton_80051734::Instance()->IsHeld(4, PadState::BUTTON_A) &&
+            !UnkObjectSingleton_80051734::Instance()->IsHeld(4, PadState::BUTTON_B) &&
+            !UnkObjectSingleton_80051734::Instance()->IsHeld(4, PadState::BUTTON_X) &&
+            !UnkObjectSingleton_80051734::Instance()->IsHeld(4, PadState::BUTTON_Y) &&
             0.0f == UnkObjectSingleton_80051734::Instance()->GetStickX(4) &&
             0.0f == UnkObjectSingleton_80051734::Instance()->GetStickY(4)) {
             m_elapsed += dt;

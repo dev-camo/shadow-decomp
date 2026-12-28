@@ -8,8 +8,8 @@ namespace PJSCamera {
 
 /* PJSCamera::CameraModeTestPlayer (class name from RTTI): a camera mode that follows the character
  * info that PlayerManager::GetPlayerByUser returns for the mode's m_unitIndex, turned with the
- * floats of the first element of fn_80051734's object. It adds no members (Create allocates 0xAC
- * bytes). The virtual functions are declared in the order of its vtable (0x8053C1E0). */
+ * second stick of the first pad. It adds no members (Create allocates 0xAC bytes). The virtual
+ * functions are declared in the order of its vtable (0x8053C1E0). */
 class CameraModeTestPlayer : public PJSCameraMode {
   public:
     /* Defined in the class (inferred): Create constructs the mode in place (0x801C60A0-0x801C60B0)

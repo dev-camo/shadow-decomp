@@ -53,10 +53,9 @@ class StageMovie : public StageBase::Base {
      *   < 256 for unchecked 256-bit bitset indexing); on success enters STATE_PLAYING (fading in,
      *   FadeIn) or STATE_WAIT_FADE_IN (m_fadeDelay = 0.5f) for event 1001 (0x3E9); on failure
      *   increments m_retryCount and enters STATE_FAILED once > 100.
-     * - STATE_PLAYING: while lbl_805EE0B0 is live, finishes it if m_forceStop is set or
-     *   (!m_unskippable && (UnkObjectSingleton_80051734::Instance()->m_states[4].pressed & 0x400)
-     *   == 0x400; requires UnkObjectSingleton_80051734::Instance() non-null when skippable); once
-     *   lbl_805EE0B0 is null, enters STATE_FINISHED and returns EndMode::Movie.
+     * - STATE_PLAYING: while lbl_805EE0B0 is live, finishes it if m_forceStop is set or if the
+     *   first user presses START and m_unskippable is not set; once lbl_805EE0B0 is null, enters
+     *   STATE_FINISHED and returns EndMode::Movie.
      * - STATE_WAIT_FADE_IN: counts down m_fadeDelay by g_gameState.frameTime.character.time; when
      *   <= 0.0f, fades in (FadeIn) and enters STATE_PLAYING. */
     virtual StageBase::EndMode::Id Update();

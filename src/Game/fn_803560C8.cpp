@@ -3,10 +3,20 @@
 #include "Game/fn_803560C8.h"
 #include "Game/UnkObject_80051734.h"
 
+using Sonicteam::System::Peripheral::PadState;
+
 /* Ten sets of up to three button masks (names inferred; 0 marks an unused slot). */
 static unsigned int s_maskSets[10][3] = {
-    {0x400, 0, 0},    {0x400, 0x8, 0x1}, {0x10, 0x2, 0}, {0x40040, 0, 0}, {0x80080, 0, 0},
-    {0x100100, 0, 0}, {0x200200, 0, 0},  {0x800, 0, 0},  {0x2000, 0, 0},  {0x1000, 0, 0},
+    {PadState::BUTTON_START, 0, 0},
+    {PadState::BUTTON_START, PadState::BUTTON_X, PadState::BUTTON_A},
+    {PadState::BUTTON_Y, PadState::BUTTON_B, 0},
+    {PadState::DIRECTION_UP, 0, 0},
+    {PadState::DIRECTION_DOWN, 0, 0},
+    {PadState::DIRECTION_LEFT, 0, 0},
+    {PadState::DIRECTION_RIGHT, 0, 0},
+    {PadState::BUTTON_SELECT, 0, 0},
+    {PadState::BUTTON_R, 0, 0},
+    {PadState::BUTTON_L, 0, 0},
 };
 /* The index of the last pad in which IsButtonSetTriggered found a mask of set 1 pressed. */
 static int s_lastPad;

@@ -9,6 +9,7 @@
 #include <cmath>
 
 using PJSCamera::CameraModeSetCamEdit;
+using Sonicteam::System::Peripheral::PadState;
 using SonicteamUSA::System::Camera::CameraMode;
 using SonicteamUSA::System::Camera::CameraModeParam;
 using SonicteamUSA::System::Camera::CameraRequest;
@@ -33,18 +34,16 @@ void CameraModeSetCamEdit::OnSwitchOn(CameraRequest *) {}
 
 void CameraModeSetCamEdit::OnSwitchOff(CameraRequest *) {}
 
-/* The update with the flags, with "element" for m_states[0] of fn_80051734's object and "the three
- * bits" for bits 0x10, 0x8 and 0x8000 of element.notHeld, all set:
- * - when field_0xC0 is not 0 and the three bits are set, rotates (element.stick.x, 0,
- *   element.stick.y) about the y axis by the angle that std::atan2 gives for the x and z of the
- *   look point minus the eye, minus 180 degrees, and adds its x and z times field_0xB8 to the look
- *   point's;
- * - when field_0xC4 and field_0xC8 are not 0 and the three bits are set, adds element.substick.x
- *   and element.substick.y, as degrees, to the y and x of field_0xAC;
- * - when field_0xC4 and field_0xCC are not 0 and bit 0x10 of element.held is set, adds 0.4 *
- *   field_0xB8 * element.stick.y to field_0xBC;
- * - when field_0xC0 is not 0 and bit 0x8 of element.held is set, adds -field_0xB8 * element.stick.y
- *   to the look point's y.
+/* The update with the flags, by the first pad:
+ * - when field_0xC0 is not 0 and Y, X and R2 are all up, rotates (x, 0, y) of the first stick about
+ *   the y axis by the angle that std::atan2 gives for the x and z of the look point minus the eye,
+ *   minus 180 degrees, and adds its x and z times field_0xB8 to the look point's;
+ * - when field_0xC4 and field_0xC8 are not 0 and the three buttons are up, adds the x and the y of
+ *   the second stick, as degrees, to the y and x of field_0xAC;
+ * - when field_0xC4 and field_0xCC are not 0 and Y is down, adds 0.4 * field_0xB8 times the y of
+ *   the first stick to field_0xBC;
+ * - when field_0xC0 is not 0 and X is down, adds -field_0xB8 times the y of the first stick to the
+ *   look point's y.
  * When field_0xC4 is not 0 it then stores the look point in the mode, and as the eye the look point
  * plus (0, 0, field_0xBC) rotated about the x axis by field_0xAC.x and about the y axis by
  * field_0xAC.y. Otherwise it stores the distance from the look point to the eye in field_0xBC and
@@ -53,9 +52,10 @@ void CameraModeSetCamEdit::OnSwitchOff(CameraRequest *) {}
 void CameraModeSetCamEdit::fn_801C593C() {
     Vector3 look(m_view.m_look);
 
-    if (field_0xC0 != 0 && UnkObjectSingleton_80051734::Instance()->IsNotHeld(0, 0x10) &&
-        UnkObjectSingleton_80051734::Instance()->IsNotHeld(0, 0x8) &&
-        UnkObjectSingleton_80051734::Instance()->IsNotHeld(0, 0x8000)) {
+    if (field_0xC0 != 0 &&
+        UnkObjectSingleton_80051734::Instance()->IsNotHeld(0, PadState::BUTTON_Y) &&
+        UnkObjectSingleton_80051734::Instance()->IsNotHeld(0, PadState::BUTTON_X) &&
+        UnkObjectSingleton_80051734::Instance()->IsNotHeld(0, PadState::BUTTON_R2)) {
         float moveX = UnkObjectSingleton_80051734::Instance()->GetStickX(0);
         float moveZ = UnkObjectSingleton_80051734::Instance()->GetStickY(0);
         Vector3 move(moveX, 0.0f, moveZ);
@@ -68,9 +68,9 @@ void CameraModeSetCamEdit::fn_801C593C() {
     }
 
     if (field_0xC4 != 0 && field_0xC8 != 0 &&
-        UnkObjectSingleton_80051734::Instance()->IsNotHeld(0, 0x10) &&
-        UnkObjectSingleton_80051734::Instance()->IsNotHeld(0, 0x8) &&
-        UnkObjectSingleton_80051734::Instance()->IsNotHeld(0, 0x8000)) {
+        UnkObjectSingleton_80051734::Instance()->IsNotHeld(0, PadState::BUTTON_Y) &&
+        UnkObjectSingleton_80051734::Instance()->IsNotHeld(0, PadState::BUTTON_X) &&
+        UnkObjectSingleton_80051734::Instance()->IsNotHeld(0, PadState::BUTTON_R2)) {
         float turnY = UnkObjectSingleton_80051734::Instance()->GetSubstickX(0);
         float turnX = UnkObjectSingleton_80051734::Instance()->GetSubstickY(0);
 
@@ -79,11 +79,11 @@ void CameraModeSetCamEdit::fn_801C593C() {
     }
 
     if (field_0xC4 != 0 && field_0xCC != 0 &&
-        UnkObjectSingleton_80051734::Instance()->IsHeld(0, 0x10)) {
+        UnkObjectSingleton_80051734::Instance()->IsHeld(0, PadState::BUTTON_Y)) {
         field_0xBC += 0.4f * (field_0xB8 * UnkObjectSingleton_80051734::Instance()->GetStickY(0));
     }
 
-    if (field_0xC0 != 0 && UnkObjectSingleton_80051734::Instance()->IsHeld(0, 0x8)) {
+    if (field_0xC0 != 0 && UnkObjectSingleton_80051734::Instance()->IsHeld(0, PadState::BUTTON_X)) {
         look.y += -field_0xB8 * UnkObjectSingleton_80051734::Instance()->GetStickY(0);
     }
 
@@ -106,14 +106,13 @@ void CameraModeSetCamEdit::fn_801C593C() {
     }
 }
 
-/* The update without the flags, with "element" for m_states[0] of fn_80051734's object. When the
- * length of (element.substick.x, element.substick.y) is above 0.25 (a NaN length is not) or bit
- * 0x10 of element.held is set, it turns the eye around the look point: it adds the two floats, as
- * degrees, to the y and x of field_0xAC when bits 0x10, 0x8 and 0x8000 of element.notHeld are all
- * set, adds 0.4 * element.stick.y * field_0xB8 to field_0xBC when bit 0x10 of element.held is set,
- * and places the eye as fn_801C593C does. Otherwise it moves the look point as fn_801C593C does
- * (the bits of notHeld, then bit 0x8 of held for the y) and takes field_0xBC and field_0xAC from
- * the points. The four floats are read once at the start.
+/* The update without the flags, by the first pad. While the second stick is more than 0.25 off its
+ * center (a NaN length is not) or Y is down, it turns the eye around the look point: it adds the x
+ * and the y of that stick, as degrees, to the y and x of field_0xAC when Y, X and R2 are all up,
+ * adds 0.4 * field_0xB8 times the y of the first stick to field_0xBC when Y is down, and places the
+ * eye as fn_801C593C does. Otherwise it moves the look point as fn_801C593C does (with the three
+ * buttons up, then with X down for the y) and takes field_0xBC and field_0xAC from the points. The
+ * sticks are read once at the start.
  * Matching workaround: both updates name the half turn and use the same calculation as
  * DegreesToRadians. Calling the helper here puts the result in f30 instead of f28 across std::atan2
  * (0x801C5848), even with a named result. Revisit if the original angle conversion is recovered. */
@@ -126,19 +125,20 @@ void CameraModeSetCamEdit::fn_801C562C() {
     float turnX = UnkObjectSingleton_80051734::Instance()->GetSubstickY(0);
     Vector2 turn(turnY, turnX);
 
-    if (turn.Length() > 0.25f || UnkObjectSingleton_80051734::Instance()->IsHeld(0, 0x10)) {
+    if (turn.Length() > 0.25f ||
+        UnkObjectSingleton_80051734::Instance()->IsHeld(0, PadState::BUTTON_Y)) {
         orbit = 1;
     }
 
     if (orbit) {
-        if (UnkObjectSingleton_80051734::Instance()->IsNotHeld(0, 0x10) &&
-            UnkObjectSingleton_80051734::Instance()->IsNotHeld(0, 0x8) &&
-            UnkObjectSingleton_80051734::Instance()->IsNotHeld(0, 0x8000)) {
+        if (UnkObjectSingleton_80051734::Instance()->IsNotHeld(0, PadState::BUTTON_Y) &&
+            UnkObjectSingleton_80051734::Instance()->IsNotHeld(0, PadState::BUTTON_X) &&
+            UnkObjectSingleton_80051734::Instance()->IsNotHeld(0, PadState::BUTTON_R2)) {
             field_0xAC.y += DegreesToRadians(turnY);
             field_0xAC.x += DegreesToRadians(turnX);
         }
 
-        if (UnkObjectSingleton_80051734::Instance()->IsHeld(0, 0x10)) {
+        if (UnkObjectSingleton_80051734::Instance()->IsHeld(0, PadState::BUTTON_Y)) {
             field_0xBC += 0.4f * (moveZ * field_0xB8);
         }
 
@@ -151,9 +151,9 @@ void CameraModeSetCamEdit::fn_801C562C() {
 
         m_view.SetPoints(eye, look);
     } else {
-        if (UnkObjectSingleton_80051734::Instance()->IsNotHeld(0, 0x10) &&
-            UnkObjectSingleton_80051734::Instance()->IsNotHeld(0, 0x8) &&
-            UnkObjectSingleton_80051734::Instance()->IsNotHeld(0, 0x8000)) {
+        if (UnkObjectSingleton_80051734::Instance()->IsNotHeld(0, PadState::BUTTON_Y) &&
+            UnkObjectSingleton_80051734::Instance()->IsNotHeld(0, PadState::BUTTON_X) &&
+            UnkObjectSingleton_80051734::Instance()->IsNotHeld(0, PadState::BUTTON_R2)) {
             Vector3 move(moveX, 0.0f, moveZ);
             Vector3 view = m_view.GetDirection();
 
@@ -163,7 +163,7 @@ void CameraModeSetCamEdit::fn_801C562C() {
             look.x += move.x * field_0xB8;
         }
 
-        if (UnkObjectSingleton_80051734::Instance()->IsHeld(0, 0x8)) {
+        if (UnkObjectSingleton_80051734::Instance()->IsHeld(0, PadState::BUTTON_X)) {
             look.y += moveZ * -field_0xB8;
         }
 

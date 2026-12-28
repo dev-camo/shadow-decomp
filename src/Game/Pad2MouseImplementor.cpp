@@ -15,10 +15,10 @@ bool Pad2MouseImplementor::Read(MouseSample *sample) {
         sample->field_0x8 = static_cast<int>(4.0f * entry->state.substick.y);
         sample->buttons = 0;
         unsigned int flags = entry->state.held;
-        if (flags & 1) {
+        if (flags & PadState::BUTTON_A) {
             sample->buttons |= 1;
         }
-        if (flags & 2) {
+        if (flags & PadState::BUTTON_B) {
             sample->buttons |= 2;
         }
     } else {

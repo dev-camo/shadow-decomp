@@ -136,7 +136,7 @@ class TPauseManager : public Task, public HandleUser {
      * StageAction::Restart and returns 1 for the answer 2, returns 2 for the answer 1 and 0
      * otherwise. */
     int fn_801E31E8();
-    /* True when field_0x4D is set and bit 0x10 of the first user pad's pressed word is set. */
+    /* True when field_0x4D is set and the first user presses Y. */
     bool fn_801E3260();
     /* Unless g_gameState.sequence.isHardMode is set, queues the stage's message for the selected
      * mission (StageInfo::missionMessage), when there is one: it clears the messages
@@ -153,9 +153,9 @@ class TPauseManager : public Task, public HandleUser {
     int fn_801E3404();
     /* Returns -1 unless the running stage action is StageAction::Play, no action is requested, the
      * screen is clear (GetFadeState) and the menu is not disabled. Then it returns 0 when
-     * field_0x4D is set and bit 0x400 of the first user pad's pressed word is set, 1 when
-     * g_gameState.currentStage.isTwoPlayer and field_0x4D are set and that bit of the second user
-     * pad's pressed word is set, otherwise field_0x54 when it is not negative, or -1. */
+     * field_0x4D is set and the first user presses START, 1 when
+     * g_gameState.currentStage.isTwoPlayer and field_0x4D are set and the second user presses it,
+     * otherwise field_0x54 when it is not negative, or -1. */
     int fn_801E3A28();
     /* Under the same conditions as fn_801E3A28's first checks, stores in field_0x54 1 when pad
      * equals the second user pad's index (UnkObject_80051734::m_userPads[1]) and 0 otherwise. */

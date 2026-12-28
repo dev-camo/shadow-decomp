@@ -1,9 +1,11 @@
 /* GameCube pad implementation (file and member names inferred). */
 #include "Game/PeripheralManagerImp.h"
+#include "Game/PadState.h"
 #include <dolphin/pad.h>
 
 using Sonicteam::System::Peripheral::PadLimits;
 using Sonicteam::System::Peripheral::PadSample;
+using Sonicteam::System::Peripheral::PadState;
 
 namespace PJSPeripheral {
 
@@ -15,10 +17,12 @@ struct ButtonMapping {
 CHECK_SIZEOF(ButtonMapping, 0x4);
 
 static const ButtonMapping s_buttons[] = {
-    {PAD_BUTTON_A, 0x1},      {PAD_BUTTON_B, 0x2},       {PAD_BUTTON_X, 0x8},
-    {PAD_BUTTON_Y, 0x10},     {PAD_BUTTON_UP, 0x40},     {PAD_BUTTON_DOWN, 0x80},
-    {PAD_BUTTON_LEFT, 0x100}, {PAD_BUTTON_RIGHT, 0x200}, {PAD_BUTTON_START, 0x400},
-    {PAD_TRIGGER_Z, 0x20},    {PAD_TRIGGER_L, 0x1000},   {PAD_TRIGGER_R, 0x2000},
+    {PAD_BUTTON_A, PadState::BUTTON_A},         {PAD_BUTTON_B, PadState::BUTTON_B},
+    {PAD_BUTTON_X, PadState::BUTTON_X},         {PAD_BUTTON_Y, PadState::BUTTON_Y},
+    {PAD_BUTTON_UP, PadState::BUTTON_UP},       {PAD_BUTTON_DOWN, PadState::BUTTON_DOWN},
+    {PAD_BUTTON_LEFT, PadState::BUTTON_LEFT},   {PAD_BUTTON_RIGHT, PadState::BUTTON_RIGHT},
+    {PAD_BUTTON_START, PadState::BUTTON_START}, {PAD_TRIGGER_Z, PadState::BUTTON_Z},
+    {PAD_TRIGGER_L, PadState::BUTTON_L},        {PAD_TRIGGER_R, PadState::BUTTON_R},
 };
 
 static const unsigned int s_channels[] = {
