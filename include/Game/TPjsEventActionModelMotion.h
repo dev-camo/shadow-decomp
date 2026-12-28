@@ -181,7 +181,7 @@ class TPjsEventActionModelMotion {
      * clones up to date. */
     bool IsLoading();
     /* Takes the actor's world from the file name of its model: WORLD_OL for the players of events
-     * (fn_80172EB8), otherwise the world whose tag, with '!' for '_', the name contains, and
+     * (IsEventPlayer), otherwise the world whose tag, with '!' for '_', the name contains, and
      * WORLD_O without one. A member function in the North American Xbox release (0x22A86E). */
     void SetWorldIndex(const char *name);
 

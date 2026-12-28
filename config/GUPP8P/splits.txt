@@ -2578,22 +2578,23 @@ Game/fn_80171B38.cpp:
 	.text       start:0x80171F1C end:0x801723C4
 	.sdata2     start:0x805F5D08 end:0x805F5D20
 
-Game/fn_80171FE0.cpp:
+Game/PjsEventObjectList.cpp:
 	.text       start:0x801723C4 end:0x80172944
 	.rodata     start:0x804C48B0 end:0x804C48F0
 	.sdata2     start:0x805F5D20 end:0x805F5D40
 	.bss        start:0x805812C8 end:0x805812D8
 
-Game/fn_80172560.cpp:
+Game/PjsEventPlayerList.cpp:
 	.text       start:0x80172944 end:0x801732CC
 	.rodata     start:0x804C48F0 end:0x804C4D60
 	.data       start:0x8052CB78 end:0x8052CB88
-	.sdata      start:0x805E78F0 end:0x805E7900
+	.sdata      start:0x805E78F0 end:0x805E78F8
 	.sdata2     start:0x805F5D40 end:0x805F5E40
 
 Game/TPjsEventActionData.cpp:
 	.text       start:0x801732CC end:0x8017332C
 	.ctors      start:0x804AADF0 end:0x804AADF4
+	.sdata      start:0x805E78F8 end:0x805E7900
 	.sbss       start:0x805F0348 end:0x805F0368
 	.sdata2     start:0x805F5E40 end:0x805F5E48
 	.bss        start:0x805812D8 end:0x80581300
@@ -6397,7 +6398,7 @@ Game/PjsEventCen.cpp:
 	.data       start:0x8055DFB0 end:0x8055E028
 	.sdata2     start:0x805FAD70 end:0x805FAD80
 
-Game/PjsEventCt.cpp:
+Game/PjsEventUtility.cpp:
 	.text       start:0x8032AB7C end:0x8032AC4C
 	.sdata      start:0x805EE480 end:0x805EE488
 	.sdata2     start:0x805FAD80 end:0x805FAD88

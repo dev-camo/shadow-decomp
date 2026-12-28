@@ -3,7 +3,6 @@
  * address order (deferred inlining emits functions last-defined first). Function names are
  * placeholders unless stated. */
 #include "Game/PjsEventCamera.h"
-#include "Game/PjsEventPlayerList.h"
 #include "Game/TPjsEventActionScene.h"
 #include "Game/SetClumpWorld.h"
 #include "Game/GameState.h"
@@ -78,7 +77,8 @@ void UnkSceneTrack_80171B38::fn_80171BA0() {
     /* The motion is applied at whole frames. */
     field_0x8 = static_cast<int>(field_0x8);
     fn_80010010(field_0x0, field_0x8, &position);
-    UnkViewAngles_80171D6C angles(ToRadians(lbl_805E6838[0]), ToRadians(lbl_805E6838[1]));
+    UnkViewAngles_80171D6C angles(ToRadians(TPjsEventActionData::s_viewAngles[0]),
+                                  ToRadians(TPjsEventActionData::s_viewAngles[1]));
     field_0x58->SetViewAngles(angles);
     float step = 1.0f / static_cast<float>(g_gameState.refreshRate);
     field_0x8 -= step;

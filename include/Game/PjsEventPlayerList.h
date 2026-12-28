@@ -1,7 +1,6 @@
 #ifndef GAME_PJSEVENTPLAYERLIST_H
 #define GAME_PJSEVENTPLAYERLIST_H
 
-#include <dolphin/types.h>
 #include "Game/TPjsEventActionModelMotion.h"
 #include "Game/WorldIndex.h"
 #include "layout_check.h"
@@ -9,125 +8,136 @@
 class TOneFile;
 class TPjsEventActionScene;
 
-/* The event model that an actor belongs to, an index into lbl_804C39E0 (names inferred). The PS2
- * release (SLUS-21261) reads and returns it as a signed byte (0x3008B4, 0x300F04), its compiler's
- * type for an enumeration with a negative enumerator. */
-enum UnkEventModelId_80172E24 { EVENT_MODEL_NONE = -1, EVENT_MODEL_COUNT = 0x38 };
+/* The players of the event scenes: the characters of g_eventPlayers. "player" is the word of the
+ * North American Xbox release, which prints "... player loading" for the files that
+ * LoadSceneEntries gives to the list below (0x22AE36).
+ *
+ * The number of a player, an index into g_eventPlayers. The PS2 release (SLUS-21261) reads and
+ * returns it as a signed byte (0x3008B4, 0x300F04), its compiler's type for an enumeration with a
+ * negative enumerator. The names are inferred. */
+enum PjsEventPlayerId { EVENT_PLAYER_NONE = -1, EVENT_PLAYER_COUNT = 56 };
 
-/* The part of a face that an actor is, an index into lbl_8052BA58 (names inferred from the tags
- * there). The PS2 release reads and returns it as an unsigned byte (0x3008C4, 0x300DE4). */
-enum UnkFacePart_80172D90 {
+/* A player's row in g_eventPlayers (names inferred). */
+struct PjsEventPlayer {
+    /* The word that the names of the player's files contain. */
+    /* 0x0 */ const char *name;
+    /* The world that the player's model is put in, and the model's opacity. */
+    /* 0x4 */ WorldIndex worldIndex;
+    /* 0x8 */ float opacity;
+};
+CHECK_SIZEOF(PjsEventPlayer, 0xC);
+extern const PjsEventPlayer g_eventPlayers[EVENT_PLAYER_COUNT];
+
+/* The first player of g_eventPlayers whose word fileName contains, or EVENT_PLAYER_NONE (name
+ * inferred). */
+PjsEventPlayerId GetEventPlayerId(const char *fileName);
+/* Whether the file belongs to a player (name inferred). */
+bool IsEventPlayer(const char *fileName);
+
+/* The part of a face that a player's file is for, an index into g_eventFacePartTags. The PS2
+ * release reads and returns it as an unsigned byte (0x3008C4, 0x300DE4). The names are inferred
+ * from the tags. */
+enum PjsEventFacePart {
     FACE_PART_NONE,
     FACE_PART_CHEEK,
-    FACE_PART_EYEL,
+    FACE_PART_EYELID,
     FACE_PART_HEAD,
     FACE_PART_COUNT
 };
 
-/* A record of the first kind of actor table (placeholder name). */
-struct UnkSceneActorA_80170C58 {
-    /* The actor's name; empty for a free record (fn_801726A0). */
-    /* 0x00 */ char field_0x0[0x2C];
-    /* The first model of lbl_804C39E0 whose name the actor's name contains. */
-    /* 0x2C */ UnkEventModelId_80172E24 field_0x2C;
-    /* The face part whose tag the actor's name contains; parts update after the other actors
-     * (fn_80172560). */
-    /* 0x30 */ UnkFacePart_80172D90 field_0x30;
-    /* The record's actor, or null. */
-    /* 0x34 */ TPjsEventActionModelMotion *field_0x34;
-};
-CHECK_SIZEOF(UnkSceneActorA_80170C58, 0x38);
+/* The tags of the face parts in file names: none, "CHEEK", "EYEL" and "HEAD" (name inferred). */
+extern const char *g_eventFacePartTags[FACE_PART_COUNT];
+/* "CLONE", the tag in a file name that a two-digit clone number follows (name inferred). */
+extern const char *g_eventCloneTag;
 
-/* The scene's first kind of actor table (placeholder name): 64 records and the scene that owns the
- * table, which the actors receive as their owner. */
-struct UnkSceneTableA_80170C58 {
-    /* Empties the records and zeroes the times; the scene sets the owner. */
-    UnkSceneTableA_80170C58();
-    ~UnkSceneTableA_80170C58();
+/* The players of an event scene and the parts of their faces, each with its actor (class and member
+ * names inferred). The parts of a face are models of their own: event 2001 has SHADOW!LOCATOR.DFF
+ * for the body, and SHADOW!CHEEK.DFF and SHADOW!EYEL.DFF for the cheeks and the eyelids. */
+class PjsEventPlayerList {
+  public:
+    enum { ENTRY_MAX = 64 };
 
-    /* 0x000 */ UnkSceneActorA_80170C58 field_0x0[64];
-    /* The previous and the current time of the actors' update. */
-    /* 0xE00 */ float field_0xE00;
-    /* 0xE04 */ float field_0xE04;
-    /* 0xE08 */ TPjsEventActionScene *field_0xE08;
+    struct Entry {
+        /* The name that all files of the actor have in common (FindOrCreateEntry); empty in a free
+         * entry. */
+        /* 0x00 */ char name[0x2C];
+        /* 0x2C */ PjsEventPlayerId playerId;
+        /* 0x30 */ PjsEventFacePart facePart;
+        /* 0x34 */ TPjsEventActionModelMotion *actor;
+    };
 
-    /* Whether any actor is still loading (IsLoading). */
-    bool fn_80172C30();
-    /* Destroys the actor of record index and empties its name, if it has one.
-     *
-     * Matching workaround: an inferred inline member (name inferred), of which no copy is known.
-     * fn_80172C98, the loop over the records, stays a call in the destructor (USA (GUPE8P)
-     * 0x80172D20), which the compiler does only to a function that contains a call that could be
-     * expanded as well. The North American Xbox release expands this one too, but begins it with a
-     * check of the index against 64 (0x22CB50). Inside the loop that check is pointless, so it is
-     * that of a function that takes the index. Revisit when a release with a copy turns up. */
-    void ReleaseActor(int index) {
-        if (field_0x0[index].field_0x0[0] != 0) {
-            delete field_0x0[index].field_0x34;
-            field_0x0[index].field_0x34 = 0;
-            field_0x0[index].field_0x0[0] = '\0';
-        }
-    }
-    /* Destroys the actors of the named records and empties the names. */
-    void fn_80172C98();
-    void fn_80172560(float time);
-    void fn_8017262C(bool visible);
-    /* Gives archive entry index to the actor its name belongs to: .DFF as its model, with the world
-     * index and opacity of its event model (LoadClump), .MTN as the motion of the clone after
-     * "CLONE" for the cut after "_CT" (LoadMotion), .BON (LoadBone), .DMA (LoadDMorph). Returns
-     * false for other kinds. */
-    bool fn_801729F0(TOneFile *archive, int index);
-    /* Returns the record of the actor that fileName belongs to, creating the actor in the first
-     * free record when none has its name; null when the table is full. */
-    UnkSceneActorA_80170C58 *fn_801726A0(const char *fileName);
-    /* The first face part whose tag name contains (also without its pack prefix), or
-     * FACE_PART_NONE. */
-    UnkFacePart_80172D90 fn_80172D90(const char *name);
-    /* The two-digit number after "CLONE" in name up to its first '.', or 0 without the tag. */
-    int fn_80172868(const char *name);
-    /* The actor of a record other than record with record's event model that is not a face part, or
-     * null (name inferred). The North American Xbox release has it as a function of its own
-     * (0x22CAB0), which fn_80172930 calls there too (0x22CB1C). */
-    TPjsEventActionModelMotion *FindModelActor(const UnkSceneActorA_80170C58 *record) {
-        for (int i = 0; i < 64; i++) {
-            if (field_0x0[i].field_0x0[0] != 0 && &field_0x0[i] != record &&
-                record->field_0x2C == field_0x0[i].field_0x2C &&
-                field_0x0[i].field_0x30 == FACE_PART_NONE) {
-                return field_0x0[i].field_0x34;
+    /* Empties the entries and clears the frames; the scene sets m_scene. */
+    PjsEventPlayerList();
+    ~PjsEventPlayerList();
+
+    /* Gives entry index of the scene's archive to the actor that its name belongs to: a .DFF file
+     * is the model (LoadClump), whose world and opacity come from g_eventPlayers, a .MTN file the
+     * motion of the actor or of a clone in a cut (LoadMotion), a .BON file the skeleton (LoadBone)
+     * and a .DMA file the morph animation (LoadDMorph). Returns false for other files. */
+    bool Load(TOneFile *archive, int index);
+    /* Whether an actor is still loading (TPjsEventActionModelMotion::IsLoading). */
+    bool IsLoading();
+    /* Destroys the actors and empties their entries. */
+    void Release();
+
+    /* Attaches the parts of the faces to node 0x1E, the head, of their player's body. It does so
+     * for every actor for which FindBodyActor finds another one, so two bodies of the same player
+     * are attached to each other as well. In the game's data that happens in two scenes, because an
+     * actor belongs to the first player whose word its name contains: with two beetles in event
+     * 5021 ("BEETLE" contains "BEE", the word of Charmy) and with Shadow and a robot in event 5201
+     * ("ROBOTSHADOW"). */
+    void AttachFaceParts();
+    /* Shows or hides the actors. */
+    void SetVisible(bool visible);
+    /* Moves the actors on to frame of the event, the parts of the faces after the others. */
+    void Update(float frame);
+
+    /* Returns the entry of the actor that the file belongs to. Without one, it creates the actor in
+     * the first free entry; returns null when all are in use. The actor's name is the file's name
+     * without its prefix (UnkPackList_801702E4::SkipEbn), its extension and everything from
+     * "!LOCATOR", "CLONE" or "_CT" on. */
+    Entry *FindOrCreateEntry(const char *fileName);
+    /* The first part of a face whose tag fileName contains, or FACE_PART_NONE. */
+    PjsEventFacePart GetFacePart(const char *fileName);
+    /* The two-digit number behind "CLONE" in the file's name, or 0 without the tag. */
+    int GetCloneNumber(const char *fileName);
+    /* The actor of another entry of the same player that is no part of a face, or null. The North
+     * American Xbox release has it as a function of its own (0x22CAB0), which AttachFaceParts calls
+     * there (0x22CB1C). */
+    TPjsEventActionModelMotion *FindBodyActor(const Entry *entry) {
+        for (int i = 0; i < ENTRY_MAX; i++) {
+            if (m_entries[i].name[0] != 0 && &m_entries[i] != entry &&
+                entry->playerId == m_entries[i].playerId &&
+                m_entries[i].facePart == FACE_PART_NONE) {
+                return m_entries[i].actor;
             }
         }
         return 0;
     }
-    /* Attaches each named actor to node 0x1E of the actor of another record with the same event
-     * model that is not a face part (AttachTo). */
-    void fn_80172930();
+    /* Destroys the actor of entry index and empties the entry, if it is in use.
+     *
+     * Matching workaround: an inferred inline member, of which no copy is known. Release, the loop
+     * over the entries, stays a call in the destructor (USA (GUPE8P) 0x80172D20), which the
+     * compiler does only to a function that contains a call that could be expanded as well. The
+     * North American Xbox release expands this one too, but begins it with a check of the index
+     * against 64 (0x22CB50). Inside the loop that check is pointless, so it is that of a function
+     * that takes the index. Revisit when a release with a copy turns up. */
+    void ReleaseEntry(int index) {
+        if (m_entries[index].name[0] != 0) {
+            delete m_entries[index].actor;
+            m_entries[index].actor = 0;
+            m_entries[index].name[0] = '\0';
+        }
+    }
+
+    /* 0x000 */ Entry m_entries[ENTRY_MAX];
+    /* The frame of the update before and the current one. */
+    /* 0xE00 */ float m_previousFrame;
+    /* 0xE04 */ float m_frame;
+    /* The scene that has the list; the actors get it when they are created. */
+    /* 0xE08 */ TPjsEventActionScene *m_scene;
 };
-CHECK_SIZEOF(UnkSceneTableA_80170C58, 0xE0C);
-
-/* The event models that belong to the main actor table (placeholder name): a name that a file
- * name contains, the actor's world and its opacity (fn_801729F0). */
-struct UnkEventModel_804C39E0 {
-    /* 0x0 */ const char *name;
-    /* 0x4 */ WorldIndex worldIndex;
-    /* 0x8 */ float opacity;
-};
-CHECK_SIZEOF(UnkEventModel_804C39E0, 0xC);
-extern const UnkEventModel_804C39E0 lbl_804C39E0[EVENT_MODEL_COUNT];
-
-/* The face part tags of actor names: none, "CHEEK", "EYEL" and "HEAD". */
-extern const char *lbl_8052BA58[FACE_PART_COUNT];
-
-/* The first model of lbl_804C39E0 whose name name contains (also without its pack prefix), or
- * EVENT_MODEL_NONE. */
-UnkEventModelId_80172E24 fn_80172E24(const char *name);
-/* Whether name belongs to a model of lbl_804C39E0. */
-bool fn_80172EB8(const char *name);
-
-/* Two angles in degrees (58 and 44) that the camera track converts and passes to its camera mode
- * (fn_80171BA0); defined in Game/fn_80172560.cpp, the file of its .sdata position. */
-extern float lbl_805E6838[2];
-/* The "CLONE" tag of actor file names, whose two digits are the number of the clone (fn_80172868),
- * and a null pointer (defined in Game/fn_80172560.cpp). */
-extern const char *lbl_805E6830[2];
+CHECK_SIZEOF(PjsEventPlayerList::Entry, 0x38);
+CHECK_SIZEOF(PjsEventPlayerList, 0xE0C);
 
 #endif
