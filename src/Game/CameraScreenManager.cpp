@@ -28,8 +28,8 @@ Size<int> g_defaultScreenSize(640, 480);
 /* The view window of a new camera and of the 2D view (name inferred). */
 Vector2 g_defaultViewWindow(0.5f * g_aspectRatio, 0.5f);
 Size<int> g_screenSize(g_defaultScreenSize);
-/* The size of the display (name inferred). Only the North American Xbox release uses it, for
- * m_displayFrameBuffer (0x2C005 and 0x2C011). */
+/* The size of the display (name inferred). Nothing in the GameCube releases reads it; the North
+ * American Xbox release uses it for m_displayFrameBuffer (0x2C005 and 0x2C011). */
 Size<int> g_displaySize(g_defaultScreenSize);
 
 int g_currentUserID;
