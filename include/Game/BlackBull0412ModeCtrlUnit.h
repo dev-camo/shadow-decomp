@@ -254,12 +254,17 @@ class BlackBull0412ModeCtrlUnit_ATK_CHARGE : public BlackBull0412CtrlUnit,
                                              public AttackCallbackContainer,
                                              public MotionCallbackContainer {
   public:
+    /* Phase of the charge attack stored in m_state (names inferred from the charge, attack, and
+     * recovery motions in Update: four-byte enumeration in the GameCube builds, single-byte
+     * enumeration in the PS2 release). */
+    enum State { STATE_CHARGE = 0, STATE_ATTACK = 1, STATE_RECOVERY = 2 };
+
     BlackBull0412ModeCtrlUnit_ATK_CHARGE(BlackBull0412VarParam *param)
         : BossCtrlUnit(param), BlackBull0412CtrlUnit(param) {
         m_blackBull0412Param->m_moveStopped = 1;
         m_blackBull0412Param->m_turnStopped = 0;
         m_blackBull0412Param->m_targetLocked = 1;
-        m_state = 0;
+        m_state = STATE_CHARGE;
         m_start = m_blackBull0412Param->m_charInfo->m_position;
         m_blackBull0412Param->m_targetPosition.y = -20.0f;
         stMtnPrepareBlendWithTarget(m_blackBull0412Param->m_motion, ST_MTN_BLEND_TYPE_TRANS, -1,
@@ -274,8 +279,8 @@ class BlackBull0412ModeCtrlUnit_ATK_CHARGE : public BlackBull0412CtrlUnit,
     virtual void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     virtual void OnMotionCallback(_stMtnCallbackParam &param);
 
-    /* 0, 1 and 2 for the charge, attack and recovery motions (names inferred). */
-    /* 0x18 */ s32 m_state;
+    /* Current phase of the charge attack (name inferred). */
+    /* 0x18 */ State m_state;
     /* The boss's position when the charge started. */
     /* 0x1C */ Vector3 m_start;
     /* 0x28 */ u8 field_0x28[0x34 - 0x28]; // not accessed by the decompiled code

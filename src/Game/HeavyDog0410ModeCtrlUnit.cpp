@@ -47,7 +47,7 @@ bool HeavyDog0410ModeCtrlUnit_ATK_BARRIER::Update(float arg) {
     m_timer += arg;
 
     switch (m_state) {
-    case 0:
+    case STATE_WAIT:
         if (m_timer > 1.5f && m_heavyDog0410Param->m_velocity.Length() <
                                   m_heavyDog0410Param->m_params.moveSpeedThreshold) {
             Vector3 position(m_heavyDog0410Param->m_charInfo->m_position);
@@ -59,11 +59,11 @@ bool HeavyDog0410ModeCtrlUnit_ATK_BARRIER::Update(float arg) {
             m_heavyDog0410Param->AddCtrlUnit(
                 new HeavyDogCtrlUnit_Barrier(m_heavyDog0410Param, &position, true));
             m_heavyDog0410Param->m_energy = -1.0f;
-            m_state = 1;
+            m_state = STATE_ACTIVE;
             m_timer = 0.0f;
         }
         break;
-    case 1:
+    case STATE_ACTIVE:
         m_heavyDog0410Param->m_travelDistance = 0.0f;
         if (m_timer > m_heavyDog0410Param->m_params.barrierDuration) {
             MessageManager::Instance()->EntryMessage(227, 0, 0, 0);

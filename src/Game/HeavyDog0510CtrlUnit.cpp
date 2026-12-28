@@ -154,68 +154,70 @@ bool HeavyDog0510CtrlUnit_Bomb::Update(float arg) {
 HeavyDog0510CtrlUnit_FixLookCharCamera::HeavyDog0510CtrlUnit_FixLookCharCamera(
     HeavyDog0510VarParam *param)
     : BossCtrlUnit(param), HeavyDog0510CtrlUnit(param), BossCtrlUnit_FixLookCharCamera(param) {
-    m_state = 0;
+    m_state = STATE_RESET;
 }
 
 /* The override of BossCtrlUnit_FixLookCharCamera::UpdateCondition (behaviour from the body). It
- * clears m_state and returns false when m_targetDistance is below m_params.cameraDisableDist and
- * m_playerPosition.y is below the height of the boss, or when the boss is above
- * m_cameraDisableHeight and m_playerPosition.y is below -52. Otherwise state 0 sets m_behindOffset,
- * m_headOffset and m_offset from m_playerPosition.y and returns true: below -52 they are 120, 30
- * and (0, -80, 0) and the state becomes 3, above 200 they are 120, 30 and the zero vector (state
- * 1), and otherwise 60, 16 and the zero vector (state 2). States 1 to 3 return true until
- * m_playerPosition.y is below 200 (state 1), above 200 or below -52 (state 2) or above -52 (state
- * 3); they then clear the state and return false. The two tests at the top read the variables
- * through m_heavyDog0510Param and the states through m_heavyDogParam, as the original does. */
+ * clears m_state to STATE_RESET and returns false when m_targetDistance is below
+ * m_params.cameraDisableDist and m_playerPosition.y is below the height of the boss, or when the
+ * boss is above m_cameraDisableHeight and m_playerPosition.y is below -52. Otherwise STATE_RESET
+ * sets m_behindOffset, m_headOffset and m_offset from m_playerPosition.y and returns true: below
+ * -52 they are 120, 30 and (0, -80, 0) and the state becomes STATE_LOW_PLAYER, above 200 they are
+ * 120, 30 and the zero vector (STATE_HIGH_PLAYER), and otherwise 60, 16 and the zero vector
+ * (STATE_MID_PLAYER). States STATE_HIGH_PLAYER to STATE_LOW_PLAYER return true until
+ * m_playerPosition.y is below 200 (STATE_HIGH_PLAYER), above 200 or below -52 (STATE_MID_PLAYER)
+ * or above -52 (STATE_LOW_PLAYER); they then reset the state to STATE_RESET and return false. The
+ * two tests at the top read the variables through m_heavyDog0510Param and the states through
+ * m_heavyDogParam, as the original does. */
 bool HeavyDog0510CtrlUnit_FixLookCharCamera::UpdateCondition() {
     if (m_heavyDog0510Param->m_targetDistance < m_heavyDog0510Param->m_params.cameraDisableDist &&
         m_heavyDog0510Param->m_playerPosition.y < m_heavyDog0510Param->m_charInfo->m_position.y) {
-        m_state = 0;
+        m_state = STATE_RESET;
         return false;
     }
     if (m_heavyDog0510Param->m_charInfo->m_position.y >
             m_heavyDog0510Param->m_cameraDisableHeight &&
         m_heavyDog0510Param->m_playerPosition.y < -52.0f) {
-        m_state = 0;
+        m_state = STATE_RESET;
         return false;
     }
 
     switch (m_state) {
-    case 0:
+    case STATE_RESET:
         if (m_heavyDogParam->m_playerPosition.y < -52.0f) {
             m_behindOffset = 120.0f;
             m_headOffset = 30.0f;
             m_offset = g_zeroVector;
             m_offset.y = -80.0f;
-            m_state = 3;
+            m_state = STATE_LOW_PLAYER;
         } else if (m_heavyDogParam->m_playerPosition.y > 200.0f) {
             m_behindOffset = 120.0f;
             m_headOffset = 30.0f;
             m_offset = g_zeroVector;
-            m_state = 1;
+            m_state = STATE_HIGH_PLAYER;
         } else {
             m_behindOffset = 60.0f;
             m_headOffset = 16.0f;
             m_offset = g_zeroVector;
-            m_state = 2;
+            m_state = STATE_MID_PLAYER;
         }
         break;
-    case 1:
+    case STATE_HIGH_PLAYER:
         if (m_heavyDogParam->m_playerPosition.y < 200.0f) {
-            m_state = 0;
+            m_state = STATE_RESET;
             return false;
         }
         break;
-    case 2:
+    case STATE_MID_PLAYER:
         if (m_heavyDogParam->m_playerPosition.y > 200.0f ||
             m_heavyDogParam->m_playerPosition.y < -52.0f) {
-            m_state = 0;
+            m_state = STATE_RESET;
             return false;
         }
         break;
-    case 3:
+    case STATE_LOW_PLAYER:
         if (m_heavyDogParam->m_playerPosition.y > -52.0f) {
-            m_state = 0;
+            m_state = STATE_RESET;
             return false;
         }
         break;
