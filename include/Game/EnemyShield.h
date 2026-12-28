@@ -37,7 +37,7 @@ class EnemyShield {
     /* Creates the state with new, passing it owner, and stores it at 0x0 (0x801A7890, USA;
      * fn_801A752C passes its owner). The state stores owner as a borrowed raw pointer while
      * EnemyShieldTask holds a shared_ptr to the shield; while that pointer is retained, owner must
-     * remain live (attached updates read owner->field_0xEC for alpha and detachment reads
+     * remain live (attached updates call owner->GetAlpha() and detachment reads
      * owner->GetRotation()), or the shield must be detached (fn_801A74C4) or cleared (fn_801A7478)
      * before owner teardown. */
     explicit EnemyShield(Enemy *owner);

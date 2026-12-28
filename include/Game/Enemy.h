@@ -86,6 +86,23 @@ class Enemy : public EnemyParamObjBase,
     // is less than one degree in magnitude, without wrapping it for this test.
     virtual bool TurnToDesiredYaw();
 
+    /* TEnemySetTask changes this alpha as the enemy fades in and out. Both setters take
+     * the enemy in ecx on the North American Xbox release (0xC1FD0 and 0xC1FF0).
+     * The method and field names are inferred. */
+    void SetAlpha(float alpha);
+
+    /* The GunBeetle update passes this value to its weapon record. The getter follows
+     * the update in USA (GUPE8P, 0x80194484) and on PS2 (SLUS-21261, 0x423570).
+     * Its owner and const qualifier are inferred. */
+    float GetAlpha() const {
+        return m_alpha;
+    }
+
+    /* EnemyBaseAI passes the enable byte of SetTransparentCommand as a float. Both
+     * enabling and disabling transparency set the bit for that camera. A negative
+     * index clears the mask. */
+    void SetCameraTransparency(float value, int cameraIndex);
+
     /* The first call (USA (GUPE8P) 0x80183360) is in BkWormAI. The copy at 0x8018346C follows
      * that caller. The PS2 release (SLUS-21261, 0x3DD558) calls the boundary getter directly.
      * The name, inline definition and const qualifier are inferred. */
@@ -259,9 +276,9 @@ class Enemy : public EnemyParamObjBase,
     /* 0x90 */ unsigned char field_0x90[0xC];
     /* 0x9C */ Vector3 field_0x9C;
     /* 0xA8 */ EnemyBoundary m_boundary;
-    /* 0xEC */ float field_0xEC;
-    /* 0xF0 */ float field_0xF0;
-    /* 0xF4 */ unsigned int field_0xF4;
+    /* 0xEC */ float m_alpha;
+    /* 0xF0 */ float m_cameraTransparency;
+    /* 0xF4 */ unsigned int m_cameraTransparencyMask;
     /* 0xF8 */ unsigned int field_0xF8;
     /* 0xFC */ unsigned int field_0xFC;
 };
@@ -290,12 +307,6 @@ extern const u32 g_unk_805F56D0[2];
 void *fn_8019A890(int key, int index);
 void fn_8019A9DC(Enemy *enemy, int id, bool flag);
 void fn_8019AA40(Enemy *enemy, int id, bool flag);
-/* Stores value in field_0xF0 and sets bit `bit` of field_0xF4 (bit must be in [0, 31]; values
- * >= 32 are out of range in C++03 and produce 0 under PowerPC slw), or clears field_0xF4 when bit
- * is negative (behaviour from its body). */
-void fn_8019AAA4(Enemy *enemy, float value, int bit);
-/* Stores value in field_0xEC (behaviour from its body). */
-void fn_8019AAD4(Enemy *enemy, float value);
 }
 
 /* The default components Enemy's constructor points each interface at until the derived class

@@ -230,7 +230,7 @@ void BkGiant::fn_8019B3A8(float dt) {
     if (m_weapon != NULL) {
         Matrix34 *matrix = m_display->fn_8017CC74()->fn_801A46E4(0x1C);
         m_weapon->fn_801AB590(matrix);
-        m_weapon->fn_801AA8E4(field_0xEC);
+        m_weapon->SetAlpha(GetAlpha());
         m_weapon->fn_801AB4F4(dt);
     }
 }

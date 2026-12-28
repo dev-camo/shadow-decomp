@@ -149,7 +149,7 @@ void TEnemySetTask::Update(float dt) {
         Finish();
         return;
     }
-    float alpha = m_enemy->field_0xEC;
+    float alpha = m_enemy->GetAlpha();
     if (field_0x2C != 0) {
         if (field_0x2C->MustFinish()) {
             Finish();
@@ -173,6 +173,6 @@ void TEnemySetTask::Update(float dt) {
             }
         }
     }
-    fn_8019AAD4(m_enemy, alpha);
+    m_enemy->SetAlpha(alpha);
     m_enemy->m_set->fn_8019B364(step);
 }

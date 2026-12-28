@@ -167,9 +167,9 @@ inline Enemy::Enemy(UnkEnemyKind kind)
     m_destination.Clear();
     m_desiredRotation.Clear();
     m_rotatedForward.Clear();
-    field_0xEC = 0.0f;
-    field_0xF0 = 1.0f;
-    field_0xF4 = 0;
+    m_alpha = 0.0f;
+    m_cameraTransparency = 1.0f;
+    m_cameraTransparencyMask = 0;
     field_0xF8 = 0;
     field_0xFC = 0;
 }
@@ -490,7 +490,7 @@ void BkSoldierBase::fn_8019B3A8(float dt) {
         field_0x365 = false;
         Matrix34 *frame = m_enemy->m_display->fn_8017CC74()->fn_801A46E4(0x18);
         field_0x354->fn_801AB650(frame);
-        field_0x354->fn_801AA8E4(field_0xEC);
+        field_0x354->SetAlpha(GetAlpha());
         field_0x354->fn_801AB4F4(dt);
     }
     if (m_enemy->IsInBoundary(m_enemy->m_control->GetTargetPosition())) {

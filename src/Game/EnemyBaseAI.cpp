@@ -450,7 +450,7 @@ void EnemyBaseAI::fn_8019DC9C(CharCommand &command) {
     }
     case 0x17: {
         SetTransparentCommand &transparent = static_cast<SetTransparentCommand &>(command);
-        fn_8019AAA4(m_enemy, transparent.m_enable, transparent.field_0x1C);
+        m_enemy->SetCameraTransparency(transparent.m_enable, transparent.m_cameraIndex);
         command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     }
@@ -697,7 +697,7 @@ void EnemyAIState_EnemyBaseAI_WarpWait::Enter() {
     m_ai->m_enemy->m_status->fn_8017B7D8(false, false);
     m_ai->m_enemy->m_status->fn_801A7F64(false);
     m_ai->m_enemy->m_status->fn_8017B83C()->Set(0xA);
-    fn_8019AAD4(m_ai->m_enemy, 0.0f);
+    m_ai->m_enemy->SetAlpha(0.0f);
     m_ai->m_timer.Set(0.5f);
     m_ai->m_stateMachine.Lock();
 }
@@ -707,7 +707,7 @@ void EnemyAIState_EnemyBaseAI_WarpWait::Update() {
         m_ai->m_stateMachine.Unlock();
         m_ai->fn_8019D4D8();
     } else {
-        fn_8019AAD4(m_ai->m_enemy, 0.0f);
+        m_ai->m_enemy->SetAlpha(0.0f);
     }
 }
 

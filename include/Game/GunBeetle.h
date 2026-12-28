@@ -53,15 +53,13 @@ struct UnkGunBeetleWeapon_80194C84 {
      * until firing is enabled, a 0.5 s delay (1), then one shot per interval (2). Types without a
      * weapon object fire a spark instead (names inferred). */
     void Update(float dt);
-    /* Passes alpha to m_weapon's fn_801AA8E4 when m_weapon is non-null. Matching workaround: an
-     * inferred inline member (name inferred); no release has a copy. The enemy's update calls
-     * fn_80194484 for the alpha, which only returns a member (USA (GUPE8P) 0x801941E4, PS2 release
-     * (SLUS-21261) 0x4234B0), and tests m_weapon afterwards. The compiler keeps such a call when it
-     * is an argument of an inline function's call that is a whole statement, so the test belongs to
-     * a member of the record. Revisit when a release with a copy turns up. */
+    /* Matching workaround: inferred inline member. The update calls GetAlpha before
+     * testing the inner weapon pointer (USA (GUPE8P) 0x801941E4, PS2 (SLUS-21261)
+     * 0x4234B0). Passing the result to this member preserves that call. Writing the
+     * null check in the update loses it. Revisit if a build retains the member. */
     void SetAlpha(float alpha) {
         if (m_weapon != 0) {
-            m_weapon->fn_801AA8E4(alpha);
+            m_weapon->SetAlpha(alpha);
         }
     }
     ~UnkGunBeetleWeapon_80194C84() {
@@ -114,13 +112,6 @@ class GunBeetleBase : public FlyerCommonBase {
     virtual void fn_801919C0();
     virtual void fn_8019B3A0();
     virtual void fn_8019B3A8(float dt);
-
-    /* Returns field_0xEC, the alpha value the update passes to the weapon (name a placeholder).
-     * Defined in the class so the call through UnkGunBeetleWeapon_80194C84::SetAlpha emits its
-     * out-of-line copy (USA 0x80194484) after fn_8019B3A8 and ahead of EnemyDispFunc::fn_8019448C. */
-    float fn_80194484() const {
-        return field_0xEC;
-    }
 
     /* 0x310 */ UnkGunBeetleSetData_801949C0 m_setData;
     /* 0x358 */ UnkGunBeetleWeapon_80194C84 *m_weapon;

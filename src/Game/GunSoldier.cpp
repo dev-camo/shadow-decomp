@@ -463,7 +463,7 @@ void GunSoldierBase::fn_8019B3A8(float dt) {
     if (m_weapon != 0) {
         Matrix34 *matrix = m_display->fn_8017CC74()->fn_801A46E4(0x18);
         m_weapon->fn_801AB650(matrix);
-        m_weapon->fn_801AA8E4(field_0xEC);
+        m_weapon->SetAlpha(GetAlpha());
         m_weapon->fn_801AB4F4(dt);
     }
     if (IsDamaged() && !WasDamaged()) {

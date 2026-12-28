@@ -190,7 +190,7 @@ void Executer::OnCommand(CharCommand *command) {
         break;
     case 0x17: {
         SetTransparentCommand *transparent = static_cast<SetTransparentCommand *>(command);
-        m_player->SetCameraAlpha(transparent->field_0x1C, transparent->m_alpha);
+        m_player->SetCameraAlpha(transparent->m_cameraIndex, transparent->m_alpha);
         break;
     }
     case 0x18:

@@ -416,7 +416,7 @@ void BkNinja::fn_8019B3A8(float dt) {
     if (m_weapon != 0) {
         Matrix34 *matrix = fn_8017CC74()->fn_801A46E4(0x18);
         m_weapon->fn_801AB650(matrix);
-        m_weapon->fn_801AA8E4((1.0f - m_disappearRatio) * field_0xEC);
+        m_weapon->SetAlpha((1.0f - m_disappearRatio) * GetAlpha());
         m_weapon->fn_801AB4F4(dt);
     }
 }
@@ -574,7 +574,7 @@ void BkNinja::fn_8019B43C(float deltaTime) {
 void BkNinja::StartAppear() {
     m_disappearing = false;
     fn_8017B718(0);
-    fn_8019AAD4(this, 1.0f);
+    SetAlpha(1.0f);
     fn_8017B7FC(true);
     fn_801A7F64(true);
     if (m_weapon != 0) {
