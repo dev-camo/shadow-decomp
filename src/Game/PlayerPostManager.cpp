@@ -61,19 +61,19 @@ void UpdateCameraTargets() {
             PJSCameraTargetInfo info;
             if (player->m_vehicle.expired()) {
                 info.m_cameraTargetPos = player->m_position;
-                info.field_0xC = player->m_velocity;
+                info.m_velocity = player->m_velocity;
             } else {
                 boost::shared_ptr<Vehicle::TVehicleBase> vehicle = player->m_vehicle.lock();
                 info.m_cameraTargetPos = vehicle->m_position;
-                info.field_0xC = vehicle->m_velocity;
+                info.m_velocity = vehicle->m_velocity;
             }
-            info.field_0x18 = player->GetUp();
-            info.field_0x24 = player->GetForward();
-            info.field_0x30 = player->m_worldUp;
+            info.m_up = player->GetUp();
+            info.m_forward = player->GetForward();
+            info.m_worldUp = player->m_worldUp;
             info.m_playerStatus = player->m_status;
             if (!g_gameState.currentStage.IsStopped() &&
                 !player->m_status.Test(Player::PlayerStatus::IgnoreInput)) {
-                info.field_0x4C = player->GetInput()->m_subStick;
+                info.m_subStick = player->GetInput()->m_subStick;
             }
             CameraManager *cameras = CameraManager::Instance();
             cameras->SetTargetInfo(player->GetUserID(), info);

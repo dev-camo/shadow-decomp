@@ -28,6 +28,7 @@
 
 using SonicteamUSA::System::Camera::CameraAdjustParam;
 using SonicteamUSA::System::Camera::CameraModeUser;
+using SonicteamUSA::System::Camera::CreateCameraModeUser;
 
 namespace Boss {
 namespace Camera {
@@ -146,7 +147,7 @@ CHECK_SIZEOF(LamborghiniImpl, 0x98);
 LamborghiniImpl::LamborghiniImpl(const boost::weak_ptr<CharInfo> &first,
                                  const boost::weak_ptr<CharInfo> &second)
     : m_first(first), m_second(second) {
-    m_cameraMode = fn_80009704(0, 0);
+    m_cameraMode = CreateCameraModeUser(0, 0);
     m_cameraMode->field_0xAC =
         CameraSwitchCallback(boost::bind(&LamborghiniImpl::OnSwitchOn, this, _1));
     m_cameraMode->m_callback =

@@ -34,6 +34,8 @@
 
 using Effect::System::EffectElement;
 using SonicteamUSA::System::Camera::CameraManager;
+using SonicteamUSA::System::Camera::CreateCameraModeUser;
+using SonicteamUSA::System::Camera::ReleaseCameraModeUser;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
@@ -61,7 +63,7 @@ BatteryBlackKiller::~BatteryBlackKiller() {
     }
 
     fn_801CEAD4(m_cameraRequest);
-    fn_80009618(m_camera);
+    ReleaseCameraModeUser(m_camera);
 }
 
 void BatteryBlackKiller::fn_801B634C() {
@@ -288,7 +290,7 @@ void BatteryBlackKiller::Update(float dt) {
 void BatteryBlackKiller::fn_801B62C4(const boost::weak_ptr<CharInfo> &character) {
     TVehicleBase::fn_801B62C4(character);
 
-    m_camera = fn_80009704(0, 0);
+    m_camera = CreateCameraModeUser(0, 0);
     m_camera->m_callback =
         CameraUpdateCallback(boost::bind(&BatteryBlackKiller::OnCameraUpdate, this, _1));
     m_cameraRequest = fn_801CED24(m_camera, 0, 0, 0, 0, 0, 0);
@@ -307,7 +309,7 @@ void BatteryBlackKiller::fn_801B6254() {
     }
 
     fn_801CEAD4(m_cameraRequest);
-    fn_80009618(m_camera);
+    ReleaseCameraModeUser(m_camera);
 }
 
 float BatteryBlackKiller::Shoot() {

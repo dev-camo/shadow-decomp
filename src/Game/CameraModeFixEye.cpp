@@ -27,7 +27,7 @@ void CameraModeFixEye::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, f
         CameraManager::Instance()->GetTargetInfo(field_0xA0);
 
     m_view.SetLook(target->m_cameraTargetPos);
-    m_view.SetUp(target->field_0x30);
+    m_view.SetUp(target->m_worldUp);
 }
 
 void CameraModeFixEye::UnkSlot2(SonicteamUSA::System::Camera::CameraRequest *) {}

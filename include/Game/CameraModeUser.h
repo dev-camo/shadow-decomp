@@ -12,8 +12,8 @@ namespace System {
 namespace Camera {
 
 /* SonicteamUSA::System::Camera::CameraModeUser (class name from RTTI): the camera mode that
- * fn_80009704 creates. Its create function allocates 0xD0 bytes (0x800098AC), and its constructor
- * sets the class's vtable and constructs the three callbacks at 0xAC, 0xB8 and 0xC4. */
+ * CreateCameraModeUser creates. Its create function allocates 0xD0 bytes (0x800098AC), and its
+ * constructor sets the class's vtable and constructs the three callbacks at 0xAC, 0xB8 and 0xC4. */
 class CameraModeUser : public CameraMode {
   public:
     /* The arguments of the camera's update event (class name from RTTI; member names inferred:
@@ -63,8 +63,13 @@ CHECK_SIZEOF(CameraModeUser::SwitchEventArgs, 0x4);
 CHECK_OFFSETOF(CameraModeUser, field_0xAC, 0xAC);
 CHECK_OFFSETOF(CameraModeUser, field_0xB8, 0xB8);
 CHECK_OFFSETOF(CameraModeUser, m_callback, 0xC4);
-/* The size that the create function allocates (0x800098AC). */
 CHECK_SIZEOF(CameraModeUser, 0xD0);
+
+/* Create and release a camera mode that runs the callbacks which the caller sets afterwards (see
+ * CreateCameraMode and ReleaseCameraMode; names inferred). */
+boost::shared_ptr<CameraModeUser> CreateCameraModeUser(const CameraModeParam *params,
+                                                       int unitIndex);
+void ReleaseCameraModeUser(boost::shared_ptr<CameraModeUser> &mode);
 
 } // namespace Camera
 } // namespace System
@@ -78,14 +83,5 @@ typedef boost::function1<void, CameraUpdateEventArgs &> CameraUpdateCallback;
 /* The type of CameraModeUser's switch callbacks (name inferred). */
 typedef boost::function1<void, SonicteamUSA::System::Camera::CameraModeUser::SwitchEventArgs &>
     CameraSwitchCallback;
-
-extern "C" {
-/* Creates a camera mode user (behaviour from its body: calls fn_8026F6A4(-0x3FE, params, arg1)
- * and dynamic_pointer_casts the result to CameraModeUser). */
-boost::shared_ptr<SonicteamUSA::System::Camera::CameraModeUser>
-fn_80009704(const SonicteamUSA::System::Camera::CameraModeParam *params, int arg1);
-/* Resets a CameraModeUser shared_ptr (behaviour from its body: calls mode.reset()). */
-void fn_80009618(boost::shared_ptr<SonicteamUSA::System::Camera::CameraModeUser> &mode);
-}
 
 #endif

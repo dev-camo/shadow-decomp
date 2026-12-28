@@ -57,6 +57,7 @@
 
 using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::Camera::CameraAdjustParam;
+using SonicteamUSA::System::Camera::CreateCameraModeUser;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 
 using SonicteamUSA::System::Camera::CameraMode;
@@ -191,7 +192,7 @@ const char *Coaster::s_name = "Coaster";
 Coaster::Coaster(Task *parent, SetAdapter *owner)
     : Gadget(parent, owner), m_state(0), m_reversed(0) {
     m_name = s_name;
-    m_follower = fn_80009704(0, 0);
+    m_follower = CreateCameraModeUser(0, 0);
     m_follower->m_callback = CameraUpdateCallback(boost::bind(&Coaster::OnPathCallback, this, _1));
 
     m_charInfo = CreateGadgetCharInfo(CharInfo::ID_COASTER, CharInfo::CATEGORY_GADGET);

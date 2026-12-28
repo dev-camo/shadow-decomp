@@ -31,6 +31,8 @@
 #include "boost/function.hpp"
 
 using Effect::System::EffectElement;
+using SonicteamUSA::System::Camera::CreateCameraModeUser;
+using SonicteamUSA::System::Camera::ReleaseCameraModeUser;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
@@ -84,7 +86,7 @@ GunLift::~GunLift() {
     if (!m_cameraRequest.expired()) {
         fn_801CEAD4(m_cameraRequest);
     }
-    fn_80009618(m_camera);
+    ReleaseCameraModeUser(m_camera);
 
     m_moveSound.Stop();
     m_accelerateSound.Stop();
@@ -154,7 +156,7 @@ void GunLift::fn_801B634C() {
 
     m_liftParticleCtrl->PlayRefExternal(500);
 
-    m_camera = fn_80009704(0, 0);
+    m_camera = CreateCameraModeUser(0, 0);
     m_camera->m_callback = CameraUpdateCallback(boost::bind(&GunLift::OnCameraUpdate, this, _1));
 }
 

@@ -34,8 +34,11 @@ using SonicteamUSA::System::Camera::CameraAdjustParam;
 using SonicteamUSA::System::Camera::CameraManager;
 using SonicteamUSA::System::Camera::CameraMode;
 using SonicteamUSA::System::Camera::CameraModeParam;
+using SonicteamUSA::System::Camera::CreateCameraMode;
+using SonicteamUSA::System::Camera::CreateCameraRequest;
 using SonicteamUSA::System::Camera::g_defaultRoll;
 using SonicteamUSA::System::Camera::g_defaultViewAngles;
+using SonicteamUSA::System::Camera::ReleaseCameraRequest;
 
 /* The implementation of PJSCamera::StageCameraManager (placeholder name after its constructor; the
  * original class is unknown). m_state selects the camera, and SetState builds the camera mode entry
@@ -303,8 +306,8 @@ void UnkStageCameraImpl_801CBB30::UpdateFlags() {
             }
             m_flags2.Set(0);
         }
-    } else if (!(m_target->field_0x4C.x * m_target->field_0x4C.x +
-                     m_target->field_0x4C.y * m_target->field_0x4C.y <
+    } else if (!(m_target->m_subStick.x * m_target->m_subStick.x +
+                     m_target->m_subStick.y * m_target->m_subStick.y <
                  0.0001f)) {
         m_flags.Set(1);
         m_flags.Set(2);
@@ -528,7 +531,7 @@ bool UnkStageCameraImpl_801CBB30::TryTriggers(boost::shared_ptr<CharInfo> charIn
 
 void UnkStageCameraImpl_801CBB30::SetState(State state, UnkCameraTrigger_801C8AD0 *trigger,
                                            ExternalCameraRequest *request) {
-    fn_8026F444(m_entry);
+    ReleaseCameraRequest(m_entry);
 
     switch (m_state) {
     case STATE_EXTERNAL:
@@ -547,8 +550,8 @@ void UnkStageCameraImpl_801CBB30::SetState(State state, UnkCameraTrigger_801C8AD
             boost::shared_ptr<ExternalCameraRequest> front = m_requests.front();
             if (front->field_0x8 & 8) {
                 boost::shared_ptr<CameraMode> mode =
-                    fn_8026F6A4(g_unk805F5D18, &lbl_805812E4, m_index);
-                m_entry = fn_8026F464(mode, 0x15, 0, 0, 1);
+                    CreateCameraMode(g_unk805F5D18, &lbl_805812E4, m_index);
+                m_entry = CreateCameraRequest(mode, 0x15, 0, 0, 1);
                 break;
             }
         }
@@ -558,8 +561,8 @@ void UnkStageCameraImpl_801CBB30::SetState(State state, UnkCameraTrigger_801C8AD
                                        g_defaultViewAngles, 0);
             CameraAdjustParam params(
                 m_target->m_playerStatus.Test(Player::PlayerStatus::OnGround) ? 1.0f : 0.2f);
-            boost::shared_ptr<CameraMode> mode = fn_8026F6A4(7, &modeParams, m_index);
-            m_entry = fn_8026F464(mode, 0x15, 2, &params, 0);
+            boost::shared_ptr<CameraMode> mode = CreateCameraMode(7, &modeParams, m_index);
+            m_entry = CreateCameraRequest(mode, 0x15, 2, &params, 0);
         }
         break;
     case STATE_EXTERNAL: {
@@ -568,8 +571,8 @@ void UnkStageCameraImpl_801CBB30::SetState(State state, UnkCameraTrigger_801C8AD
             if (front->field_0x8 & 4) {
                 m_postProcess->ResetTransparency();
             }
-            m_entry =
-                fn_8026F464(front->GetCameraMode(), 0x13, front->field_0xC, &front->field_0x10, 0);
+            m_entry = CreateCameraRequest(front->GetCameraMode(), 0x13, front->field_0xC,
+                                          &front->field_0x10, 0);
         }
         break;
     }
@@ -584,35 +587,37 @@ void UnkStageCameraImpl_801CBB30::SetState(State state, UnkCameraTrigger_801C8AD
         boost::shared_ptr<CameraMode> mode = m_sources.GetMode();
         u32 flags = m_sources.GetFlags() | 2;
         if (m_state == STATE_DEFAULT) {
-            m_entry = fn_8026F464(mode, 1, 0, 0, flags | 1);
+            m_entry = CreateCameraRequest(mode, 1, 0, 0, flags | 1);
             break;
         }
         if (m_state == STATE_EXTERNAL && request != 0 && request->field_0x3C != -1) {
             flags |= request->field_0x6C;
-            m_entry = fn_8026F464(mode, 1, request->field_0x3C, &request->field_0x40, flags);
+            m_entry =
+                CreateCameraRequest(mode, 1, request->field_0x3C, &request->field_0x40, flags);
             break;
         }
         int arg2 = m_sources.fn_801C8D94();
         const CameraAdjustParam *params = m_sources.GetParams();
-        m_entry = fn_8026F464(mode, 1, arg2, params, flags);
+        m_entry = CreateCameraRequest(mode, 1, arg2, params, flags);
         break;
     }
     case STATE_TRIGGER: {
         boost::shared_ptr<CameraMode> mode =
-            fn_8026F6A4(trigger->m_data->m_mode, &trigger->m_data->m_modeParams, m_index);
+            CreateCameraMode(trigger->m_data->m_mode, &trigger->m_data->m_modeParams, m_index);
         u32 flags = trigger->m_data->GetEntryFlags() | 2;
         if (m_state == STATE_DEFAULT) {
-            m_entry = fn_8026F464(mode, trigger->m_data->m_level + 2, 0, 0, flags | 1);
+            m_entry = CreateCameraRequest(mode, trigger->m_data->m_level + 2, 0, 0, flags | 1);
             break;
         }
         if (m_state == STATE_EXTERNAL && request != 0 && request->field_0x3C != -1) {
             flags |= request->field_0x6C;
-            m_entry = fn_8026F464(mode, trigger->m_data->m_level + 2, request->field_0x3C,
-                                  &request->field_0x40, flags);
+            m_entry = CreateCameraRequest(mode, trigger->m_data->m_level + 2, request->field_0x3C,
+                                          &request->field_0x40, flags);
             break;
         }
-        m_entry = fn_8026F464(mode, trigger->m_data->m_level + 2, trigger->m_data->m_adjustId,
-                              &trigger->m_data->m_cameraParams, flags);
+        m_entry =
+            CreateCameraRequest(mode, trigger->m_data->m_level + 2, trigger->m_data->m_adjustId,
+                                &trigger->m_data->m_cameraParams, flags);
         break;
     }
     }
@@ -772,7 +777,7 @@ void UnkStageCameraImpl_801CBB30::BuildTriggers() {
 }
 
 void UnkStageCameraImpl_801CBB30::Clear() {
-    fn_8026F444(m_entry);
+    ReleaseCameraRequest(m_entry);
     m_currentTrigger = 0;
     m_state = STATE_DEFAULT;
     for (std::vector<UnkCameraTrigger_801C8AD0 *>::iterator it = m_modeTriggers.begin();

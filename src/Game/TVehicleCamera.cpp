@@ -16,12 +16,14 @@
 #include "boost/weak_ptr.hpp"
 
 using SonicteamUSA::System::Camera::CameraModeUser;
+using SonicteamUSA::System::Camera::CreateCameraModeUser;
+using SonicteamUSA::System::Camera::ReleaseCameraModeUser;
 
 namespace Vehicle {
 
 TVehicleCamera::TVehicleCamera(const Vector3 *position, const Angle3 *rotation,
                                const Vector3 *offset) {
-    m_camera = fn_80009704(0, 0);
+    m_camera = CreateCameraModeUser(0, 0);
     m_camera->field_0xAC = CameraSwitchCallback(boost::bind(&TVehicleCamera::OnEnter, this, _1));
     m_camera->m_callback = CameraUpdateCallback(boost::bind(&TVehicleCamera::OnUpdate, this, _1));
     m_camera->field_0xB8 = CameraSwitchCallback(boost::bind(&TVehicleCamera::OnLeave, this, _1));
@@ -37,7 +39,7 @@ TVehicleCamera::TVehicleCamera(const Vector3 *position, const Angle3 *rotation,
 
 TVehicleCamera::~TVehicleCamera() {
     fn_801CEAD4(m_request);
-    fn_80009618(m_camera);
+    ReleaseCameraModeUser(m_camera);
 }
 
 void TVehicleCamera::OnEnter(CameraModeUser::SwitchEventArgs &args) {

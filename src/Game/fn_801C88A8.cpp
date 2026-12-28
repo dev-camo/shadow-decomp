@@ -15,6 +15,8 @@
 using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::Camera::CameraAdjustParam;
 using SonicteamUSA::System::Camera::CameraMode;
+using SonicteamUSA::System::Camera::CreateCameraMode;
+using SonicteamUSA::System::Camera::ReleaseCameraMode;
 
 UnkCameraSources_801C9200::UnkCameraSources_801C9200()
     : m_state(0), m_defaultMode(), field_0xC(-1), m_defaultParams(0), m_defaultFlags(0),
@@ -26,13 +28,13 @@ UnkCameraSources_801C9200::UnkCameraSources_801C9200()
 }
 
 UnkCameraSources_801C9200::~UnkCameraSources_801C9200() {
-    fn_8026F684(m_externalMode);
-    fn_8026F684(m_dataMode);
-    fn_8026F684(m_defaultMode);
+    ReleaseCameraMode(m_externalMode);
+    ReleaseCameraMode(m_dataMode);
+    ReleaseCameraMode(m_defaultMode);
 }
 
 void UnkCameraSources_801C9200::SetData(const UnkSetCameraData_801C7D58 *data, int index) {
-    m_dataMode = fn_8026F6A4(data->m_mode, &data->m_modeParams, index);
+    m_dataMode = CreateCameraMode(data->m_mode, &data->m_modeParams, index);
     m_data = data;
     if (m_state == 0) {
         m_state = 1;
@@ -56,13 +58,13 @@ void UnkCameraSources_801C9200::Clear() {
     /* Original behaviour: the steps repeat those of ClearExternal (without its checks) and of
      * ClearData, including ClearData's conditional reset of m_state just before m_state is set to
      * 0 (the load, compare and conditional store are in the original at 0x801C8FEC-0x801C8FF8). */
-    fn_8026F684(m_externalMode);
+    ReleaseCameraMode(m_externalMode);
     field_0x2C = -1;
     if (m_externalParams != 0) {
         delete m_externalParams;
         m_externalParams = 0;
     }
-    fn_8026F684(m_dataMode);
+    ReleaseCameraMode(m_dataMode);
     m_data = 0;
     if (m_state == 1) {
         m_state = 0;
@@ -71,7 +73,7 @@ void UnkCameraSources_801C9200::Clear() {
 }
 
 void UnkCameraSources_801C9200::ClearData() {
-    fn_8026F684(m_dataMode);
+    ReleaseCameraMode(m_dataMode);
     m_data = 0;
     if (m_state == 1) {
         m_state = 0;
@@ -80,7 +82,7 @@ void UnkCameraSources_801C9200::ClearData() {
 
 bool UnkCameraSources_801C9200::ClearExternal(boost::shared_ptr<CameraMode> mode) {
     if (m_externalMode && mode == m_externalMode) {
-        fn_8026F684(m_externalMode);
+        ReleaseCameraMode(m_externalMode);
         field_0x2C = -1;
         if (m_externalParams != 0) {
             delete m_externalParams;
@@ -159,7 +161,7 @@ ExternalCameraRequest::ExternalCameraRequest(boost::shared_ptr<CameraMode> mode,
 }
 
 ExternalCameraRequest::~ExternalCameraRequest() {
-    fn_8026F684(m_mode);
+    ReleaseCameraMode(m_mode);
 }
 
 } // namespace PJSCamera
@@ -180,7 +182,7 @@ bool UnkCameraTrigger_801C8AD0::CheckHit(boost::shared_ptr<CharInfo> charInfo,
     }
     if (m_data->m_setFlag.Test(SET_CAMERA_BIT_ONLY_GRAVITY) &&
         !IsNearEqual(*Gravity::Utility::GetVector(m_data->m_modeParams.m_uint),
-                     target->field_0x30)) {
+                     target->m_worldUp)) {
         return false;
     }
 

@@ -8,31 +8,31 @@ namespace SonicteamUSA {
 namespace System {
 namespace Camera {
 
-/* SonicteamUSA::System::Camera::CameraTargetInfo (class name from RTTI, no bases). Its
- * constructor (0x80286F1C) only stores the vtable (0x8054E678) at 0x3C, after five vectors that
- * PJSCameraTargetInfo's UnkSlot0 assigns. The vtable leaves the first two slots null (pure); the
- * third is the destructor (0x80286ED4). The UnkSlot names are placeholders. */
+/* SonicteamUSA::System::Camera::CameraTargetInfo (class name from RTTI, no bases): what the camera
+ * of a unit looks at. The game fills it from the player, or for the position and the velocity from
+ * the vehicle that the player drives (UpdateCameraTargets in Game/PlayerPostManager.cpp). The names
+ * of all members but the position are inferred from there. */
 class CameraTargetInfo {
   public:
-    /* 0x80286F1C. */
     CameraTargetInfo();
 
-    /* The stage camera of the North American Xbox release checks its three floats before it updates
-     * its flags and prints "CameraTargetPos is NAN!" when one is not a number (0x162080, USA
+    /* The name follows the text "CameraTargetPos is NAN!", which the stage camera of the North
+     * American Xbox release prints when one of the three floats is not a number (0x162080, USA
      * (GUPE8P) 0x801CB408). */
     /* 0x00 */ Vector3 m_cameraTargetPos;
-    /* 0x0C */ Vector3 field_0xC;
-    /* 0x18 */ Vector3 field_0x18;
-    /* 0x24 */ Vector3 field_0x24;
-    /* 0x30 */ Vector3 field_0x30;
+    /* 0x0C */ Vector3 m_velocity;
+    /* The player's own up and forward directions. */
+    /* 0x18 */ Vector3 m_up;
+    /* 0x24 */ Vector3 m_forward;
+    /* The direction against the gravity, which the fixed camera modes give to their view. */
+    /* 0x30 */ Vector3 m_worldUp;
     /* 0x3C: vtable */
 
-    virtual void UnkSlot0() = 0;
-    /* PJSCameraTargetInfo's implementation passes this object and its argument to 0x801C4198,
-     * which copies the second object's members into the first, including the members that only
-     * PJSCameraTargetInfo has (0x40-0x50). The base-class pointer parameter is inferred. */
-    virtual void UnkSlot1(const CameraTargetInfo *other) = 0;
-    /* 0x80286ED4. */
+    /* Sets the default values, for the constructor of the derived class (name inferred). */
+    virtual void Reset() = 0;
+    /* Copies other, which has to be of the same derived class (name inferred). That the parameter
+     * is a pointer to this class is inferred as well. */
+    virtual void Copy(const CameraTargetInfo *other) = 0;
     virtual ~CameraTargetInfo();
 };
 CHECK_SIZEOF(CameraTargetInfo, 0x40);

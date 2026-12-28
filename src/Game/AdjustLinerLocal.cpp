@@ -24,9 +24,9 @@ AdjustLinerLocal::AdjustLinerLocal(const CameraAdjustParam &params) : CameraAdju
 AdjustLinerLocal::~AdjustLinerLocal() {}
 
 void AdjustLinerLocal::UnkSlot1(const CameraView *, CameraMode *mode) {
-    const CameraSnapshot &part = CameraManager::Instance()->GetField0xF8(mode->field_0xA0);
+    const CameraSnapshot &snapshot = CameraManager::Instance()->GetSnapshot(mode->field_0xA0);
 
-    field_0xB0 = field_0x30.m_eye - part.field_0x40;
+    field_0xB0 = field_0x30.m_eye - snapshot.targetPosition;
     field_0xBC = field_0x30.m_look - field_0x30.m_eye;
     field_0xC8 = field_0xBC.Length();
     field_0xBC.Normalize();

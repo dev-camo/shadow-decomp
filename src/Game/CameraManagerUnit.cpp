@@ -8,16 +8,18 @@
 #include "Game/Task.h"
 #include "Game/CameraManager.h"
 
-using namespace SonicteamUSA::System::Camera;
+namespace SonicteamUSA {
+namespace System {
+namespace Camera {
 
 /* SonicteamUSA::System::Camera::CameraManagerUnit and the free functions that create camera
  * requests and modes for it (USA (GUPE8P) 0x8026F444-0x802717C0). The game units are compiled with
  * deferred inlining, which emits functions in the reverse of their source order, so the
  * definitions below run from the highest address to the lowest. */
 
-/* The deleters of the shared pointers that fn_8026F464 and fn_8026F6A4 create. */
-static void fn_8026F878(CameraRequest *request);
-static void fn_8026F8DC(CameraMode *mode);
+/* The deleters of the shared pointers that CreateCameraRequest and CreateCameraMode make. */
+static void DeleteCameraRequest(CameraRequest *request);
+static void DeleteCameraMode(CameraMode *mode);
 
 boost::shared_ptr<CameraMode> CameraManagerUnit::GetMode() {
     boost::shared_ptr<CameraMode> mode;
@@ -39,12 +41,12 @@ bool CameraManagerUnit::HasRequest() {
     return !m_requests.empty();
 }
 
-/* Updates the unit by dt (behaviour from its body). While the tasks are paused, a current request
- * whose priority is from 0 to 0x400 stops the update. Otherwise the current request's mode is
- * updated, then every other live request flagged 2; the unit's view becomes the adjuster's result
- * (or the mode's view without an adjuster), shaken while a shake is active, and the two matrices
- * are rebuilt from it. When the current request has expired only the record at 0xF8 is refreshed.
- * The current request's mode and the target information must be live. */
+/* While the tasks are paused, a current request whose priority is from 0 to 0x400 stops the update.
+ * Otherwise the current request's mode is updated, then the mode of every other live request
+ * flagged 2. The unit's view becomes the adjuster's result (or the mode's view without an
+ * adjuster), shaken while a shake is active, and the two matrices are rebuilt from it. When the
+ * current request has expired, only the snapshot is renewed. The current request's mode and the
+ * target information must be live. */
 void CameraManagerUnit::Update(float dt) {
     if (!HasRequest()) {
         return;
@@ -82,30 +84,29 @@ void CameraManagerUnit::Update(float dt) {
         }
 
         m_view = view;
-        if (field_0xD0 == 0) {
-            field_0x9C = view;
+        if (m_keepControlView == 0) {
+            m_controlView = view;
         }
         m_matrix = m_view.GetMatrix();
         m_viewMatrix = m_view.GetViewMatrix();
     }
 
-    field_0xF8.field_0x34 = m_view.m_eye - field_0xF8.field_0x0.m_eye;
+    m_snapshot.eyeVelocity = m_view.m_eye - m_snapshot.view.m_eye;
     if (IsNearZero(dt)) {
-        field_0xF8.field_0x34 = g_zeroVector;
+        m_snapshot.eyeVelocity = g_zeroVector;
     } else {
-        field_0xF8.field_0x34 = m_view.m_eye - field_0xF8.field_0x0.m_eye;
-        field_0xF8.field_0x34 = field_0xF8.field_0x34 * (1.0f / dt);
+        m_snapshot.eyeVelocity = m_view.m_eye - m_snapshot.view.m_eye;
+        m_snapshot.eyeVelocity = m_snapshot.eyeVelocity * (1.0f / dt);
     }
-    field_0xF8.field_0x40 = m_targetInfo->m_cameraTargetPos;
-    field_0xF8.field_0x0 = m_view;
+    m_snapshot.targetPosition = m_targetInfo->m_cameraTargetPos;
+    m_snapshot.view = m_view;
 }
 
 void CameraManagerUnit::AddMode(boost::shared_ptr<CameraMode> mode) {
     m_modes.push_back(boost::weak_ptr<CameraMode>(mode));
 }
 
-/* Removes the first expired mode from the unit's modes (called by the modes' deleter, so the mode
- * being deleted is the expired one; behaviour from its body). */
+/* The mode that is being deleted is the expired one. */
 void CameraManagerUnit::RemoveExpiredMode() {
     for (std::list<boost::weak_ptr<CameraMode> >::iterator it = m_modes.begin();
          it != m_modes.end(); it++) {
@@ -180,7 +181,7 @@ void CameraManagerUnit::RemoveRequest(CameraRequest *request) {
 
 CameraManagerUnit::CameraManagerUnit(int index)
     : m_enabled(false), m_index(index), m_viewMatrix(g_identityMatrix), m_matrix(g_identityMatrix),
-      field_0xD0(0), m_targetInfo(NULL) {
+      m_keepControlView(0), m_targetInfo(NULL) {
     m_modes.clear();
     m_requests.clear();
     m_targetInfo = CameraManager::Instance()->m_factory->UnkSlot0();
@@ -193,41 +194,45 @@ CameraManagerUnit::~CameraManagerUnit() {
     }
 }
 
-/* Deletes a mode whose last shared pointer was released, after telling its camera unit (behaviour
- * from its body). mode must be live (its 0xA0 word is read before the delete) and its unit must
- * exist. */
-static void fn_8026F8DC(CameraMode *mode) {
+/* Deletes a mode whose last shared pointer was released, after its unit has dropped it. mode must
+ * not be null, although CreateCameraMode would pass on the null pointer of a failed allocation. */
+static void DeleteCameraMode(CameraMode *mode) {
     CameraManager::Instance()->GetUnit(mode->field_0xA0)->RemoveExpiredMode();
     delete mode;
 }
 
-/* Deletes a request whose last shared pointer was released, after removing it from the camera unit
- * of its mode (behaviour from its body). request and its mode must be live. */
-static void fn_8026F878(CameraRequest *request) {
+/* Deletes a request whose last shared pointer was released, after its mode's unit has removed it.
+ * request and its mode must be live. */
+static void DeleteCameraRequest(CameraRequest *request) {
     CameraManager::Instance()->GetUnit(request->m_mode->field_0xA0)->RemoveRequest(request);
     delete request;
 }
 
-boost::shared_ptr<CameraMode> fn_8026F6A4(int arg0, const CameraModeParam *params, int arg2) {
+boost::shared_ptr<CameraMode> CreateCameraMode(int id, const CameraModeParam *params,
+                                               int unitIndex) {
     boost::shared_ptr<CameraMode> mode(
-        CameraManager::Instance()->m_factory->fn_8000BB00(arg0, params, arg2), fn_8026F8DC);
-    CameraManager::Instance()->GetUnit(arg2)->AddMode(mode);
+        CameraManager::Instance()->m_factory->fn_8000BB00(id, params, unitIndex), DeleteCameraMode);
+    CameraManager::Instance()->GetUnit(unitIndex)->AddMode(mode);
     return mode;
 }
 
-void fn_8026F684(boost::shared_ptr<CameraMode> &mode) {
+void ReleaseCameraMode(boost::shared_ptr<CameraMode> &mode) {
     mode.reset();
 }
 
-boost::shared_ptr<CameraRequest> fn_8026F464(boost::shared_ptr<CameraMode> mode, int priority,
-                                             int adjustId, const CameraAdjustParam *params,
-                                             int arg4) {
+boost::shared_ptr<CameraRequest> CreateCameraRequest(boost::shared_ptr<CameraMode> mode,
+                                                     int priority, int adjustId,
+                                                     const CameraAdjustParam *params, int flags) {
     boost::shared_ptr<CameraRequest> request(
-        new CameraRequest(mode, priority, adjustId, params, arg4), fn_8026F878);
+        new CameraRequest(mode, priority, adjustId, params, flags), DeleteCameraRequest);
     CameraManager::Instance()->GetUnit(mode->field_0xA0)->AddRequest(request);
     return request;
 }
 
-void fn_8026F444(boost::shared_ptr<CameraRequest> &entry) {
-    entry.reset();
+void ReleaseCameraRequest(boost::shared_ptr<CameraRequest> &request) {
+    request.reset();
 }
+
+} // namespace Camera
+} // namespace System
+} // namespace SonicteamUSA

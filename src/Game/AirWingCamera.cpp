@@ -20,7 +20,9 @@
 #include <cmath>
 
 using SonicteamUSA::System::Camera::CameraAdjustParam;
+using SonicteamUSA::System::Camera::CreateCameraModeUser;
 using SonicteamUSA::System::Camera::ProjectPosition;
+using SonicteamUSA::System::Camera::ReleaseCameraModeUser;
 
 namespace Vehicle {
 
@@ -47,7 +49,7 @@ CHECK_SIZEOF(AirWingCameraImpl, 0x18);
 AirWingCameraImpl::AirWingCameraImpl(const Vector3 *targetPosition,
                                      const UnkPathFollower_801B42E0 *pathFollower)
     : m_targetPosition(targetPosition), m_pathFollower(pathFollower) {
-    m_camera = fn_80009704(0, 0);
+    m_camera = CreateCameraModeUser(0, 0);
     m_camera->field_0xAC = CameraSwitchCallback(boost::bind(&AirWingCameraImpl::OnEnter, this, _1));
     m_camera->m_callback =
         CameraUpdateCallback(boost::bind(&AirWingCameraImpl::OnUpdate, this, _1));
@@ -60,7 +62,7 @@ AirWingCameraImpl::AirWingCameraImpl(const Vector3 *targetPosition,
 AirWingCameraImpl::~AirWingCameraImpl() {
     fn_801CEAD4(m_request);
     if (m_camera.get() != 0) {
-        fn_80009618(m_camera);
+        ReleaseCameraModeUser(m_camera);
     }
 }
 

@@ -68,8 +68,8 @@ class UnkCameraSources_801C9200 {
     /* 0x801C9200: clears every member, with -1 in field_0xC and field_0x2C, and then resets the
      * three camera mode pointers. */
     UnkCameraSources_801C9200();
-    /* 0x801C9180: resets the three camera mode pointers with fn_8026F684 before the members are
-     * destroyed. It does not free the copy at m_externalParams. */
+    /* 0x801C9180: resets the three camera mode pointers with ReleaseCameraMode before the members
+     * are destroyed. It does not free the copy at m_externalParams. */
     ~UnkCameraSources_801C9200();
 
     /* 0x801C8CC4 (name inferred): the flags of the active source; for a set-data entry, 0x1, 0x4
@@ -89,13 +89,13 @@ class UnkCameraSources_801C9200 {
     void SetDefault(boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> mode, int arg1,
                     const SonicteamUSA::System::Camera::CameraAdjustParam *params, u32 flags);
     /* 0x801C8E9C (name inferred): when the external source has a camera mode and mode is the same
-     * pointer, resets it with fn_8026F684, sets field_0x2C to -1, frees m_externalParams when it is
-     * not null and selects the set-data source when its camera mode pointer is not null, otherwise
-     * the default, and returns true; otherwise changes nothing and returns false. mode is taken by
-     * value (the callers copy it and destroy the copy after the call). */
+     * pointer, resets it with ReleaseCameraMode, sets field_0x2C to -1, frees m_externalParams when
+     * it is not null and selects the set-data source when its camera mode pointer is not null,
+     * otherwise the default, and returns true; otherwise changes nothing and returns false. mode is
+     * taken by value (the callers copy it and destroy the copy after the call). */
     bool ClearExternal(boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> mode);
-    /* 0x801C8F54 (name inferred): resets the set-data source's camera mode with fn_8026F684 and
-     * clears m_data; selects the default source when the set-data source was selected. */
+    /* 0x801C8F54 (name inferred): resets the set-data source's camera mode with ReleaseCameraMode
+     * and clears m_data; selects the default source when the set-data source was selected. */
     void ClearData();
     /* 0x801C8F9C (name inferred): unconditionally repeats ClearExternal's clearing steps (reset of
      * the camera mode, -1 in field_0x2C, freeing m_externalParams when it is not null) and
@@ -113,11 +113,11 @@ class UnkCameraSources_801C9200 {
                      const SonicteamUSA::System::Camera::CameraAdjustParam *params, u32 flags,
                      int arg4);
     /* 0x801C9110 (name inferred): makes data the set-data source, with the camera mode that
-     * fn_8026F6A4 creates from the entry's m_mode, its m_modeParams and index, and selects it when
-     * the default source was selected. data must not be null. index is passed on as fn_8026F6A4's
-     * arg2 (name inferred). data points to const: the original loads the entry's m_mode before
-     * computing the other two arguments; with a pointer to a non-const entry the compiler places
-     * that load after them. */
+     * CreateCameraMode creates from the entry's m_mode, its m_modeParams and index, and selects it
+     * when the default source was selected. data must not be null. index is passed on as
+     * CreateCameraMode's arg2 (name inferred). data points to const: the original loads the entry's
+     * m_mode before computing the other two arguments; with a pointer to a non-const entry the
+     * compiler places that load after them. */
     void SetData(const UnkSetCameraData_801C7D58 *data, int index);
 
     /* The entry of the set-data source.

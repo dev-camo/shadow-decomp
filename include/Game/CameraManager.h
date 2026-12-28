@@ -112,7 +112,7 @@ class CameraManager
 
     /* The direction that the players' controls refer to. */
     Vector3 GetDirection(int index) {
-        return GetUnit(index)->field_0x9C.GetDirection();
+        return GetUnit(index)->m_controlView.GetDirection();
     }
 
     CameraTargetInfo *GetTargetInfo(int index) {
@@ -120,13 +120,14 @@ class CameraManager
     }
 
     /* Copies info into the unit's target information. info must be of the same class, because the
-     * copy includes the members of the derived class (see CameraTargetInfo::UnkSlot1). */
+     * copy includes the members of the derived class. */
     void SetTargetInfo(int index, const CameraTargetInfo &info) {
-        GetUnit(index)->m_targetInfo->UnkSlot1(&info);
+        GetUnit(index)->m_targetInfo->Copy(&info);
     }
 
-    const CameraSnapshot &GetField0xF8(int index) {
-        return GetUnit(index)->field_0xF8;
+    /* The unit's state at the end of its last update. */
+    const CameraSnapshot &GetSnapshot(int index) {
+        return GetUnit(index)->m_snapshot;
     }
 
     /* Creates the camera modes, the adjusters and the units' target information. */

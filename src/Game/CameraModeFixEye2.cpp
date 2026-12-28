@@ -51,7 +51,7 @@ void CameraModeFixEye2::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, 
     }
 
     m_view.SetPoints(eye, target->m_cameraTargetPos);
-    m_view.SetUp(target->field_0x30);
+    m_view.SetUp(target->m_worldUp);
     field_0xAC->currentRate = fraction;
 }
 

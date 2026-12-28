@@ -30,6 +30,8 @@ using Effect::System::EffectElement;
 using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::Camera::CameraManager;
 using SonicteamUSA::System::Camera::CameraScreenManager;
+using SonicteamUSA::System::Camera::CreateCameraModeUser;
+using SonicteamUSA::System::Camera::ReleaseCameraModeUser;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 using SonicteamUSA::System::Collision::CollisionResult;
 
@@ -271,7 +273,7 @@ void SetWatchCamera::OnCollision(ColliDetectArgs &args) {
 }
 
 void SetWatchCamera::StartCamera() {
-    m_cameraMode = fn_80009704(0, 0);
+    m_cameraMode = CreateCameraModeUser(0, 0);
     m_cameraMode->m_callback =
         CameraUpdateCallback(boost::bind(&SetWatchCamera::OnCameraUpdate, this, _1));
     m_cameraRequest = fn_801CED24(m_cameraMode, 0, 0, 0, 0, 0, 0);
@@ -287,7 +289,7 @@ void SetWatchCamera::StartCamera() {
 void SetWatchCamera::StopCamera() {
     fn_801CEAD4(m_cameraRequest);
     if (m_cameraMode.get() != 0) {
-        fn_80009618(m_cameraMode);
+        ReleaseCameraModeUser(m_cameraMode);
     }
     if (m_monitor.get() != 0) {
         m_monitor->Hide();

@@ -58,6 +58,7 @@ using SonicteamUSA::System::Camera::CameraAdjustParam;
 using SonicteamUSA::System::Camera::CameraMode;
 using SonicteamUSA::System::Camera::CameraModeParam;
 using SonicteamUSA::System::Camera::CameraModeUser;
+using SonicteamUSA::System::Camera::CreateCameraModeUser;
 using SonicteamUSA::System::Camera::DiagonalToViewAngles;
 
 namespace {
@@ -545,7 +546,7 @@ void CameraDemo::Start() {
 }
 
 void CameraDemo::CreateCameraMode() {
-    m_cameraMode = fn_80009704(0, 0);
+    m_cameraMode = CreateCameraModeUser(0, 0);
     if (m_cameraMode.get() != 0) {
         m_cameraMode->field_0xAC =
             CameraSwitchCallback(boost::bind(&CameraDemo::OnSwitch, this, _1));
@@ -586,7 +587,8 @@ void CameraDemo::StartLookFront() {
     params.m_float[5] = 180.0f;
     CameraAdjustParam first(1.0f, 2.0f);
     CameraAdjustParam second(0.0f, 0.5f);
-    boost::shared_ptr<CameraMode> mode = fn_8026F6A4(0xB, &params, 0);
+    boost::shared_ptr<CameraMode> mode =
+        SonicteamUSA::System::Camera::CreateCameraMode(0xB, &params, 0);
     m_request = fn_801CED24(mode, 0, 2, &first, 3, &second, 0);
 }
 

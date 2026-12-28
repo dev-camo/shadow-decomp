@@ -18,6 +18,8 @@
 #include "Game/StageStatus.h"
 #include <cstring>
 
+using SonicteamUSA::System::Camera::CreateCameraModeUser;
+using SonicteamUSA::System::Camera::ReleaseCameraModeUser;
 using SonicteamUSA::System::Camera::ViewAngles;
 
 /* Matching workaround: #pragma dont_inline on for the whole file (the pragma is inferred). The
@@ -42,7 +44,7 @@ PjsEventCamera::~PjsEventCamera() {
 void PjsEventCamera::Release() {
     if (m_data != 0) {
         fn_801CEAD4(m_request);
-        fn_80009618(m_cameraMode);
+        ReleaseCameraModeUser(m_cameraMode);
         FreeMemory(m_data);
         m_data = 0;
     }
@@ -71,7 +73,7 @@ void PjsEventCamera::Update() {
         return;
     }
     if (!m_hasRequest) {
-        m_cameraMode = fn_80009704(0, 0);
+        m_cameraMode = CreateCameraModeUser(0, 0);
         m_request = fn_801CED24(m_cameraMode, 0, 0, 0, 0, 0, 1);
         m_hasRequest = true;
     }

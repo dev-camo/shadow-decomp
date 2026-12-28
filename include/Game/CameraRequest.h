@@ -66,30 +66,28 @@ struct CameraRequest {
     CameraRequest(const CameraRequest &);
     CameraRequest &operator=(const CameraRequest &);
 };
+CHECK_OFFSETOF(CameraRequest, m_priority, 0x8);
+CHECK_OFFSETOF(CameraRequest, m_adjustId, 0xC);
+CHECK_OFFSETOF(CameraRequest, m_adjust, 0x10);
+CHECK_OFFSETOF(CameraRequest, field_0x14, 0x14);
+CHECK_SIZEOF(CameraRequest, 0x18);
+
+/* Asks the unit of mode to use mode: creates a request and puts it among the unit's requests by its
+ * priority. The arguments are those of CameraRequest's constructor. mode must not be empty. (Names
+ * inferred. These two are free functions: the North American Xbox release passes the arguments of
+ * this one on the stack (0x2BA30).) */
+boost::shared_ptr<CameraRequest> CreateCameraRequest(boost::shared_ptr<CameraMode> mode,
+                                                     int priority, int adjustId,
+                                                     const CameraAdjustParam *params, int flags);
+/* Gives up the caller's pointer to the request. The last one deletes it and removes it from the
+ * unit. */
+void ReleaseCameraRequest(boost::shared_ptr<CameraRequest> &request);
 
 } // namespace Camera
 } // namespace System
 } // namespace SonicteamUSA
-CHECK_OFFSETOF(SonicteamUSA::System::Camera::CameraRequest, m_priority, 0x8);
-CHECK_OFFSETOF(SonicteamUSA::System::Camera::CameraRequest, m_adjustId, 0xC);
-CHECK_OFFSETOF(SonicteamUSA::System::Camera::CameraRequest, m_adjust, 0x10);
-CHECK_OFFSETOF(SonicteamUSA::System::Camera::CameraRequest, field_0x14, 0x14);
-/* The size that the camera manager allocates (0x8026F490). */
-CHECK_SIZEOF(SonicteamUSA::System::Camera::CameraRequest, 0x18);
 
 extern "C" {
-/* Functions that create and reset camera requests (behaviour from their bodies; names unknown,
- * parameter types inferred). fn_8026F464 allocates a 0x18-byte record (constructor fn_8000ED58)
- * that holds a copy of mode, priority, adjustId, fn_8000BAB4's result for adjustId and params, and
- * arg4 at 0x14, adds it to the requests of the mode's camera unit (CameraManagerUnit::AddRequest)
- * and returns the shared pointer that holds it.
- * Precondition: mode must hold a live CameraMode pointer (fn_8026F464 loads mode's pointer and
- * reads its word at 0xA0 without a null check). fn_8026F444 resets entry: fn_801CF6E4 swaps it with
- * an empty shared pointer (fn_801CF72C) and destroys that one. */
-boost::shared_ptr<SonicteamUSA::System::Camera::CameraRequest>
-fn_8026F464(boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> mode, int priority,
-            int adjustId, const SonicteamUSA::System::Camera::CameraAdjustParam *params, int arg4);
-void fn_8026F444(boost::shared_ptr<SonicteamUSA::System::Camera::CameraRequest> &entry);
 /* Returns whether a's priority is at least b's, compared as signed (0x8000EC28; its caller at
  * USA (GUPE8P) 0x802701E8 passes two requests' pointers; neither may be null). */
 bool fn_8000EC28(const SonicteamUSA::System::Camera::CameraRequest *a,

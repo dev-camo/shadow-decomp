@@ -22,7 +22,7 @@ using SonicteamUSA::System::Camera::CameraMode;
 using SonicteamUSA::System::Camera::CameraSnapshot;
 using SonicteamUSA::System::Camera::CameraView;
 
-CameraSnapshot::CameraSnapshot() : field_0x34(g_zeroVector), field_0x40(g_zeroVector) {}
+CameraSnapshot::CameraSnapshot() : eyeVelocity(g_zeroVector), targetPosition(g_zeroVector) {}
 
 CameraSnapshot::~CameraSnapshot() {}
 
@@ -66,9 +66,9 @@ AdjustCosRot::AdjustCosRot(const CameraAdjustParam &params) : CameraAdjust(param
 AdjustCosRot::~AdjustCosRot() {}
 
 void AdjustCosRot::UnkSlot1(const CameraView *, CameraMode *mode) {
-    const CameraSnapshot &part = CameraManager::Instance()->GetField0xF8(mode->field_0xA0);
+    const CameraSnapshot &snapshot = CameraManager::Instance()->GetSnapshot(mode->field_0xA0);
 
-    m_startOffset = field_0x30.m_eye - part.field_0x40;
+    m_startOffset = field_0x30.m_eye - snapshot.targetPosition;
     m_direction = field_0x30.m_look - field_0x30.m_eye;
     m_distance = m_direction.Length();
     m_direction.Normalize();

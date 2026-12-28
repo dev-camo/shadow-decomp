@@ -302,7 +302,7 @@ void Event::StartCamera() {
         return;
     }
     m_motion = static_cast<UnkCameraMotion_80012510 *>(resources->GetCameraMotion(key, motion));
-    m_cameraMode = fn_80009704(0, 0);
+    m_cameraMode = SonicteamUSA::System::Camera::CreateCameraModeUser(0, 0);
     if (m_cameraMode.get() != 0) {
         m_cameraMode->field_0xAC = CameraSwitchCallback(boost::bind(&Event::OnSwitch, this, _1));
         m_cameraMode->m_callback = CameraUpdateCallback(boost::bind(&Event::OnUpdate, this, _1));

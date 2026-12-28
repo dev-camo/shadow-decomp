@@ -3,10 +3,9 @@
  * order (deferred inlining emits functions last-defined first). */
 #include "Game/CameraModeUser.h"
 
-using SonicteamUSA::System::Camera::CameraMode;
-using SonicteamUSA::System::Camera::CameraModeParam;
-using SonicteamUSA::System::Camera::CameraModeUser;
-using SonicteamUSA::System::Camera::CameraRequest;
+namespace SonicteamUSA {
+namespace System {
+namespace Camera {
 
 CameraModeUser::CameraModeUser(const CameraModeParam *params, int arg1)
     : CameraMode(params, arg1) {}
@@ -42,16 +41,21 @@ CameraMode *CameraModeUser::Create(const CameraModeParam *params, int arg1) {
     return new CameraModeUser(params, arg1);
 }
 
-extern "C" boost::shared_ptr<CameraModeUser> fn_80009704(const CameraModeParam *params, int arg1) {
-    boost::shared_ptr<CameraMode> mode = fn_8026F6A4(-0x3FE, params, arg1);
+boost::shared_ptr<CameraModeUser> CreateCameraModeUser(const CameraModeParam *params,
+                                                       int unitIndex) {
+    boost::shared_ptr<CameraMode> mode = CreateCameraMode(-0x3FE, params, unitIndex);
     boost::shared_ptr<CameraModeUser> user = boost::dynamic_pointer_cast<CameraModeUser>(mode);
     return user;
 }
 
-extern "C" void fn_80009618(boost::shared_ptr<CameraModeUser> &mode) {
+void ReleaseCameraModeUser(boost::shared_ptr<CameraModeUser> &mode) {
     mode.reset();
 }
 
 int CameraModeUser::UnkSlot0() {
     return -0x3FE;
 }
+
+} // namespace Camera
+} // namespace System
+} // namespace SonicteamUSA
