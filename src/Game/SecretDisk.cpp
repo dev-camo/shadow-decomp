@@ -41,7 +41,7 @@ SecretDisk::SecretDisk(Task *parent, SetAdapter *owner) : Gadget(parent, owner) 
     m_model->SetupMotion(0);
     m_model->EnableMotionYMove();
     m_model->RequestMotion(0, 1);
-    m_missionTarget = GiMissionTarget::Create(MISSION_HERO, 0);
+    m_missionTarget = GiMissionTarget::Create(Mission::Type::Hero, 0);
     m_missionTarget->SetVisible(true);
     UpdateModelMatrix();
 }
@@ -69,7 +69,7 @@ void SecretDisk::UpdateBody(float dt) {
         break;
     case 2: {
         boost::shared_ptr<Mission::Mission> mission =
-            fn_800740E4(MissionManager::Instance(), MISSION_HERO).lock();
+            fn_800740E4(MissionManager::Instance(), Mission::Type::Hero).lock();
 
         if (mission.get() != 0) {
             mission->AddCount(1, 0);

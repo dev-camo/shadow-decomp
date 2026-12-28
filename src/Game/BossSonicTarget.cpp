@@ -53,7 +53,7 @@ void BossSonicTarget::Impl::Init(BossSonicTarget *parent, const boost::shared_pt
         target->SetFlagWord(flags | 0x90000 | 0x2C00);
 
         m_searchFlags = 0x78000;
-        if (m_npc.get()->GetMissionType() == MISSION_DARK) {
+        if (m_npc.get()->GetMissionType() == Mission::Type::Dark) {
             m_searchFlags |= 0x400000;
         } else {
             m_searchFlags |= 0x200000;

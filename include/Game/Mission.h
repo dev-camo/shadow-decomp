@@ -2,7 +2,7 @@
 #define GAME_MISSION_H
 
 #include "Game/BasicMessage.h"
-#include "Game/UnkMissionKind.h"
+#include "Game/MissionKind.h"
 #include "Game/MissionType.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
@@ -27,8 +27,8 @@ class Mission {
      * through, and the mission manager passes the index of the slot). */
     Mission(int id, int index);
     virtual ~Mission();
-    /* Returns the mission's kind (an UnkMissionKind): MISSION_KIND_BASIC here, and each class that
-     * MissionFactory creates returns its own. */
+    /* Returns the mission's kind (a Kind): Kind::Basic here, and each class that MissionFactory
+     * creates returns its own. */
     virtual int fn_8016AF38();
     /* Returns 0 here and 1 for a TimerMission. This and fn_8016AA98 are defined in the class: the
      * linked copies (USA 0x8016AA90, 0x8016AA98) lie at the start of CountMission's code, where
@@ -84,13 +84,12 @@ class Mission {
     void fn_8016B270();
     /* The mission has failed: the E3 2005 prototype (G9SJ8P) prints "Mission Failed...
      * MissionId:[%d]" here (0x801B54F4). Returns at once when the running stage action is
-     * StageAction::Dead. Otherwise passes MissionManager and MISSION_NORMAL to fn_8016DE3C when the
+     * StageAction::Dead. Otherwise passes MissionManager and Type::Normal to fn_8016DE3C when the
      * mission is the selected one, clears the byte at 0x14 and passes 2 to the message manager's
-     * OnEvent. When the manager's byte at 0x29 is clear it also formats
-     * "CsdFiles/MissionFailed%s" with the suffix that g_languageSuffixes holds for
-     * g_gameState.languageSettings.language, passes that name to CreateCsdOneShot with "mf" and
-     * "Hero" for a hero mission or "mf" and "Dark" for a dark one, and plays sound 0x1028. Last it
-     * passes the manager to fn_8016D9D8. */
+     * OnEvent. When the manager's byte at 0x29 is clear it also formats "CsdFiles/MissionFailed%s"
+     * with the suffix that g_languageSuffixes holds for g_gameState.languageSettings.language,
+     * passes that name to CreateCsdOneShot with "mf" and "Hero" for a hero mission or "mf" and
+     * "Dark" for a dark one, and plays sound 0x1028. Last it passes the manager to fn_8016D9D8. */
     void fn_8016AF4C();
     /* The mission is complete: the E3 2005 prototype prints "Mission Complete!!! MissionId:[%d]"
      * here (0x801B5540). Unless the running stage action is StageAction::Dead, passes 1 to the
@@ -144,7 +143,7 @@ class Mission {
 
     /* The constructor's id. fn_8016B058 and fn_8016AF4C print it in the E3 2005 prototype. */
     /* 0x04 */ int m_missionId;
-    /* 0x08 */ MissionType m_type; /* name inferred */
+    /* 0x08 */ Type::Id m_type; /* name inferred */
     /* 0x0C: 0 at construction and after fn_8016B0AC; fn_8016B2A4 sets 1, fn_8016B270 sets 2 when it
      * is not 1, and fn_8016B110 restores it from 0x10. */
     /* 0x0C */ int field_0xC;

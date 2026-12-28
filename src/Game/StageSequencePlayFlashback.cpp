@@ -120,13 +120,13 @@ bool Phase::Impl::BuildQueue() {
         if (endMode != StageBase::EndMode::None) {
             switch (endMode) {
             case StageBase::EndMode::Dark:
-                curStage = record->missions[MISSION_DARK].nextStage;
+                curStage = record->missions[Mission::Type::Dark].nextStage;
                 break;
             case StageBase::EndMode::Normal:
-                curStage = record->missions[MISSION_NORMAL].nextStage;
+                curStage = record->missions[Mission::Type::Normal].nextStage;
                 break;
             case StageBase::EndMode::Hero:
-                curStage = record->missions[MISSION_HERO].nextStage;
+                curStage = record->missions[Mission::Type::Hero].nextStage;
                 break;
             }
             endMode = StageBase::EndMode::None;
@@ -152,18 +152,18 @@ bool Phase::Impl::BuildQueue() {
                 }
             }
             if (!matched) {
-                curStage = record->missions[MISSION_DARK].nextStage;
+                curStage = record->missions[Mission::Type::Dark].nextStage;
                 const StageInfo *bossRecord = StageInfoTable::Instance()->GetRecord(curStage);
                 for (int i = 0; i < 3; ++i) {
                     if (bossRecord->missions[i].nextStage == nextStage) {
                         switch (i) {
-                        case MISSION_DARK:
+                        case Mission::Type::Dark:
                             endMode = StageBase::EndMode::Dark;
                             break;
-                        case MISSION_NORMAL:
+                        case Mission::Type::Normal:
                             endMode = StageBase::EndMode::Normal;
                             break;
-                        case MISSION_HERO:
+                        case Mission::Type::Hero:
                             endMode = StageBase::EndMode::Hero;
                             break;
                         }

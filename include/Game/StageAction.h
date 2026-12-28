@@ -184,11 +184,11 @@ class GoalAction : public IAction {
      * a truncated value fitting in s32 for UnkGameTime_801E45A4(float). */
     void SaveResult(); /* 0x80204D00 */
 
-    /* 0x04 */ s32 m_timer;               /* name inferred; countdown/elapsed ticks */
-    /* 0x08 */ s32 m_prevTimer;           /* name inferred; m_timer from previous update */
-    /* 0x0C */ s32 m_waitFrames;          /* name inferred; frames waited in state 2 */
-    /* 0x10 */ MissionType m_missionType; /* name inferred */
-    /* 0x14 */ bool m_savedCanSkipEvent;  /* name inferred; saved sequence.canSkipEvent */
+    /* 0x04 */ s32 m_timer;                     /* name inferred; countdown/elapsed ticks */
+    /* 0x08 */ s32 m_prevTimer;                 /* name inferred; m_timer from previous update */
+    /* 0x0C */ s32 m_waitFrames;                /* name inferred; frames waited in state 2 */
+    /* 0x10 */ Mission::Type::Id m_missionType; /* name inferred */
+    /* 0x14 */ bool m_savedCanSkipEvent;        /* name inferred; saved sequence.canSkipEvent */
     /* 0x15 */ u8 field_0x15[0x18 - 0x15];
     /* 0x18 */ s32 m_voiceId; /* name inferred; clear voice ID or -1 */
     /* 0x1C */ s32 m_state;   /* name inferred; 0..10 */

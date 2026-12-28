@@ -211,7 +211,7 @@ Chao::Chao(ChaoHolder *holder, SetAdapter *owner)
                 m_state = 0;
             }
 
-            m_object2 = GiMissionTarget::Create(MISSION_HERO, 0);
+            m_object2 = GiMissionTarget::Create(Mission::Type::Hero, 0);
             m_object2->SetFarDistance(s_object2FarDistance);
             m_object2->SetVisible(true);
         }
@@ -260,14 +260,14 @@ void Chao::Update(float dt) {
 
                         {
                             boost::shared_ptr<Mission::Mission> mission =
-                                fn_800740E4(MissionManager::Instance(), MISSION_HERO).lock();
+                                fn_800740E4(MissionManager::Instance(), Mission::Type::Hero).lock();
 
                             if (mission.get() != 0) {
                                 mission->AddCount(1, 0);
 
                                 if (!mission->Field0xCEquals(1)) {
                                     UnkManager_80109D64::Instance()->EntryMessage(
-                                        0x3D2, fn_801FAAC4(MISSION_HERO), 0, 0);
+                                        0x3D2, fn_801FAAC4(Mission::Type::Hero), 0, 0);
                                 }
                             }
                         }

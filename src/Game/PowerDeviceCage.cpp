@@ -126,7 +126,7 @@ void PowerDeviceCage::UpdateBody(float dt) {
 
             {
                 boost::shared_ptr<Mission::Mission> mission =
-                    fn_800740E4(MissionManager::Instance(), MISSION_DARK).lock();
+                    fn_800740E4(MissionManager::Instance(), Mission::Type::Dark).lock();
 
                 if (mission.get() != 0) {
                     mission->AddCount(1, 0);
@@ -208,7 +208,7 @@ void PowerDeviceCage::EnterState(int state) {
 
     case 0: {
         m_state0Sound = PlayLoopAt(0x7338, &m_charInfo->m_position, this);
-        m_object = GiMissionTarget::Create(MISSION_DARK, 0);
+        m_object = GiMissionTarget::Create(Mission::Type::Dark, 0);
         m_object->SetFarDistance(s_objectFarDistance);
         m_object->SetVisible(true);
 

@@ -47,7 +47,7 @@ BASwitch::BASwitch(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     CopyFromOwner(owner);
     SetupModels();
 
-    m_missionTarget = GiMissionTarget::Create(MISSION_DARK, 0);
+    m_missionTarget = GiMissionTarget::Create(Mission::Type::Dark, 0);
     m_missionTarget->SetVisible(true);
     m_target = fn_801E7128(boost::weak_ptr<CharInfo>(m_charInfo), Target::Status::Vacuum);
 
@@ -174,7 +174,7 @@ void BASwitch::Toggle() {
         ShowState(1);
 
         boost::shared_ptr<Mission::Mission> mission =
-            fn_800740E4(MissionManager::Instance(), MISSION_DARK).lock();
+            fn_800740E4(MissionManager::Instance(), Mission::Type::Dark).lock();
 
         if (mission.get() != 0) {
             mission->AddCount(-1, 0);
@@ -186,7 +186,7 @@ void BASwitch::Toggle() {
         ShowState(2);
 
         boost::shared_ptr<Mission::Mission> mission =
-            fn_800740E4(MissionManager::Instance(), MISSION_DARK).lock();
+            fn_800740E4(MissionManager::Instance(), Mission::Type::Dark).lock();
 
         if (mission.get() != 0) {
             mission->AddCount(1, 0);

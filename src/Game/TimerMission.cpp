@@ -33,7 +33,7 @@ void TimerMission::fn_8016AF48() {
 }
 
 int TimerMission::fn_8016AF38() {
-    return MISSION_KIND_TIMER;
+    return Kind::Timer;
 }
 
 } // namespace Mission

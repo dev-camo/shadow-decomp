@@ -43,16 +43,16 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
  * the A10500 files in Stage::ARKRuins1 and the A10503 files otherwise (member names inferred, the
  * file members' from the file names). */
 struct DefenseSystemBreakModels {
-    /* 0x0 */ MissionType missionType;
+    /* 0x0 */ Mission::Type::Id missionType;
     /* 0x4 */ const char *brkFile;    /* shown on entering the damaged state */
     /* 0x8 */ const char *aftBrkFile; /* shown on destruction */
 };
 CHECK_SIZEOF(DefenseSystemBreakModels, 0xC);
 
 static const DefenseSystemBreakModels s_breakModelsA10500 = {
-    MISSION_DARK, "A10500SHIELDCONT_BRK.DFF", "A10500SHIELDCONTAFT_BRK.DFF"};
+    Mission::Type::Dark, "A10500SHIELDCONT_BRK.DFF", "A10500SHIELDCONTAFT_BRK.DFF"};
 static const DefenseSystemBreakModels s_breakModelsA10503 = {
-    MISSION_DARK, "A10503SHIELDCONT_BRK.DFF", "A10503SHIELDCONTAFT_BRK.DFF"};
+    Mission::Type::Dark, "A10503SHIELDCONT_BRK.DFF", "A10503SHIELDCONTAFT_BRK.DFF"};
 
 /* The setting in use, chosen when the gadget type loads (name inferred). */
 static const DefenseSystemBreakModels *s_breakModels = &s_breakModelsA10500;
@@ -84,7 +84,7 @@ DefenseSystem::DefenseSystem(Task *parent, SetAdapter *owner)
         m_targets.push_back(fn_801E7128(m_charInfo, 0x8800));
     }
 
-    m_missionTarget = GiMissionTarget::Create(MISSION_DARK, 0);
+    m_missionTarget = GiMissionTarget::Create(Mission::Type::Dark, 0);
     m_missionTarget->SetFarDistance(s_object2FarDistance);
     m_missionTarget->SetVisible(true);
 

@@ -124,11 +124,11 @@ void GoalAction::Update() {
                 eventId = EventMovieManager::Instance()->GetGoalEventId(activeCharacter);
             } else {
                 switch (m_missionType) {
-                case MISSION_DARK:
-                case MISSION_HERO:
+                case Mission::Type::Dark:
+                case Mission::Type::Hero:
                     eventId = EventMovieManager::Instance()->GetGoalEventId(metCharacter);
                     break;
-                case MISSION_NORMAL:
+                case Mission::Type::Normal:
                     eventId = EventMovieManager::Instance()->GetGoalEventId(0xE);
                     break;
                 }
@@ -208,19 +208,19 @@ void GoalAction::Update() {
                         ->Open(3);
                 } else {
                     switch (m_missionType) {
-                    case MISSION_DARK:
+                    case Mission::Type::Dark:
                         Sonicteam::System::Singleton<
                             UnkManager_80117578,
                             Sonicteam::System::CreateStatic<UnkManager_80117578> >::Instance()
                             ->Open(1);
                         break;
-                    case MISSION_HERO:
+                    case Mission::Type::Hero:
                         Sonicteam::System::Singleton<
                             UnkManager_80117578,
                             Sonicteam::System::CreateStatic<UnkManager_80117578> >::Instance()
                             ->Open(0);
                         break;
-                    case MISSION_NORMAL:
+                    case Mission::Type::Normal:
                         Sonicteam::System::Singleton<
                             UnkManager_80117578,
                             Sonicteam::System::CreateStatic<UnkManager_80117578> >::Instance()
@@ -320,17 +320,17 @@ void GoalAction::Update() {
                 mgr->m_endMode = StageBase::EndMode::Clear;
             } else {
                 switch (m_missionType) {
-                case MISSION_DARK: {
+                case Mission::Type::Dark: {
                     StageActionManager *mgr = StageActionManager::Instance();
                     mgr->m_endMode = StageBase::EndMode::Dark;
                     break;
                 }
-                case MISSION_HERO: {
+                case Mission::Type::Hero: {
                     StageActionManager *mgr = StageActionManager::Instance();
                     mgr->m_endMode = StageBase::EndMode::Hero;
                     break;
                 }
-                case MISSION_NORMAL: {
+                case Mission::Type::Normal: {
                     StageActionManager *mgr = StageActionManager::Instance();
                     mgr->m_endMode = StageBase::EndMode::Normal;
                     break;
@@ -390,25 +390,25 @@ void GoalAction::InitGoal() {
     FadeOut(FALSE, TRUE, 1.0f);
     m_state = 0;
     m_timer = 0x3C;
-    m_missionType = MISSION_NORMAL;
+    m_missionType = Mission::Type::Normal;
     if (!g_gameState.currentStage.isBoss) {
         for (int i = 0; i < 3; ++i) {
             boost::shared_ptr<Mission::Mission> mission =
                 fn_800740E4(MissionManager::Instance(), i).lock();
             if (mission && mission->Field0xCEquals(1)) {
-                m_missionType = static_cast<MissionType>(i);
+                m_missionType = static_cast<Mission::Type::Id>(i);
             }
         }
     } else {
         switch (UnkObject_800BB74C::Instance()->field_0x0.field_0x30.progress.lastEndMode) {
         case StageBase::EndMode::Dark:
-            m_missionType = MISSION_DARK;
+            m_missionType = Mission::Type::Dark;
             break;
         case StageBase::EndMode::Normal:
-            m_missionType = MISSION_NORMAL;
+            m_missionType = Mission::Type::Normal;
             break;
         case StageBase::EndMode::Hero:
-            m_missionType = MISSION_HERO;
+            m_missionType = Mission::Type::Hero;
             break;
         }
     }
@@ -447,7 +447,8 @@ void GoalAction::SaveResult() {
         data->field_0x6C++;
         data->field_0x70 = StageStatus::Instance()->GetPlayer(0)->m_lives.m_count;
     } else {
-        MissionType slot = (g_gameState.currentStage.isBoss) ? MISSION_NORMAL : m_missionType;
+        Mission::Type::Id slot =
+            (g_gameState.currentStage.isBoss) ? Mission::Type::Normal : m_missionType;
         UnkRecord_801E5684 *stageRec =
             &save->field_0x0.field_0x30.field_0x78[g_gameState.currentStage.stage];
         stageRec->field_0x4[slot].field_0x0 = 1;
@@ -475,7 +476,7 @@ void GoalAction::SaveResult() {
                     StageInfoTable::Instance()->GetRecord(static_cast<Stage::Id>(stage));
                 if ((record->flags & StageInfo::FLAG_BOSS) != 0) {
                     if (save->field_0x0.field_0x30.field_0x78[stage]
-                            .field_0x4[MISSION_NORMAL]
+                            .field_0x4[Mission::Type::Normal]
                             .rank == RANK_A) {
                         aCount++;
                     } else {

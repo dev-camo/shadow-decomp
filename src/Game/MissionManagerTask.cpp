@@ -25,19 +25,20 @@ void MissionManagerTask::Update(float dt) {
 
 } // namespace Mission
 
-MissionManager::MissionManager() : field_0x0(0), m_stage(Stage::None), m_selected(MISSION_NORMAL) {}
+MissionManager::MissionManager()
+    : field_0x0(0), m_stage(Stage::None), m_selected(Mission::Type::Normal) {}
 
 MissionManager::~MissionManager() {}
 
 void MissionManager::Initialize(Task *parent, Stage::Id stage) {
     m_stage = stage;
-    m_savedSelected = MISSION_NORMAL;
-    m_selected = MISSION_NORMAL;
+    m_savedSelected = Mission::Type::Normal;
+    m_selected = Mission::Type::Normal;
     fn_8016DE3C(m_selected);
 
     if (g_gameState.sequence.isHardMode) {
-        field_0x8[MISSION_NORMAL] = field_0x30.fn_8016B384(
-            StageInfoTable::Instance()->GetRecord(stage)->hardMissionId, MISSION_NORMAL);
+        field_0x8[Mission::Type::Normal] = field_0x30.fn_8016B384(
+            StageInfoTable::Instance()->GetRecord(stage)->hardMissionId, Mission::Type::Normal);
     } else {
         for (int i = 0; i < 3; i++) {
             s32 id = StageInfoTable::Instance()->GetMissionId(m_stage, i);
@@ -94,8 +95,8 @@ void MissionManager::fn_8016E070() {
             case 0x1C:
                 field_0x8[i]->SetField0x14(1);
                 field_0x8[i].get()->field_0x15 = 1;
-                m_savedSelected = static_cast<MissionType>(i);
-                m_selected = static_cast<MissionType>(i);
+                m_savedSelected = static_cast<Mission::Type::Id>(i);
+                m_selected = static_cast<Mission::Type::Id>(i);
                 fn_8016DE3C(m_selected);
                 break;
             }
@@ -136,11 +137,11 @@ void MissionManager::fn_8016DEF4() {
     if (field_0x28 != 0) {
         g_gameState.clock.SetTimeLimit(field_0x2C);
     }
-    fn_8016DE3C(MISSION_NORMAL);
+    fn_8016DE3C(Mission::Type::Normal);
     fn_8016E070();
 }
 
-void MissionManager::fn_8016DE3C(MissionType type) {
+void MissionManager::fn_8016DE3C(Mission::Type::Id type) {
     m_selected = type;
     NpcManager::Instance()->ShowNpcs(m_selected);
     if (field_0x28 != 0 && field_0x29 == 0) {
@@ -156,11 +157,11 @@ void MissionManager::fn_8016DE3C(MissionType type) {
     }
 }
 
-u8 MissionManager::fn_8016DDC4(MissionType type) {
+u8 MissionManager::fn_8016DDC4(Mission::Type::Id type) {
     if (g_gameState.currentStage.isBoss) {
         return 0;
     }
-    if (type == MISSION_NORMAL) {
+    if (type == Mission::Type::Normal) {
         return 1;
     }
     if (field_0x8[type].get() != 0) {
@@ -176,15 +177,15 @@ bool MissionManager::fn_8016DA34() {
 
     for (int i = 0; i < 3; i++) {
         if (field_0x8[i].get() != 0 &&
-            (field_0x8[i].get()->fn_8016AF38() == MISSION_KIND_TIMER_GOAL ||
-             field_0x8[i].get()->fn_8016AF38() == MISSION_KIND_GOAL)) {
+            (field_0x8[i].get()->fn_8016AF38() == Mission::Kind::TimerGoal ||
+             field_0x8[i].get()->fn_8016AF38() == Mission::Kind::Goal)) {
             goalMissions.push_back(field_0x8[i]);
         }
     }
 
     for (std::vector<boost::shared_ptr<Mission::Mission> >::iterator it = goalMissions.begin();
          it != goalMissions.end(); ++it) {
-        if (it->get()->fn_8016AF38() == MISSION_KIND_TIMER_GOAL && !(*it)->Field0xCEquals(2)) {
+        if (it->get()->fn_8016AF38() == Mission::Kind::TimerGoal && !(*it)->Field0xCEquals(2)) {
             it->get()->fn_8016B2A4();
             return true;
         }
@@ -192,7 +193,7 @@ bool MissionManager::fn_8016DA34() {
 
     for (std::vector<boost::shared_ptr<Mission::Mission> >::iterator it = goalMissions.begin();
          it != goalMissions.end(); ++it) {
-        if (it->get()->fn_8016AF38() == MISSION_KIND_GOAL) {
+        if (it->get()->fn_8016AF38() == Mission::Kind::Goal) {
             it->get()->fn_8016B2A4();
             return true;
         }

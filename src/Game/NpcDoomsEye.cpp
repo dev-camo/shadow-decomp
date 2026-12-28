@@ -57,7 +57,7 @@ boost::shared_ptr<Npc> NpcDoomsEye::Create() {
     return npc;
 }
 
-NpcDoomsEye::NpcDoomsEye() : Npc(CATEGORY_NPC, CHARACTER_DOOMS_EYE, s_name, MISSION_DARK) {
+NpcDoomsEye::NpcDoomsEye() : Npc(CATEGORY_NPC, CHARACTER_DOOMS_EYE, s_name, Mission::Type::Dark) {
     SetRadius(s_radius);
     SetCenterHeight(0.0f);
 }

@@ -731,9 +731,11 @@ void Phase::phaseImpl::ShowClearedRoutes() {
     }
 
     for (stage = Stage::City1; stage < Stage::DoomsCore; stage++) {
-        if (save->field_0x0.field_0x30.field_0x78[stage].field_0x4[MISSION_DARK].field_0x0 ||
-            save->field_0x0.field_0x30.field_0x78[stage].field_0x4[MISSION_NORMAL].field_0x0 ||
-            save->field_0x0.field_0x30.field_0x78[stage].field_0x4[MISSION_HERO].field_0x0) {
+        if (save->field_0x0.field_0x30.field_0x78[stage].field_0x4[Mission::Type::Dark].field_0x0 ||
+            save->field_0x0.field_0x30.field_0x78[stage]
+                .field_0x4[Mission::Type::Normal]
+                .field_0x0 ||
+            save->field_0x0.field_0x30.field_0x78[stage].field_0x4[Mission::Type::Hero].field_0x0) {
             sprintf(
                 name, "%04d",
                 StageInfoTable::Instance()->GetRecord(static_cast<Stage::Id>(stage))->stageNumber);

@@ -58,7 +58,7 @@ boost::shared_ptr<Npc> NpcBee::Create() {
     return npc;
 }
 
-NpcBee::NpcBee() : Npc(CATEGORY_NPC, CHARACTER_CHARMY, s_name, MISSION_HERO) {
+NpcBee::NpcBee() : Npc(CATEGORY_NPC, CHARACTER_CHARMY, s_name, Mission::Type::Hero) {
     SetRadius(s_radius);
     SetCenterHeight(s_centerHeight);
 }

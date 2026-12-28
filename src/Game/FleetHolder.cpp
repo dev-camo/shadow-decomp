@@ -515,7 +515,7 @@ EggFleet::EggFleet(FleetHolder *holder, SetAdapter *owner)
 
     field_0x24 = fn_801E72DC(0x800);
     field_0x24->SetFlags(1);
-    field_0x2C = GiMissionTarget::Create(MISSION_DARK, field_0x0->m_targetUpsideDown);
+    field_0x2C = GiMissionTarget::Create(Mission::Type::Dark, field_0x0->m_targetUpsideDown);
     field_0x2C->SetFarDistance(field_0x0->m_targetFarDistance);
     field_0x2C->SetVisible(true);
     fn_800CCCF8();
@@ -761,7 +761,7 @@ void EggFleet::fn_800CC814() {
 
     {
         boost::shared_ptr<Mission::Mission> mission =
-            fn_800740E4(MissionManager::Instance(), MISSION_DARK).lock();
+            fn_800740E4(MissionManager::Instance(), Mission::Type::Dark).lock();
         if (mission.get() != 0) {
             mission->AddCount(1, 0);
         }

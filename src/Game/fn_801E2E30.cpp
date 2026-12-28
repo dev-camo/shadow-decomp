@@ -435,7 +435,7 @@ int TPauseManager::fn_801E3404() {
                 AudioManager::Instance()->Play(0xE005, 0, 0);
             } else {
                 MissionManager::Instance()->fn_8016DE3C(
-                    static_cast<MissionType>(m_status.selections.field_0x0[0]));
+                    static_cast<Mission::Type::Id>(m_status.selections.field_0x0[0]));
                 AudioManager::Instance()->Play(0xE003, 0, 0);
                 return fn_801E333C();
             }

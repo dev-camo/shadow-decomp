@@ -81,11 +81,11 @@ class SetEscapePlane : public PathObject {
      * attached when the character info has expired or the model has no part 0) and, when the attack
      * object of that part still exists, switches its attack off (m_attackEnabled), opens it to
      * attacks (m_damageEnabled) and installs OnDamage as its damage callback. Then it finds the
-     * frames, creates m_missionTarget (GiMissionTarget::Create(MISSION_DARK, 1)) and passes it true
-     * (GiMissionTarget::SetVisible), places the models, resets the timers, the state, m_hitRangeId
-     * and the flags, and, when there is a first model, creates m_particleCtrl and passes it to the
-     * model's parts (AddPartToParticleCtrl); when m_particleCtrl is not null it passes it -1
-     * (PlayRefExternal). */
+     * frames, creates m_missionTarget (GiMissionTarget::Create(Mission::Type::Dark, 1)) and passes
+     * it true (GiMissionTarget::SetVisible), places the models, resets the timers, the state,
+     * m_hitRangeId and the flags, and, when there is a first model, creates m_particleCtrl and
+     * passes it to the model's parts (AddPartToParticleCtrl); when m_particleCtrl is not null it
+     * passes it -1 (PlayRefExternal). */
     virtual void Initialize();
     virtual void UnkSlot3();
     /* When there is a hangar model, passes it a matrix built from the identity, translated by the
@@ -134,7 +134,7 @@ class SetEscapePlane : public PathObject {
     /* Passed 2 ("hanger" in ESCAPEPLANE.BIN, BS0501AIRPLANEHANGER.DFF) by Initialize. */
     /* 0x14 */ boost::shared_ptr<GadgetModelInfo> m_hangarModel;
     /* 0x1C */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
-    /* From GiMissionTarget::Create(MISSION_DARK, 1). */
+    /* From GiMissionTarget::Create(Mission::Type::Dark, 1). */
     /* 0x24 */ boost::shared_ptr<GiMissionTarget> m_missionTarget;
     /* 0x2C */ float m_health;   /* 800 at construction */
     /* 0x30 */ float m_timer;    /* the STATE_DEFEATED/STATE_COUNTDOWN timer */

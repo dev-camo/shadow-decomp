@@ -28,7 +28,7 @@ class NpcImpl;
 class Npc : public PlayerBase {
   public:
     /* category is CATEGORY_NPC, or CATEGORY_ENEMY for Boss Sonic. */
-    Npc(Category category, UnkCharacterId character, const char *name, MissionType type);
+    Npc(Category category, UnkCharacterId character, const char *name, Mission::Type::Id type);
     virtual ~Npc();
     /* The overrides of CharInfo's flags in each NPC's vtable (USA (GUPE8P) 0x800735D0-0x800735F0):
      * the first three return true, the last two false. */
@@ -71,8 +71,8 @@ class Npc : public PlayerBase {
     int GetMeetCount();
     bool HasMetPlayer();
     /* The mission that the NPC belongs to. */
-    void SetMissionType(MissionType type);
-    MissionType GetMissionType();
+    void SetMissionType(Mission::Type::Id type);
+    Mission::Type::Id GetMissionType();
     /* The player that the NPC follows while it is active. */
     void SetFollowTarget(const boost::weak_ptr<PlayerBase> &target);
     boost::weak_ptr<PlayerBase> GetFollowTarget();

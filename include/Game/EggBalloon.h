@@ -89,9 +89,9 @@ class SetEggBalloon : public PathObject {
      * character info to the model's part 0 and, when the attack object of that part still exists,
      * switches its attack off (m_attackEnabled), opens it to attacks (m_damageEnabled) and installs
      * OnDamage as its damage callback. Then it finds the frames (FindFrames(0)), creates field_0x24
-     * (GiMissionTarget::Create(MISSION_HERO, 0)) and passes it true and 300, keeps the aim frames'
-     * matrices (FindMatrixFrames(0)), places the model, and resets the timers, m_shotInterval (1),
-     * the state, the flags and the angles. */
+     * (GiMissionTarget::Create(Mission::Type::Hero, 0)) and passes it true and 300, keeps the aim
+     * frames' matrices (FindMatrixFrames(0)), places the model, and resets the timers,
+     * m_shotInterval (1), the state, the flags and the angles. */
     virtual void Initialize();
     virtual void UnkSlot3();
     /* When there is a model, passes it the character info's matrix. Turns each frame of m_aimFrames
@@ -184,7 +184,7 @@ class SetEggBalloon : public PathObject {
     /* 0x00C */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x014 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_damageParticleCtrl;
     /* 0x01C */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
-    /* From GiMissionTarget::Create(MISSION_HERO, 0). */
+    /* From GiMissionTarget::Create(Mission::Type::Hero, 0). */
     /* 0x024 */ boost::shared_ptr<GiMissionTarget> field_0x24;
     /* 0x02C */ float m_health;           /* 400 at construction */
     /* 0x030 */ float m_hitTimer;         /* 0.5 after an accepted hit; hits are ignored above 0 */

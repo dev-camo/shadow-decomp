@@ -4,7 +4,7 @@
 /* Two queries on the missions of MissionManager (Game/fn_8020D1E8.cpp; names inferred; both are
  * confirmed free functions in the North American Xbox release, at 0x230930 and 0x230850). Each
  * looks a mission up with fn_800740E4 and holds it in a locked shared pointer for the calls it
- * makes. A mission counts only when Mission::fn_8016AF38 returns MISSION_KIND_ENEMY, which an
+ * makes. A mission counts only when Mission::fn_8016AF38 returns Mission::Kind::Enemy, which an
  * EnemyMission does. */
 
 /* Returns a mask with bit id set for each id from 0 to 2 whose mission exists and is an

@@ -53,7 +53,7 @@ Researcher::Researcher(Task *parent, SetAdapter *owner) : Gadget(parent, owner),
     m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "RESEARCHER.BIN");
     m_target = fn_801E7128(boost::weak_ptr<CharInfo>(m_charInfo), 0xA000);
 
-    m_missionTarget = GiMissionTarget::Create(MISSION_HERO, 0);
+    m_missionTarget = GiMissionTarget::Create(Mission::Type::Hero, 0);
     m_missionTarget->SetFarDistance(s_object2FarDistance);
     m_missionTarget->SetVisible(true);
 
@@ -172,9 +172,9 @@ void Researcher::OnCommand(CharCommand &command) {
     switch (command.m_type) {
     case 16:
         if (m_state == 0) {
-            MissionType type = MISSION_HERO;
+            Mission::Type::Id type = Mission::Type::Hero;
             if (g_gameState.sequence.isHardMode) {
-                type = MISSION_NORMAL;
+                type = Mission::Type::Normal;
             }
 
             {

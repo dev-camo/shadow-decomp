@@ -28,9 +28,9 @@ class GiMissionTargetImpl;
 class GiMissionTarget {
   public:
     /* Requires a live RenderLevelManager::Instance() and a layer from CreateRender for the draw
-     * callback. mission is MISSION_DARK or MISSION_HERO (Create creates no other); upsideDown is
-     * inferred from the draw callback, which turns the model's up axis downwards when it is
-     * nonzero. */
+     * callback. mission is Mission::Type::Dark or Mission::Type::Hero (Create creates no other);
+     * upsideDown is inferred from the draw callback, which turns the model's up axis downwards when
+     * it is nonzero. */
     GiMissionTarget(int mission, int upsideDown);
     ~GiMissionTarget();
 

@@ -15,47 +15,47 @@
 
 MissionFactory::MissionFactory() {
     field_0x0.clear();
-    RegistInfo(0, MISSION_KIND_GOAL, 0);
-    RegistInfo(1, MISSION_KIND_ENEMY, ENEMY_GROUP_GUN);
-    RegistInfo(2, MISSION_KIND_ENEMY, ENEMY_GROUP_BK);
-    RegistInfo(3, MISSION_KIND_COUNT, 0);
-    RegistInfo(4, MISSION_KIND_COUNT, 0);
-    RegistInfo(5, MISSION_KIND_ENEMY, ENEMY_GROUP_BK);
-    RegistInfo(6, MISSION_KIND_COUNT, 0);
-    RegistInfo(7, MISSION_KIND_COUNT, 0);
-    RegistInfo(8, MISSION_KIND_COUNT, 0);
-    RegistInfo(9, MISSION_KIND_ENEMY, ENEMY_GROUP_GUN);
-    RegistInfo(10, MISSION_KIND_COUNT, 0);
-    RegistInfo(11, MISSION_KIND_ENEMY, ENEMY_GROUP_GUN);
-    RegistInfo(12, MISSION_KIND_RING, 0);
-    RegistInfo(13, MISSION_KIND_TIMER_COUNT, 0);
-    RegistInfo(14, MISSION_KIND_TIMER_COUNT, 0);
-    RegistInfo(15, MISSION_KIND_ENEMY, ENEMY_GROUP_GUN);
-    RegistInfo(16, MISSION_KIND_COUNT, 0);
-    RegistInfo(17, MISSION_KIND_COUNT, 0);
-    RegistInfo(18, MISSION_KIND_COUNT, 0);
-    RegistInfo(19, MISSION_KIND_COUNT, 0);
-    RegistInfo(20, MISSION_KIND_COUNT, 0);
-    RegistInfo(21, MISSION_KIND_ENEMY, ENEMY_GROUP_BK);
-    RegistInfo(22, MISSION_KIND_COUNT, 0);
-    RegistInfo(23, MISSION_KIND_COUNT, 0);
-    RegistInfo(24, MISSION_KIND_ENEMY, ENEMY_GROUP_BK);
-    RegistInfo(25, MISSION_KIND_ENEMY, ENEMY_GROUP_GUN);
-    RegistInfo(26, MISSION_KIND_COUNT, 0);
-    RegistInfo(27, MISSION_KIND_COUNT, 0);
-    RegistInfo(28, MISSION_KIND_TIMER_GOAL, 0);
-    RegistInfo(29, MISSION_KIND_ENEMY, ENEMY_GROUP_BK);
-    RegistInfo(30, MISSION_KIND_COUNT, 0);
-    RegistInfo(31, MISSION_KIND_ENEMY, ENEMY_GROUP_GUN);
-    RegistInfo(32, MISSION_KIND_COUNT, 0);
-    RegistInfo(33, MISSION_KIND_TIMER_GOAL, 0);
-    RegistInfo(34, MISSION_KIND_TIMER, 0);
-    RegistInfo(35, MISSION_KIND_COUNT, 0);
-    RegistInfo(36, MISSION_KIND_TIMER_GOAL, 0);
-    RegistInfo(37, MISSION_KIND_COUNT, 0);
-    RegistInfo(38, MISSION_KIND_COUNT, 0);
-    RegistInfo(39, MISSION_KIND_COUNT, 0);
-    RegistInfo(40, MISSION_KIND_TIMER, 0);
+    RegistInfo(0, Mission::Kind::Goal, 0);
+    RegistInfo(1, Mission::Kind::Enemy, ENEMY_GROUP_GUN);
+    RegistInfo(2, Mission::Kind::Enemy, ENEMY_GROUP_BK);
+    RegistInfo(3, Mission::Kind::Count, 0);
+    RegistInfo(4, Mission::Kind::Count, 0);
+    RegistInfo(5, Mission::Kind::Enemy, ENEMY_GROUP_BK);
+    RegistInfo(6, Mission::Kind::Count, 0);
+    RegistInfo(7, Mission::Kind::Count, 0);
+    RegistInfo(8, Mission::Kind::Count, 0);
+    RegistInfo(9, Mission::Kind::Enemy, ENEMY_GROUP_GUN);
+    RegistInfo(10, Mission::Kind::Count, 0);
+    RegistInfo(11, Mission::Kind::Enemy, ENEMY_GROUP_GUN);
+    RegistInfo(12, Mission::Kind::Ring, 0);
+    RegistInfo(13, Mission::Kind::TimerCount, 0);
+    RegistInfo(14, Mission::Kind::TimerCount, 0);
+    RegistInfo(15, Mission::Kind::Enemy, ENEMY_GROUP_GUN);
+    RegistInfo(16, Mission::Kind::Count, 0);
+    RegistInfo(17, Mission::Kind::Count, 0);
+    RegistInfo(18, Mission::Kind::Count, 0);
+    RegistInfo(19, Mission::Kind::Count, 0);
+    RegistInfo(20, Mission::Kind::Count, 0);
+    RegistInfo(21, Mission::Kind::Enemy, ENEMY_GROUP_BK);
+    RegistInfo(22, Mission::Kind::Count, 0);
+    RegistInfo(23, Mission::Kind::Count, 0);
+    RegistInfo(24, Mission::Kind::Enemy, ENEMY_GROUP_BK);
+    RegistInfo(25, Mission::Kind::Enemy, ENEMY_GROUP_GUN);
+    RegistInfo(26, Mission::Kind::Count, 0);
+    RegistInfo(27, Mission::Kind::Count, 0);
+    RegistInfo(28, Mission::Kind::TimerGoal, 0);
+    RegistInfo(29, Mission::Kind::Enemy, ENEMY_GROUP_BK);
+    RegistInfo(30, Mission::Kind::Count, 0);
+    RegistInfo(31, Mission::Kind::Enemy, ENEMY_GROUP_GUN);
+    RegistInfo(32, Mission::Kind::Count, 0);
+    RegistInfo(33, Mission::Kind::TimerGoal, 0);
+    RegistInfo(34, Mission::Kind::Timer, 0);
+    RegistInfo(35, Mission::Kind::Count, 0);
+    RegistInfo(36, Mission::Kind::TimerGoal, 0);
+    RegistInfo(37, Mission::Kind::Count, 0);
+    RegistInfo(38, Mission::Kind::Count, 0);
+    RegistInfo(39, Mission::Kind::Count, 0);
+    RegistInfo(40, Mission::Kind::Timer, 0);
 }
 
 MissionFactory::~MissionFactory() {}
@@ -90,35 +90,35 @@ boost::shared_ptr<Mission::Mission> MissionFactory::fn_8016B384(int id, int inde
 
     if (record != 0) {
         switch (record->m_kind) {
-        case MISSION_KIND_BASIC:
+        case Mission::Kind::Basic:
             mission = boost::shared_ptr<Mission::Mission>(new Mission::Mission(id, index));
             break;
-        case MISSION_KIND_GOAL:
+        case Mission::Kind::Goal:
             mission = boost::shared_ptr<Mission::Mission>(new Mission::GoalMission(id, index));
             break;
-        case MISSION_KIND_COUNT:
+        case Mission::Kind::Count:
             mission = boost::shared_ptr<Mission::Mission>(
                 new Mission::CountMission(id, index, record->field_0x8, record->field_0xC, 0, 0));
             break;
-        case MISSION_KIND_ENEMY:
+        case Mission::Kind::Enemy:
             // The PS2 release (SLUS-21261) stores a word in the record at 0x4292D8 but
             // reads its low byte for the group at 0x428488.
             mission = boost::shared_ptr<Mission::Mission>(new Mission::EnemyMission(
                 id, index, static_cast<EnemyGroup>(record->field_0x4), record->field_0x8, 0));
             break;
-        case MISSION_KIND_TIMER:
+        case Mission::Kind::Timer:
             mission = boost::shared_ptr<Mission::Mission>(
                 new Mission::TimerMission(id, index, record->field_0x8));
             break;
-        case MISSION_KIND_TIMER_GOAL:
+        case Mission::Kind::TimerGoal:
             mission = boost::shared_ptr<Mission::Mission>(
                 new Mission::TimerGoalMission(id, index, record->field_0x8));
             break;
-        case MISSION_KIND_TIMER_COUNT:
+        case Mission::Kind::TimerCount:
             mission = boost::shared_ptr<Mission::Mission>(
                 new Mission::TimerCountMission(id, index, record->field_0x8, record->field_0xC));
             break;
-        case MISSION_KIND_RING:
+        case Mission::Kind::Ring:
             mission = boost::shared_ptr<Mission::Mission>(
                 new Mission::RingMission(id, index, record->field_0x8, 0));
             break;

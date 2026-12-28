@@ -112,7 +112,7 @@ struct CurrentStage {
     /* 0x19 */ bool goalTouched;
     /* The type of the mission that GoalAction found completed. The .CEN reader's Update takes its
      * goal position from the current record of TGameDefaultParam while isBoss is clear. */
-    /* 0x1C */ MissionType clearedMission;
+    /* 0x1C */ Mission::Type::Id clearedMission;
     /* Play is stopped (see IsStopped). */
     /* 0x20 */ bool isPlayStopped;
     /* Chaos Control is in use (Player::Behavior::ChaosControl). */

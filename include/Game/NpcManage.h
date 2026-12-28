@@ -40,7 +40,7 @@ class NpcManager : public Sonicteam::System::Singleton<NpcManager> {
 
     /* Returns the character of the NPC of this mission if the NPC has met the player, 0 if there is
      * none. */
-    int GetMetCharacter(MissionType type);
+    int GetMetCharacter(Mission::Type::Id type);
     /* Returns the character of the NPC that accompanies the player on the selected mission, 0 if
      * there is none. */
     int GetActiveCharacter();
@@ -49,7 +49,7 @@ class NpcManager : public Sonicteam::System::Singleton<NpcManager> {
     boost::weak_ptr<CharInfo> GetNpc(int character);
     /* Shows the NPCs of a mission if they have met the player, and hides the others. The mission
      * manager calls it when it selects another mission. */
-    void ShowNpcs(MissionType type);
+    void ShowNpcs(Mission::Type::Id type);
 
     /* The SAVEPOINT gadget calls Save, and ContinueAction the other two, as it does with the
      * functions of SetManager: first FinishForContinue, which takes the NPCs off the list that are

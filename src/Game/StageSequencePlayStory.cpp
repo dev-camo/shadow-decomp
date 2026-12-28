@@ -204,34 +204,34 @@ bool Phase::Impl::AdvanceStage(StageBase::EndMode::Id endMode) {
     Stage::Id nextStage;
     switch (endMode) {
     case StageBase::EndMode::Dark:
-        nextStage = record->missions[MISSION_DARK].nextStage;
+        nextStage = record->missions[Mission::Type::Dark].nextStage;
         break;
     case StageBase::EndMode::Normal:
-        nextStage = record->missions[MISSION_NORMAL].nextStage;
+        nextStage = record->missions[Mission::Type::Normal].nextStage;
         break;
     case StageBase::EndMode::Hero:
-        nextStage = record->missions[MISSION_HERO].nextStage;
+        nextStage = record->missions[Mission::Type::Hero].nextStage;
         break;
     case StageBase::EndMode::Clear:
         if (g_stageSequenceArgs.m_storyStart != StageSequenceArgs::STORY_LAST) {
-            MissionType mission;
+            Mission::Type::Id mission;
             switch (save->field_0x0.field_0x30.progress.lastEndMode) {
             case StageBase::EndMode::Dark:
-                mission = MISSION_DARK;
+                mission = Mission::Type::Dark;
                 break;
             case StageBase::EndMode::Normal:
-                mission = MISSION_NORMAL;
+                mission = Mission::Type::Normal;
                 break;
             case StageBase::EndMode::Hero:
-                mission = MISSION_HERO;
+                mission = Mission::Type::Hero;
                 break;
             default:
-                mission = MISSION_NORMAL;
+                mission = Mission::Type::Normal;
                 break;
             }
             nextStage = record->missions[mission].nextStage;
         } else {
-            nextStage = record->missions[MISSION_HERO].nextStage;
+            nextStage = record->missions[Mission::Type::Hero].nextStage;
         }
         break;
     }

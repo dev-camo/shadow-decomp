@@ -58,7 +58,7 @@ SetSuperComputer::SetSuperComputer(Task *parent, SetAdapter *owner) : Gadget(par
             AttackCallback(boost::bind(&SetSuperComputer::OnDamage, this, _1));
     }
 
-    m_missionTarget = GiMissionTarget::Create(MISSION_DARK, 0);
+    m_missionTarget = GiMissionTarget::Create(Mission::Type::Dark, 0);
     m_missionTarget->SetVisible(true);
     m_target = fn_801E72DC(0x800);
     UpdateModelMatrix();
@@ -119,7 +119,7 @@ void SetSuperComputer::UpdateBody(float dt) {
         /* The inner scope releases the mission before the calls below. */
         {
             boost::shared_ptr<Mission::Mission> mission =
-                fn_800740E4(MissionManager::Instance(), MISSION_DARK).lock();
+                fn_800740E4(MissionManager::Instance(), Mission::Type::Dark).lock();
 
             if (mission.get() != 0) {
                 mission->AddCount(1, 0);

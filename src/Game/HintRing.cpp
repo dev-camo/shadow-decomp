@@ -231,17 +231,17 @@ void HintRing::SetHintRing::OnCollision(ColliDetectArgs &args) {
                         m_params.messageId, m_params.branchId, 1, 0);
                 } else {
                     switch (MissionManager::Instance()->m_selected) {
-                    case MISSION_NORMAL:
+                    case Mission::Type::Normal:
                         m_messageId = UnkManager_80109D64::Instance()->EntryMessage(
                             m_params.messageId, 1, 1, 0);
                         break;
 
-                    case MISSION_HERO:
+                    case Mission::Type::Hero:
                         m_messageId = UnkManager_80109D64::Instance()->EntryMessage(
                             m_params.messageId, 2, 1, 0);
                         break;
 
-                    case MISSION_DARK:
+                    case Mission::Type::Dark:
                         m_messageId = UnkManager_80109D64::Instance()->EntryMessage(
                             m_params.messageId, 0, 1, 0);
                         break;

@@ -61,11 +61,12 @@ boost::shared_ptr<Npc> NpcEggMonitor::Create() {
 }
 
 /* In the stage 402 the NPC belongs to the hero mission instead of the dark one. */
-NpcEggMonitor::NpcEggMonitor() : Npc(CATEGORY_NPC, CHARACTER_EGG_MONITOR, s_name, MISSION_DARK) {
+NpcEggMonitor::NpcEggMonitor()
+    : Npc(CATEGORY_NPC, CHARACTER_EGG_MONITOR, s_name, Mission::Type::Dark) {
     SetRadius(s_radius);
     SetCenterHeight(s_centerHeight);
     if (g_gameState.currentStage.stageNumber == 402) {
-        SetMissionType(MISSION_HERO);
+        SetMissionType(Mission::Type::Hero);
     }
 }
 
