@@ -18,7 +18,7 @@
 #include "Game/AudioManager.h"
 #include "Game/DrawUtility.h"
 #include "Game/PalSel.h"
-#include "Game/fn_803560C8.h"
+#include "Game/PadButtonSet.h"
 #include "boost/shared_ptr.hpp"
 #include "rw/rt2d.h"
 #include "rw/rwcore.h"
@@ -319,7 +319,7 @@ void SaveMessageState::UpdateInput() {
     const SaveMessageEntry *entry = &s_entries[m_currentId];
     m_result = ANSWER_NONE;
     if (entry->optionCount > 0) {
-        if (IsButtonSetTriggered(1, m_pad)) {
+        if (IsButtonSetPressed(BUTTON_SET_DECIDE, m_pad)) {
             m_result = entry->results[m_selected];
             AudioManager::Instance()->Play(0xE003, 0, NULL);
         } else if (entry->optionLayout != 0 && entry->optionCount > 1) {
@@ -352,7 +352,7 @@ void SaveMessageState::UpdateInput() {
             AudioManager::Instance()->Play(0xE004, 0, NULL);
         }
     } else if (entry->answerMode == 2) {
-        if (IsButtonSetTriggered(0, m_pad)) {
+        if (IsButtonSetPressed(BUTTON_SET_START, m_pad)) {
             m_result = entry->results[0];
             AudioManager::Instance()->Play(0xE003, 0, NULL);
         }

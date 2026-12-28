@@ -3,18 +3,21 @@
 #include "Game/MenuInput.h"
 #include "Game/Singleton.h"
 #include "Game/SaveMessageManager.h"
-#include "Game/fn_803560C8.h"
+#include "Game/PadButtonSet.h"
 #include <dolphin/types.h>
 
 using Sonicteam::System::CreateStatic;
 using Sonicteam::System::Singleton;
 
-/* The set each caller's button value selects (each entry equals its index). */
-static const int s_sets[10] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9};
+/* The set of each MenuButton. */
+static const ButtonSet s_sets[10] = {
+    BUTTON_SET_START, BUTTON_SET_DECIDE, BUTTON_SET_CANCEL, BUTTON_SET_UP, BUTTON_SET_DOWN,
+    BUTTON_SET_LEFT,  BUTTON_SET_RIGHT,  BUTTON_SET_SELECT, BUTTON_SET_R,  BUTTON_SET_L,
+};
 
 bool IsMenuButtonPressed(MenuButton button, u32 pad) {
     if (Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()->IsHidden()) {
-        return IsButtonSetTriggered(s_sets[button], pad);
+        return IsButtonSetPressed(s_sets[button], pad);
     }
     return false;
 }
@@ -27,7 +30,7 @@ bool IsMenuButtonRepeated(MenuButton button, u32 pad) {
 }
 
 int GetLastDecidePad() {
-    return GetLastButtonSet1Pad();
+    return GetLastDecideButtonPad();
 }
 
 bool UsesJapaneseButtons() {

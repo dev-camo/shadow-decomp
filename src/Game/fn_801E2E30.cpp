@@ -16,7 +16,7 @@
 #include "Game/UnkObject_800BB74C.h"
 #include "Game/AudioManager.h"
 #include "Game/LandManager.h"
-#include "Game/fn_803560C8.h"
+#include "Game/PadButtonSet.h"
 #include "Game/KeyboardManager.h"
 #include "Game/MessageManager.h"
 #include "Game/TaskManager.h"
@@ -126,7 +126,7 @@ void TPauseManager::Update(float dt) {
         break;
     }
     case PAUSE_STATE_CLOSING:
-        if (!IsButtonSetHeld(1, field_0x50)) {
+        if (!IsButtonSetHeld(BUTTON_SET_DECIDE, field_0x50)) {
             fn_801E2EDC();
             m_status.state = PAUSE_STATE_READY;
             StageActionManager::Instance()->ChangeEntry(StageAction::Play, true);
@@ -358,9 +358,9 @@ int TPauseManager::fn_801E3404() {
             g_gameState.buildSettings.rom < ROM_E3_MEDIA) {
             return 2;
         }
-    } else if (IsButtonSetTriggered(0, pad)) {
+    } else if (IsButtonSetPressed(BUTTON_SET_START, pad)) {
         return fn_801E333C();
-    } else if (IsButtonSetTriggered(1, pad)) {
+    } else if (IsButtonSetPressed(BUTTON_SET_DECIDE, pad)) {
         if (m_status.selections.field_0x0[1] == 0) {
             if (g_gameState.currentStage.isBoss ||
                 (StageInfoTable::Instance()->FindRecord(-1)->flags & StageInfo::FLAG_LAST_STORY) !=

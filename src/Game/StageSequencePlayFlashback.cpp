@@ -9,7 +9,7 @@
 #include "Game/StageInfoTable.h"
 #include "Game/UnkObject_800BB74C.h"
 #include "Game/AudioManager.h"
-#include "Game/fn_803560C8.h"
+#include "Game/PadButtonSet.h"
 #include "boost/shared_ptr.hpp"
 #include "Game/StageMovie.h"
 #include "Game/StageSequenceManager.h"
@@ -47,7 +47,7 @@ Phase::Impl::~Impl() {
 bool Phase::Impl::Update() {
     if (m_stage.get() != 0 && m_stage->Update() == StageBase::EndMode::Running) {
         if (GetFadeState() == FadeManager::STATE_CLEAR && !m_isCancelling &&
-            IsButtonSetTriggered(2, 4)) {
+            IsButtonSetPressed(BUTTON_SET_CANCEL, 4)) {
             AudioManager::Instance()->Play(0xE004, 0, 0);
             m_stage->RequestExit();
             m_isCancelling = true;

@@ -14,7 +14,7 @@
 #include "Game/UnkManager_80117578.h"
 #include "Game/TCsdSystem.h"
 #include "Game/AudioManager.h"
-#include "Game/fn_803560C8.h"
+#include "Game/PadButtonSet.h"
 #include <cstdio>
 #include <dolphin/types.h>
 
@@ -578,7 +578,7 @@ void ResultTask::Update(float dt) {
         break;
     case STATE_WAIT:
         m_timer -= dt;
-        if (m_timer <= 0.0f || IsButtonSetTriggered(1, 4)) {
+        if (m_timer <= 0.0f || IsButtonSetPressed(BUTTON_SET_DECIDE, 4)) {
             m_state = STATE_DONE;
         }
         if (m_rankVoiceTimer < 0.0f) {

@@ -24,7 +24,7 @@
 #include "Game/AudioManager.h"
 #include "Game/SetControl.h"
 #include "Game/ResourceRequest.h"
-#include "Game/fn_803560C8.h"
+#include "Game/PadButtonSet.h"
 #include "Game/SetManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
@@ -322,14 +322,14 @@ void SavePointSelectImpl::Update(float dt) {
     }
 }
 
-/* Reads the buttons: A on another save point confirms it, A on the current one or B cancels, and
- * the left and right buttons (sets 5 and 6 of IsButtonSetTriggered; meaning inferred) move the
- * selection over the enabled entries. Once confirmed or cancelled (or once saving is blocked),
- * every icon plays its closing motion and the screen goes to STATE_CLOSING. */
+/* Reads the buttons: BUTTON_SET_DECIDE on another save point confirms it, BUTTON_SET_DECIDE on the
+ * current one or BUTTON_SET_CANCEL cancels, and left and right move the selection over the enabled
+ * entries. Once confirmed or cancelled (or once saving is blocked), every icon plays its closing
+ * motion and the screen goes to STATE_CLOSING. */
 void SavePointSelectImpl::UpdateInput(float dt) {
     int previous = m_selection;
 
-    if (IsButtonSetTriggered(1, 4)) {
+    if (IsButtonSetPressed(BUTTON_SET_DECIDE, 4)) {
         if (m_entries[m_selection].m_id == m_currentSavePoint) {
             m_flags.Set(FLAG_CANCEL_PENDING);
             AudioManager::Instance()->Play(0xE004, 0, 0);
@@ -337,13 +337,13 @@ void SavePointSelectImpl::UpdateInput(float dt) {
             m_flags.Set(FLAG_CONFIRM_PENDING);
             AudioManager::Instance()->Play(0xE003, 0, 0);
         }
-    } else if (IsButtonSetTriggered(2, 4)) {
+    } else if (IsButtonSetPressed(BUTTON_SET_CANCEL, 4)) {
         m_flags.Set(FLAG_CANCEL_PENDING);
         AudioManager::Instance()->Play(0xE004, 0, 0);
-    } else if (IsButtonSetTriggered(6, 4)) {
+    } else if (IsButtonSetPressed(BUTTON_SET_RIGHT, 4)) {
         m_selection++;
         SkipDisabled(1);
-    } else if (IsButtonSetTriggered(5, 4)) {
+    } else if (IsButtonSetPressed(BUTTON_SET_LEFT, 4)) {
         m_selection--;
         SkipDisabled(-1);
     }
