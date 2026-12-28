@@ -17,59 +17,76 @@ class UnkObject_80051734 {
     UnkObject_80051734();
     ~UnkObject_80051734();
 
-    /* Returns element index of m_states (name inferred; TStageKeyNoInput::Update queries
-     * element 4 through an inline accessor that evaluates UnkObjectSingleton_80051734::Instance()
-     * before loading 0.0f). */
-    const Sonicteam::System::Peripheral::PadState &GetElement(int index) const {
-        return m_states[index];
+    /* Whether a pad's buttons are all down, are all up, or all went down in this update (names
+     * inferred). For IsHeld and IsPressed it is also enough when all the directions of the control
+     * pad among them (0x3C0) are, or all those of the stick (0x3C0000): asking for a direction of
+     * both is asking for either. pad must be 0 to 5 (unchecked).
+     *
+     * The North American Xbox release has IsPressed as a function of its own (0x59F70), which that
+     * of SaveMessageState::UpdateInput (0x2A5EC9 and 0x2A5F15) and that of TestPadMaskRepeat
+     * (0x2A75A8) call. The GameCube releases expand it in every use.
+     *
+     * Matching workaround: IsHeld and IsNotHeld are inferred inline members, of which no copy is
+     * known. IsButtonSetHeld shows IsHeld: it makes the bool result of the same three tests (USA
+     * (GUPE8P) 0x803560FC to 0x80356158) and then branches on it. IsNotHeld is inferred by analogy
+     * from the two camera modes that read notHeld; writing the test out there gives the same code.
+     * In all three words a test of a single button compares the masked word with the button instead
+     * of with zero, as a function for any buttons does. Revisit when a release with copies turns
+     * up. */
+    bool IsHeld(unsigned int pad, unsigned int buttons) const {
+        if ((m_states[pad].held & buttons) == buttons) {
+            return true;
+        }
+        unsigned int directionButtons = buttons & 0x3C0;
+        if (directionButtons != 0 && (m_states[pad].held & directionButtons) == directionButtons) {
+            return true;
+        }
+        unsigned int stickDirections = buttons & 0x3C0000;
+        if (stickDirections != 0 && (m_states[pad].held & stickDirections) == stickDirections) {
+            return true;
+        }
+        return false;
+    }
+    bool IsNotHeld(unsigned int pad, unsigned int buttons) const {
+        return (m_states[pad].notHeld & buttons) == buttons;
+    }
+    bool IsPressed(unsigned int pad, unsigned int buttons) const {
+        if ((m_states[pad].pressed & buttons) == buttons) {
+            return true;
+        }
+        unsigned int directionButtons = buttons & 0x3C0;
+        if (directionButtons != 0 &&
+            (m_states[pad].pressed & directionButtons) == directionButtons) {
+            return true;
+        }
+        unsigned int stickDirections = buttons & 0x3C0000;
+        if (stickDirections != 0 && (m_states[pad].pressed & stickDirections) == stickDirections) {
+            return true;
+        }
+        return false;
     }
 
-    /* The held and the newly pressed buttons of a state and the two values of its first stick. pad
-     * must be 0 to 5 (unchecked).
-     * Matching workaround: four inferred inline members (names inferred), of which no copy is
-     * known. Where the original reads only one of the values, it adds the state's offset to the
-     * object and loads at a fixed offset (USA (GUPE8P) 0x801BD82C and 0x801BD858 in
-     * Vehicle::TVehicleCarMove::fn_801BD800, 0x802E5498 and 0x802E54E0 in
-     * SaveMessageState::UpdateInput), as for the result of a function for this one value. The plain
-     * forms load with an index in a register instead. In the car's two functions that read the pad,
-     * 45 words differ when they read m_states themselves, and 26 with a reference to the state,
-     * as GetElement returns it, or a pointer. Revisit when a release with copies turns up. */
-    unsigned int GetHeldButtons(unsigned int pad) const {
-        return m_states[pad].held;
-    }
-    unsigned int GetPressedButtons(unsigned int pad) const {
-        return m_states[pad].pressed;
-    }
+    /* The two sticks of a pad, x to the right and y down (names inferred). pad must be 0 to 5
+     * (unchecked).
+     * Matching workaround: inferred inline members, of which no copy is known. The car's reads of
+     * the first stick show them (Vehicle::TVehicleCarMove::fn_801BD800, USA (GUPE8P) 0x801BD82C):
+     * they add the state's offset to the object and load at a fixed offset, as for the result of a
+     * function for this one value. Read from m_states itself the values are loaded with an index in
+     * a register, and 22 words of the car's two functions differ; with a reference to the state or
+     * to the stick 14 do. The camera modes of the two editors load the factor before the value
+     * (0x801C5B00, 0x801C5EE4), again as with these functions. Those of the second stick are
+     * inferred by analogy. Revisit when a release with copies turns up. */
     float GetStickX(unsigned int pad) const {
         return m_states[pad].stick.x;
     }
     float GetStickY(unsigned int pad) const {
         return m_states[pad].stick.y;
     }
-
-    /* Whether all buttons of mask are newly pressed on the pad (m_states[pad].pressed), or all
-     * of its bits in 0x3C0 or in 0x3C0000 (name inferred). In the North American Xbox release it
-     * is a function of its own (0x59F70), which that of SaveMessageState::UpdateInput calls
-     * (0x2A5EC9 and 0x2A5F15). Here every use has it expanded: the bool result shows at USA
-     * (GUPE8P) 0x802E5384 and 0x802E5438 in SaveMessageState::UpdateInput, and in
-     * IsButtonSetTriggered (0x80356298, 0x80356318) and TestPadMaskRepeat (0x8034985C to
-     * 0x803498B8; the Xbox release calls 0x59F70 out of line from 0x2A75A8). IsButtonSetHeld
-     * (0x803560FC to 0x80356158) applies the same mask logic in place against the held word
-     * m_states[pad].held at offset 0x0 instead of pressed. */
-    bool TestPadMask(u32 pad, u32 mask) const {
-        u32 padState = m_states[pad].pressed;
-        if ((mask & padState) == mask) {
-            return true;
-        }
-        u32 low = mask & 0x3C0;
-        if (low != 0 && (low & padState) == low) {
-            return true;
-        }
-        u32 high = mask & 0x3C0000;
-        if (high != 0 && (high & padState) == high) {
-            return true;
-        }
-        return false;
+    float GetSubstickX(unsigned int pad) const {
+        return m_states[pad].substick.x;
+    }
+    float GetSubstickY(unsigned int pad) const {
+        return m_states[pad].substick.y;
     }
 
     /* Selects the pad copied to state 4 (m_userPads[0]; name inferred). Only the USA release
@@ -91,11 +108,11 @@ class UnkObject_80051734 {
     /* Updates the states from the pads every frame (Game/GamePeripheralTask.cpp; name inferred;
      * member form confirmed by the North American Xbox release at 0x2A7700). */
     void Update();
-    /* Returns false when mask is 0; otherwise whether TestPadMask(pad, mask) passes, or whether
-     * one of mask's buttons in s_heldMasks has been held for delay + 1 frames plus a multiple of
-     * interval. Pads 4 and 5 read the state that m_userPads selects (pad 4 only when that index
-     * is below 2); other pads above 1 test both pads (Game/GamePeripheralTask.cpp; name inferred;
-     * member form confirmed by the North American Xbox release at 0x2A7560). */
+    /* Returns false when mask is 0; otherwise whether IsPressed(pad, mask), or whether one of
+     * mask's buttons in s_heldMasks has been held for delay + 1 frames plus a multiple of interval.
+     * Pads 4 and 5 read the state that m_userPads selects (pad 4 only when that index is below 2);
+     * other pads above 1 test both pads (Game/GamePeripheralTask.cpp; name inferred; member form
+     * confirmed by the North American Xbox release at 0x2A7560). */
     bool TestPadMaskRepeat(unsigned int pad, unsigned int mask, int delay, int interval) const;
 
     /* For each of the two pads, the number of frames each button of s_heldMasks has been held

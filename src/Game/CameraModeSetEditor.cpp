@@ -11,7 +11,6 @@
 #include <cmath>
 
 using PJSCamera::CameraModeSetEditor;
-using Sonicteam::System::Peripheral::PadState;
 using SonicteamUSA::System::Camera::CameraMode;
 using SonicteamUSA::System::Camera::CameraModeParam;
 using SonicteamUSA::System::Camera::CameraRequest;
@@ -34,20 +33,14 @@ CameraModeSetEditor::~CameraModeSetEditor() {}
  *   set, adds -10 times stick.y to the look point's y.
  * It then stores the look point in the mode, and as the eye the look point plus (0, 0, field_0xBC)
  * rotated about the x axis by field_0xAC.x and about the y axis by field_0xAC.y. The look point's z
- * is updated before its x, as in the original (stores at 0x801C5E88 and 0x801C5E8C).
- * Matching workaround: after the last two bit tests stick.y is read through a local reference to
- * the element. Read straight from fn_80051734's result, as the first test's body reads stick.x and
- * stick.y, it is loaded before the constant that multiplies it, while the original loads the
- * constant first (0x801C5EE4, 0x801C5F10); a local pointer to the object gives the original's order
- * too (measured). How the original source held the value is not known. Revisit when the original
- * form of these reads is found. */
+ * is updated before its x, as in the original (stores at 0x801C5E88 and 0x801C5E8C). */
 void CameraModeSetEditor::OnUpdate(CameraRequest *, float) {
     Vector3 look(m_view.m_look);
 
-    if ((UnkObjectSingleton_80051734::Instance()->m_states[0].notHeld & 0x10) == 0x10 &&
-        (UnkObjectSingleton_80051734::Instance()->m_states[0].notHeld & 0x8) == 0x8) {
-        float moveX = UnkObjectSingleton_80051734::Instance()->m_states[0].stick.x;
-        float moveZ = UnkObjectSingleton_80051734::Instance()->m_states[0].stick.y;
+    if (UnkObjectSingleton_80051734::Instance()->IsNotHeld(0, 0x10) &&
+        UnkObjectSingleton_80051734::Instance()->IsNotHeld(0, 0x8)) {
+        float moveX = UnkObjectSingleton_80051734::Instance()->GetStickX(0);
+        float moveZ = UnkObjectSingleton_80051734::Instance()->GetStickY(0);
         Vector3 move(moveX, 0.0f, moveZ);
         RwCamera *camera = CameraScreenManager::Instance()->m_camera;
 
@@ -62,21 +55,17 @@ void CameraModeSetEditor::OnUpdate(CameraRequest *, float) {
         look.x += move.x * field_0xB8;
     }
 
-    float turnY = UnkObjectSingleton_80051734::Instance()->m_states[0].substick.x;
-    float turnX = UnkObjectSingleton_80051734::Instance()->m_states[0].substick.y;
+    float turnY = UnkObjectSingleton_80051734::Instance()->GetSubstickX(0);
+    float turnX = UnkObjectSingleton_80051734::Instance()->GetSubstickY(0);
 
     field_0xAC.y += DegreesToRadians(turnY);
     field_0xAC.x += DegreesToRadians(turnX);
 
-    if ((UnkObjectSingleton_80051734::Instance()->m_states[0].held & 0x10) == 0x10) {
-        const PadState &element = UnkObjectSingleton_80051734::Instance()->m_states[0];
-
-        field_0xBC += 2.0f * element.stick.y;
+    if (UnkObjectSingleton_80051734::Instance()->IsHeld(0, 0x10)) {
+        field_0xBC += 2.0f * UnkObjectSingleton_80051734::Instance()->GetStickY(0);
     }
-    if ((UnkObjectSingleton_80051734::Instance()->m_states[0].held & 0x8) == 0x8) {
-        const PadState &element = UnkObjectSingleton_80051734::Instance()->m_states[0];
-
-        look.y += -10.0f * element.stick.y;
+    if (UnkObjectSingleton_80051734::Instance()->IsHeld(0, 0x8)) {
+        look.y += -10.0f * UnkObjectSingleton_80051734::Instance()->GetStickY(0);
     }
 
     Vector3 offset(0.0f, 0.0f, field_0xBC);

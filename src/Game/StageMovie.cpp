@@ -120,8 +120,7 @@ StageBase::EndMode::Id StageMovie::Update() {
 
     case STATE_PLAYING:
         if (lbl_805EE0B0 != 0) {
-            if ((!m_unskippable &&
-                 (UnkObjectSingleton_80051734::Instance()->m_states[4].pressed & 0x400) == 0x400) ||
+            if ((!m_unskippable && UnkObjectSingleton_80051734::Instance()->IsPressed(4, 0x400)) ||
                 m_forceStop) {
                 GetMovieManager()->Finish();
             }

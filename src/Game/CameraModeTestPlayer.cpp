@@ -40,8 +40,8 @@ void CameraModeTestPlayer::OnUpdate(CameraRequest *, float) {
     if (character) {
         Vector3 eye(m_view.m_eye);
         Vector3 target(character->m_position);
-        float turnY = UnkObjectSingleton_80051734::Instance()->m_states[0].substick.x;
-        float turnX = UnkObjectSingleton_80051734::Instance()->m_states[0].substick.y;
+        float turnY = UnkObjectSingleton_80051734::Instance()->GetSubstickX(0);
+        float turnX = UnkObjectSingleton_80051734::Instance()->GetSubstickY(0);
         Vector3 offset(eye - target);
         Angle3 angles;
 

@@ -9,7 +9,6 @@
 #include <cmath>
 
 using PJSCamera::CameraModeSetCamEdit;
-using Sonicteam::System::Peripheral::PadState;
 using SonicteamUSA::System::Camera::CameraMode;
 using SonicteamUSA::System::Camera::CameraModeParam;
 using SonicteamUSA::System::Camera::CameraRequest;
@@ -50,21 +49,15 @@ void CameraModeSetCamEdit::OnSwitchOff(CameraRequest *) {}
  * plus (0, 0, field_0xBC) rotated about the x axis by field_0xAC.x and about the y axis by
  * field_0xAC.y. Otherwise it stores the distance from the look point to the eye in field_0xBC and
  * the pitch and yaw of that direction, normalised by Vector3::Normalize (GetAngleXY), in
- * field_0xAC.x and field_0xAC.y, and stores only the moved look point in the mode.
- * Matching workaround: in the third and fourth tests' bodies element.stick.y is read through a
- * local reference to the element: read straight from fn_80051734's result it is loaded before
- * field_0xB8, while the original loads field_0xB8 first (0x801C5B00, 0x801C5B40; measured). How the
- * original source held the value is not known. Revisit when the original form of these reads is
- * found. */
+ * field_0xAC.x and field_0xAC.y, and stores only the moved look point in the mode. */
 void CameraModeSetCamEdit::fn_801C593C() {
     Vector3 look(m_view.m_look);
 
-    if (field_0xC0 != 0 &&
-        (UnkObjectSingleton_80051734::Instance()->m_states[0].notHeld & 0x10) == 0x10 &&
-        (UnkObjectSingleton_80051734::Instance()->m_states[0].notHeld & 0x8) == 0x8 &&
-        (UnkObjectSingleton_80051734::Instance()->m_states[0].notHeld & 0x8000) == 0x8000) {
-        float moveX = UnkObjectSingleton_80051734::Instance()->m_states[0].stick.x;
-        float moveZ = UnkObjectSingleton_80051734::Instance()->m_states[0].stick.y;
+    if (field_0xC0 != 0 && UnkObjectSingleton_80051734::Instance()->IsNotHeld(0, 0x10) &&
+        UnkObjectSingleton_80051734::Instance()->IsNotHeld(0, 0x8) &&
+        UnkObjectSingleton_80051734::Instance()->IsNotHeld(0, 0x8000)) {
+        float moveX = UnkObjectSingleton_80051734::Instance()->GetStickX(0);
+        float moveZ = UnkObjectSingleton_80051734::Instance()->GetStickY(0);
         Vector3 move(moveX, 0.0f, moveZ);
         Vector3 view = m_view.GetDirection();
 
@@ -75,28 +68,23 @@ void CameraModeSetCamEdit::fn_801C593C() {
     }
 
     if (field_0xC4 != 0 && field_0xC8 != 0 &&
-        (UnkObjectSingleton_80051734::Instance()->m_states[0].notHeld & 0x10) == 0x10 &&
-        (UnkObjectSingleton_80051734::Instance()->m_states[0].notHeld & 0x8) == 0x8 &&
-        (UnkObjectSingleton_80051734::Instance()->m_states[0].notHeld & 0x8000) == 0x8000) {
-        float turnY = UnkObjectSingleton_80051734::Instance()->m_states[0].substick.x;
-        float turnX = UnkObjectSingleton_80051734::Instance()->m_states[0].substick.y;
+        UnkObjectSingleton_80051734::Instance()->IsNotHeld(0, 0x10) &&
+        UnkObjectSingleton_80051734::Instance()->IsNotHeld(0, 0x8) &&
+        UnkObjectSingleton_80051734::Instance()->IsNotHeld(0, 0x8000)) {
+        float turnY = UnkObjectSingleton_80051734::Instance()->GetSubstickX(0);
+        float turnX = UnkObjectSingleton_80051734::Instance()->GetSubstickY(0);
 
         field_0xAC.y += DegreesToRadians(turnY);
         field_0xAC.x += DegreesToRadians(turnX);
     }
 
     if (field_0xC4 != 0 && field_0xCC != 0 &&
-        (UnkObjectSingleton_80051734::Instance()->m_states[0].held & 0x10) == 0x10) {
-        const PadState &element = UnkObjectSingleton_80051734::Instance()->m_states[0];
-
-        field_0xBC += 0.4f * (field_0xB8 * element.stick.y);
+        UnkObjectSingleton_80051734::Instance()->IsHeld(0, 0x10)) {
+        field_0xBC += 0.4f * (field_0xB8 * UnkObjectSingleton_80051734::Instance()->GetStickY(0));
     }
 
-    if (field_0xC0 != 0 &&
-        (UnkObjectSingleton_80051734::Instance()->m_states[0].held & 0x8) == 0x8) {
-        const PadState &element = UnkObjectSingleton_80051734::Instance()->m_states[0];
-
-        look.y += -field_0xB8 * element.stick.y;
+    if (field_0xC0 != 0 && UnkObjectSingleton_80051734::Instance()->IsHeld(0, 0x8)) {
+        look.y += -field_0xB8 * UnkObjectSingleton_80051734::Instance()->GetStickY(0);
     }
 
     if (field_0xC4 != 0) {
@@ -132,26 +120,25 @@ void CameraModeSetCamEdit::fn_801C593C() {
 void CameraModeSetCamEdit::fn_801C562C() {
     Vector3 look(m_view.m_look);
     int orbit = 0;
-    float moveX = UnkObjectSingleton_80051734::Instance()->m_states[0].stick.x;
-    float moveZ = UnkObjectSingleton_80051734::Instance()->m_states[0].stick.y;
-    float turnY = UnkObjectSingleton_80051734::Instance()->m_states[0].substick.x;
-    float turnX = UnkObjectSingleton_80051734::Instance()->m_states[0].substick.y;
+    float moveX = UnkObjectSingleton_80051734::Instance()->GetStickX(0);
+    float moveZ = UnkObjectSingleton_80051734::Instance()->GetStickY(0);
+    float turnY = UnkObjectSingleton_80051734::Instance()->GetSubstickX(0);
+    float turnX = UnkObjectSingleton_80051734::Instance()->GetSubstickY(0);
     Vector2 turn(turnY, turnX);
 
-    if (turn.Length() > 0.25f ||
-        (UnkObjectSingleton_80051734::Instance()->m_states[0].held & 0x10) == 0x10) {
+    if (turn.Length() > 0.25f || UnkObjectSingleton_80051734::Instance()->IsHeld(0, 0x10)) {
         orbit = 1;
     }
 
     if (orbit) {
-        if ((UnkObjectSingleton_80051734::Instance()->m_states[0].notHeld & 0x10) == 0x10 &&
-            (UnkObjectSingleton_80051734::Instance()->m_states[0].notHeld & 0x8) == 0x8 &&
-            (UnkObjectSingleton_80051734::Instance()->m_states[0].notHeld & 0x8000) == 0x8000) {
+        if (UnkObjectSingleton_80051734::Instance()->IsNotHeld(0, 0x10) &&
+            UnkObjectSingleton_80051734::Instance()->IsNotHeld(0, 0x8) &&
+            UnkObjectSingleton_80051734::Instance()->IsNotHeld(0, 0x8000)) {
             field_0xAC.y += DegreesToRadians(turnY);
             field_0xAC.x += DegreesToRadians(turnX);
         }
 
-        if ((UnkObjectSingleton_80051734::Instance()->m_states[0].held & 0x10) == 0x10) {
+        if (UnkObjectSingleton_80051734::Instance()->IsHeld(0, 0x10)) {
             field_0xBC += 0.4f * (moveZ * field_0xB8);
         }
 
@@ -164,9 +151,9 @@ void CameraModeSetCamEdit::fn_801C562C() {
 
         m_view.SetPoints(eye, look);
     } else {
-        if ((UnkObjectSingleton_80051734::Instance()->m_states[0].notHeld & 0x10) == 0x10 &&
-            (UnkObjectSingleton_80051734::Instance()->m_states[0].notHeld & 0x8) == 0x8 &&
-            (UnkObjectSingleton_80051734::Instance()->m_states[0].notHeld & 0x8000) == 0x8000) {
+        if (UnkObjectSingleton_80051734::Instance()->IsNotHeld(0, 0x10) &&
+            UnkObjectSingleton_80051734::Instance()->IsNotHeld(0, 0x8) &&
+            UnkObjectSingleton_80051734::Instance()->IsNotHeld(0, 0x8000)) {
             Vector3 move(moveX, 0.0f, moveZ);
             Vector3 view = m_view.GetDirection();
 
@@ -176,7 +163,7 @@ void CameraModeSetCamEdit::fn_801C562C() {
             look.x += move.x * field_0xB8;
         }
 
-        if ((UnkObjectSingleton_80051734::Instance()->m_states[0].held & 0x8) == 0x8) {
+        if (UnkObjectSingleton_80051734::Instance()->IsHeld(0, 0x8)) {
             look.y += moveZ * -field_0xB8;
         }
 

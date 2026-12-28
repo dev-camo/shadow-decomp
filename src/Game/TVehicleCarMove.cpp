@@ -673,7 +673,7 @@ void TVehicleCarMove::fn_801BD800(float dt) {
     body->field_0x54.field_0x0 =
         InterDivPosF(stickX, body->field_0x54.field_0x0, lbl_805E859C, 1.0f);
 
-    if ((UnkObjectSingleton_80051734::Instance()->GetHeldButtons(field_0x260) & 1) == 1) {
+    if (UnkObjectSingleton_80051734::Instance()->IsHeld(field_0x260, 0x1)) {
         body->field_0x54.field_0x6 = 1;
         body->field_0x54.field_0xC =
             InterDivPosF(1.0f, body->field_0x54.field_0xC, lbl_805E85A0, 1.0f);
@@ -683,7 +683,7 @@ void TVehicleCarMove::fn_801BD800(float dt) {
             InterDivPosF(0.0f, body->field_0x54.field_0xC, lbl_805E85A4, 1.0f);
     }
 
-    if ((UnkObjectSingleton_80051734::Instance()->GetPressedButtons(field_0x260) & 1) == 1) {
+    if (UnkObjectSingleton_80051734::Instance()->IsPressed(field_0x260, 0x1)) {
         body->field_0x54.field_0x4 = 1;
         if (field_0x2A8.field_0xD != 0) {
             field_0x2A8.field_0xD = 0;
@@ -692,7 +692,7 @@ void TVehicleCarMove::fn_801BD800(float dt) {
         body->field_0x54.field_0x4 = 0;
     }
 
-    if ((UnkObjectSingleton_80051734::Instance()->GetHeldButtons(field_0x260) & 8) == 8) {
+    if (UnkObjectSingleton_80051734::Instance()->IsHeld(field_0x260, 0x8)) {
         body->field_0x54.field_0x8 = 1;
         body->field_0x54.field_0x14 =
             InterDivPosF(1.0f, body->field_0x54.field_0x14, lbl_805E85A8, 1.0f);
@@ -715,7 +715,7 @@ void TVehicleCarMove::fn_801BD800(float dt) {
             InterDivPosF(0.0f, body->field_0x54.field_0x10, lbl_805E85B4, 1.0f);
     }
 
-    if ((UnkObjectSingleton_80051734::Instance()->GetPressedButtons(field_0x260) & 8) == 8 &&
+    if (UnkObjectSingleton_80051734::Instance()->IsPressed(field_0x260, 0x8) &&
         std::fabs(body->field_0x34) < lbl_805E858C) {
         body->field_0x54.field_0x5 = 1;
     } else {

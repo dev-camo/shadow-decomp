@@ -141,7 +141,7 @@ static char s_songFileName[0x20];
 
 void TPjsEventActionManager::Update(float) {
     if (GetFadeState() == FadeManager::STATE_CLEAR &&
-        (UnkObjectSingleton_80051734::Instance()->GetElement(4).pressed & 0x400) == 0x400 &&
+        UnkObjectSingleton_80051734::Instance()->IsPressed(4, 0x400) &&
         !EventControl::Instance()->m_isFirstTime && g_gameState.sequence.canSkipEvent) {
         m_isSkipRequested = true;
     }

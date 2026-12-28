@@ -47,38 +47,6 @@ class phaseImpl {
 };
 CHECK_SIZEOF(phaseImpl, 0x320);
 
-namespace {
-
-/* Matching workaround: duplicated mask checks in IsPadUp and IsPadDown reproduce the original
- * two-branch bne / bool-materialization sequence in phaseImpl::Update (USA 0x80330378..0x803303A4
- * and 0x803303D0..0x803303FC; likely two input flag constants that map to the same bit on GC).
- * Simplifying to a single test removes both second branches and shrinks Update from 0x1C4 bytes.
- * Passing bits as a parameter keeps both helpers inlineable now that
- * UnkObjectSingleton_80051734::Instance() is an inline template function (at this unit's inline
- * level, a helper whose body calls Instance() is no longer expanded).
- * Revisit if the original pad input flag constants or helper are recovered. */
-inline bool IsPadUp(u32 bits) {
-    if ((bits & 0x40) == 0x40) {
-        return true;
-    }
-    if ((bits & 0x40) == 0x40) {
-        return true;
-    }
-    return false;
-}
-
-inline bool IsPadDown(u32 bits) {
-    if ((bits & 0x80) == 0x80) {
-        return true;
-    }
-    if ((bits & 0x80) == 0x80) {
-        return true;
-    }
-    return false;
-}
-
-} // namespace
-
 phaseImpl::phaseImpl() : m_isFinished(false), m_state(STATE_MENU) {
     CollectMovieFiles();
     m_layer = CreateRender(RenderLevelManager::Instance()->GetLevel(RenderLevel_Gindows));
@@ -96,18 +64,17 @@ bool phaseImpl::Update() {
 
     switch (m_state) {
     case STATE_MENU:
-        if (IsPadUp(UnkObjectSingleton_80051734::Instance()->m_states[0].pressed)) {
+        if (UnkObjectSingleton_80051734::Instance()->IsPressed(0, 0x40)) {
             m_selectedIndex--;
             if (m_selectedIndex < 0) {
                 m_selectedIndex = 0;
             }
-        } else if (IsPadDown(UnkObjectSingleton_80051734::Instance()->m_states[0].pressed)) {
+        } else if (UnkObjectSingleton_80051734::Instance()->IsPressed(0, 0x80)) {
             m_selectedIndex++;
             if (m_selectedIndex >= m_movieCount) {
                 m_selectedIndex = m_movieCount - 1;
             }
-        } else if ((UnkObjectSingleton_80051734::Instance()->m_states[0].pressed & 0x400) ==
-                   0x400) {
+        } else if (UnkObjectSingleton_80051734::Instance()->IsPressed(0, 0x400)) {
             m_stage = boost::shared_ptr<StageBase::Base>(
                 new StageMovie(m_movieNames[m_selectedIndex].c_str()));
             m_state = STATE_PLAYING;

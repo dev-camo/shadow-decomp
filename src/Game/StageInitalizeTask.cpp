@@ -171,12 +171,12 @@ void TStageKeyNoInput::Update(float dt) {
         return;
     }
     if (m_delayFrames == 0) {
-        if ((UnkObjectSingleton_80051734::Instance()->GetElement(4).held & 1) != 1 &&
-            (UnkObjectSingleton_80051734::Instance()->GetElement(4).held & 2) != 2 &&
-            (UnkObjectSingleton_80051734::Instance()->GetElement(4).held & 8) != 8 &&
-            (UnkObjectSingleton_80051734::Instance()->GetElement(4).held & 0x10) != 0x10 &&
-            0.0f == UnkObjectSingleton_80051734::Instance()->GetElement(4).stick.x &&
-            0.0f == UnkObjectSingleton_80051734::Instance()->GetElement(4).stick.y) {
+        if (!UnkObjectSingleton_80051734::Instance()->IsHeld(4, 0x1) &&
+            !UnkObjectSingleton_80051734::Instance()->IsHeld(4, 0x2) &&
+            !UnkObjectSingleton_80051734::Instance()->IsHeld(4, 0x8) &&
+            !UnkObjectSingleton_80051734::Instance()->IsHeld(4, 0x10) &&
+            0.0f == UnkObjectSingleton_80051734::Instance()->GetStickX(4) &&
+            0.0f == UnkObjectSingleton_80051734::Instance()->GetStickY(4)) {
             m_elapsed += dt;
             if (m_elapsed >= m_timeout) {
                 StageActionManager *manager = StageActionManager::Instance();
