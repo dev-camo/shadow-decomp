@@ -133,7 +133,7 @@ Cream::Cream(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_touched
     if (!m_data->m_flags.Test(0)) {
         m_state = 0;
         m_model->RequestMotion(0, 2);
-        m_object2 = GiMissionTarget::Create(MISSION_HERO, 0);
+        m_object2 = GiMissionTarget::Create(Mission::Type::Hero, 0);
         m_object2->SetFarDistance(s_object2FarDistance);
         m_object2->SetVisible(true);
     } else {
@@ -171,7 +171,7 @@ void Cream::UpdateBody(float dt) {
 
                     {
                         boost::shared_ptr<Mission::Mission> mission =
-                            fn_800740E4(MissionManager::Instance(), MISSION_HERO).lock();
+                            fn_800740E4(MissionManager::Instance(), Mission::Type::Hero).lock();
 
                         if (mission.get() != 0) {
                             mission->AddCount(1, 0);

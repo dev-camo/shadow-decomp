@@ -57,7 +57,7 @@ boost::shared_ptr<Npc> NpcOmega::Create() {
     return npc;
 }
 
-NpcOmega::NpcOmega() : Npc(CATEGORY_NPC, CHARACTER_OMEGA, s_name, MISSION_HERO) {
+NpcOmega::NpcOmega() : Npc(CATEGORY_NPC, CHARACTER_OMEGA, s_name, Mission::Type::Hero) {
     SetRadius(s_radius);
     SetCenterHeight(s_radius);
 }

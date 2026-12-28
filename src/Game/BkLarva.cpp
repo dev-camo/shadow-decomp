@@ -108,8 +108,8 @@ BkLarva::BkLarva(BkLarvaGenerator *generator, int index) : Task(generator), m_ge
     m_charInfo->fn_8019FD64(CharCommandHandler(boost::bind(&BkLarva::fn_8018A6D0, this, _1)));
     m_target = fn_801E7128(boost::weak_ptr<CharInfo>(m_charInfo), 0x20C80);
     m_target->SetFlags(1);
-    if (GetEnemyMissionMask() & (1 << MISSION_HERO)) {
-        m_missionTarget = GiMissionTarget::Create(MISSION_HERO, 0);
+    if (GetEnemyMissionMask() & (1 << Mission::Type::Hero)) {
+        m_missionTarget = GiMissionTarget::Create(Mission::Type::Hero, 0);
         if (m_missionTarget) {
             m_missionTarget->SetVisible(true);
         }

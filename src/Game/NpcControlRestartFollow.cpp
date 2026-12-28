@@ -130,7 +130,7 @@ void NpcRestartFollow::Update(float) {
             Cancel();
             return;
         }
-        MissionType selected = MissionManager::Instance()->m_selected;
+        Mission::Type::Id selected = MissionManager::Instance()->m_selected;
         if (selected != m_npc->GetMissionType()) {
             Cancel();
             return;

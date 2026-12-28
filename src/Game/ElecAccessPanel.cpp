@@ -76,7 +76,7 @@ ElecAccessPanel::ElecAccessPanel(Task *parent, SetAdapter *owner) : Gadget(paren
 
     m_model = new GadgetModelInfo(RESOURCE_STAGE_GADGET, "ACCESS.BIN");
     m_model->CreateModel(0, 0);
-    m_missionTarget = GiMissionTarget::Create(MISSION_HERO, 0);
+    m_missionTarget = GiMissionTarget::Create(Mission::Type::Hero, 0);
     m_missionTarget->SetFarDistance(1200.0f);
     m_missionTarget->SetVisible(true);
     m_model->EnableMaterialSetting("mat"); /* applies the "mat" entry; the result is unused */
@@ -128,14 +128,14 @@ void ElecAccessPanel::UpdateBody(float dt) {
              * first compiles to different code). */
             if (g_gameState.sequence.isHardMode) {
                 boost::shared_ptr<Mission::Mission> mission =
-                    fn_800740E4(MissionManager::Instance(), MISSION_NORMAL).lock();
+                    fn_800740E4(MissionManager::Instance(), Mission::Type::Normal).lock();
 
                 if (mission.get() != 0) {
                     mission->AddCount(1, 0);
                 }
             } else {
                 boost::shared_ptr<Mission::Mission> mission =
-                    fn_800740E4(MissionManager::Instance(), MISSION_HERO).lock();
+                    fn_800740E4(MissionManager::Instance(), Mission::Type::Hero).lock();
 
                 if (mission.get() != 0) {
                     mission->AddCount(1, 0);

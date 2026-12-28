@@ -482,8 +482,8 @@ void Phase::phaseImpl::UpdateExtraStage(Stage::Id stage, int stageNumber, int sl
         const UnkRecord_801E5684 &saved =
             UnkObject_800BB74C::Instance()->field_0x0.field_0x30.field_0x78[stage];
         m_tours.GetTour(s_tourNames[0])->fn_8003CBEC()->GetNode(s_rankNodes[2])->SetHidden(0);
-        if (saved.field_0x4[MISSION_NORMAL].field_0x0) {
-            switch (saved.field_0x4[MISSION_NORMAL].rank) {
+        if (saved.field_0x4[Mission::Type::Normal].field_0x0) {
+            switch (saved.field_0x4[Mission::Type::Normal].rank) {
             case RANK_A:
                 m_tours.GetTour(s_tourNames[0])
                     ->fn_8003CBEC()
@@ -560,8 +560,8 @@ void Phase::phaseImpl::UpdateExpertStage(Stage::Id stage, int stageNumber, bool 
         const UnkRecord_801E5684 &saved =
             UnkObject_800BB74C::Instance()->field_0x0.field_0x30.field_0x78[stage];
         m_tours.GetTour(s_tourNames[0])->fn_8003CBEC()->GetNode(s_rankNodes[2])->SetHidden(0);
-        if (saved.field_0x4[MISSION_NORMAL].field_0x0) {
-            switch (saved.field_0x4[MISSION_NORMAL].rank) {
+        if (saved.field_0x4[Mission::Type::Normal].field_0x0) {
+            switch (saved.field_0x4[Mission::Type::Normal].rank) {
             case RANK_A:
                 m_tours.GetTour(s_tourNames[0])
                     ->fn_8003CBEC()
@@ -636,12 +636,15 @@ void Phase::phaseImpl::UpdateStoryStage(Stage::Id stage, int stageNumber, bool s
     UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
     const StageInfo *record = StageInfoTable::Instance()->GetRecord(stage);
     if (save != NULL &&
-        (record->missions[MISSION_DARK].missionId == -1 ||
-         save->field_0x0.field_0x30.field_0x78[stage].field_0x4[MISSION_DARK].rank == RANK_A) &&
-        (record->missions[MISSION_NORMAL].missionId == -1 ||
-         save->field_0x0.field_0x30.field_0x78[stage].field_0x4[MISSION_NORMAL].rank == RANK_A) &&
-        (record->missions[MISSION_HERO].missionId == -1 ||
-         save->field_0x0.field_0x30.field_0x78[stage].field_0x4[MISSION_HERO].rank == RANK_A)) {
+        (record->missions[Mission::Type::Dark].missionId == -1 ||
+         save->field_0x0.field_0x30.field_0x78[stage].field_0x4[Mission::Type::Dark].rank ==
+             RANK_A) &&
+        (record->missions[Mission::Type::Normal].missionId == -1 ||
+         save->field_0x0.field_0x30.field_0x78[stage].field_0x4[Mission::Type::Normal].rank ==
+             RANK_A) &&
+        (record->missions[Mission::Type::Hero].missionId == -1 ||
+         save->field_0x0.field_0x30.field_0x78[stage].field_0x4[Mission::Type::Hero].rank ==
+             RANK_A)) {
         star->SetHidden(0);
     } else {
         star->SetHidden(1);
@@ -948,19 +951,20 @@ void Phase::phaseImpl::DrawInfoPanel() {
         Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()->Draw(
             layout.items[3][0].text, 1, layout.items[3][0].x, layout.items[3][0].y * scale, false);
         Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()->Draw(
-            0x16AB + record.field_0x4[MISSION_NORMAL].rank, 1, layout.items[1][1].x,
+            0x16AB + record.field_0x4[Mission::Type::Normal].rank, 1, layout.items[1][1].x,
             layout.items[1][1].y * scale, false);
         Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()->Draw(
             0x16B0, 1, layout.items[2][1].x, layout.items[2][1].y * scale, false);
         char time[0x20];
-        if (record.field_0x4[MISSION_NORMAL].field_0x8.m_minutes == 99 &&
-            record.field_0x4[MISSION_NORMAL].field_0x8.m_seconds == 59 &&
-            record.field_0x4[MISSION_NORMAL].field_0x8.m_centiseconds == 98) {
+        if (record.field_0x4[Mission::Type::Normal].field_0x8.m_minutes == 99 &&
+            record.field_0x4[Mission::Type::Normal].field_0x8.m_seconds == 59 &&
+            record.field_0x4[Mission::Type::Normal].field_0x8.m_centiseconds == 98) {
             sprintf(time, "99:59:99");
         } else {
-            sprintf(time, "%02d:%02d:%02d", record.field_0x4[MISSION_NORMAL].field_0x8.m_minutes,
-                    record.field_0x4[MISSION_NORMAL].field_0x8.m_seconds,
-                    record.field_0x4[MISSION_NORMAL].field_0x8.m_centiseconds);
+            sprintf(time, "%02d:%02d:%02d",
+                    record.field_0x4[Mission::Type::Normal].field_0x8.m_minutes,
+                    record.field_0x4[Mission::Type::Normal].field_0x8.m_seconds,
+                    record.field_0x4[Mission::Type::Normal].field_0x8.m_centiseconds);
         }
         Singleton<AdvDigitFontLoader, CreateStatic<AdvDigitFontLoader> >::Instance()
             ->m_font->fn_800BC7BC(time, 0, layout.items[3][1].x,

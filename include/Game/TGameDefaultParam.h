@@ -27,7 +27,7 @@ struct UnkStart_801E1A68 {
 };
 CHECK_SIZEOF(UnkStart_801E1A68, 0x28);
 
-/* One of the three 0x1C-byte elements at 0x50 of UnkRecord_801E1A24, one for each MissionType
+/* One of the three 0x1C-byte elements at 0x50 of UnkRecord_801E1A24, one for each Mission::Type
  * (placeholder name). The RANK_H, RANK_N and RANK_D keys fill field_0x0, the scores that
  * ResultTask's ShowRank compares the total with, and the GOALEVENTPOS_H, _N and _D keys the
  * position, which the .CEN reader copies. */
@@ -43,7 +43,7 @@ CHECK_SIZEOF(UnkPoint_800CBAA4, 0x1C);
  * name (StageInfo::name). The .CEN reader takes the current stage's record. */
 struct UnkRecord_801E1A24 {
     /* 0x00 */ UnkStart_801E1A68 starts[2];
-    /* The reader takes the element of the cleared mission or MISSION_NORMAL's. */
+    /* The reader takes the element of the cleared mission or Mission::Type::Normal's. */
     /* 0x50 */ UnkPoint_800CBAA4 field_0x50[3];
     /* MIPMAPK: a tenth of the value read; Reset sets it to g_defaultMipmapK. */
     /* 0xA4 */ float field_0xA4;

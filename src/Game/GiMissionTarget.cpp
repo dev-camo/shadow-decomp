@@ -86,10 +86,10 @@ GiMissionTargetImpl::GiMissionTargetImpl(int mission, int upsideDown) {
     source = 0;
 #endif
     switch (mission) {
-    case MISSION_HERO:
+    case Mission::Type::Hero:
         source = s_models[1];
         break;
-    case MISSION_DARK:
+    case Mission::Type::Dark:
         source = s_models[0];
         break;
     }
@@ -199,7 +199,7 @@ GiMissionTargetImpl *GiMissionTarget::GetImpl() const {
 }
 
 boost::shared_ptr<GiMissionTarget> GiMissionTarget::Create(int mission, int upsideDown) {
-    if (mission == MISSION_HERO || mission == MISSION_DARK) {
+    if (mission == Mission::Type::Hero || mission == Mission::Type::Dark) {
         boost::shared_ptr<GiMissionTarget> target(new GiMissionTarget(mission, upsideDown));
 
         return target;
@@ -213,9 +213,9 @@ static const char *s_modelFiles[2] = {"common/mtargetr.dff", "common/mtargetb.df
 
 void GiMissionTarget::LoadModel(int mission) {
     int index;
-    if (mission == MISSION_DARK) {
+    if (mission == Mission::Type::Dark) {
         index = 0;
-    } else if (mission == MISSION_HERO) {
+    } else if (mission == Mission::Type::Hero) {
         index = 1;
     } else {
         return;

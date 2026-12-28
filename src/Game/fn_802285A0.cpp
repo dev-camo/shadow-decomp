@@ -15,26 +15,31 @@ static const char *s_characterNames[20] = {
 };
 
 const CharacterRecord g_characterTable[20] = {
-    {-1, 0.0f, 0, 1, 1, 0, 0.0f, 0.0f, 0.0f, 35, 36, 255, 255, 255},              /* --- */
-    {MISSION_HERO, 1.0f, 1, 1, 1, 0, 0.0f, 0.0f, 0.0f, 537, 538, 0, 90, 170},     /* Sonic */
-    {MISSION_HERO, 0.9f, 0, 1, 1, 0, 0.0f, 0.0f, 0.0f, 531, 532, 255, 166, 25},   /* Tails */
-    {MISSION_HERO, 1.0f, 0, 1, 1, 0, 0.0f, 0.0f, 0.0f, 533, 534, 237, 25, 58},    /* Knuckles */
-    {MISSION_HERO, 0.6f, 0, 1, 1, 0, 0.0f, 0.0f, 0.0f, 535, 536, 244, 154, 193},  /* Amy */
-    {MISSION_HERO, 0.9f, 0, 1, 1, 0, 0.0f, 0.0f, 0.0f, 541, 542, 241, 114, 172},  /* Rouge */
-    {MISSION_HERO, 0.8f, 0, 1, 1, 0, 0.0f, 0.0f, 0.0f, 543, 544, 192, 0, 0},      /* Omega */
-    {MISSION_HERO, 0.8f, 0, 1, 1, 0, 0.0f, 0.0f, 0.0f, 545, 546, 0, 128, 0},      /* Vector */
-    {MISSION_HERO, 1.0f, 0, 1, 1, 0, 0.0f, 0.0f, 0.0f, 547, 548, 0, 128, 128},    /* Espio */
-    {MISSION_HERO, 0.4f, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f, 35, 36, 255, 255, 255},    /* Maria */
-    {MISSION_HERO, 0.0f, 0, 0, 0, 0, 25.0f, 10.0f, 15.0f, 35, 36, 255, 255, 255}, /* Charmy */
-    {MISSION_DARK, 0.0f, 0, 0, 0, 0, 50.0f, 10.0f, 80.0f, 35, 36, 255, 255, 255}, /* EggMonitor */
-    {MISSION_DARK, 0.0f, 0, 0, 0, 0, 50.0f, 10.0f, 80.0f, 35, 36, 255, 255, 255}, /* DoomsEye */
-    {MISSION_HERO, 1.0f, 1, 1, 1, 0, 0.0f, 0.0f, 0.0f, 537, 538, 0, 90, 170},     /* BossSonic */
-    {MISSION_HERO, 1.0f, 1, 1, 1, 0, 0.0f, 0.0f, 0.0f, 35, 36, 127, 64, 0},       /* Shadow */
-    {MISSION_HERO, 1.0f, 1, 1, 1, 0, 0.0f, 0.0f, 0.0f, 35, 36, 127, 64, 0},       /* 2PYellow */
-    {MISSION_HERO, 1.0f, 1, 1, 1, 0, 0.0f, 0.0f, 0.0f, 35, 36, 127, 64, 0},       /* 2PGunPink */
-    {MISSION_HERO, 1.0f, 1, 1, 1, 0, 0.0f, 0.0f, 0.0f, 35, 36, 127, 64, 0},       /* 2PGunBlue */
-    {MISSION_HERO, 1.0f, 1, 1, 1, 0, 0.0f, 0.0f, 0.0f, 35, 36, 127, 64, 0}, /* 2PCannonOrange */
-    {MISSION_HERO, 1.0f, 1, 1, 1, 0, 0.0f, 0.0f, 0.0f, 35, 36, 127, 64, 0}, /* 2PCannonGreen */
+    {-1, 0.0f, 0, 1, 1, 0, 0.0f, 0.0f, 0.0f, 35, 36, 255, 255, 255},                   /* --- */
+    {Mission::Type::Hero, 1.0f, 1, 1, 1, 0, 0.0f, 0.0f, 0.0f, 537, 538, 0, 90, 170},   /* Sonic */
+    {Mission::Type::Hero, 0.9f, 0, 1, 1, 0, 0.0f, 0.0f, 0.0f, 531, 532, 255, 166, 25}, /* Tails */
+    {Mission::Type::Hero, 1.0f, 0, 1, 1, 0, 0.0f, 0.0f, 0.0f, 533, 534, 237, 25, 58}, /* Knuckles */
+    {Mission::Type::Hero, 0.6f, 0, 1, 1, 0, 0.0f, 0.0f, 0.0f, 535, 536, 244, 154, 193}, /* Amy */
+    {Mission::Type::Hero, 0.9f, 0, 1, 1, 0, 0.0f, 0.0f, 0.0f, 541, 542, 241, 114, 172}, /* Rouge */
+    {Mission::Type::Hero, 0.8f, 0, 1, 1, 0, 0.0f, 0.0f, 0.0f, 543, 544, 192, 0, 0},     /* Omega */
+    {Mission::Type::Hero, 0.8f, 0, 1, 1, 0, 0.0f, 0.0f, 0.0f, 545, 546, 0, 128, 0},     /* Vector */
+    {Mission::Type::Hero, 1.0f, 0, 1, 1, 0, 0.0f, 0.0f, 0.0f, 547, 548, 0, 128, 128},   /* Espio */
+    {Mission::Type::Hero, 0.4f, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f, 35, 36, 255, 255, 255},   /* Maria */
+    {Mission::Type::Hero, 0.0f, 0, 0, 0, 0, 25.0f, 10.0f, 15.0f, 35, 36, 255, 255,
+     255}, /* Charmy */
+    {Mission::Type::Dark, 0.0f, 0, 0, 0, 0, 50.0f, 10.0f, 80.0f, 35, 36, 255, 255,
+     255}, /* EggMonitor */
+    {Mission::Type::Dark, 0.0f, 0, 0, 0, 0, 50.0f, 10.0f, 80.0f, 35, 36, 255, 255,
+     255},                                                                           /* DoomsEye */
+    {Mission::Type::Hero, 1.0f, 1, 1, 1, 0, 0.0f, 0.0f, 0.0f, 537, 538, 0, 90, 170}, /* BossSonic */
+    {Mission::Type::Hero, 1.0f, 1, 1, 1, 0, 0.0f, 0.0f, 0.0f, 35, 36, 127, 64, 0},   /* Shadow */
+    {Mission::Type::Hero, 1.0f, 1, 1, 1, 0, 0.0f, 0.0f, 0.0f, 35, 36, 127, 64, 0},   /* 2PYellow */
+    {Mission::Type::Hero, 1.0f, 1, 1, 1, 0, 0.0f, 0.0f, 0.0f, 35, 36, 127, 64, 0},   /* 2PGunPink */
+    {Mission::Type::Hero, 1.0f, 1, 1, 1, 0, 0.0f, 0.0f, 0.0f, 35, 36, 127, 64, 0},   /* 2PGunBlue */
+    {Mission::Type::Hero, 1.0f, 1, 1, 1, 0, 0.0f, 0.0f, 0.0f, 35, 36, 127, 64,
+     0}, /* 2PCannonOrange */
+    {Mission::Type::Hero, 1.0f, 1, 1, 1, 0, 0.0f, 0.0f, 0.0f, 35, 36, 127, 64,
+     0}, /* 2PCannonGreen */
 };
 
 const char *GetCharacterName(int kind) {
@@ -47,7 +52,7 @@ int GetCharacterMission(int character) {
     /* The EggMonitor belongs to the hero mission while g_gameState.currentStage.stageNumber is 402,
      * the value NpcEggMonitor's constructor also tests (meaning unknown). */
     if (character == CHARACTER_EGG_MONITOR && g_gameState.currentStage.stageNumber == 402) {
-        mission = MISSION_HERO;
+        mission = Mission::Type::Hero;
     }
     return mission;
 }

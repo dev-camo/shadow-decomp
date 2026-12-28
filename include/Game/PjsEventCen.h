@@ -44,7 +44,7 @@ class UnkCenFile_80329514 {
      * - When s_eventId is 950, 970, 972, 974, 976 or 978: the record's member at 0xB4.
      * - Otherwise, when the running stage action is StageAction::Goal or StageAction::Result2P: the
      *   record's member at 0xA8 when g_gameState.sequence.isHardMode is set; else the position of a
-     *   mission in the record's field_0x50: MISSION_NORMAL's while isTwoPlayer or isBoss of
+     *   mission in the record's field_0x50: Mission::Type::Normal's while isTwoPlayer or isBoss of
      *   g_gameState.currentStage is set, otherwise that of its clearedMission.
      * - Otherwise: position s_sceneId of the points of the event script that UnkManager_80170D8C
      *   has loaded, or their first position when s_sceneId is negative. Without a script

@@ -21,7 +21,7 @@ void RingMission::fn_8016AA98() {
 }
 
 int RingMission::fn_8016AF38() {
-    return MISSION_KIND_RING;
+    return Kind::Ring;
 }
 
 } // namespace Mission

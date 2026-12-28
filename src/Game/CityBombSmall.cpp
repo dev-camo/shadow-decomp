@@ -83,7 +83,7 @@ CityBombSmall::CityBombSmall(Task *parent, SetAdapter *owner)
 
     m_target = fn_801E7128(m_charInfo, 0xA480);
     if (g_gameState.currentStage.stage == Stage::City2) {
-        m_missionTarget = GiMissionTarget::Create(MISSION_HERO, 0);
+        m_missionTarget = GiMissionTarget::Create(Mission::Type::Hero, 0);
         m_missionTarget->SetFarDistance(s_object2FarDistance);
         m_missionTarget->SetVisible(true);
     }
@@ -259,7 +259,7 @@ void CityBombSmall::OnCommand(CharCommand &command) {
 
             {
                 boost::shared_ptr<Mission::Mission> mission =
-                    fn_800740E4(MissionManager::Instance(), MISSION_HERO).lock();
+                    fn_800740E4(MissionManager::Instance(), Mission::Type::Hero).lock();
 
                 if (mission.get() != 0) {
                     mission->AddCount(1, 0);

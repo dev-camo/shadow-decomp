@@ -65,7 +65,7 @@ ElecCoreProgram::ElecCoreProgram(Task *parent, SetAdapter *owner) : Gadget(paren
     m_charInfo =
         CreateGadgetCharInfo(CharInfo::ID_SPRING, CharInfo::CATEGORY_GADGET, "ElecCoreProgram");
 
-    m_missionTarget = GiMissionTarget::Create(MISSION_DARK, 0);
+    m_missionTarget = GiMissionTarget::Create(Mission::Type::Dark, 0);
     m_missionTarget->SetFarDistance(1200.0f);
     m_missionTarget->SetVisible(true);
 
@@ -125,7 +125,7 @@ void ElecCoreProgram::UpdateBody(float dt) {
     case STATE_BREAKING:
         if (m_time >= 1.0f) {
             boost::shared_ptr<Mission::Mission> mission =
-                fn_800740E4(MissionManager::Instance(), MISSION_DARK).lock();
+                fn_800740E4(MissionManager::Instance(), Mission::Type::Dark).lock();
 
             if (mission.get() != 0 && !mission->Field0xCEquals(1)) {
                 mission->SetField0x14(1);

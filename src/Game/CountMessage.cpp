@@ -53,7 +53,7 @@ void CountMessageManage::Update(int count) {
         if (m_nextCount > count) {
             return;
         }
-        MissionType selected = MissionManager::Instance()->m_selected;
+        Type::Id selected = MissionManager::Instance()->m_selected;
         // The copy of the message is destroyed before the message is removed from the list.
         {
             CountMessagePtr message = m_messages.back();

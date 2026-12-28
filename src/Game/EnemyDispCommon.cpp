@@ -68,12 +68,12 @@ void EnemyDispCommon::fn_8019B3A0() {
         field_0x24->SetEnabled(false);
     }
     if (m_enemy->m_parameter->GetGroup() == ENEMY_GROUP_GUN) {
-        if (GetEnemyMissionMask() & (1 << MISSION_DARK)) {
-            field_0x2C = GiMissionTarget::Create(MISSION_DARK, 0);
+        if (GetEnemyMissionMask() & (1 << Mission::Type::Dark)) {
+            field_0x2C = GiMissionTarget::Create(Mission::Type::Dark, 0);
         }
     } else if (m_enemy->m_parameter->GetGroup() == ENEMY_GROUP_BK) {
-        if (GetEnemyMissionMask() & (1 << MISSION_HERO)) {
-            field_0x2C = GiMissionTarget::Create(MISSION_HERO, 0);
+        if (GetEnemyMissionMask() & (1 << Mission::Type::Hero)) {
+            field_0x2C = GiMissionTarget::Create(Mission::Type::Hero, 0);
         }
     }
     if (field_0x2C) {

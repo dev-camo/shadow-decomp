@@ -57,7 +57,7 @@ boost::shared_ptr<Npc> NpcSonic::Create() {
     return npc;
 }
 
-NpcSonic::NpcSonic() : Npc(CATEGORY_NPC, CHARACTER_SONIC, s_name, MISSION_HERO) {
+NpcSonic::NpcSonic() : Npc(CATEGORY_NPC, CHARACTER_SONIC, s_name, Mission::Type::Hero) {
     SetRadius(s_radius);
     SetCenterHeight(s_radius);
 }

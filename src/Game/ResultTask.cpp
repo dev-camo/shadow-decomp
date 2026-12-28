@@ -745,10 +745,10 @@ bool ResultTask::RevealNext(float dt) {
  * g_gameState.currentStage.stage, which is not checked) that the total reaches, or 4 when it
  * reaches none. It sets the "rank_alphabet" node's pattern, plays "RankOpen" and stores the rank in
  * g_gameState.currentStage.rank. While currentStage.isBoss is set (GoalAction then creates type 3,
- * whose only line is the time), the total must be at most MISSION_NORMAL's threshold; otherwise it
- * must be at least the threshold of the type's mission. It sets state 7 and returns when the "Rank"
- * scene has no "rank_alphabet" node. kind is left unset for type 3 while isBoss is clear, so type 3
- * must reach it with isBoss set. */
+ * whose only line is the time), the total must be at most Mission::Type::Normal's threshold;
+ * otherwise it must be at least the threshold of the type's mission. It sets state 7 and returns
+ * when the "Rank" scene has no "rank_alphabet" node. kind is left unset for type 3 while isBoss is
+ * clear, so type 3 must reach it with isBoss set. */
 void ResultTask::ShowRank() {
     RCPtr<CNode> node = m_rank.fn_8003CBEC()->GetNode("rank_alphabet");
     if (node == RCPtr<CNode>(0)) {
@@ -757,10 +757,10 @@ void ResultTask::ShowRank() {
     }
 
     int rank;
-    MissionType kind;
+    Mission::Type::Id kind;
     for (rank = 0; rank < 4; rank++) {
         if (g_gameState.currentStage.isBoss) {
-            kind = MISSION_NORMAL;
+            kind = Mission::Type::Normal;
             if (g_gameState.currentStage.score <= TGameDefaultParam::Instance()
                                                       ->field_0x10[g_gameState.currentStage.stage]
                                                       .field_0x50[kind]
@@ -770,13 +770,13 @@ void ResultTask::ShowRank() {
         } else {
             switch (m_type) {
             case 1:
-                kind = MISSION_DARK;
+                kind = Mission::Type::Dark;
                 break;
             case 0:
-                kind = MISSION_HERO;
+                kind = Mission::Type::Hero;
                 break;
             case 2:
-                kind = MISSION_NORMAL;
+                kind = Mission::Type::Normal;
                 break;
             }
             if (g_gameState.currentStage.score >= TGameDefaultParam::Instance()

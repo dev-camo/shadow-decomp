@@ -12,7 +12,7 @@ int GetRemainingEnemyCount(int id) {
     boost::shared_ptr<Mission::Mission> mission =
         fn_800740E4(MissionManager::Instance(), id).lock();
 
-    if (mission.get() != 0 && mission->fn_8016AF38() == MISSION_KIND_ENEMY) {
+    if (mission.get() != 0 && mission->fn_8016AF38() == Mission::Kind::Enemy) {
         return mission->fn_8016B238() - mission->fn_8016B240(0);
     }
     return -1;
@@ -25,7 +25,7 @@ int GetEnemyMissionMask() {
     for (int i = 0; i < 3; i++) {
         boost::shared_ptr<Mission::Mission> mission = fn_800740E4(manager, i).lock();
 
-        if (mission.get() != 0 && mission->fn_8016AF38() == MISSION_KIND_ENEMY) {
+        if (mission.get() != 0 && mission->fn_8016AF38() == Mission::Kind::Enemy) {
             mask |= 1 << i;
         }
     }

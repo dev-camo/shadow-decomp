@@ -32,9 +32,9 @@ void CallMessageEnemyDeadByPlayer(const boost::shared_ptr<Player::Npc::Npc> &npc
 /* Unless the weak pointer has expired: requests message 441 when RandomFloat's random value is at
  * most chance, otherwise one of the row's four wait-talking ids chosen by RandomInt(4). */
 void CallMessageWaitTalkingNpc(const boost::weak_ptr<Player::PlayerBase> &player, float chance);
-/* As CallMessageWaitTalkingNpc without a player: the branch is fn_801FAAC4(MISSION_NORMAL), and the
- * random index comes from RandomInt(2) instead of RandomInt(4) when g_gameState.currentStage.isBoss
- * is set. */
+/* As CallMessageWaitTalkingNpc without a player: the branch is fn_801FAAC4(Mission::Type::Normal),
+ * and the random index comes from RandomInt(2) instead of RandomInt(4) when
+ * g_gameState.currentStage.isBoss is set. */
 void CallMessageWaitTalking(float chance);
 /* Unless the weak pointer has expired: requests the row's show-NPC id (called from ShowCommand). */
 void CallMessageShowNpc(const boost::weak_ptr<Player::PlayerBase> &player);

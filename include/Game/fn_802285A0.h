@@ -10,7 +10,7 @@
  * read it; the names of the members are inferred from them. In the PS2 release (SLUS-21261), the
  * records keep the same 0x2C-byte layout with a 4-byte mission word. */
 struct CharacterRecord {
-    /* The MissionType of the mission that the character belongs to, or -1. */
+    /* The Mission::Type of the mission that the character belongs to, or -1. */
     /* 0x00 */ s32 mission;
     /* The largest acceleration on the ground is 15000 times this (Player::Behavior::Ground). */
     /* 0x04 */ float accelScale;
@@ -45,7 +45,7 @@ extern const CharacterRecord g_characterTable[20];
  * American Xbox release, both are free cdecl functions (0x91B60 and 0x91B30, where the name lookup
  * asserts kind < 20). The SET_CHARACTOR gadget uses them with its "Characotr" parameter. */
 
-/* Returns the character's mission from the table, except that it returns MISSION_HERO for
+/* Returns the character's mission from the table, except that it returns Mission::Type::Hero for
  * CHARACTER_EGG_MONITOR while g_gameState.currentStage.stageNumber is 402. The gadget looks the
  * mission up with the result (fn_800740E4). */
 int GetCharacterMission(int character);

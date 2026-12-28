@@ -327,11 +327,11 @@ void Executer::UpdateWaitTalking(float dt) {
 
     m_waitTalkingTime -= dt;
     if (m_waitTalkingTime <= 0.0f) {
-        MissionType selected = MissionManager::Instance()->m_selected;
+        Mission::Type::Id selected = MissionManager::Instance()->m_selected;
         boost::shared_ptr<CharInfo> receiver(m_player);
         switch (selected) {
-        case MISSION_DARK:
-        case MISSION_HERO:
+        case Mission::Type::Dark:
+        case Mission::Type::Hero:
             if (!(RandomInt(0x7FFF) & 0x100)) {
                 NpcManager *manager = NpcManager::Instance();
                 boost::weak_ptr<CharInfo> character =

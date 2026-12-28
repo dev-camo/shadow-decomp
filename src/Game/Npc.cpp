@@ -44,7 +44,7 @@ class NpcImpl {
         FLAG_SAVED = 4
     };
 
-    NpcImpl(MissionType type);
+    NpcImpl(Mission::Type::Id type);
     ~NpcImpl();
 
     /* Returns whether the NPC self can meet player now: the player is within the contact range, the
@@ -53,7 +53,7 @@ class NpcImpl {
                  const boost::weak_ptr<CharInfo> &player);
 
     /* 0x00 */ BitSet32 m_flags;
-    /* 0x04 */ MissionType m_missionType;
+    /* 0x04 */ Mission::Type::Id m_missionType;
     /* 0x08 */ float m_disappearRatio;
     /* 0x0C */ float m_maxDistance;
     /* 0x10 */ float m_contactRange;
@@ -63,7 +63,7 @@ class NpcImpl {
 };
 CHECK_SIZEOF(NpcImpl, 0x24);
 
-NpcImpl::NpcImpl(MissionType type) : m_flags(), m_missionType(type), m_followTarget() {
+NpcImpl::NpcImpl(Mission::Type::Id type) : m_flags(), m_missionType(type), m_followTarget() {
     m_disappearRatio = 1.0f;
     m_maxDistance = 400.0f;
     m_contactRange = 100.0f;
@@ -92,7 +92,7 @@ bool NpcImpl::CanMeet(const boost::shared_ptr<PlayerBase> &self,
     return true;
 }
 
-Npc::Npc(Category category, UnkCharacterId character, const char *name, MissionType type)
+Npc::Npc(Category category, UnkCharacterId character, const char *name, Mission::Type::Id type)
     : PlayerBase(category, character, name), m_impl(new NpcImpl(type)) {}
 
 Npc::~Npc() {}
@@ -168,11 +168,11 @@ bool Npc::IsHidden() {
     return m_impl->m_flags.Test(NpcImpl::FLAG_HIDDEN) || m_impl->m_disappearRatio >= 1.0f;
 }
 
-void Npc::SetMissionType(MissionType type) {
+void Npc::SetMissionType(Mission::Type::Id type) {
     m_impl->m_missionType = type;
 }
 
-MissionType Npc::GetMissionType() {
+Mission::Type::Id Npc::GetMissionType() {
     return m_impl->m_missionType;
 }
 

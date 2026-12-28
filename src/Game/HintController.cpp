@@ -50,15 +50,15 @@ void HintController::UpdateBody(float dt) {
                                                               0, 0);
             } else {
                 switch (MissionManager::Instance()->m_selected) {
-                case MISSION_NORMAL:
+                case Mission::Type::Normal:
                     UnkManager_80109D64::Instance()->EntryMessage(m_entry->messageId, 1, 0, 0);
                     break;
 
-                case MISSION_HERO:
+                case Mission::Type::Hero:
                     UnkManager_80109D64::Instance()->EntryMessage(m_entry->messageId, 2, 0, 0);
                     break;
 
-                case MISSION_DARK:
+                case Mission::Type::Dark:
                     UnkManager_80109D64::Instance()->EntryMessage(m_entry->messageId, 0, 0, 0);
                     break;
                 }

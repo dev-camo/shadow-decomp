@@ -69,7 +69,7 @@ CityBombBig::CityBombBig(Task *parent, SetAdapter *owner) : Gadget(parent, owner
     }
 
     m_target = fn_801E7128(m_charInfo, 0xAC00);
-    m_missionTarget = GiMissionTarget::Create(MISSION_DARK, 0);
+    m_missionTarget = GiMissionTarget::Create(Mission::Type::Dark, 0);
     m_missionTarget->SetFarDistance(s_objectFarDistance);
     m_missionTarget->SetVisible(true);
     UpdateModelMatrix();

@@ -13,7 +13,7 @@
 namespace Mission {
 
 Mission::Mission(int id, int index)
-    : m_missionId(id), m_type(static_cast<MissionType>(index)), field_0xC(0), field_0x10(0),
+    : m_missionId(id), m_type(static_cast<Type::Id>(index)), field_0xC(0), field_0x10(0),
       field_0x14(0), field_0x15(0), field_0x18(id, index) {}
 
 Mission::~Mission() {}
@@ -105,7 +105,7 @@ void Mission::fn_8016AF4C() {
 
     MissionManager *manager = MissionManager::Instance();
     if (m_type == manager->m_selected) {
-        manager->fn_8016DE3C(MISSION_NORMAL);
+        manager->fn_8016DE3C(Type::Normal);
     }
     field_0x14 = 0;
     field_0x18.OnEvent(2);
@@ -116,9 +116,9 @@ void Mission::fn_8016AF4C() {
         /* The index must select one of the six three-character suffixes. */
         const Language language = g_gameState.languageSettings.language;
         sprintf(file, "CsdFiles/MissionFailed%s", g_languageSuffixes[language]);
-        if (m_type == MISSION_HERO) {
+        if (m_type == Type::Hero) {
             CreateCsdOneShot(file, "mf", "Hero");
-        } else if (m_type == MISSION_DARK) {
+        } else if (m_type == Type::Dark) {
             CreateCsdOneShot(file, "mf", "Dark");
         }
         AudioManager::Instance()->Play(0x1028, 0, 0);
@@ -134,7 +134,7 @@ void Mission::fn_8016AF44() {}
 void Mission::fn_8016AF40() {}
 
 int Mission::fn_8016AF38() {
-    return MISSION_KIND_BASIC;
+    return Kind::Basic;
 }
 
 } // namespace Mission

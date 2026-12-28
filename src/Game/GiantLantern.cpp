@@ -94,7 +94,7 @@ GiantLantern::GiantLantern(Task *parent, SetAdapter *owner) : Gadget(parent, own
             attack->m_damageEnabled = false;
         }
     } else {
-        m_missionTarget = GiMissionTarget::Create(MISSION_DARK, 0);
+        m_missionTarget = GiMissionTarget::Create(Mission::Type::Dark, 0);
         m_missionTarget->SetFarDistance(s_objectFarDistance);
         m_missionTarget->SetVisible(true);
 
@@ -158,7 +158,7 @@ void GiantLantern::UpdateBody(float dt) {
 
         {
             boost::shared_ptr<Mission::Mission> mission =
-                fn_800740E4(MissionManager::Instance(), MISSION_DARK).lock();
+                fn_800740E4(MissionManager::Instance(), Mission::Type::Dark).lock();
 
             if (mission.get() != 0) {
                 mission->AddCount(1, 0);

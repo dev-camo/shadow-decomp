@@ -70,7 +70,7 @@ void NpcTarget::Impl::Init(NpcTarget *parent, const boost::shared_ptr<Npc> &npc)
         m_searchFlags = 0x78000;
         m_searchFlags &= ~kind;
         m_searchFlags |= 0x8;
-        if (m_npc.get()->GetMissionType() == MISSION_DARK) {
+        if (m_npc.get()->GetMissionType() == Mission::Type::Dark) {
             m_searchFlags |= 0x400000;
         } else {
             m_searchFlags |= 0x200000;

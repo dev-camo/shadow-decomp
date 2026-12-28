@@ -39,17 +39,17 @@ class MissionManager : public Sonicteam::System::Singleton<MissionManager> {
      * first non-failed type-5 mission (field_0xC != 2) or else the first type-1 mission and
      * returns true, or returns false when none qualifies. */
     bool fn_8016DA34();
-    /* Returns false when g_gameState.currentStage.isBoss is non-zero; otherwise returns true
-     * for MISSION_NORMAL, or field_0x8[type]->GetField0x14() != 0 when that slot is non-null (type
-     * must then be one of the three types). */
-    u8 fn_8016DDC4(MissionType type);
+    /* Returns false when g_gameState.currentStage.isBoss is non-zero; otherwise returns true for
+     * Mission::Type::Normal, or field_0x8[type]->GetField0x14() != 0 when that slot is non-null
+     * (type must then be one of the three types). */
+    u8 fn_8016DDC4(Mission::Type::Id type);
     /* Selects type and passes it to NpcManager::ShowNpcs with NpcManager; then, when field_0x28 is
      * set and field_0x29 is clear, sets g_gameState.displayFlags.isShown[2] to 1 when
      * field_0x8[type] is non-null and its fn_8016AA90() returns non-zero (low byte), or 0 otherwise
      * (type must then be one of the three types). */
-    void fn_8016DE3C(MissionType type);
-    /* Resets each non-null mission via fn_8016B0AC, resets the timer at &g_gameState.clock
-     * to field_0x2C when field_0x28 is set, selects MISSION_NORMAL via fn_8016DE3C, and runs
+    void fn_8016DE3C(Mission::Type::Id type);
+    /* Resets each non-null mission via fn_8016B0AC, resets the timer at &g_gameState.clock to
+     * field_0x2C when field_0x28 is set, selects Mission::Type::Normal via fn_8016DE3C, and runs
      * fn_8016E070(). */
     void fn_8016DEF4();
     /* Restores each non-null mission via fn_8016B110, restores the timer at
@@ -76,8 +76,8 @@ class MissionManager : public Sonicteam::System::Singleton<MissionManager> {
     /* 0x08 */ boost::shared_ptr<Mission::Mission> field_0x8[3];
     /* The type of the selected mission and the copy of it that fn_8016DFF8 saves and fn_8016DF7C
      * restores (names inferred). */
-    /* 0x20 */ MissionType m_selected;
-    /* 0x24 */ MissionType m_savedSelected;
+    /* 0x20 */ Mission::Type::Id m_selected;
+    /* 0x24 */ Mission::Type::Id m_savedSelected;
     /* 0x28 */ u8 field_0x28;
     /* Mission::Mission's fn_8016AF4C opens its failure display only while it is clear. */
     /* 0x29 */ u8 field_0x29;

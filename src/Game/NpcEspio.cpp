@@ -57,7 +57,7 @@ boost::shared_ptr<Npc> NpcEspio::Create() {
     return npc;
 }
 
-NpcEspio::NpcEspio() : Npc(CATEGORY_NPC, CHARACTER_ESPIO, s_name, MISSION_HERO) {
+NpcEspio::NpcEspio() : Npc(CATEGORY_NPC, CHARACTER_ESPIO, s_name, Mission::Type::Hero) {
     SetRadius(s_radius);
     SetCenterHeight(s_radius);
 }

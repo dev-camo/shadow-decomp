@@ -57,14 +57,14 @@ struct StageInfo {
     /* 0x10 */ bool (*resume)();
     /* 0x14 */ bool (*startOver)();
     /* 0x18 */ bool (*finish)();
-    /* The three missions, by MissionType. The stage of a boss has none: the mission that ended the
-     * stage before it says which of the entries counts (StageSequence::PlayStory::Phase,
+    /* The three missions, by Mission::Type. The stage of a boss has none: the mission that ended
+     * the stage before it says which of the entries counts (StageSequence::PlayStory::Phase,
      * StageAction::GoalAction). */
     /* 0x1C */ StageMission missions[3];
     /* The only mission of the stage in Expert Mode (g_gameState.sequence.isHardMode), -1 for
      * none. */
     /* 0x40 */ s32 hardMissionId;
-    /* The message that the pause menu shows for the selected mission, whose MissionType is the
+    /* The message that the pause menu shows for the selected mission, whose Mission::Type is the
      * branch of the message; -1 for none. */
     /* 0x44 */ s32 objectiveMessage;
     /* The message that is played when another mission is selected in the pause menu
@@ -131,7 +131,7 @@ class StageInfoTable : public Sonicteam::System::Singleton<StageInfoTable> {
     const StageInfo *FindRecord(int stageNumber);
     /* The stage with the number stageNumber, or Stage::None when there is none (0x80176C04). */
     Stage::Id FindStage(int stageNumber);
-    /* The missionId of stage's record for missionType, a MissionType; neither is checked
+    /* The missionId of stage's record for missionType, a Mission::Type; neither is checked
      * (0x80176BE4). */
     s32 GetMissionId(Stage::Id stage, int missionType);
 

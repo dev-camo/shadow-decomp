@@ -76,13 +76,13 @@ void folderPause::fn_800BA734(CProject *project) {
                 RCPtr<CNode> node;
 
                 switch (i) {
-                case MISSION_DARK:
+                case Mission::Type::Dark:
                     node = m_iconDark.fn_8003CBEC()->GetNode("dark");
                     break;
-                case MISSION_NORMAL:
+                case Mission::Type::Normal:
                     node = m_iconNormal.fn_8003CBEC()->GetNode("normal");
                     break;
-                case MISSION_HERO:
+                case Mission::Type::Hero:
                     node = m_iconHero.fn_8003CBEC()->GetNode("hero");
                     break;
                 }

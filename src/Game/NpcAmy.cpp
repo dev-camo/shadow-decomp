@@ -57,7 +57,7 @@ boost::shared_ptr<Npc> NpcAmy::Create() {
     return npc;
 }
 
-NpcAmy::NpcAmy() : Npc(CATEGORY_NPC, CHARACTER_AMY, s_name, MISSION_HERO) {
+NpcAmy::NpcAmy() : Npc(CATEGORY_NPC, CHARACTER_AMY, s_name, Mission::Type::Hero) {
     SetRadius(s_radius);
     SetCenterHeight(s_radius);
 }

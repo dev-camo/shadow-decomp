@@ -81,12 +81,12 @@ bool UnkCenFile_80329514::Update(float time) {
                 TPjsEventActionData::s_basePosition =
                     TGameDefaultParam::Instance()
                         ->field_0x10[g_gameState.currentStage.stage]
-                        .field_0x50[MISSION_NORMAL]
+                        .field_0x50[Mission::Type::Normal]
                         .position;
             } else {
-                MissionType point = g_gameState.currentStage.isBoss
-                                        ? MISSION_NORMAL
-                                        : g_gameState.currentStage.clearedMission;
+                Mission::Type::Id point = g_gameState.currentStage.isBoss
+                                              ? Mission::Type::Normal
+                                              : g_gameState.currentStage.clearedMission;
                 TPjsEventActionData::s_basePosition =
                     TGameDefaultParam::Instance()
                         ->field_0x10[g_gameState.currentStage.stage]

@@ -34,7 +34,7 @@ MissionClearCollision::MissionClearCollision(Task *parent, SetAdapter *owner)
         CreateGadgetCharInfo(CharInfo::ID_MISSION_CLEAR_COLLISION, CharInfo::CATEGORY_GADGET);
     CopyFromOwner(owner);
 
-    if (m_params.type != MISSION_NORMAL) {
+    if (m_params.type != Mission::Type::Normal) {
         m_missionTarget = GiMissionTarget::Create(m_params.type, 0);
         m_missionTarget->SetVisible(true);
 

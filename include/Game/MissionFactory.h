@@ -16,7 +16,7 @@ struct UnkRecord_8016C508 {
     UnkRecord_8016C508(int kind, int arg1)
         : m_kind(kind), field_0x4(arg1), field_0x8(1), field_0xC(0) {}
 
-    /* 0x0 */ int m_kind; /* an UnkMissionKind (name inferred) */
+    /* 0x0 */ int m_kind; /* a Mission::Kind (name inferred) */
     /* 0x4 */ int field_0x4;
     /* 0x8 */ int field_0x8;
     /* 0xC */ int field_0xC;

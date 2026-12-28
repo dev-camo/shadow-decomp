@@ -262,10 +262,10 @@ SonicteamUSA::System::JointPathData *
 PathImpl::SelectJointByMission(SonicteamUSA::System::UnkJointPathList_80019910 *joints, bool flag) {
     u32 mask;
     switch (MissionManager::Instance()->m_selected) {
-    case MISSION_DARK:
+    case Mission::Type::Dark:
         mask = 0x40000;
         break;
-    case MISSION_HERO:
+    case Mission::Type::Hero:
         mask = 0x20000;
         break;
     default:

@@ -97,7 +97,7 @@ void CountMission::fn_8016AF48() {
 }
 
 int CountMission::fn_8016AF38() {
-    return MISSION_KIND_COUNT;
+    return Kind::Count;
 }
 
 } // namespace Mission

@@ -105,7 +105,7 @@ void SetEggBalloon::Initialize() {
 
     FindFrames(0);
 
-    field_0x24 = GiMissionTarget::Create(MISSION_HERO, 0);
+    field_0x24 = GiMissionTarget::Create(Mission::Type::Hero, 0);
     field_0x24->SetVisible(true);
     field_0x24->SetFarDistance(300.0f);
 

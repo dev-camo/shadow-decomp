@@ -57,7 +57,7 @@ boost::shared_ptr<Npc> NpcTails::Create() {
     return npc;
 }
 
-NpcTails::NpcTails() : Npc(CATEGORY_NPC, CHARACTER_TAILS, s_name, MISSION_HERO) {
+NpcTails::NpcTails() : Npc(CATEGORY_NPC, CHARACTER_TAILS, s_name, Mission::Type::Hero) {
     SetRadius(s_radius);
     SetCenterHeight(s_radius);
 }

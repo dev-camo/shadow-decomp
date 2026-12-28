@@ -62,7 +62,7 @@ ElecBomb::ElecBomb(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
         }
         m_model->ForAllParts(SetPartVisibility, reinterpret_cast<void *>(0x4));
         m_model->ForAllParts(SetPartVisibility, reinterpret_cast<void *>(0x8003));
-        m_missionTarget = GiMissionTarget::Create(MISSION_DARK, 0);
+        m_missionTarget = GiMissionTarget::Create(Mission::Type::Dark, 0);
         m_missionTarget->SetFarDistance(1200.0f);
         m_missionTarget->SetVisible(true);
     } else {
@@ -98,7 +98,7 @@ void ElecBomb::UpdateBody(float dt) {
         m_particleCtrl->Play(-1);
         {
             boost::shared_ptr<Mission::Mission> mission =
-                fn_800740E4(MissionManager::Instance(), MISSION_DARK).lock();
+                fn_800740E4(MissionManager::Instance(), Mission::Type::Dark).lock();
 
             if (mission.get() != 0) {
                 mission->AddCount(1, 0);

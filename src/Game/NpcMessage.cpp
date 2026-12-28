@@ -136,7 +136,7 @@ void CallMessageShowNpc(const boost::weak_ptr<Player::PlayerBase> &player) {
 }
 
 void CallMessageWaitTalking(float chance) {
-    int branch = fn_801FAAC4(MISSION_NORMAL);
+    int branch = fn_801FAAC4(Mission::Type::Normal);
     int messageId;
     if (RandomFloat() <= chance) {
         messageId = 441;

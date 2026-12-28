@@ -100,16 +100,16 @@ void UserInput::Update(float dt) {
 
     if (!g_gameState.sequence.isHardMode) {
         MissionManager *mgr = MissionManager::Instance();
-        MissionType cur = mgr->m_selected;
-        MissionType next = cur;
+        Mission::Type::Id cur = mgr->m_selected;
+        Mission::Type::Id next = cur;
         if ((input->m_pressed & PlayerInput::BUTTON_DARK_MISSION) != 0) {
-            next = MISSION_DARK;
+            next = Mission::Type::Dark;
         }
         if ((input->m_pressed & PlayerInput::BUTTON_NORMAL_MISSION) != 0) {
-            next = MISSION_NORMAL;
+            next = Mission::Type::Normal;
         }
         if ((input->m_pressed & PlayerInput::BUTTON_HERO_MISSION) != 0) {
-            next = MISSION_HERO;
+            next = Mission::Type::Hero;
         }
         if (next != cur) {
             if (mgr->fn_8016DDC4(next)) {

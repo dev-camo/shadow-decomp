@@ -37,7 +37,7 @@ void TimerMessageManage::Update(float time) {
         if (!(time <= m_nextTime || IsNearEqual(time, m_nextTime))) {
             return;
         }
-        MissionType selected = MissionManager::Instance()->m_selected;
+        Type::Id selected = MissionManager::Instance()->m_selected;
         // The copy of the message is destroyed before the message is removed from the list.
         {
             TimerMessagePtr message = m_messages.back();

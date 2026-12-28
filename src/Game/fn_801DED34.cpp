@@ -504,17 +504,17 @@ void TGameDefaultParam::ReadRankScores(int index, int unused) {
 
 /* RANK_H */
 void TGameDefaultParam::HandleRankH(TGameDefaultParam *param) {
-    ReadRankScores(MISSION_HERO, 0xF);
+    ReadRankScores(Mission::Type::Hero, 0xF);
 }
 
 /* RANK_N */
 void TGameDefaultParam::HandleRankN(TGameDefaultParam *param) {
-    ReadRankScores(MISSION_NORMAL, 0xF);
+    ReadRankScores(Mission::Type::Normal, 0xF);
 }
 
 /* RANK_D */
 void TGameDefaultParam::HandleRankD(TGameDefaultParam *param) {
-    ReadRankScores(MISSION_DARK, 0x10);
+    ReadRankScores(Mission::Type::Dark, 0x10);
 }
 
 /* Reads three numbers into the position of element index of the selected record's field_0x50
@@ -532,17 +532,17 @@ void TGameDefaultParam::ReadGoalEventPos(int index, int unused) {
 
 /* GOALEVENTPOS_H */
 void TGameDefaultParam::HandleGoalEventPosH(TGameDefaultParam *param) {
-    ReadGoalEventPos(MISSION_HERO, 0xF);
+    ReadGoalEventPos(Mission::Type::Hero, 0xF);
 }
 
 /* GOALEVENTPOS_N */
 void TGameDefaultParam::HandleGoalEventPosN(TGameDefaultParam *param) {
-    ReadGoalEventPos(MISSION_NORMAL, 0xF);
+    ReadGoalEventPos(Mission::Type::Normal, 0xF);
 }
 
 /* GOALEVENTPOS_D */
 void TGameDefaultParam::HandleGoalEventPosD(TGameDefaultParam *param) {
-    ReadGoalEventPos(MISSION_DARK, 0x10);
+    ReadGoalEventPos(Mission::Type::Dark, 0x10);
 }
 
 /* GOALEVENTPOS_X */
@@ -571,7 +571,7 @@ void TGameDefaultParam::HandleStart2P(TGameDefaultParam *param) {
 
 /* Reads two numbers into the words at 0x8 and 0xC of an entry of MissionManager's mission table,
  * when it has the entry. The mission id is the selected stage record's hardMissionId when id is
- * 0x1A, otherwise that of its mission level (0 to 2, a MissionType). */
+ * 0x1A, otherwise that of its mission level (0 to 2, a Mission::Type). */
 void TGameDefaultParam::ReadMissionCount(int level, int id) {
     int values[2];
 

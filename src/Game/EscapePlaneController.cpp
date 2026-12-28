@@ -328,7 +328,7 @@ void Controller::Update(float dt) {
             m_object->Update(dt);
         }
         boost::shared_ptr<Mission::Mission> mission =
-            fn_800740E4(MissionManager::Instance(), MISSION_DARK).lock();
+            fn_800740E4(MissionManager::Instance(), Mission::Type::Dark).lock();
 
         if (mission.get() != 0) {
             mission->AddCount(1, 0);
@@ -341,7 +341,7 @@ void Controller::Update(float dt) {
             m_object->Update(dt);
         }
         boost::shared_ptr<Mission::Mission> mission =
-            fn_800740E4(MissionManager::Instance(), MISSION_DARK).lock();
+            fn_800740E4(MissionManager::Instance(), Mission::Type::Dark).lock();
 
         if (mission.get() != 0) {
             mission->fn_8016B270();

@@ -226,13 +226,13 @@ void SetHintCollision::OnCollision(ColliDetectArgs &args) {
         } else {
             /* The cases are in the order of the original's code. */
             switch (MissionManager::Instance()->m_selected) {
-            case MISSION_NORMAL:
+            case Mission::Type::Normal:
                 UnkManager_80109D64::Instance()->EntryMessage(m_params.messageId, 1, 0, 0);
                 break;
-            case MISSION_HERO:
+            case Mission::Type::Hero:
                 UnkManager_80109D64::Instance()->EntryMessage(m_params.messageId, 2, 0, 0);
                 break;
-            case MISSION_DARK:
+            case Mission::Type::Dark:
                 UnkManager_80109D64::Instance()->EntryMessage(m_params.messageId, 0, 0, 0);
                 break;
             }
