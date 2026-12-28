@@ -42,7 +42,7 @@ SetHintCollision::SetHintCollision(Task *parent, SetAdapter *owner) : Gadget(par
     CreateTarget();
     UpdateTargetPosition();
 
-    if (m_params.appear == 1) {
+    if (m_params.appear == APPEAR_ON_SWITCH) {
         if (m_charCollision.get() != 0) {
             m_charCollision->m_probe->UnkSlot2(-1);
         }
@@ -63,7 +63,7 @@ void SetHintCollision::UpdateBody(float dt) {
 
     switch (m_state) {
     case STATE_START:
-        if (m_params.appear == 0) {
+        if (m_params.appear == DISAPPEAR_ON_SWITCH) {
             m_state = STATE_ACTIVE;
         } else {
             m_state = STATE_WAIT_APPEAR;
@@ -81,7 +81,8 @@ void SetHintCollision::UpdateBody(float dt) {
         }
         break;
     case STATE_ACTIVE:
-        if (m_params.appear == 0 && SwitchManager::Instance()->GetState(m_comId) == 1) {
+        if (m_params.appear == DISAPPEAR_ON_SWITCH &&
+            SwitchManager::Instance()->GetState(m_comId) == 1) {
             m_state = STATE_FINISHED;
         }
         break;
@@ -126,16 +127,16 @@ void SetHintCollision::CreateCollision() {
     boost::shared_ptr<CharaColliBase> probe;
 
     switch (m_params.form) {
-    case 0:
+    case FORM_SPHERE:
         probe = CharaColliManagerSingleton::Instance()->CreateSphere(
             m_charInfo, 1.0f, 0x40100, CULLING_GROUP_TRIGGER, 0, g_zeroVector);
         break;
-    case 1:
+    case FORM_BOX:
         probe = CharaColliManagerSingleton::Instance()->CreateBox(
             m_charInfo, halfExtents, 0x40100, CULLING_GROUP_TRIGGER, 0, g_zeroVector,
             g_zeroRotation, ROTATE_ORDER_XYZ);
         break;
-    case 2:
+    case FORM_CYLINDER:
         probe = CharaColliManagerSingleton::Instance()->CreateCylinder(
             m_charInfo, 1.0f, 1.0f, 0x40100, CULLING_GROUP_TRIGGER, 0, g_zeroVector, g_zeroRotation,
             ROTATE_ORDER_XYZ);
@@ -175,27 +176,27 @@ void SetHintCollision::CreateTarget() {
     m_hintFlags.Set(FLAG_ALLOW_NPC);
 
     switch (m_params.flag) {
-    case 0:
+    case TARGET_FLAG_H:
         m_target = fn_801E72DC(0x200000);
         break;
-    case 1:
+    case TARGET_FLAG_D:
         m_target = fn_801E72DC(0x400000);
         break;
-    case 2:
+    case TARGET_FLAG_E:
         break;
-    case 3:
+    case TARGET_FLAG_HD:
         m_target = fn_801E72DC(0x600000);
         break;
-    case 4:
+    case TARGET_FLAG_HE:
         m_target = fn_801E72DC(0x200000);
         break;
-    case 5:
+    case TARGET_FLAG_DE:
         m_target = fn_801E72DC(0x400000);
         break;
-    case 6:
+    case TARGET_FLAG_HDE:
         m_target = fn_801E72DC(0x600000);
         break;
-    case 7:
+    case TARGET_FLAG_NONE:
     default:
         m_hintFlags.Reset(FLAG_ALLOW_NPC);
         break;
@@ -250,20 +251,23 @@ void HintCollision::SetHintCollision::Create(SetAdapter *owner) {
 
 /* The names of the values of the "form", "Brunch", "flag" and "appear" parameters, and the
  * labels of "X", "Y" and "Z" for each form. */
-static const char *s_formLabels[3] = {"Sphere", "Box", "Cylinder"};
-static const char *s_xLabels[3] = {"Radius", "Width", "Radius"};
-static const char *s_yLabels[3] = {"Not in Used", "Height", "Not in Used"};
-static const char *s_zLabels[3] = {"Not in Used", "Depth", "Height"};
-static const char *s_flagLabels[8] = {"H", "D", "E", "H+D", "H+E", "D+E", "H+D+E", "None"};
+static const char *s_formLabels[HintCollision::FORM_COUNT] = {"Sphere", "Box", "Cylinder"};
+static const char *s_xLabels[HintCollision::FORM_COUNT] = {"Radius", "Width", "Radius"};
+static const char *s_yLabels[HintCollision::FORM_COUNT] = {"Not in Used", "Height", "Not in Used"};
+static const char *s_zLabels[HintCollision::FORM_COUNT] = {"Not in Used", "Depth", "Height"};
+static const char *s_flagLabels[HintCollision::TARGET_FLAG_COUNT] = {"H",   "D",   "E",     "H+D",
+                                                                     "H+E", "D+E", "H+D+E", "None"};
 static const char *s_brunchLabels[2] = {"Brunch Id", "Brunch Id -> Auto"};
-static const char *s_appearLabels[2] = {"Disappear", "Appear"};
+static const char *s_appearLabels[HintCollision::APPEAR_COUNT] = {"Disappear", "Appear"};
 
 /* The label callback of the descriptor's "form", "X", "Y", "Z", "Brunch", "flag" and "appear"
  * entries (name inferred): the labels of "X", "Y" and "Z" follow the form last shown. The tables
- * are indexed without checks: the values must stay in the descriptor's ranges, 0-2 for "form" (so
- * also the remembered form), 0-7 for "flag" and 0-1 for "appear". */
+ * are indexed without checks: the values must stay in the descriptor's ranges,
+ * FORM_SPHERE..FORM_CYLINDER for "form" (so also the remembered form),
+ * TARGET_FLAG_H..TARGET_FLAG_NONE for "flag" and DISAPPEAR_ON_SWITCH..APPEAR_ON_SWITCH for
+ * "appear". */
 static const char *GetParamLabel(GadgetParamCursor *cursor) {
-    static s32 s_form = 0;
+    static s32 s_form = HintCollision::FORM_SPHERE;
 
     if (cursor->m_index == 0) {
         s_form = cursor->m_value;
@@ -289,7 +293,8 @@ static const char *GetParamLabel(GadgetParamCursor *cursor) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {PARAM_SINT32, "form", 0, 0, 2, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
+    {PARAM_SINT32, "form", HintCollision::FORM_SPHERE, HintCollision::FORM_SPHERE,
+     HintCollision::FORM_CYLINDER, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
     {PARAM_SINGLE, "X", 0, 0, 0, 10.0f, 0.1f, 65536.0f, GetParamLabel, 0},
     {PARAM_SINGLE, "Y", 0, 0, 0, 10.0f, 0.1f, 65536.0f, GetParamLabel, 0},
     {PARAM_SINGLE, "Z", 0, 0, 0, 10.0f, 0.1f, 65536.0f, GetParamLabel, 0},
@@ -297,8 +302,10 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_SINT32, "Brunch", -1, -1, 65536, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
     {PARAM_SINGLE, "range", 0, 0, 0, 10.0f, 0.0f, 65536.0f, GetParamName, 0},
     {PARAM_SINGLE, "sec", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetParamName, 0},
-    {PARAM_SINT32, "flag", 7, 0, 7, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
-    {PARAM_SINT32, "appear", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
+    {PARAM_SINT32, "flag", HintCollision::TARGET_FLAG_NONE, HintCollision::TARGET_FLAG_H,
+     HintCollision::TARGET_FLAG_NONE, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
+    {PARAM_SINT32, "appear", HintCollision::DISAPPEAR_ON_SWITCH, HintCollision::DISAPPEAR_ON_SWITCH,
+     HintCollision::APPEAR_ON_SWITCH, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
     {PARAM_END},
 };
 

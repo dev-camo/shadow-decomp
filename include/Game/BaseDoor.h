@@ -21,14 +21,17 @@ namespace Door {
  * file ends in "_negative" or "_close") and the entry 1000 above it (m_motionModel; "_active" or
  * "_open"), which plays the opening and closing motions. Only one of them is shown at a time
  * (ShowModels). Its parameters have the names, order and layout of the DOOR gadget's, so it uses
- * SetDoorParams. A key door (type 1) waits until the switch of its com id is on (SwitchManager) and
- * then opens for good; a normal door starts opening in an update in which a player is in its box
- * probe (see OnCollision; FLAG_TOUCHED in m_flags), and once it is open, it starts closing in the
- * first update without one. Member names, method names and the method signatures (argument and
- * return types, const qualifiers) are inferred from the code, except OnCollision's type, which the
- * RTTI of its boost::bind callback gives. */
+ * SetDoorParams. A key door (TYPE_KEY) waits until the switch of its com id is on (SwitchManager)
+ * and then opens for good; a normal door (TYPE_NORMAL) starts opening in an update in which a
+ * player is in its box probe (see OnCollision; FLAG_TOUCHED in m_flags), and once it is open, it
+ * starts closing in the first update without one. Member names, method names and the method
+ * signatures (argument and return types, const qualifiers) are inferred from the code, except
+ * OnCollision's type, which the RTTI of its boost::bind callback gives. */
 class SetBaseDoor : public Gadget {
   public:
+    /* Parameter "type" values (names from s_typeLabels: "type : normal", "type : key"). */
+    enum Type { TYPE_NORMAL = 0, TYPE_KEY = 1, TYPE_COUNT = 2 };
+
     /* State values (names inferred from UpdateBody and ReadOwner). */
     enum State {
         STATE_START = 0,
