@@ -273,8 +273,8 @@ struct BlackDoomVarParam : public BossVarParam {
     /* 0x188 */ s32 m_activeAlterEgoCount;
     /* Target number of alter egos to spawn for the current attack cycle. */
     /* 0x18C */ s32 m_targetAlterEgoCount;
-    /* Wait duration in BlackDoomModeCtrlUnit_ATK_READY state 2 before choosing an attack
-     * (shortened by 0.2f after each attack the boss runs itself). */
+    /* Wait duration in BlackDoomModeCtrlUnit_ATK_READY::STATE_SELECT_ATTACK before choosing an
+     * attack (shortened by 0.2f after each attack the boss runs itself). */
     /* 0x190 */ float m_attackWait;
     /* One slot per alter ego (name inferred). */
     /* 0x194 */ UnkBlackDoomAlterEgoSlot m_alterEgos[kAlterEgoLimit];

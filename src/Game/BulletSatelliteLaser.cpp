@@ -73,12 +73,12 @@ void SatelliteLaser::Explode() {
     float value;
 
     switch (m_kind) {
-    case 0:
+    case KIND_01:
         type = 0;
         value = 10.0f;
         break;
-    /* The original tests 0 and 1 before the default, so both labels exist. */
-    case 1:
+    /* The original tests KIND_01 and KIND_02 before the default, so both labels exist. */
+    case KIND_02:
     default:
         type = 1;
         value = 18.0f;
@@ -91,11 +91,11 @@ void SatelliteLaser::Explode() {
 }
 
 static void CreateSatelliteLaser01Bullet(const Weapon::Bullet::BulletParam &params) {
-    new SatelliteLaser(params, 0);
+    new SatelliteLaser(params, SatelliteLaser::KIND_01);
 }
 
 static void CreateSatelliteLaser02Bullet(const Weapon::Bullet::BulletParam &params) {
-    new SatelliteLaser(params, 1);
+    new SatelliteLaser(params, SatelliteLaser::KIND_02);
 }
 
 } // namespace BulletSatelliteLaser
