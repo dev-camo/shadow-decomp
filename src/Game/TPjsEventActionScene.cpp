@@ -31,6 +31,7 @@
 
 using Sonicteam::System::CreateStatic;
 using Sonicteam::System::Singleton;
+using Sonicteam::System::Peripheral::PadState;
 
 /* What the loader looks for in a file name: the tag of the files for m_asobi and the extensions of
  * the texture dictionary and the texture change data (names inferred). They are constants of the
@@ -247,7 +248,7 @@ void TPjsEventActionScene::Update(float dt) {
         if (m_subFrame < 0.0f) {
             m_subFrame = 0.0f;
         } else if (Singleton<UnkObject_80051734, CreateStatic<UnkObject_80051734> >::Instance()
-                       ->IsPressed(0, 0x1)) {
+                       ->IsPressed(0, PadState::BUTTON_A)) {
             m_asobiStartFrame = m_subFrame;
         }
         SetTextureChangeTime(s_totalFrame);

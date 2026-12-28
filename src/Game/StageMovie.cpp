@@ -23,6 +23,8 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
+using Sonicteam::System::Peripheral::PadState;
+
 static TMovieManager *GetMovieManager();
 
 class StageMovie::SubtitlePlayer {
@@ -120,7 +122,8 @@ StageBase::EndMode::Id StageMovie::Update() {
 
     case STATE_PLAYING:
         if (lbl_805EE0B0 != 0) {
-            if ((!m_unskippable && UnkObjectSingleton_80051734::Instance()->IsPressed(4, 0x400)) ||
+            if ((!m_unskippable &&
+                 UnkObjectSingleton_80051734::Instance()->IsPressed(4, PadState::BUTTON_START)) ||
                 m_forceStop) {
                 GetMovieManager()->Finish();
             }

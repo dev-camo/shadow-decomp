@@ -23,6 +23,8 @@
 #include "rw/rt2d.h"
 #include "rw/rwcore.h"
 
+using Sonicteam::System::Peripheral::PadState;
+
 typedef Sonicteam::System::Singleton<SaveMessageManager,
                                      Sonicteam::System::CreateStatic<SaveMessageManager> >
     SaveMessageManagerSingleton;
@@ -322,8 +324,8 @@ void SaveMessageState::UpdateInput() {
             AudioManager::Instance()->Play(0xE003, 0, NULL);
         } else if (entry->optionLayout != 0 && entry->optionCount > 1) {
             u32 masks[2][4] = {
-                {0x00100100, 0x00200200, 0, 0},
-                {0x00040040, 0x00080080, 0, 0},
+                {PadState::DIRECTION_LEFT, PadState::DIRECTION_RIGHT, 0, 0},
+                {PadState::DIRECTION_UP, PadState::DIRECTION_DOWN, 0, 0},
             };
             if (UnkObjectSingleton_80051734::Instance()->IsPressed(
                     m_pad, masks[entry->optionLayout - 1][0])) {
@@ -342,10 +344,10 @@ void SaveMessageState::UpdateInput() {
             }
         }
     } else if (entry->answerMode == 1) {
-        if (UnkObjectSingleton_80051734::Instance()->IsPressed(m_pad, 0x1)) {
+        if (UnkObjectSingleton_80051734::Instance()->IsPressed(m_pad, PadState::BUTTON_A)) {
             m_result = entry->results[0];
             AudioManager::Instance()->Play(0xE003, 0, NULL);
-        } else if (UnkObjectSingleton_80051734::Instance()->IsPressed(m_pad, 0x2)) {
+        } else if (UnkObjectSingleton_80051734::Instance()->IsPressed(m_pad, PadState::BUTTON_B)) {
             m_result = entry->results[1];
             AudioManager::Instance()->Play(0xE004, 0, NULL);
         }

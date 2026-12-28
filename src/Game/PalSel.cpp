@@ -363,7 +363,7 @@ BOOL PalSel::Update() {
             }
         }
         if (pressed) {
-            if (input.pressed & 0x401) {
+            if (input.pressed & (PadState::BUTTON_START | PadState::BUTTON_A)) {
                 switch (m_selection) {
                 case SELECTION_50HZ:
                     m_state = STATE_RESULT;
@@ -379,12 +379,12 @@ BOOL PalSel::Update() {
                     break;
                 }
                 m_timer = 0;
-            } else if (input.pressed & 0x200) {
+            } else if (input.pressed & PadState::BUTTON_RIGHT) {
                 if (m_selection < SELECTION_TEST) {
                     m_selection++;
                 }
                 m_timer = 0;
-            } else if (input.pressed & 0x100) {
+            } else if (input.pressed & PadState::BUTTON_LEFT) {
                 if (m_selection > SELECTION_60HZ) {
                     m_selection--;
                 }

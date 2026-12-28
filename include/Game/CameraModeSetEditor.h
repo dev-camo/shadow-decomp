@@ -7,10 +7,9 @@
 
 namespace PJSCamera {
 
-/* PJSCamera::CameraModeSetEditor (class name from RTTI): a camera mode that turns and moves with
- * the floats and bits of the first element of fn_80051734's object and looks at its look point from
- * a distance. Create allocates 0xC0 bytes. The virtual functions are declared in the order of its
- * vtable (0x8053C1A0). */
+/* PJSCamera::CameraModeSetEditor (class name from RTTI): a camera mode in which the first pad moves
+ * the look point and turns the eye, which looks at it from a distance. Create allocates 0xC0 bytes.
+ * The virtual functions are declared in the order of its vtable (0x8053C1A0). */
 class CameraModeSetEditor : public PJSCameraMode {
   public:
     /* 0x801C6004. */
@@ -36,9 +35,8 @@ class CameraModeSetEditor : public PJSCameraMode {
      * movement of the y uses the constant -10 instead. */
     /* 0xB8 */ float field_0xB8;
     /* The z of the eye's offset from the look point before the offset is rotated by field_0xAC.x
-     * and then field_0xAC.y (100 after construction). OnUpdate adds twice field_0x14 of the first
-     * element of fn_80051734's object to it with no clamp (USA (GUPE8P) 0x801C5EEC-0x801C5EF4), so
-     * nothing keeps it positive. */
+     * and then field_0xAC.y (100 after construction). OnUpdate adds twice the y of the first stick
+     * to it with no clamp (USA (GUPE8P) 0x801C5EEC-0x801C5EF4), so nothing keeps it positive. */
     /* 0xBC */ float field_0xBC;
 };
 CHECK_OFFSETOF(CameraModeSetEditor, field_0xAC, 0xAC);

@@ -15,6 +15,7 @@
 #include <cstring>
 
 using namespace Sonicteam::System;
+using Sonicteam::System::Peripheral::PadState;
 
 namespace AdvReal {
 namespace StaffRoll {
@@ -159,7 +160,7 @@ void StaffRollTask::Update(float dt) {
 int StaffRollTask::Advance(float dt) {
     if ((m_noSkip == 0 &&
          Singleton<UnkObject_80051734, CreateStatic<UnkObject_80051734> >::Instance()->IsPressed(
-             4, 0x400)) ||
+             4, PadState::BUTTON_START)) ||
         m_skip != 0) {
         return 0;
     }

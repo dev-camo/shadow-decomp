@@ -26,6 +26,7 @@
 using Sonicteam::System::CreateStatic;
 using Sonicteam::System::Singleton;
 using Sonicteam::System::Peripheral::KeyboardEntry;
+using Sonicteam::System::Peripheral::PadState;
 using SonicteamUSA::System::Fade::FadeManager;
 
 /* The class name that the constructor stores in m_name (placeholder name). */
@@ -246,14 +247,14 @@ int TPauseManager::fn_801E3A28() {
      * 0x801E3B00 (USA). */
     u32 pad = UnkObjectSingleton_80051734::Instance()->m_userPads[0];
     if (field_0x4D) {
-        if (UnkObjectSingleton_80051734::Instance()->IsPressed(pad, 0x400)) {
+        if (UnkObjectSingleton_80051734::Instance()->IsPressed(pad, PadState::BUTTON_START)) {
             return 0;
         }
     }
     if (g_gameState.currentStage.isTwoPlayer) {
         pad = UnkObjectSingleton_80051734::Instance()->m_userPads[1];
         if (field_0x4D) {
-            if (UnkObjectSingleton_80051734::Instance()->IsPressed(pad, 0x400)) {
+            if (UnkObjectSingleton_80051734::Instance()->IsPressed(pad, PadState::BUTTON_START)) {
                 return 1;
             }
         }
@@ -286,7 +287,7 @@ int TPauseManager::fn_801E3404() {
         pad = UnkObjectSingleton_80051734::Instance()->m_userPads[0];
     }
 
-    if (UnkObjectSingleton_80051734::Instance()->IsPressed(pad, 0x80080)) {
+    if (UnkObjectSingleton_80051734::Instance()->IsPressed(pad, PadState::DIRECTION_DOWN)) {
         m_status.selections.field_0x0[1]++;
         if (field_0x3D == 0 && m_status.selections.field_0x0[1] == 1) {
             m_status.selections.field_0x0[1] = 2;
@@ -296,7 +297,7 @@ int TPauseManager::fn_801E3404() {
         } else {
             AudioManager::Instance()->Play(0xE002, 0, 0);
         }
-    } else if (UnkObjectSingleton_80051734::Instance()->IsPressed(pad, 0x40040)) {
+    } else if (UnkObjectSingleton_80051734::Instance()->IsPressed(pad, PadState::DIRECTION_UP)) {
         m_status.selections.field_0x0[1]--;
         if (field_0x3D == 0 && m_status.selections.field_0x0[1] == 1) {
             m_status.selections.field_0x0[1] = 0;
@@ -306,7 +307,7 @@ int TPauseManager::fn_801E3404() {
         } else {
             AudioManager::Instance()->Play(0xE002, 0, 0);
         }
-    } else if (UnkObjectSingleton_80051734::Instance()->IsPressed(pad, 0x100100)) {
+    } else if (UnkObjectSingleton_80051734::Instance()->IsPressed(pad, PadState::DIRECTION_LEFT)) {
         int selection = m_status.selections.field_0x0[0];
         int next = selection - 1;
         if (next < 0) {
@@ -326,7 +327,7 @@ int TPauseManager::fn_801E3404() {
             m_status.selections.field_0x0[1] = 0;
             fn_801E32C4();
         }
-    } else if (UnkObjectSingleton_80051734::Instance()->IsPressed(pad, 0x200200)) {
+    } else if (UnkObjectSingleton_80051734::Instance()->IsPressed(pad, PadState::DIRECTION_RIGHT)) {
         int selection = m_status.selections.field_0x0[0];
         int next = selection + 1;
         if (next >= 3) {
@@ -352,7 +353,7 @@ int TPauseManager::fn_801E3404() {
         !g_gameState.currentStage.isBoss && !g_gameState.sequence.isHardMode &&
         (StageInfoTable::Instance()->FindRecord(-1)->flags & StageInfo::FLAG_LAST_STORY) == 0 &&
         (StageInfoTable::Instance()->FindRecord(-1)->flags & StageInfo::FLAG_TWO_PLAYER) == 0 &&
-        UnkObjectSingleton_80051734::Instance()->IsPressed(pad, 0x10)) {
+        UnkObjectSingleton_80051734::Instance()->IsPressed(pad, PadState::BUTTON_Y)) {
         if (g_gameState.buildSettings.rom >= ROM_ALPHA ||
             g_gameState.buildSettings.rom < ROM_E3_MEDIA) {
             return 2;
@@ -428,7 +429,7 @@ bool TPauseManager::fn_801E3260() {
     /* m_userPads[0] must be 0 to 5: it indexes m_states unchecked at 0x801E3294 (USA). */
     u32 pad = UnkObjectSingleton_80051734::Instance()->m_userPads[0];
     if (field_0x4D) {
-        if (UnkObjectSingleton_80051734::Instance()->IsPressed(pad, 0x10)) {
+        if (UnkObjectSingleton_80051734::Instance()->IsPressed(pad, PadState::BUTTON_Y)) {
             return true;
         }
     }

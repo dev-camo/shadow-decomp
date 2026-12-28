@@ -7,10 +7,9 @@
 
 namespace PJSCamera {
 
-/* PJSCamera::CameraModeSetCamEdit (class name from RTTI): a camera mode that moves its look point,
- * or turns its eye around the look point, with the floats and bits of the first element of
- * fn_80051734's object. Create allocates 0xD4 bytes. The virtual functions are declared in the
- * order of its vtable (0x8053C160). */
+/* PJSCamera::CameraModeSetCamEdit (class name from RTTI): a camera mode in which the first pad
+ * moves the look point or turns the eye around it. Create allocates 0xD4 bytes. The virtual
+ * functions are declared in the order of its vtable (0x8053C160). */
 class CameraModeSetCamEdit : public PJSCameraMode {
   public:
     /* 0x801C5CD4. */

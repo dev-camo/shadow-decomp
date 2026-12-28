@@ -31,14 +31,12 @@ class Phase : public StageSequenceBase {
     virtual ~Phase();
     /* Drives the 2-state movie test phase:
      * - If m_isFinished is set (via RequestExit), resets m_stage and returns false.
-     * - state 0 (menu): polls pad 0's trigger word
-     *   (UnkObjectSingleton_80051734::Instance()->m_states[0].pressed; requires
-     *   UnkObjectSingleton_80051734::Instance() non-null): bit 0x40 decrements selection (clamped
-     *   >= 0), bit 0x80 increments selection (clamped to m_movieCount - 1 when >= m_movieCount),
-     *   bit 0x400 launches StageMovie for m_movieNames[m_selectedIndex] and enters state 1.
-     *   Launching requires a populated selection (0 <= m_selectedIndex < m_movieCount and a valid
-     *   StageMovie allocation): with m_movieCount == 0, the initial index 0 passes an empty string
-     *   to StageMovie, and pressing Down (0x80) clamps m_selectedIndex to -1 (which would read
+     * - state 0 (menu): reads the first pad. Up and down on the control pad decrement the selection
+     *   (clamped >= 0) and increment it (clamped to m_movieCount - 1 when >= m_movieCount), and
+     *   START launches StageMovie for m_movieNames[m_selectedIndex] and enters state 1. Launching
+     *   requires a populated selection (0 <= m_selectedIndex < m_movieCount and a valid StageMovie
+     *   allocation): with m_movieCount == 0, the initial index 0 passes an empty string to
+     *   StageMovie, and pressing down clamps m_selectedIndex to -1 (which would read
      *   m_movieNames[-1] out of bounds if confirmed). CollectMovieFiles() only filters for a ".sfd"
      *   substring, whereas StageMovie scans "E%04d.sfd" without checking sscanf; launching a
      *   filename for which that scan makes no assignment leaves StageMovie's event ID

@@ -112,6 +112,7 @@ class Implementor : public IKeyboardManagerImp {
     void SetMask(int index, unsigned int value);
 
     /* 0x04 */ int m_pad;
+    /* The key for each button of a pad, by the number of the button's bit in PadState::Button. */
     /* 0x08 */ Fn8040E310Object m_keys[18];
     /* 0xE0 */ KeyboardSample m_sample;
 };

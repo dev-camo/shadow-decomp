@@ -19,6 +19,8 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
+using Sonicteam::System::Peripheral::PadState;
+
 namespace StageSequence {
 namespace MovieTest {
 
@@ -64,17 +66,17 @@ bool phaseImpl::Update() {
 
     switch (m_state) {
     case STATE_MENU:
-        if (UnkObjectSingleton_80051734::Instance()->IsPressed(0, 0x40)) {
+        if (UnkObjectSingleton_80051734::Instance()->IsPressed(0, PadState::BUTTON_UP)) {
             m_selectedIndex--;
             if (m_selectedIndex < 0) {
                 m_selectedIndex = 0;
             }
-        } else if (UnkObjectSingleton_80051734::Instance()->IsPressed(0, 0x80)) {
+        } else if (UnkObjectSingleton_80051734::Instance()->IsPressed(0, PadState::BUTTON_DOWN)) {
             m_selectedIndex++;
             if (m_selectedIndex >= m_movieCount) {
                 m_selectedIndex = m_movieCount - 1;
             }
-        } else if (UnkObjectSingleton_80051734::Instance()->IsPressed(0, 0x400)) {
+        } else if (UnkObjectSingleton_80051734::Instance()->IsPressed(0, PadState::BUTTON_START)) {
             m_stage = boost::shared_ptr<StageBase::Base>(
                 new StageMovie(m_movieNames[m_selectedIndex].c_str()));
             m_state = STATE_PLAYING;

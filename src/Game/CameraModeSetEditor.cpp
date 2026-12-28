@@ -11,6 +11,7 @@
 #include <cmath>
 
 using PJSCamera::CameraModeSetEditor;
+using Sonicteam::System::Peripheral::PadState;
 using SonicteamUSA::System::Camera::CameraMode;
 using SonicteamUSA::System::Camera::CameraModeParam;
 using SonicteamUSA::System::Camera::CameraRequest;
@@ -23,22 +24,22 @@ CameraModeSetEditor::CameraModeSetEditor(const CameraModeParam *params, int unit
 
 CameraModeSetEditor::~CameraModeSetEditor() {}
 
-/* Moves the look point and places the eye, with "element" for m_states[0] of fn_80051734's object:
- * - when bits 0x10 and 0x8 of element.notHeld are both set, adds the vector (stick.x, 0, stick.y)
- *   times field_0xB8 to the look point's x and z; when CameraScreenManager's camera is not null,
- *   the vector is first rotated about the y axis by the angle that std::atan2 gives for the x and z
- *   of the at vector of the camera's frame, minus 180 degrees;
- * - adds substick.x and substick.y, as degrees, to the y and x of field_0xAC;
- * - when bit 0x10 of element.held is set, adds twice stick.y to field_0xBC, and when its bit 0x8 is
- *   set, adds -10 times stick.y to the look point's y.
+/* Moves the look point and places the eye by the first pad:
+ * - when Y and X are both up, adds the vector (x, 0, y) of the first stick times field_0xB8 to the
+ *   look point's x and z; when CameraScreenManager's camera is not null, the vector is first
+ *   rotated about the y axis by the angle that std::atan2 gives for the x and z of the at vector of
+ *   the camera's frame, minus 180 degrees;
+ * - adds the x and the y of the second stick, as degrees, to the y and x of field_0xAC;
+ * - when Y is down, adds twice the y of the first stick to field_0xBC, and when X is down, adds -10
+ *   times that y to the look point's y.
  * It then stores the look point in the mode, and as the eye the look point plus (0, 0, field_0xBC)
  * rotated about the x axis by field_0xAC.x and about the y axis by field_0xAC.y. The look point's z
  * is updated before its x, as in the original (stores at 0x801C5E88 and 0x801C5E8C). */
 void CameraModeSetEditor::OnUpdate(CameraRequest *, float) {
     Vector3 look(m_view.m_look);
 
-    if (UnkObjectSingleton_80051734::Instance()->IsNotHeld(0, 0x10) &&
-        UnkObjectSingleton_80051734::Instance()->IsNotHeld(0, 0x8)) {
+    if (UnkObjectSingleton_80051734::Instance()->IsNotHeld(0, PadState::BUTTON_Y) &&
+        UnkObjectSingleton_80051734::Instance()->IsNotHeld(0, PadState::BUTTON_X)) {
         float moveX = UnkObjectSingleton_80051734::Instance()->GetStickX(0);
         float moveZ = UnkObjectSingleton_80051734::Instance()->GetStickY(0);
         Vector3 move(moveX, 0.0f, moveZ);
@@ -61,10 +62,10 @@ void CameraModeSetEditor::OnUpdate(CameraRequest *, float) {
     field_0xAC.y += DegreesToRadians(turnY);
     field_0xAC.x += DegreesToRadians(turnX);
 
-    if (UnkObjectSingleton_80051734::Instance()->IsHeld(0, 0x10)) {
+    if (UnkObjectSingleton_80051734::Instance()->IsHeld(0, PadState::BUTTON_Y)) {
         field_0xBC += 2.0f * UnkObjectSingleton_80051734::Instance()->GetStickY(0);
     }
-    if (UnkObjectSingleton_80051734::Instance()->IsHeld(0, 0x8)) {
+    if (UnkObjectSingleton_80051734::Instance()->IsHeld(0, PadState::BUTTON_X)) {
         look.y += -10.0f * UnkObjectSingleton_80051734::Instance()->GetStickY(0);
     }
 

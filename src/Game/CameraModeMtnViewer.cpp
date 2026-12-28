@@ -49,6 +49,7 @@ CameraModeMtnViewer::~CameraModeMtnViewer() {}
 
 using Sonicteam::System::Peripheral::PadEntry;
 using Sonicteam::System::Peripheral::PadManager;
+using Sonicteam::System::Peripheral::PadState;
 
 /* Returns the one PadManager, which CreateStatic::Create constructs at the first call (0x80009208);
  * the name of the pointer is inferred. */
@@ -66,21 +67,19 @@ namespace SonicteamUSA {
 namespace System {
 namespace Camera {
 
-/* The first pad leads the camera (the button masks are those of s_buttons in
- * Game/ManagerImpGc.cpp):
- * - the sub stick turns the eye around the look point;
- * - the stick moves both points sideways and forwards, up and down (0x40 and 0x80) raise and lower
- *   them, faster the longer the distance between the points is;
- * - L (0x1000) moves the eye away from the look point and R (0x2000) moves it closer, down to a
- *   distance of 0.1.
- * Nothing happens while 0x4000 or 0x8000 of held is set, which no button of a GameCube pad does.
+/* The first pad leads the camera:
+ * - the second stick turns the eye around the look point;
+ * - the first stick moves both points sideways and forwards, up and down on the control pad raise
+ *   and lower them, faster the longer the distance between the points is;
+ * - L moves the eye away from the look point and R moves it closer, down to a distance of 0.1.
+ * Nothing happens while L2 or R2 is down, which the GameCube's pad does not have.
  * Each test compares the masked word with the mask, as the original does (rlwinm and cmplwi at
  * 0x80008E70); testing the masked word alone gives 216 instructions instead of 222 (measured). */
 void CameraModeMtnViewer::OnUpdate(CameraRequest *, float) {
     PadEntry *element = fn_80009208()->GetEntry(0);
 
-    if (element == NULL || (element->state.held & 0x4000) == 0x4000 ||
-        (element->state.held & 0x8000) == 0x8000) {
+    if (element == NULL || (element->state.held & PadState::BUTTON_L2) == PadState::BUTTON_L2 ||
+        (element->state.held & PadState::BUTTON_R2) == PadState::BUTTON_R2) {
         return;
     }
 
@@ -121,21 +120,21 @@ void CameraModeMtnViewer::OnUpdate(CameraRequest *, float) {
         look += offset * scale;
     }
 
-    if ((element->state.held & 0x40) == 0x40) {
+    if ((element->state.held & PadState::BUTTON_UP) == PadState::BUTTON_UP) {
         eye.y += 0.5f * scale;
         look.y += 0.5f * scale;
     }
-    if ((element->state.held & 0x80) == 0x80) {
+    if ((element->state.held & PadState::BUTTON_DOWN) == PadState::BUTTON_DOWN) {
         eye.y -= 0.5f * scale;
         look.y -= 0.5f * scale;
     }
 
     float factor = 1.0f;
 
-    if ((element->state.held & 0x1000) == 0x1000) {
+    if ((element->state.held & PadState::BUTTON_L) == PadState::BUTTON_L) {
         factor += 0.03f;
     }
-    if ((element->state.held & 0x2000) == 0x2000) {
+    if ((element->state.held & PadState::BUTTON_R) == PadState::BUTTON_R) {
         factor -= 0.03f;
     }
     if ((eye - look).Length() > 0.1f || factor > 1.0f) {
