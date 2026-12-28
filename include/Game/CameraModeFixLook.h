@@ -8,11 +8,11 @@
 
 namespace PJSCamera {
 
-/* PJSCamera::CameraModeFixLook (class name from RTTI): a camera mode that takes its end point from
- * its copy of the parameter block and puts its start point on the line from the end point through
- * a point offset from the target of its camera unit, at a signed distance from that point, then
- * runs its collision process when it has one. Create allocates 0xBC bytes. The virtual functions
- * are declared in the order of its vtable (0x8053BFF8). */
+/* PJSCamera::CameraModeFixLook (class name from RTTI): a camera mode that takes its look point from
+ * its copy of the parameter block and puts its eye on the line from the look point through a point
+ * offset from the target of its camera unit, at a signed distance from that point, then runs its
+ * collision process when it has one. Create allocates 0xBC bytes. The virtual functions are
+ * declared in the order of its vtable (0x8053BFF8). */
 class CameraModeFixLook : public PJSCameraMode {
   public:
     /* 0x801C12A0: sets m_behindOffset and m_headOffset to 60 and 0, replaces the record at 0x0 with
@@ -35,11 +35,11 @@ class CameraModeFixLook : public PJSCameraMode {
     /* 0x801C1238. */
     virtual ~CameraModeFixLook();
 
-    /* UnkSlot1 sets the start point to its target point plus this times the unit direction from the
-     * end point to the target point (see UnkSlot1 for the zero-vector case). The constructor copies
-     * it from the parameter block without a sign check. The E3 2005 prototype (G9SJ8P) displays
-     * this float as "BehindOfst" and the next one as "HeadOfst" (0x802192A4; names inferred from
-     * these labels). */
+    /* UnkSlot1 sets the eye to its target point plus this times the unit direction from the look
+     * point to the target point (see UnkSlot1 for the zero-vector case). The constructor copies it
+     * from the parameter block without a sign check. The E3 2005 prototype (G9SJ8P) displays this
+     * float as "BehindOfst" and the next one as "HeadOfst" (0x802192A4; names inferred from these
+     * labels). */
     /* 0xAC */ float m_behindOffset;
     /* UnkSlot1 adds the target's vector at 0x30 times this to the target's vector at 0x0. */
     /* 0xB0 */ float m_headOffset;

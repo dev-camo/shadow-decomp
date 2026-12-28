@@ -15,19 +15,19 @@ using SonicteamUSA::System::Camera::CameraModeParam;
 /* Replaces the record at 0x0 with one built from the parameter block. */
 CameraModeFixEye::CameraModeFixEye(const CameraModeParam *params, int arg1)
     : PJSCameraMode(params, arg1) {
-    m_points = fn_8000B3B4(m_params);
+    m_view = fn_8000B3B4(m_params);
 }
 
 CameraModeFixEye::~CameraModeFixEye() {}
 
-/* Sets the end point to the vector at 0x0 of the target information of the unit with the index at
+/* Sets the look point to the vector at 0x0 of the target information of the unit with the index at
  * 0xA0, and the up direction to its vector at 0x30. */
 void CameraModeFixEye::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, float) {
     const SonicteamUSA::System::Camera::CameraTargetInfo *target =
         CameraManager::Instance()->GetTargetInfo(field_0xA0);
 
-    m_points.SetEnd(target->m_cameraTargetPos);
-    m_points.SetUp(target->field_0x30);
+    m_view.SetLook(target->m_cameraTargetPos);
+    m_view.SetUp(target->field_0x30);
 }
 
 void CameraModeFixEye::UnkSlot2(SonicteamUSA::System::Camera::CameraRequest *) {}

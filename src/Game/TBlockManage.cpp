@@ -202,7 +202,7 @@ void TBlockManage::UpdateParts() {
 bool TBlockManage::IsInsideBox(const Vector3 *min, const Vector3 *max,
                                const Vector3 *position) const {
     if (position == NULL) {
-        const Vector3 &camera = CameraManager::Instance()->GetStart(0);
+        const Vector3 &camera = CameraManager::Instance()->GetEye(0);
         if (camera.x < min->x) {
             return false;
         }

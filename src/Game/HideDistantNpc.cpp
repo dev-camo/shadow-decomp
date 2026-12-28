@@ -28,7 +28,7 @@ bool HideDistantNpc(const boost::weak_ptr<PlayerBase> &character, const Vector3 
                 npc->m_controller->ChangeControl(InitializeArgs(Player::Control::Type::Restart));
                 return true;
             }
-        } else if (DistanceSquared(position, CameraManager::Instance()->GetStart(0)) >
+        } else if (DistanceSquared(position, CameraManager::Instance()->GetEye(0)) >
                    maxDistance * maxDistance) {
             npc->Disappear();
             return true;

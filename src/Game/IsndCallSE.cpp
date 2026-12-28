@@ -238,7 +238,7 @@ s8 IsndCallSE::GetOffsetPan(s8 *rear) {
 
     Vector3 camera;
     Vector3 offset(0.0f, 0.0f, 0.0f);
-    camera = CameraManager::Instance()->GetStart(0);
+    camera = CameraManager::Instance()->GetEye(0);
     float yaw = CameraManager::Instance()->GetAngles(0).y;
     offset = m_position - camera;
     offset.y = 0.0f;

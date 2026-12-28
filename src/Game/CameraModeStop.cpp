@@ -15,7 +15,7 @@ CameraModeStop::~CameraModeStop() {}
 void CameraModeStop::UnkSlot1(CameraRequest *, float) {}
 
 void CameraModeStop::UnkSlot2(CameraRequest *) {
-    m_points.SetPoints(CameraManager::Instance()->GetView(0));
+    m_view.SetPoints(CameraManager::Instance()->GetView(0));
 }
 
 void CameraModeStop::UnkSlot3(CameraRequest *) {}

@@ -75,7 +75,7 @@ void StageCameraPostProcess::Update(float) {
         boost::shared_ptr<SonicteamUSA::System::Camera::CameraRequest> request(
             CameraManager::Instance()->GetRequest(index));
         if (request.get() != 0 && request->m_priority >= 0 && request->m_priority <= 0x400) {
-            const Vector3 &cameraPosition = CameraManager::Instance()->GetStart(index);
+            const Vector3 &cameraPosition = CameraManager::Instance()->GetEye(index);
             float dist = (player->m_position - cameraPosition).Length();
             if (dist < s_fadeStartDist) {
                 float alpha;

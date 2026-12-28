@@ -42,17 +42,16 @@ class ProcessBase {
 CHECK_SIZEOF(ProcessBase, 0x4);
 
 /* PJSCamera::Collision::ProcessDeltaMoveNoLook (class name from RTTI; base ProcessBase). It
- * remembers the mode's start point after each run. The first run after UnkSlot0 runs the test of
- * fn_801C7A20; later runs return 0 while the start point has not moved, and otherwise run that
- * test only when fn_801C7C70 returns an object for the movement (else 0). Created by
- * fn_801C68E8. */
+ * remembers the mode's eye after each run. The first run after UnkSlot0 runs the test of
+ * fn_801C7A20; later runs return 0 while the eye has not moved, and otherwise run that test only
+ * when fn_801C7C70 returns an object for the movement (else 0). Created by fn_801C68E8. */
 class ProcessDeltaMoveNoLook : public ProcessBase {
   public:
     /* 0x801C6E08: calls UnkSlot0 through the vtable. */
     ProcessDeltaMoveNoLook();
     /* 0x801C6DAC. */
     virtual ~ProcessDeltaMoveNoLook();
-    /* 0x801C6D60: clears the flags, sets bit 0 and stores g_zeroVector as the last start point. */
+    /* 0x801C6D60: clears the flags, sets bit 0 and stores g_zeroVector as the last eye. */
     virtual void UnkSlot0();
     /* 0x801C6D1C. */
     virtual bool UnkSlot1(SonicteamUSA::System::Camera::CameraMode *mode, const Vector3 *first,
@@ -63,11 +62,11 @@ class ProcessDeltaMoveNoLook : public ProcessBase {
 
     /* Bit 0 is set by UnkSlot0 and cleared by the next run (behaviour from those functions). */
     /* 0x4 */ BitSet32 m_flags;
-    /* The mode's start point after the last run (name inferred). */
-    /* 0x8 */ Vector3 m_lastStart;
+    /* The mode's eye after the last run (name inferred). */
+    /* 0x8 */ Vector3 m_lastEye;
 };
 CHECK_OFFSETOF(ProcessDeltaMoveNoLook, m_flags, 0x4);
-CHECK_OFFSETOF(ProcessDeltaMoveNoLook, m_lastStart, 0x8);
+CHECK_OFFSETOF(ProcessDeltaMoveNoLook, m_lastEye, 0x8);
 CHECK_SIZEOF(ProcessDeltaMoveNoLook, 0x14);
 
 /* PJSCamera::Collision::ProcessRay2Eye (class name from RTTI; base ProcessBase): runs the test of

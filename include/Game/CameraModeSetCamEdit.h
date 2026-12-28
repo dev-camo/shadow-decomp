@@ -7,10 +7,10 @@
 
 namespace PJSCamera {
 
-/* PJSCamera::CameraModeSetCamEdit (class name from RTTI): a camera mode that moves its end point,
- * or turns its start point around the end point, with the floats and bits of the first element of
- * fn_80051734's object. Create allocates 0xD4 bytes. The virtual
- * functions are declared in the order of its vtable (0x8053C160). */
+/* PJSCamera::CameraModeSetCamEdit (class name from RTTI): a camera mode that moves its look point,
+ * or turns its eye around the look point, with the floats and bits of the first element of
+ * fn_80051734's object. Create allocates 0xD4 bytes. The virtual functions are declared in the
+ * order of its vtable (0x8053C160). */
 class CameraModeSetCamEdit : public PJSCameraMode {
   public:
     /* 0x801C5CD4. */
@@ -34,23 +34,22 @@ class CameraModeSetCamEdit : public PJSCameraMode {
     void fn_801C562C();
     void fn_801C593C();
 
-    /* The angles in radians by which the updates rotate the offset of the start point from the
-     * end point: x about the x axis, then y about the y axis (z is only cleared). */
+    /* The angles in radians by which the updates rotate the offset of the eye from the look point:
+     * x about the x axis, then y about the y axis (z is only cleared). */
     /* 0xAC */ Angle3 field_0xAC;
-    /* The factor of the movement of the end point and of the change of field_0xBC (2.5 after
+    /* The factor of the movement of the look point and of the change of field_0xBC (2.5 after
      * construction). */
     /* 0xB8 */ float field_0xB8;
-    /* The z of the start point's offset from the end point before the offset is rotated by
-     * field_0xAC.x and then field_0xAC.y (100 after construction). The updates add a signed
-     * amount to it with no clamp (USA (GUPE8P) 0x801C5754-0x801C575C and
-     * 0x801C5B10-0x801C5B18), so it can become 0 or negative; the paths that take the angles
-     * from the points store the measured distance between the points instead (0x801C58DC,
-     * 0x801C5BF8). */
+    /* The z of the eye's offset from the look point before the offset is rotated by field_0xAC.x
+     * and then field_0xAC.y (100 after construction). The updates add a signed amount to it with no
+     * clamp (USA (GUPE8P) 0x801C5754-0x801C575C and 0x801C5B10-0x801C5B18), so it can become 0 or
+     * negative; the paths that take the angles from the points store the measured distance between
+     * the points instead (0x801C58DC, 0x801C5BF8). */
     /* 0xBC */ float field_0xBC;
-    /* Flags of fn_801C593C, all 1 after construction: field_0xC0 enables the movement of the end
-     * point; field_0xC4 enables the turns and the change of field_0xBC, which also need
-     * field_0xC8 and field_0xCC respectively, and the placement of the start point by field_0xAC
-     * and field_0xBC (otherwise both are taken from the points). UnkSlot1 tests field_0xD0. */
+    /* Flags of fn_801C593C, all 1 after construction: field_0xC0 enables the movement of the look
+     * point; field_0xC4 enables the turns and the change of field_0xBC, which also need field_0xC8
+     * and field_0xCC respectively, and the placement of the eye by field_0xAC and field_0xBC
+     * (otherwise both are taken from the points). UnkSlot1 tests field_0xD0. */
     /* 0xC0 */ int field_0xC0;
     /* 0xC4 */ int field_0xC4;
     /* 0xC8 */ int field_0xC8;

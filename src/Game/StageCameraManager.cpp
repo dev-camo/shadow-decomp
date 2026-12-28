@@ -34,6 +34,8 @@ using SonicteamUSA::System::Camera::CameraAdjustParam;
 using SonicteamUSA::System::Camera::CameraManager;
 using SonicteamUSA::System::Camera::CameraMode;
 using SonicteamUSA::System::Camera::CameraModeParam;
+using SonicteamUSA::System::Camera::g_defaultRoll;
+using SonicteamUSA::System::Camera::g_defaultViewAngles;
 
 /* The implementation of PJSCamera::StageCameraManager (placeholder name after its constructor; the
  * original class is unknown). m_state selects the camera, and SetState builds the camera mode entry
@@ -470,8 +472,8 @@ void UnkStageCameraImpl_801CBB30::UpdateSlotTimer(boost::shared_ptr<CharInfo> ch
     if (m_slot.HasEntry() && !m_flags.Test(0)) {
         if (m_timer > 2.0f) {
             if (!IsNearZero(charInfo->m_velocity)) {
-                Vector3 slotDirection = m_slot.m_mode->m_points.GetDirection();
-                Vector3 entryDirection = m_entry->GetMode()->m_points.GetDirection();
+                Vector3 slotDirection = m_slot.m_mode->m_view.GetDirection();
+                Vector3 entryDirection = m_entry->GetMode()->m_view.GetDirection();
                 Vector3 a;
                 Vector3 b;
 
@@ -551,9 +553,9 @@ void UnkStageCameraImpl_801CBB30::SetState(State state, UnkCameraTrigger_801C8AD
             }
         }
         {
-            CameraModeParam modeParams(CameraManager::Instance()->GetStart(m_index),
-                                       m_target->m_cameraTargetPos, g_unk805F1708, g_unk805EDFA8,
-                                       0);
+            CameraModeParam modeParams(CameraManager::Instance()->GetEye(m_index),
+                                       m_target->m_cameraTargetPos, g_defaultRoll,
+                                       g_defaultViewAngles, 0);
             CameraAdjustParam params(
                 m_target->m_playerStatus.Test(Player::PlayerStatus::OnGround) ? 1.0f : 0.2f);
             boost::shared_ptr<CameraMode> mode = fn_8026F6A4(7, &modeParams, m_index);

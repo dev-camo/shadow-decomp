@@ -114,7 +114,7 @@ void BDHologram::UpdateBody(float dt) {
     case STATE_WAIT: {
         float triggerDistanceSquared = m_params.distance * m_params.distance;
 
-        const Vector3 &camera = CameraManager::Instance()->GetStart(0);
+        const Vector3 &camera = CameraManager::Instance()->GetEye(0);
         Vector3 point = camera;
         Vector3 self = m_charInfo->m_position;
         self.y = 0.0f;

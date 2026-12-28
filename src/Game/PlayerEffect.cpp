@@ -58,6 +58,7 @@ using SonicteamUSA::System::Camera::CameraAdjustParam;
 using SonicteamUSA::System::Camera::CameraMode;
 using SonicteamUSA::System::Camera::CameraModeParam;
 using SonicteamUSA::System::Camera::CameraModeUser;
+using SonicteamUSA::System::Camera::DiagonalToViewAngles;
 
 namespace {
 
@@ -571,12 +572,12 @@ void CameraDemo::StartLookFront() {
     fn_801CEAD4(m_request);
     g_gameState.currentStage.SetCameraDemoActive(0);
     /* The mode is "LookFront" (0xB in PJSCameraFactory) for camera unit 0. 140 degrees is its
-     * diagonal view angle (fn_8000F2E8), and the six floats are its parameters (see
+     * diagonal view angle (DiagonalToViewAngles), and the six floats are its parameters (see
      * UnkLookFrontState_801C557C). The two pairs are the times that the points and the view angles
      * take (see CameraAdjust): first for the adjuster that leads into the mode (2, "LinerLocal"),
      * second for the one that leads out of it (3, "OnlyAov"). */
     CameraModeParam params;
-    params.SetViewAngles(fn_8000F2E8(DegreesToRadians(140.0f)));
+    params.SetViewAngles(DiagonalToViewAngles(DegreesToRadians(140.0f)));
     params.m_float[0] = 200.0f;
     params.m_float[1] = 15.0f;
     params.m_float[2] = 10.0f;

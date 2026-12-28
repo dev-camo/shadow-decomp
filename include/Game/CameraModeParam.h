@@ -31,12 +31,12 @@ struct PackedVector3 {
 };
 CHECK_SIZEOF(PackedVector3, 0xC);
 
-/* The view that a mode's parameters give (name inferred, like that of the parameters): the start of
- * a CameraView, its points, roll and view angles, as plain floats. It is a member of the
+/* The view that a mode's parameters give (name inferred, like that of the parameters): the eye, the
+ * look point, the roll and the view angles of a CameraView as plain floats. It is a member of the
  * parameters: their destructor destroys it with -1, where a base class gets 0. */
 class CameraViewParam {
   public:
-    /* Copies the view's default points, 0.0 and the default pair (0x8000B4AC). */
+    /* Copies the default values of a view (0x8000B4AC). */
     CameraViewParam();
     /* Copies its arguments (0x8000B464). */
     CameraViewParam(const Vector3 &eye, const Vector3 &look, float value, const ViewAngles &pair);
@@ -58,10 +58,9 @@ class CameraViewParam {
         field_0x20 = value.y;
     }
 
-    /* The point of the eye and the point that the camera looks at, which become the start and the
-     * end point of the camera mode's record. They are separate floats: every function here copies
-     * them component by component and builds vectors from them (fn_8000B398, fn_8000B37C,
-     * fn_8000B3B4). */
+    /* The eye and the look point, which become those of the camera mode's view. They are separate
+     * floats: every function here copies them component by component and builds vectors from them
+     * (fn_8000B398, fn_8000B37C, fn_8000B3B4). */
     /* 0x00 */ float m_eyeX;
     /* 0x04 */ float m_eyeY;
     /* 0x08 */ float m_eyeZ;

@@ -36,24 +36,24 @@ CameraManager::~CameraManager() {
     }
 }
 
-void CameraManager::SetStart(const Vector3 &start, int index) {
+void CameraManager::SetEye(const Vector3 &eye, int index) {
     boost::shared_ptr<CameraMode> mode = GetUnit(index)->GetMode();
     if (mode) {
-        mode->SetStart(start);
+        mode->SetEye(eye);
     }
 }
 
-void CameraManager::SetEnd(const Vector3 &end, int index) {
+void CameraManager::SetLook(const Vector3 &look, int index) {
     boost::shared_ptr<CameraMode> mode = GetUnit(index)->GetMode();
     if (mode) {
-        mode->SetEnd(end);
+        mode->SetLook(look);
     }
 }
 
-void CameraManager::SetPoints(const Vector3 &start, const Vector3 &end, int index) {
+void CameraManager::SetPoints(const Vector3 &eye, const Vector3 &look, int index) {
     boost::shared_ptr<CameraMode> mode = GetUnit(index)->GetMode();
     if (mode) {
-        mode->SetPoints(start, end);
+        mode->SetPoints(eye, look);
     }
 }
 

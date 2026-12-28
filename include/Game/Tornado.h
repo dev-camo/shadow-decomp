@@ -57,7 +57,7 @@ class Tornado : public Gadget {
      * character info by the cylinder's offset. */
     void ReadOwner(SetAdapter *owner);
     /* Places the model at the character info's position, lowered by the cylinder's offset, and
-     * turns it about y to face the camera (the start point of unit 0's view). */
+     * turns it about y to face the camera (the eye of unit 0's view). */
     void UpdateModelMatrix();
     /* Queues a debug cylinder of the cylinder parameters and a debug line along the launch
      * direction. */

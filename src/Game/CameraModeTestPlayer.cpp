@@ -23,26 +23,25 @@ CameraModeTestPlayer::~CameraModeTestPlayer() {}
 /* Does nothing unless the character info that PlayerManager::GetPlayerByUser returns for the word
  * at 0xA0 locks to a non-null pointer. Then, with "target" for its position and "element" for
  * m_states[0] of fn_80051734's object:
- * - turns the start point about the target at the same distance: to the pitch and yaw of the start
- *   point minus the target (GetAngleXY) plus twice element.substick.y and element.substick.x, as
- *   degrees, with the pitch at least -89.9 degrees;
- * - clamps the start point's height over the target to 0 to 2 metres, and its horizontal distance
- *   from the target to at most 12 metres; a nonzero distance below 1.5 metres is scaled up to that
- *   (the scale divides by the distance with no check for 0); while that distance is below 2.5
- *   metres, the height is also at most 1 metre plus what the distance has over 1.5;
- * - stores in the mode the start point and, as the end point, the start point minus its horizontal
- *   offset and height, which for a nonzero horizontal distance is the target's position up to
- *   rounding. */
+ * - turns the eye about the target at the same distance: to the pitch and yaw of the eye minus the
+ *   target (GetAngleXY) plus twice element.substick.y and element.substick.x, as degrees, with the
+ *   pitch at least -89.9 degrees;
+ * - clamps the eye's height over the target to 0 to 2 metres, and its horizontal distance from the
+ *   target to at most 12 metres; a nonzero distance below 1.5 metres is scaled up to that (the
+ *   scale divides by the distance with no check for 0); while that distance is below 2.5 metres,
+ *   the height is also at most 1 metre plus what the distance has over 1.5;
+ * - stores in the mode the eye and, as the look point, the eye minus its horizontal offset and
+ *   height, which for a nonzero horizontal distance is the target's position up to rounding. */
 void CameraModeTestPlayer::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, float) {
     boost::shared_ptr<CharInfo> character;
 
     character = PlayerManager::Instance()->GetPlayerByUser(field_0xA0).lock();
     if (character) {
-        Vector3 start(m_points.m_start);
+        Vector3 eye(m_view.m_eye);
         Vector3 target(character->m_position);
         float turnY = UnkObjectSingleton_80051734::Instance()->m_states[0].substick.x;
         float turnX = UnkObjectSingleton_80051734::Instance()->m_states[0].substick.y;
-        Vector3 offset(start - target);
+        Vector3 offset(eye - target);
         Angle3 angles;
 
         GetAngleXY(offset, &angles.x, &angles.y);
@@ -58,14 +57,14 @@ void CameraModeTestPlayer::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest 
 
         rotated = RotateX(rotated, pitch);
         rotated = RotateY(rotated, yaw);
-        start = rotated + target;
+        eye = rotated + target;
 
-        Vector3 flat(start - target);
+        Vector3 flat(eye - target);
 
         flat.y = 0.0f;
 
         float distance = flat.Length();
-        float height = start.y - target.y;
+        float height = eye.y - target.y;
 
         if (height > MetersToUnits(2.0f)) {
             height = MetersToUnits(2.0f);
@@ -75,13 +74,13 @@ void CameraModeTestPlayer::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest 
 
         if (distance > MetersToUnits(12.0f)) {
             flat = flat * MetersToUnits(12.0f) * (1.0f / distance);
-            start.x = flat.x + target.x;
-            start.z = flat.z + target.z;
+            eye.x = flat.x + target.x;
+            eye.z = flat.z + target.z;
         } else if (distance < MetersToUnits(2.5f)) {
             if (distance < MetersToUnits(1.5f)) {
                 flat = flat * MetersToUnits(1.5f) * (1.0f / distance);
-                start.x = flat.x + target.x;
-                start.z = flat.z + target.z;
+                eye.x = flat.x + target.x;
+                eye.z = flat.z + target.z;
                 distance = MetersToUnits(1.5f);
             }
 
@@ -95,11 +94,11 @@ void CameraModeTestPlayer::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest 
         }
 
         flat.y = height;
-        start.y = target.y + flat.y;
+        eye.y = target.y + flat.y;
 
-        const Vector3 &end = start - flat;
+        const Vector3 &look = eye - flat;
 
-        m_points.SetPoints(start, end);
+        m_view.SetPoints(eye, look);
     }
 }
 
@@ -107,7 +106,7 @@ void CameraModeTestPlayer::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest 
  * the mode's. */
 void CameraModeTestPlayer::UnkSlot2(SonicteamUSA::System::Camera::CameraRequest *entry) {
     if (entry->m_adjustId != 0) {
-        m_points.SetPoints(CameraManager::Instance()->GetView(0));
+        m_view.SetPoints(CameraManager::Instance()->GetView(0));
     }
 }
 

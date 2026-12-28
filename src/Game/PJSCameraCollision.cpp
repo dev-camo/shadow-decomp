@@ -36,26 +36,26 @@ ProcessDeltaMoveNoLook::~ProcessDeltaMoveNoLook() {}
 void ProcessDeltaMoveNoLook::UnkSlot0() {
     m_flags.Clear();
     m_flags.Set(0);
-    m_lastStart = g_zeroVector;
+    m_lastEye = g_zeroVector;
 }
 
-/* Runs fn_801C6A98 and then remembers the mode's start point. */
+/* Runs fn_801C6A98 and then remembers the mode's eye. */
 bool ProcessDeltaMoveNoLook::UnkSlot1(CameraMode *mode, const Vector3 *first,
                                       const Vector3 *second) {
     bool result = fn_801C6A98(mode, first, second);
 
-    m_lastStart = mode->m_points.m_start;
+    m_lastEye = mode->m_view.m_eye;
     return result;
 }
 
 /* With bit 0 of the flags set (after UnkSlot0), runs fn_801C7A20, clears the bit and returns
- * fn_801C7A20's result. Otherwise returns false when all three components of the mode's start
- * point equal the last start point's. Else it normalises the movement in place (Vector3::Normalize,
- * which leaves the zero vector when the movement is too short), scales it by the movement's length
- * plus s_margin and returns false when fn_801C7C70 returns null for the segment from the last start
- * point to that point plus the scaled movement; otherwise it returns fn_801C7A20's result. A
- * movement too short to normalise leaves that end point equal to the last start point, so
- * fn_801C7C70 returns null without a test and the result is false. */
+ * fn_801C7A20's result. Otherwise returns false when all three components of the mode's eye equal
+ * the last eye's. Else it normalises the movement in place (Vector3::Normalize, which leaves the
+ * zero vector when the movement is too short), scales it by the movement's length plus s_margin and
+ * returns false when fn_801C7C70 returns null for the segment from the last eye to that point plus
+ * the scaled movement; otherwise it returns fn_801C7A20's result. A movement too short to normalise
+ * leaves the segment's end equal to the last eye, so fn_801C7C70 returns null without a test and
+ * the result is false. */
 bool ProcessDeltaMoveNoLook::fn_801C6A98(CameraMode *mode, const Vector3 *first,
                                          const Vector3 *second) {
     if (m_flags.Test(0)) {
@@ -65,25 +65,24 @@ bool ProcessDeltaMoveNoLook::fn_801C6A98(CameraMode *mode, const Vector3 *first,
         return result;
     }
 
-    Vector3 start(mode->m_points.m_start);
+    Vector3 eye(mode->m_view.m_eye);
     /* The original sets a bool from the three comparisons and then tests it (0x801C6B14-0x801C6B4C);
      * the comparisons written in the if condition branch on each one instead (0x10 bytes shorter,
      * measured). */
-    bool unchanged =
-        start.x == m_lastStart.x && start.y == m_lastStart.y && start.z == m_lastStart.z;
+    bool unchanged = eye.x == m_lastEye.x && eye.y == m_lastEye.y && eye.z == m_lastEye.z;
 
     if (unchanged) {
         return false;
     }
 
-    Vector3 movement(start - m_lastStart);
+    Vector3 movement(eye - m_lastEye);
     float length = movement.Length();
 
     movement.Normalize();
     movement *= length + s_margin;
 
-    const Vector3 &end = m_lastStart + movement;
-    boost::shared_ptr<CollisionResult> hit(fn_801C7C70(&m_lastStart, &end));
+    const Vector3 &end = m_lastEye + movement;
+    boost::shared_ptr<CollisionResult> hit(fn_801C7C70(&m_lastEye, &end));
 
     if (!hit) {
         return false;

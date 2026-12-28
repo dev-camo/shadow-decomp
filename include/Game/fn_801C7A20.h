@@ -31,15 +31,15 @@ extern "C" {
  * fn_801C778C, the count constructor that the shared pointer constructor fn_801C7730 calls: the
  * deleter call at 0x801C77F0 and the throw_exception call at 0x801C7800).
  *
- * fn_801C7A20, with dir the direction from first to the mode's start point normalised by
+ * fn_801C7A20, with dir the direction from first to the mode's eye normalised by
  * Vector3::Normalized (the zero vector when the two points are too close), tests with fn_801C7C70
- * the segment from first to the start point plus dir * margin. When that returns null it returns 0.
- * Otherwise, with near = the node's hit point - dir * margin and k = |near - first| / |start point
- * - first| (the division has no zero check), it takes c = second + (first - second) * k, normalises
- * c minus the mode's end point in place (Vector3::Normalize) and sets the new start point to c plus
- * that direction times |near - first|. It tests the segment from near to the new start point with
- * fn_801C7C70, replaces the new start point with the hit vector of the node it returns, if any,
- * stores it in the mode and returns 1. */
+ * the segment from first to the eye plus dir * margin. When that returns null it returns 0.
+ * Otherwise, with near = the node's hit point - dir * margin and k = |near - first| / |eye - first|
+ * (the division has no zero check), it takes c = second + (first - second) * k, normalises c minus
+ * the mode's look point in place (Vector3::Normalize) and sets the new eye to c plus that direction
+ * times |near - first|. It tests the segment from near to the new eye with fn_801C7C70, replaces
+ * the new eye with the hit vector of the node it returns, if any, stores it in the mode and returns
+ * 1. */
 bool fn_801C7A20(SonicteamUSA::System::Camera::CameraMode *mode, const Vector3 *first,
                  const Vector3 *second, float margin);
 SonicteamUSA::System::Collision::CollisionResult *fn_801C7C70(const Vector3 *from,

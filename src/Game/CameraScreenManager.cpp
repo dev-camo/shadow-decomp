@@ -23,8 +23,10 @@
 using SonicteamUSA::System::Camera::CameraManager;
 using SonicteamUSA::System::Camera::CameraScreenManager;
 using SonicteamUSA::System::Camera::CameraView;
+using SonicteamUSA::System::Camera::g_defaultViewAngles;
 using SonicteamUSA::System::Camera::GetScreenType;
 using SonicteamUSA::System::Camera::GetScreenUserID;
+using SonicteamUSA::System::Camera::GetViewWindow;
 using SonicteamUSA::System::Camera::ViewAngles;
 
 /* Screen sizes and the camera's view window (placeholder names; the static constructor at USA
@@ -68,8 +70,8 @@ inline void CameraScreenManager::ReleaseCamera() {
 CameraScreenManager::CameraScreenManager()
     : field_0x0(NULL), field_0x4(NULL), field_0x8(NULL), field_0xC(NULL), field_0x10(NULL),
       field_0x20(1) {
-    field_0x24.x = g_unk805EDFA8.x;
-    field_0x24.y = g_unk805EDFA8.y;
+    field_0x24.x = g_defaultViewAngles.x;
+    field_0x24.y = g_defaultViewAngles.y;
     fn_802717C0();
 }
 
@@ -122,7 +124,7 @@ void fn_80271BA8(CameraScreenManager *singleton, s32 mode) {
     if (!IsNearEqual(singleton->field_0x24.x, angles.x) ||
         !IsNearEqual(singleton->field_0x24.y, angles.y)) {
         Vector2 tangents;
-        fn_8000F860(&tangents, &angles);
+        GetViewWindow(&tangents, angles);
         /* Vector2 and RwV2d are both two floats. */
         RwCameraSetViewWindow(singleton->field_0x0, (const RwV2d *)&tangents);
         singleton->field_0x24.x = angles.x;

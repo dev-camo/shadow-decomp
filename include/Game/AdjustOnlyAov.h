@@ -22,7 +22,7 @@ class AdjustOnlyAov : public SonicteamUSA::System::Camera::CameraAdjust {
     /* Returns 3 (0x801CFCCC). */
     virtual int UnkSlot0();
     /* Does nothing (0x801CFD48). */
-    virtual void UnkSlot1(const SonicteamUSA::System::Camera::CameraView *points,
+    virtual void UnkSlot1(const SonicteamUSA::System::Camera::CameraView *view,
                           SonicteamUSA::System::Camera::CameraMode *mode);
     /* 0x801CFD24. */
     virtual void UnkSlot2(SonicteamUSA::System::Camera::CameraMode *mode, float arg1);

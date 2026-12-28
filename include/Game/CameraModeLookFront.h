@@ -35,9 +35,9 @@ struct UnkLookFrontState_801C557C {
     /* 0x801C5330. */
     void fn_801C5330(const Vector3 *target, float maxYaw, float maxPitch);
 
-    /* The distance of the end point ahead of the player along field_0x18. */
+    /* The distance of the look point ahead of the player along field_0x18. */
     /* 0x00 */ float field_0x0;
-    /* The distance of the start point from the raised point, away from the end point. */
+    /* The distance of the eye from the raised point, away from the look point. */
     /* 0x04 */ float field_0x4;
     /* The height of the raised point above the player, along PlayerBase::GetUp's vector. */
     /* 0x08 */ float field_0x8;

@@ -16,33 +16,33 @@ using SonicteamUSA::System::Camera::CameraModeParam;
 
 CameraModeFixLook::CameraModeFixLook(const CameraModeParam *params, int arg1)
     : PJSCameraMode(params, arg1), m_behindOffset(60.0f), m_headOffset(0.0f) {
-    m_points = fn_8000B3B4(m_params);
+    m_view = fn_8000B3B4(m_params);
     m_behindOffset = m_params.m_float[0];
     m_headOffset = m_params.m_float[1];
 }
 
 CameraModeFixLook::~CameraModeFixLook() {}
 
-/* Sets the end point to the look point of the mode's copy of the parameter block. The target point
- * is the vector at 0x0 of the target information of the unit with the index at 0xA0 plus its vector
- * at 0x30 times m_headOffset; the start point is the target point plus m_behindOffset times the
- * unit direction from the end point to the target point. When the target point is less than 1e-6
- * from the end point, Vector3::Normalize sets the direction to the zero vector and the start point
- * is the target point (for a finite m_behindOffset). Then sets the up direction to the
- * information's vector at 0x30 and, when the shared pointer to the collision process is not null,
- * runs the process with the target point and the information's vector at 0x0. */
+/* Takes the look point from the mode's copy of the parameter block. The target point is the vector
+ * at 0x0 of the target information of the unit with the index at 0xA0 plus its vector at 0x30 times
+ * m_headOffset; the eye is the target point plus m_behindOffset times the unit direction from the
+ * look point to the target point. When the target point is less than 1e-6 from the look point,
+ * Vector3::Normalize sets the direction to the zero vector and the eye is the target point (for a
+ * finite m_behindOffset). Then sets the up direction to the information's vector at 0x30 and, when
+ * the shared pointer to the collision process is not null, runs the process with the target point
+ * and the information's vector at 0x0. */
 void CameraModeFixLook::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, float) {
-    SetPoints(m_points.m_start, fn_8000B37C(&m_params));
+    SetPoints(m_view.m_eye, fn_8000B37C(&m_params));
 
     const SonicteamUSA::System::Camera::CameraTargetInfo *target =
         CameraManager::Instance()->GetTargetInfo(field_0xA0);
     Vector3 point(target->m_cameraTargetPos + target->field_0x30 * m_headOffset);
-    Vector3 offset(point - m_points.m_end);
+    Vector3 offset(point - m_view.m_look);
 
     offset.Normalize();
     offset *= m_behindOffset;
-    SetPoints(offset + point, m_points.m_end);
-    m_points.SetUp(target->field_0x30);
+    SetPoints(offset + point, m_view.m_look);
+    m_view.SetUp(target->field_0x30);
 
     if (m_process) {
         m_process->UnkSlot1(this, &point, &target->m_cameraTargetPos);

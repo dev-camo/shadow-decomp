@@ -328,7 +328,7 @@ void Tornado::UpdateModelMatrix() {
         Vector3 position = m_charInfo->m_position;
         position.y -= m_params.cylinderOffsetY;
 
-        const Vector3 &camera = CameraManager::Instance()->GetStart(0);
+        const Vector3 &camera = CameraManager::Instance()->GetEye(0);
         Vector3 toPoint = camera - position;
         Angle3 angles;
         toPoint.y = 0.0f;

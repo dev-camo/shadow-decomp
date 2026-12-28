@@ -143,7 +143,7 @@ void GiMissionTargetImpl::OnDraw(RednerDrawArgs &args) {
             return;
         }
 
-        Vector3 cameraPosition(CameraManager::Instance()->GetStart(singleton->fn_800623A8()));
+        Vector3 cameraPosition(CameraManager::Instance()->GetEye(singleton->fn_800623A8()));
         RwV3d camera = ToRwV3d(cameraPosition);
         matrix->at.x = camera.x - matrix->pos.x;
         matrix->at.y = camera.y - matrix->pos.y;

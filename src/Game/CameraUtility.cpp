@@ -12,10 +12,6 @@
 #include "Game/Geometry.h"
 #include <cmath>
 
-using SonicteamUSA::System::Camera::CameraView;
-using SonicteamUSA::System::Camera::GetScreenRectangle;
-using SonicteamUSA::System::Camera::ViewAngles;
-
 namespace SonicteamUSA {
 namespace System {
 namespace Camera {
@@ -36,49 +32,43 @@ Vector3 Transform3DTo2D(const Vector3 &position, int userId) {
     normalized.x = projected.x / -(projected.z * std::tan(0.5f * viewAngles.x)) / screenScale.x;
     normalized.y = projected.y / (projected.z * std::tan(0.5f * viewAngles.y)) / screenScale.y;
 
-    UnkPoint_80272EDC<int> point = fn_8000F4A0(normalized, screen);
+    UnkPoint_80272EDC<int> point = GetScreenPoint(normalized, screen);
     projected.x = point.x;
     projected.y = point.y;
     projected.z = -projected.z;
     return projected;
 }
 
-} // namespace Camera
-} // namespace System
-} // namespace SonicteamUSA
-
-extern "C" {
-
-Vector3 fn_8000F57C(const CameraView *view, const Vector3 *position, int arg2) {
-    Matrix34 matrix = view->GetViewMatrix();
+Vector3 ProjectPosition(const CameraView &view, const Vector3 &position, int screenType) {
+    Matrix34 matrix = view.GetViewMatrix();
 
     Vector2 screenScale;
-    fn_80272DB0(&screenScale, arg2);
+    fn_80272DB0(&screenScale, screenType);
 
-    Vector3 projected = matrix * *position;
+    Vector3 projected = matrix * position;
     projected.x =
-        projected.x / -(projected.z * std::tan(0.5f * view->m_viewAngles.x)) / screenScale.x;
+        projected.x / -(projected.z * std::tan(0.5f * view.m_viewAngles.x)) / screenScale.x;
     projected.y =
-        projected.y / (projected.z * std::tan(0.5f * view->m_viewAngles.y)) / screenScale.y;
+        projected.y / (projected.z * std::tan(0.5f * view.m_viewAngles.y)) / screenScale.y;
     return projected;
 }
 
-UnkPoint_80272EDC<int> fn_8000F4A0(const Vector2 &position, int screen) {
-    UnkRect_80272E94<int> *rect = GetScreenRectangle(screen);
+UnkPoint_80272EDC<int> GetScreenPoint(const Vector2 &position, int screenType) {
+    UnkRect_80272E94<int> *rect = GetScreenRectangle(screenType);
     UnkPoint_80272EDC<int> point;
     point.x = rect->GetX() + (int)(0.5f * (1.0f + position.x) * rect->size.w);
     point.y = rect->GetY() + (int)(0.5f * (1.0f + position.y) * rect->size.h);
     return point;
 }
 
-ViewAngles fn_8000F41C(float angle) {
+ViewAngles HorizontalToViewAngles(float angle) {
     if (angle > DegreesToRadians(180.0f)) {
         angle = DegreesToRadians(179.0f);
     }
     return ViewAngles(angle, 2.0f * std::atan(std::tan(0.5f * angle) / lbl_805EA980));
 }
 
-ViewAngles fn_8000F2E8(float angle) {
+ViewAngles DiagonalToViewAngles(float angle) {
     float diagonal = std::atan(1.0f / lbl_805EA980);
     if (angle > DegreesToRadians(180.0f)) {
         angle = DegreesToRadians(179.0f);
@@ -91,4 +81,7 @@ ViewAngles fn_8000F2E8(float angle) {
     result.y = 2.0f * std::atan(tanHalfY);
     return result;
 }
-}
+
+} // namespace Camera
+} // namespace System
+} // namespace SonicteamUSA

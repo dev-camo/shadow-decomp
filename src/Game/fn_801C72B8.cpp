@@ -38,12 +38,12 @@ CollisionResult *fn_801C7C70(const Vector3 *from, const Vector3 *to) {
 }
 
 /* Original preconditions: mode, first and second must be non-null; on the hit path, *first must
- * differ from mode->m_points.m_start (the function divides by the distance between them at USA
+ * differ from mode->m_points.m_eye (the function divides by the distance between them at USA
  * 0x801C7B74), and any non-null node returned by fn_801C7C70 must carry a non-null hit pointer. */
 bool fn_801C7A20(CameraMode *mode, const Vector3 *first, const Vector3 *second, float margin) {
-    Vector3 offset = mode->m_points.m_start - *first;
+    Vector3 offset = mode->m_view.m_eye - *first;
     Vector3 dir = offset.Normalized();
-    Vector3 probeEnd = mode->m_points.m_start + dir * margin;
+    Vector3 probeEnd = mode->m_view.m_eye + dir * margin;
     boost::shared_ptr<CollisionResult> hit(fn_801C7C70(first, &probeEnd));
     if (hit.get() == 0) {
         return false;
@@ -56,18 +56,18 @@ bool fn_801C7A20(CameraMode *mode, const Vector3 *first, const Vector3 *second, 
     Vector3 delta = *first - *second;
     delta *= nearDist / totalDist;
     Vector3 center = *second + delta;
-    Vector3 outDir = center - mode->m_points.m_end;
+    Vector3 outDir = center - mode->m_view.m_look;
     outDir.Normalize();
     outDir *= nearDist;
-    Vector3 newStart = center + outDir;
+    Vector3 newEye = center + outDir;
 
     {
-        boost::shared_ptr<CollisionResult> secondHit(fn_801C7C70(&nearPos, &newStart));
+        boost::shared_ptr<CollisionResult> secondHit(fn_801C7C70(&nearPos, &newEye));
         if (secondHit.get() != 0) {
-            newStart = secondHit.get()->GetHit()->GetPoint();
+            newEye = secondHit.get()->GetHit()->GetPoint();
         }
     }
-    mode->m_points.SetStart(newStart);
+    mode->m_view.SetEye(newEye);
     return true;
 }
 
