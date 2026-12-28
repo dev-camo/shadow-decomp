@@ -374,14 +374,11 @@ void ContainerNormal::ReleaseModel() {
 
 } // namespace Container
 
-/* The descriptor's first hook: adds CONTAINER.BIN to the resource requests (RequestResourceByIndex
- * with REQUEST_BIN). */
-extern "C" void fn_800F688C(void) {
+void Container::ContainerNormal::Initialize() {
     RequestResourceByIndex(CommonGadgetFile::CONTAINER_BIN, REQUEST_BIN);
 }
 
-/* The descriptor's second hook: does nothing. */
-extern "C" void fn_800F6888(void) {}
+void Container::ContainerNormal::Finalize() {}
 
 void Container::ContainerNormal::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
@@ -450,7 +447,16 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_80525470 = {
-    "CONTAINER", fn_800F688C, fn_800F6888, Container::ContainerNormal::Create, 0, 0, 9, 1,
-    0,           10,          s_paramInfo,
+GadgetTypeInfo g_containerNormalGadgetTypeInfo = {
+    "CONTAINER",
+    Container::ContainerNormal::Initialize,
+    Container::ContainerNormal::Finalize,
+    Container::ContainerNormal::Create,
+    0,
+    0,
+    9,
+    1,
+    0,
+    10,
+    s_paramInfo,
 };

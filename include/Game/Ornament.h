@@ -44,6 +44,17 @@ class Ornament : public Gadget {
     virtual void UpdateBody(float dt);
     virtual void ResetFromOwner(SetAdapter *owner);
 
+    /* Create the gadget under the Gadget root for the "ART WORK" and "ART WORK ZONE" descriptors
+     * (names inferred). */
+    static void Create(SetAdapter *owner);
+    static void CreateZone(SetAdapter *owner);
+    /* Request ARTISTWORK.BIN and ARTWORKZONE.BIN (names inferred). */
+    static void Initialize();
+    static void InitializeZone();
+    /* The descriptors' unload hooks; do nothing (names inferred). */
+    static void Finalize();
+    static void FinalizeZone();
+
     void fn_800E5B18();
     void fn_800E5BB8(SetAdapter *owner);
 

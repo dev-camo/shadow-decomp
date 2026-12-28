@@ -87,6 +87,10 @@ class Balloon : public Gadget {
     /* Creates the gadget under the Gadget root; nothing is constructed when the allocation
      * fails. */
     static void Create(SetAdapter *owner);
+    /* Requests BALLOON.BIN (name inferred). */
+    static void Initialize();
+    /* The descriptor's unload hook; does nothing (name inferred). */
+    static void Finalize();
 
     /* Copies the owner's position and rotation into the character info, copies the owner's
      * parameter block into m_params when its size is 0x1C (see BalloonParams) and sets m_state to

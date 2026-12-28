@@ -191,11 +191,11 @@ void DashRing::OnCollision(ColliDetectArgs &args) {
 
 } // namespace DashRing
 
-extern "C" void fn_801001F4(void) {
+void DashRing::DashRing::Initialize() {
     RequestResourceByIndex(CommonGadgetFile::DASHRING_BIN, REQUEST_BIN);
 }
 
-extern "C" void fn_801001F0(void) {}
+void DashRing::DashRing::Finalize() {}
 
 void DashRing::DashRing::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
@@ -209,7 +209,16 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_80525AFC = {
-    "DASHRING", fn_801001F4, fn_801001F0, DashRing::DashRing::Create, 0, 0, 6, 1,
-    0,          10,          s_paramInfo,
+GadgetTypeInfo g_dashRingGadgetTypeInfo = {
+    "DASHRING",
+    DashRing::DashRing::Initialize,
+    DashRing::DashRing::Finalize,
+    DashRing::DashRing::Create,
+    0,
+    0,
+    6,
+    1,
+    0,
+    10,
+    s_paramInfo,
 };

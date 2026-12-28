@@ -244,9 +244,9 @@ void EnergyCoreTask::Create(Type type, Vector3 *position, Angle3 *rotation, floa
 
 } // namespace EnergyCore
 
-extern "C" void fn_801011AC(void) {}
+void EnergyCore::SetEnergyCoreTask::Initialize() {}
 
-extern "C" void fn_801011A8(void) {}
+void EnergyCore::SetEnergyCoreTask::Finalize() {}
 
 void EnergyCore::SetEnergyCoreTask::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
@@ -260,10 +260,10 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_80525BBC = {
+GadgetTypeInfo g_energyCoreGadgetTypeInfo = {
     "ENERGY_CORE",
-    fn_801011AC,
-    fn_801011A8,
+    EnergyCore::SetEnergyCoreTask::Initialize,
+    EnergyCore::SetEnergyCoreTask::Finalize,
     EnergyCore::SetEnergyCoreTask::Create,
     0,
     0,

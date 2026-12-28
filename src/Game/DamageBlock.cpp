@@ -84,11 +84,11 @@ void DamageBlock::UpdateModelMatrix() {
     }
 }
 
-extern "C" void fn_801430A4(void) {
+void DamageBlock::Initialize() {
     RequestResource("DAMAGEBLOCK.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_801430A0(void) {}
+void DamageBlock::Finalize() {}
 
 void DamageBlock::Create(SetAdapter *owner) {
     new DamageBlock(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
@@ -99,7 +99,16 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_805297F8 = {
-    "DAMAGE BLOCK", fn_801430A4, fn_801430A0, DamageBlock::Create, 0, 0, 0x1134, 1, 0, 10,
+GadgetTypeInfo g_damageBlockGadgetTypeInfo = {
+    "DAMAGE BLOCK",
+    DamageBlock::Initialize,
+    DamageBlock::Finalize,
+    DamageBlock::Create,
+    0,
+    0,
+    0x1134,
+    1,
+    0,
+    10,
     s_paramInfo,
 };

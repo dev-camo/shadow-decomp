@@ -53,6 +53,10 @@ class RainEffect : public Gadget {
     /* Creates the gadget below the second task of PJSCameraSystem, which updates the camera manager
      * before it (name inferred). */
     static void Create(SetAdapter *owner);
+    /* Requests RAINEFFECT.BIN (name inferred). */
+    static void Initialize();
+    /* The descriptor's unload hook; does nothing (name inferred). */
+    static void Finalize();
 
     /* Reads position, rotation and parameters from the owner; the box size is turned into half
      * extents (name inferred). */
@@ -98,11 +102,11 @@ RainEffect::~RainEffect() {
     m_sound.Stop();
 }
 
-extern "C" void fn_800D525C(void) {
+void RainEffect::Initialize() {
     RequestResource("RAINEFFECT.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_800D5258(void) {}
+void RainEffect::Finalize() {}
 
 void RainEffect::Create(SetAdapter *owner) {
     new RainEffect(PJSCamera::PJSCameraSystem::Instance()->m_postTask, owner);
@@ -195,6 +199,16 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_805232D8 = {
-    "RainEffect", fn_800D525C, fn_800D5258, RainEffect::Create, 0, 0, 0x106D, 1, 0, 10, s_paramInfo,
+GadgetTypeInfo g_rainEffectGadgetTypeInfo = {
+    "RainEffect",
+    RainEffect::Initialize,
+    RainEffect::Finalize,
+    RainEffect::Create,
+    0,
+    0,
+    0x106D,
+    1,
+    0,
+    10,
+    s_paramInfo,
 };

@@ -57,11 +57,11 @@ static void OnHitChar(boost::shared_ptr<CharInfo> hit, void *context) {
     }
 }
 
-extern "C" void fn_800D345C(void) {
+void PowerDeviceCage::Initialize() {
     RequestResource("POWERDEVICECAGE.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_800D3458(void) {}
+void PowerDeviceCage::Finalize() {}
 
 void PowerDeviceCage::Create(SetAdapter *owner) {
     new PowerDeviceCage(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
@@ -261,7 +261,16 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_80523090 = {
-    "POWER_DEVICE_CAGE", fn_800D345C, fn_800D3458, PowerDeviceCage::Create, 0, 0, 0x839, 1, 0, 10,
+GadgetTypeInfo g_powerDeviceCageGadgetTypeInfo = {
+    "POWER_DEVICE_CAGE",
+    PowerDeviceCage::Initialize,
+    PowerDeviceCage::Finalize,
+    PowerDeviceCage::Create,
+    0,
+    0,
+    0x839,
+    1,
+    0,
+    10,
     s_paramInfo,
 };

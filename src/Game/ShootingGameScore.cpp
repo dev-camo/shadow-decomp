@@ -320,11 +320,11 @@ bool Score::IsFinished() {
 
 } // namespace ShootingGame
 
-extern "C" void fn_8013D91C(void) {
+void ShootingGame::Score::Initialize() {
     RequestResource(s_modelFile, REQUEST_BIN);
 }
 
-extern "C" void fn_8013D918(void) {}
+void ShootingGame::Score::Finalize() {}
 
 void ShootingGame::Score::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
@@ -337,7 +337,16 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_805292FC = {
-    "SHOOTING_PANEL", fn_8013D91C, fn_8013D918, ShootingGame::Score::Create, 0, 0, 0xC83, 1, 0, 10,
+GadgetTypeInfo g_shootingGameScoreGadgetTypeInfo = {
+    "SHOOTING_PANEL",
+    ShootingGame::Score::Initialize,
+    ShootingGame::Score::Finalize,
+    ShootingGame::Score::Create,
+    0,
+    0,
+    0xC83,
+    1,
+    0,
+    10,
     s_paramInfo,
 };

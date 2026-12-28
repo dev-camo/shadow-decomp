@@ -176,6 +176,10 @@ class HealingUnit : public GadgetPickup::PickupBase {
      * Reset with owner and creates a GadgetPickup::SetPickupBaseTask for it under the Gadget root
      * (only when the allocation succeeds; the result is not kept). */
     static void Create(SetAdapter *owner);
+    /* Requests HEALINGUNIT.BIN (name inferred). */
+    static void Initialize();
+    /* The descriptor's unload hook; does nothing (name inferred). */
+    static void Finalize();
     /* Hand out a unit without a descriptor: build a HealingUnit in a shared pointer, call its
      * Initialize with null and its Reset with position and rotation, create a
      * GadgetPickup::PickupBaseTask for it under the Gadget root (only when the allocation succeeds)

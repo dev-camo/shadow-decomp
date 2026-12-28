@@ -139,6 +139,10 @@ class CircusBall : public Gadget {
 
     /* Creates the gadget under the Gadget root (name inferred). */
     static void Create(SetAdapter *owner);
+    /* Requests CIRCUSBALL.BIN (name inferred). */
+    static void Initialize();
+    /* The descriptor's unload hook; does nothing (name inferred). */
+    static void Finalize();
 
     /* Reads position, rotation, parameters and com id from the owner (name inferred). */
     void ReadOwner(SetAdapter *owner);
@@ -307,11 +311,11 @@ void CircusBall::OnCollision(ColliDetectArgs &args) {
 
 } // namespace CircusBall
 
-extern "C" void fn_8012F6F8(void) {
+void CircusBall::CircusBall::Initialize() {
     RequestResource("CIRCUSBALL.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_8012F6F4(void) {}
+void CircusBall::CircusBall::Finalize() {}
 
 void CircusBall::CircusBall::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
@@ -339,7 +343,16 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_80528744 = {
-    "CIRCUS_BALL", fn_8012F6F8, fn_8012F6F4, CircusBall::CircusBall::Create, 0, 0, 0xC80, 1, 0, 10,
+GadgetTypeInfo g_circusBallGadgetTypeInfo = {
+    "CIRCUS_BALL",
+    CircusBall::CircusBall::Initialize,
+    CircusBall::CircusBall::Finalize,
+    CircusBall::CircusBall::Create,
+    0,
+    0,
+    0xC80,
+    1,
+    0,
+    10,
     s_paramInfo,
 };

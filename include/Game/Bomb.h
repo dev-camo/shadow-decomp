@@ -193,6 +193,10 @@ class Bomb : public GadgetPickup::PickupBase {
      * with owner and creates a GadgetPickup::SetPickupBaseTask for it under the Gadget root (only
      * when the allocation succeeds; the result is not kept). */
     static void Create(SetAdapter *owner);
+    /* Requests BOMB.BIN (name inferred). */
+    static void Initialize();
+    /* The descriptor's unload hook; does nothing (name inferred). */
+    static void Finalize();
     /* Hands out a bomb without a descriptor: builds a Bomb with owner in a shared pointer, calls
      * its Initialize with null and its Reset with position and rotation, creates a
      * GadgetPickup::PickupBaseTask for it under the Gadget root (only when the allocation succeeds)

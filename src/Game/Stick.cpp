@@ -354,11 +354,11 @@ bool Stick::ShowBrokenModel() {
 
 } // namespace Stick
 
-extern "C" void fn_80121B04(void) {
+void Stick::Stick::Initialize() {
     RequestResource("STICK.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_80121B00(void) {}
+void Stick::Stick::Finalize() {}
 
 void Stick::Stick::Create(SetAdapter *owner) {
     new Stick(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
@@ -389,6 +389,16 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_80527A10 = {
-    "STICK", fn_80121B04, fn_80121B00, Stick::Stick::Create, 0, 0, 0x12C, 1, 0, 10, s_paramInfo,
+GadgetTypeInfo g_stickGadgetTypeInfo = {
+    "STICK",
+    Stick::Stick::Initialize,
+    Stick::Stick::Finalize,
+    Stick::Stick::Create,
+    0,
+    0,
+    0x12C,
+    1,
+    0,
+    10,
+    s_paramInfo,
 };

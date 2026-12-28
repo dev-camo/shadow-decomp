@@ -220,11 +220,11 @@ void TargetSwitch::SetColor(float hitpoints) {
     }
 }
 
-extern "C" void fn_801245F4(void) {
+void TargetSwitch::Initialize() {
     RequestResource("TARGETSWITCH.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_801245F0(void) {}
+void TargetSwitch::Finalize() {}
 
 void TargetSwitch::Create(SetAdapter *owner) {
     new TargetSwitch(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
@@ -240,7 +240,16 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_80527D0C = {
-    "TARGETSWITCH", fn_801245F4, fn_801245F0, TargetSwitch::Create, 0, 0, 0x16, 1, 0, 10,
+GadgetTypeInfo g_targetSwitchGadgetTypeInfo = {
+    "TARGETSWITCH",
+    TargetSwitch::Initialize,
+    TargetSwitch::Finalize,
+    TargetSwitch::Create,
+    0,
+    0,
+    0x16,
+    1,
+    0,
+    10,
     s_paramInfo,
 };

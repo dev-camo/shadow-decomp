@@ -192,11 +192,11 @@ void RollCircleObj::OnDamage(AttackCallbackParam &param) {
 
 const char *RollCircle::s_name = "RollCircle";
 
-extern "C" void fn_800D6050(void) {
+void RollCircle::Initialize() {
     RequestResource("ROLLCIRCLE.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_800D604C(void) {}
+void RollCircle::Finalize() {}
 
 void RollCircle::Create(SetAdapter *owner) {
     new RollCircle(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
@@ -352,6 +352,16 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_805234EC = {
-    "ROLL_CIRCLE", fn_800D6050, fn_800D604C, RollCircle::Create, 0, 0, 0x836, 1, 0, 20, s_paramInfo,
+GadgetTypeInfo g_rollCircleGadgetTypeInfo = {
+    "ROLL_CIRCLE",
+    RollCircle::Initialize,
+    RollCircle::Finalize,
+    RollCircle::Create,
+    0,
+    0,
+    0x836,
+    1,
+    0,
+    20,
+    s_paramInfo,
 };

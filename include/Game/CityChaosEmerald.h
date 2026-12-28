@@ -23,6 +23,10 @@ class CityChaosEmerald : public Gadget {
 
     /* Creates the gadget under the Gadget root (name inferred). */
     static void Create(SetAdapter *owner);
+    /* Requests CITYCHAOSEMERALD.BIN (name inferred). */
+    static void Initialize();
+    /* The descriptor's unload hook; does nothing (name inferred). */
+    static void Finalize();
 
     /* Copies the owner's position, rotation and com id into the gadget (name inferred). */
     void CopyFromOwner(SetAdapter *owner);

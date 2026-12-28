@@ -61,6 +61,10 @@ class PowerDeviceCage : public Gadget {
 
     /* Creates the gadget under the Gadget root when its allocation succeeds (name inferred). */
     static void Create(SetAdapter *owner);
+    /* Requests POWERDEVICECAGE.BIN (name inferred). */
+    static void Initialize();
+    /* The descriptor's unload hook; does nothing (name inferred). */
+    static void Finalize();
 
     /* Reads the position, the rotation, the parameters and the com id from the owner (name
      * inferred). The parameters are copied into m_params only when the owner's parameter block is 4

@@ -22,52 +22,52 @@ using Sonicteam::System::Geometry::Line;
 
 /* Behind each entry stands its index, and for most types the name in the descriptor. */
 GadgetTypeInfo *g_gadgetTypeInfos[] = {
-    &lbl_8052AFC8,                                       /* 0x000 GadgetCommonDataStart */
+    &g_gadgetCommonDataStartGadgetTypeInfo,              /* 0x000 GadgetCommonDataStart */
     &g_sampleGadgetTypeInfo,                             /* 0x001 Sample */
-    &lbl_80525470,                                       /* 0x002 CONTAINER */
-    &lbl_80525658,                                       /* 0x003 HRD_CONTAINER */
-    &lbl_805257A4,                                       /* 0x004 UNBRK_CONTAINER */
-    &lbl_805258A4,                                       /* 0x005 WEAPON_CONTAINER */
+    &g_containerNormalGadgetTypeInfo,                    /* 0x002 CONTAINER */
+    &g_containerHardGadgetTypeInfo,                      /* 0x003 HRD_CONTAINER */
+    &g_containerUnbreakGadgetTypeInfo,                   /* 0x004 UNBRK_CONTAINER */
+    &g_containerWeaponGadgetTypeInfo,                    /* 0x005 WEAPON_CONTAINER */
     &g_containerSecretGadgetTypeInfo,                    /* 0x006 SECRET CONTAINER */
-    &lbl_80524708,                                       /* 0x007 BALLOON */
-    &lbl_80527898,                                       /* 0x008 SPRING */
-    &lbl_80525A14,                                       /* 0x009 DASHPANEL */
-    &lbl_80526784,                                       /* 0x00A JUMP_BOARD */
-    &lbl_80526BE4,                                       /* 0x00B RING */
-    &lbl_8052686C,                                       /* 0x00C LONGSPRING */
-    &lbl_80526EA0,                                       /* 0x00D SAVEPOINT */
-    &lbl_80528344,                                       /* 0x00E WEIGHT */
-    &lbl_805261AC,                                       /* 0x00F GOALRING */
-    &lbl_80527B40,                                       /* 0x010 SWITCH */
-    &lbl_80525AFC,                                       /* 0x011 DASHRING */
-    &lbl_80527D0C,                                       /* 0x012 TARGETSWITCH */
-    &lbl_80524C78,                                       /* 0x013 BOMB */
-    &lbl_80525E24,                                       /* 0x014 FAN */
-    &lbl_805271CC,                                       /* 0x015 SECRETKEY */
-    &lbl_80527158,                                       /* 0x016 SECRETDOOR */
-    &lbl_805249F4,                                       /* 0x017 BREAK_BLAST */
-    &lbl_80524E90,                                       /* 0x018 BRK_OBJ */
-    &lbl_80524FCC,                                       /* 0x019 CAGE */
-    &lbl_80525118,                                       /* 0x01A CAPTURE_CAGE */
-    &lbl_80526490,                                       /* 0x01B HINTRING */
-    &lbl_80527FC0,                                       /* 0x01C UD_REEL */
-    &lbl_805265B0,                                       /* 0x01D ITEM_BOX */
-    &lbl_80524840,                                       /* 0x01E */
-    &lbl_80524920,                                       /* 0x01F */
-    &lbl_80525FA4,                                       /* 0x020 FIRE */
-    &lbl_80525BBC,                                       /* 0x021 ENERGY_CORE */
-    &lbl_805269C4,                                       /* 0x022 POISON_GAS */
-    &lbl_805280DC,                                       /* 0x023 WARP_HOLE */
-    &lbl_80526D4C,                                       /* 0x024 ROCKET */
-    &lbl_80527670,                                       /* 0x025 SET_VEHICLE */
-    &lbl_80527734,                                       /* 0x026 SET_WEAPON */
+    &g_balloonGadgetTypeInfo,                            /* 0x007 BALLOON */
+    &g_springGadgetTypeInfo,                             /* 0x008 SPRING */
+    &g_dashPanelGadgetTypeInfo,                          /* 0x009 DASHPANEL */
+    &g_jumpBoardGadgetTypeInfo,                          /* 0x00A JUMP_BOARD */
+    &g_ringGadgetTypeInfo,                               /* 0x00B RING */
+    &g_longSpringGadgetTypeInfo,                         /* 0x00C LONGSPRING */
+    &g_savePointGadgetTypeInfo,                          /* 0x00D SAVEPOINT */
+    &g_weightGadgetTypeInfo,                             /* 0x00E WEIGHT */
+    &g_goalRingGadgetTypeInfo,                           /* 0x00F GOALRING */
+    &g_switchGadgetTypeInfo,                             /* 0x010 SWITCH */
+    &g_dashRingGadgetTypeInfo,                           /* 0x011 DASHRING */
+    &g_targetSwitchGadgetTypeInfo,                       /* 0x012 TARGETSWITCH */
+    &g_bombGadgetTypeInfo,                               /* 0x013 BOMB */
+    &g_fanGadgetTypeInfo,                                /* 0x014 FAN */
+    &g_secretKeyGadgetTypeInfo,                          /* 0x015 SECRETKEY */
+    &g_secretDoorGadgetTypeInfo,                         /* 0x016 SECRETDOOR */
+    &g_blastBreakGadgetTypeInfo,                         /* 0x017 BREAK_BLAST */
+    &g_breakObjGadgetTypeInfo,                           /* 0x018 BRK_OBJ */
+    &g_cageGadgetTypeInfo,                               /* 0x019 CAGE */
+    &g_captureCageGadgetTypeInfo,                        /* 0x01A CAPTURE_CAGE */
+    &g_hintRingGadgetTypeInfo,                           /* 0x01B HINTRING */
+    &g_upDownReelGadgetTypeInfo,                         /* 0x01C UD_REEL */
+    &g_itemBoxGadgetTypeInfo,                            /* 0x01D ITEM_BOX */
+    &g_batteryArmyGadgetTypeInfo,                        /* 0x01E */
+    &g_batteryBlackKillerGadgetTypeInfo,                 /* 0x01F */
+    &g_fireGadgetTypeInfo,                               /* 0x020 FIRE */
+    &g_energyCoreGadgetTypeInfo,                         /* 0x021 ENERGY_CORE */
+    &g_poisonGasGadgetTypeInfo,                          /* 0x022 POISON_GAS */
+    &g_warpHoleGadgetTypeInfo,                           /* 0x023 WARP_HOLE */
+    &g_rocketBaseGadgetTypeInfo,                         /* 0x024 ROCKET */
+    &g_setVehicleGadgetTypeInfo,                         /* 0x025 SET_VEHICLE */
+    &g_setWeaponGadgetTypeInfo,                          /* 0x026 SET_WEAPON */
     &g_setCharacterGadgetTypeInfo,                       /* 0x027 SET_CHARACTOR */
-    &lbl_80524BD4,                                       /* 0x028 BlockChange */
-    &lbl_80525278,                                       /* 0x029 CATCHSTICK */
-    &lbl_805275B8,                                       /* 0x02A PARTICLE */
-    &lbl_80526234,                                       /* 0x02B HEALING_UNIT */
-    &lbl_80527440,                                       /* 0x02C SETCOLLISION */
-    &lbl_805260A4,                                       /* 0x02D Fruit */
+    &g_blockChangeGadgetTypeInfo,                        /* 0x028 BlockChange */
+    &g_catchStickGadgetTypeInfo,                         /* 0x029 CATCHSTICK */
+    &g_setParticleGadgetTypeInfo,                        /* 0x02A PARTICLE */
+    &g_healingUnitGadgetTypeInfo,                        /* 0x02B HEALING_UNIT */
+    &g_setCollisionGadgetTypeInfo,                       /* 0x02C SETCOLLISION */
+    &g_fruitGadgetTypeInfo,                              /* 0x02D Fruit */
     &g_lightColliGadgetTypeInfo,                         /* 0x02E LIGHT_COLI */
     &g_hintCollisionGadgetTypeInfo,                      /* 0x02F HINT COLLISION */
     &g_debugMissionClearCollisionGadgetTypeInfo,         /* 0x030 DebugDebugMissionClearCollision */
@@ -75,10 +75,10 @@ GadgetTypeInfo *g_gadgetTypeInfos[] = {
     &g_setGeneratorGadgetTypeInfo,                       /* 0x032 SET GENERATOR */
     &g_missionClearCollisionGadgetTypeInfo,              /* 0x033 MissionClearCollision */
     &g_hintControllerGadgetTypeInfo,                     /* 0x034 HINT CONTROLLER */
-    &lbl_80527E30,                                       /* 0x035 TANK */
+    &g_tankGadgetTypeInfo,                               /* 0x035 TANK */
     &g_setSeLoopGadgetTypeInfo,                          /* 0x036 SET_SE_LOOP */
     &g_setSeOneShotGadgetTypeInfo,                       /* 0x037 SET_SE_ONESHOT */
-    &lbl_8052AFEC,                                       /* 0x038 GadgetCommonDataEnd */
+    &g_gadgetCommonDataEndGadgetTypeInfo,                /* 0x038 GadgetCommonDataEnd */
     &g_weaponDataStartGadgetTypeInfo,                    /* 0x039 WeaponDataStart */
     &g_handGunGadgetTypeInfo,                            /* 0x03A */
     &g_subMachineGunGadgetTypeInfo,                      /* 0x03B */
@@ -111,19 +111,19 @@ GadgetTypeInfo *g_gadgetTypeInfos[] = {
     &g_darkHammerGadgetTypeInfo,                         /* 0x056 */
     &g_EggSpearGadgetTypeInfo,                           /* 0x057 */
     &g_weaponDataEndGadgetTypeInfo,                      /* 0x058 WeaponDataEnd */
-    &lbl_8052B678,                                       /* 0x059 GadgetStageDataStart */
-    &lbl_80527A10,                                       /* 0x05A STICK */
-    &lbl_80527E0C,                                       /* 0x05B TURNOVER */
-    &lbl_80524490,                                       /* 0x05C ART WORK */
-    &lbl_805244B4,                                       /* 0x05D ART WORK ZONE */
-    &lbl_80524340,                                       /* 0x05E ART GADGET */
-    &lbl_80524364,                                       /* 0x05F ART GADGET ZONE */
-    &lbl_80529D68,                                       /* 0x060 FOOTING */
-    &lbl_8052A0B0,                                       /* 0x061 MOVE_FOOTING */
-    &lbl_80529CB0,                                       /* 0x062 ELEVATOR */
-    &lbl_805299D4,                                       /* 0x063 DOOR */
-    &lbl_805297F8,                                       /* 0x064 DAMAGE BLOCK */
-    &lbl_80525E48,                                       /* 0x065 FAN STAGE */
+    &g_gadgetStageDataStartGadgetTypeInfo,               /* 0x059 GadgetStageDataStart */
+    &g_stickGadgetTypeInfo,                              /* 0x05A STICK */
+    &g_turnOverGadgetTypeInfo,                           /* 0x05B TURNOVER */
+    &g_ornamentGadgetTypeInfo,                           /* 0x05C ART WORK */
+    &g_ornamentZoneGadgetTypeInfo,                       /* 0x05D ART WORK ZONE */
+    &g_breakableOrnamentGadgetTypeInfo,                  /* 0x05E ART GADGET */
+    &g_breakableOrnamentZoneGadgetTypeInfo,              /* 0x05F ART GADGET ZONE */
+    &g_footingGadgetTypeInfo,                            /* 0x060 FOOTING */
+    &g_footingMovableGadgetTypeInfo,                     /* 0x061 MOVE_FOOTING */
+    &g_elevatorGadgetTypeInfo,                           /* 0x062 ELEVATOR */
+    &g_doorGadgetTypeInfo,                               /* 0x063 DOOR */
+    &g_damageBlockGadgetTypeInfo,                        /* 0x064 DAMAGE BLOCK */
+    &g_fanStageGadgetTypeInfo,                           /* 0x065 FAN STAGE */
     &g_Stick0100GadgetTypeInfo,                          /* 0x066 */
     &g_Stick0200GadgetTypeInfo,                          /* 0x067 */
     &g_Stick0201GadgetTypeInfo,                          /* 0x068 */
@@ -146,41 +146,41 @@ GadgetTypeInfo *g_gadgetTypeInfos[] = {
     &g_Stick0603GadgetTypeInfo,                          /* 0x079 */
     &g_Stick0604GadgetTypeInfo,                          /* 0x07A */
     &g_Stick0700GadgetTypeInfo,                          /* 0x07B */
-    &lbl_8052A494,                                       /* 0x07C FIRE_VINE */
-    &lbl_80529534,                                       /* 0x07D BREAKWALL */
-    &lbl_8052A2F0,                                       /* 0x07E NOBI_KUSA */
-    &lbl_80529744,                                       /* 0x07F CATAPULT */
-    &lbl_80529AF4,                                       /* 0x080 EGG_BALLOON */
+    &g_vineGadgetTypeInfo,                               /* 0x07C FIRE_VINE */
+    &g_breakWallGadgetTypeInfo,                          /* 0x07D BREAKWALL */
+    &g_stretchGrassGadgetTypeInfo,                       /* 0x07E NOBI_KUSA */
+    &g_catapultGadgetTypeInfo,                           /* 0x07F CATAPULT */
+    &g_eggBalloonGadgetTypeInfo,                         /* 0x080 EGG_BALLOON */
     &g_eggBalloonColiGadgetTypeInfo,                     /* 0x081 E_B_COLI */
     &g_secretDiskGadgetTypeInfo,                         /* 0x082 SECRET DISK */
-    &lbl_80523E08,                                       /* 0x083 TORNADO */
-    &lbl_80523F50,                                       /* 0x084 TORNADO_COLLI */
-    &lbl_805234EC,                                       /* 0x085 ROLL_CIRCLE */
-    &lbl_8052383C,                                       /* 0x086 STONE_POLE */
-    &lbl_80523BE0,                                       /* 0x087 STONE_STATUE */
-    &lbl_80523090,                                       /* 0x088 POWER_DEVICE_CAGE */
-    &lbl_80522E90,                                       /* 0x089 EggFleet */
-    &lbl_805231C8,                                       /* 0x08A POWER_DEVICE_NAKED */
-    &lbl_805232D8,                                       /* 0x08B RainEffect */
+    &g_tornadoGadgetTypeInfo,                            /* 0x083 TORNADO */
+    &g_tornadoCollisionGadgetTypeInfo,                   /* 0x084 TORNADO_COLLI */
+    &g_rollCircleGadgetTypeInfo,                         /* 0x085 ROLL_CIRCLE */
+    &g_poleHolderGadgetTypeInfo,                         /* 0x086 STONE_POLE */
+    &g_stoneStatueGadgetTypeInfo,                        /* 0x087 STONE_STATUE */
+    &g_powerDeviceCageGadgetTypeInfo,                    /* 0x088 POWER_DEVICE_CAGE */
+    &g_fleetHolderGadgetTypeInfo,                        /* 0x089 EggFleet */
+    &g_powerDeviceNakedGadgetTypeInfo,                   /* 0x08A POWER_DEVICE_NAKED */
+    &g_rainEffectGadgetTypeInfo,                         /* 0x08B RainEffect */
     &g_testNakazawaGadgetTypeInfo,                       /* 0x08C TESTNAKAZAWA */
-    &lbl_80528744,                                       /* 0x08D CIRCUS_BALL */
-    &lbl_80528B74,                                       /* 0x08E FIRE_RING */
-    &lbl_80528AB0,                                       /* 0x08F Cream */
-    &lbl_805285D8,                                       /* 0x090 Chao */
-    &lbl_80528DEC,                                       /* 0x091 Monster */
-    &lbl_80528F9C,                                       /* 0x092 MonsterControl */
+    &g_circusBallGadgetTypeInfo,                         /* 0x08D CIRCUS_BALL */
+    &g_fireRingGadgetTypeInfo,                           /* 0x08E FIRE_RING */
+    &g_creamGadgetTypeInfo,                              /* 0x08F Cream */
+    &g_chaoHolderGadgetTypeInfo,                         /* 0x090 Chao */
+    &g_monsterGadgetTypeInfo,                            /* 0x091 Monster */
+    &g_monsterControlGadgetTypeInfo,                     /* 0x092 MonsterControl */
     &g_giantLanternGadgetTypeInfo,                       /* 0x093 GiantLantern */
-    &lbl_805289AC,                                       /* 0x094 Coaster */
-    &lbl_80529404,                                       /* 0x095 ThreatObj */
-    &lbl_805291B8,                                       /* 0x096 PARK_BALLOON */
-    &lbl_805292FC,                                       /* 0x097 SHOOTING_PANEL */
-    &lbl_80528C94,                                       /* 0x098 GONG */
-    &lbl_805284B0,                                       /* 0x099 CandleStick */
-    &lbl_80528804,                                       /* 0x09A CIRCUS_POLE */
-    &lbl_80529A04,                                       /* 0x09B MORPHDOOR */
-    &lbl_80523F9C,                                       /* 0x09C CityChaosEmerald */
-    &lbl_805241D8,                                       /* 0x09D FallBuilding */
-    &lbl_805240A0,                                       /* 0x09E CityLaser */
+    &g_coasterGadgetTypeInfo,                            /* 0x094 Coaster */
+    &g_threatObjHolderGadgetTypeInfo,                    /* 0x095 ThreatObj */
+    &g_shootingGameBalloonGadgetTypeInfo,                /* 0x096 PARK_BALLOON */
+    &g_shootingGameScoreGadgetTypeInfo,                  /* 0x097 SHOOTING_PANEL */
+    &g_gongGadgetTypeInfo,                               /* 0x098 GONG */
+    &g_candleStickGadgetTypeInfo,                        /* 0x099 CandleStick */
+    &g_circusPoleGadgetTypeInfo,                         /* 0x09A CIRCUS_POLE */
+    &g_morphDoorGadgetTypeInfo,                          /* 0x09B MORPHDOOR */
+    &g_cityChaosEmeraldGadgetTypeInfo,                   /* 0x09C CityChaosEmerald */
+    &g_fallBuildingHolderGadgetTypeInfo,                 /* 0x09D FallBuilding */
+    &g_cityLaserHolderGadgetTypeInfo,                    /* 0x09E CityLaser */
     &g_cityGadgetGadgetTypeInfo,                         /* 0x09F CITYGADGET */
     &g_helicopterGadgetTypeInfo,                         /* 0x0A0 Helicopter */
     &g_cityBombBigGadgetTypeInfo,                        /* 0x0A1 CITY_BOMB_BIG */
@@ -193,11 +193,11 @@ GadgetTypeInfo *g_gadgetTypeInfos[] = {
     &g_elecCircuitGadgetTypeInfo,                        /* 0x0A8 ELEC_CIRCUIT */
     &g_elecCircuitEntranceGadgetTypeInfo,                /* 0x0A9 ELEC_ENTRANCE */
     &g_elecCircuitExitGadgetTypeInfo,                    /* 0x0AA ELEC_EXIT */
-    &lbl_8052A8BC,                                       /* 0x0AB ELEC_LIGHT */
+    &g_elecSearchLightGadgetTypeInfo,                    /* 0x0AB ELEC_LIGHT */
     &g_elecPanelGadgetTypeInfo,                          /* 0x0AC ELEC_PANEL */
-    &lbl_8052A6E8,                                       /* 0x0AD ELEC_BAR */
-    &lbl_8052AAF0,                                       /* 0x0AE ELEC_SECURITY */
-    &lbl_8052ACC0,                                       /* 0x0AF ELEC_BIGBLOCK */
+    &g_elecBarGadgetTypeInfo,                            /* 0x0AD ELEC_BAR */
+    &g_elecSecurityCodeGeneratorGadgetTypeInfo,          /* 0x0AE ELEC_SECURITY */
+    &g_elecBlockGadgetTypeInfo,                          /* 0x0AF ELEC_BIGBLOCK */
     &g_elecCristalWallGadgetTypeInfo,                    /* 0x0B0 ELEC_WALL */
     &g_elecCristalWallSwitchGadgetTypeInfo,              /* 0x0B1 ELEC_WALLSWITCH */
     &g_elecBarrierGadgetTypeInfo,                        /* 0x0B2 ELEC_BARRIER */
@@ -205,7 +205,7 @@ GadgetTypeInfo *g_gadgetTypeInfos[] = {
     &g_elecBombGadgetTypeInfo,                           /* 0x0B4 ELEC_BOMB */
     &g_elecAccessPanelGadgetTypeInfo,                    /* 0x0B5 ELEC_ACCESS */
     &g_elecFanGadgetTypeInfo,                            /* 0x0B6 ELEC_FAN */
-    &lbl_8052ADE8,                                       /* 0x0B7 ELEC_SPRING */
+    &g_springPanelGadgetTypeInfo,                        /* 0x0B7 ELEC_SPRING */
     &g_elecFireWallGadgetTypeInfo,                       /* 0x0B8 ELEC_FIREWALL */
     &g_elecCubeGadgetTypeInfo,                           /* 0x0B9 ELEC_CUBE */
     &g_elecSmallCubeGadgetTypeInfo,                      /* 0x0BA ELEC_SMALLCUBE */
@@ -256,7 +256,7 @@ GadgetTypeInfo *g_gadgetTypeInfos[] = {
     &g_suctionPillarGadgetTypeInfo,                      /* 0x0E7 SUCTION PILLAR */
     &g_baGunShipGadgetTypeInfo,                          /* 0x0E8 BA GUNSHIP */
     &g_bdTrueGadgetTypeInfo,                             /* 0x0E9 BD True */
-    &lbl_8052B69C,                                       /* 0x0EA GadgetStageDataEnd */
+    &g_gadgetStageDataEndGadgetTypeInfo,                 /* 0x0EA GadgetStageDataEnd */
     &g_enemyEntryStartGadgetTypeInfo,                    /* 0x0EB EnemyEntryStart */
     &GunSoldier::lbl_80538760,                           /* 0x0EC GUN_SOLDIER */
     &lbl_80536050,                                       /* 0x0ED GUN_BEETLE */

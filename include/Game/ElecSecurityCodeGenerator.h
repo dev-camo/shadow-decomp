@@ -44,6 +44,11 @@ class ElecSecurityCodeGenerator : public Gadget {
 
     /* Creates the generator under the Gadget root (name inferred). */
     static void Create(SetAdapter *owner);
+    /* Requests SECURITY.BIN and creates the owner set for the kind 0x7D4, the id in the descriptor
+     * (name inferred). */
+    static void Initialize();
+    /* Deletes the owner set (name inferred). */
+    static void Finalize();
 
     /* Copies the owner's position, rotation, parameters and com id into the generator (name
      * inferred). */

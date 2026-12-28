@@ -39,6 +39,10 @@ class Fire : public Gadget {
 
     /* Creates the gadget under the Gadget root (name inferred). */
     static void Create(SetAdapter *owner);
+    /* The descriptor's load hook; does nothing (name inferred). */
+    static void Initialize();
+    /* The descriptor's unload hook; does nothing (name inferred). */
+    static void Finalize();
 
     /* Copies the owner's position, rotation and scale parameters into the gadget and returns to
      * STATE_START (name inferred). */

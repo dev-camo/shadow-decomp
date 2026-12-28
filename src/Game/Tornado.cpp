@@ -241,11 +241,11 @@ void TornadoTowing::Launch(boost::shared_ptr<CharInfo> charInfo) {
     charInfo->ReceiveCommand(new Player::StreamCommand(false, 4));
 }
 
-extern "C" void fn_800DE434(void) {
+void Tornado::Initialize() {
     RequestResource("TORNADO.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_800DE430(void) {}
+void Tornado::Finalize() {}
 
 void Tornado::Create(SetAdapter *owner) {
     new Tornado(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
@@ -387,6 +387,7 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_80523E08 = {
-    "TORNADO", fn_800DE434, fn_800DE430, Tornado::Create, 0, 0, 0x834, 1, 0, 10, s_paramInfo,
+GadgetTypeInfo g_tornadoGadgetTypeInfo = {
+    "TORNADO", Tornado::Initialize, Tornado::Finalize, Tornado::Create, 0, 0, 0x834, 1, 0,
+    10,        s_paramInfo,
 };

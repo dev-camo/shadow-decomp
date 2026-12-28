@@ -475,7 +475,7 @@ bool BatteryArmy::fn_801B624C() {
 
 /* The descriptor of the gadget type "BatteryArmy" (layout in GadgetTypeInfo.h). Its name, like the
  * name of the vehicle kind record below, is copied in by the static initialiser. */
-GadgetTypeInfo lbl_80524840 = {
+GadgetTypeInfo g_batteryArmyGadgetTypeInfo = {
     Vehicle::BatteryArmy::s_name,
     Vehicle::BatteryArmy::Initialize,
     Vehicle::BatteryArmy::Finalize,

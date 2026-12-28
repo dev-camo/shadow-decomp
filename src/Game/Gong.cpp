@@ -405,12 +405,12 @@ extern "C" void fn_80136B5C(int arg0) {
     }
 }
 
-extern "C" void fn_80136B14(void) {
+void Gong::Gong::Initialize() {
     RequestResource("GONG.BIN", REQUEST_BIN);
     RequestResource(TCsdSystem::Instance()->fn_8004237C("PR0302RINGANM", 1), REQUEST_FILE);
 }
 
-extern "C" void fn_80136B10(void) {}
+void Gong::Gong::Finalize() {}
 
 void Gong::Gong::Create(SetAdapter *owner) {
     new Gong(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
@@ -421,6 +421,16 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_80528C94 = {
-    "GONG", fn_80136B14, fn_80136B10, Gong::Gong::Create, 0, 0, 0xC81, 1, 0, 10, s_paramInfo,
+GadgetTypeInfo g_gongGadgetTypeInfo = {
+    "GONG",
+    Gong::Gong::Initialize,
+    Gong::Gong::Finalize,
+    Gong::Gong::Create,
+    0,
+    0,
+    0xC81,
+    1,
+    0,
+    10,
+    s_paramInfo,
 };

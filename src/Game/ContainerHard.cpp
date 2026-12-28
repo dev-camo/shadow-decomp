@@ -358,14 +358,11 @@ void ContainerHard::ReleaseModel() {
 
 } // namespace Container
 
-/* The descriptor's first hook: adds CONTAINERHARD.BIN to the resource requests
- * (RequestResourceByIndex with REQUEST_BIN). */
-extern "C" void fn_800F997C(void) {
+void Container::ContainerHard::Initialize() {
     RequestResourceByIndex(CommonGadgetFile::CONTAINERHARD_BIN, REQUEST_BIN);
 }
 
-/* The descriptor's second hook: does nothing. */
-extern "C" void fn_800F9978(void) {}
+void Container::ContainerHard::Finalize() {}
 
 void Container::ContainerHard::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
@@ -438,10 +435,10 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_80525658 = {
+GadgetTypeInfo g_containerHardGadgetTypeInfo = {
     "HRD_CONTAINER",
-    fn_800F997C,
-    fn_800F9978,
+    Container::ContainerHard::Initialize,
+    Container::ContainerHard::Finalize,
     Container::ContainerHard::Create,
     0,
     0,

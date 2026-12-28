@@ -322,11 +322,11 @@ bool BreakWall::ShowCrackedModel() {
 } // namespace BreakWall
 
 /* Uses the literal: the original takes the string's address here instead of loading s_modelFile. */
-extern "C" void fn_801402D4(void) {
+void BreakWall::BreakWall::Initialize() {
     RequestResource("BREAKWALL.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_801402D0(void) {}
+void BreakWall::BreakWall::Finalize() {}
 
 void BreakWall::BreakWall::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
@@ -339,7 +339,16 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_80529534 = {
-    "BREAKWALL", fn_801402D4, fn_801402D0, BreakWall::BreakWall::Create, 0, 0, 0x1135, 1,
-    0,           10,          s_paramInfo,
+GadgetTypeInfo g_breakWallGadgetTypeInfo = {
+    "BREAKWALL",
+    BreakWall::BreakWall::Initialize,
+    BreakWall::BreakWall::Finalize,
+    BreakWall::BreakWall::Create,
+    0,
+    0,
+    0x1135,
+    1,
+    0,
+    10,
+    s_paramInfo,
 };

@@ -405,14 +405,11 @@ void BombBlast::OnHitBefore(AttackCallbackParam &param) {}
 
 } // namespace Bomb
 
-/* The descriptor's first hook: adds BOMB.BIN to the resource requests (RequestResource with
- * REQUEST_BIN). */
-extern "C" void fn_800EDE08(void) {
+void Bomb::Bomb::Initialize() {
     RequestResource("BOMB.BIN", REQUEST_BIN);
 }
 
-/* The descriptor's second hook: does nothing. */
-extern "C" void fn_800EDE04(void) {}
+void Bomb::Bomb::Finalize() {}
 
 void Bomb::Bomb::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
@@ -441,6 +438,7 @@ void Bomb::BombBlast::Create(const Vector3 *position) {
     new BombBlast(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), position);
 }
 
-GadgetTypeInfo lbl_80524C78 = {
-    "BOMB", fn_800EDE08, fn_800EDE04, Bomb::Bomb::Create, 0, 0, 0xD, 1, 0, 10, 0,
+GadgetTypeInfo g_bombGadgetTypeInfo = {
+    "BOMB", Bomb::Bomb::Initialize, Bomb::Bomb::Finalize, Bomb::Bomb::Create, 0, 0, 0xD, 1, 0, 10,
+    0,
 };

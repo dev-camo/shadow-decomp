@@ -239,12 +239,11 @@ void LongSpring::OnCollision(ColliDetectArgs &args) {
 
 } // namespace LongSpring
 
-/* Lists the spring's model resource, the number the constructor loads the model from. */
-extern "C" void fn_8010F560(void) {
+void LongSpring::LongSpring::Initialize() {
     RequestResourceByIndex(CommonGadgetFile::LONGSPRING_BIN, REQUEST_BIN);
 }
 
-extern "C" void fn_8010F55C(void) {}
+void LongSpring::LongSpring::Finalize() {}
 
 void LongSpring::LongSpring::Create(SetAdapter *owner) {
     new LongSpring(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
@@ -256,6 +255,14 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_8052686C = {
-    "LONGSPRING", fn_8010F560, fn_8010F55C, LongSpring::LongSpring::Create, 0, 0, 2, 1, 0,
-    10,           s_paramInfo};
+GadgetTypeInfo g_longSpringGadgetTypeInfo = {"LONGSPRING",
+                                             LongSpring::LongSpring::Initialize,
+                                             LongSpring::LongSpring::Finalize,
+                                             LongSpring::LongSpring::Create,
+                                             0,
+                                             0,
+                                             2,
+                                             1,
+                                             0,
+                                             10,
+                                             s_paramInfo};

@@ -182,11 +182,11 @@ void BreakObj::StartBreakEffect() {
     }
 }
 
-extern "C" void fn_800F13A4(void) {
+void BreakObj::Initialize() {
     RequestResource("BREAKOBJ.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_800F13A0(void) {}
+void BreakObj::Finalize() {}
 
 void BreakObj::Create(SetAdapter *owner) {
     new BreakObj(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
@@ -197,6 +197,7 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_80524E90 = {
-    "BRK_OBJ", fn_800F13A4, fn_800F13A0, BreakObj::Create, 0, 0, 0x1B, 1, 0, 10, s_paramInfo,
+GadgetTypeInfo g_breakObjGadgetTypeInfo = {
+    "BRK_OBJ", BreakObj::Initialize, BreakObj::Finalize, BreakObj::Create, 0, 0, 0x1B, 1, 0,
+    10,        s_paramInfo,
 };

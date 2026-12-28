@@ -194,6 +194,10 @@ class BalloonGenerator : public Gadget {
 
     /* Creates the gadget under the Gadget root (name inferred). */
     static void Create(SetAdapter *owner);
+    /* Requests SHOOTINGGAMEBALLOON.BIN and calls ManagerTask::Init (name inferred). */
+    static void Initialize();
+    /* Calls ManagerTask::Release (name inferred). */
+    static void Finalize();
 
     /* Copies the owner's position, rotation and parameters and resets the state and the counters
      * (name inferred). */

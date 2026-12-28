@@ -116,6 +116,12 @@ class TurnOverTask : public Gadget {
      * inferred). */
     static void CreateTank(SetAdapter *owner);
     static void CreateTurnOver(SetAdapter *owner);
+    /* Request TURNOVER.BIN and TANK.BIN (names inferred). */
+    static void InitializeTurnOver();
+    static void InitializeTank();
+    /* The descriptors' unload hooks; do nothing (names inferred). */
+    static void FinalizeTurnOver();
+    static void FinalizeTank();
 
     /* Reads the position and rotation from the owner, copies the owner's parameter block into
      * m_params only when its size is 8 (SetAdapter::GetParams flags the owner otherwise) and

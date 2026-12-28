@@ -79,6 +79,11 @@ class SetStretchGrass : public Gadget {
 
     /* Creates the gadget under the Gadget root (name inferred). */
     static void Create(SetAdapter *owner);
+    /* Requests JG0404STRETCH.DFF, JG0404STRETCHONE.DFF and JG0404STRETCH.DMA and clears
+     * s_activeState (name inferred). */
+    static void Initialize();
+    /* The descriptor's unload hook; does nothing (name inferred). */
+    static void Finalize();
 
     /* Reads the position, the rotation and the parameters from the owner and copies the position
      * and the rotation to the character info (name inferred). */

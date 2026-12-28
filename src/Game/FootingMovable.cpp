@@ -590,11 +590,11 @@ void FootingMovable::SetupParticleCtrl() {
 
 } // namespace FootingMovable
 
-extern "C" void fn_801498B4(void) {
+void FootingMovable::FootingMovable::Initialize() {
     RequestResource("FOOTINGMOVABLE.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_801498B0(void) {}
+void FootingMovable::FootingMovable::Finalize() {}
 
 void FootingMovable::FootingMovable::Create(SetAdapter *owner) {
     new FootingMovable(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
@@ -666,10 +666,10 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_8052A0B0 = {
+GadgetTypeInfo g_footingMovableGadgetTypeInfo = {
     "MOVE_FOOTING",
-    fn_801498B4,
-    fn_801498B0,
+    FootingMovable::FootingMovable::Initialize,
+    FootingMovable::FootingMovable::Finalize,
     FootingMovable::FootingMovable::Create,
     0,
     0,

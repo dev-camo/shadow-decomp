@@ -117,11 +117,11 @@ void ElecBar::DestroyBars() {
     m_bars.clear();
 }
 
-extern "C" void fn_80152434(void) {
+void ElecBar::Initialize() {
     RequestResource("BAR.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_80152430(void) {}
+void ElecBar::Finalize() {}
 
 void ElecBar::Create(SetAdapter *owner) {
     new ElecBar(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
@@ -151,8 +151,9 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_8052A6E8 = {
-    "ELEC_BAR", fn_80152434, fn_80152430, ElecBar::Create, 0, 0, 0x7D3, 1, 0, 10, s_paramInfo,
+GadgetTypeInfo g_elecBarGadgetTypeInfo = {
+    "ELEC_BAR", ElecBar::Initialize, ElecBar::Finalize, ElecBar::Create, 0, 0, 0x7D3, 1, 0,
+    10,         s_paramInfo,
 };
 
 /* What SendTouchLine needs (name inferred): the bar's character info and its line. */

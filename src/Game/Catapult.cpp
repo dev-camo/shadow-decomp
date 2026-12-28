@@ -268,11 +268,11 @@ void Catapult::OnCommand(CharCommand &command) {
 
 } // namespace Catapult
 
-extern "C" void fn_80141D94(void) {
+void Catapult::Catapult::Initialize() {
     RequestResource("CATAPULT.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_80141D90(void) {}
+void Catapult::Catapult::Finalize() {}
 
 void Catapult::Catapult::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
@@ -290,7 +290,16 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_80529744 = {
-    "CATAPULT", fn_80141D94, fn_80141D90, Catapult::Catapult::Create, 0, 0, 0x1138, 1,
-    0,          10,          s_paramInfo,
+GadgetTypeInfo g_catapultGadgetTypeInfo = {
+    "CATAPULT",
+    Catapult::Catapult::Initialize,
+    Catapult::Catapult::Finalize,
+    Catapult::Catapult::Create,
+    0,
+    0,
+    0x1138,
+    1,
+    0,
+    10,
+    s_paramInfo,
 };

@@ -40,6 +40,10 @@ class Spring : public Gadget {
 
     /* Creates the gadget under the Gadget root (name inferred). */
     static void Create(SetAdapter *owner);
+    /* Requests SPRING.BIN (name inferred). */
+    static void Initialize();
+    /* The descriptor's unload hook; does nothing (name inferred). */
+    static void Finalize();
 
     /* Reads the position, rotation and parameters from the owner and sets FLAG_ENABLED alone (name
      * inferred). */

@@ -28,6 +28,10 @@ class FleetHolder : public Gadget {
     void fn_800CBD58(SetAdapter *owner);
     void fn_800CBC38(SetAdapter *owner);
     static void Create(SetAdapter *owner);
+    /* Requests EGGFLEET.BIN (name inferred). */
+    static void Initialize();
+    /* The descriptor's unload hook; does nothing (name inferred). */
+    static void Finalize();
     static const char *s_name;
 
     /* 0x30 */ boost::shared_ptr<EggFleet> field_0x30;

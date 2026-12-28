@@ -40,6 +40,10 @@ class SetParticle : public Gadget {
 
     /* Creates the gadget under the Gadget root (name inferred). */
     static void Create(SetAdapter *owner);
+    /* The descriptor's load hook; does nothing (name inferred). */
+    static void Initialize();
+    /* The descriptor's unload hook; does nothing (name inferred). */
+    static void Finalize();
 
     /* Copies the owner's position and rotation into the character info and the parameters when the
      * owner's parameter block has their size (SetAdapter::GetParams), then builds m_matrix from the

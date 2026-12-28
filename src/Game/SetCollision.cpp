@@ -308,6 +308,6 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_80527440 = {
+GadgetTypeInfo g_setCollisionGadgetTypeInfo = {
     "SETCOLLISION", 0, 0, SetCollision::SetCollision::Create, 0, 0, 0x50, 1, 0, 10, s_paramInfo,
 };

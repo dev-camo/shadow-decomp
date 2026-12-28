@@ -76,6 +76,10 @@ class CaptureCage : public Gadget {
 
     /* Creates the gadget under the Gadget root (name inferred). */
     static void Create(SetAdapter *owner);
+    /* Requests CAPTURECAGE.BIN (name inferred). */
+    static void Initialize();
+    /* The descriptor's unload hook; does nothing (name inferred). */
+    static void Finalize();
 
     /* Copies the owner's position and rotation and the parameters (see CaptureCageParams), then
      * enters STATE_START and sets m_health to 5 and m_timer to 0 (name inferred). */

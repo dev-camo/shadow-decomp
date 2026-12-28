@@ -117,6 +117,10 @@ class ContainerWeapon : public GadgetPickup::PickupBase {
      * and Reset with owner and creates a GadgetPickup::SetPickupBaseTask for it under the Gadget
      * root (only when the allocation succeeds; the result is not kept). */
     static void Create(SetAdapter *owner);
+    /* Requests CONTAINERWEAPON.BIN (name inferred). */
+    static void Initialize();
+    /* The descriptor's unload hook; does nothing (name inferred). */
+    static void Finalize();
 
     /* Releases m_behavior and calls the model's DisableAllCollisionSettings and DeleteAllModels,
      * without testing the model pointer. */

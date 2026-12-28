@@ -223,6 +223,10 @@ class SetItemBoxTask : public Gadget {
 
     /* Creates the gadget under the Gadget root (name inferred). */
     static void Create(SetAdapter *owner);
+    /* Requests ITEMBOX.BIN (name inferred). */
+    static void Initialize();
+    /* The descriptor's unload hook; does nothing (name inferred). */
+    static void Finalize();
 
     /* Reads the position and rotation from the owner into the character info, copies the
      * owner's parameter block into m_itemParam when its size is 4 (SetAdapter::GetParams; otherwise

@@ -42,6 +42,11 @@ class CircusPole : public Gadget {
 
     /* Creates the gadget under the Gadget root (name inferred). */
     static void Create(SetAdapter *owner);
+    /* Requests CIRCUSPOLE.BIN, PR0302CIRCUSPOLETOP.DFF and PR0302CIRCUSPOLETOP.DMA (name
+     * inferred). */
+    static void Initialize();
+    /* The descriptor's unload hook; does nothing (name inferred). */
+    static void Finalize();
 
     /* Reads position, rotation and the y scale from the owner (name inferred). */
     void ReadOwner(SetAdapter *owner);
@@ -149,13 +154,13 @@ void CircusPole::OnDraw(RednerDrawArgs &args) {
     }
 }
 
-extern "C" void fn_801307D8(void) {
+void CircusPole::Initialize() {
     RequestResource("CIRCUSPOLE.BIN", REQUEST_BIN);
     RequestResource("PR0302CIRCUSPOLETOP.DFF", REQUEST_FILE);
     RequestResource("PR0302CIRCUSPOLETOP.DMA", REQUEST_FILE);
 }
 
-extern "C" void fn_801307D4(void) {}
+void CircusPole::Finalize() {}
 
 void CircusPole::Create(SetAdapter *owner) {
     new CircusPole(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
@@ -166,6 +171,16 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_80528804 = {
-    "CIRCUS_POLE", fn_801307D8, fn_801307D4, CircusPole::Create, 0, 0, 0xC87, 1, 0, 10, s_paramInfo,
+GadgetTypeInfo g_circusPoleGadgetTypeInfo = {
+    "CIRCUS_POLE",
+    CircusPole::Initialize,
+    CircusPole::Finalize,
+    CircusPole::Create,
+    0,
+    0,
+    0xC87,
+    1,
+    0,
+    10,
+    s_paramInfo,
 };

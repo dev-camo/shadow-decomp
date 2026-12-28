@@ -258,11 +258,11 @@ void SpringPanel::OnCommand(CharCommand &command) {
     }
 }
 
-extern "C" void fn_80159018(void) {
+void SpringPanel::Initialize() {
     RequestResource("SPRINGPANEL.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_80159014(void) {}
+void SpringPanel::Finalize() {}
 
 void SpringPanel::Create(SetAdapter *owner) {
     new SpringPanel(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
@@ -274,7 +274,16 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_8052ADE8 = {
-    "ELEC_SPRING", fn_80159018, fn_80159014, SpringPanel::Create, 0, 0, 0x7DE, 1, 0, 10,
+GadgetTypeInfo g_springPanelGadgetTypeInfo = {
+    "ELEC_SPRING",
+    SpringPanel::Initialize,
+    SpringPanel::Finalize,
+    SpringPanel::Create,
+    0,
+    0,
+    0x7DE,
+    1,
+    0,
+    10,
     s_paramInfo,
 };

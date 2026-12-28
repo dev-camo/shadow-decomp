@@ -363,11 +363,11 @@ void SetDoor::ChangeModel(int index) {
 
 } // namespace Door
 
-extern "C" void fn_80143FE0(void) {
+void Door::SetDoor::Initialize() {
     RequestResource("DOOR.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_80143FDC(void) {}
+void Door::SetDoor::Finalize() {}
 
 void Door::SetDoor::Create(SetAdapter *owner) {
     SetDoor *door = new SetDoor(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
@@ -400,8 +400,18 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_805299D4 = {
-    "DOOR", fn_80143FE0, fn_80143FDC, Door::SetDoor::Create, 0, 0, 0x1133, 1, 0, 10, s_paramInfo,
+GadgetTypeInfo g_doorGadgetTypeInfo = {
+    "DOOR",
+    Door::SetDoor::Initialize,
+    Door::SetDoor::Finalize,
+    Door::SetDoor::Create,
+    0,
+    0,
+    0x1133,
+    1,
+    0,
+    10,
+    s_paramInfo,
 };
 
 namespace Door {
@@ -518,12 +528,12 @@ void SetMorphDoor::SetState(State state) {
 static const char *s_clumpFile = "PR0302DRAPE.DFF";
 static const char *s_dmaFile = "PR0302DRAPE.DMA";
 
-extern "C" void fn_80143504(void) {
+void Door::SetMorphDoor::Initialize() {
     RequestResource("MORPHDOOR.BIN", REQUEST_BIN);
     RequestResource(s_dmaFile, REQUEST_FILE);
 }
 
-extern "C" void fn_80143500(void) {}
+void Door::SetMorphDoor::Finalize() {}
 
 void Door::SetMorphDoor::Create(SetAdapter *owner) {
     SetMorphDoor *door = new SetMorphDoor(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget),
@@ -532,7 +542,16 @@ void Door::SetMorphDoor::Create(SetAdapter *owner) {
     door->Init();
 }
 
-GadgetTypeInfo lbl_80529A04 = {
-    "MORPHDOOR", fn_80143504, fn_80143500, Door::SetMorphDoor::Create, 0, 0, 0xC89, 1,
-    0,           10,          s_paramInfo,
+GadgetTypeInfo g_morphDoorGadgetTypeInfo = {
+    "MORPHDOOR",
+    Door::SetMorphDoor::Initialize,
+    Door::SetMorphDoor::Finalize,
+    Door::SetMorphDoor::Create,
+    0,
+    0,
+    0xC89,
+    1,
+    0,
+    10,
+    s_paramInfo,
 };

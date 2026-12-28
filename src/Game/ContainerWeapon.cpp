@@ -351,14 +351,11 @@ void ContainerWeapon::ReleaseModel() {
 
 } // namespace Container
 
-/* The descriptor's first hook: adds CONTAINERWEAPON.BIN to the resource requests
- * (RequestResourceByIndex with REQUEST_BIN). */
-extern "C" void fn_800FCCC4(void) {
+void Container::ContainerWeapon::Initialize() {
     RequestResourceByIndex(CommonGadgetFile::CONTAINERWEAPON_BIN, REQUEST_BIN);
 }
 
-/* The descriptor's second hook: does nothing. */
-extern "C" void fn_800FCCC0(void) {}
+void Container::ContainerWeapon::Finalize() {}
 
 void Container::ContainerWeapon::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
@@ -402,10 +399,10 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_805258A4 = {
+GadgetTypeInfo g_containerWeaponGadgetTypeInfo = {
     "WEAPON_CONTAINER",
-    fn_800FCCC4,
-    fn_800FCCC0,
+    Container::ContainerWeapon::Initialize,
+    Container::ContainerWeapon::Finalize,
     Container::ContainerWeapon::Create,
     0,
     0,

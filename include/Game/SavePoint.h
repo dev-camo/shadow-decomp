@@ -53,6 +53,10 @@ class SavePoint : public Gadget {
     /* Creates the gadget under the Gadget root; nothing is constructed when the allocation fails
      * (name inferred). */
     static void Create(SetAdapter *owner);
+    /* Requests SAVEPOINT.BIN and calls SavePointSelect::Initialize (name inferred). */
+    static void Initialize();
+    /* Calls SavePointSelect::Finalize (name inferred). */
+    static void Finalize();
 
     /* Copies the owner's position and rotation into the character info, copies its parameter block
      * into m_priority only when the owner's parameter size is 4 (SetAdapter::GetParams compares it

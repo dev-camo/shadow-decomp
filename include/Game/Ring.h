@@ -155,6 +155,10 @@ class Ring : public Gadget {
 
     /* Creates the gadget under the Gadget root (name inferred). */
     static void Create(SetAdapter *owner);
+    /* Requests RING.BIN (name inferred). */
+    static void Initialize();
+    /* The descriptor's unload hook; does nothing (name inferred). */
+    static void Finalize();
 
     /* Copies the owner's position and rotation into the character info, its parameter block into
      * m_params only when the owner's parameter size is 0x14 (SetAdapter::GetParams compares it at

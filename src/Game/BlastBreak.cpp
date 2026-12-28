@@ -105,16 +105,26 @@ void BlastBreak::OnDamage(AttackCallbackParam &param) {
     param.m_result = ATTACK_RESULT_BLOCKED;
 }
 
-extern "C" void fn_800EC99C(void) {
+void BlastBreak::Initialize() {
     RequestResource("BLASTBREAK.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_800EC998(void) {}
+void BlastBreak::Finalize() {}
 
 void BlastBreak::Create(SetAdapter *owner) {
     new BlastBreak(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
-GadgetTypeInfo lbl_805249F4 = {
-    "BREAK_BLAST", fn_800EC99C, fn_800EC998, BlastBreak::Create, 0, 0, 0x1C, 1, 0, 10, 0,
+GadgetTypeInfo g_blastBreakGadgetTypeInfo = {
+    "BREAK_BLAST",
+    BlastBreak::Initialize,
+    BlastBreak::Finalize,
+    BlastBreak::Create,
+    0,
+    0,
+    0x1C,
+    1,
+    0,
+    10,
+    0,
 };

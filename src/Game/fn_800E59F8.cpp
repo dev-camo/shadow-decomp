@@ -170,19 +170,19 @@ void ArtWork::Ornament::fn_800E5B18() {
     }
 }
 
-extern "C" void fn_800E5AEC() {
+void ArtWork::Ornament::Initialize() {
     RequestResource("ARTISTWORK.BIN", REQUEST_BIN);
 }
-extern "C" void fn_800E5AE8() {}
-extern "C" void fn_800E5A88(SetAdapter *owner) {
+void ArtWork::Ornament::Finalize() {}
+void ArtWork::Ornament::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
     new ArtWork::Ornament(parent, owner, "ARTISTWORK.BIN");
 }
-extern "C" void fn_800E5A5C() {
+void ArtWork::Ornament::InitializeZone() {
     RequestResource("ARTWORKZONE.BIN", REQUEST_BIN);
 }
-extern "C" void fn_800E5A58() {}
-extern "C" void fn_800E59F8(SetAdapter *owner) {
+void ArtWork::Ornament::FinalizeZone() {}
+void ArtWork::Ornament::CreateZone(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
     new ArtWork::Ornament(parent, owner, "ARTWORKZONE.BIN");
 }
@@ -194,9 +194,29 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_SINGLE, "scale Z", 0, 0, 0, 1.0f, 0.0f, 65536.0f, GetParamName, 0},
     {PARAM_END},
 };
-GadgetTypeInfo lbl_80524490 = {
-    "ART WORK", fn_800E5AEC, fn_800E5AE8, fn_800E5A88, 0, 0, 0x2588, 1, 0, 10, s_paramInfo,
+GadgetTypeInfo g_ornamentGadgetTypeInfo = {
+    "ART WORK",
+    ArtWork::Ornament::Initialize,
+    ArtWork::Ornament::Finalize,
+    ArtWork::Ornament::Create,
+    0,
+    0,
+    0x2588,
+    1,
+    0,
+    10,
+    s_paramInfo,
 };
-GadgetTypeInfo lbl_805244B4 = {
-    "ART WORK ZONE", fn_800E5A5C, fn_800E5A58, fn_800E59F8, 0, 0, 0x2590, 1, 0, 10, s_paramInfo,
+GadgetTypeInfo g_ornamentZoneGadgetTypeInfo = {
+    "ART WORK ZONE",
+    ArtWork::Ornament::InitializeZone,
+    ArtWork::Ornament::FinalizeZone,
+    ArtWork::Ornament::CreateZone,
+    0,
+    0,
+    0x2590,
+    1,
+    0,
+    10,
+    s_paramInfo,
 };

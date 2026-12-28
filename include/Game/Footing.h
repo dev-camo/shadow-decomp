@@ -29,6 +29,10 @@ class Footing : public Gadget {
 
     /* Creates the gadget under the Gadget root (name inferred). */
     static void Create(SetAdapter *owner);
+    /* Requests FOOTING.BIN (name inferred). */
+    static void Initialize();
+    /* The descriptor's unload hook; does nothing (name inferred). */
+    static void Finalize();
 
     /* Copies the owner's position and its rotation (converted to radians) into the character
      * info, and the parameter "model" into m_modelParam only when the owner's parameter block is

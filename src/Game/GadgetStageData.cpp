@@ -18,22 +18,42 @@ using Effect::System::EffectElement;
  * (name inferred). */
 static boost::shared_ptr<SonicteamUSA::System::Effect::EffectLaunchInfoUSA> s_stageLaunchInfo;
 
-GadgetTypeInfo lbl_8052B678 = {
-    "GadgetStageDataStart", fn_80168FF4, fn_80168FF0, 0, 0, 0x80, 0x2582, 1, 0, 0, 0,
+GadgetTypeInfo g_gadgetStageDataStartGadgetTypeInfo = {
+    "GadgetStageDataStart",
+    InitializeGadgetStageDataStart,
+    FinalizeGadgetStageDataStart,
+    0,
+    0,
+    0x80,
+    0x2582,
+    1,
+    0,
+    0,
+    0,
 };
-GadgetTypeInfo lbl_8052B69C = {
-    "GadgetStageDataEnd", fn_80168E64, fn_80168D68, 0, 0, 0x80, 0x2583, 1, 0, 0, 0,
+GadgetTypeInfo g_gadgetStageDataEndGadgetTypeInfo = {
+    "GadgetStageDataEnd",
+    InitializeGadgetStageDataEnd,
+    FinalizeGadgetStageDataEnd,
+    0,
+    0,
+    0x80,
+    0x2583,
+    1,
+    0,
+    0,
+    0,
 };
 
-void fn_80168FF4(void) {
+void InitializeGadgetStageDataStart() {
     ClearResourceRequests();
 }
 
-void fn_80168FF0(void) {}
+void FinalizeGadgetStageDataStart() {}
 
 /* The stage number must fit in eight characters including any sign. The longer path has
  * 15 fixed characters and two copies of the number in a 32-byte buffer. */
-void fn_80168E64(void) {
+void InitializeGadgetStageDataEnd() {
     char gadgetPath[0x20];
     char effectPath[0x20];
 
@@ -55,7 +75,7 @@ void fn_80168E64(void) {
     }
 }
 
-void fn_80168D68(void) {
+void FinalizeGadgetStageDataEnd() {
     s_stageLaunchInfo.reset();
     ResourceManager::Instance()->Remove(RESOURCE_STAGE_GADGET);
 }

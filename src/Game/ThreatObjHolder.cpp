@@ -117,6 +117,10 @@ class ThreatObjHolder : public Gadget {
 
     /* Creates the holder under the Gadget root and its first ThreatObj (name inferred). */
     static void Create(SetAdapter *owner);
+    /* Requests THREATOBJ.BIN and chooses the stage's model table (name inferred). */
+    static void Initialize();
+    /* Clears the pointer to the model table (name inferred). */
+    static void Finalize();
 
     /* Reads the parameters from the owner (name inferred). */
     void ReadParams(SetAdapter *owner);
@@ -349,13 +353,13 @@ ThreatObjHolder::ThreatObjHolder(Task *parent, SetAdapter *owner) : Gadget(paren
 
 ThreatObjHolder::~ThreatObjHolder() {}
 
-extern "C" void fn_8013F274(void) {
+void ThreatObjHolder::Initialize() {
     RequestResource("THREATOBJ.BIN", REQUEST_BIN);
     ThreatObjHolder::s_modelTable =
         &s_modelTables[g_gameState.currentStage.stage != Stage::HorrorCastle ? 1 : 0];
 }
 
-extern "C" void fn_8013F268(void) {
+void ThreatObjHolder::Finalize() {
     ThreatObjHolder::s_modelTable = 0;
 }
 
@@ -411,7 +415,16 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_80529404 = {
-    "ThreatObj", fn_8013F274, fn_8013F268, ThreatObjHolder::Create, 0, 0, 0xBBC, 1,
-    0,           10,          s_paramInfo,
+GadgetTypeInfo g_threatObjHolderGadgetTypeInfo = {
+    "ThreatObj",
+    ThreatObjHolder::Initialize,
+    ThreatObjHolder::Finalize,
+    ThreatObjHolder::Create,
+    0,
+    0,
+    0xBBC,
+    1,
+    0,
+    10,
+    s_paramInfo,
 };

@@ -300,6 +300,10 @@ class PoleHolder : public Gadget {
 
     /* Creates the gadget under the Gadget root and its pole (name inferred). */
     static void Create(SetAdapter *owner);
+    /* Requests STONEPOLE.BIN (name inferred). */
+    static void Initialize();
+    /* The descriptor's unload hook; does nothing (name inferred). */
+    static void Finalize();
 
     /* Builds the pole of the class the type parameter selects (name inferred). */
     void CreatePole(SetAdapter *owner);

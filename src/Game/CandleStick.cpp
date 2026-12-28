@@ -96,6 +96,10 @@ class CandleStick : public Gadget {
 
     /* Creates the gadget under the Gadget root (name inferred). */
     static void Create(SetAdapter *owner);
+    /* Requests CANDLESTICK.BIN and sets up the GadgetMultiTrigerManager (name inferred). */
+    static void Initialize();
+    /* Releases what the load hook set up (name inferred). */
+    static void Finalize();
 
     /* Reads the parameter, the com id, the position and the rotation from the owner (name
      * inferred). */
@@ -158,12 +162,12 @@ CandleStick::~CandleStick() {
     m_sound.Stop();
 }
 
-extern "C" void fn_8012D678(void) {
+void CandleStick::Initialize() {
     RequestResource("CANDLESTICK.BIN", REQUEST_BIN);
     GadgetMultiTrigerManagerSingleton::Instance()->fn_80165F3C();
 }
 
-extern "C" void fn_8012D654(void) {
+void CandleStick::Finalize() {
     GadgetMultiTrigerManagerSingleton::Instance()->fn_80165EFC();
 }
 
@@ -329,7 +333,16 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_805284B0 = {
-    "CandleStick", fn_8012D678, fn_8012D654, CandleStick::Create, 0, 0, 0xBBB, 1, 0, 10,
+GadgetTypeInfo g_candleStickGadgetTypeInfo = {
+    "CandleStick",
+    CandleStick::Initialize,
+    CandleStick::Finalize,
+    CandleStick::Create,
+    0,
+    0,
+    0xBBB,
+    1,
+    0,
+    10,
     s_paramInfo,
 };

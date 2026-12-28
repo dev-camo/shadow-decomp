@@ -211,6 +211,10 @@ class RocketBase : public Gadget {
 
     /* Creates the gadget under the Gadget root. */
     static void Create(SetAdapter *owner);
+    /* Requests ROCKET.BIN (name inferred). */
+    static void Initialize();
+    /* The descriptor's unload hook; does nothing (name inferred). */
+    static void Finalize();
 
     /* Copies the owner's position and its rotation (converted to radians) into the character info.
      * Copies the owner's parameters only when the owner's parameter size equals

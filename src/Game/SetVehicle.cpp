@@ -103,9 +103,9 @@ void SetVehicleTask::ReleaseVehicle() {
 
 } // namespace SetVehicle
 
-extern "C" void fn_8011E178(void) {}
+void SetVehicle::SetVehicleTask::Initialize() {}
 
-extern "C" void fn_8011E174(void) {}
+void SetVehicle::SetVehicleTask::Finalize() {}
 
 void SetVehicle::SetVehicleTask::Create(SetAdapter *owner) {
     new SetVehicleTask(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
@@ -133,10 +133,10 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_80527670 = {
+GadgetTypeInfo g_setVehicleGadgetTypeInfo = {
     "SET_VEHICLE",
-    fn_8011E178,
-    fn_8011E174,
+    SetVehicle::SetVehicleTask::Initialize,
+    SetVehicle::SetVehicleTask::Finalize,
     SetVehicle::SetVehicleTask::Create,
     0,
     0,

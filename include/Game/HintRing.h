@@ -69,6 +69,10 @@ class SetHintRing : public Gadget {
 
     /* Creates the gadget under the Gadget root (name inferred). */
     static void Create(SetAdapter *owner);
+    /* Requests HINTRING.BIN (name inferred). */
+    static void Initialize();
+    /* The descriptor's unload hook; does nothing (name inferred). */
+    static void Finalize();
 
     /* Copies the owner's position, rotation and com id into the gadget, and its parameters into
      * m_params only when the owner's parameter size is 0x14 (SetAdapter::GetParams); then returns

@@ -87,6 +87,10 @@ class SetDoor : public Gadget {
 
     /* Creates the gadget under the Gadget root and initialises it (name inferred). */
     static void Create(SetAdapter *owner);
+    /* Requests DOOR.BIN (name inferred). */
+    static void Initialize();
+    /* The descriptor's unload hook; does nothing (name inferred). */
+    static void Finalize();
 
     /* Binds OnCommand to the character info's command unit, loads the model and creates the box
      * probe (name inferred). */
@@ -144,6 +148,10 @@ class SetMorphDoor : public SetDoor {
     /* Creates the gadget under the Gadget root with the drape clump and initialises it (name
      * inferred). */
     static void Create(SetAdapter *owner);
+    /* Requests MORPHDOOR.BIN and PR0302DRAPE.DMA (name inferred). */
+    static void Initialize();
+    /* The descriptor's unload hook; does nothing (name inferred). */
+    static void Finalize();
 
     /* Loads the clump, the draw layer, the model and the box probe (name inferred). */
     void Init();

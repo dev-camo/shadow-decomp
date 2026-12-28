@@ -44,6 +44,10 @@ class ElecBlock : public Gadget {
 
     /* Creates the block under the Gadget root (name inferred). */
     static void Create(SetAdapter *owner);
+    /* Requests BIGBLOCK.BIN (name inferred). */
+    static void Initialize();
+    /* The descriptor's unload hook; does nothing (name inferred). */
+    static void Finalize();
 
     /* Copies the owner's position, rotation and parameters into the block (name inferred). */
     void CopyFromOwner(SetAdapter *owner);

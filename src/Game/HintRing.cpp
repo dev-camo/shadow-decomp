@@ -280,11 +280,11 @@ void HintRing::SetHintRing::OnDraw(RednerDrawArgs &args) {
     }
 }
 
-extern "C" void fn_801099C8(void) {
+void HintRing::SetHintRing::Initialize() {
     RequestResource("HINTRING.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_801099C4(void) {}
+void HintRing::SetHintRing::Finalize() {}
 
 void HintRing::SetHintRing::Create(SetAdapter *owner) {
     new SetHintRing(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
@@ -324,7 +324,16 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_80526490 = {
-    "HINTRING", fn_801099C8, fn_801099C4, HintRing::SetHintRing::Create, 0, 0, 0x11, 1,
-    0,          10,          s_paramInfo,
+GadgetTypeInfo g_hintRingGadgetTypeInfo = {
+    "HINTRING",
+    HintRing::SetHintRing::Initialize,
+    HintRing::SetHintRing::Finalize,
+    HintRing::SetHintRing::Create,
+    0,
+    0,
+    0x11,
+    1,
+    0,
+    10,
+    s_paramInfo,
 };

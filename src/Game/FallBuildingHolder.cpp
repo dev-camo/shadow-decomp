@@ -142,6 +142,11 @@ class FallBuildingHolder : public Gadget {
 
     /* Creates the gadget under the Gadget root and its building (name inferred). */
     static void Create(SetAdapter *owner);
+    /* Requests FALLBUILDING.BIN and sets the highest type that the stage allows: 1 in Stage::City2,
+     * 2 in Stage::City1, otherwise 0 (name inferred). */
+    static void Initialize();
+    /* The descriptor's unload hook; does nothing (name inferred). */
+    static void Finalize();
 
     /* Builds the building (name inferred). */
     void CreateBuilding(SetAdapter *owner);
@@ -422,9 +427,7 @@ FallBuildingHolder::FallBuildingHolder(Task *parent, SetAdapter *owner) : Gadget
 
 FallBuildingHolder::~FallBuildingHolder() {}
 
-/* Chooses the highest allowed type by the stage (1 in Stage::City2, 2 in Stage::City1, otherwise 0)
- * and loads the model. */
-extern "C" void fn_800E292C(void) {
+void FallBuildingHolder::Initialize() {
     if (g_gameState.currentStage.stage == Stage::City2) {
         s_maxType = 1;
     } else if (g_gameState.currentStage.stage == Stage::City1) {
@@ -435,7 +438,7 @@ extern "C" void fn_800E292C(void) {
     RequestResource("FALLBUILDING.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_800E2928(void) {}
+void FallBuildingHolder::Finalize() {}
 
 void FallBuildingHolder::Create(SetAdapter *owner) {
     FallBuildingHolder *holder =
@@ -475,7 +478,16 @@ static GadgetParamInfo lbl_80524188[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_805241D8 = {
-    "FallBuilding", fn_800E292C, fn_800E2928, FallBuildingHolder::Create, 0, 0, 0x3E9, 1, 0, 10,
+GadgetTypeInfo g_fallBuildingHolderGadgetTypeInfo = {
+    "FallBuilding",
+    FallBuildingHolder::Initialize,
+    FallBuildingHolder::Finalize,
+    FallBuildingHolder::Create,
+    0,
+    0,
+    0x3E9,
+    1,
+    0,
+    10,
     lbl_80524188,
 };

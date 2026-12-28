@@ -385,11 +385,11 @@ void UpDownReel::Launch() {
 
 } // namespace UpDownReel
 
-extern "C" void fn_801273F8(void) {
+void UpDownReel::UpDownReel::Initialize() {
     RequestResourceByIndex(CommonGadgetFile::UPDOWNREEL_BIN, REQUEST_BIN);
 }
 
-extern "C" void fn_801273F4(void) {}
+void UpDownReel::UpDownReel::Finalize() {}
 
 void UpDownReel::UpDownReel::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
@@ -405,7 +405,16 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_80527FC0 = {
-    "UD_REEL", fn_801273F8, fn_801273F4, UpDownReel::UpDownReel::Create, 0, 0, 8, 1,
-    0,         10,          s_paramInfo,
+GadgetTypeInfo g_upDownReelGadgetTypeInfo = {
+    "UD_REEL",
+    UpDownReel::UpDownReel::Initialize,
+    UpDownReel::UpDownReel::Finalize,
+    UpDownReel::UpDownReel::Create,
+    0,
+    0,
+    8,
+    1,
+    0,
+    10,
+    s_paramInfo,
 };

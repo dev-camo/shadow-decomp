@@ -142,6 +142,10 @@ class FootingMovable : public Gadget {
 
     /* Creates the gadget under the Gadget root when its allocation succeeds. */
     static void Create(SetAdapter *owner);
+    /* Requests FOOTINGMOVABLE.BIN (name inferred). */
+    static void Initialize();
+    /* The descriptor's unload hook; does nothing (name inferred). */
+    static void Finalize();
 
     /* Copies the owner's position and rotation (converted to radians) into the character info, its
      * parameters into m_params only when their size is sizeof(FootingMovableParams), 0x28

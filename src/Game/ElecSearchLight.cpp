@@ -569,11 +569,11 @@ void ElecSearchLight::OnDraw(RednerDrawArgs &args) {
     RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)fog);
 }
 
-extern "C" void fn_801534FC(void) {
+void ElecSearchLight::Initialize() {
     RequestResource("LIGHT.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_801534F8(void) {}
+void ElecSearchLight::Finalize() {}
 
 void ElecSearchLight::Create(SetAdapter *owner) {
     new ElecSearchLight(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
@@ -601,7 +601,16 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_8052A8BC = {
-    "ELEC_LIGHT", fn_801534FC, fn_801534F8, ElecSearchLight::Create, 0, 0, 0x7D1, 1, 0,
-    10,           s_paramInfo,
+GadgetTypeInfo g_elecSearchLightGadgetTypeInfo = {
+    "ELEC_LIGHT",
+    ElecSearchLight::Initialize,
+    ElecSearchLight::Finalize,
+    ElecSearchLight::Create,
+    0,
+    0,
+    0x7D1,
+    1,
+    0,
+    10,
+    s_paramInfo,
 };

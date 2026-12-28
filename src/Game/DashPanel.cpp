@@ -207,11 +207,11 @@ void DashPanel::OnCollision(ColliDetectArgs &args) {
 
 } // namespace DashPanel
 
-extern "C" void fn_800FF04C(void) {
+void DashPanel::DashPanel::Initialize() {
     RequestResourceByIndex(CommonGadgetFile::DASHPANEL_BIN, REQUEST_BIN);
 }
 
-extern "C" void fn_800FF048(void) {}
+void DashPanel::DashPanel::Finalize() {}
 
 void DashPanel::DashPanel::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
@@ -225,7 +225,16 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_80525A14 = {
-    "DASHPANEL", fn_800FF04C, fn_800FF048, DashPanel::DashPanel::Create, 0, 0, 3, 1,
-    0,           10,          s_paramInfo,
+GadgetTypeInfo g_dashPanelGadgetTypeInfo = {
+    "DASHPANEL",
+    DashPanel::DashPanel::Initialize,
+    DashPanel::DashPanel::Finalize,
+    DashPanel::DashPanel::Create,
+    0,
+    0,
+    3,
+    1,
+    0,
+    10,
+    s_paramInfo,
 };

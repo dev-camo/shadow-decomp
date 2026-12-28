@@ -73,6 +73,12 @@ class Fan : public Gadget {
      * inferred). */
     static void Create(SetAdapter *owner);
     static void CreateStage(SetAdapter *owner);
+    /* Both request FAN.BIN (names inferred). */
+    static void Initialize();
+    static void InitializeStage();
+    /* The descriptors' unload hooks; do nothing (names inferred). */
+    static void Finalize();
+    static void FinalizeStage();
 
     /* Copies the owner's position, rotation and parameters, restarts the timer and the motion
      * speed, and sets the flag bits from the parameters (name inferred). */

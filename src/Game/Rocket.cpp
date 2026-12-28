@@ -402,11 +402,11 @@ void RocketBase::OnCommand(CharCommand &command) {
 
 } // namespace Rocket
 
-extern "C" void fn_80114938(void) {
+void Rocket::RocketBase::Initialize() {
     RequestResource("ROCKET.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_80114934(void) {}
+void Rocket::RocketBase::Finalize() {}
 
 void Rocket::RocketBase::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
@@ -420,7 +420,16 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_80526D4C = {
-    "ROCKET", fn_80114938, fn_80114934, Rocket::RocketBase::Create, 0, 0, 0xE, 1,
-    0,        10,          s_paramInfo,
+GadgetTypeInfo g_rocketBaseGadgetTypeInfo = {
+    "ROCKET",
+    Rocket::RocketBase::Initialize,
+    Rocket::RocketBase::Finalize,
+    Rocket::RocketBase::Create,
+    0,
+    0,
+    0xE,
+    1,
+    0,
+    10,
+    s_paramInfo,
 };

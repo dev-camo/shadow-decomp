@@ -30,6 +30,10 @@ class FruitTask : public Gadget {
 
     /* Creates the gadget under the Gadget root (name inferred). */
     static void Create(SetAdapter *owner);
+    /* Requests FRUIT.BIN (name inferred). */
+    static void Initialize();
+    /* The descriptor's unload hook; does nothing (name inferred). */
+    static void Finalize();
 
     /* When there is a character info, copies the owner's position and its rotation (converted to
      * radians) into it; then sets the state to STATE_RESET (name inferred). */

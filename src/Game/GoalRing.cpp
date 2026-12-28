@@ -184,11 +184,11 @@ void GoalRing::SetColorEffect(int color) {
 
 } // namespace GoalRing
 
-extern "C" void fn_80106324(void) {
+void GoalRing::GoalRing::Initialize() {
     RequestResource("GOALRING.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_80106320(void) {}
+void GoalRing::GoalRing::Finalize() {}
 
 void GoalRing::GoalRing::Create(SetAdapter *owner) {
     new GoalRing(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
@@ -199,7 +199,16 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_805261AC = {
-    "GOALRING", fn_80106324, fn_80106320, GoalRing::GoalRing::Create, 0, 0, 0x14, 1,
-    0,          10,          s_paramInfo,
+GadgetTypeInfo g_goalRingGadgetTypeInfo = {
+    "GOALRING",
+    GoalRing::GoalRing::Initialize,
+    GoalRing::GoalRing::Finalize,
+    GoalRing::GoalRing::Create,
+    0,
+    0,
+    0x14,
+    1,
+    0,
+    10,
+    s_paramInfo,
 };

@@ -52,6 +52,10 @@ class SecretDoor : public Gadget {
 
     /* Creates the gadget under the Gadget root (name inferred). */
     static void Create(SetAdapter *owner);
+    /* Requests SECRETDOOR.BIN (name inferred). */
+    static void Initialize();
+    /* The descriptor's unload hook; does nothing (name inferred). */
+    static void Finalize();
 
     /* Copies the owner's position and rotation into the character info and its com id into
      * m_comId, and clears m_state, m_timer and m_keyCount; m_pendingLocks and m_flags keep their

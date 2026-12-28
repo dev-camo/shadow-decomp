@@ -60,6 +60,10 @@ class UpDownReel : public Gadget {
 
     /* Creates the gadget under the Gadget root (name inferred). */
     static void Create(SetAdapter *owner);
+    /* Requests UPDOWNREEL.BIN (name inferred). */
+    static void Initialize();
+    /* The descriptor's unload hook; does nothing (name inferred). */
+    static void Finalize();
 
     /* Copies the owner's position and rotation into the character info. Copies the owner's
      * parameters only when the owner's parameter size equals sizeof(UpDownReelParams), 0x10

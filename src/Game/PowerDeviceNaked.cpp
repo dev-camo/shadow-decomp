@@ -71,6 +71,10 @@ class PowerDeviceNaked : public Gadget {
 
     /* Creates the gadget under the Gadget root (name inferred). */
     static void Create(SetAdapter *owner);
+    /* Requests POWERDEVICENAKED.BIN (name inferred). */
+    static void Initialize();
+    /* The descriptor's unload hook; does nothing (name inferred). */
+    static void Finalize();
 
     /* Reads the position, the rotation, the parameters and the com id from the owner (name
      * inferred). */
@@ -162,11 +166,11 @@ static inline u32 GetDamageLevel(float health) {
 
 const char *PowerDeviceNaked::s_name = "PowerDeviceNaked";
 
-extern "C" void fn_800D49B8(void) {
+void PowerDeviceNaked::Initialize() {
     RequestResource("POWERDEVICENAKED.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_800D49B4(void) {}
+void PowerDeviceNaked::Finalize() {}
 
 void PowerDeviceNaked::Create(SetAdapter *owner) {
     new PowerDeviceNaked(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
@@ -445,10 +449,10 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_805231C8 = {
+GadgetTypeInfo g_powerDeviceNakedGadgetTypeInfo = {
     "POWER_DEVICE_NAKED",
-    fn_800D49B8,
-    fn_800D49B4,
+    PowerDeviceNaked::Initialize,
+    PowerDeviceNaked::Finalize,
     PowerDeviceNaked::Create,
     0,
     0,

@@ -262,11 +262,11 @@ void Spring::OnCommand(CharCommand &command) {
 
 } // namespace Spring
 
-extern "C" void fn_801201C4(void) {
+void Spring::Spring::Initialize() {
     RequestResource("SPRING.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_801201C0(void) {}
+void Spring::Spring::Finalize() {}
 
 void Spring::Spring::Create(SetAdapter *owner) {
     new Spring(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
@@ -278,6 +278,16 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_80527898 = {
-    "SPRING", fn_801201C4, fn_801201C0, Spring::Spring::Create, 0, 0, 1, 1, 0, 10, s_paramInfo,
+GadgetTypeInfo g_springGadgetTypeInfo = {
+    "SPRING",
+    Spring::Spring::Initialize,
+    Spring::Spring::Finalize,
+    Spring::Spring::Create,
+    0,
+    0,
+    1,
+    1,
+    0,
+    10,
+    s_paramInfo,
 };

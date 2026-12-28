@@ -127,6 +127,10 @@ class CityLaserHolder : public Gadget {
 
     /* Creates the gadget under the Gadget root and its laser (name inferred). */
     static void Create(SetAdapter *owner);
+    /* Requests CITYLASER.BIN (name inferred). */
+    static void Initialize();
+    /* The descriptor's unload hook; does nothing (name inferred). */
+    static void Finalize();
 
     /* Reads the parameters from the owner (name inferred). */
     void CopyFromOwner(SetAdapter *owner);
@@ -393,11 +397,11 @@ CityLaserHolder::CityLaserHolder(Task *parent, SetAdapter *owner) : Gadget(paren
 
 CityLaserHolder::~CityLaserHolder() {}
 
-extern "C" void fn_800E0984(void) {
+void CityLaserHolder::Initialize() {
     RequestResource("CITYLASER.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_800E0980(void) {}
+void CityLaserHolder::Finalize() {}
 
 void CityLaserHolder::Create(SetAdapter *owner) {
     CityLaserHolder *holder =
@@ -444,7 +448,16 @@ static GadgetParamInfo lbl_80524000[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_805240A0 = {
-    "CityLaser", fn_800E0984, fn_800E0980,  CityLaserHolder::Create, 0, 0, 0x3EA, 1,
-    0,           10,          lbl_80524000,
+GadgetTypeInfo g_cityLaserHolderGadgetTypeInfo = {
+    "CityLaser",
+    CityLaserHolder::Initialize,
+    CityLaserHolder::Finalize,
+    CityLaserHolder::Create,
+    0,
+    0,
+    0x3EA,
+    1,
+    0,
+    10,
+    lbl_80524000,
 };

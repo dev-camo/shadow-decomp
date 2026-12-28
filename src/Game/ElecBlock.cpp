@@ -196,11 +196,11 @@ void ElecBlock::UpdateModelMatrix() {
     }
 }
 
-extern "C" void fn_80158684(void) {
+void ElecBlock::Initialize() {
     RequestResource("BIGBLOCK.BIN", REQUEST_BIN);
 }
 
-extern "C" void fn_80158680(void) {}
+void ElecBlock::Finalize() {}
 
 void ElecBlock::Create(SetAdapter *owner) {
     new ElecBlock(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
@@ -237,7 +237,16 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_8052ACC0 = {
-    "ELEC_BIGBLOCK", fn_80158684, fn_80158680, ElecBlock::Create, 0, 0, 0x7D5, 1, 0, 10,
+GadgetTypeInfo g_elecBlockGadgetTypeInfo = {
+    "ELEC_BIGBLOCK",
+    ElecBlock::Initialize,
+    ElecBlock::Finalize,
+    ElecBlock::Create,
+    0,
+    0,
+    0x7D5,
+    1,
+    0,
+    10,
     s_paramInfo,
 };

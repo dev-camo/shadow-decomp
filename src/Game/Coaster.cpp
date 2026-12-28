@@ -767,7 +767,7 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_805289AC = {
+GadgetTypeInfo g_coasterGadgetTypeInfo = {
     "Coaster", Coaster::Initialize, Coaster::Finalize, Coaster::Create, 0, 0, 0xC88, 1, 0,
     10,        s_paramInfo,
 };
