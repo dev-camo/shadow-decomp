@@ -13,6 +13,19 @@ using Player::Shadow::ShadowWeapon;
  * the control object of a held vacuum weapon (type Vacuum). Member names are inferred. */
 class ControlVacuum : public Player::Shadow::ControlWeaponBase {
   public:
+    /* Control sequence states stored in m_state (names inferred from Update; m_state stays int
+     * because the PS2 release SLUS-21261 accesses it as a four-byte word at 0x504310 and
+     * 0x504390-0x5045D0, and Update advances states with m_state++). */
+    enum State {
+        STATE_WAIT_CLEAR = 0,
+        STATE_WAIT_TRIGGER = 1,
+        STATE_WAIT_AIM = 100,
+        STATE_VACUUMING = 101,
+        STATE_WAIT_RELEASE = 102,
+        STATE_SHOOT = 103,
+        STATE_COOLDOWN = 200
+    };
+
     ControlVacuum(Player::Shadow::ShadowWeapon *owner,
                   const boost::shared_ptr<Weapon::WeaponBase> &weapon);
     virtual ~ControlVacuum();
@@ -20,7 +33,7 @@ class ControlVacuum : public Player::Shadow::ControlWeaponBase {
 
   private:
     /* 0x08 */ boost::shared_ptr<Weapon::WeaponVacuumBase> m_weapon;
-    /* 0x10 */ int m_state;  /* 0, 1, 100 to 103 and 200 */
+    /* 0x10 */ int m_state;  /* State value (see Update) */
     /* 0x14 */ float m_time; /* seconds; restarted when an object is shot */
 };
 
@@ -29,10 +42,11 @@ ControlVacuum::ControlVacuum(Player::Shadow::ShadowWeapon *owner,
     : ControlWeaponBase(owner) {
     m_weapon = boost::dynamic_pointer_cast<Weapon::WeaponVacuumBase>(weapon);
     m_weapon->SyncAmmo(m_owner->GetAmmo());
-    m_state = 0;
+    m_state = STATE_WAIT_CLEAR;
     //! @bug m_time is left unset, and Update adds the time step to it on every call (USA (GUPE8P)
-    //! 0x8023D834), so the first frames read an unset float. Only state 200 tests it, and state 103
-    //! sets it to 0 before entering state 200, so the unset value never decides anything.
+    //! 0x8023D834), so the first frames read an unset float. Only STATE_COOLDOWN tests it, and
+    //! STATE_SHOOT sets it to 0 before entering STATE_COOLDOWN, so the unset value never decides
+    //! anything.
 #ifndef SHADOW_MATCHING
     m_time = 0.0f;
 #endif
@@ -45,67 +59,67 @@ ControlVacuum::~ControlVacuum() {
     m_owner->m_owner->m_status.Reset(Player::PlayerStatus::SearchWeaponTarget);
 }
 
-/* Steps the vacuum sequence (behaviour from the bytes): state 0 waits until no kind-1 object is
- * being pulled in (GetVacuumingObjectCount() == 0); state 1 waits for FLAG_TRIGGER; state 100
- * starts sucking once the player's motion allows it and returns to state 0 when the trigger is
- * released; state 101 stops once an object has arrived; state 102 stops when the trigger is
- * released; state 103 shoots an arrived object, passing the player's velocity; state 200 waits 0.3
- * seconds. Every frame the weapon learns the player's status bit UnlimitedBullet and
- * SearchWeaponTarget follows whether a held object has arrived; ammunition spent is taken from the
- * owner. Without ammunition the vacuum stops, and once it holds nothing and pulls nothing in, the
- * player drops the weapon. */
+/* Steps the vacuum sequence (behaviour from the bytes): STATE_WAIT_CLEAR waits until no kind-1
+ * object is being pulled in (GetVacuumingObjectCount() == 0); STATE_WAIT_TRIGGER waits for
+ * FLAG_TRIGGER; STATE_WAIT_AIM starts sucking once the player's motion allows it and returns to
+ * STATE_WAIT_CLEAR when the trigger is released; STATE_VACUUMING stops once an object has arrived;
+ * STATE_WAIT_RELEASE stops when the trigger is released; STATE_SHOOT shoots an arrived object,
+ * passing the player's velocity; STATE_COOLDOWN waits 0.3 seconds. Every frame the weapon learns
+ * the player's status bit UnlimitedBullet and SearchWeaponTarget follows whether a held object has
+ * arrived; ammunition spent is taken from the owner. Without ammunition the vacuum stops, and once
+ * it holds nothing and pulls nothing in, the player drops the weapon. */
 void ControlVacuum::Update(float dt) {
     m_time += dt;
 
     switch (m_state) {
-    case 0:
+    case STATE_WAIT_CLEAR:
         if (m_weapon->GetVacuumingObjectCount() == 0) {
             m_owner->m_flags.Reset(ShadowWeapon::FLAG_ATTACKING);
             m_owner->DisableWeaponIK();
             m_state++;
         }
         break;
-    case 1:
+    case STATE_WAIT_TRIGGER:
         if (m_owner->m_flags.Test(ShadowWeapon::FLAG_TRIGGER)) {
             m_owner->m_flags.Set(ShadowWeapon::FLAG_ATTACKING);
             m_owner->EnableWeaponIK();
-            m_state = 100;
+            m_state = STATE_WAIT_AIM;
         }
         break;
-    case 100:
+    case STATE_WAIT_AIM:
         if (!m_owner->m_flags.Test(ShadowWeapon::FLAG_TRIGGER)) {
-            m_state = 0;
+            m_state = STATE_WAIT_CLEAR;
         } else if (m_owner->m_owner->m_motion->IsAimed()) {
             m_weapon->StartVacuum();
             m_state++;
         }
         break;
-    case 101:
+    case STATE_VACUUMING:
         if (m_weapon->IsHeldObjectArrived()) {
             m_owner->m_flags.Reset(ShadowWeapon::FLAG_ATTACKING);
             m_weapon->StopVacuum();
             m_state++;
         }
         /* fall through */
-    case 102:
+    case STATE_WAIT_RELEASE:
         if (!m_owner->m_flags.Test(ShadowWeapon::FLAG_TRIGGER)) {
             m_weapon->StopVacuum();
-            m_state = 103;
+            m_state = STATE_SHOOT;
         }
         break;
-    case 103:
+    case STATE_SHOOT:
         if (m_weapon->IsHeldObjectArrived()) {
             m_weapon->Shoot(&m_owner->m_owner->m_velocity);
             m_owner->m_flags.Set(ShadowWeapon::FLAG_FIRED);
             m_time = 0.0f;
-            m_state = 200;
+            m_state = STATE_COOLDOWN;
         } else if (!m_weapon->HasHeldObject()) {
-            m_state = 0;
+            m_state = STATE_WAIT_CLEAR;
         }
         break;
-    case 200:
+    case STATE_COOLDOWN:
         if (m_time > 0.3f) {
-            m_state = 0;
+            m_state = STATE_WAIT_CLEAR;
         }
         break;
     }
