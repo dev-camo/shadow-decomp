@@ -12,7 +12,7 @@
 
 /* The gadget parameters in the order of the descriptor's table (names from the table's strings). */
 struct FootingBreakParams {
-    /* 0x00 */ u32 type;          /* "Type 0:Burst 1:Hover" */
+    /* 0x00 */ u32 type;          /* FootingBreak::Type ("Type 0:Burst 1:Hover") */
     /* 0x04 */ float waitSec;     /* "WaitSec" */
     /* 0x08 */ float hoverLength; /* "HoverLength point" */
     /* 0x0C */ float hoverSec;    /* "HoverSec" */
@@ -31,6 +31,9 @@ CHECK_SIZEOF(FootingBreakParams, 0x20);
  * inferred). */
 class FootingBreak : public Gadget {
   public:
+    /* Parameter "Type 0:Burst 1:Hover" values (names from the descriptor label). */
+    enum Type { TYPE_BURST = 0, TYPE_HOVER = 1 };
+
     /* m_state values (names inferred from UpdateBody, SetupModels and FOOTINGBREAK.BIN). */
     enum State {
         STATE_NONE = 0,
@@ -42,13 +45,13 @@ class FootingBreak : public Gadget {
         STATE_SHAKING_WHOLE = 3,
         /* Float moves by MoveLength over MoveSec while Left hovers. */
         STATE_MOVING = 4,
-        /* Type 0 (Burst): Float plays FloatShakeMtn and sound 0x773D for 1 second while Left
+        /* TYPE_BURST: Float plays FloatShakeMtn and sound 0x773D for 1 second while Left
          * hovers. */
         STATE_SHAKING_FLOAT = 5,
-        /* Type 0 (Burst): Float breaks into the pieces of A10603FOOTINGBREAKFLOAT_BRK.DFF (the
+        /* TYPE_BURST: Float breaks into the pieces of A10603FOOTINGBREAKFLOAT_BRK.DFF (the
          * file's part FloatBrkMdl) while Left keeps hovering. */
         STATE_BROKEN = 6,
-        /* Type 1 (Hover): both Float and Left keep hovering. */
+        /* TYPE_HOVER: both Float and Left keep hovering. */
         STATE_HOVERING_SPLIT = 7
     };
 

@@ -25,7 +25,7 @@ using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
 /* The ids of the model entries whose files the break effect shows, by type (name inferred). */
-static const int s_breakEntries[2] = {1000, 1001};
+static const int s_breakEntries[BombingWall::TYPE_COUNT] = {1000, 1001};
 
 const char *BombingWall::s_name = "BombingWall";
 
@@ -85,7 +85,7 @@ void BombingWall::UpdateBody(float dt) {
             break;
         }
 
-        if (m_params.type == 0) {
+        if (m_params.type == TYPE_OUT) {
             boost::shared_ptr<CharInfo> nearest =
                 PlayerManager::Instance()->GetNearestPlayer(&m_charInfo->m_position).lock();
 
@@ -174,7 +174,8 @@ void BombingWall::OnDamage(AttackCallbackParam &param) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {PARAM_UINT32, "Type 0:Out 1:In", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_UINT32, "Type 0:Out 1:In", BombingWall::TYPE_OUT, BombingWall::TYPE_OUT,
+     BombingWall::TYPE_IN, 0.0f, 0.0f, 0.0f, GetParamName, 0},
     {PARAM_SINGLE, "Range (point)", 0, 0, 0, 50.0f, 0.0f, 65536.0f, GetParamName, 0},
     {PARAM_END},
 };
