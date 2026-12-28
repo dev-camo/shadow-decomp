@@ -122,9 +122,9 @@ int TMemoryCardHeader::GetIconSpeed() const {
     switch (m_iconSpeed) {
     default:
         return CARD_STAT_SPEED_SLOW;
-    case 1:
+    case ICON_SPEED_MIDDLE:
         return CARD_STAT_SPEED_MIDDLE;
-    case 0:
+    case ICON_SPEED_FAST:
         return CARD_STAT_SPEED_FAST;
     }
 }
@@ -133,7 +133,7 @@ int TMemoryCardHeader::GetIconAnim() const {
     switch (m_iconAnim) {
     default:
         return CARD_STAT_ANIM_LOOP;
-    case 1:
+    case ICON_ANIM_BOUNCE:
         return CARD_STAT_ANIM_BOUNCE;
     }
 }

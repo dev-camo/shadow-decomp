@@ -61,7 +61,9 @@ Task *TMemoryCardCtrl::Create(Task *parent) {
 }
 
 inline void TMemoryCardCtrl::CreateHeader(const char *title, const char *comment) {
-    m_header = TMemoryCardHeader::Create(s_banner, 0, s_icons[0], 0, 1, 0, 1, title, comment);
+    m_header =
+        TMemoryCardHeader::Create(s_banner, 0, s_icons[0], 0, 1, TMemoryCardHeader::ICON_ANIM_LOOP,
+                                  TMemoryCardHeader::ICON_SPEED_MIDDLE, title, comment);
 }
 
 TMemoryCardCtrl::TMemoryCardCtrl(Task *parent) : Task(parent) {
@@ -69,7 +71,7 @@ TMemoryCardCtrl::TMemoryCardCtrl(Task *parent) : Task(parent) {
     m_fileName[0] = '\0';
     m_mode = MC_MODE_NONE;
     m_subMode = MC_SUBMODE_0;
-    m_writePhase = 0;
+    m_writePhase = WRITE_PHASE_CHECK_READ;
     m_existCount = 0;
     for (int i = 0; i < 100; i++) {
         SetSlotState(i, SLOT_UNKNOWN);
@@ -395,7 +397,7 @@ void TMemoryCardCtrl::ExecReadCheckID(eMC_SUBMODE subMode) {
 void TMemoryCardCtrl::ExecWrite(eMC_SUBMODE subMode) {
     /* First read the file and check that it is intact and, while m_checkID is set, that it has the
      * save's ID; then write. */
-    if (m_writePhase == 0) {
+    if (m_writePhase == WRITE_PHASE_CHECK_READ) {
         switch (subMode) {
         case MC_SUBMODE_0:
             m_drive->Req_Read(m_fileName, m_fileSize, m_fileBuffer);
@@ -417,7 +419,7 @@ void TMemoryCardCtrl::ExecWrite(eMC_SUBMODE subMode) {
                         SetMode(MC_MODE_NONE, 0);
                     } else {
                         m_subMode = MC_SUBMODE_0;
-                        m_writePhase = 1;
+                        m_writePhase = WRITE_PHASE_WRITE;
                     }
                     break;
                 }
@@ -430,7 +432,7 @@ void TMemoryCardCtrl::ExecWrite(eMC_SUBMODE subMode) {
             break;
         }
     }
-    if (m_writePhase == 1) {
+    if (m_writePhase == WRITE_PHASE_WRITE) {
         switch (m_subMode) {
         case MC_SUBMODE_0:
             m_previousID = s_saveObject->field_0x0.field_0x1774;
@@ -519,7 +521,7 @@ void TMemoryCardCtrl::ExecCheckID(eMC_SUBMODE subMode) {
 void TMemoryCardCtrl::SetMode(eMC_MODE mode, int slot) {
     m_mode = mode;
     m_subMode = MC_SUBMODE_0;
-    m_writePhase = 0;
+    m_writePhase = WRITE_PHASE_CHECK_READ;
     g_IsWrite = false;
     switch (mode) {
     case MC_MODE_CREATE:

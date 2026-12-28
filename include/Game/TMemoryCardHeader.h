@@ -16,13 +16,22 @@
  * then the icons (C8 textures and one palette, or RGB5A3 textures). */
 class TMemoryCardHeader {
   public:
+    /* Icon animation modes passed as iconAnim (names inferred from GetIconAnim and
+     * TMemoryCardCtrl::CreateHeader; other values also loop). */
+    enum IconAnim { ICON_ANIM_LOOP = 0, ICON_ANIM_BOUNCE = 1 };
+
+    /* Icon animation speeds passed as iconSpeed (names inferred from GetIconSpeed and
+     * TMemoryCardCtrl::CreateHeader; other values select CARD_STAT_SPEED_SLOW). */
+    enum IconSpeed { ICON_SPEED_FAST = 0, ICON_SPEED_MIDDLE = 1 };
+
     /* Allocates the object and constructs it, or returns null when the allocation fails. */
     static TMemoryCardHeader *Create(void *banner, void *bannerPalette, void *icons,
                                      void *iconPalette, int iconCount, int iconAnim, int iconSpeed,
                                      const char *title, const char *comment);
     /* A null banner means none; a null palette means an RGB5A3 texture. Without icons the block
-     * gets one generated icon. iconAnim 1 bounces the animation; iconSpeed 0, 1 and other values
-     * select the fast, middle and slow speeds. */
+     * gets one generated icon. ICON_ANIM_BOUNCE bounces the animation (ICON_ANIM_LOOP and other
+     * values loop); ICON_SPEED_FAST, ICON_SPEED_MIDDLE and other values select the fast, middle
+     * and slow speeds. */
     TMemoryCardHeader(void *banner, void *bannerPalette, void *icons, void *iconPalette,
                       int iconCount, int iconAnim, int iconSpeed, const char *title,
                       const char *comment);

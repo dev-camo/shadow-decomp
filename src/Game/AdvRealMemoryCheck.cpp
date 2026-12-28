@@ -28,6 +28,10 @@ namespace MemoryCheck {
 /* The Pimpl (name inferred, as in Game/AdvRealMovie.cpp). */
 class Phase::phaseImpl {
   public:
+    /* Inferred from Update (stored as a single byte in the PS2 release SLUS-21261 at 0x6125AC,
+     * 0x6123AC and 0x6124E4). */
+    enum State { STATE_CHECKING = 0, STATE_FADING_OUT = 1 };
+
     phaseImpl();
     ~phaseImpl();
     bool Update();
@@ -40,13 +44,14 @@ class Phase::phaseImpl {
         return true;
     }
 
-    /* 0x00 */ s32 m_state; /* name inferred; 0 while the check runs, 1 after it */
+    /* Name inferred; STATE_CHECKING while the check runs, STATE_FADING_OUT after it. */
+    /* 0x00 */ State m_state;
     /* 0x04 */ SaveCycle::CycleController *m_check; /* name inferred */
     /* 0x08 */ Language m_language;                 /* name inferred; the last language seen */
 };
 CHECK_SIZEOF(Phase::phaseImpl, 0xC);
 
-Phase::phaseImpl::phaseImpl() : m_state(0) {
+Phase::phaseImpl::phaseImpl() : m_state(STATE_CHECKING) {
     FadeIn(FALSE, 0.0f);
     m_check = new SaveCycle::CycleController(SaveCycle::MODE_CHECK);
     m_language = g_gameState.languageSettings.language;
@@ -65,7 +70,7 @@ Phase::phaseImpl::~phaseImpl() {
 bool Phase::phaseImpl::Update() {
     if (m_check != 0) {
         switch (m_state) {
-        case 0:
+        case STATE_CHECKING:
             m_check->Update();
             if (m_check->IsFinished()) {
                 if (SaveCycle::IsCycleSucceeded()) {
@@ -73,7 +78,7 @@ bool Phase::phaseImpl::Update() {
                 } else {
                     g_gameState.optionFlags.canSave = false;
                 }
-                m_state = 1;
+                m_state = STATE_FADING_OUT;
                 FadeOut(TRUE, TRUE, 1.0f);
             } else {
                 if (m_language != g_gameState.languageSettings.language) {
@@ -86,7 +91,7 @@ bool Phase::phaseImpl::Update() {
             }
             break;
 
-        case 1:
+        case STATE_FADING_OUT:
             if (Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()
                     ->IsHidden() &&
                 GetFadeState() == FadeManager::STATE_COVERED) {
