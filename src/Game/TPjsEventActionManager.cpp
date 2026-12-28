@@ -17,17 +17,17 @@
 /* Matching workaround: nothing in this file uses the next header. The first copy of its class's
  * instance pointer (UnkObject_801DDE9C, USA (GUPE8P) 0x805EF2C0) stands behind the .sbss of
  * Game/TPjsEventActionData.cpp and in front of the pointer that Game/EventControl.cpp has
- * (0x805EF2C8). This file and Game/UnkManager_80170D8C.cpp are linked between those two, so one of
- * them includes the class (see Game/Singleton.h). That it is this one is inferred. Revisit if
- * something shows which file it is. */
+ * (0x805EF2C8). This file and Game/PjsEventScript.cpp are linked between those two, so one of them
+ * includes the class (see Game/Singleton.h). That it is this one is inferred. Revisit if something
+ * shows which file it is. */
 #include "Game/DeltaMorphAnimManagerTask.h"
 #include "Game/Singleton.h"
 #include "Game/Fade.h"
-#include "Game/UnkPackList_801702E4.h"
+#include "Game/EventPackList.h"
 #include "Game/FileManager.h"
 #include "Game/GameState.h"
-#include "Game/UnkManager_80170D8C.h"
-#include "Game/FrameEffectPool.h"
+#include "Game/PjsEventScript.h"
+#include "Game/PjsEventActionEffect.h"
 #include "Game/TPjsEventActionFade.h"
 #include "Game/InitManager.h"
 #include "Game/SetManager.h"
@@ -41,8 +41,6 @@
 #include "CRI/adx_t.h"
 #include <cstdio>
 
-using Sonicteam::System::CreateStatic;
-using Sonicteam::System::Singleton;
 using SonicteamUSA::System::Fade::FadeManager;
 
 const char *TPjsEventActionManager::s_name = "TPjsEventActionManager";
@@ -56,9 +54,8 @@ TPjsEventActionManager::TPjsEventActionManager(Task *parent, int eventId) : Task
     Reset();
     s_eventId = eventId;
     ScanScenes();
-    UnkManagerSingleton_80170D8C::Instance()->fn_8017411C();
-    Singleton<UnkFrameEffectPool_803284B4, CreateStatic<UnkFrameEffectPool_803284B4> >::Instance()
-        ->fn_80328494();
+    PjsEventScriptSingleton::Instance()->Load();
+    PjsEventActionEffectSingleton::Instance()->Initialize();
     TPjsEventActionFade::Allow();
     m_savedFrameInterval = g_gameState.frameTime.frameInterval;
     s_isHalfRate = true;
@@ -84,9 +81,8 @@ TPjsEventActionManager::TPjsEventActionManager(Task *parent, int eventId) : Task
 }
 
 TPjsEventActionManager::~TPjsEventActionManager() {
-    UnkManagerSingleton_80170D8C::Instance()->fn_8017409C();
-    Singleton<UnkFrameEffectPool_803284B4, CreateStatic<UnkFrameEffectPool_803284B4> >::Instance()
-        ->fn_80328474();
+    PjsEventScriptSingleton::Instance()->Release();
+    PjsEventActionEffectSingleton::Instance()->Finalize();
     EventControl::Instance()->m_manager = 0;
     ReleasePacks();
     if (!m_isNearEnd || !g_gameState.sequence.keepBgm) {
@@ -113,7 +109,7 @@ void TPjsEventActionManager::ScanScenes() {
     m_slot = 0;
     m_state = STATE_INIT;
     m_sceneEndFrame = 0.0f;
-    Singleton<UnkPackList_801702E4, CreateStatic<UnkPackList_801702E4> >::Instance()->fn_802DFC78();
+    EventPackListSingleton::Instance()->Initialize();
     m_sceneCount = 0;
     m_nextSceneIndex = 0;
     for (int i = 0; i < SCENE_MAX; i++) {
@@ -131,7 +127,7 @@ void TPjsEventActionManager::ScanScenes() {
 }
 
 void TPjsEventActionManager::ReleasePacks() {
-    Singleton<UnkPackList_801702E4, CreateStatic<UnkPackList_801702E4> >::Instance()->ReleaseAll();
+    EventPackListSingleton::Instance()->ReleaseAll();
 }
 
 void TPjsEventActionManager::RequestSkip() {
@@ -265,9 +261,7 @@ void TPjsEventActionManager::Update(float) {
                 next->m_loadState != TPjsEventActionScene::LOAD_STATE_LOAD_SCENE_FINISH) {
                 break;
             }
-            Singleton<UnkFrameEffectPool_803284B4,
-                      CreateStatic<UnkFrameEffectPool_803284B4> >::Instance()
-                ->StopEffects();
+            PjsEventActionEffectSingleton::Instance()->StopEffects();
             s_scenes[m_slot]->Finish();
             s_scenes[m_slot] = 0;
             m_nearEndCount = 0;

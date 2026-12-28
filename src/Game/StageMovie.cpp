@@ -11,6 +11,7 @@
 #include "Game/Fade.h"
 #include "Game/MessageManager.h"
 #include "Game/EventMovieManager.h"
+#include "Game/PjsEventScript.h"
 #include "Game/TMessageDisp.h"
 #include "Game/UnkObject_80051734.h"
 #include "Game/UnkObject_800BB74C.h"
@@ -22,29 +23,6 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-struct UnkEventScriptEntry_80173ED0 {
-    /* 0x00 */ u8 field_0x00[0x4];
-    /* 0x04 */ s32 frame;
-    /* 0x08 */ s32 messageId;
-    /* 0x0C */ u8 field_0x0C[0x80 - 0x0C];
-};
-CHECK_SIZEOF(UnkEventScriptEntry_80173ED0, 0x80);
-
-/* Variable-length event script loaded from "event/event%04d.scr": a 0x188-byte header followed
- * by `count` contiguous 0x80-byte UnkEventScriptEntry_80173ED0 records. Callers must ensure the
- * loaded buffer holds at least `count` complete 0x80-byte entries starting at offset 0x188. */
-struct UnkEventScript_80173ED0 {
-    /* 0x000 */ u8 field_0x000[0x4];
-    /* 0x004 */ s32 count;
-    /* 0x008 */ u8 field_0x008[0x188 - 0x008];
-    /* 0x188 */ UnkEventScriptEntry_80173ED0 entries[];
-};
-CHECK_SIZEOF(UnkEventScript_80173ED0, 0x188);
-
-extern "C" {
-void fn_80173ED0(UnkEventScript_80173ED0 *script);
-}
-
 static TMovieManager *GetMovieManager();
 
 class StageMovie::SubtitlePlayer {
@@ -54,7 +32,7 @@ class StageMovie::SubtitlePlayer {
     void Update(s32 prevFrame, s32 curFrame);
 
     /* 0x00 */ boost::shared_ptr<TMessageDisp> m_msgData; /* name inferred */
-    /* 0x08 */ UnkEventScript_80173ED0 *m_script;         /* name inferred */
+    /* 0x08 */ PjsEventScriptData *m_script;              /* name inferred */
 };
 CHECK_SIZEOF(StageMovie::SubtitlePlayer, 0xC);
 
@@ -66,10 +44,9 @@ StageMovie::SubtitlePlayer::SubtitlePlayer(const char *path) : m_script(0) {
         std::sscanf(path, "E%04d.sfd", &eventId);
         char scriptPath[64];
         std::sprintf(scriptPath, "event/event%04d.scr", eventId);
-        m_script =
-            static_cast<UnkEventScript_80173ED0 *>(FileManager::Instance()->Load(scriptPath, 0));
+        m_script = static_cast<PjsEventScriptData *>(FileManager::Instance()->Load(scriptPath, 0));
         if (m_script != 0) {
-            fn_80173ED0(m_script);
+            SwapEventScript(m_script);
         }
     }
 }
@@ -86,12 +63,10 @@ void StageMovie::SubtitlePlayer::Update(s32 prevFrame, s32 curFrame) {
     if (m_script == 0) {
         return;
     }
-    s32 msgId;
-    for (int i = 0; i < m_script->count; i++) {
+    for (int i = 0; i < m_script->entryCount; i++) {
         if (m_script->entries[i].frame > prevFrame && m_script->entries[i].frame <= curFrame) {
-            msgId = m_script->entries[i].messageId;
-            if (msgId >= 0) {
-                MessageManager::Instance()->EntryMessage(msgId, 0, 1, 0);
+            if (m_script->entries[i].messageId >= 0) {
+                MessageManager::Instance()->EntryMessage(m_script->entries[i].messageId, 0, 1, 0);
             }
         }
     }

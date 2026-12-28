@@ -94,8 +94,8 @@ class PjsEventPlayerList {
 
     /* Returns the entry of the actor that the file belongs to. Without one, it creates the actor in
      * the first free entry; returns null when all are in use. The actor's name is the file's name
-     * without its prefix (UnkPackList_801702E4::SkipEbn), its extension and everything from
-     * "!LOCATOR", "CLONE" or "_CT" on. */
+     * without its prefix (EventPackList::SkipEbn), its extension and everything from "!LOCATOR",
+     * "CLONE" or "_CT" on. */
     Entry *FindOrCreateEntry(const char *fileName);
     /* The first part of a face whose tag fileName contains, or FACE_PART_NONE. */
     PjsEventFacePart GetFacePart(const char *fileName);

@@ -2552,7 +2552,7 @@ Game/TPjsEventActionManager.cpp:
 	.sdata2     start:0x805F4DA0 end:0x805F4DB8
 	.bss        start:0x80580240 end:0x80580260
 
-Game/UnkManager_80170D8C.cpp:
+Game/PjsEventScript.cpp:
 	.text       start:0x80173C70 end:0x80174234
 	.rodata     start:0x804C3DB0 end:0x804C3DC8
 	.sdata2     start:0x805F4DB8 end:0x805F4DC8
@@ -5782,7 +5782,7 @@ Game/BossForceClear.cpp:
 	.sdata      start:0x805EC5B0 end:0x805EC5C0
 	.sdata2     start:0x805F90E0 end:0x805F90E8
 
-Game/UnkPackList_801702E4.cpp:
+Game/EventPackList.cpp:
 	.text       start:0x802DFAB4 end:0x802E0514
 	.rodata     start:0x80505880 end:0x805058E0
 	.sdata      start:0x805EC5C0 end:0x805EC5C8
@@ -6417,7 +6417,7 @@ Game/Stg0601.cpp:
 Game/Stg0602.cpp:
 	.text       start:0x803280C8 end:0x803280E8
 
-Game/FrameEffectPool.cpp:
+Game/PjsEventActionEffect.cpp:
 	.text       start:0x803280E8 end:0x803285EC
 	.ctors      start:0x804AA004 end:0x804AA008
 	.rodata     start:0x8050D888 end:0x8050D8B0

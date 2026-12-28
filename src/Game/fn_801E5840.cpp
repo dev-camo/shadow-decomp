@@ -19,7 +19,7 @@
 #include "Game/CharInfoTable.h"
 #include "Game/DeltaMorphAnimManagerTask.h"
 #include "Game/EffectManagerPJS.h"
-#include "Game/FrameEffectPool.h"
+#include "Game/PjsEventActionEffect.h"
 #include "Game/UnkTaskGroup_801D0A78.h"
 #include "Game/LightColli.h"
 /* Matching workaround: ElecPanelManagerTask.h follows LightColli.h because the compiler emits the
@@ -52,7 +52,7 @@
 #include "Game/MotionSystem.h"
 #include "Game/WeakListPool.h"
 #include "Game/UnkObject_80014534.h"
-#include "Game/UnkPackList_801702E4.h"
+#include "Game/EventPackList.h"
 #include "Game/UnkGameTime_801E45A4.h"
 #include "Game/Render.h"
 #include "Game/UnkLock_800379E4.h"
@@ -64,7 +64,7 @@
 #include "Game/SaveMessageManager.h"
 #include "Game/StageStatus.h"
 #include "Game/UnkManager_80117578.h"
-#include "Game/UnkManager_80170D8C.h"
+#include "Game/PjsEventScript.h"
 #include "Game/EventMovieManager.h"
 #include "Game/TMessageDisp.h"
 #include "Game/TCsdSystem.h"
@@ -143,7 +143,7 @@ extern "C" void CreateSingletons(void) {
     Singleton<UnkManager_80117578, CreateStatic<UnkManager_80117578> >::Instance();
     UnkObject_801E68A4::Instance();
     UnkObject_80208D4C::Instance();
-    UnkManagerSingleton_80170D8C::Instance();
+    PjsEventScriptSingleton::Instance();
     FogData::Instance();
     UnkCarResources::Instance();
     CLIGHT::Instance();
@@ -172,7 +172,7 @@ extern "C" void CreateSingletons(void) {
     UnkVertexFormatsSingleton_800144C8::Instance();
     MotionSystem::Instance();
     TCsdSystem::Instance();
-    Singleton<UnkPackList_801702E4, CreateStatic<UnkPackList_801702E4> >::Instance();
+    EventPackListSingleton::Instance();
     Singleton<ElecPanelManager, CreateStatic<ElecPanelManager> >::Instance();
     Singleton<CharCommandManager, CreateStatic<CharCommandManager> >::Instance();
     GadgetMultiTrigerManagerSingleton::Instance();
@@ -220,9 +220,9 @@ extern "C" void CreateSingletons(void) {
     StageTriggerEvent::Instance();
     EventControl::Instance();
     EventMovieManager::Instance();
-    Singleton<UnkPackList_801702E4, CreateStatic<UnkPackList_801702E4> >::Instance();
-    Singleton<UnkFrameEffectPool_803284B4, CreateStatic<UnkFrameEffectPool_803284B4> >::Instance();
-    UnkManagerSingleton_80170D8C::Instance();
+    EventPackListSingleton::Instance();
+    PjsEventActionEffectSingleton::Instance();
+    PjsEventScriptSingleton::Instance();
     ItemIcon::ManagerSingleton::Instance();
     FogData::Instance();
     GadgetMultiTrigerManagerSingleton::Instance();

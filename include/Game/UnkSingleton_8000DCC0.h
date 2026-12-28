@@ -56,13 +56,12 @@ class UnkSingleton_8000DCC0 : public Sonicteam::System::Singleton<UnkSingleton_8
     void fn_80271A68();
 
     /* Set the distance of the camera's near or far clip plane in world units. Matching workaround:
-     * inferred inline functions (names inferred, no copies known). In fn_8017409C of
-     * UnkManager_80170D8C the original loads the distance before it calls Instance (USA (GUPE8P)
-     * 0x801740C8, 0x801740CC), which this compiler does for the argument of an inline call; with a
-     * direct call of RwCameraSetFarClipPlane the load comes after it. The PS2 release (SLUS-21261)
-     * calls the copy of Instance (0x308B80) in all seven of these statements, but expands Instance
-     * where the same functions read the planes (0x3084C8, 0x380F28). Revisit when a copy of one is
-     * found. */
+     * inferred inline functions (names inferred, no copies known). In PjsEventScript::Release the
+     * original loads the distance before it calls Instance (USA (GUPE8P) 0x801740C8, 0x801740CC),
+     * which this compiler does for the argument of an inline call; with a direct call of
+     * RwCameraSetFarClipPlane the load comes after it. The PS2 release (SLUS-21261) calls the copy
+     * of Instance (0x308B80) in all seven of these statements, but expands Instance where the same
+     * functions read the planes (0x3084C8, 0x380F28). Revisit when a copy of one is found. */
     void SetNearPlane(float distance) {
         RwCameraSetNearClipPlane(field_0x0, distance);
     }

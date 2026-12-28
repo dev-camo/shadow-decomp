@@ -9,12 +9,15 @@
  * instance pointer (EventControl, USA (GUPE8P) 0x805EF294) stands directly behind this file's own
  * pointers, and the .sbss of Game/TPjsEventActionScene.cpp follows at the next multiple of 8
  * (0x805EF298), so this file includes the class (see Game/Singleton.h). Revisit if something shows
- * what it uses the class for. */
+ * what it uses the class for.
+ *
+ * The next three headers stand in the order that the pointers need: the compiler places them in
+ * reverse order, EventPackList's at 0x805EF290 and PjsEventActionEffect's at 0x805EF28C. */
 #include "Game/EventControl.h"
-#include "Game/FrameEffectPool.h"
+#include "Game/EventPackList.h"
+#include "Game/PjsEventActionEffect.h"
 #include "Game/SetClumpWorld.h"
 #include "Game/MotionSystem.h"
-#include "Game/UnkPackList_801702E4.h"
 #include "Game/UnkObject_80051734.h"
 #include "Game/TTextureChange.h"
 #include "Game/TTextureChangeManager.h"
@@ -31,9 +34,6 @@
 #include "Game/StageStatus.h"
 #include "rw/rpdmorph.h"
 #include <cstring>
-
-using Sonicteam::System::CreateStatic;
-using Sonicteam::System::Singleton;
 
 TPjsEventActionModelMotion::TPjsEventActionModelMotion(const char *name,
                                                        TPjsEventActionScene *scene) {
@@ -249,15 +249,13 @@ bool TPjsEventActionModelMotion::LoadBone(TOneFile *archive, int index) {
     return true;
 }
 
-UnkPackList_801702E4::~UnkPackList_801702E4() {}
+EventPackList::~EventPackList() {}
 
 void TPjsEventActionModelMotion::OnBoneLoaded(void *data, void *user) {
     TPjsEventActionModelMotion *actor = static_cast<TPjsEventActionModelMotion *>(user);
     actor->m_motion.boneData = static_cast<PackEntry *>(data);
     actor->m_motion.boneState = LOAD_STATE_LOADED;
-    actor->m_motion.boneId =
-        Singleton<UnkPackList_801702E4, CreateStatic<UnkPackList_801702E4> >::Instance()->Add(
-            actor->m_motion.boneData);
+    actor->m_motion.boneId = EventPackListSingleton::Instance()->Add(actor->m_motion.boneData);
     CreateMotionWorks(actor);
 }
 
@@ -487,17 +485,13 @@ bool TPjsEventActionModelMotion::Show() {
     if (m_model.clump != 0) {
         SetClumpWorld(LandManager::Instance()->GetWorld(m_worldIndex), m_model.clump);
         shown = true;
-        Singleton<UnkFrameEffectPool_803284B4,
-                  CreateStatic<UnkFrameEffectPool_803284B4> >::Instance()
-            ->AttachEffects(m_model.clump);
+        PjsEventActionEffectSingleton::Instance()->EntryEffects(m_model.clump);
     }
     for (int i = 1; i < CLONE_MAX; i++) {
         if (m_clones[i].clump != 0) {
             SetClumpWorld(LandManager::Instance()->GetWorld(m_worldIndex), m_clones[i].clump);
             shown = true;
-            Singleton<UnkFrameEffectPool_803284B4,
-                      CreateStatic<UnkFrameEffectPool_803284B4> >::Instance()
-                ->AttachEffects(m_clones[i].clump);
+            PjsEventActionEffectSingleton::Instance()->EntryEffects(m_clones[i].clump);
         }
     }
     return shown;

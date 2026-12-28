@@ -23,8 +23,8 @@ class StageMovie : public StageBase::Base {
      * (callers must pass a path for which the scan assigns the event ID). Initializes m_startDelay
      * = 2, m_unskippable = true, m_state = 0, allocates the 0xC-byte SubtitlePlayer (loading
      * "Movie" message data and "event/event%04d.scr"; Draw() requires m_subtitles non-null and any
-     * loaded script buffer to contain `count` complete 0x80-byte entries starting at offset 0x188),
-     * calls NowLoading::Hide(), and sets MessageManager::m_useCutsceneLayout. */
+     * loaded script to contain all of its entryCount entries), calls NowLoading::Hide(), and sets
+     * MessageManager::m_useCutsceneLayout. */
     explicit StageMovie(const char *path);
     /* Finishes the TMovieManager when there is one, clears MessageManager::m_useCutsceneLayout,
      * destroys m_subtitles (freeing any loaded script and calling MessageManager::Close), and

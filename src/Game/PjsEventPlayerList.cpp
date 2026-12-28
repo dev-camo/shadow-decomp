@@ -6,7 +6,7 @@
 #include "Game/PjsEventPlayerList.h"
 #include "Game/TPjsEventActionScene.h"
 #include "Game/SetClumpWorld.h"
-#include "Game/UnkPackList_801702E4.h"
+#include "Game/EventPackList.h"
 #include "Game/UnkObject_80051734.h"
 #include "Game/TTextureChange.h"
 #include "Game/FileName.h"
@@ -17,9 +17,6 @@
 #include "Game/AllocateMemory.h"
 #include "Game/StageStatus.h"
 #include <cstring>
-
-using Sonicteam::System::CreateStatic;
-using Sonicteam::System::Singleton;
 
 /* A word that contains another one comes before it (SOLDIERS before SOLDIER), because
  * GetEventPlayerId takes the first word that a file name contains. */
@@ -67,9 +64,7 @@ bool IsEventPlayer(const char *fileName) {
 
 PjsEventPlayerId GetEventPlayerId(const char *fileName) {
     int i;
-    const char *name =
-        Singleton<UnkPackList_801702E4, CreateStatic<UnkPackList_801702E4> >::Instance()->SkipEbn(
-            fileName);
+    const char *name = EventPackListSingleton::Instance()->SkipEbn(fileName);
     for (i = 0; i < EVENT_PLAYER_COUNT; i++) {
         if (strstr(fileName, g_eventPlayers[i].name) != NULL) {
             return static_cast<PjsEventPlayerId>(i);
@@ -83,9 +78,7 @@ PjsEventPlayerId GetEventPlayerId(const char *fileName) {
 
 PjsEventFacePart PjsEventPlayerList::GetFacePart(const char *fileName) {
     int i;
-    const char *name =
-        Singleton<UnkPackList_801702E4, CreateStatic<UnkPackList_801702E4> >::Instance()->SkipEbn(
-            fileName);
+    const char *name = EventPackListSingleton::Instance()->SkipEbn(fileName);
     for (i = FACE_PART_CHEEK; i < FACE_PART_COUNT; i++) {
         if (strstr(fileName, g_eventFacePartTags[i]) != NULL) {
             return static_cast<PjsEventFacePart>(i);
@@ -173,9 +166,7 @@ int PjsEventPlayerList::GetCloneNumber(const char *fileName) {
 PjsEventPlayerList::Entry *PjsEventPlayerList::FindOrCreateEntry(const char *fileName) {
     int i;
     int freeIndex = -1;
-    const char *name =
-        Singleton<UnkPackList_801702E4, CreateStatic<UnkPackList_801702E4> >::Instance()->SkipEbn(
-            fileName);
+    const char *name = EventPackListSingleton::Instance()->SkipEbn(fileName);
     /* The actor name: the file name after its prefix, cut at the first '.' after the first
      * character and before "!LOCATOR", "CLONE" and "_CT". */
     char *actorName = CopyNameWithoutExtension(name);
