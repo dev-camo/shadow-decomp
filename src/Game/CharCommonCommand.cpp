@@ -19,9 +19,9 @@
  * with at most 30 integer digits (magnitude below about 1e30). The texts of SwitchCommand
  * (0x801DB7AC), ControlVehicleCommand (0x801DAD74) and AnnounceAttackCommand (0x801DAC2C, whose
  * name it cuts to at most 15 characters) always fit. */
+#include "Game/AngleConversion.h"
 #include "Game/CharInfo.h"
 #include "Game/CharCommonCommand.h"
-#include "Game/SharedConstants.h"
 #include "Game/UnkString_8004F888.h"
 #include "Game/WeaponVacuumBase.h"
 #include "boost/shared_ptr.hpp"
@@ -74,12 +74,8 @@ void SetAngleCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
 
 std::string SetAngleCommand::GetDescription() const {
     char text[64];
-    /* Matching workaround: MWCC computes the factor once and converts z first. Naming the
-     * factor or converting in sprintf changes seven words. Revisit if the original angle
-     * conversion is recovered. */
-    const Angle3 degrees(m_angles.x * (180.0f / g_pi), m_angles.y * (180.0f / g_pi),
-                         m_angles.z * (180.0f / g_pi));
-    sprintf(text, " % 8.4f % 8.4f % 8.4f", degrees.x, degrees.y, degrees.z);
+    sprintf(text, " % 8.4f % 8.4f % 8.4f", RadiansToDegrees(m_angles.x),
+            RadiansToDegrees(m_angles.y), RadiansToDegrees(m_angles.z));
     return CharCommand::GetDescription() + text;
 }
 
