@@ -8,6 +8,7 @@
 #include "Game/ContainerUnbreak.h"
 #include "Game/CharCommandUnit.h"
 #include "Game/CharInfo.h"
+#include "Game/CommonGadgetFile.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/CharCommonCommand.h"
 #include "Game/ResourceRequest.h"
@@ -29,7 +30,7 @@ ContainerUnbreak::ContainerUnbreak(Task *parent, SetAdapter *owner)
     m_charInfo->PrepareReceiveCommand();
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&ContainerUnbreak::OnCommand, this, _1));
-    m_model = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, 0xCD);
+    m_model = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, CommonGadgetFile::CONTAINERUNBREAK_BIN);
     m_modelKind = m_kind;
     m_model->CreateModel(m_modelKind, 1);
     m_model->EnableCollisionSetting("col", boost::weak_ptr<CharInfo>(m_charInfo));
@@ -132,10 +133,10 @@ void ContainerUnbreak::OnCommand(CharCommand &command) {
 
 } // namespace Container
 
-/* The descriptor's first hook: adds the resource 0xCD to the resource requests
+/* The descriptor's first hook: adds CONTAINERUNBREAK.BIN to the resource requests
  * (RequestResourceByIndex with REQUEST_BIN). */
 extern "C" void fn_800FBDEC(void) {
-    RequestResourceByIndex(0xCD, REQUEST_BIN);
+    RequestResourceByIndex(CommonGadgetFile::CONTAINERUNBREAK_BIN, REQUEST_BIN);
 }
 
 /* The descriptor's second hook: does nothing. */

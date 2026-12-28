@@ -18,7 +18,7 @@
 namespace Vehicle {
 
 /* Vehicle::BatteryArmy (class name from RTTI, with CharInfo and Vehicle::TVehicleBase as its
- * bases): the vehicle for Kind::BatteryArmy, whose model is resource 0xC3. In STATE_INTACT
+ * bases): the vehicle for Kind::BatteryArmy, whose model is that of BATTERY.BIN. In STATE_INTACT
  * (UpdateShooting) m_shotTimer counts down while FLAG_SHOOTING is set and Shoot runs when it is
  * then 0 or less (Shoot fires only when m_frames[2] is set); whenever fn_801B64F8 returns 0 or
  * less, SendStartJump runs (it sends the command only when the weak pointer at 0x80 can be locked)
@@ -52,10 +52,10 @@ class BatteryArmy : public TVehicleBase {
     /* Copies the translation of the world matrix of m_frames[3] to position and m_angles.y to the
      * y of rotation, each only when the argument is not null. */
     virtual void GetPosition(Vector3 *position, Angle3 *rotation);
-    /* Passes 10 to fn_801B6570 and fn_801B6504, clears field_0xA4, the frames, their matrices,
-     * the angles and the flags, builds m_model from model resource 0xC3 and selects its entry 0
-     * (CreateModel), calls UpdateModel, passes the resources 0xEB and 0xEA to fn_801B641C and
-     * fn_801B64B8 and calls SetUpAttack. */
+    /* Passes 10 to fn_801B6570 and fn_801B6504, clears field_0xA4, the frames, their matrices, the
+     * angles and the flags, builds m_model from BATTERY.BIN and selects its entry 0 (CreateModel),
+     * calls UpdateModel, passes BATTERYGUN_COL_RIDE.CCL and BATTERYGUN_COL_HIT.CCL to fn_801B641C
+     * and fn_801B64B8 and calls SetUpAttack. */
     virtual void fn_801B634C();
     /* An AccelerateInputCommand changes m_angles.x by 20 times g_gameState.frameTime.character.time
      * times its z in radians and m_angles.y by minus that factor times twice its x in radians,
@@ -83,7 +83,7 @@ class BatteryArmy : public TVehicleBase {
 
     /* The hooks of the type's descriptor print "BatteryArmy::Initialize" and
      * "BatteryArmy::Finalize"; Initialize also makes Kind::BatteryArmy available
-     * (Vehicle::SetAvailable) and adds the resources 0xC3 and 0xC to the resource requests
+     * (Vehicle::SetAvailable) and adds BATTERY.BIN and BATTERYGUN_CRSH.DFF to the resource requests
      * (RequestResourceByIndex). */
     static void Initialize();
     static void Finalize();
@@ -120,8 +120,9 @@ class BatteryArmy : public TVehicleBase {
     void UpdateShooting(float dt);
     /* The update of STATE_EXPLODING (name inferred; dt is not used). */
     void Explode(float dt);
-    /* When resource 0xC is loaded (not null), starts the crash effect with it (SetEffectCrash3D_R),
-     * raised by 12, and creates effect 0xA9 at the effect's position (name inferred). */
+    /* When BATTERYGUN_CRSH.DFF is loaded (not null), starts the crash effect with it
+     * (SetEffectCrash3D_R), raised by 12, and creates effect 0xA9 at the effect's position (name
+     * inferred). */
     void StartCrashEffect();
     /* Passes a new Player::StartJumpCommand (null when the allocation fails) to the ReceiveCommand
      * of the character info at 0x80 when that still exists (name inferred). */

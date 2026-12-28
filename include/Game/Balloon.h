@@ -53,12 +53,12 @@ struct BalloonParams {
 };
 CHECK_SIZEOF(BalloonParams, 0x1C);
 
-/* Balloon::Balloon (class name from RTTI; the gadget's descriptor is "BALLOON"): the model 0xC2 on
- * a character info, with a Target, that gives an item to the character that touches it, attacks it
- * or pulls it in (behaviour inferred). ReadOwner and the constructor set m_state to STATE_START;
- * the first update after that starts the movement that "type" selects and resets m_timer to 0. In
- * the three moving states each update adds dt to m_timer first. A "straight" balloon
- * (STATE_STRAIGHT) sits at the owner's position plus m_velocity times m_timer and goes to
+/* Balloon::Balloon (class name from RTTI; the gadget's descriptor is "BALLOON"): the model of
+ * BALLOON.BIN on a character info, with a Target, that gives an item to the character that touches
+ * it, attacks it or pulls it in (behaviour inferred). ReadOwner and the constructor set m_state to
+ * STATE_START; the first update after that starts the movement that "type" selects and resets
+ * m_timer to 0. In the three moving states each update adds dt to m_timer first. A "straight"
+ * balloon (STATE_STRAIGHT) sits at the owner's position plus m_velocity times m_timer and goes to
  * STATE_DONE in the update in which m_timer becomes > "sec" (the position is not changed in that
  * update; a NaN never compares greater). A "roundtrip" balloon (STATE_ROUNDTRIP) goes from the
  * owner's position to the owner's position plus X, Y, Z and back, and a "circle" balloon

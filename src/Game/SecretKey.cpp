@@ -7,6 +7,7 @@
  * from the boost headers. */
 #include "Game/SecretKey.h"
 #include "Game/CharInfo.h"
+#include "Game/CommonGadgetFile.h"
 #include "Game/GadgetCallback.h"
 #include "Game/GadgetCommand.h"
 #include "Game/GadgetTypeInfo.h"
@@ -51,7 +52,7 @@ const char *SecretKey::s_name = "SecretKey";
 SecretKey::SecretKey(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     m_charInfo = CreateGadgetCharInfo(CharInfo::ID_SECRET_KEY, CharInfo::CATEGORY_GADGET);
-    m_model = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, 0xDE);
+    m_model = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, CommonGadgetFile::SECRETKEY_BIN);
     m_model->CreateModel(0, 0);
     m_model->EnableCollisionSetting("col", boost::weak_ptr<CharInfo>(m_charInfo));
     m_model->m_collisionCallback =
@@ -166,7 +167,7 @@ void SecretKey::Finish() {
  * fn_8011BE14, which clears the key list and copies it back from the selected record when
  * UnkObject_800BB74C::Instance does not return null. */
 extern "C" void fn_8011BF8C(void) {
-    RequestResourceByIndex(0xDE, REQUEST_BIN);
+    RequestResourceByIndex(CommonGadgetFile::SECRETKEY_BIN, REQUEST_BIN);
     fn_8011BE14();
 }
 

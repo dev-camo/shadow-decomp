@@ -19,6 +19,7 @@
 #include "Game/CharCommand.h"
 #include "Game/CharCommandUnit.h"
 #include "Game/CharInfo.h"
+#include "Game/CommonGadgetFile.h"
 #include "Game/FrameRotationAxes.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/CharCommonCommand.h"
@@ -227,10 +228,10 @@ void Ring::CreateRings(const RingParams &params) {
         m_count = params.num;
         m_rings = new RingElement[m_count];
 
-        RpClump *clump = static_cast<RpClump *>(
-            ResourceManager::Instance()->GetData(RESOURCE_COMMON_GADGET, 0x7C));
-        RpClump *ghostClump = static_cast<RpClump *>(
-            ResourceManager::Instance()->GetData(RESOURCE_COMMON_GADGET, 0x5E));
+        RpClump *clump = static_cast<RpClump *>(ResourceManager::Instance()->GetData(
+            RESOURCE_COMMON_GADGET, CommonGadgetFile::RING_DFF));
+        RpClump *ghostClump = static_cast<RpClump *>(ResourceManager::Instance()->GetData(
+            RESOURCE_COMMON_GADGET, CommonGadgetFile::GHOSTRING_DFF));
 
         for (int i = 0; i < m_count; i++) {
             m_rings[i].m_position.Clear();
@@ -575,7 +576,7 @@ void Ring::ClearTargetFlags() {
 } // namespace RegularRing
 
 extern "C" void fn_801123A8(void) {
-    RequestResourceByIndex(0xDA, REQUEST_BIN);
+    RequestResourceByIndex(CommonGadgetFile::RING_BIN, REQUEST_BIN);
 }
 
 extern "C" void fn_801123A4(void) {}

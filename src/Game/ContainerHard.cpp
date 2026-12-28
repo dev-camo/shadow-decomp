@@ -9,6 +9,7 @@
 #include "Game/ContainerHard.h"
 #include "Game/CharCommandUnit.h"
 #include "Game/CharInfo.h"
+#include "Game/CommonGadgetFile.h"
 #include "Game/GadgetParamCursor.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/ItemBox.h"
@@ -337,7 +338,7 @@ void ContainerHard::SpawnContents() {
 }
 
 void ContainerHard::LoadModel(int index) {
-    m_model = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, 0xCB);
+    m_model = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, CommonGadgetFile::CONTAINERHARD_BIN);
     m_model->CreateModel(index, 1);
     m_model->EnableCollisionSetting("col", boost::weak_ptr<CharInfo>(m_charInfo));
 
@@ -357,10 +358,10 @@ void ContainerHard::ReleaseModel() {
 
 } // namespace Container
 
-/* The descriptor's first hook: adds the resource 0xCB to the resource requests
+/* The descriptor's first hook: adds CONTAINERHARD.BIN to the resource requests
  * (RequestResourceByIndex with REQUEST_BIN). */
 extern "C" void fn_800F997C(void) {
-    RequestResourceByIndex(0xCB, REQUEST_BIN);
+    RequestResourceByIndex(CommonGadgetFile::CONTAINERHARD_BIN, REQUEST_BIN);
 }
 
 /* The descriptor's second hook: does nothing. */

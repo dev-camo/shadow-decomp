@@ -109,9 +109,9 @@ class UpDownReel : public Gadget {
     static const char *s_name;
 
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
-    /* Three models of resource 0xE5 showing its parts 0, 1 and 2: the reel (at the character info,
-     * turned by its yaw), the handle (10 * m_ropeLength below the character info, turned by its
-     * yaw and by m_handleRotation.y) and the rope (the matrix left by the part 0 step, or the base
+    /* Three models of UPDOWNREEL.BIN showing its parts 0, 1 and 2: the reel (at the character info,
+     * turned by its yaw), the handle (10 * m_ropeLength below the character info, turned by its yaw
+     * and by m_handleRotation.y) and the rope (the matrix left by the part 0 step, or the base
      * matrix when there is no part 0 model, scaled along y by m_ropeLength). */
     /* 0x38 */ GadgetModelInfo *m_models[3];
     /* 0x44 */ UpDownReelParams m_params;

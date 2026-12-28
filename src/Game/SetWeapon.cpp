@@ -1,10 +1,10 @@
 /* SetWeapon (class names from RTTI; the gadget's descriptor is "SET_WEAPON"): weapons lying in the
  * stage. SetWeaponTask places a weapon of the kind its "weapon" parameter selects; fn_8011E630 and
  * fn_8011E938 put weapons down for other objects, each kept by a WeaponTask for 30 seconds. A
- * weapon is an Arms: the weapon item, the model 0xDF and a character info that hands the weapon
- * to the character that uses it (behaviour inferred). File name inferred from the namespace.
- * Method names marked "(name inferred)" in the header are not original. Definitions are in
- * reverse address order (deferred inlining emits functions last-defined first).
+ * weapon is an Arms: the weapon item, the model of SETWEAPON.BIN and a character info that hands
+ * the weapon to the character that uses it (behaviour inferred). File name inferred from the
+ * namespace. Method names marked "(name inferred)" in the header are not original. Definitions are
+ * in reverse address order (deferred inlining emits functions last-defined first).
  *
  * The character info's command handler is a boost::function object built with
  * boost::bind(&Arms::OnCommand, this, _1); its manager, invoker and copy functions come from the
@@ -13,6 +13,7 @@
 #include "Game/SetWeapon.h"
 #include "Game/CharCommandUnit.h"
 #include "Game/CharaColliBase.h"
+#include "Game/CommonGadgetFile.h"
 #include "Game/GadgetParamCursor.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/CharCommonCommand.h"
@@ -31,10 +32,6 @@ using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 using SonicteamUSA::System::Collision::CollisionResult;
 
-/* The number of the weapon's model: Arms's constructor loads it and the descriptor's load hook
- * (fn_8011EC80) adds it to the resource requests (name inferred). */
-static const int kArmsModelId = 0xDF;
-
 namespace SetWeapon {
 
 Arms::Arms(const boost::shared_ptr<Weapon::Item> &item, u32 flag) {
@@ -43,7 +40,7 @@ Arms::Arms(const boost::shared_ptr<Weapon::Item> &item, u32 flag) {
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&Arms::OnCommand, this, _1));
 
-    m_model = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, kArmsModelId);
+    m_model = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, CommonGadgetFile::SETWEAPON_BIN);
     m_model->CreateModel(0, 0);
     m_model->EnableCollisionSetting(0, boost::weak_ptr<CharInfo>(m_charInfo));
 
@@ -237,7 +234,7 @@ void SetWeaponTask::UpdateArms() {
 } // namespace SetWeapon
 
 extern "C" void fn_8011EC80(void) {
-    RequestResourceByIndex(kArmsModelId, REQUEST_BIN);
+    RequestResourceByIndex(CommonGadgetFile::SETWEAPON_BIN, REQUEST_BIN);
 }
 
 extern "C" void fn_8011EC7C(void) {}

@@ -19,6 +19,7 @@
 #include "Game/AngleConversion.h"
 #include "Game/CharCommandUnit.h"
 #include "Game/CharInfo.h"
+#include "Game/CommonGadgetFile.h"
 #include "Game/DebugDisp.h"
 #include "Game/GadgetCallback.h"
 #include "Game/GadgetCommand.h"
@@ -38,10 +39,6 @@ using Balloon::BalloonParams;
 using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
-
-/* The number of the balloon's model: the constructor loads it and the descriptor's load hook
- * (fn_800E6AC8) adds it to the resource requests (name inferred). */
-static const int kBalloonModelId = 0xC2;
 
 /* What each BalloonParams::Item gives (name inferred): the three ring items differ in the count. */
 static const ItemKind s_itemKinds[] = {ITEM_RING,     ITEM_RING,         ITEM_RING,
@@ -109,7 +106,7 @@ Balloon::Balloon(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&Balloon::OnCommand, this, _1));
 
-    m_model = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, kBalloonModelId);
+    m_model = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, CommonGadgetFile::BALLOON_BIN);
     m_model->CreateModel(0, 0);
     m_model->EnableCollisionSetting("col", boost::weak_ptr<CharInfo>(m_charInfo));
     m_model->m_collisionCallback =
@@ -362,7 +359,7 @@ void Balloon::OnCommand(CharCommand &command) {
 } // namespace Balloon
 
 extern "C" void fn_800E6AC8(void) {
-    RequestResourceByIndex(kBalloonModelId, REQUEST_BIN);
+    RequestResourceByIndex(CommonGadgetFile::BALLOON_BIN, REQUEST_BIN);
 }
 
 extern "C" void fn_800E6AC4(void) {}

@@ -10,6 +10,7 @@
 #include "Game/BatteryBlackKiller.h"
 #include "Game/AngleConversion.h"
 #include "Game/CharInfo.h"
+#include "Game/CommonGadgetFile.h"
 #include "Game/FrameRotationAxes.h"
 #include "Game/GadgetCommand.h"
 #include "Game/GadgetCrash3D.h"
@@ -79,7 +80,7 @@ void BatteryBlackKiller::fn_801B634C() {
     memset(m_frameMatrices, 0, sizeof(m_frameMatrices));
     m_angles.Clear();
 
-    m_model = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, 0xC4);
+    m_model = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, CommonGadgetFile::BATTERYBK_BIN);
     m_model->CreateModel(0, 0);
     m_model->SetupMotion(0);
     m_model->EnableMotionYMove();
@@ -92,10 +93,12 @@ void BatteryBlackKiller::fn_801B634C() {
     UpdateModel();
 
     ResourceManager *resources = ResourceManager::Instance();
-    void *collision = resources->GetData(RESOURCE_COMMON_GADGET, 0xE9);
+    void *collision =
+        resources->GetData(RESOURCE_COMMON_GADGET, CommonGadgetFile::BATTERYBK_COL_RIDE_CCL);
 
     fn_801B641C(collision);
-    fn_801B64B8(resources->GetData(RESOURCE_COMMON_GADGET, 0xE8));
+    fn_801B64B8(
+        resources->GetData(RESOURCE_COMMON_GADGET, CommonGadgetFile::BATTERYBK_COL_HIT_CCL));
     SetUpAttack();
 }
 
@@ -381,8 +384,8 @@ void BatteryBlackKiller::SendStartJump() {
 }
 
 void BatteryBlackKiller::StartCrashEffect() {
-    RpClump *clump =
-        static_cast<RpClump *>(ResourceManager::Instance()->GetData(RESOURCE_COMMON_GADGET, 0x8));
+    RpClump *clump = static_cast<RpClump *>(ResourceManager::Instance()->GetData(
+        RESOURCE_COMMON_GADGET, CommonGadgetFile::BATTERYBK_CRSH_DFF));
 
     if (clump != 0) {
         boost::shared_ptr<TVehicleBase> self = GetSelf().lock();
@@ -451,8 +454,8 @@ void BatteryBlackKiller::OnCameraUpdate(CameraUpdateEventArgs &args) {
 void BatteryBlackKiller::Initialize() {
     printf("%s::Initialize\n", s_name);
     SetAvailable(Kind::BatteryBlackKiller);
-    RequestResourceByIndex(0xC4, REQUEST_BIN);
-    RequestResourceByIndex(0x8, REQUEST_FILE);
+    RequestResourceByIndex(CommonGadgetFile::BATTERYBK_BIN, REQUEST_BIN);
+    RequestResourceByIndex(CommonGadgetFile::BATTERYBK_CRSH_DFF, REQUEST_FILE);
 }
 
 void BatteryBlackKiller::Finalize() {

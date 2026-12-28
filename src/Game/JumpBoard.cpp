@@ -7,6 +7,7 @@
  * the boost headers. */
 #include "Game/JumpBoard.h"
 #include "Game/CharInfo.h"
+#include "Game/CommonGadgetFile.h"
 #include "Game/DebugDisp.h"
 #include "Game/GadgetCallback.h"
 #include "Game/GadgetTypeInfo.h"
@@ -126,7 +127,7 @@ JumpBoard::JumpBoard(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     owner->GetParams(&m_params, sizeof(m_params));
     m_charInfo = CreateGadgetCharInfo(CharInfo::ID_JUMP_BOARD, CharInfo::CATEGORY_GADGET);
-    m_model = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, 0xD8);
+    m_model = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, CommonGadgetFile::JUMPBOARD_BIN);
     m_model->CreateModel(0, 0);
     m_model->EnableCollisionSetting("col", boost::weak_ptr<CharInfo>(m_charInfo));
     m_model->m_collisionCallback =
@@ -210,7 +211,7 @@ void JumpBoard::OnCollision(ColliDetectArgs &args) {
 
 /* Lists the board's model resource, the number the constructor loads the model from. */
 extern "C" void fn_8010E570(void) {
-    RequestResourceByIndex(0xD8, REQUEST_BIN);
+    RequestResourceByIndex(CommonGadgetFile::JUMPBOARD_BIN, REQUEST_BIN);
 }
 
 extern "C" void fn_8010E56C(void) {}

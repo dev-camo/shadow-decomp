@@ -6,6 +6,7 @@
  * from the boost headers. */
 #include "Game/DashPanel.h"
 #include "Game/CharInfo.h"
+#include "Game/CommonGadgetFile.h"
 #include "Game/DebugDisp.h"
 #include "Game/GadgetCallback.h"
 #include "Game/GadgetTypeInfo.h"
@@ -127,7 +128,7 @@ DashPanel::DashPanel(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     m_charInfo = CreateGadgetCharInfo(CharInfo::ID_DASH_PANEL, CharInfo::CATEGORY_GADGET);
     ReadOwner(owner);
-    m_model = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, 0xD0);
+    m_model = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, CommonGadgetFile::DASHPANEL_BIN);
     m_model->CreateModel(0, 0);
     m_model->EnableCollisionSetting("col", boost::weak_ptr<CharInfo>(m_charInfo));
     m_model->m_collisionCallback =
@@ -207,7 +208,7 @@ void DashPanel::OnCollision(ColliDetectArgs &args) {
 } // namespace DashPanel
 
 extern "C" void fn_800FF04C(void) {
-    RequestResourceByIndex(0xD0, REQUEST_BIN);
+    RequestResourceByIndex(CommonGadgetFile::DASHPANEL_BIN, REQUEST_BIN);
 }
 
 extern "C" void fn_800FF048(void) {}

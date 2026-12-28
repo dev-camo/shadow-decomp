@@ -26,7 +26,7 @@ namespace Container {
  * gadget's Container::ContainerNormal (see Game/Container.h), whose states, flags, commands and
  * parameter table ("model", "select" and "value", read into a ContainerParams) it shares, with
  * these differences (behaviour inferred from the code):
- * - Its model comes from the resource 0xCB.
+ * - Its model comes from CONTAINERHARD.BIN.
  * - GetScoreId returns the rows of the hard containers.
  * - OnDamage blocks body blows, jumps and dashes, where ContainerNormal blocks only jumps.
  * - Initialize does not copy the owner's parameters; only Reset does.
@@ -117,7 +117,7 @@ class ContainerHard : public GadgetPickup::PickupBase {
     /* Releases m_behavior and calls the model's DisableAllCollisionSettings and DeleteAllModels,
      * without testing the model pointer. */
     void ReleaseModel();
-    /* As ContainerNormal::LoadModel, with the resource 0xCB. */
+    /* As ContainerNormal::LoadModel, with CONTAINERHARD.BIN. */
     void LoadModel(int index);
     /* As ContainerNormal::SpawnContents. */
     void SpawnContents();

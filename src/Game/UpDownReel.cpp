@@ -16,6 +16,7 @@
 #include "Game/UpDownReel.h"
 #include "Game/AdjustAngle.h"
 #include "Game/AngleConversion.h"
+#include "Game/CommonGadgetFile.h"
 #include "Game/MetersToUnits.h"
 #include "Game/CharCommandUnit.h"
 #include "Game/CharInfo.h"
@@ -31,10 +32,6 @@
 
 using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
-
-/* The number of the resource that holds the gadget's models; the descriptor's load hook
- * fn_801273F8 adds it to the list of resources to load (name inferred). */
-static const int s_resourceId = 0xE5;
 
 namespace UpDownReel {
 
@@ -78,11 +75,11 @@ UpDownReel::UpDownReel(Task *parent, SetAdapter *owner) : Gadget(parent, owner) 
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&UpDownReel::OnCommand, this, _1));
 
-    m_models[0] = new GadgetModelInfo(RESOURCE_COMMON_GADGET, s_resourceId);
+    m_models[0] = new GadgetModelInfo(RESOURCE_COMMON_GADGET, CommonGadgetFile::UPDOWNREEL_BIN);
     m_models[0]->CreateModel(0, 0);
-    m_models[2] = new GadgetModelInfo(RESOURCE_COMMON_GADGET, s_resourceId);
+    m_models[2] = new GadgetModelInfo(RESOURCE_COMMON_GADGET, CommonGadgetFile::UPDOWNREEL_BIN);
     m_models[2]->CreateModel(2, 0);
-    m_models[1] = new GadgetModelInfo(RESOURCE_COMMON_GADGET, s_resourceId);
+    m_models[1] = new GadgetModelInfo(RESOURCE_COMMON_GADGET, CommonGadgetFile::UPDOWNREEL_BIN);
     m_models[1]->CreateModel(1, 0);
     m_state = STATE_WAITING;
 
@@ -389,7 +386,7 @@ void UpDownReel::Launch() {
 } // namespace UpDownReel
 
 extern "C" void fn_801273F8(void) {
-    RequestResourceByIndex(s_resourceId, REQUEST_BIN);
+    RequestResourceByIndex(CommonGadgetFile::UPDOWNREEL_BIN, REQUEST_BIN);
 }
 
 extern "C" void fn_801273F4(void) {}

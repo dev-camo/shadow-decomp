@@ -13,11 +13,11 @@
 
 namespace SavePoint {
 
-/* SavePoint::SavePoint (class name from RTTI; the gadget's descriptor is "SAVEPOINT"): a gadget of
- * the model resource 0xDC. The touch of a player saves the stage once (SaveStage). The gadget then
- * creates its second model, the entry with id 1 of the same resource, which gets the first model's
- * matrix, and sets SetAdapter::FLAG_TYPE_SPECIFIC of the owner, which lets a later gadget of the
- * same owner start in STATE_SAVED.
+/* SavePoint::SavePoint (class name from RTTI; the gadget's descriptor is "SAVEPOINT"): a gadget
+ * with the model of SAVEPOINT.BIN. The touch of a player saves the stage once (SaveStage). The
+ * gadget then creates its second model, the entry with id 1 of the same file, which gets the first
+ * model's matrix, and sets SetAdapter::FLAG_TYPE_SPECIFIC of the owner, which lets a later gadget
+ * of the same owner start in STATE_SAVED.
  *
  * A UseCommand sent to the character info of a saved gadget asks for the menu of the save points.
  * The update after the next opens it when CanSave and SavePointSelect::HasCheckpointFile are true

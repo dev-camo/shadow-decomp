@@ -36,7 +36,7 @@ class ContainerUnbreak : public Gadget {
     /* Zeroes m_kind and copies the owner's parameter block into it (SetAdapter::GetParams with 4
      * bytes, which copies only when the block has that size); builds m_charInfo
      * (CreateGadgetCharInfo with ID_CONTAINER) and its command unit, installs OnCommand as the
-     * command unit's handler, loads the model from the resource 0xCD (CreateGadgetModelInfo with
+     * command unit's handler, loads the model from CONTAINERUNBREAK.BIN (CreateGadgetModelInfo with
      * RESOURCE_COMMON_GADGET), copies m_kind to m_modelKind and passes it with 1 to the model's
      * CreateModel, tries to attach m_charInfo to the model's "col" node (EnableCollisionSetting;
      * its result, false for example when the weak pointer has expired or no node has that name, is

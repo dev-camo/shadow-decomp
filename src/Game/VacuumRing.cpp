@@ -12,6 +12,7 @@
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
 #include "Game/VacuumRing.h"
+#include "Game/CommonGadgetFile.h"
 #include "Game/Geometry.h"
 #include "Game/ScoreData.h"
 #include "boost/bind.hpp"
@@ -23,11 +24,11 @@
 namespace {
 
 /* The ring pulled in by a vacuum weapon or magnet barrier (class name from RTTI). It draws the
- * clump of resource 0x7C through a draw layer of its own. */
+ * clump of RING.DFF through a draw layer of its own. */
 class Ring : public VacuumObject {
   public:
-    /* Takes the clump of resource 0x7C, which must already be loaded: OnDraw uses it without a
-     * null test. */
+    /* Takes the clump of RING.DFF, which must already be loaded: OnDraw uses it without a null
+     * test. */
     Ring(VacuumCommand *command, bool flag);
     virtual ~Ring();
     /* Called by VacuumObjectTask when the ring reaches its target: when the collector's character
@@ -60,8 +61,8 @@ void CreateRing(VacuumCommand *command, const Vector3 *position, const Angle3 *r
 }
 
 Ring::Ring(VacuumCommand *command, bool flag) : VacuumObject(KIND_ABSORB_UNTRACKED, command) {
-    m_clump =
-        static_cast<RpClump *>(ResourceManager::Instance()->GetData(RESOURCE_COMMON_GADGET, 0x7C));
+    m_clump = static_cast<RpClump *>(
+        ResourceManager::Instance()->GetData(RESOURCE_COMMON_GADGET, CommonGadgetFile::RING_DFF));
     m_layer =
         CreateNamedRender(RenderLevelManager::Instance()->GetLevel(RenderLevel_Opeq), "VacuumRing");
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&Ring::OnDraw, this, _1));

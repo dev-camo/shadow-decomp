@@ -18,17 +18,17 @@
 namespace Vehicle {
 
 /* Vehicle::BatteryBlackKiller (class name from RTTI, with CharInfo and Vehicle::TVehicleBase as its
- * bases): the vehicle for Kind::BatteryBlackKiller, whose model is resource 0xC4. In STATE_INTACT
- * (UpdateShooting), when m_shotTimer is above 0 the update subtracts dt from it and clears
- * FLAG_SHOOT (set when the attack button is pressed); otherwise, when that flag is set, Shoot runs
- * (it fires only when m_frames[2] is set) and its result (1) becomes m_shotTimer. Pressing the
- * button while m_shotTimer is above 0 therefore does not queue a shot. Whenever fn_801B64F8 returns
- * 0 or less, SendStartJump runs (it sends the command only when the weak pointer at 0x80 can be
- * locked) and the state becomes STATE_EXPLODING. In that state (Explode) every update calls
- * StartCrashEffect, passes Weapon::Kind::BlackBarrel to SpawnScatteringWeapon and calls
- * fn_801B6944. Behaviour inferred. The method names marked "(name inferred)", s_name and the member
- * names that are not placeholders are inferred, and the pointer and reference spellings of the
- * parameters are inferred. */
+ * bases): the vehicle for Kind::BatteryBlackKiller, whose model is that of BATTERYBK.BIN. In
+ * STATE_INTACT (UpdateShooting), when m_shotTimer is above 0 the update subtracts dt from it and
+ * clears FLAG_SHOOT (set when the attack button is pressed); otherwise, when that flag is set,
+ * Shoot runs (it fires only when m_frames[2] is set) and its result (1) becomes m_shotTimer.
+ * Pressing the button while m_shotTimer is above 0 therefore does not queue a shot. Whenever
+ * fn_801B64F8 returns 0 or less, SendStartJump runs (it sends the command only when the weak
+ * pointer at 0x80 can be locked) and the state becomes STATE_EXPLODING. In that state (Explode)
+ * every update calls StartCrashEffect, passes Weapon::Kind::BlackBarrel to SpawnScatteringWeapon
+ * and calls fn_801B6944. Behaviour inferred. The method names marked "(name inferred)", s_name and
+ * the member names that are not placeholders are inferred, and the pointer and reference spellings
+ * of the parameters are inferred. */
 class BatteryBlackKiller : public TVehicleBase {
   public:
     /* The values of m_state (names inferred). */
@@ -56,11 +56,11 @@ class BatteryBlackKiller : public TVehicleBase {
      * y of rotation, each only when the argument is not null. */
     virtual void GetPosition(Vector3 *position, Angle3 *rotation);
     /* Clears the flags, passes 10 to fn_801B6570 and fn_801B6504, clears the frames, their matrices
-     * and the angles, builds m_model from model resource 0xC4, selects its entry 0 (CreateModel)
-     * and calls its SetupMotion(0), EnableMotionYMove, EnableMotionLoop(0), RequestMotion(0),
+     * and the angles, builds m_model from BATTERYBK.BIN, selects its entry 0 (CreateModel) and
+     * calls its SetupMotion(0), EnableMotionYMove, EnableMotionLoop(0), RequestMotion(0),
      * SetupMotion(1), EnableMotionLoop(1), RequestMotion(1) and EnableMotionYMove in this order,
-     * calls UpdateModel, passes the resources 0xE9 and 0xE8 to fn_801B641C and fn_801B64B8 and
-     * calls SetUpAttack. */
+     * calls UpdateModel, passes BATTERYBK_COL_RIDE.CCL and BATTERYBK_COL_HIT.CCL to fn_801B641C and
+     * fn_801B64B8 and calls SetUpAttack. */
     virtual void fn_801B634C();
     /* An AccelerateInputCommand changes m_angles.x by 20 times g_gameState.frameTime.character.time
      * times its z in radians and m_angles.y by minus that factor times twice its x in radians,
@@ -88,8 +88,8 @@ class BatteryBlackKiller : public TVehicleBase {
 
     /* The hooks of the type's descriptor print "BatteryBlackKiller::Initialize" and
      * "BatteryBlackKiller::Finalize"; Initialize also makes Kind::BatteryBlackKiller available
-     * (Vehicle::SetAvailable) and adds the resources 0xC4 and 0x8 to the resource requests
-     * (RequestResourceByIndex). */
+     * (Vehicle::SetAvailable) and adds BATTERYBK.BIN and BATTERYBK_CRSH.DFF to the resource
+     * requests (RequestResourceByIndex). */
     static void Initialize();
     static void Finalize();
     /* Allocates a battery for the vehicle kind and constructs it when the allocation succeeds
@@ -123,8 +123,9 @@ class BatteryBlackKiller : public TVehicleBase {
     void UpdateShooting(float dt);
     /* The update of STATE_EXPLODING (name inferred; dt is not used). */
     void Explode(float dt);
-    /* When resource 0x8 is loaded (not null), starts the crash effect with it (SetEffectCrash3D_R),
-     * raised by 10, and creates effect 0xB9 at the effect's position (name inferred). */
+    /* When BATTERYBK_CRSH.DFF is loaded (not null), starts the crash effect with it
+     * (SetEffectCrash3D_R), raised by 10, and creates effect 0xB9 at the effect's position (name
+     * inferred). */
     void StartCrashEffect();
     /* Passes a new Player::StartJumpCommand (null when the allocation fails) to the ReceiveCommand
      * of the character info at 0x80 when that still exists. Its direction is the vector (0, 1, 1)
