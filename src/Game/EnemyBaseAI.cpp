@@ -1,7 +1,6 @@
-/* EnemyBaseAI, the base of the enemy AI classes, and its states (class names from RTTI, but for one
- * placeholder), its state machine and the objects at 0x38 and 0x60 (placeholder types). The
- * original file name is unknown. Definitions are in reverse address order (deferred inlining emits
- * functions last-defined first). */
+/* EnemyBaseAI, its states, target information and turn control. The AI and state class names come
+ * from RTTI except for one placeholder. The original file name is unknown. Definitions are in
+ * reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/EnemyBaseAI.h"
 #include "Game/AdjustAngle.h"
 #include "Game/AngleConversion.h"
@@ -175,57 +174,57 @@ EnemyAIStateMachine::EnemyAIStateMachine() : m_ai(0), m_current(0), m_previous(0
 #endif
 }
 
-Unk8019F85C::Unk8019F85C() : field_0x8(0) {}
+EnemyTargetInfo::EnemyTargetInfo() : m_isUpdated(false) {}
 
-void Unk8019F85C::fn_8019F74C() {
-    field_0x8 = 1;
-    field_0xC = *field_0x4->fn_8017C3C8() - m_enemy->GetPosition();
-    Vector3 vector(field_0xC);
-    vector.y = 0.0f;
-    field_0x18 = vector.Length();
-    if (field_0x18 > 0.1f) {
-        field_0x1C = fn_8019B184(m_enemy, &field_0xC);
-        vector = -field_0xC;
-        field_0x20 = fn_8019B184(m_enemy, &vector);
-        field_0x24 = std::atan2(-field_0xC.x, -field_0xC.z);
+void EnemyTargetInfo::Update() {
+    m_isUpdated = true;
+    m_direction = *m_ai->fn_8017C3C8() - m_enemy->GetPosition();
+    Vector3 offset(m_direction);
+    offset.y = 0.0f;
+    m_distanceXZ = offset.Length();
+    if (m_distanceXZ > 0.1f) {
+        m_angleFromBack = fn_8019B184(m_enemy, &m_direction);
+        offset = -m_direction;
+        m_yawError = fn_8019B184(m_enemy, &offset);
+        m_yaw = std::atan2(-m_direction.x, -m_direction.z);
     } else {
-        field_0x1C = 0.0f;
-        field_0x20 = g_pi;
-        field_0x24 = m_enemy->GetRotation().y;
+        m_angleFromBack = 0.0f;
+        m_yawError = g_pi;
+        m_yaw = m_enemy->GetRotation().y;
     }
 }
 
-float Unk8019F85C::fn_8019F710() {
-    if (field_0x8 == 0) {
-        fn_8019F74C();
+float EnemyTargetInfo::GetDistanceXZ() {
+    if (!m_isUpdated) {
+        Update();
     }
-    return field_0x18;
+    return m_distanceXZ;
 }
 
-float Unk8019F85C::fn_8019F6D4() {
-    if (field_0x8 == 0) {
-        fn_8019F74C();
+float EnemyTargetInfo::GetYaw() {
+    if (!m_isUpdated) {
+        Update();
     }
-    return field_0x24;
+    return m_yaw;
 }
 
-float Unk8019F85C::fn_8019F698() {
-    if (field_0x8 == 0) {
-        fn_8019F74C();
+float EnemyTargetInfo::GetYawError() {
+    if (!m_isUpdated) {
+        Update();
     }
-    return field_0x20;
+    return m_yawError;
 }
 
-const Vector3 *Unk8019F85C::fn_8019F65C() {
-    if (field_0x8 == 0) {
-        fn_8019F74C();
+const Vector3 &EnemyTargetInfo::GetDirection() {
+    if (!m_isUpdated) {
+        Update();
     }
-    return &field_0xC;
+    return m_direction;
 }
 
-bool Unk8019F2D4::fn_8019F53C(const Vector3 *direction) {
-    float yaw = std::atan2(-direction->x, -direction->z);
-    float limit = field_0x8 * field_0x4->GetDeltaTime();
+bool EnemyTurnControl::TurnYawToDirection(const Vector3 &direction) {
+    float yaw = std::atan2(-direction.x, -direction.z);
+    float limit = m_turnSpeed * m_ai->GetDeltaTime();
     float step = std::fabs(0.5f * NormalizeAngle(m_enemy->GetRotation().y - yaw));
     step = limit < step ? limit : step;
     float minimum = DegreesToRadians(1.0f);
@@ -238,14 +237,14 @@ bool Unk8019F2D4::fn_8019F53C(const Vector3 *direction) {
     return done;
 }
 
-bool Unk8019F2D4::fn_8019F2E0(const Vector3 *direction) {
-    Angle2 angles = ForwardToAngles(*direction);
+bool EnemyTurnControl::TurnToDirection(const Vector3 &direction) {
+    Angle2 angles = ForwardToAngles(direction);
     if (angles.x > DegreesToRadians(45.0f)) {
         angles.x = DegreesToRadians(45.0f);
     } else if (angles.x < DegreesToRadians(-45.0f)) {
         angles.x = DegreesToRadians(-45.0f);
     }
-    float limit = field_0x8 * field_0x4->GetDeltaTime();
+    float limit = m_turnSpeed * m_ai->GetDeltaTime();
     float pitchStep = std::fabs(0.5f * NormalizeAngle(m_enemy->GetRotation().x - angles.x));
     float yawStep = std::fabs(0.5f * NormalizeAngle(m_enemy->GetRotation().y - angles.y));
     pitchStep = limit < pitchStep ? limit : pitchStep;
@@ -264,10 +263,12 @@ bool Unk8019F2D4::fn_8019F2E0(const Vector3 *direction) {
     if (std::fabs(angles.x - m_enemy->GetRotation().x) < DegreesToRadians(1.0f)) {
         pitchDone = true;
     }
+    // Both flags are combined with a bitwise AND here and in the PS2 release
+    // (SLUS-21261, 0x3BE6BC).
     return pitchDone & yawDone;
 }
 
-Unk8019F2D4::Unk8019F2D4() {}
+EnemyTurnControl::EnemyTurnControl() {}
 
 void EnemyAIStateMachine::Initialize(EnemyBaseAI *ai) {
     m_ai = ai;
@@ -275,21 +276,21 @@ void EnemyAIStateMachine::Initialize(EnemyBaseAI *ai) {
     m_locked = 0;
 }
 
-void Unk8019F85C::fn_8019F160(Enemy *enemy, EnemyBaseAI *ai) {
+void EnemyTargetInfo::Initialize(Enemy *enemy, EnemyBaseAI *ai) {
     SetEnemy(enemy);
-    field_0x4 = ai;
+    m_ai = ai;
 }
 
-void Unk8019F2D4::fn_8019F114(Enemy *enemy, EnemyBaseAI *ai) {
+void EnemyTurnControl::Initialize(Enemy *enemy, EnemyBaseAI *ai) {
     SetEnemy(enemy);
-    field_0x4 = ai;
-    field_0x8 = m_enemy->m_parameter->fn_8019AD04();
+    m_ai = ai;
+    m_turnSpeed = m_enemy->m_parameter->fn_8019AD04();
 }
 
 EnemyBaseAI::EnemyBaseAI() {
     m_stateMachine.Initialize(this);
-    field_0x38.fn_8019F160(m_enemy, this);
-    field_0x60.fn_8019F114(m_enemy, this);
+    m_targetInfo.Initialize(m_enemy, this);
+    m_turnControl.Initialize(m_enemy, this);
     boost::shared_ptr<EnemyCharInfo> charInfo = fn_8017D014(m_enemy).lock();
     if (charInfo) {
         charInfo->fn_8019FD64(CharCommandHandler(boost::bind(&EnemyBaseAI::fn_8019DC9C, this, _1)));
@@ -301,7 +302,7 @@ void EnemyBaseAI::fn_8019B420() {
 }
 
 void EnemyBaseAI::PreUpdate() {
-    field_0x38.field_0x8 = 0;
+    m_targetInfo.m_isUpdated = false;
     m_timer.Update(m_deltaTime);
     if (m_enemy->m_status->IsDead()) {
         if (!m_enemy->m_status->WasDead()) {
@@ -710,7 +711,7 @@ void EnemyAIState_EnemyBaseAI_WarpWait::Exit() {
 
 void EnemyAIState_EnemyBaseAI_Caution::Enter() {
     m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017EE98(), false);
-    fn_8019B0B0(m_ai->m_enemy, m_ai->field_0x38.fn_8019F65C());
+    fn_8019B0B0(m_ai->m_enemy, &m_ai->m_targetInfo.GetDirection());
     m_ai->m_timer.Set(3.0f);
     m_ai->m_step = 0;
 }
@@ -747,7 +748,7 @@ void EnemyAIState_EnemyBaseAI_Guard::Enter() {
 }
 
 void EnemyAIState_EnemyBaseAI_Guard::Update() {
-    m_ai->field_0x60.fn_8019F53C(m_ai->field_0x38.fn_8019F65C());
+    m_ai->m_turnControl.TurnYawToDirection(m_ai->m_targetInfo.GetDirection());
     if (m_ai->m_enemy->m_status->fn_8017B700() || m_ai->m_timer.IsExpired()) {
         m_ai->fn_8019D428();
     }

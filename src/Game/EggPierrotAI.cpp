@@ -247,7 +247,7 @@ void EnemyAIState_EggPierrotAI_Ottoto::Enter() {
 }
 
 void EnemyAIState_EggPierrotAI_Ottoto::Update() {
-    fn_8019B0B0(m_ai->m_enemy, m_ai->field_0x38.fn_8019F65C());
+    fn_8019B0B0(m_ai->m_enemy, &m_ai->m_targetInfo.GetDirection());
     m_ai->m_enemy->fn_8019ABF4();
     Vector3 direction(m_ai->m_enemy->field_0x6C - m_ai->m_enemy->GetPosition());
     float speed = m_ai->m_enemy->m_parameter->fn_80181F04() * fn_8017C3B0(m_ai->m_enemy);
@@ -316,7 +316,7 @@ void EnemyAIState_EggPierrotAI_BakudanAttack::Enter() {
 }
 
 void EnemyAIState_EggPierrotAI_BakudanAttack::Update() {
-    fn_8019B0B0(m_ai->m_enemy, m_ai->field_0x38.fn_8019F65C());
+    fn_8019B0B0(m_ai->m_enemy, &m_ai->m_targetInfo.GetDirection());
     m_ai->m_enemy->fn_8019ABF4();
     if (!m_ai->m_enemy->IsInBoundary(*m_ai->fn_8017C3C8())) {
         m_ai->fn_8019D428();

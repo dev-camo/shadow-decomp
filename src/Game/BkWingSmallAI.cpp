@@ -111,7 +111,7 @@ void EnemyAIState_BkWingSmallAI_Caution::Enter() {
 }
 
 void EnemyAIState_BkWingSmallAI_Caution::Update() {
-    m_ai->field_0x60.fn_8019F2E0(m_ai->field_0x38.fn_8019F65C());
+    m_ai->m_turnControl.TurnToDirection(m_ai->m_targetInfo.GetDirection());
     if (m_ai->m_enemy->m_status->fn_8017B700()) {
         m_ai->m_stateMachine.ChangeState(EnemyAIState_BkWingSmallAI_Attack::Instance());
     }
@@ -132,7 +132,7 @@ void EnemyAIState_BkWingSmallAI_Attack::Update() {
     m_ai->field_0x90 = m_ai->m_enemy->field_0x6C - m_ai->m_enemy->GetPosition();
     switch (m_ai->m_step) {
     case 0:
-        m_ai->field_0x60.fn_8019F2E0(&m_ai->field_0x90);
+        m_ai->m_turnControl.TurnToDirection(m_ai->field_0x90);
         if (distance < 2.0f || m_ai->m_timer.IsExpired()) {
             m_ai->m_enemy->m_status->fn_8017B61C(m_ai->field_0x8C->fn_8017E14C(), true);
             if (m_ai->field_0x8C->fn_80183ACC()) {
@@ -149,7 +149,7 @@ void EnemyAIState_BkWingSmallAI_Attack::Update() {
             MinFloat(m_ai->field_0x8C->fn_8019166C() * m_ai->GetDeltaTime(), distance);
         break;
     case 1:
-        if (m_ai->field_0x60.fn_8019F2E0(&m_ai->field_0x90)) {
+        if (m_ai->m_turnControl.TurnToDirection(m_ai->field_0x90)) {
             m_ai->m_timer.Set(3.0f);
             if (m_ai->field_0x8C->fn_80183ACC()) {
                 m_ai->m_step = 2;

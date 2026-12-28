@@ -50,14 +50,14 @@ void EnemyAIState_FlyerCommonAI_WaitFloating::Enter() {
 
 void EnemyAIState_FlyerCommonAI_WaitFloating::Update() {
     if (m_ai->m_enemy->IsInBoundary(*m_ai->fn_8017C3C8())) {
-        m_ai->field_0x60.fn_8019F53C(m_ai->field_0x38.fn_8019F65C());
+        m_ai->m_turnControl.TurnYawToDirection(m_ai->m_targetInfo.GetDirection());
         if (m_ai->field_0x74->fn_80183AC4()) {
             m_ai->fn_8019D278();
             return;
         }
     } else {
         Vector3 direction = RotateY(Vector3(0.0f, 0.0f, -1.0f), m_ai->m_enemy->GetHomeRotation().y);
-        m_ai->field_0x60.fn_8019F2E0(&direction);
+        m_ai->m_turnControl.TurnToDirection(direction);
     }
 
     if (m_ai->field_0x74->GetFloatWidth() > 0.1f) {
@@ -123,10 +123,10 @@ void EnemyAIState_FlyerCommonAI_MoveOnPath::Update() {
         }
         break;
     case 1: {
-        Vector3 direction(*m_ai->field_0x38.fn_8019F65C());
+        Vector3 direction(m_ai->m_targetInfo.GetDirection());
         float ratio = m_ai->m_timer.GetRatio();
         direction.y += 10.0f * (1.0f - ratio);
-        m_ai->field_0x60.fn_8019F2E0(&direction);
+        m_ai->m_turnControl.TurnToDirection(direction);
         if (!m_ai->field_0x74->fn_80193720()) {
             m_ai->m_step--;
             m_ai->field_0x74->fn_80183A58();
