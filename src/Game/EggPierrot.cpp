@@ -174,7 +174,7 @@ void BakudanManager::ClearAll() {
 void BakudanManager::Refill() {
     for (int i = 0; i < 3; i++) {
         if (boost::shared_ptr<ThrowBomb> bomb = m_bombs[i].lock()) {
-            float alpha = bomb->GetAlpha() + fn_8017C3B0(m_owner);
+            float alpha = bomb->GetAlpha() + m_owner->GetDeltaTime();
             if (alpha > 1.0f) {
                 alpha = 1.0f;
             }
@@ -194,7 +194,7 @@ void BakudanManager::Refill() {
 void BakudanManager::FadeOut() {
     for (int i = 0; i < 3; i++) {
         if (boost::shared_ptr<ThrowBomb> bomb = m_bombs[i].lock()) {
-            float alpha = bomb->GetAlpha() - fn_8017C3B0(m_owner);
+            float alpha = bomb->GetAlpha() - m_owner->GetDeltaTime();
             if (alpha < 0.0f) {
                 bomb->Finish();
                 m_bombs[i].reset();
@@ -230,7 +230,7 @@ PierrotBall::PierrotBall(EggPierrot *owner)
 
     m_collision = CharaColliManagerSingleton::Instance()->CreateSphere(
         m_owner->GetPosition(), GetRadius(), g_unk_805F56D0[0], CULLING_GROUP_BOSS, 0,
-        fn_8017D014(m_owner), g_zeroVector);
+        m_owner->GetCharInfo(), g_zeroVector);
     if (m_collision) {
         boost::weak_ptr<CharaColliAttack> attackRef =
             CharaColliManagerSingleton::Instance()->CreateAttack(m_collision);
@@ -244,7 +244,7 @@ PierrotBall::PierrotBall(EggPierrot *owner)
     }
     m_model.fn_801A3CA4(m_owner->GetResourceKey(), 2, 0);
     SetTransform(m_owner->GetPosition(), m_owner->GetRotation());
-    m_target = fn_801E7128(boost::weak_ptr<CharInfo>(fn_8017D014(m_owner)), 0x40800);
+    m_target = fn_801E7128(boost::weak_ptr<CharInfo>(m_owner->GetCharInfo()), 0x40800);
 }
 
 PierrotBall::~PierrotBall() {
@@ -262,9 +262,9 @@ void PierrotBall::Update() {
         m_target->SetFlags(1);
         // fall through
     case STATE_ROLL: {
-        Vector3 velocity(*fn_80181F0C(m_owner));
-        if (!IsNearZero(fn_8017C3B0(m_owner))) {
-            velocity *= 1.0f / fn_8017C3B0(m_owner);
+        Vector3 velocity(m_owner->GetMovementDelta());
+        if (!IsNearZero(m_owner->GetDeltaTime())) {
+            velocity *= 1.0f / m_owner->GetDeltaTime();
             if (velocity.LengthSquared() > 1.0f) {
                 if (m_hp <= 2.0f) {
                     if (m_rollSound.m_owner == 0 || m_rollSound.m_id != 0x604B) {
@@ -289,7 +289,7 @@ void PierrotBall::Update() {
         }
         Quat current(RotationToQuat(&m_rotation, ROTATE_ORDER_ZXY));
         Quat spin(axis.x, axis.y, axis.z, 0.0f);
-        float dt = fn_8017C3B0(m_owner);
+        float dt = m_owner->GetDeltaTime();
         current += spin * current * 0.5f * dt;
         current.Normalize();
         m_rotation = QuatToRotation(current, ROTATE_ORDER_ZXY);
@@ -357,7 +357,7 @@ void PierrotBall::UpdateRadius() {
         target = 12.0f * (m_hp / 6.0f);
     }
     if (m_radius != target) {
-        float step = 8.0f * m_radiusSpeedScale * fn_8017C3B0(m_owner);
+        float step = 8.0f * m_radiusSpeedScale * m_owner->GetDeltaTime();
         float radius = m_radius;
         float next;
         if (target > radius) {

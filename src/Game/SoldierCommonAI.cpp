@@ -150,7 +150,7 @@ void EnemyAIState_SoldierCommonAI_WaitAction_Moving::Update() {
             m_ai->m_enemy->m_display->fn_80188E0C(0.2f);
         } else {
             if (direction.Length() < m_ai->m_enemy->m_parameter->fn_80181F04()) {
-                if (IsNearZero(fn_8017C3B0(m_ai->m_enemy))) {
+                if (IsNearZero(m_ai->m_enemy->GetDeltaTime())) {
                     m_ai->m_enemy->m_display->fn_80188E0C(0.0f);
                 } else {
                     m_ai->m_enemy->m_display->fn_80188E0C(

@@ -119,7 +119,7 @@ class EggPawnBase : public EnemyWalker {
     /* 0x274 */ UnkEggPawnSetData_8017D620 m_setData;
     /* 0x2E0 */ EnemyWeapon *field_0x2E0; /* created for a weapon type other than NONE */
     /* 0x2E4 */ boost::weak_ptr<EnemyShield> field_0x2E4; /* created while field_0x270 is set */
-    /* Set to 1 for appear type WARP; slot 0x38 subtracts the float that fn_8017C3B0 returns. */
+    /* Set to 1 for appear type WARP; slot 0x38 subtracts the enemy's time step. */
     /* 0x2EC */ float field_0x2EC;
     /* Set, with a call of display slot 0x50, the first time slot 0x38's subtraction leaves the
      * countdown at 0 or above. */

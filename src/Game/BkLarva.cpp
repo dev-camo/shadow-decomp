@@ -180,8 +180,8 @@ void BkLarva::fn_8018B3F0() {
 void BkLarva::fn_8018B12C(float dt) {
     Vector3 previous(m_charInfo->m_position);
     m_charInfo->m_position += m_charInfo->m_velocity * dt;
-    m_charInfo->m_position += m_charInfo->field_0x9C;
-    m_charInfo->field_0x9C.Clear();
+    m_charInfo->m_position += m_charInfo->m_movementDelta;
+    m_charInfo->m_movementDelta.Clear();
     if (field_0x98) {
         m_charInfo->m_velocity.y -= lbl_804CC424[ENEMY_BK_LARVA][6] * dt;
     }
@@ -345,7 +345,7 @@ struct BkLarvaPush {
 
 /* Pushes the larva out of what its collision sphere touches: each hit's normal is flattened in
  * the generator's frame and scaled by the hit's depth (at most 16 hits), and the character info's
- * vector at 0x9C gets half of the depth-weighted sum (behaviour inferred). */
+ * movement delta gets half of the depth-weighted sum (behaviour inferred). */
 void BkLarva::fn_8018A92C() {
     if (m_collision.get() == 0) {
         return;
@@ -378,7 +378,7 @@ void BkLarva::fn_8018A92C() {
         }
         if (s_count != 0) {
             for (int i = 0; i < s_count; i++) {
-                m_charInfo->field_0x9C +=
+                m_charInfo->m_movementDelta +=
                     s_pushes[i].direction * (s_pushes[i].depth / total) * 0.5f;
             }
         }

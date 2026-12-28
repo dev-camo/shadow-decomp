@@ -153,11 +153,10 @@ class EnemyBaseAI : public virtual EnemyReferer, public EnemyCtrlFunc {
     virtual void fn_8019CB4C();
 
   protected:
-    /* The original (0x8019EE18) passes the enemy pointer to EnemyTargetInfo::Initialize,
-     * EnemyTurnControl::Initialize and fn_8017D014 (0x8019EEA0-0x8019EEC4) without a null test.
-     * Constructed as the most-derived class, it first zeroes the virtual EnemyReferer's pointer
-     * (0x8019EE40), so only a derived class that has already bound the enemy may construct it
-     * (protected); all ten calls in the DOL construct it as a base. */
+    /* The constructor passes the enemy to EnemyTargetInfo::Initialize, EnemyTurnControl::Initialize
+     * and Enemy::GetCharInfo without checking for null (USA 0x8019EEA0-0x8019EEC4). As the most
+     * derived class it would first clear EnemyReferer's pointer (0x8019EE40). All ten calls
+     * construct it as a base after the derived class binds the enemy. */
     EnemyBaseAI();
 
   public:

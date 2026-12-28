@@ -138,8 +138,8 @@ static void AimNinjaArm(_stMtnCallbackParam *data) {
             angles.y = -(10.0f * toRadians);
         }
     }
-    ninja->m_armAngles.x = LerpAngle(ninja->m_armAngles.x, angles.x, 0.2f * fn_8018F860(ninja));
-    ninja->m_armAngles.y = LerpAngle(ninja->m_armAngles.y, angles.y, 0.2f * fn_8018F860(ninja));
+    ninja->m_armAngles.x = LerpAngle(ninja->m_armAngles.x, angles.x, 0.2f * ninja->GetTimeScale());
+    ninja->m_armAngles.y = LerpAngle(ninja->m_armAngles.y, angles.y, 0.2f * ninja->GetTimeScale());
     Matrix34 turn;
     turn.SetIdentity();
     turn.RotateY(ninja->m_armAngles.y + ninja->GetRotation().y);
@@ -329,8 +329,7 @@ void BkNinja::fn_8019B3A0() {
         delete m_weapon;
         m_weapon = 0;
     }
-    m_weapon =
-        new EnemyWeapon(boost::weak_ptr<CharInfo>(fn_8017D014(this)), Weapon::Kind::Reflector);
+    m_weapon = new EnemyWeapon(boost::weak_ptr<CharInfo>(GetCharInfo()), Weapon::Kind::Reflector);
     if (m_vehicle.expired() && m_setData.appearType == APPEAR_AIR_SAUCER &&
         Vehicle::IsAvailable(Vehicle::Kind::AirSaucer)) {
         Vehicle::VehicleTask *task = Vehicle::CreateVehicle(Vehicle::Kind::AirSaucer);
@@ -340,7 +339,7 @@ void BkNinja::fn_8019B3A0() {
             m_vehicle = task->fn_8018DF2C();
             boost::shared_ptr<Vehicle::TVehicleBase> vehicle = m_vehicle.lock();
             if (vehicle) {
-                vehicle->fn_801B67CC(boost::weak_ptr<CharInfo>(fn_8017D014(this)));
+                vehicle->fn_801B67CC(boost::weak_ptr<CharInfo>(GetCharInfo()));
             }
         }
     }
@@ -529,7 +528,7 @@ void BkNinja::DestroyVehicle() {
 void BkNinja::LeaveVehicle() {
     if (boost::shared_ptr<Vehicle::TVehicleBase> vehicle = m_vehicle.lock()) {
         vehicle->fn_801B6254();
-        vehicle->fn_801B6718(boost::weak_ptr<CharInfo>(fn_8017D014(this)));
+        vehicle->fn_801B6718(boost::weak_ptr<CharInfo>(GetCharInfo()));
         m_vehicle.reset();
         GetRotation().x = 0.0f;
         GetRotation().z = 0.0f;

@@ -160,7 +160,7 @@ inline Enemy::Enemy(UnkEnemyKind kind)
     m_registrationId = EnemyManager::Instance()->Register(this);
     m_charInfo = CreateEnemyCharInfo(m_charInfoId);
     m_charInfo->SetName(fn_8019A8F4(kind));
-    field_0x38 = m_charInfo;
+    m_weakCharInfo = m_charInfo;
     m_homePosition.Clear();
     m_homeRotation.Clear();
     field_0x54.Clear();
@@ -172,10 +172,6 @@ inline Enemy::Enemy(UnkEnemyKind kind)
     field_0xF4 = 0;
     field_0xF8 = 0;
     field_0xFC = 0;
-}
-
-float fn_8018F860(Enemy *enemy) {
-    return enemy->m_charInfo.get()->GetFrameTime()->scale;
 }
 
 /* Node 21 is armRu, the right upper arm in SOLDIERBK.BON. The search cylinder
@@ -209,9 +205,9 @@ static void fn_8018F630(_stMtnCallbackParam *data) {
         }
     }
     soldier->m_armAngles.x =
-        LerpAngle(soldier->m_armAngles.x, angles.x, 0.1f * fn_8018F860(soldier));
+        LerpAngle(soldier->m_armAngles.x, angles.x, 0.1f * soldier->GetTimeScale());
     soldier->m_armAngles.y =
-        LerpAngle(soldier->m_armAngles.y, angles.y, 0.1f * fn_8018F860(soldier));
+        LerpAngle(soldier->m_armAngles.y, angles.y, 0.1f * soldier->GetTimeScale());
     Matrix34 turn;
     turn.SetIdentity();
     turn.RotateY(soldier->m_armAngles.y + soldier->GetRotation().y);
@@ -411,7 +407,7 @@ void BkSoldierBase::fn_801A7FA0() {
             }
             return;
         }
-        if ((field_0x360 -= fn_8017C3B0(this)) >= 0.0f) {
+        if ((field_0x360 -= GetDeltaTime()) >= 0.0f) {
             if (!field_0x364) {
                 field_0x364 = true;
                 fn_801812C8();
@@ -453,7 +449,7 @@ void BkSoldierBase::fn_8019B3A0() {
         field_0x34C = fn_8018DF90();
     }
     if (field_0x354 == 0 && GetWeaponType() != 0) {
-        field_0x354 = new EnemyWeapon(boost::weak_ptr<CharInfo>(fn_8017D014(this)),
+        field_0x354 = new EnemyWeapon(boost::weak_ptr<CharInfo>(GetCharInfo()),
                                       lbl_804C8A68[GetWeaponType()]);
     }
     if (field_0x368.expired() && m_setData.rideAirSaucer != 0 &&
@@ -465,7 +461,7 @@ void BkSoldierBase::fn_8019B3A0() {
             field_0x368 = task->fn_8018DF2C();
             boost::shared_ptr<Vehicle::TVehicleBase> vehicle = field_0x368.lock();
             if (vehicle) {
-                vehicle->fn_801B67CC(boost::weak_ptr<CharInfo>(fn_8017D014(this)));
+                vehicle->fn_801B67CC(boost::weak_ptr<CharInfo>(GetCharInfo()));
             }
         }
     }
@@ -711,7 +707,7 @@ void BkSoldierBase::fn_8018D178() {
     m_setData.rideAirSaucer = 0;
     if (boost::shared_ptr<Vehicle::TVehicleBase> vehicle = field_0x368.lock()) {
         vehicle->fn_801B6254();
-        vehicle->fn_801B6718(boost::weak_ptr<CharInfo>(fn_8017D014(this)));
+        vehicle->fn_801B6718(boost::weak_ptr<CharInfo>(GetCharInfo()));
         field_0x368.reset();
         GetRotation().x = 0.0f;
         GetRotation().z = 0.0f;

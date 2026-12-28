@@ -144,7 +144,7 @@ void EnemyAIState_BkWingSmallAI_Attack::Update() {
             }
             m_ai->m_step++;
         }
-        *fn_80181F0C(m_ai->m_enemy) +=
+        m_ai->m_enemy->GetMovementDelta() +=
             m_ai->field_0x90.Normalized() *
             MinFloat(m_ai->field_0x8C->fn_8019166C() * m_ai->GetDeltaTime(), distance);
         break;
@@ -159,15 +159,15 @@ void EnemyAIState_BkWingSmallAI_Attack::Update() {
         }
         break;
     case 2:
-        *fn_80181F0C(m_ai->m_enemy) += m_ai->field_0x90.Normalized() *
-                                       m_ai->m_enemy->m_parameter->fn_80181F04() *
-                                       m_ai->GetDeltaTime();
+        m_ai->m_enemy->GetMovementDelta() += m_ai->field_0x90.Normalized() *
+                                             m_ai->m_enemy->m_parameter->fn_80181F04() *
+                                             m_ai->GetDeltaTime();
         break;
     case 3:
         if (distance < 2.0f || m_ai->m_timer.IsExpired()) {
             m_ai->fn_8019D428();
         }
-        *fn_80181F0C(m_ai->m_enemy) +=
+        m_ai->m_enemy->GetMovementDelta() +=
             m_ai->field_0x90.Normalized() *
             MinFloat(m_ai->m_enemy->m_parameter->fn_80181F04() * m_ai->GetDeltaTime(), distance);
         break;

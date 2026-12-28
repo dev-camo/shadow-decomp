@@ -51,10 +51,6 @@ bool FlyerCommonBase::fn_80193720() {
     return false;
 }
 
-RotateOrder *fn_80193714(Enemy *enemy) {
-    return &enemy->m_charInfo->m_rotateOrder;
-}
-
 void FlyerCommonBase::fn_80193460(float dt) {
     float step = field_0x2E0 * dt;
     field_0x2E4 += step;
@@ -67,7 +63,7 @@ void FlyerCommonBase::fn_80193460(float dt) {
             if (field_0x300.LengthSquared() > step * step) {
                 field_0x300 = field_0x300.Normalized() * step;
             }
-            *fn_80181F0C(m_enemy) += field_0x300;
+            m_enemy->GetMovementDelta() += field_0x300;
             if (!fn_80193720()) {
                 if ((field_0x2F8 -= dt * field_0x2FC) > 0.0f) {
                     /* The original constructs both rotations, which zeroes them, before it copies
@@ -76,7 +72,7 @@ void FlyerCommonBase::fn_80193460(float dt) {
                     from = rotation;
                     Angle3 to;
                     to = m_enemy->GetRotation();
-                    rotation = SlerpRotation(&from, &to, *fn_80193714(m_enemy), field_0x2F8);
+                    rotation = SlerpRotation(&from, &to, m_enemy->GetRotateOrder(), field_0x2F8);
                 }
                 m_enemy->GetRotation() = rotation;
             } else {
@@ -92,7 +88,7 @@ void FlyerCommonBase::fn_80193460(float dt) {
         field_0x2F4 = 1;
         // fall through
     case 1:
-        *fn_80181F0C(m_enemy) += field_0x300 * field_0x2E0 * dt;
+        m_enemy->GetMovementDelta() += field_0x300 * field_0x2E0 * dt;
         break;
     }
 }

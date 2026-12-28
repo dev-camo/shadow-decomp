@@ -252,8 +252,8 @@ void BkWormBase::fn_80192608(Matrix34 *frame, const boost::shared_ptr<Weapon::Lo
         GetTranslation(&position, frame);
         Vector3 direction(0.0f, 0.0f, -1.0f);
         direction = frame->TransformDirection(direction);
-        Weapon::Bullet::BulletParam params(boost::weak_ptr<CharInfo>(fn_8017D014(m_enemy)), target,
-                                           Weapon::Bullet::Side::Enemy, position, direction,
+        Weapon::Bullet::BulletParam params(boost::weak_ptr<CharInfo>(m_enemy->GetCharInfo()),
+                                           target, Weapon::Bullet::Side::Enemy, position, direction,
                                            g_zeroVector);
         Weapon::Bullet::Create(kind, params);
     }

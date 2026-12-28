@@ -146,7 +146,7 @@ bool Enemy::fn_8019AD0C() {
     dir.y = 0.0f;
     fn_8019B0B0(this, &dir);
     if (fn_8019ABF4()) {
-        float dt = fn_8017C3B0(this);
+        float dt = GetDeltaTime();
         float speed = m_parameter->fn_80181F04();
         float step = speed * dt;
         float dist = dir.Length();
@@ -155,7 +155,7 @@ bool Enemy::fn_8019AD0C() {
         }
         dir.Normalize();
         dir *= step;
-        *fn_80181F0C(this) += dir;
+        GetMovementDelta() += dir;
         m_display->fn_8017F234(true);
     } else if (IsNearZero(dir)) {
         m_display->fn_8017F234(false);
@@ -170,7 +170,7 @@ bool Enemy::fn_8019AD0C() {
 }
 
 bool Enemy::fn_8019ABF4() {
-    float dt = fn_8017C3B0(this);
+    float dt = GetDeltaTime();
     float turnSpeed = m_parameter->fn_8019AD04();
     float maxStep = turnSpeed * dt;
     float halfDiff = std::fabs(0.5f * NormalizeAngle(field_0x84.y - GetRotation().y));

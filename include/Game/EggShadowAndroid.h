@@ -228,12 +228,4 @@ CHECK_SIZEOF(EggShadowAndroidTask, 0x3E8);
 
 } // namespace EggShadowAndroid
 
-/* Original address-named accessor (C linkage like Enemy.h's): returns the address of the
- * acceleration of the enemy's character info (fn_8029C750, in the enemy's file). Its body calls the
- * shared pointer's operator->, so it is not expanded at its callers. Its neighbour for the
- * velocity, fn_8028F324, is defined in Enemy.h. */
-extern "C" {
-Vector3 *fn_8029C750(Enemy *enemy);
-}
-
 #endif

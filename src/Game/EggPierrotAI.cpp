@@ -243,22 +243,23 @@ void EnemyAIState_EggPierrotAI_Ottoto::Enter() {
     Vector3 target(LerpVector(position, home, 0.2f));
     m_ai->m_enemy->fn_8017DE10(fn_8019AADC(m_ai->m_enemy, &target, 5.0f));
     m_ai->m_timer.Set(3.0f);
-    fn_8028F324(m_ai->m_enemy)->Clear();
+    m_ai->m_enemy->GetVelocity().Clear();
 }
 
 void EnemyAIState_EggPierrotAI_Ottoto::Update() {
     fn_8019B0B0(m_ai->m_enemy, &m_ai->m_targetInfo.GetDirection());
     m_ai->m_enemy->fn_8019ABF4();
     Vector3 direction(m_ai->m_enemy->field_0x6C - m_ai->m_enemy->GetPosition());
-    float speed = m_ai->m_enemy->m_parameter->fn_80181F04() * fn_8017C3B0(m_ai->m_enemy);
+    float speed = m_ai->m_enemy->m_parameter->fn_80181F04() * m_ai->m_enemy->GetDeltaTime();
     float distance = direction.Length();
     if (speed > distance) {
         speed = distance;
     }
     direction.Normalize();
     direction *= speed;
-    *fn_8028F324(m_ai->m_enemy) += direction;
-    *fn_80181F0C(m_ai->m_enemy) += *fn_8028F324(m_ai->m_enemy) * fn_8017C3B0(m_ai->m_enemy);
+    m_ai->m_enemy->GetVelocity() += direction;
+    m_ai->m_enemy->GetMovementDelta() +=
+        m_ai->m_enemy->GetVelocity() * m_ai->m_enemy->GetDeltaTime();
     if (m_ai->m_timer.IsExpired() ||
         fn_8019B298(m_ai->m_enemy, &m_ai->m_enemy->field_0x6C) < 2.0f) {
         m_ai->m_timer.Set(3.0f);
@@ -271,7 +272,7 @@ void EnemyAIState_EggPierrotAI_Ottoto::Update() {
 
 void EnemyAIState_EggPierrotAI_Ottoto::Exit() {
     m_ai->m_pierrot->StartBakudan();
-    fn_8028F324(m_ai->m_enemy)->Clear();
+    m_ai->m_enemy->GetVelocity().Clear();
 }
 
 void EnemyAIState_EggPierrotAI_DashAttack::Enter() {

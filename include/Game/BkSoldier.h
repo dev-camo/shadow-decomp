@@ -96,7 +96,7 @@ class BkSoldierBase : public SoldierCommonBase {
     /* 0x35A */ unsigned char field_0x35A[0x2];
     // Counts down while the target is inside the boundary; restarts at 8 to 12 when it runs out.
     /* 0x35C */ float field_0x35C;
-    // Counts down by fn_8017C3B0 in fn_801A7FA0 while the soldier waits at its post.
+    // Counts down by GetDeltaTime in fn_801A7FA0 while the soldier waits at its post.
     /* 0x360 */ float field_0x360;
     // Set once fn_801A7FA0 has called fn_801812C8.
     /* 0x364 */ bool field_0x364;

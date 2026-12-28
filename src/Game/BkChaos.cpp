@@ -412,10 +412,10 @@ static void StretchChaosArm(_stMtnCallbackParam *data) {
             chaos->m_armStretchCount--;
         }
     }
-    float turnStep = 10.0f * fn_8017C3B0(chaos);
+    float turnStep = 10.0f * chaos->GetDeltaTime();
     /* Moves the scale towards the target at six times ratio per unit of frame time, so the
      * time taken depends on the starting scale and the target. */
-    float scaleStep = ratio / (1.0f / 6.0f) * fn_8017C3B0(chaos);
+    float scaleStep = ratio / (1.0f / 6.0f) * chaos->GetDeltaTime();
     chaos->m_armRotations[armIndex].y =
         AdjustAngle(angles.y, chaos->m_armRotations[armIndex].y, turnStep);
     chaos->m_armRotations[armIndex].x =
@@ -640,7 +640,7 @@ void BkChaos::fn_8019B408(EnemyMotionEventArg &event) {
             m_armStretchCount += 2;
             UnkSphere_80035CEC sphere(g_zeroVector, MetersToUnits(0.5f * m_bodyScale));
             m_attack.Request(EnemyAttackParams(data[1], ATTACK_KIND_BODY,
-                                               EnemyAttackShape(0, &sphere), fn_8017D014(this)),
+                                               EnemyAttackShape(0, &sphere), GetCharInfo()),
                              &center);
             break;
         }
@@ -650,7 +650,7 @@ void BkChaos::fn_8019B408(EnemyMotionEventArg &event) {
                                           ROTATE_ORDER_XYZ, m_bodyScale * MetersToUnits(0.5f),
                                           m_bodyScale * MetersToUnits(3.0f));
             m_attack.Request(EnemyAttackParams(data[1], ATTACK_KIND_BODY,
-                                               EnemyAttackShape(3, &cylinder), fn_8017D014(this)),
+                                               EnemyAttackShape(3, &cylinder), GetCharInfo()),
                              &center);
             break;
         }
@@ -794,11 +794,11 @@ Vector3 BkChaos::GetBodyPosition() {
 void BkChaos::UpdateBodyScale() {
     float target = m_combinedCount / 5.0f;
     if (target >= m_bodyScale) {
-        if ((m_bodyScale += 3.0f * fn_8017C3B0(this)) > target) {
+        if ((m_bodyScale += 3.0f * GetDeltaTime()) > target) {
             m_bodyScale = target;
         }
     } else {
-        if ((m_bodyScale -= 4.0f * fn_8017C3B0(this)) < target) {
+        if ((m_bodyScale -= 4.0f * GetDeltaTime()) < target) {
             m_bodyScale = target;
         }
     }

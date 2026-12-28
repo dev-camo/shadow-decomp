@@ -54,8 +54,8 @@ void EnemyCharaColliModule::fn_801A9C70() {
         void *data = fn_8019A890(m_enemy->GetResourceKey(), index);
         if (data != 0) {
             collision = CharaColliManagerSingleton::Instance()->CreateGeneralBone(
-                fn_8017D014(m_enemy), data, m_enemy->m_display->fn_8017CC74()->GetControl(), group,
-                0);
+                m_enemy->GetCharInfo(), data, m_enemy->m_display->fn_8017CC74()->GetControl(),
+                group, 0);
         }
     }
 
@@ -67,11 +67,11 @@ void EnemyCharaColliModule::fn_801A9C70() {
 
         if (m_enemy->m_display->fn_8017CC74() != 0) {
             collision = CharaColliManagerSingleton::Instance()->CreateGeneralBone(
-                fn_8017D014(m_enemy), ranges, m_enemy->m_display->fn_8017CC74()->GetControl(),
+                m_enemy->GetCharInfo(), ranges, m_enemy->m_display->fn_8017CC74()->GetControl(),
                 group, 0);
         } else {
             collision = CharaColliManagerSingleton::Instance()->CreateSphere(
-                fn_8017D014(m_enemy), *m_enemy->m_parameter->fn_8019B48C(), 0, group, 0,
+                m_enemy->GetCharInfo(), *m_enemy->m_parameter->fn_8019B48C(), 0, group, 0,
                 g_zeroVector);
         }
     }
@@ -269,8 +269,8 @@ void EnemyStatusCommon::fn_801A8CE8() {
 }
 
 void EnemyStatusCommon::BeginStatusUpdate(float dt) {
-    *fn_801A89F0(m_enemy) = m_enemy->GetPosition();
-    fn_80181F0C(m_enemy)->Clear();
+    m_enemy->GetPreviousPosition() = m_enemy->GetPosition();
+    m_enemy->GetMovementDelta().Clear();
 
     if ((m_damageTimer -= dt) < 0.0f) {
         m_damageTimer = 0.0f;
@@ -429,7 +429,7 @@ void EnemyStatusCommon::fn_801A8258(EnemyColliDetectArgs &args) {
                 Vector3 push(hit->GetFaceNormal());
                 push *= -hit->m_info.GetSeparation();
                 push.y = 0.0f;
-                *fn_80181F0C(m_enemy) += push;
+                m_enemy->GetMovementDelta() += push;
             }
         }
     }

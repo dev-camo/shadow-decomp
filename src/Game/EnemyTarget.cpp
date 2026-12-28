@@ -43,7 +43,7 @@ EnemyTarget::EnemyTarget(Enemy *enemy, const UnkEnemyParaEntry_801A6230 *entries
     /* An object keeps its record's index, and m_count counts the objects created. */
     for (int i = 0; i < kTargetCount; i++) {
         if (m_entries[i].field_0x0 >= 0) {
-            m_targets[i] = fn_801E7128(boost::weak_ptr<CharInfo>(fn_8017D014(m_enemy)),
+            m_targets[i] = fn_801E7128(boost::weak_ptr<CharInfo>(m_enemy->GetCharInfo()),
                                        flags | m_entries[i].field_0x4);
             m_targets[i]->SetFlags(1);
             m_count++;

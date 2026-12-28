@@ -240,7 +240,7 @@ void EnemyAIState_GunBigfootAI_WaitHovering::Update() {
                 offset.Normalize();
                 offset *= step;
             }
-            *fn_80181F0C(m_ai->m_enemy) += offset;
+            m_ai->m_enemy->GetMovementDelta() += offset;
         }
         if (m_ai->m_enemy->IsInBoundary(m_ai->GetTargetPosition())) {
             if (m_ai->m_bigfoot->m_setData.appearType == GunBigfoot::APPEAR_HOVERING) {
@@ -391,14 +391,14 @@ void EnemyAIState_GunBigfootAI_HoverAttack::Update() {
             m_ai->m_step = 0;
         } else {
             Vector3 direction = m_ai->m_enemy->field_0x6C - m_ai->m_enemy->GetPosition();
-            float speed = m_ai->m_enemy->m_parameter->fn_80181F04() * fn_8017C3B0(m_ai->m_enemy);
+            float speed = m_ai->m_enemy->m_parameter->fn_80181F04() * m_ai->m_enemy->GetDeltaTime();
             float distance = direction.Length();
             if (speed > distance) {
                 speed = distance;
             }
             direction.Normalize();
             direction *= speed;
-            *fn_80181F0C(m_ai->m_enemy) += direction;
+            m_ai->m_enemy->GetMovementDelta() += direction;
         }
         break;
     }

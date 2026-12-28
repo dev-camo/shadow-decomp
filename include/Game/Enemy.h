@@ -124,6 +124,50 @@ class Enemy : public EnemyParamObjBase,
         return m_charInfo->m_position;
     }
 
+    /* GetCharInfo copies the weak pointer. The PS2 release (SLUS-21261, 0x379640) calls the weak
+     * pointer copy constructor. The North American Xbox release (0xC3F80) passes the enemy in ecx.
+     * On the GameCube, GetCharInfo and GetDeltaTime follow their callers in EggPawn.cpp
+     * (USA 0x8017D014 and 0x8017C3B0). Names, membership and const qualifiers are inferred. */
+    boost::weak_ptr<EnemyCharInfo> GetCharInfo() const {
+        return m_weakCharInfo;
+    }
+
+    float GetDeltaTime() const {
+        return m_charInfo->GetFrameTime()->time;
+    }
+
+    // BkSoldier uses the scale to turn its arms. This copy follows that callback (USA 0x8018F860).
+    float GetTimeScale() const {
+        return m_charInfo->GetFrameTime()->scale;
+    }
+
+    /* FlyerCommonBase passes the rotation order to SlerpRotation. The PS2 release (SLUS-21261,
+     * 0x422650) also returns the address. The only caller reads the value. */
+    const RotateOrder &GetRotateOrder() const {
+        return m_charInfo->m_rotateOrder;
+    }
+
+    /* BeginStatusUpdate saves the current position and clears the displacement for this frame.
+     * The AI and collision response add to the displacement. BkLarva adds it to the position.
+     * The next three copies follow their first callers in EnemyStatusCommon, BkWingSmallAI and
+     * EggPierrotAI (USA 0x801A89F0, 0x80181F0C and 0x8028F324). The references are inferred. */
+    Vector3 &GetPreviousPosition() {
+        return m_charInfo->m_previousPosition;
+    }
+
+    Vector3 &GetMovementDelta() {
+        return m_charInfo->m_movementDelta;
+    }
+
+    Vector3 &GetVelocity() {
+        return m_charInfo->m_velocity;
+    }
+
+    // The PS2 release (SLUS-21261, 0x554D00) also returns the address of the acceleration.
+    Vector3 &GetAcceleration() {
+        return m_charInfo->m_acceleration;
+    }
+
     /* Copies vector into field_0x6C. Defined in the class: the original calls it out of line, and
      * the DOL keeps the EggPawnAI file's copy (0x8017DE10, USA), which follows its first caller
      * there. */
@@ -170,7 +214,7 @@ class Enemy : public EnemyParamObjBase,
     /* 0x28 */ int m_registrationId;      /* from EnemyManager::Register (name inferred) */
     /* 0x2C */ unsigned int field_0x2C;
     /* 0x30 */ boost::shared_ptr<EnemyCharInfo> m_charInfo;
-    /* 0x38 */ boost::weak_ptr<EnemyCharInfo> field_0x38;
+    /* 0x38 */ boost::weak_ptr<EnemyCharInfo> m_weakCharInfo;
     /* 0x40 */ boost::weak_ptr<CharInfo> field_0x40;
     /* 0x48 */ Vector3 m_homePosition;
     /* 0x54 */ Vector3 field_0x54;
@@ -193,48 +237,6 @@ CHECK_SIZEOF(Enemy, 0x100);
 /* Original address-named accessors.
  * Pointer/reference and const qualifiers are inferred at this declaration boundary. */
 extern "C" {
-/* Inferred inline helpers. The DOL's calls to fn_8017C3B0 and fn_8017D014 go to the copies in the
- * EggPawn file (0x8017C3B0 and 0x8017D014, USA), among the copies that follow their first caller
- * there (fn_801A7FA0 and EggPawnBase::fn_8019B3A0) and ahead of copies that caller needs, the
- * place where this compiler emits an inline function's out-of-line copy. Matching workaround: a
- * plain definition at that place in the file is emitted after those copies instead (measured for
- * both). Revisit if a copy in another file is identified. The calls stay out of line because,
- * with the game's inline options this compiler calls an inline function out of line when
- * its body makes a further inline call (here the smart pointers' operator-> and copy
- * constructor). */
-/* Returns the time of the character info's m_frameTime (behaviour from its body). */
-inline float fn_8017C3B0(Enemy *enemy) {
-    return enemy->m_charInfo->GetFrameTime()->time;
-}
-/* Returns the address of m_charInfo's m_rotateOrder (0x80193714, behaviour from its body), which
- * FlyerCommonBase::fn_80193460 passes to SlerpRotation. */
-RotateOrder *fn_80193714(Enemy *enemy);
-/* Returns a copy of field_0x38 (behaviour from its body). */
-inline boost::weak_ptr<EnemyCharInfo> fn_8017D014(Enemy *enemy) {
-    return enemy->field_0x38;
-}
-/* Returns the address of the vector at 0x9C of the character info (behaviour from its body).
- * Defined here: the DOL keeps the BkWingSmallAI file's copy (0x80181F0C, USA), which follows its
- * first caller there. The body calls the shared pointer's operator->, so the function is not
- * expanded at its callers. */
-inline Vector3 *fn_80181F0C(Enemy *enemy) {
-    return &enemy->m_charInfo->field_0x9C;
-}
-/* Returns the address of the character info's velocity (behaviour from its body). Defined here: the
- * DOL's only copy is in the EggPierrotAI file (0x8028F324, USA (GUPE8P)), after its first caller
- * there; like fn_80181F0C it calls the shared pointer's operator->. */
-inline Vector3 *fn_8028F324(Enemy *enemy) {
-    return &enemy->m_charInfo->m_velocity;
-}
-/* Returns the address of the vector at 0x6C of the character info (behaviour from its body).
- * Defined here: the DOL's only copy is in the EnemyStatusCommon file (0x801A89F0, USA), after its
- * first caller there; like fn_80181F0C it calls the shared pointer's operator->. */
-inline Vector3 *fn_801A89F0(Enemy *enemy) {
-    return &enemy->m_charInfo->field_0x6C;
-}
-/* Returns the scale of the character info's m_frameTime (USA (GUPE8P) 0x8018F860, behaviour from
- * its body). */
-float fn_8018F860(Enemy *enemy);
 /* Returns the matrix that SetRotationMatrix builds from rotation and order (USA 0x8018F870,
  * behaviour from its body). */
 Matrix34 fn_8018F870(const Angle3 *rotation, RotateOrder order);
