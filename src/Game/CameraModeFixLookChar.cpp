@@ -21,7 +21,7 @@ using SonicteamUSA::System::Camera::CameraModeParam;
 CameraModeFixLookChar::CameraModeFixLookChar(const CameraModeParam *params, int arg1)
     : PJSCameraMode(params, arg1), m_behindOffset(60.0f), m_headOffset(0.0f),
       m_offset(g_zeroVector) {
-    m_view = fn_8000B3B4(m_params);
+    m_view = m_params.m_viewParam.GetView();
     m_behindOffset = m_params.m_float[0];
     m_headOffset = m_params.m_float[1];
 }

@@ -12,7 +12,6 @@
 #include "Game/CameraView.h"
 
 using SonicteamUSA::System::Camera::CameraAdjustParam;
-using SonicteamUSA::System::Camera::CameraModeParam;
 using SonicteamUSA::System::Camera::CameraView;
 using SonicteamUSA::System::Camera::CameraViewParam;
 using SonicteamUSA::System::Camera::g_defaultEye;
@@ -24,31 +23,27 @@ using SonicteamUSA::System::Camera::ViewAngles;
 CameraViewParam::CameraViewParam()
     : m_eyeX(g_defaultEye.x), m_eyeY(g_defaultEye.y), m_eyeZ(g_defaultEye.z),
       m_lookX(g_defaultLook.x), m_lookY(g_defaultLook.y), m_lookZ(g_defaultLook.z),
-      field_0x18(g_defaultRoll), field_0x1C(g_defaultViewAngles.x),
-      field_0x20(g_defaultViewAngles.y) {}
+      m_roll(g_defaultRoll), m_viewAngleX(g_defaultViewAngles.x),
+      m_viewAngleY(g_defaultViewAngles.y) {}
 
-CameraViewParam::CameraViewParam(const Vector3 &eye, const Vector3 &look, float value,
-                                 const ViewAngles &pair)
+CameraViewParam::CameraViewParam(const Vector3 &eye, const Vector3 &look, float roll,
+                                 const ViewAngles &viewAngles)
     : m_eyeX(eye.x), m_eyeY(eye.y), m_eyeZ(eye.z), m_lookX(look.x), m_lookY(look.y),
-      m_lookZ(look.z), field_0x18(value), field_0x1C(pair.x), field_0x20(pair.y) {}
+      m_lookZ(look.z), m_roll(roll), m_viewAngleX(viewAngles.x), m_viewAngleY(viewAngles.y) {}
 
 CameraViewParam::~CameraViewParam() {}
 
-CameraView fn_8000B3B4(const CameraModeParam &params) {
-    const CameraViewParam &part = params.field_0x0;
-    return CameraView(Vector3(part.m_eyeX, part.m_eyeY, part.m_eyeZ),
-                      Vector3(part.m_lookX, part.m_lookY, part.m_lookZ), part.field_0x18,
-                      ViewAngles(part.field_0x1C, part.field_0x20));
+CameraView CameraViewParam::GetView() const {
+    return CameraView(Vector3(m_eyeX, m_eyeY, m_eyeZ), Vector3(m_lookX, m_lookY, m_lookZ), m_roll,
+                      ViewAngles(m_viewAngleX, m_viewAngleY));
 }
 
-Vector3 fn_8000B398(const CameraModeParam *params) {
-    const CameraViewParam &part = params->field_0x0;
-    return Vector3(part.m_eyeX, part.m_eyeY, part.m_eyeZ);
+Vector3 CameraViewParam::GetEye() const {
+    return Vector3(m_eyeX, m_eyeY, m_eyeZ);
 }
 
-Vector3 fn_8000B37C(const CameraModeParam *params) {
-    const CameraViewParam &part = params->field_0x0;
-    return Vector3(part.m_lookX, part.m_lookY, part.m_lookZ);
+Vector3 CameraViewParam::GetLook() const {
+    return Vector3(m_lookX, m_lookY, m_lookZ);
 }
 
 CameraAdjustParam::CameraAdjustParam() : m_sec(0.0f), m_aovSec(0.0f), field_0x8(0) {

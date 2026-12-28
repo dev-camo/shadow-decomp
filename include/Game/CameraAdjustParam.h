@@ -8,27 +8,21 @@ namespace SonicteamUSA {
 namespace System {
 namespace Camera {
 
-/* The parameters of a camera adjuster (name inferred from CameraAdjust), which the constructors at
- * 0x8000B31C, 0x8000B2C0 and 0x8000B264 build. ExternalCameraRequest holds two of them, at 0x10 and
- * 0x40, and copies the blocks fn_801CED24 is given into them; the Coaster gadget passes one to
- * fn_801CEA54. The constructors store the floats at 0x0 and 0x4 (0.0, the one argument twice, or
- * the two arguments), clear the word at 0x8 and clear the 0x10 bytes at 0xC and at 0x1C with one
- * memset each; the destructor (0x8000B228) does nothing. The size is the distance between two such
- * blocks on the stack of Game/PlayerEffect.cpp's camera demo (USA (GUPE8P) 0x800A5C74, at r1+0x30
- * and r1+0x5C). The meanings of the words after the floats are unknown. The split after the floats
- * follows those constructors and the implicit copies in ExternalCameraRequest's constructor
- * (0x801C8B9C) and UnkCameraSources_801C9200::SetExternal (0x801C9018), which copy the floats with
- * floating-point loads and stores, then the word at 0x8 on its own and then each array in pairs of
- * words. The arrays' element type is not known (byte arrays copy the same way). */
+/* The parameters of a camera adjuster (name inferred from CameraAdjust). The members behind the two
+ * times have no known reader. That they are a word and two arrays of four follows from the
+ * constructors, which clear the word and then each array with a memset of its own, and from the
+ * implicit copies in ExternalCameraRequest's constructor (USA (GUPE8P) 0x801C8B9C) and in
+ * UnkCameraSources_801C9200::SetExternal (0x801C9018), which copy each array in pairs of words. The
+ * type of the arrays' elements is not known: byte arrays are copied the same way. */
 class CameraAdjustParam {
   public:
-    /* 0x8000B31C: stores 0.0 (the constant at 0x805F1740) in both floats. */
+    /* No time at all, sec for both times, or a value for each; the other members are cleared. */
     CameraAdjustParam();
     CameraAdjustParam(float sec);
     CameraAdjustParam(float sec, float aovSec);
     ~CameraAdjustParam();
 
-    /* The seconds that an adjustment of the camera takes, for the points and for the angle of view,
+    /* The seconds that an adjustment takes for the eye and the look point and for the view angles,
      * named after the labels SEC and AOV_SEC of the set camera editor in the North American Xbox
      * release (0x169313, 0x1693D4). */
     /* 0x00 */ float m_sec;
