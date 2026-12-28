@@ -1,6 +1,6 @@
-/* Player::PlayerCommand and its 45 derived Player::*Command subclasses
- * (USA (GUPE8P) 0x80099658..0x8009DCC0, Japan (GUPJ8P) 0x800999E8..0x8009E050,
- * PAL (GUPP8P) 0x80099A24..0x8009E08C).
+/* The commands for players and NPCs: the members of Player::PlayerCommand and its children that are
+ * not inline (Game/PlayerCommand.h). They are at 0x80099658-0x8009DCC0 in USA (GUPE8P),
+ * 0x800999E8-0x8009E050 in Japan (GUPJ8P) and 0x80099A24-0x8009E08C in PAL (GUPP8P).
  * Definitions are ordered in reverse address order for MWCC -inline deferred. */
 #include "Game/CharCommand.h"
 #include "Game/CharInfo.h"
@@ -186,29 +186,29 @@ void EndAttackCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
 }
 
 StartJumpCommand::StartJumpCommand(int priority) : PlayerCommand(0x104, priority) {
-    field_0x14.Clear();
+    m_direction.Clear();
 }
 
 StartJumpCommand::StartJumpCommand(const Vector3 &direction, int priority)
     : PlayerCommand(0x104, priority) {
     if (!IsNearZero(direction)) {
-        field_0x14 = direction.Normalized();
+        m_direction = direction.Normalized();
     } else {
-        field_0x14.Clear();
+        m_direction.Clear();
     }
 }
 
 void StartJumpCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
     boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player && player->m_abilities.Test(PlayerAbility::Jump)) {
-        player->m_executer->ChangeBehavior(Behavior::InitializeArgsJump(field_0x14));
+        player->m_executer->ChangeBehavior(Behavior::InitializeArgsJump(m_direction));
         m_flags |= FLAG_RECEIVED;
     }
 }
 
 std::string StartJumpCommand::GetDescription() const {
     char buf[0x40];
-    sprintf(buf, " Dir%6.3f % 6.3f % 6.3f", field_0x14.x, field_0x14.y, field_0x14.z);
+    sprintf(buf, " Dir%6.3f % 6.3f % 6.3f", m_direction.x, m_direction.y, m_direction.z);
     return CharCommand::GetDescription() + buf;
 }
 
@@ -239,7 +239,7 @@ void HomingAttackCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
 void HomingJumpCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
     boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
-        player->m_executer->ChangeBehavior(Behavior::InitializeArgsHomingJump(m_vector, false));
+        player->m_executer->ChangeBehavior(Behavior::InitializeArgsHomingJump(m_direction, false));
         m_flags |= FLAG_RECEIVED;
     }
 }
@@ -414,7 +414,7 @@ void GetItemCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
 void ApproachControlCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
     boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
-        player->m_controller->ChangeControl(Control::InitializeArgsApproach(m_mode, m_target));
+        player->m_controller->ChangeControl(Control::InitializeArgsApproach(m_action, m_target));
         m_flags |= FLAG_RECEIVED;
     }
 }
@@ -430,7 +430,7 @@ void PickupObjectCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
 void ThrowCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
     boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
-        player->m_executer->ChangeBehavior(Behavior::InitializeArgsThrow(m_pickup));
+        player->m_executer->ChangeBehavior(Behavior::InitializeArgsThrow(m_object));
         m_flags |= FLAG_RECEIVED;
     }
 }
@@ -443,23 +443,23 @@ void TurnOverCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
     }
 }
 
-LaunchCommand::LaunchCommand(int arg0, int priority)
-    : PlayerCommand(0x121, priority), m_arg0(arg0) {}
+LaunchCommand::LaunchCommand(int launchFlags, int priority)
+    : PlayerCommand(0x121, priority), m_launchFlags(launchFlags) {}
 
 void LaunchCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
     boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
-        player->m_executer->ChangeBehavior(Behavior::InitializeArgsLaunch(m_arg0));
+        player->m_executer->ChangeBehavior(Behavior::InitializeArgsLaunch(m_launchFlags));
         m_flags |= FLAG_RECEIVED;
     }
 }
 
-StreamCommand::StreamCommand(bool arg0, int priority)
-    : PlayerCommand(0x122, priority), m_arg0(arg0) {}
+StreamCommand::StreamCommand(bool enable, int priority)
+    : PlayerCommand(0x122, priority), m_enable(enable) {}
 
 void StreamCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
     boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
-    if (player && m_arg0 != 0) {
+    if (player && m_enable != 0) {
         player->m_executer->ChangeBehavior(Behavior::InitializeArgs(Behavior::Type::Stream));
         m_flags |= FLAG_RECEIVED;
     }
@@ -509,22 +509,22 @@ void IgnoreInputCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
     boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
         bool cleared = false;
-        switch (m_arg0) {
-        case 0:
-            switch (field_0x18) {
-            case 0:
+        switch (m_kind) {
+        case KIND_INPUT:
+            switch (m_mode) {
+            case MODE_TIME:
                 player->IgnoreInputForTime(m_seconds);
                 cleared = true;
                 break;
-            case 1:
+            case MODE_UNTIL_FALL:
                 player->IgnoreInputUntilFall();
                 cleared = true;
                 break;
-            case 2:
+            case MODE_START:
                 player->StartIgnoreInput();
                 cleared = true;
                 break;
-            case 3:
+            case MODE_END:
                 player->EndIgnoreInput();
                 break;
             }
@@ -533,21 +533,21 @@ void IgnoreInputCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
                 CharCommandManagerSingleton::Instance()->Cancel(CharCommandManager::PRIORITY_2);
             }
             break;
-        case 1:
-            switch (field_0x18) {
-            case 0:
+        case KIND_ACCELERATION:
+            switch (m_mode) {
+            case MODE_TIME:
                 player->IgnoreAccelForTime(m_seconds);
                 cleared = true;
                 break;
-            case 1:
+            case MODE_UNTIL_FALL:
                 player->IgnoreAccelUntilFall();
                 cleared = true;
                 break;
-            case 2:
+            case MODE_START:
                 player->StartIgnoreAccel();
                 cleared = true;
                 break;
-            case 3:
+            case MODE_END:
                 player->EndIgnoreAccel();
                 break;
             }
@@ -586,25 +586,25 @@ std::string SetExternalMotionCommand::GetDescription() const {
 void StartExternalControlCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
     boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
-        if (!m_target.expired()) {
-            field_0x24 |= Behavior::ExternalControl::CONTROL_HAS_CONTROLLER;
+        if (!m_controller.expired()) {
+            m_controlFlags |= Behavior::ExternalControl::CONTROL_HAS_CONTROLLER;
         }
         if (m_position != NULL) {
-            field_0x24 |= Behavior::ExternalControl::CONTROL_POSITION;
+            m_controlFlags |= Behavior::ExternalControl::CONTROL_POSITION;
         }
-        if (m_angles != NULL) {
-            field_0x24 |= Behavior::ExternalControl::CONTROL_ROTATION;
+        if (m_rotation != NULL) {
+            m_controlFlags |= Behavior::ExternalControl::CONTROL_ROTATION;
         }
-        player->m_executer->ChangeBehavior(
-            Behavior::InitializeArgsExternalControl(m_target, m_position, m_angles, field_0x24));
+        player->m_executer->ChangeBehavior(Behavior::InitializeArgsExternalControl(
+            m_controller, m_position, m_rotation, m_controlFlags));
         m_flags |= FLAG_RECEIVED;
     }
 }
 
-SetGravityCommand::SetGravityCommand(const Vector3 *direction, int priority)
+SetGravityCommand::SetGravityCommand(const Vector3 &direction, int priority)
     : PlayerCommand(0x12D, priority) {
-    if (!IsNearZero(*direction)) {
-        m_direction = direction->Normalized();
+    if (!IsNearZero(direction)) {
+        m_direction = direction.Normalized();
     } else {
         m_direction = Vector3(0.0f, 1.0f, 0.0f);
     }
@@ -688,13 +688,13 @@ void SetLookAtPositionCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
     }
 }
 
-ActingAccelerateCommand::ActingAccelerateCommand(const Vector3 *vector, float seconds)
-    : PlayerCommand(0x134, 4), m_seconds(seconds), m_vector(*vector) {}
+ActingAccelerateCommand::ActingAccelerateCommand(const Vector3 &direction, float seconds)
+    : PlayerCommand(0x134, 4), m_seconds(seconds), m_direction(direction) {}
 
 void ActingAccelerateCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
     boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
-        CreateAccelerateInput(player->m_controller, player, m_vector, m_seconds);
+        CreateAccelerateInput(player->m_controller, player, m_direction, m_seconds);
         m_flags |= FLAG_RECEIVED;
     }
 }

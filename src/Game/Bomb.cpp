@@ -224,8 +224,8 @@ void Bomb::OnCommand(CharCommand &command) {
         if (m_state == STATE_HELD) {
             ThrowCommand &thrown = static_cast<ThrowCommand &>(command);
 
-            m_breaker = thrown.field_0x14;
-            field_0xA4 = thrown.field_0x1C;
+            m_breaker = thrown.m_thrower;
+            field_0xA4 = thrown.m_up;
             field_0xA0 = MetersToUnits(-32.0f);
             m_charInfo->m_acceleration.Clear();
             m_charInfo->m_position.y += MetersToUnits(1.0f);
@@ -242,7 +242,7 @@ void Bomb::OnCommand(CharCommand &command) {
 
     case 0x12: /* CastCommand */
         if (m_state == STATE_HELD) {
-            field_0xA4 = static_cast<CastCommand &>(command).field_0x1C;
+            field_0xA4 = static_cast<CastCommand &>(command).m_up;
             field_0xA0 = MetersToUnits(-32.0f);
             m_charInfo->m_acceleration.Clear();
             m_charInfo->m_position.y += MetersToUnits(1.0f);

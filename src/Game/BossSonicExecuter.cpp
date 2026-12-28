@@ -73,8 +73,8 @@ void BossSonicExecuter::Update(float) {
  * - Player::Executer's OnCommand.
  * - DamageCommand (7) changes to Damage, unless the status bit Invincible or InvincibleForTime is
  *   set or the behaviour is Damage already. JumpDashCommand (0x108) changes to JumpDash.
- *   AnnounceAttackCommand (0x16) sets FLAG_COUNTER_ATTACK of the work when its value at 0x1C is 0,
- *   and FLAG_DODGE when it is 4. CancelBehaviorCommand (0x101) does nothing. These four are marked.
+ *   AnnounceAttackCommand (0x16) sets FLAG_COUNTER_ATTACK of the work for a homing attack, and
+ *   FLAG_DODGE for a gun. CancelBehaviorCommand (0x101) does nothing. These four are marked.
  *   DeadCommand (8), which changes to the control Restart, and Boss::Diablon::ToUnderCommand
  *   (0x501), which sets FLAG_TO_UNDER of the work, are not.
  * - The command's own Execute, with the boss.
@@ -111,7 +111,7 @@ void BossSonicExecuter::OnCommand(CharCommand &command) {
             m_behavior->m_id != Behavior::Type::Damage) {
             if (command.m_type == 7) {
                 DamageCommand &damage = static_cast<DamageCommand &>(command);
-                ChangeBehavior(Behavior::InitializeArgsDamage(damage.field_0x18));
+                ChangeBehavior(Behavior::InitializeArgsDamage(damage.m_direction));
             } else {
                 ChangeBehavior(Behavior::InitializeArgsDamage(Vector3(0.0f, 1.0f, 0.0f)));
             }
@@ -127,11 +127,11 @@ void BossSonicExecuter::OnCommand(CharCommand &command) {
         break;
     case 0x16: {
         AnnounceAttackCommand &announce = static_cast<AnnounceAttackCommand &>(command);
-        switch (announce.field_0x1C) {
-        case 0:
+        switch (announce.m_kind) {
+        case AnnounceAttackCommand::KIND_HOMING_ATTACK:
             m_work->SetFlag(BossSonicWork::FLAG_COUNTER_ATTACK);
             break;
-        case 4:
+        case AnnounceAttackCommand::KIND_GUN:
             m_work->SetFlag(BossSonicWork::FLAG_DODGE);
             break;
         }

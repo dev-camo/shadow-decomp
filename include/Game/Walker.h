@@ -158,7 +158,7 @@ class Walker : public TVehicleBase {
     /* 0x0E4 */ float field_0xE4;
     /* 0x0E8 */ float field_0xE8;
     /* 0x0EC */ Vector3 field_0xEC;
-    /* Cleared at the end of each update; AccelerateInputCommand adds its vector. */
+    /* Cleared at the end of each update; AccelerateInputCommand adds its direction. */
     /* 0x0F8 */ Vector3 field_0xF8;
     /* 0x104 */ BitSet32 field_0x104;
     /* Set to 2 by a hit that does damage; counts down in Update. */

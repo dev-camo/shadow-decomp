@@ -486,15 +486,14 @@ void Ring::OnDraw(RednerDrawArgs &args) {
     CLIGHT::Instance()->SetLightDefault();
 }
 
-/* A VacuumCommand (id 0x14) or a UseCommand (id 0xD) whose weak pointer (m_target, field_0x1C)
- * locks to the target of a ring that is there collects the first such ring and returns. When
- * m_params.ghost == 1 the ring gets bit 2, Suspend(1.0f) runs and its target's flag word becomes 8;
- * otherwise its probe and target are released and its bit 1 is cleared. A VacuumCommand then passes
- * the command, the ring's position and rotation and 1 to CreateVacuumRing. A UseCommand gives one
- * ring to the character info in m_user (SendGetItemCommand) and passes that to AddScore with
- * SCORE_RING when m_user still locks; when ghost == 1 it does so only if the ring's bit 2 was clear
- * before. Bit 1 of the command's flags is set only when a ring is collected; other command ids are
- * ignored. */
+/* A VacuumCommand (id 0x14) or a UseCommand (id 0xD) whose m_target locks to the target of a ring
+ * that is there collects the first such ring and returns. When m_params.ghost == 1 the ring gets
+ * bit 2, Suspend(1.0f) runs and its target's flag word becomes 8; otherwise its probe and target
+ * are released and its bit 1 is cleared. A VacuumCommand then passes the command, the ring's
+ * position and rotation and 1 to CreateVacuumRing. A UseCommand gives one ring to the character
+ * info in m_user (SendGetItemCommand) and passes that to AddScore with SCORE_RING when m_user still
+ * locks; when ghost == 1 it does so only if the ring's bit 2 was clear before. Bit 1 of the
+ * command's flags is set only when a ring is collected; other command ids are ignored. */
 void Ring::OnCommand(CharCommand &command) {
     switch (command.m_type) {
     case 0x14: {
@@ -524,7 +523,7 @@ void Ring::OnCommand(CharCommand &command) {
         UseCommand &use = static_cast<UseCommand &>(command);
 
         for (int i = 0; i < m_count; i++) {
-            if (m_rings[i].m_flags.Test(1) && m_rings[i].m_target == use.field_0x1C.lock()) {
+            if (m_rings[i].m_flags.Test(1) && m_rings[i].m_target == use.m_target.lock()) {
                 if (m_params.ghost == 1) {
                     if (!m_rings[i].m_flags.Test(2)) {
                         if (boost::shared_ptr<CharInfo> user = use.m_user.lock()) {

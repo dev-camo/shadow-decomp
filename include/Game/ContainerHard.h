@@ -30,8 +30,8 @@ namespace Container {
  * - GetScoreId returns the rows of the hard containers.
  * - OnDamage blocks body blows, jumps and dashes, where ContainerNormal blocks only jumps.
  * - Initialize does not copy the owner's parameters; only Reset does.
- * - Of a PickupCommand's data it keeps only the picker; it does not record the command's vectors
- *   and float.
+ * - Of a PickupCommand's data it keeps only the picker; it does not record the command's other
+ *   values.
  * - A ThrowCommand does not call the model's DisableAllCollisionSettings before it hands the model
  *   to fn_8027B338.
  * - ReleaseModel calls the model's DisableAllCollisionSettings and DeleteAllModels without testing
@@ -150,7 +150,7 @@ class ContainerHard : public GadgetPickup::PickupBase {
     /* 0xA4 */ boost::weak_ptr<CharInfo> m_picker;  /* from the PickupCommand */
     /* 0xAC */ boost::weak_ptr<CharInfo> m_breaker; /* from OnDamage or a ThrowCommand */
     /* 0xB4 */ float field_0xB4;   /* -320 after a throw or cast; scales field_0xB8 */
-    /* 0xB8 */ Vector3 field_0xB8; /* the vector of the last of those commands */
+    /* 0xB8 */ Vector3 field_0xB8; /* the up direction of the last of those commands */
     /* 0xC4 */ Vector3 m_previousPosition;
     /* 0xD0 */ Matrix34 m_grabMatrix;  /* the last matrix of the grab position handler */
     /* 0x100 */ BitSet32 m_flags;      /* Flag bits */

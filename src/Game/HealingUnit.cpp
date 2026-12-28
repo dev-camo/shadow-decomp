@@ -188,7 +188,7 @@ void HealingUnit::OnCommand(CharCommand &command) {
 
     case 0x13: /* ThrowCommand */
         if (m_state == STATE_HELD) {
-            field_0x90 = static_cast<ThrowCommand &>(command).field_0x1C;
+            field_0x90 = static_cast<ThrowCommand &>(command).m_up;
             field_0x8C = MetersToUnits(-32.0f);
             m_charInfo->m_acceleration.Clear();
             GetRotZXY(&m_charInfo->m_rotation, &m_grabMatrix);
@@ -204,7 +204,7 @@ void HealingUnit::OnCommand(CharCommand &command) {
 
     case 0x12: /* CastCommand */
         if (m_state == STATE_HELD) {
-            field_0x90 = static_cast<CastCommand &>(command).field_0x1C;
+            field_0x90 = static_cast<CastCommand &>(command).m_up;
             field_0x8C = MetersToUnits(-32.0f);
             m_charInfo->m_acceleration.Clear();
 

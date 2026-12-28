@@ -14,10 +14,10 @@
 namespace {
 
 /* Task that overrides player input with an AccelerateInputCommand(direction, 4) for up to duration
- * seconds (or until IsPlayerOnGround changes from its state on update step 1), while holding an
- * IgnoreInputCommand(2, 1) lock that is released with IgnoreInputCommand(3, 1) on finish/destroy.
- * Class name from RTTI ("@unnamed@PlayerActingInput_cpp@::AccelerateInput"); member and method
- * names inferred. */
+ * seconds (or until IsPlayerOnGround changes from its state on update step 1). Until it finishes or
+ * is destroyed, the player ignores the direction of its own input (IgnoreInputCommand with
+ * KIND_ACCELERATION). Class name from RTTI ("@unnamed@PlayerActingInput_cpp@::AccelerateInput");
+ * member and method names inferred. */
 class AccelerateInput : public Task {
   public:
     AccelerateInput(Task *parent, const boost::weak_ptr<Player::PlayerBase> &player,
@@ -43,7 +43,8 @@ AccelerateInput::AccelerateInput(Task *parent, const boost::weak_ptr<Player::Pla
     m_name = "AccelerateInput";
     boost::shared_ptr<Player::PlayerBase> p = m_player.lock();
     if (p) {
-        p->ReceiveCommand(new Player::IgnoreInputCommand(2, 1));
+        p->ReceiveCommand(new Player::IgnoreInputCommand(
+            Player::IgnoreInputCommand::MODE_START, Player::IgnoreInputCommand::KIND_ACCELERATION));
         m_stateFlags.Set(1);
     } else {
         Finish();
@@ -102,7 +103,9 @@ void AccelerateInput::ReleaseIgnoreInput() {
     if (m_stateFlags.Test(1)) {
         boost::shared_ptr<Player::PlayerBase> player = m_player.lock();
         if (player) {
-            player->ReceiveCommand(new Player::IgnoreInputCommand(3, 1));
+            player->ReceiveCommand(
+                new Player::IgnoreInputCommand(Player::IgnoreInputCommand::MODE_END,
+                                               Player::IgnoreInputCommand::KIND_ACCELERATION));
             m_stateFlags.Reset(1);
         }
     }

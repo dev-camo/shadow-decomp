@@ -25,6 +25,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/CharCommonCommand.h"
 #include "Game/PlayerCommand.h"
+#include "Game/PlayerBehaviorLaunch.h"
 #include "Game/GadgetCharCollision.h"
 #include "Game/TCsdSystem.h"
 #include "Game/fn_80169BB0.h"
@@ -83,9 +84,11 @@ static void LaunchFromModel1(boost::shared_ptr<CharInfo> hit, void *arg) {
         return;
     }
 
-    hit->ReceiveCommand(new Player::IgnoreInputCommand(1, 0));
+    hit->ReceiveCommand(new Player::IgnoreInputCommand(Player::IgnoreInputCommand::MODE_UNTIL_FALL,
+                                                       Player::IgnoreInputCommand::KIND_INPUT));
     hit->ReceiveCommand(new ClrVelocityCommand(4));
-    hit->ReceiveCommand(new Player::LaunchCommand(1, 4));
+    hit->ReceiveCommand(
+        new Player::LaunchCommand(Player::Behavior::InitializeArgsLaunch::FLAG_ATTACK, 4));
 
     float speed;
 
@@ -137,10 +140,11 @@ static void LaunchFromModel1(boost::shared_ptr<CharInfo> hit, void *arg) {
 
     direction = matrix * direction;
     direction *= speed;
-    hit->ReceiveCommand(new SetVelocityCommand(&direction, 4));
+    hit->ReceiveCommand(new SetVelocityCommand(direction, 4));
 
     AudioManager::Instance()->Play(0xE00F, 0, 0);
-    hit->ReceiveCommand(new Player::LaunchCommand(1, 4));
+    hit->ReceiveCommand(
+        new Player::LaunchCommand(Player::Behavior::InitializeArgsLaunch::FLAG_ATTACK, 4));
 
     fn_80169BB0(boost::weak_ptr<CharInfo>(hit), 5);
     context->m_hit = true;
@@ -159,14 +163,16 @@ static void LaunchFromModel2(boost::shared_ptr<CharInfo> hit, void *arg) {
             return;
         }
 
-        hit->ReceiveCommand(new Player::IgnoreInputCommand(1, 0));
+        hit->ReceiveCommand(new Player::IgnoreInputCommand(
+            Player::IgnoreInputCommand::MODE_UNTIL_FALL, Player::IgnoreInputCommand::KIND_INPUT));
         hit->ReceiveCommand(new ClrVelocityCommand(4));
         hit->ReceiveCommand(new SetPositionCommand(context->m_position, 4));
 
         Vector3 velocity(0.0f, 400.0f, 0.0f);
 
-        hit->ReceiveCommand(new SetVelocityCommand(&velocity, 4));
-        hit->ReceiveCommand(new Player::LaunchCommand(1, 4));
+        hit->ReceiveCommand(new SetVelocityCommand(velocity, 4));
+        hit->ReceiveCommand(
+            new Player::LaunchCommand(Player::Behavior::InitializeArgsLaunch::FLAG_ATTACK, 4));
 
         AudioManager::Instance()->Play(0x743E, 0, 0);
 

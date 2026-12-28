@@ -55,7 +55,8 @@ static void LaunchChar(boost::shared_ptr<CharInfo> hit, void *arg) {
         return;
     }
 
-    hit->ReceiveCommand(new Player::IgnoreInputCommand(0, context->m_params->noControlTime));
+    hit->ReceiveCommand(new Player::IgnoreInputCommand(Player::IgnoreInputCommand::KIND_INPUT,
+                                                       context->m_params->noControlTime));
     hit->ReceiveCommand(new ClrVelocityCommand(4));
     hit->ReceiveCommand(new SetPositionCommand(ringInfo->m_position, 4));
 
@@ -88,7 +89,7 @@ static void LaunchChar(boost::shared_ptr<CharInfo> hit, void *arg) {
     Angle3 angles = ForwardUpToRotation(&velocity, &up, ROTATE_ORDER_ZXY);
 
     hit->ReceiveCommand(new SetAngleCommand(angles, ROTATE_ORDER_ZXY, 4));
-    hit->ReceiveCommand(new SetVelocityCommand(&velocity, 4));
+    hit->ReceiveCommand(new SetVelocityCommand(velocity, 4));
     hit->ReceiveCommand(new Player::LaunchCommand(0, 4));
 
     fn_80169BB0(boost::weak_ptr<CharInfo>(hit), 1);

@@ -182,8 +182,8 @@ class HealingUnit : public GadgetPickup::PickupBase {
      * - PickupCommand (0x11), in STATE_WAITING with FLAG_PICKED clear: keeps the command's picker,
      *   clears bit 0 of m_charInfo's target flags, calls the model's DisableCollision(0, -1),
      *   enters STATE_PICKED and sets FLAG_PICKED and FLAG_MOVING.
-     * - ThrowCommand (0x13) and CastCommand (0x12), in STATE_HELD: copy the command's vector to
-     *   field_0x90, set field_0x8C to -320 units, reset m_charInfo's acceleration with
+     * - ThrowCommand (0x13) and CastCommand (0x12), in STATE_HELD: copy the command's up direction
+     *   to field_0x90, set field_0x8C to -320 units, reset m_charInfo's acceleration with
      *   Vector3::Clear and set its velocity to the grab matrix's rotation applied to (0, 100, -80)
      *   for a throw or (0, 100, 0) for a cast; a throw also sets m_charInfo's rotation from the
      *   grab matrix (GetRotZXY) before the velocity. Both enter STATE_FLYING and set
@@ -199,7 +199,7 @@ class HealingUnit : public GadgetPickup::PickupBase {
     /* 0x7C */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x84 */ boost::weak_ptr<CharInfo> m_picker; /* from the PickupCommand */
     /* 0x8C */ float field_0x8C;   /* -320 after a throw or cast; scales field_0x90 */
-    /* 0x90 */ Vector3 field_0x90; /* the vector of the ThrowCommand or CastCommand */
+    /* 0x90 */ Vector3 field_0x90; /* the up direction of the ThrowCommand or CastCommand */
     /* 0x9C */ Vector3 m_previousPosition;
     /* 0xA8 */ Matrix34 m_grabMatrix;             /* the last matrix of the grab position handler */
     /* 0xD8 */ boost::weak_ptr<CharInfo> m_owner; /* from the second constructor */

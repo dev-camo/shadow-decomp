@@ -326,10 +326,11 @@ void Coaster::UpdateBody(float dt) {
             launch = RotateY(launch, angle);
             launch *= m_params.launchSpeed;
 
-            character->ReceiveCommand(new Player::IgnoreInputCommand(0, m_params.noControlTime));
+            character->ReceiveCommand(new Player::IgnoreInputCommand(
+                Player::IgnoreInputCommand::KIND_INPUT, m_params.noControlTime));
             character->ReceiveCommand(new ClrVelocityCommand(4));
             character->ReceiveCommand(new SetPositionCommand(m_position, 4));
-            character->ReceiveCommand(new SetVelocityCommand(&launch, 4));
+            character->ReceiveCommand(new SetVelocityCommand(launch, 4));
             character->ReceiveCommand(new Player::LaunchCommand(0, 4));
 
             if (m_particleCtrl.get() != 0) {
@@ -715,7 +716,7 @@ void Coaster::OnCommand(CharCommand &command) {
             float strength = 540.0f;
 
             strength *= g_gameState.frameTime.field_0x1C;
-            strength *= accelerate->m_vector.Length();
+            strength *= accelerate->m_input.Length();
 
             Matrix34 matrix = g_identityMatrix;
             matrix.RotateZ(m_rotation.z);
@@ -729,7 +730,7 @@ void Coaster::OnCommand(CharCommand &command) {
             }
             matrix.Invert();
 
-            Vector3 direction = matrix * accelerate->m_vector;
+            Vector3 direction = matrix * accelerate->m_input;
             direction.y = 0.0f;
             direction.Normalize();
 

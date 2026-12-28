@@ -149,7 +149,7 @@ void DriveVehicle::OnCommand(CharCommand *command) {
         if (m_flags.Test(FLAG_DRIVING)) {
             AccelerateInputCommand *accelerateCommand =
                 static_cast<AccelerateInputCommand *>(command);
-            vehicle->ReceiveCommand(new AccelerateInputCommand(accelerateCommand->m_vector, 4));
+            vehicle->ReceiveCommand(new AccelerateInputCommand(accelerateCommand->m_input, 4));
             command->m_flags |= CharCommand::FLAG_RECEIVED;
         }
         break;

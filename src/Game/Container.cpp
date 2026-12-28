@@ -189,11 +189,11 @@ void ContainerNormal::OnCommand(CharCommand &command) {
             PickupCommand &pickup = static_cast<PickupCommand &>(command);
 
             field_0x10C = 0.0f;
-            field_0xAC = pickup.field_0x2C;
+            field_0xAC = pickup.m_up;
             field_0xA8 = MetersToUnits(-32.0f);
-            field_0x110 = pickup.field_0x20;
+            field_0x110 = pickup.m_duration;
             field_0xC4 = m_charInfo->m_position;
-            field_0xD0 = pickup.field_0x14 + pickup.field_0x2C * MetersToUnits(1.0f);
+            field_0xD0 = pickup.m_position + pickup.m_up * MetersToUnits(1.0f);
             m_picker = pickup.m_picker;
             m_charInfo->m_target->ClearFlags(1);
             m_model->DisableCollision(0, -1);
@@ -208,8 +208,8 @@ void ContainerNormal::OnCommand(CharCommand &command) {
         if (m_state == STATE_HELD) {
             ThrowCommand &thrown = static_cast<ThrowCommand &>(command);
 
-            m_breaker = thrown.field_0x14;
-            field_0xAC = thrown.field_0x1C;
+            m_breaker = thrown.m_thrower;
+            field_0xAC = thrown.m_up;
             field_0xA8 = MetersToUnits(-32.0f);
             m_charInfo->m_acceleration.Clear();
             m_charInfo->m_position.y += MetersToUnits(1.0f);
@@ -221,7 +221,7 @@ void ContainerNormal::OnCommand(CharCommand &command) {
             GetRotZXY(&angles, &m_grabMatrix);
 
             Vector3 acceleration = field_0xAC * field_0xA8;
-            fn_8027B338(thrown.field_0x14, m_model, m_params.model, m_params.select, m_params.value,
+            fn_8027B338(thrown.m_thrower, m_model, m_params.model, m_params.select, m_params.value,
                         &m_charInfo->m_position, &angles, &m_charInfo->m_velocity, acceleration,
                         GetScoreId(), 0.0f, 1.0f, MetersToUnits(60.0f));
             m_model.reset();
@@ -233,7 +233,7 @@ void ContainerNormal::OnCommand(CharCommand &command) {
         if (m_state == STATE_HELD) {
             CastCommand &cast = static_cast<CastCommand &>(command);
 
-            field_0xAC = cast.field_0x1C;
+            field_0xAC = cast.m_up;
             field_0xA8 = MetersToUnits(-32.0f);
             m_charInfo->m_acceleration.Clear();
             m_charInfo->m_position.y += MetersToUnits(1.0f);

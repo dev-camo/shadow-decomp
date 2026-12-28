@@ -126,8 +126,8 @@ void Executer::UpdatePlayer() {
 }
 
 /* Handles the commands that the current behaviour has left:
- * - AccelerateInputCommand (1): adds its vector to the input vector and sets the status bit
- *   HasInput, unless the vector is shorter than 0.01.
+ * - AccelerateInputCommand (1): adds its direction to the input vector and sets the status bit
+ *   HasInput, unless it is shorter than 0.01.
  * - SetPositionCommand (2): sets the position, m_previousPosition and m_lastSetPosition.
  * - SetAngleCommand (3): lets the command set the rotation (Execute), then turns the rotation from
  *   the world's axes into those of m_normalMatrix.
@@ -148,9 +148,9 @@ void Executer::OnCommand(CharCommand *command) {
     switch (command->m_type) {
     case 1: {
         AccelerateInputCommand *input = static_cast<AccelerateInputCommand *>(command);
-        if (!IsNearZero(input->m_vector)) {
+        if (!IsNearZero(input->m_input)) {
             m_player->m_status.Set(PlayerStatus::HasInput);
-            Vector3 vector(input->m_vector);
+            Vector3 vector(input->m_input);
             m_player->m_inputVector += vector;
         }
         command->m_flags |= CharCommand::FLAG_RECEIVED;
@@ -196,7 +196,7 @@ void Executer::OnCommand(CharCommand *command) {
     }
     case 0x18:
         if (m_player->m_motion != 0) {
-            m_player->m_motion->SetLight(static_cast<SetLightCommand *>(command)->field_0x14);
+            m_player->m_motion->SetLight(static_cast<SetLightCommand *>(command)->m_lightNum);
         }
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;

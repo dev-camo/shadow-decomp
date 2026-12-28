@@ -94,7 +94,8 @@ void CameraModeFree::OnSwitchOn(CameraRequest *) {
         PlayerManager::Instance()->GetPlayer(g_player1Id).lock();
 
     if (character) {
-        character->ReceiveCommand(new Player::IgnoreInputCommand(2, 0));
+        character->ReceiveCommand(new Player::IgnoreInputCommand(
+            Player::IgnoreInputCommand::MODE_START, Player::IgnoreInputCommand::KIND_INPUT));
     }
 
     m_view.SetPoints(CameraManager::Instance()->GetView(0));
@@ -105,7 +106,8 @@ void CameraModeFree::OnSwitchOff(CameraRequest *) {
         PlayerManager::Instance()->GetPlayer(g_player1Id).lock();
 
     if (character) {
-        character->ReceiveCommand(new Player::IgnoreInputCommand(3, 0));
+        character->ReceiveCommand(new Player::IgnoreInputCommand(
+            Player::IgnoreInputCommand::MODE_END, Player::IgnoreInputCommand::KIND_INPUT));
     }
 }
 

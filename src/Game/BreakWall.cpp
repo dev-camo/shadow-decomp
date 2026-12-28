@@ -192,7 +192,7 @@ void BreakWall::OnCommand(CharCommand &command) {
         break;
     case 10:
         if (m_state == 2) {
-            m_breaker = static_cast<WallJumpCommand &>(command).field_0x14;
+            m_breaker = static_cast<WallJumpCommand &>(command).m_jumper;
             m_state = 3;
         }
         break;

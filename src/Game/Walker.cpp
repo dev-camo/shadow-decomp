@@ -115,7 +115,7 @@ void Walker::fn_801B634C() {
 void Walker::OnCommand(CharCommand *command) {
     switch (command->m_type) {
     case 1: /* AccelerateInputCommand */
-        field_0xF8 += static_cast<AccelerateInputCommand *>(command)->m_vector;
+        field_0xF8 += static_cast<AccelerateInputCommand *>(command)->m_input;
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case 2: /* SetPositionCommand */ {
@@ -139,37 +139,37 @@ void Walker::OnCommand(CharCommand *command) {
     case 7: /* DamageCommand */ {
         DamageCommand *damage = static_cast<DamageCommand *>(command);
 
-        fn_801AD7DC(damage->field_0x14, &m_position, &damage->field_0x18);
+        fn_801AD7DC(damage->m_damage, &m_position, &damage->m_direction);
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     }
     case 0x15: /* ControlVehicleCommand */
         switch (static_cast<ControlVehicleCommand *>(command)->m_control) {
-        case 1:
+        case ControlVehicleCommand::CONTROL_GET_OFF:
             fn_801B6030(0);
             command->m_flags |= CharCommand::FLAG_RECEIVED;
             break;
-        case 2:
+        case ControlVehicleCommand::CONTROL_JUMP_PRESSED:
             if (m_charaColli->IsOnGround()) {
                 field_0x104.Set(5);
             } else {
                 field_0x104.Set(6);
             }
             break;
-        case 3:
+        case ControlVehicleCommand::CONTROL_JUMP_RELEASED:
             field_0x104.Reset(2);
             field_0x104.Reset(3);
             break;
-        case 4:
+        case ControlVehicleCommand::CONTROL_ACTION_PRESSED:
             field_0x104.Set(4);
             command->m_flags |= CharCommand::FLAG_RECEIVED;
             break;
-        case 6:
+        case ControlVehicleCommand::CONTROL_ATTACK_PRESSED:
             if (m_cannon != 0) {
                 m_cannon->StartFire();
             }
             break;
-        case 7:
+        case ControlVehicleCommand::CONTROL_ATTACK_RELEASED:
             if (m_cannon != 0) {
                 m_cannon->StopFire();
             }

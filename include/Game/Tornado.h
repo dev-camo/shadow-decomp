@@ -100,9 +100,9 @@ class TornadoTowing : public Task {
     /* Turns the character about m_top while the up speed shortens its distance from it; returns
      * true once the remaining distance is no more than a turn step (state 3). */
     bool Circle(boost::shared_ptr<CharInfo> charInfo, float dt);
-    /* Sends IgnoreInputCommand(3, 0) and InvincibleCommand(false), as the destructor does for a
-     * character it lets go, then makes the character ignore input for the "NO_CONTROL sec" time,
-     * places it at m_top and sends it off along the launch angles at the launch speed. */
+    /* Ends the character's invincibility and that it ignores the input, as the destructor does for
+     * a character it lets go. Then makes the character ignore the input for the "NO_CONTROL sec"
+     * time, places it at m_top and sends it off along the launch angles at the launch speed. */
     void Launch(boost::shared_ptr<CharInfo> charInfo);
 
     static const char *s_name;

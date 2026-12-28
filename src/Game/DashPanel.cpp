@@ -96,7 +96,7 @@ static void LaunchChar(boost::shared_ptr<CharInfo> hit, void *arg) {
     /* The launch direction points 3 degrees down from the panel's forward direction. */
     Vector3 velocity = Vector3(0.0f, -0.052335955f, -0.9986295f) * speed;
     velocity = matrix * velocity;
-    hit->ReceiveCommand(new SetVelocityCommand(&velocity, 4));
+    hit->ReceiveCommand(new SetVelocityCommand(velocity, 4));
 
     float factor = s_pushFactors[index];
 
@@ -110,7 +110,7 @@ static void LaunchChar(boost::shared_ptr<CharInfo> hit, void *arg) {
     push = matrix * push;
     push *= factor;
     hit->ReceiveCommand(
-        new Player::ActingAccelerateCommand(&push, context->m_params->noControlTime));
+        new Player::ActingAccelerateCommand(push, context->m_params->noControlTime));
     hit->ReceiveCommand(new Player::PressGroundCommand(4));
 
     fn_80169BB0(boost::weak_ptr<CharInfo>(hit), 1);

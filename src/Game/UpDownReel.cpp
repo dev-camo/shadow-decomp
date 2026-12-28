@@ -357,7 +357,7 @@ void UpDownReel::OnCommand(CharCommand &command) {
             float yaw;
             float pitch;
 
-            GetAngleXY(accelerate->m_vector, &pitch, &yaw);
+            GetAngleXY(accelerate->m_input, &pitch, &yaw);
             yaw -= m_charInfo->m_rotation.y;
             m_handleRotation.y = AdjustAngle(yaw, m_handleRotation.y, s_inputTurnStep);
         }
@@ -381,7 +381,7 @@ void UpDownReel::Launch() {
         velocity = matrix * velocity;
         velocity *= m_params.power;
 
-        rider->ReceiveCommand(new SetVelocityCommand(&velocity, 4));
+        rider->ReceiveCommand(new SetVelocityCommand(velocity, 4));
         rider->ReceiveCommand(new Player::LaunchCommand(0, 4));
     }
 }

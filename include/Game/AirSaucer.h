@@ -150,7 +150,7 @@ class AirSaucer : public TVehicleBase {
     /* 0x104 */ float m_grindWaitTimer;
     /* Counts down during the half-second hop that accompanies a speed boost. */
     /* 0x108 */ float m_grindHopTimer;
-    /* Cleared at the end of each update; AccelerateInputCommand adds its vector. */
+    /* Cleared at the end of each update; AccelerateInputCommand adds its direction. */
     /* 0x10C */ Vector3 m_input;
     /* 0x118 */ Angle3 m_baseRotation;
     /* 0x124 */ Quat m_bodyTilt;

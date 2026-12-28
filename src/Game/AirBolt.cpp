@@ -87,11 +87,11 @@ void AirBolt::OnCommand(CharCommand *command) {
     switch (command->m_type) {
     case 0x15: /* ControlVehicleCommand */
         switch (static_cast<ControlVehicleCommand *>(command)->m_control) {
-        case 6:
+        case ControlVehicleCommand::CONTROL_ATTACK_PRESSED:
             m_weaponFlags.Set(FLAG_FIRE);
             command->m_flags |= CharCommand::FLAG_RECEIVED;
             break;
-        case 7:
+        case ControlVehicleCommand::CONTROL_ATTACK_RELEASED:
             m_weaponFlags.Reset(FLAG_FIRE);
             command->m_flags |= CharCommand::FLAG_RECEIVED;
             break;

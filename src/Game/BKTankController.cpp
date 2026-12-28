@@ -287,7 +287,7 @@ void Controller::OnCommand(CharCommand &command) {
         SwitchCommand *switchCommand = dynamic_cast<SwitchCommand *>(&command);
 
         if (switchCommand != 0 && m_pathControl != 0) {
-            s32 route = switchCommand->m_route;
+            s32 route = switchCommand->m_userData;
 
             if (route >= 0 && route < ROUTE_COUNT) {
                 s_routes[route].switched = s_routes[route].switched == 1 ? 0 : 1;

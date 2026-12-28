@@ -74,10 +74,10 @@ void Approach::Update(float dt) {
         boost::shared_ptr<CharInfo> info = m_player->m_charaColli->GetTouchedCharInfo().lock();
         if (info == targetInfo) {
             switch (m_action) {
-            case 1:
+            case ApproachControlCommand::ACTION_PICKUP_OBJECT:
                 m_player->ReceiveCommand(new PickupObjectCommand(m_target, 2));
                 break;
-            case 2:
+            case ApproachControlCommand::ACTION_TURN_OVER:
                 m_player->ReceiveCommand(new TurnOverCommand(m_target, 2));
                 break;
             }

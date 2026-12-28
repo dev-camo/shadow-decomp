@@ -19,40 +19,53 @@ class WeaponVacuumBase;
  * Game/PlayerCommand.h, those for NPCs in Game/NpcCommand.h.
  *
  * Each class declares the overrides of CharCommand's virtual functions that its original vtable
- * holds, with the address of the override in USA (GUPE8P) in a comment. The overrides, the vtables
- * and the constructors are in Game/CharCommonCommand.cpp, except SetAngleCommand's constructor
- * (0x800B81F8, in Game/PlayerUtility.cpp) and those that are defined in their classes here. The
- * original has one copy of each of those, after the first function in the link that constructs the
- * command, where an inline function's out-of-line copy goes. None is expanded at its uses, because
- * each calls the inline constructor of the base class. The destructors are implicit, except
- * SpringCommand's and AnnounceAttackCommand's.
+ * holds. The overrides, the vtables and the constructors are in Game/CharCommonCommand.cpp, except
+ * SetAngleCommand's constructor (in Game/PlayerUtility.cpp) and those that are defined in their
+ * classes here. The original has one copy of each of those, after the first function in the link
+ * that constructs the command, where an inline function's out-of-line copy goes. None is expanded
+ * at its uses, because each calls the inline constructor of the base class. The destructors are
+ * implicit, except SpringCommand's and AnnounceAttackCommand's. The comment at a function gives its
+ * address in USA (GUPE8P), for a constructor that is defined here the address of the copy.
  *
- * The names of the parameters and members are inferred from the constructors and the receivers. The
- * priority is 4 in most calls (0 and 2 also occur). */
+ * Only the five commands from SetPositionCommand to AccelerateCommand override Execute. A receiver
+ * can use them in another way instead, or only mark them as received: Player::Behavior::Grind, for
+ * example, takes the length of SetVelocityCommand's vector as the speed on the rail.
+ *
+ * The names of the parameters, the members and the enumerations are inferred from what the senders
+ * pass and what the receivers do with it. Objects are passed by address. That the parameters are
+ * const references is inferred: where a sender computes the object, the original builds it into a
+ * temporary after the allocation of the command (AccelerateInputCommand's at 0x8018CEFC and
+ * 0x80294B94, for example).
+ *
+ * Most senders give the priority 4 (CharCommandManager::Priority), as the constructors without that
+ * parameter do. The player's own controls give 1 or 2, WarpCharacter (Game/PlayerUtility.h) 0. */
 
-/* The command with the id 1. Its constructor (0x801DBE84) passes 1 and the priority to the base
- * constructor and copies the vector to 0x14. The vector is taken by const reference (inferred):
- * two of the 14 callers build it into an argument temporary after the allocation (0x8018CEFC and
- * 0x80294B94), as a reference bound to a by-value expression would. The Coaster gadget scales the
- * roll of its ride by the length of the vector and its direction. */
+/* The direction in which a character is to go, for one frame. The controls of players and NPCs send
+ * it, the tasks that CreateAccelerateInput starts (Game/PlayerActingInput.h), and a soldier to the
+ * AirSaucer that it rides. The player's control computes the direction from the stick and the
+ * camera; it is at most 1 long.
+ *
+ * Player::Executer adds the directions of a frame up in PlayerBase::m_inputVector. A player that
+ * drives a vehicle or hangs on a gadget passes the command on to it: this is how vehicles, the
+ * Coaster and the Parachute are steered. */
 class AccelerateInputCommand : public CharCommand {
   public:
-    AccelerateInputCommand(const Vector3 &vector, int priority);
-    virtual std::string GetDescription() const; /* 0x801DBE10 */
-    virtual const char *GetName() const;        /* 0x801DBE04 */
+    AccelerateInputCommand(const Vector3 &input, int priority); /* 0x801DBE84 */
+    virtual std::string GetDescription() const;                 /* 0x801DBE10 */
+    virtual const char *GetName() const;                        /* 0x801DBE04 */
 
-    /* 0x14 */ Vector3 m_vector;
+    /* 0x14 */ Vector3 m_input;
 };
 CHECK_SIZEOF(AccelerateInputCommand, 0x20);
 
-/* Moves the character info to a position. The position is taken by const reference (inferred):
- * Player::Control::Bukuu's Update builds it into an argument temporary after the allocation
- * (Vector3::Sum at 0x8009E4D0 in USA (GUPE8P)), as a reference bound to a by-value expression
- * would. */
+/* Execute puts the receiver at a position. Most senders are gadgets that catch, hold or launch a
+ * character. The controllers of the rail rides (BKTankController, EggBalloonController and
+ * EscapePlaneController) take x as the number of a route and y as the fraction of its length at
+ * which the ride goes on. */
 class SetPositionCommand : public CharCommand {
   public:
     SetPositionCommand(const Vector3 &position, int priority)
-        : CharCommand(2, priority), m_position(position) {}
+        : CharCommand(2, priority), m_position(position) {}   /* 0x8009E51C */
     virtual void Execute(boost::weak_ptr<CharInfo> receiver); /* 0x801DBD84 */
     virtual std::string GetDescription() const;               /* 0x801DBD10 */
     virtual const char *GetName() const;                      /* 0x801DBD04 */
@@ -61,41 +74,37 @@ class SetPositionCommand : public CharCommand {
 };
 CHECK_SIZEOF(SetPositionCommand, 0x20);
 
-/* Sets the rotation of the character info (inferred from the name): the constructor at 0x800B81F8
- * passes 3 as the command id and its last argument to the base constructor, copies the vector to
- * 0x14 and stores order at 0x20. The vector is taken by const reference (inferred): the Spring
- * gadget builds it into an argument temporary after the allocation, from ForwardUpToRotationZXY's
- * result. The DashPanel and DashRing gadgets pass the angles that ForwardUpToRotation returns for
- * ROTATE_ORDER_ZXY and that order, which the Spring gadget passes as well. */
+/* Execute gives the receiver a rotation. order says how the three angles are applied; all senders
+ * give ROTATE_ORDER_ZXY. The angles are converted when the receiver has another order
+ * (CharInfo::m_rotateOrder). */
 class SetAngleCommand : public CharCommand {
   public:
-    SetAngleCommand(const Angle3 &angles, RotateOrder order, int priority);
-    virtual void Execute(boost::weak_ptr<CharInfo> receiver); /* 0x801DBBFC */
-    virtual std::string GetDescription() const;               /* 0x801DBB70 */
-    virtual const char *GetName() const;                      /* 0x801DBB64 */
+    SetAngleCommand(const Angle3 &angles, RotateOrder order, int priority); /* 0x800B81F8 */
+    virtual void Execute(boost::weak_ptr<CharInfo> receiver);               /* 0x801DBBFC */
+    virtual std::string GetDescription() const;                             /* 0x801DBB70 */
+    virtual const char *GetName() const;                                    /* 0x801DBB64 */
 
     /* 0x14 */ Angle3 m_angles;
     /* 0x20 */ RotateOrder m_order;
 };
 CHECK_SIZEOF(SetAngleCommand, 0x24);
 
-/* Clears the velocity of the character info. */
+/* Execute clears the receiver's velocity. Most senders are gadgets that catch or launch a
+ * character. */
 class ClrVelocityCommand : public CharCommand {
   public:
-    ClrVelocityCommand(int priority) : CharCommand(4, priority) {}
-    virtual void Execute(boost::weak_ptr<CharInfo> receiver); /* 0x801DBAE4 */
-    virtual const char *GetName() const;                      /* 0x801DBAD8 */
+    ClrVelocityCommand(int priority) : CharCommand(4, priority) {} /* 0x8009E934 */
+    virtual void Execute(boost::weak_ptr<CharInfo> receiver);      /* 0x801DBAE4 */
+    virtual const char *GetName() const;                           /* 0x801DBAD8 */
 };
 CHECK_SIZEOF(ClrVelocityCommand, 0x14);
 
-/* Sets the velocity of the character info. The constructor is defined in the class: its only copy
- * (0x800DE6B4) is emitted after TornadoTowing::Launch (Tornado.cpp), the first function in the
- * link to construct one, and the gadgets that come later call that copy. It is not expanded at its
- * uses because its body calls the vector's inline copy constructor. */
+/* Execute adds a velocity to the receiver's. Only gadgets that launch a character send it, each
+ * after a ClrVelocityCommand. */
 class SetVelocityCommand : public CharCommand {
   public:
-    SetVelocityCommand(const Vector3 *velocity, int priority)
-        : CharCommand(5, priority), m_velocity(*velocity) {}
+    SetVelocityCommand(const Vector3 &velocity, int priority)
+        : CharCommand(5, priority), m_velocity(velocity) {}   /* 0x800DE6B4 */
     virtual void Execute(boost::weak_ptr<CharInfo> receiver); /* 0x801DBA50 */
     virtual std::string GetDescription() const;               /* 0x801DB9DC */
     virtual const char *GetName() const;                      /* 0x801DB9D0 */
@@ -104,308 +113,286 @@ class SetVelocityCommand : public CharCommand {
 };
 CHECK_SIZEOF(SetVelocityCommand, 0x20);
 
-/* Accelerates the character info (the constructor passes 6 as the command id and copies the vector
- * to 0x14). The constructor is defined in the class: its only copy (0x8006E354) is among the
- * out-of-line copies that follow NpcSonicType::RunWithPlayer, the first of its twelve callers in
- * the link. The ElecFan gadget sends the command to push the character info it blows. The vector is
- * taken by const reference (inferred): where ElecFan scales a vector for it, the original builds
- * the scaled vector into an argument temporary after the allocation, as a reference bound to a
- * by-value expression would. */
+/* Execute adds an acceleration to the receiver's. The fans, the vacuum weapons and the controls of
+ * the NPCs send it. The controllers of the rail rides take x as the new speed of the ride, and
+ * BKTankController takes z as the time that the change lasts. */
 class AccelerateCommand : public CharCommand {
   public:
     AccelerateCommand(const Vector3 &acceleration, int priority)
-        : CharCommand(6, priority), m_acceleration(acceleration) {}
-    virtual void Execute(boost::weak_ptr<CharInfo> receiver); /* 0x801DB948 */
-    virtual std::string GetDescription() const;               /* 0x801DB8D4 */
-    virtual const char *GetName() const;                      /* 0x801DB8C8 */
+        : CharCommand(6, priority), m_acceleration(acceleration) {} /* 0x8006E354 */
+    virtual void Execute(boost::weak_ptr<CharInfo> receiver);       /* 0x801DB948 */
+    virtual std::string GetDescription() const;                     /* 0x801DB8D4 */
+    virtual const char *GetName() const;                            /* 0x801DB8C8 */
 
     /* 0x14 */ Vector3 m_acceleration;
 };
 CHECK_SIZEOF(AccelerateCommand, 0x20);
 
-/* DamageCommand (class name from the RTTI of its vtable at 0x8053D44C, with CharCommand as its only
- * base); its constructors, its overrides and its vtable are defined in Game/CharCommonCommand.cpp.
- * The constructor at 0x801DB864 passes 7 as the command id and the priority to the base
- * constructor, stores the float at 0x14 and copy-constructs g_zeroVector at 0x18. The float arrives
- * in f1, so the bytes do not show where it stands in the parameter list (order inferred). The
- * WEIGHT gadget sends it with 1.0f and 4 to the characters it catches (meanings inferred from that
- * use and the class name). */
+/* Hurts the receiver. Only the vehicles AirSaucer, BirdBase and Walker read m_damage. Players and
+ * NPCs start Player::Behavior::Damage with the direction of the hit; the constructor without one
+ * leaves it zero. A float arrives in a register of its own, so the place of damage among the
+ * parameters is inferred. */
 class DamageCommand : public CharCommand {
   public:
-    DamageCommand(float arg0, int priority);
-    /* The constructor at 0x801DB804 does the same, but copy-constructs vector at 0x18 instead of
-     * the zero vector. The GunLift vehicle sends it with 1.0f, (0, 1, 0) and 4. The order of the
-     * float and the other parameters and the reference spelling are inferred. */
-    DamageCommand(float arg0, const Vector3 &vector, int priority);
-    virtual const char *GetName() const; /* 0x801DB7FC */
+    DamageCommand(float damage, int priority);                           /* 0x801DB864 */
+    DamageCommand(float damage, const Vector3 &direction, int priority); /* 0x801DB804 */
+    virtual const char *GetName() const;                                 /* 0x801DB7FC */
 
-    /* 0x14 */ float field_0x14;
-    /* 0x18 */ Vector3 field_0x18;
+    /* 0x14 */ float m_damage;
+    /* 0x18 */ Vector3 m_direction;
 };
 CHECK_SIZEOF(DamageCommand, 0x24);
 
-/* The command with the id 8. Its constructor only passes 8 and its argument to the base
- * constructor and sets the vtable; the objects are 0x14 bytes. The constructor is defined in the
- * class: its only copy (0x8009EE8C) follows the function of the Player::Controller file that
- * sends it to the player (0x8009EDB0), the first in the link to construct one. The PARK_BALLOON
- * balloons send it, with 4, to their generator's character info when they burst, and the
- * generator counts the commands with this id. */
+/* Kills a player. The player's controller sends it when the player has touched something deadly, a
+ * vehicle to its rider when that happens to the vehicle. A balloon of the shooting game
+ * (PARK_BALLOON) that bursts sends it to its generator, which counts them. */
 class DeadCommand : public CharCommand {
   public:
-    DeadCommand(int priority) : CharCommand(8, priority) {}
-    virtual const char *GetName() const; /* 0x801DB7F4 */
+    DeadCommand(int priority) : CharCommand(8, priority) {} /* 0x8009EE8C */
+    virtual const char *GetName() const;                    /* 0x801DB7F4 */
 };
 CHECK_SIZEOF(DeadCommand, 0x14);
 
-/* SwitchCommand (class name from the RTTI of its vtable at 0x8053D404, with CharCommand as its only
- * base); its overrides and its vtable are defined in Game/CharCommonCommand.cpp. The constructor
- * passes 9 and 4 to the base constructor and stores its argument at 0x14. It is defined in the
- * class: its only copy (0x80257C94) follows SetRailSwitch::OnDamage, its only caller. The RAIL
- * SWITCH gadget allocates one with its "route" parameter and passes it to a character info (a null
- * pointer when the allocation fails); EscapePlaneController::Controller::OnCommand (and the command
- * handlers in BKTankController.cpp and EggBalloonController.cpp) use m_route as an index into their
- * route tables under the conditions given in Game/UnkRailRoute_8054B8E0.h (the member name is
- * inferred from these uses). */
+/* Switches a route of a rail ride over. A rail switch that is hit sends it with its parameter
+ * "route" to the EscapePlaneController; BKTankController and EggBalloonController would do the same
+ * with it. The command's own text calls the number "UserData". */
 class SwitchCommand : public CharCommand {
   public:
-    SwitchCommand(s32 route) : CharCommand(9, 4), m_route(route) {}
-    virtual std::string GetDescription() const; /* 0x801DB780 */
-    virtual const char *GetName() const;        /* 0x801DB7EC */
+    SwitchCommand(s32 userData) : CharCommand(9, 4), m_userData(userData) {} /* 0x80257C94 */
+    virtual std::string GetDescription() const;                              /* 0x801DB780 */
+    virtual const char *GetName() const;                                     /* 0x801DB7EC */
 
-    /* 0x14 */ s32 m_route;
+    /* 0x14 */ s32 m_userData;
 };
 CHECK_SIZEOF(SwitchCommand, 0x18);
 
-/* The command with the id 10. Its constructor (0x801DB71C) passes 10 and 4 to the base constructor,
- * copies a weak pointer to a character info to 0x14 and a vector to 0x1C. The player's wall hang
- * behaviour (0x80091F58) sends it with a weak pointer that fn_800920CC builds from its player's
- * m_self; the BreakWall gadget breaks when it receives it once cracked and keeps that character
- * info. The vector is not read there. */
+/* A player that hangs on the receiver, a wall, jumps off (Player::Behavior::WallHang). This breaks
+ * a BreakWall that is cracked, and the wall keeps the player as the one who broke it. No receiver
+ * reads the position, which is the player's. */
 class WallJumpCommand : public CharCommand {
   public:
-    /* The const references are inferred. */
-    WallJumpCommand(const boost::weak_ptr<CharInfo> &arg0, const Vector3 &arg1);
+    WallJumpCommand(const boost::weak_ptr<CharInfo> &jumper,
+                    const Vector3 &position);   /* 0x801DB71C */
     virtual std::string GetDescription() const; /* 0x801DB6A8 */
     virtual const char *GetName() const;        /* 0x801DB69C */
 
-    /* 0x14 */ boost::weak_ptr<CharInfo> field_0x14;
-    /* 0x1C */ Vector3 field_0x1C;
+    /* 0x14 */ boost::weak_ptr<CharInfo> m_jumper;
+    /* 0x1C */ Vector3 m_position;
 };
 CHECK_SIZEOF(WallJumpCommand, 0x28);
 
-/* RideCommand (class name from RTTI, with CharCommand as its only base). Its constructor
- * (0x801DB638) passes id 11 and 4 to the base constructor, copies rider to 0x14 and
- * copy-constructs the vector at 0x1C. The ELEC_BAR gadget's bars keep the character info at 0x14
- * of the last one they receive as their rider (meanings inferred from that use). Passing rider by
- * const reference is inferred. */
+/* From now on rider stands or hangs on the receiver, or the receiver controls it. The behaviours
+ * LineHang, SomethingHang and ExternalControl send it when they start, and the CharaColliMove of a
+ * player or a vehicle to the object that it comes to stand on. No receiver reads the position,
+ * which is the rider's. */
 class RideCommand : public CharCommand {
   public:
-    /* vector must not be null: the constructor passes it to Vector3's copy constructor
-     * without a check (0x801DB680). */
-    RideCommand(const boost::weak_ptr<CharInfo> &rider, const Vector3 *vector);
-    virtual std::string GetDescription() const; /* 0x801DB5C4 */
-    virtual const char *GetName() const;        /* 0x801DB5BC */
+    RideCommand(const boost::weak_ptr<CharInfo> &rider, const Vector3 &position); /* 0x801DB638 */
+    virtual std::string GetDescription() const;                                   /* 0x801DB5C4 */
+    virtual const char *GetName() const;                                          /* 0x801DB5BC */
 
     /* 0x14 */ boost::weak_ptr<CharInfo> m_rider;
-    /* 0x1C */ Vector3 field_0x1C;
+    /* 0x1C */ Vector3 m_position;
 };
 CHECK_SIZEOF(RideCommand, 0x28);
 
-/* LeaveCommand (class name from RTTI, with CharCommand as its only base): the command with the id
- * 0xC. Its constructor (0x801DB558) passes 0xC and 4 to the base constructor, copies a weak pointer
- * to a character info to 0x14 and a vector to 0x1C. The const references are inferred. */
+/* Ends what a RideCommand started; the same classes send it. No receiver reads what it carries. */
 class LeaveCommand : public CharCommand {
   public:
-    LeaveCommand(const boost::weak_ptr<CharInfo> &arg0, const Vector3 &arg1);
-    virtual std::string GetDescription() const; /* 0x801DB4E4 */
-    virtual const char *GetName() const;        /* 0x801DB4DC */
+    LeaveCommand(const boost::weak_ptr<CharInfo> &rider, const Vector3 &position); /* 0x801DB558 */
+    virtual std::string GetDescription() const;                                    /* 0x801DB4E4 */
+    virtual const char *GetName() const;                                           /* 0x801DB4DC */
 
-    /* 0x14 */ boost::weak_ptr<CharInfo> field_0x14;
-    /* 0x1C */ Vector3 field_0x1C;
+    /* 0x14 */ boost::weak_ptr<CharInfo> m_rider;
+    /* 0x1C */ Vector3 m_position;
 };
 CHECK_SIZEOF(LeaveCommand, 0x28);
 
-/* The command with the id 0xD: its constructors (0x801DB41C and 0x801DB480) pass 0xD and 4 to the
- * base constructor and copy a weak pointer to a character info to 0x14; the first copies its
- * second argument to the weak pointer at 0x1C, the second leaves that one empty. The creators
- * allocate 0x24 bytes. The SET_WEAPON gadget's weapon hands itself to that character info (name
- * inferred: the character that uses the target). */
+/* user uses the receiver: takes the weapon (Arms) or the ring (Ring), enters the warp hole
+ * (SetWarpHole), is shot off (Catapult, Rocket), turns the object over (TurnOverTask) and so on.
+ * Some gadgets send it to the one that made them: a Bomb and a HealingUnit to their BombServer when
+ * they are deleted, a Rocket to its RocketBase when a player boards it.
+ *
+ * Only Player::Behavior::LightDash gives a target and only Ring reads it: it says which ring of the
+ * gadget the player takes. */
 class UseCommand : public CharCommand {
   public:
-    /* The second constructor (0x801DB480; the const reference is inferred). The ROCKET gadget's
-     * rocket sends it to its base's character info with its own character info as user. */
-    UseCommand(const boost::weak_ptr<CharInfo> &user);
-    /* The first constructor (0x801DB41C; the const references are inferred). */
-    UseCommand(const boost::weak_ptr<CharInfo> &user, const boost::weak_ptr<Target> &target);
-    virtual const char *GetName() const; /* 0x801DB414 */
+    UseCommand(const boost::weak_ptr<CharInfo> &user); /* 0x801DB480 */
+    UseCommand(const boost::weak_ptr<CharInfo> &user,
+               const boost::weak_ptr<Target> &target); /* 0x801DB41C */
+    virtual const char *GetName() const;               /* 0x801DB414 */
 
     /* 0x14 */ boost::weak_ptr<CharInfo> m_user;
-    /* The RING gadget locks it with the lock at 0x80057778, whose shared pointers are Target
-     * pointers (it constructs them with Target's shared_ptr constructors), and compares the result
-     * with its rings' targets. */
-    /* 0x1C */ boost::weak_ptr<Target> field_0x1C;
+    /* 0x1C */ boost::weak_ptr<Target> m_target;
 };
 CHECK_SIZEOF(UseCommand, 0x24);
 
-/* ReadyCommand (class name from the RTTI of its vtable at 0x8053D350, with CharCommand as its
- * only base). Its constructor (0x801DB3C0) passes id 0xE and 4 to the base constructor and copies
- * a weak pointer to a character info to 0x14; the objects are 0x1C bytes. The ROCKET gadget's
- * rocket sends it to its base's character info, with its own character info, when its flight
- * ends (a base in its launched state then builds the next rocket; meaning of the name inferred
- * from that use). The const reference is inferred. */
+/* sender is ready for the next step. An object that a player picks up answers with it, a player who
+ * starts to turn an object over sends it to the object, and a rocket that has arrived to its base,
+ * which then makes another one. No receiver reads the sender. */
 class ReadyCommand : public CharCommand {
   public:
-    ReadyCommand(const boost::weak_ptr<CharInfo> &sender);
-    virtual const char *GetName() const; /* 0x801DB3B8 */
+    ReadyCommand(const boost::weak_ptr<CharInfo> &sender); /* 0x801DB3C0 */
+    virtual const char *GetName() const;                   /* 0x801DB3B8 */
 
     /* 0x14 */ boost::weak_ptr<CharInfo> m_sender;
 };
 CHECK_SIZEOF(ReadyCommand, 0x1C);
 
-/* CancelCommand (class name from RTTI, with CharCommand as its only base): the command with the id
- * 0xF. Its constructor (0x801DB364) passes 0xF and 4 to the base constructor and copies a weak
- * pointer to a character info to 0x14. The const reference is inferred. */
+/* sender, a player, breaks off what it does with the receiver. SomethingHang sends it when the
+ * player is hurt or dies (UpDownReel then does not launch the player), TurnOver when it ends before
+ * the object has been turned over. No receiver reads the sender. */
 class CancelCommand : public CharCommand {
   public:
-    CancelCommand(const boost::weak_ptr<CharInfo> &arg0);
-    virtual const char *GetName() const; /* 0x801DB35C */
+    CancelCommand(const boost::weak_ptr<CharInfo> &sender); /* 0x801DB364 */
+    virtual const char *GetName() const;                    /* 0x801DB35C */
 
-    /* 0x14 */ boost::weak_ptr<CharInfo> field_0x14;
+    /* 0x14 */ boost::weak_ptr<CharInfo> m_sender;
 };
 CHECK_SIZEOF(CancelCommand, 0x1C);
 
-/* RecoverCommand (class name from the RTTI of its vtable at 0x8053D308, with CharCommand as its
- * only base). Its constructor (0x801DB2F8) passes 0x10 and 4 to the base constructor, copies a
- * weak pointer to a character info to 0x14 and stores amount at 0x1C; the HEALING_UNIT gadget's
- * blast allocates 0x20 bytes for it. The parameter names and the const reference are inferred. */
+/* Heals the receiver. A healing blast (HealingUnit::HealingBlast) sends it to what it reaches, with
+ * the character that threw the unit or fired the cannon as sender. An enemy gets amount hit points
+ * and gives the sender a score the first time; a Researcher that waits for help counts for the
+ * mission. */
 class RecoverCommand : public CharCommand {
   public:
-    RecoverCommand(const boost::weak_ptr<CharInfo> &sender, float amount);
-    virtual const char *GetName() const; /* 0x801DB2F0 */
+    RecoverCommand(const boost::weak_ptr<CharInfo> &sender, float amount); /* 0x801DB2F8 */
+    virtual const char *GetName() const;                                   /* 0x801DB2F0 */
 
     /* 0x14 */ boost::weak_ptr<CharInfo> m_sender;
     /* 0x1C */ float m_amount;
 };
 CHECK_SIZEOF(RecoverCommand, 0x20);
 
-/* PickupCommand (class name from the RTTI of its vtable at 0x8053D2E4, with CharCommand as its only
- * base): the command with the id 0x11. Its constructor (0x801DB26C) passes 0x11 and 4 to the base
- * constructor, copies a vector to 0x14, stores a float at 0x20, copies a weak pointer to a
- * character info to 0x24 and a second vector to 0x2C. The HEALING_UNIT gadget's unit keeps the
- * weak pointer as the character that picked it up (role inferred). */
+/* picker picks the receiver up. Player::Behavior::PickupObject sends it with a point near the
+ * player, 0.4 seconds and the player's up vector. Only a ThrowBomb uses these three: in that time
+ * it flies to the place that is its own radius above the point. ContainerNormal just stores them;
+ * the other containers, Bomb and HealingUnit read only the picker. Each receiver answers with a
+ * ReadyCommand. The place of duration among the parameters is inferred. */
 class PickupCommand : public CharCommand {
   public:
-    /* The float arrives in f1, so its place among the parameters is inferred, and so are the
-     * const references. */
-    PickupCommand(const boost::weak_ptr<CharInfo> &picker, const Vector3 &arg1, float arg2,
-                  const Vector3 &arg3);
+    PickupCommand(const boost::weak_ptr<CharInfo> &picker, const Vector3 &position, float duration,
+                  const Vector3 &up);    /* 0x801DB26C */
     virtual const char *GetName() const; /* 0x801DB264 */
 
-    /* 0x14 */ Vector3 field_0x14;
-    /* 0x20 */ float field_0x20;
+    /* 0x14 */ Vector3 m_position;
+    /* 0x20 */ float m_duration;
     /* 0x24 */ boost::weak_ptr<CharInfo> m_picker;
-    /* 0x2C */ Vector3 field_0x2C;
+    /* 0x2C */ Vector3 m_up;
 };
 CHECK_SIZEOF(PickupCommand, 0x38);
 
-/* CastCommand (class name from the RTTI of its vtable at 0x8053D2C0, with CharCommand as its only
- * base): the command with the id 0x12. Its constructor (0x801DB200) passes 0x12 and 4 to the base
- * constructor and copies a weak pointer to a character info to 0x14 and a vector to 0x1C. */
+/* caster drops the receiver, which it held (Player::DropHeldObject). The object flies up and falls
+ * in the direction of -up. No receiver reads the caster. */
 class CastCommand : public CharCommand {
   public:
-    /* The const references are inferred. */
-    CastCommand(const boost::weak_ptr<CharInfo> &arg0, const Vector3 &arg1);
-    virtual const char *GetName() const; /* 0x801DB1F8 */
+    CastCommand(const boost::weak_ptr<CharInfo> &caster, const Vector3 &up); /* 0x801DB200 */
+    virtual const char *GetName() const;                                     /* 0x801DB1F8 */
 
-    /* 0x14 */ boost::weak_ptr<CharInfo> field_0x14;
-    /* 0x1C */ Vector3 field_0x1C;
+    /* 0x14 */ boost::weak_ptr<CharInfo> m_caster;
+    /* 0x1C */ Vector3 m_up;
 };
 CHECK_SIZEOF(CastCommand, 0x28);
 
-/* ThrowCommand (class name from the RTTI of its vtable at 0x8053D29C, with CharCommand as its only
- * base): the command with the id 0x13. Its constructor (0x801DB194) passes 0x13 and 4 to the base
- * constructor and copies a weak pointer to a character info to 0x14 and a vector to 0x1C. */
+/* thrower throws the receiver, which it held (ThrowHeldObject). The object flies forward and falls
+ * in the direction of -up. A Bomb and the containers keep the thrower as the one who breaks them.
+ * Not to be confused with Player::ThrowCommand, which makes a player throw what it holds. */
 class ThrowCommand : public CharCommand {
   public:
-    /* The const references are inferred. */
-    ThrowCommand(const boost::weak_ptr<CharInfo> &arg0, const Vector3 &arg1);
-    virtual const char *GetName() const; /* 0x801DB18C */
+    ThrowCommand(const boost::weak_ptr<CharInfo> &thrower, const Vector3 &up); /* 0x801DB194 */
+    virtual const char *GetName() const;                                       /* 0x801DB18C */
 
-    /* 0x14 */ boost::weak_ptr<CharInfo> field_0x14;
-    /* 0x1C */ Vector3 field_0x1C;
+    /* 0x14 */ boost::weak_ptr<CharInfo> m_thrower;
+    /* 0x1C */ Vector3 m_up;
 };
 CHECK_SIZEOF(ThrowCommand, 0x28);
 
-/* VacuumCommand (class name from RTTI, with CharCommand as its only base): the command with the id
- * 0x14. Its constructor (0x801DB0D8) passes 0x14 and 4 to the base constructor, copies its first
- * two arguments to the weak pointers at 0x14 and 0x1C, default-constructs the weak pointer at 0x24
- * and stores ammo at 0x2C; the creators allocate 0x30 bytes. The other constructor (0x801DB004,
- * which the player's MagnetEffect calls at 0x80340984) also copies a weak pointer to 0x14, but
- * leaves the weak pointer at 0x1C empty, copies a weak pointer to a character info to 0x24 and
- * stores 1 at 0x2C. The ITEM_BOX gadget and VacuumObject's constructor (0x80238424), which reads
- * the members at 0x1C, 0x24 and 0x2C, take it; the RING gadget locks the weak pointer at 0x14 and
- * collects the first of its rings with bit 1 set whose target equals the locked pointer. */
+/* A vacuum weapon (VacuumPod or VacuumEgg) or the magnet barrier of a player (MagnetEffect) sucks
+ * the receiver in. The receiver makes a VacuumObject from the command, which copies m_weapon,
+ * m_charInfo and m_ammo and flies to the weapon or the player. */
 class VacuumCommand : public CharCommand {
   public:
-    /* The constructor at 0x801DB0D8 (the const references are inferred). */
     VacuumCommand(const boost::weak_ptr<Target> &target,
-                  const boost::weak_ptr<Weapon::WeaponVacuumBase> &weapon, s32 ammo);
-    /* The constructor at 0x801DB004 (the const references are inferred). */
-    VacuumCommand(const boost::weak_ptr<Target> &target, const boost::weak_ptr<CharInfo> &charInfo);
-    virtual const char *GetName() const; /* 0x801DAFFC */
+                  const boost::weak_ptr<Weapon::WeaponVacuumBase> &weapon,
+                  s32 ammo); /* 0x801DB0D8 */
+    /* For the magnet barrier; m_ammo is 1. */
+    VacuumCommand(const boost::weak_ptr<Target> &target,
+                  const boost::weak_ptr<CharInfo> &charInfo); /* 0x801DB004 */
+    virtual const char *GetName() const;                      /* 0x801DAFFC */
     /* Returns the one that vacuums: the weapon's owner while the weapon exists, otherwise
      * m_charInfo while it does, otherwise an empty pointer (0x801DADFC). A member function in the
      * North American Xbox release too (0x51980 takes the command in ecx). Name inferred, as that of
      * VacuumObject's function. */
     boost::weak_ptr<CharInfo> GetOwner() const;
 
-    /* Copied with 0x8005FDB4, which copies UseCommand's field_0x1C. Holds a Target: it is locked
-     * with the lock at 0x80057778 (see UseCommand::field_0x1C). Name inferred: the target being
-     * vacuumed. */
+    /* The target that the weapon or the barrier has found. Ring compares it with the targets of its
+     * rings. */
     /* 0x14 */ boost::weak_ptr<Target> m_target;
-    /* The vacuum weapon that sent the command (name inferred). The type: the lock copy at
-     * 0x801DAEE0 hands its result to the copy constructor and destructor at 0x801AA958 and
-     * 0x801AA998, which are shared_ptr<Weapon::WeaponVacuumBase>'s: the functions at 0x801AA8EC and
-     * 0x801AA9E8 copy and destroy with them the result of the dynamic_pointer_cast at 0x801ABD08,
-     * whose target type record (0x805E8398) is Weapon::WeaponVacuumBase's. */
+    /* The vacuum weapon that sent the command. The type: the lock copy at 0x801DAEE0 hands its
+     * result to the copy constructor and destructor at 0x801AA958 and 0x801AA998, which are
+     * shared_ptr<Weapon::WeaponVacuumBase>'s: the functions at 0x801AA8EC and 0x801AA9E8 copy and
+     * destroy with them the result of the dynamic_pointer_cast at 0x801ABD08, whose target type
+     * record (0x805E8398) is Weapon::WeaponVacuumBase's. */
     /* 0x1C */ boost::weak_ptr<Weapon::WeaponVacuumBase> m_weapon;
-    /* The player whose magnet barrier sent the command (name inferred). */
+    /* The player whose magnet barrier sent the command. */
     /* 0x24 */ boost::weak_ptr<CharInfo> m_charInfo;
-    /* The ammunition that the object costs the weapon: 1, or 0 when it is unlimited (name
-     * inferred). */
+    /* The ammunition that the object costs the weapon: 1, or 0 when it is unlimited. */
     /* 0x2C */ s32 m_ammo;
 };
 CHECK_SIZEOF(VacuumCommand, 0x30);
 
-/* ControlVehicleCommand (class name from the RTTI of its vtable at 0x8053D254, with CharCommand as
- * its only base); its constructor, its overrides and its vtable are defined in
- * Game/CharCommonCommand.cpp. The constructor (0x801DADB4) passes 0x15 as the command id and its
- * second argument to the base constructor and stores its first argument at 0x14. The GunLift
- * vehicle's command handler switches on that word and acts on the values 1, 2, 3, 4, 6 and 7. */
+/* A button for the vehicle that a player drives. Player::Control::UserInput sends it to the player,
+ * whose behaviour DriveVehicle passes it on to the vehicle. The attack button only becomes a
+ * command while the player has the ability UseVehicleWeapon. */
 class ControlVehicleCommand : public CharCommand {
   public:
-    ControlVehicleCommand(int control, int priority);
-    virtual std::string GetDescription() const; /* 0x801DAD4C */
-    virtual const char *GetName() const;        /* 0x801DAD40 */
+    /* An enumeration in the original too: the value is a word in the GameCube releases (USA
+     * (GUPE8P) 0x801DAD54) and a single byte in the PS2 release (SLUS-21261, 0x2C5E34), as the
+     * enumerations of the two compilers are. */
+    enum Control {
+        CONTROL_GET_OFF = 1, /* the player gets off; nothing sends it */
+        CONTROL_JUMP_PRESSED = 2,
+        CONTROL_JUMP_RELEASED = 3,
+        CONTROL_ACTION_PRESSED = 4,
+        CONTROL_ACTION_RELEASED = 5, /* no vehicle handles it */
+        CONTROL_ATTACK_PRESSED = 6,
+        CONTROL_ATTACK_RELEASED = 7
+    };
 
-    /* 0x14 */ int m_control;
+    ControlVehicleCommand(Control control, int priority); /* 0x801DADB4 */
+    virtual std::string GetDescription() const;           /* 0x801DAD4C */
+    virtual const char *GetName() const;                  /* 0x801DAD40 */
+
+    /* 0x14 */ Control m_control;
 };
 CHECK_SIZEOF(ControlVehicleCommand, 0x18);
 
-/* AnnounceAttackCommand (class name from RTTI, with CharCommand as its only base): the command
- * with the id 0x16. Its constructor (0x801DACE4) passes 0x16 and its last argument to the base
- * constructor, copies a weak pointer to a character info to 0x14 and stores a word at 0x1C. Its
- * description prints the word and the name of that character info (" %4d from %s"), so the
- * member name is inferred from that format. The const reference is inferred. */
+/* sender attacks the receiver, or aims at it. Boss Sonic answers a homing attack with a counter
+ * attack and dodges a shot, and a Shadow Android jumps at the sender of a homing attack. Devil Doom
+ * opens the wing on its target's side, whatever the kind is, unless the target is in front of it or
+ * behind it. */
 class AnnounceAttackCommand : public CharCommand {
   public:
-    AnnounceAttackCommand(const boost::weak_ptr<CharInfo> &sender, int arg1, int priority);
+    /* An enumeration in the original too: the value is a word in the GameCube releases (USA
+     * (GUPE8P) 0x801DAC1C) and a single byte in the PS2 release (SLUS-21261, 0x2C5A7C), as the
+     * enumerations of the two compilers are. */
+    enum Kind {
+        KIND_HOMING_ATTACK = 0, /* a player starts a homing attack */
+        KIND_LOCKON_START = 1,  /* a lock-on mark appears; without a sender */
+        KIND_LOCKON_END = 2,    /* the mark goes; without a sender */
+        KIND_HOMING_BULLET = 3, /* a homing bullet has been fired */
+        KIND_GUN = 4            /* a player fires a gun */
+    };
+
+    AnnounceAttackCommand(const boost::weak_ptr<CharInfo> &sender, Kind kind,
+                          int priority); /* 0x801DACE4 */
     virtual ~AnnounceAttackCommand();
     virtual std::string GetDescription() const; /* 0x801DABAC */
     virtual const char *GetName() const;        /* 0x801DABA0 */
 
     /* 0x14 */ boost::weak_ptr<CharInfo> m_sender;
-    /* 0x1C */ int field_0x1C;
+    /* 0x1C */ Kind m_kind;
 };
 CHECK_SIZEOF(AnnounceAttackCommand, 0x20);
 
@@ -428,79 +415,64 @@ class SetTransparentCommand : public CharCommand {
 };
 CHECK_SIZEOF(SetTransparentCommand, 0x20);
 
-/* SetLightCommand (class name from the RTTI of its vtable at 0x8053D1E8, with CharCommand as its
- * only base); its constructor, its overrides and its vtable are defined in
- * Game/CharCommonCommand.cpp. The constructor (0x801DAA60) passes 0x18 and 4 to the base
- * constructor and stores its argument at 0x14; the destructor (0x801DC064) frees 0x18 bytes.
- * Player::Executer's command handler passes that word to SetLight of the player's motion task. The
- * argument type is inferred. */
+/* Gives a character another light. LightColliMasterTask sends it when the light that the LIGHT_COLI
+ * gadgets around the character choose, or its default light outside them, is not the present one.
+ * Player::Executer passes the number to PlayerMotion::SetLight. */
 class SetLightCommand : public CharCommand {
   public:
-    SetLightCommand(int arg0);
+    SetLightCommand(int lightNum);       /* 0x801DAA60 */
     virtual const char *GetName() const; /* 0x801DAA54 */
 
-    /* 0x14 */ int field_0x14;
+    /* 0x14 */ int m_lightNum;
 };
 CHECK_SIZEOF(SetLightCommand, 0x18);
 
-/* GenerateCommand (class name from RTTI, with CharCommand as its only base): the command with the
- * id 0x19. Its constructor (0x801DA9E4) passes 0x19 and 4 to the base constructor, copies a vector
- * to 0x14 and the three floats of a rotation to 0x20. The reference types are inferred. The
- * rotation is taken by non-const reference: the constructor loads each of its floats only after
- * storing the previous one (USA (GUPE8P) 0x801DAA24-0x801DAA3C), and this compiler orders the loads
- * after the stores only when the source of the copy is not const (with a const reference it loads
- * the second float before the first store). The only known caller (0x8027C984) passes two locals
- * that it has just filled in. */
+/* A SetGenerator has made the receiver, a set object. The position and the rotation are those of
+ * the object's set data; no receiver reads them. An enemy then waits half a second, invisible.
+ *
+ * The rotation is taken by non-const reference: the constructor loads each of its floats only after
+ * storing the previous one (0x801DAA24-0x801DAA3C), and this compiler orders the loads after the
+ * stores only when the source of the copy is not const (with a const reference it loads the second
+ * float before the first store). SetGenerator passes two locals that it has just filled in. */
 class GenerateCommand : public CharCommand {
   public:
-    GenerateCommand(const Vector3 &arg0, Angle3 &arg1);
-    virtual const char *GetName() const; /* 0x801DA9D8 */
+    GenerateCommand(const Vector3 &position, Angle3 &rotation); /* 0x801DA9E4 */
+    virtual const char *GetName() const;                        /* 0x801DA9D8 */
 
-    /* 0x14 */ Vector3 field_0x14;
-    /* 0x20 */ Angle3 field_0x20;
+    /* 0x14 */ Vector3 m_position;
+    /* 0x20 */ Angle3 m_rotation;
 };
 CHECK_SIZEOF(GenerateCommand, 0x2C);
 
-/* BindCommand (class name from the RTTI of its vtable at 0x8053D1A0, with CharCommand as its only
- * base); its constructor, its overrides and its vtable are defined in Game/CharCommonCommand.cpp.
- * The constructor (0x801DA984) passes id 0x1A and 4 to the base constructor and copies a weak
- * pointer to a character info to 0x14; the CAGE gadget allocates 0x1C bytes and passes its own
- * character info. The const reference and the member name are inferred. */
+/* sender, a cage (CAGE or CAPTURE_CAGE), holds the receiver from now on. An ItemBox, a Spring and a
+ * SpringPanel then cannot be targeted, a CityBombBig cannot be damaged, and an enemy that has just
+ * been made waits. No receiver reads the sender. */
 class BindCommand : public CharCommand {
   public:
-    BindCommand(const boost::weak_ptr<CharInfo> &sender);
-    virtual const char *GetName() const; /* 0x801DA97C */
+    BindCommand(const boost::weak_ptr<CharInfo> &sender); /* 0x801DA984 */
+    virtual const char *GetName() const;                  /* 0x801DA97C */
 
     /* 0x14 */ boost::weak_ptr<CharInfo> m_sender;
 };
 CHECK_SIZEOF(BindCommand, 0x1C);
 
-/* ReleaseCommand (class name from the RTTI of its vtable at 0x8053D17C, with CharCommand as its
- * only base); its constructor, its overrides and its vtable are defined in
- * Game/CharCommonCommand.cpp. The constructor (0x801DA928) passes id 0x1B and 4 to the base
- * constructor and copies a weak pointer to a character info to 0x14; the CAGE gadget allocates 0x1C
- * bytes and passes its own character info. The const reference and the member name are inferred. */
+/* sender, a cage, lets the receiver go again (see BindCommand). No receiver reads the sender. */
 class ReleaseCommand : public CharCommand {
   public:
-    ReleaseCommand(const boost::weak_ptr<CharInfo> &sender);
-    virtual const char *GetName() const; /* 0x801DA920 */
+    ReleaseCommand(const boost::weak_ptr<CharInfo> &sender); /* 0x801DA928 */
+    virtual const char *GetName() const;                     /* 0x801DA920 */
 
     /* 0x14 */ boost::weak_ptr<CharInfo> m_sender;
 };
 CHECK_SIZEOF(ReleaseCommand, 0x1C);
 
-/* ScoreCommand (class name from the RTTI of its vtable at 0x8053D158, with CharCommand as its only
- * base); its constructor, its overrides and its vtable are defined in Game/CharCommonCommand.cpp.
- * The constructor (0x801DA8B4) passes 28 (0x1C) and 4 to the base constructor and stores its five
- * arguments at 0x14 to 0x24 in order. AddScore (Game/ScoreData.h) sends it with the numbers of a
- * row of common/ScoreData.bin, and Player::Executer adds them to the player's three scores and two
- * gauges; the names of the members are inferred from that. The TurnOver gadget's command handler
- * passes a copy of each ScoreCommand it receives to the character info of the user it recorded from
- * a UseCommand (while that user is recorded and still exists). The argument types are inferred from
- * those 32-bit copies. */
+/* Adds to the scores of a player and to the two gauges. AddScore (Game/ScoreData.h) sends it with
+ * the numbers of a row of common/ScoreData.bin. TurnOver::TurnOverTask passes the one that it gets
+ * on to the player who turns it over. */
 class ScoreCommand : public CharCommand {
   public:
-    ScoreCommand(int darkScore, int normalScore, int heroScore, int darkGauge, int heroGauge);
+    ScoreCommand(int darkScore, int normalScore, int heroScore, int darkGauge,
+                 int heroGauge);         /* 0x801DA8B4 */
     virtual const char *GetName() const; /* 0x801DA8AC */
 
     /* 0x14 */ int m_darkScore;
@@ -511,12 +483,11 @@ class ScoreCommand : public CharCommand {
 };
 CHECK_SIZEOF(ScoreCommand, 0x28);
 
-/* The command with the id 0x1D. Its constructor (0x801DA868) takes no arguments and passes 0x1D and
- * 4 to the base constructor. The LongSpring and Spring gadgets send it first to a character they
- * launch. */
+/* The first command that LongSpring and Spring send to a character that they launch. Nothing
+ * handles it. */
 class SpringCommand : public CharCommand {
   public:
-    SpringCommand();
+    SpringCommand(); /* 0x801DA868 */
     virtual ~SpringCommand();
     virtual const char *GetName() const; /* 0x801DA804 */
 };

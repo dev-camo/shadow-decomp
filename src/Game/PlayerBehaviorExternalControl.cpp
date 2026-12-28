@@ -44,7 +44,7 @@ void ExternalControl::Initialize(Type::Id, const InitializeArgs &args) {
     }
     if ((m_controlFlags & CONTROL_HAS_CONTROLLER) != 0 && !m_controller.expired()) {
         boost::shared_ptr<CharInfo> controller(m_controller.lock());
-        controller->ReceiveCommand(new RideCommand(m_player->m_self, &m_player->m_position));
+        controller->ReceiveCommand(new RideCommand(m_player->m_self, m_player->m_position));
     }
 }
 
