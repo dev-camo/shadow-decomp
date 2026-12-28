@@ -23,16 +23,20 @@ namespace HintController {
 
 /* HintController::HintController (class name from RTTI, with Task and Gadget as its bases; the
  * gadget's descriptor is "HINT CONTROLLER"): requests the messages of the stage's hint file in
- * turn. In state 0 it takes the next entry: one with message id -1 moves it to state 2, any other
- * starts the entry's delay in state 1. In state 1 it counts the delay down by dt; when the
- * remaining time is 0 or less (not when it is NaN) it requests the entry's message through
- * MessageManager::EntryMessage and returns to state 0. When the branch is negative it passes the
- * type of the selected mission as the branch (MissionManager::m_selected, 0-2; for any other value
- * it makes no request but still returns to state 0). State 2 finishes the gadget
- * (Gadget::Deactivate and Finish). Member names and the names of the non-virtual methods are
- * inferred. */
+ * turn. In STATE_NEXT it takes the next entry: one with message id -1 moves it to STATE_FINISH,
+ * any other starts the entry's delay in STATE_WAIT. In STATE_WAIT it counts the delay down by dt;
+ * when the remaining time is 0 or less (not when it is NaN) it requests the entry's message
+ * through MessageManager::EntryMessage and returns to STATE_NEXT. When the branch is negative it
+ * passes the type of the selected mission as the branch (MissionManager::m_selected, 0-2; for any
+ * other value it makes no request but still returns to STATE_NEXT). STATE_FINISH finishes the
+ * gadget (Gadget::Deactivate and Finish). Member names and the names of the non-virtual methods
+ * are inferred. */
 class HintController : public Gadget {
   public:
+    /* Controller states (names inferred from ReadOwner and UpdateBody; four-byte enumeration in
+     * the GameCube builds, single-byte enumeration in the PS2 release (SLUS-21261) at 0x5E5134,
+     * 0x5E5190, 0x5E5204, 0x5E5268, and 0x5E528C). */
+    enum State { STATE_NEXT = 0, STATE_WAIT = 1, STATE_FINISH = 2 };
     HintController(Task *parent, SetAdapter *owner);
     virtual ~HintController();
     virtual void UpdateBody(float dt);
@@ -48,14 +52,14 @@ class HintController : public Gadget {
     /* Creates the gadget under the Gadget root. */
     static void Create(SetAdapter *owner);
 
-    /* Copies the owner's position and rotation into the character info, then sets the state,
-     * the timer, the entry and the entry index to 0 (name inferred). */
+    /* Copies the owner's position and rotation into the character info, then sets m_state to
+     * STATE_NEXT and clears the timer, entry pointer, and entry index (name inferred). */
     void ReadOwner(SetAdapter *owner);
 
     static const char *s_name;
 
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
-    /* 0x38 */ int m_state;
+    /* 0x38 */ State m_state;
     /* The index of the next entry. */
     /* 0x3C */ int m_index;
     /* 0x40 */ const UnkHintEntry_802F2F5C *m_entry;
