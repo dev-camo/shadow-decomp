@@ -28,7 +28,7 @@
 #include <cmath>
 
 using PJSCamera::CameraModeGeneral;
-using PJSCamera::UnkGeneralState_801C4594;
+using PJSCamera::GeneralImpl;
 using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::Camera::CameraManager;
 using SonicteamUSA::System::Camera::CameraMode;
@@ -42,287 +42,309 @@ using SonicteamUSA::System::Camera::ViewAngles;
 using SonicteamUSA::System::Collision::CollisionResult;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
-/* The file's parameters (names inferred where given). */
+/* No function reads the first one. */
 static const float s_unk805EF880 = MetersToUnits(0.2f);
-/* The defaults of the five values that the state's first members point to when the parameter block
- * has CameraModeParam::FLAG_USE_DEFAULT_PARAM. */
-static const float s_default0 = MetersToUnits(0.7f);
-static const float s_default1 = MetersToUnits(3.5f);
-static const float s_default2 = MetersToUnits(6.0f);
-static const float s_default3 = MetersToUnits(2.0f);
-static const float s_default4 = MetersToUnits(0.0f);
-static const Vector2 s_unk805EF898(0.3f, 0.4f);
-static const Vector2 s_unk805EF8A0(0.5f, 0.5f);
-static const float s_unk805EF8A8 = MetersToUnits(0.0f);
-static const float s_unk805EF8AC = MetersToUnits(25.0f);
-static const float s_unk805EF8B0 = MetersToUnits(0.25f);
-static const float s_unk805EF8B4 = MetersToUnits(14.0f);
-static const float s_unk805EF8B8 = MetersToUnits(0.25f);
-static const float s_unk805EF8BC = MetersToUnits(12.0f);
-static const float s_unk805EF8C0 = MetersToUnits(5.0f);
-static const float s_unk805EF8C4 = MetersToUnits(10.0f);
-static const float s_unk805EF8C8 = MetersToUnits(7.5f);
-static const float s_unk805EF8CC = MetersToUnits(25.0f);
-static const float s_unk805EF8D0 = MetersToUnits(11.5f);
-static const float s_unk805EF8D4 = MetersToUnits(5.0f);
-static const float s_unk805EF8D8 = MetersToUnits(10.0f);
-static const float s_unk805EF8DC = MetersToUnits(10.0f);
-static const float s_unk805EF8E0 = MetersToUnits(5.0f);
-static const float s_unk805EF8E4 = MetersToUnits(50.0f);
-static const float s_unk805EF8E8 = MetersToUnits(0.25f);
 
-extern "C" {
+/* The defaults of the five parameters, for CameraModeParam::FLAG_USE_DEFAULT_PARAM. (The names of
+ * all constants are inferred.) */
+static const float s_defaultCenterHeight = MetersToUnits(0.7f);
+static const float s_defaultMinDistance = MetersToUnits(3.5f);
+static const float s_defaultMaxDistance = MetersToUnits(6.0f);
+static const float s_defaultMaxHeight = MetersToUnits(2.0f);
+static const float s_defaultMinHeight = MetersToUnits(0.0f);
 
-/* Splits the vector from center to point into its part along axis and the rest (behaviour from
- * its body; names inferred). *across gets the length of the rest. *along gets the dot product of
- * the part along axis with axis: a signed projection, negative when point lies behind center, and
- * the signed distance along axis only when axis has unit length, which the callers assume. */
-void fn_801C4B18(float *across, float *along, const Vector3 *point, const Vector3 *center,
-                 const Vector3 *axis) {
-    Vector3 perpendicular;
-    Vector3 parallel;
+/* The greatest m_screenRange, and by how much it can change in a second. It is this large up to the
+ * first of the two speeds, and 0 from the second one on. */
+static const Vector2 s_maxScreenRange(0.3f, 0.4f);
+static const Vector2 s_screenRangeSpeed(0.5f, 0.5f);
+static const float s_fullScreenRangeSpeed = MetersToUnits(0.0f);
+static const float s_noScreenRangeSpeed = MetersToUnits(25.0f);
 
-    SplitVector(&parallel, &perpendicular, *point - *center, *axis);
-    *across = perpendicular.Length();
-    *along = Dot(parallel, *axis);
+/* Limits for the eye when it follows the target and when the sub stick moves it. */
+static const float s_minFollowDistance = MetersToUnits(0.25f);
+static const float s_maxFollowDistance = MetersToUnits(14.0f);
+static const float s_minStickDistance = MetersToUnits(0.25f);
+static const float s_maxStickDistance = MetersToUnits(12.0f);
+static const float s_maxStickHeight = MetersToUnits(5.0f);
+static const float s_maxFollowHeight = MetersToUnits(10.0f);
+
+/* While the target runs faster than the first speed, the eye returns to the greatest distance and
+ * height of the parameters. From the second speed on it does so with the last two speeds. */
+static const float s_minReturnRunSpeed = MetersToUnits(7.5f);
+static const float s_maxReturnRunSpeed = MetersToUnits(25.0f);
+static const float s_distanceReturnSpeed = MetersToUnits(11.5f);
+static const float s_heightReturnSpeed = MetersToUnits(5.0f);
+
+/* How fast the sub stick changes the distance, how fast the height may change with it, and how fast
+ * the height changes when the change of the distance is too small to count. */
+static const float s_stickDistanceSpeed = MetersToUnits(10.0f);
+static const float s_maxStickHeightSpeed = MetersToUnits(10.0f);
+static const float s_stickHeightSpeed = MetersToUnits(5.0f);
+
+/* The mode takes over the present view without an adjuster only from a target slower than this. */
+static const float s_maxTakeOverSpeed = MetersToUnits(50.0f);
+
+/* The eye keeps this distance from obstacles. */
+static const float s_eyeRadius = MetersToUnits(0.25f);
+
+/* Only this file calls the functions up to IsOnScreen. Their names are inferred, and so is that
+ * they are static: the North American Xbox release passes the arguments of five of them in
+ * registers of the compiler's choice (0x15B800, 0x15B850, 0x15B900, 0x15B9F0 and 0x15C4F0), which
+ * it only does for functions that no other file calls. */
+
+/* Measures the place of point as seen from center, along the ground and along up, which must be a
+ * unit vector. Below center *height is negative. */
+static void GetDistanceAndHeight(float *distance, float *height, const Vector3 &point,
+                                 const Vector3 &center, const Vector3 &up) {
+    Vector3 horizontal;
+    Vector3 vertical;
+
+    SplitVector(&vertical, &horizontal, point - center, up);
+    *distance = horizontal.Length();
+    *height = Dot(vertical, up);
 }
 
-/* As fn_801C4B18 (the same signed projection into *along, for a unit axis), but also stores the
- * perpendicular part in *perpendicular. */
-void fn_801C4AA4(float *across, float *along, Vector3 *perpendicular, const Vector3 *point,
-                 const Vector3 *center, const Vector3 *axis) {
-    Vector3 parallel;
+/* The same, and *horizontal gets the part of the way along the ground. */
+static void GetDistanceAndHeight(float *distance, float *height, Vector3 *horizontal,
+                                 const Vector3 &point, const Vector3 &center, const Vector3 &up) {
+    Vector3 vertical;
 
-    SplitVector(&parallel, perpendicular, *point - *center, *axis);
-    *across = perpendicular->Length();
-    *along = Dot(parallel, *axis);
+    SplitVector(&vertical, horizontal, point - center, up);
+    *distance = horizontal->Length();
+    *height = Dot(vertical, up);
 }
 
-/* Moves *point by across away from the line through center along axis (the direction from *point
- * to that line, normalised and scaled by -across) and by along along axis. */
-void fn_801C49E8(Vector3 *point, const Vector3 *center, const Vector3 *axis, float across,
-                 float along) {
-    Vector3 offset = *center - *point;
-    Vector3 perpendicular;
+/* Moves *point by distance away from center along the ground, and by height along up. */
+static void MoveByDistanceAndHeight(Vector3 *point, const Vector3 &center, const Vector3 &up,
+                                    float distance, float height) {
+    Vector3 offset = center - *point;
+    Vector3 horizontal;
 
-    SplitVector(NULL, &perpendicular, offset, *axis);
-    perpendicular.Normalize();
-    perpendicular *= -across;
-    offset = perpendicular + *axis * along;
+    SplitVector(NULL, &horizontal, offset, up);
+    horizontal.Normalize();
+    horizontal *= -distance;
+    offset = horizontal + up * height;
     *point += offset;
 }
 
-/* Keeps *point within s_unk805EF8B4 sideways and s_unk805EF8C4 along axis of center. */
-void fn_801C4928(Vector3 *point, const Vector3 *center, const Vector3 *axis) {
-    float across;
-    float along;
-    Vector3 perpendicular;
+/* Moves *point nearer when it is further than s_maxFollowDistance from center along the ground, and
+ * down when it is more than s_maxFollowHeight above center. Nothing limits a point below center. */
+static void LimitDistanceAndHeight(Vector3 *point, const Vector3 &center, const Vector3 &up) {
+    float distance;
+    float height;
+    Vector3 horizontal;
 
-    fn_801C4AA4(&across, &along, &perpendicular, point, center, axis);
-    across = Min(across, s_unk805EF8B4);
-    along = Min(along, s_unk805EF8C4);
-    perpendicular.Normalize();
-    perpendicular *= across;
-    perpendicular += *axis * along;
-    *point = *center + perpendicular;
+    GetDistanceAndHeight(&distance, &height, &horizontal, *point, center, up);
+    distance = Min(distance, s_maxFollowDistance);
+    height = Min(height, s_maxFollowHeight);
+    horizontal.Normalize();
+    horizontal *= distance;
+    horizontal += up * height;
+    *point = center + horizontal;
 }
 
-/* Sets *result to the normalised cross product of axis and direction. */
-void fn_801C48D8(Vector3 *result, const Vector3 *direction, const Vector3 *axis) {
-    *result = Cross(*axis, *direction);
-    result->Normalize();
+/* The axis around which the eye turns away from an occluder with the given normal. eyeOffset is the
+ * way from the target to the eye. */
+static void GetAvoidAxis(Vector3 *axis, const Vector3 &eyeOffset, const Vector3 &normal) {
+    *axis = Cross(normal, eyeOffset);
+    axis->Normalize();
 }
 
-float fn_801C47F4(float delta, float value, float low, float high, float speed) {
-    float ratio;
+/* Returns change as a share of the way from value to the end of its range: to low when direction is
+ * negative, otherwise to high. When there is no change or no way left, it returns 0. */
+static float GetShareOfRemainingWay(float change, float value, float low, float high,
+                                    float direction) {
+    float share;
 
-    if (!IsZero(delta)) {
-        if (speed < 0.0f) {
-            float range = value - low;
+    if (!IsZero(change)) {
+        if (direction < 0.0f) {
+            float remaining = value - low;
 
-            if (!IsZero(range)) {
-                ratio = delta / range;
+            if (!IsZero(remaining)) {
+                share = change / remaining;
             } else {
-                ratio = 0.0f;
+                share = 0.0f;
             }
         } else {
-            float range = high - value;
+            float remaining = high - value;
 
-            if (!IsZero(range)) {
-                ratio = delta / range;
+            if (!IsZero(remaining)) {
+                share = change / remaining;
             } else {
-                ratio = 0.0f;
+                share = 0.0f;
             }
         }
     } else {
-        ratio = 0.0f;
+        share = 0.0f;
     }
-    return ratio;
+    return share;
 }
 
-/* Whether position, projected for view and a screen (ProjectPosition), lies beyond the camera's
- * near plane and within limit in x and y by magnitude (behaviour from its body). The screen type
- * may be ScreenType::None. */
-bool fn_801C4758(const CameraView *view, const Vector3 *position, const Vector2 *limit,
-                 int screenType) {
-    Vector3 projected(ProjectPosition(*view, *position, screenType));
+/* Whether view shows position, and within range of the middle of the screen. */
+static bool IsOnScreen(const CameraView &view, const Vector3 &position, const Vector2 &range,
+                       int screenType) {
+    Vector3 projected(ProjectPosition(view, position, screenType));
 
     RwCamera *camera = CameraScreenManager::Instance()->m_camera;
 
-    if (-projected.z > camera->nearPlane && std::fabs(projected.x) < limit->x &&
-        std::fabs(projected.y) < limit->y) {
+    if (-projected.z > camera->nearPlane && std::fabs(projected.x) < range.x &&
+        std::fabs(projected.y) < range.y) {
         return true;
     }
     return false;
 }
 
-} // extern "C"
-
-UnkGeneralState_801C4594::UnkGeneralState_801C4594(const CameraModeParam *params,
-                                                   CameraModeGeneral *mode, int index)
-    : field_0x0((params->m_modeFlag & CameraModeParam::FLAG_USE_DEFAULT_PARAM)
-                    ? &s_default0
-                    : &params->m_float[0]),
-      field_0x4((params->m_modeFlag & CameraModeParam::FLAG_USE_DEFAULT_PARAM)
-                    ? &s_default1
-                    : &params->m_float[1]),
-      field_0x8((params->m_modeFlag & CameraModeParam::FLAG_USE_DEFAULT_PARAM)
-                    ? &s_default2
-                    : &params->m_float[2]),
-      field_0xC((params->m_modeFlag & CameraModeParam::FLAG_USE_DEFAULT_PARAM)
-                    ? &s_default3
-                    : &params->m_float[3]),
-      field_0x10((params->m_modeFlag & CameraModeParam::FLAG_USE_DEFAULT_PARAM)
-                     ? &s_default4
-                     : &params->m_float[4]),
-      field_0x14(index), field_0x18(NULL), field_0x70(mode), field_0xDC(0), field_0xE0(0),
-      field_0xE4(0), field_0xE8(g_zeroVector), field_0xF4(0.0f), field_0xF8(0.0f),
-      field_0xFC(*field_0x10), field_0x100(0.0f, 1.0f, 0.0f), field_0x10C(0.0f), field_0x110(0.0f),
-      field_0x114(0.0f), field_0x118(s_unk805EF898), field_0x120(s_unk805EF898),
-      field_0x128(g_zeroVector2), field_0x130(0.0f), field_0x134(0.0f), field_0x138(g_zeroVector2),
-      field_0x140(g_zeroVector), field_0x14C(0.0f) {
-    field_0x18 =
-        static_cast<PJSCameraTargetInfo *>(CameraManager::Instance()->GetTargetInfo(field_0x14));
+GeneralImpl::GeneralImpl(const CameraModeParam *params, CameraModeGeneral *mode, int unitIndex)
+    : m_centerHeight((params->m_modeFlag & CameraModeParam::FLAG_USE_DEFAULT_PARAM)
+                         ? &s_defaultCenterHeight
+                         : &params->m_float[0]),
+      m_minDistance((params->m_modeFlag & CameraModeParam::FLAG_USE_DEFAULT_PARAM)
+                        ? &s_defaultMinDistance
+                        : &params->m_float[1]),
+      m_maxDistance((params->m_modeFlag & CameraModeParam::FLAG_USE_DEFAULT_PARAM)
+                        ? &s_defaultMaxDistance
+                        : &params->m_float[2]),
+      m_maxHeight((params->m_modeFlag & CameraModeParam::FLAG_USE_DEFAULT_PARAM)
+                      ? &s_defaultMaxHeight
+                      : &params->m_float[3]),
+      m_minHeight((params->m_modeFlag & CameraModeParam::FLAG_USE_DEFAULT_PARAM)
+                      ? &s_defaultMinHeight
+                      : &params->m_float[4]),
+      m_unitIndex(unitIndex), m_target(NULL), m_mode(mode), m_flags(0), m_updateFlags(0),
+      m_lastUpdateFlags(0), m_center(g_zeroVector), m_distance(0.0f), m_height(0.0f),
+      m_currentMinHeight(*m_minHeight), m_avoidAxis(0.0f, 1.0f, 0.0f), m_avoidSpeed(0.0f),
+      m_blockedTime(0.0f), m_hiddenTime(0.0f), m_wantedScreenRange(s_maxScreenRange),
+      m_screenRange(s_maxScreenRange), m_screenPosition(g_zeroVector2), m_subStickY(0.0f),
+      m_subStickX(0.0f), m_stickShare(g_zeroVector2), m_parallelDirection(g_zeroVector),
+      m_parallelDistance(0.0f) {
+    m_target =
+        static_cast<PJSCameraTargetInfo *>(CameraManager::Instance()->GetTargetInfo(m_unitIndex));
 }
 
-void UnkGeneralState_801C4594::fn_801C4344(CameraRequest *request) {
-    field_0x1C = *field_0x18;
-    fn_801C4070();
-    field_0x114 = 0.0f;
-    field_0x110 = 0.0f;
-    fn_801C4304();
-    field_0x120 = field_0x118 = s_unk805EF898;
-    field_0xDC.Clear();
-    field_0xE0.Clear();
-    fn_801C40EC();
-    field_0xE0.Set(0);
-    if (!(request->m_flags & CameraRequest::FLAG_RESET_START) || !fn_801C33CC()) {
-        const CameraView &view = CameraManager::Instance()->GetView(field_0x14);
+/* The camera unit's view stays as it is if the sub stick could have brought the eye there, seen
+ * from above. If it also fits in every other respect, the mode starts without an adjuster. */
+void GeneralImpl::OnSwitchOn(CameraRequest *request) {
+    m_lastTarget = *m_target;
+    UpdateUp();
+    m_hiddenTime = 0.0f;
+    m_blockedTime = 0.0f;
+    ClearParallelMove();
+    m_screenRange = m_wantedScreenRange = s_maxScreenRange;
+    m_flags.Clear();
+    m_updateFlags.Clear();
+    UpdateCenter();
+    m_updateFlags.Set(UPDATE_FLAG_RESET);
+    if (!(request->m_flags & CameraRequest::FLAG_RESET_START) || !PlaceEyeBehind()) {
+        const CameraView &view = CameraManager::Instance()->GetView(m_unitIndex);
 
-        field_0x74.SetPoints(view.m_eye, view.m_look);
-        fn_801C4B18(&field_0xF4, &field_0xF8, &field_0x74.m_eye, &field_0xE8,
-                    &field_0x18->m_worldUp);
-        if (field_0xF4 < *field_0x4) {
-            float ratio = (field_0xF4 - s_unk805EF8B0) / (*field_0x4 - s_unk805EF8B0);
+        m_view.SetPoints(view.m_eye, view.m_look);
+        GetDistanceAndHeight(&m_distance, &m_height, m_view.m_eye, m_center, m_target->m_worldUp);
+        if (m_distance < *m_minDistance) {
+            float ratio =
+                (m_distance - s_minFollowDistance) / (*m_minDistance - s_minFollowDistance);
 
-            field_0xFC = ratio * *field_0x10;
+            m_currentMinHeight = ratio * *m_minHeight;
         } else {
-            field_0xFC = *field_0x10;
+            m_currentMinHeight = *m_minHeight;
         }
-        if (field_0xF4 > s_unk805EF8BC || field_0xF4 < s_unk805EF8B8) {
-            Vector3 direction(field_0x74.m_eye - field_0xE8);
+        if (m_distance > s_maxStickDistance || m_distance < s_minStickDistance) {
+            Vector3 direction(m_view.m_eye - m_center);
 
-            fn_801C3534(direction, field_0xE8, s_unk805EF8B0);
-        } else if (field_0xF8 > field_0xFC && field_0xF8 < s_unk805EF8C4 &&
-                   field_0x18->m_velocity.Length() < s_unk805EF8E4 &&
-                   IsNearEqual(field_0x74.m_roll, view.m_roll) &&
-                   IsNearEqual(field_0x74.m_up, view.m_up) &&
-                   fn_801C4758(&field_0x74, &field_0xE8, &field_0x120,
-                               CameraScreenManager::Instance()->GetUserScreenType(field_0x14))) {
+            PlaceEye(direction, m_center, s_minFollowDistance);
+        } else if (m_height > m_currentMinHeight && m_height < s_maxFollowHeight &&
+                   m_target->m_velocity.Length() < s_maxTakeOverSpeed &&
+                   IsNearEqual(m_view.m_roll, view.m_roll) && IsNearEqual(m_view.m_up, view.m_up) &&
+                   IsOnScreen(m_view, m_center, m_screenRange,
+                              CameraScreenManager::Instance()->GetUserScreenType(m_unitIndex))) {
             request->ChangeAdjust(PJSCamera::Adjust::None, 0);
         }
     }
 }
 
-void UnkGeneralState_801C4594::fn_801C4304() {
-    field_0x140 = g_zeroVector;
-    field_0x14C = 0.0f;
+void GeneralImpl::ClearParallelMove() {
+    m_parallelDirection = g_zeroVector;
+    m_parallelDistance = 0.0f;
 }
 
-void UnkGeneralState_801C4594::fn_801C424C() {
-    field_0x130 = field_0x18->m_subStick.y;
-    field_0x134 = field_0x18->m_subStick.x;
-    if (field_0xE0.Test(6)) {
-        field_0xDC.Set(2);
-        fn_801C4304();
-    } else if (field_0xDC.Test(2) && !field_0xE0.Test(5)) {
-        field_0xE0.Set(7);
-        field_0xDC.Reset(2);
-        field_0x114 = 0.0f;
-        field_0x110 = 0.0f;
+void GeneralImpl::UpdateInput() {
+    m_subStickY = m_target->m_subStick.y;
+    m_subStickX = m_target->m_subStick.x;
+    if (m_updateFlags.Test(UPDATE_FLAG_PARALLEL_MOVE_BEGAN)) {
+        m_flags.Set(FLAG_PARALLEL_MOVE);
+        ClearParallelMove();
+    } else if (m_flags.Test(FLAG_PARALLEL_MOVE) && !m_updateFlags.Test(UPDATE_FLAG_PARALLEL_MOVE)) {
+        m_updateFlags.Set(UPDATE_FLAG_PARALLEL_MOVE_ENDED);
+        m_flags.Reset(FLAG_PARALLEL_MOVE);
+        m_hiddenTime = 0.0f;
+        m_blockedTime = 0.0f;
     }
 }
 
-void UnkGeneralState_801C4594::fn_801C4150() {
-    field_0x1C = *field_0x18;
-    field_0xE4 = field_0xE0;
-    field_0xE0.Clear();
+void GeneralImpl::EndUpdate() {
+    m_lastTarget = *m_target;
+    m_lastUpdateFlags = m_updateFlags;
+    m_updateFlags.Clear();
 }
 
-void UnkGeneralState_801C4594::fn_801C40EC() {
-    Vector3 offset(field_0x18->m_worldUp);
+void GeneralImpl::UpdateCenter() {
+    Vector3 offset(m_target->m_worldUp);
 
-    offset *= *field_0x0;
-    field_0xE8 = field_0x18->m_cameraTargetPos + offset;
+    offset *= *m_centerHeight;
+    m_center = m_target->m_cameraTargetPos + offset;
 }
 
-void UnkGeneralState_801C4594::fn_801C409C() {
-    if (!IsNearEqual(field_0x18->m_worldUp, field_0x1C.m_worldUp)) {
-        fn_801C4070();
-        fn_801C33CC();
+void GeneralImpl::CheckWorldUp() {
+    if (!IsNearEqual(m_target->m_worldUp, m_lastTarget.m_worldUp)) {
+        UpdateUp();
+        PlaceEyeBehind();
     }
 }
 
-void UnkGeneralState_801C4594::fn_801C4070() {
-    field_0x74.SetUp(field_0x18->m_worldUp);
+void GeneralImpl::UpdateUp() {
+    m_view.SetUp(m_target->m_worldUp);
 }
 
-void UnkGeneralState_801C4594::fn_801C3F44(float dt) {
-    fn_801C409C();
+void GeneralImpl::FollowTarget(float dt) {
+    CheckWorldUp();
 
-    const CameraView *view = &field_0x70->m_view;
+    const CameraView &view = m_mode->m_view;
     Vector3 eye;
 
-    fn_801C3AFC(&eye, view, view->GetDirection(), dt);
-    if (!field_0xE0.Test(0)) {
-        Vector3 from(eye);
+    GetFollowEye(&eye, view, view.GetDirection(), dt);
+    if (!m_updateFlags.Test(UPDATE_FLAG_RESET)) {
+        Vector3 wantedEye(eye);
 
-        if (Collision::SlideAlongObstacles(field_0x70->m_view.m_eye, from, &eye, s_unk805EF8E8)) {
-            field_0xE0.Set(2);
+        if (Collision::SlideAlongObstacles(m_mode->m_view.m_eye, wantedEye, &eye, s_eyeRadius)) {
+            m_updateFlags.Set(UPDATE_FLAG_BLOCKED);
         }
     }
 
-    Vector3 offset(eye - field_0x70->m_view.m_eye);
-    Vector3 toCenter(field_0xE8 - eye);
+    Vector3 offset(eye - m_mode->m_view.m_eye);
+    Vector3 toCenter(m_center - eye);
 
-    field_0x74.Move(offset);
-    field_0x74.SetDistance(toCenter.Length());
-    fn_801C4B18(&field_0xF4, &field_0xF8, &field_0x74.m_eye, &field_0xE8, &field_0x18->m_worldUp);
-    field_0xA8 = field_0x74;
+    m_view.Move(offset);
+    m_view.SetDistance(toCenter.Length());
+    GetDistanceAndHeight(&m_distance, &m_height, m_view.m_eye, m_center, m_target->m_worldUp);
+    m_viewBeforeStick = m_view;
 }
 
-void UnkGeneralState_801C4594::fn_801C3AFC(Vector3 *result, const CameraView *view,
-                                           const Vector3 &direction, float dt) {
-    *result = view->m_eye;
+/* A target that runs towards the camera pushes the eye along: not at all while its direction is
+ * less than 125 degrees off the direction of view, fully from 165 degrees on. Then the eye is kept
+ * within the limits of the parameters. If it has been beyond one of them, its present place is the
+ * limit, but not beyond s_minFollowDistance, s_maxFollowDistance and s_maxFollowHeight. While the
+ * target runs fast on the ground, the eye goes to *m_maxDistance and *m_maxHeight. */
+void GeneralImpl::GetFollowEye(Vector3 *result, const CameraView &view, const Vector3 &direction,
+                               float dt) {
+    *result = view.m_eye;
 
-    Vector3 motion(field_0x18->m_velocity * dt);
+    Vector3 motion(m_target->m_velocity * dt);
 
     if (!IsNearZero(motion)) {
         Vector3 flatMotion;
         Vector3 flatDirection;
 
-        SplitVector(NULL, &flatMotion, motion, field_0x18->m_worldUp);
-        SplitVector(NULL, &flatDirection, direction, field_0x18->m_worldUp);
+        SplitVector(NULL, &flatMotion, motion, m_target->m_worldUp);
+        SplitVector(NULL, &flatDirection, direction, m_target->m_worldUp);
 
         float angle = AngleBetween(&flatMotion, &flatDirection);
 
@@ -334,86 +356,87 @@ void UnkGeneralState_801C4594::fn_801C3AFC(Vector3 *result, const CameraView *vi
         }
     }
 
-    float across;
-    float along;
-    Vector3 perpendicular;
+    float distance;
+    float height;
+    Vector3 horizontal;
 
-    fn_801C4AA4(&across, &along, &perpendicular, result, &field_0xE8, &field_0x18->m_worldUp);
+    GetDistanceAndHeight(&distance, &height, &horizontal, *result, m_center, m_target->m_worldUp);
 
-    float maxAcross;
+    float maxDistance;
 
-    if (field_0xF4 > s_unk805EF8B4) {
-        maxAcross = s_unk805EF8B4;
-    } else if (field_0xF4 > *field_0x8) {
-        maxAcross = field_0xF4;
+    if (m_distance > s_maxFollowDistance) {
+        maxDistance = s_maxFollowDistance;
+    } else if (m_distance > *m_maxDistance) {
+        maxDistance = m_distance;
     } else {
-        maxAcross = *field_0x8;
+        maxDistance = *m_maxDistance;
     }
 
-    float minAcross;
+    float minDistance;
 
-    if (field_0xF4 < s_unk805EF8B0) {
-        minAcross = s_unk805EF8B0;
-    } else if (field_0xF4 < *field_0x4) {
-        minAcross = field_0xF4;
+    if (m_distance < s_minFollowDistance) {
+        minDistance = s_minFollowDistance;
+    } else if (m_distance < *m_minDistance) {
+        minDistance = m_distance;
     } else {
-        minAcross = *field_0x4;
+        minDistance = *m_minDistance;
     }
 
-    if (across > maxAcross) {
-        across = maxAcross;
-    } else if (across < minAcross) {
-        across = minAcross;
+    if (distance > maxDistance) {
+        distance = maxDistance;
+    } else if (distance < minDistance) {
+        distance = minDistance;
     }
 
-    float maxAlong;
+    float maxHeight;
 
-    if (field_0xF8 > s_unk805EF8C4) {
-        maxAlong = s_unk805EF8C4;
-    } else if (field_0xF8 > *field_0xC) {
-        maxAlong = field_0xF8;
+    if (m_height > s_maxFollowHeight) {
+        maxHeight = s_maxFollowHeight;
+    } else if (m_height > *m_maxHeight) {
+        maxHeight = m_height;
     } else {
-        maxAlong = *field_0xC;
+        maxHeight = *m_maxHeight;
     }
 
-    if (across < *field_0x4) {
-        float ratio = (across - s_unk805EF8B0) / (*field_0x4 - s_unk805EF8B0);
+    if (distance < *m_minDistance) {
+        float ratio = (distance - s_minFollowDistance) / (*m_minDistance - s_minFollowDistance);
 
-        field_0xFC = ratio * *field_0x10;
+        m_currentMinHeight = ratio * *m_minHeight;
     } else {
-        field_0xFC = *field_0x10;
+        m_currentMinHeight = *m_minHeight;
     }
 
-    if (along > maxAlong) {
-        along = maxAlong;
-    } else if (along < field_0xFC) {
-        along = field_0xFC;
+    if (height > maxHeight) {
+        height = maxHeight;
+    } else if (height < m_currentMinHeight) {
+        height = m_currentMinHeight;
     }
 
-    float speed = field_0x18->m_velocity.Length();
+    float speed = m_target->m_velocity.Length();
 
-    if (speed > s_unk805EF8C8 && field_0x18->m_playerStatus.Test(Player::PlayerStatus::OnGround)) {
-        float weight = (speed - s_unk805EF8C8) / (s_unk805EF8CC - s_unk805EF8C8);
+    if (speed > s_minReturnRunSpeed &&
+        m_target->m_playerStatus.Test(Player::PlayerStatus::OnGround)) {
+        float weight = (speed - s_minReturnRunSpeed) / (s_maxReturnRunSpeed - s_minReturnRunSpeed);
 
         weight = Min(weight, 1.0f);
-        if (across > *field_0x8) {
-            float excess = across - *field_0x8;
-            float step = dt * (s_unk805EF8D0 * weight);
+        if (distance > *m_maxDistance) {
+            float excess = distance - *m_maxDistance;
+            float step = dt * (s_distanceReturnSpeed * weight);
 
             excess -= step;
             excess = Max(excess, 0.0f);
-            across = excess + *field_0x8;
-        } else if (across < *field_0x8) {
-            float shortfall = *field_0x8 - across;
-            float step = dt * (s_unk805EF8D0 * weight);
+            distance = excess + *m_maxDistance;
+        } else if (distance < *m_maxDistance) {
+            float shortfall = *m_maxDistance - distance;
+            float step = dt * (s_distanceReturnSpeed * weight);
 
             shortfall -= step;
             shortfall = Max(shortfall, 0.0f);
-            across = *field_0x8 - shortfall;
+            distance = *m_maxDistance - shortfall;
         }
 
-        float step = dt * (s_unk805EF8D4 * weight);
-        float offset = along - *field_0xC;
+        float step = dt * (s_heightReturnSpeed * weight);
+        float offset = height - *m_maxHeight;
 
         if (offset > 0.0f) {
             offset -= step;
@@ -422,137 +445,144 @@ void UnkGeneralState_801C4594::fn_801C3AFC(Vector3 *result, const CameraView *vi
             offset += step;
             offset = Min(offset, 0.0f);
         }
-        along = offset + *field_0xC;
+        height = offset + *m_maxHeight;
     }
 
-    perpendicular.Normalize();
-    perpendicular *= across;
-    perpendicular += field_0x18->m_worldUp * along;
-    *result = field_0xE8 + perpendicular;
+    horizontal.Normalize();
+    horizontal *= distance;
+    horizontal += m_target->m_worldUp * height;
+    *result = m_center + horizontal;
 }
 
-void UnkGeneralState_801C4594::fn_801C3994(float dt) {
-    if (field_0xE0.Test(1)) {
-        Vector3 eye(field_0x74.m_eye);
+/* An eye that would stand exactly on one of the limits counts as beyond it. */
+void GeneralImpl::MoveByStick(float dt) {
+    if (m_updateFlags.Test(UPDATE_FLAG_SUB_STICK)) {
+        Vector3 eye(m_view.m_eye);
 
-        fn_801C36FC(&eye, dt);
+        MoveEyeByStick(&eye, dt);
 
-        Vector3 from(eye);
+        Vector3 wantedEye(eye);
 
-        Collision::SlideAlongObstacles(field_0x74.m_eye, from, &eye, s_unk805EF8E8);
+        Collision::SlideAlongObstacles(m_view.m_eye, wantedEye, &eye, s_eyeRadius);
 
-        float across;
-        float along;
+        float distance;
+        float height;
 
-        fn_801C4B18(&across, &along, &eye, &field_0xE8, &field_0x18->m_worldUp);
-        if (s_unk805EF8B8 < across && across < s_unk805EF8BC && field_0xFC < along &&
-            along < s_unk805EF8C0) {
-            float alongDelta = along - field_0xF8;
+        GetDistanceAndHeight(&distance, &height, eye, m_center, m_target->m_worldUp);
+        if (s_minStickDistance < distance && distance < s_maxStickDistance &&
+            m_currentMinHeight < height && height < s_maxStickHeight) {
+            float heightChange = height - m_height;
 
-            field_0x138.x = fn_801C47F4(across - field_0xF4, field_0xF4, s_unk805EF8B8,
-                                        s_unk805EF8BC, field_0x130);
-            field_0x138.y =
-                fn_801C47F4(alongDelta, field_0xF8, field_0xFC, s_unk805EF8C0, field_0x130);
-            field_0x74.SetEye(eye);
-            fn_801C4B18(&field_0xF4, &field_0xF8, &field_0x74.m_eye, &field_0xE8,
-                        &field_0x18->m_worldUp);
+            m_stickShare.x =
+                GetShareOfRemainingWay(distance - m_distance, m_distance, s_minStickDistance,
+                                       s_maxStickDistance, m_subStickY);
+            m_stickShare.y = GetShareOfRemainingWay(heightChange, m_height, m_currentMinHeight,
+                                                    s_maxStickHeight, m_subStickY);
+            m_view.SetEye(eye);
+            GetDistanceAndHeight(&m_distance, &m_height, m_view.m_eye, m_center,
+                                 m_target->m_worldUp);
             return;
         }
-        field_0xE0.Set(4);
+        m_updateFlags.Set(UPDATE_FLAG_STICK_REFUSED);
     }
-    field_0x138 = g_zeroVector2;
+    m_stickShare = g_zeroVector2;
 }
 
-void UnkGeneralState_801C4594::fn_801C36FC(Vector3 *eye, float dt) {
-    if (!IsZero(field_0x130)) {
+/* Up and down change the distance, and the height by the same share of the way to its limit, but
+ * not faster than s_maxStickHeightSpeed. Neither changes unless both results are strictly inside
+ * their limits. Left and right turn the eye by up to 150 degrees per second. */
+void GeneralImpl::MoveEyeByStick(Vector3 *eye, float dt) {
+    if (!IsZero(m_subStickY)) {
         /* Nothing reads this copy; the original makes it all the same. */
         Vector3 original(*eye);
-        float alongDelta;
-        float across = dt * (field_0x130 * s_unk805EF8D8) + field_0xF4;
+        float heightChange;
+        float distance = dt * (m_subStickY * s_stickDistanceSpeed) + m_distance;
 
-        across = Clamp(across, s_unk805EF8B8, s_unk805EF8BC);
+        distance = Clamp(distance, s_minStickDistance, s_maxStickDistance);
 
-        float acrossDelta = across - field_0xF4;
+        float distanceChange = distance - m_distance;
 
-        field_0x138.x =
-            fn_801C47F4(acrossDelta, field_0xF4, s_unk805EF8B8, s_unk805EF8BC, field_0x130);
+        m_stickShare.x = GetShareOfRemainingWay(distanceChange, m_distance, s_minStickDistance,
+                                                s_maxStickDistance, m_subStickY);
 
-        if (!IsZero(field_0x138.x)) {
-            if (field_0x138.x < 0.0f) {
-                alongDelta = field_0x138.x * (field_0xF8 - field_0xFC);
+        if (!IsZero(m_stickShare.x)) {
+            if (m_stickShare.x < 0.0f) {
+                heightChange = m_stickShare.x * (m_height - m_currentMinHeight);
             } else {
-                alongDelta = field_0x138.x * (s_unk805EF8C0 - field_0xF8);
+                heightChange = m_stickShare.x * (s_maxStickHeight - m_height);
             }
-            alongDelta = Clamp(alongDelta, -s_unk805EF8DC * dt, s_unk805EF8DC * dt);
+            heightChange =
+                Clamp(heightChange, -s_maxStickHeightSpeed * dt, s_maxStickHeightSpeed * dt);
         } else {
-            alongDelta = dt * (field_0x130 * s_unk805EF8E0);
+            heightChange = dt * (m_subStickY * s_stickHeightSpeed);
         }
 
-        float along = alongDelta + field_0xF8;
+        float height = heightChange + m_height;
 
-        along = Clamp(along, field_0xFC, s_unk805EF8C0);
-        alongDelta = along - field_0xF8;
-        field_0x138.y = fn_801C47F4(alongDelta, field_0xF8, field_0xFC, s_unk805EF8C0, field_0x130);
-        if (s_unk805EF8B8 < across && across < s_unk805EF8BC && field_0xFC < along &&
-            along < s_unk805EF8C0) {
-            fn_801C49E8(eye, &field_0xE8, &field_0x18->m_worldUp, acrossDelta, alongDelta);
+        height = Clamp(height, m_currentMinHeight, s_maxStickHeight);
+        heightChange = height - m_height;
+        m_stickShare.y = GetShareOfRemainingWay(heightChange, m_height, m_currentMinHeight,
+                                                s_maxStickHeight, m_subStickY);
+        if (s_minStickDistance < distance && distance < s_maxStickDistance &&
+            m_currentMinHeight < height && height < s_maxStickHeight) {
+            MoveByDistanceAndHeight(eye, m_center, m_target->m_worldUp, distanceChange,
+                                    heightChange);
         } else {
-            field_0x138.Clear();
+            m_stickShare.Clear();
         }
     }
-    if (!IsZero(field_0x134)) {
-        Vector3 offset(*eye - field_0xE8);
+    if (!IsZero(m_subStickX)) {
+        Vector3 offset(*eye - m_center);
 
-        float angle = DegreesToRadians(dt * (150.0f * field_0x134));
-        Matrix34 rotation(AxisAngleToMatrix(field_0x18->m_worldUp, angle));
+        float angle = DegreesToRadians(dt * (150.0f * m_subStickX));
+        Matrix34 rotation(AxisAngleToMatrix(m_target->m_worldUp, angle));
 
         offset = rotation * offset;
-        *eye = offset + field_0xE8;
+        *eye = offset + m_center;
     }
 }
 
-bool UnkGeneralState_801C4594::fn_801C3534(const Vector3 &direction, const Vector3 &center,
-                                           float limit) {
-    Vector3 flat(direction);
+bool GeneralImpl::PlaceEye(const Vector3 &direction, const Vector3 &center, float minDistance) {
+    Vector3 offset(direction);
 
-    SplitVector(NULL, &flat, flat, field_0x18->m_worldUp);
-    flat.Normalize();
-    flat *= *field_0x8;
-    flat += field_0x18->m_worldUp * *field_0xC;
+    SplitVector(NULL, &offset, offset, m_target->m_worldUp);
+    offset.Normalize();
+    offset *= *m_maxDistance;
+    offset += m_target->m_worldUp * *m_maxHeight;
 
-    Vector3 eye(center + flat);
-    UnkSphere_80021C04 sphere(&center, s_unk805EF8E8);
-    Vector3 motion(flat);
+    Vector3 eye(center + offset);
+    UnkSphere_80021C04 sphere(&center, s_eyeRadius);
+    /* The query shortens motion to the part of the way that is free. */
+    Vector3 motion(offset);
     boost::shared_ptr<CollisionResultList> list(ProbeWorldSingleton::Instance()->fn_80021934(
         &sphere, &motion, 3, CULLING_GROUP_CAMERA, 0, Collision::IsObstacle, 0, 0));
 
     if (list.get() != NULL) {
-        /* An iterator over the results is built from the first node but not used: start is the
-         * whole motion from the centre. */
+        /* The original makes this iterator, too, and does not use it. */
         UnkProbeIterator_80027374 iterator(list->Begin());
 
         eye = center + motion;
 
-        float across;
-        float along;
+        float distance;
+        float height;
 
-        fn_801C4B18(&across, &along, &eye, &center, &field_0x18->m_worldUp);
-        if (across < limit) {
+        GetDistanceAndHeight(&distance, &height, eye, center, m_target->m_worldUp);
+        if (distance < minDistance) {
             return false;
         }
     }
-    field_0x74.SetEye(eye);
-    field_0x74.SetLook(center);
-    field_0xE0.Set(0);
-    field_0xE0.Set(3);
+    m_view.SetEye(eye);
+    m_view.SetLook(center);
+    m_updateFlags.Set(UPDATE_FLAG_RESET);
+    m_updateFlags.Set(UPDATE_FLAG_PLACED);
     return true;
 }
 
-bool UnkGeneralState_801C4594::fn_801C33CC() {
-    Vector3 back(field_0x18->m_forward);
-    Vector3 reversed(back * -1.0f);
+bool GeneralImpl::PlaceEyeBehind() {
+    Vector3 forward(m_target->m_forward);
+    Vector3 backward(forward * -1.0f);
 
-    if (fn_801C3534(reversed, field_0xE8, s_unk805EF8B0)) {
+    if (PlaceEye(backward, m_center, s_minFollowDistance)) {
         return true;
     }
 
@@ -561,275 +591,290 @@ bool UnkGeneralState_801C4594::fn_801C33CC() {
     for (float angle = step; angle < g_pi; angle += step) {
         for (int i = 0; i < 2; i++) {
             float sign = i == 0 ? 1.0f : -1.0f;
-            Matrix34 rotation(AxisAngleToMatrix(field_0x18->m_worldUp, angle * sign));
-            Vector3 rotated(rotation * reversed);
+            Matrix34 rotation(AxisAngleToMatrix(m_target->m_worldUp, angle * sign));
+            Vector3 direction(rotation * backward);
 
-            if (fn_801C3534(rotated, field_0xE8, s_unk805EF8B0)) {
+            if (PlaceEye(direction, m_center, s_minFollowDistance)) {
                 return true;
             }
         }
     }
-    return fn_801C3534(back, field_0xE8, s_unk805EF8B0);
+    return PlaceEye(forward, m_center, s_minFollowDistance);
 }
 
-void UnkGeneralState_801C4594::fn_801C3314(float dt) {
-    Vector3 eye(field_0x74.m_eye);
+void GeneralImpl::StopAvoiding() {
+    m_avoidSpeed = 0.0f;
+    m_avoidAxis.Clear();
+    m_flags.Reset(FLAG_AVOIDING);
+}
 
-    fn_801C2DC8(dt);
-    if (Collision::IsPathBlocked(eye, field_0x74.m_eye, s_unk805EF8E8)) {
-        Vector3 direction(field_0x74.m_eye - field_0xE8);
+/* When the turn would take the eye through an obstacle, the eye goes to a free place in the same
+ * direction from m_center instead, however near that is. */
+void GeneralImpl::AvoidObstacles(float dt) {
+    Vector3 eye(m_view.m_eye);
 
-        fn_801C3534(direction, field_0xE8, 0.0f);
-        field_0x10C = 0.0f;
-        field_0x100.Clear();
-        field_0xDC.Reset(0);
+    TurnAwayFromOccluder(dt);
+    if (Collision::IsPathBlocked(eye, m_view.m_eye, s_eyeRadius)) {
+        Vector3 direction(m_view.m_eye - m_center);
+
+        PlaceEye(direction, m_center, 0.0f);
+        StopAvoiding();
     }
 }
 
-void UnkGeneralState_801C4594::fn_801C2DC8(float dt) {
-    CameraView *view = &field_0x74;
-    PJSCamera::PJSCameraTargetInfo *target = field_0x18;
-    Vector3 offset(view->m_eye - target->m_cameraTargetPos);
-    Line segment(view->m_eye, target->m_cameraTargetPos);
+/* The eye turns away from the face of the occluder that hides the target. While something hides the
+ * target, each second makes the turn faster by 900 degrees per second, up to 240 degrees per
+ * second; when nothing does any more, it slows down by 540 degrees per second in each second.
+ *
+ * While the player uses the sub stick, the eye goes nearer to the target instead, in front of what
+ * is in the way. It also does so when the target is hidden again and the new axis is more than 105
+ * degrees off the present one; without a free place there, it goes behind the target.
+ *
+ * The turn does not take the eye higher as long as it is below *m_maxHeight. */
+void GeneralImpl::TurnAwayFromOccluder(float dt) {
+    CameraView *view = &m_view;
+    PJSCamera::PJSCameraTargetInfo *target = m_target;
+    Vector3 eyeOffset(view->m_eye - target->m_cameraTargetPos);
+    Line line(view->m_eye, target->m_cameraTargetPos);
     boost::shared_ptr<CollisionResultList> list(ProbeWorldSingleton::Instance()->fn_80021FE4(
-        &segment, 1, CULLING_GROUP_CAMERA, Collision::IsOccluder, 0));
+        &line, 1, CULLING_GROUP_CAMERA, Collision::IsOccluder, 0));
 
     /* Only the list is tested: a non-null list must have a first node with a valid hit record. */
     if (list.get() != NULL) {
-        /* An iterator is set to the first result but not used: the original builds it with the
-         * out-of-line converting constructor (call at 0x801C2E68 in USA (GUPE8P)), which the
-         * assignment from the node pointer produces, and then reads the first result's hit
-         * through the list. */
+        /* The original also makes an iterator and a copy of the hit's point, and uses neither. It
+         * calls the iterator's converting constructor out of line (USA (GUPE8P) 0x801C2E68), which
+         * the assignment from the node produces, and then reads the first result through the
+         * list. */
         UnkProbeIterator_80027374 iterator;
 
         iterator = list->Begin();
         UnkProbeHit_8001E9BC *hit = list.get()->first->GetHit();
         Vector3 hitPosition(hit->GetPoint());
-        const Vector3 *normal = &hit->GetNormal();
+        const Vector3 &normal = hit->GetNormal();
 
-        if (field_0xE0.Test(1)) {
-            Vector3 direction(field_0x74.m_eye - field_0xE8);
+        if (m_updateFlags.Test(UPDATE_FLAG_SUB_STICK)) {
+            Vector3 direction(m_view.m_eye - m_center);
 
-            /* Both arms stop the rotation; the original has the three statements twice
-             * (0x801C2EF4 and 0x801C2F14 in USA). */
-            if (!fn_801C3534(direction, field_0xE8, s_unk805EF8B8)) {
-                *view = field_0xA8;
-                field_0x10C = 0.0f;
-                field_0x100.Clear();
-                field_0xDC.Reset(0);
+            /* Both branches end in the same way; the original has this twice (USA (GUPE8P)
+             * 0x801C2EF4 and 0x801C2F14). */
+            if (!PlaceEye(direction, m_center, s_minStickDistance)) {
+                *view = m_viewBeforeStick;
+                StopAvoiding();
             } else {
-                field_0x10C = 0.0f;
-                field_0x100.Clear();
-                field_0xDC.Reset(0);
+                StopAvoiding();
             }
         } else {
-            if (field_0xDC.Test(0) && !field_0xDC.Test(1)) {
+            if (m_flags.Test(FLAG_AVOIDING) && !m_flags.Test(FLAG_HIDDEN)) {
                 Vector3 axis;
 
-                fn_801C48D8(&axis, &offset, normal);
-                float angle = AngleBetween(&axis, &field_0x100);
+                GetAvoidAxis(&axis, eyeOffset, normal);
+                float angle = AngleBetween(&axis, &m_avoidAxis);
 
                 if (angle > DegreesToRadians(105.0f)) {
-                    field_0x10C = 0.0f;
-                    field_0x100.Clear();
-                    field_0xDC.Reset(0);
+                    StopAvoiding();
 
-                    Vector3 direction(field_0x74.m_eye - field_0xE8);
+                    Vector3 direction(m_view.m_eye - m_center);
 
-                    if (!fn_801C3534(direction, field_0xE8, s_unk805EF8B0)) {
-                        direction = field_0x18->m_forward;
+                    if (!PlaceEye(direction, m_center, s_minFollowDistance)) {
+                        direction = m_target->m_forward;
                         direction *= -1.0f;
-                        fn_801C3534(direction, field_0xE8, 0.0f);
+                        PlaceEye(direction, m_center, 0.0f);
                     }
                 }
-            } else if (!field_0xDC.Test(0)) {
-                fn_801C48D8(&field_0x100, &offset, normal);
-                field_0xDC.Set(0);
+            } else if (!m_flags.Test(FLAG_AVOIDING)) {
+                GetAvoidAxis(&m_avoidAxis, eyeOffset, normal);
+                m_flags.Set(FLAG_AVOIDING);
             }
-            if (field_0xDC.Test(0)) {
-                field_0x10C = 900.0f * dt + field_0x10C;
-                field_0x10C = field_0x10C < 240.0f ? field_0x10C : 240.0f;
+            if (m_flags.Test(FLAG_AVOIDING)) {
+                m_avoidSpeed = 900.0f * dt + m_avoidSpeed;
+                m_avoidSpeed = m_avoidSpeed < 240.0f ? m_avoidSpeed : 240.0f;
             }
         }
-        field_0xDC.Set(1);
+        m_flags.Set(FLAG_HIDDEN);
     } else {
-        field_0xDC.Reset(1);
-        field_0x10C = field_0x10C - 540.0f * dt;
-        if (field_0x10C < 0.0f || IsZero(field_0x10C)) {
-            field_0x10C = 0.0f;
-            field_0x100.Clear();
-            field_0xDC.Reset(0);
+        m_flags.Reset(FLAG_HIDDEN);
+        m_avoidSpeed = m_avoidSpeed - 540.0f * dt;
+        if (m_avoidSpeed < 0.0f || IsZero(m_avoidSpeed)) {
+            StopAvoiding();
         }
     }
-    if (field_0xDC.Test(0)) {
-        Matrix34 rotation = GetAxisAngleMatrix(field_0x100, -ToRadians(field_0x10C * dt));
-        Vector3 eye(rotation * offset + target->m_cameraTargetPos);
+    if (m_flags.Test(FLAG_AVOIDING)) {
+        Matrix34 rotation = GetAxisAngleMatrix(m_avoidAxis, -ToRadians(m_avoidSpeed * dt));
+        Vector3 eye(rotation * eyeOffset + target->m_cameraTargetPos);
 
-        fn_801C4928(&eye, &field_0xE8, &field_0x18->m_worldUp);
+        LimitDistanceAndHeight(&eye, m_center, m_target->m_worldUp);
 
-        float along;
-        float across;
+        float height;
+        float distance;
 
-        fn_801C4B18(&across, &along, &view->m_eye, &field_0xE8, &field_0x18->m_worldUp);
-        if (along < *field_0xC) {
-            float newAlong;
-            float newAcross;
+        GetDistanceAndHeight(&distance, &height, view->m_eye, m_center, m_target->m_worldUp);
+        if (height < *m_maxHeight) {
+            float newHeight;
+            float newDistance;
 
-            fn_801C4B18(&newAcross, &newAlong, &eye, &field_0xE8, &field_0x18->m_worldUp);
-            eye += field_0x18->m_worldUp * -(newAlong - along);
+            GetDistanceAndHeight(&newDistance, &newHeight, eye, m_center, m_target->m_worldUp);
+            eye += m_target->m_worldUp * -(newHeight - height);
         }
-        field_0x74.SetEye(eye);
+        m_view.SetEye(eye);
     }
 }
 
-void UnkGeneralState_801C4594::fn_801C2C24(float dt) {
-    if (field_0xE0.Test(2)) {
-        field_0x110 = field_0x110 + dt;
+void GeneralImpl::CheckStuck(float dt) {
+    if (m_updateFlags.Test(UPDATE_FLAG_BLOCKED)) {
+        m_blockedTime = m_blockedTime + dt;
 
-        float across;
-        float along;
+        float distance;
+        float height;
 
-        fn_801C4B18(&across, &along, &field_0x74.m_eye, &field_0xE8, &field_0x18->m_worldUp);
-        if (across > s_unk805EF8B4 || along > s_unk805EF8C4) {
-            Vector3 direction(field_0x74.m_eye - field_0xE8);
+        GetDistanceAndHeight(&distance, &height, m_view.m_eye, m_center, m_target->m_worldUp);
+        if (distance > s_maxFollowDistance || height > s_maxFollowHeight) {
+            Vector3 direction(m_view.m_eye - m_center);
 
-            if (fn_801C3534(direction, field_0xE8, s_unk805EF8B0)) {
-                field_0x110 = 0.0f;
+            if (PlaceEye(direction, m_center, s_minFollowDistance)) {
+                m_blockedTime = 0.0f;
             }
         }
     } else {
-        field_0x110 = 0.0f;
+        m_blockedTime = 0.0f;
     }
-    if (field_0xDC.Test(1)) {
-        field_0x114 = field_0x114 + dt;
-        if (field_0x114 > 1.0f) {
-            Vector3 direction(field_0x74.m_eye - field_0xE8);
+    if (m_flags.Test(FLAG_HIDDEN)) {
+        m_hiddenTime = m_hiddenTime + dt;
+        if (m_hiddenTime > 1.0f) {
+            Vector3 direction(m_view.m_eye - m_center);
 
-            if (fn_801C3534(direction, field_0xE8, s_unk805EF8B0)) {
-                field_0x114 = 0.0f;
+            if (PlaceEye(direction, m_center, s_minFollowDistance)) {
+                m_hiddenTime = 0.0f;
             } else {
-                direction = field_0x18->m_forward;
+                direction = m_target->m_forward;
                 direction *= -1.0f;
-                if (fn_801C3534(direction, field_0xE8, s_unk805EF8B0)) {
-                    field_0x114 = 0.0f;
+                if (PlaceEye(direction, m_center, s_minFollowDistance)) {
+                    m_hiddenTime = 0.0f;
                 }
             }
         }
     } else {
-        field_0x114 = 0.0f;
+        m_hiddenTime = 0.0f;
     }
 }
 
-void UnkGeneralState_801C4594::fn_801C2BE8() {
-    fn_801C4B18(&field_0xF4, &field_0xF8, &field_0x74.m_eye, &field_0xE8, &field_0x18->m_worldUp);
+void GeneralImpl::UpdateDistanceAndHeight() {
+    GetDistanceAndHeight(&m_distance, &m_height, m_view.m_eye, m_center, m_target->m_worldUp);
 }
 
-void UnkGeneralState_801C4594::fn_801C282C(float dt) {
-    field_0x74 = field_0x70->m_view;
-    if (field_0xE0.Test(6)) {
-        Vector3 eye(field_0x74.m_eye);
+void GeneralImpl::MoveParallel(float dt) {
+    m_view = m_mode->m_view;
+    if (m_updateFlags.Test(UPDATE_FLAG_PARALLEL_MOVE_BEGAN)) {
+        Vector3 eye(m_view.m_eye);
 
-        eye += field_0x18->m_velocity * dt;
-        field_0x140 = eye - field_0xE8;
-        field_0x14C = field_0x140.Length();
-        field_0x140.Normalize();
+        eye += m_target->m_velocity * dt;
+        m_parallelDirection = eye - m_center;
+        m_parallelDistance = m_parallelDirection.Length();
+        m_parallelDirection.Normalize();
     }
 
-    Vector3 eye(field_0xE8 + field_0x140 * field_0x14C);
-    Vector3 offset(eye - field_0x74.m_eye);
+    Vector3 eye(m_center + m_parallelDirection * m_parallelDistance);
+    Vector3 offset(eye - m_view.m_eye);
 
-    field_0x74.Move(offset);
+    m_view.Move(offset);
 
-    Vector3 direction(field_0x74.m_eye - field_0xE8);
+    Vector3 direction(m_view.m_eye - m_center);
 
     direction.Normalize();
 
     {
         boost::shared_ptr<CollisionResult> hit(
-            Collision::FindObstacle(field_0xE8, field_0x74.m_eye + direction * s_unk805EF8E8));
+            Collision::FindObstacle(m_center, m_view.m_eye + direction * s_eyeRadius));
 
         /* Only the result is tested: a non-null result must hold a valid hit record. */
         if (hit.get() != NULL) {
             Vector3 hitPosition(hit.get()->GetHit()->GetPoint());
 
-            hitPosition += direction * -s_unk805EF8E8;
+            hitPosition += direction * -s_eyeRadius;
 
-            Vector3 hitOffset(hitPosition - field_0x74.m_eye);
+            Vector3 hitOffset(hitPosition - m_view.m_eye);
 
-            field_0x74.Move(hitOffset);
-            field_0xE0.Set(2);
+            m_view.Move(hitOffset);
+            m_updateFlags.Set(UPDATE_FLAG_BLOCKED);
         }
     }
-    field_0x140 = field_0x74.m_eye - field_0xE8;
-    field_0x140.Normalize();
-    field_0xA8 = field_0x74;
+    m_parallelDirection = m_view.m_eye - m_center;
+    m_parallelDirection.Normalize();
+    m_viewBeforeStick = m_view;
 }
 
-void UnkGeneralState_801C4594::fn_801C2510(float dt) {
-    float speed = field_0x18->m_velocity.Length();
+/* While the sub stick moves the eye nearer, m_screenRange is also at most the present distance of
+ * m_center from the middle of the screen, less the smaller of the two shares in m_stickShare (the
+ * other one when one is 0). */
+void GeneralImpl::UpdateScreenRange(float dt) {
+    float speed = m_target->m_velocity.Length();
 
-    if (field_0xF4 < s_unk805EF8B0) {
-        field_0x118.Clear();
-        field_0x120.Clear();
+    if (m_distance < s_minFollowDistance) {
+        m_wantedScreenRange.Clear();
+        m_screenRange.Clear();
     } else {
-        if (field_0xF4 < s_unk805EF8B8) {
-            field_0x118 =
-                s_unk805EF898 * ((field_0xF4 - s_unk805EF8B0) / (s_unk805EF8B8 - s_unk805EF8B0));
-        } else if (speed < s_unk805EF8A8 ||
-                   !field_0x18->m_playerStatus.Test(Player::PlayerStatus::OnGround)) {
-            field_0x118 = s_unk805EF898;
-        } else if (speed < s_unk805EF8AC) {
-            field_0x118 =
-                s_unk805EF898 * (1.0f - (speed - s_unk805EF8A8) / (s_unk805EF8AC - s_unk805EF8A8));
+        if (m_distance < s_minStickDistance) {
+            m_wantedScreenRange = s_maxScreenRange * ((m_distance - s_minFollowDistance) /
+                                                      (s_minStickDistance - s_minFollowDistance));
+        } else if (speed < s_fullScreenRangeSpeed ||
+                   !m_target->m_playerStatus.Test(Player::PlayerStatus::OnGround)) {
+            m_wantedScreenRange = s_maxScreenRange;
+        } else if (speed < s_noScreenRangeSpeed) {
+            m_wantedScreenRange =
+                s_maxScreenRange * (1.0f - (speed - s_fullScreenRangeSpeed) /
+                                               (s_noScreenRangeSpeed - s_fullScreenRangeSpeed));
         } else {
-            field_0x118.Clear();
+            m_wantedScreenRange.Clear();
         }
 
-        Vector2 step(field_0x118 - field_0x120);
-        Vector2 maxStep(s_unk805EF8A0 * dt);
+        Vector2 step(m_wantedScreenRange - m_screenRange);
+        Vector2 maxStep(s_screenRangeSpeed * dt);
 
         step.x = Clamp(step.x, -maxStep.x, maxStep.x);
         step.y = Clamp(step.y, -maxStep.y, maxStep.y);
-        field_0x120.Add(step);
+        m_screenRange.Add(step);
     }
-    if (field_0xE0.Test(1) && field_0x130 < 0.0f) {
-        Vector3 projected(
-            ProjectPosition(field_0x74, field_0xE8,
-                            CameraScreenManager::Instance()->GetUserScreenType(field_0x14)));
+    if (m_updateFlags.Test(UPDATE_FLAG_SUB_STICK) && m_subStickY < 0.0f) {
+        Vector3 projected(ProjectPosition(
+            m_view, m_center, CameraScreenManager::Instance()->GetUserScreenType(m_unitIndex)));
         float scale = 0.0f;
 
-        if (field_0x138.x < scale && field_0x138.y < scale) {
-            scale = Max(field_0x138.x, field_0x138.y);
-        } else if (IsZero(field_0x138.x) || field_0x138.x > 0.0f) {
-            scale = field_0x138.y;
-        } else if (IsZero(field_0x138.y) || field_0x138.y > 0.0f) {
-            scale = field_0x138.x;
+        if (m_stickShare.x < scale && m_stickShare.y < scale) {
+            scale = Max(m_stickShare.x, m_stickShare.y);
+        } else if (IsZero(m_stickShare.x) || m_stickShare.x > 0.0f) {
+            scale = m_stickShare.y;
+        } else if (IsZero(m_stickShare.y) || m_stickShare.y > 0.0f) {
+            scale = m_stickShare.x;
         }
         scale = 1.0f + scale;
-        field_0x120.x = Min(scale * std::fabs(projected.x), field_0x120.x);
-        field_0x120.y = Min(scale * std::fabs(projected.y), field_0x120.y);
+        m_screenRange.x = Min(scale * std::fabs(projected.x), m_screenRange.x);
+        m_screenRange.y = Min(scale * std::fabs(projected.y), m_screenRange.y);
     }
 }
 
-void UnkGeneralState_801C4594::fn_801C21D8(float) {
+/* The camera looks straight at m_center when m_screenRange is 0, and also when m_center is closer
+ * than the near plane. Otherwise it turns for the part by which m_center is out of the range. The
+ * angle is that of the same part at the middle of the screen, so m_center can end further inside
+ * the range. m_screenPosition is taken before the turn: the place of m_center, limited to the
+ * range. */
+void GeneralImpl::UpdateLook(float) {
     /* ScreenType::None for unit 1 while the screen is not divided. */
-    int screenType = CameraScreenManager::Instance()->GetUserScreenType(field_0x14);
-    Vector3 projected(ProjectPosition(field_0x74, field_0xE8, screenType));
+    int screenType = CameraScreenManager::Instance()->GetUserScreenType(m_unitIndex);
+    Vector3 projected(ProjectPosition(m_view, m_center, screenType));
     Vector2 limited(projected.x, projected.y);
 
-    if (IsZero(field_0x120.x) && IsZero(field_0x120.y)) {
-        field_0x74.SetLook(field_0xE8);
+    if (IsZero(m_screenRange.x) && IsZero(m_screenRange.y)) {
+        m_view.SetLook(m_center);
         limited.Clear();
     } else {
         RwCamera *camera = CameraScreenManager::Instance()->m_camera;
 
         if (-projected.z < camera->nearPlane) {
-            field_0x74.SetLook(field_0xE8);
+            m_view.SetLook(m_center);
             limited.Clear();
         } else {
             /* A copy, because the original calls the getter (USA (GUPE8P) 0x801C22D0); the compiler
              * expands it if a reference takes its result. */
-            ViewAngles fov = field_0x74.GetViewAngles();
+            ViewAngles fov = m_view.GetViewAngles();
             float fovX = fov.x;
             float fovY = fov.y;
             Vector2 viewAngleScale;
@@ -838,22 +883,21 @@ void UnkGeneralState_801C4594::fn_801C21D8(float) {
             fovX *= viewAngleScale.x;
             fovY *= viewAngleScale.y;
 
-            Vector3 direction(field_0x74.GetDirection());
+            Vector3 direction(m_view.GetDirection());
             float distance = direction.Length();
             float yawExcess = 0.0f;
-            float pitchExcess = yawExcess;
+            float pitchExcess = 0.0f;
 
-            /* Both upper limits use the by-value minimum from BkWingSmallAI. Writing the y
-             * minimum as a ternary changes seven instructions. The lower limits select the
-             * negative bound on ties and unordered comparisons. */
-            if (std::fabs(projected.x) > field_0x120.x) {
-                limited.x = MinFloat(limited.x, field_0x120.x);
-                limited.x = limited.x > -field_0x120.x ? limited.x : -field_0x120.x;
+            /* The upper limits use MinFloat, whose arguments are values: with a conditional
+             * expression in its place, the one for y changes seven instructions. */
+            if (std::fabs(projected.x) > m_screenRange.x) {
+                limited.x = MinFloat(limited.x, m_screenRange.x);
+                limited.x = limited.x > -m_screenRange.x ? limited.x : -m_screenRange.x;
                 yawExcess = projected.x - limited.x;
             }
-            if (std::fabs(projected.y) > field_0x120.y) {
-                limited.y = MinFloat(limited.y, field_0x120.y);
-                limited.y = limited.y > -field_0x120.y ? limited.y : -field_0x120.y;
+            if (std::fabs(projected.y) > m_screenRange.y) {
+                limited.y = MinFloat(limited.y, m_screenRange.y);
+                limited.y = limited.y > -m_screenRange.y ? limited.y : -m_screenRange.y;
                 pitchExcess = projected.y - limited.y;
             }
             if (!IsZero(yawExcess)) {
@@ -862,9 +906,9 @@ void UnkGeneralState_801C4594::fn_801C21D8(float) {
                 float angle = -std::atan(yawExcess / distance);
                 Matrix34 rotation;
 
-                SetAxisAngleMatrix(&rotation, field_0x74.GetUpAxis(), angle);
+                SetAxisAngleMatrix(&rotation, m_view.GetUpAxis(), angle);
                 direction = rotation * direction;
-                field_0x74.SetDirection(direction);
+                m_view.SetDirection(direction);
             }
             if (!IsZero(pitchExcess)) {
                 float halfHeight = distance * std::tan(0.5f * fovY);
@@ -872,13 +916,13 @@ void UnkGeneralState_801C4594::fn_801C21D8(float) {
                 float angle = std::atan(pitchExcess / distance);
                 Matrix34 rotation;
 
-                SetAxisAngleMatrix(&rotation, field_0x74.GetSideAxis(), angle);
+                SetAxisAngleMatrix(&rotation, m_view.GetSideAxis(), angle);
                 direction = rotation * direction;
-                field_0x74.SetDirection(direction);
+                m_view.SetDirection(direction);
             }
         }
     }
-    field_0x128 = limited;
+    m_screenPosition = limited;
 }
 
 /* Matching workaround: automatic inlining is off for this function. The original calls it at USA
@@ -887,12 +931,11 @@ void UnkGeneralState_801C4594::fn_801C21D8(float) {
  * enough). The PS2 release (SLUS-21261) has it empty, too (0x3186A0). Revisit if its contents are
  * found. */
 #pragma auto_inline off
-void UnkGeneralState_801C4594::fn_801C21D4() {}
+void GeneralImpl::fn_801C21D4() {}
 #pragma auto_inline reset
 
 CameraModeGeneral::CameraModeGeneral(const CameraModeParam *params, int unitIndex)
-    : PJSCameraMode(params, unitIndex),
-      field_0xAC(new UnkGeneralState_801C4594(params, this, unitIndex)) {}
+    : PJSCameraMode(params, unitIndex), m_impl(new GeneralImpl(params, this, unitIndex)) {}
 
 CameraModeGeneral::~CameraModeGeneral() {}
 
@@ -900,8 +943,6 @@ CameraMode *CameraModeGeneral::Create(const CameraModeParam *params, int unitInd
     return new CameraModeGeneral(params, unitIndex);
 }
 
-/* Updates the state when the player whose character info PlayerManager::GetPlayerByUser returns for
- * the mode's m_unitIndex still exists, and copies the state's points into the mode. */
 void CameraModeGeneral::OnUpdate(CameraRequest *, float dt) {
     boost::shared_ptr<CharInfo> character =
         PlayerManager::Instance()->GetPlayerByUser(m_unitIndex).lock();
@@ -912,35 +953,35 @@ void CameraModeGeneral::OnUpdate(CameraRequest *, float dt) {
         return;
     }
 
-    field_0xAC->fn_801C424C();
-    field_0xAC->fn_801C40EC();
-    if (field_0xAC->field_0xDC.Test(2)) {
-        field_0xAC->fn_801C282C(dt);
+    m_impl->UpdateInput();
+    m_impl->UpdateCenter();
+    if (m_impl->m_flags.Test(GeneralImpl::FLAG_PARALLEL_MOVE)) {
+        m_impl->MoveParallel(dt);
     } else {
-        field_0xAC->fn_801C3F44(dt);
-        field_0xAC->fn_801C3994(dt);
-        field_0xAC->fn_801C3314(dt);
-        field_0xAC->fn_801C2C24(dt);
+        m_impl->FollowTarget(dt);
+        m_impl->MoveByStick(dt);
+        m_impl->AvoidObstacles(dt);
+        m_impl->CheckStuck(dt);
     }
-    field_0xAC->fn_801C2BE8();
-    field_0xAC->fn_801C2510(dt);
-    field_0xAC->fn_801C21D8(dt);
-    field_0xAC->fn_801C21D4();
-    field_0xAC->fn_801C4150();
-    m_view = field_0xAC->field_0x74;
+    m_impl->UpdateDistanceAndHeight();
+    m_impl->UpdateScreenRange(dt);
+    m_impl->UpdateLook(dt);
+    m_impl->fn_801C21D4();
+    m_impl->EndUpdate();
+    m_view = m_impl->m_view;
 }
 
 void CameraModeGeneral::OnSwitchOn(CameraRequest *request) {
-    field_0xAC->fn_801C4344(request);
-    m_view = field_0xAC->field_0x74;
+    m_impl->OnSwitchOn(request);
+    m_view = m_impl->m_view;
 }
 
 void CameraModeGeneral::OnSwitchOff(CameraRequest *request) {
-    field_0xAC->OnSwitchOff(request);
+    m_impl->OnSwitchOff(request);
 }
 
 void CameraModeGeneral::OnInput(int flags) {
-    field_0xAC->OnInput(flags);
+    m_impl->OnInput(flags);
 }
 
 int CameraModeGeneral::GetId() {
