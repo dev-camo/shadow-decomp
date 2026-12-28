@@ -53,14 +53,24 @@ CHECK_SIZEOF(HeavyDog0510CtrlUnit_Move, 0x20);
 class HeavyDog0510CtrlUnit_FixLookCharCamera : public HeavyDog0510CtrlUnit,
                                                public BossCtrlUnit_FixLookCharCamera {
   public:
+    /* Camera framing selector stored in m_state (names inferred from the m_playerPosition.y bands
+     * in UpdateCondition: four-byte enumeration in the GameCube builds, single-byte enumeration in
+     * the PS2 release). */
+    enum State {
+        STATE_RESET = 0,
+        STATE_HIGH_PLAYER = 1,
+        STATE_MID_PLAYER = 2,
+        STATE_LOW_PLAYER = 3
+    };
+
     HeavyDog0510CtrlUnit_FixLookCharCamera(HeavyDog0510VarParam *param);
     virtual ~HeavyDog0510CtrlUnit_FixLookCharCamera();
     virtual bool Update(float arg);
     virtual bool UpdateCondition();
 
-    /* The state of UpdateCondition, 0 to 3 (see HeavyDog0510CtrlUnit.cpp); the constructor clears
-     * it (name inferred). */
-    /* 0x40 */ s32 m_state;
+    /* Current camera framing state (see HeavyDog0510CtrlUnit.cpp); the constructor clears it to
+     * STATE_RESET (name inferred). */
+    /* 0x40 */ State m_state;
 };
 CHECK_SIZEOF(HeavyDog0510CtrlUnit_FixLookCharCamera, 0x54);
 

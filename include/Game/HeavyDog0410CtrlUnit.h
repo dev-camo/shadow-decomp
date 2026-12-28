@@ -79,6 +79,16 @@ CHECK_SIZEOF(HeavyDog0410CtrlUnit_Dust, 0x28);
  * destination are copied to m_position, m_velocity and m_destination. */
 class HeavyDog0410CtrlUnit_Mine : public HeavyDog0410CtrlUnit, public AttackCallbackContainer {
   public:
+    /* Values stored in m_state (names inferred from Update and OnDamage; m_state stays s32 because
+     * the PS2 release accesses it as a four-byte word). */
+    enum State {
+        STATE_ACTIVE = 0,
+        STATE_HIT_BLINK = 1,
+        STATE_BLINK = 2,
+        STATE_EXPLODE = 3,
+        STATE_WAIT_REMOVE = 4
+    };
+
     HeavyDog0410CtrlUnit_Mine(HeavyDog0410VarParam *param, const Vector3 *position,
                               const Vector3 *velocity, const Vector3 *destination);
     virtual ~HeavyDog0410CtrlUnit_Mine();
@@ -92,15 +102,16 @@ class HeavyDog0410CtrlUnit_Mine : public HeavyDog0410CtrlUnit, public AttackCall
      * An entry of m_clumps is only set when its resource exists; nothing else initialises it. */
     /* 0x14 */ RpClump *m_clumps[2];
     /* 0x1C */ RwFrame *m_frames[2];
-    /* 0 to 4; see Update. */
+    /* Current mine state (State; see Update). */
     /* 0x24 */ s32 m_state;
     /* A time that Update adds its argument to and compares with the limits of the states (name
-     * inferred). Update clears it when state 0 becomes state 2 and when state 1 or 2 becomes
-     * state 3, but not when state 3 becomes state 4; OnDamage clears it on every call. */
+     * inferred). Update clears it when STATE_ACTIVE becomes STATE_BLINK and when STATE_HIT_BLINK or
+     * STATE_BLINK becomes STATE_EXPLODE, but not when STATE_EXPLODE becomes STATE_WAIT_REMOVE;
+     * OnDamage clears it on every call. */
     /* 0x28 */ float m_time;
-    /* When the state was not 4 at its start, Update adds the acceleration (m_destination -
-     * m_position) * HeavyDog0410VarParam::m_mineSpring - m_velocity * m_mineDrag times its
-     * argument to m_velocity, and then m_velocity times its argument to m_position (names
+    /* When the state was not STATE_WAIT_REMOVE at its start, Update adds the acceleration
+     * (m_destination - m_position) * HeavyDog0410VarParam::m_mineSpring - m_velocity * m_mineDrag
+     * times its argument to m_velocity, and then m_velocity times its argument to m_position (names
      * inferred). */
     /* 0x2C */ Vector3 m_position;
     /* 0x38 */ Vector3 m_velocity;

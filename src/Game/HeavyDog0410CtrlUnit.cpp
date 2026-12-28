@@ -80,7 +80,7 @@ HeavyDog0410CtrlUnit_Mine::HeavyDog0410CtrlUnit_Mine(HeavyDog0410VarParam *param
     m_position = *position;
     m_destination = *destination;
     m_velocity = *velocity;
-    m_state = 0;
+    m_state = STATE_ACTIVE;
     m_time = 0.0f;
 
     RpClump *source =
@@ -153,24 +153,26 @@ HeavyDog0410CtrlUnit_Mine::~HeavyDog0410CtrlUnit_Mine() {
 
 /* Adds arg to m_time and runs the state (behaviour from the body; what the states stand for is
  * inferred from it):
- * - 0: becomes state 2 and clears m_time once m_time is above HeavyDog0410VarParam::m_mineLifetime.
- * - 1: releases the Target when there is one and continues as state 2; the state stays 1 until that
- *   changes it.
- * - 2: becomes state 3 and clears m_time once m_time is above m_mineBlinkDuration. Until then the
- *   colour for the models gets alpha 0 while the number of whole tenths in m_time is even, and
- *   sound 0x7D38 is passed to AudioManager::Play at the mine's position in the update where that
- *   number turns even.
- * - 3: requests a CommonBomb at the mine's position (fn_801DD0BC with 0, 1 and 1.0), releases the
- *   Target and the probe when they exist and becomes state 4. This change does not clear m_time.
- * - 4: the colour gets alpha 0. Once m_time is above m_mineRemoveDelay the function returns true
- *   at once, without the steps below; until then the mine does not move. The colour, white with
- *   alpha 255 unless the state changed it, is then passed to SetClumpRenderColor for each model
- *   that exists. Unless the state was 4 at the start of the call, the mine then moves: the
- *   acceleration is (m_destination - m_position) * m_mineSpring - m_velocity * m_mineDrag,
- *   m_velocity gains the acceleration times arg and m_position gains m_velocity times arg. The
- *   update that leaves state 3 still moves the mine. Last each frame that exists, the Target when
- *   there is one and the probe when there is one are moved to m_position, and the result is false.
- */
+ * - STATE_ACTIVE: becomes STATE_BLINK and clears m_time once m_time is above
+ *   HeavyDog0410VarParam::m_mineLifetime.
+ * - STATE_HIT_BLINK: releases the Target when there is one and falls through into STATE_BLINK; the
+ *   state stays STATE_HIT_BLINK until the blink duration expires or OnDamage changes it.
+ * - STATE_BLINK: becomes STATE_EXPLODE and clears m_time once m_time is above m_mineBlinkDuration.
+ *   Until then the colour for the models gets alpha 0 while the number of whole tenths in m_time is
+ *   even, and sound 0x7D38 is passed to AudioManager::Play at the mine's position in the update
+ *   where that number turns even.
+ * - STATE_EXPLODE: requests a CommonBomb at the mine's position (fn_801DD0BC with 0, 1 and 1.0),
+ *   releases the Target and the probe when they exist and becomes STATE_WAIT_REMOVE. This change
+ *   does not clear m_time.
+ * - STATE_WAIT_REMOVE: the colour gets alpha 0. Once m_time is above m_mineRemoveDelay the function
+ *   returns true at once, without the steps below; until then the mine does not move. The colour,
+ *   white with alpha 255 unless the state changed it, is then passed to SetClumpRenderColor for
+ *   each model that exists. Unless the state was STATE_WAIT_REMOVE at the start of the call, the
+ *   mine then moves: the acceleration is (m_destination - m_position) * m_mineSpring - m_velocity *
+ *   m_mineDrag, m_velocity gains the acceleration times arg and m_position gains m_velocity times
+ *   arg. The update that leaves STATE_EXPLODE still moves the mine. Last each frame that exists,
+ *   the Target when there is one and the probe when there is one are moved to m_position, and the
+ *   result is false. */
 bool HeavyDog0410CtrlUnit_Mine::Update(float arg) {
     m_time += arg;
 
@@ -178,20 +180,20 @@ bool HeavyDog0410CtrlUnit_Mine::Update(float arg) {
     RwRGBA color = {255, 255, 255, 255};
 
     switch (m_state) {
-    case 0:
+    case STATE_ACTIVE:
         if (m_time > m_heavyDog0410Param->m_mineLifetime) {
-            m_state = 2;
+            m_state = STATE_BLINK;
             m_time = 0.0f;
         }
         break;
-    case 1:
+    case STATE_HIT_BLINK:
         if (m_target) {
             m_target.reset();
         }
         /* fallthrough */
-    case 2:
+    case STATE_BLINK:
         if (m_time > m_heavyDog0410Param->m_mineBlinkDuration) {
-            m_state = 3;
+            m_state = STATE_EXPLODE;
             m_time = 0.0f;
         } else if (static_cast<int>(m_time / 0.1f) % 2 == 0) {
             if (static_cast<int>((m_time - arg) / 0.1f) % 2 != 0) {
@@ -200,7 +202,7 @@ bool HeavyDog0410CtrlUnit_Mine::Update(float arg) {
             color.alpha = 0;
         }
         break;
-    case 3:
+    case STATE_EXPLODE:
         fn_801DD0BC(&m_position, 0, 1, 1.0f);
         if (m_target) {
             m_target.reset();
@@ -208,9 +210,9 @@ bool HeavyDog0410CtrlUnit_Mine::Update(float arg) {
         if (m_probe) {
             m_probe.reset();
         }
-        m_state = 4;
+        m_state = STATE_WAIT_REMOVE;
         break;
-    case 4:
+    case STATE_WAIT_REMOVE:
         color.alpha = 0;
         if (m_time > m_heavyDog0410Param->m_mineRemoveDelay) {
             return true;
@@ -256,22 +258,23 @@ bool HeavyDog0410CtrlUnit_Mine::Update(float arg) {
 }
 
 /* The damage callback of m_probe's attack object. Every attack gets ATTACK_RESULT_DAMAGED. A homing
- * attack turns state 0 into state 1 and every other state into state 3; any other attack leads to
- * state 3 unless it is a body blow, a jump or a dash. m_time is cleared in every case (behaviour
- * from the body). The attack object is used without a check that it still exists. */
+ * attack turns STATE_ACTIVE into STATE_HIT_BLINK and every other state into STATE_EXPLODE; any
+ * other attack leads to STATE_EXPLODE unless it is a body blow, a jump or a dash. m_time is cleared
+ * in every case (behaviour from the body). The attack object is used without a check that it still
+ * exists. */
 void HeavyDog0410CtrlUnit_Mine::OnDamage(AttackCallbackParam &param) {
     param.m_result = ATTACK_RESULT_DAMAGED;
 
     boost::shared_ptr<CharaColliAttack> attack(param.m_attacker.lock());
     u32 kindFlags = attack->m_kindFlags;
     if (kindFlags & ATTACK_KIND_HOMING_ATTACK) {
-        if (m_state == 0) {
-            m_state = 1;
+        if (m_state == STATE_ACTIVE) {
+            m_state = STATE_HIT_BLINK;
         } else {
-            m_state = 3;
+            m_state = STATE_EXPLODE;
         }
     } else if ((kindFlags & (ATTACK_KIND_BODY | ATTACK_KIND_JUMP | ATTACK_KIND_DASH)) == 0) {
-        m_state = 3;
+        m_state = STATE_EXPLODE;
     }
     m_time = 0.0f;
 }

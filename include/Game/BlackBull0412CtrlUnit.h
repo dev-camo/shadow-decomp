@@ -320,12 +320,20 @@ CHECK_SIZEOF(BlackBull0412CtrlUnit_MoveMotion, 0x20);
 class BlackBull0412CtrlUnit_FixLookCharCamera : public BlackBull0412CtrlUnit,
                                                 public BossCtrlUnit_FixLookCharCamera {
   public:
+    /* Camera framing selector stored in m_cameraState (names inferred from UpdateCondition:
+     * four-byte enumeration in the GameCube builds, single-byte enumeration in the PS2 release). */
+    enum CameraState {
+        CAMERA_STATE_RESET = 0,
+        CAMERA_STATE_HIGH_PLAYER = 1,
+        CAMERA_STATE_LOW_PLAYER = 2
+    };
+
     BlackBull0412CtrlUnit_FixLookCharCamera(BlackBull0412VarParam *param);
     virtual ~BlackBull0412CtrlUnit_FixLookCharCamera();
     virtual bool Update(float arg);
     virtual bool UpdateCondition();
 
-    /* 0x40 */ s32 m_cameraState; /* 0 reset, 1 high player, 2 low player (name inferred) */
+    /* 0x40 */ CameraState m_cameraState; /* name inferred */
 };
 CHECK_SIZEOF(BlackBull0412CtrlUnit_FixLookCharCamera, 0x54);
 

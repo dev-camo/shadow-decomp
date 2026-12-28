@@ -380,6 +380,10 @@ CHECK_SIZEOF(HeavyDog0510ModeCtrlUnit_ATK_ROCKET, 0x20);
 
 class HeavyDog0510ModeCtrlUnit_ATK_BARRIER : public HeavyDog0510CtrlUnit {
   public:
+    /* Values stored in m_state (names inferred from Update; m_state stays s32 because the PS2
+     * release accesses it as a four-byte word). */
+    enum State { STATE_WAIT = 0, STATE_ACTIVE = 1 };
+
     HeavyDog0510ModeCtrlUnit_ATK_BARRIER(HeavyDog0510VarParam *param)
         : BossCtrlUnit(param), HeavyDog0510CtrlUnit(param) {
         m_heavyDog0510Param->m_moveStopped = 0;
@@ -387,7 +391,7 @@ class HeavyDog0510ModeCtrlUnit_ATK_BARRIER : public HeavyDog0510CtrlUnit {
         m_timer = 0.0f;
         MessageManager::Instance()->EntryMessage(0xF2, 0, 0, 0);
         m_heavyDog0510Param->m_energy = m_heavyDog0510Param->m_maxEnergy + 1.0f;
-        m_state = 0;
+        m_state = STATE_WAIT;
     }
 
     virtual ~HeavyDog0510ModeCtrlUnit_ATK_BARRIER() {
@@ -400,7 +404,7 @@ class HeavyDog0510ModeCtrlUnit_ATK_BARRIER : public HeavyDog0510CtrlUnit {
         m_timer += arg;
 
         switch (m_state) {
-        case 0:
+        case STATE_WAIT:
             if (m_timer > 1.5f && m_heavyDog0510Param->m_velocity.Length() <
                                       m_heavyDog0510Param->m_params.moveSpeedThreshold) {
                 Vector3 position(m_heavyDog0510Param->m_charInfo->m_position);
@@ -408,11 +412,11 @@ class HeavyDog0510ModeCtrlUnit_ATK_BARRIER : public HeavyDog0510CtrlUnit {
                 m_heavyDog0510Param->AddCtrlUnit(
                     new HeavyDogCtrlUnit_Barrier(m_heavyDog0510Param, &position, false));
                 m_heavyDog0510Param->m_energy = -1.0f;
-                m_state = 1;
+                m_state = STATE_ACTIVE;
                 m_timer = 0.0f;
             }
             break;
-        case 1:
+        case STATE_ACTIVE:
             if (m_timer > m_heavyDog0510Param->m_params.barrierDuration) {
                 MessageManager::Instance()->EntryMessage(0xF0, 0, 0, 0);
                 m_heavyDog0510Param->m_nextMode = HeavyDogCtrlUnit::MODE_WAIT;
@@ -423,7 +427,7 @@ class HeavyDog0510ModeCtrlUnit_ATK_BARRIER : public HeavyDog0510CtrlUnit {
     }
 
     /* 0x10 */ float m_timer; /* cleared by the constructor; Update adds its argument (inferred) */
-    /* 0x14 */ s32 m_state;   /* Update's state, 0 or 1; cleared by the constructor (inferred) */
+    /* 0x14 */ s32 m_state;   /* current state (State); cleared to STATE_WAIT (inferred) */
 };
 CHECK_SIZEOF(HeavyDog0510ModeCtrlUnit_ATK_BARRIER, 0x28);
 

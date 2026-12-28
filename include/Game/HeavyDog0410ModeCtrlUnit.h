@@ -182,6 +182,10 @@ CHECK_SIZEOF(HeavyDog0410ModeCtrlUnit_ATK_ROCKET, 0x20);
 
 class HeavyDog0410ModeCtrlUnit_ATK_BARRIER : public HeavyDog0410CtrlUnit {
   public:
+    /* Values stored in m_state (names inferred from Update; m_state stays s32 because the PS2
+     * release accesses it as a four-byte word). */
+    enum State { STATE_WAIT = 0, STATE_ACTIVE = 1 };
+
     HeavyDog0410ModeCtrlUnit_ATK_BARRIER(HeavyDog0410VarParam *param)
         : BossCtrlUnit(param), HeavyDog0410CtrlUnit(param) {
         m_heavyDog0410Param->m_moveStopped = 0;
@@ -189,14 +193,14 @@ class HeavyDog0410ModeCtrlUnit_ATK_BARRIER : public HeavyDog0410CtrlUnit {
         m_timer = 0.0f;
         MessageManager::Instance()->EntryMessage(229, 0, 0, 0);
         m_heavyDog0410Param->m_energy = m_heavyDog0410Param->m_maxEnergy + 1.0f;
-        m_state = 0;
+        m_state = STATE_WAIT;
     }
     virtual ~HeavyDog0410ModeCtrlUnit_ATK_BARRIER();
     virtual bool Update(float arg);
 
-    /* 0x10 */ s32 m_state; /* the case of Update's switch, 0 or 1 (name inferred) */
+    /* 0x10 */ s32 m_state; /* current state (State; name inferred) */
     /* Update adds its argument to it and compares the sum with 1.5 and m_params.barrierDuration; it
-     * restarts from 0 when the state changes to 1 (name inferred). */
+     * restarts from 0 when the state changes to STATE_ACTIVE (name inferred). */
     /* 0x14 */ float m_timer;
 };
 CHECK_SIZEOF(HeavyDog0410ModeCtrlUnit_ATK_BARRIER, 0x28);

@@ -96,7 +96,7 @@ BlackBull0412ModeCtrlUnit_ATK_CHARGE::~BlackBull0412ModeCtrlUnit_ATK_CHARGE() {
 
 bool BlackBull0412ModeCtrlUnit_ATK_CHARGE::Update(float arg) {
     switch (m_state) {
-    case 0: {
+    case STATE_CHARGE: {
         MotionRange range;
         stMtnGetRange(m_blackBull0412Param->m_motion, 0, &range);
         float progress =
@@ -121,7 +121,7 @@ bool BlackBull0412ModeCtrlUnit_ATK_CHARGE::Update(float arg) {
             0) {
             stMtnRequestSingleMotion(m_blackBull0412Param->m_motion,
                                      m_blackBull0412Param->m_motionIdBase + 13);
-            m_state = 1;
+            m_state = STATE_ATTACK;
             CharaColliManager *manager = CharaColliManagerSingleton::Instance();
             for (int i = 0; i < 2; i++) {
                 m_probes[i] =
@@ -151,15 +151,15 @@ bool BlackBull0412ModeCtrlUnit_ATK_CHARGE::Update(float arg) {
         }
         break;
     }
-    case 1:
+    case STATE_ATTACK:
         if (stMtnControlWorkFlag(m_blackBull0412Param->m_motion, 0, 3, ST_MTN_FLAG_CTRL_READ) !=
             0) {
             stMtnRequestSingleMotion(m_blackBull0412Param->m_motion,
                                      m_blackBull0412Param->m_motionIdBase + 14);
-            m_state = 2;
+            m_state = STATE_RECOVERY;
         }
         break;
-    case 2:
+    case STATE_RECOVERY:
         if (stMtnControlWorkFlag(m_blackBull0412Param->m_motion, 0, 3, ST_MTN_FLAG_CTRL_READ) !=
             0) {
             m_blackBull0412Param->m_nextMode = BlackBullCtrlUnit::MODE_WAIT;

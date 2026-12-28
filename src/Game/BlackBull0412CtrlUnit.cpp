@@ -77,40 +77,40 @@ bool BlackBull0412CtrlUnit_MoveMotion::Update(float arg) {
 BlackBull0412CtrlUnit_FixLookCharCamera::BlackBull0412CtrlUnit_FixLookCharCamera(
     BlackBull0412VarParam *param)
     : BossCtrlUnit(param), BlackBull0412CtrlUnit(param), BossCtrlUnit_FixLookCharCamera(param),
-      m_cameraState(0) {}
+      m_cameraState(CAMERA_STATE_RESET) {}
 
 bool BlackBull0412CtrlUnit_FixLookCharCamera::UpdateCondition() {
     if (m_blackBull0412Param->m_targetDistance <
             m_blackBull0412Param->m_params.closeRangeDistance &&
         m_blackBull0412Param->m_playerPosition.y < -30.0f) {
-        m_cameraState = 0;
+        m_cameraState = CAMERA_STATE_RESET;
         return false;
     }
 
     switch (m_cameraState) {
-    case 0:
+    case CAMERA_STATE_RESET:
         if (m_blackBull0412Param->m_playerPosition.y < -30.0f) {
             m_behindOffset = 80.0f;
             m_headOffset = 20.0f;
             m_offset = g_zeroVector;
             m_offset.y = -150.0f;
-            m_cameraState = 2;
+            m_cameraState = CAMERA_STATE_LOW_PLAYER;
         } else {
             m_behindOffset = 60.0f;
             m_headOffset = 16.0f;
             m_offset = g_zeroVector;
-            m_cameraState = 1;
+            m_cameraState = CAMERA_STATE_HIGH_PLAYER;
         }
         break;
-    case 1:
+    case CAMERA_STATE_HIGH_PLAYER:
         if (m_blackBull0412Param->m_playerPosition.y < -30.0f) {
-            m_cameraState = 0;
+            m_cameraState = CAMERA_STATE_RESET;
             return false;
         }
         break;
-    case 2:
+    case CAMERA_STATE_LOW_PLAYER:
         if (m_blackBull0412Param->m_playerPosition.y >= -30.0f) {
-            m_cameraState = 0;
+            m_cameraState = CAMERA_STATE_RESET;
             return false;
         }
         break;
