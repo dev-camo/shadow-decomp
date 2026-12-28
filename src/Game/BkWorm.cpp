@@ -222,11 +222,11 @@ bool BkWormBase::fn_8019B40C(UnkEnemyDispEvent_8019B40C *event) {
                                               0);
         fn_8034DE08(8, &GetPosition(), -2);
         StopHoleEffect(1);
-        AudioManager::Instance()->Play(0x6023, &m_enemy->field_0x6C, 0, SE_OPTION_POSITION);
+        AudioManager::Instance()->Play(0x6023, &m_enemy->GetDestination(), 0, SE_OPTION_POSITION);
         if (g_gameState.currentStage.stageNumber == 601) {
-            LaunchEnemyEffectAtDirection(m_enemy->field_0x6C, &s_holeDirection, 0x293);
+            LaunchEnemyEffectAtDirection(m_enemy->GetDestination(), &s_holeDirection, 0x293);
         } else {
-            LaunchEnemyEffectAtDirection(m_enemy->field_0x6C, &s_holeDirection, 0x85);
+            LaunchEnemyEffectAtDirection(m_enemy->GetDestination(), &s_holeDirection, 0x85);
         }
         break;
     }

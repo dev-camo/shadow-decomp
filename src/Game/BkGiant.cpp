@@ -321,8 +321,8 @@ void BkGiant::fn_801A8020(AttackCallbackParam *param) {
     boost::shared_ptr<CharaColliAttack> attack(param->m_attacker);
     if (attack) {
         if (m_setData.guard != 0 && (attack->m_kindFlags & ATTACK_KIND_BULLET) &&
-            std::fabs(fn_8019B184(m_enemy, &param->m_direction)) < 0.75f * g_pi) {
-            GetRotation().y = fn_8019B1D8(this, param->m_direction);
+            std::fabs(m_enemy->GetYawDifference(param->m_direction)) < 0.75f * g_pi) {
+            GetRotation().y = GetDirectionYaw(param->m_direction);
             fn_8017B83C()->Set(5);
             fn_8019AA40(this, 0x602F, true);
             param->m_result = ATTACK_RESULT_BLOCKED;

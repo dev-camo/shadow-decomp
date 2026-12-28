@@ -344,11 +344,11 @@ int EggPawnBase::GetDashMotion() const {
     return 4;
 }
 
-float EggPawnBase::fn_80181F04() const {
+float EggPawnBase::GetMoveSpeed() const {
     if (fn_8017B6F8() == GetDashMotion()) {
-        return 2.0f * EnemyParamCommon::fn_80181F04();
+        return 2.0f * EnemyParamCommon::GetMoveSpeed();
     }
-    return EnemyParamCommon::fn_80181F04();
+    return EnemyParamCommon::GetMoveSpeed();
 }
 
 void EggPawnBase::fn_8019B35C(SetAdapter *owner) {
@@ -386,7 +386,7 @@ Vector3 EggPawnBase::GetWaitActPosition(WaitActPointIndex index) const {
         position.z += m_setData.pos2.z;
         break;
     case WAIT_ACT_RANDOM_POS:
-        fn_8019B000(this, &position, GetRandomMoveRange());
+        GetRandomPositionNearHome(&position, GetRandomMoveRange());
         break;
     }
     return position;
@@ -446,7 +446,7 @@ void EggPawnBase::fn_801A8020(AttackCallbackParam *param) {
     boost::shared_ptr<CharaColliAttack> attack(param->m_attacker);
     if (!field_0x2E4.expired() && attack) {
         if (attack->m_kindFlags & ATTACK_KIND_BULLET) {
-            if (std::fabs(fn_8019B184(m_enemy, &param->m_direction)) < 0.5f * g_pi) {
+            if (std::fabs(m_enemy->GetYawDifference(param->m_direction)) < 0.5f * g_pi) {
                 param->m_result = ATTACK_RESULT_BLOCKED;
                 fn_8017B83C()->Set(5);
                 fn_8019AA40(this, 0x6074, true);

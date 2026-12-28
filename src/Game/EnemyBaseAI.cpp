@@ -190,9 +190,9 @@ void EnemyTargetInfo::Update() {
     offset.y = 0.0f;
     m_distanceXZ = offset.Length();
     if (m_distanceXZ > 0.1f) {
-        m_angleFromBack = fn_8019B184(m_enemy, &m_direction);
+        m_angleFromBack = m_enemy->GetYawDifference(m_direction);
         offset = -m_direction;
-        m_yawError = fn_8019B184(m_enemy, &offset);
+        m_yawError = m_enemy->GetYawDifference(offset);
         m_yaw = std::atan2(-m_direction.x, -m_direction.z);
     } else {
         m_angleFromBack = 0.0f;
@@ -291,7 +291,7 @@ void EnemyTargetInfo::Initialize(Enemy *enemy, EnemyBaseAI *ai) {
 void EnemyTurnControl::Initialize(Enemy *enemy, EnemyBaseAI *ai) {
     SetEnemy(enemy);
     m_ai = ai;
-    m_turnSpeed = m_enemy->m_parameter->fn_8019AD04();
+    m_turnSpeed = m_enemy->m_parameter->GetTurnSpeed();
 }
 
 EnemyBaseAI::EnemyBaseAI() {
@@ -720,7 +720,7 @@ void EnemyAIState_EnemyBaseAI_WarpWait::Exit() {
 
 void EnemyAIState_EnemyBaseAI_Caution::Enter() {
     m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017EE98(), false);
-    fn_8019B0B0(m_ai->m_enemy, &m_ai->m_targetInfo.GetDirection());
+    m_ai->m_enemy->SetDesiredDirection(m_ai->m_targetInfo.GetDirection());
     m_ai->m_timer.Set(3.0f);
     m_ai->m_step = 0;
 }
@@ -729,7 +729,7 @@ void EnemyAIState_EnemyBaseAI_Caution::Update() {
     switch (m_ai->m_step) {
     case 0:
         m_ai->m_enemy->m_display->fn_80188E0C(0.2f);
-        if (m_ai->m_enemy->fn_8019ABF4() || m_ai->m_timer.IsExpired()) {
+        if (m_ai->m_enemy->TurnToDesiredYaw() || m_ai->m_timer.IsExpired()) {
             m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8018019C(), false);
             m_ai->m_timer.Set(1.0f);
             m_ai->m_step++;
@@ -766,11 +766,11 @@ void EnemyAIState_EnemyBaseAI_Guard::Update() {
 void EnemyAIState_EnemyBaseAI_Guard::Exit() {}
 
 void EnemyAIState_EnemyBaseAI_Wait::Enter() {
-    m_ai->m_enemy->fn_8017DE10(m_ai->m_enemy->GetHomePosition());
-    Vector3 offset(m_ai->m_enemy->field_0x6C - m_ai->m_enemy->GetPosition());
+    m_ai->m_enemy->SetDestination(m_ai->m_enemy->GetHomePosition());
+    Vector3 offset(m_ai->m_enemy->GetDestination() - m_ai->m_enemy->GetPosition());
     offset.y = 0.0f;
-    if (fn_8019B298(m_ai->m_enemy, &m_ai->m_enemy->field_0x6C) < 10.0f &&
-        std::fabs(fn_8019B184(m_ai->m_enemy, &offset)) < DegreesToRadians(1.0f)) {
+    if (m_ai->m_enemy->GetHorizontalDistance(m_ai->m_enemy->GetDestination()) < 10.0f &&
+        std::fabs(m_ai->m_enemy->GetYawDifference(offset)) < DegreesToRadians(1.0f)) {
         m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017E14C(), false);
         m_ai->m_step = 1;
     } else {
@@ -780,20 +780,20 @@ void EnemyAIState_EnemyBaseAI_Wait::Enter() {
 }
 
 void EnemyAIState_EnemyBaseAI_Wait::Update() {
-    if (fn_8019AF04(m_ai->m_enemy)) {
+    if (m_ai->m_enemy->CheckNearestPlayer()) {
         m_ai->fn_8019D278();
         return;
     }
     switch (m_ai->m_step) {
     case 0:
-        if (m_ai->m_enemy->fn_8019AD0C()) {
-            fn_8019B0F8(m_ai->m_enemy, &m_ai->m_enemy->GetHomeRotation());
+        if (m_ai->m_enemy->MoveToDestination()) {
+            m_ai->m_enemy->SetDesiredRotation(m_ai->m_enemy->GetHomeRotation());
             m_ai->m_step++;
         }
         break;
     case 1:
         m_ai->m_enemy->m_display->fn_80188E0C(0.2f);
-        if (m_ai->m_enemy->fn_8019ABF4()) {
+        if (m_ai->m_enemy->TurnToDesiredYaw()) {
             m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017E14C(), false);
             m_ai->m_step++;
         }
@@ -818,11 +818,11 @@ void UnkEnemyAIState_8019BC58::Update() {
 
 void EnemyAIState_EnemyBaseAI_GoHome::Enter() {
     m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017EE98(), true);
-    m_ai->m_enemy->fn_8017DE10(m_ai->m_enemy->GetHomePosition());
+    m_ai->m_enemy->SetDestination(m_ai->m_enemy->GetHomePosition());
 }
 
 void EnemyAIState_EnemyBaseAI_GoHome::Update() {
-    if (m_ai->m_enemy->fn_8019AD0C()) {
+    if (m_ai->m_enemy->MoveToDestination()) {
         m_ai->fn_8019D428();
     }
 }

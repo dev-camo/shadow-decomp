@@ -24,9 +24,8 @@ class BkWingSmallAI : public FlyerCommonAI {
   public:
     // The constructor stores a dynamic_cast to BkWingSmallBase here.
     /* 0x8C */ BkWingSmallBase *field_0x8C;
-    /* The Attack state stores the enemy's field_0x6C minus its position here, passes it to
-     * m_turnControl.TurnToDirection and adds it, normalised and scaled, to the movement delta. */
-    /* 0x90 */ Vector3 field_0x90;
+    // Vector to the dive target or return point before normalization.
+    /* 0x90 */ Vector3 m_toDestination;
 };
 CHECK_SIZEOF(BkWingSmallAI, 0xA0);
 

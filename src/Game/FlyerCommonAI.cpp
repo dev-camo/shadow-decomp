@@ -45,7 +45,7 @@ void EnemyAIState_FlyerCommonAI_WaitFloating::Enter() {
     m_ai->field_0x78 = 1;
     m_ai->field_0x7C = 0.0f;
     m_ai->field_0x80.Clear();
-    fn_8019B0F8(m_ai->m_enemy, &m_ai->m_enemy->GetHomeRotation());
+    m_ai->m_enemy->SetDesiredRotation(m_ai->m_enemy->GetHomeRotation());
 }
 
 void EnemyAIState_FlyerCommonAI_WaitFloating::Update() {

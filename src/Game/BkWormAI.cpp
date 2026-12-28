@@ -245,7 +245,8 @@ void EnemyAIState_BkWormAI_Appear::Enter() {
     display->m_enabled = true;
     m_ai->m_waitToAppear = false;
     m_ai->m_enemy->m_status->fn_8017B61C(1, true);
-    m_ai->m_enemy->GetRotation().y = -fn_8019B1D8(m_ai->m_enemy, m_ai->m_targetInfo.GetDirection());
+    m_ai->m_enemy->GetRotation().y =
+        -m_ai->m_enemy->GetDirectionYaw(m_ai->m_targetInfo.GetDirection());
 }
 
 void EnemyAIState_BkWormAI_Appear::Update() {
@@ -312,17 +313,17 @@ void EnemyAIState_BkWormAI_Move::Enter() {
     m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017E14C(), true);
     Vector3 target;
     m_ai->ChooseMoveTarget(&target);
-    m_ai->m_enemy->fn_8017DE10(target);
+    m_ai->m_enemy->SetDestination(target);
     m_ai->m_step = 0;
 }
 
 void EnemyAIState_BkWormAI_Move::Update() {
-    Vector3 direction(m_ai->m_enemy->field_0x6C - m_ai->m_enemy->GetPosition());
+    Vector3 direction(m_ai->m_enemy->GetDestination() - m_ai->m_enemy->GetPosition());
     switch (m_ai->m_step) {
     case 0:
         if (m_ai->m_turnControl.TurnYawToDirection(direction)) {
             m_ai->m_enemy->m_status->fn_8017B61C(5, true);
-            m_ai->m_worm->PlayHoleEffect(m_ai->m_enemy->field_0x6C, 0);
+            m_ai->m_worm->PlayHoleEffect(m_ai->m_enemy->GetDestination(), 0);
             m_ai->m_enemy->m_status->fn_8017B7D8(true, false);
             m_ai->m_enemy->m_status->fn_801A7F64(false);
             m_ai->m_waitToAppear = true;
@@ -332,10 +333,10 @@ void EnemyAIState_BkWormAI_Move::Update() {
     case 1:
         if (m_ai->m_enemy->m_status->fn_8017B700()) {
             Vector3 position;
-            fn_8019B000(m_ai->m_enemy, &position, -1.0f);
-            m_ai->m_enemy->fn_8017DE10(position);
+            m_ai->m_enemy->GetRandomPositionNearHome(&position, -1.0f);
+            m_ai->m_enemy->SetDestination(position);
             /* The destination address is taken before the position lookup. */
-            const Vector3 &target = m_ai->m_enemy->field_0x6C;
+            const Vector3 &target = m_ai->m_enemy->GetDestination();
             Vector3 &current = m_ai->m_enemy->GetPosition();
             current = target;
             m_ai->m_worm->StopHoleEffect(0);

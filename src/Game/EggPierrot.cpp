@@ -503,7 +503,7 @@ void EggPierrot::fn_8019B3A0() {
     m_bakudan = boost::shared_ptr<BakudanManager>(new BakudanManager(this));
     m_bakudan->SpawnAll();
     field_0x2B8.Clear();
-    field_0x2C4 = fn_8019AADC(this, &g_zeroVector, 1.0f);
+    field_0x2C4 = GetRandomPositionAround(g_zeroVector, 1.0f);
     field_0x2D0.Clear();
     field_0x2DC = 0.0f;
 }

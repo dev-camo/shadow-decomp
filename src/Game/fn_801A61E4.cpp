@@ -185,7 +185,7 @@ const float *EnemyParamCommon::fn_8019B48C() const {
     return lbl_804CC2BC[m_enemy->GetKind()];
 }
 
-float EnemyParamCommon::fn_80181F04() const {
+float EnemyParamCommon::GetMoveSpeed() const {
     return lbl_804CC424[m_enemy->GetKind()][0];
 }
 
@@ -205,7 +205,7 @@ float EnemyParamCommon::fn_8019B4AC() const {
     return lbl_804CC424[m_enemy->GetKind()][0];
 }
 
-float EnemyParamCommon::fn_8019AD04() const {
+float EnemyParamCommon::GetTurnSpeed() const {
     return lbl_804CC424[m_enemy->GetKind()][5];
 }
 

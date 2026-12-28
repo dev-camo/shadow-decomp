@@ -18,12 +18,12 @@ class EnemyParamCommon : public virtual EnemyReferer, public EnemyParaFunc {
     virtual const char *fn_8019B47C() const;
     virtual const char *fn_8019B484() const;
     virtual const float *fn_8019B48C() const;
-    virtual float fn_80181F04() const;
+    virtual float GetMoveSpeed() const;
     virtual float fn_8019B494() const;
     virtual float fn_8019B49C() const;
     virtual float fn_8019B4A4() const;
     virtual float fn_8019B4AC() const;
-    virtual float fn_8019AD04() const;
+    virtual float GetTurnSpeed() const;
     virtual int fn_8019B4B4() const;
     virtual int fn_80192B58() const;
     // Slots 0x40 and 0x44 are defined in the class: the DOL keeps the EggPawn file's copies

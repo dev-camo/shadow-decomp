@@ -109,8 +109,8 @@ class FlyerCommonBase : public EnemyFlyerCommon {
      * and uses field_0x2DC as the width of its swing. */
     /* 0x2D8 */ int field_0x2D8;
     /* 0x2DC */ float field_0x2DC;
-    /* fn_80193790 sets it to the placement parameters' moveSpeedRatio times the parameter
-     * object's fn_80181F04; fn_80193460 advances field_0x2E4 along the path by it times dt. */
+    /* fn_80193790 scales GetMoveSpeed() by the placement's moveSpeedRatio.
+     * fn_80193460 advances field_0x2E4 along the path by this speed times dt. */
     /* 0x2E0 */ float field_0x2E0;
     /* The distance along the path (inferred: fn_80193460 passes it to field_0x268's fn_801A6588
      * and takes field_0x268.field_0x58 off it once it is larger). */

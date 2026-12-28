@@ -458,15 +458,15 @@ void EnemyStatusCommon::fn_801A8020(AttackCallbackParam *param) {
     if (m_damageTaken) {
         m_enemy->m_display->fn_8019B414(param->m_point, param->m_direction);
     }
-    if (std::fabs(fn_8019B184(m_enemy, &param->m_direction)) < 0.75f * g_pi) {
+    if (std::fabs(m_enemy->GetYawDifference(param->m_direction)) < 0.75f * g_pi) {
         m_damageDirection = DAMAGE_FRONT;
         if (fn_801A84AC()) {
-            m_enemy->GetRotation().y = fn_8019B1D8(m_enemy, param->m_direction);
+            m_enemy->GetRotation().y = m_enemy->GetDirectionYaw(param->m_direction);
         }
     } else {
         m_damageDirection = DAMAGE_BACK;
         if (fn_801A84AC()) {
-            m_enemy->GetRotation().y = fn_8019B1D8(m_enemy, -param->m_direction);
+            m_enemy->GetRotation().y = m_enemy->GetDirectionYaw(-param->m_direction);
         }
     }
 }

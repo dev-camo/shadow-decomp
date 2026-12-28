@@ -98,21 +98,21 @@ void EnemyAIState_GunRobotAI_WeaponAttack::Update() {
     case 0:
         if (m_ai->m_enemy->m_status->fn_8017B700()) {
             m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_robot->fn_8017EE98(), true);
-            m_ai->m_enemy->fn_8017DE10(
-                fn_8019AADC(m_ai->m_robot, &m_ai->m_enemy->GetPosition(), 30.0f));
+            m_ai->m_enemy->SetDestination(
+                m_ai->m_robot->GetRandomPositionAround(m_ai->m_enemy->GetPosition(), 30.0f));
             m_ai->m_step++;
         }
         break;
     case 1:
         if (!m_ai->m_enemy->IsInBoundary(m_ai->GetTargetPosition())) {
             m_ai->fn_8019D428();
-        } else if (m_ai->m_robot->fn_8019AD0C()) {
-            fn_8019B0B0(m_ai->m_enemy, &m_ai->m_targetInfo.GetDirection());
+        } else if (m_ai->m_robot->MoveToDestination()) {
+            m_ai->m_enemy->SetDesiredDirection(m_ai->m_targetInfo.GetDirection());
             m_ai->m_step++;
         }
         break;
     case 2:
-        if (m_ai->m_robot->fn_8019ABF4()) {
+        if (m_ai->m_robot->TurnToDesiredYaw()) {
             m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_robot->fn_8017FA78(), true);
             m_ai->m_step = 0;
         }

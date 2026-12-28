@@ -184,12 +184,12 @@ void EggPierrotAI::fn_8019D1C8() {
 }
 
 void EnemyAIState_EggPierrotAI_Wait::Enter() {
-    m_ai->m_enemy->fn_8017DE10(m_ai->m_enemy->GetHomePosition());
+    m_ai->m_enemy->SetDestination(m_ai->m_enemy->GetHomePosition());
     m_ai->m_step = -1;
 }
 
 void EnemyAIState_EggPierrotAI_Wait::Update() {
-    if (fn_8019AF04(m_ai->m_enemy)) {
+    if (m_ai->m_enemy->CheckNearestPlayer()) {
         m_ai->fn_8019D278();
         return;
     }
@@ -201,13 +201,13 @@ void EnemyAIState_EggPierrotAI_Wait::Update() {
         }
         break;
     case 0:
-        if (m_ai->m_enemy->fn_8019AD0C()) {
-            fn_8019B0F8(m_ai->m_enemy, &m_ai->m_enemy->GetHomeRotation());
+        if (m_ai->m_enemy->MoveToDestination()) {
+            m_ai->m_enemy->SetDesiredRotation(m_ai->m_enemy->GetHomeRotation());
             m_ai->m_step++;
         }
         break;
     case 1:
-        if (m_ai->m_enemy->fn_8019ABF4() && m_ai->m_enemy->m_status->fn_8017B708()) {
+        if (m_ai->m_enemy->TurnToDesiredYaw() && m_ai->m_enemy->m_status->fn_8017B708()) {
             m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017E14C(), false);
             m_ai->m_step++;
         }
@@ -224,11 +224,11 @@ void EnemyAIState_EggPierrotAI_Wait::Exit() {}
 
 void EnemyAIState_EggPierrotAI_GoHome::Enter() {
     m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017EE98(), false);
-    m_ai->m_enemy->fn_8017DE10(m_ai->m_enemy->GetHomePosition());
+    m_ai->m_enemy->SetDestination(m_ai->m_enemy->GetHomePosition());
 }
 
 void EnemyAIState_EggPierrotAI_GoHome::Update() {
-    if (m_ai->m_enemy->fn_8019AD0C()) {
+    if (m_ai->m_enemy->MoveToDestination()) {
         m_ai->fn_8019D428();
     }
 }
@@ -241,16 +241,16 @@ void EnemyAIState_EggPierrotAI_Ottoto::Enter() {
     const Vector3 *home = &m_ai->m_enemy->GetHomePosition();
     const Vector3 *position = &m_ai->m_enemy->GetPosition();
     Vector3 target(LerpVector(position, home, 0.2f));
-    m_ai->m_enemy->fn_8017DE10(fn_8019AADC(m_ai->m_enemy, &target, 5.0f));
+    m_ai->m_enemy->SetDestination(m_ai->m_enemy->GetRandomPositionAround(target, 5.0f));
     m_ai->m_timer.Set(3.0f);
     m_ai->m_enemy->GetVelocity().Clear();
 }
 
 void EnemyAIState_EggPierrotAI_Ottoto::Update() {
-    fn_8019B0B0(m_ai->m_enemy, &m_ai->m_targetInfo.GetDirection());
-    m_ai->m_enemy->fn_8019ABF4();
-    Vector3 direction(m_ai->m_enemy->field_0x6C - m_ai->m_enemy->GetPosition());
-    float speed = m_ai->m_enemy->m_parameter->fn_80181F04() * m_ai->m_enemy->GetDeltaTime();
+    m_ai->m_enemy->SetDesiredDirection(m_ai->m_targetInfo.GetDirection());
+    m_ai->m_enemy->TurnToDesiredYaw();
+    Vector3 direction(m_ai->m_enemy->GetDestination() - m_ai->m_enemy->GetPosition());
+    float speed = m_ai->m_enemy->m_parameter->GetMoveSpeed() * m_ai->m_enemy->GetDeltaTime();
     float distance = direction.Length();
     if (speed > distance) {
         speed = distance;
@@ -261,12 +261,12 @@ void EnemyAIState_EggPierrotAI_Ottoto::Update() {
     m_ai->m_enemy->GetMovementDelta() +=
         m_ai->m_enemy->GetVelocity() * m_ai->m_enemy->GetDeltaTime();
     if (m_ai->m_timer.IsExpired() ||
-        fn_8019B298(m_ai->m_enemy, &m_ai->m_enemy->field_0x6C) < 2.0f) {
+        m_ai->m_enemy->GetHorizontalDistance(m_ai->m_enemy->GetDestination()) < 2.0f) {
         m_ai->m_timer.Set(3.0f);
         const Vector3 *home = &m_ai->m_enemy->GetHomePosition();
         const Vector3 *position = &m_ai->m_enemy->GetPosition();
         Vector3 target(LerpVector(position, home, 0.01f));
-        m_ai->m_enemy->fn_8017DE10(fn_8019AADC(m_ai->m_enemy, &target, 5.0f));
+        m_ai->m_enemy->SetDestination(m_ai->m_enemy->GetRandomPositionAround(target, 5.0f));
     }
 }
 
@@ -277,7 +277,7 @@ void EnemyAIState_EggPierrotAI_Ottoto::Exit() {
 
 void EnemyAIState_EggPierrotAI_DashAttack::Enter() {
     m_ai->m_pierrot->StopBakudan();
-    m_ai->m_enemy->fn_8017DE10(m_ai->GetAimPosition(-1.0f));
+    m_ai->m_enemy->SetDestination(m_ai->GetAimPosition(-1.0f));
     m_ai->m_enemy->m_status->fn_8017B61C(EggPierrot::MOTION_DASH_ATTACK, true);
     m_ai->m_timer.Set(3.0f);
     m_ai->m_step = 0;
@@ -286,7 +286,7 @@ void EnemyAIState_EggPierrotAI_DashAttack::Enter() {
 void EnemyAIState_EggPierrotAI_DashAttack::Update() {
     switch (m_ai->m_step) {
     case 0:
-        if (m_ai->m_timer.IsExpired() || m_ai->m_pierrot->fn_8019AD0C()) {
+        if (m_ai->m_timer.IsExpired() || m_ai->m_pierrot->MoveToDestination()) {
             m_ai->m_timer.Set(1.0f);
             m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017E14C(), false);
             m_ai->m_step++;
@@ -298,7 +298,7 @@ void EnemyAIState_EggPierrotAI_DashAttack::Update() {
         } else if (!m_ai->m_pierrot->m_isTargetInMoveRange) {
             m_ai->fn_8019D1C8();
         } else if (m_ai->m_timer.IsExpired()) {
-            m_ai->m_enemy->fn_8017DE10(m_ai->GetAimPosition(-1.0f));
+            m_ai->m_enemy->SetDestination(m_ai->GetAimPosition(-1.0f));
             m_ai->m_enemy->m_status->fn_8017B61C(EggPierrot::MOTION_DASH_ATTACK, true);
             m_ai->m_timer.Set(3.0f);
             m_ai->m_step--;
@@ -317,8 +317,8 @@ void EnemyAIState_EggPierrotAI_BakudanAttack::Enter() {
 }
 
 void EnemyAIState_EggPierrotAI_BakudanAttack::Update() {
-    fn_8019B0B0(m_ai->m_enemy, &m_ai->m_targetInfo.GetDirection());
-    m_ai->m_enemy->fn_8019ABF4();
+    m_ai->m_enemy->SetDesiredDirection(m_ai->m_targetInfo.GetDirection());
+    m_ai->m_enemy->TurnToDesiredYaw();
     if (!m_ai->m_enemy->IsInBoundary(m_ai->GetTargetPosition())) {
         m_ai->fn_8019D428();
     } else if (m_ai->m_pierrot->m_isTargetInMoveRange) {

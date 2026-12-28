@@ -100,7 +100,7 @@ class EggPawnBase : public EnemyWalker {
     virtual int fn_8019B4D0() const;
     virtual int fn_8019B4D8();
     virtual int fn_80180C58() const;
-    virtual float fn_80181F04() const;
+    virtual float GetMoveSpeed() const;
     virtual void fn_8019B3A0();
     virtual void fn_801919C0();
     virtual bool fn_8019B40C(UnkEnemyDispEvent_8019B40C *event);

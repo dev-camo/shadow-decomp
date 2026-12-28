@@ -158,13 +158,13 @@ void BkGiantAI::fn_8019CF6C() {
 
 void EnemyAIState_BkGiantAI_ChaseTarget::Enter() {
     m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017EE98(), true);
-    m_ai->m_enemy->fn_8017DE10(m_ai->GetTargetPosition());
+    m_ai->m_enemy->SetDestination(m_ai->GetTargetPosition());
     m_ai->m_timer.Set(3.0f);
 }
 
 void EnemyAIState_BkGiantAI_ChaseTarget::Update() {
-    m_ai->m_enemy->fn_8017DE10(m_ai->GetTargetPosition());
-    m_ai->m_enemy->fn_8019AD0C();
+    m_ai->m_enemy->SetDestination(m_ai->GetTargetPosition());
+    m_ai->m_enemy->MoveToDestination();
     if (!m_ai->m_enemy->IsInBoundary(m_ai->GetTargetPosition())) {
         m_ai->m_stateMachine.ChangeState(EnemyAIState_EnemyBaseAI_GoHome::Instance());
     } else if (m_ai->m_targetInfo.GetDistanceXZ() < 30.0f) {
