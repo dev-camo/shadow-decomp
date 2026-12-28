@@ -166,9 +166,9 @@ class LandManager : public Sonicteam::System::Singleton<LandManager> {
     /* 0x1811 */ u8 field_0x1811[0x1818 - 0x1811];
 
     /* The world table, at 0x8051D208 in the USA release (name inferred). It is a static member by
-     * inference: CreateAll, GetEventWorldIndex and the StageManager's start step call Instance, do
-     * not use the pointer and read an entry, which is what reading a static member through the
-     * instance compiles to. */
+     * inference: CreateAll, TPjsEventActionModelMotion::SetWorldIndex and the StageManager's start
+     * step call Instance, do not use the pointer and read an entry, which is what reading a static
+     * member through the instance compiles to. */
     static WorldEntry s_worldTable[WORLD_COUNT];
     /* The cached texture dictionaries; index 0 stands for none. */
     static CachedTexDict s_texDicts[TEX_DICT_MAX];

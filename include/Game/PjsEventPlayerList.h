@@ -34,7 +34,7 @@ struct UnkSceneActorA_80170C58 {
      * (fn_80172560). */
     /* 0x30 */ UnkFacePart_80172D90 field_0x30;
     /* The record's actor, or null. */
-    /* 0x34 */ UnkActor_80170A9C *field_0x34;
+    /* 0x34 */ TPjsEventActionModelMotion *field_0x34;
 };
 CHECK_SIZEOF(UnkSceneActorA_80170C58, 0x38);
 
@@ -51,7 +51,7 @@ struct UnkSceneTableA_80170C58 {
     /* 0xE04 */ float field_0xE04;
     /* 0xE08 */ TPjsEventActionScene *field_0xE08;
 
-    /* Whether any actor is still loading (fn_8016FEC4). */
+    /* Whether any actor is still loading (IsLoading). */
     bool fn_80172C30();
     /* Destroys the actor of record index and empties its name, if it has one.
      *
@@ -73,9 +73,9 @@ struct UnkSceneTableA_80170C58 {
     void fn_80172560(float time);
     void fn_8017262C(bool visible);
     /* Gives archive entry index to the actor its name belongs to: .DFF as its model, with the world
-     * index and opacity of its event model (fn_80170730), .MTN as the motion of the clone after
-     * "CLONE" for the cut after "_CT" (fn_80170540), .BON (fn_801703EC), .DMA (fn_8017061C).
-     * Returns false for other kinds. */
+     * index and opacity of its event model (LoadClump), .MTN as the motion of the clone after
+     * "CLONE" for the cut after "_CT" (LoadMotion), .BON (LoadBone), .DMA (LoadDMorph). Returns
+     * false for other kinds. */
     bool fn_801729F0(TOneFile *archive, int index);
     /* Returns the record of the actor that fileName belongs to, creating the actor in the first
      * free record when none has its name; null when the table is full. */
@@ -88,7 +88,7 @@ struct UnkSceneTableA_80170C58 {
     /* The actor of a record other than record with record's event model that is not a face part, or
      * null (name inferred). The North American Xbox release has it as a function of its own
      * (0x22CAB0), which fn_80172930 calls there too (0x22CB1C). */
-    UnkActor_80170A9C *FindModelActor(const UnkSceneActorA_80170C58 *record) {
+    TPjsEventActionModelMotion *FindModelActor(const UnkSceneActorA_80170C58 *record) {
         for (int i = 0; i < 64; i++) {
             if (field_0x0[i].field_0x0[0] != 0 && &field_0x0[i] != record &&
                 record->field_0x2C == field_0x0[i].field_0x2C &&
@@ -99,7 +99,7 @@ struct UnkSceneTableA_80170C58 {
         return 0;
     }
     /* Attaches each named actor to node 0x1E of the actor of another record with the same event
-     * model that is not a face part (fn_8016F7D0). */
+     * model that is not a face part (AttachTo). */
     void fn_80172930();
 };
 CHECK_SIZEOF(UnkSceneTableA_80170C58, 0xE0C);

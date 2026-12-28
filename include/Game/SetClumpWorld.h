@@ -12,7 +12,7 @@
  * everywhere else. The game is compiled with an inline depth of one, where a call in the argument
  * of an inline function's call stays a call. Written as SetClumpWorld(manager->GetWorld(index),
  * clump), Weapon::Bullet::BulletModel::BulletModel (USA (GUPE8P) 0x8005930C),
- * UnkActor_80170A9C::fn_8016F88C (0x8016F88C) and Boss::Diablon::Parts::Model::CreateClump
+ * TPjsEventActionModelMotion::Show (0x8016F88C) and Boss::Diablon::Parts::Model::CreateClump
  * (0x802DB2FC) compile to the original's words; with the code written out in the caller the getter
  * is expanded. The order of the parameters comes from those functions too: an inline call's
  * arguments are evaluated last to first, and the original reads the clump before it calls the
