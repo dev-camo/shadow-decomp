@@ -15,89 +15,89 @@ using SonicteamUSA::System::Camera::CameraView;
 using SonicteamUSA::System::Camera::ViewAngles;
 
 CameraAdjust::CameraAdjust(const CameraAdjustParam &params)
-    : m_status(0), m_params(params), m_currentSec(0.0f), m_positionRate(0.0f), m_aovRate(0.0f),
-      field_0xA4(0), field_0xA8(0) {}
+    : m_status(STATUS_NOT_STARTED), m_params(params), m_currentSec(0.0f), m_positionRate(0.0f),
+      m_aovRate(0.0f), m_positionStatus(STATUS_NOT_STARTED), m_aovStatus(STATUS_NOT_STARTED) {}
 
 CameraAdjust::~CameraAdjust() {}
 
-void CameraAdjust::fn_8000AF74(const CameraView *view, CameraMode *mode) {
-    field_0x30 = field_0x64 = *view;
+void CameraAdjust::Start(const CameraView *view, CameraMode *mode) {
+    m_startView = m_view = *view;
     m_currentSec = 0.0f;
-    m_status = field_0xA4 = field_0xA8 = 1;
+    m_status = m_positionStatus = m_aovStatus = STATUS_RUNNING;
 
     if (IsZero(m_params.m_sec) || m_params.m_sec <= 0.0f) {
-        field_0xA4 = 2;
+        m_positionStatus = STATUS_DONE;
     }
     if (IsZero(m_params.m_aovSec) || m_params.m_aovSec <= 0.0f) {
-        field_0xA8 = 2;
+        m_aovStatus = STATUS_DONE;
     }
 
-    UnkSlot1(view, mode);
+    OnStart(view, mode);
 }
 
-CameraView *CameraAdjust::fn_8000ADD0(CameraMode *mode, float delta) {
-    if (m_status != 1) {
+CameraView *CameraAdjust::Update(CameraMode *mode, float dt) {
+    if (m_status != STATUS_RUNNING) {
         return &mode->m_view;
     }
 
-    int firstDone = 0;
-    int secondDone = 0;
-    m_currentSec += delta;
+    int positionDone = 0;
+    int aovDone = 0;
+    m_currentSec += dt;
 
-    if (field_0xA4 == 1) {
-        m_positionRate = UnkSlot3(m_currentSec, m_params.m_sec);
+    if (m_positionStatus == STATUS_RUNNING) {
+        m_positionRate = GetPositionRate(m_currentSec, m_params.m_sec);
         if (m_currentSec > m_params.m_sec) {
             m_positionRate = 1.0f;
-            firstDone = 1;
+            positionDone = 1;
         }
-        fn_8000ABA8(mode);
-        UnkSlot2(mode, delta);
-        if (firstDone) {
-            field_0xA4 = 2;
+        UpdateUp(mode);
+        AdjustPoints(mode, dt);
+        if (positionDone) {
+            m_positionStatus = STATUS_DONE;
         }
     } else {
-        field_0x64.SetPoints(mode->m_view.m_eye, mode->m_view.m_look, mode->m_view.GetRoll());
+        m_view.SetPoints(mode->m_view.m_eye, mode->m_view.m_look, mode->m_view.GetRoll());
     }
 
-    if (field_0xA8 == 1) {
-        m_aovRate = UnkSlot4(m_currentSec, m_params.m_aovSec);
+    if (m_aovStatus == STATUS_RUNNING) {
+        m_aovRate = GetAovRate(m_currentSec, m_params.m_aovSec);
         if (m_currentSec > m_params.m_aovSec) {
             m_aovRate = 1.0f;
-            secondDone = 1;
+            aovDone = 1;
         }
-        fn_8000AD90(mode);
-        if (secondDone) {
-            field_0xA8 = 2;
+        UpdateViewAngles(mode);
+        if (aovDone) {
+            m_aovStatus = STATUS_DONE;
         }
     } else {
-        field_0x64.SetViewAngles(mode->m_view.GetViewAngles());
+        m_view.SetViewAngles(mode->m_view.GetViewAngles());
     }
 
-    if (field_0xA4 == 2 && field_0xA8 == 2) {
-        m_status = 2;
+    if (m_positionStatus == STATUS_DONE && m_aovStatus == STATUS_DONE) {
+        m_status = STATUS_DONE;
     }
-    return &field_0x64;
+    return &m_view;
 }
 
-float CameraAdjust::UnkSlot3(float arg0, float arg1) {
-    return arg0 / arg1;
+float CameraAdjust::GetPositionRate(float currentSec, float sec) {
+    return currentSec / sec;
 }
 
-float CameraAdjust::UnkSlot4(float arg0, float arg1) {
-    return arg0 / arg1;
+float CameraAdjust::GetAovRate(float currentSec, float sec) {
+    return currentSec / sec;
 }
 
-void CameraAdjust::fn_8000AD90(CameraMode *mode) {
-    const ViewAngles &from = field_0x30.GetViewAngles();
+void CameraAdjust::UpdateViewAngles(CameraMode *mode) {
+    const ViewAngles &from = m_startView.GetViewAngles();
     const ViewAngles &to = mode->m_view.GetViewAngles();
     float x = from.x + m_aovRate * (to.x - from.x);
     float y = from.y + m_aovRate * (to.y - from.y);
-    field_0x64.m_viewAngles.x = x;
-    field_0x64.m_viewAngles.y = y;
+    m_view.m_viewAngles.x = x;
+    m_view.m_viewAngles.y = y;
 }
 
-void CameraAdjust::fn_8000ABA8(CameraMode *mode) {
-    const Vector3 &from = field_0x30.m_up;
+void CameraAdjust::UpdateUp(CameraMode *mode) {
+    const Vector3 &from = m_startView.m_up;
     const Vector3 &to = mode->m_view.m_up;
     if (IsNearEqual(from, to)) {
         return;
@@ -116,7 +116,7 @@ void CameraAdjust::fn_8000ABA8(CameraMode *mode) {
     }
 
     Matrix34 rotation(AxisAngleToMatrix(axis, angle * m_positionRate));
-    field_0x64.SetUp(rotation * from);
+    m_view.SetUp(rotation * from);
 }
 
 void CameraAdjust::UnkSlot6() {}
