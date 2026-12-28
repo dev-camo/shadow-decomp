@@ -15,6 +15,7 @@
 #include "Game/CameraModeUser.h"
 #include "Game/CharInfo.h"
 #include "Game/ExternalCameraRequest.h"
+#include "Game/PJSCameraIds.h"
 #include "Game/MetersToUnits.h"
 #include "Game/NearZero.h"
 #include "Game/Geometry.h"
@@ -26,6 +27,8 @@
 #include "layout_check.h"
 #include <cmath>
 
+using PJSCamera::CreateExternalCameraRequest;
+using PJSCamera::ReleaseExternalCameraRequest;
 using SonicteamUSA::System::Camera::CameraAdjustParam;
 using SonicteamUSA::System::Camera::CameraModeUser;
 using SonicteamUSA::System::Camera::CreateCameraModeUser;
@@ -47,10 +50,8 @@ class LamborghiniImpl {
                     const boost::weak_ptr<CharInfo> &second);
     ~LamborghiniImpl();
 
-    /* Only when the weak pointer to the request has expired (no request is held): asks
-     * fn_801CED24 for a camera request for the mode, with 0, 4 and params when params is not null
-     * and with 0, 0 and null otherwise, and keeps the weak pointer it returns (empty when no
-     * request was registered). */
+    /* Makes a camera request for the mode when there is none: with PJSCamera::Adjust::CosRot when
+     * params is not null, otherwise without a transition. */
     void Start(const CameraAdjustParam *params);
     /* The offset setters copy the offset into the offset that GetPoint uses and into field_0x44
      * or field_0x5C, which this file does not read otherwise. */
@@ -92,9 +93,9 @@ class LamborghiniImpl {
         m_pitchHigh = high;
     }
 
-    /* Passes the camera request to fn_801CEAD4 (inferred: withdraws it). */
+    /* Releases the camera request. */
     void Stop() {
-        fn_801CEAD4(m_request);
+        ReleaseExternalCameraRequest(m_request);
     }
 
     /* Matching workaround: Lamborghini::Update calls the scoped pointer's operator-> out of line
@@ -178,9 +179,11 @@ LamborghiniImpl::~LamborghiniImpl() {}
 void LamborghiniImpl::Start(const CameraAdjustParam *params) {
     if (m_request.expired()) {
         if (params != 0) {
-            m_request = fn_801CED24(m_cameraMode, 0, 4, params, 0, 0, 0);
+            m_request = CreateExternalCameraRequest(m_cameraMode, 0, PJSCamera::Adjust::CosRot,
+                                                    params, PJSCamera::Adjust::None, 0, 0);
         } else {
-            m_request = fn_801CED24(m_cameraMode, 0, 0, 0, 0, 0, 0);
+            m_request = CreateExternalCameraRequest(m_cameraMode, 0, PJSCamera::Adjust::None, 0,
+                                                    PJSCamera::Adjust::None, 0, 0);
         }
     }
 }

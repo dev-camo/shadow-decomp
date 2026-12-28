@@ -140,9 +140,9 @@ class BossCtrlUnit_FixLookCharCamera : public virtual BossCtrlUnit {
      * construction). */
     /* 0x18 */ Vector3 m_offset;
     /* Set while BossVarParam::m_battleActive is zero and cleared at the end of every update where
-     * it is non-zero. When set on an update that creates a camera request, Update passes adjust IDs
-     * 0 (with null enter params) and 2 (with exit params from m_endAdjustSec) to fn_801CED24
-     * instead of 4 (with enter params from m_startAdjustSec) and 4 (with exit params). */
+     * it is non-zero. When it is set on an update that creates a camera request, the camera cuts to
+     * the boss (PJSCamera::Adjust::None) and goes back with Adjust::LinerLocal; otherwise it uses
+     * Adjust::CosRot both ways. */
     /* 0x24 */ bool m_afterEvent;
     /* The active external camera request (see GetCameraRequest). */
     /* 0x28 */ boost::weak_ptr<PJSCamera::ExternalCameraRequest> m_request;
@@ -202,7 +202,7 @@ class BossCtrlUnit_PlayCameraMotion : public BossCtrlUnit {
     BossCtrlUnit_PlayCameraMotion(BossVarParam *param, int motionId, const Vector3 *position,
                                   const Angle3 *rotation, float arg4, float arg5);
     BossCtrlUnit_PlayCameraMotion(BossVarParam *param, int motionId, float arg4, float arg5);
-    /* Withdraws the camera request (fn_801CEAD4). */
+    /* Releases the camera request. */
     virtual ~BossCtrlUnit_PlayCameraMotion();
     /* Moves the motion on by arg, converted to frames (AdvanceMotionFrame); returns true when it
      * reports its end while BossVarParam::m_battleActive is not zero. In matching builds m_motion
@@ -215,7 +215,7 @@ class BossCtrlUnit_PlayCameraMotion : public BossCtrlUnit {
      * inferred). Neither constructor initializes m_motion or m_frame: in matching builds, when the
      * resource has no data, both keep whatever the allocation held, and Update and ApplyMotion read
      * them (other builds clear them; see Init). The callbacks keep this, so the mode must not
-     * outlive the unit; the destructor only withdraws the request. */
+     * outlive the unit; the destructor only releases the request. */
     void Init(int motionId, float arg4, float arg5);
     /* Applies the motion at m_frame, transformed by m_matrix, to the camera mode when there is a
      * motion (ApplyCameraMotionToMode; name inferred). */

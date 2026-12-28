@@ -28,7 +28,7 @@ class Lamborghini {
 
     /* Asks for a camera request when none is held (params may be null). */
     void Start(const SonicteamUSA::System::Camera::CameraAdjustParam *params);
-    /* Passes the camera request to fn_801CEAD4 (inferred: withdraws it). */
+    /* Releases the camera request. */
     void Stop();
     void Update(float dt);
     /* The offset added to the first character's position (default the zero vector). */

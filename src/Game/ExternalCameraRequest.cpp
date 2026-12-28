@@ -12,15 +12,18 @@ using SonicteamUSA::System::Camera::ReleaseCameraMode;
 
 namespace PJSCamera {
 
-ExternalCameraRequest::ExternalCameraRequest(boost::shared_ptr<CameraMode> mode, int arg1, int arg2,
-                                             const CameraAdjustParam *arg3, int arg4,
-                                             const CameraAdjustParam *arg5, int arg6)
-    : m_mode(mode), field_0x8(arg1), field_0xC(arg2), field_0x3C(arg4), field_0x6C(arg6) {
-    if (arg3 != 0) {
-        field_0x10 = *arg3;
+ExternalCameraRequest::ExternalCameraRequest(boost::shared_ptr<CameraMode> mode, int flags,
+                                             int adjustId, const CameraAdjustParam *adjustParams,
+                                             int returnAdjustId,
+                                             const CameraAdjustParam *returnAdjustParams,
+                                             int returnFlags)
+    : m_mode(mode), m_flags(flags), m_adjustId(adjustId), m_returnAdjustId(returnAdjustId),
+      m_returnFlags(returnFlags) {
+    if (adjustParams != 0) {
+        m_adjustParams = *adjustParams;
     }
-    if (arg5 != 0) {
-        field_0x40 = *arg5;
+    if (returnAdjustParams != 0) {
+        m_returnAdjustParams = *returnAdjustParams;
     }
 }
 

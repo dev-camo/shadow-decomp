@@ -26,6 +26,7 @@
 using PJSCamera::SetCameraDataManager;
 using SonicteamUSA::System::Camera::CameraAdjustParam;
 using SonicteamUSA::System::Camera::CameraManager;
+using SonicteamUSA::System::Camera::CameraMode;
 
 UnkFollowerManager_80099954::UnkFollowerManager_80099954() : m_count(-1), m_setData(0) {
     m_managers.clear();
@@ -40,33 +41,38 @@ void UnkFollowerManager_80099954::fn_801CF04C(u32 index) {
     }
 }
 
-extern "C" boost::weak_ptr<PJSCamera::ExternalCameraRequest>
-fn_801CED24(boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> mode, int arg1, int arg2,
-            const CameraAdjustParam *arg3, int arg4, const CameraAdjustParam *arg5, int arg6) {
-    boost::shared_ptr<PJSCamera::ExternalCameraRequest> request(
-        new PJSCamera::ExternalCameraRequest(mode, arg1, arg2, arg3, arg4, arg5, arg6));
-    PJSCamera::StageCameraManager *manager =
+namespace PJSCamera {
+
+boost::weak_ptr<ExternalCameraRequest>
+CreateExternalCameraRequest(boost::shared_ptr<CameraMode> mode, int flags, int adjustId,
+                            const CameraAdjustParam *adjustParams, int returnAdjustId,
+                            const CameraAdjustParam *returnAdjustParams, int returnFlags) {
+    boost::shared_ptr<ExternalCameraRequest> request(new ExternalCameraRequest(
+        mode, flags, adjustId, adjustParams, returnAdjustId, returnAdjustParams, returnFlags));
+    StageCameraManager *manager =
         UnkFollowerManagerSingleton_80099954::Instance()->GetStageCameraManager(mode->m_unitIndex);
     if (manager != 0) {
         manager->AddRequest(request);
-        return boost::weak_ptr<PJSCamera::ExternalCameraRequest>(request);
+        return boost::weak_ptr<ExternalCameraRequest>(request);
     }
     request.reset();
-    return boost::weak_ptr<PJSCamera::ExternalCameraRequest>(request);
+    return boost::weak_ptr<ExternalCameraRequest>(request);
 }
 
-extern "C" void fn_801CEAD4(boost::weak_ptr<PJSCamera::ExternalCameraRequest> &request) {
-    boost::shared_ptr<PJSCamera::ExternalCameraRequest> locked(request.lock());
+void ReleaseExternalCameraRequest(boost::weak_ptr<ExternalCameraRequest> &request) {
+    boost::shared_ptr<ExternalCameraRequest> locked(request.lock());
     if (locked.get() != 0) {
-        PJSCamera::StageCameraManager *manager =
+        StageCameraManager *manager =
             UnkFollowerManagerSingleton_80099954::Instance()->GetStageCameraManager(
-                locked->GetCameraMode()->GetUnitIndex());
+                locked->GetMode()->GetUnitIndex());
         if (manager != 0) {
             manager->RemoveRequest(locked);
         }
     }
     request.reset();
 }
+
+} // namespace PJSCamera
 
 void UnkFollowerManager_80099954::fn_801CEA54(
     boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> mode, int arg1,

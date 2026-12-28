@@ -15,69 +15,81 @@ class CameraMode;
 } // namespace System
 } // namespace SonicteamUSA
 
+/* Addresses in this header are USA (GUPE8P) ones. */
+
 namespace PJSCamera {
 
-/* PJSCamera::ExternalCameraRequest (class name from the type name of its shared pointer's counter,
- * boost::detail::sp_counted_base_impl<PJSCamera::ExternalCameraRequest *, ...> at 0x804CF218): the
- * 0x70-byte object that fn_801CED24 creates and the checked deleter at 0x801CEFF0 destroys. The
- * members keep fn_801CED24's arguments in their order; their meanings are not understood. */
+/* The request of an object of the stage for a camera of its own, such as a vehicle's camera or a
+ * camera motion. The stage camera manager of the mode's unit uses the latest request instead of a
+ * set camera or the base camera. The class name is the original's (the type name of its shared
+ * pointer's counter, 0x804CF218), the other names are inferred. */
 class ExternalCameraRequest {
   public:
-    /* 0x801C8B9C: stores the arguments and copies *arg3 and *arg5 into the blocks at 0x10 and
-     * 0x40 when they are not null; a null argument leaves its block as the default constructor
-     * built it. The parameter names and const qualifiers are inferred; the camera mode is taken
-     * by value (fn_801CED24 passes a copy and destroys it after the call). */
+    /* The bits of m_flags. The objects of the game use only the last one (GunLift). */
+    enum Flag {
+        /* The utility camera can start. */
+        FLAG_ALLOW_UTILITY = 0x1,
+        /* The utility camera goes on when it is in use. */
+        FLAG_KEEP_UTILITY = 0x2,
+        /* StageCameraPostProcess does not fade the characters in front of the camera. */
+        FLAG_NO_POST_PROCESS = 0x4,
+        /* When the player dies, a camera with the default camera's mode starts anew. Without this
+         * bit the camera stays where it is and looks at the player. */
+        FLAG_DEFAULT_ON_DEATH = 0x8
+    };
+
+    /* 0x801C8B9C: the arguments are the values of the members. adjustParams and returnAdjustParams
+     * are copied. They may be null, which stands for no time at all. */
     ExternalCameraRequest(boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> mode,
-                          int arg1, int arg2,
-                          const SonicteamUSA::System::Camera::CameraAdjustParam *arg3, int arg4,
-                          const SonicteamUSA::System::Camera::CameraAdjustParam *arg5, int arg6);
-    /* 0x801C8B30: resets the camera mode pointer with ReleaseCameraMode before the members are
-     * destroyed. */
+                          int flags, int adjustId,
+                          const SonicteamUSA::System::Camera::CameraAdjustParam *adjustParams,
+                          int returnAdjustId,
+                          const SonicteamUSA::System::Camera::CameraAdjustParam *returnAdjustParams,
+                          int returnFlags);
+    /* 0x801C8B30. */
     ~ExternalCameraRequest();
 
-    /* Returns a copy of m_mode (name inferred). The linked copy at USA 0x801CA8D0 follows the
-     * stage camera manager's state change (0x801C9EA4), its first caller. */
-    boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> GetCameraMode() {
+    /* The linked copy (0x801CA8D0) follows the stage camera manager's state change (0x801C9EA4),
+     * its first caller. */
+    boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> GetMode() {
         return m_mode;
     }
 
     /* 0x00 */ boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> m_mode;
-    /* 0x08 */ int field_0x8;
-    /* 0x0C */ int field_0xC;
-    /* 0x10 */ SonicteamUSA::System::Camera::CameraAdjustParam field_0x10;
-    /* 0x3C */ int field_0x3C;
-    /* 0x40 */ SonicteamUSA::System::Camera::CameraAdjustParam field_0x40;
-    /* 0x6C */ int field_0x6C;
+    /* 0x08 */ int m_flags; /* Flag */
+    /* The adjuster (Adjust::Id) for the change to this camera, and its parameters. */
+    /* 0x0C */ int m_adjustId;
+    /* 0x10 */ SonicteamUSA::System::Camera::CameraAdjustParam m_adjustParams;
+    /* The adjuster for the change to the set camera or the base camera that follows, its
+     * parameters, and CameraRequest::Flag bits to add to that camera's request. With Adjust::Void
+     * the camera that follows uses its own adjuster and none of these bits. */
+    /* 0x3C */ int m_returnAdjustId;
+    /* 0x40 */ SonicteamUSA::System::Camera::CameraAdjustParam m_returnAdjustParams;
+    /* 0x6C */ int m_returnFlags;
 
   private:
     /* Reconstruction safeguards: the native copy and assignment are not recovered. */
     ExternalCameraRequest(const ExternalCameraRequest &);
     ExternalCameraRequest &operator=(const ExternalCameraRequest &);
 };
-CHECK_OFFSETOF(ExternalCameraRequest, field_0x10, 0x10);
-CHECK_OFFSETOF(ExternalCameraRequest, field_0x40, 0x40);
+CHECK_OFFSETOF(ExternalCameraRequest, m_adjustParams, 0x10);
+CHECK_OFFSETOF(ExternalCameraRequest, m_returnAdjustParams, 0x40);
 CHECK_SIZEOF(ExternalCameraRequest, 0x70);
 
-} // namespace PJSCamera
+/* 0x801CED24: makes a request and gives it to the stage camera manager of the mode's unit. mode
+ * must not be empty; the other arguments are those of ExternalCameraRequest's constructor. The
+ * result is empty when the unit has no stage camera manager.
+ * (Names inferred. The North American Xbox release passes no object to this function (0x165180) and
+ * the next one (0x165310), so they are free functions here. They are defined in
+ * Game/StageCameraSystem.cpp.) */
+boost::weak_ptr<ExternalCameraRequest> CreateExternalCameraRequest(
+    boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> mode, int flags, int adjustId,
+    const SonicteamUSA::System::Camera::CameraAdjustParam *adjustParams, int returnAdjustId,
+    const SonicteamUSA::System::Camera::CameraAdjustParam *returnAdjustParams, int returnFlags);
+/* 0x801CEAD4: takes the request away from the stage camera manager when it still exists, and
+ * empties the pointer. */
+void ReleaseExternalCameraRequest(boost::weak_ptr<ExternalCameraRequest> &request);
 
-extern "C" {
-/* Creates an ExternalCameraRequest for the camera mode in a shared pointer. When fn_801CE644 finds
- * an object for the mode's m_unitIndex in the manager that fn_80099954 returns, the request is
- * passed to that object's fn_801C948C (inferred: the request is registered) and the returned weak
- * pointer refers to it. Otherwise the request is passed to fn_801CEE4C, which swaps it with an
- * empty shared pointer and releases that reference, and the weak pointer is built from the emptied
- * pointer (0x801CEE28), so no request is registered and the result is empty. arg1, arg2, arg4 and
- * arg6 are stored in the request; arg3 and arg5 are copied into it when they are not null. Their
- * meanings are not understood, and the const qualifiers of arg3 and arg5 are inferred. */
-boost::weak_ptr<PJSCamera::ExternalCameraRequest>
-fn_801CED24(boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> mode, int arg1, int arg2,
-            const SonicteamUSA::System::Camera::CameraAdjustParam *arg3, int arg4,
-            const SonicteamUSA::System::Camera::CameraAdjustParam *arg5, int arg6);
-/* When the request still exists and fn_801CE644 finds an object for the m_unitIndex of the
- * request's camera mode in the manager that fn_80099954 returns, passes the request to that
- * object's fn_801C93B4; then resets the weak pointer (from its body; inferred: the request is
- * withdrawn). The caller's weak pointer is reset in place; the reference spelling is inferred. */
-void fn_801CEAD4(boost::weak_ptr<PJSCamera::ExternalCameraRequest> &request);
-}
+} // namespace PJSCamera
 
 #endif

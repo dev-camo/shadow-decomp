@@ -53,13 +53,13 @@ class BatteryArmy : public TVehicleBase {
      * one), runs the update of m_state and calls UpdateModel. */
     virtual void Update(float dt);
     /* After TVehicleBase's: creates m_camera with OnCameraUpdate as its callback, requests the
-     * camera (fn_801CED24), creates m_effect (effect 0xCC at m_position), resets bit 0 of m_flags
-     * and clears m_shotTimer. */
+     * camera (PJSCamera::CreateExternalCameraRequest), creates m_effect (effect 0xCC at
+     * m_position), resets bit 0 of m_flags and clears m_shotTimer. */
     virtual void fn_801B62C4(const boost::weak_ptr<CharInfo> &character);
     /* After TVehicleBase's: clears ELEMENT_ACTIVE of m_effect and releases it when it has not
-     * expired, withdraws the camera request (fn_801CEAD4), releases m_camera, resets bit 0 of
-     * m_flags and clears m_shotTimer. The destructor runs the same steps without calling
-     * TVehicleBase's fn_801B6254. */
+     * expired, releases the camera request, releases m_camera, resets bit 0 of m_flags and clears
+     * m_shotTimer. The destructor runs the same steps without calling TVehicleBase's
+     * fn_801B6254. */
     virtual void fn_801B6254();
     /* Return true, true and false (TVehicleBase's return false, false and true). */
     virtual bool fn_801B624C();

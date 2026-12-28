@@ -16560,7 +16560,7 @@ FindCameraTrigger__Q29PJSCamera22StageCameraManagerImplFQ25boost21shared_ptr<8Ch
 SetState__Q29PJSCamera22StageCameraManagerImplFQ39PJSCamera22StageCameraManagerImpl5StatePQ29PJSCamera16SetCameraTriggerPQ29PJSCamera21ExternalCameraRequest = .text:0x801CA244; // type:function size:0x9FC
 HasRequest__Q29PJSCamera18StageUtilityCameraFv = .text:0x801CAC40; // type:function size:0x10 scope:weak
 GetMode__Q412SonicteamUSA6System6Camera13CameraRequestFv = .text:0x801CAC50; // type:function size:0x20 scope:weak
-GetCameraMode__Q29PJSCamera21ExternalCameraRequestFv = .text:0x801CAC70; // type:function size:0x20 scope:weak
+GetMode__Q29PJSCamera21ExternalCameraRequestFv = .text:0x801CAC70; // type:function size:0x20 scope:weak
 front__Q23std146__list_imp<Q25boost47shared_ptr<Q29PJSCamera21ExternalCameraRequest>,Q23std68allocator<Q25boost47shared_ptr<Q29PJSCamera21ExternalCameraRequest>>>Fv = .text:0x801CAC90; // type:function size:0x28 scope:weak
 TryTriggers__Q29PJSCamera22StageCameraManagerImplFQ25boost21shared_ptr<8CharInfo>ibPQ29PJSCamera21ExternalCameraRequest = .text:0x801CACB8; // type:function size:0xC0
 UpdateUtilityTimer__Q29PJSCamera22StageCameraManagerImplFQ25boost21shared_ptr<8CharInfo>f = .text:0x801CAD78; // type:function size:0x214
@@ -16746,14 +16746,14 @@ push_back__Q23std94vector<PQ29PJSCamera18StageCameraManager,Q23std44allocator<PQ
 push_back__Q23std46__vector_ptr<Q29PJSCamera18StageCameraManager>FRCPQ29PJSCamera18StageCameraManager = .text:0x801CED74; // type:function size:0x20 scope:weak
 fn_801CE9F4__27UnkFollowerManager_80099954FQ25boost54shared_ptr<Q412SonicteamUSA6System6Camera10CameraMode> = .text:0x801CED94; // type:function size:0x60
 fn_801CEA54__27UnkFollowerManager_80099954FQ25boost54shared_ptr<Q412SonicteamUSA6System6Camera10CameraMode>iPCQ412SonicteamUSA6System6Camera17CameraAdjustParamUli = .text:0x801CEDF4; // type:function size:0x80
-fn_801CEAD4 = .text:0x801CEE74; // type:function size:0xC8
+ReleaseExternalCameraRequest__9PJSCameraFRQ25boost45weak_ptr<Q29PJSCamera21ExternalCameraRequest> = .text:0x801CEE74; // type:function size:0xC8
 reset__Q25boost45weak_ptr<Q29PJSCamera21ExternalCameraRequest>Fv = .text:0x801CEF3C; // type:function size:0x48 scope:weak
 swap__Q25boost45weak_ptr<Q29PJSCamera21ExternalCameraRequest>FRQ25boost45weak_ptr<Q29PJSCamera21ExternalCameraRequest> = .text:0x801CEF84; // type:function size:0x24 scope:weak
 lock__Q25boost45weak_ptr<Q29PJSCamera21ExternalCameraRequest>CFv = .text:0x801CEFA8; // type:function size:0x9C scope:weak
 __ct<Q29PJSCamera21ExternalCameraRequest>__Q25boost47shared_ptr<Q29PJSCamera21ExternalCameraRequest>FRCQ25boost45weak_ptr<Q29PJSCamera21ExternalCameraRequest> = .text:0x801CF044; // type:function size:0x44 scope:local
 __ct__Q25boost47shared_ptr<Q29PJSCamera21ExternalCameraRequest>Fv = .text:0x801CF088; // type:function size:0x10 scope:weak
 expired__Q25boost45weak_ptr<Q29PJSCamera21ExternalCameraRequest>CFv = .text:0x801CF098; // type:function size:0x2C scope:weak
-fn_801CED24 = .text:0x801CF0C4; // type:function size:0x128
+CreateExternalCameraRequest__9PJSCameraFQ25boost54shared_ptr<Q412SonicteamUSA6System6Camera10CameraMode>iiPCQ412SonicteamUSA6System6Camera17CameraAdjustParamiPCQ412SonicteamUSA6System6Camera17CameraAdjustParami = .text:0x801CF0C4; // type:function size:0x128
 reset__Q25boost47shared_ptr<Q29PJSCamera21ExternalCameraRequest>Fv = .text:0x801CF1EC; // type:function size:0x48 scope:weak
 swap__Q25boost47shared_ptr<Q29PJSCamera21ExternalCameraRequest>FRQ25boost47shared_ptr<Q29PJSCamera21ExternalCameraRequest> = .text:0x801CF234; // type:function size:0x24 scope:weak
 __ct<Q29PJSCamera21ExternalCameraRequest>__Q25boost45weak_ptr<Q29PJSCamera21ExternalCameraRequest>FRCQ25boost47shared_ptr<Q29PJSCamera21ExternalCameraRequest> = .text:0x801CF258; // type:function size:0x40 scope:local

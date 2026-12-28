@@ -21,6 +21,8 @@
 #include "Game/Bullet.h"
 #include "Game/ResourceManager.h"
 #include "Game/BulletHit.h"
+#include "Game/CameraRequest.h"
+#include "Game/PJSCameraIds.h"
 #include "Game/AudioManager.h"
 #include "Game/CharaColliManager.h"
 #include "Game/Vehicle.h"
@@ -31,6 +33,9 @@
 #include "boost/function.hpp"
 
 using Effect::System::EffectElement;
+using PJSCamera::CreateExternalCameraRequest;
+using PJSCamera::ReleaseExternalCameraRequest;
+using SonicteamUSA::System::Camera::CameraRequest;
 using SonicteamUSA::System::Camera::CreateCameraModeUser;
 using SonicteamUSA::System::Camera::ReleaseCameraModeUser;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
@@ -84,7 +89,7 @@ GunLift::~GunLift() {
     m_effect.reset();
 
     if (!m_cameraRequest.expired()) {
-        fn_801CEAD4(m_cameraRequest);
+        ReleaseExternalCameraRequest(m_cameraRequest);
     }
     ReleaseCameraModeUser(m_camera);
 
@@ -212,7 +217,9 @@ void GunLift::fn_801B62C4(const boost::weak_ptr<CharInfo> &character) {
         }
     }
 
-    m_cameraRequest = fn_801CED24(m_camera, 8, 0, 0, 0, 0, 1);
+    m_cameraRequest = CreateExternalCameraRequest(
+        m_camera, PJSCamera::ExternalCameraRequest::FLAG_DEFAULT_ON_DEATH, PJSCamera::Adjust::None,
+        0, PJSCamera::Adjust::None, 0, CameraRequest::FLAG_RESET_START);
 
     m_gunModel->SetupMotion(2);
     m_gunModel->EnableMotionYMove();
@@ -284,7 +291,7 @@ void GunLift::fn_801B6254() {
 
     m_gunPitch = 0.0f;
     m_speed = 0.0f;
-    fn_801CEAD4(m_cameraRequest);
+    ReleaseExternalCameraRequest(m_cameraRequest);
 
     m_liftFlags.Reset(FLAG_FIRING);
     m_liftFlags.Reset(FLAG_MOVE_SOUND_PLAYING);

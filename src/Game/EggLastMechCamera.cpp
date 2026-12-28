@@ -5,6 +5,8 @@
 #include "Game/KeyFrameCamera.h"
 #include "Game/EggLastMech.h"
 #include "Game/ExternalCameraRequest.h"
+#include "Game/CameraRequest.h"
+#include "Game/PJSCameraIds.h"
 #include "Game/KeyFrameMotion.h"
 #include "Game/LamborghiniCamera.h"
 #include "Game/MetersToUnits.h"
@@ -15,7 +17,10 @@
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 
+using PJSCamera::CreateExternalCameraRequest;
+using PJSCamera::ReleaseExternalCameraRequest;
 using SonicteamUSA::System::Camera::CameraAdjustParam;
+using SonicteamUSA::System::Camera::CameraRequest;
 using SonicteamUSA::System::Camera::CreateCameraModeUser;
 
 namespace EggLastMech {
@@ -121,7 +126,9 @@ void EggLastMechCamera::PlayMotion(int id, const Vector3 &position, const Angle3
                 CameraUpdateCallback(boost::bind(&EggLastMechCamera::OnUpdate, this, _1));
         }
         m_frame = m_motion->startFrame;
-        m_request = fn_801CED24(m_cameraMode, 0, 0, 0, 0, 0, 1);
+        m_request = CreateExternalCameraRequest(m_cameraMode, 0, PJSCamera::Adjust::None, 0,
+                                                PJSCamera::Adjust::None, 0,
+                                                CameraRequest::FLAG_RESET_START);
         m_matrix = Matrix34::Translation(position);
         m_matrix.RotateY(rotation.y);
         m_matrix.RotateX(rotation.x);
@@ -173,7 +180,7 @@ bool EggLastMechCamera::ShouldStopFollowCamera() {
 
 void EggLastMechCamera::EndMotion() {
     if (!m_request.expired()) {
-        fn_801CEAD4(m_request);
+        ReleaseExternalCameraRequest(m_request);
         m_stopped = true;
         m_camera->Stop();
         if (!ShouldStopFollowCamera()) {

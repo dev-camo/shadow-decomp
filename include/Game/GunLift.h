@@ -85,15 +85,16 @@ class GunLift : public TVehicleBase {
     virtual void Update(float dt);
     /* After TVehicleBase's: clears m_gunPitch and m_speed, sets m_damageEnabled of the turret's and
      * the gun's attack objects to true (each only when its collision object and then its attack
-     * object lock), requests the camera (fn_801CED24), calls the gun model's RequestMotion(2, 1)
-     * and sets FLAG_GUN_MOTION_ACTIVE in m_liftFlags whatever the result, creates m_gunParticleCtrl
-     * and m_effect and passes sound 0x7637 to AudioManager::Play. */
+     * object lock), requests the camera (PJSCamera::CreateExternalCameraRequest), calls the gun
+     * model's RequestMotion(2, 1) and sets FLAG_GUN_MOTION_ACTIVE in m_liftFlags whatever the
+     * result, creates m_gunParticleCtrl and m_effect and passes sound 0x7637 to
+     * AudioManager::Play. */
     virtual void fn_801B62C4(const boost::weak_ptr<CharInfo> &character);
     /* After TVehicleBase's: clears ELEMENT_ACTIVE of m_effect when it locks, releases m_effect and
      * m_gunParticleCtrl, passes 2 to the gun model's ReleaseMotion, sets m_damageEnabled of the
      * attack objects to false (each only when its collision object and then its attack object
-     * lock), clears m_gunPitch and m_speed, withdraws the camera request (fn_801CEAD4), stops both
-     * sounds and passes m_shotObject to fn_8034DB60. */
+     * lock), clears m_gunPitch and m_speed, releases the camera request, stops both sounds and
+     * passes m_shotObject to fn_8034DB60. */
     virtual void fn_801B6254();
     /* Return true (false in TVehicleBase). */
     virtual bool fn_801B624C();

@@ -12,6 +12,7 @@
 #include "Game/AngleConversion.h"
 #include "Game/MissionClearCollision.h"
 #include "Game/CameraManager.h"
+#include "Game/PJSCameraIds.h"
 #include "Game/Bullet.h"
 #include "Game/CameraScreenManager.h"
 #include "Game/AudioManager.h"
@@ -27,6 +28,8 @@
 #include "rw/rwcore.h"
 
 using Effect::System::EffectElement;
+using PJSCamera::CreateExternalCameraRequest;
+using PJSCamera::ReleaseExternalCameraRequest;
 using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::Camera::CameraManager;
 using SonicteamUSA::System::Camera::CameraScreenManager;
@@ -276,7 +279,8 @@ void SetWatchCamera::StartCamera() {
     m_cameraMode = CreateCameraModeUser(0, 0);
     m_cameraMode->m_updateCallback =
         CameraUpdateCallback(boost::bind(&SetWatchCamera::OnCameraUpdate, this, _1));
-    m_cameraRequest = fn_801CED24(m_cameraMode, 0, 0, 0, 0, 0, 0);
+    m_cameraRequest = CreateExternalCameraRequest(m_cameraMode, 0, PJSCamera::Adjust::None, 0,
+                                                  PJSCamera::Adjust::None, 0, 0);
 
     if (m_monitor.get() != 0) {
         m_monitor->Show();
@@ -287,7 +291,7 @@ void SetWatchCamera::StartCamera() {
 }
 
 void SetWatchCamera::StopCamera() {
-    fn_801CEAD4(m_cameraRequest);
+    ReleaseExternalCameraRequest(m_cameraRequest);
     if (m_cameraMode.get() != 0) {
         ReleaseCameraModeUser(m_cameraMode);
     }

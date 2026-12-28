@@ -14,6 +14,7 @@
 #include "Game/EffectLauncher.h"
 #include "Game/EffectManagerPJS.h"
 #include "Game/ExternalCameraRequest.h"
+#include "Game/CameraRequest.h"
 #include "Game/KeyFrameMotion.h"
 #include "Game/PJSCameraIds.h"
 #include "Game/Player.h"
@@ -52,6 +53,8 @@
 
 using Effect::PJS::EffectManagerPJS;
 using Effect::System::EffectElement;
+using PJSCamera::CreateExternalCameraRequest;
+using PJSCamera::ReleaseExternalCameraRequest;
 using Player::PlayerBase;
 using Player::PlayerMotion;
 using Player::PlayerMotionNode;
@@ -59,6 +62,7 @@ using SonicteamUSA::System::Camera::CameraAdjustParam;
 using SonicteamUSA::System::Camera::CameraMode;
 using SonicteamUSA::System::Camera::CameraModeParam;
 using SonicteamUSA::System::Camera::CameraModeUser;
+using SonicteamUSA::System::Camera::CameraRequest;
 using SonicteamUSA::System::Camera::CreateCameraModeUser;
 using SonicteamUSA::System::Camera::DiagonalToViewAngles;
 
@@ -487,7 +491,7 @@ CameraDemo::CameraDemo(Task *parent, const boost::shared_ptr<PlayerBase> &player
 }
 
 CameraDemo::~CameraDemo() {
-    fn_801CEAD4(m_request);
+    ReleaseExternalCameraRequest(m_request);
     g_gameState.currentStage.SetCameraDemoActive(0);
     m_player->SetIgnoreCameraTranparent(m_player->GetUserID(), 0);
 }
@@ -562,22 +566,22 @@ void CameraDemo::CreateCameraMode() {
 void CameraDemo::StartChaosBlastCamera() {
     CreateCameraMode();
     CameraAdjustParam params(0.25f, 0.0f);
-    m_request = fn_801CED24(m_cameraMode, 0, 0, 0, 1, &params, 1);
+    m_request = CreateExternalCameraRequest(m_cameraMode, 0, PJSCamera::Adjust::None, 0,
+                                            PJSCamera::Adjust::LinerWorld, &params,
+                                            CameraRequest::FLAG_RESET_START);
 }
 
 void CameraDemo::StartChaosControlCamera() {
     CreateCameraMode();
-    m_request = fn_801CED24(m_cameraMode, 0, 0, 0, -1, 0, 0);
+    m_request = CreateExternalCameraRequest(m_cameraMode, 0, PJSCamera::Adjust::None, 0,
+                                            PJSCamera::Adjust::Void, 0, 0);
 }
 
 void CameraDemo::StartLookFront() {
-    fn_801CEAD4(m_request);
+    ReleaseExternalCameraRequest(m_request);
     g_gameState.currentStage.SetCameraDemoActive(0);
-    /* The mode is "LookFront" (0xB in PJSCameraFactory) for camera unit 0. 140 degrees is its
-     * diagonal view angle (DiagonalToViewAngles), and the six floats are its parameters (see
-     * UnkLookFrontState_801C557C). The two pairs are the times that the points and the view angles
-     * take (see CameraAdjust): first for the adjuster that leads into the mode (2, "LinerLocal"),
-     * second for the one that leads out of it (3, "OnlyAov"). */
+    /* 140 degrees is the diagonal view angle of the camera (DiagonalToViewAngles). The six floats
+     * are explained at UnkLookFrontState_801C557C. */
     CameraModeParam params;
     params.SetViewAngles(DiagonalToViewAngles(DegreesToRadians(140.0f)));
     params.m_float[0] = 200.0f;
@@ -586,11 +590,12 @@ void CameraDemo::StartLookFront() {
     params.m_float[3] = 360.0f;
     params.m_float[4] = 60.0f;
     params.m_float[5] = 180.0f;
-    CameraAdjustParam first(1.0f, 2.0f);
-    CameraAdjustParam second(0.0f, 0.5f);
+    CameraAdjustParam adjustParams(1.0f, 2.0f);
+    CameraAdjustParam returnAdjustParams(0.0f, 0.5f);
     boost::shared_ptr<CameraMode> mode =
         SonicteamUSA::System::Camera::CreateCameraMode(PJSCamera::Mode::LookFront, &params, 0);
-    m_request = fn_801CED24(mode, 0, 2, &first, 3, &second, 0);
+    m_request = CreateExternalCameraRequest(mode, 0, PJSCamera::Adjust::LinerLocal, &adjustParams,
+                                            PJSCamera::Adjust::OnlyAov, &returnAdjustParams, 0);
 }
 
 Belt::Belt(Task *parent, const boost::shared_ptr<PlayerBase> &player, float width)
