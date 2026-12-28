@@ -4,6 +4,7 @@
 #include "Game/ScoreData.h"
 #include "Game/VacuumObject.h"
 #include "Game/Geometry.h"
+#include "Game/fn_8033E644.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 
@@ -16,15 +17,15 @@ namespace VacuumContainer {
  * CONTAINER, HRD_CONTAINER, SECRET CONTAINER or WEAPON_CONTAINER gadget's model while a character
  * pulls it in (inferred from the names). It keeps the container's model and the three values that
  * its container passes: the CONTAINER's or HRD_CONTAINER's "model", "select" and "value"
- * parameters, 0, 6 and the SECRET CONTAINER's "weapon" parameter, or the WEAPON_CONTAINER's "kind"
- * parameter, 2 and its "weapon" parameter. While it is pulled in it turns its model from its
- * rotation towards the one that ForwardUpToRotationZXY builds from m_forward and m_up (see Update)
- * and spins it about its x axis. Member names and the names of the methods that are not virtual are
- * inferred from the code. */
+ * parameters, 0, SELECT_SECRET and the SECRET CONTAINER's "weapon" parameter, or the
+ * WEAPON_CONTAINER's "kind" parameter, SELECT_WEAPON and its "weapon" parameter. While it is pulled
+ * in it turns its model from its rotation towards the one that ForwardUpToRotationZXY builds from
+ * m_forward and m_up (see Update) and spins it about its x axis. Member names and the names of the
+ * methods that are not virtual are inferred from the code. */
 class Container : public VacuumObject {
   public:
     Container(VacuumCommand *command, const boost::shared_ptr<GadgetModelInfo> &model,
-              int modelIndex, int select, int value, ScoreId scoreId);
+              int modelIndex, ::Container::Select select, int value, ScoreId scoreId);
     virtual ~Container();
     /* Passes rotation on to VacuumObject's implementation and keeps a copy in m_rotation. */
     virtual void SetRotation(const Angle3 *rotation);
@@ -69,11 +70,11 @@ class Container : public VacuumObject {
     /* The rotation that SetRotation was last given; the constructor zeroes it. */
     /* 0x20 */ Angle3 m_rotation;
     /* 0x2C */ boost::shared_ptr<GadgetModelInfo> m_model;
-    /* The CONTAINER's or HRD_CONTAINER's "model", "select" and "value" parameters (see
-     * Container.h and ContainerHard.h), 0, 6 and the "weapon" parameter (see ContainerSecret.h), or
-     * the "kind" parameter, 2 and the "weapon" parameter (see ContainerWeapon.h). */
+    /* The CONTAINER's or HRD_CONTAINER's "model", "select" and "value" parameters (see Container.h
+     * and ContainerHard.h), 0, SELECT_SECRET and the "weapon" parameter (see ContainerSecret.h), or
+     * the "kind" parameter, SELECT_WEAPON and the "weapon" parameter (see ContainerWeapon.h). */
     /* 0x34 */ s32 m_modelIndex;
-    /* 0x38 */ s32 m_select;
+    /* 0x38 */ ::Container::Select m_select;
     /* 0x3C */ s32 m_value;
     /* The angle about the x axis that Update advances (0 after construction). */
     /* 0x40 */ float m_spin;
@@ -92,13 +93,14 @@ CHECK_SIZEOF(Container, 0x48);
  * container calls it for a VacuumCommand, with its "model", "select" and "value" parameters, its
  * own position and rotation and an id, and so does the HRD_CONTAINER gadget's container
  * (Game/ContainerHard.h); the SECRET CONTAINER gadget's container (Game/ContainerSecret.h) passes
- * 0, 6 and its "weapon" parameter in place of the three parameters, and the WEAPON_CONTAINER
- * gadget's container (Game/ContainerWeapon.h) its "kind" parameter, 2 and its "weapon" parameter.
+ * 0, SELECT_SECRET and its "weapon" parameter in place of the three parameters, and the
+ * WEAPON_CONTAINER gadget's container (Game/ContainerWeapon.h) its "kind" parameter, SELECT_WEAPON
+ * and its "weapon" parameter.
  *
  * The signature is inferred: the bytes give the eight integer register arguments, but not the
  * parameter types, the pointer or reference spellings or the const qualifiers. */
 extern "C" void fn_80254384(VacuumCommand *command, const boost::shared_ptr<GadgetModelInfo> &model,
-                            int modelIndex, int select, int value, const Vector3 *position,
-                            const Angle3 *rotation, ScoreId scoreId);
+                            int modelIndex, Container::Select select, int value,
+                            const Vector3 *position, const Angle3 *rotation, ScoreId scoreId);
 
 #endif

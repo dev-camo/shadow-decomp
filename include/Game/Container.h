@@ -10,6 +10,7 @@
 #include "Game/ScoreData.h"
 #include "Game/BitSet.h"
 #include "Game/Geometry.h"
+#include "Game/fn_8033E644.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include <dolphin/types.h>
@@ -22,15 +23,12 @@ namespace Container {
 /* The CONTAINER gadget's parameters, in the order of its parameter table ("model", "select",
  * "value"; member names from the table). */
 struct ContainerParams {
-    ContainerParams() : model(0), select(0), value(0) {}
+    ContainerParams() : model(0), select(SELECT_NONE), value(0) {}
 
     /* The model's index; the table's limit is 2. */
     /* 0x0 */ s32 model;
-    /* What the container holds; the labels are "None", "Item", "Weapon", "Ring", "HealUnit" and
-     * "EnergyCore". */
-    /* 0x4 */ s32 select;
-    /* 0x8 */ s32
-        value; /* labelled by the item type or weapon kind, "Ring Num", "Hero" or "Dark" */
+    /* 0x4 */ s32 select; /* Select: what the container holds */
+    /* 0x8 */ s32 value;  /* its meaning depends on select (see Select) */
 };
 CHECK_SIZEOF(ContainerParams, 0xC);
 
@@ -51,8 +49,8 @@ CHECK_SIZEOF(ContainerParams, 0xC);
  *   and its sweep test, when fn_801BFC28 reports true, enters STATE_BROKEN.
  * - In STATE_WAITING an attack that is not a jump enters STATE_BROKEN (see OnDamage); the update in
  *   STATE_BROKEN calls SpawnDebris (fn_8033E644, which uses the model's entries only when the model
- *   is not null) and SpawnContents (fn_8033E828, which creates nothing for select 0 and lowers the
- *   position by 10 for select 4), then sets FLAG_DONE (see Update).
+ *   is not null) and SpawnContents (fn_8033E828, which creates nothing for SELECT_NONE and lowers
+ *   the position by 10 for SELECT_HEAL_UNIT), then sets FLAG_DONE (see Update).
  * - In STATE_WAITING a VacuumCommand hands the model to fn_80254384 and enters STATE_VACUUMED.
  * GadgetPickup::PickupBaseTask's update calls Update and then TestFlags with TEST_DONE, which
  * reports FLAG_DONE, and finishes the task when it is true. Method, member and constant names are

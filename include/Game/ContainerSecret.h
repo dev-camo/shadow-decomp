@@ -27,10 +27,10 @@ namespace Container {
  * - Its model comes from the file CONTAINERSECRET.BIN and Initialize loads it once; it has no model
  *   parameter, so Reset never reloads the model.
  * - Its one parameter is "weapon" (m_weapon). It passes MODEL_INDEX where ContainerNormal passes
- *   its "model" parameter (fn_8027B338, fn_80254384 and fn_8033E644), SELECT_SECRET and m_weapon
- *   where ContainerNormal passes its "select" and "value" parameters (fn_8027B338, fn_80254384 and
- *   fn_8033E828), and SCORE_CONTAINER_WEAPON_SPECIAL where ContainerNormal passes GetScoreId()
- *   (fn_8027B338, fn_80254384 and AddScore).
+ *   its "model" parameter (fn_8027B338, fn_80254384 and fn_8033E644), SELECT_SECRET (see
+ *   Game/fn_8033E644.h) and m_weapon where ContainerNormal passes its "select" and "value"
+ *   parameters (fn_8027B338, fn_80254384 and fn_8033E828), and SCORE_CONTAINER_WEAPON_SPECIAL where
+ *   ContainerNormal passes GetScoreId() (fn_8027B338, fn_80254384 and AddScore).
  * - A PickupCommand only keeps the picker; it does not record the command's other values.
  * - A ThrowCommand does not call the model's DisableAllCollisionSettings before it hands the model
  *   to fn_8027B338; the update in STATE_BROKEN calls it before SpawnDebris.
@@ -73,15 +73,9 @@ class ContainerSecret : public GadgetPickup::PickupBase {
         FLAG_SWEEP = 4
     };
 
-    /* What the container passes where ContainerNormal passes its "model" and "select" parameters
-     * (names inferred from those parameters; neither is a recovered label). */
-    enum {
-        MODEL_INDEX = 0,
-        /* The value after ContainerNormal's six "select" labels (0 to 5); for it fn_8033E828
-         * passes the position, the rotation, the vector (0, 1, 0) and the value to fn_8033E9A0
-         * (see Game/fn_8033E644.h). */
-        SELECT_SECRET = 6
-    };
+    /* What the container passes where ContainerNormal passes its "model" parameter (name inferred
+     * from that parameter; it is not a recovered label). */
+    enum { MODEL_INDEX = 0 };
 
     /* Builds the PickupBase with ID_CONTAINER, zeroes m_weapon and calls SetName with
      * "ContainerSecret". */
