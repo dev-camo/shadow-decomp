@@ -352,7 +352,7 @@ void EggShadowAndroid::ShootMissile() {
     }
 }
 
-float EggShadowAndroid::fn_8019B4E8() const {
+float EggShadowAndroid::GetMaxHp() const {
     return 8.0f;
 }
 
@@ -388,11 +388,11 @@ int EggShadowAndroid::fn_80180C58() const {
     return MOTION_DEAD;
 }
 
-float EggShadowAndroid::fn_8019B4E0() const {
+float EggShadowAndroid::GetGravity() const {
     if (m_noGravity) {
         return 0.0f;
     }
-    return EnemyParamCommon::fn_8019B4E0();
+    return EnemyParamCommon::GetGravity();
 }
 
 void EggShadowAndroid::fn_801A8020(AttackCallbackParam *param) {

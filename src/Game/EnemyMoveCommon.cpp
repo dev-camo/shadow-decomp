@@ -155,7 +155,7 @@ void EnemyMoveCommon::UpdateMovement(float deltaTime) {
             movement += m_wallProbe.GetDisplacement();
         }
     }
-    movement.y -= deltaTime * m_enemy->m_parameter->fn_8019B4E0();
+    movement.y -= deltaTime * m_enemy->m_parameter->GetGravity();
     Vector3 probePosition = m_enemy->GetPosition() + movement;
     probePosition.y += m_enemy->m_parameter->GetDimensions()->groundProbeOffsetY;
     Vector3 position = probePosition;
@@ -224,16 +224,16 @@ void EnemyMoveCommon::StartKnockback() {
         m_enemy->m_status->GetDamageDirection() == EnemyStatFunc::DAMAGE_FRONT ? 1.0f : -1.0f);
     m_knockbackVelocity = direction;
     m_knockbackVelocity = RotateY(m_knockbackVelocity, m_enemy->GetRotation().y);
-    m_knockbackVelocity *= m_enemy->m_parameter->fn_8019B4F0()[0];
-    m_knockbackVelocity.y =
-        m_enemy->m_parameter->fn_8019B4E0() * m_enemy->m_parameter->fn_8019B4F0()[1];
+    m_knockbackVelocity *= m_enemy->m_parameter->GetKnockbackParams()->speed;
+    m_knockbackVelocity.y = m_enemy->m_parameter->GetGravity() *
+                            m_enemy->m_parameter->GetKnockbackParams()->verticalScale;
 }
 
 Vector3 EnemyMoveCommon::UpdateKnockback(float deltaTime) {
     Vector3 displacement;
     displacement = m_knockbackVelocity * deltaTime;
 
-    float vertical = m_knockbackVelocity.y - deltaTime * m_enemy->m_parameter->fn_8019B4E0();
+    float vertical = m_knockbackVelocity.y - deltaTime * m_enemy->m_parameter->GetGravity();
     m_knockbackVelocity.y = vertical;
     if (vertical < 0.0f) {
         m_knockbackVelocity.y = 0.0f;

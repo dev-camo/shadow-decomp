@@ -124,7 +124,7 @@ class EggShadowAndroid : public EnemyWalkerCommon {
      * and steps m_muzzleIndex through 0-7, ATTACK_EVENT_SHOOT fires it (ShootMissile). */
     virtual void fn_8019B408(EnemyMotionEventArg &event);
     virtual bool fn_8019B40C(UnkEnemyDispEvent_8019B40C *event);
-    virtual float fn_8019B4E8() const;
+    virtual float GetMaxHp() const;
     /* Counts m_waitMotionCount down; when it passes 0 it is reset to 2 plus RandomInt(5) (2 to 6,
      * or 7 in the rare case where the random float rounds up to 1.0f) and MOTION_WAIT_ACTION1 or
      * MOTION_WAIT_ACTION2 is returned at random, otherwise MOTION_WAIT. */
@@ -137,7 +137,7 @@ class EggShadowAndroid : public EnemyWalkerCommon {
     virtual int fn_8019B4D0() const;
     virtual int fn_80180C58() const;
     /* 0 while m_noGravity is set, EnemyParamCommon's value otherwise. */
-    virtual float fn_8019B4E0() const;
+    virtual float GetGravity() const;
     virtual void fn_8019B35C(SetAdapter *owner);
     virtual void fn_8019B360(SetAdapter *owner);
 

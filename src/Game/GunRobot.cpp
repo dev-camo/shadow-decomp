@@ -291,8 +291,8 @@ void GunRobot::fn_8019B408(EnemyMotionEventArg &event) {
     }
 }
 
-/* Event 14 (destroyed): shakes the camera, vibrates the pad and plays sound 0x601C; event 13
- * plays sound 0x601D; event 25 sets field_0x2E5 when the movement's slot 0x18 agrees. */
+/* Event 14 (destroyed) shakes the camera, vibrates the pad and plays sound 0x601C. Event 13
+ * plays sound 0x601D. Event 25 sets field_0x2E5 when the robot is on the ground. */
 bool GunRobot::fn_8019B40C(UnkEnemyDispEvent_8019B40C *event) {
     if (EnemyDispCommon::fn_8019B40C(event)) {
         return true;
@@ -316,7 +316,7 @@ bool GunRobot::fn_8019B40C(UnkEnemyDispEvent_8019B40C *event) {
     return false;
 }
 
-float GunRobot::fn_8019B4E8() const {
+float GunRobot::GetMaxHp() const {
     if (m_setData.bodyType == 0) {
         return 8.0f;
     }

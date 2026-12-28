@@ -103,7 +103,7 @@ class GunBigfoot : public EnemyWalkerCommon {
     virtual void fn_8019B3A0();                                                             // 0x258
     virtual void fn_8019B408(EnemyMotionEventArg &event);                                   // 0x25C
     virtual bool fn_8019B40C(UnkEnemyDispEvent_8019B40C *event);                            // 0x260
-    virtual float fn_8019B4E8() const;                                                      // 0x264
+    virtual float GetMaxHp() const;                                                         // 0x264
     virtual int fn_8017E14C() const;                                                        // 0x268
     virtual int fn_8017EE98();                                                              // 0x26C
     virtual int fn_8019B4C8();                                                              // 0x270
@@ -114,7 +114,7 @@ class GunBigfoot : public EnemyWalkerCommon {
     virtual int fn_8017FA78();                   // 0x278
     virtual int fn_8019B4D0() const;             // 0x27C
     virtual int fn_80180C58() const;             // 0x280
-    virtual float fn_8019B4E0() const;           // 0x284
+    virtual float GetGravity() const;            // 0x284
     virtual void fn_8019B35C(SetAdapter *owner); // 0x288
     virtual void fn_8019B360(SetAdapter *owner); // 0x28C
 

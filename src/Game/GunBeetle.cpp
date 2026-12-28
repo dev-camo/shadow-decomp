@@ -351,7 +351,7 @@ void GunBeetleBase::fn_80183A58() {
     }
 }
 
-float GunBeetleBase::fn_8019B4E8() const {
+float GunBeetleBase::GetMaxHp() const {
     if (m_setData.bodyType == 0) {
         return 2.0f;
     }

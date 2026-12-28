@@ -21,6 +21,15 @@ struct EnemyDimensions {
 };
 CHECK_SIZEOF(EnemyDimensions, 0x18);
 
+/* StartKnockback scales the horizontal direction by speed and gravity by verticalScale.
+ * The names and the grouping into a record are inferred. */
+struct EnemyKnockbackParams {
+    /* 0x00 */ float speed;
+    /* 0x04 */ float verticalScale;
+    /* 0x08 */ float field_0x08;
+};
+CHECK_SIZEOF(EnemyKnockbackParams, 0x0C);
+
 /* EnemyParaFunc is the original RTTI name. The query names and types are inferred from
  * the implementations, the resource tables and the callers.
  *
@@ -106,13 +115,13 @@ class EnemyParaFunc {
     /* 0x64 */ virtual int fn_8019B4D8() {
         return -1;
     }
-    /* 0x68 */ virtual float fn_8019B4E0() const {
+    /* 0x68 */ virtual float GetGravity() const {
         return 0.0f;
     }
-    /* 0x6C */ virtual float fn_8019B4E8() const {
+    /* 0x6C */ virtual float GetMaxHp() const {
         return 0.0f;
     }
-    /* 0x70 */ virtual const float *fn_8019B4F0() const {
+    /* 0x70 */ virtual const EnemyKnockbackParams *GetKnockbackParams() const {
         return 0;
     }
     /* 0x74 */ virtual const UnkEnemyParaEntry_801A6230 *fn_8019B4F8() const {

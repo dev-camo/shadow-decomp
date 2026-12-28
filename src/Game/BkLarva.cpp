@@ -184,7 +184,7 @@ void BkLarva::fn_8018B12C(float dt) {
     m_charInfo->m_position += m_charInfo->m_movementDelta;
     m_charInfo->m_movementDelta.Clear();
     if (field_0x98) {
-        m_charInfo->m_velocity.y -= lbl_804CC424[ENEMY_BK_LARVA][6] * dt;
+        m_charInfo->m_velocity.y -= g_enemyMoveParams[ENEMY_BK_LARVA].gravity * dt;
     }
     if (!m_generator->m_boundary.IsInMoveSphere(m_charInfo->m_position)) {
         m_charInfo->m_position = previous;
@@ -448,8 +448,9 @@ void BkLarva::OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &pa
     if (m_generator->m_up.y > 0.8f) {
         velocity = param.m_direction;
         velocity.y = 0.0f;
-        velocity *= lbl_804CC604[ENEMY_BK_LARVA][0];
-        velocity.y = 0.5f * (lbl_804CC424[ENEMY_BK_LARVA][6] * lbl_804CC604[ENEMY_BK_LARVA][1]);
+        velocity *= g_enemyKnockbackParams[ENEMY_BK_LARVA].speed;
+        velocity.y = 0.5f * (g_enemyMoveParams[ENEMY_BK_LARVA].gravity *
+                             g_enemyKnockbackParams[ENEMY_BK_LARVA].verticalScale);
     } else if (m_generator->m_up.y >= -0.001f) {
         velocity = m_generator->m_up;
         velocity *= 20.0f;

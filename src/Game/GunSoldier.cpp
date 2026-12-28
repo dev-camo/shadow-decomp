@@ -513,8 +513,8 @@ bool GunSoldierBase::fn_8019B40C(UnkEnemyDispEvent_8019B40C *event) {
  * placeholders). field_0x278 is the weapon type (0 none, 1-6 index s_weaponKinds; see
  * SoldierCommonBase::fn_801989D4), field_0x270 the HaveShield flag (placement with an offset is
  * AppearType 4, field_0x274 == 4) and field_0x344 the attack choice the AI records. */
-float GunSoldierBase::fn_8019B4E8() const {
-    return EnemyParamCommon::fn_8019B4E8();
+float GunSoldierBase::GetMaxHp() const {
+    return EnemyParamCommon::GetMaxHp();
 }
 
 int GunSoldierBase::fn_8017E14C() const {

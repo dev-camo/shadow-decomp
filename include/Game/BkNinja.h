@@ -117,7 +117,7 @@ class BkNinja : public EnemyWalkerCommon {
     virtual bool fn_8019B40C(UnkEnemyDispEvent_8019B40C *event);
     virtual void fn_801812C8();
     virtual const Matrix34 *fn_8019B3AC();
-    virtual float fn_8019B4E8() const;
+    virtual float GetMaxHp() const;
     virtual int fn_8017E14C() const;
     virtual int fn_8017EE98();
     virtual int fn_8019B4C8();
@@ -125,7 +125,7 @@ class BkNinja : public EnemyWalkerCommon {
     virtual int fn_8017FA78();
     virtual int fn_8019B4D0() const;
     virtual int fn_80180C58() const;
-    virtual float fn_8019B4E0() const;
+    virtual float GetGravity() const;
     virtual void fn_8019B35C(SetAdapter *owner);
     virtual void fn_8019B360(SetAdapter *owner);
     virtual void fn_801A84D4();
@@ -172,8 +172,8 @@ class BkNinja : public EnemyWalkerCommon {
     /* 0x270 */ BkNinjaSetData m_setData;
     /* 0x2CC */ EnemyWeapon *m_weapon;
     /* 0x2D0 */ WarpPos m_warpPos;
-    /* Set during WaitWarp and MoveDisappear; IsInAir, WasInAir and fn_8019B4E0 return 0
-     * while it is set. */
+    /* While warping in WaitWarp and MoveDisappear, IsInAir and WasInAir return false
+     * and GetGravity returns zero. */
     /* 0x2D4 */ bool m_warping;
     /* The vehicle the enemy rides (set by fn_8019B3A0 for APPEAR_AIR_SAUCER). */
     /* 0x2D8 */ boost::weak_ptr<Vehicle::TVehicleBase> m_vehicle;

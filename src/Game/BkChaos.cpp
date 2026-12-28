@@ -705,7 +705,7 @@ float BkChaos::GetDamagePerChibi() const {
     return m_setData.maxLife;
 }
 
-float BkChaos::fn_8019B4E8() const {
+float BkChaos::GetMaxHp() const {
     return m_setData.maxLife;
 }
 

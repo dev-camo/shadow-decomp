@@ -60,7 +60,7 @@ class BkWingLargeBase : public FlyerCommonBase {
     virtual void fn_8019B35C(SetAdapter *owner);
     virtual void fn_8019B360(SetAdapter *owner);
     virtual bool fn_8019B40C(UnkEnemyDispEvent_8019B40C *event);
-    virtual float fn_8019B4E0() const;
+    virtual float GetGravity() const;
 
     /* 0x310 */ BkWingLargeSetData m_setData;
     /* The wing sound, played while the byte at 0x30C is set. */
