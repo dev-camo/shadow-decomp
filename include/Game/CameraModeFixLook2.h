@@ -10,67 +10,58 @@
 
 namespace PJSCamera {
 
-/* The object that PJSCamera::CameraModeFixLook2 owns at 0xB4 (placeholder name after its
- * constructor, USA (GUPE8P) 0x801C1804; the original class is unknown). It holds the second end of
- * the segment along which OnUpdate measures the target's fraction, the look point for the fraction
- * 1, the two pairs of floats that OnUpdate interpolates between by that fraction, and the fraction
- * of the last update. CameraModeFixLook2's constructor overwrites the four floats and the two
- * vectors from its copy of the parameter block. */
-struct UnkFixLook2State_801C1804 {
-    /* 0x801C1804: the behind offsets from the file's static float of 60, the head offsets from the
-     * one of 10, field_0x10 from g_defaultEye, field_0x1C from g_defaultLook and currentRate 0. */
-    UnkFixLook2State_801C1804();
+/* What CameraModeFixLook2 keeps besides its parameters (name inferred). The rate says where the
+ * target is along the line from the eye of the parameters to m_eye2, from 0 to 1. The offsets and
+ * the look point change with it from their first value to their second.
+ *
+ * The E3 2005 prototype (G9SJ8P) displays the offsets as "Boffset1", "Hoffset1", "Boffset2" and
+ * "Hoffset2" and the rate as "CurrentRate" (0x8021961C). The names are inferred from these labels
+ * and from "BehindOfst" and "HeadOfst" of CameraModeFixLook, which has the same two offsets. */
+struct FixLook2Impl {
+    /* 0x801C1804: 60 behind the target and 10 above it, m_eye2 and m_look2 at g_defaultEye and
+     * g_defaultLook, and the rate 0. */
+    FixLook2Impl();
     /* Empty. Declared in the class (inferred): boost::checked_delete for this class is called out
      * of line (0x801C16C0, called at 0x801C1694 in the scoped pointer's destructor). This compiler
      * keeps checked_delete out of line when its delete calls an inline destructor; without a
      * declared destructor it is expanded into the scoped pointer's destructor (measured). */
-    ~UnkFixLook2State_801C1804() {}
+    ~FixLook2Impl() {}
 
-    /* The E3 2005 prototype (G9SJ8P) displays the four floats as "Boffset1", "Hoffset1", "Boffset2"
-     * and "Hoffset2" and the last member as "CurrentRate" (0x8021961C). The names are inferred from
-     * these labels and from "BehindOfst" and "HeadOfst" of CameraModeFixLook. */
-    /* The factor along the unit direction from the look point to the target point that OnUpdate
-     * adds to the target point for the eye, at the fraction 0 (behindOffset1) and 1
-     * (behindOffset2). */
-    /* 0x00 */ float behindOffset1;
-    /* The factor of the target's vector at 0x30 that OnUpdate adds to the target's vector at 0x0
-     * for the target point, at the fraction 0 (headOffset1) and 1 (headOffset2). */
-    /* 0x04 */ float headOffset1;
-    /* 0x08 */ float behindOffset2;
-    /* 0x0C */ float headOffset2;
-    /* The second end of the segment; the first is the eye of the mode's copy of the parameter
-     * block. */
-    /* 0x10 */ Vector3 field_0x10;
-    /* The look point at the fraction 1; at the fraction 0 it is the look point of the mode's copy
-     * of the parameter block. */
-    /* 0x1C */ Vector3 field_0x1C;
-    /* The fraction that OnUpdate used last. */
-    /* 0x28 */ float currentRate;
+    /* 0x00 */ float m_behindOffset1;
+    /* 0x04 */ float m_headOffset1;
+    /* 0x08 */ float m_behindOffset2;
+    /* 0x0C */ float m_headOffset2;
+    /* The end of the line, and the second look point. The first ones are in the parameters. */
+    /* 0x10 */ Vector3 m_eye2;
+    /* 0x1C */ Vector3 m_look2;
+    /* The rate of the last update. No function reads it. */
+    /* 0x28 */ float m_currentRate;
 
   private:
     /* Reconstruction safeguards: the native copy and assignment are not recovered. */
-    UnkFixLook2State_801C1804(const UnkFixLook2State_801C1804 &);
-    UnkFixLook2State_801C1804 &operator=(const UnkFixLook2State_801C1804 &);
+    FixLook2Impl(const FixLook2Impl &);
+    FixLook2Impl &operator=(const FixLook2Impl &);
 };
-CHECK_OFFSETOF(UnkFixLook2State_801C1804, field_0x10, 0x10);
-CHECK_OFFSETOF(UnkFixLook2State_801C1804, field_0x1C, 0x1C);
-CHECK_OFFSETOF(UnkFixLook2State_801C1804, currentRate, 0x28);
-CHECK_SIZEOF(UnkFixLook2State_801C1804, 0x2C);
+CHECK_OFFSETOF(FixLook2Impl, m_eye2, 0x10);
+CHECK_OFFSETOF(FixLook2Impl, m_look2, 0x1C);
+CHECK_OFFSETOF(FixLook2Impl, m_currentRate, 0x28);
+CHECK_SIZEOF(FixLook2Impl, 0x2C);
 
-/* PJSCamera::CameraModeFixLook2 (class name from RTTI): a camera mode that measures where the
- * target of its camera unit lies along a segment and, by that fraction, interpolates its look point
- * and the two factors with which it places its eye, as CameraModeFixLook does with fixed ones; then
- * it runs its collision process when it has one. Create allocates 0xB8 bytes. The virtual functions
- * are declared in the order of its vtable (0x8053C038). */
+/* PJSCamera::CameraModeFixLook2 (class name from RTTI): a camera that stands behind the target of
+ * its camera unit, as CameraModeFixLook does, but blends the look point and both offsets while the
+ * target moves along a line. Create allocates 0xB8 bytes. The virtual functions are declared in the
+ * order of its vtable (0x8053C038). */
 class CameraModeFixLook2 : public PJSCameraMode {
   public:
-    /* 0x801C16E8. */
+    /* 0x801C16E8: takes the view from the mode's copy of the parameters, the four offsets from the
+     * first four of its m_float, and m_eye2 and m_look2 from its second points (GetExtraEye and
+     * GetExtraLook). */
     CameraModeFixLook2(const SonicteamUSA::System::Camera::CameraModeParam *params, int unitIndex);
     /* The create function that PJSCameraFactory registers (name inferred). */
     static SonicteamUSA::System::Camera::CameraMode *
     Create(const SonicteamUSA::System::Camera::CameraModeParam *params, int unitIndex);
 
-    /* Returns 0xD, the id of this mode in PJSCameraFactory (0x801C1328). */
+    /* Returns Mode::FixLook2 (0x801C1328). */
     virtual int GetId();
     /* 0x801C1410. */
     virtual void OnUpdate(SonicteamUSA::System::Camera::CameraRequest *request, float dt);
@@ -81,14 +72,10 @@ class CameraModeFixLook2 : public PJSCameraMode {
     /* 0x801C1600. */
     virtual ~CameraModeFixLook2();
 
-    /* The shared pointer to the collision process: OnSwitchOn empties it or assigns it the result
-     * of a process factory (null when the factory's allocation failed), and OnUpdate runs the
-     * process when it is not null (name inferred). */
+    /* The collision process that OnSwitchOn chose. Null when the request wants none or its
+     * allocation failed. */
     /* 0xAC */ boost::shared_ptr<Collision::ProcessBase> m_process;
-    /* The state: the constructor allocates it and then writes to it without checking for a null
-     * result (a failed allocation leaves the pointer null), and the destructor deletes it through
-     * the scoped pointer (0x801C1630). */
-    /* 0xB4 */ boost::scoped_ptr<UnkFixLook2State_801C1804> field_0xB4;
+    /* 0xB4 */ boost::scoped_ptr<FixLook2Impl> m_impl;
 
   private:
     /* Reconstruction safeguards: the native copy and assignment are not recovered. */
@@ -96,7 +83,7 @@ class CameraModeFixLook2 : public PJSCameraMode {
     CameraModeFixLook2 &operator=(const CameraModeFixLook2 &);
 };
 CHECK_OFFSETOF(CameraModeFixLook2, m_process, 0xAC);
-CHECK_OFFSETOF(CameraModeFixLook2, field_0xB4, 0xB4);
+CHECK_OFFSETOF(CameraModeFixLook2, m_impl, 0xB4);
 CHECK_SIZEOF(CameraModeFixLook2, 0xB8);
 
 } // namespace PJSCamera

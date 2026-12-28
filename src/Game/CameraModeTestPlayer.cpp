@@ -21,17 +21,13 @@ using SonicteamUSA::System::Camera::CameraRequest;
 
 CameraModeTestPlayer::~CameraModeTestPlayer() {}
 
-/* Does nothing unless the character info that PlayerManager::GetPlayerByUser returns for the mode's
- * m_unitIndex locks to a non-null pointer. Then, with "target" for its position:
- * - turns the eye about the target at the same distance: to the pitch and yaw of the eye minus the
- *   target (GetAngleXY) plus twice the y and the x of the first pad's second stick, as degrees,
- *   with the pitch at least -89.9 degrees;
- * - clamps the eye's height over the target to 0 to 2 metres, and its horizontal distance from the
- *   target to at most 12 metres; a nonzero distance below 1.5 metres is scaled up to that (the
- *   scale divides by the distance with no check for 0); while that distance is below 2.5 metres,
- *   the height is also at most 1 metre plus what the distance has over 1.5;
- * - stores in the mode the eye and, as the look point, the eye minus its horizontal offset and
- *   height, which for a nonzero horizontal distance is the target's position up to rounding. */
+/* Does nothing without a character for the player of the camera unit. Otherwise it turns the eye
+ * around the character by twice the values of the first pad's second stick in degrees, with a pitch
+ * of at least -89.9 degrees. The eye then stays 0 to 2 metres above the character and, seen from
+ * above, 1.5 to 12 metres away. Nearer than 2.5 metres its greatest height falls, to 1 metre at 1.5
+ * metres. The look point is the character's position, up to rounding.
+ *
+ * A distance below 1.5 metres is scaled up without a test for 0. */
 void CameraModeTestPlayer::OnUpdate(CameraRequest *, float) {
     boost::shared_ptr<CharInfo> character;
 
@@ -95,15 +91,11 @@ void CameraModeTestPlayer::OnUpdate(CameraRequest *, float) {
 
         flat.y = height;
         eye.y = target.y + flat.y;
-
-        const Vector3 &look = eye - flat;
-
-        m_view.SetPoints(eye, look);
+        m_view.SetPoints(eye, eye - flat);
     }
 }
 
-/* When the adjust id of request is not 0, copies the points and the roll of camera unit 0's view
- * into the mode's. */
+/* A request with an adjuster starts with the view of camera unit 0. */
 void CameraModeTestPlayer::OnSwitchOn(CameraRequest *request) {
     if (request->m_adjustId != Adjust::None) {
         m_view.SetPoints(CameraManager::Instance()->GetView(0));

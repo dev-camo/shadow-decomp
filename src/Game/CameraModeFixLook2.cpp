@@ -11,98 +11,81 @@
 #include "Game/Geometry.h"
 
 using PJSCamera::CameraModeFixLook2;
-using PJSCamera::UnkFixLook2State_801C1804;
+using PJSCamera::FixLook2Impl;
 using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::Camera::CameraManager;
 using SonicteamUSA::System::Camera::CameraMode;
 using SonicteamUSA::System::Camera::CameraModeParam;
 using SonicteamUSA::System::Camera::CameraRequest;
+using SonicteamUSA::System::Camera::CameraTargetInfo;
 using SonicteamUSA::System::Camera::g_defaultEye;
 using SonicteamUSA::System::Camera::g_defaultLook;
 
-/* The defaults of the state's two pairs of floats (names inferred: OnUpdate uses the first pair as
- * the distance of the eye from the target point and the second as the target point's height along
- * the target's vector at 0x30). */
-static const float s_defaultDistance = MetersToUnits(6.0f);
-static const float s_defaultHeight = MetersToUnits(1.0f);
+static const float s_defaultBehindOffset = MetersToUnits(6.0f);
+static const float s_defaultHeadOffset = MetersToUnits(1.0f);
 
-UnkFixLook2State_801C1804::UnkFixLook2State_801C1804()
-    : behindOffset1(s_defaultDistance), headOffset1(s_defaultHeight),
-      behindOffset2(s_defaultDistance), headOffset2(s_defaultHeight), field_0x10(g_defaultEye),
-      field_0x1C(g_defaultLook), currentRate(0.0f) {}
+FixLook2Impl::FixLook2Impl()
+    : m_behindOffset1(s_defaultBehindOffset), m_headOffset1(s_defaultHeadOffset),
+      m_behindOffset2(s_defaultBehindOffset), m_headOffset2(s_defaultHeadOffset),
+      m_eye2(g_defaultEye), m_look2(g_defaultLook), m_currentRate(0.0f) {}
 
-/* Allocates the state (see field_0xB4), replaces the record at 0x0 with one built from the mode's
- * copy of the parameter block, and then sets the state's four floats to the first four of that
- * copy's m_float and its vectors to the copy's m_extraEye and m_extraLook. */
 CameraModeFixLook2::CameraModeFixLook2(const CameraModeParam *params, int unitIndex)
-    : PJSCameraMode(params, unitIndex), field_0xB4(new UnkFixLook2State_801C1804) {
+    : PJSCameraMode(params, unitIndex), m_impl(new FixLook2Impl) {
     m_view = m_params.m_viewParam.GetView();
-    field_0xB4->behindOffset1 = m_params.m_float[0];
-    field_0xB4->headOffset1 = m_params.m_float[1];
-    field_0xB4->behindOffset2 = m_params.m_float[2];
-    field_0xB4->headOffset2 = m_params.m_float[3];
-    field_0xB4->field_0x10 = m_params.GetExtraEye();
-    field_0xB4->field_0x1C = m_params.GetExtraLook();
+    m_impl->m_behindOffset1 = m_params.m_float[0];
+    m_impl->m_headOffset1 = m_params.m_float[1];
+    m_impl->m_behindOffset2 = m_params.m_float[2];
+    m_impl->m_headOffset2 = m_params.m_float[3];
+    m_impl->m_eye2 = m_params.GetExtraEye();
+    m_impl->m_look2 = m_params.GetExtraLook();
 }
 
 CameraModeFixLook2::~CameraModeFixLook2() {}
 
-/* GetClosestPointOnSegment gives the fraction along the segment from the eye point of the mode's
- * copy of the parameter block to the state's field_0x10 of the point closest to the vector at 0x0
- * of the target information of the mode's unit (1 when the segment's squared length is below
- * 0.0001). A fraction below 0 becomes 0, otherwise one above 1 becomes 1 (a NaN fraction passes
- * both comparisons and stays NaN). With the fraction, the look point is interpolated from the
- * copy's look point to the state's field_0x1C, the height from headOffset1 to headOffset2 and the
- * distance from behindOffset1 to behindOffset2. The target point is the information's vector at 0x0
- * plus its vector at 0x30 times the height; the eye is the target point plus the distance times the
- * unit direction from the look point to the target point. When the target point is less than 1e-6
- * from the look point, Vector3::Normalize sets the direction to the zero vector and the eye is the
- * target point (for a finite distance). Then sets the up direction to the information's vector at
- * 0x30, runs the collision process, when the shared pointer to it is not null, with the target
- * point and the information's vector at 0x0, and stores the fraction in the state's currentRate. */
+/* The camera stands on the line from the look point through the point above the target, behind that
+ * point. When the two points are less than 1e-6 apart, Normalize gives the zero vector, and the
+ * camera is at the point above the target. A rate that is not a number passes both limits. */
 void CameraModeFixLook2::OnUpdate(CameraRequest *, float) {
-    const SonicteamUSA::System::Camera::CameraTargetInfo *target =
-        CameraManager::Instance()->GetTargetInfo(m_unitIndex);
-    const Vector3 &segmentStart = m_params.m_viewParam.GetEye();
-    const Vector3 &lookFrom = m_params.m_viewParam.GetLook();
-    const Vector3 &segmentEnd = field_0xB4->field_0x10;
-    const Vector3 &lookTo = field_0xB4->field_0x1C;
-    Line segment(segmentStart, segmentEnd);
-    float fraction;
+    const CameraTargetInfo *target = CameraManager::Instance()->GetTargetInfo(m_unitIndex);
+    const Vector3 &eye1 = m_params.m_viewParam.GetEye();
+    const Vector3 &look1 = m_params.m_viewParam.GetLook();
+    const Vector3 &eye2 = m_impl->m_eye2;
+    const Vector3 &look2 = m_impl->m_look2;
+    Line line(eye1, eye2);
+    float rate;
 
-    GetClosestPointOnSegment(&fraction, &segment, &target->m_cameraTargetPos);
-    if (fraction < 0.0f) {
-        fraction = 0.0f;
-    } else if (fraction > 1.0f) {
-        fraction = 1.0f;
+    GetClosestPointOnSegment(&rate, &line, &target->m_cameraTargetPos);
+    if (rate < 0.0f) {
+        rate = 0.0f;
+    } else if (rate > 1.0f) {
+        rate = 1.0f;
     }
 
-    Vector3 look((lookTo - lookFrom) * fraction + lookFrom);
+    Vector3 look((look2 - look1) * rate + look1);
 
     m_view.SetLook(look);
 
-    float height =
-        field_0xB4->headOffset1 + (field_0xB4->headOffset2 - field_0xB4->headOffset1) * fraction;
-    float distance = field_0xB4->behindOffset1 +
-                     (field_0xB4->behindOffset2 - field_0xB4->behindOffset1) * fraction;
-    Vector3 point(target->m_cameraTargetPos + target->m_worldUp * height);
-    Vector3 offset(point - look);
+    float headOffset =
+        m_impl->m_headOffset1 + (m_impl->m_headOffset2 - m_impl->m_headOffset1) * rate;
+    float behindOffset =
+        m_impl->m_behindOffset1 + (m_impl->m_behindOffset2 - m_impl->m_behindOffset1) * rate;
+    Vector3 headPoint(target->m_cameraTargetPos + target->m_worldUp * headOffset);
+    Vector3 behind(headPoint - look);
 
-    offset.Normalize();
-    offset *= distance;
-    SetPoints(point + offset, m_view.m_look);
+    behind.Normalize();
+    behind *= behindOffset;
+    SetPoints(headPoint + behind, m_view.m_look);
     m_view.SetUp(target->m_worldUp);
 
     if (m_process) {
-        m_process->Update(this, point, target->m_cameraTargetPos);
+        m_process->Update(this, headPoint, target->m_cameraTargetPos);
     }
 
-    field_0xB4->currentRate = fraction;
+    m_impl->m_currentRate = rate;
 }
 
 /* The collision process depends on the request's flags: none with FLAG_NO_COLLI, a
- * ProcessDeltaMoveNoLook with FLAG_NO_LOOK_COLLI, otherwise a ProcessRay2Eye. When the allocation
- * of a process fails, m_process holds a null pointer and OnUpdate runs none. */
+ * ProcessDeltaMoveNoLook with FLAG_NO_LOOK_COLLI, otherwise a ProcessRay2Eye. */
 void CameraModeFixLook2::OnSwitchOn(CameraRequest *request) {
     if (request->m_flags & CameraRequest::FLAG_NO_COLLI) {
         m_process.reset();

@@ -24,35 +24,29 @@ CameraModeFixLook::CameraModeFixLook(const CameraModeParam *params, int unitInde
 
 CameraModeFixLook::~CameraModeFixLook() {}
 
-/* Takes the look point from the mode's copy of the parameter block. The target point is the vector
- * at 0x0 of the target information of the mode's unit plus its vector at 0x30 times m_headOffset;
- * the eye is the target point plus m_behindOffset times the unit direction from the look point to
- * the target point. When the target point is less than 1e-6 from the look point, Vector3::Normalize
- * sets the direction to the zero vector and the eye is the target point (for a finite
- * m_behindOffset). Then sets the up direction to the information's vector at 0x30 and, when the
- * shared pointer to the collision process is not null, runs the process with the target point and
- * the information's vector at 0x0. */
+/* The eye is on the line from the look point through the point above the target, behind that point.
+ * When the two points are less than 1e-6 apart, Normalize gives the zero vector, and the eye is at
+ * the point above the target. */
 void CameraModeFixLook::OnUpdate(CameraRequest *, float) {
     SetPoints(m_view.m_eye, m_params.m_viewParam.GetLook());
 
     const SonicteamUSA::System::Camera::CameraTargetInfo *target =
         CameraManager::Instance()->GetTargetInfo(m_unitIndex);
-    Vector3 point(target->m_cameraTargetPos + target->m_worldUp * m_headOffset);
-    Vector3 offset(point - m_view.m_look);
+    Vector3 headPoint(target->m_cameraTargetPos + target->m_worldUp * m_headOffset);
+    Vector3 behind(headPoint - m_view.m_look);
 
-    offset.Normalize();
-    offset *= m_behindOffset;
-    SetPoints(offset + point, m_view.m_look);
+    behind.Normalize();
+    behind *= m_behindOffset;
+    SetPoints(behind + headPoint, m_view.m_look);
     m_view.SetUp(target->m_worldUp);
 
     if (m_process) {
-        m_process->Update(this, point, target->m_cameraTargetPos);
+        m_process->Update(this, headPoint, target->m_cameraTargetPos);
     }
 }
 
 /* The collision process depends on the request's flags: none with FLAG_NO_COLLI, a
- * ProcessDeltaMoveNoLook with FLAG_NO_LOOK_COLLI, otherwise a ProcessRay2Eye. When the allocation
- * of a process fails, m_process holds a null pointer and OnUpdate runs none. */
+ * ProcessDeltaMoveNoLook with FLAG_NO_LOOK_COLLI, otherwise a ProcessRay2Eye. */
 void CameraModeFixLook::OnSwitchOn(CameraRequest *request) {
     if (request->m_flags & CameraRequest::FLAG_NO_COLLI) {
         m_process.reset();

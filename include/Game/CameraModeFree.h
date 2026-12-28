@@ -6,9 +6,10 @@
 
 namespace PJSCamera {
 
-/* PJSCamera::CameraModeFree (class name from RTTI): a camera mode in which the first pad moves and
- * turns the camera freely. Create allocates 0xB0 bytes. The virtual functions are declared in the
- * order of its vtable (0x8053C078). */
+/* PJSCamera::CameraModeFree (class name from RTTI): a camera that the first pad moves and turns
+ * freely. The input of player 1 is ignored meanwhile. PJSCameraFactory registers the mode, but
+ * nothing in the GameCube releases asks for it. Create allocates 0xB0 bytes. The virtual functions
+ * are declared in the order of its vtable (0x8053C078). */
 class CameraModeFree : public PJSCameraMode {
   public:
     /* Defined in the class (inferred): Create constructs the mode in place (0x801C18BC-0x801C18D0)
@@ -19,7 +20,7 @@ class CameraModeFree : public PJSCameraMode {
     static SonicteamUSA::System::Camera::CameraMode *
     Create(const SonicteamUSA::System::Camera::CameraModeParam *params, int unitIndex);
 
-    /* Returns 1, the id of this mode in PJSCameraFactory (0x801C1884). */
+    /* Returns Mode::Free (0x801C1884). */
     virtual int GetId();
     /* 0x801C1A68. */
     virtual void OnUpdate(SonicteamUSA::System::Camera::CameraRequest *request, float dt);
@@ -30,8 +31,8 @@ class CameraModeFree : public PJSCameraMode {
     /* 0x801C1D40. */
     virtual ~CameraModeFree();
 
-    /* The factor of OnUpdate's movement (2.5 after construction). The E3 2005 prototype (G9SJ8P)
-     * displays it as "Move Speed" (0x80219CB0; name inferred from this label). */
+    /* How far the camera moves in an update (2.5 after construction). The E3 2005 prototype
+     * (G9SJ8P) displays it as "Move Speed" (0x80219CB0; name inferred from this label). */
     /* 0xAC */ float m_moveSpeed;
 };
 CHECK_OFFSETOF(CameraModeFree, m_moveSpeed, 0xAC);

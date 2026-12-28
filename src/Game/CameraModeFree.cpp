@@ -24,17 +24,14 @@ using SonicteamUSA::System::Camera::CameraRequest;
 
 CameraModeFree::~CameraModeFree() {}
 
-/* Moves and turns the mode's points with the first pad:
- * - X multiplies m_moveSpeed by 5, and sets it to 0.1 when the product is above 62.5;
- * - when the x or the y of the first stick is not 0, the x and z of the movement are m_moveSpeed *
- *   (c * x - s * y) and m_moveSpeed * (s * x + c * y), with c and s the cosine and sine of minus
- *   the y angle that GetAngles gives for the mode's points;
- * - with L the y of the movement is m_moveSpeed, otherwise, with R, minus m_moveSpeed; the movement
- *   is added to both points;
- * - turns the look point about the eye with SetAngles to the angles that GetAngles then gives,
- *   minus twice the y and the x of the second stick, as degrees, for x and y; z is set to 0 while
- *   L3 and R3 are both down, otherwise decreased (L3) or increased (R3) by 0.25 degrees, and kept
- *   when neither is. The GameCube's pad has no L3 and R3.
+/* By the first pad:
+ * - The first stick moves the camera over the ground, as seen from the camera. L moves it up and R
+ *   down.
+ * - X makes it five times as fast. Above 62.5 the speed starts again at 0.1.
+ * - The second stick turns the camera around the eye, by twice the stick's values in degrees.
+ * - L3 and R3 roll it by 0.25 degrees in an update, and both together set the roll to 0. The
+ *   GameCube's pad has neither.
+ *
  * cos and sin are the double functions, as in the original (bl cos, bl sin and frsp at 0x801C1B3C
  * to 0x801C1B4C); cosf and sinf expand to the same calls but colour the registers differently
  * (measured). cosine and sine are declared before the test: declared inside its block, cosine and

@@ -8,52 +8,44 @@
 #include "Game/Geometry.h"
 
 using PJSCamera::CameraModeFixEye2;
-using PJSCamera::UnkFixEye2Segment_801C0F90;
+using PJSCamera::FixEye2Impl;
 using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::Camera::CameraManager;
 using SonicteamUSA::System::Camera::CameraMode;
 using SonicteamUSA::System::Camera::CameraModeParam;
 using SonicteamUSA::System::Camera::CameraRequest;
+using SonicteamUSA::System::Camera::CameraTargetInfo;
 using SonicteamUSA::System::Camera::g_defaultEye;
 
-UnkFixEye2Segment_801C0F90::UnkFixEye2Segment_801C0F90()
-    : eye1(g_defaultEye), eye2(g_defaultEye), currentRate(0.0f) {}
+FixEye2Impl::FixEye2Impl() : m_eye1(g_defaultEye), m_eye2(g_defaultEye), m_currentRate(0.0f) {}
 
-/* Replaces the record at 0x0 with one built from the mode's copy of the parameter block and sets
- * the segment's ends to that block's eye and its m_extraEye. */
 CameraModeFixEye2::CameraModeFixEye2(const CameraModeParam *params, int unitIndex)
-    : PJSCameraMode(params, unitIndex), field_0xAC(new UnkFixEye2Segment_801C0F90) {
+    : PJSCameraMode(params, unitIndex), m_impl(new FixEye2Impl) {
     m_view = m_params.m_viewParam.GetView();
-    field_0xAC->eye1 = m_params.m_viewParam.GetEye();
-    field_0xAC->eye2 = m_params.GetExtraEye();
+    m_impl->m_eye1 = m_params.m_viewParam.GetEye();
+    m_impl->m_eye2 = m_params.GetExtraEye();
 }
 
 CameraModeFixEye2::~CameraModeFixEye2() {}
 
-/* Sets the eye to the point of the segment closest to the vector at 0x0 of the target information
- * of the mode's unit, and the look point to that vector; sets the up direction to the information's
- * vector at 0x30 and stores the point's fraction along the segment, clamped to [0, 1]. When the
- * segment's squared length is below 0.0001, GetClosestPointOnSegment sets the fraction to 1 (USA
- * 0x8040FCEC-0x8040FCF4) and returns the first end plus the whole segment, so the eye is the second
- * end (the one the constructor takes from the parameter block's m_extraEye) up to rounding, even
- * when the first end is closer. */
+/* When the two eyes are less than 0.01 apart, GetClosestPointOnSegment gives the rate 1, and the
+ * camera is at m_eye2. */
 void CameraModeFixEye2::OnUpdate(CameraRequest *, float) {
-    const SonicteamUSA::System::Camera::CameraTargetInfo *target =
-        CameraManager::Instance()->GetTargetInfo(m_unitIndex);
-    Line segment(field_0xAC->eye1, field_0xAC->eye2);
-    float fraction;
+    const CameraTargetInfo *target = CameraManager::Instance()->GetTargetInfo(m_unitIndex);
+    Line line(m_impl->m_eye1, m_impl->m_eye2);
+    float rate;
     Vector3 eye;
 
-    eye = GetClosestPointOnSegment(&fraction, &segment, &target->m_cameraTargetPos);
-    if (fraction < 0.0f) {
-        fraction = 0.0f;
-    } else if (fraction > 1.0f) {
-        fraction = 1.0f;
+    eye = GetClosestPointOnSegment(&rate, &line, &target->m_cameraTargetPos);
+    if (rate < 0.0f) {
+        rate = 0.0f;
+    } else if (rate > 1.0f) {
+        rate = 1.0f;
     }
 
     m_view.SetPoints(eye, target->m_cameraTargetPos);
     m_view.SetUp(target->m_worldUp);
-    field_0xAC->currentRate = fraction;
+    m_impl->m_currentRate = rate;
 }
 
 void CameraModeFixEye2::OnSwitchOn(CameraRequest *) {}

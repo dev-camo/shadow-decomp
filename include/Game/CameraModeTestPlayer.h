@@ -6,10 +6,11 @@
 
 namespace PJSCamera {
 
-/* PJSCamera::CameraModeTestPlayer (class name from RTTI): a camera mode that follows the character
- * info that PlayerManager::GetPlayerByUser returns for the mode's m_unitIndex, turned with the
- * second stick of the first pad. It adds no members (Create allocates 0xAC bytes). The virtual
- * functions are declared in the order of its vtable (0x8053C1E0). */
+/* PJSCamera::CameraModeTestPlayer (class name from RTTI): a camera that follows the player of its
+ * camera unit and turns around the player with the second stick of the first pad. PJSCameraFactory
+ * registers the mode, but nothing in the GameCube releases asks for it. It adds no members (Create
+ * allocates 0xAC bytes). The virtual functions are declared in the order of its vtable
+ * (0x8053C1E0). */
 class CameraModeTestPlayer : public PJSCameraMode {
   public:
     /* Defined in the class (inferred): Create constructs the mode in place (0x801C60A0-0x801C60B0)
@@ -20,7 +21,7 @@ class CameraModeTestPlayer : public PJSCameraMode {
     static SonicteamUSA::System::Camera::CameraMode *
     Create(const SonicteamUSA::System::Camera::CameraModeParam *params, int unitIndex);
 
-    /* Returns 2, the id of this mode in PJSCameraFactory (0x801C6068). */
+    /* Returns Mode::TestPlayer (0x801C6068). */
     virtual int GetId();
     /* 0x801C6118. */
     virtual void OnUpdate(SonicteamUSA::System::Camera::CameraRequest *request, float dt);

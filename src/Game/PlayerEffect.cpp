@@ -581,7 +581,7 @@ void CameraDemo::StartLookFront() {
     ReleaseExternalCameraRequest(m_request);
     g_gameState.currentStage.SetCameraDemoActive(0);
     /* 140 degrees is the diagonal view angle of the camera (DiagonalToViewAngles). The six floats
-     * are explained at UnkLookFrontState_801C557C. */
+     * are explained at LookFrontImpl. */
     CameraModeParam params;
     params.SetViewAngles(DiagonalToViewAngles(DegreesToRadians(140.0f)));
     params.m_float[0] = 200.0f;

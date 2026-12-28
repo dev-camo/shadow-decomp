@@ -7,9 +7,11 @@
 
 namespace PJSCamera {
 
-/* PJSCamera::CameraModeSetCamEdit (class name from RTTI): a camera mode in which the first pad
- * moves the look point or turns the eye around it. Create allocates 0xD4 bytes. The virtual
- * functions are declared in the order of its vtable (0x8053C160). */
+/* PJSCamera::CameraModeSetCamEdit (class name from RTTI): the camera of the set camera editor,
+ * moved with the first pad. The North American Xbox release still contains the editor (0x166640 to
+ * 0x16DB80). In the GameCube releases PJSCameraFactory registers the mode, but nothing asks for it.
+ * Create allocates 0xD4 bytes. The virtual functions are declared in the order of its vtable
+ * (0x8053C160). */
 class CameraModeSetCamEdit : public PJSCameraMode {
   public:
     /* 0x801C5CD4. */
@@ -19,9 +21,9 @@ class CameraModeSetCamEdit : public PJSCameraMode {
     static SonicteamUSA::System::Camera::CameraMode *
     Create(const SonicteamUSA::System::Camera::CameraModeParam *params, int unitIndex);
 
-    /* Returns 6, the id of this mode in PJSCameraFactory (0x801C55D4). */
+    /* Returns Mode::SetCamEdit (0x801C55D4). */
     virtual int GetId();
-    /* Calls fn_801C593C when field_0xD0 is not 0, otherwise fn_801C562C (0x801C5C48). */
+    /* 0x801C5C48. */
     virtual void OnUpdate(SonicteamUSA::System::Camera::CameraRequest *request, float dt);
     /* Do nothing (0x801C5C44, 0x801C5C40). */
     virtual void OnSwitchOn(SonicteamUSA::System::Camera::CameraRequest *request);
@@ -29,37 +31,41 @@ class CameraModeSetCamEdit : public PJSCameraMode {
     /* 0x801C5C7C. */
     virtual ~CameraModeSetCamEdit();
 
-    /* The two updates that OnUpdate chooses between (0x801C562C, 0x801C593C). */
-    void fn_801C562C();
-    void fn_801C593C();
+    /* The two updates (names inferred). MoveCamera (0x801C593C) moves the eye and the look point
+     * together, MoveEyeOrLook (0x801C562C) only one of them at a time. */
+    void MoveCamera();
+    void MoveEyeOrLook();
 
-    /* The angles in radians by which the updates rotate the offset of the eye from the look point:
-     * x about the x axis, then y about the y axis (z is only cleared). */
-    /* 0xAC */ Angle3 field_0xAC;
-    /* The factor of the movement of the look point and of the change of field_0xBC (2.5 after
-     * construction). */
-    /* 0xB8 */ float field_0xB8;
-    /* The z of the eye's offset from the look point before the offset is rotated by field_0xAC.x
-     * and then field_0xAC.y (100 after construction). The updates add a signed amount to it with no
-     * clamp (USA (GUPE8P) 0x801C5754-0x801C575C and 0x801C5B10-0x801C5B18), so it can become 0 or
-     * negative; the paths that take the angles from the points store the measured distance between
-     * the points instead (0x801C58DC, 0x801C5BF8). */
-    /* 0xBC */ float field_0xBC;
-    /* Flags of fn_801C593C, all 1 after construction: field_0xC0 enables the movement of the look
-     * point; field_0xC4 enables the turns and the change of field_0xBC, which also need field_0xC8
-     * and field_0xCC respectively, and the placement of the eye by field_0xAC and field_0xBC
-     * (otherwise both are taken from the points). OnUpdate tests field_0xD0. */
-    /* 0xC0 */ int field_0xC0;
-    /* 0xC4 */ int field_0xC4;
-    /* 0xC8 */ int field_0xC8;
-    /* 0xCC */ int field_0xCC;
-    /* 0xD0 */ int field_0xD0;
+    /* Where the eye is as seen from the look point: m_distance away on the z axis, turned by x
+     * radians about the x axis and then by y about the y axis. z is only cleared. */
+    /* 0xAC */ Angle3 m_angles;
+    /* How far a stick moves the look point in an update (2.5 after construction). The distance
+     * changes by 0.4 times as much. */
+    /* 0xB8 */ float m_moveSpeed;
+    /* 100 after construction. The pad changes it without a limit (0x801C5754-0x801C575C and
+     * 0x801C5B10-0x801C5B18), so it can become 0 or negative. */
+    /* 0xBC */ float m_distance;
+    /* What the pad may change, all 1 after construction. MoveCamera reads the first four.
+     *
+     * The editor of the Xbox release clears some of them for one of its steps and sets them again
+     * afterwards: m_moveTogether where the pad places an eye and a look point (CameraEditEye,
+     * 0x167110, and CameraEditParam for a mode with a second pair, 0x16A90F), m_canMoveLook and
+     * m_canMoveEye where CameraEditParam only edits numbers (0x16A949 and 0x16A94F), and
+     * m_canMoveLook in CameraEditRange (0x16BB7B). The names are inferred. */
+    /* 0xC0 */ int m_canMoveLook;
+    /* While this is 0 the eye stays where it is, and m_canTurn and m_canChangeDistance have no
+     * effect. */
+    /* 0xC4 */ int m_canMoveEye;
+    /* 0xC8 */ int m_canTurn;
+    /* 0xCC */ int m_canChangeDistance;
+    /* Whether OnUpdate calls MoveCamera, not MoveEyeOrLook. */
+    /* 0xD0 */ int m_moveTogether;
 };
-CHECK_OFFSETOF(CameraModeSetCamEdit, field_0xAC, 0xAC);
-CHECK_OFFSETOF(CameraModeSetCamEdit, field_0xB8, 0xB8);
-CHECK_OFFSETOF(CameraModeSetCamEdit, field_0xBC, 0xBC);
-CHECK_OFFSETOF(CameraModeSetCamEdit, field_0xC0, 0xC0);
-CHECK_OFFSETOF(CameraModeSetCamEdit, field_0xD0, 0xD0);
+CHECK_OFFSETOF(CameraModeSetCamEdit, m_angles, 0xAC);
+CHECK_OFFSETOF(CameraModeSetCamEdit, m_moveSpeed, 0xB8);
+CHECK_OFFSETOF(CameraModeSetCamEdit, m_distance, 0xBC);
+CHECK_OFFSETOF(CameraModeSetCamEdit, m_canMoveLook, 0xC0);
+CHECK_OFFSETOF(CameraModeSetCamEdit, m_moveTogether, 0xD0);
 CHECK_SIZEOF(CameraModeSetCamEdit, 0xD4);
 
 } // namespace PJSCamera
