@@ -2,7 +2,6 @@
  * manager of a plain mission and its messages. File name inferred from the classes. Definitions
  * are in reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/BasicMessage.h"
-#include "Game/UnkActor_800740E4.h"
 #include "Game/MissionManager.h"
 #include "boost/bind.hpp"
 #include <algorithm>

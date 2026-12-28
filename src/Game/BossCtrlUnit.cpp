@@ -17,7 +17,6 @@
 #include "Game/SetClumpWorld.h"
 #include "Game/TestEffBelt.h"
 #include "Game/TGiHPGaugeBoss.h"
-#include "Game/UnkActor_800740E4.h"
 #include "Game/UnkCameraResource_80011CE8.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/TTextureChangeManager.h"

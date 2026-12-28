@@ -18,9 +18,9 @@ enum Id { Success, Failure };
 
 /* Mission::Mission (class name from RTTI): the base of the mission classes and itself the mission
  * of Kind::Basic, 0x40 bytes. MissionFactory creates the missions, MissionManager keeps those of
- * the current stage, and gadgets look them up through fn_800740E4. CountMission and TimerMission
- * derive from it virtually; as a virtual base it is followed by a 4-byte word at 0x40 that the
- * derived constructors and destructors set and the this-adjusting thunks read.
+ * the current stage, and gadgets look them up with MissionManager::GetMission. CountMission and
+ * TimerMission derive from it virtually; as a virtual base it is followed by a 4-byte word at 0x40
+ * that the derived constructors and destructors set and the this-adjusting thunks read.
  *
  * AddCount, SetCount and SetMaxCount have their original names, which the North American Xbox
  * release prints in CountMission's versions of them (0x22D730, 0x22D7D0, 0x22D850). The other names

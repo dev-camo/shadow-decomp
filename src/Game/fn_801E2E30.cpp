@@ -5,7 +5,6 @@
 #include "Game/Mission.h"
 #include "Game/Singleton.h"
 #include "Game/StageSequenceManager.h"
-#include "Game/UnkActor_800740E4.h"
 #include "Game/GameState.h"
 #include "Game/MissionManager.h"
 #include "Game/Fade.h"
@@ -426,12 +425,14 @@ int TPauseManager::fn_801E3404() {
                 return fn_801E333C();
             }
 
-            int selection = m_status.selections.field_0x0[0];
+            Mission::Type::Id selection =
+                static_cast<Mission::Type::Id>(m_status.selections.field_0x0[0]);
             boost::shared_ptr<Mission::Mission> mission =
-                fn_800740E4(MissionManager::Instance(), selection).lock();
-            if (selection == 1 && record->missions[selection].missionId == -1) {
+                MissionManager::Instance()->GetMission(selection).lock();
+            if (selection == Mission::Type::Normal && record->missions[selection].missionId == -1) {
                 AudioManager::Instance()->Play(0xE005, 0, 0);
-            } else if (selection != 1 && mission.get() != 0 && !mission->IsInProgress()) {
+            } else if (selection != Mission::Type::Normal && mission.get() != 0 &&
+                       !mission->IsInProgress()) {
                 AudioManager::Instance()->Play(0xE005, 0, 0);
             } else {
                 MissionManager::Instance()->SelectMission(

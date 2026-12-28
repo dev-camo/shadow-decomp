@@ -12,7 +12,6 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/MissionClearCollision.h"
-#include "Game/UnkActor_800740E4.h"
 #include "Game/GameState.h"
 #include "Game/MissionManager.h"
 #include "Game/AudioManager.h"
@@ -179,7 +178,7 @@ void Researcher::OnCommand(CharCommand &command) {
 
             {
                 boost::shared_ptr<Mission::Mission> mission =
-                    fn_800740E4(MissionManager::Instance(), type).lock();
+                    MissionManager::Instance()->GetMission(type).lock();
 
                 if (mission.get() != 0) {
                     mission->AddCount(1, Mission::Counter::Success);

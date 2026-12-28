@@ -28,7 +28,6 @@
 #include "Game/MaterialBlink.h"
 #include "Game/MetersToUnits.h"
 #include "Game/MinMax.h"
-#include "Game/UnkActor_800740E4.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"

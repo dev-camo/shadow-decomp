@@ -33,7 +33,6 @@
 #include "Game/TGiHPGaugeBoss.h"
 #include "Game/Target.h"
 #include "Game/EnemyRender.h"
-#include "Game/UnkActor_800740E4.h"
 #include "Game/GameState.h"
 #include "Game/StageStatus.h"
 #include "Game/UnkManager_80109D64.h"

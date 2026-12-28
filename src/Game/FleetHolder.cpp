@@ -37,7 +37,6 @@
 #include "Game/AudioManager.h"
 #include "Game/MissionManager.h"
 #include "Game/UnkManager_80009548.h"
-#include "Game/UnkActor_800740E4.h"
 #include "Game/Mission.h"
 #include "Game/MotionControl.h"
 #include "Game/GameState.h"
@@ -761,7 +760,7 @@ void EggFleet::fn_800CC814() {
 
     {
         boost::shared_ptr<Mission::Mission> mission =
-            fn_800740E4(MissionManager::Instance(), Mission::Type::Dark).lock();
+            MissionManager::Instance()->GetMission(Mission::Type::Dark).lock();
         if (mission.get() != 0) {
             mission->AddCount(1, Mission::Counter::Success);
         }

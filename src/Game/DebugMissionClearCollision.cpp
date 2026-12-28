@@ -1,11 +1,11 @@
 /* DebugMissionClearCollision (class name from RTTI): the debug counterpart of
  * MissionClearCollision. Once the character info that PlayerManager::GetPlayerByUser returns for 0
- * comes within 10 units of it, it requests StageAction::Goal when the parameter "0:DK 1:NM 2:HR
- * 3:BOSS" is 3 and otherwise marks the mission of that type as in progress and completes it, if
- * there is one that is not completed yet; then it finishes. Until then it turns about its y axis by
- * a quarter turn per unit of dt and queues its debug shapes (behaviour inferred). File name
- * inferred from the class. Definitions are in reverse address order (deferred inlining emits
- * functions last-defined first). */
+ * comes within 10 units of it, it requests StageAction::Goal when its type is BOSS and otherwise
+ * marks the mission of that type as in progress and completes it, if there is one that is not
+ * completed yet; then it finishes. Until then it turns about its y axis by a quarter turn per unit
+ * of dt and queues its debug shapes (behaviour inferred). File name inferred from the class.
+ * Definitions are in reverse address order (deferred inlining emits functions last-defined
+ * first). */
 #include "Game/DebugMissionClearCollision.h"
 #include "Game/AngleConversion.h"
 #include "Game/DebugDisp.h"
@@ -15,7 +15,6 @@
 /* The unit's .data, .sdata and .rodata start with the TNumEdit RTTI data that TNumEdit.h
  * reproduces. */
 #include "Game/TNumEdit.h"
-#include "Game/UnkActor_800740E4.h"
 #include "Game/StageActionManager.h"
 #include "Game/Geometry.h"
 #include "Game/MissionManager.h"
@@ -40,8 +39,7 @@ static Line s_markLine2(Vector3(0.0f, 0.0f, 0.0f), Vector3(s_markHalfSize, s_mar
 static Line s_markLine3(Vector3(s_markHalfSize, s_markHalfSize, 0.0f),
                         Vector3(s_markHalfSize, -s_markHalfSize, 0.0f));
 
-/* The debug colours of the types 0 (DK), 1 (NM), 2 (HR) and 3 (BOSS), for the lines and for the
- * sphere. */
+/* The debug colours of the four types, for the lines and for the sphere. */
 static ColorARGB s_lineColorDK(0xC0, 0xE0, 0x10, 0x00);
 static ColorARGB s_sphereColorDK(0x80, 0xE0, 0x10, 0x00);
 static ColorARGB s_lineColorNM(0xC0, 0xFF, 0xFF, 0x10);
@@ -106,7 +104,7 @@ void DebugMissionClearCollision::UpdateBody(float dt) {
         if (distance.Length() < s_radius) {
             u32 type = m_params.type;
 
-            if (type == 3) {
+            if (type == DebugMissionClearCollisionParams::TYPE_BOSS) {
                 StageActionManager::Instance()->ChangeEntry(StageAction::Goal, false);
                 m_owner->Deactivate();
                 Finish();
@@ -114,7 +112,7 @@ void DebugMissionClearCollision::UpdateBody(float dt) {
             }
 
             boost::shared_ptr<Mission::Mission> mission =
-                fn_800740E4(MissionManager::Instance(), type).lock();
+                MissionManager::Instance()->GetMission(static_cast<Mission::Type::Id>(type)).lock();
 
             if (mission.get() != 0 && !mission->IsCompleted()) {
                 mission->SetInProgress(true);

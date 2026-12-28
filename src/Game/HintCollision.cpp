@@ -17,7 +17,6 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/Target.h"
-#include "Game/UnkActor_800740E4.h"
 #include "Game/MissionManager.h"
 #include "Game/SwitchManager.h"
 #include "Game/CharaColliManager.h"

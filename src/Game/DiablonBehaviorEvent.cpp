@@ -15,7 +15,6 @@
 #include "Game/CsdOneShot.h"
 #include "Game/ExternalCameraRequest.h"
 #include "Game/MetersToUnits.h"
-#include "Game/UnkActor_800740E4.h"
 #include "Game/BitSet.h"
 #include "Game/StageActionManager.h"
 #include "Game/fn_80169BB0.h"

@@ -9,7 +9,6 @@
 #include "Game/StageAction.h"
 #include "Game/StageInitalizeTask.h"
 #include "Game/Task.h"
-#include "Game/UnkActor_800740E4.h"
 #include "Game/EffectScreenParamsRW3.h"
 #include "Game/GameState.h"
 #include "Game/Fade.h"

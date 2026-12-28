@@ -20,7 +20,6 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/Mission.h"
-#include "Game/UnkActor_800740E4.h"
 #include "Game/GameState.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/SwitchManager.h"
@@ -150,7 +149,9 @@ void CityBombBig::UpdateBody(float dt) {
 
             {
                 boost::shared_ptr<Mission::Mission> mission =
-                    fn_800740E4(MissionManager::Instance(), g_gameState.sequence.isHardMode ? 1 : 0)
+                    MissionManager::Instance()
+                        ->GetMission(g_gameState.sequence.isHardMode ? Mission::Type::Normal
+                                                                     : Mission::Type::Dark)
                         .lock();
 
                 if (mission.get() != 0) {

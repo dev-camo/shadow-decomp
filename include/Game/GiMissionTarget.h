@@ -28,10 +28,10 @@ class GiMissionTargetImpl;
 class GiMissionTarget {
   public:
     /* Requires a live RenderLevelManager::Instance() and a layer from CreateRender for the draw
-     * callback. mission is Mission::Type::Dark or Mission::Type::Hero (Create creates no other);
-     * upsideDown is inferred from the draw callback, which turns the model's up axis downwards when
-     * it is nonzero. */
-    GiMissionTarget(int mission, int upsideDown);
+     * callback. missionType is Mission::Type::Dark or Mission::Type::Hero (Create creates no
+     * other); upsideDown is inferred from the draw callback, which turns the model's up axis
+     * downwards when it is nonzero. */
+    GiMissionTarget(Mission::Type::Id missionType, int upsideDown);
     ~GiMissionTarget();
 
     /* Returns the visibility flag that SetVisible sets (the draw callback's other conditions can
@@ -50,11 +50,11 @@ class GiMissionTarget {
 
     /* Returns a new target for the dark or the hero mission and an empty pointer for any other
      * (argument names inferred from the constructor). */
-    static boost::shared_ptr<GiMissionTarget> Create(int mission, int upsideDown);
+    static boost::shared_ptr<GiMissionTarget> Create(Mission::Type::Id missionType, int upsideDown);
     /* Loads the shared model of the dark or the hero mission from its file (through
      * RsPathnameCreate); the normal mission has none. Unchecked contract: a model already loaded
      * for that mission is not released first. */
-    static void LoadModel(int mission);
+    static void LoadModel(Mission::Type::Id missionType);
     /* Releases the two shared models: each one that is in a world is removed from it first. */
     static void UnloadModels();
 

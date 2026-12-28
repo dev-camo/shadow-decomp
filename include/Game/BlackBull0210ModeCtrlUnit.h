@@ -7,7 +7,6 @@
 #include "Game/CsdOneShot.h"
 #include "Game/EffectElement.h"
 #include "Game/SharedConstants.h"
-#include "Game/UnkActor_800740E4.h"
 #include "Game/SetControl.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/Geometry.h"

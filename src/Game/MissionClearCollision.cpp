@@ -9,7 +9,6 @@
 #include "Game/DebugDisp.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
-#include "Game/UnkActor_800740E4.h"
 #include "Game/GiMissionTarget.h"
 #include "Game/Geometry.h"
 #include "Game/MissionManager.h"
@@ -35,7 +34,7 @@ MissionClearCollision::MissionClearCollision(Task *parent, SetAdapter *owner)
     CopyFromOwner(owner);
 
     if (m_params.type != Mission::Type::Normal) {
-        m_missionTarget = GiMissionTarget::Create(m_params.type, 0);
+        m_missionTarget = GiMissionTarget::Create(static_cast<Mission::Type::Id>(m_params.type), 0);
         m_missionTarget->SetVisible(true);
 
         Vector3 offset(0.0f, s_objectHeight, 0.0f);
@@ -83,7 +82,9 @@ void MissionClearCollision::UpdateBody(float dt) {
 
         if (distance.Length() < m_params.radius) {
             boost::shared_ptr<Mission::Mission> mission =
-                fn_800740E4(MissionManager::Instance(), m_params.type).lock();
+                MissionManager::Instance()
+                    ->GetMission(static_cast<Mission::Type::Id>(m_params.type))
+                    .lock();
 
             if (mission.get() != 0 && !mission->IsFailed() && !mission->IsCompleted()) {
                 mission->Complete();

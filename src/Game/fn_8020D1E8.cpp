@@ -4,13 +4,12 @@
  * last-defined first). */
 #include "Game/fn_8020D1E8.h"
 #include "Game/Mission.h"
-#include "Game/UnkActor_800740E4.h"
 #include "Game/MissionManager.h"
 #include "boost/shared_ptr.hpp"
 
-int GetRemainingEnemyCount(int missionType) {
+int GetRemainingEnemyCount(Mission::Type::Id missionType) {
     boost::shared_ptr<Mission::Mission> mission =
-        fn_800740E4(MissionManager::Instance(), missionType).lock();
+        MissionManager::Instance()->GetMission(missionType).lock();
 
     if (mission.get() != 0 && mission->GetKind() == Mission::Kind::Enemy) {
         return mission->GetMaxCount() - mission->GetCount(Mission::Counter::Success);
@@ -23,7 +22,8 @@ int GetEnemyMissionMask() {
     int mask = 0;
 
     for (int i = 0; i < Mission::Type::Count; i++) {
-        boost::shared_ptr<Mission::Mission> mission = fn_800740E4(manager, i).lock();
+        boost::shared_ptr<Mission::Mission> mission =
+            manager->GetMission(static_cast<Mission::Type::Id>(i)).lock();
 
         if (mission.get() != 0 && mission->GetKind() == Mission::Kind::Enemy) {
             mask |= 1 << i;

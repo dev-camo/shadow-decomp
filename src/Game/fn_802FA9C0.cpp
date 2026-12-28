@@ -2,7 +2,6 @@
  * table it requests messages from. The original file name is unknown. Definitions are in reverse
  * address order (deferred inlining emits functions last-defined first). */
 #include "Game/fn_802FA9C0.h"
-#include "Game/UnkActor_800740E4.h"
 #include "Game/GameState.h"
 #include "Game/Random.h"
 #include "Game/UnkManager_80109D64.h"

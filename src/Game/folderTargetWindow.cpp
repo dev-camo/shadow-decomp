@@ -4,7 +4,6 @@
 #include "Game/folderTargetWindow.h"
 #include "Game/Mission.h"
 #include "Game/TGameInfomation.h"
-#include "Game/UnkActor_800740E4.h"
 #include "Game/MissionManager.h"
 #include "boost/shared_ptr.hpp"
 #include <cstdio>
@@ -139,7 +138,7 @@ void folderTargetWindow::fn_800BC4D0(CProject *project) {
  * buffer without a length limit, so the two numbers together must take at most 14 characters. */
 void folderTargetWindow::fn_800BC364(int index) {
     boost::shared_ptr<Mission::Mission> mission =
-        fn_800740E4(MissionManager::Instance(), GetMissionType(index)).lock();
+        MissionManager::Instance()->GetMission(GetMissionType(index)).lock();
 
     if (mission) {
         char text[16];
@@ -194,7 +193,7 @@ bool folderTargetWindow::fn_800BC0C0() {
     for (int i = 0; i < 2; i++) {
         Window *window = &m_windows[i];
         boost::shared_ptr<Mission::Mission> mission =
-            fn_800740E4(MissionManager::Instance(), GetMissionType(i)).lock();
+            MissionManager::Instance()->GetMission(GetMissionType(i)).lock();
 
         if (mission) {
             if (mission->IsInProgress()) {

@@ -3,7 +3,6 @@
  * last-defined first). */
 #include "Game/DiablonPartsCharge.h"
 #include "Game/DiablonEffect.h"
-#include "Game/UnkActor_800740E4.h"
 #include "Game/UnkManager_80109D64.h"
 #include "Game/AudioManager.h"
 

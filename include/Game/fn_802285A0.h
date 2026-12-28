@@ -1,6 +1,7 @@
 #ifndef GAME_FN_802285A0_H
 #define GAME_FN_802285A0_H
 
+#include "Game/MissionType.h"
 #include "Game/UnkCharacterId.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
@@ -10,8 +11,8 @@
  * read it; the names of the members are inferred from them. In the PS2 release (SLUS-21261), the
  * records keep the same 0x2C-byte layout with a 4-byte mission word. */
 struct CharacterRecord {
-    /* The Mission::Type of the mission that the character belongs to, or -1. */
-    /* 0x00 */ s32 mission;
+    /* The mission that the character belongs to. */
+    /* 0x00 */ Mission::Type::Id mission;
     /* The largest acceleration on the ground is 15000 times this (Player::Behavior::Ground). */
     /* 0x04 */ float accelScale;
     /* 0x08 */ bool hasHomingAttack;
@@ -47,8 +48,8 @@ extern const CharacterRecord g_characterTable[20];
 
 /* Returns the character's mission from the table, except that it returns Mission::Type::Hero for
  * CHARACTER_EGG_MONITOR while g_gameState.currentStage.stageNumber is 402. The gadget looks the
- * mission up with the result (fn_800740E4). */
-int GetCharacterMission(int character);
+ * mission up with the result (MissionManager::GetMission). */
+Mission::Type::Id GetCharacterMission(int character);
 /* Returns the name of character kind ("---" for 0, then "Sonic", "Tails", "Knuckles" and so on),
  * without a range check on GameCube: kind must be 0 to 19. */
 const char *GetCharacterName(int kind);

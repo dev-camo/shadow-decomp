@@ -9,7 +9,6 @@
 #include "Game/FrameRotationAxes.h"
 #include "Game/Render.h"
 #include "Game/Task.h"
-#include "Game/UnkActor_800740E4.h"
 #include "Game/RsFramework.h"
 #include "Game/GameState.h"
 #include "Game/UnkManager_80009548.h"
@@ -33,7 +32,7 @@ static RpClump *s_models[2] = {0, 0};
  * layer. */
 class GiMissionTargetImpl {
   public:
-    GiMissionTargetImpl(int mission, int upsideDown);
+    GiMissionTargetImpl(Mission::Type::Id missionType, int upsideDown);
     ~GiMissionTargetImpl();
 
     /* The draw layer's callback. Does nothing unless g_gameState.displayFlags.isShown[0] is set,
@@ -56,7 +55,7 @@ class GiMissionTargetImpl {
     /* 0x08 */ boost::shared_ptr<Render> m_layer;
     /* 0x10 */ int m_upsideDown;
     /* 0x14 */ bool m_visible;
-    /* 0x18 */ int m_mission;
+    /* 0x18 */ Mission::Type::Id m_missionType;
     /* 0x1C */ float m_nearDistance; /* the target is not drawn below this depth */
     /* 0x20 */ float m_farDistance;  /* nor above this one */
     /* 0x24 */ Vector3 m_position;
@@ -64,9 +63,9 @@ class GiMissionTargetImpl {
 };
 CHECK_SIZEOF(GiMissionTargetImpl, 0x34);
 
-GiMissionTargetImpl::GiMissionTargetImpl(int mission, int upsideDown) {
+GiMissionTargetImpl::GiMissionTargetImpl(Mission::Type::Id missionType, int upsideDown) {
     m_upsideDown = upsideDown;
-    m_mission = mission;
+    m_missionType = missionType;
     m_visible = false;
     m_nearDistance = 40.0f;
     m_farDistance = 200.0f;
@@ -85,7 +84,7 @@ GiMissionTargetImpl::GiMissionTargetImpl(int mission, int upsideDown) {
 #ifndef SHADOW_MATCHING
     source = 0;
 #endif
-    switch (mission) {
+    switch (missionType) {
     case Mission::Type::Hero:
         source = s_models[1];
         break;
@@ -126,7 +125,7 @@ GiMissionTargetImpl::~GiMissionTargetImpl() {
 
 void GiMissionTargetImpl::OnDraw(RednerDrawArgs &args) {
     if (g_gameState.displayFlags.isShown[0] && m_visible &&
-        m_mission == MissionManager::Instance()->m_selected && m_model != 0 && m_frame != 0) {
+        m_missionType == MissionManager::Instance()->m_selected && m_model != 0 && m_frame != 0) {
         RwMatrix *matrix = &m_frame->modelling;
         matrix->pos.x = m_position.x;
         matrix->pos.y = m_position.y;
@@ -170,8 +169,8 @@ void GiMissionTargetImpl::OnDraw(RednerDrawArgs &args) {
     }
 }
 
-GiMissionTarget::GiMissionTarget(int mission, int upsideDown)
-    : m_impl(new GiMissionTargetImpl(mission, upsideDown)) {}
+GiMissionTarget::GiMissionTarget(Mission::Type::Id missionType, int upsideDown)
+    : m_impl(new GiMissionTargetImpl(missionType, upsideDown)) {}
 
 GiMissionTarget::~GiMissionTarget() {}
 
@@ -198,9 +197,10 @@ GiMissionTargetImpl *GiMissionTarget::GetImpl() const {
     return m_impl.get();
 }
 
-boost::shared_ptr<GiMissionTarget> GiMissionTarget::Create(int mission, int upsideDown) {
-    if (mission == Mission::Type::Hero || mission == Mission::Type::Dark) {
-        boost::shared_ptr<GiMissionTarget> target(new GiMissionTarget(mission, upsideDown));
+boost::shared_ptr<GiMissionTarget> GiMissionTarget::Create(Mission::Type::Id missionType,
+                                                           int upsideDown) {
+    if (missionType == Mission::Type::Hero || missionType == Mission::Type::Dark) {
+        boost::shared_ptr<GiMissionTarget> target(new GiMissionTarget(missionType, upsideDown));
 
         return target;
     }
@@ -211,11 +211,11 @@ boost::shared_ptr<GiMissionTarget> GiMissionTarget::Create(int mission, int upsi
 /* The files of the shared models, in the order of s_models. */
 static const char *s_modelFiles[2] = {"common/mtargetr.dff", "common/mtargetb.dff"};
 
-void GiMissionTarget::LoadModel(int mission) {
+void GiMissionTarget::LoadModel(Mission::Type::Id missionType) {
     int index;
-    if (mission == Mission::Type::Dark) {
+    if (missionType == Mission::Type::Dark) {
         index = 0;
-    } else if (mission == Mission::Type::Hero) {
+    } else if (missionType == Mission::Type::Hero) {
         index = 1;
     } else {
         return;

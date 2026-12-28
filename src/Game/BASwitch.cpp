@@ -11,7 +11,6 @@
 #include "Game/CharInfo.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
-#include "Game/UnkActor_800740E4.h"
 #include "Game/MissionManager.h"
 #include "Game/SwitchManager.h"
 #include "Game/AudioManager.h"
@@ -174,7 +173,7 @@ void BASwitch::Toggle() {
         ShowState(1);
 
         boost::shared_ptr<Mission::Mission> mission =
-            fn_800740E4(MissionManager::Instance(), Mission::Type::Dark).lock();
+            MissionManager::Instance()->GetMission(Mission::Type::Dark).lock();
 
         if (mission.get() != 0) {
             mission->AddCount(-1, Mission::Counter::Success);
@@ -186,7 +185,7 @@ void BASwitch::Toggle() {
         ShowState(2);
 
         boost::shared_ptr<Mission::Mission> mission =
-            fn_800740E4(MissionManager::Instance(), Mission::Type::Dark).lock();
+            MissionManager::Instance()->GetMission(Mission::Type::Dark).lock();
 
         if (mission.get() != 0) {
             mission->AddCount(1, Mission::Counter::Success);

@@ -43,7 +43,6 @@
 #include "Game/TargetManageTask.h"
 #include "Game/Target.h"
 #include "Game/Task.h"
-#include "Game/UnkActor_800740E4.h"
 #include "Game/CharCommandManager.h"
 #include "Game/UnkFileIndex_801E2878.h"
 #include "Game/FileManager.h"

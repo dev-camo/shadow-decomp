@@ -4,7 +4,6 @@
 #include "Game/DevilDoomCtrlUnit.h"
 #include "Game/MetersToUnits.h"
 #include "Game/MotionUtility.h"
-#include "Game/UnkActor_800740E4.h"
 #include "Game/EffectManagerPJS.h"
 #include "boost/bind.hpp"
 #include "Game/BossCharInfo.h"

@@ -8,7 +8,6 @@
  * the buffer without a terminator, so the file's values must be shorter. */
 #include "Game/TGameDefaultParam.h"
 #include <cstring>
-#include "Game/UnkActor_800740E4.h"
 #include "Game/AllocateMemory.h"
 #include "Game/FileManager.h"
 #include "Game/GameState.h"
@@ -489,15 +488,15 @@ void TGameDefaultParam::HandleSpeech(TGameDefaultParam *param) {
     }
 }
 
-/* Reads four numbers into field_0x0 of element index of the selected record's field_0x50 (index
- * 0 to 2; the second parameter is not read). */
-void TGameDefaultParam::ReadRankScores(int index, int unused) {
+/* Reads four numbers into field_0x0 of the element for missionType in the selected record's
+ * field_0x50 (the second parameter is not read). */
+void TGameDefaultParam::ReadRankScores(Mission::Type::Id missionType, int unused) {
     UnkRecord_801E1A24 *record = field_0x2C50 == -1 ? 0 : &field_0x10[field_0x2C50];
     int values[4];
 
     if (record != 0 && ReadInts(values, 4)) {
         for (int i = 0; i < 4; i++) {
-            record->field_0x50[index].field_0x0[i] = values[i];
+            record->field_0x50[missionType].field_0x0[i] = values[i];
         }
     }
 }
@@ -517,16 +516,16 @@ void TGameDefaultParam::HandleRankD(TGameDefaultParam *param) {
     ReadRankScores(Mission::Type::Dark, 0x10);
 }
 
-/* Reads three numbers into the position of element index of the selected record's field_0x50
- * (index 0 to 2; the second parameter is not read). */
-void TGameDefaultParam::ReadGoalEventPos(int index, int unused) {
+/* Reads three numbers into the position of the element for missionType in the selected record's
+ * field_0x50 (the second parameter is not read). */
+void TGameDefaultParam::ReadGoalEventPos(Mission::Type::Id missionType, int unused) {
     UnkRecord_801E1A24 *record = field_0x2C50 == -1 ? 0 : &field_0x10[field_0x2C50];
     int values[3];
 
     if (record != 0 && ReadInts(values, 3)) {
-        record->field_0x50[index].position.x = values[0];
-        record->field_0x50[index].position.y = values[1];
-        record->field_0x50[index].position.z = values[2];
+        record->field_0x50[missionType].position.x = values[0];
+        record->field_0x50[missionType].position.y = values[1];
+        record->field_0x50[missionType].position.z = values[2];
     }
 }
 
@@ -570,10 +569,10 @@ void TGameDefaultParam::HandleStart2P(TGameDefaultParam *param) {
 }
 
 /* Reads the two numbers of a MISSIONCOUNT key into maxCount and failureCount of the MissionInfo
- * that MissionFactory has for one of the selected stage's missions, if it has one. missionType, a
- * Mission::Type, picks the mission from the stage's record, except for the key 26
- * (MISSIONCOUNT_HARD), which means the record's hardMissionId. */
-void TGameDefaultParam::ReadMissionCount(int missionType, int key) {
+ * that MissionFactory has for one of the selected stage's missions, if it has one. missionType
+ * picks the mission from the stage's record, except for the key 26 (MISSIONCOUNT_HARD), which means
+ * the record's hardMissionId. */
+void TGameDefaultParam::ReadMissionCount(Mission::Type::Id missionType, int key) {
     int values[2];
 
     if ((field_0x2C50 == -1 ? 0 : &field_0x10[field_0x2C50]) != 0 && ReadInts(values, 2)) {

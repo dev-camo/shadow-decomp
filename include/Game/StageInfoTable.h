@@ -131,9 +131,8 @@ class StageInfoTable : public Sonicteam::System::Singleton<StageInfoTable> {
     const StageInfo *FindRecord(int stageNumber);
     /* The stage with the number stageNumber, or Stage::None when there is none (0x80176C04). */
     Stage::Id FindStage(int stageNumber);
-    /* The missionId of stage's record for missionType, a Mission::Type; neither is checked
-     * (0x80176BE4). */
-    s32 GetMissionId(Stage::Id stage, int missionType);
+    /* The missionId of stage's record for missionType; neither is checked (0x80176BE4). */
+    s32 GetMissionId(Stage::Id stage, Mission::Type::Id missionType);
 
     /* The table, at 0x804C4A18 in the USA release (name inferred). */
     static const StageInfo s_records[Stage::Count];
