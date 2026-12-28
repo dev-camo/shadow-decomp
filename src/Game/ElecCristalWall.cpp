@@ -220,7 +220,7 @@ void ElecCristalWall::UpdateDebug(float) {
 void ElecCristalWall::CopyFromOwner(SetAdapter *owner) {
     owner->GetPosition(&m_charInfo->m_position);
     owner->GetRotation(&m_charInfo->m_rotation);
-    if (m_params.type == 1) {
+    if (m_params.type == TYPE_VERTICAL) {
         Matrix34 matrix;
 
         SetRotationMatrix(&matrix, &m_charInfo->m_rotation, ROTATE_ORDER_ZXY);
@@ -295,7 +295,8 @@ void ElecCristalWall::Create(SetAdapter *owner) {
     new ElecCristalWall(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
-static const char *s_typeLabels[2] = {"type< Horizontal >", "type< Vertical   >"};
+static const char *s_typeLabels[ElecCristalWall::TYPE_COUNT] = {"type< Horizontal >",
+                                                                "type< Vertical   >"};
 
 /* The label callback of the descriptor's first parameter (name inferred). */
 static const char *GetParamLabel(GadgetParamCursor *cursor) {
@@ -308,7 +309,8 @@ static const char *GetParamLabel(GadgetParamCursor *cursor) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {PARAM_SINT32, "", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
+    {PARAM_SINT32, "", ElecCristalWall::TYPE_HORIZONTAL, ElecCristalWall::TYPE_HORIZONTAL,
+     ElecCristalWall::TYPE_VERTICAL, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
     {PARAM_SINGLE, "AppearAngleX", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetParamName, 0},
     {PARAM_SINGLE, "AppearAngleY", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetParamName, 0},
     {PARAM_END},

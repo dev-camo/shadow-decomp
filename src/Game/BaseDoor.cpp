@@ -79,7 +79,7 @@ void SetBaseDoor::UpdateBody(float dt) {
 
     switch (m_state) {
     case STATE_START:
-        if (m_params.type == 1) {
+        if (m_params.type == TYPE_KEY) {
             m_state = STATE_LOCKED;
         } else {
             m_state = STATE_CLOSED;
@@ -294,7 +294,7 @@ void SetBaseDoor::ShowModels(int open) {
 } // namespace Door
 
 /* The names of the values of the "type" parameter. */
-static const char *s_typeLabels[2] = {"type : normal", "type : key"};
+static const char *s_typeLabels[Door::SetBaseDoor::TYPE_COUNT] = {"type : normal", "type : key"};
 
 /* The label callback of the descriptor's first parameter (name inferred). */
 static const char *GetParamLabel(GadgetParamCursor *cursor) {
@@ -322,7 +322,8 @@ void Door::SetBaseDoor::Create(SetAdapter *owner) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {PARAM_SINT32, "type", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
+    {PARAM_SINT32, "type", Door::SetBaseDoor::TYPE_NORMAL, Door::SetBaseDoor::TYPE_NORMAL,
+     Door::SetBaseDoor::TYPE_KEY, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
     {PARAM_SINT32, "model", 0, 0, 2, 0.0f, 0.0f, 0.0f, GetParamName, 0},
     {PARAM_SINGLE, "width", 0, 0, 0, 100.0f, 1.0f, 10000.0f, GetParamName, 0},
     {PARAM_SINGLE, "height", 0, 0, 0, 100.0f, 1.0f, 10000.0f, GetParamName, 0},

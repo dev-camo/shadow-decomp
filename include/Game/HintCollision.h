@@ -12,14 +12,39 @@ class Target;
 
 namespace HintCollision {
 
+/* Parameter "form" values (names from s_formLabels: "Sphere", "Box", "Cylinder"). */
+enum Form { FORM_SPHERE = 0, FORM_BOX = 1, FORM_CYLINDER = 2, FORM_COUNT = 3 };
+
+/* Parameter "flag" values (names from s_flagLabels: "H" through "None"). */
+enum TargetFlag {
+    TARGET_FLAG_H = 0,
+    TARGET_FLAG_D = 1,
+    TARGET_FLAG_E = 2,
+    TARGET_FLAG_HD = 3,
+    TARGET_FLAG_HE = 4,
+    TARGET_FLAG_DE = 5,
+    TARGET_FLAG_HDE = 6,
+    TARGET_FLAG_NONE = 7,
+    TARGET_FLAG_COUNT = 8
+};
+
+/* Parameter "appear" values (names from s_appearLabels: "Disappear", "Appear").
+ * DISAPPEAR_ON_SWITCH starts active and finishes when the switch turns on; APPEAR_ON_SWITCH
+ * disables the probe and target bit 0 in the constructor and activates when the switch turns
+ * on. Any other nonzero value leaves the probe enabled in the constructor while still
+ * entering STATE_WAIT_APPEAR in UpdateBody. */
+enum Appear { DISAPPEAR_ON_SWITCH = 0, APPEAR_ON_SWITCH = 1, APPEAR_COUNT = 2 };
+
 /* The gadget parameters in the order of the descriptor's table (names from the table's strings
- * and value labels). The constructor stores the defaults the gadget starts with. */
+ * and value labels). The constructor stores the defaults the gadget starts with; on a parameter
+ * size mismatch (not 0x28 bytes), SetAdapter::GetParams sets FLAG_ERROR and leaves them
+ * unchanged. */
 struct SetHintCollisionParams {
     SetHintCollisionParams()
-        : form(0), x(1.0f), y(1.0f), z(1.0f), messageId(0), brunch(-1), range(10.0f), sec(0.0f),
-          flag(7), appear(0) {}
+        : form(FORM_SPHERE), x(1.0f), y(1.0f), z(1.0f), messageId(0), brunch(-1), range(10.0f),
+          sec(0.0f), flag(TARGET_FLAG_NONE), appear(DISAPPEAR_ON_SWITCH) {}
 
-    /* 0x00 */ s32 form;      /* 0 "Sphere", 1 "Box", 2 "Cylinder" */
+    /* 0x00 */ s32 form;      /* Form values: FORM_SPHERE, FORM_BOX, FORM_CYLINDER */
     /* 0x04 */ float x;       /* labelled "Radius" for a sphere or cylinder, "Width" for a box */
     /* 0x08 */ float y;       /* labelled "Height" for a box, "Not in Used" otherwise */
     /* 0x0C */ float z;       /* "Depth" for a box, "Height" for a cylinder, else "Not in Used" */
@@ -29,10 +54,9 @@ struct SetHintCollisionParams {
     /* 0x14 */ s32 brunch;
     /* 0x18 */ float range; /* "range", in metres: converted for the Target's m_range */
     /* 0x1C */ float sec;   /* "sec": not read by this file */
-    /* "flag": 0 "H", 1 "D", 2 "E", 3 "H+D", 4 "H+E", 5 "D+E", 6 "H+D+E", 7 "None" (see
-     * CreateTarget) */
+    /* "flag": TargetFlag values (TARGET_FLAG_H through TARGET_FLAG_NONE; see CreateTarget) */
     /* 0x20 */ s32 flag;
-    /* 0x24 */ s32 appear; /* 0 "Disappear", 1 "Appear" */
+    /* 0x24 */ s32 appear; /* Appear values: DISAPPEAR_ON_SWITCH, APPEAR_ON_SWITCH */
 };
 CHECK_SIZEOF(SetHintCollisionParams, 0x28);
 
@@ -44,13 +68,13 @@ CHECK_SIZEOF(SetHintCollisionParams, 0x28);
  *
  * Each update first updates m_charCollision, when it is not null, which can call OnCollision and so
  * set STATE_FINISHED before the same update's switch runs; then: STATE_START becomes STATE_ACTIVE
- * for "appear" 0 and STATE_WAIT_APPEAR for any other value; in STATE_WAIT_APPEAR, once the switch
- * of m_comId is on (SwitchManager), it becomes STATE_ACTIVE, calls the probe's UnkSlot1(-1) when
- * m_charCollision is not null and sets bit 0 of the Target's flags when there is a Target; in
- * STATE_ACTIVE with "appear" 0 it becomes STATE_FINISHED once that switch is on; in STATE_FINISHED
- * it calls Gadget::Deactivate and finishes the task. Only with "appear" exactly 1 does the
- * constructor call the probe's UnkSlot2(-1) when m_charCollision is not null and clear bit 0 of the
- * Target's flags when there is a Target. */
+ * for DISAPPEAR_ON_SWITCH and STATE_WAIT_APPEAR for any other value; in STATE_WAIT_APPEAR, once
+ * the switch of m_comId is on (SwitchManager), it becomes STATE_ACTIVE, calls the probe's
+ * UnkSlot1(-1) when m_charCollision is not null and sets bit 0 of the Target's flags when there
+ * is a Target; in STATE_ACTIVE with DISAPPEAR_ON_SWITCH it becomes STATE_FINISHED once that
+ * switch is on; in STATE_FINISHED it calls Gadget::Deactivate and finishes the task. Only with
+ * APPEAR_ON_SWITCH does the constructor call the probe's UnkSlot2(-1) when m_charCollision is not
+ * null and clear bit 0 of the Target's flags when there is a Target. */
 class SetHintCollision : public Gadget {
   public:
     /* Gadget states (names inferred from UpdateBody, CopyFromOwner, and OnCollision; four-byte
@@ -89,10 +113,12 @@ class SetHintCollision : public Gadget {
      * CopyFromOwner clears m_hintFlags again. */
     void OnCollision(ColliDetectArgs &args);
     /* Releases the Target and sets FLAG_ALLOW_NPC in m_hintFlags; then creates a Target
-     * (fn_801E72DC) whose flags have "H" as 0x200000 and "D" as 0x400000: 0x200000 for "flag" 0 and
-     * 4, 0x400000 for 1 and 5, 0x600000 for 3 and 6, none for 2; for 7 and values outside 0-7 it
-     * creates none and clears FLAG_ALLOW_NPC ("E" changes nothing here). When there is a Target,
-     * its m_range is set to "range", converted from metres. */
+     * (fn_801E72DC) whose flags have "H" as 0x200000 and "D" as 0x400000: 0x200000 for
+     * TARGET_FLAG_H and TARGET_FLAG_HE, 0x400000 for TARGET_FLAG_D and TARGET_FLAG_DE, and
+     * 0x600000 for TARGET_FLAG_HD and TARGET_FLAG_HDE ("E" adds no bit to these masks).
+     * TARGET_FLAG_E creates no Target while leaving FLAG_ALLOW_NPC set; TARGET_FLAG_NONE and
+     * values outside TARGET_FLAG_H..TARGET_FLAG_NONE create no Target and clear FLAG_ALLOW_NPC.
+     * When there is a Target, its m_range is set to "range", converted from metres. */
     void CreateTarget();
     /* Moves the Target, when there is one, to the character info's position (the character info
      * must exist). */
@@ -105,10 +131,10 @@ class SetHintCollision : public Gadget {
     /* Creates the probe of the parameter "form" (flags 0x40100, 10 after them), sets the id of the
      * character info to ID_NONE when there is one, wraps the probe in a new GadgetCharCollision,
      * binds OnCollision to it and passes "X", -2, "Y" and "Z" to the probe's SetSize. Requires
-     * "form" in 0-2 (the descriptor's range; other values leave the probe empty) and that both
-     * objects could be created, because they are used without checks. The callback holds this
-     * gadget as a raw pointer: m_charCollision, which the gadget owns, must not call it after the
-     * gadget is destroyed. */
+     * "form" in FORM_SPHERE..FORM_CYLINDER (the descriptor's range; other values leave the probe
+     * empty) and that both objects could be created, because they are used without checks. The
+     * callback holds this gadget as a raw pointer: m_charCollision, which the gadget owns, must
+     * not call it after the gadget is destroyed. */
     void CreateCollision();
 
     static const char *s_name;

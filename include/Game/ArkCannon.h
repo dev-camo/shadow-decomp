@@ -15,7 +15,7 @@
 
 /* The two words that the gadget parameters "0:GRAND 1:AIR" and "RANGE m" fill, in this order. */
 struct ArkCannonParams {
-    /* 0x0 */ u32 type; /* 0 ground, 1 air (from the parameter's label) */
+    /* 0x0 */ u32 type; /* ArkCannon::Type values ("0:GRAND 1:AIR") */
     /* 0x4 */ float range;
 };
 CHECK_SIZEOF(ArkCannonParams, 0x8);
@@ -28,6 +28,10 @@ CHECK_SIZEOF(ArkCannonParams, 0x8);
  * inferred. */
 class ArkCannon : public Gadget {
   public:
+    /* Parameter type values (names from s_paramInfo label "0:GRAND 1:AIR"; "GRAND" is the
+     * original spelling for ground). */
+    enum Type { TYPE_GROUND = 0, TYPE_AIR = 1, TYPE_COUNT = 2 };
+
     /* m_state values (names inferred from SetState and UpdateBody). */
     enum State { STATE_WAIT, STATE_TURN, STATE_FIRE, STATE_RELOAD, STATE_DESTROYED };
 

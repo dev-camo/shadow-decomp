@@ -30,7 +30,8 @@ using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
 /* The break models of the two types. */
-static const char *s_breakFiles[2] = {"A10000ARKCANNON_BRK.DFF", "A10000ARKCANNONAIR_BRK.DFF"};
+static const char *s_breakFiles[ArkCannon::TYPE_COUNT] = {"A10000ARKCANNON_BRK.DFF",
+                                                          "A10000ARKCANNONAIR_BRK.DFF"};
 
 /* The number of objects that stand around the cannon (name inferred). */
 static const u32 kObjectCount = 2;
@@ -74,7 +75,7 @@ void ArkCannon::UpdateBody(float dt) {
     if (m_attackFlags.Test(FLAG_DESTROYED)) {
         m_model->DisableCollisionSetting(m_params.type);
         m_model->Hide();
-        if (m_params.type == 0) {
+        if (m_params.type == TYPE_GROUND) {
             EffectCrash3DRParams effect(m_charInfo, 0);
 
             effect.clump = static_cast<RpClump *>(ResourceManager::Instance()->GetData(
@@ -84,7 +85,7 @@ void ArkCannon::UpdateBody(float dt) {
             effect.bounce = 1;
             effect.playsEffects = 1;
             SetEffectCrash3D_R(&effect);
-        } else if (m_params.type == 1) {
+        } else if (m_params.type == TYPE_AIR) {
             for (u32 i = 0; i <= m_params.type; i++) {
                 EffectCrash3DRParams effect(m_charInfo, 0);
 
@@ -348,7 +349,8 @@ void ArkCannon::OnDamage(AttackCallbackParam &param) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {PARAM_UINT32, "0:GRAND 1:AIR", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_UINT32, "0:GRAND 1:AIR", ArkCannon::TYPE_GROUND, ArkCannon::TYPE_GROUND,
+     ArkCannon::TYPE_AIR, 0.0f, 0.0f, 0.0f, GetParamName, 0},
     {PARAM_SINGLE, "RANGE m", 0, 0, 0, 50.0f, 0.0f, 65536.0f, GetParamName, 0},
     {PARAM_END},
 };

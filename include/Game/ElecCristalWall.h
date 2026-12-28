@@ -12,8 +12,8 @@
 /* The gadget parameters in the order of the ELEC_WALL descriptor's table, whose entry names give
  * the member names. SetAdapter::GetParams reads them from the owner. */
 struct ElecCristalWallParams {
-    /* The entry without a name; its labels are "type< Horizontal >" for 0 and
-     * "type< Vertical   >" for 1. */
+    /* The entry without a name; ElecCristalWall::Type values (TYPE_HORIZONTAL =
+     * "type< Horizontal >", TYPE_VERTICAL = "type< Vertical   >"). */
     /* 0x00 */ s32 type;
     /* 0x04 */ float appearAngleX; /* degrees */
     /* 0x08 */ float appearAngleY; /* degrees */
@@ -21,18 +21,22 @@ struct ElecCristalWallParams {
 CHECK_SIZEOF(ElecCristalWallParams, 0xC);
 
 /* ElecCristalWall (class name from RTTI; "Cristal" is the original spelling; the gadget's
- * descriptor is "ELEC_WALL"): a wall of the WALL.BIN model. A vertical wall (type 1) is turned a
- * quarter turn about the x axis. Once the state of its com id becomes 1, it appears over a second:
- * it slides in from 75 units away along the direction that the "AppearAngle" parameters turn,
- * turning back from a random half turn about each axis. Each update of the appearance looks up its
- * "mat" part and, when the part is found, sets the part's colour along a fade from the first to the
- * second appearance colour; then, as after the appearance, every update in which the flash timer is
- * not running looks the part up again and, when it is found, overwrites the last three bytes of
- * that colour with the health colour. Then six accepted attacks, each followed by a short flash,
- * break it up with an effect and it finishes (behaviour inferred). Method and member names are
- * inferred. */
+ * descriptor is "ELEC_WALL"): a wall of the WALL.BIN model. A vertical wall (TYPE_VERTICAL) is
+ * turned a quarter turn about the x axis. Once the state of its com id becomes 1, it appears over a
+ * second: it slides in from 75 units away along the direction that the "AppearAngle" parameters
+ * turn, turning back from a random half turn about each axis. Each update of the appearance looks
+ * up its "mat" part and, when the part is found, sets the part's colour along a fade from the first
+ * to the second appearance colour; then, as after the appearance, every update in which the flash
+ * timer is not running looks the part up again and, when it is found, overwrites the last three
+ * bytes of that colour with the health colour. Then six accepted attacks, each followed by a short
+ * flash, break it up with an effect and it finishes (behaviour inferred). Method and member names
+ * are inferred. */
 class ElecCristalWall : public Gadget {
   public:
+    /* Parameter type values (names from s_typeLabels: "type< Horizontal >",
+     * "type< Vertical   >"). */
+    enum Type { TYPE_HORIZONTAL = 0, TYPE_VERTICAL = 1, TYPE_COUNT = 2 };
+
     ElecCristalWall(Task *parent, SetAdapter *owner);
     virtual ~ElecCristalWall();
     virtual void UpdateBody(float dt);
