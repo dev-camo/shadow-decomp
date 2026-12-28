@@ -17,6 +17,7 @@
 #include "Game/TVehicleBase.h"
 #include "Game/EnemyRender.h"
 #include "Game/ResourceManager.h"
+#include "Game/SoundId.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/Vehicle.h"
 #include "Game/VehicleTask.h"
@@ -403,14 +404,14 @@ void BkNinja::fn_8019B3A8(float dt) {
     }
     EnemyWalkerCommon::fn_8019B3A8(dt);
     if (IsDamaged() && !WasDamaged()) {
-        fn_8019A954(this, 0x606B, true);
+        PlayVoice(SE_EN107_NJVOICE3);
     }
     if (IsInBoundary(m_control->GetTargetPosition())) {
         float timer = m_voiceTimer - dt;
         m_voiceTimer = timer;
         if (timer < 0.0f) {
             m_voiceTimer = RandomRange(8.0f, 12.0f);
-            fn_8019A954(this, 0x6069, true);
+            PlayVoice(SE_EN105_NJVOICE1);
         }
     }
     if (m_weapon != 0) {
@@ -444,11 +445,11 @@ bool BkNinja::fn_8019B40C(UnkEnemyDispEvent_8019B40C *event) {
     }
     switch (event->field_0x0) {
     case 3:
-        fn_8019AA40(this, 0x6011, true);
+        PlaySound(SE_EN017_BKFOOTSTEP);
         fn_8017CA2C();
         break;
     case 27:
-        fn_8019AA40(this, 0x6065, true);
+        PlaySound(SE_EN101_NJLANDING);
         break;
     }
     return true;
@@ -511,7 +512,7 @@ void BkNinja::fn_801812C8() {
         }
         LaunchEnemyEffectAtMatrix(matrix, 0x1DA);
     }
-    fn_8019AA40(this, 0x6067, true);
+    PlaySound(SE_EN103_NJWARP);
 }
 
 ScoreId BkNinja::GetScoreId() {
@@ -537,7 +538,7 @@ void BkNinja::LeaveVehicle() {
 
 void BkNinja::fn_801A84DC() {
     EnemyStatusCommon::fn_801A84DC();
-    fn_8019A954(this, 0x606C, true);
+    PlayVoice(SE_EN108_NJVOICE4);
     if (m_weapon != 0) {
         float yaw = GetRotation().y;
         if (GetDamageDirection() == DAMAGE_BACK) {
@@ -583,14 +584,14 @@ void BkNinja::StartAppear() {
     if (boost::shared_ptr<Vehicle::TVehicleBase> vehicle = m_vehicle.lock()) {
         vehicle->fn_801B620C();
     }
-    fn_8019AA40(this, 0x6063, true);
+    PlaySound(SE_EN099_NJAPPEAR);
 }
 
 void BkNinja::StartDisappear() {
     m_disappearing = true;
     fn_8017B7FC(false);
     fn_801A7F64(false);
-    fn_8019AA40(this, 0x6068, true);
+    PlaySound(SE_EN104_NJDISAPPEAR);
 }
 
 bool BkNinja::IsAttackingTarget() {

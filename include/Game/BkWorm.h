@@ -81,8 +81,8 @@ class BkWormBase : public EnemyWalkerCommon {
     virtual int fn_8019B4D0() const;
 
     /* For each of the weapon's frames that the display returns, fires a shot from it with the
-     * frame's slot (fn_80192608) and empties the slot; for odd slots it also passes sound 0x6028
-     * to fn_8019AA40 (behaviour inferred). Frames the display does not return are skipped. */
+     * frame's slot (fn_80192608) and empties the slot. For odd slots it also calls PlaySound
+     * with SE_EN040_BKWORMSHOOTER. Frames the display does not return are skipped. */
     void fn_80192268();
     /* Stores a newly allocated lock-on target in each of the weapon's slots (a null pointer when
      * the allocation fails). When the character info that PlayerManager::GetPlayer returns for
@@ -121,9 +121,9 @@ class BkWormBase : public EnemyWalkerCommon {
      * 0x40 returns a nonzero byte. Otherwise it starts the effect if none is live. */
     /* 0x298 */ boost::weak_ptr<Effect::System::EffectElement> m_breathEffect;
     /* 0x2A0 */ boost::weak_ptr<Effect::System::EffectElement> m_holeEffects[2];
-    /* Starts at a random 8-12. In updates that do not pass sound 0x602A, slot 0x10 subtracts dt
-     * when IsInBoundary accepts the vector of the control component's slot 0x10; when the result
-     * is below 0 it is reset to a random 8-12 and sound 0x6029 goes to fn_8019A954. */
+    /* Countdown to SE_EN041_BKWORMVOICE1. Starts at a random 8-12 and resets in the same
+     * range when it drops below zero. Only counts down while the target is inside the boundary.
+     * An update that requests SE_EN042_BKWORMVOICE2 skips the countdown. */
     /* 0x2B0 */ float field_0x2B0;
     /* 0x2B4 */ boost::shared_ptr<Weapon::LockonTarget> field_0x2B4[6];
 };

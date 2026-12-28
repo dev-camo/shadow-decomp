@@ -35,6 +35,7 @@
 #include "Game/ResourceManager.h"
 #include "Game/EnemyRender.h"
 #include "Game/AudioManager.h"
+#include "Game/SoundId.h"
 #include "Game/Target.h"
 #include "Game/UnkCylinder_80034854.h"
 #include "Game/UnkSphere_80035CEC.h"
@@ -242,7 +243,8 @@ void BkChibiChaos::Update(float dt) {
             m_model->Hide();
             m_state = STATE_IN_BODY;
             m_owner->m_combinedCount++;
-            AudioManager::Instance()->Play(0x606E, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(SE_EN110_CHAOS2, &m_charInfo->m_position, 0,
+                                           SE_OPTION_POSITION);
         }
         break;
     }
@@ -582,7 +584,7 @@ void BkChaos::BeginStatusUpdate(float dt) {
         break;
     case COMBINE_ON:
         if (m_bodySound.m_owner == 0) {
-            m_bodySound = fn_8019A908(this, 0x6070, true);
+            m_bodySound = PlayLoopSound(SE_EN112_CHAOS4);
         }
         break;
     }
@@ -612,7 +614,7 @@ void BkChaos::fn_8019B3A8(float dt) {
     if (m_rolling) {
         m_rolling = false;
         if (m_rollingSound.m_owner == 0) {
-            m_rollingSound = fn_8019A908(this, 0x6073, true);
+            m_rollingSound = PlayLoopSound(SE_EN115_CHAOS7);
         }
     } else {
         m_rollingSound.Stop();
@@ -663,7 +665,7 @@ bool BkChaos::fn_8019B40C(UnkEnemyDispEvent_8019B40C *event) {
     }
     switch (event->field_0x0) {
     case 0x1C:
-        fn_8019AA40(this, 0x6072, true);
+        PlaySound(SE_EN114_CHAOS6);
         break;
     }
     return true;
@@ -678,7 +680,7 @@ void BkChaos::fn_801834D4() {
     if (matrix != 0) {
         LaunchEnemyEffectAtMatrix(matrix, 0x1F3);
     }
-    fn_8019AA40(this, 0x6007, true);
+    PlaySound(SE_EN007_MECHEXPLOSION);
 }
 
 void BkChaos::OnChibiLost(boost::shared_ptr<CharInfo> attacker) {
@@ -779,7 +781,7 @@ void BkChaos::ReleaseChibis() {
             chibi->m_flags |= BkChibiChaos::FLAG_RELEASE;
         }
     }
-    fn_8019AA40(this, 0x606D, true);
+    PlaySound(SE_EN109_CHAOS1);
 }
 
 Vector3 BkChaos::GetBodyPosition() {

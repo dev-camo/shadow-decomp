@@ -9,6 +9,7 @@
 #include "Game/EnemyDispFunc.h"
 #include "Game/EnemyParaFunc.h"
 #include "Game/EnemyStatFunc.h"
+#include "Game/SoundId.h"
 #include "Game/TEnemyAIState.h"
 #include "Game/Geometry.h"
 #include "layout_check.h"
@@ -335,7 +336,7 @@ void EnemyAIState_BkNinjaAI_GunAttack::Update() {
             m_ai->m_timer.IsExpired()) {
             m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017FA78(), true);
             m_ai->m_enemy->m_display->fn_8017F234(true);
-            fn_8019A954(m_ai->m_enemy, 0x606A, true);
+            m_ai->m_enemy->PlayVoice(SE_EN106_NJVOICE2);
             m_ai->m_step++;
         }
         break;
@@ -360,7 +361,7 @@ void EnemyAIState_BkNinjaAI_GunAttack::Update() {
                 m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017FA78(),
                                                      true);
                 m_ai->m_enemy->m_display->fn_8017F234(true);
-                fn_8019A954(m_ai->m_enemy, 0x606A, true);
+                m_ai->m_enemy->PlayVoice(SE_EN106_NJVOICE2);
             }
         }
         break;

@@ -31,6 +31,7 @@
 #include "Game/Vehicle.h"
 #include "Game/VehicleTask.h"
 #include "Game/AudioManager.h"
+#include "Game/SoundId.h"
 #include "Game/EnemyRender.h"
 #include "Game/fn_801A35AC.h"
 #include "Game/MotionControl.h"
@@ -156,7 +157,7 @@ inline Enemy::Enemy(UnkEnemyKind kind)
       EnemyCtrlObjBase(&lbl_80580F88), EnemySetObjBase(&lbl_805EF6F4),
       m_charInfoId(static_cast<CharInfo::Id>(CharInfo::ID_GUN_SOLDIER + kind)), m_kind(kind),
       m_resourceKey(static_cast<ResourceKey>(RESOURCE_GUN_SOLDIER + kind)),
-      field_0x2C(g_gameState.clock.stageFrameCount), field_0x9C(0.0f, 0.0f, 0.0f) {
+      m_creationFrame(g_gameState.clock.stageFrameCount), field_0x9C(0.0f, 0.0f, 0.0f) {
     m_registrationId = EnemyManager::Instance()->Register(this);
     m_charInfo = CreateEnemyCharInfo(m_charInfoId);
     m_charInfo->SetName(fn_8019A8F4(kind));
@@ -171,7 +172,7 @@ inline Enemy::Enemy(UnkEnemyKind kind)
     m_cameraTransparency = 1.0f;
     m_cameraTransparencyMask = 0;
     field_0xF8 = 0;
-    field_0xFC = 0;
+    m_lastVoiceFrame = 0;
 }
 
 /* Node 21 is armRu, the right upper arm in SOLDIERBK.BON. The search cylinder
@@ -475,7 +476,7 @@ void BkSoldierBase::fn_8019B3A8(float dt) {
             field_0x270 = false;
         }
     } else if (IsDamaged() && !WasDamaged()) {
-        fn_8019A954(this, 0x6015, true);
+        PlayVoice(SE_EN021_BKVOICE3);
     }
     if (field_0x354 != 0) {
         if (field_0x354->fn_801AAC68()) {
@@ -500,8 +501,8 @@ void BkSoldierBase::fn_8019B3A8(float dt) {
             field_0x35C = RandomRange(8.0f, 12.0f);
             static bool alternate = false;
             alternate ^= true;
-            u16 voice = alternate ? 0x6013 : 0x6014;
-            fn_8019A954(this, voice, true);
+            PlayVoice(alternate ? static_cast<u16>(SE_EN019_BKVOICE1)
+                                : static_cast<u16>(SE_EN020_BKVOICE2));
         }
     }
 }
@@ -527,15 +528,15 @@ bool BkSoldierBase::fn_8019B40C(UnkEnemyDispEvent_8019B40C *event) {
     }
     switch (event->field_0x0) {
     case 3:
-        fn_8019AA40(this, 0x6011, true);
+        PlaySound(SE_EN017_BKFOOTSTEP);
         fn_8017CA2C();
         break;
     case 4:
         fn_8034DE08(10, &GetPosition(), -2);
-        fn_8019AA40(this, 0x6010, true);
+        PlaySound(SE_EN016_BKLANDING);
         break;
     case 7:
-        fn_8019AA40(this, 0x2005, true);
+        PlaySound(SE_WV05_SWISH1);
         break;
     }
     return true;
@@ -643,7 +644,7 @@ void BkSoldierBase::fn_801A8020(AttackCallbackParam *param) {
             if (std::fabs(m_enemy->GetYawDifference(param->m_direction)) < 0.5f * g_pi) {
                 param->m_result = ATTACK_RESULT_BLOCKED;
                 fn_8017B83C()->Set(5);
-                fn_8019AA40(this, 0x6076, true);
+                PlaySound(SE_EN118_BKSHIELD1);
                 return;
             }
         }
@@ -651,12 +652,12 @@ void BkSoldierBase::fn_801A8020(AttackCallbackParam *param) {
             field_0x34C.lock()->fn_801A7508(param);
             param->m_result = ATTACK_RESULT_DAMAGED;
             if (field_0x34C.lock()->fn_801A74E8()) {
-                fn_8019AA40(this, 0x6077, true);
+                PlaySound(SE_EN119_BKSHILED2);
                 m_knockbackPending = true;
                 field_0x34C.reset();
                 field_0x270 = false;
             } else {
-                fn_8019AA40(this, 0x6076, true);
+                PlaySound(SE_EN118_BKSHIELD1);
                 fn_8017B83C()->Set(5);
             }
         }
@@ -673,7 +674,7 @@ void BkSoldierBase::fn_801A8020(AttackCallbackParam *param) {
 
 void BkSoldierBase::fn_801812C8() {
     EnemyDispCommon::fn_801812C8();
-    AudioManager::Instance()->Play(0x6012, &GetPosition(), 0, SE_OPTION_POSITION);
+    AudioManager::Instance()->Play(SE_EN018_BKWARP, &GetPosition(), 0, SE_OPTION_POSITION);
 }
 
 void BkSoldierBase::fn_8018D3B0() {
@@ -723,7 +724,7 @@ bool BkSoldierBase::fn_8018D120() {
 
 void BkSoldierBase::fn_801A84DC() {
     EnemyStatusCommon::fn_801A84DC();
-    fn_8019A954(this, 0x6016, true);
+    PlayVoice(SE_EN022_BKVOICE4);
     if (!field_0x34C.expired()) {
         field_0x34C.lock()->fn_801A74C4();
         field_0x34C.reset();

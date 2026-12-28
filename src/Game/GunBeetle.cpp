@@ -14,6 +14,7 @@
 #include "Game/fn_801A35AC.h"
 #include "Game/fn_80209B58.h"
 #include "Game/AudioManager.h"
+#include "Game/SoundId.h"
 #include "Game/TaskManager.h"
 
 /* Weapon mounts and firing intervals, and the EnemyWeapon kind, by WeaponType (0-4).
@@ -150,7 +151,8 @@ void UnkGunBeetleWeapon_80194C84::Update(float dt) {
                                           false);
                 params.field_0x0 = GetMatrixTranslation(s_matrix);
                 SpawnThrowBomb(TaskManager::Instance()->GetTaskRoot(TaskRoot::Enemy), 0, &params);
-                AudioManager::Instance()->Play(0x6037, &params.field_0x0, 0, SE_OPTION_POSITION);
+                AudioManager::Instance()->Play(SE_EN055_KUMIBOMB, &params.field_0x0, 0,
+                                               SE_OPTION_POSITION);
             }
         }
         break;
@@ -251,7 +253,7 @@ void GunBeetleBase::fn_8019B3A8(float dt) {
         m_weapon->Update(dt);
     }
     if (m_flySound.m_owner == 0) {
-        m_flySound = fn_8019A908(this, 0x6036, true);
+        m_flySound = PlayLoopSound(SE_EN054_KUMIFLYING);
     }
     if (m_setData.actionType != 1) {
         return;
@@ -272,7 +274,7 @@ void GunBeetleBase::fn_8019B3A8(float dt) {
                 effect->ClearFlags(Effect::System::ELEMENT_PAUSED);
             }
             if (m_sparkSound.m_owner == 0) {
-                m_sparkSound = fn_8019A908(this, 0x603A, true);
+                m_sparkSound = PlayLoopSound(SE_EN058_KUMISPARK);
             }
         }
         break;

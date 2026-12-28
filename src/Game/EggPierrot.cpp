@@ -29,6 +29,7 @@
 #include "Game/CameraManager.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
+#include "Game/SoundId.h"
 #include "Game/CharaColliManager.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/EnemyManager.h"
@@ -131,7 +132,8 @@ void BakudanManager::Update() {
                                               false);
                     bomb->Launch(&params);
                     m_bombs[2].reset();
-                    AudioManager::Instance()->Play(0x6037, &start, 0, SE_OPTION_POSITION);
+                    AudioManager::Instance()->Play(SE_EN055_KUMIBOMB, &start, 0,
+                                                   SE_OPTION_POSITION);
                 }
             }
         }
@@ -187,7 +189,7 @@ void BakudanManager::Refill() {
         }
     }
     if (m_sound.m_owner == 0) {
-        m_sound = fn_8019A908(m_owner, 0x6047, true);
+        m_sound = m_owner->PlayLoopSound(SE_EN071_PIERROT01);
     }
 }
 
@@ -267,16 +269,17 @@ void PierrotBall::Update() {
             velocity *= 1.0f / m_owner->GetDeltaTime();
             if (velocity.LengthSquared() > 1.0f) {
                 if (m_hp <= 2.0f) {
-                    if (m_rollSound.m_owner == 0 || m_rollSound.m_id != 0x604B) {
+                    if (m_rollSound.m_owner == 0 || m_rollSound.m_id != SE_EN075_PIERROT05) {
                         m_rollSound.Stop();
-                        m_rollSound = fn_8019A908(m_owner, 0x604B, true);
+                        m_rollSound = m_owner->PlayLoopSound(SE_EN075_PIERROT05);
                     }
                 } else if (m_rollSound.m_owner == 0) {
                     // s_variant is not checked here (the attack sound is): this relies on
                     // EggPierrotTask::Initialize having registered the variant; Finalize resets
                     // it to -1.
-                    static const unsigned short s_rollSounds[3] = {0x6048, 0x6049, 0x604A};
-                    m_rollSound = fn_8019A908(m_owner, s_rollSounds[s_variant], true);
+                    static const unsigned short s_rollSounds[3] = {
+                        SE_EN072_PIERROT02, SE_EN073_PIERROT03, SE_EN074_PIERROT04};
+                    m_rollSound = m_owner->PlayLoopSound(s_rollSounds[s_variant]);
                 }
             } else if (m_rollSound.m_owner != 0) {
                 m_rollSound.Stop();
@@ -328,7 +331,7 @@ void PierrotBall::Explode() {
         vibration = 7;
     }
     fn_8034DE08(vibration, &m_owner->GetPosition(), -2);
-    fn_8019AA40(m_owner, 0x604F, true);
+    m_owner->PlaySound(SE_EN079_PIERROT09);
 }
 
 float PierrotBall::GetRadius() const {
@@ -565,13 +568,14 @@ bool EggPierrot::fn_8019B40C(UnkEnemyDispEvent_8019B40C *event) {
     case 0xC:
         fn_8034DE08(10, &GetPosition(), -2);
         if (s_variant != -1) {
-            static const unsigned short s_attackSounds[3] = {0x6056, 0x6057, 0x6058};
-            fn_8019AA40(this, s_attackSounds[s_variant], true);
+            static const unsigned short s_attackSounds[3] = {SE_EN086_PIERROT16, SE_EN087_PIERROT17,
+                                                             SE_EN088_PIERROT18};
+            PlaySound(s_attackSounds[s_variant]);
         }
         return true;
     case 0xB:
         if (!m_ball) {
-            fn_8019AA40(this, 0x605C, true);
+            PlaySound(SE_EN092_PIERROT);
             fn_8017CA2C();
         }
         return true;

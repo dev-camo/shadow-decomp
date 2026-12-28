@@ -33,6 +33,7 @@
 #include "Game/TBlockManage.h"
 #include "Game/EnemyRender.h"
 #include "Game/AudioManager.h"
+#include "Game/SoundId.h"
 #include "Game/Target.h"
 #include "Game/Task.h"
 #include "Game/SetAdapter.h"
@@ -276,7 +277,8 @@ void BkLarva::Update(float dt) {
             }
             if (m_generator->m_soundCount < 3) {
                 m_generator->m_soundCount++;
-                field_0xA8 = PlayLoopFollowingByTable(0x6024, &m_charInfo->m_position, this);
+                field_0xA8 =
+                    PlayLoopFollowingByTable(SE_EN036_BKLARVA, &m_charInfo->m_position, this);
             }
             field_0xCC = STATE_MOVE;
         }
@@ -311,7 +313,7 @@ void BkLarva::Update(float dt) {
             RwMatrix *modelling = &field_0x44.fn_801A3750()->modelling;
             if (modelling != 0) {
                 Matrix34 matrix = ToMatrix34(modelling);
-                AudioManager::Instance()->Play(0x6009, &m_charInfo->m_position, 0,
+                AudioManager::Instance()->Play(SE_EN009_BKEXPLOSION, &m_charInfo->m_position, 0,
                                                SE_OPTION_POSITION);
                 LaunchEnemyEffectAtMatrix(&matrix, 0x78);
             }
@@ -455,9 +457,11 @@ void BkLarva::OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &pa
     m_charInfo->m_velocity = velocity;
     m_charInfo->m_rotation.y = std::atan2(param.m_direction.x, param.m_direction.z);
     if (static_cast<int>(2.0f * RandomFloat()) != 0) {
-        AudioManager::Instance()->Play(0x6004, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+        AudioManager::Instance()->Play(SE_EN004_BKDAMAGE1, &m_charInfo->m_position, 0,
+                                       SE_OPTION_POSITION);
     } else {
-        AudioManager::Instance()->Play(0x6005, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+        AudioManager::Instance()->Play(SE_EN005_BKDAMAGE2, &m_charInfo->m_position, 0,
+                                       SE_OPTION_POSITION);
     }
     LaunchEnemyEffectAtDirection(param.m_point, &param.m_normal, 0x6C);
     unsigned int flags = EnemyManager::COUNT_DEAD;

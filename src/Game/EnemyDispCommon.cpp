@@ -15,6 +15,7 @@
 #include "Game/GameState.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
+#include "Game/SoundId.h"
 #include "Game/NearZero.h"
 #include "Game/Random.h"
 #include "Game/fn_801A4430.h"
@@ -290,19 +291,19 @@ void EnemyDispCommon::fn_8019B414(const Vector3 &position, const Vector3 &direct
     case ENEMY_GROUP_GUN:
         if (m_enemy->GetKind() == ENEMY_GUN_SOLDIER) {
             if (static_cast<int>(2.0f * RandomFloat()) != 0) {
-                AudioManager::Instance()->Play(0x6000, &m_enemy->GetPosition(), 0,
+                AudioManager::Instance()->Play(SE_EN000_GUNDAMAGE1, &m_enemy->GetPosition(), 0,
                                                SE_OPTION_POSITION);
             } else {
-                AudioManager::Instance()->Play(0x6001, &m_enemy->GetPosition(), 0,
+                AudioManager::Instance()->Play(SE_EN001_GUNDAMAGE2, &m_enemy->GetPosition(), 0,
                                                SE_OPTION_POSITION);
             }
             LaunchEnemyEffectAtDirection(position, &angles, 0x225);
         } else {
             if (static_cast<int>(2.0f * RandomFloat()) != 0) {
-                AudioManager::Instance()->Play(0x6002, &m_enemy->GetPosition(), 0,
+                AudioManager::Instance()->Play(SE_EN002_MECHDAMAGE1, &m_enemy->GetPosition(), 0,
                                                SE_OPTION_POSITION);
             } else {
-                AudioManager::Instance()->Play(0x6003, &m_enemy->GetPosition(), 0,
+                AudioManager::Instance()->Play(SE_EN003_MECHDAMAGE2, &m_enemy->GetPosition(), 0,
                                                SE_OPTION_POSITION);
             }
             LaunchEnemyEffectAtDirection(position, &angles, 0x6A);
@@ -310,17 +311,21 @@ void EnemyDispCommon::fn_8019B414(const Vector3 &position, const Vector3 &direct
         break;
     case ENEMY_GROUP_BK:
         if (static_cast<int>(2.0f * RandomFloat()) != 0) {
-            AudioManager::Instance()->Play(0x6004, &m_enemy->GetPosition(), 0, SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(SE_EN004_BKDAMAGE1, &m_enemy->GetPosition(), 0,
+                                           SE_OPTION_POSITION);
         } else {
-            AudioManager::Instance()->Play(0x6005, &m_enemy->GetPosition(), 0, SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(SE_EN005_BKDAMAGE2, &m_enemy->GetPosition(), 0,
+                                           SE_OPTION_POSITION);
         }
         LaunchEnemyEffectAtDirection(position, &angles, 0x69);
         break;
     case ENEMY_GROUP_EGG:
         if (static_cast<int>(2.0f * RandomFloat()) != 0) {
-            AudioManager::Instance()->Play(0x6002, &m_enemy->GetPosition(), 0, SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(SE_EN002_MECHDAMAGE1, &m_enemy->GetPosition(), 0,
+                                           SE_OPTION_POSITION);
         } else {
-            AudioManager::Instance()->Play(0x6003, &m_enemy->GetPosition(), 0, SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(SE_EN003_MECHDAMAGE2, &m_enemy->GetPosition(), 0,
+                                           SE_OPTION_POSITION);
         }
         LaunchEnemyEffectAtDirection(position, &angles, 0x6A);
         break;
@@ -337,20 +342,22 @@ void EnemyDispCommon::fn_801834D4() {
             if (m_enemy->GetKind() != ENEMY_GUN_SOLDIER) {
                 LaunchEnemyEffectAtMatrix(frame, 0x72);
                 if (m_enemy->GetKind() == ENEMY_GUN_BIGFOOT) {
-                    AudioManager::Instance()->Play(0x6008, &m_enemy->GetPosition(), 0,
-                                                   SE_OPTION_POSITION);
+                    AudioManager::Instance()->Play(SE_EN008_HUGEMECHEXPL, &m_enemy->GetPosition(),
+                                                   0, SE_OPTION_POSITION);
                 } else {
-                    AudioManager::Instance()->Play(0x6007, &m_enemy->GetPosition(), 0,
-                                                   SE_OPTION_POSITION);
+                    AudioManager::Instance()->Play(SE_EN007_MECHEXPLOSION, &m_enemy->GetPosition(),
+                                                   0, SE_OPTION_POSITION);
                 }
             }
             break;
         case ENEMY_GROUP_BK:
-            AudioManager::Instance()->Play(0x6009, &m_enemy->GetPosition(), 0, SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(SE_EN009_BKEXPLOSION, &m_enemy->GetPosition(), 0,
+                                           SE_OPTION_POSITION);
             LaunchEnemyEffectAtMatrix(frame, 0x78);
             break;
         case ENEMY_GROUP_EGG:
-            AudioManager::Instance()->Play(0x6007, &m_enemy->GetPosition(), 0, SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(SE_EN007_MECHEXPLOSION, &m_enemy->GetPosition(), 0,
+                                           SE_OPTION_POSITION);
             LaunchEnemyEffectAtMatrix(frame, 0x72);
             break;
         }
@@ -371,6 +378,6 @@ void EnemyDispCommon::fn_8019B418() {
     Matrix34 *frame = fn_8019448C(m_enemy->m_parameter->fn_80192B58());
     if (frame) {
         LaunchEnemyEffectAtMatrix(frame, 0xE0);
-        fn_8019AA40(m_enemy, 0xE015, true);
+        m_enemy->PlaySound(SE_SY21_WARPOUT);
     }
 }

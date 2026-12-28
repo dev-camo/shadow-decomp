@@ -18,6 +18,7 @@
 #include "Game/UnkEnemyParaData_8017B8E4.h"
 #include "Game/CameraManager.h"
 #include "Game/ResourceManager.h"
+#include "Game/SoundId.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/fn_801A35AC.h"
 #include "Game/fn_801A4430.h"
@@ -194,7 +195,7 @@ void BkGiant::fn_8019B3A0() {
 
 void BkGiant::fn_801A84DC() {
     EnemyStatusCommon::fn_801A84DC();
-    fn_8019A954(this, 0x6035, true);
+    PlayVoice(SE_EN053_BIGVOICE4);
     if (m_weapon != NULL) {
         float yaw = GetRotation().y;
         if (m_enemy->m_status->GetDamageDirection() == DAMAGE_BACK) {
@@ -215,16 +216,16 @@ void BkGiant::fn_8019B3A8(float dt) {
         m_hitCount = 0;
     }
     if (IsDamaged() && !WasDamaged()) {
-        fn_8019A954(this, 0x6034, true);
+        PlayVoice(SE_EN052_BIGVOICE3);
     }
     float timer = m_voiceTimer - dt;
     m_voiceTimer = timer;
     if (timer < 0.0f) {
         m_voiceTimer = RandomRange(8.0f, 12.0f);
         if (IsInBoundary(m_control->GetTargetPosition())) {
-            fn_8019AA40(this, 0x6033, true);
+            PlaySound(SE_EN051_BIGVOICE2);
         } else {
-            fn_8019AA40(this, 0x6032, true);
+            PlaySound(SE_EN050_BIGVOICE1);
         }
     }
     if (m_weapon != NULL) {
@@ -254,17 +255,17 @@ bool BkGiant::fn_8019B40C(UnkEnemyDispEvent_8019B40C *event) {
         CameraManager::Instance()->StartShake(0.5f, SonicteamUSA::System::Camera::CAMERA_SHAKE_WEAK,
                                               0);
         fn_8034DE08(8, &GetPosition(), -2);
-        fn_8019AA40(this, 0x602C, true);
+        PlaySound(SE_EN044_BIGLANDING);
         break;
     case 0x16:
-        fn_8019AA40(this, 0x602D, true);
+        PlaySound(SE_EN045_BIGFOOTSTEP);
         fn_8017CA2C();
         break;
     case 0x17:
-        fn_8019AA40(this, 0x6030, true);
+        PlaySound(SE_EN048_BIGBLANDISH);
         break;
     case 0x18:
-        fn_8019AA40(this, 0x6031, true);
+        PlaySound(SE_EN049_BIGDROP);
         break;
     }
     return true;
@@ -324,7 +325,7 @@ void BkGiant::fn_801A8020(AttackCallbackParam *param) {
             std::fabs(m_enemy->GetYawDifference(param->m_direction)) < 0.75f * g_pi) {
             GetRotation().y = GetDirectionYaw(param->m_direction);
             fn_8017B83C()->Set(5);
-            fn_8019AA40(this, 0x602F, true);
+            PlaySound(SE_EN047_BIGGUARD);
             param->m_result = ATTACK_RESULT_BLOCKED;
             return;
         }
@@ -343,14 +344,14 @@ ScoreId BkGiant::GetScoreId() {
 void BkGiant::fn_801834D4() {
     Matrix34 *matrix = fn_8019448C(m_enemy->m_parameter->fn_80192B58());
     if (matrix != 0) {
-        fn_8019AA40(this, 0x600A, true);
+        PlaySound(SE_EN010_HUGEBKEXPL);
         LaunchEnemyEffectAtMatrix(matrix, 0x23D);
     }
 }
 
 void BkGiant::fn_801812C8() {
     EnemyDispCommon::fn_801812C8();
-    fn_8019AA40(this, 0x602E, true);
+    PlaySound(SE_EN046_BIGWARP);
 }
 
 BkGiantTask::BkGiantTask(Task *parent, SetAdapter *owner)

@@ -11,6 +11,7 @@
 #include "Game/GunSoldier.h"
 #include "Game/GameState.h"
 #include "Game/Random.h"
+#include "Game/SoundId.h"
 #include "Game/Geometry.h"
 #include "layout_check.h"
 #include <cmath>
@@ -375,7 +376,7 @@ void EnemyAIState_GunSoldierAI_Hinshi::Update() {
     if (m_ai->m_timer.IsExpired()) {
         float time = RandomRange(30.0f, 60.0f);
         m_ai->m_timer.Set(time);
-        fn_8019AA40(m_ai->m_enemy, 0x600F, true);
+        m_ai->m_enemy->PlaySound(SE_EN015_GUNVOICE3);
     }
 }
 
