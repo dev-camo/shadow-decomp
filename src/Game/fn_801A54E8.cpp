@@ -123,12 +123,12 @@ void EnemyMoveCommon::fn_8019B43C(float delta) {
     Vector3 movement = *fn_80181F0C(m_enemy) + m_enemy->m_display->fn_8019B3BC();
     field_0x2C = *fn_8017C690(m_enemy) + movement;
     if (!m_enemy->m_boundary.IsInMoveRange(field_0x2C)) {
-        Vector3 fromOrigin = field_0x2C - m_enemy->field_0x48;
+        Vector3 fromOrigin = field_0x2C - m_enemy->GetHomePosition();
         fromOrigin.y = 0.0f;
         fromOrigin.Normalize();
         fromOrigin *= m_enemy->GetMoveRange();
-        field_0x2C.x = fromOrigin.x + m_enemy->field_0x48.x;
-        field_0x2C.z = fromOrigin.z + m_enemy->field_0x48.z;
+        field_0x2C.x = fromOrigin.x + m_enemy->GetHomePosition().x;
+        field_0x2C.z = fromOrigin.z + m_enemy->GetHomePosition().z;
         movement.x = field_0x2C.x - fn_8017C690(m_enemy)->x;
         movement.z = field_0x2C.z - fn_8017C690(m_enemy)->z;
     }

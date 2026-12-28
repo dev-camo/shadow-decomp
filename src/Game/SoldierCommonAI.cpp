@@ -35,14 +35,14 @@ SoldierCommonAI::SoldierCommonAI() {
 
 Vector3 SoldierCommonAI::fn_801892E0() {
     Vector3 forward(0.0f, 0.0f, -1.0f);
-    forward = RotateY(forward, m_enemy->field_0x60.y);
+    forward = RotateY(forward, m_enemy->GetHomeRotation().y);
     return forward;
 }
 
 void EnemyAIState_SoldierCommonAI_WaitAction_Standing::Enter() {
     m_ai->field_0x78->field_0x280 = 0;
     m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017EE98(), true);
-    m_ai->m_enemy->fn_8017DE10(m_ai->m_enemy->field_0x48);
+    m_ai->m_enemy->fn_8017DE10(m_ai->m_enemy->GetHomePosition());
     m_ai->field_0x24 = 0;
 }
 
@@ -50,7 +50,7 @@ void EnemyAIState_SoldierCommonAI_WaitAction_Standing::Update() {
     switch (m_ai->field_0x24) {
     case 0:
         if (m_ai->m_enemy->fn_8019AD0C()) {
-            fn_8019B0F8(m_ai->m_enemy, &m_ai->m_enemy->field_0x60);
+            fn_8019B0F8(m_ai->m_enemy, &m_ai->m_enemy->GetHomeRotation());
             m_ai->field_0x24++;
         }
         break;

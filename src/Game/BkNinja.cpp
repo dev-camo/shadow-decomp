@@ -251,12 +251,12 @@ Vector3 BkNinja::FindPositionAround(const Vector3 &center, float radius) {
         point = RotateY(point, RandomRange(0.0f, 2.0f * g_pi));
         point += center;
         if (!m_boundary.IsInMoveRange(point)) {
-            point -= *fn_80198BD8(this);
+            point -= GetHomePosition();
             point.y = 0.0f;
             point.Normalize();
             point *= 0.95f * GetMoveRange();
-            point.x += field_0x48.x;
-            point.z += field_0x48.z;
+            point.x += GetHomePosition().x;
+            point.z += GetHomePosition().z;
             point.y = center.y;
         }
         Line segment(point + Vector3(0.0f, MetersToUnits(10.0f), 0.0f),
@@ -274,7 +274,7 @@ Vector3 BkNinja::FindPositionAround(const Vector3 &center, float radius) {
             delete hits;
         }
     }
-    return field_0x48;
+    return GetHomePosition();
 }
 
 void BkNinja::fn_8019B360(SetAdapter *owner) {
@@ -284,12 +284,12 @@ void BkNinja::fn_8019B360(SetAdapter *owner) {
         fn_8017C690(this)->x += m_setData.pos0X;
         fn_8017C690(this)->y += m_setData.pos0Y;
         fn_8017C690(this)->z += m_setData.pos0Z;
-        m_setData.pos0X += field_0x48.x;
-        m_setData.pos0Y += field_0x48.y;
-        m_setData.pos0Z += field_0x48.z;
-        m_setData.pos1X += field_0x48.x;
-        m_setData.pos1Y += field_0x48.y;
-        m_setData.pos1Z += field_0x48.z;
+        m_setData.pos0X += GetHomePosition().x;
+        m_setData.pos0Y += GetHomePosition().y;
+        m_setData.pos0Z += GetHomePosition().z;
+        m_setData.pos1X += GetHomePosition().x;
+        m_setData.pos1Y += GetHomePosition().y;
+        m_setData.pos1Z += GetHomePosition().z;
     }
 }
 

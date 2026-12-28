@@ -274,7 +274,7 @@ void GunSoldierBase::fn_8019B360(SetAdapter *owner) {
     Clamp(m_parameters.pos2WaitSec, 0.0f, 65536.0f);
     Clamp(m_parameters.pos2MoveSpeedRatio, 0.0f, 65536.0f);
     Clamp(m_parameters.pos2WaitType, 0, 3);
-    fn_801989D4(m_parameters, field_0x48);
+    fn_801989D4(m_parameters, GetHomePosition());
 
     if (owner->m_adapterState != 0) {
         STemporaryData *data = static_cast<STemporaryData *>(owner->m_adapterState);

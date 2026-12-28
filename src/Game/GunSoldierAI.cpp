@@ -532,7 +532,7 @@ void EnemyAIState_GunSoldierAI_Attack::Exit() {
 
 void EnemyAIState_GunSoldierAI_GoHome::Enter() {
     m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017EE98(), true);
-    m_ai->m_enemy->fn_8017DE10(m_ai->m_enemy->field_0x48);
+    m_ai->m_enemy->fn_8017DE10(m_ai->m_enemy->GetHomePosition());
 }
 
 void EnemyAIState_GunSoldierAI_GoHome::Update() {
@@ -552,7 +552,7 @@ void EnemyAIState_GunSoldierAI_GoHome::Exit() {}
 
 void EnemyAIState_GunSoldierAI_AppearHome::Enter() {
     m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017EE98(), true);
-    m_ai->m_enemy->fn_8017DE10(m_ai->m_enemy->field_0x48);
+    m_ai->m_enemy->fn_8017DE10(m_ai->m_enemy->GetHomePosition());
 }
 
 void EnemyAIState_GunSoldierAI_AppearHome::Update() {

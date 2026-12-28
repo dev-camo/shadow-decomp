@@ -184,7 +184,7 @@ void EggPierrotAI::fn_8019D1C8() {
 }
 
 void EnemyAIState_EggPierrotAI_Wait::Enter() {
-    m_ai->m_enemy->fn_8017DE10(m_ai->m_enemy->field_0x48);
+    m_ai->m_enemy->fn_8017DE10(m_ai->m_enemy->GetHomePosition());
     m_ai->field_0x24 = -1;
 }
 
@@ -202,7 +202,7 @@ void EnemyAIState_EggPierrotAI_Wait::Update() {
         break;
     case 0:
         if (m_ai->m_enemy->fn_8019AD0C()) {
-            fn_8019B0F8(m_ai->m_enemy, &m_ai->m_enemy->field_0x60);
+            fn_8019B0F8(m_ai->m_enemy, &m_ai->m_enemy->GetHomeRotation());
             m_ai->field_0x24++;
         }
         break;
@@ -224,7 +224,7 @@ void EnemyAIState_EggPierrotAI_Wait::Exit() {}
 
 void EnemyAIState_EggPierrotAI_GoHome::Enter() {
     m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017EE98(), false);
-    m_ai->m_enemy->fn_8017DE10(m_ai->m_enemy->field_0x48);
+    m_ai->m_enemy->fn_8017DE10(m_ai->m_enemy->GetHomePosition());
 }
 
 void EnemyAIState_EggPierrotAI_GoHome::Update() {
@@ -238,7 +238,7 @@ void EnemyAIState_EggPierrotAI_GoHome::Exit() {}
 void EnemyAIState_EggPierrotAI_Ottoto::Enter() {
     m_ai->m_enemy->m_status->fn_8017B61C(EggPierrot::MOTION_OTTOTO, true);
     m_ai->m_pierrot->StopBakudan();
-    const Vector3 *home = &m_ai->m_enemy->field_0x48;
+    const Vector3 *home = &m_ai->m_enemy->GetHomePosition();
     const Vector3 *position = fn_8017C690(m_ai->m_enemy);
     Vector3 target(LerpVector(position, home, 0.2f));
     m_ai->m_enemy->fn_8017DE10(fn_8019AADC(m_ai->m_enemy, &target, 5.0f));
@@ -262,7 +262,7 @@ void EnemyAIState_EggPierrotAI_Ottoto::Update() {
     if (m_ai->m_timer.IsExpired() ||
         fn_8019B298(m_ai->m_enemy, &m_ai->m_enemy->field_0x6C) < 2.0f) {
         m_ai->m_timer.Set(3.0f);
-        const Vector3 *home = &m_ai->m_enemy->field_0x48;
+        const Vector3 *home = &m_ai->m_enemy->GetHomePosition();
         const Vector3 *position = fn_8017C690(m_ai->m_enemy);
         Vector3 target(LerpVector(position, home, 0.01f));
         m_ai->m_enemy->fn_8017DE10(fn_8019AADC(m_ai->m_enemy, &target, 5.0f));

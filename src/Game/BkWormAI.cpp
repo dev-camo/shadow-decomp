@@ -194,7 +194,7 @@ void BkWormAI::fn_8019CCB4() {
 }
 
 void BkWormAI::ChooseMoveTarget(Vector3 *out) {
-    Vector3 offset(m_enemy->field_0x48 - *fn_8017C690(m_enemy));
+    Vector3 offset(m_enemy->GetHomePosition() - *fn_8017C690(m_enemy));
     offset.y = 0.0f;
     if (offset.Length() < m_enemy->GetMoveRange() - 50.0f) {
         *out = *fn_8017C690(m_enemy) +

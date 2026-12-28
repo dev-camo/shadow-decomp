@@ -216,7 +216,7 @@ void EnemyAIState_BkChaosAI_WaitChibi::Update() {
     if (m_ai->m_enemy->IsInBoundary(*m_ai->fn_8017C3C8())) {
         fn_8019B0B0(m_ai->m_enemy, m_ai->field_0x38.fn_8019F65C());
     } else {
-        fn_8019B0F8(m_ai->m_enemy, &m_ai->m_enemy->field_0x60);
+        fn_8019B0F8(m_ai->m_enemy, &m_ai->m_enemy->GetHomeRotation());
     }
     m_ai->m_enemy->fn_8019ABF4();
 }
@@ -225,7 +225,7 @@ void EnemyAIState_BkChaosAI_WaitChibi::Exit() {}
 
 void EnemyAIState_BkChaosAI_Wait::Enter() {
     m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017EE98(), true);
-    m_ai->m_enemy->fn_8017DE10(m_ai->m_enemy->field_0x48);
+    m_ai->m_enemy->fn_8017DE10(m_ai->m_enemy->GetHomePosition());
     m_ai->field_0x24 = 0;
 }
 
@@ -240,7 +240,7 @@ void EnemyAIState_BkChaosAI_Wait::Update() {
     switch (m_ai->field_0x24) {
     case 0:
         if (m_ai->m_enemy->fn_8019AD0C()) {
-            fn_8019B0F8(m_ai->m_enemy, &m_ai->m_enemy->field_0x60);
+            fn_8019B0F8(m_ai->m_enemy, &m_ai->m_enemy->GetHomeRotation());
             m_ai->field_0x24++;
         }
         break;

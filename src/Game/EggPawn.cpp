@@ -381,15 +381,15 @@ Vector3 EggPawnBase::GetWaitActPosition(WaitActPointIndex index) const {
     Vector3 position;
     switch (index) {
     case WAIT_ACT_POS0:
-        position = field_0x48;
+        position = GetHomePosition();
         break;
     case WAIT_ACT_POS1:
-        position = field_0x48;
+        position = GetHomePosition();
         position.x += m_setData.pos1.x;
         position.z += m_setData.pos1.z;
         break;
     case WAIT_ACT_POS2:
-        position = field_0x48;
+        position = GetHomePosition();
         position.x += m_setData.pos2.x;
         position.z += m_setData.pos2.z;
         break;

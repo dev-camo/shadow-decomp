@@ -71,7 +71,7 @@ void EnemyWalkerAI::fn_8019D278() {
 
 void EnemyAIState_EnemyWalkerAI_ReturnHome::Enter() {
     m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017EE98(), true);
-    m_ai->m_enemy->fn_8017DE10(m_ai->m_enemy->field_0x48);
+    m_ai->m_enemy->fn_8017DE10(m_ai->m_enemy->GetHomePosition());
 }
 
 void EnemyAIState_EnemyWalkerAI_ReturnHome::Update() {
@@ -84,7 +84,7 @@ void EnemyAIState_EnemyWalkerAI_ReturnHome::Exit() {}
 
 void EnemyAIState_EnemyWalkerAI_ReturnHomeDash::Enter() {
     m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_walker->GetDashMotion(), true);
-    m_ai->m_enemy->fn_8017DE10(m_ai->m_enemy->field_0x48);
+    m_ai->m_enemy->fn_8017DE10(m_ai->m_enemy->GetHomePosition());
 }
 
 void EnemyAIState_EnemyWalkerAI_ReturnHomeDash::Update() {
@@ -98,7 +98,7 @@ void EnemyAIState_EnemyWalkerAI_ReturnHomeDash::Exit() {}
 void EnemyAIState_EnemyWalkerAI_WaitAction_Standing::Enter() {
     m_ai->field_0x24 = 0;
     m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017EE98(), true);
-    m_ai->m_enemy->fn_8017DE10(m_ai->m_enemy->field_0x48);
+    m_ai->m_enemy->fn_8017DE10(m_ai->m_enemy->GetHomePosition());
 }
 
 /* Standing alternates the point's action and the usual wait motion. In the original,
@@ -114,7 +114,7 @@ void EnemyAIState_EnemyWalkerAI_WaitAction_Standing::Update() {
         if (m_ai->m_walker->fn_8019AD0C()) {
             m_ai->field_0x24++;
             Vector3 forward(0.0f, 0.0f, -1.0f);
-            forward = RotateY(forward, m_ai->m_enemy->field_0x60.y);
+            forward = RotateY(forward, m_ai->m_enemy->GetHomeRotation().y);
             fn_8019B0B0(m_ai->m_enemy, &forward);
         }
         break;
@@ -178,7 +178,7 @@ void EnemyAIState_EnemyWalkerAI_WaitAction_Moving::Update() {
         if (m_ai->m_walker->fn_8019AD0C() || m_ai->m_timer.IsExpired()) {
             m_ai->field_0x24 = 2;
             Vector3 forward(0.0f, 0.0f, -1.0f);
-            forward = RotateY(forward, m_ai->m_enemy->field_0x60.y);
+            forward = RotateY(forward, m_ai->m_enemy->GetHomeRotation().y);
             fn_8019B0B0(m_ai->m_enemy, &forward);
         }
         break;

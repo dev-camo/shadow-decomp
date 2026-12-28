@@ -89,6 +89,28 @@ class Enemy : public EnemyParamObjBase,
         return m_boundary.GetMoveRange();
     }
 
+    /* TEnemySetBase stores the placement here before the enemy applies its appearance offsets. The
+     * current position and rotation live in m_charInfo. Names and membership are inferred.
+     * The PS2 release (SLUS-21261) returns addresses at 0x373B90 and 0x3FFDE0. All callers
+     * read the results, suggesting const references. */
+    const Vector3 &GetHomePosition() const {
+        return m_homePosition;
+    }
+
+    const Angle3 &GetHomeRotation() const {
+        return m_homeRotation;
+    }
+
+    /* These copies follow their caller in TEnemySetTask.cpp in reverse call order
+     * (USA (GUPE8P) 0x801A7340 and 0x801A735C). */
+    void SetHomePosition(const Vector3 &position) {
+        m_homePosition = position;
+    }
+
+    void SetHomeRotation(const Angle3 &rotation) {
+        m_homeRotation = rotation;
+    }
+
     /* Copies vector into field_0x6C. Defined in the class: the original calls it out of line, and
      * the DOL keeps the EggPawnAI file's copy (0x8017DE10, USA), which follows its first caller
      * there. */
@@ -137,10 +159,9 @@ class Enemy : public EnemyParamObjBase,
     /* 0x30 */ boost::shared_ptr<EnemyCharInfo> m_charInfo;
     /* 0x38 */ boost::weak_ptr<EnemyCharInfo> field_0x38;
     /* 0x40 */ boost::weak_ptr<CharInfo> field_0x40;
-    /* 0x48 */ Vector3 field_0x48;
+    /* 0x48 */ Vector3 m_homePosition;
     /* 0x54 */ Vector3 field_0x54;
-    /* FlyerCommonBase::fn_80193790 passes it to Unk801A6844::fn_801A6688 as the rotation. */
-    /* 0x60 */ Angle3 field_0x60;
+    /* 0x60 */ Angle3 m_homeRotation;
     /* 0x6C */ Vector3 field_0x6C;
     /* 0x78 */ Vector3 field_0x78;
     /* 0x84 */ Angle3 field_0x84;
@@ -206,8 +227,6 @@ float fn_8018F860(Enemy *enemy);
 /* Returns the matrix that SetRotationMatrix builds from rotation and order (USA 0x8018F870,
  * behaviour from its body). */
 Matrix34 fn_8018F870(const Angle3 *rotation, RotateOrder order);
-/* Returns &enemy->field_0x48 (behaviour from its body). */
-Vector3 *fn_80198BD8(Enemy *enemy);
 /* Play sound `id` through the sound manager, passing the m_charInfo object as its position when
  * `flag` is set (behaviour inferred). fn_8019A954 first returns when field_0xFC already holds
  * g_gameState.clock.stageFrameCount less field_0x2C, and otherwise stores that value. */
@@ -239,7 +258,7 @@ Vector3 fn_8019AADC(Enemy *enemy, const Vector3 *center, float range);
  * fn_8017C690's position and returns whether it locks to a non-null pointer whose m_position
  * IsInBoundary accepts (behaviour from its body). */
 bool fn_8019AF04(Enemy *enemy);
-/* Stores in out field_0x48 plus (0, 0, length) turned by a random angle (RotateY), where
+/* Stores in out the home position plus (0, 0, length) turned by a random angle (RotateY), where
  * length is random up to range when range is above 0 and below GetMoveRange(), and up to
  * that value otherwise (behaviour from its body). */
 void fn_8019B000(const Enemy *enemy, Vector3 *out, float range);
@@ -266,13 +285,6 @@ float fn_8019B24C(Enemy *enemy, const Vector3 *point);
 /* The length of the x and z components of the enemy's position (fn_8017C690) minus target
  * (behaviour from its body). */
 float fn_8019B298(Enemy *enemy, const Vector3 *target);
-
-/* Returns the address of field_0x60. The const result is inferred from read-only uses and
- * the load of y before the vector constructor in the hover updates. Four calls in the original
- * go to the copy in FlyerCommonAI (USA 0x80183EAC), just after its first caller there. */
-inline const Angle3 *fn_80183EAC(Enemy *enemy) {
-    return &enemy->field_0x60;
-}
 }
 
 /* The default components Enemy's constructor points each interface at until the derived class

@@ -276,10 +276,10 @@ void EnemyAIState_BkNinjaAI_MoveDisappear::Exit() {
 void EnemyAIState_BkNinjaAI_AppearHome::Enter() {
     m_ai->m_enemy->m_status->fn_8017B61C(BkNinja::MOTION_WAIT_TYPE0, true);
     /* Take the home address before looking up the current position. */
-    const Vector3 &home = m_ai->m_enemy->field_0x48;
+    const Vector3 &home = m_ai->m_enemy->GetHomePosition();
     Vector3 &current = *fn_8017C690(m_ai->m_enemy);
     current = home;
-    *fn_8017C684(m_ai->m_enemy) = *fn_80183EAC(m_ai->m_enemy);
+    *fn_8017C684(m_ai->m_enemy) = m_ai->m_enemy->GetHomeRotation();
     fn_8017C684(m_ai->m_enemy)->y = m_ai->field_0x38.fn_8019F6D4();
     m_ai->m_timer.Set(1.0f);
     m_ai->m_ninja->StartDisappear();
