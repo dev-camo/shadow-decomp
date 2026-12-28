@@ -75,9 +75,9 @@ struct StageInfo {
 };
 CHECK_SIZEOF(StageInfo, 0x50);
 
-/* The stages' own functions to which the table points, besides those that BASwitch.h,
- * FrameEffectPool.h, fn_80254E90.h and fn_8031E960.h declare. Their names are inferred from the
- * names of the stages in the table and from the steps (see StageInfo::initialize). */
+/* The stages' own functions to which the table points, besides those that BASwitch.h, fn_80254E90.h
+ * and fn_8031E960.h declare. Their names are inferred from the names of the stages in the table and
+ * from the steps (see StageInfo::initialize). */
 
 /* Stage 0, defined in Game/Stg0000.cpp. */
 bool OnPracticeStageFinish();
@@ -85,11 +85,41 @@ bool OnPracticeStageStartOver();
 bool OnPracticeStageResume();
 bool OnPracticeStageInitialize();
 
+/* Stage 301, defined in Game/Stg0301.cpp. */
+bool OnPrisonIslandStageFinish();
+bool OnPrisonIslandStageStartOver();
+bool OnPrisonIslandStageResume();
+bool OnPrisonIslandStageInitialize();
+
 /* Stage 402, defined in Game/Stg0402.cpp. */
 bool OnCanyon2StageFinish();
 bool OnCanyon2StageStartOver();
 bool OnCanyon2StageResume();
 bool OnCanyon2StageInitialize();
+
+/* Stage 503, defined in Game/Stg0503.cpp. */
+bool OnSpaceStageFinish();
+bool OnSpaceStageStartOver();
+bool OnSpaceStageResume();
+bool OnSpaceStageInitialize();
+
+/* Stage 504, defined in Game/Stg0504.cpp. */
+bool OnARKPast2StageFinish();
+bool OnARKPast2StageStartOver();
+bool OnARKPast2StageResume();
+bool OnARKPast2StageInitialize();
+
+/* Stage 601, defined in Game/Stg0601.cpp. */
+bool OnDoomsBase1StageFinish();
+bool OnDoomsBase1StageStartOver();
+bool OnDoomsBase1StageResume();
+bool OnDoomsBase1StageInitialize();
+
+/* Stage 602, defined in Game/Stg0602.cpp. */
+bool OnEggmansBaseStageFinish();
+bool OnEggmansBaseStageStartOver();
+bool OnEggmansBaseStageResume();
+bool OnEggmansBaseStageInitialize();
 
 /* Stage 502, defined in Game/EggBalloonColi.cpp. */
 namespace EggBalloon {

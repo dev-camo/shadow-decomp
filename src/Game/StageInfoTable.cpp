@@ -2,7 +2,6 @@
  * the class). Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
 #include "Game/BASwitch.h"
-#include "Game/FrameEffectPool.h"
 #include "Game/GameState.h"
 #include "Game/StageInfoTable.h"
 #include "Game/fn_80254E90.h"

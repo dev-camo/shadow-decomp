@@ -40,36 +40,4 @@ class UnkFrameEffectPool_803284B4 {
  * original class, which is unknown. */
 CHECK_SIZEOF(UnkFrameEffectPool_803284B4, 0x1);
 
-/* Stage-table callbacks (see StageInfoTable.h; names and return type inferred). The five records
- * are "PrisonIsland" (callbacks at 0x804C4D44 in USA (GUPE8P)), "Space" (0x804C5064), "ARKPast2"
- * (0x804C50B4), "DoomsBase1" (0x804C5154) and "EggmansBase" (0x804C51A4). Each record holds four
- * callbacks (initialize, resume, startOver and finish) from the highest address to the lowest; each
- * returns true. Nothing ties these functions to the class above except their addresses; they may
- * belong to separate stage files. */
-/* PrisonIsland */
-bool OnPrisonIslandStageFinish();
-bool OnPrisonIslandStageStartOver();
-bool OnPrisonIslandStageResume();
-bool OnPrisonIslandStageInitialize();
-/* ARKPast2 */
-bool OnARKPast2StageFinish();
-bool OnARKPast2StageStartOver();
-bool OnARKPast2StageResume();
-bool OnARKPast2StageInitialize();
-/* Space */
-bool OnSpaceStageFinish();
-bool OnSpaceStageStartOver();
-bool OnSpaceStageResume();
-bool OnSpaceStageInitialize();
-/* DoomsBase1 */
-bool OnDoomsBase1StageFinish();
-bool OnDoomsBase1StageStartOver();
-bool OnDoomsBase1StageResume();
-bool OnDoomsBase1StageInitialize();
-/* EggmansBase */
-bool OnEggmansBaseStageFinish();
-bool OnEggmansBaseStageStartOver();
-bool OnEggmansBaseStageResume();
-bool OnEggmansBaseStageInitialize();
-
 #endif
