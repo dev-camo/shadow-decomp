@@ -16,14 +16,14 @@ enum StageRank { RANK_A, RANK_B, RANK_C, RANK_D, RANK_E };
  * inferred). SequenceState follows at 0xCC, which bounds the size. */
 struct CurrentStage {
     /* The number of the stage, as in the names of its files ("stg0402"). Matching workaround: an
-     * inferred inline member (name inferred), of which no copy is known. The fog file loader's
-     * FormatPath, which reads only this number, stays a call in its own file (USA (GUPE8P)
-     * 0x8016A2D8), which the compiler does with a short function only when it contains a call that
-     * could be expanded as well. Four functions load the number before they call Instance, as the
-     * compiler does with a getter's result: SavePoints::Reset (0x8016F518) and the stage manager's
-     * LoadLights (0x80177410), stageFinalize (0x80177E20) and stageInitialize (0x80178278). Where
-     * it is loaded after that call, as at 0x800B7464 and 0x8017707C, the functions read stageNumber
-     * themselves. Revisit when a release with a copy turns up. */
+     * inferred inline member (name inferred), of which no copy is known. FogData::FormatPath, which
+     * reads only this number, stays a call in its own file (USA (GUPE8P) 0x8016A2D8), which the
+     * compiler does with a short function only when it contains a call that could be expanded as
+     * well. Four functions load the number before they call Instance, as the compiler does with a
+     * getter's result: SavePoints::Reset (0x8016F518) and the stage manager's LoadLights
+     * (0x80177410), stageFinalize (0x80177E20) and stageInitialize (0x80178278). Where it is loaded
+     * after that call, as at 0x800B7464 and 0x8017707C, the functions read stageNumber themselves.
+     * Revisit when a release with a copy turns up. */
     s32 GetStageNumber() const {
         return stageNumber;
     }

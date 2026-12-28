@@ -62,12 +62,14 @@ class UnkManager_80170D8C {
     UnkManager_80170D8C();
     /* Releases the script (fn_8017409C). */
     ~UnkManager_80170D8C();
-    /* Clears the state and the fog flag, restores the camera's far plane and frees the loaded
-     * script; returns whether there was one (behaviour from the body). */
+    /* Clears the state, lets TFogSet go on (FogData::m_isSuspended), restores the camera's far
+     * plane and frees the loaded script; returns whether there was one (behaviour from the
+     * body). */
     bool fn_8017409C();
     /* Queues the current event's script (event/event%04d.scr) for loading with fn_80173FA8 as the
-     * callback, raising the camera's far plane to 30000 and setting the fog flag meanwhile;
-     * returns whether the request was queued (behaviour from the body). */
+     * callback, raising the camera's far plane to 30000 and holding TFogSet up
+     * (FogData::m_isSuspended) until fn_8017409C; returns whether the request was queued (behaviour
+     * from the body). */
     bool fn_8017411C();
     /* Runs the first script entry whose frame lies in (previous, current]: shows its hint,
      * plays its sound effect, voice and song, starts its scene effect and fade, and sets its far

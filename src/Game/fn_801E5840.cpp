@@ -36,7 +36,7 @@
 #include "Game/StageSequenceManager.h"
 #include "Game/StageTitleTask.h"
 #include "Game/TBGReadManager.h"
-#include "Game/TFogSet.h"
+#include "Game/FogData.h"
 #include "Game/TGameDefaultParam.h"
 #include "Game/TPjsCsd.h"
 #include "Game/TPjsEventActionManager.h"
@@ -144,7 +144,7 @@ extern "C" void CreateSingletons(void) {
     UnkObject_801E68A4::Instance();
     UnkObject_80208D4C::Instance();
     UnkManagerSingleton_80170D8C::Instance();
-    UnkFogData_8016A4C8::Instance();
+    FogData::Instance();
     UnkCarResources::Instance();
     CLIGHT::Instance();
     UnkLightColliManager_801EEA70::Instance();
@@ -224,7 +224,7 @@ extern "C" void CreateSingletons(void) {
     Singleton<UnkFrameEffectPool_803284B4, CreateStatic<UnkFrameEffectPool_803284B4> >::Instance();
     UnkManagerSingleton_80170D8C::Instance();
     ItemIcon::ManagerSingleton::Instance();
-    UnkFogData_8016A4C8::Instance();
+    FogData::Instance();
     GadgetMultiTrigerManagerSingleton::Instance();
     UnkLightColliManager_801EEA70::Instance();
     Singleton<ElecPanelManager, CreateStatic<ElecPanelManager> >::Instance();

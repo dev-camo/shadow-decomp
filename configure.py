@@ -962,7 +962,7 @@ config.libs = [
             Object(Matching, "Game/MotionBinding.cpp", cflags=cflags_game_cpp),
             # The loader and the task each have a 1.0f literal. The loader's pointer and
             # the task's creation guard also start at separate eight-byte boundaries.
-            Object(Matching, "Game/fn_8016A108.cpp", cflags=cflags_guarded),
+            Object(Matching, "Game/FogData.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/TFogSet.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/GadgetModelInfo.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/BreakableOrnament.cpp", cflags=cflags_game_cpp),
