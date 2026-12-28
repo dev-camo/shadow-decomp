@@ -147,17 +147,20 @@ void TPjsEventActionModelMotion::ReleaseClump() {
 }
 
 bool TPjsEventActionModelMotion::LoadClump(TOneFile *archive, int index) {
-    archive->OneFileLoadClump(index, reinterpret_cast<OneFileCallback>(OnClumpLoaded), this);
+    archive->OneFileLoadClump(index, OnClumpLoaded, this);
     m_model.state = LOAD_STATE_LOADING;
     SetWorldIndex(archive->GetEntry(index)->name);
     return true;
 }
 
-void TPjsEventActionModelMotion::OnClumpLoaded(RpClump *clump, TPjsEventActionModelMotion *actor) {
+void TPjsEventActionModelMotion::OnClumpLoaded(void *data, void *user) {
+    TPjsEventActionScene *scene;
+    TPjsEventActionModelMotion *actor = static_cast<TPjsEventActionModelMotion *>(user);
+    RpClump *clump = static_cast<RpClump *>(data);
     actor->m_model.clump = clump;
     actor->m_model.state = LOAD_STATE_LOADED;
     Relate(actor);
-    TPjsEventActionScene *scene = actor->m_scene;
+    scene = actor->m_scene;
     if (scene->m_textureChange != 0) {
         TTextureChangeManagerSingleton::Instance()->fn_8004F9E8(clump, scene->m_textureChange,
                                                                 "Event", false, scene);
@@ -177,14 +180,14 @@ void TPjsEventActionModelMotion::OnClumpLoaded(RpClump *clump, TPjsEventActionMo
 }
 
 bool TPjsEventActionModelMotion::LoadDMorph(TOneFile *archive, int index) {
-    archive->OneFileLoadDeltaMorph(index, reinterpret_cast<OneFileCallback>(OnDMorphLoaded), this);
+    archive->OneFileLoadDeltaMorph(index, OnDMorphLoaded, this);
     m_dmorph.state = LOAD_STATE_LOADING;
     return true;
 }
 
-void TPjsEventActionModelMotion::OnDMorphLoaded(RpDMorphAnimation *animation,
-                                                TPjsEventActionModelMotion *actor) {
-    actor->m_dmorph.animation = animation;
+void TPjsEventActionModelMotion::OnDMorphLoaded(void *data, void *user) {
+    TPjsEventActionModelMotion *actor = static_cast<TPjsEventActionModelMotion *>(user);
+    actor->m_dmorph.animation = static_cast<RpDMorphAnimation *>(data);
     actor->m_dmorph.state = LOAD_STATE_LOADED;
     Relate(actor);
 }
@@ -240,7 +243,7 @@ void TPjsEventActionModelMotion::OnMotionLoaded(void *data, void *user) {
 }
 
 bool TPjsEventActionModelMotion::LoadBone(TOneFile *archive, int index) {
-    archive->OneFileLoadData(index, reinterpret_cast<OneFileCallback>(OnBoneLoaded), this);
+    archive->OneFileLoadData(index, OnBoneLoaded, this);
     m_motion.state = LOAD_STATE_LOADING;
     m_motion.boneState = LOAD_STATE_LOADING;
     return true;
@@ -248,8 +251,9 @@ bool TPjsEventActionModelMotion::LoadBone(TOneFile *archive, int index) {
 
 UnkPackList_801702E4::~UnkPackList_801702E4() {}
 
-void TPjsEventActionModelMotion::OnBoneLoaded(PackEntry *bone, TPjsEventActionModelMotion *actor) {
-    actor->m_motion.boneData = bone;
+void TPjsEventActionModelMotion::OnBoneLoaded(void *data, void *user) {
+    TPjsEventActionModelMotion *actor = static_cast<TPjsEventActionModelMotion *>(user);
+    actor->m_motion.boneData = static_cast<PackEntry *>(data);
     actor->m_motion.boneState = LOAD_STATE_LOADED;
     actor->m_motion.boneId =
         Singleton<UnkPackList_801702E4, CreateStatic<UnkPackList_801702E4> >::Instance()->Add(
