@@ -62,16 +62,16 @@ void SetHintCollision::UpdateBody(float dt) {
     }
 
     switch (m_state) {
-    case 0:
+    case STATE_START:
         if (m_params.appear == 0) {
-            m_state = 2;
+            m_state = STATE_ACTIVE;
         } else {
-            m_state = 1;
+            m_state = STATE_WAIT_APPEAR;
         }
         break;
-    case 1:
+    case STATE_WAIT_APPEAR:
         if (SwitchManager::Instance()->GetState(m_comId) == 1) {
-            m_state = 2;
+            m_state = STATE_ACTIVE;
             if (m_charCollision.get() != 0) {
                 m_charCollision->m_probe->UnkSlot1(-1);
             }
@@ -80,12 +80,12 @@ void SetHintCollision::UpdateBody(float dt) {
             }
         }
         break;
-    case 2:
+    case STATE_ACTIVE:
         if (m_params.appear == 0 && SwitchManager::Instance()->GetState(m_comId) == 1) {
-            m_state = 3;
+            m_state = STATE_FINISHED;
         }
         break;
-    case 3:
+    case STATE_FINISHED:
         Deactivate();
         Finish();
         break;
@@ -160,7 +160,7 @@ void SetHintCollision::CopyFromOwner(SetAdapter *owner) {
 
     owner->GetComId(&m_comId);
     owner->GetParams(&m_params, sizeof(m_params));
-    m_state = 0;
+    m_state = STATE_START;
     m_hintFlags.Clear();
 }
 
@@ -172,7 +172,7 @@ void SetHintCollision::UpdateTargetPosition() {
 
 void SetHintCollision::CreateTarget() {
     m_target.reset();
-    m_hintFlags.Set(0);
+    m_hintFlags.Set(FLAG_ALLOW_NPC);
 
     switch (m_params.flag) {
     case 0:
@@ -197,7 +197,7 @@ void SetHintCollision::CreateTarget() {
         break;
     case 7:
     default:
-        m_hintFlags.Reset(0);
+        m_hintFlags.Reset(FLAG_ALLOW_NPC);
         break;
     }
 
@@ -207,12 +207,12 @@ void SetHintCollision::CreateTarget() {
 }
 
 void SetHintCollision::OnCollision(ColliDetectArgs &args) {
-    if (m_hintFlags.Test(1)) {
+    if (m_hintFlags.Test(FLAG_PLAYED)) {
         return;
     }
 
     bool hit;
-    if (m_hintFlags.Test(0)) {
+    if (m_hintFlags.Test(FLAG_ALLOW_NPC)) {
         hit = IsTouchedByPlayerOrNpc(args);
     } else {
         hit = IsTouchedByPlayer(args);
@@ -235,8 +235,8 @@ void SetHintCollision::OnCollision(ColliDetectArgs &args) {
                 break;
             }
         }
-        m_hintFlags.Set(1);
-        m_state = 3;
+        m_hintFlags.Set(FLAG_PLAYED);
+        m_state = STATE_FINISHED;
     }
 }
 

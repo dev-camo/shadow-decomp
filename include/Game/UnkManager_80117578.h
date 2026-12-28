@@ -24,8 +24,8 @@ class UnkManager_80117578 {
     }
 
     /* Returns true when m_task is null or is not a ResultTask (class name from RTTI); otherwise
-     * whether the ResultTask's m_state is 5 or 7 (behaviour from its body; the result type is
-     * inferred). */
+     * whether the ResultTask is in STATE_DONE or STATE_FAILED (behaviour from its body; the result
+     * type is inferred). */
     bool IsFinished();
     /* Closes the manager's task (Close) and stores a new ResultTask of the given type, under
      * RenderLevelManager::Instance()->GetLevel(RenderLevel_Sprite), in m_task; returns true (USA
