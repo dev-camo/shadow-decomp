@@ -64,7 +64,7 @@ void CameraModeFixLookChar::OnUpdate(CameraRequest *, float) {
             SetPoints(offset + look, m_view.m_look);
 
             if (m_process) {
-                m_process->UnkSlot1(this, &target, &character->m_position);
+                m_process->Update(this, target, character->m_position);
             }
         }
     }
@@ -77,9 +77,9 @@ void CameraModeFixLookChar::OnSwitchOn(CameraRequest *request) {
     if (request->m_flags & CameraRequest::FLAG_NO_COLLI) {
         m_process.reset();
     } else if (request->m_flags & CameraRequest::FLAG_NO_LOOK_COLLI) {
-        m_process = fn_801C68E8();
+        m_process = Collision::CreateProcessDeltaMoveNoLook();
     } else {
-        m_process = fn_801C6EB0();
+        m_process = Collision::CreateProcessRay2Eye();
     }
 }
 

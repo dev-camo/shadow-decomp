@@ -297,7 +297,7 @@ void UnkGeneralState_801C4594::fn_801C3F44(float dt) {
     if (!field_0xE0.Test(0)) {
         Vector3 from(eye);
 
-        if (fn_801C72B8(&field_0x70->m_view.m_eye, &from, &eye, s_unk805EF8E8)) {
+        if (Collision::SlideAlongObstacles(field_0x70->m_view.m_eye, from, &eye, s_unk805EF8E8)) {
             field_0xE0.Set(2);
         }
     }
@@ -439,7 +439,7 @@ void UnkGeneralState_801C4594::fn_801C3994(float dt) {
 
         Vector3 from(eye);
 
-        fn_801C72B8(&field_0x74.m_eye, &from, &eye, s_unk805EF8E8);
+        Collision::SlideAlongObstacles(field_0x74.m_eye, from, &eye, s_unk805EF8E8);
 
         float across;
         float along;
@@ -524,7 +524,7 @@ bool UnkGeneralState_801C4594::fn_801C3534(const Vector3 &direction, const Vecto
     UnkSphere_80021C04 sphere(&center, s_unk805EF8E8);
     Vector3 motion(flat);
     boost::shared_ptr<CollisionResultList> list(ProbeWorldSingleton::Instance()->fn_80021934(
-        &sphere, &motion, 3, CULLING_GROUP_CAMERA, 0, fn_801C7D20, 0, 0));
+        &sphere, &motion, 3, CULLING_GROUP_CAMERA, 0, Collision::IsObstacle, 0, 0));
 
     if (list.get() != NULL) {
         /* An iterator over the results is built from the first node but not used: start is the
@@ -576,7 +576,7 @@ void UnkGeneralState_801C4594::fn_801C3314(float dt) {
     Vector3 eye(field_0x74.m_eye);
 
     fn_801C2DC8(dt);
-    if (fn_801C7920(&eye, &field_0x74.m_eye, s_unk805EF8E8)) {
+    if (Collision::IsPathBlocked(eye, field_0x74.m_eye, s_unk805EF8E8)) {
         Vector3 direction(field_0x74.m_eye - field_0xE8);
 
         fn_801C3534(direction, field_0xE8, 0.0f);
@@ -592,7 +592,7 @@ void UnkGeneralState_801C4594::fn_801C2DC8(float dt) {
     Vector3 offset(view->m_eye - target->m_cameraTargetPos);
     Line segment(view->m_eye, target->m_cameraTargetPos);
     boost::shared_ptr<CollisionResultList> list(ProbeWorldSingleton::Instance()->fn_80021FE4(
-        &segment, 1, CULLING_GROUP_CAMERA, fn_801C7D04, 0));
+        &segment, 1, CULLING_GROUP_CAMERA, Collision::IsOccluder, 0));
 
     /* Only the list is tested: a non-null list must have a first node with a valid hit record. */
     if (list.get() != NULL) {
@@ -745,8 +745,8 @@ void UnkGeneralState_801C4594::fn_801C282C(float dt) {
     direction.Normalize();
 
     {
-        const Vector3 &probeEnd = field_0x74.m_eye + direction * s_unk805EF8E8;
-        boost::shared_ptr<CollisionResult> hit(fn_801C7C70(&field_0xE8, &probeEnd));
+        boost::shared_ptr<CollisionResult> hit(
+            Collision::FindObstacle(field_0xE8, field_0x74.m_eye + direction * s_unk805EF8E8));
 
         /* Only the result is tested: a non-null result must hold a valid hit record. */
         if (hit.get() != NULL) {
