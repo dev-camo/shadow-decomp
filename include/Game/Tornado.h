@@ -87,18 +87,27 @@ CHECK_SIZEOF(Tornado, 0x98);
  * inferred). Method and member names are inferred. */
 class TornadoTowing : public Task {
   public:
+    /* The values of m_state (names inferred). */
+    enum State {
+        STATE_START = 0,  /* only during construction */
+        STATE_MOVING = 1, /* to the cylinder */
+        STATE_RISING = 2,
+        STATE_CIRCLING = 3,
+        STATE_LAUNCHED = 4
+    };
+
     TornadoTowing(Task *parent, Tornado *tornado, boost::shared_ptr<CharInfo> charInfo);
     virtual ~TornadoTowing();
     virtual void Update(float dt);
 
     /* Moves the character along m_direction by the turn speed until it reaches m_start; returns
-     * whether it did (state 1). */
+     * whether it did (STATE_MOVING). */
     bool MoveToCylinder(boost::shared_ptr<CharInfo> charInfo, float dt);
     /* Turns the character about the cylinder's axis and raises it by the up speed; returns whether
-     * it reached the top, where m_top is set (state 2). */
+     * it reached the top, where m_top is set (STATE_RISING). */
     bool Rise(boost::shared_ptr<CharInfo> charInfo, float dt);
     /* Turns the character about m_top while the up speed shortens its distance from it; returns
-     * true once the remaining distance is no more than a turn step (state 3). */
+     * true once the remaining distance is no more than a turn step (STATE_CIRCLING). */
     bool Circle(boost::shared_ptr<CharInfo> charInfo, float dt);
     /* Ends the character's invincibility and that it ignores the input, as the destructor does for
      * a character it lets go. Then makes the character ignore the input for the "NO_CONTROL sec"
@@ -108,8 +117,7 @@ class TornadoTowing : public Task {
     static const char *s_name;
 
     /* 0x28 */ Tornado *m_tornado;
-    /* 1 moving to the cylinder, 2 rising, 3 circling, 4 launched (0 during construction). */
-    /* 0x2C */ s32 m_state;
+    /* 0x2C */ State m_state;
     /* 0x30 */ boost::weak_ptr<CharInfo> m_charInfo;
     /* 0x38 */ Vector3 m_position;
     /* 0x44 */ Vector3 m_start;     /* the point at the bottom of the cylinder */

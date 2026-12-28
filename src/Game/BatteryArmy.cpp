@@ -51,7 +51,8 @@ static const int s_frameIds[4] = {0x7D2, 0x7D1, 0x7D0, 0x7D3};
 
 namespace Vehicle {
 
-BatteryArmy::BatteryArmy(Kind::Id kind) : TVehicleBase(kind), m_state(0), m_shotTimer(0.0f) {
+BatteryArmy::BatteryArmy(Kind::Id kind)
+    : TVehicleBase(kind), m_state(STATE_START), m_shotTimer(0.0f) {
     m_category = CATEGORY_GADGET;
     m_damageTimer = 0.0f;
     field_0x1D4 = 0;
@@ -68,7 +69,7 @@ BatteryArmy::~BatteryArmy() {
 
     ReleaseExternalCameraRequest(m_cameraRequest);
     ReleaseCameraModeUser(m_camera);
-    m_flags.Reset(0);
+    m_flags.Reset(FLAG_SHOOTING);
     m_shotTimer = 0.0f;
 }
 
@@ -135,12 +136,12 @@ void BatteryArmy::OnCommand(CharCommand *command) {
             command->m_flags |= CharCommand::FLAG_RECEIVED;
             break;
         case ControlVehicleCommand::CONTROL_ATTACK_PRESSED:
-            m_flags.Set(0);
+            m_flags.Set(FLAG_SHOOTING);
             m_shotTimer = 0.0f;
             command->m_flags |= CharCommand::FLAG_RECEIVED;
             break;
         case ControlVehicleCommand::CONTROL_ATTACK_RELEASED:
-            m_flags.Reset(0);
+            m_flags.Reset(FLAG_SHOOTING);
             command->m_flags |= CharCommand::FLAG_RECEIVED;
             break;
         case ControlVehicleCommand::CONTROL_ACTION_PRESSED:
@@ -153,7 +154,7 @@ void BatteryArmy::OnCommand(CharCommand *command) {
 }
 
 void BatteryArmy::UpdateModel() {
-    if (!m_flags.Test(1) && m_model.get() != 0) {
+    if (!m_flags.Test(FLAG_FRAMES_FOUND) && m_model.get() != 0) {
         UnkFrameSearch_80169E8C search;
 
         for (int i = 0; i < 4; i++) {
@@ -174,7 +175,7 @@ void BatteryArmy::UpdateModel() {
         m_model->ForAllParts(fn_80169E8C, &search);
         field_0x1D4 = search.frame;
 
-        m_flags.Set(1);
+        m_flags.Set(FLAG_FRAMES_FOUND);
     }
 
     if (m_model.get() != 0) {
@@ -216,7 +217,7 @@ void BatteryArmy::GetPosition(Vector3 *position, Angle3 *rotation) {
 }
 
 void BatteryArmy::OnDamage(AttackCallbackParam &param) {
-    if (m_state == 1) {
+    if (m_state == STATE_INTACT) {
         if (m_damageTimer > 0.0f) {
             param.m_result = ATTACK_RESULT_BLOCKED;
             return;
@@ -269,13 +270,13 @@ void BatteryArmy::Update(float dt) {
     }
 
     switch (m_state) {
-    case 0:
-        m_state = 1;
+    case STATE_START:
+        m_state = STATE_INTACT;
         break;
-    case 1:
+    case STATE_INTACT:
         UpdateShooting(dt);
         break;
-    case 2:
+    case STATE_EXPLODING:
         Explode(dt);
         break;
     }
@@ -293,7 +294,7 @@ void BatteryArmy::fn_801B62C4(const boost::weak_ptr<CharInfo> &character) {
                                                   PJSCamera::Adjust::None, 0, 0);
 
     m_effect = PlayCommonEffect(&m_position, 0xCC);
-    m_flags.Reset(0);
+    m_flags.Reset(FLAG_SHOOTING);
     m_shotTimer = 0.0f;
 }
 
@@ -309,7 +310,7 @@ void BatteryArmy::fn_801B6254() {
 
     ReleaseExternalCameraRequest(m_cameraRequest);
     ReleaseCameraModeUser(m_camera);
-    m_flags.Reset(0);
+    m_flags.Reset(FLAG_SHOOTING);
     m_shotTimer = 0.0f;
 }
 
@@ -389,7 +390,7 @@ void BatteryArmy::StartCrashEffect() {
 }
 
 void BatteryArmy::UpdateShooting(float dt) {
-    if (m_flags.Test(0)) {
+    if (m_flags.Test(FLAG_SHOOTING)) {
         m_shotTimer -= dt;
 
         if (m_shotTimer <= 0.0f) {
@@ -399,7 +400,7 @@ void BatteryArmy::UpdateShooting(float dt) {
 
     if (fn_801B64F8() <= 0.0f) {
         SendStartJump();
-        m_state = 2;
+        m_state = STATE_EXPLODING;
     }
 }
 

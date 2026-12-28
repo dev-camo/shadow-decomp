@@ -76,57 +76,56 @@ HintRing::SetHintRing::~SetHintRing() {
 }
 
 void HintRing::SetHintRing::UpdateBody(float dt) {
-    if (m_flags.Test(3)) {
-        m_flags.Set(4);
+    if (m_flags.Test(FLAG_TOUCHED)) {
+        m_flags.Set(FLAG_WAS_TOUCHED);
     } else {
-        m_flags.Reset(4);
+        m_flags.Reset(FLAG_WAS_TOUCHED);
     }
 
-    m_flags.Reset(3);
+    m_flags.Reset(FLAG_TOUCHED);
 
     if (m_model.get() != 0) {
         m_model->Update(dt);
     }
 
     switch (m_state) {
-    case 0:
-        m_state = 1;
+    case STATE_START:
+        m_state = STATE_WAITING;
         break;
 
-    case 1:
+    case STATE_WAITING:
         if (m_comId > 0 && SwitchManager::Instance()->GetState(m_comId) == 1) {
-            m_flags.Reset(0);
+            m_flags.Reset(FLAG_ENABLED);
         } else {
-            m_flags.Set(0);
+            m_flags.Set(FLAG_ENABLED);
         }
 
-        if (!m_flags.Test(0) && !m_flags.Test(2)) {
+        if (!m_flags.Test(FLAG_ENABLED) && !m_flags.Test(FLAG_HIDDEN)) {
             if (m_model.get() != 0) {
                 m_model->Hide();
             }
 
-            m_flags.Set(2);
+            m_flags.Set(FLAG_HIDDEN);
         }
 
-        if (m_flags.Test(0) && m_flags.Test(2)) {
+        if (m_flags.Test(FLAG_ENABLED) && m_flags.Test(FLAG_HIDDEN)) {
             if (m_model.get() != 0) {
                 m_model->Show();
             }
 
-            m_flags.Reset(2);
+            m_flags.Reset(FLAG_HIDDEN);
         }
         break;
 
-    case 2:
+    case STATE_MESSAGE:
         if (MessageManager::Instance()->IsFinished(m_messageId)) {
-            m_flags.Set(0);
-            m_flags.Reset(5);
-            m_state = 1;
+            m_flags.Set(FLAG_ENABLED);
+            m_flags.Reset(FLAG_MESSAGE);
+            m_state = STATE_WAITING;
         }
         break;
 
-    case 3:
-        /* Nothing in this file stores 3 in m_state, but the original switch tests for it. */
+    case STATE_UNUSED_3:
         break;
     }
 }
@@ -151,10 +150,10 @@ void HintRing::SetHintRing::ReadOwner(SetAdapter *owner) {
     owner->GetRotation(&m_charInfo->m_rotation);
     owner->GetParams(&m_params, sizeof(m_params));
     owner->GetComId(&m_comId);
-    m_state = 0;
+    m_state = STATE_START;
     m_messageId = 0;
     m_flags.Clear();
-    m_flags.Set(0);
+    m_flags.Set(FLAG_ENABLED);
 }
 
 void HintRing::SetHintRing::UpdateModelMatrix() {
@@ -176,7 +175,7 @@ void HintRing::SetHintRing::UpdateModelMatrix() {
 
 void HintRing::SetHintRing::CreateTarget() {
     m_target.reset();
-    m_flags.Set(1);
+    m_flags.Set(FLAG_FOR_NPCS);
 
     switch (m_params.navi) {
     case 0:
@@ -210,7 +209,7 @@ void HintRing::SetHintRing::CreateTarget() {
      * values above 7. */
     case 7:
     default:
-        m_flags.Reset(1);
+        m_flags.Reset(FLAG_FOR_NPCS);
         break;
     }
 
@@ -220,11 +219,11 @@ void HintRing::SetHintRing::CreateTarget() {
 }
 
 void HintRing::SetHintRing::OnCollision(ColliDetectArgs &args) {
-    if (m_flags.Test(0)) {
-        if (m_flags.Test(1) ? IsTouchedByPlayerOrNpc(args) : IsTouchedByPlayer(args)) {
-            m_flags.Set(3);
+    if (m_flags.Test(FLAG_ENABLED)) {
+        if (m_flags.Test(FLAG_FOR_NPCS) ? IsTouchedByPlayerOrNpc(args) : IsTouchedByPlayer(args)) {
+            m_flags.Set(FLAG_TOUCHED);
 
-            if (!m_flags.Test(5) && !m_flags.Test(4)) {
+            if (!m_flags.Test(FLAG_MESSAGE) && !m_flags.Test(FLAG_WAS_TOUCHED)) {
                 m_messageId = 0;
 
                 if (m_params.branchId >= 0) {
@@ -251,8 +250,8 @@ void HintRing::SetHintRing::OnCollision(ColliDetectArgs &args) {
 
                 if (m_messageId != -1) {
                     AudioManager::Instance()->Play(0xE01B, 0, 0);
-                    m_flags.Set(5);
-                    m_state = 2;
+                    m_flags.Set(FLAG_MESSAGE);
+                    m_state = STATE_MESSAGE;
                 }
             }
         }
@@ -260,7 +259,7 @@ void HintRing::SetHintRing::OnCollision(ColliDetectArgs &args) {
 }
 
 void HintRing::SetHintRing::OnDraw(RednerDrawArgs &args) {
-    if (!m_flags.Test(2)) {
+    if (!m_flags.Test(FLAG_HIDDEN)) {
         RwSphere sphere;
 
         sphere.radius = 10.0f;

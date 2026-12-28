@@ -27,31 +27,52 @@ namespace ArtWork {
  * with that id, the constructor calls Gadget::MarkError and Gadget::Deactivate, finishes the task
  * and returns before it creates the model or installs OnDamage. The constructor installs that
  * damage callback only when attaching the character info (EnableCollisionSetting) returns true and
- * the attack object still exists. While it is intact (state 1), a jump, or an attack whose attack
- * object has expired, is blocked; any other attack subtracts its damage from the health. When the
- * health is then <= 0 (a NaN health is not), the attack switches to state 2 and passes the attack
- * object's owner (its character info) to AddScore with SCORE_STAGE_BREAK_OBJ when that owner still
- * exists. The next UpdateBody then attempts the crash effect (StartCrashEffect), drops the particle
- * control, stops the sound and attempts to switch to the wreck model (ShowBrokenModel), or finishes
- * (Gadget::Deactivate and Finish) when there is none (behaviour inferred). Method and member names
- * and the parameters' pointer and reference spellings are inferred. */
+ * the attack object still exists. While it is intact (STATE_INTACT), a jump, or an attack whose
+ * attack object has expired, is blocked; any other attack subtracts its damage from the health.
+ * When the health is then <= 0 (a NaN health is not), the attack enters STATE_BREAKING and passes
+ * the attack object's owner (its character info) to AddScore with SCORE_STAGE_BREAK_OBJ when that
+ * owner still exists. The next UpdateBody then attempts the crash effect (StartCrashEffect), drops
+ * the particle control, stops the sound and attempts to switch to the wreck model
+ * (ShowBrokenModel), or finishes (Gadget::Deactivate and Finish) when there is none (behaviour
+ * inferred). Method and member names and the parameters' pointer and reference spellings are
+ * inferred. */
 class BreakableOrnament : public Gadget {
   public:
+    /* The values of m_state (names inferred). */
+    enum State {
+        STATE_START = 0, /* after ReadOwner, until the next update */
+        STATE_INTACT = 1,
+        STATE_BREAKING = 2,     /* the next update breaks the ornament */
+        STATE_WRECK_MOTION = 3, /* plays the motion of the wreck model */
+        STATE_BROKEN = 4
+    };
+
+    /* The bits of m_stateFlags (names inferred). */
+    enum Flag {
+        /* The model has a motion with its name. Only the constructor sets or clears it. */
+        FLAG_HAS_MOTION = 0,
+        FLAG_PIECES_BOUNCE = 1, /* FLAG_TYPE_SPECIFIC of the owner's initial flags */
+        /* The owner has a com id above 0: the ornament is hidden while the switch of that id is on
+         * (SwitchManager). */
+        FLAG_HAS_SWITCH = 2,
+        FLAG_FADING_OUT = 3 /* out of range: see IsFinished */
+    };
+
     BreakableOrnament(Task *parent, SetAdapter *owner, const char *fileName);
     virtual ~BreakableOrnament();
     virtual void UpdateBody(float dt);
     virtual void ResetFromOwner(SetAdapter *owner);
     /* Finishes the task and returns true when Gadget::MustFinish returns true. Otherwise, while
-     * m_stateFlags bit 3 is clear, it asks Gadget::IsOutOfRange; when that reports, it sets bit 3,
+     * FLAG_FADING_OUT is clear, it asks Gadget::IsOutOfRange; when that reports, it sets the flag,
      * calls the model's FadeOut with -1 when the model pointer is non-null and returns false. Once
-     * bit 3 is set, it finishes when the model pointer is non-null and the model's IsFadedOut
+     * the flag is set, it finishes when the model pointer is non-null and the model's IsFadedOut
      * returns true (name inferred). */
     virtual bool IsFinished();
 
     /* Copies the owner's position and its rotation (converted to radians), and the model parameter
      * only when the owner's parameter size is 4 (SetAdapter::GetParams; otherwise m_modelIndex
-     * keeps its value); returns to state 0, sets m_stateFlags bits 1 and 2 from the owner (see
-     * m_stateFlags) and clears bit 3 (name inferred). */
+     * keeps its value); returns to STATE_START, sets or clears FLAG_PIECES_BOUNCE and
+     * FLAG_HAS_SWITCH and clears FLAG_FADING_OUT (name inferred). */
     void ReadOwner(SetAdapter *owner);
     /* When the model pointer is non-null, places the model at the character info, turned by the
      * character info's rotation about the y, x and z axes in that order (name inferred). */
@@ -60,22 +81,22 @@ class BreakableOrnament : public Gadget {
      * result is ATTACK_RESULT_DESTROYED when the health is <= 0 after the subtraction; otherwise
      * ATTACK_RESULT_DAMAGED when the attack's damage is > 0.9 (the model's StartBlink then gets
      * 0.25 when the model pointer is non-null), and ATTACK_RESULT_BLOCKED when it is not (also for
-     * a NaN damage). A NaN health takes the damage test. Outside state 1 every attack is blocked
-     * and leaves the health unchanged. */
+     * a NaN damage). A NaN health takes the damage test. Outside STATE_INTACT every attack is
+     * blocked and leaves the health unchanged. */
     void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Returns at once when CurrentStage::IsTimeSlowed is true and CurrentStage::IsSlowMotionActive
      * false. Otherwise starts the crash effect (SetEffectCrash3D_R) with the clump of the crash
-     * part (with m_stateFlags bit 1 set, the pieces bounce at the character info's height) and
+     * part (with FLAG_PIECES_BOUNCE set, the pieces bounce at the character info's height) and
      * plays the crash sound, both at the ornament's position plus the offset in their record (name
      * inferred). */
     void StartCrashEffect();
     /* Returns false, without a change, when there is no wreck model. Otherwise switches to it. When
      * the data has a motion with its name, starts it (GadgetModelInfo::RequestMotion), with the
-     * wreck's collision following it, and enters state 3; otherwise enters state 4, with the
-     * collision when the crash info names one. The results of CreateModel, EnableCollisionSetting
-     * and RequestMotion are ignored. Then creates a new particle control for the parts of the model
-     * (CreateGadgetParticleCtrl, AddPartToParticleCtrl), starts the loop of the sound with the
-     * wreck model's name when there is one and returns true (name inferred). */
+     * wreck's collision following it, and enters STATE_WRECK_MOTION; otherwise enters STATE_BROKEN,
+     * with the collision when the crash info names one. The results of CreateModel,
+     * EnableCollisionSetting and RequestMotion are ignored. Then creates a new particle control for
+     * the parts of the model (CreateGadgetParticleCtrl, AddPartToParticleCtrl), starts the loop of
+     * the sound with the wreck model's name when there is one and returns true (name inferred). */
     bool ShowBrokenModel();
 
     static const char *s_name;
@@ -86,25 +107,14 @@ class BreakableOrnament : public Gadget {
     /* 0x48 */ GadgetBuilder::GadgetData *m_gadgetData; /* the data of the model's file */
     /* 0x4C */ boost::shared_ptr<GadgetBuilder::CrashInfoCtrl> m_crashInfo;
     /* 0x54 */ s32 m_modelIndex; /* the "model" parameter */
-    /* 0 after ReadOwner, 1 intact, 2 to break at the next update, 3 playing the broken entry's
-     * motion, 4 broken (inferred). */
-    /* 0x58 */ s32 m_state;
+    /* 0x58 */ State m_state;
     /* The model parameter m_crashInfo was loaded for (inferred from the same member of BreakWall,
      * SecurityLaser and PopFooting, which compare it with the model parameter on reset); this class
      * only writes it. */
     /* 0x5C */ s32 m_loadedModelIndex;
     /* 0x60 */ float m_health;
     /* 0x64 */ AudioLoopHandle m_sound;
-    /* Bit 0 is set or cleared only by the constructor, from whether the model has a motion of the
-     * entry's name (SetupMotion); ResetFromOwner's reload and ShowBrokenModel leave it unchanged,
-     * and state 1 reads it. Every ReadOwner (constructor and reset) sets or clears bit 1 from
-     * FLAG_TYPE_SPECIFIC of the owner's initial flags (SetAdapter::GetInitialFlags) and bit 2 from
-     * whether the owner's com id is above 0. While bit 2 is set, UpdateBody reads the switch of
-     * that id (SwitchManager): when it is on and the model is not hidden, it hides the model and,
-     * when there is one, the particle control; when it is off and the model is hidden, it shows
-     * them. The model pointer is not checked there. Bit 3 is set by IsFinished when
-     * Gadget::IsOutOfRange reports and cleared by ReadOwner. */
-    /* 0x80 */ BitSet32 m_stateFlags;
+    /* 0x80 */ BitSet32 m_stateFlags; /* Flag bits */
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */
 CHECK_SIZEOF(BreakableOrnament, 0x88);

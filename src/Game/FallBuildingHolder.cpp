@@ -52,26 +52,23 @@ struct FallBuildingParams {
 CHECK_SIZEOF(FallBuildingParams, 0x4);
 
 /* One entry of the table that the building picks by the holder's type (names inferred from the
- * calls that use the values; -1 marks a part or sound that the type does not have). The part
- * numbers are passed to the model's methods and the sound numbers to the sound manager. */
+ * calls that use the values and from the names in FALLBUILDING.BIN). -1 marks what the type does
+ * not have. */
 struct FallBuildingConfig {
-    /* 0x00 */ s32 field_0x0;  /* passed to CreateModel when the building is set up */
-    /* 0x04 */ s32 field_0x4;  /* passed to CreateModel after the fall, or -1 */
-    /* 0x08 */ s32 field_0x8;  /* passed to SetupMotion, RequestMotion and GetMotionPlayWork */
-    /* 0x0C */ s32 field_0xC;  /* a part that gets a character info and an attack object */
-    /* 0x10 */ s32 field_0x10; /* a second such part, or -1 */
-    /* 0x14 */ s32 field_0x14; /* a third such part, or -1 */
-    /* 0x18 */ u8 field_0x18;  /* when set, an accepted hit also adds to the dark gauge and score */
-    /* 0x19 */ u8 playsEffects; /* when set, the fall plays the model's particle effects */
-    /* 0x1C */ s32 fallSound;   /* played when the fall starts, or -1 */
-    /* Played when the fall motion ends while flag 1 is set (only state 1 sets it, for a building
-     * that had fallen already), or -1. */
-    /* 0x20 */ s32 endSound;
-    /* The duration, amplitude and frequency of the camera shake that starts with the fall. */
-    /* 0x24 */ float field_0x24;
-    /* 0x28 */ float field_0x28;
-    /* 0x2C */ float field_0x2C;
-    /* 0x30 */ s32 effectPart; /* the model entry whose name is the effect file, or -1 */
+    /* 0x00 */ s32 model;           /* the number of "Ant15Normal", "Ant30Normal" or "BldgNormal" */
+    /* 0x04 */ s32 fellModel;       /* the number of "Ant15Fell" or "Ant30Fell" */
+    /* 0x08 */ s32 motion;          /* the number of the fall's motion */
+    /* 0x0C */ s32 collision;       /* moves with the motion */
+    /* 0x10 */ s32 secondCollision; /* moves with the motion */
+    /* 0x14 */ s32 baseCollision;   /* the number of "AntBaseColli", which stays where it is */
+    /* 0x18 */ u8 givesDarkScore;   /* an accepted hit adds to the dark gauge and score */
+    /* 0x19 */ u8 playsEffects;     /* the fall plays the model's particle effects */
+    /* 0x1C */ s32 fallSound;       /* played when the fall starts */
+    /* 0x20 */ s32 endSound;        /* played at the motion's end while FLAG_FELL_BEFORE is set */
+    /* 0x24 */ float shakeDuration; /* of the camera shake that starts with the fall */
+    /* 0x28 */ float shakeAmplitude;
+    /* 0x2C */ float shakeFrequency;
+    /* 0x30 */ s32 effectPart; /* the model entry whose name is the effect file */
 };
 CHECK_SIZEOF(FallBuildingConfig, 0x34);
 
@@ -96,6 +93,21 @@ CHECK_SIZEOF(FallBuildingData, 0x8);
 
 class FallBuilding {
   public:
+    /* The values of m_state (names inferred). */
+    enum State {
+        STATE_STANDING = 0,
+        STATE_FELL_BEFORE = 1, /* created after its fall: waits until the motion can show the end */
+        STATE_FALLING = 2,
+        STATE_FALLEN = 3
+    };
+
+    /* Flag bits (names inferred). */
+    enum Flag {
+        FLAG_FALL = 0, /* the fall starts at the next update */
+        /* Set by the first update that finds the motion in STATE_FELL_BEFORE. */
+        FLAG_FELL_BEFORE = 1
+    };
+
     FallBuilding(FallBuildingHolder *holder, SetAdapter *owner);
     ~FallBuilding();
 
@@ -112,8 +124,8 @@ class FallBuilding {
     /* 0x00 */ FallBuildingHolder *m_holder;
     /* 0x04 */ const FallBuildingConfig *m_config; /* the entry for the holder's type */
     /* 0x08 */ FallBuildingData *m_data;
-    /* 0x0C */ s32 m_state; /* 0 standing, 1 fallen at creation, 2 falling, 3 done (inferred) */
-    /* 0x10 */ BitSet32 m_flags;
+    /* 0x0C */ State m_state;
+    /* 0x10 */ BitSet32 m_flags; /* Flag bits */
     /* 0x14 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x1C */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x24 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
@@ -163,20 +175,20 @@ FallBuilding::FallBuilding(FallBuildingHolder *holder, SetAdapter *owner)
     }
 
     if (m_data->m_fallen == 0) {
-        m_state = 0;
+        m_state = STATE_STANDING;
     } else {
-        m_state = 1;
+        m_state = STATE_FELL_BEFORE;
     }
 
     m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "FALLBUILDING.BIN");
 
     if (m_data->m_fallen == 0) {
-        m_model->CreateModel(m_config->field_0x0, 0);
+        m_model->CreateModel(m_config->model, 0);
 
-        m_model->EnableCollisionSetting(m_config->field_0xC, boost::weak_ptr<CharInfo>(m_charInfo));
+        m_model->EnableCollisionSetting(m_config->collision, boost::weak_ptr<CharInfo>(m_charInfo));
         {
             boost::shared_ptr<CharaColliAttack> attack =
-                m_model->CreateAttack(m_config->field_0xC).lock();
+                m_model->CreateAttack(m_config->collision).lock();
 
             if (attack.get() != 0) {
                 attack->SetDamageCallback(
@@ -184,12 +196,12 @@ FallBuilding::FallBuilding(FallBuildingHolder *holder, SetAdapter *owner)
             }
         }
 
-        if (m_config->field_0x10 != -1) {
-            m_model->EnableCollisionSetting(m_config->field_0x10,
+        if (m_config->secondCollision != -1) {
+            m_model->EnableCollisionSetting(m_config->secondCollision,
                                             boost::weak_ptr<CharInfo>(m_charInfo));
 
             boost::shared_ptr<CharaColliAttack> attack =
-                m_model->CreateAttack(m_config->field_0x10).lock();
+                m_model->CreateAttack(m_config->secondCollision).lock();
 
             if (attack.get() != 0) {
                 attack->SetDamageCallback(
@@ -197,12 +209,12 @@ FallBuilding::FallBuilding(FallBuildingHolder *holder, SetAdapter *owner)
             }
         }
 
-        if (m_config->field_0x14 != -1) {
-            m_model->EnableCollisionSetting(m_config->field_0x14,
+        if (m_config->baseCollision != -1) {
+            m_model->EnableCollisionSetting(m_config->baseCollision,
                                             boost::weak_ptr<CharInfo>(m_charInfo));
 
             boost::shared_ptr<CharaColliAttack> attack =
-                m_model->CreateAttack(m_config->field_0x14).lock();
+                m_model->CreateAttack(m_config->baseCollision).lock();
 
             if (attack.get() != 0) {
                 attack->SetDamageCallback(
@@ -210,13 +222,13 @@ FallBuilding::FallBuilding(FallBuildingHolder *holder, SetAdapter *owner)
             }
         }
     } else {
-        if (m_config->field_0x4 != -1) {
-            m_model->CreateModel(m_config->field_0x4, 0);
+        if (m_config->fellModel != -1) {
+            m_model->CreateModel(m_config->fellModel, 0);
         } else {
-            m_model->CreateModel(m_config->field_0x0, 0);
+            m_model->CreateModel(m_config->model, 0);
         }
-        m_model->SetupMotion(m_config->field_0x8);
-        m_model->RequestMotion(m_config->field_0x8);
+        m_model->SetupMotion(m_config->motion);
+        m_model->RequestMotion(m_config->motion);
         m_model->Hide();
     }
 
@@ -227,42 +239,42 @@ FallBuilding::~FallBuilding() {}
 
 void FallBuilding::Update(float dt) {
     switch (m_state) {
-    case 0:
-        if (!m_flags.Test(0)) {
+    case STATE_STANDING:
+        if (!m_flags.Test(FLAG_FALL)) {
             if (SwitchManager::Instance()->GetState(m_comId) == 1) {
-                m_flags.Set(0);
+                m_flags.Set(FLAG_FALL);
             }
         }
 
-        if (m_flags.Test(0)) {
-            if (m_config->field_0x14 != -1) {
+        if (m_flags.Test(FLAG_FALL)) {
+            if (m_config->baseCollision != -1) {
                 boost::shared_ptr<CharaColliAttack> attack =
-                    m_model->CreateAttack(m_config->field_0x14).lock();
+                    m_model->CreateAttack(m_config->baseCollision).lock();
 
                 if (attack.get() != 0) {
                     attack->m_damageEnabled = false;
                 }
             }
 
-            m_model->DisableCollisionSetting(m_config->field_0xC);
-            if (m_config->field_0x10 != -1) {
-                m_model->DisableCollisionSetting(m_config->field_0x10);
+            m_model->DisableCollisionSetting(m_config->collision);
+            if (m_config->secondCollision != -1) {
+                m_model->DisableCollisionSetting(m_config->secondCollision);
             }
 
-            if (m_config->field_0x4 != -1) {
+            if (m_config->fellModel != -1) {
                 m_model->DeleteAllModels();
-                m_model->CreateModel(m_config->field_0x4, 0);
+                m_model->CreateModel(m_config->fellModel, 0);
             }
-            m_model->SetupMotion(m_config->field_0x8);
+            m_model->SetupMotion(m_config->motion);
 
             m_model->EnableCollisionSetting(
-                m_config->field_0xC, boost::weak_ptr<CharInfo>(m_charInfo), m_config->field_0x8);
-            if (m_config->field_0x10 != -1) {
-                m_model->EnableCollisionSetting(m_config->field_0x10,
+                m_config->collision, boost::weak_ptr<CharInfo>(m_charInfo), m_config->motion);
+            if (m_config->secondCollision != -1) {
+                m_model->EnableCollisionSetting(m_config->secondCollision,
                                                 boost::weak_ptr<CharInfo>(m_charInfo),
-                                                m_config->field_0x8);
+                                                m_config->motion);
             }
-            m_model->RequestMotion(m_config->field_0x8);
+            m_model->RequestMotion(m_config->motion);
             UpdateModelMatrix();
 
             if (m_config->effectPart != -1) {
@@ -290,66 +302,64 @@ void FallBuilding::Update(float dt) {
                 AudioManager::Instance()->Play(m_config->fallSound, &m_charInfo->m_position, 0,
                                                SE_OPTION_POSITION);
             }
-            CameraManager::Instance()->StartShake(m_config->field_0x24, m_config->field_0x28,
-                                                  m_config->field_0x2C, 0);
+            CameraManager::Instance()->StartShake(m_config->shakeDuration, m_config->shakeAmplitude,
+                                                  m_config->shakeFrequency, 0);
 
-            m_state = 2;
+            m_state = STATE_FALLING;
             m_data->m_fallen = 1;
-            m_flags.Reset(0);
+            m_flags.Reset(FLAG_FALL);
         }
         break;
 
-    case 1: {
+    case STATE_FELL_BEFORE: {
         boost::shared_ptr<_stMtnPlayWork> motion =
-            m_model->GetMotionPlayWork(m_config->field_0x8).lock();
+            m_model->GetMotionPlayWork(m_config->motion).lock();
 
         if (motion.get() != 0) {
-            if (m_flags.Test(1)) {
+            if (m_flags.Test(FLAG_FELL_BEFORE)) {
                 MotionRange range;
 
                 stMtnGetRange(motion.get(), 0, &range);
                 stMtnRequestCurrentFrame(motion.get(), 0, range.endFrame);
                 m_model->Show();
 
-                m_model->EnableCollisionSetting(m_config->field_0xC,
-                                                boost::weak_ptr<CharInfo>(m_charInfo),
-                                                m_config->field_0x8);
-                if (m_config->field_0x10 != -1) {
-                    m_model->EnableCollisionSetting(m_config->field_0x10,
+                m_model->EnableCollisionSetting(
+                    m_config->collision, boost::weak_ptr<CharInfo>(m_charInfo), m_config->motion);
+                if (m_config->secondCollision != -1) {
+                    m_model->EnableCollisionSetting(m_config->secondCollision,
                                                     boost::weak_ptr<CharInfo>(m_charInfo),
-                                                    m_config->field_0x8);
+                                                    m_config->motion);
                 }
-                if (m_config->field_0x14 != -1) {
-                    m_model->EnableCollisionSetting(m_config->field_0x14,
+                if (m_config->baseCollision != -1) {
+                    m_model->EnableCollisionSetting(m_config->baseCollision,
                                                     boost::weak_ptr<CharInfo>(m_charInfo));
                 }
-                m_state = 2;
+                m_state = STATE_FALLING;
             } else {
-                m_flags.Set(1);
+                m_flags.Set(FLAG_FELL_BEFORE);
             }
         }
         break;
     }
 
-    case 2: {
+    case STATE_FALLING: {
         boost::shared_ptr<_stMtnPlayWork> motion =
-            m_model->GetMotionPlayWork(m_config->field_0x8).lock();
+            m_model->GetMotionPlayWork(m_config->motion).lock();
 
         if (motion.get() != 0) {
             if (stMtnControlWorkFlag(motion.get(), 0, 3, ST_MTN_FLAG_CTRL_READ)) {
-                m_model->PauseMotion(m_config->field_0x8);
-                if (m_flags.Test(1) && m_config->endSound != -1) {
+                m_model->PauseMotion(m_config->motion);
+                if (m_flags.Test(FLAG_FELL_BEFORE) && m_config->endSound != -1) {
                     AudioManager::Instance()->Play(m_config->endSound, &m_charInfo->m_position, 0,
                                                    SE_OPTION_POSITION);
                 }
-                m_state = 3;
+                m_state = STATE_FALLEN;
             }
         }
         break;
     }
 
-    /* The finished state, the 3 stored above. */
-    case 3:
+    case STATE_FALLEN:
         break;
     }
 
@@ -377,13 +387,13 @@ void FallBuilding::UpdateModelMatrix() {
 }
 
 void FallBuilding::OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
-    if (m_state == 0 && !m_flags.Test(0) && IsAttackedByPlayerOrNpc(param)) {
+    if (m_state == STATE_STANDING && !m_flags.Test(FLAG_FALL) && IsAttackedByPlayerOrNpc(param)) {
         boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock();
 
         if (attack.get() != 0 && (attack->m_kindFlags & ATTACK_KIND_CHAOS_BLAST) != 0) {
             param.m_result = ATTACK_RESULT_DAMAGED;
 
-            if (m_config->field_0x18) {
+            if (m_config->givesDarkScore) {
                 StageStatus *stageStatus = StageStatus::Instance();
 
                 stageStatus->m_gauges.Add(HeroDarkGauges::DARK, 900);
@@ -395,7 +405,7 @@ void FallBuilding::OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackPara
                 }
             }
 
-            m_flags.Set(0);
+            m_flags.Set(FLAG_FALL);
             return;
         }
     }

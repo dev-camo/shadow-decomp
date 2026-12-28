@@ -18,19 +18,34 @@
 namespace Vehicle {
 
 /* Vehicle::BatteryBlackKiller (class name from RTTI, with CharInfo and Vehicle::TVehicleBase as its
- * bases): the vehicle for Kind::BatteryBlackKiller, whose model is resource 0xC4. Update steps
- * m_state: 0 becomes 1 at the next update. In state 1 (UpdateShooting), when m_shotTimer is above 0
- * the update subtracts dt from it and resets bit 0 of m_flags (set when the attack button is
- * pressed); otherwise, when that bit is set, Shoot runs (it fires only when m_frames[2] is set) and
- * its result (1) becomes m_shotTimer. Pressing the button while m_shotTimer is above 0 therefore
- * does not queue a shot. Whenever fn_801B64F8 returns 0 or less, SendStartJump runs (it sends the
- * command only when the weak pointer at 0x80 can be locked) and the state becomes 2. In state 2
- * (Explode) every update calls StartCrashEffect, passes Weapon::Kind::BlackBarrel to
- * SpawnScatteringWeapon and calls fn_801B6944. Behaviour inferred. The method names marked "(name
- * inferred)", s_name and the member names that are not placeholders are inferred, and the pointer
- * and reference spellings of the parameters are inferred. */
+ * bases): the vehicle for Kind::BatteryBlackKiller, whose model is resource 0xC4. In STATE_INTACT
+ * (UpdateShooting), when m_shotTimer is above 0 the update subtracts dt from it and clears
+ * FLAG_SHOOT (set when the attack button is pressed); otherwise, when that flag is set, Shoot runs
+ * (it fires only when m_frames[2] is set) and its result (1) becomes m_shotTimer. Pressing the
+ * button while m_shotTimer is above 0 therefore does not queue a shot. Whenever fn_801B64F8 returns
+ * 0 or less, SendStartJump runs (it sends the command only when the weak pointer at 0x80 can be
+ * locked) and the state becomes STATE_EXPLODING. In that state (Explode) every update calls
+ * StartCrashEffect, passes Weapon::Kind::BlackBarrel to SpawnScatteringWeapon and calls
+ * fn_801B6944. Behaviour inferred. The method names marked "(name inferred)", s_name and the member
+ * names that are not placeholders are inferred, and the pointer and reference spellings of the
+ * parameters are inferred. */
 class BatteryBlackKiller : public TVehicleBase {
   public:
+    /* The values of m_state (names inferred). */
+    enum State {
+        STATE_START = 0, /* until the first update */
+        STATE_INTACT = 1,
+        STATE_EXPLODING = 2 /* no health is left */
+    };
+
+    /* Flag bits (names inferred). fn_801B634C clears both. */
+    enum Flag {
+        /* The attack button has been pressed (OnCommand). UpdateShooting clears it while
+         * m_shotTimer is above 0. */
+        FLAG_SHOOT = 0,
+        FLAG_FRAMES_FOUND = 1 /* UpdateModel has looked up the frames */
+    };
+
     explicit BatteryBlackKiller(Kind::Id kind);
     virtual ~BatteryBlackKiller();
 
@@ -50,8 +65,8 @@ class BatteryBlackKiller : public TVehicleBase {
     /* An AccelerateInputCommand changes m_angles.x by 20 times g_gameState.frameTime.character.time
      * times its z in radians and m_angles.y by minus that factor times twice its x in radians,
      * keeps m_angles.x between -20 and 60 degrees and passes sound 0x1016 to AudioManager::Play. A
-     * ControlVehicleCommand with CONTROL_ATTACK_PRESSED sets bit 0 of m_flags (which the next
-     * state-1 update resets if m_shotTimer is still above 0, so no shot follows during reload), and
+     * ControlVehicleCommand with CONTROL_ATTACK_PRESSED sets FLAG_SHOOT (which the next update in
+     * STATE_INTACT clears if m_shotTimer is still above 0, so no shot follows during reload), and
      * CONTROL_GET_OFF and CONTROL_ACTION_PRESSED call SendStartJump. These commands and
      * CONTROL_ATTACK_RELEASED are marked as received. */
     virtual void OnCommand(CharCommand *command);
@@ -85,7 +100,7 @@ class BatteryBlackKiller : public TVehicleBase {
      * translation of the world matrix of m_cameraFrame and its look point to the point 55 units
      * along the z axis of the world matrix of m_frames[2], then calls UpdateAimEffect. */
     void OnCameraUpdate(CameraUpdateEventArgs &args);
-    /* The damage callback of the probe's attack object (name inferred). In state 1, while
+    /* The damage callback of the probe's attack object (name inferred). In STATE_INTACT, while
      * m_damageTimer is not above 0, an attack that is neither a jump nor a Chaos Blast takes its
      * damage from the health (fn_801B6510, which clamps it). When none is left (fn_801B64F8), the
      * attacker, when there is one, gets SCORE_BATTERY_BLACK_KILLER and the result is
@@ -93,9 +108,9 @@ class BatteryBlackKiller : public TVehicleBase {
      * the camera for 0.5 (when m_camera exists), makes the model blink (when there is one) and sets
      * m_damageTimer to 2. Every other attack is blocked. */
     void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* When bit 1 of m_flags is clear and there is a model: finds the frames 0x7D2, 0x7D1, 0x7D0
+    /* When FLAG_FRAMES_FOUND is clear and there is a model: finds the frames 0x7D2, 0x7D1, 0x7D0
      * and 0x7D3 (m_frames, keeping their modelling matrices; the found frames are not tested) and
-     * 0x7E4 (m_cameraFrame), and sets bit 1. Then, when there is a model, places it at
+     * 0x7E4 (m_cameraFrame), and sets the flag. Then, when there is a model, places it at
      * m_position, turned about y by m_rotation.y, and turns m_frames[0] about y by m_angles.y and
      * m_frames[1] about x by m_angles.x, each when it is set and before its kept matrix (name
      * inferred). */
@@ -104,9 +119,9 @@ class BatteryBlackKiller : public TVehicleBase {
      * that fn_801B6380 returns, when that object exists, and sets its m_attackEnabled to false and
      * m_damageEnabled to true (name inferred). */
     void SetUpAttack();
-    /* The update of state 1 (name inferred). */
+    /* The update of STATE_INTACT (name inferred). */
     void UpdateShooting(float dt);
-    /* The update of state 2 (name inferred; dt is not used). */
+    /* The update of STATE_EXPLODING (name inferred; dt is not used). */
     void Explode(float dt);
     /* When resource 0x8 is loaded (not null), starts the crash effect with it (SetEffectCrash3D_R),
      * raised by 10, and creates effect 0xB9 at the effect's position (name inferred). */
@@ -133,11 +148,8 @@ class BatteryBlackKiller : public TVehicleBase {
     /* 0x0B4 */ RwMatrix m_frameMatrices[4];
     /* The angles of m_frames[0] about y (y) and of m_frames[1] about x (x), in radians. */
     /* 0x1B4 */ Angle3 m_angles;
-    /* 0x1C0 */ int m_state;
-    /* Bit 0: set when the attack button is pressed (OnCommand) and reset by UpdateShooting while
-     * m_shotTimer is above 0; Shoot runs only while it is set. Bit 1: set once UpdateModel has
-     * looked up the frames. fn_801B634C clears both. */
-    /* 0x1C4 */ BitSet32 m_flags;
+    /* 0x1C0 */ State m_state;
+    /* 0x1C4 */ BitSet32 m_flags; /* Flag bits */
     /* 0x1C8 */ float m_shotTimer;
     /* Set to 2 by OnDamage (see there); attacks are blocked while it is above 0. */
     /* 0x1CC */ float m_damageTimer;

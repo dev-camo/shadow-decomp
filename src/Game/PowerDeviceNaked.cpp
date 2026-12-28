@@ -51,6 +51,19 @@ CHECK_SIZEOF(PowerDeviceNakedParams, 0x4);
 
 class PowerDeviceNaked : public Gadget {
   public:
+    /* The values of m_state (names inferred). */
+    enum State {
+        STATE_INTACT = 0, /* the core can be attacked */
+        STATE_BROKEN = 1
+    };
+
+    /* Flag bits (names inferred). */
+    enum Flag {
+        FLAG_BREAK = 0,        /* the core has no health left: the next update breaks it */
+        FLAG_BLINKING = 1,     /* the core blinks after a hit */
+        FLAG_LEVEL_CHANGED = 2 /* the next update shows the core's new damage level */
+    };
+
     PowerDeviceNaked(Task *parent, SetAdapter *owner);
     virtual ~PowerDeviceNaked();
     virtual void UpdateBody(float dt);
@@ -68,9 +81,8 @@ class PowerDeviceNaked : public Gadget {
     /* Gives each core part that GadgetModelInfo::GetMaterialState finds the colour of the damage
      * level and passes the level's id to m_particleCtrl when there is one (name inferred). */
     void ApplyDamageLevel();
-    /* Enters state 0 (the core is intact and can be attacked) or state 1 (the core is broken)
-     * (name inferred). */
-    void EnterState(int state);
+    /* Sets up what a state shows (name inferred). */
+    void EnterState(State state);
     /* The core attack object's callback (behaviour inferred): an accepted attack takes the attack's
      * damage from the core's health. */
     void OnDamage(AttackCallbackParam &param);
@@ -86,10 +98,8 @@ class PowerDeviceNaked : public Gadget {
     /* 0x50 */ boost::shared_ptr<GadgetModelInfo> m_coreModel;
     /* 0x58 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
     /* 0x60 */ float m_flashTimer; /* seconds of blinking left after a hit */
-    /* 0x64 */ s32 m_state;        /* 0 intact, 1 broken */
-    /* Bit 0: the core has just been broken; bit 1: the core blinks after a hit; bit 2: the damage
-     * level has changed. */
-    /* 0x68 */ BitSet32 m_flags;
+    /* 0x64 */ State m_state;
+    /* 0x68 */ BitSet32 m_flags; /* Flag bits */
     /* 0x6C */ PowerDeviceNakedParams m_params;
     /* 0x70 */ u8 m_comId; /* the owner's com id (SetAdapter::GetComId) */
     /* 0x74 */ AudioLoopHandle m_sound;
@@ -163,7 +173,7 @@ void PowerDeviceNaked::Create(SetAdapter *owner) {
 }
 
 PowerDeviceNaked::PowerDeviceNaked(Task *parent, SetAdapter *owner)
-    : Gadget(parent, owner), m_flashTimer(0.0f), m_state(0), m_flags(0) {
+    : Gadget(parent, owner), m_flashTimer(0.0f), m_state(STATE_INTACT), m_flags(0) {
     m_name = s_name;
     m_charInfo = CreateGadgetCharInfo(CharInfo::ID_POWER_DEVICE_NAKED, CharInfo::CATEGORY_GADGET);
     m_charInfo->m_rotateOrder = ROTATE_ORDER_YXZ;
@@ -182,9 +192,9 @@ PowerDeviceNaked::PowerDeviceNaked(Task *parent, SetAdapter *owner)
 
     /* The original reads the flag here without a dynamic_cast (there is no __dynamic_cast call). */
     if (static_cast<PowerDeviceNakedSetState *>(owner->m_adapterState)->m_broken) {
-        m_state = 1;
+        m_state = STATE_BROKEN;
     } else {
-        m_state = 0;
+        m_state = STATE_INTACT;
     }
 
     EnterState(m_state);
@@ -196,8 +206,8 @@ PowerDeviceNaked::~PowerDeviceNaked() {
 
 void PowerDeviceNaked::UpdateBody(float dt) {
     switch (m_state) {
-    case 0:
-        if (m_flags.Test(0)) {
+    case STATE_INTACT:
+        if (m_flags.Test(FLAG_BREAK)) {
             AudioManager::Instance()->Play(0x733B, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
 
             EffectCrash3DRParams effect(m_charInfo, 0);
@@ -211,7 +221,7 @@ void PowerDeviceNaked::UpdateBody(float dt) {
             SetEffectCrash3D_R(&effect);
 
             CameraManager::Instance()->StartShake(4.0f, 1.0f, 20.0f, 0);
-            m_state = 1;
+            m_state = STATE_BROKEN;
             EnterState(m_state);
 
             PowerDeviceNakedSetState *state =
@@ -230,15 +240,15 @@ void PowerDeviceNaked::UpdateBody(float dt) {
                 }
             }
 
-            m_flags.Reset(0);
+            m_flags.Reset(FLAG_BREAK);
         }
 
-        if (m_flags.Test(1)) {
+        if (m_flags.Test(FLAG_BLINKING)) {
             m_flashTimer -= dt;
 
             if (m_flashTimer < 0.0f) {
                 m_coreModel->Show();
-                m_flags.Reset(1);
+                m_flags.Reset(FLAG_BLINKING);
             } else if (g_gameState.clock.stageFrameCount & 2) {
                 m_coreModel->Hide();
             } else {
@@ -246,14 +256,13 @@ void PowerDeviceNaked::UpdateBody(float dt) {
             }
         }
 
-        if (m_flags.Test(2)) {
+        if (m_flags.Test(FLAG_LEVEL_CHANGED)) {
             ApplyDamageLevel();
-            m_flags.Reset(2);
+            m_flags.Reset(FLAG_LEVEL_CHANGED);
         }
         break;
 
-    /* The original's compare tree also tests state 1, which has no work of its own here. */
-    case 1:
+    case STATE_BROKEN:
         break;
     }
 
@@ -283,9 +292,9 @@ void PowerDeviceNaked::ResetFromOwner(SetAdapter *owner) {
     m_coreModel->UpdateMotion();
 }
 
-void PowerDeviceNaked::EnterState(int state) {
+void PowerDeviceNaked::EnterState(State state) {
     switch (state) {
-    case 0: {
+    case STATE_INTACT: {
         m_coreModel->EnableMaterialSetting(0);
         m_coreModel->EnableMaterialSetting(1);
         m_coreModel->SetupMotion(0);
@@ -324,7 +333,7 @@ void PowerDeviceNaked::EnterState(int state) {
         break;
     }
 
-    case 1:
+    case STATE_BROKEN:
         m_coreModel->Hide();
 
         if (m_particleCtrl.get() != 0) {
@@ -394,7 +403,7 @@ void PowerDeviceNaked::ApplyDamageLevel() {
 }
 
 void PowerDeviceNaked::OnDamage(AttackCallbackParam &param) {
-    if (m_state == 0 && !m_flags.Test(0) && IsAttackedByPlayerOrNpc(param)) {
+    if (m_state == STATE_INTACT && !m_flags.Test(FLAG_BREAK) && IsAttackedByPlayerOrNpc(param)) {
         boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock();
 
         if (attack.get() != 0 && !(attack->m_kindFlags & ATTACK_KIND_JUMP)) {
@@ -406,8 +415,8 @@ void PowerDeviceNaked::OnDamage(AttackCallbackParam &param) {
 
             if (state->m_health < 0.0001f) {
                 param.m_result = ATTACK_RESULT_DESTROYED;
-                m_flags.Set(0);
-                m_flags.Reset(1);
+                m_flags.Set(FLAG_BREAK);
+                m_flags.Reset(FLAG_BLINKING);
 
                 boost::shared_ptr<CharInfo> attacker = GetAttacker(param);
 
@@ -417,10 +426,10 @@ void PowerDeviceNaked::OnDamage(AttackCallbackParam &param) {
             } else {
                 if (GetDamageLevel(state->m_health + param.m_damage) !=
                     GetDamageLevel(state->m_health)) {
-                    m_flags.Set(2);
+                    m_flags.Set(FLAG_LEVEL_CHANGED);
                 }
 
-                m_flags.Set(1);
+                m_flags.Set(FLAG_BLINKING);
                 m_flashTimer = 0.5f;
             }
 

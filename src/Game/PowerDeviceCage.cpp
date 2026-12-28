@@ -47,13 +47,13 @@ static const float s_objectFarDistance = MetersToUnits(20.0f);
 
 const char *PowerDeviceCage::s_name = "PowerDeviceCage";
 
-/* The touch of a player: sets bit 0 of the m_flags of the cage, which OnCollision passes as the
- * context (name inferred). */
+/* The touch of a player: sets FLAG_TOUCHED of the cage, which OnCollision passes as the context
+ * (name inferred). */
 static void OnHitChar(boost::shared_ptr<CharInfo> hit, void *context) {
     PowerDeviceCage *cage = static_cast<PowerDeviceCage *>(context);
 
     if (cage != 0) {
-        cage->m_flags.Set(0);
+        cage->m_flags.Set(PowerDeviceCage::FLAG_TOUCHED);
     }
 }
 
@@ -68,7 +68,7 @@ void PowerDeviceCage::Create(SetAdapter *owner) {
 }
 
 PowerDeviceCage::PowerDeviceCage(Task *parent, SetAdapter *owner)
-    : Gadget(parent, owner), m_state(0), m_flags(0) {
+    : Gadget(parent, owner), m_state(STATE_IDLE), m_flags(0) {
     m_name = s_name;
     m_charInfo = CreateGadgetCharInfo(CharInfo::ID_POWER_DEVICE_CAGE, CharInfo::CATEGORY_GADGET);
     ReadOwner(owner);
@@ -97,9 +97,9 @@ PowerDeviceCage::PowerDeviceCage(Task *parent, SetAdapter *owner)
 
     /* The original reads the flag here without a dynamic_cast (there is no __dynamic_cast call). */
     if (static_cast<PowerDeviceCageSetState *>(owner->m_adapterState)->m_triggered) {
-        m_state = 1;
+        m_state = STATE_ACTIVE;
     } else {
-        m_state = 0;
+        m_state = STATE_IDLE;
     }
 
     EnterState(m_state);
@@ -107,20 +107,19 @@ PowerDeviceCage::PowerDeviceCage(Task *parent, SetAdapter *owner)
 }
 
 PowerDeviceCage::~PowerDeviceCage() {
-    m_state0Sound.Stop();
-    m_state1Sound.Stop();
+    m_idleSound.Stop();
+    m_activeSound.Stop();
 }
 
 void PowerDeviceCage::UpdateBody(float dt) {
     switch (m_state) {
-    /* Entered below; an update has nothing to do in this state. */
-    case 1:
+    case STATE_ACTIVE:
         break;
 
-    case 0:
-        if (m_flags.Test(0)) {
+    case STATE_IDLE:
+        if (m_flags.Test(FLAG_TOUCHED)) {
             ExitState(m_state);
-            m_state = 1;
+            m_state = STATE_ACTIVE;
             EnterState(m_state);
             CameraManager::Instance()->StartShake(4.0f, 1.0f, 20.0f, 0);
             /* As in the constructor, no dynamic_cast. */
@@ -137,7 +136,7 @@ void PowerDeviceCage::UpdateBody(float dt) {
                 }
             }
 
-            m_flags.Reset(0);
+            m_flags.Reset(FLAG_TOUCHED);
         }
         break;
     }
@@ -167,23 +166,23 @@ void PowerDeviceCage::ResetFromOwner(SetAdapter *owner) {
     m_model->UpdateMotion();
 }
 
-void PowerDeviceCage::ExitState(int state) {
+void PowerDeviceCage::ExitState(State state) {
     switch (state) {
-    case 1:
+    case STATE_ACTIVE:
         m_model->ReleaseAllMotions();
         m_particleCtrl.reset();
-        m_state1Sound.Stop();
+        m_activeSound.Stop();
         break;
 
-    case 0:
-        m_state0Sound.Stop();
+    case STATE_IDLE:
+        m_idleSound.Stop();
         break;
     }
 }
 
-void PowerDeviceCage::EnterState(int state) {
+void PowerDeviceCage::EnterState(State state) {
     switch (state) {
-    case 1:
+    case STATE_ACTIVE:
         m_model->SetupMotion("CoreMtn");
         m_model->EnableMotionLoop("CoreMtn");
         m_model->EnableMotionYMove();
@@ -202,12 +201,12 @@ void PowerDeviceCage::EnterState(int state) {
             m_particleCtrl->PlayRefExternal(0);
         }
 
-        m_state1Sound = PlayLoopAt(0x733A, &m_charInfo->m_position, this);
+        m_activeSound = PlayLoopAt(0x733A, &m_charInfo->m_position, this);
         m_object.reset();
         break;
 
-    case 0: {
-        m_state0Sound = PlayLoopAt(0x7338, &m_charInfo->m_position, this);
+    case STATE_IDLE: {
+        m_idleSound = PlayLoopAt(0x7338, &m_charInfo->m_position, this);
         m_object = GiMissionTarget::Create(Mission::Type::Dark, 0);
         m_object->SetFarDistance(s_objectFarDistance);
         m_object->SetVisible(true);
@@ -240,7 +239,7 @@ void PowerDeviceCage::UpdateModelMatrix() {
 }
 
 void PowerDeviceCage::OnCollision(ColliDetectArgs &args) {
-    if (m_state == 0) {
+    if (m_state == STATE_IDLE) {
         ForEachPlayerHit(args, OnHitChar, this);
     }
 }

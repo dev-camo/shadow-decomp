@@ -34,24 +34,34 @@ CHECK_SIZEOF(SetHintRingParams, 0x14);
 /* HintRing::SetHintRing (class name from RTTI; the gadget's descriptor is "HINTRING"): a ring of
  * the HINTRING.BIN model whose collision node "col" requests a message. Through the callback it
  * hands to a draw layer it also renders the clump of HINTRING01.DFF at its position, turned by the
- * angles of the camera's view, while bit 2 of its flags is clear and its sphere of radius 10 is in
- * view (behaviour inferred). The constructor adds a reference to the clump under the name
- * "HintRing" in UnkRegistry_8010A458; the destructor releases one reference to that name.
- *
- * Bits of m_flags, by their set and clear points (meanings inferred). ReadOwner clears all bits,
- * then sets bit 0. Bit 0: in state 1 UpdateBody clears it when the com id is positive and its
- * switch is on (SwitchManager), and sets it otherwise; in state 2 it sets it when
- * MessageManager::IsFinished returns true. OnCollision does nothing while bit 0 is clear. Bit
- * 1: CreateTarget sets it, then clears it for any "navi" value outside 0 to 6; it selects
- * OnCollision's hit test. Bit 2: in state 1 UpdateBody sets it when bits 0 and 2 are both clear,
- * and clears it when both are set; only when the model pointer is non-null does it first call the
- * model's Hide (before setting) or Show (before clearing). OnDraw draws only while it is clear. Bit
- * 3: OnCollision sets it on a hit; at the start of each UpdateBody bit 4 takes its value and bit 3
- * is cleared. Bit 5: set when OnCollision moves to state 2, cleared when UpdateBody leaves state 2.
- * Member names, the names of the non-virtual methods and the parameters' pointer and reference
- * spellings are inferred. */
+ * angles of the camera's view, while FLAG_HIDDEN is clear and its sphere of radius 10 is in view
+ * (behaviour inferred). The constructor adds a reference to the clump under the name "HintRing" in
+ * UnkRegistry_8010A458; the destructor releases one reference to that name. Member names, the names
+ * of the non-virtual methods and the parameters' pointer and reference spellings are inferred. */
 class SetHintRing : public Gadget {
   public:
+    /* The values of m_state (names inferred). */
+    enum State {
+        STATE_START = 0, /* after ReadOwner, until the next update */
+        STATE_WAITING = 1,
+        /* From a touch until MessageManager::IsFinished returns true for m_messageId. Entered also
+         * when no message was requested. */
+        STATE_MESSAGE = 2,
+        STATE_UNUSED_3 = 3 /* nothing stores it */
+    };
+
+    /* Flag bits (names inferred). ReadOwner leaves only FLAG_ENABLED set. */
+    enum Flag {
+        /* A touch works. STATE_WAITING clears it while the switch of the com id is on
+         * (SwitchManager); the end of a message sets it. */
+        FLAG_ENABLED = 0,
+        FLAG_FOR_NPCS = 1,    /* the touch of an NPC works too: for the "navi" values 0 to 6 */
+        FLAG_HIDDEN = 2,      /* STATE_WAITING has hidden the ring because it is not enabled */
+        FLAG_TOUCHED = 3,     /* touched since the last update */
+        FLAG_WAS_TOUCHED = 4, /* FLAG_TOUCHED before the last update */
+        FLAG_MESSAGE = 5      /* set and cleared together with STATE_MESSAGE */
+    };
+
     SetHintRing(Task *parent, SetAdapter *owner);
     virtual ~SetHintRing();
     virtual void UpdateBody(float dt);
@@ -61,28 +71,27 @@ class SetHintRing : public Gadget {
     static void Create(SetAdapter *owner);
 
     /* Copies the owner's position, rotation and com id into the gadget, and its parameters into
-     * m_params only when the owner's parameter size is 0x14 (SetAdapter::GetParams); then sets the
-     * state and the message id to 0 and the flags to bit 0 alone (name inferred). */
+     * m_params only when the owner's parameter size is 0x14 (SetAdapter::GetParams); then returns
+     * to STATE_START, clears the message id and sets FLAG_ENABLED alone (name inferred). */
     void ReadOwner(SetAdapter *owner);
     /* When the model pointer is non-null, places the model at the character info's position,
      * turned by its y, x and z rotations; then, when the Target pointer is non-null, moves the
      * Target to that position (name inferred). */
     void UpdateModelMatrix();
-    /* Releases the Target and sets bit 1 of the flags; then, by the "navi" value, creates a Target
-     * with the argument 0x200000 (values 0 and 4), 0x400000 (1 and 5) or 0x600000 (3 and 6). The
-     * value 2 creates none and keeps bit 1; any other value creates none and clears bit 1. When a
-     * Target exists afterwards, its m_range is set to "range", converted from metres (name
-     * inferred). */
+    /* Releases the Target and sets FLAG_FOR_NPCS; then, by the "navi" value, creates a Target with
+     * the argument 0x200000 (values 0 and 4), 0x400000 (1 and 5) or 0x600000 (3 and 6). The value 2
+     * creates none and keeps the flag; any other value creates none and clears it. When a Target
+     * exists afterwards, its m_range is set to "range", converted from metres (name inferred). */
     void CreateTarget();
-    /* The model's collision callback (name inferred). Only while bit 0 of the flags is set: the
-     * touch of a player, or of an NPC while bit 1 is set, sets bit 3; when bits 5 and 4 are both
-     * clear it also sets the message id to 0 and requests the message "Message Id" through
-     * MessageManager::EntryMessage with the branch "Brunch", or, when that is negative, with the
-     * type of the selected mission as the branch (MissionManager::m_selected, 0-2; for any other
-     * value no request is made and the message id stays 0). Then, unless the message id is -1, it
-     * calls AudioManager::Play for sound 0xE01B (which returns 0 and does nothing more when its
-     * lookup returns null), sets bit 5 and moves to state 2; this also happens when no request was
-     * made. */
+    /* The model's collision callback (name inferred). Only while FLAG_ENABLED is set: the touch of
+     * a player, or of an NPC while FLAG_FOR_NPCS is set, sets FLAG_TOUCHED; when FLAG_MESSAGE and
+     * FLAG_WAS_TOUCHED are both clear it also sets the message id to 0 and requests the message
+     * "Message Id" through MessageManager::EntryMessage with the branch "Brunch", or, when that is
+     * negative, with the type of the selected mission as the branch (MissionManager::m_selected,
+     * 0-2; for any other value no request is made and the message id stays 0). Then, unless the
+     * message id is -1, it calls AudioManager::Play for sound 0xE01B (which returns 0 and does
+     * nothing more when its lookup returns null), sets FLAG_MESSAGE and enters STATE_MESSAGE; this
+     * also happens when no request was made. */
     void OnCollision(ColliDetectArgs &args);
     /* The draw layer's callback (name inferred): see the class comment. */
     void OnDraw(RednerDrawArgs &args);
@@ -94,15 +103,11 @@ class SetHintRing : public Gadget {
     /* 0x40 */ boost::shared_ptr<Target> m_target;
     /* 0x48 */ boost::shared_ptr<Render> m_layer;
     /* 0x50 */ SetHintRingParams m_params;
-    /* 0 after ReadOwner, 1 idle (the flag and model updates run), 2 from a collision that passes
-     * the bit 4 and 5 tests; entered also when no message was requested (message id 0). UpdateBody
-     * moves state 2 to 1 when MessageManager::IsFinished returns true for the message id; ReadOwner
-     * (also through ResetFromOwner) sets 0 from any state. */
-    /* 0x64 */ s32 m_state;
+    /* 0x64 */ State m_state;
     /* 0 from ReadOwner and before each request, then MessageManager::EntryMessage's result when one
      * is made. */
     /* 0x68 */ s32 m_messageId;
-    /* 0x6C */ BitSet32 m_flags;
+    /* 0x6C */ BitSet32 m_flags; /* Flag bits */
     /* 0x70 */ RpClump *m_clump; /* the clump of HINTRING01.DFF */
     /* 0x74 */ s32 m_comId;      /* the owner's com id (SetAdapter::GetComId) */
 };
