@@ -16,7 +16,7 @@ namespace ScreenMode = SonicteamUSA::System::Camera::ScreenMode;
 
 namespace StageAction {
 
-FlashbackAction::FlashbackAction() : m_state(0) {
+FlashbackAction::FlashbackAction() : m_state(STATE_POLL_QUEUE) {
     PlayerManager::Instance()->EndAwake();
     g_gameState.currentStage.SetStopped(true);
 
@@ -48,14 +48,14 @@ FlashbackAction::~FlashbackAction() {
 
 void FlashbackAction::Update() {
     switch (m_state) {
-    case 0:
+    case STATE_POLL_QUEUE:
         if (EventControl::Instance()->m_manager != 0) {
             break;
         }
         m_entry = g_stageSequenceArgs.m_flashbackQueue.Front();
         if (m_entry != 0 && m_entry->stageNumber != 0) {
             if (m_entry->stageNumber == g_gameState.currentStage.stageNumber) {
-                m_state = 1;
+                m_state = STATE_WAIT_LAUNCH;
             } else {
                 StageActionManager::Instance()->ChangeEntry(StageAction::End, true);
             }
@@ -63,11 +63,11 @@ void FlashbackAction::Update() {
             StageActionManager::Instance()->ChangeEntry(StageAction::End, true);
         }
         break;
-    case 1:
+    case STATE_WAIT_LAUNCH:
         if (IsStageDataLoaded()) {
             EventControl::Instance()->StartEvent(m_entry->eventId);
             g_stageSequenceArgs.m_flashbackQueue.Pop();
-            m_state = 0;
+            m_state = STATE_POLL_QUEUE;
         }
         break;
     }

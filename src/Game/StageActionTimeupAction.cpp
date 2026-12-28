@@ -12,7 +12,7 @@ using SonicteamUSA::System::Fade::FadeManager;
 
 namespace StageAction {
 
-TimeupAction::TimeupAction() : m_state(0) {
+TimeupAction::TimeupAction() : m_state(STATE_COUNTDOWN) {
     StageActionManager *mgr = StageActionManager::Instance();
     mgr->m_isLocked = true;
     PlayerManager::Instance()->EndAwake();
@@ -30,16 +30,16 @@ void TimeupAction::Update() {
     }
 
     switch (m_state) {
-    case 0:
+    case STATE_COUNTDOWN:
         m_timer--;
         if (m_timer == 0) {
-            m_state = 1;
+            m_state = STATE_WAIT_FADE;
             static const RwRGBA kBlack = {0, 0, 0, 0};
             SetFadeColor(&kBlack);
             FadeOut(FALSE, TRUE, 1.0f);
         }
         break;
-    case 1:
+    case STATE_WAIT_FADE:
         if (GetFadeState() == FadeManager::STATE_COVERED) {
             if (StageStatus::Instance()->GetPlayer(0)->m_lives.m_count == 0) {
                 StageActionManager::Instance()->ChangeEntry(StageAction::TryAgain, true);

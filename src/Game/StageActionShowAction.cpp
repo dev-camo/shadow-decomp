@@ -25,7 +25,7 @@ namespace ScreenMode = SonicteamUSA::System::Camera::ScreenMode;
 
 namespace StageAction {
 
-ShowAction::ShowAction() : m_state(0) {
+ShowAction::ShowAction() : m_state(STATE_START_P1) {
     g_gameState.currentStage.SetStopped(true);
     AudioManager::Instance()->SetPause(AudioManager::PAUSE_GAME);
     g_gameState.splitScreen.screenMode = ScreenMode::Single;
@@ -55,7 +55,7 @@ ShowAction::~ShowAction() {
 void ShowAction::Update() {
     RCPtr<CScene> scene;
     switch (m_state) {
-    case 0: {
+    case STATE_START_P1: {
         int eventId;
         switch (g_gameState.sequence.characters[0]) {
         case CHARACTER_SHADOW:
@@ -82,12 +82,12 @@ void ShowAction::Update() {
         }
         EventControl::Instance()->StartEvent(eventId);
         EventControl::Instance()->GetManager()->SetPlayer(0);
-        m_state = 1;
+        m_state = STATE_WAIT_P1;
         m_sceneStarted = false;
         PlayIntroVoice(0);
         break;
     }
-    case 1:
+    case STATE_WAIT_P1:
         if (!m_sceneStarted) {
             if (EventControl::Instance()->m_manager != 0 &&
                 GetFadeState() != FadeManager::STATE_CLEAR) {
@@ -128,12 +128,12 @@ void ShowAction::Update() {
             }
             EventControl::Instance()->StartEvent(eventId);
             EventControl::Instance()->GetManager()->SetPlayer(1);
-            m_state = 2;
+            m_state = STATE_WAIT_P2;
             m_sceneStarted = false;
             PlayIntroVoice(1);
         }
         break;
-    case 2:
+    case STATE_WAIT_P2:
         if (!m_sceneStarted) {
             if (EventControl::Instance()->m_manager != 0 &&
                 GetFadeState() != FadeManager::STATE_CLEAR) {
@@ -153,12 +153,12 @@ void ShowAction::Update() {
             g_gameState.splitScreen.screenMode = ScreenMode::LeftRight;
             g_gameState.splitScreen.cameraUnitIndices[0] = 0;
             g_gameState.splitScreen.cameraUnitIndices[1] = 1;
-            m_state = 3;
+            m_state = STATE_PLAY_START;
             m_sceneStarted = false;
             AudioManager::Instance()->ReleasePause();
         }
         break;
-    case 3:
+    case STATE_PLAY_START:
         scene = m_project->GetScene("Start");
         if (!m_sceneStarted) {
             if (GetFadeState() != FadeManager::STATE_CLEAR) {
@@ -173,10 +173,10 @@ void ShowAction::Update() {
             }
             m_sceneStarted = true;
         } else if (scene->IsPaused()) {
-            m_state = 4;
+            m_state = STATE_DONE;
         }
         break;
-    case 4:
+    case STATE_DONE:
         StageActionManager::Instance()->ChangeEntry(StageAction::Play, true);
         break;
     }

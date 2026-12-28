@@ -86,7 +86,7 @@ GoalAction::~GoalAction() {
 
 void GoalAction::Update() {
     switch (m_state) {
-    case 0:
+    case STATE_WAIT_FADE_OUT:
         if (GetFadeState() == FadeManager::STATE_COVERED) {
             m_timer -= g_gameState.frameTime.frameCount;
             if (m_timer > 0) {
@@ -110,7 +110,7 @@ void GoalAction::Update() {
                 Sonicteam::System::CreateStatic<Effect::PJS::EffectManagerPJS> >::Instance()
                 ->SetBlurParam(param);
             MessageManager::Instance()->Disable();
-            m_state = 1;
+            m_state = STATE_WAIT_EVENT_START;
             int metCharacter = NpcManager::Instance()->GetMetCharacter(m_missionType);
             int activeCharacter = NpcManager::Instance()->GetActiveCharacter();
             GetStageManager()->ReleasePathData();
@@ -158,21 +158,21 @@ void GoalAction::Update() {
             fn_800C0358();
         }
         break;
-    case 1: {
+    case STATE_WAIT_EVENT_START: {
         TPjsEventActionManager *ev = EventControl::Instance()->GetManager();
         if (ev != 0) {
             if (ev->m_state == TPjsEventActionManager::STATE_PLAY) {
                 ev->SetScenePaused(true);
-                m_state = 2;
+                m_state = STATE_WAIT_BLOCK_LOAD;
                 m_waitFrames = 0;
             }
         } else {
-            m_state = 2;
+            m_state = STATE_WAIT_BLOCK_LOAD;
             m_waitFrames = 0;
         }
         break;
     }
-    case 2:
+    case STATE_WAIT_BLOCK_LOAD:
         m_waitFrames++;
         if (m_waitFrames > 2) {
             TBlockManage *blockManager = TBlockManage::s_instances[0];
@@ -182,13 +182,13 @@ void GoalAction::Update() {
                     ev->SetScenePaused(false);
                 }
                 FadeIn(TRUE, 0.0f);
-                m_state = 3;
+                m_state = STATE_WAIT_CLEAR_JINGLE;
                 m_timer = 0xB4;
                 g_gameState.splitScreen.screenMode = ScreenMode::Single;
             }
         }
         break;
-    case 3:
+    case STATE_WAIT_CLEAR_JINGLE:
         m_timer -= g_gameState.frameTime.frameCount;
         if (m_timer < 0x5A && m_prevTimer >= 0x5A && m_voiceId >= 0) {
             AudioManager::Instance()->PlaySerif(m_voiceId, -1, -1);
@@ -196,11 +196,11 @@ void GoalAction::Update() {
         if (m_timer <= 0) {
             AudioManager::Instance()->PlayBGM("sng_jin_roundclear.adx");
             if (g_gameState.sequence.isHardMode) {
-                m_state = 6;
+                m_state = STATE_WAIT_HARD_MODE;
                 m_timer = 0;
             } else if ((StageInfoTable::Instance()->FindRecord(-1)->flags &
                         StageInfo::FLAG_LAST_STORY) != 0) {
-                m_state = 5;
+                m_state = STATE_WAIT_LAST_STORY;
                 m_timer = 0;
             } else if (!g_gameState.currentStage.isTwoPlayer) {
                 if (g_gameState.currentStage.isBoss) {
@@ -230,11 +230,11 @@ void GoalAction::Update() {
                         break;
                     }
                 }
-                m_state = 4;
+                m_state = STATE_WAIT_RESULT;
             }
         }
         break;
-    case 5:
+    case STATE_WAIT_LAST_STORY:
         m_timer += g_gameState.frameTime.frameCount;
         if (m_timer > 0x12C) {
             static const RwRGBA s_black = {0, 0, 0, 0};
@@ -244,15 +244,15 @@ void GoalAction::Update() {
                 EventMovieEntry entry;
                 if (EventMovieManager::Instance()->GetNext(&entry, EVENT_MOVIE_POST_STAGE, false) &&
                     entry.movie.stageNumber == g_gameState.currentStage.stageNumber) {
-                    m_state = 7;
+                    m_state = STATE_START_POST_EVENT;
                     m_timer = 0;
                 } else {
-                    m_state = 10;
+                    m_state = STATE_FINISH;
                 }
             }
         }
         break;
-    case 4:
+    case STATE_WAIT_RESULT:
         if (Sonicteam::System::Singleton<UnkManager_80117578, Sonicteam::System::CreateStatic<
                                                                   UnkManager_80117578> >::Instance()
                 ->IsFinished()) {
@@ -262,25 +262,25 @@ void GoalAction::Update() {
             EventMovieEntry entry;
             if (EventMovieManager::Instance()->GetNext(&entry, EVENT_MOVIE_POST_STAGE, false) &&
                 entry.movie.stageNumber == g_gameState.currentStage.stageNumber) {
-                m_state = 7;
+                m_state = STATE_START_POST_EVENT;
                 m_timer = 0;
             } else {
-                m_state = 10;
+                m_state = STATE_FINISH;
             }
         }
         break;
-    case 6:
+    case STATE_WAIT_HARD_MODE:
         m_timer += g_gameState.frameTime.frameCount;
         if (m_timer > 0x12C) {
             static const RwRGBA s_black = {0, 0, 0, 0};
             SetFadeColor(&s_black);
             FadeOut(FALSE, TRUE, 1.0f);
             if (GetFadeState() == FadeManager::STATE_COVERED) {
-                m_state = 10;
+                m_state = STATE_FINISH;
             }
         }
         break;
-    case 7:
+    case STATE_START_POST_EVENT:
         if (GetFadeState() == FadeManager::STATE_COVERED) {
             if (m_timer == 0) {
                 g_gameState.sequence.canSkipEvent = true;
@@ -291,31 +291,31 @@ void GoalAction::Update() {
                     ->Close();
             } else if (m_timer > 3 && EventControl::Instance()->m_manager == 0) {
                 if (StageTriggerEvent::Instance()->StartEvent(EVENT_MOVIE_POST_STAGE)) {
-                    m_state = 8;
+                    m_state = STATE_WAIT_POST_EVENT_START;
                     LoadStageMessageDisp(0);
                     MessageManager::Instance()->Disable();
                 } else {
-                    m_state = 10;
+                    m_state = STATE_FINISH;
                 }
             }
             m_timer++;
         }
         break;
-    case 8: {
+    case STATE_WAIT_POST_EVENT_START: {
         TPjsEventActionManager *ev = EventControl::Instance()->GetManager();
         if (ev != 0 && ev->m_state == TPjsEventActionManager::STATE_PLAY) {
             FadeIn(TRUE, 0.0f);
-            m_state = 9;
+            m_state = STATE_WAIT_POST_EVENT_END;
         }
         break;
     }
-    case 9:
+    case STATE_WAIT_POST_EVENT_END:
         if (EventControl::Instance()->m_manager == 0) {
             FadeOut(FALSE, TRUE, 1.0f);
-            m_state = 10;
+            m_state = STATE_FINISH;
         }
         break;
-    case 10:
+    case STATE_FINISH:
         if (GetFadeState() == FadeManager::STATE_COVERED) {
             if (g_gameState.currentStage.isBoss) {
                 StageActionManager *mgr = StageActionManager::Instance();
@@ -390,7 +390,7 @@ void GoalAction::InitGoal() {
     SetFadeColor(&s_white);
     SetFadeDuration(3.0f);
     FadeOut(FALSE, TRUE, 1.0f);
-    m_state = 0;
+    m_state = STATE_WAIT_FADE_OUT;
     m_timer = 0x3C;
     m_missionType = Mission::Type::Normal;
     if (!g_gameState.currentStage.isBoss) {

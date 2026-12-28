@@ -20,6 +20,29 @@ namespace StageAction {
 
 class Result2PAction : public IAction {
   public:
+    /* 2P round outcome (names inferred from constructor and Update; 4-byte enumeration in GameCube
+     * releases, single-byte enumeration in the PS2 release (SLUS-21261): sb at 0x660DC4, lbu at
+     * 0x65FA80). */
+    enum Result { RESULT_DRAW = 0, RESULT_ROUND_WIN = 1, RESULT_MATCH_WIN = 2 };
+
+    /* 2P result sequence states (names inferred from constructor and Update; 4-byte enumeration in
+     * GameCube releases, single-byte enumeration in the PS2 release (SLUS-21261): sb at 0x660DC8
+     * and 0x65FA34, lbu at 0x65F974). */
+    enum State {
+        STATE_PLAY_TIME_UP = 0,
+        STATE_WAIT_TIME_UP = 1,
+        STATE_PLAY_DRAW = 2,
+        STATE_WAIT_DRAW = 3,
+        STATE_WAIT_DEATH_DELAY = 4,
+        STATE_START_EVENT = 5,
+        STATE_WAIT_EVENT_START = 6,
+        STATE_WAIT_BLOCK_LOAD = 7,
+        STATE_SHOW_RESULT = 8,
+        STATE_WAIT_ROUND_RESULT = 9,
+        STATE_WAIT_MATCH_RESULT = 10,
+        STATE_FINISH = 11
+    };
+
     /* Freezes players via PlayerManager::EndAwake, locks stage action requests
      * (StageActionManager::m_isLocked), saves g_gameState.sequence.canSkipEvent, registers OnDraw
      * on a layer in RenderLevel_SpriteFront (requires RenderLevelManager::Instance() and the layer
@@ -55,21 +78,23 @@ class Result2PAction : public IAction {
      * with this callback installed. */
     ~Result2PAction();
 
-    /* Drives the 12-state (0..11) 2P result sequence: creates m_project once both async loads
-     * complete, plays "TimeUp"/"Draw"/"Winner" CSD motions, triggers the winner's victory event and
-     * voice lines, and requests the next stage action (StageAction::Restart on draw,
-     * StageAction::TryAgain on match end, StageAction::End on next round).
+    /* Drives the 12-state (STATE_PLAY_TIME_UP..STATE_FINISH) 2P result sequence: creates m_project
+     * once both async loads complete, plays "TimeUp"/"Draw"/"Winner" CSD motions, triggers the
+     * winner's victory event and voice lines, and requests the next stage action
+     * (StageAction::Restart on draw, StageAction::TryAgain on match end, StageAction::End on next
+     * round).
      *
      * Preconditions and original timer behavior: requires live sound manager, non-null
      * PlayerManager::Instance(), StageActionManager::Instance(), EventControl::Instance(), a live
-     * block manager in state 7, and valid "Result"/"TimeUp" scenes in m_project. When both async
-     * buffers arrive, both `new CProject()` and `CreateTexList(0x2E525754)` must succeed (both are
-     * dereferenced immediately without null checks). State 5 indexes
+     * block manager in STATE_WAIT_BLOCK_LOAD, and valid "Result"/"TimeUp" scenes in m_project.
+     * When both async buffers arrive, both `new CProject()` and `CreateTexList(0x2E525754)` must
+     * succeed (both are dereferenced immediately without null checks). STATE_START_EVENT indexes
      * g_gameState.sequence.characters with g_gameState.roundWinner (0 or 1). Every call subtracts
      * g_gameState.frameTime.play.time from m_timer before switching on m_state, so the time-up
-     * (state 0) and double-death (state 2) paths read and decrement m_timer before any assignment;
-     * only states 4 (initialized to 1.0f in Result2PAction() on single-player death) and 9/10
-     * (initialized to 3.8f in state 7) test m_timer < 0.0f to control a transition. */
+     * (STATE_PLAY_TIME_UP) and double-death (STATE_PLAY_DRAW) paths read and decrement m_timer
+     * before any assignment; only STATE_WAIT_DEATH_DELAY (initialized to 1.0f in Result2PAction()
+     * on single-player death) and STATE_WAIT_ROUND_RESULT/STATE_WAIT_MATCH_RESULT (initialized to
+     * 3.8f in STATE_WAIT_BLOCK_LOAD) test m_timer < 0.0f to control a transition. */
     virtual void Update(); /* 0x803508EC */
 
     /* Draws m_project when non-null (name inferred). */
@@ -91,8 +116,8 @@ class Result2PAction : public IAction {
     /* 0x28 */ void *m_projectData;               /* name inferred */
     /* 0x2C */ u32 m_projectSize;                 /* name inferred */
     /* 0x30 */ bool m_projectLoadFailed;          /* name inferred */
-    /* 0x34 */ s32 m_result;                      /* name inferred; 0=draw, 1=round, 2=match */
-    /* 0x38 */ s32 m_state;                       /* name inferred; 0..11 */
+    /* 0x34 */ Result m_result;                   /* name inferred */
+    /* 0x38 */ State m_state;                     /* name inferred */
 
   private:
     Result2PAction(const Result2PAction &);

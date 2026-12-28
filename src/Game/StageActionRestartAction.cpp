@@ -31,7 +31,7 @@ using SonicteamUSA::System::Fade::FadeManager;
 
 namespace StageAction {
 
-RestartAction::RestartAction() : m_state(0), m_timer(0) {
+RestartAction::RestartAction() : m_state(STATE_WAIT_FADE), m_timer(0) {
     StageActionManager *mgr = StageActionManager::Instance();
     mgr->m_isLocked = true;
     FadeOut(TRUE, TRUE, 1.0f);
@@ -49,7 +49,7 @@ RestartAction::~RestartAction() {
 
 void RestartAction::Update() {
     switch (m_state) {
-    case 0:
+    case STATE_WAIT_FADE:
         if (GetFadeState() == FadeManager::STATE_COVERED) {
             MessageManager::Instance()->Clear();
             SetManager::Instance()->FinishForRestart();
@@ -69,10 +69,10 @@ void RestartAction::Update() {
                 Sonicteam::System::CreateStatic<Effect::PJS::EffectManagerPJS> >::Instance()
                 ->SetBlurParam(param);
             m_timer = 2;
-            m_state = 1;
+            m_state = STATE_RESET_PLAYERS;
         }
         break;
-    case 1:
+    case STATE_RESET_PLAYERS:
         if (m_timer-- < 0) {
             StageStatus::Instance()->Reset(false);
             PlacePlayers(false);
@@ -84,10 +84,10 @@ void RestartAction::Update() {
                 }
             }
             m_timer = 2;
-            m_state = 2;
+            m_state = STATE_REINIT;
         }
         break;
-    case 2:
+    case STATE_REINIT:
         if (m_timer-- < 0) {
             new TStageInitalizeTask(TaskManager::Instance()->GetTaskRoot(TaskRoot::Scene),
                                     TStageInitalizeTask::STEP_KEEP_PLAYERS);
@@ -111,7 +111,7 @@ void RestartAction::Update() {
 }
 
 bool RestartAction::IsStageReset() {
-    if (m_state == 2) {
+    if (m_state == STATE_REINIT) {
         return true;
     }
     return false;
