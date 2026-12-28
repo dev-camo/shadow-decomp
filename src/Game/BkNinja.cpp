@@ -557,7 +557,7 @@ void BkNinja::fn_801A84D4() {
     }
 }
 
-void BkNinja::fn_8019B43C(float deltaTime) {
+void BkNinja::UpdateMovement(float deltaTime) {
     if (!m_vehicle.expired()) {
         if (boost::shared_ptr<Vehicle::TVehicleBase> vehicle = m_vehicle.lock()) {
             Vector3 position;
@@ -569,7 +569,7 @@ void BkNinja::fn_8019B43C(float deltaTime) {
             return;
         }
     }
-    EnemyMoveCommon::fn_8019B43C(deltaTime);
+    EnemyMoveCommon::UpdateMovement(deltaTime);
 }
 
 void BkNinja::StartAppear() {

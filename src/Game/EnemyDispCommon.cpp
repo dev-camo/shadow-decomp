@@ -89,12 +89,12 @@ void EnemyDispCommon::fn_8019B3A0() {
 }
 
 /* Queues a shadow under the center node, or under the enemy's position if the node is
- * missing. Movement slot 0x28 gives the ground height. The shadow follows the enemy's yaw. */
+ * missing. The shadow follows the enemy's yaw. */
 void EnemyDispCommon::fn_801A128C() {
     if (m_enemy->m_status->fn_8017B728()) {
         return;
     }
-    if (m_enemy->m_movement->fn_8019B440()) {
+    if (m_enemy->m_movement->IsOverDeadlyGround()) {
         return;
     }
     Vector3 position;
@@ -105,8 +105,8 @@ void EnemyDispCommon::fn_801A128C() {
     } else {
         position = m_enemy->GetPosition();
     }
-    fn_80356544(Vector3(position.x, m_enemy->m_movement->fn_8019B458(), position.z),
-                *m_enemy->m_movement->fn_8017CAC8(),
+    fn_80356544(Vector3(position.x, m_enemy->m_movement->GetGroundHeight(), position.z),
+                *m_enemy->m_movement->GetGroundNormal(),
                 RotateY(Vector3(0.0f, 0.0f, -1.0f), m_enemy->GetRotation().y), m_shadowRatio,
                 m_shadowWidth);
 }

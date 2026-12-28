@@ -325,7 +325,7 @@ void EnemyBaseAI::PreUpdate() {
     } else if (m_enemy->m_status->IsKnockedBack()) {
         m_stateMachine.Unlock();
         fn_8019CE10();
-    } else if (!m_enemy->m_movement->fn_8019B450()) {
+    } else if (!m_enemy->m_movement->IsFlyer()) {
         if (m_enemy->m_status->IsInAir()) {
             m_stateMachine.ChangeState(EnemyAIState_EnemyBaseAI_WaitFinishFalling::Instance());
         }

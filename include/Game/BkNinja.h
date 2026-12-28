@@ -130,7 +130,7 @@ class BkNinja : public EnemyWalkerCommon {
     virtual void fn_8019B360(SetAdapter *owner);
     virtual void fn_801A84D4();
     virtual void fn_801A84DC();
-    virtual void fn_8019B43C(float deltaTime);
+    virtual void UpdateMovement(float deltaTime);
 
     /* Non-virtual methods and members below have behaviour-inferred names. */
     /* True when the attack motion plays and the control's target position lies
