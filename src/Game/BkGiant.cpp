@@ -342,7 +342,7 @@ ScoreId BkGiant::GetScoreId() {
 }
 
 void BkGiant::fn_801834D4() {
-    Matrix34 *matrix = fn_8019448C(m_enemy->m_parameter->fn_80192B58());
+    Matrix34 *matrix = fn_8019448C(m_enemy->m_parameter->GetCenterNodeId());
     if (matrix != 0) {
         PlaySound(SE_EN010_HUGEBKEXPL);
         LaunchEnemyEffectAtMatrix(matrix, 0x23D);

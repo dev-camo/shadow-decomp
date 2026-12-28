@@ -395,7 +395,7 @@ void BkNinja::fn_8019B3A8(float dt) {
         m_disappearRatio = Approach(m_disappearRatio, 0.0f, dt / 0.1f);
     }
     if (m_disappearRatio < 1.0f) {
-        Matrix34 *frame = fn_8019448C(fn_80192B58());
+        Matrix34 *frame = fn_8019448C(GetCenterNodeId());
         Vector3 position(GetTranslation(frame));
         m_disappearMatrix = Matrix34::Translation(position);
         m_disappearMatrix.Scale(1.5f * m_disappearRatio + 1.0f, 1.0f - powf(m_disappearRatio, 0.4f),
@@ -502,7 +502,7 @@ void BkNinja::fn_801A8020(AttackCallbackParam *param) {
 }
 
 void BkNinja::fn_801812C8() {
-    const Matrix34 *matrix = fn_8019448C(fn_80192B58());
+    const Matrix34 *matrix = fn_8019448C(GetCenterNodeId());
     if (matrix != 0) {
         Matrix34 raised;
         if (!m_vehicle.expired()) {

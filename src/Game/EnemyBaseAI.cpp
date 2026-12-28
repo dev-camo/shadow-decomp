@@ -432,7 +432,7 @@ void EnemyBaseAI::fn_8019DC9C(CharCommand &command) {
     case CharCommand::TYPE_RECOVER: {
         RecoverCommand &recover = static_cast<RecoverCommand &>(command);
         m_enemy->m_status->AddHp(recover.m_amount);
-        Matrix34 *matrix = m_enemy->m_display->fn_8019448C(m_enemy->m_parameter->fn_80192B58());
+        Matrix34 *matrix = m_enemy->m_display->fn_8019448C(m_enemy->m_parameter->GetCenterNodeId());
         if (matrix != 0) {
             LaunchEnemyEffectAtMatrix(matrix, 0x2AA);
             m_enemy->PlaySound(SE_SY47_HEALCANNON3);
