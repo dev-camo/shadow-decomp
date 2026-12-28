@@ -354,35 +354,35 @@ bool TPjsEventActionModelMotion::IsLoading() {
 }
 
 void TPjsEventActionModelMotion::SwitchMotions() {
-    if (m_motion.playWork != 0 && m_motion.currentCut != TPjsEventActionData::s_keyIndex) {
-        if (m_motion.motionData[TPjsEventActionData::s_keyIndex] != 0) {
-            s32 motionId = MotionResourceLoadItem(
-                m_motion.motionData[TPjsEventActionData::s_keyIndex], m_name, FreeMemory, 0);
+    if (m_motion.playWork != 0 && m_motion.currentCut != TPjsEventActionData::s_cut) {
+        if (m_motion.motionData[TPjsEventActionData::s_cut] != 0) {
+            s32 motionId = MotionResourceLoadItem(m_motion.motionData[TPjsEventActionData::s_cut],
+                                                  m_name, FreeMemory, 0);
             if (m_motion.currentCut >= 0) {
                 MotionResourceUnloadGroup(m_motion.motionId);
                 m_motion.currentCut = -1;
             }
             m_motion.motionId = motionId;
         }
-        m_motion.motionData[TPjsEventActionData::s_keyIndex] = 0;
-        m_motion.currentCut = TPjsEventActionData::s_keyIndex;
-        stMtnSetPositionAndRotation(m_motion.playWork, &TPjsEventActionData::s_position, 0, 0);
+        m_motion.motionData[TPjsEventActionData::s_cut] = 0;
+        m_motion.currentCut = TPjsEventActionData::s_cut;
+        stMtnSetPositionAndRotation(m_motion.playWork, &TPjsEventActionData::s_totalCenter, 0, 0);
         stMtnRequestSingleMotion(m_motion.playWork, m_motion.motionId);
     }
     for (int i = 1; i < CLONE_MAX; i++) {
         if (m_clones[i].clump != 0 && m_clones[i].playWork != 0 &&
-            m_clones[i].currentCut != TPjsEventActionData::s_keyIndex) {
+            m_clones[i].currentCut != TPjsEventActionData::s_cut) {
             if (m_clones[i].motionId >= 0) {
                 MotionResourceUnloadGroup(m_clones[i].motionId);
                 m_clones[i].motionId = -1;
             }
             m_clones[i].motionId =
-                MotionResourceLoadItem(m_clones[i].motionData[TPjsEventActionData::s_keyIndex],
+                MotionResourceLoadItem(m_clones[i].motionData[TPjsEventActionData::s_cut],
                                        m_clones[i].motionName, FreeMemory, 0);
-            m_clones[i].motionData[TPjsEventActionData::s_keyIndex] = 0;
-            m_clones[i].currentCut = TPjsEventActionData::s_keyIndex;
-            stMtnSetPositionAndRotation(m_clones[i].playWork, &TPjsEventActionData::s_position, 0,
-                                        0);
+            m_clones[i].motionData[TPjsEventActionData::s_cut] = 0;
+            m_clones[i].currentCut = TPjsEventActionData::s_cut;
+            stMtnSetPositionAndRotation(m_clones[i].playWork, &TPjsEventActionData::s_totalCenter,
+                                        0, 0);
             stMtnRequestSingleMotion(m_clones[i].playWork, m_clones[i].motionId);
         }
     }

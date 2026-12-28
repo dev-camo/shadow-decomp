@@ -30,9 +30,9 @@ CHECK_SIZEOF(UnkScriptEntry_80173ED0, 0x80);
 
 /* The event script that the word at 0x8 of UnkManager_80170D8C points to, as loaded from
  * event/event%04d.scr (placeholder name). After 0x188 bytes of header come field_0x4 entries.
- * The .CEN reader copies three floats from field_0x8 plus 0xC times an index, or from field_0x8
- * itself when the index is negative. The RwV3d type is inferred from that member-by-member copy;
- * the 0x180 bytes fn_80173ED0 swaps as words make 32 of them. */
+ * PjsEventCenter::Update copies three floats from field_0x8 plus 0xC times an index, or from
+ * field_0x8 itself when the index is negative. The RwV3d type is inferred from that
+ * member-by-member copy; the 0x180 bytes fn_80173ED0 swaps as words make 32 of them. */
 struct UnkPoints_80170D8C {
     /* 0x000 */ s32 field_0x0;
     /* The number of entries. */

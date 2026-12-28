@@ -2,9 +2,9 @@
 #define GAME_TPJSEVENTACTIONSCENE_H
 
 #include <dolphin/types.h>
-#include "Game/EventLightLoader.h"
 #include "Game/PjsEventCamera.h"
-#include "Game/PjsEventCen.h"
+#include "Game/PjsEventCenter.h"
+#include "Game/PjsEventLight.h"
 #include "Game/PjsEventObjectList.h"
 #include "Game/PjsEventPlayerList.h"
 #include "Game/Task.h"
@@ -128,9 +128,9 @@ class TPjsEventActionScene : public TPjsEventActionData, public Task {
     /* What the entries of the archive belong to. The North American Xbox release prints it for each
      * one that it requests: "%s ... center loading", "camera", "light", "player", "object" and
      * "asobi" (0x22ACB0, USA (GUPE8P) 0x80171378). */
-    /* 0x78 */ UnkCenFile_80329514 m_center;
-    /* 0x180 */ UnkSceneTrack_80171B38 m_camera;
-    /* 0x1E0 */ EventLightLoader m_light;
+    /* 0x78 */ PjsEventCenter m_center;
+    /* 0x180 */ PjsEventCamera m_camera;
+    /* 0x1E0 */ PjsEventLight m_light;
     /* 0x234 */ PjsEventPlayerList m_player;
     /* 0x1040 */ PjsEventObjectList m_object;
     /* 0x164C */ PjsEventObjectList m_asobi;

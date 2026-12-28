@@ -23,9 +23,9 @@ TPjsEventActionScene *TPjsEventActionData::s_scenes[2];
 RwV3d TPjsEventActionData::s_basePosition;
 bool TPjsEventActionData::s_isLoading;
 bool TPjsEventActionData::s_isHalfRate;
-RwV3d TPjsEventActionData::s_keyPosition;
-Vector3 TPjsEventActionData::s_position;
-int TPjsEventActionData::s_keyIndex;
+RwV3d TPjsEventActionData::s_cutCenter;
+Vector3 TPjsEventActionData::s_totalCenter;
+int TPjsEventActionData::s_cut;
 bool TPjsEventActionData::s_holdsLastFrame;
 float TPjsEventActionData::s_viewAngles[2] = {58.0f, 44.0f};
 

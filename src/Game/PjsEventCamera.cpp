@@ -1,0 +1,104 @@
+/* The camera of the event scenes: PjsEventCamera (USA (GUPE8P) 0x80171B38..0x80171FE0). File name
+ * inferred from the class. Definitions are in reverse address order (deferred inlining emits
+ * functions last-defined first). */
+#include "Game/PjsEventCamera.h"
+#include "Game/TPjsEventActionScene.h"
+#include "Game/SetClumpWorld.h"
+#include "Game/GameState.h"
+#include "Game/UnkObject_80051734.h"
+#include "Game/TTextureChange.h"
+#include "Game/FileName.h"
+#include "Game/TOneFile.h"
+#include "Game/TGameDefaultParam.h"
+#include "Game/AngleConversion.h"
+#include "Game/EffectElement.h"
+#include "Game/AllocateMemory.h"
+#include "Game/StageStatus.h"
+#include <cstring>
+
+/* Matching workaround: #pragma dont_inline on for the whole file (the pragma is inferred). The
+ * original calls every inline function used here, also the smallest ones, such as
+ * nFileName::CheckFileExt (USA 0x80171E74) and the vectors' constructors, which other files expand.
+ * Game/PjsEventLight.cpp is compiled the same way. The PS2 release (SLUS-21261) has the same calls
+ * in the same two files, so the setting probably stood in the source and not in one console's
+ * project. Revisit if the original's form of the setting is found. */
+#pragma dont_inline on
+
+const char g_snbExtension[] = ".SNB";
+
+PjsEventCamera::PjsEventCamera()
+    : m_motion(0), m_data(0), m_frame(0.0f), m_isFinished(false), m_hasRequest(false) {
+    m_fileName[0] = '\0';
+}
+
+PjsEventCamera::~PjsEventCamera() {
+    Release();
+}
+
+void PjsEventCamera::Release() {
+    if (m_data != 0) {
+        fn_801CEAD4(m_request);
+        fn_80009618(m_cameraMode);
+        FreeMemory(m_data);
+        m_data = 0;
+    }
+}
+
+bool PjsEventCamera::Load(TOneFile *archive, int index) {
+    if (nFileName::CheckFileExt(archive->GetEntry(index)->name, g_snbExtension)) {
+        strcpy(m_fileName, archive->GetEntry(index)->name);
+        archive->OneFileLoadData(index, OnLoaded, this);
+        return true;
+    }
+    return false;
+}
+
+bool PjsEventCamera::IsLoading() const {
+    return m_motion == 0;
+}
+
+void PjsEventCamera::SetFrame(float frame) {
+    m_frame = frame;
+    Update();
+}
+
+void PjsEventCamera::Update() {
+    if (m_frame < 0.0f) {
+        return;
+    }
+    if (!m_hasRequest) {
+        m_cameraMode = fn_80009704(0, 0);
+        m_request = fn_801CED24(m_cameraMode, 0, 0, 0, 0, 0, 1);
+        m_hasRequest = true;
+    }
+    Vector3 position(TPjsEventActionData::s_basePosition.x, TPjsEventActionData::s_basePosition.y,
+                     TPjsEventActionData::s_basePosition.z);
+    /* The motion is applied at whole frames. */
+    m_frame = static_cast<int>(m_frame);
+    fn_80010010(m_motion, m_frame, &position);
+    UnkViewAngles_80171D6C angles(ToRadians(TPjsEventActionData::s_viewAngles[0]),
+                                  ToRadians(TPjsEventActionData::s_viewAngles[1]));
+    m_cameraMode->SetViewAngles(angles);
+    float step = 1.0f / static_cast<float>(g_gameState.refreshRate);
+    m_frame -= step;
+    if (fn_80011B7C(m_motion, &m_frame, &step)) {
+        m_isFinished = true;
+    }
+}
+
+void PjsEventCamera::OnLoaded(void *data, void *user) {
+    PjsEventCamera *camera = static_cast<PjsEventCamera *>(user);
+    camera->m_data = data;
+    if (fn_80010648(camera->m_data) != 0) {
+        /* Kind 2: the data of the file's NSMC chunk, or null when it has none. */
+        camera->m_motion = static_cast<const UnkCameraMotion_80012510 *>(
+            fn_80011CE8(static_cast<UnkCameraResource_80011CE8 *>(camera->m_data), 2));
+    }
+}
+
+float PjsEventCamera::GetEndFrame() const {
+    if (m_motion != 0) {
+        return m_motion->field_0x8;
+    }
+    return 0.0f;
+}

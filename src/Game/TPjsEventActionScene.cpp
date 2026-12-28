@@ -34,7 +34,7 @@ using Sonicteam::System::Singleton;
 
 /* What the loader looks for in a file name: the tag of the files for m_asobi and the extensions of
  * the texture dictionary and the texture animation data (names inferred). They are constants of the
- * file, like the extensions of the camera track, the .SNN file and the .CEN file in theirs, and not
+ * file, like the extensions of the camera's, the centers' and the light's files in theirs, and not
  * literals in the functions: the original has them ahead of the type name "Task" and of the
  * functions' floats (USA (GUPE8P) 0x805F4C28 to 0x805F4C38), and the PS2 release (SLUS-21261) ahead
  * of the class's name (0x7EE740 to 0x7EE750), in the same order. */
@@ -67,8 +67,8 @@ TPjsEventActionScene::TPjsEventActionScene(Task *parent, int scene)
 }
 
 TPjsEventActionScene::~TPjsEventActionScene() {
-    m_camera.fn_80171ECC();
-    m_light.Unload();
+    m_camera.Release();
+    m_light.Release();
     m_player.Release();
     m_object.Release();
     m_asobi.Release();
@@ -197,7 +197,7 @@ bool TPjsEventActionScene::LoadSceneEntries() {
             continue;
         }
         if (IsSnbFile(field_0x64->GetEntry(i)->name)) {
-            m_camera.fn_80171DEC(field_0x64, i);
+            m_camera.Load(field_0x64, i);
         } else if (IsCenFile(field_0x64->GetEntry(i)->name)) {
             m_center.Load(field_0x64, i);
         } else if (IsSnnFile(field_0x64->GetEntry(i)->name)) {
@@ -243,8 +243,8 @@ void TPjsEventActionScene::Update(float dt) {
             s_frame = 60.0f * dt + previous;
         }
         /* Hold the frame before the end of the scene's camera motion. */
-        if (s_holdsLastFrame && s_frame >= m_camera.fn_80171B38()) {
-            s_frame = m_camera.fn_80171B38() - 1.0f;
+        if (s_holdsLastFrame && s_frame >= m_camera.GetEndFrame()) {
+            s_frame = m_camera.GetEndFrame() - 1.0f;
         }
         field_0x34 = s_frame - field_0x2C;
         if (field_0x34 < 0.0f) {
@@ -256,7 +256,7 @@ void TPjsEventActionScene::Update(float dt) {
             field_0x3C = field_0x34;
         }
         SetTextureChangeTime(s_frame);
-        m_camera.fn_80171DB8(s_frame + dt);
+        m_camera.SetFrame(s_frame + dt);
         if (m_center.Update(s_frame)) {
             m_light.SetFrame(s_frame);
             m_player.Update(s_frame);
@@ -278,7 +278,7 @@ bool TPjsEventActionScene::IsFinished() {
         if (field_0x68) {
             return false;
         }
-        if (m_camera.field_0xC) {
+        if (m_camera.m_isFinished) {
             return true;
         }
     }
@@ -300,8 +300,8 @@ void TPjsEventActionScene::UpdateLoad() {
         break;
     case LOAD_STATE_LOADING_SCENE:
         /* Wait until all parts of the scene and the event's script have loaded. */
-        if (m_center.m_state == 1 || m_object.IsLoading() || m_camera.fn_80171DDC() ||
-            m_light.IsLoading() || m_player.IsLoading() ||
+        if (m_center.m_loadState == PjsEventCenter::LOAD_STATE_LOADING || m_object.IsLoading() ||
+            m_camera.IsLoading() || m_light.IsLoading() || m_player.IsLoading() ||
             UnkManagerSingleton_80170D8C::Instance()->m_state ==
                 UnkManager_80170D8C::STATE_LOADING ||
             m_asobi.IsLoading()) {
@@ -316,7 +316,7 @@ void TPjsEventActionScene::UpdateLoad() {
             s_isLoading = false;
         }
         m_loadState = LOAD_STATE_LOAD_SCENE_FINISH;
-        field_0x30 = m_camera.fn_80171B38();
+        field_0x30 = m_camera.GetEndFrame();
         break;
     case LOAD_STATE_NONE:
     case LOAD_STATE_LOADING_ONE:
@@ -334,21 +334,21 @@ bool TPjsEventActionScene::IsTxdFile(const char *name) {
 }
 
 bool TPjsEventActionScene::IsSnbFile(const char *name) {
-    if (nFileName::CheckFileExt(name, lbl_805F4C60)) {
+    if (nFileName::CheckFileExt(name, g_snbExtension)) {
         return true;
     }
     return false;
 }
 
 bool TPjsEventActionScene::IsSnnFile(const char *name) {
-    if (nFileName::CheckFileExt(name, kSnnExtension)) {
+    if (nFileName::CheckFileExt(name, g_snnExtension)) {
         return true;
     }
     return false;
 }
 
 bool TPjsEventActionScene::IsCenFile(const char *name) {
-    if (nFileName::CheckFileExt(name, kCenExtension)) {
+    if (nFileName::CheckFileExt(name, g_cenExtension)) {
         return true;
     }
     return false;

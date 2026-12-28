@@ -30,23 +30,26 @@ class TPjsEventActionData {
     /* The running scene, in the slot that TPjsEventActionManager::m_slot names, and the next one
      * in the other slot. */
     static TPjsEventActionScene *s_scenes[2];
-    /* Where the event takes place (UnkCenFile_80329514::Update chooses it). The type RwV3d, also
-     * of s_keyPosition, is inferred: the .CEN reader copies and adds the vectors member by member,
-     * and the event actors pass this one to RwFrameTranslate as a translation. */
+    /* Where the event takes place (PjsEventCenter::Update chooses it). The type RwV3d, also of
+     * s_cutCenter, is inferred: that function copies and adds the vectors member by member, and the
+     * event actors pass this one to RwFrameTranslate as a translation. */
     static RwV3d s_basePosition;
     /* Set from the request of a scene's archive until that archive is released; another scene does
      * not start to load meanwhile. */
     static bool s_isLoading;
     /* Set while a manager runs, which makes the game run at half the frame rate. */
     static bool s_isHalfRate;
-    /* The position of the .CEN key in use; zero for a file without keys. */
-    static RwV3d s_keyPosition;
-    /* The sum of the two positions. It is a Vector3 because the event actors pass it to
-     * stMtnSetPositionAndRotation as a motion position; that class's empty default constructor also
-     * gives the file the empty static initializer that the original registers in .ctors. */
-    static Vector3 s_position;
-    /* The index of the .CEN key in use. */
-    static int s_keyIndex;
+    /* The center of the running cut (PjsEventCenter), relative to the place of the event. */
+    static RwV3d s_cutCenter;
+    /* The sum of the two positions, to which the motions of the running cut are relative. The North
+     * American Xbox release calls it "Total Center" (0x22C241). It is a Vector3 because the event
+     * actors pass it to stMtnSetPositionAndRotation as a motion position; that class's empty
+     * default constructor also gives the file the empty static initializer that the original
+     * registers in .ctors. */
+    static Vector3 s_totalCenter;
+    /* The number of the running cut, which stands behind "_CT" in the names of the motions' files.
+     * The manager sets it to -1 at the end of the event. */
+    static int s_cut;
     /* Set for events below 950: their frame stays one frame before the end of the scene's camera
      * motion instead of reaching it. */
     static bool s_holdsLastFrame;

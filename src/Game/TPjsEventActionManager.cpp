@@ -98,7 +98,7 @@ TPjsEventActionManager::~TPjsEventActionManager() {
         g_gameState.frameTime.frameInterval = field_0x38;
     }
     g_gameState.frameTime.SetMaxFrameCount(3);
-    s_keyIndex = -1;
+    s_cut = -1;
     InitManagerSingleton::Instance()->Unregister(this);
     AudioManager::Instance()->ResetBGMVolume();
     lbl_805EF948 = 0;

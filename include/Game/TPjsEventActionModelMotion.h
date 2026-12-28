@@ -218,8 +218,8 @@ class TPjsEventActionModelMotion {
     /* Moves the actor from frame from to frame to of the event. While IsLoading holds, it only
      * makes one of the calls that have to wait. */
     void Update(float from, float to);
-    /* Starts the motions of the current cut (TPjsEventActionData::s_keyIndex) if they do not play
-     * yet: registers the file of the actor and of each clone and unloads the motion before it. */
+    /* Starts the motions of the current cut (TPjsEventActionData::s_cut) if they do not play yet:
+     * registers the file of the actor and of each clone and unloads the motion before it. */
     void SwitchMotions();
     /* Makes the first call that waits in m_delayedCallbacks. A function of its own in the North
      * American Xbox release (0x229EB0). */

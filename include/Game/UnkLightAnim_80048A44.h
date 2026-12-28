@@ -130,9 +130,8 @@ void fn_80010EE0(UnkLightMotionValue_80048D3C *value, const UnkCameraMotion_8001
 
 /* Plays a light motion on a light of CLIGHT or on the directional colour and angles of one of its
  * lighting entries (placeholder name, after its constructor; it has no RTTI; member and function
- * names inferred). EventLightLoader (Game/EventLightLoader.cpp) creates one for entry 0. The motion
- * is the data of a light file's "NSML" chunk, which fn_80011B7C advances as it does a camera
- * motion. */
+ * names inferred). PjsEventLight creates one for entry 0. The motion is the data of a light file's
+ * "NSML" chunk, which fn_80011B7C advances as it does a camera motion. */
 class UnkLightAnim_80048A44 {
   public:
     /* What the animation sets (names inferred from Update). */
@@ -160,7 +159,7 @@ class UnkLightAnim_80048A44 {
      * be 0, 1 or 2 (it indexes two tables of three). For the light kinds a
      * non-negative index is not bounded: an index of LIGHT_COUNT or more reads past the
      * manager's m_lights, and for an existing light an index above 3 reads past field_0x394.
-     * The parameter types are inferred: the only caller (Game/EventLightLoader.cpp) passes a
+     * The parameter types are inferred: the only caller (PjsEventLight::OnLoaded) passes a
      * motion, KIND_ENTRY, 0 and null, and index is stored and tested as a signed byte. */
     UnkLightAnim_80048A44(const UnkCameraMotion_80012510 *motion, Kind kind, s8 index,
                           const UnkLightMotionValue_80048D3C *values);
@@ -189,7 +188,7 @@ class UnkLightAnim_80048A44 {
 };
 CHECK_OFFSETOF(UnkLightAnim_80048A44, m_value, 0x18);
 CHECK_OFFSETOF(UnkLightAnim_80048A44, m_index, 0x20);
-/* EventLightLoader::OnLoaded allocates 0x24 bytes for it. */
+/* PjsEventLight::OnLoaded allocates 0x24 bytes for it. */
 CHECK_SIZEOF(UnkLightAnim_80048A44, 0x24);
 
 #endif
