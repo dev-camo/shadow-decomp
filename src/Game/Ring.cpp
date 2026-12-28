@@ -43,8 +43,8 @@ using SonicteamUSA::System::Collision::CollisionResultList;
 
 namespace RegularRing {
 
-/* What GiveRing needs (name inferred): whether the ring's bit 2 is set (the ghost argument of
- * IsTouched), and, as output, whether a character that takes items touches the ring. */
+/* What GiveRing needs (name inferred): whether the ring is a ghost (the argument of IsTouched),
+ * and, as output, whether a character that takes items touches the ring. */
 struct HitContext {
     HitContext() : m_ghost(false), m_hit(false) {}
 
@@ -53,14 +53,14 @@ struct HitContext {
 };
 CHECK_SIZEOF(HitContext, 0x2);
 
-UnkRingElement_8011464C::UnkRingElement_8011464C()
+RingElement::RingElement()
     : m_phase(0.0f), field_0x28(0.0f), field_0x2C(0.0f), m_clump(0), m_ghostClump(0),
       m_suspendTime(0.0f) {
-    m_flags.Set(1);
+    m_flags.Set(FLAG_PRESENT);
 }
 
-void UnkRingElement_8011464C::UpdateSuspension(float dt) {
-    if (m_flags.Test(3)) {
+void RingElement::UpdateSuspension(float dt) {
+    if (m_flags.Test(FLAG_SUSPENDED)) {
         m_suspendTime -= dt;
 
         if (m_suspendTime <= 0.0f) {
@@ -72,13 +72,13 @@ void UnkRingElement_8011464C::UpdateSuspension(float dt) {
                 m_probe->UnkSlot1(-1);
             }
 
-            m_flags.Reset(3);
+            m_flags.Reset(FLAG_SUSPENDED);
         }
     }
 }
 
-void UnkRingElement_8011464C::Suspend(float time) {
-    m_flags.Set(3);
+void RingElement::Suspend(float time) {
+    m_flags.Set(FLAG_SUSPENDED);
     m_suspendTime = time;
 
     if (m_target.get() != 0) {
@@ -136,31 +136,31 @@ Ring::~Ring() {
 
 void Ring::UpdateBody(float dt) {
     switch (m_state) {
-    case 0:
+    case STATE_START:
         if (m_comId > 0) {
-            m_state = 1;
-            m_flags.Set(0);
+            m_state = STATE_WAITING;
+            m_flags.Set(FLAG_HIDDEN);
             ClearTargetFlags();
         } else {
-            m_state = 2;
-            m_flags.Reset(0);
+            m_state = STATE_ACTIVE;
+            m_flags.Reset(FLAG_HIDDEN);
         }
         break;
 
-    case 1:
+    case STATE_WAITING:
         if (SwitchManager::Instance()->GetState(m_comId) == 1) {
-            m_state = 2;
-            m_flags.Reset(0);
+            m_state = STATE_ACTIVE;
+            m_flags.Reset(FLAG_HIDDEN);
             SetTargetFlags();
         }
         break;
 
-    case 2:
+    case STATE_ACTIVE:
         if (m_rings != 0) {
             bool anyThere = false;
 
             for (int i = 0; i < m_count; i++) {
-                if (m_rings[i].m_flags.Test(1)) {
+                if (m_rings[i].m_flags.Test(RingElement::FLAG_PRESENT)) {
                     m_rings[i].UpdateSuspension(dt);
                     m_rings[i].m_phase += 0.01f;
                     m_rings[i].m_rotation.y += 0.05f * std::sin(m_rings[i].m_phase);
@@ -182,8 +182,7 @@ void Ring::UpdateBody(float dt) {
         }
         break;
 
-    case 3:
-        /* Nothing in this file stores 3 in m_state, but the original switch tests for it. */
+    case STATE_UNUSED_3:
         break;
     }
 }
@@ -211,7 +210,7 @@ void Ring::ReadOwner(SetAdapter *owner) {
     owner->GetRotation(&m_charInfo->m_rotation);
     owner->GetParams(&m_params, sizeof(m_params));
     owner->GetComId(&m_comId);
-    m_state = 0;
+    m_state = STATE_START;
     m_flags.Clear();
 }
 
@@ -226,7 +225,7 @@ bool Ring::IsTouched(ColliDetectArgs &args, bool ghost) {
 void Ring::CreateRings(const RingParams &params) {
     if (params.num > 0) {
         m_count = params.num;
-        m_rings = new UnkRingElement_8011464C[m_count];
+        m_rings = new RingElement[m_count];
 
         RpClump *clump = static_cast<RpClump *>(
             ResourceManager::Instance()->GetData(RESOURCE_COMMON_GADGET, 0x7C));
@@ -257,8 +256,8 @@ void Ring::CreateRings(const RingParams &params) {
         }
 
         for (int i = 0; i < m_count; i++) {
-            if (m_rings[i].m_flags.Test(1)) {
-                if (m_rings[i].m_flags.Test(2)) {
+            if (m_rings[i].m_flags.Test(RingElement::FLAG_PRESENT)) {
+                if (m_rings[i].m_flags.Test(RingElement::FLAG_GHOST)) {
                     m_rings[i].m_target = fn_801E7128(m_charInfo, 8);
                 } else {
                     m_rings[i].m_target = fn_801E7128(m_charInfo, 0x188);
@@ -305,7 +304,7 @@ void Ring::PlaceRings(const RingParams &params) {
     switch (params.type) {
     case TYPE_NORMAL:
         for (int i = 0; i < m_count; i++) {
-            if (m_rings[i].m_flags.Test(1)) {
+            if (m_rings[i].m_flags.Test(RingElement::FLAG_PRESENT)) {
                 m_rings[i].m_position = m_charInfo->m_position;
                 m_rings[i].m_rotation.y = m_charInfo->m_rotation.y;
             }
@@ -326,7 +325,7 @@ void Ring::PlaceRings(const RingParams &params) {
         Vector3 offset(0.0f, 0.0f, 0.0f);
 
         for (int i = 0; i < m_count; i++) {
-            if (m_rings[i].m_flags.Test(1)) {
+            if (m_rings[i].m_flags.Test(RingElement::FLAG_PRESENT)) {
                 offset.z = -spacing * i;
                 m_rings[i].m_position = matrix * offset;
                 m_rings[i].m_rotation.y = m_charInfo->m_rotation.y;
@@ -347,7 +346,7 @@ void Ring::PlaceRings(const RingParams &params) {
         Vector3 offset(0.0f, 0.0f, radius);
 
         for (int i = 0; i < m_count; i++) {
-            if (m_rings[i].m_flags.Test(1)) {
+            if (m_rings[i].m_flags.Test(RingElement::FLAG_PRESENT)) {
                 matrix.SetIdentity();
                 matrix.Translate(m_charInfo->m_position);
                 matrix.RotateY(m_charInfo->m_rotation.y);
@@ -375,7 +374,7 @@ void Ring::PlaceRings(const RingParams &params) {
         Vector3 offset(0.0f, 0.0f, 0.0f);
 
         for (int i = 0; i < m_count; i++) {
-            if (m_rings[i].m_flags.Test(1)) {
+            if (m_rings[i].m_flags.Test(RingElement::FLAG_PRESENT)) {
                 offset.x = height * std::sin(angleStep * i);
                 offset.z = spacing * i;
                 matrix.SetIdentity();
@@ -408,12 +407,12 @@ void Ring::CollectTouchedRings() {
                 args.m_model = 0;
 
                 bool ghost = false;
-                if (m_rings[i].m_flags.Test(2)) {
+                if (m_rings[i].m_flags.Test(RingElement::FLAG_GHOST)) {
                     ghost = true;
                 }
                 if (IsTouched(args, ghost)) {
                     if (m_params.ghost == 1) {
-                        m_rings[i].m_flags.Set(2);
+                        m_rings[i].m_flags.Set(RingElement::FLAG_GHOST);
                         m_rings[i].Suspend(1.0f);
                         m_rings[i].m_target->SetFlagWord(8);
                     } else {
@@ -449,7 +448,7 @@ void Ring::DrawDebug() {
 }
 
 void Ring::OnDraw(RednerDrawArgs &args) {
-    if (m_flags.Test(0)) {
+    if (m_flags.Test(FLAG_HIDDEN)) {
         return;
     }
 
@@ -460,13 +459,13 @@ void Ring::OnDraw(RednerDrawArgs &args) {
     CLIGHT::Instance()->SetLightCurrent();
 
     for (int i = 0; i < m_count; i++) {
-        if (m_rings[i].m_flags.Test(1)) {
+        if (m_rings[i].m_flags.Test(RingElement::FLAG_PRESENT)) {
             sphere.center.x = m_rings[i].m_position.x;
             sphere.center.y = m_rings[i].m_position.y;
             sphere.center.z = m_rings[i].m_position.z;
 
             if (RwCameraFrustumTestSphere(RwEngineInstance->curCamera, &sphere)) {
-                if (m_rings[i].m_flags.Test(2)) {
+                if (m_rings[i].m_flags.Test(RingElement::FLAG_GHOST)) {
                     RwFrame *frame = static_cast<RwFrame *>(m_rings[i].m_ghostClump->object.parent);
 
                     RotateY(frame, rwCOMBINEREPLACE, m_rings[i].m_rotation.y);
@@ -487,22 +486,23 @@ void Ring::OnDraw(RednerDrawArgs &args) {
 }
 
 /* A VacuumCommand or a UseCommand whose m_target locks to the target of a ring that is there
- * collects the first such ring and returns. When m_params.ghost == 1 the ring gets bit 2,
+ * collects the first such ring and returns. When m_params.ghost == 1 the ring gets FLAG_GHOST,
  * Suspend(1.0f) runs and its target's flag word becomes 8; otherwise its probe and target are
- * released and its bit 1 is cleared. A VacuumCommand then passes the command, the ring's position
- * and rotation and 1 to CreateVacuumRing. A UseCommand gives one ring to the character info in
- * m_user (SendGetItemCommand) and passes that to AddScore with SCORE_RING when m_user still locks;
- * when ghost == 1 it does so only if the ring's bit 2 was clear before. Bit 1 of the command's
- * flags is set only when a ring is collected; other commands are ignored. */
+ * released and its FLAG_PRESENT is cleared. A VacuumCommand then passes the command, the ring's
+ * position and rotation and 1 to CreateVacuumRing. A UseCommand sends the character info in m_user
+ * the command for one ring (SendGetItemCommand) and passes it to AddScore with SCORE_RING when
+ * m_user still locks; when ghost == 1 it does so only if the ring was no ghost before. The command
+ * is marked as received only when a ring is collected; other commands are ignored. */
 void Ring::OnCommand(CharCommand &command) {
     switch (command.m_type) {
     case CharCommand::TYPE_VACUUM: {
         VacuumCommand &vac = static_cast<VacuumCommand &>(command);
 
         for (int i = 0; i < m_count; i++) {
-            if (m_rings[i].m_flags.Test(1) && m_rings[i].m_target == vac.m_target.lock()) {
+            if (m_rings[i].m_flags.Test(RingElement::FLAG_PRESENT) &&
+                m_rings[i].m_target == vac.m_target.lock()) {
                 if (m_params.ghost == 1) {
-                    m_rings[i].m_flags.Set(2);
+                    m_rings[i].m_flags.Set(RingElement::FLAG_GHOST);
                     m_rings[i].Suspend(1.0f);
                     m_rings[i].m_target->SetFlagWord(8);
                 } else {
@@ -523,16 +523,17 @@ void Ring::OnCommand(CharCommand &command) {
         UseCommand &use = static_cast<UseCommand &>(command);
 
         for (int i = 0; i < m_count; i++) {
-            if (m_rings[i].m_flags.Test(1) && m_rings[i].m_target == use.m_target.lock()) {
+            if (m_rings[i].m_flags.Test(RingElement::FLAG_PRESENT) &&
+                m_rings[i].m_target == use.m_target.lock()) {
                 if (m_params.ghost == 1) {
-                    if (!m_rings[i].m_flags.Test(2)) {
+                    if (!m_rings[i].m_flags.Test(RingElement::FLAG_GHOST)) {
                         if (boost::shared_ptr<CharInfo> user = use.m_user.lock()) {
                             SendGetItemCommand(user, ITEM_RING, 1, false);
                             AddScore(user, SCORE_RING);
                         }
                     }
 
-                    m_rings[i].m_flags.Set(2);
+                    m_rings[i].m_flags.Set(RingElement::FLAG_GHOST);
                     m_rings[i].Suspend(1.0f);
                     m_rings[i].m_target->SetFlagWord(8);
                 } else {
@@ -557,7 +558,7 @@ void Ring::OnCommand(CharCommand &command) {
 
 void Ring::SetTargetFlags() {
     for (int i = 0; i < m_count; i++) {
-        if (m_rings[i].m_flags.Test(1) && m_rings[i].m_target.get() != 0) {
+        if (m_rings[i].m_flags.Test(RingElement::FLAG_PRESENT) && m_rings[i].m_target.get() != 0) {
             m_rings[i].m_target->SetFlags(1);
         }
     }
@@ -565,7 +566,7 @@ void Ring::SetTargetFlags() {
 
 void Ring::ClearTargetFlags() {
     for (int i = 0; i < m_count; i++) {
-        if (m_rings[i].m_flags.Test(1) && m_rings[i].m_target.get() != 0) {
+        if (m_rings[i].m_flags.Test(RingElement::FLAG_PRESENT) && m_rings[i].m_target.get() != 0) {
             m_rings[i].m_target->ClearFlags(1);
         }
     }
@@ -612,24 +613,25 @@ static const char *GetParamLabel(GadgetParamCursor *cursor) {
 
 namespace RegularRing {
 
-RingState::RingState(const UnkRingElement_8011464C *rings, int count) {
+RingState::RingState(const RingElement *rings, int count) {
     for (int i = 0; i < 4; i++) {
         m_bits[i].Clear();
     }
 
     for (int i = 0; i < count; i++) {
-        if (rings[i].m_flags.Test(1) && !rings[i].m_flags.Test(2)) {
+        if (rings[i].m_flags.Test(RingElement::FLAG_PRESENT) &&
+            !rings[i].m_flags.Test(RingElement::FLAG_GHOST)) {
             m_bits[i / 32].Set(i % 32);
         }
     }
 }
 
-void RingState::Apply(UnkRingElement_8011464C *rings, int count, bool ghost) {
+void RingState::Apply(RingElement *rings, int count, bool ghost) {
     for (int i = 0; i < count; i++) {
         if (m_bits[i / 32].Test(i % 32)) {
-            rings[i].m_flags.Set(1);
+            rings[i].m_flags.Set(RingElement::FLAG_PRESENT);
         } else if (ghost) {
-            rings[i].m_flags.Set(2);
+            rings[i].m_flags.Set(RingElement::FLAG_GHOST);
         } else {
             rings[i].Take();
         }

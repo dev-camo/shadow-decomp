@@ -22,41 +22,56 @@ namespace WarpHole {
 /* WarpHole::ManagerTask (class name from RTTI, with Task as its only base): the task that moves a
  * character to a position (behaviour inferred). The constructor sends the character a
  * ClrVelocityCommand and a Player::StartExternalControlCommand; Update then advances through the
- * states described there and, while the character still exists, places it with WarpCharacter and
- * finally sends it a Player::EndExternalControlCommand. Member names and the names of the static
- * methods are inferred. */
+ * states and, while the character still exists, places it with WarpCharacter and finally sends it a
+ * Player::EndExternalControlCommand. Member names and the names of the static methods are
+ * inferred. */
 class ManagerTask : public Task {
   public:
-    /* Stores the position, the user and the com id and, for a com id of 0 or more, sets its table
-     * entry and bit 0 of m_warpFlags. Sends the user the two commands, passes true to
-     * CurrentStage::SetStopped, disables the pause menu and clears bit 1 of m_warpFlags. It calls
-     * through user without testing it. */
+    /* The values of m_state (names inferred). */
+    enum State {
+        STATE_START = 0,
+        STATE_FADING_OUT = 1, /* until the screen is covered */
+        STATE_WARPED = 2,     /* the character is there; lasts two updates */
+        STATE_LOADING = 3,    /* waits for the block manager */
+        STATE_ARRIVED = 5
+    };
+
+    /* Bits of m_warpFlags (names inferred). */
+    enum WarpFlag {
+        FLAG_HAS_COM_ID = 0, /* the task has made the table entry of m_comId busy */
+        FLAG_ARRIVED = 1     /* set when STATE_ARRIVED begins */
+    };
+
+    /* Stores the position, the user and the com id and, for a com id of 0 or more, makes its table
+     * entry busy and sets FLAG_HAS_COM_ID. Sends the user the two commands, passes true to
+     * CurrentStage::SetStopped, disables the pause menu and clears FLAG_ARRIVED. It calls through
+     * user without testing it. */
     ManagerTask(Task *parent, const Vector3 &position,
                 const boost::shared_ptr<Player::Player> &user, int comId);
-    /* Clears the table entry when bit 0 of m_warpFlags is set; unless the running stage action is
+    /* Makes the table entry idle when FLAG_HAS_COM_ID is set; unless the running stage action is
      * StageAction::Goal, passes false to CurrentStage::SetStopped when SaveMessageManager::IsHidden
      * is true (USA) or when fn_80342284 does not return 1 (Japan and PAL); then enables the pause
      * menu. */
     virtual ~ManagerTask();
     /* Each update first enables the pause menu when SaveMessageManager::IsHidden is false. Then, by
      * state:
-     * 0: fades out with the logo (FadeManager::FadeOut), plays sound 0xE014 and moves to 1.
-     * 1: once the screen is covered: if the user still exists, places it at m_position with its own
-     *    rotation through WarpCharacter (which has its own conditions) and, when there is a block
-     *    manager, stores 2 in its m_waitFrames; then moves to 2 and clears m_counter (whether or
-     *    not the user exists).
-     * 2: on the update that finds m_counter at 1 (the second in this state), when there is a block
-     *    manager, calls its ForceUpdate and stores 2 in its m_waitFrames, then moves to 3 either
-     *    way; m_counter counts every update in this state.
-     * 3: when there is a block manager and both its m_waitFrames and its m_loading are 0, sends the
-     *    user, if it still exists, a Player::EndExternalControlCommand, fades in
-     *    (FadeManager::FadeIn), plays sound 0xE015, moves to 5 and sets bit 1 of m_warpFlags.
-     *    Otherwise it places the user again through WarpCharacter, if it still exists; without a
-     *    block manager the task stays in this state.
-     * 5: finishes the task when bit 0 of m_warpFlags is clear.
-     * After the switch, in the same update, it also finishes when bits 1 and 0 are both set, the
-     * user has not expired and stands on the ground (IsPlayerOnGround); with bit 0 set this is the
-     * only way to finish in this update (behaviour inferred). */
+     * - STATE_START fades out with the logo (FadeManager::FadeOut) and plays sound 0xE014.
+     * - STATE_FADING_OUT, once the screen is covered: if the user still exists, places it at
+     *   m_position with its own rotation through WarpCharacter (which has its own conditions) and,
+     *   when there is a block manager, stores 2 in its m_waitFrames; then enters STATE_WARPED and
+     *   clears m_counter (whether or not the user exists).
+     * - STATE_WARPED, on the update that finds m_counter at 1 (the second in this state): when
+     *   there is a block manager, calls its ForceUpdate and stores 2 in its m_waitFrames, then
+     *   enters STATE_LOADING either way.
+     * - STATE_LOADING, when there is a block manager and both its m_waitFrames and its m_loading
+     *   are 0: sends the user, if it still exists, a Player::EndExternalControlCommand, fades in
+     *   (FadeManager::FadeIn), plays sound 0xE015, enters STATE_ARRIVED and sets FLAG_ARRIVED.
+     *   Otherwise it places the user again through WarpCharacter, if it still exists; without a
+     *   block manager the task stays in this state.
+     * - STATE_ARRIVED finishes a task without FLAG_HAS_COM_ID.
+     * After the switch, in the same update, a task with both flags finishes when the user has not
+     * expired and stands on the ground (IsPlayerOnGround). Update finishes a task with
+     * FLAG_HAS_COM_ID only here (behaviour inferred). */
     virtual void Update(float dt);
 
     /* Create a ManagerTask under the Gadget root (names inferred). fn_80117668 calls the first,
@@ -72,22 +87,19 @@ class ManagerTask : public Task {
     /* 0x34 */ boost::weak_ptr<Player::Player> m_user;
     /* The com id whose table entry the task sets when it is 0 or more. */
     /* 0x3C */ s32 m_comId;
-    /* Counts the updates in state 2; state 1 sets it to 0, the constructor leaves it unset. */
+    /* Counts the updates in STATE_WARPED; the constructor leaves it unset. */
     /* 0x40 */ s32 m_counter;
-    /* 0 after construction, then 1, 2, 3 and 5 as Update advances (see Update). */
-    /* 0x44 */ s32 m_state;
-    /* Bit 0 is set by the constructor when it sets the table entry; bit 1 is cleared by the
-     * constructor and set when state 3 moves to 5. Nothing else changes them. */
-    /* 0x48 */ BitSet32 m_warpFlags;
+    /* 0x44 */ State m_state;
+    /* 0x48 */ BitSet32 m_warpFlags; /* WarpFlag bits */
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */
 CHECK_SIZEOF(WarpHole::ManagerTask, 0x50);
 
-/* The search that the warp hole's command handler passes to FindPartner (placeholder name; the
- * binary does not name it). The handler fills m_self and m_owner; FindPartner fills the rest when
- * it finds the partner. Nothing in this file reads m_self. */
-struct UnkPartnerSearch_8012A028 {
-    UnkPartnerSearch_8012A028() : m_owner(0), m_found(false) {}
+/* The search that the warp hole's command handler passes to FindPartner (name inferred). The
+ * handler fills m_self and m_owner; FindPartner fills the rest when it finds the partner. Nothing
+ * in this file reads m_self. */
+struct PartnerSearch {
+    PartnerSearch() : m_owner(0), m_found(false) {}
 
     /* 0x00 */ boost::weak_ptr<GadgetCharInfo> m_self; /* the warp hole's character info */
     /* 0x08 */ SetAdapter *m_owner;                    /* the warp hole's owner */
@@ -95,17 +107,25 @@ struct UnkPartnerSearch_8012A028 {
     /* 0x18 */ boost::weak_ptr<CharInfo> m_user;       /* the character that used the hole */
     /* 0x20 */ bool m_found;
 };
-CHECK_SIZEOF(WarpHole::UnkPartnerSearch_8012A028, 0x24);
+CHECK_SIZEOF(WarpHole::PartnerSearch, 0x24);
 
 /* WarpHole::SetWarpHole (class name from RTTI; the gadget's descriptor is "WARP_HOLE"): a warp hole
  * with effect 0xE1 and a sphere probe of radius 20 (in a GadgetCharCollision) at the owner's
- * position. On a UseCommand in state 3, when its user still exists, it looks for another owner of
- * kind 0x1F with the same com id and, when it finds one and the user's character info casts
+ * position. On a UseCommand in STATE_ACTIVE, when its user still exists, it looks for another owner
+ * of kind 0x1F with the same com id and, when it finds one and the user's character info casts
  * (dynamic_cast) to Player::Player, creates a ManagerTask that moves the user to that owner's
  * position (behaviour inferred). Member names and the names of the non-virtual methods are
  * inferred. */
 class SetWarpHole : public Gadget {
   public:
+    /* The values of m_state (names inferred). Nothing stores the last two. */
+    enum State {
+        STATE_START = 0,
+        STATE_ACTIVE = 3,  /* the hole can be used */
+        STATE_WAITING = 4, /* until no warp with the hole's com id is under way */
+        STATE_FINISHED = 5
+    };
+
     SetWarpHole(Task *parent, SetAdapter *owner);
     virtual ~SetWarpHole();
     virtual void UpdateBody(float dt);
@@ -114,8 +134,8 @@ class SetWarpHole : public Gadget {
     /* Creates the gadget under the Gadget root (name inferred). */
     static void Create(SetAdapter *owner);
 
-    /* Copies the owner's position, rotation and com id, returns to state 0 and passes field_0x4C
-     * to Vector3::Clear (name inferred). */
+    /* Copies the owner's position, rotation and com id, returns to STATE_START and passes
+     * field_0x4C to Vector3::Clear (name inferred). */
     void ReadOwner(SetAdapter *owner);
     /* Passes the character info's position to the effect while the effect exists (name
      * inferred). */
@@ -130,10 +150,7 @@ class SetWarpHole : public Gadget {
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetCharCollision> m_charCollision;  /* of the sphere probe */
     /* 0x40 */ boost::weak_ptr<Effect::System::EffectElement> m_effect; /* effect 0xE1 */
-    /* 0 after construction or a reset; the next update moves it to 3, in which the hole can be
-     * used. In state 4 the update returns to 3 once the table entry of the com id is clear, and
-     * state 5 finishes the gadget; nothing in this file sets 4 or 5 (inferred). */
-    /* 0x48 */ s32 m_state;
+    /* 0x48 */ State m_state;
     /* 0x4C */ Vector3 field_0x4C; /* ReadOwner passes it to Vector3::Clear; not read here */
     /* 0x58 */ boost::weak_ptr<CharInfo> field_0x58; /* constructed and destroyed only */
     /* 0x60 */ s32 m_comId;                          /* the owner's com id (SetAdapter::GetComId) */

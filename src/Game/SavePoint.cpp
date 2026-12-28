@@ -81,8 +81,8 @@ PauseWatch::~PauseWatch() {
 
 void PauseWatch::Update(float dt) {
     if (m_gadgetFlags != 0 && g_gameState.isPaused) {
-        m_gadgetFlags->Reset(0);
-        m_gadgetFlags->Reset(1);
+        m_gadgetFlags->Reset(SavePoint::FLAG_USED);
+        m_gadgetFlags->Reset(SavePoint::FLAG_OPEN_SELECT);
     }
 }
 
@@ -171,7 +171,7 @@ void SavePoint::UpdateBody(float dt) {
     }
 
     switch (m_state) {
-    case 0: {
+    case STATE_START: {
         u32 ownerFlags;
 
         m_owner->GetFlags(&ownerFlags);
@@ -183,19 +183,18 @@ void SavePoint::UpdateBody(float dt) {
                 UpdateModelMatrix();
             }
 
-            m_state = 2;
+            m_state = STATE_SAVED;
         } else {
-            m_state = 1;
+            m_state = STATE_WAITING;
         }
         break;
     }
 
-    /* The save point waits for a player. */
-    case 1:
+    case STATE_WAITING:
         break;
 
-    case 2:
-        if (m_flags.Test(1)) {
+    case STATE_SAVED:
+        if (m_flags.Test(FLAG_OPEN_SELECT)) {
             if (CanSave()) {
                 if (SavePointSelect::HasCheckpointFile() &&
                     StageStatus::Instance()->m_savePoints.CountSaved() > 0) {
@@ -207,27 +206,26 @@ void SavePoint::UpdateBody(float dt) {
                         boost::bind(&SavePoint::OnSelect, this, _1));
                     task->m_onCancel = SavePointSelect::SelectCallback(
                         boost::bind(&SavePoint::OnCancel, this, _1));
-                    m_state = 3;
+                    m_state = STATE_SELECTING;
                     g_gameState.currentStage.SetStopped(true);
-                    m_flags.Reset(1);
+                    m_flags.Reset(FLAG_OPEN_SELECT);
 
                     TPauseManager::Instance()->Disable();
                 }
             } else {
-                m_flags.Reset(1);
+                m_flags.Reset(FLAG_OPEN_SELECT);
             }
         }
         break;
 
-    /* The menu is open (3). Nothing in this file sets state 4. */
-    case 3:
-    case 4:
+    case STATE_SELECTING:
+    case STATE_UNUSED_4:
         break;
     }
 
-    if (m_flags.Test(0)) {
-        m_flags.Reset(0);
-        m_flags.Set(1);
+    if (m_flags.Test(FLAG_USED)) {
+        m_flags.Reset(FLAG_USED);
+        m_flags.Set(FLAG_OPEN_SELECT);
     }
 }
 
@@ -244,7 +242,7 @@ void SavePoint::ReadOwner(SetAdapter *owner) {
     owner->GetPosition(&m_charInfo->m_position);
     owner->GetRotation(&m_charInfo->m_rotation);
     owner->GetParams(&m_priority, sizeof(m_priority));
-    m_state = 0;
+    m_state = STATE_START;
     owner->SetFlags(SetAdapter::FLAG_SAVED);
 }
 
@@ -267,7 +265,7 @@ void SavePoint::UpdateModelMatrix() {
 }
 
 void SavePoint::OnCollision(ColliDetectArgs &args) {
-    if (m_state == 1) {
+    if (m_state == STATE_WAITING) {
         SavePointHitContext context;
 
         context.m_charInfo = m_charInfo;
@@ -282,7 +280,7 @@ void SavePoint::OnCollision(ColliDetectArgs &args) {
             }
 
             m_owner->SetFlags(SetAdapter::FLAG_TYPE_SPECIFIC);
-            m_state = 2;
+            m_state = STATE_SAVED;
         }
     }
 }
@@ -300,12 +298,12 @@ void SavePoint::OnSelect(SavePointSelect::Args &args) {
         }
     }
 
-    m_state = 2;
+    m_state = STATE_SAVED;
     m_model->DisableCollisionCallbacks(10.0f);
 }
 
 void SavePoint::OnCancel(SavePointSelect::Args &args) {
-    m_state = 2;
+    m_state = STATE_SAVED;
 
     if (StageActionManager::Instance()->m_actionId != StageAction::Goal) {
         g_gameState.currentStage.SetStopped(false);
@@ -317,8 +315,8 @@ void SavePoint::OnCancel(SavePointSelect::Args &args) {
 void SavePoint::OnCommand(CharCommand &command) {
     switch (command.m_type) {
     case CharCommand::TYPE_USE:
-        if (m_state == 2) {
-            m_flags.Set(0);
+        if (m_state == STATE_SAVED) {
+            m_flags.Set(FLAG_USED);
         }
         break;
     }

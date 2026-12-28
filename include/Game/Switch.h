@@ -25,6 +25,11 @@ enum { TYPE_ON_OFF = 0, TYPE_ON_TOUCH = 1, TYPE_ON_ALWAYS = 2 };
  * Behaviour inferred; method and member names marked "(name inferred)" are not original. */
 class Switch : public Gadget {
   public:
+    /* Flag bits (name inferred). */
+    enum Flag {
+        FLAG_SWITCHED = 0 /* touched or hit since the last update: no further touch or hit counts */
+    };
+
     Switch(Task *parent, SetAdapter *owner);
     virtual ~Switch();
     virtual void UpdateBody(float dt);
@@ -42,21 +47,20 @@ class Switch : public Gadget {
      * in that order) and passes it to each of the three models that exists; when the target object
      * exists, gives it the character info's position with 5 added to y (name inferred). */
     void UpdateModelMatrix();
-    /* The callback at 0x10 of m_model (name inferred). It does nothing while bit 0 of the flags
-     * is set. Otherwise an "OnOff" switch turns over (a state of 1 becomes 0, any other state
-     * becomes 1) and tries to play sound 0xE016, an "OnTouch" or "OnAlways" switch whose state
-     * is not 1 is set to 1 and tries to play that sound, and any other type changes nothing;
-     * then, for every type, ShowState runs and bit 0 of the flags is set. */
+    /* The callback at 0x10 of m_model (name inferred). It does nothing while FLAG_SWITCHED is set.
+     * Otherwise an "OnOff" switch turns over (a state of 1 becomes 0, any other state becomes 1)
+     * and tries to play sound 0xE016, an "OnTouch" or "OnAlways" switch whose state is not 1 is set
+     * to 1 and tries to play that sound, and any other type changes nothing; then, for every type,
+     * ShowState runs and FLAG_SWITCHED is set. */
     void OnTouch(ColliDetectArgs &args);
     /* The callback at 0x1C of m_model (name inferred): an "OnTouch" switch is set to state 0,
-     * without a sound and whatever bit 0 of the flags holds; then ShowState runs for every
-     * type. */
+     * without a sound and also while FLAG_SWITCHED is set; then ShowState runs for every type. */
     void OnRelease(ColliDetectArgs &args);
-    /* The damage callback (name inferred). An attack is blocked while bit 0 of the flags is set,
-     * and when its attack object still exists and it is neither a bullet nor an explosion.
-     * Otherwise the result is ATTACK_RESULT_DAMAGED: an "OnOff" switch turns over as in OnTouch, an
+    /* The damage callback (name inferred). An attack is blocked while FLAG_SWITCHED is set, and
+     * when its attack object still exists and it is neither a bullet nor an explosion. Otherwise
+     * the result is ATTACK_RESULT_DAMAGED: an "OnOff" switch turns over as in OnTouch, an
      * "OnAlways" switch is set to 1 and other types keep their state (no sound in any case); then
-     * ShowState runs and bit 0 of the flags is set. */
+     * ShowState runs and FLAG_SWITCHED is set. */
     void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Shows m_onModel and hides m_offModel when the switch of the com id is on, otherwise the other
      * way round (name inferred). Neither model pointer is checked. */
@@ -73,11 +77,7 @@ class Switch : public Gadget {
     /* 0x50 */ boost::shared_ptr<Target> m_target; /* name inferred */
     /* 0x58 */ s32 m_type;                         /* the "type" parameter (TYPE_ values) */
     /* 0x5C */ u8 m_comId;                         /* the owner's com id (SetAdapter::GetComId) */
-    /* Bit 0 is set by OnTouch whenever it finds the bit clear and by OnDamage when it gets past its
-     * checks; UpdateBody clears it at its end (0x80123694), so on every update where Gadget::Update
-     * calls UpdateBody (it skips the call once IsFinished returns true), and ReadOwner (constructor
-     * and ResetFromOwner) clears all the flags. */
-    /* 0x60 */ BitSet32 m_flags;
+    /* 0x60 */ BitSet32 m_flags;                   /* Flag bits */
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */
 CHECK_SIZEOF(Switch, 0x68);

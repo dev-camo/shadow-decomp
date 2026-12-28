@@ -34,12 +34,12 @@ const char *SetCollision::s_name = "SetCollision";
 SetCollision::SetCollision(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
     owner->GetParams(&m_params, sizeof(m_params));
-    m_state = 0;
+    m_state = STATE_START;
     m_charInfo = CreateGadgetCharInfo(CharInfo::ID_NONE, CharInfo::CATEGORY_GADGET, "SetCollision");
     CreateCollision();
     CopyFromOwner(owner);
 
-    if (m_params.appear == 1 && m_charCollision.get() != 0) {
+    if (m_params.appear == APPEAR_ON_SWITCH && m_charCollision.get() != 0) {
         m_charCollision->m_probe->UnkSlot2(-1);
     }
 }
@@ -52,27 +52,28 @@ void SetCollision::UpdateBody(float dt) {
     }
 
     switch (m_state) {
-    case 0:
-        if (m_params.appear == 0) {
-            m_state = 2;
+    case STATE_START:
+        if (m_params.appear == DISAPPEAR_ON_SWITCH) {
+            m_state = STATE_ACTIVE;
         } else {
-            m_state = 1;
+            m_state = STATE_WAIT_APPEAR;
         }
         break;
-    case 1:
+    case STATE_WAIT_APPEAR:
         if (SwitchManager::Instance()->GetState(m_params.id) == 1) {
-            m_state = 2;
+            m_state = STATE_ACTIVE;
             if (m_charCollision.get() != 0) {
                 m_charCollision->m_probe->UnkSlot1(-1);
             }
         }
         break;
-    case 2:
-        if (m_params.appear == 0 && SwitchManager::Instance()->GetState(m_params.id) == 1) {
-            m_state = 3;
+    case STATE_ACTIVE:
+        if (m_params.appear == DISAPPEAR_ON_SWITCH &&
+            SwitchManager::Instance()->GetState(m_params.id) == 1) {
+            m_state = STATE_FINISHED;
         }
         break;
-    case 3:
+    case STATE_FINISHED:
         Deactivate();
         Finish();
         break;
@@ -111,51 +112,51 @@ void SetCollision::CreateCollision() {
     CharInfo::Id charInfoId = CharInfo::ID_NONE;
 
     switch (m_params.kind) {
-    case 0:
+    case KIND_GUARD:
         flags = 0x102;
         group = CULLING_GROUP_GADGET;
         break;
-    case 1:
-    case 2:
-    case 11:
-    case 12:
+    case KIND_NOT_AVAILABLE:
+    case KIND_START:
+    case KIND_GOAL:
+    case KIND_OFF:
         flags = 0x40100;
         group = CULLING_GROUP_TRIGGER;
         break;
-    case 3:
+    case KIND_DAMAGE:
         flags = 0x104;
         group = CULLING_GROUP_GADGET;
         break;
-    case 4:
+    case KIND_DEAD:
         flags = 0x120;
         group = CULLING_GROUP_GADGET;
         break;
-    case 5:
+    case KIND_CHAOS_CONTROL_CANCEL_ON:
         flags = 0x40100;
         group = CULLING_GROUP_TRIGGER;
         charInfoId = CharInfo::ID_CHAOS_CONTROL_CANCEL_ON;
         break;
-    case 6:
+    case KIND_CHAOS_CONTROL_CANCEL_OFF:
         flags = 0x40100;
         group = CULLING_GROUP_TRIGGER;
         charInfoId = CharInfo::ID_CHAOS_CONTROL_CANCEL_OFF;
         break;
-    case 7:
+    case KIND_CHAOS_CONTROL_STOP:
         flags = 0x40100;
         group = CULLING_GROUP_TRIGGER;
         charInfoId = CharInfo::ID_CHAOS_CONTROL_STOP;
         break;
-    case 8:
+    case KIND_FLY_END:
         flags = 0x40100;
         group = CULLING_GROUP_TRIGGER;
         charInfoId = CharInfo::ID_FLY_END;
         break;
-    case 9:
+    case KIND_LAUNCH_CONTINUE:
         flags = 0x40100;
         group = CULLING_GROUP_TRIGGER;
         charInfoId = CharInfo::ID_LAUNCH_CONTINUE;
         break;
-    case 10:
+    case KIND_NO_INPUT:
         flags = 0x40100;
         group = CULLING_GROUP_TRIGGER;
         charInfoId = CharInfo::ID_NO_INPUT;
@@ -163,16 +164,16 @@ void SetCollision::CreateCollision() {
     }
 
     switch (m_params.form) {
-    case 0:
+    case FORM_SPHERE:
         probe = CharaColliManagerSingleton::Instance()->CreateSphere(m_charInfo, 1.0f, flags, group,
                                                                      0, g_zeroVector);
         break;
-    case 1:
+    case FORM_BOX:
         probe = CharaColliManagerSingleton::Instance()->CreateBox(m_charInfo, halfExtents, flags,
                                                                   group, 0, g_zeroVector,
                                                                   g_zeroRotation, ROTATE_ORDER_XYZ);
         break;
-    case 2:
+    case FORM_CYLINDER:
         probe = CharaColliManagerSingleton::Instance()->CreateCylinder(
             m_charInfo, 1.0f, 1.0f, flags, group, 0, g_zeroVector, g_zeroRotation,
             ROTATE_ORDER_XYZ);
@@ -186,19 +187,19 @@ void SetCollision::CreateCollision() {
     m_charCollision = CreateGadgetCharCollision(probe);
 
     switch (m_params.kind) {
-    case 1:
+    case KIND_NOT_AVAILABLE:
         m_charCollision->m_collisionCallback = GadgetColliDetectCallback(
             boost::bind(&SetCollision::OnCollisionNotAvailable, this, _1));
         break;
-    case 2:
+    case KIND_START:
         m_charCollision->m_collisionCallback =
             GadgetColliDetectCallback(boost::bind(&SetCollision::OnCollisionStart, this, _1));
         break;
-    case 11:
+    case KIND_GOAL:
         m_charCollision->m_collisionCallback =
             GadgetColliDetectCallback(boost::bind(&SetCollision::OnCollisionGoal, this, _1));
         break;
-    case 12:
+    case KIND_OFF:
         m_charCollision->m_collisionCallback =
             GadgetColliDetectCallback(boost::bind(&SetCollision::OnCollisionOff, this, _1));
         break;
@@ -219,23 +220,23 @@ void SetCollision::CopyFromOwner(SetAdapter *owner) {
 void SetCollision::OnCollisionNotAvailable(ColliDetectArgs &args) {}
 
 void SetCollision::OnCollisionStart(ColliDetectArgs &args) {
-    if (m_state == 2 && IsTouchedByPlayerOrNpc(args.m_hits)) {
+    if (m_state == STATE_ACTIVE && IsTouchedByPlayerOrNpc(args.m_hits)) {
         SwitchManager::Instance()->SetState(m_params.id, 1);
-        m_state = 3;
+        m_state = STATE_FINISHED;
     }
 }
 
 void SetCollision::OnCollisionGoal(ColliDetectArgs &args) {
-    if (m_state == 2 && IsTouchedByPlayerOrNpc(args.m_hits)) {
+    if (m_state == STATE_ACTIVE && IsTouchedByPlayerOrNpc(args.m_hits)) {
         StageActionManager::Instance()->ChangeEntry(StageAction::Goal, false);
-        m_state = 3;
+        m_state = STATE_FINISHED;
     }
 }
 
 void SetCollision::OnCollisionOff(ColliDetectArgs &args) {
-    if (m_state == 2 && IsTouchedByPlayerOrNpc(args.m_hits)) {
+    if (m_state == STATE_ACTIVE && IsTouchedByPlayerOrNpc(args.m_hits)) {
         SwitchManager::Instance()->SetState(m_params.id, 0);
-        m_state = 3;
+        m_state = STATE_FINISHED;
     }
 }
 

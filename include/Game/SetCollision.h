@@ -9,48 +9,76 @@
 
 namespace SetCollision {
 
+/* The values of the "kind" parameter, named after the descriptor's labels. */
+enum Kind {
+    KIND_GUARD = 0,
+    KIND_NOT_AVAILABLE = 1,
+    KIND_START = 2,
+    KIND_DAMAGE = 3,
+    KIND_DEAD = 4,
+    KIND_CHAOS_CONTROL_CANCEL_ON = 5,
+    KIND_CHAOS_CONTROL_CANCEL_OFF = 6,
+    KIND_CHAOS_CONTROL_STOP = 7,
+    KIND_FLY_END = 8,
+    KIND_LAUNCH_CONTINUE = 9,
+    KIND_NO_INPUT = 10,
+    KIND_GOAL = 11,
+    KIND_OFF = 12
+};
+
+/* The values of the "form" parameter, named after the descriptor's labels. */
+enum Form { FORM_SPHERE = 0, FORM_BOX = 1, FORM_CYLINDER = 2 };
+
+/* The values of the "appear" parameter, after the descriptor's labels "Disappear", "Appear" and "No
+ * Use". The switch is that of "Id". */
+enum Appear {
+    DISAPPEAR_ON_SWITCH = 0, /* active from the start until the switch is on */
+    APPEAR_ON_SWITCH = 1,    /* active once the switch is on; the probe is disabled until then */
+    APPEAR_NO_USE = 2        /* as APPEAR_ON_SWITCH, but the probe is enabled from the start */
+};
+
 /* The gadget parameters in the order of the descriptor's table (names from the table's strings
  * and value labels). The constructor stores the defaults the gadget starts with. */
 struct SetCollisionParams {
-    SetCollisionParams() : kind(0), form(0), x(1.0f), y(1.0f), z(1.0f), id(0), appear(1) {}
+    SetCollisionParams()
+        : kind(KIND_GUARD), form(FORM_SPHERE), x(1.0f), y(1.0f), z(1.0f), id(0),
+          appear(APPEAR_ON_SWITCH) {}
 
-    /* "kind": 0 "Guard", 1 "Not Available", 2 "Start", 3 "Damage", 4 "Dead", 5
-     * "ChaosControlCancelOn", 6 "ChaosControlCancelOff", 7 "ChaosControlStop", 8 "FlyEnd", 9
-     * "LaunchContinue", 10 "NoInput", 11 "Goal", 12 "Off" */
-    /* 0x00 */ s32 kind;
-    /* 0x04 */ s32 form; /* 0 "Sphere", 1 "Box", 2 "Cylinder" */
+    /* 0x00 */ s32 kind; /* Kind */
+    /* 0x04 */ s32 form; /* Form */
     /* 0x08 */ float x;  /* labelled "Radius" for a sphere or cylinder, "Width" for a box */
     /* 0x0C */ float y;  /* labelled "Height" for a box, empty otherwise */
     /* 0x10 */ float z;  /* labelled "Depth" for a box, "Height" for a cylinder, else empty */
     /* "Id": the com id whose switch UpdateBody reads and the "Start" and "Off" callbacks set */
     /* 0x14 */ s32 id;
-    /* 0x18 */ s32 appear; /* 0 "Disappear", 1 "Appear", 2 "No Use" */
+    /* 0x18 */ s32 appear; /* Appear */
 };
 CHECK_SIZEOF(SetCollisionParams, 0x1C);
 
 /* SetCollision::SetCollision (class name from RTTI; the gadget's descriptor is "SETCOLLISION"): a
  * probe without a model, a sphere, box or cylinder by the parameter "form", sized by "X", "Y" and
  * "Z". The constructor copies the owner's parameter block (SetAdapter::GetParams, only when its
- * size is that of SetCollisionParams) before it creates the probe. "kind" selects the flags and the
- * culling group of the probe (0x40100 and CULLING_GROUP_TRIGGER for kinds 1, 2 and 5-12,
- * CULLING_GROUP_GADGET with 0x102 for 0, 0x104 for 3, 0x120 for 4 and 0 for any other value), the
- * id of the character info (CharInfo::ID_CHAOS_CONTROL_CANCEL_ON to ID_NO_INPUT for kinds 5-10,
- * ID_NONE otherwise) and, for kinds 1, 2, 11 and 12, the collision callback of m_charCollision; the
- * other kinds bind none. For a "form" outside 0-2 no probe is created, and m_charCollision is given
- * an empty probe pointer, which CreateCollision's SetSize call still uses.
+ * size is that of SetCollisionParams) before it creates the probe. "kind" says what the probe does
+ * to those who touch it: it selects the probe's flags and culling group, the id of the character
+ * info and the collision callback (CreateCollision). For a "form" outside 0-2 no probe is created,
+ * and m_charCollision is given an empty probe pointer, which CreateCollision's SetSize call still
+ * uses.
  *
  * Each update first updates m_charCollision, when it is not null, whose callback can move the
- * gadget from state 2 to state 3 before the state is read; then: state 0 becomes state 2 for
- * "appear" 0 and state 1 otherwise; in state 1, once the switch of "Id" is on (SwitchManager), it
- * becomes state 2 and, when m_charCollision is not null, calls the probe's UnkSlot1(-1); in state 2
- * with "appear" 0 it becomes state 3 once that switch is on; in state 3 it calls Gadget::Deactivate
- * and finishes the task. With "appear" 1 the constructor calls the probe's UnkSlot2(-1) when
- * m_charCollision is not null. The "Start", "Goal" and "Off" callbacks act only in state 2 and only
- * when a player or NPC touches the probe, then move the gadget to state 3; the "Not Available"
- * callback does nothing. Behaviour inferred; method names marked "(name inferred)" are not
- * original. */
+ * gadget from STATE_ACTIVE to STATE_FINISHED before the state is read. STATE_WAIT_APPEAR ends once
+ * the switch of "Id" is on (SwitchManager); the gadget then calls the probe's UnkSlot1(-1) when
+ * m_charCollision is not null. With APPEAR_ON_SWITCH the constructor has called the probe's
+ * UnkSlot2(-1). Behaviour inferred; method names marked "(name inferred)" are not original. */
 class SetCollision : public Gadget {
   public:
+    /* The values of m_state (names inferred). */
+    enum State {
+        STATE_START = 0,
+        STATE_WAIT_APPEAR = 1, /* until the switch is on; skipped with DISAPPEAR_ON_SWITCH */
+        STATE_ACTIVE = 2,      /* with DISAPPEAR_ON_SWITCH until the switch is on */
+        STATE_FINISHED = 3     /* the next update deactivates the gadget and finishes the task */
+    };
+
     SetCollision(Task *parent, SetAdapter *owner);
     virtual ~SetCollision();
     virtual void UpdateBody(float dt);
@@ -70,20 +98,20 @@ class SetCollision : public Gadget {
     void CopyFromOwner(SetAdapter *owner);
     /* Creates the probe of the parameter "form" with the flags of "kind", sets the id of the
      * character info, when there is one, to that of "kind" (CharInfo::ID_CHAOS_CONTROL_CANCEL_ON to
-     * ID_NO_INPUT for kinds 5-10, ID_NONE otherwise), wraps the probe in a new GadgetCharCollision,
-     * binds the callback of "kind" for kinds 1, 2, 11 and 12 only and passes "X", -2, "Y" and "Z"
-     * to the probe's SetSize (name inferred). */
+     * ID_NO_INPUT for the kinds of the same names, ID_NONE for the others), wraps the probe in a
+     * new GadgetCharCollision, binds the callback of "kind" when it has one of those below and
+     * passes "X", -2, "Y" and "Z" to the probe's SetSize (name inferred). */
     void CreateCollision();
-    /* The collision callback for kind 1 ("Not Available"); it does nothing (name inferred). */
+    /* The collision callback of KIND_NOT_AVAILABLE; it does nothing (name inferred). */
     void OnCollisionNotAvailable(ColliDetectArgs &args);
-    /* The callback for kind 2 ("Start"): in state 2, when a player or NPC touches the probe, turns
-     * the switch of "Id" on and moves the gadget to state 3 (name inferred). */
+    /* The callback of KIND_START: in STATE_ACTIVE, when a player or NPC touches the probe, turns
+     * the switch of "Id" on and enters STATE_FINISHED (name inferred). */
     void OnCollisionStart(ColliDetectArgs &args);
-    /* The callback for kind 11 ("Goal"): in state 2, when a player or NPC touches the probe,
-     * requests StageAction::Goal and moves the gadget to state 3 (name inferred). */
+    /* The callback of KIND_GOAL: in STATE_ACTIVE, when a player or NPC touches the probe, requests
+     * StageAction::Goal and enters STATE_FINISHED (name inferred). */
     void OnCollisionGoal(ColliDetectArgs &args);
-    /* The callback for kind 12 ("Off"): in state 2, when a player or NPC touches the probe, turns
-     * the switch of "Id" off and moves the gadget to state 3 (name inferred). */
+    /* The callback of KIND_OFF: in STATE_ACTIVE, when a player or NPC touches the probe, turns the
+     * switch of "Id" off and enters STATE_FINISHED (name inferred). */
     void OnCollisionOff(ColliDetectArgs &args);
 
     static const char *s_name;
@@ -91,8 +119,7 @@ class SetCollision : public Gadget {
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetCharCollision> m_charCollision; /* of the probe */
     /* 0x40 */ SetCollisionParams m_params;
-    /* 0 after construction, 1 waiting for "Id", 2 active, 3 finishing (inferred). */
-    /* 0x5C */ s32 m_state;
+    /* 0x5C */ State m_state;
 };
 CHECK_SIZEOF(SetCollision, 0x60);
 

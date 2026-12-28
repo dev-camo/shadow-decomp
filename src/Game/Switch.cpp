@@ -70,7 +70,7 @@ void Switch::UpdateBody(float dt) {
         m_model->Update(dt);
     }
 
-    m_flags.Reset(0);
+    m_flags.Reset(FLAG_SWITCHED);
 }
 
 void Switch::ResetFromOwner(SetAdapter *owner) {
@@ -120,7 +120,7 @@ void Switch::UpdateModelMatrix() {
 }
 
 void Switch::OnTouch(ColliDetectArgs &args) {
-    if (m_flags.Test(0)) {
+    if (m_flags.Test(FLAG_SWITCHED)) {
         return;
     }
 
@@ -152,7 +152,7 @@ void Switch::OnTouch(ColliDetectArgs &args) {
     }
 
     ShowState();
-    m_flags.Set(0);
+    m_flags.Set(FLAG_SWITCHED);
 }
 
 void Switch::OnRelease(ColliDetectArgs &args) {
@@ -173,7 +173,7 @@ void Switch::OnRelease(ColliDetectArgs &args) {
 void Switch::OnDamage(AttackCallbackParam &param) {
     param.m_result = ATTACK_RESULT_BLOCKED;
 
-    if (m_flags.Test(0)) {
+    if (m_flags.Test(FLAG_SWITCHED)) {
         return;
     }
 
@@ -205,7 +205,7 @@ void Switch::OnDamage(AttackCallbackParam &param) {
     }
 
     ShowState();
-    m_flags.Set(0);
+    m_flags.Set(FLAG_SWITCHED);
 }
 
 void Switch::ShowState() {

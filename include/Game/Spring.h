@@ -28,6 +28,11 @@ CHECK_SIZEOF(SpringParams, 0x8);
  * the names of the non-virtual methods are inferred from the code. */
 class Spring : public Gadget {
   public:
+    /* Flag bits (name inferred). */
+    enum Flag {
+        FLAG_ENABLED = 0 /* the spring launches what touches it, until a BindCommand comes */
+    };
+
     Spring(Task *parent, SetAdapter *owner);
     virtual ~Spring();
     virtual void UpdateBody(float dt);
@@ -36,18 +41,18 @@ class Spring : public Gadget {
     /* Creates the gadget under the Gadget root (name inferred). */
     static void Create(SetAdapter *owner);
 
-    /* Reads the position, rotation and parameters from the owner, clears m_flags and sets its
-     * bit 0 (name inferred). */
+    /* Reads the position, rotation and parameters from the owner and sets FLAG_ENABLED alone (name
+     * inferred). */
     void ReadOwner(SetAdapter *owner);
     /* Places the model at the character info's position, turned by its x and z rotations, and
      * m_position and the target object at (0, 10, 0) in that frame (name inferred). */
     void UpdateModelMatrix();
-    /* The command handler of the character info: a BindCommand clears bit 0 of m_flags and of the
+    /* The command handler of the character info: a BindCommand clears FLAG_ENABLED and bit 0 of the
      * target's flag word, a ReleaseCommand sets both (name inferred). */
     void OnCommand(CharCommand &command);
-    /* The model's collision callback: while bit 0 of m_flags is set, launches the players and NPCs
-     * that touch the spring (LaunchChar), and calls the model's RequestMotion with 0 when it
-     * launched one (name inferred). */
+    /* The model's collision callback: while FLAG_ENABLED is set, launches the players and NPCs that
+     * touch the spring (LaunchChar), and calls the model's RequestMotion with 0 when it launched
+     * one (name inferred). */
     void OnCollision(ColliDetectArgs &args);
 
     static const char *s_name;
@@ -58,8 +63,7 @@ class Spring : public Gadget {
     /* 0x48 */ boost::shared_ptr<UnkObject_801695B8> m_handle;
     /* 0x50 */ SpringParams m_params;
     /* 0x58 */ Vector3 m_position; /* (0, 10, 0) in the model's frame */
-    /* Bit 0 is set while the spring launches what it touches (inferred). */
-    /* 0x64 */ BitSet32 m_flags;
+    /* 0x64 */ BitSet32 m_flags;   /* Flag bits */
 };
 CHECK_SIZEOF(Spring, 0x68);
 
