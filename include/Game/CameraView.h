@@ -134,8 +134,8 @@ class CameraView {
     /* 0x00 */ Vector3 m_eye;
     /* 0x0C */ Vector3 m_look;
     /* The names of the next three members are inferred from GetAxes and from ProjectPosition, which
-     * divides the projected x and y by the tangents of half the view angles, as
-     * PJSCamera::CameraModeGeneral's fn_801C21D8 does. */
+     * divides the projected x and y by the tangents of half the view angles.
+     * PJSCamera::GeneralImpl::UpdateLook multiplies by them to get back to angles. */
     /* 0x18 */ float m_roll;
     /* 0x1C */ ViewAngles m_viewAngles;
     /* 0x24 */ Vector3 m_up;
