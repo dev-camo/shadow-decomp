@@ -231,7 +231,7 @@ PierrotBall::PierrotBall(EggPierrot *owner)
     m_rotation.Clear();
 
     m_collision = CharaColliManagerSingleton::Instance()->CreateSphere(
-        m_owner->GetPosition(), GetRadius(), g_unk_805F56D0[0], CULLING_GROUP_BOSS, 0,
+        m_owner->GetPosition(), GetRadius(), g_enemyCollisionFlags[0], CULLING_GROUP_BOSS, 0,
         m_owner->GetCharInfo(), g_zeroVector);
     if (m_collision) {
         boost::weak_ptr<CharaColliAttack> attackRef =

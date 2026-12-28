@@ -729,7 +729,7 @@ void GunSoldierBase::fn_801972A8() {
 }
 
 void GunSoldierBase::fn_80197280() {
-    EnemyStatusCommon::field_0x8.fn_801A9578(g_unk_805F56D0[0]);
+    EnemyStatusCommon::field_0x8.fn_801A9578(g_enemyCollisionFlags[0]);
 }
 
 /* Saves the soldier's condition in the owner for the next placement read (fn_8019B360). */

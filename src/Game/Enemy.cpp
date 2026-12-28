@@ -1,13 +1,11 @@
 /* Enemy (file name inferred from RTTI class name Enemy and companion Enemy*Func base tables): enemy
- * resource-table patcher, enemy-type name lookup, sound helpers, movement/steering helpers, and
+ * collision data, kind names, sound helpers, movement and steering, and
  * default Enemy*Func base instances/implementations. Definitions are in reverse address order
  * (deferred inlining emits functions last-defined first).
  *
  * Preconditions:
- * - fn_8019A890: ResourceManager::Instance() must return a valid resource manager; when
- * ResourceManager::GetData returns non-null, the buffer must be a 16-byte-record array terminated
- * by a record with word 0x4 == 0.
- * - fn_8019A8F4: index must be in [0, 15] (s_enemyNames is indexed unchecked).
+ * - GetEnemyCollisionData requires a live ResourceManager and a collision file index.
+ * - GetEnemyKindName indexes the name table without checking the kind.
  * - One-shot sounds use AudioManager. PlayLoopSound registers loops with AudioLoopManager.
  *   Positional sounds require m_charInfo. Positional loops keep a pointer to its position.
  * - The movement and search methods require the character info and the components they
@@ -32,17 +30,10 @@
 #include "Game/Random.h"
 #include "Game/Geometry.h"
 #include "Game/NearZero.h"
-#include "layout_check.h"
+#include "Game/UnkRangeDesc_80037668.h"
 
-struct UnkEnemyResourceEntry_8019A890 {
-    /* 0x0 */ u32 field_0x0;
-    /* 0x4 */ u32 field_0x4;
-    /* 0x8 */ u32 field_0x8;
-    /* 0xC */ u32 field_0xC;
-};
-CHECK_SIZEOF(UnkEnemyResourceEntry_8019A890, 0x10);
-
-const u32 g_unk_805F56D0[2] = {0x202, 0};
+static const u32 DEFAULT_COLLISION_FLAGS = 0x202;
+const u32 g_enemyCollisionFlags[2] = {DEFAULT_COLLISION_FLAGS, 0};
 
 static const char *s_enemyNames[16] = {
     "GUN_SOLDIER",  "GUN_BEETLE",   "GUN_BIGFOOT",       "GUN_ROBOT", "BK_GIANT", "BK_SOLDIER",
@@ -241,21 +232,19 @@ AudioLoopHandle Enemy::PlayLoopSound(u16 id, bool positional) {
     return PlayLoop(id, this);
 }
 
-extern "C" const char *fn_8019A8F4(int index) {
-    return s_enemyNames[index];
+const char *GetEnemyKindName(UnkEnemyKind kind) {
+    return s_enemyNames[kind];
 }
 
-extern "C" void *fn_8019A890(int key, int index) {
-    UnkEnemyResourceEntry_8019A890 *entries = static_cast<UnkEnemyResourceEntry_8019A890 *>(
-        ResourceManager::Instance()->GetData(key, index));
-    if (entries != 0) {
-        UnkEnemyResourceEntry_8019A890 *entry = entries;
-        while (entry->field_0x4 != 0) {
-            entry->field_0x8 = 0x202;
-            ++entry;
+const UnkRangeDesc_80037668 *GetEnemyCollisionData(int key, int index) {
+    UnkRangeDesc_80037668 *ranges =
+        static_cast<UnkRangeDesc_80037668 *>(ResourceManager::Instance()->GetData(key, index));
+    if (ranges != 0) {
+        for (UnkRangeDesc_80037668 *range = ranges; range->shape.data != 0; ++range) {
+            range->field_0x8 = DEFAULT_COLLISION_FLAGS;
         }
     }
-    return entries;
+    return ranges;
 }
 
 EnemyParaFunc lbl_805EF6E8;

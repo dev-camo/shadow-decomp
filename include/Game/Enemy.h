@@ -20,6 +20,7 @@ class EnemyDispFunc;
 class EnemyMoveFunc;
 class EnemyCtrlFunc;
 class EnemySetFunc;
+struct UnkRangeDesc_80037668;
 
 /* Original RTTI names. These nonpolymorphic bases each hold the corresponding
  * borrowed interface pointer; Enemy's own vptr follows the six bases. */
@@ -302,21 +303,20 @@ class Enemy : public EnemyParamObjBase,
 };
 CHECK_SIZEOF(Enemy, 0x100);
 
-/* Original address-named accessors.
- * Pointer/reference and const qualifiers are inferred at this declaration boundary. */
-extern "C" {
-/* Returns the matrix that SetRotationMatrix builds from rotation and order (USA 0x8018F870,
- * behaviour from its body). */
-Matrix34 fn_8018F870(const Angle3 *rotation, RotateOrder order);
-/* Defined in Game/Enemy.cpp: {0x202, 0}. EggPierrot's ball passes the first word to its probe
- * (CreateSphere) as the flags (meaning unknown). */
-extern const u32 g_unk_805F56D0[2];
-/* Returns the resource that ResourceManager::GetData gives for key and index, or null, after
- * storing 0x202 in the word at 0x8 of each of its 0x10-byte entries up to the one whose word at 0x4
- * is 0 (behaviour from its body). EggLastMech and BkChaos's chibis pass it to CharaColliManager as
- * the collision data. */
-void *fn_8019A890(int key, int index);
-}
+/* Returns the matrix that SetRotationMatrix builds from rotation and order (USA 0x8018F870).
+ * The pointer and const qualifier are inferred. */
+extern "C" Matrix34 fn_8018F870(const Angle3 *rotation, RotateOrder order);
+
+/* GunSoldier and EggPierrot's ball use the first word as collision flags. The second is zero
+ * in all three GameCube releases and has no known reader. The name and array size are inferred. */
+extern const u32 g_enemyCollisionFlags[2];
+
+/* The name that Enemy gives its CharInfo for this kind (function name inferred). */
+const char *GetEnemyKindName(UnkEnemyKind kind);
+
+/* Sets the flags in the shared .CCL data up to the first null shape pointer. Returns the
+ * range list or null if the resource is missing (function name and return type inferred). */
+const UnkRangeDesc_80037668 *GetEnemyCollisionData(int key, int index);
 
 /* The default components Enemy's constructor points each interface at until the derived class
  * installs its own (defined in Game/Enemy.cpp). */
@@ -326,7 +326,5 @@ extern EnemyDispFunc lbl_80580F78;
 extern EnemyMoveFunc lbl_805EF6F0;
 extern EnemyCtrlFunc lbl_80580F88;
 extern EnemySetFunc lbl_805EF6F4;
-
-extern "C" const char *fn_8019A8F4(int index);
 
 #endif

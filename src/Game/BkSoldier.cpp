@@ -160,7 +160,7 @@ inline Enemy::Enemy(UnkEnemyKind kind)
       m_creationFrame(g_gameState.clock.stageFrameCount), field_0x9C(0.0f, 0.0f, 0.0f) {
     m_registrationId = EnemyManager::Instance()->Register(this);
     m_charInfo = CreateEnemyCharInfo(m_charInfoId);
-    m_charInfo->SetName(fn_8019A8F4(kind));
+    m_charInfo->SetName(GetEnemyKindName(kind));
     m_weakCharInfo = m_charInfo;
     m_homePosition.Clear();
     m_homeRotation.Clear();

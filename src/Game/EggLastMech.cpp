@@ -343,18 +343,13 @@ void EggLastMech::InitModel() {
     }
 }
 
-/* First looks up the resource of RESOURCE_BOSS and index 0x11 (fn_8019A890, USA (GUPE8P)
- * 0x802FBE08). That call comes before the model wrapper is tested, so it runs, and stores 0x202 in
- * the resource's entries when it finds the resource, even when there is no model wrapper. Only when
- * there is both a model wrapper and a resource does it build the probe (CreateGeneralBone) from the
- * resource and the model wrapper's motion control, set the probe's byte at 0x2C and, when the
- * probe's attack object still exists, install OnHitBefore and OnHitAfter (SetAttack) and OnDamage
- * (SetDamageCallback) as its callbacks. */
+/* Set the flags in EGGLASTBOSS.CCL even if the model is missing. Only the probe needs
+ * the model's motion control. */
 void EggLastMech::InitCollision() {
-    void *collision = fn_8019A890(RESOURCE_BOSS, 0x11);
-    if (m_model && collision != 0) {
+    const UnkRangeDesc_80037668 *ranges = GetEnemyCollisionData(RESOURCE_BOSS, 0x11);
+    if (m_model && ranges != 0) {
         m_probe = CharaColliManagerSingleton::Instance()->CreateGeneralBone(
-            GetWeakSelf(), collision, m_model->GetPlayWork(), CULLING_GROUP_ENEMY, 0);
+            GetWeakSelf(), ranges, m_model->GetPlayWork(), CULLING_GROUP_ENEMY, 0);
         m_probe->SetField0x2C(1);
 
         boost::weak_ptr<CharaColliAttack> attackWeak =

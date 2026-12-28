@@ -105,9 +105,10 @@ BkChibiChaos::BkChibiChaos(BkChaos *owner) : m_owner(owner), m_flags(0) {
         m_model->SetModelPose(m_charInfo->m_position, m_charInfo->m_rotation);
         m_model->UpdateModel();
     }
-    void *collision = fn_8019A890(RESOURCE_BK_CHAOS, 0xD);
-    if (m_model && m_charInfo && collision != 0) {
-        m_colli = CharaColliManagerSingleton::Instance()->Create(m_charInfo, collision,
+    /* BKCHIBICHAOS.CCL */
+    const UnkRangeDesc_80037668 *ranges = GetEnemyCollisionData(RESOURCE_BK_CHAOS, 0xD);
+    if (m_model && m_charInfo && ranges != 0) {
+        m_colli = CharaColliManagerSingleton::Instance()->Create(m_charInfo, ranges,
                                                                  CULLING_GROUP_ENEMY, 0);
         m_colli->SetField0x2C(1);
 
