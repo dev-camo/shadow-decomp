@@ -17,13 +17,15 @@ struct SetSeLoopParams {
     /* "SEID": the sound that the gadget plays. The table allows values up to 0xFFFFF, but
      * AudioManager::Play receives only the low 16 bits. */
     /* 0x00 */ u32 seId;
-    /* "TYPE": 0 "Type:FlatDamping" (the volume falls off with the distance from the range's
-     * centre), 1 "Type:PanCtrl" (the sound plays at the gadget's position). */
+    /* "TYPE": SetSeLoop::Type values (TYPE_FLAT_DAMPING = "Type:FlatDamping", where the volume
+     * falls off with distance from the sphere centre or the box or cylinder middle plane;
+     * TYPE_PAN_CTRL = "Type:PanCtrl", where the sound plays at the gadget's position). */
     /* 0x04 */ s32 type;
-    /* "RangeType": 0 "Range:Sphare", 1 "Range:Box", 2 "Range:Cylinder". ReadOwner replaces 2 with
-     * 3, the value of a cylinder in the probe code (the CharaColliBase range factory takes 0 to 4
-     * for a sphere, box, capsule, cylinder and plane, and the SET_SE_ONE_SHOT gadget lists the
-     * labels in that order). */
+    /* "RangeType": SetSeLoop::RangeType values (RANGE_SPHERE = "Range:Sphare", RANGE_BOX =
+     * "Range:Box", RANGE_PARAM_CYLINDER = "Range:Cylinder"). ReadOwner replaces
+     * RANGE_PARAM_CYLINDER with RANGE_CYLINDER, the value of a cylinder in the probe code (the
+     * CharaColliBase range factory takes 0 to 4 for a sphere, box, capsule, cylinder and plane,
+     * and the SET_SE_ONESHOT gadget lists the labels in that order). */
     /* 0x08 */ s32 rangeType;
     /* "ColliParam0" to "ColliParam2": the radius of a sphere or cylinder, the half lengths of a
      * box along x, y and z, and the half length of a cylinder (in "ColliParam2"); the value labels
@@ -52,6 +54,20 @@ CHECK_SIZEOF(SetSeLoopParams, 0x1C);
  * names marked "(name inferred)" are not original. */
 class SetSeLoop : public Gadget {
   public:
+    /* Parameter "TYPE" values (names from s_typeLabels: "Type:FlatDamping", "Type:PanCtrl"). */
+    enum Type { TYPE_FLAT_DAMPING = 0, TYPE_PAN_CTRL = 1, TYPE_COUNT = 2 };
+
+    /* Parameter and normalized "RangeType" values (names from s_rangeTypeLabels: "Range:Sphare",
+     * "Range:Box", "Range:Cylinder"). Parameter value 2 (RANGE_PARAM_CYLINDER) is remapped by
+     * ReadOwner to 3 (RANGE_CYLINDER), matching the cylinder index of the CharaColliBase range
+     * factory. */
+    enum RangeType {
+        RANGE_SPHERE = 0,
+        RANGE_BOX = 1,
+        RANGE_PARAM_CYLINDER = 2,
+        RANGE_CYLINDER = 3
+    };
+
     SetSeLoop(Task *parent, SetAdapter *owner);
     virtual ~SetSeLoop();
     virtual void UpdateBody(float dt);
@@ -64,21 +80,22 @@ class SetSeLoop : public Gadget {
     static void Create(SetAdapter *owner);
 
     /* Copies the owner's position and rotation into the character info and its parameter block
-     * into m_params (only when the sizes match, see SetSeLoopParams), replaces "RangeType" 2 with 3
-     * and, for "Type:FlatDamping" with a box or cylinder, sets m_segment to the range's z axis from
-     * -"ColliParam2" to "ColliParam2" in the gadget's placement; otherwise clears both ends of
-     * m_segment (name inferred). Requires a character info and an owner with a record; on the copy
-     * path the record's 0x1C parameter bytes must be readable. */
+     * into m_params (only when the sizes match, see SetSeLoopParams), replaces
+     * RANGE_PARAM_CYLINDER with RANGE_CYLINDER and, for TYPE_FLAT_DAMPING with a box or cylinder,
+     * sets m_segment to the range's z axis from -"ColliParam2" to "ColliParam2" in the gadget's
+     * placement; otherwise clears both ends of m_segment (name inferred). Requires a character info
+     * and an owner with a record; on the copy path the record's 0x1C parameter bytes must be
+     * readable. */
     void ReadOwner(SetAdapter *owner);
     /* Releases the probe and creates the one of "RangeType" (flags 0x50100), or none for another
      * value (name inferred). Requires a character info. UpdateBody and ResetFromOwner use the
      * probe without checking for one either. */
     void CreateCollision();
-    /* Calls the probe's DrawDebug and, for "Type:FlatDamping", draws the range scaled by
+    /* Calls the probe's DrawDebug and, for TYPE_FLAT_DAMPING, draws the range scaled by
      * "DampingRate" (the sphere's radius, the box's z half length or the cylinder's half length) in
      * a translucent magenta (name inferred). This is the nominal shape only; the degenerate cases
      * in the class comment are not drawn differently. The probe is not checked: CreateCollision
-     * leaves it empty for a "RangeType" other than 0, 1 and 3. */
+     * leaves it empty for a "RangeType" other than RANGE_SPHERE, RANGE_BOX and RANGE_CYLINDER. */
     void DrawRange();
 
     static const char *s_name;

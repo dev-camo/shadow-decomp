@@ -49,13 +49,13 @@ void SetSeLoop::UpdateBody(float dt) {
                 CharaColliManagerSingleton::Instance()->GetOwner(iterator.node->GetTarget()).lock();
 
             if (charInfo.get() != 0 && charInfo->IsPlayer()) {
-                if (m_params.type == 0) {
+                if (m_params.type == TYPE_FLAT_DAMPING) {
                     /* The distance fraction: 0 at the centre of a sphere or on the middle
                      * plane of a box or cylinder, 1 at the radius or at either end of the axis
                      * and beyond (see the class comment for the degenerate cases). */
                     float distance;
 
-                    if (m_params.rangeType == 0) {
+                    if (m_params.rangeType == RANGE_SPHERE) {
                         float length = (charInfo->m_position - m_charInfo->m_position).Length();
 
                         distance =
@@ -115,11 +115,11 @@ void SetSeLoop::ReadOwner(SetAdapter *owner) {
     owner->GetRotation(&m_charInfo->m_rotation);
     owner->GetParams(&m_params, sizeof(m_params));
 
-    if (m_params.rangeType == 2) {
-        m_params.rangeType = 3;
+    if (m_params.rangeType == RANGE_PARAM_CYLINDER) {
+        m_params.rangeType = RANGE_CYLINDER;
     }
 
-    if (m_params.type == 0 && m_params.rangeType != 0) {
+    if (m_params.type == TYPE_FLAT_DAMPING && m_params.rangeType != RANGE_SPHERE) {
         /* Named: with -m_params.colliParam2 and m_params.colliParam2 written in the two
          * constructors, the three floats get other registers than in the original. */
         float halfLength = m_params.colliParam2;
@@ -144,11 +144,11 @@ void SetSeLoop::CreateCollision() {
     m_probe.reset();
 
     switch (m_params.rangeType) {
-    case 0:
+    case RANGE_SPHERE:
         m_probe = CharaColliManagerSingleton::Instance()->CreateSphere(
             m_charInfo, m_params.colliParam0, 0x50100, CULLING_GROUP_SOUND, 0, g_zeroVector);
         break;
-    case 1: {
+    case RANGE_BOX: {
         Vector3 halfExtents(m_params.colliParam0, m_params.colliParam1, m_params.colliParam2);
 
         m_probe = CharaColliManagerSingleton::Instance()->CreateBox(
@@ -156,7 +156,7 @@ void SetSeLoop::CreateCollision() {
             ROTATE_ORDER_XYZ);
         break;
     }
-    case 3:
+    case RANGE_CYLINDER:
         m_probe = CharaColliManagerSingleton::Instance()->CreateCylinder(
             m_charInfo, m_params.colliParam2, m_params.colliParam0, 0x50100, CULLING_GROUP_SOUND, 0,
             g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ);
@@ -170,16 +170,16 @@ void SetSeLoop::CreateCollision() {
 void SetSeLoop::DrawRange() {
     m_probe->DrawDebug();
 
-    if (m_params.type == 0) {
+    if (m_params.type == TYPE_FLAT_DAMPING) {
         ColorARGB color = g_colorMagenta;
 
         color.alpha = 0x80;
         switch (m_params.rangeType) {
-        case 0:
+        case RANGE_SPHERE:
             DrawDebugSphere(m_charInfo->m_position, color,
                             m_params.colliParam0 * m_params.dampingRate);
             break;
-        case 1: {
+        case RANGE_BOX: {
             Vector3 halfSize(m_params.colliParam0, m_params.colliParam1,
                              m_params.colliParam2 * m_params.dampingRate);
 
@@ -187,7 +187,7 @@ void SetSeLoop::DrawRange() {
                          ROTATE_ORDER_ZXY);
             break;
         }
-        case 3:
+        case RANGE_CYLINDER:
             DrawDebugCylinder(m_charInfo->m_position, m_charInfo->m_rotation, color,
                               ROTATE_ORDER_ZXY, m_params.colliParam2 * m_params.dampingRate,
                               m_params.colliParam0);
@@ -198,20 +198,21 @@ void SetSeLoop::DrawRange() {
 
 /* The value labels of "TYPE", "RangeType", "ColliParam0" to "ColliParam2" (by range type) and
  * "DampingRate" (by type). */
-static const char *s_typeLabels[2] = {"Type:FlatDamping", "Type:PanCtrl"};
+static const char *s_typeLabels[SetSeLoop::TYPE_COUNT] = {"Type:FlatDamping", "Type:PanCtrl"};
 static const char *s_rangeTypeLabels[3] = {"Range:Sphare", "Range:Box", "Range:Cylinder"};
 static const char *s_colliParam0Labels[3] = {"Radius", "HalfLengthX", "Radius"};
 static const char *s_colliParam1Labels[3] = {"Not Used", "HalfLengthY", "Not Used"};
 static const char *s_colliParam2Labels[3] = {"Not Used", "HalfLengthZ", "HalfLength"};
-static const char *s_dampingRateLabels[2] = {"FlatDampingRate(0-1)", "Not Used"};
+static const char *s_dampingRateLabels[SetSeLoop::TYPE_COUNT] = {"FlatDampingRate(0-1)",
+                                                                 "Not Used"};
 
 /* The label callback of every entry of the descriptor's table (name inferred): "SEID" for the first
  * entry, the value's label for "TYPE" and "RangeType", and for the other entries the label for the
  * last "TYPE" or "RangeType" value that it labelled. The values index the label arrays unchecked:
- * only the table's limits (1 and 2) keep them in range. */
+ * only the table's limits (TYPE_PAN_CTRL and RANGE_PARAM_CYLINDER) keep them in range. */
 static const char *GetParamLabel(GadgetParamCursor *cursor) {
-    static s32 s_type = 0;
-    static s32 s_rangeType = 0;
+    static s32 s_type = SetSeLoop::TYPE_FLAT_DAMPING;
+    static s32 s_rangeType = SetSeLoop::RANGE_SPHERE;
 
     if (cursor->m_index == 0) {
         return "SEID";
@@ -236,8 +237,10 @@ static const char *GetParamLabel(GadgetParamCursor *cursor) {
 
 static GadgetParamInfo s_paramInfo[] = {
     {PARAM_HEX, "SEID", 0, 0, 0xFFFFF, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
-    {PARAM_SINT32, "TYPE", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
-    {PARAM_SINT32, "RangeType", 0, 0, 2, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
+    {PARAM_SINT32, "TYPE", SetSeLoop::TYPE_FLAT_DAMPING, SetSeLoop::TYPE_FLAT_DAMPING,
+     SetSeLoop::TYPE_PAN_CTRL, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
+    {PARAM_SINT32, "RangeType", SetSeLoop::RANGE_SPHERE, SetSeLoop::RANGE_SPHERE,
+     SetSeLoop::RANGE_PARAM_CYLINDER, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
     {PARAM_SINGLE, "ColliParam0", 0, 0, 0, 100.0f, 0.0f, 65536.0f, GetParamLabel, 0},
     {PARAM_SINGLE, "ColliParam1", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetParamLabel, 0},
     {PARAM_SINGLE, "ColliParam2", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetParamLabel, 0},

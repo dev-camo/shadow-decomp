@@ -16,10 +16,12 @@ struct SetSeOneShotParams {
     /* "SEID": the sound that the gadget plays. The table allows values up to 0xFFFFF, but
      * AudioManager::Play receives only the low 16 bits. */
     /* 0x00 */ u32 seId;
-    /* "TYPE": 0 "Type:OnlyOnce", 1 "Type:CallAgain". */
+    /* "TYPE": SetSeOneShot::Type values (TYPE_ONLY_ONCE = "Type:OnlyOnce", TYPE_CALL_AGAIN =
+     * "Type:CallAgain"). */
     /* 0x04 */ s32 type;
-    /* "RangeType": 0 "Range:Sphare", 1 "Range:Box", 2 "Range:Capsule", 3 "Range:Cylinder", the
-     * order of the CharaColliBase range factory's values. */
+    /* "RangeType": SetSeOneShot::RangeType values (RANGE_SPHERE = "Range:Sphare", RANGE_BOX =
+     * "Range:Box", RANGE_CAPSULE = "Range:Capsule", RANGE_CYLINDER = "Range:Cylinder"), the order
+     * of the CharaColliBase range factory's values. */
     /* 0x08 */ s32 rangeType;
     /* "ColliParam0" to "ColliParam2": the radius of a sphere, capsule or cylinder, the half lengths
      * of a box along x, y and z, and the half length of a capsule or cylinder (in "ColliParam2");
@@ -50,6 +52,19 @@ CHECK_SIZEOF(SetSeOneShotParams, 0x18);
  *   not original. */
 class SetSeOneShot : public Gadget {
   public:
+    /* Parameter "TYPE" values (names from s_typeLabels: "Type:OnlyOnce", "Type:CallAgain"). */
+    enum Type { TYPE_ONLY_ONCE = 0, TYPE_CALL_AGAIN = 1, TYPE_COUNT = 2 };
+
+    /* Parameter "RangeType" values (names from s_rangeTypeLabels: "Range:Sphare", "Range:Box",
+     * "Range:Capsule", "Range:Cylinder"). */
+    enum RangeType {
+        RANGE_SPHERE = 0,
+        RANGE_BOX = 1,
+        RANGE_CAPSULE = 2,
+        RANGE_CYLINDER = 3,
+        RANGE_COUNT = 4
+    };
+
     SetSeOneShot(Task *parent, SetAdapter *owner);
     virtual ~SetSeOneShot();
     virtual void UpdateBody(float dt);
