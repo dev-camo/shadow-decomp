@@ -2,7 +2,6 @@
  * the contents; it stands between PlayerBehaviorWallJump.cpp and PlayerCharaColliMove.cpp in the
  * alphabetical link order). */
 #include "Game/PlayerCalc.h"
-#include "Game/CameraModeUser.h"
 #include "Game/GroundRecord.h"
 #include "Game/MetersToUnits.h"
 #include "Game/MinMax.h"

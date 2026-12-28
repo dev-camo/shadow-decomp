@@ -3,7 +3,8 @@
  * placeholder after its first function. Definitions are in reverse address order (deferred
  * inlining emits functions last-defined first). */
 #include "Game/AngleConversion.h"
-#include "Game/CameraModeUser.h"
+#include "Game/CameraUtility.h"
+#include "Game/CameraView.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/UnkScreen_80272E94.h"
 #include "Game/UnkSingleton_8000DCC0.h"

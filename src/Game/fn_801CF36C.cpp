@@ -3,6 +3,7 @@
  * before main (USA 0x801CF424) and the UnkModeHolder_801CF3C0 wrapper (USA 0x801CF36C, 0x801CF3C0)
  * that creates and releases camera mode 10. */
 #include "Game/fn_801CF36C.h"
+#include "Game/CameraMode.h"
 #include "Game/ExternalCameraRequest.h"
 
 const int g_unk805F5D18 = 10;

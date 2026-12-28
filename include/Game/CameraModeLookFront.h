@@ -1,7 +1,6 @@
 #ifndef GAME_CAMERAMODELOOKFRONT_H
 #define GAME_CAMERAMODELOOKFRONT_H
 
-#include "Game/CameraModeUser.h"
 #include "Game/PJSCameraMode.h"
 #include "Game/Player.h"
 #include "Game/Geometry.h"

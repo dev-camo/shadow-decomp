@@ -1,7 +1,6 @@
 #ifndef GAME_CAMERAMODETESTPLAYERNOROT_H
 #define GAME_CAMERAMODETESTPLAYERNOROT_H
 
-#include "Game/CameraModeUser.h"
 #include "Game/PJSCameraMode.h"
 #include "Game/Geometry.h"
 #include "layout_check.h"

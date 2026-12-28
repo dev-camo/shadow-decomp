@@ -5,6 +5,7 @@
 
 #include "Game/ExternalCameraRequest.h"
 
+#include "Game/CameraMode.h"
 #include "Game/UnkTaskGroup_801D0A78.h"
 #include "Game/SetCameraDataManager.h"
 #include "Game/StageCameraManager.h"

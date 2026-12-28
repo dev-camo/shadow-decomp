@@ -7,6 +7,8 @@
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
 
+struct UnkCameraMotion_80012510;
+
 namespace Boss {
 namespace Camera {
 class Lamborghini;

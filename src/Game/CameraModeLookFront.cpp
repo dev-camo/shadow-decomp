@@ -3,7 +3,6 @@
  * order (deferred inlining emits functions last-defined first). */
 #include "Game/CameraModeLookFront.h"
 #include "Game/AngleConversion.h"
-#include "Game/CameraModeUser.h"
 #include "Game/CharInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/MissionClearCollision.h"

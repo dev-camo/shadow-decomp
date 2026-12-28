@@ -2,7 +2,7 @@
  * 0x801FA710-0x801FAAA4. File name inferred from the class. Definitions are in reverse address
  * order (deferred inlining emits functions last-defined first). */
 #include "Game/CameraModeFixLookChar.h"
-#include "Game/CameraModeUser.h"
+#include "Game/CameraRequest.h"
 #include "Game/CharInfo.h"
 #include "Game/PJSCameraCollision.h"
 #include "Game/PJSCameraMode.h"

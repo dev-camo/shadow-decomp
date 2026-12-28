@@ -6,7 +6,7 @@
  * (0x80011D68-0x80011E38) and the two readers' (0x80011E38-0x80012190), then those that the
  * readers use, the key search's for the other keys (0x80012190-0x800122A0). The compiler puts the
  * instances of the template that is defined last first in each group. */
-#include "Game/CameraModeUser.h"
+#include "Game/KeyFrameMotion.h"
 #include "Game/UnkCameraResource_80011CE8.h"
 #include <cmath>
 

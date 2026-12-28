@@ -5,9 +5,9 @@
  * first). */
 #include "Game/GiHPGaugeEnemy.h"
 #include "Game/CSD/csdmProject.h"
+#include "Game/CameraUtility.h"
 #include "Game/GameState.h"
 #include "Game/Render.h"
-#include "Game/UnkManager_80009548.h"
 #include "Game/TCsdSystem.h"
 #include "Game/UnkScreen_80272E94.h"
 #include "Game/UnkSingleton_8000DCC0.h"

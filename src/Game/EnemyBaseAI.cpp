@@ -4,6 +4,7 @@
 #include "Game/EnemyBaseAI.h"
 #include "Game/AdjustAngle.h"
 #include "Game/AngleConversion.h"
+#include "Game/CameraUtility.h"
 #include "Game/CharCommand.h"
 #include "Game/CharInfo.h"
 #include "Game/Enemy.h"

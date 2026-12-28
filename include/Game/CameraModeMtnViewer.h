@@ -1,7 +1,7 @@
 #ifndef GAME_CAMERAMODEMTNVIEWER_H
 #define GAME_CAMERAMODEMTNVIEWER_H
 
-#include "Game/CameraModeUser.h"
+#include "Game/CameraMode.h"
 #include "layout_check.h"
 
 namespace SonicteamUSA {

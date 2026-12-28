@@ -1,7 +1,7 @@
 #ifndef GAME_CAMERAMODESTOP_H
 #define GAME_CAMERAMODESTOP_H
 
-#include "Game/CameraModeUser.h"
+#include "Game/CameraMode.h"
 
 namespace SonicteamUSA {
 namespace System {

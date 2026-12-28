@@ -5,6 +5,7 @@
 #include "Game/GiMissionTarget.h"
 /* ToRwV3d.h comes first: its zero templates start the original .rodata, before the axes of
  * FrameRotationAxes.h (USA (GUPE8P) 0x804FDD78 and 0x804FDD94). */
+#include "Game/CameraUtility.h"
 #include "Game/ToRwV3d.h"
 #include "Game/FrameRotationAxes.h"
 #include "Game/Render.h"

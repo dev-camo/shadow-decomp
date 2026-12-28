@@ -2,6 +2,8 @@
  * meets its character for the first time. File name inferred from the class. Definitions are in
  * reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/PlayerBehaviorFirstMeet.h"
+#include "Game/CameraMotion.h"
+#include "Game/KeyFrameMotion.h"
 #include "Game/Npc.h"
 #include "Game/NpcNameDisplay.h"
 #include "Game/Player.h"

@@ -3,7 +3,6 @@
  * address order (deferred inlining emits functions last-defined first). */
 #include "Game/CameraModeTestPlayerNoRot.h"
 #include "Game/AngleConversion.h"
-#include "Game/CameraModeUser.h"
 #include "Game/CharInfo.h"
 #include "Game/PJSCameraMode.h"
 #include "Game/PlayerManage.h"

@@ -2,7 +2,6 @@
  * 0x801C0AE0-0x801C0C9C. File name inferred from the class. Definitions are in reverse address
  * order (deferred inlining emits functions last-defined first). */
 #include "Game/CameraModeFixEye.h"
-#include "Game/CameraModeUser.h"
 #include "Game/PJSCameraMode.h"
 #include "Game/PJSCameraTargetInfo.h"
 #include "Game/UnkManager_80009548.h"

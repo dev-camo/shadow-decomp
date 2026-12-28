@@ -1,6 +1,7 @@
 #include "Game/CameraAdjust.h"
 #include "Game/CameraFactory.h"
-#include "Game/CameraModeUser.h"
+#include "Game/CameraMode.h"
+#include "Game/CameraRequest.h"
 #include "Game/PJSCameraTargetInfo.h"
 #include "Game/CameraShake.h"
 #include "Game/NearZero.h"

@@ -4,6 +4,8 @@
  * Addresses in comments are USA (GUPE8P) ones. */
 #include "Game/StageCameraManager.h"
 #include "Game/AngleConversion.h"
+#include "Game/CameraMode.h"
+#include "Game/CameraRequest.h"
 #include "Game/CharInfo.h"
 #include "Game/UnkTaskGroup_801D0A78.h"
 #include "Game/PJSCameraTargetInfo.h"

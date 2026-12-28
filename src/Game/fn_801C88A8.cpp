@@ -2,6 +2,7 @@
  * PJSCamera::ExternalCameraRequest's constructor and destructor (file name unknown). Definitions
  * are in reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/fn_801C88A8.h"
+#include "Game/CameraMode.h"
 #include "Game/PJSCameraTargetInfo.h"
 #include "Game/Player.h"
 #include "Game/PlayerBase.h"

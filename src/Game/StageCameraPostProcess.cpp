@@ -1,6 +1,6 @@
 #include "Game/StageCameraPostProcess.h"
 
-#include "Game/CameraModeUser.h"
+#include "Game/CameraRequest.h"
 #include "Game/MetersToUnits.h"
 #include "Game/PlayerCommands.h"
 #include "Game/StageCameraManager.h"

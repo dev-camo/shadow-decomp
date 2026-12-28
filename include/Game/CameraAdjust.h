@@ -1,13 +1,14 @@
 #ifndef GAME_CAMERAADJUST_H
 #define GAME_CAMERAADJUST_H
 
-#include "Game/CameraModeUser.h"
-#include "Game/ExternalCameraRequest.h"
+#include "Game/CameraAdjustParam.h"
+#include "Game/CameraView.h"
 #include "layout_check.h"
 
 namespace SonicteamUSA {
 namespace System {
 namespace Camera {
+class CameraMode;
 
 /* SonicteamUSA::System::Camera::CameraAdjust (class name from RTTI): the base class of the
  * PJSCamera camera adjusters, whose type infos list it as their base at offset 0. Its constructor

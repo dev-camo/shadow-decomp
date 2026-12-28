@@ -2,8 +2,6 @@
 #define GAME_ADJUSTLINERLOCAL_H
 
 #include "Game/CameraAdjust.h"
-#include "Game/CameraModeUser.h"
-#include "Game/ExternalCameraRequest.h"
 #include "Game/Geometry.h"
 #include "layout_check.h"
 

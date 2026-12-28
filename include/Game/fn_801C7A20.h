@@ -1,9 +1,16 @@
 #ifndef GAME_FN_801C7A20_H
 #define GAME_FN_801C7A20_H
 
-#include "Game/CameraModeUser.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/Geometry.h"
+
+namespace SonicteamUSA {
+namespace System {
+namespace Camera {
+class CameraMode;
+} // namespace Camera
+} // namespace System
+} // namespace SonicteamUSA
 
 extern "C" {
 /* Two collision helpers of the camera code that follows the PJSCamera collision processes (USA
