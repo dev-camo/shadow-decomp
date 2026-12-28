@@ -66,7 +66,7 @@ using SonicteamUSA::System::Collision::CollisionResultList;
 
 EggMecaCtrlUnit_GetStatus::EggMecaCtrlUnit_GetStatus(EggMecaVarParam *param)
     : BossCtrlUnit(param), EggMecaCtrlUnit(param) {
-    m_phase = 0;
+    m_phase = PHASE_PRE_MODE;
 
     boost::weak_ptr<CharInfo> player = PlayerManager::Instance()->GetPlayer(g_player1Id);
     boost::shared_ptr<CharInfo> playerInfo = player.lock();
@@ -121,7 +121,7 @@ bool EggMecaCtrlUnit_GetStatus::Update(float arg) {
  * attack objects are not checked for null, and the variables must have at least the probes used. */
 EggMecaCtrlUnit_AttackCallback::EggMecaCtrlUnit_AttackCallback(EggMecaVarParam *param)
     : BossCtrlUnit(param), EggMecaCtrlUnit(param) {
-    m_phase = 0;
+    m_phase = PHASE_PRE_MODE;
 
     UnkPtrList_80028B30<CharaColliBase>::Iterator it;
     boost::weak_ptr<CharaColliAttack> attackWeak;
@@ -204,7 +204,7 @@ void EggMecaCtrlUnit_AttackCallback::OnHitBefore(AttackCallbackParam &param) {
 
 EggMecaCtrlUnit_Move::EggMecaCtrlUnit_Move(EggMecaVarParam *param)
     : BossCtrlUnit(param), EggMecaCtrlUnit(param) {
-    m_phase = 2;
+    m_phase = PHASE_POST_MODE;
 }
 
 EggMecaCtrlUnit_Move::~EggMecaCtrlUnit_Move() {}
@@ -359,7 +359,7 @@ void EggMecaCtrlUnit_CheckMotionAttribute::OnMotionEvent(u16 id, void *payload) 
 
 EggMecaCtrlUnit_DispCanopy::EggMecaCtrlUnit_DispCanopy(EggMecaVarParam *param, int resourceIndex)
     : BossCtrlUnit(param), EggMecaCtrlUnit(param) {
-    m_phase = 3;
+    m_phase = PHASE_AFTER_CTRL;
     //! @bug The original leaves m_clump and m_frame unset; when the resource is missing it tests
     //! the unset m_clump here and Update tests both.
 #ifndef SHADOW_MATCHING
@@ -405,7 +405,7 @@ bool EggMecaCtrlUnit_DispCanopy::Update(float arg) {
 
 EggMecaCtrlUnit_DispEggman::EggMecaCtrlUnit_DispEggman(EggMecaVarParam *param, int resourceIndex)
     : BossCtrlUnit(param), EggMecaCtrlUnit(param) {
-    m_phase = 3;
+    m_phase = PHASE_AFTER_CTRL;
     //! @bug The original leaves m_clump and m_frame unset; when the resource is missing it tests
     //! the unset m_clump here and Update tests both.
 #ifndef SHADOW_MATCHING
@@ -451,7 +451,7 @@ bool EggMecaCtrlUnit_DispEggman::Update(float arg) {
 
 EggMecaCtrlUnit_DispEye::EggMecaCtrlUnit_DispEye(EggMecaVarParam *param)
     : BossCtrlUnit(param), EggMecaCtrlUnit(param) {
-    m_phase = 2;
+    m_phase = PHASE_POST_MODE;
     if (m_eggMecaParam->m_motion != 0) {
         m_callback = boost::function1<void, _stMtnCallbackParam &>(
             boost::bind(&EggMecaCtrlUnit_DispEye::OnMotionNode, this, _1));
@@ -495,7 +495,7 @@ void EggMecaCtrlUnit_DispEye::OnMotionNode(_stMtnCallbackParam &param) {
 
 EggMecaCtrlUnit_IronBall::EggMecaCtrlUnit_IronBall(EggMecaVarParam *param)
     : BossCtrlUnit(param), EggMecaCtrlUnit(param), m_started(0) {
-    m_phase = 3;
+    m_phase = PHASE_AFTER_CTRL;
     m_auraMaterialParam = 0;
     m_materialParam = 0;
     //! @bug The original leaves m_clump and m_frame unset; when the resource is missing it tests
@@ -849,7 +849,7 @@ bool EggMecaCtrlUnit_IronBall::CalcThrowVelocity(const Vector3 *start, const Vec
 EggMecaCtrlUnit_Laser::EggMecaCtrlUnit_Laser(EggMecaVarParam *param, int index)
     : BossCtrlUnit(param), EggMecaCtrlUnit(param), m_pitch(0.0f), m_yaw(0.0f), m_roll(0.0f),
       m_started(0), m_index(index) {
-    m_phase = 3;
+    m_phase = PHASE_AFTER_CTRL;
     m_eggMecaParam->m_laserStates[m_index] = STATE_OFF;
     m_eggMecaParam->m_requestedLaserStates[m_index] = STATE_NONE;
     //! @bug The original leaves m_end, m_length and m_width unset. When the charge starts,
@@ -1097,7 +1097,7 @@ EggMecaCtrlUnit_Bomb::EggMecaCtrlUnit_Bomb(EggMecaVarParam *param, Vector3 cente
                                            float angularSpeed)
     : BossCtrlUnit(param), EggMecaCtrlUnit(param), m_center(center), m_angle(angle),
       m_angularSpeed(angularSpeed) {
-    m_phase = 3;
+    m_phase = PHASE_AFTER_CTRL;
     m_distance = m_eggMecaParam->m_params.bombStartDistance;
     UpdatePosition();
     m_effect = Effect::PJS::EffectManagerPJS::Instance()->Create(
@@ -1225,7 +1225,7 @@ void EggMecaCtrlUnit_Bomb::IntegrateDistance(float &position, float &velocity,
 
 EggMecaCtrlUnit_RollUpper::EggMecaCtrlUnit_RollUpper(EggMecaVarParam *param)
     : BossCtrlUnit(param), EggMecaCtrlUnit(param) {
-    m_phase = 2;
+    m_phase = PHASE_POST_MODE;
     m_angle = 0.0f;
     m_angularVelocity = 0.0f;
     if (m_eggMecaParam->m_motion != 0) {
@@ -1324,7 +1324,7 @@ float EggMecaCtrlUnit_RollUpper::StepAngle(float target, float current, float st
 
 EggMecaCtrlUnit_ShockWave::EggMecaCtrlUnit_ShockWave(EggMecaVarParam *param, int effectIndex)
     : BossCtrlUnit(param), EggMecaCtrlUnit(param), m_time(0.0f), m_effectIndex(effectIndex) {
-    m_phase = 2;
+    m_phase = PHASE_POST_MODE;
 
     Vector3 position;
     boost::shared_ptr<EffectElement> effect(Effect::PJS::EffectManagerPJS::Instance()->Create(
@@ -1398,7 +1398,7 @@ void EggMecaCtrlUnit_ShockWave::OnHitBefore(AttackCallbackParam &param) {}
 EggMecaCtrlUnit_DispAura::EggMecaCtrlUnit_DispAura(EggMecaVarParam *param)
     : BossCtrlUnit(param), EggMecaCtrlUnit(param), m_clump(0), m_motionBinding(0),
       m_materialParam(0) {
-    m_phase = 3;
+    m_phase = PHASE_AFTER_CTRL;
     RpClump *source =
         static_cast<RpClump *>(ResourceManager::Instance()->GetData(RESOURCE_BOSS, 7));
     UnkRegistry_8010A458::Instance()->Register("Aura", source);
@@ -1474,7 +1474,7 @@ bool EggMecaCtrlUnit_DispGuideCircle::Update(float arg) {
 
 EggMecaCtrlUnit_AdjustCircleArea::EggMecaCtrlUnit_AdjustCircleArea(EggMecaVarParam *param)
     : BossCtrlUnit(param), EggMecaCtrlUnit(param) {
-    m_phase = 2;
+    m_phase = PHASE_POST_MODE;
 }
 
 EggMecaCtrlUnit_AdjustCircleArea::~EggMecaCtrlUnit_AdjustCircleArea() {}

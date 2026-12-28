@@ -67,7 +67,7 @@ void fn_80242F0C(Matrix34 *matrix, const Vector3 &target, float maxAngle) {
 
 BlackBullCtrlUnit_GetStatus::BlackBullCtrlUnit_GetStatus(BlackBullVarParam *param)
     : BossCtrlUnit(param), BlackBullCtrlUnit(param) {
-    m_phase = 0;
+    m_phase = PHASE_PRE_MODE;
     //! @bug BlackBullVarParam leaves m_targetPosition and m_previousTargetPosition unset. The only
     //! player-dependent stores are this constructor's copy of the player position into
     //! m_previousTargetPosition and Update's copy into m_targetPosition (while m_targetLocked is
@@ -131,7 +131,7 @@ bool BlackBullCtrlUnit_GetStatus::Update(float arg) {
 BlackBullCtrlUnit_AttackCallback::BlackBullCtrlUnit_AttackCallback(BlackBullVarParam *param,
                                                                    int index)
     : BossCtrlUnit(param), BlackBullCtrlUnit(param) {
-    m_phase = 0;
+    m_phase = PHASE_PRE_MODE;
 
     UnkPtrList_80028B30<CharaColliBase>::Iterator it;
     int i;
@@ -242,7 +242,7 @@ void BlackBullCtrlUnit_AttackCallbackOther::OnDamage(AttackCallbackParam &param)
 
 BlackBullCtrlUnit_Move::BlackBullCtrlUnit_Move(BlackBullVarParam *param)
     : BossCtrlUnit(param), BlackBullCtrlUnit(param) {
-    m_phase = 2;
+    m_phase = PHASE_POST_MODE;
 }
 
 BlackBullCtrlUnit_Move::~BlackBullCtrlUnit_Move() {}
@@ -289,7 +289,7 @@ bool BlackBullCtrlUnit_Move::Update(float arg) {
 BlackBullCtrlUnit_KnockOff::BlackBullCtrlUnit_KnockOff(BlackBullVarParam *param,
                                                        const Vector3 *velocity)
     : BossCtrlUnit(param), BlackBullCtrlUnit(param) {
-    m_phase = 2;
+    m_phase = PHASE_POST_MODE;
     m_velocity = *velocity;
     if (m_blackBullParam->m_params.knockOffDeflectAngle > 0.0f) {
         Vector3 direction(*velocity);
@@ -351,7 +351,7 @@ bool BlackBullCtrlUnit_KnockOff::Update(float arg) {
 
 BlackBullCtrlUnit_AdjustEye::BlackBullCtrlUnit_AdjustEye(BlackBullVarParam *param)
     : BossCtrlUnit(param), BlackBullCtrlUnit(param) {
-    m_phase = 2;
+    m_phase = PHASE_POST_MODE;
     m_callback = GetMotionCallback();
     stMtnSetNodeCallback(m_blackBullParam->m_motion, 0x1394, DispatchMotionCallback, &m_callback);
     m_weight = 0.0f;
@@ -387,7 +387,7 @@ void BlackBullCtrlUnit_AdjustEye::OnMotionCallback(_stMtnCallbackParam &param) {
 
 BlackBullCtrlUnit_AdjustNeck::BlackBullCtrlUnit_AdjustNeck(BlackBullVarParam *param)
     : BossCtrlUnit(param), BlackBullCtrlUnit(param) {
-    m_phase = 2;
+    m_phase = PHASE_POST_MODE;
     m_callback = GetMotionCallback();
     stMtnSetNodeCallback(m_blackBullParam->m_motion, 0x1392, DispatchMotionCallback, &m_callback);
     m_weight = 0.0f;
@@ -439,7 +439,7 @@ BlackBullCtrlUnit_FireBall::BlackBullCtrlUnit_FireBall(BlackBullVarParam *param,
                                                        const Vector3 *position,
                                                        const Vector3 *velocity, int kind)
     : BossCtrlUnit(param), BlackBullCtrlUnit(param) {
-    m_phase = 2;
+    m_phase = PHASE_POST_MODE;
     m_position = m_start = *position;
     m_velocity = *velocity;
     m_radius = m_blackBullParam->m_params.fireBallRadius;
@@ -548,7 +548,7 @@ BlackBullCtrlUnit_FireExplosion::BlackBullCtrlUnit_FireExplosion(BlackBullVarPar
                                                                  const Vector3 *center,
                                                                  float maxRadius)
     : BossCtrlUnit(param), BlackBullCtrlUnit(param) {
-    m_phase = 2;
+    m_phase = PHASE_POST_MODE;
     m_center = *center;
     m_maxRadius = maxRadius;
     m_radius = -1.0f;
@@ -626,7 +626,7 @@ BlackBullCtrlUnit_WaveRingFire::BlackBullCtrlUnit_WaveRingFire(BlackBullVarParam
                                                                const Vector3 *center,
                                                                int spawnWalls)
     : BossCtrlUnit(param), BlackBullCtrlUnit(param) {
-    m_phase = 2;
+    m_phase = PHASE_POST_MODE;
     m_center = *center;
     m_spawnWalls = spawnWalls;
 
@@ -739,7 +739,7 @@ BlackBullCtrlUnit_WallFire::BlackBullCtrlUnit_WallFire(BlackBullVarParam *param,
                                                        const Vector3 *position,
                                                        const Vector3 *velocity)
     : BossCtrlUnit(param), BlackBullCtrlUnit(param) {
-    m_phase = 2;
+    m_phase = PHASE_POST_MODE;
     m_position = m_start = *position;
     m_velocity = *velocity;
 
@@ -816,7 +816,7 @@ void BlackBullCtrlUnit_WallFire::OnHitBefore(AttackCallbackParam &param) {
 
 BlackBullCtrlUnit_Dizzy::BlackBullCtrlUnit_Dizzy(BlackBullVarParam *param)
     : BossCtrlUnit(param), BlackBullCtrlUnit(param) {
-    m_phase = 2;
+    m_phase = PHASE_POST_MODE;
     m_time = m_blackBullParam->m_params.dizzyDuration;
     m_rate = m_blackBullParam->m_params.dizzyDropHeight / m_time;
 }

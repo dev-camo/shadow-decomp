@@ -52,7 +52,7 @@ using SonicteamUSA::System::Collision::CollisionResultList;
 
 BossModeCtrlUnit::BossModeCtrlUnit(BossVarParam *param) : BossCtrlUnit(param) {
     m_currentUnit = 0;
-    m_phase = 1;
+    m_phase = PHASE_MODE;
 }
 
 BossModeCtrlUnit::~BossModeCtrlUnit() {
@@ -94,7 +94,7 @@ bool BossModeCtrlUnit::Update(float arg) {
 
 /* Starts a one-second red blink of the boss model (fn_80336888) under its render task. */
 BossCtrlUnit_DamageEff::BossCtrlUnit_DamageEff(BossVarParam *param) : BossCtrlUnit(param) {
-    m_phase = 2;
+    m_phase = PHASE_POST_MODE;
     fn_80336888(m_param->m_render, m_param->m_materialParam, 1.0f, 0.0f, 0.0f, 1.0f);
 }
 
@@ -127,7 +127,7 @@ BossCtrlUnit_PlayCameraMotion::BossCtrlUnit_PlayCameraMotion(BossVarParam *param
 }
 
 void BossCtrlUnit_PlayCameraMotion::Init(int motionId, float arg4, float arg5) {
-    m_phase = 3;
+    m_phase = PHASE_AFTER_CTRL;
     //! @bug m_motion is set only when the resource has data, and m_frame only when the motion
     //! exists, but Update and ApplyMotion read them.
     /* Matching workaround: neither constructor stores 0x10 or 0xC before this point, and Init
@@ -196,7 +196,7 @@ void BossCtrlUnit_PlayCameraMotion::OnUpdate(
 
 BossCtrlUnit_FixLookCharCamera::BossCtrlUnit_FixLookCharCamera(BossVarParam *param)
     : BossCtrlUnit(param) {
-    m_phase = 2;
+    m_phase = PHASE_POST_MODE;
     m_behindOffset = 50.0f;
     m_headOffset = 16.0f;
     m_startAdjustSec = 1.0f;
@@ -279,7 +279,7 @@ bool BossCtrlUnit_CheckFirstDamage::Update(float arg) {
 }
 
 BossCtrlUnit_DispGauge::BossCtrlUnit_DispGauge(BossVarParam *param) : BossCtrlUnit(param) {
-    m_phase = 2;
+    m_phase = PHASE_POST_MODE;
     fn_800BE2EC(true);
 }
 
@@ -295,7 +295,7 @@ bool BossCtrlUnit_DispGauge::Update(float arg) {
 }
 
 BossCtrlUnit_CheckEvent::BossCtrlUnit_CheckEvent(BossVarParam *param) : BossCtrlUnit(param) {
-    m_phase = 2;
+    m_phase = PHASE_POST_MODE;
 }
 
 BossCtrlUnit_CheckEvent::~BossCtrlUnit_CheckEvent() {}
@@ -319,7 +319,7 @@ bool BossCtrlUnit_CheckEvent::Update(float arg) {
 
 BossCtrlUnit_CheckMotionAttribute::BossCtrlUnit_CheckMotionAttribute(BossVarParam *param)
     : BossCtrlUnit(param) {
-    m_phase = 3;
+    m_phase = PHASE_AFTER_CTRL;
 }
 
 BossCtrlUnit_CheckMotionAttribute::~BossCtrlUnit_CheckMotionAttribute() {}
@@ -340,7 +340,7 @@ BossCtrlUnit_StageObject::BossCtrlUnit_StageObject(BossVarParam *param, const Ve
                                                    const Vector3 *rotation, float radius, int model,
                                                    int secondModel, const char *animation)
     : BossCtrlUnit(param) {
-    m_phase = 3;
+    m_phase = PHASE_AFTER_CTRL;
     m_radius = radius;
     m_position = *position;
     for (int i = 0; i < 2; i++) {
@@ -516,7 +516,7 @@ bool BossCtrlUnit_StageObject::Update(float arg) {
 }
 
 BossCtrlUnit_Shadow::BossCtrlUnit_Shadow(BossVarParam *param, float size) : BossCtrlUnit(param) {
-    m_phase = 3;
+    m_phase = PHASE_AFTER_CTRL;
     m_size = size;
 }
 
