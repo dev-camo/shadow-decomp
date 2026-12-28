@@ -190,6 +190,10 @@ void SavePoint::UpdateBody(float dt) {
         break;
     }
 
+    /* The save point waits for a player. */
+    case 1:
+        break;
+
     case 2:
         if (m_flags.Test(1)) {
             if (CanSave()) {
@@ -215,9 +219,7 @@ void SavePoint::UpdateBody(float dt) {
         }
         break;
 
-    /* An update has nothing to do while the save point waits for a player (1) or its menu is open
-     * (3). Nothing in this file sets state 4. */
-    case 1:
+    /* The menu is open (3). Nothing in this file sets state 4. */
     case 3:
     case 4:
         break;

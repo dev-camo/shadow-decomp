@@ -162,10 +162,10 @@ bool ControllerImpl::HasShootingWeapon() {
     if (weapon != 0) {
         switch (weapon->GetType()) {
         case Weapon::Type::Gun:
-        case Weapon::Type::Cannon:
         case Weapon::Type::Lockon:
-        case Weapon::Type::Vacuum:
+        case Weapon::Type::Cannon:
         case Weapon::Type::Laser:
+        case Weapon::Type::Vacuum:
             return true;
         }
     }

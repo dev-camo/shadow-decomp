@@ -23,14 +23,8 @@
 class CsdOneShot : public Task {
   public:
     /* m_state values (names inferred from Update, OnDraw, StartLoad and OnLoadComplete). Nothing
-     * stores STATE_UNUSED_0 or STATE_UNUSED_1. */
-    enum State {
-        STATE_UNUSED_0 = 0,
-        STATE_UNUSED_1 = 1,
-        STATE_LOADING = 2,
-        STATE_PLAYING = 3,
-        STATE_LOAD_FAILED = 4
-    };
+     * stores STATE_UNUSED_1. */
+    enum State { STATE_UNUSED_1 = 1, STATE_LOADING = 2, STATE_PLAYING = 3, STATE_LOAD_FAILED = 4 };
 
     /* Constructs the task under parent, creates a draw layer on
      * RenderLevelManager::Instance()->GetLevel(RenderLevel_Sprite) (requires
@@ -117,6 +111,9 @@ CsdOneShot::~CsdOneShot() {}
 
 void CsdOneShot::Update(f32) {
     switch (m_state) {
+    case STATE_UNUSED_1:
+    case STATE_LOADING:
+        break;
     case STATE_PLAYING:
         if (m_stop || !m_csd.field_0x50) {
             Finish();
@@ -124,9 +121,6 @@ void CsdOneShot::Update(f32) {
             m_csd.fn_8003FE2C();
         }
         break;
-    case STATE_UNUSED_0:
-    case STATE_UNUSED_1:
-    case STATE_LOADING:
     case STATE_LOAD_FAILED:
         break;
     }

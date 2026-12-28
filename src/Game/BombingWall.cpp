@@ -54,8 +54,8 @@ void BombingWall::Create(SetAdapter *owner) {
 
 void BombingWall::UpdateBody(float dt) {
     switch (m_state) {
-    case STATE_BREAK_BY_ATTACK:
-    case STATE_BREAK_BY_TRIGGER: {
+    case STATE_BREAK_BY_TRIGGER:
+    case STATE_BREAK_BY_ATTACK: {
         EffectCrash3DRParams effect(m_charInfo, 0);
 
         effect.clump = static_cast<RpClump *>(ResourceManager::Instance()->GetData(

@@ -51,8 +51,8 @@ void GunRobotAI::fn_8019D4D8() {
             m_stateMachine.ChangeState(EnemyAIState_EnemyWalkerAI_WaitAction_Moving::Instance());
         }
         break;
-    case 1:
     case 2:
+    case 1:
     case 3:
         m_stateMachine.ChangeState(EnemyAIState_EnemyWalkerAI_ReturnHome::Instance());
         break;

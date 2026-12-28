@@ -113,6 +113,10 @@ PowerDeviceCage::~PowerDeviceCage() {
 
 void PowerDeviceCage::UpdateBody(float dt) {
     switch (m_state) {
+    /* Entered below; an update has nothing to do in this state. */
+    case 1:
+        break;
+
     case 0:
         if (m_flags.Test(0)) {
             ExitState(m_state);
@@ -135,10 +139,6 @@ void PowerDeviceCage::UpdateBody(float dt) {
 
             m_flags.Reset(0);
         }
-        break;
-
-    /* State 1, entered above, has no work of its own here. */
-    case 1:
         break;
     }
 

@@ -561,6 +561,8 @@ void UserInput::fn_8009FA8C(const CommandPair *cmdX, const CommandPair *cmdA,
 
     if (cmdX->press != 0) {
         switch (cmdX->press->m_type) {
+        case CharCommand::TYPE_CONTROL_VEHICLE:
+            break;
         case PlayerCommand::TYPE_GET_ON_VEHICLE:
             commandX = ActionButtons::COMMAND_X_VEHICLE;
             break;
@@ -574,8 +576,6 @@ void UserInput::fn_8009FA8C(const CommandPair *cmdX, const CommandPair *cmdA,
             break;
         case PlayerCommand::TYPE_SLIDING:
             commandX = ActionButtons::COMMAND_X_SLIDING;
-            break;
-        case CharCommand::TYPE_CONTROL_VEHICLE:
             break;
         }
     }
