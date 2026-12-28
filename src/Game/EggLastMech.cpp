@@ -35,7 +35,7 @@
 #include "Game/EnemyRender.h"
 #include "Game/GameState.h"
 #include "Game/StageStatus.h"
-#include "Game/UnkManager_80109D64.h"
+#include "Game/MessageManager.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/Bullet.h"
 #include "Game/ResourceManager.h"
@@ -600,26 +600,26 @@ bool EggLastMech::IsStopped() {
 
 void EggLastMech::ShowMessage(MessageId id) {
     if (id == MESSAGE_CLEAR) {
-        UnkManager_80109D64::Instance()->fn_801FABE4();
+        MessageManager::Instance()->Clear();
     } else if (id != MESSAGE_NONE) {
         bool paused = false;
-        if (UnkManager_80109D64::Instance()->m_disableCount != 0) {
+        if (MessageManager::Instance()->m_disableCount != 0) {
             paused = true;
-            UnkManager_80109D64::Instance()->Enable();
+            MessageManager::Instance()->Enable();
         }
         switch (g_gameState.currentStage.stage) {
         case Stage::BossEggmanRobbo_0612:
-            UnkManager_80109D64::Instance()->EntryMessage(id + 0x11E, 0, 0, 0);
+            MessageManager::Instance()->EntryMessage(id + 0x11E, 0, 0, 0);
             break;
         case Stage::BossEggmanRobbo_0614:
-            UnkManager_80109D64::Instance()->EntryMessage(id + 0x149, 0, 0, 0);
+            MessageManager::Instance()->EntryMessage(id + 0x149, 0, 0, 0);
             break;
         case Stage::BossEggmanRobbo_0615:
-            UnkManager_80109D64::Instance()->EntryMessage(id + 0x15D, 0, 0, 0);
+            MessageManager::Instance()->EntryMessage(id + 0x15D, 0, 0, 0);
             break;
         }
         if (paused) {
-            UnkManager_80109D64::Instance()->Disable();
+            MessageManager::Instance()->Disable();
         }
     }
 }

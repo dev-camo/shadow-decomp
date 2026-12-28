@@ -11,7 +11,7 @@
 #include "Game/fn_80169BB0.h"
 #include "Game/Geometry.h"
 #include "Game/MotionControl.h"
-#include "Game/UnkManager_80109D64.h"
+#include "Game/MessageManager.h"
 #include "boost/weak_ptr.hpp"
 #include <dolphin/types.h>
 #include "layout_check.h"
@@ -109,7 +109,7 @@ class HeavyDog0410ModeCtrlUnit_START : public HeavyDog0410CtrlUnit {
         m_heavyDog0410Param->AddCtrlUnit(new BossCtrlUnit_PlayCameraMotion(
             m_heavyDog0410Param, 14, &g_zeroVector, &g_zeroRotation, 0.0f, 0.0f));
         m_heavyDog0410Param->field_0x1A = 0;
-        UnkManager_80109D64::Instance()->EntryMessage(223, 0, 0, 0);
+        MessageManager::Instance()->EntryMessage(223, 0, 0, 0);
         CreateCsdOneShot("CsdFiles/BChara_HDog", "bchara", "open");
     }
     virtual ~HeavyDog0410ModeCtrlUnit_START();
@@ -129,7 +129,7 @@ class HeavyDog0410ModeCtrlUnit_BELOW_HALF : public HeavyDog0410CtrlUnit {
         m_heavyDog0410Param->AddCtrlUnit(
             new BossCtrlUnit_PlayCameraMotion(m_heavyDog0410Param, 12, 0.0f, 0.0f));
         m_heavyDog0410Param->field_0x1A = 0;
-        UnkManager_80109D64::Instance()->EntryMessage(225, 0, 0, 0);
+        MessageManager::Instance()->EntryMessage(225, 0, 0, 0);
         fn_8034DF48(12, -2);
     }
     virtual ~HeavyDog0410ModeCtrlUnit_BELOW_HALF();
@@ -153,7 +153,7 @@ class HeavyDog0410ModeCtrlUnit_DESTROY : public HeavyDog0410CtrlUnit {
             m_heavyDog0410Param, 13, &m_heavyDog0410Param->m_charInfo->m_position,
             &m_heavyDog0410Param->m_charInfo->m_rotation, 0.0f, 0.0f));
         m_heavyDog0410Param->field_0x1A = 0;
-        UnkManager_80109D64::Instance()->EntryMessage(226, 0, 0, 0);
+        MessageManager::Instance()->EntryMessage(226, 0, 0, 0);
         m_heavyDog0410Param->AddCtrlUnit(new HeavyDogCtrlUnit_DestroyEffect(m_heavyDog0410Param));
         fn_8034DF48(7, -2);
     }
@@ -187,7 +187,7 @@ class HeavyDog0410ModeCtrlUnit_ATK_BARRIER : public HeavyDog0410CtrlUnit {
         m_heavyDog0410Param->m_moveStopped = 0;
         m_heavyDog0410Param->m_turnStopped = 1;
         m_timer = 0.0f;
-        UnkManager_80109D64::Instance()->EntryMessage(229, 0, 0, 0);
+        MessageManager::Instance()->EntryMessage(229, 0, 0, 0);
         m_heavyDog0410Param->m_energy = m_heavyDog0410Param->m_maxEnergy + 1.0f;
         m_state = 0;
     }

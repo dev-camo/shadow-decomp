@@ -21,7 +21,7 @@
 #include "Game/ResourceManager.h"
 #include "Game/PlayerUtility.h"
 #include "Game/Geometry.h"
-#include "Game/UnkManager_80109D64.h"
+#include "Game/MessageManager.h"
 #include "boost/bind.hpp"
 #include <dolphin/mtx.h>
 
@@ -216,7 +216,7 @@ bool Event::HasPartner() {
 /* Preconditions: m_diablon and m_diablon->m_params must be non-null (EVENT_DEFEAT also requires
  * m_diablon->m_executer). */
 void Event::StartEvent() {
-    UnkManager_80109D64 *manager = UnkManager_80109D64::Instance();
+    MessageManager *manager = MessageManager::Instance();
     switch (m_eventId) {
     case EVENT_INTRO:
         CreateCsdOneShot("CSDFiles/BChara_SandD", "bchara", "open");
@@ -247,7 +247,7 @@ void Event::StartEvent() {
 
 /* Preconditions: m_diablon and m_diablon->m_params must be non-null. */
 void Event::EndEvent() {
-    UnkManager_80109D64 *manager = UnkManager_80109D64::Instance();
+    MessageManager *manager = MessageManager::Instance();
     switch (m_eventId) {
     case EVENT_INTRO:
         /* EVENT_INTRO does nothing here. The case is listed: without it the compiler compares

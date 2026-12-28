@@ -17,7 +17,7 @@
 #include "Game/ResourceManager.h"
 #include "Game/UnkSphere_80035CEC.h"
 #include "Game/Geometry.h"
-#include "Game/UnkManager_80109D64.h"
+#include "Game/MessageManager.h"
 #include "Game/TaskManager.h"
 #include "boost/shared_ptr.hpp"
 
@@ -106,7 +106,7 @@ void EggMeca411::Init() {
         m_varParam.field_0x14 = EggMecaModeCtrlUnit::MODE_START;
     }
 
-    UnkManager_80109D64::Instance()->EntryMessage(199, 0, 0, 0);
+    MessageManager::Instance()->EntryMessage(199, 0, 0, 0);
 }
 
 EggMeca411::~EggMeca411() {}

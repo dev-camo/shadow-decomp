@@ -41,7 +41,7 @@ CHECK_SIZEOF(SetHintRingParams, 0x14);
  * Bits of m_flags, by their set and clear points (meanings inferred). ReadOwner clears all bits,
  * then sets bit 0. Bit 0: in state 1 UpdateBody clears it when the com id is positive and its
  * switch is on (SwitchManager), and sets it otherwise; in state 2 it sets it when
- * UnkManager_80109D64::IsFinished returns true. OnCollision does nothing while bit 0 is clear. Bit
+ * MessageManager::IsFinished returns true. OnCollision does nothing while bit 0 is clear. Bit
  * 1: CreateTarget sets it, then clears it for any "navi" value outside 0 to 6; it selects
  * OnCollision's hit test. Bit 2: in state 1 UpdateBody sets it when bits 0 and 2 are both clear,
  * and clears it when both are set; only when the model pointer is non-null does it first call the
@@ -77,12 +77,12 @@ class SetHintRing : public Gadget {
     /* The model's collision callback (name inferred). Only while bit 0 of the flags is set: the
      * touch of a player, or of an NPC while bit 1 is set, sets bit 3; when bits 5 and 4 are both
      * clear it also sets the message id to 0 and requests the message "Message Id" through
-     * UnkManager_80109D64::EntryMessage with the branch "Brunch", or, when that is negative, with
-     * the type of the selected mission as the branch (MissionManager::m_selected, 0-2; for any
-     * other value no request is made and the message id stays 0). Then, unless the message id is
-     * -1, it calls AudioManager::Play for sound 0xE01B (which returns 0 and does nothing more when
-     * its lookup returns null), sets bit 5 and moves to state 2; this also happens when no request
-     * was made. */
+     * MessageManager::EntryMessage with the branch "Brunch", or, when that is negative, with the
+     * type of the selected mission as the branch (MissionManager::m_selected, 0-2; for any other
+     * value no request is made and the message id stays 0). Then, unless the message id is -1, it
+     * calls AudioManager::Play for sound 0xE01B (which returns 0 and does nothing more when its
+     * lookup returns null), sets bit 5 and moves to state 2; this also happens when no request was
+     * made. */
     void OnCollision(ColliDetectArgs &args);
     /* The draw layer's callback (name inferred): see the class comment. */
     void OnDraw(RednerDrawArgs &args);
@@ -96,11 +96,11 @@ class SetHintRing : public Gadget {
     /* 0x50 */ SetHintRingParams m_params;
     /* 0 after ReadOwner, 1 idle (the flag and model updates run), 2 from a collision that passes
      * the bit 4 and 5 tests; entered also when no message was requested (message id 0). UpdateBody
-     * moves state 2 to 1 when UnkManager_80109D64::IsFinished returns true for the message id;
-     * ReadOwner (also through ResetFromOwner) sets 0 from any state. */
+     * moves state 2 to 1 when MessageManager::IsFinished returns true for the message id; ReadOwner
+     * (also through ResetFromOwner) sets 0 from any state. */
     /* 0x64 */ s32 m_state;
-    /* 0 from ReadOwner and before each request, then UnkManager_80109D64::EntryMessage's result
-     * when one is made. */
+    /* 0 from ReadOwner and before each request, then MessageManager::EntryMessage's result when one
+     * is made. */
     /* 0x68 */ s32 m_messageId;
     /* 0x6C */ BitSet32 m_flags;
     /* 0x70 */ RpClump *m_clump; /* the clump of HINTRING01.DFF */

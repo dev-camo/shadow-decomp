@@ -547,8 +547,7 @@ inline const u16 *TMessageDisp::GetText(int id, int branch, int index, s32 *outD
 }
 
 const MessageEntry *TMessageDisp::DrawMessage(int id, int branch, int index, float x, float y,
-                                              s32 *outVoiceId, u8 idChanged) {
-    (void)idChanged;
+                                              s32 *outVoiceId, int idChanged) {
     if (!g_gameState.showsMessages) {
         return NULL;
     }

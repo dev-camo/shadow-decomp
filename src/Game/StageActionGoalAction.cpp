@@ -18,7 +18,7 @@
 #include "Game/StageActionManager.h"
 #include "Game/CharacterResourceManager.h"
 #include "Game/StageStatus.h"
-#include "Game/UnkManager_80109D64.h"
+#include "Game/MessageManager.h"
 #include "Game/UnkManager_80117578.h"
 #include "Game/EventMovieManager.h"
 #include "Game/TMessageDisp.h"
@@ -77,7 +77,7 @@ GoalAction::~GoalAction() {
     LandManager *landManager = LandManager::Instance();
     landManager->m_loadingStopped = true;
     g_gameState.currentStage.isDeathDisabled = false;
-    UnkManager_80109D64::Instance()->Enable();
+    MessageManager::Instance()->Enable();
     AudioManager::Instance()->StopAll();
 }
 
@@ -106,7 +106,7 @@ void GoalAction::Update() {
                 Effect::PJS::EffectManagerPJS,
                 Sonicteam::System::CreateStatic<Effect::PJS::EffectManagerPJS> >::Instance()
                 ->SetBlurParam(param);
-            UnkManager_80109D64::Instance()->Disable();
+            MessageManager::Instance()->Disable();
             m_state = 1;
             int metCharacter = NpcManager::Instance()->GetMetCharacter(m_missionType);
             int activeCharacter = NpcManager::Instance()->GetActiveCharacter();
@@ -147,8 +147,8 @@ void GoalAction::Update() {
                 }
             }
             ReleaseStageMessageDisp();
-            UnkManager_80109D64 *msgMgr = UnkManager_80109D64::Instance();
-            msgMgr->m_drawEnabled = 0;
+            MessageManager *manager = MessageManager::Instance();
+            manager->m_drawEnabled = false;
             UnkObject_801723E0::Instance()->StartEvent(eventId);
             AudioManager::Instance()->SetMute();
             g_gameState.displayFlags.isShown[0] = 0;
@@ -290,7 +290,7 @@ void GoalAction::Update() {
                 if (StageTriggerEvent::Instance()->StartEvent(EVENT_MOVIE_POST_STAGE)) {
                     m_state = 8;
                     LoadStageMessageDisp(0);
-                    UnkManager_80109D64::Instance()->Disable();
+                    MessageManager::Instance()->Disable();
                 } else {
                     m_state = 10;
                 }

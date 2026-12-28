@@ -9,7 +9,7 @@
 #include "Game/GameState.h"
 #include "Game/MissionManager.h"
 #include "Game/UnkTable_8040E61C.h"
-#include "Game/UnkManager_80109D64.h"
+#include "Game/MessageManager.h"
 #include "Game/TaskManager.h"
 #include <cstdio>
 
@@ -45,20 +45,19 @@ void HintController::UpdateBody(float dt) {
         m_timer -= dt;
         if (m_timer <= 0.0f) {
             if (m_entry->branch >= 0) {
-                UnkManager_80109D64::Instance()->EntryMessage(m_entry->messageId, m_entry->branch,
-                                                              0, 0);
+                MessageManager::Instance()->EntryMessage(m_entry->messageId, m_entry->branch, 0, 0);
             } else {
                 switch (MissionManager::Instance()->m_selected) {
                 case Mission::Type::Normal:
-                    UnkManager_80109D64::Instance()->EntryMessage(m_entry->messageId, 1, 0, 0);
+                    MessageManager::Instance()->EntryMessage(m_entry->messageId, 1, 0, 0);
                     break;
 
                 case Mission::Type::Hero:
-                    UnkManager_80109D64::Instance()->EntryMessage(m_entry->messageId, 2, 0, 0);
+                    MessageManager::Instance()->EntryMessage(m_entry->messageId, 2, 0, 0);
                     break;
 
                 case Mission::Type::Dark:
-                    UnkManager_80109D64::Instance()->EntryMessage(m_entry->messageId, 0, 0, 0);
+                    MessageManager::Instance()->EntryMessage(m_entry->messageId, 0, 0, 0);
                     break;
                 }
             }

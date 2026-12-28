@@ -11,7 +11,7 @@
 #include "Game/AudioManager.h"
 #include "Game/fn_803560C8.h"
 #include "Game/PlayerManager.h"
-#include "Game/UnkManager_80109D64.h"
+#include "Game/MessageManager.h"
 
 namespace StageAction {
 
@@ -20,7 +20,7 @@ TryAgainAction::TryAgainAction() : m_state(0) {
     mgr->m_isLocked = true;
     g_gameState.currentStage.SetStopped(true);
     g_gameState.frameTime.play.scale = 0.0f;
-    UnkManager_80109D64::Instance()->Disable();
+    MessageManager::Instance()->Disable();
     mgr = StageActionManager::Instance();
     mgr->m_endMode = StageBase::EndMode::Exit;
     PlayerManager::Instance()->StopChaosControl();
@@ -28,7 +28,7 @@ TryAgainAction::TryAgainAction() : m_state(0) {
 
 TryAgainAction::~TryAgainAction() {
     g_gameState.frameTime.play.scale = 1.0f;
-    UnkManager_80109D64::Instance()->Enable();
+    MessageManager::Instance()->Enable();
     StageActionManager *mgr = StageActionManager::Instance();
     mgr->m_isLocked = false;
     GiGameOver::Close();

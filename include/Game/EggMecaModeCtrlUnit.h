@@ -27,7 +27,7 @@
 #include "Game/MotionControl.h"
 #include "Game/MotionRange.h"
 #include "Game/PlayerManager.h"
-#include "Game/UnkManager_80109D64.h"
+#include "Game/MessageManager.h"
 #include <cmath>
 #include <dolphin/types.h>
 #include "layout_check.h"
@@ -123,18 +123,18 @@ class EggMecaModeCtrlUnit_WAIT : public EggMecaCtrlUnit {
     }
 
     /* Stage 511 (behaviour from the body). m_messageTimer counts down to zero; at zero, unless the
-     * boss faces m_targetAngle within half of m_params.frontAngle degrees,
-     * UnkManager_80109D64::EntryMessage is asked for entry 0xD8 and m_messageTimer restarts at
-     * m_params.messageInterval. Once m_timer is zero and the boss faces m_targetAngle within half
-     * of m_params.laserAngle degrees, it fires the laser (MODE_ATK_LASER) at half health or more
-     * when IsLaserLineClear reports a clear line, and below half health dashes (MODE_DASH) when
-     * closer than m_params.dashDistance or without a clear line and fires otherwise. Returns
-     * false; WAIT::Update ignores the result (bool return type inferred from the zero in r3). */
+     * boss faces m_targetAngle within half of m_params.frontAngle degrees, it queues message 0xD8
+     * (MessageManager::EntryMessage) and m_messageTimer restarts at m_params.messageInterval. Once
+     * m_timer is zero and the boss faces m_targetAngle within half of m_params.laserAngle degrees,
+     * it fires the laser (MODE_ATK_LASER) at half health or more when IsLaserLineClear reports a
+     * clear line, and below half health dashes (MODE_DASH) when closer than m_params.dashDistance
+     * or without a clear line and fires otherwise. Returns false; WAIT::Update ignores the result
+     * (bool return type inferred from the zero in r3). */
     bool ChooseNextMode511() {
         EggMecaVarParam *param = m_eggMecaParam;
         if (0.0f == param->m_messageTimer) {
             if (!IsTargetInFront()) {
-                UnkManager_80109D64::Instance()->EntryMessage(0xD8, 0, 0, 0);
+                MessageManager::Instance()->EntryMessage(0xD8, 0, 0, 0);
                 m_eggMecaParam->m_messageTimer = m_eggMecaParam->m_params.messageInterval;
             }
         } else {
@@ -515,9 +515,9 @@ class EggMecaModeCtrlUnit_ATK_SHOOT : public EggMecaCtrlUnit {
     virtual ~EggMecaModeCtrlUnit_ATK_SHOOT() {}
 
     /* At the end of MOTION_SHOOT_START starts MOTION_SHOOT, requests IronBall::STATE_THROW, plays
-     * sound 0x7C37 and in stages 310 and 411 asks UnkManager_80109D64::EntryMessage for entry 0xC0
-     * or 0xCC; at the end of MOTION_SHOOT starts MOTION_SHOOT_END and plays sound 0x7C38; at the
-     * end of any other motion requests MODE_WAIT. */
+     * sound 0x7C37 and in stages 310 and 411 queues message 0xC0 or 0xCC
+     * (MessageManager::EntryMessage); at the end of MOTION_SHOOT starts MOTION_SHOOT_END and plays
+     * sound 0x7C38; at the end of any other motion requests MODE_WAIT. */
     virtual bool Update(float arg) {
         u16 current = stMtnGetMotionId(m_eggMecaParam->field_0x3C, 0);
         if (current ==
@@ -535,10 +535,10 @@ class EggMecaModeCtrlUnit_ATK_SHOOT : public EggMecaCtrlUnit {
                 m_eggMecaParam->m_turnStopped = 1;
                 switch (g_gameState.currentStage.stageNumber) {
                 case 310:
-                    UnkManager_80109D64::Instance()->EntryMessage(0xC0, 0, 0, 0);
+                    MessageManager::Instance()->EntryMessage(0xC0, 0, 0, 0);
                     break;
                 case 411:
-                    UnkManager_80109D64::Instance()->EntryMessage(0xCC, 0, 0, 0);
+                    MessageManager::Instance()->EntryMessage(0xCC, 0, 0, 0);
                     break;
                 case 511:
                     break;
@@ -600,7 +600,7 @@ class EggMecaModeCtrlUnit_ATK_BOMB : public EggMecaCtrlUnit {
   public:
     /* Starts MOTION_HAMMER and launches m_params.bombCount bombs around the boss at even angles
      * from its heading, at the speed m_params.bombAngularSpeed below half health and 0 otherwise;
-     * plays sound 0x7C3A and asks UnkManager_80109D64::EntryMessage for entry 0xCB. */
+     * plays sound 0x7C3A and queues message 0xCB (MessageManager::EntryMessage). */
     EggMecaModeCtrlUnit_ATK_BOMB(EggMecaVarParam *param)
         : BossCtrlUnit(param), EggMecaCtrlUnit(param) {
         stMtnPrepareBlendWithTarget(m_eggMecaParam->field_0x3C, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
@@ -628,7 +628,7 @@ class EggMecaModeCtrlUnit_ATK_BOMB : public EggMecaCtrlUnit {
         AudioManager::Instance()->Play(0x7C3A, &m_eggMecaParam->m_charInfo->m_position, 0,
                                        SE_OPTION_POSITION);
         m_eggMecaParam->m_charInfo->m_position.y = 0.0f;
-        UnkManager_80109D64::Instance()->EntryMessage(0xCB, 0, 0, 0);
+        MessageManager::Instance()->EntryMessage(0xCB, 0, 0, 0);
     }
     virtual ~EggMecaModeCtrlUnit_ATK_BOMB() {}
     /* At the end of MOTION_HAMMER, start MOTION_HAMMER_END and play sound 0x7C3B. At the end of
@@ -729,12 +729,12 @@ class EggMecaModeCtrlUnit_ATK_JUMP : public EggMecaCtrlUnit {
         // Case 411 has no break, so stage 411 requests message 0xD7 twice.
         switch (g_gameState.currentStage.stageNumber) {
         case 310:
-            UnkManager_80109D64::Instance()->EntryMessage(0xBF, 0, 0, 0);
+            MessageManager::Instance()->EntryMessage(0xBF, 0, 0, 0);
             break;
         case 411:
-            UnkManager_80109D64::Instance()->EntryMessage(0xD7, 0, 0, 0);
+            MessageManager::Instance()->EntryMessage(0xD7, 0, 0, 0);
         case 511:
-            UnkManager_80109D64::Instance()->EntryMessage(0xD7, 0, 0, 0);
+            MessageManager::Instance()->EntryMessage(0xD7, 0, 0, 0);
             break;
         }
         AudioManager::Instance()->Play(0x7C33, &m_eggMecaParam->m_charInfo->m_position, 0,
@@ -884,13 +884,13 @@ class EggMecaModeCtrlUnit_BELOW_HALF : public EggMecaCtrlUnit {
         m_eggMecaParam->m_attacksCanceled = 1;
         switch (g_gameState.currentStage.stageNumber) {
         case 310:
-            UnkManager_80109D64::Instance()->EntryMessage(0xBD, 0, 0, 0);
+            MessageManager::Instance()->EntryMessage(0xBD, 0, 0, 0);
             break;
         case 411:
-            UnkManager_80109D64::Instance()->EntryMessage(0xC9, 0, 0, 0);
+            MessageManager::Instance()->EntryMessage(0xC9, 0, 0, 0);
             break;
         case 511:
-            UnkManager_80109D64::Instance()->EntryMessage(0xD5, 0, 0, 0);
+            MessageManager::Instance()->EntryMessage(0xD5, 0, 0, 0);
             break;
         }
     }
@@ -949,13 +949,13 @@ class EggMecaModeCtrlUnit_DEATH : public EggMecaCtrlUnit {
         m_eggMecaParam->m_attacksCanceled = 1;
         switch (g_gameState.currentStage.stageNumber) {
         case 310:
-            UnkManager_80109D64::Instance()->EntryMessage(0xBE, 0, 0, 0);
+            MessageManager::Instance()->EntryMessage(0xBE, 0, 0, 0);
             break;
         case 411:
-            UnkManager_80109D64::Instance()->EntryMessage(0xCA, 0, 0, 0);
+            MessageManager::Instance()->EntryMessage(0xCA, 0, 0, 0);
             break;
         case 511:
-            UnkManager_80109D64::Instance()->EntryMessage(0xD6, 0, 0, 0);
+            MessageManager::Instance()->EntryMessage(0xD6, 0, 0, 0);
             break;
         }
         m_effect = Effect::PJS::EffectManagerPJS::Instance()->Create(

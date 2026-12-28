@@ -7,7 +7,7 @@
 #include "Game/Singleton.h"
 #include "Game/TCsdSystem.h"
 #include "Game/TMessageDisp.h"
-#include "Game/UnkManager_80109D64.h"
+#include "Game/MessageManager.h"
 #include "Game/SaveMessageManager.h"
 #include "Game/PalSel.h"
 #include "boost/weak_ptr.hpp"
@@ -27,7 +27,7 @@ AdvMessageManager::AdvMessageManager() {}
 
 void AdvMessageManager::Initialize() {
     Load();
-    UnkManager_80109D64::Instance()->Open(boost::weak_ptr<TMessageDisp>(m_message));
+    MessageManager::Instance()->Open(boost::weak_ptr<TMessageDisp>(m_message));
     m_scale = 0.04f;
 }
 
@@ -46,7 +46,7 @@ int AdvMessageManager::Load() {
 }
 
 int AdvMessageManager::Unload() {
-    UnkManager_80109D64::Instance()->Close();
+    MessageManager::Instance()->Close();
     m_message.reset();
     return 1;
 }

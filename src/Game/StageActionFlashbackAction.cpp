@@ -9,7 +9,7 @@
 #include "Game/StageSequenceManager.h"
 #include "Game/PlayerManager.h"
 #include "Game/StageActionManager.h"
-#include "Game/UnkManager_80109D64.h"
+#include "Game/MessageManager.h"
 #include "Game/AudioManager.h"
 
 namespace StageAction {
@@ -28,20 +28,20 @@ FlashbackAction::FlashbackAction() : m_state(0) {
     AudioManager::Instance()->SetMute();
     BulletManagerSingleton::Instance()->Clear();
     PlayerManager::Instance()->HidePlayers();
-    UnkManager_80109D64 *msg = UnkManager_80109D64::Instance();
-    msg->m_drawEnabled = 1;
-    UnkManager_80109D64::Instance()->Disable();
-    msg = UnkManager_80109D64::Instance();
-    msg->m_useCutsceneLayout = 1;
+    MessageManager *manager = MessageManager::Instance();
+    manager->m_drawEnabled = true;
+    MessageManager::Instance()->Disable();
+    manager = MessageManager::Instance();
+    manager->m_useCutsceneLayout = true;
 }
 
 FlashbackAction::~FlashbackAction() {
     AudioManager::Instance()->ReleaseMute();
     g_gameState.frameTime.play.scale = 1.0f;
     PlayerManager::Instance()->ShowPlayers();
-    UnkManager_80109D64::Instance()->Enable();
-    UnkManager_80109D64 *msg = UnkManager_80109D64::Instance();
-    msg->m_useCutsceneLayout = 0;
+    MessageManager::Instance()->Enable();
+    MessageManager *manager = MessageManager::Instance();
+    manager->m_useCutsceneLayout = false;
 }
 
 void FlashbackAction::Update() {

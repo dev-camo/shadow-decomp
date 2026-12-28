@@ -62,7 +62,7 @@
 #include "Game/UnkManager_80117578.h"
 #include "Game/TTextureChangeManager.h"
 #include "Game/StageActionManager.h"
-#include "Game/UnkManager_80109D64.h"
+#include "Game/MessageManager.h"
 #include "Game/SaveMessageManager.h"
 #include "Game/TMessageDisp.h"
 #include "boost/weak_ptr.hpp"
@@ -224,7 +224,7 @@ bool StageManager::stageInitialize() {
     char stageName[32];
     sprintf(stageName, "stg%04d", g_gameState.currentStage.GetStageNumber());
     m_messageDisp = boost::shared_ptr<TMessageDisp>(new TMessageDisp(stageName, true));
-    UnkManager_80109D64::Instance()->Open(boost::weak_ptr<TMessageDisp>(m_messageDisp));
+    MessageManager::Instance()->Open(boost::weak_ptr<TMessageDisp>(m_messageDisp));
     Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()->SetMessageDisp(
         boost::weak_ptr<TMessageDisp>(m_messageDisp));
 
@@ -283,7 +283,7 @@ bool StageManager::stageFinalize() {
     Singleton<UnkManager_80117578, CreateStatic<UnkManager_80117578> >::Instance()->Close();
     Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()
         ->ClearMessageDisp();
-    UnkManager_80109D64::Instance()->Close();
+    MessageManager::Instance()->Close();
     Singleton<TTextureChangeManager, CreateStatic<TTextureChangeManager> >::Instance()
         ->fn_8004FF84();
     fn_800C0388();
@@ -369,7 +369,7 @@ boost::shared_ptr<TMessageDisp> GetStageMessageDisp() {
 
 boost::shared_ptr<TMessageDisp> LoadStageMessageDisp(const char *name) {
     if (s_currentStage != 0) {
-        UnkManager_80109D64::Instance()->Close();
+        MessageManager::Instance()->Close();
         s_currentStage->m_messageDisp.reset();
         if (name != 0) {
             s_currentStage->m_messageDisp =
@@ -381,7 +381,7 @@ boost::shared_ptr<TMessageDisp> LoadStageMessageDisp(const char *name) {
             s_currentStage->m_messageDisp =
                 boost::shared_ptr<TMessageDisp>(new TMessageDisp(stageName, true));
         }
-        UnkManager_80109D64::Instance()->Open(
+        MessageManager::Instance()->Open(
             boost::weak_ptr<TMessageDisp>(s_currentStage->m_messageDisp));
         Sonicteam::System::Singleton<
             SaveMessageManager, Sonicteam::System::CreateStatic<SaveMessageManager> >::Instance()
@@ -400,7 +400,7 @@ boost::shared_ptr<TMessageDisp> LoadStageMessageDisp(const char *name) {
 void ReleaseStageMessageDisp() {
     StageManager *manager = s_currentStage;
 
-    UnkManager_80109D64::Instance()->Close();
+    MessageManager::Instance()->Close();
     if (manager->m_messageDisp) {
         manager->m_messageDisp.reset();
     }

@@ -9,10 +9,10 @@ namespace Mission {
 
 /* A 0x18-byte record of a mission's message list (struct and member names inferred; the lists are
  * the arrays that GetMessageRecords returns). Message::Show passes messageId to
- * UnkManager_80109D64::EntryMessage. BasicMessageManage allocates a message for each KIND_BASIC
- * record (HandleAndMatchEvent reads neither count nor value: BASIC_COMPLETE is shown when the
- * mission completes and BASIC_FAILED when it fails). CountMessageManage allocates a message for
- * each KIND_COUNT record and TimerMessageManage for each KIND_TIMER record; those two use mode to
+ * MessageManager::EntryMessage. BasicMessageManage allocates a message for each KIND_BASIC record
+ * (HandleAndMatchEvent reads neither count nor value: BASIC_COMPLETE is shown when the mission
+ * completes and BASIC_FAILED when it fails). CountMessageManage allocates a message for each
+ * KIND_COUNT record and TimerMessageManage for each KIND_TIMER record; those two use mode to
  * compute their trigger threshold from count and value. */
 struct MessageRecord {
     /* Values of kind (the member stays int: the PS2 release SLUS-21261 loads it as a word at
@@ -75,8 +75,8 @@ class Message {
   public:
     Message(const MessageRecord *record);
     virtual ~Message();
-    /* Passes m_record->messageId, fn_801FAAC4(missionType), 0 and 0 to
-     * UnkManager_80109D64::EntryMessage (name and void return inferred). */
+    /* Queues the record's message in the branch of missionType (MessageManager::EntryMessage; name
+     * and void return inferred). */
     virtual void Show(Type::Id missionType);
 
     /* 0x04 */ const MessageRecord *m_record;

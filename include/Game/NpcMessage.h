@@ -15,11 +15,11 @@ class Npc;
 /* Hint requests made by player code (CallMessageChangeNpc comes from a North American Xbox release
  * string; the other function names, file name, signatures, parameter names and reference spellings
  * are inferred). Each one makes at most one request: it passes a message id and a branch to a
- * file-local function that calls UnkManager_80109D64::EntryMessage with them and 1 only when the id
- * is not negative. Most ids come from a table with one row for each stage. The npc is what
+ * file-local function that calls MessageManager::EntryMessage with them and 1 only when the id is
+ * not negative. Most ids come from a table with one row for each stage. The npc is what
  * boost::dynamic_pointer_cast to Player::Npc::Npc gives for the locked player, and the branch is
- * fn_801FAAC4 of its GetMissionType unless stated otherwise. None of them checks the result of the
- * cast. */
+ * the one of the npc's mission (GetMessageBranch) unless stated otherwise. None of them checks the
+ * result of the cast. */
 
 /* Requests a message for every third enemy, the first one included (count 1, 4, 7 and so on). The
  * messages of a character stand in sets of three, which are used in turn. For Maria, the second set
@@ -32,7 +32,7 @@ void CallMessageEnemyDeadByPlayer(const boost::shared_ptr<Player::Npc::Npc> &npc
 /* Unless the weak pointer has expired: requests message 441 when RandomFloat's random value is at
  * most chance, otherwise one of the row's four wait-talking ids chosen by RandomInt(4). */
 void CallMessageWaitTalkingNpc(const boost::weak_ptr<Player::PlayerBase> &player, float chance);
-/* As CallMessageWaitTalkingNpc without a player: the branch is fn_801FAAC4(Mission::Type::Normal),
+/* As CallMessageWaitTalkingNpc without a player: the branch is the one of Mission::Type::Normal,
  * and the random index comes from RandomInt(2) instead of RandomInt(4) when
  * g_gameState.currentStage.isBoss is set. */
 void CallMessageWaitTalking(float chance);

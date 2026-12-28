@@ -21,7 +21,7 @@
 #include "Game/SwitchManager.h"
 #include "Game/CharaColliManager.h"
 #include "Game/Geometry.h"
-#include "Game/UnkManager_80109D64.h"
+#include "Game/MessageManager.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
@@ -220,19 +220,18 @@ void SetHintCollision::OnCollision(ColliDetectArgs &args) {
 
     if (hit) {
         if (m_params.brunch >= 0) {
-            UnkManager_80109D64::Instance()->EntryMessage(m_params.messageId, m_params.brunch, 0,
-                                                          0);
+            MessageManager::Instance()->EntryMessage(m_params.messageId, m_params.brunch, 0, 0);
         } else {
             /* The cases are in the order of the original's code. */
             switch (MissionManager::Instance()->m_selected) {
             case Mission::Type::Normal:
-                UnkManager_80109D64::Instance()->EntryMessage(m_params.messageId, 1, 0, 0);
+                MessageManager::Instance()->EntryMessage(m_params.messageId, 1, 0, 0);
                 break;
             case Mission::Type::Hero:
-                UnkManager_80109D64::Instance()->EntryMessage(m_params.messageId, 2, 0, 0);
+                MessageManager::Instance()->EntryMessage(m_params.messageId, 2, 0, 0);
                 break;
             case Mission::Type::Dark:
-                UnkManager_80109D64::Instance()->EntryMessage(m_params.messageId, 0, 0, 0);
+                MessageManager::Instance()->EntryMessage(m_params.messageId, 0, 0, 0);
                 break;
             }
         }

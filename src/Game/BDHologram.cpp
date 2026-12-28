@@ -12,13 +12,12 @@
 #include "Game/GadgetModelInfo.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
-#include "Game/UnkActor_800740E4.h"
 #include "Game/MissionManager.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/AudioManager.h"
 #include "Game/GadgetParticleCtrl.h"
 #include "Game/ResourceRequest.h"
-#include "Game/UnkManager_80109D64.h"
+#include "Game/MessageManager.h"
 #include "Game/TaskManager.h"
 #include "layout_check.h"
 
@@ -126,9 +125,9 @@ void BDHologram::UpdateBody(float dt) {
             }
             m_state = STATE_TRIGGERED;
 
-            int arg2 = fn_801FAAC4(MissionManager::Instance()->m_selected);
-            if (arg2 != -1) {
-                UnkManager_80109D64::Instance()->EntryMessage(m_params.voiceId, arg2, 0, 0);
+            int branch = GetMessageBranch(MissionManager::Instance()->m_selected);
+            if (branch != -1) {
+                MessageManager::Instance()->EntryMessage(m_params.voiceId, branch, 0, 0);
             }
             AudioManager::Instance()->Play(0x7941, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         } else {

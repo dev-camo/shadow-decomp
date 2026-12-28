@@ -16,7 +16,6 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/SetAdapterState.h"
 #include "Game/SharedConstants.h"
-#include "Game/UnkActor_800740E4.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/BitSet.h"
 #include "Game/SetAdapter.h"
@@ -30,7 +29,7 @@
 #include "Game/NearZero.h"
 #include "Game/PlayerManager.h"
 #include "Game/Random.h"
-#include "Game/UnkManager_80109D64.h"
+#include "Game/MessageManager.h"
 #include "Game/TaskManager.h"
 #include "Game/ScoreData.h"
 #include "boost/bind.hpp"
@@ -266,8 +265,8 @@ void Chao::Update(float dt) {
                                 mission->AddCount(1, Mission::Counter::Success);
 
                                 if (!mission->IsCompleted()) {
-                                    UnkManager_80109D64::Instance()->EntryMessage(
-                                        0x3D2, fn_801FAAC4(Mission::Type::Hero), 0, 0);
+                                    MessageManager::Instance()->EntryMessage(
+                                        0x3D2, GetMessageBranch(Mission::Type::Hero), 0, 0);
                                 }
                             }
                         }

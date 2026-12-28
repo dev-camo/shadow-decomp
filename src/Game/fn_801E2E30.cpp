@@ -18,7 +18,7 @@
 #include "Game/LandManager.h"
 #include "Game/fn_803560C8.h"
 #include "Game/KeyboardManager.h"
-#include "Game/UnkManager_80109D64.h"
+#include "Game/MessageManager.h"
 #include "Game/TaskManager.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -475,9 +475,9 @@ void TPauseManager::fn_801E32C4() {
         /* The record is used without a null test (0x801E32FC, USA). */
         const StageInfo *record = StageInfoTable::Instance()->FindRecord(-1);
         if (record->missionMessage > 0) {
-            UnkManager_80109D64::Instance()->fn_801FABE4();
-            UnkManager_80109D64::Instance()->EntryMessage(record->missionMessage,
-                                                          m_status.selections.field_0x0[0], 0, 0);
+            MessageManager::Instance()->Clear();
+            MessageManager::Instance()->EntryMessage(record->missionMessage,
+                                                     m_status.selections.field_0x0[0], 0, 0);
         }
     }
 }
@@ -551,7 +551,7 @@ void TPauseManager::fn_801E2F88() {
 
     m_status.selections.field_0x0[1] = 0;
     m_status.selections.field_0x0[0] = MissionManager::Instance()->m_selected;
-    UnkManager_80109D64::Instance()->fn_801FABE4();
+    MessageManager::Instance()->Clear();
 
     /* Moves the selection off the icon of a mission that the stage does not have. The record is
      * used without a null test, and the selection from MissionManager must be 0 to 2: it indexes

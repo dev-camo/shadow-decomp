@@ -25,7 +25,7 @@
 #include "Game/ResourceRequest.h"
 #include "Game/Geometry.h"
 #include "Game/MissionManager.h"
-#include "Game/UnkManager_80109D64.h"
+#include "Game/MessageManager.h"
 #include "Game/TaskManager.h"
 #include "Game/ScoreData.h"
 #include "boost/bind.hpp"
@@ -176,9 +176,9 @@ void Cream::UpdateBody(float dt) {
                             mission->AddCount(1, Mission::Counter::Success);
 
                             if (mission->IsCompleted()) {
-                                UnkManager_80109D64::Instance()->EntryMessage(0x3D1, 0, 0, 0);
+                                MessageManager::Instance()->EntryMessage(0x3D1, 0, 0, 0);
                             } else {
-                                UnkManager_80109D64::Instance()->EntryMessage(0x3D0, 0, 0, 0);
+                                MessageManager::Instance()->EntryMessage(0x3D0, 0, 0, 0);
                             }
                         }
                     }

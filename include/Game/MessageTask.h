@@ -6,9 +6,9 @@
 
 struct MessageEntry;
 
-/* MessageTask (class name from RTTI, base Task): the task that UnkManager_80109D64::Open creates.
- * Each update takes the first queued record of the manager, decides whether it replaces the record
- * being shown, shows the current record and ends it after its time. */
+/* MessageTask (class name from RTTI, base Task): the task that MessageManager::Open creates. Each
+ * update takes the first message of the queue, decides whether it replaces the one that is shown,
+ * shows the current one and ends it after its time. */
 class MessageTask : public Task {
   public:
     MessageTask(Task *parent);
@@ -17,7 +17,7 @@ class MessageTask : public Task {
 
     /* Names inferred from Update. */
     /* 0x28 */ float m_elapsed;
-    /* 0x2C */ u8 m_idChanged;
+    /* 0x2C */ bool m_idChanged;
     /* Update compares the previous priority before drawing the next message. The display
      * must keep the table alive between calls while this entry is current. */
     /* 0x30 */ const MessageEntry *m_entry;
