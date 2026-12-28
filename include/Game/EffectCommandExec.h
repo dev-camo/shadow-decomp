@@ -146,8 +146,12 @@ struct EffectMatColorData : EffectValueData {
 };
 CHECK_SIZEOF(EffectMatColorData, 0x12);
 
+/* Texture-atlas grid mode for EffectPtnAnimData::mode (names inferred from EffCmdPtnAnimExec,
+ * which maps these to 2, 4, and 8 divisions per axis). */
+enum PatternAnimMode { PTN_ANIM_2X2 = 0, PTN_ANIM_4X4 = 1, PTN_ANIM_8X8 = 2 };
+
 struct EffectPtnAnimData : EffectCommandData {
-    /* 0x04 */ unsigned char mode;
+    /* 0x04 */ unsigned char mode; /* a PatternAnimMode */
     /* 0x05 */ unsigned char loop;
     /* 0x06 */ unsigned char start;
     /* 0x07 */ unsigned char startRange;

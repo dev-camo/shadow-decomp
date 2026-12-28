@@ -179,13 +179,13 @@ EffCmdPtnAnimExec::EffCmdPtnAnimExec(const EffectCommandData *command, unsigned 
       m_elapsed(0.0f) {
     const EffectPtnAnimData *data = static_cast<const EffectPtnAnimData *>(m_command);
     switch (data->mode) {
-    case 0:
+    case PTN_ANIM_2X2:
         m_divisions = 2;
         break;
-    case 1:
+    case PTN_ANIM_4X4:
         m_divisions = 4;
         break;
-    case 2:
+    case PTN_ANIM_8X8:
         m_divisions = 8;
         break;
     default:

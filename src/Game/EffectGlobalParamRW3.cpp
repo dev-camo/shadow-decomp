@@ -28,22 +28,22 @@ EffectGlobalParamRW3::EffectGlobalParamRW3(System::UnkEffectElementData8 *defini
             } else {
                 m_targetGlare.m_enable = false;
             }
-            if ((data->flags & 1) != 0) {
+            if ((data->flags & System::EffectGlareParamData::FLAG_ENABLE_2) != 0) {
                 m_targetGlare.m_enable2 = true;
             } else {
                 m_targetGlare.m_enable2 = false;
             }
-            if ((data->flags & 2) != 0) {
+            if ((data->flags & System::EffectGlareParamData::FLAG_ENABLE_4) != 0) {
                 m_targetGlare.m_enable4 = true;
             } else {
                 m_targetGlare.m_enable4 = false;
             }
-            if ((data->flags & 4) != 0) {
+            if ((data->flags & System::EffectGlareParamData::FLAG_WRITE_BACK_TO_BASE) != 0) {
                 m_targetGlare.m_writeBackToBase = true;
             } else {
                 m_targetGlare.m_writeBackToBase = false;
             }
-            if ((data->flags & 8) != 0) {
+            if ((data->flags & System::EffectGlareParamData::FLAG_GET_RASTER_FROM_BASE) != 0) {
                 m_targetGlare.m_getRasterFromBase = true;
             } else {
                 m_targetGlare.m_getRasterFromBase = false;
@@ -82,7 +82,7 @@ EffectGlobalParamRW3::EffectGlobalParamRW3(System::UnkEffectElementData8 *defini
             } else {
                 m_targetScreenColor.m_enable = false;
             }
-            if ((data->flags & 0x10) != 0) {
+            if ((data->flags & System::EffectScreenColorParamData::FLAG_INVERSE) != 0) {
                 m_targetScreenColor.m_inverse = true;
             } else {
                 m_targetScreenColor.m_inverse = false;
