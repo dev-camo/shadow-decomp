@@ -45,49 +45,46 @@ namespace WarpHole {
 /* Whether a warp with a given com id is under way (names inferred). An enum: an entry of the table
  * below takes four bytes here and one byte in the PS2 release (SLUS-21261), whose clearing
  * functions at 0x364CC0 and 0x364CD0 clear 0x100 bytes. */
-enum UnkWarpState {
+enum WarpState {
     WARP_STATE_IDLE = 0,
     WARP_STATE_BUSY = 1,
 };
 
-/* A table of one entry per com id (placeholder name after its creating function, USA (GUPE8P)
- * 0x80129504; the class has no RTTI). A ManagerTask created with a com id of 0 or more makes that
- * entry busy, and idle when it is destroyed. The methods are named after the functions that
- * implement them. The class is defined here and not in WarpHole.h because its instance pointer is
- * in this file's .sbss (0x805EEE28); SavePoint.cpp is linked before this file and includes
- * WarpHole.h, so with the class in the header the pointer would be in SavePoint.cpp's. */
-class UnkWarpTable_80129504 : public Sonicteam::System::Singleton<UnkWarpTable_80129504> {
+/* A table of one entry per com id (all names inferred; the class has no RTTI). A ManagerTask
+ * created with a com id of 0 or more makes that entry busy, and idle when it is destroyed. The
+ * class is defined here and not in WarpHole.h because its instance pointer is in this file's .sbss
+ * (0x805EEE28); SavePoint.cpp is linked before this file and includes WarpHole.h, so with the class
+ * in the header the pointer would be in SavePoint.cpp's. */
+class WarpStateTable : public Sonicteam::System::Singleton<WarpStateTable> {
   public:
     /* Matching workaround: this empty constructor is inferred. CreateStatic's Create (0x80129504)
      * constructs the object with no code, and without a constructor the compiler expands Create in
      * the accessor. Revisit when a source for the original class is found. */
-    UnkWarpTable_80129504() {}
+    WarpStateTable() {}
     /* Empty; the static instance registers it for destruction at exit. */
-    ~UnkWarpTable_80129504() {}
+    ~WarpStateTable() {}
 
-    /* Both make every entry idle (fn_80129E38 for the descriptor's first hook, fn_80129E10 for the
-     * second). */
-    void fn_80129E10();
-    void fn_80129E38();
+    /* Both make every entry idle. The descriptor's hooks of the same names call them. */
+    void Finalize();
+    void Initialize();
 
     /* Makes every entry idle. Matching workaround: an inferred inline member (name inferred).
-     * fn_80129E10 and fn_80129E38 are short enough to be expanded, but they stay calls in
-     * fn_801294AC and fn_80129594 (0x801294BC and 0x801295A4), which the compiler does only to a
-     * function with a call that could be expanded as well. Revisit if the original class is
-     * found. */
+     * Initialize and Finalize are short enough to be expanded, but they stay calls in the
+     * descriptor's hooks (0x801295A4 and 0x801294BC), which the compiler does only to a function
+     * with a call that could be expanded as well. Revisit if the original class is found. */
     void Clear() {
         memset(m_busy, 0, sizeof(m_busy));
     }
 
-    /* 0x000 */ UnkWarpState m_busy[256];
+    /* 0x000 */ WarpState m_busy[256];
 };
-CHECK_SIZEOF(WarpHole::UnkWarpTable_80129504, 0x400);
+CHECK_SIZEOF(WarpHole::WarpStateTable, 0x400);
 
 /* Walks the owners with the com id of the search's owner and, for the first other owner of kind
  * 0x1F (also the id in this file's descriptor; that both mean the warp hole is inferred), copies
  * that owner's position and the user into the search and sets m_found. Nothing happens when search
  * is null or has no owner (behaviour inferred; the original name is unknown). */
-static void FindPartner(boost::shared_ptr<CharInfo> user, UnkPartnerSearch_8012A028 *search) {
+static void FindPartner(boost::shared_ptr<CharInfo> user, PartnerSearch *search) {
     if (search != 0 && search->m_owner != 0) {
         s32 comId;
 
@@ -136,24 +133,24 @@ void SetWarpHole::UpdateBody(float dt) {
     m_charCollision->Update(dt);
 
     switch (m_state) {
-    case 0:
-        m_state = 3;
+    case STATE_START:
+        m_state = STATE_ACTIVE;
         break;
-    /* Cases 0 and 4 store this state and OnCommand acts in it; an update has nothing to do. */
-    case 3:
+    /* OnCommand acts in this state; an update has nothing to do. */
+    case STATE_ACTIVE:
         break;
-    case 4: {
+    case STATE_WAITING: {
         /* Matching workaround: the original loads the com id before it has the table (USA
          * 0x8012A24C, PS2 0x365038). With m_comId as the subscript it is loaded after the call of
          * Instance, as for the two stores in ManagerTask, and 13 of the 40 instructions differ.
          * Revisit if the original form of the test is found. */
         s32 comId = m_comId;
-        if (UnkWarpTable_80129504::Instance()->m_busy[comId] == WARP_STATE_IDLE) {
-            m_state = 3;
+        if (WarpStateTable::Instance()->m_busy[comId] == WARP_STATE_IDLE) {
+            m_state = STATE_ACTIVE;
         }
         break;
     }
-    case 5:
+    case STATE_FINISHED:
         Deactivate();
         Finish();
         break;
@@ -169,7 +166,7 @@ void SetWarpHole::ReadOwner(SetAdapter *owner) {
     owner->GetPosition(&m_charInfo->m_position);
     owner->GetRotation(&m_charInfo->m_rotation);
     owner->GetComId(&m_comId);
-    m_state = 0;
+    m_state = STATE_START;
     field_0x4C.Clear();
 }
 
@@ -192,10 +189,10 @@ void SetWarpHole::StopEffect() {
 void SetWarpHole::OnCommand(CharCommand &command) {
     switch (command.m_type) {
     case CharCommand::TYPE_USE:
-        if (m_state == 3) {
+        if (m_state == STATE_ACTIVE) {
             if (boost::shared_ptr<CharInfo> user =
                     static_cast<UseCommand &>(command).m_user.lock()) {
-                UnkPartnerSearch_8012A028 search;
+                PartnerSearch search;
 
                 search.m_self = m_charInfo;
                 search.m_owner = m_owner;
@@ -215,11 +212,11 @@ void SetWarpHole::OnCommand(CharCommand &command) {
     }
 }
 
-void UnkWarpTable_80129504::fn_80129E38() {
+void WarpStateTable::Initialize() {
     Clear();
 }
 
-void UnkWarpTable_80129504::fn_80129E10() {
+void WarpStateTable::Finalize() {
     Clear();
 }
 
@@ -232,11 +229,11 @@ ManagerTask::ManagerTask(Task *parent, const Vector3 &position,
     m_position = position;
     m_user = user;
     m_comId = comId;
-    m_state = 0;
+    m_state = STATE_START;
 
     if (m_comId >= 0) {
-        UnkWarpTable_80129504::Instance()->m_busy[m_comId] = WARP_STATE_BUSY;
-        m_warpFlags.Set(0);
+        WarpStateTable::Instance()->m_busy[m_comId] = WARP_STATE_BUSY;
+        m_warpFlags.Set(FLAG_HAS_COM_ID);
     }
 
     user->ReceiveCommand(new ClrVelocityCommand(4));
@@ -245,12 +242,12 @@ ManagerTask::ManagerTask(Task *parent, const Vector3 &position,
     g_gameState.currentStage.SetStopped(true);
 
     TPauseManager::Instance()->Disable();
-    m_warpFlags.Reset(1);
+    m_warpFlags.Reset(FLAG_ARRIVED);
 }
 
 ManagerTask::~ManagerTask() {
-    if (m_warpFlags.Test(0)) {
-        UnkWarpTable_80129504::Instance()->m_busy[m_comId] = WARP_STATE_IDLE;
+    if (m_warpFlags.Test(FLAG_HAS_COM_ID)) {
+        WarpStateTable::Instance()->m_busy[m_comId] = WARP_STATE_IDLE;
     }
 
     if (StageActionManager::Instance()->m_actionId != StageAction::Goal) {
@@ -274,12 +271,12 @@ void ManagerTask::Update(float dt) {
     }
 
     switch (m_state) {
-    case 0:
+    case STATE_START:
         FadeManagerSingleton::Instance()->FadeOut(TRUE, TRUE, 1.0f);
-        m_state = 1;
+        m_state = STATE_FADING_OUT;
         AudioManager::Instance()->Play(0xE014, 0, 0);
         break;
-    case 1:
+    case STATE_FADING_OUT:
         if (FadeManagerSingleton::Instance()->GetState() == FadeManager::STATE_COVERED) {
             boost::shared_ptr<Player::Player> user = m_user.lock();
 
@@ -291,11 +288,11 @@ void ManagerTask::Update(float dt) {
                 }
             }
 
-            m_state = 2;
+            m_state = STATE_WARPED;
             m_counter = 0;
         }
         break;
-    case 2:
+    case STATE_WARPED:
         if (m_counter == 1) {
             TBlockManage *blockManager = TBlockManage::s_instances[0];
 
@@ -304,11 +301,11 @@ void ManagerTask::Update(float dt) {
                 blockManager->m_waitFrames = 2;
             }
 
-            m_state = 3;
+            m_state = STATE_LOADING;
         }
         m_counter++;
         break;
-    case 3: {
+    case STATE_LOADING: {
         boost::shared_ptr<Player::Player> user = m_user.lock();
         TBlockManage *blockManager = TBlockManage::s_instances[0];
 
@@ -319,21 +316,21 @@ void ManagerTask::Update(float dt) {
 
             FadeManagerSingleton::Instance()->FadeIn(TRUE, 0.0f);
             AudioManager::Instance()->Play(0xE015, 0, 0);
-            m_state = 5;
-            m_warpFlags.Set(1);
+            m_state = STATE_ARRIVED;
+            m_warpFlags.Set(FLAG_ARRIVED);
         } else if (user.get() != 0) {
             WarpCharacter(m_user, m_position, user->m_rotation);
         }
         break;
     }
-    case 5:
-        if (!m_warpFlags.Test(0)) {
+    case STATE_ARRIVED:
+        if (!m_warpFlags.Test(FLAG_HAS_COM_ID)) {
             Finish();
         }
         break;
     }
 
-    if (m_warpFlags.Test(1) && m_warpFlags.Test(0) && !m_user.expired()) {
+    if (m_warpFlags.Test(FLAG_ARRIVED) && m_warpFlags.Test(FLAG_HAS_COM_ID) && !m_user.expired()) {
         if (IsPlayerOnGround(m_user.lock())) {
             Finish();
         }
@@ -352,11 +349,11 @@ void ManagerTask::Create(const Vector3 &position, const boost::shared_ptr<Player
 } // namespace WarpHole
 
 extern "C" void fn_80129594(void) {
-    WarpHole::UnkWarpTable_80129504::Instance()->fn_80129E38();
+    WarpHole::WarpStateTable::Instance()->Initialize();
 }
 
 extern "C" void fn_801294AC(void) {
-    WarpHole::UnkWarpTable_80129504::Instance()->fn_80129E10();
+    WarpHole::WarpStateTable::Instance()->Finalize();
 }
 
 void WarpHole::SetWarpHole::Create(SetAdapter *owner) {

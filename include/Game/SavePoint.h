@@ -14,24 +14,37 @@
 namespace SavePoint {
 
 /* SavePoint::SavePoint (class name from RTTI; the gadget's descriptor is "SAVEPOINT"): a gadget of
- * the model resource 0xDC. ReadOwner puts it in state 0. In state 0 an update goes to state 2 when
- * the owner has SetAdapter::FLAG_TYPE_SPECIFIC, creating the second model first when it does not
- * exist, and to state 1 when it has not. Only in state 1 does the first model's collision callback
- * act: the touch of a player saves the stage (SaveStage); the gadget then creates the second model
- * when it does not exist, sets that flag of the owner and goes to state 2. In state 2 a UseCommand
- * sent to its character info sets flag 0. At the end of every update a set flag 0 is cleared and
- * flag 1 set, so the update after that, in state 2, acts on flag 1: it clears flag 1 when CanSave
- * is false; when CanSave is true, SavePointSelect::HasCheckpointFile is true and
- * SavePoints::CountSaved is not 0, it creates a SavePointSelectTask under the Gadget root (the
- * callbacks are assigned without checking the allocation), binds OnSelect and OnCancel to it, goes
- * to state 3, passes true to CurrentStage::SetStopped for g_gameState.currentStage, clears flag 1
- * and disables the pause menu; in any other case flag 1 stays set for the next update. Both
- * callbacks store state 2. The second model (the entry with id 1 of the same resource) gets the
- * first model's matrix. While g_gameState.isPaused is set, the PauseWatch task the constructor
- * creates clears flags 0 and 1 in its own updates. Behaviour inferred; method and member names
- * marked "(name inferred)" are not original. */
+ * the model resource 0xDC. The touch of a player saves the stage once (SaveStage). The gadget then
+ * creates its second model, the entry with id 1 of the same resource, which gets the first model's
+ * matrix, and sets SetAdapter::FLAG_TYPE_SPECIFIC of the owner, which lets a later gadget of the
+ * same owner start in STATE_SAVED.
+ *
+ * A UseCommand sent to the character info of a saved gadget asks for the menu of the save points.
+ * The update after the next opens it when CanSave and SavePointSelect::HasCheckpointFile are true
+ * and SavePoints::CountSaved is above 0: it creates a SavePointSelectTask under the Gadget root
+ * (the callbacks are assigned without checking the allocation), binds OnSelect and OnCancel to it,
+ * passes true to CurrentStage::SetStopped for g_gameState.currentStage and disables the pause menu.
+ * The request is dropped when CanSave is false; while only one of the other two conditions is
+ * missing it stays for the next update. The PauseWatch task that the constructor creates drops it
+ * while the game is paused. Behaviour inferred; method and member names marked "(name inferred)"
+ * are not original. */
 class SavePoint : public Gadget {
   public:
+    /* The values of m_state (names inferred). */
+    enum State {
+        STATE_START = 0,
+        STATE_WAITING = 1,   /* for the touch of a player */
+        STATE_SAVED = 2,     /* the stage has been saved here */
+        STATE_SELECTING = 3, /* a SavePointSelectTask is open, until one of its callbacks */
+        STATE_UNUSED_4 = 4   /* nothing stores it */
+    };
+
+    /* Flag bits (names inferred). */
+    enum Flag {
+        FLAG_USED = 0,       /* a UseCommand came since the last update */
+        FLAG_OPEN_SELECT = 1 /* the menu is to be opened; set by the update that clears FLAG_USED */
+    };
+
     SavePoint(Task *parent, SetAdapter *owner);
     virtual ~SavePoint();
     virtual void UpdateBody(float dt);
@@ -43,7 +56,7 @@ class SavePoint : public Gadget {
 
     /* Copies the owner's position and rotation into the character info, copies its parameter block
      * into m_priority only when the owner's parameter size is 4 (SetAdapter::GetParams compares it
-     * at 0x800C9DD4), returns to state 0 and sets SetAdapter::FLAG_SAVED of the owner (name
+     * at 0x800C9DD4), returns to STATE_START and sets SetAdapter::FLAG_SAVED of the owner (name
      * inferred). */
     void ReadOwner(SetAdapter *owner);
     /* Starts from g_identityMatrix. When the first model pointer is not null, applies the character
@@ -51,7 +64,7 @@ class SavePoint : public Gadget {
      * first model. The second model, when it exists, then gets the same matrix (the unmodified one
      * when the first model pointer is null) (name inferred). */
     void UpdateModelMatrix();
-    /* The first model's collision callback; acts only in state 1 (see the class comment; name
+    /* The first model's collision callback; acts only in STATE_WAITING (see the class comment; name
      * inferred). */
     void OnCollision(ColliDetectArgs &args);
     /* The SavePointSelectTask's first callback. When the argument's word is not -1, it copies the
@@ -62,16 +75,16 @@ class SavePoint : public Gadget {
      * The cast result is not checked: the call at 0x80117738 receives it as it is, and when the
      * task's allocation succeeds its constructor dereferences it (0x80129D28): when the cast has
      * failed, that dereferences an empty pointer. If that call returns (or is not made), it then
-     * stores state 2 and passes 10.0 to the first model's DisableCollisionCallbacks without
+     * returns to STATE_SAVED and passes 10.0 to the first model's DisableCollisionCallbacks without
      * checking the model pointer (name inferred). */
     void OnSelect(SavePointSelect::Args &args);
-    /* The SavePointSelectTask's second callback: stores state 2, passes false to
-     * CurrentStage::SetStopped for g_gameState.currentStage unless the running stage
-     * action is StageAction::Goal, and enables the pause menu again; the argument is not used (name
+    /* The SavePointSelectTask's second callback: returns to STATE_SAVED, passes false to
+     * CurrentStage::SetStopped for g_gameState.currentStage unless the running stage action is
+     * StageAction::Goal, and enables the pause menu again; the argument is not used (name
      * inferred). */
     void OnCancel(SavePointSelect::Args &args);
-    /* The character info's command handler: a UseCommand sets flag 0 when the gadget is in state 2;
-     * nothing else happens (name inferred). */
+    /* The character info's command handler: a UseCommand sets FLAG_USED in STATE_SAVED; nothing
+     * else happens (name inferred). */
     void OnCommand(CharCommand &command);
     /* Whether a save may start: false while g_gameState.isPaused is set, when
      * UnkManager_80117578::IsFinished is false for the singleton, or when the running stage action
@@ -84,20 +97,17 @@ class SavePoint : public Gadget {
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x40 */ boost::shared_ptr<GadgetModelInfo> m_secondModel;
-    /* 0 after ReadOwner; 1 when the owner did not have FLAG_TYPE_SPECIFIC; 2 once it has that flag
-     * or the collision callback has acted; 3 after a SavePointSelectTask was opened, until one of
-     * its callbacks stores 2. */
-    /* 0x48 */ s32 m_state;
-    /* 0x4C */ s32 m_priority; /* the "priority" parameter */
-    /* 0x50 */ BitSet32 m_flags;
+    /* 0x48 */ State m_state;
+    /* 0x4C */ s32 m_priority;   /* the "priority" parameter */
+    /* 0x50 */ BitSet32 m_flags; /* Flag bits */
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */
 CHECK_SIZEOF(SavePoint, 0x58);
 
 /* SavePoint::PauseWatch (class name from RTTI; the name it stores is "PauseWatch::PauseWatch"): a
  * task that the gadget's constructor creates as the gadget's child (nothing is constructed when the
- * allocation fails). Each update clears flags 0 and 1 of the gadget's flag word while
- * g_gameState.isPaused is set (behaviour inferred; the member name is inferred). */
+ * allocation fails). Each update clears both flags of the gadget while g_gameState.isPaused is set
+ * (behaviour inferred; the member name is inferred). */
 class PauseWatch : public Task {
   public:
     /* Stores flags and keeps the task running while the others are paused. */

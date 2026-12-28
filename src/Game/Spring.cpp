@@ -203,7 +203,7 @@ void Spring::ReadOwner(SetAdapter *owner) {
     owner->GetRotation(&m_charInfo->m_rotation);
     owner->GetParams(&m_params, sizeof(m_params));
     m_flags.Clear();
-    m_flags.Set(0);
+    m_flags.Set(FLAG_ENABLED);
 }
 
 void Spring::UpdateModelMatrix() {
@@ -227,7 +227,7 @@ void Spring::UpdateModelMatrix() {
 }
 
 void Spring::OnCollision(ColliDetectArgs &args) {
-    if (m_flags.Test(0)) {
+    if (m_flags.Test(FLAG_ENABLED)) {
         SpringHitContext context;
 
         context.m_handle = m_handle;
@@ -245,14 +245,14 @@ void Spring::OnCollision(ColliDetectArgs &args) {
 void Spring::OnCommand(CharCommand &command) {
     switch (command.m_type) {
     case CharCommand::TYPE_BIND:
-        m_flags.Reset(0);
+        m_flags.Reset(FLAG_ENABLED);
         if (m_object->TestFlags(1)) {
             m_object->ClearFlags(1);
         }
         break;
 
     case CharCommand::TYPE_RELEASE:
-        m_flags.Set(0);
+        m_flags.Set(FLAG_ENABLED);
         if (!m_object->TestFlags(1)) {
             m_object->SetFlags(1);
         }
