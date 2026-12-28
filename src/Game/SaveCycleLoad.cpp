@@ -20,18 +20,19 @@ using Sonicteam::System::Singleton;
 namespace SaveCycle {
 namespace Load {
 
-phaseImpl::phaseImpl() : m_state(0), m_cycle(0) {
+phaseImpl::phaseImpl() : m_state(STATE_START_CHECK), m_cycle(0) {
 #ifndef SHADOW_MATCHING
-    /* UpdateNestedCycle reads three of these words and nothing in this file sets them (state 2,
-     * which calls it, is never entered); field_0x14 is only written. Portable builds clear them. */
-    m_matchState = 0;
-    m_mismatchState = 0;
+    /* UpdateNestedCycle reads three of these words and nothing in this file sets them
+     * (STATE_WAIT_NESTED_CYCLE, which calls it, is never entered); field_0x14 is only written.
+     * Portable builds clear them. */
+    m_matchState = STATE_START_CHECK;
+    m_mismatchState = STATE_START_CHECK;
     m_expectedResult = 0;
     field_0x14 = 0.0f;
 #endif
 }
 
-void phaseImpl::PollChoiceMessage(int id, int state1, int state2, int state3) {
+void phaseImpl::PollChoiceMessage(int id, State state1, State state2, State state3) {
     switch (
         Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()->PollMessage(
             id, 0, 0)) {
@@ -58,7 +59,7 @@ void phaseImpl::UpdateNestedCycle() {
     }
 }
 
-void phaseImpl::PollConfirmMessage(int id, int state) {
+void phaseImpl::PollConfirmMessage(int id, State state) {
     if (Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()->PollMessage(
             id, 0, 0) == ANSWER_2) {
         SetState(state);
@@ -71,120 +72,121 @@ bool phaseImpl::Update() {
         return false;
     }
 
-    if (card->DriveErr() == TMemoryCardCtrl::RESULT_NO_CARD && m_state != 18 && m_state != 19) {
+    if (card->DriveErr() == TMemoryCardCtrl::RESULT_NO_CARD && m_state != STATE_SUCCEED &&
+        m_state != STATE_FAIL) {
         if (m_cycle != 0) {
             delete m_cycle;
         }
         m_cycle = 0;
-        SetState(6);
+        SetState(STATE_PROMPT_NO_CARD);
     }
 
     switch (m_state) {
-    case 0:
-        SetState(1);
+    case STATE_START_CHECK:
+        SetState(STATE_WAIT_CHECK);
         if (m_cycle != 0) {
             delete m_cycle;
         }
         m_cycle = new CycleController(MODE_CHECK_MODULE);
         break;
-    case 1:
-        /* m_cycle is used without a null check: state 0 must have allocated it. */
+    case STATE_WAIT_CHECK:
+        /* m_cycle is used without a null check: STATE_START_CHECK must have allocated it. */
         m_cycle->Update();
         if (m_cycle->IsFinished()) {
             switch (GetCheckResult()) {
             case CHECK_OK:
-                SetState(3);
+                SetState(STATE_REQ_READ);
                 break;
             case CHECK_NO_CARD:
-                PollChoiceMessage(0x11, 19, 0, 19);
+                PollChoiceMessage(0x11, STATE_FAIL, STATE_START_CHECK, STATE_FAIL);
                 break;
             case CHECK_NO_FILE:
-                PollChoiceMessage(0xD, 19, 0, 19);
+                PollChoiceMessage(0xD, STATE_FAIL, STATE_START_CHECK, STATE_FAIL);
                 break;
             case CHECK_UNFORMATTED:
-                PollChoiceMessage(0x29, 19, 0, 12);
+                PollChoiceMessage(0x29, STATE_FAIL, STATE_START_CHECK, STATE_CONFIRM_FORMAT);
                 break;
             case CHECK_NO_SPACE:
                 if (card->Get_Exist() > 0) {
-                    SetState(3);
+                    SetState(STATE_REQ_READ);
                 } else {
-                    PollChoiceMessage(0xD, 19, 0, 19);
+                    PollChoiceMessage(0xD, STATE_FAIL, STATE_START_CHECK, STATE_FAIL);
                 }
                 break;
             case CHECK_WRONG_DEVICE:
-                PollChoiceMessage(0x10, 19, 0, 19);
+                PollChoiceMessage(0x10, STATE_FAIL, STATE_START_CHECK, STATE_FAIL);
                 break;
             case CHECK_ERROR:
-                PollChoiceMessage(0x12, 19, 0, 19);
+                PollChoiceMessage(0x12, STATE_FAIL, STATE_START_CHECK, STATE_FAIL);
                 break;
             case CHECK_ID_MISMATCH:
-                SetState(3);
+                SetState(STATE_REQ_READ);
                 break;
             case CHECK_CORRUPT:
-                PollChoiceMessage(0x14, 19, 0, 8);
+                PollChoiceMessage(0x14, STATE_FAIL, STATE_START_CHECK, STATE_REQ_DELETE);
                 break;
             case CHECK_WRONG_ENCODING:
-                PollChoiceMessage(0x32, 19, 0, 12);
+                PollChoiceMessage(0x32, STATE_FAIL, STATE_START_CHECK, STATE_CONFIRM_FORMAT);
                 break;
             case CHECK_FATAL_ERROR:
             default:
-                PollChoiceMessage(0x12, 19, 0, 19);
+                PollChoiceMessage(0x12, STATE_FAIL, STATE_START_CHECK, STATE_FAIL);
                 break;
             }
         }
         break;
-    case 2:
+    case STATE_WAIT_NESTED_CYCLE:
         UpdateNestedCycle();
         break;
-    case 3:
+    case STATE_REQ_READ:
         Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()
             ->RequestMessage(0x22, 0, 0);
         if (card->Req_Read()) {
-            SetState(4);
+            SetState(STATE_WAIT_READ);
         }
         break;
-    case 4:
+    case STATE_WAIT_READ:
         Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()
             ->RequestMessage(0x22, 0, 0);
         if (card->GetStatus() == 0) {
             switch (card->GetResult()) {
             case TMemoryCardCtrl::RESULT_OK:
-                SetState(18);
+                SetState(STATE_SUCCEED);
                 ApplyLoadedOptions();
                 break;
             case TMemoryCardCtrl::RESULT_NO_CARD:
-                SetState(6);
+                SetState(STATE_PROMPT_NO_CARD);
                 break;
             case TMemoryCardCtrl::RESULT_ERROR:
             case TMemoryCardCtrl::RESULT_BROKEN:
-                SetState(7);
+                SetState(STATE_PROMPT_DAMAGED);
                 break;
             case TMemoryCardCtrl::RESULT_CORRUPT:
             case TMemoryCardCtrl::RESULT_NO_FILE:
-                SetState(5);
+                SetState(STATE_PROMPT_CORRUPT);
                 break;
             default:
-                SetState(0);
+                SetState(STATE_START_CHECK);
                 break;
             }
         }
         break;
-    case 5:
-        PollChoiceMessage(0x14, 19, 0, 8);
+    case STATE_PROMPT_CORRUPT:
+        PollChoiceMessage(0x14, STATE_FAIL, STATE_START_CHECK, STATE_REQ_DELETE);
         break;
-    case 6:
-        PollChoiceMessage(0x11, 19, 0, 19);
+    case STATE_PROMPT_NO_CARD:
+        PollChoiceMessage(0x11, STATE_FAIL, STATE_START_CHECK, STATE_FAIL);
         break;
-    case 7:
-        PollChoiceMessage(0x12, 19, 0, 19);
+    case STATE_PROMPT_DAMAGED:
+        PollChoiceMessage(0x12, STATE_FAIL, STATE_START_CHECK, STATE_FAIL);
         break;
-    case 8:
+    case STATE_REQ_DELETE:
         if (card->Req_Delete()) {
             g_gameState.canReset = false;
-            SetState(9);
+            SetState(STATE_WAIT_DELETE);
         }
         break;
-    case 9:
+    case STATE_WAIT_DELETE:
         g_gameState.canReset = false;
         Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()
             ->RequestMessage(0x33, 0, 0);
@@ -192,65 +194,65 @@ bool phaseImpl::Update() {
             switch (card->GetResult()) {
             case TMemoryCardCtrl::RESULT_OK:
             case TMemoryCardCtrl::RESULT_NO_FILE:
-                SetState(10);
+                SetState(STATE_PROMPT_DELETED);
                 break;
             case TMemoryCardCtrl::RESULT_BROKEN:
-                SetState(7);
+                SetState(STATE_PROMPT_DAMAGED);
                 break;
             default:
-                SetState(11);
+                SetState(STATE_PROMPT_DELETE_FAILED);
                 break;
             }
         }
         break;
-    case 10:
-        PollConfirmMessage(0x25, 19);
+    case STATE_PROMPT_DELETED:
+        PollConfirmMessage(0x25, STATE_FAIL);
         break;
-    case 11:
-        PollConfirmMessage(0x26, 19);
+    case STATE_PROMPT_DELETE_FAILED:
+        PollConfirmMessage(0x26, STATE_FAIL);
         break;
-    case 12:
-        PollChoiceMessage(0x2A, 13, 0, 19);
+    case STATE_CONFIRM_FORMAT:
+        PollChoiceMessage(0x2A, STATE_REQ_FORMAT, STATE_START_CHECK, STATE_FAIL);
         break;
-    case 13:
+    case STATE_REQ_FORMAT:
         if (card->Req_Format()) {
-            SetState(14);
+            SetState(STATE_WAIT_FORMAT);
             g_gameState.canReset = false;
         }
         break;
-    case 14:
+    case STATE_WAIT_FORMAT:
         g_gameState.canReset = false;
         Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()
             ->RequestMessage(0x17, 0, 0);
         if (card->GetStatus() == 0) {
             switch (card->GetResult()) {
             case TMemoryCardCtrl::RESULT_OK:
-                SetState(15);
+                SetState(STATE_PROMPT_FORMATTED);
                 break;
             case TMemoryCardCtrl::RESULT_BROKEN:
             case TMemoryCardCtrl::RESULT_UNFORMATTED:
-                SetState(17);
+                SetState(STATE_PROMPT_FORMAT_FAILED);
                 break;
             default:
-                SetState(16);
+                SetState(STATE_FORMAT_RETRY);
                 break;
             }
         }
         break;
-    case 15:
-        PollConfirmMessage(0x1E, 19);
+    case STATE_PROMPT_FORMATTED:
+        PollConfirmMessage(0x1E, STATE_FAIL);
         break;
-    case 16:
-        SetState(0);
+    case STATE_FORMAT_RETRY:
+        SetState(STATE_START_CHECK);
         break;
-    case 17:
-        PollChoiceMessage(0x12, 19, 0, 19);
+    case STATE_PROMPT_FORMAT_FAILED:
+        PollChoiceMessage(0x12, STATE_FAIL, STATE_START_CHECK, STATE_FAIL);
         break;
-    case 18:
+    case STATE_SUCCEED:
         g_gameState.optionFlags.canSave = true;
         SetCycleSucceeded(true);
         return false;
-    case 19:
+    case STATE_FAIL:
         SetCycleSucceeded(false);
         return false;
     }

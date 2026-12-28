@@ -11,6 +11,18 @@ namespace CheckModule {
  * inferred; constructor USA (GUPE8P) 0x8035973C). */
 class phaseImpl {
   public:
+    /* States of the memory-card check module (enum and enumerator names inferred; four-byte
+     * enumeration in the GameCube builds, single-byte enumeration in the PS2 release (SLUS-21261)
+     * at 0x6642D4 and 0x664314). */
+    enum State {
+        STATE_PROBE = 0,
+        STATE_REQ_EXIST = 1,
+        STATE_WAIT_EXIST = 2,
+        STATE_CHECK_RESULT = 3,
+        STATE_SUCCEED = 4,
+        STATE_FAIL = 5
+    };
+
     phaseImpl();
     /* Matching workaround: the empty user-declared destructor is inferred. With it,
      * boost::checked_delete<phaseImpl> stays out of line in ~scoped_ptr (USA 0x803596B8, called
@@ -20,12 +32,13 @@ class phaseImpl {
 
     /* Steps the check and returns false when it has finished (name inferred). It probes slot A,
      * then asks the memory-card task to check the card. Each failure passes a CheckResult code (1
-     * to 10) to SetCheckResult and moves to state 5. A card that passes the check ends in state 4,
-     * which sets the cycle's success flag (SetCycleSucceeded(true)) and clears the result; state
-     * 5 clears the flag. Without a memory-card task the check returns false at once. */
+     * to 10) to SetCheckResult and moves to STATE_FAIL. A card that passes the check ends in
+     * STATE_SUCCEED, which sets the cycle's success flag (SetCycleSucceeded(true)) and clears the
+     * result; STATE_FAIL clears the flag. Without a memory-card task the check returns false at
+     * once. */
     bool Update();
 
-    /* 0x0 */ int m_state;       /* 0 to 5 */
+    /* 0x0 */ State m_state;
     /* 0x4 */ s32 m_probeResult; /* the CARDProbeEx result for slot A */
 };
 CHECK_SIZEOF(phaseImpl, 0x8);

@@ -86,9 +86,10 @@ class TMemoryCardCtrl : public Task {
     void CreateHeaderTitle();
     /* Returns m_drive->GetDriveErr(). */
     int DriveErr() const;
-    /* Stores flag in m_checkID. The save phase clears it in state 13 before falling through to
-     * state 14 and sets it in state 15 once the task has finished. While it is set, ExecWrite and
-     * ExecCheckID also require the file to have the ID of the save in memory. */
+    /* Stores flag in m_checkID. The save phase clears it in STATE_FORCE_WRITE before falling
+     * through to STATE_REQ_WRITE and sets it in STATE_WAIT_WRITE once the task has finished. While
+     * it is set, ExecWrite and ExecCheckID also require the file to have the ID of the save in
+     * memory. */
     void SetCheckID(bool flag);
     /* Returns m_drive->DriveInfo_CheckFree(m_fileSize). */
     bool CheckEnough() const;

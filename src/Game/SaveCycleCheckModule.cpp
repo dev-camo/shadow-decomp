@@ -17,75 +17,75 @@ bool phaseImpl::Update() {
     }
 
     switch (m_state) {
-    case 0:
+    case STATE_PROBE:
         m_probeResult = CARDProbeEx(0, 0, 0);
-        m_state = 1;
+        m_state = STATE_REQ_EXIST;
         // fall through
-    case 1:
+    case STATE_REQ_EXIST:
         switch (m_probeResult) {
         case CARD_RESULT_READY:
             if (card->Req_Exist()) {
-                m_state = 2;
+                m_state = STATE_WAIT_EXIST;
             }
             break;
         case CARD_RESULT_NOCARD:
-            m_state = 5;
+            m_state = STATE_FAIL;
             SetCheckResult(CHECK_NO_CARD);
             break;
         case CARD_RESULT_WRONGDEVICE:
-            m_state = 5;
+            m_state = STATE_FAIL;
             SetCheckResult(CHECK_WRONG_DEVICE);
             break;
         case CARD_RESULT_FATAL_ERROR:
         default:
-            m_state = 5;
+            m_state = STATE_FAIL;
             SetCheckResult(CHECK_FATAL_ERROR);
             break;
         }
         break;
-    case 2:
+    case STATE_WAIT_EXIST:
         if (card->GetStatus() != 0) {
             break;
         }
         if (card->DriveErr() == TMemoryCardCtrl::RESULT_NO_CARD) {
-            m_state = 5;
+            m_state = STATE_FAIL;
             SetCheckResult(CHECK_NO_CARD);
             break;
         }
-        m_state = 3;
+        m_state = STATE_CHECK_RESULT;
         // fall through
-    case 3:
+    case STATE_CHECK_RESULT:
         switch (card->GetResult()) {
         case TMemoryCardCtrl::RESULT_NO_CARD:
-            m_state = 5;
+            m_state = STATE_FAIL;
             SetCheckResult(CHECK_NO_CARD);
             break;
         case TMemoryCardCtrl::RESULT_WRONG_DEVICE:
-            m_state = 5;
+            m_state = STATE_FAIL;
             SetCheckResult(CHECK_WRONG_DEVICE);
             break;
         default:
-            m_state = 5;
+            m_state = STATE_FAIL;
             SetCheckResult(CHECK_ERROR);
             break;
         case TMemoryCardCtrl::RESULT_UNFORMATTED:
-            m_state = 5;
+            m_state = STATE_FAIL;
             SetCheckResult(CHECK_UNFORMATTED);
             break;
         case TMemoryCardCtrl::RESULT_ID_MISMATCH:
-            m_state = 5;
+            m_state = STATE_FAIL;
             SetCheckResult(CHECK_ID_MISMATCH);
             break;
         case TMemoryCardCtrl::RESULT_CORRUPT:
-            m_state = 5;
+            m_state = STATE_FAIL;
             SetCheckResult(CHECK_CORRUPT);
             break;
         case TMemoryCardCtrl::RESULT_NO_SPACE:
-            m_state = 5;
+            m_state = STATE_FAIL;
             SetCheckResult(CHECK_NO_SPACE);
             break;
         case TMemoryCardCtrl::RESULT_NO_FILE:
-            m_state = 5;
+            m_state = STATE_FAIL;
             if (card->CheckEnough()) {
                 SetCheckResult(CHECK_NO_FILE);
             } else {
@@ -95,9 +95,9 @@ bool phaseImpl::Update() {
         case TMemoryCardCtrl::RESULT_OK:
         case TMemoryCardCtrl::RESULT_EXIST:
             if (card->Get_Exist() > 0) {
-                m_state = 4;
+                m_state = STATE_SUCCEED;
             } else {
-                m_state = 5;
+                m_state = STATE_FAIL;
                 if (card->CheckEnough()) {
                     SetCheckResult(CHECK_NO_FILE);
                 } else {
@@ -106,16 +106,16 @@ bool phaseImpl::Update() {
             }
             break;
         case TMemoryCardCtrl::RESULT_WRONG_ENCODING:
-            m_state = 5;
+            m_state = STATE_FAIL;
             SetCheckResult(CHECK_WRONG_ENCODING);
             break;
         }
         break;
-    case 4:
+    case STATE_SUCCEED:
         SetCycleSucceeded(true);
         SetCheckResult(CHECK_OK);
         return false;
-    case 5:
+    case STATE_FAIL:
         SetCycleSucceeded(false);
         return false;
     }
@@ -123,7 +123,7 @@ bool phaseImpl::Update() {
     return true;
 }
 
-phaseImpl::phaseImpl() : m_state(0), m_probeResult(0) {}
+phaseImpl::phaseImpl() : m_state(STATE_PROBE), m_probeResult(0) {}
 
 Phase::Phase() : CycleBase(MODE_CHECK_MODULE), m_impl(new phaseImpl) {}
 
