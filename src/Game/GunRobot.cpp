@@ -108,8 +108,8 @@ void fn_801963D0(_stMtnCallbackParam *data) {
             angles.y = -(10.0f * toRadians);
         }
     }
-    robot->field_0x2E8.x = LerpAngle(robot->field_0x2E8.x, angles.x, 0.2f * fn_8018F860(robot));
-    robot->field_0x2E8.y = LerpAngle(robot->field_0x2E8.y, angles.y, 0.2f * fn_8018F860(robot));
+    robot->field_0x2E8.x = LerpAngle(robot->field_0x2E8.x, angles.x, 0.2f * robot->GetTimeScale());
+    robot->field_0x2E8.y = LerpAngle(robot->field_0x2E8.y, angles.y, 0.2f * robot->GetTimeScale());
     Matrix34 turn;
     turn.SetIdentity();
     turn.RotateY(robot->field_0x2E8.y + robot->GetRotation().y);
@@ -179,7 +179,7 @@ void GunRobot::fn_8019B35C(SetAdapter *owner) {
             delete m_weapon;
             m_weapon = 0;
         }
-        m_weapon = new EnemyWeapon(boost::weak_ptr<CharInfo>(fn_8017D014(this)),
+        m_weapon = new EnemyWeapon(boost::weak_ptr<CharInfo>(GetCharInfo()),
                                    s_weaponKinds[m_setData.weaponType]);
     }
 }
@@ -249,8 +249,8 @@ void GunRobot::fn_8019B3A0() {
         delete m_weapon;
         m_weapon = 0;
     }
-    m_weapon = new EnemyWeapon(boost::weak_ptr<CharInfo>(fn_8017D014(this)),
-                               s_weaponKinds[GetWeaponType()]);
+    m_weapon =
+        new EnemyWeapon(boost::weak_ptr<CharInfo>(GetCharInfo()), s_weaponKinds[GetWeaponType()]);
 }
 
 /* Aims and runs the weapon. While field_0x2E5 is clear, stops the effect at 0x2F0; when it is set
@@ -399,7 +399,7 @@ void GunRobot::fn_801A7FA0() {
             m_enemy->m_status->fn_8017B718(1);
             return;
         }
-        if ((field_0x2E0 -= fn_8017C3B0(this)) >= 0.0f) {
+        if ((field_0x2E0 -= GetDeltaTime()) >= 0.0f) {
             if (!field_0x2E4) {
                 field_0x2E4 = true;
                 fn_801812C8();

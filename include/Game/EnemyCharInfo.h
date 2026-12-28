@@ -13,8 +13,7 @@
 /* Original RTTI name, with CharInfo as its only base: the character info of an enemy
  * (Enemy::m_charInfo). Its constructor (0x801A0280; CreateEnemyCharInfo allocates 0xBC bytes for
  * it) installs the vtable at 0x38 and initialises every member from 0x64 through 0xB8, and its
- * destructor (0x801A0218) releases the shared pointer at 0x64. The meanings of the members from
- * 0x78 are unknown. */
+ * destructor (0x801A0218) releases the shared pointer at 0x64. */
 class EnemyCharInfo : public CharInfo {
   public:
     EnemyCharInfo(Id id);
@@ -86,7 +85,7 @@ class EnemyCharInfo : public CharInfo {
     /* 0x64 */ boost::shared_ptr<CharCommandUnit> field_0x64;
     /* The constructor copies the position here; EggLastMech's update copies it here before it
      * moves (meaning inferred). */
-    /* 0x6C */ Vector3 field_0x6C;
+    /* 0x6C */ Vector3 m_previousPosition; // Before this frame's movement (inferred).
     /* The constructor stores 0, 0, -1, 0, 1, 0, 1, 1 and 1 in the nine floats from 0x78. */
     /* 0x78 */ float field_0x78;
     /* 0x7C */ float field_0x7C;
@@ -97,15 +96,15 @@ class EnemyCharInfo : public CharInfo {
     /* 0x90 */ float field_0x90;
     /* 0x94 */ float field_0x94;
     /* 0x98 */ float field_0x98;
-    /* 0x9C */ Vector3 field_0x9C; /* the constructor copies g_zeroVector */
-    /* 0xA8 */ float field_0xA8;   /* the constructor stores 10 */
-    /* 0xAC */ float field_0xAC;   /* the constructor stores 50, EggLastMech's 700 */
-    /* 0xB0 */ float field_0xB0;   /* the constructor stores 50 */
-    /* 0xB4 */ float field_0xB4;   /* the constructor stores 6, EggLastMech's 2 */
-    /* 0xB8 */ float field_0xB8;   /* the constructor stores 30 degrees in radians */
+    /* 0x9C */ Vector3 m_movementDelta; // Displacement accumulated this frame (inferred).
+    /* 0xA8 */ float field_0xA8;        /* the constructor stores 10 */
+    /* 0xAC */ float field_0xAC;        /* the constructor stores 50, EggLastMech's 700 */
+    /* 0xB0 */ float field_0xB0;        /* the constructor stores 50 */
+    /* 0xB4 */ float field_0xB4;        /* the constructor stores 6, EggLastMech's 2 */
+    /* 0xB8 */ float field_0xB8;        /* the constructor stores 30 degrees in radians */
 };
 CHECK_OFFSETOF(EnemyCharInfo, field_0x78, 0x78);
-CHECK_OFFSETOF(EnemyCharInfo, field_0x9C, 0x9C);
+CHECK_OFFSETOF(EnemyCharInfo, m_movementDelta, 0x9C);
 CHECK_OFFSETOF(EnemyCharInfo, field_0xA8, 0xA8);
 CHECK_OFFSETOF(EnemyCharInfo, field_0xAC, 0xAC);
 CHECK_OFFSETOF(EnemyCharInfo, field_0xB4, 0xB4);

@@ -425,7 +425,7 @@ void GunSoldierBase::fn_8019B3A0() {
         m_shield = fn_801972D4();
     }
     if (m_weapon == 0 && GetWeaponType() != 0) {
-        m_weapon = new EnemyWeapon(boost::weak_ptr<CharInfo>(fn_8017D014(this)),
+        m_weapon = new EnemyWeapon(boost::weak_ptr<CharInfo>(GetCharInfo()),
                                    s_weaponKinds[GetWeaponType()]);
     }
 }

@@ -208,7 +208,7 @@ void EggLastMech::Update(float dt) {
         }
     }
 
-    field_0x6C = m_position;
+    m_previousPosition = m_position;
     float speed;
     if (IsNearZero(m_acceleration)) {
         speed = 8.0f;

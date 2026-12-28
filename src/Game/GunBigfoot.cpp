@@ -145,7 +145,7 @@ GadgetTypeInfo g_gunBigfootGadgetTypeInfo = {
  * name inferred): while m_aiming is set, turns the node towards m_aimPosition, by at most 45
  * degrees about the first angle and 0 to -40 degrees about the second; the first stays 0 unless
  * the enemy hovers (m_hovering). The stored angles m_gunAngles ease towards these at the enemy's
- * rate (fn_8017C3B0), and the third back to 0. */
+ * rate (GetDeltaTime), and the third back to 0. */
 static void AimGun(_stMtnCallbackParam *data) {
     float angleX = 0.0f;
     float angleY = angleX;
@@ -178,7 +178,7 @@ static void AimGun(_stMtnCallbackParam *data) {
         }
     }
     // The enemy is not tested again here: fn_801919C0 registers the callback with it.
-    float rate = fn_8017C3B0(bigfoot);
+    float rate = bigfoot->GetDeltaTime();
     bigfoot->m_gunAngles.y = AdjustAngle(angleY, bigfoot->m_gunAngles.y, rate);
     bigfoot->m_gunAngles.x = AdjustAngle(angleX, bigfoot->m_gunAngles.x, rate);
     bigfoot->m_gunAngles.z = AdjustAngle(0.0f, bigfoot->m_gunAngles.z, rate);
@@ -334,7 +334,7 @@ void GunBigfoot::FireVulcan() {
         GetTranslation(&position, frame);
         Vector3 direction(0.0f, 0.0f, -1.0f);
         direction = frame->TransformDirection(direction);
-        Weapon::Bullet::BulletParam params(boost::weak_ptr<CharInfo>(fn_8017D014(m_enemy)),
+        Weapon::Bullet::BulletParam params(boost::weak_ptr<CharInfo>(m_enemy->GetCharInfo()),
                                            Weapon::Bullet::Side::Enemy, position, direction,
                                            g_zeroVector);
         Weapon::Bullet::Create(s_weaponKinds[m_setData.weaponType], params);
@@ -364,7 +364,7 @@ void GunBigfoot::FireMissile() {
                     AudioManager::Instance()->Play(0x201D, 0, NULL);
                 }
             }
-            Weapon::Bullet::BulletParam params(boost::weak_ptr<CharInfo>(fn_8017D014(m_enemy)),
+            Weapon::Bullet::BulletParam params(boost::weak_ptr<CharInfo>(m_enemy->GetCharInfo()),
                                                target, Weapon::Bullet::Side::Enemy, position,
                                                direction, g_zeroVector);
             g_gunBigfootBulletDescription.create(params);

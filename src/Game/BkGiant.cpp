@@ -187,7 +187,7 @@ void BkGiant::fn_801919C0() {
 void BkGiant::fn_8019B3A0() {
     EnemyDispCommon::fn_8019B3A0();
     if (m_weapon == NULL) {
-        m_weapon = new EnemyWeapon(boost::weak_ptr<CharInfo>(fn_8017D014(this)),
+        m_weapon = new EnemyWeapon(boost::weak_ptr<CharInfo>(GetCharInfo()),
                                    s_weaponKinds[GetWeaponType()]);
     }
 }

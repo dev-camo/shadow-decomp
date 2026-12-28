@@ -267,7 +267,7 @@ void EggShadowAndroid::fn_8019B3A8(float dt) {
         m_jumpEffectMatrix.Translate(Vector3(0.0f, MetersToUnits(0.12f), MetersToUnits(-0.16f)));
     }
     if (!m_flightEffect.expired()) {
-        Vector3 direction(fn_8028F324(this)->Normalized());
+        Vector3 direction(GetVelocity().Normalized());
         Angle2 angles = ForwardToAngles(direction);
         m_flightEffectMatrix.SetIdentity();
         m_flightEffectMatrix.Translate(GetTranslation(fn_8019448C(1)));
@@ -341,7 +341,7 @@ void EggShadowAndroid::ShootMissile() {
             GetTranslation(&position, frame);
             Vector3 direction(0.0f, 0.0f, -1.0f);
             direction = frame->TransformDirection(direction);
-            Weapon::Bullet::BulletParam params(boost::weak_ptr<CharInfo>(fn_8017D014(m_enemy)),
+            Weapon::Bullet::BulletParam params(boost::weak_ptr<CharInfo>(m_enemy->GetCharInfo()),
                                                m_lockonTarget, Weapon::Bullet::Side::Enemy,
                                                position, direction, g_zeroVector);
             g_eggShadowAndroidBulletDescription.create(params);
@@ -436,7 +436,7 @@ void EggShadowAndroid::StartJumpEffect() {
     if (m_jumpEffect.expired()) {
         m_jumpEffect =
             LaunchEffectFollowingMatrix(EFFECT_LAUNCHER_COMMON, &m_jumpEffectMatrix, 0x23,
-                                        &fn_8017D014(this).lock()->GetFrameTime()->scale);
+                                        &GetCharInfo().lock()->GetFrameTime()->scale);
     }
 }
 
@@ -451,7 +451,7 @@ void EggShadowAndroid::StartFlightEffect() {
     if (m_flightEffect.expired()) {
         m_flightEffect =
             LaunchEffectFollowingMatrix(EFFECT_LAUNCHER_COMMON, &m_flightEffectMatrix, 0x24,
-                                        &fn_8017D014(this).lock()->GetFrameTime()->scale);
+                                        &GetCharInfo().lock()->GetFrameTime()->scale);
     }
 }
 
@@ -466,14 +466,6 @@ bool EggShadowAndroid::IsHitByHomingAttack() {
     return m_hitByHomingAttack;
 }
 
-} // namespace EggShadowAndroid
-
-extern "C" Vector3 *fn_8029C750(Enemy *enemy) {
-    return &enemy->m_charInfo->m_acceleration;
-}
-
-namespace EggShadowAndroid {
-
 void EggShadowAndroid::UpdatePosition() {
     Player::PlayerStatusFlags status;
     if (m_moveFlags.Test(0)) {
@@ -482,10 +474,10 @@ void EggShadowAndroid::UpdatePosition() {
     if (m_moveFlags.Test(MOVE_HOMING)) {
         status.Set(Player::PlayerStatus::AirAttack);
     }
-    *fn_8029C750(this) += Vector3(0.0f, -320.0f, 0.0f);
-    IntegratePlayerMotion(&GetPosition(), fn_8028F324(this), *fn_8029C750(this),
-                          Vector3(0.0f, 1.0f, 0.0f), status, fn_8017C3B0(this));
-    fn_8029C750(this)->Clear();
+    GetAcceleration() += Vector3(0.0f, -320.0f, 0.0f);
+    IntegratePlayerMotion(&GetPosition(), &GetVelocity(), GetAcceleration(),
+                          Vector3(0.0f, 1.0f, 0.0f), status, GetDeltaTime());
+    GetAcceleration().Clear();
 }
 
 EggShadowAndroidTask::EggShadowAndroidTask(Task *parent, SetAdapter *owner)

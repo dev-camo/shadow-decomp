@@ -124,7 +124,7 @@ TEnemySetTask::TEnemySetTask(Task *parent, SetAdapter *owner) : Task(parent), fi
     if (owner != 0) {
         field_0x2C = owner;
         field_0x2C->AttachTask(this);
-        boost::shared_ptr<CharInfo> charInfo(fn_8017D014(m_enemy).lock());
+        boost::shared_ptr<CharInfo> charInfo(m_enemy->GetCharInfo().lock());
         field_0x2C->SetCharInfo(charInfo);
     }
 }
@@ -140,12 +140,11 @@ TEnemySetTask::~TEnemySetTask() {
     }
 }
 
-/* Updates fade alpha and steps m_enemy->m_set using fn_8017C3B0(m_enemy) rather than dt.
- * fn_8017C3B0 runs before testing m_set->fn_8018EBA0(), so m_enemy, its m_charInfo, that CharInfo's
- * m_frameTime, and m_enemy->m_set must be live (plus m_enemy->m_status when field_0x2C is
- * non-null). */
+/* The fade and the set component use the character's time step. GetDeltaTime runs even if
+ * the set component requests an immediate finish. An owner that must finish or is out of range
+ * skips the status check. */
 void TEnemySetTask::Update(float dt) {
-    float step = fn_8017C3B0(m_enemy);
+    float step = m_enemy->GetDeltaTime();
     if (m_enemy->m_set->fn_8018EBA0()) {
         Finish();
         return;

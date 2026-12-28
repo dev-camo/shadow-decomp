@@ -220,8 +220,8 @@ void EggPawnBase::fn_8019B3A0() {
         field_0x2E4 = fn_8017D22C();
     }
     if (field_0x2E0 == 0 && fn_8017C8BC() != 0) {
-        field_0x2E0 = new EnemyWeapon(boost::weak_ptr<CharInfo>(fn_8017D014(this)),
-                                      lbl_804C62C4[fn_8017C8BC()]);
+        field_0x2E0 =
+            new EnemyWeapon(boost::weak_ptr<CharInfo>(GetCharInfo()), lbl_804C62C4[fn_8017C8BC()]);
     }
     m_control->ResetCtrl();
 }
@@ -422,7 +422,7 @@ void EggPawnBase::fn_801A7FA0() {
             m_enemy->m_status->fn_8017B718(1);
             return;
         }
-        if ((field_0x2EC -= fn_8017C3B0(this)) >= 0.0f) {
+        if ((field_0x2EC -= GetDeltaTime()) >= 0.0f) {
             if (!field_0x2F0) {
                 field_0x2F0 = true;
                 fn_801812C8();

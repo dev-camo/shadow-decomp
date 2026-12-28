@@ -232,7 +232,7 @@ void GunBeetleBase::fn_801919C0() {
 void GunBeetleBase::fn_8019B3A0() {
     EnemyDispCommon::fn_8019B3A0();
     if (m_setData.weaponType != 4) {
-        m_weapon = UnkGunBeetleWeapon_80194C84::Create(boost::weak_ptr<CharInfo>(fn_8017D014(this)),
+        m_weapon = UnkGunBeetleWeapon_80194C84::Create(boost::weak_ptr<CharInfo>(GetCharInfo()),
                                                        m_setData.weaponType);
         if (m_setData.weaponType == 2) {
             m_weapon->m_sparkTime = m_setData.sparkDischarge;
@@ -307,7 +307,7 @@ void GunBeetleBase::fn_8019B35C(SetAdapter *owner) {
         m_weapon = 0;
     }
     if (m_setData.weaponType != 4) {
-        m_weapon = UnkGunBeetleWeapon_80194C84::Create(boost::weak_ptr<CharInfo>(fn_8017D014(this)),
+        m_weapon = UnkGunBeetleWeapon_80194C84::Create(boost::weak_ptr<CharInfo>(GetCharInfo()),
                                                        m_setData.weaponType);
         if (m_setData.weaponType == 2) {
             m_weapon->m_sparkTime = m_setData.sparkDischarge;

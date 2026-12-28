@@ -97,7 +97,7 @@ void EnemyAIState_FlyerCommonAI_WaitFloating::Update() {
             offset.Normalize();
             offset *= step;
         }
-        *fn_80181F0C(m_ai->field_0x74) += offset;
+        m_ai->field_0x74->GetMovementDelta() += offset;
     }
 }
 

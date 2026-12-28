@@ -131,7 +131,7 @@ class FlyerCommonBase : public EnemyFlyerCommon {
      * to 1 on entry. */
     /* 0x2F8 */ float field_0x2F8;
     /* 0x2FC */ float field_0x2FC;
-    /* What fn_80193460 adds to the enemy's vector from fn_80181F0C: in state 0 the step towards
+    /* What fn_80193460 adds to the movement delta. In state 0 it is the step towards
      * the path; on the change to state 1 it is normalised, and from then on it is added times
      * field_0x2E0 and dt. */
     /* 0x300 */ Vector3 field_0x300;

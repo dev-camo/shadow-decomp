@@ -212,7 +212,7 @@ void EnemyAIState_EggShadowAndroidAI_Jump::Enter() {
     m_ai->m_stateMachine.Lock();
     m_ai->m_enemy->m_status->fn_8017B61C(EggShadowAndroid::MOTION_JUMP_START, true);
     m_ai->m_timer.Set(0.75f);
-    *fn_8028F324(m_ai->m_enemy) = Vector3(0.0f, 100.0f, 0.0f);
+    m_ai->m_enemy->GetVelocity() = Vector3(0.0f, 100.0f, 0.0f);
     m_ai->m_step = 0;
 }
 
@@ -221,9 +221,9 @@ void EnemyAIState_EggShadowAndroidAI_Jump::Update() {
      * before the expired() test below, without a null test: it relies on the target that
      * fn_8019DC9C stored before switching to this state still being alive. An expired target
      * would dereference an empty shared_ptr here. */
-    fn_8017D014(m_ai->m_enemy).lock()->fn_8029EB5C(m_ai->m_target.lock()->m_position, 10.0f);
+    m_ai->m_enemy->GetCharInfo().lock()->fn_8029EB5C(m_ai->m_target.lock()->m_position, 10.0f);
     if (!m_ai->m_timer.IsExpired()) {
-        *fn_8029C750(m_ai->m_enemy) += Vector3(0.0f, 270.0f, 0.0f);
+        m_ai->m_enemy->GetAcceleration() += Vector3(0.0f, 270.0f, 0.0f);
     }
     if (!m_ai->m_target.expired() &&
         m_ai->m_target.lock()->m_position.y < m_ai->m_enemy->GetPosition().y + 5.0f &&
@@ -241,7 +241,7 @@ void EnemyAIState_EggShadowAndroidAI_Jump::Update() {
         }
         break;
     case 1:
-        if (fn_8028F324(m_ai->m_enemy)->y < 0.0f || m_ai->m_enemy->m_movement->IsOnGround()) {
+        if (m_ai->m_enemy->GetVelocity().y < 0.0f || m_ai->m_enemy->m_movement->IsOnGround()) {
             m_ai->m_android->StopJumpEffect();
             m_ai->m_step = 2;
         }
@@ -287,12 +287,12 @@ void EnemyAIState_EggShadowAndroidAI_RejectHoming::Update() {
         m_ai->m_stateMachine.ChangeState(EnemyAIState_EggShadowAndroidAI_Falling::Instance());
         return;
     }
-    fn_8017D014(m_ai->m_enemy).lock()->fn_8029E488(m_ai->m_target.lock()->m_position, 10.0f);
+    m_ai->m_enemy->GetCharInfo().lock()->fn_8029E488(m_ai->m_target.lock()->m_position, 10.0f);
     Vector3 forward = RotateY(Vector3(0.0f, 0.0f, -1.0f), m_ai->m_enemy->GetRotation().y);
     forward = RotateX(forward, m_ai->m_enemy->GetRotation().x);
     forward = RotateZ(forward, m_ai->m_enemy->GetRotation().z);
-    *fn_8029C750(m_ai->m_enemy) += forward * 1000.0f;
-    *fn_8028F324(m_ai->m_enemy) = forward * fn_8028F324(m_ai->m_enemy)->Length();
+    m_ai->m_enemy->GetAcceleration() += forward * 1000.0f;
+    m_ai->m_enemy->GetVelocity() = forward * m_ai->m_enemy->GetVelocity().Length();
     m_ai->m_android->UpdatePosition();
 }
 
@@ -307,7 +307,7 @@ void EnemyAIState_EggShadowAndroidAI_HomingJump::Enter() {
     m_ai->m_android->m_damageFlags.Set(EggShadowAndroid::DAMAGE_NO_HOMING);
     m_ai->m_stateMachine.Lock();
     m_ai->m_timer.Set(0.75f);
-    *fn_8028F324(m_ai->m_enemy) = Vector3(0.0f, 100.0f, 0.0f);
+    m_ai->m_enemy->GetVelocity() = Vector3(0.0f, 100.0f, 0.0f);
     m_ai->m_step = 0;
 }
 
@@ -321,7 +321,7 @@ static const int s_homingJumpMotions[3] = {
 
 void EnemyAIState_EggShadowAndroidAI_HomingJump::Update() {
     if (!m_ai->m_timer.IsExpired()) {
-        *fn_8029C750(m_ai->m_enemy) += Vector3(0.0f, 200.0f, 0.0f);
+        m_ai->m_enemy->GetAcceleration() += Vector3(0.0f, 200.0f, 0.0f);
     }
     switch (m_ai->m_step) {
     case 0:
@@ -360,7 +360,7 @@ void EnemyAIState_EggShadowAndroidAI_HomingJump::Exit() {
 }
 
 void EnemyAIState_EggShadowAndroidAI_Falling::Enter() {
-    *fn_8028F324(m_ai->m_enemy) = Vector3(0.0f, -1.0f, 0.0f);
+    m_ai->m_enemy->GetVelocity() = Vector3(0.0f, -1.0f, 0.0f);
     m_ai->m_android->m_damageFlags.Set(EggShadowAndroid::DAMAGE_NO_HOMING);
     m_ai->m_stateMachine.Lock();
     if (m_ai->m_enemy->m_status->fn_8017B6F8() != EggShadowAndroid::MOTION_JUMP) {

@@ -118,9 +118,9 @@ void EnemyMoveCommon::fn_8019B43C(float delta) {
         m_enemy->m_boundary.SetMoveCenter(currentPosition);
     }
     if (field_0x5D) {
-        *fn_80181F0C(m_enemy) += fn_801A54E8(delta);
+        m_enemy->GetMovementDelta() += fn_801A54E8(delta);
     }
-    Vector3 movement = *fn_80181F0C(m_enemy) + m_enemy->m_display->fn_8019B3BC();
+    Vector3 movement = m_enemy->GetMovementDelta() + m_enemy->m_display->fn_8019B3BC();
     field_0x2C = m_enemy->GetPosition() + movement;
     if (!m_enemy->m_boundary.IsInMoveRange(field_0x2C)) {
         Vector3 fromOrigin = field_0x2C - m_enemy->GetHomePosition();

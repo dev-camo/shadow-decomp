@@ -298,7 +298,7 @@ EnemyBaseAI::EnemyBaseAI() {
     m_stateMachine.Initialize(this);
     m_targetInfo.Initialize(m_enemy, this);
     m_turnControl.Initialize(m_enemy, this);
-    boost::shared_ptr<EnemyCharInfo> charInfo = fn_8017D014(m_enemy).lock();
+    boost::shared_ptr<EnemyCharInfo> charInfo = m_enemy->GetCharInfo().lock();
     if (charInfo) {
         charInfo->fn_8019FD64(CharCommandHandler(boost::bind(&EnemyBaseAI::fn_8019DC9C, this, _1)));
     }
@@ -491,7 +491,7 @@ void EnemyBaseAI::fn_8019DC9C(CharCommand &command) {
     }
 
     if (!(command.m_flags & CharCommand::FLAG_RECEIVED)) {
-        command.fn_801D9CFC(fn_8017D014(m_enemy));
+        command.fn_801D9CFC(m_enemy->GetCharInfo());
     }
 }
 
