@@ -25,8 +25,24 @@ enum { TYPE_STRAIGHT = 0, TYPE_ROUNDTRIP = 1, TYPE_CIRCLE = 2 };
  * only when the owner's parameter block is 0x1C bytes (SetAdapter::GetParams compares the size at
  * 0x800C9DD4). */
 struct BalloonParams {
+    /* The values of the "item" parameter, named after the descriptor's value labels "item : Ring5"
+     * to "item : Blank": what the balloon gives. An enumeration in the original too:
+     * VacuumBalloon::m_item is a word in the GameCube releases (USA (GUPE8P) 0x800E675C) and a
+     * single byte in the PS2 release (SLUS-21261, 0x32C634), as the enumerations of the two
+     * compilers are. */
+    enum Item {
+        ITEM_RING5 = 0,
+        ITEM_RING10 = 1,
+        ITEM_RING20 = 2,
+        ITEM_BARRIER = 3,
+        ITEM_HEAT_BARRIER = 4,
+        ITEM_MAGNET_BARRIER = 5,
+        ITEM_UNBEATEN = 6,
+        ITEM_BLANK = 7
+    };
+
     /* 0x00 */ s32 type;     /* TYPE_ values */
-    /* 0x04 */ s32 item;     /* the item given (an index into the item labels; 0-7 in the table) */
+    /* 0x04 */ s32 item;     /* Item */
     /* 0x08 */ float sec;    /* the duration of "straight", the period of the other types */
     /* 0x0C */ float radius; /* the radius of "circle" */
     /* "X", "Y" and "Z": the offset from the owner's position that "straight" moves to and
@@ -91,8 +107,8 @@ class Balloon : public Gadget {
     /* The character info's command handler. Only a VacuumCommand is handled: when there is a model,
      * it calls the model's DisableAllCollisionSettings, creates a VacuumBalloon with the command, a
      * copy of the model pointer and the "item" parameter at the character info's position and
-     * rotation (fn_800E63E8) and resets m_model; then, with or without a model, m_state becomes
-     * STATE_DONE. */
+     * rotation (CreateVacuumBalloon) and resets m_model; then, with or without a model, m_state
+     * becomes STATE_DONE. */
     void OnCommand(CharCommand &command);
 
     static const char *s_name;
@@ -120,7 +136,8 @@ CHECK_SIZEOF(Balloon, 0x80);
  * OnArrived gives the item to the character info that pulls it in (behaviour inferred). */
 class VacuumBalloon : public VacuumObject {
   public:
-    VacuumBalloon(VacuumCommand *command, boost::shared_ptr<GadgetModelInfo> model, int item);
+    VacuumBalloon(VacuumCommand *command, boost::shared_ptr<GadgetModelInfo> model,
+                  BalloonParams::Item item);
     virtual ~VacuumBalloon();
     /* Advances the base object; then, when the model is not null, places the model at the
      * object's position (GetPosition) turned by its rotation (GetRotation: y, then x, then z) and
@@ -133,7 +150,7 @@ class VacuumBalloon : public VacuumObject {
     virtual void OnArrived();
 
     /* 0x08 */ boost::shared_ptr<GadgetModelInfo> m_model;
-    /* 0x10 */ s32 m_item;
+    /* 0x10 */ BalloonParams::Item m_item;
 };
 CHECK_SIZEOF(VacuumBalloon, 0x14);
 

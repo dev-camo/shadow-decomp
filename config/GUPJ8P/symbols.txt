@@ -8369,7 +8369,7 @@ __as<Q214GadgetParticle18GadgetParticleCtrl>__Q25boost48weak_ptr<Q214GadgetParti
 __dt__Q27ArtWork8OrnamentFv = .text:0x800E6424; // type:function size:0x9C
 __ct__Q27ArtWork8OrnamentFP4TaskP10SetAdapterPCc = .text:0x800E64C0; // type:function size:0x26C
 __dt__Q27Balloon13VacuumBalloonFv = .text:0x800E672C; // type:function size:0x68
-fn_800E63E8__FP13VacuumCommandQ25boost29shared_ptr<15GadgetModelInfo>iPC7Vector3PC6Angle3 = .text:0x800E6794; // type:function size:0x100 scope:local
+CreateVacuumBalloon__FP13VacuumCommandQ25boost29shared_ptr<15GadgetModelInfo>Q37Balloon13BalloonParams4ItemPC7Vector3PC6Angle3 = .text:0x800E6794; // type:function size:0x100 scope:local
 __ct__Q25boost26shared_ptr<12VacuumObject>FRCQ25boost26shared_ptr<12VacuumObject> = .text:0x800E6894; // type:function size:0x40 scope:weak
 __dt__Q25boost26shared_ptr<12VacuumObject>Fv = .text:0x800E68D4; // type:function size:0x50 scope:weak
 __ct<Q27Balloon13VacuumBalloon>__Q25boost26shared_ptr<12VacuumObject>FPQ27Balloon13VacuumBalloon = .text:0x800E6924; // type:function size:0x5C scope:local
@@ -8379,7 +8379,7 @@ __ct__Q35boost6detail101sp_counted_base_impl<PQ27Balloon13VacuumBalloon,Q25boost
 OnArrived__Q27Balloon13VacuumBalloonFv = .text:0x800E6A8C; // type:function size:0xD0
 __ct__17BalloonHitContextFv = .text:0x800E6B5C; // type:function size:0x10 scope:weak
 Update__Q27Balloon13VacuumBalloonFf = .text:0x800E6B6C; // type:function size:0x15C
-__ct__Q27Balloon13VacuumBalloonFP13VacuumCommandQ25boost29shared_ptr<15GadgetModelInfo>i = .text:0x800E6CC8; // type:function size:0x74
+__ct__Q27Balloon13VacuumBalloonFP13VacuumCommandQ25boost29shared_ptr<15GadgetModelInfo>Q37Balloon13BalloonParams4Item = .text:0x800E6CC8; // type:function size:0x74
 GetParamLabel__FP17GadgetParamCursor = .text:0x800E6D3C; // type:function size:0xDC scope:local
 Create__Q27Balloon7BalloonFP10SetAdapter = .text:0x800E6E18; // type:function size:0x58
 fn_800E6AC4 = .text:0x800E6E70; // type:function size:0x4
@@ -9677,7 +9677,7 @@ __data__Q23std70__vector_obj_imp<14MessageRequest,Q23std27allocator<14MessageReq
 __cap__Q23std70__vector_obj_imp<14MessageRequest,Q23std27allocator<14MessageRequest>>Fv = .text:0x8010B630; // type:function size:0x4 scope:weak
 clear__Q23std70__vector_obj_imp<14MessageRequest,Q23std27allocator<14MessageRequest>>Fv = .text:0x8010B634; // type:function size:0x58 scope:weak
 __dt__Q27SetItem13VacuumItemBoxFv = .text:0x8010B68C; // type:function size:0x68
-fn_8010B348__FP13VacuumCommandiPC7Vector3PC6Angle3 = .text:0x8010B6F4; // type:function size:0xC8 scope:local
+CreateVacuumItemBox__FP13VacuumCommandQ37SetItem7ItemBox4TypePC7Vector3PC6Angle3 = .text:0x8010B6F4; // type:function size:0xC8 scope:local
 __ct<Q27SetItem13VacuumItemBox>__Q25boost26shared_ptr<12VacuumObject>FPQ27SetItem13VacuumItemBox = .text:0x8010B7BC; // type:function size:0x5C scope:local
 __ct<PQ27SetItem13VacuumItemBox,Q25boost42checked_deleter<Q27SetItem13VacuumItemBox>>__Q35boost6detail12shared_countFPQ27SetItem13VacuumItemBoxQ25boost42checked_deleter<Q27SetItem13VacuumItemBox> = .text:0x8010B818; // type:function size:0x9C scope:local
 __cl__Q25boost42checked_deleter<Q27SetItem13VacuumItemBox>CFPQ27SetItem13VacuumItemBox = .text:0x8010B8B4; // type:function size:0x3C scope:weak
@@ -9685,9 +9685,9 @@ __ct__Q35boost6detail101sp_counted_base_impl<PQ27SetItem13VacuumItemBox,Q25boost
 OnArrived__Q27SetItem13VacuumItemBoxFv = .text:0x8010B924; // type:function size:0xD0
 __ct__17ItemBoxHitContextFv = .text:0x8010B9F4; // type:function size:0x10 scope:weak
 Update__Q27SetItem13VacuumItemBoxFf = .text:0x8010BA04; // type:function size:0x104
-__ct__Q27SetItem13VacuumItemBoxFP13VacuumCommandi = .text:0x8010BB08; // type:function size:0x9C
-fn_8010B7F8 = .text:0x8010BBA4; // type:function size:0x2C
-fn_8010B824 = .text:0x8010BBD0; // type:function size:0xFC
+__ct__Q27SetItem13VacuumItemBoxFP13VacuumCommandQ37SetItem7ItemBox4Type = .text:0x8010BB08; // type:function size:0x9C
+GetItemName__Q27SetItem7ItemBoxFQ37SetItem7ItemBox4Type = .text:0x8010BBA4; // type:function size:0x2C
+Create__Q27SetItem11ItemBoxTaskFQ37SetItem7ItemBox4TypePC7Vector3P6Angle3f = .text:0x8010BBD0; // type:function size:0xFC
 __ct__Q25boost30shared_ptr<Q27SetItem7ItemBox>FRCQ25boost30shared_ptr<Q27SetItem7ItemBox> = .text:0x8010BCCC; // type:function size:0x40 scope:weak
 __dt__Q25boost30shared_ptr<Q27SetItem7ItemBox>Fv = .text:0x8010BD0C; // type:function size:0x50 scope:weak
 __ct<Q27SetItem7ItemBox>__Q25boost30shared_ptr<Q27SetItem7ItemBox>FPQ27SetItem7ItemBox = .text:0x8010BD5C; // type:function size:0x5C scope:local
@@ -9770,7 +9770,7 @@ __cl<11CharCommand>__Q35boost3_bi143bind_t<v,Q35boost4_mfi40mf1<v,Q27SetItem7Ite
 __cl<Q35boost4_mfi40mf1<v,Q27SetItem7ItemBox,R11CharCommand>,Q35boost3_bi21list1<R11CharCommand>>__Q35boost3_bi63list2<Q35boost3_bi26value<PQ27SetItem7ItemBox>,Q25boost6arg<1>>FQ35boost3_bi7type<v>RQ35boost4_mfi40mf1<v,Q27SetItem7ItemBox,R11CharCommand>RQ35boost3_bi21list1<R11CharCommand>i = .text:0x8010DB68; // type:function size:0x78 scope:local
 unwrap<Q35boost4_mfi40mf1<v,Q27SetItem7ItemBox,R11CharCommand>>__Q25boost3_biFPQ35boost4_mfi40mf1<v,Q27SetItem7ItemBox,R11CharCommand>l = .text:0x8010DBE0; // type:function size:0x4 scope:local
 __vc<PQ27SetItem7ItemBox>__Q35boost3_bi21list1<R11CharCommand>CFRQ35boost3_bi26value<PQ27SetItem7ItemBox> = .text:0x8010DBE4; // type:function size:0x8 scope:local
-__ct__Q27SetItem7ItemBoxFif = .text:0x8010DBEC; // type:function size:0x2F0
+__ct__Q27SetItem7ItemBoxFQ37SetItem7ItemBox4Typef = .text:0x8010DBEC; // type:function size:0x2F0
 __ct<Q35boost3_bi146bind_t<v,Q35boost4_mfi43mf1<v,Q27SetItem7ItemBox,R14RednerDrawArgs>,Q35boost3_bi63list2<Q35boost3_bi26value<PQ27SetItem7ItemBox>,Q25boost6arg<1>>>>__Q25boost73function1<v,R14RednerDrawArgs,Q23std34allocator<Q25boost13function_base>>FQ35boost3_bi146bind_t<v,Q35boost4_mfi43mf1<v,Q27SetItem7ItemBox,R14RednerDrawArgs>,Q35boost3_bi63list2<Q35boost3_bi26value<PQ27SetItem7ItemBox>,Q25boost6arg<1>>> = .text:0x8010DEDC; // type:function size:0x74 scope:local
 assign_to<Q35boost3_bi146bind_t<v,Q35boost4_mfi43mf1<v,Q27SetItem7ItemBox,R14RednerDrawArgs>,Q35boost3_bi63list2<Q35boost3_bi26value<PQ27SetItem7ItemBox>,Q25boost6arg<1>>>>__Q25boost73function1<v,R14RednerDrawArgs,Q23std34allocator<Q25boost13function_base>>FQ35boost3_bi146bind_t<v,Q35boost4_mfi43mf1<v,Q27SetItem7ItemBox,R14RednerDrawArgs>,Q35boost3_bi63list2<Q35boost3_bi26value<PQ27SetItem7ItemBox>,Q25boost6arg<1>>> = .text:0x8010DF50; // type:function size:0x5C scope:local
 assign_to<Q35boost3_bi146bind_t<v,Q35boost4_mfi43mf1<v,Q27SetItem7ItemBox,R14RednerDrawArgs>,Q35boost3_bi63list2<Q35boost3_bi26value<PQ27SetItem7ItemBox>,Q25boost6arg<1>>>>__Q25boost73function1<v,R14RednerDrawArgs,Q23std34allocator<Q25boost13function_base>>FQ35boost3_bi146bind_t<v,Q35boost4_mfi43mf1<v,Q27SetItem7ItemBox,R14RednerDrawArgs>,Q35boost3_bi63list2<Q35boost3_bi26value<PQ27SetItem7ItemBox>,Q25boost6arg<1>>>Q45boost6detail8function16function_obj_tag = .text:0x8010DFAC; // type:function size:0x90 scope:local

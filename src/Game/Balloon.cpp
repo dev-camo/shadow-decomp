@@ -34,6 +34,7 @@
 #include "boost/weak_ptr.hpp"
 #include <cmath>
 
+using Balloon::BalloonParams;
 using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
@@ -42,7 +43,7 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
  * (fn_800E6AC8) adds it to the resource requests (name inferred). */
 static const int kBalloonModelId = 0xC2;
 
-/* What each item 0-7 gives (name inferred): Ring5, Ring10 and Ring20 differ in the count. */
+/* What each BalloonParams::Item gives (name inferred): the three ring items differ in the count. */
 static const ItemKind s_itemKinds[] = {ITEM_RING,     ITEM_RING,         ITEM_RING,
                                        ITEM_BARRIER,  ITEM_HEAT_BARRIER, ITEM_MAGNET_BARRIER,
                                        ITEM_UNBEATEN, ITEM_BLANK};
@@ -61,10 +62,10 @@ const char *Balloon::s_name = "Balloon";
  * constructor of its own (0x800E67B0 here, 0x8010B648 there), so the original had two classes: the
  * linker keeps only one copy of a function that two files define under the same name. */
 struct BalloonHitContext {
-    BalloonHitContext() : item(0), done(false) {}
+    BalloonHitContext() : item(BalloonParams::ITEM_RING5), done(false) {}
 
     /* 0x00 */ Vector3 position; /* where the effect 0xA9 starts */
-    /* 0x0C */ s32 item;
+    /* 0x0C */ BalloonParams::Item item;
     /* Set by GiveItem, which then does nothing in later calls. */
     /* 0x10 */ bool done;
 };
@@ -73,20 +74,20 @@ CHECK_SIZEOF(BalloonHitContext, 0x14);
 /* Gives the context's item to a character (name inferred): the callback for the players that touch
  * the balloon, also called directly for the character that attacks it (OnDamage) or draws it in
  * with the vacuum (VacuumBalloon::OnArrived). Unless the context's done is set, sends the character
- * a Player::GetItemCommand with the item's s_itemKinds entry and a count (5, 10 or 20 for items 0,
- * 1 and 2, 1 for the others), starts the effect 0xA9 at the context's position, plays sound 0xE01D
- * and sets done. */
+ * a Player::GetItemCommand with the item's s_itemKinds entry and a count (5, 10 or 20 for
+ * ITEM_RING5, ITEM_RING10 and ITEM_RING20, 1 for the others), starts the effect 0xA9 at the
+ * context's position, plays sound 0xE01D and sets done. */
 static void GiveItem(boost::shared_ptr<CharInfo> hit, void *context) {
     BalloonHitContext *give = static_cast<BalloonHitContext *>(context);
 
     if (!give->done) {
         int count = 1;
 
-        if (give->item == 0) {
+        if (give->item == BalloonParams::ITEM_RING5) {
             count = 5;
-        } else if (give->item == 1) {
+        } else if (give->item == BalloonParams::ITEM_RING10) {
             count = 10;
-        } else if (give->item == 2) {
+        } else if (give->item == BalloonParams::ITEM_RING20) {
             count = 20;
         }
 
@@ -267,7 +268,7 @@ void Balloon::OnCollision(ColliDetectArgs &args) {
     BalloonHitContext context;
 
     context.position = m_charInfo->m_position;
-    context.item = m_params.item;
+    context.item = static_cast<BalloonParams::Item>(m_params.item);
     ForEachPlayerHit(args, GiveItem, &context);
 
     if (context.done) {
@@ -295,7 +296,7 @@ void Balloon::OnDamage(AttackCallbackParam &param) {
                     BalloonHitContext context;
 
                     context.position = m_charInfo->m_position;
-                    context.item = m_params.item;
+                    context.item = static_cast<BalloonParams::Item>(m_params.item);
                     GiveItem(attacker, &context);
                 }
             }
@@ -331,13 +332,14 @@ void Balloon::UpdateModels() {
 
 } // namespace Balloon
 
-/* Creates a VacuumBalloon with the model and the item, puts it at position with the given
- * rotation and keeps it with a VacuumObjectTask (placeholder name; behaviour and the const pointer
- * spellings inferred). When the VacuumBalloon's allocation fails, the shared pointer is empty and
- * the two virtual calls are still made through it (as in the original); the VacuumObjectTask is
- * constructed only when its own allocation succeeds. */
-static void fn_800E63E8(VacuumCommand *command, boost::shared_ptr<GadgetModelInfo> model, int item,
-                        const Vector3 *position, const Angle3 *rotation);
+/* Creates a VacuumBalloon with the model and the item, puts it at position with the given rotation
+ * and keeps it with a VacuumObjectTask (name, behaviour and the const pointer spellings inferred).
+ * When the VacuumBalloon's allocation fails, the shared pointer is empty and the two virtual calls
+ * are still made through it (as in the original); the VacuumObjectTask is constructed only when its
+ * own allocation succeeds. */
+static void CreateVacuumBalloon(VacuumCommand *command, boost::shared_ptr<GadgetModelInfo> model,
+                                BalloonParams::Item item, const Vector3 *position,
+                                const Angle3 *rotation);
 
 namespace Balloon {
 
@@ -347,8 +349,8 @@ void Balloon::OnCommand(CharCommand &command) {
         VacuumCommand &vacuum = static_cast<VacuumCommand &>(command);
         if (m_model.get() != 0) {
             m_model->DisableAllCollisionSettings();
-            fn_800E63E8(&vacuum, m_model, m_params.item, &m_charInfo->m_position,
-                        &m_charInfo->m_rotation);
+            CreateVacuumBalloon(&vacuum, m_model, static_cast<BalloonParams::Item>(m_params.item),
+                                &m_charInfo->m_position, &m_charInfo->m_rotation);
             m_model.reset();
         }
         m_state = STATE_DONE;
@@ -410,7 +412,7 @@ static const char *GetParamLabel(GadgetParamCursor *cursor) {
 namespace Balloon {
 
 VacuumBalloon::VacuumBalloon(VacuumCommand *command, boost::shared_ptr<GadgetModelInfo> model,
-                             int item)
+                             BalloonParams::Item item)
     : VacuumObject(fn_80237EDC(command), command), m_item(item) {
     m_model = model;
 }
@@ -454,8 +456,9 @@ void VacuumBalloon::OnArrived() {
 
 } // namespace Balloon
 
-static void fn_800E63E8(VacuumCommand *command, boost::shared_ptr<GadgetModelInfo> model, int item,
-                        const Vector3 *position, const Angle3 *rotation) {
+static void CreateVacuumBalloon(VacuumCommand *command, boost::shared_ptr<GadgetModelInfo> model,
+                                BalloonParams::Item item, const Vector3 *position,
+                                const Angle3 *rotation) {
     Balloon::VacuumBalloon *balloon = new Balloon::VacuumBalloon(command, model, item);
     boost::shared_ptr<VacuumObject> object = boost::shared_ptr<VacuumObject>(balloon);
 
@@ -471,8 +474,10 @@ VacuumBalloon::~VacuumBalloon() {}
 } // namespace Balloon
 
 static GadgetParamInfo s_paramInfo[] = {
-    {PARAM_SINT32, "type", 0, 0, 2, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
-    {PARAM_SINT32, "item", 0, 0, 7, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
+    {PARAM_SINT32, "type", Balloon::TYPE_STRAIGHT, Balloon::TYPE_STRAIGHT, Balloon::TYPE_CIRCLE,
+     0.0f, 0.0f, 0.0f, GetParamLabel, 0},
+    {PARAM_SINT32, "item", BalloonParams::ITEM_RING5, BalloonParams::ITEM_RING5,
+     BalloonParams::ITEM_BLANK, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
     {PARAM_SINGLE, "sec", 0, 0, 0, 0.0f, 0.0f, 3600.0f, GetParamName, 0},
     {PARAM_SINGLE, "radius", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetParamLabel, 0},
     {PARAM_SINGLE, "X", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetParamLabel, 0},

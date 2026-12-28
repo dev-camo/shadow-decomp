@@ -29,6 +29,7 @@
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
+using SetItem::ItemBox;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
@@ -409,7 +410,8 @@ static const char *GetParamLabel(GadgetParamCursor *cursor) {
         /* 0 (None) and 4 (HealUnit) have no value label. */
         if (s_select == 0) {
         } else if (s_select == 1) {
-            const char *name = fn_8010B7F8(cursor->m_value);
+            ItemBox::Type type = static_cast<ItemBox::Type>(cursor->m_value);
+            const char *name = ItemBox::GetItemName(type);
 
             if (name != 0 && strcmp(name, "") != 0) {
                 return name;
