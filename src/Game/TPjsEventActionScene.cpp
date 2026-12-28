@@ -10,7 +10,7 @@
 #include "Game/ToRwV3d.h"
 #include "Game/FrameRotationAxes.h"
 #include "Game/TPjsEventActionScene.h"
-#include "Game/FrameEffectPool.h"
+#include "Game/PjsEventActionEffect.h"
 #include "Game/SetClumpWorld.h"
 #include "Game/UnkObject_80051734.h"
 #include "Game/UnkObject_80014534.h"
@@ -25,7 +25,7 @@
 #include "Game/AllocateMemory.h"
 #include "Game/FileManager.h"
 #include "Game/StageStatus.h"
-#include "Game/UnkManager_80170D8C.h"
+#include "Game/PjsEventScript.h"
 #include <cstdio>
 #include <cstring>
 
@@ -259,11 +259,8 @@ void TPjsEventActionScene::Update(float dt) {
             m_player.Update(s_totalFrame);
             m_object.Update(s_totalFrame);
             m_asobi.Update(m_subFrame - m_asobiStartFrame);
-            UnkManagerSingleton_80170D8C::Instance()->fn_80173CD4(m_sceneId, s_totalFrame,
-                                                                  previous);
-            Singleton<UnkFrameEffectPool_803284B4,
-                      CreateStatic<UnkFrameEffectPool_803284B4> >::Instance()
-                ->UpdateMatrices();
+            PjsEventScriptSingleton::Instance()->Update(m_sceneId, s_totalFrame, previous);
+            PjsEventActionEffectSingleton::Instance()->UpdateMatrices();
             m_previousSubFrame = m_subFrame;
         }
     } else {
@@ -300,8 +297,7 @@ void TPjsEventActionScene::UpdateLoad() {
         /* Wait until all parts of the scene and the event's script have loaded. */
         if (m_center.m_loadState == PjsEventCenter::LOAD_STATE_LOADING || m_object.IsLoading() ||
             m_camera.IsLoading() || m_light.IsLoading() || m_player.IsLoading() ||
-            UnkManagerSingleton_80170D8C::Instance()->m_state ==
-                UnkManager_80170D8C::STATE_LOADING ||
+            PjsEventScriptSingleton::Instance()->m_state == PjsEventScript::STATE_LOADING ||
             m_asobi.IsLoading()) {
             break;
         }
@@ -367,15 +363,15 @@ bool TPjsEventActionScene::IsAdbFile(const char *name) {
 }
 
 /* Matching workaround: stands in for a function that the linker removed. The copy of
- * UnkManagerSingleton_80170D8C::Instance (USA (GUPE8P) 0x80170D8C) stands behind SpawnFrameEffect,
- * which does not call it, and ahead of its first remaining caller, UpdateLoad. The compiler puts an
+ * PjsEventScriptSingleton::Instance (USA (GUPE8P) 0x80170D8C) stands behind SpawnFrameEffect, which
+ * does not call it, and ahead of its first remaining caller, UpdateLoad. The compiler puts an
  * inline function's copy behind the first function that calls it, and it generates a file's last
  * function first, so there was a function here that called it. The PS2 release (SLUS-21261), which
  * expands Instance, has the copy of the function that creates the object (CreateStatic::Create) at
  * the same place (0x2FEC70). What else the function did is not known. Revisit if a build that keeps
  * it turns up. */
-UnkManager_80170D8C *UnkDeadStripped_80170D8C() {
-    return UnkManagerSingleton_80170D8C::Instance();
+PjsEventScript *UnkDeadStripped_80170D8C() {
+    return PjsEventScriptSingleton::Instance();
 }
 
 void TPjsEventActionScene::SpawnFrameEffect(int frameId, bool start, u32 effectId) {

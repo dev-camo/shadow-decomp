@@ -71,13 +71,12 @@ class TPjsEventActionManager : public TPjsEventActionData, public Task {
     }
 
     /* The running scene, or null. Matching workaround: an inferred inline function (name and const
-     * inferred), of which no copy is known. UnkManager_80170D8C::fn_80173CD4 replaces a null scene
-     * by a null (USA (GUPE8P) 0x80173E28-0x80173E34; 0x380CA8-0x380CB0 in the PS2 release,
-     * SLUS-21261). It does the same with the manager, whose accessor GetManager has such a
-     * conditional and a copy. Five forms that read s_scenes directly give other code: into a local
-     * with m_slot, with GetSlot() or with the slot in a local of its own, into a variable that the
-     * condition declares, and twice without a variable. Revisit when a copy of the function is
-     * found. */
+     * inferred), of which no copy is known. PjsEventScript::Update replaces a null scene by a null
+     * (USA (GUPE8P) 0x80173E28-0x80173E34; 0x380CA8-0x380CB0 in the PS2 release, SLUS-21261). It
+     * does the same with the manager, whose accessor GetManager has such a conditional and a copy.
+     * Five forms that read s_scenes directly give other code: into a local with m_slot, with
+     * GetSlot() or with the slot in a local of its own, into a variable that the condition
+     * declares, and twice without a variable. Revisit when a copy of the function is found. */
     TPjsEventActionScene *GetScene() const {
         return s_scenes[m_slot] != 0 ? s_scenes[m_slot] : 0;
     }
@@ -93,7 +92,7 @@ class TPjsEventActionManager : public TPjsEventActionData, public Task {
     /* Sets m_isSkipRequested when g_gameState.sequence.canSkipEvent is set (USA 0x801738C4; name
      * inferred). */
     void RequestSkip();
-    /* Releases every pack that UnkPackList_801702E4 registered (USA 0x801738E4; name inferred). */
+    /* Releases every pack that EventPackList registered (USA 0x801738E4; name inferred). */
     void ReleasePacks();
     /* Resets the scene list and the state, then lists which of the scene files A to L of the event
      * exist; with none, the state becomes STATE_FINISH (USA 0x80173908; name inferred). */

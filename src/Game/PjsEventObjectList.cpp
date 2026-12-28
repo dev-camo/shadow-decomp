@@ -5,7 +5,7 @@
 #include "Game/EventControl.h"
 #include "Game/TPjsEventActionScene.h"
 #include "Game/SetClumpWorld.h"
-#include "Game/UnkPackList_801702E4.h"
+#include "Game/EventPackList.h"
 #include "Game/UnkObject_80051734.h"
 #include "Game/TTextureChange.h"
 #include "Game/FileName.h"
@@ -16,9 +16,6 @@
 #include "Game/AllocateMemory.h"
 #include "Game/StageStatus.h"
 #include <cstring>
-
-using Sonicteam::System::CreateStatic;
-using Sonicteam::System::Singleton;
 
 PjsEventObjectList::PjsEventObjectList() {
     memset(m_entries, 0, sizeof(m_entries));
@@ -65,9 +62,7 @@ bool PjsEventObjectList::Load(TOneFile *archive, int index) {
 PjsEventObjectList::Entry *PjsEventObjectList::FindOrCreateEntry(const char *fileName) {
     int i;
     int freeIndex = -1;
-    const char *name =
-        Singleton<UnkPackList_801702E4, CreateStatic<UnkPackList_801702E4> >::Instance()->SkipEbn(
-            fileName);
+    const char *name = EventPackListSingleton::Instance()->SkipEbn(fileName);
     /* The actor name: the file name after its prefix, cut at the first '.' after the first
      * character and before "_CT". */
     char *actorName = CopyNameWithoutExtension(name);

@@ -11,7 +11,7 @@
 #include "Game/StageActionManager.h"
 #include "Game/TGameDefaultParam.h"
 #include "Game/TPjsEventActionData.h"
-#include "Game/UnkManager_80170D8C.h"
+#include "Game/PjsEventScript.h"
 
 const char g_cenExtension[] = ".CEN";
 
@@ -56,7 +56,7 @@ bool PjsEventCenter::Update(float frame) {
         TPjsEventActionData::s_cutCenter = m_keys[TPjsEventActionData::s_cut].position;
     }
 
-    UnkPoints_80170D8C *points = UnkManagerSingleton_80170D8C::Instance()->field_0x8;
+    PjsEventScriptData *script = PjsEventScriptSingleton::Instance()->m_script;
     switch (TPjsEventActionData::s_eventId) {
     case 950:
     case 970:
@@ -91,12 +91,12 @@ bool PjsEventCenter::Update(float frame) {
                         .field_0x50[point]
                         .position;
             }
-        } else if (points != NULL) {
+        } else if (script != NULL) {
             if (TPjsEventActionData::s_sceneId < 0) {
-                TPjsEventActionData::s_basePosition = points->field_0x8[0];
+                TPjsEventActionData::s_basePosition = script->positions[0];
             } else {
                 TPjsEventActionData::s_basePosition =
-                    points->field_0x8[TPjsEventActionData::s_sceneId];
+                    script->positions[TPjsEventActionData::s_sceneId];
             }
         }
         break;

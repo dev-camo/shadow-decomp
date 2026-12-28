@@ -23,9 +23,9 @@ static bool s_stopped;
 /* The colours the file passes by address (names inferred from their users). The original has four
  * separate objects in this order, although the first and the last are equal. */
 static const RwRGBA s_resetColor = {0, 0, 0, 0};
-static const RwRGBA s_rectColor = {255, 128, 0, 64};
-static const RwRGBA s_kind1Color = {255, 255, 255, 255};
-static const RwRGBA s_kind2Color = {0, 0, 0, 0};
+static const RwRGBA s_tintColor = {255, 128, 0, 64};
+static const RwRGBA s_flashColor = {255, 255, 255, 255};
+static const RwRGBA s_fadeOutColor = {0, 0, 0, 0};
 
 void TPjsEventActionFade::Create(int kind) {
     if (!s_stopped) {
@@ -42,19 +42,19 @@ TPjsEventActionFade::TPjsEventActionFade(Task *parent, int kind)
     m_name = "TPjsEventActionFade";
 
     switch (kind) {
-    case 1:
+    case KIND_FLASH:
         m_duration = 1.0f / 6.0f;
         SetFadeDuration(m_duration);
-        SetFadeColor(&s_kind1Color);
+        SetFadeColor(&s_flashColor);
         FadeOut(FALSE, TRUE, 1.0f);
         break;
-    case 2:
+    case KIND_FADE_OUT:
         m_duration = 1.0f / 12.0f;
         SetFadeDuration(m_duration);
-        SetFadeColor(&s_kind2Color);
+        SetFadeColor(&s_fadeOutColor);
         FadeOut(FALSE, TRUE, 1.0f);
         break;
-    case 3:
+    case KIND_TINT:
         m_layer = CreateRender(RenderLevelManager::Instance()->GetLevel(RenderLevel_Trans));
         m_layer->m_drawCallback =
             RenderDrawCallback(boost::bind(&TPjsEventActionFade::OnDraw, this, _1));
@@ -71,19 +71,19 @@ TPjsEventActionFade::TPjsEventActionFade(Task *parent, int kind)
 }
 
 TPjsEventActionFade::~TPjsEventActionFade() {
-    if (m_kind != 3) {
+    if (m_kind != KIND_TINT) {
         ResetFade();
     }
 }
 
 void TPjsEventActionFade::Update(float dt) {
-    if (m_kind != 3 && s_stopped) {
+    if (m_kind != KIND_TINT && s_stopped) {
         Finish();
         return;
     }
 
     switch (m_kind) {
-    case 1:
+    case KIND_FLASH:
         if (m_isFadingOut) {
             if (GetFadeState() == FadeManager::STATE_COVERED) {
                 m_isFadingOut = false;
@@ -93,7 +93,7 @@ void TPjsEventActionFade::Update(float dt) {
             Finish();
         }
         break;
-    case 3:
+    case KIND_TINT:
         break;
     default:
         Finish();
@@ -103,8 +103,8 @@ void TPjsEventActionFade::Update(float dt) {
 
 void TPjsEventActionFade::OnDraw(RednerDrawArgs &args) {
     switch (m_kind) {
-    case 3:
-        Display2DSquare(&m_rect, &s_rectColor, 0);
+    case KIND_TINT:
+        Display2DSquare(&m_rect, &s_tintColor, 0);
         break;
     }
 }

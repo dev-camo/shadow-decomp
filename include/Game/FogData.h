@@ -60,8 +60,8 @@ class FogData : public Sonicteam::System::Singleton<FogData> {
     /* 0x00 */ State m_state;
     /* 0x04 */ FogRecord *m_data;
     /* While it is set, TFogSet leaves the camera and the fog alone. It is set from the request for
-     * an event's script until the script is freed (UnkManager_80170D8C); the script sets the
-     * camera's far plane itself. */
+     * an event's script until the script is freed (PjsEventScript); the script sets the camera's
+     * far plane itself. */
     /* 0x08 */ bool m_isSuspended;
     /* The length is inferred. In the North American Xbox release the flag that says whether the
      * static object is constructed stands 0x2C behind the object's start (0x549788 and 0x54975C),

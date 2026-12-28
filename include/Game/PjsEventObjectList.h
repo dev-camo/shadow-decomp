@@ -42,8 +42,7 @@ class PjsEventObjectList {
 
     /* Returns the entry of the actor that the file belongs to. Without one, it creates the actor in
      * the first free entry; returns null when all are in use. The actor's name is the file's name
-     * without its prefix (UnkPackList_801702E4::SkipEbn), its extension and everything from "_CT"
-     * on. */
+     * without its prefix (EventPackList::SkipEbn), its extension and everything from "_CT" on. */
     Entry *FindOrCreateEntry(const char *fileName);
     /* Destroys the actor of entry index and empties the entry, if it is in use.
      *
