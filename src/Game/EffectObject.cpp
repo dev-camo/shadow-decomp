@@ -153,7 +153,7 @@ void EffectObject::Update(float deltaTime) {
         return;
     }
     if ((m_flags & ELEMENT_STOP_REQUESTED) &&
-        (!(m_definitionFlags & 0x40000) || m_commandHead == 0)) {
+        (!(m_definitionFlags & EFFECT_DEF_FINISH_COMMANDS) || m_commandHead == 0)) {
         m_flags &= ~ELEMENT_ACTIVE;
         return;
     }
@@ -162,7 +162,8 @@ void EffectObject::Update(float deltaTime) {
     if (m_flags & ELEMENT_UPDATED) {
         m_elapsed += deltaTime;
     }
-    if (!(m_definitionFlags & 1) && m_elapsed > 0.0001f + definition->duration) {
+    if (!(m_definitionFlags & EFFECT_DEF_INFINITE_DURATION) &&
+        m_elapsed > 0.0001f + definition->duration) {
         m_flags &= ~ELEMENT_ACTIVE;
         return;
     }

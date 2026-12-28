@@ -3,6 +3,7 @@
 #include "Game/EffectRayExecUnit.h"
 #include "Game/EffectCommandExec.h"
 #include "Game/EffectSystemRW3.h"
+#include "Game/UnkEffectFileData.h"
 #include "rw/rwcore.h"
 /* Matching workaround: nothing here uses <cmath>, which the original probably included through one
  * of the library's headers. GC/2.7 shares one base address for a section's data only when the
@@ -81,7 +82,7 @@ void EffectRayRW3::Render() {
             } else {
                 endpoint = position - direction * (ray->m_length / length);
             }
-            if ((m_definitionFlags & 0x800) != 0) {
+            if ((m_definitionFlags & System::EFFECT_DEF_LINK_TRANSFORM) != 0) {
                 position = m_transform * position;
                 endpoint = m_transform * endpoint;
             }
@@ -145,7 +146,7 @@ void EffectRayRW3::Render() {
         RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLNONE);
         RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, 0);
-        if ((m_definitionFlags & 2) != 0) {
+        if ((m_definitionFlags & System::EFFECT_DEF_DISABLE_FOG) != 0) {
             RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
         } else {
             RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)TRUE);

@@ -7,6 +7,7 @@
 #include "Game/EffectSystem.h"
 #include "Game/EffectManager.h"
 #include "Game/EffectArranger.h"
+#include "Game/UnkEffectFileData.h"
 /* Matching workaround: <cmath> is included as in EffectRayRW3.cpp. The constructors of the vector,
  * scale and color commands address each of their .rodata constants separately. */
 #include <cmath>
@@ -774,7 +775,7 @@ bool EffCmdLaunchExec::Update(float deltaTime) {
         m_transform.RotateY(m_rotation.y);
         m_transform.RotateX(m_rotation.x);
         m_transform.Scale(m_scale);
-        if ((parent->m_definitionFlags & ARRANGER_LINK_TRANSFORM) != 0) {
+        if ((parent->m_definitionFlags & EFFECT_DEF_LINK_TRANSFORM) != 0) {
             child->SetMatrixSource(&m_transform);
         } else {
             child->SetBaseMatrix(m_transform);
@@ -798,7 +799,7 @@ bool EffCmdLaunchExec::Update(float deltaTime) {
             return false;
         }
     }
-    if ((parent->m_definitionFlags & ARRANGER_LINK_TRANSFORM) != 0) {
+    if ((parent->m_definitionFlags & EFFECT_DEF_LINK_TRANSFORM) != 0) {
         m_transform = parent->m_transform;
         m_transform.Translate(m_translation);
         m_transform.RotateZ(m_rotation.z);

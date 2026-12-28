@@ -145,7 +145,7 @@ EffectRay::EffectRay(UnkEffectElementData6 *definition, EffectLaunchInfo *info,
     if (definition->emitter.shape != 0) {
         m_definitionFlags |= definition->emitter.shape->flags;
     }
-    if ((m_definitionFlags & 0x400) != 0) {
+    if ((m_definitionFlags & EFFECT_DEF_USE_FRICTION) != 0) {
         m_friction = definition->friction;
     }
     m_rayPool = new EffectPool(sizeof(EffectRayExecUnit), m_capacity);
@@ -363,7 +363,7 @@ void EffectRay::EmitRays(float deltaTime) {
                 static_cast<const UnkEffectParticleShape0 *>(shape);
             angleRange = data->angle;
             float angle;
-            if ((m_definitionFlags & 0x40) != 0 && quantity > 1) {
+            if ((m_definitionFlags & EFFECT_DEF_UNIFORM_ANGLE) != 0 && quantity > 1) {
                 if (angleRange > 360.0f - 0.0001f) {
                     angle = angleRange * (static_cast<float>(i) / quantity);
                 } else {
@@ -376,7 +376,7 @@ void EffectRay::EmitRays(float deltaTime) {
             float radius = 0.0f;
             float spread = 0.0f;
             if (data->radius > 0.0001f) {
-                if ((m_definitionFlags & 0x80) != 0) {
+                if ((m_definitionFlags & EFFECT_DEF_FIXED_RADIUS) != 0) {
                     radius = data->radius;
                 } else {
                     radius = data->radius * EffectSystem::GetInstance()->Random();
@@ -405,7 +405,7 @@ void EffectRay::EmitRays(float deltaTime) {
             float angle = range * EffectSystem::GetInstance()->Random() - data->angle;
             radius = 0.0f;
             if (data->radius > 0.0001f) {
-                if ((m_definitionFlags & 0x80) != 0) {
+                if ((m_definitionFlags & EFFECT_DEF_FIXED_RADIUS) != 0) {
                     radius = data->radius;
                 } else {
                     radius = data->radius * EffectSystem::GetInstance()->Random();
@@ -418,7 +418,7 @@ void EffectRay::EmitRays(float deltaTime) {
             float z = spreadSine * std::cos(angle);
             ray->m_position.Set(x * radius, spreadCosine * radius, z * radius);
             ray->m_velocity.Set(x * speed, spreadCosine * speed, z * speed);
-            if ((m_definitionFlags & 0x20) != 0) {
+            if ((m_definitionFlags & EFFECT_DEF_INVERT_VELOCITY) != 0) {
                 ray->m_velocity.x = -ray->m_velocity.x;
                 ray->m_velocity.y = -ray->m_velocity.y;
                 ray->m_velocity.z = -ray->m_velocity.z;
@@ -438,7 +438,7 @@ void EffectRay::EmitRays(float deltaTime) {
             break;
         }
         }
-        if ((m_definitionFlags & 0x800) == 0) {
+        if ((m_definitionFlags & EFFECT_DEF_LINK_TRANSFORM) == 0) {
             ray->m_position = m_transform * ray->m_position;
             ray->m_velocity = m_transform.TransformDirection(ray->m_velocity);
         }
@@ -450,7 +450,7 @@ void EffectRay::EmitRays(float deltaTime) {
 void EffectRay::UpdateRays(float deltaTime) {
     const UnkEffectElementData6 *definition =
         static_cast<const UnkEffectElementData6 *>(m_definition);
-    if ((m_definitionFlags & 0x100) == 0) {
+    if ((m_definitionFlags & EFFECT_DEF_INFINITE_LIFETIME) == 0) {
         float lifetime = definition->lifetime;
         for (EffectRayExecUnit *ray = m_head; ray != 0; ray = ray->m_next) {
             if ((m_flags & ELEMENT_UPDATED) != 0) {
@@ -548,7 +548,8 @@ void EffectRay::Update(float deltaTime) {
         if ((m_flags & ELEMENT_UPDATED) != 0) {
             m_elapsed += deltaTime;
         }
-        if ((m_definitionFlags & 1) == 0 && m_elapsed > 0.0001f + definition->emitter.duration) {
+        if ((m_definitionFlags & EFFECT_DEF_INFINITE_DURATION) == 0 &&
+            m_elapsed > 0.0001f + definition->emitter.duration) {
             m_flags &= ~ELEMENT_ACTIVE;
             return;
         }
@@ -585,7 +586,7 @@ void EffectRay::Update(float deltaTime) {
         }
         UpdateTransform(deltaTime);
         if ((m_flags & ELEMENT_STOP_REQUESTED) != 0) {
-            if ((m_definitionFlags & 0x40000) != 0 && m_commandHead != 0) {
+            if ((m_definitionFlags & EFFECT_DEF_FINISH_COMMANDS) != 0 && m_commandHead != 0) {
                 EmitRays(deltaTime);
                 UpdateRays(deltaTime);
             } else {

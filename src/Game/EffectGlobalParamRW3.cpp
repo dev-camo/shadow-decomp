@@ -2,6 +2,7 @@
 #include "Game/EffectGlobalParamRW3.h"
 #include "Game/EffectManagerRW3.h"
 #include "Game/EffectGlobalParamData.h"
+#include "Game/UnkEffectFileData.h"
 
 namespace Effect {
 namespace RW3 {
@@ -22,7 +23,7 @@ EffectGlobalParamRW3::EffectGlobalParamRW3(System::UnkEffectElementData8 *defini
             m_initialGlare = rwManager->GetGlareParam();
             const System::EffectGlareParamData *data =
                 static_cast<const System::EffectGlareParamData *>(m_paramData);
-            if ((m_definitionFlags & 0x10000) != 0) {
+            if ((m_definitionFlags & System::EFFECT_DEF_ENABLE_PARAM) != 0) {
                 m_targetGlare.m_enable = true;
             } else {
                 m_targetGlare.m_enable = false;
@@ -61,7 +62,7 @@ EffectGlobalParamRW3::EffectGlobalParamRW3(System::UnkEffectElementData8 *defini
             m_initialBlur = rwManager->GetBlurParam();
             const System::EffectBlurParamData *data =
                 static_cast<const System::EffectBlurParamData *>(m_paramData);
-            if ((m_definitionFlags & 0x10000) != 0) {
+            if ((m_definitionFlags & System::EFFECT_DEF_ENABLE_PARAM) != 0) {
                 m_targetBlur.m_enable = true;
             } else {
                 m_targetBlur.m_enable = false;
@@ -76,7 +77,7 @@ EffectGlobalParamRW3::EffectGlobalParamRW3(System::UnkEffectElementData8 *defini
             m_initialScreenColor = rwManager->GetScreenColorParam();
             const System::EffectScreenColorParamData *data =
                 static_cast<const System::EffectScreenColorParamData *>(m_paramData);
-            if ((m_definitionFlags & 0x10000) != 0) {
+            if ((m_definitionFlags & System::EFFECT_DEF_ENABLE_PARAM) != 0) {
                 m_targetScreenColor.m_enable = true;
             } else {
                 m_targetScreenColor.m_enable = false;
@@ -105,7 +106,7 @@ EffectGlobalParamRW3::EffectGlobalParamRW3(System::UnkEffectElementData8 *defini
             m_initialShimmer = rwManager->GetFullScreenShimmerParam();
             const System::EffectFullScreenShimmerParamData *data =
                 static_cast<const System::EffectFullScreenShimmerParamData *>(m_paramData);
-            if ((m_definitionFlags & 0x10000) != 0) {
+            if ((m_definitionFlags & System::EFFECT_DEF_ENABLE_PARAM) != 0) {
                 m_targetShimmer.m_enable = true;
             } else {
                 m_targetShimmer.m_enable = false;

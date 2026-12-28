@@ -250,14 +250,15 @@ void EffectShimmer::Update(float deltaTime) {
         return;
     }
     if ((m_flags & ELEMENT_STOP_REQUESTED) != 0 &&
-        ((m_definitionFlags & 0x40000) == 0 || m_commandHead == 0)) {
+        ((m_definitionFlags & EFFECT_DEF_FINISH_COMMANDS) == 0 || m_commandHead == 0)) {
         m_flags &= ~ELEMENT_ACTIVE;
         return;
     }
     if ((m_flags & ELEMENT_UPDATED) != 0) {
         m_elapsed += deltaTime;
     }
-    if ((m_definitionFlags & 1) == 0 && m_elapsed > 0.0001f + m_duration) {
+    if ((m_definitionFlags & EFFECT_DEF_INFINITE_DURATION) == 0 &&
+        m_elapsed > 0.0001f + m_duration) {
         m_flags &= ~ELEMENT_ACTIVE;
         return;
     }
