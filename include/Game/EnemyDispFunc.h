@@ -18,58 +18,61 @@ struct UnkEnemyDispEvent_8019B40C {
 };
 CHECK_SIZEOF(UnkEnemyDispEvent_8019B40C, 0x4);
 
-/* RTTI-proven class with 21 virtual slots (0x08-0x58). Slots 0x40-0x58 return nothing in the
- * base (except 0x44, which returns 0); their parameter lists are not recovered unless noted.
- * EnemyDispCommon binds slot 0x40 as the callback of its model's Unk801A4430
- * (0x801A1798-0x801A1814), so slot 0x40 receives that object's motion events.
- * The original constructor stores the vptr at 0xC, after the vector at 0.
- */
+/* EnemyDispFunc is the original RTTI name. The vptr at 0x0C follows the vector.
+ * EnemyDispCommon binds slot 0x40 to receive motion events from the model's Unk801A4430
+ * (USA (GUPE8P) 0x801A1798 to 0x801A1814). The parameter lists for slots 0x40 through 0x58
+ * are inferred from the callers and overrides.
+ *
+ * The vtable at 0x8053A480 uses seven defaults from files linked before Enemy.cpp. EggPawn
+ * supplies slot 0x1C, BkWingLargeAI 0x20 and 0x50, GunBeetle 0x24, SoldierCommonAI 0x30,
+ * BkSoldierAI 0x3C and BkWormAI 0x4C. The other 14 follow the initializer in Enemy.cpp. */
 class EnemyDispFunc {
   public:
     /* 0x00 */ Vector3 field_0x0;
 
-    virtual void fn_8019B3A0();            // 0x08
-    virtual void fn_8019B3A4(float);       // 0x0C
-    virtual void fn_8019B3A8(float);       // 0x10
-    virtual const Matrix34 *fn_8019B3AC(); // 0x14
-    virtual Unk801A35AC *fn_8019B3B4();    // 0x18
-    // 0x1C; defined in the class: the DOL keeps the EggPawn file's copy (0x8017CC74, USA), which
-    // follows its first caller there; this class's vtable (0x8053A480, USA) lists it.
-    virtual Unk801A4430 *fn_8017CC74() {
+    virtual void fn_8019B3A0() {}           // 0x08
+    virtual void fn_8019B3A4(float) {}      // 0x0C
+    virtual void fn_8019B3A8(float) {}      // 0x10
+    virtual const Matrix34 *fn_8019B3AC() { // 0x14
         return 0;
     }
-    // 0x20 and 0x50 are defined in the class: the DOL keeps the BkWingLargeAI file's copies
-    // (0x80181038 and 0x801812C8, USA), each after its first caller there.
-    virtual boost::shared_ptr<EnemyRender> fn_80181038() {
+    virtual Unk801A35AC *fn_8019B3B4() { // 0x18
+        return 0;
+    }
+    virtual Unk801A4430 *fn_8017CC74() { // 0x1C
+        return 0;
+    }
+    virtual boost::shared_ptr<EnemyRender> fn_80181038() { // 0x20
         return boost::shared_ptr<EnemyRender>();
     }
-    // 0x24; defined in the class: the DOL keeps the GunBeetle file's copy (0x8019448C, USA), the
-    // first to emit it.
-    virtual Matrix34 *fn_8019448C(unsigned int) {
+    virtual Matrix34 *fn_8019448C(unsigned int) { // 0x24
         return 0;
     }
-    virtual Vector3 fn_8019B3BC(); // 0x28
-    virtual Vector3 fn_8019B3DC(); // 0x2C
-    // 0x30; slots 0x30 and 0x3C are defined in the class like 0x1C: the DOL keeps the
-    // SoldierCommonAI file's copy of 0x30 (0x80188E0C, USA) and the BkSoldierAI file's of 0x3C
-    // (0x8017F234), which follow their first callers there; this class's vtable lists them.
-    virtual void fn_80188E0C(float) {}
-    virtual float fn_8019B3FC(); // 0x34
-    // 0x38; the second vector is taken by value: BkWingSmallBase copies it before the call.
-    virtual void fn_8019B404(const Vector3 &, Angle3);
-    virtual void fn_8017F234(bool) {}                            // 0x3C
-    virtual void fn_8019B408(EnemyMotionEventArg &event);        // 0x40
-    virtual bool fn_8019B40C(UnkEnemyDispEvent_8019B40C *event); // 0x44
-    // 0x48. The two vectors are inferred from EnemyStatusCommon::fn_801A8020, which passes the
-    // attack parameter's vectors at 0x18 and 0x34; EnemyDispCommon's override passes the second
-    // to GetAngleXY as a direction. The parameter names are inferred.
-    virtual void fn_8019B414(const Vector3 &position, const Vector3 &direction);
-    // 0x4C; defined in the class: the DOL keeps the BkWormAI file's copy (0x801834D4, USA), which
-    // follows its first caller there.
-    virtual void fn_801834D4() {}
-    virtual void fn_801812C8() {}   // 0x50
-    virtual void fn_8019B418();     // 0x54
-    virtual void fn_8019B41C(bool); // 0x58; its override stores a byte like 0x3C's (bool inferred)
+    virtual Vector3 fn_8019B3BC() { // 0x28
+        return field_0x0;
+    }
+    virtual Vector3 fn_8019B3DC() { // 0x2C
+        return field_0x0;
+    }
+    virtual void fn_80188E0C(float) {} // 0x30
+    virtual float fn_8019B3FC() {      // 0x34
+        return 1.0f;
+    }
+    // BkWingSmallBase copies the rotation before the call, which suggests a value parameter.
+    virtual void fn_8019B404(const Vector3 &, Angle3) {}          // 0x38
+    virtual void fn_8017F234(bool) {}                             // 0x3C
+    virtual void fn_8019B408(EnemyMotionEventArg &event) {}       // 0x40
+    virtual bool fn_8019B40C(UnkEnemyDispEvent_8019B40C *event) { // 0x44
+        return false;
+    }
+    // EnemyStatusCommon::fn_801A8020 passes the point and direction at offsets 0x18 and 0x34
+    // in AttackCallbackParam. EnemyDispCommon passes the direction to GetAngleXY.
+    virtual void fn_8019B414(const Vector3 &position, const Vector3 &direction) {} // 0x48
+    virtual void fn_801834D4() {}                                                  // 0x4C
+    virtual void fn_801812C8() {}                                                  // 0x50
+    virtual void fn_8019B418() {}                                                  // 0x54
+    // EnemyDispCommon stores a byte in its overrides of slots 0x3C and 0x58 (bool inferred).
+    virtual void fn_8019B41C(bool) {} // 0x58
 };
 CHECK_SIZEOF(EnemyDispFunc, 0x10);
 

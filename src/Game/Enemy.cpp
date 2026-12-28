@@ -169,10 +169,6 @@ bool Enemy::fn_8019AD0C() {
     return false;
 }
 
-inline float EnemyParaFunc::fn_8019AD04() const {
-    return 0.0f;
-}
-
 bool Enemy::fn_8019ABF4() {
     float dt = fn_8017C3B0(this);
     float turnSpeed = m_parameter->fn_8019AD04();
@@ -271,125 +267,6 @@ extern "C" void *fn_8019A890(int key, int index) {
         }
     }
     return entries;
-}
-
-/* Matching workaround: EnemyCtrlFunc::EnemyCtrlFunc and the trivial EnemyDispFunc / EnemyCtrlFunc /
- * EnemyMoveFunc / EnemyParaFunc base virtuals below are defined inline in this file so their weak
- * copies and vtables are emitted after __sinit in exact original order without changing unrelated
- * units that include those headers. Distinct from ordinary header-defined inlines: other units
- * that call them rely on MWCC emitting and the linker resolving the linked weak copies. Revisit
- * when those headers are refactored to inline defaults. */
-inline EnemyCtrlFunc::EnemyCtrlFunc() {}
-
-inline void EnemyDispFunc::fn_8019B3A0() {}
-inline void EnemyDispFunc::fn_8019B3A4(float) {}
-inline void EnemyDispFunc::fn_8019B3A8(float) {}
-inline const Matrix34 *EnemyDispFunc::fn_8019B3AC() {
-    return 0;
-}
-inline Unk801A35AC *EnemyDispFunc::fn_8019B3B4() {
-    return 0;
-}
-inline Vector3 EnemyDispFunc::fn_8019B3BC() {
-    return field_0x0;
-}
-inline Vector3 EnemyDispFunc::fn_8019B3DC() {
-    return field_0x0;
-}
-inline float EnemyDispFunc::fn_8019B3FC() {
-    return 1.0f;
-}
-inline void EnemyDispFunc::fn_8019B404(const Vector3 &, Angle3) {}
-inline void EnemyDispFunc::fn_8019B408(EnemyMotionEventArg &) {}
-inline bool EnemyDispFunc::fn_8019B40C(UnkEnemyDispEvent_8019B40C *) {
-    return false;
-}
-inline void EnemyDispFunc::fn_8019B414(const Vector3 &, const Vector3 &) {}
-inline void EnemyDispFunc::fn_8019B418() {}
-inline void EnemyDispFunc::fn_8019B41C(bool) {}
-
-inline void EnemyCtrlFunc::SetupCtrl() {}
-inline void EnemyCtrlFunc::UpdateCtrl(float) {}
-inline const Angle3 &EnemyCtrlFunc::GetTargetRotation() {
-    return m_targetRotation;
-}
-inline float EnemyCtrlFunc::GetTargetYaw() {
-    return 0.0f;
-}
-
-inline void EnemyMoveFunc::fn_8019B438() {}
-inline void EnemyMoveFunc::fn_8019B43C(float) {}
-inline bool EnemyMoveFunc::fn_8019B440() {
-    return false;
-}
-inline bool EnemyMoveFunc::fn_8019B448() {
-    return false;
-}
-inline bool EnemyMoveFunc::fn_8019B450() {
-    return false;
-}
-inline float EnemyMoveFunc::fn_8019B458() {
-    return 0.0f;
-}
-inline void EnemyMoveFunc::fn_8019B460() {}
-
-inline EnemyGroup EnemyParaFunc::GetGroup() const {
-    return ENEMY_GROUP_NONE;
-}
-inline const char *EnemyParaFunc::fn_8019B46C() const {
-    return 0;
-}
-inline const char *EnemyParaFunc::fn_8019B474() const {
-    return 0;
-}
-inline const char *EnemyParaFunc::fn_8019B47C() const {
-    return 0;
-}
-inline const char *EnemyParaFunc::fn_8019B484() const {
-    return 0;
-}
-inline const float *EnemyParaFunc::fn_8019B48C() const {
-    return 0;
-}
-inline float EnemyParaFunc::fn_8019B494() const {
-    return 0.0f;
-}
-inline float EnemyParaFunc::fn_8019B49C() const {
-    return 0.0f;
-}
-inline float EnemyParaFunc::fn_8019B4A4() const {
-    return 0.0f;
-}
-inline float EnemyParaFunc::fn_8019B4AC() const {
-    return 0.0f;
-}
-inline int EnemyParaFunc::fn_8019B4B4() const {
-    return 0;
-}
-inline void EnemyParaFunc::fn_8019B4BC(const UnkEnemyParaData_8017B8E4 *) {}
-inline const UnkEnemyParaData_8017B8E4 *EnemyParaFunc::fn_8019B4C0() {
-    return 0;
-}
-inline int EnemyParaFunc::fn_8019B4C8() {
-    return -1;
-}
-inline int EnemyParaFunc::fn_8019B4D0() const {
-    return -1;
-}
-inline int EnemyParaFunc::fn_8019B4D8() {
-    return -1;
-}
-inline float EnemyParaFunc::fn_8019B4E0() const {
-    return 0.0f;
-}
-inline float EnemyParaFunc::fn_8019B4E8() const {
-    return 0.0f;
-}
-inline const float *EnemyParaFunc::fn_8019B4F0() const {
-    return 0;
-}
-inline const UnkEnemyParaEntry_801A6230 *EnemyParaFunc::fn_8019B4F8() const {
-    return 0;
 }
 
 EnemyParaFunc lbl_805EF6E8;
