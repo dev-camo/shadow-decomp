@@ -18,9 +18,9 @@ class ExternalCameraRequest;
 
 /* BossCtrlUnit and the classes below have their names and bases from RTTI. A boss creates its
  * control units and hands them to its BossVarParam (BossVarParam::AddCtrlUnit). Most unit classes
- * have BossCtrlUnit as a virtual base, so their constructors also take the compiler's flag that says
- * whether to construct the virtual base. Besides the constructors and destructors, Update and the
- * pure methods that BossModeCtrlUnit and BossCtrlUnit_CheckMotionAttribute add and
+ * have BossCtrlUnit as a virtual base, so their constructors also take the compiler's flag that
+ * says whether to construct the virtual base. Besides the constructors and destructors, Update and
+ * the pure methods that BossModeCtrlUnit and BossCtrlUnit_CheckMotionAttribute add and
  * BossCtrlUnit_FixLookCharCamera's own further virtual method are declared. Member names and
  * non-virtual method names are inferred from their bodies and callers; BossCtrlUnit_DamageEff's
  * tail from 0xC is unmapped. */
@@ -114,7 +114,7 @@ class BossCtrlUnit_FixLookCharCamera : public virtual BossCtrlUnit {
     BossCtrlUnit_FixLookCharCamera(BossVarParam *param);
     virtual ~BossCtrlUnit_FixLookCharCamera();
     virtual bool Update(float arg);
-    /* Update (0x8029120C) calls it while BossVarParam::field_0x1A is not zero to update camera
+    /* Update (0x8029120C) calls it while BossVarParam::m_battleActive is not zero to update camera
      * parameters and test whether the FixLookChar camera request should stay active (bool return
      * and name inferred). The base implementation (0x80291514) returns true. */
     virtual bool UpdateCondition();
@@ -137,10 +137,10 @@ class BossCtrlUnit_FixLookCharCamera : public virtual BossCtrlUnit {
     /* Passed to CameraModeFixLookChar::SetOffset when Update creates a request (zero vector at
      * construction). */
     /* 0x18 */ Vector3 m_offset;
-    /* Set while BossVarParam::field_0x1A is zero and cleared at the end of every update where it is
-     * non-zero. When set on an update that creates a camera request, Update passes adjust IDs 0
-     * (with null enter params) and 2 (with exit params from m_endAdjustSec) to fn_801CED24 instead
-     * of 4 (with enter params from m_startAdjustSec) and 4 (with exit params). */
+    /* Set while BossVarParam::m_battleActive is zero and cleared at the end of every update where
+     * it is non-zero. When set on an update that creates a camera request, Update passes adjust IDs
+     * 0 (with null enter params) and 2 (with exit params from m_endAdjustSec) to fn_801CED24
+     * instead of 4 (with enter params from m_startAdjustSec) and 4 (with exit params). */
     /* 0x24 */ bool m_afterEvent;
     /* The active external camera request (see GetCameraRequest). */
     /* 0x28 */ boost::weak_ptr<PJSCamera::ExternalCameraRequest> m_request;
@@ -177,7 +177,7 @@ class BossCtrlUnit_Shadow : public BossCtrlUnit {
   public:
     BossCtrlUnit_Shadow(BossVarParam *param, float size);
     virtual ~BossCtrlUnit_Shadow();
-    /* Shows the shadow while BossVarParam::field_0x1B is zero, places it at the first hit of a
+    /* Shows the shadow while BossVarParam::m_fadeOut is zero, places it at the first hit of a
      * probe from the boss's position 1000 units straight down (keeping the last position when
      * nothing is hit) and passes m_groundRecord with m_size to fn_802DE99C. Returns false. */
     virtual bool Update(float arg);
@@ -203,7 +203,7 @@ class BossCtrlUnit_PlayCameraMotion : public BossCtrlUnit {
     /* Withdraws the camera request (fn_801CEAD4). */
     virtual ~BossCtrlUnit_PlayCameraMotion();
     /* Advances the motion time by arg scaled to frames (fn_80011B7C); returns true when the motion
-     * reports its end while BossVarParam::field_0x1A is not zero. In matching builds m_motion
+     * reports its end while BossVarParam::m_battleActive is not zero. In matching builds m_motion
      * must not be null; other builds treat a missing motion as ended. */
     virtual bool Update(float arg);
 
@@ -239,7 +239,7 @@ class BossCtrlUnit_PlayCameraMotion : public BossCtrlUnit {
 CHECK_SIZEOF(BossCtrlUnit_PlayCameraMotion, 0x54);
 
 /* BossCtrlUnit_DamageEff: constructor at 0x80292528. It sets m_phase to 2 and passes the
- * variables' field_0x34 and m_materialParam with four float constants to fn_80336888. The Egg
+ * variables' m_render and m_materialParam with four float constants to fn_80336888. The Egg
  * Mecha's damage callback creates one for each hit (0x802A63CC). The region from 0xC is not set by
  * the constructor and not mapped. */
 class BossCtrlUnit_DamageEff : public BossCtrlUnit {

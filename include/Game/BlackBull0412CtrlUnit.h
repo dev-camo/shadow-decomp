@@ -64,8 +64,8 @@ struct BlackBullParams {
     /* Initial WAIT timer (seconds) when m_skipWaitDelay is clear (0210 ATK_CLOSERANGE bypasses
      * it). */
     /* 0x18 */ float waitTime;
-    /* Elapsed-time threshold in GET_ATK (seconds) to clear field_0x18 while 0210 combo damage is at
-     * or below the limit or 0412 hit count is below it. */
+    /* Elapsed-time threshold in GET_ATK (seconds) to clear m_damageDisabled while 0210 combo damage
+     * is at or below the limit or 0412 hit count is below it. */
     /* 0x1C */ float hitInvincibleTime;
     /* Hero gauge points added per unit of eye damage in AttackCallbackEye::OnDamage. */
     /* 0x20 */ int heroGaugePerDamage;
@@ -254,7 +254,7 @@ CHECK_SIZEOF(BlackBull0412VarParam, 0x1B8);
  * are borrowed from the caller and must remain valid for the unit's lifetime. */
 class BlackBullCtrlUnit : public virtual BossCtrlUnit {
   public:
-    /* Mode numbers stored in BossVarParam::field_0xC and field_0x14 (names inferred from the
+    /* Mode numbers stored in BossVarParam::m_mode and m_nextMode (names inferred from the
      * BlackBull0210ModeCtrlUnit_* and BlackBull0412ModeCtrlUnit_* RTTI class names). Both stages
      * share one numbering: MODE_CHASE, MODE_DIZZY and MODE_MOVETEST have units only in
      * BlackBull0210, and MODE_ATK_CHARGE only in BlackBull0412. */
@@ -302,9 +302,10 @@ class BlackBull0412CtrlUnit : public BlackBullCtrlUnit {
 };
 CHECK_SIZEOF(BlackBull0412CtrlUnit, 0x20);
 
-/* Selects and blends movement motions from field_0x44 offsets based on m_remainingTurn (radians,
- * compared against m_params.turnMotionAngle and m_params.turnHardAngle in degrees) and motion
- * flags. Update requires non-null m_blackBull0412Param and m_blackBull0412Param->field_0x3C. */
+/* Selects and blends movement motions from m_motionIdBase offsets based on m_remainingTurn
+ * (radians, compared against m_params.turnMotionAngle and m_params.turnHardAngle in degrees) and
+ * motion flags. Update requires non-null m_blackBull0412Param and
+ * m_blackBull0412Param->m_motion. */
 class BlackBull0412CtrlUnit_MoveMotion : public BlackBull0412CtrlUnit {
   public:
     BlackBull0412CtrlUnit_MoveMotion(BlackBull0412VarParam *param);

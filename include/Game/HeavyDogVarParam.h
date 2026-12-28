@@ -77,7 +77,7 @@ struct HeavyDogParams {
     /* Set in the constructor; unread in retail code. */
     /* 0x20 */ float field_0x20;
     /* Post-hit invincibility duration in GET_ATK (seconds). No code stores
-     * HeavyDogCtrlUnit::MODE_GET_ATK in field_0x14, so neither boss enters GET_ATK in retail
+     * HeavyDogCtrlUnit::MODE_GET_ATK in m_nextMode, so neither boss enters GET_ATK in retail
      * code. */
     /* 0x24 */ float hitInvincibleTime;
     /* Dark gauge points added per unit of damage taken on the canopy and on a launcher. */
@@ -156,7 +156,7 @@ struct HeavyDogVarParam : public BossVarParam {
         m_launcherCount = 0;
         m_selectedLauncher = 0;
         m_remainingLaunchers = 0;
-        field_0x5C = 0.0f;
+        m_pushRatioY = 0.0f;
         m_turnSpeed = 0.0f;
         m_lockonTarget = boost::shared_ptr<Weapon::LockonTarget>(new Weapon::LockonTarget());
     }
@@ -234,7 +234,7 @@ struct HeavyDogVarParam : public BossVarParam {
     /* 0x1C9 */ u8 field_0x1C9[0x1D0 - 0x1C9]; /* unknown */
     /* Cleared in the constructor and incremented in GET_ATK (same role as EggMecaVarParam and
      * BlackDoomVarParam); nothing reads it, and no code stores HeavyDogCtrlUnit::MODE_GET_ATK in
-     * field_0x14 to enter GET_ATK. */
+     * m_nextMode to enter GET_ATK. */
     /* 0x1D0 */ s32 m_comboHits;
     /* Payload of motion event 0x5000, stored by HeavyDogCtrlUnit_CheckMotionAttribute's handler
      * (0x8024A590) like EggMecaVarParam::m_motionAttribute (placeholder pointee type). */

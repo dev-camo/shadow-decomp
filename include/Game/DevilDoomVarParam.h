@@ -302,8 +302,8 @@ struct DevilDoomVarParam : public BossVarParam {
 
     DevilDoomVarParam() {
         m_charInfo = boost::shared_ptr<BossCharInfo>(new BossCharInfo(CharInfo::ID_DEVIL_DOOM));
-        field_0x24 = 0.0f;
-        field_0x48 = g_zeroVector;
+        m_hp = 0.0f;
+        m_modelOffset = g_zeroVector;
         m_turnStopped = 1;
         m_targetFixed = 0;
         m_turnSpeed = 0.0f;
@@ -368,11 +368,11 @@ struct DevilDoomVarParam : public BossVarParam {
     /* Remaining psycho-attack phase timer and cooldown before the next ATK_PSYCHO_THROW (sec). */
     /* 0x1A4 */ float m_psychoTimer;
     /* 0x1A8 */ float m_psychoThrowTimer;
-    /* Current health ratio (field_0x24 / field_0x8) and clamped quarter index 0..3 (row in
+    /* Current health ratio (m_hp / m_fullHp) and clamped quarter index 0..3 (row in
      * s_objectCounts; signedness inferred). */
     /* 0x1AC */ float m_healthRatio;
     /* 0x1B0 */ s32 m_healthQuarter;
-    /* Remaining fraction of 600s battle time ((600 - field_0x28) / 600) and clamped quarter 0..3
+    /* Remaining fraction of 600s battle time ((600 - m_battleTime) / 600) and clamped quarter 0..3
      * (m_remainingTimeQuarter is computed in GetStatus::Update, not read elsewhere; signedness
      * inferred). */
     /* 0x1B4 */ float m_remainingTimeRatio;

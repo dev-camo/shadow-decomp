@@ -87,14 +87,14 @@ static GadgetParamInfo s_paramInfo[] = {
 
 void BlackBull0412::Init() {
     ReadOwner();
-    m_varParam.field_0x4 = &s_paramTable;
+    m_varParam.m_paramTable = &s_paramTable;
     new BossCtrl(this, &m_varParam);
 
-    m_varParam.field_0x8 = 80.0f;
+    m_varParam.m_fullHp = 80.0f;
     m_varParam.m_params.knockOffDeflectAngle = 0.0f;
     m_varParam.m_params.fireBallMaxDistance = m_varParam.m_params.fireWaveMaxRadius = 500.0f;
-    m_varParam.field_0x24 = m_varParam.field_0x8;
-    m_varParam.field_0x6C = g_bossEffectLaunchInfo;
+    m_varParam.m_hp = m_varParam.m_fullHp;
+    m_varParam.m_effectLaunchInfo = g_bossEffectLaunchInfo;
     m_varParam.m_goalPosition = m_varParam.m_homePosition = m_varParam.m_charInfo->m_position;
     m_varParam.m_faceVelocity = 0;
 
@@ -115,9 +115,9 @@ void BlackBull0412::Init() {
     m_varParam.AddCtrlUnit(new BossCtrlUnit_Shadow(&m_varParam, m_varParam.m_params.shadowSize));
 
     if (field_0x31) {
-        m_varParam.field_0x14 = BlackBullCtrlUnit::MODE_WAIT;
+        m_varParam.m_nextMode = BlackBullCtrlUnit::MODE_WAIT;
     } else {
-        m_varParam.field_0x14 = BlackBullCtrlUnit::MODE_START;
+        m_varParam.m_nextMode = BlackBullCtrlUnit::MODE_START;
     }
 }
 

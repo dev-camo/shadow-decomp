@@ -49,15 +49,15 @@ void BossRootTask::Update(float dt) {
 
     if (m_owner != 0) {
         if (m_owner->IsEditing()) {
-            if (m_param->field_0xC != 1) {
-                m_param->field_0x14 = 1;
+            if (m_param->m_mode != 1) {
+                m_param->m_nextMode = 1;
             }
             if (m_owner->IsChanged()) {
                 ReadOwner();
                 m_owner->ClearChanged();
             }
-        } else if (m_param->field_0xC == 1) {
-            m_param->field_0x14 = 2;
+        } else if (m_param->m_mode == 1) {
+            m_param->m_nextMode = 2;
         }
 
         if (m_owner->MustFinish()) {

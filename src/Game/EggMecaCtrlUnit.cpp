@@ -126,8 +126,8 @@ EggMecaCtrlUnit_AttackCallback::EggMecaCtrlUnit_AttackCallback(EggMecaVarParam *
     boost::shared_ptr<CharaColliAttack> attack;
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
     int index;
-    for (it = m_eggMecaParam->field_0x54->m_probes.Begin(), index = 0;
-         it != m_eggMecaParam->field_0x54->m_probes.End(); it++, index++) {
+    for (it = m_eggMecaParam->m_charaColli->m_probes.Begin(), index = 0;
+         it != m_eggMecaParam->m_charaColli->m_probes.End(); it++, index++) {
         attackWeak = manager->GetAttack(*it);
         attack = attackWeak.lock();
         switch (index) {
@@ -150,15 +150,15 @@ bool EggMecaCtrlUnit_AttackCallback::Update(float arg) {
     return false;
 }
 
-/* While the variables' field_0x19 is set the hit is blocked. Otherwise it gets
+/* While the variables' m_invincible is set the hit is blocked. Otherwise it gets
  * ATTACK_RESULT_DAMAGED: a damage effect unit and effect 0x225 at the hit position are created, the
- * health in field_0x24 drops by the attack's damage but not below 0, m_totalDamage gains the
+ * health in m_hp drops by the attack's damage but not below 0, m_totalDamage gains the
  * damage, and the damage times m_params.heroGaugePerDamage is added to the hero gauge. The
- * requested mode (field_0x14) becomes MODE_DEATH when the health is used up, MODE_BELOW_HALF when
- * it falls below half of field_0x8, and MODE_GET_ATK for a homing attack (behaviour from the body;
+ * requested mode (m_nextMode) becomes MODE_DEATH when the health is used up, MODE_BELOW_HALF when
+ * it falls below half of m_fullHp, and MODE_GET_ATK for a homing attack (behaviour from the body;
  * meanings inferred). That attack object is not checked for null. */
 void EggMecaCtrlUnit_AttackCallback::OnDamage(AttackCallbackParam &param) {
-    if (m_eggMecaParam->field_0x19) {
+    if (m_eggMecaParam->m_invincible) {
         param.m_result = ATTACK_RESULT_BLOCKED;
         return;
     }
@@ -168,28 +168,28 @@ void EggMecaCtrlUnit_AttackCallback::OnDamage(AttackCallbackParam &param) {
     Vector3 effectVector(g_zeroVector);
     fn_801A1F54(&param.m_point, &effectVector, 0x225);
 
-    float previousHealth = m_eggMecaParam->field_0x24;
-    m_eggMecaParam->field_0x24 = previousHealth - param.m_damage;
-    if (m_eggMecaParam->field_0x24 < 0.0f) {
-        m_eggMecaParam->field_0x24 = 0.0f;
+    float previousHealth = m_eggMecaParam->m_hp;
+    m_eggMecaParam->m_hp = previousHealth - param.m_damage;
+    if (m_eggMecaParam->m_hp < 0.0f) {
+        m_eggMecaParam->m_hp = 0.0f;
     }
-    float health = m_eggMecaParam->field_0x24;
+    float health = m_eggMecaParam->m_hp;
     m_eggMecaParam->m_totalDamage += param.m_damage;
     StageStatus::Instance()->m_gauges.Add(
         HeroDarkGauges::HERO, (float)m_eggMecaParam->m_params.heroGaugePerDamage * param.m_damage);
 
     boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock();
     if (health <= 0.0f) {
-        m_eggMecaParam->field_0x14 = EggMecaModeCtrlUnit::MODE_DEATH;
+        m_eggMecaParam->m_nextMode = EggMecaModeCtrlUnit::MODE_DEATH;
         return;
     }
-    if (previousHealth / m_eggMecaParam->field_0x8 >= 0.5f &&
-        health / m_eggMecaParam->field_0x8 < 0.5f) {
-        m_eggMecaParam->field_0x14 = EggMecaModeCtrlUnit::MODE_BELOW_HALF;
+    if (previousHealth / m_eggMecaParam->m_fullHp >= 0.5f &&
+        health / m_eggMecaParam->m_fullHp < 0.5f) {
+        m_eggMecaParam->m_nextMode = EggMecaModeCtrlUnit::MODE_BELOW_HALF;
         return;
     }
     if (attack->m_kindFlags & ATTACK_KIND_HOMING_ATTACK) {
-        m_eggMecaParam->field_0x14 = EggMecaModeCtrlUnit::MODE_GET_ATK;
+        m_eggMecaParam->m_nextMode = EggMecaModeCtrlUnit::MODE_GET_ATK;
         return;
     }
 }
@@ -315,8 +315,7 @@ bool EggMecaCtrlUnit_FixLookCharCamera::UpdateCondition() {
             boost::shared_ptr<CameraMode> mode = locked->GetCameraMode();
             if (CameraModeFixLookChar *fixLook =
                     dynamic_cast<CameraModeFixLookChar *>(mode.get())) {
-                if (distance >= 250.0f ||
-                    m_eggMecaParam->field_0x24 < 0.5f * m_eggMecaParam->field_0x8) {
+                if (distance >= 250.0f || m_eggMecaParam->m_hp < 0.5f * m_eggMecaParam->m_fullHp) {
                     m_headOffset = m_eggMecaParam->m_params.cameraHeight;
                     fixLook->m_headOffset = m_headOffset;
                 } else if (distance <= 225.0f) {
@@ -392,12 +391,11 @@ EggMecaCtrlUnit_DispCanopy::~EggMecaCtrlUnit_DispCanopy() {
 }
 
 bool EggMecaCtrlUnit_DispCanopy::Update(float arg) {
-    if (m_eggMecaParam->field_0x3C == 0 || m_frame == 0 || m_clump == 0) {
+    if (m_eggMecaParam->m_motion == 0 || m_frame == 0 || m_clump == 0) {
         return false;
     }
-    MotionMatrixToRwMatrix(
-        &m_frame->modelling,
-        &stMtnGetNodeTransform(m_eggMecaParam->field_0x3C, NODE_COCKPIT)->matrix);
+    MotionMatrixToRwMatrix(&m_frame->modelling,
+                           &stMtnGetNodeTransform(m_eggMecaParam->m_motion, NODE_COCKPIT)->matrix);
     RwFrameUpdateObjects(m_frame);
     return false;
 }
@@ -439,12 +437,11 @@ EggMecaCtrlUnit_DispEggman::~EggMecaCtrlUnit_DispEggman() {
 }
 
 bool EggMecaCtrlUnit_DispEggman::Update(float arg) {
-    if (m_eggMecaParam->field_0x3C == 0 || m_frame == 0 || m_clump == 0) {
+    if (m_eggMecaParam->m_motion == 0 || m_frame == 0 || m_clump == 0) {
         return false;
     }
-    MotionMatrixToRwMatrix(
-        &m_frame->modelling,
-        &stMtnGetNodeTransform(m_eggMecaParam->field_0x3C, NODE_COCKPIT)->matrix);
+    MotionMatrixToRwMatrix(&m_frame->modelling,
+                           &stMtnGetNodeTransform(m_eggMecaParam->m_motion, NODE_COCKPIT)->matrix);
     RwFrameUpdateObjects(m_frame);
     return false;
 }
@@ -452,10 +449,10 @@ bool EggMecaCtrlUnit_DispEggman::Update(float arg) {
 EggMecaCtrlUnit_DispEye::EggMecaCtrlUnit_DispEye(EggMecaVarParam *param)
     : BossCtrlUnit(param), EggMecaCtrlUnit(param) {
     m_phase = 2;
-    if (m_eggMecaParam->field_0x3C != 0) {
+    if (m_eggMecaParam->m_motion != 0) {
         m_callback = boost::function1<void, _stMtnCallbackParam &>(
             boost::bind(&EggMecaCtrlUnit_DispEye::OnMotionNode, this, _1));
-        stMtnSetNodeCallback(m_eggMecaParam->field_0x3C, NODE_COCKPIT, DispatchMotionCallback,
+        stMtnSetNodeCallback(m_eggMecaParam->m_motion, NODE_COCKPIT, DispatchMotionCallback,
                              &m_callback);
     }
 }
@@ -484,7 +481,7 @@ void EggMecaCtrlUnit_DispEye::OnMotionNode(_stMtnCallbackParam &param) {
         effect->SetBaseMatrix(matrix);
     } else {
         m_effect = Effect::PJS::EffectManagerPJS::Instance()->Create(
-            boost::shared_ptr<EffectLaunchInfo>(m_eggMecaParam->field_0x6C), 0x1A);
+            boost::shared_ptr<EffectLaunchInfo>(m_eggMecaParam->m_effectLaunchInfo), 0x1A);
         boost::shared_ptr<EffectElement> created = m_effect.lock();
         if (created) {
             created->SetBaseMatrix(matrix);
@@ -617,7 +614,7 @@ static bool IsIronBallTarget(const UnkProbeFilterRecord *record) {
 }
 
 bool EggMecaCtrlUnit_IronBall::Update(float arg) {
-    if (m_eggMecaParam->field_0x3C == 0 || m_frame == 0 || m_clump == 0) {
+    if (m_eggMecaParam->m_motion == 0 || m_frame == 0 || m_clump == 0) {
         return false;
     }
 
@@ -643,19 +640,21 @@ bool EggMecaCtrlUnit_IronBall::Update(float arg) {
                     IntegrateMotion(&m_eggMecaParam->m_ironBallPosition, &m_velocity,
                                     &m_acceleration, 0.0f, g_gameState.frameTime.character.time);
                     m_effect0 = Effect::PJS::EffectManagerPJS::Instance()->Create(
-                        boost::shared_ptr<EffectLaunchInfo>(m_eggMecaParam->field_0x6C), 0x11);
+                        boost::shared_ptr<EffectLaunchInfo>(m_eggMecaParam->m_effectLaunchInfo),
+                        0x11);
                     boost::shared_ptr<EffectElement> effect = m_effect0.lock();
                     if (effect) {
                         effect->SetBasePosition(m_eggMecaParam->m_ironBallPosition);
                         effect->SetTimeScaleSource(&g_gameState.frameTime.character.scale);
                     }
                     m_effect1 = Effect::PJS::EffectManagerPJS::Instance()->Create(
-                        boost::shared_ptr<EffectLaunchInfo>(m_eggMecaParam->field_0x6C), 0xD);
+                        boost::shared_ptr<EffectLaunchInfo>(m_eggMecaParam->m_effectLaunchInfo),
+                        0xD);
                     effect = m_effect1.lock();
                     if (effect) {
                         Matrix34 matrix;
                         MotionTransform *transform =
-                            stMtnGetNodeTransform(m_eggMecaParam->field_0x3C, NODE_IRON_BALL);
+                            stMtnGetNodeTransform(m_eggMecaParam->m_motion, NODE_IRON_BALL);
                         MotionMatrixToMatrix34(&matrix, &transform->matrix);
                         effect->SetBaseMatrix(matrix);
                         effect->SetTimeScaleSource(&g_gameState.frameTime.character.scale);
@@ -693,7 +692,7 @@ bool EggMecaCtrlUnit_IronBall::Update(float arg) {
     switch (m_eggMecaParam->m_ironBallState) {
     case STATE_HOLD: {
         MotionTransform *transform =
-            stMtnGetNodeTransform(m_eggMecaParam->field_0x3C, NODE_IRON_BALL);
+            stMtnGetNodeTransform(m_eggMecaParam->m_motion, NODE_IRON_BALL);
         RwMatrix *matrix = &m_frame->modelling;
         MotionMatrixToRwMatrix(matrix, &transform->matrix);
         RwFrameUpdateObjects(m_frame);
@@ -748,7 +747,7 @@ bool EggMecaCtrlUnit_IronBall::Update(float arg) {
             }
         }
         /* The node lookup's result is not used. */
-        stMtnGetNodeTransform(m_eggMecaParam->field_0x3C, NODE_IRON_BALL);
+        stMtnGetNodeTransform(m_eggMecaParam->m_motion, NODE_IRON_BALL);
         {
             RwV3d *translation = &m_frame->modelling.pos;
             translation->x = m_eggMecaParam->m_ironBallPosition.x;
@@ -882,7 +881,7 @@ void EggMecaCtrlUnit_Laser::StopEffects() {
 void EggMecaCtrlUnit_Laser::UpdateOrigin() {
     RwMatrix matrix;
     MotionTransform *transform =
-        stMtnGetNodeTransform(m_eggMecaParam->field_0x3C, m_index == 0 ? NODE_LASER0 : NODE_LASER1);
+        stMtnGetNodeTransform(m_eggMecaParam->m_motion, m_index == 0 ? NODE_LASER0 : NODE_LASER1);
     MotionMatrixToRwMatrix(&matrix, &transform->matrix);
     m_origin = ToVector3(&matrix.pos);
 }
@@ -975,7 +974,7 @@ void EggMecaCtrlUnit_Laser::UpdateBeam(bool attack) {
         m_started = 1;
         if (attack) {
             m_hitEffect = Effect::PJS::EffectManagerPJS::Instance()->Create(
-                boost::shared_ptr<EffectLaunchInfo>(m_eggMecaParam->field_0x6C), 0x17);
+                boost::shared_ptr<EffectLaunchInfo>(m_eggMecaParam->m_effectLaunchInfo), 0x17);
             if (blocked) {
                 boost::shared_ptr<EffectElement> effect(m_hitEffect.lock());
                 UpdateHitEffect(effect, false);
@@ -1032,7 +1031,7 @@ bool EggMecaCtrlUnit_Laser::Update(float arg) {
                 break;
             case STATE_CHARGE:
                 m_beamEffect = Effect::PJS::EffectManagerPJS::Instance()->Create(
-                    boost::shared_ptr<EffectLaunchInfo>(m_eggMecaParam->field_0x6C), 0x14);
+                    boost::shared_ptr<EffectLaunchInfo>(m_eggMecaParam->m_effectLaunchInfo), 0x14);
                 AimAtTarget();
                 m_sweepAngle = 0.0f;
                 UpdateBeamEffect();
@@ -1099,7 +1098,7 @@ EggMecaCtrlUnit_Bomb::EggMecaCtrlUnit_Bomb(EggMecaVarParam *param, Vector3 cente
     m_distance = m_eggMecaParam->m_params.bombStartDistance;
     UpdatePosition();
     m_effect = Effect::PJS::EffectManagerPJS::Instance()->Create(
-        boost::shared_ptr<EffectLaunchInfo>(m_eggMecaParam->field_0x6C), 0x1D);
+        boost::shared_ptr<EffectLaunchInfo>(m_eggMecaParam->m_effectLaunchInfo), 0x1D);
     boost::shared_ptr<EffectElement> effect(m_effect.lock());
     if (effect) {
         effect->SetBasePosition(m_position);
@@ -1124,7 +1123,7 @@ bool EggMecaCtrlUnit_Bomb::Update(float arg) {
     if (m_eggMecaParam->m_attacksCanceled) {
         return true;
     }
-    if (m_eggMecaParam->field_0x3C == 0) {
+    if (m_eggMecaParam->m_motion == 0) {
         return false;
     }
     if (m_request != STATE_NONE) {
@@ -1226,10 +1225,10 @@ EggMecaCtrlUnit_RollUpper::EggMecaCtrlUnit_RollUpper(EggMecaVarParam *param)
     m_phase = 2;
     m_angle = 0.0f;
     m_angularVelocity = 0.0f;
-    if (m_eggMecaParam->field_0x3C != 0) {
+    if (m_eggMecaParam->m_motion != 0) {
         m_callback = boost::function1<void, _stMtnCallbackParam &>(
             boost::bind(&EggMecaCtrlUnit_RollUpper::OnMotionNode, this, _1));
-        stMtnSetNodeCallback(m_eggMecaParam->field_0x3C, NODE_UPPER_BODY, DispatchMotionCallback,
+        stMtnSetNodeCallback(m_eggMecaParam->m_motion, NODE_UPPER_BODY, DispatchMotionCallback,
                              &m_callback);
     }
 }
@@ -1273,7 +1272,7 @@ void EggMecaCtrlUnit_RollUpper::OnMotionNode(_stMtnCallbackParam &param) {
         effect->SetBaseMatrix(matrix);
     } else {
         m_effect = Effect::PJS::EffectManagerPJS::Instance()->Create(
-            boost::shared_ptr<EffectLaunchInfo>(m_eggMecaParam->field_0x6C), 0x1B);
+            boost::shared_ptr<EffectLaunchInfo>(m_eggMecaParam->m_effectLaunchInfo), 0x1B);
         boost::shared_ptr<EffectElement> created = m_effect.lock();
         if (created) {
             created->SetBaseMatrix(matrix);
@@ -1326,7 +1325,7 @@ EggMecaCtrlUnit_ShockWave::EggMecaCtrlUnit_ShockWave(EggMecaVarParam *param, int
 
     Vector3 position;
     boost::shared_ptr<EffectElement> effect(Effect::PJS::EffectManagerPJS::Instance()->Create(
-        boost::shared_ptr<EffectLaunchInfo>(m_eggMecaParam->field_0x6C), m_effectIndex));
+        boost::shared_ptr<EffectLaunchInfo>(m_eggMecaParam->m_effectLaunchInfo), m_effectIndex));
     //! @bug position is set only when the effect starts; the probe, m_position and the
     //! vibration below read it uninitialized when it does not.
 #ifndef SHADOW_MATCHING
@@ -1407,13 +1406,13 @@ EggMecaCtrlUnit_DispAura::EggMecaCtrlUnit_DispAura(EggMecaVarParam *param)
         WorldIndex index = GetWorldIndex(GetClumpWorldParm(m_clump));
         RpWorld *world = LandManager::Instance()->GetWorld(index);
         SetClumpWorld(world, m_clump);
-        if (m_eggMecaParam->field_0x3C != 0) {
-            m_motionBinding = new MotionBinding(m_clump, m_eggMecaParam->field_0x3C);
+        if (m_eggMecaParam->m_motion != 0) {
+            m_motionBinding = new MotionBinding(m_clump, m_eggMecaParam->m_motion);
         }
         m_materialParam = new MaterialParam;
         if (m_materialParam != 0) {
             m_materialParam->lightNum = 8;
-            m_materialParam->SetAlpha(m_eggMecaParam->field_0x38);
+            m_materialParam->SetAlpha(m_eggMecaParam->m_alpha);
             SetClumpMaterialParam(m_clump, m_materialParam);
         }
     }
@@ -1448,10 +1447,10 @@ bool EggMecaCtrlUnit_DispAura::Update(float arg) {
             SetClumpWorld(world, m_clump);
         }
         if (m_motionBinding != 0) {
-            m_motionBinding->Update(&m_eggMecaParam->field_0x48);
+            m_motionBinding->Update(&m_eggMecaParam->m_modelOffset);
         }
         if (m_materialParam != 0) {
-            m_materialParam->SetAlpha(m_eggMecaParam->field_0x38);
+            m_materialParam->SetAlpha(m_eggMecaParam->m_alpha);
             m_materialParam->uvAnimTime = g_gameState.frameTime.character.time;
         }
     } else if (m_visible && m_clump != 0) {
@@ -1503,8 +1502,8 @@ bool EggMecaCtrlUnit_AdjustCircleArea::Update(float arg) {
         m_eggMecaParam->m_charInfo->m_position.z = position.z;
         break;
     case 511:
-        if (m_eggMecaParam->field_0x24 / m_eggMecaParam->field_0x8 < 0.5f &&
-            m_eggMecaParam->field_0xC != EggMecaModeCtrlUnit::MODE_BELOW_HALF) {
+        if (m_eggMecaParam->m_hp / m_eggMecaParam->m_fullHp < 0.5f &&
+            m_eggMecaParam->m_mode != EggMecaModeCtrlUnit::MODE_BELOW_HALF) {
             float distance = position.Length();
             if (distance > m_eggMecaParam->m_params.areaOuterRadius) {
                 position = position.Normalized() * m_eggMecaParam->m_params.areaOuterRadius;

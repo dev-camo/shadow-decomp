@@ -42,7 +42,7 @@ class EffectElement;
 
 class HeavyDogCtrlUnit : public virtual BossCtrlUnit {
   public:
-    /* Mode numbers stored in BossVarParam::field_0xC and field_0x14 (names inferred from the
+    /* Mode numbers stored in BossVarParam::m_mode and m_nextMode (names inferred from the
      * HeavyDog0410ModeCtrlUnit_* and HeavyDog0510ModeCtrlUnit_* RTTI class names). */
     enum Mode {
         MODE_NONE = 0,

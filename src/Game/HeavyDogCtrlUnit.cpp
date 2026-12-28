@@ -161,8 +161,8 @@ HeavyDogCtrlUnit_AttackCallback::HeavyDogCtrlUnit_AttackCallback(HeavyDogVarPara
 
     UnkPtrList_80028B30<CharaColliBase>::Iterator it;
     int index;
-    for (it = m_heavyDogParam->field_0x54->m_probes.Begin(), index = 0;
-         it != m_heavyDogParam->field_0x54->m_probes.End(); it++, index++) {
+    for (it = m_heavyDogParam->m_charaColli->m_probes.Begin(), index = 0;
+         it != m_heavyDogParam->m_charaColli->m_probes.End(); it++, index++) {
         if (index == probe) {
             boost::weak_ptr<CharaColliAttack> attackWeak =
                 CharaColliManagerSingleton::Instance()->GetAttack(*it);
@@ -180,7 +180,7 @@ void HeavyDogCtrlUnit_AttackCallbackBody::OnHitBefore(AttackCallbackParam &param
 }
 
 void HeavyDogCtrlUnit_AttackCallbackBody::OnDamage(AttackCallbackParam &param) {
-    if (m_heavyDogParam->field_0x19) {
+    if (m_heavyDogParam->m_invincible) {
         param.m_result = ATTACK_RESULT_BLOCKED;
         return;
     }
@@ -193,14 +193,14 @@ void HeavyDogCtrlUnit_AttackCallbackCanopy::OnHitBefore(AttackCallbackParam &par
     param.m_damage = param.m_attacker.lock()->m_damage;
 }
 
-/* Hit callback of the canopy. The boss's health (field_0x24) loses the hit's damage. While
+/* Hit callback of the canopy. The boss's health (m_hp) loses the hit's damage. While
  * more than one launcher is left, the selected launcher's health (m_launcherHealth) loses it too;
  * when that runs out, a launcher is destroyed (the next intact one when the last launcher is
  * selected, otherwise the selected one, whose selection then moves on) and m_launcherHealth gets
  * m_params.launcherHealth back. The state then becomes 7 when the boss's health fell from above
- * half to half or less of field_0x8 with this hit, or else 8 when the health is used up. */
+ * half to half or less of m_fullHp with this hit, or else 8 when the health is used up. */
 void HeavyDogCtrlUnit_AttackCallbackCanopy::OnDamage(AttackCallbackParam &param) {
-    if (m_heavyDogParam->field_0x19) {
+    if (m_heavyDogParam->m_invincible) {
         param.m_result = ATTACK_RESULT_BLOCKED;
         return;
     }
@@ -211,12 +211,12 @@ void HeavyDogCtrlUnit_AttackCallbackCanopy::OnDamage(AttackCallbackParam &param)
         HeroDarkGauges::DARK,
         (float)m_heavyDogParam->m_params.canopyDarkGaugePerDamage * param.m_damage);
 
-    float before = m_heavyDogParam->field_0x24;
-    m_heavyDogParam->field_0x24 -= param.m_damage;
-    if (m_heavyDogParam->field_0x24 < 0.0f) {
-        m_heavyDogParam->field_0x24 = 0.0f;
+    float before = m_heavyDogParam->m_hp;
+    m_heavyDogParam->m_hp -= param.m_damage;
+    if (m_heavyDogParam->m_hp < 0.0f) {
+        m_heavyDogParam->m_hp = 0.0f;
     }
-    float after = m_heavyDogParam->field_0x24;
+    float after = m_heavyDogParam->m_hp;
 
     if (m_heavyDogParam->m_remainingLaunchers > 1) {
         m_heavyDogParam->m_launcherHealth -= param.m_damage;
@@ -245,10 +245,10 @@ void HeavyDogCtrlUnit_AttackCallbackCanopy::OnDamage(AttackCallbackParam &param)
             m_heavyDogParam->m_remainingLaunchers--;
         }
     }
-    if (before / m_heavyDogParam->field_0x8 > 0.5f && after / m_heavyDogParam->field_0x8 <= 0.5f) {
-        m_heavyDogParam->field_0x14 = HeavyDogCtrlUnit::MODE_BELOW_HALF;
-    } else if (m_heavyDogParam->field_0x24 <= 0.0f) {
-        m_heavyDogParam->field_0x14 = HeavyDogCtrlUnit::MODE_DESTROY;
+    if (before / m_heavyDogParam->m_fullHp > 0.5f && after / m_heavyDogParam->m_fullHp <= 0.5f) {
+        m_heavyDogParam->m_nextMode = HeavyDogCtrlUnit::MODE_BELOW_HALF;
+    } else if (m_heavyDogParam->m_hp <= 0.0f) {
+        m_heavyDogParam->m_nextMode = HeavyDogCtrlUnit::MODE_DESTROY;
     }
 }
 
@@ -333,15 +333,14 @@ HeavyDogCtrlUnit_RocketLauncher::HeavyDogCtrlUnit_RocketLauncher(HeavyDogVarPara
     m_heavyDogParam->m_launchers[m_index].fireRequested = 0;
     m_heavyDogParam->m_launchers[m_index].yawOffset = 0.0f;
 
-    if (m_heavyDogParam->m_charInfo && m_heavyDogParam->field_0x3C != 0) {
+    if (m_heavyDogParam->m_charInfo && m_heavyDogParam->m_motion != 0) {
         if (m_heavyDogParam->m_launcherCount != lbl_805F7558) {
             CharaColliManager *manager = CharaColliManagerSingleton::Instance();
             UnkSphere_80035CEC sphere(Vector3(0.0f, 0.0f, 0.0f), 10.0f);
             /* One range and the terminating entry. */
             UnkRangeDesc_80037668 ranges[2] = {{{0, &sphere}, 0x100000, m_node}};
-            m_probe =
-                manager->CreateGeneralBone(m_heavyDogParam->m_charInfo, ranges,
-                                           m_heavyDogParam->field_0x3C, CULLING_GROUP_BOSS, 0);
+            m_probe = manager->CreateGeneralBone(m_heavyDogParam->m_charInfo, ranges,
+                                                 m_heavyDogParam->m_motion, CULLING_GROUP_BOSS, 0);
             if (m_probe) {
                 m_probe->SetField0x2C(1);
                 boost::weak_ptr<CharaColliAttack> attackWeak(manager->CreateAttack(m_probe));
@@ -361,7 +360,7 @@ HeavyDogCtrlUnit_RocketLauncher::HeavyDogCtrlUnit_RocketLauncher(HeavyDogVarPara
             }
         }
         m_callback = GetMotionCallback();
-        stMtnSetNodeCallback(m_heavyDogParam->field_0x3C, m_node, DispatchMotionCallback,
+        stMtnSetNodeCallback(m_heavyDogParam->m_motion, m_node, DispatchMotionCallback,
                              &m_callback);
     }
     m_reloadTime = 0.0f;
@@ -385,7 +384,8 @@ HeavyDogCtrlUnit_RocketLauncher::~HeavyDogCtrlUnit_RocketLauncher() {
  * rocket (the same kind) backwards from node m_node + 1 and hands the selection to the next intact
  * launcher. A launcher that is not firing starts aiming (m_aiming) when its entry's fireRequested
  * is set and the turn speed (m_turnSpeed) is below 0.0001; fireRequested is cleared on every update
- * that gets this far. Its target is lockable only while the variables' field_0x18 is clear. */
+ * that gets this far. Its target is lockable only while the variables' m_damageDisabled is
+ * clear. */
 bool HeavyDogCtrlUnit_RocketLauncher::Update(float arg) {
     if (m_index < 0) {
         return true;
@@ -405,13 +405,13 @@ bool HeavyDogCtrlUnit_RocketLauncher::Update(float arg) {
         m_heavyDogParam->m_launchers[m_index].active = 0;
         Matrix34 matrix;
         MotionMatrixToMatrix34(&matrix,
-                               &stMtnGetNodeTransform(m_heavyDogParam->field_0x3C, m_node)->matrix);
+                               &stMtnGetNodeTransform(m_heavyDogParam->m_motion, m_node)->matrix);
         Vector3 position(GetTranslation(&matrix));
         //! @bug QuatToRotation converts for ROTATE_ORDER_ZXY alone and returns zero angles for this
         //! order, so the weapon always starts without the launcher's rotation.
         Angle3 rotation = QuatToRotation(Quat::FromMatrix(matrix), ROTATE_ORDER_XYZ);
         MotionMatrixToMatrix34(&matrix,
-                               &stMtnGetNodeTransform(m_heavyDogParam->field_0x3C, 4010)->matrix);
+                               &stMtnGetNodeTransform(m_heavyDogParam->m_motion, 4010)->matrix);
         Vector3 away(position - GetTranslation(&matrix));
         away = away.Normalized() * 20.0f;
         SpawnScatteringWeapon(position, rotation, away, Weapon::Kind::RocketLauncher4,
@@ -419,7 +419,7 @@ bool HeavyDogCtrlUnit_RocketLauncher::Update(float arg) {
         Vector3 effectVector(g_zeroVector);
         fn_801A1F54(&position, &effectVector, 0x72);
         m_effect = Effect::PJS::EffectManagerPJS::Instance()->Create(
-            boost::shared_ptr<EffectLaunchInfo>(m_heavyDogParam->field_0x6C), 0xB);
+            boost::shared_ptr<EffectLaunchInfo>(m_heavyDogParam->m_effectLaunchInfo), 0xB);
         boost::shared_ptr<EffectElement> effect = m_effect.lock();
         if (effect) {
             effect->SetBasePosition(position);
@@ -434,7 +434,7 @@ bool HeavyDogCtrlUnit_RocketLauncher::Update(float arg) {
         m_loaded = 1;
     }
     if (m_aimed && m_loaded) {
-        MotionTransform *barrel = stMtnGetNodeTransform(m_heavyDogParam->field_0x3C, m_node + 1);
+        MotionTransform *barrel = stMtnGetNodeTransform(m_heavyDogParam->m_motion, m_node + 1);
         Matrix34 matrix;
         MotionMatrixToMatrix34(&matrix, &barrel->matrix);
         matrix.RotateX(g_pi);
@@ -463,23 +463,23 @@ bool HeavyDogCtrlUnit_RocketLauncher::Update(float arg) {
     m_heavyDogParam->m_launchers[m_index].fireRequested = 0;
 
     if (m_target) {
-        if (m_heavyDogParam->field_0x18 != 0 && m_target->TestFlags(1)) {
+        if (m_heavyDogParam->m_damageDisabled != 0 && m_target->TestFlags(1)) {
             m_target->ClearFlags(1);
-        } else if (m_heavyDogParam->field_0x18 == 0 && !m_target->TestFlags(1)) {
+        } else if (m_heavyDogParam->m_damageDisabled == 0 && !m_target->TestFlags(1)) {
             m_target->SetFlags(1);
         }
     }
     return false;
 }
 
-/* Hit callback of the launcher's probe. The variables' field_0x24 (the boss's health) and the
+/* Hit callback of the launcher's probe. The variables' m_hp (the boss's health) and the
  * launcher's own health (m_launcherHealth) both lose the hit's damage. A launcher whose health
  * runs out is destroyed (destroyed of its entry) and m_launcherHealth gets m_params.launcherHealth
  * back; when it was the selected launcher, the selection moves on to the next launcher that is
  * still present and not destroyed. Once the boss's health has fallen from above half to half or
- * less of field_0x8, its state becomes 7. */
+ * less of m_fullHp, its state becomes 7. */
 void HeavyDogCtrlUnit_RocketLauncher::OnDamage(AttackCallbackParam &param) {
-    if (m_heavyDogParam->field_0x19) {
+    if (m_heavyDogParam->m_invincible) {
         param.m_result = ATTACK_RESULT_BLOCKED;
         return;
     }
@@ -490,12 +490,12 @@ void HeavyDogCtrlUnit_RocketLauncher::OnDamage(AttackCallbackParam &param) {
         (float)m_heavyDogParam->m_params.launcherDarkGaugePerDamage * param.m_damage);
     m_heavyDogParam->AddCtrlUnit(new BossCtrlUnit_DamageEff(m_heavyDogParam));
 
-    float before = m_heavyDogParam->field_0x24;
-    m_heavyDogParam->field_0x24 -= param.m_damage;
-    if (m_heavyDogParam->field_0x24 < 0.0f) {
-        m_heavyDogParam->field_0x24 = 0.0f;
+    float before = m_heavyDogParam->m_hp;
+    m_heavyDogParam->m_hp -= param.m_damage;
+    if (m_heavyDogParam->m_hp < 0.0f) {
+        m_heavyDogParam->m_hp = 0.0f;
     }
-    float after = m_heavyDogParam->field_0x24;
+    float after = m_heavyDogParam->m_hp;
 
     m_heavyDogParam->m_launcherHealth -= param.m_damage;
     if (m_heavyDogParam->m_launcherHealth < 0.0f) {
@@ -521,8 +521,8 @@ void HeavyDogCtrlUnit_RocketLauncher::OnDamage(AttackCallbackParam &param) {
         m_heavyDogParam->m_remainingLaunchers--;
     }
 
-    if (before / m_heavyDogParam->field_0x8 > 0.5f && after / m_heavyDogParam->field_0x8 <= 0.5f) {
-        m_heavyDogParam->field_0x14 = HeavyDogCtrlUnit::MODE_BELOW_HALF;
+    if (before / m_heavyDogParam->m_fullHp > 0.5f && after / m_heavyDogParam->m_fullHp <= 0.5f) {
+        m_heavyDogParam->m_nextMode = HeavyDogCtrlUnit::MODE_BELOW_HALF;
     }
 }
 
@@ -590,7 +590,7 @@ void HeavyDogCtrlUnit_RocketLauncher::OnMotionCallback(_stMtnCallbackParam &para
         fn_800CCE38(m_target.get(), position);
     }
 
-    MotionTransform *body = stMtnGetNodeTransform(m_heavyDogParam->field_0x3C, 4010);
+    MotionTransform *body = stMtnGetNodeTransform(m_heavyDogParam->m_motion, 4010);
     if (body != 0) {
         MotionMatrixToMatrix34(&matrix, &body->matrix);
         position = matrix.Inverse() * position;
@@ -609,28 +609,28 @@ HeavyDogCtrlUnit_Engine::HeavyDogCtrlUnit_Engine(HeavyDogVarParam *param, int no
     m_flag = 0;
     m_angle = 0.0f;
     m_angularSpeed = 0.0f;
-    if (m_heavyDogParam->field_0x3C != 0) {
+    if (m_heavyDogParam->m_motion != 0) {
         m_positionCallback = boost::function1<void, _stMtnCallbackParam &>(
             boost::bind(&HeavyDogCtrlUnit_Engine::OnPositionNode, this, _1));
-        stMtnSetNodeCallback(m_heavyDogParam->field_0x3C, m_node, DispatchMotionCallback,
+        stMtnSetNodeCallback(m_heavyDogParam->m_motion, m_node, DispatchMotionCallback,
                              &m_positionCallback);
         m_tiltCallback = boost::function1<void, _stMtnCallbackParam &>(
             boost::bind(&HeavyDogCtrlUnit_Engine::OnTiltNode, this, _1));
-        stMtnSetNodeCallback(m_heavyDogParam->field_0x3C, m_node + 1, DispatchMotionCallback,
+        stMtnSetNodeCallback(m_heavyDogParam->m_motion, m_node + 1, DispatchMotionCallback,
                              &m_tiltCallback);
         m_exhaustCallback = boost::function1<void, _stMtnCallbackParam &>(
             boost::bind(&HeavyDogCtrlUnit_Engine::OnExhaustNode, this, _1));
-        stMtnSetNodeCallback(m_heavyDogParam->field_0x3C, m_node + 10, DispatchMotionCallback,
+        stMtnSetNodeCallback(m_heavyDogParam->m_motion, m_node + 10, DispatchMotionCallback,
                              &m_exhaustCallback);
-        stMtnSetNodeCallback(m_heavyDogParam->field_0x3C, m_node + 11, DispatchMotionCallback,
+        stMtnSetNodeCallback(m_heavyDogParam->m_motion, m_node + 11, DispatchMotionCallback,
                              &m_exhaustCallback);
-        stMtnSetNodeCallback(m_heavyDogParam->field_0x3C, m_node + 12, DispatchMotionCallback,
+        stMtnSetNodeCallback(m_heavyDogParam->m_motion, m_node + 12, DispatchMotionCallback,
                              &m_exhaustCallback);
         m_backExhaustCallback = boost::function1<void, _stMtnCallbackParam &>(
             boost::bind(&HeavyDogCtrlUnit_Engine::OnBackExhaustNode, this, _1));
-        stMtnSetNodeCallback(m_heavyDogParam->field_0x3C, m_node + 20, DispatchMotionCallback,
+        stMtnSetNodeCallback(m_heavyDogParam->m_motion, m_node + 20, DispatchMotionCallback,
                              &m_backExhaustCallback);
-        stMtnSetNodeCallback(m_heavyDogParam->field_0x3C, m_node + 21, DispatchMotionCallback,
+        stMtnSetNodeCallback(m_heavyDogParam->m_motion, m_node + 21, DispatchMotionCallback,
                              &m_backExhaustCallback);
     }
 }
@@ -651,10 +651,10 @@ bool HeavyDogCtrlUnit_Engine::Update(float arg) {
     return false;
 }
 
-/* Motion callback of node m_node: while the variables' field_0x1A is set, keeps the node's
+/* Motion callback of node m_node: while the variables' m_battleActive is set, keeps the node's
  * translation in m_position and resets the node's matrix to a pure translation there. */
 void HeavyDogCtrlUnit_Engine::OnPositionNode(_stMtnCallbackParam &param) {
-    if (m_heavyDogParam->field_0x1A) {
+    if (m_heavyDogParam->m_battleActive) {
         Matrix34 matrix;
         MotionMatrixToMatrix34(&matrix, param.matrix);
         m_position = GetTranslation(&matrix);
@@ -722,7 +722,7 @@ void HeavyDogCtrlUnit_Engine::OnExhaustNode(_stMtnCallbackParam &param) {
         effect->SetBaseMatrix(matrix);
     } else {
         slot = Effect::PJS::EffectManagerPJS::Instance()->Create(
-            boost::shared_ptr<EffectLaunchInfo>(m_heavyDogParam->field_0x6C), 0xE);
+            boost::shared_ptr<EffectLaunchInfo>(m_heavyDogParam->m_effectLaunchInfo), 0xE);
         boost::shared_ptr<EffectElement> created = slot.lock();
         if (created) {
             created->SetBaseMatrix(matrix);
@@ -748,7 +748,7 @@ void HeavyDogCtrlUnit_Engine::OnBackExhaustNode(_stMtnCallbackParam &param) {
         }
     } else if (m_flag) {
         slot = Effect::PJS::EffectManagerPJS::Instance()->Create(
-            boost::shared_ptr<EffectLaunchInfo>(m_heavyDogParam->field_0x6C), 0xE);
+            boost::shared_ptr<EffectLaunchInfo>(m_heavyDogParam->m_effectLaunchInfo), 0xE);
         boost::shared_ptr<EffectElement> created = slot.lock();
         if (created) {
             created->SetBaseMatrix(matrix);
@@ -768,10 +768,10 @@ HeavyDogCtrlUnit_Barrier::HeavyDogCtrlUnit_Barrier(HeavyDogVarParam *param, cons
     m_position = *position;
     if (arg) {
         m_effect = Effect::PJS::EffectManagerPJS::Instance()->Create(
-            boost::shared_ptr<EffectLaunchInfo>(m_heavyDogParam->field_0x6C), 0x12);
+            boost::shared_ptr<EffectLaunchInfo>(m_heavyDogParam->m_effectLaunchInfo), 0x12);
     } else {
         m_effect = Effect::PJS::EffectManagerPJS::Instance()->Create(
-            boost::shared_ptr<EffectLaunchInfo>(m_heavyDogParam->field_0x6C), 0x12);
+            boost::shared_ptr<EffectLaunchInfo>(m_heavyDogParam->m_effectLaunchInfo), 0x12);
     }
     boost::shared_ptr<EffectElement> effect = m_effect.lock();
     if (effect) {
@@ -917,17 +917,17 @@ HeavyDogCtrlUnit_DispCanopy::~HeavyDogCtrlUnit_DispCanopy() {
     }
 }
 
-/* Places the canopy at model node 4010, offset by the variables' field_0x48. */
+/* Places the canopy at model node 4010, offset by the variables' m_modelOffset. */
 bool HeavyDogCtrlUnit_DispCanopy::Update(float arg) {
-    if (m_heavyDogParam->field_0x3C == 0 || m_frame == 0 || m_clump == 0) {
+    if (m_heavyDogParam->m_motion == 0 || m_frame == 0 || m_clump == 0) {
         return false;
     }
-    MotionTransform *body = stMtnGetNodeTransform(m_heavyDogParam->field_0x3C, 4010);
+    MotionTransform *body = stMtnGetNodeTransform(m_heavyDogParam->m_motion, 4010);
     RwMatrix *modelling = &m_frame->modelling;
     MotionMatrixToRwMatrix(modelling, &body->matrix);
-    modelling->pos.x += m_heavyDogParam->field_0x48.x;
-    modelling->pos.y += m_heavyDogParam->field_0x48.y;
-    modelling->pos.z += m_heavyDogParam->field_0x48.z;
+    modelling->pos.x += m_heavyDogParam->m_modelOffset.x;
+    modelling->pos.y += m_heavyDogParam->m_modelOffset.y;
+    modelling->pos.z += m_heavyDogParam->m_modelOffset.z;
     RwFrameUpdateObjects(m_frame);
     return false;
 }
@@ -978,11 +978,11 @@ HeavyDogCtrlUnit_DispEnergy::~HeavyDogCtrlUnit_DispEnergy() {
  * red through yellow to green as it fills. The level is 1 below half, 0 at exactly half, 2 above
  * half (exactly full included) and 3 on the update whose charge passes m_maxEnergy and is
  * clamped to it; negative energy gives 0 and energy already above the maximum gives 4, both left
- * unchanged and untinted. The frame follows node 4010, offset by field_0x48. Each level change
+ * unchanged and untinted. The frame follows node 4010, offset by m_modelOffset. Each level change
  * stops the energy effect and, for levels 1 to 4, starts effect 1, 0, 2 or 0x18 at the node's own
  * position. */
 bool HeavyDogCtrlUnit_DispEnergy::Update(float arg) {
-    if (m_heavyDogParam->field_0x3C == 0 || m_frame == 0 || m_clump == 0) {
+    if (m_heavyDogParam->m_motion == 0 || m_frame == 0 || m_clump == 0) {
         return false;
     }
 
@@ -1014,13 +1014,13 @@ bool HeavyDogCtrlUnit_DispEnergy::Update(float arg) {
         objRpClumpForAllMaterialsToChangeMaterialColor(m_clump, &color);
     }
 
-    MotionTransform *body = stMtnGetNodeTransform(m_heavyDogParam->field_0x3C, 4010);
+    MotionTransform *body = stMtnGetNodeTransform(m_heavyDogParam->m_motion, 4010);
     RwMatrix *modelling = &m_frame->modelling;
     MotionMatrixToRwMatrix(modelling, &body->matrix);
     Vector3 position(modelling->pos.x, modelling->pos.y, modelling->pos.z);
-    modelling->pos.x += m_heavyDogParam->field_0x48.x;
-    modelling->pos.y += m_heavyDogParam->field_0x48.y;
-    modelling->pos.z += m_heavyDogParam->field_0x48.z;
+    modelling->pos.x += m_heavyDogParam->m_modelOffset.x;
+    modelling->pos.y += m_heavyDogParam->m_modelOffset.y;
+    modelling->pos.z += m_heavyDogParam->m_modelOffset.z;
     RwFrameUpdateObjects(m_frame);
 
     boost::shared_ptr<EffectElement> effect = m_effect.lock();
@@ -1031,19 +1031,19 @@ bool HeavyDogCtrlUnit_DispEnergy::Update(float arg) {
         switch (level) {
         case 1:
             m_effect = Effect::PJS::EffectManagerPJS::Instance()->Create(
-                boost::shared_ptr<EffectLaunchInfo>(m_heavyDogParam->field_0x6C), 1);
+                boost::shared_ptr<EffectLaunchInfo>(m_heavyDogParam->m_effectLaunchInfo), 1);
             break;
         case 2:
             m_effect = Effect::PJS::EffectManagerPJS::Instance()->Create(
-                boost::shared_ptr<EffectLaunchInfo>(m_heavyDogParam->field_0x6C), 0);
+                boost::shared_ptr<EffectLaunchInfo>(m_heavyDogParam->m_effectLaunchInfo), 0);
             break;
         case 3:
             m_effect = Effect::PJS::EffectManagerPJS::Instance()->Create(
-                boost::shared_ptr<EffectLaunchInfo>(m_heavyDogParam->field_0x6C), 2);
+                boost::shared_ptr<EffectLaunchInfo>(m_heavyDogParam->m_effectLaunchInfo), 2);
             break;
         case 4:
             m_effect = Effect::PJS::EffectManagerPJS::Instance()->Create(
-                boost::shared_ptr<EffectLaunchInfo>(m_heavyDogParam->field_0x6C), 0x18);
+                boost::shared_ptr<EffectLaunchInfo>(m_heavyDogParam->m_effectLaunchInfo), 0x18);
             break;
         }
         effect = m_effect.lock();
@@ -1077,7 +1077,7 @@ HeavyDogCtrlUnit_DestroyEffect::~HeavyDogCtrlUnit_DestroyEffect() {
 
 /* Keeps the effect at the translation of model node 4010. */
 bool HeavyDogCtrlUnit_DestroyEffect::Update(float arg) {
-    MotionTransform *transform = stMtnGetNodeTransform(m_heavyDogParam->field_0x3C, 4010);
+    MotionTransform *transform = stMtnGetNodeTransform(m_heavyDogParam->m_motion, 4010);
     m_position.x = transform->matrix.values[0][3];
     m_position.y = transform->matrix.values[1][3];
     m_position.z = transform->matrix.values[2][3];

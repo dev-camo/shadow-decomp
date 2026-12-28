@@ -64,8 +64,8 @@ struct UnkBlackDoomParams_802835B8 {
     /* Base duration of BlackDoomModeCtrlUnit_WAIT before requesting ATK_READY (scaled by
      * m_damageWaitScale and m_healthWaitScale). */
     /* 0x14 */ float waitTime;
-    /* Duration above which BlackDoomModeCtrlUnit_GET_ATK clears BossVarParam::field_0x18 (while
-     * m_comboDamage and m_sinceAttackTime stay within their limits). */
+    /* Duration above which BlackDoomModeCtrlUnit_GET_ATK clears BossVarParam::m_damageDisabled
+     * (while m_comboDamage and m_sinceAttackTime stay within their limits). */
     /* 0x18 */ float hitInvincibleTime;
     /* Hero gauge points added per unit of damage taken in AttackCallback::OnDamage. */
     /* 0x1C */ s32 heroGaugePerDamage;
@@ -76,10 +76,11 @@ struct UnkBlackDoomParams_802835B8 {
     /* 0x24 */ float cameraDisableDist;
     /* Maximum speed at which m_targetPosition chases the player's position. */
     /* 0x28 */ float targetFollowSpeed;
-    /* Combo damage (m_comboDamage) above which GET_COMBO retreats and GET_ATK holds field_0x18. */
+    /* Combo damage (m_comboDamage) above which GET_COMBO retreats and GET_ATK holds
+     * m_damageDisabled. */
     /* 0x2C */ float maxComboDamage;
     /* Elapsed time since the last attack (m_sinceAttackTime) above which GET_COMBO retreats and
-     * GET_ATK holds field_0x18. */
+     * GET_ATK holds m_damageDisabled. */
     /* 0x30 */ float maxComboTime;
     /* Recent damage (m_recentDamage) above which WAIT uses 0.9x wait scale and Move descends. */
     /* 0x34 */ float recentDamageThreshold;
@@ -157,8 +158,8 @@ CHECK_SIZEOF(UnkBlackDoomAlterEgoSlot, 0x18);
 struct BlackDoomVarParam : public BossVarParam {
     BlackDoomVarParam() {
         m_charInfo = boost::shared_ptr<BossCharInfo>(new BossCharInfo(CharInfo::ID_BLACK_DOOM));
-        field_0x24 = 0.0f;
-        field_0x48 = g_zeroVector;
+        m_hp = 0.0f;
+        m_modelOffset = g_zeroVector;
         m_playerOnGround = 0;
         m_moveStopped = 0;
         m_turnStopped = 0;

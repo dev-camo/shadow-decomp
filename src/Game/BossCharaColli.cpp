@@ -25,24 +25,22 @@ using SonicteamUSA::System::Collision::CollisionResultList;
  * descriptor hook). */
 UnkBossCharaColliImpl_8017956C::UnkBossCharaColliImpl_8017956C(BossVarParam *param)
     : m_param(param), field_0x14(1) {
-    if (m_param->m_charInfo.get() != 0 && m_param->field_0x3C != 0) {
+    if (m_param->m_charInfo.get() != 0 && m_param->m_motion != 0) {
         boost::shared_ptr<CharaColliBase> probe;
         CharaColliManager *manager = CharaColliManagerSingleton::Instance();
-        const UnkBossParamRecord *record = m_param->field_0x4->field_0x14;
+        const UnkBossParamRecord *record = m_param->m_paramTable->collisions;
 
         if (record != 0) {
-            while (record->field_0x0 != 0 || record->field_0x4 != -1) {
-                if (record->field_0x0 != 0) {
-                    probe =
-                        manager->CreateGeneralBone(m_param->m_charInfo, record->field_0x0,
-                                                   m_param->field_0x3C, record->cullingGroup, 0);
+            while (record->ranges != 0 || record->collisionDataIndex != -1) {
+                if (record->ranges != 0) {
+                    probe = manager->CreateGeneralBone(m_param->m_charInfo, record->ranges,
+                                                       m_param->m_motion, record->cullingGroup, 0);
                 }
-                if (record->field_0x4 != -1) {
-                    void *collision =
-                        ResourceManager::Instance()->GetData(RESOURCE_BOSS, record->field_0x4);
-                    probe =
-                        manager->CreateGeneralBone(m_param->m_charInfo, collision,
-                                                   m_param->field_0x3C, record->cullingGroup, 0);
+                if (record->collisionDataIndex != -1) {
+                    void *collision = ResourceManager::Instance()->GetData(
+                        RESOURCE_BOSS, record->collisionDataIndex);
+                    probe = manager->CreateGeneralBone(m_param->m_charInfo, collision,
+                                                       m_param->m_motion, record->cullingGroup, 0);
                 }
                 if (probe.get() != 0) {
                     probe->SetField0x2C(1);
@@ -64,34 +62,34 @@ UnkBossCharaColliImpl_8017956C::UnkBossCharaColliImpl_8017956C(BossVarParam *par
             }
         }
     }
-    param->field_0x54 = this;
+    param->m_charaColli = this;
 }
 
 UnkBossCharaColliImpl_8017956C::~UnkBossCharaColliImpl_8017956C() {
     if (m_probes.Size() > 0) {
         m_probes.Clear();
     }
-    m_param->field_0x54 = 0;
+    m_param->m_charaColli = 0;
 }
 
 void UnkBossCharaColliImpl_8017956C::Update(float arg) {
     UnkPtrList_80028B30<CharaColliBase>::Iterator it;
-    const UnkBossParamRecord *record = m_param->field_0x4->field_0x14;
+    const UnkBossParamRecord *record = m_param->m_paramTable->collisions;
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
 
     for (it = m_probes.Begin(); it != m_probes.End(); it++) {
         if (*it) {
-            if (field_0x14 != m_param->field_0x18) {
+            if (field_0x14 != m_param->m_damageDisabled) {
                 boost::weak_ptr<CharaColliAttack> attackWeak = manager->GetAttack(*it);
                 boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
 
                 if (attack.get() != 0) {
-                    if (m_param->field_0x18 != 0) {
+                    if (m_param->m_damageDisabled != 0) {
                         attack->m_damageEnabled = false;
                     } else {
                         attack->m_damageEnabled = record->canBeHit;
                     }
-                    if (m_param->field_0x1A != 0) {
+                    if (m_param->m_battleActive != 0) {
                         attack->m_attackEnabled = true;
                     } else {
                         attack->m_attackEnabled = false;
@@ -101,9 +99,9 @@ void UnkBossCharaColliImpl_8017956C::Update(float arg) {
             record++;
         }
     }
-    field_0x14 = m_param->field_0x18;
+    field_0x14 = m_param->m_damageDisabled;
 
-    const UnkBossParamRecord3 *sphereRecord = m_param->field_0x4->field_0x1C;
+    const UnkBossParamRecord3 *sphereRecord = m_param->m_paramTable->pushSphere;
     if (sphereRecord != 0) {
         Matrix34 matrix;
 
@@ -113,8 +111,8 @@ void UnkBossCharaColliImpl_8017956C::Update(float arg) {
         matrix.RotateY(m_param->m_charInfo->m_rotation.y);
         matrix.RotateX(m_param->m_charInfo->m_rotation.x);
 
-        Vector3 center = matrix * *sphereRecord->field_0x0;
-        UnkSphere_80021C04 sphere(&center, sphereRecord->field_0x4);
+        Vector3 center = matrix * *sphereRecord->center;
+        UnkSphere_80021C04 sphere(&center, sphereRecord->radius);
         CollisionResultList *hits =
             ProbeWorldSingleton::Instance()->fn_80021CA4(&sphere, 1, CULLING_GROUP_BOSS, 0, 0, 0);
 
@@ -131,9 +129,9 @@ void UnkBossCharaColliImpl_8017956C::Update(float arg) {
                     push += normal;
                 }
             }
-            push.x *= m_param->field_0x58;
-            push.y *= m_param->field_0x5C;
-            push.z *= m_param->field_0x60;
+            push.x *= m_param->m_pushRatioX;
+            push.y *= m_param->m_pushRatioY;
+            push.z *= m_param->m_pushRatioZ;
             m_param->m_charInfo->m_position += push;
             delete hits;
         }

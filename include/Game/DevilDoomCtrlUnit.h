@@ -59,7 +59,7 @@ CHECK_SIZEOF(DevilDoomCtrlUnit, 0x1C);
  * CreateUnit's switch table. */
 class DevilDoomModeCtrlUnit : public DevilDoomCtrlUnit, public BossModeCtrlUnit {
   public:
-    /* Mode numbers stored in BossVarParam::field_0xC and field_0x14 (names inferred from the
+    /* Mode numbers stored in BossVarParam::m_mode and m_nextMode (names inferred from the
      * DevilDoomModeCtrlUnit_* RTTI class names). */
     enum Mode {
         MODE_NONE = 0,
@@ -500,7 +500,7 @@ class DevilDoomCtrlUnit_Bit : public DevilDoomCtrlUnit, public AttackCallbackCon
     /* 0xB0 */ Vector3 m_laserTarget;
     /* See Update. */
     /* 0xBC */ State m_state;
-    /* State entered when a charge or following laser is cut short (m_recall set or field_0x1A
+    /* State entered when a charge or following laser is cut short (m_recall set or m_battleActive
      * clear), or when the following laser goes 100 beyond the player. */
     /* 0xC0 */ State m_nextState;
     /* 0xC4 */ boost::weak_ptr<Effect::System::EffectElement> m_bodyEffect;

@@ -134,8 +134,8 @@ BlackBullCtrlUnit_AttackCallback::BlackBullCtrlUnit_AttackCallback(BlackBullVarP
 
     UnkPtrList_80028B30<CharaColliBase>::Iterator it;
     int i;
-    for (it = m_blackBullParam->field_0x54->m_probes.Begin(), i = 0;
-         it != m_blackBullParam->field_0x54->m_probes.End(); it++, i++) {
+    for (it = m_blackBullParam->m_charaColli->m_probes.Begin(), i = 0;
+         it != m_blackBullParam->m_charaColli->m_probes.End(); it++, i++) {
         if (i == index) {
             boost::weak_ptr<CharaColliAttack> attackWeak =
                 CharaColliManagerSingleton::Instance()->GetAttack(*it);
@@ -153,7 +153,7 @@ void BlackBullCtrlUnit_AttackCallbackBody::OnHitBefore(AttackCallbackParam &para
 }
 
 void BlackBullCtrlUnit_AttackCallbackBody::OnDamage(AttackCallbackParam &param) {
-    if (m_blackBullParam->field_0x19) {
+    if (m_blackBullParam->m_invincible) {
         param.m_result = ATTACK_RESULT_BLOCKED;
         return;
     }
@@ -170,7 +170,7 @@ void BlackBullCtrlUnit_AttackCallbackEye::OnHitBefore(AttackCallbackParam &param
 }
 
 void BlackBullCtrlUnit_AttackCallbackEye::OnDamage(AttackCallbackParam &param) {
-    if (m_blackBullParam->field_0x19) {
+    if (m_blackBullParam->m_invincible) {
         param.m_result = ATTACK_RESULT_BLOCKED;
         return;
     }
@@ -180,12 +180,12 @@ void BlackBullCtrlUnit_AttackCallbackEye::OnDamage(AttackCallbackParam &param) {
     Vector3 effectVector(g_zeroVector);
     fn_801A1F54(&param.m_point, &effectVector, 0x69);
 
-    float previousHealth = m_blackBullParam->field_0x24;
-    m_blackBullParam->field_0x24 = previousHealth - param.m_damage;
-    if (m_blackBullParam->field_0x24 < 0.0f) {
-        m_blackBullParam->field_0x24 = 0.0f;
+    float previousHealth = m_blackBullParam->m_hp;
+    m_blackBullParam->m_hp = previousHealth - param.m_damage;
+    if (m_blackBullParam->m_hp < 0.0f) {
+        m_blackBullParam->m_hp = 0.0f;
     }
-    float health = m_blackBullParam->field_0x24;
+    float health = m_blackBullParam->m_hp;
     m_blackBullParam->m_comboDamage += param.m_damage;
     StageStatus::Instance()->m_gauges.Add(HeroDarkGauges::HERO,
                                           (float)m_blackBullParam->m_params.heroGaugePerDamage *
@@ -205,16 +205,16 @@ void BlackBullCtrlUnit_AttackCallbackEye::OnDamage(AttackCallbackParam &param) {
         m_blackBullParam->AddCtrlUnit(new BlackBullCtrlUnit_KnockOff(m_blackBullParam, &push));
     }
     if (health <= 0.0f) {
-        m_blackBullParam->field_0x14 = BlackBullCtrlUnit::MODE_DEATH;
+        m_blackBullParam->m_nextMode = BlackBullCtrlUnit::MODE_DEATH;
         return;
     }
-    if (previousHealth / m_blackBullParam->field_0x8 > 0.5f &&
-        health / m_blackBullParam->field_0x8 <= 0.5f) {
-        m_blackBullParam->field_0x14 = BlackBullCtrlUnit::MODE_BELOW_HALF;
+    if (previousHealth / m_blackBullParam->m_fullHp > 0.5f &&
+        health / m_blackBullParam->m_fullHp <= 0.5f) {
+        m_blackBullParam->m_nextMode = BlackBullCtrlUnit::MODE_BELOW_HALF;
         return;
     }
     if (attack->m_kindFlags & ATTACK_KIND_HOMING_ATTACK) {
-        m_blackBullParam->field_0x14 = BlackBullCtrlUnit::MODE_GET_ATK;
+        m_blackBullParam->m_nextMode = BlackBullCtrlUnit::MODE_GET_ATK;
         return;
     }
 }
@@ -228,7 +228,7 @@ void BlackBullCtrlUnit_AttackCallbackOther::OnHitBefore(AttackCallbackParam &par
 }
 
 void BlackBullCtrlUnit_AttackCallbackOther::OnDamage(AttackCallbackParam &param) {
-    if (m_blackBullParam->field_0x19) {
+    if (m_blackBullParam->m_invincible) {
         param.m_result = ATTACK_RESULT_BLOCKED;
         return;
     }
@@ -352,12 +352,12 @@ BlackBullCtrlUnit_AdjustEye::BlackBullCtrlUnit_AdjustEye(BlackBullVarParam *para
     : BossCtrlUnit(param), BlackBullCtrlUnit(param) {
     m_phase = 2;
     m_callback = GetMotionCallback();
-    stMtnSetNodeCallback(m_blackBullParam->field_0x3C, 0x1394, DispatchMotionCallback, &m_callback);
+    stMtnSetNodeCallback(m_blackBullParam->m_motion, 0x1394, DispatchMotionCallback, &m_callback);
     m_weight = 0.0f;
 }
 
 BlackBullCtrlUnit_AdjustEye::~BlackBullCtrlUnit_AdjustEye() {
-    stMtnSetNodeCallback(m_blackBullParam->field_0x3C, 0x1394, 0, 0);
+    stMtnSetNodeCallback(m_blackBullParam->m_motion, 0x1394, 0, 0);
 }
 
 bool BlackBullCtrlUnit_AdjustEye::Update(float arg) {
@@ -388,12 +388,12 @@ BlackBullCtrlUnit_AdjustNeck::BlackBullCtrlUnit_AdjustNeck(BlackBullVarParam *pa
     : BossCtrlUnit(param), BlackBullCtrlUnit(param) {
     m_phase = 2;
     m_callback = GetMotionCallback();
-    stMtnSetNodeCallback(m_blackBullParam->field_0x3C, 0x1392, DispatchMotionCallback, &m_callback);
+    stMtnSetNodeCallback(m_blackBullParam->m_motion, 0x1392, DispatchMotionCallback, &m_callback);
     m_weight = 0.0f;
 }
 
 BlackBullCtrlUnit_AdjustNeck::~BlackBullCtrlUnit_AdjustNeck() {
-    stMtnSetNodeCallback(m_blackBullParam->field_0x3C, 0x1392, 0, 0);
+    stMtnSetNodeCallback(m_blackBullParam->m_motion, 0x1392, 0, 0);
 }
 
 bool BlackBullCtrlUnit_AdjustNeck::Update(float arg) {
@@ -446,7 +446,7 @@ BlackBullCtrlUnit_FireBall::BlackBullCtrlUnit_FireBall(BlackBullVarParam *param,
     m_kind = kind;
 
     m_effect = Effect::PJS::EffectManagerPJS::Instance()->Create(
-        boost::shared_ptr<EffectLaunchInfo>(m_blackBullParam->field_0x6C), 9);
+        boost::shared_ptr<EffectLaunchInfo>(m_blackBullParam->m_effectLaunchInfo), 9);
     boost::shared_ptr<EffectElement> effect = m_effect.lock();
     if (effect) {
         Matrix34 matrix;
@@ -554,7 +554,7 @@ BlackBullCtrlUnit_FireExplosion::BlackBullCtrlUnit_FireExplosion(BlackBullVarPar
     m_time = 0.0f;
 
     m_effect = Effect::PJS::EffectManagerPJS::Instance()->Create(
-        boost::shared_ptr<EffectLaunchInfo>(m_blackBullParam->field_0x6C), 0x11);
+        boost::shared_ptr<EffectLaunchInfo>(m_blackBullParam->m_effectLaunchInfo), 0x11);
     boost::shared_ptr<EffectElement> effect = m_effect.lock();
     if (effect) {
         Matrix34 matrix;
@@ -630,7 +630,7 @@ BlackBullCtrlUnit_WaveRingFire::BlackBullCtrlUnit_WaveRingFire(BlackBullVarParam
     m_spawnWalls = spawnWalls;
 
     m_effect = Effect::PJS::EffectManagerPJS::Instance()->Create(
-        boost::shared_ptr<EffectLaunchInfo>(m_blackBullParam->field_0x6C), 5);
+        boost::shared_ptr<EffectLaunchInfo>(m_blackBullParam->m_effectLaunchInfo), 5);
     boost::shared_ptr<EffectElement> effect = m_effect.lock();
     if (effect) {
         effect->SetMatrixSource(&m_matrix);
@@ -743,7 +743,7 @@ BlackBullCtrlUnit_WallFire::BlackBullCtrlUnit_WallFire(BlackBullVarParam *param,
     m_velocity = *velocity;
 
     m_effect = Effect::PJS::EffectManagerPJS::Instance()->Create(
-        boost::shared_ptr<EffectLaunchInfo>(m_blackBullParam->field_0x6C), 0xD);
+        boost::shared_ptr<EffectLaunchInfo>(m_blackBullParam->m_effectLaunchInfo), 0xD);
     boost::shared_ptr<EffectElement> effect = m_effect.lock();
     if (effect) {
         Vector3 rotation(g_zeroVector);

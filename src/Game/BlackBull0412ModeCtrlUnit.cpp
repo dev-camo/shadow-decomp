@@ -32,11 +32,11 @@ using SonicteamUSA::System::CharaColli::CharaColliBase;
 using SonicteamUSA::System::CharaColli::CharaColliManager;
 
 BlackBull0412ModeCtrlUnit_START::~BlackBull0412ModeCtrlUnit_START() {
-    m_blackBull0412Param->field_0x18 = 0;
+    m_blackBull0412Param->m_damageDisabled = 0;
     m_blackBull0412Param->m_neckTrackEnabled = 1;
     m_blackBull0412Param->m_moveStopped = 0;
     m_blackBull0412Param->m_turnStopped = 0;
-    m_blackBull0412Param->field_0x1A = 1;
+    m_blackBull0412Param->m_battleActive = 1;
 }
 
 /* Vibrates the pad once when the variables' m_motionAttribute is set, and requests WAIT when the
@@ -46,8 +46,8 @@ bool BlackBull0412ModeCtrlUnit_START::Update(float arg) {
         fn_8034DF48(12, -2);
         m_blackBull0412Param->m_motionAttribute = 0;
     }
-    if (stMtnControlWorkFlag(m_blackBull0412Param->field_0x3C, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
-        m_blackBull0412Param->field_0x14 = BlackBullCtrlUnit::MODE_WAIT;
+    if (stMtnControlWorkFlag(m_blackBull0412Param->m_motion, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
+        m_blackBull0412Param->m_nextMode = BlackBullCtrlUnit::MODE_WAIT;
         return true;
     }
     return false;
@@ -90,15 +90,15 @@ BlackBull0412ModeCtrlUnit_ATK_CHARGE::~BlackBull0412ModeCtrlUnit_ATK_CHARGE() {
             m_probes[i].reset();
         }
     }
-    stMtnSetNodeCallback(m_blackBull0412Param->field_0x3C, 0x139D, 0, 0);
-    stMtnSetNodeCallback(m_blackBull0412Param->field_0x3C, 0x139F, 0, 0);
+    stMtnSetNodeCallback(m_blackBull0412Param->m_motion, 0x139D, 0, 0);
+    stMtnSetNodeCallback(m_blackBull0412Param->m_motion, 0x139F, 0, 0);
 }
 
 bool BlackBull0412ModeCtrlUnit_ATK_CHARGE::Update(float arg) {
     switch (m_state) {
     case 0: {
         MotionRange range;
-        stMtnGetRange(m_blackBull0412Param->field_0x3C, 0, &range);
+        stMtnGetRange(m_blackBull0412Param->m_motion, 0, &range);
         float progress =
             (range.currentFrame - range.startFrame) / (range.endFrame - range.startFrame);
         if (m_blackBull0412Param->m_playerGrinding) {
@@ -117,10 +117,10 @@ bool BlackBull0412ModeCtrlUnit_ATK_CHARGE::Update(float arg) {
             offset *= travel / length;
         }
         m_blackBull0412Param->m_charInfo->m_position = offset * progress + m_start;
-        if (stMtnControlWorkFlag(m_blackBull0412Param->field_0x3C, 0, 3, ST_MTN_FLAG_CTRL_READ) !=
+        if (stMtnControlWorkFlag(m_blackBull0412Param->m_motion, 0, 3, ST_MTN_FLAG_CTRL_READ) !=
             0) {
-            stMtnRequestSingleMotion(m_blackBull0412Param->field_0x3C,
-                                     m_blackBull0412Param->field_0x44 + 13);
+            stMtnRequestSingleMotion(m_blackBull0412Param->m_motion,
+                                     m_blackBull0412Param->m_motionIdBase + 13);
             m_state = 1;
             CharaColliManager *manager = CharaColliManagerSingleton::Instance();
             for (int i = 0; i < 2; i++) {
@@ -144,25 +144,25 @@ bool BlackBull0412ModeCtrlUnit_ATK_CHARGE::Update(float arg) {
                 }
             }
             m_callback = GetMotionCallback();
-            stMtnSetNodeCallback(m_blackBull0412Param->field_0x3C, 0x139D, DispatchMotionCallback,
+            stMtnSetNodeCallback(m_blackBull0412Param->m_motion, 0x139D, DispatchMotionCallback,
                                  &m_callback);
-            stMtnSetNodeCallback(m_blackBull0412Param->field_0x3C, 0x139F, DispatchMotionCallback,
+            stMtnSetNodeCallback(m_blackBull0412Param->m_motion, 0x139F, DispatchMotionCallback,
                                  &m_callback);
         }
         break;
     }
     case 1:
-        if (stMtnControlWorkFlag(m_blackBull0412Param->field_0x3C, 0, 3, ST_MTN_FLAG_CTRL_READ) !=
+        if (stMtnControlWorkFlag(m_blackBull0412Param->m_motion, 0, 3, ST_MTN_FLAG_CTRL_READ) !=
             0) {
-            stMtnRequestSingleMotion(m_blackBull0412Param->field_0x3C,
-                                     m_blackBull0412Param->field_0x44 + 14);
+            stMtnRequestSingleMotion(m_blackBull0412Param->m_motion,
+                                     m_blackBull0412Param->m_motionIdBase + 14);
             m_state = 2;
         }
         break;
     case 2:
-        if (stMtnControlWorkFlag(m_blackBull0412Param->field_0x3C, 0, 3, ST_MTN_FLAG_CTRL_READ) !=
+        if (stMtnControlWorkFlag(m_blackBull0412Param->m_motion, 0, 3, ST_MTN_FLAG_CTRL_READ) !=
             0) {
-            m_blackBull0412Param->field_0x14 = BlackBullCtrlUnit::MODE_WAIT;
+            m_blackBull0412Param->m_nextMode = BlackBullCtrlUnit::MODE_WAIT;
         }
         break;
     }
@@ -181,7 +181,7 @@ bool BlackBull0412ModeCtrlUnit_ATK_CLOSERANGE::Update(float arg) {
     if (m_blackBull0412Param->m_motionAttribute) {
         Vector3 translation;
         MotionMatrixGetTranslation(
-            &translation, &stMtnGetNodeTransform(m_blackBull0412Param->field_0x3C, 5030)->matrix);
+            &translation, &stMtnGetNodeTransform(m_blackBull0412Param->m_motion, 5030)->matrix);
         Vector3 position;
         MotionVectorToVector3(&position, &translation);
         Vector3 velocity(0.0f, -1.0f, 0.0f);
@@ -190,8 +190,8 @@ bool BlackBull0412ModeCtrlUnit_ATK_CLOSERANGE::Update(float arg) {
             new BlackBullCtrlUnit_FireBall(m_blackBull0412Param, &position, &velocity, 0));
         m_blackBull0412Param->m_motionAttribute = 0;
     }
-    if (stMtnControlWorkFlag(m_blackBull0412Param->field_0x3C, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
-        m_blackBull0412Param->field_0x14 = BlackBullCtrlUnit::MODE_WAIT;
+    if (stMtnControlWorkFlag(m_blackBull0412Param->m_motion, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
+        m_blackBull0412Param->m_nextMode = BlackBullCtrlUnit::MODE_WAIT;
     }
     return false;
 }
@@ -211,7 +211,7 @@ bool BlackBull0412ModeCtrlUnit_ATK_WAVERING::Update(float arg) {
     if (m_blackBull0412Param->m_motionAttribute) {
         Vector3 translation;
         MotionMatrixGetTranslation(
-            &translation, &stMtnGetNodeTransform(m_blackBull0412Param->field_0x3C, 5030)->matrix);
+            &translation, &stMtnGetNodeTransform(m_blackBull0412Param->m_motion, 5030)->matrix);
         Vector3 position;
         MotionVectorToVector3(&position, &translation);
         m_blackBull0412Param->AddCtrlUnit(
@@ -222,21 +222,21 @@ bool BlackBull0412ModeCtrlUnit_ATK_WAVERING::Update(float arg) {
                   (m_blackBull0412Param->m_params.waveringBlendFrames / 60.0f);
         if (m_shotCount < m_blackBull0412Param->m_params.waveringShotCount) {
             MotionRange range;
-            stMtnGetRange(m_blackBull0412Param->field_0x3C, 0, &range);
-            stMtnPrepareBlendWithTarget(m_blackBull0412Param->field_0x3C, ST_MTN_BLEND_TYPE_TRANS,
-                                        -1, -1);
-            stMtnRequestBlendFrame(m_blackBull0412Param->field_0x3C, 0,
+            stMtnGetRange(m_blackBull0412Param->m_motion, 0, &range);
+            stMtnPrepareBlendWithTarget(m_blackBull0412Param->m_motion, ST_MTN_BLEND_TYPE_TRANS, -1,
+                                        -1);
+            stMtnRequestBlendFrame(m_blackBull0412Param->m_motion, 0,
                                    m_blackBull0412Param->m_params.waveringBlendFrames);
-            stMtnRequestSingleMotion(m_blackBull0412Param->field_0x3C,
-                                     m_blackBull0412Param->field_0x44 + 4);
-            stMtnRequestCurrentFrame(m_blackBull0412Param->field_0x3C, 0,
+            stMtnRequestSingleMotion(m_blackBull0412Param->m_motion,
+                                     m_blackBull0412Param->m_motionIdBase + 4);
+            stMtnRequestCurrentFrame(m_blackBull0412Param->m_motion, 0,
                                      range.currentFrame -
                                          m_blackBull0412Param->m_params.waveringBlendFrames);
             return false;
         }
     }
-    if (stMtnControlWorkFlag(m_blackBull0412Param->field_0x3C, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
-        m_blackBull0412Param->field_0x14 = BlackBullCtrlUnit::MODE_WAIT;
+    if (stMtnControlWorkFlag(m_blackBull0412Param->m_motion, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
+        m_blackBull0412Param->m_nextMode = BlackBullCtrlUnit::MODE_WAIT;
     }
     return false;
 }
@@ -251,7 +251,7 @@ BlackBull0412ModeCtrlUnit_ATK_BREATH::~BlackBull0412ModeCtrlUnit_ATK_BREATH() {
  * m_params.fireBallSpeed. Requests WAIT when the motion ends. */
 bool BlackBull0412ModeCtrlUnit_ATK_BREATH::Update(float arg) {
     if (m_blackBull0412Param->m_motionAttribute) {
-        MotionTransform *transform = stMtnGetNodeTransform(m_blackBull0412Param->field_0x3C, 5030);
+        MotionTransform *transform = stMtnGetNodeTransform(m_blackBull0412Param->m_motion, 5030);
         Vector3 translation;
         MotionMatrixGetTranslation(&translation, &transform->matrix);
         Vector3 position;
@@ -265,8 +265,8 @@ bool BlackBull0412ModeCtrlUnit_ATK_BREATH::Update(float arg) {
             new BlackBullCtrlUnit_FireBall(m_blackBull0412Param, &position, &velocity, 0));
         m_blackBull0412Param->m_motionAttribute = 0;
     }
-    if (stMtnControlWorkFlag(m_blackBull0412Param->field_0x3C, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
-        m_blackBull0412Param->field_0x14 = BlackBullCtrlUnit::MODE_WAIT;
+    if (stMtnControlWorkFlag(m_blackBull0412Param->m_motion, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
+        m_blackBull0412Param->m_nextMode = BlackBullCtrlUnit::MODE_WAIT;
     }
     return false;
 }
@@ -285,7 +285,7 @@ BlackBull0412ModeCtrlUnit_DEATH::~BlackBull0412ModeCtrlUnit_DEATH() {
 bool BlackBull0412ModeCtrlUnit_DEATH::Update(float arg) {
     if (m_blackBull0412Param->m_motionAttribute) {
         m_effect = Effect::PJS::EffectManagerPJS::Instance()->Create(
-            boost::shared_ptr<EffectLaunchInfo>(m_blackBull0412Param->field_0x6C), 0);
+            boost::shared_ptr<EffectLaunchInfo>(m_blackBull0412Param->m_effectLaunchInfo), 0);
         boost::shared_ptr<EffectElement> effect = m_effect.lock();
         if (effect) {
             Vector3 position(m_blackBull0412Param->m_charInfo->m_position);
@@ -297,7 +297,7 @@ bool BlackBull0412ModeCtrlUnit_DEATH::Update(float arg) {
     }
     if (m_goalRequested == 0) {
         MotionRange range;
-        stMtnGetRange(m_blackBull0412Param->field_0x3C, 0, &range);
+        stMtnGetRange(m_blackBull0412Param->m_motion, 0, &range);
         if (range.currentFrame > range.endFrame - 60.0f) {
             StageActionManager::Instance()->ChangeEntry(StageAction::Goal, false);
             m_goalRequested = 1;
@@ -307,9 +307,9 @@ bool BlackBull0412ModeCtrlUnit_DEATH::Update(float arg) {
 }
 
 BlackBull0412ModeCtrlUnit_BELOW_HALF::~BlackBull0412ModeCtrlUnit_BELOW_HALF() {
-    m_blackBull0412Param->field_0x18 = 0;
+    m_blackBull0412Param->m_damageDisabled = 0;
     m_blackBull0412Param->m_neckTrackEnabled = 1;
-    m_blackBull0412Param->field_0x1A = 1;
+    m_blackBull0412Param->m_battleActive = 1;
     MessageManager::Instance()->Enable();
     MessageManager::Instance()->EntryMessage(178, 2, 0, 0);
     MessageManager::Instance()->Disable();
@@ -317,35 +317,35 @@ BlackBull0412ModeCtrlUnit_BELOW_HALF::~BlackBull0412ModeCtrlUnit_BELOW_HALF() {
 
 /* Blends from motion 1 into motion 5 when motion 1 ends, and requests WAIT when motion 5 ends. */
 bool BlackBull0412ModeCtrlUnit_BELOW_HALF::Update(float arg) {
-    u16 motionId = m_blackBull0412Param->field_0x44 + 1;
-    u16 current = stMtnGetMotionId(m_blackBull0412Param->field_0x3C, 0);
+    u16 motionId = m_blackBull0412Param->m_motionIdBase + 1;
+    u16 current = stMtnGetMotionId(m_blackBull0412Param->m_motion, 0);
     if (motionId == current) {
-        if (stMtnControlWorkFlag(m_blackBull0412Param->field_0x3C, 0, 3, ST_MTN_FLAG_CTRL_READ) !=
+        if (stMtnControlWorkFlag(m_blackBull0412Param->m_motion, 0, 3, ST_MTN_FLAG_CTRL_READ) !=
             0) {
-            stMtnPrepareBlendWithTarget(m_blackBull0412Param->field_0x3C, ST_MTN_BLEND_TYPE_TRANS,
-                                        -1, -1);
-            stMtnRequestBlendFrame(m_blackBull0412Param->field_0x3C, 0, 20.0f);
-            stMtnRequestSingleMotion(m_blackBull0412Param->field_0x3C,
-                                     m_blackBull0412Param->field_0x44 + 5);
+            stMtnPrepareBlendWithTarget(m_blackBull0412Param->m_motion, ST_MTN_BLEND_TYPE_TRANS, -1,
+                                        -1);
+            stMtnRequestBlendFrame(m_blackBull0412Param->m_motion, 0, 20.0f);
+            stMtnRequestSingleMotion(m_blackBull0412Param->m_motion,
+                                     m_blackBull0412Param->m_motionIdBase + 5);
         }
     } else {
-        motionId = m_blackBull0412Param->field_0x44 + 5;
-        current = stMtnGetMotionId(m_blackBull0412Param->field_0x3C, 0);
-        if (motionId == current && stMtnControlWorkFlag(m_blackBull0412Param->field_0x3C, 0, 6,
+        motionId = m_blackBull0412Param->m_motionIdBase + 5;
+        current = stMtnGetMotionId(m_blackBull0412Param->m_motion, 0);
+        if (motionId == current && stMtnControlWorkFlag(m_blackBull0412Param->m_motion, 0, 6,
                                                         ST_MTN_FLAG_CTRL_READ) != 0) {
-            m_blackBull0412Param->field_0x14 = BlackBullCtrlUnit::MODE_WAIT;
+            m_blackBull0412Param->m_nextMode = BlackBullCtrlUnit::MODE_WAIT;
         }
     }
     return false;
 }
 
-/* Clears the variables' field_0x18 and plays voice 181 (at or below half health) or 180 when the
- * hit count reached the limit in m_params.maxComboHits and no dizzy unit runs. */
+/* Clears the variables' m_damageDisabled and plays voice 181 (at or below half health) or 180 when
+ * the hit count reached the limit in m_params.maxComboHits and no dizzy unit runs. */
 BlackBull0412ModeCtrlUnit_GET_ATK::~BlackBull0412ModeCtrlUnit_GET_ATK() {
-    m_blackBull0412Param->field_0x18 = 0;
+    m_blackBull0412Param->m_damageDisabled = 0;
     if (!m_blackBull0412Param->m_dizzyActive &&
         m_blackBull0412Param->m_comboHits >= m_blackBull0412Param->m_params.maxComboHits) {
-        if (m_blackBull0412Param->field_0x24 / m_blackBull0412Param->field_0x8 <= 0.5f) {
+        if (m_blackBull0412Param->m_hp / m_blackBull0412Param->m_fullHp <= 0.5f) {
             MessageManager::Instance()->EntryMessage(181, 2, 0, 0);
         } else {
             MessageManager::Instance()->EntryMessage(180, 2, 0, 0);
@@ -353,19 +353,19 @@ BlackBull0412ModeCtrlUnit_GET_ATK::~BlackBull0412ModeCtrlUnit_GET_ATK() {
     }
 }
 
-/* While the variables' field_0x18 is set, counts the time and, once it passes
- * m_params.hitInvincibleTime with the hit count below m_params.maxComboHits, clears field_0x18 (the
- * voice condition of the destructor cannot hold then). When the motion ends, requests GET_COMBO;
- * near its end it slows the motion down. */
+/* While the variables' m_damageDisabled is set, counts the time and, once it passes
+ * m_params.hitInvincibleTime with the hit count below m_params.maxComboHits, clears
+ * m_damageDisabled (the voice condition of the destructor cannot hold then). When the motion ends,
+ * requests GET_COMBO; near its end it slows the motion down. */
 bool BlackBull0412ModeCtrlUnit_GET_ATK::Update(float arg) {
-    if (m_blackBull0412Param->field_0x18) {
+    if (m_blackBull0412Param->m_damageDisabled) {
         m_time += g_gameState.frameTime.field_0x1C;
         if (m_time > m_blackBull0412Param->m_params.hitInvincibleTime &&
             m_blackBull0412Param->m_comboHits < m_blackBull0412Param->m_params.maxComboHits) {
-            m_blackBull0412Param->field_0x18 = 0;
+            m_blackBull0412Param->m_damageDisabled = 0;
             if (!m_blackBull0412Param->m_dizzyActive &&
                 m_blackBull0412Param->m_comboHits >= m_blackBull0412Param->m_params.maxComboHits) {
-                if (m_blackBull0412Param->field_0x24 / m_blackBull0412Param->field_0x8 <= 0.5f) {
+                if (m_blackBull0412Param->m_hp / m_blackBull0412Param->m_fullHp <= 0.5f) {
                     MessageManager::Instance()->EntryMessage(181, 2, 0, 0);
                 } else {
                     MessageManager::Instance()->EntryMessage(180, 2, 0, 0);
@@ -373,14 +373,14 @@ bool BlackBull0412ModeCtrlUnit_GET_ATK::Update(float arg) {
             }
         }
     }
-    if (stMtnControlWorkFlag(m_blackBull0412Param->field_0x3C, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
-        stMtnAbortBlend(m_blackBull0412Param->field_0x3C, 0);
-        m_blackBull0412Param->field_0x14 = BlackBullCtrlUnit::MODE_GET_COMBO;
+    if (stMtnControlWorkFlag(m_blackBull0412Param->m_motion, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
+        stMtnAbortBlend(m_blackBull0412Param->m_motion, 0);
+        m_blackBull0412Param->m_nextMode = BlackBullCtrlUnit::MODE_GET_COMBO;
     } else {
         MotionRange range;
-        stMtnGetRange(m_blackBull0412Param->field_0x3C, 0, &range);
+        stMtnGetRange(m_blackBull0412Param->m_motion, 0, &range);
         if (range.currentFrame > range.endFrame - 4.0f) {
-            stMtnRequestNodeBlendRatio(m_blackBull0412Param->field_0x3C, 0, 5010, 0.0f,
+            stMtnRequestNodeBlendRatio(m_blackBull0412Param->m_motion, 0, 5010, 0.0f,
                                        (range.endFrame - range.currentFrame) / 4.0f);
         }
     }
@@ -394,12 +394,12 @@ BlackBull0412ModeCtrlUnit_GET_COMBO::~BlackBull0412ModeCtrlUnit_GET_COMBO() {}
 bool BlackBull0412ModeCtrlUnit_GET_COMBO::Update(float arg) {
     if (m_blackBull0412Param->m_comboHits >= m_blackBull0412Param->m_params.maxComboHits) {
         m_blackBull0412Param->m_comboHits = 0;
-        m_blackBull0412Param->field_0x14 = BlackBullCtrlUnit::MODE_ESCAPE;
+        m_blackBull0412Param->m_nextMode = BlackBullCtrlUnit::MODE_ESCAPE;
         return false;
     }
     if (m_blackBull0412Param->m_playerOnGround || m_blackBull0412Param->m_playerGrinding) {
         m_blackBull0412Param->m_comboHits = 0;
-        m_blackBull0412Param->field_0x14 = BlackBullCtrlUnit::MODE_WAIT;
+        m_blackBull0412Param->m_nextMode = BlackBullCtrlUnit::MODE_WAIT;
     }
     return false;
 }
@@ -424,7 +424,7 @@ bool BlackBull0412ModeCtrlUnit_ESCAPE::Update(float arg) {
         }
     } else if (m_blackBull0412Param->m_goalDistance <
                m_blackBull0412Param->m_params.arrivalDistance) {
-        m_blackBull0412Param->field_0x14 = BlackBullCtrlUnit::MODE_WAIT;
+        m_blackBull0412Param->m_nextMode = BlackBullCtrlUnit::MODE_WAIT;
         m_blackBull0412Param->m_skipWaitDelay = 1;
     }
     return false;
@@ -451,17 +451,17 @@ bool BlackBull0412ModeCtrlUnit_WAIT::Update(float arg) {
         return false;
     }
     if (m_blackBull0412Param->m_playerGrinding) {
-        if (m_blackBull0412Param->field_0x24 / m_blackBull0412Param->field_0x8 <= 0.5f) {
-            m_blackBull0412Param->field_0x14 = BlackBullCtrlUnit::MODE_ATK_CHARGE;
+        if (m_blackBull0412Param->m_hp / m_blackBull0412Param->m_fullHp <= 0.5f) {
+            m_blackBull0412Param->m_nextMode = BlackBullCtrlUnit::MODE_ATK_CHARGE;
         } else {
-            m_blackBull0412Param->field_0x14 = BlackBullCtrlUnit::MODE_ATK_WAVERING;
+            m_blackBull0412Param->m_nextMode = BlackBullCtrlUnit::MODE_ATK_WAVERING;
         }
     } else if (m_blackBull0412Param->m_playerOnGround) {
         if (m_blackBull0412Param->m_targetDistance <
             m_blackBull0412Param->m_params.closeRangeDistance) {
-            m_blackBull0412Param->field_0x14 = BlackBullCtrlUnit::MODE_ATK_CLOSERANGE;
+            m_blackBull0412Param->m_nextMode = BlackBullCtrlUnit::MODE_ATK_CLOSERANGE;
         } else {
-            m_blackBull0412Param->field_0x14 = BlackBullCtrlUnit::MODE_ATK_BREATH;
+            m_blackBull0412Param->m_nextMode = BlackBullCtrlUnit::MODE_ATK_BREATH;
         }
     }
     return false;

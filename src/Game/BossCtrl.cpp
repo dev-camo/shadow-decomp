@@ -41,7 +41,7 @@ UnkBossCtrlImpl_8017A108::UnkBossCtrlImpl_8017A108(Task *parent, BossCtrl *ctrl,
     new BossCharaColli(m_parent, m_param);
     new BossTarget(m_parent, m_param);
     new BossAfterCtrl(m_parent, m_param);
-    m_param->field_0x34 = new BossRender(m_parent, m_param);
+    m_param->m_render = new BossRender(m_parent, m_param);
     new BossForceClear(m_parent);
 }
 

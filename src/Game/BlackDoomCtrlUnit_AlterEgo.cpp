@@ -41,7 +41,7 @@ BlackDoomCtrlUnit_AlterEgo::BlackDoomCtrlUnit_AlterEgo(BlackDoomVarParam *param)
     m_blackDoomParam->m_alterEgos[m_slot].m_yaw = m_blackDoomParam->m_charInfo->m_rotation.y;
 
     RpClump *source = static_cast<RpClump *>(ResourceManager::Instance()->GetData(
-        RESOURCE_BOSS, m_blackDoomParam->field_0x4->field_0x0));
+        RESOURCE_BOSS, m_blackDoomParam->m_paramTable->modelIndex));
     m_clump = 0;
     if (source != 0) {
         m_clump = RpClumpClone(source);
@@ -54,7 +54,7 @@ BlackDoomCtrlUnit_AlterEgo::BlackDoomCtrlUnit_AlterEgo(BlackDoomVarParam *param)
             SetClumpMaterialParam(m_clump, m_materialParam);
         }
         unsigned int boneId = ResourceManager::Instance()->GetBoneId(
-            RESOURCE_BOSS, m_blackDoomParam->field_0x4->field_0x4);
+            RESOURCE_BOSS, m_blackDoomParam->m_paramTable->boneIndex);
         m_playWork = stMtnCreatePlayWork(boneId, 1);
     }
     m_motionBinding = 0;
@@ -150,7 +150,7 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
             RpWorld *world = LandManager::Instance()->GetWorld(WORLD_GL);
             SetClumpWorld(world, m_clump);
         }
-        stMtnRequestSingleMotion(m_playWork, m_blackDoomParam->field_0x44 + 7);
+        stMtnRequestSingleMotion(m_playWork, m_blackDoomParam->m_motionIdBase + 7);
         m_fade = 0.0f;
     }
     case UnkBlackDoomAlterEgoSlot::STATE_FADE_IN:
@@ -183,15 +183,15 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
         break;
     }
     case UnkBlackDoomAlterEgoSlot::STATE_ATK_DISK: {
-        if (!IsMotionPlaying(m_playWork, m_blackDoomParam->field_0x44 + 1)) {
+        if (!IsMotionPlaying(m_playWork, m_blackDoomParam->m_motionIdBase + 1)) {
             stMtnPrepareBlendWithTarget(m_playWork, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
-            stMtnRequestSingleMotion(m_playWork, m_blackDoomParam->field_0x44 + 1);
+            stMtnRequestSingleMotion(m_playWork, m_blackDoomParam->m_motionIdBase + 1);
             stMtnRequestBlendFrame(m_playWork, 0, 10.0f);
             boost::shared_ptr<EffectElement> effect;
             for (int i = 0; i < 2; i++) {
                 m_effects[i] = Effect::PJS::EffectManagerPJS::Instance()->Create(
                     boost::shared_ptr<Effect::System::EffectLaunchInfo>(
-                        m_blackDoomParam->field_0x6C),
+                        m_blackDoomParam->m_effectLaunchInfo),
                     6);
                 effect = m_effects[i].lock();
                 if (effect) {
@@ -232,7 +232,7 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
                 float start = range.currentFrame - m_blackDoomParam->m_params.diskThrowRewindFrames;
                 stMtnPrepareBlendWithTarget(m_playWork, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
                 stMtnRequestBlendFrame(m_playWork, 0, blend);
-                stMtnRequestSingleMotion(m_playWork, m_blackDoomParam->field_0x44 + 1);
+                stMtnRequestSingleMotion(m_playWork, m_blackDoomParam->m_motionIdBase + 1);
                 if (start > 0.0f) {
                     stMtnRequestCurrentFrame(m_playWork, 0, start);
                 }
@@ -255,9 +255,9 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
         break;
     }
     case UnkBlackDoomAlterEgoSlot::STATE_ATK_METEOR: {
-        if (!IsMotionPlaying(m_playWork, m_blackDoomParam->field_0x44 + 3)) {
+        if (!IsMotionPlaying(m_playWork, m_blackDoomParam->m_motionIdBase + 3)) {
             stMtnPrepareBlendWithTarget(m_playWork, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
-            stMtnRequestSingleMotion(m_playWork, m_blackDoomParam->field_0x44 + 3);
+            stMtnRequestSingleMotion(m_playWork, m_blackDoomParam->m_motionIdBase + 3);
             stMtnRequestBlendFrame(m_playWork, 0, 10.0f);
             m_motionAttribute = 0;
             m_remaining = 5;
@@ -289,7 +289,8 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
                     int point = event->field_0x4;
                     boost::shared_ptr<EffectElement> effect;
                     m_effects[point] = Effect::PJS::EffectManagerPJS::Instance()->Create(
-                        boost::shared_ptr<EffectLaunchInfo>(m_blackDoomParam->field_0x6C), 6);
+                        boost::shared_ptr<EffectLaunchInfo>(m_blackDoomParam->m_effectLaunchInfo),
+                        6);
                     effect = m_effects[point].lock();
                     if (effect) {
                         effect->SetTranslationSource(&m_points[point]);
@@ -335,12 +336,13 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
         break;
     }
     case UnkBlackDoomAlterEgoSlot::STATE_ATK_BOOMERANG: {
-        if (!IsMotionPlaying(m_playWork, m_blackDoomParam->field_0x44 + 2)) {
+        if (!IsMotionPlaying(m_playWork, m_blackDoomParam->m_motionIdBase + 2)) {
             stMtnPrepareBlendWithTarget(m_playWork, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
-            stMtnRequestSingleMotion(m_playWork, m_blackDoomParam->field_0x44 + 2);
+            stMtnRequestSingleMotion(m_playWork, m_blackDoomParam->m_motionIdBase + 2);
             stMtnRequestBlendFrame(m_playWork, 0, 10.0f);
             m_effects[0] = Effect::PJS::EffectManagerPJS::Instance()->Create(
-                boost::shared_ptr<Effect::System::EffectLaunchInfo>(m_blackDoomParam->field_0x6C),
+                boost::shared_ptr<Effect::System::EffectLaunchInfo>(
+                    m_blackDoomParam->m_effectLaunchInfo),
                 30);
             boost::shared_ptr<EffectElement> effect = m_effects[0].lock();
             if (effect) {

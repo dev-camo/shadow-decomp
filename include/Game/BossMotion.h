@@ -10,7 +10,7 @@ struct BossVarParam;
 class UnkBossMotionImpl_8017A66C;
 
 /* BossMotion (class name from RTTI, with Task as its only base): a task that BossCtrl's object
- * creates for a boss (0x8017A154). Its object creates the boss's motion (BossVarParam::field_0x3C)
+ * creates for a boss (0x8017A154). Its object creates the boss's motion (BossVarParam::m_motion)
  * and updates it each frame from the boss's character info and back (behaviour inferred). */
 class BossMotion : public Task {
   public:

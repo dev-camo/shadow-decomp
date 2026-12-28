@@ -243,7 +243,7 @@ bool DevilDoomCtrlUnit_PsychoObjectControl::Update(float arg) {
         }
 
         boost::weak_ptr<EffectElement> effectWeak(Effect::PJS::EffectManagerPJS::Instance()->Create(
-            boost::shared_ptr<EffectLaunchInfo>(m_devilDoomParam->field_0x6C), 0x34));
+            boost::shared_ptr<EffectLaunchInfo>(m_devilDoomParam->m_effectLaunchInfo), 0x34));
         boost::shared_ptr<EffectElement> effect(effectWeak.lock());
         if (effect) {
             Vector3 position(m_devilDoomParam->m_charInfo->m_position);
@@ -642,7 +642,7 @@ bool DevilDoomCtrlUnit_PsychoObject::Update(float arg) {
         } else if (s_kinds[m_link.m_kind].m_breakEffect != -1) {
             boost::weak_ptr<EffectElement> effectWeak(
                 Effect::PJS::EffectManagerPJS::Instance()->Create(
-                    boost::shared_ptr<EffectLaunchInfo>(m_devilDoomParam->field_0x6C),
+                    boost::shared_ptr<EffectLaunchInfo>(m_devilDoomParam->m_effectLaunchInfo),
                     s_kinds[m_link.m_kind].m_breakEffect));
             boost::shared_ptr<EffectElement> effect(effectWeak.lock());
             if (effect) {

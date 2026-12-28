@@ -37,7 +37,7 @@ bool BlackDoomModeCtrlUnit_MOVETEST::Update(float arg) {
                 m_blackDoomParam->m_params.alterEgoCountOverride;
         }
     }
-    m_blackDoomParam->field_0x14 = BlackDoomCtrlUnit::MODE_WAIT;
+    m_blackDoomParam->m_nextMode = BlackDoomCtrlUnit::MODE_WAIT;
     return false;
 }
 
@@ -52,7 +52,7 @@ BlackDoomModeCtrlUnit_DEATH::~BlackDoomModeCtrlUnit_DEATH() {
 bool BlackDoomModeCtrlUnit_DEATH::Update(float arg) {
     if (!m_goalRequested) {
         MotionRange range;
-        stMtnGetRange(m_blackDoomParam->field_0x3C, 0, &range);
+        stMtnGetRange(m_blackDoomParam->m_motion, 0, &range);
         if (range.currentFrame > range.endFrame - 60.0f) {
             StageActionManager::Instance()->ChangeEntry(StageAction::Goal, false);
             m_goalRequested = 1;
@@ -62,42 +62,42 @@ bool BlackDoomModeCtrlUnit_DEATH::Update(float arg) {
 }
 
 BlackDoomModeCtrlUnit_BELOW_HALF::~BlackDoomModeCtrlUnit_BELOW_HALF() {
-    m_blackDoomParam->field_0x18 = 0;
-    m_blackDoomParam->field_0x1A = 1;
+    m_blackDoomParam->m_damageDisabled = 0;
+    m_blackDoomParam->m_battleActive = 1;
 }
 
 /* Blends from motion 4 to motion 7 when motion 4 ends, and requests MODE_WAIT when motion 7
  * ends. */
 bool BlackDoomModeCtrlUnit_BELOW_HALF::Update(float arg) {
-    u16 motionId = m_blackDoomParam->field_0x44 + 4;
-    u16 current = stMtnGetMotionId(m_blackDoomParam->field_0x3C, 0);
+    u16 motionId = m_blackDoomParam->m_motionIdBase + 4;
+    u16 current = stMtnGetMotionId(m_blackDoomParam->m_motion, 0);
     if (motionId == current) {
-        if (stMtnControlWorkFlag(m_blackDoomParam->field_0x3C, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
-            stMtnPrepareBlendWithTarget(m_blackDoomParam->field_0x3C, ST_MTN_BLEND_TYPE_TRANS, -1,
+        if (stMtnControlWorkFlag(m_blackDoomParam->m_motion, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
+            stMtnPrepareBlendWithTarget(m_blackDoomParam->m_motion, ST_MTN_BLEND_TYPE_TRANS, -1,
                                         -1);
-            stMtnRequestBlendFrame(m_blackDoomParam->field_0x3C, 0, 20.0f);
-            stMtnRequestSingleMotion(m_blackDoomParam->field_0x3C,
-                                     m_blackDoomParam->field_0x44 + 7);
+            stMtnRequestBlendFrame(m_blackDoomParam->m_motion, 0, 20.0f);
+            stMtnRequestSingleMotion(m_blackDoomParam->m_motion,
+                                     m_blackDoomParam->m_motionIdBase + 7);
         }
     } else {
-        motionId = m_blackDoomParam->field_0x44 + 7;
-        current = stMtnGetMotionId(m_blackDoomParam->field_0x3C, 0);
+        motionId = m_blackDoomParam->m_motionIdBase + 7;
+        current = stMtnGetMotionId(m_blackDoomParam->m_motion, 0);
         if (motionId == current &&
-            stMtnControlWorkFlag(m_blackDoomParam->field_0x3C, 0, 6, ST_MTN_FLAG_CTRL_READ) != 0) {
-            m_blackDoomParam->field_0x14 = BlackDoomCtrlUnit::MODE_WAIT;
+            stMtnControlWorkFlag(m_blackDoomParam->m_motion, 0, 6, ST_MTN_FLAG_CTRL_READ) != 0) {
+            m_blackDoomParam->m_nextMode = BlackDoomCtrlUnit::MODE_WAIT;
         }
     }
     return false;
 }
 
 BlackDoomModeCtrlUnit_START::~BlackDoomModeCtrlUnit_START() {
-    m_blackDoomParam->field_0x18 = 0;
-    m_blackDoomParam->field_0x1A = 1;
+    m_blackDoomParam->m_damageDisabled = 0;
+    m_blackDoomParam->m_battleActive = 1;
 }
 
 bool BlackDoomModeCtrlUnit_START::Update(float arg) {
-    if (stMtnControlWorkFlag(m_blackDoomParam->field_0x3C, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
-        m_blackDoomParam->field_0x14 = BlackDoomCtrlUnit::MODE_WAIT;
+    if (stMtnControlWorkFlag(m_blackDoomParam->m_motion, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
+        m_blackDoomParam->m_nextMode = BlackDoomCtrlUnit::MODE_WAIT;
     }
     return false;
 }
@@ -131,10 +131,10 @@ bool BlackDoomModeCtrlUnit_ATK_BOOMERANG::Update(float arg) {
             effect.reset();
         }
         m_blackDoomParam->m_motionAttribute = 0;
-        m_blackDoomParam->field_0x18 = 0;
+        m_blackDoomParam->m_damageDisabled = 0;
     }
-    if (stMtnControlWorkFlag(m_blackDoomParam->field_0x3C, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
-        m_blackDoomParam->field_0x14 = BlackDoomCtrlUnit::MODE_GET_COMBO;
+    if (stMtnControlWorkFlag(m_blackDoomParam->m_motion, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
+        m_blackDoomParam->m_nextMode = BlackDoomCtrlUnit::MODE_GET_COMBO;
     }
     return false;
 }
@@ -169,7 +169,7 @@ bool BlackDoomModeCtrlUnit_ATK_METEOR::Update(float arg) {
                 int point = event->field_0x4;
                 boost::shared_ptr<EffectElement> effect;
                 m_effects[point] = Effect::PJS::EffectManagerPJS::Instance()->Create(
-                    boost::shared_ptr<EffectLaunchInfo>(m_blackDoomParam->field_0x6C), 6);
+                    boost::shared_ptr<EffectLaunchInfo>(m_blackDoomParam->m_effectLaunchInfo), 6);
                 effect = m_effects[point].lock();
                 if (effect) {
                     effect->SetTranslationSource(&m_points[point]);
@@ -178,14 +178,14 @@ bool BlackDoomModeCtrlUnit_ATK_METEOR::Update(float arg) {
                 m_charging = true;
             } else if (event->field_0x0 == 2) {
                 m_dropping = true;
-                m_blackDoomParam->field_0x18 = 0;
+                m_blackDoomParam->m_damageDisabled = 0;
             }
             m_blackDoomParam->m_motionAttribute = 0;
         }
     }
     if (m_dropping && m_time < 0.0f) {
         if (m_remaining == 0) {
-            m_blackDoomParam->field_0x14 = BlackDoomCtrlUnit::MODE_GET_COMBO;
+            m_blackDoomParam->m_nextMode = BlackDoomCtrlUnit::MODE_GET_COMBO;
             return false;
         }
         Vector3 velocity(m_blackDoomParam->m_targetPosition - m_points[m_point]);
@@ -203,7 +203,7 @@ bool BlackDoomModeCtrlUnit_ATK_METEOR::Update(float arg) {
 #endif
         m_time = m_blackDoomParam->m_params.meteorDropInterval;
     }
-    stMtnControlWorkFlag(m_blackDoomParam->field_0x3C, 0, 3, ST_MTN_FLAG_CTRL_READ);
+    stMtnControlWorkFlag(m_blackDoomParam->m_motion, 0, 3, ST_MTN_FLAG_CTRL_READ);
     return false;
 }
 
@@ -237,32 +237,32 @@ bool BlackDoomModeCtrlUnit_ATK_DISK::Update(float arg) {
         m_hand = m_hand == 0 ? 1 : 0;
         if (m_remaining != 0) {
             MotionRange range;
-            stMtnGetRange(m_blackDoomParam->field_0x3C, 0, &range);
+            stMtnGetRange(m_blackDoomParam->m_motion, 0, &range);
             float blend = m_blackDoomParam->m_params.diskThrowRewindFrames;
             if (blend > m_blackDoomParam->m_params.diskThrowMaxBlendFrames) {
                 blend = m_blackDoomParam->m_params.diskThrowMaxBlendFrames;
             }
             float start = range.currentFrame - m_blackDoomParam->m_params.diskThrowRewindFrames;
-            stMtnPrepareBlendWithTarget(m_blackDoomParam->field_0x3C, ST_MTN_BLEND_TYPE_TRANS, -1,
+            stMtnPrepareBlendWithTarget(m_blackDoomParam->m_motion, ST_MTN_BLEND_TYPE_TRANS, -1,
                                         -1);
-            stMtnRequestBlendFrame(m_blackDoomParam->field_0x3C, 0, blend);
-            stMtnRequestSingleMotion(m_blackDoomParam->field_0x3C,
-                                     m_blackDoomParam->field_0x44 + 1);
+            stMtnRequestBlendFrame(m_blackDoomParam->m_motion, 0, blend);
+            stMtnRequestSingleMotion(m_blackDoomParam->m_motion,
+                                     m_blackDoomParam->m_motionIdBase + 1);
             if (start > 0.0f) {
-                stMtnRequestCurrentFrame(m_blackDoomParam->field_0x3C, 0, start);
+                stMtnRequestCurrentFrame(m_blackDoomParam->m_motion, 0, start);
             }
         }
-        m_blackDoomParam->field_0x18 = 0;
+        m_blackDoomParam->m_damageDisabled = 0;
     }
-    if (stMtnControlWorkFlag(m_blackDoomParam->field_0x3C, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
-        m_blackDoomParam->field_0x14 = BlackDoomCtrlUnit::MODE_GET_COMBO;
+    if (stMtnControlWorkFlag(m_blackDoomParam->m_motion, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
+        m_blackDoomParam->m_nextMode = BlackDoomCtrlUnit::MODE_GET_COMBO;
     }
     return false;
 }
 
 BlackDoomModeCtrlUnit_ATK_READY::~BlackDoomModeCtrlUnit_ATK_READY() {}
 
-/* State 0 waits for the variables' field_0x38 to reach 1. When m_activeAlterEgoCount is zero and
+/* State 0 waits for the variables' m_alpha to reach 1. When m_activeAlterEgoCount is zero and
  * the first alter ego slot is idle, it releases that slot and sets the alter ego count
  * m_targetAlterEgoCount: from the settings when they give one (m_attackWait keeps its value),
  * otherwise from the boss's health, with the wait m_attackWait from the settings. At a quarter of
@@ -278,7 +278,7 @@ BlackDoomModeCtrlUnit_ATK_READY::~BlackDoomModeCtrlUnit_ATK_READY() {}
 bool BlackDoomModeCtrlUnit_ATK_READY::Update(float arg) {
     switch (m_state) {
     case 0:
-        if (m_blackDoomParam->field_0x38 < 1.0f) {
+        if (m_blackDoomParam->m_alpha < 1.0f) {
             break;
         }
         if (m_blackDoomParam->m_activeAlterEgoCount == 0 &&
@@ -288,8 +288,8 @@ bool BlackDoomModeCtrlUnit_ATK_READY::Update(float arg) {
                 m_blackDoomParam->m_targetAlterEgoCount =
                     m_blackDoomParam->m_params.alterEgoCountOverride;
             } else {
-                /* field_0x8 is assumed nonzero: the division is not guarded. */
-                float health = m_blackDoomParam->field_0x24 / m_blackDoomParam->field_0x8;
+                /* m_fullHp is assumed nonzero: the division is not guarded. */
+                float health = m_blackDoomParam->m_hp / m_blackDoomParam->m_fullHp;
                 if (health > 0.75f) {
                     m_blackDoomParam->m_targetAlterEgoCount = 0;
                     m_blackDoomParam->m_attackWait = m_blackDoomParam->m_params.attackSelectWait;
@@ -394,7 +394,7 @@ bool BlackDoomModeCtrlUnit_ATK_READY::Update(float arg) {
                     }
                 }
             } else {
-                m_blackDoomParam->field_0x14 = mode;
+                m_blackDoomParam->m_nextMode = mode;
                 m_blackDoomParam->m_targetAlterEgoCount++;
                 m_blackDoomParam->m_attackWait -= 0.2f;
             }
@@ -405,29 +405,29 @@ bool BlackDoomModeCtrlUnit_ATK_READY::Update(float arg) {
 }
 
 BlackDoomModeCtrlUnit_GET_ATK::~BlackDoomModeCtrlUnit_GET_ATK() {
-    m_blackDoomParam->field_0x18 = 0;
+    m_blackDoomParam->m_damageDisabled = 0;
 }
 
-/* While the variables' field_0x18 is set, counts the time and clears it once the time passes
+/* While the variables' m_damageDisabled is set, counts the time and clears it once the time passes
  * hitInvincibleTime and both m_comboDamage and m_sinceAttackTime are within their limits. Requests
  * MODE_GET_COMBO when the motion ends; near its end it slows the motion down. */
 bool BlackDoomModeCtrlUnit_GET_ATK::Update(float arg) {
-    if (m_blackDoomParam->field_0x18) {
+    if (m_blackDoomParam->m_damageDisabled) {
         m_time += g_gameState.frameTime.play.time;
         if (m_time > m_blackDoomParam->m_params.hitInvincibleTime &&
             m_blackDoomParam->m_comboDamage <= m_blackDoomParam->m_params.maxComboDamage &&
             m_blackDoomParam->m_sinceAttackTime <= m_blackDoomParam->m_params.maxComboTime) {
-            m_blackDoomParam->field_0x18 = 0;
+            m_blackDoomParam->m_damageDisabled = 0;
         }
     }
-    if (stMtnControlWorkFlag(m_blackDoomParam->field_0x3C, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
-        stMtnAbortBlend(m_blackDoomParam->field_0x3C, 0);
-        m_blackDoomParam->field_0x14 = BlackDoomCtrlUnit::MODE_GET_COMBO;
+    if (stMtnControlWorkFlag(m_blackDoomParam->m_motion, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
+        stMtnAbortBlend(m_blackDoomParam->m_motion, 0);
+        m_blackDoomParam->m_nextMode = BlackDoomCtrlUnit::MODE_GET_COMBO;
     } else {
         MotionRange range;
-        stMtnGetRange(m_blackDoomParam->field_0x3C, 0, &range);
+        stMtnGetRange(m_blackDoomParam->m_motion, 0, &range);
         if (range.currentFrame > range.endFrame - 4.0f) {
-            stMtnRequestNodeBlendRatio(m_blackDoomParam->field_0x3C, 0, 5010, 0.0f,
+            stMtnRequestNodeBlendRatio(m_blackDoomParam->m_motion, 0, 5010, 0.0f,
                                        (range.endFrame - range.currentFrame) / 4.0f);
         }
     }
@@ -436,38 +436,38 @@ bool BlackDoomModeCtrlUnit_GET_ATK::Update(float arg) {
 
 BlackDoomModeCtrlUnit_GET_COMBO::~BlackDoomModeCtrlUnit_GET_COMBO() {}
 
-/* Requests MODE_WAIT (with the variables' field_0x18 and field_0x1B set, playing sound 0x802E
- * unless field_0x1B already was) once m_comboDamage or m_sinceAttackTime passes its limit in the
+/* Requests MODE_WAIT (with the variables' m_damageDisabled and m_fadeOut set, playing sound 0x802E
+ * unless m_fadeOut already was) once m_comboDamage or m_sinceAttackTime passes its limit in the
  * settings, or m_comboHits reaches its limit. */
 bool BlackDoomModeCtrlUnit_GET_COMBO::Update(float arg) {
     if (m_blackDoomParam->m_comboDamage > m_blackDoomParam->m_params.maxComboDamage) {
-        m_blackDoomParam->field_0x18 = 1;
-        if (!m_blackDoomParam->field_0x1B) {
+        m_blackDoomParam->m_damageDisabled = 1;
+        if (!m_blackDoomParam->m_fadeOut) {
             AudioManager::Instance()->Play(0x802E, &m_blackDoomParam->m_charInfo->m_position, 0,
                                            SE_OPTION_POSITION);
         }
-        m_blackDoomParam->field_0x1B = 1;
-        m_blackDoomParam->field_0x14 = BlackDoomCtrlUnit::MODE_WAIT;
+        m_blackDoomParam->m_fadeOut = 1;
+        m_blackDoomParam->m_nextMode = BlackDoomCtrlUnit::MODE_WAIT;
         return false;
     }
     if (m_blackDoomParam->m_comboHits >= m_blackDoomParam->m_params.maxComboHits) {
-        m_blackDoomParam->field_0x18 = 1;
-        if (!m_blackDoomParam->field_0x1B) {
+        m_blackDoomParam->m_damageDisabled = 1;
+        if (!m_blackDoomParam->m_fadeOut) {
             AudioManager::Instance()->Play(0x802E, &m_blackDoomParam->m_charInfo->m_position, 0,
                                            SE_OPTION_POSITION);
         }
-        m_blackDoomParam->field_0x1B = 1;
-        m_blackDoomParam->field_0x14 = BlackDoomCtrlUnit::MODE_WAIT;
+        m_blackDoomParam->m_fadeOut = 1;
+        m_blackDoomParam->m_nextMode = BlackDoomCtrlUnit::MODE_WAIT;
         return false;
     }
     if (m_blackDoomParam->m_sinceAttackTime > m_blackDoomParam->m_params.maxComboTime) {
-        m_blackDoomParam->field_0x18 = 1;
-        if (!m_blackDoomParam->field_0x1B) {
+        m_blackDoomParam->m_damageDisabled = 1;
+        if (!m_blackDoomParam->m_fadeOut) {
             AudioManager::Instance()->Play(0x802E, &m_blackDoomParam->m_charInfo->m_position, 0,
                                            SE_OPTION_POSITION);
         }
-        m_blackDoomParam->field_0x1B = 1;
-        m_blackDoomParam->field_0x14 = BlackDoomCtrlUnit::MODE_WAIT;
+        m_blackDoomParam->m_fadeOut = 1;
+        m_blackDoomParam->m_nextMode = BlackDoomCtrlUnit::MODE_WAIT;
     }
     return false;
 }
@@ -491,7 +491,7 @@ bool BlackDoomModeCtrlUnit_WAIT::Update(float arg) {
         return false;
     }
     if (m_blackDoomParam->m_activeAlterEgoCount == 0) {
-        m_blackDoomParam->field_0x14 = BlackDoomCtrlUnit::MODE_ATK_READY;
+        m_blackDoomParam->m_nextMode = BlackDoomCtrlUnit::MODE_ATK_READY;
     }
     return false;
 }

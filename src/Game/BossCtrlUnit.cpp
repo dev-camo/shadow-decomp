@@ -49,27 +49,27 @@ BossModeCtrlUnit::~BossModeCtrlUnit() {
     }
 }
 
-/* Switches units while the requested mode (field_0x14 of the variables) is set; see
- * BossVarParam::field_0xC. */
+/* Switches units while the requested mode (m_nextMode of the variables) is set; see
+ * BossVarParam::m_mode. */
 bool BossModeCtrlUnit::Update(float arg) {
     bool again;
     do {
         again = false;
         if (m_currentUnit != 0) {
-            if (m_param->field_0x14 == 0) {
+            if (m_param->m_nextMode == 0) {
                 m_currentUnit->Update(arg);
             }
-            if (m_param->field_0x14 != 0) {
+            if (m_param->m_nextMode != 0) {
                 delete m_currentUnit;
                 m_currentUnit = 0;
-                m_param->field_0x10 = m_param->field_0xC;
+                m_param->m_prevMode = m_param->m_mode;
             }
         }
         if (m_currentUnit == 0) {
-            m_param->field_0xC = m_param->field_0x14;
-            m_param->field_0x14 = 0;
-            m_currentUnit = CreateUnit(m_param->field_0xC);
-            if (m_param->field_0x14 != 0) {
+            m_param->m_mode = m_param->m_nextMode;
+            m_param->m_nextMode = 0;
+            m_currentUnit = CreateUnit(m_param->m_mode);
+            if (m_param->m_nextMode != 0) {
                 delete m_currentUnit;
                 m_currentUnit = 0;
                 again = true;
@@ -82,7 +82,7 @@ bool BossModeCtrlUnit::Update(float arg) {
 /* Starts a one-second red blink of the boss model (fn_80336888) under its render task. */
 BossCtrlUnit_DamageEff::BossCtrlUnit_DamageEff(BossVarParam *param) : BossCtrlUnit(param) {
     m_phase = 2;
-    fn_80336888(m_param->field_0x34, m_param->m_materialParam, 1.0f, 0.0f, 0.0f, 1.0f);
+    fn_80336888(m_param->m_render, m_param->m_materialParam, 1.0f, 0.0f, 0.0f, 1.0f);
 }
 
 BossCtrlUnit_DamageEff::~BossCtrlUnit_DamageEff() {}
@@ -154,10 +154,10 @@ bool BossCtrlUnit_PlayCameraMotion::Update(float arg) {
      * needs another outcome. */
 #ifndef SHADOW_MATCHING
     if (m_motion == 0) {
-        return m_param->field_0x1A != 0;
+        return m_param->m_battleActive != 0;
     }
 #endif
-    if (fn_80011B7C(m_motion, &m_time, &speed) != 0 && m_param->field_0x1A != 0) {
+    if (fn_80011B7C(m_motion, &m_time, &speed) != 0 && m_param->m_battleActive != 0) {
         return true;
     }
     return false;
@@ -201,7 +201,7 @@ bool BossCtrlUnit_FixLookCharCamera::UpdateCondition() {
 }
 
 bool BossCtrlUnit_FixLookCharCamera::Update(float arg) {
-    if (m_param->field_0x1A == 0) {
+    if (m_param->m_battleActive == 0) {
         m_afterEvent = true;
         if (!m_request.expired()) {
             fn_801CEAD4(m_request);
@@ -253,7 +253,7 @@ BossCtrlUnit_CheckFirstDamage::BossCtrlUnit_CheckFirstDamage(BossVarParam *param
 BossCtrlUnit_CheckFirstDamage::~BossCtrlUnit_CheckFirstDamage() {}
 
 bool BossCtrlUnit_CheckFirstDamage::Update(float arg) {
-    if (m_param->field_0x24 < m_param->field_0x8) {
+    if (m_param->m_hp < m_param->m_fullHp) {
         MessageManager::Instance()->EntryMessage(m_messageId, m_messageBranch, 0, 0);
         return true;
     }
@@ -269,10 +269,10 @@ BossCtrlUnit_DispGauge::~BossCtrlUnit_DispGauge() {
     fn_800BE2EC(false);
 }
 
-/* Shows the variables' field_0x24 as a fraction of field_0x8 (a float division: a zero
- * field_0x8 gives an infinite or NaN fraction). */
+/* Shows the variables' m_hp as a fraction of m_fullHp (a float division: a zero m_fullHp
+ * gives an infinite or NaN fraction). */
 bool BossCtrlUnit_DispGauge::Update(float arg) {
-    fn_800BE2DC(m_param->field_0x24 / m_param->field_0x8);
+    fn_800BE2DC(m_param->m_hp / m_param->m_fullHp);
     return false;
 }
 
@@ -288,11 +288,11 @@ bool BossCtrlUnit_CheckEvent::Update(float arg) {
     if (playerInfo && IsPlayerDead(playerInfo)) {
         return false;
     }
-    if (m_param->field_0x1A != 0) {
+    if (m_param->m_battleActive != 0) {
         if (StageActionManager::Instance()->m_actionId != StageAction::Play) {
             StageActionManager::Instance()->ChangeEntry(StageAction::Play, false);
         }
-        m_param->field_0x28 += arg;
+        m_param->m_battleTime += arg;
     } else if (StageActionManager::Instance()->m_actionId == StageAction::Play) {
         StageActionManager::Instance()->ChangeEntry(StageAction::Event, false);
     }
@@ -309,7 +309,7 @@ BossCtrlUnit_CheckMotionAttribute::~BossCtrlUnit_CheckMotionAttribute() {}
 bool BossCtrlUnit_CheckMotionAttribute::Update(float arg) {
     u16 id;
     void *payload;
-    _stMtnPlayWork *motion = m_param->field_0x3C;
+    _stMtnPlayWork *motion = m_param->m_motion;
     /* stMtnGetEvent continues with the same motion when it is passed null. */
     while (stMtnGetEvent(motion, 0, &id, &payload, 0) != 0) {
         OnMotionEvent(id, payload);
@@ -505,7 +505,7 @@ BossCtrlUnit_Shadow::BossCtrlUnit_Shadow(BossVarParam *param, float size) : Boss
 BossCtrlUnit_Shadow::~BossCtrlUnit_Shadow() {}
 
 bool BossCtrlUnit_Shadow::Update(float arg) {
-    m_groundRecord.isFound = !m_param->field_0x1B;
+    m_groundRecord.isFound = !m_param->m_fadeOut;
     Line segment(m_param->m_charInfo->m_position,
                  m_param->m_charInfo->m_position + Vector3(0.0f, -1000.0f, 0.0f));
     CollisionResultList *hits = ProbeWorldSingleton::Instance()->fn_80021FE4(

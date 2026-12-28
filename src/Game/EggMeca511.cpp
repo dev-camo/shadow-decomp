@@ -75,13 +75,13 @@ extern "C" void fn_802E9D60(void) {}
 
 void EggMeca511::Init() {
     ReadOwner();
-    m_varParam.field_0x4 = &s_paramTable;
+    m_varParam.m_paramTable = &s_paramTable;
     new BossCtrl(this, &m_varParam);
 
-    m_varParam.field_0x8 = 200.0f;
+    m_varParam.m_fullHp = 200.0f;
     m_varParam.m_params.dashDistance = 200.0f;
-    m_varParam.field_0x24 = m_varParam.field_0x8;
-    m_varParam.field_0x6C = g_bossEffectLaunchInfo;
+    m_varParam.m_hp = m_varParam.m_fullHp;
+    m_varParam.m_effectLaunchInfo = g_bossEffectLaunchInfo;
     m_varParam.m_destination = m_varParam.m_homePosition = m_varParam.m_charInfo->m_position;
 
     m_varParam.AddCtrlUnit(new EggMecaCtrlUnit_AttackCallback(&m_varParam));
@@ -103,10 +103,10 @@ void EggMeca511::Init() {
     m_varParam.AddCtrlUnit(new EggMecaCtrlUnit_AdjustCircleArea(&m_varParam));
 
     if (field_0x31) {
-        m_varParam.field_0x14 = EggMecaModeCtrlUnit::MODE_WAIT;
-        m_varParam.field_0x1A = 1;
+        m_varParam.m_nextMode = EggMecaModeCtrlUnit::MODE_WAIT;
+        m_varParam.m_battleActive = 1;
     } else {
-        m_varParam.field_0x14 = EggMecaModeCtrlUnit::MODE_START;
+        m_varParam.m_nextMode = EggMecaModeCtrlUnit::MODE_START;
     }
 
     MessageManager::Instance()->EntryMessage(211, 0, 0, 0);

@@ -10,7 +10,7 @@ struct BossVarParam;
 class UnkBossRenderImpl_8017AB18;
 
 /* BossRender (class name from RTTI, with Task as its only base): a task that BossCtrl's object
- * creates for a boss and keeps in BossVarParam::field_0x34 (0x8017A1C4). Its object clones the
+ * creates for a boss and keeps in BossVarParam::m_render (0x8017A1C4). Its object clones the
  * boss's clump into the world, sets its frame from the boss's character info while the boss has
  * no motion and fades it in and out (behaviour inferred). */
 class BossRender : public Task {

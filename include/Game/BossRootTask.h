@@ -25,7 +25,7 @@ class BossRootTask : public Task {
      * for resource key RESOURCE_BOSS (the key under which the recovered boss files register their
      * .one file) and, tested only then, for the running stage action to be StageAction::Play; it
      * then calls Init and goes on in the same call. With an owner, it requests mode 2 when the
-     * current mode is 1 (field_0x14 and field_0xC of the variables, see BossVarParam.h) and
+     * current mode is 1 (m_nextMode and m_mode of the variables, see BossVarParam.h) and
      * finishes the task when SetAdapter::MustFinish is true. Its branch for SetAdapter::IsEditing
      * being true never runs, because SetAdapter::IsEditing returns false unconditionally in this
      * build (see Gadget.h), so Update never calls ReadOwner. */
@@ -51,7 +51,8 @@ CHECK_SIZEOF(BossRootTask, 0x38);
 
 /* The effect launcher shared by the boss tasks (name and behaviour inferred): the BossRootTask file
  * constructs it at startup, every boss's load hook sets it from
- * GetEffectLauncher(EFFECT_LAUNCHER_BOSS), and its Init copies it into BossVarParam::field_0x6C. */
+ * GetEffectLauncher(EFFECT_LAUNCHER_BOSS), and its Init copies it into
+ * BossVarParam::m_effectLaunchInfo. */
 extern boost::shared_ptr<SonicteamUSA::System::Effect::EffectLaunchInfoUSA> g_bossEffectLaunchInfo;
 
 #endif

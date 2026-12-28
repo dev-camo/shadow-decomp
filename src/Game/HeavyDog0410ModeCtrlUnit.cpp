@@ -27,14 +27,14 @@ HeavyDog0410ModeCtrlUnit_MOVETEST::~HeavyDog0410ModeCtrlUnit_MOVETEST() {}
 bool HeavyDog0410ModeCtrlUnit_MOVETEST::Update(float arg) {
     m_heavyDog0410Param->m_destination = m_heavyDog0410Param->m_targetPosition;
     m_heavyDog0410Param->m_destination.y = 0.0f;
-    m_heavyDog0410Param->field_0x14 = HeavyDogCtrlUnit::MODE_WAIT;
+    m_heavyDog0410Param->m_nextMode = HeavyDogCtrlUnit::MODE_WAIT;
     return false;
 }
 
 HeavyDog0410ModeCtrlUnit_ATK_MINE::~HeavyDog0410ModeCtrlUnit_ATK_MINE() {}
 
 bool HeavyDog0410ModeCtrlUnit_ATK_MINE::Update(float arg) {
-    m_heavyDog0410Param->field_0x14 = HeavyDogCtrlUnit::MODE_WAIT;
+    m_heavyDog0410Param->m_nextMode = HeavyDogCtrlUnit::MODE_WAIT;
     return false;
 }
 
@@ -67,7 +67,7 @@ bool HeavyDog0410ModeCtrlUnit_ATK_BARRIER::Update(float arg) {
         m_heavyDog0410Param->m_travelDistance = 0.0f;
         if (m_timer > m_heavyDog0410Param->m_params.barrierDuration) {
             MessageManager::Instance()->EntryMessage(227, 0, 0, 0);
-            m_heavyDog0410Param->field_0x14 = HeavyDogCtrlUnit::MODE_WAIT;
+            m_heavyDog0410Param->m_nextMode = HeavyDogCtrlUnit::MODE_WAIT;
         }
         break;
     }
@@ -77,7 +77,7 @@ bool HeavyDog0410ModeCtrlUnit_ATK_BARRIER::Update(float arg) {
 HeavyDog0410ModeCtrlUnit_ATK_ROCKET::~HeavyDog0410ModeCtrlUnit_ATK_ROCKET() {}
 
 bool HeavyDog0410ModeCtrlUnit_ATK_ROCKET::Update(float arg) {
-    m_heavyDog0410Param->field_0x14 = HeavyDogCtrlUnit::MODE_WAIT;
+    m_heavyDog0410Param->m_nextMode = HeavyDogCtrlUnit::MODE_WAIT;
     return false;
 }
 
@@ -92,7 +92,7 @@ HeavyDog0410ModeCtrlUnit_DESTROY::~HeavyDog0410ModeCtrlUnit_DESTROY() {
 bool HeavyDog0410ModeCtrlUnit_DESTROY::Update(float arg) {
     if (m_goalRequested == 0) {
         MotionRange range;
-        stMtnGetRange(m_heavyDog0410Param->field_0x3C, 0, &range);
+        stMtnGetRange(m_heavyDog0410Param->m_motion, 0, &range);
         if (range.currentFrame > range.endFrame - 60.0f) {
             StageActionManager::Instance()->ChangeEntry(StageAction::Goal, false);
             m_goalRequested = 1;
@@ -102,42 +102,44 @@ bool HeavyDog0410ModeCtrlUnit_DESTROY::Update(float arg) {
 }
 
 HeavyDog0410ModeCtrlUnit_BELOW_HALF::~HeavyDog0410ModeCtrlUnit_BELOW_HALF() {
-    stMtnRequestSingleMotion(m_heavyDog0410Param->field_0x3C, m_heavyDog0410Param->field_0x44 + 1);
-    m_heavyDog0410Param->field_0x18 = 0;
-    m_heavyDog0410Param->field_0x1A = 1;
+    stMtnRequestSingleMotion(m_heavyDog0410Param->m_motion,
+                             m_heavyDog0410Param->m_motionIdBase + 1);
+    m_heavyDog0410Param->m_damageDisabled = 0;
+    m_heavyDog0410Param->m_battleActive = 1;
     m_heavyDog0410Param->m_maxEnergy *= 0.5f;
     m_heavyDog0410Param->m_energy = m_heavyDog0410Param->m_maxEnergy;
 }
 
 bool HeavyDog0410ModeCtrlUnit_BELOW_HALF::Update(float arg) {
-    if (stMtnControlWorkFlag(m_heavyDog0410Param->field_0x3C, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
-        m_heavyDog0410Param->field_0x14 = HeavyDogCtrlUnit::MODE_WAIT;
+    if (stMtnControlWorkFlag(m_heavyDog0410Param->m_motion, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
+        m_heavyDog0410Param->m_nextMode = HeavyDogCtrlUnit::MODE_WAIT;
     }
     return false;
 }
 
 HeavyDog0410ModeCtrlUnit_START::~HeavyDog0410ModeCtrlUnit_START() {
-    stMtnRequestSingleMotion(m_heavyDog0410Param->field_0x3C, m_heavyDog0410Param->field_0x44 + 1);
-    m_heavyDog0410Param->field_0x18 = 0;
-    m_heavyDog0410Param->field_0x1A = 1;
+    stMtnRequestSingleMotion(m_heavyDog0410Param->m_motion,
+                             m_heavyDog0410Param->m_motionIdBase + 1);
+    m_heavyDog0410Param->m_damageDisabled = 0;
+    m_heavyDog0410Param->m_battleActive = 1;
 }
 
 bool HeavyDog0410ModeCtrlUnit_START::Update(float arg) {
-    if (stMtnControlWorkFlag(m_heavyDog0410Param->field_0x3C, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
-        m_heavyDog0410Param->field_0x14 = HeavyDogCtrlUnit::MODE_WAIT;
+    if (stMtnControlWorkFlag(m_heavyDog0410Param->m_motion, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
+        m_heavyDog0410Param->m_nextMode = HeavyDogCtrlUnit::MODE_WAIT;
     }
     return false;
 }
 
 HeavyDog0410ModeCtrlUnit_GET_ATK::~HeavyDog0410ModeCtrlUnit_GET_ATK() {
-    m_heavyDog0410Param->field_0x18 = 0;
+    m_heavyDog0410Param->m_damageDisabled = 0;
 }
 
 bool HeavyDog0410ModeCtrlUnit_GET_ATK::Update(float arg) {
-    if (m_heavyDog0410Param->field_0x18 != 0) {
+    if (m_heavyDog0410Param->m_damageDisabled != 0) {
         m_timer += g_gameState.frameTime.play.time;
         if (m_timer > m_heavyDog0410Param->m_params.hitInvincibleTime) {
-            m_heavyDog0410Param->field_0x14 = HeavyDogCtrlUnit::MODE_WAIT;
+            m_heavyDog0410Param->m_nextMode = HeavyDogCtrlUnit::MODE_WAIT;
         }
     }
     return false;
@@ -220,18 +222,17 @@ bool HeavyDog0410ModeCtrlUnit_ESCAPE::Update(float arg) {
     }
 
     if (m_heavyDog0410Param->m_energy >= m_heavyDog0410Param->m_maxEnergy) {
-        m_heavyDog0410Param->field_0x14 = HeavyDogCtrlUnit::MODE_WAIT;
+        m_heavyDog0410Param->m_nextMode = HeavyDogCtrlUnit::MODE_WAIT;
         MessageManager::Instance()->EntryMessage(228, 0, 0, 0);
     }
 
     if (m_heavyDog0410Param->m_targetDistance < m_heavyDog0410Param->m_params.barrierRadius) {
         if (m_heavyDog0410Param->m_travelDistance > m_heavyDog0410Param->m_mineDropDistance) {
             Matrix34 matrix;
-            MotionTransform *transform =
-                stMtnGetNodeTransform(m_heavyDog0410Param->field_0x3C, 4500);
+            MotionTransform *transform = stMtnGetNodeTransform(m_heavyDog0410Param->m_motion, 4500);
             MotionMatrixToMatrix34(&matrix, &transform->matrix);
             Vector3 nodePosition4500 = GetTranslation(&matrix);
-            transform = stMtnGetNodeTransform(m_heavyDog0410Param->field_0x3C, 4010);
+            transform = stMtnGetNodeTransform(m_heavyDog0410Param->m_motion, 4010);
             MotionMatrixToMatrix34(&matrix, &transform->matrix);
             Vector3 nodePosition4010 = GetTranslation(&matrix);
             Vector3 minePoint = m_heavyDog0410Param->m_playerPosition - nodePosition4010;
@@ -276,7 +277,7 @@ bool HeavyDog0410ModeCtrlUnit_CHASE::Update(float arg) {
 
     if (m_timer > 1.5f && m_heavyDog0410Param->m_targetDistance <
                               m_heavyDog0410Param->m_params.barrierRadius - 30.0f) {
-        m_heavyDog0410Param->field_0x14 = HeavyDogCtrlUnit::MODE_ATK_BARRIER;
+        m_heavyDog0410Param->m_nextMode = HeavyDogCtrlUnit::MODE_ATK_BARRIER;
     }
     m_heavyDog0410Param->m_launchers[m_heavyDog0410Param->m_selectedLauncher].fireRequested = 1;
     return false;
@@ -295,9 +296,9 @@ HeavyDog0410ModeCtrlUnit_WAIT::~HeavyDog0410ModeCtrlUnit_WAIT() {}
 
 bool HeavyDog0410ModeCtrlUnit_WAIT::Update(float arg) {
     if (m_heavyDog0410Param->m_energy >= m_heavyDog0410Param->m_maxEnergy) {
-        m_heavyDog0410Param->field_0x14 = HeavyDogCtrlUnit::MODE_CHASE;
+        m_heavyDog0410Param->m_nextMode = HeavyDogCtrlUnit::MODE_CHASE;
     } else {
-        m_heavyDog0410Param->field_0x14 = HeavyDogCtrlUnit::MODE_ESCAPE;
+        m_heavyDog0410Param->m_nextMode = HeavyDogCtrlUnit::MODE_ESCAPE;
     }
     AudioManager::Instance()->Play(0x7D3F, &m_heavyDog0410Param->m_charInfo->m_position, 0,
                                    SE_OPTION_POSITION);

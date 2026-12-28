@@ -12,8 +12,8 @@ class UnkBossCharaColliImpl_8017956C;
 
 /* BossCharaColli (class name from RTTI, with Task as its only base; task name "CharaColli"): a task
  * that BossCtrl's object creates for a boss (0x8017A170). Its object creates the boss's collision
- * probes from the records of UnkBossParamTable::field_0x14 and, each frame, updates their attack
- * settings and pushes the boss out of what the sphere of UnkBossParamTable::field_0x1C touches
+ * probes from the records of UnkBossParamTable::collisions and, each frame, updates their attack
+ * settings and pushes the boss out of what the sphere of UnkBossParamTable::pushSphere touches
  * (behaviour inferred). */
 class BossCharaColli : public Task {
   public:

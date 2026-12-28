@@ -141,7 +141,7 @@ bool DevilDoomCtrlUnit_GetStatus::Update(float arg) {
             m_devilDoomParam->m_targetYawDelta > 0.0f ? -2.0f * g_pi : 2.0f * g_pi;
     }
 
-    m_devilDoomParam->m_healthRatio = m_devilDoomParam->field_0x24 / m_devilDoomParam->field_0x8;
+    m_devilDoomParam->m_healthRatio = m_devilDoomParam->m_hp / m_devilDoomParam->m_fullHp;
     m_devilDoomParam->m_healthQuarter = static_cast<s32>(4.0f * m_devilDoomParam->m_healthRatio);
     if (m_devilDoomParam->m_healthQuarter > 3) {
         m_devilDoomParam->m_healthQuarter = 3;
@@ -149,7 +149,7 @@ bool DevilDoomCtrlUnit_GetStatus::Update(float arg) {
     if (m_devilDoomParam->m_healthQuarter < 0) {
         m_devilDoomParam->m_healthQuarter = 0;
     }
-    m_devilDoomParam->m_remainingTimeRatio = (600.0f - m_devilDoomParam->field_0x28) / 600.0f;
+    m_devilDoomParam->m_remainingTimeRatio = (600.0f - m_devilDoomParam->m_battleTime) / 600.0f;
     m_devilDoomParam->m_remainingTimeQuarter =
         static_cast<s32>(4.0f * m_devilDoomParam->m_remainingTimeRatio);
     if (m_devilDoomParam->m_remainingTimeQuarter > 3) {
@@ -174,8 +174,8 @@ DevilDoomCtrlUnit_AttackCallback::DevilDoomCtrlUnit_AttackCallback(DevilDoomVarP
 
     UnkPtrList_80028B30<CharaColliBase>::Iterator it;
     int i;
-    for (it = m_devilDoomParam->field_0x54->m_probes.Begin(), i = 0;
-         it != m_devilDoomParam->field_0x54->m_probes.End(); it++, i++) {
+    for (it = m_devilDoomParam->m_charaColli->m_probes.Begin(), i = 0;
+         it != m_devilDoomParam->m_charaColli->m_probes.End(); it++, i++) {
         if (i == index) {
             boost::weak_ptr<CharaColliAttack> attackWeak =
                 CharaColliManagerSingleton::Instance()->GetAttack(*it);
@@ -185,11 +185,11 @@ DevilDoomCtrlUnit_AttackCallback::DevilDoomCtrlUnit_AttackCallback(DevilDoomVarP
     }
 }
 
-/* A hit on an eye: ATTACK_RESULT_BLOCKED while field_0x19 is set, otherwise ATTACK_RESULT_DAMAGED
+/* A hit on an eye: ATTACK_RESULT_BLOCKED while m_invincible is set, otherwise ATTACK_RESULT_DAMAGED
  * with the damage effect, and the boss's health drops by the damage. Then MODE_DEATH at no health,
  * MODE_BELOW_HALF when the health falls below half, otherwise MODE_GET_ATK (behaviour inferred). */
 void DevilDoomCtrlUnit_AttackCallbackEye::OnDamage(AttackCallbackParam &param) {
-    if (m_devilDoomParam->field_0x19) {
+    if (m_devilDoomParam->m_invincible) {
         param.m_result = ATTACK_RESULT_BLOCKED;
         return;
     }
@@ -200,27 +200,27 @@ void DevilDoomCtrlUnit_AttackCallbackEye::OnDamage(AttackCallbackParam &param) {
     fn_801A1F54(&param.m_point, &effectVector, 0x69);
     AudioManager::Instance()->Play(0x8142, &param.m_point, 0, SE_OPTION_POSITION);
 
-    float previousHealth = m_devilDoomParam->field_0x24;
-    m_devilDoomParam->field_0x24 = previousHealth - param.m_damage;
-    if (m_devilDoomParam->field_0x24 < 0.0f) {
-        m_devilDoomParam->field_0x24 = 0.0f;
+    float previousHealth = m_devilDoomParam->m_hp;
+    m_devilDoomParam->m_hp = previousHealth - param.m_damage;
+    if (m_devilDoomParam->m_hp < 0.0f) {
+        m_devilDoomParam->m_hp = 0.0f;
     }
-    float health = m_devilDoomParam->field_0x24;
+    float health = m_devilDoomParam->m_hp;
     StageStatus *stageStatus = StageStatus::Instance();
     stageStatus->m_gauges.Add(HeroDarkGauges::HERO,
                               (float)m_devilDoomParam->m_params.heroGaugePerDamage *
                                   param.m_damage);
 
     if (health <= 0.0f) {
-        m_devilDoomParam->field_0x14 = DevilDoomModeCtrlUnit::MODE_DEATH;
+        m_devilDoomParam->m_nextMode = DevilDoomModeCtrlUnit::MODE_DEATH;
         return;
     }
-    if (previousHealth / m_devilDoomParam->field_0x8 >= 0.5f &&
-        health / m_devilDoomParam->field_0x8 < 0.5f) {
-        m_devilDoomParam->field_0x14 = DevilDoomModeCtrlUnit::MODE_BELOW_HALF;
+    if (previousHealth / m_devilDoomParam->m_fullHp >= 0.5f &&
+        health / m_devilDoomParam->m_fullHp < 0.5f) {
+        m_devilDoomParam->m_nextMode = DevilDoomModeCtrlUnit::MODE_BELOW_HALF;
         return;
     }
-    m_devilDoomParam->field_0x14 = DevilDoomModeCtrlUnit::MODE_GET_ATK;
+    m_devilDoomParam->m_nextMode = DevilDoomModeCtrlUnit::MODE_GET_ATK;
 }
 
 /* Hits on an eye count only while that eye is open (m_eyeOpen); else ATTACK_RESULT_BLOCKED. */
@@ -289,19 +289,19 @@ DevilDoomCtrlUnit_FixLookCharCamera::DevilDoomCtrlUnit_FixLookCharCamera(DevilDo
     m_offset = Vector3(0.0f, MetersToUnits(5.0f), 0.0f);
 }
 
-/* Fixes the camera on the boss while field_0x1B is clear (behaviour inferred). */
+/* Fixes the camera on the boss while m_fadeOut is clear (behaviour inferred). */
 bool DevilDoomCtrlUnit_FixLookCharCamera::UpdateCondition() {
-    return m_devilDoomParam->field_0x1B == 0;
+    return m_devilDoomParam->m_fadeOut == 0;
 }
 
 DevilDoomCtrlUnit_AdjustEye::DevilDoomCtrlUnit_AdjustEye(DevilDoomVarParam *param)
     : BossCtrlUnit(param), DevilDoomCtrlUnit(param) {
     m_phase = 2;
     m_callback = GetMotionCallback();
-    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x403, DispatchMotionCallback, &m_callback);
-    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x3F9, DispatchMotionCallback, &m_callback);
+    stMtnSetNodeCallback(m_devilDoomParam->m_motion, 0x403, DispatchMotionCallback, &m_callback);
+    stMtnSetNodeCallback(m_devilDoomParam->m_motion, 0x3F9, DispatchMotionCallback, &m_callback);
     m_effect = Effect::PJS::EffectManagerPJS::Instance()->Create(
-        boost::shared_ptr<EffectLaunchInfo>(m_devilDoomParam->field_0x6C), 0x37);
+        boost::shared_ptr<EffectLaunchInfo>(m_devilDoomParam->m_effectLaunchInfo), 0x37);
     boost::shared_ptr<EffectElement> effect = m_effect.lock();
     if (effect) {
         effect->SetMatrixSource(&m_effectMatrix);
@@ -311,8 +311,8 @@ DevilDoomCtrlUnit_AdjustEye::DevilDoomCtrlUnit_AdjustEye(DevilDoomVarParam *para
 }
 
 DevilDoomCtrlUnit_AdjustEye::~DevilDoomCtrlUnit_AdjustEye() {
-    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x403, 0, 0);
-    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x3F9, 0, 0);
+    stMtnSetNodeCallback(m_devilDoomParam->m_motion, 0x403, 0, 0);
+    stMtnSetNodeCallback(m_devilDoomParam->m_motion, 0x3F9, 0, 0);
     boost::shared_ptr<EffectElement> effect = m_effect.lock();
     if (effect) {
         effect->RequestStop();
@@ -320,7 +320,7 @@ DevilDoomCtrlUnit_AdjustEye::~DevilDoomCtrlUnit_AdjustEye() {
 }
 
 /* Moves m_blend towards 1 while m_eyeTrackEnabled is set and towards 0 otherwise. Shows the eye
- * effect while m_eyeOpen[0] or m_eyeOpen[1] is set, unless field_0x1B hides it (behaviour
+ * effect while m_eyeOpen[0] or m_eyeOpen[1] is set, unless m_fadeOut hides it (behaviour
  * inferred). */
 bool DevilDoomCtrlUnit_AdjustEye::Update(float arg) {
     m_step = arg;
@@ -337,7 +337,7 @@ bool DevilDoomCtrlUnit_AdjustEye::Update(float arg) {
     }
     boost::shared_ptr<EffectElement> effect = m_effect.lock();
     if (effect) {
-        if (m_devilDoomParam->field_0x1B) {
+        if (m_devilDoomParam->m_fadeOut) {
             effect->SetFlags(Effect::System::ELEMENT_HIDDEN);
         } else if (m_devilDoomParam->m_eyeOpen[0] || m_devilDoomParam->m_eyeOpen[1]) {
             effect->ClearFlags(Effect::System::ELEMENT_HIDDEN);
@@ -393,8 +393,8 @@ void DevilDoomCtrlUnit_AdjustEye::OnMotionCallback(_stMtnCallbackParam &param) {
     }
 
     UnkPtrList_80028B30<Target>::Iterator target;
-    target = m_devilDoomParam->field_0x64->m_targets.Begin();
-    for (int i = 0; target != m_devilDoomParam->field_0x64->m_targets.End(); target++, i++) {
+    target = m_devilDoomParam->m_bossTarget->m_targets.Begin();
+    for (int i = 0; target != m_devilDoomParam->m_bossTarget->m_targets.End(); target++, i++) {
         if (i == index) {
             fn_801E73B0((*target).get(),
                         Vector3(matrix.values[0][2], matrix.values[1][2], matrix.values[2][2]));
@@ -407,14 +407,14 @@ DevilDoomCtrlUnit_AdjustNeck::DevilDoomCtrlUnit_AdjustNeck(DevilDoomVarParam *pa
     : BossCtrlUnit(param), DevilDoomCtrlUnit(param) {
     m_phase = 2;
     m_callback = GetMotionCallback();
-    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x3FE, DispatchMotionCallback, &m_callback);
-    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x3F4, DispatchMotionCallback, &m_callback);
+    stMtnSetNodeCallback(m_devilDoomParam->m_motion, 0x3FE, DispatchMotionCallback, &m_callback);
+    stMtnSetNodeCallback(m_devilDoomParam->m_motion, 0x3F4, DispatchMotionCallback, &m_callback);
     m_blend = 0.0f;
 }
 
 DevilDoomCtrlUnit_AdjustNeck::~DevilDoomCtrlUnit_AdjustNeck() {
-    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x3FE, 0, 0);
-    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x3F4, 0, 0);
+    stMtnSetNodeCallback(m_devilDoomParam->m_motion, 0x3FE, 0, 0);
+    stMtnSetNodeCallback(m_devilDoomParam->m_motion, 0x3F4, 0, 0);
 }
 
 /* Blends the neck towards the target while m_neckTrackEnabled is set and back otherwise. */
@@ -466,21 +466,21 @@ DevilDoomCtrlUnit_CheckInterrupt::~DevilDoomCtrlUnit_CheckInterrupt() {}
  * chaosControlMinDistance..chaosControlMaxDistance, unless the check is off, time is slowed, or
  * MODE_CHAOS_CONTROL is already running (behaviour inferred). */
 bool DevilDoomCtrlUnit_CheckInterrupt::Update(float arg) {
-    if (!m_devilDoomParam->field_0x1A) {
+    if (!m_devilDoomParam->m_battleActive) {
         return false;
     }
     if (g_gameState.currentStage.IsTimeSlowed()) {
         return false;
     }
-    if (m_devilDoomParam->field_0xC == DevilDoomModeCtrlUnit::MODE_CHAOS_CONTROL) {
+    if (m_devilDoomParam->m_mode == DevilDoomModeCtrlUnit::MODE_CHAOS_CONTROL) {
         return false;
     }
     if (m_devilDoomParam->m_targetDistance < m_devilDoomParam->m_params.chaosControlMinDistance) {
-        m_devilDoomParam->field_0x14 = DevilDoomModeCtrlUnit::MODE_CHAOS_CONTROL;
+        m_devilDoomParam->m_nextMode = DevilDoomModeCtrlUnit::MODE_CHAOS_CONTROL;
         return false;
     }
     if (m_devilDoomParam->m_targetDistance > m_devilDoomParam->m_params.chaosControlMaxDistance) {
-        m_devilDoomParam->field_0x14 = DevilDoomModeCtrlUnit::MODE_CHAOS_CONTROL;
+        m_devilDoomParam->m_nextMode = DevilDoomModeCtrlUnit::MODE_CHAOS_CONTROL;
         return false;
     }
     return false;
@@ -521,14 +521,14 @@ DevilDoomCtrlUnit_FireBreath::DevilDoomCtrlUnit_FireBreath(DevilDoomVarParam *pa
     m_effectMatrix.Translate(0.0f, 0.0f, 50.0f);
 
     m_tipEffect = Effect::PJS::EffectManagerPJS::Instance()->Create(
-        boost::shared_ptr<EffectLaunchInfo>(m_devilDoomParam->field_0x6C), 0xB);
+        boost::shared_ptr<EffectLaunchInfo>(m_devilDoomParam->m_effectLaunchInfo), 0xB);
     boost::shared_ptr<EffectElement> effect = m_tipEffect.lock();
     if (effect) {
         effect->SetMatrixSource(&m_effectMatrix);
         effect->SetTimeScaleSource(&g_gameState.frameTime.character.scale);
     }
     m_baseEffect = Effect::PJS::EffectManagerPJS::Instance()->Create(
-        boost::shared_ptr<EffectLaunchInfo>(m_devilDoomParam->field_0x6C), 0xF);
+        boost::shared_ptr<EffectLaunchInfo>(m_devilDoomParam->m_effectLaunchInfo), 0xF);
     effect = m_baseEffect.lock();
     if (effect) {
         effect->SetMatrixSource(&m_matrix);
@@ -601,7 +601,7 @@ bool DevilDoomCtrlUnit_FireBreath::Update(float arg) {
     boost::shared_ptr<EffectElement> effect;
     while (m_segmentCount < count) {
         m_segmentEffects[m_segmentCount] = Effect::PJS::EffectManagerPJS::Instance()->Create(
-            boost::shared_ptr<EffectLaunchInfo>(m_devilDoomParam->field_0x6C), 0xD);
+            boost::shared_ptr<EffectLaunchInfo>(m_devilDoomParam->m_effectLaunchInfo), 0xD);
         effect = m_segmentEffects[m_segmentCount].lock();
         if (effect) {
             effect->SetMatrixSource(&m_segmentMatrices[m_segmentCount]);
@@ -609,7 +609,8 @@ bool DevilDoomCtrlUnit_FireBreath::Update(float arg) {
         }
         effect =
             Effect::PJS::EffectManagerPJS::Instance()
-                ->Create(boost::shared_ptr<EffectLaunchInfo>(m_devilDoomParam->field_0x6C), 0x26)
+                ->Create(boost::shared_ptr<EffectLaunchInfo>(m_devilDoomParam->m_effectLaunchInfo),
+                         0x26)
                 .lock();
         if (effect) {
             Matrix34 matrix(m_effectMatrix);
@@ -694,25 +695,25 @@ DevilDoomCtrlUnit_WingControl::DevilDoomCtrlUnit_WingControl(DevilDoomVarParam *
     for (int i = 0; i < 2; i++) {
         stMtnSetPositionAndRotation(m_motions[i], &position, &rotation, 0);
     }
-    stMtnRequestSingleMotion(m_motions[0], m_devilDoomParam->field_0x44 + 24);
+    stMtnRequestSingleMotion(m_motions[0], m_devilDoomParam->m_motionIdBase + 24);
     stMtnRequestFrameSpeed(m_motions[0], 0, 0.0f);
     stMtnPrepareBlendWithTarget(m_motions[0], ST_MTN_BLEND_TYPE_PARA, -1, -1);
-    stMtnRequestSingleMotion(m_motions[0], m_devilDoomParam->field_0x44 + 23);
-    stMtnRequestSingleMotion(m_motions[1], m_devilDoomParam->field_0x44 + 21);
+    stMtnRequestSingleMotion(m_motions[0], m_devilDoomParam->m_motionIdBase + 23);
+    stMtnRequestSingleMotion(m_motions[1], m_devilDoomParam->m_motionIdBase + 21);
     stMtnRequestFrameSpeed(m_motions[1], 0, 0.0f);
     stMtnPrepareBlendWithTarget(m_motions[1], ST_MTN_BLEND_TYPE_PARA, -1, -1);
-    stMtnRequestSingleMotion(m_motions[1], m_devilDoomParam->field_0x44 + 20);
+    stMtnRequestSingleMotion(m_motions[1], m_devilDoomParam->m_motionIdBase + 20);
 
     m_callback = GetMotionCallback();
-    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x406, DispatchMotionCallback, &m_callback);
-    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x407, DispatchMotionCallback, &m_callback);
-    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x408, DispatchMotionCallback, &m_callback);
-    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x409, DispatchMotionCallback, &m_callback);
-    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x410, DispatchMotionCallback, &m_callback);
-    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x411, DispatchMotionCallback, &m_callback);
-    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x412, DispatchMotionCallback, &m_callback);
-    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x413, DispatchMotionCallback, &m_callback);
-    m_anchor = stMtnGetNodeTransform(m_devilDoomParam->field_0x3C, 1001);
+    stMtnSetNodeCallback(m_devilDoomParam->m_motion, 0x406, DispatchMotionCallback, &m_callback);
+    stMtnSetNodeCallback(m_devilDoomParam->m_motion, 0x407, DispatchMotionCallback, &m_callback);
+    stMtnSetNodeCallback(m_devilDoomParam->m_motion, 0x408, DispatchMotionCallback, &m_callback);
+    stMtnSetNodeCallback(m_devilDoomParam->m_motion, 0x409, DispatchMotionCallback, &m_callback);
+    stMtnSetNodeCallback(m_devilDoomParam->m_motion, 0x410, DispatchMotionCallback, &m_callback);
+    stMtnSetNodeCallback(m_devilDoomParam->m_motion, 0x411, DispatchMotionCallback, &m_callback);
+    stMtnSetNodeCallback(m_devilDoomParam->m_motion, 0x412, DispatchMotionCallback, &m_callback);
+    stMtnSetNodeCallback(m_devilDoomParam->m_motion, 0x413, DispatchMotionCallback, &m_callback);
+    m_anchor = stMtnGetNodeTransform(m_devilDoomParam->m_motion, 1001);
 
     m_devilDoomParam->m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&DevilDoomCtrlUnit_WingControl::OnCommand, this, _1));
@@ -802,11 +803,12 @@ bool DevilDoomCtrlUnit_WingControl::Update(float arg) {
             }
         } else {
             boost::shared_ptr<EffectElement> effect = m_effects[i].lock();
-            if (m_devilDoomParam->field_0x1B && effect) {
+            if (m_devilDoomParam->m_fadeOut && effect) {
                 effect->RequestStop();
-            } else if (!m_devilDoomParam->field_0x1B && !effect) {
+            } else if (!m_devilDoomParam->m_fadeOut && !effect) {
                 m_effects[i] = Effect::PJS::EffectManagerPJS::Instance()->Create(
-                    boost::shared_ptr<EffectLaunchInfo>(m_devilDoomParam->field_0x6C), 0x2B);
+                    boost::shared_ptr<EffectLaunchInfo>(m_devilDoomParam->m_effectLaunchInfo),
+                    0x2B);
                 effect = m_effects[i].lock();
                 if (effect) {
                     effect->SetMatrixSource(&m_matrices[i]);
@@ -815,7 +817,7 @@ bool DevilDoomCtrlUnit_WingControl::Update(float arg) {
             }
         }
 
-        if (m_devilDoomParam->field_0x1A) {
+        if (m_devilDoomParam->m_battleActive) {
             if (m_openTimers[i] > 0.0f) {
                 m_gauges[i]->SetEnabled(true);
             } else {
@@ -950,7 +952,7 @@ void DevilDoomCtrlUnit_WingControl::OnDamage(AttackCallbackParam &param) {
 
         boost::weak_ptr<EffectElement> effectWeak =
             Effect::PJS::EffectManagerPJS::Instance()->Create(
-                boost::shared_ptr<EffectLaunchInfo>(m_devilDoomParam->field_0x6C), 0x1F);
+                boost::shared_ptr<EffectLaunchInfo>(m_devilDoomParam->m_effectLaunchInfo), 0x1F);
         boost::shared_ptr<EffectElement> effect = effectWeak.lock();
         if (effect) {
             effect->SetBaseMatrix(matrix);
@@ -963,10 +965,10 @@ void DevilDoomCtrlUnit_WingControl::OnDamage(AttackCallbackParam &param) {
             stMtnPrepareBlendWithTarget(m_motions[side], ST_MTN_BLEND_TYPE_TRANS, -1, -1);
             stMtnRequestBlendFrame(m_motions[side], 0, 70.0f);
             if (side == 0) {
-                stMtnRequestSingleMotion(m_motions[0], m_devilDoomParam->field_0x44 + 22);
+                stMtnRequestSingleMotion(m_motions[0], m_devilDoomParam->m_motionIdBase + 22);
                 MessageManager::Instance()->EntryMessage(0x1A6, 0, 0, 0);
             } else {
-                stMtnRequestSingleMotion(m_motions[1], m_devilDoomParam->field_0x44 + 19);
+                stMtnRequestSingleMotion(m_motions[1], m_devilDoomParam->m_motionIdBase + 19);
                 MessageManager::Instance()->EntryMessage(0x1A7, 0, 0, 0);
             }
             MotionRange range;
@@ -1051,14 +1053,14 @@ DevilDoomCtrlUnit_BallControl::DevilDoomCtrlUnit_BallControl(DevilDoomVarParam *
     Vector3 rotation;
     rotation.x = rotation.y = rotation.z = position.x = position.y = position.z = 0.0f;
     stMtnSetPositionAndRotation(m_motion, &position, &rotation, 0);
-    stMtnRequestSingleMotion(m_motion, m_devilDoomParam->field_0x44 + 18);
+    stMtnRequestSingleMotion(m_motion, m_devilDoomParam->m_motionIdBase + 18);
 
     m_callback = GetMotionCallback();
-    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x42E, DispatchMotionCallback, &m_callback);
-    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x42F, DispatchMotionCallback, &m_callback);
-    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x430, DispatchMotionCallback, &m_callback);
-    stMtnSetNodeCallback(m_devilDoomParam->field_0x3C, 0x431, DispatchMotionCallback, &m_callback);
-    m_anchor = stMtnGetNodeTransform(m_devilDoomParam->field_0x3C, 1000);
+    stMtnSetNodeCallback(m_devilDoomParam->m_motion, 0x42E, DispatchMotionCallback, &m_callback);
+    stMtnSetNodeCallback(m_devilDoomParam->m_motion, 0x42F, DispatchMotionCallback, &m_callback);
+    stMtnSetNodeCallback(m_devilDoomParam->m_motion, 0x430, DispatchMotionCallback, &m_callback);
+    stMtnSetNodeCallback(m_devilDoomParam->m_motion, 0x431, DispatchMotionCallback, &m_callback);
+    m_anchor = stMtnGetNodeTransform(m_devilDoomParam->m_motion, 1000);
 }
 
 DevilDoomCtrlUnit_BallControl::~DevilDoomCtrlUnit_BallControl() {
@@ -1103,7 +1105,7 @@ DevilDoomCtrlUnit_Cloud::DevilDoomCtrlUnit_Cloud(DevilDoomVarParam *param)
             stMtnCreatePlayWork(ResourceManager::Instance()->GetBoneId(RESOURCE_BOSS, 0xA + i), 1);
         if (m_motions[i] != 0) {
             m_motionBindings[i] = new MotionBinding(m_clumps[i], m_motions[i]);
-            stMtnRequestSingleMotion(m_motions[i], 30 + i + m_devilDoomParam->field_0x44);
+            stMtnRequestSingleMotion(m_motions[i], 30 + i + m_devilDoomParam->m_motionIdBase);
         }
     }
 }
@@ -1163,16 +1165,16 @@ DevilDoomCtrlUnit_AdjustTarget::DevilDoomCtrlUnit_AdjustTarget(DevilDoomVarParam
 DevilDoomCtrlUnit_AdjustTarget::~DevilDoomCtrlUnit_AdjustTarget() {}
 
 /* Enables the boss's first two attack colliders and targets that m_eyeOpen marks and disables the
- * others; does nothing while field_0x18 is set (behaviour inferred). */
+ * others; does nothing while m_damageDisabled is set (behaviour inferred). */
 bool DevilDoomCtrlUnit_AdjustTarget::Update(float arg) {
-    if (m_devilDoomParam->field_0x18) {
+    if (m_devilDoomParam->m_damageDisabled) {
         return false;
     }
 
     UnkPtrList_80028B30<CharaColliBase>::Iterator probe;
     int index = 0;
-    for (probe = m_devilDoomParam->field_0x54->m_probes.Begin();
-         probe != m_devilDoomParam->field_0x54->m_probes.End() && index < 2; probe++, index++) {
+    for (probe = m_devilDoomParam->m_charaColli->m_probes.Begin();
+         probe != m_devilDoomParam->m_charaColli->m_probes.End() && index < 2; probe++, index++) {
         if (*probe) {
             boost::weak_ptr<CharaColliAttack> attackWeak =
                 CharaColliManagerSingleton::Instance()->GetAttack(*probe);
@@ -1189,8 +1191,9 @@ bool DevilDoomCtrlUnit_AdjustTarget::Update(float arg) {
 
     UnkPtrList_80028B30<Target>::Iterator target;
     index = 0;
-    for (target = m_devilDoomParam->field_0x64->m_targets.Begin();
-         target != m_devilDoomParam->field_0x64->m_targets.End() && index < 2; target++, index++) {
+    for (target = m_devilDoomParam->m_bossTarget->m_targets.Begin();
+         target != m_devilDoomParam->m_bossTarget->m_targets.End() && index < 2;
+         target++, index++) {
         if (*target) {
             if (m_devilDoomParam->m_eyeOpen[index]) {
                 (*target)->SetFlags(1);
@@ -1274,7 +1277,7 @@ DevilDoomCtrlUnit_DoomsEye::~DevilDoomCtrlUnit_DoomsEye() {
 bool DevilDoomCtrlUnit_DoomsEye::Update(float arg) {
     if (RpClumpGetWorld(m_clump) == 0) {
         MotionRange range;
-        stMtnGetRange(m_devilDoomParam->field_0x3C, 0, &range);
+        stMtnGetRange(m_devilDoomParam->m_motion, 0, &range);
         if (range.currentFrame < m_startFrame) {
             return false;
         }
