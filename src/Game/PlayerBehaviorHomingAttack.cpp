@@ -8,7 +8,7 @@
 #include "Game/PlayerBehaviorHomingJump.h"
 #include "Game/PlayerCalc.h"
 #include "Game/PlayerCharaColli.h"
-#include "Game/PlayerCommands.h"
+#include "Game/CharCommonCommand.h"
 #include "Game/PlayerEffect.h"
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"

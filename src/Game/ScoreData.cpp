@@ -3,7 +3,7 @@
  * address order (deferred inlining emits functions last-defined first). */
 #include "Game/ScoreData.h"
 #include "Game/CharInfo.h"
-#include "Game/PlayerCommands.h"
+#include "Game/CharCommonCommand.h"
 #include "Game/SharedConstants.h"
 #include "Game/AllocateMemory.h"
 #include "Game/FileManager.h"

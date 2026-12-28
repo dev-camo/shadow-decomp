@@ -6,7 +6,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/Player.h"
 #include "Game/PlayerCharaColli.h"
-#include "Game/PlayerCommands.h"
+#include "Game/CharCommonCommand.h"
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"
 #include "Game/SharedConstants.h"

@@ -14,7 +14,7 @@
 #include "Game/NearZero.h"
 #include "Game/PlayerBase.h"
 #include "Game/PlayerCharaColli.h"
-#include "Game/PlayerCommands.h"
+#include "Game/CharCommonCommand.h"
 #include "Game/CharaColliMoveRecord.h"
 #include "boost/bind.hpp"
 #include "boost/weak_ptr.hpp"

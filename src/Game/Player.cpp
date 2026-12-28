@@ -3,7 +3,7 @@
 #include "Game/Player.h"
 
 #include "Game/PickupCharInfo.h"
-#include "Game/PlayerCommands.h"
+#include "Game/CharCommonCommand.h"
 
 namespace Player {
 

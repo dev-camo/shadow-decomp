@@ -3550,7 +3550,7 @@ Game/CharCommandUnit.cpp:
 	.data       start:0x8053D118 end:0x8053D128
 	.sdata      start:0x805E8B80 end:0x805E8B88
 
-Game/fn_801DA804.cpp:
+Game/CharCommonCommand.cpp:
 	.text       start:0x801DA804 end:0x801DC97C
 	.rodata     start:0x804D0868 end:0x804D0B58
 	.data       start:0x8053D128 end:0x8053D540

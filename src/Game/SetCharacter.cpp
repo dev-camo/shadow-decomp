@@ -9,7 +9,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/Npc.h"
-#include "Game/PlayerCommands.h"
+#include "Game/NpcCommand.h"
 #include "Game/GameState.h"
 #include "Game/StageActionManager.h"
 #include "Game/PlayerUtility.h"

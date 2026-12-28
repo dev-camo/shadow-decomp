@@ -8,7 +8,7 @@
 #include "Game/GadgetParamCursor.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
-#include "Game/PlayerCommands.h"
+#include "Game/CharCommonCommand.h"
 #include "Game/SetAdapterState.h"
 #include "Game/BitSet.h"
 #include "Game/SetAdapter.h"

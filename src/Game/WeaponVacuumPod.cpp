@@ -12,7 +12,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/MinMax.h"
-#include "Game/PlayerCommands.h"
+#include "Game/CharCommonCommand.h"
 #include "Game/Target.h"
 #include "Game/AudioLoopHandle.h"
 #include "Game/AudioManager.h"

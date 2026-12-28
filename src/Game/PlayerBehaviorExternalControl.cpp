@@ -2,10 +2,10 @@
  * File name inferred from the class. Definitions are in reverse address order (deferred inlining
  * emits functions last-defined first). */
 #include "Game/PlayerBehaviorExternalControl.h"
+#include "Game/CharCommonCommand.h"
 #include "Game/CharInfo.h"
 #include "Game/Player.h"
 #include "Game/PlayerCalc.h"
-#include "Game/PlayerCommands.h"
 #include "Game/PlayerExecuter.h"
 
 namespace Player {

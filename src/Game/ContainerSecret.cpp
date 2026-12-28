@@ -20,7 +20,7 @@
 #include "Game/CharInfo.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
-#include "Game/PlayerCommands.h"
+#include "Game/CharCommonCommand.h"
 #include "Game/Target.h"
 #include "Game/CharaColliManager.h"
 #include "Game/VacuumContainer.h"

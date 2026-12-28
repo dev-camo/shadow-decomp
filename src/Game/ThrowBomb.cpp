@@ -24,7 +24,7 @@
 #include "Game/PickupCharInfo.h"
 #include "Game/PlayerBase.h"
 #include "Game/PlayerCalc.h"
-#include "Game/PlayerCommands.h"
+#include "Game/CharCommonCommand.h"
 #include "Game/PlayerUtility.h"
 #include "Game/SharedConstants.h"
 #include "Game/Target.h"

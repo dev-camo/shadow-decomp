@@ -6,7 +6,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/GunSoldierStateData.h"
 #include "Game/NpcManage.h"
-#include "Game/PlayerCommands.h"
+#include "Game/NpcCommand.h"
 #include "Game/ResourceOneFile.h"
 #include "Game/SBkLarvaStateData.h"
 #include "Game/SetAdapter.h"

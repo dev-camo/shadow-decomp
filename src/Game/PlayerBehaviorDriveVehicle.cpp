@@ -8,7 +8,7 @@
 #include "Game/NearZero.h"
 #include "Game/Player.h"
 #include "Game/PlayerCalc.h"
-#include "Game/PlayerCommands.h"
+#include "Game/CharCommonCommand.h"
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"
 #include "Game/PlayerOption.h"

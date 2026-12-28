@@ -5,7 +5,7 @@
 #include "Game/DebugDisp.h"
 #include "Game/Player.h"
 #include "Game/PlayerBase.h"
-#include "Game/PlayerCommands.h"
+#include "Game/CharCommonCommand.h"
 #include "Game/PlayerMotion.h"
 #include "Game/PlayerTargetBase.h"
 #include "Game/Target.h"

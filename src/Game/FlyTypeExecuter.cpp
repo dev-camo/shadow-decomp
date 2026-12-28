@@ -8,8 +8,8 @@
 #include "Game/FlyTypeExecuter.h"
 #include "Game/CharCommand.h"
 #include "Game/CharCommandUnit.h"
+#include "Game/CharCommonCommand.h"
 #include "Game/PlayerBehavior.h"
-#include "Game/PlayerCommands.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 

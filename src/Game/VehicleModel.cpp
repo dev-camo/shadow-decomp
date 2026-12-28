@@ -6,7 +6,7 @@
 
 #include "Game/Callback.h"
 #include "Game/CharInfo.h"
-#include "Game/PlayerCommands.h"
+#include "Game/PlayerCommand.h"
 #include "Game/SetClumpWorld.h"
 #include "Game/TVehicleBase.h"
 #include "Game/ToRwMatrix.h"

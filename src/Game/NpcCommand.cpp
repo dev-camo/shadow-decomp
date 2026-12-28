@@ -1,7 +1,8 @@
 /* Game/NpcCommand.cpp (file name inferred from Player::Npc::NpcCommand, HideCommand, ShowCommand,
  * and EnemyDeadByPlayerCommand from RTTI; USA (GUPE8P) 0x80072E68..0x800735D0). */
 #include "Game/Npc.h"
-#include "Game/PlayerCommands.h"
+#include "Game/CharCommonCommand.h"
+#include "Game/NpcCommand.h"
 #include "Game/PlayerControl.h"
 #include "Game/PlayerController.h"
 #include "Game/NpcMessage.h"

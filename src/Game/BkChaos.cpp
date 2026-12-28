@@ -29,7 +29,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/MinMax.h"
 #include "Game/MotionUtility.h"
-#include "Game/PlayerCommands.h"
+#include "Game/CharCommonCommand.h"
 #include "Game/ResourceOneFile.h"
 #include "Game/UnkRegistry_8010A458.h"
 #include "Game/ResourceManager.h"

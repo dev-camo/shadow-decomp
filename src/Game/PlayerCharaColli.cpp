@@ -20,7 +20,7 @@
 #include "Game/PlayerBase.h"
 #include "Game/PlayerCalc.h"
 #include "Game/PlayerCharaColli.h"
-#include "Game/PlayerCommands.h"
+#include "Game/CharCommonCommand.h"
 #include "Game/PlayerBehaviorWallHang.h"
 #include "Game/PlayerEffect.h"
 #include "Game/PlayerExecuter.h"

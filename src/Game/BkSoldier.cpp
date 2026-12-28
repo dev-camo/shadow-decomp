@@ -23,7 +23,7 @@
 #include "Game/Gadget.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/EnemyCharInfo.h"
-#include "Game/PlayerCommands.h"
+#include "Game/CharCommonCommand.h"
 #include "Game/ResourceOneFile.h"
 #include "Game/GameState.h"
 #include "Game/EnemyManager.h"

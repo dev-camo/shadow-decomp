@@ -16,7 +16,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/MissionClearCollision.h"
 #include "Game/Mission.h"
-#include "Game/PlayerCommands.h"
+#include "Game/CharCommonCommand.h"
 #include "Game/GameState.h"
 #include "Game/SwitchManager.h"
 #include "Game/ResourceManager.h"

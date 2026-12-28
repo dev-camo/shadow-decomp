@@ -17,7 +17,7 @@
 #include "Game/GadgetCommand.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
-#include "Game/PlayerCommands.h"
+#include "Game/CharCommonCommand.h"
 #include "Game/Target.h"
 #include "Game/SwitchManager.h"
 #include "Game/AudioManager.h"

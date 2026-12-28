@@ -6,7 +6,7 @@
 #include "Game/CharInfo.h"
 #include "Game/CharaColliBase.h"
 #include "Game/PlayerBase.h"
-#include "Game/PlayerCommands.h"
+#include "Game/CharCommonCommand.h"
 #include "Game/PlayerUtility.h"
 #include "Game/ResourceOneFileReq.h"
 #include "Game/TVehicleBase.h"

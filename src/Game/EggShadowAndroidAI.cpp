@@ -11,7 +11,7 @@
 #include "Game/EnemyMoveFunc.h"
 #include "Game/EnemyParaFunc.h"
 #include "Game/EnemyStatFunc.h"
-#include "Game/PlayerCommands.h"
+#include "Game/CharCommonCommand.h"
 #include "Game/TEnemyAIState.h"
 #include "Game/AudioManager.h"
 #include "Game/PlayerUtility.h"

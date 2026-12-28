@@ -4,7 +4,7 @@
 #include "Game/PlayerBehaviorStream.h"
 #include "Game/Player.h"
 #include "Game/PlayerCharaColli.h"
-#include "Game/PlayerCommands.h"
+#include "Game/PlayerCommand.h"
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"
 #include "Game/Geometry.h"

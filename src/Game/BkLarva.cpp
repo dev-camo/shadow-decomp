@@ -27,7 +27,7 @@
 #include "Game/EnemyVacuumObject.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/GiMissionTarget.h"
-#include "Game/PlayerCommands.h"
+#include "Game/CharCommonCommand.h"
 #include "Game/PlayerManage.h"
 #include "Game/ResourceOneFile.h"
 #include "Game/TBlockManage.h"

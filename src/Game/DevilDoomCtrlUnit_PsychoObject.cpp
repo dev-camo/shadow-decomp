@@ -12,7 +12,7 @@
 #include "Game/EffectLauncher.h"
 #include "Game/EffectManagerPJS.h"
 #include "Game/GadgetCrash3D.h"
-#include "Game/PlayerCommands.h"
+#include "Game/PlayerCommand.h"
 #include "Game/PlayerManage.h"
 #include "Game/SetClumpWorld.h"
 #include "Game/SharedConstants.h"

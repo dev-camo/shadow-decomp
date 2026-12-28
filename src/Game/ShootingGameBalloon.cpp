@@ -15,7 +15,7 @@
 #include "Game/GadgetParamCursor.h"
 #include "Game/GadgetStageData.h"
 #include "Game/GadgetTypeInfo.h"
-#include "Game/PlayerCommands.h"
+#include "Game/CharCommonCommand.h"
 #include "Game/SharedConstants.h"
 #include "Game/ShootingGameManagerTask.h"
 #include "Game/AudioManager.h"

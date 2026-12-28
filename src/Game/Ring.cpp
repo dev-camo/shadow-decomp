@@ -21,7 +21,7 @@
 #include "Game/CharInfo.h"
 #include "Game/FrameRotationAxes.h"
 #include "Game/GadgetTypeInfo.h"
-#include "Game/PlayerCommands.h"
+#include "Game/CharCommonCommand.h"
 #include "Game/SetAdapter.h"
 #include "Game/GadgetCharCollision.h"
 #include "Game/SwitchManager.h"

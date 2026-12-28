@@ -18,7 +18,7 @@
 #include "Game/GadgetCallback.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/PlayerBase.h"
-#include "Game/PlayerCommands.h"
+#include "Game/PlayerCommand.h"
 #include "Game/PlayerHistory.h"
 #include "Game/TaskManager.h"
 #include "Game/CharaColliManager.h"

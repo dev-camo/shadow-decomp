@@ -16,7 +16,7 @@
 #include "Game/GadgetCallback.h"
 #include "Game/GadgetCrash3D.h"
 #include "Game/GadgetTypeInfo.h"
-#include "Game/PlayerCommands.h"
+#include "Game/CharCommonCommand.h"
 #include "Game/ResourceManager.h"
 #include "Game/ResourceRequest.h"
 #include "Game/Geometry.h"

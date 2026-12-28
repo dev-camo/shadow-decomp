@@ -10,7 +10,7 @@
 #include "Game/CharInfoTable.h"
 #include "Game/ColorARGB.h"
 #include "Game/GadgetTypeInfo.h"
-#include "Game/PlayerCommands.h"
+#include "Game/CharCommonCommand.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/UnkRailRoute_8054B8E0.h"
 #include "Game/AudioManager.h"

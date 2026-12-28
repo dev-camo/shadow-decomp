@@ -5,9 +5,9 @@
 #include "Game/CharInfo.h"
 #include "Game/Player.h"
 #include "Game/PlayerCharaColli.h"
-#include "Game/PlayerCommands.h"
+#include "Game/CharCommonCommand.h"
+#include "Game/PlayerCommand.h"
 #include "Game/PlayerController.h"
-#include "Game/PlayerControlCommands.h"
 #include "Game/Target.h"
 #include "Game/Geometry.h"
 

@@ -5,7 +5,7 @@
 #include "Game/WeaponLockonMark.h"
 #include "Game/CameraUtility.h"
 #include "Game/CharInfo.h"
-#include "Game/PlayerCommands.h"
+#include "Game/CharCommonCommand.h"
 #include "Game/Target.h"
 #include "Game/Render.h"
 #include "Game/ResourceManager.h"

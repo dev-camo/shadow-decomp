@@ -8,7 +8,7 @@
 #include "Game/EffectElement.h"
 #include "Game/EffectLauncher.h"
 #include "Game/MetersToUnits.h"
-#include "Game/PlayerCommands.h"
+#include "Game/CharCommonCommand.h"
 #include "Game/BitSet.h"
 #include "Game/AudioManager.h"
 #include "Game/WeaponVacuumBase.h"

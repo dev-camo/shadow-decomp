@@ -3,12 +3,12 @@
  * functions last-defined first). */
 #include "Game/PlayerBehaviorGrind.h"
 #include "Game/AngleConversion.h"
+#include "Game/CharCommonCommand.h"
 #include "Game/MetersToUnits.h"
 #include "Game/NearZero.h"
 #include "Game/Player.h"
 #include "Game/PlayerCalc.h"
 #include "Game/PlayerCharaColli.h"
-#include "Game/PlayerCommands.h"
 #include "Game/PlayerEffect.h"
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerHistory.h"
