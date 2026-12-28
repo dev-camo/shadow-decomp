@@ -41,8 +41,8 @@ class CountMessageManage : public MessageManage {
   public:
     /* Stores maxCount and MESSAGE_COUNT_NONE, reserves room in each list for as many messages as
      * the message list has records, then builds the messages (Reset, called through the vtable).
-     * Parameter types of id and missionType and name of maxCount are inferred. */
-    CountMessageManage(int id, int missionType, int maxCount);
+     * The name of maxCount is inferred. */
+    CountMessageManage(int id, Type::Id missionType, int maxCount);
     ~CountMessageManage();
     /* Saves the snapshot: replaces m_savedMessages with the current messages of m_messages. */
     virtual void Save();
@@ -59,7 +59,7 @@ class CountMessageManage : public MessageManage {
      * m_triggerCount). A last message whose m_triggerCount is -1 also ends the loop, since
      * m_nextCount then equals MESSAGE_COUNT_NONE. Each pass reads MissionManager::m_selected and
      * takes the last message of m_messages, then:
-     * - when targetMissionType is -1 and m_missionType equals m_selected, calls
+     * - when targetMissionType is Type::None and m_missionType equals m_selected, calls
      *   Show(m_missionType);
      * - otherwise, when targetMissionType equals m_selected, calls Show(targetMissionType);
      * and then removes the message and calls UpdateNextCount. A message that fails both tests is

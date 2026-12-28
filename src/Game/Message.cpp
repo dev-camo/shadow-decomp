@@ -11,12 +11,12 @@ Message::Message(const MessageRecord *record) : m_record(record) {}
 
 Message::~Message() {}
 
-void Message::Show(int missionType) {
+void Message::Show(Type::Id missionType) {
     UnkManager_80109D64::Instance()->EntryMessage(m_record->messageId, fn_801FAAC4(missionType), 0,
                                                   0);
 }
 
-MessageManage::MessageManage(int id, int missionType) : m_missionType(missionType) {
+MessageManage::MessageManage(int id, Type::Id missionType) : m_missionType(missionType) {
     m_records = GetMessageRecords(id);
     m_recordCount = GetMessageCount(id);
 }

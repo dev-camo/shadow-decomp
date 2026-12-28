@@ -3,45 +3,53 @@
 
 #include "Game/Mission.h"
 #include "Game/CountMessage.h"
-#include <dolphin/types.h>
 #include "layout_check.h"
 
 namespace Mission {
 
-/* Mission::CountMission (class name from RTTI, with Mission::Mission as its virtual base): 0x9C
- * bytes with its Mission part (0x58 before it; the mission factory allocates 0x9C bytes for one).
- * It keeps two counters (0x18 and 0x1C). The overrides are described at their Mission
- * declarations; the signatures are inferred from the implementations noted. */
+/* Mission::CountMission (class name from RTTI, with Mission::Mission as its virtual base): a
+ * mission that a number of successes completes and a number of failures ends, 0x9C bytes with its
+ * Mission part (0x58 before it). In missions of Kind::Count and Kind::TimerCount the gadgets of the
+ * stage add to the count; the derived RingMission and EnemyMission set it on every update. The
+ * signatures are inferred from the implementations. */
 class CountMission : public virtual Mission {
   public:
-    /* Constructs the Mission part with id and index unless a derived class does, stores the other
-     * four arguments at 0x8, 0xC, 0x10 and 0x14, constructs the message manager at 0x28 and then
-     * makes the virtual call fn_8016AF48 (fn_8016AD9C; the parameter types are inferred). */
-    CountMission(int id, int index, int arg2, int failureCount, int arg4, int arg5);
+    /* maxCount and failureCount are the numbers that complete the mission and let it fail,
+     * startCount and startFailures those that the counters start with. */
+    CountMission(int id, Type::Id type, int maxCount, int failureCount, int startCount,
+                 int startFailures);
     virtual ~CountMission();
-    virtual int fn_8016AF38();
-    virtual int fn_8016B240(int which);
-    virtual int fn_8016B238();
-    virtual int fn_8016B230();
-    virtual void AddCount(int value, int which);
-    virtual void SetCount(int value, int which);
-    virtual void SetMaxCount(int value, int which);
-    virtual void fn_8016AF40();
-    virtual void fn_8016AF44();
-    virtual void fn_8016AF48();
+    virtual int GetKind();
+    virtual int GetCount(int counter);
+    virtual int GetMaxCount();
+    virtual int GetFailureCount();
+    /* For Counter::Success a negative value lowers the count, though not below 0, and does nothing
+     * else. Any other value raises it, passes it to the messages (CountMessageManage::Update) and
+     * completes the mission once the count has reached m_maxCount. For the failures nothing happens
+     * while m_FailureCount is 0; otherwise value is added, and the mission fails once their number
+     * has reached m_FailureCount. */
+    virtual void AddCount(int value, int counter);
+    /* Does the same with value as the new count; a negative value clears the count of successes. */
+    virtual void SetCount(int value, int counter);
+    /* Sets m_maxCount for Counter::Success and m_FailureCount otherwise. */
+    virtual void SetMaxCount(int value, int counter);
+    /* Save the counters, bring them back or set them to their start, and call the messages'
+     * function for the same. */
+    virtual void OnSave();
+    virtual void OnContinue();
+    virtual void OnRestart();
 
-    /* 0x08 */ int field_0x8;
-    /* The value of the second counter at which the mission fails; with 0 it cannot fail that way.
-     * The North American Xbox release names the member: "m_FailureCount is 0, so Failure is
-     * disable." (0x22D730). */
+    /* 0x08 */ int m_maxCount;
+    /* With 0 failures do not count. The North American Xbox release names the member:
+     * "CountMission::AddCount() m_FailureCount is 0, so Failure is disable." (0x22D730). */
     /* 0x0C */ int m_FailureCount;
-    /* 0x10 */ int field_0x10;
-    /* 0x14 */ int field_0x14;
-    /* 0x18 */ int field_0x18;
-    /* 0x1C */ int field_0x1C;
-    /* 0x20 */ int field_0x20;
-    /* 0x24 */ int field_0x24;
-    /* 0x28 */ CountMessageManage field_0x28;
+    /* 0x10 */ int m_startCount;
+    /* 0x14 */ int m_startFailures;
+    /* 0x18 */ int m_count;
+    /* 0x1C */ int m_failures;
+    /* 0x20 */ int m_savedCount;
+    /* 0x24 */ int m_savedFailures;
+    /* 0x28 */ CountMessageManage m_countMessages;
 };
 CHECK_SIZEOF(CountMission, 0x9C);
 

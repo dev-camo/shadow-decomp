@@ -40,11 +40,10 @@ class CityBombBig : public Gadget {
      * looks up for RESOURCE_STAGE_GADGET under the name of the model's entry 1000, which
      * GadgetModelInfo::GetPartInfo finds and the code reads without a test; the lookup result is
      * null when the resource is absent and is not tested; the pieces keep falling), passes the
-     * position, 2, 7 and 25 to fn_801DD0BC (a CommonBomb request), plays sound 0x714B there, calls
-     * AddCount(1, 0) on the mission that fn_800740E4 returns for 1 when
-     * g_gameState.sequence.isHardMode is set and for 0 otherwise, only when it locks to a non-null
-     * pointer, turns the switch of its com id on (SwitchManager::SetStateAndKeep), shakes the
-     * camera (duration 2.2, amplitude 3, frequency 15), releases m_missionTarget, calls
+     * position, 2, 7 and 25 to fn_801DD0BC (a CommonBomb request), plays sound 0x714B there, adds
+     * one to the count of the dark mission (of the normal one when g_gameState.sequence.isHardMode
+     * is set) if there is one, turns the switch of its com id on (SwitchManager::SetStateAndKeep),
+     * shakes the camera (duration 2.2, amplitude 3, frequency 15), releases m_missionTarget, calls
      * SetAdapter::DeactivateAndKeepState on its owner and finishes the task. In every state it then
      * advances the model by dt and, when it is not null, the particle control. */
     virtual void UpdateBody(float dt);

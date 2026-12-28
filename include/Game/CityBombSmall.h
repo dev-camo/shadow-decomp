@@ -79,12 +79,11 @@ class CityBombSmall : public Gadget {
      * (fn_802F46E4; when the task's allocation fails, no task retains the vacuum object, and the
      * creator releases it, with its references, before it returns), releases the gadget's own
      * references to the model, the particle control and m_missionTarget and enters STATE_VACUUMED;
-     * calls AddCount(1, 0) on the mission that fn_800740E4 returns for 2, only when it locks to a
-     * non-null pointer; turns the switch of its com id on (SwitchManager::SetStateAndKeep); passes
-     * the character info that PlayerManager::GetPlayerByUser returns for 0, when it locks to a
-     * non-null pointer, to AddScore with SCORE_CITY_SMALL_BOMB_2; calls
-     * SetAdapter::DeactivateAndKeepState on its owner and finishes the task. Every command is
-     * marked as received. */
+     * adds one to the count of the hero mission if there is one; turns the switch of its com id on
+     * (SwitchManager::SetStateAndKeep); passes the character info that
+     * PlayerManager::GetPlayerByUser returns for 0, when it locks to a non-null pointer, to
+     * AddScore with SCORE_CITY_SMALL_BOMB_2; calls SetAdapter::DeactivateAndKeepState on its owner
+     * and finishes the task. Every command is marked as received. */
     void OnCommand(CharCommand &command);
     /* The damage callback. In STATE_WAITING every attack takes its damage from the health
      * (ATTACK_RESULT_DAMAGED), and the parameter's m_normal is copied to its field_0x40. When the

@@ -12,105 +12,104 @@
 
 namespace Mission {
 
-Mission::Mission(int id, int index)
-    : m_missionId(id), m_type(static_cast<Type::Id>(index)), field_0xC(0), field_0x10(0),
-      field_0x14(0), field_0x15(0), field_0x18(id, index) {}
+Mission::Mission(int id, Type::Id type)
+    : m_missionId(id), m_type(type), m_state(STATE_OPEN), m_savedState(STATE_OPEN),
+      m_isInProgress(false), m_savedIsInProgress(false), m_basicMessages(id, type) {}
 
 Mission::~Mission() {}
 
-void Mission::fn_8016B2A4() {
-    field_0xC = 1;
-    fn_8016B058();
+void Mission::Complete() {
+    m_state = STATE_COMPLETED;
+    OnComplete();
 }
 
-void Mission::fn_8016B270() {
-    if (field_0xC != 1) {
-        field_0xC = 2;
-        fn_8016AF4C();
+void Mission::Fail() {
+    if (m_state != STATE_COMPLETED) {
+        m_state = STATE_FAILED;
+        OnFail();
     }
 }
 
-int Mission::fn_8016B240(int which) {
-    if (which == 0) {
-        return field_0xC == 1;
+int Mission::GetCount(int counter) {
+    if (counter == Counter::Success) {
+        return m_state == STATE_COMPLETED;
     }
-    return field_0xC == 2;
+    return m_state == STATE_FAILED;
 }
 
-int Mission::fn_8016B238() {
+int Mission::GetMaxCount() {
     return 1;
 }
 
-int Mission::fn_8016B230() {
+int Mission::GetFailureCount() {
     return 1;
 }
 
-float Mission::fn_8016B228() {
+float Mission::GetTimeLimit() {
     return 0.0f;
 }
 
-void Mission::AddCount(int value, int which) {}
+void Mission::AddCount(int value, int counter) {}
 
-void Mission::SetCount(int value, int which) {}
+void Mission::SetCount(int value, int counter) {}
 
-void Mission::SetMaxCount(int value, int which) {}
+void Mission::SetMaxCount(int value, int counter) {}
 
-int Mission::fn_8016B214() {
+int Mission::fn_8016B214(int) {
     return 0;
 }
 
-void Mission::fn_8016B210() {}
+void Mission::fn_8016B210(int, int) {}
 
-void Mission::fn_8016B1D0(float dt) {
-    (void)dt;
-    if (field_0xC != 2 && field_0xC != 1) {
-        fn_8016AA98();
+void Mission::Update(float dt) {
+    if (m_state != STATE_FAILED && m_state != STATE_COMPLETED) {
+        OnUpdate(dt);
     }
 }
 
-void Mission::fn_8016B170() {
-    field_0x10 = field_0xC;
-    field_0x15 = field_0x14;
-    field_0x18.Save();
-    fn_8016AF40();
+void Mission::Save() {
+    m_savedState = m_state;
+    m_savedIsInProgress = m_isInProgress;
+    m_basicMessages.Save();
+    OnSave();
 }
 
-void Mission::fn_8016B110() {
-    field_0xC = field_0x10;
-    field_0x14 = field_0x15;
-    field_0x18.Restore();
-    fn_8016AF44();
+void Mission::Continue() {
+    m_state = m_savedState;
+    m_isInProgress = m_savedIsInProgress;
+    m_basicMessages.Restore();
+    OnContinue();
 }
 
-void Mission::fn_8016B0AC() {
-    field_0x10 = 0;
-    field_0xC = 0;
-    field_0x15 = 0;
-    field_0x14 = 0;
-    field_0x18.Reset();
-    fn_8016AF48();
+void Mission::Restart() {
+    m_savedState = STATE_OPEN;
+    m_state = STATE_OPEN;
+    m_savedIsInProgress = false;
+    m_isInProgress = false;
+    m_basicMessages.Reset();
+    OnRestart();
 }
 
-void Mission::fn_8016B058() {
+void Mission::OnComplete() {
     if (StageActionManager::Instance()->m_actionId != StageAction::Dead) {
-        field_0x18.OnEvent(1);
+        m_basicMessages.OnEvent(BasicMessageManage::EVENT_COMPLETED);
         StageActionManager::Instance()->ChangeEntry(StageAction::Goal, false);
     }
 }
 
-void Mission::fn_8016AF4C() {
+void Mission::OnFail() {
     if (StageActionManager::Instance()->m_actionId == StageAction::Dead) {
         return;
     }
 
     MissionManager *manager = MissionManager::Instance();
     if (m_type == manager->m_selected) {
-        manager->fn_8016DE3C(Type::Normal);
+        manager->SelectMission(Type::Normal);
     }
-    field_0x14 = 0;
-    field_0x18.OnEvent(2);
+    m_isInProgress = false;
+    m_basicMessages.OnEvent(BasicMessageManage::EVENT_FAILED);
 
-    if (manager->field_0x29 == 0) {
+    if (!manager->m_allHaveTimeLimit) {
         char file[0x40];
         memset(file, 0, sizeof(file));
         /* The index must select one of the six three-character suffixes. */
@@ -124,16 +123,16 @@ void Mission::fn_8016AF4C() {
         AudioManager::Instance()->Play(0x1028, 0, 0);
     }
 
-    manager->fn_8016D9D8();
+    manager->CheckAllFailed();
 }
 
-void Mission::fn_8016AF48() {}
+void Mission::OnRestart() {}
 
-void Mission::fn_8016AF44() {}
+void Mission::OnContinue() {}
 
-void Mission::fn_8016AF40() {}
+void Mission::OnSave() {}
 
-int Mission::fn_8016AF38() {
+int Mission::GetKind() {
     return Kind::Basic;
 }
 

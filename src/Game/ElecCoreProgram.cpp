@@ -127,9 +127,9 @@ void ElecCoreProgram::UpdateBody(float dt) {
             boost::shared_ptr<Mission::Mission> mission =
                 fn_800740E4(MissionManager::Instance(), Mission::Type::Dark).lock();
 
-            if (mission.get() != 0 && !mission->Field0xCEquals(1)) {
-                mission->SetField0x14(1);
-                mission->fn_8016B2A4();
+            if (mission.get() != 0 && !mission->IsCompleted()) {
+                mission->SetInProgress(true);
+                mission->Complete();
             }
 
             fn_8034DE08(9, &m_charInfo->m_position, -2);

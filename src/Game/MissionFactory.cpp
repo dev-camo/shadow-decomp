@@ -14,7 +14,7 @@
 #include "Game/TimerMission.h"
 
 MissionFactory::MissionFactory() {
-    field_0x0.clear();
+    m_infos.clear();
     RegistInfo(0, Mission::Kind::Goal, 0);
     RegistInfo(1, Mission::Kind::Enemy, ENEMY_GROUP_GUN);
     RegistInfo(2, Mission::Kind::Enemy, ENEMY_GROUP_BK);
@@ -60,67 +60,67 @@ MissionFactory::MissionFactory() {
 
 MissionFactory::~MissionFactory() {}
 
-void MissionFactory::RegistInfo(int id, int kind, int arg2) {
+void MissionFactory::RegistInfo(int id, int kind, int group) {
     /* Not read afterwards: the original constructs it (pair's default constructor, USA (GUPE8P)
      * 0x8016C634) and assigns the insert's result to it (pair's operator=, 0x8016C594). Only an
      * assertion of the Xbox release reads it (0x22F56E). */
-    std::pair<std::map<int, UnkRecord_8016C508>::iterator, bool> result;
-    result =
-        field_0x0.insert(std::pair<int, UnkRecord_8016C508>(id, UnkRecord_8016C508(kind, arg2)));
+    std::pair<std::map<int, MissionInfo>::iterator, bool> result;
+    result = m_infos.insert(std::pair<int, MissionInfo>(id, MissionInfo(kind, group)));
 }
 
-const UnkRecord_8016C508 *MissionFactory::fn_8016C3D8(int id) const {
-    std::map<int, UnkRecord_8016C508>::const_iterator it = field_0x0.find(id);
-    if (it == field_0x0.end()) {
+const MissionInfo *MissionFactory::GetInfo(int id) const {
+    std::map<int, MissionInfo>::const_iterator it = m_infos.find(id);
+    if (it == m_infos.end()) {
         return 0;
     }
     return &it->second;
 }
 
-void MissionFactory::fn_8016C2AC(int id, const UnkRecord_8016C508 &record) {
-    std::map<int, UnkRecord_8016C508>::iterator it = field_0x0.find(id);
-    if (it != field_0x0.end()) {
-        it->second = record;
+void MissionFactory::SetInfo(int id, const MissionInfo &info) {
+    std::map<int, MissionInfo>::iterator it = m_infos.find(id);
+    if (it != m_infos.end()) {
+        it->second = info;
     }
 }
 
-boost::shared_ptr<Mission::Mission> MissionFactory::fn_8016B384(int id, int index) const {
+boost::shared_ptr<Mission::Mission> MissionFactory::CreateMission(int id,
+                                                                  Mission::Type::Id type) const {
     boost::shared_ptr<Mission::Mission> mission;
-    const UnkRecord_8016C508 *record = fn_8016C3D8(id);
+    const MissionInfo *info = GetInfo(id);
 
-    if (record != 0) {
-        switch (record->m_kind) {
+    if (info != 0) {
+        switch (info->kind) {
         case Mission::Kind::Basic:
-            mission = boost::shared_ptr<Mission::Mission>(new Mission::Mission(id, index));
+            mission = boost::shared_ptr<Mission::Mission>(new Mission::Mission(id, type));
             break;
         case Mission::Kind::Goal:
-            mission = boost::shared_ptr<Mission::Mission>(new Mission::GoalMission(id, index));
+            mission = boost::shared_ptr<Mission::Mission>(new Mission::GoalMission(id, type));
             break;
         case Mission::Kind::Count:
             mission = boost::shared_ptr<Mission::Mission>(
-                new Mission::CountMission(id, index, record->field_0x8, record->field_0xC, 0, 0));
+                new Mission::CountMission(id, type, info->maxCount, info->failureCount, 0, 0));
             break;
         case Mission::Kind::Enemy:
-            // The PS2 release (SLUS-21261) stores a word in the record at 0x4292D8 but
-            // reads its low byte for the group at 0x428488.
+            // The PS2 release (SLUS-21261) stores a word in the entry at 0x4292D8 but reads its
+            // low byte for the group at 0x428488.
             mission = boost::shared_ptr<Mission::Mission>(new Mission::EnemyMission(
-                id, index, static_cast<EnemyGroup>(record->field_0x4), record->field_0x8, 0));
+                id, type, static_cast<EnemyGroup>(info->group), info->maxCount, 0));
             break;
         case Mission::Kind::Timer:
             mission = boost::shared_ptr<Mission::Mission>(
-                new Mission::TimerMission(id, index, record->field_0x8));
+                new Mission::TimerMission(id, type, info->maxCount));
             break;
         case Mission::Kind::TimerGoal:
             mission = boost::shared_ptr<Mission::Mission>(
-                new Mission::TimerGoalMission(id, index, record->field_0x8));
+                new Mission::TimerGoalMission(id, type, info->maxCount));
             break;
         case Mission::Kind::TimerCount:
             mission = boost::shared_ptr<Mission::Mission>(
-                new Mission::TimerCountMission(id, index, record->field_0x8, record->field_0xC));
+                new Mission::TimerCountMission(id, type, info->maxCount, info->failureCount));
             break;
         case Mission::Kind::Ring:
             mission = boost::shared_ptr<Mission::Mission>(
-                new Mission::RingMission(id, index, record->field_0x8, 0));
+                new Mission::RingMission(id, type, info->maxCount, 0));
             break;
         }
     }

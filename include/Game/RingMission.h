@@ -6,18 +6,16 @@
 
 namespace Mission {
 
-/* Mission::RingMission (class name from RTTI, with Mission::CountMission as its base): 0x9C bytes
- * with its Mission part, no members of its own (the mission factory allocates 0x9C bytes for one).
- * Its vtable (USA 0x8052B990) replaces the destructor and fn_8016AF38, which returns 7, and adds a
- * slot for its fn_8016AA98 (all defined in RingMission.cpp). */
+/* Mission::RingMission (class name from RTTI, with Mission::CountMission as its base): the mission
+ * of Kind::Ring, a CountMission that counts the rings of player 0. It has no members of its own,
+ * and it cannot fail by counting. The signatures are inferred. */
 class RingMission : public CountMission {
   public:
-    /* fn_8016EDE0: passes id, index, arg2, 0, arg3 and 0 to the CountMission constructor (the
-     * parameter types are inferred). */
-    RingMission(int id, int index, int arg2, int arg3);
+    RingMission(int id, Type::Id type, int maxCount, int startCount);
     virtual ~RingMission();
-    virtual int fn_8016AF38();
-    virtual void fn_8016AA98();
+    virtual int GetKind();
+    /* Sets the count to the player's rings, unless StageStatus has no status for player 0. */
+    virtual void OnUpdate(float dt);
 };
 CHECK_SIZEOF(RingMission, 0x9C);
 

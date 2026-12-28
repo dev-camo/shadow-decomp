@@ -4,157 +4,147 @@
 #include "Game/BasicMessage.h"
 #include "Game/MissionKind.h"
 #include "Game/MissionType.h"
-#include <dolphin/types.h>
 #include "layout_check.h"
 
 namespace Mission {
 
-/* Mission::Mission (class name from RTTI): the base of the mission classes, 0x40 bytes (the
- * mission factory at 0x8016B384 allocates 0x40 bytes for a plain Mission). Count and timer
- * missions derive from it virtually; as a virtual base it is followed by a 4-byte word at 0x40
- * that the derived constructors and destructors set and the this-adjusting thunks read. The
- * mission manager keeps each mission in a shared pointer to this class (fn_8016B844 converts a
- * TimerCountMission pointer to its Mission part for one), and gadgets look missions up through
- * fn_800740E4.
+/* What a mission counts: the counter argument of its GetCount, AddCount, SetCount and SetMaxCount.
+ * They test it against 0, so every value but Success means the failures. Failure is the North
+ * American Xbox release's word (see CountMission::m_FailureCount); the other names are inferred.
+ * The argument is an int: the PS2 release (SLUS-21261) tests the whole word (0x42797C). */
+namespace Counter {
+enum Id { Success, Failure };
+} // namespace Counter
+
+/* Mission::Mission (class name from RTTI): the base of the mission classes and itself the mission
+ * of Kind::Basic, 0x40 bytes. MissionFactory creates the missions, MissionManager keeps those of
+ * the current stage, and gadgets look them up through fn_800740E4. CountMission and TimerMission
+ * derive from it virtually; as a virtual base it is followed by a 4-byte word at 0x40 that the
+ * derived constructors and destructors set and the this-adjusting thunks read.
  *
- * Its virtual functions are named after their implementations here (vtable 0x8052B7C8, 16 slots);
- * their purpose is not established. The signatures are inferred from the implementations and
- * overrides noted. */
+ * AddCount, SetCount and SetMaxCount have their original names, which the North American Xbox
+ * release prints in CountMission's versions of them (0x22D730, 0x22D7D0, 0x22D850). The other names
+ * and the signatures are inferred. Where that release removes arguments from the stack, it shows
+ * how many a function takes: one for OnUpdate and fn_8016B214, two for fn_8016B210. */
 class Mission {
   public:
-    /* Stores id in m_missionId and index as the mission's type and constructs the message manager
-     * at 0x18 (fn_8016B328; the parameter names and types are inferred: the factory passes both
-     * through, and the mission manager passes the index of the slot). */
-    Mission(int id, int index);
+    /* Values of m_state (names inferred). The members stay int: the PS2 release stores words
+     * (0x428164, 0x428188), where a small enumeration takes one byte. */
+    enum State {
+        STATE_OPEN = 0, /* neither completed nor failed */
+        STATE_COMPLETED = 1,
+        STATE_FAILED = 2
+    };
+
+    /* id selects the mission's messages (GetMessageRecords). */
+    Mission(int id, Type::Id type);
     virtual ~Mission();
-    /* Returns the mission's kind (a Kind): Kind::Basic here, and each class that MissionFactory
-     * creates returns its own. */
-    virtual int fn_8016AF38();
-    /* Returns 0 here and 1 for a TimerMission. This and fn_8016AA98 are defined in the class: the
-     * linked copies (USA 0x8016AA90, 0x8016AA98) lie at the start of CountMission's code, where
-     * that object emits its own copies of them for its vtable. */
-    virtual int fn_8016AA90() {
-        return 0;
+
+    /* The mission's kind, a Kind: Kind::Basic here, and each class that MissionFactory creates
+     * returns its own. */
+    virtual int GetKind();
+    /* Whether the mission has a time limit: only a TimerMission has one. This and OnUpdate are
+     * defined in the class: the linked copies (USA (GUPE8P) 0x8016AA90, 0x8016AA98) lie at the
+     * start of CountMission's code, where that object emits them for its vtable. */
+    virtual bool HasTimeLimit() {
+        return false;
     }
-    /* Returns a float constant here and a TimerMission's float at 0x8. */
-    virtual float fn_8016B228();
-    /* Here, with which 0, whether the state at 0xC is 1, otherwise whether it is 2; a CountMission
-     * returns its counter selected by which (0x18 for 0, otherwise 0x1C). */
-    virtual int fn_8016B240(int which);
-    /* Return 1 here; a CountMission returns its word at 0x8 and its m_FailureCount. */
-    virtual int fn_8016B238();
-    virtual int fn_8016B230();
-    /* Empty here. A CountMission updates the counter that which selects, adding value (AddCount) or
-     * storing it (SetCount):
-     * - which 0: for a negative value the counter at 0x18 becomes 0 (storing) or the sum clamped to
-     *   0 (adding), and nothing else happens; otherwise the counter is updated and passed to
-     *   CountMessageManage::Update, and when it is at least its word at 0x8 fn_8016B2A4 is called
-     *   on the Mission part;
-     * - any other which: nothing happens while its m_FailureCount is 0; otherwise the counter at
-     *   0x1C is updated, and when it is at least m_FailureCount fn_8016B270 is called on the
-     *   Mission part. SetMaxCount sets the word at 0x8 or m_FailureCount. The North American Xbox
-     *   release names the three functions of CountMission in messages (0x22D730, 0x22D7D0 and
-     *   0x22D850). */
-    virtual void AddCount(int value, int which);
-    virtual void SetCount(int value, int which);
-    virtual void SetMaxCount(int value, int which);
-    /* Returns 0 here. */
-    virtual int fn_8016B214();
-    /* Empty here. */
-    virtual void fn_8016B210();
-    /* Empty here. A CountMission copies its counters to 0x20/0x24 (fn_8016AF40), copies them
-     * back (fn_8016AF44) or sets both the counters and the copies from 0x10/0x14 (fn_8016AF48),
-     * then makes the matching virtual call on its message manager, which is all a TimerMission
-     * does. */
-    virtual void fn_8016AF40();
-    virtual void fn_8016AF44();
-    virtual void fn_8016AF48();
-    /* Empty here; a TimerMission passes g_gameState.clock.remainingTime to its message manager
-     * (TimerMessageManage::Update) and may then call fn_8016B270. */
-    virtual void fn_8016AA98() {}
+    /* The time limit in seconds, 0 here. */
+    virtual float GetTimeLimit();
+    /* The number of successes or failures so far. Here a mission has one success once it is
+     * completed and one failure once it has failed. */
+    virtual int GetCount(int counter);
+    /* The number of successes that completes the mission and the number of failures that ends it.
+     * Both are 1 here. */
+    virtual int GetMaxCount();
+    virtual int GetFailureCount();
+    /* Add value to a counter, set a counter to value, and set the number at which the counter
+     * completes the mission or lets it fail. Only a CountMission has counters: these do nothing,
+     * and in the North American Xbox release they print "class Mission :: This function is not
+     * implemented." (0x22DDB0). */
+    virtual void AddCount(int value, int counter);
+    virtual void SetCount(int value, int counter);
+    virtual void SetMaxCount(int value, int counter);
+    /* Return 0 and do nothing. No class overrides them and nothing calls them; they print the same
+     * text in the North American Xbox release (0x22DDD0, 0x22DDB0). */
+    virtual int fn_8016B214(int);
+    virtual void fn_8016B210(int, int);
+    /* What a class adds to Save, Continue, Restart and Update: nothing here. No version of OnUpdate
+     * reads dt. */
+    virtual void OnSave();
+    virtual void OnContinue();
+    virtual void OnRestart();
+    virtual void OnUpdate(float dt) {}
 
-    /* Declared as members (inferred): CountMission's SetCount and AddCount (USA 0x8016AB90,
-     * 0x8016AC28) pass them their virtual base Mission pointer without the null test that
-     * converting the this pointer to Mission * adds, as a member call on the Mission part does.
-     *
-     * Stores 1 in the word at 0xC and calls fn_8016B058 (behaviour inferred from its body). */
-    void fn_8016B2A4();
-    /* Unless the word at 0xC is 1, stores 2 there and calls fn_8016AF4C (behaviour inferred from
-     * its body). */
-    void fn_8016B270();
-    /* The mission has failed: the E3 2005 prototype (G9SJ8P) prints "Mission Failed...
-     * MissionId:[%d]" here (0x801B54F4). Returns at once when the running stage action is
-     * StageAction::Dead. Otherwise passes MissionManager and Type::Normal to fn_8016DE3C when the
-     * mission is the selected one, clears the byte at 0x14 and passes 2 to the message manager's
-     * OnEvent. When the manager's byte at 0x29 is clear it also formats "CsdFiles/MissionFailed%s"
-     * with the suffix that g_languageSuffixes holds for g_gameState.languageSettings.language,
-     * passes that name to CreateCsdOneShot with "mf" and "Hero" for a hero mission or "mf" and
-     * "Dark" for a dark one, and plays sound 0x1028. Last it passes the manager to fn_8016D9D8. */
-    void fn_8016AF4C();
-    /* The mission is complete: the E3 2005 prototype prints "Mission Complete!!! MissionId:[%d]"
-     * here (0x801B5540). Unless the running stage action is StageAction::Dead, passes 1 to the
-     * message manager's OnEvent and requests StageAction::Goal. */
-    void fn_8016B058();
-    /* Clear the words at 0xC and 0x10 and the bytes at 0x14 and 0x15 and rebuild the messages
-     * (fn_8016B0AC), copy 0x10 and 0x15 back to 0xC and 0x14 and restore the messages
-     * (fn_8016B110), or copy 0xC and 0x14 to 0x10 and 0x15 and save the messages (fn_8016B170);
-     * each then makes the virtual call fn_8016AF48, fn_8016AF44 or fn_8016AF40 in that order.
-     * fn_8016DEF4, fn_8016DF7C and fn_8016DFF8 call them on each non-null mission at 0x8, 0x10 and
-     * 0x18 of MissionManager. */
-    void fn_8016B0AC();
-    void fn_8016B110();
-    void fn_8016B170();
-    /* Makes the virtual call fn_8016AA98 unless the word at 0xC is 1 or 2. MissionManager's
-     * fn_8016D974 passes the task update delta time in dt; the current body does not read dt. */
-    void fn_8016B1D0(float dt);
+    /* Completes the mission: sets the state and calls OnComplete. */
+    void Complete();
+    /* Lets the mission fail unless it is completed: sets the state and calls OnFail. */
+    void Fail();
+    /* What follows a failure, unless the running stage action is StageAction::Dead. When the
+     * mission is the selected one, the normal mission is selected instead. The mission is no longer
+     * in progress, and its messages for EVENT_FAILED appear (BasicMessageManage::OnEvent). Unless
+     * all missions of the stage have a time limit (MissionManager::m_allHaveTimeLimit), the scene
+     * "mf" of the language's CsdFiles/MissionFailed plays its motion "Hero" for a hero mission or
+     * "Dark" for a dark one (CreateCsdOneShot), and sound 0x1028 is played. Last,
+     * MissionManager::CheckAllFailed ends the stage when no mission is left. The E3 2005 prototype
+     * (G9SJ8P) also prints "Mission Failed... MissionId:[%d]" (0x801B54F4). */
+    void OnFail();
+    /* What follows completion, unless the running stage action is StageAction::Dead: the messages
+     * for EVENT_COMPLETED appear, and StageAction::Goal is requested. The E3 2005 prototype also
+     * prints "Mission Complete!!! MissionId:[%d]" (0x801B5540). */
+    void OnComplete();
+    /* MissionManager calls these four for every mission of the stage. Restart puts the state, the
+     * progress and the messages back to the beginning, Save keeps them at a save point, and
+     * Continue brings back what Save kept (the beginning when nothing was saved). Update does
+     * nothing once the mission is completed or has failed. */
+    void Restart();
+    void Continue();
+    void Save();
+    void Update(float dt);
 
-    /* Matching workaround: calling these inline accessors through the smart pointer (Field0xCEquals
-     * as an if condition, possibly negated) leaves the smart pointer's operator-> out of line, as
-     * in the original; a plain field access expands it in place. The original accessors are
-     * unknown. Revisit when they are identified.
-     *
-     * Whether the word at 0xC equals value (name inferred; the gadgets test it against 1 and 2). */
-    bool Field0xCEquals(int value) {
-        return field_0xC == value;
+    /* Matching workaround: these accessors (names inferred) are called through the smart pointer
+     * that holds the mission. Its operator-> then stays a call, as in the original, while a plain
+     * field access expands it in place. The USA release has 20 such calls, for example at
+     * 0x800BC148 and 0x800BC15C, and the PS2 release has the same 20. Revisit when a release with a
+     * copy of an accessor turns up. */
+    bool IsCompleted() const {
+        return m_state == STATE_COMPLETED;
     }
 
-    /* Stores value in the byte at 0x14 (name inferred; its meaning is unknown). */
-    void SetField0x14(u8 value) {
-        field_0x14 = value;
+    bool IsFailed() const {
+        return m_state == STATE_FAILED;
     }
 
-    /* Matching workaround: folderTargetWindow's fn_800BC0C0 reads these two fields through inline
-     * accessors called on the smart pointer (GetField0x14 as an if condition, GetMissionId as a
-     * switch operand). The original calls the smart pointer's operator-> out of line before each
-     * read (the bl instructions at 0x800BC148 and 0x800BC15C in the USA release, 0x800BC4F4 and
-     * 0x800BC508 in the Japanese one and 0x800BC530 and 0x800BC544 in the PAL one, to the copy at
-     * 0x80073EA0, 0x80073F8C and 0x80073FC8); a plain field access expands operator-> in place. The
-     * original accessors are unknown. Revisit when they are identified.
-     *
-     * The byte at 0x14 (name inferred; its meaning is unknown). */
-    u8 GetField0x14() {
-        return field_0x14;
+    void SetInProgress(bool isInProgress) {
+        m_isInProgress = isInProgress;
     }
 
-    /* Name inferred from the member. */
-    int GetMissionId() {
+    bool IsInProgress() const {
+        return m_isInProgress;
+    }
+
+    int GetMissionId() const {
         return m_missionId;
     }
 
-    /* The constructor's id. fn_8016B058 and fn_8016AF4C print it in the E3 2005 prototype. */
+    /* Original name: OnComplete and OnFail print it in the E3 2005 prototype. */
     /* 0x04 */ int m_missionId;
-    /* 0x08 */ Type::Id m_type; /* name inferred */
-    /* 0x0C: 0 at construction and after fn_8016B0AC; fn_8016B2A4 sets 1, fn_8016B270 sets 2 when it
-     * is not 1, and fn_8016B110 restores it from 0x10. */
-    /* 0x0C */ int field_0xC;
-    /* 0x10 */ int field_0x10;
-    /* 0x14 */ u8 field_0x14; /* a gadget stores 1 here */
-    /* 0x15 */ u8 field_0x15;
-    /* 0x18 */ BasicMessageManage field_0x18;
+    /* 0x08 */ Type::Id m_type;
+    /* The state, and the one that Save keeps for Continue. */
+    /* 0x0C */ int m_state;
+    /* 0x10 */ int m_savedState;
+    /* Whether the player has taken the mission on, which makes a dark or a hero mission selectable
+     * (MissionManager::IsSelectable): set when the player meets the mission's partner (Npc), and
+     * cleared when the mission fails or starts over. The name comes from an assertion of the North
+     * American Xbox release: CountMission's SetMaxCount demands that the byte is clear and prints
+     * "Mission in progress." otherwise (0x22D850). */
+    /* 0x14 */ bool m_isInProgress;
+    /* 0x15 */ bool m_savedIsInProgress;
+    /* 0x18 */ BasicMessageManage m_basicMessages;
 
   private:
-    /* Copying is disabled in this reconstructed interface because the copy contract is
-     * unrecovered (the destructor destroys the message manager at 0x18). */
+    /* Copying is disabled in this reconstructed interface because the copy contract is unrecovered
+     * (the destructor destroys the message manager). */
     Mission(const Mission &);
     Mission &operator=(const Mission &);
 };

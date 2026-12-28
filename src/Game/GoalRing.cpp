@@ -22,14 +22,14 @@
 /* The colour effect id of each colour, -1 for none (name inferred). */
 static const s32 s_colorEffectIds[] = {0x2BB, 0x2B5, 0x2BE, 0x2C1, 0x2B8, 0x2B2, 0x2AF, -1};
 
-/* The touch of a player completes the goal mission (fn_8016DA34; name inferred). context is the
- * address of OnCollision's flag, which it sets. */
+/* The touch of a player completes the goal mission (name inferred). context is the address of
+ * OnCollision's flag, which it sets. */
 static void CompleteMission(boost::shared_ptr<CharInfo> hit, void *context) {
     bool *touched = static_cast<bool *>(context);
 
     if (touched != 0) {
         *touched = true;
-        MissionManager::Instance()->fn_8016DA34();
+        MissionManager::Instance()->CompleteGoalMission();
     }
 }
 

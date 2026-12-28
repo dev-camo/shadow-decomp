@@ -331,7 +331,7 @@ void Controller::Update(float dt) {
             fn_800740E4(MissionManager::Instance(), Mission::Type::Dark).lock();
 
         if (mission.get() != 0) {
-            mission->AddCount(1, 0);
+            mission->AddCount(1, Mission::Counter::Success);
         }
         m_state = STATE_DONE;
         break;
@@ -344,7 +344,7 @@ void Controller::Update(float dt) {
             fn_800740E4(MissionManager::Instance(), Mission::Type::Dark).lock();
 
         if (mission.get() != 0) {
-            mission->fn_8016B270();
+            mission->Fail();
         }
         m_state = STATE_DONE;
         break;

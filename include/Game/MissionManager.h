@@ -6,7 +6,6 @@
 #include "Game/MissionFactory.h"
 #include "Game/StageId.h"
 #include "boost/shared_ptr.hpp"
-#include <dolphin/types.h>
 #include "layout_check.h"
 
 class Task;
@@ -15,76 +14,62 @@ namespace Mission {
 class MissionManagerTask;
 }
 
-/* The mission manager. The North American Xbox release names the class and Initialize in a message
- * of the function at 0x22FD50; the class has no RTTI. It may stand in the namespace Mission, like
- * MissionManagerTask and CountMission (RTTI): the messages of CountMission leave the namespace out
- * too. Owns up to three active missions (dark, normal, hero at indices 0..2), tracks the selected
- * mission index, the one kept at a save point and the timer-mission flags, and holds the mission
- * table at 0x30. Its accessor is at USA (GUPE8P) 0x8006D6A8. */
+/* The mission manager: holds the missions of the current stage (a dark, a normal and a hero one, or
+ * only a normal one in the hard mode), the one that the player has selected and the time limit. The
+ * North American Xbox release names the class and Initialize in an assertion (0x22FD50); the class
+ * has no RTTI. It may stand in the namespace Mission, like MissionManagerTask and CountMission
+ * (RTTI): the texts of CountMission leave the namespace out too. The other names are inferred. */
 class MissionManager : public Sonicteam::System::Singleton<MissionManager> {
   public:
     MissionManager();
     ~MissionManager();
 
-    /* Sets m_stage to Stage::None, releases all three mission slots, clears the time limit
-     * (GameClock::ClearTimeLimit) and clears field_0x0 (called by ~MissionManagerTask). */
-    void fn_8016D89C();
-    /* Updates each non-null mission slot via Mission::fn_8016B1D0(dt) (called by
-     * MissionManagerTask::Update). */
-    void fn_8016D974(float dt);
-    /* Unless one of the missions in field_0x8[0..2] is non-null with field_0xC != 2, requests
-     * StageAction::Timeup. */
-    void fn_8016D9D8();
-    /* Collects goal and timer-goal missions (fn_8016AF38() == 5 or 1), calls fn_8016B2A4 on the
-     * first non-failed type-5 mission (field_0xC != 2) or else the first type-1 mission and
-     * returns true, or returns false when none qualifies. */
-    bool fn_8016DA34();
-    /* Returns false when g_gameState.currentStage.isBoss is non-zero; otherwise returns true for
-     * Mission::Type::Normal, or field_0x8[type]->GetField0x14() != 0 when that slot is non-null
-     * (type must then be one of the three types). */
-    u8 fn_8016DDC4(Mission::Type::Id type);
-    /* Selects type and passes it to NpcManager::ShowNpcs with NpcManager; then, when field_0x28 is
-     * set and field_0x29 is clear, sets g_gameState.displayFlags.isShown[2] to 1 when
-     * field_0x8[type] is non-null and its fn_8016AA90() returns non-zero (low byte), or 0 otherwise
-     * (type must then be one of the three types). */
-    void fn_8016DE3C(Mission::Type::Id type);
-    /* Resets each non-null mission via fn_8016B0AC, resets the timer at &g_gameState.clock to
-     * field_0x2C when field_0x28 is set, selects Mission::Type::Normal via fn_8016DE3C, and runs
-     * fn_8016E070(). */
-    void fn_8016DEF4();
-    /* Restores each non-null mission via fn_8016B110, restores the timer at
-     * &g_gameState.clock when field_0x28 is set, and restores the saved slot via
-     * fn_8016DE3C(m_savedSelected). */
-    void fn_8016DF7C();
-    /* Saves each non-null mission via fn_8016B170, saves the timer at &g_gameState.clock
-     * when field_0x28 is set, and copies m_selected to m_savedSelected. */
-    void fn_8016DFF8();
-    /* For each non-null mission whose m_missionId == 0x1C, sets its field_0x14 and field_0x15 to 1
-     * and selects that slot in m_selected, m_savedSelected, and fn_8016DE3C. */
-    void fn_8016E070();
-    /* Stores stage in m_stage, initializes the mission slots from the stage's record (which it
-     * reads unchecked), configures timer flags/duration and the time limit of g_gameState.clock,
-     * runs fn_8016E070(), and allocates a MissionManagerTask under parent stored in field_0x0.
-     * Precondition: because Initialize overwrites field_0x0 and ~MissionManagerTask calls
-     * fn_8016D89C() on this same manager (clearing m_stage, field_0x8[0..2], the time limit and
-     * field_0x0), any previous MissionManagerTask must finish destruction before calling Initialize
-     * again. */
+    /* Releases the missions and removes the time limit. MissionManagerTask's destructor calls
+     * this. */
+    void Finalize();
+    /* Updates the missions (Mission::Update). MissionManagerTask calls this on every update. */
+    void Update(float dt);
+    /* Requests StageAction::Timeup when all missions of the stage have failed. */
+    void CheckAllFailed();
+    /* The player has reached the goal ring: completes the first mission of Kind::TimerGoal that has
+     * not failed or, when there is none, the first one of Kind::Goal. Returns whether there was one
+     * to complete. */
+    bool CompleteGoalMission();
+    /* Whether the player can select the mission of a type: none in a stage of a boss; otherwise
+     * always the normal one, and another one while it is in progress. type is not checked. */
+    bool IsSelectable(Mission::Type::Id type);
+    /* Selects the mission of a type: NpcManager shows its partners, and when only some of the
+     * missions have a time limit, the time is displayed (g_gameState.displayFlags.isShown[2]) while
+     * one of those is selected. type is not checked. */
+    void SelectMission(Mission::Type::Id type);
+    /* These three do for all missions what the function of Mission with the same name does, and the
+     * same for the clock (when there is a time limit) and the selection. Restart selects the normal
+     * mission or the one that SelectStartMission finds. */
+    void Restart();
+    void Continue();
+    void Save();
+    /* Selects mission 28 when the stage has it and marks it as in progress, also for Continue. It
+     * is the hero mission of Stage::Space (StageInfoTable). */
+    void SelectStartMission();
+    /* Creates the missions of stage from its record, which must exist, and starts the clock with
+     * the longest of their time limits, less 0.001 seconds. Then creates a MissionManagerTask under
+     * parent. The task of the stage before must be gone, since its destructor finalises the
+     * manager; the Xbox release asserts this: "MissionManager::Initialize() Already
+     * Initialized!". */
     void Initialize(Task *parent, Stage::Id stage);
 
-    /* 0x00 */ Mission::MissionManagerTask *field_0x0;
-    /* 0x04 */ Stage::Id m_stage; /* name inferred */
-    /* 0x08 */ boost::shared_ptr<Mission::Mission> field_0x8[3];
-    /* The type of the selected mission and the copy of it that fn_8016DFF8 saves and fn_8016DF7C
-     * restores (names inferred). */
+    /* 0x00 */ Mission::MissionManagerTask *m_task;
+    /* 0x04 */ Stage::Id m_stage;
+    /* One for each Mission::Type, null when the stage does not have it. */
+    /* 0x08 */ boost::shared_ptr<Mission::Mission> m_missions[Mission::Type::Count];
+    /* The type of the selected mission, and the one that Save keeps for Continue. */
     /* 0x20 */ Mission::Type::Id m_selected;
     /* 0x24 */ Mission::Type::Id m_savedSelected;
-    /* 0x28 */ u8 field_0x28;
-    /* Mission::Mission's fn_8016AF4C opens its failure display only while it is clear. */
-    /* 0x29 */ u8 field_0x29;
-    /* 0x2A */ u8 field_0x2A[2];
-    /* 0x2C */ float field_0x2C;
-    /* Creates the missions (TGameDefaultParam's MISSIONCOUNT keys replace entries in it). */
-    /* 0x30 */ MissionFactory field_0x30;
+    /* 0x28 */ bool m_hasTimeLimit; /* at least one mission has a time limit */
+    /* Every mission has one. Mission::OnFail then does not show that a mission has failed. */
+    /* 0x29 */ bool m_allHaveTimeLimit;
+    /* 0x2C */ float m_timeLimit; /* in seconds, -1 without one */
+    /* 0x30 */ MissionFactory m_factory;
 
   private:
     /* Copying is disabled in this reconstructed interface because the copy contract is
@@ -92,11 +77,11 @@ class MissionManager : public Sonicteam::System::Singleton<MissionManager> {
     MissionManager(const MissionManager &);
     MissionManager &operator=(const MissionManager &);
 };
-CHECK_OFFSETOF(MissionManager, field_0x8, 0x8);
+CHECK_OFFSETOF(MissionManager, m_missions, 0x8);
 CHECK_OFFSETOF(MissionManager, m_selected, 0x20);
-CHECK_OFFSETOF(MissionManager, field_0x29, 0x29);
-CHECK_OFFSETOF(MissionManager, field_0x2C, 0x2C);
-CHECK_OFFSETOF(MissionManager, field_0x30, 0x30);
+CHECK_OFFSETOF(MissionManager, m_allHaveTimeLimit, 0x29);
+CHECK_OFFSETOF(MissionManager, m_timeLimit, 0x2C);
+CHECK_OFFSETOF(MissionManager, m_factory, 0x30);
 CHECK_SIZEOF(MissionManager, 0x30 + sizeof(MissionFactory));
 
 #endif

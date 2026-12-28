@@ -1,15 +1,16 @@
-/* Mission::TimerGoalMission (class name from RTTI): a TimerMission whose fn_8016AF38 returns 5.
- * Definitions are in reverse address order (deferred inlining emits last-defined first). */
+/* Mission::TimerGoalMission (class name from RTTI, file name inferred): the mission that the goal
+ * ring completes when it is reached in time. Definitions are in reverse address order (deferred
+ * inlining emits last-defined first). */
 #include "Game/TimerGoalMission.h"
 
 namespace Mission {
 
-TimerGoalMission::TimerGoalMission(int id, int index, float time)
-    : Mission(id, index), TimerMission(id, index, time) {}
+TimerGoalMission::TimerGoalMission(int id, Type::Id type, float timeLimit)
+    : Mission(id, type), TimerMission(id, type, timeLimit) {}
 
 TimerGoalMission::~TimerGoalMission() {}
 
-int TimerGoalMission::fn_8016AF38() {
+int TimerGoalMission::GetKind() {
     return Kind::TimerGoal;
 }
 

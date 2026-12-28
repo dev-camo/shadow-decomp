@@ -1,11 +1,11 @@
 /* ElecBomb (class name from RTTI; the gadget's descriptor is "ELEC_BOMB"): a bomb of the electric
  * circuit area that shows ELECBOMB.BIN. When a character comes near, it plays a sound and switches
  * parts of the model; on the next frame it explodes: it passes -1 to its particle control's Play,
- * calls AddCount(1, 0) on the mission that fn_800740E4 returns for 0 when it locks to a non-null
- * pointer, releases its mission target, stores STATE_EXPLODED in the owner's ElecBombData, calls
- * SetAdapter::KeepState, shakes the camera and calls fn_8034DE74 (behaviour inferred). File name
- * inferred from the class. Method names marked "(name inferred)" are not original. Definitions are
- * in reverse address order (deferred inlining emits functions last-defined first). */
+ * adds one to the count of the dark mission if there is one, releases its mission target, stores
+ * STATE_EXPLODED in the owner's ElecBombData, calls SetAdapter::KeepState, shakes the camera and
+ * calls fn_8034DE74 (behaviour inferred). File name inferred from the class. Method names marked
+ * "(name inferred)" are not original. Definitions are in reverse address order (deferred inlining
+ * emits functions last-defined first). */
 #include "Game/ElecBomb.h"
 #include "Game/DebugDisp.h"
 #include "Game/GadgetTypeInfo.h"
@@ -101,7 +101,7 @@ void ElecBomb::UpdateBody(float dt) {
                 fn_800740E4(MissionManager::Instance(), Mission::Type::Dark).lock();
 
             if (mission.get() != 0) {
-                mission->AddCount(1, 0);
+                mission->AddCount(1, Mission::Counter::Success);
             }
         }
         m_missionTarget.reset();

@@ -241,10 +241,10 @@ class ContinueAction : public IAction {
     /* State 0: once the screen is covered (GetFadeState), clears messages/effects/owners/switch
      * counter and enters state 1 (m_timer = 2). State 1: after countdown, requests
      * StageAction::TryAgain if player 0 has no lives left; otherwise resets stage state (including
-     * MissionManager::Instance()->fn_8016DF7C() on USA), puts the players back to their start
+     * MissionManager::Instance()->Continue() on USA), puts the players back to their start
      * positions (PlacePlayers(true)) and resets them, and enters state 2 (m_timer = 2). State 2:
      * after countdown, creates a TStageInitalizeTask that keeps the players, requests
-     * StageAction::Init, resets enemies (and calls MissionManager::Instance()->fn_8016DF7C() on
+     * StageAction::Init, resets enemies (and calls MissionManager::Instance()->Continue() on
      * Japan/PAL)/renderer, calls the stage's own resume function (StageInfo) if it has one, and
      * sets character.scale and field_0x24 of g_gameState.frameTime to 1.0f. */
     virtual void Update(); /* 0x802043AC */

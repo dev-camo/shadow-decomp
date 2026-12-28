@@ -69,7 +69,7 @@ static WindowData s_windowData[2] = {
 };
 
 /* The factor that fn_800BC364 passes to fn_800BC004 for the horizontal digit scale when the
- * mission's fn_8016B238 returns 100 or more (name inferred). */
+ * mission's GetMaxCount returns 100 or more (name inferred). */
 static float s_narrowScale = 0.8f;
 
 /* The type of each window's mission (name inferred). */
@@ -94,10 +94,10 @@ inline void folderTargetWindow::ResetWindows() {
         m_windows[i].state = 0;
         m_windows[i].field_0x4 = false;
         //! @bug The original leaves field_0x5 unset in storage that operator new does not clear.
-        /* Matching workaround: keep the original stores in matching builds. If the mission
-         * exists with byte 0x14 still zero and its index is selected, state 0 reads this flag
-         * before writing it (USA (GUPE8P) 0x800BC214). Start closed in portable builds.
-         * Revisit if an earlier write is found. */
+        /* Matching workaround: keep the original stores in matching builds. If the mission exists
+         * and is selected but has not been in progress yet, state 0 reads this flag before writing
+         * it (USA (GUPE8P) 0x800BC214). Start closed in portable builds. Revisit if an earlier
+         * write is found. */
 #ifndef SHADOW_MATCHING
         m_windows[i].field_0x5 = false;
 #endif
@@ -132,12 +132,11 @@ void folderTargetWindow::fn_800BC4D0(CProject *project) {
     fn_800BC040();
 }
 
-/* Draws "count/total" (meaning inferred) for the window's mission, when it exists, at the window's
- * text position: the results of the mission's fn_8016B240(0) and fn_8016B238. Before drawing it
- * passes s_narrowScale to fn_800BC004 when a second call of fn_8016B238 returns 100 or more, and 1
- * otherwise. index selects the window and is not range-checked (fn_800BBF9C passes 0 or 1). sprintf
- * writes into a 16-byte buffer without a length limit, so the two numbers together must take at
- * most 14 characters. */
+/* Draws "count/total" for the window's mission, when it exists, at the window's text position: its
+ * GetCount for Mission::Counter::Success and its GetMaxCount. Before drawing it passes
+ * s_narrowScale to fn_800BC004 when GetMaxCount returns 100 or more, and 1 otherwise. index selects
+ * the window and is not range-checked (fn_800BBF9C passes 0 or 1). sprintf writes into a 16-byte
+ * buffer without a length limit, so the two numbers together must take at most 14 characters. */
 void folderTargetWindow::fn_800BC364(int index) {
     boost::shared_ptr<Mission::Mission> mission =
         fn_800740E4(MissionManager::Instance(), GetMissionType(index)).lock();
@@ -145,9 +144,10 @@ void folderTargetWindow::fn_800BC364(int index) {
     if (mission) {
         char text[16];
 
-        sprintf(text, "%d/%d", mission->fn_8016B240(0), mission->fn_8016B238());
+        sprintf(text, "%d/%d", mission->GetCount(Mission::Counter::Success),
+                mission->GetMaxCount());
 
-        if (mission->fn_8016B238() >= 100) {
+        if (mission->GetMaxCount() >= 100) {
             fn_800BC004(s_narrowScale);
         } else {
             fn_800BC004(1.0f);
@@ -185,12 +185,11 @@ inline bool folderTargetWindow::UpdateScenes() {
  * - 0: updates field_0x4; when field_0x4 and field_0x5 are both set, queues the open motion and
  *   enters state 1;
  * - 1: enters state 2 once fn_8003DBB0 returns true;
- * - 2: updates field_0x4; unless field_0x4 and field_0x5 are both set, queues the close motion
- *   and enters state 3;
+ * - 2: updates field_0x4; unless field_0x4 and field_0x5 are both set, queues the close motion and
+ *   enters state 3;
  * - 3: enters state 0 once fn_8003DBB0 returns true.
- * field_0x5 becomes true when the mission's word at 0x4 is from 1 to 32, 34 or 35 and false for
- * any other value, but only while the mission's byte at 0x14 is non-zero; without a mission it
- * becomes false. */
+ * field_0x5 becomes true when the mission's number is from 1 to 32, 34 or 35 and false for any
+ * other, but only while the mission is in progress; without a mission it becomes false. */
 bool folderTargetWindow::fn_800BC0C0() {
     for (int i = 0; i < 2; i++) {
         Window *window = &m_windows[i];
@@ -198,7 +197,7 @@ bool folderTargetWindow::fn_800BC0C0() {
             fn_800740E4(MissionManager::Instance(), GetMissionType(i)).lock();
 
         if (mission) {
-            if (mission->GetField0x14()) {
+            if (mission->IsInProgress()) {
                 switch (mission->GetMissionId()) {
                 case 1:
                 case 2:

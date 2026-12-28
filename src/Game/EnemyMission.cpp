@@ -1,21 +1,20 @@
-/* Mission::EnemyMission (class name from RTTI, file name inferred). The first counter of
- * this CountMission tracks deaths in the group at 0x58. GetDeadCount uses the group as an
- * unchecked index from 0 to 2. Definitions are in reverse address order (deferred inlining). */
+/* Mission::EnemyMission (class name from RTTI, file name inferred): a mission that counts the dead
+ * enemies of a group. Definitions are in reverse address order (deferred inlining). */
 #include "Game/EnemyMission.h"
 #include "Game/EnemyManager.h"
 
 namespace Mission {
 
-EnemyMission::EnemyMission(int id, int index, EnemyGroup group, int arg3, int arg4)
-    : Mission(id, index), CountMission(id, index, arg3, 0, arg4, 0), m_group(group) {}
+EnemyMission::EnemyMission(int id, Type::Id type, EnemyGroup group, int maxCount, int startCount)
+    : Mission(id, type), CountMission(id, type, maxCount, 0, startCount, 0), m_group(group) {}
 
 EnemyMission::~EnemyMission() {}
 
-void EnemyMission::fn_8016AA98() {
-    SetCount(EnemyManager::Instance()->GetDeadCount(m_group), 0);
+void EnemyMission::OnUpdate(float dt) {
+    SetCount(EnemyManager::Instance()->GetDeadCount(m_group), Counter::Success);
 }
 
-int EnemyMission::fn_8016AF38() {
+int EnemyMission::GetKind() {
     return Kind::Enemy;
 }
 

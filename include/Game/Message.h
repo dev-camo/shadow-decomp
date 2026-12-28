@@ -1,6 +1,7 @@
 #ifndef GAME_MESSAGE_H
 #define GAME_MESSAGE_H
 
+#include "Game/MissionType.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
 
@@ -38,16 +39,10 @@ struct MessageRecord {
     /* 0x08 */ int mode;
     /* 0x0C */ int count;
     /* 0x10 */ float value;
-    /* Mission type filter:
-     * - CountMessageManage::Update and TimerMessageManage::Update compare m_missionType ==
-     *   MissionManager::m_selected when this is -1, and targetMissionType == m_selected otherwise.
-     * - BasicMessageManage::HandleAndMatchEvent does not read this member for event 1 (mission
-     *   complete); for event 2 (mission failed), -1 shows the message without comparing and any
-     *   other value requires targetMissionType == m_selected.
-     * s32 (signed long under dolphin/types.h) inferred from codegen: passing it to
-     * Message::Show(int) reloads 0x14(record) in CountMessageManage::Update and
-     * TimerMessageManage::Update, where int reuses the compared register. */
-    /* 0x14 */ s32 targetMissionType;
+    /* The mission that has to be selected for the message to appear (MissionManager::m_selected).
+     * With Type::None that is the message's own mission for a count or timer message, and a message
+     * about a failure always appears. A message about completion does not read this. */
+    /* 0x14 */ Type::Id targetMissionType;
 };
 CHECK_SIZEOF(MessageRecord, 0x18);
 
@@ -58,9 +53,8 @@ CHECK_SIZEOF(MessageRecord, 0x18);
 class MessageManage {
   public:
     /* Stores missionType at 0xC and the message list of mission id (GetMessageRecords) and its
-     * length (GetMessageCount) at 0x4 and 0x8. Mission passes its own id and mission type
-     * (parameter types inferred). */
-    MessageManage(int id, int missionType);
+     * length (GetMessageCount) at 0x4 and 0x8. Mission passes its own id and mission type. */
+    MessageManage(int id, Type::Id missionType);
     /* Empty and not virtual (the vtable has no destructor slot). BasicMessageManage's destructor
      * stores this class's vtable after destroying its own members; with the implicitly declared
      * destructor that store is left out. */
@@ -71,7 +65,7 @@ class MessageManage {
 
     /* 0x04 */ const MessageRecord *m_records;
     /* 0x08 */ u32 m_recordCount;
-    /* 0x0C */ int m_missionType;
+    /* 0x0C */ Type::Id m_missionType;
 };
 CHECK_SIZEOF(MessageManage, 0x10);
 
@@ -83,7 +77,7 @@ class Message {
     virtual ~Message();
     /* Passes m_record->messageId, fn_801FAAC4(missionType), 0 and 0 to
      * UnkManager_80109D64::EntryMessage (name and void return inferred). */
-    virtual void Show(int missionType);
+    virtual void Show(Type::Id missionType);
 
     /* 0x04 */ const MessageRecord *m_record;
 };

@@ -122,7 +122,7 @@ void SetSuperComputer::UpdateBody(float dt) {
                 fn_800740E4(MissionManager::Instance(), Mission::Type::Dark).lock();
 
             if (mission.get() != 0) {
-                mission->AddCount(1, 0);
+                mission->AddCount(1, Mission::Counter::Success);
             }
         }
 

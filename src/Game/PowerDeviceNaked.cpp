@@ -226,7 +226,7 @@ void PowerDeviceNaked::UpdateBody(float dt) {
                     fn_800740E4(MissionManager::Instance(), Mission::Type::Hero).lock();
 
                 if (mission.get() != 0) {
-                    mission->AddCount(1, 0);
+                    mission->AddCount(1, Mission::Counter::Success);
                 }
             }
 

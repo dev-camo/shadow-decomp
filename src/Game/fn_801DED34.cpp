@@ -569,55 +569,56 @@ void TGameDefaultParam::HandleStart2P(TGameDefaultParam *param) {
     }
 }
 
-/* Reads two numbers into the words at 0x8 and 0xC of an entry of MissionManager's mission table,
- * when it has the entry. The mission id is the selected stage record's hardMissionId when id is
- * 0x1A, otherwise that of its mission level (0 to 2, a Mission::Type). */
-void TGameDefaultParam::ReadMissionCount(int level, int id) {
+/* Reads the two numbers of a MISSIONCOUNT key into maxCount and failureCount of the MissionInfo
+ * that MissionFactory has for one of the selected stage's missions, if it has one. missionType, a
+ * Mission::Type, picks the mission from the stage's record, except for the key 26
+ * (MISSIONCOUNT_HARD), which means the record's hardMissionId. */
+void TGameDefaultParam::ReadMissionCount(int missionType, int key) {
     int values[2];
 
     if ((field_0x2C50 == -1 ? 0 : &field_0x10[field_0x2C50]) != 0 && ReadInts(values, 2)) {
         int mission;
-        const UnkRecord_8016C508 *entry;
+        const MissionInfo *info;
 
-        if (id != 0x1A) {
+        if (key != 26) {
             mission = StageInfoTable::Instance()->GetMissionId(static_cast<Stage::Id>(field_0x2C50),
-                                                               level);
-            entry = MissionManager::Instance()->field_0x30.fn_8016C3D8(mission);
+                                                               missionType);
+            info = MissionManager::Instance()->m_factory.GetInfo(mission);
         } else {
             mission = StageInfoTable::Instance()
                           ->GetRecord(static_cast<Stage::Id>(field_0x2C50))
                           ->hardMissionId;
-            entry = MissionManager::Instance()->field_0x30.fn_8016C3D8(mission);
+            info = MissionManager::Instance()->m_factory.GetInfo(mission);
         }
 
-        if (entry != 0) {
-            UnkRecord_8016C508 record = *entry;
+        if (info != 0) {
+            MissionInfo newInfo = *info;
 
-            record.field_0x8 = values[0];
-            record.field_0xC = values[1];
-            MissionManager::Instance()->field_0x30.fn_8016C2AC(mission, record);
+            newInfo.maxCount = values[0];
+            newInfo.failureCount = values[1];
+            MissionManager::Instance()->m_factory.SetInfo(mission, newInfo);
         }
     }
 }
 
 /* MISSIONCOUNT_H */
 void TGameDefaultParam::HandleMissionCountH(TGameDefaultParam *param) {
-    ReadMissionCount(2, 0x13);
+    ReadMissionCount(Mission::Type::Hero, 19);
 }
 
 /* MISSIONCOUNT_N */
 void TGameDefaultParam::HandleMissionCountN(TGameDefaultParam *param) {
-    ReadMissionCount(1, 0x14);
+    ReadMissionCount(Mission::Type::Normal, 20);
 }
 
 /* MISSIONCOUNT_D */
 void TGameDefaultParam::HandleMissionCountD(TGameDefaultParam *param) {
-    ReadMissionCount(0, 0x15);
+    ReadMissionCount(Mission::Type::Dark, 21);
 }
 
 /* MISSIONCOUNT_HARD */
 void TGameDefaultParam::HandleMissionCountHard(TGameDefaultParam *param) {
-    ReadMissionCount(1, 0x1A);
+    ReadMissionCount(Mission::Type::Normal, 26);
 }
 
 /* CHECKSIZE: only when no record is selected. */

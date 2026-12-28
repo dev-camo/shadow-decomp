@@ -763,7 +763,7 @@ void EggFleet::fn_800CC814() {
         boost::shared_ptr<Mission::Mission> mission =
             fn_800740E4(MissionManager::Instance(), Mission::Type::Dark).lock();
         if (mission.get() != 0) {
-            mission->AddCount(1, 0);
+            mission->AddCount(1, Mission::Counter::Success);
         }
     }
     field_0x2C.reset();

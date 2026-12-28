@@ -24,11 +24,10 @@ struct SetHintRingParams {
     SetHintRingParams() : messageId(0), branchId(-1), range(10.0f), sec(0.0f), navi(7) {}
 
     /* 0x00 */ s32 messageId; /* "Message Id" */
-                              /* "Brunch": a negative value takes the branch from MissionManager. */
-    /* 0x04 */ s32 branchId;
-    /* 0x08 */ float range; /* "range", in metres: converted for the Target's m_range */
-    /* 0x0C */ float sec;   /* "sec": not read in this file */
-    /* 0x10 */ s32 navi;    /* "navi": selects the Target kind, 0 to 7 (labels in the .cpp) */
+    /* 0x04 */ s32 branchId;  /* "Brunch"; negative: the type of the selected mission */
+    /* 0x08 */ float range;   /* "range", in metres: converted for the Target's m_range */
+    /* 0x0C */ float sec;     /* "sec": not read in this file */
+    /* 0x10 */ s32 navi;      /* "navi": selects the Target kind, 0 to 7 (labels in the .cpp) */
 };
 CHECK_SIZEOF(SetHintRingParams, 0x14);
 
@@ -79,11 +78,11 @@ class SetHintRing : public Gadget {
      * touch of a player, or of an NPC while bit 1 is set, sets bit 3; when bits 5 and 4 are both
      * clear it also sets the message id to 0 and requests the message "Message Id" through
      * UnkManager_80109D64::EntryMessage with the branch "Brunch", or, when that is negative, with
-     * the branch 0, 1 or 2 equal to the word at 0x20 of MissionManager (for any other value of that
-     * word no request is made and the message id stays 0). Then, unless the message id is -1, it
-     * calls AudioManager::Play for sound 0xE01B (which returns 0 and does nothing more when its
-     * lookup returns null), sets bit 5 and moves to state 2; this also happens when no request was
-     * made. */
+     * the type of the selected mission as the branch (MissionManager::m_selected, 0-2; for any
+     * other value no request is made and the message id stays 0). Then, unless the message id is
+     * -1, it calls AudioManager::Play for sound 0xE01B (which returns 0 and does nothing more when
+     * its lookup returns null), sets bit 5 and moves to state 2; this also happens when no request
+     * was made. */
     void OnCollision(ColliDetectArgs &args);
     /* The draw layer's callback (name inferred): see the class comment. */
     void OnDraw(RednerDrawArgs &args);

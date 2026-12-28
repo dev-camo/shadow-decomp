@@ -112,8 +112,8 @@ void UserInput::Update(float dt) {
             next = Mission::Type::Hero;
         }
         if (next != cur) {
-            if (mgr->fn_8016DDC4(next)) {
-                mgr->fn_8016DE3C(next);
+            if (mgr->IsSelectable(next)) {
+                mgr->SelectMission(next);
             } else {
                 m_player->m_sound->PlaySound(0);
             }

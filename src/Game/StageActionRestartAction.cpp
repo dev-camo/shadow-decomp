@@ -94,7 +94,7 @@ void RestartAction::Update() {
                                     TStageInitalizeTask::STEP_KEEP_PLAYERS);
             StageActionManager::Instance()->ChangeEntry(StageAction::Init, true);
             SetManager::Instance()->Restart();
-            MissionManager::Instance()->fn_8016DEF4();
+            MissionManager::Instance()->Restart();
             GadgetMultiTrigerManagerSingleton::Instance()->fn_80165D4C();
             EnemyManager::Instance()->Restart();
             CLIGHT::Instance()->ClearNumPlayer();
