@@ -1,12 +1,13 @@
-/* The destructor of a camera set-data entry, USA (GUPE8P) 0x801C7D3C-0x801C7E8C (the original file
- * name is unknown; the unit is named after the class). It is a file of its own:
+/* The destructor of a camera set-data entry, USA (GUPE8P) 0x801C7D3C-0x801C7E8C. File name
+ * inferred: the North American Xbox release links the files of a folder in alphabetical order, and
+ * this one (0x165770) stands in front of SetCameraDataManager.cpp there. It is a file of its own:
  * SetCameraDataManager::Clear calls ~UnkSetCameraData_801C7D58 (0x801C7EB8), which the game's
  * automatic inlining would have expanded within one file, and BitSet32's copy constructor
  * (0x801C7E80) stands where the compiler puts the copy of such a template member, at the end of an
  * object. The PS2 release (SLUS-21261) has the destructor at 0x433020, away from the manager's
  * functions (from 0x436B80). Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
-#include "Game/SetCameraDataManager.h"
+#include "Game/SetCameraData.h"
 
 using SonicteamUSA::System::Camera::CameraModeParam;
 

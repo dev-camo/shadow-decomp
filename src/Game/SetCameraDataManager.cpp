@@ -7,6 +7,7 @@
 #include "Game/AllocateMemory.h"
 #include "Game/FileManager.h"
 #include "Game/ByteOrder.h"
+#include "Game/SetCameraData.h"
 #include <cstdio>
 #include <cstring>
 

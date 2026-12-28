@@ -5,7 +5,7 @@
 #include "Game/CameraMode.h"
 #include "Game/MetersToUnits.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
-#include "Game/fn_801C7A20.h"
+#include "Game/PJSCameraObstacle.h"
 #include "Game/Geometry.h"
 #include "boost/shared_ptr.hpp"
 

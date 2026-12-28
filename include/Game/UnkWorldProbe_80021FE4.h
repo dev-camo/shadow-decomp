@@ -357,7 +357,7 @@ struct UnkProbeIterator_80027374 {
     }
 
     /* Compares the iterator's current node against a sentinel node pointer such as
-     * CollisionResultList::End() (inferred from Game/fn_801C72B8.cpp). */
+     * CollisionResultList::End() (inferred from Game/PJSCameraObstacle.cpp). */
     bool operator==(SonicteamUSA::System::Collision::CollisionResult *other) const {
         return node == other;
     }

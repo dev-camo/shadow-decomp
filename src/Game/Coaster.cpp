@@ -33,7 +33,7 @@
 #include "Game/SharedConstants.h"
 #include "Game/AngleConversion.h"
 #include "Game/Target.h"
-#include "Game/UnkFollowerManager_80099954.h"
+#include "Game/StageCameraSystem.h"
 #include "Game/GameState.h"
 #include "Game/GadgetCharCollision.h"
 #include "Game/CharaColliManager.h"

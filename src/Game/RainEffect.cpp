@@ -12,7 +12,7 @@
 #include "Game/GadgetParamCursor.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
-#include "Game/UnkTaskGroup_801D0A78.h"
+#include "Game/PJSCameraSystem.h"
 #include "Game/CameraManager.h"
 #include "Game/CharaColliManager.h"
 #include "Game/CameraScreenManager.h"

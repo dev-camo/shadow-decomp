@@ -20,7 +20,7 @@
 #include "Game/DeltaMorphAnimManagerTask.h"
 #include "Game/EffectManagerPJS.h"
 #include "Game/PjsEventActionEffect.h"
-#include "Game/UnkTaskGroup_801D0A78.h"
+#include "Game/PJSCameraSystem.h"
 #include "Game/LightColli.h"
 /* Matching workaround: ElecPanelManagerTask.h follows LightColli.h because the compiler emits the
  * container functions in the order the container types are first declared, and the original places
@@ -46,7 +46,7 @@
 #include "Game/CharCommandManager.h"
 #include "Game/UnkFileIndex_801E2878.h"
 #include "Game/FileManager.h"
-#include "Game/UnkFollowerManager_80099954.h"
+#include "Game/StageCameraSystem.h"
 #include "Game/UnkHandleTable_80045E58.h"
 #include "Game/ItemIcon.h"
 #include "Game/MotionSystem.h"

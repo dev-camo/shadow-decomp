@@ -16776,7 +16776,7 @@ get_deleter__Q35boost6detail121sp_counted_base_impl<PQ29PJSCamera21ExternalCamer
 at__Q23std38__vector_imp<Ul,Q23std13allocator<Ul>>FUl = .text:0x801CF66C; // type:function size:0x64 scope:weak
 __dt__22UnkModeHolder_801CF3C0Fv = .text:0x801CF6D0; // type:function size:0x54
 __ct__22UnkModeHolder_801CF3C0Fi = .text:0x801CF724; // type:function size:0x64
-__sinit_fn_801CF36C_cpp = .text:0x801CF788; // type:function size:0xFC scope:local
+__sinit_StageDefaultCamera_cpp = .text:0x801CF788; // type:function size:0xFC scope:local
 Deactivate__23UnkCamModeSlot_801CF664Fv = .text:0x801CF884; // type:function size:0x38
 Activate__23UnkCamModeSlot_801CF664Fv = .text:0x801CF8BC; // type:function size:0xA0
 __dt__23UnkCamModeSlot_801CF664Fv = .text:0x801CF95C; // type:function size:0x6C

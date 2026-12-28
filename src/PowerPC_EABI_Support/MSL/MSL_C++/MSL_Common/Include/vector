@@ -84,7 +84,7 @@ template <class T, class Allocator> class __vector_imp {
         return __alloc().max_size();
     }
     /* Defined after the class and not inline: the game has one out-of-line copy (USA 0x801CF308)
-     * in ExternalCameraRequest.cpp. */
+     * in Game/StageCameraSystem.cpp. */
     value_type &at(size_type n);
     value_type &back() {
         return *(__data() + size_ - 1);

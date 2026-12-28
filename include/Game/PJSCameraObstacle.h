@@ -1,5 +1,5 @@
-#ifndef GAME_FN_801C7A20_H
-#define GAME_FN_801C7A20_H
+#ifndef GAME_PJSCAMERAOBSTACLE_H
+#define GAME_PJSCAMERAOBSTACLE_H
 
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/Geometry.h"

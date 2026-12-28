@@ -1,9 +1,10 @@
-/* Camera mode slot helper (class and original file name unknown; placeholder names after USA
- * addresses): owns a CameraMode shared_ptr and an active
- * SonicteamUSA::System::Camera::CameraRequest shared_ptr registered through CreateCameraRequest /
- * released through ReleaseCameraRequest. Definitions are in reverse address order (deferred
- * inlining emits functions last-defined first). */
-#include "Game/fn_801CF520.h"
+/* Camera mode slot helper (class unknown; placeholder names after USA addresses). File name
+ * inferred: the North American Xbox release links the files of a folder in alphabetical order, and
+ * this one (0x165540) stands behind StageDefaultCamera.cpp there. Owns a CameraMode shared_ptr and
+ * an active SonicteamUSA::System::Camera::CameraRequest shared_ptr registered through
+ * CreateCameraRequest / released through ReleaseCameraRequest. Definitions are in reverse address
+ * order (deferred inlining emits functions last-defined first). */
+#include "Game/StageUtilityCamera.h"
 #include "Game/CameraMode.h"
 #include "Game/CameraRequest.h"
 #include "Game/ExternalCameraRequest.h"
