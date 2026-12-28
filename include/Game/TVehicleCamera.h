@@ -22,21 +22,19 @@ namespace Vehicle {
  * it is working on and a vector from its vehicle kind's table (meanings inferred from this file: a
  * position, three rotation angles and an offset). Lifecycle: the constructor creates a camera mode
  * user (CreateCameraModeUser, whose result must not be null: it is dereferenced unchecked),
- * installs the enter, update and leave callbacks with the raw this pointer, and asks fn_801CED24 to
- * register an external camera request for the mode. The request is registered only when the stage
- * camera manager has an object for the mode; otherwise m_request stays empty and nothing is
- * registered. The destructor passes m_request to fn_801CEAD4, which withdraws the request only when
- * it still exists and the manager still has an object for its mode, and then releases this object's
- * reference to the mode. It does not remove the callbacks: whatever still holds the mode must not
- * call them after the destructor. The callbacks are installed before the target is stored, so the
- * mode must not call OnUpdate before the constructor returns. Update: the first update after
- * construction takes the target point (the offset rotated about y, x and z by the angles, added to
- * the position) as the camera position. Later updates move the camera position 2.5% of the way
- * towards the target point, then put it back at the offset's length from the position along the
- * resulting direction; when that direction is shorter than 1e-6, Vector3::Normalized returns the
- * zero vector and the camera position becomes the position itself. The update then passes the
- * camera position and the position to the mode (SetPoints) and, only when m_collision holds a
- * process, runs that process after SetPoints. */
+ * installs the enter, update and leave callbacks with the raw this pointer, and makes an external
+ * camera request for the mode (PJSCamera::CreateExternalCameraRequest). m_request stays empty when
+ * the mode's unit has no stage camera manager. The destructor releases the request when it still
+ * exists, and then this object's reference to the mode. It does not remove the callbacks: whatever
+ * still holds the mode must not call them after the destructor. The callbacks are installed before
+ * the target is stored, so the mode must not call OnUpdate before the constructor returns. Update:
+ * the first update after construction takes the target point (the offset rotated about y, x and z
+ * by the angles, added to the position) as the camera position. Later updates move the camera
+ * position 2.5% of the way towards the target point, then put it back at the offset's length from
+ * the position along the resulting direction; when that direction is shorter than 1e-6,
+ * Vector3::Normalized returns the zero vector and the camera position becomes the position itself.
+ * The update then passes the camera position and the position to the mode (SetPoints) and, only
+ * when m_collision holds a process, runs that process after SetPoints. */
 class TVehicleCamera {
   public:
     /* position and rotation are borrowed and read on every update without a check: they must

@@ -8,6 +8,7 @@
 
 #include "Game/CameraModeUser.h"
 #include "Game/ExternalCameraRequest.h"
+#include "Game/PJSCameraIds.h"
 #include "Game/PJSCameraCollision.h"
 #include "Game/Geometry.h"
 #include "boost/bind.hpp"
@@ -15,6 +16,8 @@
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 
+using PJSCamera::CreateExternalCameraRequest;
+using PJSCamera::ReleaseExternalCameraRequest;
 using SonicteamUSA::System::Camera::CameraModeUser;
 using SonicteamUSA::System::Camera::CreateCameraModeUser;
 using SonicteamUSA::System::Camera::ReleaseCameraModeUser;
@@ -30,7 +33,8 @@ TVehicleCamera::TVehicleCamera(const Vector3 *position, const Angle3 *rotation,
         CameraUpdateCallback(boost::bind(&TVehicleCamera::OnUpdate, this, _1));
     m_camera->m_switchOffCallback =
         CameraSwitchCallback(boost::bind(&TVehicleCamera::OnSwitchOff, this, _1));
-    m_request = fn_801CED24(m_camera, 0, 0, 0, -1, 0, 0);
+    m_request = CreateExternalCameraRequest(m_camera, 0, PJSCamera::Adjust::None, 0,
+                                            PJSCamera::Adjust::Void, 0, 0);
 
     m_target.m_position = position;
     m_target.m_rotation = rotation;
@@ -41,7 +45,7 @@ TVehicleCamera::TVehicleCamera(const Vector3 *position, const Angle3 *rotation,
 }
 
 TVehicleCamera::~TVehicleCamera() {
-    fn_801CEAD4(m_request);
+    ReleaseExternalCameraRequest(m_request);
     ReleaseCameraModeUser(m_camera);
 }
 

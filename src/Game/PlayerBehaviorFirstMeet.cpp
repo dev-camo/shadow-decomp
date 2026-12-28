@@ -2,6 +2,8 @@
  * meets its character for the first time. File name inferred from the class. Definitions are in
  * reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/PlayerBehaviorFirstMeet.h"
+#include "Game/CameraRequest.h"
+#include "Game/PJSCameraIds.h"
 #include "Game/KeyFrameCamera.h"
 #include "Game/KeyFrameMotion.h"
 #include "Game/Npc.h"
@@ -14,6 +16,10 @@
 #include "Game/ResourceManager.h"
 #include "Game/Geometry.h"
 #include "boost/bind.hpp"
+
+using PJSCamera::CreateExternalCameraRequest;
+using PJSCamera::ReleaseExternalCameraRequest;
+using SonicteamUSA::System::Camera::CameraRequest;
 
 namespace Player {
 namespace Behavior {
@@ -84,7 +90,7 @@ void FirstMeet::StartDemo() {
 void FirstMeet::EndDemo() {
     if (m_demoStarted) {
         m_demoStarted = false;
-        fn_801CEAD4(m_request);
+        ReleaseExternalCameraRequest(m_request);
         StageActionManager::Instance()->ChangeEntry(StageAction::Play, false);
         CloseNpcNameDisplay();
     }
@@ -108,7 +114,9 @@ void FirstMeet::StartCamera() {
     if (m_motion != 0) {
         m_frame = m_motion->startFrame;
     }
-    m_request = fn_801CED24(m_cameraMode, 0, 0, 0, 0, 0, 1);
+    m_request =
+        CreateExternalCameraRequest(m_cameraMode, 0, PJSCamera::Adjust::None, 0,
+                                    PJSCamera::Adjust::None, 0, CameraRequest::FLAG_RESET_START);
 }
 
 void FirstMeet::OnSwitchOn(SonicteamUSA::System::Camera::CameraModeUser::SwitchEventArgs &) {

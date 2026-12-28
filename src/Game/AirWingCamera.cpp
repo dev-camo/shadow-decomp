@@ -11,6 +11,7 @@
 #include "Game/CameraUtility.h"
 #include "Game/ScreenMode.h"
 #include "Game/ExternalCameraRequest.h"
+#include "Game/PJSCameraIds.h"
 #include "Game/CameraManager.h"
 #include "Game/UnkPathFollower_801B42E0.h"
 #include "Game/Geometry.h"
@@ -20,6 +21,8 @@
 #include "layout_check.h"
 #include <cmath>
 
+using PJSCamera::CreateExternalCameraRequest;
+using PJSCamera::ReleaseExternalCameraRequest;
 using SonicteamUSA::System::Camera::CameraAdjustParam;
 using SonicteamUSA::System::Camera::CreateCameraModeUser;
 using SonicteamUSA::System::Camera::ProjectPosition;
@@ -29,8 +32,8 @@ namespace ScreenType = SonicteamUSA::System::Camera::ScreenType;
 namespace Vehicle {
 
 /* Vehicle::AirWingCameraImpl (class name from RTTI): 0x18-byte implementation owned by
- * AirWingCamera. Registers a CameraModeUser via fn_801CED24 with 0.5f transition params and
- * updates camera position/orientation along the attached path follower. */
+ * AirWingCamera. Makes an external camera request, with a transition of half a second, and moves
+ * and turns the camera along the attached path follower. */
 class AirWingCameraImpl {
   public:
     AirWingCameraImpl(const Vector3 *targetPosition, const UnkPathFollower_801B42E0 *pathFollower);
@@ -60,11 +63,12 @@ AirWingCameraImpl::AirWingCameraImpl(const Vector3 *targetPosition,
         CameraSwitchCallback(boost::bind(&AirWingCameraImpl::OnSwitchOff, this, _1));
 
     CameraAdjustParam params(0.5f);
-    m_request = fn_801CED24(m_camera, 0, 2, &params, -1, 0, 0);
+    m_request = CreateExternalCameraRequest(m_camera, 0, PJSCamera::Adjust::LinerLocal, &params,
+                                            PJSCamera::Adjust::Void, 0, 0);
 }
 
 AirWingCameraImpl::~AirWingCameraImpl() {
-    fn_801CEAD4(m_request);
+    ReleaseExternalCameraRequest(m_request);
     if (m_camera.get() != 0) {
         ReleaseCameraModeUser(m_camera);
     }

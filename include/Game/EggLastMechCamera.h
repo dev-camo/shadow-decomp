@@ -77,8 +77,8 @@ class EggLastMechCamera {
      * position and turned by rotation (y, then x, then z). When the motion is not found it only
      * stores the null motion: m_finished, the camera mode and the request keep their values. When
      * it is found, CreateCameraModeUser must return a camera mode: only the callbacks depend on the
-     * mode, and the request is made either way, where fn_801CED24 reads the mode's m_unitIndex
-     * unchecked. */
+     * mode, and the request is made either way, where PJSCamera::CreateExternalCameraRequest reads
+     * the mode's m_unitIndex unchecked. */
     void PlayMotion(int id, const Vector3 &position, const Angle3 &rotation);
 
     /* 0x00 */ EggLastMech *m_mech;

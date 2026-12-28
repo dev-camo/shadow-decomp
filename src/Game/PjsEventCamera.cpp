@@ -2,6 +2,8 @@
  * inferred from the class. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
 #include "Game/PjsEventCamera.h"
+#include "Game/CameraRequest.h"
+#include "Game/PJSCameraIds.h"
 #include "Game/KeyFrameCamera.h"
 #include "Game/KeyFrameFile.h"
 #include "Game/KeyFrameMotion.h"
@@ -19,6 +21,9 @@
 #include "Game/StageStatus.h"
 #include <cstring>
 
+using PJSCamera::CreateExternalCameraRequest;
+using PJSCamera::ReleaseExternalCameraRequest;
+using SonicteamUSA::System::Camera::CameraRequest;
 using SonicteamUSA::System::Camera::CreateCameraModeUser;
 using SonicteamUSA::System::Camera::ReleaseCameraModeUser;
 using SonicteamUSA::System::Camera::ViewAngles;
@@ -44,7 +49,7 @@ PjsEventCamera::~PjsEventCamera() {
 
 void PjsEventCamera::Release() {
     if (m_file != 0) {
-        fn_801CEAD4(m_request);
+        ReleaseExternalCameraRequest(m_request);
         ReleaseCameraModeUser(m_cameraMode);
         FreeMemory(m_file);
         m_file = 0;
@@ -75,7 +80,9 @@ void PjsEventCamera::Update() {
     }
     if (!m_hasRequest) {
         m_cameraMode = CreateCameraModeUser(0, 0);
-        m_request = fn_801CED24(m_cameraMode, 0, 0, 0, 0, 0, 1);
+        m_request = CreateExternalCameraRequest(m_cameraMode, 0, PJSCamera::Adjust::None, 0,
+                                                PJSCamera::Adjust::None, 0,
+                                                CameraRequest::FLAG_RESET_START);
         m_hasRequest = true;
     }
     Vector3 position(TPjsEventActionData::s_basePosition.x, TPjsEventActionData::s_basePosition.y,

@@ -7,6 +7,8 @@
 #include "Game/KeyFrameCamera.h"
 #include "Game/CharInfo.h"
 #include "Game/ExternalCameraRequest.h"
+#include "Game/CameraRequest.h"
+#include "Game/PJSCameraIds.h"
 #include "Game/KeyFrameMotion.h"
 #include "Game/MaterialParam.h"
 #include "Game/ClumpUtility.h"
@@ -33,10 +35,13 @@
 #include "rw/rpworld.h"
 #include "rw/rwcore.h"
 
+using PJSCamera::CreateExternalCameraRequest;
+using PJSCamera::ReleaseExternalCameraRequest;
 using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::Camera::CameraAdjustParam;
 using SonicteamUSA::System::Camera::CameraManager;
 using SonicteamUSA::System::Camera::CameraModeParam;
+using SonicteamUSA::System::Camera::CameraRequest;
 using SonicteamUSA::System::Camera::CameraScreenManager;
 using SonicteamUSA::System::Camera::CreateCameraMode;
 using SonicteamUSA::System::Camera::CreateCameraModeUser;
@@ -147,11 +152,13 @@ void BossCtrlUnit_PlayCameraMotion::Init(int motionId, float arg4, float arg5) {
         m_cameraMode->m_updateCallback =
             CameraUpdateCallback(boost::bind(&BossCtrlUnit_PlayCameraMotion::OnUpdate, this, _1));
     }
-    m_request = fn_801CED24(m_cameraMode, 0, 0, 0, 0, 0, 1);
+    m_request =
+        CreateExternalCameraRequest(m_cameraMode, 0, PJSCamera::Adjust::None, 0,
+                                    PJSCamera::Adjust::None, 0, CameraRequest::FLAG_RESET_START);
 }
 
 BossCtrlUnit_PlayCameraMotion::~BossCtrlUnit_PlayCameraMotion() {
-    fn_801CEAD4(m_request);
+    ReleaseExternalCameraRequest(m_request);
 }
 
 bool BossCtrlUnit_PlayCameraMotion::Update(float arg) {
@@ -200,7 +207,7 @@ BossCtrlUnit_FixLookCharCamera::BossCtrlUnit_FixLookCharCamera(BossVarParam *par
 
 BossCtrlUnit_FixLookCharCamera::~BossCtrlUnit_FixLookCharCamera() {
     if (!m_request.expired()) {
-        fn_801CEAD4(m_request);
+        ReleaseExternalCameraRequest(m_request);
     }
 }
 
@@ -212,7 +219,7 @@ bool BossCtrlUnit_FixLookCharCamera::Update(float arg) {
     if (m_param->m_battleActive == 0) {
         m_afterEvent = true;
         if (!m_request.expired()) {
-            fn_801CEAD4(m_request);
+            ReleaseExternalCameraRequest(m_request);
             m_request.reset();
         }
         return false;
@@ -237,14 +244,17 @@ bool BossCtrlUnit_FixLookCharCamera::Update(float arg) {
                     fixLook->SetOffset(m_offset);
                 }
                 if (m_afterEvent) {
-                    m_request = fn_801CED24(mode, 0, 0, 0, 2, &end, 0);
+                    m_request = CreateExternalCameraRequest(mode, 0, PJSCamera::Adjust::None, 0,
+                                                            PJSCamera::Adjust::LinerLocal, &end, 0);
                 } else {
-                    m_request = fn_801CED24(mode, 0, 4, &start, 4, &end, 0);
+                    m_request =
+                        CreateExternalCameraRequest(mode, 0, PJSCamera::Adjust::CosRot, &start,
+                                                    PJSCamera::Adjust::CosRot, &end, 0);
                 }
             }
         }
     } else if (!m_request.expired()) {
-        fn_801CEAD4(m_request);
+        ReleaseExternalCameraRequest(m_request);
         m_request.reset();
     }
     m_afterEvent = false;

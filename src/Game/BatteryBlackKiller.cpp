@@ -18,6 +18,7 @@
 #include "Game/UnkFrameSearch_80169E8C.h"
 #include "Game/GameState.h"
 #include "Game/CameraManager.h"
+#include "Game/PJSCameraIds.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/Bullet.h"
 #include "Game/ResourceManager.h"
@@ -33,6 +34,8 @@
 #include "boost/function.hpp"
 
 using Effect::System::EffectElement;
+using PJSCamera::CreateExternalCameraRequest;
+using PJSCamera::ReleaseExternalCameraRequest;
 using SonicteamUSA::System::Camera::CameraManager;
 using SonicteamUSA::System::Camera::CreateCameraModeUser;
 using SonicteamUSA::System::Camera::ReleaseCameraModeUser;
@@ -62,7 +65,7 @@ BatteryBlackKiller::~BatteryBlackKiller() {
         m_effect.reset();
     }
 
-    fn_801CEAD4(m_cameraRequest);
+    ReleaseExternalCameraRequest(m_cameraRequest);
     ReleaseCameraModeUser(m_camera);
 }
 
@@ -293,7 +296,8 @@ void BatteryBlackKiller::fn_801B62C4(const boost::weak_ptr<CharInfo> &character)
     m_camera = CreateCameraModeUser(0, 0);
     m_camera->m_updateCallback =
         CameraUpdateCallback(boost::bind(&BatteryBlackKiller::OnCameraUpdate, this, _1));
-    m_cameraRequest = fn_801CED24(m_camera, 0, 0, 0, 0, 0, 0);
+    m_cameraRequest = CreateExternalCameraRequest(m_camera, 0, PJSCamera::Adjust::None, 0,
+                                                  PJSCamera::Adjust::None, 0, 0);
 
     m_effect = PlayCommonEffect(&m_position, 0x17B);
 }
@@ -308,7 +312,7 @@ void BatteryBlackKiller::fn_801B6254() {
         m_effect.reset();
     }
 
-    fn_801CEAD4(m_cameraRequest);
+    ReleaseExternalCameraRequest(m_cameraRequest);
     ReleaseCameraModeUser(m_camera);
 }
 

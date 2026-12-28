@@ -373,7 +373,7 @@ void StageCameraManagerImpl::UpdateUtilityCamera() {
             break;
         case STATE_EXTERNAL: {
             boost::shared_ptr<ExternalCameraRequest> request = m_externalRequests.front();
-            if (request && (request->field_0x8 & 1)) {
+            if (request && (request->m_flags & ExternalCameraRequest::FLAG_ALLOW_UTILITY)) {
                 if (m_request->GetMode()->GetId() == m_utilityCamera.m_mode->GetId()) {
                     m_utilityCamera.m_active = true;
                 } else {
@@ -469,7 +469,8 @@ void StageCameraManagerImpl::SetState(State state, SetCameraTrigger *trigger,
 
     switch (m_state) {
     case STATE_EXTERNAL:
-        if (endedRequest != 0 && (endedRequest->field_0x8 & 4)) {
+        if (endedRequest != 0 &&
+            (endedRequest->m_flags & ExternalCameraRequest::FLAG_NO_POST_PROCESS)) {
             m_postProcess->m_enabled = true;
         }
         break;
@@ -482,7 +483,7 @@ void StageCameraManagerImpl::SetState(State state, SetCameraTrigger *trigger,
     case STATE_DEAD:
         if (m_state == STATE_EXTERNAL) {
             boost::shared_ptr<ExternalCameraRequest> front = m_externalRequests.front();
-            if (front->field_0x8 & 8) {
+            if (front->m_flags & ExternalCameraRequest::FLAG_DEFAULT_ON_DEATH) {
                 boost::shared_ptr<CameraMode> mode =
                     CreateCameraMode(g_defaultCameraModeId, &g_defaultCameraModeParam, m_unitIndex);
                 m_request = CreateCameraRequest(mode, StageCameraManager::PRIORITY_DEAD,
@@ -505,12 +506,11 @@ void StageCameraManagerImpl::SetState(State state, SetCameraTrigger *trigger,
     case STATE_EXTERNAL: {
         boost::shared_ptr<ExternalCameraRequest> front = m_externalRequests.front();
         if (front) {
-            if (front->field_0x8 & 4) {
+            if (front->m_flags & ExternalCameraRequest::FLAG_NO_POST_PROCESS) {
                 m_postProcess->ResetTransparency();
             }
-            m_request =
-                CreateCameraRequest(front->GetCameraMode(), StageCameraManager::PRIORITY_EXTERNAL,
-                                    front->field_0xC, &front->field_0x10, 0);
+            m_request = CreateCameraRequest(front->GetMode(), StageCameraManager::PRIORITY_EXTERNAL,
+                                            front->m_adjustId, &front->m_adjustParams, 0);
         }
         break;
     }
@@ -530,11 +530,11 @@ void StageCameraManagerImpl::SetState(State state, SetCameraTrigger *trigger,
             break;
         }
         if (m_state == STATE_EXTERNAL && endedRequest != 0 &&
-            endedRequest->field_0x3C != Adjust::Void) {
-            flags |= endedRequest->field_0x6C;
-            m_request =
-                CreateCameraRequest(mode, StageCameraManager::PRIORITY_BASE,
-                                    endedRequest->field_0x3C, &endedRequest->field_0x40, flags);
+            endedRequest->m_returnAdjustId != Adjust::Void) {
+            flags |= endedRequest->m_returnFlags;
+            m_request = CreateCameraRequest(mode, StageCameraManager::PRIORITY_BASE,
+                                            endedRequest->m_returnAdjustId,
+                                            &endedRequest->m_returnAdjustParams, flags);
             break;
         }
         int adjustId = m_baseCamera.GetAdjustId();
@@ -554,11 +554,11 @@ void StageCameraManagerImpl::SetState(State state, SetCameraTrigger *trigger,
             break;
         }
         if (m_state == STATE_EXTERNAL && endedRequest != 0 &&
-            endedRequest->field_0x3C != Adjust::Void) {
-            flags |= endedRequest->field_0x6C;
+            endedRequest->m_returnAdjustId != Adjust::Void) {
+            flags |= endedRequest->m_returnFlags;
             m_request = CreateCameraRequest(
                 mode, StageCameraManager::PRIORITY_SET_CAMERA + trigger->m_data->m_level,
-                endedRequest->field_0x3C, &endedRequest->field_0x40, flags);
+                endedRequest->m_returnAdjustId, &endedRequest->m_returnAdjustParams, flags);
             break;
         }
         m_request = CreateCameraRequest(
@@ -576,7 +576,7 @@ void StageCameraManagerImpl::SetState(State state, SetCameraTrigger *trigger,
         case STATE_EXTERNAL: {
             boost::shared_ptr<ExternalCameraRequest> front = m_externalRequests.front();
             if (front && m_request) {
-                if (front->field_0x8 & 2) {
+                if (front->m_flags & ExternalCameraRequest::FLAG_KEEP_UTILITY) {
                     if (m_request->GetMode()->GetId() == m_utilityCamera.m_mode->GetId()) {
                         if (m_utilityCamera.HasRequest()) {
                             m_utilityCamera.Deactivate();

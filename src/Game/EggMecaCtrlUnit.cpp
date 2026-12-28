@@ -275,7 +275,7 @@ bool EggMecaCtrlUnit_FixLookCharCamera::UpdateCondition() {
             boost::weak_ptr<ExternalCameraRequest> request = GetCameraRequest();
             if (!request.expired()) {
                 boost::shared_ptr<ExternalCameraRequest> locked = request.lock();
-                boost::shared_ptr<CameraMode> mode = locked->GetCameraMode();
+                boost::shared_ptr<CameraMode> mode = locked->GetMode();
                 if (CameraModeFixLookChar *fixLook =
                         dynamic_cast<CameraModeFixLookChar *>(mode.get())) {
                     if (350.0f <= distance) {
@@ -294,7 +294,7 @@ bool EggMecaCtrlUnit_FixLookCharCamera::UpdateCondition() {
         boost::weak_ptr<ExternalCameraRequest> request = GetCameraRequest();
         if (!request.expired()) {
             boost::shared_ptr<ExternalCameraRequest> locked = request.lock();
-            boost::shared_ptr<CameraMode> mode = locked->GetCameraMode();
+            boost::shared_ptr<CameraMode> mode = locked->GetMode();
             dynamic_cast<CameraModeFixLookChar *>(mode.get());
         }
         float distanceSquared =
@@ -313,7 +313,7 @@ bool EggMecaCtrlUnit_FixLookCharCamera::UpdateCondition() {
         boost::weak_ptr<ExternalCameraRequest> request = GetCameraRequest();
         if (!request.expired()) {
             boost::shared_ptr<ExternalCameraRequest> locked = request.lock();
-            boost::shared_ptr<CameraMode> mode = locked->GetCameraMode();
+            boost::shared_ptr<CameraMode> mode = locked->GetMode();
             if (CameraModeFixLookChar *fixLook =
                     dynamic_cast<CameraModeFixLookChar *>(mode.get())) {
                 if (distance >= 250.0f || m_eggMecaParam->m_hp < 0.5f * m_eggMecaParam->m_fullHp) {

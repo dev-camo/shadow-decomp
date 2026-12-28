@@ -15,6 +15,8 @@
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/CsdOneShot.h"
 #include "Game/ExternalCameraRequest.h"
+#include "Game/CameraRequest.h"
+#include "Game/PJSCameraIds.h"
 #include "Game/KeyFrameMotion.h"
 #include "Game/MetersToUnits.h"
 #include "Game/BitSet.h"
@@ -26,6 +28,10 @@
 #include "Game/MessageManager.h"
 #include "boost/bind.hpp"
 #include <dolphin/mtx.h>
+
+using PJSCamera::CreateExternalCameraRequest;
+using PJSCamera::ReleaseExternalCameraRequest;
+using SonicteamUSA::System::Camera::CameraRequest;
 
 namespace Boss {
 namespace Diablon {
@@ -183,7 +189,7 @@ void Event::Initialize(s32, const InitializeArgs &args) {
 void Event::Exit(s32) {
     m_diablon->m_flags.Reset(Diablon::FLAG_PAUSE_DESIRE_UPDATE);
     m_diablon->m_flags.Reset(Diablon::FLAG_PAUSE_DESIRE_SELECT);
-    fn_801CEAD4(m_request);
+    ReleaseExternalCameraRequest(m_request);
     if (m_flags.Test(FLAG_DEMO_ACTIVE)) {
         StageActionManager::Instance()->ChangeEntry(StageAction::Play, false);
     }
@@ -312,7 +318,9 @@ void Event::StartCamera() {
     if (m_motion != 0) {
         m_frame = m_motion->startFrame;
     }
-    m_request = fn_801CED24(m_cameraMode, 0, 0, 0, 0, 0, 1);
+    m_request =
+        CreateExternalCameraRequest(m_cameraMode, 0, PJSCamera::Adjust::None, 0,
+                                    PJSCamera::Adjust::None, 0, CameraRequest::FLAG_RESET_START);
 }
 
 void Event::OnSwitchOn(SonicteamUSA::System::Camera::CameraModeUser::SwitchEventArgs &) {
