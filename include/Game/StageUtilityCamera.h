@@ -1,5 +1,5 @@
-#ifndef GAME_FN_801CF520_H
-#define GAME_FN_801CF520_H
+#ifndef GAME_STAGEUTILITYCAMERA_H
+#define GAME_STAGEUTILITYCAMERA_H
 
 #include "boost/shared_ptr.hpp"
 #include <dolphin/types.h>
@@ -14,11 +14,11 @@ class CameraRequest;
 } // namespace System
 } // namespace SonicteamUSA
 
-/* Camera mode slot helper (class and original file name unknown; placeholder names after USA
- * addresses): owns a CameraMode shared_ptr and an active
- * SonicteamUSA::System::Camera::CameraRequest shared_ptr registered through CreateCameraRequest /
- * released through ReleaseCameraRequest. Its members are defined in Game/fn_801CF520.cpp; the stage
- * camera manager's implementation (Game/StageCameraManager.cpp) keeps one at 0x54. */
+/* Camera mode slot helper (class unknown; placeholder names after USA addresses): owns a CameraMode
+ * shared_ptr and an active SonicteamUSA::System::Camera::CameraRequest shared_ptr registered
+ * through CreateCameraRequest / released through ReleaseCameraRequest. Its members are defined in
+ * Game/StageUtilityCamera.cpp; the stage camera manager's implementation
+ * (Game/StageCameraManager.cpp) keeps one at 0x54. */
 class UnkCamModeSlot_801CF664 {
   public:
     UnkCamModeSlot_801CF664(int arg);

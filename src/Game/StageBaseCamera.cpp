@@ -1,18 +1,12 @@
-/* The camera trigger and camera source classes of the stage camera manager, and
- * PJSCamera::ExternalCameraRequest's constructor and destructor (file name unknown). Definitions
- * are in reverse address order (deferred inlining emits functions last-defined first). */
-#include "Game/fn_801C88A8.h"
+/* The three camera sources of the stage camera manager, USA (GUPE8P) 0x801C8CC4-0x801C9304. File
+ * name inferred: the North American Xbox release links the files of a folder in alphabetical order,
+ * and this one (0x160770) stands between ExternalCameraRequest.cpp and StageCameraManager.cpp
+ * there. Definitions are in reverse address order (deferred inlining emits functions last-defined
+ * first). */
+#include "Game/StageBaseCamera.h"
 #include "Game/CameraMode.h"
-#include "Game/PJSCameraTargetInfo.h"
-#include "Game/Player.h"
-#include "Game/PlayerBase.h"
-#include "Game/PlayerHistory.h"
-#include "Game/UnkGravity_80293928.h"
-#include "Game/SwitchManager.h"
-#include "Game/CharaColliManager.h"
-#include "Game/NearZero.h"
+#include "Game/SetCameraData.h"
 
-using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::Camera::CameraAdjustParam;
 using SonicteamUSA::System::Camera::CameraMode;
 using SonicteamUSA::System::Camera::CreateCameraMode;
@@ -144,60 +138,4 @@ u32 UnkCameraSources_801C9200::GetFlags() const {
         return m_data->GetRequestFlags();
     }
     return m_defaultFlags;
-}
-
-namespace PJSCamera {
-
-ExternalCameraRequest::ExternalCameraRequest(boost::shared_ptr<CameraMode> mode, int arg1, int arg2,
-                                             const CameraAdjustParam *arg3, int arg4,
-                                             const CameraAdjustParam *arg5, int arg6)
-    : m_mode(mode), field_0x8(arg1), field_0xC(arg2), field_0x3C(arg4), field_0x6C(arg6) {
-    if (arg3 != 0) {
-        field_0x10 = *arg3;
-    }
-    if (arg5 != 0) {
-        field_0x40 = *arg5;
-    }
-}
-
-ExternalCameraRequest::~ExternalCameraRequest() {
-    ReleaseCameraMode(m_mode);
-}
-
-} // namespace PJSCamera
-
-UnkCameraTrigger_801C8AD0::UnkCameraTrigger_801C8AD0(UnkSetCameraData_801C7D58 *data)
-    : m_data(data) {
-    m_probe = fn_801C8470(&m_data->m_shape);
-}
-
-UnkCameraTrigger_801C8AD0::~UnkCameraTrigger_801C8AD0() {}
-
-bool UnkCameraTrigger_801C8AD0::CheckHit(boost::shared_ptr<CharInfo> charInfo,
-                                         const PJSCamera::PJSCameraTargetInfo *target,
-                                         bool useSegment) {
-    if (m_data->m_setFlag.Test(SET_CAMERA_BIT_USE_COM_ID) &&
-        SwitchManager::Instance()->GetState(m_data->m_comId) != 1) {
-        return false;
-    }
-    if (m_data->m_setFlag.Test(SET_CAMERA_BIT_ONLY_GRAVITY) &&
-        !IsNearEqual(*Gravity::Utility::GetVector(m_data->m_modeParams.m_uint),
-                     target->m_worldUp)) {
-        return false;
-    }
-
-    if (m_data->m_shape.m_range == UnkCameraShape_801C886C::RANGE_PLANE) {
-        if (useSegment) {
-            boost::shared_ptr<Player::Player> player =
-                boost::static_pointer_cast<Player::Player>(charInfo);
-            Line segment(player->GetHistoryRecord(1)->position, player->m_position);
-
-            return CharaColliManagerSingleton::Instance()->IsHit(&segment, m_probe, 0);
-        }
-    } else {
-        UnkSphere_80021C04 sphere(&charInfo->m_position, 0.0f);
-
-        return CharaColliManagerSingleton::Instance()->IsHit(&sphere, m_probe, 0);
-    }
-    return false;
 }

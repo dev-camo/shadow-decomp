@@ -44,7 +44,7 @@
 #include "Game/ResourceManager.h"
 #include "Game/CameraScreenManager.h"
 #include "Game/AudioManager.h"
-#include "Game/UnkTaskGroup_801D0A78.h"
+#include "Game/PJSCameraSystem.h"
 #include "Game/LandManager.h"
 #include "Game/RsFramework.h"
 #include "Game/Vibration.h"

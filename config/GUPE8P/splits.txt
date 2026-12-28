@@ -3326,25 +3326,31 @@ Game/PJSCameraCollision.cpp:
 	.sbss       start:0x805EF908 end:0x805EF918
 	.sdata2     start:0x805F5CA8 end:0x805F5CB0
 
-Game/fn_801C72B8.cpp:
+Game/PJSCameraObstacle.cpp:
 	.text       start:0x801C72B8 end:0x801C7D3C
 	.sbss       start:0x805EF918 end:0x805EF920
 	.sdata2     start:0x805F5CB0 end:0x805F5CC0
 
-Game/UnkSetCameraData_801C7D58.cpp:
+Game/SetCameraData.cpp:
 	.text       start:0x801C7D3C end:0x801C7E8C
 
 Game/SetCameraDataManager.cpp:
 	.text       start:0x801C7E8C end:0x801C8470
 	.rodata     start:0x804CF060 end:0x804CF130
 
-Game/UnkCameraShape_801C886C.cpp:
+Game/SetCameraRange.cpp:
 	.text       start:0x801C8470 end:0x801C88A8
 	.sdata2     start:0x805F5CC0 end:0x805F5CC8
 
-Game/fn_801C88A8.cpp:
-	.text       start:0x801C88A8 end:0x801C9304
+Game/SetCameraTrigger.cpp:
+	.text       start:0x801C88A8 end:0x801C8B30
 	.sdata2     start:0x805F5CC8 end:0x805F5CD0
+
+Game/ExternalCameraRequest.cpp:
+	.text       start:0x801C8B30 end:0x801C8CC4
+
+Game/StageBaseCamera.cpp:
+	.text       start:0x801C8CC4 end:0x801C9304
 
 Game/StageCameraManager.cpp:
 	.text       start:0x801C9304 end:0x801CC2FC
@@ -3363,21 +3369,21 @@ Game/StageCameraPostProcess.cpp:
 	.sbss       start:0x805EF928 end:0x805EF940
 	.sdata2     start:0x805F5CF8 end:0x805F5D18
 
-Game/ExternalCameraRequest.cpp:
+Game/StageCameraSystem.cpp:
 	.text       start:0x801CE644 end:0x801CF36C
 	.rodata     start:0x804CF218 end:0x804CF318
 	.data       start:0x8053C328 end:0x8053C350
 	.sdata      start:0x805E87C0 end:0x805E87D8
 	.sbss       start:0x805EF940 end:0x805EF948
 
-Game/fn_801CF36C.cpp:
+Game/StageDefaultCamera.cpp:
 	.text       start:0x801CF36C end:0x801CF520
 	.ctors      start:0x804A9DD4 end:0x804A9DD8
 	.bss        start:0x805812D8 end:0x80581388
 	.sdata      start:0x805E87D8 end:0x805E87E0
 	.sdata2     start:0x805F5D18 end:0x805F5D20
 
-Game/fn_801CF520.cpp:
+Game/StageUtilityCamera.cpp:
 	.text       start:0x801CF520 end:0x801CF750
 	.sdata      start:0x805E87E0 end:0x805E87E8
 
@@ -3421,7 +3427,7 @@ Game/PJSCameraMode.cpp:
 	.data       start:0x8053C4C0 end:0x8053C4F0
 	.sdata      start:0x805E8870 end:0x805E8880
 
-Game/PJSCameraTask.cpp:
+Game/PJSCameraSystem.cpp:
 	.text       start:0x801D076C end:0x801D0AFC
 	.rodata     start:0x804CF610 end:0x804CF678
 	.data       start:0x8053C4F0 end:0x8053C528

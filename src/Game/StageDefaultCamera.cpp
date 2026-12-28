@@ -1,8 +1,10 @@
-/* Camera default parameter globals and helper holder (class and original file name unknown;
- * placeholder names after USA addresses): defines the default mode/camera parameters initialized
- * before main (USA 0x801CF424) and the UnkModeHolder_801CF3C0 wrapper (USA 0x801CF36C, 0x801CF3C0)
- * that creates and releases a camera mode of the kind PJSCamera::Mode::General. */
-#include "Game/fn_801CF36C.h"
+/* Camera default parameter globals and helper holder (class unknown; placeholder names after USA
+ * addresses). File name inferred: the North American Xbox release links the files of a folder in
+ * alphabetical order, and this one (0x165420) stands behind StageCameraSystem.cpp there. Defines
+ * the default mode/camera parameters initialized before main (USA 0x801CF424) and the
+ * UnkModeHolder_801CF3C0 wrapper (USA 0x801CF36C, 0x801CF3C0) that creates and releases a camera
+ * mode of the kind PJSCamera::Mode::General. */
+#include "Game/StageDefaultCamera.h"
 #include "Game/CameraMode.h"
 #include "Game/ExternalCameraRequest.h"
 #include "Game/PJSCameraIds.h"

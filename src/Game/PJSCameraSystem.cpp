@@ -1,10 +1,12 @@
-/* PJSCamera::PJSCameraPreTask, PJSCamera::PJSCameraPostTask and the task group that creates them
- * (file name inferred from the class names). Definitions are in reverse address order (deferred
- * inlining emits functions last-defined first). */
+/* PJSCamera::PJSCameraPreTask, PJSCamera::PJSCameraPostTask and the task group that creates them.
+ * File name inferred: the North American Xbox release links the files of a folder in alphabetical
+ * order, and this one (0x157B20) stands between PJSCameraMode.cpp and PJSCameraTargetInfo.cpp
+ * there. Definitions are in reverse address order (deferred inlining emits functions last-defined
+ * first). */
 #include "Game/PJSCameraTask.h"
-#include "Game/UnkTaskGroup_801D0A78.h"
+#include "Game/PJSCameraSystem.h"
 #include "Game/PJSCameraFactory.h"
-#include "Game/UnkFollowerManager_80099954.h"
+#include "Game/StageCameraSystem.h"
 #include "Game/CameraManager.h"
 #include "Game/TaskManager.h"
 

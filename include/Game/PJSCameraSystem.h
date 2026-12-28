@@ -1,5 +1,5 @@
-#ifndef GAME_UNKTASKGROUP_801D0A78_H
-#define GAME_UNKTASKGROUP_801D0A78_H
+#ifndef GAME_PJSCAMERASYSTEM_H
+#define GAME_PJSCAMERASYSTEM_H
 
 #include "Game/Singleton.h"
 #include "Game/Task.h"

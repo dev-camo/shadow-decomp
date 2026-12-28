@@ -1,5 +1,5 @@
-#ifndef GAME_UNKFOLLOWERMANAGER_80099954_H
-#define GAME_UNKFOLLOWERMANAGER_80099954_H
+#ifndef GAME_STAGECAMERASYSTEM_H
+#define GAME_STAGECAMERASYSTEM_H
 
 #include "Game/ExternalCameraRequest.h"
 #include "Game/Singleton.h"
@@ -36,8 +36,8 @@ class UnkFollowerManager_80099954 {
     void fn_801CE9F4(boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> mode);
     /* Forwards mode and the values to SetExternal on the manager for mode->field_0xA0 (requires
      * live mode). The parameter types follow UnkCameraSources_801C9200::SetExternal
-     * (Game/fn_801C88A8.h), which receives them unchanged; the Coaster gadget passes 2, a camera
-     * parameter block, 0 and 1 (USA (GUPE8P) 0x801313F8). */
+     * (Game/StageBaseCamera.h), which receives them unchanged; the Coaster gadget passes 2, a
+     * camera parameter block, 0 and 1 (USA (GUPE8P) 0x801313F8). */
     void fn_801CEA54(boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> mode, int arg1,
                      const SonicteamUSA::System::Camera::CameraAdjustParam *params, u32 flags,
                      int arg4);

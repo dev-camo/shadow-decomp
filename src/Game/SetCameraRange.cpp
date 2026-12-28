@@ -1,11 +1,12 @@
 /* The destructor of the camera triggers' collision shape and the function that builds the probe for
- * one, USA (GUPE8P) 0x801C8470-0x801C88A8 (the original file name is unknown; the unit is named
- * after the class). They are a file of their own: the destructor of UnkSetCameraData_801C7D58 calls
- * ~UnkCameraShape_801C886C (0x801C7D94), which the game's automatic inlining would have expanded
- * within one file, and the next file has a constant 0.0 of its own (0x805F5CC8 behind this one's at
- * 0x805F5CC0). Definitions are in reverse address order (deferred inlining emits functions
- * last-defined first). */
-#include "Game/SetCameraDataManager.h"
+ * one, USA (GUPE8P) 0x801C8470-0x801C88A8. File name inferred: the North American Xbox release
+ * links the files of a folder in alphabetical order, and this one (0x165E40) stands behind
+ * SetCameraDataManager.cpp there. They are a file of their own: the destructor of
+ * UnkSetCameraData_801C7D58 calls ~UnkCameraShape_801C886C (0x801C7D94), which the game's automatic
+ * inlining would have expanded within one file, and the next file has a constant 0.0 of its own
+ * (0x805F5CC8 behind this one's at 0x805F5CC0). Definitions are in reverse address order (deferred
+ * inlining emits functions last-defined first). */
+#include "Game/SetCameraRange.h"
 #include "Game/CharInfo.h"
 #include "Game/CharaColliManager.h"
 

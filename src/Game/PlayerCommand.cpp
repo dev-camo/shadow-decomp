@@ -38,7 +38,7 @@
 #include "Game/TVehicleBase.h"
 #include "Game/Target.h"
 #include "Game/CharCommandManager.h"
-#include "Game/UnkFollowerManager_80099954.h"
+#include "Game/StageCameraSystem.h"
 #include "Game/ItemIcon.h"
 #include "Game/StageStatus.h"
 #include "Game/fn_80169BB0.h"
