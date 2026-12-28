@@ -23,6 +23,7 @@
 #include "layout_check.h"
 #include <algorithm>
 
+using PJSCamera::SetCameraDataManager;
 using SonicteamUSA::System::Camera::CameraAdjustParam;
 using SonicteamUSA::System::Camera::CameraManager;
 

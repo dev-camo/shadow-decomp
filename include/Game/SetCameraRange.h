@@ -6,22 +6,22 @@
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 
-/* Collision-volume description embedded at +0x1C of each camera trigger entry (placeholder name;
- * USA destructor 0x801C886C, position getter 0x801C7D3C, rotation getter 0x801C8810). */
-struct UnkCameraShape_801C886C {
+namespace PJSCamera {
+
+/* The range of a set camera: a shape with its place, as it stands in the file (names inferred). */
+struct SetCameraRange {
     struct Size {
         float v[3];
     };
 
     /* The shapes: the set camera editor that the North American Xbox release still contains prints
-     * the member's value as "RANGE:[%s]" (0x168FF4) with these names (table at 0x500E34). The name
-     * of the type is inferred. */
-    enum Range { RANGE_SPHERE, RANGE_BOX, RANGE_CAPSULE, RANGE_CYLINDER, RANGE_PLANE };
+     * the member's value as "RANGE:[%s]" (0x168FF4) with these names (table at 0x500E34). */
+    enum Type { TYPE_SPHERE, TYPE_BOX, TYPE_CAPSULE, TYPE_CYLINDER, TYPE_PLANE };
 
-    UnkCameraShape_801C886C(const UnkCameraShape_801C886C &other)
-        : m_range(other.m_range), m_posX(other.m_posX), m_posY(other.m_posY), m_posZ(other.m_posZ),
+    SetCameraRange(const SetCameraRange &other)
+        : m_type(other.m_type), m_posX(other.m_posX), m_posY(other.m_posY), m_posZ(other.m_posZ),
           m_rotX(other.m_rotX), m_rotY(other.m_rotY), m_rotZ(other.m_rotZ), m_size(other.m_size) {}
-    ~UnkCameraShape_801C886C();
+    ~SetCameraRange();
 
     Vector3 GetPos() const {
         return Vector3(m_posX, m_posY, m_posZ);
@@ -34,7 +34,7 @@ struct UnkCameraShape_801C886C {
         return rot;
     }
 
-    /* 0x00 */ int m_range;
+    /* 0x00 */ int m_type; /* Type */
     /* 0x04 */ float m_posX;
     /* 0x08 */ float m_posY;
     /* 0x0C */ float m_posZ;
@@ -45,11 +45,13 @@ struct UnkCameraShape_801C886C {
      * radius and the half height of a capsule or a cylinder, the half lengths of a plane. */
     /* 0x1C */ Size m_size;
 };
-CHECK_SIZEOF(UnkCameraShape_801C886C, 0x28);
+CHECK_SIZEOF(SetCameraRange, 0x28);
 
-/* Builds a CharaColliBase probe for a camera set-data trigger shape (placeholder name; USA
- * 0x801C8470). Supports five shape types (0..4) and returns an empty shared_ptr otherwise. */
+/* USA (GUPE8P) 0x801C8470, name inferred: makes the collision object of a range. Returns an empty
+ * pointer for a type that does not exist. */
 boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase>
-fn_801C8470(const UnkCameraShape_801C886C *shape);
+CreateSetCameraColli(const SetCameraRange *range);
+
+} // namespace PJSCamera
 
 #endif

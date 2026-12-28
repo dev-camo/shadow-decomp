@@ -9,33 +9,40 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-/* The bits of UnkSetCameraData_801C7D58::m_setFlag. The set camera editor of the North American
- * Xbox release has a check box with a label for each (0x16AC81 to 0x16B113): NormalSet, HardSet,
- * UseComId, NoUtility, CancelUtil, ResetStart, OnlyGravity, NoColli and NoLookColli. The first two
- * tell for which layout of the stage's objects an entry is meant: the stage camera manager tests
- * SET_CAMERA_BIT_HARD_SET when g_gameState.sequence.isHardMode is set, for which the objects of
- * stgXXXX_hrd.dat are loaded, and SET_CAMERA_BIT_NORMAL_SET otherwise, for stgXXXX_nrm.dat. An
- * enumeration: the PS2 release (SLUS-21261) narrows the chosen value to one byte (0x42F344), the
- * size of a small enumeration there. The name of the type is a placeholder. */
-enum UnkSetCameraBit_801C7D58 {
-    SET_CAMERA_BIT_NORMAL_SET,
-    SET_CAMERA_BIT_HARD_SET,
-    SET_CAMERA_BIT_USE_COM_ID,
-    SET_CAMERA_BIT_NO_UTILITY,
-    SET_CAMERA_BIT_CANCEL_UTIL,
-    SET_CAMERA_BIT_RESET_START,
-    SET_CAMERA_BIT_ONLY_GRAVITY,
-    SET_CAMERA_BIT_NO_COLLI,
-    SET_CAMERA_BIT_NO_LOOK_COLLI
-};
+namespace PJSCamera {
 
-/* Single camera set-data entry loaded from stgXXXX/stgXXXX_cam.dat (placeholder name; USA copy
- * constructor 0x801C80A4, destructor 0x801C7D58). The North American Xbox release still contains
- * the editor of these entries (0x165000 to 0x16F000), which prints a label for each member that it
- * changes: the members from 0x4 to 0x18 are named after MODE, LEVEL, ADJUST_ID, SETFLAG, COMMAND
- * and COMID. */
-struct UnkSetCameraData_801C7D58 {
-    ~UnkSetCameraData_801C7D58();
+/* A set camera, one entry of a stage's stgXXXX/stgXXXX_cam.dat: a camera mode with its parameters
+ * and the range in which the player gets it, or a range with a command for the stage camera
+ * manager. Addresses are USA (GUPE8P) ones unless another release is named.
+ *
+ * The names are inferred. The North American Xbox release still contains the editor of these
+ * entries (0x166640 to 0x16DB80). Its classes are in the namespace PJSCamera, and it prints a label
+ * for each value that it changes: the members from 0x4 to 0x1C are named after MODE, LEVEL,
+ * ADJUST_ID, SETFLAG, COMMAND, COMID and RANGE. */
+struct SetCameraData {
+    /* The bits of m_setFlag, with the names of the editor's check boxes (0x16AC81 to 0x16B113). The
+     * first two tell for which layout of the stage's objects an entry is meant: the stage camera
+     * manager tests FLAG_HARD_SET when g_gameState.sequence.isHardMode is set, for which the
+     * objects of stgXXXX_hrd.dat are loaded, and FLAG_NORMAL_SET otherwise, for stgXXXX_nrm.dat. An
+     * enumeration: the PS2 release (SLUS-21261) narrows the chosen value to one byte (0x42F344),
+     * the size of a small enumeration there. */
+    enum Flag {
+        FLAG_NORMAL_SET,
+        FLAG_HARD_SET,
+        FLAG_USE_COM_ID,   /* the range counts only while the switch m_comId is on */
+        FLAG_NO_UTILITY,   /* no utility camera while this camera is used */
+        FLAG_CANCEL_UTIL,  /* the start of this camera ends the utility camera */
+        FLAG_RESET_START,  /* gives CameraRequest::FLAG_RESET_START */
+        FLAG_ONLY_GRAVITY, /* the range counts only for the gravity in m_uint of m_modeParams */
+        FLAG_NO_COLLI,     /* gives CameraRequest::FLAG_NO_COLLI */
+        FLAG_NO_LOOK_COLLI /* gives CameraRequest::FLAG_NO_LOOK_COLLI */
+    };
+
+    /* The commands, with the editor's names (table at 0x500E1C). COMMAND_RESET_DEFAULT ends a
+     * camera of level -1, which stays when the player leaves its range. */
+    enum Command { COMMAND_NULL, COMMAND_RESET_DEFAULT };
+
+    ~SetCameraData();
 
     /* The flags for a request of this camera.
      * Matching workaround: the function and its name are inferred. The GameCube, PS2 and Xbox
@@ -53,40 +60,43 @@ struct UnkSetCameraData_801C7D58 {
         u32 flags = 0;
         const BitSet32 &bits = m_setFlag;
 
-        if (bits.Test(SET_CAMERA_BIT_RESET_START)) {
+        if (bits.Test(FLAG_RESET_START)) {
             flags |= CameraRequest::FLAG_RESET_START;
         }
-        if (bits.Test(SET_CAMERA_BIT_NO_COLLI)) {
+        if (bits.Test(FLAG_NO_COLLI)) {
             flags |= CameraRequest::FLAG_NO_COLLI;
         }
-        if (bits.Test(SET_CAMERA_BIT_NO_LOOK_COLLI)) {
+        if (bits.Test(FLAG_NO_LOOK_COLLI)) {
             flags |= CameraRequest::FLAG_NO_LOOK_COLLI;
         }
         return flags;
     }
 
-    /* 0x00 */ u32 field_0x0;
+    /* The number of the entry: no two entries of a file have the same. Nothing reads it. */
+    /* 0x00 */ u32 m_id;
     /* PJSCamera::Mode::Id. An entry with Command has a command instead of a camera mode. Compared
      * as signed: with 0 at 0x801C9BA8 and with a camera mode's id at 0x801CA6C8 and 0x801CA76C. */
     /* 0x04 */ int m_mode;
-    /* The priority of the entry. Compared as signed: with an int argument at 0x801C9E30 and with -1
-     * at 0x801CA984. */
+    /* Where ranges overlap, the camera with the highest level is used. One of level -1 becomes the
+     * base camera, which is used wherever no other range applies. Compared as signed: with an int
+     * argument at 0x801C9E30 and with -1 at 0x801CA984. */
     /* 0x08 */ int m_level;
     /* PJSCamera::Adjust::Id. */
     /* 0x0C */ u32 m_adjustId;
-    /* 0x10 */ BitSet32 m_setFlag; /* UnkSetCameraBit_801C7D58 */
-    /* The editor's names are Null for 0 and ResetDefault for 1 (table at 0x500E1C). Compared as
-     * signed with an int argument at 0x801C9D78. */
+    /* 0x10 */ BitSet32 m_setFlag; /* Flag */
+    /* Command. Compared as signed with an int argument at 0x801C9D78. */
     /* 0x14 */ int m_command;
-    /* The communication id that SET_CAMERA_BIT_USE_COM_ID refers to. */
+    /* The switch for FLAG_USE_COM_ID. */
     /* 0x18 */ u32 m_comId;
-    /* 0x1C */ UnkCameraShape_801C886C m_shape;
+    /* 0x1C */ SetCameraRange m_range;
     /* 0x44 */ SonicteamUSA::System::Camera::CameraModeParam m_modeParams;
-    /* 0xB0 */ SonicteamUSA::System::Camera::CameraAdjustParam m_cameraParams;
+    /* 0xB0 */ SonicteamUSA::System::Camera::CameraAdjustParam m_adjustParams;
 };
-CHECK_SIZEOF(UnkSetCameraData_801C7D58, 0xDC);
-CHECK_OFFSETOF(UnkSetCameraData_801C7D58, m_shape, 0x1C);
-CHECK_OFFSETOF(UnkSetCameraData_801C7D58, m_modeParams, 0x44);
-CHECK_OFFSETOF(UnkSetCameraData_801C7D58, m_cameraParams, 0xB0);
+CHECK_SIZEOF(SetCameraData, 0xDC);
+CHECK_OFFSETOF(SetCameraData, m_range, 0x1C);
+CHECK_OFFSETOF(SetCameraData, m_modeParams, 0x44);
+CHECK_OFFSETOF(SetCameraData, m_adjustParams, 0xB0);
+
+} // namespace PJSCamera
 
 #endif

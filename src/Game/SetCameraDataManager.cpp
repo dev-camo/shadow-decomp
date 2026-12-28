@@ -1,8 +1,6 @@
-/* SetCameraDataManager (class and RequestFileLoad method name from the warning string at USA
- * 0x804CF0C0; file name inferred from the class), USA (GUPE8P) 0x801C7E8C-0x801C8470: loads
- * stgXXXX/stgXXXX_cam.dat and parses its versioned array of 0xDC-byte camera entries. Other method,
- * member and helper struct names are inferred. Definitions are in reverse address order (deferred
- * inlining emits functions last-defined first). */
+/* PJSCamera::SetCameraDataManager, which loads the set cameras of a stage, USA (GUPE8P)
+ * 0x801C7E8C-0x801C8470. File name inferred from the class. Definitions are in reverse address
+ * order (deferred inlining emits functions last-defined first). */
 #include "Game/SetCameraDataManager.h"
 #include "Game/AllocateMemory.h"
 #include "Game/FileManager.h"
@@ -11,13 +9,19 @@
 #include <cstdio>
 #include <cstring>
 
+namespace PJSCamera {
+
 namespace {
 
-/* Header at the start of a stgXXXX_cam.dat file (layout from ParseData at USA 0x801C7FA0). */
+/* The version of the files that this code reads, with the words of ParseData's warning. */
+enum { CURRENT_VERSION = 3, CURRENT_RELEASE = 20041107 };
+
+/* The start of a stgXXXX_cam.dat file (names inferred). No function reads the stage number, which
+ * is the one in the file's name, or the words at 0xC and 0x10, which are 1 and 0 in all files. */
 struct SetCameraFileHeader {
     /* 0x00 */ u32 version;
     /* 0x04 */ u32 release;
-    /* 0x08 */ u32 field_0x8;
+    /* 0x08 */ u32 stageNumber;
     /* 0x0C */ u32 field_0xC;
     /* 0x10 */ u32 field_0x10;
     /* 0x14 */ u32 count;
@@ -27,7 +31,7 @@ CHECK_SIZEOF(SetCameraFileHeader, 0x18);
 } // namespace
 
 SetCameraDataManager::SetCameraDataManager(int stageNumber)
-    : m_stageNumber(stageNumber), m_state(0) {
+    : m_stageNumber(stageNumber), m_state(STATE_EMPTY) {
     m_data.clear();
     std::memset(m_path, 0, sizeof(m_path));
     std::sprintf(m_path, "stg%04d/stg%04d_cam.dat", m_stageNumber, m_stageNumber);
@@ -53,7 +57,7 @@ void SetCameraDataManager::RequestFileLoad() {
     if (data != 0) {
         FreeMemory(data);
     }
-    m_state = 2;
+    m_state = STATE_LOADED;
 }
 
 /* Matching workaround: stand-in for a function that the linker stripped from the game (inferred;
@@ -65,27 +69,23 @@ static size_t SetCameraDataManager_StrippedCount(const SetCameraDataManager *man
     return manager->m_data.size();
 }
 
-/* Original preconditions: when data is non-null, it must hold a full 0x18-byte SetCameraFileHeader
- * followed by header->count complete 0xDC-byte UnkSetCameraData_801C7D58 entries (the version
- * check warns on mismatch and still parses, and no buffer size is passed). Callers must also
- * ensure m_data is empty or cleared via Clear() before re-parsing, because the initial
- * m_data.clear() drops stored pointers without deleting their pointees. Native behavior is
- * preserved. */
+/* Copies the entries of a file. A file of another version gives a warning and is read all the same,
+ * and the size of the file is not checked. Entries from an earlier call are not deleted here: Clear
+ * has to come first. */
 bool SetCameraDataManager::ParseData(const void *data) {
     m_data.clear();
     if (data != 0) {
         const SetCameraFileHeader *header = static_cast<const SetCameraFileHeader *>(data);
-        if (header->version != 3) {
+        if (header->version != CURRENT_VERSION) {
             std::printf(
                 "WORNING: SetDataVersion is invalid. DataVersion:%d-Release:%d, CurrentVersion:%d-Release:%d\n",
-                header->version, header->release, 3, 20041107);
+                header->version, header->release, CURRENT_VERSION, CURRENT_RELEASE);
         }
         u32 count = header->count;
         m_data.reserve(count);
-        const UnkSetCameraData_801C7D58 *entry =
-            reinterpret_cast<const UnkSetCameraData_801C7D58 *>(header + 1);
+        const SetCameraData *entry = reinterpret_cast<const SetCameraData *>(header + 1);
         for (u32 i = 0; i < count; ++i) {
-            m_data.push_back(new UnkSetCameraData_801C7D58(*entry));
+            m_data.push_back(new SetCameraData(*entry));
             ++entry;
         }
     }
@@ -93,10 +93,11 @@ bool SetCameraDataManager::ParseData(const void *data) {
 }
 
 void SetCameraDataManager::Clear() {
-    for (std::vector<UnkSetCameraData_801C7D58 *>::iterator it = m_data.begin(); it != m_data.end();
-         ++it) {
+    for (std::vector<SetCameraData *>::iterator it = m_data.begin(); it != m_data.end(); ++it) {
         delete *it;
     }
     m_data.clear();
-    m_state = 0;
+    m_state = STATE_EMPTY;
 }
+
+} // namespace PJSCamera

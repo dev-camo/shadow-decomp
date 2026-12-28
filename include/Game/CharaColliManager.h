@@ -91,8 +91,8 @@ class CharaColliManager {
                                                    int flags, int group, u16 id,
                                                    const Vector3 &center);
     /* A box. FallRoad builds halfExtents, rotation and center as temporaries in the call, and
-     * fn_801C8470 passes the result of GetPos() for position, so all four are references
-     * (inferred). */
+     * PJSCamera::CreateSetCameraColli passes the result of GetPos() for position, so all four are
+     * references (inferred). */
     boost::shared_ptr<CharaColliBase>
     CreateBox(const Vector3 &position, const Vector3 &halfExtents, const Angle3 &rotation,
               RotateOrder order, int flags, int group, u16 id, boost::weak_ptr<CharInfo> owner,

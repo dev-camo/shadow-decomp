@@ -122,8 +122,8 @@ class CameraModeParam {
     /* 0x00 */ CameraViewParam m_viewParam;
     /* 0x24 */ u32 m_modeFlag;
     /* What m_uint, m_int and m_float mean depends on their reader.
-     * UnkCameraTrigger_801C8AD0::CheckHit passes m_uint to Gravity::Utility::GetVector as the index
-     * of a direction. */
+     * PJSCamera::SetCameraTrigger::CheckHit passes m_uint to Gravity::Utility::GetVector as the
+     * index of a direction. */
     /* 0x28 */ u32 m_uint;
     /* 0x2C */ int m_int[2];
     /* A second eye and a second look point. PJSCamera::CameraModeFixEye2 keeps its eye between the
