@@ -93,12 +93,12 @@ void FootingRoll::UpdateBody(float dt) {
         }
 
         switch (m_params.rotType) {
-        case 0:
+        case ROT_TYPE_ONE_WAY:
             m_angle += m_params.rotSpd * dt;
             m_angle = NormalizeAngle(m_angle);
             break;
 
-        case 1: {
+        case ROT_TYPE_RT: {
             float direction = m_turnDirection == DIRECTION_FORWARD ? 1.0f : -1.0f;
 
             m_angle += direction * (m_params.rotSpd * dt);
@@ -155,17 +155,17 @@ void FootingRoll::ResetFromOwner(SetAdapter *owner) {
     axis.Set(0.0f, 0.0f, 0.0f);
 
     switch (m_params.rotAxis) {
-    case 0:
+    case ROT_AXIS_X:
         color.red = 0xFF;
         axis.x = 1.0f;
         break;
 
-    case 1:
+    case ROT_AXIS_Y:
         color.green = 0xFF;
         axis.y = 1.0f;
         break;
 
-    case 2:
+    case ROT_AXIS_Z:
         color.blue = 0xFF;
         axis.z = 1.0f;
         break;
@@ -205,15 +205,15 @@ void FootingRoll::UpdateModelMatrix() {
     rotation.RotateX(m_charInfo->m_rotation.x);
     rotation.RotateZ(m_charInfo->m_rotation.z);
     switch (m_params.rotAxis) {
-    case 0:
+    case ROT_AXIS_X:
         rotation.RotateX(m_angle);
         break;
 
-    case 1:
+    case ROT_AXIS_Y:
         rotation.RotateY(m_angle);
         break;
 
-    case 2:
+    case ROT_AXIS_Z:
         rotation.RotateZ(m_angle);
         break;
     }
@@ -244,14 +244,17 @@ void FootingRoll::OnCommand(CharCommand &command) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {PARAM_UINT32, "Model 0:Small 1:Large", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_UINT32, "Model 0:Small 1:Large", FootingRoll::MODEL_SMALL, FootingRoll::MODEL_SMALL,
+     FootingRoll::MODEL_LARGE, 0.0f, 0.0f, 0.0f, GetParamName, 0},
     {PARAM_SINGLE, "MoveLengthX point", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetParamName, 0},
     {PARAM_SINGLE, "MoveLengthY point", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetParamName, 0},
     {PARAM_SINGLE, "MoveLengthZ point", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetParamName, 0},
     {PARAM_SINGLE, "MoveSec", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetParamName, 0},
     {PARAM_SINGLE, "MovePauseSec", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetParamName, 0},
-    {PARAM_UINT32, "RotType 0:OneWay 1:RT", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetParamName, 0},
-    {PARAM_UINT32, "RotAxis 0:X 1:Y 2:Z", 0, 0, 2, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_UINT32, "RotType 0:OneWay 1:RT", FootingRoll::ROT_TYPE_ONE_WAY,
+     FootingRoll::ROT_TYPE_ONE_WAY, FootingRoll::ROT_TYPE_RT, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_UINT32, "RotAxis 0:X 1:Y 2:Z", FootingRoll::ROT_AXIS_X, FootingRoll::ROT_AXIS_X,
+     FootingRoll::ROT_AXIS_Z, 0.0f, 0.0f, 0.0f, GetParamName, 0},
     {PARAM_SINGLE, "RotSpd deg/sec", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetParamName, 0},
     {PARAM_SINGLE, "RotMax(RT Only) deg", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetParamName, 0},
     {PARAM_END},
