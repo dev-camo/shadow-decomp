@@ -3,7 +3,7 @@
  * animation's placeholder class). Definitions are in reverse address order (deferred inlining
  * emits functions last-defined first). */
 #include "Game/UnkLightAnim_80048A44.h"
-#include "Game/CameraModeUser.h"
+#include "Game/KeyFrameMotion.h"
 
 void UnkLightMotionValue_80048D3C::SetFromEntry(const REGLIGHT_STRUCT *entry) {
     UnkLightMotionAngles_80048D3C *values = static_cast<UnkLightMotionAngles_80048D3C *>(m_values);

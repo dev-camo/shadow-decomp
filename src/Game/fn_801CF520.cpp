@@ -3,6 +3,8 @@
  * registered through fn_8026F464 / released through fn_8026F444. Definitions are in reverse
  * address order (deferred inlining emits functions last-defined first). */
 #include "Game/fn_801CF520.h"
+#include "Game/CameraMode.h"
+#include "Game/CameraRequest.h"
 #include "Game/ExternalCameraRequest.h"
 
 using SonicteamUSA::System::Camera::CameraMode;

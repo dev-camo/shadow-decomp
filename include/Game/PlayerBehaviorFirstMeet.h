@@ -8,6 +8,8 @@
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
 
+struct UnkCameraMotion_80012510;
+
 class CharCommand;
 
 namespace Player {

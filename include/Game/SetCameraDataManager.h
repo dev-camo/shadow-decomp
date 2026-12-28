@@ -1,9 +1,9 @@
 #ifndef GAME_SETCAMERADATAMANAGER_H
 #define GAME_SETCAMERADATAMANAGER_H
 
-#include "Game/CameraModeUser.h"
+#include "Game/CameraAdjustParam.h"
+#include "Game/CameraModeParam.h"
 #include "Game/CharaColliBase.h"
-#include "Game/ExternalCameraRequest.h"
 #include "Game/BitSet.h"
 #include "Game/Geometry.h"
 #include <dolphin/types.h>

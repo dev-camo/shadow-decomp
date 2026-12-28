@@ -1,7 +1,6 @@
 #ifndef GAME_CAMERAMODEFIXLOOK_H
 #define GAME_CAMERAMODEFIXLOOK_H
 
-#include "Game/CameraModeUser.h"
 #include "Game/PJSCameraCollision.h"
 #include "Game/PJSCameraMode.h"
 #include "boost/shared_ptr.hpp"

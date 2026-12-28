@@ -8,6 +8,7 @@
 #include "Game/AirWingCamera.h"
 
 #include "Game/CameraModeUser.h"
+#include "Game/CameraUtility.h"
 #include "Game/ExternalCameraRequest.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/UnkPathFollower_801B42E0.h"

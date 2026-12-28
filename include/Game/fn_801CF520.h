@@ -1,10 +1,18 @@
 #ifndef GAME_FN_801CF520_H
 #define GAME_FN_801CF520_H
 
-#include "Game/CameraModeUser.h"
 #include "boost/shared_ptr.hpp"
 #include <dolphin/types.h>
 #include "layout_check.h"
+
+namespace SonicteamUSA {
+namespace System {
+namespace Camera {
+class CameraMode;
+struct CameraRequest;
+} // namespace Camera
+} // namespace System
+} // namespace SonicteamUSA
 
 /* Camera mode slot helper (class and original file name unknown; placeholder names after USA
  * addresses): owns a CameraMode shared_ptr and an active SonicteamUSA::System::Camera::CameraRequest shared_ptr

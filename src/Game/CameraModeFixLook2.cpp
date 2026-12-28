@@ -2,7 +2,7 @@
  * 0x801C1328-0x801C1884. File name inferred from the class. Definitions are in reverse address
  * order (deferred inlining emits functions last-defined first). */
 #include "Game/CameraModeFixLook2.h"
-#include "Game/CameraModeUser.h"
+#include "Game/CameraRequest.h"
 #include "Game/MetersToUnits.h"
 #include "Game/PJSCameraCollision.h"
 #include "Game/PJSCameraMode.h"

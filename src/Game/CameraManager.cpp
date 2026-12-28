@@ -7,7 +7,7 @@
 #include <vector>
 
 #include "Game/CameraFactory.h"
-#include "Game/CameraModeUser.h"
+#include "Game/CameraMode.h"
 #include "Game/UnkManager_80009548.h"
 /* Every file that includes the header of a singleton has its instance pointer, and the linker keeps
  * the first file's. The game has the pointers of these four in this file's .sbss (USA (GUPE8P)

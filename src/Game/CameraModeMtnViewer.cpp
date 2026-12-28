@@ -6,7 +6,7 @@
  * three-float constructor (0x80008E1C) after UnkSlot2, and the vector's scaling operator,
  * assignment and copy constructor after UnkSlot1. */
 #include "Game/AngleConversion.h"
-#include "Game/CameraModeUser.h"
+#include "Game/CameraMode.h"
 #include "Game/Singleton.h"
 /* Matching workaround: the headers DefaultDebugListener.h, KeyboardManager.h and MouseManager.h, in
  * this order, for the start of the file's .sbss (USA 0x805EDF80-0x805EDF8C). It begins with the

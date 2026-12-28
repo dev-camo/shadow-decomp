@@ -20,7 +20,6 @@
 #include "Game/CharaColliAttack.h"
 #include "Game/SharedConstants.h"
 #include "Game/EnemyManager.h"
-#include "Game/UnkManager_80009548.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/ResourceOneFile.h"
 #include "Game/ResourceManager.h"

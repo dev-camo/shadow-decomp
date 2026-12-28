@@ -1,7 +1,7 @@
 #ifndef GAME_PJSCAMERAMODE_H
 #define GAME_PJSCAMERAMODE_H
 
-#include "Game/CameraModeUser.h"
+#include "Game/CameraMode.h"
 #include "layout_check.h"
 
 namespace PJSCamera {

@@ -1,9 +1,16 @@
 #ifndef GAME_FN_801CF36C_H
 #define GAME_FN_801CF36C_H
 
-#include "Game/CameraModeUser.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
+
+namespace SonicteamUSA {
+namespace System {
+namespace Camera {
+class CameraMode;
+} // namespace Camera
+} // namespace System
+} // namespace SonicteamUSA
 
 /* Holder of camera mode 10 (class name unknown; placeholder name after its constructor at USA
  * 0x801CF3C0, defined with its destructor in Game/fn_801CF36C.cpp). The stage camera manager's

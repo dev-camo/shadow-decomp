@@ -1,7 +1,7 @@
 /* Camera collision helpers (USA (GUPE8P) 0x801C72B8-0x801C7D3C; original file name unknown).
  * Definitions are in reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/fn_801C7A20.h"
-#include "Game/CameraModeUser.h"
+#include "Game/CameraMode.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/CharaColliManager.h"
 #include "Game/Geometry.h"

@@ -10,7 +10,8 @@
 #include <vector>
 
 #include "Game/UnkSingleton_8000DCC0.h"
-#include "Game/CameraModeUser.h"
+#include "Game/CameraUtility.h"
+#include "Game/CameraView.h"
 #include "Game/NearZero.h"
 #include "Game/ToRwMatrix.h"
 #include "Game/UnkManager_80009548.h"

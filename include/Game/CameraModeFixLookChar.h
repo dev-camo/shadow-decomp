@@ -1,7 +1,6 @@
 #ifndef GAME_CAMERAMODEFIXLOOKCHAR_H
 #define GAME_CAMERAMODEFIXLOOKCHAR_H
 
-#include "Game/CameraModeUser.h"
 #include "Game/PJSCameraCollision.h"
 #include "Game/PJSCameraMode.h"
 #include "Game/Geometry.h"

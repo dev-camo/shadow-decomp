@@ -2,6 +2,8 @@
  * inferred from the class. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
 #include "Game/PjsEventCamera.h"
+#include "Game/CameraMotion.h"
+#include "Game/KeyFrameMotion.h"
 #include "Game/TPjsEventActionScene.h"
 #include "Game/SetClumpWorld.h"
 #include "Game/GameState.h"

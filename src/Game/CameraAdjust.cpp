@@ -4,6 +4,7 @@
  * link kept of the view's assignment and of BitSet32's. */
 #include "Game/CameraAdjust.h"
 #include "Game/BitSet.h"
+#include "Game/CameraMode.h"
 #include "Game/NearZero.h"
 #include "Game/Geometry.h"
 

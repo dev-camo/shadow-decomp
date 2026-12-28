@@ -6,6 +6,7 @@
 #include "Game/DiablonExecuter.h"
 #include "Game/AngleConversion.h"
 #include "Game/CameraModeUser.h"
+#include "Game/CameraMotion.h"
 #include "Game/CharCommand.h"
 /* Matching workaround: included for its never-called CastToCharaColliBaseCharInfo, which stands in
  * for the original's unknown inline function: the unit's .data starts with the 0xC-byte RTTI base
@@ -14,6 +15,7 @@
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/CsdOneShot.h"
 #include "Game/ExternalCameraRequest.h"
+#include "Game/KeyFrameMotion.h"
 #include "Game/MetersToUnits.h"
 #include "Game/BitSet.h"
 #include "Game/StageActionManager.h"

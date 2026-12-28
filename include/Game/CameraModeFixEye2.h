@@ -1,7 +1,6 @@
 #ifndef GAME_CAMERAMODEFIXEYE2_H
 #define GAME_CAMERAMODEFIXEYE2_H
 
-#include "Game/CameraModeUser.h"
 #include "Game/PJSCameraMode.h"
 #include "boost/scoped_ptr.hpp"
 #include "layout_check.h"

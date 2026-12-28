@@ -1,11 +1,12 @@
-/* SonicteamUSA::System::Camera::CameraRequest (described in Game/CameraModeUser.h). USA (GUPE8P),
+/* SonicteamUSA::System::Camera::CameraRequest (described in Game/CameraRequest.h). USA (GUPE8P),
  * Japan (GUPJ8P) and PAL (GUPP8P) 0x8000EC28-0x8000EDD0. File name inferred from the class.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
-#include "Game/CameraModeUser.h"
+#include "Game/CameraRequest.h"
 
 #include "Game/CameraAdjust.h"
 #include "Game/CameraFactory.h"
+#include "Game/CameraMode.h"
 #include "Game/UnkManager_80009548.h"
 
 namespace SonicteamUSA {

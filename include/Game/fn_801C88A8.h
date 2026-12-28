@@ -1,7 +1,6 @@
 #ifndef GAME_FN_801C88A8_H
 #define GAME_FN_801C88A8_H
 
-#include "Game/CameraModeUser.h"
 #include "Game/CharInfo.h"
 #include "Game/CharaColliBase.h"
 #include "Game/ExternalCameraRequest.h"

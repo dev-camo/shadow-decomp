@@ -2,8 +2,6 @@
 #define GAME_ADJUSTONLYAOV_H
 
 #include "Game/CameraAdjust.h"
-#include "Game/CameraModeUser.h"
-#include "Game/ExternalCameraRequest.h"
 #include "layout_check.h"
 
 namespace PJSCamera {

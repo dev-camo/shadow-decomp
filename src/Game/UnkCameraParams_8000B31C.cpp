@@ -6,8 +6,9 @@
  * first). */
 #include <cstring>
 
-#include "Game/CameraModeUser.h"
-#include "Game/ExternalCameraRequest.h"
+#include "Game/CameraAdjustParam.h"
+#include "Game/CameraModeParam.h"
+#include "Game/CameraView.h"
 
 UnkCameraModePart_8000B4AC::UnkCameraModePart_8000B4AC()
     : m_eyeX(lbl_8056EE28.x), m_eyeY(lbl_8056EE28.y), m_eyeZ(lbl_8056EE28.z),

@@ -2,8 +2,10 @@
  * the EggLastMech boss. File name, method and member names are inferred. Definitions are in
  * reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/EggLastMechCamera.h"
+#include "Game/CameraMotion.h"
 #include "Game/EggLastMech.h"
 #include "Game/ExternalCameraRequest.h"
+#include "Game/KeyFrameMotion.h"
 #include "Game/LamborghiniCamera.h"
 #include "Game/MetersToUnits.h"
 #include "Game/PlayerUtility.h"

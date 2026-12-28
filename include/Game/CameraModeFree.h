@@ -1,7 +1,6 @@
 #ifndef GAME_CAMERAMODEFREE_H
 #define GAME_CAMERAMODEFREE_H
 
-#include "Game/CameraModeUser.h"
 #include "Game/PJSCameraMode.h"
 #include "layout_check.h"
 

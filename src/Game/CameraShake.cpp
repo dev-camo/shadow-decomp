@@ -3,7 +3,7 @@
  * order (deferred inlining emits functions last-defined first). */
 #include "Game/CameraShake.h"
 
-#include "Game/CameraModeUser.h"
+#include "Game/CameraView.h"
 #include "Game/NearZero.h"
 #include "Game/Geometry.h"
 

@@ -1,7 +1,6 @@
 #ifndef GAME_CAMERAMODEGENERAL_H
 #define GAME_CAMERAMODEGENERAL_H
 
-#include "Game/CameraModeUser.h"
 #include "Game/PJSCameraMode.h"
 #include "Game/PJSCameraTargetInfo.h"
 #include "Game/BitSet.h"

@@ -1,7 +1,6 @@
 #ifndef GAME_STAGECAMERAMANAGER_H
 #define GAME_STAGECAMERAMANAGER_H
 
-#include "Game/CameraModeUser.h"
 #include "Game/ExternalCameraRequest.h"
 #include "Game/Task.h"
 #include "boost/scoped_ptr.hpp"

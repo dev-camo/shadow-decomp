@@ -6,7 +6,7 @@
  * them, which belongs to CameraRequest (from 0x8000EC28), was in the same original file is open.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
-#include "Game/CameraModeUser.h"
+#include "Game/CameraModeParam.h"
 
 #include <cstring>
 

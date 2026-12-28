@@ -1,7 +1,6 @@
 #ifndef GAME_UNKFOLLOWERMANAGER_80099954_H
 #define GAME_UNKFOLLOWERMANAGER_80099954_H
 
-#include "Game/CameraModeUser.h"
 #include "Game/ExternalCameraRequest.h"
 #include "Game/Singleton.h"
 #include "boost/shared_ptr.hpp"

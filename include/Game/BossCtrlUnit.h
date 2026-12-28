@@ -9,6 +9,8 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
+struct UnkCameraMotion_80012510;
+
 struct BossVarParam;
 struct RpClump;
 struct MaterialParam;

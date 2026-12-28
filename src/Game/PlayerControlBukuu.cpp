@@ -2,7 +2,8 @@
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
 #include "Game/PlayerControlBukuu.h"
-#include "Game/CameraModeUser.h"
+#include "Game/CameraMode.h"
+#include "Game/CameraRequest.h"
 #include "Game/MetersToUnits.h"
 #include "Game/Player.h"
 #include "Game/PlayerCalc.h"

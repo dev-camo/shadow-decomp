@@ -3,7 +3,9 @@
  * (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P) 0x8000F8B4-0x80010290. The file name is a placeholder
  * after its first function. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
-#include "Game/CameraModeUser.h"
+#include "Game/CameraMode.h"
+#include "Game/CameraMotion.h"
+#include "Game/KeyFrameMotion.h"
 #include "Game/SharedConstants.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/Geometry.h"

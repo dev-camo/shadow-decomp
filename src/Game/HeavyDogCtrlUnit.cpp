@@ -31,7 +31,6 @@
 #include "Game/SharedConstants.h"
 #include "Game/UnkBossCharaColliImpl_8017956C.h"
 #include "Game/GameState.h"
-#include "Game/UnkManager_80009548.h"
 #include "Game/StageStatus.h"
 #include "Game/Target.h"
 #include "Game/PlayerManager.h"

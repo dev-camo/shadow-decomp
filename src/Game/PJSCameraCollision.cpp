@@ -2,7 +2,7 @@
  * 0x801C68E8-0x801C72B8. File name inferred from the namespace. Definitions are in reverse address
  * order (deferred inlining emits functions last-defined first). */
 #include "Game/PJSCameraCollision.h"
-#include "Game/CameraModeUser.h"
+#include "Game/CameraMode.h"
 #include "Game/MetersToUnits.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/fn_801C7A20.h"

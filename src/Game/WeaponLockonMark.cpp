@@ -3,11 +3,11 @@
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). Method, member and local names are inferred unless noted. */
 #include "Game/WeaponLockonMark.h"
+#include "Game/CameraUtility.h"
 #include "Game/CharInfo.h"
 #include "Game/PlayerCommands.h"
 #include "Game/Target.h"
 #include "Game/Render.h"
-#include "Game/UnkManager_80009548.h"
 #include "Game/ResourceManager.h"
 #include "Game/UnkScreen_80272E94.h"
 #include "Game/UnkSingleton_8000DCC0.h"

@@ -1,7 +1,8 @@
 /* The view of a camera (UnkCameraModePoints_8000AA70) and the default values that its constructors
  * copy (placeholder file name; the original file is unknown). Definitions are in reverse address
  * order (deferred inlining emits functions last-defined first). */
-#include "Game/CameraModeUser.h"
+#include "Game/CameraUtility.h"
+#include "Game/CameraView.h"
 #include "Game/AngleConversion.h"
 #include "Game/NearZero.h"
 #include "Game/BitSet.h"

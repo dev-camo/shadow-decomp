@@ -3,7 +3,6 @@
  * order (deferred inlining emits functions last-defined first). */
 #include "Game/CameraModeSetCamEdit.h"
 #include "Game/AngleConversion.h"
-#include "Game/CameraModeUser.h"
 #include "Game/PJSCameraMode.h"
 #include "Game/UnkObject_80051734.h"
 #include "Game/Geometry.h"
