@@ -28,12 +28,12 @@ EffectLocus::EffectLocus(UnkEffectElementData7 *definition, EffectLaunchInfo *in
     if ((m_flags & ELEMENT_ACTIVE) == 0) {
         return;
     }
-    if (definition->field_0x34 < 0) {
-        m_capacity = definition->capacity / (1 - definition->field_0x34) + 1;
-        m_interval = static_cast<float>(1 - definition->field_0x34);
+    if (definition->subdivision < 0) {
+        m_capacity = definition->frameCount / (1 - definition->subdivision) + 1;
+        m_interval = static_cast<float>(1 - definition->subdivision);
     } else {
-        m_capacity = definition->capacity * (definition->field_0x34 + 1) + 1;
-        m_interval = 1.0f / (definition->field_0x34 + 1);
+        m_capacity = definition->frameCount * (definition->subdivision + 1) + 1;
+        m_interval = 1.0f / (definition->subdivision + 1);
     }
     m_definitionFlags |= definition->emitterFlags;
     m_definitionFlags |= definition->flags;

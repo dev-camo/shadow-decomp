@@ -11,15 +11,15 @@ class EffectCommandExec;
 struct EffectCommandData;
 struct UnkEffectElementData10;
 struct EffectPool;
-/* Serialized shimmer deformation kind in UnkEffectShimmerData::type (names inferred from
+/* Serialized shimmer deformation kind in EffectShimmerParam::type (names inferred from
  * EffectShimmer and EffectShimmerRW3). */
 enum EffectShimmerType { EFFECT_SHIMMER_WAVE = 0, EFFECT_SHIMMER_RADIAL = 1 };
 
-/* Accessed payload prefix; original type name and complete extent are unknown. */
-struct UnkEffectShimmerData {
+/* Accessed payload prefix (type name inferred from EffectShimmer); complete extent is unknown. */
+struct EffectShimmerParam {
     /* 0x00 */ int type; /* an EffectShimmerType */
 };
-CHECK_SIZEOF(UnkEffectShimmerData, 0x4);
+CHECK_SIZEOF(EffectShimmerParam, 0x4);
 
 /* Class and base names are recorded in RTTI; method and member names are inferred. */
 class EffectShimmer : public EffectElement {
@@ -43,7 +43,7 @@ class EffectShimmer : public EffectElement {
     /* Radial wave cycle limit (EFFECT_SHIMMER_RADIAL only; 0 loops indefinitely). */
     /* 0x13C */ int m_repetitions;
     /* 0x140 */ int m_alpha;
-    /* 0x144 */ UnkEffectShimmerData *m_parameters;
+    /* 0x144 */ EffectShimmerParam *m_parameters;
     /* 0x148 */ const EffectCommandData *m_command;
     /* 0x14C */ EffectCommandExec *m_commandHead;
     /* 0x150 */ EffectCommandExec *m_commandTail;

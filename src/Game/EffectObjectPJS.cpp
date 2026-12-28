@@ -42,9 +42,8 @@ EffectObjectPJS::EffectObjectPJS(System::UnkEffectElementData4 *definition,
     SonicteamUSA::System::Effect::EffectLaunchInfoUSA *infoUSA =
         dynamic_cast<SonicteamUSA::System::Effect::EffectLaunchInfoUSA *>(info);
     /* Original preconditions: once infoUSA and infoUSA->m_resource are non-null, definition->model
-     * is dereferenced without a null check; when hasUvAnim is set, name must be a NUL-terminated
-     * resource name of at most 43 bytes so copying it and appending ".uva" fits in the 0x30-byte
-     * stack buffer. */
+     * is dereferenced without a null check; when hasUvAnim is set, model->name must be
+     * NUL-terminated so copying it and appending ".uva" fits in the 0x30-byte stack buffer. */
     if (infoUSA != 0 && infoUSA->m_resource != 0 && definition->model->hasUvAnim != 0) {
         char buf[0x30]; /* size inferred from the 0x28..0x5C stack frame */
         std::strcpy(buf, definition->model->name);
