@@ -2937,7 +2937,7 @@ Game/EnemyDispCommon.cpp:
 	.sbss       start:0x805F07C0 end:0x805F07D0
 	.sdata2     start:0x805F6838 end:0x805F6860
 
-Game/fn_801A1E48.cpp:
+Game/EnemyEffect.cpp:
 	.text       start:0x801A2204 end:0x801A235C
 
 Game/EnemyManager.cpp:

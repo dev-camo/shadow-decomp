@@ -5,6 +5,7 @@
 #include "Game/CharInfo.h"
 #include "Game/EffectElement.h"
 #include "Game/EnemyCharInfo.h"
+#include "Game/EnemyEffect.h"
 #include "Game/EnemyWeapon.h"
 #include "Game/Gadget.h"
 #include "Game/GadgetParamCursor.h"
@@ -509,7 +510,7 @@ void BkNinja::fn_801812C8() {
             raised *= *matrix;
             matrix = &raised;
         }
-        fn_801A1ED8(matrix, 0x1DA);
+        LaunchEnemyEffectAtMatrix(matrix, 0x1DA);
     }
     fn_8019AA40(this, 0x6067, true);
 }

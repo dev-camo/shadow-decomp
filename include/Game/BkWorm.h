@@ -62,7 +62,7 @@ CHECK_SIZEOF(UnkBkWormWeapon_804C97C0, 0xC);
 
 /* Original RTTI name. Method names are the slot placeholders of the classes that introduce them;
  * the declaration order of the overrides reached through secondary bases is the order of their
- * entries appended to the primary vtable. The non-virtual methods keep address placeholders. */
+ * entries appended to the primary vtable. */
 class BkWormBase : public EnemyWalkerCommon {
   public:
     BkWormBase();
@@ -96,11 +96,12 @@ class BkWormBase : public EnemyWalkerCommon {
      * g_zeroVector (behaviour inferred). */
     void fn_80192608(Matrix34 *frame, const boost::shared_ptr<Weapon::LockonTarget> &target,
                      Weapon::Kind::Id kind);
-    /* Move uses slot 0 at the point the worm faces. WaitAppear uses slot 1 at the worm's
-     * position. Both play effect 0x83. The method and field names are inferred. */
-    void StopBurrowEffect(int index);
+    /* Move uses slot 0 at its destination. WaitAppear uses slot 1 at the worm's position. Both play
+     * effect 0x83, called "wormhole" in COMMONEFFECT.EFD. The method and field names are
+     * inferred. */
+    void StopHoleEffect(int index);
     /* Requests a stop for any live effect in the slot before starting its replacement. */
-    void PlayBurrowEffect(const Vector3 *position, int index);
+    void PlayHoleEffect(const Vector3 &position, int index);
 
     /* IntervalSec in the BK_WORM table gives the initial delay in WaitAppear. The PS2
      * getter is at 0x3DD4F0 in SLUS-21261. The GameCube copy follows WaitAppear::Enter (USA
@@ -116,10 +117,10 @@ class BkWormBase : public EnemyWalkerCommon {
     static const char *s_name;
 
     /* 0x270 */ UnkBkWormSetData_801931A8 m_setData;
-    /* Effect 0x6D on frame 0xBBF: slot 0x10 starts it when the enemy's status slot 0x40 returns
-     * false and the previous one has expired, and requests its stop when that slot returns true. */
-    /* 0x298 */ boost::weak_ptr<Effect::System::EffectElement> m_nodeEffect;
-    /* 0x2A0 */ boost::weak_ptr<Effect::System::EffectElement> m_burrowEffects[2];
+    /* "Worm_Breath" (0x6D) follows frame 0xBBF. Display slot 0x10 requests a stop when status slot
+     * 0x40 returns a nonzero byte. Otherwise it starts the effect if none is live. */
+    /* 0x298 */ boost::weak_ptr<Effect::System::EffectElement> m_breathEffect;
+    /* 0x2A0 */ boost::weak_ptr<Effect::System::EffectElement> m_holeEffects[2];
     /* Starts at a random 8-12. In updates that do not pass sound 0x602A, slot 0x10 subtracts dt
      * when IsInBoundary accepts the vector of the control component's slot 0x10; when the result
      * is below 0 it is reset to a random 8-12 and sound 0x6029 goes to fn_8019A954. */

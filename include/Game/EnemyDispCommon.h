@@ -4,17 +4,10 @@
 #include "Game/EnemyDispFunc.h"
 #include "Game/EnemyReferer.h"
 #include "boost/shared_ptr.hpp"
-#include "boost/weak_ptr.hpp"
 #include "layout_check.h"
 
 class GiHPGaugeEnemy;
 class GiMissionTarget;
-
-namespace Effect {
-namespace System {
-class EffectElement;
-} // namespace System
-} // namespace Effect
 
 /* Original RTTI name. Its vtable replaces all 21 EnemyDispFunc slots, then adds one slot whose
  * parameter list is not recovered (0x5C), the virtual destructor (0x60) and a pure slot (0x64,
@@ -97,24 +90,5 @@ CHECK_OFFSETOF(EnemyDispCommon, field_0x24, 0x24);
 CHECK_OFFSETOF(EnemyDispCommon, field_0x2C, 0x2C);
 CHECK_OFFSETOF(EnemyDispCommon, field_0x3C, 0x3C);
 CHECK_SIZEOF(EnemyDispCommon, 0x44);
-
-/* Effect launchers defined in Game/fn_801A1E48.cpp, after EnemyDispCommon's file (behaviour
- * inferred from their bodies): each creates one of the common effects with the time scale
- * g_gameState.frameTime.character.scale and returns it. fn_801A1E48 forwards a matrix and id to
- * LaunchEffectFollowingMatrix, fn_801A1ED8 to LaunchEffectAtMatrix, and fn_801A1F54 a position, a
- * direction and id to LaunchEffectAtDirection. The pointer spellings are inferred. */
-extern "C" {
-boost::weak_ptr<Effect::System::EffectElement> fn_801A1E48(const Matrix34 *matrix, int id);
-boost::weak_ptr<Effect::System::EffectElement> fn_801A1ED8(const Matrix34 *matrix, int id);
-/* The effect follows position and vector, which is its rotation (LaunchEffectFollowingTransform).
- * BkWingLargeAirCutter passes its position and its angles. */
-boost::weak_ptr<Effect::System::EffectElement> fn_801A1E8C(const Vector3 *position,
-                                                           const Vector3 *vector, int id);
-boost::weak_ptr<Effect::System::EffectElement> fn_801A1F54(const Vector3 *position,
-                                                           const Vector3 *vector, int id);
-/* Passes position, g_zeroVector and id to fn_801A1F54 (behaviour from its body; pointer spelling
- * inferred). */
-boost::weak_ptr<Effect::System::EffectElement> fn_801A1F1C(const Vector3 *position, int id);
-}
 
 #endif

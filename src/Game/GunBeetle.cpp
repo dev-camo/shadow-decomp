@@ -3,6 +3,7 @@
  * last-defined first). */
 #include "Game/GunBeetle.h"
 #include "Game/EnemyRender.h"
+#include "Game/EnemyEffect.h"
 #include "Game/EnemyWeapon.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/Gadget.h"
@@ -266,7 +267,7 @@ void GunBeetleBase::fn_8019B3A8(float dt) {
             m_sparkTimer = m_setData.sparkDischarge;
             m_enemy->m_status->SetAttackStrength(ATTACK_LEVEL_4);
             Matrix34 *frame = fn_8019448C(1000);
-            m_effect = fn_801A1E48(frame, 0x7E);
+            m_effect = LaunchEnemyEffectFollowingMatrix(frame, 0x7E);
             if (boost::shared_ptr<Effect::System::EffectElement> effect = m_effect.lock()) {
                 effect->ClearFlags(Effect::System::ELEMENT_PAUSED);
             }

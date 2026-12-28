@@ -17,6 +17,7 @@
 #include "Game/fn_801A4430.h"
 #include "Game/fn_801A35AC.h"
 #include "Game/EnemyRender.h"
+#include "Game/EnemyEffect.h"
 #include "Game/SharedConstants.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/fn_80169BB0.h"
@@ -266,7 +267,7 @@ void GunRobot::fn_8019B3A8(float dt) {
             m_effect.lock()->RequestStop();
         }
     } else if (m_effect.expired()) {
-        m_effect = fn_801A1E8C(&GetPosition(), &g_zeroVector, 0x88);
+        m_effect = LaunchEnemyEffectFollowingTransform(&GetPosition(), &g_zeroVector, 0x88);
         fn_8019AA40(this, 0x601E, true);
     }
     field_0x2E5 = false;

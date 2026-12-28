@@ -9,7 +9,7 @@
 #include "Game/CharInfo.h"
 #include "Game/EffectElement.h"
 #include "Game/EffectManagerPJS.h"
-#include "Game/EnemyDispCommon.h"
+#include "Game/EnemyEffect.h"
 #include "Game/MotionBinding.h"
 #include "Game/MotionUtility.h"
 #include "Game/ClumpUtility.h"
@@ -163,7 +163,7 @@ void BlackDoomCtrlUnit_AttackCallback::OnDamage(AttackCallbackParam &param) {
 
     m_blackDoomParam->AddCtrlUnit(new BossCtrlUnit_DamageEff(m_blackDoomParam));
     Vector3 effectVector(g_zeroVector);
-    fn_801A1F54(&param.m_point, &effectVector, 0x69);
+    LaunchEnemyEffectAtDirection(param.m_point, &effectVector, 0x69);
 
     float previousHealth = m_blackDoomParam->m_hp;
     m_blackDoomParam->m_hp = previousHealth - param.m_damage;

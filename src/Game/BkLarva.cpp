@@ -20,7 +20,7 @@
 #include "Game/CharaColliAttack.h"
 #include "Game/EffectLauncher.h"
 #include "Game/EnemyCharInfo.h"
-#include "Game/EnemyDispCommon.h"
+#include "Game/EnemyEffect.h"
 #include "Game/EnemyDispFunc.h"
 #include "Game/EnemyGroup.h"
 #include "Game/EnemyParamCommon.h"
@@ -313,7 +313,7 @@ void BkLarva::Update(float dt) {
                 Matrix34 matrix = ToMatrix34(modelling);
                 AudioManager::Instance()->Play(0x6009, &m_charInfo->m_position, 0,
                                                SE_OPTION_POSITION);
-                fn_801A1ED8(&matrix, 0x78);
+                LaunchEnemyEffectAtMatrix(&matrix, 0x78);
             }
             Finish();
             return;
@@ -459,7 +459,7 @@ void BkLarva::OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &pa
     } else {
         AudioManager::Instance()->Play(0x6005, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
     }
-    fn_801A1F54(&param.m_point, &param.m_normal, 0x6C);
+    LaunchEnemyEffectAtDirection(param.m_point, &param.m_normal, 0x6C);
     unsigned int flags = EnemyManager::COUNT_DEAD;
     boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> attack =
         param.m_attacker.lock();
