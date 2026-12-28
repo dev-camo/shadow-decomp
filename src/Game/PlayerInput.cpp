@@ -1,7 +1,7 @@
 /* Player::PlayerInput: the sticks and buttons of a user's pad (class and file name inferred). */
 #include "Game/PlayerInput.h"
 #include "Game/MinMax.h"
-#include "Game/UnkObject_80051734.h"
+#include "Game/GamePeripheral.h"
 #include "Game/PadManager.h"
 
 using Sonicteam::System::Peripheral::PadEntry;
@@ -30,7 +30,7 @@ PlayerInput::PlayerInput()
 PlayerInput::~PlayerInput() {}
 
 void PlayerInput::SetUser(int index) {
-    const UnkObject_80051734 *mapping = UnkObjectSingleton_80051734::Instance();
+    const GamePeripheral *mapping = GamePeripheralSingleton::Instance();
     m_padIndex = mapping->m_userPads[index];
 
     if (m_padIndex < 2) {

@@ -7,7 +7,7 @@
 #include "Game/PJSCameraMode.h"
 #include "Game/PlayerManage.h"
 #include "Game/CameraManager.h"
-#include "Game/UnkObject_80051734.h"
+#include "Game/GamePeripheral.h"
 #include "Game/Geometry.h"
 #include "Game/PlayerManager.h"
 #include "boost/shared_ptr.hpp"
@@ -49,8 +49,8 @@ void CameraModeTestPlayerNoRot::OnUpdate(CameraRequest *, float) {
 
         eye = target + field_0xAC;
 
-        float turnY = UnkObjectSingleton_80051734::Instance()->GetSubstickX(0);
-        float turnX = UnkObjectSingleton_80051734::Instance()->GetSubstickY(0);
+        float turnY = GamePeripheralSingleton::Instance()->GetSubstickX(0);
+        float turnX = GamePeripheralSingleton::Instance()->GetSubstickY(0);
         Matrix34 matrix(g_identityMatrix);
         Vector3 offset(eye - target);
         Angle3 angles;

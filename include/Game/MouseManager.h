@@ -68,7 +68,7 @@ CHECK_OFFSETOF(MouseManager, m_managers, 0x38);
 } // namespace Sonicteam
 
 /* Returns the one MouseManager, which CreateStatic::Create (Game/Singleton.h) constructs at the
- * first call (name inferred). Its one caller, UnkObject_80051734::Initialize, calls the out-of-line
+ * first call (name inferred). Its one caller, GamePeripheral::Initialize, calls the out-of-line
  * copy (USA (GUPE8P) 0x8034A1D4) at 0x8034A01C and 0x8034A04C. Defined inline: the place of its
  * static pointer shows it (see Game/CameraModeMtnViewer.cpp), and the PS2 release (SLUS-21261)
  * expands both calls (0x65C1A4, 0x65C1E4). The name of the pointer is inferred. */

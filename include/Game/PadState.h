@@ -35,8 +35,8 @@ CHECK_SIZEOF(PadStick, 0xC);
 CHECK_OFFSETOF(PadStick, raw, 0x8);
 
 /* The buttons and sticks of a pad (names and namespace inferred). PadManager::Update fills one in
- * each PadEntry, and UnkObject_80051734 (Game/UnkObject_80051734.h) keeps six for the game, which
- * adds the bits of the stick. */
+ * each PadEntry, and GamePeripheral (Game/GamePeripheral.h) keeps six for the game, which adds the
+ * bits of the stick. */
 struct PadState {
     /* The bits of the four button words (names inferred). All releases have the buttons of their
      * pads in one order: the GameCube ones take it from s_buttons in Game/ManagerImpGc.cpp, the PS2
@@ -65,7 +65,7 @@ struct PadState {
         BUTTON_R2 = 0x8000,
         BUTTON_L3 = 0x10000,
         BUTTON_R3 = 0x20000,
-        /* The first stick, pushed more than half way (UnkObject_80051734::Update) */
+        /* The first stick, pushed more than half way (GamePeripheral::Update) */
         STICK_UP = 0x40000,
         STICK_DOWN = 0x80000,
         STICK_LEFT = 0x100000,
@@ -74,7 +74,7 @@ struct PadState {
         BUTTON_DIRECTIONS = BUTTON_UP | BUTTON_DOWN | BUTTON_LEFT | BUTTON_RIGHT,
         STICK_DIRECTIONS = STICK_UP | STICK_DOWN | STICK_LEFT | STICK_RIGHT,
 
-        /* A direction of either, for UnkObject_80051734's IsHeld and IsPressed */
+        /* A direction of either, for GamePeripheral's IsHeld and IsPressed */
         DIRECTION_UP = BUTTON_UP | STICK_UP,
         DIRECTION_DOWN = BUTTON_DOWN | STICK_DOWN,
         DIRECTION_LEFT = BUTTON_LEFT | STICK_LEFT,
@@ -82,13 +82,13 @@ struct PadState {
     };
 
     /* USA (GUPE8P) 0x8040DD24: clears the words and halfwords and stores 0.0f in the four floats,
-     * in member order. UnkObject_80051734's constructor passes it to __construct_array, so it is
-     * the default constructor. */
+     * in member order. GamePeripheral's constructor passes it to __construct_array, so it is the
+     * default constructor. */
     PadState();
     /* Resets the state as its constructor does, storing each group in reverse order (name and
      * behaviour inferred; confirmed member function in the North American Xbox release at
      * 0x310C50). PadManager::Update calls it for every sample status other than 0, 2, and 3, and
-     * UnkObject_80051734::Update calls it on the merged state when either selector is 2 or more. */
+     * GamePeripheral::Update calls it on the merged state when either selector is 2 or more. */
     void Reset();
 
     /* The buttons that are down, the others, and those that went down and up in the last update. */

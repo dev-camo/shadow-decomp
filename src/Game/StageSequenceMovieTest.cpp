@@ -7,7 +7,7 @@
 #include "Game/AllocateMemory.h"
 #include "Game/FileManager.h"
 #include "Game/Render.h"
-#include "Game/UnkObject_80051734.h"
+#include "Game/GamePeripheral.h"
 #include "Game/UnkString_8004F888.h"
 #include "boost/bind.hpp"
 #include "boost/shared_ptr.hpp"
@@ -66,17 +66,17 @@ bool phaseImpl::Update() {
 
     switch (m_state) {
     case STATE_MENU:
-        if (UnkObjectSingleton_80051734::Instance()->IsPressed(0, PadState::BUTTON_UP)) {
+        if (GamePeripheralSingleton::Instance()->IsPressed(0, PadState::BUTTON_UP)) {
             m_selectedIndex--;
             if (m_selectedIndex < 0) {
                 m_selectedIndex = 0;
             }
-        } else if (UnkObjectSingleton_80051734::Instance()->IsPressed(0, PadState::BUTTON_DOWN)) {
+        } else if (GamePeripheralSingleton::Instance()->IsPressed(0, PadState::BUTTON_DOWN)) {
             m_selectedIndex++;
             if (m_selectedIndex >= m_movieCount) {
                 m_selectedIndex = m_movieCount - 1;
             }
-        } else if (UnkObjectSingleton_80051734::Instance()->IsPressed(0, PadState::BUTTON_START)) {
+        } else if (GamePeripheralSingleton::Instance()->IsPressed(0, PadState::BUTTON_START)) {
             m_stage = boost::shared_ptr<StageBase::Base>(
                 new StageMovie(m_movieNames[m_selectedIndex].c_str()));
             m_state = STATE_PLAYING;

@@ -8,7 +8,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/PJSCameraMode.h"
 #include "Game/CameraManager.h"
-#include "Game/UnkObject_80051734.h"
+#include "Game/GamePeripheral.h"
 #include "Game/Geometry.h"
 #include "Game/PlayerManager.h"
 #include "boost/shared_ptr.hpp"
@@ -39,8 +39,8 @@ void CameraModeTestPlayer::OnUpdate(CameraRequest *, float) {
     if (character) {
         Vector3 eye(m_view.m_eye);
         Vector3 target(character->m_position);
-        float turnY = UnkObjectSingleton_80051734::Instance()->GetSubstickX(0);
-        float turnX = UnkObjectSingleton_80051734::Instance()->GetSubstickY(0);
+        float turnY = GamePeripheralSingleton::Instance()->GetSubstickX(0);
+        float turnX = GamePeripheralSingleton::Instance()->GetSubstickY(0);
         Vector3 offset(eye - target);
         Angle3 angles;
 

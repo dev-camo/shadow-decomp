@@ -14,7 +14,7 @@
 #include "Game/Fade.h"
 #include "Game/SaveMessageManager.h"
 #include "Game/MenuSettings.h"
-#include "Game/UnkObject_80051734.h"
+#include "Game/GamePeripheral.h"
 #include "Game/UnkObject_800BB74C.h"
 #include "Game/UnkObject_801E59B8.h"
 #include "Game/CsdProjectCache.h"
@@ -472,8 +472,7 @@ void Phase::phaseImpl::UpdateHardMode() {
             m_nextState = STATE_START_HARD;
             m_restart = false;
             m_step = STEP_2;
-            Singleton<UnkObject_80051734, CreateStatic<UnkObject_80051734> >::Instance()
-                ->SetUserPad(GetLastDecidePad());
+            GamePeripheralSingleton::Instance()->SetUserPad(GetLastDecidePad());
         } else if (IsMenuButtonPressed(MENU_BUTTON_CANCEL, 4)) {
             m_tours.GetTour(s_sceneNames[SCENE_MENU])->fn_8003DA58("HardClose", 1);
             m_nextState = STATE_ONE_PLAYER;
@@ -636,14 +635,12 @@ void Phase::phaseImpl::RefreshHardModeNodes() {
     }
 }
 
-/* Returns whether both pad entries of m_entries of UnkObject_80051734 are set and their
- * status is not 1 (name inferred). */
+/* Returns whether both pad entries of m_entries of GamePeripheral are set and their status is not 1
+ * (name inferred). */
 bool Phase::phaseImpl::HasTwoPads() {
     unsigned int count = 0;
     for (unsigned int i = 0; i < 2; i++) {
-        PadEntry *entry =
-            Singleton<UnkObject_80051734, CreateStatic<UnkObject_80051734> >::Instance()
-                ->m_entries[i];
+        PadEntry *entry = GamePeripheralSingleton::Instance()->m_entries[i];
         if (entry != NULL && entry->status != 1) {
             count++;
         }

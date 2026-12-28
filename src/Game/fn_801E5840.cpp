@@ -70,7 +70,7 @@
 #include "Game/TCsdSystem.h"
 #include "Game/TOneFileAsyncManager.h"
 #include "Game/UnkObject_8001C5C8.h"
-#include "Game/UnkObject_80051734.h"
+#include "Game/GamePeripheral.h"
 #include "Game/StageInfoTable.h"
 #include "Game/UnkObject_800BB74C.h"
 #include "Game/UnkObject_800C18AC.h"
@@ -185,7 +185,7 @@ extern "C" void CreateSingletons(void) {
     UnkRegistry_801DE414Singleton::Instance();
     Singleton<UnkFileIndex_801E2878, CreateStatic<UnkFileIndex_801E2878> >::Instance();
     TGameDefaultParam::Instance();
-    UnkObjectSingleton_80051734::Instance();
+    GamePeripheralSingleton::Instance();
     Singleton<UnkObject_801E29CC, CreateStatic<UnkObject_801E29CC> >::Instance();
     MessageManager::Instance();
     Singleton<UnkBuildDate_801E4700, CreateStatic<UnkBuildDate_801E4700> >::Instance();

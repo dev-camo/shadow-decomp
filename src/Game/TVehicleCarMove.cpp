@@ -32,7 +32,7 @@
 #include "Game/GameState.h"
 #include "Game/StageActionManager.h"
 #include "Game/TBlockManage.h"
-#include "Game/UnkObject_80051734.h"
+#include "Game/GamePeripheral.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/CharaColliManager.h"
@@ -255,7 +255,7 @@ void TVehicleCarMove::fn_801BEE58(int state, int arg) {
         field_0x268.reset();
         break;
     case 2: {
-        UnkObject_80051734 *object = UnkObjectSingleton_80051734::Instance();
+        GamePeripheral *object = GamePeripheralSingleton::Instance();
         field_0x260 = object->m_userPads[arg];
         field_0x268 = boost::shared_ptr<TVehicleCamera>(new TVehicleCamera(
             &field_0x2A8.field_0x0, &m_bodies[0].m_rotation, s_params[m_index].field_0x88));
@@ -670,11 +670,11 @@ void TVehicleCarMove::fn_801BDA84() {
 void TVehicleCarMove::fn_801BD800(float dt) {
     UnkCarMoveBody_801BF70C *body = &m_bodies[0];
 
-    float stickX = UnkObjectSingleton_80051734::Instance()->GetStickX(field_0x260);
+    float stickX = GamePeripheralSingleton::Instance()->GetStickX(field_0x260);
     body->field_0x54.field_0x0 =
         InterDivPosF(stickX, body->field_0x54.field_0x0, lbl_805E859C, 1.0f);
 
-    if (UnkObjectSingleton_80051734::Instance()->IsHeld(field_0x260, PadState::BUTTON_A)) {
+    if (GamePeripheralSingleton::Instance()->IsHeld(field_0x260, PadState::BUTTON_A)) {
         body->field_0x54.field_0x6 = 1;
         body->field_0x54.field_0xC =
             InterDivPosF(1.0f, body->field_0x54.field_0xC, lbl_805E85A0, 1.0f);
@@ -684,7 +684,7 @@ void TVehicleCarMove::fn_801BD800(float dt) {
             InterDivPosF(0.0f, body->field_0x54.field_0xC, lbl_805E85A4, 1.0f);
     }
 
-    if (UnkObjectSingleton_80051734::Instance()->IsPressed(field_0x260, PadState::BUTTON_A)) {
+    if (GamePeripheralSingleton::Instance()->IsPressed(field_0x260, PadState::BUTTON_A)) {
         body->field_0x54.field_0x4 = 1;
         if (field_0x2A8.field_0xD != 0) {
             field_0x2A8.field_0xD = 0;
@@ -693,7 +693,7 @@ void TVehicleCarMove::fn_801BD800(float dt) {
         body->field_0x54.field_0x4 = 0;
     }
 
-    if (UnkObjectSingleton_80051734::Instance()->IsHeld(field_0x260, PadState::BUTTON_X)) {
+    if (GamePeripheralSingleton::Instance()->IsHeld(field_0x260, PadState::BUTTON_X)) {
         body->field_0x54.field_0x8 = 1;
         body->field_0x54.field_0x14 =
             InterDivPosF(1.0f, body->field_0x54.field_0x14, lbl_805E85A8, 1.0f);
@@ -703,7 +703,7 @@ void TVehicleCarMove::fn_801BD800(float dt) {
             InterDivPosF(0.0f, body->field_0x54.field_0x14, lbl_805E85AC, 1.0f);
     }
 
-    if (UnkObjectSingleton_80051734::Instance()->GetStickY(field_0x260) > 0.45f) {
+    if (GamePeripheralSingleton::Instance()->GetStickY(field_0x260) > 0.45f) {
         body->field_0x54.field_0x7 = 1;
         body->field_0x54.field_0x10 =
             InterDivPosF(1.0f, body->field_0x54.field_0x10, lbl_805E85B0, 1.0f);
@@ -716,7 +716,7 @@ void TVehicleCarMove::fn_801BD800(float dt) {
             InterDivPosF(0.0f, body->field_0x54.field_0x10, lbl_805E85B4, 1.0f);
     }
 
-    if (UnkObjectSingleton_80051734::Instance()->IsPressed(field_0x260, PadState::BUTTON_X) &&
+    if (GamePeripheralSingleton::Instance()->IsPressed(field_0x260, PadState::BUTTON_X) &&
         std::fabs(body->field_0x34) < lbl_805E858C) {
         body->field_0x54.field_0x5 = 1;
     } else {
@@ -787,8 +787,7 @@ void TVehicleCarMove::fn_801BD55C(float dt) {
         RaiseTilt(dt);
         if (body->field_0x34 >= param->field_0x64) {
             if (body->field_0x54.field_0x6 != 0) {
-                if (std::fabs(UnkObjectSingleton_80051734::Instance()->GetStickX(field_0x260)) >
-                    0.4f) {
+                if (std::fabs(GamePeripheralSingleton::Instance()->GetStickX(field_0x260)) > 0.4f) {
                     body->field_0x6C.field_0x0 += dt;
                 } else {
                     body->field_0x6C.field_0x0 = 0.0f;

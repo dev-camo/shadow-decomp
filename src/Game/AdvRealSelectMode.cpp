@@ -18,7 +18,7 @@
 #include "Game/GameState.h"
 #include "Game/StageInfoTable.h"
 #include "Game/UnkObject_801E59B8.h"
-#include "Game/UnkObject_80051734.h"
+#include "Game/GamePeripheral.h"
 #include "Game/AudioManager.h"
 #include "Game/TPjsSceneTour.h"
 #include "Game/Fade.h"
@@ -358,8 +358,7 @@ void Phase::phaseImpl::UpdateSelect() {
                 AudioManager::Instance()->Play(0xE003, 0, NULL);
                 StartSelectedStage();
                 ChangeState(STATE_START_STAGE, true);
-                Singleton<UnkObject_80051734, CreateStatic<UnkObject_80051734> >::Instance()
-                    ->SetUserPad(GetLastDecidePad());
+                GamePeripheralSingleton::Instance()->SetUserPad(GetLastDecidePad());
             } else if (IsMenuButtonPressed(MENU_BUTTON_CANCEL, 4)) {
                 m_step = STEP_3;
                 m_tours.GetTour(s_tourNames[TOUR_SELECT_MODE])->fn_8003DA58("SelectClose", 1);

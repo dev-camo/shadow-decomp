@@ -11,7 +11,7 @@
 #include "Game/StageActionManager.h"
 #include "Game/SaveMessageManager.h"
 #include "Game/StageStatus.h"
-#include "Game/UnkObject_80051734.h"
+#include "Game/GamePeripheral.h"
 #include "Game/StageInfoTable.h"
 #include "Game/UnkObject_800BB74C.h"
 #include "Game/AudioManager.h"
@@ -140,9 +140,9 @@ void TPauseManager::Update(float dt) {
     case PAUSE_STATE_MENU_PAD_1:
     case PAUSE_STATE_MENU_PAD_2:
         if (state != PAUSE_STATE_MENU_PAD_1) {
-            field_0x50 = UnkObjectSingleton_80051734::Instance()->m_userPads[1];
+            field_0x50 = GamePeripheralSingleton::Instance()->m_userPads[1];
         } else {
-            field_0x50 = UnkObjectSingleton_80051734::Instance()->m_userPads[0];
+            field_0x50 = GamePeripheralSingleton::Instance()->m_userPads[0];
         }
         switch (fn_801E3404()) {
         case 1:
@@ -176,7 +176,7 @@ void TPauseManager::Update(float dt) {
             m_status.state = PAUSE_STATE_READY;
             break;
         case 2: {
-            UnkObject_80051734 *object = UnkObjectSingleton_80051734::Instance();
+            GamePeripheral *object = GamePeripheralSingleton::Instance();
             if (field_0x50 == object->m_userPads[1]) {
                 m_status.state = PAUSE_STATE_MENU_PAD_2;
             } else {
@@ -194,7 +194,7 @@ void TPauseManager::Update(float dt) {
             m_status.state = PAUSE_STATE_READY;
             break;
         case 2: {
-            UnkObject_80051734 *object = UnkObjectSingleton_80051734::Instance();
+            GamePeripheral *object = GamePeripheralSingleton::Instance();
             if (field_0x50 == object->m_userPads[1]) {
                 m_status.state = PAUSE_STATE_MENU_PAD_2;
             } else {
@@ -225,7 +225,7 @@ void TPauseManager::fn_801E3B40(u32 pad) {
     if (StageActionManager::Instance()->m_actionId == StageAction::Play &&
         StageActionManager::Instance()->m_entry == StageAction::None &&
         GetFadeState() == FadeManager::STATE_CLEAR && m_status.state != PAUSE_STATE_DISABLED) {
-        field_0x54 = UnkObjectSingleton_80051734::Instance()->m_userPads[1] == pad ? 1 : 0;
+        field_0x54 = GamePeripheralSingleton::Instance()->m_userPads[1] == pad ? 1 : 0;
     }
 }
 
@@ -245,16 +245,16 @@ int TPauseManager::fn_801E3A28() {
 
     /* Both m_userPads words must be 0 to 5: they index m_states unchecked at 0x801E3AB4 and
      * 0x801E3B00 (USA). */
-    u32 pad = UnkObjectSingleton_80051734::Instance()->m_userPads[0];
+    u32 pad = GamePeripheralSingleton::Instance()->m_userPads[0];
     if (field_0x4D) {
-        if (UnkObjectSingleton_80051734::Instance()->IsPressed(pad, PadState::BUTTON_START)) {
+        if (GamePeripheralSingleton::Instance()->IsPressed(pad, PadState::BUTTON_START)) {
             return 0;
         }
     }
     if (g_gameState.currentStage.isTwoPlayer) {
-        pad = UnkObjectSingleton_80051734::Instance()->m_userPads[1];
+        pad = GamePeripheralSingleton::Instance()->m_userPads[1];
         if (field_0x4D) {
-            if (UnkObjectSingleton_80051734::Instance()->IsPressed(pad, PadState::BUTTON_START)) {
+            if (GamePeripheralSingleton::Instance()->IsPressed(pad, PadState::BUTTON_START)) {
                 return 1;
             }
         }
@@ -277,17 +277,17 @@ int TPauseManager::fn_801E3404() {
      * word 0 + 1 (lowered to 2 only when above it) index the record's missions unchecked at
      * 0x801E36BC and 0x801E378C (USA). This record and those of the later FindRecord calls are used
      * without a null test (first at 0x801E36BC, 0x801E378C, 0x801E3944, 0x801E3814, 0x801E382C and
-     * 0x801E38D4). UnkObject_80051734::m_userPads must be 0 to 5: it indexes m_states unchecked
-     * (first at 0x801E3490). */
+     * 0x801E38D4). GamePeripheral::m_userPads must be 0 to 5: it indexes m_states unchecked (first
+     * at 0x801E3490). */
     const StageInfo *record = StageInfoTable::Instance()->FindRecord(-1);
     u32 pad;
     if (m_status.state != PAUSE_STATE_MENU_PAD_1) {
-        pad = UnkObjectSingleton_80051734::Instance()->m_userPads[1];
+        pad = GamePeripheralSingleton::Instance()->m_userPads[1];
     } else {
-        pad = UnkObjectSingleton_80051734::Instance()->m_userPads[0];
+        pad = GamePeripheralSingleton::Instance()->m_userPads[0];
     }
 
-    if (UnkObjectSingleton_80051734::Instance()->IsPressed(pad, PadState::DIRECTION_DOWN)) {
+    if (GamePeripheralSingleton::Instance()->IsPressed(pad, PadState::DIRECTION_DOWN)) {
         m_status.selections.field_0x0[1]++;
         if (field_0x3D == 0 && m_status.selections.field_0x0[1] == 1) {
             m_status.selections.field_0x0[1] = 2;
@@ -297,7 +297,7 @@ int TPauseManager::fn_801E3404() {
         } else {
             AudioManager::Instance()->Play(0xE002, 0, 0);
         }
-    } else if (UnkObjectSingleton_80051734::Instance()->IsPressed(pad, PadState::DIRECTION_UP)) {
+    } else if (GamePeripheralSingleton::Instance()->IsPressed(pad, PadState::DIRECTION_UP)) {
         m_status.selections.field_0x0[1]--;
         if (field_0x3D == 0 && m_status.selections.field_0x0[1] == 1) {
             m_status.selections.field_0x0[1] = 0;
@@ -307,7 +307,7 @@ int TPauseManager::fn_801E3404() {
         } else {
             AudioManager::Instance()->Play(0xE002, 0, 0);
         }
-    } else if (UnkObjectSingleton_80051734::Instance()->IsPressed(pad, PadState::DIRECTION_LEFT)) {
+    } else if (GamePeripheralSingleton::Instance()->IsPressed(pad, PadState::DIRECTION_LEFT)) {
         int selection = m_status.selections.field_0x0[0];
         int next = selection - 1;
         if (next < 0) {
@@ -327,7 +327,7 @@ int TPauseManager::fn_801E3404() {
             m_status.selections.field_0x0[1] = 0;
             fn_801E32C4();
         }
-    } else if (UnkObjectSingleton_80051734::Instance()->IsPressed(pad, PadState::DIRECTION_RIGHT)) {
+    } else if (GamePeripheralSingleton::Instance()->IsPressed(pad, PadState::DIRECTION_RIGHT)) {
         int selection = m_status.selections.field_0x0[0];
         int next = selection + 1;
         if (next >= 3) {
@@ -353,7 +353,7 @@ int TPauseManager::fn_801E3404() {
         !g_gameState.currentStage.isBoss && !g_gameState.sequence.isHardMode &&
         (StageInfoTable::Instance()->FindRecord(-1)->flags & StageInfo::FLAG_LAST_STORY) == 0 &&
         (StageInfoTable::Instance()->FindRecord(-1)->flags & StageInfo::FLAG_TWO_PLAYER) == 0 &&
-        UnkObjectSingleton_80051734::Instance()->IsPressed(pad, PadState::BUTTON_Y)) {
+        GamePeripheralSingleton::Instance()->IsPressed(pad, PadState::BUTTON_Y)) {
         if (g_gameState.buildSettings.rom >= ROM_ALPHA ||
             g_gameState.buildSettings.rom < ROM_E3_MEDIA) {
             return 2;
@@ -427,9 +427,9 @@ void TPauseManager::fn_801E32C4() {
 
 bool TPauseManager::fn_801E3260() {
     /* m_userPads[0] must be 0 to 5: it indexes m_states unchecked at 0x801E3294 (USA). */
-    u32 pad = UnkObjectSingleton_80051734::Instance()->m_userPads[0];
+    u32 pad = GamePeripheralSingleton::Instance()->m_userPads[0];
     if (field_0x4D) {
-        if (UnkObjectSingleton_80051734::Instance()->IsPressed(pad, PadState::BUTTON_Y)) {
+        if (GamePeripheralSingleton::Instance()->IsPressed(pad, PadState::BUTTON_Y)) {
             return true;
         }
     }

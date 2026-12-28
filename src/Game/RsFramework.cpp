@@ -20,7 +20,7 @@
 #endif
 #include "Game/RsFramework.h"
 #include "Game/Singleton.h"
-#include "Game/UnkObject_80051734.h"
+#include "Game/GamePeripheral.h"
 #ifdef VERSION_GUPP8P
 #include "Game/PalSel.h"
 #else
@@ -235,7 +235,7 @@ RwBool RsRwInitialize(void *displayID) {
         return FALSE;
     }
     PADInit();
-    UnkObjectSingleton_80051734::Instance()->Initialize();
+    GamePeripheralSingleton::Instance()->Initialize();
 #ifdef VERSION_GUPP8P
     if (VIGetTvFormat() == VI_PAL) {
         PalSelParams palParams;

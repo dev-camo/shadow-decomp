@@ -1,6 +1,6 @@
 #include "Game/Vibration.h"
 #include "Game/GameState.h"
-#include "Game/UnkObject_80051734.h"
+#include "Game/GamePeripheral.h"
 #include "Game/StageInfoTable.h"
 #include "Game/TaskManager.h"
 
@@ -49,7 +49,7 @@ void Manager::Start() {
         m_activeCount = 1;
     }
     for (int i = 0; i < m_activeCount; i++) {
-        GetUnit(UnkObjectSingleton_80051734::Instance()->m_userPads[i])->SetCharacter(i);
+        GetUnit(GamePeripheralSingleton::Instance()->m_userPads[i])->SetCharacter(i);
     }
     m_state = STATE_RUNNING;
 }
@@ -77,7 +77,7 @@ void Manager::Update(float dt) {
 
 int Manager::GetUnitIndex(int pad) {
     if (m_state == STATE_RUNNING) {
-        UnkObject_80051734 *peripheral = UnkObjectSingleton_80051734::Instance();
+        GamePeripheral *peripheral = GamePeripheralSingleton::Instance();
         return peripheral->m_userPads[pad];
     }
     return pad;

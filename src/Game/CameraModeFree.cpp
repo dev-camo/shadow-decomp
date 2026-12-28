@@ -9,7 +9,7 @@
 #include "Game/PlayerCommands.h"
 #include "Game/PlayerManage.h"
 #include "Game/CameraManager.h"
-#include "Game/UnkObject_80051734.h"
+#include "Game/GamePeripheral.h"
 #include "Game/Geometry.h"
 #include "Game/PlayerManager.h"
 #include "boost/shared_ptr.hpp"
@@ -40,12 +40,12 @@ CameraModeFree::~CameraModeFree() {}
  * (measured). cosine and sine are declared before the test: declared inside its block, cosine and
  * the angle get each other's registers (measured). */
 void CameraModeFree::OnUpdate(CameraRequest *, float) {
-    float moveX = UnkObjectSingleton_80051734::Instance()->GetStickX(0);
-    float moveZ = UnkObjectSingleton_80051734::Instance()->GetStickY(0);
-    float turnY = UnkObjectSingleton_80051734::Instance()->GetSubstickX(0);
-    float turnX = UnkObjectSingleton_80051734::Instance()->GetSubstickY(0);
+    float moveX = GamePeripheralSingleton::Instance()->GetStickX(0);
+    float moveZ = GamePeripheralSingleton::Instance()->GetStickY(0);
+    float turnY = GamePeripheralSingleton::Instance()->GetSubstickX(0);
+    float turnX = GamePeripheralSingleton::Instance()->GetSubstickY(0);
 
-    if (UnkObjectSingleton_80051734::Instance()->IsPressed(0, PadState::BUTTON_X)) {
+    if (GamePeripheralSingleton::Instance()->IsPressed(0, PadState::BUTTON_X)) {
         m_moveSpeed *= 5.0f;
         if (m_moveSpeed > 62.5f) {
             m_moveSpeed = 0.1f;
@@ -68,9 +68,9 @@ void CameraModeFree::OnUpdate(CameraRequest *, float) {
         move.z += m_moveSpeed * (sine * moveX + cosine * moveZ);
     }
 
-    if (UnkObjectSingleton_80051734::Instance()->IsHeld(0, PadState::BUTTON_L)) {
+    if (GamePeripheralSingleton::Instance()->IsHeld(0, PadState::BUTTON_L)) {
         move.y += m_moveSpeed;
-    } else if (UnkObjectSingleton_80051734::Instance()->IsHeld(0, PadState::BUTTON_R)) {
+    } else if (GamePeripheralSingleton::Instance()->IsHeld(0, PadState::BUTTON_R)) {
         move.y -= m_moveSpeed;
     }
 
@@ -78,12 +78,12 @@ void CameraModeFree::OnUpdate(CameraRequest *, float) {
 
     Angle3 angles = m_view.GetAngles();
 
-    if (UnkObjectSingleton_80051734::Instance()->IsHeld(0, PadState::BUTTON_L3) &&
-        UnkObjectSingleton_80051734::Instance()->IsHeld(0, PadState::BUTTON_R3)) {
+    if (GamePeripheralSingleton::Instance()->IsHeld(0, PadState::BUTTON_L3) &&
+        GamePeripheralSingleton::Instance()->IsHeld(0, PadState::BUTTON_R3)) {
         angles.z = DegreesToRadians(0.0f);
-    } else if (UnkObjectSingleton_80051734::Instance()->IsHeld(0, PadState::BUTTON_L3)) {
+    } else if (GamePeripheralSingleton::Instance()->IsHeld(0, PadState::BUTTON_L3)) {
         angles.z -= DegreesToRadians(0.25f);
-    } else if (UnkObjectSingleton_80051734::Instance()->IsHeld(0, PadState::BUTTON_R3)) {
+    } else if (GamePeripheralSingleton::Instance()->IsHeld(0, PadState::BUTTON_R3)) {
         angles.z += DegreesToRadians(0.25f);
     }
 

@@ -74,7 +74,7 @@ CHECK_OFFSETOF(KeyboardManager, m_manager, 0x60);
 
 /* Returns the one KeyboardManager, which CreateStatic::Create (Game/Singleton.h) constructs at the
  * first call (name inferred). Defined inline: in the North American Xbox release its callers, among
- * them TPauseManager::fn_801E30C4 (0x5A280) and UnkObject_80051734::Initialize (0x2A7B00), test the
+ * them TPauseManager::fn_801E30C4 (0x5A280) and GamePeripheral::Initialize (0x2A7B00), test the
  * pointer (0x5496B4) themselves and call only Create (0x5A110). Those of the GameCube releases call
  * the out-of-line copy (USA (GUPE8P) 0x80177D1C), which expands Create: it calls the constructor
  * (0x80177D48) and registers the destructor (0x80177D5C). The name of the pointer is inferred. */

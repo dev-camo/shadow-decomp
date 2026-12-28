@@ -1,23 +1,22 @@
-#ifndef GAME_UNKOBJECT_80051734_H
-#define GAME_UNKOBJECT_80051734_H
+#ifndef GAME_GAMEPERIPHERAL_H
+#define GAME_GAMEPERIPHERAL_H
 
 #include "Game/Singleton.h"
 #include "Game/PadState.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-/* fn_80051734's singleton (placeholder name): the pad input of the game. Initialize installs the
- * peripheral managers once, and GamePeripheralTask updates the states every frame via Update.
- * The constructor (USA (GUPE8P) 0x8034A3AC) constructs the six states, clears the 0x20 bytes of
- * counters and m_initialized and selects states 0 and 1. It leaves the two entry pointers unset;
- * the destructor clears them and Initialize sets them. Member names are inferred from the
- * update. */
-class UnkObject_80051734 {
+/* The pads as the game reads them (class name inferred from GamePeripheralTask, which updates the
+ * states every frame via Update). Initialize installs the peripheral managers once. The constructor
+ * (USA (GUPE8P) 0x8034A3AC) constructs the six states, clears the 0x20 bytes of counters and
+ * m_initialized and selects states 0 and 1. It leaves the two entry pointers unset; the destructor
+ * clears them and Initialize sets them. Member names are inferred from the update. */
+class GamePeripheral {
   public:
     typedef Sonicteam::System::Peripheral::PadState PadState;
 
-    UnkObject_80051734();
-    ~UnkObject_80051734();
+    GamePeripheral();
+    ~GamePeripheral();
 
     /* Whether a pad's buttons are all down, are all up, or all went down in this update (names
      * inferred). buttons are bits of PadState::Button. For IsHeld and IsPressed it is also enough
@@ -25,7 +24,7 @@ class UnkObject_80051734 {
      * DIRECTION_UP asks for either. pad must be 0 to 5 (unchecked).
      *
      * The North American Xbox release has IsPressed as a function of its own (0x59F70), which that
-     * of SaveMessageState::UpdateInput (0x2A5EC9 and 0x2A5F15) and that of TestPadMaskRepeat
+     * of SaveMessageState::UpdateInput (0x2A5EC9 and 0x2A5F15) and that of IsPressedOrRepeated
      * (0x2A75A8) call. The GameCube releases expand it in every use.
      *
      * Matching workaround: IsHeld and IsNotHeld are inferred inline members, of which no copy is
@@ -110,12 +109,12 @@ class UnkObject_80051734 {
     /* Updates the states from the pads every frame (Game/GamePeripheralTask.cpp; name inferred;
      * member form confirmed by the North American Xbox release at 0x2A7700). */
     void Update();
-    /* Returns false when mask is 0; otherwise whether IsPressed(pad, mask), or whether one of
-     * mask's buttons in s_heldMasks has been held for delay + 1 frames plus a multiple of interval.
-     * Pads 4 and 5 read the state that m_userPads selects (pad 4 only when that index is below 2);
-     * other pads above 1 test both pads (Game/GamePeripheralTask.cpp; name inferred; member form
-     * confirmed by the North American Xbox release at 0x2A7560). */
-    bool TestPadMaskRepeat(unsigned int pad, unsigned int mask, int delay, int interval) const;
+    /* Whether IsPressed(pad, buttons), or whether one of the directions among buttons (those of
+     * s_heldMasks) has been held for delay + 1 frames plus a multiple of interval. False when
+     * buttons is 0. Pads 4 and 5 read the state that m_userPads selects (pad 4 only when that index
+     * is below 2); other pads above 1 test both pads (Game/GamePeripheralTask.cpp; name inferred;
+     * member form confirmed by the North American Xbox release at 0x2A7560). */
+    bool IsPressedOrRepeated(unsigned int pad, unsigned int buttons, int delay, int interval) const;
 
     /* For each of the two pads, the number of frames each button of s_heldMasks has been held
      * (0 when it is not held). */
@@ -133,20 +132,20 @@ class UnkObject_80051734 {
 
   private:
     /* Reconstruction safeguards: copy and assignment are not recovered. */
-    UnkObject_80051734(const UnkObject_80051734 &);
-    UnkObject_80051734 &operator=(const UnkObject_80051734 &);
+    GamePeripheral(const GamePeripheral &);
+    GamePeripheral &operator=(const GamePeripheral &);
 };
-CHECK_OFFSETOF(UnkObject_80051734, m_entries, 0x20);
-CHECK_OFFSETOF(UnkObject_80051734, m_states, 0x28);
-CHECK_OFFSETOF(UnkObject_80051734, m_initialized, 0x118);
-CHECK_OFFSETOF(UnkObject_80051734, m_userPads, 0x11C);
+CHECK_OFFSETOF(GamePeripheral, m_entries, 0x20);
+CHECK_OFFSETOF(GamePeripheral, m_states, 0x28);
+CHECK_OFFSETOF(GamePeripheral, m_initialized, 0x118);
+CHECK_OFFSETOF(GamePeripheral, m_userPads, 0x11C);
 /* The 0x124 bytes of its .bss object (0x80575D34 in the USA release). */
-CHECK_SIZEOF(UnkObject_80051734, 0x124);
+CHECK_SIZEOF(GamePeripheral, 0x124);
 
-/* Singleton accessor kept in Game/RsFramework.cpp (USA (GUPE8P) 0x80051734; placeholder
- * typedef). */
-typedef Sonicteam::System::Singleton<UnkObject_80051734,
-                                     Sonicteam::System::CreateStatic<UnkObject_80051734> >
-    UnkObjectSingleton_80051734;
+/* The accessor's copy that the link keeps is the one in Game/RsFramework.cpp (USA (GUPE8P)
+ * 0x80051734). */
+typedef Sonicteam::System::Singleton<GamePeripheral,
+                                     Sonicteam::System::CreateStatic<GamePeripheral> >
+    GamePeripheralSingleton;
 
 #endif

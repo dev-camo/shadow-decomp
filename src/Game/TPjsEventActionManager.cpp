@@ -37,7 +37,7 @@
 #include "Game/TBlockManage.h"
 #include "Game/IsndADX.h"
 #include "Game/PlayerManager.h"
-#include "Game/UnkObject_80051734.h"
+#include "Game/GamePeripheral.h"
 #include "CRI/adx_t.h"
 #include <cstdio>
 
@@ -142,7 +142,7 @@ static char s_songFileName[0x20];
 
 void TPjsEventActionManager::Update(float) {
     if (GetFadeState() == FadeManager::STATE_CLEAR &&
-        UnkObjectSingleton_80051734::Instance()->IsPressed(4, PadState::BUTTON_START) &&
+        GamePeripheralSingleton::Instance()->IsPressed(4, PadState::BUTTON_START) &&
         !EventControl::Instance()->m_isFirstTime && g_gameState.sequence.canSkipEvent) {
         m_isSkipRequested = true;
     }

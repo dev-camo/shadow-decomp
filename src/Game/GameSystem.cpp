@@ -34,7 +34,7 @@
 #include "Game/Fade.h"
 #include "Game/SaveMessageManager.h"
 #include "Game/MotionSystem.h"
-#include "Game/UnkObject_80051734.h"
+#include "Game/GamePeripheral.h"
 #include "Game/TCsdSystem.h"
 #include "Game/UnkObject_801E59B8.h"
 #include "Game/LoadingCsdProject.h"
@@ -191,7 +191,7 @@ bool fn_801E2234(void) {
     file_manager->m_exists = fn_801E2718;
     g_gameState.Init();
     g_oneFileTaskParent = TaskManager::Instance()->GetTaskRoot(TaskRoot::System);
-    UnkObjectSingleton_80051734::Instance()->Initialize();
+    GamePeripheralSingleton::Instance()->Initialize();
     new GamePeripheralTask(TaskManager::Instance()->GetTaskRoot(TaskRoot::System));
     InitButtonMaskTable();
     Vibration::Manager::Instance()->Init();
@@ -257,7 +257,7 @@ bool fn_801E21E4(void) {
     AudioManager::Instance()->DestroyADXTask();
     AudioManager::Instance()->ReleaseCommonSE();
     AudioManager::Instance()->Finalize();
-    UnkObjectSingleton_80051734::Instance()->Finalize();
+    GamePeripheralSingleton::Instance()->Finalize();
     FinalizeTaskSystem();
     return true;
 }

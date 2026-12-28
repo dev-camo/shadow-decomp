@@ -12,7 +12,7 @@
 #include "Game/TPjsEventActionScene.h"
 #include "Game/PjsEventActionEffect.h"
 #include "Game/SetClumpWorld.h"
-#include "Game/UnkObject_80051734.h"
+#include "Game/GamePeripheral.h"
 #include "Game/UnkObject_80014534.h"
 #include "Game/UnkRasterCache_802E0514.h"
 #include "Game/TTextureChange.h"
@@ -247,8 +247,7 @@ void TPjsEventActionScene::Update(float dt) {
         m_subFrame = s_totalFrame - m_startFrame;
         if (m_subFrame < 0.0f) {
             m_subFrame = 0.0f;
-        } else if (Singleton<UnkObject_80051734, CreateStatic<UnkObject_80051734> >::Instance()
-                       ->IsPressed(0, PadState::BUTTON_A)) {
+        } else if (GamePeripheralSingleton::Instance()->IsPressed(0, PadState::BUTTON_A)) {
             m_asobiStartFrame = m_subFrame;
         }
         SetTextureChangeTime(s_totalFrame);

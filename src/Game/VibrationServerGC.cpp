@@ -2,7 +2,7 @@
  * after the class. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
 #include "Game/Vibration.h"
-#include "Game/UnkObject_80051734.h"
+#include "Game/GamePeripheral.h"
 #include <dolphin/pad.h>
 
 using Sonicteam::System::Peripheral::PadEntry;
@@ -48,7 +48,7 @@ void ServerGC::Stop() {
 
 void ServerGC::Update(float dt) {
     int pad = m_pad;
-    UnkObject_80051734 *input = UnkObjectSingleton_80051734::Instance();
+    GamePeripheral *input = GamePeripheralSingleton::Instance();
     PadEntry *entry = input->m_entries[pad];
     if (entry != 0 && entry->status == 0) {
         if (m_flags.Test(FLAG_STOP_PENDING)) {
