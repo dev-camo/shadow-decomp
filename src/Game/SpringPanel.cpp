@@ -244,13 +244,13 @@ void SpringPanel::OnCollision(ColliDetectArgs &args) {
 
 void SpringPanel::OnCommand(CharCommand &command) {
     switch (command.m_type) {
-    case 0x1A:
+    case CharCommand::TYPE_BIND:
         if (m_object->TestFlags(1)) {
             m_object->ClearFlags(1);
         }
         break;
 
-    case 0x1B:
+    case CharCommand::TYPE_RELEASE:
         if (!m_object->TestFlags(1)) {
             m_object->SetFlags(1);
         }

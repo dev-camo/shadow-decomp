@@ -77,7 +77,7 @@ struct CoasterStage {
     /* 0x10 */ u8 field_0x10;    /* when set, the matrix keeps only the y angle of its rotation */
     /* 0x11 */ u8 field_0x11;    /* the last argument of the path move in state 2 */
     /* 0x12 */ u8 field_0x12;    /* gates calls of the model's functions */
-    /* 0x13 */ u8 field_0x13;    /* gates the roll that the id-1 command adds */
+    /* 0x13 */ u8 field_0x13;    /* gates the roll that an AccelerateInputCommand adds */
     /* 0x14 */ u8 field_0x14;    /* selects how a ride ends */
     /* 0x18 */ float field_0x18; /* the y of an offset of the start of the path callback */
     /* 0x1C */ float field_0x1C; /* the z of that offset */
@@ -654,7 +654,7 @@ void Coaster::OnCollision(ColliDetectArgs &args) {
 
 void Coaster::OnCommand(CharCommand &command) {
     switch (command.m_type) {
-    case 0xB:
+    case CharCommand::TYPE_RIDE:
         if (m_state == 0 || m_state == 3) {
             m_charCollision->DisableCollisionCallbacks();
             if (s_stage->field_0x12) {
@@ -701,14 +701,14 @@ void Coaster::OnCommand(CharCommand &command) {
         }
         break;
 
-    case 0xC:
+    case CharCommand::TYPE_LEAVE:
         StageCameraSystem::Instance()->ClearExternalBaseCamera(m_follower);
         m_state = 2;
         break;
 
-    case 1: {
-        /* Command 1 must be an AccelerateInputCommand. The original still checks the pointer
-         * for null at USA (GUPE8P) 0x801314F0 after testing the stage flag and timer. */
+    case CharCommand::TYPE_ACCELERATE_INPUT: {
+        /* The original still checks the pointer for null at USA (GUPE8P) 0x801314F0, after testing
+         * the stage flag and timer. */
         AccelerateInputCommand *accelerate = static_cast<AccelerateInputCommand *>(&command);
 
         if (s_stage->field_0x13 && m_timer <= 0.0f && accelerate != 0) {

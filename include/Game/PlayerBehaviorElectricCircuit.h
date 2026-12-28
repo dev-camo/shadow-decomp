@@ -42,8 +42,8 @@ class ElectricCircuit : public Behavior {
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     /* Also turns the player upright. */
     virtual void Finalize(Type::Id nextId);
-    /* DamageCommand (7): a player that is not invincible loses up to ten rings and becomes
-     * invincible for two seconds. If the damage is fatal (IsDamageFatal), requests Dead instead. */
+    /* DamageCommand: a player that is not invincible loses up to ten rings and becomes invincible
+     * for two seconds. If the damage is fatal (IsDamageFatal), requests Dead instead. */
     virtual void OnCommand(CharCommand *command);
     /* Runs the mode: MODE_START plays the sound 0x722F, MODE_MOVE lasts until the end of the path
      * and plays the sound 0x7230, and MODE_END requests Jump along the player's velocity and sets

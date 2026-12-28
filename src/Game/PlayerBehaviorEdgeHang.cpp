@@ -9,6 +9,7 @@
 #include "Game/PlayerBase.h"
 #include "Game/PlayerCalc.h"
 #include "Game/PlayerCharaColli.h"
+#include "Game/PlayerCommand.h"
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"
 #include "Game/PlayerUtility.h"
@@ -41,13 +42,13 @@ EdgeHang::~EdgeHang() {}
 
 void EdgeHang::OnCommand(CharCommand *command) {
     switch (command->m_type) {
-    case 0x104:
+    case PlayerCommand::TYPE_START_JUMP:
         m_action = ACTION_CLIMB;
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
-    case 0x105:
+    case PlayerCommand::TYPE_END_JUMP:
         break;
-    case 0x106:
+    case PlayerCommand::TYPE_START_ACTION:
         m_action = ACTION_LET_GO;
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;

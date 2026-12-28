@@ -114,11 +114,11 @@ void Walker::fn_801B634C() {
 
 void Walker::OnCommand(CharCommand *command) {
     switch (command->m_type) {
-    case 1: /* AccelerateInputCommand */
+    case CharCommand::TYPE_ACCELERATE_INPUT:
         field_0xF8 += static_cast<AccelerateInputCommand *>(command)->m_input;
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
-    case 2: /* SetPositionCommand */ {
+    case CharCommand::TYPE_SET_POSITION: {
         SetPositionCommand *setPosition = static_cast<SetPositionCommand *>(command);
 
         field_0x64 = setPosition->m_position;
@@ -127,23 +127,23 @@ void Walker::OnCommand(CharCommand *command) {
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     }
-    case 3: /* SetAngleCommand */
+    case CharCommand::TYPE_SET_ANGLE:
         m_rotation.y = static_cast<SetAngleCommand *>(command)->m_angles.y;
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
-    case 4:
-    case 5:
+    case CharCommand::TYPE_CLR_VELOCITY:
+    case CharCommand::TYPE_SET_VELOCITY:
         command->Execute(GetSelf());
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
-    case 7: /* DamageCommand */ {
+    case CharCommand::TYPE_DAMAGE: {
         DamageCommand *damage = static_cast<DamageCommand *>(command);
 
         fn_801AD7DC(damage->m_damage, &m_position, &damage->m_direction);
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     }
-    case 0x15: /* ControlVehicleCommand */
+    case CharCommand::TYPE_CONTROL_VEHICLE:
         switch (static_cast<ControlVehicleCommand *>(command)->m_control) {
         case ControlVehicleCommand::CONTROL_GET_OFF:
             fn_801B6030(0);

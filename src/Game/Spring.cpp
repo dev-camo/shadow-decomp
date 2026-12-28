@@ -1,8 +1,7 @@
-/* Spring::Spring (class name from RTTI; the gadget's descriptor is "SPRING"): a spring that, when
- * a character touches it, takes the character's control for a time, turns it and launches it
- * along the spring's turned y axis with a speed that the parameter "level" selects (behaviour
- * inferred). Command ids 0x1A and 0x1B sent to its character info turn the launching off and on
- * (inferred).
+/* Spring::Spring (class name from RTTI; the gadget's descriptor is "SPRING"): a spring that, when a
+ * character touches it, takes the character's control for a time, turns it and launches it along
+ * the spring's turned y axis with a speed that the parameter "level" selects (behaviour inferred).
+ * A BindCommand sent to its character info turns the launching off, a ReleaseCommand on (inferred).
  * File name inferred from the class. Method names marked "(name inferred)" are not original.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
@@ -245,14 +244,14 @@ void Spring::OnCollision(ColliDetectArgs &args) {
 
 void Spring::OnCommand(CharCommand &command) {
     switch (command.m_type) {
-    case 0x1A:
+    case CharCommand::TYPE_BIND:
         m_flags.Reset(0);
         if (m_object->TestFlags(1)) {
             m_object->ClearFlags(1);
         }
         break;
 
-    case 0x1B:
+    case CharCommand::TYPE_RELEASE:
         m_flags.Set(0);
         if (!m_object->TestFlags(1)) {
             m_object->SetFlags(1);

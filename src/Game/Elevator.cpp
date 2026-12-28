@@ -7,6 +7,7 @@
 #include <cstdio>
 #include "Game/Elevator.h"
 #include "Game/AngleConversion.h"
+#include "Game/CharCommand.h"
 #include "Game/CharCommandUnit.h"
 #include "Game/CharInfo.h"
 #include "Game/DebugDisp.h"
@@ -246,7 +247,7 @@ bool Elevator::IsNearestAway() {
 
 void Elevator::OnCommand(CharCommand &command) {
     switch (command.m_type) {
-    case 11:
+    case CharCommand::TYPE_RIDE:
         if (m_state == STATE_AT_START || m_state == STATE_TO_START) {
             m_state = STATE_TO_DESTINATION;
         }

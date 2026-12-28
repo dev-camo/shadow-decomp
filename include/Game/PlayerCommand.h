@@ -55,11 +55,75 @@ class PlayerBase;
 /* Player::PlayerCommand (class name from RTTI), the base of the commands for players and NPCs. The
  * constructor and the destructor are defined in the class, as CharCommand's are: the original's
  * only copies (0x8006EE30 and 0x8006EDD4, the destructor's first) follow StartAttackCommand's
- * constructor at 0x8006ED90, the first function in the link that calls this one. id is an int here:
- * the constructor narrows it for CharCommand's (a clrlwi). */
+ * constructor at 0x8006ED90, the first function in the link that calls this one. */
 class PlayerCommand : public CharCommand {
   public:
-    PlayerCommand(int id, int priority) : CharCommand(id, priority) {}
+    /* The types of these commands, with the names of the table that GetName searches. There is no
+     * class for TYPE_DUMMY, TYPE_DASH, TYPE_IGNORE_SEARCH_PATH and TYPE_TO_ELECTRIC. An enumeration
+     * in the original too: the number in a row of that table is a word in the GameCube releases
+     * (0x8009CCFC) and a half-word in the PS2 release (SLUS-21261, 0x3A2F18), as the enumerations
+     * of the two compilers are, and the constructor narrows its argument for CharCommand's
+     * (0x8006EE38). */
+    enum Type {
+        TYPE_DUMMY = 0x100,
+        TYPE_CANCEL_BEHAVIOR,
+        TYPE_START_ATTACK,
+        TYPE_END_ATTACK,
+        TYPE_START_JUMP,
+        TYPE_END_JUMP,
+        TYPE_START_ACTION,
+        TYPE_END_ACTION,
+        TYPE_JUMP_DASH,
+        TYPE_SLIDING,
+        TYPE_HOMING_ATTACK,
+        TYPE_HOMING_JUMP,
+        TYPE_SET_LOOP_PATH,
+        TYPE_GRIND,
+        TYPE_SPIN_DASH,
+        TYPE_DARK_SPIN,
+        TYPE_LIGHT_DASH,
+        TYPE_TOUCH_LINE,
+        TYPE_TOUCH_HANG,
+        TYPE_CHAOS_BLAST,
+        TYPE_CHAOS_CONTROL,
+        TYPE_START_USE_WEAPON,
+        TYPE_CANCEL_USE_WEAPON,
+        TYPE_END_USE_WEAPON,
+        TYPE_PICKUP_WEAPON,
+        TYPE_CAST_WEAPON,
+        TYPE_ADD_WEAPON,
+        TYPE_GET_ITEM,
+        TYPE_APPROACH_CONTROL,
+        TYPE_PICKUP_OBJECT,
+        TYPE_THROW,
+        TYPE_TURN_OVER,
+        TYPE_DASH,
+        TYPE_LAUNCH,
+        TYPE_STREAM,
+        TYPE_GET_ON_VEHICLE,
+        TYPE_START_PARALLEL_MOVE,
+        TYPE_END_PARALLEL_MOVE,
+        TYPE_INVINCIBLE,
+        TYPE_IGNORE_INPUT,
+        TYPE_IGNORE_SEARCH_PATH,
+        TYPE_SET_MOTION,
+        TYPE_SET_EXTERNAL_MOTION,
+        TYPE_START_EXTERNAL_CONTROL,
+        TYPE_END_EXTERNAL_CONTROL,
+        TYPE_SET_GRAVITY,
+        TYPE_PRESS_GROUND,
+        TYPE_TO_SUPER,
+        TYPE_TO_ELECTRIC,
+        TYPE_ELECTRIC_CIRCUIT,
+        TYPE_WAIT_TALKING,
+        TYPE_SET_LOOK_AT_POSITION,
+        TYPE_ACTING_ACCELERATE,
+        TYPE_CANCEL_ACTING,
+        TYPE_RESET_CAMERA,
+        TYPE_RESET
+    };
+
+    PlayerCommand(Type type, int priority) : CharCommand(type, priority) {}
     virtual ~PlayerCommand() {}
     virtual const char *GetName() const; /* 0x8009CCE4 */
 
@@ -75,8 +139,9 @@ CHECK_SIZEOF(PlayerCommand, 0x14);
  * its rider go. */
 class CancelBehaviorCommand : public PlayerCommand {
   public:
-    CancelBehaviorCommand(int priority) : PlayerCommand(0x101, priority) {} /* 0x80100030 */
-    virtual void Execute(boost::weak_ptr<CharInfo> receiver);               /* 0x8009CB90 */
+    CancelBehaviorCommand(int priority)
+        : PlayerCommand(TYPE_CANCEL_BEHAVIOR, priority) {}    /* 0x80100030 */
+    virtual void Execute(boost::weak_ptr<CharInfo> receiver); /* 0x8009CB90 */
 };
 CHECK_SIZEOF(CancelBehaviorCommand, 0x14);
 
@@ -85,8 +150,9 @@ CHECK_SIZEOF(CancelBehaviorCommand, 0x14);
  * Behavior::GroundAttack starts; with a cannon or a vacuum weapon nothing happens. */
 class StartAttackCommand : public PlayerCommand {
   public:
-    StartAttackCommand(int priority) : PlayerCommand(0x102, priority) {} /* 0x8006ED90 */
-    virtual void Execute(boost::weak_ptr<CharInfo> receiver);            /* 0x8009C9F0 */
+    StartAttackCommand(int priority)
+        : PlayerCommand(TYPE_START_ATTACK, priority) {}       /* 0x8006ED90 */
+    virtual void Execute(boost::weak_ptr<CharInfo> receiver); /* 0x8009C9F0 */
 };
 CHECK_SIZEOF(StartAttackCommand, 0x14);
 
@@ -94,8 +160,8 @@ CHECK_SIZEOF(StartAttackCommand, 0x14);
  * received, and Behavior::GroundAttack resets a flag with it that nothing sets. */
 class EndAttackCommand : public PlayerCommand {
   public:
-    EndAttackCommand(int priority) : PlayerCommand(0x103, priority) {} /* 0x800A21A4 */
-    virtual void Execute(boost::weak_ptr<CharInfo> receiver);          /* 0x8009C9E0 */
+    EndAttackCommand(int priority) : PlayerCommand(TYPE_END_ATTACK, priority) {} /* 0x800A21A4 */
+    virtual void Execute(boost::weak_ptr<CharInfo> receiver);                    /* 0x8009C9E0 */
 };
 CHECK_SIZEOF(EndAttackCommand, 0x14);
 
@@ -117,7 +183,7 @@ CHECK_SIZEOF(StartJumpCommand, 0x20);
  * control of the NPCs like Sonic (NpcSonicType) sends it too. */
 class EndJumpCommand : public PlayerCommand {
   public:
-    EndJumpCommand(int priority) : PlayerCommand(0x105, priority) {} /* 0x8006FED8 */
+    EndJumpCommand(int priority) : PlayerCommand(TYPE_END_JUMP, priority) {} /* 0x8006FED8 */
 };
 CHECK_SIZEOF(EndJumpCommand, 0x14);
 
@@ -132,8 +198,9 @@ CHECK_SIZEOF(EndJumpCommand, 0x14);
  * the player. */
 class StartActionCommand : public PlayerCommand {
   public:
-    StartActionCommand(int priority) : PlayerCommand(0x106, priority) {} /* 0x80079484 */
-    virtual void Execute(boost::weak_ptr<CharInfo> receiver);            /* 0x8009C7CC */
+    StartActionCommand(int priority)
+        : PlayerCommand(TYPE_START_ACTION, priority) {}       /* 0x80079484 */
+    virtual void Execute(boost::weak_ptr<CharInfo> receiver); /* 0x8009C7CC */
 };
 CHECK_SIZEOF(StartActionCommand, 0x14);
 
@@ -141,8 +208,8 @@ CHECK_SIZEOF(StartActionCommand, 0x14);
  * (Behavior::SpinDash), one that slides down a line stops (Behavior::LineHang). */
 class EndActionCommand : public PlayerCommand {
   public:
-    EndActionCommand(int priority) : PlayerCommand(0x107, priority) {} /* 0x800A2160 */
-    virtual void Execute(boost::weak_ptr<CharInfo> receiver);          /* 0x8009C7BC */
+    EndActionCommand(int priority) : PlayerCommand(TYPE_END_ACTION, priority) {} /* 0x800A2160 */
+    virtual void Execute(boost::weak_ptr<CharInfo> receiver);                    /* 0x8009C7BC */
 };
 CHECK_SIZEOF(EndActionCommand, 0x14);
 
@@ -150,15 +217,15 @@ CHECK_SIZEOF(EndActionCommand, 0x14);
  * attack. ShadowExecuter, SonicTypeExecuter and BossSonicExecuter start the behaviour. */
 class JumpDashCommand : public PlayerCommand {
   public:
-    JumpDashCommand(int priority) : PlayerCommand(0x108, priority) {} /* 0x800A10C0 */
+    JumpDashCommand(int priority) : PlayerCommand(TYPE_JUMP_DASH, priority) {} /* 0x800A10C0 */
 };
 CHECK_SIZEOF(JumpDashCommand, 0x14);
 
 /* The player slides along the ground (Behavior::Sliding). */
 class SlidingCommand : public PlayerCommand {
   public:
-    SlidingCommand(int priority) : PlayerCommand(0x109, priority) {} /* 0x800A1148 */
-    virtual void Execute(boost::weak_ptr<CharInfo> receiver);        /* 0x8009C714 */
+    SlidingCommand(int priority) : PlayerCommand(TYPE_SLIDING, priority) {} /* 0x800A1148 */
+    virtual void Execute(boost::weak_ptr<CharInfo> receiver);               /* 0x8009C714 */
 };
 CHECK_SIZEOF(SlidingCommand, 0x14);
 
@@ -166,8 +233,8 @@ CHECK_SIZEOF(SlidingCommand, 0x14);
 class HomingAttackCommand : public PlayerCommand {
   public:
     HomingAttackCommand(const boost::weak_ptr<Target> &target, int priority)
-        : PlayerCommand(0x10A, priority), m_target(target) {} /* 0x8006FE88 */
-    virtual void Execute(boost::weak_ptr<CharInfo> receiver); /* 0x8009C59C */
+        : PlayerCommand(TYPE_HOMING_ATTACK, priority), m_target(target) {} /* 0x8006FE88 */
+    virtual void Execute(boost::weak_ptr<CharInfo> receiver);              /* 0x8009C59C */
 
     /* 0x14 */ boost::weak_ptr<Target> m_target;
 };
@@ -180,8 +247,8 @@ CHECK_SIZEOF(HomingAttackCommand, 0x1C);
 class HomingJumpCommand : public PlayerCommand {
   public:
     HomingJumpCommand(const Vector3 &direction, int priority)
-        : PlayerCommand(0x10B, priority), m_direction(direction) {} /* 0x8010DFD0 */
-    virtual void Execute(boost::weak_ptr<CharInfo> receiver);       /* 0x8009C4FC */
+        : PlayerCommand(TYPE_HOMING_JUMP, priority), m_direction(direction) {} /* 0x8010DFD0 */
+    virtual void Execute(boost::weak_ptr<CharInfo> receiver);                  /* 0x8009C4FC */
 
     /* 0x14 */ Vector3 m_direction;
 };
@@ -192,8 +259,8 @@ CHECK_SIZEOF(HomingJumpCommand, 0x20);
 class SetLoopPathCommand : public PlayerCommand {
   public:
     SetLoopPathCommand(const Path &path, int priority)
-        : PlayerCommand(0x10C, priority), m_path(path) {}     /* 0x8009F834 */
-    virtual void Execute(boost::weak_ptr<CharInfo> receiver); /* 0x8009C4EC */
+        : PlayerCommand(TYPE_SET_LOOP_PATH, priority), m_path(path) {} /* 0x8009F834 */
+    virtual void Execute(boost::weak_ptr<CharInfo> receiver);          /* 0x8009C4EC */
 
     /* 0x14 */ Path m_path;
 };
@@ -204,8 +271,8 @@ CHECK_SIZEOF(SetLoopPathCommand, 0x1C);
 class GrindCommand : public PlayerCommand {
   public:
     GrindCommand(const Path &path, int priority)
-        : PlayerCommand(0x10D, priority), m_path(path) {}     /* 0x8009F7E4 */
-    virtual void Execute(boost::weak_ptr<CharInfo> receiver); /* 0x8009C38C */
+        : PlayerCommand(TYPE_GRIND, priority), m_path(path) {} /* 0x8009F7E4 */
+    virtual void Execute(boost::weak_ptr<CharInfo> receiver);  /* 0x8009C38C */
 
     /* 0x14 */ Path m_path;
 };
@@ -214,8 +281,8 @@ CHECK_SIZEOF(GrindCommand, 0x1C);
 /* The player rolls up and charges its spin dash (Behavior::SpinDash). */
 class SpinDashCommand : public PlayerCommand {
   public:
-    SpinDashCommand(int priority) : PlayerCommand(0x10E, priority) {} /* 0x800A1104 */
-    virtual void Execute(boost::weak_ptr<CharInfo> receiver);         /* 0x8009C2E4 */
+    SpinDashCommand(int priority) : PlayerCommand(TYPE_SPIN_DASH, priority) {} /* 0x800A1104 */
+    virtual void Execute(boost::weak_ptr<CharInfo> receiver);                  /* 0x8009C2E4 */
 };
 CHECK_SIZEOF(SpinDashCommand, 0x14);
 
@@ -223,8 +290,8 @@ CHECK_SIZEOF(SpinDashCommand, 0x14);
 class DarkSpinCommand : public PlayerCommand {
   public:
     DarkSpinCommand(const Path &path, int priority)
-        : PlayerCommand(0x10F, priority), m_path(path) {}     /* 0x800A11D0 */
-    virtual void Execute(boost::weak_ptr<CharInfo> receiver); /* 0x8009C184 */
+        : PlayerCommand(TYPE_DARK_SPIN, priority), m_path(path) {} /* 0x800A11D0 */
+    virtual void Execute(boost::weak_ptr<CharInfo> receiver);      /* 0x8009C184 */
 
     /* 0x14 */ Path m_path;
 };
@@ -233,8 +300,8 @@ CHECK_SIZEOF(DarkSpinCommand, 0x1C);
 /* The player dashes along a row of rings (Behavior::LightDash). */
 class LightDashCommand : public PlayerCommand {
   public:
-    LightDashCommand(int priority) : PlayerCommand(0x110, priority) {} /* 0x800A118C */
-    virtual void Execute(boost::weak_ptr<CharInfo> receiver);          /* 0x8009C0DC */
+    LightDashCommand(int priority) : PlayerCommand(TYPE_LIGHT_DASH, priority) {} /* 0x800A118C */
+    virtual void Execute(boost::weak_ptr<CharInfo> receiver);                    /* 0x8009C0DC */
 };
 CHECK_SIZEOF(LightDashCommand, 0x14);
 
@@ -245,8 +312,9 @@ class TouchLineCommand : public PlayerCommand {
   public:
     TouchLineCommand(boost::weak_ptr<CharInfo> charInfo,
                      boost::weak_ptr<Sonicteam::System::Geometry::Line> line, int priority)
-        : PlayerCommand(0x111, priority), m_charInfo(charInfo), m_line(line) {} /* 0x800F618C */
-    virtual void Execute(boost::weak_ptr<CharInfo> receiver);                   /* 0x8009BF04 */
+        : PlayerCommand(TYPE_TOUCH_LINE, priority), m_charInfo(charInfo), m_line(line) {
+    } /* 0x800F618C */
+    virtual void Execute(boost::weak_ptr<CharInfo> receiver); /* 0x8009BF04 */
 
     /* 0x14 */ boost::weak_ptr<CharInfo> m_charInfo;
     /* 0x1C */ boost::weak_ptr<Sonicteam::System::Geometry::Line> m_line;
@@ -270,8 +338,8 @@ class TouchHangCommand : public PlayerCommand {
 
     TouchHangCommand(boost::weak_ptr<CharInfo> target, const Vector3 *position,
                      const Angle3 *angles, int hangFlags, int priority)
-        : PlayerCommand(0x112, priority), m_target(target), m_position(position), m_angles(angles),
-          m_hangFlags(hangFlags) {}                           /* 0x80115B70 */
+        : PlayerCommand(TYPE_TOUCH_HANG, priority), m_target(target), m_position(position),
+          m_angles(angles), m_hangFlags(hangFlags) {}         /* 0x80115B70 */
     virtual void Execute(boost::weak_ptr<CharInfo> receiver); /* 0x8009BD80 */
 
     /* 0x14 */ boost::weak_ptr<CharInfo> m_target;
@@ -284,23 +352,25 @@ CHECK_SIZEOF(TouchHangCommand, 0x28);
 /* The player uses its Chaos Blast (Behavior::ChaosBlast). */
 class ChaosBlastCommand : public PlayerCommand {
   public:
-    ChaosBlastCommand(int priority) : PlayerCommand(0x113, priority) {} /* 0x800A12F8 */
-    virtual void Execute(boost::weak_ptr<CharInfo> receiver);           /* 0x8009BCD8 */
+    ChaosBlastCommand(int priority) : PlayerCommand(TYPE_CHAOS_BLAST, priority) {} /* 0x800A12F8 */
+    virtual void Execute(boost::weak_ptr<CharInfo> receiver);                      /* 0x8009BCD8 */
 };
 CHECK_SIZEOF(ChaosBlastCommand, 0x14);
 
 /* The player uses its Chaos Control (Behavior::ChaosControl). */
 class ChaosControlCommand : public PlayerCommand {
   public:
-    ChaosControlCommand(int priority) : PlayerCommand(0x114, priority) {} /* 0x800A12B4 */
-    virtual void Execute(boost::weak_ptr<CharInfo> receiver);             /* 0x8009BC30 */
+    ChaosControlCommand(int priority)
+        : PlayerCommand(TYPE_CHAOS_CONTROL, priority) {}      /* 0x800A12B4 */
+    virtual void Execute(boost::weak_ptr<CharInfo> receiver); /* 0x8009BC30 */
 };
 CHECK_SIZEOF(ChaosControlCommand, 0x14);
 
 /* The player starts to use its weapon (WeaponBase::StartUse). Only ShadowExecuter handles it. */
 class StartUseWeaponCommand : public PlayerCommand {
   public:
-    StartUseWeaponCommand(int priority) : PlayerCommand(0x115, priority) {} /* 0x800A1380 */
+    StartUseWeaponCommand(int priority)
+        : PlayerCommand(TYPE_START_USE_WEAPON, priority) {} /* 0x800A1380 */
 };
 CHECK_SIZEOF(StartUseWeaponCommand, 0x14);
 
@@ -309,7 +379,8 @@ CHECK_SIZEOF(StartUseWeaponCommand, 0x14);
  * it. */
 class CancelUseWeaponCommand : public PlayerCommand {
   public:
-    CancelUseWeaponCommand(int priority) : PlayerCommand(0x116, priority) {} /* 0x8009F7A0 */
+    CancelUseWeaponCommand(int priority)
+        : PlayerCommand(TYPE_CANCEL_USE_WEAPON, priority) {} /* 0x8009F7A0 */
 };
 CHECK_SIZEOF(CancelUseWeaponCommand, 0x14);
 
@@ -317,7 +388,8 @@ CHECK_SIZEOF(CancelUseWeaponCommand, 0x14);
  * the stage is stopped or the input is ignored. Only ShadowExecuter handles it. */
 class EndUseWeaponCommand : public PlayerCommand {
   public:
-    EndUseWeaponCommand(int priority) : PlayerCommand(0x117, priority) {} /* 0x800A133C */
+    EndUseWeaponCommand(int priority)
+        : PlayerCommand(TYPE_END_USE_WEAPON, priority) {} /* 0x800A133C */
 };
 CHECK_SIZEOF(EndUseWeaponCommand, 0x14);
 
@@ -326,8 +398,8 @@ CHECK_SIZEOF(EndUseWeaponCommand, 0x14);
 class PickupWeaponCommand : public PlayerCommand {
   public:
     PickupWeaponCommand(const boost::weak_ptr<CharInfo> &weapon, int priority)
-        : PlayerCommand(0x118, priority), m_weapon(weapon) {} /* 0x800A0F78 */
-    virtual void Execute(boost::weak_ptr<CharInfo> receiver); /* 0x8009B9CC */
+        : PlayerCommand(TYPE_PICKUP_WEAPON, priority), m_weapon(weapon) {} /* 0x800A0F78 */
+    virtual void Execute(boost::weak_ptr<CharInfo> receiver);              /* 0x8009B9CC */
 
     /* 0x14 */ boost::weak_ptr<CharInfo> m_weapon;
 };
@@ -337,8 +409,8 @@ CHECK_SIZEOF(PickupWeaponCommand, 0x1C);
  * runs fast at once. */
 class CastWeaponCommand : public PlayerCommand {
   public:
-    CastWeaponCommand(int priority) : PlayerCommand(0x119, priority) {} /* 0x800A1270 */
-    virtual void Execute(boost::weak_ptr<CharInfo> receiver);           /* 0x8009B810 */
+    CastWeaponCommand(int priority) : PlayerCommand(TYPE_CAST_WEAPON, priority) {} /* 0x800A1270 */
+    virtual void Execute(boost::weak_ptr<CharInfo> receiver);                      /* 0x8009B810 */
 };
 CHECK_SIZEOF(CastWeaponCommand, 0x14);
 
@@ -347,8 +419,9 @@ CHECK_SIZEOF(CastWeaponCommand, 0x14);
 class AddWeaponCommand : public PlayerCommand {
   public:
     AddWeaponCommand(Weapon::Kind::Id weaponKind, int ammo, int priority)
-        : PlayerCommand(0x11A, priority), m_weaponKind(weaponKind), m_ammo(ammo) {} /* 0x8011F478 */
-    virtual void Execute(boost::weak_ptr<CharInfo> receiver);                       /* 0x8009B70C */
+        : PlayerCommand(TYPE_ADD_WEAPON, priority), m_weaponKind(weaponKind), m_ammo(ammo) {
+    } /* 0x8011F478 */
+    virtual void Execute(boost::weak_ptr<CharInfo> receiver); /* 0x8009B70C */
 
     /* 0x14 */ Weapon::Kind::Id m_weaponKind;
     /* 0x18 */ int m_ammo; /* negative: the kind's default amount */
@@ -361,7 +434,8 @@ class GetItemCommand : public PlayerCommand {
   public:
     /* 0x8015F760 */
     GetItemCommand(ItemKind item, int count, bool showIcon, int priority)
-        : PlayerCommand(0x11B, priority), m_item(item), m_count(count), m_showIcon(showIcon) {}
+        : PlayerCommand(TYPE_GET_ITEM, priority), m_item(item), m_count(count),
+          m_showIcon(showIcon) {}
     virtual void Execute(boost::weak_ptr<CharInfo> receiver); /* 0x8009B4CC */
 
     /* 0x14 */ ItemKind m_item;
@@ -387,8 +461,9 @@ class ApproachControlCommand : public PlayerCommand {
     };
 
     ApproachControlCommand(Action action, const boost::weak_ptr<Target> &target, int priority)
-        : PlayerCommand(0x11C, priority), m_action(action), m_target(target) {} /* 0x800A1064 */
-    virtual void Execute(boost::weak_ptr<CharInfo> receiver);                   /* 0x8009B360 */
+        : PlayerCommand(TYPE_APPROACH_CONTROL, priority), m_action(action), m_target(target) {
+    } /* 0x800A1064 */
+    virtual void Execute(boost::weak_ptr<CharInfo> receiver); /* 0x8009B360 */
 
     /* 0x14 */ Action m_action;
     /* 0x18 */ boost::weak_ptr<Target> m_target;
@@ -400,8 +475,8 @@ CHECK_SIZEOF(ApproachControlCommand, 0x20);
 class PickupObjectCommand : public PlayerCommand {
   public:
     PickupObjectCommand(const boost::weak_ptr<Target> &target, int priority)
-        : PlayerCommand(0x11D, priority), m_target(target) {} /* 0x8009E114 */
-    virtual void Execute(boost::weak_ptr<CharInfo> receiver); /* 0x8009B200 */
+        : PlayerCommand(TYPE_PICKUP_OBJECT, priority), m_target(target) {} /* 0x8009E114 */
+    virtual void Execute(boost::weak_ptr<CharInfo> receiver);              /* 0x8009B200 */
 
     /* 0x14 */ boost::weak_ptr<Target> m_target;
 };
@@ -412,8 +487,8 @@ CHECK_SIZEOF(PickupObjectCommand, 0x1C);
 class ThrowCommand : public PlayerCommand {
   public:
     ThrowCommand(const boost::weak_ptr<PickupCharInfo> &object, int priority)
-        : PlayerCommand(0x11E, priority), m_object(object) {} /* 0x800A1220 */
-    virtual void Execute(boost::weak_ptr<CharInfo> receiver); /* 0x8009B0A0 */
+        : PlayerCommand(TYPE_THROW, priority), m_object(object) {} /* 0x800A1220 */
+    virtual void Execute(boost::weak_ptr<CharInfo> receiver);      /* 0x8009B0A0 */
 
     /* 0x14 */ boost::weak_ptr<PickupCharInfo> m_object; /* empty: the one that the player holds */
 };
@@ -424,8 +499,8 @@ CHECK_SIZEOF(ThrowCommand, 0x1C);
 class TurnOverCommand : public PlayerCommand {
   public:
     TurnOverCommand(const boost::weak_ptr<Target> &target, int priority)
-        : PlayerCommand(0x11F, priority), m_target(target) {} /* 0x8009E0C4 */
-    virtual void Execute(boost::weak_ptr<CharInfo> receiver); /* 0x8009AF40 */
+        : PlayerCommand(TYPE_TURN_OVER, priority), m_target(target) {} /* 0x8009E0C4 */
+    virtual void Execute(boost::weak_ptr<CharInfo> receiver);          /* 0x8009AF40 */
 
     /* 0x14 */ boost::weak_ptr<Target> m_target;
 };
@@ -469,16 +544,18 @@ CHECK_SIZEOF(GetOnVehicleCommand, 0x1C);
  * PlayerInput::BUTTON_PARALLEL_MOVE is held. */
 class StartParallelMoveCommand : public PlayerCommand {
   public:
-    StartParallelMoveCommand(int priority) : PlayerCommand(0x124, priority) {} /* 0x800A222C */
-    virtual void Execute(boost::weak_ptr<CharInfo> receiver);                  /* 0x8009A9F4 */
+    StartParallelMoveCommand(int priority)
+        : PlayerCommand(TYPE_START_PARALLEL_MOVE, priority) {} /* 0x800A222C */
+    virtual void Execute(boost::weak_ptr<CharInfo> receiver);  /* 0x8009A9F4 */
 };
 CHECK_SIZEOF(StartParallelMoveCommand, 0x14);
 
 /* Ends what StartParallelMoveCommand started. */
 class EndParallelMoveCommand : public PlayerCommand {
   public:
-    EndParallelMoveCommand(int priority) : PlayerCommand(0x125, priority) {} /* 0x800A21E8 */
-    virtual void Execute(boost::weak_ptr<CharInfo> receiver);                /* 0x8009A974 */
+    EndParallelMoveCommand(int priority)
+        : PlayerCommand(TYPE_END_PARALLEL_MOVE, priority) {}  /* 0x800A21E8 */
+    virtual void Execute(boost::weak_ptr<CharInfo> receiver); /* 0x8009A974 */
 };
 CHECK_SIZEOF(EndParallelMoveCommand, 0x14);
 
@@ -488,8 +565,8 @@ CHECK_SIZEOF(EndParallelMoveCommand, 0x14);
 class InvincibleCommand : public PlayerCommand {
   public:
     InvincibleCommand(bool enable, int priority)
-        : PlayerCommand(0x126, priority), m_enable(enable) {} /* 0x800DE768 */
-    virtual void Execute(boost::weak_ptr<CharInfo> receiver); /* 0x8009A8F8 */
+        : PlayerCommand(TYPE_INVINCIBLE, priority), m_enable(enable) {} /* 0x800DE768 */
+    virtual void Execute(boost::weak_ptr<CharInfo> receiver);           /* 0x8009A8F8 */
 
     /* 0x14 */ bool m_enable;
 };
@@ -518,10 +595,11 @@ class IgnoreInputCommand : public PlayerCommand {
 
     /* 0x800DE704 */
     IgnoreInputCommand(Kind kind, float seconds)
-        : PlayerCommand(0x127, 0), m_seconds(seconds), m_mode(MODE_TIME), m_kind(kind) {}
+        : PlayerCommand(TYPE_IGNORE_INPUT, 0), m_seconds(seconds), m_mode(MODE_TIME), m_kind(kind) {
+    }
     /* 0x800774C4: leaves m_seconds unset; no sender gives MODE_TIME. */
     IgnoreInputCommand(Mode mode, Kind kind)
-        : PlayerCommand(0x127, 0), m_mode(mode), m_kind(kind) {}
+        : PlayerCommand(TYPE_IGNORE_INPUT, 0), m_mode(mode), m_kind(kind) {}
     virtual void Execute(boost::weak_ptr<CharInfo> receiver); /* 0x8009A77C */
 
     /* 0x14 */ float m_seconds;
@@ -537,7 +615,7 @@ class SetMotionCommand : public PlayerCommand {
   public:
     /* 0x8009E880 */
     SetMotionCommand(PlayerMotion::State state, float blendFrames, int priority)
-        : PlayerCommand(0x129, priority), m_state(state), m_blendFrames(blendFrames) {}
+        : PlayerCommand(TYPE_SET_MOTION, priority), m_state(state), m_blendFrames(blendFrames) {}
     virtual void Execute(boost::weak_ptr<CharInfo> receiver); /* 0x8009A6EC */
 
     /* 0x14 */ PlayerMotion::State m_state;
@@ -552,7 +630,8 @@ class SetExternalMotionCommand : public PlayerCommand {
   public:
     /* 0x801BC8A0 */
     SetExternalMotionCommand(const ExternalMotion &motion, float blendFrames, int priority)
-        : PlayerCommand(0x12A, priority), m_motion(motion), m_blendFrames(blendFrames) {}
+        : PlayerCommand(TYPE_SET_EXTERNAL_MOTION, priority), m_motion(motion),
+          m_blendFrames(blendFrames) {}
     virtual void Execute(boost::weak_ptr<CharInfo> receiver); /* 0x8009A65C */
     virtual std::string GetDescription() const;               /* 0x8009A5E4 */
 
@@ -572,10 +651,11 @@ class StartExternalControlCommand : public PlayerCommand {
   public:
     StartExternalControlCommand(boost::weak_ptr<CharInfo> controller, const Vector3 *position,
                                 const Angle3 *rotation, int controlFlags, int priority)
-        : PlayerCommand(0x12B, priority), m_controller(controller), m_position(position),
-          m_rotation(rotation), m_controlFlags(controlFlags) {} /* 0x8014D730 */
+        : PlayerCommand(TYPE_START_EXTERNAL_CONTROL, priority), m_controller(controller),
+          m_position(position), m_rotation(rotation), m_controlFlags(controlFlags) {
+    } /* 0x8014D730 */
     StartExternalControlCommand(int controlFlags, int priority)
-        : PlayerCommand(0x12B, priority), m_position(0), m_rotation(0),
+        : PlayerCommand(TYPE_START_EXTERNAL_CONTROL, priority), m_position(0), m_rotation(0),
           m_controlFlags(controlFlags) {}                     /* 0x8009E8D8 */
     virtual void Execute(boost::weak_ptr<CharInfo> receiver); /* 0x8009A414 */
 
@@ -589,7 +669,8 @@ CHECK_SIZEOF(StartExternalControlCommand, 0x28);
 /* Ends what StartExternalControlCommand started: the player falls (Behavior::ExternalControl). */
 class EndExternalControlCommand : public PlayerCommand {
   public:
-    EndExternalControlCommand(int priority) : PlayerCommand(0x12C, priority) {} /* 0x8009E614 */
+    EndExternalControlCommand(int priority)
+        : PlayerCommand(TYPE_END_EXTERNAL_CONTROL, priority) {} /* 0x8009E614 */
 };
 CHECK_SIZEOF(EndExternalControlCommand, 0x14);
 
@@ -635,7 +716,8 @@ class ElectricCircuitCommand : public PlayerCommand {
   public:
     /* 0x801F8A5C */
     ElectricCircuitCommand(const Path &path, int priority, bool blendRotation)
-        : PlayerCommand(0x131, priority), m_path(path), m_blendRotation(blendRotation) {}
+        : PlayerCommand(TYPE_ELECTRIC_CIRCUIT, priority), m_path(path),
+          m_blendRotation(blendRotation) {}
     virtual void Execute(boost::weak_ptr<CharInfo> receiver); /* 0x80099DB0 */
 
     /* 0x14 */ Path m_path;
@@ -682,8 +764,9 @@ CHECK_SIZEOF(CancelActingCommand, 0x14);
  * (Game/PlayerUtility.h) sends it. */
 class ResetCameraCommand : public PlayerCommand {
   public:
-    ResetCameraCommand(int priority) : PlayerCommand(0x136, priority) {} /* 0x800B81B4 */
-    virtual void Execute(boost::weak_ptr<CharInfo> receiver);            /* 0x80099898 */
+    ResetCameraCommand(int priority)
+        : PlayerCommand(TYPE_RESET_CAMERA, priority) {}       /* 0x800B81B4 */
+    virtual void Execute(boost::weak_ptr<CharInfo> receiver); /* 0x80099898 */
 };
 CHECK_SIZEOF(ResetCameraCommand, 0x14);
 

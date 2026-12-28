@@ -18,12 +18,12 @@ CHECK_SIZEOF(BombServerParams, 0x4);
 
 /* BombServer (class name from RTTI; the gadget's descriptor is "BombServer"): a dispenser that
  * hands out a Bomb (TYPE_BOMB) or a HealingUnit (TYPE_HEAL_UNIT), the classes that the two spawn
- * functions it calls construct (names from RTTI). A command with the id 0xD starts a round while
- * it is in STATE_IDLE or STATE_COOLDOWN: in STATE_WAIT_CLEAR its timer runs down only while no
- * Bomb, HealingUnit, player or NPC (CharInfo::IsPlayerOrNpc) is in its probe sphere, after which
+ * functions it calls construct (names from RTTI). A UseCommand starts a round while it is in
+ * STATE_IDLE or STATE_COOLDOWN: in STATE_WAIT_CLEAR its timer runs down only while no Bomb,
+ * HealingUnit, player or NPC (CharInfo::IsPlayerOrNpc) is in its probe sphere, after which
  * STATE_WAIT_SPAWN subtracts dt unconditionally for a 1.0f delay before spawning the item, and
- * STATE_COOLDOWN counts down 0.5f before returning to STATE_IDLE (behaviour inferred). Member
- * names and the names of the non-virtual methods are inferred from the code. */
+ * STATE_COOLDOWN counts down 0.5f before returning to STATE_IDLE (behaviour inferred). Member names
+ * and the names of the non-virtual methods are inferred from the code. */
 class BombServer : public Gadget {
   public:
     /* Dispenser item types (names from parameter label "Type 0:Bomb 1:HealUnit"). */

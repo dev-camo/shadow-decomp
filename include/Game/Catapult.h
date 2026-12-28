@@ -27,14 +27,13 @@ struct CatapultParams {
 CHECK_SIZEOF(CatapultParams, 0x18);
 
 /* Catapult::Catapult (class name from RTTI; the gadget's descriptor is "CATAPULT"): shows the
- * CATAPULT.BIN model entry that the parameter "model" selects. Command id 11 sets bit 1 of m_flags
- * and plays sound 0x7548 at the character info; command id 12 then clears that bit and enters
- * state 3 for 1.5 seconds (see OnCommand), and a UseCommand (id 13), accepted only in state 2 with
- * bit 1 set, records the character that uses the catapult and sets bit 0; the next update then
- * launches that character, if its weak pointer still locks, along the y axis
- * turned by the character info's rotations and the parameters X and Z, with a speed that the
- * parameter "level" selects (behaviour inferred). Member names and the names of the non-virtual
- * methods are inferred. */
+ * CATAPULT.BIN model entry that the parameter "model" selects. A RideCommand sets bit 1 of m_flags
+ * and plays sound 0x7548 at the character info; a LeaveCommand then clears that bit and enters
+ * state 3 for 1.5 seconds (see OnCommand), and a UseCommand, accepted only in state 2 with bit 1
+ * set, records the character that uses the catapult and sets bit 0; the next update then launches
+ * that character, if its weak pointer still locks, along the y axis turned by the character info's
+ * rotations and the parameters X and Z, with a speed that the parameter "level" selects (behaviour
+ * inferred). Member names and the names of the non-virtual methods are inferred. */
 class Catapult : public Gadget {
   public:
     Catapult(Task *parent, SetAdapter *owner);
@@ -51,13 +50,13 @@ class Catapult : public Gadget {
     /* Places the model at the character info, turned about the y axis by the character info's
      * rotation (name inferred). */
     void UpdateModelMatrix();
-    /* The character info's command handler (name inferred). In state 1 or 3 a RideCommand (0xB)
-     * sets bit 1 of m_flags, enters state 2, passes m_modelIndex and 1 to the model's
-     * RequestMotion, sets the character info's id to ID_CATAPULT_RIDDEN and plays sound 0x7548 at
-     * the character info. In state 2 with bit 1 set, a LeaveCommand (0xC) enters state 3 for 1.5
-     * seconds, calls the model's EnableCollisionCallbacks and passes m_modelIndex and 2 to its
-     * RequestMotion, and a UseCommand (0xD) records its user and sets bit 0; both clear bit 1 and
-     * set the id back to ID_CATAPULT, and the UseCommand plays sound 0x7549. */
+    /* The character info's command handler (name inferred). In state 1 or 3 a RideCommand sets bit
+     * 1 of m_flags, enters state 2, passes m_modelIndex and 1 to the model's RequestMotion, sets
+     * the character info's id to ID_CATAPULT_RIDDEN and plays sound 0x7548 at the character info.
+     * In state 2 with bit 1 set, a LeaveCommand enters state 3 for 1.5 seconds, calls the model's
+     * EnableCollisionCallbacks and passes m_modelIndex and 2 to its RequestMotion, and a UseCommand
+     * records its user and sets bit 0; both clear bit 1 and set the id back to ID_CATAPULT, and the
+     * UseCommand plays sound 0x7549. */
     void OnCommand(CharCommand &command);
 
     static const char *s_name;
@@ -67,12 +66,12 @@ class Catapult : public Gadget {
     /* 0x40 */ boost::weak_ptr<CharInfo> m_user; /* the user of the last UseCommand */
     /* 0x48 */ s32 m_modelIndex; /* the entry identifier passed to the model lookup */
     /* 0x4C */ CatapultParams m_params;
-    /* 0 after construction or a reset, 1 ready, 2 after command id 11, 3 waiting for m_timer to
-     * run out (inferred). */
+    /* 0 after construction or a reset, 1 ready, 2 after a RideCommand, 3 waiting for m_timer to run
+     * out (inferred). */
     /* 0x64 */ s32 m_state;
     /* Seconds left in state 3. */
     /* 0x68 */ float m_timer;
-    /* Bit 0: launch at the next update; bit 1: set by command id 11 (inferred). */
+    /* Bit 0: launch at the next update; bit 1: set by a RideCommand (inferred). */
     /* 0x6C */ BitSet32 m_flags;
 };
 CHECK_SIZEOF(Catapult, 0x70);

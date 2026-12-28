@@ -11,11 +11,11 @@
 namespace Player {
 namespace Npc {
 
-NpcCommand::NpcCommand(u16 id, int priority) : CharCommand(id, priority) {}
+NpcCommand::NpcCommand(u16 type, int priority) : CharCommand(type, priority) {}
 
 NpcCommand::~NpcCommand() {}
 
-HideCommand::HideCommand() : NpcCommand(0x401, 4) {}
+HideCommand::HideCommand() : NpcCommand(TYPE_HIDE, 4) {}
 
 HideCommand::~HideCommand() {}
 
@@ -36,7 +36,7 @@ const char *HideCommand::GetName() const {
 }
 
 ShowCommand::ShowCommand(Reason reason, int priority)
-    : NpcCommand(0x402, priority), m_reason(reason) {}
+    : NpcCommand(TYPE_SHOW, priority), m_reason(reason) {}
 
 ShowCommand::~ShowCommand() {}
 
@@ -72,7 +72,7 @@ const char *ShowCommand::GetName() const {
 }
 
 EnemyDeadByPlayerCommand::EnemyDeadByPlayerCommand(EnemyGroup group, int count)
-    : NpcCommand(0x403, 4), m_group(group), m_count(count) {}
+    : NpcCommand(TYPE_ENEMY_DEAD_BY_PLAYER, 4), m_group(group), m_count(count) {}
 
 EnemyDeadByPlayerCommand::~EnemyDeadByPlayerCommand() {}
 

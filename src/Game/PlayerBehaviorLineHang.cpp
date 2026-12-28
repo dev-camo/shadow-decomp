@@ -130,7 +130,7 @@ void LineHang::Finalize(Type::Id) {
 
 void LineHang::OnCommand(CharCommand *command) {
     switch (command->m_type) {
-    case 1:
+    case CharCommand::TYPE_ACCELERATE_INPUT:
         if (!m_charInfo.expired()) {
             boost::shared_ptr<CharInfo> target = m_charInfo.lock();
             if (target.get() != 0) {
@@ -139,7 +139,7 @@ void LineHang::OnCommand(CharCommand *command) {
             }
         }
         break;
-    case 6: {
+    case CharCommand::TYPE_ACCELERATE: {
         AccelerateCommand *accelCmd = static_cast<AccelerateCommand *>(command);
         if (IsNearZero(accelCmd->m_acceleration)) {
             m_streamUp = m_player->m_worldUp;
@@ -149,13 +149,13 @@ void LineHang::OnCommand(CharCommand *command) {
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     }
-    case 0x104:
+    case PlayerCommand::TYPE_START_JUMP:
         if (m_player->m_status.Test(PlayerStatus::Stream)) {
             m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Stream));
             command->m_flags |= CharCommand::FLAG_RECEIVED;
         }
         break;
-    case 0x106:
+    case PlayerCommand::TYPE_START_ACTION:
         switch (m_mode) {
         case MODE_VERTICAL:
             m_flags.Set(FLAG_ACTION_HELD);
@@ -170,10 +170,10 @@ void LineHang::OnCommand(CharCommand *command) {
         }
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
-    case 0x107:
+    case PlayerCommand::TYPE_END_ACTION:
         m_flags.Reset(FLAG_ACTION_HELD);
         break;
-    case 0x111: {
+    case PlayerCommand::TYPE_TOUCH_LINE: {
         TouchLineCommand *touchCmd = static_cast<TouchLineCommand *>(command);
         if (m_charInfo.lock() == touchCmd->m_charInfo.lock()) {
             m_line = touchCmd->m_line;
@@ -181,7 +181,7 @@ void LineHang::OnCommand(CharCommand *command) {
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     }
-    case 0x122: {
+    case PlayerCommand::TYPE_STREAM: {
         StreamCommand *streamCmd = static_cast<StreamCommand *>(command);
         if (streamCmd->m_enable != 0) {
             EnterStream();

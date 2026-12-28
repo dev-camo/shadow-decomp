@@ -70,7 +70,7 @@ class ContainerUnbreak : public Gadget {
     /* When there is a model, places it at m_charInfo's position, turned about the y axis by the
      * rotation's y (x and z are not used). */
     void UpdateModelMatrix();
-    /* m_charInfo's command handler. A SetTransparentCommand (0x17) passes its alpha to the model's
+    /* m_charInfo's command handler. A SetTransparentCommand passes its alpha to the model's
      * SetOpacity when it is below 1 and calls the model's ResetOpacity otherwise (each only when
      * there is a model); every other command is ignored. It does not set a bit in the command's
      * flags. */

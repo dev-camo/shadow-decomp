@@ -142,17 +142,17 @@ class ContainerWeapon : public GadgetPickup::PickupBase {
     /* m_charInfo's grab position handler; as ContainerNormal::OnSetGrabPosition. */
     void OnSetGrabPosition(PickupCharInfo::SetGrabPositionArgs &args);
     /* m_charInfo's command handler; marks every command as received after handling it. The
-     * CastCommand (0x12) and SetTransparentCommand (0x17) cases are ContainerNormal's. The others:
-     * - PickupCommand (0x11), in STATE_WAITING with FLAG_PICKED clear: keeps the command's picker,
-     *   clears bit 0 of m_charInfo's target flags, calls the model's DisableCollision(0, -1) and
-     *   releases m_behavior; enters STATE_PICKED and sets FLAG_MOVING and FLAG_PICKED.
-     * - ThrowCommand (0x13), in STATE_HELD: as ContainerNormal's, but without the call of the
-     *   model's DisableAllCollisionSettings, and with m_params.kind, SELECT_WEAPON, m_params.weapon
-     *   and SCORE_CONTAINER_WEAPON for fn_8027B338.
-     * - VacuumCommand (0x14), in STATE_WAITING: calls the model's DisableAllCollisionSettings,
-     *   passes the command, the model, m_params.kind, SELECT_WEAPON, m_params.weapon, the
-     *   container's own position and rotation and SCORE_CONTAINER_WEAPON to fn_80254384, releases
-     *   the model and enters STATE_VACUUMED.
+     * CastCommand and SetTransparentCommand cases are ContainerNormal's. The others:
+     * - PickupCommand, in STATE_WAITING with FLAG_PICKED clear: keeps the command's picker, clears
+     *   bit 0 of m_charInfo's target flags, calls the model's DisableCollision(0, -1) and releases
+     *   m_behavior; enters STATE_PICKED and sets FLAG_MOVING and FLAG_PICKED.
+     * - ThrowCommand, in STATE_HELD: as ContainerNormal's, but without the call of the model's
+     *   DisableAllCollisionSettings, and with m_params.kind, SELECT_WEAPON, m_params.weapon and
+     *   SCORE_CONTAINER_WEAPON for fn_8027B338.
+     * - VacuumCommand, in STATE_WAITING: calls the model's DisableAllCollisionSettings, passes the
+     *   command, the model, m_params.kind, SELECT_WEAPON, m_params.weapon, the container's own
+     *   position and rotation and SCORE_CONTAINER_WEAPON to fn_80254384, releases the model and
+     *   enters STATE_VACUUMED.
      * Other commands, and these ones in other states, only get the flag bit. */
     void OnCommand(CharCommand &command);
 

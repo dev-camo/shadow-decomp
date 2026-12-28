@@ -510,14 +510,14 @@ void TVehicleCarMove::fn_801BDFA8() {
     field_0x2A8.field_0x0.y = body->m_position.y + param->field_0x8C;
 }
 
-/* The car's command handler (behaviour inferred): SetAngleCommand (id 3) sets the yaw,
- * ClrVelocityCommand (id 4) zeroes the body's velocity, speed and the wheels' velocities,
- * SetVelocityCommand (id 5) sets them from half its velocity and turns the body to face it; each
- * of them marks the command as received (id 7 is ignored). A command that is not marked
- * goes on to TVehicleBase::fn_801B6860. The casts are tested. */
+/* The car's command handler (behaviour inferred): SetAngleCommand sets the yaw, ClrVelocityCommand
+ * zeroes the body's velocity, speed and the wheels' velocities, SetVelocityCommand sets them from
+ * half its velocity and turns the body to face it; each of them marks the command as received (a
+ * DamageCommand is ignored). A command that is not marked goes on to TVehicleBase::fn_801B6860. The
+ * casts are tested. */
 void TVehicleCarMove::fn_801BDD84(CharCommand *command) {
     switch (command->m_type) {
-    case 3: {
+    case CharCommand::TYPE_SET_ANGLE: {
         SetAngleCommand *angle = dynamic_cast<SetAngleCommand *>(command);
         if (angle != 0) {
             m_bodies[0].m_rotation.y = angle->m_angles.y;
@@ -525,14 +525,14 @@ void TVehicleCarMove::fn_801BDD84(CharCommand *command) {
         command->SetReceived();
         break;
     }
-    case 4:
+    case CharCommand::TYPE_CLR_VELOCITY:
         m_bodies[0].field_0x34 = 0.0f;
         m_bodies[0].field_0x28 = Vector3(0.0f, 0.0f, 0.0f);
         m_bodies[0].m_wheels[0].field_0xC = Vector3(0.0f, 0.0f, 0.0f);
         m_bodies[0].m_wheels[1].field_0xC = Vector3(0.0f, 0.0f, 0.0f);
         command->SetReceived();
         break;
-    case 5: {
+    case CharCommand::TYPE_SET_VELOCITY: {
         SetVelocityCommand *velocity = dynamic_cast<SetVelocityCommand *>(command);
         if (velocity != 0) {
             m_bodies[0].field_0x28 = velocity->m_velocity * lbl_805E8598;
@@ -551,7 +551,7 @@ void TVehicleCarMove::fn_801BDD84(CharCommand *command) {
         command->SetReceived();
         break;
     }
-    case 7:
+    case CharCommand::TYPE_DAMAGE:
         break;
     }
 

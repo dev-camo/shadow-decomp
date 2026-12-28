@@ -4319,7 +4319,7 @@ UpdateStateWithTarget__Q233@unnamed@NpcControlSonicType_cpp@12NpcSonicTypeFf = .
 __ct__Q25boost31weak_ptr<Q26Player10PlayerBase>Fv = .text:0x8006EE6C; // type:function size:0x10 scope:weak
 __ct__Q26Player18StartAttackCommandFi = .text:0x8006EE7C; // type:function size:0x44 scope:weak
 __dt__Q26Player13PlayerCommandFv = .text:0x8006EEC0; // type:function size:0x5C scope:weak
-__ct__Q26Player13PlayerCommandFii = .text:0x8006EF1C; // type:function size:0x40 scope:weak
+__ct__Q26Player13PlayerCommandFQ36Player13PlayerCommand4Typei = .text:0x8006EF1C; // type:function size:0x40 scope:weak
 UpdateState__Q233@unnamed@NpcControlSonicType_cpp@12NpcSonicTypeFf = .text:0x8006EF5C; // type:function size:0x80 scope:local
 UpdateTargetPoint__Q233@unnamed@NpcControlSonicType_cpp@12NpcSonicTypeFv = .text:0x8006EFDC; // type:function size:0x348 scope:local
 WatchPlayer__Q233@unnamed@NpcControlSonicType_cpp@12NpcSonicTypeFf = .text:0x8006F324; // type:function size:0x1A4 scope:local
@@ -21649,7 +21649,7 @@ assign_to<Q35boost3_bi77bind_t<v,PFRQ216CommandCollision4Args_v,Q35boost3_bi22li
 assign_to<Q35boost3_bi77bind_t<v,PFRQ216CommandCollision4Args_v,Q35boost3_bi22list1<Q25boost6arg<1>>>>__Q25boost82function1<v,RQ216CommandCollision4Args,Q23std34allocator<Q25boost13function_base>>FQ35boost3_bi77bind_t<v,PFRQ216CommandCollision4Args_v,Q35boost3_bi22list1<Q25boost6arg<1>>>Q45boost6detail8function16function_obj_tag = .text:0x8025E884; // type:function size:0x90 scope:local
 OnCollision__FRQ216CommandCollision4Args = .text:0x8025E914; // type:function size:0x1F0 scope:local
 __ct__Q213GadgetCommand14MoveEndCommandFfi = .text:0x8025EB04; // type:function size:0x54 scope:weak
-__ct__Q213GadgetCommand13GadgetCommandFii = .text:0x8025EB58; // type:function size:0x40 scope:weak
+__ct__Q213GadgetCommand13GadgetCommandFQ313GadgetCommand13GadgetCommand4Typei = .text:0x8025EB58; // type:function size:0x40 scope:weak
 __ct__Q213GadgetCommand16MoveStartCommandFfi = .text:0x8025EB98; // type:function size:0x54 scope:weak
 Finalize__15EscapePlaneColiFv = .text:0x8025EBEC; // type:function size:0x4
 Initialize__15EscapePlaneColiFv = .text:0x8025EBF0; // type:function size:0x4

@@ -22,7 +22,7 @@
 #include "layout_check.h"
 
 SetAngleCommand::SetAngleCommand(const Angle3 &angles, RotateOrder order, int priority)
-    : CharCommand(3, priority), m_angles(angles), m_order(order) {}
+    : CharCommand(TYPE_SET_ANGLE, priority), m_angles(angles), m_order(order) {}
 
 void WarpCharacter(const boost::weak_ptr<CharInfo> &target, const Vector3 &position,
                    const Angle3 &rotation) {

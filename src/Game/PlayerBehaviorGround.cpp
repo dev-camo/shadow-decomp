@@ -53,7 +53,7 @@ void Ground::OnCommand(CharCommand *command) {
     }
 
     switch (command->m_type) {
-    case 0x10C: {
+    case PlayerCommand::TYPE_SET_LOOP_PATH: {
         SetLoopPathCommand *loopCmd = dynamic_cast<SetLoopPathCommand *>(command);
         if (loopCmd != 0) {
             if (m_player->m_touchFlags.Test(PlayerTouch::Loop) &&
@@ -64,10 +64,10 @@ void Ground::OnCommand(CharCommand *command) {
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     }
-    case 0x124:
+    case PlayerCommand::TYPE_START_PARALLEL_MOVE:
         m_player->m_motion->SetMotion(PlayerMotion::STATE_PARALLEL_MOVE, 15.0f);
         break;
-    case 0x125:
+    case PlayerCommand::TYPE_END_PARALLEL_MOVE:
         m_player->m_motion->SetMotion(PlayerMotion::STATE_RUN, 15.0f);
         break;
     }

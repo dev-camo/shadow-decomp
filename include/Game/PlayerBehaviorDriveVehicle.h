@@ -59,9 +59,8 @@ class DriveVehicle : public Behavior {
     /* Also leaves the vehicle. */
     virtual void Finalize(Type::Id nextId);
     /* Does nothing when the vehicle does not exist any more.
-     * - TouchLineCommand (0x111) and TouchHangCommand (0x112): are marked as received, so that they
-     *   have no effect.
-     * - AccelerateInputCommand (1) and ControlVehicleCommand (0x15): the vehicle gets a copy while
+     * - TouchLineCommand and TouchHangCommand: are marked as received, so that they have no effect.
+     * - AccelerateInputCommand and ControlVehicleCommand: the vehicle gets a copy while
      *   FLAG_DRIVING is set. */
     virtual void OnCommand(CharCommand *command);
     /* Runs the mode and takes the player's velocity from the distance that it has moved. Requests

@@ -108,8 +108,8 @@ CHECK_SIZEOF(RingState, 0x14);
  * descriptor's "parabola" type, along a line with a sine-shaped offset along x (the "type"
  * parameter). The rings are drawn by a draw layer named "SetRing", and each has a Target and a
  * probe sphere. A ring is collected when a player or NPC that takes items (CharInfo::CanGetItem)
- * touches its probe, or when a command (ids 0x14 and 0xD) names its target. With "ghost" equal to
- * 1, a collected ring stays, is drawn with a second clump and is suspended for a while; with any
+ * touches its probe, or when a VacuumCommand or a UseCommand names its target. With "ghost" equal
+ * to 1, a collected ring stays, is drawn with a second clump and is suspended for a while; with any
  * other value it is removed. The owner keeps a RingState with the rings that are left (behaviour
  * inferred). Method and member names marked "(name inferred)" are not original. */
 class Ring : public Gadget {

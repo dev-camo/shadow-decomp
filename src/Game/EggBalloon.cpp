@@ -562,7 +562,7 @@ void SetEggBalloon::FindMatrixFrames(int set) {
 
 void SetEggBalloon::OnCommand(CharCommand &command) {
     switch (command.m_type) {
-    case 0x303: {
+    case GadgetCommand::GadgetCommand::TYPE_ATTACK_START: {
         GadgetCommand::AttackStartCommand &start =
             static_cast<GadgetCommand::AttackStartCommand &>(command);
 
@@ -629,7 +629,7 @@ void SetEggBalloon::OnCommand(CharCommand &command) {
         break;
     }
 
-    case 0x304:
+    case GadgetCommand::GadgetCommand::TYPE_ATTACK_END:
         m_flags.Reset(FLAG_FIRE_RIGHT_GUN);
         m_flags.Reset(FLAG_AIM_RIGHT_GUN);
         m_flags.Reset(FLAG_FIRE_LEFT_GUN);

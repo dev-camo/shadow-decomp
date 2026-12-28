@@ -152,8 +152,8 @@ void UserInput::Update(float dt) {
                 consumed = true;
 #if !defined(VERSION_GUPE8P)
                 /* Japan (GUPJ8P) and PAL (GUPP8P) only: when the B command sent to another
-                 * character has type 0xD, call PlayerBase::IgnoreInputForTime with 0.25f. */
-                if (cmdB.press->m_type == 0xD) {
+                 * character is a UseCommand, call PlayerBase::IgnoreInputForTime with 0.25f. */
+                if (cmdB.press->m_type == CharCommand::TYPE_USE) {
                     m_player->IgnoreInputForTime(0.25f);
                 }
 #endif
@@ -561,53 +561,53 @@ void UserInput::fn_8009FA8C(const CommandPair *cmdX, const CommandPair *cmdA,
 
     if (cmdX->press != 0) {
         switch (cmdX->press->m_type) {
-        case 0x123:
+        case PlayerCommand::TYPE_GET_ON_VEHICLE:
             commandX = ActionButtons::COMMAND_X_VEHICLE;
             break;
-        case 0x102:
+        case PlayerCommand::TYPE_START_ATTACK:
             if (m_player->m_status.Test(PlayerStatus::HasWeapon)) {
                 commandX = ActionButtons::COMMAND_X_WEAPON;
             }
             break;
-        case 0x115:
+        case PlayerCommand::TYPE_START_USE_WEAPON:
             commandX = ActionButtons::COMMAND_X_WEAPON;
             break;
-        case 0x109:
+        case PlayerCommand::TYPE_SLIDING:
             commandX = ActionButtons::COMMAND_X_SLIDING;
             break;
-        case 0x15:
+        case CharCommand::TYPE_CONTROL_VEHICLE:
             break;
         }
     }
 
     if (cmdB->press != 0) {
         switch (cmdB->press->m_type) {
-        case 0x110:
+        case PlayerCommand::TYPE_LIGHT_DASH:
             commandB = ActionButtons::COMMAND_B_LIGHT_DASH;
             break;
-        case 0x119:
+        case PlayerCommand::TYPE_CAST_WEAPON:
             commandB = ActionButtons::COMMAND_B_CAST;
             break;
-        case 0x118:
+        case PlayerCommand::TYPE_PICKUP_WEAPON:
             if (m_player->m_status.Test(PlayerStatus::HasWeapon)) {
                 commandB = ActionButtons::COMMAND_B_WEAPON_CHANGE;
             } else {
                 commandB = ActionButtons::COMMAND_B_PICKUP;
             }
             break;
-        case 0x10F:
+        case PlayerCommand::TYPE_DARK_SPIN:
             commandB = ActionButtons::COMMAND_B_DARK_SPIN_DASH;
             break;
-        case 0x11E:
+        case PlayerCommand::TYPE_THROW:
             commandB = ActionButtons::COMMAND_B_THROW;
             break;
-        case 0x109:
+        case PlayerCommand::TYPE_SLIDING:
             commandB = ActionButtons::COMMAND_B_SLIDING;
             break;
-        case 0x10E:
+        case PlayerCommand::TYPE_SPIN_DASH:
             commandB = ActionButtons::COMMAND_B_SPIN_DASH;
             break;
-        case 0x11C:
+        case PlayerCommand::TYPE_APPROACH_CONTROL:
             switch (static_cast<ApproachControlCommand *>(cmdB->press)->m_action) {
             case ApproachControlCommand::ACTION_PICKUP_OBJECT:
                 commandB = ActionButtons::COMMAND_B_PICKUP;
@@ -617,7 +617,7 @@ void UserInput::fn_8009FA8C(const CommandPair *cmdX, const CommandPair *cmdA,
                 break;
             }
             break;
-        case 0x123: {
+        case PlayerCommand::TYPE_GET_ON_VEHICLE: {
             boost::shared_ptr<Vehicle::TVehicleBase> vehicle =
                 static_cast<GetOnVehicleCommand *>(cmdB->press)->m_vehicle.lock();
             if (vehicle) {
@@ -628,10 +628,10 @@ void UserInput::fn_8009FA8C(const CommandPair *cmdX, const CommandPair *cmdA,
             }
             break;
         }
-        case 0x15:
+        case CharCommand::TYPE_CONTROL_VEHICLE:
             commandB = ActionButtons::COMMAND_B_CONTROL_VEHICLE;
             break;
-        case 0xF:
+        case CharCommand::TYPE_CANCEL:
             commandB = ActionButtons::COMMAND_B_CANCEL;
             break;
         }
@@ -639,13 +639,13 @@ void UserInput::fn_8009FA8C(const CommandPair *cmdX, const CommandPair *cmdA,
 
     if (cmdY->press != 0) {
         switch (cmdY->press->m_type) {
-        case 0x119:
+        case PlayerCommand::TYPE_CAST_WEAPON:
             commandY = ActionButtons::COMMAND_Y_CAST;
             break;
-        case 0x113:
+        case PlayerCommand::TYPE_CHAOS_BLAST:
             commandY = ActionButtons::COMMAND_Y_CHAOS_BLAST;
             break;
-        case 0x114:
+        case PlayerCommand::TYPE_CHAOS_CONTROL:
             commandY = ActionButtons::COMMAND_Y_CHAOS_CONTROL;
             break;
         }

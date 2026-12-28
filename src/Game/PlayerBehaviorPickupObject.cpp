@@ -68,11 +68,11 @@ void PickupObject::Finalize(Type::Id) {
 
 void PickupObject::OnCommand(CharCommand *command) {
     switch (command->m_type) {
-    case 0xE:
+    case CharCommand::TYPE_READY:
         m_flags.Set(FLAG_PICKED_UP);
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
-    case 0xF:
+    case CharCommand::TYPE_CANCEL:
         m_flags.Set(FLAG_CANCELLED);
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;

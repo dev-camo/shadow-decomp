@@ -199,12 +199,12 @@ void Parachute::UpdateMotion(float dt) {
 
 void Parachute::OnCommand(CharCommand &command) {
     switch (command.m_type) {
-    case 12:
+    case CharCommand::TYPE_LEAVE:
         m_stateFlags.Set(FLAG_RELEASED);
         m_state = STATE_RELEASE;
         break;
 
-    case 1: {
+    case CharCommand::TYPE_ACCELERATE_INPUT: {
         AccelerateInputCommand *accelerate = static_cast<AccelerateInputCommand *>(&command);
 
         m_charInfo->m_acceleration = accelerate->m_input * 80.0f;

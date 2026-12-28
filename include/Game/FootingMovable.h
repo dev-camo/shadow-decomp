@@ -146,11 +146,11 @@ class FootingMovable : public Gadget {
      * weak pointer to it, possibly empty, to the model's parts (GadgetModelInfo::ForAllParts with
      * AddPartToParticleCtrl); then calls its PlayRefExternal(-1) when there is one. */
     void SetupParticleCtrl();
-    /* The character info's command handler: a SetTransparentCommand (id 0x17) with m_enable set
-     * passes m_alpha to the model's SetOpacity and, for up to 16 ranges of the selected model
-     * entry's probe (when it still exists), keeps each UnkSlot10 word in m_probeFlags and stores it
-     * back with bit 0x100 set; with m_enable clear it calls the model's ResetOpacity and stores the
-     * kept words back. Both need a model. Every command is marked as received. */
+    /* The character info's command handler: a SetTransparentCommand with m_enable set passes
+     * m_alpha to the model's SetOpacity and, for up to 16 ranges of the selected model entry's
+     * probe (when it still exists), keeps each UnkSlot10 word in m_probeFlags and stores it back
+     * with bit 0x100 set; with m_enable clear it calls the model's ResetOpacity and stores the kept
+     * words back. Both need a model. Every command is marked as received. */
     void OnCommand(CharCommand &command);
     /* The damage callback of the model entry: while FLAG_DAMAGE_PAUSE is set, a bullet or a laser
      * enters STATE_DAMAGE_PAUSE for "pause damage" seconds (keeping the state in m_resumeState),

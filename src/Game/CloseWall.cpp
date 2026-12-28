@@ -1,14 +1,15 @@
 /* CloseWall::SetCloseWall (class name from RTTI; the gadget's descriptor is "CLOSE WALL"): two
  * instances of CLOSEWALL.BIN, each on a character info of its own, that stand half the parameter
  * "width" away from the gadget's position on either side, along its x axis turned by its y
- * rotation. When either character info receives command id 11 while the gadget waits, the walls
- * move towards the position by "speed" times dt at each update, requesting sound 0x7849, until
- * they are s_closedOffset away from it (behaviour inferred). File name inferred from the class.
- * Method names marked "(name inferred)" are not original. Definitions are in reverse address order
+ * rotation. When either character info receives a RideCommand while the gadget waits, the walls
+ * move towards the position by "speed" times dt at each update, requesting sound 0x7849, until they
+ * are s_closedOffset away from it (behaviour inferred). File name inferred from the class. Method
+ * names marked "(name inferred)" are not original. Definitions are in reverse address order
  * (deferred inlining emits functions last-defined first). */
 /* TNumEdit.h comes before CharaColliBaseCharInfo.h, in the order their names appear in the unit's
  * .rodata (alphabetical order would reverse them). */
 #include "Game/TNumEdit.h"
+#include "Game/CharCommand.h"
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/CloseWall.h"
 #include "Game/CharCommandUnit.h"
@@ -158,7 +159,7 @@ void SetCloseWall::UpdateModelMatrices() {
 
 void SetCloseWall::OnCommand(CharCommand &command) {
     switch (command.m_type) {
-    case 11:
+    case CharCommand::TYPE_RIDE:
         if (m_state == STATE_WAIT) {
             m_state = STATE_CLOSING;
         }

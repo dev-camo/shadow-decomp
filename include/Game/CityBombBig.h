@@ -16,8 +16,8 @@
 
 /* CityBombBig (class name from RTTI; the gadget's descriptor is "CITY_BOMB_BIG"): the
  * CITYBOMBBIG.BIN model, with sound 0x714A started by the constructor (PlayLoopAt). Reading the
- * owner puts it in STATE_ARMED with a health of 10. Command 0x1A puts it in STATE_IDLE unless it
- * is in STATE_COUNTDOWN, and command 0x1B puts it back in STATE_ARMED from STATE_IDLE. Only in
+ * owner puts it in STATE_ARMED with a health of 10. A BindCommand puts it in STATE_IDLE unless it
+ * is in STATE_COUNTDOWN, and a ReleaseCommand puts it back in STATE_ARMED from STATE_IDLE. Only in
  * STATE_ARMED do attacks subtract their damage from the health; the attack after which the health
  * is below 0, or 0 as IsNearZero judges it, sets FLAG_TRIGGERED in m_stateFlags. An update in
  * STATE_ARMED that finds FLAG_TRIGGERED set enters STATE_COUNTDOWN, and from then on each update
@@ -71,8 +71,8 @@ class CityBombBig : public Gadget {
      * m_missionTarget is not null, passes it the position s_objectHeight above the character
      * info's position (GiMissionTarget::SetPosition). */
     void UpdateModelMatrix();
-    /* The character info's command handler: command 0x1A enters STATE_IDLE unless the state is
-     * STATE_COUNTDOWN, command 0x1B enters STATE_ARMED only from STATE_IDLE. Every command is
+    /* The character info's command handler: a BindCommand enters STATE_IDLE unless the state is
+     * STATE_COUNTDOWN, a ReleaseCommand enters STATE_ARMED only from STATE_IDLE. Every command is
      * marked as received. */
     void OnCommand(CharCommand &command);
     /* The damage callback. In STATE_ARMED every attack takes its damage from the health

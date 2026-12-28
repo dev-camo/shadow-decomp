@@ -157,11 +157,11 @@ BkChaosAI::BkChaosAI() {
 
 BkChaosAI::~BkChaosAI() {}
 
-/* Command 0x14 (the same command BkWingLargeAI answers with ResistVacuum) goes to the enemy's
- * StartCombine and ReleaseChibis and is marked as received; other commands go to EnemyBaseAI. */
+/* A VacuumCommand (which BkWingLargeAI answers with ResistVacuum) goes to the enemy's StartCombine
+ * and ReleaseChibis and is marked as received; other commands go to EnemyBaseAI. */
 void BkChaosAI::fn_8019DC9C(CharCommand &command) {
     switch (command.m_type) {
-    case 0x14:
+    case CharCommand::TYPE_VACUUM:
         m_chaos->StartCombine();
         m_chaos->ReleaseChibis();
         command.m_flags |= CharCommand::FLAG_RECEIVED;

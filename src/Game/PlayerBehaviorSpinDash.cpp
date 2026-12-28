@@ -10,6 +10,7 @@
 #include "Game/PlayerBehaviorLanding.h"
 #include "Game/PlayerCalc.h"
 #include "Game/PlayerCharaColli.h"
+#include "Game/PlayerCommand.h"
 #include "Game/PlayerEffect.h"
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"
@@ -76,17 +77,17 @@ void SpinDash::Finalize(Type::Id) {
 
 void SpinDash::OnCommand(CharCommand *command) {
     switch (command->m_type) {
-    case 0x107:
+    case PlayerCommand::TYPE_END_ACTION:
         m_released = true;
         m_sound.Stop();
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
-    case 0x104:
+    case PlayerCommand::TYPE_START_JUMP:
         if (!CanStandUp()) {
             command->m_flags |= CharCommand::FLAG_RECEIVED;
         }
         break;
-    case 0x113:
+    case PlayerCommand::TYPE_CHAOS_BLAST:
         if (!CanStandUp()) {
             m_player->m_sound->PlaySound(0);
             command->m_flags |= CharCommand::FLAG_RECEIVED;

@@ -7,6 +7,7 @@
  * boost::bind(&Researcher::OnCommand, this, _1); its manager, invoker and copy functions come from
  * the boost headers. */
 #include "Game/Researcher.h"
+#include "Game/CharCommand.h"
 #include "Game/CharCommandUnit.h"
 #include "Game/CharInfo.h"
 #include "Game/GadgetTypeInfo.h"
@@ -170,7 +171,7 @@ void Researcher::UpdateModelMatrix() {
 
 void Researcher::OnCommand(CharCommand &command) {
     switch (command.m_type) {
-    case 16:
+    case CharCommand::TYPE_RECOVER:
         if (m_state == STATE_WAITING) {
             Mission::Type::Id type = Mission::Type::Hero;
             if (g_gameState.sequence.isHardMode) {

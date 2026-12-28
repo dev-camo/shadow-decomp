@@ -141,9 +141,9 @@ class ScatteringRing : public Task {
     /* Gives the ring to the first player or NPC of args that takes items (GiveRing) and returns
      * whether there was one (name inferred). */
     bool IsTouched(ColliDetectArgs &args);
-    /* The character info's command handler: for a command with the id 0x14 it passes the command,
-     * the position, a copy of the rotation and field_0x34 to CreateVacuumRing, finishes the task
-     * and marks the command as received; other ids are ignored (name inferred). */
+    /* The character info's command handler: for a VacuumCommand it passes the command, the
+     * position, a copy of the rotation and field_0x34 to CreateVacuumRing, finishes the task and
+     * marks the command as received; other commands are ignored (name inferred). */
     void OnCommand(CharCommand &command);
     /* The draw layer's callback: unless FLAG_HIDDEN is set, draws the clump at the position, turned
      * by the y rotation, when there is a clump and a sphere of radius 5 there is in the camera's

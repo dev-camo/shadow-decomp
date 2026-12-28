@@ -74,8 +74,8 @@ class CityBombSmall : public Gadget {
      * when m_target is not null; and when m_missionTarget is not null, passes it the position
      * s_object2Height above the character info's position (GiMissionTarget::SetPosition). */
     void UpdateModelMatrix();
-    /* The character info's command handler. Command 0x14 (a VacuumCommand), only in STATE_WAITING
-     * with FLAG_TRIGGERED clear: creates a VacuumCityBombSmall with the command, the model,
+    /* The character info's command handler. A VacuumCommand, only in STATE_WAITING with
+     * FLAG_TRIGGERED clear: creates a VacuumCityBombSmall with the command, the model,
      * m_missionTarget and the particle control at the character info's position and rotation
      * (fn_802F46E4; when the task's allocation fails, no task retains the vacuum object, and the
      * creator releases it, with its references, before it returns), releases the gadget's own

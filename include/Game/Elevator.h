@@ -35,7 +35,7 @@ CHECK_SIZEOF(ElevatorParams, 0x10);
  * - In STATE_START (set by ReadOwner, which the constructor and ResetFromOwner call) the next
  *   update enters STATE_WAITING, to wait for the switch of its com id, when the id is > 0,
  *   otherwise STATE_AT_START.
- * - In STATE_AT_START or STATE_TO_START, command 11 enters STATE_TO_DESTINATION.
+ * - In STATE_AT_START or STATE_TO_START, a RideCommand enters STATE_TO_DESTINATION.
  * - In STATE_TO_DESTINATION and STATE_AT_DESTINATION, an update in which the nearest character is
  *   "range" or more away horizontally (IsNearestAway) enters STATE_TO_START and ends there without
  *   moving; the movement back to the start begins on a later update.
@@ -105,7 +105,7 @@ class Elevator : public Gadget {
      * comparison of the squared distance with the square of "range" is true for equality). False
      * when there is none. */
     bool IsNearestAway();
-    /* The character info's command handler: command 11 enters STATE_TO_DESTINATION from
+    /* The character info's command handler: a RideCommand enters STATE_TO_DESTINATION from
      * STATE_AT_START or STATE_TO_START. Other commands and states are ignored. */
     void OnCommand(CharCommand &command);
     /* Creates the crash info for the "model" parameter and the model that it names. When it names a

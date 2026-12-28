@@ -7,6 +7,7 @@
 #include "Game/PlayerBehaviorLanding.h"
 #include "Game/PlayerCalc.h"
 #include "Game/PlayerCharaColli.h"
+#include "Game/PlayerCommand.h"
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"
 #include "Game/PlayerWeaponBase.h"
@@ -60,13 +61,13 @@ void GroundAttack::Finalize(Type::Id) {
 
 void GroundAttack::OnCommand(CharCommand *command) {
     switch (command->m_type) {
-    case 0x102:
+    case PlayerCommand::TYPE_START_ATTACK:
         if (!m_player->m_status.Test(PlayerStatus::HoldObject)) {
             m_flags.Set(FLAG_NEXT_ATTACK);
         }
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
-    case 0x103:
+    case PlayerCommand::TYPE_END_ATTACK:
         m_flags.Reset(FLAG_SPIN_DASH);
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;

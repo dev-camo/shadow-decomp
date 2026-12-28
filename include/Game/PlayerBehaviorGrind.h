@@ -64,15 +64,13 @@ class Grind : public Behavior {
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     /* Also sets the status bit IgnoreSearchPathUntilLeft and turns the player upright. */
     virtual void Finalize(Type::Id nextId);
-    /* - SetPositionCommand (2) and LaunchCommand (0x121): are marked as received, so that they have
-     *   no effect.
-     * - SetAngleCommand (3): turns the player, and the direction of travel with it
+    /* - SetPositionCommand and LaunchCommand: are marked as received, so that they have no effect.
+     * - SetAngleCommand: turns the player, and the direction of travel with it
      *   (Path::AlignToPlayer).
-     * - ClrVelocityCommand (4) and SetVelocityCommand (5): set m_speed, the first one to 0 and the
-     *   second one to the length of its velocity.
-     * - StartAttackCommand (0x102), StartJumpCommand (0x104), StartActionCommand (0x106) and
-     *   ThrowCommand (0x11E): set their flag for Update. StartActionCommand does not while the
-     *   player holds an object. */
+     * - ClrVelocityCommand and SetVelocityCommand: set m_speed, the first one to 0 and the second
+     *   one to the length of its velocity.
+     * - StartAttackCommand, StartJumpCommand, StartActionCommand and ThrowCommand: set their flag
+     *   for Update. StartActionCommand does not while the player holds an object. */
     virtual void OnCommand(CharCommand *command);
     /* Moves the player along the rail and runs the mode. Requests Fall at the end of the rail.
      *

@@ -282,7 +282,7 @@ void Controller::Update(float dt) {
 
 void Controller::OnCommand(CharCommand &command) {
     switch (command.m_type) {
-    case 0x301: {
+    case GadgetCommand::GadgetCommand::TYPE_MOVE_START: {
         GadgetCommand::MoveStartCommand *moveStart =
             dynamic_cast<GadgetCommand::MoveStartCommand *>(&command);
 
@@ -293,7 +293,7 @@ void Controller::OnCommand(CharCommand &command) {
         }
         break;
     }
-    case 0x302: {
+    case GadgetCommand::GadgetCommand::TYPE_MOVE_END: {
         GadgetCommand::MoveEndCommand *moveEnd =
             dynamic_cast<GadgetCommand::MoveEndCommand *>(&command);
 
@@ -307,7 +307,7 @@ void Controller::OnCommand(CharCommand &command) {
         }
         break;
     }
-    case 9: {
+    case CharCommand::TYPE_SWITCH: {
         SwitchCommand *switchCommand = dynamic_cast<SwitchCommand *>(&command);
 
         if (switchCommand != 0 && m_pathControl != 0) {
@@ -319,7 +319,7 @@ void Controller::OnCommand(CharCommand &command) {
         }
         break;
     }
-    case 6: {
+    case CharCommand::TYPE_ACCELERATE: {
         AccelerateCommand *accelerate = dynamic_cast<AccelerateCommand *>(&command);
 
         if (accelerate != 0) {
@@ -330,7 +330,7 @@ void Controller::OnCommand(CharCommand &command) {
         }
         break;
     }
-    case 2: {
+    case CharCommand::TYPE_SET_POSITION: {
         SetPositionCommand *setPosition = dynamic_cast<SetPositionCommand *>(&command);
 
         if (setPosition != 0) {
@@ -344,12 +344,12 @@ void Controller::OnCommand(CharCommand &command) {
         }
         break;
     }
-    case 0x303:
+    case GadgetCommand::GadgetCommand::TYPE_ATTACK_START:
         if (m_object.get() != 0) {
             m_object->OnCommand(command);
         }
         break;
-    case 0x304:
+    case GadgetCommand::GadgetCommand::TYPE_ATTACK_END:
         if (m_object.get() != 0) {
             m_object->OnCommand(command);
         }

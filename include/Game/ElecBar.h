@@ -51,8 +51,8 @@ class ElecBarSub {
     /* Places the model, the line and the probe at the character info, moved by m_offset up or
      * back by the gadget's type and scaled by "scale" along x (name inferred). */
     void UpdateModelMatrix();
-    /* The character info's command handler: a RideCommand (id 11) stores its rider in m_rider,
-     * command id 12 releases it (name inferred). */
+    /* The character info's command handler: a RideCommand stores its rider in m_rider, a
+     * LeaveCommand releases it (name inferred). */
     void OnCommand(CharCommand &command);
     /* The probe's collision callback: for each player that touches the bar calls SendTouchLine with
      * the bar's character info and line (name inferred). */

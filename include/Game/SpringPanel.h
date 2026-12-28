@@ -25,9 +25,9 @@ CHECK_SIZEOF(SpringPanelParams, 0x8);
  * for a time, place it at m_position, give it the panel's y rotation and launch it along the
  * panel's y axis turned by its x and z rotations, with a speed that the parameter "level" selects.
  * The colour of its "mat" part cycles with the fractional part of a global float (behaviour
- * inferred). Command ids 0x1A and 0x1B sent to its character info clear and set bit 0 of the
- * Target's flag word (meaning unknown). Member names, the names of the non-virtual methods and the
- * parameters' pointer and reference spellings are inferred. */
+ * inferred). A BindCommand sent to its character info clears bit 0 of the Target's flag word
+ * (meaning unknown), a ReleaseCommand sets it. Member names, the names of the non-virtual methods
+ * and the parameters' pointer and reference spellings are inferred. */
 class SpringPanel : public Gadget {
   public:
     SpringPanel(Task *parent, SetAdapter *owner);
@@ -58,8 +58,8 @@ class SpringPanel : public Gadget {
      * more (a float above the int range) or a NaN takes none and leaves the colour unchanged.
      * Neither the model pointer nor the part's state is tested for null (name inferred). */
     void UpdateColor();
-    /* The command handler of the character info: command id 0x1A clears bit 0 of the Target's
-     * flag word and 0x1B sets it (name inferred; the meaning of the ids is unknown). */
+    /* The command handler of the character info: a BindCommand clears bit 0 of the Target's flag
+     * word and a ReleaseCommand sets it (name inferred). */
     void OnCommand(CharCommand &command);
     /* The model's collision callback: launches the players that touch the panel (LaunchChar), then
      * calls the model's DisableCollisionCallbacks with 1.0 when it launched one and the model

@@ -82,11 +82,11 @@ void InternalOption::ReceiveCommand(CharCommand *command) {
     m_player->ReceiveCommand(command);
 }
 
-/* When the player has an executer, a ScoreCommand (0x1C) goes to Executer::OnCommand first, and a
- * command that is marked as received goes no further. */
+/* When the player has an executer, a ScoreCommand goes to Executer::OnCommand first, and a command
+ * that is marked as received goes no further. */
 void InternalOption::ExecuteCommand(CharCommand *command) {
     if (m_player->m_executer != 0) {
-        if (command->m_type == 0x1C) {
+        if (command->m_type == CharCommand::TYPE_SCORE) {
             m_player->m_executer->OnCommand(command);
         }
         if (command->m_flags & CharCommand::FLAG_RECEIVED) {
@@ -112,7 +112,7 @@ void ExternalOption::ReceiveCommand(CharCommand *command) {
 /* As InternalOption's, up to the last call. */
 void ExternalOption::ExecuteCommand(CharCommand *command) {
     if (m_player->m_executer != 0) {
-        if (command->m_type == 0x1C) {
+        if (command->m_type == CharCommand::TYPE_SCORE) {
             m_player->m_executer->OnCommand(command);
         }
         if (command->m_flags & CharCommand::FLAG_RECEIVED) {

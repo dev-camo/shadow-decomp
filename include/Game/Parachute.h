@@ -24,7 +24,7 @@ namespace Parachute {
  * - STATE_OPENING waits for the end of the model's motion 2 (IsMotionEnd) and then sets
  *   FLAG_MOVING, which the constructor has already set.
  * - While FLAG_MOVING is set, every update moves the character info (see UpdateMotion). A hit
- *   within s_groundDistance below it, or the command 12, sets FLAG_RELEASED and starts
+ *   within s_groundDistance below it, or a LeaveCommand, sets FLAG_RELEASED and starts
  *   STATE_RELEASE, which sends the rider a Player::CancelBehaviorCommand and is followed by
  *   STATE_FINISHED, where the task finishes.
  * - Every command it sends is allocated with CharCommand's operator new and passed to
@@ -39,7 +39,7 @@ class Parachute : public Task {
 
     /* The bits of m_stateFlags (names inferred from where they are set and tested). */
     enum Flag {
-        /* Set by the command 12 and by a hit below the parachute; while it is clear, every update
+        /* Set by a LeaveCommand and by a hit below the parachute; while it is clear, every update
          * sends the rider a TouchHangCommand. Nothing clears it. */
         FLAG_RELEASED = 0,
         /* Set by the constructor and at the end of STATE_OPENING, cleared by a hit below the
@@ -73,8 +73,8 @@ class Parachute : public Task {
      * position within s_driftRadius of the anchor in the x-z plane and plays sound 0x100D at no
      * position with this task as the owner key. */
     void UpdateMotion(float dt);
-    /* The character info's command handler. Command 12 sets FLAG_RELEASED and starts STATE_RELEASE.
-     * Command 1 (an AccelerateInputCommand) makes its direction times 80, with y zeroed, the
+    /* The character info's command handler. A LeaveCommand sets FLAG_RELEASED and starts
+     * STATE_RELEASE. An AccelerateInputCommand makes its direction times 80, with y zeroed, the
      * character info's acceleration. Other commands are ignored. */
     void OnCommand(CharCommand &command);
 

@@ -19,7 +19,7 @@ class Stream : public Behavior {
     /* Plays STATE_STREAM (blend 0.0f) and lets go of the object that the player holds. */
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     virtual void Finalize(Type::Id nextId);
-    /* Requests Fall when a StreamCommand (0x122) says that the fan lets go of the player. */
+    /* Requests Fall when a StreamCommand says that the fan lets go of the player. */
     virtual void OnCommand(CharCommand *command);
     /* Moves the player, which the input can steer. */
     virtual void Update(float dt);

@@ -143,8 +143,8 @@ void UpDownReel::UpdateBody(float dt) {
         }
         break;
     case STATE_ARRIVED:
-        /* The ride stops in this state until command id 12 or ReadOwner sets STATE_WAITING; nothing
-         * moves the rope here. */
+        /* The ride stops in this state until a LeaveCommand or ReadOwner sets STATE_WAITING;
+         * nothing moves the rope here. */
         break;
     }
 
@@ -321,7 +321,7 @@ void UpDownReel::UpdateModelMatrix() {
 
 void UpDownReel::OnCommand(CharCommand &command) {
     switch (command.m_type) {
-    case 11:
+    case CharCommand::TYPE_RIDE:
         if (m_state == STATE_WAITING) {
             if (m_params.length - m_params.pos > 0.0f) {
                 m_state = STATE_SHORTENING;
@@ -334,20 +334,20 @@ void UpDownReel::OnCommand(CharCommand &command) {
             m_rideFlags.Set(RIDE_RIDDEN);
             m_rideFlags.Reset(RIDE_RELEASED);
             m_rideFlags.Reset(RIDE_NO_LAUNCH);
-            /* Command id 11 is a RideCommand, as in ElecBar's handler, which checks it with
-             * dynamic_cast; this handler reads its rider without a check (inferred). */
+            /* Unlike ElecBar's handler, which tests the command with dynamic_cast, this one takes
+             * it for a RideCommand without a check. */
             m_rider = static_cast<RideCommand &>(command).m_rider;
         }
         break;
-    case 12:
+    case CharCommand::TYPE_LEAVE:
         m_rideFlags.Set(RIDE_RELEASED);
         m_state = STATE_WAITING;
         m_sound.Stop();
         break;
-    case 15:
+    case CharCommand::TYPE_CANCEL:
         m_rideFlags.Set(RIDE_NO_LAUNCH);
         break;
-    case 1: {
+    case CharCommand::TYPE_ACCELERATE_INPUT: {
         static const float s_inputTurnStep = DegreesToRadians(2.0f);
         AccelerateInputCommand *accelerate = static_cast<AccelerateInputCommand *>(&command);
 

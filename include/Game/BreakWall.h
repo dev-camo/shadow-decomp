@@ -16,7 +16,7 @@ namespace BreakWall {
 
 /* BreakWall::BreakWall (class name from RTTI; the gadget's descriptor is "BREAKWALL"): a wall that
  * shows the model of BREAKWALL.BIN that its crash info names. An accepted attack that leaves it
- * health (of 3), or command id 11, while it is intact makes it cracked and switches to the model of
+ * health (of 3), or a RideCommand, while it is intact makes it cracked and switches to the model of
  * the same name with "_crack" behind it when there is one; an accepted attack that uses up its
  * health breaks it directly, as does a WallJumpCommand once it is cracked (attacks without the
  * required bits at 0x250 are rejected). On the next update it starts the crash effect, passes the
@@ -39,8 +39,8 @@ class BreakWall : public Gadget {
     /* Places the model at the character info, turned about the y axis by the character info's
      * rotation (name inferred). */
     void UpdateModelMatrix();
-    /* The character info's command handler: command id 11 cracks the intact wall, a
-     * WallJumpCommand (id 10) breaks the cracked wall (name inferred). */
+    /* The character info's command handler: a RideCommand cracks the intact wall, a WallJumpCommand
+     * breaks the cracked wall (name inferred). */
     void OnCommand(CharCommand &command);
     /* The damage callback of the model (name inferred). While the wall is intact or cracked, a
      * Chaos Blast, a bullet or an explosion takes its damage from the health, and so does an attack

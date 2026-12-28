@@ -52,69 +52,69 @@
 namespace {
 
 struct CommandName {
-    int id;
+    Player::PlayerCommand::Type type;
     const char *name;
 };
 
 /* The names of the commands, for PlayerCommand::GetName (USA (GUPE8P) 0x804B18DC; the names of the
  * table and of its type are inferred). */
-const CommandName s_commandNames[0x38] = {
-    {0x100, "Dummy"},
-    {0x101, "CancelBehavior"},
-    {0x102, "StartAttack"},
-    {0x103, "EndAttack"},
-    {0x104, "StartJump"},
-    {0x105, "EndJump"},
-    {0x106, "StartAction"},
-    {0x107, "EndAction"},
-    {0x108, "JumpDash"},
-    {0x109, "Sliding"},
-    {0x10A, "HomingAttack"},
-    {0x10B, "HomingJump"},
-    {0x10C, "SetLoopPath"},
-    {0x10D, "Grind"},
-    {0x10E, "SpinDash"},
-    {0x10F, "DarkSpin"},
-    {0x110, "LightDash"},
-    {0x111, "TouchLine"},
-    {0x112, "TouchHang"},
-    {0x114, "ChaosControl"},
-    {0x113, "ChaosBlast"},
-    {0x115, "StartUseWeapon"},
-    {0x116, "CancelUseWeapon"},
-    {0x117, "EndUseWeapon"},
-    {0x118, "PickupWeapon"},
-    {0x119, "CastWeapon"},
-    {0x11A, "AddWeapon"},
-    {0x11B, "GetItem"},
-    {0x11C, "ApproachControl"},
-    {0x11D, "PickupObject"},
-    {0x11E, "Throw"},
-    {0x11F, "TurnOver"},
-    {0x120, "Dash"},
-    {0x121, "Launch"},
-    {0x122, "Stream"},
-    {0x123, "GetOnVehicle"},
-    {0x124, "StartParallelMove"},
-    {0x125, "EndParallelMove"},
-    {0x126, "Invincible"},
-    {0x127, "IgnoreInput"},
-    {0x128, "IgnoreSearchPath"},
-    {0x129, "SetMotion"},
-    {0x12A, "SetExternalMotion"},
-    {0x12B, "StartExternalControl"},
-    {0x12C, "EndExternalControl"},
-    {0x12D, "SetGravity"},
-    {0x12E, "PressGround"},
-    {0x12F, "ToSuper"},
-    {0x130, "ToElectric"},
-    {0x131, "ElectricCircuit"},
-    {0x132, "WaitTalking"},
-    {0x133, "SetLookAtPosition"},
-    {0x134, "ActingAccelerate"},
-    {0x135, "CancelActing"},
-    {0x136, "ResetCamera"},
-    {0x137, "Reset"},
+const CommandName s_commandNames[] = {
+    {Player::PlayerCommand::TYPE_DUMMY, "Dummy"},
+    {Player::PlayerCommand::TYPE_CANCEL_BEHAVIOR, "CancelBehavior"},
+    {Player::PlayerCommand::TYPE_START_ATTACK, "StartAttack"},
+    {Player::PlayerCommand::TYPE_END_ATTACK, "EndAttack"},
+    {Player::PlayerCommand::TYPE_START_JUMP, "StartJump"},
+    {Player::PlayerCommand::TYPE_END_JUMP, "EndJump"},
+    {Player::PlayerCommand::TYPE_START_ACTION, "StartAction"},
+    {Player::PlayerCommand::TYPE_END_ACTION, "EndAction"},
+    {Player::PlayerCommand::TYPE_JUMP_DASH, "JumpDash"},
+    {Player::PlayerCommand::TYPE_SLIDING, "Sliding"},
+    {Player::PlayerCommand::TYPE_HOMING_ATTACK, "HomingAttack"},
+    {Player::PlayerCommand::TYPE_HOMING_JUMP, "HomingJump"},
+    {Player::PlayerCommand::TYPE_SET_LOOP_PATH, "SetLoopPath"},
+    {Player::PlayerCommand::TYPE_GRIND, "Grind"},
+    {Player::PlayerCommand::TYPE_SPIN_DASH, "SpinDash"},
+    {Player::PlayerCommand::TYPE_DARK_SPIN, "DarkSpin"},
+    {Player::PlayerCommand::TYPE_LIGHT_DASH, "LightDash"},
+    {Player::PlayerCommand::TYPE_TOUCH_LINE, "TouchLine"},
+    {Player::PlayerCommand::TYPE_TOUCH_HANG, "TouchHang"},
+    {Player::PlayerCommand::TYPE_CHAOS_CONTROL, "ChaosControl"},
+    {Player::PlayerCommand::TYPE_CHAOS_BLAST, "ChaosBlast"},
+    {Player::PlayerCommand::TYPE_START_USE_WEAPON, "StartUseWeapon"},
+    {Player::PlayerCommand::TYPE_CANCEL_USE_WEAPON, "CancelUseWeapon"},
+    {Player::PlayerCommand::TYPE_END_USE_WEAPON, "EndUseWeapon"},
+    {Player::PlayerCommand::TYPE_PICKUP_WEAPON, "PickupWeapon"},
+    {Player::PlayerCommand::TYPE_CAST_WEAPON, "CastWeapon"},
+    {Player::PlayerCommand::TYPE_ADD_WEAPON, "AddWeapon"},
+    {Player::PlayerCommand::TYPE_GET_ITEM, "GetItem"},
+    {Player::PlayerCommand::TYPE_APPROACH_CONTROL, "ApproachControl"},
+    {Player::PlayerCommand::TYPE_PICKUP_OBJECT, "PickupObject"},
+    {Player::PlayerCommand::TYPE_THROW, "Throw"},
+    {Player::PlayerCommand::TYPE_TURN_OVER, "TurnOver"},
+    {Player::PlayerCommand::TYPE_DASH, "Dash"},
+    {Player::PlayerCommand::TYPE_LAUNCH, "Launch"},
+    {Player::PlayerCommand::TYPE_STREAM, "Stream"},
+    {Player::PlayerCommand::TYPE_GET_ON_VEHICLE, "GetOnVehicle"},
+    {Player::PlayerCommand::TYPE_START_PARALLEL_MOVE, "StartParallelMove"},
+    {Player::PlayerCommand::TYPE_END_PARALLEL_MOVE, "EndParallelMove"},
+    {Player::PlayerCommand::TYPE_INVINCIBLE, "Invincible"},
+    {Player::PlayerCommand::TYPE_IGNORE_INPUT, "IgnoreInput"},
+    {Player::PlayerCommand::TYPE_IGNORE_SEARCH_PATH, "IgnoreSearchPath"},
+    {Player::PlayerCommand::TYPE_SET_MOTION, "SetMotion"},
+    {Player::PlayerCommand::TYPE_SET_EXTERNAL_MOTION, "SetExternalMotion"},
+    {Player::PlayerCommand::TYPE_START_EXTERNAL_CONTROL, "StartExternalControl"},
+    {Player::PlayerCommand::TYPE_END_EXTERNAL_CONTROL, "EndExternalControl"},
+    {Player::PlayerCommand::TYPE_SET_GRAVITY, "SetGravity"},
+    {Player::PlayerCommand::TYPE_PRESS_GROUND, "PressGround"},
+    {Player::PlayerCommand::TYPE_TO_SUPER, "ToSuper"},
+    {Player::PlayerCommand::TYPE_TO_ELECTRIC, "ToElectric"},
+    {Player::PlayerCommand::TYPE_ELECTRIC_CIRCUIT, "ElectricCircuit"},
+    {Player::PlayerCommand::TYPE_WAIT_TALKING, "WaitTalking"},
+    {Player::PlayerCommand::TYPE_SET_LOOK_AT_POSITION, "SetLookAtPosition"},
+    {Player::PlayerCommand::TYPE_ACTING_ACCELERATE, "ActingAccelerate"},
+    {Player::PlayerCommand::TYPE_CANCEL_ACTING, "CancelActing"},
+    {Player::PlayerCommand::TYPE_RESET_CAMERA, "ResetCamera"},
+    {Player::PlayerCommand::TYPE_RESET, "Reset"},
 };
 
 } // namespace
@@ -122,8 +122,8 @@ const CommandName s_commandNames[0x38] = {
 namespace Player {
 
 const char *PlayerCommand::GetName() const {
-    for (int i = 0; i < 0x38; i++) {
-        if (m_type == s_commandNames[i].id) {
+    for (int i = 0; i < sizeof(s_commandNames) / sizeof(s_commandNames[0]); i++) {
+        if (m_type == s_commandNames[i].type) {
             return s_commandNames[i].name;
         }
     }
@@ -185,12 +185,12 @@ void EndAttackCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
     m_flags |= FLAG_RECEIVED;
 }
 
-StartJumpCommand::StartJumpCommand(int priority) : PlayerCommand(0x104, priority) {
+StartJumpCommand::StartJumpCommand(int priority) : PlayerCommand(TYPE_START_JUMP, priority) {
     m_direction.Clear();
 }
 
 StartJumpCommand::StartJumpCommand(const Vector3 &direction, int priority)
-    : PlayerCommand(0x104, priority) {
+    : PlayerCommand(TYPE_START_JUMP, priority) {
     if (!IsNearZero(direction)) {
         m_direction = direction.Normalized();
     } else {
@@ -444,7 +444,7 @@ void TurnOverCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
 }
 
 LaunchCommand::LaunchCommand(int launchFlags, int priority)
-    : PlayerCommand(0x121, priority), m_launchFlags(launchFlags) {}
+    : PlayerCommand(TYPE_LAUNCH, priority), m_launchFlags(launchFlags) {}
 
 void LaunchCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
     boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
@@ -455,7 +455,7 @@ void LaunchCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
 }
 
 StreamCommand::StreamCommand(bool enable, int priority)
-    : PlayerCommand(0x122, priority), m_enable(enable) {}
+    : PlayerCommand(TYPE_STREAM, priority), m_enable(enable) {}
 
 void StreamCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
     boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
@@ -467,7 +467,7 @@ void StreamCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
 
 GetOnVehicleCommand::GetOnVehicleCommand(const boost::weak_ptr<Vehicle::TVehicleBase> &vehicle,
                                          int priority)
-    : PlayerCommand(0x123, priority) {
+    : PlayerCommand(TYPE_GET_ON_VEHICLE, priority) {
     m_vehicle = vehicle;
 }
 
@@ -602,7 +602,7 @@ void StartExternalControlCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
 }
 
 SetGravityCommand::SetGravityCommand(const Vector3 &direction, int priority)
-    : PlayerCommand(0x12D, priority) {
+    : PlayerCommand(TYPE_SET_GRAVITY, priority) {
     if (!IsNearZero(direction)) {
         m_direction = direction.Normalized();
     } else {
@@ -628,7 +628,7 @@ std::string SetGravityCommand::GetDescription() const {
     return CharCommand::GetDescription() + buf;
 }
 
-PressGroundCommand::PressGroundCommand(int priority) : PlayerCommand(0x12E, priority) {}
+PressGroundCommand::PressGroundCommand(int priority) : PlayerCommand(TYPE_PRESS_GROUND, priority) {}
 
 PressGroundCommand::~PressGroundCommand() {}
 
@@ -640,7 +640,7 @@ void PressGroundCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
     }
 }
 
-ToSuperCommand::ToSuperCommand(bool enable) : PlayerCommand(0x12F, 4), m_enable(enable) {}
+ToSuperCommand::ToSuperCommand(bool enable) : PlayerCommand(TYPE_TO_SUPER, 4), m_enable(enable) {}
 
 ToSuperCommand::~ToSuperCommand() {}
 
@@ -676,7 +676,7 @@ void ElectricCircuitCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
 }
 
 SetLookAtPositionCommand::SetLookAtPositionCommand(const Vector3 &position, float seconds)
-    : PlayerCommand(0x133, 4), m_position(position), m_seconds(seconds) {}
+    : PlayerCommand(TYPE_SET_LOOK_AT_POSITION, 4), m_position(position), m_seconds(seconds) {}
 
 SetLookAtPositionCommand::~SetLookAtPositionCommand() {}
 
@@ -689,7 +689,7 @@ void SetLookAtPositionCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
 }
 
 ActingAccelerateCommand::ActingAccelerateCommand(const Vector3 &direction, float seconds)
-    : PlayerCommand(0x134, 4), m_seconds(seconds), m_direction(direction) {}
+    : PlayerCommand(TYPE_ACTING_ACCELERATE, 4), m_seconds(seconds), m_direction(direction) {}
 
 void ActingAccelerateCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
     boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
@@ -699,7 +699,8 @@ void ActingAccelerateCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
     }
 }
 
-CancelActingCommand::CancelActingCommand(int priority) : PlayerCommand(0x135, priority) {}
+CancelActingCommand::CancelActingCommand(int priority)
+    : PlayerCommand(TYPE_CANCEL_ACTING, priority) {}
 
 void CancelActingCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
     boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
@@ -721,7 +722,7 @@ void ResetCameraCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
     }
 }
 
-ResetCommand::ResetCommand() : PlayerCommand(0x137, 0) {}
+ResetCommand::ResetCommand() : PlayerCommand(TYPE_RESET, 0) {}
 
 ResetCommand::~ResetCommand() {}
 

@@ -20,7 +20,44 @@ class CharInfo;
  * weak pointer's inline constructor or destructor. */
 class CharCommand {
   public:
-    CharCommand(u16 id, int priority) : m_type(id), m_priority(priority) {
+    /* The types of the common commands (Game/CharCommonCommand.h), with the names that their
+     * GetName returns. The other groups of commands have types of their own:
+     * Player::PlayerCommand::Type (from 0x100), EnemyBaseAI::CommandType (from 0x201),
+     * GadgetCommand::GadgetCommand::Type (from 0x301), Player::Npc::NpcCommand::Type (from 0x401)
+     * and Boss::Diablon::ToUnderCommand::Type (0x501). */
+    enum Type {
+        TYPE_ACCELERATE_INPUT = 0x1,
+        TYPE_SET_POSITION,
+        TYPE_SET_ANGLE,
+        TYPE_CLR_VELOCITY,
+        TYPE_SET_VELOCITY,
+        TYPE_ACCELERATE,
+        TYPE_DAMAGE,
+        TYPE_DEAD,
+        TYPE_SWITCH,
+        TYPE_WALL_JUMP,
+        TYPE_RIDE,
+        TYPE_LEAVE,
+        TYPE_USE,
+        TYPE_READY,
+        TYPE_CANCEL,
+        TYPE_RECOVER,
+        TYPE_PICKUP,
+        TYPE_CAST,
+        TYPE_THROW,
+        TYPE_VACUUM,
+        TYPE_CONTROL_VEHICLE,
+        TYPE_ANNOUNCE_ATTACK,
+        TYPE_SET_TRANSPARENT,
+        TYPE_SET_LIGHT,
+        TYPE_GENERATE,
+        TYPE_BIND,
+        TYPE_RELEASE,
+        TYPE_SCORE,
+        TYPE_SPRING
+    };
+
+    CharCommand(u16 type, int priority) : m_type(type), m_priority(priority) {
         m_flags = 0;
         m_comId = 0;
     }
@@ -65,7 +102,7 @@ class CharCommand {
         FLAG_TO_UNIT = 0x4
     };
 
-    /* 0x04 */ u16 m_type; /* the id (handlers switch on it) */
+    /* 0x04 */ u16 m_type; /* Type, or the enumeration of another group */
     /* Names the set objects that a command without FLAG_TO_UNIT is for (name inferred: the manager
      * passes it to SetManager::GetAdapters). Always 0, and the manager does nothing with them. */
     /* 0x06 */ u8 m_comId;

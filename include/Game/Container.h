@@ -42,19 +42,18 @@ CHECK_SIZEOF(ContainerParams, 0xC);
  * - The update after Initialize or Reset (STATE_START) creates m_behavior, or resets it when it
  *   exists, and enters STATE_WAITING, where each update passes the position, lowered by 10, through
  *   m_behavior's SetTransform, Update and GetPosition when m_behavior is not null.
- * - In STATE_WAITING with FLAG_PICKED clear a PickupCommand (id 0x11) makes it picked up (see
- *   OnCommand); the next update sends the picker a ReadyCommand only when the picker's weak pointer
- *   locks, and enters STATE_HELD either way. In STATE_HELD each update and each call of the grab
- *   position handler place it at the grab matrix (UpdateHeldPosition).
- * - In STATE_HELD a ThrowCommand (0x13) passes the model and the parameters to fn_8027B338,
- *   releases the model and enters STATE_THROWN; a CastCommand (0x12) starts STATE_FLYING, where
- *   UpdateMotion moves it and its sweep test, when fn_801BFC28 reports true, enters STATE_BROKEN.
+ * - In STATE_WAITING with FLAG_PICKED clear a PickupCommand makes it picked up (see OnCommand); the
+ *   next update sends the picker a ReadyCommand only when the picker's weak pointer locks, and
+ *   enters STATE_HELD either way. In STATE_HELD each update and each call of the grab position
+ *   handler place it at the grab matrix (UpdateHeldPosition).
+ * - In STATE_HELD a ThrowCommand passes the model and the parameters to fn_8027B338, releases the
+ *   model and enters STATE_THROWN; a CastCommand starts STATE_FLYING, where UpdateMotion moves it
+ *   and its sweep test, when fn_801BFC28 reports true, enters STATE_BROKEN.
  * - In STATE_WAITING an attack that is not a jump enters STATE_BROKEN (see OnDamage); the update in
  *   STATE_BROKEN calls SpawnDebris (fn_8033E644, which uses the model's entries only when the model
  *   is not null) and SpawnContents (fn_8033E828, which creates nothing for select 0 and lowers the
  *   position by 10 for select 4), then sets FLAG_DONE (see Update).
- * - In STATE_WAITING a VacuumCommand (0x14) hands the model to fn_80254384 and enters
- *   STATE_VACUUMED.
+ * - In STATE_WAITING a VacuumCommand hands the model to fn_80254384 and enters STATE_VACUUMED.
  * GadgetPickup::PickupBaseTask's update calls Update and then TestFlags with bit 1, which reports
  * FLAG_DONE, and finishes the task when it is true. Method, member and constant names are inferred,
  * and so are the parameters' pointer, reference and const spellings. */
@@ -196,29 +195,29 @@ class ContainerNormal : public GadgetPickup::PickupBase {
      * calls UpdateHeldPosition. */
     void OnSetGrabPosition(PickupCharInfo::SetGrabPositionArgs &args);
     /* m_charInfo's command handler; marks every command as received after handling it.
-     * - PickupCommand (0x11), in STATE_WAITING with FLAG_PICKED clear: clears field_0x10C, copies
-     *   the command's up direction to field_0xAC, sets field_0xA8 to -320 units, copies the
-     *   command's duration to field_0x110 and m_charInfo's position to field_0xC4, stores the point
-     *   10 units above the command's position, in that up direction, in field_0xD0, keeps the
-     *   command's picker, clears bit 0 of m_charInfo's target flags, calls the model's
+     * - PickupCommand, in STATE_WAITING with FLAG_PICKED clear: clears field_0x10C, copies the
+     *   command's up direction to field_0xAC, sets field_0xA8 to -320 units, copies the command's
+     *   duration to field_0x110 and m_charInfo's position to field_0xC4, stores the point 10 units
+     *   above the command's position, in that up direction, in field_0xD0, keeps the command's
+     *   picker, clears bit 0 of m_charInfo's target flags, calls the model's
      *   DisableCollision(0, -1) and releases m_behavior; enters STATE_PICKED and sets FLAG_PICKED
      *   and FLAG_MOVING.
-     * - ThrowCommand (0x13), in STATE_HELD: keeps the command's thrower as the breaker and copies
-     *   its up direction to field_0xAC, sets field_0xA8 to -320 units, resets m_charInfo's
-     *   acceleration with Vector3::Clear, raises its position by 10 units and sets its velocity to
-     *   the grab matrix's rotation applied to (0, 100, -150); calls the model's
-     *   DisableAllCollisionSettings, takes the grab matrix's angles (GetRotZXY) and passes the
-     *   thrower, the model, the parameters, m_charInfo's position, the angles, m_charInfo's
-     *   velocity, field_0xAC * field_0xA8 and GetScoreId() to fn_8027B338; then releases the model
-     *   and enters STATE_THROWN.
-     * - CastCommand (0x12), in STATE_HELD: copies the command's up direction to field_0xAC, sets
+     * - ThrowCommand, in STATE_HELD: keeps the command's thrower as the breaker and copies its up
+     *   direction to field_0xAC, sets field_0xA8 to -320 units, resets m_charInfo's acceleration
+     *   with Vector3::Clear, raises its position by 10 units and sets its velocity to the grab
+     *   matrix's rotation applied to (0, 100, -150); calls the model's DisableAllCollisionSettings,
+     *   takes the grab matrix's angles (GetRotZXY) and passes the thrower, the model, the
+     *   parameters, m_charInfo's position, the angles, m_charInfo's velocity, field_0xAC *
+     *   field_0xA8 and GetScoreId() to fn_8027B338; then releases the model and enters
+     *   STATE_THROWN.
+     * - CastCommand, in STATE_HELD: copies the command's up direction to field_0xAC, sets
      *   field_0xA8 to -320 units, resets m_charInfo's acceleration, raises its position by 10 units
      *   and sets its velocity to the grab matrix's rotation applied to (0, 100, 0); enters
      *   STATE_FLYING and sets FLAG_ACCELERATE, FLAG_MOVING and FLAG_SWEEP.
-     * - VacuumCommand (0x14), in STATE_WAITING: calls the model's DisableAllCollisionSettings,
-     *   passes the command, the model, the parameters, the container's own position and rotation
-     *   and GetScoreId() to fn_80254384, releases the model and enters STATE_VACUUMED.
-     * - SetTransparentCommand (0x17), in any state: when its alpha is < 1, passes it to the model's
+     * - VacuumCommand, in STATE_WAITING: calls the model's DisableAllCollisionSettings, passes the
+     *   command, the model, the parameters, the container's own position and rotation and
+     *   GetScoreId() to fn_80254384, releases the model and enters STATE_VACUUMED.
+     * - SetTransparentCommand, in any state: when its alpha is < 1, passes it to the model's
      *   SetOpacity, otherwise (also for a NaN) calls its ResetOpacity; either only when the model
      *   pointer is not null.
      * Other commands, and these ones in other states, only get the flag bit. */

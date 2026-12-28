@@ -33,9 +33,9 @@ CHECK_SIZEOF(TurnOverParams, 0x8);
  * in the resource key that the constructor passes with it to ResourceManager::GetData and
  * CreateGadgetModelInfo (the common or the stage's gadget file). The gadget shows the model entry
  * that the parameter "model" selects and keeps a LineTarget on the segment between the model's
- * frames 1000 and 1001. In STATE_IDLE, command 14 requests motion 1 of the entry
- * (GadgetModelInfo::RequestMotion) and enters STATE_LIFTING. In STATE_LIFTING, a UseCommand (id 13)
- * records its user, requests motion 2 and enters STATE_TURNING, and command 15 clears the user,
+ * frames 1000 and 1001. In STATE_IDLE, a ReadyCommand requests motion 1 of the entry
+ * (GadgetModelInfo::RequestMotion) and enters STATE_LIFTING. In STATE_LIFTING, a UseCommand records
+ * its user, requests motion 2 and enters STATE_TURNING, and a CancelCommand clears the user,
  * requests motion 3 and enters STATE_CANCELLING, which returns to STATE_IDLE. After STATE_TURNING
  * the gadget waits in STATE_WAITING and STATE_FINISHING and then finishes (see UpdateBody).
  * ScoreCommands go on to the recorded user (see OnCommand). Behaviour inferred; method, member and
@@ -55,7 +55,7 @@ class TurnOverTask : public Gadget {
      * - STATE_RESET: when there is a model, creates the particle control (CreateGadgetParticleCtrl)
      *   and hands it to the model's parts (AddPartToParticleCtrl); passes 4 to its PlayRefExternal
      *   when there is one; enters STATE_IDLE.
-     * - STATE_IDLE: nothing (it waits for command 14).
+     * - STATE_IDLE: nothing (it waits for a ReadyCommand).
      * - STATE_LIFTING: while bit 1 of m_soundFlags is clear, counts m_timer down by dt and, once it
      *   is <= 0, requests the lift-up sound (PlaySound(0)) and sets the bit, also when there is no
      *   such sound.
@@ -103,16 +103,15 @@ class TurnOverTask : public Gadget {
      * turned about the y axis by the character info's rotation, to fn_801E73B0 (name inferred). */
     void UpdateLineTarget();
     /* The character info's command handler (name inferred; see the class comment). Each accepted
-     * command 14, 13 or 15 calls UpdatePositions after it requests the motion.
-     * - Command 14, only in STATE_IDLE: sets m_timer to 0.2, clears bit 1 of m_soundFlags and
+     * ReadyCommand, UseCommand or CancelCommand calls UpdatePositions after it requests the motion.
+     * - ReadyCommand, only in STATE_IDLE: sets m_timer to 0.2, clears bit 1 of m_soundFlags and
      *   passes 1 to the particle control's Play when there is one.
-     * - UseCommand (id 13), only in STATE_LIFTING: sets m_timer to 2, keeps the motion control of
-     *   the entry (GadgetModelInfo::GetMotionPlayWork) in m_motion, passes 2 to the particle
-     *   control's Play when there is one and -1 to the probe's UnkSlot1 when m_charCollision is not
-     *   null.
-     * - Command 15, only in STATE_LIFTING: clears m_user.
-     * - ScoreCommand (id 28), in any state: while m_user still locks, passes it a new ScoreCommand
-     *   with the received one's numbers (a null pointer when the allocation fails). */
+     * - UseCommand, only in STATE_LIFTING: sets m_timer to 2, keeps the motion control of the entry
+     *   (GadgetModelInfo::GetMotionPlayWork) in m_motion, passes 2 to the particle control's Play
+     *   when there is one and -1 to the probe's UnkSlot1 when m_charCollision is not null.
+     * - CancelCommand, only in STATE_LIFTING: clears m_user.
+     * - ScoreCommand, in any state: while m_user still locks, passes it a new ScoreCommand with the
+     *   received one's numbers (a null pointer when the allocation fails). */
     void OnCommand(CharCommand &command);
     /* The attack's callback before a hit: sets param.m_isCancelled when the attack object of
      * param's m_defender and its owner still exist and the owner's category is CATEGORY_PLAYER. */
@@ -151,7 +150,7 @@ class TurnOverTask : public Gadget {
     /* 0x50 */ boost::shared_ptr<GadgetCharCollision> m_charCollision;
     /* The motion control of the model entry, kept by the UseCommand. */
     /* 0x58 */ boost::weak_ptr<_stMtnPlayWork> m_motion;
-    /* The user of the last accepted UseCommand; an accepted command 15 clears it; resets do not
+    /* The user of the last accepted UseCommand; an accepted CancelCommand clears it; resets do not
      * touch it. */
     /* 0x60 */ boost::weak_ptr<CharInfo> m_user;
     /* 0x68 */ s32 m_state;
@@ -159,17 +158,17 @@ class TurnOverTask : public Gadget {
      * constructor and by a reset that changes the model entry; nothing checks them for null. */
     /* 0x6C */ RwFrame *m_frame1000;
     /* 0x70 */ RwFrame *m_frame1001;
-    /* Seconds left in STATE_LIFTING (before the lift-up sound), STATE_WAITING and
-     * STATE_FINISHING. A UseCommand or command 15 that arrives before STATE_LIFTING's timer is
-     * <= 0 leaves that state without the lift-up sound (the UseCommand sets the timer to 2, which
-     * STATE_WAITING later counts down). */
+    /* Seconds left in STATE_LIFTING (before the lift-up sound), STATE_WAITING and STATE_FINISHING.
+     * A UseCommand or CancelCommand that arrives before STATE_LIFTING's timer is <= 0 leaves that
+     * state without the lift-up sound (the UseCommand sets the timer to 2, which STATE_WAITING
+     * later counts down). */
     /* 0x74 */ float m_timer;
     /* 0x78 */ s32 m_modelIndex; /* the entry identifier passed to the model lookups */
     /* 0x7C */ TurnOverParams m_params;
     /* 0x84 */ GadgetBuilder::GadgetData *m_gadgetData; /* the data of the model's file */
     /* Bit 1: set once STATE_LIFTING has made its lift-up sound request (whether or not the lookup
-     * found a sound); an accepted command 14 clears it. The constructor starts it clear; ReadOwner
-     * and ResetFromOwner do not touch it. */
+     * found a sound); an accepted ReadyCommand clears it. The constructor starts it clear;
+     * ReadOwner and ResetFromOwner do not touch it. */
     /* 0x88 */ BitSet32 m_soundFlags;
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */

@@ -345,71 +345,71 @@ void EnemyBaseAI::UpdateCtrl(float dt) {
 }
 
 /* The character info's command handler (the constructor binds it when the enemy's character info
- * locks). Commands 0x201 to 0x20C call slots 0x34 to 0x60 in order; the second switch handles
- * commands by id. After the switches the command is passed to its slot 0x0C with a weak pointer
- * to the enemy's character info when bit 1 of its m_flags is clear (0x8019E4F0-0x8019E4F8 reload
- * and test the byte), so a command that arrives with the bit set is not passed on either. */
+ * locks). The commands of CommandType call slots 0x34 to 0x60 in order; the second switch handles
+ * common commands. After the switches the command's Execute is called with a weak pointer to the
+ * enemy's character info when the command is not marked as received (0x8019E4F0-0x8019E4F8 reload
+ * and test the byte), so a command that arrives with the mark is not executed either. */
 void EnemyBaseAI::fn_8019DC9C(CharCommand &command) {
     switch (command.m_type) {
-    case 0x201:
+    case COMMAND_IDLE:
         fn_8019D504();
         command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
-    case 0x202:
+    case COMMAND_START:
         fn_8019D4D8();
         command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
-    case 0x203:
+    case COMMAND_WAIT:
         fn_8019D428();
         command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
-    case 0x204:
+    case COMMAND_UNKNOWN_204:
         fn_8019D378();
         command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
-    case 0x205:
+    case COMMAND_CAUTION:
         fn_8019D278();
         command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
-    case 0x206:
+    case COMMAND_ATTACK:
         fn_8019D1C8();
         command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
-    case 0x207:
+    case COMMAND_UNKNOWN_207:
         fn_8019D0C8();
         command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
-    case 0x208:
+    case COMMAND_GUARD:
         fn_8019CF6C();
         command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
-    case 0x209:
+    case COMMAND_DAMAGED:
         fn_8019CE10();
         command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
-    case 0x20A:
+    case COMMAND_DEAD:
         fn_8019CCB4();
         command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
-    case 0x20B:
+    case COMMAND_UNKNOWN_20B:
         fn_8019CCB0();
         command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
-    case 0x20C:
+    case COMMAND_RECOVER:
         fn_8019CB4C();
         command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     }
 
     switch (command.m_type) {
-    case 0x16:
+    case CharCommand::TYPE_ANNOUNCE_ATTACK:
         command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
-    case 0x19:
+    case CharCommand::TYPE_GENERATE:
         m_stateMachine.ChangeState(EnemyAIState_EnemyBaseAI_WarpWait::Instance());
         command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
-    case 0x1A:
+    case CharCommand::TYPE_BIND:
         if (g_gameState.clock.stageFrameCount - m_enemy->field_0xF8 < 10 &&
             !m_enemy->m_status->fn_8017B83C()->Test(0xE) && !m_enemy->m_status->IsDead()) {
             m_enemy->m_status->fn_8017B83C()->Set(0xE);
@@ -418,7 +418,7 @@ void EnemyBaseAI::fn_8019DC9C(CharCommand &command) {
         }
         command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
-    case 0x1B:
+    case CharCommand::TYPE_RELEASE:
         // The original calls Set(0xE) here and tests the flags word through the returned object
         // (0x8019E07C), which is never zero after the Set; case 0x1A tests the same bit with Test
         // before setting it.
@@ -429,7 +429,7 @@ void EnemyBaseAI::fn_8019DC9C(CharCommand &command) {
         }
         command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
-    case 0x10: {
+    case CharCommand::TYPE_RECOVER: {
         RecoverCommand &recover = static_cast<RecoverCommand &>(command);
         m_enemy->m_status->AddHp(recover.m_amount);
         Matrix34 *matrix = m_enemy->m_display->fn_8019448C(m_enemy->m_parameter->fn_80192B58());
@@ -449,13 +449,13 @@ void EnemyBaseAI::fn_8019DC9C(CharCommand &command) {
         command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     }
-    case 0x17: {
+    case CharCommand::TYPE_SET_TRANSPARENT: {
         SetTransparentCommand &transparent = static_cast<SetTransparentCommand &>(command);
         m_enemy->SetCameraTransparency(transparent.m_enable, transparent.m_cameraIndex);
         command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     }
-    case 0x14: {
+    case CharCommand::TYPE_VACUUM: {
         VacuumCommand &vacuum = static_cast<VacuumCommand &>(command);
         boost::shared_ptr<EnemyRender> model = m_enemy->m_display->fn_80181038();
         if (model.get() != 0) {

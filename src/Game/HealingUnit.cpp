@@ -175,7 +175,7 @@ void HealingUnit::SetTransform(const Vector3 *position, const Angle3 *rotation) 
 
 void HealingUnit::OnCommand(CharCommand &command) {
     switch (command.m_type) {
-    case 0x11: /* PickupCommand */
+    case CharCommand::TYPE_PICKUP:
         if (m_state == STATE_WAITING && !m_flags.Test(FLAG_PICKED)) {
             m_picker = static_cast<PickupCommand &>(command).m_picker;
             m_charInfo->m_target->ClearFlags(1);
@@ -186,7 +186,7 @@ void HealingUnit::OnCommand(CharCommand &command) {
         }
         break;
 
-    case 0x13: /* ThrowCommand */
+    case CharCommand::TYPE_THROW:
         if (m_state == STATE_HELD) {
             field_0x90 = static_cast<ThrowCommand &>(command).m_up;
             field_0x8C = MetersToUnits(-32.0f);
@@ -202,7 +202,7 @@ void HealingUnit::OnCommand(CharCommand &command) {
         }
         break;
 
-    case 0x12: /* CastCommand */
+    case CharCommand::TYPE_CAST:
         if (m_state == STATE_HELD) {
             field_0x90 = static_cast<CastCommand &>(command).m_up;
             field_0x8C = MetersToUnits(-32.0f);
@@ -217,7 +217,7 @@ void HealingUnit::OnCommand(CharCommand &command) {
         }
         break;
 
-    case 0x14: /* VacuumCommand */
+    case CharCommand::TYPE_VACUUM:
         if (m_state == STATE_WAITING) {
             m_model->DisableAllCollisionSettings();
             fn_8033F0F8(&command, m_model, 1, &m_position, &m_rotation);

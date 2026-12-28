@@ -34,10 +34,10 @@ class Ground : public Behavior {
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     virtual void Finalize(Type::Id nextId);
     /* Handles three commands, and these only in MODE_RUN:
-     * - SetLoopPathCommand (0x10C): the player follows the path, if it touches the loop (touch flag
-     *   Loop) and has the ability StickToGround.
-     * - StartParallelMoveCommand (0x124): plays STATE_PARALLEL_MOVE (blend 15.0f).
-     * - EndParallelMoveCommand (0x125): plays STATE_RUN (blend 15.0f). */
+     * - SetLoopPathCommand: the player follows the path, if it touches the loop (touch flag Loop)
+     *   and has the ability StickToGround.
+     * - StartParallelMoveCommand: plays STATE_PARALLEL_MOVE (blend 15.0f).
+     * - EndParallelMoveCommand: plays STATE_RUN (blend 15.0f). */
     virtual void OnCommand(CharCommand *command);
     /* Runs the mode. Around it:
      * - A weapon that has fired slows the player down (WeaponBase::GetShootBrake).

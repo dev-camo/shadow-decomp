@@ -19,7 +19,7 @@ class Idle : public Behavior {
     /* Plays STATE_IDLE (blend 5.0f) and lets the head turn to the target (SetLookAtTarget). */
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     virtual void Finalize(Type::Id nextId);
-    /* WaitTalkingCommand (0x132), which is sent now and then while the player waits (see
+    /* WaitTalkingCommand, which is sent now and then while the player waits (see
      * Executer::UpdateWaitTalking): the player makes the gesture that goes with a spoken line
      * (motion parameter -1.0f). Every fifth time, or later if it holds an object then, it makes
      * another one (-2.0f) and marks the command as received, and then it says nothing. */

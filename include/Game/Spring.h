@@ -42,8 +42,8 @@ class Spring : public Gadget {
     /* Places the model at the character info's position, turned by its x and z rotations, and
      * m_position and the target object at (0, 10, 0) in that frame (name inferred). */
     void UpdateModelMatrix();
-    /* The command handler of the character info: command id 0x1A clears bit 0 of m_flags and of
-     * the target's flag word, 0x1B sets both (name inferred; the meaning of the ids is unknown). */
+    /* The command handler of the character info: a BindCommand clears bit 0 of m_flags and of the
+     * target's flag word, a ReleaseCommand sets both (name inferred). */
     void OnCommand(CharCommand &command);
     /* The model's collision callback: while bit 0 of m_flags is set, launches the players and NPCs
      * that touch the spring (LaunchChar), and calls the model's RequestMotion with 0 when it

@@ -198,8 +198,8 @@ struct UnkDevilDoomParams_8030C86C {
     /* 0x100 */ float wingAngleOffset;
     /* 0x104 */ float wingRadius;
     /* 0x108 */ float wingPivotOffset;
-    /* Wing open blend time, hold-open time added to wingOpenTime on command 0x16, and close blend
-     * time (all seconds). */
+    /* Wing open blend time, hold-open time added to wingOpenTime on an AnnounceAttackCommand, and
+     * close blend time (all seconds). */
     /* 0x10C */ float wingOpenTime;
     /* 0x110 */ float wingHoldTime;
     /* 0x114 */ float wingCloseTime;

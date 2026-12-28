@@ -24,11 +24,10 @@ namespace Rocket {
  * nodes of ROCKET.BIN. Behaviour inferred from the code:
  * - In STATE_WAITING with FLAG_TOUCHED clear, the first player that touches the rocket is sent a
  *   Player::TouchHangCommand and made the rider (see OnCollision).
- * - The first command 11 (a RideCommand in other handlers) sets FLAG_BOARDED and, when the base's
- *   character info still exists, sends it a UseCommand (see OnCommand). The base accepts that
- *   command only in its STATE_READY, where it hands the rocket to a new RocketTask (none when the
- *   allocation fails).
- * - Command 13 with FLAG_BOARDED set in STATE_WAITING starts STATE_IGNITION (0.5 seconds); then
+ * - The first RideCommand sets FLAG_BOARDED and, when the base's character info still exists, sends
+ *   it a UseCommand (see OnCommand). The base accepts that command only in its STATE_READY, where
+ *   it hands the rocket to a new RocketTask (none when the allocation fails).
+ * - A UseCommand with FLAG_BOARDED set in STATE_WAITING starts STATE_IGNITION (0.5 seconds); then
  *   STATE_FLYING moves the rocket by its velocity each update until the squared distance from its
  *   start is > m_distanceSq (see Move), STATE_ARRIVED keeps moving it for 5 more seconds and
  *   STATE_FINISHED sets FLAG_FINISHED, which ends the RocketTask (see Update).
@@ -50,7 +49,7 @@ class Rocket {
 
     /* The bits of m_flags (names inferred from where they are set and cleared). */
     enum Flag {
-        /* Set by the first command 11; nothing clears it. */
+        /* Set by the first RideCommand; nothing clears it. */
         FLAG_BOARDED = 0,
         /* Set by OnCollision when it makes a character the rider (after sending it a
          * TouchHangCommand, null if the allocation failed); cleared at the start of every
@@ -102,11 +101,11 @@ class Rocket {
      * Revisit with the shared Vector3/Angle3 parameter conventions. */
     void SetTransform(const Vector3 *position, Angle3 *rotation);
     void SetVelocity(const Vector3 *velocity);
-    /* The character info's command handler. Command 11, only while FLAG_BOARDED is clear: sets
+    /* The character info's command handler. A RideCommand, only while FLAG_BOARDED is clear: sets
      * it and sends the base's character info, when it still exists, a UseCommand naming this
      * rocket's character info (FLAG_BOARDED is set before the lock, so it stays set when the base
-     * is gone). Command 13, only with FLAG_BOARDED set and in STATE_WAITING:
-     * enters STATE_IGNITION with the timer at 0.5. Other commands are ignored. */
+     * is gone). A UseCommand, only with FLAG_BOARDED set and in STATE_WAITING: enters
+     * STATE_IGNITION with the timer at 0.5. Other commands are ignored. */
     void OnCommand(CharCommand &command);
     /* Adds the velocity to the character info's position and returns whether the squared
      * distance from the start is > m_distanceSq (false when either is NaN). m_distanceSq is the
@@ -228,11 +227,11 @@ class RocketBase : public Gadget {
      * scaled by 14, and its m_distanceSq to the square of "distance" (SetDistance; the parameter is
      * not clamped). */
     void UpdateModelMatrix();
-    /* The character info's command handler. Command 13 (a UseCommand), only in STATE_READY: creates
-     * a RocketTask under the Gadget root with the held rocket, releases the rocket and enters
-     * STATE_LAUNCHED; when the allocation fails there is no task, and the rocket is released all
-     * the same. Command 14 (a ReadyCommand), only in STATE_LAUNCHED: enters STATE_EMPTY, so the
-     * next update builds a new rocket. Other commands are ignored. */
+    /* The character info's command handler. A UseCommand, only in STATE_READY: creates a RocketTask
+     * under the Gadget root with the held rocket, releases the rocket and enters STATE_LAUNCHED;
+     * when the allocation fails there is no task, and the rocket is released all the same. A
+     * ReadyCommand, only in STATE_LAUNCHED: enters STATE_EMPTY, so the next update builds a new
+     * rocket. Other commands are ignored. */
     void OnCommand(CharCommand &command);
 
     static const char *s_name;

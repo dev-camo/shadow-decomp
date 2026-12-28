@@ -7,6 +7,7 @@
 #include "Game/EffectManagerPJS.h"
 #include "boost/bind.hpp"
 #include "Game/BossCharInfo.h"
+#include "Game/CharCommand.h"
 #include "Game/CharCommandUnit.h"
 #include "Game/AngleConversion.h"
 #include "Game/GiHPGaugeEnemy.h"
@@ -744,7 +745,7 @@ DevilDoomCtrlUnit_WingControl::DevilDoomCtrlUnit_WingControl(DevilDoomVarParam *
     m_blendRatios[0] = m_blendRatios[1] = 1.0f;
     m_wingHealth[0] = m_wingHealth[1] = m_devilDoomParam->m_params.wingHealth;
     /* Update subtracts arg from m_openTimers[i] on every call before any AnnounceAttackCommand
-     * (0x16) stores a duration (and before the !m_wingsEnabled reset for a wing with health left).
+     * stores a duration (and before the !m_wingsEnabled reset for a wing with health left).
      * Portable builds start both timers at zero. */
 #ifndef SHADOW_MATCHING
     m_openTimers[0] = m_openTimers[1] = 0.0f;
@@ -837,7 +838,7 @@ bool DevilDoomCtrlUnit_WingControl::Update(float arg) {
 
 void DevilDoomCtrlUnit_WingControl::OnCommand(CharCommand &command) {
     switch (command.m_type) {
-    case 0x16: {
+    case CharCommand::TYPE_ANNOUNCE_ATTACK: {
         float lower = m_devilDoomParam->m_params.frontHalfAngle;
         float upper = 180.0f - lower;
         float angle = RadiansToDegrees(std::fabs(m_devilDoomParam->m_targetYawDelta));

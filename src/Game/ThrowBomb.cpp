@@ -633,7 +633,7 @@ void ThrowBombImpl::UpdateFlying(float dt) {
 
 void ThrowBombImpl::OnCommand(CharCommand &command) {
     switch (command.m_type) {
-    case 0x11: /* PickupCommand */
+    case CharCommand::TYPE_PICKUP:
         if (m_state == STATE_FLYING) {
             PickupCommand &pickup = static_cast<PickupCommand &>(command);
 
@@ -650,7 +650,7 @@ void ThrowBombImpl::OnCommand(CharCommand &command) {
         }
         break;
 
-    case 0x13: /* ThrowCommand */
+    case CharCommand::TYPE_THROW:
         if (m_state >= STATE_PICKED) {
             m_gravityDirection = static_cast<ThrowCommand &>(command).m_up;
             m_gravity = s_gravity;
@@ -666,7 +666,7 @@ void ThrowBombImpl::OnCommand(CharCommand &command) {
         }
         break;
 
-    case 0x12: /* CastCommand */
+    case CharCommand::TYPE_CAST:
         if (m_state >= STATE_PICKED) {
             m_gravityDirection = static_cast<CastCommand &>(command).m_up;
             m_gravity = s_gravity;
@@ -683,7 +683,7 @@ void ThrowBombImpl::OnCommand(CharCommand &command) {
         }
         break;
 
-    case 0x14: /* VacuumCommand */
+    case CharCommand::TYPE_VACUUM:
         if (m_state == STATE_FLYING) {
             CreateVacuumThrowBomb(static_cast<VacuumCommand *>(&command),
                                   boost::weak_ptr<ThrowBombImpl>(shared_from_this()));

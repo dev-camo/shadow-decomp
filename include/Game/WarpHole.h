@@ -99,10 +99,10 @@ CHECK_SIZEOF(WarpHole::UnkPartnerSearch_8012A028, 0x24);
 
 /* WarpHole::SetWarpHole (class name from RTTI; the gadget's descriptor is "WARP_HOLE"): a warp hole
  * with effect 0xE1 and a sphere probe of radius 20 (in a GadgetCharCollision) at the owner's
- * position. On a UseCommand (command id 0xD) in state 3, when its user still exists, it looks for
- * another owner of kind 0x1F with the same com id and, when it finds one and the user's character
- * info casts (dynamic_cast) to Player::Player, creates a ManagerTask that moves the user to that
- * owner's position (behaviour inferred). Member names and the names of the non-virtual methods are
+ * position. On a UseCommand in state 3, when its user still exists, it looks for another owner of
+ * kind 0x1F with the same com id and, when it finds one and the user's character info casts
+ * (dynamic_cast) to Player::Player, creates a ManagerTask that moves the user to that owner's
+ * position (behaviour inferred). Member names and the names of the non-virtual methods are
  * inferred. */
 class SetWarpHole : public Gadget {
   public:

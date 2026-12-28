@@ -6,6 +6,7 @@
 #include "Game/CharCommonCommand.h"
 #include "Game/CharInfo.h"
 #include "Game/Player.h"
+#include "Game/PlayerCommand.h"
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"
 #include "Game/Target.h"
@@ -56,13 +57,13 @@ void TurnOver::Finalize(Type::Id) {
 
 void TurnOver::OnCommand(CharCommand *command) {
     switch (command->m_type) {
-    case 0x104:
+    case PlayerCommand::TYPE_START_JUMP:
         if (m_flags.Test(FLAG_ACTION)) {
             command->m_flags |= CharCommand::FLAG_RECEIVED;
         }
         break;
-    case 0x106:
-    case 0x11C:
+    case PlayerCommand::TYPE_START_ACTION:
+    case PlayerCommand::TYPE_APPROACH_CONTROL:
         m_flags.Set(FLAG_ACTION);
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;

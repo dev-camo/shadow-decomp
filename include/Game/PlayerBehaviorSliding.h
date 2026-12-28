@@ -27,8 +27,8 @@ class Sliding : public Behavior {
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     /* Also gives the collision sphere its size back and ends the attack. */
     virtual void Finalize(Type::Id nextId);
-    /* - StartJumpCommand (0x104): requests Jump, up and backwards, if the player can stand up.
-     * - ChaosBlastCommand (0x113): is refused with sound 0 if the player cannot stand up. */
+    /* - StartJumpCommand: requests Jump, up and backwards, if the player can stand up.
+     * - ChaosBlastCommand: is refused with sound 0 if the player cannot stand up. */
     virtual void OnCommand(CharCommand *command);
     /* Runs the mode. The player has the ability Jump only on the ground. Requests Ground, or Fall
      * in the air, when the player moves more along the ground's normal than along the ground; that

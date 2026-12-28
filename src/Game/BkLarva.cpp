@@ -392,13 +392,13 @@ static const Unk801A35ACEntry s_vacuumModelParts[1] = {
     {3, -1},
 };
 
-/* A vacuum command (0x14) passes the model to fn_8028CFC4 when creation succeeds. It reports
- * the death for the generator's owner, adding COUNT_BY_PLAYER when fn_8021C958 holds for the
- * attacker, lowers the remaining count and finishes the larva. Every command is then marked
- * received, so the original's fallback never runs. */
+/* A VacuumCommand passes the model to fn_8028CFC4 when creation succeeds. It reports the death for
+ * the generator's owner, adding COUNT_BY_PLAYER when fn_8021C958 holds for the attacker, lowers the
+ * remaining count and finishes the larva. Every command is then marked received, so the original's
+ * fallback never runs. */
 void BkLarva::fn_8018A6D0(CharCommand &command) {
     switch (command.m_type) {
-    case 0x14: {
+    case CharCommand::TYPE_VACUUM: {
         VacuumCommand &vacuum = static_cast<VacuumCommand &>(command);
         ResourceManager *resources = ResourceManager::Instance();
         unsigned int boneId = resources->GetBoneId(RESOURCE_BK_LARVA, 4);
@@ -438,10 +438,10 @@ void BkLarva::OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam 
     param.m_direction = param.m_point - attacker->m_position;
 }
 
-/* The larva is hit: it is knocked away (away from the hit and up when the generator's up
- * direction points mostly up, along that up direction otherwise unless it points below -0.001),
- * faces the hit, plays one of two sounds and effect 0x6C, reports the kill as the vacuum command
- * does and moves to state 4. Parameter row 9 of the enemy tables is the larva's. */
+/* The larva is hit: it is knocked away (away from the hit and up when the generator's up direction
+ * points mostly up, along that up direction otherwise unless it points below -0.001), faces the
+ * hit, plays one of two sounds and effect 0x6C, reports the kill as the VacuumCommand does and
+ * moves to state 4. Parameter row 9 of the enemy tables is the larva's. */
 void BkLarva::OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
     param.m_result = ATTACK_RESULT_DAMAGED;
     Vector3 velocity(0.0f, 0.0f, 0.0f);
@@ -639,7 +639,7 @@ void BkLarvaGenerator::ReadOwner(SetAdapter *owner) {
 }
 
 void BkLarvaGenerator::fn_80189610(CharCommand &command) {
-    if (command.m_type == 0x19) {
+    if (command.m_type == CharCommand::TYPE_GENERATE) {
         command.m_flags |= CharCommand::FLAG_RECEIVED;
     }
 }

@@ -302,7 +302,7 @@ void TurnOverTask::UpdateLineTarget() {
 
 void TurnOverTask::OnCommand(CharCommand &command) {
     switch (command.m_type) {
-    case 14:
+    case CharCommand::TYPE_READY:
         if (m_state == STATE_IDLE) {
             m_state = STATE_LIFTING;
             m_timer = 0.2f;
@@ -315,7 +315,7 @@ void TurnOverTask::OnCommand(CharCommand &command) {
             }
         }
         break;
-    case 13:
+    case CharCommand::TYPE_USE:
         if (m_state == STATE_LIFTING) {
             m_user = static_cast<UseCommand &>(command).m_user;
             m_state = STATE_TURNING;
@@ -333,7 +333,7 @@ void TurnOverTask::OnCommand(CharCommand &command) {
             }
         }
         break;
-    case 15:
+    case CharCommand::TYPE_CANCEL:
         if (m_state == STATE_LIFTING) {
             m_user.reset();
             m_state = STATE_CANCELLING;
@@ -341,7 +341,7 @@ void TurnOverTask::OnCommand(CharCommand &command) {
             UpdatePositions();
         }
         break;
-    case 28:
+    case CharCommand::TYPE_SCORE:
         if (boost::shared_ptr<CharInfo> user = m_user.lock()) {
             ScoreCommand &score = static_cast<ScoreCommand &>(command);
 

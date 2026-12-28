@@ -109,7 +109,7 @@ void Arms::UpdateModels() {
 
 void Arms::OnCommand(CharCommand &command) {
     switch (command.m_type) {
-    case 0xD:
+    case CharCommand::TYPE_USE:
         if (!IsTaken() && m_item.get() != 0) {
             if (boost::shared_ptr<CharInfo> user =
                     static_cast<UseCommand &>(command).m_user.lock()) {

@@ -163,8 +163,9 @@ EggShadowAndroidAI::EggShadowAndroidAI() {
 EggShadowAndroidAI::~EggShadowAndroidAI() {}
 
 void EggShadowAndroidAI::fn_8019DC9C(CharCommand &command) {
-    if (command.m_type == 0x16 && static_cast<AnnounceAttackCommand &>(command).m_kind ==
-                                      AnnounceAttackCommand::KIND_HOMING_ATTACK) {
+    if (command.m_type == CharCommand::TYPE_ANNOUNCE_ATTACK &&
+        static_cast<AnnounceAttackCommand &>(command).m_kind ==
+            AnnounceAttackCommand::KIND_HOMING_ATTACK) {
         m_target = static_cast<AnnounceAttackCommand &>(command).m_sender;
         command.m_flags |= CharCommand::FLAG_RECEIVED;
         m_stateMachine.ChangeState(EnemyAIState_EggShadowAndroidAI_Jump::Instance());

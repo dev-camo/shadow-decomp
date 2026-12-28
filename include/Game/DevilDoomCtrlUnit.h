@@ -231,8 +231,8 @@ class DevilDoomCtrlUnit_WingControl : public DevilDoomCtrlUnit,
     virtual void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     virtual void OnMotionCallback(_stMtnCallbackParam &param);
 
-    /* The boss's command handler (name inferred): AnnounceAttackCommand (0x16) opens the facing
-     * wing for wingOpenTime + wingHoldTime seconds. */
+    /* The boss's command handler (name inferred): AnnounceAttackCommand opens the facing wing for
+     * wingOpenTime + wingHoldTime seconds. */
     void OnCommand(CharCommand &command);
     /* Returns the wing angle in degrees for the boss's current heading (name and behaviour
      * inferred). */
@@ -244,9 +244,9 @@ class DevilDoomCtrlUnit_WingControl : public DevilDoomCtrlUnit,
     /* Each wing's health (name inferred); a wing with none left shows an effect instead. */
     /* 0x1C */ float m_wingHealth[2];
     /* Countdown timer in seconds per wing while open and vulnerable to damage (name inferred; set
-     * by AnnounceAttackCommand (0x16), decremented in Update, and zeroed while m_wingsEnabled is
-     * clear for a wing with health left). Left uninitialized by the constructor in matching builds
-     * (zeroed in portable builds). */
+     * by AnnounceAttackCommand, decremented in Update, and zeroed while m_wingsEnabled is clear for
+     * a wing with health left). Left uninitialized by the constructor in matching builds (zeroed in
+     * portable builds). */
     /* 0x24 */ float m_openTimers[2];
     /* 0x2C */ _stMtnPlayWork *m_motions[2];
     /* The boss motion's node 1001. */

@@ -61,7 +61,7 @@ BirdBase::~BirdBase() {
 void BirdBase::OnCommand(CharCommand *command) {
     if (!(command->m_flags & CharCommand::FLAG_RECEIVED)) {
         switch (command->m_type) {
-        case 1: /* AccelerateInputCommand */
+        case CharCommand::TYPE_ACCELERATE_INPUT:
             if (m_flags.Test(FLAG_CAN_STEER) && !m_flags.Test(FLAG_NO_INPUT)) {
                 m_steerInput += static_cast<AccelerateInputCommand *>(command)->m_input;
                 m_flags.Set(FLAG_HAS_STEER_INPUT);
@@ -69,23 +69,23 @@ void BirdBase::OnCommand(CharCommand *command) {
                 command->m_flags |= CharCommand::FLAG_RECEIVED;
             }
             break;
-        case 4: /* ClrVelocityCommand */
+        case CharCommand::TYPE_CLR_VELOCITY:
             m_pathVelocity.Clear();
             command->m_flags |= CharCommand::FLAG_RECEIVED;
             break;
-        case 5: /* SetVelocityCommand: the velocity is given in the path's frame */
+        case CharCommand::TYPE_SET_VELOCITY: /* the velocity is given in the path's frame */
             m_pathVelocity =
                 GetInversePathFrame() * static_cast<SetVelocityCommand *>(command)->m_velocity;
             command->m_flags |= CharCommand::FLAG_RECEIVED;
             break;
-        case 7: /* DamageCommand */ {
+        case CharCommand::TYPE_DAMAGE: {
             DamageCommand *damage = static_cast<DamageCommand *>(command);
 
             ApplyDamage(damage->m_damage, &m_position, &damage->m_direction);
             command->m_flags |= CharCommand::FLAG_RECEIVED;
             break;
         }
-        case 0x15: /* ControlVehicleCommand */
+        case CharCommand::TYPE_CONTROL_VEHICLE:
             switch (static_cast<ControlVehicleCommand *>(command)->m_control) {
             case ControlVehicleCommand::CONTROL_GET_OFF:
                 fn_801B6030(0);

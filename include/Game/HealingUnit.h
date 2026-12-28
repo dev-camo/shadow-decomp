@@ -72,16 +72,16 @@ CHECK_SIZEOF(HealingBlast, 0x58);
  * and CharInfo as its bases): the object that the player picks up, throws or casts. It keeps a
  * PickupCharInfo of its own (m_charInfo, also named "HealingUnit") with a target, and the model of
  * HEALINGUNIT.BIN. Behaviour inferred from the code:
- * - In STATE_WAITING with FLAG_PICKED clear a PickupCommand (id 0x11) makes it picked up (see
- *   OnCommand); the next update sends the picker a ReadyCommand only when the picker's weak pointer
- *   locks, and enters STATE_HELD either way. In STATE_HELD each update and each call of the grab
- *   position handler place it at the grab matrix (UpdateHeldPosition).
- * - In STATE_HELD a ThrowCommand (0x13) or CastCommand (0x12) starts STATE_FLYING: UpdateMotion
- *   moves it under an acceleration and passes its movement to fn_801BFC28, whose true result
- *   enters STATE_BURST. Each update in STATE_BURST creates a HealingBlast (type 0) at its position
- *   with the picker as owner and sets FLAG_DONE.
- * - In STATE_WAITING a VacuumCommand (0x14) hands the model to fn_8033F0F8 and enters
- *   STATE_VACUUMED, where each update sets FLAG_DONE.
+ * - In STATE_WAITING with FLAG_PICKED clear a PickupCommand makes it picked up (see OnCommand); the
+ *   next update sends the picker a ReadyCommand only when the picker's weak pointer locks, and
+ *   enters STATE_HELD either way. In STATE_HELD each update and each call of the grab position
+ *   handler place it at the grab matrix (UpdateHeldPosition).
+ * - In STATE_HELD a ThrowCommand or CastCommand starts STATE_FLYING: UpdateMotion moves it under an
+ *   acceleration and passes its movement to fn_801BFC28, whose true result enters STATE_BURST. Each
+ *   update in STATE_BURST creates a HealingBlast (type 0) at its position with the picker as owner
+ *   and sets FLAG_DONE.
+ * - In STATE_WAITING a VacuumCommand hands the model to fn_8033F0F8 and enters STATE_VACUUMED,
+ *   where each update sets FLAG_DONE.
  * GadgetPickup::PickupBaseTask's update calls Update and then TestFlags with bit 1, which reports
  * FLAG_DONE, and finishes the task when it is true. Method, member and
  * constant names are inferred, and so are the parameters' pointer, reference and const spellings
@@ -179,18 +179,18 @@ class HealingUnit : public GadgetPickup::PickupBase {
      * calls UpdateHeldPosition. */
     void OnSetGrabPosition(PickupCharInfo::SetGrabPositionArgs &args);
     /* m_charInfo's command handler; marks every command as received after handling it.
-     * - PickupCommand (0x11), in STATE_WAITING with FLAG_PICKED clear: keeps the command's picker,
-     *   clears bit 0 of m_charInfo's target flags, calls the model's DisableCollision(0, -1),
-     *   enters STATE_PICKED and sets FLAG_PICKED and FLAG_MOVING.
-     * - ThrowCommand (0x13) and CastCommand (0x12), in STATE_HELD: copy the command's up direction
-     *   to field_0x90, set field_0x8C to -320 units, reset m_charInfo's acceleration with
-     *   Vector3::Clear and set its velocity to the grab matrix's rotation applied to (0, 100, -80)
-     *   for a throw or (0, 100, 0) for a cast; a throw also sets m_charInfo's rotation from the
-     *   grab matrix (GetRotZXY) before the velocity. Both enter STATE_FLYING and set
-     *   FLAG_ACCELERATE, FLAG_MOVING and FLAG_SWEEP.
-     * - VacuumCommand (0x14), in STATE_WAITING: calls the model's DisableAllCollisionSettings,
-     *   passes the command, the model, 1 and the unit's own position and rotation to fn_8033F0F8,
-     *   releases the model and enters STATE_VACUUMED.
+     * - PickupCommand, in STATE_WAITING with FLAG_PICKED clear: keeps the command's picker, clears
+     *   bit 0 of m_charInfo's target flags, calls the model's DisableCollision(0, -1), enters
+     *   STATE_PICKED and sets FLAG_PICKED and FLAG_MOVING.
+     * - ThrowCommand and CastCommand, in STATE_HELD: copy the command's up direction to field_0x90,
+     *   set field_0x8C to -320 units, reset m_charInfo's acceleration with Vector3::Clear and set
+     *   its velocity to the grab matrix's rotation applied to (0, 100, -80) for a throw or
+     *   (0, 100, 0) for a cast; a throw also sets m_charInfo's rotation from the grab matrix
+     *   (GetRotZXY) before the velocity. Both enter STATE_FLYING and set FLAG_ACCELERATE,
+     *   FLAG_MOVING and FLAG_SWEEP.
+     * - VacuumCommand, in STATE_WAITING: calls the model's DisableAllCollisionSettings, passes the
+     *   command, the model, 1 and the unit's own position and rotation to fn_8033F0F8, releases the
+     *   model and enters STATE_VACUUMED.
      * Other commands, and these ones in other states, only get the flag bit. */
     void OnCommand(CharCommand &command);
 

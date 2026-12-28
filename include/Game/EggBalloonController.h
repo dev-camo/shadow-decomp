@@ -45,20 +45,19 @@ class Controller : public Task {
     /* Calls the object's UnkSlot8 when the object pointer is not null. */
     void fn_802742D4();
 
-    /* The command handler of m_charInfo, by command id:
-     * - 0x301 (GadgetCommand::MoveStartCommand): clears the wait time, FLAG_WAITING and
-     *   FLAG_STOPPED;
-     * - 0x302 (GadgetCommand::MoveEndCommand): takes the command's wait time and sets FLAG_WAITING
-     *   when it is above 0 and FLAG_STOPPED otherwise;
-     * - 9 (SwitchCommand): when the path control exists, toggles switched of the route that the
-     *   command names (0 to 4);
-     * - 6 (AccelerateCommand): when the path control exists, makes x of the command's vector its
-     *   target speed; clears FLAG_WAITING;
-     * - 2 (SetPositionCommand): when the path control exists, selects the route x of the command's
+    /* The command handler of m_charInfo:
+     * - GadgetCommand::MoveStartCommand: clears the wait time, FLAG_WAITING and FLAG_STOPPED;
+     * - GadgetCommand::MoveEndCommand: takes the command's wait time and sets FLAG_WAITING when it
+     *   is above 0 and FLAG_STOPPED otherwise;
+     * - SwitchCommand: when the path control exists, toggles switched of the route that the command
+     *   names (0 to 4);
+     * - AccelerateCommand: when the path control exists, makes x of the command's vector its target
+     *   speed; clears FLAG_WAITING;
+     * - SetPositionCommand: when the path control exists, selects the route x of the command's
      *   position (converted to an integer) with y as the fraction (see SetRoute); clears
      *   FLAG_WAITING;
-     * - 0x303 and 0x304 (GadgetCommand::AttackStartCommand and AttackEndCommand): passes the
-     *   command on to the object's OnCommand when the object pointer is not null.
+     * - GadgetCommand::AttackStartCommand and AttackEndCommand: passes the command on to the
+     *   object's OnCommand when the object pointer is not null.
      * Each of the first five converts the command with dynamic_cast and does nothing when that
      * fails. */
     void OnCommand(CharCommand &command);

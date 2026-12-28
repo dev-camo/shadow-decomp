@@ -300,7 +300,7 @@ void BalloonGenerator::Generate(int count) {
 }
 
 void BalloonGenerator::OnCommand(CharCommand &command) {
-    if (command.m_type == 8) {
+    if (command.m_type == CharCommand::TYPE_DEAD) {
         m_burstCount++;
     }
 }

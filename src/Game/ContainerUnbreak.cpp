@@ -110,7 +110,7 @@ void ContainerUnbreak::UpdateModelMatrix() {
 
 void ContainerUnbreak::OnCommand(CharCommand &command) {
     switch (command.m_type) {
-    case 0x17: { /* SetTransparentCommand */
+    case CharCommand::TYPE_SET_TRANSPARENT: {
         SetTransparentCommand &transparent = static_cast<SetTransparentCommand &>(command);
 
         if (transparent.m_alpha < 1.0f) {

@@ -17,13 +17,16 @@ namespace Player {
 namespace Npc {
 
 /* Player::Npc::NpcCommand (class name from RTTI, with CharCommand as its only base). Its
- * constructor (0x800734E4) passes both arguments on to CharCommand's and sets its vtable. It
- * passes id on without the clrlwi that an int parameter compiles to (Player::PlayerCommand's
- * constructor at 0x8006EE30 has one), so id is u16 like CharCommand's; the type of priority is
- * inferred. */
+ * constructor (0x800734E4) passes both arguments on to CharCommand's and sets its vtable. It passes
+ * the type on without the clrlwi that a parameter of an enumeration or int type compiles to
+ * (Player::PlayerCommand's constructor at 0x8006EE30 has one), so the parameter is u16 like
+ * CharCommand's; the type of priority is inferred. */
 class NpcCommand : public CharCommand {
   public:
-    NpcCommand(u16 id, int priority);
+    /* The types of these commands, with the names that their GetName returns. */
+    enum Type { TYPE_HIDE = 0x401, TYPE_SHOW, TYPE_ENEMY_DEAD_BY_PLAYER };
+
+    NpcCommand(u16 type, int priority);
     virtual ~NpcCommand();
 };
 CHECK_SIZEOF(NpcCommand, 0x14);

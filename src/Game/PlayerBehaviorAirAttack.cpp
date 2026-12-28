@@ -6,6 +6,7 @@
 #include "Game/Player.h"
 #include "Game/PlayerCalc.h"
 #include "Game/PlayerCharaColli.h"
+#include "Game/PlayerCommand.h"
 #include "Game/PlayerEffect.h"
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"
@@ -72,10 +73,10 @@ void AirAttack::Finalize(Type::Id) {
 
 void AirAttack::OnCommand(CharCommand *command) {
     switch (command->m_type) {
-    case 0x102:
+    case PlayerCommand::TYPE_START_ATTACK:
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
-    case 0x103:
+    case PlayerCommand::TYPE_END_ATTACK:
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     }

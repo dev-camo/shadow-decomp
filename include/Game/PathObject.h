@@ -13,10 +13,10 @@ class CharInfo;
  * destructor; its destructor and its three other virtual functions are inline, and the copies the
  * link keeps are those in EggBalloon.cpp (0x80147844, 0x80147900, 0x80147904, 0x80147908):
  * SetEscapePlane's vtable (0x80549B58) uses the last of them. EggBalloonController::Controller
- * keeps one in a shared pointer: it calls UnkSlot8 and passes the commands 0x303 and 0x304 that its
- * command handler receives to OnCommand (0x80273D9C, 0x80273DBC). Names and signatures are inferred
- * from SetEggBalloon's implementations; the empty bodies say nothing about the parameters of
- * UnkSlot7 and UnkSlot8. */
+ * keeps one in a shared pointer: it calls UnkSlot8 and passes each
+ * GadgetCommand::AttackStartCommand and AttackEndCommand that its command handler receives to
+ * OnCommand (0x80273D9C, 0x80273DBC). Names and signatures are inferred from SetEggBalloon's
+ * implementations; the empty bodies say nothing about the parameters of UnkSlot7 and UnkSlot8. */
 class PathObject {
   public:
     virtual ~PathObject() {}

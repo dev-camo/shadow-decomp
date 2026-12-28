@@ -40,7 +40,7 @@ void EnemyCharInfo::ReceiveCommand(CharCommand *command) {
     }
     if (field_0x64) {
         switch (command->m_type) {
-        case 0x1A:
+        case CharCommand::TYPE_BIND:
             fn_8019FED0(command);
             delete command;
             break;

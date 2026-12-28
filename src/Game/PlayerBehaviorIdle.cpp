@@ -8,6 +8,7 @@
 #include "Game/PlayerBehaviorLanding.h"
 #include "Game/PlayerCalc.h"
 #include "Game/PlayerCharaColli.h"
+#include "Game/PlayerCommand.h"
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"
 #include "Game/Geometry.h"
@@ -23,7 +24,7 @@ Idle::~Idle() {}
 
 void Idle::OnCommand(CharCommand *command) {
     switch (command->m_type) {
-    case 0x132:
+    case PlayerCommand::TYPE_WAIT_TALKING:
         m_waitTalkingCount++;
         if (m_waitTalkingCount >= 5 && !m_player->m_status.Test(PlayerStatus::HoldObject)) {
             m_waitTalkingCount = 0;

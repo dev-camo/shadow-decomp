@@ -35,7 +35,7 @@ void Stream::Finalize(Type::Id) {
 
 void Stream::OnCommand(CharCommand *command) {
     switch (command->m_type) {
-    case 0x122:
+    case PlayerCommand::TYPE_STREAM:
         if (static_cast<StreamCommand *>(command)->m_enable == 0) {
             m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
         }

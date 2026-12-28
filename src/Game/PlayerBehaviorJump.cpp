@@ -10,6 +10,7 @@
 #include "Game/PlayerAttack.h"
 #include "Game/PlayerCalc.h"
 #include "Game/PlayerCharaColli.h"
+#include "Game/PlayerCommand.h"
 #include "Game/PlayerEffect.h"
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"
@@ -49,7 +50,7 @@ Jump::~Jump() {}
 
 void Jump::OnCommand(CharCommand *command) {
     switch (command->m_type) {
-    case 0x105:
+    case PlayerCommand::TYPE_END_JUMP:
         m_flags.Reset(FLAG_HOLD);
         m_restTime = 0.0f;
         command->m_flags |= CharCommand::FLAG_RECEIVED;

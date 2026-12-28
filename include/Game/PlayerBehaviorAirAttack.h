@@ -36,7 +36,7 @@ class AirAttack : public Behavior {
      * (Effect::StartAirJet). */
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     virtual void Finalize(Type::Id nextId);
-    /* Marks the commands of the attack button (StartAttack, 0x102, and EndAttack, 0x103) as
+    /* Marks the commands of the attack button (StartAttackCommand and EndAttackCommand) as
      * received, so that they have no effect. */
     virtual void OnCommand(CharCommand *command);
     /* Requests Fall when the attack is over or the player has lost the weapon. */

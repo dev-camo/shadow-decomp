@@ -7,7 +7,7 @@
 #include "Game/AngleConversion.h"
 #include "Game/CameraModeUser.h"
 #include "Game/KeyFrameCamera.h"
-#include "Game/CharCommand.h"
+#include "Game/DiablonCommand.h"
 /* Matching workaround: included for its never-called CastToCharaColliBaseCharInfo, which stands in
  * for the original's unknown inline function: the unit's .data starts with the 0xC-byte RTTI base
  * list naming CharaColliBase (0x805584C8), as in the files listed in that header. Revisit with the
@@ -35,17 +35,6 @@ using SonicteamUSA::System::Camera::CameraRequest;
 
 namespace Boss {
 namespace Diablon {
-
-/* Boss::Diablon::ToUnderCommand (class name from RTTI, with CharCommand as its only base): the
- * command (id 0x501) that EVENT_TO_UNDER sends to m_diablon->m_partner. Its vtable
- * (0x805585E0) replaces only the destructor. Both members are inline, which places the vtable
- * and its RTTI after those of boost::bad_weak_ptr in .data and .sdata, as in the original. */
-class ToUnderCommand : public CharCommand {
-  public:
-    ToUnderCommand() : CharCommand(0x501, 4) {}
-    virtual ~ToUnderCommand() {}
-};
-CHECK_SIZEOF(Boss::Diablon::ToUnderCommand, 0x14);
 
 namespace Behavior {
 

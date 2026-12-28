@@ -65,10 +65,10 @@ CHECK_SIZEOF(AccelerateInputCommand, 0x20);
 class SetPositionCommand : public CharCommand {
   public:
     SetPositionCommand(const Vector3 &position, int priority)
-        : CharCommand(2, priority), m_position(position) {}   /* 0x8009E51C */
-    virtual void Execute(boost::weak_ptr<CharInfo> receiver); /* 0x801DBD84 */
-    virtual std::string GetDescription() const;               /* 0x801DBD10 */
-    virtual const char *GetName() const;                      /* 0x801DBD04 */
+        : CharCommand(TYPE_SET_POSITION, priority), m_position(position) {} /* 0x8009E51C */
+    virtual void Execute(boost::weak_ptr<CharInfo> receiver);               /* 0x801DBD84 */
+    virtual std::string GetDescription() const;                             /* 0x801DBD10 */
+    virtual const char *GetName() const;                                    /* 0x801DBD04 */
 
     /* 0x14 */ Vector3 m_position;
 };
@@ -93,9 +93,9 @@ CHECK_SIZEOF(SetAngleCommand, 0x24);
  * character. */
 class ClrVelocityCommand : public CharCommand {
   public:
-    ClrVelocityCommand(int priority) : CharCommand(4, priority) {} /* 0x8009E934 */
-    virtual void Execute(boost::weak_ptr<CharInfo> receiver);      /* 0x801DBAE4 */
-    virtual const char *GetName() const;                           /* 0x801DBAD8 */
+    ClrVelocityCommand(int priority) : CharCommand(TYPE_CLR_VELOCITY, priority) {} /* 0x8009E934 */
+    virtual void Execute(boost::weak_ptr<CharInfo> receiver);                      /* 0x801DBAE4 */
+    virtual const char *GetName() const;                                           /* 0x801DBAD8 */
 };
 CHECK_SIZEOF(ClrVelocityCommand, 0x14);
 
@@ -104,10 +104,10 @@ CHECK_SIZEOF(ClrVelocityCommand, 0x14);
 class SetVelocityCommand : public CharCommand {
   public:
     SetVelocityCommand(const Vector3 &velocity, int priority)
-        : CharCommand(5, priority), m_velocity(velocity) {}   /* 0x800DE6B4 */
-    virtual void Execute(boost::weak_ptr<CharInfo> receiver); /* 0x801DBA50 */
-    virtual std::string GetDescription() const;               /* 0x801DB9DC */
-    virtual const char *GetName() const;                      /* 0x801DB9D0 */
+        : CharCommand(TYPE_SET_VELOCITY, priority), m_velocity(velocity) {} /* 0x800DE6B4 */
+    virtual void Execute(boost::weak_ptr<CharInfo> receiver);               /* 0x801DBA50 */
+    virtual std::string GetDescription() const;                             /* 0x801DB9DC */
+    virtual const char *GetName() const;                                    /* 0x801DB9D0 */
 
     /* 0x14 */ Vector3 m_velocity;
 };
@@ -119,10 +119,10 @@ CHECK_SIZEOF(SetVelocityCommand, 0x20);
 class AccelerateCommand : public CharCommand {
   public:
     AccelerateCommand(const Vector3 &acceleration, int priority)
-        : CharCommand(6, priority), m_acceleration(acceleration) {} /* 0x8006E354 */
-    virtual void Execute(boost::weak_ptr<CharInfo> receiver);       /* 0x801DB948 */
-    virtual std::string GetDescription() const;                     /* 0x801DB8D4 */
-    virtual const char *GetName() const;                            /* 0x801DB8C8 */
+        : CharCommand(TYPE_ACCELERATE, priority), m_acceleration(acceleration) {} /* 0x8006E354 */
+    virtual void Execute(boost::weak_ptr<CharInfo> receiver);                     /* 0x801DB948 */
+    virtual std::string GetDescription() const;                                   /* 0x801DB8D4 */
+    virtual const char *GetName() const;                                          /* 0x801DB8C8 */
 
     /* 0x14 */ Vector3 m_acceleration;
 };
@@ -148,8 +148,8 @@ CHECK_SIZEOF(DamageCommand, 0x24);
  * (PARK_BALLOON) that bursts sends it to its generator, which counts them. */
 class DeadCommand : public CharCommand {
   public:
-    DeadCommand(int priority) : CharCommand(8, priority) {} /* 0x8009EE8C */
-    virtual const char *GetName() const;                    /* 0x801DB7F4 */
+    DeadCommand(int priority) : CharCommand(TYPE_DEAD, priority) {} /* 0x8009EE8C */
+    virtual const char *GetName() const;                            /* 0x801DB7F4 */
 };
 CHECK_SIZEOF(DeadCommand, 0x14);
 
@@ -158,9 +158,10 @@ CHECK_SIZEOF(DeadCommand, 0x14);
  * with it. The command's own text calls the number "UserData". */
 class SwitchCommand : public CharCommand {
   public:
-    SwitchCommand(s32 userData) : CharCommand(9, 4), m_userData(userData) {} /* 0x80257C94 */
-    virtual std::string GetDescription() const;                              /* 0x801DB780 */
-    virtual const char *GetName() const;                                     /* 0x801DB7EC */
+    SwitchCommand(s32 userData)
+        : CharCommand(TYPE_SWITCH, 4), m_userData(userData) {} /* 0x80257C94 */
+    virtual std::string GetDescription() const;                /* 0x801DB780 */
+    virtual const char *GetName() const;                       /* 0x801DB7EC */
 
     /* 0x14 */ s32 m_userData;
 };
@@ -401,7 +402,7 @@ CHECK_SIZEOF(AnnounceAttackCommand, 0x20);
  * FootingBreak sets or resets opacity according to the flag. FootingRoll tests alpha < 1.0f. */
 class SetTransparentCommand : public CharCommand {
   public:
-    /* 0x801DAB3C: passes 0x17 and 4 to CharCommand and stores enable, alpha, and cameraIndex. */
+    /* 0x801DAB3C */
     /* Matching workaround: MWCC sees const on cameraIndex at the call site. Without it,
      * StageCameraPostProcess::Update loses the index copy before its final hit loop.
      * The parameter is still passed by value. Revisit if the original declaration is found. */

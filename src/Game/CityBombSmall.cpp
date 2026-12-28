@@ -247,7 +247,7 @@ void CityBombSmall::UpdateModelMatrix() {
 
 void CityBombSmall::OnCommand(CharCommand &command) {
     switch (command.m_type) {
-    case 0x14: /* VacuumCommand */
+    case CharCommand::TYPE_VACUUM:
         if (m_state == STATE_WAITING && !m_stateFlags.Test(FLAG_TRIGGERED)) {
             fn_802F46E4(static_cast<VacuumCommand *>(&command), &m_charInfo->m_position,
                         &m_charInfo->m_rotation, m_model, m_missionTarget, m_particleCtrl);
