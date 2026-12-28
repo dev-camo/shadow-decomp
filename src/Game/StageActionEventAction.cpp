@@ -30,7 +30,7 @@ EventAction::EventAction() {
         pause->Disable();
     }
 
-    s_soundMode = (UnkObject_801723E0::Instance()->field_0x0 == 0) ? 1 : 0;
+    s_soundMode = (EventControl::Instance()->m_manager == 0) ? 1 : 0;
     AudioManager::Instance()->SetMuteForEvent(s_soundMode);
     BulletManagerSingleton::Instance()->Clear();
     PlayerManager::Instance()->HidePlayers();

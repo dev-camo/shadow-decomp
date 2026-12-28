@@ -61,10 +61,10 @@ class Result2PAction : public IAction {
      * StageAction::TryAgain on match end, StageAction::End on next round).
      *
      * Preconditions and original timer behavior: requires live sound manager, non-null
-     * PlayerManager::Instance(), StageActionManager::Instance(), UnkObject_801723E0::Instance(), a
-     * live block manager in state 7, and valid "Result"/"TimeUp" scenes in m_project. When both
-     * async buffers arrive, both `new CProject()` and `CreateTexList(0x2E525754)` must succeed
-     * (both are dereferenced immediately without null checks). State 5 indexes
+     * PlayerManager::Instance(), StageActionManager::Instance(), EventControl::Instance(), a live
+     * block manager in state 7, and valid "Result"/"TimeUp" scenes in m_project. When both async
+     * buffers arrive, both `new CProject()` and `CreateTexList(0x2E525754)` must succeed (both are
+     * dereferenced immediately without null checks). State 5 indexes
      * g_gameState.sequence.characters with g_gameState.roundWinner (0 or 1). Every call subtracts
      * g_gameState.frameTime.play.time from m_timer before switching on m_state, so the time-up
      * (state 0) and double-death (state 2) paths read and decrement m_timer before any assignment;

@@ -212,35 +212,35 @@ void Result2PAction::Update() {
             int eventId;
             switch (g_gameState.sequence.characters[g_gameState.roundWinner]) {
             case CHARACTER_SHADOW:
-                eventId = 0x3B7;
+                eventId = 951;
                 break;
             case CHARACTER_2P_YELLOW:
-                eventId = 0x3D3;
+                eventId = 979;
                 break;
             case CHARACTER_2P_GUN_PINK:
-                eventId = 0x3D1;
+                eventId = 977;
                 break;
             case CHARACTER_2P_GUN_BLUE:
-                eventId = 0x3CB;
+                eventId = 971;
                 break;
             case CHARACTER_2P_CANNON_ORANGE:
-                eventId = 0x3CF;
+                eventId = 975;
                 break;
             case CHARACTER_2P_CANNON_GREEN:
-                eventId = 0x3CD;
+                eventId = 973;
                 break;
             default:
-                eventId = 0x3B6;
+                eventId = 950;
                 break;
             }
-            UnkObject_801723E0::Instance()->StartEvent(eventId);
+            EventControl::Instance()->StartEvent(eventId);
             g_gameState.displayFlags.isShown[0] = 0;
             PlayerManager::Instance()->HidePlayers();
             m_state = 6;
         }
         break;
     case 6: {
-        TPjsEventActionManager *ev = UnkObject_801723E0::Instance()->GetManager();
+        TPjsEventActionManager *ev = EventControl::Instance()->GetManager();
         if (ev != 0) {
             if (ev->m_state != TPjsEventActionManager::STATE_PLAY) {
                 break;
@@ -259,7 +259,7 @@ void Result2PAction::Update() {
         if (m_waitFrames > 2) {
             TBlockManage *blockManager = TBlockManage::s_instances[0];
             if ((blockManager->m_loading | (blockManager->m_waitFrames != 0)) == 0) {
-                TPjsEventActionManager *ev = UnkObject_801723E0::Instance()->GetManager();
+                TPjsEventActionManager *ev = EventControl::Instance()->GetManager();
                 if (ev != 0) {
                     ev->SetScenePaused(false);
                 }
@@ -317,7 +317,7 @@ void Result2PAction::Update() {
                 StageActionManager::Instance()->ChangeEntry(StageAction::Restart, true);
             } else {
                 g_gameState.sequence.canSkipEvent = true;
-                UnkObject_801723E0::Instance()->RequestSkip();
+                EventControl::Instance()->RequestSkip();
                 if (m_result == 2) {
                     StageActionManager::Instance()->ChangeEntry(StageAction::TryAgain, true);
                 } else {

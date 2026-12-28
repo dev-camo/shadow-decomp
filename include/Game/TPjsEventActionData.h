@@ -11,22 +11,24 @@ class TPjsEventActionScene;
  * their parts share. TPjsEventActionManager and TPjsEventActionScene derive from it. Their RTTI
  * base lists give it offset 0, the same as Task, so it has no data members of its own and no
  * virtual functions. In the North American Xbox release this base stands at 0x28 of the manager,
- * behind Task, and the manager's constructor passes that address to fn_80172EE8 (0x229141), which
- * makes the function a member of this class. That the objects below are its static members is
- * inferred from the small file which they share with that function; their names are inferred from
- * their uses. */
+ * behind Task, and the manager's constructor passes that address to Reset (0x229141), which makes
+ * the function a member of this class. That the objects below are its static members is inferred
+ * from the small file which they share with that function; their names are inferred from their
+ * uses. */
 class TPjsEventActionData {
   public:
     /* Sets the event and scene numbers to -1 and clears the frame, the scene slots, the base
      * position and s_isLoading (USA (GUPE8P) 0x80172EE8). */
-    void fn_80172EE8();
+    void Reset();
 
     /* The number of the running event, as in event/event%04d.scr, and of its running scene (0 is
      * scene A). The scene's number is -1 until the first scene starts. */
     static int s_eventId;
     static int s_sceneId;
-    /* The event's time in frames: 30 for each second while s_isHalfRate is set, otherwise 60. */
-    static float s_frame;
+    /* The time of the event in frames, over all its scenes: 30 for each second while s_isHalfRate
+     * is set, otherwise 60. The North American Xbox release shows it as "Total Flame", behind the
+     * running scene's TPjsEventActionScene::m_subFrame (0x22B474, 0x22B4B7). */
+    static float s_totalFrame;
     /* The running scene, in the slot that TPjsEventActionManager::m_slot names, and the next one
      * in the other slot. */
     static TPjsEventActionScene *s_scenes[2];

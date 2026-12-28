@@ -1,5 +1,5 @@
-/* The object that holds the running event (UnkObject_801723E0, a placeholder name) and a test of
- * the event number: USA (GUPE8P) 0x80174234-0x80174468. The original file name is unknown.
+/* EventControl and IsStageEvent (USA (GUPE8P) 0x80174234-0x80174468). File name inferred from the
+ * class.
  *
  * Why it is a file of its own: in the PS2 release (SLUS-21261) these functions stand in the same
  * order (0x37F460-0x37F69F), but in front of TPjsEventFolder.cpp (0x37F700), while
@@ -21,37 +21,37 @@
 #include <cstdarg>
 #include <cstdio>
 
-void UnkObject_801723E0::Initialize() {
-    field_0x4 = new TPjsEventFolder(TaskManager::Instance()->GetTaskRoot(TaskRoot::Scene));
-    field_0x0 = 0;
-    field_0x8 = true;
+void EventControl::Initialize() {
+    m_folder = new TPjsEventFolder(TaskManager::Instance()->GetTaskRoot(TaskRoot::Scene));
+    m_manager = 0;
+    m_isFirstTime = true;
 }
 
-void UnkObject_801723E0::fn_801743B8() {}
+void EventControl::Finalize() {}
 
-void UnkObject_801723E0::StartEvent(int eventId) {
-    if (field_0x4 != 0) {
-        field_0x0 = new TPjsEventActionManager(field_0x4, eventId);
+void EventControl::StartEvent(int eventId) {
+    if (m_folder != 0) {
+        m_manager = new TPjsEventActionManager(m_folder, eventId);
     }
     int bit = EventMovieManager::GetMovieBit(eventId);
     if (bit != -1) {
         UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
         if (save->field_0x0.field_0x30.field_0x1724.Test(bit)) {
-            field_0x8 = false;
+            m_isFirstTime = false;
         } else {
-            field_0x8 = true;
+            m_isFirstTime = true;
         }
         save->field_0x0.field_0x30.field_0x1724.Set(bit);
     }
 }
 
-void UnkObject_801723E0::RequestSkip() {
-    if (field_0x0 != 0) {
-        field_0x0->RequestSkip();
+void EventControl::RequestSkip() {
+    if (m_manager != 0) {
+        m_manager->RequestSkip();
     }
 }
 
-void UnkObject_801723E0::LogMessage(const char *format, ...) {
+void EventControl::LogMessage(const char *format, ...) {
     char message[0x100];
     va_list args;
     va_start(args, format);
@@ -59,7 +59,6 @@ void UnkObject_801723E0::LogMessage(const char *format, ...) {
     va_end(args);
 }
 
-/* Whether eventId is below 1000 (meaning unknown). */
-extern "C" bool fn_80174234(int eventId) {
+bool IsStageEvent(int eventId) {
     return eventId < 1000;
 }

@@ -27,13 +27,12 @@ struct EventMovieEntry {
 CHECK_SIZEOF(EventMovieEntry, 0xC);
 
 /* 0xC-byte singleton container holding a std::vector<EventMovieEntry> reserved to 16 entries
- * (class, entry, and method names inferred from EventMovie, the North American Xbox release
- * message "event playback table [%04 - %04d] is missing" in Japanese at 0x46DCF8, and the callers;
- * original class name unknown). Its instance pointer is in the .sbss of Game/fn_80174234.cpp (USA
- * (GUPE8P) 0x805EF2C8), which only calls GetMovieBit. In the North American Xbox release,
- * GetGoalEventId (0x226D20), SetAllKinds (0x226DC0), GetNext (0x226E50), and QueueStageMovies
- * (0x227290) receive this in ecx (Clear is inlined), while GetMovieBit (0x226CB0) takes no this
- * pointer. */
+ * (class, entry, and method names inferred from EventMovie, the North American Xbox release message
+ * "event playback table [%04 - %04d] is missing" in Japanese at 0x46DCF8, and the callers; original
+ * class name unknown). Its instance pointer is in the .sbss of Game/EventControl.cpp (USA (GUPE8P)
+ * 0x805EF2C8), which only calls GetMovieBit. In the North American Xbox release, GetGoalEventId
+ * (0x226D20), SetAllKinds (0x226DC0), GetNext (0x226E50), and QueueStageMovies (0x227290) receive
+ * this in ecx (Clear is inlined), while GetMovieBit (0x226CB0) takes no this pointer. */
 class EventMovieManager : public Sonicteam::System::Singleton<EventMovieManager> {
   public:
     EventMovieManager() {

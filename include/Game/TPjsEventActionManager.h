@@ -38,6 +38,8 @@ class TPjsEventActionManager : public TPjsEventActionData, public Task {
         /* Ends the task. */
         STATE_FINISH = 8
     };
+    /* ScanScenes looks for the scenes A to L. */
+    enum { SCENE_MAX = 12 };
 
     /* Starts event eventId under parent: lists its scenes, queues its script, starts the frame
      * effects and registers the task as "EventManager". */
@@ -59,7 +61,7 @@ class TPjsEventActionManager : public TPjsEventActionData, public Task {
 
     /* Stores the player, 0 or 1, that the event presents. Matching workaround: an inferred inline
      * function (name inferred, no copy known). In StageAction::ShowAction the original calls the
-     * copy of UnkObject_801723E0::GetManager in front of this store (USA (GUPE8P) 0x80348A4C and
+     * copy of EventControl::GetManager in front of this store (USA (GUPE8P) 0x80348A4C and
      * 0x80348C18), and so does the PS2 release (SLUS-21261, 0x65A20C and 0x65A2F0). This compiler
      * leaves a call unexpanded in the object expression of an inline call that is a whole
      * statement; in front of a plain store it expands GetManager. Revisit when a copy of the
@@ -80,15 +82,15 @@ class TPjsEventActionManager : public TPjsEventActionData, public Task {
         return s_scenes[m_slot] != 0 ? s_scenes[m_slot] : 0;
     }
 
-    /* Sets or clears field_0x68 of the running scene, if there is one, which stops the scene or
-     * lets it go on (USA 0x80172F48; name inferred). */
+    /* Sets or clears m_isPaused of the running scene, if there is one (USA 0x80172F48; name
+     * inferred). */
     void SetScenePaused(bool paused);
     /* Returns the slot that the running scene does not use (USA 0x80172F80; name inferred). */
     int GetNextSlot();
     /* Creates scene sceneId in slot (the slot not in use when slot is negative) unless the slot is
      * taken, and returns whether it did (USA 0x80172F9C; name inferred). */
     bool CreateScene(int sceneId, int slot);
-    /* Sets field_0x34 when g_gameState.sequence.canSkipEvent is set (USA 0x801738C4; name
+    /* Sets m_isSkipRequested when g_gameState.sequence.canSkipEvent is set (USA 0x801738C4; name
      * inferred). */
     void RequestSkip();
     /* Releases every pack that UnkPackList_801702E4 registered (USA 0x801738E4; name inferred). */
@@ -106,38 +108,34 @@ class TPjsEventActionManager : public TPjsEventActionData, public Task {
     /* 0x28 */ State m_state;
     /* The slot (0 or 1) of s_scenes that holds the running scene. */
     /* 0x2C */ s32 m_slot;
-    /* The frame (of s_frame) at which the running scene ends and the next one starts. */
-    /* 0x30 */ float field_0x30;
-    /* Set by RequestSkip when g_gameState.sequence.canSkipEvent is set, and by Update on Start,
-     * near the end of the last scene, or in STATE_WAIT_FOR_NEXT_SCENE once the awaited scene has
-     * loaded. While set in STATE_PLAY, Update ends the event (at once when s_eventId < 1000,
-     * otherwise once the screen is covered and no next scene is loading); StageTriggerEventTask's
-     * Update starts its fade only while it is clear. */
-    /* 0x34 */ bool field_0x34;
-    /* 0x35 */ u8 field_0x35[0x38 - 0x35];
+    /* The frame (of s_totalFrame) at which the running scene ends and the next one starts. */
+    /* 0x30 */ float m_sceneEndFrame;
+    /* The event is to end early. RequestSkip sets it, and so does Update: on START, near the end of
+     * the last scene, or in STATE_WAIT_FOR_NEXT_SCENE once the awaited scene has loaded. In
+     * STATE_PLAY, Update then ends the event, an IsStageEvent one at once and another one when the
+     * screen is covered and no next scene is loading. StageTriggerEventTask's Update starts its
+     * fade only while it is clear. */
+    /* 0x34 */ bool m_isSkipRequested;
     /* g_gameState.frameTime.frameInterval when the manager started, put back when it ends. */
-    /* 0x38 */ s32 field_0x38;
+    /* 0x38 */ s32 m_savedFrameInterval;
     /* 0x3C */ u8 field_0x3C[0x40 - 0x3C];
     /* The updates left to wait in STATE_INIT_WAIT and STATE_START_SONG. */
-    /* 0x40 */ s32 field_0x40;
+    /* 0x40 */ s32 m_waitCount;
     /* The updates in which the last scene had less than 50 frames left; at the third one Update
-     * sets field_0x50. */
-    /* 0x44 */ s32 field_0x44;
+     * sets m_isNearEnd. */
+    /* 0x44 */ s32 m_nearEndCount;
     /* The updates that STATE_WAIT_FOR_SONG has waited. */
-    /* 0x48 */ s32 field_0x48;
+    /* 0x48 */ s32 m_songWaitCount;
     /* The player that the event presents (SetPlayer), which picks the song of a battle event. */
     /* 0x4C */ s32 m_player;
-    /* The last scene is at its end; Update sets it at the third update counted in field_0x44. The
-     * destructor stops the music unless this and g_gameState.sequence.keepBgm are set. */
-    /* 0x50 */ bool field_0x50;
-    /* 0x51 */ u8 field_0x51[0x54 - 0x51];
-    /* The letters (0 = A) of the event's scene files that exist, in order; field_0x84 counts
-     * them. */
-    /* 0x54 */ s32 field_0x54[12];
-    /* 0x84 */ s32 field_0x84;
-    /* The index in field_0x54 of the next scene to create. */
-    /* 0x88 */ s32 field_0x88;
-    /* 0x8C */ u8 field_0x8C[0x90 - 0x8C];
+    /* The last scene is at its end. The destructor stops the music unless this and
+     * g_gameState.sequence.keepBgm are set. */
+    /* 0x50 */ bool m_isNearEnd;
+    /* The numbers (0 is scene A) of the event's scenes whose files exist, in order. */
+    /* 0x54 */ s32 m_sceneIds[SCENE_MAX];
+    /* 0x84 */ s32 m_sceneCount;
+    /* The index in m_sceneIds of the next scene to create. */
+    /* 0x88 */ s32 m_nextSceneIndex;
 };
 CHECK_SIZEOF(TPjsEventActionManager, 0x90);
 

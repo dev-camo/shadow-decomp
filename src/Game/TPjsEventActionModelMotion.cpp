@@ -6,8 +6,8 @@
 #include "Game/PjsEventPlayerList.h"
 #include "Game/TPjsEventActionScene.h"
 /* Matching workaround: nothing in this file uses the next header. The first copy of its class's
- * instance pointer (UnkObject_801723E0, USA (GUPE8P) 0x805EF294) stands directly behind this file's
- * own pointers, and the .sbss of Game/TPjsEventActionScene.cpp follows at the next multiple of 8
+ * instance pointer (EventControl, USA (GUPE8P) 0x805EF294) stands directly behind this file's own
+ * pointers, and the .sbss of Game/TPjsEventActionScene.cpp follows at the next multiple of 8
  * (0x805EF298), so this file includes the class (see Game/Singleton.h). Revisit if something shows
  * what it uses the class for. */
 #include "Game/EventControl.h"
@@ -158,9 +158,9 @@ void TPjsEventActionModelMotion::OnClumpLoaded(RpClump *clump, TPjsEventActionMo
     actor->m_model.state = LOAD_STATE_LOADED;
     Relate(actor);
     TPjsEventActionScene *scene = actor->m_scene;
-    if (scene->field_0x1C58 != 0) {
-        TTextureChangeManagerSingleton::Instance()->fn_8004F9E8(clump, scene->field_0x1C58, "Event",
-                                                                false, scene);
+    if (scene->m_textureChange != 0) {
+        TTextureChangeManagerSingleton::Instance()->fn_8004F9E8(clump, scene->m_textureChange,
+                                                                "Event", false, scene);
     }
     /* The world WORLD_AL draws the clump with the actor's opacity (0 to 1) as its alpha. */
     switch (actor->m_worldIndex) {

@@ -22,7 +22,7 @@ class StageTriggerEvent : public Sonicteam::System::Singleton<StageTriggerEvent>
     bool HasPreStageEvent();
     /* Takes the event that EventMovieManager::GetNext finds for filter out of EventMovieManager and
      * returns false when it finds none. Otherwise it requests StageAction::Event, starts the event
-     * with UnkObject_801723E0::StartEvent if its scene file ("event/event%04d_sceneA.one") exists,
+     * with EventControl::StartEvent if its scene file ("event/event%04d_sceneA.one") exists,
      * creates a StageTriggerEventTask with m_isEventOnly unless filter is EVENT_MOVIE_POST_STAGE,
      * and returns true, also when the file is missing (USA 0x8025DBC0; behaviour from its body; PS2
      * SLUS-21261 masks filter to one byte at 0x526090 in 0x525FD0). */

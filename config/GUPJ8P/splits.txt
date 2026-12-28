@@ -2613,7 +2613,7 @@ Game/UnkManager_80170D8C.cpp:
 	.rodata     start:0x804C4448 end:0x804C4460
 	.sdata2     start:0x805F53E0 end:0x805F53F0
 
-Game/fn_80174234.cpp:
+Game/EventControl.cpp:
 	.text       start:0x801745DC end:0x80174810
 	.sbss       start:0x805EF8D0 end:0x805EF8D8
 

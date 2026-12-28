@@ -33,7 +33,7 @@ using Sonicteam::System::CreateStatic;
 using Sonicteam::System::Singleton;
 
 /* What the loader looks for in a file name: the tag of the files for m_asobi and the extensions of
- * the texture dictionary and the texture animation data (names inferred). They are constants of the
+ * the texture dictionary and the texture change data (names inferred). They are constants of the
  * file, like the extensions of the camera's, the centers' and the light's files in theirs, and not
  * literals in the functions: the original has them ahead of the type name "Task" and of the
  * functions' floats (USA (GUPE8P) 0x805F4C28 to 0x805F4C38), and the PS2 release (SLUS-21261) ahead
@@ -49,18 +49,19 @@ const char *TPjsEventActionScene::s_loadStateNames[LOAD_STATE_ERROR + 1] = {
 
 const char *TPjsEventActionScene::s_name = "TPjsEventActionScene";
 
-TPjsEventActionScene::TPjsEventActionScene(Task *parent, int scene)
-    : Task(parent), field_0x28(scene), field_0x2C(0.0f), field_0x30(0.0f), field_0x34(0.0f),
-      field_0x38(0.0f), field_0x3C(-1.0f), m_loadState(LOAD_STATE_START), field_0x64(0),
-      field_0x69(false), field_0x6C(0), field_0x70(0), field_0x74(0), field_0x1C58(0) {
+TPjsEventActionScene::TPjsEventActionScene(Task *parent, int sceneId)
+    : Task(parent), m_sceneId(sceneId), m_startFrame(0.0f), m_endFrame(0.0f), m_subFrame(0.0f),
+      m_previousSubFrame(0.0f), m_asobiStartFrame(-1.0f), m_loadState(LOAD_STATE_START),
+      m_archive(0), m_isVisible(false), m_bufferSize(0), m_allocationFailures(0), m_txd(0),
+      m_textureChange(0) {
     m_name = s_name;
-    field_0x68 = true;
+    m_isPaused = true;
     m_player.m_scene = this;
     m_object.m_scene = this;
     //! @bug m_asobi.m_scene is never set, and the list's constructor leaves it unset.
     //! LoadSceneEntries loads the "ASOBI" files into that list, whose FindOrCreateEntry passes
-    //! m_scene to each new actor, and OnClumpLoaded reads the scene's field_0x1C58 once the actor's
-    //! model has loaded. Builds without SHADOW_MATCHING set it as for the other two lists.
+    //! m_scene to each new actor, and OnClumpLoaded reads the scene's m_textureChange once the
+    //! actor's model has loaded. Builds without SHADOW_MATCHING set it as for the other two lists.
 #ifndef SHADOW_MATCHING
     m_asobi.m_scene = this;
 #endif
@@ -80,82 +81,81 @@ bool TPjsEventActionScene::StartLoadArchive() {
     if (m_loadState != LOAD_STATE_START) {
         return false;
     }
-    char sceneLetter = field_0x28 + 'A';
+    char sceneLetter = m_sceneId + 'A';
     void *buffer = 0;
     char nextPath[0x40];
     sprintf(nextPath, "event\\event%04d_scene%c.one", s_eventId, sceneLetter + 1);
-    sprintf(field_0x40, "event\\event%04d_scene%c.one", s_eventId, sceneLetter);
+    sprintf(m_archivePath, "event\\event%04d_scene%c.one", s_eventId, sceneLetter);
     FileManager *files = FileManager::Instance();
     if (files->m_exists(nextPath)) {
         /* Size the buffer for the larger of this archive and the next scene's. */
-        if (field_0x6C == 0) {
-            s32 size = FileManager::Instance()->GetFileSize(field_0x40);
+        if (m_bufferSize == 0) {
+            s32 size = FileManager::Instance()->GetFileSize(m_archivePath);
             s32 nextSize = FileManager::Instance()->GetFileSize(nextPath);
             if (size > nextSize) {
-                field_0x6C = size;
+                m_bufferSize = size;
             } else {
-                printf("[%s]次シーンのサイズで確保\n", field_0x40);
-                field_0x6C = nextSize;
+                printf("[%s]次シーンのサイズで確保\n", m_archivePath);
+                m_bufferSize = nextSize;
             }
-            field_0x6C = fn_8004E85C(field_0x6C, 0x20);
+            m_bufferSize = fn_8004E85C(m_bufferSize, 0x20);
         }
         SetMemoryAlignment(0x40);
-        buffer = AllocateMemory(field_0x6C, HEAP_ETC);
+        buffer = AllocateMemory(m_bufferSize, HEAP_ETC);
         ResetMemoryAlignment();
         if (buffer == 0) {
-            field_0x70++;
-            if (field_0x70 < 30) {
-                printf("[%s]わお、マロックできない\n", field_0x40);
+            m_allocationFailures++;
+            if (m_allocationFailures < 30) {
+                printf("[%s]わお、マロックできない\n", m_archivePath);
                 return false;
             }
-            buffer = AllocateMemory(field_0x6C, HEAP_EVENT);
+            buffer = AllocateMemory(m_bufferSize, HEAP_EVENT);
             if (buffer == 0) {
                 return false;
             }
-            printf("[%s]でも、がんばった\n", field_0x40);
+            printf("[%s]でも、がんばった\n", m_archivePath);
         }
     }
-    field_0x64 = new TOneFile(0, 0);
-    field_0x64->LoadOneFileAsync(field_0x40, fn_801716E0, this, buffer, field_0x6C);
+    m_archive = new TOneFile(0, 0);
+    m_archive->LoadOneFileAsync(m_archivePath, OnArchiveLoaded, this, buffer, m_bufferSize);
     m_loadState = LOAD_STATE_LOADING_ONE;
     return true;
 }
 
 void TPjsEventActionScene::UnloadResources() {
     SetVisible(false);
-    UnkManagerNode_80013BC4 *node = field_0x1C58;
+    UnkManagerNode_80013BC4 *node = m_textureChange;
     if (node != 0) {
         TTextureChangeManagerSingleton::Instance()->ReleaseAdsFile(node);
-        field_0x1C58 = 0;
+        m_textureChange = 0;
     }
-    if (field_0x74 != 0) {
-        RasterCacheDestroyTexDictionary(field_0x74);
+    if (m_txd != 0) {
+        RasterCacheDestroyTexDictionary(m_txd);
     }
-    if (field_0x64 != 0) {
-        delete field_0x64;
-        field_0x64 = 0;
+    if (m_archive != 0) {
+        delete m_archive;
+        m_archive = 0;
     }
 }
 
-void fn_801716E0(void *user) {
-    static_cast<TPjsEventActionScene *>(user)->m_loadState =
-        TPjsEventActionScene::LOAD_STATE_LOAD_ONE_FINISH;
+void TPjsEventActionScene::OnArchiveLoaded(void *user) {
+    static_cast<TPjsEventActionScene *>(user)->m_loadState = LOAD_STATE_LOAD_ONE_FINISH;
 }
 
 bool TPjsEventActionScene::LoadTextures() {
-    if (m_loadState != LOAD_STATE_LOAD_ONE_FINISH || !field_0x64->Exist()) {
+    if (m_loadState != LOAD_STATE_LOAD_ONE_FINISH || !m_archive->Exist()) {
         m_loadState = LOAD_STATE_ERROR;
         return false;
     }
     int i;
     bool hasTextures = false;
-    int entryCount = field_0x64->GetHeader()->entryCount;
+    int entryCount = m_archive->GetHeader()->entryCount;
     for (i = 2; i < entryCount + 2; i++) {
-        if (IsTxdFile(field_0x64->GetEntry(i)->name)) {
-            field_0x64->OneFileLoadTextureDictionay(i, fn_80171580, this);
+        if (IsTxdFile(m_archive->GetEntry(i)->name)) {
+            m_archive->OneFileLoadTextureDictionay(i, OnTexturesLoaded, this);
             hasTextures = true;
-        } else if (IsAdbFile(field_0x64->GetEntry(i)->name)) {
-            field_0x64->OneFileLoadData(i, fn_80171544, this);
+        } else if (IsAdbFile(m_archive->GetEntry(i)->name)) {
+            m_archive->OneFileLoadData(i, OnTextureChangeLoaded, this);
         }
     }
     if (!hasTextures) {
@@ -166,51 +166,48 @@ bool TPjsEventActionScene::LoadTextures() {
     return true;
 }
 
-void fn_80171580(void *data, void *user) {
+void TPjsEventActionScene::OnTexturesLoaded(void *data, void *user) {
     RwTexDictionary *dictionary = static_cast<RwTexDictionary *>(data);
     TPjsEventActionScene *scene = static_cast<TPjsEventActionScene *>(user);
-    scene->field_0x74 = dictionary;
-    scene->m_loadState = TPjsEventActionScene::LOAD_STATE_LOAD_TXD_FINISH;
+    scene->m_txd = dictionary;
+    scene->m_loadState = LOAD_STATE_LOAD_TXD_FINISH;
     if (dictionary != 0) {
         fn_80039618(Singleton<UnkObject_80014534, CreateStatic<UnkObject_80014534> >::Instance(),
                     dictionary, 6);
     }
 }
 
-void fn_80171544(void *data, void *user) {
-    static_cast<TPjsEventActionScene *>(user)->field_0x1C58 =
+void TPjsEventActionScene::OnTextureChangeLoaded(void *data, void *user) {
+    static_cast<TPjsEventActionScene *>(user)->m_textureChange =
         TTextureChangeManagerSingleton::Instance()->EntryAdsFile(data);
 }
 
 bool TPjsEventActionScene::LoadSceneEntries() {
-    if (m_loadState != LOAD_STATE_LOAD_TXD_FINISH || !field_0x64->Exist()) {
+    if (m_loadState != LOAD_STATE_LOAD_TXD_FINISH || !m_archive->Exist()) {
         m_loadState = LOAD_STATE_ERROR;
         return false;
     }
     int i;
-    int entryCount = field_0x64->GetHeader()->entryCount;
-    if (field_0x74 != 0) {
-        RwTexDictionarySetCurrent(field_0x74);
+    int entryCount = m_archive->GetHeader()->entryCount;
+    if (m_txd != 0) {
+        RwTexDictionarySetCurrent(m_txd);
     }
     for (i = 2; i < entryCount + 2; i++) {
-        if (IsTxdFile(field_0x64->GetEntry(i)->name)) {
+        if (IsTxdFile(m_archive->GetEntry(i)->name)) {
             continue;
         }
-        if (IsSnbFile(field_0x64->GetEntry(i)->name)) {
-            m_camera.Load(field_0x64, i);
-        } else if (IsCenFile(field_0x64->GetEntry(i)->name)) {
-            m_center.Load(field_0x64, i);
-        } else if (IsSnnFile(field_0x64->GetEntry(i)->name)) {
-            m_light.Load(field_0x64, i);
-        } else if (IsEventPlayer(field_0x64->GetEntry(i)->name)) {
-            m_player.Load(field_0x64, i);
+        if (IsSnbFile(m_archive->GetEntry(i)->name)) {
+            m_camera.Load(m_archive, i);
+        } else if (IsCenFile(m_archive->GetEntry(i)->name)) {
+            m_center.Load(m_archive, i);
+        } else if (IsSnnFile(m_archive->GetEntry(i)->name)) {
+            m_light.Load(m_archive, i);
+        } else if (IsEventPlayer(m_archive->GetEntry(i)->name)) {
+            m_player.Load(m_archive, i);
+        } else if (IsAsobiFile(m_archive->GetEntry(i)->name)) {
+            m_asobi.Load(m_archive, i);
         } else {
-            bool asobi = strstr(field_0x64->GetEntry(i)->name, s_asobiTag) != 0;
-            if (asobi) {
-                m_asobi.Load(field_0x64, i);
-            } else {
-                m_object.Load(field_0x64, i);
-            }
+            m_object.Load(m_archive, i);
         }
     }
     m_player.AttachFaceParts();
@@ -219,54 +216,55 @@ bool TPjsEventActionScene::LoadSceneEntries() {
 }
 
 void TPjsEventActionScene::SetVisible(bool visible) {
-    if (visible != field_0x69) {
+    if (visible != m_isVisible) {
         m_object.SetVisible(visible);
         m_player.SetVisible(visible);
-        if (field_0x3C >= 0.0f) {
+        if (m_asobiStartFrame >= 0.0f) {
             m_asobi.SetVisible(visible);
         } else {
             m_asobi.SetVisible(false);
         }
-        field_0x69 = visible;
+        m_isVisible = visible;
     }
 }
 
 void TPjsEventActionScene::Update(float dt) {
     if (m_loadState == LOAD_STATE_LOAD_SCENE_FINISH) {
-        if (field_0x68) {
+        if (m_isPaused) {
             return;
         }
-        float previous = s_frame;
+        float previous = s_totalFrame;
         if (s_isHalfRate) {
-            s_frame = 30.0f * dt + previous;
+            s_totalFrame = 30.0f * dt + previous;
         } else {
-            s_frame = 60.0f * dt + previous;
+            s_totalFrame = 60.0f * dt + previous;
         }
         /* Hold the frame before the end of the scene's camera motion. */
-        if (s_holdsLastFrame && s_frame >= m_camera.GetEndFrame()) {
-            s_frame = m_camera.GetEndFrame() - 1.0f;
+        if (s_holdsLastFrame && s_totalFrame >= m_camera.GetEndFrame()) {
+            s_totalFrame = m_camera.GetEndFrame() - 1.0f;
         }
-        field_0x34 = s_frame - field_0x2C;
-        if (field_0x34 < 0.0f) {
-            field_0x34 = 0.0f;
+        m_subFrame = s_totalFrame - m_startFrame;
+        if (m_subFrame < 0.0f) {
+            m_subFrame = 0.0f;
         } else if ((Singleton<UnkObject_80051734, CreateStatic<UnkObject_80051734> >::Instance()
                         ->GetElement(0)
                         .pressed &
                     1) == 1) {
-            field_0x3C = field_0x34;
+            m_asobiStartFrame = m_subFrame;
         }
-        SetTextureChangeTime(s_frame);
-        m_camera.SetFrame(s_frame + dt);
-        if (m_center.Update(s_frame)) {
-            m_light.SetFrame(s_frame);
-            m_player.Update(s_frame);
-            m_object.Update(s_frame);
-            m_asobi.Update(field_0x34 - field_0x3C);
-            UnkManagerSingleton_80170D8C::Instance()->fn_80173CD4(field_0x28, s_frame, previous);
+        SetTextureChangeTime(s_totalFrame);
+        m_camera.SetFrame(s_totalFrame + dt);
+        if (m_center.Update(s_totalFrame)) {
+            m_light.SetFrame(s_totalFrame);
+            m_player.Update(s_totalFrame);
+            m_object.Update(s_totalFrame);
+            m_asobi.Update(m_subFrame - m_asobiStartFrame);
+            UnkManagerSingleton_80170D8C::Instance()->fn_80173CD4(m_sceneId, s_totalFrame,
+                                                                  previous);
             Singleton<UnkFrameEffectPool_803284B4,
                       CreateStatic<UnkFrameEffectPool_803284B4> >::Instance()
                 ->UpdateMatrices();
-            field_0x38 = field_0x34;
+            m_previousSubFrame = m_subFrame;
         }
     } else {
         UpdateLoad();
@@ -275,7 +273,7 @@ void TPjsEventActionScene::Update(float dt) {
 
 bool TPjsEventActionScene::IsFinished() {
     if (m_loadState == LOAD_STATE_LOAD_SCENE_FINISH) {
-        if (field_0x68) {
+        if (m_isPaused) {
             return false;
         }
         if (m_camera.m_isFinished) {
@@ -307,16 +305,16 @@ void TPjsEventActionScene::UpdateLoad() {
             m_asobi.IsLoading()) {
             break;
         }
-        if (field_0x64 != 0) {
-            if (field_0x64->m_loadCount != 0) {
+        if (m_archive != 0) {
+            if (m_archive->m_loadCount != 0) {
                 break;
             }
-            delete field_0x64;
-            field_0x64 = 0;
+            delete m_archive;
+            m_archive = 0;
             s_isLoading = false;
         }
         m_loadState = LOAD_STATE_LOAD_SCENE_FINISH;
-        field_0x30 = m_camera.GetEndFrame();
+        m_endFrame = m_camera.GetEndFrame();
         break;
     case LOAD_STATE_NONE:
     case LOAD_STATE_LOADING_ONE:
@@ -324,6 +322,13 @@ void TPjsEventActionScene::UpdateLoad() {
     case LOAD_STATE_LOAD_SCENE_FINISH:
         break;
     }
+}
+
+bool TPjsEventActionScene::IsAsobiFile(const char *name) {
+    if (strstr(name, s_asobiTag) != 0) {
+        return true;
+    }
+    return false;
 }
 
 bool TPjsEventActionScene::IsTxdFile(const char *name) {

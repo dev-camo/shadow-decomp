@@ -234,10 +234,10 @@ bool StageManager::stageInitialize() {
     UnkTaskGroup_801D0A78::Instance()->fn_801D0940();
     Singleton<UnkFollowerManager_80099954, CreateStatic<UnkFollowerManager_80099954> >::Instance()
         ->InitStage(g_gameState.currentStage.GetStageNumber());
-    UnkObject_801723E0::Instance();
+    EventControl::Instance();
     LoadLights();
     Vibration::Manager::Instance()->Start();
-    UnkObject_801723E0::Instance()->Initialize();
+    EventControl::Instance()->Initialize();
     fn_800C03AC();
 
     const StageInfo *record =
@@ -287,7 +287,7 @@ bool StageManager::stageFinalize() {
     Singleton<TTextureChangeManager, CreateStatic<TTextureChangeManager> >::Instance()
         ->fn_8004FF84();
     fn_800C0388();
-    UnkObject_801723E0::Instance()->fn_801743B8();
+    EventControl::Instance()->Finalize();
     AudioManager::Instance()->EndStageSE(g_gameState.sequence.keepBgm);
     UnloadScoreData();
     Singleton<CharCommandManager, CreateStatic<CharCommandManager> >::Instance()->fn_801D9E00();

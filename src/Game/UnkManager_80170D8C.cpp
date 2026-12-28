@@ -116,9 +116,9 @@ bool UnkManager_80170D8C::fn_80173CD4(int sceneNumber, float current, float prev
                 AudioManager::Instance()->PlayJingle(entries[i].field_0x14);
             }
             if (entries[i].field_0x34 > 0) {
-                if (UnkObject_801723E0::Instance()->GetManager() != 0) {
+                if (EventControl::Instance()->GetManager() != 0) {
                     TPjsEventActionScene *scene =
-                        UnkObject_801723E0::Instance()->GetManager()->GetScene();
+                        EventControl::Instance()->GetManager()->GetScene();
                     if (scene != 0) {
                         scene->SpawnFrameEffect(entries[i].field_0x34, entries[i].field_0x38 != 0,
                                                 entries[i].field_0x3C);

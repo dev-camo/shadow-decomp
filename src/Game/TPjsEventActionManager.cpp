@@ -16,7 +16,7 @@
 #include "Game/TPjsEventActionScene.h"
 /* Matching workaround: nothing in this file uses the next header. The first copy of its class's
  * instance pointer (UnkObject_801DDE9C, USA (GUPE8P) 0x805EF2C0) stands behind the .sbss of
- * Game/TPjsEventActionData.cpp and in front of the pointer that Game/fn_80174234.cpp has
+ * Game/TPjsEventActionData.cpp and in front of the pointer that Game/EventControl.cpp has
  * (0x805EF2C8). This file and Game/UnkManager_80170D8C.cpp are linked between those two, so one of
  * them includes the class (see Game/Singleton.h). That it is this one is inferred. Revisit if
  * something shows which file it is. */
@@ -38,6 +38,7 @@
 #include "Game/IsndADX.h"
 #include "Game/PlayerManager.h"
 #include "Game/UnkObject_80051734.h"
+#include "CRI/adx_t.h"
 #include <cstdio>
 
 using Sonicteam::System::CreateStatic;
@@ -47,19 +48,19 @@ using SonicteamUSA::System::Fade::FadeManager;
 const char *TPjsEventActionManager::s_name = "TPjsEventActionManager";
 
 TPjsEventActionManager::TPjsEventActionManager(Task *parent, int eventId) : Task(parent) {
-    field_0x34 = false;
-    field_0x44 = 0;
-    field_0x50 = false;
+    m_isSkipRequested = false;
+    m_nearEndCount = 0;
+    m_isNearEnd = false;
     m_name = s_name;
     SetManager::Instance()->Suspend();
-    fn_80172EE8();
+    Reset();
     s_eventId = eventId;
     ScanScenes();
     UnkManagerSingleton_80170D8C::Instance()->fn_8017411C();
     Singleton<UnkFrameEffectPool_803284B4, CreateStatic<UnkFrameEffectPool_803284B4> >::Instance()
         ->fn_80328494();
     TPjsEventActionFade::Allow();
-    field_0x38 = g_gameState.frameTime.frameInterval;
+    m_savedFrameInterval = g_gameState.frameTime.frameInterval;
     s_isHalfRate = true;
     g_gameState.frameTime.frameInterval = 2;
     g_gameState.frameTime.SetMaxFrameCount(60);
@@ -86,16 +87,16 @@ TPjsEventActionManager::~TPjsEventActionManager() {
     UnkManagerSingleton_80170D8C::Instance()->fn_8017409C();
     Singleton<UnkFrameEffectPool_803284B4, CreateStatic<UnkFrameEffectPool_803284B4> >::Instance()
         ->fn_80328474();
-    UnkObject_801723E0::Instance()->field_0x0 = 0;
+    EventControl::Instance()->m_manager = 0;
     ReleasePacks();
-    if (!field_0x50 || !g_gameState.sequence.keepBgm) {
+    if (!m_isNearEnd || !g_gameState.sequence.keepBgm) {
         AudioManager::Instance()->StopBGM();
         AudioManager::Instance()->StopSubBGM();
     }
     SetManager::Instance()->Resume();
     if (s_isHalfRate) {
         s_isHalfRate = false;
-        g_gameState.frameTime.frameInterval = field_0x38;
+        g_gameState.frameTime.frameInterval = m_savedFrameInterval;
     }
     g_gameState.frameTime.SetMaxFrameCount(3);
     s_cut = -1;
@@ -111,20 +112,20 @@ TPjsEventActionManager::~TPjsEventActionManager() {
 void TPjsEventActionManager::ScanScenes() {
     m_slot = 0;
     m_state = STATE_INIT;
-    field_0x30 = 0.0f;
+    m_sceneEndFrame = 0.0f;
     Singleton<UnkPackList_801702E4, CreateStatic<UnkPackList_801702E4> >::Instance()->fn_802DFC78();
-    field_0x84 = 0;
-    field_0x88 = 0;
-    for (int i = 0; i < 12; i++) {
+    m_sceneCount = 0;
+    m_nextSceneIndex = 0;
+    for (int i = 0; i < SCENE_MAX; i++) {
         char path[0x40];
         sprintf(path, "event\\event%04d_scene%c.one", s_eventId, (char)('A' + i));
         FileManager *files = FileManager::Instance();
         if (files->m_exists(path)) {
-            field_0x54[field_0x84] = i;
-            field_0x84++;
+            m_sceneIds[m_sceneCount] = i;
+            m_sceneCount++;
         }
     }
-    if (field_0x84 <= 0) {
+    if (m_sceneCount <= 0) {
         m_state = STATE_FINISH;
     }
 }
@@ -135,21 +136,21 @@ void TPjsEventActionManager::ReleasePacks() {
 
 void TPjsEventActionManager::RequestSkip() {
     if (g_gameState.sequence.canSkipEvent) {
-        field_0x34 = true;
+        m_isSkipRequested = true;
     }
 }
 
-/* The file name of the event's song, built by Update (placeholder name). */
-static char lbl_80580240[0x20];
+/* The file name of the event's song, built by Update (name inferred). */
+static char s_songFileName[0x20];
 
 void TPjsEventActionManager::Update(float) {
     if (GetFadeState() == FadeManager::STATE_CLEAR &&
         (UnkObjectSingleton_80051734::Instance()->GetElement(4).pressed & 0x400) == 0x400 &&
-        !UnkObject_801723E0::Instance()->field_0x8 && g_gameState.sequence.canSkipEvent) {
-        field_0x34 = true;
+        !EventControl::Instance()->m_isFirstTime && g_gameState.sequence.canSkipEvent) {
+        m_isSkipRequested = true;
     }
-    if (field_0x34 && m_state == STATE_PLAY) {
-        if (fn_80174234(s_eventId)) {
+    if (m_isSkipRequested && m_state == STATE_PLAY) {
+        if (IsStageEvent(s_eventId)) {
             Finish();
             return;
         }
@@ -168,10 +169,10 @@ void TPjsEventActionManager::Update(float) {
     /* What is left of a debug list: for each of the event's scene files the Xbox release prints a
      * line here, which says whether the scene plays, has loaded or loads. For the next scene the
      * line needs the load state, and of that only the call for its slot is left. */
-    for (int i = 0; i < field_0x84; i++) {
-        if (s_scenes[m_slot] == 0 || field_0x54[i] != s_scenes[m_slot]->field_0x28) {
+    for (int i = 0; i < m_sceneCount; i++) {
+        if (s_scenes[m_slot] == 0 || m_sceneIds[i] != s_scenes[m_slot]->m_sceneId) {
             if (s_scenes[(m_slot + 1) % 2] != 0 &&
-                field_0x54[i] == s_scenes[(m_slot + 1) % 2]->field_0x28) {
+                m_sceneIds[i] == s_scenes[(m_slot + 1) % 2]->m_sceneId) {
                 GetNextSlot();
             }
         }
@@ -179,10 +180,10 @@ void TPjsEventActionManager::Update(float) {
 
     switch (m_state) {
     case STATE_INIT:
-        if (CreateScene(field_0x54[field_0x88++], 0)) {
+        if (CreateScene(m_sceneIds[m_nextSceneIndex++], 0)) {
             m_state = STATE_INIT_WAIT;
-            field_0x40 = 2;
-            field_0x48 = 0;
+            m_waitCount = 2;
+            m_songWaitCount = 0;
         } else {
             m_state = STATE_FINISH;
         }
@@ -190,12 +191,12 @@ void TPjsEventActionManager::Update(float) {
     case STATE_INIT_WAIT: {
         TPjsEventActionScene *scene = s_scenes[m_slot];
         if (scene->m_loadState == TPjsEventActionScene::LOAD_STATE_LOAD_SCENE_FINISH) {
-            scene->field_0x68 = false;
-            field_0x40--;
-            if (field_0x40 == 0) {
+            scene->m_isPaused = false;
+            m_waitCount--;
+            if (m_waitCount == 0) {
                 m_state = STATE_START_SONG;
-                s_frame = 0.0f;
-                field_0x40 = 2;
+                s_totalFrame = 0.0f;
+                m_waitCount = 2;
             }
         } else if (scene->m_loadState == TPjsEventActionScene::LOAD_STATE_ERROR) {
             scene->Finish();
@@ -206,11 +207,11 @@ void TPjsEventActionManager::Update(float) {
     }
     case STATE_START_SONG: {
         TBlockManage *blockManager = TBlockManage::s_instances[0];
-        s_scenes[m_slot]->field_0x68 = true;
-        if (field_0x40 == 0) {
+        s_scenes[m_slot]->m_isPaused = true;
+        if (m_waitCount == 0) {
             if (!(blockManager->m_loading | (blockManager->m_waitFrames != 0))) {
-                field_0x30 += s_scenes[m_slot]->field_0x30;
-                s_sceneId = s_scenes[m_slot]->field_0x28;
+                m_sceneEndFrame += s_scenes[m_slot]->m_endFrame;
+                s_sceneId = s_scenes[m_slot]->m_sceneId;
                 m_state = STATE_WAIT_FOR_SONG;
                 if (IsBattleEvent()) {
                     if (m_player == 0) {
@@ -220,36 +221,36 @@ void TPjsEventActionManager::Update(float) {
                     }
                 } else {
                     if (g_gameState.languageSettings.voiceLanguage == 0) {
-                        sprintf(lbl_80580240, "sng_EV%04d_J.adx", s_eventId);
+                        sprintf(s_songFileName, "sng_EV%04d_J.adx", s_eventId);
                     } else {
-                        sprintf(lbl_80580240, "sng_EV%04d_E.adx", s_eventId);
+                        sprintf(s_songFileName, "sng_EV%04d_E.adx", s_eventId);
                     }
                     if (s_eventId == 8203) {
-                        AudioManager::Instance()->PlaySubBGM(lbl_80580240);
+                        AudioManager::Instance()->PlaySubBGM(s_songFileName);
                     } else {
-                        AudioManager::Instance()->PlayBGM(lbl_80580240);
+                        AudioManager::Instance()->PlayBGM(s_songFileName);
                     }
                 }
             }
         } else {
-            field_0x40--;
+            m_waitCount--;
         }
         break;
     }
     case STATE_WAIT_FOR_SONG: {
-        int song = IsndADX::BGM_GetStatus();
-        if ((song == 1 || song == 2) && ++field_0x48 <= 100) {
+        int status = IsndADX::BGM_GetStatus();
+        if ((status == ADXT_STAT_DECINFO || status == ADXT_STAT_PREP) && ++m_songWaitCount <= 100) {
             break;
         }
         m_state = STATE_CREATE_NEXT_SCENE;
         FadeIn(TRUE, 0.0f);
         s_scenes[m_slot]->SetVisible(true);
-        s_scenes[m_slot]->field_0x68 = false;
+        s_scenes[m_slot]->m_isPaused = false;
         break;
     }
     case STATE_CREATE_NEXT_SCENE:
-        if (field_0x88 < field_0x84) {
-            CreateScene(field_0x54[field_0x88++], -1);
+        if (m_nextSceneIndex < m_sceneCount) {
+            CreateScene(m_sceneIds[m_nextSceneIndex++], -1);
         }
         m_state = STATE_PLAY;
         break;
@@ -269,14 +270,14 @@ void TPjsEventActionManager::Update(float) {
                 ->StopEffects();
             s_scenes[m_slot]->Finish();
             s_scenes[m_slot] = 0;
-            field_0x44 = 0;
+            m_nearEndCount = 0;
             m_slot = (m_slot + 1) % 2;
             if (s_scenes[m_slot] != 0) {
-                s_scenes[m_slot]->field_0x2C = field_0x30;
-                s_sceneId = s_scenes[m_slot]->field_0x28;
+                s_scenes[m_slot]->m_startFrame = m_sceneEndFrame;
+                s_sceneId = s_scenes[m_slot]->m_sceneId;
                 s_scenes[m_slot]->SetVisible(true);
-                s_scenes[m_slot]->field_0x68 = false;
-                field_0x30 = s_scenes[m_slot]->field_0x30;
+                s_scenes[m_slot]->m_isPaused = false;
+                m_sceneEndFrame = s_scenes[m_slot]->m_endFrame;
                 if (s_scenes[m_slot]->m_loadState ==
                     TPjsEventActionScene::LOAD_STATE_LOAD_SCENE_FINISH) {
                     m_state = STATE_CREATE_NEXT_SCENE;
@@ -289,12 +290,12 @@ void TPjsEventActionManager::Update(float) {
         }
         if (s_scenes[(m_slot + 1) % 2] == 0) {
             TPjsEventActionScene *scene = s_scenes[m_slot];
-            if (scene != 0 && scene->field_0x30 - scene->field_0x34 - scene->field_0x2C < 50.0f) {
-                field_0x44++;
-                if (field_0x44 > 2) {
-                    field_0x50 = true;
+            if (scene != 0 && scene->m_endFrame - scene->m_subFrame - scene->m_startFrame < 50.0f) {
+                m_nearEndCount++;
+                if (m_nearEndCount > 2) {
+                    m_isNearEnd = true;
                     if (g_gameState.sequence.canSkipEvent) {
-                        field_0x34 = true;
+                        m_isSkipRequested = true;
                     }
                     switch (s_eventId) {
                     case 4301:
@@ -325,7 +326,7 @@ void TPjsEventActionManager::Update(float) {
         break;
     case STATE_WAIT_FOR_NEXT_SCENE:
         if (s_scenes[m_slot]->m_loadState == TPjsEventActionScene::LOAD_STATE_LOAD_SCENE_FINISH) {
-            field_0x34 = true;
+            m_isSkipRequested = true;
             m_state = STATE_CREATE_NEXT_SCENE;
             FadeOut(FALSE, TRUE, 1.0f);
         }
@@ -341,8 +342,7 @@ bool TPjsEventActionManager::CreateScene(int sceneId, int slot) {
         slot = (m_slot + 1) % 2;
     }
     if (s_scenes[slot] == 0) {
-        s_scenes[slot] =
-            new TPjsEventActionScene(UnkObject_801723E0::Instance()->field_0x0, sceneId);
+        s_scenes[slot] = new TPjsEventActionScene(EventControl::Instance()->m_manager, sceneId);
         return true;
     }
     return false;
@@ -373,8 +373,8 @@ void TPjsEventActionManager::SetScenePaused(bool paused) {
         return;
     }
     if (paused) {
-        scene->field_0x68 = true;
+        scene->m_isPaused = true;
     } else {
-        scene->field_0x68 = false;
+        scene->m_isPaused = false;
     }
 }

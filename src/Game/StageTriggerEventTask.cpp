@@ -19,7 +19,7 @@ static char s_eventPath[0x20];
 StageTriggerEventTask::~StageTriggerEventTask() {}
 
 void StageTriggerEventTask::Update(float dt) {
-    if (UnkObject_801723E0::Instance()->field_0x0 == 0) {
+    if (EventControl::Instance()->m_manager == 0) {
         if (m_isEventOnly) {
             StageActionManager *stageManager = StageActionManager::Instance();
             stageManager->m_endMode = StageBase::EndMode::Exit;
@@ -34,8 +34,8 @@ void StageTriggerEventTask::Update(float dt) {
             }
         }
     } else {
-        TPjsEventActionManager *eventManager = UnkObject_801723E0::Instance()->GetManager();
-        if (eventManager != 0 && !eventManager->field_0x34 && !m_fadeStarted &&
+        TPjsEventActionManager *eventManager = EventControl::Instance()->GetManager();
+        if (eventManager != 0 && !eventManager->m_isSkipRequested && !m_fadeStarted &&
             eventManager->m_state == TPjsEventActionManager::STATE_PLAY) {
             m_fadeStarted = true;
             FadeIn(TRUE, 0.0f);
@@ -57,7 +57,7 @@ bool StageTriggerEvent::StartEvent(EventMovieKind filter) {
         sprintf(s_eventPath, "event/event%04d_sceneA.one", entry.movie.eventId);
         FileManager *files = FileManager::Instance();
         if (files->m_exists(s_eventPath)) {
-            UnkObject_801723E0::Instance()->StartEvent(entry.movie.eventId);
+            EventControl::Instance()->StartEvent(entry.movie.eventId);
         }
         if (filter != EVENT_MOVIE_POST_STAGE) {
             if (m_isEventOnly) {
