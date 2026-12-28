@@ -24,6 +24,19 @@ namespace StageSequence {
 namespace PlayStory {
 
 struct Phase::Impl {
+    /* Story sequence states stored in m_state (names inferred from Update and its helpers; the PS2
+     * release SLUS-21261 accesses m_state as one byte at 0x5B8FCC, 0x5B8E3C, 0x5B8E78, 0x5B8BEC,
+     * 0x5B891C, 0x5B87F0, 0x5B8190, 0x5B8218, and 0x5B7B6C). */
+    enum State {
+        STATE_QUEUE_EVENTS = 0,
+        STATE_PRE_EVENTS = 1,
+        STATE_ROUTE_DISPLAY = 2,
+        STATE_PLAYING = 3,
+        STATE_POST_EVENTS = 4,
+        STATE_STAFFROLL = 5,
+        STATE_SAVE = 6
+    };
+
     Impl();
     ~Impl();
     bool Update();
@@ -39,7 +52,7 @@ struct Phase::Impl {
     bool UpdateSave();
     int SelectStaffroll(int *outFirstTime);
 
-    /* 0x00 */ s32 m_state;                                /* name inferred; 0..6 */
+    /* 0x00 */ State m_state;                              /* name inferred */
     /* 0x04 */ boost::shared_ptr<StageBase::Base> m_stage; /* name inferred */
     /* 0x0C */ s32 m_nextStageNumber;                      /* name inferred */
     /* 0x10 */ s32 m_prevStageNumber;                      /* name inferred */
@@ -49,7 +62,7 @@ struct Phase::Impl {
 };
 CHECK_SIZEOF(StageSequence::PlayStory::Phase::Impl, 0x24);
 
-Phase::Impl::Impl() : m_state(0), m_saveTask(0), m_skipNextFlag(false) {
+Phase::Impl::Impl() : m_state(STATE_QUEUE_EVENTS), m_saveTask(0), m_skipNextFlag(false) {
     UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
     switch (g_stageSequenceArgs.m_storyStart) {
     case StageSequenceArgs::STORY_NEW: {
@@ -97,22 +110,22 @@ Phase::Impl::~Impl() {
 
 bool Phase::Impl::Update() {
     switch (m_state) {
-    case 0:
+    case STATE_QUEUE_EVENTS:
         QueueTransitionEvents();
-        m_state = 1;
+        m_state = STATE_PRE_EVENTS;
         return true;
-    case 1:
+    case STATE_PRE_EVENTS:
         return UpdatePreEvents();
-    case 2:
+    case STATE_ROUTE_DISPLAY:
         return UpdateRouteDisplay();
-    case 3:
+    case STATE_PLAYING:
         return UpdatePlaying();
-    case 4:
+    case STATE_POST_EVENTS:
         return UpdatePostEvents();
-    case 5:
+    case STATE_STAFFROLL:
         UpdateStaffroll();
         return true;
-    case 6:
+    case STATE_SAVE:
         return UpdateSave();
     default:
         return false;
@@ -142,7 +155,7 @@ bool Phase::Impl::UpdatePreEvents() {
             }
         } else {
             m_stage = boost::shared_ptr<StageBase::Base>(new StageRouteDisplay(m_nextStageNumber));
-            m_state = 2;
+            m_state = STATE_ROUTE_DISPLAY;
         }
     } else {
         switch (m_stage->Update()) {
@@ -162,7 +175,7 @@ bool Phase::Impl::UpdateRouteDisplay() {
     if (m_stage.get() == 0) {
         Fill<u8>(g_gameState.displayFlags.isShown, 1, 3);
         m_stage = boost::shared_ptr<StageBase::Base>(new StageManager(m_nextStageNumber, false));
-        m_state = 3;
+        m_state = STATE_PLAYING;
     } else if (m_stage->Update() != StageBase::EndMode::Running) {
         m_stage.reset();
     }
@@ -181,7 +194,7 @@ bool Phase::Impl::UpdatePlaying() {
     case StageBase::EndMode::Normal:
     case StageBase::EndMode::Hero:
     case StageBase::EndMode::Clear:
-        m_state = 4;
+        m_state = STATE_POST_EVENTS;
         return AdvanceStage(endMode);
     case StageBase::EndMode::Abort:
         return false;
@@ -271,9 +284,9 @@ bool Phase::Impl::UpdatePostEvents() {
                 int firstTime;
                 int kind = SelectStaffroll(&firstTime);
                 m_stage = boost::shared_ptr<StageBase::Base>(new StageStaffroll(kind, firstTime));
-                m_state = 5;
+                m_state = STATE_STAFFROLL;
             } else {
-                m_state = 0;
+                m_state = STATE_QUEUE_EVENTS;
             }
         }
     } else {
@@ -324,7 +337,7 @@ bool Phase::Impl::StartSave() {
 void Phase::Impl::UpdateStaffroll() {
     if (m_stage->Update() == StageBase::EndMode::Staffroll) {
         StartSave();
-        m_state = 6;
+        m_state = STATE_SAVE;
     }
 }
 

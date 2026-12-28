@@ -13,6 +13,18 @@ using Player::Shadow::ShadowWeapon;
  * the control object of a held lock-on weapon (type Lockon). Member names are inferred. */
 class ControlLockon : public Player::Shadow::ControlWeaponBase {
   public:
+    /* Control sequence states stored in m_state (names inferred from Update; m_state stays int
+     * because the PS2 release SLUS-21261 accesses it as a four-byte word at 0x503C84-0x503EA8,
+     * and Update advances states with m_state++). */
+    enum State {
+        STATE_IDLE = 0,
+        STATE_WAIT_AIM = 1,
+        STATE_LOCKING = 2,
+        STATE_WAIT_RELEASE = 3,
+        STATE_FIRING = 4,
+        STATE_FINISH = 100
+    };
+
     ControlLockon(Player::Shadow::ShadowWeapon *owner,
                   const boost::shared_ptr<Weapon::WeaponBase> &weapon);
     virtual ~ControlLockon();
@@ -20,36 +32,37 @@ class ControlLockon : public Player::Shadow::ControlWeaponBase {
 
   private:
     /* 0x08 */ boost::shared_ptr<Weapon::WeaponLockonBase> m_weapon;
-    /* 0x10 */ int m_state;      /* 0 to 4, and 100 to finish */
-    /* 0x14 */ float m_cooldown; /* seconds before state 0 accepts the trigger again */
+    /* 0x10 */ int m_state;      /* State value (see Update) */
+    /* 0x14 */ float m_cooldown; /* seconds before STATE_IDLE accepts the trigger again */
 };
 
 ControlLockon::ControlLockon(Player::Shadow::ShadowWeapon *owner,
                              const boost::shared_ptr<Weapon::WeaponBase> &weapon)
     : ControlWeaponBase(owner) {
     m_weapon = boost::dynamic_pointer_cast<Weapon::WeaponLockonBase>(weapon);
-    m_state = 0;
+    m_state = STATE_IDLE;
     m_cooldown = 0.0f;
 }
 
-/* Ends a lock-on left running, as state 100 does. */
+/* Ends a lock-on left running, as STATE_FINISH does. */
 ControlLockon::~ControlLockon() {
     m_owner->m_flags.Reset(ShadowWeapon::FLAG_ATTACKING);
     m_owner->DisableWeaponIK();
 }
 
 /* Steps the lock-on sequence (behaviour from the bytes; WeaponLockonBase method names are
- * inferred): state 0 waits out the cooldown and then for FLAG_TRIGGER; state 1 waits for the
- * player's motion and starts locking on; state 2 stops locking on once the lock count reaches the
- * ammunition left; state 3 cancels on FLAG_CANCEL, or fires when the trigger is released; state 4
- * waits until the weapon is done; state 100 returns to state 0. Shots fired cost ammunition and set
- * FLAG_FIRED; without ammunition the player drops the weapon. */
+ * inferred): STATE_IDLE waits out the cooldown and then for FLAG_TRIGGER; STATE_WAIT_AIM waits for
+ * the player's motion and starts locking on; STATE_LOCKING stops locking on once the lock count
+ * reaches the ammunition left; STATE_WAIT_RELEASE cancels on FLAG_CANCEL, or fires when the
+ * trigger is released; STATE_FIRING waits until the weapon is done; STATE_FINISH returns to
+ * STATE_IDLE. Shots fired cost ammunition and set FLAG_FIRED; without ammunition the player drops
+ * the weapon. */
 void ControlLockon::Update(float dt) {
     PlayerStageStatus *playerStatus =
         StageStatus::Instance()->GetPlayer(m_owner->m_owner->GetUserID());
 
     switch (m_state) {
-    case 0:
+    case STATE_IDLE:
         if (m_cooldown > 0.0f) {
             m_cooldown -= dt;
             if (m_cooldown <= 0.0f) {
@@ -61,35 +74,35 @@ void ControlLockon::Update(float dt) {
             m_state++;
         }
         break;
-    case 1:
+    case STATE_WAIT_AIM:
         if (m_owner->m_owner->m_motion->IsAimed()) {
             m_weapon->EnableLockon();
             m_state++;
         }
         break;
-    case 2:
+    case STATE_LOCKING:
         if (playerStatus == NULL || playerStatus->m_bullets.Get() <= m_weapon->GetTargetCount()) {
             m_weapon->DisableLockon();
             m_state++;
         }
         /* fall through */
-    case 3:
+    case STATE_WAIT_RELEASE:
         if (m_owner->m_flags.Test(ShadowWeapon::FLAG_CANCEL)) {
             m_weapon->ResetLockon();
-            m_state = 100;
+            m_state = STATE_FINISH;
         } else if (!m_owner->m_flags.Test(ShadowWeapon::FLAG_TRIGGER)) {
             m_weapon->DisableLockon();
             m_cooldown = m_weapon->StartFire();
             m_state++;
         }
         break;
-    case 4:
+    case STATE_FIRING:
         if (m_weapon->GetTargetCount() <= 0) {
-            m_state = 100;
+            m_state = STATE_FINISH;
         }
         break;
-    case 100:
-        m_state = 0;
+    case STATE_FINISH:
+        m_state = STATE_IDLE;
         m_owner->m_flags.Reset(ShadowWeapon::FLAG_ATTACKING);
         m_owner->DisableWeaponIK();
         break;

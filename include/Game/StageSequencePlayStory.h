@@ -11,33 +11,34 @@ namespace PlayStory {
 /* StageSequence::PlayStory::Phase (class name from RTTI, base StageSequence::StageSequenceBase):
  * 0x8-byte story-mode sequence controller holding a boost::scoped_ptr<Impl> Pimpl.
  *
- * State machine (0..6):
- * - 0: sets EventMovieManager entry kinds via SetAllKinds(EVENT_MOVIE_PRE_STAGE), populates
- *   transition events/movies between m_prevStageNumber and m_nextStageNumber via QueueStageMovies,
- *   and enters state 1.
- * - 1: plays pre-stage events/movies (EVENT_MOVIE_PRE_STAGE) until none remain or the next entry
- *   matches m_nextStageNumber, then launches StageRouteDisplay(m_nextStageNumber) and enters state
- *   2.
- * - 2: polls StageRouteDisplay until completion, then launches StageManager(m_nextStageNumber,
- *   false) and enters state 3.
- * - 3: polls StageManager; on stage completion (EndMode::Dark, Normal, Hero and Clear), takes the
- *   next stage from the table of the stages and enters state 4; any other end mode except
- *   EndMode::Running ends the sequence.
- * - 4: plays post-stage events/movies (EVENT_MOVIE_POST_STAGE); once drained, enters state 0 if
- *   another stage follows (m_nextStageNumber >= 0), or launches StageStaffroll and enters state 5
- *   at story end.
- * - 5: polls StageStaffroll until EndMode::Staffroll, records completed route/ending bits, unlocks
- *   Last Story when >= 10 endings are set, starts the save UI + SaveCycle::CycleTask, and enters
- *   state 6.
- * - 6: polls SaveCycle::CycleTask via IsCycleFinished (marking it done and nulling m_saveTask on
- *   completion), then waits for SaveMessageManager::IsHidden before returning false.
+ * State machine (Impl::State):
+ * - STATE_QUEUE_EVENTS (0): sets EventMovieManager entry kinds via
+ *   SetAllKinds(EVENT_MOVIE_PRE_STAGE), populates transition events/movies between
+ *   m_prevStageNumber and m_nextStageNumber via QueueStageMovies, and enters STATE_PRE_EVENTS.
+ * - STATE_PRE_EVENTS (1): plays pre-stage events/movies (EVENT_MOVIE_PRE_STAGE) until none remain
+ *   or the next entry matches m_nextStageNumber, then launches StageRouteDisplay(m_nextStageNumber)
+ *   and enters STATE_ROUTE_DISPLAY.
+ * - STATE_ROUTE_DISPLAY (2): polls StageRouteDisplay until completion, then launches
+ *   StageManager(m_nextStageNumber, false) and enters STATE_PLAYING.
+ * - STATE_PLAYING (3): polls StageManager; on stage completion (EndMode::Dark, Normal, Hero and
+ *   Clear), takes the next stage from the table of the stages and enters STATE_POST_EVENTS; any
+ *   other end mode except EndMode::Running ends the sequence.
+ * - STATE_POST_EVENTS (4): plays post-stage events/movies (EVENT_MOVIE_POST_STAGE); once drained,
+ *   enters STATE_QUEUE_EVENTS if another stage follows (m_nextStageNumber >= 0), or launches
+ *   StageStaffroll and enters STATE_STAFFROLL at story end.
+ * - STATE_STAFFROLL (5): polls StageStaffroll until EndMode::Staffroll, records completed
+ *   route/ending bits, unlocks Last Story when >= 10 endings are set, starts the save UI +
+ *   SaveCycle::CycleTask, and enters STATE_SAVE.
+ * - STATE_SAVE (6): polls SaveCycle::CycleTask via IsCycleFinished (marking it done and nulling
+ *   m_saveTask on completion), then waits for SaveMessageManager::IsHidden before returning false.
  *
  * Preconditions and original quirks:
  * - Constructor requires UnkObject_800BB74C::Instance() non-null and
  *   g_stageSequenceArgs.m_storyStart to be STORY_NEW, STORY_CONTINUE, or STORY_LAST (Impl::Impl()
- *   assigns m_prevStageNumber and m_nextStageNumber only for those three values, and state 0 reads
- *   them immediately). For STORY_CONTINUE, story->field_0x0 must be in 1..0x17, and the entries of
- *   story->field_0x4 at it and before it must be stages (GetRecord does not check them).
+ *   assigns m_prevStageNumber and m_nextStageNumber only for those three values, and
+ *   STATE_QUEUE_EVENTS reads them immediately). For STORY_CONTINUE, story->field_0x0 must be in
+ *   1..0x17, and the entries of story->field_0x4 at it and before it must be stages (GetRecord does
+ *   not check them).
  * - RequestExit() dereferences m_impl and m_stage directly without null checks, even though
  *   construction and several transitions leave m_stage empty; callers may invoke RequestExit() only
  *   while m_stage holds a live stage, movie, route display, or staffroll.

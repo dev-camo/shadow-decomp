@@ -29,6 +29,11 @@ namespace StageSequence {
 namespace PlayHard {
 
 struct Phase::Impl {
+    /* Expert Mode sequence states stored in m_state (names inferred from Update and its helpers;
+     * the PS2 release SLUS-21261 accesses m_state as one byte at 0x65F848, 0x65F59C, 0x65F184,
+     * 0x65F324, 0x65EFB8, 0x65EE34, and 0x65EE98). */
+    enum State { STATE_PLAYING = 0, STATE_STAFFROLL = 1, STATE_SAVE = 2, STATE_DONE = 3 };
+
     Impl();
     ~Impl();
     bool Update();
@@ -37,7 +42,7 @@ struct Phase::Impl {
     void UpdateSave();
     void RequestExit();
 
-    /* 0x00 */ s32 m_state; /* name inferred; 0=playing, 1=staffroll, 2=save, 3=done */
+    /* 0x00 */ State m_state;                                 /* name inferred */
     /* 0x04 */ boost::shared_ptr<TMessageDisp> m_saveMessage; /* name inferred */
     /* 0x0C */ SaveCycle::CycleTask *m_saveTask;              /* name inferred */
     /* 0x10 */ boost::shared_ptr<StageBase::Base> m_stage;    /* name inferred */
@@ -69,23 +74,23 @@ Phase::Impl::Impl() : m_saveTask(0) {
             ->GetRecord(s_hardModeStages[save->field_0x0.field_0x30.progress.field_0x6C])
             ->stageNumber,
         false));
-    m_state = 0;
+    m_state = STATE_PLAYING;
 }
 
 Phase::Impl::~Impl() {}
 
 bool Phase::Impl::Update() {
     switch (m_state) {
-    case 0:
+    case STATE_PLAYING:
         UpdatePlaying();
         break;
-    case 1:
+    case STATE_STAFFROLL:
         UpdateStaffroll();
         break;
-    case 2:
+    case STATE_SAVE:
         UpdateSave();
         break;
-    case 3:
+    case STATE_DONE:
         return false;
     }
     return true;
@@ -96,7 +101,7 @@ void Phase::Impl::UpdatePlaying() {
     case StageBase::EndMode::Running:
         break;
     case StageBase::EndMode::Exit:
-        m_state = 3;
+        m_state = STATE_DONE;
         break;
     case StageBase::EndMode::Dark:
     case StageBase::EndMode::Normal:
@@ -114,7 +119,7 @@ void Phase::Impl::UpdatePlaying() {
         } else {
             m_stage.reset();
             m_stage = boost::shared_ptr<StageBase::Base>(new StageStaffroll(4, 1));
-            m_state = 1;
+            m_state = STATE_STAFFROLL;
             save->field_0x0.field_0x30.progress.field_0x6C = 0;
         }
         break;
@@ -130,7 +135,7 @@ void Phase::Impl::UpdateStaffroll() {
             ->SetMessageDisp(m_saveMessage);
         m_saveTask = new SaveCycle::CycleTask(
             RenderLevelManager::Instance()->GetLevel(RenderLevel_Gindows), SaveCycle::MODE_SAVE);
-        m_state = 2;
+        m_state = STATE_SAVE;
     }
 }
 
@@ -142,13 +147,13 @@ void Phase::Impl::UpdateSave() {
             Sonicteam::System::Singleton<SaveMessageManager, Sonicteam::System::CreateStatic<
                                                                  SaveMessageManager> >::Instance()
                 ->ClearMessageDisp();
-            m_state = 3;
+            m_state = STATE_DONE;
         }
     } else if (Sonicteam::System::Singleton<
                    SaveMessageManager,
                    Sonicteam::System::CreateStatic<SaveMessageManager> >::Instance()
                    ->IsHidden()) {
-        m_state = 3;
+        m_state = STATE_DONE;
     }
 }
 
