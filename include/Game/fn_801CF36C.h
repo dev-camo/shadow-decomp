@@ -12,9 +12,10 @@ class CameraMode;
 } // namespace System
 } // namespace SonicteamUSA
 
-/* Holder of camera mode 10 (class name unknown; placeholder name after its constructor at USA
- * 0x801CF3C0, defined with its destructor in Game/fn_801CF36C.cpp). The stage camera manager's
- * implementation (Game/StageCameraManager.cpp) keeps one at 0x10. */
+/* Holder of a camera mode of the kind PJSCamera::Mode::General (class name unknown; placeholder
+ * name after its constructor at USA 0x801CF3C0, defined with its destructor in
+ * Game/fn_801CF36C.cpp). The stage camera manager's implementation (Game/StageCameraManager.cpp)
+ * keeps one at 0x10. */
 class UnkModeHolder_801CF3C0 {
   public:
     UnkModeHolder_801CF3C0(int arg);

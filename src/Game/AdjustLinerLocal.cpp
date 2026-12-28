@@ -4,6 +4,7 @@
 #include "Game/AdjustLinerLocal.h"
 #include "Game/CameraAdjust.h"
 #include "Game/CameraModeUser.h"
+#include "Game/PJSCameraIds.h"
 #include "Game/CharInfo.h"
 #include "Game/PJSCameraTargetInfo.h"
 #include "Game/CameraManager.h"
@@ -69,5 +70,5 @@ CameraAdjust *AdjustLinerLocal::Create(const CameraAdjustParam &params) {
 }
 
 int AdjustLinerLocal::GetId() {
-    return 2;
+    return Adjust::LinerLocal;
 }

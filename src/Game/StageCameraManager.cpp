@@ -8,6 +8,7 @@
 #include "Game/CameraRequest.h"
 #include "Game/CharInfo.h"
 #include "Game/UnkTaskGroup_801D0A78.h"
+#include "Game/PJSCameraIds.h"
 #include "Game/PJSCameraTargetInfo.h"
 #include "Game/Player.h"
 #include "Game/SetCameraDataManager.h"
@@ -43,9 +44,9 @@ using SonicteamUSA::System::Camera::ReleaseCameraRequest;
 
 /* The implementation of PJSCamera::StageCameraManager (placeholder name after its constructor; the
  * original class is unknown). m_state selects the camera, and SetState builds the camera mode entry
- * of the new state in m_entry. m_slot holds a second camera mode (mode 10) that is activated while
- * the active camera's mode is of another kind (the kinds are compared through GetId) and released
- * after a timeout. */
+ * of the new state in m_entry. m_slot holds a second camera mode (PJSCamera::Mode::General) that is
+ * activated while the active camera's mode is of another kind (the kinds are compared through
+ * GetId) and released after a timeout. */
 class UnkStageCameraImpl_801CBB30 {
   public:
     /* Which camera is active (type and value names inferred). An enumeration: the PS2 release
@@ -496,7 +497,7 @@ void UnkStageCameraImpl_801CBB30::UpdateSlotTimer(boost::shared_ptr<CharInfo> ch
                 float limit = DegreesToRadians(20.0f);
                 if (angleX < limit && angleY < limit) {
                     CameraAdjustParam params(2.0f);
-                    m_entry->ChangeAdjust(2, &params);
+                    m_entry->ChangeAdjust(PJSCamera::Adjust::LinerLocal, &params);
                     ReleaseSlot();
                     return;
                 }
@@ -552,7 +553,8 @@ void UnkStageCameraImpl_801CBB30::SetState(State state, UnkCameraTrigger_801C8AD
             if (front->field_0x8 & 8) {
                 boost::shared_ptr<CameraMode> mode =
                     CreateCameraMode(g_unk805F5D18, &lbl_805812E4, m_index);
-                m_entry = CreateCameraRequest(mode, 0x15, 0, 0, CameraRequest::FLAG_RESET_START);
+                m_entry = CreateCameraRequest(mode, 0x15, PJSCamera::Adjust::None, 0,
+                                              CameraRequest::FLAG_RESET_START);
                 break;
             }
         }
@@ -562,8 +564,9 @@ void UnkStageCameraImpl_801CBB30::SetState(State state, UnkCameraTrigger_801C8AD
                                        g_defaultViewAngles, 0);
             CameraAdjustParam params(
                 m_target->m_playerStatus.Test(Player::PlayerStatus::OnGround) ? 1.0f : 0.2f);
-            boost::shared_ptr<CameraMode> mode = CreateCameraMode(7, &modeParams, m_index);
-            m_entry = CreateCameraRequest(mode, 0x15, 2, &params, 0);
+            boost::shared_ptr<CameraMode> mode =
+                CreateCameraMode(PJSCamera::Mode::FixEye, &modeParams, m_index);
+            m_entry = CreateCameraRequest(mode, 0x15, PJSCamera::Adjust::LinerLocal, &params, 0);
         }
         break;
     case STATE_EXTERNAL: {
@@ -588,10 +591,12 @@ void UnkStageCameraImpl_801CBB30::SetState(State state, UnkCameraTrigger_801C8AD
         boost::shared_ptr<CameraMode> mode = m_sources.GetMode();
         u32 flags = m_sources.GetFlags() | CameraRequest::FLAG_KEEP_RUNNING;
         if (m_state == STATE_DEFAULT) {
-            m_entry = CreateCameraRequest(mode, 1, 0, 0, flags | CameraRequest::FLAG_RESET_START);
+            m_entry = CreateCameraRequest(mode, 1, PJSCamera::Adjust::None, 0,
+                                          flags | CameraRequest::FLAG_RESET_START);
             break;
         }
-        if (m_state == STATE_EXTERNAL && request != 0 && request->field_0x3C != -1) {
+        if (m_state == STATE_EXTERNAL && request != 0 &&
+            request->field_0x3C != PJSCamera::Adjust::Void) {
             flags |= request->field_0x6C;
             m_entry =
                 CreateCameraRequest(mode, 1, request->field_0x3C, &request->field_0x40, flags);
@@ -607,11 +612,13 @@ void UnkStageCameraImpl_801CBB30::SetState(State state, UnkCameraTrigger_801C8AD
             CreateCameraMode(trigger->m_data->m_mode, &trigger->m_data->m_modeParams, m_index);
         u32 flags = trigger->m_data->GetRequestFlags() | CameraRequest::FLAG_KEEP_RUNNING;
         if (m_state == STATE_DEFAULT) {
-            m_entry = CreateCameraRequest(mode, trigger->m_data->m_level + 2, 0, 0,
-                                          flags | CameraRequest::FLAG_RESET_START);
+            m_entry =
+                CreateCameraRequest(mode, trigger->m_data->m_level + 2, PJSCamera::Adjust::None, 0,
+                                    flags | CameraRequest::FLAG_RESET_START);
             break;
         }
-        if (m_state == STATE_EXTERNAL && request != 0 && request->field_0x3C != -1) {
+        if (m_state == STATE_EXTERNAL && request != 0 &&
+            request->field_0x3C != PJSCamera::Adjust::Void) {
             flags |= request->field_0x6C;
             m_entry = CreateCameraRequest(mode, trigger->m_data->m_level + 2, request->field_0x3C,
                                           &request->field_0x40, flags);
@@ -755,7 +762,7 @@ void UnkStageCameraImpl_801CBB30::BuildTriggers() {
 
         for (it = begin; it != end; it++) {
             if ((*it)->m_setFlag.Test(bit)) {
-                if ((*it)->m_mode == 0) {
+                if ((*it)->m_mode == PJSCamera::Mode::Command) {
                     noModeCount++;
                 } else {
                     modeCount++;
@@ -768,7 +775,7 @@ void UnkStageCameraImpl_801CBB30::BuildTriggers() {
         for (it = begin; it != end; it++) {
             if ((*it)->m_setFlag.Test(bit)) {
                 UnkCameraTrigger_801C8AD0 *trigger = new UnkCameraTrigger_801C8AD0(*it);
-                if (trigger->m_data->m_mode == 0) {
+                if (trigger->m_data->m_mode == PJSCamera::Mode::Command) {
                     m_noModeTriggers.push_back(trigger);
                 } else {
                     m_modeTriggers.push_back(trigger);

@@ -16,8 +16,7 @@ class CameraModeTestPlayer : public PJSCameraMode {
      * and the file has no out-of-line copy. */
     CameraModeTestPlayer(const SonicteamUSA::System::Camera::CameraModeParam *params, int unitIndex)
         : PJSCameraMode(params, unitIndex) {}
-    /* Creates a mode with new (0x801C6070; name inferred). PJSCameraFactory's constructor
-     * registers it with the id 2 and the name "TestPlayer" (0x801D0504). */
+    /* The create function that PJSCameraFactory registers (name inferred). */
     static SonicteamUSA::System::Camera::CameraMode *
     Create(const SonicteamUSA::System::Camera::CameraModeParam *params, int unitIndex);
 

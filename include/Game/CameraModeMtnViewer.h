@@ -21,7 +21,7 @@ class CameraModeMtnViewer : public CameraMode {
      * compiler emits the inline virtual functions with the vtable, in the order of the slots
      * (measured). */
     virtual int GetId() {
-        return -0x3FF;
+        return Mode::MtnViewer;
     }
     virtual void OnUpdate(CameraRequest *request, float dt);
     virtual void OnSwitchOn(CameraRequest *request);

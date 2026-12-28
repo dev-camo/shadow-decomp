@@ -32,35 +32,33 @@
 using PJSCamera::PJSCameraFactory;
 using SonicteamUSA::System::Camera::CameraTargetInfo;
 
-/* Registers the camera modes and then the camera adjusters, each under its id and name. The modes
- * -1 ("Null") and 0 ("Command") and the adjusters -1 ("Void") and 0 ("None") get a null create
- * function; no mode is registered under 4 or 9. */
 PJSCameraFactory::PJSCameraFactory() {
-    fn_8000B904(-1, "Null", 0, 0);
-    fn_8000B904(0, "Command", 0, 0);
-    fn_8000B904(1, "Free", PJSCamera::CameraModeFree::Create, 0);
-    fn_8000B904(2, "TestPlayer", PJSCamera::CameraModeTestPlayer::Create, 0);
-    fn_8000B904(3, "TestPlayerNoRot", PJSCamera::CameraModeTestPlayerNoRot::Create, 0);
-    fn_8000B904(5, "SetEditor", PJSCamera::CameraModeSetEditor::Create, 0);
-    fn_8000B904(6, "SetCamEdit", PJSCamera::CameraModeSetCamEdit::Create, 0);
-    fn_8000B904(7, "FixEye", PJSCamera::CameraModeFixEye::Create, 2);
-    fn_8000B904(8, "FixLook", PJSCamera::CameraModeFixLook::Create, 0);
-    fn_8000B904(10, "General", PJSCamera::CameraModeGeneral::Create, 0);
-    fn_8000B904(11, "LookFront", PJSCamera::CameraModeLookFront::Create, 0);
-    fn_8000B904(12, "FixEye2", PJSCamera::CameraModeFixEye2::Create, 3);
-    fn_8000B904(13, "FixLook2", PJSCamera::CameraModeFixLook2::Create, 1);
-    fn_8000B904(14, "FixLookChar", PJSCamera::CameraModeFixLookChar::Create, 0);
+    RegisterMode(Mode::Null, "Null", 0, 0);
+    RegisterMode(Mode::Command, "Command", 0, 0);
+    RegisterMode(Mode::Free, "Free", CameraModeFree::Create, 0);
+    RegisterMode(Mode::TestPlayer, "TestPlayer", CameraModeTestPlayer::Create, 0);
+    RegisterMode(Mode::TestPlayerNoRot, "TestPlayerNoRot", CameraModeTestPlayerNoRot::Create, 0);
+    RegisterMode(Mode::SetEditor, "SetEditor", CameraModeSetEditor::Create, 0);
+    RegisterMode(Mode::SetCamEdit, "SetCamEdit", CameraModeSetCamEdit::Create, 0);
+    RegisterMode(Mode::FixEye, "FixEye", CameraModeFixEye::Create, MODE_FLAG_FIX_EYE);
+    RegisterMode(Mode::FixLook, "FixLook", CameraModeFixLook::Create, 0);
+    RegisterMode(Mode::General, "General", CameraModeGeneral::Create, 0);
+    RegisterMode(Mode::LookFront, "LookFront", CameraModeLookFront::Create, 0);
+    RegisterMode(Mode::FixEye2, "FixEye2", CameraModeFixEye2::Create,
+                 MODE_FLAG_EXTRA_CAMERA | MODE_FLAG_FIX_EYE);
+    RegisterMode(Mode::FixLook2, "FixLook2", CameraModeFixLook2::Create, MODE_FLAG_EXTRA_CAMERA);
+    RegisterMode(Mode::FixLookChar, "FixLookChar", CameraModeFixLookChar::Create, 0);
 
-    fn_8000B76C(-1, "Void", 0);
-    fn_8000B76C(0, "None", 0);
-    fn_8000B76C(1, "LinerWorld", PJSCamera::AdjustLinerWorld::Create);
-    fn_8000B76C(2, "LinerLocal", PJSCamera::AdjustLinerLocal::Create);
-    fn_8000B76C(3, "OnlyAov", PJSCamera::AdjustOnlyAov::Create);
-    fn_8000B76C(4, "CosRot", PJSCamera::AdjustCosRot::Create);
+    RegisterAdjust(Adjust::Void, "Void", 0);
+    RegisterAdjust(Adjust::None, "None", 0);
+    RegisterAdjust(Adjust::LinerWorld, "LinerWorld", AdjustLinerWorld::Create);
+    RegisterAdjust(Adjust::LinerLocal, "LinerLocal", AdjustLinerLocal::Create);
+    RegisterAdjust(Adjust::OnlyAov, "OnlyAov", AdjustOnlyAov::Create);
+    RegisterAdjust(Adjust::CosRot, "CosRot", AdjustCosRot::Create);
 }
 
 PJSCameraFactory::~PJSCameraFactory() {}
 
-CameraTargetInfo *PJSCameraFactory::UnkSlot0() {
-    return new PJSCamera::PJSCameraTargetInfo;
+CameraTargetInfo *PJSCameraFactory::CreateTargetInfo() {
+    return new PJSCameraTargetInfo;
 }

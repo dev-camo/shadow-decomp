@@ -5,6 +5,7 @@
 #include "Game/CameraMode.h"
 #include "Game/CameraRequest.h"
 #include "Game/MetersToUnits.h"
+#include "Game/PJSCameraIds.h"
 #include "Game/Player.h"
 #include "Game/PlayerCalc.h"
 #include "Game/PlayerCommands.h"
@@ -34,8 +35,10 @@ void Bukuu::Initialize(Type::Id, const InitializeArgs &) {
     boost::shared_ptr<Player> player = boost::dynamic_pointer_cast<Player>(m_player);
     if (player.get() != 0) {
         boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> mode =
-            SonicteamUSA::System::Camera::CreateCameraMode(3, 0, player->GetUserID());
-        m_cameraRequest = SonicteamUSA::System::Camera::CreateCameraRequest(mode, 0x401, 0, 0, 0);
+            SonicteamUSA::System::Camera::CreateCameraMode(PJSCamera::Mode::TestPlayerNoRot, 0,
+                                                           player->GetUserID());
+        m_cameraRequest = SonicteamUSA::System::Camera::CreateCameraRequest(
+            mode, 0x401, PJSCamera::Adjust::None, 0, 0);
     }
     m_player->SetInvincible(true);
     m_flags.Clear();

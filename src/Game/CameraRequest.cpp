@@ -26,7 +26,7 @@ CameraRequest::CameraRequest(boost::shared_ptr<CameraMode> mode, int priority, i
     : m_mode(mode), m_priority(priority), m_adjustId(adjustId), m_flags(flags) {
     int id = m_adjustId;
     CameraFactory *factory = CameraManager::Instance()->m_factory;
-    m_adjust = factory->fn_8000BAB4(id, params);
+    m_adjust = factory->CreateAdjust(id, params);
 }
 
 CameraRequest::~CameraRequest() {
@@ -47,7 +47,7 @@ bool CameraRequest::ChangeAdjust(int adjustId, const CameraAdjustParam *params) 
     m_adjustId = adjustId;
     int id = m_adjustId;
     CameraFactory *factory = CameraManager::Instance()->m_factory;
-    m_adjust = factory->fn_8000BAB4(id, params);
+    m_adjust = factory->CreateAdjust(id, params);
     return true;
 }
 

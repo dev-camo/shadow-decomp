@@ -16,45 +16,45 @@ namespace Camera {
 CameraFactory::CameraFactory() {
     m_modes.clear();
     m_adjusters.clear();
-    fn_8000B904(-0x3FF, "MtnViewer", CameraModeMtnViewer::Create, 0);
-    fn_8000B904(-0x400, "Stop", CameraModeStop::Create, 0);
-    fn_8000B904(-0x3FE, "User", CameraModeUser::Create, 0);
+    RegisterMode(Mode::MtnViewer, "MtnViewer", CameraModeMtnViewer::Create, 0);
+    RegisterMode(Mode::Stop, "Stop", CameraModeStop::Create, 0);
+    RegisterMode(Mode::User, "User", CameraModeUser::Create, 0);
 }
 
 CameraFactory::~CameraFactory() {}
 
-CameraMode *CameraFactory::fn_8000BB00(int id, const CameraModeParam *params, int arg1) const {
-    return fn_8000B63C(id)->create(params, arg1);
+CameraMode *CameraFactory::CreateMode(int id, const CameraModeParam *params, int unitIndex) const {
+    return FindModeEntry(id)->create(params, unitIndex);
 }
 
-CameraAdjust *CameraFactory::fn_8000BAB4(int id, const CameraAdjustParam *params) const {
-    const UnkAdjustEntry *entry = fn_8000B50C(id);
+CameraAdjust *CameraFactory::CreateAdjust(int id, const CameraAdjustParam *params) const {
+    const AdjustEntry *entry = FindAdjustEntry(id);
     if (entry->create != 0) {
         return entry->create(*params);
     }
     return 0;
 }
 
-void CameraFactory::fn_8000B904(int id, const char *name, ModeCreateFunc create, int arg) {
-    std::pair<std::map<int, UnkModeEntry>::iterator, bool> result;
-    result = m_modes.insert(std::pair<int, UnkModeEntry>(id, UnkModeEntry(name, create, arg)));
+void CameraFactory::RegisterMode(int id, const char *name, ModeCreateFunc create, int flags) {
+    std::pair<std::map<int, ModeEntry>::iterator, bool> result;
+    result = m_modes.insert(std::pair<int, ModeEntry>(id, ModeEntry(name, create, flags)));
 }
 
-void CameraFactory::fn_8000B76C(int id, const char *name, AdjustCreateFunc create) {
-    std::pair<std::map<int, UnkAdjustEntry>::iterator, bool> result;
-    result = m_adjusters.insert(std::pair<int, UnkAdjustEntry>(id, UnkAdjustEntry(name, create)));
+void CameraFactory::RegisterAdjust(int id, const char *name, AdjustCreateFunc create) {
+    std::pair<std::map<int, AdjustEntry>::iterator, bool> result;
+    result = m_adjusters.insert(std::pair<int, AdjustEntry>(id, AdjustEntry(name, create)));
 }
 
-const CameraFactory::UnkModeEntry *CameraFactory::fn_8000B63C(int id) const {
-    std::map<int, UnkModeEntry>::const_iterator it = m_modes.find(id);
+const CameraFactory::ModeEntry *CameraFactory::FindModeEntry(int id) const {
+    std::map<int, ModeEntry>::const_iterator it = m_modes.find(id);
     if (it == m_modes.end()) {
         return 0;
     }
     return &it->second;
 }
 
-const CameraFactory::UnkAdjustEntry *CameraFactory::fn_8000B50C(int id) const {
-    std::map<int, UnkAdjustEntry>::const_iterator it = m_adjusters.find(id);
+const CameraFactory::AdjustEntry *CameraFactory::FindAdjustEntry(int id) const {
+    std::map<int, AdjustEntry>::const_iterator it = m_adjusters.find(id);
     if (it == m_adjusters.end()) {
         return 0;
     }

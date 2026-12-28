@@ -6,20 +6,15 @@
 
 namespace PJSCamera {
 
-/* PJSCamera::PJSCameraFactory (class name from RTTI, which lists
- * SonicteamUSA::System::Camera::CameraFactory as its base). It adds no members: the task group's
- * constructor allocates 0x24 bytes for it, constructs it only when the allocation succeeds and
- * passes the result (null when the allocation fails) to the camera manager's Initialize. The
- * virtual functions are declared in the order of its vtable (0x8053C4AC). */
+/* PJSCamera::PJSCameraFactory (class name from RTTI): the camera factory of the game. The camera
+ * manager gets it from the constructor of UnkTaskGroup_801D0A78, as a null pointer when the
+ * allocation fails. */
 class PJSCameraFactory : public SonicteamUSA::System::Camera::CameraFactory {
   public:
-    /* USA (GUPE8P) 0x801D048C: registers the camera mode and adjuster creators by name (behaviour
-     * inferred from the names it passes). */
+    /* Registers the game's camera modes and adjusters. */
     PJSCameraFactory();
 
-    /* Returns a new PJSCameraTargetInfo, or null when the allocation fails (0x801D03FC). */
-    virtual SonicteamUSA::System::Camera::CameraTargetInfo *UnkSlot0();
-    /* 0x801D0434. */
+    virtual SonicteamUSA::System::Camera::CameraTargetInfo *CreateTargetInfo();
     virtual ~PJSCameraFactory();
 };
 CHECK_SIZEOF(PJSCameraFactory, 0x24);

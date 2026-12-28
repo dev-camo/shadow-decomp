@@ -120,5 +120,5 @@ CameraMode *CameraModeFixLook2::Create(const CameraModeParam *params, int unitIn
 }
 
 int CameraModeFixLook2::GetId() {
-    return 0xD;
+    return Mode::FixLook2;
 }

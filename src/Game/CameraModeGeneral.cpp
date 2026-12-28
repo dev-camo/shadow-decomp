@@ -239,7 +239,7 @@ void UnkGeneralState_801C4594::fn_801C4344(CameraRequest *request) {
                    IsNearEqual(field_0x74.m_up, view.m_up) &&
                    fn_801C4758(&field_0x74, &field_0xE8, &field_0x120,
                                fn_80271D8C(CameraScreenManager::Instance(), field_0x14))) {
-            request->ChangeAdjust(0, 0);
+            request->ChangeAdjust(PJSCamera::Adjust::None, 0);
         }
     }
 }
@@ -943,5 +943,5 @@ void CameraModeGeneral::OnInput(int flags) {
 }
 
 int CameraModeGeneral::GetId() {
-    return 0xA;
+    return Mode::General;
 }

@@ -15,8 +15,7 @@ class CameraModeFree : public PJSCameraMode {
      * and the file has no out-of-line copy. */
     CameraModeFree(const SonicteamUSA::System::Camera::CameraModeParam *params, int unitIndex)
         : PJSCameraMode(params, unitIndex), m_moveSpeed(2.5f) {}
-    /* Creates a mode with new (0x801C188C; name inferred). PJSCameraFactory's constructor
-     * registers it with the id 1 and the name "Free" (0x801D04E8). */
+    /* The create function that PJSCameraFactory registers (name inferred). */
     static SonicteamUSA::System::Camera::CameraMode *
     Create(const SonicteamUSA::System::Camera::CameraModeParam *params, int unitIndex);
 

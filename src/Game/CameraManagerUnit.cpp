@@ -182,7 +182,7 @@ CameraManagerUnit::CameraManagerUnit(int index)
       m_keepControlView(0), m_targetInfo(NULL) {
     m_modes.clear();
     m_requests.clear();
-    m_targetInfo = CameraManager::Instance()->m_factory->UnkSlot0();
+    m_targetInfo = CameraManager::Instance()->m_factory->CreateTargetInfo();
 }
 
 CameraManagerUnit::~CameraManagerUnit() {
@@ -209,7 +209,7 @@ static void DeleteCameraRequest(CameraRequest *request) {
 boost::shared_ptr<CameraMode> CreateCameraMode(int id, const CameraModeParam *params,
                                                int unitIndex) {
     boost::shared_ptr<CameraMode> mode(
-        CameraManager::Instance()->m_factory->fn_8000BB00(id, params, unitIndex), DeleteCameraMode);
+        CameraManager::Instance()->m_factory->CreateMode(id, params, unitIndex), DeleteCameraMode);
     CameraManager::Instance()->GetUnit(unitIndex)->AddMode(mode);
     return mode;
 }

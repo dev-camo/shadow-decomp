@@ -12,6 +12,12 @@ namespace System {
 namespace Camera {
 class CameraRequest;
 
+/* The ids of the engine's own camera modes. The enumerators are the names that CameraFactory
+ * registers with them; the name of the type is inferred. */
+namespace Mode {
+enum Id { Stop = -0x400, MtnViewer, User };
+} // namespace Mode
+
 /* SonicteamUSA::System::Camera::CameraMode (class name from RTTI): a way of leading a camera. A
  * mode works out a view, and its camera unit shows that view while a request for the mode is the
  * unit's current one (see CameraRequest).

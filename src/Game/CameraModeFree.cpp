@@ -117,5 +117,5 @@ CameraMode *CameraModeFree::Create(const CameraModeParam *params, int unitIndex)
 }
 
 int CameraModeFree::GetId() {
-    return 1;
+    return Mode::Free;
 }
