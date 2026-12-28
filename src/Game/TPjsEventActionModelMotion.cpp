@@ -415,7 +415,7 @@ void TPjsEventActionModelMotion::Update(float from, float to) {
         } else {
             StartMorph(m_model.clump, m_dmorph.animation);
         }
-        if (fn_80172EB8(m_name)) {
+        if (IsEventPlayer(m_name)) {
             if (m_motion.playWork != 0) {
                 MotionTransform *transform = GetAttachTransform();
                 if (transform != 0) {
@@ -457,7 +457,7 @@ void TPjsEventActionModelMotion::Update(float from, float to) {
 }
 
 void TPjsEventActionModelMotion::SetWorldIndex(const char *name) {
-    if (fn_80172EB8(name)) {
+    if (IsEventPlayer(name)) {
         m_worldIndex = WORLD_OL;
         return;
     }

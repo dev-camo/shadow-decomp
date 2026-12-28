@@ -32,12 +32,12 @@
 using Sonicteam::System::CreateStatic;
 using Sonicteam::System::Singleton;
 
-/* What the loader looks for in a file name: the tag of the third actor table's files and the
- * extensions of the texture dictionary and the texture animation data (names inferred). They are
- * constants of the file, like the extensions of the camera track, the .SNN file and the .CEN file
- * in theirs, and not literals in the functions: the original has them ahead of the type name
- * "Task" and of the functions' floats (USA (GUPE8P) 0x805F4C28 to 0x805F4C38), and the PS2 release
- * (SLUS-21261) ahead of the class's name (0x7EE740 to 0x7EE750), in the same order. */
+/* What the loader looks for in a file name: the tag of the files for m_asobi and the extensions of
+ * the texture dictionary and the texture animation data (names inferred). They are constants of the
+ * file, like the extensions of the camera track, the .SNN file and the .CEN file in theirs, and not
+ * literals in the functions: the original has them ahead of the type name "Task" and of the
+ * functions' floats (USA (GUPE8P) 0x805F4C28 to 0x805F4C38), and the PS2 release (SLUS-21261) ahead
+ * of the class's name (0x7EE740 to 0x7EE750), in the same order. */
 static const char s_asobiTag[] = "ASOBI";
 static const char s_txdExtension[] = ".TXD";
 static const char s_adbExtension[] = ".ADB";
@@ -55,24 +55,23 @@ TPjsEventActionScene::TPjsEventActionScene(Task *parent, int scene)
       field_0x69(false), field_0x6C(0), field_0x70(0), field_0x74(0), field_0x1C58(0) {
     m_name = s_name;
     field_0x68 = true;
-    m_player.field_0xE08 = this;
-    m_object.field_0x608 = this;
-    //! @bug The owner of the third actor table (m_asobi.field_0x608) is never set, and the
-    //! table's constructor leaves it unset. LoadSceneEntries loads "ASOBI" entries into that table,
-    //! whose fn_801720D8 passes the owner to each new actor, and OnClumpLoaded reads
-    //! owner->field_0x1C58 once the actor's model has loaded. Builds without SHADOW_MATCHING set
-    //! it like the other two tables.
+    m_player.m_scene = this;
+    m_object.m_scene = this;
+    //! @bug m_asobi.m_scene is never set, and the list's constructor leaves it unset.
+    //! LoadSceneEntries loads the "ASOBI" files into that list, whose FindOrCreateEntry passes
+    //! m_scene to each new actor, and OnClumpLoaded reads the scene's field_0x1C58 once the actor's
+    //! model has loaded. Builds without SHADOW_MATCHING set it as for the other two lists.
 #ifndef SHADOW_MATCHING
-    m_asobi.field_0x608 = this;
+    m_asobi.m_scene = this;
 #endif
 }
 
 TPjsEventActionScene::~TPjsEventActionScene() {
     m_camera.fn_80171ECC();
     m_light.Unload();
-    m_player.fn_80172C98();
-    m_object.fn_80172468();
-    m_asobi.fn_80172468();
+    m_player.Release();
+    m_object.Release();
+    m_asobi.Release();
     UnloadResources();
     fn_8005001C();
 }
@@ -203,30 +202,30 @@ bool TPjsEventActionScene::LoadSceneEntries() {
             m_center.Load(field_0x64, i);
         } else if (IsSnnFile(field_0x64->GetEntry(i)->name)) {
             m_light.Load(field_0x64, i);
-        } else if (fn_80172EB8(field_0x64->GetEntry(i)->name)) {
-            m_player.fn_801729F0(field_0x64, i);
+        } else if (IsEventPlayer(field_0x64->GetEntry(i)->name)) {
+            m_player.Load(field_0x64, i);
         } else {
             bool asobi = strstr(field_0x64->GetEntry(i)->name, s_asobiTag) != 0;
             if (asobi) {
-                m_asobi.fn_80172248(field_0x64, i);
+                m_asobi.Load(field_0x64, i);
             } else {
-                m_object.fn_80172248(field_0x64, i);
+                m_object.Load(field_0x64, i);
             }
         }
     }
-    m_player.fn_80172930();
+    m_player.AttachFaceParts();
     m_loadState = LOAD_STATE_LOADING_SCENE;
     return true;
 }
 
 void TPjsEventActionScene::SetVisible(bool visible) {
     if (visible != field_0x69) {
-        m_object.fn_80172064(visible);
-        m_player.fn_8017262C(visible);
+        m_object.SetVisible(visible);
+        m_player.SetVisible(visible);
         if (field_0x3C >= 0.0f) {
-            m_asobi.fn_80172064(visible);
+            m_asobi.SetVisible(visible);
         } else {
-            m_asobi.fn_80172064(false);
+            m_asobi.SetVisible(false);
         }
         field_0x69 = visible;
     }
@@ -260,9 +259,9 @@ void TPjsEventActionScene::Update(float dt) {
         m_camera.fn_80171DB8(s_frame + dt);
         if (m_center.Update(s_frame)) {
             m_light.SetFrame(s_frame);
-            m_player.fn_80172560(s_frame);
-            m_object.fn_80171FE0(s_frame);
-            m_asobi.fn_80171FE0(field_0x34 - field_0x3C);
+            m_player.Update(s_frame);
+            m_object.Update(s_frame);
+            m_asobi.Update(field_0x34 - field_0x3C);
             UnkManagerSingleton_80170D8C::Instance()->fn_80173CD4(field_0x28, s_frame, previous);
             Singleton<UnkFrameEffectPool_803284B4,
                       CreateStatic<UnkFrameEffectPool_803284B4> >::Instance()
@@ -300,13 +299,12 @@ void TPjsEventActionScene::UpdateLoad() {
         LoadSceneEntries();
         break;
     case LOAD_STATE_LOADING_SCENE:
-        /* Wait until the .CEN file, both part tables, the track, the .SNN file, the actor table
-         * and the script have loaded. */
-        if (m_center.m_state == 1 || m_object.fn_80172400() || m_camera.fn_80171DDC() ||
-            m_light.IsLoading() || m_player.fn_80172C30() ||
+        /* Wait until all parts of the scene and the event's script have loaded. */
+        if (m_center.m_state == 1 || m_object.IsLoading() || m_camera.fn_80171DDC() ||
+            m_light.IsLoading() || m_player.IsLoading() ||
             UnkManagerSingleton_80170D8C::Instance()->m_state ==
                 UnkManager_80170D8C::STATE_LOADING ||
-            m_asobi.fn_80172400()) {
+            m_asobi.IsLoading()) {
             break;
         }
         if (field_0x64 != 0) {
@@ -376,20 +374,20 @@ UnkManager_80170D8C *UnkDeadStripped_80170D8C() {
 }
 
 void TPjsEventActionScene::SpawnFrameEffect(int frameId, bool start, u32 effectId) {
-    for (u32 i = 0; i < 64; i++) {
-        if (m_player.field_0x0[i].field_0x34 != 0) {
+    for (u32 i = 0; i < PjsEventPlayerList::ENTRY_MAX; i++) {
+        if (m_player.m_entries[i].actor != 0) {
             TPjsEventActionModelMotion::FrameRef found =
-                m_player.field_0x0[i].field_0x34->FindFrame(frameId);
+                m_player.m_entries[i].actor->FindFrame(frameId);
             if (found.frame != 0 && start) {
                 Matrix34 matrix(ToMatrix34(&found.frame->modelling));
                 LaunchEffectAtMatrix(EFFECT_LAUNCHER_COMMON, &matrix, effectId, 0);
             }
         }
     }
-    for (u32 i = 0; i < 32; i++) {
-        if (m_object.field_0x0[i].field_0x2C != 0) {
+    for (u32 i = 0; i < PjsEventObjectList::ENTRY_MAX; i++) {
+        if (m_object.m_entries[i].actor != 0) {
             TPjsEventActionModelMotion::FrameRef found =
-                m_object.field_0x0[i].field_0x2C->FindFrame(frameId);
+                m_object.m_entries[i].actor->FindFrame(frameId);
             if (found.frame != 0 && start) {
                 Matrix34 matrix(ToMatrix34(&found.frame->modelling));
                 LaunchEffectAtMatrix(EFFECT_LAUNCHER_COMMON, &matrix, effectId, 0);

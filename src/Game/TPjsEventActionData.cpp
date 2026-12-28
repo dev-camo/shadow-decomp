@@ -3,13 +3,16 @@
  *
  * Why it is a file of its own: the static initializer, which the compiler writes last, ends its
  * code in front of the event manager's (0x80172F44), and in the PS2 release (SLUS-21261)
- * fn_80172EE8 (0x37F7A0) stands behind TPjsEventFolder.cpp, far from the actor table's functions
- * that precede it here (0x300390-0x300F5C). The PS2 release also has all eleven objects in one
- * section (0x9C5300-0x9C5368), which gives the order of their definitions. In the North American
- * Xbox release the function stands between those of two other files as well (0x227950). That
- * release repeats the constant 0.0001f once per source file, in front of the data that the file's
- * code uses, and between the copies of those two files (0x46DD24, 0x46DD38) it has one without such
- * data (0x46DD28). */
+ * fn_80172EE8 (0x37F7A0) stands behind TPjsEventFolder.cpp, far from the player list's functions
+ * that precede it here (0x300390-0x300F5C). In the North American Xbox release the function stands
+ * between those of two other files as well (0x227950). That release repeats the constant 0.0001f
+ * once per source file, in front of the data that the file's code uses, and between the copies of
+ * those two files (0x46DD24, 0x46DD38) it has one without such data (0x46DD28).
+ *
+ * The PS2 release has the eleven objects without an initial value in one section
+ * (0x9C5300-0x9C5368), which gives the order of their definitions. s_viewAngles stands between the
+ * names of TPjsEventFolder and TPjsEventActionManager there (0x7BF2E0), as fn_80172EE8 does between
+ * the functions of these two. */
 #include "Game/TPjsEventActionData.h"
 #include <cstring>
 
@@ -24,6 +27,7 @@ RwV3d TPjsEventActionData::s_keyPosition;
 Vector3 TPjsEventActionData::s_position;
 int TPjsEventActionData::s_keyIndex;
 bool TPjsEventActionData::s_holdsLastFrame;
+float TPjsEventActionData::s_viewAngles[2] = {58.0f, 44.0f};
 
 void TPjsEventActionData::fn_80172EE8() {
     s_eventId = -1;

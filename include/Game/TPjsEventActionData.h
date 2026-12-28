@@ -50,6 +50,8 @@ class TPjsEventActionData {
     /* Set for events below 950: their frame stays one frame before the end of the scene's camera
      * motion instead of reaching it. */
     static bool s_holdsLastFrame;
+    /* The horizontal and the vertical view angle of the event's camera in degrees. */
+    static float s_viewAngles[2];
 };
 /* An empty class has size 1 on its own; as a base class it takes no room. */
 CHECK_SIZEOF(TPjsEventActionData, 0x1);

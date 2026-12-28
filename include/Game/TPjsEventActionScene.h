@@ -85,13 +85,13 @@ class TPjsEventActionScene : public TPjsEventActionData, public Task {
      * from the part that loads its kind. In another state, or without the archive, sets
      * LOAD_STATE_ERROR and returns false (name inferred). */
     bool LoadSceneEntries();
-    /* Shows or hides the scene's actor tables when visible changes; the third table follows when
-     * field_0x3C >= 0 and is hidden otherwise (USA 0x801712F4; name inferred). */
+    /* Shows or hides the players and objects when visible changes. Those of m_asobi stay hidden
+     * while field_0x3C is negative (USA 0x801712F4; name inferred). */
     void SetVisible(bool visible);
     /* Whether the scene has loaded, runs (field_0x68 is clear) and its camera motion has ended
      * (USA 0x80171124; name inferred). */
     bool IsFinished();
-    /* For every actor of the first two tables that has a frame with id frameId, starts effect
+    /* For every actor of m_player and m_object that has a frame with id frameId, starts effect
      * effectId at the frame's matrix when start is set; the effect handle is dropped (USA
      * 0x80170C58; name inferred). */
     void SpawnFrameEffect(int frameId, bool start, u32 effectId);
@@ -131,10 +131,9 @@ class TPjsEventActionScene : public TPjsEventActionData, public Task {
     /* 0x78 */ UnkCenFile_80329514 m_center;
     /* 0x180 */ UnkSceneTrack_80171B38 m_camera;
     /* 0x1E0 */ EventLightLoader m_light;
-    /* The actor tables (SpawnFrameEffect reads the actors of the first two). */
-    /* 0x234 */ UnkSceneTableA_80170C58 m_player;
-    /* 0x1040 */ UnkSceneTableB_80170C58 m_object;
-    /* 0x164C */ UnkSceneTableB_80170C58 m_asobi;
+    /* 0x234 */ PjsEventPlayerList m_player;
+    /* 0x1040 */ PjsEventObjectList m_object;
+    /* 0x164C */ PjsEventObjectList m_asobi;
     /* The texture animation node the scene's actors attach to their main clumps (OnClumpLoaded);
      * may be null. */
     /* 0x1C58 */ UnkManagerNode_80013BC4 *field_0x1C58;
