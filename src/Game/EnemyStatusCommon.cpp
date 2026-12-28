@@ -29,7 +29,7 @@ using SonicteamUSA::System::CharaColli::CharaColliBase;
 using SonicteamUSA::System::CharaColli::CharaColliBaseCharInfo;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
-EnemyCharaColliModule::EnemyCharaColliModule() : m_enemy(0) {}
+EnemyCharaColliModule::EnemyCharaColliModule() {}
 
 EnemyCharaColliModule::~EnemyCharaColliModule() {
     fn_801AA344();

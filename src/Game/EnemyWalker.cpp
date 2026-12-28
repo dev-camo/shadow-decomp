@@ -4,7 +4,7 @@
 #include "Game/EnemyWalker.h"
 
 EnemyWalker::EnemyWalker(UnkEnemyKind kind) : EnemyWalkerCommon(kind) {
-    m_enemy = this;
+    SetEnemy(this);
 }
 
 EnemyWalker::~EnemyWalker() {}

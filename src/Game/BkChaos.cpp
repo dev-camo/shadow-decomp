@@ -452,7 +452,7 @@ static void StretchChaosArm(_stMtnCallbackParam *data) {
 /* Registers the body and chibi drop UV animations of the enemy's resources under their names. */
 BkChaos::BkChaos()
     : EnemyFlyerCommon(ENEMY_BK_CHAOS), m_moveHeightMin(0.0f), m_moveHeightMax(0.0f) {
-    m_enemy = this;
+    SetEnemy(this);
     fn_8019B4BC(&s_motionSequences);
     m_combinedCount = 0;
     m_killedChibiCount = 0;
@@ -812,7 +812,7 @@ const char *BkChaosTask::s_name = "BkChaos";
 
 BkChaosTask::BkChaosTask(Task *parent, SetAdapter *owner)
     : EnemyTemplate<BkChaos, BkChaosAI>(parent, owner) {
-    m_enemy = this;
+    SetEnemy(this);
     m_name = s_name;
 }
 

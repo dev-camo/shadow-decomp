@@ -427,7 +427,7 @@ void PierrotBall::ApplyMatrix(const Matrix34 &matrix) {
 }
 
 EggPierrot::EggPierrot() : EnemyWalkerCommon(ENEMY_EGG_PIERROT) {
-    m_enemy = this;
+    SetEnemy(this);
     fn_8019B4BC(&s_motionSequences);
     m_isTargetInMoveRange = false;
     m_canThrowBomb = false;
@@ -646,7 +646,7 @@ const char *EggPierrotTask::s_name = "EggPierrot";
 
 EggPierrotTask::EggPierrotTask(Task *parent, SetAdapter *owner)
     : EnemyTemplate<EggPierrot, EggPierrotAI>(parent, owner) {
-    m_enemy = this;
+    SetEnemy(this);
     m_name = s_name;
 }
 

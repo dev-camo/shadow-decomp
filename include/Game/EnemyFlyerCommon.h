@@ -18,7 +18,7 @@ class EnemyFlyerCommon : public TEnemyCommonBase,
      * BkWingLarge's file. The four stores point the enemy's interface pointers at this
      * object's components. */
     EnemyFlyerCommon(UnkEnemyKind kind) : TEnemyCommonBase(kind) {
-        m_enemy = this;
+        SetEnemy(this);
         m_display = this;
         m_movement = this;
         m_set = this;

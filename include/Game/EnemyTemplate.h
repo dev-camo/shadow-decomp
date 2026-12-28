@@ -11,7 +11,7 @@ class SetAdapter;
 template <class Base, class AI> class EnemyTemplate : public Base, public AI, public TEnemySetTask {
   public:
     EnemyTemplate(Task *parent, SetAdapter *owner) : Base(), AI(), TEnemySetTask(parent, owner) {
-        m_enemy = this;
+        SetEnemy(this);
         this->m_control = this;
     }
     virtual ~EnemyTemplate() {}

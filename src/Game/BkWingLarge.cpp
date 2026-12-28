@@ -174,7 +174,7 @@ int BkWingLargeAirCutter::fn_80198DD8() {
 }
 
 BkWingLargeBase::BkWingLargeBase() : FlyerCommonBase(ENEMY_BK_WING_LARGE) {
-    m_enemy = this;
+    SetEnemy(this);
     fn_8019B4BC(&lbl_805F5310);
     m_status->fn_8017B788(0);
 }
@@ -292,7 +292,7 @@ const char *GetBkWingLargeParamLabel(GadgetParamCursor *cursor) {
 
 BkWingLarge::BkWingLarge(Task *parent, SetAdapter *owner)
     : EnemyTemplate<BkWingLargeBase, BkWingLargeAI>(parent, owner) {
-    m_enemy = this;
+    SetEnemy(this);
     m_name = s_name;
 }
 
