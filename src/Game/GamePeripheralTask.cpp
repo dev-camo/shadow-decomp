@@ -1,6 +1,6 @@
 #include "Game/GamePeripheralTask.h"
 #include "Game/PeripheralManagerImp.h"
-#include "Game/UnkObject_80051734.h"
+#include "Game/GamePeripheral.h"
 #include "Game/KeyboardManager.h"
 #include "Game/MouseManager.h"
 #include "Game/PadManager.h"
@@ -25,14 +25,14 @@ static const unsigned int s_heldMasks[8] = {
 
 const char *GamePeripheralTask::s_name = "GamePeripheralTask";
 
-UnkObject_80051734::UnkObject_80051734() {
+GamePeripheral::GamePeripheral() {
     memset(m_holdFrames, 0, sizeof(m_holdFrames));
     m_initialized = false;
     m_userPads[0] = 0;
     m_userPads[1] = 1;
 }
 
-UnkObject_80051734::~UnkObject_80051734() {
+GamePeripheral::~GamePeripheral() {
     memset(m_holdFrames, 0, sizeof(m_holdFrames));
     for (int pad = 0; pad < 2; pad++) {
         m_entries[pad] = NULL;
@@ -40,7 +40,7 @@ UnkObject_80051734::~UnkObject_80051734() {
     m_initialized = false;
 }
 
-void UnkObject_80051734::Initialize() {
+void GamePeripheral::Initialize() {
     if (m_initialized == true) {
         return;
     }
@@ -69,11 +69,11 @@ void UnkObject_80051734::Initialize() {
     }
 }
 
-void UnkObject_80051734::Finalize() {}
+void GamePeripheral::Finalize() {}
 
 /* m_userPads must hold indices of states below 6; they are used unchecked. A counter that
  * reaches 32767 held frames wraps when it is stored back (about nine minutes at 60 Hz). */
-void UnkObject_80051734::Update() {
+void GamePeripheral::Update() {
     for (int pad = 0; pad < 2; pad++) {
         if (m_entries[pad] == NULL) {
             continue;
@@ -201,9 +201,9 @@ void UnkObject_80051734::Update() {
 
 /* interval must not be 0 (it is a divisor), and pads 4 and 5 rely on m_userPads as Update
  * does. */
-bool UnkObject_80051734::TestPadMaskRepeat(unsigned int pad, unsigned int mask, int delay,
-                                           int interval) const {
-    if (mask == 0) {
+bool GamePeripheral::IsPressedOrRepeated(unsigned int pad, unsigned int buttons, int delay,
+                                         int interval) const {
+    if (buttons == 0) {
         return false;
     }
     if (pad == 4 && m_userPads[0] < 2) {
@@ -213,13 +213,13 @@ bool UnkObject_80051734::TestPadMaskRepeat(unsigned int pad, unsigned int mask, 
     }
 
     if (pad < 2) {
-        if (IsPressed(pad, mask)) {
+        if (IsPressed(pad, buttons)) {
             return true;
         }
 
         const short *counters = m_holdFrames[pad];
         for (int i = 0; i < 8; i++) {
-            if (mask & s_heldMasks[i]) {
+            if (buttons & s_heldMasks[i]) {
                 int frames = counters[i] - (delay + 1);
                 if (frames >= 0 && frames % interval == 0) {
                     return true;
@@ -228,7 +228,7 @@ bool UnkObject_80051734::TestPadMaskRepeat(unsigned int pad, unsigned int mask, 
         }
     } else {
         for (int i = 0; i < 2; i++) {
-            if (TestPadMaskRepeat(i, mask, delay, interval)) {
+            if (IsPressedOrRepeated(i, buttons, delay, interval)) {
                 return true;
             }
         }
@@ -245,5 +245,5 @@ GamePeripheralTask::~GamePeripheralTask() {}
 
 void GamePeripheralTask::Update(float dt) {
     GetPadManager()->Update();
-    UnkObjectSingleton_80051734::Instance()->Update();
+    GamePeripheralSingleton::Instance()->Update();
 }

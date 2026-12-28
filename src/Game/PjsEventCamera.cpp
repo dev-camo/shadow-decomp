@@ -8,7 +8,7 @@
 #include "Game/TPjsEventActionScene.h"
 #include "Game/SetClumpWorld.h"
 #include "Game/GameState.h"
-#include "Game/UnkObject_80051734.h"
+#include "Game/GamePeripheral.h"
 #include "Game/TTextureChange.h"
 #include "Game/FileName.h"
 #include "Game/TOneFile.h"

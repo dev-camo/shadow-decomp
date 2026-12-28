@@ -12,7 +12,7 @@
 #include "Game/TPjsSceneTour.h"
 #include "Game/GameState.h"
 #include "Game/Fade.h"
-#include "Game/UnkObject_80051734.h"
+#include "Game/GamePeripheral.h"
 #include "Game/StageInfoTable.h"
 #include "Game/UnkObject_800BB74C.h"
 #include "Game/UnkObject_801E59B8.h"
@@ -259,15 +259,13 @@ void Phase::phaseImpl::UpdateMenu() {
                 m_state = STATE_START;
                 m_step = STEP_0;
                 AudioManager::Instance()->Play(0xE003, 0, NULL);
-                Singleton<UnkObject_80051734, CreateStatic<UnkObject_80051734> >::Instance()
-                    ->SetUserPad(GetLastDecidePad());
+                GamePeripheralSingleton::Instance()->SetUserPad(GetLastDecidePad());
                 break;
             case ITEM_CONTINUE:
                 m_state = STATE_CONTINUE;
                 m_step = STEP_0;
                 AudioManager::Instance()->Play(0xE003, 0, NULL);
-                Singleton<UnkObject_80051734, CreateStatic<UnkObject_80051734> >::Instance()
-                    ->SetUserPad(GetLastDecidePad());
+                GamePeripheralSingleton::Instance()->SetUserPad(GetLastDecidePad());
                 break;
             case ITEM_LIBRARY:
                 SetupLibraryStory();
@@ -280,8 +278,7 @@ void Phase::phaseImpl::UpdateMenu() {
                 m_state = STATE_START;
                 m_step = STEP_0;
                 AudioManager::Instance()->Play(0xE003, 0, NULL);
-                Singleton<UnkObject_80051734, CreateStatic<UnkObject_80051734> >::Instance()
-                    ->SetUserPad(GetLastDecidePad());
+                GamePeripheralSingleton::Instance()->SetUserPad(GetLastDecidePad());
                 break;
             }
         } else if (IsMenuButtonPressed(MENU_BUTTON_CANCEL, 4)) {
@@ -354,8 +351,7 @@ void Phase::phaseImpl::UpdateLibrary() {
             m_state = STATE_START;
             m_step = STEP_0;
             AudioManager::Instance()->Play(0xE003, 0, NULL);
-            Singleton<UnkObject_80051734, CreateStatic<UnkObject_80051734> >::Instance()
-                ->SetUserPad(GetLastDecidePad());
+            GamePeripheralSingleton::Instance()->SetUserPad(GetLastDecidePad());
         } else if (IsMenuButtonRepeated(MENU_BUTTON_UP, 4)) {
             if (m_entry > 1) {
                 m_entry--;

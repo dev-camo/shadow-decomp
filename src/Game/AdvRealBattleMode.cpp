@@ -13,7 +13,7 @@
 #include "Game/Fade.h"
 #include "Game/MenuSettings.h"
 #include "Game/UnkObject_801E59B8.h"
-#include "Game/UnkObject_80051734.h"
+#include "Game/GamePeripheral.h"
 #include "Game/CsdProjectCache.h"
 #include "Game/AdvModeManager.h"
 #include "Game/AudioManager.h"
@@ -332,8 +332,7 @@ bool Phase::phaseImpl::UpdateCharacterSelect() {
             g_gameState.sequence.characters[0] =
                 static_cast<UnkCharacterId>(m_settings.Get().cursor[0] + CHARACTER_SHADOW);
 #if defined(VERSION_GUPE8P)
-            Singleton<UnkObject_80051734, CreateStatic<UnkObject_80051734> >::Instance()
-                ->m_userPads[0] = GetLastDecidePad();
+            GamePeripheralSingleton::Instance()->m_userPads[0] = GetLastDecidePad();
 #endif
             scene = m_project->GetScene("Cursor1P");
             scene->SetMotion("On");
@@ -397,8 +396,7 @@ bool Phase::phaseImpl::UpdateCharacterSelect() {
             g_gameState.sequence.characters[1] =
                 static_cast<UnkCharacterId>(m_settings.Get().cursor[1] + CHARACTER_SHADOW);
 #if defined(VERSION_GUPE8P)
-            Singleton<UnkObject_80051734, CreateStatic<UnkObject_80051734> >::Instance()
-                ->m_userPads[1] = GetLastDecidePad();
+            GamePeripheralSingleton::Instance()->m_userPads[1] = GetLastDecidePad();
 #endif
             scene = m_project->GetScene("Cursor2P");
             scene->SetMotion("On");

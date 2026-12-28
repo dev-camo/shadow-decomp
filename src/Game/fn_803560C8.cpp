@@ -1,7 +1,7 @@
 /* Button-mask tests (placeholder file name; see Game/fn_803560C8.h). Definitions are in reverse
  * address order (the compiler emits functions last-defined first). */
 #include "Game/fn_803560C8.h"
-#include "Game/UnkObject_80051734.h"
+#include "Game/GamePeripheral.h"
 
 using Sonicteam::System::Peripheral::PadState;
 
@@ -30,19 +30,19 @@ extern "C" void InitButtonMaskTable(void) {
 extern "C" bool IsButtonSetTriggered(int set, int pad) {
     for (int i = 0; i < 3; i++) {
         if (s_currentMaskSets[set][i] != 0 &&
-            UnkObjectSingleton_80051734::Instance()->IsPressed(pad, s_currentMaskSets[set][i])) {
+            GamePeripheralSingleton::Instance()->IsPressed(pad, s_currentMaskSets[set][i])) {
             if (set == 1) {
 #if defined(VERSION_GUPE8P)
                 /* USA: records the last of pads 0 and 1 in which the mask is pressed. */
                 for (unsigned int j = 0; j < 2; j++) {
-                    if (UnkObjectSingleton_80051734::Instance()->IsPressed(
-                            j, s_currentMaskSets[set][i])) {
+                    if (GamePeripheralSingleton::Instance()->IsPressed(j,
+                                                                       s_currentMaskSets[set][i])) {
                         s_lastPad = j;
                     }
                 }
 #else
                 /* Japan and PAL: pads 4 and 5 are first mapped to the user pads they copy (as
-                 * UnkObject_80051734::TestPadMaskRepeat maps them, but without its range check on
+                 * GamePeripheral::IsPressedOrRepeated maps them, but without its range check on
                  * m_userPads[0]). A mapped or plain pad below 3 is recorded directly; otherwise
                  * the first of pads 0 and 1 that is not one of the two mapped pads and in which
                  * the mask is pressed is recorded.
@@ -52,8 +52,8 @@ extern "C" bool IsButtonSetTriggered(int set, int pad) {
                  * differ). Revisit when the original's variables are known. */
                 unsigned int index = pad;
                 unsigned int userPads[2];
-                userPads[0] = UnkObjectSingleton_80051734::Instance()->m_userPads[0];
-                userPads[1] = UnkObjectSingleton_80051734::Instance()->m_userPads[1];
+                userPads[0] = GamePeripheralSingleton::Instance()->m_userPads[0];
+                userPads[1] = GamePeripheralSingleton::Instance()->m_userPads[1];
                 if (pad == 4) {
                     index = userPads[0];
                 } else if (pad == 5) {
@@ -64,7 +64,7 @@ extern "C" bool IsButtonSetTriggered(int set, int pad) {
                         if (j == userPads[0] || j == userPads[1]) {
                             continue;
                         }
-                        if (UnkObjectSingleton_80051734::Instance()->IsPressed(
+                        if (GamePeripheralSingleton::Instance()->IsPressed(
                                 j, s_currentMaskSets[set][i])) {
                             s_lastPad = j;
                             break;
@@ -81,16 +81,16 @@ extern "C" bool IsButtonSetTriggered(int set, int pad) {
     return false;
 }
 
-extern "C" bool TestPadMaskRepeat(UnkObject_80051734 *object, unsigned int pad, unsigned int mask,
+extern "C" bool TestPadMaskRepeat(GamePeripheral *object, unsigned int pad, unsigned int mask,
                                   int delay, int interval) {
-    return UnkObjectSingleton_80051734::Instance()->TestPadMaskRepeat(pad, mask, delay, interval);
+    return GamePeripheralSingleton::Instance()->IsPressedOrRepeated(pad, mask, delay, interval);
 }
 
 extern "C" bool IsButtonSetRepeated(int set, u32 pad) {
     for (int i = 0; i < 3; i++) {
         if (s_currentMaskSets[set][i] != 0 &&
-            TestPadMaskRepeat(UnkObjectSingleton_80051734::Instance(), pad,
-                              s_currentMaskSets[set][i], 12, 1)) {
+            TestPadMaskRepeat(GamePeripheralSingleton::Instance(), pad, s_currentMaskSets[set][i],
+                              12, 1)) {
             return true;
         }
     }
@@ -100,7 +100,7 @@ extern "C" bool IsButtonSetRepeated(int set, u32 pad) {
 extern "C" bool IsButtonSetHeld(int set, u32 pad) {
     for (int i = 0; i < 3; i++) {
         if (s_currentMaskSets[set][i] != 0 &&
-            UnkObjectSingleton_80051734::Instance()->IsHeld(pad, s_currentMaskSets[set][i])) {
+            GamePeripheralSingleton::Instance()->IsHeld(pad, s_currentMaskSets[set][i])) {
             return true;
         }
     }

@@ -26,7 +26,7 @@
 #include "Game/StageTriggerEvent.h"
 #include "Game/TBGReadManager.h"
 #include "Game/TBlockManage.h"
-#include "Game/UnkObject_80051734.h"
+#include "Game/GamePeripheral.h"
 #include "Game/StageInfoTable.h"
 #include "Game/Geometry.h"
 #include "Game/PlayerManager.h"
@@ -173,12 +173,12 @@ void TStageKeyNoInput::Update(float dt) {
         return;
     }
     if (m_delayFrames == 0) {
-        if (!UnkObjectSingleton_80051734::Instance()->IsHeld(4, PadState::BUTTON_A) &&
-            !UnkObjectSingleton_80051734::Instance()->IsHeld(4, PadState::BUTTON_B) &&
-            !UnkObjectSingleton_80051734::Instance()->IsHeld(4, PadState::BUTTON_X) &&
-            !UnkObjectSingleton_80051734::Instance()->IsHeld(4, PadState::BUTTON_Y) &&
-            0.0f == UnkObjectSingleton_80051734::Instance()->GetStickX(4) &&
-            0.0f == UnkObjectSingleton_80051734::Instance()->GetStickY(4)) {
+        if (!GamePeripheralSingleton::Instance()->IsHeld(4, PadState::BUTTON_A) &&
+            !GamePeripheralSingleton::Instance()->IsHeld(4, PadState::BUTTON_B) &&
+            !GamePeripheralSingleton::Instance()->IsHeld(4, PadState::BUTTON_X) &&
+            !GamePeripheralSingleton::Instance()->IsHeld(4, PadState::BUTTON_Y) &&
+            0.0f == GamePeripheralSingleton::Instance()->GetStickX(4) &&
+            0.0f == GamePeripheralSingleton::Instance()->GetStickY(4)) {
             m_elapsed += dt;
             if (m_elapsed >= m_timeout) {
                 StageActionManager *manager = StageActionManager::Instance();

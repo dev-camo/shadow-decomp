@@ -13,7 +13,7 @@
 #include "Game/EventMovieManager.h"
 #include "Game/PjsEventScript.h"
 #include "Game/TMessageDisp.h"
-#include "Game/UnkObject_80051734.h"
+#include "Game/GamePeripheral.h"
 #include "Game/UnkObject_800BB74C.h"
 #include "boost/bind.hpp"
 #include "boost/shared_ptr.hpp"
@@ -123,7 +123,7 @@ StageBase::EndMode::Id StageMovie::Update() {
     case STATE_PLAYING:
         if (lbl_805EE0B0 != 0) {
             if ((!m_unskippable &&
-                 UnkObjectSingleton_80051734::Instance()->IsPressed(4, PadState::BUTTON_START)) ||
+                 GamePeripheralSingleton::Instance()->IsPressed(4, PadState::BUTTON_START)) ||
                 m_forceStop) {
                 GetMovieManager()->Finish();
             }

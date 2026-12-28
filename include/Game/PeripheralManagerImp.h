@@ -4,11 +4,11 @@
 #include "Game/fn_8040E310.h"
 #include "layout_check.h"
 
-/* The peripheral manager interfaces and the implementations that UnkObject_80051734::Initialize
+/* The peripheral manager interfaces and the implementations that GamePeripheral::Initialize
  * installs (class names from RTTI). The interfaces have inline destructors and pure virtual
  * functions only: the original's copies of their destructors and vtables are weak copies in
- * GamePeripheralTask's range, and the empty slots of the vtables give the number of pure
- * functions. UnkSlot names and signatures are placeholders. */
+ * GamePeripheralTask's range, and the empty slots of the vtables give the number of pure functions.
+ * UnkSlot names and signatures are placeholders. */
 namespace Sonicteam {
 namespace System {
 namespace Peripheral {
@@ -32,9 +32,9 @@ struct PadLimits {
 };
 CHECK_SIZEOF(PadLimits, 0x8);
 
-/* The pad manager interface, owned by PadManager (Game/PadManager.h). Names and signatures
- * inferred from the calls at 0x8040D8DC and 0x8040D9EC and the GameCube slots
- * at 0x80358AF0, 0x80358AE8, 0x80358938 and 0x80358908 (USA). */
+/* The pad manager interface, owned by PadManager (Game/PadManager.h). Names and signatures inferred
+ * from the calls at 0x8040D8DC and 0x8040D9EC and the GameCube slots at 0x80358AF0, 0x80358AE8,
+ * 0x80358938 and 0x80358908 (USA). */
 class IManagerImp {
   public:
     virtual ~IManagerImp() {}
@@ -87,7 +87,7 @@ CHECK_SIZEOF(IKeyboardManagerImp, 0x4);
  * inferred from the slot at USA (GUPE8P) 0x8040DF10, which always returns 1. */
 class Pad2MouseImplementor : public IMouseManagerImp {
   public:
-    /* UnkObject_80051734::Initialize selects pad 3. The caller must supply an index from 0 to 3. */
+    /* GamePeripheral::Initialize selects pad 3. The caller must supply an index from 0 to 3. */
     Pad2MouseImplementor(int pad) : m_pad(pad) {}
     virtual ~Pad2MouseImplementor();
     virtual bool Read(MouseSample *sample);
@@ -99,7 +99,7 @@ CHECK_SIZEOF(Pad2MouseImplementor, 0x8);
 namespace Pad2Keyboard {
 
 /* Class name from RTTI. Binding method names and index types are inferred.
- * UnkObject_80051734::Initialize selects pad 3 and replaces three of the default bindings. */
+ * GamePeripheral::Initialize selects pad 3 and replaces three of the default bindings. */
 class Implementor : public IKeyboardManagerImp {
   public:
     Implementor(int pad);

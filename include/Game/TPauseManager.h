@@ -158,7 +158,7 @@ class TPauseManager : public Task, public HandleUser {
      * otherwise field_0x54 when it is not negative, or -1. */
     int fn_801E3A28();
     /* Under the same conditions as fn_801E3A28's first checks, stores in field_0x54 1 when pad
-     * equals the second user pad's index (UnkObject_80051734::m_userPads[1]) and 0 otherwise. */
+     * equals the second user pad's index (GamePeripheral::m_userPads[1]) and 0 otherwise. */
     void fn_801E3B40(u32 pad);
     /* Does what m_request asks for (TaskManager::Pause or Resume) and clears it. */
     void fn_801E3EC4();
@@ -189,8 +189,8 @@ class TPauseManager : public Task, public HandleUser {
      * otherwise to 1; without loaded projects the update only finishes the task and leaves it
      * unchanged. fn_801E3404, fn_801E3A28 and fn_801E3260 read input only while it is set. */
     /* 0x4D */ u8 field_0x4D;
-    /* The pad index (an element index of UnkObject_80051734) of the menu: Update copies
-     * m_userPads[0] or [1] here while the menu is open. */
+    /* The pad (an index of GamePeripheral's states) of the menu: Update copies m_userPads[0] or [1]
+     * here while the menu is open. */
     /* 0x50 */ u32 field_0x50;
     /* fn_801E3B40 stores 1 or 0 here; fn_801E3A28 returns it when it is not negative, and Update
      * stores -1 at the end of each frame it runs the state machine. */

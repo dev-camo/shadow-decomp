@@ -286,7 +286,7 @@ class TVehicleCarMove {
     /* 0x23C */ UnkCarMoveSub_801BF708 field_0x23C;
     /* The car kind's index into the parameter records (constructor argument). */
     /* 0x25C */ int m_index;
-    /* The word of fn_80051734's object that fn_801BEE58 selects with its arg. */
+    /* The pad of the user that fn_801BEE58's arg selects (GamePeripheral::m_userPads). */
     /* 0x260 */ u32 field_0x260;
     /* 0x264 */ TVehicleCar *m_car;
     /* 0x268 */ boost::shared_ptr<TVehicleCamera> field_0x268;

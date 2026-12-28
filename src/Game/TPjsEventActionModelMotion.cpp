@@ -18,7 +18,7 @@
 #include "Game/PjsEventActionEffect.h"
 #include "Game/SetClumpWorld.h"
 #include "Game/MotionSystem.h"
-#include "Game/UnkObject_80051734.h"
+#include "Game/GamePeripheral.h"
 #include "Game/TTextureChange.h"
 #include "Game/TTextureChangeManager.h"
 #include "Game/TOneFile.h"

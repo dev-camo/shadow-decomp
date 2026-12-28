@@ -4,7 +4,7 @@
 #include "Game/CameraModeSetEditor.h"
 #include "Game/AngleConversion.h"
 #include "Game/PJSCameraMode.h"
-#include "Game/UnkObject_80051734.h"
+#include "Game/GamePeripheral.h"
 #include "Game/CameraScreenManager.h"
 #include "Game/Geometry.h"
 #include "rw/rwcore.h"
@@ -38,10 +38,10 @@ CameraModeSetEditor::~CameraModeSetEditor() {}
 void CameraModeSetEditor::OnUpdate(CameraRequest *, float) {
     Vector3 look(m_view.m_look);
 
-    if (UnkObjectSingleton_80051734::Instance()->IsNotHeld(0, PadState::BUTTON_Y) &&
-        UnkObjectSingleton_80051734::Instance()->IsNotHeld(0, PadState::BUTTON_X)) {
-        float moveX = UnkObjectSingleton_80051734::Instance()->GetStickX(0);
-        float moveZ = UnkObjectSingleton_80051734::Instance()->GetStickY(0);
+    if (GamePeripheralSingleton::Instance()->IsNotHeld(0, PadState::BUTTON_Y) &&
+        GamePeripheralSingleton::Instance()->IsNotHeld(0, PadState::BUTTON_X)) {
+        float moveX = GamePeripheralSingleton::Instance()->GetStickX(0);
+        float moveZ = GamePeripheralSingleton::Instance()->GetStickY(0);
         Vector3 move(moveX, 0.0f, moveZ);
         RwCamera *camera = CameraScreenManager::Instance()->m_camera;
 
@@ -56,17 +56,17 @@ void CameraModeSetEditor::OnUpdate(CameraRequest *, float) {
         look.x += move.x * field_0xB8;
     }
 
-    float turnY = UnkObjectSingleton_80051734::Instance()->GetSubstickX(0);
-    float turnX = UnkObjectSingleton_80051734::Instance()->GetSubstickY(0);
+    float turnY = GamePeripheralSingleton::Instance()->GetSubstickX(0);
+    float turnX = GamePeripheralSingleton::Instance()->GetSubstickY(0);
 
     field_0xAC.y += DegreesToRadians(turnY);
     field_0xAC.x += DegreesToRadians(turnX);
 
-    if (UnkObjectSingleton_80051734::Instance()->IsHeld(0, PadState::BUTTON_Y)) {
-        field_0xBC += 2.0f * UnkObjectSingleton_80051734::Instance()->GetStickY(0);
+    if (GamePeripheralSingleton::Instance()->IsHeld(0, PadState::BUTTON_Y)) {
+        field_0xBC += 2.0f * GamePeripheralSingleton::Instance()->GetStickY(0);
     }
-    if (UnkObjectSingleton_80051734::Instance()->IsHeld(0, PadState::BUTTON_X)) {
-        look.y += -10.0f * UnkObjectSingleton_80051734::Instance()->GetStickY(0);
+    if (GamePeripheralSingleton::Instance()->IsHeld(0, PadState::BUTTON_X)) {
+        look.y += -10.0f * GamePeripheralSingleton::Instance()->GetStickY(0);
     }
 
     Vector3 offset(0.0f, 0.0f, field_0xBC);

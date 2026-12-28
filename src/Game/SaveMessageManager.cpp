@@ -14,7 +14,7 @@
 #include "Game/Task.h"
 #include "Game/GameState.h"
 #include "Game/TMessageDisp.h"
-#include "Game/UnkObject_80051734.h"
+#include "Game/GamePeripheral.h"
 #include "Game/AudioManager.h"
 #include "Game/DrawUtility.h"
 #include "Game/PalSel.h"
@@ -327,14 +327,14 @@ void SaveMessageState::UpdateInput() {
                 {PadState::DIRECTION_LEFT, PadState::DIRECTION_RIGHT, 0, 0},
                 {PadState::DIRECTION_UP, PadState::DIRECTION_DOWN, 0, 0},
             };
-            if (UnkObjectSingleton_80051734::Instance()->IsPressed(
-                    m_pad, masks[entry->optionLayout - 1][0])) {
+            if (GamePeripheralSingleton::Instance()->IsPressed(m_pad,
+                                                               masks[entry->optionLayout - 1][0])) {
                 if (--m_selected < 0) {
                     m_selected = 0;
                 } else {
                     AudioManager::Instance()->Play(0xE002, 0, NULL);
                 }
-            } else if (UnkObjectSingleton_80051734::Instance()->IsPressed(
+            } else if (GamePeripheralSingleton::Instance()->IsPressed(
                            m_pad, masks[entry->optionLayout - 1][1])) {
                 if (++m_selected >= entry->optionCount) {
                     m_selected = entry->optionCount - 1;
@@ -344,10 +344,10 @@ void SaveMessageState::UpdateInput() {
             }
         }
     } else if (entry->answerMode == 1) {
-        if (UnkObjectSingleton_80051734::Instance()->IsPressed(m_pad, PadState::BUTTON_A)) {
+        if (GamePeripheralSingleton::Instance()->IsPressed(m_pad, PadState::BUTTON_A)) {
             m_result = entry->results[0];
             AudioManager::Instance()->Play(0xE003, 0, NULL);
-        } else if (UnkObjectSingleton_80051734::Instance()->IsPressed(m_pad, PadState::BUTTON_B)) {
+        } else if (GamePeripheralSingleton::Instance()->IsPressed(m_pad, PadState::BUTTON_B)) {
             m_result = entry->results[1];
             AudioManager::Instance()->Play(0xE004, 0, NULL);
         }

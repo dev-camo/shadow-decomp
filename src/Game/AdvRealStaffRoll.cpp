@@ -5,7 +5,7 @@
 #include "Game/StageManager.h"
 #include "Game/TPauseManager.h"
 #include "Game/Fade.h"
-#include "Game/UnkObject_80051734.h"
+#include "Game/GamePeripheral.h"
 #include "Game/AudioManager.h"
 #include "Game/StaffRollMovies.h"
 #include "Game/StaffRollText.h"
@@ -159,8 +159,7 @@ void StaffRollTask::Update(float dt) {
  * Portable builds return before that read; the matching build keeps the original order. */
 int StaffRollTask::Advance(float dt) {
     if ((m_noSkip == 0 &&
-         Singleton<UnkObject_80051734, CreateStatic<UnkObject_80051734> >::Instance()->IsPressed(
-             4, PadState::BUTTON_START)) ||
+         GamePeripheralSingleton::Instance()->IsPressed(4, PadState::BUTTON_START)) ||
         m_skip != 0) {
         return 0;
     }
