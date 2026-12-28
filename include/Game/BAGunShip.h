@@ -77,7 +77,7 @@ class BAGunShip : public Gadget {
         FLAG_ATTACK,        /* "attack" is nonzero */
         FLAG_CHARGE_EFFECT, /* PlayRef(1) fired once m_shotTimer <= 1; cleared after Shoot */
         FLAG_NO_TIME_LIMIT, /* "second" <= 0 */
-        FLAG_ENGINE_SOUND   /* plays sound 0x792F each update while active */
+        FLAG_ENGINE_SOUND   /* plays SE_Z9047_BASHIP_FLYING_LP each update while active */
     };
 
     BAGunShip(Task *parent, SetAdapter *owner);
@@ -108,9 +108,10 @@ class BAGunShip : public Gadget {
     /* The damage callback of the model's part with id 0 (name inferred). In STATE_STAY_TIMED and
      * STATE_STAY, while m_hitTimer is not above 0, a Chaos Blast, a bullet, a stick, a laser or an
      * explosion takes its damage from the health and sets m_hitTimer to 0.5. With health left the
-     * result is ATTACK_RESULT_DAMAGED and sound 0x7931 is played. Otherwise (also for a NaN) it is
-     * ATTACK_RESULT_DESTROYED: the state becomes STATE_BROKEN, the attacker, when there is one,
-     * gets SCORE_DOOM_BA_GUN_SHIP, and sound 0x7932 is played. Every other attack is blocked. */
+     * result is ATTACK_RESULT_DAMAGED and SE_Z9049_BASHIP_EXPL1 is played. Otherwise (also for a
+     * NaN) it is ATTACK_RESULT_DESTROYED: the state becomes STATE_BROKEN, the attacker, when there
+     * is one, gets SCORE_DOOM_BA_GUN_SHIP, and SE_Z9050_BASHIP_EXPL2 is played. Every other attack
+     * is blocked. */
     void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* The collision callback of m_charCollision (name inferred): in STATE_WAIT_TRIGGER, the touch
      * of a player sets m_timer to 1 and the state to STATE_DESCENDING and starts the descending
@@ -124,9 +125,9 @@ class BAGunShip : public Gadget {
     /* With a muzzle frame, shoots a bullet of Weapon::Kind::BKBattery (Weapon::Bullet::Create) from
      * the frame's position towards the character that PlayerManager::GetPlayer returns for
      * g_player1Id (towards the origin when that character cannot be locked), but never upwards: a y
-     * of the direction above 0 becomes 0 (a NaN y is left unchanged); then passes sound 0x7930 to
-     * AudioManager::Play. Without a muzzle frame nothing happens. Returns "interval" either way (a
-     * shot and its interval; name inferred). */
+     * of the direction above 0 becomes 0 (a NaN y is left unchanged); then passes
+     * SE_Z9048_BASHIP_SHOT to AudioManager::Play. Without a muzzle frame nothing happens. Returns
+     * "interval" either way (a shot and its interval; name inferred). */
     float Shoot();
 
     static const char *s_name;
@@ -159,9 +160,10 @@ class BAGunShip : public Gadget {
      * also when Shoot finds no muzzle frame and does not shoot. FLAG_NO_TIME_LIMIT: set by
      * ReadOwner when "second" <= 0, cleared otherwise (also for a NaN). FLAG_ENGINE_SOUND: set in
      * STATE_DESCENDING on every update in which the model is hidden and m_timer <= 0 after the
-     * subtraction (with sound 0x792E), cleared when the ascending motion ends (STATE_GONE); while
-     * it is set, sound 0x792F is passed to AudioManager::Play before the state switch of every
-     * update. ReadOwner, and so a reset, changes only FLAG_ATTACK and FLAG_NO_TIME_LIMIT. */
+     * subtraction (with SE_Z9046_BASHIP_WARP), cleared when the ascending motion ends (STATE_GONE);
+     * while it is set, SE_Z9047_BASHIP_FLYING_LP is passed to AudioManager::Play before the state
+     * switch of every update. ReadOwner, and so a reset, changes only FLAG_ATTACK and
+     * FLAG_NO_TIME_LIMIT. */
     /* 0xA8 */ BitSet32 m_gunFlags;
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */

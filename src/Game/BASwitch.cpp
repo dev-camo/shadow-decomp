@@ -18,6 +18,7 @@
 #include "Game/ResourceRequest.h"
 #include "Game/Geometry.h"
 #include "Game/TaskManager.h"
+#include "Game/SoundId.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -70,7 +71,8 @@ BASwitch::~BASwitch() {
 
 void BASwitch::UpdateBody(float dt) {
     if (m_flags.Test(FLAG_PENDING_ON_SOUND) && m_models[0]->IsMotionEnd(0)) {
-        AudioManager::Instance()->Play(0x793A, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+        AudioManager::Instance()->Play(SE_Z9058_BASWITCH2, &m_charInfo->m_position, 0,
+                                       SE_OPTION_POSITION);
         m_flags.Reset(FLAG_PENDING_ON_SOUND);
     }
 
@@ -195,7 +197,8 @@ void BASwitch::Toggle() {
         SetSwitchRecordOn(m_comId);
     }
 
-    AudioManager::Instance()->Play(0x7939, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+    AudioManager::Instance()->Play(SE_Z9057_BASWITCH1, &m_charInfo->m_position, 0,
+                                   SE_OPTION_POSITION);
 }
 
 void BASwitch::SetupModels() {

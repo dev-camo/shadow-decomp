@@ -1,11 +1,11 @@
 /* FallRoad (class name from RTTI; the gadget's descriptor is "FALL_LARGE"): a road section that
  * starts the parameter Height above its owner's position, waits until the switch of its com id is
  * on (SwitchManager), starts a motion of its model and, once that motion's work flag 3 is set,
- * falls until it reaches the owner's height. On landing it shakes the camera, plays sound 0x7155,
- * creates an object of kind 7 with fn_8034DD24 and then bounces about its resting height (behaviour
- * inferred). File name inferred from the class. Method names marked "(name inferred)" in the header
- * are not original. Definitions are in reverse address order (deferred inlining emits functions
- * last-defined first). */
+ * falls until it reaches the owner's height. On landing it shakes the camera, plays
+ * SE_Z1085_STREETDOWN2, creates an object of kind 7 with fn_8034DD24 and then bounces about its
+ * resting height (behaviour inferred). File name inferred from the class. Method names marked
+ * "(name inferred)" in the header are not original. Definitions are in reverse address order
+ * (deferred inlining emits functions last-defined first). */
 #include "Game/FallRoad.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/CameraManager.h"
@@ -15,6 +15,7 @@
 #include "Game/ResourceRequest.h"
 #include "Game/MotionControl.h"
 #include "Game/TaskManager.h"
+#include "Game/SoundId.h"
 #include "boost/weak_ptr.hpp"
 
 using SonicteamUSA::System::Camera::CameraManager;
@@ -107,7 +108,8 @@ void FallRoad::UpdateBody(float dt) {
             m_particleCtrl->Play(-1);
 
             CameraManager::Instance()->StartShake(0.35f, 2.2f, 10.0f, 0);
-            AudioManager::Instance()->Play(0x7155, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(SE_Z1085_STREETDOWN2, &m_charInfo->m_position, 0,
+                                           SE_OPTION_POSITION);
             fn_8034DD24(7, 2.0f, &m_charInfo->m_position, -2);
         }
         break;

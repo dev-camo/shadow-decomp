@@ -41,6 +41,7 @@
 #include "Game/ResourceRequest.h"
 #include "Game/Geometry.h"
 #include "Game/TaskManager.h"
+#include "Game/SoundId.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -300,7 +301,7 @@ void SetBKTank::Update(float dt) {
                 stopped.reset();
             }
         }
-        AudioManager::Instance()->Play(0x714F, &m_charInfo->m_position, this,
+        AudioManager::Instance()->Play(SE_Z1079_BKTANK3_LP, &m_charInfo->m_position, this,
                                        SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 5);
     } else {
         if (m_stationary) {
@@ -314,9 +315,10 @@ void SetBKTank::Update(float dt) {
                 stopped->ClearFlags(Effect::System::ELEMENT_ACTIVE);
                 stopped.reset();
             }
-            AudioManager::Instance()->Play(0x7160, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(SE_Z1090_WARPHOLE, &m_charInfo->m_position, 0,
+                                           SE_OPTION_POSITION);
         }
-        AudioManager::Instance()->Play(0x714D, &m_charInfo->m_position, this,
+        AudioManager::Instance()->Play(SE_Z1077_BKTANK1_LP, &m_charInfo->m_position, this,
                                        SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 5);
     }
     m_stationary = stationary;
@@ -395,13 +397,16 @@ void SetBKTank::OnDamage(AttackCallbackParam &param) {
             m_effects[3] = PlayStageEffect(&param.m_point, &param.m_normal, 0x71);
             /* The effect manager is fetched and not used. */
             Effect::PJS::EffectManagerPJS::Instance();
-            AudioManager::Instance()->Play(0x7150, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(SE_Z1080_BKTANK4, &m_charInfo->m_position, 0,
+                                           SE_OPTION_POSITION);
         } else if (50.0f < m_health) {
             m_effects[4] = PlayStageEffect(&param.m_point, &param.m_normal, 0x64);
-            AudioManager::Instance()->Play(0x7150, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(SE_Z1080_BKTANK4, &m_charInfo->m_position, 0,
+                                           SE_OPTION_POSITION);
         } else {
             m_effects[6] = PlayStageEffect(&param.m_point, &param.m_normal, 0x7F);
-            AudioManager::Instance()->Play(0x7152, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(SE_Z1082_BKTANK6, &m_charInfo->m_position, 0,
+                                           SE_OPTION_POSITION);
         }
 
         if (!m_barrierShown) {
@@ -428,7 +433,8 @@ void SetBKTank::OnDamage(AttackCallbackParam &param) {
                 effect.reset();
             }
             m_effects[5] = PlayStageEffect(GetNodeMatrix(), 0x13);
-            AudioManager::Instance()->Play(0x7151, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(SE_Z1081_BKTANK5, &m_charInfo->m_position, 0,
+                                           SE_OPTION_POSITION);
         }
 
         if (m_health > 0.0f) {
@@ -455,7 +461,8 @@ void SetBKTank::StartCrashEffect() {
             SetEffectCrash3D_R(&parameters);
         }
     }
-    AudioManager::Instance()->Play(0x7153, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+    AudioManager::Instance()->Play(SE_Z1083_BKTANK7, &m_charInfo->m_position, 0,
+                                   SE_OPTION_POSITION);
 }
 
 void SetBKTank::SetStage(Stage stage) {

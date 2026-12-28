@@ -12,6 +12,7 @@
 #include "Game/AudioManager.h"
 #include "Game/ResourceRequest.h"
 #include "Game/TaskManager.h"
+#include "Game/SoundId.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
@@ -84,11 +85,11 @@ void SuctionPillar::UpdateBody(float dt) {
                 m_rise = s_riseLimit;
                 m_state = STATE_STOPPED;
                 fn_8034DB60(m_commandObject);
-                AudioManager::Instance()->Play(0x793F, &m_charInfo->m_position, 0,
+                AudioManager::Instance()->Play(SE_Z9063_POLESTOP, &m_charInfo->m_position, 0,
                                                SE_OPTION_POSITION);
             } else {
-                AudioManager::Instance()->Play(0x793E, &m_charInfo->m_position, this,
-                                               SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 2);
+                AudioManager::Instance()->Play(SE_Z9062_POLEMOVING_LP, &m_charInfo->m_position,
+                                               this, SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 2);
             }
 
             Vector3 offset(0.0f, 0.0f, m_rise);

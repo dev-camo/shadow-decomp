@@ -1,11 +1,11 @@
 /* BreakRoad (class name from RTTI; the gadget's descriptor is "FALL_HIWAY"): a road section whose
  * model sets up one entry per road type. When the switch of its com id is on (SwitchManager), it
- * starts the motion of that entry, creates a particle control and plays sound 0x7154. An accepted
- * attack starts the motion without the particle control and the sound. Half a second later it calls
- * the model's DisableAllCollisionSettings, and once the motion's work flag 3 is set it finishes
- * (behaviour inferred). File name inferred from the class. Method names marked "(name inferred)" in
- * the header are not original. Definitions are in reverse address order (deferred inlining emits
- * functions last-defined first). */
+ * starts the motion of that entry, creates a particle control and plays SE_Z1084_STREETDOWN1. An
+ * accepted attack starts the motion without the particle control and the sound. Half a second later
+ * it calls the model's DisableAllCollisionSettings, and once the motion's work flag 3 is set it
+ * finishes (behaviour inferred). File name inferred from the class. Method names marked "(name
+ * inferred)" in the header are not original. Definitions are in reverse address order (deferred
+ * inlining emits functions last-defined first). */
 #include "Game/BreakRoad.h"
 #include "Game/CharInfo.h"
 #include "Game/GadgetTypeInfo.h"
@@ -16,6 +16,7 @@
 #include "Game/MotionControl.h"
 #include "Game/Geometry.h"
 #include "Game/TaskManager.h"
+#include "Game/SoundId.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -79,7 +80,7 @@ void BreakRoad::UpdateBody(float dt) {
         m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
         m_particleCtrl->Play(-1);
         m_state = STATE_BREAKING;
-        AudioManager::Instance()->Play(0x7154, 0, 0);
+        AudioManager::Instance()->Play(SE_Z1084_STREETDOWN1, 0, 0);
         break;
     }
 

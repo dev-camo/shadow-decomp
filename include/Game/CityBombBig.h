@@ -15,7 +15,7 @@
 #include "layout_check.h"
 
 /* CityBombBig (class name from RTTI; the gadget's descriptor is "CITY_BOMB_BIG"): the
- * CITYBOMBBIG.BIN model, with sound 0x714A started by the constructor (PlayLoopAt). Reading the
+ * CITYBOMBBIG.BIN model, with SE_Z1074_BOMB_LP started by the constructor (PlayLoopAt). Reading the
  * owner puts it in STATE_ARMED with a health of 10. A BindCommand puts it in STATE_IDLE unless it
  * is in STATE_COUNTDOWN, and a ReleaseCommand puts it back in STATE_ARMED from STATE_IDLE. Only in
  * STATE_ARMED do attacks subtract their damage from the health; the attack after which the health
@@ -36,16 +36,17 @@ class CityBombBig : public Gadget {
     CityBombBig(Task *parent, SetAdapter *owner);
     virtual ~CityBombBig();
     /* STATE_ARMED, when FLAG_TRIGGERED is set in m_stateFlags: passes 1 to the particle control's
-     * Stop, stops the sound, passes 2 to its PlayExternal, plays sounds 0x7131 and 0x7132 at the
-     * character info's position, enters STATE_COUNTDOWN and clears the flag. STATE_COUNTDOWN:
-     * subtracts dt from m_countdown. When the result is below 0, or 0 as IsNearZero judges it, it
-     * calls the model's Hide and DisableAllCollisionSettings and the particle control's Stop,
-     * starts the crash effect at the character info's place (SetEffectCrash3D_R, with the resource
-     * that ResourceManager::GetData looks up for RESOURCE_STAGE_GADGET under the name of the
-     * model's entry 1000, which GadgetModelInfo::GetPartInfo finds and the code reads without a
-     * test; the lookup result is null when the resource is absent and is not tested; the pieces
-     * keep falling), passes the position, 2, 7 and 25 to fn_801DD0BC (a CommonBomb request), plays
-     * sound 0x714B there, adds one to the count of the dark mission (of the normal one when
+     * Stop, stops the sound, passes 2 to its PlayExternal, plays SE_Z1049_LASER1 and
+     * SE_Z1050_LASER2 at the character info's position, enters STATE_COUNTDOWN and clears the flag.
+     * STATE_COUNTDOWN: subtracts dt from m_countdown. When the result is below 0, or 0 as
+     * IsNearZero judges it, it calls the model's Hide and DisableAllCollisionSettings and the
+     * particle control's Stop, starts the crash effect at the character info's place
+     * (SetEffectCrash3D_R, with the resource that ResourceManager::GetData looks up for
+     * RESOURCE_STAGE_GADGET under the name of the model's entry 1000, which
+     * GadgetModelInfo::GetPartInfo finds and the code reads without a test; the lookup result is
+     * null when the resource is absent and is not tested; the pieces keep falling), passes the
+     * position, 2, 7 and 25 to fn_801DD0BC (a CommonBomb request), plays SE_Z1075_BOMBEXPL1 there,
+     * adds one to the count of the dark mission (of the normal one when
      * g_gameState.sequence.isHardMode is set) if there is one, turns the switch of its com id on
      * (SwitchManager::SetStateAndKeep), shakes the camera (duration 2.2, amplitude 3, frequency
      * 15), releases m_missionTarget, calls SetAdapter::DeactivateAndKeepState on its owner and

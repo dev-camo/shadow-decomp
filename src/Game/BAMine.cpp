@@ -23,6 +23,7 @@
 #include "Game/fn_8033F0F8.h"
 #include "Game/Geometry.h"
 #include "Game/TaskManager.h"
+#include "Game/SoundId.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -90,7 +91,8 @@ void BAMine::UpdateBody(float dt) {
 
     case STATE_EXPLODE:
         fn_801DD0BC(&m_charInfo->m_position, 1, 7, 1.0f);
-        AudioManager::Instance()->Play(0x7934, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+        AudioManager::Instance()->Play(SE_Z9052_EXPLOSION, &m_charInfo->m_position, 0,
+                                       SE_OPTION_POSITION);
         Deactivate();
         Finish();
         break;
@@ -159,7 +161,8 @@ void BAMine::UpdateMove(float dt) {
         }
 
         if (m_moveFlags.Test(MOVE_PLAY_SOUND)) {
-            AudioManager::Instance()->Play(0x7933, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(SE_Z9051_FLOATING, &m_charInfo->m_position, 0,
+                                           SE_OPTION_POSITION);
             m_moveFlags.Reset(MOVE_PLAY_SOUND);
         }
     }

@@ -31,13 +31,13 @@ CHECK_SIZEOF(BAMineParams, 0x10);
  * along a cosine curve, one movement in a nominal "second" seconds: the update whose timer passes
  * "second" restarts it at 0 and discards the excess, so large time steps skip parts of the movement
  * (with "second" 1 and steps of 2 it stays at the start). With "second" not positive it does not
- * move and stays at the owner's position. Sound 0x7933 can play at two points of a movement, but
- * either can be skipped (see UpdateMove). The callbacks OnHitBefore and OnDamage, which the
+ * move and stays at the owner's position. SE_Z9051_FLOATING can play at two points of a movement,
+ * but either can be skipped (see UpdateMove). The callbacks OnHitBefore and OnDamage, which the
  * constructor installs when the model has an attack object, can make it explode at the next update
- * once it is running (STATE_RUN): it creates a CommonBomb at its position, plays sound 0x7934 and
- * finishes. A VacuumCommand in STATE_RUN hands its model to fn_8033F0F8 and finishes it without an
- * explosion; in any other state the command only gets marked (see OnCommand; behaviour inferred).
- * Method, member and constant names are inferred. */
+ * once it is running (STATE_RUN): it creates a CommonBomb at its position, plays SE_Z9052_EXPLOSION
+ * and finishes. A VacuumCommand in STATE_RUN hands its model to fn_8033F0F8 and finishes it without
+ * an explosion; in any other state the command only gets marked (see OnCommand; behaviour
+ * inferred). Method, member and constant names are inferred. */
 class BAMine : public Gadget {
   public:
     /* m_state values (names inferred from what each state does). */
@@ -46,7 +46,7 @@ class BAMine : public Gadget {
     /* m_moveFlags bits (names inferred). */
     enum MoveFlag {
         MOVE_STILL,       /* the gadget does not move ("second" not positive) */
-        MOVE_PLAY_SOUND,  /* play sound 0x7933 at this update */
+        MOVE_PLAY_SOUND,  /* play SE_Z9051_FLOATING at this update */
         MOVE_SOUND_START, /* the sound was played when the timer passed 0.5 seconds */
         MOVE_SOUND_HALF   /* the sound was played when the timer passed half of "second" plus 0.5 */
     };
@@ -83,8 +83,8 @@ class BAMine : public Gadget {
     /* Unless MOVE_STILL is set ("second" not positive), advances the timer by dt and tests it in
      * this order, each test strictly greater than: above "second", it restarts the timer at 0,
      * discarding the excess, and clears the flags; otherwise, above half of "second" plus 0.5, it
-     * plays sound 0x7933 unless MOVE_SOUND_HALF is set; otherwise, above 0.5, it plays the sound
-     * unless MOVE_SOUND_START is set. Each sound plays at most once per movement and can be
+     * plays SE_Z9051_FLOATING unless MOVE_SOUND_HALF is set; otherwise, above 0.5, it plays the
+     * sound unless MOVE_SOUND_START is set. Each sound plays at most once per movement and can be
      * skipped: because the restart test comes first, neither sound test can trigger when
      * 0 < "second" <= 0.5 and the half-way one cannot when 0 < "second" <= 1; a time step from at
      * most 0.5 to above half of "second" plus 0.5 skips the 0.5-second sound, and a step past

@@ -88,7 +88,7 @@ class Helicopter : public Gadget {
      * OnDamage as that object's callback (SetDamageCallback with 1). Then it creates the two bar
      * probes, wrapped in m_barCollisionA and m_barCollisionB with OnCollisionBarA and
      * OnCollisionBarB as their collision callbacks, places everything, hands a particle control to
-     * the model's parts and starts sound 0x713B at the position. */
+     * the model's parts and starts SE_Z1059_HELLICOPTER1 at the position. */
     Helicopter(Task *parent, SetAdapter *owner);
     /* Stops the sound before the members are destroyed. */
     virtual ~Helicopter();
@@ -98,13 +98,14 @@ class Helicopter : public Gadget {
      * under the name of the model's entry 1000, which GadgetModelInfo::GetPartInfo finds and the
      * code reads without a test; the lookup result is null when the resource is absent and is not
      * tested; the pieces keep falling), shakes the camera (duration 0.7, amplitude 1.6, frequency
-     * 8), ends the ride (ReleaseRider), stops the sound, plays sound 0x713C at the position, calls
-     * SetAdapter::DeactivateUntilOutOfRange with the owner and finishes the task. Otherwise moves
-     * (MoveStraight or MoveCircle by the move type; other values do not move), stores the movement
-     * divided by dt as the character info's velocity (the zero vector when IsNearZero reports dt as
-     * 0) and tilts (UpdateTilt). Then, with FLAG_RIDDEN set, sends the rider a TouchHangCommand
-     * while it still exists and ends the ride otherwise; places everything and updates the model,
-     * m_barCollisionA, m_barCollisionB and the particle control (when there is one). */
+     * 8), ends the ride (ReleaseRider), stops the sound, plays SE_Z1060_HELLICOPTER2 at the
+     * position, calls SetAdapter::DeactivateUntilOutOfRange with the owner and finishes the task.
+     * Otherwise moves (MoveStraight or MoveCircle by the move type; other values do not move),
+     * stores the movement divided by dt as the character info's velocity (the zero vector when
+     * IsNearZero reports dt as 0) and tilts (UpdateTilt). Then, with FLAG_RIDDEN set, sends the
+     * rider a TouchHangCommand while it still exists and ends the ride otherwise; places everything
+     * and updates the model, m_barCollisionA, m_barCollisionB and the particle control (when there
+     * is one). */
     virtual void UpdateBody(float dt);
     /* Rereads the owner and places everything, calls the model's UpdateMotion and DrawDebug and
      * queues a debug shape: for "Straight" a line from the position along the "MoveLength" vector,
@@ -194,7 +195,7 @@ class Helicopter : public Gadget {
     /* 0x58 */ boost::shared_ptr<GadgetCharCollision> m_barCollisionA;
     /* 0x60 */ boost::shared_ptr<GadgetCharCollision> m_barCollisionB;
     /* 0x68 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
-    /* 0x70 */ AudioLoopHandle m_sound;                /* sound 0x713B */
+    /* 0x70 */ AudioLoopHandle m_sound;                /* SE_Z1059_HELLICOPTER1 */
     /* 0x8C */ boost::shared_ptr<Target> m_target;     /* at the position */
     /* 0x94 */ boost::shared_ptr<Target> m_barTargetA; /* at the centre of bar A */
     /* 0x9C */ boost::shared_ptr<Target> m_barTargetB; /* at the centre of bar B */

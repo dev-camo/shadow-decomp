@@ -33,6 +33,7 @@
 #include "Game/NearZero.h"
 #include "Game/TaskManager.h"
 #include "Game/ScoreData.h"
+#include "Game/SoundId.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -84,7 +85,7 @@ CityBombBig::CityBombBig(Task *parent, SetAdapter *owner) : Gadget(parent, owner
     }
     m_particleCtrl->PlayExternal(1);
 
-    m_sound = PlayLoopAt(0x714A, &m_charInfo->m_position, this);
+    m_sound = PlayLoopAt(SE_Z1074_BOMB_LP, &m_charInfo->m_position, this);
 }
 
 CityBombBig::~CityBombBig() {
@@ -122,8 +123,10 @@ void CityBombBig::UpdateBody(float dt) {
             m_particleCtrl->Stop(1);
             m_sound.Stop();
             m_particleCtrl->PlayExternal(2);
-            AudioManager::Instance()->Play(0x7131, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
-            AudioManager::Instance()->Play(0x7132, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(SE_Z1049_LASER1, &m_charInfo->m_position, 0,
+                                           SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(SE_Z1050_LASER2, &m_charInfo->m_position, 0,
+                                           SE_OPTION_POSITION);
             m_state = STATE_COUNTDOWN;
             m_stateFlags.Reset(FLAG_TRIGGERED);
         }
@@ -147,7 +150,8 @@ void CityBombBig::UpdateBody(float dt) {
             SetEffectCrash3D_R(&parameters);
 
             fn_801DD0BC(&m_charInfo->m_position, 2, 7, 25.0f);
-            AudioManager::Instance()->Play(0x714B, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(SE_Z1075_BOMBEXPL1, &m_charInfo->m_position, 0,
+                                           SE_OPTION_POSITION);
 
             {
                 boost::shared_ptr<Mission::Mission> mission =
