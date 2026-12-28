@@ -762,7 +762,7 @@ HeavyDogCtrlUnit_Barrier::HeavyDogCtrlUnit_Barrier(HeavyDogVarParam *param, cons
     : BossCtrlUnit(param), HeavyDogCtrlUnit(param) {
     m_flag = arg;
     m_time = 0.0f;
-    m_state = 0;
+    m_state = STATE_GROWING;
     m_radius = 0.0f;
     m_position = *position;
     if (arg) {
@@ -803,14 +803,14 @@ bool HeavyDogCtrlUnit_Barrier::Update(float arg) {
     AudioManager::Instance()->Play(0x7D36, &m_position, this, SE_OPTION_POSITION | SE_OPTION_RENEW,
                                    0, 3);
     switch (m_state) {
-    case 0:
+    case STATE_GROWING:
         if (m_time < 0.5f) {
             m_radius *= m_time / 0.5f;
         } else {
-            m_state = 1;
+            m_state = STATE_ACTIVE;
         }
         break;
-    case 1:
+    case STATE_ACTIVE:
         if (m_time > m_heavyDogParam->m_params.barrierDuration) {
             return true;
         }

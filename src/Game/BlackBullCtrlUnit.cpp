@@ -511,15 +511,15 @@ bool BlackBullCtrlUnit_FireBall::Update(float arg) {
                                    0, 3);
     if (landed) {
         switch (m_kind) {
-        case 0:
+        case KIND_EXPLOSION:
             m_blackBullParam->AddCtrlUnit(new BlackBullCtrlUnit_FireExplosion(
                 m_blackBullParam, &m_position, m_blackBullParam->m_params.fireExplosionRadius));
             break;
-        case 1:
+        case KIND_WAVE_RING:
             m_blackBullParam->AddCtrlUnit(
                 new BlackBullCtrlUnit_WaveRingFire(m_blackBullParam, &m_position, 0));
             break;
-        case 2:
+        case KIND_WAVE_RING_WALLS:
             m_blackBullParam->AddCtrlUnit(
                 new BlackBullCtrlUnit_WaveRingFire(m_blackBullParam, &m_position, 1));
             break;

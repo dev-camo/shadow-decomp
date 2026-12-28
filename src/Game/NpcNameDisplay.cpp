@@ -21,6 +21,10 @@
  * finish. Method and member names are inferred. */
 class NpcNameDisplay : public Task, public TPjsCsd {
   public:
+    /* Inferred from m_state's transitions (stored as a single byte in the PS2 release SLUS-21261
+     * at 0x4CD87C, 0x4CD944, 0x4CD99C, 0x4CD9DC and 0x4CDEAC). */
+    enum State { STATE_LOADING = 1, STATE_LOADED = 2 };
+
     /* Constructs the task under parent, stores the instance, starts loading the project of
      * character (StartLoad), creates a draw layer on
      * RenderLevelManager::Instance()->GetLevel(RenderLevel_Sprite) with a raw `this` draw callback
@@ -36,35 +40,36 @@ class NpcNameDisplay : public Task, public TPjsCsd {
      * still queued either (see StartLoad). */
     virtual ~NpcNameDisplay();
 
-    /* Once the project has loaded (state 2): finishes the task when m_closing is set, otherwise
-     * advances the project (fn_8003FE2C). Does nothing while it loads. */
+    /* Once the project has loaded (STATE_LOADED): finishes the task when m_closing is set,
+     * otherwise advances the project (fn_8003FE2C). Does nothing while it loads. */
     virtual void Update(f32 deltaTime);
 
-    /* In state 2 calls fn_8003FDF4, which draws only when the project exists and the global CSD
-     * draw flag (USA 0x805E3780) is set. */
+    /* In STATE_LOADED calls fn_8003FDF4, which draws only when the project exists and the global
+     * CSD draw flag (USA 0x805E3780) is set. */
     void OnDraw(RednerDrawArgs &args);
 
     /* Fills the file-scope request with the path of s_projectPaths[character], the raw `this`
-     * and OnLoadComplete, passes it to the file manager's LoadAsync and sets state 1. The path is
-     * the static buffer that fn_800423B8 formats ("<name>.gncp"), and every later call to it
-     * overwrites it; LoadAsync copies the request's six words into its queue entry and the path
+     * and OnLoadComplete, passes it to the file manager's LoadAsync and sets STATE_LOADING. The
+     * path is the static buffer that fn_800423B8 formats ("<name>.gncp"), and every later call to
+     * it overwrites it; LoadAsync copies the request's six words into its queue entry and the path
      * string into the entry's own 0x40-byte buffer before it returns, so neither the static request
      * nor the static path has to outlive the call (the path must fit that buffer, which the longest
      * name here does). The queued copy keeps the raw task pointer: the task must stay live until
      * OnLoadComplete runs, and nothing cancels the load when it is destroyed. The result of
-     * LoadAsync is ignored: when the request is not queued the task stays in state 1, never draws
-     * and never finishes, even after CloseNpcNameDisplay. */
+     * LoadAsync is ignored: when the request is not queued the task stays in STATE_LOADING, never
+     * draws and never finishes, even after CloseNpcNameDisplay. */
     void StartLoad(int character);
 
     /* File-load callback: loads the delivered buffer into the project (fn_8003E750), frees the
      * buffer (FreeMemory), selects the "MissionCharacters" scene, queues motion 0 and starts it
-     * (fn_8003E414, fn_8003FB10), then sets state 2. The result of fn_8003E750 is not checked, but
-     * the load must succeed: without a project fn_8003FB10 finds no scene and calls
-     * CProject::CreateScene through the null project pointer. State 2 only means this callback
+     * (fn_8003E414, fn_8003FB10), then sets STATE_LOADED. The result of fn_8003E750 is not checked,
+     * but the load must succeed: without a project fn_8003FB10 finds no scene and calls
+     * CProject::CreateScene through the null project pointer. STATE_LOADED only means this callback
      * reached its last store. Requires request->userData to be a live NpcNameDisplay. */
     static void OnLoadComplete(FileRequest *request);
 
-    /* 0x7C */ s32 m_state;    /* 1 while the project loads, 2 once it has loaded */
+    /* STATE_LOADING while the project loads, STATE_LOADED once it has loaded. */
+    /* 0x7C */ State m_state;
     /* 0x80 */ bool m_closing; /* set by CloseNpcNameDisplay; Update then finishes the task */
     /* 0x84 */ boost::shared_ptr<Render> m_layer;
 };
@@ -114,7 +119,7 @@ bool CloseNpcNameDisplay() {
 NpcNameDisplay::NpcNameDisplay(Task *parent, int character) : Task(parent) {
     m_name = "NpcNameDisplay";
     s_instance = this;
-    m_state = 1;
+    m_state = STATE_LOADING;
     m_closing = false;
     StartLoad(character);
     m_layer = CreateRender(RenderLevelManager::Instance()->GetLevel(RenderLevel_Sprite));
@@ -131,20 +136,20 @@ NpcNameDisplay::~NpcNameDisplay() {
 
 void NpcNameDisplay::Update(f32) {
     switch (m_state) {
-    case 2:
+    case STATE_LOADED:
         if (m_closing) {
             Finish();
         } else {
             fn_8003FE2C();
         }
         break;
-    case 1:
+    case STATE_LOADING:
         break;
     }
 }
 
 void NpcNameDisplay::OnDraw(RednerDrawArgs &) {
-    if (m_state == 2) {
+    if (m_state == STATE_LOADED) {
         fn_8003FDF4();
     }
 }
@@ -156,7 +161,7 @@ void NpcNameDisplay::StartLoad(int character) {
     s_fileRequest.userData = this;
     s_fileRequest.callback = OnLoadComplete;
     FileManager::Instance()->LoadAsync(&s_fileRequest, READ_PRIORITY_NORMAL);
-    m_state = 1;
+    m_state = STATE_LOADING;
 }
 
 void NpcNameDisplay::OnLoadComplete(FileRequest *request) {
@@ -166,5 +171,5 @@ void NpcNameDisplay::OnLoadComplete(FileRequest *request) {
     self->SetSceneName("MissionCharacters");
     self->fn_8003E414(0, true);
     self->fn_8003FB10();
-    self->m_state = 2;
+    self->m_state = STATE_LOADED;
 }
