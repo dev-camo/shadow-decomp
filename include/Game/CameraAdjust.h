@@ -10,84 +10,65 @@ namespace System {
 namespace Camera {
 class CameraMode;
 
-/* SonicteamUSA::System::Camera::CameraAdjust (class name from RTTI): the base class of the
- * PJSCamera camera adjusters, whose type infos list it as their base at offset 0. Its constructor
- * (0x8000B158) clears the word at 0x0, copies its parameter block into 0x4, constructs the two
- * views at 0x30 and 0x64, stores 0.0f in the three floats at 0x98 and clears the words at 0xA4 and
- * 0xA8; it stores this class's vtable (0x8051C4F8) at 0xAC, as the destructor (0x8000B0E4)
- * does before it destroys those three members. The adjusters' create functions allocate 0xB0 bytes
- * for an adjuster that adds no members. The camera window of the E3 2005 prototype (G9SJ8P,
- * 0x8000D12C) prints "Status", "SecCur", "RP" and "RA" of the current request's adjuster, and "P"
- * and "A" for the two durations of its parameter block; the names m_status, m_currentSec,
- * m_positionRate and m_aovRate are inferred from these labels.
+/* SonicteamUSA::System::Camera::CameraAdjust (class name from RTTI): leads the camera from the view
+ * that it had to the view of a new mode, within the times of its parameters. The derived classes
+ * (PJSCamera::AdjustLinerWorld and its sisters) decide how the eye and the look point move.
  *
- * The virtual functions are declared in the order of this class's vtable: its first three entries
- * are null (pure) and the sixth is the destructor. The fourth, fifth and seventh (0x8000ADC8,
- * 0x8000ADC0, 0x8000ABA4) lie among this class's other functions (fn_8000ABA8, fn_8000ADD0),
- * not with the weak copies at the end of a file, so they are declared as ordinary out-of-line
- * functions (inferred). The UnkSlot names are placeholders; the parameter kinds follow the
- * implementations and the callers named in the comments, the pointer spellings, const qualifiers
- * and parameter names are inferred. */
+ * m_status, m_currentSec, m_positionRate and m_aovRate are named after the labels "Status",
+ * "SecCur", "RP" and "RA" in the camera window of the E3 2005 prototype (G9SJ8P, 0x8000D12C), which
+ * also prints the two times, as "P" and "A". The other names are inferred.
+ *
+ * The virtual functions are declared in the order of the vtable. The last one, GetPositionRate and
+ * GetAovRate stand among the other functions of the class in the game, where the copies of inline
+ * functions would stand behind them, so they are defined in the source file. */
 class CameraAdjust {
   public:
-    /* 0x8000B158. */
+    /* An enumeration in the original too: each of the three states is a word in the GameCube
+     * releases and a single byte in the PS2 release (SLUS-21261, read at 0x2B2DB8, 0x2B2DD4 and
+     * 0x2B2DF0), as the enumerations of the two compilers are. */
+    enum Status { STATUS_NOT_STARTED, STATUS_RUNNING, STATUS_DONE };
+
     CameraAdjust(const CameraAdjustParam &params);
 
-    /* Starts an adjustment from view to the mode's: copies it into both views, resets the elapsed
-     * time, sets the state and both phases to 1 (a phase whose duration in m_params is near zero or
-     * not positive starts at 2) and calls UnkSlot1 (behaviour from its body; placeholder name). */
-    void fn_8000AF74(const CameraView *view, CameraMode *mode);
-    /* Advances the adjustment by delta and returns the view to use: the mode's own view unless the
-     * state is 1, otherwise the adjusted view at 0x64, which takes over the mode's points and roll
-     * once the first phase has reached 2 and its view angles once the second one has (behaviour
-     * from its body; placeholder name). */
-    CameraView *fn_8000ADD0(CameraMode *mode, float delta);
-    /* Sets the view angles of the adjusted view between the start view's and the mode's, by the
-     * progress at 0xA0 (behaviour from its body; placeholder name). */
-    void fn_8000AD90(CameraMode *mode);
-    /* Turns the start view's up vector towards the mode's by the progress at 0x9C and stores it
-     * in the adjusted view; does nothing while the two are already close (behaviour from its
-     * body; placeholder name). */
-    void fn_8000ABA8(CameraMode *mode);
+    /* Starts to lead the camera from view to the view of mode. A part whose time is below 0.0001
+     * (IsZero) is done at once. When both parts are, the adjustment itself still runs until the
+     * next Update. */
+    void Start(const CameraView *view, CameraMode *mode);
+    /* Goes on by dt and returns the view to use: the one in between, or the mode's own when no
+     * adjustment is running. A part is done when the time since the start exceeds its own. */
+    CameraView *Update(CameraMode *mode, float dt);
+    /* Sets the view angles between those of the start and those of the mode, by m_aovRate. */
+    void UpdateViewAngles(CameraMode *mode);
+    /* Turns the up direction from that of the start towards that of the mode, by m_positionRate.
+     * Does nothing when the two are nearly the same. */
+    void UpdateUp(CameraMode *mode);
 
-    /* Set to 1 by fn_8000AF74 and to 2 by fn_8000ADD0 once the words at 0xA4 and 0xA8 are both 2;
-     * fn_8000ADD0 adjusts the points only while it is 1. */
-    /* 0x00 */ int m_status;
-    /* A copy of the constructor's parameter block. fn_8000ADD0 passes its m_sec to UnkSlot3 and its
-     * m_aovSec to UnkSlot4. */
+    /* 0x00 */ Status m_status;
     /* 0x04 */ CameraAdjustParam m_params;
-    /* fn_8000AF74 assigns the view it is given to field_0x64 and then field_0x64 to this one. */
-    /* 0x30 */ CameraView field_0x30;
-    /* The view that fn_8000ADD0 returns while it adjusts the points. */
-    /* 0x64 */ CameraView field_0x64;
-    /* fn_8000AF74 resets it to 0.0f; while m_status is 1, fn_8000ADD0 adds its float argument to
-     * it. */
+    /* 0x30 */ CameraView m_startView;
+    /* The view in between. */
+    /* 0x64 */ CameraView m_view;
+    /* The time since the start. */
     /* 0x98 */ float m_currentSec;
-    /* The results of UnkSlot3 and UnkSlot4, which fn_8000ADD0 replaces with 1.0f when m_currentSec
-     * is greater than the m_sec or the m_aovSec of m_params. */
+    /* How much of the way is done, from 0 to 1: that of the eye, the look point and the up
+     * direction, and that of the view angles. */
     /* 0x9C */ float m_positionRate;
     /* 0xA0 */ float m_aovRate;
-    /* fn_8000AF74 sets both to 1, or to 2 when the corresponding float of m_params is 0 (IsZero) or
-     * below. fn_8000ADD0 calls UnkSlot3 and UnkSlot2 while field_0xA4 is 1 and UnkSlot4 while
-     * field_0xA8 is 1, and sets each to 2 once m_currentSec is greater than the corresponding
-     * float. */
-    /* 0xA4 */ int field_0xA4;
-    /* 0xA8 */ int field_0xA8;
+    /* The states of the same two parts. Update ends the adjustment when both are done. */
+    /* 0xA4 */ Status m_positionStatus;
+    /* 0xA8 */ Status m_aovStatus;
     /* 0xAC: vtable */
 
-    /* The PJSCamera adjusters return the id that PJSCameraFactory registers them with (1-4). */
-    virtual int UnkSlot0() = 0;
-    /* fn_8000AF74 calls this with the view it was given and a camera mode. */
-    virtual void UnkSlot1(const CameraView *view, CameraMode *mode) = 0;
-    /* fn_8000ADD0 calls this with its camera mode and float arguments. */
-    virtual void UnkSlot2(CameraMode *mode, float arg1) = 0;
-    /* Return arg0 divided by arg1 (0x8000ADC8, 0x8000ADC0). fn_8000ADD0 passes m_currentSec and the
-     * m_sec of m_params to UnkSlot3 and m_currentSec and the m_aovSec to UnkSlot4. */
-    virtual float UnkSlot3(float arg0, float arg1);
-    virtual float UnkSlot4(float arg0, float arg1);
-    /* 0x8000B0E4. */
+    /* The id under which the class is registered in the camera factory. */
+    virtual int GetId() = 0;
+    virtual void OnStart(const CameraView *view, CameraMode *mode) = 0;
+    /* Sets the eye, the look point and the roll of m_view. */
+    virtual void AdjustPoints(CameraMode *mode, float dt) = 0;
+    /* The rate for the time currentSec of a part that takes sec: their quotient. */
+    virtual float GetPositionRate(float currentSec, float sec);
+    virtual float GetAovRate(float currentSec, float sec);
     virtual ~CameraAdjust();
-    /* Does nothing (0x8000ABA4). */
+    /* Does nothing, and nothing calls it. */
     virtual void UnkSlot6();
 };
 CHECK_SIZEOF(CameraAdjust, 0xB0);

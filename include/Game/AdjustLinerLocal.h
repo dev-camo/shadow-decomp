@@ -7,35 +7,27 @@
 
 namespace PJSCamera {
 
-/* PJSCamera::AdjustLinerLocal (class name from RTTI): the camera adjuster with the id 2 in
- * PJSCameraFactory. Create allocates 0xCC bytes. The virtual functions are declared in the order
- * of its vtable (0x8053C35C). */
+/* PJSCamera::AdjustLinerLocal (class name from RTTI): the adjuster that moves the eye in a straight
+ * line relative to the target, so that the camera follows the target meanwhile. */
 class AdjustLinerLocal : public SonicteamUSA::System::Camera::CameraAdjust {
   public:
     /* 0x801CFAEC. */
     AdjustLinerLocal(const SonicteamUSA::System::Camera::CameraAdjustParam &params);
-    /* Creates an adjuster with new (0x801CF758; name inferred). PJSCameraFactory's constructor
-     * registers it with the id 2 (0x801D0678). */
+    /* The create function that PJSCameraFactory registers (name inferred). */
     static SonicteamUSA::System::Camera::CameraAdjust *
     Create(const SonicteamUSA::System::Camera::CameraAdjustParam &params);
 
-    /* Returns 2 (0x801CF750). */
-    virtual int UnkSlot0();
-    /* 0x801CF9C4. */
-    virtual void UnkSlot1(const SonicteamUSA::System::Camera::CameraView *view,
-                          SonicteamUSA::System::Camera::CameraMode *mode);
-    /* 0x801CF7A0. */
-    virtual void UnkSlot2(SonicteamUSA::System::Camera::CameraMode *mode, float arg1);
-    /* 0x801CFA94. */
+    virtual int GetId();
+    virtual void OnStart(const SonicteamUSA::System::Camera::CameraView *view,
+                         SonicteamUSA::System::Camera::CameraMode *mode);
+    virtual void AdjustPoints(SonicteamUSA::System::Camera::CameraMode *mode, float dt);
     virtual ~AdjustLinerLocal();
 
-    /* UnkSlot1 stores the eye of the record at 0x30 minus the vector at 0x40 of the part at 0xF8 of
-     * the mode's camera unit. */
-    /* 0xB0 */ Vector3 field_0xB0;
-    /* UnkSlot1 stores the look point of the record at 0x30 minus its eye, normalised with
-     * Vector3::Normalize, and the length before normalisation in field_0xC8. */
-    /* 0xBC */ Vector3 field_0xBC;
-    /* 0xC8 */ float field_0xC8;
+    /* The start view: the eye relative to the target, the direction from the eye to the look point
+     * and the distance between these two (names inferred). */
+    /* 0xB0 */ Vector3 m_startOffset;
+    /* 0xBC */ Vector3 m_direction;
+    /* 0xC8 */ float m_distance;
 };
 CHECK_SIZEOF(AdjustLinerLocal, 0xCC);
 

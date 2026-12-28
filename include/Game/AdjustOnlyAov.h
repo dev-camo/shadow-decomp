@@ -6,27 +6,22 @@
 
 namespace PJSCamera {
 
-/* PJSCamera::AdjustOnlyAov (class name from RTTI): the camera adjuster with the id 3 in
- * PJSCameraFactory, registered under "OnlyAov". It adds no members (Create allocates 0xB0 bytes).
- * The virtual functions are declared in the order of its vtable (0x8053C3BC). */
+/* PJSCamera::AdjustOnlyAov (class name from RTTI): the adjuster that takes the eye, the look point
+ * and the roll of the mode at once, so that only the angle of view and the up direction change
+ * gradually. */
 class AdjustOnlyAov : public SonicteamUSA::System::Camera::CameraAdjust {
   public:
     /* Expanded in Create; no out-of-line copy exists. */
     AdjustOnlyAov(const SonicteamUSA::System::Camera::CameraAdjustParam &params)
         : CameraAdjust(params) {}
-    /* Creates an adjuster with new (0x801CFCD4; name inferred). PJSCameraFactory's constructor
-     * registers it with the id 3 (0x801D0690). */
+    /* The create function that PJSCameraFactory registers (name inferred). */
     static SonicteamUSA::System::Camera::CameraAdjust *
     Create(const SonicteamUSA::System::Camera::CameraAdjustParam &params);
 
-    /* Returns 3 (0x801CFCCC). */
-    virtual int UnkSlot0();
-    /* Does nothing (0x801CFD48). */
-    virtual void UnkSlot1(const SonicteamUSA::System::Camera::CameraView *view,
-                          SonicteamUSA::System::Camera::CameraMode *mode);
-    /* 0x801CFD24. */
-    virtual void UnkSlot2(SonicteamUSA::System::Camera::CameraMode *mode, float arg1);
-    /* 0x801CFD4C. */
+    virtual int GetId();
+    virtual void OnStart(const SonicteamUSA::System::Camera::CameraView *view,
+                         SonicteamUSA::System::Camera::CameraMode *mode);
+    virtual void AdjustPoints(SonicteamUSA::System::Camera::CameraMode *mode, float dt);
     virtual ~AdjustOnlyAov();
 };
 CHECK_SIZEOF(AdjustOnlyAov, 0xB0);

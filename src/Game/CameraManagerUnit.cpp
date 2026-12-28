@@ -71,7 +71,7 @@ void CameraManagerUnit::Update(float dt) {
         }
 
         if (current->m_adjust != NULL) {
-            view = *current->m_adjust->fn_8000ADD0(current->m_mode.get(), dt);
+            view = *current->m_adjust->Update(current->m_mode.get(), dt);
         } else {
             view = mode->m_view;
         }
@@ -139,7 +139,7 @@ void CameraManagerUnit::AddRequest(boost::shared_ptr<CameraRequest> request) {
         }
         request->m_mode->fn_8000E8D8(request.get());
         if (request->m_adjust != NULL) {
-            request->m_adjust->fn_8000AF74(&m_view, request->m_mode.get());
+            request->m_adjust->Start(&m_view, request->m_mode.get());
         }
     } else if (request->field_0x14 & 2) {
         request->m_mode->fn_8000E8D8(request.get());
@@ -170,7 +170,7 @@ void CameraManagerUnit::RemoveRequest(CameraRequest *request) {
                 nextRequest->m_mode->fn_8000E8D8(nextRequest.get());
             }
             if (nextRequest->m_adjust != NULL) {
-                nextRequest->m_adjust->fn_8000AF74(&m_view, nextRequest->m_mode.get());
+                nextRequest->m_adjust->Start(&m_view, nextRequest->m_mode.get());
             }
         }
     } else if (it != m_requests.end() && (request->field_0x14 & 2)) {

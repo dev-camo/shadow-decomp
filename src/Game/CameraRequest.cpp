@@ -39,7 +39,7 @@ CameraRequest::~CameraRequest() {
 int CameraRequest::fn_8000EC44(int adjustId, const CameraAdjustParam *params) {
     if (m_adjust != 0) {
         /* The current adjuster is still running. */
-        if (m_adjust->m_status == 1) {
+        if (m_adjust->m_status == CameraAdjust::STATUS_RUNNING) {
             return 0;
         }
         delete m_adjust;

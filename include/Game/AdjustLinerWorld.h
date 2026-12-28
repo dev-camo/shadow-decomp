@@ -6,27 +6,21 @@
 
 namespace PJSCamera {
 
-/* PJSCamera::AdjustLinerWorld (class name from RTTI): the camera adjuster with the id 1 in
- * PJSCameraFactory. It adds no members (Create allocates 0xB0 bytes). The virtual functions are
- * declared in the order of its vtable (0x8053C38C). */
+/* PJSCamera::AdjustLinerWorld (class name from RTTI): the adjuster that moves the eye and the look
+ * point each in a straight line. */
 class AdjustLinerWorld : public SonicteamUSA::System::Camera::CameraAdjust {
   public:
     /* Expanded in Create; no out-of-line copy exists. */
     AdjustLinerWorld(const SonicteamUSA::System::Camera::CameraAdjustParam &params)
         : CameraAdjust(params) {}
-    /* Creates an adjuster with new (0x801CFB30; name inferred). PJSCameraFactory's constructor
-     * registers it with the id 1 (0x801D0660). */
+    /* The create function that PJSCameraFactory registers (name inferred). */
     static SonicteamUSA::System::Camera::CameraAdjust *
     Create(const SonicteamUSA::System::Camera::CameraAdjustParam &params);
 
-    /* Returns 1 (0x801CFB28). */
-    virtual int UnkSlot0();
-    /* Does nothing (0x801CFC70). */
-    virtual void UnkSlot1(const SonicteamUSA::System::Camera::CameraView *view,
-                          SonicteamUSA::System::Camera::CameraMode *mode);
-    /* 0x801CFB80. */
-    virtual void UnkSlot2(SonicteamUSA::System::Camera::CameraMode *mode, float arg1);
-    /* 0x801CFC74. */
+    virtual int GetId();
+    virtual void OnStart(const SonicteamUSA::System::Camera::CameraView *view,
+                         SonicteamUSA::System::Camera::CameraMode *mode);
+    virtual void AdjustPoints(SonicteamUSA::System::Camera::CameraMode *mode, float dt);
     virtual ~AdjustLinerWorld();
 };
 CHECK_SIZEOF(AdjustLinerWorld, 0xB0);

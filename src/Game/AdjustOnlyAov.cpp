@@ -13,17 +13,16 @@ using SonicteamUSA::System::Camera::CameraView;
 
 AdjustOnlyAov::~AdjustOnlyAov() {}
 
-void AdjustOnlyAov::UnkSlot1(const CameraView *, CameraMode *) {}
+void AdjustOnlyAov::OnStart(const CameraView *, CameraMode *) {}
 
-/* Copies the mode's points and roll into the record at 0x64. */
-void AdjustOnlyAov::UnkSlot2(CameraMode *mode, float) {
-    field_0x64.SetPoints(mode->m_view);
+void AdjustOnlyAov::AdjustPoints(CameraMode *mode, float) {
+    m_view.SetPoints(mode->m_view);
 }
 
 CameraAdjust *AdjustOnlyAov::Create(const CameraAdjustParam &params) {
     return new AdjustOnlyAov(params);
 }
 
-int AdjustOnlyAov::UnkSlot0() {
+int AdjustOnlyAov::GetId() {
     return 3;
 }

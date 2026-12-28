@@ -23,31 +23,24 @@ AdjustLinerLocal::AdjustLinerLocal(const CameraAdjustParam &params) : CameraAdju
 
 AdjustLinerLocal::~AdjustLinerLocal() {}
 
-void AdjustLinerLocal::UnkSlot1(const CameraView *, CameraMode *mode) {
+void AdjustLinerLocal::OnStart(const CameraView *, CameraMode *mode) {
     const CameraSnapshot &snapshot = CameraManager::Instance()->GetSnapshot(mode->field_0xA0);
 
-    field_0xB0 = field_0x30.m_eye - snapshot.targetPosition;
-    field_0xBC = field_0x30.m_look - field_0x30.m_eye;
-    field_0xC8 = field_0xBC.Length();
-    field_0xBC.Normalize();
+    m_startOffset = m_startView.m_eye - snapshot.targetPosition;
+    m_direction = m_startView.m_look - m_startView.m_eye;
+    m_distance = m_direction.Length();
+    m_direction.Normalize();
 }
 
-/* With t the fraction m_positionRate. When the character info that PlayerManager::GetPlayerByUser
- * returns for the mode's word at 0xA0 still exists, and with p the vector at 0x0 of the target
- * information of the camera unit with that index: the new eye is
- * field_0xB0 * (1 - t) + (mode eye - p) * t + p, and the new look point is the eye plus
- * field_0xBC * (1 - t) + normalised(mode look - mode eye) * t, normalised again and scaled to
- * field_0xC8 * (1 - t) + |mode look - mode eye| * t (Vector3::Normalize gives the zero vector for a
- * vector shorter than 1e-6). Otherwise the mode's eye and look points are used unchanged, and the
- * target information is not read. In both cases the roll is interpolated by t from the record at
- * 0x30 to the mode, and the results go into the record at 0x64. The first path requires the unit
- * and its target information to exist: neither is checked. */
-void AdjustLinerLocal::UnkSlot2(CameraMode *mode, float) {
+/* The offset of the eye from the target, the direction to the look point and the distance to it are
+ * interpolated separately. Without a player for the mode's unit the mode's points are taken at
+ * once. The unit's target information must not be null. */
+void AdjustLinerLocal::AdjustPoints(CameraMode *mode, float) {
     Vector3 eye;
     Vector3 direction;
     const Vector3 &modeEye = mode->m_view.m_eye;
     const Vector3 &modeLook = mode->m_view.m_look;
-    float value = field_0x30.m_roll + (mode->m_view.m_roll - field_0x30.m_roll) * m_positionRate;
+    float roll = m_startView.m_roll + (mode->m_view.m_roll - m_startView.m_roll) * m_positionRate;
     boost::shared_ptr<CharInfo> character =
         PlayerManager::Instance()->GetPlayerByUser(mode->field_0xA0).lock();
 
@@ -56,25 +49,25 @@ void AdjustLinerLocal::UnkSlot2(CameraMode *mode, float) {
             CameraManager::Instance()->GetTargetInfo(mode->field_0xA0);
         Vector3 offset(modeEye - target->m_cameraTargetPos);
 
-        eye = field_0xB0 * (1.0f - m_positionRate) + offset * m_positionRate +
+        eye = m_startOffset * (1.0f - m_positionRate) + offset * m_positionRate +
               target->m_cameraTargetPos;
         Vector3 span(modeLook - modeEye);
         float spanLength = span.Length();
-        float length = field_0xC8 * (1.0f - m_positionRate) + spanLength * m_positionRate;
+        float length = m_distance * (1.0f - m_positionRate) + spanLength * m_positionRate;
         span.Normalize();
-        direction = field_0xBC * (1.0f - m_positionRate) + span * m_positionRate;
+        direction = m_direction * (1.0f - m_positionRate) + span * m_positionRate;
         direction.Normalize();
         direction *= length;
-        field_0x64.SetPoints(eye, eye + direction, value);
+        m_view.SetPoints(eye, eye + direction, roll);
         return;
     }
-    field_0x64.SetPoints(modeEye, modeLook, value);
+    m_view.SetPoints(modeEye, modeLook, roll);
 }
 
 CameraAdjust *AdjustLinerLocal::Create(const CameraAdjustParam &params) {
     return new AdjustLinerLocal(params);
 }
 
-int AdjustLinerLocal::UnkSlot0() {
+int AdjustLinerLocal::GetId() {
     return 2;
 }

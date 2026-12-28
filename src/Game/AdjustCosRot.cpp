@@ -65,29 +65,22 @@ AdjustCosRot::AdjustCosRot(const CameraAdjustParam &params) : CameraAdjust(param
 
 AdjustCosRot::~AdjustCosRot() {}
 
-void AdjustCosRot::UnkSlot1(const CameraView *, CameraMode *mode) {
+void AdjustCosRot::OnStart(const CameraView *, CameraMode *mode) {
     const CameraSnapshot &snapshot = CameraManager::Instance()->GetSnapshot(mode->field_0xA0);
 
-    m_startOffset = field_0x30.m_eye - snapshot.targetPosition;
-    m_direction = field_0x30.m_look - field_0x30.m_eye;
+    m_startOffset = m_startView.m_eye - snapshot.targetPosition;
+    m_direction = m_startView.m_look - m_startView.m_eye;
     m_distance = m_direction.Length();
     m_direction.Normalize();
 }
 
-/* With t the fraction m_positionRate. When the character info that PlayerManager::GetPlayerByUser
- * returns for the mode's word at 0xA0 still exists, and with p the vector at 0x0 of the target
- * information of the camera unit with that index: the offset of the eye from p and the direction to
- * the look point are each interpolated with RotateLerp about the up direction of the record at
- * 0x64, from m_startOffset and m_direction to the mode's, and the direction is scaled to m_distance
- * interpolated to the mode's distance. Otherwise the mode's points are used unchanged and the
- * target information is not read. In both cases the roll is interpolated by t from the record at
- * 0x30 to the mode, and the results go into the record at 0x64. The first path requires the unit
- * and its target information to exist, as in AdjustLinerLocal. */
-void AdjustCosRot::UnkSlot2(CameraMode *mode, float) {
+/* As AdjustLinerLocal's, but the offset of the eye and the direction to the look point are turned
+ * about the up direction (RotateLerp). */
+void AdjustCosRot::AdjustPoints(CameraMode *mode, float) {
     Vector3 eye;
     Vector3 direction;
     const Vector3 &modeEye = mode->m_view.m_eye;
-    float value = field_0x30.m_roll + (mode->m_view.m_roll - field_0x30.m_roll) * m_positionRate;
+    float roll = m_startView.m_roll + (mode->m_view.m_roll - m_startView.m_roll) * m_positionRate;
     boost::shared_ptr<CharInfo> character =
         PlayerManager::Instance()->GetPlayerByUser(mode->field_0xA0).lock();
 
@@ -96,26 +89,24 @@ void AdjustCosRot::UnkSlot2(CameraMode *mode, float) {
             CameraManager::Instance()->GetTargetInfo(mode->field_0xA0);
         Vector3 offset(modeEye - target->m_cameraTargetPos);
 
-        eye = RotateLerp(m_startOffset, offset, m_positionRate, field_0x64.GetUp()) +
+        eye = RotateLerp(m_startOffset, offset, m_positionRate, m_view.GetUp()) +
               target->m_cameraTargetPos;
         Vector3 span(mode->m_view.m_look - modeEye);
         float spanLength = span.Length();
         float length = m_distance + (spanLength - m_distance) * m_positionRate;
         span.Normalize();
-        direction = RotateLerp(m_direction, span, m_positionRate, field_0x64.GetUp());
+        direction = RotateLerp(m_direction, span, m_positionRate, m_view.GetUp());
         direction.Normalize();
         direction *= length;
-        field_0x64.SetPoints(eye, eye + direction, value);
+        m_view.SetPoints(eye, eye + direction, roll);
     } else {
-        field_0x64.SetPoints(modeEye, mode->m_view.m_look, value);
+        m_view.SetPoints(modeEye, mode->m_view.m_look, roll);
     }
 }
 
-/* fn_8000ADD0 passes the accumulated m_currentSec as arg0 and the m_sec of m_params as arg1,
- * and calls this only while field_0xA4 is 1. fn_8000AF74 sets field_0xA4 to 2 when that float is
- * less than or equal to 0.0f, so arg1 is positive here and the division is not by zero. */
-float AdjustCosRot::UnkSlot3(float arg0, float arg1) {
-    float wave = std::cos(g_pi * (arg0 / arg1));
+/* sec is positive here: the start marks a part with a time of 0 or less as done. */
+float AdjustCosRot::GetPositionRate(float currentSec, float sec) {
+    float wave = std::cos(g_pi * (currentSec / sec));
     return 1.0f - 0.5f * (1.0f + wave);
 }
 
@@ -123,6 +114,6 @@ CameraAdjust *AdjustCosRot::Create(const CameraAdjustParam &params) {
     return new AdjustCosRot(params);
 }
 
-int AdjustCosRot::UnkSlot0() {
+int AdjustCosRot::GetId() {
     return 4;
 }

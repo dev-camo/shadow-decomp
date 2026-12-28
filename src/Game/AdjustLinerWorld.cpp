@@ -15,29 +15,26 @@ using SonicteamUSA::System::Camera::CameraView;
 
 AdjustLinerWorld::~AdjustLinerWorld() {}
 
-void AdjustLinerWorld::UnkSlot1(const CameraView *, CameraMode *) {}
+void AdjustLinerWorld::OnStart(const CameraView *, CameraMode *) {}
 
-/* Moves the eye and look points of the record at 0x30 towards the mode's by the fraction
- * m_positionRate, each point independently, and the roll (the z that GetAngles returns for each
- * record) likewise, and stores the results in the record at 0x64. */
-void AdjustLinerWorld::UnkSlot2(CameraMode *mode, float) {
-    const Vector3 &fromEye = field_0x30.m_eye;
-    const Vector3 &fromLook = field_0x30.m_look;
-    float toValue = mode->m_view.GetAngles().z;
-    float fromValue = field_0x30.GetAngles().z;
-    float value = fromValue + (toValue - fromValue) * m_positionRate;
+void AdjustLinerWorld::AdjustPoints(CameraMode *mode, float) {
+    const Vector3 &fromEye = m_startView.m_eye;
+    const Vector3 &fromLook = m_startView.m_look;
+    float toRoll = mode->m_view.GetAngles().z;
+    float fromRoll = m_startView.GetAngles().z;
+    float roll = fromRoll + (toRoll - fromRoll) * m_positionRate;
     Vector3 eye(mode->m_view.m_eye - fromEye);
     Vector3 look(mode->m_view.m_look - fromLook);
 
     eye *= m_positionRate;
     look *= m_positionRate;
-    field_0x64.SetPoints(eye + fromEye, look + fromLook, value);
+    m_view.SetPoints(eye + fromEye, look + fromLook, roll);
 }
 
 CameraAdjust *AdjustLinerWorld::Create(const CameraAdjustParam &params) {
     return new AdjustLinerWorld(params);
 }
 
-int AdjustLinerWorld::UnkSlot0() {
+int AdjustLinerWorld::GetId() {
     return 1;
 }

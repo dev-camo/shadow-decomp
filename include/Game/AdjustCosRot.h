@@ -7,36 +7,26 @@
 
 namespace PJSCamera {
 
-/* PJSCamera::AdjustCosRot (class name from RTTI): the camera adjuster that PJSCameraFactory
- * registers under "CosRot" with the id 4. It moves the camera from its old points to the mode's
- * by rotating the offsets about the up direction, with a cosine ease. The virtual functions are
- * declared in the order of its vtable (0x8055F79C). */
+/* PJSCamera::AdjustCosRot (class name from RTTI): the adjuster that turns the camera around the
+ * target, about the up direction. The rate follows half a cosine wave, so that the movement starts
+ * and ends slowly. */
 class AdjustCosRot : public SonicteamUSA::System::Camera::CameraAdjust {
   public:
     /* 0x80358F04. */
     AdjustCosRot(const SonicteamUSA::System::Camera::CameraAdjustParam &params);
-    /* Creates an adjuster with new (0x80358BD0; name inferred, as for the other adjusters).
-     * PJSCameraFactory's constructor registers it with the id 4. */
+    /* The create function that PJSCameraFactory registers (name inferred). */
     static SonicteamUSA::System::Camera::CameraAdjust *
     Create(const SonicteamUSA::System::Camera::CameraAdjustParam &params);
 
-    /* Returns 4 (0x80358BC8). */
-    virtual int UnkSlot0();
-    /* 0x80358E24. */
-    virtual void UnkSlot1(const SonicteamUSA::System::Camera::CameraView *view,
-                          SonicteamUSA::System::Camera::CameraMode *mode);
-    /* 0x80358C54. */
-    virtual void UnkSlot2(SonicteamUSA::System::Camera::CameraMode *mode, float arg1);
-    /* Eases arg0 / arg1 with a half cosine wave: 0 at 0, 1 at 1 (0x80358C18). */
-    virtual float UnkSlot3(float arg0, float arg1);
-    /* 0x80358EAC. */
+    virtual int GetId();
+    virtual void OnStart(const SonicteamUSA::System::Camera::CameraView *view,
+                         SonicteamUSA::System::Camera::CameraMode *mode);
+    virtual void AdjustPoints(SonicteamUSA::System::Camera::CameraMode *mode, float dt);
+    virtual float GetPositionRate(float currentSec, float sec);
     virtual ~AdjustCosRot();
 
-    /* UnkSlot1 stores the eye of the record at 0x30 minus the vector at 0x40 of the part at 0xF8 of
-     * the mode's camera unit (member names below inferred from UnkSlot1 and UnkSlot2). */
+    /* As in AdjustLinerLocal (names inferred). */
     /* 0xB0 */ Vector3 m_startOffset;
-    /* UnkSlot1 stores the look point of the record at 0x30 minus its eye, normalised with
-     * Vector3::Normalize, and the length before normalisation in m_distance. */
     /* 0xBC */ Vector3 m_direction;
     /* 0xC8 */ float m_distance;
 };
