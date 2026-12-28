@@ -371,7 +371,7 @@ EffectLensFlareRW3::EffectLensFlareRW3(System::UnkEffectElementData9 *definition
     EffectManagerRW3 *rwManager = dynamic_cast<EffectManagerRW3 *>(m_manager);
     if (rwManager != 0) {
         m_initial = rwManager->GetGlobalLensFlareParam();
-        if ((m_definitionFlags & 0x10000) != 0) {
+        if ((m_definitionFlags & System::EFFECT_DEF_ENABLE_PARAM) != 0) {
             m_target.m_enable = true;
         } else {
             m_target.m_enable = false;

@@ -45,7 +45,7 @@ EffectParticleRW3::EffectParticleRW3(System::UnkEffectElementData2 *definition,
     PTANKEXT(m_atomic)->publicData.vertexAlphaBlend = TRUE;
     switch (definition->blendMode) {
     case 0:
-        if ((m_definitionFlags & 4) != 0) {
+        if ((m_definitionFlags & System::EFFECT_DEF_ALPHA_BLEND) != 0) {
             PTANKEXT(m_atomic)->publicData.srcBlend = rwBLENDSRCALPHA;
             PTANKEXT(m_atomic)->publicData.dstBlend = rwBLENDINVSRCALPHA;
             PTANKEXT(m_atomic)->instFlags |= rpPTANKIFLAGBLENDSTATE;
@@ -56,7 +56,7 @@ EffectParticleRW3::EffectParticleRW3(System::UnkEffectElementData2 *definition,
         }
         break;
     case 1:
-        if ((m_definitionFlags & 4) != 0) {
+        if ((m_definitionFlags & System::EFFECT_DEF_ALPHA_BLEND) != 0) {
             PTANKEXT(m_atomic)->publicData.srcBlend = rwBLENDSRCALPHA;
             PTANKEXT(m_atomic)->publicData.dstBlend = rwBLENDONE;
             PTANKEXT(m_atomic)->instFlags |= rpPTANKIFLAGBLENDSTATE;
@@ -75,7 +75,7 @@ EffectParticleRW3::EffectParticleRW3(System::UnkEffectElementData2 *definition,
         /* Mode 3 sets no PTank blend state here (EffectParticleUSA sets m_renderGroup = 4). */
         break;
     }
-    if ((m_definitionFlags & 0x10) != 0 && definition->texture != 0) {
+    if ((m_definitionFlags & System::EFFECT_DEF_USE_TEXTURE) != 0 && definition->texture != 0) {
         EffectLaunchInfoRW3 *rwInfo = dynamic_cast<EffectLaunchInfoRW3 *>(info);
         if (rwInfo != 0 && rwInfo->m_dictionary != 0) {
             RwTexture *texture =
@@ -157,7 +157,7 @@ void EffectParticleRW3::Render() {
         RpPTankAtomicLock(m_atomic, &texCoords, rpPTANKDFLAGVTX2TEXCOORDS, rpPTANKLOCKWRITE);
 
         System::EffectParticleExecUnit *particle = m_head;
-        if ((m_definitionFlags & 0x800) != 0) {
+        if ((m_definitionFlags & System::EFFECT_DEF_LINK_TRANSFORM) != 0) {
             for (; particle != 0; particle = particle->m_next) {
                 Vector3 transformed;
                 transformed = m_transform * particle->m_position;
@@ -214,7 +214,7 @@ void EffectParticleRW3::Render() {
         if (field_0x144 == 0) {
             RwBool fog;
             RwRenderStateGet(rwRENDERSTATEFOGENABLE, &fog);
-            if ((m_definitionFlags & 2) != 0) {
+            if ((m_definitionFlags & System::EFFECT_DEF_DISABLE_FOG) != 0) {
                 RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
             } else {
                 RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)TRUE);
@@ -285,7 +285,7 @@ void EffectParticle3DRW3::Update(float deltaTime) {
                 transform.RotateY(particle->m_rotation.y);
                 transform.RotateX(particle->m_rotation.x);
                 transform.Scale(particle->m_scale);
-                if ((m_definitionFlags & 0x800) != 0) {
+                if ((m_definitionFlags & System::EFFECT_DEF_LINK_TRANSFORM) != 0) {
                     transform = m_transform * transform;
                 }
                 RwFrame *frame = static_cast<RwFrame *>(m_particles[i].clump->object.parent);
@@ -318,7 +318,7 @@ void EffectParticle3DRW3::Update(float deltaTime) {
                 transform.RotateY(particle->m_rotation.y);
                 transform.RotateX(particle->m_rotation.x);
                 transform.Scale(particle->m_scale);
-                if ((m_definitionFlags & 0x800) != 0) {
+                if ((m_definitionFlags & System::EFFECT_DEF_LINK_TRANSFORM) != 0) {
                     transform = m_transform * transform;
                 }
                 for (int corner = 0; corner < 4; corner++) {
@@ -391,7 +391,7 @@ void EffectParticle3DRW3::Render() {
         RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLNONE);
         RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERLINEAR);
         RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
-        if ((m_definitionFlags & 2) != 0) {
+        if ((m_definitionFlags & System::EFFECT_DEF_DISABLE_FOG) != 0) {
             RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
         } else {
             RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)TRUE);

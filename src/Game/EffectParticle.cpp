@@ -169,10 +169,10 @@ EffectParticle::EffectParticle(UnkEffectElementData *definition, EffectLaunchInf
     if (m_emitterData->shape != 0) {
         m_definitionFlags |= m_emitterData->shape->flags;
     }
-    if ((m_definitionFlags & 0x200) != 0) {
+    if ((m_definitionFlags & EFFECT_DEF_USE_GRAVITY) != 0) {
         m_gravity = m_particleData->gravity;
     }
-    if ((m_definitionFlags & 0x400) != 0) {
+    if ((m_definitionFlags & EFFECT_DEF_USE_FRICTION) != 0) {
         m_friction = m_particleData->friction;
     }
     m_particlePool = new EffectPool(sizeof(EffectParticleExecUnit), m_maxCount);
@@ -354,7 +354,7 @@ void EffectParticle::EmitParticles(float deltaTime) {
     }
     float angleRange;
     float translationSpeed = 0.0f;
-    if ((m_definitionFlags & 0x1000) != 0) {
+    if ((m_definitionFlags & EFFECT_DEF_INHERIT_VELOCITY) != 0) {
         translationSpeed = m_translationVelocity.Length();
     }
     for (int i = 0; i < quantity; ++i) {
@@ -410,7 +410,7 @@ void EffectParticle::EmitParticles(float deltaTime) {
                 static_cast<const UnkEffectParticleShape0 *>(shape);
             angleRange = data->angle;
             float angle;
-            if ((m_definitionFlags & 0x40) != 0 && quantity > 1) {
+            if ((m_definitionFlags & EFFECT_DEF_UNIFORM_ANGLE) != 0 && quantity > 1) {
                 if (angleRange > 360.0f - 0.0001f) {
                     angle = angleRange * (static_cast<float>(i) / quantity);
                 } else {
@@ -423,7 +423,7 @@ void EffectParticle::EmitParticles(float deltaTime) {
             float radius = 0.0f;
             float spread = 0.0f;
             if (data->radius > 0.0001f) {
-                if ((m_definitionFlags & 0x80) != 0) {
+                if ((m_definitionFlags & EFFECT_DEF_FIXED_RADIUS) != 0) {
                     radius = data->radius;
                 } else {
                     radius = data->radius * EffectSystem::GetInstance()->Random();
@@ -452,7 +452,7 @@ void EffectParticle::EmitParticles(float deltaTime) {
             float angle = range * EffectSystem::GetInstance()->Random() - data->angle;
             radius = 0.0f;
             if (data->radius > 0.0001f) {
-                if ((m_definitionFlags & 0x80) != 0) {
+                if ((m_definitionFlags & EFFECT_DEF_FIXED_RADIUS) != 0) {
                     radius = data->radius;
                 } else {
                     radius = data->radius * EffectSystem::GetInstance()->Random();
@@ -465,7 +465,7 @@ void EffectParticle::EmitParticles(float deltaTime) {
             float z = spreadSine * std::cos(angle);
             particle->m_position.Set(x * radius, spreadCosine * radius, z * radius);
             particle->m_velocity.Set(x * speed, spreadCosine * speed, z * speed);
-            if ((m_definitionFlags & 0x20) != 0) {
+            if ((m_definitionFlags & EFFECT_DEF_INVERT_VELOCITY) != 0) {
                 particle->m_velocity.x = -particle->m_velocity.x;
                 particle->m_velocity.y = -particle->m_velocity.y;
                 particle->m_velocity.z = -particle->m_velocity.z;
@@ -485,7 +485,7 @@ void EffectParticle::EmitParticles(float deltaTime) {
             break;
         }
         }
-        if ((m_definitionFlags & 0x800) == 0) {
+        if ((m_definitionFlags & EFFECT_DEF_LINK_TRANSFORM) == 0) {
             particle->m_position = m_transform * particle->m_position;
             particle->m_velocity = m_transform.TransformDirection(particle->m_velocity);
             if (translationSpeed > 0.0001f) {
@@ -501,7 +501,7 @@ void EffectParticle::EmitParticles(float deltaTime) {
 }
 
 void EffectParticle::UpdateParticles(float deltaTime) {
-    if ((m_definitionFlags & 0x100) == 0) {
+    if ((m_definitionFlags & EFFECT_DEF_INFINITE_LIFETIME) == 0) {
         float lifetime = m_particleData->lifetime;
         for (EffectParticleExecUnit *particle = m_head; particle != 0;
              particle = particle->m_next) {
@@ -601,7 +601,8 @@ void EffectParticle::Update(float deltaTime) {
         if ((m_flags & ELEMENT_UPDATED) != 0) {
             m_elapsed += deltaTime;
         }
-        if ((m_definitionFlags & 1) == 0 && m_elapsed > 0.0001f + m_emitterData->duration) {
+        if ((m_definitionFlags & EFFECT_DEF_INFINITE_DURATION) == 0 &&
+            m_elapsed > 0.0001f + m_emitterData->duration) {
             m_flags &= ~ELEMENT_ACTIVE;
             return;
         }
@@ -638,7 +639,7 @@ void EffectParticle::Update(float deltaTime) {
         }
         UpdateTransform(deltaTime);
         if ((m_flags & ELEMENT_STOP_REQUESTED) != 0) {
-            if ((m_definitionFlags & 0x40000) != 0 && m_commandHead != 0) {
+            if ((m_definitionFlags & EFFECT_DEF_FINISH_COMMANDS) != 0 && m_commandHead != 0) {
                 EmitParticles(deltaTime);
                 UpdateParticles(deltaTime);
             } else {

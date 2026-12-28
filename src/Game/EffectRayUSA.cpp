@@ -2,14 +2,15 @@
  * class name. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
 #include "Game/EffectRayUSA.h"
+#include "Game/EffectCommandExec.h"
 #include "Game/UnkEffectFileData.h"
 
 namespace SonicteamUSA {
 namespace System {
 namespace Effect {
 
-/* Sets m_renderGroup from the definition's blendMode (0: 0, 1 or 2 by m_definitionFlags bits 2
- * and 3; 1 and 2: 3; 3: 4; other values leave the base's value). */
+/* Sets m_renderGroup from the definition's blendMode (0: 0, 1 or 2 by EFFECT_DEF_ALPHA_BLEND and
+ * EFFECT_DEF_PUNCH_THROUGH; 1 and 2: 3; 3: 4; other values leave the base's value). */
 EffectRayUSA::EffectRayUSA(::Effect::System::UnkEffectElementData6 *definition,
                            ::Effect::System::EffectLaunchInfo *info,
                            ::Effect::System::EffectManager *manager)
@@ -21,8 +22,8 @@ EffectRayUSA::EffectRayUSA(::Effect::System::UnkEffectElementData6 *definition,
     }
     switch (definition->blendMode) {
     case 0:
-        if ((m_definitionFlags & 4) != 0) {
-            if ((m_definitionFlags & 8) != 0) {
+        if ((m_definitionFlags & ::Effect::System::EFFECT_DEF_ALPHA_BLEND) != 0) {
+            if ((m_definitionFlags & ::Effect::System::EFFECT_DEF_PUNCH_THROUGH) != 0) {
                 m_renderGroup = 1;
             } else {
                 m_renderGroup = 2;
@@ -43,15 +44,16 @@ EffectRayUSA::EffectRayUSA(::Effect::System::UnkEffectElementData6 *definition,
     }
 }
 
-/* After the base update, a pending m_commandFlags bit 1 switches m_renderGroup to 5 (saving the
- * old value) when bit 2 is set, or restores the saved value when bit 2 is clear, then clears
- * bit 1. */
+/* After the base update, when COMMAND_GLARE_CHANGED is set in m_commandFlags, saves the current
+ * group and switches m_renderGroup to 5 when COMMAND_GLARE_ENABLED is set (skipping the save if
+ * already in group 5), or restores m_savedRenderGroup when leaving group 5, then clears
+ * COMMAND_GLARE_CHANGED. */
 void EffectRayUSA::Update(float dt) {
     ::Effect::RW3::EffectRayRW3::Update(dt);
     if ((m_flags & ::Effect::System::ELEMENT_ACTIVE) != 0 &&
         (m_flags & ::Effect::System::ELEMENT_PAUSED) == 0) {
-        if ((m_commandFlags & 2) != 0) {
-            if ((m_commandFlags & 4) != 0) {
+        if ((m_commandFlags & ::Effect::System::COMMAND_GLARE_CHANGED) != 0) {
+            if ((m_commandFlags & ::Effect::System::COMMAND_GLARE_ENABLED) != 0) {
                 if (m_renderGroup != 5) {
                     m_savedRenderGroup = m_renderGroup;
                     m_renderGroup = 5;
@@ -59,7 +61,7 @@ void EffectRayUSA::Update(float dt) {
             } else if (m_renderGroup == 5) {
                 m_renderGroup = m_savedRenderGroup;
             }
-            m_commandFlags &= ~2U;
+            m_commandFlags &= ~static_cast<unsigned int>(::Effect::System::COMMAND_GLARE_CHANGED);
         }
     }
 }

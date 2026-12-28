@@ -17,11 +17,11 @@ namespace System {
 namespace Effect {
 
 /* Sets m_renderGroup from the definition's blendMode like EffectRayUSA, then, with
- * m_definitionFlags bit 4 set and a texture name in the definition, looks the texture up in the
+ * EFFECT_DEF_USE_TEXTURE set and a texture name in the definition, looks the texture up in the
  * dictionary that the launch information's resource file holds under the definition's dictionary
  * name and ".txd", and sets it on the particle tank's first material. Requires a non-null
- * definition when m_flags bit 0 is set after base construction, and a dictionary name of at most
- * 31 characters. */
+ * definition when ELEMENT_ACTIVE is set in m_flags after base construction, and a dictionary name
+ * of at most 31 characters. */
 EffectParticleUSA::EffectParticleUSA(::Effect::System::UnkEffectElementData2 *definition,
                                      ::Effect::System::EffectLaunchInfo *info,
                                      ::Effect::System::EffectManager *manager)
@@ -33,8 +33,8 @@ EffectParticleUSA::EffectParticleUSA(::Effect::System::UnkEffectElementData2 *de
     }
     switch (definition->blendMode) {
     case 0:
-        if ((m_definitionFlags & 4) != 0) {
-            if ((m_definitionFlags & 8) != 0) {
+        if ((m_definitionFlags & ::Effect::System::EFFECT_DEF_ALPHA_BLEND) != 0) {
+            if ((m_definitionFlags & ::Effect::System::EFFECT_DEF_PUNCH_THROUGH) != 0) {
                 m_renderGroup = 1;
             } else {
                 m_renderGroup = 2;
@@ -53,7 +53,8 @@ EffectParticleUSA::EffectParticleUSA(::Effect::System::UnkEffectElementData2 *de
         m_renderGroup = 3;
         break;
     }
-    if ((m_definitionFlags & 0x10) != 0 && definition->texture != 0) {
+    if ((m_definitionFlags & ::Effect::System::EFFECT_DEF_USE_TEXTURE) != 0 &&
+        definition->texture != 0) {
         EffectLaunchInfoUSA *infoUSA = dynamic_cast<EffectLaunchInfoUSA *>(info);
         if (infoUSA != 0 && infoUSA->m_resource != 0) {
             char fileName[0x24];
@@ -75,15 +76,16 @@ EffectParticleUSA::EffectParticleUSA(::Effect::System::UnkEffectElementData2 *de
 
 EffectParticleUSA::~EffectParticleUSA() {}
 
-/* After the base update, a pending m_commandFlags bit 1 switches m_renderGroup to 5 (saving the
- * old value) when bit 2 is set, or restores the saved value when bit 2 is clear, then clears
- * bit 1. */
+/* After the base update, when COMMAND_GLARE_CHANGED is set in m_commandFlags, saves the current
+ * group and switches m_renderGroup to 5 when COMMAND_GLARE_ENABLED is set (skipping the save if
+ * already in group 5), or restores m_savedRenderGroup when leaving group 5, then clears
+ * COMMAND_GLARE_CHANGED. */
 void EffectParticleUSA::Update(float dt) {
     ::Effect::RW3::EffectParticleRW3::Update(dt);
     if ((m_flags & ::Effect::System::ELEMENT_ACTIVE) != 0 &&
         (m_flags & ::Effect::System::ELEMENT_PAUSED) == 0) {
-        if ((m_commandFlags & 2) != 0) {
-            if ((m_commandFlags & 4) != 0) {
+        if ((m_commandFlags & ::Effect::System::COMMAND_GLARE_CHANGED) != 0) {
+            if ((m_commandFlags & ::Effect::System::COMMAND_GLARE_ENABLED) != 0) {
                 if (m_renderGroup != 5) {
                     m_savedRenderGroup = m_renderGroup;
                     m_renderGroup = 5;
@@ -91,16 +93,17 @@ void EffectParticleUSA::Update(float dt) {
             } else if (m_renderGroup == 5) {
                 m_renderGroup = m_savedRenderGroup;
             }
-            m_commandFlags &= ~2U;
+            m_commandFlags &= ~static_cast<unsigned int>(::Effect::System::COMMAND_GLARE_CHANGED);
         }
     }
 }
 
-/* Sets m_renderGroup like EffectParticleUSA. With m_definitionFlags bit 4 set it takes m_texture
- * from the resource file's texture dictionary as EffectParticleUSA does, and with bit 15 set it
- * takes m_clump from the resource file under the definition's model name and ".dff". Then
- * allocates one material parameter record and one "applied" flag per particle; neither allocation
- * is checked before Update uses them, except that the flags are cleared only when allocated. */
+/* Sets m_renderGroup like EffectParticleUSA. With EFFECT_DEF_USE_TEXTURE set it takes m_texture
+ * from the resource file's texture dictionary as EffectParticleUSA does, and with
+ * EFFECT_DEF_USE_MODEL set it takes m_clump from the resource file under the definition's model
+ * name and ".dff". Then allocates one material parameter record and one "applied" flag per
+ * particle; neither allocation is checked before Update uses them, except that the flags are
+ * cleared only when allocated. */
 EffectParticle3DUSA::EffectParticle3DUSA(::Effect::System::UnkEffectElementData5 *definition,
                                          ::Effect::System::EffectLaunchInfo *info,
                                          ::Effect::System::EffectManager *manager)
@@ -113,8 +116,8 @@ EffectParticle3DUSA::EffectParticle3DUSA(::Effect::System::UnkEffectElementData5
     }
     switch (definition->blendMode) {
     case 0:
-        if ((m_definitionFlags & 4) != 0) {
-            if ((m_definitionFlags & 8) != 0) {
+        if ((m_definitionFlags & ::Effect::System::EFFECT_DEF_ALPHA_BLEND) != 0) {
+            if ((m_definitionFlags & ::Effect::System::EFFECT_DEF_PUNCH_THROUGH) != 0) {
                 m_renderGroup = 1;
             } else {
                 m_renderGroup = 2;
@@ -133,7 +136,8 @@ EffectParticle3DUSA::EffectParticle3DUSA(::Effect::System::UnkEffectElementData5
         m_renderGroup = 3;
         break;
     }
-    if ((m_definitionFlags & 0x10) != 0 && definition->texture != 0) {
+    if ((m_definitionFlags & ::Effect::System::EFFECT_DEF_USE_TEXTURE) != 0 &&
+        definition->texture != 0) {
         EffectLaunchInfoUSA *infoUSA = dynamic_cast<EffectLaunchInfoUSA *>(info);
         if (infoUSA != 0 && infoUSA->m_resource != 0) {
             char fileName[0x24];
@@ -147,7 +151,8 @@ EffectParticle3DUSA::EffectParticle3DUSA(::Effect::System::UnkEffectElementData5
             }
         }
     }
-    if ((m_definitionFlags & 0x8000) != 0 && definition->modelName != 0) {
+    if ((m_definitionFlags & ::Effect::System::EFFECT_DEF_USE_MODEL) != 0 &&
+        definition->modelName != 0) {
         EffectLaunchInfoUSA *infoUSA = dynamic_cast<EffectLaunchInfoUSA *>(info);
         if (infoUSA != 0 && infoUSA->m_resource != 0) {
             char fileName[0x24];
@@ -178,8 +183,9 @@ EffectParticle3DUSA::~EffectParticle3DUSA() {
 /* After the base update: with a model (m_clump), copies each live particle's colour into its
  * material parameter record (channel bytes scaled to 0..1, lightNum = 4) and, the first time for
  * that particle, applies the record to the particle's clump with SetClumpMaterialParam. Without a
- * model, handles m_commandFlags bits 1 and 2 like EffectParticleUSA::Update (saved value in
- * m_savedRenderGroup). Walks at most m_maxCount particles of the exec-unit list. */
+ * model, handles COMMAND_GLARE_CHANGED and COMMAND_GLARE_ENABLED in m_commandFlags like
+ * EffectParticleUSA::Update (saved value in m_savedRenderGroup). Walks at most m_maxCount
+ * particles of the exec-unit list. */
 void EffectParticle3DUSA::Update(float deltaTime) {
     ::Effect::RW3::EffectParticle3DRW3::Update(deltaTime);
     if ((m_flags & ::Effect::System::ELEMENT_ACTIVE) != 0 &&
@@ -212,8 +218,8 @@ void EffectParticle3DUSA::Update(float deltaTime) {
                 }
                 unit = unit->m_next;
             }
-        } else if ((m_commandFlags & 2) != 0) {
-            if ((m_commandFlags & 4) != 0) {
+        } else if ((m_commandFlags & ::Effect::System::COMMAND_GLARE_CHANGED) != 0) {
+            if ((m_commandFlags & ::Effect::System::COMMAND_GLARE_ENABLED) != 0) {
                 if (m_renderGroup != 5) {
                     m_savedRenderGroup = m_renderGroup;
                     m_renderGroup = 5;
@@ -221,7 +227,7 @@ void EffectParticle3DUSA::Update(float deltaTime) {
             } else if (m_renderGroup == 5) {
                 m_renderGroup = m_savedRenderGroup;
             }
-            m_commandFlags &= ~2U;
+            m_commandFlags &= ~static_cast<unsigned int>(::Effect::System::COMMAND_GLARE_CHANGED);
         }
     }
 }

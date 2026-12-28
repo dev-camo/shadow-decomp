@@ -4,6 +4,7 @@
 #include "Game/EffectGlobalParamUSA.h"
 #include "Game/EffectManagerUSA.h"
 #include "Game/EffectGlobalParamData.h"
+#include "Game/UnkEffectFileData.h"
 
 namespace SonicteamUSA {
 namespace System {
@@ -28,7 +29,7 @@ EffectGlobalParamUSA::EffectGlobalParamUSA(::Effect::System::UnkEffectElementDat
             m_initial4 = usaManager->fn_800288D8();
             const ::Effect::System::EffectVolumeShadowParamData *data =
                 static_cast<const ::Effect::System::EffectVolumeShadowParamData *>(m_paramData);
-            if ((m_definitionFlags & 0x10000) != 0) {
+            if ((m_definitionFlags & ::Effect::System::EFFECT_DEF_ENABLE_PARAM) != 0) {
                 m_target4.field_0x0 = 1;
             } else {
                 m_target4.field_0x0 = 0;

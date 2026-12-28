@@ -43,7 +43,8 @@ void EffectLocusRW3::Update(float deltaTime) {
     if ((m_flags & System::ELEMENT_PAUSED) != 0) {
         return;
     }
-    if (m_unitCount != 0 && m_previousUnit != 0 && (m_definitionFlags & 0x4000) == 0) {
+    if (m_unitCount != 0 && m_previousUnit != 0 &&
+        (m_definitionFlags & System::EFFECT_DEF_BILLBOARD) == 0) {
         BuildVertices();
     }
 }
@@ -51,7 +52,7 @@ void EffectLocusRW3::Update(float deltaTime) {
 void EffectLocusRW3::Render() {
     if ((m_flags & System::ELEMENT_ACTIVE) && !(m_flags & System::ELEMENT_HIDDEN) &&
         m_unitCount != 0 && m_previousUnit) {
-        if (m_definitionFlags & 0x4000) {
+        if (m_definitionFlags & System::EFFECT_DEF_BILLBOARD) {
             BuildVertices();
         }
 
@@ -66,7 +67,7 @@ void EffectLocusRW3::Render() {
         RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLNONE);
         RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
-        if (m_definitionFlags & 2) {
+        if (m_definitionFlags & System::EFFECT_DEF_DISABLE_FOG) {
             RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
         } else {
             RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)TRUE);
@@ -103,7 +104,7 @@ void EffectLocusRW3::BuildVertices() {
     const System::UnkEffectElementData7 *definition =
         static_cast<const System::UnkEffectElementData7 *>(m_definition);
     Vector3 cameraPosition;
-    if ((m_definitionFlags & 0x4000) != 0) {
+    if ((m_definitionFlags & System::EFFECT_DEF_BILLBOARD) != 0) {
         EffectSystemRW3 *system =
             dynamic_cast<EffectSystemRW3 *>(System::EffectSystem::GetInstance());
         RwCamera *camera = system->GetCamera();
@@ -137,7 +138,7 @@ void EffectLocusRW3::BuildVertices() {
     int previousIndex;
     bool updatePositions;
     while (unit != 0) {
-        if ((m_definitionFlags & 0x100000) != 0) {
+        if ((m_definitionFlags & System::EFFECT_DEF_GRADIENT_COLOR) != 0) {
             float inverse;
             float ratio = static_cast<float>(row) / m_unitCount;
             inverse = 1.0f - ratio;
@@ -151,17 +152,18 @@ void EffectLocusRW3::BuildVertices() {
         color.blue *= baseColor.blue;
         color.alpha *= baseColor.alpha;
         Matrix34 matrix;
-        if ((m_definitionFlags & 0x800) == 0 && (m_definitionFlags & 0x4000) == 0 &&
+        if ((m_definitionFlags & System::EFFECT_DEF_LINK_TRANSFORM) == 0 &&
+            (m_definitionFlags & System::EFFECT_DEF_BILLBOARD) == 0 &&
             row + m_removedCount <= (m_unitCount - 1) - m_addedCount) {
             updatePositions = false;
         } else {
             updatePositions = true;
-            if ((m_definitionFlags & 0x800) != 0) {
+            if ((m_definitionFlags & System::EFFECT_DEF_LINK_TRANSFORM) != 0) {
                 matrix = m_transform * unit->m_transform;
             } else {
                 matrix = unit->m_transform;
             }
-            if ((m_definitionFlags & 0x4000) != 0) {
+            if ((m_definitionFlags & System::EFFECT_DEF_BILLBOARD) != 0) {
                 Vector3 direction;
                 Vector3 reference(1.0f, 0.0f, 0.0f);
                 direction = matrix.Inverse() * cameraPosition;
@@ -228,7 +230,7 @@ void EffectLocusRW3::BuildVertices() {
                     reinterpret_cast<const unsigned char *>(command) +
                     sizeof(System::EffectLocusPointData));
             } else {
-                if ((m_definitionFlags & 0x2000) != 0) {
+                if ((m_definitionFlags & System::EFFECT_DEF_CLOSE_LOOP) != 0) {
                     if (m_capacity <= m_pointCount) {
                         int nextPoint = pointIndex + 1;
                         m_vertices[(nextPoint + row * m_pointCount) * 2] =

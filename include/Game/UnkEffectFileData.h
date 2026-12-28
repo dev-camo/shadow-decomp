@@ -6,6 +6,64 @@
 namespace Effect {
 namespace System {
 
+/* Definition flags ORed into EffectElement subclasses' m_definitionFlags from the serialized
+ * element, emitter, particle, render, and shape flag words (names inferred from the code). All
+ * values fit in signed int because EffectLocus keeps m_definitionFlags signed. */
+enum DefinitionFlag {
+    /* Skips the duration check (m_elapsed > duration + 0.0001f) (Arranger, Object, Particle, Ray,
+     * Locus, Shimmer). */
+    EFFECT_DEF_INFINITE_DURATION = 0x1,
+    /* Disables RenderWare fog (rwRENDERSTATEFOGENABLE = FALSE) during Render (ParticleRW3,
+     * Particle3DRW3, RayRW3, LocusRW3). */
+    EFFECT_DEF_DISABLE_FOG = 0x2,
+    /* Uses source-alpha blending in RW3 (rwBLENDSRCALPHA) and selects punch/trans render groups in
+     * USA for blendMode 0 (ParticleRW3, ParticleUSA, Particle3DUSA, RayUSA). */
+    EFFECT_DEF_ALPHA_BLEND = 0x4,
+    /* With EFFECT_DEF_ALPHA_BLEND and blendMode 0, selects the punch-through render group (1) over
+     * the translucent group (2) (ParticleUSA, Particle3DUSA, RayUSA). */
+    EFFECT_DEF_PUNCH_THROUGH = 0x8,
+    /* Looks up and binds definition->texture (ParticleRW3, ParticleUSA, Particle3DUSA). */
+    EFFECT_DEF_USE_TEXTURE = 0x10,
+    /* Negates initial velocity in sphere emitter shape 1 (Particle, Ray). */
+    EFFECT_DEF_INVERT_VELOCITY = 0x20,
+    /* Spaces spawn angles evenly across angleRange in cylinder/cone shape 0 when quantity > 1
+     * (Particle, Ray). */
+    EFFECT_DEF_UNIFORM_ANGLE = 0x40,
+    /* Uses the full data->radius when it exceeds 0.0001f instead of random [0, radius] in shapes 0
+     * and 1 (Particle, Ray). */
+    EFFECT_DEF_FIXED_RADIUS = 0x80,
+    /* Skips per-unit lifetime expiration (Particle, Ray, Locus); on stop request EffectLocus
+     * drains units from m_head at m_interval. */
+    EFFECT_DEF_INFINITE_LIFETIME = 0x100,
+    /* Initializes m_gravity from m_particleData->gravity (Particle). */
+    EFFECT_DEF_USE_GRAVITY = 0x200,
+    /* Initializes m_friction from definition friction (Particle, Ray). */
+    EFFECT_DEF_USE_FRICTION = 0x400,
+    /* Keeps launched children or spawned units linked to m_transform instead of baking it at spawn
+     * (Arranger, Particle, ParticleRW3, Particle3DRW3, Ray, RayRW3, Locus, LocusRW3). */
+    EFFECT_DEF_LINK_TRANSFORM = 0x800,
+    /* Adds emitter m_translationVelocity scaled by the absolute cosine of the angle between it and
+     * the initial velocity when not EFFECT_DEF_LINK_TRANSFORM (Particle). */
+    EFFECT_DEF_INHERIT_VELOCITY = 0x1000,
+    /* Closes EffectLocus cross-section loop by duplicating the first point at the end (Locus,
+     * LocusRW3). */
+    EFFECT_DEF_CLOSE_LOOP = 0x2000,
+    /* Defers EffectLocusRW3::BuildVertices to Render() and rotates cross-sections to face the
+     * camera (LocusRW3). */
+    EFFECT_DEF_BILLBOARD = 0x4000,
+    /* Loads definition->modelName + ".dff" into m_clump (Particle3DUSA). */
+    EFFECT_DEF_USE_MODEL = 0x8000,
+    /* Enables the target global parameter or lens flare (GlobalParamRW3, GlobalParamUSA,
+     * LensFlareRW3). */
+    EFFECT_DEF_ENABLE_PARAM = 0x10000,
+    /* Allows the effect to continue processing commands after a stop request while the command
+     * list is nonempty (Arranger, Object, Particle, Ray, Locus, Shimmer). */
+    EFFECT_DEF_FINISH_COMMANDS = 0x40000,
+    /* Linearly interpolates EffectLocusRW3 row color from lastColor to topColor along the trail
+     * (LocusRW3). */
+    EFFECT_DEF_GRADIENT_COLOR = 0x100000
+};
+
 /* Accessed record prefix; the remaining serialized layout is not yet known. Member names are
  * inferred from RelocateEffectFile and the element constructors. */
 struct UnkEffectElementData {

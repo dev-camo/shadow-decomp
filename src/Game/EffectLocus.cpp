@@ -77,7 +77,7 @@ EffectLocus::EffectLocus(UnkEffectElementData7 *definition, EffectLaunchInfo *in
             point = 0;
         }
     }
-    if ((m_definitionFlags & 0x2000) != 0) {
+    if ((m_definitionFlags & EFFECT_DEF_CLOSE_LOOP) != 0) {
         ++m_pointCount;
     }
     if (m_pointCount < 2) {
@@ -242,7 +242,7 @@ void EffectLocus::EmitUnits(float deltaTime) {
     Quat previousRotation;
     Quat currentRotation;
     Vector3 scale;
-    if ((m_definitionFlags & 0x800) != 0) {
+    if ((m_definitionFlags & EFFECT_DEF_LINK_TRANSFORM) != 0) {
         current = g_identityMatrix;
     } else {
         current = m_transform;
@@ -339,7 +339,7 @@ void EffectLocus::EmitUnits(float deltaTime) {
 inline void EffectLocus::ExpireUnits(float deltaTime) {
     const UnkEffectElementData7 *definition =
         static_cast<const UnkEffectElementData7 *>(m_definition);
-    if ((m_definitionFlags & 0x100) != 0) {
+    if ((m_definitionFlags & EFFECT_DEF_INFINITE_LIFETIME) != 0) {
         return;
     }
     float lifetime = 0.0001f + definition->lifetime;
@@ -412,7 +412,8 @@ void EffectLocus::Update(float deltaTime) {
     if ((m_flags & ELEMENT_UPDATED) != 0) {
         m_elapsed += deltaTime;
     }
-    if ((m_definitionFlags & 1) == 0 && m_elapsed > definition->duration + 0.0001f) {
+    if ((m_definitionFlags & EFFECT_DEF_INFINITE_DURATION) == 0 &&
+        m_elapsed > definition->duration + 0.0001f) {
         m_flags &= ~ELEMENT_ACTIVE;
         return;
     }
@@ -427,11 +428,12 @@ void EffectLocus::Update(float deltaTime) {
     }
     UpdateTransform(deltaTime);
     if ((m_flags & ELEMENT_STOP_REQUESTED) != 0) {
-        if ((m_definitionFlags & 0x40000) != 0 && m_commandHead != 0) {
+        if ((m_definitionFlags & EFFECT_DEF_FINISH_COMMANDS) != 0 && m_commandHead != 0) {
             EmitUnits(deltaTime);
             ExpireUnits(deltaTime);
         } else {
-            if ((m_definitionFlags & 0x100) != 0 && m_previousUnit != 0 && m_head != 0) {
+            if ((m_definitionFlags & EFFECT_DEF_INFINITE_LIFETIME) != 0 && m_previousUnit != 0 &&
+                m_head != 0) {
                 m_accumulatedTime += deltaTime;
                 EffectSystem::GetInstance()->SetPool(m_nodePool);
                 while (m_accumulatedTime > m_interval && m_head != 0) {

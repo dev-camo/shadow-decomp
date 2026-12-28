@@ -139,7 +139,8 @@ void EffectArranger::ParseCommands() {
             stride = COMMAND_CALLBACK_STRIDE;
             break;
         case COMMAND_LAUNCH:
-            if ((m_flags & ELEMENT_STOP_REQUESTED) == 0 || (m_definitionFlags & 0x40000) != 0) {
+            if ((m_flags & ELEMENT_STOP_REQUESTED) == 0 ||
+                (m_definitionFlags & EFFECT_DEF_FINISH_COMMANDS) != 0) {
                 EffectSystem::GetInstance()->SetPool(m_launchPool);
                 command =
                     new EffCmdLaunchExec(m_command, &m_commandFlags, m_manager, m_launchInfo, this);
@@ -148,7 +149,8 @@ void EffectArranger::ParseCommands() {
             stride = sizeof(EffectLaunchData);
             break;
         case COMMAND_TIMED_LAUNCH:
-            if ((m_flags & ELEMENT_STOP_REQUESTED) == 0 || (m_definitionFlags & 0x40000) != 0) {
+            if ((m_flags & ELEMENT_STOP_REQUESTED) == 0 ||
+                (m_definitionFlags & EFFECT_DEF_FINISH_COMMANDS) != 0) {
                 EffectSystem::GetInstance()->SetPool(m_launchPool);
                 command =
                     new EffCmdLaunchExec(m_command, &m_commandFlags, m_manager, m_launchInfo, this);
@@ -225,7 +227,8 @@ void EffectArranger::Update(float deltaTime) {
     if ((m_flags & ELEMENT_UPDATED) != 0) {
         m_elapsed += deltaTime;
     }
-    if ((m_definitionFlags & 1) == 0 && m_elapsed > 0.0001f + definition->duration) {
+    if ((m_definitionFlags & EFFECT_DEF_INFINITE_DURATION) == 0 &&
+        m_elapsed > 0.0001f + definition->duration) {
         m_flags &= ~ELEMENT_ACTIVE;
         return;
     }
@@ -297,7 +300,8 @@ void EffectArranger::Update(float deltaTime) {
     }
     if ((m_flags & ELEMENT_STOP_REQUESTED) != 0) {
         bool hasLaunchCommand = HasLaunchCommand(m_commandHead);
-        if (!hasLaunchCommand && ((m_definitionFlags & 0x40000) == 0 || m_commandHead == 0)) {
+        if (!hasLaunchCommand &&
+            ((m_definitionFlags & EFFECT_DEF_FINISH_COMMANDS) == 0 || m_commandHead == 0)) {
             m_flags &= ~ELEMENT_ACTIVE;
         }
     }
