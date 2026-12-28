@@ -99,7 +99,8 @@ class HeavyDog0410CtrlUnit_Mine : public HeavyDog0410CtrlUnit, public AttackCall
     virtual void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     /* Clones of resources 8 and 9 of resource key RESOURCE_BOSS, and their frames (names inferred).
-     * An entry of m_clumps is only set when its resource exists; nothing else initialises it. */
+     * In matching builds the constructor writes m_clumps[i] only when its resource exists and
+     * m_frames[i] only when the clone is non-null; portable builds zero both arrays first. */
     /* 0x14 */ RpClump *m_clumps[2];
     /* 0x1C */ RwFrame *m_frames[2];
     /* Current mine state (State; see Update). */
