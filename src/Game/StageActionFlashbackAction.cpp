@@ -12,6 +12,8 @@
 #include "Game/MessageManager.h"
 #include "Game/AudioManager.h"
 
+namespace ScreenMode = SonicteamUSA::System::Camera::ScreenMode;
+
 namespace StageAction {
 
 FlashbackAction::FlashbackAction() : m_state(0) {
@@ -19,7 +21,7 @@ FlashbackAction::FlashbackAction() : m_state(0) {
     g_gameState.currentStage.SetStopped(true);
 
     g_gameState.frameTime.play.scale = 0.0f;
-    g_gameState.splitScreen.screenMode = 0;
+    g_gameState.splitScreen.screenMode = ScreenMode::Single;
     TPauseManager *pause = TPauseManager::Instance();
     if (pause != 0) {
         pause->Disable();

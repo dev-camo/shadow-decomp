@@ -15,6 +15,8 @@
 
 using SonicteamUSA::System::Fade::FadeManager;
 
+namespace ScreenMode = SonicteamUSA::System::Camera::ScreenMode;
+
 namespace StageAction {
 
 EndAction::EndAction() : m_flag(0), m_timer(10) {
@@ -29,7 +31,7 @@ EndAction::EndAction() : m_flag(0), m_timer(10) {
 
 EndAction::~EndAction() {
     AudioManager::Instance()->ReleaseMute();
-    g_gameState.splitScreen.screenMode = 0;
+    g_gameState.splitScreen.screenMode = ScreenMode::Single;
     GetStageManager()->RequestFinalize();
 }
 

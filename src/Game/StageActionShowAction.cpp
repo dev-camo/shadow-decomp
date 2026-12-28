@@ -21,12 +21,14 @@ using Chao::CSD::CScene;
 using Chao::CSD::RCPtr;
 using SonicteamUSA::System::Fade::FadeManager;
 
+namespace ScreenMode = SonicteamUSA::System::Camera::ScreenMode;
+
 namespace StageAction {
 
 ShowAction::ShowAction() : m_state(0) {
     g_gameState.currentStage.SetStopped(true);
     AudioManager::Instance()->SetPause(AudioManager::PAUSE_GAME);
-    g_gameState.splitScreen.screenMode = 0;
+    g_gameState.splitScreen.screenMode = ScreenMode::Single;
     g_gameState.sequence.canSkipEvent = false;
     m_layer = CreateRender(RenderLevelManager::Instance()->GetLevel(RenderLevel_SpriteFront));
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&ShowAction::OnDraw, this, _1));
@@ -148,7 +150,7 @@ void ShowAction::Update() {
         } else if (EventControl::Instance()->m_manager == 0) {
             FadeIn(TRUE, 0.0f);
             g_gameState.frameTime.play.scale = 1.0f;
-            g_gameState.splitScreen.screenMode = 1;
+            g_gameState.splitScreen.screenMode = ScreenMode::LeftRight;
             g_gameState.splitScreen.cameraUnitIndices[0] = 0;
             g_gameState.splitScreen.cameraUnitIndices[1] = 1;
             m_state = 3;

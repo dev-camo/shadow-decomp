@@ -14,7 +14,6 @@
 #include "Game/GameState.h"
 #include "Game/CameraManager.h"
 #include "Game/MissionManager.h"
-#include "Game/UnkScreen_80272E94.h"
 #include "Game/CameraScreenManager.h"
 #include "Game/MaterialParam.h"
 #include "Game/ClumpUtility.h"
@@ -134,8 +133,8 @@ void GiMissionTargetImpl::OnDraw(RednerDrawArgs &args) {
         matrix->pos.y = m_position.y;
         matrix->pos.z = m_position.z;
 
-        CameraScreenManager *singleton = CameraScreenManager::Instance();
-        Vector3 projected(Transform3DTo2D(m_position, singleton->fn_800623A8()));
+        CameraScreenManager *screenManager = CameraScreenManager::Instance();
+        Vector3 projected(Transform3DTo2D(m_position, screenManager->GetCurrentUserID()));
         if (projected.z < m_nearDistance) {
             return;
         }
@@ -143,7 +142,8 @@ void GiMissionTargetImpl::OnDraw(RednerDrawArgs &args) {
             return;
         }
 
-        Vector3 cameraPosition(CameraManager::Instance()->GetEye(singleton->fn_800623A8()));
+        Vector3 cameraPosition(
+            CameraManager::Instance()->GetEye(screenManager->GetCurrentUserID()));
         RwV3d camera = ToRwV3d(cameraPosition);
         matrix->at.x = camera.x - matrix->pos.x;
         matrix->at.y = camera.y - matrix->pos.y;

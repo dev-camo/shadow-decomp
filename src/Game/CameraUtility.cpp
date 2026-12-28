@@ -7,7 +7,7 @@
 #include "Game/CameraUtility.h"
 #include "Game/CameraView.h"
 #include "Game/CameraManager.h"
-#include "Game/UnkScreen_80272E94.h"
+#include "Game/CameraScreen.h"
 #include "Game/CameraScreenManager.h"
 #include "Game/Geometry.h"
 #include <cmath>
@@ -18,21 +18,21 @@ namespace Camera {
 
 Vector3 Transform3DTo2D(const Vector3 &position, int userId) {
     CameraManager *manager = CameraManager::Instance();
-    CameraScreenManager *singleton = CameraScreenManager::Instance();
+    CameraScreenManager *screenManager = CameraScreenManager::Instance();
     const Matrix34 &matrix = manager->GetViewMatrix(userId);
     const ViewAngles &viewAngles = manager->GetViewAngles(userId);
-    int screen = fn_80271D8C(singleton, userId);
+    int screenType = screenManager->GetUserScreenType(userId);
 
-    Vector2 screenScale;
-    fn_80272DB0(&screenScale, screen);
+    Vector2 viewAngleScale;
+    GetViewAngleScale(&viewAngleScale, screenType);
 
     Vector3 projected = matrix * position;
 
     Vector2 normalized;
-    normalized.x = projected.x / -(projected.z * std::tan(0.5f * viewAngles.x)) / screenScale.x;
-    normalized.y = projected.y / (projected.z * std::tan(0.5f * viewAngles.y)) / screenScale.y;
+    normalized.x = projected.x / -(projected.z * std::tan(0.5f * viewAngles.x)) / viewAngleScale.x;
+    normalized.y = projected.y / (projected.z * std::tan(0.5f * viewAngles.y)) / viewAngleScale.y;
 
-    UnkPoint_80272EDC<int> point = GetScreenPoint(normalized, screen);
+    Point<int> point = GetScreenPoint(normalized, screenType);
     projected.x = point.x;
     projected.y = point.y;
     projected.z = -projected.z;
@@ -42,20 +42,20 @@ Vector3 Transform3DTo2D(const Vector3 &position, int userId) {
 Vector3 ProjectPosition(const CameraView &view, const Vector3 &position, int screenType) {
     Matrix34 matrix = view.GetViewMatrix();
 
-    Vector2 screenScale;
-    fn_80272DB0(&screenScale, screenType);
+    Vector2 viewAngleScale;
+    GetViewAngleScale(&viewAngleScale, screenType);
 
     Vector3 projected = matrix * position;
     projected.x =
-        projected.x / -(projected.z * std::tan(0.5f * view.m_viewAngles.x)) / screenScale.x;
+        projected.x / -(projected.z * std::tan(0.5f * view.m_viewAngles.x)) / viewAngleScale.x;
     projected.y =
-        projected.y / (projected.z * std::tan(0.5f * view.m_viewAngles.y)) / screenScale.y;
+        projected.y / (projected.z * std::tan(0.5f * view.m_viewAngles.y)) / viewAngleScale.y;
     return projected;
 }
 
-UnkPoint_80272EDC<int> GetScreenPoint(const Vector2 &position, int screenType) {
-    UnkRect_80272E94<int> *rect = GetScreenRectangle(screenType);
-    UnkPoint_80272EDC<int> point;
+Point<int> GetScreenPoint(const Vector2 &position, int screenType) {
+    Rect<int> *rect = GetScreenRectangle(screenType);
+    Point<int> point;
     point.x = rect->GetX() + (int)(0.5f * (1.0f + position.x) * rect->size.w);
     point.y = rect->GetY() + (int)(0.5f * (1.0f + position.y) * rect->size.h);
     return point;
@@ -65,17 +65,17 @@ ViewAngles HorizontalToViewAngles(float angle) {
     if (angle > DegreesToRadians(180.0f)) {
         angle = DegreesToRadians(179.0f);
     }
-    return ViewAngles(angle, 2.0f * std::atan(std::tan(0.5f * angle) / lbl_805EA980));
+    return ViewAngles(angle, 2.0f * std::atan(std::tan(0.5f * angle) / g_aspectRatio));
 }
 
 ViewAngles DiagonalToViewAngles(float angle) {
-    float diagonal = std::atan(1.0f / lbl_805EA980);
+    float diagonal = std::atan(1.0f / g_aspectRatio);
     if (angle > DegreesToRadians(180.0f)) {
         angle = DegreesToRadians(179.0f);
     }
     float tanHalfDiagonal = std::tan(0.5f * angle);
     float tanHalfX = tanHalfDiagonal * std::cos(diagonal);
-    float tanHalfY = tanHalfX / lbl_805EA980;
+    float tanHalfY = tanHalfX / g_aspectRatio;
     ViewAngles result;
     result.x = 2.0f * std::atan(tanHalfX);
     result.y = 2.0f * std::atan(tanHalfY);

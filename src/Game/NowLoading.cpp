@@ -89,7 +89,7 @@ void NowLoading::Update(float dt) {
         AudioManager::Instance()->ReleaseADX();
         m_flags |= FLAG_SUSPENDED;
     } else if (m_requests & REQUEST_SHOW) {
-        RwRaster *raster = CameraScreenManager::Instance()->field_0x10;
+        RwRaster *raster = CameraScreenManager::Instance()->m_displayFrameBuffer;
         m_requests &= ~REQUEST_SHOW;
         m_shownStageNumber = m_stageNumber;
         Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()

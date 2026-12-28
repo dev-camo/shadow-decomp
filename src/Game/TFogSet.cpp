@@ -42,9 +42,9 @@ void TFogSet::Update(float) {
 
     int fogCount = 0;
     int count = 0;
-    float nearPlane = CameraScreenManager::Instance()->field_0x0->nearPlane;
-    float farPlane = CameraScreenManager::Instance()->field_0x0->farPlane;
-    float fogPlane = CameraScreenManager::Instance()->field_0x0->fogPlane;
+    float nearPlane = CameraScreenManager::Instance()->m_camera->nearPlane;
+    float farPlane = CameraScreenManager::Instance()->m_camera->farPlane;
+    float fogPlane = CameraScreenManager::Instance()->m_camera->fogPlane;
     /* Matching workaround: MWCC passes the four bytes as a native word. Explicit packing
      * and unpacking avoid aliasing in portable builds. On their own these operations shorten
      * Update by 16 bytes. Revisit if one typed form reproduces both word accesses. */
@@ -121,7 +121,7 @@ void TFogSet::Update(float) {
         fogColor.green = 0.98f * color.green + 0.02f * green;
         fogColor.blue = 0.98f * color.blue + 0.02f * blue;
         fogColor.alpha = 0;
-        RwCameraSetFogDistance(CameraScreenManager::Instance()->field_0x0, fogPlane);
+        RwCameraSetFogDistance(CameraScreenManager::Instance()->m_camera, fogPlane);
         /* The render state takes the colour's four bytes as one word. The GameCube driver's fog
          * colour setter (rw/driver/gcn/dlrendst.c) reads that word as alpha, red, green and blue
          * from the top byte down, so these red, green, blue and alpha bytes reach it as alpha, red,

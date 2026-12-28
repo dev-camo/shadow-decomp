@@ -11,7 +11,7 @@
 #include "Game/Task.h"
 #include "Game/StageActionManager.h"
 #include "Game/ResourceManager.h"
-#include "Game/UnkScreen_80272E94.h"
+#include "Game/CameraScreen.h"
 #include "Game/CameraScreenManager.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
@@ -83,6 +83,8 @@ using ItemIcon::ManagerUnit;
 using SonicteamUSA::System::Camera::CameraScreenManager;
 using SonicteamUSA::System::Camera::Get2DDrawRectangle;
 
+namespace ScreenType = SonicteamUSA::System::Camera::ScreenType;
+
 /* The texture dictionary of the icons, loaded on first use. */
 static const char *s_dictionaryName = "STG_GDT.TXD";
 /* The texture names of the ten icon types. */
@@ -117,12 +119,12 @@ void Icon::Draw(RednerDrawArgs &) {
     if (StageActionManager::Instance()->m_actionId == StageAction::Pause) {
         return;
     }
-    int screen = fn_80271D8C(CameraScreenManager::Instance(), m_unit->m_player);
-    if (screen == -1) {
+    int screenType = CameraScreenManager::Instance()->GetUserScreenType(m_unit->m_player);
+    if (screenType == ScreenType::None) {
         return;
     }
 
-    UnkRect_80272E94<int> rect = *Get2DDrawRectangle(screen);
+    Rect<int> rect = *Get2DDrawRectangle(screenType);
     float x = 0.5f * rect.size.w + rect.GetX();
     float y = 372.0f + rect.GetY();
     /* The icons are 50 units apart; the row starts left of the centre. */

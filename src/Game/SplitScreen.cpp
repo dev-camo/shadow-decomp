@@ -3,8 +3,10 @@
  * between those of GameState and FrameTime. */
 #include "Game/SplitScreen.h"
 
+namespace ScreenMode = SonicteamUSA::System::Camera::ScreenMode;
+
 void SplitScreen::Init() {
-    screenMode = 0;
+    screenMode = ScreenMode::Single;
     cameraUnitIndices[0] = 0;
     cameraUnitIndices[1] = 0;
     mipmapK = g_defaultMipmapK;

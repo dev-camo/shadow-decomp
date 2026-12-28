@@ -134,7 +134,7 @@ void UnkVolumeShadowManager_80028AE8::Render() {
 
     RpWorld *world = CLIGHT::Instance()->m_world;
     if (world != 0) {
-        RpWorldAddCamera(world, Camera::CameraScreenManager::Instance()->field_0x0);
+        RpWorldAddCamera(world, Camera::CameraScreenManager::Instance()->m_camera);
         world->flags |= rpWORLDNORMALS | rpWORLDLIGHT;
         CLIGHT::Instance()->ChangeWorld(world);
     }
@@ -162,7 +162,7 @@ void UnkVolumeShadowManager_80028AE8::Render() {
     }
 
     if (world != 0) {
-        RpWorldRemoveCamera(world, Camera::CameraScreenManager::Instance()->field_0x0);
+        RpWorldRemoveCamera(world, Camera::CameraScreenManager::Instance()->m_camera);
     }
     m_manager->EndVolumeShadows(m_parameters.field_0x1, m_parameters.field_0x4,
                                 m_parameters.field_0x8);

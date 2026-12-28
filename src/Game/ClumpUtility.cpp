@@ -496,7 +496,8 @@ static RpMaterial *ApplyMaterialParam(RpMaterial *material, void *data) {
     color.green = (RwUInt8)(RwInt32)(color.green * factor.green + 0.5f);
     color.blue = (RwUInt8)(RwInt32)(color.blue * factor.blue + 0.5f);
     color.alpha =
-        (RwUInt8)(RwInt32)(color.alpha * factor.alpha[CameraScreenManager::fn_800623A8()] + 0.5f);
+        (RwUInt8)(RwInt32)(color.alpha * factor.alpha[CameraScreenManager::GetCurrentUserID()] +
+                           0.5f);
     material->color = color;
     return material;
 }

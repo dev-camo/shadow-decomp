@@ -29,6 +29,8 @@ using Chao::CSD::CTexList;
 using Chao::CSD::RCPtr;
 using SonicteamUSA::System::Fade::FadeManager;
 
+namespace ScreenMode = SonicteamUSA::System::Camera::ScreenMode;
+
 namespace StageAction {
 
 Result2PAction::Result2PAction() {
@@ -264,7 +266,7 @@ void Result2PAction::Update() {
                     ev->SetScenePaused(false);
                 }
                 FadeIn(TRUE, 0.0f);
-                g_gameState.splitScreen.screenMode = 0;
+                g_gameState.splitScreen.screenMode = ScreenMode::Single;
                 m_state = 8;
                 m_timer = 3.8f;
             }

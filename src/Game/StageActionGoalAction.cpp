@@ -36,6 +36,8 @@
 
 using SonicteamUSA::System::Fade::FadeManager;
 
+namespace ScreenMode = SonicteamUSA::System::Camera::ScreenMode;
+
 static inline bool IsEarlierTime(const UnkGameTime_801E45A4 &a, const UnkGameTime_801E45A4 &b) {
     if (a.m_minutes < b.m_minutes) {
         return true;
@@ -182,7 +184,7 @@ void GoalAction::Update() {
                 FadeIn(TRUE, 0.0f);
                 m_state = 3;
                 m_timer = 0xB4;
-                g_gameState.splitScreen.screenMode = 0;
+                g_gameState.splitScreen.screenMode = ScreenMode::Single;
             }
         }
         break;

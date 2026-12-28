@@ -10,7 +10,7 @@
  * behaviour from the bodies).
  *
  * The game C++ flags (-inline level=1) do not expand a function whose body calls another inline
- * function. So the tests of floats and both IsNearEqual are called, every file that uses one also
+ * function. So the tests of floats and every IsNearEqual are called, every file that uses one also
  * compiles a weak copy of it, and the link keeps the first copy. In PoleHolder, the 0.0001 literal
  * of that copy puts the file's .sdata2 literals in the original order (measured), and Geometry.cpp
  * has the literal of its copy in .rodata. The two tests of a vector's length are expanded
@@ -47,6 +47,9 @@ inline bool IsNearEqual(float a, float b) {
 
 /* Whether the squared distance between a and b is below 0.0001. */
 inline bool IsNearEqual(const Vector3 &a, const Vector3 &b) {
+    return IsNearZero(a - b);
+}
+inline bool IsNearEqual(const Vector2 &a, const Vector2 &b) {
     return IsNearZero(a - b);
 }
 

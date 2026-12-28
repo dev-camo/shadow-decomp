@@ -7,22 +7,21 @@
  * two ends with its singleton's static pointer, which the compiler emits after the rest of a
  * file's data. The node pool's .bss also starts 8-aligned after the table's (0x80573200). */
 #include "Game/UnkHandleTable_80045E58.h"
-#include "Game/UnkScreen_80272E94.h"
+#include "Game/Rect.h"
 
 /* A point and a size that only the static constructor touches in the game (placeholder names).
  * They would make the rectangle from (0, 340) to (640, 460). */
-static UnkPoint_80272EDC<int> lbl_805EE158 = UnkPoint_80272EDC<int>(0, 340);
-static UnkSize_80272EDC<int> lbl_805EE160 = UnkSize_80272EDC<int>(640, 120);
+static Point<int> lbl_805EE158 = Point<int>(0, 340);
+static Size<int> lbl_805EE160 = Size<int>(640, 120);
 
 /* Matching workaround: stand-in for a function the linker stripped from the game (inferred; its
- * body is not the original's). The copy of UnkRect_80272E94's constructor that the link keeps
- * (USA (GUPE8P) 0x80045EFC) comes right after UnkHandleSlot_80045ED8::Assign, before the static
- * constructor, where the compiler places it only after a function defined first in the file that
- * calls it; no function the game keeps here calls it, and the linker strips this one (nothing
- * calls it). The two statics above have no other user. Revisit when the stripped code is
- * known. */
+ * body is not the original's). The copy of Rect's constructor that the link keeps (USA (GUPE8P)
+ * 0x80045EFC) comes right after UnkHandleSlot_80045ED8::Assign, before the static constructor,
+ * where the compiler places it only after a function defined first in the file that calls it; no
+ * function the game keeps here calls it, and the linker strips this one (nothing calls it). The two
+ * statics above have no other user. Revisit when the stripped code is known. */
 static void UnkHandleTable_StrippedRect(void) {
-    UnkRect_80272E94<int> rect(lbl_805EE158, lbl_805EE160);
+    Rect<int> rect(lbl_805EE158, lbl_805EE160);
 }
 
 void UnkHandleSlot_80045ED8::Assign(HandleUser *user) {

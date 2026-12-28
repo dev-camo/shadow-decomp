@@ -65,9 +65,9 @@ class CameraManagerUnit {
     /* 0x08 */ CameraView m_view;
     /* The results of m_view's GetViewMatrix and GetMatrix. The first leads from the world to a
      * camera space that looks along -z, with x to the right. The second holds the camera's axes and
-     * position in the world, with z in the viewing direction and x to the left, as fn_80271BA8
-     * passes it to the RenderWare camera. They are not each other's inverse: x and z have opposite
-     * signs. */
+     * position in the world, with z in the viewing direction and x to the left, as
+     * CameraScreenManager::SetView passes it to the RenderWare camera. They are not each other's
+     * inverse: x and z have opposite signs. */
     /* 0x3C */ Matrix34 m_viewMatrix;
     /* 0x6C */ Matrix34 m_matrix;
     /* The view that the players' controls refer to (see CameraManager::GetDirection). Update sets

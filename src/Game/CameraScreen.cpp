@@ -5,99 +5,84 @@
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
 #include "Game/CameraScreen.h"
-#include "Game/UnkScreen_80272E94.h"
 #include "Game/CameraScreenManager.h"
 #include "Game/Geometry.h"
 #include "rw/rwcore.h"
-#include <dolphin/types.h>
 #include "layout_check.h"
-
-using namespace SonicteamUSA::System::Camera;
-
-struct UnkScreenInfo_80584104 {
-    UnkScreenInfo_80584104(int playerIdx, int splitMode, const UnkRect_80272E94<int> &r1,
-                           const UnkRect_80272E94<int> &r2, const Vector2 &sc)
-        : field_0x0(playerIdx), field_0x4(splitMode), rect1(r1), rect2(r2), scale(sc) {}
-    ~UnkScreenInfo_80584104() {}
-
-    /* 0x00 */ int field_0x0;
-    /* 0x04 */ int field_0x4;
-    /* 0x08 */ UnkRect_80272E94<int> rect1;
-    /* 0x18 */ UnkRect_80272E94<int> rect2;
-    /* 0x28 */ Vector2 scale;
-};
-CHECK_SIZEOF(UnkScreenInfo_80584104, 0x30);
-
-static const int s_mode0[2] = {0, -1};
-static const int s_mode1[2] = {1, 2};
-static const int s_mode2[2] = {3, 4};
-static const int *s_screenTable[4] = {s_mode0, s_mode1, s_mode2, 0};
-
-static UnkSize_80272EDC<int> s_screenSize1 = g_screenSize_805F0160;
-static UnkSize_80272EDC<int> s_screenSize2 = g_screenSize_805F0160;
-static Vector2 s_aspectScale(1.0f, 1.0714285f);
-
-static UnkScreenInfo_80584104 s_screens[5] = {
-    UnkScreenInfo_80584104(
-        0, 0,
-        UnkRect_80272E94<int>(UnkPoint_80272EDC<int>(0, 0),
-                              UnkSize_80272EDC<int>(s_screenSize1.w, s_screenSize1.h)),
-        UnkRect_80272E94<int>(UnkPoint_80272EDC<int>(0, 0),
-                              UnkSize_80272EDC<int>(s_screenSize2.w, s_screenSize2.h)),
-        Vector2(1.0f, 1.0f)),
-    UnkScreenInfo_80584104(
-        0, 1,
-        UnkRect_80272E94<int>(UnkPoint_80272EDC<int>(0, 0),
-                              UnkSize_80272EDC<int>(s_screenSize1.w / 2, s_screenSize1.h)),
-        UnkRect_80272E94<int>(UnkPoint_80272EDC<int>(0, 0),
-                              UnkSize_80272EDC<int>(s_screenSize2.w / 2, s_screenSize2.h)),
-        Vector2(0.5f, 1.0f)),
-    UnkScreenInfo_80584104(
-        1, 1,
-        UnkRect_80272E94<int>(UnkPoint_80272EDC<int>(s_screenSize1.w / 2, 0),
-                              UnkSize_80272EDC<int>(s_screenSize1.w / 2, s_screenSize1.h)),
-        UnkRect_80272E94<int>(UnkPoint_80272EDC<int>(s_screenSize2.w / 2, 0),
-                              UnkSize_80272EDC<int>(s_screenSize2.w / 2, s_screenSize2.h)),
-        Vector2(0.5f, 1.0f)),
-    UnkScreenInfo_80584104(
-        0, 2,
-        UnkRect_80272E94<int>(UnkPoint_80272EDC<int>(0, 0),
-                              UnkSize_80272EDC<int>(s_screenSize1.w, s_screenSize1.h / 2)),
-        UnkRect_80272E94<int>(UnkPoint_80272EDC<int>(0, 0),
-                              UnkSize_80272EDC<int>(s_screenSize2.w, s_screenSize2.h / 2)),
-        Vector2(1.0f, 0.5f)),
-    UnkScreenInfo_80584104(
-        1, 2,
-        UnkRect_80272E94<int>(UnkPoint_80272EDC<int>(0, s_screenSize1.h / 2),
-                              UnkSize_80272EDC<int>(s_screenSize1.w, s_screenSize1.h / 2)),
-        UnkRect_80272E94<int>(UnkPoint_80272EDC<int>(0, s_screenSize2.h / 2),
-                              UnkSize_80272EDC<int>(s_screenSize2.w, s_screenSize2.h / 2)),
-        Vector2(1.0f, 0.5f)),
-};
 
 namespace SonicteamUSA {
 namespace System {
 namespace Camera {
 
-int GetScreenType(int mode, int userId) {
-    return s_screenTable[mode][userId];
+/* What the table says about a screen (names inferred). */
+struct ScreenInfo {
+    ScreenInfo(int userId_, int screenMode_, const Rect<int> &screenRect_,
+               const Rect<int> &draw2DRect_, const Vector2 &viewAngleScale_)
+        : userId(userId_), screenMode(screenMode_), screenRect(screenRect_),
+          draw2DRect(draw2DRect_), viewAngleScale(viewAngleScale_) {}
+    ~ScreenInfo() {}
+
+    /* 0x00 */ int userId;
+    /* Nothing reads the mode. */
+    /* 0x04 */ int screenMode;
+    /* 0x08 */ Rect<int> screenRect;
+    /* 0x18 */ Rect<int> draw2DRect;
+    /* 0x28 */ Vector2 viewAngleScale;
+};
+CHECK_SIZEOF(ScreenInfo, 0x30);
+
+/* The screens of the two users in each screen mode. */
+static const int s_singleScreens[2] = {ScreenType::Full, ScreenType::None};
+static const int s_leftRightScreens[2] = {ScreenType::Left, ScreenType::Right};
+static const int s_upperLowerScreens[2] = {ScreenType::Upper, ScreenType::Lower};
+static const int *s_userScreens[4] = {s_singleScreens, s_leftRightScreens, s_upperLowerScreens, 0};
+
+static Size<int> s_screenSize = g_screenSize;
+static Size<int> s_draw2DSize = g_screenSize;
+/* 1.0714285 is 480/448. */
+static Vector2 s_viewAngleScale(1.0f, 1.0714285f);
+
+/* By ScreenType. */
+static ScreenInfo s_screens[5] = {
+    ScreenInfo(0, ScreenMode::Single,
+               Rect<int>(Point<int>(0, 0), Size<int>(s_screenSize.w, s_screenSize.h)),
+               Rect<int>(Point<int>(0, 0), Size<int>(s_draw2DSize.w, s_draw2DSize.h)),
+               Vector2(1.0f, 1.0f)),
+    ScreenInfo(0, ScreenMode::LeftRight,
+               Rect<int>(Point<int>(0, 0), Size<int>(s_screenSize.w / 2, s_screenSize.h)),
+               Rect<int>(Point<int>(0, 0), Size<int>(s_draw2DSize.w / 2, s_draw2DSize.h)),
+               Vector2(0.5f, 1.0f)),
+    ScreenInfo(
+        1, ScreenMode::LeftRight,
+        Rect<int>(Point<int>(s_screenSize.w / 2, 0), Size<int>(s_screenSize.w / 2, s_screenSize.h)),
+        Rect<int>(Point<int>(s_draw2DSize.w / 2, 0), Size<int>(s_draw2DSize.w / 2, s_draw2DSize.h)),
+        Vector2(0.5f, 1.0f)),
+    ScreenInfo(0, ScreenMode::UpperLower,
+               Rect<int>(Point<int>(0, 0), Size<int>(s_screenSize.w, s_screenSize.h / 2)),
+               Rect<int>(Point<int>(0, 0), Size<int>(s_draw2DSize.w, s_draw2DSize.h / 2)),
+               Vector2(1.0f, 0.5f)),
+    ScreenInfo(
+        1, ScreenMode::UpperLower,
+        Rect<int>(Point<int>(0, s_screenSize.h / 2), Size<int>(s_screenSize.w, s_screenSize.h / 2)),
+        Rect<int>(Point<int>(0, s_draw2DSize.h / 2), Size<int>(s_draw2DSize.w, s_draw2DSize.h / 2)),
+        Vector2(1.0f, 0.5f)),
+};
+
+int GetScreenType(int screenMode, int userId) {
+    return s_userScreens[screenMode][userId];
 }
 
 int GetScreenUserID(int screenType) {
-    return s_screens[screenType].field_0x0;
+    return s_screens[screenType].userId;
 }
 
-UnkRect_80272E94<int> *GetScreenRectangle(int screenType) {
-    return &s_screens[screenType].rect1;
+Rect<int> *GetScreenRectangle(int screenType) {
+    return &s_screens[screenType].screenRect;
 }
 
-UnkRect_80272E94<int> *Get2DDrawRectangle(int screenType) {
-    return &s_screens[screenType].rect2;
+Rect<int> *Get2DDrawRectangle(int screenType) {
+    return &s_screens[screenType].draw2DRect;
 }
-
-} // namespace Camera
-} // namespace System
-} // namespace SonicteamUSA
 
 /* Stores the rectangle in RenderWare's type. Matching workaround: an inferred inline function (name
  * and signature inferred). CameraScreen's constructor copies the table's whole rectangle before it
@@ -106,43 +91,45 @@ UnkRect_80272E94<int> *Get2DDrawRectangle(int screenType) {
  * GetScreenRectangle, which this compiler expands except in the arguments of an inline function
  * whose call is a statement of its own. Written in the constructor itself, or with the parameter by
  * reference, the statements do not match. Revisit if the original function is found. */
-static inline void ToRwRect(RwRect *out, UnkRect_80272E94<int> rect) {
+static inline void ToRwRect(RwRect *out, Rect<int> rect) {
     out->x = rect.pos.x;
     out->y = rect.pos.y;
     out->w = rect.size.w;
     out->h = rect.size.h;
 }
 
-void fn_80272DB0(Vector2 *out, int screen) {
-    if (screen != -1) {
-        *out = s_screens[screen].scale;
-        out->x *= s_aspectScale.x;
-        out->y *= s_aspectScale.y;
-        if (screen != 0) {
-            *out = *out * 1.25f;
+void GetViewAngleScale(Vector2 *scale, int screenType) {
+    if (screenType != ScreenType::None) {
+        *scale = s_screens[screenType].viewAngleScale;
+        scale->x *= s_viewAngleScale.x;
+        scale->y *= s_viewAngleScale.y;
+        if (screenType != ScreenType::Full) {
+            *scale = *scale * 1.25f;
         }
     } else {
-        *out = Vector2(1.0f, 1.0f);
+        *scale = Vector2(1.0f, 1.0f);
     }
 }
 
-CameraScreen::CameraScreen(int screen) : m_screen(screen), m_frameBuffer(0), m_zBuffer(0) {
-    if (m_screen != 0) {
+CameraScreen::CameraScreen(int screenType)
+    : m_screenType(screenType), m_frameBuffer(0), m_zBuffer(0) {
+    if (m_screenType != ScreenType::Full) {
         m_frameBuffer = RwRasterCreate(0, 0, 0, rwRASTERTYPECAMERA);
         m_zBuffer = RwRasterCreate(0, 0, 0, rwRASTERTYPEZBUFFER);
-        RwRect rwRect;
-        ToRwRect(&rwRect, *GetScreenRectangle(m_screen));
-        RwRasterSubRaster(m_frameBuffer, CameraScreenManager::Instance()->field_0x8, &rwRect);
-        RwRasterSubRaster(m_zBuffer, CameraScreenManager::Instance()->field_0xC, &rwRect);
+        RwRect rect;
+        ToRwRect(&rect, *GetScreenRectangle(m_screenType));
+        RwRasterSubRaster(m_frameBuffer, CameraScreenManager::Instance()->m_parentFrameBuffer,
+                          &rect);
+        RwRasterSubRaster(m_zBuffer, CameraScreenManager::Instance()->m_zBuffer, &rect);
     } else {
-        m_frameBuffer = CameraScreenManager::Instance()->field_0x4;
-        m_zBuffer = CameraScreenManager::Instance()->field_0xC;
+        m_frameBuffer = CameraScreenManager::Instance()->m_frameBuffer;
+        m_zBuffer = CameraScreenManager::Instance()->m_zBuffer;
     }
 }
 
 CameraScreen::~CameraScreen() {
     if (m_frameBuffer != 0) {
-        if (m_screen != 0) {
+        if (m_screenType != ScreenType::Full) {
             RwRasterDestroy(m_frameBuffer);
             RwRasterDestroy(m_zBuffer);
         }
@@ -152,7 +139,11 @@ CameraScreen::~CameraScreen() {
 }
 
 void CameraScreen::Apply() {
-    CameraScreenManager *mgr = CameraScreenManager::Instance();
-    mgr->field_0x0->frameBuffer = m_frameBuffer;
-    mgr->field_0x0->zBuffer = m_zBuffer;
+    CameraScreenManager *screenManager = CameraScreenManager::Instance();
+    screenManager->m_camera->frameBuffer = m_frameBuffer;
+    screenManager->m_camera->zBuffer = m_zBuffer;
 }
+
+} // namespace Camera
+} // namespace System
+} // namespace SonicteamUSA

@@ -17,62 +17,32 @@
 #include "Game/NearZero.h"
 #include "Game/ToRwMatrix.h"
 #include "Game/CameraManager.h"
-#include "Game/UnkScreen_80272E94.h"
 #include "rw/rwcore.h"
 
-using SonicteamUSA::System::Camera::CameraManager;
-using SonicteamUSA::System::Camera::CameraScreenManager;
-using SonicteamUSA::System::Camera::CameraView;
-using SonicteamUSA::System::Camera::g_defaultViewAngles;
-using SonicteamUSA::System::Camera::GetScreenType;
-using SonicteamUSA::System::Camera::GetScreenUserID;
-using SonicteamUSA::System::Camera::GetViewWindow;
-using SonicteamUSA::System::Camera::ViewAngles;
+namespace SonicteamUSA {
+namespace System {
+namespace Camera {
 
-/* Screen sizes and the camera's view window (placeholder names; the static constructor at USA
- * (GUPE8P) 0x80272BB4 sets them). */
-UnkSize_80272EDC<int> lbl_805F0150(640, 480);
-Vector2 lbl_805F0158(0.5f * lbl_805EA980, 0.5f);
-UnkSize_80272EDC<int> g_screenSize_805F0160(lbl_805F0150);
-UnkSize_80272EDC<int> lbl_805F0168(lbl_805F0150);
+/* The size that the other two sizes start with (name inferred). */
+Size<int> g_defaultScreenSize(640, 480);
+/* The view window of a new camera and of the 2D view (name inferred). */
+Vector2 g_defaultViewWindow(0.5f * g_aspectRatio, 0.5f);
+Size<int> g_screenSize(g_defaultScreenSize);
+/* The size of the display (name inferred). Only the North American Xbox release uses it, for
+ * m_displayFrameBuffer (0x2C005 and 0x2C011). */
+Size<int> g_displaySize(g_defaultScreenSize);
 
-/* The user ID and the type of the current screen, which fn_80271D28 sets (placeholder names). */
-int lbl_805F0170;
-int lbl_805F0174;
+int g_currentUserID;
+int g_currentScreenType;
 
-float lbl_805EA980 = 1.3195877f;
-
-inline void CameraScreenManager::ReleaseCamera() {
-    if (field_0x0 != NULL) {
-        RwFrame *frame = RwCameraGetFrame(field_0x0);
-        if (frame != NULL) {
-            _rwObjectHasFrameSetFrame(field_0x0, NULL);
-            RwFrameDestroy(frame);
-        }
-        field_0x0->frameBuffer = NULL;
-        field_0x0->zBuffer = NULL;
-        if (field_0x10 != NULL) {
-            RwRasterDestroy(field_0x10);
-            field_0x10 = NULL;
-        }
-        if (field_0xC != NULL) {
-            RwRasterDestroy(field_0xC);
-            field_0xC = NULL;
-        }
-        if (field_0x4 != NULL) {
-            field_0x4 = field_0x8 = NULL;
-        }
-        RwCameraDestroy(field_0x0);
-        field_0x0 = NULL;
-    }
-}
+float g_aspectRatio = 1.3195877f;
 
 CameraScreenManager::CameraScreenManager()
-    : field_0x0(NULL), field_0x4(NULL), field_0x8(NULL), field_0xC(NULL), field_0x10(NULL),
-      field_0x20(1) {
-    field_0x24.x = g_defaultViewAngles.x;
-    field_0x24.y = g_defaultViewAngles.y;
-    fn_802717C0();
+    : m_camera(NULL), m_frameBuffer(NULL), m_parentFrameBuffer(NULL), m_zBuffer(NULL),
+      m_displayFrameBuffer(NULL), m_screenMode(ScreenMode::LeftRight) {
+    m_viewAngles.x = g_defaultViewAngles.x;
+    m_viewAngles.y = g_defaultViewAngles.y;
+    CreateCamera();
 }
 
 CameraScreenManager::~CameraScreenManager() {
@@ -80,141 +50,160 @@ CameraScreenManager::~CameraScreenManager() {
     m_screens.clear();
 }
 
-void CameraScreenManager::fn_80271DB0() {
+void CameraScreenManager::CreateScreens() {
     m_screens.clear();
     for (int i = 0; i < 5; i++) {
-        m_screens.push_back(boost::shared_ptr<SonicteamUSA::System::Camera::CameraScreen>(
-            new SonicteamUSA::System::Camera::CameraScreen(i)));
+        m_screens.push_back(boost::shared_ptr<CameraScreen>(new CameraScreen(i)));
     }
 }
 
-int fn_80271D8C(const CameraScreenManager *singleton, int index) {
-    return GetScreenType(singleton->field_0x20, index);
+int CameraScreenManager::GetUserScreenType(int userId) const {
+    return GetScreenType(m_screenMode, userId);
 }
 
-void fn_80271D84(CameraScreenManager *singleton, s32 value) {
-    singleton->field_0x20 = value;
+void CameraScreenManager::SetScreenMode(int screenMode) {
+    m_screenMode = screenMode;
 }
 
-void fn_80271D28(CameraScreenManager *singleton, s32 index) {
-    if (index != -1 && index != lbl_805F0174) {
-        singleton->m_screens.at(index)->Apply();
-        lbl_805F0174 = index;
-        lbl_805F0170 = GetScreenUserID(index);
+void CameraScreenManager::SetCurrentScreen(int screenType) {
+    if (screenType != ScreenType::None && screenType != g_currentScreenType) {
+        m_screens.at(screenType)->Apply();
+        g_currentScreenType = screenType;
+        g_currentUserID = GetScreenUserID(screenType);
     }
 }
 
-void fn_80271BA8(CameraScreenManager *singleton, s32 mode) {
+void CameraScreenManager::SetView(int unitIndex) {
     CameraManager *manager = CameraManager::Instance();
-    const Matrix34 &matrix = manager->GetMatrix(mode);
+    const Matrix34 &matrix = manager->GetMatrix(unitIndex);
     RwMatrix transform;
     ToRwMatrix(&transform, matrix);
     RwMatrixUpdate(&transform);
 
-    RwFrame *frame = RwCameraGetFrame(singleton->field_0x0);
+    RwFrame *frame = RwCameraGetFrame(m_camera);
     RwFrameSetIdentity(frame);
     RwFrameTransform(frame, &transform, rwCOMBINEPOSTCONCAT);
 
-    const CameraView &view = manager->GetView(mode);
+    const CameraView &view = manager->GetView(unitIndex);
     Vector2 scale;
-    fn_80272DB0(&scale, GetScreenType(singleton->field_0x20, mode));
+    GetViewAngleScale(&scale, GetScreenType(m_screenMode, unitIndex));
     ViewAngles angles = view.GetViewAngles();
     angles.x = angles.x * scale.x;
     angles.y = angles.y * scale.y;
-    if (!IsNearEqual(singleton->field_0x24.x, angles.x) ||
-        !IsNearEqual(singleton->field_0x24.y, angles.y)) {
-        Vector2 tangents;
-        GetViewWindow(&tangents, angles);
+    if (!IsNearEqual(m_viewAngles.x, angles.x) || !IsNearEqual(m_viewAngles.y, angles.y)) {
+        Vector2 viewWindow;
+        GetViewWindow(&viewWindow, angles);
         /* Vector2 and RwV2d are both two floats. */
-        RwCameraSetViewWindow(singleton->field_0x0, (const RwV2d *)&tangents);
-        singleton->field_0x24.x = angles.x;
-        singleton->field_0x24.y = angles.y;
+        RwCameraSetViewWindow(m_camera, (const RwV2d *)&viewWindow);
+        m_viewAngles.x = angles.x;
+        m_viewAngles.y = angles.y;
     }
 }
 
-/* Returns whether a and b are less than 0.01 apart (squared distance below 0.0001; behaviour from
- * its body). */
-static bool fn_80271B58(const Vector2 &a, const Vector2 &b) {
-    return IsNearZero(a - b);
-}
+void CameraScreenManager::Set2D() {
+    SetCurrentScreen(ScreenType::Full);
 
-void CameraScreenManager::fn_80271A68() {
-    fn_80271D28(this, 0);
-
-    RwFrame *frame = RwCameraGetFrame(field_0x0);
+    RwFrame *frame = RwCameraGetFrame(m_camera);
     const RwMatrix *ltm = RwFrameGetLTM(frame);
-    field_0x38.values[0][0] = ltm->right.x;
-    field_0x38.values[0][1] = ltm->up.x;
-    field_0x38.values[0][2] = ltm->at.x;
-    field_0x38.values[0][3] = ltm->pos.x;
-    field_0x38.values[1][0] = ltm->right.y;
-    field_0x38.values[1][1] = ltm->up.y;
-    field_0x38.values[1][2] = ltm->at.y;
-    field_0x38.values[1][3] = ltm->pos.y;
-    field_0x38.values[2][0] = ltm->right.z;
-    field_0x38.values[2][1] = ltm->up.z;
-    field_0x38.values[2][2] = ltm->at.z;
-    field_0x38.values[2][3] = ltm->pos.z;
+    m_savedMatrix.values[0][0] = ltm->right.x;
+    m_savedMatrix.values[0][1] = ltm->up.x;
+    m_savedMatrix.values[0][2] = ltm->at.x;
+    m_savedMatrix.values[0][3] = ltm->pos.x;
+    m_savedMatrix.values[1][0] = ltm->right.y;
+    m_savedMatrix.values[1][1] = ltm->up.y;
+    m_savedMatrix.values[1][2] = ltm->at.y;
+    m_savedMatrix.values[1][3] = ltm->pos.y;
+    m_savedMatrix.values[2][0] = ltm->right.z;
+    m_savedMatrix.values[2][1] = ltm->up.z;
+    m_savedMatrix.values[2][2] = ltm->at.z;
+    m_savedMatrix.values[2][3] = ltm->pos.z;
     RwFrameSetIdentity(frame);
 
-    RwCamera *camera = field_0x0;
-    field_0x30.x = camera->viewWindow.x;
-    field_0x30.y = camera->viewWindow.y;
-    if (!fn_80271B58(lbl_805F0158, field_0x30)) {
+    RwCamera *camera = m_camera;
+    m_savedViewWindow.x = camera->viewWindow.x;
+    m_savedViewWindow.y = camera->viewWindow.y;
+    if (!IsNearEqual(g_defaultViewWindow, m_savedViewWindow)) {
         RwV2d viewWindow;
-        viewWindow.x = lbl_805F0158.x;
-        viewWindow.y = lbl_805F0158.y;
-        RwCameraSetViewWindow(field_0x0, &viewWindow);
+        viewWindow.x = g_defaultViewWindow.x;
+        viewWindow.y = g_defaultViewWindow.y;
+        RwCameraSetViewWindow(m_camera, &viewWindow);
     }
 }
 
-void CameraScreenManager::fn_8027195C() {
+void CameraScreenManager::Reset2D() {
     RwMatrix transform;
-    ToRwMatrix(&transform, field_0x38);
+    ToRwMatrix(&transform, m_savedMatrix);
     RwMatrixUpdate(&transform);
 
-    RwFrame *frame = RwCameraGetFrame(field_0x0);
+    RwFrame *frame = RwCameraGetFrame(m_camera);
     RwFrameSetIdentity(frame);
     RwFrameTransform(frame, &transform, rwCOMBINEPOSTCONCAT);
 
-    RwCamera *camera = field_0x0;
-    if (!IsNearEqual(field_0x30.x, camera->viewWindow.x) ||
-        !IsNearEqual(field_0x30.y, camera->viewWindow.y)) {
+    RwCamera *camera = m_camera;
+    if (!IsNearEqual(m_savedViewWindow.x, camera->viewWindow.x) ||
+        !IsNearEqual(m_savedViewWindow.y, camera->viewWindow.y)) {
         RwV2d viewWindow;
-        viewWindow.x = field_0x30.x;
-        viewWindow.y = field_0x30.y;
-        RwCameraSetViewWindow(field_0x0, &viewWindow);
+        viewWindow.x = m_savedViewWindow.x;
+        viewWindow.y = m_savedViewWindow.y;
+        RwCameraSetViewWindow(m_camera, &viewWindow);
     }
 }
 
-void CameraScreenManager::fn_802717C0() {
-    if (field_0x0 != NULL) {
+void CameraScreenManager::CreateCamera() {
+    if (m_camera != NULL) {
         return;
     }
-    field_0x0 = RwCameraCreate();
-    if (field_0x0 == NULL) {
+    m_camera = RwCameraCreate();
+    if (m_camera == NULL) {
         return;
     }
 
-    _rwObjectHasFrameSetFrame(field_0x0, RwFrameCreate());
-    field_0x10 =
-        RwRasterCreate(g_screenSize_805F0160.w, g_screenSize_805F0160.h, 0, rwRASTERTYPECAMERA);
-    field_0xC =
-        RwRasterCreate(g_screenSize_805F0160.w, g_screenSize_805F0160.h, 0, rwRASTERTYPEZBUFFER);
-    field_0x4 = field_0x8 = field_0x10;
-    field_0x0->frameBuffer = field_0x4;
-    field_0x0->zBuffer = field_0xC;
+    _rwObjectHasFrameSetFrame(m_camera, RwFrameCreate());
+    m_displayFrameBuffer = RwRasterCreate(g_screenSize.w, g_screenSize.h, 0, rwRASTERTYPECAMERA);
+    m_zBuffer = RwRasterCreate(g_screenSize.w, g_screenSize.h, 0, rwRASTERTYPEZBUFFER);
+    m_frameBuffer = m_parentFrameBuffer = m_displayFrameBuffer;
+    m_camera->frameBuffer = m_frameBuffer;
+    m_camera->zBuffer = m_zBuffer;
 
-    RwFrame *frame = RwCameraGetFrame(field_0x0);
-    if (frame != NULL && field_0x0->frameBuffer != NULL && field_0x0->zBuffer != NULL) {
+    RwFrame *frame = RwCameraGetFrame(m_camera);
+    if (frame != NULL && m_camera->frameBuffer != NULL && m_camera->zBuffer != NULL) {
         RwV2d viewWindow;
-        viewWindow.x = lbl_805F0158.x;
-        viewWindow.y = lbl_805F0158.y;
-        RwCameraSetViewWindow(field_0x0, &viewWindow);
-        RwCameraSetFarClipPlane(field_0x0, 30000.0f);
-        RwCameraSetNearClipPlane(field_0x0, 1.0f);
+        viewWindow.x = g_defaultViewWindow.x;
+        viewWindow.y = g_defaultViewWindow.y;
+        RwCameraSetViewWindow(m_camera, &viewWindow);
+        RwCameraSetFarClipPlane(m_camera, 30000.0f);
+        RwCameraSetNearClipPlane(m_camera, 1.0f);
         return;
     }
 
     ReleaseCamera();
 }
+
+void CameraScreenManager::ReleaseCamera() {
+    if (m_camera != NULL) {
+        RwFrame *frame = RwCameraGetFrame(m_camera);
+        if (frame != NULL) {
+            _rwObjectHasFrameSetFrame(m_camera, NULL);
+            RwFrameDestroy(frame);
+        }
+        m_camera->frameBuffer = NULL;
+        m_camera->zBuffer = NULL;
+        if (m_displayFrameBuffer != NULL) {
+            RwRasterDestroy(m_displayFrameBuffer);
+            m_displayFrameBuffer = NULL;
+        }
+        if (m_zBuffer != NULL) {
+            RwRasterDestroy(m_zBuffer);
+            m_zBuffer = NULL;
+        }
+        if (m_frameBuffer != NULL) {
+            m_frameBuffer = m_parentFrameBuffer = NULL;
+        }
+        RwCameraDestroy(m_camera);
+        m_camera = NULL;
+    }
+}
+
+} // namespace Camera
+} // namespace System
+} // namespace SonicteamUSA

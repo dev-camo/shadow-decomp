@@ -262,7 +262,7 @@ void TMovieManager::UploadFrame(MwsfdFrmObj *frame) {
         float v = (float)frame->height / textureHeight;
         RwV2d texCoords[4] = {{0.0f, 0.0f}, {u, 0.0f}, {0.0f, v}, {u, v}};
         RwRaster *screen =
-            CameraScreenManager::Instance()->field_0x10; /* must be set (unchecked) */
+            CameraScreenManager::Instance()->m_displayFrameBuffer; /* must be set (unchecked) */
         float screenWidth = screen->width;
         float screenHeight = screen->height;
         RwV2d positions[4] = {

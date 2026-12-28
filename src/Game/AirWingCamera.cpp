@@ -9,6 +9,7 @@
 
 #include "Game/CameraModeUser.h"
 #include "Game/CameraUtility.h"
+#include "Game/ScreenMode.h"
 #include "Game/ExternalCameraRequest.h"
 #include "Game/CameraManager.h"
 #include "Game/UnkPathFollower_801B42E0.h"
@@ -23,6 +24,7 @@ using SonicteamUSA::System::Camera::CameraAdjustParam;
 using SonicteamUSA::System::Camera::CreateCameraModeUser;
 using SonicteamUSA::System::Camera::ProjectPosition;
 using SonicteamUSA::System::Camera::ReleaseCameraModeUser;
+namespace ScreenType = SonicteamUSA::System::Camera::ScreenType;
 
 namespace Vehicle {
 
@@ -92,7 +94,8 @@ void AirWingCameraImpl::UpdateCamera() {
     m_camera->SetEye(camPos);
     m_camera->SetAngles(camRot);
 
-    Vector3 screenPos = ProjectPosition(m_camera.get()->m_view, *m_targetPosition, 0);
+    Vector3 screenPos =
+        ProjectPosition(m_camera.get()->m_view, *m_targetPosition, ScreenType::Full);
 
     Vector3 relPos;
     relPos = *m_targetPosition - pathPos;
