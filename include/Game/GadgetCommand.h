@@ -82,10 +82,14 @@ CHECK_SIZEOF(MoveEndCommand, 0x18);
  * stores the interval). */
 class AttackStartCommand : public GadgetCommand {
   public:
+    /* Attack kinds sent by the E_B_COLI gadget (names from EggBalloonColi's s_typeLabels:
+     * "RightGun Attack", "LeftGun Attack", "BombAttack", "FanAttack"). */
+    enum Kind { KIND_RIGHT_GUN = 0, KIND_LEFT_GUN = 1, KIND_BOMB = 2, KIND_FAN = 3 };
+
     AttackStartCommand(int kind, float time, float interval, int priority)
         : GadgetCommand(0x303, priority), m_kind(kind), m_time(time), m_interval(interval) {}
 
-    /* 0x14 */ int m_kind;
+    /* 0x14 */ int m_kind; /* Kind values */
     /* 0x18 */ float m_time;
     /* 0x1C */ float m_interval;
 };

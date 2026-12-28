@@ -126,22 +126,26 @@ static void OnCollision(CommandCollision::Args &args) {
 
                 case TYPE_RIGHT_GUN_ATTACK:
                     charInfo->ReceiveCommand(new GadgetCommand::AttackStartCommand(
-                        0, params->field_0x10, params->field_0x14, 4));
+                        GadgetCommand::AttackStartCommand::KIND_RIGHT_GUN, params->field_0x10,
+                        params->field_0x14, 4));
                     break;
 
                 case TYPE_LEFT_GUN_ATTACK:
                     charInfo->ReceiveCommand(new GadgetCommand::AttackStartCommand(
-                        1, params->field_0x10, params->field_0x14, 4));
+                        GadgetCommand::AttackStartCommand::KIND_LEFT_GUN, params->field_0x10,
+                        params->field_0x14, 4));
                     break;
 
                 case TYPE_BOMB_ATTACK:
                     charInfo->ReceiveCommand(new GadgetCommand::AttackStartCommand(
-                        2, params->field_0x10, params->field_0x14, 4));
+                        GadgetCommand::AttackStartCommand::KIND_BOMB, params->field_0x10,
+                        params->field_0x14, 4));
                     break;
 
                 case TYPE_FAN_ATTACK:
                     charInfo->ReceiveCommand(new GadgetCommand::AttackStartCommand(
-                        3, params->field_0x10, params->field_0x14, 4));
+                        GadgetCommand::AttackStartCommand::KIND_FAN, params->field_0x10,
+                        params->field_0x14, 4));
                     break;
 
                 case TYPE_STOP_ATTACK:
