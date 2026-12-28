@@ -6,6 +6,7 @@
  * from the boost headers. */
 #include "Game/DashRing.h"
 #include "Game/CharInfo.h"
+#include "Game/CommonGadgetFile.h"
 #include "Game/DebugDisp.h"
 #include "Game/GadgetCallback.h"
 #include "Game/GadgetTypeInfo.h"
@@ -108,7 +109,7 @@ DashRing::DashRing(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
      * ReadOwner below together with the position and rotation (the reason is not known). */
     owner->GetParams(&m_params, sizeof(m_params));
     m_charInfo = CreateGadgetCharInfo(CharInfo::ID_DASH_RING, CharInfo::CATEGORY_GADGET);
-    m_model = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, 0xD1);
+    m_model = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, CommonGadgetFile::DASHRING_BIN);
     m_model->CreateModel(0, 0);
     m_model->EnableCollisionSetting("col", boost::weak_ptr<CharInfo>(m_charInfo));
     m_model->m_collisionCallback =
@@ -191,7 +192,7 @@ void DashRing::OnCollision(ColliDetectArgs &args) {
 } // namespace DashRing
 
 extern "C" void fn_801001F4(void) {
-    RequestResourceByIndex(0xD1, REQUEST_BIN);
+    RequestResourceByIndex(CommonGadgetFile::DASHRING_BIN, REQUEST_BIN);
 }
 
 extern "C" void fn_801001F0(void) {}

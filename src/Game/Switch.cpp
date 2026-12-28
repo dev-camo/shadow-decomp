@@ -13,6 +13,7 @@
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/Switch.h"
 #include "Game/CharInfo.h"
+#include "Game/CommonGadgetFile.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/SwitchManager.h"
 #include "Game/AudioManager.h"
@@ -33,11 +34,11 @@ Switch::Switch(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_type(
     m_name = s_name;
     m_charInfo = CreateGadgetCharInfo(CharInfo::ID_SWITCH, CharInfo::CATEGORY_GADGET);
 
-    m_model = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, 0xE1);
+    m_model = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, CommonGadgetFile::SWITCH_BIN);
     m_model->CreateModel(0, 0);
-    m_onModel = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, 0xE1);
+    m_onModel = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, CommonGadgetFile::SWITCH_BIN);
     m_onModel->CreateModel(1, 0);
-    m_offModel = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, 0xE1);
+    m_offModel = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, CommonGadgetFile::SWITCH_BIN);
     m_offModel->CreateModel(2, 0);
 
     m_model->EnableCollisionSetting("col", boost::weak_ptr<CharInfo>(m_charInfo));
@@ -221,7 +222,7 @@ void Switch::ShowState() {
 } // namespace Switch
 
 extern "C" void fn_8012315C(void) {
-    RequestResourceByIndex(0xE1, REQUEST_BIN);
+    RequestResourceByIndex(CommonGadgetFile::SWITCH_BIN, REQUEST_BIN);
 }
 
 extern "C" void fn_80123158(void) {}

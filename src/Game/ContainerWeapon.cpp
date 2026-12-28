@@ -9,6 +9,7 @@
 #include "Game/ContainerWeapon.h"
 #include "Game/CharCommandUnit.h"
 #include "Game/CharInfo.h"
+#include "Game/CommonGadgetFile.h"
 #include "Game/GadgetParamCursor.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
@@ -329,7 +330,7 @@ void ContainerWeapon::UpdateMotion(float dt) {
 }
 
 void ContainerWeapon::LoadModel(int index) {
-    m_model = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, 0xCE);
+    m_model = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, CommonGadgetFile::CONTAINERWEAPON_BIN);
     m_model->CreateModel(index, 1);
     m_model->EnableCollisionSetting("col", boost::weak_ptr<CharInfo>(m_charInfo));
 
@@ -350,10 +351,10 @@ void ContainerWeapon::ReleaseModel() {
 
 } // namespace Container
 
-/* The descriptor's first hook: adds the resource 0xCE to the resource requests
+/* The descriptor's first hook: adds CONTAINERWEAPON.BIN to the resource requests
  * (RequestResourceByIndex with REQUEST_BIN). */
 extern "C" void fn_800FCCC4(void) {
-    RequestResourceByIndex(0xCE, REQUEST_BIN);
+    RequestResourceByIndex(CommonGadgetFile::CONTAINERWEAPON_BIN, REQUEST_BIN);
 }
 
 /* The descriptor's second hook: does nothing. */

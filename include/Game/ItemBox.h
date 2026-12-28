@@ -21,16 +21,15 @@ struct RpClump;
 namespace SetItem {
 
 /* What an item box draws inside itself (placeholder name: the binary does not name it). Its
- * constructor (0x8010DE30) clears every member except field_0x4. */
+ * constructor (0x8010DE30) clears every member except m_sphereClump. */
 struct ItemBoxIcon {
     ItemBoxIcon() : m_clump(0), m_position(0.0f, 0.0f, 0.0f), m_item(0), m_timer(0.0f) {}
 
     /* The model of the item shown, or null for none (ItemBox::LoadIcon). */
     /* 0x00 */ RpClump *m_clump;
-    /* The resource 0x68 (ResourceManager::GetData), loaded along with m_clump;
-     * ItemBox::OnDraw draws only when both are loaded and does not use this one otherwise (type
-     * unknown). */
-    /* 0x04 */ void *field_0x4;
+    /* ITEMBOX00.DFF, the sphere of the box, fetched together with m_clump: ItemBox::OnDraw draws
+     * only when both are loaded and does not use this one otherwise. */
+    /* 0x04 */ RpClump *m_sphereClump;
     /* 0x08 */ Vector3 m_position;
     /* 0x14 */ Angle3 m_rotation;
     /* 0x20 */ s32 m_item;    /* the item shown, an ItemBox::Type */
@@ -40,14 +39,14 @@ CHECK_SIZEOF(SetItem::ItemBoxIcon, 0x28);
 
 /* SetItem::ItemBox (class name from the RTTI of boost's checked_deleter<SetItem::ItemBox>, which
  * owns it through shared pointers): an item box holding one of the items in s_itemNames, with the
- * model 0xD7, a character info whose command handler reacts to a VacuumCommand, a BindCommand and a
- * ReleaseCommand, a draw layer that draws the item's icon and a Target. A TYPE_ROULETTE box cycles
- * through the items TYPE_RING5 to TYPE_1UP in STATE_ROULETTE (see Update). While FLAG_ENABLED is
- * set and the state is STATE_WAITING or STATE_ROULETTE, GiveItem sends a player or NPC that touches
- * the box, or the owner of an accepted attack on it, a Player::GetItemCommand for the item shown
- * (see OnCollision and OnDamage for the conditions); a VacuumCommand makes a VacuumItemBox for the
- * item instead (see OnCommand). Behaviour inferred; member names and method names are inferred from
- * the code. */
+ * model of ITEMBOX.BIN, a character info whose command handler reacts to a VacuumCommand, a
+ * BindCommand and a ReleaseCommand, a draw layer that draws the item's icon and a Target. A
+ * TYPE_ROULETTE box cycles through the items TYPE_RING5 to TYPE_1UP in STATE_ROULETTE (see Update).
+ * While FLAG_ENABLED is set and the state is STATE_WAITING or STATE_ROULETTE, GiveItem sends a
+ * player or NPC that touches the box, or the owner of an accepted attack on it, a
+ * Player::GetItemCommand for the item shown (see OnCollision and OnDamage for the conditions); a
+ * VacuumCommand makes a VacuumItemBox for the item instead (see OnCommand). Behaviour inferred;
+ * member names and method names are inferred from the code. */
 class ItemBox {
   public:
     /* The values of the "item" parameter, named after the descriptor's value labels (s_itemNames):
@@ -168,9 +167,10 @@ class ItemBox {
 CHECK_SIZEOF(SetItem::ItemBox, 0x58);
 
 /* SetItem::VacuumItemBox (class name from RTTI, with VacuumObject as its only base): the box's item
- * while a character pulls it in (inferred from the name). Its constructor passes m_item to the
- * model 0xD7's CreateModel; Update places the model, when there is one, at the object's position
- * and rotation, and OnArrived requests the item for a character info (behaviour inferred). */
+ * while a character pulls it in (inferred from the name). Its constructor passes m_item to
+ * CreateModel of the model of ITEMBOX.BIN; Update places the model, when there is one, at the
+ * object's position and rotation, and OnArrived requests the item for a character info (behaviour
+ * inferred). */
 class VacuumItemBox : public VacuumObject {
   public:
     VacuumItemBox(VacuumCommand *command, ItemBox::Type item);

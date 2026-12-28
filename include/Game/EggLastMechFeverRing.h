@@ -33,7 +33,7 @@ struct FeverRingState {
     /* The height the ring bounces at (the generator stores 5, or 25 in
      * Stage::BossEggmanRobbo_0615). */
     /* 0x2C */ float floor;
-    /* 0x30 */ RpClump *clump; /* the clump of resource 0x7C, drawn at the ring's position */
+    /* 0x30 */ RpClump *clump; /* the clump of RING.DFF, drawn at the ring's position */
 };
 CHECK_SIZEOF(FeverRingState, 0x34);
 

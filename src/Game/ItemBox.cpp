@@ -1,11 +1,11 @@
-/* SetItem (class names from RTTI; the gadget's descriptor is "ITEM_BOX"): item boxes. SetItemBoxTask
- * places a box of the type its "item" parameter selects; ItemBoxTask::Create places boxes for the
- * containers, each kept by an ItemBoxTask. A box is an ItemBox: the model 0xD7, the icon of the
- * item it holds and a character info and a Target through which characters use it; for a character
- * that pulls a box in, the item is requested through a VacuumItemBox (behaviour inferred). File
- * name inferred from the class. Method names marked "(name inferred)" in the header are not
- * original. Definitions are in reverse address order (deferred inlining emits functions
- * last-defined first).
+/* SetItem (class names from RTTI; the gadget's descriptor is "ITEM_BOX"): item boxes.
+ * SetItemBoxTask places a box of the type its "item" parameter selects; ItemBoxTask::Create places
+ * boxes for the containers, each kept by an ItemBoxTask. A box is an ItemBox: the model of
+ * ITEMBOX.BIN, the icon of the item it holds and a character info and a Target through which
+ * characters use it; for a character that pulls a box in, the item is requested through a
+ * VacuumItemBox (behaviour inferred). File name inferred from the class. Method names marked "(name
+ * inferred)" in the header are not original. Definitions are in reverse address order (deferred
+ * inlining emits functions last-defined first).
  *
  * The character info's command handler, the draw layer's callback, the model's collision callback
  * and the attack object's callback are boost::function objects built with
@@ -14,6 +14,7 @@
 #include "Game/ItemBox.h"
 #include "Game/CharCommandUnit.h"
 #include "Game/CharInfo.h"
+#include "Game/CommonGadgetFile.h"
 #include "Game/FrameRotationAxes.h"
 #include "Game/GadgetCallback.h"
 #include "Game/GadgetCommand.h"
@@ -41,10 +42,6 @@ using SetItem::ItemBox;
 using SonicteamUSA::System::Camera::CameraManager;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
-
-/* The number of the box's model: ItemBox's and VacuumItemBox's constructors load it and the
- * descriptor's load hook (fn_8010BBC0) adds it to the resource requests (name inferred). */
-static const int kItemBoxModelId = 0xD7;
 
 namespace SetItem {
 
@@ -124,7 +121,7 @@ ItemBox::ItemBox(Type type, float delay) {
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&ItemBox::OnCommand, this, _1));
 
-    m_model = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, kItemBoxModelId);
+    m_model = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, CommonGadgetFile::ITEMBOX_BIN);
     m_model->CreateModel(1000, 0);
     m_model->EnableCollisionSetting("col", boost::weak_ptr<CharInfo>(m_charInfo));
 
@@ -266,22 +263,34 @@ void ItemBox::OnDamage(AttackCallbackParam &param) {
 }
 
 /* The icon model of each type, -1 for none (name inferred). */
-static const s32 s_iconModelIds[] = {0x6B, 0x6C, 0x6D, 0x6E, 0x6F, 0x73,
-                                     0x70, 0x71, 0x74, 0x72, -1};
+static const s32 s_iconModelIds[] = {
+    CommonGadgetFile::ITEMBOXP00_DFF, /* TYPE_RING5 */
+    CommonGadgetFile::ITEMBOXP01_DFF, /* TYPE_RING10 */
+    CommonGadgetFile::ITEMBOXP02_DFF, /* TYPE_RING20 */
+    CommonGadgetFile::ITEMBOXP03_DFF, /* TYPE_BARRIER */
+    CommonGadgetFile::ITEMBOXP04_DFF, /* TYPE_HEAT_BARRIER */
+    CommonGadgetFile::ITEMBOXP08_DFF, /* TYPE_MAGNET_BARRIER */
+    CommonGadgetFile::ITEMBOXP05_DFF, /* TYPE_UNBEATEN */
+    CommonGadgetFile::ITEMBOXP06_DFF, /* TYPE_BLANK */
+    CommonGadgetFile::ITEMBOXP09_DFF, /* TYPE_1UP */
+    CommonGadgetFile::ITEMBOXP07_DFF, /* TYPE_RECOVER */
+    -1                                /* TYPE_ROULETTE */
+};
 
 void ItemBox::LoadIcon() {
     if (s_iconModelIds[m_icon.m_item] != -1) {
         m_icon.m_clump = static_cast<RpClump *>(ResourceManager::Instance()->GetData(
             RESOURCE_COMMON_GADGET, s_iconModelIds[m_icon.m_item]));
-        m_icon.field_0x4 = ResourceManager::Instance()->GetData(RESOURCE_COMMON_GADGET, 0x68);
+        m_icon.m_sphereClump = static_cast<RpClump *>(ResourceManager::Instance()->GetData(
+            RESOURCE_COMMON_GADGET, CommonGadgetFile::ITEMBOX00_DFF));
     } else {
         m_icon.m_clump = 0;
-        m_icon.field_0x4 = 0;
+        m_icon.m_sphereClump = 0;
     }
 }
 
 void ItemBox::OnDraw(RednerDrawArgs &args) {
-    if (m_icon.m_clump == 0 || m_icon.field_0x4 == 0) {
+    if (m_icon.m_clump == 0 || m_icon.m_sphereClump == 0) {
         return;
     }
 
@@ -416,7 +425,7 @@ void SetItemBoxTask::UpdateBox() {
 } // namespace SetItem
 
 extern "C" void fn_8010BBC0(void) {
-    RequestResourceByIndex(kItemBoxModelId, REQUEST_BIN);
+    RequestResourceByIndex(CommonGadgetFile::ITEMBOX_BIN, REQUEST_BIN);
 }
 
 extern "C" void fn_8010BBBC(void) {}
@@ -463,7 +472,7 @@ const char *ItemBox::GetItemName(Type type) {
 
 VacuumItemBox::VacuumItemBox(VacuumCommand *command, ItemBox::Type item)
     : VacuumObject(fn_80237EDC(command), command), m_item(item) {
-    m_model = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, kItemBoxModelId);
+    m_model = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, CommonGadgetFile::ITEMBOX_BIN);
     m_model->CreateModel(m_item, 0);
 }
 

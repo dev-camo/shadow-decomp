@@ -18,6 +18,7 @@
 #include "Game/CharCommand.h"
 #include "Game/CharCommandUnit.h"
 #include "Game/CharInfo.h"
+#include "Game/CommonGadgetFile.h"
 #include "Game/FrameRotationAxes.h"
 #include "Game/GadgetCharCollision.h"
 #include "Game/CLIGHT.h"
@@ -69,8 +70,8 @@ void ScatteringRing::Create(UnkScatterRecord_800B7E40 &record, bool arg1) {
 
     matrix = g_identityMatrix;
 
-    RpClump *clump =
-        static_cast<RpClump *>(ResourceManager::Instance()->GetData(RESOURCE_COMMON_GADGET, 0x7C));
+    RpClump *clump = static_cast<RpClump *>(
+        ResourceManager::Instance()->GetData(RESOURCE_COMMON_GADGET, CommonGadgetFile::RING_DFF));
 
     matrix.SetIdentity();
     matrix.RotateY(DegreesToRadians(360.0f * RandomFloat()));

@@ -17,9 +17,9 @@ class CharCommand;
 namespace SetWeapon {
 
 /* SetWeapon::Arms (class name from the RTTI of boost's checked_deleter<SetWeapon::Arms>, which owns
- * it through shared pointers): a weapon item lying in the stage with the model 0xDF and a character
- * info whose command handler sends the character that uses it a command for the weapon (see
- * OnCommand). Member names and method names are inferred from the code. */
+ * it through shared pointers): a weapon item lying in the stage with the model of SETWEAPON.BIN and
+ * a character info whose command handler sends the character that uses it a command for the weapon
+ * (see OnCommand). Member names and method names are inferred from the code. */
 class Arms {
   public:
     /* Flag bits (names inferred). */

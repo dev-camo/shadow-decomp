@@ -17,6 +17,7 @@
 #include "Game/BASwitch.h"
 #include "Game/CharCommandUnit.h"
 #include "Game/CharInfo.h"
+#include "Game/CommonGadgetFile.h"
 #include "Game/DebugMissionClearCollision.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
@@ -149,7 +150,7 @@ SavePoint::SavePoint(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m
 
     ReadOwner(owner);
 
-    m_model = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, 0xDC);
+    m_model = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, CommonGadgetFile::SAVEPOINT_BIN);
     m_model->CreateModel(0, 0);
     m_model->EnableCollisionSetting("col", boost::weak_ptr<CharInfo>(m_charInfo));
     m_model->m_collisionCallback =
@@ -178,7 +179,8 @@ void SavePoint::UpdateBody(float dt) {
 
         if (ownerFlags & SetAdapter::FLAG_TYPE_SPECIFIC) {
             if (m_secondModel.get() == 0) {
-                m_secondModel = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, 0xDC);
+                m_secondModel =
+                    CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, CommonGadgetFile::SAVEPOINT_BIN);
                 m_secondModel->CreateModel(1, 0);
                 UpdateModelMatrix();
             }
@@ -274,7 +276,8 @@ void SavePoint::OnCollision(ColliDetectArgs &args) {
 
         if (context.m_saved) {
             if (m_secondModel.get() == 0) {
-                m_secondModel = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, 0xDC);
+                m_secondModel =
+                    CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, CommonGadgetFile::SAVEPOINT_BIN);
                 m_secondModel->CreateModel(1, 0);
                 UpdateModelMatrix();
             }
@@ -346,7 +349,7 @@ bool SavePoint::CanSave() {
 } // namespace SavePoint
 
 extern "C" void fn_80117468(void) {
-    RequestResourceByIndex(0xDC, REQUEST_BIN);
+    RequestResourceByIndex(CommonGadgetFile::SAVEPOINT_BIN, REQUEST_BIN);
     SavePointSelect::Initialize();
 }
 

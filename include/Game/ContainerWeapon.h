@@ -38,7 +38,7 @@ CHECK_SIZEOF(ContainerWeaponParams, 0x8);
  * and CharInfo as its bases): the WEAPON_CONTAINER gadget's container. It works like the CONTAINER
  * gadget's Container::ContainerNormal (see Game/Container.h), whose states, flags and commands it
  * shares, with these differences (behaviour inferred from the code):
- * - Its model comes from the resource 0xCE, and its model index is its "kind" parameter.
+ * - Its model comes from CONTAINERWEAPON.BIN, and its model index is its "kind" parameter.
  * - Where ContainerNormal passes its "select" and "value" parameters (fn_8027B338, fn_80254384 and
  *   fn_8033E828) it passes SELECT_WEAPON (see Game/fn_8033E644.h) and its "weapon" parameter, and
  *   where ContainerNormal passes GetScoreId() (fn_8027B338, fn_80254384 and AddScore) it passes
@@ -121,7 +121,7 @@ class ContainerWeapon : public GadgetPickup::PickupBase {
     /* Releases m_behavior and calls the model's DisableAllCollisionSettings and DeleteAllModels,
      * without testing the model pointer. */
     void ReleaseModel();
-    /* As ContainerNormal::LoadModel, with the resource 0xCE. */
+    /* As ContainerNormal::LoadModel, with CONTAINERWEAPON.BIN. */
     void LoadModel(int index);
     /* As ContainerNormal::UpdateMotion. */
     void UpdateMotion(float dt);

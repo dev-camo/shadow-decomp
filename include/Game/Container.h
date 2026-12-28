@@ -35,7 +35,7 @@ CHECK_SIZEOF(ContainerParams, 0xC);
 /* Container::ContainerNormal (class name from RTTI, with GadgetPickup::PickupBase, GadgetCharInfo
  * and CharInfo as its bases): the CONTAINER gadget's container, an object that the player picks up,
  * throws or casts, or breaks with an attack. It keeps a PickupCharInfo of its own (m_charInfo, also
- * named "ContainerNormal") with a target, the model of the resource 0xCA and a ContainerBehavior.
+ * named "ContainerNormal") with a target, the model of CONTAINER.BIN and a ContainerBehavior.
  * Behaviour inferred from the code:
  * - The update after Initialize or Reset (STATE_START) creates m_behavior, or resets it when it
  *   exists, and enters STATE_WAITING, where each update passes the position, lowered by 10, through
@@ -162,7 +162,7 @@ class ContainerNormal : public GadgetPickup::PickupBase {
     /* Releases m_behavior and, when the model pointer is not null, calls the model's
      * DisableAllCollisionSettings and DeleteAllModels. */
     void ReleaseModel();
-    /* Loads the model from the resource 0xCA (CreateGadgetModelInfo) and calls its CreateModel with
+    /* Loads the model from CONTAINER.BIN (CreateGadgetModelInfo) and calls its CreateModel with
      * index and 1 and its EnableCollisionSetting with "col" and m_charInfo; when the attack object
      * of the model's entry 0 locks, switches its attack off (m_attackEnabled), opens it to attacks
      * (m_damageEnabled) and installs OnDamage as its damage callback. */

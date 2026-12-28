@@ -13,6 +13,7 @@
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/Fruit.h"
 #include "Game/CharInfo.h"
+#include "Game/CommonGadgetFile.h"
 #include "Game/GadgetCrash3D.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/ResourceManager.h"
@@ -32,7 +33,7 @@ namespace Fruit {
 
 FruitTask::FruitTask(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_charInfo = CreateGadgetCharInfo(CharInfo::ID_FRUIT, CharInfo::CATEGORY_GADGET, "Fruit");
-    m_model = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, 0xD3);
+    m_model = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, CommonGadgetFile::FRUIT_BIN);
     m_model->CreateModel(0, 0);
 
     if (m_model->EnableCollisionSetting(0, m_charInfo)) {
@@ -205,7 +206,7 @@ bool FruitTask::SetupPart2000() {
 } // namespace Fruit
 
 extern "C" void fn_80105368(void) {
-    RequestResourceByIndex(0xD3, REQUEST_BIN);
+    RequestResourceByIndex(CommonGadgetFile::FRUIT_BIN, REQUEST_BIN);
 }
 
 extern "C" void fn_80105364(void) {}

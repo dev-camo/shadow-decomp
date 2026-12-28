@@ -10,6 +10,7 @@
 #include "Game/BatteryArmy.h"
 #include "Game/AngleConversion.h"
 #include "Game/CharInfo.h"
+#include "Game/CommonGadgetFile.h"
 #include "Game/FrameRotationAxes.h"
 #include "Game/GadgetCommand.h"
 #include "Game/GadgetCrash3D.h"
@@ -83,15 +84,17 @@ void BatteryArmy::fn_801B634C() {
     m_angles.Clear();
     m_flags.Clear();
 
-    m_model = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, 0xC3);
+    m_model = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, CommonGadgetFile::BATTERY_BIN);
     m_model->CreateModel(0, 0);
     UpdateModel();
 
     ResourceManager *resources = ResourceManager::Instance();
-    void *collision = resources->GetData(RESOURCE_COMMON_GADGET, 0xEB);
+    void *collision =
+        resources->GetData(RESOURCE_COMMON_GADGET, CommonGadgetFile::BATTERYGUN_COL_RIDE_CCL);
 
     fn_801B641C(collision);
-    fn_801B64B8(resources->GetData(RESOURCE_COMMON_GADGET, 0xEA));
+    fn_801B64B8(
+        resources->GetData(RESOURCE_COMMON_GADGET, CommonGadgetFile::BATTERYGUN_COL_HIT_CCL));
     SetUpAttack();
 }
 
@@ -372,8 +375,8 @@ void BatteryArmy::SendStartJump() {
 }
 
 void BatteryArmy::StartCrashEffect() {
-    RpClump *clump =
-        static_cast<RpClump *>(ResourceManager::Instance()->GetData(RESOURCE_COMMON_GADGET, 0xC));
+    RpClump *clump = static_cast<RpClump *>(ResourceManager::Instance()->GetData(
+        RESOURCE_COMMON_GADGET, CommonGadgetFile::BATTERYGUN_CRSH_DFF));
 
     if (clump != 0) {
         boost::shared_ptr<TVehicleBase> self = GetSelf().lock();
@@ -444,8 +447,8 @@ void BatteryArmy::OnCameraUpdate(CameraUpdateEventArgs &args) {
 void BatteryArmy::Initialize() {
     printf("%s::Initialize\n", s_name);
     SetAvailable(Kind::BatteryArmy);
-    RequestResourceByIndex(0xC3, REQUEST_BIN);
-    RequestResourceByIndex(0xC, REQUEST_FILE);
+    RequestResourceByIndex(CommonGadgetFile::BATTERY_BIN, REQUEST_BIN);
+    RequestResourceByIndex(CommonGadgetFile::BATTERYGUN_CRSH_DFF, REQUEST_FILE);
 }
 
 void BatteryArmy::Finalize() {

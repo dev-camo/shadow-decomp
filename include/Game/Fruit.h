@@ -12,9 +12,9 @@
 namespace Fruit {
 
 /* Fruit::FruitTask (class name from RTTI; the gadget's descriptor is "Fruit"): shows the model of
- * resource 0xD3 and attaches the character info to its part 0; when that succeeds and the part's
- * attack object still exists, the constructor installs two callbacks on that attack object. While
- * the gadget waits (STATE_WAITING), OnHitBefore, or OnDamage for an accepted attack, switches it to
+ * FRUIT.BIN and attaches the character info to its part 0; when that succeeds and the part's attack
+ * object still exists, the constructor installs two callbacks on that attack object. While the
+ * gadget waits (STATE_WAITING), OnHitBefore, or OnDamage for an accepted attack, switches it to
  * STATE_HIT. At the next update UpdateBody tries the break effect of the model's entry 1000 with
  * sound 0x1022 (only when the model and that entry exist). When the model has an entry 2000, it
  * then sets up part 2000 (SetupPart2000) and stays in STATE_PART_2000; otherwise it passes the

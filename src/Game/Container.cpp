@@ -10,6 +10,7 @@
 #include "Game/AngleConversion.h"
 #include "Game/CharCommandUnit.h"
 #include "Game/CharInfo.h"
+#include "Game/CommonGadgetFile.h"
 #include "Game/GadgetParamCursor.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/ItemBox.h"
@@ -349,7 +350,7 @@ void ContainerNormal::SpawnContents() {
 }
 
 void ContainerNormal::LoadModel(int index) {
-    m_model = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, 0xCA);
+    m_model = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, CommonGadgetFile::CONTAINER_BIN);
     m_model->CreateModel(index, 1);
     m_model->EnableCollisionSetting("col", boost::weak_ptr<CharInfo>(m_charInfo));
 
@@ -373,10 +374,10 @@ void ContainerNormal::ReleaseModel() {
 
 } // namespace Container
 
-/* The descriptor's first hook: adds the resource 0xCA to the resource requests
- * (RequestResourceByIndex with REQUEST_BIN). */
+/* The descriptor's first hook: adds CONTAINER.BIN to the resource requests (RequestResourceByIndex
+ * with REQUEST_BIN). */
 extern "C" void fn_800F688C(void) {
-    RequestResourceByIndex(0xCA, REQUEST_BIN);
+    RequestResourceByIndex(CommonGadgetFile::CONTAINER_BIN, REQUEST_BIN);
 }
 
 /* The descriptor's second hook: does nothing. */

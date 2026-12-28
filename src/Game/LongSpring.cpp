@@ -7,6 +7,7 @@
  * from the boost headers. */
 #include "Game/LongSpring.h"
 #include "Game/CharInfo.h"
+#include "Game/CommonGadgetFile.h"
 #include "Game/DebugDisp.h"
 #include "Game/GadgetCallback.h"
 #include "Game/GadgetTypeInfo.h"
@@ -119,7 +120,7 @@ LongSpring::LongSpring(Task *parent, SetAdapter *owner) : Gadget(parent, owner) 
     m_name = s_name;
     owner->GetParams(&m_params, sizeof(m_params));
     m_charInfo = CreateGadgetCharInfo(CharInfo::ID_SPRING, CharInfo::CATEGORY_GADGET, "LongSpring");
-    m_model = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, 0xD9);
+    m_model = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, CommonGadgetFile::LONGSPRING_BIN);
     m_model->CreateModel(0, 0);
     m_model->EnableCollisionSetting("col", boost::weak_ptr<CharInfo>(m_charInfo));
     m_model->m_collisionCallback =
@@ -240,7 +241,7 @@ void LongSpring::OnCollision(ColliDetectArgs &args) {
 
 /* Lists the spring's model resource, the number the constructor loads the model from. */
 extern "C" void fn_8010F560(void) {
-    RequestResourceByIndex(0xD9, REQUEST_BIN);
+    RequestResourceByIndex(CommonGadgetFile::LONGSPRING_BIN, REQUEST_BIN);
 }
 
 extern "C" void fn_8010F55C(void) {}
