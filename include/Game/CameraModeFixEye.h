@@ -6,10 +6,9 @@
 
 namespace PJSCamera {
 
-/* PJSCamera::CameraModeFixEye (class name from RTTI): a camera mode that keeps its eye and takes
- * its look point from the target information of its camera unit. It adds no members (Create
- * allocates 0xAC bytes). The virtual functions are declared in the order of its vtable
- * (0x8053BF78). */
+/* PJSCamera::CameraModeFixEye (class name from RTTI): a camera that stays at the eye of its
+ * parameters and looks at the target of its camera unit. It adds no members (Create allocates 0xAC
+ * bytes). The virtual functions are declared in the order of its vtable (0x8053BF78). */
 class CameraModeFixEye : public PJSCameraMode {
   public:
     /* 0x801C0C3C. */
@@ -18,7 +17,7 @@ class CameraModeFixEye : public PJSCameraMode {
     static SonicteamUSA::System::Camera::CameraMode *
     Create(const SonicteamUSA::System::Camera::CameraModeParam *params, int unitIndex);
 
-    /* Returns 7, the id of this mode in PJSCameraFactory (0x801C0AE0). */
+    /* Returns Mode::FixEye (0x801C0AE0). */
     virtual int GetId();
     /* 0x801C0B40. */
     virtual void OnUpdate(SonicteamUSA::System::Camera::CameraRequest *request, float dt);

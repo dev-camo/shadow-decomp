@@ -16,141 +16,122 @@
 #include "boost/shared_ptr.hpp"
 
 using PJSCamera::CameraModeLookFront;
-using PJSCamera::UnkLookFrontState_801C557C;
+using PJSCamera::LookFrontImpl;
 using SonicteamUSA::System::Camera::CameraMode;
 using SonicteamUSA::System::Camera::CameraModeParam;
 using SonicteamUSA::System::Camera::CameraRequest;
 
-/* The defaults of the first three parameters of UnkLookFrontState_801C557C and the length of the
- * player's velocity above which fn_801C51D4 turns the direction (names inferred). */
-static const float s_defaultAhead = MetersToUnits(20.0f);
-static const float s_defaultBack = MetersToUnits(2.5f);
+static const float s_defaultAheadDistance = MetersToUnits(20.0f);
+static const float s_defaultBackDistance = MetersToUnits(2.5f);
 static const float s_defaultHeight = MetersToUnits(0.5f);
+/* The speed of the player above which the camera turns (name inferred). */
 static const float s_minTurnSpeed = MetersToUnits(7.0f);
 
-UnkLookFrontState_801C557C::UnkLookFrontState_801C557C()
-    : field_0x0(s_defaultAhead), field_0x4(s_defaultBack), field_0x8(s_defaultHeight),
-      field_0xC(120.0f), field_0x10(60.0f), field_0x14(155.0f) {}
+LookFrontImpl::LookFrontImpl()
+    : m_aheadDistance(s_defaultAheadDistance), m_backDistance(s_defaultBackDistance),
+      m_height(s_defaultHeight), m_yawSpeed(120.0f), m_pitchSpeed(60.0f),
+      m_maxYawDifference(155.0f) {}
 
-/* Unless target's length counts as 0 (IsZero), turns field_0x18 towards target in two steps and
- * normalises it:
- * - about the y axis by the angle between the two directions with their y cleared. The angle is
- *   first set to 0 when it is above field_0x14 degrees and then limited to at most maxYaw. The
- *   limit also applies to the cleared angle, which a negative maxYaw replaces with maxYaw, so that
- *   it can still turn (nothing checks maxYaw's sign: CameraModeLookFront's constructor copies the
- *   turn rates from the parameter block as they are);
- * - then about the x axis by the angle between them with their x cleared. The angle is set to 0
- *   when it is above 89 degrees, skipping the limit, and otherwise limited to at most maxPitch.
- * Each turn is skipped when its angle counts as 0. Otherwise the angle is multiplied by 1 when the
- * y (first turn) or x (second turn) of the cross product of the two directions (field_0x18's first)
- * is above 0, and by -1 otherwise. */
-void UnkLookFrontState_801C557C::fn_801C5330(const Vector3 *target, float maxYaw, float maxPitch) {
-    if (!IsZero(target->Length())) {
-        Vector3 flatTarget(*target);
+/* First turns about the y axis, by the angle between the two vectors without their y, then about
+ * the x axis, by the angle between them without their x. An angle above m_maxYawDifference or, for
+ * the second turn, above 89 degrees counts as 0. A velocity of 0 changes nothing. */
+void LookFrontImpl::TurnTowards(const Vector3 &velocity, float maxYaw, float maxPitch) {
+    if (!IsZero(velocity.Length())) {
+        Vector3 flatVelocity(velocity);
 
-        flatTarget.y = 0.0f;
-        flatTarget.Normalize();
+        flatVelocity.y = 0.0f;
+        flatVelocity.Normalize();
 
-        Vector3 flatDirection(field_0x18);
+        Vector3 flatDirection(m_direction);
 
         flatDirection.y = 0.0f;
         flatDirection.Normalize();
 
-        float angle = AngleBetween(&flatDirection, &flatTarget);
+        float angle = AngleBetween(&flatDirection, &flatVelocity);
 
-        if (angle > DegreesToRadians(field_0x14)) {
+        if (angle > DegreesToRadians(m_maxYawDifference)) {
             angle = 0.0f;
         }
         if (angle > maxYaw) {
             angle = maxYaw;
         }
         if (!IsZero(angle)) {
-            Vector3 axis = Cross(flatDirection, flatTarget);
+            Vector3 axis = Cross(flatDirection, flatVelocity);
 
             axis.y = axis.y > 0.0f ? 1.0f : -1.0f;
             angle *= axis.y;
-            field_0x18 = RotateY(field_0x18, angle);
+            m_direction = RotateY(m_direction, angle);
         }
 
-        Vector3 sideTarget(*target);
+        Vector3 sideVelocity(velocity);
 
-        sideTarget.x = 0.0f;
-        sideTarget.Normalize();
+        sideVelocity.x = 0.0f;
+        sideVelocity.Normalize();
 
-        Vector3 sideDirection(field_0x18);
+        Vector3 sideDirection(m_direction);
 
         sideDirection.x = 0.0f;
         sideDirection.Normalize();
 
-        angle = AngleBetween(&sideDirection, &sideTarget);
+        angle = AngleBetween(&sideDirection, &sideVelocity);
         if (angle > DegreesToRadians(89.0f)) {
             angle = 0.0f;
         } else if (angle > maxPitch) {
             angle = maxPitch;
         }
         if (!IsZero(angle)) {
-            Vector3 axis = Cross(sideDirection, sideTarget);
+            Vector3 axis = Cross(sideDirection, sideVelocity);
 
             axis.x = axis.x > 0.0f ? 1.0f : -1.0f;
             angle *= axis.x;
-            field_0x18 = RotateX(field_0x18, angle);
+            m_direction = RotateX(m_direction, angle);
         }
 
-        field_0x18.Normalize();
+        m_direction.Normalize();
     }
 }
 
-/* When the length of the player's velocity is above s_minTurnSpeed, turns field_0x18 towards it by
- * at most arg2 times field_0xC and field_0x10 degrees (fn_801C5330). It then sets the mode's look
- * point to the player's position plus field_0x18 times field_0x0, and its eye to the raised point
- * (the player's position plus PlayerBase::GetUp's vector, normalised, times field_0x8) moved by
- * field_0x4 away from the look point. */
-void UnkLookFrontState_801C557C::fn_801C51D4(CameraModeLookFront *mode,
-                                             boost::shared_ptr<Player::Player> player, float arg2) {
+void LookFrontImpl::Update(CameraModeLookFront *mode, boost::shared_ptr<Player::Player> player,
+                           float dt) {
     if (player->m_velocity.Length() > s_minTurnSpeed) {
-        fn_801C5330(&player->m_velocity, arg2 * DegreesToRadians(field_0xC),
-                    arg2 * DegreesToRadians(field_0x10));
+        TurnTowards(player->m_velocity, dt * DegreesToRadians(m_yawSpeed),
+                    dt * DegreesToRadians(m_pitchSpeed));
     }
 
-    Vector3 ahead(field_0x18);
+    Vector3 ahead(m_direction);
 
-    ahead *= field_0x0;
+    ahead *= m_aheadDistance;
 
     Vector3 look = ahead + player->m_position;
-    Vector3 raised = player->GetUp();
+    Vector3 headPoint = player->GetUp();
 
-    raised.Normalize();
-    raised *= field_0x8;
-    raised += player->m_position;
+    headPoint.Normalize();
+    headPoint *= m_height;
+    headPoint += player->m_position;
 
-    Vector3 back = raised - look;
+    Vector3 back = headPoint - look;
 
     back.Normalize();
-    back *= field_0x4;
+    back *= m_backDistance;
 
-    const Vector3 &eye = back + raised;
-
-    mode->m_view.SetPoints(eye, look);
+    mode->m_view.SetPoints(back + headPoint, look);
 }
 
-/* When params is not null, copies its pair at 0x1C into the mode's view angles and the first six of
- * its m_float into the state's parameters. */
 CameraModeLookFront::CameraModeLookFront(const CameraModeParam *params, int unitIndex)
-    : PJSCameraMode(params, unitIndex), field_0xAC(new UnkLookFrontState_801C557C) {
+    : PJSCameraMode(params, unitIndex), m_impl(new LookFrontImpl) {
     if (params != NULL) {
         m_view.SetViewAngles(params->GetViewAngles());
-        field_0xAC->field_0x0 = params->m_float[0];
-        field_0xAC->field_0x4 = params->m_float[1];
-        field_0xAC->field_0x8 = params->m_float[2];
-        field_0xAC->field_0xC = params->m_float[3];
-        field_0xAC->field_0x10 = params->m_float[4];
-        field_0xAC->field_0x14 = params->m_float[5];
+        m_impl->m_aheadDistance = params->m_float[0];
+        m_impl->m_backDistance = params->m_float[1];
+        m_impl->m_height = params->m_float[2];
+        m_impl->m_yawSpeed = params->m_float[3];
+        m_impl->m_pitchSpeed = params->m_float[4];
+        m_impl->m_maxYawDifference = params->m_float[5];
     }
 }
 
 CameraModeLookFront::~CameraModeLookFront() {}
 
-/* Passes the player of the mode's unit, when there is one, and dt to the state's fn_801C51D4. */
 void CameraModeLookFront::OnUpdate(CameraRequest *, float dt) {
     boost::shared_ptr<CharInfo> character =
         PlayerManager::Instance()->GetPlayerByUser(m_unitIndex).lock();
@@ -161,12 +142,9 @@ void CameraModeLookFront::OnUpdate(CameraRequest *, float dt) {
         return;
     }
 
-    field_0xAC->fn_801C51D4(this, player, dt);
+    m_impl->Update(this, player, dt);
 }
 
-/* Sets the state's direction from the player of OnUpdate to the player's velocity when its length
- * is above 1, otherwise to PlayerBase::GetForward's vector, and normalises it; sets it to (0, 0,
- * -1) when the player no longer exists. */
 void CameraModeLookFront::OnSwitchOn(CameraRequest *) {
     boost::shared_ptr<CharInfo> character =
         PlayerManager::Instance()->GetPlayerByUser(m_unitIndex).lock();
@@ -175,13 +153,13 @@ void CameraModeLookFront::OnSwitchOn(CameraRequest *) {
 
     if (player) {
         if (player->m_velocity.Length() > 1.0f) {
-            field_0xAC->field_0x18 = player->m_velocity;
+            m_impl->m_direction = player->m_velocity;
         } else {
-            field_0xAC->field_0x18 = player->GetForward();
+            m_impl->m_direction = player->GetForward();
         }
-        field_0xAC->field_0x18.Normalize();
+        m_impl->m_direction.Normalize();
     } else {
-        field_0xAC->field_0x18 = Vector3(0.0f, 0.0f, -1.0f);
+        m_impl->m_direction = Vector3(0.0f, 0.0f, -1.0f);
     }
 }
 

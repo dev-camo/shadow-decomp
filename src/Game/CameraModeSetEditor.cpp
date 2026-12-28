@@ -18,23 +18,19 @@ using SonicteamUSA::System::Camera::CameraRequest;
 using SonicteamUSA::System::Camera::CameraScreenManager;
 
 CameraModeSetEditor::CameraModeSetEditor(const CameraModeParam *params, int unitIndex)
-    : PJSCameraMode(params, unitIndex), field_0xB8(10.0f), field_0xBC(100.0f) {
-    field_0xAC.Clear();
+    : PJSCameraMode(params, unitIndex), m_moveSpeed(10.0f), m_distance(100.0f) {
+    m_angles.Clear();
 }
 
 CameraModeSetEditor::~CameraModeSetEditor() {}
 
-/* Moves the look point and places the eye by the first pad:
- * - when Y and X are both up, adds the vector (x, 0, y) of the first stick times field_0xB8 to the
- *   look point's x and z; when CameraScreenManager's camera is not null, the vector is first
- *   rotated about the y axis by the angle that std::atan2 gives for the x and z of the at vector of
- *   the camera's frame, minus 180 degrees;
- * - adds the x and the y of the second stick, as degrees, to the y and x of field_0xAC;
- * - when Y is down, adds twice the y of the first stick to field_0xBC, and when X is down, adds -10
- *   times that y to the look point's y.
- * It then stores the look point in the mode, and as the eye the look point plus (0, 0, field_0xBC)
- * rotated about the x axis by field_0xAC.x and about the y axis by field_0xAC.y. The look point's z
- * is updated before its x, as in the original (stores at 0x801C5E88 and 0x801C5E8C). */
+/* By the first pad:
+ * - The first stick moves the look point over the ground while Y and X are up, as seen from the
+ *   camera of the screen (CameraScreenManager). Without that camera it moves along the axes.
+ * - With X down the first stick moves the look point up and down.
+ * - The second stick turns the camera, by the stick's values in degrees.
+ * - With Y down the first stick changes the distance.
+ * The eye then goes to its place by m_angles and m_distance. */
 void CameraModeSetEditor::OnUpdate(CameraRequest *, float) {
     Vector3 look(m_view.m_look);
 
@@ -52,31 +48,28 @@ void CameraModeSetEditor::OnUpdate(CameraRequest *, float) {
                                      DegreesToRadians(180.0f));
         }
 
-        look.z += move.z * field_0xB8;
-        look.x += move.x * field_0xB8;
+        look.z += move.z * m_moveSpeed;
+        look.x += move.x * m_moveSpeed;
     }
 
     float turnY = GamePeripheralSingleton::Instance()->GetSubstickX(0);
     float turnX = GamePeripheralSingleton::Instance()->GetSubstickY(0);
 
-    field_0xAC.y += DegreesToRadians(turnY);
-    field_0xAC.x += DegreesToRadians(turnX);
+    m_angles.y += DegreesToRadians(turnY);
+    m_angles.x += DegreesToRadians(turnX);
 
     if (GamePeripheralSingleton::Instance()->IsHeld(0, PadState::BUTTON_Y)) {
-        field_0xBC += 2.0f * GamePeripheralSingleton::Instance()->GetStickY(0);
+        m_distance += 2.0f * GamePeripheralSingleton::Instance()->GetStickY(0);
     }
     if (GamePeripheralSingleton::Instance()->IsHeld(0, PadState::BUTTON_X)) {
         look.y += -10.0f * GamePeripheralSingleton::Instance()->GetStickY(0);
     }
 
-    Vector3 offset(0.0f, 0.0f, field_0xBC);
+    Vector3 offset(0.0f, 0.0f, m_distance);
 
-    offset = RotateX(offset, field_0xAC.x);
-    offset = RotateY(offset, field_0xAC.y);
-
-    const Vector3 &eye = offset + look;
-
-    m_view.SetPoints(eye, look);
+    offset = RotateX(offset, m_angles.x);
+    offset = RotateY(offset, m_angles.y);
+    m_view.SetPoints(offset + look, look);
 }
 
 void CameraModeSetEditor::OnSwitchOn(CameraRequest *) {}

@@ -7,9 +7,10 @@
 
 namespace PJSCamera {
 
-/* PJSCamera::CameraModeSetEditor (class name from RTTI): a camera mode in which the first pad moves
- * the look point and turns the eye, which looks at it from a distance. Create allocates 0xC0 bytes.
- * The virtual functions are declared in the order of its vtable (0x8053C1A0). */
+/* PJSCamera::CameraModeSetEditor (class name from RTTI): a camera that the first pad moves through
+ * the stage. PJSCameraFactory registers the mode, but nothing in the GameCube releases asks for it.
+ * Create allocates 0xC0 bytes. The virtual functions are declared in the order of its vtable
+ * (0x8053C1A0). */
 class CameraModeSetEditor : public PJSCameraMode {
   public:
     /* 0x801C6004. */
@@ -18,7 +19,7 @@ class CameraModeSetEditor : public PJSCameraMode {
     static SonicteamUSA::System::Camera::CameraMode *
     Create(const SonicteamUSA::System::Camera::CameraModeParam *params, int unitIndex);
 
-    /* Returns 5, the id of this mode in PJSCameraFactory (0x801C5D50). */
+    /* Returns Mode::SetEditor (0x801C5D50). */
     virtual int GetId();
     /* 0x801C5DB0. */
     virtual void OnUpdate(SonicteamUSA::System::Camera::CameraRequest *request, float dt);
@@ -28,20 +29,19 @@ class CameraModeSetEditor : public PJSCameraMode {
     /* 0x801C5FAC. */
     virtual ~CameraModeSetEditor();
 
-    /* The angles in radians that OnUpdate rotates the offset of the eye by: x about the x axis,
-     * then y about the y axis (z is only cleared). */
-    /* 0xAC */ Angle3 field_0xAC;
-    /* The factor of OnUpdate's movement of the look point's x and z (10 after construction); its
-     * movement of the y uses the constant -10 instead. */
-    /* 0xB8 */ float field_0xB8;
-    /* The z of the eye's offset from the look point before the offset is rotated by field_0xAC.x
-     * and then field_0xAC.y (100 after construction). OnUpdate adds twice the y of the first stick
-     * to it with no clamp (USA (GUPE8P) 0x801C5EEC-0x801C5EF4), so nothing keeps it positive. */
-    /* 0xBC */ float field_0xBC;
+    /* Where the eye is as seen from the look point: m_distance away on the z axis, turned by x
+     * radians about the x axis and then by y about the y axis. z is only cleared. */
+    /* 0xAC */ Angle3 m_angles;
+    /* How far the first stick moves the look point over the ground in an update (10 after
+     * construction). Up and down it always moves by 10. */
+    /* 0xB8 */ float m_moveSpeed;
+    /* 100 after construction. The pad changes it without a limit (0x801C5EEC-0x801C5EF4), so it can
+     * become 0 or negative. */
+    /* 0xBC */ float m_distance;
 };
-CHECK_OFFSETOF(CameraModeSetEditor, field_0xAC, 0xAC);
-CHECK_OFFSETOF(CameraModeSetEditor, field_0xB8, 0xB8);
-CHECK_OFFSETOF(CameraModeSetEditor, field_0xBC, 0xBC);
+CHECK_OFFSETOF(CameraModeSetEditor, m_angles, 0xAC);
+CHECK_OFFSETOF(CameraModeSetEditor, m_moveSpeed, 0xB8);
+CHECK_OFFSETOF(CameraModeSetEditor, m_distance, 0xBC);
 CHECK_SIZEOF(CameraModeSetEditor, 0xC0);
 
 } // namespace PJSCamera

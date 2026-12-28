@@ -13,7 +13,6 @@ using SonicteamUSA::System::Camera::CameraMode;
 using SonicteamUSA::System::Camera::CameraModeParam;
 using SonicteamUSA::System::Camera::CameraRequest;
 
-/* Replaces the record at 0x0 with one built from the parameter block. */
 CameraModeFixEye::CameraModeFixEye(const CameraModeParam *params, int unitIndex)
     : PJSCameraMode(params, unitIndex) {
     m_view = m_params.m_viewParam.GetView();
@@ -21,8 +20,6 @@ CameraModeFixEye::CameraModeFixEye(const CameraModeParam *params, int unitIndex)
 
 CameraModeFixEye::~CameraModeFixEye() {}
 
-/* Sets the look point to the vector at 0x0 of the target information of the mode's unit, and the up
- * direction to its vector at 0x30. */
 void CameraModeFixEye::OnUpdate(CameraRequest *, float) {
     const SonicteamUSA::System::Camera::CameraTargetInfo *target =
         CameraManager::Instance()->GetTargetInfo(m_unitIndex);

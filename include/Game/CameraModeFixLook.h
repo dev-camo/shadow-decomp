@@ -8,22 +8,19 @@
 
 namespace PJSCamera {
 
-/* PJSCamera::CameraModeFixLook (class name from RTTI): a camera mode that takes its look point from
- * its copy of the parameter block and puts its eye on the line from the look point through a point
- * offset from the target of its camera unit, at a signed distance from that point, then runs its
- * collision process when it has one. Create allocates 0xBC bytes. The virtual functions are
- * declared in the order of its vtable (0x8053BFF8). */
+/* PJSCamera::CameraModeFixLook (class name from RTTI): a camera that stands behind the target of
+ * its camera unit and looks past it at the look point of its parameters. Create allocates 0xBC
+ * bytes. The virtual functions are declared in the order of its vtable (0x8053BFF8). */
 class CameraModeFixLook : public PJSCameraMode {
   public:
-    /* 0x801C12A0: sets m_behindOffset and m_headOffset to 60 and 0, replaces the record at 0x0 with
-     * one built from the mode's copy of the parameter block and then takes m_behindOffset and
-     * m_headOffset from the first two of that copy's m_float. */
+    /* 0x801C12A0: takes the view from the mode's copy of the parameters, and the two offsets from
+     * the first two of its m_float. */
     CameraModeFixLook(const SonicteamUSA::System::Camera::CameraModeParam *params, int unitIndex);
     /* The create function that PJSCameraFactory registers (name inferred). */
     static SonicteamUSA::System::Camera::CameraMode *
     Create(const SonicteamUSA::System::Camera::CameraModeParam *params, int unitIndex);
 
-    /* Returns 8, the id of this mode in PJSCameraFactory (0x801C0FE0). */
+    /* Returns Mode::FixLook (0x801C0FE0). */
     virtual int GetId();
     /* 0x801C1134. */
     virtual void OnUpdate(SonicteamUSA::System::Camera::CameraRequest *request, float dt);
@@ -34,17 +31,13 @@ class CameraModeFixLook : public PJSCameraMode {
     /* 0x801C1238. */
     virtual ~CameraModeFixLook();
 
-    /* OnUpdate sets the eye to its target point plus this times the unit direction from the look
-     * point to the target point (see OnUpdate for the zero-vector case). The constructor copies it
-     * from the parameter block without a sign check. The E3 2005 prototype (G9SJ8P) displays this
-     * float as "BehindOfst" and the next one as "HeadOfst" (0x802192A4; names inferred from these
-     * labels). */
+    /* How far the eye is behind a point above the target, and how far this point is above the
+     * target, along the target's up direction. The E3 2005 prototype (G9SJ8P) displays them as
+     * "BehindOfst" and "HeadOfst" (0x802192A4; names inferred from these labels). */
     /* 0xAC */ float m_behindOffset;
-    /* OnUpdate adds the target's vector at 0x30 times this to the target's vector at 0x0. */
     /* 0xB0 */ float m_headOffset;
-    /* The shared pointer to the collision process: OnSwitchOn empties it or assigns it the result
-     * of a process factory (null when the factory's allocation failed), and OnUpdate runs the
-     * process when it is not null (name inferred). */
+    /* The collision process that OnSwitchOn chose. Null when the request wants none or its
+     * allocation failed. */
     /* 0xB4 */ boost::shared_ptr<Collision::ProcessBase> m_process;
 
   private:

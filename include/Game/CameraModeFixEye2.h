@@ -7,40 +7,39 @@
 
 namespace PJSCamera {
 
-/* The object that PJSCamera::CameraModeFixEye2 owns (placeholder name after its constructor at USA
- * (GUPE8P) 0x801C0F90; the original class is unknown): the two ends of the segment that the mode
- * moves its eye along and the clamped fraction of the last point on it. */
-struct UnkFixEye2Segment_801C0F90 {
-    /* 0x801C0F90: copies g_defaultEye into both ends and clears the fraction. Its only caller is
-     * the mode's constructor. */
-    UnkFixEye2Segment_801C0F90();
+/* What CameraModeFixEye2 keeps besides its parameters (name inferred). The E3 2005 prototype
+ * (G9SJ8P) displays the three members as "Eye1", "Eye2" and "CurrentRate" (0x80218C60). */
+struct FixEye2Impl {
+    /* 0x801C0F90: both eyes at g_defaultEye, and the rate 0. */
+    FixEye2Impl();
     /* Empty. Declared in the class (inferred): boost::checked_delete for this class is called out
      * of line (0x801C0E68, called at 0x801C0E3C in the scoped pointer's destructor). This compiler
      * keeps checked_delete out of line when its delete expression expands a declared inline
      * destructor; without a declared destructor, checked_delete is expanded into the scoped
      * pointer's destructor (measured). */
-    ~UnkFixEye2Segment_801C0F90() {}
+    ~FixEye2Impl() {}
 
-    /* The E3 2005 prototype (G9SJ8P) displays them as "Eye1", "Eye2" and "CurrentRate" (0x80218C60;
-     * names inferred from these labels). */
-    /* 0x00 */ Vector3 eye1;
-    /* 0x0C */ Vector3 eye2;
-    /* 0x18 */ float currentRate;
+    /* The two ends of the line on which the camera moves. */
+    /* 0x00 */ Vector3 m_eye1;
+    /* 0x0C */ Vector3 m_eye2;
+    /* Where on this line the camera is: 0 at m_eye1, 1 at m_eye2. No function reads it. */
+    /* 0x18 */ float m_currentRate;
 };
-CHECK_SIZEOF(UnkFixEye2Segment_801C0F90, 0x1C);
+CHECK_SIZEOF(FixEye2Impl, 0x1C);
 
-/* PJSCamera::CameraModeFixEye2 (class name from RTTI): a camera mode that keeps its eye on a
- * segment and takes its look point from the target information of its camera unit. Create allocates
- * 0xB0 bytes. The virtual functions are declared in the order of its vtable (0x8053BFB8). */
+/* PJSCamera::CameraModeFixEye2 (class name from RTTI): a camera that looks at the target of its
+ * camera unit from the nearest point of the line between two eyes. Create allocates 0xB0 bytes. The
+ * virtual functions are declared in the order of its vtable (0x8053BFB8). */
 class CameraModeFixEye2 : public PJSCameraMode {
   public:
-    /* 0x801C0E90. */
+    /* 0x801C0E90: takes the view, whose eye is the first one, and the second eye (GetExtraEye) from
+     * the mode's copy of the parameters. */
     CameraModeFixEye2(const SonicteamUSA::System::Camera::CameraModeParam *params, int unitIndex);
     /* The create function that PJSCameraFactory registers (name inferred). */
     static SonicteamUSA::System::Camera::CameraMode *
     Create(const SonicteamUSA::System::Camera::CameraModeParam *params, int unitIndex);
 
-    /* Returns 12, the id of this mode in PJSCameraFactory (0x801C0C9C). */
+    /* Returns Mode::FixEye2 (0x801C0C9C). */
     virtual int GetId();
     /* 0x801C0CFC. */
     virtual void OnUpdate(SonicteamUSA::System::Camera::CameraRequest *request, float dt);
@@ -50,9 +49,9 @@ class CameraModeFixEye2 : public PJSCameraMode {
     /* 0x801C0DB4. */
     virtual ~CameraModeFixEye2();
 
-    /* 0xAC */ boost::scoped_ptr<UnkFixEye2Segment_801C0F90> field_0xAC;
+    /* 0xAC */ boost::scoped_ptr<FixEye2Impl> m_impl;
 };
-CHECK_OFFSETOF(CameraModeFixEye2, field_0xAC, 0xAC);
+CHECK_OFFSETOF(CameraModeFixEye2, m_impl, 0xAC);
 CHECK_SIZEOF(CameraModeFixEye2, 0xB0);
 
 } // namespace PJSCamera

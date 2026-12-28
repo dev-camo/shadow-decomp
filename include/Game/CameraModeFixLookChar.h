@@ -12,29 +12,23 @@ class CharInfo;
 
 namespace PJSCamera {
 
-/* PJSCamera::CameraModeFixLookChar (class name from RTTI): a camera mode that sets its look point
- * to a point fixed relative to one character info (m_target) and its eye on the line from that look
- * point through a point above a second character info, the one that PlayerManager::GetPlayerByUser
- * returns for the mode's m_unitIndex; then it runs its collision process when it has one. Create
- * allocates 0xD0 bytes. The virtual functions are declared in the order of its vtable
- * (0x80542670). */
+/* PJSCamera::CameraModeFixLookChar (class name from RTTI): a camera that stands behind the player
+ * of its camera unit and looks past the player at a character. Create allocates 0xD0 bytes. The
+ * virtual functions are declared in the order of its vtable (0x80542670). */
 class CameraModeFixLookChar : public PJSCameraMode {
   public:
-    /* 0x801FAA04. */
+    /* 0x801FAA04: takes the view from the mode's copy of the parameters, and the two offsets from
+     * the first two of its m_float. */
     CameraModeFixLookChar(const SonicteamUSA::System::Camera::CameraModeParam *params,
                           int unitIndex);
     /* The create function that PJSCameraFactory registers (name inferred). */
     static SonicteamUSA::System::Camera::CameraMode *
     Create(const SonicteamUSA::System::Camera::CameraModeParam *params, int unitIndex);
 
-    /* Returns 0xE, the id of this mode in PJSCameraFactory (0x801FA710). */
+    /* Returns Mode::FixLookChar (0x801FA710). */
     virtual int GetId();
-    /* 0x801FA7F8. Once the owner's character info locks, it passes the player manager
-     * (PlayerManager) to PlayerManager::GetPlayerByUser, which reads the manager's player list at
-     * once, so a live player manager is required. When the second character info also locks, it
-     * divides by the length from the computed look point to the height-adjusted target, so the two
-     * points must be distinct with a finite, nonzero separation (the original does not check
-     * either). */
+    /* 0x801FA7F8: does nothing without m_target. Without the player it only moves the look
+     * point. */
     virtual void OnUpdate(SonicteamUSA::System::Camera::CameraRequest *request, float dt);
     /* 0x801FA76C. */
     virtual void OnSwitchOn(SonicteamUSA::System::Camera::CameraRequest *request);
@@ -43,27 +37,18 @@ class CameraModeFixLookChar : public PJSCameraMode {
     /* 0x801FA990. */
     virtual ~CameraModeFixLookChar();
 
-    /* The distance beyond the target point (see m_headOffset) at which OnUpdate places the eye. The
-     * constructor sets it to 60 and then to m_float[0] of the mode's copy of the parameter block.
-     * The E3 2005 prototype (G9SJ8P) displays this float as "BehindOfst" and the next one as
-     * "HeadOfst" (0x80264B54; names inferred from these labels). */
+    /* How far the eye is behind a point above the player, and how far this point is above the
+     * player. The E3 2005 prototype (G9SJ8P) displays them as "BehindOfst" and "HeadOfst"
+     * (0x80264B54; names inferred from these labels). */
     /* 0xAC */ float m_behindOffset;
-    /* The height that OnUpdate adds to the y of the second character info's position for the target
-     * point. The constructor sets it to 0 and then to m_float[1] of the mode's copy of the
-     * parameter block. */
     /* 0xB0 */ float m_headOffset;
-    /* The character info that the look point follows (name inferred). Empty after construction;
-     * this file never assigns it. BossCtrlUnit_FixLookCharCamera::Update assigns it (through
-     * 0x802914B0, USA (GUPE8P)) after a dynamic cast of the camera mode that CreateCameraMode
-     * returns. While it is empty or expired, OnUpdate does nothing. */
+    /* The character that the camera looks at. BossCtrlUnit_FixLookCharCamera::Update sets it and
+     * m_offset after it has made the mode (names inferred). */
     /* 0xB4 */ boost::weak_ptr<CharInfo> m_target;
-    /* The look point's offset from m_target's position before rotation by m_target's rotation (name
-     * inferred). Constructed from g_zeroVector; BossCtrlUnit_FixLookCharCamera::Update assigns it
-     * (through 0x8029148C). */
+    /* The look point as seen from m_target. It turns with the character. */
     /* 0xBC */ Vector3 m_offset;
-    /* The shared pointer to the collision process: OnSwitchOn empties it or assigns it the result
-     * of a process factory (null when the factory's allocation failed), and OnUpdate runs the
-     * process when it is not null (name inferred, as in CameraModeFixLook2). */
+    /* The collision process that OnSwitchOn chose. Null when the request wants none or its
+     * allocation failed. */
     /* 0xC8 */ boost::shared_ptr<Collision::ProcessBase> m_process;
 
     /* Set m_target and m_offset (names inferred). BossCtrlUnit_FixLookCharCamera::Update calls

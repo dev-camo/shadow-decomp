@@ -23,22 +23,15 @@ CameraModeTestPlayerNoRot::CameraModeTestPlayerNoRot(const CameraModeParam *para
 
 CameraModeTestPlayerNoRot::~CameraModeTestPlayerNoRot() {}
 
-/* Does nothing unless the character info that PlayerManager::GetPlayerByUser returns for the mode's
- * m_unitIndex locks to a non-null pointer. Then, with "target" for its position, it places the eye
- * at the target plus field_0xAC and:
- * - turns it about the target at the same distance: to the pitch and yaw of the eye minus the
- *   target (GetAngleXY) plus twice the y and the x of the first pad's second stick, as degrees,
- *   with the pitch at least -89.9 degrees;
- * - clamps its height over the target to 0 to 60;
- * - stores in the mode the eye and, as the look point, the eye minus its horizontal offset and
- *   height, which is the target's position up to rounding, and keeps the eye minus the target in
- *   field_0xAC.
- * The update assumes that field_0xAC was initialised. The constructor (USA 0x801C68AC) leaves it
- * untouched, and OnSwitchOn stores it (0x801C6594-0x801C659C) only when its lookup by g_player1Id
- * locks; a failed lookup there leaves it unchanged. This function uses a different lookup and, when
- * that lock succeeds, passes field_0xAC to Vector3::Sum (0x801C665C-0x801C6660) without checking
- * that OnSwitchOn stored it. The original also copies the identity matrix into a local (0x801C668C)
- * and computes the horizontal distance (0x801C67A4) without using either. */
+/* Does nothing without a character for the player of the camera unit. Otherwise it places the eye
+ * by m_eyeOffset and turns it around the character by twice the values of the first pad's second
+ * stick in degrees, with a pitch of at least -89.9 degrees. The eye stays 0 to 60 above the
+ * character. The look point is the character's position, up to rounding.
+ *
+ * m_eyeOffset has no value yet when OnSwitchOn found no character. OnSwitchOn looks for another
+ * one: that of g_player1Id (0x801C6594-0x801C659C store its result). The original also copies the
+ * identity matrix (0x801C668C) and computes the horizontal distance (0x801C67A4), and uses
+ * neither. */
 void CameraModeTestPlayerNoRot::OnUpdate(CameraRequest *, float) {
     boost::shared_ptr<CharInfo> character;
 
@@ -47,7 +40,7 @@ void CameraModeTestPlayerNoRot::OnUpdate(CameraRequest *, float) {
         Vector3 eye(m_view.m_eye);
         Vector3 target(character->m_position);
 
-        eye = target + field_0xAC;
+        eye = target + m_eyeOffset;
 
         float turnY = GamePeripheralSingleton::Instance()->GetSubstickX(0);
         float turnX = GamePeripheralSingleton::Instance()->GetSubstickY(0);
@@ -85,24 +78,19 @@ void CameraModeTestPlayerNoRot::OnUpdate(CameraRequest *, float) {
 
         flat.y = height;
         eye.y = target.y + flat.y;
-
-        const Vector3 &look = eye - flat;
-
-        m_view.SetPoints(eye, look);
-        field_0xAC = eye - target;
+        m_view.SetPoints(eye, eye - flat);
+        m_eyeOffset = eye - target;
     }
 }
 
-/* When the character info that PlayerManager::GetPlayer returns for g_player1Id locks to a non-null
- * pointer, copies the points and the roll of camera unit 0's view into the mode's and keeps the new
- * eye minus the character info's position in field_0xAC. */
+/* Starts with the view of camera unit 0, if there is a character for g_player1Id. */
 void CameraModeTestPlayerNoRot::OnSwitchOn(CameraRequest *) {
     boost::shared_ptr<CharInfo> character =
         PlayerManager::Instance()->GetPlayer(g_player1Id).lock();
 
     if (character) {
         m_view.SetPoints(CameraManager::Instance()->GetView(0));
-        field_0xAC = m_view.m_eye - character->m_position;
+        m_eyeOffset = m_view.m_eye - character->m_position;
     }
 }
 

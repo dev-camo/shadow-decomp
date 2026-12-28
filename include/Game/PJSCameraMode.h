@@ -7,16 +7,12 @@
 
 namespace PJSCamera {
 
-/* PJSCamera::PJSCameraMode (class name from RTTI): the base class of the PJSCamera camera modes.
- * Each mode's type info lists CameraMode and this class at offset 0, and its vtable has
- * CameraMode's six slots. This class's own vtable (0x8053C4CC) leaves the first four slots null
- * (pure) and keeps CameraMode's fifth: it overrides only the destructor, and adds no members (its
- * constructor only calls CameraMode's and stores the vtable at 0xA8). */
+/* PJSCamera::PJSCameraMode (class name from RTTI): the base class of the game's own camera modes.
+ * It adds only a destructor to CameraMode. The functions that are pure there stay pure in its
+ * vtable (0x8053C4CC). */
 class PJSCameraMode : public SonicteamUSA::System::Camera::CameraMode {
   public:
-    /* 0x801D0730: passes both arguments to CameraMode's constructor (0x8000E9BC), which copies
-     * params when it is not null and stores the int argument at 0xA0 (the parameter names are
-     * inferred). */
+    /* 0x801D0730. params can be null: the mode keeps the default parameters then. */
     PJSCameraMode(const SonicteamUSA::System::Camera::CameraModeParam *params, int unitIndex);
     /* 0x801D06D8. */
     virtual ~PJSCameraMode();

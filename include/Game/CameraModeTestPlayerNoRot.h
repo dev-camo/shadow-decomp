@@ -7,11 +7,10 @@
 
 namespace PJSCamera {
 
-/* PJSCamera::CameraModeTestPlayerNoRot (class name from RTTI): a camera mode that keeps its eye at
- * an offset from the position of the character info that PlayerManager::GetPlayerByUser returns for
- * the mode's m_unitIndex and turns that offset with the second stick of the first pad. Create
- * allocates 0xB8 bytes. The virtual functions are declared in the order of its vtable
- * (0x8053C220). */
+/* PJSCamera::CameraModeTestPlayerNoRot (class name from RTTI): a camera that moves with the player
+ * of its camera unit and turns around the player only with the second stick of the first pad. Only
+ * Player::PlayerControlBukuu asks for it. Create allocates 0xB8 bytes. The virtual functions are
+ * declared in the order of its vtable (0x8053C220). */
 class CameraModeTestPlayerNoRot : public PJSCameraMode {
   public:
     /* 0x801C68AC. */
@@ -21,7 +20,7 @@ class CameraModeTestPlayerNoRot : public PJSCameraMode {
     static SonicteamUSA::System::Camera::CameraMode *
     Create(const SonicteamUSA::System::Camera::CameraModeParam *params, int unitIndex);
 
-    /* Returns 3, the id of this mode in PJSCameraFactory (0x801C64AC). */
+    /* Returns Mode::TestPlayerNoRot (0x801C64AC). */
     virtual int GetId();
     /* 0x801C65C0. */
     virtual void OnUpdate(SonicteamUSA::System::Camera::CameraRequest *request, float dt);
@@ -32,12 +31,11 @@ class CameraModeTestPlayerNoRot : public PJSCameraMode {
     /* 0x801C6854. */
     virtual ~CameraModeTestPlayerNoRot();
 
-    /* The eye minus the position of the character info that OnUpdate or OnSwitchOn looks up, stored
-     * by each of them. The constructor does not initialise it, and OnUpdate reads it without
-     * checking that OnSwitchOn stored it, so the update assumes it was initialised. */
-    /* 0xAC */ Vector3 field_0xAC;
+    /* The eye as seen from the player. The constructor does not set it, and OnUpdate reads it even
+     * when OnSwitchOn did not store it. */
+    /* 0xAC */ Vector3 m_eyeOffset;
 };
-CHECK_OFFSETOF(CameraModeTestPlayerNoRot, field_0xAC, 0xAC);
+CHECK_OFFSETOF(CameraModeTestPlayerNoRot, m_eyeOffset, 0xAC);
 CHECK_SIZEOF(CameraModeTestPlayerNoRot, 0xB8);
 
 } // namespace PJSCamera
