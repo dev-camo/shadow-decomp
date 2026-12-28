@@ -36,9 +36,10 @@ class Controller : public Task {
      *   and IsStageInitialized returns true, initialises the object, creates the path control,
      *   updates it once, places the model and goes on to moving;
      * - moving, while the object pointer is not null and the wait time is not above 0: updates the
-     *   path control unless flag 0 is set, then places the model and updates the object. When the
-     *   path control reported the end of its path and its NextRoute returns false, the state
-     *   becomes ended. When the object's IsFinished returns true, the state becomes finished;
+     *   path control unless FLAG_STOPPED is set, then places the model and updates the object.
+     *   When the path control reported the end of its path and its NextRoute returns false, the
+     *   state becomes ended. When the object's IsFinished returns true, the state becomes
+     *   finished;
      * - finished and ended: update the object if the pointer is not null, add one to the count of
      *   the dark mission (finished) or let it fail (ended) if there is one, and go on to done;
      * - done: updates the object if the pointer is not null. */
@@ -49,12 +50,13 @@ class Controller : public Task {
     void Resume();
 
     /* The command handler of m_charInfo, by command id: 0x301 (MoveStartCommand) clears the wait
-     * time and flag 0; 0x302 (MoveEndCommand) takes the command's wait time and sets flag 0 when
-     * it is <= 0; 9 (SwitchCommand) toggles switched of the route it names (0 to 10) while the
-     * path control exists; 6 (AccelerateCommand) makes x of its vector the path control's target
-     * speed; 2 (SetPositionCommand) passes x (converted to an integer) and y of its position to
-     * the path control's SetRoute. Each case converts the command with dynamic_cast and does
-     * nothing when that fails. */
+     * time and FLAG_STOPPED; 0x302 (MoveEndCommand) takes the command's wait time and sets
+     * FLAG_STOPPED when it is <= 0; 9 (SwitchCommand) toggles switched of the route it names
+     * (0 to 10) while the path control exists; 6 (AccelerateCommand) makes x of its vector the
+     * path control's target speed and clears FLAG_STOPPED; 2 (SetPositionCommand) passes x
+     * (converted to an integer) and y of its position to the path control's SetRoute and clears
+     * FLAG_STOPPED. Each case converts the command with dynamic_cast and does nothing when that
+     * fails. */
     void OnCommand(CharCommand &command);
 
     enum State {
@@ -65,13 +67,16 @@ class Controller : public Task {
         STATE_DONE = 4
     };
 
+    /* Bit indices in m_flags (name inferred from Update and OnCommand). */
+    enum Flag { FLAG_STOPPED = 0 };
+
     /* 0x28 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x30 */ boost::shared_ptr<PathObject> m_object;
     /* Owned: Update creates it, the destructor deletes it. */
     /* 0x38 */ UnkPathCtrl_8025FE00 *m_pathControl;
     /* 0x3C */ State m_state;
     /* 0x40 */ float m_waitTime;
-    /* 0x44 */ BitSet32 m_flags; /* bit 0: Update does not advance the path control */
+    /* 0x44 */ BitSet32 m_flags; /* FLAG_STOPPED: Update does not advance m_pathControl */
 
   private:
     /* Copying is unrecovered: an implicit copy would duplicate the owned pointer at 0x38 and the

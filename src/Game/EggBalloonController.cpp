@@ -187,8 +187,8 @@ void Controller::Update(float dt) {
         m_waitTime -= dt;
         if (m_waitTime < 0.0f) {
             m_waitTime = 0.0f;
-            if (m_flags.Test(0)) {
-                m_flags.Reset(0);
+            if (m_flags.Test(FLAG_WAITING)) {
+                m_flags.Reset(FLAG_WAITING);
             }
         }
     }
@@ -220,7 +220,7 @@ void Controller::Update(float dt) {
 
         bool pathEnded = false;
 
-        if (!m_flags.Test(0) && !m_flags.Test(1)) {
+        if (!m_flags.Test(FLAG_WAITING) && !m_flags.Test(FLAG_STOPPED)) {
             boost::weak_ptr<CharInfo> charInfo = m_object->GetCharInfo();
 
             pathEnded = m_pathControl->Update(charInfo);
@@ -288,8 +288,8 @@ void Controller::OnCommand(CharCommand &command) {
 
         if (moveStart != 0) {
             m_waitTime = 0.0f;
-            m_flags.Reset(0);
-            m_flags.Reset(1);
+            m_flags.Reset(FLAG_WAITING);
+            m_flags.Reset(FLAG_STOPPED);
         }
         break;
     }
@@ -300,9 +300,9 @@ void Controller::OnCommand(CharCommand &command) {
         if (moveEnd != 0) {
             m_waitTime = moveEnd->m_waitTime;
             if (m_waitTime > 0.0f) {
-                m_flags.Set(0);
+                m_flags.Set(FLAG_WAITING);
             } else {
-                m_flags.Set(1);
+                m_flags.Set(FLAG_STOPPED);
             }
         }
         break;
@@ -326,7 +326,7 @@ void Controller::OnCommand(CharCommand &command) {
             if (m_pathControl != 0) {
                 m_pathControl->m_targetSpeed = accelerate->m_acceleration.x;
             }
-            m_flags.Reset(0);
+            m_flags.Reset(FLAG_WAITING);
         }
         break;
     }
@@ -340,7 +340,7 @@ void Controller::OnCommand(CharCommand &command) {
             if (m_pathControl != 0) {
                 m_pathControl->SetRoute(route, fraction);
             }
-            m_flags.Reset(0);
+            m_flags.Reset(FLAG_WAITING);
         }
         break;
     }

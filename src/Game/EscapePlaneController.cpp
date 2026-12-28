@@ -58,14 +58,21 @@ static float s_turnThreshold = DegreesToRadians(5.0f);
  * and method names are inferred from the code that uses them. */
 class UnkPathCtrl_8025FE00 {
   public:
+    /* Bit indices in m_flags (names inferred from Update, NextRoute, and SetRoute). */
+    enum Flag {
+        FLAG_TURNING = 1,          /* turning towards m_targetYaw in place */
+        FLAG_PLACE_AT_DISTANCE = 2 /* place the character at m_distance on the next Update */
+    };
+
     explicit UnkPathCtrl_8025FE00(const boost::weak_ptr<CharInfo> &charInfo);
 
     /* Selects route if it is not before the current one, with fraction (from 0 to 1) of its path
-     * as the distance, and sets flag 2 so that the next Update places the character there. */
+     * as the distance, and sets FLAG_PLACE_AT_DISTANCE so that the next Update places the
+     * character there. */
     void SetRoute(int route, float fraction);
     /* Goes on to the next route, keeping the speeds. Returns false when there is none or when
-     * SetupPath returns false for it. Sets flag 1 when the route's turnInPlace is true; otherwise
-     * places the character at the start of the path. */
+     * SetupPath returns false for it. Sets FLAG_TURNING when the route's turnInPlace is true;
+     * otherwise places the character at the start of the path. */
     bool NextRoute(const boost::weak_ptr<CharInfo> &charInfo);
     /* Moves the character along the path; see the definition. Returns what AdvanceAlongPath
      * returns. */
@@ -82,8 +89,7 @@ class UnkPathCtrl_8025FE00 {
     /* 0x64 */ float m_targetSpeed;
     /* 0x68 */ float field_0x68; /* the constructor clears it; nothing else in the file uses it */
     /* 0x6C */ float m_targetYaw;
-    /* bit 1: turning towards m_targetYaw in place; bit 2: place the character at the distance */
-    /* 0x70 */ BitSet32 m_flags;
+    /* 0x70 */ BitSet32 m_flags; /* Flag bits (FLAG_TURNING, FLAG_PLACE_AT_DISTANCE) */
 };
 CHECK_SIZEOF(UnkPathCtrl_8025FE00, 0x74);
 
@@ -112,7 +118,7 @@ UnkPathCtrl_8025FE00::UnkPathCtrl_8025FE00(const boost::weak_ptr<CharInfo> &char
                                                               &info->m_rotation, 0);
         info->m_rotation.y += s_yawOffset;
     }
-    m_flags.Reset(1);
+    m_flags.Reset(FLAG_TURNING);
 }
 
 bool UnkPathCtrl_8025FE00::SetupPath() {
@@ -137,18 +143,18 @@ bool UnkPathCtrl_8025FE00::SetupPath() {
 
 bool UnkPathCtrl_8025FE00::Update(const boost::weak_ptr<CharInfo> &charInfo) {
     if (boost::shared_ptr<CharInfo> info = charInfo.lock()) {
-        if (m_flags.Test(2)) {
+        if (m_flags.Test(FLAG_PLACE_AT_DISTANCE)) {
             m_path.MoveToLinkStart();
             UnkPathManager_8001B494::Instance()->AdvanceAlongPath(
                 &m_path, m_distance, 0, &info->m_position, &info->m_rotation, 0);
             info->m_rotation.y += s_yawOffset;
             m_targetYaw = info->m_rotation.y;
-            m_flags.Reset(2);
-        } else if (m_flags.Test(1) && m_targetYaw != info->m_rotation.y) {
+            m_flags.Reset(FLAG_PLACE_AT_DISTANCE);
+        } else if (m_flags.Test(FLAG_TURNING) && m_targetYaw != info->m_rotation.y) {
             info->m_rotation.y =
                 AdjustAngle(m_targetYaw, info->m_rotation.y, DegreesToRadians(0.5f));
             if (m_targetYaw == info->m_rotation.y) {
-                m_flags.Reset(1);
+                m_flags.Reset(FLAG_TURNING);
             }
             Angle3 rotation;
             return UnkPathManager_8001B494::Instance()->AdvanceAlongPath(
@@ -174,7 +180,7 @@ bool UnkPathCtrl_8025FE00::Update(const boost::weak_ptr<CharInfo> &charInfo) {
                 &m_path, m_distance, 0, &info->m_position, &rotation, 0);
             rotation.y += s_yawOffset;
             if (std::fabs(rotation.y - info->m_rotation.y) >= s_turnThreshold) {
-                m_flags.Set(1);
+                m_flags.Set(FLAG_TURNING);
                 m_targetYaw = rotation.y;
                 AudioManager::Instance()->Play(0x782F, &info->m_position, 0, SE_OPTION_POSITION);
             } else {
@@ -201,9 +207,9 @@ bool UnkPathCtrl_8025FE00::NextRoute(const boost::weak_ptr<CharInfo> &charInfo) 
     m_targetSpeed = targetSpeed;
 
     if (lbl_8054B8E0[m_route].turnInPlace) {
-        m_flags.Set(1);
+        m_flags.Set(FLAG_TURNING);
     } else {
-        m_flags.Reset(1);
+        m_flags.Reset(FLAG_TURNING);
         if (boost::shared_ptr<CharInfo> info = charInfo.lock()) {
             UnkPathManager_8001B494::Instance()->AdvanceAlongPath(
                 &m_path, 0.0f, 0, &info->m_position, &info->m_rotation, 0);
@@ -222,7 +228,7 @@ void UnkPathCtrl_8025FE00::SetRoute(int route, float fraction) {
     if (0.0f <= fraction && fraction <= 1.0f) {
         m_distance = fraction * m_path.GetLength();
     }
-    m_flags.Set(2);
+    m_flags.Set(FLAG_PLACE_AT_DISTANCE);
 }
 
 namespace EscapePlaneController {
@@ -296,7 +302,7 @@ void Controller::Update(float dt) {
 
         bool pathEnded = false;
 
-        if (!m_flags.Test(0)) {
+        if (!m_flags.Test(FLAG_STOPPED)) {
             boost::weak_ptr<CharInfo> charInfo = m_object->GetCharInfo();
 
             pathEnded = m_pathControl->Update(charInfo);
@@ -364,7 +370,7 @@ void Controller::OnCommand(CharCommand &command) {
 
         if (moveStart != 0) {
             m_waitTime = 0.0f;
-            m_flags.Reset(0);
+            m_flags.Reset(FLAG_STOPPED);
         }
         break;
     }
@@ -375,7 +381,7 @@ void Controller::OnCommand(CharCommand &command) {
         if (moveEnd != 0) {
             m_waitTime = moveEnd->m_waitTime;
             if (m_waitTime <= 0.0f) {
-                m_flags.Set(0);
+                m_flags.Set(FLAG_STOPPED);
             }
         }
         break;
@@ -399,7 +405,7 @@ void Controller::OnCommand(CharCommand &command) {
             if (m_pathControl != 0) {
                 m_pathControl->m_targetSpeed = accelerate->m_acceleration.x;
             }
-            m_flags.Reset(0);
+            m_flags.Reset(FLAG_STOPPED);
         }
         break;
     }
@@ -413,7 +419,7 @@ void Controller::OnCommand(CharCommand &command) {
             if (m_pathControl != 0) {
                 m_pathControl->SetRoute(route, fraction);
             }
-            m_flags.Reset(0);
+            m_flags.Reset(FLAG_STOPPED);
         }
         break;
     }

@@ -39,10 +39,13 @@ static const float s_objectHeight = MetersToUnits(1.3f);
 static const float s_objectFarDistance = MetersToUnits(40.0f);
 
 /* The state that the owner remembers between the creations of a giant lantern (class name from
- * RTTI, derived from SetAdapterState): bit 0 of the flags is set once the lantern has been lit
- * (behaviour inferred). */
+ * RTTI, derived from SetAdapterState): FLAG_LIT is set once the lantern has been lit (behaviour
+ * inferred). */
 class GiantLanternSetState : public SetAdapterState {
   public:
+    /* Bit indices in m_flags (name inferred from GiantLantern). */
+    enum Flag { FLAG_LIT = 0 };
+
     GiantLanternSetState() {
         m_flags.Clear();
     }
@@ -82,7 +85,7 @@ GiantLantern::GiantLantern(Task *parent, SetAdapter *owner) : Gadget(parent, own
         }
     }
 
-    if (m_data->m_flags.Test(0)) {
+    if (m_data->m_flags.Test(GiantLanternSetState::FLAG_LIT)) {
         m_effect = PlayStageEffect(&m_charInfo->m_position, &s_effectDirection, 0x1E);
         m_sound = PlayLoopAt(0x7430, &m_charInfo->m_position, this);
 
@@ -134,7 +137,7 @@ void GiantLantern::Create(SetAdapter *owner) {
 }
 
 void GiantLantern::UpdateBody(float dt) {
-    if (m_flags.Test(0)) {
+    if (m_flags.Test(FLAG_IGNITE_PENDING)) {
         if (m_effect.expired()) {
             m_effect = PlayStageEffect(&m_charInfo->m_position, &s_effectDirection, 0x1E);
         }
@@ -153,7 +156,7 @@ void GiantLantern::UpdateBody(float dt) {
         }
 
         SwitchManager::Instance()->SetStateAndKeep(m_comId, 1);
-        m_data->m_flags.Set(0);
+        m_data->m_flags.Set(GiantLanternSetState::FLAG_LIT);
 
         {
             boost::shared_ptr<Mission::Mission> mission =
@@ -166,7 +169,7 @@ void GiantLantern::UpdateBody(float dt) {
 
         m_owner->KeepState();
         m_missionTarget.reset();
-        m_flags.Reset(0);
+        m_flags.Reset(FLAG_IGNITE_PENDING);
     }
 }
 
@@ -203,11 +206,11 @@ void GiantLantern::UpdatePositions() {
 }
 
 void GiantLantern::OnDamage(AttackCallbackParam &param) {
-    if (!m_data->m_flags.Test(0) && IsAttackedByPlayerOrNpc(param)) {
+    if (!m_data->m_flags.Test(GiantLanternSetState::FLAG_LIT) && IsAttackedByPlayerOrNpc(param)) {
         boost::shared_ptr<CharaColliAttack> attack(param.m_attacker.lock());
 
         if (attack.get() != 0 && (attack->m_kindFlags & ATTACK_KIND_FIRE) != 0) {
-            m_flags.Set(0);
+            m_flags.Set(FLAG_IGNITE_PENDING);
             param.m_result = ATTACK_RESULT_DAMAGED;
             return;
         }

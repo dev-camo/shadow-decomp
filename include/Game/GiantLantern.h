@@ -24,6 +24,9 @@ class GiantLanternSetState;
  * member names are inferred unless they are placeholders. */
 class GiantLantern : public Gadget {
   public:
+    /* Bit indices in m_flags (name inferred from OnDamage and UpdateBody). */
+    enum Flag { FLAG_IGNITE_PENDING = 0 };
+
     GiantLantern(Task *parent, SetAdapter *owner);
     virtual ~GiantLantern();
     virtual void UpdateBody(float dt);
@@ -59,7 +62,8 @@ class GiantLantern : public Gadget {
     /* Present while the lantern is unlit. */
     /* 0x40 */ boost::shared_ptr<GiMissionTarget> m_missionTarget;
     /* 0x48 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
-    /* Bit 0 is set by OnDamage when the lantern is lit and consumed by UpdateBody. */
+    /* FLAG_IGNITE_PENDING is set by OnDamage when a player or NPC hits the unlit lantern with
+     * fire. The next UpdateBody lights the lantern and clears the flag. */
     /* 0x50 */ BitSet32 m_flags;
     /* 0x54 */ GiantLanternSetState *m_data;
     /* 0x58 */ AudioLoopHandle m_sound;
