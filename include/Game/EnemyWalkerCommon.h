@@ -41,17 +41,17 @@ class EnemyWalkerCommon : public TEnemyCommonBase,
     }
 
     /* fn_8017CA2C and fn_8017CBAC pass the object at field_0x268, when there is one, the enemy's
-     * position (fn_8017C690), the vector that slot 0x30 of the enemy's movement component returns,
-     * 0 and the word that its slot 0x2C returns. */
+     * position, the vector that slot 0x30 of the enemy's movement component returns, 0 and the word
+     * that its slot 0x2C returns. */
     void fn_8017CA2C() {
         if (field_0x268) {
-            field_0x268->PlayOneShot(fn_8017C690(this), m_enemy->m_movement->fn_8017CAC8(), 0,
+            field_0x268->PlayOneShot(&GetPosition(), m_enemy->m_movement->fn_8017CAC8(), 0,
                                      m_enemy->m_movement->fn_8017CAC0());
         }
     }
     void fn_8017CBAC() {
         if (field_0x268) {
-            field_0x268->PlayContinuous(fn_8017C690(this), m_enemy->m_movement->fn_8017CAC8(), 0,
+            field_0x268->PlayContinuous(&GetPosition(), m_enemy->m_movement->fn_8017CAC8(), 0,
                                         m_enemy->m_movement->fn_8017CAC0());
         }
     }

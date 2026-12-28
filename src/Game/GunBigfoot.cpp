@@ -215,7 +215,7 @@ GunBigfoot::~GunBigfoot() {
 
 void GunBigfoot::fn_8019B35C(SetAdapter *owner) {
     fn_8019B360(owner);
-    fn_8019B404(*fn_8017C690(this), *fn_8017C684(this));
+    fn_8019B404(GetPosition(), GetRotation());
     m_control->fn_8017C680();
 }
 
@@ -245,7 +245,7 @@ void GunBigfoot::fn_8019B360(SetAdapter *owner) {
     owner->GetParams(&m_setData, sizeof(m_setData));
     switch (m_setData.appearType) {
     case APPEAR_DROP:
-        fn_8017C690(this)->y += m_setData.offsetY;
+        GetPosition().y += m_setData.offsetY;
         break;
     case APPEAR_HOVERING:
     case APPEAR_ZUTTO_HOVERING:
@@ -268,8 +268,8 @@ void GunBigfoot::fn_801A84DC() {
     EnemyStatusCommon::fn_801A84DC();
     Vector3 velocity(0.0f, 40.0f, 0.0f);
     int weaponType = m_setData.weaponType;
-    SpawnScatteringWeapon(*fn_8017C690(this) + Vector3(0.0f, 30.0f, 0.0f), *fn_8017C684(this),
-                          velocity, s_weaponKinds[weaponType], -1);
+    SpawnScatteringWeapon(GetPosition() + Vector3(0.0f, 30.0f, 0.0f), GetRotation(), velocity,
+                          s_weaponKinds[weaponType], -1);
 }
 
 void GunBigfoot::fn_801919C0() {
@@ -352,7 +352,7 @@ void GunBigfoot::FireMissile() {
             boost::shared_ptr<Weapon::LockonTarget>(new Weapon::LockonTarget());
         if (target) {
             boost::weak_ptr<CharInfo> targetInfo =
-                PlayerManager::Instance()->GetNearestPlayer(fn_8017C690(this));
+                PlayerManager::Instance()->GetNearestPlayer(&GetPosition());
             boost::shared_ptr<CharInfo> character = targetInfo.lock();
             if (character) {
                 boost::shared_ptr<Player::PlayerBase> player =
@@ -386,7 +386,7 @@ bool GunBigfoot::fn_8019B40C(UnkEnemyDispEvent_8019B40C *event) {
     case 0x12:
         UnkManager_80009548::Instance()->StartShake(
             0.5f, SonicteamUSA::System::Camera::CAMERA_SHAKE_WEAK, 0);
-        fn_8034DE08(8, fn_8017C690(this), -2);
+        fn_8034DE08(8, &GetPosition(), -2);
         fn_8019AA40(this, 0x601F, true);
         return true;
     case 0x11:

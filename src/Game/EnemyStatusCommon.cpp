@@ -269,7 +269,7 @@ void EnemyStatusCommon::fn_801A8CE8() {
 }
 
 void EnemyStatusCommon::BeginStatusUpdate(float dt) {
-    *fn_801A89F0(m_enemy) = *fn_8017C690(m_enemy);
+    *fn_801A89F0(m_enemy) = m_enemy->GetPosition();
     fn_80181F0C(m_enemy)->Clear();
 
     if ((m_damageTimer -= dt) < 0.0f) {
@@ -461,12 +461,12 @@ void EnemyStatusCommon::fn_801A8020(AttackCallbackParam *param) {
     if (std::fabs(fn_8019B184(m_enemy, &param->m_direction)) < 0.75f * g_pi) {
         m_damageDirection = DAMAGE_FRONT;
         if (fn_801A84AC()) {
-            fn_8017C684(m_enemy)->y = fn_8019B1D8(m_enemy, param->m_direction);
+            m_enemy->GetRotation().y = fn_8019B1D8(m_enemy, param->m_direction);
         }
     } else {
         m_damageDirection = DAMAGE_BACK;
         if (fn_801A84AC()) {
-            fn_8017C684(m_enemy)->y = fn_8019B1D8(m_enemy, -param->m_direction);
+            m_enemy->GetRotation().y = fn_8019B1D8(m_enemy, -param->m_direction);
         }
     }
 }
@@ -475,7 +475,7 @@ void EnemyStatusCommon::fn_801A7FA0() {
     /* USA (GUPE8P) only does this while the enemy is inside its boundary; Japan (GUPJ8P) and PAL
      * (GUPP8P) always do. */
 #if defined(VERSION_GUPE8P)
-    if (m_enemy->IsInBoundary(*fn_8017C690(m_enemy))) {
+    if (m_enemy->IsInBoundary(m_enemy->GetPosition())) {
         fn_8017B710(1);
         fn_8017B718(0);
     }

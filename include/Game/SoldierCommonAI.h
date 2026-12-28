@@ -15,8 +15,8 @@ class SoldierCommonAI : public EnemyBaseAI {
   public:
     virtual ~SoldierCommonAI() {}
 
-    /* Returns the vector (0, 0, -1) turned about the y axis by the enemy's home yaw
-     * (behaviour from its body). */
+    /* Returns the vector (0, 0, -1) turned about the y axis by the enemy's home yaw (behaviour from
+     * its body). */
     Vector3 fn_801892E0();
 
   protected:

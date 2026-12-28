@@ -90,9 +90,10 @@ class Enemy : public EnemyParamObjBase,
     }
 
     /* TEnemySetBase stores the placement here before the enemy applies its appearance offsets. The
-     * current position and rotation live in m_charInfo. Names and membership are inferred.
-     * The PS2 release (SLUS-21261) returns addresses at 0x373B90 and 0x3FFDE0. All callers
-     * read the results, suggesting const references. */
+     * current position and rotation live in m_charInfo. Names and membership are inferred. The PS2
+     * release (SLUS-21261) returns addresses at 0x373B90 and 0x3FFDE0. All callers read the
+     * results, suggesting const references. An unstripped PS2 binary of Sonic Heroes uses the term
+     * "home" in TObjEnemy::GetEnemyHomePosition. */
     const Vector3 &GetHomePosition() const {
         return m_homePosition;
     }
@@ -101,14 +102,26 @@ class Enemy : public EnemyParamObjBase,
         return m_homeRotation;
     }
 
-    /* These copies follow their caller in TEnemySetTask.cpp in reverse call order
-     * (USA (GUPE8P) 0x801A7340 and 0x801A735C). */
+    /* These copies follow their caller in TEnemySetTask.cpp in reverse call order (USA (GUPE8P)
+     * 0x801A7340 and 0x801A735C). */
     void SetHomePosition(const Vector3 &position) {
         m_homePosition = position;
     }
 
     void SetHomeRotation(const Angle3 &rotation) {
         m_homeRotation = rotation;
+    }
+
+    /* The AI changes the character's position and rotation in place. The PS2 release (SLUS-21261)
+     * writes through the results of both getters in TEnemySetBase after calls at 0x47DB5C and
+     * 0x47DB74. On the GameCube, both copies follow their first caller in EggPawn.cpp. Names,
+     * membership and references are inferred. */
+    Angle3 &GetRotation() {
+        return m_charInfo->m_rotation;
+    }
+
+    Vector3 &GetPosition() {
+        return m_charInfo->m_position;
     }
 
     /* Copies vector into field_0x6C. Defined in the class: the original calls it out of line, and
@@ -193,8 +206,6 @@ extern "C" {
 inline float fn_8017C3B0(Enemy *enemy) {
     return enemy->m_charInfo->GetFrameTime()->time;
 }
-Angle3 *fn_8017C684(Enemy *enemy);
-Vector3 *fn_8017C690(Enemy *enemy);
 /* Returns the address of m_charInfo's m_rotateOrder (0x80193714, behaviour from its body), which
  * FlyerCommonBase::fn_80193460 passes to SlerpRotation. */
 RotateOrder *fn_80193714(Enemy *enemy);
@@ -254,16 +265,16 @@ void fn_8019AAD4(Enemy *enemy, float value);
  * between half of range and range and an angle, and corrects a point that IsInMoveRange
  * rejects). */
 Vector3 fn_8019AADC(Enemy *enemy, const Vector3 *center, float range);
-/* Stores in field_0x40 the character info that PlayerManager::GetNearestPlayer returns for
- * fn_8017C690's position and returns whether it locks to a non-null pointer whose m_position
- * IsInBoundary accepts (behaviour from its body). */
+/* Stores in field_0x40 the character info that PlayerManager::GetNearestPlayer returns for the
+ * enemy's position and returns whether it locks to a non-null pointer whose m_position IsInBoundary
+ * accepts (behaviour from its body). */
 bool fn_8019AF04(Enemy *enemy);
 /* Stores in out the home position plus (0, 0, length) turned by a random angle (RotateY), where
- * length is random up to range when range is above 0 and below GetMoveRange(), and up to
- * that value otherwise (behaviour from its body). */
+ * length is random up to range when range is above 0 and below GetMoveRange(), and up to that value
+ * otherwise (behaviour from its body). */
 void fn_8019B000(const Enemy *enemy, Vector3 *out, float range);
-/* Returns the length of the enemy's position (fn_8017C690) minus target with the y component
- * replaced by 0.0f (behaviour from its body). */
+/* Returns the length of the enemy's position minus target with the y component replaced by 0.0f
+ * (behaviour from its body). */
 float fn_8019B298(Enemy *enemy, const Vector3 *target);
 /* Stores in field_0x84 the pitch and yaw that ForwardToAngles gives for direction, and 0.0f. */
 void fn_8019B0B0(Enemy *enemy, const Vector3 *direction);
@@ -273,17 +284,16 @@ void fn_8019B0F8(Enemy *enemy, const Angle3 *rotation);
 /* Returns std::atan2 of direction's x and z (behaviour from its body). The reference is inferred:
  * EnemyStatusCommon::fn_801A8020 passes the result of a negation directly, without a copy. */
 float fn_8019B1D8(Enemy *enemy, const Vector3 &direction);
-/* The y angle of fn_8017C684 minus the angle that fn_8019B1D8 gives for direction (std::atan2 of
- * its x and z), wrapped by NormalizeAngle (behaviour from its body). */
+/* The current yaw minus the angle that fn_8019B1D8 gives for direction (std::atan2 of its x and z),
+ * wrapped by NormalizeAngle (behaviour from its body). */
 float fn_8019B184(Enemy *enemy, const Vector3 *direction);
-/* Returns the squared length (Vector3::LengthSquared) of the enemy's position (fn_8017C690) minus
- * point (behaviour from its body). */
-float fn_8019B200(Enemy *enemy, const Vector3 *point);
-/* Returns the distance from the enemy's position (fn_8017C690) to point (behaviour from its
- * body). */
-float fn_8019B24C(Enemy *enemy, const Vector3 *point);
-/* The length of the x and z components of the enemy's position (fn_8017C690) minus target
+/* Returns the squared length (Vector3::LengthSquared) of the enemy's position minus point
  * (behaviour from its body). */
+float fn_8019B200(Enemy *enemy, const Vector3 *point);
+/* Returns the distance from the enemy's position to point (behaviour from its body). */
+float fn_8019B24C(Enemy *enemy, const Vector3 *point);
+/* The length of the x and z components of the enemy's position minus target (behaviour from its
+ * body). */
 float fn_8019B298(Enemy *enemy, const Vector3 *target);
 }
 

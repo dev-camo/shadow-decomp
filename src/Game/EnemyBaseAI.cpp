@@ -180,7 +180,7 @@ Unk8019F85C::Unk8019F85C() : field_0x8(0) {}
 
 void Unk8019F85C::fn_8019F74C() {
     field_0x8 = 1;
-    field_0xC = *field_0x4->fn_8017C3C8() - *fn_8017C690(m_enemy);
+    field_0xC = *field_0x4->fn_8017C3C8() - m_enemy->GetPosition();
     Vector3 vector(field_0xC);
     vector.y = 0.0f;
     field_0x18 = vector.Length();
@@ -192,7 +192,7 @@ void Unk8019F85C::fn_8019F74C() {
     } else {
         field_0x1C = 0.0f;
         field_0x20 = g_pi;
-        field_0x24 = fn_8017C684(m_enemy)->y;
+        field_0x24 = m_enemy->GetRotation().y;
     }
 }
 
@@ -227,13 +227,13 @@ const Vector3 *Unk8019F85C::fn_8019F65C() {
 bool Unk8019F2D4::fn_8019F53C(const Vector3 *direction) {
     float yaw = std::atan2(-direction->x, -direction->z);
     float limit = field_0x8 * field_0x4->GetDeltaTime();
-    float step = std::fabs(0.5f * NormalizeAngle(fn_8017C684(m_enemy)->y - yaw));
+    float step = std::fabs(0.5f * NormalizeAngle(m_enemy->GetRotation().y - yaw));
     step = limit < step ? limit : step;
     float minimum = DegreesToRadians(1.0f);
     step = step > minimum ? step : minimum;
     bool done = false;
-    fn_8017C684(m_enemy)->y = AdjustAngle(yaw, fn_8017C684(m_enemy)->y, step);
-    if (std::fabs(yaw - fn_8017C684(m_enemy)->y) < DegreesToRadians(1.0f)) {
+    m_enemy->GetRotation().y = AdjustAngle(yaw, m_enemy->GetRotation().y, step);
+    if (std::fabs(yaw - m_enemy->GetRotation().y) < DegreesToRadians(1.0f)) {
         done = true;
     }
     return done;
@@ -247,22 +247,22 @@ bool Unk8019F2D4::fn_8019F2E0(const Vector3 *direction) {
         angles.x = DegreesToRadians(-45.0f);
     }
     float limit = field_0x8 * field_0x4->GetDeltaTime();
-    float pitchStep = std::fabs(0.5f * NormalizeAngle(fn_8017C684(m_enemy)->x - angles.x));
-    float yawStep = std::fabs(0.5f * NormalizeAngle(fn_8017C684(m_enemy)->y - angles.y));
+    float pitchStep = std::fabs(0.5f * NormalizeAngle(m_enemy->GetRotation().x - angles.x));
+    float yawStep = std::fabs(0.5f * NormalizeAngle(m_enemy->GetRotation().y - angles.y));
     pitchStep = limit < pitchStep ? limit : pitchStep;
     float minimum = DegreesToRadians(1.0f);
     pitchStep = pitchStep > minimum ? pitchStep : minimum;
     yawStep = limit < yawStep ? limit : yawStep;
     yawStep = yawStep > minimum ? yawStep : minimum;
-    fn_8017C684(m_enemy)->y = AdjustAngle(angles.y, fn_8017C684(m_enemy)->y, yawStep);
-    fn_8017C684(m_enemy)->x = AdjustAngle(angles.x, fn_8017C684(m_enemy)->x, pitchStep);
-    fn_8017C684(m_enemy)->z = AdjustAngle(0.0f, fn_8017C684(m_enemy)->z, limit);
+    m_enemy->GetRotation().y = AdjustAngle(angles.y, m_enemy->GetRotation().y, yawStep);
+    m_enemy->GetRotation().x = AdjustAngle(angles.x, m_enemy->GetRotation().x, pitchStep);
+    m_enemy->GetRotation().z = AdjustAngle(0.0f, m_enemy->GetRotation().z, limit);
     bool pitchDone = false;
     bool yawDone = false;
-    if (std::fabs(angles.y - fn_8017C684(m_enemy)->y) < DegreesToRadians(1.0f)) {
+    if (std::fabs(angles.y - m_enemy->GetRotation().y) < DegreesToRadians(1.0f)) {
         yawDone = true;
     }
-    if (std::fabs(angles.x - fn_8017C684(m_enemy)->x) < DegreesToRadians(1.0f)) {
+    if (std::fabs(angles.x - m_enemy->GetRotation().x) < DegreesToRadians(1.0f)) {
         pitchDone = true;
     }
     return pitchDone & yawDone;
@@ -462,7 +462,7 @@ void EnemyBaseAI::fn_8019DC9C(CharCommand &command) {
                     RwFrameUpdateObjects(frame);
                 }
             }
-            fn_8028CFC4(&vacuum, model, fn_8017C690(m_enemy), fn_8017C684(m_enemy), false);
+            fn_8028CFC4(&vacuum, model, &m_enemy->GetPosition(), &m_enemy->GetRotation(), false);
             if (boost::shared_ptr<CharInfo> owner = fn_801DADFC(&vacuum).lock()) {
                 m_enemy->m_status->AddKillScore(owner);
                 if (fn_8021C958(owner)) {
@@ -490,12 +490,12 @@ void EnemyBaseAI::fn_8019DC9C(CharCommand &command) {
 
 const Vector3 *EnemyBaseAI::fn_8017C3C8() {
     boost::weak_ptr<CharInfo> target =
-        PlayerManager::Instance()->GetNearestPlayer(fn_8017C690(m_enemy));
+        PlayerManager::Instance()->GetNearestPlayer(&m_enemy->GetPosition());
     if (!target.expired()) {
         boost::shared_ptr<CharInfo> character = target.lock();
         return &character->m_position;
     }
-    return fn_8017C690(m_enemy);
+    return &m_enemy->GetPosition();
 }
 
 const Angle3 *EnemyBaseAI::fn_8019B428() {
@@ -504,7 +504,7 @@ const Angle3 *EnemyBaseAI::fn_8019B428() {
     if (character) {
         return &character->m_rotation;
     }
-    return fn_8017C684(m_enemy);
+    return &m_enemy->GetRotation();
 }
 
 float EnemyBaseAI::fn_8019B430() {
@@ -513,7 +513,7 @@ float EnemyBaseAI::fn_8019B430() {
     if (character) {
         return character->m_rotation.y;
     }
-    return fn_8017C684(m_enemy)->y;
+    return m_enemy->GetRotation().y;
 }
 
 /* When the character info nearest to the enemy (PlayerManager::GetNearestPlayer) has not expired
@@ -525,7 +525,7 @@ float EnemyBaseAI::fn_8019B430() {
  * it. */
 Vector3 EnemyBaseAI::fn_80196628(float radius) {
     boost::weak_ptr<CharInfo> target =
-        PlayerManager::Instance()->GetNearestPlayer(fn_8017C690(m_enemy));
+        PlayerManager::Instance()->GetNearestPlayer(&m_enemy->GetPosition());
     if (!target.expired()) {
         boost::shared_ptr<Player::PlayerBase> player =
             boost::dynamic_pointer_cast<Player::PlayerBase>(target.lock());
@@ -533,7 +533,7 @@ Vector3 EnemyBaseAI::fn_80196628(float radius) {
             const UnkCameraModePoints_8000AA70 &view =
                 UnkManager_80009548::Instance()->GetView(player->GetUserID());
 
-            Vector3 enemyScreen(fn_8000F57C(&view, fn_8017C690(m_enemy), 0));
+            Vector3 enemyScreen(fn_8000F57C(&view, &m_enemy->GetPosition(), 0));
             bool enemyVisible = true;
             if (enemyScreen.x < -1.0f || enemyScreen.x > 1.0f || enemyScreen.y < -1.0f ||
                 enemyScreen.y > 1.0f || enemyScreen.z > 0.0f) {
@@ -555,7 +555,7 @@ Vector3 EnemyBaseAI::fn_80196628(float radius) {
                 } else {
                     distance = 50.0f;
                 }
-                Vector3 offset(*fn_8017C690(m_enemy) - player->m_position);
+                Vector3 offset(m_enemy->GetPosition() - player->m_position);
                 offset.y = 0.0f;
                 offset.Normalize();
                 offset *= distance;
@@ -580,7 +580,7 @@ Vector3 EnemyBaseAI::fn_80196628(float radius) {
             return result;
         }
     }
-    return *fn_8017C690(m_enemy);
+    return m_enemy->GetPosition();
 }
 
 void EnemyBaseAI::fn_8019D504() {
@@ -758,7 +758,7 @@ void EnemyAIState_EnemyBaseAI_Guard::Exit() {}
 
 void EnemyAIState_EnemyBaseAI_Wait::Enter() {
     m_ai->m_enemy->fn_8017DE10(m_ai->m_enemy->GetHomePosition());
-    Vector3 offset(m_ai->m_enemy->field_0x6C - *fn_8017C690(m_ai->m_enemy));
+    Vector3 offset(m_ai->m_enemy->field_0x6C - m_ai->m_enemy->GetPosition());
     offset.y = 0.0f;
     if (fn_8019B298(m_ai->m_enemy, &m_ai->m_enemy->field_0x6C) < 10.0f &&
         std::fabs(fn_8019B184(m_ai->m_enemy, &offset)) < DegreesToRadians(1.0f)) {

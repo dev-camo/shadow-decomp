@@ -26,7 +26,7 @@ void FlyerCommonBase::fn_80193790(UnkFlyerSetData_801907A8 *setData) {
         field_0x2E0 = setData->moveSpeedRatio * m_enemy->m_parameter->fn_80181F04();
         field_0x2E4 = 0.0f;
         field_0x300.Clear();
-        field_0x268.fn_801A6588(0.0f, fn_8017C690(m_enemy), fn_8017C684(m_enemy));
+        field_0x268.fn_801A6588(0.0f, &m_enemy->GetPosition(), &m_enemy->GetRotation());
         if (fn_80183AC4()) {
             field_0x2E8 = setData->attackStart * field_0x268.field_0x58;
             field_0x2EC = setData->attackEnd * field_0x268.field_0x58;
@@ -63,7 +63,7 @@ void FlyerCommonBase::fn_80193460(float dt) {
     switch (field_0x2F4) {
     case 0:
         if (!field_0x268.fn_801A6588(field_0x2E4, &position, &rotation)) {
-            field_0x300 = position - *fn_8017C690(m_enemy);
+            field_0x300 = position - m_enemy->GetPosition();
             if (field_0x300.LengthSquared() > step * step) {
                 field_0x300 = field_0x300.Normalized() * step;
             }
@@ -75,10 +75,10 @@ void FlyerCommonBase::fn_80193460(float dt) {
                     Angle3 from;
                     from = rotation;
                     Angle3 to;
-                    to = *fn_8017C684(m_enemy);
+                    to = m_enemy->GetRotation();
                     rotation = SlerpRotation(&from, &to, *fn_80193714(m_enemy), field_0x2F8);
                 }
-                *fn_8017C684(m_enemy) = rotation;
+                m_enemy->GetRotation() = rotation;
             } else {
                 field_0x2F8 = 1.0f;
                 field_0x2FC = 1.0f;

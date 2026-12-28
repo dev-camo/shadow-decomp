@@ -380,7 +380,7 @@ static void StretchChaosArm(_stMtnCallbackParam *data) {
     MotionMatrixToMatrix34(&node, data->matrix);
     float targetScale = 1.0f;
     Angle2 angles;
-    Vector3 offset(chaos->Enemy::field_0x6C - *fn_8017C690(chaos));
+    Vector3 offset(chaos->Enemy::field_0x6C - chaos->GetPosition());
     float distance = offset.Length();
     float range = 50.0f * chaos->m_bodyScale;
     float ratio = 1.0f;
@@ -491,7 +491,7 @@ BkChaos::~BkChaos() {
 
 void BkChaos::fn_8019B35C(SetAdapter *owner) {
     fn_8019B360(owner);
-    fn_8019B404(*fn_8017C690(this), *fn_8017C684(this));
+    fn_8019B404(GetPosition(), GetRotation());
     m_control->fn_8017C680();
 }
 
@@ -513,7 +513,7 @@ void BkChaos::fn_8019B360(SetAdapter *owner) {
     offset = m_setData.moveHeightOffset;
     height = m_setData.moveHeight;
 
-    float y = fn_8017C690(this)->y;
+    float y = GetPosition().y;
 
     m_moveHeightMax = offset + (y + height);
     m_moveHeightMin = offset + (y - height);

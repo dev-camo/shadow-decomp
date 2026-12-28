@@ -129,7 +129,7 @@ void EnemyAIState_BkWingSmallAI_Attack::Enter() {
 
 void EnemyAIState_BkWingSmallAI_Attack::Update() {
     float distance = fn_8019B24C(m_ai->m_enemy, &m_ai->m_enemy->field_0x6C);
-    m_ai->field_0x90 = m_ai->m_enemy->field_0x6C - *fn_8017C690(m_ai->m_enemy);
+    m_ai->field_0x90 = m_ai->m_enemy->field_0x6C - m_ai->m_enemy->GetPosition();
     switch (m_ai->field_0x24) {
     case 0:
         m_ai->field_0x60.fn_8019F2E0(&m_ai->field_0x90);

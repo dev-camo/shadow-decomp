@@ -145,7 +145,7 @@ BkGiant::~BkGiant() {
 
 void BkGiant::fn_8019B35C(SetAdapter *owner) {
     fn_8019B360(owner);
-    fn_8019B404(*fn_8017C690(this), *fn_8017C684(this));
+    fn_8019B404(GetPosition(), GetRotation());
     m_control->fn_8017C680();
 }
 
@@ -153,7 +153,7 @@ void BkGiant::fn_8019B360(SetAdapter *owner) {
     TEnemySetBase::fn_8019B360(owner);
     owner->GetParams(&m_setData, sizeof(m_setData));
     if (m_setData.appearType == APPEAR_DROP) {
-        fn_8017C690(this)->y += m_setData.offsetY;
+        GetPosition().y += m_setData.offsetY;
     }
 }
 
@@ -194,7 +194,7 @@ void BkGiant::fn_801A84DC() {
     EnemyStatusCommon::fn_801A84DC();
     fn_8019A954(this, 0x6035, true);
     if (m_weapon != NULL) {
-        float yaw = fn_8017C684(this)->y;
+        float yaw = GetRotation().y;
         if (m_enemy->m_status->GetDamageDirection() == DAMAGE_BACK) {
             yaw = -yaw;
         }
@@ -251,7 +251,7 @@ bool BkGiant::fn_8019B40C(UnkEnemyDispEvent_8019B40C *event) {
     case 0x15:
         UnkManager_80009548::Instance()->StartShake(
             0.5f, SonicteamUSA::System::Camera::CAMERA_SHAKE_WEAK, 0);
-        fn_8034DE08(8, fn_8017C690(this), -2);
+        fn_8034DE08(8, &GetPosition(), -2);
         fn_8019AA40(this, 0x602C, true);
         break;
     case 0x16:
@@ -320,7 +320,7 @@ void BkGiant::fn_801A8020(AttackCallbackParam *param) {
     if (attack) {
         if (m_setData.guard != 0 && (attack->m_kindFlags & ATTACK_KIND_BULLET) &&
             std::fabs(fn_8019B184(m_enemy, &param->m_direction)) < 0.75f * g_pi) {
-            fn_8017C684(this)->y = fn_8019B1D8(this, param->m_direction);
+            GetRotation().y = fn_8019B1D8(this, param->m_direction);
             fn_8017B83C()->Set(5);
             fn_8019AA40(this, 0x602F, true);
             param->m_result = ATTACK_RESULT_BLOCKED;

@@ -205,7 +205,7 @@ void BkWingLargeBase::fn_801919C0() {
 
 void BkWingLargeBase::fn_8019B35C(SetAdapter *owner) {
     fn_8019B360(owner);
-    fn_8019B404(*fn_8017C690(this), *fn_8017C684(this));
+    fn_8019B404(GetPosition(), GetRotation());
     m_control->fn_8017C680();
 }
 
@@ -221,7 +221,7 @@ bool BkWingLargeBase::fn_8019B40C(UnkEnemyDispEvent_8019B40C *event) {
     }
     switch (event->field_0x0) {
     case 8:
-        fn_80190EC8(*fn_8017C690(this), *fn_8017C684(this));
+        fn_80190EC8(GetPosition(), GetRotation());
         break;
     case 0xF:
         fn_8019AA40(this, 0x2056, true);

@@ -1,5 +1,5 @@
-/* SoldierCommonBase sets up the waiting points here. The file name is unknown.
- * Definitions are in reverse order because the compiler emits the last one first. */
+/* SoldierCommonBase sets up the waiting points here. The file name is unknown. Definitions are in
+ * reverse order because the compiler emits the last one first. */
 #include "Game/SoldierCommonBase.h"
 #include "Game/GunSoldierStateData.h"
 #include "Game/Random.h"

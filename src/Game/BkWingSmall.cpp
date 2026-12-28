@@ -82,7 +82,7 @@ void BkWingSmallBase::fn_8019B414(const Vector3 &position, const Vector3 &direct
 
 void BkWingSmallBase::fn_8019B35C(SetAdapter *owner) {
     fn_8019B360(owner);
-    fn_8019B404(*fn_8017C690(this), *fn_8017C684(this));
+    fn_8019B404(GetPosition(), GetRotation());
     m_control->fn_8017C680();
 }
 

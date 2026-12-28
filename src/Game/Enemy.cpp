@@ -61,20 +61,20 @@ static const char *s_enemyNames[16] = {
 #include <cmath>
 
 extern "C" float fn_8019B298(Enemy *enemy, const Vector3 *target) {
-    Vector3 diff(*fn_8017C690(enemy));
+    Vector3 diff(enemy->GetPosition());
     diff -= *target;
     diff.y = 0.0f;
     return diff.Length();
 }
 
 extern "C" float fn_8019B24C(Enemy *enemy, const Vector3 *point) {
-    Vector3 diff(*fn_8017C690(enemy));
+    Vector3 diff(enemy->GetPosition());
     diff -= *point;
     return diff.Length();
 }
 
 extern "C" float fn_8019B200(Enemy *enemy, const Vector3 *point) {
-    Vector3 diff(*fn_8017C690(enemy));
+    Vector3 diff(enemy->GetPosition());
     diff -= *point;
     return diff.LengthSquared();
 }
@@ -86,7 +86,7 @@ extern "C" float fn_8019B1D8(Enemy *enemy, const Vector3 &direction) {
 
 extern "C" float fn_8019B184(Enemy *enemy, const Vector3 *direction) {
     float angle = fn_8019B1D8(enemy, *direction);
-    return NormalizeAngle(fn_8017C684(enemy)->y - angle);
+    return NormalizeAngle(enemy->GetRotation().y - angle);
 }
 
 extern "C" void fn_8019B0F8(Enemy *enemy, const Angle3 *rotation) {
@@ -124,7 +124,7 @@ extern "C" void fn_8019B000(const Enemy *enemy, Vector3 *out, float range) {
 
 extern "C" bool fn_8019AF04(Enemy *enemy) {
     boost::weak_ptr<CharInfo> nearest =
-        PlayerManager::Instance()->GetNearestPlayer(fn_8017C690(enemy));
+        PlayerManager::Instance()->GetNearestPlayer(&enemy->GetPosition());
     boost::shared_ptr<CharInfo> locked = nearest.lock();
     if (locked && enemy->IsInBoundary(locked->m_position)) {
         enemy->field_0x40 = nearest;
@@ -142,7 +142,7 @@ bool Enemy::fn_8019AD0C() {
     if (fn_8019AEE0(this) < 10.0f) {
         return true;
     }
-    Vector3 dir = field_0x6C - *fn_8017C690(this);
+    Vector3 dir = field_0x6C - GetPosition();
     dir.y = 0.0f;
     fn_8019B0B0(this, &dir);
     if (fn_8019ABF4()) {
@@ -160,8 +160,7 @@ bool Enemy::fn_8019AD0C() {
     } else if (IsNearZero(dir)) {
         m_display->fn_8017F234(false);
     } else {
-        float dot =
-            Dot(dir.Normalized(), RotateY(Vector3(0.0f, 0.0f, -1.0f), fn_8017C684(this)->y));
+        float dot = Dot(dir.Normalized(), RotateY(Vector3(0.0f, 0.0f, -1.0f), GetRotation().y));
         if (dot < 0.0f) {
             dot = 0.2f;
         }
@@ -178,14 +177,14 @@ bool Enemy::fn_8019ABF4() {
     float dt = fn_8017C3B0(this);
     float turnSpeed = m_parameter->fn_8019AD04();
     float maxStep = turnSpeed * dt;
-    float halfDiff = std::fabs(0.5f * NormalizeAngle(field_0x84.y - fn_8017C684(this)->y));
+    float halfDiff = std::fabs(0.5f * NormalizeAngle(field_0x84.y - GetRotation().y));
     float step = maxStep < halfDiff ? maxStep : halfDiff;
     float minStep = DegreesToRadians(1.0f);
     float turnStep = step > minStep ? step : minStep;
-    float newY = AdjustAngle(field_0x84.y, fn_8017C684(this)->y, turnStep);
-    fn_8017C684(this)->y = newY;
+    float newY = AdjustAngle(field_0x84.y, GetRotation().y, turnStep);
+    GetRotation().y = newY;
     float tol = DegreesToRadians(1.0f);
-    if (std::fabs(field_0x84.y - fn_8017C684(this)->y) < tol) {
+    if (std::fabs(field_0x84.y - GetRotation().y) < tol) {
         return true;
     }
     return false;

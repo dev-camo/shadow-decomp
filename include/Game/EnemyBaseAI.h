@@ -50,9 +50,9 @@ struct Unk8019F944 {
 };
 CHECK_SIZEOF(Unk8019F944, 0x10);
 
-/* The object at EnemyBaseAI 0x38 (type name unknown). fn_8019F74C computes values for the
- * vector from the enemy's position (fn_8017C690) to the point returned by fn_8017C3C8.
- * The getters reuse them until EnemyBaseAI::PreUpdate clears the byte at 0x8. */
+/* The object at EnemyBaseAI 0x38 (type name unknown). fn_8019F74C computes values for the vector
+ * from the enemy's position to the point returned by fn_8017C3C8. The getters reuse them until
+ * EnemyBaseAI::PreUpdate clears the byte at 0x8. */
 struct Unk8019F85C : public EnemyReferer {
     /* Clears m_enemy and the byte at 0x8 (0x8019F85C). */
     Unk8019F85C();
@@ -68,7 +68,7 @@ struct Unk8019F85C : public EnemyReferer {
     /* Sets the byte at 0x8 and stores the vector in field_0xC and the length of its x and z
      * components in field_0x18. When that length is above 0.1, also stores fn_8019B184 of the
      * vector and of its negation in field_0x1C and field_0x20 and std::atan2 of its negated x and z
-     * in field_0x24; otherwise 0, pi and the y angle of the enemy's fn_8017C684 (0x8019F74C). */
+     * in field_0x24; otherwise 0, pi and the enemy's current yaw (0x8019F74C). */
     void fn_8019F74C();
 
     /* 0x04 */ EnemyBaseAI *field_0x4;
@@ -102,15 +102,15 @@ struct Unk8019F2D4 : public EnemyReferer {
     /* Sets m_enemy, stores ai at 0x4 and gets field_0x8 from slot 0x34 of the enemy's parameter
      * object (0x8019F114). */
     void fn_8019F114(Enemy *enemy, EnemyBaseAI *ai);
-    /* Turn the enemy's fn_8017C684 angles towards direction with AdjustAngle, which returns the
-     * target when it is within the step. The step is half the remaining difference, first capped
-     * at field_0x8 times the AI's m_deltaTime and then raised to at least one degree (in
-     * fn_8019F53C, 0x8019F5A8-0x8019F5D0), so a cap below one degree is exceeded.
-     * fn_8019F2E0 (0x8019F2E0) turns the x and y angles towards the two angles that ForwardToAngles
-     * gives for direction, the first limited to 45 degrees either way, and the z angle towards 0
-     * by field_0x8 times m_deltaTime. It returns true when both the x and the y angle are within
-     * one degree. fn_8019F53C (0x8019F53C) turns the y angle towards std::atan2 of direction's
-     * negated x and z and returns true when it is within one degree. */
+    /* Turn the enemy's current angles towards direction with AdjustAngle, which returns the target
+     * when it is within the step. The step is half the remaining difference, first capped at
+     * field_0x8 times the AI's m_deltaTime and then raised to at least one degree (in fn_8019F53C,
+     * 0x8019F5A8-0x8019F5D0), so a cap below one degree is exceeded. fn_8019F2E0 (0x8019F2E0) turns
+     * the x and y angles towards the two angles that ForwardToAngles gives for direction, the first
+     * limited to 45 degrees either way, and the z angle towards 0 by field_0x8 times m_deltaTime.
+     * It returns true when both the x and the y angle are within one degree. fn_8019F53C
+     * (0x8019F53C) turns the y angle towards std::atan2 of direction's negated x and z and returns
+     * true when it is within one degree. */
     bool fn_8019F2E0(const Vector3 *direction);
     bool fn_8019F53C(const Vector3 *direction);
 

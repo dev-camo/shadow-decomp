@@ -52,7 +52,7 @@ void Unk801A5E50::fn_801A5EA8(const Vector3 &position) {
     if (matrix != 0) {
         m_sphere.m_center = GetTranslation(matrix) + difference;
     } else {
-        m_sphere.m_center = *fn_8017C690(m_enemy);
+        m_sphere.m_center = m_enemy->GetPosition();
         m_sphere.m_center.y += m_enemy->m_parameter->fn_8019B48C()[3];
     }
     UnkWorld_80020D40 *world = ProbeWorldSingleton::Instance();
@@ -84,13 +84,13 @@ Unk801A5E50::Unk801A5E50() {
 
 void Unk801A5E50::fn_801A5DF0(Enemy *enemy) {
     SetEnemy(enemy);
-    m_sphere.m_center = *fn_8017C690(m_enemy);
+    m_sphere.m_center = m_enemy->GetPosition();
     m_sphere.m_radius = m_enemy->m_parameter->fn_8019B48C()[0];
 }
 
 EnemyMoveCommon::EnemyMoveCommon() {
     field_0x8.fn_801A5DF0(m_enemy);
-    field_0x2C = *fn_8017C690(m_enemy);
+    field_0x2C = m_enemy->GetPosition();
     field_0x38 = 0.0f;
     field_0x3C = -999999.0f;
     field_0x4C = 15;
@@ -104,7 +104,7 @@ EnemyMoveCommon::EnemyMoveCommon() {
 }
 
 void EnemyMoveCommon::fn_8019B438() {
-    field_0x2C = *fn_8017C690(m_enemy);
+    field_0x2C = m_enemy->GetPosition();
     fn_8019B43C(0.0f);
 }
 
@@ -114,14 +114,14 @@ const Vector3 &Unk801A5E50::fn_801A5CB4() const {
 
 void EnemyMoveCommon::fn_8019B43C(float delta) {
     if (fn_8019B450()) {
-        const Vector3 &currentPosition = *fn_8017C690(m_enemy);
+        const Vector3 &currentPosition = m_enemy->GetPosition();
         m_enemy->m_boundary.SetMoveCenter(currentPosition);
     }
     if (field_0x5D) {
         *fn_80181F0C(m_enemy) += fn_801A54E8(delta);
     }
     Vector3 movement = *fn_80181F0C(m_enemy) + m_enemy->m_display->fn_8019B3BC();
-    field_0x2C = *fn_8017C690(m_enemy) + movement;
+    field_0x2C = m_enemy->GetPosition() + movement;
     if (!m_enemy->m_boundary.IsInMoveRange(field_0x2C)) {
         Vector3 fromOrigin = field_0x2C - m_enemy->GetHomePosition();
         fromOrigin.y = 0.0f;
@@ -129,8 +129,8 @@ void EnemyMoveCommon::fn_8019B43C(float delta) {
         fromOrigin *= m_enemy->GetMoveRange();
         field_0x2C.x = fromOrigin.x + m_enemy->GetHomePosition().x;
         field_0x2C.z = fromOrigin.z + m_enemy->GetHomePosition().z;
-        movement.x = field_0x2C.x - fn_8017C690(m_enemy)->x;
-        movement.z = field_0x2C.z - fn_8017C690(m_enemy)->z;
+        movement.x = field_0x2C.x - m_enemy->GetPosition().x;
+        movement.z = field_0x2C.z - m_enemy->GetPosition().z;
     }
     float distanceSquared = movement.LengthSquared();
     if (field_0x5C) {
@@ -149,7 +149,7 @@ void EnemyMoveCommon::fn_8019B43C(float delta) {
         }
     }
     movement.y -= delta * m_enemy->m_parameter->fn_8019B4E0();
-    Vector3 probePosition = *fn_8017C690(m_enemy) + movement;
+    Vector3 probePosition = m_enemy->GetPosition() + movement;
     probePosition.y += m_enemy->m_parameter->fn_8019B48C()[2];
     Vector3 position = probePosition;
     probePosition.y += 10.0f;
@@ -160,8 +160,8 @@ void EnemyMoveCommon::fn_8019B43C(float delta) {
         float groundHeight = field_0x3C;
         position.y = position.y > groundHeight ? position.y : groundHeight;
     } else if (!fn_8019B450()) {
-        position.x = fn_8017C690(m_enemy)->x;
-        position.z = fn_8017C690(m_enemy)->z;
+        position.x = m_enemy->GetPosition().x;
+        position.z = m_enemy->GetPosition().z;
         probePosition = position;
         field_0x3C = -999999.0f;
         flags =
@@ -191,7 +191,7 @@ void EnemyMoveCommon::fn_8019B43C(float delta) {
     }
     field_0x2C = position;
     if (!m_enemy->m_status->fn_8017B83C()->Test(10)) {
-        *fn_8017C690(m_enemy) = field_0x2C;
+        m_enemy->GetPosition() = field_0x2C;
     }
     m_enemy->m_display->fn_8017F234(1);
 }
@@ -215,7 +215,7 @@ void EnemyMoveCommon::fn_8019B460() {
         0.0f, 0.0f,
         m_enemy->m_status->GetDamageDirection() == EnemyStatFunc::DAMAGE_FRONT ? 1.0f : -1.0f);
     field_0x50 = direction;
-    field_0x50 = RotateY(field_0x50, fn_8017C684(m_enemy)->y);
+    field_0x50 = RotateY(field_0x50, m_enemy->GetRotation().y);
     field_0x50 *= m_enemy->m_parameter->fn_8019B4F0()[0];
     field_0x50.y = m_enemy->m_parameter->fn_8019B4E0() * m_enemy->m_parameter->fn_8019B4F0()[1];
 }
