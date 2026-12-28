@@ -2,31 +2,34 @@
 #define GAME_CAMERAVIEW_H
 
 #include "Game/BitSet.h"
-#include "Game/UnkViewAngles_80171D6C.h"
+#include "Game/ViewAngles.h"
 #include "Game/Geometry.h"
 #include "layout_check.h"
 
-/* The view's default start point (0, 20, 20), set by the static initializer of
- * Game/fn_8000A2D4.cpp. The view's default constructor (0x8000AA70, which also reads the two
- * vectors after it from the same base) and the constructor at 0x801C0F90 in
- * PJSCamera::CameraModeFixEye2's file copy it (placeholder name). */
+/* The view's default start point (0, 20, 20), set by the static initializer of Game/CameraView.cpp.
+ * The view's default constructor (0x8000AA70, which also reads the two vectors after it from the
+ * same base) and the constructor at 0x801C0F90 in PJSCamera::CameraModeFixEye2's file copy it
+ * (placeholder name). */
 extern Vector3 lbl_8056EE28;
 /* The default end point (0, 0, 0), which the view's default constructor copies through the
  * address of lbl_8056EE28 plus 0xC and the constructor at 0x801C1804 in
  * PJSCamera::CameraModeFixLook2's file copies through its own address (placeholder name). */
 extern Vector3 lbl_8056EE34;
 /* The default view angles, 63.25015 and 53.130096 degrees in radians (placeholder name). */
-extern UnkViewAngles_80171D6C g_unk805EDFA8;
+extern SonicteamUSA::System::Camera::ViewAngles g_unk805EDFA8;
 /* The up direction (0, 1, 0) that the view's constructors copy into it (placeholder name). */
 extern Vector3 lbl_8056EE40;
 /* The default roll, 0.0 (placeholder name). */
 extern const float g_unk805F1708;
 
+namespace SonicteamUSA {
+namespace System {
+namespace Camera {
+
 /* The view of a camera: the point it is at and the point it looks at, its roll, its view angles and
- * its up direction (placeholder name after its default constructor at 0x8000AA70; the original
- * class is unknown). Every camera mode starts with one, the camera manager's units, the camera
- * adjusters and PJSCamera::CameraModeGeneral's state hold more of them, and some live on the stack
- * (for example the one assigned at 0x802707B4).
+ * its up direction (name inferred). Every camera mode starts with one, the camera manager's units,
+ * the camera adjusters and PJSCamera::CameraModeGeneral's state hold more of them, and some live on
+ * the stack (for example the one assigned at 0x802707B4).
  *
  * The functions' names are inferred from their bodies. That they are members follows from the North
  * American Xbox release, whose functions take the view in ecx and remove their other arguments from
@@ -47,15 +50,14 @@ extern const float g_unk805F1708;
  * arguments of an inline call that is a whole statement. A call of GetEnd would stay there as well,
  * so the inline function takes the end point from the view itself. Revisit if a build with a copy
  * turns up. */
-class UnkCameraModePoints_8000AA70 {
+class CameraView {
   public:
     /* The default view: the default values above and no flags. */
-    UnkCameraModePoints_8000AA70();
+    CameraView();
     /* A view with the default up direction and no flags (0x8000A9E8). */
-    UnkCameraModePoints_8000AA70(const Vector3 &start, const Vector3 &end, float roll,
-                                 const UnkViewAngles_80171D6C &viewAngles);
+    CameraView(const Vector3 &start, const Vector3 &end, float roll, const ViewAngles &viewAngles);
     /* Empty (0x8000A9AC). */
-    ~UnkCameraModePoints_8000AA70();
+    ~CameraView();
     /* The assignment is the implicit one: the copy the link kept, CameraAdjust's (0x8000B074),
      * assigns the three vectors and the flags through their assignments, copies the float and
      * copies the pair at 0x1C as two words, as a compiler-generated assignment does. */
@@ -64,7 +66,7 @@ class UnkCameraModePoints_8000AA70 {
      * them over from view. start may be the view's own start point and end its own end point. */
     void SetPoints(const Vector3 &start, const Vector3 &end);
     void SetPoints(const Vector3 &start, const Vector3 &end, float roll);
-    void SetPoints(const UnkCameraModePoints_8000AA70 &view);
+    void SetPoints(const CameraView &view);
     const Vector3 &GetStart() const {
         return m_start;
     }
@@ -108,10 +110,10 @@ class UnkCameraModePoints_8000AA70 {
 
     /* The horizontal and the vertical view angle, in radians. SetViewAngle takes the horizontal one
      * and computes the other (fn_8000F41C). */
-    const UnkViewAngles_80171D6C &GetViewAngles() const {
+    const ViewAngles &GetViewAngles() const {
         return m_viewAngles;
     }
-    void SetViewAngles(const UnkViewAngles_80171D6C &angles) {
+    void SetViewAngles(const ViewAngles &angles) {
         m_viewAngles = angles;
     }
     void SetViewAngle(float angle);
@@ -138,13 +140,17 @@ class UnkCameraModePoints_8000AA70 {
      * divides the projected x and y by the tangents of half the view angles, as
      * PJSCamera::CameraModeGeneral's fn_801C21D8 does. */
     /* 0x18 */ float m_roll;
-    /* 0x1C */ UnkViewAngles_80171D6C m_viewAngles;
+    /* 0x1C */ ViewAngles m_viewAngles;
     /* 0x24 */ Vector3 m_up;
     /* Both constructors build it with no bits set; what uses it is not mapped. */
     /* 0x30 */ BitSet32 field_0x30;
 };
-CHECK_OFFSETOF(UnkCameraModePoints_8000AA70, m_viewAngles, 0x1C);
-CHECK_OFFSETOF(UnkCameraModePoints_8000AA70, m_up, 0x24);
-CHECK_SIZEOF(UnkCameraModePoints_8000AA70, 0x34);
+CHECK_OFFSETOF(CameraView, m_viewAngles, 0x1C);
+CHECK_OFFSETOF(CameraView, m_up, 0x24);
+CHECK_SIZEOF(CameraView, 0x34);
+
+} // namespace Camera
+} // namespace System
+} // namespace SonicteamUSA
 
 #endif

@@ -8,7 +8,7 @@
 #include "Game/PJSCameraMode.h"
 #include "Game/PlayerCommands.h"
 #include "Game/PlayerManage.h"
-#include "Game/UnkManager_80009548.h"
+#include "Game/CameraManager.h"
 #include "Game/UnkObject_80051734.h"
 #include "Game/Geometry.h"
 #include "Game/PlayerManager.h"
@@ -16,7 +16,9 @@
 #include <cmath>
 
 using PJSCamera::CameraModeFree;
+using SonicteamUSA::System::Camera::CameraManager;
 using SonicteamUSA::System::Camera::CameraMode;
+using SonicteamUSA::System::Camera::CameraModeParam;
 
 CameraModeFree::~CameraModeFree() {}
 
@@ -97,7 +99,7 @@ void CameraModeFree::UnkSlot2(SonicteamUSA::System::Camera::CameraRequest *) {
         character->ReceiveCommand(new Player::IgnoreInputCommand(2, 0));
     }
 
-    m_points.SetPoints(UnkManager_80009548::Instance()->GetView(0));
+    m_points.SetPoints(CameraManager::Instance()->GetView(0));
 }
 
 void CameraModeFree::UnkSlot3(SonicteamUSA::System::Camera::CameraRequest *) {
@@ -109,7 +111,7 @@ void CameraModeFree::UnkSlot3(SonicteamUSA::System::Camera::CameraRequest *) {
     }
 }
 
-CameraMode *CameraModeFree::Create(const UnkCameraModeParams_8000EBB0 *params, int arg1) {
+CameraMode *CameraModeFree::Create(const CameraModeParam *params, int arg1) {
     return new CameraModeFree(params, arg1);
 }
 

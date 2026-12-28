@@ -10,7 +10,7 @@
 #include "Game/ResourceOneFile.h"
 #include "Game/CLIGHT.h"
 #include "Game/ResourceManager.h"
-#include "Game/UnkSingleton_8000DCC0.h"
+#include "Game/CameraScreenManager.h"
 #include "Game/UnkVolumeShadowManager_80028AE8.h"
 #include "Game/Vector3.h"
 #include "Game/RpAtomicMCC.h"
@@ -134,7 +134,7 @@ void UnkVolumeShadowManager_80028AE8::Render() {
 
     RpWorld *world = CLIGHT::Instance()->m_world;
     if (world != 0) {
-        RpWorldAddCamera(world, UnkSingleton_8000DCC0::Instance()->field_0x0);
+        RpWorldAddCamera(world, Camera::CameraScreenManager::Instance()->field_0x0);
         world->flags |= rpWORLDNORMALS | rpWORLDLIGHT;
         CLIGHT::Instance()->ChangeWorld(world);
     }
@@ -162,7 +162,7 @@ void UnkVolumeShadowManager_80028AE8::Render() {
     }
 
     if (world != 0) {
-        RpWorldRemoveCamera(world, UnkSingleton_8000DCC0::Instance()->field_0x0);
+        RpWorldRemoveCamera(world, Camera::CameraScreenManager::Instance()->field_0x0);
     }
     m_manager->EndVolumeShadows(m_parameters.field_0x1, m_parameters.field_0x4,
                                 m_parameters.field_0x8);

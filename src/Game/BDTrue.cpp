@@ -7,11 +7,13 @@
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/GadgetTypeInfo.h"
-#include "Game/UnkManager_80009548.h"
+#include "Game/CameraManager.h"
 #include "Game/GadgetParticleCtrl.h"
 #include "Game/ResourceRequest.h"
 #include "Game/TaskManager.h"
 #include "layout_check.h"
+
+using SonicteamUSA::System::Camera::CameraManager;
 
 static const char *s_modelFile = "BDTRUE.BIN";
 
@@ -115,7 +117,7 @@ void BDTrue::CopyFromOwner(SetAdapter *owner) {
 
 void BDTrue::UpdateModelMatrix() {
     if (m_model.get() != 0) {
-        Angle3 angles = UnkManager_80009548::Instance()->GetAngles(0);
+        Angle3 angles = CameraManager::Instance()->GetAngles(0);
         Matrix34 matrix;
 
         matrix = g_identityMatrix;

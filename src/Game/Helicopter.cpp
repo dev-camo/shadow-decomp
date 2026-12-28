@@ -24,7 +24,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MinMax.h"
 #include "Game/PlayerCommands.h"
-#include "Game/UnkManager_80009548.h"
+#include "Game/CameraManager.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
 #include "Game/NearZero.h"
@@ -38,6 +38,7 @@
 #include "boost/function.hpp"
 
 using Sonicteam::System::Geometry::Line;
+using SonicteamUSA::System::Camera::CameraManager;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
@@ -159,7 +160,7 @@ void Helicopter::UpdateBody(float dt) {
         effect.playsEffects = 1;
         SetEffectCrash3D_R(&effect);
 
-        UnkManager_80009548::Instance()->StartShake(0.7f, 1.6f, 8.0f, 0);
+        CameraManager::Instance()->StartShake(0.7f, 1.6f, 8.0f, 0);
         ReleaseRider();
         m_sound.Stop();
         AudioManager::Instance()->Play(0x713C, &m_charInfo->m_position, 0, SE_OPTION_POSITION);

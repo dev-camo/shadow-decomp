@@ -31,17 +31,17 @@ class CameraMode;
 class CameraAdjust {
   public:
     /* 0x8000B158. */
-    CameraAdjust(const UnkCameraParams_8000B31C &params);
+    CameraAdjust(const CameraAdjustParam &params);
 
     /* Starts an adjustment towards points: copies them into both views, resets the elapsed time,
      * sets the state and both phases to 1 (a phase whose duration in m_params is near zero or not
      * positive starts at 2) and calls UnkSlot1 (behaviour from its body; placeholder name). */
-    void fn_8000AF74(const UnkCameraModePoints_8000AA70 *points, CameraMode *mode);
+    void fn_8000AF74(const CameraView *points, CameraMode *mode);
     /* Advances the adjustment by delta and returns the view to use: the mode's own view unless the
      * state is 1, otherwise the adjusted view at 0x64, which takes over the mode's points and roll
      * once the first phase has reached 2 and its view angles once the second one has (behaviour
      * from its body; placeholder name). */
-    UnkCameraModePoints_8000AA70 *fn_8000ADD0(CameraMode *mode, float delta);
+    CameraView *fn_8000ADD0(CameraMode *mode, float delta);
     /* Sets the view angles of the adjusted view between the start view's and the mode's, by the
      * progress at 0xA0 (behaviour from its body; placeholder name). */
     void fn_8000AD90(CameraMode *mode);
@@ -55,11 +55,11 @@ class CameraAdjust {
     /* 0x00 */ int m_status;
     /* A copy of the constructor's parameter block. fn_8000ADD0 passes its m_sec to UnkSlot3 and its
      * m_aovSec to UnkSlot4. */
-    /* 0x04 */ UnkCameraParams_8000B31C m_params;
+    /* 0x04 */ CameraAdjustParam m_params;
     /* fn_8000AF74 assigns the view it is given to field_0x64 and then field_0x64 to this one. */
-    /* 0x30 */ UnkCameraModePoints_8000AA70 field_0x30;
+    /* 0x30 */ CameraView field_0x30;
     /* The view that fn_8000ADD0 returns while it adjusts the points. */
-    /* 0x64 */ UnkCameraModePoints_8000AA70 field_0x64;
+    /* 0x64 */ CameraView field_0x64;
     /* fn_8000AF74 resets it to 0.0f; while m_status is 1, fn_8000ADD0 adds its float argument to
      * it. */
     /* 0x98 */ float m_currentSec;
@@ -78,7 +78,7 @@ class CameraAdjust {
     /* The PJSCamera adjusters return the id that PJSCameraFactory registers them with (1-4). */
     virtual int UnkSlot0() = 0;
     /* fn_8000AF74 calls this with the view it was given and a camera mode. */
-    virtual void UnkSlot1(const UnkCameraModePoints_8000AA70 *points, CameraMode *mode) = 0;
+    virtual void UnkSlot1(const CameraView *points, CameraMode *mode) = 0;
     /* fn_8000ADD0 calls this with its camera mode and float arguments. */
     virtual void UnkSlot2(CameraMode *mode, float arg1) = 0;
     /* Return arg0 divided by arg1 (0x8000ADC8, 0x8000ADC0). fn_8000ADD0 passes m_currentSec and the

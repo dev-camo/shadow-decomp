@@ -23,7 +23,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/SetAdapter.h"
 #include "Game/GadgetCharCollision.h"
-#include "Game/UnkManager_80009548.h"
+#include "Game/CameraManager.h"
 #include "Game/SwitchManager.h"
 #include "Game/GiMissionTarget.h"
 #include "Game/AudioManager.h"
@@ -36,6 +36,7 @@
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
 
+using SonicteamUSA::System::Camera::CameraManager;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
@@ -117,7 +118,7 @@ void PowerDeviceCage::UpdateBody(float dt) {
             ExitState(m_state);
             m_state = 1;
             EnterState(m_state);
-            UnkManager_80009548::Instance()->StartShake(4.0f, 1.0f, 20.0f, 0);
+            CameraManager::Instance()->StartShake(4.0f, 1.0f, 20.0f, 0);
             /* As in the constructor, no dynamic_cast. */
             static_cast<PowerDeviceCageSetState *>(m_owner->m_adapterState)->m_triggered = true;
             m_owner->KeepState();

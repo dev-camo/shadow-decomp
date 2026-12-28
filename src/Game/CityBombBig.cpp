@@ -21,7 +21,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/Mission.h"
 #include "Game/GameState.h"
-#include "Game/UnkManager_80009548.h"
+#include "Game/CameraManager.h"
 #include "Game/SwitchManager.h"
 #include "Game/ResourceManager.h"
 #include "Game/GadgetData.h"
@@ -36,6 +36,7 @@
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
 
+using SonicteamUSA::System::Camera::CameraManager;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
@@ -160,7 +161,7 @@ void CityBombBig::UpdateBody(float dt) {
             }
 
             SwitchManager::Instance()->SetStateAndKeep(m_comId, 1);
-            UnkManager_80009548::Instance()->StartShake(2.2f, 3.0f, 15.0f, 0);
+            CameraManager::Instance()->StartShake(2.2f, 3.0f, 15.0f, 0);
             m_missionTarget.reset();
             m_owner->DeactivateAndKeepState();
             Finish();

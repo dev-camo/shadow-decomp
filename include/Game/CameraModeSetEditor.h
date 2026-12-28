@@ -14,11 +14,11 @@ namespace PJSCamera {
 class CameraModeSetEditor : public PJSCameraMode {
   public:
     /* 0x801C6004. */
-    CameraModeSetEditor(const UnkCameraModeParams_8000EBB0 *params, int arg1);
+    CameraModeSetEditor(const SonicteamUSA::System::Camera::CameraModeParam *params, int arg1);
     /* Creates a mode with new (0x801C5D58; name inferred). PJSCameraFactory's constructor
      * registers it with the id 5 and the name "SetEditor" (0x801D053C). */
     static SonicteamUSA::System::Camera::CameraMode *
-    Create(const UnkCameraModeParams_8000EBB0 *params, int arg1);
+    Create(const SonicteamUSA::System::Camera::CameraModeParam *params, int arg1);
 
     /* Returns 5, the id of this mode in PJSCameraFactory (0x801C5D50). */
     virtual int UnkSlot0();

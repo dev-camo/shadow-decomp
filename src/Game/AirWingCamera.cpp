@@ -10,7 +10,7 @@
 #include "Game/CameraModeUser.h"
 #include "Game/CameraUtility.h"
 #include "Game/ExternalCameraRequest.h"
-#include "Game/UnkManager_80009548.h"
+#include "Game/CameraManager.h"
 #include "Game/UnkPathFollower_801B42E0.h"
 #include "Game/Geometry.h"
 #include "boost/bind.hpp"
@@ -18,6 +18,8 @@
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
 #include <cmath>
+
+using SonicteamUSA::System::Camera::CameraAdjustParam;
 
 namespace Vehicle {
 
@@ -50,7 +52,7 @@ AirWingCameraImpl::AirWingCameraImpl(const Vector3 *targetPosition,
         CameraUpdateCallback(boost::bind(&AirWingCameraImpl::OnUpdate, this, _1));
     m_camera->field_0xB8 = CameraSwitchCallback(boost::bind(&AirWingCameraImpl::OnLeave, this, _1));
 
-    UnkCameraParams_8000B31C params(0.5f);
+    CameraAdjustParam params(0.5f);
     m_request = fn_801CED24(m_camera, 0, 2, &params, -1, 0, 0);
 }
 

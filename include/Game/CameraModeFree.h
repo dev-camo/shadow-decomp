@@ -13,12 +13,12 @@ class CameraModeFree : public PJSCameraMode {
   public:
     /* Defined in the class (inferred): Create constructs the mode in place (0x801C18BC-0x801C18D0)
      * and the file has no out-of-line copy. */
-    CameraModeFree(const UnkCameraModeParams_8000EBB0 *params, int arg1)
+    CameraModeFree(const SonicteamUSA::System::Camera::CameraModeParam *params, int arg1)
         : PJSCameraMode(params, arg1), m_moveSpeed(2.5f) {}
     /* Creates a mode with new (0x801C188C; name inferred). PJSCameraFactory's constructor
      * registers it with the id 1 and the name "Free" (0x801D04E8). */
     static SonicteamUSA::System::Camera::CameraMode *
-    Create(const UnkCameraModeParams_8000EBB0 *params, int arg1);
+    Create(const SonicteamUSA::System::Camera::CameraModeParam *params, int arg1);
 
     /* Returns 1, the id of this mode in PJSCameraFactory (0x801C1884). */
     virtual int UnkSlot0();

@@ -4,7 +4,7 @@
 #include "Game/CharInfo.h"
 #include "Game/PlayerManage.h"
 #include "Game/GameState.h"
-#include "Game/UnkManager_80009548.h"
+#include "Game/CameraManager.h"
 #include "Game/AudioTableUnit.h"
 #include "Game/AudioManager.h"
 #include "Game/IsndCallSE.h"
@@ -13,6 +13,8 @@
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include <cmath>
+
+using SonicteamUSA::System::Camera::CameraManager;
 
 IsndCallSE::IsndCallSE() {
     ResetParameter(-1);
@@ -236,8 +238,8 @@ s8 IsndCallSE::GetOffsetPan(s8 *rear) {
 
     Vector3 camera;
     Vector3 offset(0.0f, 0.0f, 0.0f);
-    camera = UnkManager_80009548::Instance()->GetStart(0);
-    float yaw = UnkManager_80009548::Instance()->GetAngles(0).y;
+    camera = CameraManager::Instance()->GetStart(0);
+    float yaw = CameraManager::Instance()->GetAngles(0).y;
     offset = m_position - camera;
     offset.y = 0.0f;
     float distance = offset.Length();

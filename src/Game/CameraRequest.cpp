@@ -7,7 +7,7 @@
 #include "Game/CameraAdjust.h"
 #include "Game/CameraFactory.h"
 #include "Game/CameraMode.h"
-#include "Game/UnkManager_80009548.h"
+#include "Game/CameraManager.h"
 
 namespace SonicteamUSA {
 namespace System {
@@ -22,10 +22,10 @@ boost::shared_ptr<CameraMode> UnkDeadStripped_8000EDC0() {
 }
 
 CameraRequest::CameraRequest(boost::shared_ptr<CameraMode> mode, int priority, int adjustId,
-                             const UnkCameraParams_8000B31C *params, int arg4)
+                             const CameraAdjustParam *params, int arg4)
     : m_mode(mode), m_priority(priority), m_adjustId(adjustId), field_0x14(arg4) {
     int id = m_adjustId;
-    CameraFactory *factory = UnkManager_80009548::Instance()->m_factory;
+    CameraFactory *factory = CameraManager::Instance()->m_factory;
     m_adjust = factory->fn_8000BAB4(id, params);
 }
 
@@ -36,7 +36,7 @@ CameraRequest::~CameraRequest() {
     }
 }
 
-int CameraRequest::fn_8000EC44(int adjustId, const UnkCameraParams_8000B31C *params) {
+int CameraRequest::fn_8000EC44(int adjustId, const CameraAdjustParam *params) {
     if (m_adjust != 0) {
         /* The current adjuster is still running. */
         if (m_adjust->m_status == 1) {
@@ -47,7 +47,7 @@ int CameraRequest::fn_8000EC44(int adjustId, const UnkCameraParams_8000B31C *par
     }
     m_adjustId = adjustId;
     int id = m_adjustId;
-    CameraFactory *factory = UnkManager_80009548::Instance()->m_factory;
+    CameraFactory *factory = CameraManager::Instance()->m_factory;
     m_adjust = factory->fn_8000BAB4(id, params);
     return 1;
 }

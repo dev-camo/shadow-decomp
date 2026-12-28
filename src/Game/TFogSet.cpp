@@ -4,11 +4,13 @@
 #include "Game/FogData.h"
 #include "Game/GameState.h"
 #include "Game/TBlockManage.h"
-#include "Game/UnkSingleton_8000DCC0.h"
+#include "Game/CameraScreenManager.h"
 #include "Game/LandManager.h"
 #include "rw/rwcore.h"
 #include <cstdint>
 #include <cstring>
+
+using SonicteamUSA::System::Camera::CameraScreenManager;
 
 const char *TFogSet::s_name = "TFogSet";
 
@@ -16,8 +18,8 @@ TFogSet::TFogSet(Task *parent, int blockManageIndex) : Task(parent), m_isFirstUp
     m_name = s_name;
     FogData::Instance()->Load();
     m_blockManageIndex = blockManageIndex;
-    UnkSingleton_8000DCC0::Instance()->SetNearPlane(1.0f);
-    UnkSingleton_8000DCC0::Instance()->SetFarPlane(30000.0f);
+    CameraScreenManager::Instance()->SetNearPlane(1.0f);
+    CameraScreenManager::Instance()->SetFarPlane(30000.0f);
     LandManager *manager = LandManager::Instance();
     manager->m_fogEnabled = false;
 }
@@ -40,9 +42,9 @@ void TFogSet::Update(float) {
 
     int fogCount = 0;
     int count = 0;
-    float nearPlane = UnkSingleton_8000DCC0::Instance()->field_0x0->nearPlane;
-    float farPlane = UnkSingleton_8000DCC0::Instance()->field_0x0->farPlane;
-    float fogPlane = UnkSingleton_8000DCC0::Instance()->field_0x0->fogPlane;
+    float nearPlane = CameraScreenManager::Instance()->field_0x0->nearPlane;
+    float farPlane = CameraScreenManager::Instance()->field_0x0->farPlane;
+    float fogPlane = CameraScreenManager::Instance()->field_0x0->fogPlane;
     /* Matching workaround: MWCC passes the four bytes as a native word. Explicit packing
      * and unpacking avoid aliasing in portable builds. On their own these operations shorten
      * Update by 16 bytes. Revisit if one typed form reproduces both word accesses. */
@@ -104,8 +106,8 @@ void TFogSet::Update(float) {
         if (nearPlane < 1.0f) {
             nearPlane = 1.0f;
         }
-        UnkSingleton_8000DCC0::Instance()->SetNearPlane(nearPlane);
-        UnkSingleton_8000DCC0::Instance()->SetFarPlane(farPlane);
+        CameraScreenManager::Instance()->SetNearPlane(nearPlane);
+        CameraScreenManager::Instance()->SetFarPlane(farPlane);
     }
 
     if (fogCount != 0) {
@@ -119,7 +121,7 @@ void TFogSet::Update(float) {
         fogColor.green = 0.98f * color.green + 0.02f * green;
         fogColor.blue = 0.98f * color.blue + 0.02f * blue;
         fogColor.alpha = 0;
-        RwCameraSetFogDistance(UnkSingleton_8000DCC0::Instance()->field_0x0, fogPlane);
+        RwCameraSetFogDistance(CameraScreenManager::Instance()->field_0x0, fogPlane);
         /* The render state takes the colour's four bytes as one word. The GameCube driver's fog
          * colour setter (rw/driver/gcn/dlrendst.c) reads that word as alpha, red, green and blue
          * from the top byte down, so these red, green, blue and alpha bytes reach it as alpha, red,

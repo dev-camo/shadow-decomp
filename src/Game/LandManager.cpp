@@ -17,7 +17,7 @@
 #include "Game/InitManager.h"
 #include "Game/UnkObject_80014534.h"
 #include "Game/CLIGHT.h"
-#include "Game/UnkSingleton_8000DCC0.h"
+#include "Game/CameraScreenManager.h"
 #include "Game/ClumpUtility.h"
 #include "Game/TaskManager.h"
 #include "rw/rpworld.h"
@@ -25,6 +25,8 @@
 #include <cstdio>
 #include <dolphin/gx/GXEnum.h>
 #include <cstring>
+
+using SonicteamUSA::System::Camera::CameraScreenManager;
 
 LandManager::WorldEntry LandManager::s_worldTable[WORLD_COUNT] = {
     {"_N_", "LandDispManager_N", RENDER_STATE_OPEQ | RENDER_STATE_LINEAR_FILTER,
@@ -588,7 +590,7 @@ void LandDispManager::Update(float dt) {
     if (m_index == WORLD_N) {
         LandManager::Instance();
     }
-    LandManager::Instance()->Render(UnkSingleton_8000DCC0::Instance()->field_0x0, m_index);
+    LandManager::Instance()->Render(CameraScreenManager::Instance()->field_0x0, m_index);
 }
 
 void LandDispManager::CreateAll() {

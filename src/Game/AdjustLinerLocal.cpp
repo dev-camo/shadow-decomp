@@ -6,22 +6,25 @@
 #include "Game/CameraModeUser.h"
 #include "Game/CharInfo.h"
 #include "Game/PJSCameraTargetInfo.h"
-#include "Game/UnkManager_80009548.h"
+#include "Game/CameraManager.h"
 #include "Game/Geometry.h"
 #include "Game/PlayerManager.h"
 #include "boost/shared_ptr.hpp"
 
 using PJSCamera::AdjustLinerLocal;
 using SonicteamUSA::System::Camera::CameraAdjust;
+using SonicteamUSA::System::Camera::CameraAdjustParam;
+using SonicteamUSA::System::Camera::CameraManager;
 using SonicteamUSA::System::Camera::CameraMode;
+using SonicteamUSA::System::Camera::CameraSnapshot;
+using SonicteamUSA::System::Camera::CameraView;
 
-AdjustLinerLocal::AdjustLinerLocal(const UnkCameraParams_8000B31C &params) : CameraAdjust(params) {}
+AdjustLinerLocal::AdjustLinerLocal(const CameraAdjustParam &params) : CameraAdjust(params) {}
 
 AdjustLinerLocal::~AdjustLinerLocal() {}
 
-void AdjustLinerLocal::UnkSlot1(const UnkCameraModePoints_8000AA70 *, CameraMode *mode) {
-    const UnkEntryPart_801CFA4C &part =
-        UnkManager_80009548::Instance()->GetField0xF8(mode->field_0xA0);
+void AdjustLinerLocal::UnkSlot1(const CameraView *, CameraMode *mode) {
+    const CameraSnapshot &part = CameraManager::Instance()->GetField0xF8(mode->field_0xA0);
 
     field_0xB0 = field_0x30.m_start - part.field_0x40;
     field_0xBC = field_0x30.m_end - field_0x30.m_start;
@@ -50,7 +53,7 @@ void AdjustLinerLocal::UnkSlot2(CameraMode *mode, float) {
 
     if (character) {
         const SonicteamUSA::System::Camera::CameraTargetInfo *target =
-            UnkManager_80009548::Instance()->GetTargetInfo(mode->field_0xA0);
+            CameraManager::Instance()->GetTargetInfo(mode->field_0xA0);
         Vector3 offset(modeStart - target->m_cameraTargetPos);
 
         start = field_0xB0 * (1.0f - m_positionRate) + offset * m_positionRate +
@@ -68,7 +71,7 @@ void AdjustLinerLocal::UnkSlot2(CameraMode *mode, float) {
     field_0x64.SetPoints(modeStart, modeEnd, value);
 }
 
-CameraAdjust *AdjustLinerLocal::Create(const UnkCameraParams_8000B31C &params) {
+CameraAdjust *AdjustLinerLocal::Create(const CameraAdjustParam &params) {
     return new AdjustLinerLocal(params);
 }
 

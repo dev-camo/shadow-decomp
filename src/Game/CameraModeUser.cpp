@@ -4,10 +4,11 @@
 #include "Game/CameraModeUser.h"
 
 using SonicteamUSA::System::Camera::CameraMode;
+using SonicteamUSA::System::Camera::CameraModeParam;
 using SonicteamUSA::System::Camera::CameraModeUser;
 using SonicteamUSA::System::Camera::CameraRequest;
 
-CameraModeUser::CameraModeUser(const UnkCameraModeParams_8000EBB0 *params, int arg1)
+CameraModeUser::CameraModeUser(const CameraModeParam *params, int arg1)
     : CameraMode(params, arg1) {}
 
 CameraModeUser::~CameraModeUser() {}
@@ -37,12 +38,11 @@ void CameraModeUser::UnkSlot3(CameraRequest *entry) {
     }
 }
 
-CameraMode *CameraModeUser::Create(const UnkCameraModeParams_8000EBB0 *params, int arg1) {
+CameraMode *CameraModeUser::Create(const CameraModeParam *params, int arg1) {
     return new CameraModeUser(params, arg1);
 }
 
-extern "C" boost::shared_ptr<CameraModeUser> fn_80009704(const UnkCameraModeParams_8000EBB0 *params,
-                                                         int arg1) {
+extern "C" boost::shared_ptr<CameraModeUser> fn_80009704(const CameraModeParam *params, int arg1) {
     boost::shared_ptr<CameraMode> mode = fn_8026F6A4(-0x3FE, params, arg1);
     boost::shared_ptr<CameraModeUser> user = boost::dynamic_pointer_cast<CameraModeUser>(mode);
     return user;

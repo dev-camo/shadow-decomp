@@ -1,27 +1,30 @@
-/* Camera projection helpers: field-of-view conversions and the projection of points onto the
- * screen. USA (GUPE8P), Japan (GUPJ8P) and PAL (GUPP8P) 0x8000F2E8-0x8000F860. The file name is a
- * placeholder after its first function. Definitions are in reverse address order (deferred
+/* The view angles for one given angle and the projection of points onto the screen. USA (GUPE8P),
+ * Japan (GUPJ8P) and PAL (GUPP8P) 0x8000F2E8-0x8000F860. The file name is inferred: the North
+ * American Xbox release links the files of a folder in alphabetical order, and this one (0x2D3F0)
+ * follows CameraTargetInfo.cpp (0x2D3B0) there. Definitions are in reverse address order (deferred
  * inlining emits functions last-defined first). */
 #include "Game/AngleConversion.h"
 #include "Game/CameraUtility.h"
 #include "Game/CameraView.h"
-#include "Game/UnkManager_80009548.h"
+#include "Game/CameraManager.h"
 #include "Game/UnkScreen_80272E94.h"
-#include "Game/UnkSingleton_8000DCC0.h"
+#include "Game/CameraScreenManager.h"
 #include "Game/Geometry.h"
 #include <cmath>
 
+using SonicteamUSA::System::Camera::CameraView;
 using SonicteamUSA::System::Camera::GetScreenRectangle;
+using SonicteamUSA::System::Camera::ViewAngles;
 
 namespace SonicteamUSA {
 namespace System {
 namespace Camera {
 
 Vector3 Transform3DTo2D(const Vector3 &position, int userId) {
-    UnkManager_80009548 *manager = UnkManager_80009548::Instance();
-    UnkSingleton_8000DCC0 *singleton = UnkSingleton_8000DCC0::Instance();
+    CameraManager *manager = CameraManager::Instance();
+    CameraScreenManager *singleton = CameraScreenManager::Instance();
     const Matrix34 &matrix = manager->GetViewMatrix(userId);
-    const UnkViewAngles_80171D6C &viewAngles = manager->GetViewAngles(userId);
+    const ViewAngles &viewAngles = manager->GetViewAngles(userId);
     int screen = fn_80271D8C(singleton, userId);
 
     Vector2 screenScale;
@@ -46,7 +49,7 @@ Vector3 Transform3DTo2D(const Vector3 &position, int userId) {
 
 extern "C" {
 
-Vector3 fn_8000F57C(const UnkCameraModePoints_8000AA70 *view, const Vector3 *position, int arg2) {
+Vector3 fn_8000F57C(const CameraView *view, const Vector3 *position, int arg2) {
     Matrix34 matrix = view->GetViewMatrix();
 
     Vector2 screenScale;
@@ -68,14 +71,14 @@ UnkPoint_80272EDC<int> fn_8000F4A0(const Vector2 &position, int screen) {
     return point;
 }
 
-UnkViewAngles_80171D6C fn_8000F41C(float angle) {
+ViewAngles fn_8000F41C(float angle) {
     if (angle > DegreesToRadians(180.0f)) {
         angle = DegreesToRadians(179.0f);
     }
-    return UnkViewAngles_80171D6C(angle, 2.0f * std::atan(std::tan(0.5f * angle) / lbl_805EA980));
+    return ViewAngles(angle, 2.0f * std::atan(std::tan(0.5f * angle) / lbl_805EA980));
 }
 
-UnkViewAngles_80171D6C fn_8000F2E8(float angle) {
+ViewAngles fn_8000F2E8(float angle) {
     float diagonal = std::atan(1.0f / lbl_805EA980);
     if (angle > DegreesToRadians(180.0f)) {
         angle = DegreesToRadians(179.0f);
@@ -83,7 +86,7 @@ UnkViewAngles_80171D6C fn_8000F2E8(float angle) {
     float tanHalfDiagonal = std::tan(0.5f * angle);
     float tanHalfX = tanHalfDiagonal * std::cos(diagonal);
     float tanHalfY = tanHalfX / lbl_805EA980;
-    UnkViewAngles_80171D6C result;
+    ViewAngles result;
     result.x = 2.0f * std::atan(tanHalfX);
     result.y = 2.0f * std::atan(tanHalfY);
     return result;

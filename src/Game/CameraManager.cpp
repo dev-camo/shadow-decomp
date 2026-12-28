@@ -8,74 +8,77 @@
 
 #include "Game/CameraFactory.h"
 #include "Game/CameraMode.h"
-#include "Game/UnkManager_80009548.h"
+#include "Game/CameraManager.h"
 /* Every file that includes the header of a singleton has its instance pointer, and the linker keeps
  * the first file's. The game has the pointers of these four in this file's .sbss (USA (GUPE8P)
  * 0x805EDFBC-0x805EDFCC), so the original included their headers too, although it uses only the
  * first. The compiler puts the pointer of the class that is defined last first. */
-#include "Game/UnkSingleton_8000DCC0.h"
+#include "Game/CameraScreenManager.h"
 #include "Game/FileManager.h"
 #include "Game/Render.h"
 #include "Game/LandManager.h"
 
+using SonicteamUSA::System::Camera::CameraManager;
 using SonicteamUSA::System::Camera::CameraManagerUnit;
+using SonicteamUSA::System::Camera::CameraScreenManager;
+using SonicteamUSA::System::Camera::ViewAngles;
 
-UnkManager_80009548::UnkManager_80009548() : m_factory(NULL) {
+CameraManager::CameraManager() : m_factory(NULL) {
     m_units.clear();
     m_units.reserve(2);
-    UnkSingleton_8000DCC0::Instance()->fn_80271DB0();
+    CameraScreenManager::Instance()->fn_80271DB0();
 }
 
-UnkManager_80009548::~UnkManager_80009548() {
+CameraManager::~CameraManager() {
     if (m_factory != NULL) {
         delete m_factory;
         m_factory = NULL;
     }
 }
 
-void UnkManager_80009548::SetStart(const Vector3 &start, int index) {
+void CameraManager::SetStart(const Vector3 &start, int index) {
     boost::shared_ptr<CameraMode> mode = GetUnit(index)->GetMode();
     if (mode) {
         mode->SetStart(start);
     }
 }
 
-void UnkManager_80009548::SetEnd(const Vector3 &end, int index) {
+void CameraManager::SetEnd(const Vector3 &end, int index) {
     boost::shared_ptr<CameraMode> mode = GetUnit(index)->GetMode();
     if (mode) {
         mode->SetEnd(end);
     }
 }
 
-void UnkManager_80009548::SetPoints(const Vector3 &start, const Vector3 &end, int index) {
+void CameraManager::SetPoints(const Vector3 &start, const Vector3 &end, int index) {
     boost::shared_ptr<CameraMode> mode = GetUnit(index)->GetMode();
     if (mode) {
         mode->SetPoints(start, end);
     }
 }
 
-void UnkManager_80009548::SetRoll(float roll, int index) {
+void CameraManager::SetRoll(float roll, int index) {
     boost::shared_ptr<CameraMode> mode = GetUnit(index)->GetMode();
     if (mode) {
         mode->SetRoll(roll);
     }
 }
 
-void UnkManager_80009548::SetAngles(const Angle3 &angles, int index) {
+void CameraManager::SetAngles(const Angle3 &angles, int index) {
     boost::shared_ptr<CameraMode> mode = GetUnit(index)->GetMode();
     if (mode) {
         mode->SetAngles(angles);
     }
 }
 
-void UnkManager_80009548::SetViewAngle(float angle, int index) {
+void CameraManager::SetViewAngle(float angle, int index) {
     boost::shared_ptr<CameraMode> mode = GetUnit(index)->GetMode();
     if (mode) {
         mode->SetViewAngle(angle);
     }
 }
 
-void UnkManager_80009548::SetViewAngles(const UnkViewAngles_80171D6C &angles, int index) {
+void CameraManager::SetViewAngles(const ViewAngles &angles, int index) {
     boost::shared_ptr<CameraMode> mode = GetUnit(index)->GetMode();
     if (mode) {
         mode->SetViewAngles(angles);
@@ -90,19 +93,19 @@ void UnkManager_80009548::SetViewAngles(const UnkViewAngles_80171D6C &angles, in
 
 using SonicteamUSA::System::Camera::CameraShake;
 
-void UnkManager_80009548::StartShake(float duration, CameraShakeType type, int index) {
+void CameraManager::StartShake(float duration, CameraShakeType type, int index) {
     GetUnit(index)->m_shake = CameraShake::Create(duration, type);
 }
 
-void UnkManager_80009548::StartShake(float duration, float amplitude, float frequency, int index) {
+void CameraManager::StartShake(float duration, float amplitude, float frequency, int index) {
     GetUnit(index)->m_shake = CameraShake::Create(duration, amplitude, frequency);
 }
 
-void UnkManager_80009548::StopShake(int index) {
+void CameraManager::StopShake(int index) {
     CameraShake::Destroy(GetUnit(index)->m_shake);
 }
 
-void UnkManager_80009548::Initialize(CameraFactory *factory) {
+void CameraManager::Initialize(CameraFactory *factory) {
     if (m_factory == NULL) {
         m_factory = factory;
         for (u32 i = 0; i < 2; i++) {
@@ -112,7 +115,7 @@ void UnkManager_80009548::Initialize(CameraFactory *factory) {
     }
 }
 
-void UnkManager_80009548::Update(float dt) {
+void CameraManager::Update(float dt) {
     for (std::vector<boost::shared_ptr<CameraManagerUnit> >::iterator it = m_units.begin();
          it != m_units.end(); it++) {
         if ((*it)->m_enabled) {
@@ -121,7 +124,7 @@ void UnkManager_80009548::Update(float dt) {
     }
 }
 
-boost::shared_ptr<CameraManagerUnit> UnkManager_80009548::GetUnit(int index) {
+boost::shared_ptr<CameraManagerUnit> CameraManager::GetUnit(int index) {
     return m_units.at(index);
 }
 
@@ -132,7 +135,7 @@ boost::shared_ptr<CameraManagerUnit> UnkManager_80009548::GetUnit(int index) {
  * that called begin() and then end(). The PS2 release (SLUS-21261) has the functions of a loop at
  * the same place, among them the iterator's increment (0x2B4C80-0x2B4D68). What the loop did is not
  * known. Revisit if a build that keeps the function turns up. */
-void UnkDeadStripped_8000D094(UnkManager_80009548 *manager) {
+void UnkDeadStripped_8000D094(CameraManager *manager) {
     std::vector<boost::shared_ptr<CameraManagerUnit> >::iterator it;
     for (it = manager->m_units.begin(); it != manager->m_units.end(); it++) {
     }

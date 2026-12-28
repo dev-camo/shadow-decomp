@@ -14,16 +14,16 @@ namespace PJSCamera {
 class AdjustCosRot : public SonicteamUSA::System::Camera::CameraAdjust {
   public:
     /* 0x80358F04. */
-    AdjustCosRot(const UnkCameraParams_8000B31C &params);
+    AdjustCosRot(const SonicteamUSA::System::Camera::CameraAdjustParam &params);
     /* Creates an adjuster with new (0x80358BD0; name inferred, as for the other adjusters).
      * PJSCameraFactory's constructor registers it with the id 4. */
     static SonicteamUSA::System::Camera::CameraAdjust *
-    Create(const UnkCameraParams_8000B31C &params);
+    Create(const SonicteamUSA::System::Camera::CameraAdjustParam &params);
 
     /* Returns 4 (0x80358BC8). */
     virtual int UnkSlot0();
     /* 0x80358E24. */
-    virtual void UnkSlot1(const UnkCameraModePoints_8000AA70 *points,
+    virtual void UnkSlot1(const SonicteamUSA::System::Camera::CameraView *points,
                           SonicteamUSA::System::Camera::CameraMode *mode);
     /* 0x80358C54. */
     virtual void UnkSlot2(SonicteamUSA::System::Camera::CameraMode *mode, float arg1);

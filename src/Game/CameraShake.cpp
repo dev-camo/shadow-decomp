@@ -26,7 +26,7 @@ CameraShake::CameraShake(float duration, float amplitude, float frequency)
 
 CameraShake::~CameraShake() {}
 
-void CameraShake::Apply(UnkCameraModePoints_8000AA70 *view, float dt) {
+void CameraShake::Apply(CameraView *view, float dt) {
     if (IsFinished()) {
         return;
     }

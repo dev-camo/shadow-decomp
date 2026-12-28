@@ -21,11 +21,11 @@ namespace PJSCamera {
 class CameraModeFixLookChar : public PJSCameraMode {
   public:
     /* 0x801FAA04. */
-    CameraModeFixLookChar(const UnkCameraModeParams_8000EBB0 *params, int arg1);
+    CameraModeFixLookChar(const SonicteamUSA::System::Camera::CameraModeParam *params, int arg1);
     /* Creates a mode with new (0x801FA718; name inferred). PJSCameraFactory's constructor
      * registers it with the id 0xE and the name "FixLookChar" (0x801D0634). */
     static SonicteamUSA::System::Camera::CameraMode *
-    Create(const UnkCameraModeParams_8000EBB0 *params, int arg1);
+    Create(const SonicteamUSA::System::Camera::CameraModeParam *params, int arg1);
 
     /* Returns 0xE, the id of this mode in PJSCameraFactory (0x801FA710). */
     virtual int UnkSlot0();

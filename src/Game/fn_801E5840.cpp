@@ -56,7 +56,7 @@
 #include "Game/UnkGameTime_801E45A4.h"
 #include "Game/Render.h"
 #include "Game/UnkLock_800379E4.h"
-#include "Game/UnkManager_80009548.h"
+#include "Game/CameraManager.h"
 #include "Game/TTextureChangeManager.h"
 #include "Game/InitManager.h"
 #include "Game/Fade.h"
@@ -89,7 +89,7 @@
 #include "Game/UnkRegistry_801DE414.h"
 #include "Game/CLIGHT.h"
 #include "Game/ResourceManager.h"
-#include "Game/UnkSingleton_8000DCC0.h"
+#include "Game/CameraScreenManager.h"
 #include "Game/AudioLoopManager.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkString_8004F888.h"
@@ -116,6 +116,8 @@
 
 using Sonicteam::System::CreateStatic;
 using Sonicteam::System::Singleton;
+using SonicteamUSA::System::Camera::CameraManager;
+using SonicteamUSA::System::Camera::CameraScreenManager;
 
 /* The class of a static object that only CreateSingletons reaches, through its accessor (USA
  * 0x801E5C8C). It has no constructor, and the object is zero-filled storage of which nothing but
@@ -167,8 +169,8 @@ extern "C" void CreateSingletons(void) {
     LandManager::Instance();
     TOneFileAsyncManagerSingleton::Instance();
     UnkObject_801E6488::Instance();
-    UnkManager_80009548::Instance();
-    UnkSingleton_8000DCC0::Instance();
+    CameraManager::Instance();
+    CameraScreenManager::Instance();
     UnkVertexFormatsSingleton_800144C8::Instance();
     MotionSystem::Instance();
     TCsdSystem::Instance();

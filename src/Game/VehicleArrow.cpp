@@ -11,7 +11,7 @@
 #include "Game/Task.h"
 #include "Game/TCsdSystem.h"
 #include "Game/UnkScreen_80272E94.h"
-#include "Game/UnkSingleton_8000DCC0.h"
+#include "Game/CameraScreenManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
@@ -20,6 +20,7 @@
 using Chao::CSD::CProject;
 using Chao::CSD::CScene;
 using Chao::CSD::RCPtr;
+using SonicteamUSA::System::Camera::CameraScreenManager;
 using SonicteamUSA::System::Camera::GetScreenRectangle;
 using SonicteamUSA::System::Camera::Transform3DTo2D;
 
@@ -39,7 +40,7 @@ class VehicleArrowImpl {
     ~VehicleArrowImpl();
 
     /* For screen 0. Projects the position with camera unit 0 (Transform3DTo2D). Returns false when
-     * its z is below the near plane or above the far plane of UnkSingleton_8000DCC0's camera, below
+     * its z is below the near plane or above the far plane of CameraScreenManager's camera, below
      * the near distance or above the far distance, or when its x or y is outside screen 0's
      * rectangle (GetScreenRectangle). Otherwise it gives the scene the projected point as its
      * translation and the scale distance divided by z as both scales, and returns true. */
@@ -89,7 +90,7 @@ VehicleArrowImpl::~VehicleArrowImpl() {
 }
 
 bool VehicleArrowImpl::PlaceScene(RCPtr<CScene> scene) {
-    UnkSingleton_8000DCC0 *singleton = UnkSingleton_8000DCC0::Instance();
+    CameraScreenManager *singleton = CameraScreenManager::Instance();
     Vector3 projected(Transform3DTo2D(m_position, 0));
 
     if (projected.z < singleton->field_0x0->nearPlane) {
@@ -119,7 +120,7 @@ bool VehicleArrowImpl::PlaceScene(RCPtr<CScene> scene) {
 }
 
 bool VehicleArrowImpl::PlaceScene(RCPtr<CScene> scene, int screen) {
-    UnkSingleton_8000DCC0 *singleton = UnkSingleton_8000DCC0::Instance();
+    CameraScreenManager *singleton = CameraScreenManager::Instance();
     Vector3 projected(Transform3DTo2D(m_position, singleton->fn_800623A8()));
 
     if (projected.z < singleton->field_0x0->nearPlane) {
@@ -155,7 +156,7 @@ void VehicleArrowImpl::OnDraw(RednerDrawArgs &args) {
         RCPtr<CScene> scene = m_project->GetScene("VHArrow");
 
         if (scene != NULL) {
-            int screen = UnkSingleton_8000DCC0::Instance()->fn_800623A0();
+            int screen = CameraScreenManager::Instance()->fn_800623A0();
 
             if (screen == 0) {
                 if (!PlaceScene(scene)) {

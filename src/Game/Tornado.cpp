@@ -11,13 +11,14 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/PlayerCommands.h"
-#include "Game/UnkManager_80009548.h"
+#include "Game/CameraManager.h"
 #include "Game/ResourceRequest.h"
 #include "Game/TaskManager.h"
 #include <algorithm>
 #include <cmath>
 
 using Sonicteam::System::Geometry::Line;
+using SonicteamUSA::System::Camera::CameraManager;
 
 const char *TornadoTowing::s_name = "TornadoTowing";
 
@@ -93,7 +94,7 @@ TornadoTowing::TornadoTowing(Task *parent, Tornado *tornado, boost::shared_ptr<C
     m_direction = m_start - m_position;
     m_direction.Normalize();
 
-    UnkManager_80009548::Instance()->StartShake(-1.0f, 12.0f, 10.0f, 0);
+    CameraManager::Instance()->StartShake(-1.0f, 12.0f, 10.0f, 0);
 
     if (charInfo->IsPlayerCharacter()) {
         m_effect = fn_8034DEE4(7, -2);
@@ -112,7 +113,7 @@ TornadoTowing::~TornadoTowing() {
         }
     }
 
-    UnkManager_80009548::Instance()->StopShake(0);
+    CameraManager::Instance()->StopShake(0);
     fn_8034DB60(m_effect);
     m_tornado->RemoveTowing(this);
 }
@@ -327,7 +328,7 @@ void Tornado::UpdateModelMatrix() {
         Vector3 position = m_charInfo->m_position;
         position.y -= m_params.cylinderOffsetY;
 
-        const Vector3 &camera = UnkManager_80009548::Instance()->GetStart(0);
+        const Vector3 &camera = CameraManager::Instance()->GetStart(0);
         Vector3 toPoint = camera - position;
         Angle3 angles;
         toPoint.y = 0.0f;

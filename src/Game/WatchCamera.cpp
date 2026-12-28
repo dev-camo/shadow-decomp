@@ -11,9 +11,9 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/AngleConversion.h"
 #include "Game/MissionClearCollision.h"
-#include "Game/UnkManager_80009548.h"
+#include "Game/CameraManager.h"
 #include "Game/Bullet.h"
-#include "Game/UnkSingleton_8000DCC0.h"
+#include "Game/CameraScreenManager.h"
 #include "Game/AudioManager.h"
 #include "Game/CharaColliManager.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
@@ -28,6 +28,8 @@
 
 using Effect::System::EffectElement;
 using Sonicteam::System::Geometry::Line;
+using SonicteamUSA::System::Camera::CameraManager;
+using SonicteamUSA::System::Camera::CameraScreenManager;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 using SonicteamUSA::System::Collision::CollisionResult;
 
@@ -422,15 +424,15 @@ void Monitor::Update(float dt) {
         Matrix34 matrix;
         Vector3 matrixPosition;
 
-        matrix = UnkManager_80009548::Instance()->GetMatrix(0);
+        matrix = CameraManager::Instance()->GetMatrix(0);
         GetTranslation(&matrixPosition, &matrix);
-        Vector3 direction = UnkManager_80009548::Instance()->GetEnd(0) - matrixPosition;
+        Vector3 direction = CameraManager::Instance()->GetEnd(0) - matrixPosition;
         direction.Normalize();
         direction *= distance;
         const Vector3 &modelPosition = matrixPosition + direction;
         SetTranslation(&matrix, modelPosition);
 
-        RwCamera *camera = UnkSingleton_8000DCC0::Instance()->field_0x0;
+        RwCamera *camera = CameraScreenManager::Instance()->field_0x0;
 
         matrix.Scale(2.0f * (camera->viewWindow.x * distance),
                      2.0f * (camera->viewWindow.y * distance), 1.0f);

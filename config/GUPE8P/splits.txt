@@ -37,7 +37,7 @@ Game/CameraModeUser.cpp:
 	.sdata      start:0x805E3468 end:0x805E3490
 	.sbss       start:0x805EDFA0 end:0x805EDFA8
 
-Game/fn_8000A2D4.cpp:
+Game/CameraView.cpp:
 	.text       start:0x8000A2D4 end:0x8000ABA4
 	.ctors      start:0x804A9C04 end:0x804A9C08
 	.bss        start:0x8056EE28 end:0x8056EE50
@@ -51,7 +51,7 @@ Game/CameraAdjust.cpp:
 	.sdata      start:0x805E3490 end:0x805E3498
 	.sdata2     start:0x805F1730 end:0x805F1740
 
-Game/UnkCameraParams_8000B31C.cpp:
+Game/CameraAdjustParam.cpp:
 	.text       start:0x8000B228 end:0x8000B50C
 	.sdata2     start:0x805F1740 end:0x805F1748
 
@@ -76,7 +76,7 @@ Game/CameraMode.cpp:
 	.data       start:0x8051C598 end:0x8051C5B8
 	.sdata      start:0x805E34E0 end:0x805E34E8
 
-Game/UnkCameraModeParams_8000EBB0.cpp:
+Game/CameraModeParam.cpp:
 	.text       start:0x8000EAE8 end:0x8000EC28
 	.sdata2     start:0x805F1758 end:0x805F1760
 
@@ -89,11 +89,11 @@ Game/CameraShake.cpp:
 	.sbss       start:0x805EDFD0 end:0x805EDFD8
 	.sdata2     start:0x805F1760 end:0x805F1788
 
-Game/fn_8000F2E8.cpp:
+Game/CameraUtility.cpp:
 	.text       start:0x8000F2E8 end:0x8000F860
 	.sdata2     start:0x805F1788 end:0x805F17A8
 
-Game/fn_8000F860.cpp:
+Game/CameraViewWindow.cpp:
 	.text       start:0x8000F860 end:0x8000F8B4
 	.sdata2     start:0x805F17A8 end:0x805F17B0
 
@@ -9884,7 +9884,7 @@ Game/CameraManagerUnit.cpp:
 	.sbss       start:0x805F0148 end:0x805F0150
 	.sdata2     start:0x805F7E90 end:0x805F7E98
 
-Game/fn_802717C0.cpp:
+Game/CameraScreenManager.cpp:
 	.text       start:0x802717C0 end:0x80272BFC
 	.ctors      start:0x804A9F14 end:0x804A9F18
 	.rodata     start:0x804F6940 end:0x804F6A98
@@ -9893,7 +9893,7 @@ Game/fn_802717C0.cpp:
 	.sbss       start:0x805F0150 end:0x805F0180
 	.sdata2     start:0x805F7E98 end:0x805F7EA8
 
-Game/fn_80272BFC.cpp:
+Game/CameraScreen.cpp:
 	.text       start:0x80272BFC end:0x802733C4
 	.ctors      start:0x804A9F18 end:0x804A9F1C
 	.data       start:0x8054CCC0 end:0x8054CCD0

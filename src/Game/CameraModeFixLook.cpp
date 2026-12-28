@@ -6,13 +6,15 @@
 #include "Game/PJSCameraCollision.h"
 #include "Game/PJSCameraMode.h"
 #include "Game/PJSCameraTargetInfo.h"
-#include "Game/UnkManager_80009548.h"
+#include "Game/CameraManager.h"
 #include "Game/Geometry.h"
 
 using PJSCamera::CameraModeFixLook;
+using SonicteamUSA::System::Camera::CameraManager;
 using SonicteamUSA::System::Camera::CameraMode;
+using SonicteamUSA::System::Camera::CameraModeParam;
 
-CameraModeFixLook::CameraModeFixLook(const UnkCameraModeParams_8000EBB0 *params, int arg1)
+CameraModeFixLook::CameraModeFixLook(const CameraModeParam *params, int arg1)
     : PJSCameraMode(params, arg1), m_behindOffset(60.0f), m_headOffset(0.0f) {
     m_points = fn_8000B3B4(m_params);
     m_behindOffset = m_params.m_float[0];
@@ -33,7 +35,7 @@ void CameraModeFixLook::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, 
     SetPoints(m_points.m_start, fn_8000B37C(&m_params));
 
     const SonicteamUSA::System::Camera::CameraTargetInfo *target =
-        UnkManager_80009548::Instance()->GetTargetInfo(field_0xA0);
+        CameraManager::Instance()->GetTargetInfo(field_0xA0);
     Vector3 point(target->m_cameraTargetPos + target->field_0x30 * m_headOffset);
     Vector3 offset(point - m_points.m_end);
 
@@ -64,7 +66,7 @@ void CameraModeFixLook::UnkSlot2(SonicteamUSA::System::Camera::CameraRequest *en
 
 void CameraModeFixLook::UnkSlot3(SonicteamUSA::System::Camera::CameraRequest *) {}
 
-CameraMode *CameraModeFixLook::Create(const UnkCameraModeParams_8000EBB0 *params, int arg1) {
+CameraMode *CameraModeFixLook::Create(const CameraModeParam *params, int arg1) {
     return new CameraModeFixLook(params, arg1);
 }
 

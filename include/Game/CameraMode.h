@@ -34,10 +34,10 @@ class CameraMode {
   public:
     /* The constructor (0x8000E9BC) constructs this record first and the destructor (0x8000E954)
      * destroys it last (name inferred). */
-    /* 0x00 */ UnkCameraModePoints_8000AA70 m_points;
+    /* 0x00 */ CameraView m_points;
     /* The constructor copies its parameter block argument into this member when the argument is
      * not null (name inferred). */
-    /* 0x34 */ UnkCameraModeParams_8000EBB0 m_params;
+    /* 0x34 */ CameraModeParam m_params;
     /* The constructor's int argument: the index of the mode's camera unit. fn_8026F6A4's deleter
      * passes it to the camera manager's GetUnit (0x8026F900) and PJSCamera::CameraModeFixEye to
      * GetTargetInfo (0x801C0B5C). */
@@ -49,7 +49,7 @@ class CameraMode {
 
     /* 0x8000E9BC: copies params into m_params when it is not null and stores arg1 in field_0xA0
      * (the parameter names are inferred). */
-    CameraMode(const UnkCameraModeParams_8000EBB0 *params, int arg1);
+    CameraMode(const CameraModeParam *params, int arg1);
 
     /* Returns a constant per class: -0x3FF in CameraModeMtnViewer (0x80008D40), -0x400 in
      * CameraModeStop (0x800092CC) and -0x3FE in CameraModeUser (0x80009610). The caller at
@@ -111,7 +111,7 @@ class CameraMode {
     void SetViewAngle(float angle) {
         m_points.SetViewAngle(angle);
     }
-    void SetViewAngles(const UnkViewAngles_80171D6C &angles) {
+    void SetViewAngles(const ViewAngles &angles) {
         m_points.SetViewAngles(angles);
     }
     u32 GetFieldA0() const {
@@ -131,7 +131,7 @@ extern "C" {
  * passes 0xB ("LookFront" in PJSCameraFactory) and unit 0; Player::Control::Bukuu passes 3
  * ("TestPlayerNoRot"), no parameter block and the player's m_userID as the unit. */
 boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode>
-fn_8026F6A4(int arg0, const UnkCameraModeParams_8000EBB0 *params, int arg2);
+fn_8026F6A4(int arg0, const SonicteamUSA::System::Camera::CameraModeParam *params, int arg2);
 /* Resets mode: calls the shared pointer's reset (its out-of-line copy at 0x801C9298), which swaps
  * it with an empty shared pointer and destroys that one (behaviour from its body; the reference
  * spelling is inferred, as for fn_8026F444). */

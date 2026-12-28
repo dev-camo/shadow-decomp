@@ -8,6 +8,8 @@
  * functions last-defined first). */
 #include "Game/SetCameraDataManager.h"
 
+using SonicteamUSA::System::Camera::CameraModeParam;
+
 /* Matching workaround: this function and the one at the end of the file stand in for functions that
  * the linker stripped from the game (inferred; their bodies are not the original's). The link keeps
  * three copies that nothing left in this file calls: the shape's GetPos (0x801C7D3C) in front of
@@ -17,7 +19,7 @@
  * stripped functions are known. */
 static void UnkSetCameraData_StrippedCopy(const UnkSetCameraData_801C7D58 *data) {
     BitSet32 flags(data->m_setFlag);
-    UnkCameraModeParams_8000EBB0 modeParams(data->m_modeParams);
+    CameraModeParam modeParams(data->m_modeParams);
 }
 
 UnkSetCameraData_801C7D58::~UnkSetCameraData_801C7D58() {}

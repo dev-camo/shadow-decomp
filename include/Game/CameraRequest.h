@@ -5,27 +5,26 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-class UnkCameraParams_8000B31C;
-
 namespace SonicteamUSA {
 namespace System {
 namespace Camera {
 class CameraAdjust;
+class CameraAdjustParam;
 class CameraMode;
 
 /* SonicteamUSA::System::Camera::CameraRequest (class name from RTTI: the camera manager allocates
  * 0x18 bytes, constructs the record with 0x8000ED58 and hands it to a shared pointer whose counter
  * is sp_counted_base_impl<SonicteamUSA::System::Camera::CameraRequest *, ...>, USA (GUPE8P)
- * 0x8026F490-0x8026F4E0). The manager passes it to the camera mode's virtual functions. Its first two
- * words hold a shared pointer to the camera mode that the manager calls with it: the manager loads
- * the first word as the object it calls (for example at 0x80270298), or copies the pointer with
- * 0x80009804 (at 0x802706BC) and calls the copy. Defined in Game/CameraRequest.cpp. */
+ * 0x8026F490-0x8026F4E0). The manager passes it to the camera mode's virtual functions. Its first
+ * two words hold a shared pointer to the camera mode that the manager calls with it: the manager
+ * loads the first word as the object it calls (for example at 0x80270298), or copies the pointer
+ * with 0x80009804 (at 0x802706BC) and calls the copy. Defined in Game/CameraRequest.cpp. */
 struct CameraRequest {
     /* Copies mode, stores priority, adjustId and, at 0x14, arg4, then creates the adjuster for
      * adjustId from params with the manager's factory (0x8000ED58). params must point to a
      * parameter block unless that id has no create function (see fn_8000EC44). */
     CameraRequest(boost::shared_ptr<CameraMode> mode, int priority, int adjustId,
-                  const UnkCameraParams_8000B31C *params, int arg4);
+                  const CameraAdjustParam *params, int arg4);
     /* Destroys the adjuster (0x8000ECDC). */
     ~CameraRequest();
 
@@ -36,7 +35,7 @@ struct CameraRequest {
      * params with the manager's factory and returns 1. params may be null only when the id has no
      * create function, which then never reads it (PJSCamera::CameraModeGeneral passes id 0 and a
      * null pointer). */
-    int fn_8000EC44(int adjustId, const UnkCameraParams_8000B31C *params);
+    int fn_8000EC44(int adjustId, const CameraAdjustParam *params);
 
     /* Returns a copy of m_mode (name inferred). The linked copy at USA 0x801CA8B0 follows the stage
      * camera manager's state change (0x801C9EA4), its first caller. */
@@ -89,7 +88,7 @@ extern "C" {
  * an empty shared pointer (fn_801CF72C) and destroys that one. */
 boost::shared_ptr<SonicteamUSA::System::Camera::CameraRequest>
 fn_8026F464(boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> mode, int priority,
-            int adjustId, const UnkCameraParams_8000B31C *params, int arg4);
+            int adjustId, const SonicteamUSA::System::Camera::CameraAdjustParam *params, int arg4);
 void fn_8026F444(boost::shared_ptr<SonicteamUSA::System::Camera::CameraRequest> &entry);
 /* Returns whether a's priority is at least b's, compared as signed (0x8000EC28; its caller at
  * USA (GUPE8P) 0x802701E8 passes two requests' pointers; neither may be null). */

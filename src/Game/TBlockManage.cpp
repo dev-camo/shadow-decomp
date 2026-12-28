@@ -5,7 +5,7 @@
 #include "Game/Task.h"
 #include "Game/AllocateMemory.h"
 #include "Game/FileManager.h"
-#include "Game/UnkManager_80009548.h"
+#include "Game/CameraManager.h"
 #include "Game/LandManager.h"
 #include "Game/ByteOrder.h"
 #include "Game/Geometry.h"
@@ -15,6 +15,8 @@
 #include <cstdio>
 #include <cstring>
 #include <dolphin/types.h>
+
+using SonicteamUSA::System::Camera::CameraManager;
 
 TBlockManage *TBlockManage::s_instances[4] = {NULL, NULL, NULL, NULL};
 UnkHandle_80039ED4 TBlockManage::s_handles[4];
@@ -200,7 +202,7 @@ void TBlockManage::UpdateParts() {
 bool TBlockManage::IsInsideBox(const Vector3 *min, const Vector3 *max,
                                const Vector3 *position) const {
     if (position == NULL) {
-        const Vector3 &camera = UnkManager_80009548::Instance()->GetStart(0);
+        const Vector3 &camera = CameraManager::Instance()->GetStart(0);
         if (camera.x < min->x) {
             return false;
         }

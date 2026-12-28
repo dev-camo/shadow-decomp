@@ -36,7 +36,7 @@
 #include "boost/bind.hpp"
 #include "Game/AudioManager.h"
 #include "Game/MissionManager.h"
-#include "Game/UnkManager_80009548.h"
+#include "Game/CameraManager.h"
 #include "Game/Mission.h"
 #include "Game/MotionControl.h"
 #include "Game/GameState.h"
@@ -58,6 +58,7 @@
 #include <cmath>
 
 using Sonicteam::System::Geometry::Line;
+using SonicteamUSA::System::Camera::CameraManager;
 
 /* The fleet configurations, one per FleetHolder kind (0: BATTLE, 1: MOTHER), and the tuning values
  * they and the cannons use (names inferred from their use). */
@@ -754,7 +755,7 @@ void EggFleet::fn_800CC814() {
     }
     field_0x48.clear();
 
-    UnkManager_80009548::Instance()->StartShake(2.0f, 1.0f, 20.0f, 0);
+    CameraManager::Instance()->StartShake(2.0f, 1.0f, 20.0f, 0);
     fn_8034DE74(7, -2, 2.0f);
     field_0x8->DeactivateAndKeepState();
 

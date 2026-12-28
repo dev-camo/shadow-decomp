@@ -13,7 +13,7 @@
 #include "Game/PlayerCommands.h"
 #include "Game/BitSet.h"
 #include "Game/GameState.h"
-#include "Game/UnkManager_80009548.h"
+#include "Game/CameraManager.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/CharaColliManager.h"
 #include "Game/VehicleCharaColliMove.h"
@@ -29,6 +29,7 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
+using SonicteamUSA::System::Camera::CameraManager;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 using SonicteamUSA::System::CharaColli::CharaColliManager;
 
@@ -479,14 +480,14 @@ void TVehicleBase::fn_801B5FA4() {
 bool TVehicleBase::fn_801B5EE4(float radius) {
     Vector3 camera;
 
-    camera = UnkManager_80009548::Instance()->GetStart(0);
+    camera = CameraManager::Instance()->GetStart(0);
     radius *= radius;
     if (DistanceSquared(camera, m_position) < radius) {
         return false;
     }
 
     if (g_gameState.currentStage.isTwoPlayer) {
-        camera = UnkManager_80009548::Instance()->GetStart(1);
+        camera = CameraManager::Instance()->GetStart(1);
         if (DistanceSquared(camera, m_position) < radius) {
             return false;
         }

@@ -17,7 +17,7 @@
 #include "Game/PlayerCommands.h"
 #include "Game/UnkFrameSearch_80169E8C.h"
 #include "Game/GameState.h"
-#include "Game/UnkManager_80009548.h"
+#include "Game/CameraManager.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/Bullet.h"
 #include "Game/ResourceManager.h"
@@ -33,6 +33,7 @@
 #include "boost/function.hpp"
 
 using Effect::System::EffectElement;
+using SonicteamUSA::System::Camera::CameraManager;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
@@ -230,7 +231,7 @@ void BatteryArmy::OnDamage(AttackCallbackParam &param) {
                 param.m_result = ATTACK_RESULT_DESTROYED;
             } else if (param.m_damage > 0.9f) {
                 if (m_camera.get() != 0) {
-                    UnkManager_80009548::Instance()->StartShake(
+                    CameraManager::Instance()->StartShake(
                         0.5f, SonicteamUSA::System::Camera::CAMERA_SHAKE_MEDIUM, 0);
                 }
                 if (m_model.get() != 0) {

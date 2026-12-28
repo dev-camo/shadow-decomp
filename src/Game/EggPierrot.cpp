@@ -26,7 +26,7 @@
 #include "Game/EnemyRender.h"
 #include "Game/UnkEnemyParaData_8017B8E4.h"
 #include "Game/GameState.h"
-#include "Game/UnkManager_80009548.h"
+#include "Game/CameraManager.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
 #include "Game/CharaColliManager.h"
@@ -40,6 +40,7 @@
 #include "boost/bind.hpp"
 #include "rw/rwcore.h"
 
+using SonicteamUSA::System::Camera::CameraManager;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
@@ -317,11 +318,11 @@ void PierrotBall::Explode() {
     }
     const Vector3 &center = m_owner->GetPosition() + Vector3(0.0f, m_radius, 0.0f);
     fn_801DD0BC(&center, level, 3, 1.0f);
-    UnkManager_80009548::Instance()->StartShake(
-        0.5f,
-        level == 2 ? SonicteamUSA::System::Camera::CAMERA_SHAKE_MEDIUM
-                   : SonicteamUSA::System::Camera::CAMERA_SHAKE_WEAK,
-        0);
+    CameraManager::Instance()->StartShake(0.5f,
+                                          level == 2
+                                              ? SonicteamUSA::System::Camera::CAMERA_SHAKE_MEDIUM
+                                              : SonicteamUSA::System::Camera::CAMERA_SHAKE_WEAK,
+                                          0);
     vibration = 8;
     if (level == 2) {
         vibration = 7;

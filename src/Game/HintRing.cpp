@@ -22,7 +22,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/GadgetCharCollision.h"
-#include "Game/UnkManager_80009548.h"
+#include "Game/CameraManager.h"
 #include "Game/MissionManager.h"
 #include "Game/MessageManager.h"
 #include "Game/SwitchManager.h"
@@ -38,6 +38,8 @@
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
+
+using SonicteamUSA::System::Camera::CameraManager;
 
 const char *HintRing::SetHintRing::s_name = "SetHintRing";
 
@@ -268,7 +270,7 @@ void HintRing::SetHintRing::OnDraw(RednerDrawArgs &args) {
 
         if (RwCameraFrustumTestSphere(RwEngineInstance->curCamera, &sphere)) {
             RwFrame *frame = static_cast<RwFrame *>(m_clump->object.parent);
-            Angle3 angles = UnkManager_80009548::Instance()->GetAngles(0);
+            Angle3 angles = CameraManager::Instance()->GetAngles(0);
 
             RotateZ(frame, rwCOMBINEREPLACE, angles.z);
             RotateX(frame, rwCOMBINEPOSTCONCAT, angles.x);

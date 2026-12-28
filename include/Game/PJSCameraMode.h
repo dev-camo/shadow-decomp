@@ -16,7 +16,7 @@ class PJSCameraMode : public SonicteamUSA::System::Camera::CameraMode {
     /* 0x801D0730: passes both arguments to CameraMode's constructor (0x8000E9BC), which copies
      * params when it is not null and stores the int argument at 0xA0 (the parameter names are
      * inferred). */
-    PJSCameraMode(const UnkCameraModeParams_8000EBB0 *params, int arg1);
+    PJSCameraMode(const SonicteamUSA::System::Camera::CameraModeParam *params, int arg1);
     /* 0x801D06D8. */
     virtual ~PJSCameraMode();
 };

@@ -13,6 +13,7 @@
 #include "Game/NearZero.h"
 
 using Sonicteam::System::Geometry::Line;
+using SonicteamUSA::System::Camera::CameraAdjustParam;
 using SonicteamUSA::System::Camera::CameraMode;
 
 UnkCameraSources_801C9200::UnkCameraSources_801C9200()
@@ -39,14 +40,13 @@ void UnkCameraSources_801C9200::SetData(const UnkSetCameraData_801C7D58 *data, i
 }
 
 void UnkCameraSources_801C9200::SetExternal(boost::shared_ptr<CameraMode> mode, int arg1,
-                                            const UnkCameraParams_8000B31C *params, u32 flags,
-                                            int arg4) {
+                                            const CameraAdjustParam *params, u32 flags, int arg4) {
     if (m_state == 2) {
         ClearExternal(m_externalMode);
     }
     m_externalMode = mode;
     field_0x2C = arg1;
-    m_externalParams = new UnkCameraParams_8000B31C(*params);
+    m_externalParams = new CameraAdjustParam(*params);
     m_externalFlags = flags;
     field_0x38 = arg4;
     m_state = 2;
@@ -97,7 +97,7 @@ bool UnkCameraSources_801C9200::ClearExternal(boost::shared_ptr<CameraMode> mode
 }
 
 void UnkCameraSources_801C9200::SetDefault(boost::shared_ptr<CameraMode> mode, int arg1,
-                                           const UnkCameraParams_8000B31C *params, u32 flags) {
+                                           const CameraAdjustParam *params, u32 flags) {
     m_defaultMode = mode;
     field_0xC = arg1;
     m_defaultParams = params;
@@ -124,7 +124,7 @@ int UnkCameraSources_801C9200::fn_801C8D94() const {
     return field_0xC;
 }
 
-const UnkCameraParams_8000B31C *UnkCameraSources_801C9200::GetParams() const {
+const CameraAdjustParam *UnkCameraSources_801C9200::GetParams() const {
     if (m_state == 2) {
         return m_externalParams;
     }
@@ -147,8 +147,8 @@ u32 UnkCameraSources_801C9200::GetFlags() const {
 namespace PJSCamera {
 
 ExternalCameraRequest::ExternalCameraRequest(boost::shared_ptr<CameraMode> mode, int arg1, int arg2,
-                                             const UnkCameraParams_8000B31C *arg3, int arg4,
-                                             const UnkCameraParams_8000B31C *arg5, int arg6)
+                                             const CameraAdjustParam *arg3, int arg4,
+                                             const CameraAdjustParam *arg5, int arg6)
     : m_mode(mode), field_0x8(arg1), field_0xC(arg2), field_0x3C(arg4), field_0x6C(arg6) {
     if (arg3 != 0) {
         field_0x10 = *arg3;

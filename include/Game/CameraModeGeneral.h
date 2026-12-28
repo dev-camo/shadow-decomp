@@ -4,7 +4,7 @@
 #include "Game/PJSCameraMode.h"
 #include "Game/PJSCameraTargetInfo.h"
 #include "Game/BitSet.h"
-#include "Game/UnkManager_80009548.h"
+#include "Game/CameraManager.h"
 #include "Game/Geometry.h"
 #include "boost/scoped_ptr.hpp"
 #include "layout_check.h"
@@ -20,10 +20,10 @@ class CameraModeGeneral;
  * are given at each member, the rest is not established. */
 struct UnkGeneralState_801C4594 {
     /* 0x801C4594. Precondition: params must not be null; when it does not have
-     * CAMERA_MODE_FLAG_USE_DEFAULT_PARAM, the first five members point into params, which must then
-     * outlive this object. */
-    UnkGeneralState_801C4594(const UnkCameraModeParams_8000EBB0 *params, CameraModeGeneral *mode,
-                             int index);
+     * CameraModeParam::FLAG_USE_DEFAULT_PARAM, the first five members point into params, which must
+     * then outlive this object. */
+    UnkGeneralState_801C4594(const SonicteamUSA::System::Camera::CameraModeParam *params,
+                             CameraModeGeneral *mode, int index);
 
     /* 0x801C21D4: empty. */
     void fn_801C21D4();
@@ -50,7 +50,7 @@ struct UnkGeneralState_801C4594 {
     /* 0x801C3994. */
     void fn_801C3994(float dt);
     /* 0x801C3AFC. */
-    void fn_801C3AFC(Vector3 *result, const UnkCameraModePoints_8000AA70 *points,
+    void fn_801C3AFC(Vector3 *result, const SonicteamUSA::System::Camera::CameraView *points,
                      const Vector3 &view, float dt);
     /* 0x801C3F44. */
     void fn_801C3F44(float dt);
@@ -102,8 +102,8 @@ struct UnkGeneralState_801C4594 {
     /* 0x18 */ PJSCameraTargetInfo *field_0x18;
     /* 0x1C */ PJSCameraTargetInfo field_0x1C;
     /* 0x70 */ CameraModeGeneral *field_0x70;
-    /* 0x74 */ UnkCameraModePoints_8000AA70 field_0x74;
-    /* 0xA8 */ UnkCameraModePoints_8000AA70 field_0xA8;
+    /* 0x74 */ SonicteamUSA::System::Camera::CameraView field_0x74;
+    /* 0xA8 */ SonicteamUSA::System::Camera::CameraView field_0xA8;
     /* 0xDC */ BitSet32 field_0xDC;
     /* 0xE0 */ BitSet32 field_0xE0;
     /* 0xE4 */ BitSet32 field_0xE4;
@@ -146,10 +146,10 @@ CHECK_SIZEOF(UnkGeneralState_801C4594, 0x150);
 class CameraModeGeneral : public PJSCameraMode {
   public:
     /* 0x801C2168. */
-    CameraModeGeneral(const UnkCameraModeParams_8000EBB0 *params, int arg1);
+    CameraModeGeneral(const SonicteamUSA::System::Camera::CameraModeParam *params, int arg1);
     /* Creates a mode with new (0x801C200C; name inferred, as for the other modes). */
     static SonicteamUSA::System::Camera::CameraMode *
-    Create(const UnkCameraModeParams_8000EBB0 *params, int arg1);
+    Create(const SonicteamUSA::System::Camera::CameraModeParam *params, int arg1);
 
     /* Returns 0xA, the id of this mode in PJSCameraFactory (0x801C1D98). */
     virtual int UnkSlot0();

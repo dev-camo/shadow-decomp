@@ -20,20 +20,24 @@
 #include "Game/TestEffBelt.h"
 #include "Game/TGiHPGaugeBoss.h"
 #include "Game/UnkCameraResource_80011CE8.h"
-#include "Game/UnkManager_80009548.h"
+#include "Game/CameraManager.h"
 #include "Game/TTextureChangeManager.h"
 #include "Game/PlayerManager.h"
 #include "Game/StageActionManager.h"
 #include "Game/StageStatus.h"
 #include "Game/MessageManager.h"
 #include "Game/ResourceManager.h"
-#include "Game/UnkSingleton_8000DCC0.h"
+#include "Game/CameraScreenManager.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "boost/bind.hpp"
 #include "rw/rpworld.h"
 #include "rw/rwcore.h"
 
 using Sonicteam::System::Geometry::Line;
+using SonicteamUSA::System::Camera::CameraAdjustParam;
+using SonicteamUSA::System::Camera::CameraManager;
+using SonicteamUSA::System::Camera::CameraModeParam;
+using SonicteamUSA::System::Camera::CameraScreenManager;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
 /* The functions are defined in the reverse of their order in the file's code, because the
@@ -217,11 +221,11 @@ bool BossCtrlUnit_FixLookCharCamera::Update(float arg) {
             PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(0);
             if (playerStatus == 0 ||
                 playerStatus->m_buttons.GetCommandB() != ActionButtons::COMMAND_B_CONTROL_VEHICLE) {
-                UnkCameraModeParams_8000EBB0 params;
+                CameraModeParam params;
                 params.m_float[0] = m_behindOffset;
                 params.m_float[1] = m_headOffset;
-                UnkCameraParams_8000B31C start(m_startAdjustSec);
-                UnkCameraParams_8000B31C end(m_endAdjustSec);
+                CameraAdjustParam start(m_startAdjustSec);
+                CameraAdjustParam end(m_endAdjustSec);
                 boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> mode =
                     fn_8026F6A4(14, &params, 0);
                 PJSCamera::CameraModeFixLookChar *fixLook =
@@ -435,8 +439,8 @@ BossCtrlUnit_StageObject::~BossCtrlUnit_StageObject() {
 
 bool BossCtrlUnit_StageObject::Update(float arg) {
     bool blocking = false;
-    Vector3 camera(UnkManager_80009548::Instance()->GetStart(
-        UnkSingleton_8000DCC0::Instance()->fn_800623A8()));
+    Vector3 camera(
+        CameraManager::Instance()->GetStart(CameraScreenManager::Instance()->fn_800623A8()));
     boost::weak_ptr<CharInfo> player = PlayerManager::Instance()->GetPlayer(g_player1Id);
     boost::shared_ptr<CharInfo> playerInfo = player.lock();
     Vector3 playerPosition;

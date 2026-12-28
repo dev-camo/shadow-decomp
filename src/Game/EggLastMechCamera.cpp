@@ -15,6 +15,8 @@
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 
+using SonicteamUSA::System::Camera::CameraAdjustParam;
+
 namespace EggLastMech {
 
 /* EggLastMech::CameraTask (class name from RTTI): the task that updates an EggLastMechCamera every
@@ -144,7 +146,7 @@ void EggLastMechCamera::Update(float dt) {
         }
     } else if (m_stopped) {
         m_stopped = false;
-        static UnkCameraParams_8000B31C s_restartParams(1.0f);
+        static CameraAdjustParam s_restartParams(1.0f);
         m_camera->Start(&s_restartParams);
     }
     m_camera->Update(dt);

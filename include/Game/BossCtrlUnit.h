@@ -132,8 +132,8 @@ class BossCtrlUnit_FixLookCharCamera : public virtual BossCtrlUnit {
      * writes them directly to the live mode. The constructor sets them to 50 and 16. */
     /* 0x08 */ float m_behindOffset;
     /* 0x0C */ float m_headOffset;
-    /* Transition durations (seconds) passed to UnkCameraParams_8000B31C for entering (when
-     * m_afterEvent is false) and exiting the camera request; both 1 after construction. */
+    /* Transition durations (seconds) passed to CameraAdjustParam for entering (when m_afterEvent is
+     * false) and exiting the camera request; both 1 after construction. */
     /* 0x10 */ float m_startAdjustSec;
     /* 0x14 */ float m_endAdjustSec;
     /* Passed to CameraModeFixLookChar::SetOffset when Update creates a request (zero vector at

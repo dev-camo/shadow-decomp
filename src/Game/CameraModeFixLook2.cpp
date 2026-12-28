@@ -7,13 +7,15 @@
 #include "Game/PJSCameraCollision.h"
 #include "Game/PJSCameraMode.h"
 #include "Game/PJSCameraTargetInfo.h"
-#include "Game/UnkManager_80009548.h"
+#include "Game/CameraManager.h"
 #include "Game/Geometry.h"
 
 using PJSCamera::CameraModeFixLook2;
 using PJSCamera::UnkFixLook2State_801C1804;
 using Sonicteam::System::Geometry::Line;
+using SonicteamUSA::System::Camera::CameraManager;
 using SonicteamUSA::System::Camera::CameraMode;
+using SonicteamUSA::System::Camera::CameraModeParam;
 
 /* The defaults of the state's two pairs of floats (names inferred: UnkSlot1 uses the first pair as
  * the distance of the start point from the target point and the second as the target point's height
@@ -29,7 +31,7 @@ UnkFixLook2State_801C1804::UnkFixLook2State_801C1804()
 /* Allocates the state (see field_0xB4), replaces the record at 0x0 with one built from the mode's
  * copy of the parameter block, and then sets the state's four floats to the first four of that
  * copy's m_float and its vectors to the copy's m_extraEye and m_extraLook. */
-CameraModeFixLook2::CameraModeFixLook2(const UnkCameraModeParams_8000EBB0 *params, int arg1)
+CameraModeFixLook2::CameraModeFixLook2(const CameraModeParam *params, int arg1)
     : PJSCameraMode(params, arg1), field_0xB4(new UnkFixLook2State_801C1804) {
     m_points = fn_8000B3B4(m_params);
     field_0xB4->behindOffset1 = m_params.m_float[0];
@@ -58,7 +60,7 @@ CameraModeFixLook2::~CameraModeFixLook2() {}
  * state's currentRate. */
 void CameraModeFixLook2::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, float) {
     const SonicteamUSA::System::Camera::CameraTargetInfo *target =
-        UnkManager_80009548::Instance()->GetTargetInfo(field_0xA0);
+        CameraManager::Instance()->GetTargetInfo(field_0xA0);
     const Vector3 &segmentStart = fn_8000B398(&m_params);
     const Vector3 &endFrom = fn_8000B37C(&m_params);
     const Vector3 &segmentEnd = field_0xB4->field_0x10;
@@ -113,7 +115,7 @@ void CameraModeFixLook2::UnkSlot2(SonicteamUSA::System::Camera::CameraRequest *e
 
 void CameraModeFixLook2::UnkSlot3(SonicteamUSA::System::Camera::CameraRequest *) {}
 
-CameraMode *CameraModeFixLook2::Create(const UnkCameraModeParams_8000EBB0 *params, int arg1) {
+CameraMode *CameraModeFixLook2::Create(const CameraModeParam *params, int arg1) {
     return new CameraModeFixLook2(params, arg1);
 }
 

@@ -4,8 +4,8 @@
 #include "Game/PJSCameraMode.h"
 
 using PJSCamera::PJSCameraMode;
+using SonicteamUSA::System::Camera::CameraModeParam;
 
-PJSCameraMode::PJSCameraMode(const UnkCameraModeParams_8000EBB0 *params, int arg1)
-    : CameraMode(params, arg1) {}
+PJSCameraMode::PJSCameraMode(const CameraModeParam *params, int arg1) : CameraMode(params, arg1) {}
 
 PJSCameraMode::~PJSCameraMode() {}

@@ -54,7 +54,9 @@ using Effect::System::EffectElement;
 using Player::PlayerBase;
 using Player::PlayerMotion;
 using Player::PlayerMotionNode;
+using SonicteamUSA::System::Camera::CameraAdjustParam;
 using SonicteamUSA::System::Camera::CameraMode;
+using SonicteamUSA::System::Camera::CameraModeParam;
 using SonicteamUSA::System::Camera::CameraModeUser;
 
 namespace {
@@ -556,7 +558,7 @@ void CameraDemo::CreateCameraMode() {
 
 void CameraDemo::StartChaosBlastCamera() {
     CreateCameraMode();
-    UnkCameraParams_8000B31C params(0.25f, 0.0f);
+    CameraAdjustParam params(0.25f, 0.0f);
     m_request = fn_801CED24(m_cameraMode, 0, 0, 0, 1, &params, 1);
 }
 
@@ -573,7 +575,7 @@ void CameraDemo::StartLookFront() {
      * UnkLookFrontState_801C557C). The two pairs are the times that the points and the view angles
      * take (see CameraAdjust): first for the adjuster that leads into the mode (2, "LinerLocal"),
      * second for the one that leads out of it (3, "OnlyAov"). */
-    UnkCameraModeParams_8000EBB0 params;
+    CameraModeParam params;
     params.SetViewAngles(fn_8000F2E8(DegreesToRadians(140.0f)));
     params.m_float[0] = 200.0f;
     params.m_float[1] = 15.0f;
@@ -581,8 +583,8 @@ void CameraDemo::StartLookFront() {
     params.m_float[3] = 360.0f;
     params.m_float[4] = 60.0f;
     params.m_float[5] = 180.0f;
-    UnkCameraParams_8000B31C first(1.0f, 2.0f);
-    UnkCameraParams_8000B31C second(0.0f, 0.5f);
+    CameraAdjustParam first(1.0f, 2.0f);
+    CameraAdjustParam second(0.0f, 0.5f);
     boost::shared_ptr<CameraMode> mode = fn_8026F6A4(0xB, &params, 0);
     m_request = fn_801CED24(mode, 0, 2, &first, 3, &second, 0);
 }

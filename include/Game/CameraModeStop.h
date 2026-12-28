@@ -12,8 +12,7 @@ namespace Camera {
  * (Create allocates 0xAC bytes at 0x800092EC); its vtable is at 0x8051C43C. */
 class CameraModeStop : public CameraMode {
   public:
-    CameraModeStop(const UnkCameraModeParams_8000EBB0 *params, int arg1)
-        : CameraMode(params, arg1) {}
+    CameraModeStop(const CameraModeParam *params, int arg1) : CameraMode(params, arg1) {}
     /* Returns -0x400 (0x800092CC). */
     virtual int UnkSlot0();
     /* Does nothing (0x800095B4). */
@@ -27,7 +26,7 @@ class CameraModeStop : public CameraMode {
 
     /* Creates a mode with new (0x800092D4; name inferred). CameraFactory's constructor
      * (0x8000BD6C) registers it with the id -0x400 and the name "Stop". */
-    static CameraMode *Create(const UnkCameraModeParams_8000EBB0 *params, int arg1);
+    static CameraMode *Create(const CameraModeParam *params, int arg1);
 };
 CHECK_SIZEOF(CameraModeStop, 0xAC);
 

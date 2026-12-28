@@ -21,10 +21,12 @@
 #include "Game/AllocateMemory.h"
 #include "Game/FileManager.h"
 #include "Game/MessageManager.h"
-#include "Game/UnkSingleton_8000DCC0.h"
+#include "Game/CameraScreenManager.h"
 #include "Game/AudioManager.h"
 #include "Game/ByteOrder.h"
 #include <cstdio>
+
+using SonicteamUSA::System::Camera::CameraScreenManager;
 
 PjsEventScript::PjsEventScript() {
     m_script = 0;
@@ -43,8 +45,8 @@ bool PjsEventScript::Load() {
     request.userData = this;
     request.callback = OnLoaded;
     FogData::Instance()->m_isSuspended = true;
-    m_savedFarPlane = UnkSingleton_8000DCC0::Instance()->field_0x0->farPlane;
-    UnkSingleton_8000DCC0::Instance()->SetFarPlane(30000.0f);
+    m_savedFarPlane = CameraScreenManager::Instance()->field_0x0->farPlane;
+    CameraScreenManager::Instance()->SetFarPlane(30000.0f);
     if (FileManager::Instance()->LoadAsync(&request, READ_PRIORITY_NORMAL)) {
         m_state = STATE_LOADING;
         return true;
@@ -56,7 +58,7 @@ bool PjsEventScript::Load() {
 bool PjsEventScript::Release() {
     m_state = STATE_NONE;
     FogData::Instance()->m_isSuspended = false;
-    UnkSingleton_8000DCC0::Instance()->SetFarPlane(m_savedFarPlane);
+    CameraScreenManager::Instance()->SetFarPlane(m_savedFarPlane);
     if (m_script != 0) {
         FreeMemory(m_script);
         m_script = 0;
@@ -130,7 +132,7 @@ bool PjsEventScript::Update(int sceneId, float frame, float previousFrame) const
                 TPjsEventActionFade::Create(entries[i].fadeKind);
             }
             if (entries[i].farPlane > 1) {
-                UnkSingleton_8000DCC0::Instance()->SetFarPlane(entries[i].farPlane);
+                CameraScreenManager::Instance()->SetFarPlane(entries[i].farPlane);
             }
             return true;
         }

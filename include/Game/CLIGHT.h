@@ -202,8 +202,8 @@ class CLIGHT : public Sonicteam::System::Singleton<CLIGHT> {
     /* Cleared with m_currentNumPlayer; not otherwise accessed by any recovered function. Named
      * after Sonic Heroes' CLIGHT::GetDefaultNumPlayer, which reads the array in this place. */
     /* 0x459 */ s8 m_defaultNumPlayer[2];
-    /* When it is not null, CameraRender::Update adds UnkSingleton_8000DCC0's camera to this world
-     * and CameraRenderClose::Update removes it. */
+    /* When it is not null, CameraRender::Update adds CameraScreenManager's camera to this world and
+     * CameraRenderClose::Update removes it. */
     /* 0x45C */ RpWorld *m_world;
 };
 CHECK_OFFSETOF(CLIGHT, m_regTable, 0x20);

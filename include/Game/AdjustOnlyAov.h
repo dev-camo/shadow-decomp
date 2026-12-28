@@ -12,16 +12,17 @@ namespace PJSCamera {
 class AdjustOnlyAov : public SonicteamUSA::System::Camera::CameraAdjust {
   public:
     /* Expanded in Create; no out-of-line copy exists. */
-    AdjustOnlyAov(const UnkCameraParams_8000B31C &params) : CameraAdjust(params) {}
+    AdjustOnlyAov(const SonicteamUSA::System::Camera::CameraAdjustParam &params)
+        : CameraAdjust(params) {}
     /* Creates an adjuster with new (0x801CFCD4; name inferred). PJSCameraFactory's constructor
      * registers it with the id 3 (0x801D0690). */
     static SonicteamUSA::System::Camera::CameraAdjust *
-    Create(const UnkCameraParams_8000B31C &params);
+    Create(const SonicteamUSA::System::Camera::CameraAdjustParam &params);
 
     /* Returns 3 (0x801CFCCC). */
     virtual int UnkSlot0();
     /* Does nothing (0x801CFD48). */
-    virtual void UnkSlot1(const UnkCameraModePoints_8000AA70 *points,
+    virtual void UnkSlot1(const SonicteamUSA::System::Camera::CameraView *points,
                           SonicteamUSA::System::Camera::CameraMode *mode);
     /* 0x801CFD24. */
     virtual void UnkSlot2(SonicteamUSA::System::Camera::CameraMode *mode, float arg1);

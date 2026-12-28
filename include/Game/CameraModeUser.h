@@ -31,12 +31,12 @@ class CameraModeUser : public CameraMode {
         /* 0x0 */ CameraRequest *m_request;
     };
 
-    CameraModeUser(const UnkCameraModeParams_8000EBB0 *params, int arg1);
+    CameraModeUser(const CameraModeParam *params, int arg1);
 
     /* Creates a mode with new (0x80009894; name inferred): it allocates 0xD0 bytes, the end of
      * the callback at 0xC4. CameraFactory's constructor (0x8000BD6C) registers it with the id
      * -0x3FE and the name "User". */
-    static CameraMode *Create(const UnkCameraModeParams_8000EBB0 *params, int arg1);
+    static CameraMode *Create(const CameraModeParam *params, int arg1);
 
     /* Returns -0x3FE (0x80009610). */
     virtual int UnkSlot0();
@@ -83,7 +83,7 @@ extern "C" {
 /* Creates a camera mode user (behaviour from its body: calls fn_8026F6A4(-0x3FE, params, arg1)
  * and dynamic_pointer_casts the result to CameraModeUser). */
 boost::shared_ptr<SonicteamUSA::System::Camera::CameraModeUser>
-fn_80009704(const UnkCameraModeParams_8000EBB0 *params, int arg1);
+fn_80009704(const SonicteamUSA::System::Camera::CameraModeParam *params, int arg1);
 /* Resets a CameraModeUser shared_ptr (behaviour from its body: calls mode.reset()). */
 void fn_80009618(boost::shared_ptr<SonicteamUSA::System::Camera::CameraModeUser> &mode);
 }

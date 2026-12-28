@@ -68,11 +68,11 @@ CHECK_SIZEOF(UnkLookFrontState_801C557C, 0x28);
 class CameraModeLookFront : public PJSCameraMode {
   public:
     /* 0x801C50D0. */
-    CameraModeLookFront(const UnkCameraModeParams_8000EBB0 *params, int arg1);
+    CameraModeLookFront(const SonicteamUSA::System::Camera::CameraModeParam *params, int arg1);
     /* Creates a mode with new (0x801C4D68; name inferred). PJSCameraFactory's constructor
      * registers it with the id 0xB and the name "LookFront" (0x801D05C8). */
     static SonicteamUSA::System::Camera::CameraMode *
-    Create(const UnkCameraModeParams_8000EBB0 *params, int arg1);
+    Create(const SonicteamUSA::System::Camera::CameraModeParam *params, int arg1);
 
     /* Returns 0xB, the id of this mode in PJSCameraFactory (0x801C4D60). */
     virtual int UnkSlot0();

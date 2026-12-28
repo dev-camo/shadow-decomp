@@ -17,7 +17,7 @@
 #include "Game/SharedConstants.h"
 #include "Game/EnemyRender.h"
 #include "Game/UnkEnemyParaData_8017B8E4.h"
-#include "Game/UnkManager_80009548.h"
+#include "Game/CameraManager.h"
 #include "Game/Bullet.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
@@ -29,6 +29,7 @@
 #include "Game/PlayerManager.h"
 #include "Game/TaskManager.h"
 
+using SonicteamUSA::System::Camera::CameraManager;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 
 namespace GunBigfoot {
@@ -384,8 +385,8 @@ bool GunBigfoot::fn_8019B40C(UnkEnemyDispEvent_8019B40C *event) {
     }
     switch (event->field_0x0) {
     case 0x12:
-        UnkManager_80009548::Instance()->StartShake(
-            0.5f, SonicteamUSA::System::Camera::CAMERA_SHAKE_WEAK, 0);
+        CameraManager::Instance()->StartShake(0.5f, SonicteamUSA::System::Camera::CAMERA_SHAKE_WEAK,
+                                              0);
         fn_8034DE08(8, &GetPosition(), -2);
         fn_8019AA40(this, 0x601F, true);
         return true;

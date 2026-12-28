@@ -16,7 +16,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/MotionControl.h"
 #include "Game/GadgetTypeInfo.h"
-#include "Game/UnkManager_80009548.h"
+#include "Game/CameraManager.h"
 #include "Game/SwitchManager.h"
 #include "Game/CharaColliManager.h"
 #include "Game/AudioManager.h"
@@ -33,6 +33,7 @@
 #include <vector>
 
 using Sonicteam::System::Geometry::Line;
+using SonicteamUSA::System::Camera::CameraManager;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
@@ -340,7 +341,7 @@ void CityLaser::SetState(int state) {
             m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
             m_particleCtrl->PlayRefExternal(-1);
         }
-        UnkManager_80009548::Instance()->StartShake(0.3f, 1.24f, 10.0f, 0);
+        CameraManager::Instance()->StartShake(0.3f, 1.24f, 10.0f, 0);
         AudioManager::Instance()->Play(0x7133, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         AudioManager::Instance()->Play(0x7134, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         break;

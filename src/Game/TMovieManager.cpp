@@ -15,12 +15,14 @@
 #include "Game/AllocateMemory.h"
 #include "Game/FileManager.h"
 #include "Game/GameState.h"
-#include "Game/UnkSingleton_8000DCC0.h"
+#include "Game/CameraScreenManager.h"
 #include "Game/PalSel.h"
 #include "rw/rwcore.h"
 #include <cstring>
 #include <dolphin/types.h>
 #include "layout_check.h"
+
+using SonicteamUSA::System::Camera::CameraScreenManager;
 
 /* The player and the parameters it was created with (placeholder name; one static instance). */
 struct UnkMovieWork_80571188 {
@@ -260,7 +262,7 @@ void TMovieManager::UploadFrame(MwsfdFrmObj *frame) {
         float v = (float)frame->height / textureHeight;
         RwV2d texCoords[4] = {{0.0f, 0.0f}, {u, 0.0f}, {0.0f, v}, {u, v}};
         RwRaster *screen =
-            UnkSingleton_8000DCC0::Instance()->field_0x10; /* must be set (unchecked) */
+            CameraScreenManager::Instance()->field_0x10; /* must be set (unchecked) */
         float screenWidth = screen->width;
         float screenHeight = screen->height;
         RwV2d positions[4] = {

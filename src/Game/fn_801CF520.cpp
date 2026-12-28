@@ -7,6 +7,7 @@
 #include "Game/CameraRequest.h"
 #include "Game/ExternalCameraRequest.h"
 
+using SonicteamUSA::System::Camera::CameraAdjustParam;
 using SonicteamUSA::System::Camera::CameraMode;
 
 static float s_unk805E87E0 = 0.25f;
@@ -26,7 +27,7 @@ UnkCamModeSlot_801CF664::~UnkCamModeSlot_801CF664() {
  * whether fn_8026F464 returned a non-null entry. */
 void UnkCamModeSlot_801CF664::Activate() {
     if (!HasEntry()) {
-        UnkCameraParams_8000B31C params(s_unk805E87E0);
+        CameraAdjustParam params(s_unk805E87E0);
         m_entry = fn_8026F464(m_mode, 0x14, g_unk805E87D8, &params, 0);
         m_active = true;
     }

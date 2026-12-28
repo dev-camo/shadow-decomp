@@ -18,11 +18,11 @@ class CameraModeFixLook : public PJSCameraMode {
     /* 0x801C12A0: sets m_behindOffset and m_headOffset to 60 and 0, replaces the record at 0x0 with
      * one built from the mode's copy of the parameter block and then takes m_behindOffset and
      * m_headOffset from the first two of that copy's m_float. */
-    CameraModeFixLook(const UnkCameraModeParams_8000EBB0 *params, int arg1);
+    CameraModeFixLook(const SonicteamUSA::System::Camera::CameraModeParam *params, int arg1);
     /* Creates a mode with new (0x801C0FE8; name inferred). PJSCameraFactory's constructor
      * registers it with the id 8 and the name "FixLook" (0x801D05A8). */
     static SonicteamUSA::System::Camera::CameraMode *
-    Create(const UnkCameraModeParams_8000EBB0 *params, int arg1);
+    Create(const SonicteamUSA::System::Camera::CameraModeParam *params, int arg1);
 
     /* Returns 8, the id of this mode in PJSCameraFactory (0x801C0FE0). */
     virtual int UnkSlot0();

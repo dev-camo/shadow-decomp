@@ -7,14 +7,16 @@
 #include "Game/CharInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/PJSCameraMode.h"
-#include "Game/UnkManager_80009548.h"
+#include "Game/CameraManager.h"
 #include "Game/UnkObject_80051734.h"
 #include "Game/Geometry.h"
 #include "Game/PlayerManager.h"
 #include "boost/shared_ptr.hpp"
 
 using PJSCamera::CameraModeTestPlayer;
+using SonicteamUSA::System::Camera::CameraManager;
 using SonicteamUSA::System::Camera::CameraMode;
+using SonicteamUSA::System::Camera::CameraModeParam;
 
 CameraModeTestPlayer::~CameraModeTestPlayer() {}
 
@@ -105,13 +107,13 @@ void CameraModeTestPlayer::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest 
  * the mode's. */
 void CameraModeTestPlayer::UnkSlot2(SonicteamUSA::System::Camera::CameraRequest *entry) {
     if (entry->m_adjustId != 0) {
-        m_points.SetPoints(UnkManager_80009548::Instance()->GetView(0));
+        m_points.SetPoints(CameraManager::Instance()->GetView(0));
     }
 }
 
 void CameraModeTestPlayer::UnkSlot3(SonicteamUSA::System::Camera::CameraRequest *) {}
 
-CameraMode *CameraModeTestPlayer::Create(const UnkCameraModeParams_8000EBB0 *params, int arg1) {
+CameraMode *CameraModeTestPlayer::Create(const CameraModeParam *params, int arg1) {
     return new CameraModeTestPlayer(params, arg1);
 }
 

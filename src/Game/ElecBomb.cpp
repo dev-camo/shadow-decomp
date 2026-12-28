@@ -10,7 +10,7 @@
 #include "Game/DebugDisp.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/SetAdapter.h"
-#include "Game/UnkManager_80009548.h"
+#include "Game/CameraManager.h"
 #include "Game/AudioManager.h"
 #include "Game/ClumpUtility.h"
 #include "Game/ResourceRequest.h"
@@ -22,6 +22,8 @@
 #include "Game/ScoreData.h"
 #include "boost/weak_ptr.hpp"
 #include <cstdint>
+
+using SonicteamUSA::System::Camera::CameraManager;
 
 const char *ElecBomb::s_name = "ElecBomb";
 
@@ -110,7 +112,7 @@ void ElecBomb::UpdateBody(float dt) {
 
         data->m_state = STATE_EXPLODED;
         m_owner->KeepState();
-        UnkManager_80009548::Instance()->StartShake(0.35f, 2.2f, 10.0f, 0);
+        CameraManager::Instance()->StartShake(0.35f, 2.2f, 10.0f, 0);
         fn_8034DE74(8, -2, 2.0f);
         break;
     }

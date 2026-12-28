@@ -1518,7 +1518,7 @@ RwMatrix *RwMatrixOptimize(RwMatrix *matrix, const RwMatrixTolerance *tolerance)
 #define RwCameraGetFrame(camera) ((RwFrame *)(camera)->object.object.parent)
 
 /* Stores a camera's fog distance and yields the camera; the camera expression is evaluated a second
- * time for the result (TFogSet's update calls UnkSingleton_8000DCC0::Instance again after the store
+ * time for the result (TFogSet's update calls CameraScreenManager::Instance again after the store
  * and drops the result) */
 #define RwCameraSetFogDistance(camera, distance) (((camera)->fogPlane = (distance)), (camera))
 

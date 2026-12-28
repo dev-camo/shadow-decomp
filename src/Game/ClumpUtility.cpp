@@ -6,7 +6,7 @@
  * address order (deferred inlining emits functions last-defined first). */
 #include "Game/RpAtomicMCC.h"
 #include "Game/CLIGHT.h"
-#include "Game/UnkSingleton_8000DCC0.h"
+#include "Game/CameraScreenManager.h"
 #include "Game/MaterialParam.h"
 #include "Game/ClumpUtility.h"
 #include "rw/rphanim.h"
@@ -17,6 +17,8 @@
 #include "rw/rwcore.h"
 #include <cstddef>
 #include <cstdint>
+
+using SonicteamUSA::System::Camera::CameraScreenManager;
 
 const int g_atomicFlagRenderLocked = 0x8;
 
@@ -494,7 +496,7 @@ static RpMaterial *ApplyMaterialParam(RpMaterial *material, void *data) {
     color.green = (RwUInt8)(RwInt32)(color.green * factor.green + 0.5f);
     color.blue = (RwUInt8)(RwInt32)(color.blue * factor.blue + 0.5f);
     color.alpha =
-        (RwUInt8)(RwInt32)(color.alpha * factor.alpha[UnkSingleton_8000DCC0::fn_800623A8()] + 0.5f);
+        (RwUInt8)(RwInt32)(color.alpha * factor.alpha[CameraScreenManager::fn_800623A8()] + 0.5f);
     material->color = color;
     return material;
 }

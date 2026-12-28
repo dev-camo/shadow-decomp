@@ -24,7 +24,7 @@
 #include "Game/EnemyRender.h"
 #include "Game/GameState.h"
 #include "Game/Random.h"
-#include "Game/UnkManager_80009548.h"
+#include "Game/CameraManager.h"
 #include "Game/fn_801A35AC.h"
 #include "Game/fn_801A4430.h"
 #include "Game/Geometry.h"
@@ -33,6 +33,9 @@
 #include "boost/function.hpp"
 #include "rw/rwcore.h"
 #include <cmath>
+
+using SonicteamUSA::System::Camera::CameraManager;
+using SonicteamUSA::System::Camera::CameraView;
 
 EnemyAIState_EnemyBaseAI_None::EnemyAIState_EnemyBaseAI_None() : m_ai(0) {}
 
@@ -531,8 +534,7 @@ Vector3 EnemyBaseAI::fn_80196628(float radius) {
         boost::shared_ptr<Player::PlayerBase> player =
             boost::dynamic_pointer_cast<Player::PlayerBase>(target.lock());
         if (player->GetUserID() != -1) {
-            const UnkCameraModePoints_8000AA70 &view =
-                UnkManager_80009548::Instance()->GetView(player->GetUserID());
+            const CameraView &view = CameraManager::Instance()->GetView(player->GetUserID());
 
             Vector3 enemyScreen(fn_8000F57C(&view, &m_enemy->GetPosition(), 0));
             bool enemyVisible = true;
