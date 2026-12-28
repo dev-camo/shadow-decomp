@@ -1,12 +1,10 @@
-/* Camera default parameter globals and helper holder (class unknown; placeholder names after USA
- * addresses). File name inferred: the North American Xbox release links the files of a folder in
- * alphabetical order, and this one (0x165420) stands behind StageCameraSystem.cpp there. Defines
- * the default mode/camera parameters initialized before main (USA 0x801CF424) and the
- * UnkModeHolder_801CF3C0 wrapper (USA 0x801CF36C, 0x801CF3C0) that creates and releases a camera
- * mode of the kind PJSCamera::Mode::General. */
+/* The default camera of the stages, USA (GUPE8P) 0x801CF36C-0x801CF520. File name inferred: the
+ * North American Xbox release links the files of a folder in alphabetical order, and this one
+ * (0x165420) stands behind StageCameraSystem.cpp there. Definitions are in reverse address order
+ * (deferred inlining emits functions last-defined first). */
 #include "Game/StageDefaultCamera.h"
+#include "Game/CameraAdjustParam.h"
 #include "Game/CameraMode.h"
-#include "Game/ExternalCameraRequest.h"
 #include "Game/PJSCameraIds.h"
 
 using SonicteamUSA::System::Camera::CameraAdjustParam;
@@ -18,17 +16,21 @@ using SonicteamUSA::System::Camera::g_defaultRoll;
 using SonicteamUSA::System::Camera::g_defaultViewAngles;
 using SonicteamUSA::System::Camera::ReleaseCameraMode;
 
-const int g_unk805F5D18 = PJSCamera::Mode::General;
-int g_unk805E87D8 = PJSCamera::Adjust::LinerLocal;
+namespace PJSCamera {
 
-const CameraModeParam lbl_805812E4 =
+const int g_defaultCameraModeId = Mode::General;
+int g_defaultCameraAdjustId = Adjust::LinerLocal;
+
+const CameraModeParam g_defaultCameraModeParam =
     CameraModeParam(g_defaultEye, g_defaultLook, g_defaultRoll, g_defaultViewAngles, 1);
-const CameraAdjustParam lbl_8058135C = CameraAdjustParam(0.2f);
+const CameraAdjustParam g_defaultCameraAdjustParam = CameraAdjustParam(0.2f);
 
-UnkModeHolder_801CF3C0::UnkModeHolder_801CF3C0(int arg) {
-    m_mode = CreateCameraMode(PJSCamera::Mode::General, &lbl_805812E4, arg);
+StageDefaultCamera::StageDefaultCamera(int unitIndex) {
+    m_mode = CreateCameraMode(g_defaultCameraModeId, &g_defaultCameraModeParam, unitIndex);
 }
 
-UnkModeHolder_801CF3C0::~UnkModeHolder_801CF3C0() {
+StageDefaultCamera::~StageDefaultCamera() {
     ReleaseCameraMode(m_mode);
 }
+
+} // namespace PJSCamera

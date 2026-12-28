@@ -36,7 +36,7 @@ UnkFollowerManager_80099954::~UnkFollowerManager_80099954() {}
 void UnkFollowerManager_80099954::fn_801CF04C(u32 index) {
     PJSCamera::StageCameraManager *manager = GetStageCameraManager(index);
     if (manager != 0) {
-        manager->fn_801C94E0();
+        manager->ResetCamera();
     }
 }
 
@@ -73,7 +73,7 @@ void UnkFollowerManager_80099954::fn_801CEA54(
     const CameraAdjustParam *params, u32 flags, int arg4) {
     PJSCamera::StageCameraManager *manager = GetStageCameraManager(mode->m_unitIndex);
     if (manager != 0) {
-        manager->SetExternal(mode, arg1, params, flags, arg4);
+        manager->SetExternalBaseCamera(mode, arg1, params, flags, arg4);
     }
 }
 
@@ -81,7 +81,7 @@ void UnkFollowerManager_80099954::fn_801CE9F4(
     boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> mode) {
     PJSCamera::StageCameraManager *manager = GetStageCameraManager(mode->m_unitIndex);
     if (manager != 0) {
-        manager->ClearExternal(mode);
+        manager->ClearExternalBaseCamera(mode);
     }
 }
 

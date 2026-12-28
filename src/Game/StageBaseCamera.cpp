@@ -1,142 +1,140 @@
-/* The three camera sources of the stage camera manager, USA (GUPE8P) 0x801C8CC4-0x801C9304. File
- * name inferred: the North American Xbox release links the files of a folder in alphabetical order,
- * and this one (0x160770) stands between ExternalCameraRequest.cpp and StageCameraManager.cpp
- * there. Definitions are in reverse address order (deferred inlining emits functions last-defined
- * first). */
+/* The base camera of the stages, USA (GUPE8P) 0x801C8CC4-0x801C9304. File name inferred: the North
+ * American Xbox release links the files of a folder in alphabetical order, and this one (0x160770)
+ * stands between ExternalCameraRequest.cpp and StageCameraManager.cpp there. Definitions are in
+ * reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/StageBaseCamera.h"
 #include "Game/CameraMode.h"
+#include "Game/PJSCameraIds.h"
 #include "Game/SetCameraData.h"
 
-using PJSCamera::SetCameraData;
 using SonicteamUSA::System::Camera::CameraAdjustParam;
 using SonicteamUSA::System::Camera::CameraMode;
 using SonicteamUSA::System::Camera::CreateCameraMode;
 using SonicteamUSA::System::Camera::ReleaseCameraMode;
 
-UnkCameraSources_801C9200::UnkCameraSources_801C9200()
-    : m_state(0), m_defaultMode(), field_0xC(-1), m_defaultParams(0), m_defaultFlags(0),
-      m_dataMode(), m_data(0), m_externalMode(), field_0x2C(-1), m_externalParams(0),
-      m_externalFlags(0), field_0x38(0) {
+namespace PJSCamera {
+
+StageBaseCamera::StageBaseCamera()
+    : m_kind(KIND_DEFAULT), m_defaultMode(), m_defaultAdjustId(Adjust::Void),
+      m_defaultAdjustParams(0), m_defaultRequestFlags(0), m_dataMode(), m_data(0), m_externalMode(),
+      m_externalAdjustId(Adjust::Void), m_externalAdjustParams(0), m_externalRequestFlags(0),
+      m_externalFlags(0) {
     m_defaultMode.reset();
     m_dataMode.reset();
     m_externalMode.reset();
 }
 
-UnkCameraSources_801C9200::~UnkCameraSources_801C9200() {
+StageBaseCamera::~StageBaseCamera() {
     ReleaseCameraMode(m_externalMode);
     ReleaseCameraMode(m_dataMode);
     ReleaseCameraMode(m_defaultMode);
 }
 
-void UnkCameraSources_801C9200::SetData(const SetCameraData *data, int index) {
-    m_dataMode = CreateCameraMode(data->m_mode, &data->m_modeParams, index);
+void StageBaseCamera::SetData(const SetCameraData *data, int unitIndex) {
+    m_dataMode = CreateCameraMode(data->m_mode, &data->m_modeParams, unitIndex);
     m_data = data;
-    if (m_state == 0) {
-        m_state = 1;
+    if (m_kind == KIND_DEFAULT) {
+        m_kind = KIND_SET_CAMERA;
     }
 }
 
-void UnkCameraSources_801C9200::SetExternal(boost::shared_ptr<CameraMode> mode, int arg1,
-                                            const CameraAdjustParam *params, u32 flags, int arg4) {
-    if (m_state == 2) {
+void StageBaseCamera::SetExternal(boost::shared_ptr<CameraMode> mode, int adjustId,
+                                  const CameraAdjustParam *adjustParams, u32 requestFlags,
+                                  int flags) {
+    if (m_kind == KIND_EXTERNAL) {
         ClearExternal(m_externalMode);
     }
     m_externalMode = mode;
-    field_0x2C = arg1;
-    m_externalParams = new CameraAdjustParam(*params);
+    m_externalAdjustId = adjustId;
+    m_externalAdjustParams = new CameraAdjustParam(*adjustParams);
+    m_externalRequestFlags = requestFlags;
     m_externalFlags = flags;
-    field_0x38 = arg4;
-    m_state = 2;
+    m_kind = KIND_EXTERNAL;
 }
 
-void UnkCameraSources_801C9200::Clear() {
-    /* Original behaviour: the steps repeat those of ClearExternal (without its checks) and of
-     * ClearData, including ClearData's conditional reset of m_state just before m_state is set to
-     * 0 (the load, compare and conditional store are in the original at 0x801C8FEC-0x801C8FF8). */
+void StageBaseCamera::Clear() {
     ReleaseCameraMode(m_externalMode);
-    field_0x2C = -1;
-    if (m_externalParams != 0) {
-        delete m_externalParams;
-        m_externalParams = 0;
+    m_externalAdjustId = Adjust::Void;
+    if (m_externalAdjustParams != 0) {
+        delete m_externalAdjustParams;
+        m_externalAdjustParams = 0;
     }
-    ReleaseCameraMode(m_dataMode);
-    m_data = 0;
-    if (m_state == 1) {
-        m_state = 0;
-    }
-    m_state = 0;
+    ClearData();
+    m_kind = KIND_DEFAULT;
 }
 
-void UnkCameraSources_801C9200::ClearData() {
+void StageBaseCamera::ClearData() {
     ReleaseCameraMode(m_dataMode);
     m_data = 0;
-    if (m_state == 1) {
-        m_state = 0;
+    if (m_kind == KIND_SET_CAMERA) {
+        m_kind = KIND_DEFAULT;
     }
 }
 
-bool UnkCameraSources_801C9200::ClearExternal(boost::shared_ptr<CameraMode> mode) {
+bool StageBaseCamera::ClearExternal(boost::shared_ptr<CameraMode> mode) {
     if (m_externalMode && mode == m_externalMode) {
         ReleaseCameraMode(m_externalMode);
-        field_0x2C = -1;
-        if (m_externalParams != 0) {
-            delete m_externalParams;
-            m_externalParams = 0;
+        m_externalAdjustId = Adjust::Void;
+        if (m_externalAdjustParams != 0) {
+            delete m_externalAdjustParams;
+            m_externalAdjustParams = 0;
         }
         if (m_dataMode) {
-            m_state = 1;
+            m_kind = KIND_SET_CAMERA;
         } else {
-            m_state = 0;
+            m_kind = KIND_DEFAULT;
         }
         return true;
     }
     return false;
 }
 
-void UnkCameraSources_801C9200::SetDefault(boost::shared_ptr<CameraMode> mode, int arg1,
-                                           const CameraAdjustParam *params, u32 flags) {
+void StageBaseCamera::SetDefault(boost::shared_ptr<CameraMode> mode, int adjustId,
+                                 const CameraAdjustParam *adjustParams, u32 requestFlags) {
     m_defaultMode = mode;
-    field_0xC = arg1;
-    m_defaultParams = params;
-    m_defaultFlags = flags;
+    m_defaultAdjustId = adjustId;
+    m_defaultAdjustParams = adjustParams;
+    m_defaultRequestFlags = requestFlags;
 }
 
-boost::shared_ptr<CameraMode> UnkCameraSources_801C9200::GetMode() const {
-    if (m_state == 2) {
+boost::shared_ptr<CameraMode> StageBaseCamera::GetMode() const {
+    if (m_kind == KIND_EXTERNAL) {
         return m_externalMode;
     }
-    if (m_state == 1) {
+    if (m_kind == KIND_SET_CAMERA) {
         return m_dataMode;
     }
     return m_defaultMode;
 }
 
-int UnkCameraSources_801C9200::fn_801C8D94() const {
-    if (m_state == 2) {
-        return field_0x2C;
+int StageBaseCamera::GetAdjustId() const {
+    if (m_kind == KIND_EXTERNAL) {
+        return m_externalAdjustId;
     }
-    if (m_state == 1) {
+    if (m_kind == KIND_SET_CAMERA) {
         return m_data->m_adjustId;
     }
-    return field_0xC;
+    return m_defaultAdjustId;
 }
 
-const CameraAdjustParam *UnkCameraSources_801C9200::GetParams() const {
-    if (m_state == 2) {
-        return m_externalParams;
+const CameraAdjustParam *StageBaseCamera::GetAdjustParams() const {
+    if (m_kind == KIND_EXTERNAL) {
+        return m_externalAdjustParams;
     }
-    if (m_state == 1) {
+    if (m_kind == KIND_SET_CAMERA) {
         return &m_data->m_adjustParams;
     }
-    return m_defaultParams;
+    return m_defaultAdjustParams;
 }
 
-u32 UnkCameraSources_801C9200::GetFlags() const {
-    if (m_state == 2) {
-        return m_externalFlags;
+u32 StageBaseCamera::GetRequestFlags() const {
+    if (m_kind == KIND_EXTERNAL) {
+        return m_externalRequestFlags;
     }
-    if (m_state == 1) {
+    if (m_kind == KIND_SET_CAMERA) {
         return m_data->GetRequestFlags();
     }
-    return m_defaultFlags;
+    return m_defaultRequestFlags;
 }
+
+} // namespace PJSCamera

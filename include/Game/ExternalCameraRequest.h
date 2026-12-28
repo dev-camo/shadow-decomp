@@ -60,10 +60,6 @@ CHECK_SIZEOF(ExternalCameraRequest, 0x70);
 
 } // namespace PJSCamera
 
-extern const SonicteamUSA::System::Camera::CameraAdjustParam lbl_8058135C;
-extern int g_unk805E87D8;
-extern const int g_unk805F5D18;
-
 extern "C" {
 /* Creates an ExternalCameraRequest for the camera mode in a shared pointer. When fn_801CE644 finds
  * an object for the mode's m_unitIndex in the manager that fn_80099954 returns, the request is

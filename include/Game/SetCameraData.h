@@ -46,14 +46,14 @@ struct SetCameraData {
 
     /* The flags for a request of this camera.
      * Matching workaround: the function and its name are inferred. The GameCube, PS2 and Xbox
-     * releases have only expanded copies: in the camera sources' GetFlags (USA (GUPE8P) 0x801C8CC4,
-     * PS2 (SLUS-21261) 0x447648, North American Xbox 0x160840) and in the stage camera manager's
-     * SetState (USA 0x801CA394, PS2 0x42FBBC, Xbox 0x16198F). With the tests written out in
-     * SetState, the compiler assigns other registers there (r27 instead of r26 at USA 0x801CA1FC
+     * releases have only expanded copies: in StageBaseCamera::GetRequestFlags (USA (GUPE8P)
+     * 0x801C8CC4, PS2 (SLUS-21261) 0x447648, North American Xbox 0x160840) and in the stage camera
+     * manager's SetState (USA 0x801CA394, PS2 0x42FBBC, Xbox 0x16198F). With the tests written out
+     * in SetState, the compiler assigns other registers there (r27 instead of r26 at USA 0x801CA1FC
      * and 0x801CA5C4). The original keeps the address of the flag word in a register (USA
      * 0x801C8CFC, PS2 0x44764C), so the function takes a reference to it: with m_setFlag itself in
-     * the three tests, GetFlags differs in 30 of its 40 words. Revisit if a copy is found or
-     * written-out tests give these registers. */
+     * the three tests, StageBaseCamera::GetRequestFlags differs in 30 of its 40 words. Revisit if a
+     * copy is found or written-out tests give these registers. */
     u32 GetRequestFlags() const {
         using SonicteamUSA::System::Camera::CameraRequest;
 
