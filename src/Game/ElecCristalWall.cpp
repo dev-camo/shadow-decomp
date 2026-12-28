@@ -15,6 +15,7 @@
 #include "Game/ResourceManager.h"
 #include "Game/GadgetData.h"
 #include "Game/AudioManager.h"
+#include "Game/SoundId.h"
 #include "Game/Random.h"
 #include "Game/ResourceRequest.h"
 #include "Game/Geometry.h"
@@ -108,7 +109,8 @@ void ElecCristalWall::UpdateBody(float dt) {
 
             m_owner->GetPosition(&m_position);
             m_position += m_appearOffset;
-            AudioManager::Instance()->Play(0x723F, &m_position, 0, SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(SE_Z2063_CWALL_APPEAR, &m_position, 0,
+                                           SE_OPTION_POSITION);
         }
         break;
 
@@ -257,10 +259,12 @@ void ElecCristalWall::OnDamage(AttackCallbackParam &param) {
         if (m_health <= 0) {
             param.m_result = ATTACK_RESULT_DESTROYED;
             m_state = STATE_HEALTH_USED_UP;
-            AudioManager::Instance()->Play(0x7241, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(SE_Z2065_CWALL_BREAK, &m_charInfo->m_position, 0,
+                                           SE_OPTION_POSITION);
         } else {
             param.m_result = ATTACK_RESULT_DAMAGED;
-            AudioManager::Instance()->Play(0x7240, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(SE_Z2064_CWALL_DAMAGE, &m_charInfo->m_position, 0,
+                                           SE_OPTION_POSITION);
         }
     } else {
         param.m_result = ATTACK_RESULT_DAMAGED;

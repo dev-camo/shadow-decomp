@@ -28,6 +28,7 @@
 #include "Game/ResourceManager.h"
 #include "Game/GadgetData.h"
 #include "Game/AudioManager.h"
+#include "Game/SoundId.h"
 #include "Game/NearZero.h"
 #include "Game/CharaColliManager.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
@@ -240,7 +241,8 @@ void Meteors::Update(float dt) {
         SetEffectCrash3D_R(&parameters);
 
         fn_801DD0BC(&m_charInfo->m_position, 1, 7, 3.0f);
-        AudioManager::Instance()->Play(0x772F, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+        AudioManager::Instance()->Play(SE_Z7047_METEORITEXPL, &m_charInfo->m_position, 0,
+                                       SE_OPTION_POSITION);
 
         m_task->Finish();
         m_state = STATE_BROKEN;

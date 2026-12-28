@@ -21,6 +21,7 @@
 #include "Game/SwitchManager.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
+#include "Game/SoundId.h"
 #include "Game/NearZero.h"
 #include "Game/ResourceRequest.h"
 #include "Game/Geometry.h"
@@ -115,7 +116,8 @@ void FootingBreak::UpdateBody(float dt) {
         ApplyHover(&m_charInfo->m_position, &m_hoverBase, m_params.hoverLength, m_hoverTime,
                    m_params.hoverSec);
         if (m_timer >= m_params.waitSec) {
-            AudioManager::Instance()->Play(0x773E, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(SE_Z7062_SCAFFOLDOWN2, &m_charInfo->m_position, 0,
+                                           SE_OPTION_POSITION);
             SetState(STATE_SHAKING_WHOLE);
         }
         break;
@@ -132,7 +134,8 @@ void FootingBreak::UpdateBody(float dt) {
         }
         m_timer += dt;
         if (m_timer >= 2.0f) {
-            AudioManager::Instance()->Play(0x773E, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(SE_Z7062_SCAFFOLDOWN2, &m_charInfo->m_position, 0,
+                                           SE_OPTION_POSITION);
             SetState(STATE_MOVING);
             UpdateModel2Matrix();
             m_model2->Update(dt);
@@ -171,7 +174,8 @@ void FootingBreak::UpdateBody(float dt) {
         ApplyHover(&m_charInfo2->m_position, &m_hoverBase, m_params.hoverLength, m_hoverTime,
                    m_params.hoverSec);
         if (m_timer >= 1.0f) {
-            AudioManager::Instance()->Play(0x773E, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(SE_Z7062_SCAFFOLDOWN2, &m_charInfo->m_position, 0,
+                                           SE_OPTION_POSITION);
             SetState(STATE_BROKEN);
         }
         UpdateModel2Matrix();
@@ -288,7 +292,7 @@ void FootingBreak::SetState(State state) {
 
     case STATE_SHAKING_WHOLE:
         m_timer = 0.0f;
-        m_sound = PlayLoopAt(0x773D, &m_charInfo->m_position, this);
+        m_sound = PlayLoopAt(SE_Z7061_SCAFFOLDOWN1_LP, &m_charInfo->m_position, this);
         break;
 
     case STATE_MOVING: {
@@ -307,7 +311,7 @@ void FootingBreak::SetState(State state) {
 
     case STATE_SHAKING_FLOAT:
         m_timer = 0.0f;
-        m_sound = PlayLoopAt(0x773D, &m_charInfo->m_position, this);
+        m_sound = PlayLoopAt(SE_Z7061_SCAFFOLDOWN1_LP, &m_charInfo->m_position, this);
         break;
 
     case STATE_HOVERING_SPLIT:

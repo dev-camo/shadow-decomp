@@ -12,6 +12,7 @@
 #include "Game/BitSet.h"
 #include "Game/UnkGravity_80293928.h"
 #include "Game/AudioLoopHandle.h"
+#include "Game/SoundId.h"
 #include "Game/NearZero.h"
 #include "Game/ResourceRequest.h"
 #include "Game/Geometry.h"
@@ -96,7 +97,7 @@ GravitySignBoard::GravitySignBoard(Task *parent, SetAdapter *owner)
     m_model->EnableCollisionSetting(0, boost::weak_ptr<CharInfo>(m_charInfo));
 
     UpdateModelMatrix();
-    m_sound = PlayLoopAt(0x7747, &m_charInfo->m_position, this);
+    m_sound = PlayLoopAt(SE_Z7071_PANEL, &m_charInfo->m_position, this);
 }
 
 GravitySignBoard::~GravitySignBoard() {

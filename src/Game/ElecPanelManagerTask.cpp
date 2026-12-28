@@ -15,6 +15,7 @@
 #include "Game/SwitchManager.h"
 #include "Game/SetManager.h"
 #include "Game/AudioManager.h"
+#include "Game/SoundId.h"
 
 ElecPanelManager::ElecPanelManager() : m_task(0) {}
 
@@ -97,7 +98,7 @@ void ElecPanelManager::CheckGroups() {
         }
         if (owner == range.second) {
             SwitchManager::Instance()->SetState(*group, 1);
-            AudioManager::Instance()->Play(0x7236, 0, 0);
+            AudioManager::Instance()->Play(SE_Z2054_COLORPANEL_ON, 0, 0);
         }
     }
     m_pendingGroups.clear();

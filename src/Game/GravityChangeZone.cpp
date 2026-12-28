@@ -16,6 +16,7 @@
 #include "Game/SwitchManager.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/AudioManager.h"
+#include "Game/SoundId.h"
 #include "Game/ResourceRequest.h"
 #include "Game/Geometry.h"
 #include "Game/TaskManager.h"
@@ -111,7 +112,8 @@ void GravityChangeZone::UpdateBody(float dt) {
             SwitchManager::Instance()->SetState(m_comId, 1);
         }
 
-        AudioManager::Instance()->Play(0x773B, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+        AudioManager::Instance()->Play(SE_Z7059_CHANGEGRAVITY, &m_charInfo->m_position, 0,
+                                       SE_OPTION_POSITION);
         m_hitFlags.Reset(FLAG_TOUCHED);
     } else {
         UpdateState();

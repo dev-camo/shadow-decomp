@@ -62,8 +62,8 @@ class ElecCristalWall : public Gadget {
     void UpdateModelMatrix();
     /* The model attack object's callback. An attack on the appeared wall (STATE_APPEARED) outside a
      * flash flashes the "mat" part and takes one health; the result is ATTACK_RESULT_DESTROYED,
-     * with sound 0x7241, when that uses up the health (the wall breaks at the next update),
-     * otherwise ATTACK_RESULT_DAMAGED, with sound 0x7240. Every other attack gets
+     * with SE_Z2065_CWALL_BREAK, when that uses up the health (the wall breaks at the next update),
+     * otherwise ATTACK_RESULT_DAMAGED, with SE_Z2064_CWALL_DAMAGE. Every other attack gets
      * ATTACK_RESULT_DAMAGED too, but does nothing. */
     void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Shows the break effect of model entry 1. */

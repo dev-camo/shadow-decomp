@@ -12,6 +12,7 @@
 #include "Game/SetAdapter.h"
 #include "Game/SwitchManager.h"
 #include "Game/AudioManager.h"
+#include "Game/SoundId.h"
 #include "Game/NearZero.h"
 #include "Game/ResourceRequest.h"
 #include "Game/Geometry.h"
@@ -69,7 +70,8 @@ void DefenseShield::UpdateBody(float dt) {
     }
 
     if (m_flags.Test(FLAG_REQUEST_BROKEN)) {
-        AudioManager::Instance()->Play(0x7734, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+        AudioManager::Instance()->Play(SE_Z7052_BARRIER2, &m_charInfo->m_position, 0,
+                                       SE_OPTION_POSITION);
         ChangeState(m_state, STATE_BROKEN);
         m_flags.Reset(FLAG_REQUEST_BROKEN);
         m_flags.Reset(FLAG_REQUEST_DAMAGED);
@@ -210,7 +212,7 @@ void DefenseShield::OnDamage(AttackCallbackParam &param) {
             }
 
             if (param.m_damage >= 1.0f) {
-                AudioManager::Instance()->Play(0x7733, &m_charInfo->m_position, 0,
+                AudioManager::Instance()->Play(SE_Z7051_BARRIER1, &m_charInfo->m_position, 0,
                                                SE_OPTION_POSITION);
             }
         }

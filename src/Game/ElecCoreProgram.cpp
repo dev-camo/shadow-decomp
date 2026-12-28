@@ -22,6 +22,7 @@
 #include "Game/UnkPartFrameSearch.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/AudioManager.h"
+#include "Game/SoundId.h"
 #include "Game/ResourceRequest.h"
 #include "Game/Geometry.h"
 #include "Game/MissionManager.h"
@@ -386,10 +387,12 @@ void ElecCoreProgram::OnDamage(AttackCallbackParam &param) {
             param.m_result = ATTACK_RESULT_DESTROYED;
             m_state = STATE_BREAKING;
             m_time = 0.0f;
-            AudioManager::Instance()->Play(0x7241, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(SE_Z2065_CWALL_BREAK, &m_charInfo->m_position, 0,
+                                           SE_OPTION_POSITION);
         } else {
             param.m_result = ATTACK_RESULT_DAMAGED;
-            AudioManager::Instance()->Play(0x7240, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(SE_Z2064_CWALL_DAMAGE, &m_charInfo->m_position, 0,
+                                           SE_OPTION_POSITION);
         }
     } else {
         param.m_result = ATTACK_RESULT_IGNORED;

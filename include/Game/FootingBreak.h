@@ -41,12 +41,12 @@ class FootingBreak : public Gadget {
         STATE_HOVERING = 1,
         /* Whole hovers while counting m_timer up to WaitSec. */
         STATE_WAITING = 2,
-        /* Whole plays WholeShakeMtn and sound 0x773D for 2 seconds. */
+        /* Whole plays WholeShakeMtn and SE_Z7061_SCAFFOLDOWN1_LP for 2 seconds. */
         STATE_SHAKING_WHOLE = 3,
         /* Float moves by MoveLength over MoveSec while Left hovers. */
         STATE_MOVING = 4,
-        /* TYPE_BURST: Float plays FloatShakeMtn and sound 0x773D for 1 second while Left
-         * hovers. */
+        /* TYPE_BURST: Float plays FloatShakeMtn and SE_Z7061_SCAFFOLDOWN1_LP for 1 second while
+         * Left hovers. */
         STATE_SHAKING_FLOAT = 5,
         /* TYPE_BURST: Float breaks into the pieces of A10603FOOTINGBREAKFLOAT_BRK.DFF (the
          * file's part FloatBrkMdl) while Left keeps hovering. */

@@ -22,7 +22,7 @@ class ElecPanelManager {
     ElecPanelManager();
 
     /* For each group in m_pendingGroups: when every registered panel of the group has the same
-     * colour, sets the group's com id state to 1 and plays sound 0x7236. Then clears
+     * colour, sets the group's com id state to 1 and plays SE_Z2054_COLORPANEL_ON. Then clears
      * m_pendingGroups (behaviour from the body). */
     void CheckGroups();
     /* Registers every gadget owner of type 0x7D2 (ELEC_PANEL) of com ids 1 to 255 in

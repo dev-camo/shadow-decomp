@@ -80,7 +80,7 @@ class DefenseShield : public Gadget {
      * below 0 or within 0.0001 of 0, the result becomes ATTACK_RESULT_DESTROYED, the attacker, if
      * any, gets SCORE_ARK_DEFENSE_SHIELD and the callback sets FLAG_REQUEST_BROKEN. Otherwise, in
      * STATE_INTACT with FLAG_REQUEST_BROKEN clear, a health below 5 or within 0.0001 of it sets
-     * FLAG_REQUEST_DAMAGED, and a damage of 1 or more plays the sound 0x7733. UpdateBody carries
+     * FLAG_REQUEST_DAMAGED, and a damage of 1 or more plays SE_Z7051_BARRIER1. UpdateBody carries
      * out the requests when it runs; FLAG_REQUEST_BROKEN overrides FLAG_REQUEST_DAMAGED. */
     void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 

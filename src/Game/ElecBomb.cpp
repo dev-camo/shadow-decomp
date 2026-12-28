@@ -12,6 +12,7 @@
 #include "Game/SetAdapter.h"
 #include "Game/CameraManager.h"
 #include "Game/AudioManager.h"
+#include "Game/SoundId.h"
 #include "Game/ClumpUtility.h"
 #include "Game/ResourceRequest.h"
 #include "Game/fn_80169BB0.h"
@@ -92,7 +93,7 @@ void ElecBomb::UpdateBody(float dt) {
             m_state = STATE_EXPLODING;
             m_model->ForAllParts(SetPartVisibility, reinterpret_cast<void *>(0x3));
             m_model->ForAllParts(SetPartVisibility, reinterpret_cast<void *>(0x8004));
-            AudioManager::Instance()->Play(0x7248, 0, 0);
+            AudioManager::Instance()->Play(SE_Z2072_BLACKBOMB, 0, 0);
         }
         break;
     case STATE_EXPLODING: {

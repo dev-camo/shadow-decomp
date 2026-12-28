@@ -1,7 +1,7 @@
 /* SpaceGadget (class name from RTTI): a gadget that shows the model SPACEGADGET.BIN with the part
  * given by the parameter Model and turns it at the speeds RotDegSpdX, RotDegSpdY and RotDegSpdZ.
  * When the model has the entry Model + 1000, the part's attack object calls OnDamage; once the
- * health is used up, the gadget plays sound 0x774C, breaks the clump named by that entry into
+ * health is used up, the gadget plays SE_Z7076_BREAK1, breaks the clump named by that entry into
  * pieces (SetEffectCrash3D_R) and marks itself finished (behaviour inferred). File name inferred
  * from the class. Method names marked "(name inferred)" are not original. Definitions are in
  * reverse address order (deferred inlining emits functions last-defined first). */
@@ -13,6 +13,7 @@
 #include "Game/ResourceManager.h"
 #include "Game/GadgetData.h"
 #include "Game/AudioManager.h"
+#include "Game/SoundId.h"
 #include "Game/NearZero.h"
 #include "Game/ResourceRequest.h"
 #include "Game/Geometry.h"
@@ -56,7 +57,8 @@ void SpaceGadget::UpdateBody(float dt) {
     case STATE_BREAKING: {
         m_model->Hide();
         m_model->DisableAllCollisionSettings();
-        AudioManager::Instance()->Play(0x774C, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+        AudioManager::Instance()->Play(SE_Z7076_BREAK1, &m_charInfo->m_position, 0,
+                                       SE_OPTION_POSITION);
 
         EffectCrash3DRParams parameters(m_charInfo, 0);
         GadgetBuilder::ModelPartInfo *partInfo = m_model->GetPartInfo(m_params.model + 1000);
