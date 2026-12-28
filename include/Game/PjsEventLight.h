@@ -1,8 +1,8 @@
 #ifndef GAME_PJSEVENTLIGHT_H
 #define GAME_PJSEVENTLIGHT_H
 
-#include "Game/UnkCameraResource_80011CE8.h"
-#include "Game/UnkLightAnim_80048A44.h"
+#include "Game/KeyFrameFile.h"
+#include "Game/LightMotionPlayer.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
 
@@ -30,24 +30,25 @@ class PjsEventLight {
      * OnLoaded. */
     bool Load(TOneFile *archive, int index);
     /* The archive's callback: stores the file (data) in the object (user), and the file's light
-     * motion when it is a motion file (fn_80010648), and starts the animation. The file has to have
-     * a light motion: without one the animation has no values, and updating it reads them all the
-     * same (Game/UnkLightAnim_80048A44.h). */
+     * motion when it is a key frame file (PrepareKeyFrameFile), and creates the player. The file
+     * has to have a light motion: without one the player has no light, and updating it reads the
+     * light all the same (Game/LightMotionPlayer.h). */
     static void OnLoaded(void *data, void *user);
     /* Whether the file is still loading. */
     bool IsLoading() const;
-    /* Deletes the animation and frees the file. */
+    /* Deletes the player and frees the file. */
     void Release();
 
-    /* Sets the frame and calls Update, once the file has loaded. */
+    /* Sets the frame and calls Update, once the file has loaded. The player counts the frames of
+     * the motion itself, so only the sign of frame matters. */
     void SetFrame(float frame);
-    /* Moves the animation on by the time of one frame, unless m_frame is negative. */
+    /* Moves the motion on by the time of one frame in seconds, unless m_frame is negative. */
     void Update();
 
-    /* The light motion in the loaded file, the file, and the animation that plays the motion. */
-    /* 0x00 */ const UnkCameraMotion_80012510 *m_motion;
-    /* 0x04 */ void *m_data;
-    /* 0x08 */ UnkLightAnim_80048A44 *m_lightAnim;
+    /* The light motion in the loaded file, the file, and the player of the motion. */
+    /* 0x00 */ const KeyFrameMotion *m_motion;
+    /* 0x04 */ KeyFrameFile *m_file;
+    /* 0x08 */ LightMotionPlayer *m_motionPlayer;
     /* 0x0C */ float m_frame;
     /* The motion has reached its end. Nothing reads it. */
     /* 0x10 */ bool m_isFinished;

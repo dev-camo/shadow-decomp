@@ -7,7 +7,7 @@
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
 
-struct UnkCameraMotion_80012510;
+struct KeyFrameMotion;
 
 namespace Boss {
 namespace Camera {
@@ -49,13 +49,13 @@ class EggLastMechCamera {
     explicit EggLastMechCamera(EggLastMech *mech);
     ~EggLastMechCamera();
 
-    /* Applies the camera motion at m_time to m_cameraMode, placed by m_matrix (does nothing while
+    /* Applies the camera motion at m_frame to m_cameraMode, placed by m_matrix (does nothing while
      * m_motion is null). m_cameraMode is passed on unchecked: PlayMotion requires a live mode
      * whenever it stores a motion. */
     void ApplyMotion();
     void OnSwitchOn(SonicteamUSA::System::Camera::CameraModeUser::SwitchEventArgs &args);
     void OnUpdate(SonicteamUSA::System::Camera::CameraModeUser::UpdateEventArgs &args);
-    /* The remaining frames of the motion (at 60 frames per second; Update advances m_time by
+    /* The remaining frames of the motion (at 60 frames per second; Update advances m_frame by
      * 60.0f * dt), or 0 when none is playing. */
     float GetRemainingTime();
     /* True once the motion has ended (or before one is played). */
@@ -89,8 +89,8 @@ class EggLastMechCamera {
     /* 0x08 */ CameraTask *m_task;
     /* 0x0C */ boost::weak_ptr<PJSCamera::ExternalCameraRequest> m_request;
     /* 0x14 */ boost::shared_ptr<SonicteamUSA::System::Camera::CameraModeUser> m_cameraMode;
-    /* 0x1C */ UnkCameraMotion_80012510 *m_motion;
-    /* 0x20 */ float m_time;
+    /* 0x1C */ KeyFrameMotion *m_motion;
+    /* 0x20 */ float m_frame;
     /* 0x24 */ u8 field_0x24[4];
     /* 0x28 */ Matrix34 m_matrix;
     /* 0x58 */ bool m_finished;

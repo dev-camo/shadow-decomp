@@ -8,7 +8,7 @@
 #include "Game/GroundRecord.h"
 #include "Game/fn_801D3838.h"
 #include "Game/CameraModeUser.h"
-#include "Game/CameraMotion.h"
+#include "Game/KeyFrameCamera.h"
 #include "Game/CameraUtility.h"
 #include "Game/EffectElement.h"
 #include "Game/EffectLauncher.h"
@@ -361,8 +361,8 @@ class CameraDemo : public Task {
 
     /* 0x28 */ boost::shared_ptr<PlayerBase> m_player;
     /* 0x30 */ int m_type; /* a Player::Effect::CameraDemoType */
-    /* 0x34 */ UnkCameraMotion_80012510 *m_motion;
-    /* 0x38 */ float m_time;
+    /* 0x34 */ KeyFrameMotion *m_motion;
+    /* 0x38 */ float m_frame;
     /* 0x3C */ float m_speed;
     /* 0x40 */ int m_state; /* 0 while the camera's motion plays, then 1 */
     /* 0x44 */ boost::weak_ptr<PJSCamera::ExternalCameraRequest> m_request;
@@ -478,10 +478,10 @@ CameraDemo::CameraDemo(Task *parent, const boost::shared_ptr<PlayerBase> &player
     m_name = "CameraDemo";
     m_motion = 0;
     ResourceManager *resources = ResourceManager::Instance();
-    m_motion = static_cast<UnkCameraMotion_80012510 *>(
+    m_motion =
         resources->GetCameraMotion(CharacterResourceManagerSingleton::Instance()->GetResourceKey(
                                        CharacterResourceManager::KIND_SHADOW),
-                                   s_cameraDemoMotions[m_type]));
+                                   s_cameraDemoMotions[m_type]);
     Start();
     m_player->SetIgnoreCameraTranparent(m_player->GetUserID(), 1);
 }
@@ -496,7 +496,7 @@ void CameraDemo::Update(float dt) {
     m_speed = 60.0f * dt * m_player->GetFrameTime()->scale;
     switch (m_state) {
     case 0:
-        if (fn_80011B7C(m_motion, &m_time, &m_speed) != 0) {
+        if (AdvanceMotionFrame(m_motion, &m_frame, &m_speed) != 0) {
             if (m_type == Player::Effect::CAMERA_DEMO_CHAOS_CONTROL) {
                 StartLookFront();
                 m_state++;
@@ -520,7 +520,7 @@ void CameraDemo::UpdateCamera() {
         matrix.RotateX(m_player->m_rotation.x);
         matrix.RotateZ(m_player->m_rotation.z);
         matrix.Translate(0.0f, -m_player->m_radius, 0.0f);
-        fn_8000FBFC(m_cameraMode, m_motion, &matrix, m_time);
+        ApplyCameraMotionToMode(m_cameraMode, m_motion, &matrix, m_frame);
     }
 }
 
@@ -533,7 +533,7 @@ void CameraDemo::OnUpdate(CameraModeUser::UpdateEventArgs &) {
 }
 
 void CameraDemo::Start() {
-    m_time = 0.0f;
+    m_frame = 0.0f;
     m_state = 0;
     switch (m_type) {
     case Player::Effect::CAMERA_DEMO_CHAOS_BLAST:
@@ -555,7 +555,7 @@ void CameraDemo::CreateCameraMode() {
             CameraUpdateCallback(boost::bind(&CameraDemo::OnUpdate, this, _1));
     }
     if (m_motion != 0) {
-        m_time = m_motion->field_0x4;
+        m_frame = m_motion->startFrame;
     }
 }
 

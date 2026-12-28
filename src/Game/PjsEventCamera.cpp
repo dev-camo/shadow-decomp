@@ -2,7 +2,8 @@
  * inferred from the class. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
 #include "Game/PjsEventCamera.h"
-#include "Game/CameraMotion.h"
+#include "Game/KeyFrameCamera.h"
+#include "Game/KeyFrameFile.h"
 #include "Game/KeyFrameMotion.h"
 #include "Game/TPjsEventActionScene.h"
 #include "Game/SetClumpWorld.h"
@@ -33,7 +34,7 @@ using SonicteamUSA::System::Camera::ViewAngles;
 const char g_snbExtension[] = ".SNB";
 
 PjsEventCamera::PjsEventCamera()
-    : m_motion(0), m_data(0), m_frame(0.0f), m_isFinished(false), m_hasRequest(false) {
+    : m_motion(0), m_file(0), m_frame(0.0f), m_isFinished(false), m_hasRequest(false) {
     m_fileName[0] = '\0';
 }
 
@@ -42,11 +43,11 @@ PjsEventCamera::~PjsEventCamera() {
 }
 
 void PjsEventCamera::Release() {
-    if (m_data != 0) {
+    if (m_file != 0) {
         fn_801CEAD4(m_request);
         ReleaseCameraModeUser(m_cameraMode);
-        FreeMemory(m_data);
-        m_data = 0;
+        FreeMemory(m_file);
+        m_file = 0;
     }
 }
 
@@ -81,30 +82,28 @@ void PjsEventCamera::Update() {
                      TPjsEventActionData::s_basePosition.z);
     /* The motion is applied at whole frames. */
     m_frame = static_cast<int>(m_frame);
-    fn_80010010(m_motion, m_frame, &position);
+    ApplyCameraMotion(m_motion, m_frame, &position);
     ViewAngles angles(ToRadians(TPjsEventActionData::s_viewAngles[0]),
                       ToRadians(TPjsEventActionData::s_viewAngles[1]));
     m_cameraMode->SetViewAngles(angles);
     float step = 1.0f / static_cast<float>(g_gameState.refreshRate);
     m_frame -= step;
-    if (fn_80011B7C(m_motion, &m_frame, &step)) {
+    if (AdvanceMotionFrame(m_motion, &m_frame, &step)) {
         m_isFinished = true;
     }
 }
 
 void PjsEventCamera::OnLoaded(void *data, void *user) {
     PjsEventCamera *camera = static_cast<PjsEventCamera *>(user);
-    camera->m_data = data;
-    if (fn_80010648(camera->m_data) != 0) {
-        /* Kind 2: the data of the file's NSMC chunk, or null when it has none. */
-        camera->m_motion = static_cast<const UnkCameraMotion_80012510 *>(
-            fn_80011CE8(static_cast<UnkCameraResource_80011CE8 *>(camera->m_data), 2));
+    camera->m_file = static_cast<KeyFrameFile *>(data);
+    if (PrepareKeyFrameFile(camera->m_file) != 0) {
+        camera->m_motion = GetKeyFrameMotion(camera->m_file, KeyFrameMotion::TYPE_CAMERA);
     }
 }
 
 float PjsEventCamera::GetEndFrame() const {
     if (m_motion != 0) {
-        return m_motion->field_0x8;
+        return m_motion->endFrame;
     }
     return 0.0f;
 }

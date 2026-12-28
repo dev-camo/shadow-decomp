@@ -4,55 +4,113 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-/* A track of a camera motion (placeholder name). fn_8000F9E8 selects the value a track drives
- * from the bits above the low byte of its first word and has fn_80011A34 or fn_8001188C read the
- * track at a time; the fields below are the ones those readers use. The resource byte-order pass
- * visits each track (USA (GUPE8P) 0x800112DC, 0x28-byte steps at 0x800115B8). */
-struct UnkCameraTrack_8000F9E8 {
-    /* 0x00 */ s32 field_0x0; /* bit 0x10: the keys hold angles */
-    /* The range mode in bits 16 to 23 (0x10000 none, 0x20000 clamp, 0x40000 loop) and the
-     * interpolation type in the low halfword (2 and 4 linear, 0x20 Hermite). */
-    /* 0x04 */ u32 field_0x4;
-    /* 0x08 */ u8 field_0x8[0x14 - 0x8];
-    /* 0x14 */ float field_0x14; /* the start time */
-    /* 0x18 */ float field_0x18; /* the end time */
-    /* 0x1C */ u32 field_0x1C;   /* the number of keys */
-    /* 0x20 */ u8 field_0x20[0x24 - 0x20];
-    /* 0x24 */ const void *field_0x24; /* the keys; their layout depends on the bits above */
-};
-CHECK_SIZEOF(UnkCameraTrack_8000F9E8, 0x28);
+struct KeyFrameFile;
 
-/* A camera motion that ResourceManager::GetCameraMotion returns from the resources
- * (placeholder name; the original class is unknown). fn_80011B7C reads the flags at 0x0 and the
- * times at 0x4 and 0x8, and fn_8000F9E8 the tracks at 0xC and 0x10; only those are mapped. */
-struct UnkCameraMotion_80012510 {
-    /* 0x00 */ u32 field_0x0;
-    /* 0x04 */ float field_0x4; /* the start time (inferred) */
-    /* 0x08 */ float field_0x8; /* the end time (inferred) */
-    /* 0x0C */ s32 field_0xC;   /* the number of tracks */
-    /* 0x10 */ const UnkCameraTrack_8000F9E8 *field_0x10;
-};
-/* Checks only the recovered view; the complete native extent remains unknown. */
-CHECK_SIZEOF(UnkCameraMotion_80012510, 0x14);
+/* The motions of cameras and lights in the key frame files (Game/KeyFrameFile.h): a motion has a
+ * track for each value that it changes, and a track has the value at its key frames. All names are
+ * inferred. The numbers of motions and tracks below are those of the 222 .SNB files on a disc of
+ * the GameCube releases, which are the same in the three regions. */
 
-extern "C" {
-/* Advances time by speed and, when it reaches or passes an end (field_0x8 moving forward,
- * field_0x4 moving back), applies the range mode in bits 16 to 23 of the flags and returns 1;
- * otherwise returns 0 (behaviour from its body). The result is not always within the range: mode
- * 0x10000 and any unknown mode leave the time past the end, and mode 0x80000 reflects it once and
- * reverses speed, so a single reflection can leave the time outside the range when the overshoot
- * exceeds the range (with limits 0 and 10 and step 12, time 1 gives 7 but time 9 gives -1 and
- * speed -12). The loop mode 0x40000 needs field_0x8 above field_0x4 and a length large enough to
- * change the time, or it does not terminate. */
-int fn_80011B7C(const UnkCameraMotion_80012510 *motion, float *time, float *speed);
-/* Read the track at time into value (fn_80011A34 a float, fn_8001188C an integer) and return
- * nonzero when time lies within the track's range after its range mode is applied, except that the
- * integer reader returns 0 for type 4 when bit 0x10 of the track's first word is clear (behaviour
- * from their bodies). A nonzero result does not guarantee a write: an unsupported interpolation
- * type returns 1 without storing (USA (GUPE8P) 0x80011B3C to 0x80011B68; 0x800119A0 to 0x80011A20
- * in the integer reader). The track must point to valid key storage. */
-int fn_80011A34(float *value, const UnkCameraTrack_8000F9E8 *track, float time);
-int fn_8001188C(s32 *value, const UnkCameraTrack_8000F9E8 *track, float time);
-}
+/* What a motion does at its ends and a track outside its range: bits 16 to 23 of
+ * KeyFrameMotion::type and KeyFrameTrack::interpolation. All motions have None, all tracks have
+ * Clamp. */
+namespace KeyFrameRepeat {
+enum Id {
+    None = 0x10000,
+    Clamp = 0x20000,
+    Loop = 0x40000,
+    /* Turns round at the end. Only AdvanceMotionFrame knows it. */
+    PingPong = 0x80000,
+    Mask = 0xFF0000
+};
+} // namespace KeyFrameRepeat
+
+/* A track: one value of a motion at its key frames. */
+struct KeyFrameTrack {
+    /* The low byte of type: how the keys hold their frames and values. The game tests the whole
+     * byte when it reverses the keys' byte order, and KEY_ANGLE16 when it reads an angle. */
+    enum KeyType {
+        /* A float at a float frame (1,332 tracks). */
+        KEY_FLOAT = 0x1,
+        /* With KEY_ANGLE16: the frame is a 16-bit integer as well. That the bit means this is
+         * inferred, as no file has KEY_ANGLE16 alone and the game treats both forms alike. */
+        KEY_FRAME16 = 0x2,
+        /* A 32-bit angle at a float frame (no track). */
+        KEY_ANGLE32 = 0x8,
+        /* A 16-bit angle (59 tracks, all of them with KEY_FRAME16). */
+        KEY_ANGLE16 = 0x10,
+        KEY_MASK = 0xFF
+    };
+    /* The low half of interpolation: how the values between two keys are found. */
+    enum Interpolation {
+        INTERPOLATION_LINEAR = 0x2,
+        /* 73 tracks, each with a single key. The game reads them as linear ones, except those with
+         * KEY_ANGLE32, for which it finds no value. */
+        INTERPOLATION_CONSTANT = 0x4,
+        INTERPOLATION_HERMITE = 0x20,
+        INTERPOLATION_MASK = 0xFFFF
+    };
+
+    /* A KeyType and, above it, what the track drives: a CameraMotionSample::Track or a
+     * LightMotionSample::Track. */
+    /* 0x00 */ s32 type;
+    /* An Interpolation and a KeyFrameRepeat. */
+    /* 0x04 */ u32 interpolation;
+    /* 0 in every file. The game does not read this word and the next two. */
+    /* 0x08 */ u32 field_0x8;
+    /* The range of the motion. */
+    /* 0x0C */ float motionStartFrame;
+    /* 0x10 */ float motionEndFrame;
+    /* The frames of the first and the last key. */
+    /* 0x14 */ float startFrame;
+    /* 0x18 */ float endFrame;
+    /* 0x1C */ s32 keyCount;
+    /* The size of a key in bytes, which the game does not read. */
+    /* 0x20 */ u32 keySize;
+    /* Their type depends on KeyType and Interpolation (Game/KeyFrameMotion.cpp). */
+    /* 0x24 */ void *keys;
+};
+CHECK_SIZEOF(KeyFrameTrack, 0x28);
+
+/* A motion. */
+struct KeyFrameMotion {
+    /* What the motion moves: the low half of type. */
+    enum Type { TYPE_CAMERA = 2, TYPE_LIGHT = 4, TYPE_MASK = 0xFFFF };
+
+    /* A Type and a KeyFrameRepeat. Every file also has the bit 0x10000000, which the game does not
+     * read. */
+    /* 0x00 */ u32 type;
+    /* 0x04 */ float startFrame;
+    /* 0x08 */ float endFrame;
+    /* 0x0C */ s32 trackCount;
+    /* 0x10 */ KeyFrameTrack *tracks;
+    /* The frames per second: 30 in 176 files, 60 in 43 and 24 in 3. The game neither reads nor
+     * converts it, so it keeps the byte order of the file. */
+    /* 0x14 */ float frameRate;
+    /* 0 in every file. */
+    /* 0x18 */ u32 field_0x18[2];
+};
+CHECK_SIZEOF(KeyFrameMotion, 0x20);
+
+/* Returns the camera motion (type TYPE_CAMERA, chunk "NSMC") or the light motion (TYPE_LIGHT,
+ * "NSML") of a converted file, or null when it has none or for another type. */
+KeyFrameMotion *GetKeyFrameMotion(KeyFrameFile *file, int type);
+/* Moves frame on by speed, or back when speed is negative. When the frame then reaches or passes
+ * the motion's end, or its start on the way back, the function applies the motion's KeyFrameRepeat
+ * and returns 1, otherwise 0. The result can lie outside the range: with None the frame goes on,
+ * and PingPong reverses speed and reflects the frame only once (from 0 to 10 with speed 12, frame 1
+ * becomes 7, but frame 9 becomes -1). Loop needs an end above the start, and a length large enough
+ * to change the frame, or it does not terminate. */
+int AdvanceMotionFrame(const KeyFrameMotion *motion, float *frame, float *speed);
+/* Store the value of a track at frame: a float, or an angle in units of half a turn per 0x8000.
+ * They return 1, or 0 when there is no value: when frame is outside the range of the track once its
+ * KeyFrameRepeat has been applied, and in SampleAngleTrack for the constant keys of KEY_ANGLE32.
+ * For an unknown interpolation they return 1 but store nothing. The track needs at least one
+ * key. */
+int SampleFloatTrack(float *value, const KeyFrameTrack *track, float frame);
+int SampleAngleTrack(s32 *angle, const KeyFrameTrack *track, float frame);
+/* Reverses the byte order of a motion, its tracks and their keys. The pointers must have been
+ * converted before. */
+void SwapKeyFrameMotion(KeyFrameMotion *motion);
 
 #endif

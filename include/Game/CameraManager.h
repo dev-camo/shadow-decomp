@@ -62,8 +62,8 @@ class CameraManager
     void StopShake(int index);
 
     /* Each calls the function of the same name of the unit's camera mode, if it has one.
-     * fn_80010010 calls SetPoints, SetRoll and SetViewAngle; the linker removed the other four. The
-     * E3 2005 prototype (G9SJ8P), where the functions have no index, still has SetEye at
+     * ApplyCameraMotion calls SetPoints, SetRoll and SetViewAngle; the linker removed the other
+     * four. The E3 2005 prototype (G9SJ8P), where the functions have no index, still has SetEye at
      * 0x8001CE60, SetAngles at 0x8001CAC4 and SetViewAngles at 0x8001C858, among the others in the
      * order given here. SetLook is inferred from the copies of the camera mode's functions, which
      * each follow the first function that calls them: those of SetLook and SetEye stand behind

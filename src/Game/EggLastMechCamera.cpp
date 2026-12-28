@@ -2,7 +2,7 @@
  * the EggLastMech boss. File name, method and member names are inferred. Definitions are in
  * reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/EggLastMechCamera.h"
-#include "Game/CameraMotion.h"
+#include "Game/KeyFrameCamera.h"
 #include "Game/EggLastMech.h"
 #include "Game/ExternalCameraRequest.h"
 #include "Game/KeyFrameMotion.h"
@@ -111,8 +111,7 @@ EggLastMechCamera::~EggLastMechCamera() {
 }
 
 void EggLastMechCamera::PlayMotion(int id, const Vector3 &position, const Angle3 &rotation) {
-    m_motion = static_cast<UnkCameraMotion_80012510 *>(
-        ResourceManager::Instance()->GetCameraMotion(RESOURCE_BOSS, id));
+    m_motion = ResourceManager::Instance()->GetCameraMotion(RESOURCE_BOSS, id);
     if (m_motion != 0) {
         m_cameraMode = CreateCameraModeUser(0, 0);
         if (m_cameraMode.get() != 0) {
@@ -121,7 +120,7 @@ void EggLastMechCamera::PlayMotion(int id, const Vector3 &position, const Angle3
             m_cameraMode->m_updateCallback =
                 CameraUpdateCallback(boost::bind(&EggLastMechCamera::OnUpdate, this, _1));
         }
-        m_time = m_motion->field_0x4;
+        m_frame = m_motion->startFrame;
         m_request = fn_801CED24(m_cameraMode, 0, 0, 0, 0, 0, 1);
         m_matrix = Matrix34::Translation(position);
         m_matrix.RotateY(rotation.y);
@@ -137,7 +136,7 @@ void EggLastMechCamera::Update(float dt) {
     }
     if (m_motion != 0 && !m_finished) {
         float speed = 60.0f * dt;
-        m_finished = fn_80011B7C(m_motion, &m_time, &speed) != 0;
+        m_finished = AdvanceMotionFrame(m_motion, &m_frame, &speed) != 0;
         return;
     }
     if (ShouldStopFollowCamera()) {
@@ -190,7 +189,7 @@ bool EggLastMechCamera::IsMotionFinished() {
 
 float EggLastMechCamera::GetRemainingTime() {
     if (m_motion != 0 && !m_finished) {
-        float remaining = m_motion->field_0x8 - m_time;
+        float remaining = m_motion->endFrame - m_frame;
         if (remaining < 0.0f) {
             remaining = 0.0f;
         }
@@ -210,7 +209,7 @@ void EggLastMechCamera::OnUpdate(SonicteamUSA::System::Camera::CameraModeUser::U
 
 void EggLastMechCamera::ApplyMotion() {
     if (m_motion != 0) {
-        fn_8000FBFC(m_cameraMode, m_motion, &m_matrix, m_time);
+        ApplyCameraMotionToMode(m_cameraMode, m_motion, &m_matrix, m_frame);
     }
 }
 
