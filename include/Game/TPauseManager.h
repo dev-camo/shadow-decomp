@@ -39,8 +39,8 @@ enum UnkPauseState {
      * fn_801E30C4 resumes the tasks and goes to STEP, which pauses them again one frame later. */
     PAUSE_STATE_SUSPENDED,
     PAUSE_STATE_STEP,
-    /* The menu is closed. The game goes on once the pad has no button of IsButtonSetHeld's set 1
-     * pressed. */
+    /* The menu is closed. The game goes on once no button of BUTTON_SET_DECIDE is down on the
+     * pad. */
     PAUSE_STATE_CLOSING
 };
 
@@ -123,8 +123,8 @@ class TPauseManager : public Task, public HandleUser {
      * StageAction::Pause. */
     void fn_801E2F88();
     /* Asks for the tasks to resume and goes to PAUSE_STATE_STEP when KeyboardManager::GetEntry
-     * returns an object for index 0 of the one keyboard manager and that object's
-     * m_pressedKey is 0x47 (Scroll Lock). */
+     * returns an object for index 0 of the one keyboard manager and that object's m_pressedKey is
+     * 0x47 (Scroll Lock). */
     void fn_801E30C4();
     /* Asks SaveMessageManager::PollMessage about id 0x14 for the pad in field_0x50. For the answer
      * 2 it sets the stage action manager's end mode to EndMode::Exit, requests StageAction::Save

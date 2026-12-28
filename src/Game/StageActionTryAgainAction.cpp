@@ -9,7 +9,7 @@
 #include "Game/StageInfoTable.h"
 #include "Game/UnkObject_800BB74C.h"
 #include "Game/AudioManager.h"
-#include "Game/fn_803560C8.h"
+#include "Game/PadButtonSet.h"
 #include "Game/PlayerManager.h"
 #include "Game/MessageManager.h"
 
@@ -61,30 +61,32 @@ void TryAgainAction::Update() {
             Sonicteam::System::Singleton<SaveMessageManager, Sonicteam::System::CreateStatic<
                                                                  SaveMessageManager> >::Instance()
                 ->IsHidden()) {
-            bool up = false;
-            bool down = false;
+            bool left = false;
+            bool right = false;
             bool confirm = false;
-            if (IsButtonSetTriggered(5, 4)) {
-                up = true;
-            } else if (IsButtonSetTriggered(6, 4)) {
-                down = true;
-            } else if (IsButtonSetTriggered(0, 4) || IsButtonSetTriggered(1, 4)) {
+            if (IsButtonSetPressed(BUTTON_SET_LEFT, 4)) {
+                left = true;
+            } else if (IsButtonSetPressed(BUTTON_SET_RIGHT, 4)) {
+                right = true;
+            } else if (IsButtonSetPressed(BUTTON_SET_START, 4) ||
+                       IsButtonSetPressed(BUTTON_SET_DECIDE, 4)) {
                 confirm = true;
             }
             if (record != 0 && (record->flags & StageInfo::FLAG_TWO_PLAYER) != 0) {
-                if (IsButtonSetTriggered(5, 5)) {
-                    up = true;
-                } else if (IsButtonSetTriggered(6, 5)) {
-                    down = true;
-                } else if (IsButtonSetTriggered(0, 5) || IsButtonSetTriggered(1, 5)) {
+                if (IsButtonSetPressed(BUTTON_SET_LEFT, 5)) {
+                    left = true;
+                } else if (IsButtonSetPressed(BUTTON_SET_RIGHT, 5)) {
+                    right = true;
+                } else if (IsButtonSetPressed(BUTTON_SET_START, 5) ||
+                           IsButtonSetPressed(BUTTON_SET_DECIDE, 5)) {
                     confirm = true;
                 }
             }
-            if (!m_selection && up) {
+            if (!m_selection && left) {
                 m_selection = true;
                 GiGameOver::SetChoice(m_selection);
                 AudioManager::Instance()->Play(0xE002, 0, 0);
-            } else if (m_selection && down) {
+            } else if (m_selection && right) {
                 m_selection = false;
                 GiGameOver::SetChoice(m_selection);
                 AudioManager::Instance()->Play(0xE002, 0, 0);

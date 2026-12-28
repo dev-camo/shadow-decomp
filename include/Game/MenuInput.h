@@ -3,11 +3,12 @@
 
 #include <dolphin/types.h>
 
-/* Menu button sets passed to IsMenuButtonPressed and IsMenuButtonRepeated (enum and function names
- * inferred from their callers across the AdvReal phases and the mask table in fn_803560C8.cpp).
- * The helpers in MenuInput.cpp map each value to itself without a range check, so callers must
- * pass 0 to 9 and pad 0 to 5. Pads 4 and 5 are the pads that GamePeripheral::m_userPads
- * selects for the first and second players. */
+/* The buttons of the menus, passed to IsMenuButtonPressed and IsMenuButtonRepeated (names inferred
+ * from the callers in the AdvReal phases and from the button sets, Game/PadButtonSet.h).
+ * MenuInput.cpp takes the set for each from a table, without a range check. An enumeration in the
+ * original too: the PS2 release (SLUS-21261) narrows the word to a byte before it reads the table
+ * (0x598E6C), as for its other enumerations. pad must be 0 to 5: 4 and 5 are the pads of the two
+ * users (GamePeripheral::m_userPads). */
 enum MenuButton {
     MENU_BUTTON_START,
     MENU_BUTTON_DECIDE,
@@ -16,19 +17,15 @@ enum MenuButton {
     MENU_BUTTON_DOWN,
     MENU_BUTTON_LEFT,
     MENU_BUTTON_RIGHT,
-    MENU_BUTTON_Z,
+    MENU_BUTTON_SELECT,
     MENU_BUTTON_R,
     MENU_BUTTON_L
 };
 
-/* Whether Japanese button assignments are active (returns IsJapaneseButtonLayout()). In the PS2
- * release (SLUS-21261), IsJapaneseButtonLayout tests a byte (0x9C7DFA) by which
- * InitButtonMaskTable chooses between two mask tables (0x7D4D80 and 0x7D4E00) that swap the decide
- * and cancel masks (0x1 and 0x2); the menu phases also use it to pick the Japanese button icons.
- * Always returns false on the GameCube. */
+/* Whether the menus use the buttons of Japanese games (IsJapaneseButtonLayout, always false in the
+ * GameCube releases). The phases of the menu choose their button icons by it. */
 bool UsesJapaneseButtons();
-/* Returns the last pad index recorded by IsButtonSetTriggered for set 1 (GetLastButtonSet1Pad();
- * left unchanged when the set-1 scan finds no eligible pad). */
+/* The pad on which a button of BUTTON_SET_DECIDE was pressed last (GetLastDecideButtonPad). */
 int GetLastDecidePad();
 /* Whether button is pressed or repeating on pad; returns false while a save message is open
  * (SaveMessageManager::IsHidden is false). */

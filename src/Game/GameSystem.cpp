@@ -50,7 +50,7 @@
 #include "Game/Vibration.h"
 #include "Game/DiscError.h"
 #include "Game/PalSel.h"
-#include "Game/fn_803560C8.h"
+#include "Game/PadButtonSet.h"
 #include "Game/MotionControl.h"
 #include "Game/TaskManager.h"
 #include "CRI/crimwsfd.h"
@@ -193,7 +193,7 @@ bool fn_801E2234(void) {
     g_oneFileTaskParent = TaskManager::Instance()->GetTaskRoot(TaskRoot::System);
     GamePeripheralSingleton::Instance()->Initialize();
     new GamePeripheralTask(TaskManager::Instance()->GetTaskRoot(TaskRoot::System));
-    InitButtonMaskTable();
+    InitButtonSets();
     Vibration::Manager::Instance()->Init();
     fn_801D0AD8();
     AudioManager::Instance()->Initialize();
