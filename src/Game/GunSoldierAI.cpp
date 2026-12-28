@@ -263,67 +263,67 @@ GunSoldierAI::GunSoldierAI() {
 
 void GunSoldierAI::fn_8019D4D8() {
     if (field_0x7C->m_recovered) {
-        field_0x28.fn_8019F944(EnemyAIState_GunSoldierAI_Thanks::Instance());
+        m_stateMachine.ChangeState(EnemyAIState_GunSoldierAI_Thanks::Instance());
         return;
     }
     switch (field_0x7C->field_0x274) {
     case 0:
-        field_0x28.fn_8019F944(EnemyAIState_SoldierCommonAI_WaitAction_Standing::Instance());
+        m_stateMachine.ChangeState(EnemyAIState_SoldierCommonAI_WaitAction_Standing::Instance());
         break;
     case 1:
     case 2:
     case 3:
-        field_0x28.fn_8019F944(EnemyAIState_SoldierCommonAI_WaitAction_Moving::Instance());
+        m_stateMachine.ChangeState(EnemyAIState_SoldierCommonAI_WaitAction_Moving::Instance());
         break;
     case 4:
-        field_0x28.fn_8019F944(EnemyAIState_GunSoldierAI_AppearHome::Instance());
+        m_stateMachine.ChangeState(EnemyAIState_GunSoldierAI_AppearHome::Instance());
         break;
     case 5:
-        field_0x28.fn_8019F944(EnemyAIState_GunSoldierAI_Hinshi::Instance());
+        m_stateMachine.ChangeState(EnemyAIState_GunSoldierAI_Hinshi::Instance());
         break;
     }
 }
 
 void GunSoldierAI::fn_8019CCB4() {
-    field_0x28.fn_8019F944(EnemyAIState_GunSoldierAI_ToHinshi::Instance());
+    m_stateMachine.ChangeState(EnemyAIState_GunSoldierAI_ToHinshi::Instance());
 }
 
 void GunSoldierAI::fn_8019D428() {
     if (field_0x7C->m_recovered) {
-        field_0x28.fn_8019F944(EnemyAIState_GunSoldierAI_Thanks::Instance());
+        m_stateMachine.ChangeState(EnemyAIState_GunSoldierAI_Thanks::Instance());
         return;
     }
     switch (field_0x7C->field_0x274) {
     case 0:
     case 4:
-        field_0x28.fn_8019F944(EnemyAIState_SoldierCommonAI_WaitAction_Standing::Instance());
+        m_stateMachine.ChangeState(EnemyAIState_SoldierCommonAI_WaitAction_Standing::Instance());
         break;
     case 1:
     case 2:
     case 3:
-        field_0x28.fn_8019F944(EnemyAIState_SoldierCommonAI_WaitAction_Moving::Instance());
+        m_stateMachine.ChangeState(EnemyAIState_SoldierCommonAI_WaitAction_Moving::Instance());
         break;
     case 5:
-        field_0x28.fn_8019F944(EnemyAIState_GunSoldierAI_Hinshi::Instance());
+        m_stateMachine.ChangeState(EnemyAIState_GunSoldierAI_Hinshi::Instance());
         break;
     }
 }
 
 void GunSoldierAI::fn_8019CB4C() {
     field_0x7C->m_recovered = true;
-    field_0x28.fn_8019F9F0();
-    field_0x28.fn_8019F944(EnemyAIState_GunSoldierAI_Thanks::Instance());
+    m_stateMachine.Unlock();
+    m_stateMachine.ChangeState(EnemyAIState_GunSoldierAI_Thanks::Instance());
 }
 
 void GunSoldierAI::fn_8019D278() {
-    field_0x28.fn_8019F944(EnemyAIState_GunSoldierAI_Caution::Instance());
+    m_stateMachine.ChangeState(EnemyAIState_GunSoldierAI_Caution::Instance());
 }
 
 void GunSoldierAI::fn_80187DEC() {
     if (field_0x7C->GetWeaponType() == 0 || field_0x7C->GetWeaponType() == 1) {
-        field_0x28.fn_8019F944(EnemyAIState_GunSoldierAI_ChaseTarget::Instance());
+        m_stateMachine.ChangeState(EnemyAIState_GunSoldierAI_ChaseTarget::Instance());
     } else {
-        field_0x28.fn_8019F944(EnemyAIState_GunSoldierAI_Attack::Instance());
+        m_stateMachine.ChangeState(EnemyAIState_GunSoldierAI_Attack::Instance());
     }
 }
 
@@ -338,7 +338,7 @@ EnemyAIState_GunSoldierAI_AppearHome *EnemyAIState_GunSoldierAI_AppearHome::Inst
 }
 
 void EnemyAIState_GunSoldierAI_ToHinshi::Enter() {
-    m_ai->field_0x28.fn_8019F9FC();
+    m_ai->m_stateMachine.Lock();
     m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_80180C58(), true);
 }
 
@@ -347,17 +347,17 @@ void EnemyAIState_GunSoldierAI_ToHinshi::Update() {
         m_ai->m_enemy->m_set->fn_80187CB8();
         m_ai->m_enemy->m_set->fn_80180BE4();
     } else if (m_ai->m_enemy->m_status->fn_8017B700()) {
-        m_ai->field_0x28.fn_8019F9F0();
-        m_ai->field_0x28.fn_8019F944(EnemyAIState_GunSoldierAI_Hinshi::Instance());
+        m_ai->m_stateMachine.Unlock();
+        m_ai->m_stateMachine.ChangeState(EnemyAIState_GunSoldierAI_Hinshi::Instance());
     }
 }
 
 void EnemyAIState_GunSoldierAI_ToHinshi::Exit() {
-    m_ai->field_0x28.fn_8019F9F0();
+    m_ai->m_stateMachine.Unlock();
 }
 
 void EnemyAIState_GunSoldierAI_Hinshi::Enter() {
-    m_ai->field_0x28.fn_8019F9FC();
+    m_ai->m_stateMachine.Lock();
     m_ai->field_0x7C->fn_801972A8();
     m_ai->m_enemy->m_status->fn_8017B788(0);
     m_ai->m_enemy->m_status->fn_8017B7D8(false, true);
@@ -380,7 +380,7 @@ void EnemyAIState_GunSoldierAI_Hinshi::Update() {
 }
 
 void EnemyAIState_GunSoldierAI_Hinshi::Exit() {
-    m_ai->field_0x28.fn_8019F9F0();
+    m_ai->m_stateMachine.Unlock();
     m_ai->m_enemy->m_status->fn_8017B7D8(true, true);
     m_ai->m_enemy->m_status->fn_8017B788(1);
     m_ai->field_0x7C->fn_80197280();
@@ -389,43 +389,43 @@ void EnemyAIState_GunSoldierAI_Hinshi::Exit() {
 void EnemyAIState_GunSoldierAI_Thanks::Enter() {
     m_ai->m_enemy->m_status->fn_8017B83C()->Set(13);
     m_ai->m_enemy->m_status->fn_8017B7D8(false, true);
-    m_ai->field_0x28.fn_8019F9FC();
+    m_ai->m_stateMachine.Lock();
     m_ai->m_enemy->m_status->fn_8017B61C(13, true);
-    m_ai->field_0x24 = 0;
+    m_ai->m_step = 0;
 }
 
 void EnemyAIState_GunSoldierAI_Thanks::Update() {
     m_ai->m_enemy->m_status->fn_8017B7D8(false, true);
     m_ai->field_0x60.fn_8019F53C(m_ai->field_0x38.fn_8019F65C());
-    switch (m_ai->field_0x24) {
+    switch (m_ai->m_step) {
     case 0:
         if (m_ai->m_enemy->m_status->fn_8017B700()) {
             m_ai->m_enemy->m_status->fn_8017B61C(14, true);
-            m_ai->field_0x24 = 1;
+            m_ai->m_step = 1;
         }
         break;
     case 1:
         if (!m_ai->m_enemy->IsInBoundary(*m_ai->fn_8017C3C8())) {
             float time = RandomRange(5.0f, 15.0f);
             m_ai->m_timer.Set(time);
-            m_ai->field_0x24 = 2;
+            m_ai->m_step = 2;
         }
         break;
     case 2:
         if (m_ai->m_enemy->IsInBoundary(*m_ai->fn_8017C3C8()) || m_ai->m_timer.IsExpired()) {
             m_ai->m_enemy->m_status->fn_8017B61C(13, true);
-            m_ai->field_0x24 = 0;
+            m_ai->m_step = 0;
         }
         break;
     }
     if (m_ai->m_enemy->m_status->IsDamaged()) {
-        m_ai->field_0x28.fn_8019F9F0();
-        m_ai->field_0x28.fn_8019F944(EnemyAIState_GunSoldierAI_ChaseTarget::Instance());
+        m_ai->m_stateMachine.Unlock();
+        m_ai->m_stateMachine.ChangeState(EnemyAIState_GunSoldierAI_ChaseTarget::Instance());
     }
 }
 
 void EnemyAIState_GunSoldierAI_Thanks::Exit() {
-    m_ai->field_0x28.fn_8019F9F0();
+    m_ai->m_stateMachine.Unlock();
     m_ai->m_enemy->m_status->fn_8017B83C()->Reset(13);
     m_ai->m_enemy->m_status->fn_8017B7D8(true, true);
 }
@@ -437,7 +437,7 @@ void EnemyAIState_GunSoldierAI_Caution::Enter() {
 void EnemyAIState_GunSoldierAI_Caution::Update() {
     m_ai->field_0x60.fn_8019F53C(m_ai->field_0x38.fn_8019F65C());
     if (m_ai->field_0x7C->GetWeaponType() == 0 || m_ai->field_0x7C->GetWeaponType() == 1) {
-        m_ai->field_0x28.fn_8019F944(EnemyAIState_GunSoldierAI_ChaseTarget::Instance());
+        m_ai->m_stateMachine.ChangeState(EnemyAIState_GunSoldierAI_ChaseTarget::Instance());
     } else if (m_ai->m_enemy->m_status->fn_8017B708()) {
         m_ai->fn_80187DEC();
     }
@@ -452,9 +452,9 @@ void EnemyAIState_GunSoldierAI_ChaseTarget::Enter() {
 void EnemyAIState_GunSoldierAI_ChaseTarget::Update() {
     m_ai->field_0x60.fn_8019F53C(m_ai->field_0x38.fn_8019F65C());
     if (!m_ai->m_enemy->IsInBoundary(*m_ai->fn_8017C3C8())) {
-        m_ai->field_0x28.fn_8019F944(EnemyAIState_GunSoldierAI_GoHome::Instance());
+        m_ai->m_stateMachine.ChangeState(EnemyAIState_GunSoldierAI_GoHome::Instance());
     } else if (m_ai->field_0x38.fn_8019F710() < 15.0f) {
-        m_ai->field_0x28.fn_8019F944(EnemyAIState_GunSoldierAI_NearAttack::Instance());
+        m_ai->m_stateMachine.ChangeState(EnemyAIState_GunSoldierAI_NearAttack::Instance());
     }
 }
 
@@ -468,12 +468,12 @@ void EnemyAIState_GunSoldierAI_NearAttack::Enter() {
 void EnemyAIState_GunSoldierAI_NearAttack::Update() {
     m_ai->field_0x60.fn_8019F53C(m_ai->field_0x38.fn_8019F65C());
     if (!m_ai->m_enemy->IsInBoundary(*m_ai->fn_8017C3C8())) {
-        m_ai->field_0x28.fn_8019F944(EnemyAIState_GunSoldierAI_GoHome::Instance());
+        m_ai->m_stateMachine.ChangeState(EnemyAIState_GunSoldierAI_GoHome::Instance());
         return;
     }
     if (m_ai->m_enemy->m_status->fn_8017B700()) {
         if (m_ai->field_0x38.fn_8019F710() > 20.0f) {
-            m_ai->field_0x28.fn_8019F944(EnemyAIState_GunSoldierAI_ChaseTarget::Instance());
+            m_ai->m_stateMachine.ChangeState(EnemyAIState_GunSoldierAI_ChaseTarget::Instance());
         } else {
             m_ai->field_0x7C->field_0x344 = g_gameState.clock.frameCount & 1;
             m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017FA78(), true);
@@ -488,11 +488,11 @@ void EnemyAIState_GunSoldierAI_Attack::Enter() {
     m_ai->m_enemy->m_display->fn_8017F234(false);
     m_ai->field_0x7C->field_0x358 = 0;
     m_ai->m_timer.Set(1.0f);
-    m_ai->field_0x24 = 0;
+    m_ai->m_step = 0;
 }
 
 void EnemyAIState_GunSoldierAI_Attack::Update() {
-    switch (m_ai->field_0x24) {
+    switch (m_ai->m_step) {
     case 0:
         m_ai->m_enemy->m_display->fn_8017F234(false);
         if (m_ai->field_0x60.fn_8019F53C(m_ai->field_0x38.fn_8019F65C()) ||
@@ -501,7 +501,7 @@ void EnemyAIState_GunSoldierAI_Attack::Update() {
             m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017FA78(), true);
             m_ai->m_enemy->m_display->fn_8017F234(true);
             m_ai->m_timer.Set(3.0f);
-            m_ai->field_0x24++;
+            m_ai->m_step++;
         }
         break;
     case 1:
@@ -512,7 +512,7 @@ void EnemyAIState_GunSoldierAI_Attack::Update() {
             m_ai->m_enemy->m_display->fn_8017F234(false);
             m_ai->field_0x7C->field_0x358 = 0;
             m_ai->m_timer.Set(1.0f);
-            m_ai->field_0x24--;
+            m_ai->m_step--;
             return;
         }
         if (m_ai->m_enemy->m_status->fn_8017B700()) {
@@ -521,7 +521,7 @@ void EnemyAIState_GunSoldierAI_Attack::Update() {
         break;
     }
     if (!m_ai->m_enemy->IsInBoundary(*m_ai->fn_8017C3C8())) {
-        m_ai->field_0x28.fn_8019F944(EnemyAIState_GunSoldierAI_GoHome::Instance());
+        m_ai->m_stateMachine.ChangeState(EnemyAIState_GunSoldierAI_GoHome::Instance());
     }
 }
 
@@ -539,7 +539,7 @@ void EnemyAIState_GunSoldierAI_GoHome::Update() {
     Vector3 direction = m_ai->m_enemy->field_0x6C - m_ai->m_enemy->GetPosition();
     m_ai->field_0x60.fn_8019F53C(&direction);
     if (m_ai->m_enemy->IsInBoundary(*m_ai->fn_8017C3C8())) {
-        m_ai->field_0x28.fn_8019F944(EnemyAIState_GunSoldierAI_Caution::Instance());
+        m_ai->m_stateMachine.ChangeState(EnemyAIState_GunSoldierAI_Caution::Instance());
     } else {
         direction.y = 0.0f;
         if (direction.Length() < 10.0f) {

@@ -128,30 +128,30 @@ void BkGiantAI::PreUpdate() {
     EnemyBaseAI::PreUpdate();
     if (m_giant->m_hitCount >= 3) {
         m_giant->m_hitCount = 0;
-        field_0x28.fn_8019F944(EnemyAIState_BkGiantAI_RejectAttack::Instance());
+        m_stateMachine.ChangeState(EnemyAIState_BkGiantAI_RejectAttack::Instance());
     }
 }
 
 void BkGiantAI::fn_8019D4D8() {
-    field_0x28.fn_8019F944(EnemyAIState_EnemyBaseAI_GoHome::Instance());
+    m_stateMachine.ChangeState(EnemyAIState_EnemyBaseAI_GoHome::Instance());
 }
 
 void BkGiantAI::fn_8019D428() {
-    field_0x28.fn_8019F944(EnemyAIState_EnemyBaseAI_Wait::Instance());
+    m_stateMachine.ChangeState(EnemyAIState_EnemyBaseAI_Wait::Instance());
 }
 
 /* The BIG_BARREL weapon shoots; the others close in first. */
 void BkGiantAI::fn_8019D1C8() {
     if (m_giant->m_setData.weaponType == BkGiant::WEAPON_BIG_BARREL) {
-        field_0x28.fn_8019F944(EnemyAIState_BkGiantAI_GunAttack::Instance());
+        m_stateMachine.ChangeState(EnemyAIState_BkGiantAI_GunAttack::Instance());
     } else {
-        field_0x28.fn_8019F944(EnemyAIState_BkGiantAI_ChaseTarget::Instance());
+        m_stateMachine.ChangeState(EnemyAIState_BkGiantAI_ChaseTarget::Instance());
     }
 }
 
 void BkGiantAI::fn_8019CF6C() {
     if (m_enemy->m_status->fn_8017B83C()->Test(2)) {
-        field_0x28.fn_8019F9F0();
+        m_stateMachine.Unlock();
     }
     EnemyBaseAI::fn_8019CF6C();
 }
@@ -166,9 +166,9 @@ void EnemyAIState_BkGiantAI_ChaseTarget::Update() {
     m_ai->m_enemy->fn_8017DE10(*m_ai->fn_8017C3C8());
     m_ai->m_enemy->fn_8019AD0C();
     if (!m_ai->m_enemy->IsInBoundary(*m_ai->fn_8017C3C8())) {
-        m_ai->field_0x28.fn_8019F944(EnemyAIState_EnemyBaseAI_GoHome::Instance());
+        m_ai->m_stateMachine.ChangeState(EnemyAIState_EnemyBaseAI_GoHome::Instance());
     } else if (m_ai->field_0x38.fn_8019F710() < 30.0f) {
-        m_ai->field_0x28.fn_8019F944(EnemyAIState_BkGiantAI_StickAttack::Instance());
+        m_ai->m_stateMachine.ChangeState(EnemyAIState_BkGiantAI_StickAttack::Instance());
     } else if (m_ai->m_timer.IsExpired()) {
         m_ai->fn_8019D428();
     }
@@ -188,7 +188,7 @@ void EnemyAIState_BkGiantAI_StickAttack::Update() {
         m_ai->fn_8019D428();
     } else if (m_ai->m_enemy->m_status->fn_8017B700()) {
         if (m_ai->field_0x38.fn_8019F710() > 30.0f) {
-            m_ai->field_0x28.fn_8019F944(EnemyAIState_BkGiantAI_ChaseTarget::Instance());
+            m_ai->m_stateMachine.ChangeState(EnemyAIState_BkGiantAI_ChaseTarget::Instance());
         } else {
             m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017FA78(), true);
         }
@@ -204,11 +204,11 @@ void EnemyAIState_BkGiantAI_StickAttack::Exit() {
 void EnemyAIState_BkGiantAI_GunAttack::Enter() {
     m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017EE98(), true);
     m_ai->m_timer.Set(1.0f);
-    m_ai->field_0x24 = 0;
+    m_ai->m_step = 0;
 }
 
 void EnemyAIState_BkGiantAI_GunAttack::Update() {
-    switch (m_ai->field_0x24) {
+    switch (m_ai->m_step) {
     case 0:
         m_ai->m_enemy->m_display->fn_8017F234(false);
         if (m_ai->field_0x60.fn_8019F53C(m_ai->field_0x38.fn_8019F65C()) ||
@@ -216,7 +216,7 @@ void EnemyAIState_BkGiantAI_GunAttack::Update() {
             m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017FA78(), true);
             m_ai->m_enemy->m_display->fn_8017F234(true);
             m_ai->m_timer.Set(3.0f);
-            m_ai->field_0x24++;
+            m_ai->m_step++;
         }
         break;
     case 1:
@@ -226,7 +226,7 @@ void EnemyAIState_BkGiantAI_GunAttack::Update() {
             m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017EE98(), true);
             m_ai->m_enemy->m_display->fn_8017F234(false);
             m_ai->m_timer.Set(1.0f);
-            m_ai->field_0x24--;
+            m_ai->m_step--;
             return;
         }
         if (m_ai->m_enemy->m_status->fn_8017B700()) {
@@ -235,7 +235,7 @@ void EnemyAIState_BkGiantAI_GunAttack::Update() {
         break;
     }
     if (!m_ai->m_enemy->IsInBoundary(*m_ai->fn_8017C3C8())) {
-        m_ai->field_0x28.fn_8019F944(EnemyAIState_EnemyBaseAI_GoHome::Instance());
+        m_ai->m_stateMachine.ChangeState(EnemyAIState_EnemyBaseAI_GoHome::Instance());
     }
 }
 
@@ -245,24 +245,24 @@ void EnemyAIState_BkGiantAI_GunAttack::Exit() {
 
 void EnemyAIState_BkGiantAI_RejectAttack::Enter() {
     m_ai->m_enemy->m_status->fn_8017B61C(BkGiant::MOTION_REJECT_ATTACK, true);
-    m_ai->field_0x24 = 0;
+    m_ai->m_step = 0;
     if (m_ai->m_giant->m_weapon != 0) {
         m_ai->m_giant->m_weapon->fn_801AABD4();
     }
 }
 
 void EnemyAIState_BkGiantAI_RejectAttack::Update() {
-    switch (m_ai->field_0x24) {
+    switch (m_ai->m_step) {
     case 0:
         if (m_ai->m_enemy->m_status->fn_8017B700()) {
             m_ai->m_timer.Set(1.0f);
             m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017E14C(), true);
-            m_ai->field_0x24++;
+            m_ai->m_step++;
         }
         break;
     case 1:
         if (m_ai->m_timer.IsExpired()) {
-            m_ai->field_0x28.fn_8019F898();
+            m_ai->m_stateMachine.ReturnToPreviousState();
         }
         break;
     }

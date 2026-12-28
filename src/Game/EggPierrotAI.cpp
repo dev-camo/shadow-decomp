@@ -149,10 +149,10 @@ EggPierrotAI::~EggPierrotAI() {}
  * returns to Wait once it no longer does, then runs EnemyBaseAI's version. */
 void EggPierrotAI::PreUpdate() {
     if (m_pierrot->IsBallWeak()) {
-        if (!field_0x28.fn_8019F86C(EnemyAIState_EggPierrotAI_Ottoto::Instance())) {
-            field_0x28.fn_8019F944(EnemyAIState_EggPierrotAI_Ottoto::Instance());
+        if (!m_stateMachine.IsState(EnemyAIState_EggPierrotAI_Ottoto::Instance())) {
+            m_stateMachine.ChangeState(EnemyAIState_EggPierrotAI_Ottoto::Instance());
         }
-    } else if (field_0x28.fn_8019F86C(EnemyAIState_EggPierrotAI_Ottoto::Instance())) {
+    } else if (m_stateMachine.IsState(EnemyAIState_EggPierrotAI_Ottoto::Instance())) {
         fn_8019D428();
     }
     EnemyBaseAI::PreUpdate();
@@ -161,31 +161,31 @@ void EggPierrotAI::PreUpdate() {
 void EggPierrotAI::fn_8019D4D8() {
     switch (m_pierrot->m_setData.appearType) {
     case EggPierrot::APPEAR_OFFSET:
-        field_0x28.fn_8019F944(EnemyAIState_EggPierrotAI_GoHome::Instance());
+        m_stateMachine.ChangeState(EnemyAIState_EggPierrotAI_GoHome::Instance());
         break;
     default:
-        field_0x28.fn_8019F944(EnemyAIState_EggPierrotAI_Wait::Instance());
+        m_stateMachine.ChangeState(EnemyAIState_EggPierrotAI_Wait::Instance());
         break;
     }
 }
 
 void EggPierrotAI::fn_8019D428() {
-    field_0x28.fn_8019F944(EnemyAIState_EggPierrotAI_Wait::Instance());
+    m_stateMachine.ChangeState(EnemyAIState_EggPierrotAI_Wait::Instance());
 }
 
 void EggPierrotAI::fn_8019D1C8() {
     if (m_pierrot->IsBallWeak()) {
-        field_0x28.fn_8019F944(EnemyAIState_EggPierrotAI_Ottoto::Instance());
+        m_stateMachine.ChangeState(EnemyAIState_EggPierrotAI_Ottoto::Instance());
     } else if (m_pierrot->m_isTargetInMoveRange) {
-        field_0x28.fn_8019F944(EnemyAIState_EggPierrotAI_DashAttack::Instance());
+        m_stateMachine.ChangeState(EnemyAIState_EggPierrotAI_DashAttack::Instance());
     } else {
-        field_0x28.fn_8019F944(EnemyAIState_EggPierrotAI_BakudanAttack::Instance());
+        m_stateMachine.ChangeState(EnemyAIState_EggPierrotAI_BakudanAttack::Instance());
     }
 }
 
 void EnemyAIState_EggPierrotAI_Wait::Enter() {
     m_ai->m_enemy->fn_8017DE10(m_ai->m_enemy->GetHomePosition());
-    m_ai->field_0x24 = -1;
+    m_ai->m_step = -1;
 }
 
 void EnemyAIState_EggPierrotAI_Wait::Update() {
@@ -193,23 +193,23 @@ void EnemyAIState_EggPierrotAI_Wait::Update() {
         m_ai->fn_8019D278();
         return;
     }
-    switch (m_ai->field_0x24) {
+    switch (m_ai->m_step) {
     case -1:
         if (m_ai->m_enemy->m_status->fn_8017B708()) {
             m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017EE98(), false);
-            m_ai->field_0x24++;
+            m_ai->m_step++;
         }
         break;
     case 0:
         if (m_ai->m_enemy->fn_8019AD0C()) {
             fn_8019B0F8(m_ai->m_enemy, &m_ai->m_enemy->GetHomeRotation());
-            m_ai->field_0x24++;
+            m_ai->m_step++;
         }
         break;
     case 1:
         if (m_ai->m_enemy->fn_8019ABF4() && m_ai->m_enemy->m_status->fn_8017B708()) {
             m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017E14C(), false);
-            m_ai->field_0x24++;
+            m_ai->m_step++;
         }
         break;
     case 2:
@@ -279,16 +279,16 @@ void EnemyAIState_EggPierrotAI_DashAttack::Enter() {
     m_ai->m_enemy->fn_8017DE10(m_ai->fn_80196628(-1.0f));
     m_ai->m_enemy->m_status->fn_8017B61C(EggPierrot::MOTION_DASH_ATTACK, true);
     m_ai->m_timer.Set(3.0f);
-    m_ai->field_0x24 = 0;
+    m_ai->m_step = 0;
 }
 
 void EnemyAIState_EggPierrotAI_DashAttack::Update() {
-    switch (m_ai->field_0x24) {
+    switch (m_ai->m_step) {
     case 0:
         if (m_ai->m_timer.IsExpired() || m_ai->m_pierrot->fn_8019AD0C()) {
             m_ai->m_timer.Set(1.0f);
             m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017E14C(), false);
-            m_ai->field_0x24++;
+            m_ai->m_step++;
         }
         break;
     case 1:
@@ -300,7 +300,7 @@ void EnemyAIState_EggPierrotAI_DashAttack::Update() {
             m_ai->m_enemy->fn_8017DE10(m_ai->fn_80196628(-1.0f));
             m_ai->m_enemy->m_status->fn_8017B61C(EggPierrot::MOTION_DASH_ATTACK, true);
             m_ai->m_timer.Set(3.0f);
-            m_ai->field_0x24--;
+            m_ai->m_step--;
         }
         break;
     }

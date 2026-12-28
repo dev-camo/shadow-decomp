@@ -95,14 +95,14 @@ BkWingSmallAI::BkWingSmallAI() {
 
 void BkWingSmallAI::fn_8019D428() {
     if (field_0x8C->fn_80183ACC()) {
-        field_0x28.fn_8019F944(EnemyAIState_BkWingSmallAI_MoveOnPath::Instance());
+        m_stateMachine.ChangeState(EnemyAIState_BkWingSmallAI_MoveOnPath::Instance());
     } else {
-        field_0x28.fn_8019F944(EnemyAIState_FlyerCommonAI_WaitFloating::Instance());
+        m_stateMachine.ChangeState(EnemyAIState_FlyerCommonAI_WaitFloating::Instance());
     }
 }
 
 void BkWingSmallAI::fn_8019D278() {
-    field_0x28.fn_8019F944(EnemyAIState_BkWingSmallAI_Caution::Instance());
+    m_stateMachine.ChangeState(EnemyAIState_BkWingSmallAI_Caution::Instance());
 }
 
 void EnemyAIState_BkWingSmallAI_Caution::Enter() {
@@ -113,7 +113,7 @@ void EnemyAIState_BkWingSmallAI_Caution::Enter() {
 void EnemyAIState_BkWingSmallAI_Caution::Update() {
     m_ai->field_0x60.fn_8019F2E0(m_ai->field_0x38.fn_8019F65C());
     if (m_ai->m_enemy->m_status->fn_8017B700()) {
-        m_ai->field_0x28.fn_8019F944(EnemyAIState_BkWingSmallAI_Attack::Instance());
+        m_ai->m_stateMachine.ChangeState(EnemyAIState_BkWingSmallAI_Attack::Instance());
     }
 }
 
@@ -124,13 +124,13 @@ void EnemyAIState_BkWingSmallAI_Attack::Enter() {
     m_ai->m_enemy->fn_8017DE10(m_ai->fn_80196628(-1.0f) + Vector3(0.0f, 5.0f, 0.0f));
     fn_8019AA40(m_ai->m_enemy, 0x603D, true);
     m_ai->m_timer.Set(3.0f);
-    m_ai->field_0x24 = 0;
+    m_ai->m_step = 0;
 }
 
 void EnemyAIState_BkWingSmallAI_Attack::Update() {
     float distance = fn_8019B24C(m_ai->m_enemy, &m_ai->m_enemy->field_0x6C);
     m_ai->field_0x90 = m_ai->m_enemy->field_0x6C - m_ai->m_enemy->GetPosition();
-    switch (m_ai->field_0x24) {
+    switch (m_ai->m_step) {
     case 0:
         m_ai->field_0x60.fn_8019F2E0(&m_ai->field_0x90);
         if (distance < 2.0f || m_ai->m_timer.IsExpired()) {
@@ -142,7 +142,7 @@ void EnemyAIState_BkWingSmallAI_Attack::Update() {
             } else {
                 m_ai->m_enemy->fn_8017DE10(m_ai->m_enemy->GetHomePosition());
             }
-            m_ai->field_0x24++;
+            m_ai->m_step++;
         }
         *fn_80181F0C(m_ai->m_enemy) +=
             m_ai->field_0x90.Normalized() *
@@ -152,9 +152,9 @@ void EnemyAIState_BkWingSmallAI_Attack::Update() {
         if (m_ai->field_0x60.fn_8019F2E0(&m_ai->field_0x90)) {
             m_ai->m_timer.Set(3.0f);
             if (m_ai->field_0x8C->fn_80183ACC()) {
-                m_ai->field_0x24 = 2;
+                m_ai->m_step = 2;
             } else {
-                m_ai->field_0x24 = 3;
+                m_ai->m_step = 3;
             }
         }
         break;
@@ -177,7 +177,7 @@ void EnemyAIState_BkWingSmallAI_Attack::Update() {
 void EnemyAIState_BkWingSmallAI_Attack::Exit() {}
 
 void EnemyAIState_BkWingSmallAI_MoveOnPath::Enter() {
-    m_ai->field_0x24 = 0;
+    m_ai->m_step = 0;
     m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017EE98(), true);
     FlyerCommonBase *base = m_ai->field_0x74;
     base->field_0x2F8 = 1.0f;
@@ -185,11 +185,11 @@ void EnemyAIState_BkWingSmallAI_MoveOnPath::Enter() {
 }
 
 void EnemyAIState_BkWingSmallAI_MoveOnPath::Update() {
-    switch (m_ai->field_0x24) {
+    switch (m_ai->m_step) {
     case 0:
         if (m_ai->field_0x74->fn_80193720()) {
-            m_ai->field_0x24++;
-            m_ai->field_0x28.fn_8019F944(EnemyAIState_BkWingSmallAI_Caution::Instance());
+            m_ai->m_step++;
+            m_ai->m_stateMachine.ChangeState(EnemyAIState_BkWingSmallAI_Caution::Instance());
         }
         break;
     }
