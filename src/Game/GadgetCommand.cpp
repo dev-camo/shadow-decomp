@@ -25,22 +25,21 @@ boost::weak_ptr<Effect::System::EffectElement> PlayCommonEffect(const Matrix34 *
 
 namespace GadgetCommand {
 
-/* The names of the commands, by id (0x301 to 0x304); the table's name is inferred. */
+/* The names of the commands; the table's name is inferred. */
 static const struct {
-    int id;
+    GadgetCommand::Type type;
     const char *name;
 } s_commandNames[] = {
-    {0x301, "MoveStart"},
-    {0x302, "MoveEnd"},
-    {0x303, "AttackStart"},
-    {0x304, "AttackEnd"},
+    {GadgetCommand::TYPE_MOVE_START, "MoveStart"},
+    {GadgetCommand::TYPE_MOVE_END, "MoveEnd"},
+    {GadgetCommand::TYPE_ATTACK_START, "AttackStart"},
+    {GadgetCommand::TYPE_ATTACK_END, "AttackEnd"},
 };
 
-/* Returns the name of the command's id, or "Unknown GadgetCommand ?" for any other id. */
+/* Returns the name of the command's type, or "Unknown GadgetCommand ?" for any other type. */
 const char *GadgetCommand::GetName() const {
-    int type = m_type;
     for (int i = 0; i < 4; i++) {
-        if (type == s_commandNames[i].id) {
+        if (m_type == s_commandNames[i].type) {
             return s_commandNames[i].name;
         }
     }

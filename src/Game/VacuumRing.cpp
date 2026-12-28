@@ -107,7 +107,7 @@ void Ring::OnDraw(RednerDrawArgs &args) {
 
 } // namespace
 
-/* The callers pass the command of a VacuumCommand (id 0x14), so the downcast is unchecked. */
+/* The callers pass a VacuumCommand, so the downcast is unchecked. */
 void CreateVacuumRing(CharCommand *command, const Vector3 *position, const Angle3 *rotation,
                       bool arg3) {
     CreateRing(static_cast<VacuumCommand *>(command), position, rotation, arg3);

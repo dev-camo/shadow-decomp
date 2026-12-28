@@ -23,7 +23,7 @@ namespace PoisonGas {
  * callback. Each update first updates m_charCollision, whose collision callback (OnCollision) can
  * move the gadget to state 2, and then acts on the state: state 0 becomes waiting (state 1); in
  * state 2 it starts effect 0x29F at its position and finishes. A waiting gadget also moves to state
- * 2 on command id 0x14 (OnCommand) or a Chaos Blast (OnDamage). Behaviour inferred; method names
+ * 2 on a VacuumCommand (OnCommand) or a Chaos Blast (OnDamage). Behaviour inferred; method names
  * marked "(name inferred)" are not original. */
 class PoisonGas : public Gadget {
   public:
@@ -48,8 +48,8 @@ class PoisonGas : public Gadget {
     void OnCollision(ColliDetectArgs &args);
     /* Clears the effect's active flag while the effect exists (name inferred). */
     void StopEffect();
-    /* The character info's command handler: command id 0x14 moves a waiting gadget to state 2
-     * (name inferred). */
+    /* The character info's command handler: a VacuumCommand moves a waiting gadget to state 2 (name
+     * inferred). */
     void OnCommand(CharCommand &command);
     /* The damage callback (name inferred). A Chaos Blast moves the waiting gadget to state 2 and
      * gets ATTACK_RESULT_DESTROYED. Every other attack is blocked. */

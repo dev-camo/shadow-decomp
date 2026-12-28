@@ -51,7 +51,7 @@ class EdgeHang : public Behavior {
      * hangs, it moves along with the character to which the edge belongs (OnCharaColliMove). */
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     virtual void Finalize(Type::Id nextId);
-    /* StartJumpCommand (0x104) makes the player climb, StartActionCommand (0x106) lets it go. */
+    /* StartJumpCommand makes the player climb, StartActionCommand lets it go. */
     virtual void OnCommand(CharCommand *command);
     virtual void Update(float dt);
     virtual void PrintDebug();

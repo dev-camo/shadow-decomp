@@ -297,12 +297,12 @@ bool EggLastMech::IsPlayingHalfHealthEvent() {
     return false;
 }
 
-/* The command handler. For command 0x17 it marks the command as received. A command that is not
- * marked is executed on the boss, and when that does not mark it either, the handler prints the
- * "isn't Received" message with the command's id and name. */
+/* The command handler. It marks a SetTransparentCommand as received. A command that is not marked
+ * is executed on the boss, and when that does not mark it either, the handler prints the "isn't
+ * Received" message with the command's type and name. */
 void EggLastMech::OnCommand(CharCommand &command) {
     switch (command.m_type) {
-    case 0x17:
+    case CharCommand::TYPE_SET_TRANSPARENT:
         command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     }

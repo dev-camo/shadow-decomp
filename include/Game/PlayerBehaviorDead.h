@@ -32,9 +32,8 @@ class Dead : public Behavior {
      * 500 and 603. */
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     virtual void Finalize(Type::Id nextId);
-    /* Marks the commands from 0x100 on as received, so that they have no effect, except
-     * CancelBehaviorCommand (0x101), EndUseWeaponCommand (0x117), IgnoreInputCommand (0x127) and
-     * ResetCommand (0x137). */
+    /* Marks every command but the common ones as received, so that they have no effect, except
+     * CancelBehaviorCommand, EndUseWeaponCommand, IgnoreInputCommand and ResetCommand. */
     virtual void OnCommand(CharCommand *command);
     /* Requests StageAction::Dead once, as soon as StageAction::Play runs and nothing else is
      * requested. The effect moves with the player. */

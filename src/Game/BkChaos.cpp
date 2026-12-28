@@ -323,13 +323,13 @@ void BkChibiChaos::OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackPara
     }
 }
 
-/* For a vacuum command (0x14) the model, when there is one, is pulled in by an EnemyVacuumObject,
- * the vacuum's owner damages the BkChaos through OnChibiLost, and FLAG_VACUUMED is set. Other
- * commands are executed on the chibi's character info; one still not received after that is marked
- * received and reported. */
+/* For a VacuumCommand the model, when there is one, is pulled in by an EnemyVacuumObject, the
+ * vacuum's owner damages the BkChaos through OnChibiLost, and FLAG_VACUUMED is set. Other commands
+ * are executed on the chibi's character info; one still not received after that is marked received
+ * and reported. */
 void BkChibiChaos::OnCommand(CharCommand &command) {
     switch (command.m_type) {
-    case 0x14: {
+    case CharCommand::TYPE_VACUUM: {
         VacuumCommand &vacuum = static_cast<VacuumCommand &>(command);
         if (m_model.get() != 0) {
             fn_8028CFC4(&vacuum, m_model, &m_charInfo->m_position, &m_charInfo->m_rotation, true);

@@ -190,7 +190,7 @@ void Rocket::SetVelocity(const Vector3 *velocity) {
 
 void Rocket::OnCommand(CharCommand &command) {
     switch (command.m_type) {
-    case 11:
+    case CharCommand::TYPE_RIDE:
         if (!m_flags.Test(FLAG_BOARDED)) {
             m_flags.Set(FLAG_BOARDED);
 
@@ -200,7 +200,7 @@ void Rocket::OnCommand(CharCommand &command) {
         }
         break;
 
-    case 13:
+    case CharCommand::TYPE_USE:
         if (m_flags.Test(FLAG_BOARDED) && m_state == STATE_WAITING) {
             m_state = STATE_IGNITION;
             m_timer = 0.5f;
@@ -382,7 +382,7 @@ void RocketBase::UpdateModelMatrix() {
 
 void RocketBase::OnCommand(CharCommand &command) {
     switch (command.m_type) {
-    case 13:
+    case CharCommand::TYPE_USE:
         if (m_state == STATE_READY) {
             Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
 
@@ -392,7 +392,7 @@ void RocketBase::OnCommand(CharCommand &command) {
         }
         break;
 
-    case 14:
+    case CharCommand::TYPE_READY:
         if (m_state == STATE_LAUNCHED) {
             m_state = STATE_EMPTY;
         }

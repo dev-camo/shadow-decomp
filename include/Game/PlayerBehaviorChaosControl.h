@@ -55,7 +55,7 @@ class ChaosControl : public Behavior {
      * invincible, and its own camera never makes it transparent (SetIgnoreCameraTranparent). */
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     virtual void Finalize(Type::Id nextId);
-    /* Calls IgnoreCommandDuringChaosPower. StartActionCommand (0x106) sets FLAG_CANCEL. */
+    /* Calls IgnoreCommandDuringChaosPower. StartActionCommand sets FLAG_CANCEL. */
     virtual void OnCommand(CharCommand *command);
     /* Requests Fall when there is neither FLAG_SLOW_TIME nor a path for Chaos Control. Runs the
      * mode:

@@ -9,6 +9,7 @@
 #include "Game/Player.h"
 #include "Game/PlayerCalc.h"
 #include "Game/PlayerCharaColli.h"
+#include "Game/PlayerCommand.h"
 #include "Game/PlayerEffect.h"
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerHistory.h"
@@ -120,29 +121,29 @@ void Grind::Finalize(Type::Id) {
 
 void Grind::OnCommand(CharCommand *command) {
     switch (command->m_type) {
-    case 0x102:
+    case PlayerCommand::TYPE_START_ATTACK:
         m_flags.Set(FLAG_ATTACK);
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
-    case 0x104:
+    case PlayerCommand::TYPE_START_JUMP:
         m_flags.Set(FLAG_JUMP);
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
-    case 0x106:
+    case PlayerCommand::TYPE_START_ACTION:
         if (!m_player->m_status.Test(PlayerStatus::HoldObject)) {
             m_flags.Set(FLAG_ACTION);
         }
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
-    case 0x11E:
+    case PlayerCommand::TYPE_THROW:
         m_flags.Set(FLAG_THROW);
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
-    case 2:
-    case 0x121:
+    case CharCommand::TYPE_SET_POSITION:
+    case PlayerCommand::TYPE_LAUNCH:
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
-    case 3:
+    case CharCommand::TYPE_SET_ANGLE:
         if (m_rail.IsValid()) {
             SetAngleCommand *angleCmd = static_cast<SetAngleCommand *>(command);
             m_player->m_rotation = angleCmd->m_angles;
@@ -151,11 +152,11 @@ void Grind::OnCommand(CharCommand *command) {
         }
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
-    case 4:
+    case CharCommand::TYPE_CLR_VELOCITY:
         m_speed = 0.0f;
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
-    case 5: {
+    case CharCommand::TYPE_SET_VELOCITY: {
         SetVelocityCommand *velCmd = static_cast<SetVelocityCommand *>(command);
         m_speed = velCmd->m_velocity.Length();
         command->m_flags |= CharCommand::FLAG_RECEIVED;

@@ -59,9 +59,9 @@ class WallHang : public Behavior {
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     virtual void Finalize(Type::Id nextId);
     /* Both commands do nothing until m_lockTimer is over:
-     * - StartJumpCommand (0x104): sends the wall's character a WallJumpCommand and requests
-     *   WallJump in the direction of GetJumpDirection.
-     * - StartActionCommand (0x106): lets go. */
+     * - StartJumpCommand: sends the wall's character a WallJumpCommand and requests WallJump in the
+     *   direction of GetJumpDirection.
+     * - StartActionCommand: lets go. */
     virtual void OnCommand(CharCommand *command);
     /* In MODE_HANG the player plays STATE_WALL_HANG_RIGHT or STATE_WALL_HANG_LEFT, and input
      * forward starts the run. In MODE_RUN the wall counts as the ground (status bit WallRun), and

@@ -192,8 +192,8 @@ class BalloonGenerator : public Gadget {
      * a random sample of count + 6 angles spaced evenly around the circle, turned by 13 degrees
      * more in each round (name inferred). */
     void Generate(int count);
-    /* The character info's command handler: counts the commands with id 8 (DeadCommand), which
-     * the balloons send when they burst (name inferred). */
+    /* The character info's command handler: counts the DeadCommands, which the balloons send when
+     * they burst (name inferred). */
     void OnCommand(CharCommand &command);
 
     static const char *s_name;

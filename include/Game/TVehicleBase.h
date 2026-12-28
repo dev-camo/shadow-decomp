@@ -203,9 +203,10 @@ class TVehicleBase : public CharInfo {
      * later call replaces it, and Vehicle::VehicleTask's update reads it every frame, so it must
      * stay readable until then. */
     bool fn_801B67CC(const boost::weak_ptr<CharInfo> &character);
-    /* Marks commands as received for the types 0xB, 0xC, 0x101, 0x121, 0x122, 0x12B and 0x12C;
-     * then, unless it is marked, passes the command to ExecuteCommand of the character info at 0x80
-     * when it has not expired and marks it (0x801B6860). */
+    /* Marks a RideCommand, LeaveCommand, CancelBehaviorCommand, LaunchCommand, StreamCommand,
+     * StartExternalControlCommand or EndExternalControlCommand as received; then, unless it is
+     * marked, passes the command to ExecuteCommand of the character info at 0x80 when it has not
+     * expired and marks it (0x801B6860). */
     void fn_801B6860(CharCommand *command);
     /* Returns the vehicle kind stored in VehicleBaseImpl (name inferred). */
     Kind::Id GetKind();

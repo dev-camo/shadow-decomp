@@ -10,6 +10,7 @@
  * TNumEdit.h comes first, in the order their names appear in the unit's .rodata. Revisit when the
  * original inline functions behind that data are found. */
 #include "Game/TNumEdit.h"
+#include "Game/CharCommand.h"
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/CityBombBig.h"
 #include "Game/CharCommandUnit.h"
@@ -211,12 +212,12 @@ void CityBombBig::UpdateModelMatrix() {
 
 void CityBombBig::OnCommand(CharCommand &command) {
     switch (command.m_type) {
-    case 0x1A:
+    case CharCommand::TYPE_BIND:
         if (m_state != STATE_COUNTDOWN) {
             m_state = STATE_IDLE;
         }
         break;
-    case 0x1B:
+    case CharCommand::TYPE_RELEASE:
         if (m_state == STATE_IDLE) {
             m_state = STATE_ARMED;
         }

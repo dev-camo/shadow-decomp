@@ -34,8 +34,8 @@ class GroundAttack : public Behavior {
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     /* Also adds the motion's own movement (m_rootMove, for 60 frames a second) to the velocity. */
     virtual void Finalize(Type::Id nextId);
-    /* StartAttackCommand (0x102) asks for another blow, unless the player holds an object.
-     * EndAttackCommand (0x103) resets FLAG_SPIN_DASH. */
+    /* StartAttackCommand asks for another blow, unless the player holds an object. EndAttackCommand
+     * resets FLAG_SPIN_DASH. */
     virtual void OnCommand(CharCommand *command);
     /* Lets the input move and turn the player during the first two blows. When one of them is over,
      * the next one follows if it is wanted; if not, requests Ground. The third one is made in the

@@ -18,10 +18,10 @@ namespace SavePoint {
  * the owner has SetAdapter::FLAG_TYPE_SPECIFIC, creating the second model first when it does not
  * exist, and to state 1 when it has not. Only in state 1 does the first model's collision callback
  * act: the touch of a player saves the stage (SaveStage); the gadget then creates the second model
- * when it does not exist, sets that flag of the owner and goes to state 2. In state 2 a command
- * with id 0xD sent to its character info sets flag 0. At the end of every update a set flag 0 is
- * cleared and flag 1 set, so the update after that, in state 2, acts on flag 1: it clears flag 1
- * when CanSave is false; when CanSave is true, SavePointSelect::HasCheckpointFile is true and
+ * when it does not exist, sets that flag of the owner and goes to state 2. In state 2 a UseCommand
+ * sent to its character info sets flag 0. At the end of every update a set flag 0 is cleared and
+ * flag 1 set, so the update after that, in state 2, acts on flag 1: it clears flag 1 when CanSave
+ * is false; when CanSave is true, SavePointSelect::HasCheckpointFile is true and
  * SavePoints::CountSaved is not 0, it creates a SavePointSelectTask under the Gadget root (the
  * callbacks are assigned without checking the allocation), binds OnSelect and OnCancel to it, goes
  * to state 3, passes true to CurrentStage::SetStopped for g_gameState.currentStage, clears flag 1
@@ -70,8 +70,8 @@ class SavePoint : public Gadget {
      * action is StageAction::Goal, and enables the pause menu again; the argument is not used (name
      * inferred). */
     void OnCancel(SavePointSelect::Args &args);
-    /* The character info's command handler: a command with id 0xD sets flag 0 when the gadget is
-     * in state 2; nothing else happens (name inferred). */
+    /* The character info's command handler: a UseCommand sets flag 0 when the gadget is in state 2;
+     * nothing else happens (name inferred). */
     void OnCommand(CharCommand &command);
     /* Whether a save may start: false while g_gameState.isPaused is set, when
      * UnkManager_80117578::IsFinished is false for the singleton, or when the running stage action

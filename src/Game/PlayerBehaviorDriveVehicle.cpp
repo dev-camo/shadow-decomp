@@ -9,6 +9,7 @@
 #include "Game/Player.h"
 #include "Game/PlayerCalc.h"
 #include "Game/CharCommonCommand.h"
+#include "Game/PlayerCommand.h"
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"
 #include "Game/PlayerOption.h"
@@ -141,11 +142,11 @@ void DriveVehicle::OnCommand(CharCommand *command) {
         return;
     }
     switch (command->m_type) {
-    case 0x111:
-    case 0x112:
+    case PlayerCommand::TYPE_TOUCH_LINE:
+    case PlayerCommand::TYPE_TOUCH_HANG:
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
-    case 1:
+    case CharCommand::TYPE_ACCELERATE_INPUT:
         if (m_flags.Test(FLAG_DRIVING)) {
             AccelerateInputCommand *accelerateCommand =
                 static_cast<AccelerateInputCommand *>(command);
@@ -153,7 +154,7 @@ void DriveVehicle::OnCommand(CharCommand *command) {
             command->m_flags |= CharCommand::FLAG_RECEIVED;
         }
         break;
-    case 0x15:
+    case CharCommand::TYPE_CONTROL_VEHICLE:
         if (m_flags.Test(FLAG_DRIVING)) {
             ControlVehicleCommand *controlCommand = static_cast<ControlVehicleCommand *>(command);
             vehicle->ReceiveCommand(new ControlVehicleCommand(controlCommand->m_control, 4));

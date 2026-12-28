@@ -88,11 +88,11 @@ class Balloon : public Gadget {
      * attacker, when there is one, is given the "item" (GiveItem), m_state becomes STATE_DONE and
      * the result is ATTACK_RESULT_DESTROYED. Every other attack is blocked. */
     void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* The character info's command handler. Only command 0x14 (a VacuumCommand) is handled: when
-     * there is a model, it calls the model's DisableAllCollisionSettings, creates a VacuumBalloon
-     * with the command, a copy of the model pointer and the "item" parameter at the character
-     * info's position and rotation (fn_800E63E8) and resets m_model; then, with or without a model,
-     * m_state becomes STATE_DONE. */
+    /* The character info's command handler. Only a VacuumCommand is handled: when there is a model,
+     * it calls the model's DisableAllCollisionSettings, creates a VacuumBalloon with the command, a
+     * copy of the model pointer and the "item" parameter at the character info's position and
+     * rotation (fn_800E63E8) and resets m_model; then, with or without a model, m_state becomes
+     * STATE_DONE. */
     void OnCommand(CharCommand &command);
 
     static const char *s_name;

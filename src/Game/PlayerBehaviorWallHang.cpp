@@ -7,6 +7,7 @@
 #include "Game/Player.h"
 #include "Game/PlayerCharaColli.h"
 #include "Game/CharCommonCommand.h"
+#include "Game/PlayerCommand.h"
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"
 #include "Game/SharedConstants.h"
@@ -84,7 +85,7 @@ void WallHang::Finalize(Type::Id) {
 
 void WallHang::OnCommand(CharCommand *command) {
     switch (command->m_type) {
-    case 0x104:
+    case PlayerCommand::TYPE_START_JUMP:
         if (m_lockTimer <= 0.0f) {
             Vector3 jumpDir(GetJumpDirection());
             CharaColliMoveRecord *record = m_player->GetMoveRecord();
@@ -99,7 +100,7 @@ void WallHang::OnCommand(CharCommand *command) {
         }
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
-    case 0x106:
+    case PlayerCommand::TYPE_START_ACTION:
         if (m_lockTimer <= 0.0f) {
             LetGo();
         }

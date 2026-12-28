@@ -65,7 +65,7 @@ CHECK_SIZEOF(SwitchRecord, 0xC);
 
 /* BASwitch::BASwitch (class name from RTTI; the gadget's descriptor is "BA Switch"): a switch that
  * shows three models of BASWITCH.BIN: the base (entry 0), the entry "blue" and the entry "red". An
- * accepted attack (see OnDamage) or command id 0x14 while FLAG_RECOVERING is clear (see OnCommand)
+ * accepted attack (see OnDamage) or a VacuumCommand while FLAG_RECOVERING is clear (see OnCommand)
  * turns the switch of its com id over (SwitchManager), plays a motion of the base and shows the
  * blue part while the switch is off and the red part while it is on. It also marks the switch in
  * the table of switch records when the id has a record or a free record is left, and, when the
@@ -123,7 +123,7 @@ class BASwitch : public Gadget {
      * shown part, Hide for the hidden one); each call is made only when its model or particle
      * control exists, and other values do nothing (name inferred). */
     void ShowState(int state);
-    /* The character info's command handler: command id 0x14 turns the switch over (Toggle) and
+    /* The character info's command handler: a VacuumCommand turns the switch over (Toggle) and
      * starts the recovery time and sets FLAG_RECOVERING, unless FLAG_RECOVERING is already set;
      * unlike OnDamage it tests neither the recovery time nor the state. Every command is marked as
      * received (name inferred). */

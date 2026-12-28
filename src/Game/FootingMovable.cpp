@@ -527,7 +527,7 @@ void FootingMovable::OnDamage(AttackCallbackParam &param) {
 
 void FootingMovable::OnCommand(CharCommand &command) {
     switch (command.m_type) {
-    case 0x17: {
+    case CharCommand::TYPE_SET_TRANSPARENT: {
         SetTransparentCommand &transparent = static_cast<SetTransparentCommand &>(command);
 
         if (transparent.m_enable) {

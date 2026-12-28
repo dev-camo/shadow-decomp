@@ -184,13 +184,13 @@ void BreakWall::UpdateModelMatrix() {
 
 void BreakWall::OnCommand(CharCommand &command) {
     switch (command.m_type) {
-    case 11:
+    case CharCommand::TYPE_RIDE:
         if (m_state == 1) {
             ShowCrackedModel();
             m_state = 2;
         }
         break;
-    case 10:
+    case CharCommand::TYPE_WALL_JUMP:
         if (m_state == 2) {
             m_breaker = static_cast<WallJumpCommand &>(command).m_jumper;
             m_state = 3;

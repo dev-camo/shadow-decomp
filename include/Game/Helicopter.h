@@ -51,7 +51,7 @@ CHECK_SIZEOF(HelicopterParams, 0x18);
  *   character a TouchHangCommand with the nearest point of the bar (OnCollision). A RideCommand
  *   received after that makes the command's own weak rider the rider, without checking that it is
  *   the character the bar hit; while FLAG_RIDDEN is set, every update sends the rider a
- *   TouchHangCommand again. Command 12, or a rider that no longer exists, ends the ride
+ *   TouchHangCommand again. A LeaveCommand, or a rider that no longer exists, ends the ride
  *   (ReleaseRider). ReadOwner clears FLAG_RIDDEN without calling ReleaseRider, which stops these
  *   sends but keeps the rider and leaves the callbacks of the bars' collisions disabled.
  * - Attacks lower its health from 10 (OnDamage); once destroyed, the next update shows the break
@@ -172,10 +172,9 @@ class Helicopter : public Gadget {
      * placement) nearest the gadget's position, keeps it in the model's space (m_hangOffset), sends
      * that character a TouchHangCommand, sets FLAG_TOUCHED and stops. */
     void OnCollision(ColliDetectArgs &args, bool barA);
-    /* The character info's command handler. Command 11 (a RideCommand), only while FLAG_TOUCHED is
-     * set: clears it, makes the command's rider the rider, disables the callbacks of both bars'
-     * collisions and sets FLAG_RIDDEN. Command 12: ReleaseRider. Marks every command as
-     * received. */
+    /* The character info's command handler. A RideCommand, only while FLAG_TOUCHED is set: clears
+     * it, makes the command's rider the rider, disables the callbacks of both bars' collisions and
+     * sets FLAG_RIDDEN. A LeaveCommand: ReleaseRider. Marks every command as received. */
     void OnCommand(CharCommand &command);
     /* Clears FLAG_RIDDEN and FLAG_TOUCHED, enables the callbacks of both bars' collisions again,
      * but only after 1 second (DisableCollisionCallbacks with a time), and resets the rider. */

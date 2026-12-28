@@ -25,14 +25,20 @@
  * the parameters: the code does not show it. */
 namespace GadgetCommand {
 
-/* GadgetCommand::GadgetCommand (class name from RTTI, with CharCommand as its only base). id is an
- * int here: the constructor narrows it for CharCommand's (a clrlwi). The destructor and GetName are
- * in Game/GadgetCommand.cpp, with the vtable. */
+/* GadgetCommand::GadgetCommand (class name from RTTI, with CharCommand as its only base). The
+ * destructor and GetName are in Game/GadgetCommand.cpp, with the vtable. */
 class GadgetCommand : public CharCommand {
   public:
-    GadgetCommand(int id, int priority) : CharCommand(id, priority) {} /* 0x8025E758 */
-    virtual ~GadgetCommand();                                          /* 0x8015D6AC */
-    virtual const char *GetName() const;                               /* 0x8015D708 */
+    /* The types of these commands, with the names of the table that GetName searches. An
+     * enumeration in the original too: the number in a row of that table is a word in the GameCube
+     * releases (0x8015D720) and a half-word in the PS2 release (SLUS-21261, 0x3FEBE8), as the
+     * enumerations of the two compilers are, and the constructor narrows its argument for
+     * CharCommand's (0x8025E760). */
+    enum Type { TYPE_MOVE_START = 0x301, TYPE_MOVE_END, TYPE_ATTACK_START, TYPE_ATTACK_END };
+
+    GadgetCommand(Type type, int priority) : CharCommand(type, priority) {} /* 0x8025E758 */
+    virtual ~GadgetCommand();                                               /* 0x8015D6AC */
+    virtual const char *GetName() const;                                    /* 0x8015D708 */
 };
 CHECK_SIZEOF(GadgetCommand, 0x14);
 
@@ -41,7 +47,7 @@ CHECK_SIZEOF(GadgetCommand, 0x14);
 class MoveStartCommand : public GadgetCommand {
   public:
     MoveStartCommand(float time, int priority)
-        : GadgetCommand(0x301, priority), m_time(time) {} /* 0x8025E798 */
+        : GadgetCommand(TYPE_MOVE_START, priority), m_time(time) {} /* 0x8025E798 */
 
     /* 0x14 */ float m_time;
 };
@@ -52,7 +58,7 @@ CHECK_SIZEOF(MoveStartCommand, 0x18);
 class MoveEndCommand : public GadgetCommand {
   public:
     MoveEndCommand(float waitTime, int priority)
-        : GadgetCommand(0x302, priority), m_waitTime(waitTime) {} /* 0x8025E704 */
+        : GadgetCommand(TYPE_MOVE_END, priority), m_waitTime(waitTime) {} /* 0x8025E704 */
 
     /* 0x14 */ float m_waitTime;
 };
@@ -70,7 +76,8 @@ class AttackStartCommand : public GadgetCommand {
 
     /* 0x8027399C */
     AttackStartCommand(int kind, float time, float interval, int priority)
-        : GadgetCommand(0x303, priority), m_kind(kind), m_time(time), m_interval(interval) {}
+        : GadgetCommand(TYPE_ATTACK_START, priority), m_kind(kind), m_time(time),
+          m_interval(interval) {}
 
     /* 0x14 */ int m_kind; /* Kind */
     /* 0x18 */ float m_time;
@@ -83,7 +90,7 @@ CHECK_SIZEOF(AttackStartCommand, 0x20);
 class AttackEndCommand : public GadgetCommand {
   public:
     AttackEndCommand(float value, int priority)
-        : GadgetCommand(0x304, priority), field_0x14(value) {} /* 0x80273948 */
+        : GadgetCommand(TYPE_ATTACK_END, priority), field_0x14(value) {} /* 0x80273948 */
 
     /* 0x14 */ float field_0x14;
 };

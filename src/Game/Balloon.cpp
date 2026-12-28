@@ -343,7 +343,7 @@ namespace Balloon {
 
 void Balloon::OnCommand(CharCommand &command) {
     switch (command.m_type) {
-    case 0x14: {
+    case CharCommand::TYPE_VACUUM: {
         VacuumCommand &vacuum = static_cast<VacuumCommand &>(command);
         if (m_model.get() != 0) {
             m_model->DisableAllCollisionSettings();

@@ -10,6 +10,7 @@
 #include "Game/CharCommandUnit.h"
 #include "Game/CharCommonCommand.h"
 #include "Game/PlayerBehavior.h"
+#include "Game/PlayerCommand.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
@@ -33,21 +34,21 @@ void FlyTypeExecuter::Update(float) {
 
 /* Handles a command that was sent to the NPC, in these steps. The command is done once a step has
  * marked it as received:
- * - Each command but AccelerateInputCommand (1) and AccelerateCommand (6) is passed on to
- *   PlayerBase::AddHistoryCommand. A GetItemCommand (0x11B) goes to the player that the NPC follows
+ * - Each command but AccelerateInputCommand and AccelerateCommand is passed on to
+ *   PlayerBase::AddHistoryCommand. A GetItemCommand goes to the player that the NPC follows
  *   (GetFollowTarget), when there is one, and is marked.
  * - The current behaviour's OnCommand.
  * - Player::Executer's OnCommand.
- * - DamageCommand (7) asks for Damage, which changes nothing: FlyTypeBehaviorFactory does not make
- *   that behaviour. CancelBehaviorCommand (0x101) and DeadCommand (8) do nothing. All three are
- *   marked.
+ * - DamageCommand asks for Damage, which changes nothing: FlyTypeBehaviorFactory does not make that
+ *   behaviour. CancelBehaviorCommand and DeadCommand do nothing. All three are marked.
  * - The command's own Execute, with the NPC. */
 void FlyTypeExecuter::OnCommand(CharCommand &command) {
-    if (command.m_type != 1 && command.m_type != 6) {
+    if (command.m_type != CharCommand::TYPE_ACCELERATE_INPUT &&
+        command.m_type != CharCommand::TYPE_ACCELERATE) {
         m_player->AddHistoryCommand();
     }
     switch (command.m_type) {
-    case 0x11B:
+    case PlayerCommand::TYPE_GET_ITEM:
         if (!m_npc->GetFollowTarget().expired()) {
             command.Execute(m_npc->GetFollowTarget());
             command.m_flags |= CharCommand::FLAG_RECEIVED;
@@ -72,16 +73,16 @@ void FlyTypeExecuter::OnCommand(CharCommand &command) {
     }
 
     switch (command.m_type) {
-    case 0x101:
+    case PlayerCommand::TYPE_CANCEL_BEHAVIOR:
         command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
-    case 7: {
+    case CharCommand::TYPE_DAMAGE: {
         DamageCommand &damage = dynamic_cast<DamageCommand &>(command);
         ChangeBehavior(Behavior::InitializeArgsDamage(damage.m_direction));
         command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     }
-    case 8:
+    case CharCommand::TYPE_DEAD:
         command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     }

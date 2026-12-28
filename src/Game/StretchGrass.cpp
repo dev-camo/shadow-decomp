@@ -393,7 +393,7 @@ void SetStretchGrass::OnDraw(RednerDrawArgs &args) {
 
 void SetStretchGrass::OnCommand(CharCommand &command) {
     switch (command.m_type) {
-    case 0xC:
+    case CharCommand::TYPE_LEAVE:
         m_state.field_0x28 = 1;
         break;
     }

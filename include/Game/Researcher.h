@@ -18,7 +18,7 @@ class ResearcherCharInfo : public GadgetCharInfo {
   public:
     ResearcherCharInfo(Id id) : GadgetCharInfo(id) {}
 
-    /* True: the gadget takes a RecoverCommand (id 16, see OnCommand). */
+    /* True: the gadget takes a RecoverCommand (see OnCommand). */
     virtual bool CanRecover() {
         return true;
     }
@@ -34,7 +34,7 @@ CHECK_SIZEOF(ResearcherParams, 0x4);
 
 /* Researcher (class name from RTTI; the gadget's descriptor is "Researcher"): the RESEARCHER.BIN
  * model, set up for the type, with a mission target (GiMissionTarget::Create) above it. When its
- * character info receives command id 16 while the gadget waits, it adds one to the count of the
+ * character info receives a RecoverCommand while the gadget waits, it adds one to the count of the
  * hero mission (of the normal one when g_gameState.sequence.isHardMode is set) if there is one,
  * releases the mission target, requests motion 2 of the type from the model and plays sound 0x7634;
  * the gadget then waits half a unit of dt, fades the model out over two units and finishes half a

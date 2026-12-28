@@ -17,11 +17,11 @@
 namespace SuctionPillar {
 
 /* SuctionPillar::SuctionPillar (class name from RTTI; the gadget's descriptor is "SUCTION PILLAR"):
- * a pillar that, once its character info receives a command with id 0x14, turns the switch of its
- * com id on (if it has one), creates an object of kind 8 at its position (fn_80169B1C) and rises
- * along its local z axis to a fixed height, playing a sound while it moves and another when it
- * stops (behaviour inferred). Method names marked "(name inferred)" are not original; all member
- * names are inferred. */
+ * a pillar that, once its character info receives a VacuumCommand, turns the switch of its com id
+ * on (if it has one), creates an object of kind 8 at its position (fn_80169B1C) and rises along its
+ * local z axis to a fixed height, playing a sound while it moves and another when it stops
+ * (behaviour inferred). Method names marked "(name inferred)" are not original; all member names
+ * are inferred. */
 class SuctionPillar : public Gadget {
   public:
     /* m_state values (names inferred from UpdateBody and ReadOwner). */
@@ -36,7 +36,7 @@ class SuctionPillar : public Gadget {
 
     /* Bit indices in m_flags (name inferred from OnCommand and UpdateBody). */
     enum Flag {
-        /* Set on the first command 0x14; starts and sustains the rise in STATE_ACTIVE. */
+        /* Set on the first VacuumCommand; starts and sustains the rise in STATE_ACTIVE. */
         FLAG_TRIGGERED = 0
     };
 
@@ -58,7 +58,7 @@ class SuctionPillar : public Gadget {
     /* Places the model at the character info's position and rotation, and the two targets at fixed
      * offsets in the model's frame (name inferred). */
     void UpdateModelMatrix();
-    /* The character info's command handler (name inferred): the first command with id 0x14 sets
+    /* The character info's command handler (name inferred): the first VacuumCommand sets
      * FLAG_TRIGGERED, which starts the rise. */
     void OnCommand(CharCommand &command);
 

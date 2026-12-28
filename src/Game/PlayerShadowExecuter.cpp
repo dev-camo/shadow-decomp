@@ -11,6 +11,7 @@
 #include "Game/CharCommonCommand.h"
 #include "Game/Player.h"
 #include "Game/PlayerBehavior.h"
+#include "Game/PlayerCommand.h"
 #include "Game/PlayerEffect.h"
 #include "Game/PlayerWeaponBase.h"
 #include "Game/StageStatus.h"
@@ -40,26 +41,26 @@ void ShadowExecuter::Update(float) {
 
 /* Handles a command that was sent to the player, in these steps. The command is done once a step
  * has marked it as received:
- * - Each command but AccelerateInputCommand (1) and SetTransparentCommand (0x17) is passed on to
- *   PlayerBase::AddHistoryCommand. A StartActionCommand (0x106) ends the slow time while the status
- *   bit Slow is set (Effect::StopSlow) and is marked.
+ * - Each command but AccelerateInputCommand and SetTransparentCommand is passed on to
+ *   PlayerBase::AddHistoryCommand. A StartActionCommand ends the slow time while the status bit
+ *   Slow is set (Effect::StopSlow) and is marked.
  * - The current behaviour's OnCommand.
  * - Player::Executer's OnCommand.
- * - DamageCommand (7) changes to Dead when PlayerBase::IsDamageFatal is true, otherwise to Damage,
+ * - DamageCommand changes to Dead when PlayerBase::IsDamageFatal is true, otherwise to Damage,
  *   unless the status bit Invincible or InvincibleForTime is set or the behaviour is Damage
- *   already. DeadCommand (8) changes to Dead, JumpDashCommand (0x108) to JumpDash.
- *   StartUseWeaponCommand, CancelUseWeaponCommand and EndUseWeaponCommand (0x115 to 0x117) call
- *   StartUse, CancelUse and EndUse of the player's weapon while the status bit HasWeapon is set.
- *   All of these are marked.
+ *   already. DeadCommand changes to Dead, JumpDashCommand to JumpDash. StartUseWeaponCommand,
+ *   CancelUseWeaponCommand and EndUseWeaponCommand call StartUse, CancelUse and EndUse of the
+ *   player's weapon while the status bit HasWeapon is set. All of these are marked.
  * - The command's own Execute, with the player.
  *
  * The player must have a behaviour when a DamageCommand comes (unchecked). */
 void ShadowExecuter::OnCommand(CharCommand &command) {
-    if (command.m_type != 1 && command.m_type != 0x17) {
+    if (command.m_type != CharCommand::TYPE_ACCELERATE_INPUT &&
+        command.m_type != CharCommand::TYPE_SET_TRANSPARENT) {
         m_player->AddHistoryCommand();
     }
     switch (command.m_type) {
-    case 0x106:
+    case PlayerCommand::TYPE_START_ACTION:
         if (m_player->m_status.Test(PlayerStatus::Slow)) {
             m_player->m_effect->StopSlow();
             command.m_flags |= CharCommand::FLAG_RECEIVED;
@@ -84,7 +85,7 @@ void ShadowExecuter::OnCommand(CharCommand &command) {
     }
 
     switch (command.m_type) {
-    case 7:
+    case CharCommand::TYPE_DAMAGE:
         if (!m_player->m_status.Test(PlayerStatus::Invincible) &&
             !m_player->m_status.Test(PlayerStatus::InvincibleForTime) &&
             m_behavior->m_id != Behavior::Type::Damage) {
@@ -97,27 +98,27 @@ void ShadowExecuter::OnCommand(CharCommand &command) {
         }
         command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
-    case 8:
+    case CharCommand::TYPE_DEAD:
         ChangeBehavior(Behavior::InitializeArgs(Behavior::Type::Dead));
         command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
-    case 0x108:
+    case PlayerCommand::TYPE_JUMP_DASH:
         ChangeBehavior(Behavior::InitializeArgs(Behavior::Type::JumpDash));
         command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
-    case 0x115:
+    case PlayerCommand::TYPE_START_USE_WEAPON:
         if (m_player->m_status.Test(PlayerStatus::HasWeapon)) {
             m_player->m_weapon->StartUse();
         }
         command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
-    case 0x116:
+    case PlayerCommand::TYPE_CANCEL_USE_WEAPON:
         if (m_player->m_status.Test(PlayerStatus::HasWeapon)) {
             m_player->m_weapon->CancelUse();
         }
         command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
-    case 0x117:
+    case PlayerCommand::TYPE_END_USE_WEAPON:
         if (m_player->m_status.Test(PlayerStatus::HasWeapon)) {
             m_player->m_weapon->EndUse();
         }

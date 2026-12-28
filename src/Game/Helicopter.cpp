@@ -444,7 +444,7 @@ void Helicopter::OnCollision(ColliDetectArgs &args, bool barA) {
 
 void Helicopter::OnCommand(CharCommand &command) {
     switch (command.m_type) {
-    case 11:
+    case CharCommand::TYPE_RIDE:
         if (m_flags.Test(FLAG_TOUCHED)) {
             m_flags.Reset(FLAG_TOUCHED);
             m_rider = static_cast<RideCommand &>(command).m_rider;
@@ -453,7 +453,7 @@ void Helicopter::OnCommand(CharCommand &command) {
             m_flags.Set(FLAG_RIDDEN);
         }
         break;
-    case 12:
+    case CharCommand::TYPE_LEAVE:
         ReleaseRider();
         break;
     }

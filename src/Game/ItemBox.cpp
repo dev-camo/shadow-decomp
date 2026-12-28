@@ -309,19 +309,19 @@ namespace SetItem {
 
 void ItemBox::OnCommand(CharCommand &command) {
     switch (command.m_type) {
-    case 0x1A:
+    case CharCommand::TYPE_BIND:
         m_flags.Reset(0);
         if (m_target->TestFlags(1)) {
             m_target->ClearFlags(1);
         }
         break;
-    case 0x1B:
+    case CharCommand::TYPE_RELEASE:
         m_flags.Set(0);
         if (!m_target->TestFlags(1)) {
             m_target->SetFlags(1);
         }
         break;
-    case 0x14:
+    case CharCommand::TYPE_VACUUM:
         if (!IsTaken()) {
             VacuumCommand &vacuum = static_cast<VacuumCommand &>(command);
             int item = m_type;

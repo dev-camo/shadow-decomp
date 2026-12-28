@@ -111,15 +111,14 @@ class SetEggBalloon : public PathObject {
      * is below 100, 200 or 300, and nothing from 300 up; passes 666 to m_particleCtrl's
      * PlayRefExternal when that pointer is not null. */
     virtual void UnkSlot8();
-    /* Command 0x303 (GadgetCommand::AttackStartCommand) selects the firing of the command's kind
-     * (KIND_RIGHT_GUN: FLAG_FIRE_RIGHT_GUN with FLAG_AIM_RIGHT_GUN, KIND_LEFT_GUN:
-     * FLAG_FIRE_LEFT_GUN with FLAG_AIM_LEFT_GUN, KIND_BOMB: FLAG_BOMB_ATTACK, KIND_FAN:
-     * FLAG_FAN_ATTACK, which sets a firing time but fires nothing): it clears the other kinds'
-     * flags, adds the command's time to m_fireTime when the kind's firing flag is already set,
-     * otherwise stores the time and sets the kind's flags, and, except for KIND_FAN, stores the
-     * command's interval in m_shotInterval. Command 0x304 (GadgetCommand::AttackEndCommand, whose
-     * members are not read) clears the four firing flags and both aiming flags and zeroes
-     * m_fireTime. Other commands and kinds are ignored. */
+    /* A GadgetCommand::AttackStartCommand selects the firing of the command's kind (KIND_RIGHT_GUN:
+     * FLAG_FIRE_RIGHT_GUN with FLAG_AIM_RIGHT_GUN, KIND_LEFT_GUN: FLAG_FIRE_LEFT_GUN with
+     * FLAG_AIM_LEFT_GUN, KIND_BOMB: FLAG_BOMB_ATTACK, KIND_FAN: FLAG_FAN_ATTACK, which sets a
+     * firing time but fires nothing): it clears the other kinds' flags, adds the command's time to
+     * m_fireTime when the kind's firing flag is already set, otherwise stores the time and sets the
+     * kind's flags, and, except for KIND_FAN, stores the command's interval in m_shotInterval. A
+     * GadgetCommand::AttackEndCommand, whose members are not read, clears the four firing flags and
+     * both aiming flags and zeroes m_fireTime. Other commands and kinds are ignored. */
     virtual void OnCommand(CharCommand &command);
 
     /* The damage callback (name inferred). While m_hitTimer is not above 0, a Chaos Blast, a

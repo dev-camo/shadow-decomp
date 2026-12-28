@@ -114,10 +114,29 @@ CHECK_SIZEOF(EnemyTurnControl, 0xC);
 /* Original RTTI name. Replaces all seven EnemyCtrlFunc slots, then adds the virtual destructor
  * (0x24) and fifteen slots. Method placeholders name the implementations in its original vtable.
  * The constructor binds slot 0x28 as the command handler of the enemy's character info (a
- * boost::function1<void, CharCommand &>); commands 0x201 to 0x20C call slots 0x34 to 0x60, each of
- * which makes a state current (slot 0x38 through slot 0x3C) except the empty slot 0x5C. */
+ * boost::function1<void, CharCommand &>); the commands of CommandType call slots 0x34 to 0x60, each
+ * of which makes a state current (slot 0x38 through slot 0x3C) except the empty slot 0x5C. */
 class EnemyBaseAI : public virtual EnemyReferer, public EnemyCtrlFunc {
   public:
+    /* The types of the enemies' own commands. No release has a class for one of them, and nothing
+     * sends them. The names are inferred from the states that slots 0x34 to 0x60, in the same
+     * order, make current here and in the enemies' own classes. Slots 0x40 and 0x4C make Wait
+     * current, slot 0x5C does nothing, and no enemy has its own version of these three. */
+    enum CommandType {
+        COMMAND_IDLE = 0x201,
+        COMMAND_START,
+        COMMAND_WAIT,
+        COMMAND_UNKNOWN_204,
+        COMMAND_CAUTION,
+        COMMAND_ATTACK,
+        COMMAND_UNKNOWN_207,
+        COMMAND_GUARD,
+        COMMAND_DAMAGED,
+        COMMAND_DEAD,
+        COMMAND_UNKNOWN_20B,
+        COMMAND_RECOVER
+    };
+
     // TEnemySetBase calls SetupCtrl before the first update. SetupCtrl and ResetCtrl both call
     // slot 0x38 to choose the starting state.
     virtual void SetupCtrl();

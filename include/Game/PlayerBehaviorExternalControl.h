@@ -57,7 +57,7 @@ class ExternalControl : public Behavior {
     /* With CONTROL_HAS_CONTROLLER sends the controller a LeaveCommand, unless it does not exist any
      * more. */
     virtual void Finalize(Type::Id nextId);
-    /* EndExternalControlCommand (0x12C) sets FLAG_END. */
+    /* EndExternalControlCommand sets FLAG_END. */
     virtual void OnCommand(CharCommand *command);
     /* Moves and turns the player as m_controlFlags says. Requests Fall when FLAG_END is set or the
      * controller does not exist any more. */

@@ -10,9 +10,11 @@
 #include "Game/CharCommand.h"
 #include "Game/CharCommandUnit.h"
 #include "Game/CharCommonCommand.h"
+#include "Game/DiablonCommand.h"
 #include "Game/Npc.h"
 #include "Game/Player.h"
 #include "Game/PlayerBehavior.h"
+#include "Game/PlayerCommand.h"
 #include "Game/PlayerControl.h"
 #include "Game/PlayerController.h"
 #include "Game/PlayerExecuter.h"
@@ -68,22 +70,22 @@ void BossSonicExecuter::Update(float) {
 
 /* Handles a command that was sent to the boss, in these steps. The command is done once a step has
  * marked it as received:
- * - Each command but AccelerateInputCommand (1) is passed on to PlayerBase::AddHistoryCommand. Then
- *   the current behaviour's OnCommand.
+ * - Each command but AccelerateInputCommand is passed on to PlayerBase::AddHistoryCommand. Then the
+ *   current behaviour's OnCommand.
  * - Player::Executer's OnCommand.
- * - DamageCommand (7) changes to Damage, unless the status bit Invincible or InvincibleForTime is
- *   set or the behaviour is Damage already. JumpDashCommand (0x108) changes to JumpDash.
- *   AnnounceAttackCommand (0x16) sets FLAG_COUNTER_ATTACK of the work for a homing attack, and
- *   FLAG_DODGE for a gun. CancelBehaviorCommand (0x101) does nothing. These four are marked.
- *   DeadCommand (8), which changes to the control Restart, and Boss::Diablon::ToUnderCommand
- *   (0x501), which sets FLAG_TO_UNDER of the work, are not.
+ * - DamageCommand changes to Damage, unless the status bit Invincible or InvincibleForTime is set
+ *   or the behaviour is Damage already. JumpDashCommand changes to JumpDash. AnnounceAttackCommand
+ *   sets FLAG_COUNTER_ATTACK of the work for a homing attack, and FLAG_DODGE for a gun.
+ *   CancelBehaviorCommand does nothing. These four are marked. DeadCommand, which changes to the
+ *   control Restart, and Boss::Diablon::ToUnderCommand, which sets FLAG_TO_UNDER of the work, are
+ *   not.
  * - The command's own Execute, with the boss.
  *
  * The boss must have a behaviour when a DamageCommand comes (unchecked). The original tests the id
  * of that command a second time, and has the vector (0, 1, 0) for any other command, which cannot
  * come there (USA (GUPE8P) 0x80339110-0x8033915C). */
 void BossSonicExecuter::OnCommand(CharCommand &command) {
-    if (command.m_type != 1) {
+    if (command.m_type != CharCommand::TYPE_ACCELERATE_INPUT) {
         m_player->AddHistoryCommand();
     }
     if (m_behavior.get() != 0) {
@@ -99,17 +101,17 @@ void BossSonicExecuter::OnCommand(CharCommand &command) {
     }
 
     switch (command.m_type) {
-    case 0x501:
+    case Boss::Diablon::ToUnderCommand::TYPE_TO_UNDER:
         m_work->SetFlag(BossSonicWork::FLAG_TO_UNDER);
         break;
-    case 0x101:
+    case PlayerCommand::TYPE_CANCEL_BEHAVIOR:
         command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
-    case 7:
+    case CharCommand::TYPE_DAMAGE:
         if (!m_player->m_status.Test(PlayerStatus::Invincible) &&
             !m_player->m_status.Test(PlayerStatus::InvincibleForTime) &&
             m_behavior->m_id != Behavior::Type::Damage) {
-            if (command.m_type == 7) {
+            if (command.m_type == CharCommand::TYPE_DAMAGE) {
                 DamageCommand &damage = static_cast<DamageCommand &>(command);
                 ChangeBehavior(Behavior::InitializeArgsDamage(damage.m_direction));
             } else {
@@ -118,14 +120,14 @@ void BossSonicExecuter::OnCommand(CharCommand &command) {
         }
         command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
-    case 8:
+    case CharCommand::TYPE_DEAD:
         m_player->m_controller->ChangeControl(Control::InitializeArgs(Control::Type::Restart));
         break;
-    case 0x108:
+    case PlayerCommand::TYPE_JUMP_DASH:
         ChangeBehavior(Behavior::InitializeArgs(Behavior::Type::JumpDash));
         command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
-    case 0x16: {
+    case CharCommand::TYPE_ANNOUNCE_ATTACK: {
         AnnounceAttackCommand &announce = static_cast<AnnounceAttackCommand &>(command);
         switch (announce.m_kind) {
         case AnnounceAttackCommand::KIND_HOMING_ATTACK:

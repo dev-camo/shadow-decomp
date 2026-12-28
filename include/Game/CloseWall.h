@@ -28,7 +28,7 @@ class SetCloseWall : public Gadget {
     /* m_state values (names inferred from UpdateBody, ReadOwner and OnCommand). */
     enum State {
         STATE_START,   /* after construction or a reset */
-        STATE_WAIT,    /* waiting for command id 11 */
+        STATE_WAIT,    /* waiting for a RideCommand */
         STATE_CLOSING, /* moving the two walls towards m_position */
         STATE_CLOSED   /* stopped at s_closedOffset */
     };
@@ -52,8 +52,8 @@ class SetCloseWall : public Gadget {
     /* Places each model at its character info's position, turned by its y rotation (name
      * inferred). */
     void UpdateModelMatrices();
-    /* The command handler of both character infos: command id 11 starts the closing once the
-     * gadget is waiting (name inferred; the meaning of the id is unknown). */
+    /* The command handler of both character infos: a RideCommand starts the closing once the gadget
+     * is waiting (name inferred). */
     void OnCommand(CharCommand &command);
 
     static const char *s_name;

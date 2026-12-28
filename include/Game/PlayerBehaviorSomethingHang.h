@@ -47,9 +47,9 @@ class SomethingHang : public Behavior {
     /* Also sends the object a LeaveCommand, and before it a CancelCommand when the player is hurt
      * (Damage) or dies (Dead). */
     virtual void Finalize(Type::Id nextId);
-    /* - AccelerateInputCommand (1): passes the input on to the object.
-     * - StartActionCommand (0x106): requests Fall, unless HANG_NO_LET_GO is set.
-     * - TouchHangCommand (0x112): takes over its object, place and flags. */
+    /* - AccelerateInputCommand: passes the input on to the object.
+     * - StartActionCommand: requests Fall, unless HANG_NO_LET_GO is set.
+     * - TouchHangCommand: takes over its object, place and flags. */
     virtual void OnCommand(CharCommand *command);
     /* Requests Fall when the object no longer exists. Otherwise the player moves along with it, and
      * the object receives a UseCommand once the player is at its place. */

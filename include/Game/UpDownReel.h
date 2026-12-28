@@ -35,20 +35,20 @@ CHECK_SIZEOF(UpDownReelParams, 0x10);
  * - While neither RIDE_RIDDEN nor RIDE_TOUCHED is set, a player that touches the probe at the
  *   handle (the last one of several) is sent a Player::TouchHangCommand, RIDE_TOUCHED is set,
  *   RIDE_RELEASED is cleared and the rider is forgotten.
- * - A RideCommand (id 11) in STATE_WAITING records its rider and sets RIDE_RIDDEN; when "length"
- *   minus "pos" is above 0 it starts STATE_SHORTENING, below 0 STATE_LENGTHENING, each with sound
- *   0x1000; otherwise the state stays. The two states move the rope length by 0.18 per update until
- *   it reaches "pos", then set it to "pos", switch to STATE_ARRIVED and stop the sound.
+ * - A RideCommand in STATE_WAITING records its rider and sets RIDE_RIDDEN; when "length" minus
+ *   "pos" is above 0 it starts STATE_SHORTENING, below 0 STATE_LENGTHENING, each with sound 0x1000;
+ *   otherwise the state stays. The two states move the rope length by 0.18 per update until it
+ *   reaches "pos", then set it to "pos", switch to STATE_ARRIVED and stop the sound.
  * - While RIDE_RIDDEN is set and RIDE_RELEASED is not, each update sends the rider, when it still
  *   exists, a TouchHangCommand with the hang position and angles.
- * - Input commands (id 1) turn the handle's y angle towards the input's yaw relative to the reel,
- *   by at most 2 degrees each; updates without RIDE_RIDDEN turn it back towards 0 by at most 4
+ * - An AccelerateInputCommand turns the handle's y angle towards the input's yaw relative to the
+ *   reel, by at most 2 degrees; updates without RIDE_RIDDEN turn it back towards 0 by at most 4
  *   degrees.
- * - Command id 12 sets RIDE_RELEASED and STATE_WAITING and stops the sound. The next update that
- *   finds both RIDE_RIDDEN and RIDE_RELEASED set calls Launch unless RIDE_NO_LAUNCH (command id 15)
- *   is set, then clears RIDE_RIDDEN and RIDE_RELEASED, forgets the rider and disables the callbacks
- *   of m_charCollision for 1 second (when it is not null). Launch acts only while the rider still
- *   exists, and a RideCommand accepted before that update clears RIDE_RELEASED again.
+ * - A LeaveCommand sets RIDE_RELEASED and STATE_WAITING and stops the sound. The next update that
+ *   finds both RIDE_RIDDEN and RIDE_RELEASED set calls Launch unless a CancelCommand has set
+ *   RIDE_NO_LAUNCH, then clears RIDE_RIDDEN and RIDE_RELEASED, forgets the rider and disables the
+ *   callbacks of m_charCollision for 1 second (when it is not null). Launch acts only while the
+ *   rider still exists, and a RideCommand accepted before that update clears RIDE_RELEASED again.
  * Method and member names marked "(name inferred)" or described here are not original, and the
  * parameters' pointer, reference and const spellings are inferred. */
 class UpDownReel : public Gadget {
@@ -80,9 +80,9 @@ class UpDownReel : public Gadget {
     void OnCollision(ColliDetectArgs &args);
 
     /* The values of m_state (names inferred). STATE_WAITING moves the rope length back to "length"
-     * by 0.18 per update (when "length" minus "pos" is > 0 or < 0); STATE_SHORTENING subtracts
-     * 0.18 per update until the length is <= "pos", STATE_LENGTHENING adds 0.18 until it is >
-     * "pos"; STATE_ARRIVED stays until command id 12 or ReadOwner sets STATE_WAITING. */
+     * by 0.18 per update (when "length" minus "pos" is > 0 or < 0); STATE_SHORTENING subtracts 0.18
+     * per update until the length is <= "pos", STATE_LENGTHENING adds 0.18 until it is > "pos";
+     * STATE_ARRIVED stays until a LeaveCommand or ReadOwner sets STATE_WAITING. */
     enum State {
         STATE_WAITING = 0,
         STATE_SHORTENING = 1,
@@ -95,10 +95,10 @@ class UpDownReel : public Gadget {
     enum RideFlag {
         /* Set by a RideCommand in STATE_WAITING; cleared after a release. */
         RIDE_RIDDEN = 0,
-        /* Set by command id 12; cleared by a RideCommand in STATE_WAITING, by the probe callback
+        /* Set by a LeaveCommand; cleared by a RideCommand in STATE_WAITING, by the probe callback
          * when a player touches the handle and after a release. */
         RIDE_RELEASED = 1,
-        /* Set by command id 15; cleared by a RideCommand in STATE_WAITING. While it is set, a
+        /* Set by a CancelCommand; cleared by a RideCommand in STATE_WAITING. While it is set, a
          * release does not launch the rider. */
         RIDE_NO_LAUNCH = 2,
         /* Set by the probe callback when a player touches the handle; cleared at the start of every

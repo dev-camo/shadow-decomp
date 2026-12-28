@@ -71,7 +71,7 @@ void ElectricCircuit::Finalize(Type::Id) {
 
 void ElectricCircuit::OnCommand(CharCommand *command) {
     switch (command->m_type) {
-    case 7:
+    case CharCommand::TYPE_DAMAGE:
         if (!m_player->m_status.Test(PlayerStatus::Invincible) &&
             !m_player->m_status.Test(PlayerStatus::InvincibleForTime)) {
             if (m_player->IsDamageFatal()) {

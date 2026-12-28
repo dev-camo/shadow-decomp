@@ -374,13 +374,13 @@ static float TimeInCycle(float time, float period) {
 }
 
 void ElecBarSub::OnCommand(CharCommand &command) {
-    if (command.m_type == 11) {
+    if (command.m_type == CharCommand::TYPE_RIDE) {
         RideCommand *ride = dynamic_cast<RideCommand *>(&command);
 
         if (ride != 0) {
             m_rider = ride->m_rider;
         }
-    } else if (command.m_type == 12) {
+    } else if (command.m_type == CharCommand::TYPE_LEAVE) {
         m_rider.reset();
     }
 }

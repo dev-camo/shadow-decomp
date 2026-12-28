@@ -7,6 +7,7 @@
  * with boost::bind(&BASwitch::OnCommand, this, _1) and boost::bind(&BASwitch::OnDamage, this, _1);
  * their managers, invokers and copy functions come from the boost headers. */
 #include "Game/BASwitch.h"
+#include "Game/CharCommand.h"
 #include "Game/CharCommandUnit.h"
 #include "Game/CharInfo.h"
 #include "Game/GadgetTypeInfo.h"
@@ -264,7 +265,7 @@ void BASwitch::ShowState(int state) {
 
 void BASwitch::OnCommand(CharCommand &command) {
     switch (command.m_type) {
-    case 0x14:
+    case CharCommand::TYPE_VACUUM:
         if (!m_flags.Test(FLAG_RECOVERING)) {
             Toggle();
             m_recoveryTime = 2.0f;

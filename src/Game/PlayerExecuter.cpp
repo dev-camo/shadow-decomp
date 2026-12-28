@@ -25,15 +25,15 @@
 namespace Player {
 
 /* Player::WaitTalkingCommand (class name from RTTI, with CharCommand and Player::PlayerCommand as
- * its bases): the command with the id 0x132, which UpdateWaitTalking sends. It adds no members and
- * overrides no virtual function, and its destructor is the implicit one: the original's (0x800A826C
- * in USA (GUPE8P)) is at the end of this file's code. The constructor is defined in the class: its
- * only copy (0x800A7488) follows UpdateWaitTalking, its only caller. Player::Executer's command
- * handler answers the command with a call of CallMessageWaitTalking or CallMessageWaitTalkingNpc
+ * its bases): the command that UpdateWaitTalking sends. It adds no members and overrides no virtual
+ * function, and its destructor is the implicit one: the original's (0x800A826C in USA (GUPE8P)) is
+ * at the end of this file's code. The constructor is defined in the class: its only copy
+ * (0x800A7488) follows UpdateWaitTalking, its only caller. Player::Executer's command handler
+ * answers the command with a call of CallMessageWaitTalking or CallMessageWaitTalkingNpc
  * (Game/NpcMessage.h). */
 class WaitTalkingCommand : public PlayerCommand {
   public:
-    WaitTalkingCommand() : PlayerCommand(0x132, 4) {}
+    WaitTalkingCommand() : PlayerCommand(TYPE_WAIT_TALKING, 4) {}
 };
 CHECK_SIZEOF(WaitTalkingCommand, 0x14);
 
@@ -126,27 +126,26 @@ void Executer::UpdatePlayer() {
 }
 
 /* Handles the commands that the current behaviour has left:
- * - AccelerateInputCommand (1): adds its direction to the input vector and sets the status bit
+ * - AccelerateInputCommand: adds its direction to the input vector and sets the status bit
  *   HasInput, unless it is shorter than 0.01.
- * - SetPositionCommand (2): sets the position, m_previousPosition and m_lastSetPosition.
- * - SetAngleCommand (3): lets the command set the rotation (Execute), then turns the rotation from
- *   the world's axes into those of m_normalMatrix.
- * - SetVelocityCommand (5): adds its velocity to the player's. When that then leads away from the
+ * - SetPositionCommand: sets the position, m_previousPosition and m_lastSetPosition.
+ * - SetAngleCommand: lets the command set the rotation (Execute), then turns the rotation from the
+ *   world's axes into those of m_normalMatrix.
+ * - SetVelocityCommand: adds its velocity to the player's. When that then leads away from the
  *   ground (m_normal), resets the status bit OnGround.
- * - RideCommand (0xB) and LeaveCommand (0xC): nothing.
- * - SetTransparentCommand (0x17): sets the player's transparency for a camera
+ * - RideCommand and LeaveCommand: nothing.
+ * - SetTransparentCommand: sets the player's transparency for a camera
  *   (PlayerBase::SetCameraAlpha).
- * - SetLightCommand (0x18): passes the light to the motion task, when there is one.
- * - ScoreCommand (0x1C): adds the scores to the player's, and the energies to the hero and the dark
- *   gauge. A player whose m_userID is -1 adds to the scores of player 0.
- * - WaitTalkingCommand (0x132): CallMessageWaitTalking, or CallMessageWaitTalkingNpc for a
- *   character that is not a player (by its category). 0.005 is the chance of message 441 (see
- *   Game/NpcMessage.h).
+ * - SetLightCommand: passes the light to the motion task, when there is one.
+ * - ScoreCommand: adds the scores to the player's, and the energies to the hero and the dark gauge.
+ *   A player whose m_userID is -1 adds to the scores of player 0.
+ * - WaitTalkingCommand: CallMessageWaitTalking, or CallMessageWaitTalkingNpc for a character that
+ *   is not a player (by its category). 0.005 is the chance of message 441 (see Game/NpcMessage.h).
  *
  * All but SetAngleCommand and SetTransparentCommand are then marked as received. */
 void Executer::OnCommand(CharCommand *command) {
     switch (command->m_type) {
-    case 1: {
+    case CharCommand::TYPE_ACCELERATE_INPUT: {
         AccelerateInputCommand *input = static_cast<AccelerateInputCommand *>(command);
         if (!IsNearZero(input->m_input)) {
             m_player->m_status.Set(PlayerStatus::HasInput);
@@ -156,7 +155,7 @@ void Executer::OnCommand(CharCommand *command) {
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     }
-    case 2: {
+    case CharCommand::TYPE_SET_POSITION: {
         SetPositionCommand *position = static_cast<SetPositionCommand *>(command);
         m_player->m_previousPosition = position->m_position;
         m_player->m_position = position->m_position;
@@ -164,14 +163,14 @@ void Executer::OnCommand(CharCommand *command) {
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     }
-    case 5:
+    case CharCommand::TYPE_SET_VELOCITY:
         m_player->m_velocity += static_cast<SetVelocityCommand *>(command)->m_velocity;
         if (Dot(m_player->m_velocity, m_player->m_normal) > 0.0f) {
             m_player->m_status.Reset(PlayerStatus::OnGround);
         }
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
-    case 3: {
+    case CharCommand::TYPE_SET_ANGLE: {
         command->Execute(m_player);
         Matrix34 matrix = g_identityMatrix;
         matrix.RotateY(m_player->m_rotation.y);
@@ -185,22 +184,22 @@ void Executer::OnCommand(CharCommand *command) {
         m_player->m_rotation = ForwardUpToRotationZXY(forward, up);
         break;
     }
-    case 0xB:
-    case 0xC:
+    case CharCommand::TYPE_RIDE:
+    case CharCommand::TYPE_LEAVE:
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
-    case 0x17: {
+    case CharCommand::TYPE_SET_TRANSPARENT: {
         SetTransparentCommand *transparent = static_cast<SetTransparentCommand *>(command);
         m_player->SetCameraAlpha(transparent->m_cameraIndex, transparent->m_alpha);
         break;
     }
-    case 0x18:
+    case CharCommand::TYPE_SET_LIGHT:
         if (m_player->m_motion != 0) {
             m_player->m_motion->SetLight(static_cast<SetLightCommand *>(command)->m_lightNum);
         }
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
-    case 0x1C: {
+    case CharCommand::TYPE_SCORE: {
         ScoreCommand *score = static_cast<ScoreCommand *>(command);
         int index = m_player->m_userID;
         if (index == -1) {
@@ -220,7 +219,7 @@ void Executer::OnCommand(CharCommand *command) {
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     }
-    case 0x132:
+    case PlayerCommand::TYPE_WAIT_TALKING:
         if (m_player->GetCategory() == CharInfo::CATEGORY_PLAYER) {
             CallMessageWaitTalking(0.005f);
         } else {

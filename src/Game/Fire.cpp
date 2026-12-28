@@ -120,7 +120,7 @@ void Fire::StopEffect() {
 }
 
 void Fire::OnCommand(CharCommand &command) {
-    if (m_state == 1 && command.m_type == 0x14) {
+    if (m_state == 1 && command.m_type == CharCommand::TYPE_VACUUM) {
         m_state = 2;
     }
 }

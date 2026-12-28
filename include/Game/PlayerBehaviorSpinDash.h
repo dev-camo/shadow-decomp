@@ -39,10 +39,9 @@ class SpinDash : public Behavior {
     /* Also gives the collision sphere its size back, and ends the attack, the sound and the
      * effect. */
     virtual void Finalize(Type::Id nextId);
-    /* - EndActionCommand (0x107), which is sent when the button is released: ends the charge and
-     *   its sound.
-     * - StartJumpCommand (0x104) and ChaosBlastCommand (0x113) are refused if the player cannot
-     *   stand up, the latter with sound 0. */
+    /* - EndActionCommand, which is sent when the button is released: ends the charge and its sound.
+     * - StartJumpCommand and ChaosBlastCommand are refused if the player cannot stand up, the
+     *   latter with sound 0. */
     virtual void OnCommand(CharCommand *command);
     /* Runs the mode and lets the effect follow the player. The player has the ability Jump only on
      * the ground.

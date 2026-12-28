@@ -57,7 +57,7 @@ class PickupObject : public Behavior {
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     /* Also empties the player's hands when FLAG_PICKED_UP is not set. */
     virtual void Finalize(Type::Id nextId);
-    /* ReadyCommand (0xE) sets FLAG_PICKED_UP, CancelCommand (0xF) sets FLAG_CANCELLED. */
+    /* ReadyCommand sets FLAG_PICKED_UP, CancelCommand sets FLAG_CANCELLED. */
     virtual void OnCommand(CharCommand *command);
     /* MODE_REACH sends the object a PickupCommand and plays the sound 0x16, MODE_WAIT_READY
      * requests a vibration of the pad (fn_8034DF48). The end of the motion sets the status bit

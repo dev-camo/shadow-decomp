@@ -184,7 +184,7 @@ void ContainerNormal::SetTransform(const Vector3 *position, const Angle3 *rotati
 
 void ContainerNormal::OnCommand(CharCommand &command) {
     switch (command.m_type) {
-    case 0x11: /* PickupCommand */
+    case CharCommand::TYPE_PICKUP:
         if (m_state == STATE_WAITING && !m_flags.Test(FLAG_PICKED)) {
             PickupCommand &pickup = static_cast<PickupCommand &>(command);
 
@@ -204,7 +204,7 @@ void ContainerNormal::OnCommand(CharCommand &command) {
         }
         break;
 
-    case 0x13: /* ThrowCommand */
+    case CharCommand::TYPE_THROW:
         if (m_state == STATE_HELD) {
             ThrowCommand &thrown = static_cast<ThrowCommand &>(command);
 
@@ -229,7 +229,7 @@ void ContainerNormal::OnCommand(CharCommand &command) {
         }
         break;
 
-    case 0x12: /* CastCommand */
+    case CharCommand::TYPE_CAST:
         if (m_state == STATE_HELD) {
             CastCommand &cast = static_cast<CastCommand &>(command);
 
@@ -246,7 +246,7 @@ void ContainerNormal::OnCommand(CharCommand &command) {
         }
         break;
 
-    case 0x14: /* VacuumCommand */
+    case CharCommand::TYPE_VACUUM:
         if (m_state == STATE_WAITING) {
             VacuumCommand &vacuum = static_cast<VacuumCommand &>(command);
 
@@ -258,7 +258,7 @@ void ContainerNormal::OnCommand(CharCommand &command) {
         }
         break;
 
-    case 0x17: { /* SetTransparentCommand */
+    case CharCommand::TYPE_SET_TRANSPARENT: {
         SetTransparentCommand &transparent = static_cast<SetTransparentCommand &>(command);
 
         if (transparent.m_alpha < 1.0f) {

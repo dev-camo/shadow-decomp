@@ -31,7 +31,7 @@ class EnemyCharInfo : public CharInfo {
     float fn_8019FFE0();
     /* Passes command to the handler of the command unit at 0x64, which does nothing when no
      * function is set (0x8019FED0; behaviour from its body, name a placeholder). ReceiveCommand
-     * calls it for a command of type 0x1A. */
+     * calls it for a BindCommand. */
     void fn_8019FED0(CharCommand *command);
 
     /* The two functions below turn the character towards the position target, by at most turnSpeed

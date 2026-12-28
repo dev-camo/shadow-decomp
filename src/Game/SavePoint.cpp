@@ -10,6 +10,7 @@
  * order their names appear in the unit's .rodata. Revisit when the original inline functions or
  * their real callers are recovered. */
 #include "Game/TNumEdit.h"
+#include "Game/CharCommand.h"
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/GadgetCallback.h"
 #include "Game/SavePoint.h"
@@ -313,7 +314,7 @@ void SavePoint::OnCancel(SavePointSelect::Args &args) {
 
 void SavePoint::OnCommand(CharCommand &command) {
     switch (command.m_type) {
-    case 0xD:
+    case CharCommand::TYPE_USE:
         if (m_state == 2) {
             m_flags.Set(0);
         }

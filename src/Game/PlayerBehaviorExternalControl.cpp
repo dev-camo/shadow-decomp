@@ -6,6 +6,7 @@
 #include "Game/CharInfo.h"
 #include "Game/Player.h"
 #include "Game/PlayerCalc.h"
+#include "Game/PlayerCommand.h"
 #include "Game/PlayerExecuter.h"
 
 namespace Player {
@@ -18,7 +19,7 @@ ExternalControl::~ExternalControl() {}
 
 void ExternalControl::OnCommand(CharCommand *command) {
     switch (command->m_type) {
-    case 0x12C:
+    case PlayerCommand::TYPE_END_EXTERNAL_CONTROL:
         m_flags.Set(FLAG_END);
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;

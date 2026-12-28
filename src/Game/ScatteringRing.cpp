@@ -274,7 +274,7 @@ void ScatteringRing::OnDraw(RednerDrawArgs &args) {
 
 void ScatteringRing::OnCommand(CharCommand &command) {
     switch (command.m_type) {
-    case 0x14: {
+    case CharCommand::TYPE_VACUUM: {
         /* Explicit component construction evaluates z, y, x before storing them to the local
          * (USA (GUPE8P) 0x80119E28-0x80119E48); implicit copy construction loads and stores one
          * component at a time. */

@@ -77,7 +77,7 @@ void SomethingHang::OnCommand(CharCommand *command) {
         return;
     }
     switch (command->m_type) {
-    case 1: {
+    case CharCommand::TYPE_ACCELERATE_INPUT: {
         boost::shared_ptr<CharInfo> target = m_target.lock();
         if (target) {
             target->ReceiveCommand(new AccelerateInputCommand(
@@ -85,13 +85,13 @@ void SomethingHang::OnCommand(CharCommand *command) {
         }
         break;
     }
-    case 0x106:
+    case PlayerCommand::TYPE_START_ACTION:
         if ((m_flags & TouchHangCommand::HANG_NO_LET_GO) == 0) {
             m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
             command->m_flags |= CharCommand::FLAG_RECEIVED;
         }
         break;
-    case 0x112: {
+    case PlayerCommand::TYPE_TOUCH_HANG: {
         TouchHangCommand *hangCmd = static_cast<TouchHangCommand *>(command);
         if (m_target.lock() != hangCmd->m_target.lock()) {
             m_target = hangCmd->m_target;

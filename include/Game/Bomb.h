@@ -78,19 +78,18 @@ CHECK_SIZEOF(BombBlast, 0x48);
  *   exists, and enters STATE_WAITING, where each update passes the position, lowered by 10, through
  *   m_behavior's SetTransform, Update and GetPosition when m_behavior is not null, and enters
  *   STATE_BURST when m_comId is > 0 and its switch is on (SwitchManager).
- * - In STATE_WAITING with FLAG_PICKED clear a PickupCommand (id 0x11) makes it picked up (see
- *   OnCommand); the next update sends the picker a ReadyCommand only when the picker's weak pointer
- *   locks, and enters STATE_HELD either way. In STATE_HELD each update and each call of the grab
- *   position handler place it at the grab matrix (UpdateHeldPosition).
- * - In STATE_HELD a ThrowCommand (0x13) or CastCommand (0x12) starts STATE_FLYING: UpdateMotion
- *   moves it under an acceleration and passes its movement to fn_801BFC28, whose true result enters
- *   STATE_BURST.
+ * - In STATE_WAITING with FLAG_PICKED clear a PickupCommand makes it picked up (see OnCommand); the
+ *   next update sends the picker a ReadyCommand only when the picker's weak pointer locks, and
+ *   enters STATE_HELD either way. In STATE_HELD each update and each call of the grab position
+ *   handler place it at the grab matrix (UpdateHeldPosition).
+ * - In STATE_HELD a ThrowCommand or CastCommand starts STATE_FLYING: UpdateMotion moves it under an
+ *   acceleration and passes its movement to fn_801BFC28, whose true result enters STATE_BURST.
  * - In STATE_WAITING an attack that is not a jump enters STATE_BURST (see OnDamage).
  * - Each update in STATE_BURST asks fn_800ED9E8 for a BombBlast at its position (constructed only
  *   when its allocation succeeds), passes the breaker to AddScore with SCORE_BOMB when the
  *   breaker's weak pointer locks, and sets FLAG_DONE.
- * - In STATE_WAITING a VacuumCommand (0x14) hands the model to fn_8033F0F8 and enters
- *   STATE_VACUUMED, where each update does the same as STATE_BURST without the BombBlast.
+ * - In STATE_WAITING a VacuumCommand hands the model to fn_8033F0F8 and enters STATE_VACUUMED,
+ *   where each update does the same as STATE_BURST without the BombBlast.
  * GadgetPickup::PickupBaseTask's update calls Update and then TestFlags with bit 1, which reports
  * FLAG_DONE, and finishes the task when it is true. Method, member and constant names are inferred,
  * and so are the parameters' pointer, reference and const spellings. */
@@ -212,19 +211,19 @@ class Bomb : public GadgetPickup::PickupBase {
      * calls UpdateHeldPosition. */
     void OnSetGrabPosition(PickupCharInfo::SetGrabPositionArgs &args);
     /* m_charInfo's command handler; marks every command as received after handling it.
-     * - PickupCommand (0x11), in STATE_WAITING with FLAG_PICKED clear: keeps the command's picker,
-     *   clears bit 0 of m_charInfo's target flags, calls the model's DisableCollision(0, -1) and
-     *   releases m_behavior; enters STATE_PICKED and sets FLAG_PICKED and FLAG_MOVING.
-     * - ThrowCommand (0x13) and CastCommand (0x12), in STATE_HELD: copy the command's up direction
-     *   to field_0xA4, set field_0xA0 to -320 units, reset m_charInfo's acceleration with
-     *   Vector3::Clear, raise its position by 10 units and set its velocity to the grab matrix's
-     *   rotation applied to (0, 100, -150) for a throw or (0, 100, 0) for a cast; a throw first
-     *   keeps the command's thrower as the breaker, and sets m_charInfo's rotation from the grab
-     *   matrix (GetRotZXY) before the velocity. Both enter STATE_FLYING and set FLAG_ACCELERATE,
-     *   FLAG_MOVING and FLAG_SWEEP.
-     * - VacuumCommand (0x14), in STATE_WAITING: calls the model's DisableAllCollisionSettings,
-     *   passes the command, the model, 0 and the bomb's own position and rotation to fn_8033F0F8,
-     *   releases the model and enters STATE_VACUUMED.
+     * - PickupCommand, in STATE_WAITING with FLAG_PICKED clear: keeps the command's picker, clears
+     *   bit 0 of m_charInfo's target flags, calls the model's DisableCollision(0, -1) and releases
+     *   m_behavior; enters STATE_PICKED and sets FLAG_PICKED and FLAG_MOVING.
+     * - ThrowCommand and CastCommand, in STATE_HELD: copy the command's up direction to field_0xA4,
+     *   set field_0xA0 to -320 units, reset m_charInfo's acceleration with Vector3::Clear, raise
+     *   its position by 10 units and set its velocity to the grab matrix's rotation applied to
+     *   (0, 100, -150) for a throw or (0, 100, 0) for a cast; a throw first keeps the command's
+     *   thrower as the breaker, and sets m_charInfo's rotation from the grab matrix (GetRotZXY)
+     *   before the velocity. Both enter STATE_FLYING and set FLAG_ACCELERATE, FLAG_MOVING and
+     *   FLAG_SWEEP.
+     * - VacuumCommand, in STATE_WAITING: calls the model's DisableAllCollisionSettings, passes the
+     *   command, the model, 0 and the bomb's own position and rotation to fn_8033F0F8, releases the
+     *   model and enters STATE_VACUUMED.
      * Other commands, and these ones in other states, only get the flag bit. */
     void OnCommand(CharCommand &command);
 

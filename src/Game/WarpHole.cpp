@@ -191,7 +191,7 @@ void SetWarpHole::StopEffect() {
 
 void SetWarpHole::OnCommand(CharCommand &command) {
     switch (command.m_type) {
-    case 0xD:
+    case CharCommand::TYPE_USE:
         if (m_state == 3) {
             if (boost::shared_ptr<CharInfo> user =
                     static_cast<UseCommand &>(command).m_user.lock()) {

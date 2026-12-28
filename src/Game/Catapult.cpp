@@ -230,7 +230,7 @@ void Catapult::UpdateModelMatrix() {
 
 void Catapult::OnCommand(CharCommand &command) {
     switch (command.m_type) {
-    case 11:
+    case CharCommand::TYPE_RIDE:
         if (m_state == 1 || m_state == 3) {
             m_flags.Set(1);
             m_state = 2;
@@ -240,7 +240,7 @@ void Catapult::OnCommand(CharCommand &command) {
         }
         break;
 
-    case 12:
+    case CharCommand::TYPE_LEAVE:
         if (m_state == 2 && m_flags.Test(1)) {
             m_timer = 1.5f;
             m_state = 3;
@@ -251,7 +251,7 @@ void Catapult::OnCommand(CharCommand &command) {
         }
         break;
 
-    case 13:
+    case CharCommand::TYPE_USE:
         if (m_state == 2 && m_flags.Test(1)) {
             m_user = static_cast<UseCommand &>(command).m_user;
             m_flags.Set(0);

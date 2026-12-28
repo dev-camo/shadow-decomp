@@ -9,6 +9,7 @@
  * appear in the unit's .rodata; the headers' stand-in inline functions emit that RTTI data (see
  * TNumEdit.h). Revisit when the original inline functions or their real callers are recovered. */
 #include "Game/TNumEdit.h"
+#include "Game/CharCommand.h"
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/BAMine.h"
 #include "Game/AngleConversion.h"
@@ -198,7 +199,7 @@ void BAMine::OnHitBefore(AttackCallbackParam &param) {
 
 void BAMine::OnCommand(CharCommand &command) {
     switch (command.m_type) {
-    case 0x14:
+    case CharCommand::TYPE_VACUUM:
         if (m_state == STATE_RUN) {
             m_model->DisableAllCollisionSettings();
             fn_8033F0F8(&command, m_model, 0, &m_charInfo->m_position, &m_charInfo->m_rotation);

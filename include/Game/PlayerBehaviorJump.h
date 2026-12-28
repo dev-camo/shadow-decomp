@@ -56,7 +56,7 @@ class Jump : public Behavior {
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     /* Also asks the effect of the spinning ball to stop. */
     virtual void Finalize(Type::Id nextId);
-    /* EndJumpCommand (0x105), which is sent when the button is released, ends the hold time. */
+    /* EndJumpCommand, which is sent when the button is released, ends the hold time. */
     virtual void OnCommand(CharCommand *command);
     /* Requests Fall when the player falls, and Landing when it touches the ground after the first
      * ten frames. */

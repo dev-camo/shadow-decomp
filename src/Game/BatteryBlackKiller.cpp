@@ -114,7 +114,7 @@ void BatteryBlackKiller::SetUpAttack() {
 
 void BatteryBlackKiller::OnCommand(CharCommand *command) {
     switch (command->m_type) {
-    case 1: /* AccelerateInputCommand */ {
+    case CharCommand::TYPE_ACCELERATE_INPUT: {
         AccelerateInputCommand *input = static_cast<AccelerateInputCommand *>(command);
         float rate = 20.0f * g_gameState.frameTime.character.time;
 
@@ -134,7 +134,7 @@ void BatteryBlackKiller::OnCommand(CharCommand *command) {
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     }
-    case 0x15: /* ControlVehicleCommand */
+    case CharCommand::TYPE_CONTROL_VEHICLE:
         switch (static_cast<ControlVehicleCommand *>(command)->m_control) {
         case ControlVehicleCommand::CONTROL_GET_OFF:
             SendStartJump();

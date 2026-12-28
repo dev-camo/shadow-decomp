@@ -9,6 +9,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/Player.h"
 #include "Game/PlayerAttack.h"
+#include "Game/PlayerCommand.h"
 #include "Game/PlayerEffect.h"
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"
@@ -31,25 +32,25 @@ namespace Behavior {
 
 void IgnoreCommandDuringChaosPower(CharCommand *command) {
     switch (command->m_type) {
-    case 0x2:
-    case 0x3:
-    case 0x4:
-    case 0x5:
-    case 0x6:
-    case 0x101:
-    case 0x10B:
-    case 0x10D:
-    case 0x111:
-    case 0x112:
-    case 0x121:
-    case 0x122:
-    case 0x129:
-    case 0x12A:
-    case 0x12B:
-    case 0x12C:
-    case 0x12E:
-    case 0x131:
-    case 0x134:
+    case CharCommand::TYPE_SET_POSITION:
+    case CharCommand::TYPE_SET_ANGLE:
+    case CharCommand::TYPE_CLR_VELOCITY:
+    case CharCommand::TYPE_SET_VELOCITY:
+    case CharCommand::TYPE_ACCELERATE:
+    case PlayerCommand::TYPE_CANCEL_BEHAVIOR:
+    case PlayerCommand::TYPE_HOMING_JUMP:
+    case PlayerCommand::TYPE_GRIND:
+    case PlayerCommand::TYPE_TOUCH_LINE:
+    case PlayerCommand::TYPE_TOUCH_HANG:
+    case PlayerCommand::TYPE_LAUNCH:
+    case PlayerCommand::TYPE_STREAM:
+    case PlayerCommand::TYPE_SET_MOTION:
+    case PlayerCommand::TYPE_SET_EXTERNAL_MOTION:
+    case PlayerCommand::TYPE_START_EXTERNAL_CONTROL:
+    case PlayerCommand::TYPE_END_EXTERNAL_CONTROL:
+    case PlayerCommand::TYPE_PRESS_GROUND:
+    case PlayerCommand::TYPE_ELECTRIC_CIRCUIT:
+    case PlayerCommand::TYPE_ACTING_ACCELERATE:
         command->SetReceived();
         break;
     }
@@ -128,7 +129,7 @@ void ChaosControl::OnCommand(CharCommand *command) {
     IgnoreCommandDuringChaosPower(command);
     if ((command->m_flags & CharCommand::FLAG_RECEIVED) == 0) {
         switch (command->m_type) {
-        case 0x106:
+        case PlayerCommand::TYPE_START_ACTION:
             m_flags.Set(FLAG_CANCEL);
             command->SetReceived();
             break;

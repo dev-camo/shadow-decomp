@@ -439,7 +439,7 @@ void FootingBreak::SetupModels(State previousState, State state) {
 
 void FootingBreak::OnCommand(CharCommand &command) {
     switch (command.m_type) {
-    case 0x17: {
+    case CharCommand::TYPE_SET_TRANSPARENT: {
         SetTransparentCommand &transparent = static_cast<SetTransparentCommand &>(command);
 
         m_alpha = transparent.m_alpha;
@@ -456,7 +456,7 @@ void FootingBreak::OnCommand(CharCommand &command) {
 
 void FootingBreak::OnCommand2(CharCommand &command) {
     switch (command.m_type) {
-    case 0x17: {
+    case CharCommand::TYPE_SET_TRANSPARENT: {
         SetTransparentCommand &transparent = static_cast<SetTransparentCommand &>(command);
 
         m_alpha2 = transparent.m_alpha;

@@ -61,15 +61,15 @@ class LineHang : public Behavior {
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     /* Also sends the line's character a LeaveCommand. */
     virtual void Finalize(Type::Id nextId);
-    /* - AccelerateInputCommand (1): passes the input on to the line's character.
-     * - AccelerateCommand (6): makes the direction against this acceleration the up vector of the
+    /* - AccelerateInputCommand: passes the input on to the line's character.
+     * - AccelerateCommand: makes the direction against this acceleration the up vector of the
      *   player in a stream; without an acceleration it is m_worldUp.
-     * - StartJumpCommand (0x104): requests Stream in a stream; otherwise the command itself makes
-     *   the player jump.
-     * - StartActionCommand (0x106): on a horizontal line requests Fall, or Stream in a stream. On a
-     *   vertical one the player slides down until EndActionCommand (0x107).
-     * - TouchLineCommand (0x111): takes over the new line, if it belongs to the same character.
-     * - StreamCommand (0x122): enters or leaves a stream. */
+     * - StartJumpCommand: requests Stream in a stream; otherwise the command itself makes the
+     *   player jump.
+     * - StartActionCommand: on a horizontal line requests Fall, or Stream in a stream. On a
+     *   vertical one the player slides down until EndActionCommand.
+     * - TouchLineCommand: takes over the new line, if it belongs to the same character.
+     * - StreamCommand: enters or leaves a stream. */
     virtual void OnCommand(CharCommand *command);
     virtual void Update(float dt);
     virtual void PrintDebug();

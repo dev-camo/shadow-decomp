@@ -132,11 +132,10 @@ class ContainerHard : public GadgetPickup::PickupBase {
     /* m_charInfo's grab position handler; as ContainerNormal::OnSetGrabPosition. */
     void OnSetGrabPosition(PickupCharInfo::SetGrabPositionArgs &args);
     /* m_charInfo's command handler; as ContainerNormal::OnCommand, except:
-     * - PickupCommand (0x11), in STATE_WAITING with FLAG_PICKED clear: keeps the command's picker,
-     *   clears bit 0 of m_charInfo's target flags, calls the model's DisableCollision(0, -1) and
-     *   releases m_behavior; enters STATE_PICKED and sets FLAG_MOVING and FLAG_PICKED.
-     * - ThrowCommand (0x13), in STATE_HELD: does not call the model's
-     * DisableAllCollisionSettings. */
+     * - PickupCommand, in STATE_WAITING with FLAG_PICKED clear: keeps the command's picker, clears
+     *   bit 0 of m_charInfo's target flags, calls the model's DisableCollision(0, -1) and releases
+     *   m_behavior; enters STATE_PICKED and sets FLAG_MOVING and FLAG_PICKED.
+     * - ThrowCommand, in STATE_HELD: does not call the model's DisableAllCollisionSettings. */
     void OnCommand(CharCommand &command);
 
     /* 0x70 */ boost::shared_ptr<PickupCharInfo> m_charInfo;

@@ -3,6 +3,7 @@
  * are not original. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
 #include "Game/SuctionPillar.h"
+#include "Game/CharCommand.h"
 #include "Game/CharCommandUnit.h"
 #include "Game/DebugDisp.h"
 #include "Game/GadgetTypeInfo.h"
@@ -170,7 +171,7 @@ void SuctionPillar::UpdateModelMatrix() {
 
 void SuctionPillar::OnCommand(CharCommand &command) {
     switch (command.m_type) {
-    case 0x14:
+    case CharCommand::TYPE_VACUUM:
         if (!m_flags.Test(FLAG_TRIGGERED)) {
             m_flags.Set(FLAG_TRIGGERED);
             if (m_comId > 0) {

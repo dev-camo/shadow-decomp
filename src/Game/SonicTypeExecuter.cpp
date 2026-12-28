@@ -12,6 +12,7 @@
 #include "Game/CharCommonCommand.h"
 #include "Game/Player.h"
 #include "Game/PlayerBehavior.h"
+#include "Game/PlayerCommand.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
@@ -35,23 +36,24 @@ void SonicTypeExecuter::Update(float) {
 
 /* Handles a command that was sent to the NPC, in these steps. The command is done once a step has
  * marked it as received:
- * - Each command but AccelerateInputCommand (1) and AccelerateCommand (6) is passed on to
- *   PlayerBase::AddHistoryCommand. A GetItemCommand (0x11B) goes to the player that the NPC follows
+ * - Each command but AccelerateInputCommand and AccelerateCommand is passed on to
+ *   PlayerBase::AddHistoryCommand. A GetItemCommand goes to the player that the NPC follows
  *   (GetFollowTarget), when there is one, and is marked.
  * - The current behaviour's OnCommand.
  * - Player::Executer's OnCommand.
- * - DamageCommand (7) changes to Damage, unless the status bit Invincible or InvincibleForTime is
- *   set or the behaviour is Damage already. JumpDashCommand (0x108) changes to JumpDash.
- *   CancelBehaviorCommand (0x101) and DeadCommand (8) do nothing. All of these are marked.
+ * - DamageCommand changes to Damage, unless the status bit Invincible or InvincibleForTime is set
+ *   or the behaviour is Damage already. JumpDashCommand changes to JumpDash. CancelBehaviorCommand
+ *   and DeadCommand do nothing. All of these are marked.
  * - The command's own Execute, with the NPC.
  *
  * The NPC must have a behaviour when a DamageCommand comes (unchecked). */
 void SonicTypeExecuter::OnCommand(CharCommand &command) {
-    if (command.m_type != 1 && command.m_type != 6) {
+    if (command.m_type != CharCommand::TYPE_ACCELERATE_INPUT &&
+        command.m_type != CharCommand::TYPE_ACCELERATE) {
         m_player->AddHistoryCommand();
     }
     switch (command.m_type) {
-    case 0x11B:
+    case PlayerCommand::TYPE_GET_ITEM:
         if (!m_npc->GetFollowTarget().expired()) {
             command.Execute(m_npc->GetFollowTarget());
             command.m_flags |= CharCommand::FLAG_RECEIVED;
@@ -76,10 +78,10 @@ void SonicTypeExecuter::OnCommand(CharCommand &command) {
     }
 
     switch (command.m_type) {
-    case 0x101:
+    case PlayerCommand::TYPE_CANCEL_BEHAVIOR:
         command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
-    case 7:
+    case CharCommand::TYPE_DAMAGE:
         if (!m_player->m_status.Test(PlayerStatus::Invincible) &&
             !m_player->m_status.Test(PlayerStatus::InvincibleForTime) &&
             m_behavior->m_id != Behavior::Type::Damage) {
@@ -88,10 +90,10 @@ void SonicTypeExecuter::OnCommand(CharCommand &command) {
         }
         command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
-    case 8:
+    case CharCommand::TYPE_DEAD:
         command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
-    case 0x108:
+    case PlayerCommand::TYPE_JUMP_DASH:
         ChangeBehavior(Behavior::InitializeArgs(Behavior::Type::JumpDash));
         command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;

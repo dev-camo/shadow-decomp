@@ -77,10 +77,10 @@ class GunLift : public TVehicleBase {
      * m_damageEnabled to false (each only when its attack object locks), creates the lift's and the
      * turret's particle controls and m_camera with OnCameraUpdate. */
     virtual void fn_801B634C();
-    /* An AccelerateInputCommand (id 1) turns the turret and tilts the gun, which is kept between
-     * -10 and 60 degrees. A ControlVehicleCommand changes the lift flags (see m_liftFlags), or
-     * calls SendStartJump (CONTROL_GET_OFF and CONTROL_ACTION_PRESSED). These commands are marked
-     * as received, except those of the jump button. */
+    /* An AccelerateInputCommand turns the turret and tilts the gun, which is kept between -10 and
+     * 60 degrees. A ControlVehicleCommand changes the lift flags (see m_liftFlags), or calls
+     * SendStartJump (CONTROL_GET_OFF and CONTROL_ACTION_PRESSED). These commands are marked as
+     * received, except those of the jump button. */
     virtual void OnCommand(CharCommand *command);
     virtual void Update(float dt);
     /* After TVehicleBase's: clears m_gunPitch and m_speed, sets m_damageEnabled of the turret's and

@@ -35,7 +35,7 @@ CHECK_SIZEOF(BAMineParams, 0x10);
  * either can be skipped (see UpdateMove). The callbacks OnHitBefore and OnDamage, which the
  * constructor installs when the model has an attack object, can make it explode at the next update
  * once it is running (STATE_RUN): it creates a CommonBomb at its position, plays sound 0x7934 and
- * finishes. Command 0x14 in STATE_RUN hands its model to fn_8033F0F8 and finishes it without an
+ * finishes. A VacuumCommand in STATE_RUN hands its model to fn_8033F0F8 and finishes it without an
  * explosion; in any other state the command only gets marked (see OnCommand; behaviour inferred).
  * Method, member and constant names are inferred. */
 class BAMine : public Gadget {
@@ -99,7 +99,7 @@ class BAMine : public Gadget {
     void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* The attack object's callback before a hit: enters STATE_EXPLODE from STATE_RUN. */
     void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* The character info's command handler. Command 0x14, in STATE_RUN, calls the model's
+    /* The character info's command handler. A VacuumCommand, in STATE_RUN, calls the model's
      * DisableAllCollisionSettings, passes the command, the model, the character info's position and
      * its rotation to fn_8033F0F8, releases the model and enters STATE_FINISH. Every command is
      * marked as received. */

@@ -57,8 +57,8 @@ class TurnOver : public Behavior {
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     /* Also sends the object a CancelCommand when it has not been turned over. */
     virtual void Finalize(Type::Id nextId);
-    /* StartActionCommand (0x106) and ApproachControlCommand (0x11C) set FLAG_ACTION. From then on
-     * StartJumpCommand (0x104) is marked as received, so that it has no effect. */
+    /* StartActionCommand and ApproachControlCommand set FLAG_ACTION. From then on StartJumpCommand
+     * is marked as received, so that it has no effect. */
     virtual void OnCommand(CharCommand *command);
     /* In MODE_READY, sends the object a UseCommand once FLAG_ACTION is set and lets the motion go
      * on with the turn (motion parameter 1.0f). Requests Idle at the end of that motion, and before

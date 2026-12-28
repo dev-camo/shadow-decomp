@@ -3,6 +3,7 @@
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
 #include "Game/BombServer.h"
+#include "Game/CharCommand.h"
 #include "Game/CharCommandUnit.h"
 #include "Game/CharInfo.h"
 #include "Game/GadgetTypeInfo.h"
@@ -188,7 +189,7 @@ void BombServer::UpdateModelMatrix() {
 
 void BombServer::OnCommand(CharCommand &command) {
     switch (command.m_type) {
-    case 0xD:
+    case CharCommand::TYPE_USE:
         if (m_state == STATE_IDLE || m_state == STATE_COOLDOWN) {
             m_state = STATE_WAIT_CLEAR;
             m_probe->UnkSlot1(-1);

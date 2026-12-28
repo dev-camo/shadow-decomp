@@ -85,7 +85,7 @@ void AirBolt::fn_801B634C() {
 
 void AirBolt::OnCommand(CharCommand *command) {
     switch (command->m_type) {
-    case 0x15: /* ControlVehicleCommand */
+    case CharCommand::TYPE_CONTROL_VEHICLE:
         switch (static_cast<ControlVehicleCommand *>(command)->m_control) {
         case ControlVehicleCommand::CONTROL_ATTACK_PRESSED:
             m_weaponFlags.Set(FLAG_FIRE);

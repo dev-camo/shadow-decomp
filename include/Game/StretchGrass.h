@@ -56,8 +56,8 @@ struct StretchGrassState {
     /* 0x0C */ Vector3 m_position;
     /* 0x18 */ Angle3 m_rotation; /* radians */
     /* 0x24 */ float m_timer;     /* counts the "charge" time down while the grass is held */
-    /* Cleared when a character starts the stretch, set when the grass launches it or receives
-     * command id 0xC; while it is set the grass stops holding and launches nobody else. */
+    /* Cleared when a character starts the stretch, set when the grass launches it or receives a
+     * LeaveCommand; while it is set the grass stops holding and launches nobody else. */
     /* 0x28 */ u8 field_0x28;
 };
 CHECK_SIZEOF(StretchGrassState, 0x2C);
@@ -88,7 +88,7 @@ class SetStretchGrass : public Gadget {
     /* The draw layer's callback: draws the grass when its bounding sphere is in view (name
      * inferred). */
     void OnDraw(RednerDrawArgs &args);
-    /* The character info's command handler: command id 0xC sets the state's byte at 0x28 (name
+    /* The character info's command handler: a LeaveCommand sets the state's byte at 0x28 (name
      * inferred). */
     void OnCommand(CharCommand &command);
 

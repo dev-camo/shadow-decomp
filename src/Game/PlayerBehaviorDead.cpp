@@ -6,6 +6,7 @@
 #include "Game/EffectElement.h"
 #include "Game/Player.h"
 #include "Game/PlayerCharaColli.h"
+#include "Game/PlayerCommand.h"
 #include "Game/PlayerEffect.h"
 #include "Game/PlayerMotion.h"
 #include "Game/PlayerWeaponBase.h"
@@ -75,13 +76,15 @@ void Dead::Finalize(Type::Id) {
 }
 
 void Dead::OnCommand(CharCommand *command) {
-    if (command->m_type >= 0x100) {
+    /* The types from TYPE_DUMMY on are those that the common commands do not have, so
+     * TYPE_CONTROL_VEHICLE never comes to the switch. */
+    if (command->m_type >= PlayerCommand::TYPE_DUMMY) {
         switch (command->m_type) {
-        case 0x15:
-        case 0x101:
-        case 0x117:
-        case 0x127:
-        case 0x137:
+        case CharCommand::TYPE_CONTROL_VEHICLE:
+        case PlayerCommand::TYPE_CANCEL_BEHAVIOR:
+        case PlayerCommand::TYPE_END_USE_WEAPON:
+        case PlayerCommand::TYPE_IGNORE_INPUT:
+        case PlayerCommand::TYPE_RESET:
             break;
         default:
             command->m_flags |= CharCommand::FLAG_RECEIVED;

@@ -128,7 +128,7 @@ BkWingLargeAI::BkWingLargeAI() {
 
 void BkWingLargeAI::fn_8019DC9C(CharCommand &command) {
     switch (command.m_type) {
-    case 0x14:
+    case CharCommand::TYPE_VACUUM:
         if (!m_wing->fn_80183ACC()) {
             m_stateMachine.ChangeState(EnemyAIState_BkWingLargeAI_ResistVacuum::Instance());
             command.m_flags |= CharCommand::FLAG_RECEIVED;

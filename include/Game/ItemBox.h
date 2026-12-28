@@ -40,13 +40,13 @@ CHECK_SIZEOF(SetItem::ItemBoxIcon, 0x28);
 
 /* SetItem::ItemBox (class name from the RTTI of boost's checked_deleter<SetItem::ItemBox>, which
  * owns it through shared pointers): an item box holding one of the items in s_itemNames, with the
- * model 0xD7, a character info whose command handler reacts to commands 0x14, 0x1A and 0x1B, a draw
- * layer that draws the item's icon and a Target. A box of type 10 (Roulette) cycles through items
- * 0-8 while m_state is 2 (see Update). While bit 0 of m_flags is set and m_state is 1 or 2, a
- * player or NPC that touches the box, or the owner of an accepted attack on it, is given the item
- * shown (GiveItem; see OnCollision and OnDamage for the conditions); a VacuumCommand makes a
- * VacuumItemBox for the item instead (see OnCommand). Behaviour inferred; member names and method
- * names are inferred from the code. */
+ * model 0xD7, a character info whose command handler reacts to a VacuumCommand, a BindCommand and a
+ * ReleaseCommand, a draw layer that draws the item's icon and a Target. A box of type 10 (Roulette)
+ * cycles through items 0-8 while m_state is 2 (see Update). While bit 0 of m_flags is set and
+ * m_state is 1 or 2, a player or NPC that touches the box, or the owner of an accepted attack on
+ * it, is given the item shown (GiveItem; see OnCollision and OnDamage for the conditions); a
+ * VacuumCommand makes a VacuumItemBox for the item instead (see OnCommand). Behaviour inferred;
+ * member names and method names are inferred from the code. */
 class ItemBox {
   public:
     /* delay goes to m_delay (see Update). */
@@ -91,11 +91,11 @@ class ItemBox {
      * radius 10 at the icon's position is in the current camera's view, turns the icon by the
      * angles of camera unit 0's view, moves it to the icon's position and draws it. */
     void OnDraw(RednerDrawArgs &args);
-    /* The character info's command handler (name inferred): command 0x1A clears bit 0 of m_flags
-     * and, when it is set, bit 0 of the Target's flags; command 0x1B sets bit 0 of m_flags and,
-     * when it is clear, bit 0 of the Target's flags; command 0x14 (a VacuumCommand), unless the
-     * box is taken, makes a VacuumItemBox for the item (the item shown for a Roulette box) and
-     * sets m_state to 4. */
+    /* The character info's command handler (name inferred): a BindCommand clears bit 0 of m_flags
+     * and, when it is set, bit 0 of the Target's flags; a ReleaseCommand sets bit 0 of m_flags and,
+     * when it is clear, bit 0 of the Target's flags; a VacuumCommand, unless the box is taken,
+     * makes a VacuumItemBox for the item (the item shown for a Roulette box) and sets m_state to
+     * 4. */
     void OnCommand(CharCommand &command);
 
     /* Whether the box has been used up (bit 1 of m_flags; name inferred). */
