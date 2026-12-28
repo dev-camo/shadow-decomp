@@ -148,7 +148,7 @@ BkGiant::~BkGiant() {
 void BkGiant::fn_8019B35C(SetAdapter *owner) {
     fn_8019B360(owner);
     fn_8019B404(GetPosition(), GetRotation());
-    m_control->fn_8017C680();
+    m_control->ResetCtrl();
 }
 
 void BkGiant::fn_8019B360(SetAdapter *owner) {
@@ -160,7 +160,7 @@ void BkGiant::fn_8019B360(SetAdapter *owner) {
 }
 
 void BkGiant::fn_801A7FA0() {
-    if (m_setData.appearType == APPEAR_DROP && !IsInBoundary(*m_control->fn_8017C3C8())) {
+    if (m_setData.appearType == APPEAR_DROP && !IsInBoundary(m_control->GetTargetPosition())) {
         m_status->fn_8017B718(1);
         m_status->fn_8017B710(0);
         if (m_weapon != NULL) {
@@ -221,7 +221,7 @@ void BkGiant::fn_8019B3A8(float dt) {
     m_voiceTimer = timer;
     if (timer < 0.0f) {
         m_voiceTimer = RandomRange(8.0f, 12.0f);
-        if (IsInBoundary(*m_control->fn_8017C3C8())) {
+        if (IsInBoundary(m_control->GetTargetPosition())) {
             fn_8019AA40(this, 0x6033, true);
         } else {
             fn_8019AA40(this, 0x6032, true);

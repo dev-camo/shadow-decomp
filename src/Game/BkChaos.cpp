@@ -493,7 +493,7 @@ BkChaos::~BkChaos() {
 void BkChaos::fn_8019B35C(SetAdapter *owner) {
     fn_8019B360(owner);
     fn_8019B404(GetPosition(), GetRotation());
-    m_control->fn_8017C680();
+    m_control->ResetCtrl();
 }
 
 /* Reads the set data, keeps the movement band (MoveHeight either side of the set height, raised
@@ -726,7 +726,7 @@ int BkChaos::fn_8019B4D0() const {
 /* True when the target's height has magnitude below 20 and, measured flat, it is closer than
  * s_rollingRange times m_bodyScale. */
 bool BkChaos::IsTargetInRollingRange() {
-    Vector3 target(*m_enemy->m_control->fn_8017C3C8());
+    Vector3 target(m_enemy->m_control->GetTargetPosition());
     if (std::fabs(target.y) < 20.0f) {
         target.y = 0.0f;
         if (fn_8019B298(this, &target) < s_rollingRange * m_bodyScale) {

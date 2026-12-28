@@ -225,7 +225,7 @@ void EnemyAIState_BkWingLargeAI_Attack::Update() {
     direction.y += 5.0f;
     m_ai->m_turnControl.TurnToDirection(direction);
     if (m_ai->m_enemy->m_status->fn_8017B700()) {
-        if (!m_ai->m_enemy->IsInBoundary(*m_ai->fn_8017C3C8())) {
+        if (!m_ai->m_enemy->IsInBoundary(m_ai->GetTargetPosition())) {
             m_ai->fn_8019D428();
         } else {
             m_ai->m_stateMachine.ChangeState(EnemyAIState_BkWingLargeAI_Caution::Instance());

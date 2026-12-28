@@ -49,7 +49,7 @@ void EnemyAIState_FlyerCommonAI_WaitFloating::Enter() {
 }
 
 void EnemyAIState_FlyerCommonAI_WaitFloating::Update() {
-    if (m_ai->m_enemy->IsInBoundary(*m_ai->fn_8017C3C8())) {
+    if (m_ai->m_enemy->IsInBoundary(m_ai->GetTargetPosition())) {
         m_ai->m_turnControl.TurnYawToDirection(m_ai->m_targetInfo.GetDirection());
         if (m_ai->field_0x74->fn_80183AC4()) {
             m_ai->fn_8019D278();

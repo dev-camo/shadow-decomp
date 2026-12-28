@@ -133,7 +133,7 @@ class BkNinja : public EnemyWalkerCommon {
     virtual void fn_8019B43C(float deltaTime);
 
     /* Non-virtual methods and members below have behaviour-inferred names. */
-    /* True when the attack motion plays and the control's target position (fn_8017C3C8) lies
+    /* True when the attack motion plays and the control's target position lies
      * inside m_boundary (name inferred). */
     bool IsAttackingTarget();
     /* Starts squeezing the ninja out of sight, disables collision and targets (fn_801A7F64), and

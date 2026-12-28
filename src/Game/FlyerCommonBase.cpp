@@ -9,7 +9,7 @@
 
 void FlyerCommonBase::fn_801A7FA0() {
     if (fn_80183ACC()) {
-        if (!m_enemy->IsInBoundary(*m_enemy->m_control->fn_8017C3C8())) {
+        if (!m_enemy->IsInBoundary(m_enemy->m_control->GetTargetPosition())) {
             m_enemy->m_status->fn_8017B710(0);
             m_enemy->m_status->fn_8017B718(1);
             return;

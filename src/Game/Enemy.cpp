@@ -308,12 +308,12 @@ inline void EnemyDispFunc::fn_8019B414(const Vector3 &, const Vector3 &) {}
 inline void EnemyDispFunc::fn_8019B418() {}
 inline void EnemyDispFunc::fn_8019B41C(bool) {}
 
-inline void EnemyCtrlFunc::fn_8019B420() {}
+inline void EnemyCtrlFunc::SetupCtrl() {}
 inline void EnemyCtrlFunc::UpdateCtrl(float) {}
-inline const Angle3 *EnemyCtrlFunc::fn_8019B428() {
-    return &field_0xC;
+inline const Angle3 &EnemyCtrlFunc::GetTargetRotation() {
+    return m_targetRotation;
 }
-inline float EnemyCtrlFunc::fn_8019B430() {
+inline float EnemyCtrlFunc::GetTargetYaw() {
     return 0.0f;
 }
 

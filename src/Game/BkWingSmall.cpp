@@ -62,7 +62,7 @@ void BkWingSmallBase::fn_8019B3A8(float dt) {
     if (IsDead() && !WasDead()) {
         fn_8019A954(this, 0x6041, true);
     }
-    if (m_enemy->IsInBoundary(*m_enemy->m_control->fn_8017C3C8())) {
+    if (m_enemy->IsInBoundary(m_enemy->m_control->GetTargetPosition())) {
         if ((field_0x348 -= dt) < 0.0f) {
             field_0x348 = RandomRange(8.0f, 12.0f);
             fn_8019A954(this, 0x603E, true);
@@ -83,7 +83,7 @@ void BkWingSmallBase::fn_8019B414(const Vector3 &position, const Vector3 &direct
 void BkWingSmallBase::fn_8019B35C(SetAdapter *owner) {
     fn_8019B360(owner);
     fn_8019B404(GetPosition(), GetRotation());
-    m_control->fn_8017C680();
+    m_control->ResetCtrl();
 }
 
 void BkWingSmallBase::fn_8019B360(SetAdapter *owner) {
