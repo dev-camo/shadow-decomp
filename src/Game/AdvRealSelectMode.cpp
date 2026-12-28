@@ -59,8 +59,11 @@ CHECK_SIZEOF(MenuSettings<SelectValues>, 0x30);
 
 static const char *s_projectName = "csdFiles/SelectMode";
 
+/* Tour indices into s_tourNames (names from the CSD tour strings). */
+enum Tour { TOUR_SELECT_MODE = 0, TOUR_ICONS_BG = 1, TOUR_STAR = 2, TOUR_COUNT = 3 };
+
 /* The scene tours of the menu. */
-static const char *const s_tourNames[3] = {"SelectMode", "IconsBG", "Star"};
+static const char *const s_tourNames[TOUR_COUNT] = {"SelectMode", "IconsBG", "Star"};
 
 /* The "mission_picture" pattern of each stage. */
 static const int s_stagePatterns[Stage::Count] = {
@@ -223,12 +226,12 @@ void Phase::phaseImpl::UpdateLoad() {
 void Phase::phaseImpl::UpdateSelect() {
     switch (m_step) {
     case STEP_0:
-        m_tours.fn_8003C8D8(s_tourNames[0], true);
-        m_tours.fn_8003C8D8(s_tourNames[1], true);
-        m_tours.fn_8003C8D8(s_tourNames[2], true);
-        m_tours.GetTour(s_tourNames[0])->fn_8003DA58("HiLiteOpen", 1);
-        m_tours.GetTour(s_tourNames[1])->fn_8003DA58("HiLiteOpen", 1);
-        m_tours.GetTour(s_tourNames[2])->fn_8003DA58("HiLiteOpen", 1);
+        m_tours.fn_8003C8D8(s_tourNames[TOUR_SELECT_MODE], true);
+        m_tours.fn_8003C8D8(s_tourNames[TOUR_ICONS_BG], true);
+        m_tours.fn_8003C8D8(s_tourNames[TOUR_STAR], true);
+        m_tours.GetTour(s_tourNames[TOUR_SELECT_MODE])->fn_8003DA58("HiLiteOpen", 1);
+        m_tours.GetTour(s_tourNames[TOUR_ICONS_BG])->fn_8003DA58("HiLiteOpen", 1);
+        m_tours.GetTour(s_tourNames[TOUR_STAR])->fn_8003DA58("HiLiteOpen", 1);
         TintIconsAndLines(true, true);
         m_step = STEP_3;
         break;
@@ -300,9 +303,9 @@ void Phase::phaseImpl::UpdateSelect() {
                     played = true;
                 }
                 if (played) {
-                    m_tours.GetTour(s_tourNames[0])->fn_8003DA58("SelectOpen", 1);
-                    m_tours.GetTour(s_tourNames[1])->fn_8003DA58("SelectOpen", 1);
-                    m_tours.GetTour(s_tourNames[2])->fn_8003DA58("SelectOpen", 1);
+                    m_tours.GetTour(s_tourNames[TOUR_SELECT_MODE])->fn_8003DA58("SelectOpen", 1);
+                    m_tours.GetTour(s_tourNames[TOUR_ICONS_BG])->fn_8003DA58("SelectOpen", 1);
+                    m_tours.GetTour(s_tourNames[TOUR_STAR])->fn_8003DA58("SelectOpen", 1);
                     TintIconsAndLines(true, false);
                     m_step = STEP_4;
                     AudioManager::Instance()->Play(0xE003, 0, NULL);
@@ -359,9 +362,9 @@ void Phase::phaseImpl::UpdateSelect() {
                     ->SetUserPad(GetLastDecidePad());
             } else if (IsMenuButtonPressed(MENU_BUTTON_CANCEL, 4)) {
                 m_step = STEP_3;
-                m_tours.GetTour(s_tourNames[0])->fn_8003DA58("SelectClose", 1);
-                m_tours.GetTour(s_tourNames[1])->fn_8003DA58("SelectClose", 1);
-                m_tours.GetTour(s_tourNames[2])->fn_8003DA58("SelectClose", 1);
+                m_tours.GetTour(s_tourNames[TOUR_SELECT_MODE])->fn_8003DA58("SelectClose", 1);
+                m_tours.GetTour(s_tourNames[TOUR_ICONS_BG])->fn_8003DA58("SelectClose", 1);
+                m_tours.GetTour(s_tourNames[TOUR_STAR])->fn_8003DA58("SelectClose", 1);
                 TintIconsAndLines(false, false);
                 AudioManager::Instance()->Play(0xE004, 0, NULL);
                 m_panel.mode = PANEL_NONE;
@@ -370,10 +373,10 @@ void Phase::phaseImpl::UpdateSelect() {
         UpdateGrid(true);
         break;
     case STEP_2:
-        m_tours.GetTour(s_tourNames[2])->fn_8003CBEC()->GetNode("cursor")->SetEnabled(0);
-        m_tours.GetTour(s_tourNames[0])->fn_8003DA58("HiLiteClose", 1);
-        m_tours.GetTour(s_tourNames[1])->fn_8003DA58("HiLiteClose", 1);
-        m_tours.GetTour(s_tourNames[2])->fn_8003DA58("HiLiteClose", 1);
+        m_tours.GetTour(s_tourNames[TOUR_STAR])->fn_8003CBEC()->GetNode("cursor")->SetEnabled(0);
+        m_tours.GetTour(s_tourNames[TOUR_SELECT_MODE])->fn_8003DA58("HiLiteClose", 1);
+        m_tours.GetTour(s_tourNames[TOUR_ICONS_BG])->fn_8003DA58("HiLiteClose", 1);
+        m_tours.GetTour(s_tourNames[TOUR_STAR])->fn_8003DA58("HiLiteClose", 1);
         TintIconsAndLines(true, true);
         m_panel.mode = PANEL_NONE;
         ApplyNextState();
@@ -395,7 +398,8 @@ void Phase::phaseImpl::UpdateGrid(bool panelOpen) {
             if (stage != Stage::None) {
                 char name[0x20];
                 sprintf(name, "%04d", StageInfoTable::Instance()->GetRecord(stage)->stageNumber);
-                RCPtr<CNode> node = m_tours.GetTour(s_tourNames[2])->fn_8003CBEC()->GetNode(name);
+                RCPtr<CNode> node =
+                    m_tours.GetTour(s_tourNames[TOUR_STAR])->fn_8003CBEC()->GetNode(name);
                 if (node == lbl_805EE11C) {
                     continue;
                 }
@@ -448,8 +452,11 @@ void Phase::phaseImpl::UpdateGrid(bool panelOpen) {
     }
 }
 
+/* Rank icon node indices into s_rankNodes (names from the CSD node strings). */
+enum RankNode { RANK_NODE_DARK = 0, RANK_NODE_NORMAL = 1, RANK_NODE_HERO = 2, RANK_NODE_COUNT = 3 };
+
 /* The rank icons of the three parts in the information panel. */
-static const char *s_rankNodes[3] = {"rank_dark", "rank_normal", "rank_hero"};
+static const char *s_rankNodes[RANK_NODE_COUNT] = {"rank_dark", "rank_normal", "rank_hero"};
 
 /* Like UpdateExpertStage for extra stage slot (icon "1" to "10" of the "IconsBG" tour); stageNumber
  * is unused (method and parameter names inferred). */
@@ -457,14 +464,16 @@ void Phase::phaseImpl::UpdateExtraStage(Stage::Id stage, int stageNumber, int sl
                                         bool panelOpen) {
     char iconName[0x20];
     sprintf(iconName, "%d", slot + 1);
-    RCPtr<CNode> icon = m_tours.GetTour(s_tourNames[1])->fn_8003CBEC()->GetNode(iconName);
+    RCPtr<CNode> icon =
+        m_tours.GetTour(s_tourNames[TOUR_ICONS_BG])->fn_8003CBEC()->GetNode(iconName);
     if (icon == lbl_805EE11C) {
         return;
     }
-    RCPtr<CNode> cursor = m_tours.GetTour(s_tourNames[2])->fn_8003CBEC()->GetNode("cursor");
+    RCPtr<CNode> cursor = m_tours.GetTour(s_tourNames[TOUR_STAR])->fn_8003CBEC()->GetNode("cursor");
     if (selected) {
-        RCPtr<CNode> mission =
-            m_tours.GetTour(s_tourNames[0])->fn_8003CBEC()->GetNode("mission_picture");
+        RCPtr<CNode> mission = m_tours.GetTour(s_tourNames[TOUR_SELECT_MODE])
+                                   ->fn_8003CBEC()
+                                   ->GetNode("mission_picture");
         mission->SetPattern(s_stagePatterns[stage]);
         cursor->SetHidden(0);
         icon->GetTranslation();
@@ -473,50 +482,63 @@ void Phase::phaseImpl::UpdateExtraStage(Stage::Id stage, int stageNumber, int sl
         cursor->SetScaleX(0.5f);
         cursor->SetScaleY(0.5f);
 
-        RCPtr<CNode> text = m_tours.GetTour(s_tourNames[0])->fn_8003CBEC()->GetNode("text");
+        RCPtr<CNode> text =
+            m_tours.GetTour(s_tourNames[TOUR_SELECT_MODE])->fn_8003CBEC()->GetNode("text");
         text->SetPattern(1);
-        m_tours.GetTour(s_tourNames[0])->fn_8003CBEC()->GetNode("key_no")->SetHidden(1);
-        for (int i = 0; i < 3; i++) {
-            m_tours.GetTour(s_tourNames[0])->fn_8003CBEC()->GetNode(s_rankNodes[i])->SetHidden(1);
+        m_tours.GetTour(s_tourNames[TOUR_SELECT_MODE])
+            ->fn_8003CBEC()
+            ->GetNode("key_no")
+            ->SetHidden(1);
+        for (int i = 0; i < RANK_NODE_COUNT; i++) {
+            m_tours.GetTour(s_tourNames[TOUR_SELECT_MODE])
+                ->fn_8003CBEC()
+                ->GetNode(s_rankNodes[i])
+                ->SetHidden(1);
         }
         const UnkRecord_801E5684 &saved =
             UnkObject_800BB74C::Instance()->field_0x0.field_0x30.field_0x78[stage];
-        m_tours.GetTour(s_tourNames[0])->fn_8003CBEC()->GetNode(s_rankNodes[2])->SetHidden(0);
+        m_tours.GetTour(s_tourNames[TOUR_SELECT_MODE])
+            ->fn_8003CBEC()
+            ->GetNode(s_rankNodes[RANK_NODE_HERO])
+            ->SetHidden(0);
         if (saved.field_0x4[Mission::Type::Normal].field_0x0) {
             switch (saved.field_0x4[Mission::Type::Normal].rank) {
             case RANK_A:
-                m_tours.GetTour(s_tourNames[0])
+                m_tours.GetTour(s_tourNames[TOUR_SELECT_MODE])
                     ->fn_8003CBEC()
-                    ->GetNode(s_rankNodes[2])
+                    ->GetNode(s_rankNodes[RANK_NODE_HERO])
                     ->SetPattern(0);
                 break;
             case RANK_B:
-                m_tours.GetTour(s_tourNames[0])
+                m_tours.GetTour(s_tourNames[TOUR_SELECT_MODE])
                     ->fn_8003CBEC()
-                    ->GetNode(s_rankNodes[2])
+                    ->GetNode(s_rankNodes[RANK_NODE_HERO])
                     ->SetPattern(1);
                 break;
             case RANK_C:
-                m_tours.GetTour(s_tourNames[0])
+                m_tours.GetTour(s_tourNames[TOUR_SELECT_MODE])
                     ->fn_8003CBEC()
-                    ->GetNode(s_rankNodes[2])
+                    ->GetNode(s_rankNodes[RANK_NODE_HERO])
                     ->SetPattern(2);
                 break;
             case RANK_D:
-                m_tours.GetTour(s_tourNames[0])
+                m_tours.GetTour(s_tourNames[TOUR_SELECT_MODE])
                     ->fn_8003CBEC()
-                    ->GetNode(s_rankNodes[2])
+                    ->GetNode(s_rankNodes[RANK_NODE_HERO])
                     ->SetPattern(3);
                 break;
             case RANK_E:
-                m_tours.GetTour(s_tourNames[0])
+                m_tours.GetTour(s_tourNames[TOUR_SELECT_MODE])
                     ->fn_8003CBEC()
-                    ->GetNode(s_rankNodes[2])
+                    ->GetNode(s_rankNodes[RANK_NODE_HERO])
                     ->SetPattern(4);
                 break;
             }
         } else {
-            m_tours.GetTour(s_tourNames[0])->fn_8003CBEC()->GetNode(s_rankNodes[2])->SetPattern(5);
+            m_tours.GetTour(s_tourNames[TOUR_SELECT_MODE])
+                ->fn_8003CBEC()
+                ->GetNode(s_rankNodes[RANK_NODE_HERO])
+                ->SetPattern(5);
         }
         if (panelOpen) {
             UpdateKeyIcons(stage);
@@ -535,14 +557,15 @@ void Phase::phaseImpl::UpdateExpertStage(Stage::Id stage, int stageNumber, bool 
                                          bool panelOpen) {
     char iconName[0x20];
     sprintf(iconName, "%04d", stageNumber);
-    RCPtr<CNode> icon = m_tours.GetTour(s_tourNames[2])->fn_8003CBEC()->GetNode(iconName);
+    RCPtr<CNode> icon = m_tours.GetTour(s_tourNames[TOUR_STAR])->fn_8003CBEC()->GetNode(iconName);
     if (icon == lbl_805EE11C) {
         return;
     }
-    RCPtr<CNode> cursor = m_tours.GetTour(s_tourNames[2])->fn_8003CBEC()->GetNode("cursor");
+    RCPtr<CNode> cursor = m_tours.GetTour(s_tourNames[TOUR_STAR])->fn_8003CBEC()->GetNode("cursor");
     if (selected) {
-        RCPtr<CNode> mission =
-            m_tours.GetTour(s_tourNames[0])->fn_8003CBEC()->GetNode("mission_picture");
+        RCPtr<CNode> mission = m_tours.GetTour(s_tourNames[TOUR_SELECT_MODE])
+                                   ->fn_8003CBEC()
+                                   ->GetNode("mission_picture");
         mission->SetPattern(s_stagePatterns[stage]);
         cursor->SetHidden(0);
         icon->GetTranslation();
@@ -551,50 +574,63 @@ void Phase::phaseImpl::UpdateExpertStage(Stage::Id stage, int stageNumber, bool 
         cursor->SetScaleX(0.5f);
         cursor->SetScaleY(0.5f);
 
-        RCPtr<CNode> text = m_tours.GetTour(s_tourNames[0])->fn_8003CBEC()->GetNode("text");
+        RCPtr<CNode> text =
+            m_tours.GetTour(s_tourNames[TOUR_SELECT_MODE])->fn_8003CBEC()->GetNode("text");
         text->SetPattern(1);
-        m_tours.GetTour(s_tourNames[0])->fn_8003CBEC()->GetNode("key_no")->SetHidden(1);
-        for (int i = 0; i < 3; i++) {
-            m_tours.GetTour(s_tourNames[0])->fn_8003CBEC()->GetNode(s_rankNodes[i])->SetHidden(1);
+        m_tours.GetTour(s_tourNames[TOUR_SELECT_MODE])
+            ->fn_8003CBEC()
+            ->GetNode("key_no")
+            ->SetHidden(1);
+        for (int i = 0; i < RANK_NODE_COUNT; i++) {
+            m_tours.GetTour(s_tourNames[TOUR_SELECT_MODE])
+                ->fn_8003CBEC()
+                ->GetNode(s_rankNodes[i])
+                ->SetHidden(1);
         }
         const UnkRecord_801E5684 &saved =
             UnkObject_800BB74C::Instance()->field_0x0.field_0x30.field_0x78[stage];
-        m_tours.GetTour(s_tourNames[0])->fn_8003CBEC()->GetNode(s_rankNodes[2])->SetHidden(0);
+        m_tours.GetTour(s_tourNames[TOUR_SELECT_MODE])
+            ->fn_8003CBEC()
+            ->GetNode(s_rankNodes[RANK_NODE_HERO])
+            ->SetHidden(0);
         if (saved.field_0x4[Mission::Type::Normal].field_0x0) {
             switch (saved.field_0x4[Mission::Type::Normal].rank) {
             case RANK_A:
-                m_tours.GetTour(s_tourNames[0])
+                m_tours.GetTour(s_tourNames[TOUR_SELECT_MODE])
                     ->fn_8003CBEC()
-                    ->GetNode(s_rankNodes[2])
+                    ->GetNode(s_rankNodes[RANK_NODE_HERO])
                     ->SetPattern(0);
                 break;
             case RANK_B:
-                m_tours.GetTour(s_tourNames[0])
+                m_tours.GetTour(s_tourNames[TOUR_SELECT_MODE])
                     ->fn_8003CBEC()
-                    ->GetNode(s_rankNodes[2])
+                    ->GetNode(s_rankNodes[RANK_NODE_HERO])
                     ->SetPattern(1);
                 break;
             case RANK_C:
-                m_tours.GetTour(s_tourNames[0])
+                m_tours.GetTour(s_tourNames[TOUR_SELECT_MODE])
                     ->fn_8003CBEC()
-                    ->GetNode(s_rankNodes[2])
+                    ->GetNode(s_rankNodes[RANK_NODE_HERO])
                     ->SetPattern(2);
                 break;
             case RANK_D:
-                m_tours.GetTour(s_tourNames[0])
+                m_tours.GetTour(s_tourNames[TOUR_SELECT_MODE])
                     ->fn_8003CBEC()
-                    ->GetNode(s_rankNodes[2])
+                    ->GetNode(s_rankNodes[RANK_NODE_HERO])
                     ->SetPattern(3);
                 break;
             case RANK_E:
-                m_tours.GetTour(s_tourNames[0])
+                m_tours.GetTour(s_tourNames[TOUR_SELECT_MODE])
                     ->fn_8003CBEC()
-                    ->GetNode(s_rankNodes[2])
+                    ->GetNode(s_rankNodes[RANK_NODE_HERO])
                     ->SetPattern(4);
                 break;
             }
         } else {
-            m_tours.GetTour(s_tourNames[0])->fn_8003CBEC()->GetNode(s_rankNodes[2])->SetPattern(5);
+            m_tours.GetTour(s_tourNames[TOUR_SELECT_MODE])
+                ->fn_8003CBEC()
+                ->GetNode(s_rankNodes[RANK_NODE_HERO])
+                ->SetPattern(5);
         }
         if (panelOpen) {
             UpdateKeyIcons(stage);
@@ -618,11 +654,12 @@ void Phase::phaseImpl::UpdateStoryStage(Stage::Id stage, int stageNumber, bool s
     sprintf(starName, "star%04d", stageNumber);
     sprintf(pictureName, "pic%04d", stageNumber);
 
-    RCPtr<CNode> star = m_tours.GetTour(s_tourNames[2])->fn_8003CBEC()->GetNode(starName);
+    RCPtr<CNode> star = m_tours.GetTour(s_tourNames[TOUR_STAR])->fn_8003CBEC()->GetNode(starName);
     if (star == lbl_805EE11C) {
         return;
     }
-    RCPtr<CNode> pictureNode = m_tours.GetTour(s_tourNames[2])->fn_8003CBEC()->GetNode(pictureName);
+    RCPtr<CNode> pictureNode =
+        m_tours.GetTour(s_tourNames[TOUR_STAR])->fn_8003CBEC()->GetNode(pictureName);
     if (pictureNode == lbl_805EE11C) {
         return;
     }
@@ -650,10 +687,11 @@ void Phase::phaseImpl::UpdateStoryStage(Stage::Id stage, int stageNumber, bool s
         star->SetHidden(1);
     }
 
-    RCPtr<CNode> cursor = m_tours.GetTour(s_tourNames[2])->fn_8003CBEC()->GetNode("cursor");
+    RCPtr<CNode> cursor = m_tours.GetTour(s_tourNames[TOUR_STAR])->fn_8003CBEC()->GetNode("cursor");
     if (selected) {
-        RCPtr<CNode> mission =
-            m_tours.GetTour(s_tourNames[0])->fn_8003CBEC()->GetNode("mission_picture");
+        RCPtr<CNode> mission = m_tours.GetTour(s_tourNames[TOUR_SELECT_MODE])
+                                   ->fn_8003CBEC()
+                                   ->GetNode("mission_picture");
         mission->SetPattern(s_stagePatterns[stage]);
         cursor->SetHidden(0);
         star->GetTranslation();
@@ -664,17 +702,24 @@ void Phase::phaseImpl::UpdateStoryStage(Stage::Id stage, int stageNumber, bool s
 
         const UnkRecord_801E5684 &saved =
             UnkObject_800BB74C::Instance()->field_0x0.field_0x30.field_0x78[stage];
-        m_tours.GetTour(s_tourNames[0])
+        m_tours.GetTour(s_tourNames[TOUR_SELECT_MODE])
             ->fn_8003CBEC()
             ->GetNode("key_no")
             ->SetPattern(saved.fn_801E5700());
-        m_tours.GetTour(s_tourNames[0])->fn_8003CBEC()->GetNode("key_no")->SetHidden(0);
-        RCPtr<CNode> text = m_tours.GetTour(s_tourNames[0])->fn_8003CBEC()->GetNode("text");
+        m_tours.GetTour(s_tourNames[TOUR_SELECT_MODE])
+            ->fn_8003CBEC()
+            ->GetNode("key_no")
+            ->SetHidden(0);
+        RCPtr<CNode> text =
+            m_tours.GetTour(s_tourNames[TOUR_SELECT_MODE])->fn_8003CBEC()->GetNode("text");
         text->SetPattern(0);
         for (int i = 0; i < 3; i++) {
-            m_tours.GetTour(s_tourNames[0])->fn_8003CBEC()->GetNode(s_rankNodes[i])->SetHidden(0);
+            m_tours.GetTour(s_tourNames[TOUR_SELECT_MODE])
+                ->fn_8003CBEC()
+                ->GetNode(s_rankNodes[i])
+                ->SetHidden(0);
             if (!saved.field_0x4[i].field_0x0) {
-                m_tours.GetTour(s_tourNames[0])
+                m_tours.GetTour(s_tourNames[TOUR_SELECT_MODE])
                     ->fn_8003CBEC()
                     ->GetNode(s_rankNodes[i])
                     ->SetPattern(5);
@@ -682,31 +727,31 @@ void Phase::phaseImpl::UpdateStoryStage(Stage::Id stage, int stageNumber, bool s
             }
             switch (saved.field_0x4[i].rank) {
             case RANK_A:
-                m_tours.GetTour(s_tourNames[0])
+                m_tours.GetTour(s_tourNames[TOUR_SELECT_MODE])
                     ->fn_8003CBEC()
                     ->GetNode(s_rankNodes[i])
                     ->SetPattern(0);
                 break;
             case RANK_B:
-                m_tours.GetTour(s_tourNames[0])
+                m_tours.GetTour(s_tourNames[TOUR_SELECT_MODE])
                     ->fn_8003CBEC()
                     ->GetNode(s_rankNodes[i])
                     ->SetPattern(1);
                 break;
             case RANK_C:
-                m_tours.GetTour(s_tourNames[0])
+                m_tours.GetTour(s_tourNames[TOUR_SELECT_MODE])
                     ->fn_8003CBEC()
                     ->GetNode(s_rankNodes[i])
                     ->SetPattern(2);
                 break;
             case RANK_D:
-                m_tours.GetTour(s_tourNames[0])
+                m_tours.GetTour(s_tourNames[TOUR_SELECT_MODE])
                     ->fn_8003CBEC()
                     ->GetNode(s_rankNodes[i])
                     ->SetPattern(3);
                 break;
             case RANK_E:
-                m_tours.GetTour(s_tourNames[0])
+                m_tours.GetTour(s_tourNames[TOUR_SELECT_MODE])
                     ->fn_8003CBEC()
                     ->GetNode(s_rankNodes[i])
                     ->SetPattern(4);
@@ -737,14 +782,17 @@ void Phase::phaseImpl::UpdateKeyIcons(Stage::Id stage) {
         UnkObject_800BB74C::Instance()->field_0x0.field_0x30.field_0x78[stage];
     if (stage < Stage::BossBK1) {
         for (int i = 0; i < 5; i++) {
-            m_tours.GetTour(s_tourNames[0])
+            m_tours.GetTour(s_tourNames[TOUR_SELECT_MODE])
                 ->fn_8003CBEC()
                 ->GetNode(s_keyNodes[i])
                 ->SetEnabled(i < record.fn_801E5700());
         }
     } else {
         for (int i = 0; i < 5; i++) {
-            m_tours.GetTour(s_tourNames[0])->fn_8003CBEC()->GetNode(s_keyNodes[i])->SetEnabled(0);
+            m_tours.GetTour(s_tourNames[TOUR_SELECT_MODE])
+                ->fn_8003CBEC()
+                ->GetNode(s_keyNodes[i])
+                ->SetEnabled(0);
         }
     }
 }
@@ -775,9 +823,12 @@ void Phase::phaseImpl::TintIconsAndLines(bool clearIcons, bool clearLines) {
             }
             sprintf(name, "%04d", record->stageNumber);
             if (clearIcons) {
-                m_tours.GetTour(s_tourNames[1])->fn_8003CBEC()->GetNode(name)->ClearTint();
+                m_tours.GetTour(s_tourNames[TOUR_ICONS_BG])
+                    ->fn_8003CBEC()
+                    ->GetNode(name)
+                    ->ClearTint();
             } else {
-                m_tours.GetTour(s_tourNames[1])
+                m_tours.GetTour(s_tourNames[TOUR_ICONS_BG])
                     ->fn_8003CBEC()
                     ->GetNode(name)
                     ->SetTint(s_storyIconTint);
@@ -795,18 +846,24 @@ void Phase::phaseImpl::TintIconsAndLines(bool clearIcons, bool clearLines) {
         }
         sprintf(name, "%d", i + 1);
         if (clearIcons) {
-            m_tours.GetTour(s_tourNames[1])->fn_8003CBEC()->GetNode(name)->ClearTint();
+            m_tours.GetTour(s_tourNames[TOUR_ICONS_BG])->fn_8003CBEC()->GetNode(name)->ClearTint();
         } else {
-            m_tours.GetTour(s_tourNames[1])
+            m_tours.GetTour(s_tourNames[TOUR_ICONS_BG])
                 ->fn_8003CBEC()
                 ->GetNode(name)
                 ->SetTint(s_expertIconTint);
         }
     }
     if (clearLines) {
-        m_tours.GetTour(s_tourNames[0])->fn_8003CBEC()->GetNode("Null_lines")->ClearTint();
+        m_tours.GetTour(s_tourNames[TOUR_SELECT_MODE])
+            ->fn_8003CBEC()
+            ->GetNode("Null_lines")
+            ->ClearTint();
     } else {
-        m_tours.GetTour(s_tourNames[0])->fn_8003CBEC()->GetNode("Null_lines")->SetTint(s_lineTint);
+        m_tours.GetTour(s_tourNames[TOUR_SELECT_MODE])
+            ->fn_8003CBEC()
+            ->GetNode("Null_lines")
+            ->SetTint(s_lineTint);
     }
 }
 
@@ -1033,7 +1090,7 @@ bool Phase::phaseImpl::LoadProject() {
         Singleton<CsdProjectCache, CreateStatic<CsdProjectCache> >::Instance()->Load(s_projectName);
     if (m_project != NULL) {
         RCPtr<CSceneList> scenes = m_project->CreateScenes(0);
-        m_tours.fn_8003CEF8(scenes, s_tourNames, 3);
+        m_tours.fn_8003CEF8(scenes, s_tourNames, TOUR_COUNT);
         return true;
     }
     return false;
@@ -1044,14 +1101,16 @@ bool Phase::phaseImpl::LoadProject() {
 void Phase::phaseImpl::StartScenes() {
     m_tours.fn_8003CE5C();
     ResetSelection();
-    m_tours.GetTour(s_tourNames[2])->fn_8003CBEC()->GetNode("cursor")->SetHidden(1);
+    m_tours.GetTour(s_tourNames[TOUR_STAR])->fn_8003CBEC()->GetNode("cursor")->SetHidden(1);
     m_panel.mode = PANEL_NONE;
     m_panel.idleFrames = 0;
     if (UsesJapaneseButtons()) {
         RCPtr<CNode> node;
-        node = m_tours.GetTour(s_tourNames[0])->fn_8003CBEC()->GetNode("select_button");
+        node =
+            m_tours.GetTour(s_tourNames[TOUR_SELECT_MODE])->fn_8003CBEC()->GetNode("select_button");
         node->SetPattern(3);
-        node = m_tours.GetTour(s_tourNames[0])->fn_8003CBEC()->GetNode("exit_button");
+        node =
+            m_tours.GetTour(s_tourNames[TOUR_SELECT_MODE])->fn_8003CBEC()->GetNode("exit_button");
         node->SetPattern(3);
     }
 }

@@ -396,10 +396,20 @@ static LineVoice s_lineVoices[251] = {
     {3074, {7.281f, 5.848f}}, /* line 6623 */
 };
 
+/* Scene indices into s_sceneNames, plus SCENE_NONE for m_scene before a text scene opens (names
+ * from the CSD scene strings; SCENE_NONE inferred). */
+enum Scene {
+    SCENE_NONE = -1,
+    SCENE_SYNOPSIS = 0,
+    SCENE_SYNOPSIS2 = 1,
+    SCENE_BUTTON = 2,
+    SCENE_COUNT = 3
+};
+
 /* The project and its scenes: "Synopsis" and "Synopsis2" show the text (the two alternate so that
  * a new line set fades in while the old one fades out) and "Button" the prompt. */
 static const char *s_projectName = "csdFiles/Synopsis";
-static const char *const s_sceneNames[3] = {"Synopsis", "Synopsis2", "Button"};
+static const char *const s_sceneNames[SCENE_COUNT] = {"Synopsis", "Synopsis2", "Button"};
 
 /* The first text id of the voice table. */
 static const int kFirstLine = 6373;
@@ -480,14 +490,14 @@ class Phase::phaseImpl {
     /* 0x20 */ Node *m_tail;
     /* 0x24 */ int m_pattern;     /* the pattern shown */
     /* 0x28 */ int m_nextPattern; /* the pattern of the line in view */
-    /* 0x2C */ int m_scene;       /* -1 none, 0 or 1: the text scene in front */
+    /* 0x2C */ int m_scene;       /* SCENE_NONE, SCENE_SYNOPSIS or SCENE_SYNOPSIS2: front scene */
     /* 0x30 */ float m_speed;     /* scroll speed in units per second */
     /* 0x34 */ float m_voiceTimer;
 };
 CHECK_SIZEOF(Phase::phaseImpl, 0x38);
 
 Phase::phaseImpl::phaseImpl()
-    : m_state(STATE_LOAD), m_head(NULL), m_pattern(-1), m_nextPattern(-1), m_scene(-1) {
+    : m_state(STATE_LOAD), m_head(NULL), m_pattern(-1), m_nextPattern(-1), m_scene(SCENE_NONE) {
     /* The game clears m_tail with memset(this + 0x20, 0, 4) after the other members' stores
      * (call at USA 0x80341CA0). */
     memset(&m_tail, 0, sizeof(m_tail));
@@ -549,14 +559,15 @@ void Phase::phaseImpl::UpdateLoad() {
 void Phase::phaseImpl::UpdatePlay() {
     switch (m_step) {
     case STEP_0:
-        m_tours.GetTour(s_sceneNames[2])->fn_8003DA58("Open", 1);
-        m_tours.fn_8003C8D8(s_sceneNames[2], true);
-        m_tours.GetTour(s_sceneNames[0])->fn_8003DA58("Open", 1);
-        m_tours.fn_8003C8D8(s_sceneNames[0], true);
-        m_scene = 0;
+        m_tours.GetTour(s_sceneNames[SCENE_BUTTON])->fn_8003DA58("Open", 1);
+        m_tours.fn_8003C8D8(s_sceneNames[SCENE_BUTTON], true);
+        m_tours.GetTour(s_sceneNames[SCENE_SYNOPSIS])->fn_8003DA58("Open", 1);
+        m_tours.fn_8003C8D8(s_sceneNames[SCENE_SYNOPSIS], true);
+        m_scene = SCENE_SYNOPSIS;
         m_pattern = m_nextPattern = 22;
         {
-            RCPtr<CNode> node = m_tours.GetTour(s_sceneNames[0])->fn_8003CBEC()->GetNode("bg");
+            RCPtr<CNode> node =
+                m_tours.GetTour(s_sceneNames[SCENE_SYNOPSIS])->fn_8003CBEC()->GetNode("bg");
             node->SetPattern(m_pattern);
         }
         m_step = STEP_1;
@@ -575,7 +586,7 @@ void Phase::phaseImpl::UpdatePlay() {
         }
         if (m_tail->voice == 0 && m_tail->alpha <= 0.0f) {
             m_step = STEP_3;
-            m_tours.GetTour(s_sceneNames[0])->fn_8003DA58("Close", 1);
+            m_tours.GetTour(s_sceneNames[SCENE_SYNOPSIS])->fn_8003DA58("Close", 1);
             FadeOut(TRUE, TRUE, 1.0f);
         }
         break;
@@ -612,7 +623,7 @@ bool Phase::phaseImpl::LoadProject() {
         Singleton<CsdProjectCache, CreateStatic<CsdProjectCache> >::Instance()->Load(s_projectName);
     if (m_project != NULL) {
         RCPtr<CSceneList> scenes = m_project->CreateScenes(0);
-        if (scenes != lbl_805EE114 && m_tours.fn_8003CEF8(scenes, s_sceneNames, 3)) {
+        if (scenes != lbl_805EE114 && m_tours.fn_8003CEF8(scenes, s_sceneNames, SCENE_COUNT)) {
             return true;
         }
     }
@@ -631,32 +642,33 @@ void Phase::phaseImpl::ContinueStory() {
 
 /* When the line in view has another pattern, shows it on the other text scene: the scene in front
  * closes and the other opens with its "bg" node set to the pattern (name inferred). m_scene must
- * be -1, 0 or 1 (with any other value no scene is set and SetPattern is called on a null node). */
+ * be SCENE_NONE, SCENE_SYNOPSIS or SCENE_SYNOPSIS2 (with any other value no scene is set and
+ * SetPattern is called on a null node). */
 void Phase::phaseImpl::UpdateBackground() {
     if (m_pattern != m_nextPattern) {
         RCPtr<CNode> node;
         switch (m_scene) {
-        case -1:
-            m_tours.GetTour(s_sceneNames[0])->fn_8003DA58("Open", 1);
-            m_tours.fn_8003C8D8(s_sceneNames[0], true);
-            node = m_tours.GetTour(s_sceneNames[0])->fn_8003CBEC()->GetNode("bg");
-            m_scene = 0;
+        case SCENE_NONE:
+            m_tours.GetTour(s_sceneNames[SCENE_SYNOPSIS])->fn_8003DA58("Open", 1);
+            m_tours.fn_8003C8D8(s_sceneNames[SCENE_SYNOPSIS], true);
+            node = m_tours.GetTour(s_sceneNames[SCENE_SYNOPSIS])->fn_8003CBEC()->GetNode("bg");
+            m_scene = SCENE_SYNOPSIS;
             break;
-        case 0:
-            m_tours.GetTour(s_sceneNames[0])->fn_8003DA58("Close", 1);
-            m_tours.fn_8003C8D8(s_sceneNames[0], true);
-            m_tours.GetTour(s_sceneNames[1])->fn_8003DA58("Open", 1);
-            m_tours.fn_8003C8D8(s_sceneNames[1], true);
-            node = m_tours.GetTour(s_sceneNames[1])->fn_8003CBEC()->GetNode("bg");
-            m_scene = 1;
+        case SCENE_SYNOPSIS:
+            m_tours.GetTour(s_sceneNames[SCENE_SYNOPSIS])->fn_8003DA58("Close", 1);
+            m_tours.fn_8003C8D8(s_sceneNames[SCENE_SYNOPSIS], true);
+            m_tours.GetTour(s_sceneNames[SCENE_SYNOPSIS2])->fn_8003DA58("Open", 1);
+            m_tours.fn_8003C8D8(s_sceneNames[SCENE_SYNOPSIS2], true);
+            node = m_tours.GetTour(s_sceneNames[SCENE_SYNOPSIS2])->fn_8003CBEC()->GetNode("bg");
+            m_scene = SCENE_SYNOPSIS2;
             break;
-        case 1:
-            m_tours.GetTour(s_sceneNames[0])->fn_8003DA58("Open", 1);
-            m_tours.fn_8003C8D8(s_sceneNames[0], true);
-            node = m_tours.GetTour(s_sceneNames[0])->fn_8003CBEC()->GetNode("bg");
-            m_tours.GetTour(s_sceneNames[1])->fn_8003DA58("Close", 1);
-            m_tours.fn_8003C8D8(s_sceneNames[1], true);
-            m_scene = 0;
+        case SCENE_SYNOPSIS2:
+            m_tours.GetTour(s_sceneNames[SCENE_SYNOPSIS])->fn_8003DA58("Open", 1);
+            m_tours.fn_8003C8D8(s_sceneNames[SCENE_SYNOPSIS], true);
+            node = m_tours.GetTour(s_sceneNames[SCENE_SYNOPSIS])->fn_8003CBEC()->GetNode("bg");
+            m_tours.GetTour(s_sceneNames[SCENE_SYNOPSIS2])->fn_8003DA58("Close", 1);
+            m_tours.fn_8003C8D8(s_sceneNames[SCENE_SYNOPSIS2], true);
+            m_scene = SCENE_SYNOPSIS;
             break;
         }
         m_pattern = m_nextPattern;
