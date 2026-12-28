@@ -92,7 +92,7 @@ class ContainerSecret : public GadgetPickup::PickupBase {
     virtual void SetTransform(const Vector3 *position, const Angle3 *rotation);
     /* Clears m_flags and sets bit 1 of m_sweepFlags; builds m_charInfo (a PickupCharInfo with
      * ID_CONTAINER), installs OnCommand as its command unit's handler, creates its target
-     * (fn_801E4160 with 0x80 and 30), calls its SetName with "ContainerSecret", sets its category
+     * (CreateTarget with 0x80 and 30), calls its SetName with "ContainerSecret", sets its category
      * to CATEGORY_GADGET and installs OnSetGrabPosition as its grab position handler. Then it loads
      * the model from CONTAINERSECRET.BIN (CreateGadgetModelInfo with RESOURCE_COMMON_GADGET), calls
      * its CreateModel with MODEL_INDEX and 1 and its EnableCollisionSetting with 0 and m_charInfo
@@ -114,7 +114,8 @@ class ContainerSecret : public GadgetPickup::PickupBase {
      * 10. Then calls SetTransform with m_charInfo's position and rotation, without testing
      * m_charInfo, and enters STATE_START. */
     virtual void Reset(SetAdapter *owner);
-    /* True when bit 0 of flags and FLAG_PICKED are set, or bit 1 of flags and FLAG_DONE. */
+    /* True when TEST_PICKED of flags and FLAG_PICKED are set, or TEST_DONE of flags and
+     * FLAG_DONE. */
     virtual bool TestFlags(const BitSet32 &flags);
 
     /* The descriptor's factory: builds a ContainerSecret in a shared pointer, calls its Initialize

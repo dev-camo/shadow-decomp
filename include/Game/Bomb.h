@@ -25,8 +25,8 @@ namespace Bomb {
  * nothing when its sound setup returns null); after 0.13 seconds, when m_charCollision is not null,
  * it asks for an attack object for the probe (CreateAttack gives one only for a probe that passes
  * its dynamic cast) and grows the probe's radius from 5 to 50 over the next 0.87 seconds, then
- * finishes. Created by fn_800ED9E8 when its allocation succeeds. Method and member names are
- * inferred, and so are the parameters' pointer and const spellings. */
+ * finishes. Method and member names are inferred, and so are the parameters' pointer and const
+ * spellings. */
 class BombBlast : public Task {
   public:
     /* The values of m_state (names inferred). */
@@ -55,6 +55,10 @@ class BombBlast : public Task {
      * - STATE_FINISHED: finishes the task.
      * Then, in every state, updates m_charCollision when it is not null. */
     virtual void Update(float dt);
+
+    /* Creates a BombBlast at position under the Gadget root (only when the allocation succeeds).
+     * The bomb and ThrowVacuumBomb::Bomb::OnHit are the callers. */
+    static void Create(const Vector3 *position);
 
     /* The attack object's callback; it does nothing. */
     void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
@@ -85,14 +89,14 @@ CHECK_SIZEOF(BombBlast, 0x48);
  * - In STATE_HELD a ThrowCommand or CastCommand starts STATE_FLYING: UpdateMotion moves it under an
  *   acceleration and passes its movement to fn_801BFC28, whose true result enters STATE_BURST.
  * - In STATE_WAITING an attack that is not a jump enters STATE_BURST (see OnDamage).
- * - Each update in STATE_BURST asks fn_800ED9E8 for a BombBlast at its position (constructed only
- *   when its allocation succeeds), passes the breaker to AddScore with SCORE_BOMB when the
- *   breaker's weak pointer locks, and sets FLAG_DONE.
+ * - Each update in STATE_BURST creates a BombBlast at its position (only when the allocation
+ *   succeeds), passes the breaker to AddScore with SCORE_BOMB when the breaker's weak pointer
+ *   locks, and sets FLAG_DONE.
  * - In STATE_WAITING a VacuumCommand hands the model to fn_8033F0F8 and enters STATE_VACUUMED,
  *   where each update does the same as STATE_BURST without the BombBlast.
- * GadgetPickup::PickupBaseTask's update calls Update and then TestFlags with bit 1, which reports
- * FLAG_DONE, and finishes the task when it is true. Method, member and constant names are inferred,
- * and so are the parameters' pointer, reference and const spellings. */
+ * GadgetPickup::PickupBaseTask's update calls Update and then TestFlags with TEST_DONE, which
+ * reports FLAG_DONE, and finishes the task when it is true. Method, member and constant names are
+ * inferred, and so are the parameters' pointer, reference and const spellings. */
 class Bomb : public GadgetPickup::PickupBase {
   public:
     /* The values of m_state (names inferred from what each state does). */
@@ -141,7 +145,7 @@ class Bomb : public GadgetPickup::PickupBase {
     virtual void SetTransform(const Vector3 *position, const Angle3 *rotation);
     /* owner is not used. Clears m_flags and sets bit 1 of m_sweepFlags; builds m_charInfo (a
      * PickupCharInfo with ID_BOMB), installs OnCommand as its command unit's handler, creates its
-     * target (fn_801E4160 with 0x880 and 30), calls its SetName with "Bomb", sets its category to
+     * target (CreateTarget with 0x880 and 30), calls its SetName with "Bomb", sets its category to
      * CATEGORY_GADGET and installs OnSetGrabPosition as its grab position handler; loads the model
      * from BOMB.BIN and calls its CreateModel(0, 0) and its EnableCollisionSetting with "col" and
      * m_charInfo; when the attack object of the model's entry 0 locks, switches its attack off
@@ -166,12 +170,11 @@ class Bomb : public GadgetPickup::PickupBase {
      *   STATE_HELD.
      * - STATE_HELD: UpdateHeldPosition.
      * - STATE_FLYING: SetTransform with m_charInfo's position and rotation.
-     * - STATE_BURST: creates a BombBlast at m_charInfo's position with fn_800ED9E8 (constructed
-     *   only when its allocation succeeds), passes the breaker, when its weak pointer locks, to
-     *   AddScore with SCORE_BOMB and sets FLAG_DONE. It keeps this state, but FLAG_DONE finishes
-     *   the task after this update.
+     * - STATE_BURST: creates a BombBlast at m_charInfo's position (only when the allocation
+     *   succeeds), passes the breaker, when its weak pointer locks, to AddScore with SCORE_BOMB and
+     *   sets FLAG_DONE. It keeps this state, but FLAG_DONE finishes the task after this update.
      * - STATE_VACUUMED: the same without the BombBlast.
-     * Last, in every state, passes m_charInfo's position to its fn_801E413C. */
+     * Last, in every state, moves m_charInfo's target to its position (SetTargetPosition). */
     virtual void Update(float dt);
     /* When m_charInfo is not null, copies the owner's position (SetAdapter::GetPosition) and its
      * rotation converted to radians (SetAdapter::GetRotation) to it, the owner's com id to m_comId
@@ -182,13 +185,23 @@ class Bomb : public GadgetPickup::PickupBase {
      * 10. Then enters STATE_START, clears m_comId and calls SetTransform with m_charInfo's position
      * and rotation. */
     virtual void Reset(const Vector3 *position, const Angle3 *rotation);
-    /* True when bit 0 of flags and FLAG_PICKED are set, or bit 1 of flags and FLAG_DONE. */
+    /* True when TEST_PICKED of flags and FLAG_PICKED are set, or TEST_DONE of flags and
+     * FLAG_DONE. */
     virtual bool TestFlags(const BitSet32 &flags);
 
     /* The descriptor's factory: builds a Bomb in a shared pointer, calls its Initialize and Reset
      * with owner and creates a GadgetPickup::SetPickupBaseTask for it under the Gadget root (only
      * when the allocation succeeds; the result is not kept). */
     static void Create(SetAdapter *owner);
+    /* Hands out a bomb without a descriptor: builds a Bomb with owner in a shared pointer, calls
+     * its Initialize with null and its Reset with position and rotation, creates a
+     * GadgetPickup::PickupBaseTask for it under the Gadget root (only when the allocation succeeds)
+     * and calls SetRadius(radius) on the result without testing it for null. The task keeps radius
+     * squared and, only when that is > 0 (a NaN skips it), also finishes when no camera is closer
+     * to the bomb than radius (fn_80169BE4; behaviour inferred). The BombServer gadget is the only
+     * caller. */
+    static void Create(const Vector3 *position, const Angle3 *rotation,
+                       const boost::weak_ptr<CharInfo> &owner, float radius);
 
     /* While FLAG_ACCELERATE is set, adds field_0xA4 * field_0xA0 to m_charInfo's acceleration.
      * Advances m_charInfo's position and velocity by IntegrateMotion with that acceleration, a drag
@@ -245,12 +258,5 @@ class Bomb : public GadgetPickup::PickupBase {
 CHECK_SIZEOF(Bomb, 0xFC);
 
 } // namespace Bomb
-
-extern "C" {
-/* Creates a Bomb::BombBlast at position under the Gadget root (only when the allocation succeeds).
- * The bomb and fn_8033EE64 are the callers (the parameter's pointer and const spellings are
- * inferred). */
-void fn_800ED9E8(const Vector3 *position);
-}
 
 #endif

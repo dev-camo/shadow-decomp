@@ -361,7 +361,7 @@ void ThrowBombImpl::Update(float dt) {
         break;
     }
 
-    m_charInfo->fn_801E413C(&m_charInfo->m_position);
+    m_charInfo->SetTargetPosition(&m_charInfo->m_position);
 }
 
 void ThrowBombImpl::UpdateColor() {
@@ -749,7 +749,7 @@ void ThrowBombImpl::CreateCharInfo() {
     m_charInfo = boost::shared_ptr<PickupCharInfo>(new PickupCharInfo(CharInfo::ID_THROW_BOMB));
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&ThrowBombImpl::OnCommand, this, _1));
-    m_charInfo->fn_801E4160(boost::weak_ptr<CharInfo>(m_charInfo), 0, 30.0f);
+    m_charInfo->CreateTarget(boost::weak_ptr<CharInfo>(m_charInfo), 0, 30.0f);
     m_charInfo->SetName("ThrowBomb");
     m_charInfo->SetCategory(CharInfo::CATEGORY_GADGET);
     m_charInfo->m_rotateOrder = ROTATE_ORDER_ZXY;

@@ -54,9 +54,9 @@ CHECK_SIZEOF(ContainerParams, 0xC);
  *   is not null) and SpawnContents (fn_8033E828, which creates nothing for select 0 and lowers the
  *   position by 10 for select 4), then sets FLAG_DONE (see Update).
  * - In STATE_WAITING a VacuumCommand hands the model to fn_80254384 and enters STATE_VACUUMED.
- * GadgetPickup::PickupBaseTask's update calls Update and then TestFlags with bit 1, which reports
- * FLAG_DONE, and finishes the task when it is true. Method, member and constant names are inferred,
- * and so are the parameters' pointer, reference and const spellings. */
+ * GadgetPickup::PickupBaseTask's update calls Update and then TestFlags with TEST_DONE, which
+ * reports FLAG_DONE, and finishes the task when it is true. Method, member and constant names are
+ * inferred, and so are the parameters' pointer, reference and const spellings. */
 class ContainerNormal : public GadgetPickup::PickupBase {
   public:
     /* The values of m_state (names inferred from what each state does). */
@@ -104,7 +104,7 @@ class ContainerNormal : public GadgetPickup::PickupBase {
     /* Clears m_flags, sets bit 1 of m_sweepFlags and copies the owner's parameters into m_params
      * (SetAdapter::GetParams: only when the owner's parameter block is 0xC bytes); builds
      * m_charInfo (a PickupCharInfo with ID_CONTAINER), installs OnCommand as its command unit's
-     * handler, creates its target (fn_801E4160 with 0x80 and 30), calls its SetName with
+     * handler, creates its target (CreateTarget with 0x80 and 30), calls its SetName with
      * "ContainerNormal", sets its category to CATEGORY_GADGET and installs OnSetGrabPosition as its
      * grab position handler; then loads the model of m_params.model (LoadModel), enters STATE_START
      * and calls SetTransform with m_charInfo's position and rotation. None of the pointers is
@@ -128,7 +128,7 @@ class ContainerNormal : public GadgetPickup::PickupBase {
      * - STATE_FLYING: SetTransform with m_charInfo's position and rotation.
      * - STATE_BROKEN: SpawnDebris and SpawnContents; passes the breaker, when its weak pointer
      *   locks, to AddScore with GetScoreId(); sets FLAG_DONE. It stays in this state.
-     * Last, in every state, passes m_charInfo's position to its fn_801E413C. */
+     * Last, in every state, moves m_charInfo's target to its position (SetTargetPosition). */
     virtual void Update(float dt);
     /* When m_charInfo is not null, copies the owner's position (SetAdapter::GetPosition) and its
      * rotation converted to radians (SetAdapter::GetRotation) to it and raises the position by 10.
@@ -137,7 +137,8 @@ class ContainerNormal : public GadgetPickup::PickupBase {
      * copy, calls ReleaseModel and loads the model of the new m_params.model. Then calls
      * SetTransform with m_charInfo's position and rotation and enters STATE_START. */
     virtual void Reset(SetAdapter *owner);
-    /* True when bit 0 of flags and FLAG_PICKED are set, or bit 1 of flags and FLAG_DONE. */
+    /* True when TEST_PICKED of flags and FLAG_PICKED are set, or TEST_DONE of flags and
+     * FLAG_DONE. */
     virtual bool TestFlags(const BitSet32 &flags);
 
     /* The descriptor's factory: builds a ContainerNormal in a shared pointer, calls its Initialize

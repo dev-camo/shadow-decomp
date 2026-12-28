@@ -29,6 +29,7 @@
 #include <dolphin/types.h>
 
 using Effect::System::EffectElement;
+using HealingUnit::HealingBlast;
 using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
@@ -165,11 +166,11 @@ void Cannon::OnHit(const BulletHit &hit) {
     switch (m_kind) {
     case CannonKind::HealCannon01:
         AudioManager::Instance()->Play(0xE02E, &hit.m_position, 0, SE_OPTION_POSITION);
-        fn_80107060(m_owner, &hit.m_position, 0);
+        HealingBlast::Create(m_owner, &hit.m_position, HealingBlast::TYPE_LEVEL1);
         break;
     case CannonKind::HealCannon02:
         AudioManager::Instance()->Play(0xE02E, &hit.m_position, 0, SE_OPTION_POSITION);
-        fn_80107060(m_owner, &hit.m_position, 1);
+        HealingBlast::Create(m_owner, &hit.m_position, HealingBlast::TYPE_LEVEL2);
         break;
     default:
         CannonBomb::Create(this, m_kind, prevAttack);

@@ -22,7 +22,6 @@
 #include "Game/SwitchManager.h"
 #include "Game/AudioManager.h"
 #include "Game/CharaColliManager.h"
-#include "Game/fn_800EDA3C.h"
 #include "Game/fn_801BFC28.h"
 #include "Game/fn_8033F0F8.h"
 #include "Game/ResourceRequest.h"
@@ -65,7 +64,7 @@ void Bomb::Initialize(SetAdapter *owner) {
     m_charInfo = boost::shared_ptr<PickupCharInfo>(new PickupCharInfo(ID_BOMB));
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&Bomb::OnCommand, this, _1));
-    m_charInfo->fn_801E4160(boost::weak_ptr<CharInfo>(m_charInfo), 0x880, 30.0f);
+    m_charInfo->CreateTarget(boost::weak_ptr<CharInfo>(m_charInfo), 0x880, 30.0f);
     m_charInfo->SetName("Bomb");
     m_charInfo->SetCategory(CharInfo::CATEGORY_GADGET);
     m_charInfo->m_grabHandler =
@@ -141,7 +140,7 @@ void Bomb::Update(float dt) {
         break;
 
     case STATE_BURST:
-        fn_800ED9E8(&m_charInfo->m_position);
+        BombBlast::Create(&m_charInfo->m_position);
         if (boost::shared_ptr<CharInfo> breaker = m_breaker.lock()) {
             AddScore(breaker, SCORE_BOMB);
         }
@@ -156,14 +155,14 @@ void Bomb::Update(float dt) {
         break;
     }
 
-    m_charInfo->fn_801E413C(&m_charInfo->m_position);
+    m_charInfo->SetTargetPosition(&m_charInfo->m_position);
 }
 
 bool Bomb::TestFlags(const BitSet32 &flags) {
-    if (flags.Test(0) && m_flags.Test(FLAG_PICKED)) {
+    if (flags.Test(TEST_PICKED) && m_flags.Test(FLAG_PICKED)) {
         return true;
     }
-    if (flags.Test(1) && m_flags.Test(FLAG_DONE)) {
+    if (flags.Test(TEST_DONE) && m_flags.Test(FLAG_DONE)) {
         return true;
     }
     return false;
@@ -425,10 +424,10 @@ void Bomb::Bomb::Create(SetAdapter *owner) {
     new GadgetPickup::SetPickupBaseTask(parent, owner, unit);
 }
 
-extern "C" void fn_800EDA3C(const Vector3 *position, const Angle3 *rotation,
-                            const boost::weak_ptr<CharInfo> &owner, float radius) {
+void Bomb::Bomb::Create(const Vector3 *position, const Angle3 *rotation,
+                        const boost::weak_ptr<CharInfo> &owner, float radius) {
     boost::shared_ptr<GadgetPickup::PickupBase> unit =
-        boost::shared_ptr<GadgetPickup::PickupBase>(new Bomb::Bomb(owner));
+        boost::shared_ptr<GadgetPickup::PickupBase>(new Bomb(owner));
 
     unit->Initialize(0);
     unit->Reset(position, rotation);
@@ -438,8 +437,8 @@ extern "C" void fn_800EDA3C(const Vector3 *position, const Angle3 *rotation,
     task->SetRadius(radius);
 }
 
-extern "C" void fn_800ED9E8(const Vector3 *position) {
-    new Bomb::BombBlast(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), position);
+void Bomb::BombBlast::Create(const Vector3 *position) {
+    new BombBlast(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), position);
 }
 
 GadgetTypeInfo lbl_80524C78 = {

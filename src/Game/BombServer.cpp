@@ -12,8 +12,8 @@
 #include "Game/CharaColliManager.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/ResourceRequest.h"
-#include "Game/fn_800EDA3C.h"
-#include "Game/fn_801072C4.h"
+#include "Game/Bomb.h"
+#include "Game/HealingUnit.h"
 #include "Game/Geometry.h"
 #include "Game/TaskManager.h"
 #include "Game/SoundId.h"
@@ -102,13 +102,15 @@ void BombServer::UpdateBody(float dt) {
         if (m_timer < 0.0f) {
             m_probe->UnkSlot2(-1);
             if (m_params.type == TYPE_BOMB) {
-                fn_800EDA3C(&m_charInfo->m_position, &m_charInfo->m_rotation,
-                            boost::weak_ptr<CharInfo>(m_charInfo), m_owner->GetRangeWithMargin());
+                Bomb::Bomb::Create(&m_charInfo->m_position, &m_charInfo->m_rotation,
+                                   boost::weak_ptr<CharInfo>(m_charInfo),
+                                   m_owner->GetRangeWithMargin());
                 AudioManager::Instance()->Play(SE_Z6050_BOMBSERVER, &m_charInfo->m_position, 0,
                                                SE_OPTION_POSITION);
             } else {
-                fn_801072C4(&m_charInfo->m_position, &m_charInfo->m_rotation,
-                            boost::weak_ptr<CharInfo>(m_charInfo), m_owner->GetRangeWithMargin());
+                HealingUnit::HealingUnit::Create(&m_charInfo->m_position, &m_charInfo->m_rotation,
+                                                 boost::weak_ptr<CharInfo>(m_charInfo),
+                                                 m_owner->GetRangeWithMargin());
                 AudioManager::Instance()->Play(SE_Z6051_HEELSERVER, &m_charInfo->m_position, 0,
                                                SE_OPTION_POSITION);
             }

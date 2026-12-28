@@ -117,7 +117,8 @@ class ContainerWeapon : public GadgetPickup::PickupBase {
      * owner's parameter block is 8 bytes) in place of ContainerNormal's parameters: the model is
      * reloaded when m_params.kind changes. */
     virtual void Reset(SetAdapter *owner);
-    /* True when bit 0 of flags and FLAG_PICKED are set, or bit 1 of flags and FLAG_DONE. */
+    /* True when TEST_PICKED of flags and FLAG_PICKED are set, or TEST_DONE of flags and
+     * FLAG_DONE. */
     virtual bool TestFlags(const BitSet32 &flags);
 
     /* The descriptor's factory: builds a ContainerWeapon in a shared pointer, calls its Initialize

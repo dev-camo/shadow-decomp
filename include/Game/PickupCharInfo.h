@@ -38,18 +38,16 @@ class PickupCharInfo : public CharInfo {
     /* The override at 0x801E424C. */
     virtual void ReceiveCommand(CharCommand *command);
 
-    /* Passes the target's address (the pointer at 0x6C) and position to fn_800CCE38 (behaviour
-     * inferred from its body; the pointer spelling is inferred). Requires m_target to be
-     * initialized (non-null) and position to be non-null. */
-    void fn_801E413C(const Vector3 *position);
-    /* Stores in the target pointer at 0x6C the target that fn_801E7128 creates from owner and flags
-     * | 0x2020, then sets its range (behaviour inferred from its body; the parameter names and the
-     * const reference are inferred). Requires fn_801E7128 to return a non-null target (the store is
-     * unconditional). */
-    void fn_801E4160(const boost::weak_ptr<CharInfo> &owner, int flags, float range);
-    /* Calls the grab position handler at 0x74 with matrix when the handler is set (behaviour
-     * inferred from its body; the const is inferred). */
-    void fn_801E41C4(const Matrix34 *matrix);
+    /* Moves the target to position (fn_800CCE38). Requires m_target and position to be non-null
+     * (0x801E413C; the name and the pointer spelling are inferred). */
+    void SetTargetPosition(const Vector3 *position);
+    /* Stores in m_target the target that fn_801E7128 creates from owner and flags | 0x2020, then
+     * sets its range. Requires fn_801E7128 to return a non-null target, because the range is set
+     * without a test (0x801E4160; the names and the const reference are inferred). */
+    void CreateTarget(const boost::weak_ptr<CharInfo> &owner, int flags, float range);
+    /* Passes matrix to the grab position handler when one is set (0x801E41C4). The name is inferred
+     * from the handler's argument, SetGrabPositionArgs, and so is the const. */
+    void SetGrabPosition(const Matrix34 *matrix);
 
     /* 0x64 */ boost::shared_ptr<CharCommandUnit> m_commandUnit;
     /* 0x6C */ boost::shared_ptr<Target> m_target;

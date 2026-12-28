@@ -13,7 +13,7 @@ void PickupCharInfo::ReceiveCommand(CharCommand *command) {
     SendCommand(m_commandUnit, command);
 }
 
-void PickupCharInfo::fn_801E41C4(const Matrix34 *matrix) {
+void PickupCharInfo::SetGrabPosition(const Matrix34 *matrix) {
     if (!m_grabHandler.IsEmpty()) {
         SetGrabPositionArgs args;
         args.m_matrix = matrix;
@@ -21,11 +21,11 @@ void PickupCharInfo::fn_801E41C4(const Matrix34 *matrix) {
     }
 }
 
-void PickupCharInfo::fn_801E4160(const boost::weak_ptr<CharInfo> &owner, int flags, float range) {
+void PickupCharInfo::CreateTarget(const boost::weak_ptr<CharInfo> &owner, int flags, float range) {
     m_target = fn_801E7128(owner, flags | 0x2020);
     m_target->SetRange(range);
 }
 
-void PickupCharInfo::fn_801E413C(const Vector3 *position) {
+void PickupCharInfo::SetTargetPosition(const Vector3 *position) {
     fn_800CCE38(m_target.get(), *position);
 }
