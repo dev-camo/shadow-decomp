@@ -3,7 +3,6 @@
 #include "Game/StageMovie.h"
 #include "Game/NowLoading.h"
 #include "Game/TMovieManager.h"
-#include "Game/TPjsEventActionManager.h"
 #include "Game/Task.h"
 #include "Game/AllocateMemory.h"
 #include "Game/FileManager.h"

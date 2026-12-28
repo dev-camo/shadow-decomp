@@ -1,6 +1,7 @@
 #include "Game/StageTriggerEventTask.h"
 
 #include "Game/TBlockManage.h"
+#include "Game/EventControl.h"
 #include "Game/TPjsEventActionManager.h"
 #include "Game/FileManager.h"
 #include "Game/GameState.h"

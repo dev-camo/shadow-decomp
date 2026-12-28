@@ -6,6 +6,7 @@
 #include "Game/CSD/csdmScene.h"
 #include "Game/PlayerUtility.h"
 #include "Game/TGameInfomation.h"
+#include "Game/EventControl.h"
 #include "Game/TPjsEventActionManager.h"
 #include "Game/UnkCharacterId.h"
 #include "Game/AllocateMemory.h"

@@ -2,301 +2,154 @@
 #define GAME_TPJSEVENTACTIONSCENE_H
 
 #include <dolphin/types.h>
-#include "Game/MotionControl.h"
-#include "Game/TPjsEventActionManager.h"
-#include "Game/TTextureChangeManager.h"
-#include "Game/WorldIndex.h"
+#include "Game/EventLightLoader.h"
+#include "Game/PjsEventCamera.h"
+#include "Game/PjsEventCen.h"
+#include "Game/PjsEventObjectList.h"
+#include "Game/PjsEventPlayerList.h"
+#include "Game/Task.h"
+#include "Game/TPjsEventActionData.h"
 #include "layout_check.h"
 
-struct RpAtomic;
-struct RpClump;
-typedef struct RwMatrixTag RwMatrix;
-struct RwFrame;
-struct RpDMorphAnimation;
-class MotionBinding;
+struct UnkManagerNode_80013BC4;
+struct RwTexDictionary;
 class TOneFile;
-struct PackEntry;
 
-/* A frame result of UnkActor_80170A9C::fn_8016F67C (placeholder name). Matching workaround:
- * a one-word struct; the function clears it with memset and returns it in r3, and its callers
- * store it to the stack, which a plain RwFrame pointer does not reproduce. Revisit when the
- * original type is found. */
-struct UnkFrameRef_8016F67C {
-    /* 0x0 */ RwFrame *frame;
-};
-
-/* One clone of an event actor's model (placeholder name); the actor has room for 20. Number 0 is
- * the actor's own model, whose motions go to the actor's block at 0x20 (fn_80170440). Only the
- * members the scene code uses are mapped. */
-struct UnkActorClone_80170A9C {
-    /* The actor that owns the clone, and the clone's number (fn_80170540). */
-    /* 0x00 */ class UnkActor_80170A9C *field_0x0;
-    /* 0x04 */ s32 field_0x4;
-    /* The clone's clump. */
-    /* 0x08 */ RpClump *field_0x8;
-    /* The clone's load state: 2 once no cut is loading (meaning inferred). */
-    /* 0x0C */ s32 field_0xC;
-    /* The motion path fn_8016FAAC registers the cut's motion data under. */
-    /* 0x10 */ char field_0x10[0x2C];
-    /* 0x3C */ _stMtnPlayWork *field_0x3C;
-    /* 0x40 */ MotionBinding *motionBinding;
-    /* Motion data per cut, released to MotionResourceLoadItem once registered. */
-    /* 0x44 */ void *field_0x44[12];
-    /* The load state of each cut's motion data (0 none, 1 loading; meanings inferred). */
-    /* 0x74 */ s32 field_0x74[12];
-    /* The registered motion id, or -1. */
-    /* 0xA4 */ s32 field_0xA4;
-    /* The cut whose motion is playing; -1 from the actor's constructor. */
-    /* 0xA8 */ s32 field_0xA8;
-};
-CHECK_SIZEOF(UnkActorClone_80170A9C, 0xAC);
-
-/* The morph block at 0xC of an event actor (placeholder name). */
-struct UnkActorMorph_80170A9C {
-    /* The animation started on the main clump's atomics (name inferred). */
-    /* 0x00 */ RpDMorphAnimation *animation;
-    /* The morph's load state (1 while loading; name inferred). */
-    /* 0x04 */ s32 state;
-    /* The atomic objRpClumpGetAtomic finds in the main clump. */
-    /* 0x08 */ RpAtomic *field_0x8;
-    /* Set once the morph has been started (fn_8017000C). */
-    /* 0x0C */ bool field_0xC;
-    /* 0x10 */ u8 field_0x10[0x4];
-};
-CHECK_SIZEOF(UnkActorMorph_80170A9C, 0x14);
-
-/* A deferred call of an event actor (placeholder name): function(arg0, arg1). */
-struct UnkActorCall_80170A9C {
-    /* 0x0 */ void *field_0x0;
-    /* 0x4 */ void *field_0x4;
-    /* 0x8 */ void (*field_0x8)(void *arg0, void *arg1);
-};
-CHECK_SIZEOF(UnkActorCall_80170A9C, 0xC);
-
-/* The 0x84-byte block at 0x20 of an event actor (placeholder name), cleared as one object by the
- * actor's constructor. */
-struct UnkActorMotion_80170A9C {
-    /* The actor's motion control. */
-    /* 0x00 */ _stMtnPlayWork *field_0x0;
-    /* 0x04 */ MotionBinding *motionBinding;
-    /* The motion's load state: 1 while loading, 2 when done (meanings inferred). */
-    /* 0x08 */ s32 field_0x8;
-    /* The clump fn_8016F7F4 takes out of its world (meaning unknown). */
-    /* 0x0C */ RpClump *field_0xC;
-    /* The loaded motion file, which fn_80170298 registers with the pack list. */
-    /* 0x10 */ PackEntry *field_0x10;
-    /* The motion id stMtnCreatePlayWork creates the control from (the pack list id). */
-    /* 0x14 */ u32 field_0x14;
-    /* The motion's load state: 2 once loaded (meaning inferred). */
-    /* 0x18 */ s32 field_0x18;
-    /* Motion data and load state per cut, as in UnkActorClone_80170A9C. */
-    /* 0x1C */ void *field_0x1C[12];
-    /* 0x4C */ s32 field_0x4C[12];
-    /* The registered motion id, or -1. */
-    /* 0x7C */ s32 field_0x7C;
-    /* The cut whose motion is playing; -1 after the actor's constructor. */
-    /* 0x80 */ s32 field_0x80;
-};
-CHECK_SIZEOF(UnkActorMotion_80170A9C, 0x84);
-
-/* An actor of an event scene (placeholder name; the scene code allocates 0xFBC bytes and
- * constructs it with fn_80170A9C). Members are mapped from the constructor and the scene code. */
-class UnkActor_80170A9C {
+/* TPjsEventActionScene (class name from RTTI; vtable at USA 0x8052BA24): a 0x1C60-byte task that
+ * plays one scene of an event. Its constructor is at USA 0x80171A68. */
+class TPjsEventActionScene : public TPjsEventActionData, public Task {
   public:
-    /* Clears the actor and stores its name and arg2 (behaviour from its body). */
-    UnkActor_80170A9C(const char *name, TPjsEventActionScene *owner);
-    /* Takes the clumps out of their worlds and releases the clones, the main motion, its data,
-     * the morph animation and the main clump. */
-    ~UnkActor_80170A9C();
-    /* Clears field_0xE38 and takes field_0x20's clump and clones 1 to 19 out of their worlds;
-     * returns true (behaviour from its body). */
-    bool fn_8016F7F4();
-    /* Attaches the actor to node nodeId of target when target is non-null. */
-    void fn_8016F7D0(UnkActor_80170A9C *target, u32 nodeId);
-    /* Copies the attachment node's matrix to matrix and returns true; returns false when the
-     * actor is not attached or the node is missing (which also ends the attachment). */
-    bool fn_8016F73C(RwMatrix *matrix);
-    /* The attachment node's transform, or null; a missing node ends the attachment.
-     * Matching workaround: inferred inline helper (name and form inferred). fn_8016F73C's
-     * branches load null on each failed check before one shared test, which is how the compiler
-     * expands an inline function's early returns; revisit when another caller or the original
-     * name is found. */
-    MotionTransform *GetAttachTransform() {
-        if (!field_0xB0) {
-            return 0;
-        }
-        if (field_0xA4->field_0x20.field_0x0 == 0) {
-            return 0;
-        }
-        MotionTransform *transform =
-            stMtnGetNodeTransform(field_0xA4->field_0x20.field_0x0, field_0xA8);
-        if (transform == 0) {
-            field_0xB0 = false;
-            return 0;
-        }
-        return transform;
-    }
-    /* Sets field_0xE38, puts the main clump and clones 1 to 19 in the world m_worldIndex and
-     * attaches the frame effects to them; returns whether any clump was set (behaviour from its
-     * body). */
-    bool fn_8016F88C();
-    /* Whether the actor's calls are deferred (behaviour not yet recovered). */
-    bool fn_8016FEC4();
-    /* Switches the main motion and the motions of clones 1 to 19 to the current cut's, whose data
-     * it registers first (name inferred). The PS2 release (SLUS-21261) keeps it as a function at
-     * 0x2FD0B0, which its version of fn_8016FAAC calls. */
-    void SwitchMotions();
-    /* Per-frame update from event time from to time to: runs one deferred call while
-     * fn_8016FEC4 holds; otherwise switches motions to the current cut, steps the morph,
-     * places the clump and advances every motion to time to (behaviour from its body). */
-    void fn_8016FAAC(float from, float to);
-    /* Once the motions and the main clump are loaded, creates the motion helpers, starts the
-     * morph and copies the main clump for each clone with a motion (behaviour from its body). */
-    void fn_8017000C();
-    /* Creates the motion controls whose motions have loaded, then runs fn_8017000C. */
-    void fn_8017014C();
-    /* Starts loading archive entry index as the actor's motion; fn_80170298 receives it.
-     * Returns 1. */
-    int fn_801703EC(TOneFile *archive, int index);
-    /* Starts loading archive entry index as the morph animation; fn_801705EC receives it.
-     * Returns 1. */
-    int fn_8017061C(TOneFile *archive, int index);
-    /* Releases clones 1 to 19 (motion helper, control, motion id, loaded motion data and the
-     * cloned clump) and clears them all (behaviour from its body). */
-    void fn_8017079C();
-    /* Releases the main motion as fn_8017079C does a clone's: the helper, the control, the motion
-     * id and the loaded motion data (name inferred). The PS2 release (SLUS-21261) keeps it as a
-     * function at 0x2FDCF0, which the destructor calls. */
-    void ReleaseMotion();
-    /* The frame with the ID id under the main clump's frame (nRenderWare::SearchFrameFromFrameID),
-     * or null without a main clump. */
-    UnkFrameRef_8016F67C fn_8016F67C(int id);
-    /* Starts loading archive entry index as the main clump (fn_8017066C receives it) and picks
-     * the world from the entry's name. Returns 1. */
-    int fn_80170730(TOneFile *archive, int index);
-    /* Starts loading archive entry index as the motion of a clone in a cut of the event;
-     * fn_80170440 receives it. Returns 1. The North American Xbox release prints "the clone number
-     * is odd" when clone is not below 20 and "too many cuts" when cut is not below 12, both in
-     * Japanese (0x22A960, USA (GUPE8P) 0x80170540). */
-    int fn_80170540(TOneFile *archive, int index, int clone, int cut);
+    /* How far the scene has loaded. The names come from the texts of s_loadStateNames. From
+     * LOAD_STATE_LOADING_ONE on each text stands one entry before the state that it describes,
+     * because LOAD_STATE_START, which has no text (name inferred), was added later: in the E3 2005
+     * prototype (G9SJ8P) the constructor sets 0 (0x801BA4E4), requests the archive and sets 1
+     * (0x801BA590), and the numbers there, up to 7 for an error (0x801B9F04), fit the texts. ONE is
+     * the scene's archive (.one), TXD its textures and SCENE all its other parts. */
+    enum LoadState {
+        /* Nothing sets it. In the prototype it is the state before the archive is requested. */
+        LOAD_STATE_NONE = 0,
+        /* The archive has still to be requested (StartLoadArchive). */
+        LOAD_STATE_START = 1,
+        LOAD_STATE_LOADING_ONE = 2,
+        /* LoadTextures requests the textures and texture animations next. */
+        LOAD_STATE_LOAD_ONE_FINISH = 3,
+        LOAD_STATE_LOADING_TXD = 4,
+        /* LoadSceneEntries requests the other parts next. */
+        LOAD_STATE_LOAD_TXD_FINISH = 5,
+        LOAD_STATE_LOADING_SCENE = 6,
+        LOAD_STATE_LOAD_SCENE_FINISH = 7,
+        /* The archive had not loaded when its entries were to be requested (LoadTextures,
+         * LoadSceneEntries). */
+        LOAD_STATE_ERROR = 8
+    };
+    /* The texts of the load states (name inferred). The North American Xbox release has the table
+     * at 0x51B04C, with nine entries and a null as the last one, and reads it by the load state for
+     * the list of scene files that TPjsEventActionManager::Update prints there (0x2288C4,
+     * 0x228937). This release prints no list: the linker dropped the table, and the longer texts
+     * are left in the file's .rodata (USA (GUPE8P) 0x804C36B4). */
+    static const char *s_loadStateNames[LOAD_STATE_ERROR + 1];
 
-    /* The world that the actor's clumps go in; WORLD_O from the constructor. */
-    /* 0x000 */ WorldIndex m_worldIndex;
-    /* The actor's main clump, which fn_8016F88C puts in the world, and its load state (1 while
-     * loading, 2 when it is there). The North American Xbox release prints "there is a clump
-     * although loading has not finished" and the same about "a dmorph", in Japanese, when the
-     * actor's destructor finds one of the two in another state than 2 (0x229870, USA (GUPE8P)
-     * 0x801708BC). */
-    /* 0x004 */ RpClump *m_clump;
-    /* 0x008 */ s32 m_clumpState; /* name inferred */
-    /* 0x00C */ UnkActorMorph_80170A9C m_dmorph;
-    /* 0x020 */ UnkActorMotion_80170A9C field_0x20;
-    /* The actor and node this actor is attached to (fn_8016F7D0); fn_8016F73C reads the node's
-     * matrix while field_0xB0 is set (meanings inferred). */
-    /* 0x0A4 */ UnkActor_80170A9C *field_0xA4;
-    /* 0x0A8 */ u32 field_0xA8;
-    /* 0x0AC */ s32 field_0xAC;
-    /* 0x0B0 */ bool field_0xB0;
-    /* 0x0B4 */ UnkActorClone_80170A9C m_clones[20];
-    /* 0xE24 */ const char *field_0xE24;
-    /* 0xE28 */ bool field_0xE28;
-    /* 0xE2C */ s32 field_0xE2C;
-    /* 0xE30 */ float field_0xE30;
-    /* 0xE34 */ TPjsEventActionScene *field_0xE34;
-    /* 0xE38 */ bool field_0xE38;
-    /* Calls deferred while fn_8016FEC4 holds; fn_8016FAAC runs one per frame. The North American
-     * Xbox release prints "the delayed callback buffer is too small", in Japanese, when all are in
-     * use (0x229E50); the word is taken from there. */
-    /* 0xE3C */ UnkActorCall_80170A9C m_delayedCallbacks[32];
+    /* Scene number scene of the running event (0 is scene A) under parent. */
+    TPjsEventActionScene(Task *parent, int scene);
+    /* Releases the parts, the scene's loading and the texture animation nodes. */
+    virtual ~TPjsEventActionScene();
+
+    static const char *s_name;
+    /* Whether name has the extension .ADB, .CEN, .SNN, .SNB or .TXD (nFileName::CheckFileExt); they
+     * read nothing of the scene (names inferred). */
+    bool IsAdbFile(const char *name);
+    bool IsCenFile(const char *name);
+    bool IsSnnFile(const char *name);
+    bool IsSnbFile(const char *name);
+    bool IsTxdFile(const char *name);
+    /* Takes the next step of the scene's loading when the one before it has ended. Once every part
+     * has loaded, stores the end time of the camera motion in field_0x30 (name inferred). */
+    void UpdateLoad();
+    /* Task::Update override (slot 3 of the vtable): per-frame update by dt seconds. While loading
+     * it runs UpdateLoad; once ready (and unless field_0x68 is set) it advances the event time and
+     * updates every part of the scene. */
+    virtual void Update(float dt);
+    /* In LOAD_STATE_START, starts reading the scene's archive (fn_801716E0 is called when the read
+     * ends). When the event has a next scene, the archive gets a buffer that is large enough for
+     * either. Returns false while its allocation from HEAP_ETC (AllocateMemory) fails; from the
+     * 30th failure on it also tries HEAP_EVENT (name inferred). */
+    bool StartLoadArchive();
+    /* In LOAD_STATE_LOAD_ONE_FINISH, requests the archive's .TXD entries (fn_80171580) and .ADB
+     * texture animation entries (fn_80171544). In another state, or without the archive, sets
+     * LOAD_STATE_ERROR and returns false (name inferred). */
+    bool LoadTextures();
+    /* Hides the scene and releases its texture animation node, texture dictionary and archive
+     * (name inferred). */
+    void UnloadResources();
+    /* In LOAD_STATE_LOAD_TXD_FINISH, requests every entry from index 2 on, except the .TXD entries,
+     * from the part that loads its kind. In another state, or without the archive, sets
+     * LOAD_STATE_ERROR and returns false (name inferred). */
+    bool LoadSceneEntries();
+    /* Shows or hides the scene's actor tables when visible changes; the third table follows when
+     * field_0x3C >= 0 and is hidden otherwise (USA 0x801712F4; name inferred). */
+    void SetVisible(bool visible);
+    /* Whether the scene has loaded, runs (field_0x68 is clear) and its camera motion has ended
+     * (USA 0x80171124; name inferred). */
+    bool IsFinished();
+    /* For every actor of the first two tables that has a frame with id frameId, starts effect
+     * effectId at the frame's matrix when start is set; the effect handle is dropped (USA
+     * 0x80170C58; name inferred). */
+    void SpawnFrameEffect(int frameId, bool start, u32 effectId);
+
+    /* The scene number (a letter code) the manager compares with its list. */
+    /* 0x28 */ s32 field_0x28;
+    /* In frames of s_frame: where the scene starts, which is where the one before it ended (0 for
+     * the first); where its camera motion ends; and how far the scene is. When the last scene has
+     * less than 50 frames left, the manager's Update sets its own field_0x50 (meanings
+     * inferred). */
+    /* 0x2C */ float field_0x2C;
+    /* 0x30 */ float field_0x30;
+    /* 0x34 */ float field_0x34;
+    /* 0x38 */ float field_0x38;
+    /* 0x3C */ float field_0x3C;
+    /* The archive path, event\eventNNNN_sceneX.one (StartLoadArchive). */
+    /* 0x40 */ char field_0x40[0x20];
+    /* 0x60 */ LoadState m_loadState;
+    /* The event archive while it is open; released once it has no pending reads. */
+    /* 0x64 */ TOneFile *field_0x64;
+    /* While it is set, Update does not advance the scene once it has loaded. The manager's
+     * SetScenePaused and Update set and clear it. */
+    /* 0x68 */ bool field_0x68;
+    /* The visibility SetVisible last applied. */
+    /* 0x69 */ bool field_0x69;
+    /* 0x6A */ u8 field_0x6A[0x6C - 0x6A];
+    /* The archive buffer size: the larger of this scene's and the next scene's archive, rounded
+     * up to 32 bytes, kept across retries. */
+    /* 0x6C */ s32 field_0x6C;
+    /* The number of failed buffer allocations. */
+    /* 0x70 */ s32 field_0x70;
+    /* The scene's texture dictionary (fn_80171580). */
+    /* 0x74 */ RwTexDictionary *field_0x74;
+    /* What the entries of the archive belong to. The North American Xbox release prints it for each
+     * one that it requests: "%s ... center loading", "camera", "light", "player", "object" and
+     * "asobi" (0x22ACB0, USA (GUPE8P) 0x80171378). */
+    /* 0x78 */ UnkCenFile_80329514 m_center;
+    /* 0x180 */ UnkSceneTrack_80171B38 m_camera;
+    /* 0x1E0 */ EventLightLoader m_light;
+    /* The actor tables (SpawnFrameEffect reads the actors of the first two). */
+    /* 0x234 */ UnkSceneTableA_80170C58 m_player;
+    /* 0x1040 */ UnkSceneTableB_80170C58 m_object;
+    /* 0x164C */ UnkSceneTableB_80170C58 m_asobi;
+    /* The texture animation node the scene's actors attach to their main clumps (fn_8017066C); may
+     * be null. */
+    /* 0x1C58 */ UnkManagerNode_80013BC4 *field_0x1C58;
+    /* 0x1C5C */ u8 field_0x1C5C[0x1C60 - 0x1C5C];
 };
-CHECK_SIZEOF(UnkActor_80170A9C, 0xFBC);
-
-inline void UnkSceneTableA_80170C58::ReleaseActor(int index) {
-    if (field_0x0[index].field_0x0[0] != 0) {
-        delete field_0x0[index].field_0x34;
-        field_0x0[index].field_0x34 = 0;
-        field_0x0[index].field_0x0[0] = '\0';
-    }
-}
-
-inline void UnkSceneTableB_80170C58::ReleaseActor(int index) {
-    if (field_0x0[index].field_0x0[0] != 0) {
-        delete field_0x0[index].field_0x2C;
-        field_0x0[index].field_0x2C = 0;
-        field_0x0[index].field_0x0[0] = '\0';
-    }
-}
-
-/* The event models that belong to the main actor table (placeholder name): a name that a file
- * name contains, the actor's world and its opacity (fn_801729F0). */
-struct UnkEventModel_804C39E0 {
-    /* 0x0 */ const char *name;
-    /* 0x4 */ WorldIndex worldIndex;
-    /* 0x8 */ float opacity;
-};
-CHECK_SIZEOF(UnkEventModel_804C39E0, 0xC);
-extern const UnkEventModel_804C39E0 lbl_804C39E0[EVENT_MODEL_COUNT];
-
-/* The face part tags of actor names: none, "CHEEK", "EYEL" and "HEAD". */
-extern const char *lbl_8052BA58[FACE_PART_COUNT];
-
-/* The first model of lbl_804C39E0 whose name name contains (also without its pack prefix), or
- * EVENT_MODEL_NONE. */
-UnkEventModelId_80172E24 fn_80172E24(const char *name);
-/* Whether name belongs to a model of lbl_804C39E0. */
-bool fn_80172EB8(const char *name);
-/* Finds the world that a model named name belongs in (function name inferred). */
-void GetEventWorldIndex(WorldIndex *world, const char *name);
-
-/* The request fn_80170540 passes to its load callback (placeholder name; 8 bytes from
- * AllocateMemory, freed by the callback). */
-struct UnkCloneLoad_80170540 {
-    /* 0x0 */ UnkActorClone_80170A9C *field_0x0;
-    /* 0x4 */ s32 field_0x4;
-};
-CHECK_SIZEOF(UnkCloneLoad_80170540, 0x8);
-
-/* The TOneFile::OneFileLoadData callback of fn_80170540: stores a clone's loaded motion (data) for
- * the cut that user (an UnkCloneLoad_80170540) names. */
-void fn_80170440(void *data, void *user);
-
-/* The callbacks of fn_8017061C, fn_80170730 and fn_801703EC, which cast them to the archive's type.
- * Both parameters are typed because fn_8017066C has its arguments in the lowest saved registers,
- * r28 and r29 (USA (GUPE8P) 0x80170680-0x80170684), as parameters are; a local variable that a void
- * pointer is converted to gets a register above those of the owner. The types of the other two are
- * inferred from that. fn_801705EC stores the morph animation in the actor, fn_8017066C stores the
- * main clump and sets it up, and fn_80170298 stores the loaded motion, registers it and creates the
- * controls. */
-void fn_801705EC(RpDMorphAnimation *animation, UnkActor_80170A9C *actor);
-void fn_8017066C(RpClump *clump, UnkActor_80170A9C *actor);
-void fn_80170298(PackEntry *motions, UnkActor_80170A9C *actor);
-
-/* ".SNB" (placeholder name; defined in the camera track's file, which passes it to
- * nFileName::CheckFileExt in fn_80171DEC; the scene tests names against it in IsSnbFile). */
-extern const char lbl_805F4C60[];
-/* Two angles in degrees (58 and 44) that the camera track converts and passes to its camera mode
- * (fn_80171BA0); defined in Game/fn_80172560.cpp, the file of its .sdata position. */
-extern float lbl_805E6838[2];
-/* The "CLONE" tag of actor file names, whose two digits are the number of the clone (fn_80172868),
- * and a null pointer (defined in Game/fn_80172560.cpp). */
-extern const char *lbl_805E6830[2];
+CHECK_SIZEOF(TPjsEventActionScene, 0x1C60);
 
 /* The archive read callback of StartLoadArchive: gives the scene (user)
  * LOAD_STATE_LOAD_ONE_FINISH. */
 void fn_801716E0(void *user);
-
-/* The archive callback of the scene track (user): stores the .SNB file (data) and its camera
- * motion when the file is valid. */
-void fn_80171B54(void *data, void *user);
 
 /* Archive callbacks of the scene's loading (user is the scene): fn_80171580 stores the texture
  * dictionary (data) and sets its filter mode, fn_80171544 registers the texture animation data
  * (data) and stores the node. */
 void fn_80171580(void *data, void *user);
 void fn_80171544(void *data, void *user);
-
-/* RpClumpForAllAtomics callbacks over a clump's atomics (see the scene code). */
-RpAtomic *fn_8016F6D8(RpAtomic *atomic, void *data);
-RpAtomic *fn_8016F70C(RpAtomic *atomic, void *data);
 
 #endif

@@ -4,7 +4,6 @@
 #include "Game/Singleton.h"
 #include "Game/StageManager.h"
 #include "Game/TPauseManager.h"
-#include "Game/TPjsEventActionManager.h"
 #include "Game/Fade.h"
 #include "Game/UnkObject_80051734.h"
 #include "Game/AudioManager.h"

@@ -12,6 +12,7 @@
  *
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
+#include "Game/EventControl.h"
 #include "Game/TPjsEventActionManager.h"
 #include "Game/TPjsEventFolder.h"
 #include "Game/EventMovieManager.h"
