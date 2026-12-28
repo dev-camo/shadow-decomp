@@ -21,7 +21,7 @@
 #include "Game/EnemyManager.h"
 #include "Game/NpcManage.h"
 #include "Game/PlayerManager.h"
-#include "Game/UnkManager_80109D64.h"
+#include "Game/MessageManager.h"
 #include "Game/TaskManager.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -48,7 +48,7 @@ void ContinueAction::Update() {
     switch (m_state) {
     case 0:
         if (GetFadeState() == FadeManager::STATE_COVERED) {
-            UnkManager_80109D64::Instance()->fn_801FABE4();
+            MessageManager::Instance()->Clear();
             Sonicteam::System::Singleton<
                 Effect::PJS::EffectManagerPJS,
                 Sonicteam::System::CreateStatic<Effect::PJS::EffectManagerPJS> >::Instance()

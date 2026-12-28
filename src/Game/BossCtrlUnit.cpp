@@ -23,7 +23,7 @@
 #include "Game/PlayerManager.h"
 #include "Game/StageActionManager.h"
 #include "Game/StageStatus.h"
-#include "Game/UnkManager_80109D64.h"
+#include "Game/MessageManager.h"
 #include "Game/ResourceManager.h"
 #include "Game/UnkSingleton_8000DCC0.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
@@ -254,7 +254,7 @@ BossCtrlUnit_CheckFirstDamage::~BossCtrlUnit_CheckFirstDamage() {}
 
 bool BossCtrlUnit_CheckFirstDamage::Update(float arg) {
     if (m_param->field_0x24 < m_param->field_0x8) {
-        UnkManager_80109D64::Instance()->EntryMessage(m_messageId, m_messageBranch, 0, 0);
+        MessageManager::Instance()->EntryMessage(m_messageId, m_messageBranch, 0, 0);
         return true;
     }
     return false;

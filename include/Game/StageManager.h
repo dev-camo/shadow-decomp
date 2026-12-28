@@ -116,7 +116,7 @@ boost::shared_ptr<TMessageDisp> GetStageMessageDisp();
 /* Replaces the messages of the running stage by those called name, or by the stage's own
  * ("stgNNNN") when name is null, gives them to the managers that show messages and returns them. */
 boost::shared_ptr<TMessageDisp> LoadStageMessageDisp(const char *name);
-/* Closes the message manager and releases the messages of the running stage, which must exist. */
+/* Closes the MessageManager and releases the messages of the running stage, which must exist. */
 void ReleaseStageMessageDisp();
 
 /* StageStaffroll (class name from RTTI, base StageBase::Base, vtable at USA 0x8055F5AC): 0x8-byte

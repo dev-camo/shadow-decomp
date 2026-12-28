@@ -105,7 +105,7 @@
 #include "Game/NpcManage.h"
 #include "Game/MissionManager.h"
 #include "Game/PlayerManager.h"
-#include "Game/UnkManager_80109D64.h"
+#include "Game/MessageManager.h"
 #include "Game/StageTriggerEvent.h"
 #include "Game/TaskManager.h"
 #include "boost/shared_ptr.hpp"
@@ -139,7 +139,7 @@ extern "C" void CreateSingletons(void) {
     SonicteamUSA::System::Collision::UnkResultPool::Instance();
     UnkResultListPool::Instance();
     RangeTrianglePool::Instance();
-    UnkManager_80109D64::Instance();
+    MessageManager::Instance();
     Singleton<UnkManager_80117578, CreateStatic<UnkManager_80117578> >::Instance();
     UnkObject_801E68A4::Instance();
     UnkObject_80208D4C::Instance();
@@ -185,7 +185,7 @@ extern "C" void CreateSingletons(void) {
     TGameDefaultParam::Instance();
     UnkObjectSingleton_80051734::Instance();
     Singleton<UnkObject_801E29CC, CreateStatic<UnkObject_801E29CC> >::Instance();
-    UnkManager_80109D64::Instance();
+    MessageManager::Instance();
     Singleton<UnkBuildDate_801E4700, CreateStatic<UnkBuildDate_801E4700> >::Instance();
     RenderLevelManager::Instance();
     UnkObject_800BB74C::Instance();

@@ -9,7 +9,7 @@
  * linker keeps the whole .rodata of the file before it, whose Update addresses its strings from the
  * start of the section, and that section has no type name of boost::detail::sp_counted_base
  * (0x804C3C90-0x804C3DB0). The compiler writes the name into every file that uses
- * UnkManager_80109D64::Instance, as fn_80173C70 does, because the accessor's static object has a
+ * MessageManager::Instance, as fn_80173C70 does, because the accessor's static object has a
  * weak_ptr to destroy. */
 #include "Game/UnkManager_80170D8C.h"
 #include "Game/TFogSet.h"
@@ -17,7 +17,7 @@
 #include "Game/TPjsEventActionManager.h"
 #include "Game/AllocateMemory.h"
 #include "Game/FileManager.h"
-#include "Game/UnkManager_80109D64.h"
+#include "Game/MessageManager.h"
 #include "Game/UnkSingleton_8000DCC0.h"
 #include "Game/AudioManager.h"
 #include "Game/ByteOrder.h"
@@ -136,10 +136,10 @@ bool UnkManager_80170D8C::fn_80173CD4(int sceneNumber, float current, float prev
 }
 
 bool UnkManager_80170D8C::fn_80173C70(int id) const {
-    if (UnkManager_80109D64::Instance()->m_disableCount != 0) {
-        UnkManager_80109D64::Instance()->Enable();
-        UnkManager_80109D64::Instance()->EntryMessage(id, 0, 1, 0);
-        UnkManager_80109D64::Instance()->Disable();
+    if (MessageManager::Instance()->m_disableCount != 0) {
+        MessageManager::Instance()->Enable();
+        MessageManager::Instance()->EntryMessage(id, 0, 1, 0);
+        MessageManager::Instance()->Disable();
     }
     return false;
 }

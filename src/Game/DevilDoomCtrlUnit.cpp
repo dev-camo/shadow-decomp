@@ -33,7 +33,7 @@
 #include "Game/MotionControl.h"
 #include "Game/MotionRange.h"
 #include "Game/PlayerManager.h"
-#include "Game/UnkManager_80109D64.h"
+#include "Game/MessageManager.h"
 #include "rw/rpworld.h"
 #include <cmath>
 
@@ -964,10 +964,10 @@ void DevilDoomCtrlUnit_WingControl::OnDamage(AttackCallbackParam &param) {
             stMtnRequestBlendFrame(m_motions[side], 0, 70.0f);
             if (side == 0) {
                 stMtnRequestSingleMotion(m_motions[0], m_devilDoomParam->field_0x44 + 22);
-                UnkManager_80109D64::Instance()->EntryMessage(0x1A6, 0, 0, 0);
+                MessageManager::Instance()->EntryMessage(0x1A6, 0, 0, 0);
             } else {
                 stMtnRequestSingleMotion(m_motions[1], m_devilDoomParam->field_0x44 + 19);
-                UnkManager_80109D64::Instance()->EntryMessage(0x1A7, 0, 0, 0);
+                MessageManager::Instance()->EntryMessage(0x1A7, 0, 0, 0);
             }
             MotionRange range;
             stMtnGetRange(m_motions[1 - side], 0, &range);

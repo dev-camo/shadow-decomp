@@ -11,7 +11,7 @@
 #include "Game/Geometry.h"
 #include "Game/MotionControl.h"
 #include "Game/Random.h"
-#include "Game/UnkManager_80109D64.h"
+#include "Game/MessageManager.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include <dolphin/types.h>
@@ -193,13 +193,13 @@ class BlackDoomModeCtrlUnit_ATK_DISK : public BlackDoomCtrlUnit {
 #endif
         switch (g_gameState.currentStage.stageNumber) {
         case 610:
-            UnkManager_80109D64::Instance()->EntryMessage(255, 0, 0, 0);
+            MessageManager::Instance()->EntryMessage(255, 0, 0, 0);
             break;
         case 616:
-            UnkManager_80109D64::Instance()->EntryMessage(373, 0, 0, 0);
+            MessageManager::Instance()->EntryMessage(373, 0, 0, 0);
             break;
         case 617:
-            UnkManager_80109D64::Instance()->EntryMessage(387, 0, 0, 0);
+            MessageManager::Instance()->EntryMessage(387, 0, 0, 0);
             break;
         }
     }
@@ -257,13 +257,13 @@ class BlackDoomModeCtrlUnit_ATK_METEOR : public BlackDoomCtrlUnit {
         m_time = 0.0f;
         switch (g_gameState.currentStage.stageNumber) {
         case 610:
-            UnkManager_80109D64::Instance()->EntryMessage(256, 0, 0, 0);
+            MessageManager::Instance()->EntryMessage(256, 0, 0, 0);
             break;
         case 616:
-            UnkManager_80109D64::Instance()->EntryMessage(374, 0, 0, 0);
+            MessageManager::Instance()->EntryMessage(374, 0, 0, 0);
             break;
         case 617:
-            UnkManager_80109D64::Instance()->EntryMessage(388, 0, 0, 0);
+            MessageManager::Instance()->EntryMessage(388, 0, 0, 0);
             break;
         }
     }
@@ -325,13 +325,13 @@ class BlackDoomModeCtrlUnit_ATK_BOOMERANG : public BlackDoomCtrlUnit {
         m_blackDoomParam->m_motionAttribute = 0;
         switch (g_gameState.currentStage.stageNumber) {
         case 610:
-            UnkManager_80109D64::Instance()->EntryMessage(257, 0, 0, 0);
+            MessageManager::Instance()->EntryMessage(257, 0, 0, 0);
             break;
         case 616:
-            UnkManager_80109D64::Instance()->EntryMessage(375, 0, 0, 0);
+            MessageManager::Instance()->EntryMessage(375, 0, 0, 0);
             break;
         case 617:
-            UnkManager_80109D64::Instance()->EntryMessage(389, 0, 0, 0);
+            MessageManager::Instance()->EntryMessage(389, 0, 0, 0);
             break;
         }
     }
@@ -357,13 +357,13 @@ class BlackDoomModeCtrlUnit_START : public BlackDoomCtrlUnit {
         m_blackDoomParam->field_0x1A = 0;
         switch (g_gameState.currentStage.stageNumber) {
         case 610:
-            UnkManager_80109D64::Instance()->EntryMessage(251, 0, 0, 0);
+            MessageManager::Instance()->EntryMessage(251, 0, 0, 0);
             break;
         case 616:
-            UnkManager_80109D64::Instance()->EntryMessage(369, 0, 0, 0);
+            MessageManager::Instance()->EntryMessage(369, 0, 0, 0);
             break;
         case 617:
-            UnkManager_80109D64::Instance()->EntryMessage(383, 0, 0, 0);
+            MessageManager::Instance()->EntryMessage(383, 0, 0, 0);
             break;
         }
         CreateCsdOneShot("CsdFiles/BChara_BDoom", "bchara", "open");
@@ -388,13 +388,13 @@ class BlackDoomModeCtrlUnit_BELOW_HALF : public BlackDoomCtrlUnit {
         m_blackDoomParam->field_0x1A = 0;
         switch (g_gameState.currentStage.stageNumber) {
         case 610:
-            UnkManager_80109D64::Instance()->EntryMessage(253, 0, 0, 0);
+            MessageManager::Instance()->EntryMessage(253, 0, 0, 0);
             break;
         case 616:
-            UnkManager_80109D64::Instance()->EntryMessage(371, 0, 0, 0);
+            MessageManager::Instance()->EntryMessage(371, 0, 0, 0);
             break;
         case 617:
-            UnkManager_80109D64::Instance()->EntryMessage(385, 0, 0, 0);
+            MessageManager::Instance()->EntryMessage(385, 0, 0, 0);
             break;
         }
         fn_8034DF48(12, -2);
@@ -418,13 +418,13 @@ class BlackDoomModeCtrlUnit_DEATH : public BlackDoomCtrlUnit {
         m_blackDoomParam->field_0x1A = 0;
         switch (g_gameState.currentStage.stageNumber) {
         case 610:
-            UnkManager_80109D64::Instance()->EntryMessage(254, 0, 0, 0);
+            MessageManager::Instance()->EntryMessage(254, 0, 0, 0);
             break;
         case 616:
-            UnkManager_80109D64::Instance()->EntryMessage(372, 0, 0, 0);
+            MessageManager::Instance()->EntryMessage(372, 0, 0, 0);
             break;
         case 617:
-            UnkManager_80109D64::Instance()->EntryMessage(386, 0, 0, 0);
+            MessageManager::Instance()->EntryMessage(386, 0, 0, 0);
             break;
         }
         fn_8034DF48(7, -2);

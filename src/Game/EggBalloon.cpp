@@ -19,10 +19,9 @@
 #include "Game/GadgetModelInfo.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/Target.h"
-#include "Game/UnkActor_800740E4.h"
 #include "Game/UnkFrameSearch_80169E8C.h"
 #include "Game/MissionManager.h"
-#include "Game/UnkManager_80109D64.h"
+#include "Game/MessageManager.h"
 #include "Game/GiMissionTarget.h"
 #include "Game/Bullet.h"
 #include "Game/AudioManager.h"
@@ -179,9 +178,9 @@ void SetEggBalloon::Update(float dt) {
             SetStage(0);
             m_state = STATE_STAGE1;
 
-            int voice = fn_801FAAC4(MissionManager::Instance()->m_selected);
-            if (voice != -1) {
-                UnkManager_80109D64::Instance()->EntryMessage(0x430, voice, 0, 0);
+            int branch = GetMessageBranch(MissionManager::Instance()->m_selected);
+            if (branch != -1) {
+                MessageManager::Instance()->EntryMessage(0x430, branch, 0, 0);
             }
         }
         break;
@@ -191,9 +190,9 @@ void SetEggBalloon::Update(float dt) {
             SetStage(1);
             m_state = STATE_STAGE2;
 
-            int voice = fn_801FAAC4(MissionManager::Instance()->m_selected);
-            if (voice != -1) {
-                UnkManager_80109D64::Instance()->EntryMessage(0x431, voice, 0, 0);
+            int branch = GetMessageBranch(MissionManager::Instance()->m_selected);
+            if (branch != -1) {
+                MessageManager::Instance()->EntryMessage(0x431, branch, 0, 0);
             }
         }
         break;
@@ -203,9 +202,9 @@ void SetEggBalloon::Update(float dt) {
             SetStage(2);
             m_state = STATE_STAGE3;
 
-            int voice = fn_801FAAC4(MissionManager::Instance()->m_selected);
-            if (voice != -1) {
-                UnkManager_80109D64::Instance()->EntryMessage(0x432, voice, 0, 0);
+            int branch = GetMessageBranch(MissionManager::Instance()->m_selected);
+            if (branch != -1) {
+                MessageManager::Instance()->EntryMessage(0x432, branch, 0, 0);
             }
         }
         break;

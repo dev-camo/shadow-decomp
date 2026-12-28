@@ -21,7 +21,7 @@
 #include "Game/Geometry.h"
 #include "Game/MotionControl.h"
 #include "Game/MotionRange.h"
-#include "Game/UnkManager_80109D64.h"
+#include "Game/MessageManager.h"
 #include "boost/shared_ptr.hpp"
 
 using Effect::System::EffectElement;
@@ -310,9 +310,9 @@ BlackBull0412ModeCtrlUnit_BELOW_HALF::~BlackBull0412ModeCtrlUnit_BELOW_HALF() {
     m_blackBull0412Param->field_0x18 = 0;
     m_blackBull0412Param->m_neckTrackEnabled = 1;
     m_blackBull0412Param->field_0x1A = 1;
-    UnkManager_80109D64::Instance()->Enable();
-    UnkManager_80109D64::Instance()->EntryMessage(178, 2, 0, 0);
-    UnkManager_80109D64::Instance()->Disable();
+    MessageManager::Instance()->Enable();
+    MessageManager::Instance()->EntryMessage(178, 2, 0, 0);
+    MessageManager::Instance()->Disable();
 }
 
 /* Blends from motion 1 into motion 5 when motion 1 ends, and requests WAIT when motion 5 ends. */
@@ -346,9 +346,9 @@ BlackBull0412ModeCtrlUnit_GET_ATK::~BlackBull0412ModeCtrlUnit_GET_ATK() {
     if (!m_blackBull0412Param->m_dizzyActive &&
         m_blackBull0412Param->m_comboHits >= m_blackBull0412Param->m_params.maxComboHits) {
         if (m_blackBull0412Param->field_0x24 / m_blackBull0412Param->field_0x8 <= 0.5f) {
-            UnkManager_80109D64::Instance()->EntryMessage(181, 2, 0, 0);
+            MessageManager::Instance()->EntryMessage(181, 2, 0, 0);
         } else {
-            UnkManager_80109D64::Instance()->EntryMessage(180, 2, 0, 0);
+            MessageManager::Instance()->EntryMessage(180, 2, 0, 0);
         }
     }
 }
@@ -366,9 +366,9 @@ bool BlackBull0412ModeCtrlUnit_GET_ATK::Update(float arg) {
             if (!m_blackBull0412Param->m_dizzyActive &&
                 m_blackBull0412Param->m_comboHits >= m_blackBull0412Param->m_params.maxComboHits) {
                 if (m_blackBull0412Param->field_0x24 / m_blackBull0412Param->field_0x8 <= 0.5f) {
-                    UnkManager_80109D64::Instance()->EntryMessage(181, 2, 0, 0);
+                    MessageManager::Instance()->EntryMessage(181, 2, 0, 0);
                 } else {
-                    UnkManager_80109D64::Instance()->EntryMessage(180, 2, 0, 0);
+                    MessageManager::Instance()->EntryMessage(180, 2, 0, 0);
                 }
             }
         }

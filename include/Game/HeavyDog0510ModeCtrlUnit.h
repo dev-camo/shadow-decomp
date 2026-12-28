@@ -16,7 +16,7 @@
 #include "Game/MotionControl.h"
 #include "Game/MotionRange.h"
 #include "Game/Random.h"
-#include "Game/UnkManager_80109D64.h"
+#include "Game/MessageManager.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
 
@@ -178,7 +178,7 @@ class HeavyDog0510ModeCtrlUnit_ESCAPE : public HeavyDog0510CtrlUnit {
 
         if (m_heavyDog0510Param->m_energy >= m_heavyDog0510Param->m_maxEnergy) {
             m_heavyDog0510Param->field_0x14 = HeavyDogCtrlUnit::MODE_WAIT;
-            UnkManager_80109D64::Instance()->EntryMessage(0xF1, 0, 0, 0);
+            MessageManager::Instance()->EntryMessage(0xF1, 0, 0, 0);
         }
 
         if (m_heavyDog0510Param->m_targetPosition.y < -52.0f) {
@@ -266,7 +266,7 @@ class HeavyDog0510ModeCtrlUnit_START : public HeavyDog0510CtrlUnit {
         m_heavyDog0510Param->AddCtrlUnit(new BossCtrlUnit_PlayCameraMotion(
             m_heavyDog0510Param, 10, &g_zeroVector, &g_zeroRotation, 0.0f, 0.0f));
         m_heavyDog0510Param->field_0x1A = 0;
-        UnkManager_80109D64::Instance()->EntryMessage(0xEC, 0, 0, 0);
+        MessageManager::Instance()->EntryMessage(0xEC, 0, 0, 0);
         CreateCsdOneShot("CsdFiles/BChara_BFalcon", "bchara", "open");
     }
 
@@ -301,7 +301,7 @@ class HeavyDog0510ModeCtrlUnit_BELOW_HALF : public HeavyDog0510CtrlUnit {
         m_heavyDog0510Param->AddCtrlUnit(
             new BossCtrlUnit_PlayCameraMotion(m_heavyDog0510Param, 8, 0.0f, 0.0f));
         m_heavyDog0510Param->field_0x1A = 0;
-        UnkManager_80109D64::Instance()->EntryMessage(0xEE, 0, 0, 0);
+        MessageManager::Instance()->EntryMessage(0xEE, 0, 0, 0);
         fn_8034DF48(12, -2);
     }
 
@@ -339,7 +339,7 @@ class HeavyDog0510ModeCtrlUnit_DESTROY : public HeavyDog0510CtrlUnit {
         m_heavyDog0510Param->AddCtrlUnit(new BossCtrlUnit_PlayCameraMotion(
             m_heavyDog0510Param, 9, &g_zeroVector, &g_zeroRotation, 0.0f, 0.0f));
         m_heavyDog0510Param->field_0x1A = 0;
-        UnkManager_80109D64::Instance()->EntryMessage(0xEF, 0, 0, 0);
+        MessageManager::Instance()->EntryMessage(0xEF, 0, 0, 0);
         m_heavyDog0510Param->AddCtrlUnit(new HeavyDogCtrlUnit_DestroyEffect(m_heavyDog0510Param));
         fn_8034DF48(7, -2);
     }
@@ -387,7 +387,7 @@ class HeavyDog0510ModeCtrlUnit_ATK_BARRIER : public HeavyDog0510CtrlUnit {
         m_heavyDog0510Param->m_moveStopped = 0;
         m_heavyDog0510Param->m_turnStopped = 1;
         m_timer = 0.0f;
-        UnkManager_80109D64::Instance()->EntryMessage(0xF2, 0, 0, 0);
+        MessageManager::Instance()->EntryMessage(0xF2, 0, 0, 0);
         m_heavyDog0510Param->m_energy = m_heavyDog0510Param->m_maxEnergy + 1.0f;
         m_state = 0;
     }
@@ -416,7 +416,7 @@ class HeavyDog0510ModeCtrlUnit_ATK_BARRIER : public HeavyDog0510CtrlUnit {
             break;
         case 1:
             if (m_timer > m_heavyDog0510Param->m_params.barrierDuration) {
-                UnkManager_80109D64::Instance()->EntryMessage(0xF0, 0, 0, 0);
+                MessageManager::Instance()->EntryMessage(0xF0, 0, 0, 0);
                 m_heavyDog0510Param->field_0x14 = HeavyDogCtrlUnit::MODE_WAIT;
             }
             break;

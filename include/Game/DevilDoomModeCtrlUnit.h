@@ -10,7 +10,7 @@
 #include "Game/AudioManager.h"
 #include "Game/Geometry.h"
 #include "Game/MotionControl.h"
-#include "Game/UnkManager_80109D64.h"
+#include "Game/MessageManager.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
 
@@ -154,7 +154,7 @@ class DevilDoomModeCtrlUnit_CHAOS_CONTROL : public DevilDoomCtrlUnit {
         } else {
             m_warpForPsycho = 0;
         }
-        UnkManager_80109D64::Instance()->EntryMessage(429, 0, 0, 0);
+        MessageManager::Instance()->EntryMessage(429, 0, 0, 0);
         AudioManager::Instance()->Play(0x8134, 0, 0);
         fn_8034DF48(8, -2);
     }
@@ -186,7 +186,7 @@ class DevilDoomModeCtrlUnit_ATK_FIRE : public DevilDoomCtrlUnit {
         m_devilDoomParam->field_0x18 = 1;
         m_devilDoomParam->m_turnStopped = 0;
         m_devilDoomParam->m_neckTrackEnabled = 0;
-        UnkManager_80109D64::Instance()->EntryMessage(428, 0, 0, 0);
+        MessageManager::Instance()->EntryMessage(428, 0, 0, 0);
     }
     virtual ~DevilDoomModeCtrlUnit_ATK_FIRE();
     virtual bool Update(float arg);
@@ -295,7 +295,7 @@ class DevilDoomModeCtrlUnit_ATK_BIT2 : public DevilDoomCtrlUnit {
         m_devilDoomParam->m_bitPattern = DevilDoomVarParam::BIT_PATTERN_2;
         m_devilDoomParam->AddCtrlUnit(new DevilDoomCtrlUnit_BitAttackControl(m_devilDoomParam));
         m_devilDoomParam->m_motionAttribute = 0;
-        UnkManager_80109D64::Instance()->EntryMessage(427, 0, 0, 0);
+        MessageManager::Instance()->EntryMessage(427, 0, 0, 0);
     }
     virtual ~DevilDoomModeCtrlUnit_ATK_BIT2();
     virtual bool Update(float arg);
@@ -333,7 +333,7 @@ class DevilDoomModeCtrlUnit_START : public DevilDoomCtrlUnit {
         m_devilDoomParam->field_0x1A = 0;
         m_devilDoomParam->m_attackPhase = DevilDoomVarParam::ATTACK_PHASE_NONE;
         m_devilDoomParam->m_wingsEnabled = 0;
-        UnkManager_80109D64::Instance()->EntryMessage(420, 0, 0, 0);
+        MessageManager::Instance()->EntryMessage(420, 0, 0, 0);
         AudioManager::Instance()->Play(0x8144, 0, 0);
         CreateCsdOneShot("CsdFiles/BChara_DevDoom", "bchara", "open");
     }
@@ -388,7 +388,7 @@ class DevilDoomModeCtrlUnit_BELOW_HALF : public DevilDoomCtrlUnit {
         m_devilDoomParam->AddCtrlUnit(
             new DevilDoomCtrlUnit_DoomsEye(m_devilDoomParam, m_devilDoomParam->field_0x44 + 25));
         m_devilDoomParam->m_attackPhase = DevilDoomVarParam::ATTACK_PHASE_NONE;
-        UnkManager_80109D64::Instance()->EntryMessage(424, 0, 0, 0);
+        MessageManager::Instance()->EntryMessage(424, 0, 0, 0);
         AudioManager::Instance()->Play(0x8144, 0, 0);
         fn_8034DF48(12, -2);
     }
@@ -429,7 +429,7 @@ class DevilDoomModeCtrlUnit_DEATH : public DevilDoomCtrlUnit {
         m_devilDoomParam->field_0x1A = 0;
         m_devilDoomParam->m_attackPhase = DevilDoomVarParam::ATTACK_PHASE_NONE;
         m_devilDoomParam->m_wingsEnabled = 0;
-        UnkManager_80109D64::Instance()->EntryMessage(425, 0, 0, 0);
+        MessageManager::Instance()->EntryMessage(425, 0, 0, 0);
         AudioManager::Instance()->Play(0x8145, 0, 0);
         fn_8034DF48(7, -2);
     }

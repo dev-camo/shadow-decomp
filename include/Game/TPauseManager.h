@@ -116,10 +116,11 @@ class TPauseManager : public Task, public HandleUser {
     /* Clears the LandManager's field_0x180A and, when field_0x4C is set, plays sound 0xE001 through
      * AudioManager::Play and clears field_0x4C. */
     void fn_801E2F28();
-    /* Opens the pause menu: sets or clears field_0x3D, sets the two selections, calls fn_801FABE4,
-     * sets the task system's flag, g_gameState.isPaused, g_gameState.currentStage.isDeathDisabled
-     * and the LandManager's field_0x180A, starts the sound timer, pauses the streams
-     * (AudioManager::PauseADX), sets field_0x4C and requests StageAction::Pause. */
+    /* Opens the pause menu: sets or clears field_0x3D, sets the two selections, clears the messages
+     * (MessageManager::Clear), sets the task system's flag, g_gameState.isPaused,
+     * g_gameState.currentStage.isDeathDisabled and the LandManager's field_0x180A, starts the sound
+     * timer, pauses the streams (AudioManager::PauseADX), sets field_0x4C and requests
+     * StageAction::Pause. */
     void fn_801E2F88();
     /* Asks for the tasks to resume and goes to PAUSE_STATE_STEP when KeyboardManager::GetEntry
      * returns an object for index 0 of fn_80177D1C's keyboard manager and that object's
@@ -138,9 +139,9 @@ class TPauseManager : public Task, public HandleUser {
     /* True when field_0x4D is set and bit 0x10 of the first user pad's pressed word is set. */
     bool fn_801E3260();
     /* Unless g_gameState.sequence.isHardMode is set, queues the stage's message for the selected
-     * mission (StageInfo::missionMessage), when there is one: it calls fn_801FABE4 and passes the
-     * message's number and the selected mission icon, as the branch, to
-     * UnkManager_80109D64::EntryMessage. */
+     * mission (StageInfo::missionMessage), when there is one: it clears the messages
+     * (MessageManager::Clear) and passes the message's number and the selected mission icon, as the
+     * branch, to MessageManager::EntryMessage. */
     void fn_801E32C4();
     /* Acts on the selected pause text entry (the second selection word): returns 1 for entry 0 and
      * 3 for entry 1; for entry 2 it does what fn_801E3120 does for the answer 2 and returns 4;

@@ -3,7 +3,7 @@
  * functions last-defined first). */
 #include "Game/DiablonBehaviorBase.h"
 #include "Game/DiablonExecuter.h"
-#include "Game/UnkManager_80109D64.h"
+#include "Game/MessageManager.h"
 
 namespace Boss {
 namespace Diablon {
@@ -45,7 +45,7 @@ void Wipe::Update(float dt) {
     switch (m_state) {
     case 0:
         m_diablon->m_executer->SendAction(Parts::Action(Parts::Action::TYPE_WIPE_START));
-        UnkManager_80109D64::Instance()->EntryMessage(m_diablon->m_params->wipeMessageId, 0, 1, 0);
+        MessageManager::Instance()->EntryMessage(m_diablon->m_params->wipeMessageId, 0, 1, 0);
         ++m_state;
         break;
     case 1:

@@ -18,7 +18,7 @@
 #include "Game/MotionControl.h"
 #include "Game/MotionRange.h"
 #include "Game/Random.h"
-#include "Game/UnkManager_80109D64.h"
+#include "Game/MessageManager.h"
 #include "boost/shared_ptr.hpp"
 #include <cmath>
 
@@ -174,7 +174,7 @@ bool DevilDoomModeCtrlUnit_ATK_PSYCHO_PREPARE::Update(float arg) {
             m_devilDoomParam->AddCtrlUnit(
                 new DevilDoomCtrlUnit_PsychoObjectControl(m_devilDoomParam));
             m_devilDoomParam->m_motionAttribute = 0;
-            UnkManager_80109D64::Instance()->EntryMessage(426, 0, 0, 0);
+            MessageManager::Instance()->EntryMessage(426, 0, 0, 0);
             fn_8034DE74(8, -2, 3.0f);
         }
         if (stMtnControlWorkFlag(m_devilDoomParam->field_0x3C, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
@@ -285,7 +285,7 @@ DevilDoomModeCtrlUnit_CHAOS_CONTROL::~DevilDoomModeCtrlUnit_CHAOS_CONTROL() {
     m_devilDoomParam->field_0x18 = 0;
     m_devilDoomParam->field_0x1B = 0;
     m_devilDoomParam->m_wingsEnabled = 1;
-    UnkManager_80109D64::Instance()->EntryMessage(430, 0, 0, 0);
+    MessageManager::Instance()->EntryMessage(430, 0, 0, 0);
 }
 
 bool DevilDoomModeCtrlUnit_CHAOS_CONTROL::Update(float arg) {

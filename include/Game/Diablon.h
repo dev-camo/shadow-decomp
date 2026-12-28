@@ -88,11 +88,11 @@ struct DiablonParams {
     /* 0x84 */ float wipeConeHalfAngleDeg;
     /* 0x88 */ float wipeMinDist;
     /* 0x8C */ float wipeMaxDist;
-    /* Message/voice ids passed to UnkManager_80109D64::EntryMessage: Behavior::Event uses
-     * introMessageId (EVENT_INTRO), toUnderMessageId1/2 (EVENT_TO_UNDER at its end) and
-     * defeatMessageId1/2 (EVENT_DEFEAT at its start); Parts::Body uses firstDamageMessageId1/2 on
-     * the first damage hit (when FLAG_FIRST_DAMAGE is clear); Behavior::Wipe uses wipeMessageId,
-     * Behavior::Beam beamMessageId and Behavior::Bomb bombMessageId. */
+    /* Message/voice ids passed to MessageManager::EntryMessage: Behavior::Event uses introMessageId
+     * (EVENT_INTRO), toUnderMessageId1/2 (EVENT_TO_UNDER at its end) and defeatMessageId1/2
+     * (EVENT_DEFEAT at its start); Parts::Body uses firstDamageMessageId1/2 on the first damage hit
+     * (when FLAG_FIRST_DAMAGE is clear); Behavior::Wipe uses wipeMessageId, Behavior::Beam
+     * beamMessageId and Behavior::Bomb bombMessageId. */
     /* 0x90 */ s32 introMessageId;
     /* 0x94 */ s32 firstDamageMessageId1;
     /* 0x98 */ s32 firstDamageMessageId2;
@@ -103,9 +103,9 @@ struct DiablonParams {
     /* 0xAC */ s32 wipeMessageId;
     /* 0xB0 */ s32 beamMessageId;
     /* 0xB4 */ s32 bombMessageId;
-    /* Message ids that Parts::Charge passes to UnkManager_80109D64::EntryMessage:
-     * chargeStartMessageId on its first charging update after a TYPE_CONSUME_BOMB_CHARGE action,
-     * chargeFullMessageId when the charge level reaches 5. */
+    /* Message ids that Parts::Charge passes to MessageManager::EntryMessage: chargeStartMessageId
+     * on its first charging update after a TYPE_CONSUME_BOMB_CHARGE action, chargeFullMessageId
+     * when the charge level reaches 5. */
     /* 0xB8 */ s32 chargeStartMessageId;
     /* 0xBC */ s32 chargeFullMessageId;
     /* Boss Sonic's work points at the same tables (BossSonicWork::m_params). Its desires read

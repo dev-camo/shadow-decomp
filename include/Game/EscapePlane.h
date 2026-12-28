@@ -68,9 +68,9 @@ class SetEscapePlane : public PathObject {
      * m_hitTimer down to no less than 0. Then it runs the state:
      * - STATE_START enters STATE_STAGE0.
      * - STATE_STAGE0 to STATE_STAGE3 call SetStage with 0 to 3 once m_health is below 600, 400 or
-     *   200, or is 0 or less, and enter the next state; the first three also pass 0x4F2, 0x4F3 or
-     *   0x4F4 and fn_801FAAC4's result to UnkManager_80109D64::EntryMessage unless that result is
-     *   -1.
+     *   200, or is 0 or less, and enter the next state; the first three also queue the message
+     *   0x4F2, 0x4F3 or 0x4F4 in the branch of the selected mission (GetMessageBranch) if one is
+     *   selected.
      * - STATE_DEFEATED sets m_timer to 4; once STATE_COUNTDOWN has counted it down to 0 or less, it
      *   sets FLAG_FINISHED and enters STATE_FINISHED.
      * Last, while FLAG_STAGE_SOUND is set, it passes sound 0x7834 to AudioManager::Play at the

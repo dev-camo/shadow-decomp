@@ -110,15 +110,16 @@ CHECK_SIZEOF(PlayAction, 0x4);
 
 class EventAction : public IAction {
   public:
-    /* Freezes players/pause/sound/message managers (requires live sound manager from
-     * AudioManager::Instance()), caches sound mode (UnkObject_801723E0::Instance()->field_0x0 == 0)
-     * in file-local state (requires non-overlapping EventAction lifetimes), locks the hero and the
-     * dark gauge, and saves/clears g_gameState.displayFlags.isShown[0]. */
+    /* Ends Chaos Control, stops the play (CurrentStage::SetStopped, play speed 0) and the split
+     * screen, disables the pause menu and the messages, which get the layout for events
+     * (MessageManager::m_useCutsceneLayout), mutes the sounds for the event, removes the bullets,
+     * hides the players, locks both gauges and clears g_gameState.displayFlags.isShown[0]. The
+     * sound mode of the event stands in a variable of the file, so only one EventAction can exist
+     * at a time. */
     EventAction();
-    /* Unlocks the hero and the dark gauge, restores sound via
-     * AudioManager::Instance()->ReleaseMuteForEvent(cachedMode) (requires live sound manager),
-     * restores g_gameState.frameTime.play.scale = 1.0f and g_gameState.displayFlags.isShown[0], and
-     * unfreezes players and the message manager. */
+    /* Unlocks the gauges, ends the mute (AudioManager::ReleaseMuteForEvent), sets the play speed to
+     * 1, shows the players, enables the messages, clears m_useCutsceneLayout and restores
+     * g_gameState.displayFlags.isShown[0]. */
     ~EventAction();
 
     virtual void Update(); /* 0x80204B20 */
@@ -156,10 +157,9 @@ class GoalAction : public IAction {
      * g_gameState.sequence.canSkipEvent, sets g_gameState.currentStage.isDeathDisabled, and calls
      * fn_801D3928(). */
     GoalAction();
-    /* Unfreezes players, restores g_gameState.sequence.canSkipEvent, calls
-     * LandManager::Instance()->FreeAll(), sets LandManager::Instance()->m_loadingStopped, clears
-     * g_gameState.currentStage.isDeathDisabled, resumes message manager, and stops all sounds via
-     * AudioManager::Instance()->StopAll() (requires live sound manager). */
+    /* Shows the players, restores g_gameState.sequence.canSkipEvent, calls LandManager::FreeAll,
+     * sets LandManager::m_loadingStopped, clears g_gameState.currentStage.isDeathDisabled, enables
+     * the messages and stops all sounds (AudioManager::StopAll). */
     ~GoalAction();
 
     /* Drives the 11-state goal sequence (0..10): white fade-out, goal event playback, result
@@ -311,9 +311,9 @@ CHECK_SIZEOF(SaveAction, 0x10);
 class TryAgainAction : public IAction {
   public:
     /* Locks stage action requests, stops the play (CurrentStage::SetStopped), sets
-     * g_gameState.frameTime.play.scale = 0.0f, disables the messages
-     * (UnkManager_80109D64::Disable), sets the end mode of the action manager to EndMode::Exit, and
-     * calls PlayerManager::StopChaosControl on players. */
+     * g_gameState.frameTime.play.scale = 0.0f, disables the messages (MessageManager::Disable),
+     * sets the end mode of the action manager to EndMode::Exit, and calls
+     * PlayerManager::StopChaosControl on players. */
     TryAgainAction();
     /* Restores g_gameState.frameTime.play.scale = 1.0f, enables the messages, unlocks stage action
      * requests, and marks the GiGameOver task finished via GiGameOver::Close(). */
@@ -341,13 +341,13 @@ CHECK_SIZEOF(TryAgainAction, 0xC);
 
 class FlashbackAction : public IAction {
   public:
-    /* Freezes players/pause/sound/message managers (requires live sound manager from
-     * AudioManager::Instance()), sets g_gameState.frameTime.play.scale = 0.0f, clears
-     * g_gameState.splitScreen.screenMode, and initializes m_state to 0. */
+    /* Ends the players' DarkAwake and HeroAwake states (PlayerManager::EndAwake), stops the play
+     * (CurrentStage::SetStopped, play speed 0) and the split screen, disables the pause menu and
+     * the messages, which get the layout for events (MessageManager::m_useCutsceneLayout), mutes
+     * the sounds, removes the bullets and hides the players. */
     FlashbackAction();
-    /* Releases sound restriction via AudioManager::Instance()->ReleaseMute() (requires live sound
-     * manager), restores g_gameState.frameTime.play.scale = 1.0f, and unfreezes players and the
-     * message manager. */
+    /* Ends the mute (AudioManager::ReleaseMute), sets the play speed to 1, shows the players,
+     * enables the messages and clears m_useCutsceneLayout. */
     ~FlashbackAction();
 
     /* State 0: when no TPjsEventActionManager is active (UnkObject_801723E0::Instance()->field_0x0

@@ -24,7 +24,7 @@
 #include "Game/GadgetCharCollision.h"
 #include "Game/UnkManager_80009548.h"
 #include "Game/MissionManager.h"
-#include "Game/UnkManager_80109D64.h"
+#include "Game/MessageManager.h"
 #include "Game/SwitchManager.h"
 #include "Game/UnkRegistry_8010A458.h"
 #include "Game/ResourceManager.h"
@@ -116,7 +116,7 @@ void HintRing::SetHintRing::UpdateBody(float dt) {
         break;
 
     case 2:
-        if (UnkManager_80109D64::Instance()->IsFinished(m_messageId)) {
+        if (MessageManager::Instance()->IsFinished(m_messageId)) {
             m_flags.Set(0);
             m_flags.Reset(5);
             m_state = 1;
@@ -226,23 +226,23 @@ void HintRing::SetHintRing::OnCollision(ColliDetectArgs &args) {
                 m_messageId = 0;
 
                 if (m_params.branchId >= 0) {
-                    m_messageId = UnkManager_80109D64::Instance()->EntryMessage(
-                        m_params.messageId, m_params.branchId, 1, 0);
+                    m_messageId = MessageManager::Instance()->EntryMessage(m_params.messageId,
+                                                                           m_params.branchId, 1, 0);
                 } else {
                     switch (MissionManager::Instance()->m_selected) {
                     case Mission::Type::Normal:
-                        m_messageId = UnkManager_80109D64::Instance()->EntryMessage(
-                            m_params.messageId, 1, 1, 0);
+                        m_messageId =
+                            MessageManager::Instance()->EntryMessage(m_params.messageId, 1, 1, 0);
                         break;
 
                     case Mission::Type::Hero:
-                        m_messageId = UnkManager_80109D64::Instance()->EntryMessage(
-                            m_params.messageId, 2, 1, 0);
+                        m_messageId =
+                            MessageManager::Instance()->EntryMessage(m_params.messageId, 2, 1, 0);
                         break;
 
                     case Mission::Type::Dark:
-                        m_messageId = UnkManager_80109D64::Instance()->EntryMessage(
-                            m_params.messageId, 0, 1, 0);
+                        m_messageId =
+                            MessageManager::Instance()->EntryMessage(m_params.messageId, 0, 1, 0);
                         break;
                     }
                 }

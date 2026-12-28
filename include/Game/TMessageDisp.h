@@ -65,7 +65,7 @@ class TMessageDisp {
      * game hides messages or neither lookup succeeds. MessageTask passes a flag for a
      * change of message ID. DrawMessage ignores it. */
     const MessageEntry *DrawMessage(int id, int branch, int index, float x, float y,
-                                    s32 *outVoiceId, u8 idChanged);
+                                    s32 *outVoiceId, int idChanged);
 
     /* 0x00 */ RwTexDictionary *m_txd;
     /* 0x04 */ FontSlot m_fonts[MAX_FONTS];

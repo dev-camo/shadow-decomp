@@ -11,7 +11,7 @@
 #include "Game/fn_80169BB0.h"
 #include "Game/Geometry.h"
 #include "Game/MotionControl.h"
-#include "Game/UnkManager_80109D64.h"
+#include "Game/MessageManager.h"
 #include "boost/weak_ptr.hpp"
 #include <dolphin/types.h>
 #include "layout_check.h"
@@ -335,7 +335,7 @@ class BlackBull0210ModeCtrlUnit_DEATH : public BlackBull0210CtrlUnit {
             new BossCtrlUnit_PlayCameraMotion(m_blackBull0210Param, 8, 0.0f, 0.0f));
         m_blackBull0210Param->field_0x1A = 0;
         m_blackBull0210Param->m_motionAttribute = 0;
-        UnkManager_80109D64::Instance()->EntryMessage(167, 2, 0, 0);
+        MessageManager::Instance()->EntryMessage(167, 2, 0, 0);
         fn_8034DF48(7, -2);
     }
     virtual ~BlackBull0210ModeCtrlUnit_DEATH();
@@ -427,7 +427,7 @@ class BlackBull0210ModeCtrlUnit_START : public BlackBull0210CtrlUnit {
         m_blackBull0210Param->AddCtrlUnit(
             new BossCtrlUnit_PlayCameraMotion(m_blackBull0210Param, 6, 0.0f, 0.0f));
         m_blackBull0210Param->field_0x1A = 0;
-        UnkManager_80109D64::Instance()->EntryMessage(164, 0, 0, 0);
+        MessageManager::Instance()->EntryMessage(164, 0, 0, 0);
         CreateCsdOneShot("CsdFiles/BChara_BBull", "bchara", "open");
         m_blackBull0210Param->m_motionAttribute = 0;
     }

@@ -16,7 +16,7 @@
 #include "Game/Geometry.h"
 #include "Game/MotionControl.h"
 #include "Game/MotionRange.h"
-#include "Game/UnkManager_80109D64.h"
+#include "Game/MessageManager.h"
 #include "boost/shared_ptr.hpp"
 #include <cmath>
 
@@ -66,7 +66,7 @@ bool HeavyDog0410ModeCtrlUnit_ATK_BARRIER::Update(float arg) {
     case 1:
         m_heavyDog0410Param->m_travelDistance = 0.0f;
         if (m_timer > m_heavyDog0410Param->m_params.barrierDuration) {
-            UnkManager_80109D64::Instance()->EntryMessage(227, 0, 0, 0);
+            MessageManager::Instance()->EntryMessage(227, 0, 0, 0);
             m_heavyDog0410Param->field_0x14 = HeavyDogCtrlUnit::MODE_WAIT;
         }
         break;
@@ -221,7 +221,7 @@ bool HeavyDog0410ModeCtrlUnit_ESCAPE::Update(float arg) {
 
     if (m_heavyDog0410Param->m_energy >= m_heavyDog0410Param->m_maxEnergy) {
         m_heavyDog0410Param->field_0x14 = HeavyDogCtrlUnit::MODE_WAIT;
-        UnkManager_80109D64::Instance()->EntryMessage(228, 0, 0, 0);
+        MessageManager::Instance()->EntryMessage(228, 0, 0, 0);
     }
 
     if (m_heavyDog0410Param->m_targetDistance < m_heavyDog0410Param->m_params.barrierRadius) {

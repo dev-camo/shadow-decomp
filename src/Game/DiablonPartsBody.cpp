@@ -33,7 +33,7 @@
 #include "Game/AudioManager.h"
 #include "Game/CharaColliManager.h"
 #include "Game/MotionControl.h"
-#include "Game/UnkManager_80109D64.h"
+#include "Game/MessageManager.h"
 #include "Game/ScoreData.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
@@ -211,7 +211,7 @@ void Body::OnAction(const Action &action) {
         m_diablon->AddHp(-static_cast<const ActionDamage &>(action).m_damage);
         if (!m_diablon->m_flags.Test(Diablon::FLAG_FIRST_DAMAGE)) {
             m_diablon->m_flags.Set(Diablon::FLAG_FIRST_DAMAGE);
-            UnkManager_80109D64 *manager = UnkManager_80109D64::Instance();
+            MessageManager *manager = MessageManager::Instance();
             manager->EntryMessage(m_diablon->m_params->firstDamageMessageId1, 0, 1, 0);
             manager->EntryMessage(m_diablon->m_params->firstDamageMessageId2, 0, 0, 0);
         }

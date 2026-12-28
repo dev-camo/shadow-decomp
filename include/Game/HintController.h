@@ -26,9 +26,9 @@ namespace HintController {
  * turn. In state 0 it takes the next entry: one with message id -1 moves it to state 2, any other
  * starts the entry's delay in state 1. In state 1 it counts the delay down by dt; when the
  * remaining time is 0 or less (not when it is NaN) it requests the entry's message through
- * UnkManager_80109D64::EntryMessage and returns to state 0. When the branch is negative it passes
- * the type of the selected mission as the branch (MissionManager::m_selected, 0-2; for any other
- * value it makes no request but still returns to state 0). State 2 finishes the gadget
+ * MessageManager::EntryMessage and returns to state 0. When the branch is negative it passes the
+ * type of the selected mission as the branch (MissionManager::m_selected, 0-2; for any other value
+ * it makes no request but still returns to state 0). State 2 finishes the gadget
  * (Gadget::Deactivate and Finish). Member names and the names of the non-virtual methods are
  * inferred. */
 class HintController : public Gadget {

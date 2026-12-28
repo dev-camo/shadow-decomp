@@ -2,8 +2,7 @@
  * messages and their managers. File name inferred from the class. Definitions are in reverse
  * address order (deferred inlining emits functions last-defined first). */
 #include "Game/Message.h"
-#include "Game/UnkActor_800740E4.h"
-#include "Game/UnkManager_80109D64.h"
+#include "Game/MessageManager.h"
 
 namespace Mission {
 
@@ -12,8 +11,8 @@ Message::Message(const MessageRecord *record) : m_record(record) {}
 Message::~Message() {}
 
 void Message::Show(Type::Id missionType) {
-    UnkManager_80109D64::Instance()->EntryMessage(m_record->messageId, fn_801FAAC4(missionType), 0,
-                                                  0);
+    MessageManager::Instance()->EntryMessage(m_record->messageId, GetMessageBranch(missionType), 0,
+                                             0);
 }
 
 MessageManage::MessageManage(int id, Type::Id missionType) : m_missionType(missionType) {

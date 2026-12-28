@@ -10,7 +10,7 @@
 #include "Game/GameState.h"
 #include "Game/Render.h"
 #include "Game/Fade.h"
-#include "Game/UnkManager_80109D64.h"
+#include "Game/MessageManager.h"
 #include "Game/EventMovieManager.h"
 #include "Game/TMessageDisp.h"
 #include "Game/UnkObject_80051734.h"
@@ -62,7 +62,7 @@ CHECK_SIZEOF(StageMovie::SubtitlePlayer, 0xC);
 StageMovie::SubtitlePlayer::SubtitlePlayer(const char *path) : m_script(0) {
     m_msgData = boost::shared_ptr<TMessageDisp>(new TMessageDisp("Movie", true));
     if (m_msgData.get() != 0) {
-        UnkManager_80109D64::Instance()->Open(boost::weak_ptr<TMessageDisp>(m_msgData));
+        MessageManager::Instance()->Open(boost::weak_ptr<TMessageDisp>(m_msgData));
         int eventId;
         std::sscanf(path, "E%04d.sfd", &eventId);
         char scriptPath[64];
@@ -80,7 +80,7 @@ StageMovie::SubtitlePlayer::~SubtitlePlayer() {
         FreeMemory(m_script);
         m_script = 0;
     }
-    UnkManager_80109D64::Instance()->Close();
+    MessageManager::Instance()->Close();
 }
 
 void StageMovie::SubtitlePlayer::Update(s32 prevFrame, s32 curFrame) {
@@ -92,7 +92,7 @@ void StageMovie::SubtitlePlayer::Update(s32 prevFrame, s32 curFrame) {
         if (m_script->entries[i].frame > prevFrame && m_script->entries[i].frame <= curFrame) {
             msgId = m_script->entries[i].messageId;
             if (msgId >= 0) {
-                UnkManager_80109D64::Instance()->EntryMessage(msgId, 0, 1, 0);
+                MessageManager::Instance()->EntryMessage(msgId, 0, 1, 0);
             }
         }
     }
@@ -104,16 +104,16 @@ StageMovie::StageMovie(const char *path)
       m_subtitles(new SubtitlePlayer(path)) {
     NowLoading::Hide();
     strcpy(m_filename, path);
-    UnkManager_80109D64 *msg = UnkManager_80109D64::Instance();
-    msg->m_useCutsceneLayout = 1;
+    MessageManager *manager = MessageManager::Instance();
+    manager->m_useCutsceneLayout = true;
 }
 
 StageMovie::~StageMovie() {
     if (lbl_805EE0B0 != 0) {
         GetMovieManager()->Finish();
     }
-    UnkManager_80109D64 *msg = UnkManager_80109D64::Instance();
-    msg->m_useCutsceneLayout = 0;
+    MessageManager *manager = MessageManager::Instance();
+    manager->m_useCutsceneLayout = false;
 }
 
 /* Name inferred; original 8-byte helper at USA 0x802D2D38 called by ~StageMovie and Update. */

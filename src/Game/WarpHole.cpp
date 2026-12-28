@@ -253,7 +253,7 @@ ManagerTask::~ManagerTask() {
     }
 
     if (StageActionManager::Instance()->m_actionId != StageAction::Goal) {
-        /* Japan and PAL test the pads' messages here, USA the message manager's fade. */
+        /* USA asks the save messages here (SaveMessageManager), Japan and PAL those of the pads. */
 #if defined(VERSION_GUPE8P)
         if (Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()
                 ->IsHidden()) {

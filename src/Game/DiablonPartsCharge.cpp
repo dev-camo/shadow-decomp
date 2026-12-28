@@ -3,7 +3,7 @@
  * last-defined first). */
 #include "Game/DiablonPartsCharge.h"
 #include "Game/DiablonEffect.h"
-#include "Game/UnkManager_80109D64.h"
+#include "Game/MessageManager.h"
 #include "Game/AudioManager.h"
 
 namespace Boss {
@@ -45,7 +45,7 @@ void Charge::Update(float dt) {
     if (m_diablon->m_flags.Test(Diablon::FLAG_CHARGING) && m_diablon->m_chargeLevel < 5) {
         if (m_flags.Test(0)) {
             m_flags.Reset(0);
-            UnkManager_80109D64 *manager = UnkManager_80109D64::Instance();
+            MessageManager *manager = MessageManager::Instance();
             manager->EntryMessage(m_diablon->m_params->chargeStartMessageId, 0, 1, 0);
         }
         if (m_sound.m_owner == 0) {
@@ -57,7 +57,7 @@ void Charge::Update(float dt) {
             m_diablon->AddChargeLevel(1);
             m_riseEffect = m_diablon->m_effect->RequestEffect(m_matrix, 0x1F);
             if (m_diablon->m_chargeLevel >= 5) {
-                UnkManager_80109D64 *manager = UnkManager_80109D64::Instance();
+                MessageManager *manager = MessageManager::Instance();
                 manager->EntryMessage(m_diablon->m_params->chargeFullMessageId, 0, 1, 0);
                 AudioManager::Instance()->Play(0x7E2F, &m_diablon->m_position, 0,
                                                SE_OPTION_POSITION);

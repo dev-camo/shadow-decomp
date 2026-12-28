@@ -3,7 +3,7 @@
  * functions last-defined first). */
 #include "Game/DiablonBehaviorBase.h"
 #include "Game/DiablonExecuter.h"
-#include "Game/UnkManager_80109D64.h"
+#include "Game/MessageManager.h"
 
 namespace Boss {
 namespace Diablon {
@@ -61,8 +61,7 @@ void Beam::Update(float dt) {
             m_diablon->m_executer->SendAction(Parts::Action(Parts::Action::TYPE_BEAM_AIM));
             m_diablon->m_executer->SendAction(
                 Parts::Action(Parts::Action::TYPE_CONSUME_BEAM_CHARGE));
-            UnkManager_80109D64::Instance()->EntryMessage(m_diablon->m_params->beamMessageId, 0, 1,
-                                                          0);
+            MessageManager::Instance()->EntryMessage(m_diablon->m_params->beamMessageId, 0, 1, 0);
             m_timer = 0.0f;
             ++m_state;
         }

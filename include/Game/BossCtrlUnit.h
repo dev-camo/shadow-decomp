@@ -59,7 +59,7 @@ class BossCtrlUnit_CheckFirstDamage : public BossCtrlUnit {
     virtual ~BossCtrlUnit_CheckFirstDamage();
     virtual bool Update(float arg);
 
-    /* Passed to UnkManager_80109D64::EntryMessage once health drops below max health. */
+    /* Passed to MessageManager::EntryMessage once health drops below max health. */
     /* 0x0C */ s32 m_messageId;
     /* 0x10 */ s32 m_messageBranch;
 };
