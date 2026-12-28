@@ -30,6 +30,9 @@ namespace Parts {
  * const spellings. The factory allocates 0x60 bytes. */
 class Charge : public PartsBase {
   public:
+    /* Bit indices in m_flags (name inferred from Update and OnAction). */
+    enum Flag { FLAG_SEND_CHARGE_START_MESSAGE = 0 };
+
     Charge(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon, Matrix34 *matrix);
     virtual ~Charge();
     virtual void Update(float dt);
@@ -53,8 +56,8 @@ class Charge : public PartsBase {
     /* 0x38 */ boost::weak_ptr< ::Effect::System::EffectElement> m_levelEffect;
     /* The charging sound, played while charging. */
     /* 0x40 */ AudioLoopHandle m_sound;
-    /* Bit 0 is set by TYPE_CONSUME_BOMB_CHARGE actions: the next charging update sends
-     * m_params->chargeStartMessageId. */
+    /* FLAG_SEND_CHARGE_START_MESSAGE is set by TYPE_CONSUME_BOMB_CHARGE actions: the next charging
+     * update sends m_params->chargeStartMessageId. */
     /* 0x5C */ BitSet32 m_flags;
 };
 CHECK_SIZEOF(Boss::Diablon::Parts::Charge, 0x60);

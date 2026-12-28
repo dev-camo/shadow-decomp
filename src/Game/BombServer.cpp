@@ -26,7 +26,8 @@ static const float s_probeRadius = MetersToUnits(2.0f);
 
 const char *BombServer::s_name = "BombServer";
 
-BombServer::BombServer(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_state(1) {
+BombServer::BombServer(Task *parent, SetAdapter *owner)
+    : Gadget(parent, owner), m_state(STATE_WAIT_CLEAR) {
     m_name = s_name;
     m_charInfo = CreateGadgetCharInfo(CharInfo::ID_BOMB_SERVER, CharInfo::CATEGORY_GADGET);
     m_charInfo->PrepareReceiveCommand();
@@ -51,7 +52,7 @@ void BombServer::Create(SetAdapter *owner) {
 
 void BombServer::UpdateBody(float dt) {
     switch (m_state) {
-    case 1: {
+    case STATE_WAIT_CLEAR: {
         /* Set to false when a character info in the probe sphere blocks the round (inferred). */
         bool clear = true;
         CollisionResultList *hits = m_probe->GetHits();
@@ -88,17 +89,17 @@ void BombServer::UpdateBody(float dt) {
                 AudioManager::Instance()->Play(0x764F, &m_charInfo->m_position, 0,
                                                SE_OPTION_POSITION);
                 m_timer = 1.0f;
-                m_state = 2;
+                m_state = STATE_WAIT_SPAWN;
             }
         }
         break;
     }
 
-    case 2:
+    case STATE_WAIT_SPAWN:
         m_timer -= dt;
         if (m_timer < 0.0f) {
             m_probe->UnkSlot2(-1);
-            if (m_params.type == 0) {
+            if (m_params.type == TYPE_BOMB) {
                 fn_800EDA3C(&m_charInfo->m_position, &m_charInfo->m_rotation,
                             boost::weak_ptr<CharInfo>(m_charInfo), m_owner->GetRangeWithMargin());
                 AudioManager::Instance()->Play(0x7632, &m_charInfo->m_position, 0,
@@ -110,15 +111,15 @@ void BombServer::UpdateBody(float dt) {
                                                SE_OPTION_POSITION);
             }
             m_timer = 0.5f;
-            m_state = 3;
+            m_state = STATE_COOLDOWN;
         }
         break;
 
-    case 3:
+    case STATE_COOLDOWN:
         m_timer -= dt;
         if (m_timer < 0.0f) {
             AudioManager::Instance()->Play(0x7634, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
-            m_state = 0;
+            m_state = STATE_IDLE;
         }
         break;
     }
@@ -136,7 +137,7 @@ void BombServer::ResetFromOwner(SetAdapter *owner) {
 
     if (m_params.type != previous.type) {
         m_model->DeleteAllModels();
-        m_state = 1;
+        m_state = STATE_WAIT_CLEAR;
         m_timer = 0.0f;
         SetupModel();
     }
@@ -171,7 +172,7 @@ void BombServer::SetupModel() {
 
     m_probe = CharaColliManagerSingleton::Instance()->CreateSphere(
         m_charInfo, s_probeRadius, 0x50100, CULLING_GROUP_8, 0, g_zeroVector);
-    if (m_state != 1) {
+    if (m_state != STATE_WAIT_CLEAR) {
         m_probe->UnkSlot2(-1);
     }
 }
@@ -188,8 +189,8 @@ void BombServer::UpdateModelMatrix() {
 void BombServer::OnCommand(CharCommand &command) {
     switch (command.m_type) {
     case 0xD:
-        if (m_state == 0 || m_state == 3) {
-            m_state = 1;
+        if (m_state == STATE_IDLE || m_state == STATE_COOLDOWN) {
+            m_state = STATE_WAIT_CLEAR;
             m_probe->UnkSlot1(-1);
             m_probe->UnkSlot20(0x50100, -1);
             m_timer = 4.0f;
