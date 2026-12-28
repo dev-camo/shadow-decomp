@@ -18,20 +18,21 @@ class Sound : public SoundBase {
     /* Index 1: takes the weapon from the player's weapon component (its m_weapon must be live: the
      * virtual call is not checked) and, when that weapon is a Weapon::WeaponStickBase, passes
      * idOffset to the stick's virtual PlaySound, which adds its own base
-     * (Weapon::WeaponStickBase::PlaySound 0x2005, Katana::PlaySound 0xE024). Then, for the dark
-     * hammer, it requests an object of kind 11 from fn_8034DF48 with the player's m_userID, and for
-     * the two katanas one of kind 0 (purpose unknown; the returned weak pointer is dropped). An
-     * empty weapon or a failed stick cast skips all of this. Any other index plays the entry of the
-     * table's motionSounds list with idOffset. */
+     * (Weapon::WeaponStickBase::PlaySound SE_WV05_SWISH1, Katana::PlaySound SE_SY36_KATANA1).
+     * Then, for the dark hammer, it requests an object of kind 11 from fn_8034DF48 with the
+     * player's m_userID, and for the two katanas one of kind 0 (purpose unknown; the returned weak
+     * pointer is dropped). An empty weapon or a failed stick cast skips all of this. Any other
+     * index plays the entry of the table's motionSounds list with idOffset. */
     virtual void PlayMotionSound(int index, int idOffset);
     /* Index 15 (PlayerBehaviorDamage) increments m_damageSoundCount and tests its parity. When the
-     * status bit Super is set, it plays sound 0x8131 and, when the count is even, also passes
-     * 0x1150 to AudioManager::PlaySerif. When the bit is clear, an even count plays the table entry
-     * (sound 0x3023) and an odd count passes 0x1150 to AudioManager::PlaySerif. Both branches share
-     * the count, so after one call with the bit clear the next call with the bit set is even. Index
-     * 16 (PlayerBehaviorDead) passes 1 to AudioManager::PlaySerif when m_deadSoundCount is even
-     * after the increment and 2 when it is odd. Index 17 (PlayerBehaviorDead) passes 0x11 in stage
-     * 710 and 3 elsewhere. Any other index plays the entry of the table's actionSounds list. */
+     * status bit Super is set, it plays SE_ZH049_SSD_DAMAGE and, when the count is even, also
+     * passes 0x1150 to AudioManager::PlaySerif. When the bit is clear, an even count plays the
+     * table entry (SE_SD35_VOICE6) and an odd count passes 0x1150 to AudioManager::PlaySerif. Both
+     * branches share the count, so after one call with the bit clear the next call with the bit
+     * set is even. Index 16 (PlayerBehaviorDead) passes 1 to AudioManager::PlaySerif when
+     * m_deadSoundCount is even after the increment and 2 when it is odd. Index 17
+     * (PlayerBehaviorDead) passes 0x11 in stage 710 and 3 elsewhere. Any other index plays the
+     * entry of the table's actionSounds list. */
     virtual void PlaySound(int index);
     /* Requests the looped sound of entry index of the table's actionSounds list
      * (PlayLoopFromTable). */

@@ -25,6 +25,7 @@
 #include "Game/Weapon.h"
 #include "Game/ScatteringWeapon.h"
 #include "Game/fn_80169BB0.h"
+#include "Game/SoundId.h"
 
 /* The largest recoil offset of the held weapon, along the player's facing direction (name
  * inferred). */
@@ -218,7 +219,7 @@ void ShadowWeapon::DropWeapon() {
                                      GetAmmo());
 
         if (GetAmmo() == 0 && RandomFloat() <= 0.2f) {
-            AudioManager::Instance()->Play(0x3025, 0, 0);
+            AudioManager::Instance()->Play(SE_SD37_VOICE8, 0, 0);
         }
         m_owner->m_pickupWaitTime = 0.5f;
         ReleaseWeapon();

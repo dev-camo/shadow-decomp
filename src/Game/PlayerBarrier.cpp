@@ -16,6 +16,7 @@
 #include "Game/Task.h"
 #include "Game/BitSet.h"
 #include "Game/AudioManager.h"
+#include "Game/SoundId.h"
 #include "boost/scoped_ptr.hpp"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -180,7 +181,7 @@ void BarrierImpl::SetBarrierKind(Task *parent, Kind kind) {
         }
     }
 
-    AudioManager::Instance()->Play(0xE01E, 0, 0);
+    AudioManager::Instance()->Play(SE_SY30_BARRIER, 0, 0);
 }
 
 void BarrierImpl::EndBarrier() {
