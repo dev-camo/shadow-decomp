@@ -8,12 +8,18 @@
 
 namespace EnergyCore {
 
+/* The gauge that an energy core fills: the "type" parameter, named after the labels "Hero" and
+ * "Dark" that the containers show for an energy core's value. An enumeration in the original too:
+ * in the PS2 release (SLUS-21261, 0x342FF0) EnergyCoreTask::Create masks its argument to a single
+ * byte before it passes it on as an int. The type's name is inferred. */
+enum Type { TYPE_HERO = 0, TYPE_DARK = 1, TYPE_COUNT = 2 };
+
 class EnergyCore;
 
-/* EnergyCore::EnergyCoreTask (class name from RTTI): an energy core created at run time by the
- * caller at 0x8033E95C through Create. It ends itself once its core has been touched, or once
- * no camera is closer to m_position than the constructor's range (fn_80169BE4 with
- * m_rangeSquared; behaviour inferred). Member and method names are inferred. */
+/* EnergyCore::EnergyCoreTask (class name from RTTI): an energy core that fn_8033E828 creates at run
+ * time as the contents of a container. It ends itself once its core has been touched, or once no
+ * camera is closer to m_position than the constructor's range (fn_80169BE4 with m_rangeSquared;
+ * behaviour inferred). Member and method names are inferred. */
 class EnergyCoreTask : public Task {
   public:
     EnergyCoreTask(int type, Task *parent, Vector3 *position, Angle3 *rotation, float range);
@@ -21,7 +27,7 @@ class EnergyCoreTask : public Task {
     virtual void Update(float dt);
 
     /* Creates the task under the Gadget root (name inferred). */
-    static void Create(int type, Vector3 *position, Angle3 *rotation, float range);
+    static void Create(Type type, Vector3 *position, Angle3 *rotation, float range);
 
     static const char *s_name;
 
@@ -63,7 +69,7 @@ class SetEnergyCoreTask : public Gadget {
     /* 0x30 */ boost::scoped_ptr<EnergyCore> m_core;
     /* 0x34 */ Vector3 m_position;
     /* 0x40 */ Angle3 m_rotation;
-    /* 0x4C */ s32 m_type; /* the parameter "type": selects the core's effect and item */
+    /* 0x4C */ s32 m_type; /* Type: the parameter "type" */
 };
 CHECK_SIZEOF(SetEnergyCoreTask, 0x50);
 

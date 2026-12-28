@@ -3,6 +3,7 @@
 
 #include "Game/ScoreData.h"
 #include "Game/Geometry.h"
+#include "Game/fn_8033E644.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 
@@ -32,24 +33,24 @@ extern "C" {
  * "model", "select" and "value" parameters, its character info's position, the angles of its
  * grab matrix, its character info's velocity, a scaled vector, an id and 0, 1 and 600 units. The
  * SECRET CONTAINER gadget's container (Game/ContainerSecret.h) calls it in the same way, with 0,
- * 6 and its "weapon" parameter in place of the three parameters, and the WEAPON_CONTAINER
- * gadget's container (Game/ContainerWeapon.h) with its "kind" parameter, 2 and its "weapon"
- * parameter. The HRD_CONTAINER gadget's container (Game/ContainerHard.h) calls it as the
- * CONTAINER's does. The result is not kept. */
+ * SELECT_SECRET and its "weapon" parameter in place of the three parameters, and the
+ * WEAPON_CONTAINER gadget's container (Game/ContainerWeapon.h) with its "kind" parameter,
+ * SELECT_WEAPON and its "weapon" parameter. The HRD_CONTAINER gadget's container
+ * (Game/ContainerHard.h) calls it as the CONTAINER's does. The result is not kept. */
 void fn_8027B338(const boost::weak_ptr<CharInfo> &owner,
-                 const boost::shared_ptr<GadgetModelInfo> &model, int modelIndex, int select,
-                 int value, const Vector3 *position, const Angle3 *angles, const Vector3 *velocity,
-                 const Vector3 &acceleration, ScoreId scoreId, float spin, float scale,
-                 float range);
+                 const boost::shared_ptr<GadgetModelInfo> &model, int modelIndex,
+                 Container::Select select, int value, const Vector3 *position, const Angle3 *angles,
+                 const Vector3 *velocity, const Vector3 &acceleration, ScoreId scoreId, float spin,
+                 float scale, float range);
 /* The same with an acceleration of (0, 0, 0) and a range of 600 units; afterwards it passes the
  * container (null when the allocation failed) and 0x254 to ThrowObject::StartEffect.
  * VacuumContainer::Container's Shoot calls it with the character info that pulls the
  * container in, the model, the container's parameters, the object's position and angles, its
  * argument, an id and two floats. */
 void fn_8027B3E8(const boost::weak_ptr<CharInfo> &owner,
-                 const boost::shared_ptr<GadgetModelInfo> &model, int modelIndex, int select,
-                 int value, const Vector3 &position, const Angle3 *angles, const Vector3 *velocity,
-                 ScoreId scoreId, float spin, float scale);
+                 const boost::shared_ptr<GadgetModelInfo> &model, int modelIndex,
+                 Container::Select select, int value, const Vector3 &position, const Angle3 *angles,
+                 const Vector3 *velocity, ScoreId scoreId, float spin, float scale);
 }
 
 #endif

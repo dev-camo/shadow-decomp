@@ -12,6 +12,8 @@
 #include "Game/ScoreData.h"
 #include "layout_check.h"
 
+using Container::Select;
+
 /* The radius of the container's swept sphere, and the range of a container that fn_8027B3E8 creates
  * (names inferred from what the code does with them). */
 static const float s_radius = MetersToUnits(0.5f);
@@ -26,7 +28,7 @@ class Container : public ThrowObject {
     /* The parameters are those of fn_8027B338, which passes them on unchanged. Applies the y, x
      * and z angles, in that order, to m_rotation, which starts as the identity. */
     Container(const boost::weak_ptr<CharInfo> &owner,
-              const boost::shared_ptr<GadgetModelInfo> &model, int modelIndex, int select,
+              const boost::shared_ptr<GadgetModelInfo> &model, int modelIndex, Select select,
               int value, const Vector3 *position, const Angle3 *angles, const Vector3 *velocity,
               const Vector3 &acceleration, ScoreId scoreId, float spin, float scale, float range);
     virtual ~Container();
@@ -46,7 +48,7 @@ class Container : public ThrowObject {
   private:
     /* 0x30 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x38 */ int m_modelIndex;
-    /* 0x3C */ int m_select;
+    /* 0x3C */ Select m_select;
     /* 0x40 */ int m_value;
     /* 0x44 */ Matrix34 m_rotation;
     /* 0x74 */ float m_spin;
@@ -56,7 +58,7 @@ class Container : public ThrowObject {
 CHECK_SIZEOF(Container, 0x80);
 
 Container::Container(const boost::weak_ptr<CharInfo> &owner,
-                     const boost::shared_ptr<GadgetModelInfo> &model, int modelIndex, int select,
+                     const boost::shared_ptr<GadgetModelInfo> &model, int modelIndex, Select select,
                      int value, const Vector3 *position, const Angle3 *angles,
                      const Vector3 *velocity, const Vector3 &acceleration, ScoreId scoreId,
                      float spin, float scale, float range)
@@ -129,7 +131,7 @@ void Container::UpdateModel() {
 } // namespace ThrowContainer
 
 void fn_8027B3E8(const boost::weak_ptr<CharInfo> &owner,
-                 const boost::shared_ptr<GadgetModelInfo> &model, int modelIndex, int select,
+                 const boost::shared_ptr<GadgetModelInfo> &model, int modelIndex, Select select,
                  int value, const Vector3 &position, const Angle3 *angles, const Vector3 *velocity,
                  ScoreId scoreId, float spin, float scale) {
     ThrowContainer::Container *container = new ThrowContainer::Container(
@@ -140,7 +142,7 @@ void fn_8027B3E8(const boost::weak_ptr<CharInfo> &owner,
 }
 
 void fn_8027B338(const boost::weak_ptr<CharInfo> &owner,
-                 const boost::shared_ptr<GadgetModelInfo> &model, int modelIndex, int select,
+                 const boost::shared_ptr<GadgetModelInfo> &model, int modelIndex, Select select,
                  int value, const Vector3 *position, const Angle3 *angles, const Vector3 *velocity,
                  const Vector3 &acceleration, ScoreId scoreId, float spin, float scale,
                  float range) {

@@ -40,8 +40,9 @@ CHECK_SIZEOF(ContainerWeaponParams, 0x8);
  * shares, with these differences (behaviour inferred from the code):
  * - Its model comes from the resource 0xCE, and its model index is its "kind" parameter.
  * - Where ContainerNormal passes its "select" and "value" parameters (fn_8027B338, fn_80254384 and
- *   fn_8033E828) it passes SELECT_WEAPON and its "weapon" parameter, and where ContainerNormal
- *   passes GetScoreId() (fn_8027B338, fn_80254384 and AddScore) it passes SCORE_CONTAINER_WEAPON.
+ *   fn_8033E828) it passes SELECT_WEAPON (see Game/fn_8033E644.h) and its "weapon" parameter, and
+ *   where ContainerNormal passes GetScoreId() (fn_8027B338, fn_80254384 and AddScore) it passes
+ *   SCORE_CONTAINER_WEAPON.
  * - Initialize does not copy the owner's parameters; only Reset does.
  * - Of a PickupCommand's data it keeps only the picker; it does not record the command's other
  *   values.
@@ -86,15 +87,6 @@ class ContainerWeapon : public GadgetPickup::PickupBase {
         FLAG_ACCELERATE = 3,
         /* Set by a CastCommand: UpdateMotion tests the movement. */
         FLAG_SWEEP = 4
-    };
-
-    /* What the container passes where ContainerNormal passes its "select" parameter (name inferred
-     * from that parameter; it is not a recovered label). */
-    enum {
-        /* The value of ContainerNormal's "select" label "Weapon"; for it fn_8033E828 passes the
-         * position, the rotation, the vector (0, 1, 0), the value and -1 to SpawnScatteringWeapon
-         * (see Game/fn_8033E644.h). */
-        SELECT_WEAPON = 2
     };
 
     /* Builds the PickupBase with ID_CONTAINER, zeroes m_params and calls SetName with

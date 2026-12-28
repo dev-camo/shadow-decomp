@@ -2,11 +2,11 @@
  * descriptor is "ENERGY_CORE"): an energy core placed as a gadget and one created at run time. Both
  * own an EnergyCore::EnergyCore (named after the class in the bound callback's RTTI string), which
  * holds a sphere probe of radius 10 around its character info and an effect (0xAD or 0xB1 by type).
- * The first player in the probe is given item 7 or 8 (by type), and the core marks itself touched;
- * its owner then ends, the placed one after playing effect 0x2A1 or 0x2A5 (by type) at its position
- * (behaviour inferred). File name inferred from the namespace. Method names marked "(name
- * inferred)" are not original. Definitions are in reverse address order (deferred inlining emits
- * functions last-defined first).
+ * The first player in the probe is sent the command for ITEM_HERO_GAUGE or ITEM_DARK_GAUGE (by
+ * type), and the core marks itself touched; its owner then ends, the placed one after playing
+ * effect 0x2A1 or 0x2A5 (by type) at its position (behaviour inferred). File name inferred from the
+ * namespace. Method names marked "(name inferred)" are not original. Definitions are in reverse
+ * address order (deferred inlining emits functions last-defined first).
  *
  * The probe's collision callback is a boost::function object built with
  * boost::bind(&EnergyCore::OnCollision, this, _1); its manager, invoker and copy functions come
@@ -37,14 +37,19 @@ namespace EnergyCore {
 const char *SetEnergyCoreTask::s_name = "EnergyCore::SetEnergyCoreTask";
 const char *EnergyCoreTask::s_name = "EnergyCore::EnergyCoreTask";
 
-/* The effect ids and the items of the two core types (indexed by the type). */
-static const s32 s_effectIds[2] = {0xAD, 0xB1};
-static const ItemKind s_itemKinds[2] = {ITEM_HERO_GAUGE, ITEM_DARK_GAUGE};
+/* The effect ids and the items of the two core types. */
+static const s32 s_effectIds[TYPE_COUNT] = {0xAD, 0xB1};
+static const ItemKind s_itemKinds[TYPE_COUNT] = {ITEM_HERO_GAUGE, ITEM_DARK_GAUGE};
 
 /* EnergyCore::EnergyCore (class name from the bound callback's RTTI string): the state that both
  * energy core tasks own. Member and method names are inferred. */
 class EnergyCore {
   public:
+    /* The bits of m_flags (name inferred). */
+    enum Flag {
+        FLAG_TOUCHED = 0 /* set once a hit has led to an item request */
+    };
+
     EnergyCore();
     ~EnergyCore();
 
@@ -60,37 +65,35 @@ class EnergyCore {
     void DrawDebug();
     /* Ends the effect (name inferred). */
     void StopEffect();
-    /* The collision callback of m_charCollision: gives the item to the first player
-     * (ForEachPlayerHit, GiveItem) and sets bit 0 of m_flags (touched) once that is done (name
-     * inferred). */
+    /* The collision callback of m_charCollision: sends the first player the command for the type's
+     * item (ForEachPlayerHit, GiveItem) and sets FLAG_TOUCHED once that is done (name inferred). */
     void OnCollision(ColliDetectArgs &args);
 
-    /* Whether bit 0 of m_flags is set, that is, whether a hit has led to an item request (name
-     * inferred). */
+    /* Whether a hit has led to an item request (name inferred). */
     bool IsTouched() const {
-        return m_flags.Test(0);
+        return m_flags.Test(FLAG_TOUCHED);
     }
 
     /* 0x00 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x08 */ boost::shared_ptr<GadgetCharCollision> m_charCollision;
     /* 0x10 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
-    /* 0x18 */ s32 m_type;
-    /* 0x1C */ BitSet32 m_flags; /* bit 0 once a hit has led to an item request */
+    /* 0x18 */ s32 m_type;       /* Type */
+    /* 0x1C */ BitSet32 m_flags; /* Flag bits */
 };
 CHECK_SIZEOF(EnergyCore, 0x20);
 
 /* What GiveItem needs (name inferred). */
 struct HitContext {
-    HitContext() : m_type(0), m_given(false) {}
+    HitContext() : m_type(TYPE_HERO), m_given(false) {}
 
     /* 0x0 */ boost::weak_ptr<GadgetCharInfo> m_charInfo;
-    /* 0x8 */ s32 m_type;
+    /* 0x8 */ s32 m_type;   /* Type */
     /* 0xC */ bool m_given; /* set by GiveItem */
 };
 CHECK_SIZEOF(HitContext, 0x10);
 
-/* Gives the item of the core's type to the first player in the probe (name inferred): sends it a
- * Player::GetItemCommand and sets m_given. */
+/* Sends the first player in the probe a Player::GetItemCommand for the item of the core's type and
+ * sets m_given (name inferred). */
 static void GiveItem(boost::shared_ptr<CharInfo> hit, void *arg) {
     HitContext *context = static_cast<HitContext *>(arg);
 
@@ -101,7 +104,7 @@ static void GiveItem(boost::shared_ptr<CharInfo> hit, void *arg) {
 }
 
 EnergyCore::EnergyCore() {
-    m_type = 0;
+    m_type = TYPE_HERO;
     m_charInfo =
         CreateGadgetCharInfo(CharInfo::ID_ENERGY_CORE, CharInfo::CATEGORY_GADGET, "EnergyCore");
 
@@ -159,12 +162,12 @@ void EnergyCore::OnCollision(ColliDetectArgs &args) {
     ForEachPlayerHit(args, GiveItem, &context);
 
     if (context.m_given) {
-        m_flags.Set(0);
+        m_flags.Set(FLAG_TOUCHED);
     }
 }
 
 SetEnergyCoreTask::SetEnergyCoreTask(Task *parent, SetAdapter *owner)
-    : Gadget(parent, owner), m_core(new EnergyCore), m_type(0) {
+    : Gadget(parent, owner), m_core(new EnergyCore), m_type(TYPE_HERO) {
     m_name = s_name;
     CopyFromOwner(owner);
     m_core->SetType(m_type);
@@ -179,7 +182,7 @@ void SetEnergyCoreTask::UpdateBody(float dt) {
     m_core->Update(dt);
 
     if (m_core->IsTouched()) {
-        if (m_type == 0) {
+        if (m_type == TYPE_HERO) {
             PlayCommonEffect(&m_position, 0x2A1);
         } else {
             PlayCommonEffect(&m_position, 0x2A5);
@@ -233,7 +236,7 @@ void EnergyCoreTask::Update(float dt) {
     }
 }
 
-void EnergyCoreTask::Create(int type, Vector3 *position, Angle3 *rotation, float range) {
+void EnergyCoreTask::Create(Type type, Vector3 *position, Angle3 *rotation, float range) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
 
     new EnergyCoreTask(type, parent, position, rotation, range);
@@ -252,7 +255,8 @@ void EnergyCore::SetEnergyCoreTask::Create(SetAdapter *owner) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {PARAM_SINT32, "type", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_SINT32, "type", EnergyCore::TYPE_HERO, EnergyCore::TYPE_HERO, EnergyCore::TYPE_DARK,
+     0.0f, 0.0f, 0.0f, GetParamName, 0},
     {PARAM_END},
 };
 

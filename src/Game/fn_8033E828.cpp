@@ -1,16 +1,15 @@
 /* Container reward-spawn helpers fn_8033E828 and fn_8033E9A0 (USA (GUPE8P) 0x8033E828..0x8033ED10):
- * fn_8033E828 dispatches container contents by select (0..6); fn_8033E9A0 checks save flags and
- * invokes SpawnScatteringWeapon for each unlocked special weapon (incrementing the dispatch count
- * after each call even if task allocation or item creation inside SpawnScatteringWeapon fails),
- * falling back to a single SpawnScatteringWeapon call with fallbackWeapon only when no
- * unlocked-item calls to SpawnScatteringWeapon were made (save == 0 or no unlock flag group
- * matched). Definitions are in reverse address order (deferred inlining emits functions
- * last-defined first).
+ * fn_8033E828 creates what select says a container holds; fn_8033E9A0 checks save flags and invokes
+ * SpawnScatteringWeapon for each unlocked special weapon (incrementing the dispatch count after
+ * each call even if task allocation or item creation inside SpawnScatteringWeapon fails), falling
+ * back to a single SpawnScatteringWeapon call with fallbackWeapon only when no unlocked-item calls
+ * to SpawnScatteringWeapon were made (save == 0 or no unlock flag group matched). Definitions are
+ * in reverse address order (deferred inlining emits functions last-defined first).
  *
- * Preconditions (unchecked in the bytes): in fn_8033E828, position must be non-null for select in
- * 1..6 and rotation must be non-null for select in {1, 2, 4, 5, 6} (case 3 reads only position);
- * in fn_8033E9A0, position and rotation must be non-null, and velocity must be non-null when no
- * unlocked-item calls to SpawnScatteringWeapon are made. */
+ * Preconditions (unchecked in the bytes): in fn_8033E828, position must be non-null for every value
+ * but SELECT_NONE and rotation for every value but SELECT_NONE and SELECT_RING; in fn_8033E9A0,
+ * position and rotation must be non-null, and velocity must be non-null when no unlocked-item calls
+ * to SpawnScatteringWeapon are made. */
 #include "Game/fn_8033E644.h"
 #include "Game/EnergyCore.h"
 #include "Game/HealingUnit.h"
@@ -138,41 +137,43 @@ void fn_8033E9A0(const Vector3 *position, const Angle3 *rotation, const Vector3 
     }
 }
 
-void fn_8033E828(int select, int value, const Vector3 *position, const Angle3 *rotation) {
+void fn_8033E828(Container::Select select, int value, const Vector3 *position,
+                 const Angle3 *rotation) {
     switch (select) {
-    case 0:
+    case Container::SELECT_NONE:
         break;
-    case 1: {
+    case Container::SELECT_ITEM: {
         Vector3 pos(*position);
         Angle3 rot(*rotation);
         SetItem::ItemBoxTask::Create(static_cast<SetItem::ItemBox::Type>(value), &pos, &rot, 0.5f);
         break;
     }
-    case 2: {
+    case Container::SELECT_WEAPON: {
         Vector3 vel(0.0f, 1.0f, 0.0f);
         SpawnScatteringWeapon(*position, *rotation, vel, static_cast<Weapon::Kind::Id>(value), -1);
         break;
     }
-    case 3: {
+    case Container::SELECT_RING: {
         ScatteringRing::UnkScatterRecord_800B7E40 record;
         record.position = *position;
         record.num = value;
         ScatteringRing::ScatteringRing::Create(record, true);
         break;
     }
-    case 4: {
+    case Container::SELECT_HEAL_UNIT: {
         Vector3 pos(*position);
         pos.y -= 10.0f;
         HealingUnit::HealingUnit::Create(&pos, rotation, 500.0f);
         break;
     }
-    case 5: {
+    case Container::SELECT_ENERGY_CORE: {
         Vector3 pos(*position);
         Angle3 rot(*rotation);
-        EnergyCore::EnergyCoreTask::Create(value, &pos, &rot, 500.0f);
+        EnergyCore::EnergyCoreTask::Create(static_cast<EnergyCore::Type>(value), &pos, &rot,
+                                           500.0f);
         break;
     }
-    case 6: {
+    case Container::SELECT_SECRET: {
         Vector3 vel(0.0f, 1.0f, 0.0f);
         fn_8033E9A0(position, rotation, &vel, static_cast<Weapon::Kind::Id>(value));
         break;

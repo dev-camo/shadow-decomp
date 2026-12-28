@@ -12,6 +12,8 @@
 #include "boost/weak_ptr.hpp"
 #include <cmath>
 
+using Container::Select;
+
 /* The scale of the model (name inferred), set at startup by this file's static initialiser. */
 static const float s_scale = lbl_805F72B0 / 10.0f;
 /* The last rotation about the y axis that ApplyRotation applies (name inferred). */
@@ -20,7 +22,7 @@ static const float s_yaw = DegreesToRadians(45.0f);
 namespace VacuumContainer {
 
 Container::Container(VacuumCommand *command, const boost::shared_ptr<GadgetModelInfo> &model,
-                     int modelIndex, int select, int value, ScoreId scoreId)
+                     int modelIndex, Select select, int value, ScoreId scoreId)
     : VacuumObject(fn_80237E34(command), command), m_modelIndex(modelIndex), m_select(select),
       m_value(value), m_spin(0.0f), m_scoreId(scoreId) {
     m_model = model;
@@ -145,7 +147,7 @@ void Container::UpdateModelMatrix() {
 } // namespace VacuumContainer
 
 void fn_80254384(VacuumCommand *command, const boost::shared_ptr<GadgetModelInfo> &model,
-                 int modelIndex, int select, int value, const Vector3 *position,
+                 int modelIndex, Select select, int value, const Vector3 *position,
                  const Angle3 *rotation, ScoreId scoreId) {
     VacuumContainer::Container *container =
         new VacuumContainer::Container(command, model, modelIndex, select, value, scoreId);

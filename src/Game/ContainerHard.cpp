@@ -210,7 +210,8 @@ void ContainerHard::OnCommand(CharCommand &command) {
             GetRotZXY(&angles, &m_grabMatrix);
 
             Vector3 acceleration = field_0xB8 * field_0xB4;
-            fn_8027B338(thrown.m_thrower, m_model, m_params.model, m_params.select, m_params.value,
+            fn_8027B338(thrown.m_thrower, m_model, m_params.model,
+                        static_cast<Select>(m_params.select), m_params.value,
                         &m_charInfo->m_position, &angles, &m_charInfo->m_velocity, acceleration,
                         GetScoreId(), 0.0f, 1.0f, MetersToUnits(60.0f));
             m_model.reset();
@@ -240,8 +241,8 @@ void ContainerHard::OnCommand(CharCommand &command) {
             VacuumCommand &vacuum = static_cast<VacuumCommand &>(command);
 
             m_model->DisableAllCollisionSettings();
-            fn_80254384(&vacuum, m_model, m_params.model, m_params.select, m_params.value,
-                        &m_position, &m_rotation, GetScoreId());
+            fn_80254384(&vacuum, m_model, m_params.model, static_cast<Select>(m_params.select),
+                        m_params.value, &m_position, &m_rotation, GetScoreId());
             m_model.reset();
             m_state = STATE_VACUUMED;
         }
@@ -331,7 +332,8 @@ void ContainerHard::UpdateMotion(float dt) {
 }
 
 void ContainerHard::SpawnContents() {
-    fn_8033E828(m_params.select, m_params.value, &m_charInfo->m_position, &m_charInfo->m_rotation);
+    fn_8033E828(static_cast<Select>(m_params.select), m_params.value, &m_charInfo->m_position,
+                &m_charInfo->m_rotation);
 }
 
 void ContainerHard::LoadModel(int index) {
@@ -382,10 +384,10 @@ static const char *s_selectLabels[6] = {"None", "Item", "Weapon", "Ring", "HealU
 static const char *s_energyCoreLabels[3] = {"Hero", "Dark", "N/A"};
 
 /* The label callback of the "select" and "value" parameters (name inferred). For "select" it stores
- * the value and returns its label. For "value" it reads the "select" value stored last: for 1
- * (Item) and 2 (Weapon, only when the kind is available) it returns the name when that is not null
- * or empty; for 3 (Ring) it returns "Ring Num"; for 5 (EnergyCore) and a value of 0 or 1 it returns
- * "Hero" or "Dark". Every other case returns "N/A". */
+ * the value and returns its label. For "value" it reads the "select" value stored last: for
+ * SELECT_ITEM and SELECT_WEAPON (only when the kind is available) it returns the name when that is
+ * not null or empty; for SELECT_RING it returns "Ring Num"; for SELECT_ENERGY_CORE and a value of 0
+ * or 1 it returns "Hero" or "Dark". Every other case returns "N/A". */
 static const char *GetParamLabel(GadgetParamCursor *cursor) {
     static const char *s_ringNum = "Ring Num";
     static const char *s_notAvailable = "N/A";
@@ -395,16 +397,15 @@ static const char *GetParamLabel(GadgetParamCursor *cursor) {
         s_select = cursor->m_value;
         return s_selectLabels[s_select];
     } else if (cursor->m_index == 2) {
-        /* 0 (None) and 4 (HealUnit) have no value label. */
-        if (s_select == 0) {
-        } else if (s_select == 1) {
+        if (s_select == Container::SELECT_NONE) {
+        } else if (s_select == Container::SELECT_ITEM) {
             ItemBox::Type type = static_cast<ItemBox::Type>(cursor->m_value);
             const char *name = ItemBox::GetItemName(type);
 
             if (name != 0 && strcmp(name, "") != 0) {
                 return name;
             }
-        } else if (s_select == 2) {
+        } else if (s_select == Container::SELECT_WEAPON) {
             Weapon::Kind::Id kind = static_cast<Weapon::Kind::Id>(cursor->m_value);
 
             if (Weapon::IsAvailable(kind)) {
@@ -414,10 +415,10 @@ static const char *GetParamLabel(GadgetParamCursor *cursor) {
                     return name;
                 }
             }
-        } else if (s_select == 3) {
+        } else if (s_select == Container::SELECT_RING) {
             return s_ringNum;
-        } else if (s_select == 4) {
-        } else if (s_select == 5) {
+        } else if (s_select == Container::SELECT_HEAL_UNIT) {
+        } else if (s_select == Container::SELECT_ENERGY_CORE) {
             if (cursor->m_value >= 0 && cursor->m_value <= 1) {
                 return s_energyCoreLabels[cursor->m_value];
             }
@@ -430,7 +431,8 @@ static const char *GetParamLabel(GadgetParamCursor *cursor) {
 
 static GadgetParamInfo s_paramInfo[] = {
     {PARAM_SINT32, "model", 0, 0, 2, 0.0f, 0.0f, 0.0f, GetParamName, 0},
-    {PARAM_SINT32, "select", 0, 0, 6, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
+    {PARAM_SINT32, "select", Container::SELECT_NONE, Container::SELECT_NONE,
+     Container::SELECT_SECRET, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
     {PARAM_SINT32, "value", 0, 0, 3600, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
     {PARAM_END},
 };
