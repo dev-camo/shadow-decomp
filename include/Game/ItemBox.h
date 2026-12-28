@@ -33,7 +33,7 @@ struct ItemBoxIcon {
     /* 0x04 */ void *field_0x4;
     /* 0x08 */ Vector3 m_position;
     /* 0x14 */ Angle3 m_rotation;
-    /* 0x20 */ s32 m_item;    /* the item shown (an index into ItemBox::s_itemNames) */
+    /* 0x20 */ s32 m_item;    /* the item shown, an ItemBox::Type */
     /* 0x24 */ float m_timer; /* the roulette's countdown to the next item (see ItemBox::Update) */
 };
 CHECK_SIZEOF(SetItem::ItemBoxIcon, 0x28);
@@ -41,14 +41,34 @@ CHECK_SIZEOF(SetItem::ItemBoxIcon, 0x28);
 /* SetItem::ItemBox (class name from the RTTI of boost's checked_deleter<SetItem::ItemBox>, which
  * owns it through shared pointers): an item box holding one of the items in s_itemNames, with the
  * model 0xD7, a character info whose command handler reacts to a VacuumCommand, a BindCommand and a
- * ReleaseCommand, a draw layer that draws the item's icon and a Target. A box of type 10 (Roulette)
- * cycles through items 0-8 in STATE_ROULETTE (see Update). While FLAG_ENABLED is set and the state
- * is STATE_WAITING or STATE_ROULETTE, GiveItem sends a player or NPC that touches the box, or the
- * owner of an accepted attack on it, a Player::GetItemCommand for the item shown (see OnCollision
- * and OnDamage for the conditions); a VacuumCommand makes a VacuumItemBox for the item instead (see
- * OnCommand). Behaviour inferred; member names and method names are inferred from the code. */
+ * ReleaseCommand, a draw layer that draws the item's icon and a Target. A TYPE_ROULETTE box cycles
+ * through the items TYPE_RING5 to TYPE_1UP in STATE_ROULETTE (see Update). While FLAG_ENABLED is
+ * set and the state is STATE_WAITING or STATE_ROULETTE, GiveItem sends a player or NPC that touches
+ * the box, or the owner of an accepted attack on it, a Player::GetItemCommand for the item shown
+ * (see OnCollision and OnDamage for the conditions); a VacuumCommand makes a VacuumItemBox for the
+ * item instead (see OnCommand). Behaviour inferred; member names and method names are inferred from
+ * the code. */
 class ItemBox {
   public:
+    /* The values of the "item" parameter, named after the descriptor's value labels (s_itemNames):
+     * what a box holds. An enumeration in the original too: m_type is a word in the GameCube
+     * releases (USA (GUPE8P) 0x8010D898) and a single byte in the PS2 release (SLUS-21261,
+     * 0x34C3EC), as the enumerations of the two compilers are. */
+    enum Type {
+        TYPE_RING5 = 0,
+        TYPE_RING10 = 1,
+        TYPE_RING20 = 2,
+        TYPE_BARRIER = 3,
+        TYPE_HEAT_BARRIER = 4,
+        TYPE_MAGNET_BARRIER = 5,
+        TYPE_UNBEATEN = 6,
+        TYPE_BLANK = 7,
+        TYPE_1UP = 8,
+        TYPE_RECOVER = 9,
+        TYPE_ROULETTE = 10,
+        TYPE_COUNT = 11
+    };
+
     /* The values of m_state (names inferred). */
     enum State {
         STATE_START = 0, /* until the first update */
@@ -68,20 +88,20 @@ class ItemBox {
     };
 
     /* delay goes to m_delay (see Update). */
-    ItemBox(int type, float delay);
+    ItemBox(Type type, float delay);
     ~ItemBox();
 
     /* Advances the model by dt (when there is one) and subtracts dt from m_delay. In the first
      * update in which m_delay is below 0 (FLAG_CALLBACKS_SET still clear), it sets the model's
      * collision callback and, when the model has the attack object "col", that object's callback,
      * and sets FLAG_CALLBACKS_SET. Every update, also one before that, then acts on m_state:
-     * - STATE_START becomes STATE_WAITING, or STATE_ROULETTE with the item shown set to 0 for a
-     *   Roulette box, and the icon is loaded.
+     * - STATE_START becomes STATE_WAITING, or STATE_ROULETTE with the item shown set to TYPE_RING5
+     *   for a TYPE_ROULETTE box, and the icon is loaded.
      * - STATE_ROULETTE subtracts dt from the icon's timer and, when the result is <= 0, resets the
-     *   timer to 0.5, advances the item shown by one (from 8 back to 0) and loads its icon. An
-     *   update advances the item at most once. With the timer at 0, as UpdateModels leaves it, the
-     *   first update in this state already advances the item (unless dt is negative), so item 0 is
-     *   shown only until then.
+     *   timer to 0.5, advances the item shown by one (from TYPE_1UP back to TYPE_RING5) and loads
+     *   its icon. An update advances the item at most once. With the timer at 0, as UpdateModels
+     *   leaves it, the first update in this state already advances the item (unless dt is
+     *   negative), so TYPE_RING5 is shown only until then.
      * - STATE_TAKEN and STATE_VACUUMED set FLAG_TAKEN. */
     void Update(float dt);
     /* Returns fn_80169BE4 of the character info's position (name inferred): false when the squared
@@ -118,7 +138,8 @@ class ItemBox {
     /* The character info's command handler (name inferred): a BindCommand clears FLAG_ENABLED and,
      * when it is set, bit 0 of the Target's flags; a ReleaseCommand sets FLAG_ENABLED and, when it
      * is clear, bit 0 of the Target's flags; a VacuumCommand, unless FLAG_TAKEN is set, makes a
-     * VacuumItemBox for the item (the item shown for a Roulette box) and enters STATE_VACUUMED. */
+     * VacuumItemBox for the item (the item shown for a TYPE_ROULETTE box) and enters
+     * STATE_VACUUMED. */
     void OnCommand(CharCommand &command);
 
     /* Whether the box has been used up (name inferred). */
@@ -126,21 +147,20 @@ class ItemBox {
         return m_flags.Test(FLAG_TAKEN);
     }
 
-    /* Item types: indices into s_itemNames (names inferred). */
-    enum {
-        kItemRoulette = 10, /* "Roulette" */
-        kItemCount = 11
-    };
+    /* Returns type's entry of s_itemNames, or null when type is below 0 or not below TYPE_COUNT.
+     * The label callbacks of the CONTAINER and HRD_CONTAINER gadgets call it as well as this
+     * gadget's. */
+    static const char *GetItemName(Type type);
 
     /* The item names, in type order (name inferred). */
-    static const char *s_itemNames[kItemCount];
+    static const char *s_itemNames[TYPE_COUNT];
 
     /* 0x00 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x08 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x10 */ boost::shared_ptr<Render> m_layer;
     /* 0x18 */ boost::shared_ptr<Target> m_target;
     /* 0x20 */ ItemBoxIcon m_icon;
-    /* 0x48 */ s32 m_type;
+    /* 0x48 */ Type m_type;
     /* 0x4C */ State m_state;
     /* 0x50 */ float m_delay;    /* seconds until the callbacks are set */
     /* 0x54 */ BitSet32 m_flags; /* Flag bits */
@@ -153,7 +173,7 @@ CHECK_SIZEOF(SetItem::ItemBox, 0x58);
  * and rotation, and OnArrived requests the item for a character info (behaviour inferred). */
 class VacuumItemBox : public VacuumObject {
   public:
-    VacuumItemBox(VacuumCommand *command, int item);
+    VacuumItemBox(VacuumCommand *command, ItemBox::Type item);
     virtual ~VacuumItemBox();
     /* Advances the base object, then, when the model is not null, places the model at the
      * object's position and rotation and advances it by dt. */
@@ -162,21 +182,28 @@ class VacuumItemBox : public VacuumObject {
      * context with the object's position (GetPosition) and m_item to GiveItem. */
     virtual void OnArrived();
 
-    /* 0x08 */ s32 m_item;
+    /* 0x08 */ ItemBox::Type m_item;
     /* 0x0C */ boost::shared_ptr<GadgetModelInfo> m_model;
 };
 CHECK_SIZEOF(SetItem::VacuumItemBox, 0x14);
 
 /* SetItem::ItemBoxTask (class name from RTTI, with Task as its only base): the task that keeps an
- * item box that fn_8010B824 places. Each update, when it has a box, it finishes if the box's
+ * item box that Create places. Each update, when it has a box, it finishes if the box's
  * IsFarFromCameras(1000000.0f) is true (no camera is closer than 1000 units), otherwise if the box
- * is taken, and otherwise updates the box; without a box it does nothing.
- * Member names are inferred from the code. */
+ * is taken, and otherwise updates the box; without a box it does nothing. Method and member names
+ * are inferred from the code. */
 class ItemBoxTask : public Task {
   public:
     ItemBoxTask(Task *parent, boost::shared_ptr<ItemBox> box);
     virtual ~ItemBoxTask();
     virtual void Update(float dt);
+
+    /* Places an item box of the type at position with the given rotation, kept by an ItemBoxTask
+     * under the Gadget root; the box waits delay seconds before it sets its callbacks. Does nothing
+     * when type is below 0 or not below TYPE_COUNT. fn_8033E828, which creates the contents of the
+     * containers, is the only caller. rotation is passed on to ItemBox::SetTransform (not const,
+     * inferred from that function's load order). */
+    static void Create(ItemBox::Type type, const Vector3 *position, Angle3 *rotation, float delay);
 
     static const char *s_name;
 
@@ -210,23 +237,11 @@ class SetItemBoxTask : public Gadget {
     /* Holds the box's position and rotation (m_position, m_rotation), which ReadOwner fills and
      * UpdateBox passes on. */
     /* 0x38 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
-    /* 0x40 */ s32 m_itemParam; /* the "item" parameter */
-    /* 0x44 */ s32 m_item;      /* m_itemParam as last read */
+    /* 0x40 */ s32 m_itemParam;      /* the "item" parameter, an ItemBox::Type */
+    /* 0x44 */ ItemBox::Type m_item; /* m_itemParam as last read */
 };
 CHECK_SIZEOF(SetItem::SetItemBoxTask, 0x48);
 
 } // namespace SetItem
-
-extern "C" {
-/* Returns the name of the item type, or null when type is not between 0 and 10 (behaviour
- * inferred; the original name is unknown). The functions at 0x800F6580 and 0x800F9670 call it. */
-const char *fn_8010B7F8(int type);
-/* Places an item box of the type at position with the given rotation, kept by an ItemBoxTask; the
- * box waits delay seconds before it sets its callbacks. Does nothing when type is not between 0
- * and 10 (behaviour inferred; the original name is unknown). The function at 0x8033E898 calls it.
- * rotation is passed on to ItemBox::SetTransform (not const, inferred from that function's load
- * order). */
-void fn_8010B824(int type, const Vector3 *position, Angle3 *rotation, float delay);
-}
 
 #endif

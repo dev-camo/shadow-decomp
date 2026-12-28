@@ -1,7 +1,7 @@
 /* SetItem (class names from RTTI; the gadget's descriptor is "ITEM_BOX"): item boxes. SetItemBoxTask
- * places a box of the type its "item" parameter selects; fn_8010B824 places boxes for other
- * objects, each kept by an ItemBoxTask. A box is an ItemBox: the model 0xD7, the icon of the item
- * it holds and a character info and a Target through which characters use it; for a character
+ * places a box of the type its "item" parameter selects; ItemBoxTask::Create places boxes for the
+ * containers, each kept by an ItemBoxTask. A box is an ItemBox: the model 0xD7, the icon of the
+ * item it holds and a character info and a Target through which characters use it; for a character
  * that pulls a box in, the item is requested through a VacuumItemBox (behaviour inferred). File
  * name inferred from the class. Method names marked "(name inferred)" in the header are not
  * original. Definitions are in reverse address order (deferred inlining emits functions
@@ -37,6 +37,7 @@
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
 
+using SetItem::ItemBox;
 using SonicteamUSA::System::Camera::CameraManager;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
@@ -53,12 +54,14 @@ const char *SetItemBoxTask::s_name = "SetItemBoxTask";
 
 } // namespace SetItem
 
-/* What each item type 0-9 gives (name inferred): Ring5, Ring10 and Ring20 differ in the count. */
+/* What each type from TYPE_RING5 to TYPE_RECOVER gives (name inferred): the three ring types differ
+ * in the count. */
 static const ItemKind s_itemKinds[] = {
     ITEM_RING,           ITEM_RING,     ITEM_RING,  ITEM_BARRIER, ITEM_HEAT_BARRIER,
     ITEM_MAGNET_BARRIER, ITEM_UNBEATEN, ITEM_BLANK, ITEM_1UP,     ITEM_RECOVER};
 
-/* What each item type 0-9 is worth: GiveItem's argument to AddScore (name inferred). */
+/* What each type from TYPE_RING5 to TYPE_RECOVER is worth: GiveItem's argument to AddScore (name
+ * inferred). */
 static const ScoreId s_scoreIds[] = {
     SCORE_ITEM_BOX_RING_5, SCORE_ITEM_BOX_RING_10, SCORE_ITEM_BOX_RING_20, SCORE_ITEM_BOX_OTHER,
     SCORE_ITEM_BOX_OTHER,  SCORE_ITEM_BOX_OTHER,   SCORE_ITEM_BOX_OTHER,   SCORE_ITEM_BOX_BLANK,
@@ -66,10 +69,10 @@ static const ScoreId s_scoreIds[] = {
 
 /* What GiveItem needs (name inferred). Its constructor (0x8010B648) clears item and done. */
 struct ItemBoxHitContext {
-    ItemBoxHitContext() : item(0), done(false) {}
+    ItemBoxHitContext() : item(ItemBox::TYPE_RING5), done(false) {}
 
     /* 0x00 */ Vector3 position; /* where the effect 0xA9 starts */
-    /* 0x0C */ s32 item;
+    /* 0x0C */ ItemBox::Type item;
     /* Set by GiveItem, which then does nothing in later calls. */
     /* 0x10 */ bool done;
 };
@@ -79,20 +82,21 @@ CHECK_SIZEOF(ItemBoxHitContext, 0x14);
  * that touch the box, also called directly for the character that attacks it (OnDamage) or draws it
  * in with the vacuum (VacuumItemBox::OnArrived). Unless the context's done is set, sends the
  * character a Player::GetItemCommand with the item's s_itemKinds entry and a count (5, 10 or 20 for
- * items 0, 1 and 2, 1 for the others), passes the item's s_scoreIds entry to AddScore, starts the
- * effect 0xA9 at the context's position and plays sound 0xE01C. A player that is not on the ground
- * is also sent a Player::HomingJumpCommand with a zero vector. Then sets done. */
+ * TYPE_RING5, TYPE_RING10 and TYPE_RING20, 1 for the others), passes the item's s_scoreIds entry to
+ * AddScore, starts the effect 0xA9 at the context's position and plays sound 0xE01C. A player that
+ * is not on the ground is also sent a Player::HomingJumpCommand with a zero vector. Then sets
+ * done. */
 static void GiveItem(boost::shared_ptr<CharInfo> hit, void *context) {
     ItemBoxHitContext *give = static_cast<ItemBoxHitContext *>(context);
 
     if (!give->done) {
         int count = 1;
 
-        if (give->item == 0) {
+        if (give->item == ItemBox::TYPE_RING5) {
             count = 5;
-        } else if (give->item == 1) {
+        } else if (give->item == ItemBox::TYPE_RING10) {
             count = 10;
-        } else if (give->item == 2) {
+        } else if (give->item == ItemBox::TYPE_RING20) {
             count = 20;
         }
 
@@ -112,7 +116,7 @@ static void GiveItem(boost::shared_ptr<CharInfo> hit, void *context) {
 
 namespace SetItem {
 
-ItemBox::ItemBox(int type, float delay) {
+ItemBox::ItemBox(Type type, float delay) {
     m_type = type;
     m_icon.m_item = m_type;
     m_charInfo = CreateGadgetCharInfo(CharInfo::ID_ITEM_BOX, CharInfo::CATEGORY_GADGET, "ItemBox");
@@ -166,8 +170,8 @@ void ItemBox::Update(float dt) {
 
     switch (m_state) {
     case STATE_START:
-        if (m_type == kItemRoulette) {
-            m_icon.m_item = 0;
+        if (m_type == TYPE_ROULETTE) {
+            m_icon.m_item = TYPE_RING5;
             m_state = STATE_ROULETTE;
         } else {
             m_state = STATE_WAITING;
@@ -181,8 +185,8 @@ void ItemBox::Update(float dt) {
         if (m_icon.m_timer <= 0.0f) {
             m_icon.m_timer = 0.5f;
             m_icon.m_item++;
-            if (m_icon.m_item > 8) {
-                m_icon.m_item = 0;
+            if (m_icon.m_item > TYPE_1UP) {
+                m_icon.m_item = TYPE_RING5;
             }
             LoadIcon();
         }
@@ -230,7 +234,7 @@ void ItemBox::OnCollision(ColliDetectArgs &args) {
         ItemBoxHitContext context;
 
         context.position = m_charInfo->m_position;
-        context.item = m_icon.m_item;
+        context.item = static_cast<Type>(m_icon.m_item);
         ForEachPlayerOrNpcHit(args, GiveItem, &context);
 
         if (context.done) {
@@ -251,7 +255,7 @@ void ItemBox::OnDamage(AttackCallbackParam &param) {
                     ItemBoxHitContext context;
 
                     context.position = m_charInfo->m_position;
-                    context.item = m_icon.m_item;
+                    context.item = static_cast<Type>(m_icon.m_item);
                     GiveItem(attacker, &context);
                     m_state = STATE_TAKEN;
                     param.m_result = ATTACK_RESULT_DESTROYED;
@@ -261,7 +265,7 @@ void ItemBox::OnDamage(AttackCallbackParam &param) {
     }
 }
 
-/* The icon model of each item, -1 for none (name inferred). */
+/* The icon model of each type, -1 for none (name inferred). */
 static const s32 s_iconModelIds[] = {0x6B, 0x6C, 0x6D, 0x6E, 0x6F, 0x73,
                                      0x70, 0x71, 0x74, 0x72, -1};
 
@@ -303,9 +307,9 @@ void ItemBox::OnDraw(RednerDrawArgs &args) {
 } // namespace SetItem
 
 /* Creates a VacuumItemBox for the item, puts it at position with the given rotation and keeps it
- * with a VacuumObjectTask (placeholder name; behaviour inferred). */
-static void fn_8010B348(VacuumCommand *command, int item, const Vector3 *position,
-                        const Angle3 *rotation);
+ * with a VacuumObjectTask (name and behaviour inferred). */
+static void CreateVacuumItemBox(VacuumCommand *command, ItemBox::Type item, const Vector3 *position,
+                                const Angle3 *rotation);
 
 namespace SetItem {
 
@@ -326,12 +330,12 @@ void ItemBox::OnCommand(CharCommand &command) {
     case CharCommand::TYPE_VACUUM:
         if (!IsTaken()) {
             VacuumCommand &vacuum = static_cast<VacuumCommand &>(command);
-            int item = m_type;
+            Type item = m_type;
 
-            if (item == kItemRoulette) {
-                item = m_icon.m_item;
+            if (item == TYPE_ROULETTE) {
+                item = static_cast<Type>(m_icon.m_item);
             }
-            fn_8010B348(&vacuum, item, &m_charInfo->m_position, &m_charInfo->m_rotation);
+            CreateVacuumItemBox(&vacuum, item, &m_charInfo->m_position, &m_charInfo->m_rotation);
             m_state = STATE_VACUUMED;
         }
         break;
@@ -361,7 +365,7 @@ void ItemBoxTask::Update(float dt) {
 }
 
 SetItemBoxTask::SetItemBoxTask(Task *parent, SetAdapter *owner)
-    : Gadget(parent, owner), m_itemParam(0) {
+    : Gadget(parent, owner), m_itemParam(ItemBox::TYPE_RING5) {
     m_name = s_name;
     m_charInfo = CreateGadgetCharInfo(CharInfo::ID_ITEM_BOX, CharInfo::CATEGORY_GADGET, "ItemBox");
     ReadOwner(owner);
@@ -385,7 +389,7 @@ void SetItemBoxTask::UpdateBody(float dt) {
 }
 
 void SetItemBoxTask::ResetFromOwner(SetAdapter *owner) {
-    s32 previousItem = m_item;
+    ItemBox::Type previousItem = m_item;
 
     ReadOwner(owner);
     UpdateBox();
@@ -400,7 +404,7 @@ void SetItemBoxTask::ReadOwner(SetAdapter *owner) {
     owner->GetPosition(&m_charInfo->m_position);
     owner->GetRotation(&m_charInfo->m_rotation);
     owner->GetParams(&m_itemParam, sizeof(m_itemParam));
-    m_item = m_itemParam;
+    m_item = static_cast<ItemBox::Type>(m_itemParam);
 }
 
 void SetItemBoxTask::UpdateBox() {
@@ -421,30 +425,22 @@ void SetItem::SetItemBoxTask::Create(SetAdapter *owner) {
     new SetItemBoxTask(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
-/* The name of the item type, or null when type is not between 0 and 10 (name inferred).
- * fn_8010B7F8 is a separate function with the same body; GetParamLabel has the check expanded
- * (0x8010BB30-0x8010BB5C, measured: calling fn_8010B7F8 there gives 14 words instead of 17). */
-static inline const char *GetItemName(int type) {
-    if (type >= 0 && type < SetItem::ItemBox::kItemCount) {
-        return SetItem::ItemBox::s_itemNames[type];
-    }
-    return 0;
-}
-
 /* The label callback of the "item" parameter (name inferred): the name of the item type the value
  * selects, or null. */
 static const char *GetParamLabel(GadgetParamCursor *cursor) {
     if (cursor->m_index == 0) {
-        return GetItemName(cursor->m_value);
+        return ItemBox::GetItemName(static_cast<ItemBox::Type>(cursor->m_value));
     }
 
     return 0;
 }
 
-extern "C" void fn_8010B824(int type, const Vector3 *position, Angle3 *rotation, float delay) {
-    if (type >= 0 && type < SetItem::ItemBox::kItemCount) {
-        boost::shared_ptr<SetItem::ItemBox> box =
-            boost::shared_ptr<SetItem::ItemBox>(new SetItem::ItemBox(type, delay));
+namespace SetItem {
+
+void ItemBoxTask::Create(ItemBox::Type type, const Vector3 *position, Angle3 *rotation,
+                         float delay) {
+    if (type >= 0 && type < ItemBox::TYPE_COUNT) {
+        boost::shared_ptr<ItemBox> box = boost::shared_ptr<ItemBox>(new ItemBox(type, delay));
 
         box->SetTransform(position, rotation);
 
@@ -454,17 +450,18 @@ extern "C" void fn_8010B824(int type, const Vector3 *position, Angle3 *rotation,
          * new-expression the lookup would be skipped when the allocation returns null. */
         Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
 
-        new SetItem::ItemBoxTask(parent, box);
+        new ItemBoxTask(parent, box);
     }
 }
 
-extern "C" const char *fn_8010B7F8(int type) {
-    return GetItemName(type);
+const char *ItemBox::GetItemName(Type type) {
+    if (type >= 0 && type < TYPE_COUNT) {
+        return s_itemNames[type];
+    }
+    return 0;
 }
 
-namespace SetItem {
-
-VacuumItemBox::VacuumItemBox(VacuumCommand *command, int item)
+VacuumItemBox::VacuumItemBox(VacuumCommand *command, ItemBox::Type item)
     : VacuumObject(fn_80237EDC(command), command), m_item(item) {
     m_model = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, kItemBoxModelId);
     m_model->CreateModel(m_item, 0);
@@ -506,8 +503,8 @@ void VacuumItemBox::OnArrived() {
 
 } // namespace SetItem
 
-static void fn_8010B348(VacuumCommand *command, int item, const Vector3 *position,
-                        const Angle3 *rotation) {
+static void CreateVacuumItemBox(VacuumCommand *command, ItemBox::Type item, const Vector3 *position,
+                                const Angle3 *rotation) {
     boost::shared_ptr<VacuumObject> object =
         boost::shared_ptr<VacuumObject>(new SetItem::VacuumItemBox(command, item));
 
@@ -523,7 +520,8 @@ VacuumItemBox::~VacuumItemBox() {}
 } // namespace SetItem
 
 static GadgetParamInfo s_paramInfo[] = {
-    {PARAM_SINT32, "item", 0, 0, 10, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
+    {PARAM_SINT32, "item", ItemBox::TYPE_RING5, ItemBox::TYPE_RING5, ItemBox::TYPE_ROULETTE, 0.0f,
+     0.0f, 0.0f, GetParamLabel, 0},
     {PARAM_END},
 };
 
@@ -532,7 +530,7 @@ GadgetTypeInfo lbl_805265B0 = {
     0,          10,          s_paramInfo,
 };
 
-const char *SetItem::ItemBox::s_itemNames[SetItem::ItemBox::kItemCount] = {
+const char *SetItem::ItemBox::s_itemNames[SetItem::ItemBox::TYPE_COUNT] = {
     "Ring5",    "Ring10", "Ring20", "Barrier", "Heatbarrier", "Magnetbarrier",
     "Unbeaten", "Blank",  "1UP",    "Recover", "Roulette",
 };

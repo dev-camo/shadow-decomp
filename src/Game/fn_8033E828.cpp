@@ -145,7 +145,7 @@ void fn_8033E828(int select, int value, const Vector3 *position, const Angle3 *r
     case 1: {
         Vector3 pos(*position);
         Angle3 rot(*rotation);
-        fn_8010B824(value, &pos, &rot, 0.5f);
+        SetItem::ItemBoxTask::Create(static_cast<SetItem::ItemBox::Type>(value), &pos, &rot, 0.5f);
         break;
     }
     case 2: {

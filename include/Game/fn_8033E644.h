@@ -33,7 +33,7 @@ void fn_8033E644(boost::shared_ptr<GadgetModelInfo> model, int modelIndex, const
 /* Dispatches container rewards by select through a jump table (USA (GUPE8P) 0x8033E828; original
  * name unknown):
  * - 0, or any value outside 0..6 (unsigned compare): returns without a call.
- * - 1: fn_8010B824 with value, copies of position and rotation, and 0.5f.
+ * - 1: SetItem::ItemBoxTask::Create with value, copies of position and rotation, and 0.5f.
  * - 2: SpawnScatteringWeapon with position, rotation, the vector (0, 1, 0), value and -1.
  * - 3: ScatteringRing::ScatteringRing::Create with a local UnkScatterRecord_800B7E40 holding
  *   position and value as the ring count, and true (reads only position, not rotation).
