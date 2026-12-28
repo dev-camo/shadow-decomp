@@ -2924,7 +2924,7 @@ Game/EnemyCharInfo.cpp:
 	.sbss       start:0x805EFD10 end:0x805EFD20
 	.sdata2     start:0x805F5D88 end:0x805F5DB0
 
-Game/fn_801A04C0.cpp:
+Game/EnemyDataFile.cpp:
 	.text       start:0x801A0840 end:0x801A0854
 	.rodata     start:0x804CC218 end:0x804CC6D0
 	.sdata2     start:0x805F5DB0 end:0x805F5DB8
@@ -2962,7 +2962,7 @@ Game/fn_801A54E8.cpp:
 	.sdata      start:0x805E87E0 end:0x805E8800
 	.sdata2     start:0x805F5DF8 end:0x805F5E28
 
-Game/fn_801A61E4.cpp:
+Game/EnemyParamCommon.cpp:
 	.text       start:0x801A6564 end:0x801A6908
 	.rodata     start:0x804CC8D8 end:0x804CCEA0
 	.data       start:0x8053B0C8 end:0x8053B190

@@ -11,7 +11,7 @@
 class EnemyWalker : public EnemyWalkerCommon {
   public:
     /* The original (0x801AA774) passes kind on to EnemyWalkerCommon's constructor. */
-    EnemyWalker(UnkEnemyKind kind);
+    EnemyWalker(EnemyKind kind);
     virtual ~EnemyWalker();
     virtual float GetWaitActMoveSpeedRatio(WaitActPointIndex index) = 0;
     virtual int GetWaitActType(WaitActPointIndex index) = 0;

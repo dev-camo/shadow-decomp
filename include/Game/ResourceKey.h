@@ -13,7 +13,7 @@ enum ResourceKey {
     RESOURCE_WEAPON,            /* common/WeaponResource.one */
     RESOURCE_VEHICLE,           /* common/vehicleResource.one */
     RESOURCE_ENEMY_PATH = 6,    /* enemy/EnemyPath.one */
-    RESOURCE_GUN_SOLDIER,       /* the enemies in the order of UnkEnemyKind */
+    RESOURCE_GUN_SOLDIER,       /* the enemies in the order of EnemyKind */
     RESOURCE_GUN_BEETLE,
     RESOURCE_GUN_BIGFOOT,
     RESOURCE_GUN_ROBOT,

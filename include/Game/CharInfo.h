@@ -177,7 +177,7 @@ class CharInfo {
         ID_SET_SE_LOOP,
         ID_SET_SE_ONE_SHOT,
         ID_THROW_BOMB,
-        ID_GUN_SOLDIER, /* the enemies in the order of UnkEnemyKind */
+        ID_GUN_SOLDIER, /* the enemies in the order of EnemyKind */
         ID_GUN_BEETLE,
         ID_GUN_BIGFOOT,
         ID_GUN_ROBOT,

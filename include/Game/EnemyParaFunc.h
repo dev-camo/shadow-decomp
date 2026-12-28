@@ -9,8 +9,8 @@
 struct UnkEnemyParaData_8017B8E4;
 struct UnkEnemyParaEntry_801A6230;
 
-/* EnemyParaFunc is the original RTTI name. GetGroup and the query types are inferred
- * from their implementations and callers. The other names identify the base methods.
+/* EnemyParaFunc is the original RTTI name. The query names and types are inferred from
+ * the implementations, the resource tables and the callers.
  *
  * In USA (GUPE8P), the vtable at 0x8053A538 uses seven defaults from files linked before
  * Enemy.cpp. BkWingSmallAI supplies slot 0x20, BkWorm 0x3C, EggPawnAI 0x48, BkSoldierAI
@@ -21,16 +21,16 @@ class EnemyParaFunc {
     /* 0x08 */ virtual EnemyGroup GetGroup() const {
         return ENEMY_GROUP_NONE;
     }
-    /* 0x0C */ virtual const char *fn_8019B46C() const {
+    /* 0x0C */ virtual const char *GetArchiveFileName() const {
         return 0;
     }
-    /* 0x10 */ virtual const char *fn_8019B474() const {
+    /* 0x10 */ virtual const char *GetModelFileName() const {
         return 0;
     }
-    /* 0x14 */ virtual const char *fn_8019B47C() const {
+    /* 0x14 */ virtual const char *GetBoneFileName() const {
         return 0;
     }
-    /* 0x18 */ virtual const char *fn_8019B484() const {
+    /* 0x18 */ virtual const char *GetMotionFileName() const {
         return 0;
     }
     /* 0x1C */ virtual const float *fn_8019B48C() const {
@@ -54,7 +54,7 @@ class EnemyParaFunc {
     /* 0x34 */ virtual float GetTurnSpeed() const {
         return 0.0f;
     }
-    /* 0x38 */ virtual int fn_8019B4B4() const {
+    /* 0x38 */ virtual int GetCollisionDataIndex() const {
         return 0;
     }
     /* 0x3C */ virtual int fn_80192B58() const {

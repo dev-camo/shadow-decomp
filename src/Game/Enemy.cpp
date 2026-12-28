@@ -232,7 +232,7 @@ AudioLoopHandle Enemy::PlayLoopSound(u16 id, bool positional) {
     return PlayLoop(id, this);
 }
 
-const char *GetEnemyKindName(UnkEnemyKind kind) {
+const char *GetEnemyKindName(EnemyKind kind) {
     return s_enemyNames[kind];
 }
 

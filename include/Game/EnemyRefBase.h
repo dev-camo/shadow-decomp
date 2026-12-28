@@ -10,7 +10,7 @@
  * (GUPE8P)) are in BkSoldier's file, behind those of TEnemyCommonBase, which calls them. */
 class EnemyRefBase : public Enemy, public virtual EnemyReferer {
   public:
-    EnemyRefBase(UnkEnemyKind kind) : Enemy(kind) {
+    EnemyRefBase(EnemyKind kind) : Enemy(kind) {
         SetEnemy(this);
     }
     virtual ~EnemyRefBase() {}

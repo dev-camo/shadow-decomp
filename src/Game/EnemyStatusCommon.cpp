@@ -49,7 +49,7 @@ void EnemyCharaColliModule::fn_801A9C70() {
         group = CULLING_GROUP_BOSS;
     }
 
-    int index = m_enemy->m_parameter->fn_8019B4B4();
+    int index = m_enemy->m_parameter->GetCollisionDataIndex();
     if (index >= 0) {
         const UnkRangeDesc_80037668 *ranges =
             GetEnemyCollisionData(m_enemy->GetResourceKey(), index);

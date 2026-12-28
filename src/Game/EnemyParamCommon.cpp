@@ -2,7 +2,7 @@
 #include "Game/EnemyParamCommon.h"
 #include "Game/Enemy.h"
 #include "Game/ResourceManager.h"
-#include "Game/fn_801A04C0.h"
+#include "Game/EnemyDataFile.h"
 
 /* Indexed by the enemy kind, in the order of s_enemyNames (table name inferred). */
 const EnemyGroup s_enemyGroups[15] = {
@@ -157,24 +157,24 @@ EnemyGroup EnemyParamCommon::GetGroup() const {
     return s_enemyGroups[m_enemy->GetKind()];
 }
 
-const char *EnemyParamCommon::fn_8019B46C() const {
-    return GetEnemyFileName(m_enemy->GetKind(), 0);
+const char *EnemyParamCommon::GetArchiveFileName() const {
+    return GetEnemyFileName(m_enemy->GetKind(), ENEMY_FILE_ARCHIVE);
 }
 
-const char *EnemyParamCommon::fn_8019B474() const {
-    return GetEnemyFileName(m_enemy->GetKind(), 1);
+const char *EnemyParamCommon::GetModelFileName() const {
+    return GetEnemyFileName(m_enemy->GetKind(), ENEMY_FILE_MODEL);
 }
 
-const char *EnemyParamCommon::fn_8019B47C() const {
-    return GetEnemyFileName(m_enemy->GetKind(), 2);
+const char *EnemyParamCommon::GetBoneFileName() const {
+    return GetEnemyFileName(m_enemy->GetKind(), ENEMY_FILE_BONE);
 }
 
-const char *EnemyParamCommon::fn_8019B484() const {
-    return GetEnemyFileName(m_enemy->GetKind(), 3);
+const char *EnemyParamCommon::GetMotionFileName() const {
+    return GetEnemyFileName(m_enemy->GetKind(), ENEMY_FILE_MOTION);
 }
 
-int EnemyParamCommon::fn_8019B4B4() const {
-    return fn_801A04C0(m_enemy->GetKind());
+int EnemyParamCommon::GetCollisionDataIndex() const {
+    return GetEnemyCollisionDataIndex(m_enemy->GetKind());
 }
 
 int EnemyParamCommon::fn_80192B58() const {
@@ -225,7 +225,7 @@ const UnkEnemyParaEntry_801A6230 *EnemyParamCommon::fn_8019B4F8() const {
     return lbl_8053AA40[m_enemy->GetKind()];
 }
 
-unsigned short fn_801A61E4(UnkEnemyKind kind) {
+unsigned short fn_801A61E4(EnemyKind kind) {
     if (kind == ENEMY_EGG_SHADOW_ANDROID) {
         return ResourceManager::Instance()->GetMotionId(RESOURCE_EGG_SHADOW_ANDROID, 7);
     }
