@@ -20,7 +20,7 @@ enum SETableFlag {
  * from an unstripped PS2 binary of Sonic Heroes, whose records are shorter (0xC bytes); the member
  * names are inferred. */
 struct SE_TABLE {
-    /* 0x00 */ u8 field_0x0[0x4 - 0x0];
+    /* 0x00 */ const char *name; /* LoadTable relocates the name offset into a pointer. */
     /* 0x04 */ s32 id;
     /* 0x08 */ s8 bank;
     /* 0x09 */ s8 number;  /* the sound's number in the bank; negative for a record without sound */
