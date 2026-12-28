@@ -66,7 +66,7 @@ PalSel::PalSel(const PalSelParams *params) {
     m_gray.green = 100;
     m_gray.blue = 100;
     m_gray.alpha = 255;
-    if (OSGetEuRgb60Mode() == TRUE) {
+    if (OSGetEuRgb60Mode() == OS_EURGB60_ON) {
         m_selection = SELECTION_60HZ;
     }
 }
@@ -76,10 +76,10 @@ PalSel::~PalSel() {
     switch (m_selection) {
     case SELECTION_50HZ:
     default:
-        OSSetEuRgb60Mode(FALSE);
+        OSSetEuRgb60Mode(OS_EURGB60_OFF);
         break;
     case SELECTION_60HZ:
-        OSSetEuRgb60Mode(TRUE);
+        OSSetEuRgb60Mode(OS_EURGB60_ON);
         break;
     }
     Release();

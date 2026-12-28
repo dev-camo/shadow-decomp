@@ -91,11 +91,11 @@ inline void AudioGCNReverb::TurnOff() {
 
 /* Sets up the SDK's sound libraries and the sound library with a work area of 0xE1000 bytes. When
  * the library's setup returns 0, it takes the eight players and selects mono output if the
- * console's sound mode is mono (OSGetSoundMode returns 0) and stereo otherwise. The reverb is put
- * on in every case. The work area's allocation is not checked, gcaxSndInit returns 0 in every
- * case, and the eight gcaxSndOpenPlayer results are ignored (it leaves a handle untouched when
- * none is free or the library is not set up), so normal use requires a valid work area and all
- * eight players' handles. */
+ * console's sound mode is mono (OSGetSoundMode returns OS_SOUND_MODE_MONO) and stereo otherwise.
+ * The reverb is put on in every case. The work area's allocation is not checked, gcaxSndInit
+ * returns 0 in every case, and the eight gcaxSndOpenPlayer results are ignored (it leaves a handle
+ * untouched when none is free or the library is not set up), so normal use requires a valid work
+ * area and all eight players' handles. */
 AudioGCN::AudioGCN() {
     ARInit(s_aramStack, 4);
     ARQInit();
@@ -110,7 +110,7 @@ AudioGCN::AudioGCN() {
             gcaxSndOpenPlayer(&m_players[i]);
         }
 
-        if (OSGetSoundMode() == 0) {
+        if (OSGetSoundMode() == OS_SOUND_MODE_MONO) {
             ChangeSoundMode(1);
         } else {
             ChangeSoundMode(0);
@@ -446,29 +446,29 @@ void AudioGCN::SetVoiceTone(s8 player, s8 channel, s8 bank, s8 program) {
 
 /* Selects the output mode: 0 stereo, 1 mono, 2 surround (the mixer and the library's mix stay
  * stereo and AX is set to Dolby Pro Logic II); other values change nothing. The console's sound
- * mode overrides the request: mono (OSGetSoundMode returns 0) turns every mode, 2 included, into
- * 1, and stereo (1) turns mode 1 into 0. */
+ * mode overrides the request: mono (OSGetSoundMode returns OS_SOUND_MODE_MONO) turns every mode, 2
+ * included, into 1, and stereo (OS_SOUND_MODE_STEREO) turns mode 1 into 0. */
 void AudioGCN::ChangeSoundMode(int mode) {
-    if (OSGetSoundMode() == 0) {
+    if (OSGetSoundMode() == OS_SOUND_MODE_MONO) {
         mode = 1;
     }
-    if (OSGetSoundMode() == 1 && mode == 1) {
+    if (OSGetSoundMode() == OS_SOUND_MODE_STEREO && mode == 1) {
         mode = 0;
     }
 
     switch (mode) {
     case 1:
-        MIXSetSoundMode(0);
+        MIXSetSoundMode(MIX_SOUND_MODE_MONO);
         gcaxSndSetMixMode(0);
         gcaxSndSetSurroundMode(0);
         break;
     case 0:
-        MIXSetSoundMode(1);
+        MIXSetSoundMode(MIX_SOUND_MODE_STEREO);
         gcaxSndSetMixMode(1);
         gcaxSndSetSurroundMode(0);
         break;
     case 2:
-        MIXSetSoundMode(1);
+        MIXSetSoundMode(MIX_SOUND_MODE_STEREO);
         gcaxSndSetMixMode(1);
         gcaxSndSetSurroundMode(1);
         break;
