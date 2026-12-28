@@ -83,6 +83,16 @@ HeavyDog0410CtrlUnit_Mine::HeavyDog0410CtrlUnit_Mine(HeavyDog0410VarParam *param
     m_state = STATE_ACTIVE;
     m_time = 0.0f;
 
+    //! @bug Matching builds leave m_clumps[i] uninitialised when resource 8 or 9 is missing (read
+    //! by the loop below, Update, and the destructor), and leave m_frames[i] uninitialised when
+    //! m_clumps[i] is null (read by Update). Initialise both arrays in portable builds.
+#ifndef SHADOW_MATCHING
+    m_clumps[0] = 0;
+    m_clumps[1] = 0;
+    m_frames[0] = 0;
+    m_frames[1] = 0;
+#endif
+
     RpClump *source =
         static_cast<RpClump *>(ResourceManager::Instance()->GetData(RESOURCE_BOSS, 8));
     if (source != 0) {
