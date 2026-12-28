@@ -467,7 +467,7 @@ void GoalAction::SaveResult() {
         if (IsEarlierTime(clearTime, stageRec->field_0x4[slot].field_0x8)) {
             stageRec->field_0x4[slot].field_0x8 = clearTime;
         }
-        fn_8011BDA4();
+        SecretKey::SaveKeys();
         if (save->field_0x0.field_0x30.field_0x1699 == 0) {
             u8 allA = 1;
             s32 aCount = 0;

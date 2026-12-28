@@ -19,7 +19,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/SharedConstants.h"
 #include "Game/MaterialState.h"
-#include "Game/UnkPartFrameSearch.h"
+#include "Game/PartFrameSearch.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/AudioManager.h"
 #include "Game/SoundId.h"
@@ -36,11 +36,11 @@
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
-/* The part callback (name inferred; ElecFireWall's fn_801F7778 has the same body): stores the
- * frame of the clump of the part whose id equals the searched id and stops the walk once a frame
- * is found. */
+/* The part callback (name inferred; ElecFireWall's and ElecSecurityCode's have the same body):
+ * stores the frame of the clump of the part whose id equals the searched id and stops the walk once
+ * a frame is found. */
 static GadgetModelPart *FindPartFrame(GadgetModelPart *part, void *userData) {
-    UnkPartFrameSearch *search = static_cast<UnkPartFrameSearch *>(userData);
+    PartFrameSearch *search = static_cast<PartFrameSearch *>(userData);
 
     if (search != 0 && part->clump != 0 && part->id == search->id) {
         search->frame = static_cast<RwFrame *>(part->clump->object.parent);
@@ -301,7 +301,7 @@ static ElecCorePartMotion s_partMotions[5] = {
 
 void ElecCoreProgram::RotateParts(float dt) {
     if (m_model != 0) {
-        UnkPartFrameSearch search;
+        PartFrameSearch search;
 
         for (int i = 0; i < 5; i++) {
             search.id = i + 3;
@@ -322,7 +322,7 @@ void ElecCoreProgram::RotateParts(float dt) {
 
 void ElecCoreProgram::UpdateBreakScale() {
     if (m_model != 0) {
-        UnkPartFrameSearch search;
+        PartFrameSearch search;
 
         search.id = 0;
         search.frame = 0;

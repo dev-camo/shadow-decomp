@@ -9,10 +9,11 @@
 #include "Game/GadgetCharInfo.h"
 #include "Game/StageActionManager.h"
 #include "Game/AudioManager.h"
-#include "Game/fn_80136B5C.h"
+#include "Game/Gong.h"
 #include "Game/TaskManager.h"
 #include "boost/shared_ptr.hpp"
 
+using Gong::CSD::GongCSD;
 using ShootingGame::GameEntry;
 using ShootingGame::GameTable;
 using ShootingGame::ManagerTask;
@@ -56,30 +57,30 @@ void GameTable::Finish(int id, boost::weak_ptr<CharInfo> player) {
             if (!player.expired()) {
                 if (boost::shared_ptr<CharInfo> character = player.lock()) {
                     int count = m_entries[id].m_count;
-                    int rank = 5;
+                    GongCSD::Motion motion = GongCSD::MOTION_NONE;
                     int amount;
 
                     if (count < 0) {
                         amount = -50;
-                        rank = 0;
+                        motion = GongCSD::MOTION_RING_MINUS_50;
                     } else if (count <= 3) {
                         amount = 0;
                     } else if (count <= 7) {
                         amount = 5;
-                        rank = 1;
+                        motion = GongCSD::MOTION_RING_5;
                     } else if (count <= 11) {
                         amount = 10;
-                        rank = 2;
+                        motion = GongCSD::MOTION_RING_10;
                     } else if (count <= 15) {
                         amount = 15;
-                        rank = 3;
+                        motion = GongCSD::MOTION_RING_15;
                     } else {
                         amount = 50;
-                        rank = 4;
+                        motion = GongCSD::MOTION_RING_50;
                     }
 
                     SendGetItemCommand(character, ITEM_RING, amount, false);
-                    fn_80136B5C(rank);
+                    GongCSD::Create(motion);
                 }
             }
 

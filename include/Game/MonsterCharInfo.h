@@ -2,11 +2,11 @@
 #define GAME_MONSTERCHARINFO_H
 
 #include "Game/GadgetCharInfo.h"
+#include "Game/MonsterControl.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
 
 class Monster;
-class MonsterControl;
 
 /* MonsterCharInfo (class name from RTTI, with CharInfo and GadgetCharInfo as its bases): the
  * 0x70-byte character info that the Monster gadget's constructor creates, with a pointer to the
@@ -16,10 +16,9 @@ class MonsterCharInfo : public GadgetCharInfo {
     MonsterCharInfo(Monster *monster) : GadgetCharInfo(ID_MONSTER), m_monster(monster) {}
     virtual ~MonsterCharInfo();
 
-    /* Passes kind to the monster's OnControl, then calls control's DisableCollision (the
-     * original name is unknown). The int type of kind is inferred: the body only passes it on,
-     * and OnControl's switch compares it with signed compares. */
-    void fn_80139F98(int kind, MonsterControl *control);
+    /* Passes kind to the monster's OnControl, then calls control's DisableCollision (name
+     * inferred). */
+    void OnControl(MonsterControlParams::Kind kind, MonsterControl *control);
 
     /* 0x6C */ Monster *m_monster;
 };

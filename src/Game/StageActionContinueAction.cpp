@@ -65,7 +65,7 @@ void ContinueAction::Update() {
                 ->SetBlurParam(param);
             SetManager::Instance()->FinishForContinue();
             NpcManager::Instance()->FinishForContinue();
-            GadgetMultiTrigerManagerSingleton::Instance()->fn_80165D4C();
+            GadgetMultiTrigerManagerSingleton::Instance()->Reset();
             m_timer = 2;
             m_state = STATE_RESET_PLAYERS;
         }

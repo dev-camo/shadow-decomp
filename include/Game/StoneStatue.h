@@ -34,7 +34,7 @@ CHECK_SIZEOF(StoneStatueSetState, 0x8);
  * "MIRROR 0:off 1:On", "RANGE_RADIUS m", "RANGE_HEIGHT m"). ReadOwner converts the two ranges from
  * metres to the game's units. */
 struct StoneStatueParams {
-    /* 0x0 */ u32 active; /* turns to a character in range and calls fn_8011E938 when broken */
+    /* 0x0 */ u32 active; /* turns to a character in range and puts a weapon down when broken */
     /* 0x4 */ u32 mirror; /* the model index, and the index of the break file */
     /* 0x8 */ float rangeRadius;
     /* 0xC */ float rangeHeight;
@@ -74,8 +74,8 @@ class StoneStatue : public Gadget {
     /* The attack object's callback (behaviour inferred): an attack takes its damage off the
      * remembered health, and a statue whose health is used up breaks. */
     void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* Plays the break sound and effect, calls fn_8011E938 when the statue is active and finishes
-     * the gadget (name inferred). */
+    /* Plays the break sound and effect, puts a Weapon::Kind::BlackSword on the ground when the
+     * statue is active (SetWeapon::WeaponTask) and finishes the gadget (name inferred). */
     void Break();
     /* Queues a debug cylinder of the range (name inferred). */
     void DrawRange();

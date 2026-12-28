@@ -42,8 +42,9 @@ class Controller : public Task {
      * - done: updates the object if the pointer is not null. */
     virtual void Update(float dt);
 
-    /* Calls the object's UnkSlot8 when the object pointer is not null. */
-    void fn_802742D4();
+    /* Calls the object's UnkSlot8 when the object pointer is not null (name inferred from
+     * EggBalloon::OnStageResume). */
+    void Resume();
 
     /* The command handler of m_charInfo:
      * - GadgetCommand::MoveStartCommand: clears the wait time, FLAG_WAITING and FLAG_STOPPED;

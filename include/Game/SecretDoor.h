@@ -12,19 +12,19 @@
 
 namespace SecretDoor {
 
-/* The number of keys (name inferred): the size of fn_8011BE9C's table, the most lock parts that
- * STATE_START removes when the owner has SetAdapter::FLAG_TYPE_SPECIFIC, and the handled count at
- * which the door opens. */
+/* The number of keys (name inferred): the size of SecretKey.cpp's key list, the most lock parts
+ * that STATE_START removes when the owner has SetAdapter::FLAG_TYPE_SPECIFIC, and the handled count
+ * at which the door opens. */
 static const int KEY_COUNT = 5;
 
 /* SecretDoor::SecretDoor (class name from RTTI; the gadget's descriptor is "SECRETDOOR"): the
- * SECRETDOOR.BIN model, a door with lock parts that compares the number that fn_8011BE9C returns
- * (the slots of its five-entry table that do not hold -1; read as the keys collected, inferred)
- * with the number it has already handled. When the number has changed and the character is close
- * enough, the door makes one timed removal attempt for each new key, every 0.5 seconds; an attempt
- * removes a lock part's clump only when a part qualifies (see RemoveLocks), and its effect and sound
- * also need the clump's frame. When the number equals the handled one and that is KEY_COUNT or more,
- * it opens (see UpdateBody). Behaviour inferred; method, member and constant names are inferred. */
+ * SECRETDOOR.BIN model, a door with lock parts that compares the number of keys found in the stage
+ * (SecretKey::GetKeyCount) with the number it has already handled. When the number has changed and
+ * the character is close enough, the door makes one timed removal attempt for each new key, every
+ * 0.5 seconds; an attempt removes a lock part's clump only when a part qualifies (see RemoveLocks),
+ * and its effect and sound also need the clump's frame. When the number equals the handled one and
+ * that is KEY_COUNT or more, it opens (see UpdateBody). Behaviour inferred; method, member and
+ * constant names are inferred. */
 class SecretDoor : public Gadget {
   public:
     /* The values of m_state (names inferred from what UpdateBody does in each state). */
@@ -80,7 +80,7 @@ class SecretDoor : public Gadget {
     /* 0x40 */ boost::weak_ptr<CharInfo> m_character;
     /* 0x48 */ State m_state;
     /* 0x4C */ float m_timer;  /* the time left until the next removal attempt (STATE_UNLOCK) */
-    /* 0x50 */ s32 m_keyCount; /* the result of fn_8011BE9C already handled */
+    /* 0x50 */ s32 m_keyCount; /* the result of SecretKey::GetKeyCount already handled */
     /* The removal attempts still to make in STATE_UNLOCK; each attempt lowers it, whether or not
      * a clump was removed. */
     /* 0x54 */ s32 m_pendingLocks;

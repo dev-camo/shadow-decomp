@@ -177,7 +177,7 @@ Controller::~Controller() {
     }
 }
 
-void Controller::fn_802742D4() {
+void Controller::Resume() {
     if (m_object.get() != 0) {
         m_object->UnkSlot8();
     }

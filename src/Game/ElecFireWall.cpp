@@ -12,7 +12,7 @@
 #include "Game/GadgetAccelerate.h"
 #include "Game/GadgetCrash3D.h"
 #include "Game/GadgetTypeInfo.h"
-#include "Game/UnkPartFrameSearch.h"
+#include "Game/PartFrameSearch.h"
 #include "Game/ResourceManager.h"
 #include "Game/GadgetData.h"
 #include "Game/AudioManager.h"
@@ -30,10 +30,11 @@
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
-/* The part callback (placeholder name): stores the frame of the clump of the part whose word at
- * 0x8 equals the searched id and stops the walk once a frame is found (behaviour inferred). */
-static GadgetModelPart *fn_801F7778(GadgetModelPart *part, void *userData) {
-    UnkPartFrameSearch *search = static_cast<UnkPartFrameSearch *>(userData);
+/* The part callback (name inferred; ElecCoreProgram's and ElecSecurityCode's have the same body):
+ * stores the frame of the clump of the part whose id equals the searched id and stops the walk once
+ * a frame is found. */
+static GadgetModelPart *FindPartFrame(GadgetModelPart *part, void *userData) {
+    PartFrameSearch *search = static_cast<PartFrameSearch *>(userData);
 
     if (search != 0 && part->clump != 0 && part->id == search->id) {
         search->frame = static_cast<RwFrame *>(part->clump->object.parent);
@@ -151,13 +152,13 @@ void ElecFireWall::UpdateBody(float dt) {
 
 void ElecFireWall::UpdatePartFrame() {
     if (m_model != 0) {
-        UnkPartFrameSearch search;
+        PartFrameSearch search;
 
         /* The original stores 0 to both words (the constructor), then 1 to the id and 0 to the
          * frame again; without the second store to the frame the function is one word shorter. */
         search.id = 1;
         search.frame = 0;
-        m_model->ForAllParts(fn_801F7778, &search);
+        m_model->ForAllParts(FindPartFrame, &search);
         m_partFrame = search.frame;
         /* The original copies the frame's matrix before it tests whether a frame was found. */
         m_partMatrix = search.frame->modelling;

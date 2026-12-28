@@ -48,7 +48,7 @@ const char *Monster::s_name = "Monster";
 
 MonsterCharInfo::~MonsterCharInfo() {}
 
-void MonsterCharInfo::fn_80139F98(int kind, MonsterControl *control) {
+void MonsterCharInfo::OnControl(MonsterControlParams::Kind kind, MonsterControl *control) {
     m_monster->OnControl(kind);
     control->DisableCollision();
 }
@@ -308,7 +308,7 @@ void Monster::UpdateModelMatrix() {
     m_model->SetMatrix(&matrix);
 }
 
-void Monster::OnControl(int kind) {
+void Monster::OnControl(MonsterControlParams::Kind kind) {
     switch (kind) {
     case MonsterControlParams::KIND_START:
         if (m_state == STATE_WAITING) {

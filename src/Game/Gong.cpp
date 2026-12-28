@@ -1,10 +1,10 @@
 /* Gong::Gong (class name from RTTI; the gadget's descriptor is "GONG"): a gadget with three models
- * of GONG.BIN. A character that hits model 2 is launched straight up; the first such hit also
- * gives it an item and starts a Gong::CSD::GongCSD task, which plays a scene of the CSD project
- * PR0302RINGANM. A character that hits model 1 is launched along the gadget's up direction with a
- * speed that depends on its own speed and on its distance from the gadget (behaviour inferred).
- * File name inferred from the class. Method and member names are inferred. Definitions are in
- * reverse address order (deferred inlining emits functions last-defined first). */
+ * of GONG.BIN. A character that hits model 2 is launched straight up; the first such hit also sends
+ * it the command for 50 rings and shows that number (Gong::CSD::GongCSD). A character that hits
+ * model 1 is launched along the gadget's up direction with a speed that depends on its own speed
+ * and on its distance from the gadget (behaviour inferred). File name inferred from the class.
+ * Method and member names are inferred. Definitions are in reverse address order (deferred inlining
+ * emits functions last-defined first). */
 /* The unit's .rodata starts with what these headers produce, in this order: the type names of
  * TNumEdit.h, the zero templates of ToRwV3d.h (USA (GUPE8P) 0x804BF4C4), which
  * CharaColliBaseCharInfo.h includes through RangeBase.h, the type names of the latter and the zero
@@ -16,6 +16,7 @@
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/GadgetCallback.h"
 #include "Game/Gong.h"
+#include "Game/Render.h"
 /* Before the CSD headers: std::map has to be known first for the original order of the functions
  * that the two kinds of maps bring into this file. */
 #include "Game/ResourceManager.h"
@@ -30,7 +31,6 @@
 #include "Game/TCsdSystem.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/AudioManager.h"
-#include "Game/fn_80136B5C.h"
 #include "Game/ResourceRequest.h"
 #include "Game/Geometry.h"
 #include "Game/TaskManager.h"
@@ -180,7 +180,7 @@ static void LaunchFromModel2(boost::shared_ptr<CharInfo> hit, void *arg) {
         if ((context->m_flags & Gong::Gong::FLAG_RINGS_GIVEN) == 0) {
             SendGetItemCommand(hit, ITEM_RING, 50, false);
             context->m_flags |= Gong::Gong::FLAG_RINGS_GIVEN;
-            fn_80136B5C(4);
+            Gong::CSD::GongCSD::Create(Gong::CSD::GongCSD::MOTION_RING_50);
         }
 
         fn_80169BB0(boost::weak_ptr<CharInfo>(hit), 1);
@@ -336,7 +336,7 @@ void Gong::OnModel2Collision(ColliDetectArgs &args) {
 
 namespace CSD {
 
-GongCSD::GongCSD(Task *parent, int motion) : Task(parent) {
+GongCSD::GongCSD(Task *parent, Motion motion) : Task(parent) {
     m_layer =
         CreateNamedRender(RenderLevelManager::Instance()->GetLevel(RenderLevel_Sprite), "GongCSD");
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&GongCSD::OnDraw, this, _1));
@@ -349,7 +349,7 @@ GongCSD::GongCSD(Task *parent, int motion) : Task(parent) {
     m_project->CreateScene("Scene_0000", motion, 0);
     m_soundTimer = 0.0f;
 
-    if (motion == 0 || motion == 5) {
+    if (motion == MOTION_RING_MINUS_50 || motion == MOTION_NONE) {
         m_soundFlags.Reset(SOUND_FLAG_REPEAT);
     } else {
         m_soundFlags.Set(SOUND_FLAG_REPEAT);
@@ -397,11 +397,11 @@ void GongCSD::OnDraw(RednerDrawArgs &args) {
 
 } // namespace Gong
 
-extern "C" void fn_80136B5C(int arg0) {
-    if (arg0 != 5) {
+void Gong::CSD::GongCSD::Create(Motion motion) {
+    if (motion != MOTION_NONE) {
         Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
 
-        new Gong::CSD::GongCSD(parent, arg0);
+        new GongCSD(parent, motion);
     }
 }
 

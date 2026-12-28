@@ -164,11 +164,11 @@ CandleStick::~CandleStick() {
 
 void CandleStick::Initialize() {
     RequestResource("CANDLESTICK.BIN", REQUEST_BIN);
-    GadgetMultiTrigerManagerSingleton::Instance()->fn_80165F3C();
+    GadgetMultiTrigerManagerSingleton::Instance()->Initialize();
 }
 
 void CandleStick::Finalize() {
-    GadgetMultiTrigerManagerSingleton::Instance()->fn_80165EFC();
+    GadgetMultiTrigerManagerSingleton::Instance()->Finalize();
 }
 
 void CandleStick::Create(SetAdapter *owner) {
@@ -204,7 +204,7 @@ void CandleStick::UpdateBody(float dt) {
         m_effect = PlayStageEffect(&effectPosition, &s_effectArgument, 0x19);
         AudioManager::Instance()->Play(0x7431, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         m_sound = PlayLoopAt(0x7430, &m_charInfo->m_position, this);
-        GadgetMultiTrigerManagerSingleton::Instance()->fn_801658AC(m_comId, 1);
+        GadgetMultiTrigerManagerSingleton::Instance()->AddCount(m_comId, 1);
         m_data->m_flags.Set(CandleStickSetState::FLAG_LIT);
         m_flags.Reset(FLAG_REQUEST_LIGHT);
     }
@@ -275,8 +275,8 @@ void CandleStick::ApplyState() {
         }
     }
 
-    if (!GadgetMultiTrigerManagerSingleton::Instance()->fn_80165944(m_comId)) {
-        GadgetMultiTrigerManagerSingleton::Instance()->fn_80165A08(m_comId, m_params.switchNum, 0);
+    if (!GadgetMultiTrigerManagerSingleton::Instance()->HasCounter(m_comId)) {
+        GadgetMultiTrigerManagerSingleton::Instance()->AddCounter(m_comId, m_params.switchNum, 0);
     }
 }
 

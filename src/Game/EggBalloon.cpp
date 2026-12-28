@@ -47,23 +47,23 @@ static const char *s_fileName = "EGGBALLOON.BIN";
  * file reads it; the declaration that produced it is unknown. */
 static const float s_halfTurn = DegreesToRadians(180.0f);
 
-/* What FindFrames and FindMatrixFrames pass to the part callback below (placeholder name): the
- * id of a frame to look for below the frame of the part whose word at 0x8 is partId, and the
- * frame found. Its constructor sets both ids to -1 and the frame to null. */
-struct UnkPartChildFrameSearch {
-    UnkPartChildFrameSearch() : frameId(-1), partId(-1), frame(0) {}
+/* What FindFrames and FindMatrixFrames pass to FindPartChildFrame (name inferred): the id of a
+ * frame to look for below the frame of the part whose id is partId, and the frame found. Its
+ * constructor sets both ids to -1 and the frame to null. */
+struct PartChildFrameSearch {
+    PartChildFrameSearch() : frameId(-1), partId(-1), frame(0) {}
 
     /* 0x0 */ s32 frameId;
     /* 0x4 */ s32 partId;
     /* 0x8 */ RwFrame *frame;
 };
-CHECK_SIZEOF(UnkPartChildFrameSearch, 0xC);
+CHECK_SIZEOF(PartChildFrameSearch, 0xC);
 
-/* The part callback (placeholder name): for the part whose word at 0x8 equals the searched part id,
- * looks up the searched frame id below the frame of its clump (nRenderWare::SearchFrameFromFrameID)
- * and stops the walk once a frame is found (behaviour inferred). */
-static GadgetModelPart *fn_8014788C(GadgetModelPart *part, void *userData) {
-    UnkPartChildFrameSearch *search = static_cast<UnkPartChildFrameSearch *>(userData);
+/* The part callback (name inferred): for the part whose id equals the searched part id, looks up
+ * the searched frame id below the frame of its clump (nRenderWare::SearchFrameFromFrameID) and
+ * stops the walk once a frame is found. */
+static GadgetModelPart *FindPartChildFrame(GadgetModelPart *part, void *userData) {
+    PartChildFrameSearch *search = static_cast<PartChildFrameSearch *>(userData);
 
     if (search != 0 && part->clump != 0 && part->id == search->partId) {
         search->frame = nRenderWare::SearchFrameFromFrameID(
@@ -426,13 +426,13 @@ void SetEggBalloon::FindFrames(int set) {
         m_dropFrames[i] = dropSearch.frame;
     }
 
-    UnkPartChildFrameSearch shotSearch;
+    PartChildFrameSearch shotSearch;
 
     for (int i = 0; i < 6; i++) {
         shotSearch.frameId = 10;
         shotSearch.partId = s_shotPartIds[set][i];
         shotSearch.frame = 0;
-        m_model->ForAllParts(fn_8014788C, &shotSearch);
+        m_model->ForAllParts(FindPartChildFrame, &shotSearch);
         m_shotFrames[i] = shotSearch.frame;
     }
 
@@ -548,13 +548,13 @@ void SetEggBalloon::Fire() {
 static const s32 s_aimPartIds[2][6] = {{1, 2, 3, 4, 5, 6}, {8, 9, 10, 11, 12, 13}};
 
 void SetEggBalloon::FindMatrixFrames(int set) {
-    UnkPartChildFrameSearch search;
+    PartChildFrameSearch search;
 
     for (int i = 0; i < 6; i++) {
         search.frameId = 0xC9;
         search.partId = s_aimPartIds[set][i];
         search.frame = 0;
-        m_model->ForAllParts(fn_8014788C, &search);
+        m_model->ForAllParts(FindPartChildFrame, &search);
         m_aimFrames[i] = search.frame;
         m_aimMatrices[i] = search.frame->modelling;
     }
@@ -699,41 +699,40 @@ float SetEggBalloon::FireShots() {
 /* The controller of the current SetEggBalloon (name inferred).
  * Matching workaround: defined here rather than at the top of the file. The original's .sbss has
  * it after the three one-byte objects that the boost function code emitted for Initialize uses
- * and before the one of the shared_ptr constructor that fn_8014565C uses; defined at the top it
- * comes before them. Revisit if the original order of the file's definitions is found. */
+ * and before the one of the shared_ptr constructor that CreateController uses; defined at the top
+ * it comes before them. Revisit if the original order of the file's definitions is found. */
 static EggBalloonController::Controller *s_controller;
 
-extern "C" void fn_8014565C(void) {
-    boost::shared_ptr<PathObject> object =
-        boost::shared_ptr<PathObject>(new EggBalloon::SetEggBalloon());
+namespace EggBalloon {
+
+void CreateController() {
+    boost::shared_ptr<PathObject> object = boost::shared_ptr<PathObject>(new SetEggBalloon());
 
     Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Manager);
 
     s_controller = new EggBalloonController::Controller(parent, object);
 }
 
-extern "C" void fn_80145614(void) {
+void DestroyController() {
     if (s_controller != 0) {
         delete s_controller;
         s_controller = 0;
     }
 }
 
-extern "C" void fn_801455E8(void) {
+void ResumeController() {
     if (s_controller != 0) {
-        s_controller->fn_802742D4();
+        s_controller->Resume();
     }
 }
 
-extern "C" void fn_8014559C(void) {
+void RestartController() {
     if (s_controller != 0) {
         delete s_controller;
         s_controller = 0;
     }
-    fn_8014565C();
+    CreateController();
 }
-
-namespace EggBalloon {
 
 /* The descriptor's load hook: adds the model file to the list of resources to load (name and
  * namespace placement inferred). */

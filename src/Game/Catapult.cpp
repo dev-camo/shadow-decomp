@@ -23,26 +23,25 @@
 
 using Sonicteam::System::Geometry::Line;
 
-/* What the launch needs to know about the catapult (placeholder name): its character info and
- * its parameters. */
-struct UnkLaunchContext_80142260 {
+/* What LaunchChar needs to know about the catapult (name inferred): its character info and its
+ * parameters. */
+struct CatapultLaunchContext {
     /* 0x0 */ boost::weak_ptr<GadgetCharInfo> m_charInfo;
     /* 0x8 */ const Catapult::CatapultParams *m_params;
 };
-CHECK_SIZEOF(UnkLaunchContext_80142260, 0xC);
+CHECK_SIZEOF(CatapultLaunchContext, 0xC);
 
 /* Launch speeds for the levels 0 to 15; the level in between is interpolated (name inferred). */
 static const float s_launchSpeeds[16] = {600.0f,  900.0f,  1200.0f, 1500.0f, 1800.0f, 2100.0f,
                                          2400.0f, 2700.0f, 3000.0f, 3300.0f, 3600.0f, 3900.0f,
                                          4200.0f, 4500.0f, 4800.0f, 5100.0f};
 
-/* Launches user (behaviour inferred): sends it an IgnoreInputCommand with the parameter's time
- * and a ClrVelocityCommand, then a SetVelocityCommand along the catapult's y axis, turned by the
+/* Launches user (name inferred): sends it an IgnoreInputCommand with the parameter's time and a
+ * ClrVelocityCommand, then a SetVelocityCommand along the catapult's y axis, turned by the
  * character info's rotations and the parameters X and Z, with the speed of the parameter's level;
  * calls fn_80169BB0 with a weak pointer to user and kind 5 (the callee ignores the pointer) and
- * sends user a LaunchCommand. Does nothing once
- * the catapult's character info is gone. */
-static void fn_80142C88(boost::shared_ptr<CharInfo> user, UnkLaunchContext_80142260 *context) {
+ * sends user a LaunchCommand. Does nothing once the catapult's character info is gone. */
+static void LaunchChar(boost::shared_ptr<CharInfo> user, CatapultLaunchContext *context) {
     boost::shared_ptr<GadgetCharInfo> catapultInfo = context->m_charInfo.lock();
 
     if (catapultInfo.get() == 0) {
@@ -134,11 +133,11 @@ void Catapult::UpdateBody(float dt) {
             m_model->DisableCollisionCallbacks(1.0f);
 
             if (boost::shared_ptr<CharInfo> user = m_user.lock()) {
-                UnkLaunchContext_80142260 context;
+                CatapultLaunchContext context;
 
                 context.m_charInfo = m_charInfo;
                 context.m_params = &m_params;
-                fn_80142C88(user, &context);
+                LaunchChar(user, &context);
             }
 
             m_timer = 1.0f;

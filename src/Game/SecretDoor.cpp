@@ -8,7 +8,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/AudioManager.h"
 #include "Game/ResourceRequest.h"
-#include "Game/fn_8011BE9C.h"
+#include "Game/SecretKey.h"
 #include "Game/Geometry.h"
 #include "Game/PlayerManager.h"
 #include "Game/TaskManager.h"
@@ -139,7 +139,7 @@ void SecretDoor::UpdateBody(float dt) {
         break;
 
     case STATE_WAIT_KEYS: {
-        u32 keyCount = fn_8011BE9C();
+        u32 keyCount = SecretKey::GetKeyCount();
 
         if (keyCount != 0) {
             if (m_keyCount != keyCount) {

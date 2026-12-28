@@ -1,4 +1,7 @@
-/* ArtWork::Ornament, from RTTI. Original source filename is unknown. */
+/* The ArtWork::Ornament gadget (class described in Game/Ornament.h): the descriptors "ART WORK"
+ * (ARTISTWORK.BIN) and "ART WORK ZONE" (ARTWORKZONE.BIN). File name inferred from the class.
+ * Definitions are in reverse address order (deferred inlining emits functions last-defined
+ * first). */
 #include "Game/Ornament.h"
 #include "Game/CrashInfoCtrl.h"
 #include "Game/GadgetCharInfo.h"
@@ -20,7 +23,7 @@ ArtWork::Ornament::Ornament(Task *parent, SetAdapter *owner, const char *fileNam
     m_name = s_name;
     owner->GetParams(&m_params, sizeof(m_params));
     m_charInfo = CreateGadgetCharInfo(CharInfo::ID_ORNAMENT, CharInfo::CATEGORY_GADGET);
-    field_0x50 = m_params.model;
+    m_loadedModelIndex = m_params.model;
     m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, fileName);
     m_gadgetData = static_cast<GadgetBuilder::GadgetData *>(
         ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, fileName));
@@ -38,19 +41,19 @@ ArtWork::Ornament::Ornament(Task *parent, SetAdapter *owner, const char *fileNam
     if (m_model->SetupMotion(modelName)) {
         m_model->EnableMotionYMove();
         m_model->RequestMotion(modelName, 1);
-        field_0x88 = true;
+        m_hasMotion = true;
         if (collisionName != 0) {
             m_model->EnableCollisionSetting(collisionName, boost::weak_ptr<CharInfo>(m_charInfo),
                                             modelName);
         }
     } else {
-        field_0x88 = false;
+        m_hasMotion = false;
         if (collisionName != 0) {
             m_model->EnableCollisionSetting(collisionName, boost::weak_ptr<CharInfo>(m_charInfo));
         }
     }
-    fn_800E5BB8(m_owner);
-    fn_800E5B18();
+    ReadOwner(m_owner);
+    UpdateModelMatrix();
     SetName(m_model->GetModelName());
 }
 
@@ -88,7 +91,7 @@ void ArtWork::Ornament::UpdateBody(float dt) {
         break;
     }
     case STATE_ACTIVE:
-        if (field_0x88) {
+        if (m_hasMotion) {
             boost::shared_ptr<_stMtnPlayWork> motion =
                 m_model->GetMotionPlayWork(m_crashInfo->GetModelName()).lock();
             if (motion.get() != 0) {
@@ -110,13 +113,13 @@ void ArtWork::Ornament::UpdateBody(float dt) {
     case STATE_UNUSED_2:
         break;
     }
-    fn_800E5B18();
+    UpdateModelMatrix();
 }
 
 void ArtWork::Ornament::ResetFromOwner(SetAdapter *owner) {
     int previousModel = m_params.model;
-    fn_800E5BB8(owner);
-    fn_800E5B18();
+    ReadOwner(owner);
+    UpdateModelMatrix();
     if (m_model.get() != 0) {
         if (m_params.model != previousModel) {
             m_particleCtrl.reset();
@@ -129,7 +132,7 @@ void ArtWork::Ornament::ResetFromOwner(SetAdapter *owner) {
                 return;
             }
             m_crashInfo = GadgetBuilder::CreateCrashInfoCtrl(m_gadgetData, m_params.model);
-            field_0x50 = m_params.model;
+            m_loadedModelIndex = m_params.model;
             m_model->CreateModel(m_crashInfo->GetModelName(), 0);
             const char *modelName = m_crashInfo->GetModelName();
             const char *collisionName = m_crashInfo->GetCollisionName();
@@ -150,14 +153,14 @@ void ArtWork::Ornament::ResetFromOwner(SetAdapter *owner) {
     }
 }
 
-void ArtWork::Ornament::fn_800E5BB8(SetAdapter *owner) {
+void ArtWork::Ornament::ReadOwner(SetAdapter *owner) {
     owner->GetPosition(&m_charInfo->m_position);
     owner->GetRotation(&m_charInfo->m_rotation);
     owner->GetParams(&m_params, sizeof(m_params));
     m_state = STATE_START;
 }
 
-void ArtWork::Ornament::fn_800E5B18() {
+void ArtWork::Ornament::UpdateModelMatrix() {
     if (m_model.get() != 0) {
         Matrix34 matrix;
         matrix = g_identityMatrix;

@@ -87,7 +87,7 @@ void MonsterControl::OnCollision(ColliDetectArgs &args) {
                 boost::static_pointer_cast<MonsterCharInfo>(node->charInfo.lock());
 
             if (monster.get() != 0) {
-                monster->fn_80139F98(m_params.kind, this);
+                monster->OnControl(m_params.kind, this);
             }
         }
     }
@@ -100,7 +100,9 @@ void MonsterControl::DisableCollision() {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {PARAM_SINT32, "0:START 1:MISS 2:END", 0, 0, 2, 0.0f, 0.0f, 0.0f, GetParamName, 0},
+    {PARAM_SINT32, "0:START 1:MISS 2:END", MonsterControlParams::KIND_START,
+     MonsterControlParams::KIND_START, MonsterControlParams::KIND_END, 0.0f, 0.0f, 0.0f,
+     GetParamName, 0},
     {PARAM_SINGLE, "X_LENGTH m", 0, 0, 0, 10.0f, 0.0f, 65536.0f, GetParamName, 0},
     {PARAM_SINGLE, "Y_LENGTH m", 0, 0, 0, 10.0f, 0.0f, 65536.0f, GetParamName, 0},
     {PARAM_SINGLE, "Z_LENGTH m", 0, 0, 0, 10.0f, 0.0f, 65536.0f, GetParamName, 0},

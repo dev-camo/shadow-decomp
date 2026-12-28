@@ -25,8 +25,8 @@ class Arms {
     /* Flag bits (names inferred). */
     enum Flag {
         FLAG_TAKEN = 0, /* used up: OnCommand has sent the command for the weapon */
-        /* UpdateModels leaves the item where it is. fn_8011E630 sets it: its item lies where it has
-         * fallen (see ScatteringWeapon). */
+        /* UpdateModels leaves the item where it is. WeaponTask::PutDown sets it: its item lies
+         * where it has fallen (see ScatteringWeapon). */
         FLAG_KEEP_ITEM_PLACE = 1
     };
 
@@ -86,6 +86,21 @@ class WeaponTask : public Task {
     virtual ~WeaponTask();
     virtual void Update(float dt);
 
+    /* Both create a task under the Gadget root that keeps the weapon where they put it (names and
+     * their place in this class inferred). */
+
+    /* Puts item down at position, turned towards direction (behaviour inferred).
+     * ScatteringWeapon::PutDown passes the item it holds. */
+    static void PutDown(const boost::shared_ptr<Weapon::Item> &item, const Vector3 *position,
+                        const Vector3 *direction);
+    /* Creates an item of the kind on the ground below position (the nearest hit of a probe 1000
+     * units down, or position itself), with the given rotation; does nothing more when
+     * Weapon::CreateItem returns no item (behaviour inferred). A breaking active stone statue
+     * passes Weapon::Kind::BlackSword, its position and its rotation; Stick::Stick::UpdateBody
+     * calls it twice as well (USA (GUPE8P) 0x80122900 and 0x8012296C). rotation is passed on to
+     * Arms::SetTransform. */
+    static void CreateOnGround(Weapon::Kind::Id kind, const Vector3 *position, Angle3 *rotation);
+
     static const char *s_name;
 
     /* 0x28 */ boost::shared_ptr<Arms> m_arms;
@@ -128,19 +143,5 @@ class SetWeaponTask : public Gadget {
 CHECK_SIZEOF(SetWeapon::SetWeaponTask, 0x48);
 
 } // namespace SetWeapon
-
-extern "C" {
-/* Puts the weapon item down at position, turned towards direction, and keeps it there with a
- * WeaponTask (behaviour inferred; the original name is unknown). The function at 0x80221DD0 passes
- * an item it holds. */
-void fn_8011E630(const boost::shared_ptr<Weapon::Item> &item, const Vector3 *position,
-                 const Vector3 *direction);
-/* Creates a weapon item of the kind on the ground below position (the nearest hit of a probe 1000
- * units down, or position itself), with the given rotation, and keeps it there with a WeaponTask
- * (behaviour inferred; the original name is unknown). A breaking active stone statue passes
- * Weapon::Kind::BlackSword, its position and its rotation; Stick::Stick::UpdateBody calls it twice
- * as well (USA (GUPE8P) 0x80122900 and 0x8012296C). rotation is passed on to Arms::SetTransform. */
-void fn_8011E938(Weapon::Kind::Id kind, const Vector3 *position, Angle3 *rotation);
-}
 
 #endif

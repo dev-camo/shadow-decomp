@@ -18,10 +18,10 @@ class TrigerCounter {
     ~TrigerCounter() {}
 
     /* Puts the count back to its starting value (name inferred).
-     * Matching workaround: an inline member, inferred from its call site. fn_80165D4C calls the
-     * out-of-line copies of the tree iterator's and the smart pointer's operator-> (USA 0x80165E84
-     * and 0x80165E7C) once per counter and uses the one result for both the load and the store;
-     * written as an assignment in fn_80165D4C both operators are expanded (0x84 bytes instead of
+     * Matching workaround: an inline member, inferred from its call site. The manager's Reset calls
+     * the out-of-line copies of the tree iterator's and the smart pointer's operator-> (USA
+     * 0x80165E84 and 0x80165E7C) once per counter and uses the one result for both the load and the
+     * store; written as an assignment there both operators are expanded (0x84 bytes instead of
      * 0x90). Revisit when the original member is identified. */
     void Reset() {
         m_count = m_initialCount;
@@ -33,46 +33,46 @@ class TrigerCounter {
 };
 CHECK_SIZEOF(TrigerCounter, 0xC);
 
-GadgetMultiTrigerManager::GadgetMultiTrigerManager() : field_0x10(0) {}
+GadgetMultiTrigerManager::GadgetMultiTrigerManager() : m_initialized(false) {}
 
 GadgetMultiTrigerManager::~GadgetMultiTrigerManager() {}
 
-void GadgetMultiTrigerManager::fn_80165F3C() {
-    if (field_0x10 == 0) {
+void GadgetMultiTrigerManager::Initialize() {
+    if (!m_initialized) {
         m_counters.clear();
-        field_0x10 = 1;
+        m_initialized = true;
     }
 }
 
-void GadgetMultiTrigerManager::fn_80165EFC() {
-    if (field_0x10 != 0) {
+void GadgetMultiTrigerManager::Finalize() {
+    if (m_initialized) {
         m_counters.clear();
-        field_0x10 = 0;
+        m_initialized = false;
     }
 }
 
-void GadgetMultiTrigerManager::fn_80165D4C() {
-    if (field_0x10 != 0) {
+void GadgetMultiTrigerManager::Reset() {
+    if (m_initialized) {
         for (CounterMap::iterator it = m_counters.begin(); it != m_counters.end(); it++) {
             it->second->Reset();
         }
     }
 }
 
-void GadgetMultiTrigerManager::fn_80165A08(u8 comunicationId, int target, int count) {
+void GadgetMultiTrigerManager::AddCounter(u8 comunicationId, int target, int count) {
     boost::shared_ptr<TrigerCounter> counter(new TrigerCounter(target, count));
 
     m_counters.insert(std::pair<u8, boost::shared_ptr<TrigerCounter> >(comunicationId, counter));
 }
 
-bool GadgetMultiTrigerManager::fn_80165944(u8 comunicationId) const {
+bool GadgetMultiTrigerManager::HasCounter(u8 comunicationId) const {
     CounterMap::const_iterator it = m_counters.find(comunicationId);
 
     return it != m_counters.end();
 }
 
-void GadgetMultiTrigerManager::fn_801658AC(u8 comunicationId, int delta) {
-    boost::shared_ptr<TrigerCounter> counter = fn_80165770(comunicationId);
+void GadgetMultiTrigerManager::AddCount(u8 comunicationId, int delta) {
+    boost::shared_ptr<TrigerCounter> counter = GetCounter(comunicationId);
 
     counter->m_count += delta;
     if (counter->m_count >= counter->m_target) {
@@ -81,18 +81,18 @@ void GadgetMultiTrigerManager::fn_801658AC(u8 comunicationId, int delta) {
 }
 
 /* Matching workaround: stands in for a function that the linker removed. The copy of
- * ~shared_ptr<TrigerCounter> (USA (GUPE8P) 0x8016585C) stands between fn_80165770, which does not
- * call it, and fn_801658AC. The compiler puts an inline function's copy behind the first function
- * that calls it, and it generates a file's last function first, so there was a function here that
- * called the destructor. The PS2 release (SLUS-21261) has the copy at the same place (0x43D100),
- * and its fn_801658AC (0x43D170) has the destructor expanded. The E3 2005 prototype (G9SJ8P) has
- * the copy, too (0x801AEA6C), and lacks the function. What else it did is not known. Revisit if a
- * build that keeps the function turns up. */
+ * ~shared_ptr<TrigerCounter> (USA (GUPE8P) 0x8016585C) stands between GetCounter, which does not
+ * call it, and AddCount. The compiler puts an inline function's copy behind the first function that
+ * calls it, and it generates a file's last function first, so there was a function here that called
+ * the destructor. The PS2 release (SLUS-21261) has the copy at the same place (0x43D100), and its
+ * AddCount (0x43D170) has the destructor expanded. The E3 2005 prototype (G9SJ8P) has the copy, too
+ * (0x801AEA6C), and lacks the function. What else it did is not known. Revisit if a build that
+ * keeps the function turns up. */
 int UnkDeadStripped_8016585C(const boost::shared_ptr<TrigerCounter> &source) {
     boost::shared_ptr<TrigerCounter> counter(source);
     return counter->m_count;
 }
 
-boost::shared_ptr<TrigerCounter> GadgetMultiTrigerManager::fn_80165770(u8 comunicationId) const {
+boost::shared_ptr<TrigerCounter> GadgetMultiTrigerManager::GetCounter(u8 comunicationId) const {
     return m_counters.find(comunicationId)->second;
 }

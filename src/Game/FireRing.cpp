@@ -17,7 +17,7 @@
 #include "Game/AudioManager.h"
 #include "Game/PlayerUtility.h"
 #include "Game/CharaColliManager.h"
-#include "Game/fn_80136B5C.h"
+#include "Game/Gong.h"
 #include "Game/ResourceRequest.h"
 #include "Game/Geometry.h"
 #include "Game/TaskManager.h"
@@ -144,7 +144,7 @@ void FireRing::UpdateBody(float dt) {
             boost::shared_ptr<CharInfo> character = m_character.lock();
 
             SendGetItemCommand(character, ITEM_RING, 5, false);
-            fn_80136B5C(1);
+            Gong::CSD::GongCSD::Create(Gong::CSD::GongCSD::MOTION_RING_5);
             m_character.reset();
         }
 

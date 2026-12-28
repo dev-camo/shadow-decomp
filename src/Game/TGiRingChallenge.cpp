@@ -133,7 +133,7 @@ void TGiRingChallengeImpl::OnDraw(RednerDrawArgs &args) {
     /* Its size is inferred: the frame fits 5 to 20 bytes, and TGiCommandWindow's draw callback,
      * whose bytes do fix it, uses 8 for the same "%03d". The values fit 8 bytes: RingCount::Add
      * keeps the ring count between 0 and 999, LifeCount::Add the lives between 0 and 99, and
-     * fn_8011BE9C counts at most five keys. */
+     * SecretKey::GetKeyCount counts at most five keys. */
     char text[8];
 
     if (g_gameState.currentStage.isTwoPlayer) {

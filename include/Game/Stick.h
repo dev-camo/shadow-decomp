@@ -22,7 +22,7 @@ struct StickParams {
     StickParams() : model(0), weapon(Weapon::Kind::None) {}
 
     /* 0x0 */ s32 model;               /* the id of the crash info in STICK.BIN */
-    /* 0x4 */ Weapon::Kind::Id weapon; /* passed to fn_8011E938 */
+    /* 0x4 */ Weapon::Kind::Id weapon; /* the weapon that the broken stick puts down */
 };
 CHECK_SIZEOF(StickParams, 0x8);
 
@@ -36,10 +36,9 @@ CHECK_SIZEOF(StickParams, 0x8);
  * model has no motion; with a motion, STATE_BREAK_MOTION enters it (after pausing that motion) once
  * the motion is found and has ended (the two stMtnControlWorkFlag tests, inferred), and stays as it
  * is while GetMotionPlayWork finds no motion. In both counting states, each update first subtracts
- * dt and then, when m_timer <= 0 (never while it is NaN), calls fn_8011E938 with the "weapon"
- * parameter and the character info's position raised by 20 units, which is the helper's input
- * position: the helper probes downward from it and can replace it with a hit, and it skips the item
- * setup when its item lookup returns null (behaviour inferred). Method and member names are
+ * dt and then, when m_timer <= 0 (never while it is NaN), passes the "weapon" parameter and the
+ * character info's position raised by 20 units to SetWeapon::WeaponTask::CreateOnGround, which puts
+ * the weapon on the ground below that position (behaviour inferred). Method and member names are
  * inferred, as are the parameters' pointer, reference and const spellings. */
 class Stick : public Gadget {
   public:
@@ -84,10 +83,10 @@ class Stick : public Gadget {
         STATE_INTACT = 1,       /* waiting for an attack */
         STATE_HIT = 2,          /* breaks at the next update */
         STATE_BREAK_MOTION = 3, /* the broken entry's motion plays */
-        STATE_DROP_WAIT = 4,    /* counts m_timer down, then calls fn_8011E938 */
-        STATE_DROPPED = 5,      /* fn_8011E938 has been called */
+        STATE_DROP_WAIT = 4,    /* counts m_timer down, then puts the weapon down */
+        STATE_DROPPED = 5,      /* the weapon has been put down */
         /* No broken entry (the model is released): each update subtracts dt from m_timer and, once
-         * m_timer <= 0, finishes the task and calls fn_8011E938. */
+         * m_timer <= 0, finishes the task and puts the weapon down. */
         STATE_NO_MODEL = 6
     };
 
@@ -103,7 +102,7 @@ class Stick : public Gadget {
     /* 0x50 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
     /* 0x58 */ GadgetBuilder::GadgetData *m_gadgetData; /* the data of the model's file */
     /* 0x5C */ boost::shared_ptr<GadgetBuilder::CrashInfoCtrl> m_crashInfo;
-    /* 0x64 */ float m_timer; /* time until fn_8011E938 is called (in seconds, inferred) */
+    /* 0x64 */ float m_timer; /* time until the weapon is put down (in seconds, inferred) */
     /* 0x68 */ AudioLoopHandle m_sound;
     /* Bit 0 is set when the constructor finds a motion for the intact entry (SetupMotion) and
      * cleared otherwise; STATE_INTACT plays that motion's sound events while it is set. A reset

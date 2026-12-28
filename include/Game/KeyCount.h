@@ -10,10 +10,11 @@ class KeyCount {
   public:
     /* The value of g_gameState.clock.stageFrameCount when a key was last added. */
     u32 GetChangeFrame() const;
-    /* The number of keys (fn_8011BE9C), but 0 in a stage with a boss. */
+    /* The number of keys (SecretKey::GetKeyCount), but 0 in a stage with a boss. */
     u32 Get() const;
     void MarkChanged();
-    /* Marks a change, and in a stage with a boss also goes back to the saved keys (fn_8011BE14). */
+    /* Marks a change, and in a stage with a boss also goes back to the saved keys
+     * (SecretKey::LoadKeys). */
     void Reset();
 
     /* 0x0 */ u32 m_changeFrame;

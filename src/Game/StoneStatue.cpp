@@ -275,7 +275,8 @@ void StoneStatue::Break() {
     }
 
     if (m_params.active != 0) {
-        fn_8011E938(Weapon::Kind::BlackSword, &m_charInfo->m_position, &m_charInfo->m_rotation);
+        SetWeapon::WeaponTask::CreateOnGround(Weapon::Kind::BlackSword, &m_charInfo->m_position,
+                                              &m_charInfo->m_rotation);
     }
 
     m_owner->Deactivate();
