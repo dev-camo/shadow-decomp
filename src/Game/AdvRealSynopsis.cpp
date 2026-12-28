@@ -19,6 +19,7 @@
 #include "Game/AdvModeManager.h"
 #include "Game/AdvMessageManager.h"
 #include "Game/AudioManager.h"
+#include "Game/SoundId.h"
 
 #include "Game/MenuInput.h"
 #include "Game/fn_802C8308.h"
@@ -552,7 +553,7 @@ void Phase::phaseImpl::UpdateLoad() {
 
 /* Steps (name inferred): 0 opens "Button" and "Synopsis" and shows pattern 22; 1 builds the lines
  * once the opening motions have stopped; 2 waits for start on pad 4 or for the last line to have
- * played and faded out, then fades out (the button also plays sound 0xE004; the last line also
+ * played and faded out, then fades out (the button also plays SE_SY04_CANCEL; the last line also
  * closes "Synopsis"); 3 ends the phase and requests MODE_NONE when the screen is covered
  * (GetFadeState); the step stays 3, so this repeats while the screen stays covered. Step 2 requires
  * m_tail non-null (see BuildLines's contract). */
@@ -581,7 +582,7 @@ void Phase::phaseImpl::UpdatePlay() {
     case STEP_2:
         if (IsMenuButtonPressed(MENU_BUTTON_START, 4)) {
             m_step = STEP_3;
-            AudioManager::Instance()->Play(0xE004, 0, 0);
+            AudioManager::Instance()->Play(SE_SY04_CANCEL, 0, 0);
             FadeOut(TRUE, TRUE, 1.0f);
         }
         if (m_tail->voice == 0 && m_tail->alpha <= 0.0f) {

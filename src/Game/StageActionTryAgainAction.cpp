@@ -9,6 +9,7 @@
 #include "Game/StageInfoTable.h"
 #include "Game/UnkObject_800BB74C.h"
 #include "Game/AudioManager.h"
+#include "Game/SoundId.h"
 #include "Game/PadButtonSet.h"
 #include "Game/PlayerManager.h"
 #include "Game/MessageManager.h"
@@ -85,13 +86,13 @@ void TryAgainAction::Update() {
             if (!m_selection && left) {
                 m_selection = true;
                 GiGameOver::SetChoice(m_selection);
-                AudioManager::Instance()->Play(0xE002, 0, 0);
+                AudioManager::Instance()->Play(SE_SY02_CURSOL, 0, 0);
             } else if (m_selection && right) {
                 m_selection = false;
                 GiGameOver::SetChoice(m_selection);
-                AudioManager::Instance()->Play(0xE002, 0, 0);
+                AudioManager::Instance()->Play(SE_SY02_CURSOL, 0, 0);
             } else if (confirm) {
-                AudioManager::Instance()->Play(0xE003, 0, 0);
+                AudioManager::Instance()->Play(SE_SY03_OK, 0, 0);
                 GiGameOver::Confirm();
                 m_state = STATE_WAIT_CLOSE;
             }

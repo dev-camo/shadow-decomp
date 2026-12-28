@@ -22,6 +22,7 @@
 #include "Game/UnkManager_80117578.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
+#include "Game/SoundId.h"
 #include "Game/SetControl.h"
 #include "Game/ResourceRequest.h"
 #include "Game/PadButtonSet.h"
@@ -270,7 +271,7 @@ SavePointSelectImpl::SavePointSelectImpl(int count, int currentSavePoint) {
         }
     }
 
-    AudioManager::Instance()->Play(0xE000, 0, 0);
+    AudioManager::Instance()->Play(SE_SY00_WINOPEN, 0, 0);
 }
 
 SavePointSelectImpl::~SavePointSelectImpl() {
@@ -332,14 +333,14 @@ void SavePointSelectImpl::UpdateInput(float dt) {
     if (IsButtonSetPressed(BUTTON_SET_DECIDE, 4)) {
         if (m_entries[m_selection].m_id == m_currentSavePoint) {
             m_flags.Set(FLAG_CANCEL_PENDING);
-            AudioManager::Instance()->Play(0xE004, 0, 0);
+            AudioManager::Instance()->Play(SE_SY04_CANCEL, 0, 0);
         } else {
             m_flags.Set(FLAG_CONFIRM_PENDING);
-            AudioManager::Instance()->Play(0xE003, 0, 0);
+            AudioManager::Instance()->Play(SE_SY03_OK, 0, 0);
         }
     } else if (IsButtonSetPressed(BUTTON_SET_CANCEL, 4)) {
         m_flags.Set(FLAG_CANCEL_PENDING);
-        AudioManager::Instance()->Play(0xE004, 0, 0);
+        AudioManager::Instance()->Play(SE_SY04_CANCEL, 0, 0);
     } else if (IsButtonSetPressed(BUTTON_SET_RIGHT, 4)) {
         m_selection++;
         SkipDisabled(1);
@@ -367,7 +368,7 @@ void SavePointSelectImpl::UpdateInput(float dt) {
             RCPtr<CNode> node = scene->GetNode(nodeName);
             scene->SetTranslation(node->GetTranslation());
         }
-        AudioManager::Instance()->Play(0xE002, 0, 0);
+        AudioManager::Instance()->Play(SE_SY02_CURSOL, 0, 0);
     }
 
     if (IsSaveBlocked()) {

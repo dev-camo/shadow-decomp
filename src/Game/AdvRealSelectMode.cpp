@@ -20,6 +20,7 @@
 #include "Game/UnkObject_801E59B8.h"
 #include "Game/GamePeripheral.h"
 #include "Game/AudioManager.h"
+#include "Game/SoundId.h"
 #include "Game/TPjsSceneTour.h"
 #include "Game/Fade.h"
 #include "Game/MenuSettings.h"
@@ -308,15 +309,15 @@ void Phase::phaseImpl::UpdateSelect() {
                     m_tours.GetTour(s_tourNames[TOUR_STAR])->fn_8003DA58("SelectOpen", 1);
                     TintIconsAndLines(true, false);
                     m_step = STEP_4;
-                    AudioManager::Instance()->Play(0xE003, 0, NULL);
+                    AudioManager::Instance()->Play(SE_SY03_OK, 0, NULL);
                 } else {
-                    AudioManager::Instance()->Play(0xE005, 0, NULL);
+                    AudioManager::Instance()->Play(SE_SY05_CANT, 0, NULL);
                 }
             } else if (IsMenuButtonPressed(MENU_BUTTON_CANCEL, 4)) {
                 m_nextState = STATE_EXIT;
                 m_restart = true;
                 m_step = STEP_2;
-                AudioManager::Instance()->Play(0xE004, 0, NULL);
+                AudioManager::Instance()->Play(SE_SY04_CANCEL, 0, NULL);
             }
 
             if (column != s_settings.Get().column || row != s_settings.Get().row ||
@@ -346,7 +347,7 @@ void Phase::phaseImpl::UpdateSelect() {
                     moved = true;
                 }
                 if (moved) {
-                    AudioManager::Instance()->Play(0xE002, 0, NULL);
+                    AudioManager::Instance()->Play(SE_SY02_CURSOL, 0, NULL);
                 }
             }
         }
@@ -355,7 +356,7 @@ void Phase::phaseImpl::UpdateSelect() {
     case STEP_4:
         if (!m_busy) {
             if (IsMenuButtonPressed(MENU_BUTTON_DECIDE, 4)) {
-                AudioManager::Instance()->Play(0xE003, 0, NULL);
+                AudioManager::Instance()->Play(SE_SY03_OK, 0, NULL);
                 StartSelectedStage();
                 ChangeState(STATE_START_STAGE, true);
                 GamePeripheralSingleton::Instance()->SetUserPad(GetLastDecidePad());
@@ -365,7 +366,7 @@ void Phase::phaseImpl::UpdateSelect() {
                 m_tours.GetTour(s_tourNames[TOUR_ICONS_BG])->fn_8003DA58("SelectClose", 1);
                 m_tours.GetTour(s_tourNames[TOUR_STAR])->fn_8003DA58("SelectClose", 1);
                 TintIconsAndLines(false, false);
-                AudioManager::Instance()->Play(0xE004, 0, NULL);
+                AudioManager::Instance()->Play(SE_SY04_CANCEL, 0, NULL);
                 m_panel.mode = PANEL_NONE;
             }
         }
