@@ -29,10 +29,12 @@
 #include "Game/MetersToUnits.h"
 #include "Game/MinMax.h"
 #include "Game/PathCtrl.h"
+#include "Game/PJSCameraIds.h"
 #include "Game/PlayerCommands.h"
 #include "Game/SharedConstants.h"
 #include "Game/AngleConversion.h"
 #include "Game/Target.h"
+#include "Game/StageBaseCamera.h"
 #include "Game/StageCameraSystem.h"
 #include "Game/GameState.h"
 #include "Game/GadgetCharCollision.h"
@@ -55,6 +57,7 @@
 #include "layout_check.h"
 #include <cmath>
 
+using PJSCamera::StageCameraSystem;
 using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::Camera::CameraAdjustParam;
 using SonicteamUSA::System::Camera::CreateCameraModeUser;
@@ -230,7 +233,7 @@ Coaster::Coaster(Task *parent, SetAdapter *owner)
 }
 
 Coaster::~Coaster() {
-    UnkFollowerManagerSingleton_80099954::Instance()->fn_801CE9F4(m_follower);
+    StageCameraSystem::Instance()->ClearExternalBaseCamera(m_follower);
     m_sound.Stop();
 }
 
@@ -305,7 +308,7 @@ void Coaster::UpdateBody(float dt) {
 
         BuildMatrices();
         if (arrived) {
-            UnkFollowerManagerSingleton_80099954::Instance()->fn_801CE9F4(m_follower);
+            StageCameraSystem::Instance()->ClearExternalBaseCamera(m_follower);
 
             Vector3 launch;
 
@@ -674,8 +677,9 @@ void Coaster::OnCommand(CharCommand &command) {
             {
                 CameraAdjustParam params(s_stage->field_0x24);
 
-                UnkFollowerManagerSingleton_80099954::Instance()->fn_801CEA54(m_follower, 2,
-                                                                              &params, 0, 1);
+                StageCameraSystem::Instance()->SetExternalBaseCamera(
+                    m_follower, PJSCamera::Adjust::LinerLocal, &params, 0,
+                    PJSCamera::StageBaseCamera::EXTERNAL_FLAG_NO_UTILITY);
             }
 
             GadgetBuilder::GadgetData *gadgetData = static_cast<GadgetBuilder::GadgetData *>(
@@ -696,7 +700,7 @@ void Coaster::OnCommand(CharCommand &command) {
         break;
 
     case 0xC:
-        UnkFollowerManagerSingleton_80099954::Instance()->fn_801CE9F4(m_follower);
+        StageCameraSystem::Instance()->ClearExternalBaseCamera(m_follower);
         m_state = 2;
         break;
 

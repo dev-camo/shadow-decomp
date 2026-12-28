@@ -6,34 +6,33 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-/* A group of three words, the first two of which are tasks (placeholder name). The constructor
- * (0x801D0A78) clears the three words, then allocates 0x24 bytes for a PJSCamera::PJSCameraFactory,
- * constructs it only when the allocation succeeds and passes the result (null on failure) to the
- * camera manager's Initialize. fn_801D0940 creates the two tasks, and each task's destructor clears
- * its pointer. The destructor (0x801D09F8) sets bit 0 of the flags (0x4) of the tasks at 0x0 and
- * 0x4 and clears the pointers. RainEffect's Create takes its parent task from field_0x4. The
- * constructor and destructor are out of line. */
-class UnkTaskGroup_801D0A78 : public Sonicteam::System::Singleton<UnkTaskGroup_801D0A78> {
+namespace PJSCamera {
+
+/* The two tasks between which the cameras are updated, and the game's camera factory, which the
+ * constructor gives to the camera manager (names inferred, that of the class from the alphabetical
+ * link order of the files). Addresses are USA (GUPE8P) ones. */
+class PJSCameraSystem : public Sonicteam::System::Singleton<PJSCameraSystem> {
   public:
-    UnkTaskGroup_801D0A78();
-    ~UnkTaskGroup_801D0A78();
-    /* When field_0x8 and both task pointers are 0, creates a PJSCamera::PJSCameraPreTask in
-     * field_0x0 and a PJSCamera::PJSCameraPostTask in field_0x4, each with the Camera root
-     * (TaskManager::GetTaskRoot) as its parent and each constructed only when its 0x28-byte
-     * allocation succeeds (otherwise that pointer stays 0). Then increments field_0x8 in every
-     * case. */
-    void fn_801D0940();
+    /* 0x801D0A78. */
+    PJSCameraSystem();
+    /* 0x801D09F8: ends the two tasks. */
+    ~PJSCameraSystem();
+    /* 0x801D0940: creates the two tasks unless they exist. */
+    void CreateTasks();
 
-    /* 0x00 */ Task *field_0x0;
-    /* 0x04 */ Task *field_0x4;
-    /* 0x08 */ u32 field_0x8;
+    /* The tasks below this one are updated before the camera manager: the stage camera managers. */
+    /* 0x00 */ Task *m_preTask; /* PJSCameraPreTask */
+    /* This one updates the camera manager, and the tasks below it come after that:
+     * StageCameraPostProcess and RainEffect. */
+    /* 0x04 */ Task *m_postTask; /* PJSCameraPostTask */
+    /* The number of calls of CreateTasks since the second task was destroyed. */
+    /* 0x08 */ u32 m_createCount;
 };
-CHECK_SIZEOF(UnkTaskGroup_801D0A78, 0xC);
+CHECK_SIZEOF(PJSCameraSystem, 0xC);
 
-extern "C" {
-/* Calls the accessors of the task group and of UnkFollowerManager_80099954 (both construct their
- * object on first use). */
-void fn_801D0AD8(void);
-}
+/* 0x801D0AD8: constructs the instances of PJSCameraSystem and StageCameraSystem (name inferred). */
+void Initialize();
+
+} // namespace PJSCamera
 
 #endif

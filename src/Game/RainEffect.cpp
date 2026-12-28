@@ -50,7 +50,8 @@ class RainEffect : public Gadget {
     virtual void UpdateBody(float dt);
     virtual void ResetFromOwner(SetAdapter *owner);
 
-    /* Creates the gadget under the second task of the task group (name inferred). */
+    /* Creates the gadget below the second task of PJSCameraSystem, which updates the camera manager
+     * before it (name inferred). */
     static void Create(SetAdapter *owner);
 
     /* Reads position, rotation and parameters from the owner; the box size is turned into half
@@ -104,7 +105,7 @@ extern "C" void fn_800D525C(void) {
 extern "C" void fn_800D5258(void) {}
 
 void RainEffect::Create(SetAdapter *owner) {
-    new RainEffect(UnkTaskGroup_801D0A78::Instance()->field_0x4, owner);
+    new RainEffect(PJSCamera::PJSCameraSystem::Instance()->m_postTask, owner);
 }
 
 void RainEffect::UpdateBody(float dt) {

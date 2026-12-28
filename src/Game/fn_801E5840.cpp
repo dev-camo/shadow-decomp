@@ -203,8 +203,8 @@ extern "C" void CreateSingletons(void) {
     Singleton<UnkObject_801E5C8C, CreateStatic<UnkObject_801E5C8C> >::Instance();
     Singleton<AudioLoopManager, CreateStatic<AudioLoopManager> >::Instance();
     AudioManager::Instance();
-    UnkTaskGroup_801D0A78::Instance();
-    UnkFollowerManagerSingleton_80099954::Instance();
+    PJSCamera::PJSCameraSystem::Instance();
+    PJSCamera::StageCameraSystem::Instance();
     UnkObject_800C18AC::Instance();
     CharaColliManagerSingleton::Instance();
     Singleton<Effect::PJS::EffectManagerPJS,

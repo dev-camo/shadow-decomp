@@ -198,7 +198,7 @@ StageCameraManagerImpl::StageCameraManagerImpl(int unitIndex)
 
 StageCameraManagerImpl::~StageCameraManagerImpl() {
     Clear();
-    UnkFollowerManagerSingleton_80099954::Instance()->RemoveStageCameraManager(m_owner);
+    StageCameraSystem::Instance()->RemoveStageCameraManager(m_owner);
 }
 
 void StageCameraManagerImpl::ResetCamera() {
@@ -682,7 +682,7 @@ SetCameraTrigger *StageCameraManagerImpl::FindCommandTrigger(boost::shared_ptr<C
 
 void StageCameraManagerImpl::BuildTriggers() {
     m_externalRequests.clear();
-    SetCameraDataManager *setData = UnkFollowerManagerSingleton_80099954::Instance()->m_setData;
+    SetCameraDataManager *setData = StageCameraSystem::Instance()->m_setData;
     int count = setData->GetDataCount();
     m_cameraTriggers.clear();
     m_commandTriggers.clear();
@@ -742,7 +742,7 @@ StageCameraManager::StageCameraManager(Task *parent, int unitIndex)
     m_name = s_name;
     m_impl->m_owner = this;
     m_impl->m_postProcess =
-        new StageCameraPostProcess(UnkTaskGroup_801D0A78::Instance()->field_0x4, this);
+        new StageCameraPostProcess(PJSCameraSystem::Instance()->m_postTask, this);
     m_impl->m_postProcess->ResetTransparency();
     m_impl->m_target =
         static_cast<PJSCameraTargetInfo *>(CameraManager::Instance()->GetTargetInfo(unitIndex));

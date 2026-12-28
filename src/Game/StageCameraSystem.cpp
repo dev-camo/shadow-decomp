@@ -1,7 +1,8 @@
-/* The object that keeps the stage camera managers, and the functions that add and remove external
- * camera requests, USA (GUPE8P) 0x801CE644-0x801CF36C. File name inferred: the North American Xbox
- * release links the files of a folder in alphabetical order, and this one (0x164940) stands behind
- * StageCameraPostProcess.cpp there. */
+/* PJSCamera::StageCameraSystem and the functions that make and release external camera requests,
+ * USA (GUPE8P) 0x801CE644-0x801CF36C. File name inferred: the North American Xbox release links the
+ * files of a folder in alphabetical order, and this one (0x164940) stands behind
+ * StageCameraPostProcess.cpp there. Definitions are in reverse address order (deferred inlining
+ * emits functions last-defined first). */
 
 /* Matching workaround: <vector> before Boost places __vector_imp::at after the counter's
  * dispose/get_deleter pair, with the range error string after the deleter name. The reverse
@@ -23,25 +24,24 @@
 #include "layout_check.h"
 #include <algorithm>
 
-using PJSCamera::SetCameraDataManager;
 using SonicteamUSA::System::Camera::CameraAdjustParam;
 using SonicteamUSA::System::Camera::CameraManager;
 using SonicteamUSA::System::Camera::CameraMode;
 
-UnkFollowerManager_80099954::UnkFollowerManager_80099954() : m_count(-1), m_setData(0) {
+namespace PJSCamera {
+
+StageCameraSystem::StageCameraSystem() : m_count(-1), m_setData(0) {
     m_managers.clear();
 }
 
-UnkFollowerManager_80099954::~UnkFollowerManager_80099954() {}
+StageCameraSystem::~StageCameraSystem() {}
 
-void UnkFollowerManager_80099954::fn_801CF04C(u32 index) {
-    PJSCamera::StageCameraManager *manager = GetStageCameraManager(index);
+void StageCameraSystem::ResetCamera(u32 unitIndex) {
+    StageCameraManager *manager = GetStageCameraManager(unitIndex);
     if (manager != 0) {
         manager->ResetCamera();
     }
 }
-
-namespace PJSCamera {
 
 boost::weak_ptr<ExternalCameraRequest>
 CreateExternalCameraRequest(boost::shared_ptr<CameraMode> mode, int flags, int adjustId,
@@ -50,7 +50,7 @@ CreateExternalCameraRequest(boost::shared_ptr<CameraMode> mode, int flags, int a
     boost::shared_ptr<ExternalCameraRequest> request(new ExternalCameraRequest(
         mode, flags, adjustId, adjustParams, returnAdjustId, returnAdjustParams, returnFlags));
     StageCameraManager *manager =
-        UnkFollowerManagerSingleton_80099954::Instance()->GetStageCameraManager(mode->m_unitIndex);
+        StageCameraSystem::Instance()->GetStageCameraManager(mode->m_unitIndex);
     if (manager != 0) {
         manager->AddRequest(request);
         return boost::weak_ptr<ExternalCameraRequest>(request);
@@ -63,8 +63,7 @@ void ReleaseExternalCameraRequest(boost::weak_ptr<ExternalCameraRequest> &reques
     boost::shared_ptr<ExternalCameraRequest> locked(request.lock());
     if (locked.get() != 0) {
         StageCameraManager *manager =
-            UnkFollowerManagerSingleton_80099954::Instance()->GetStageCameraManager(
-                locked->GetMode()->GetUnitIndex());
+            StageCameraSystem::Instance()->GetStageCameraManager(locked->GetMode()->GetUnitIndex());
         if (manager != 0) {
             manager->RemoveRequest(locked);
         }
@@ -72,27 +71,24 @@ void ReleaseExternalCameraRequest(boost::weak_ptr<ExternalCameraRequest> &reques
     request.reset();
 }
 
-} // namespace PJSCamera
-
-void UnkFollowerManager_80099954::fn_801CEA54(
-    boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> mode, int arg1,
-    const CameraAdjustParam *params, u32 flags, int arg4) {
-    PJSCamera::StageCameraManager *manager = GetStageCameraManager(mode->m_unitIndex);
+void StageCameraSystem::SetExternalBaseCamera(boost::shared_ptr<CameraMode> mode, int adjustId,
+                                              const CameraAdjustParam *adjustParams,
+                                              u32 requestFlags, int flags) {
+    StageCameraManager *manager = GetStageCameraManager(mode->m_unitIndex);
     if (manager != 0) {
-        manager->SetExternalBaseCamera(mode, arg1, params, flags, arg4);
+        manager->SetExternalBaseCamera(mode, adjustId, adjustParams, requestFlags, flags);
     }
 }
 
-void UnkFollowerManager_80099954::fn_801CE9F4(
-    boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> mode) {
-    PJSCamera::StageCameraManager *manager = GetStageCameraManager(mode->m_unitIndex);
+void StageCameraSystem::ClearExternalBaseCamera(boost::shared_ptr<CameraMode> mode) {
+    StageCameraManager *manager = GetStageCameraManager(mode->m_unitIndex);
     if (manager != 0) {
         manager->ClearExternalBaseCamera(mode);
     }
 }
 
-void UnkFollowerManager_80099954::InitStage(int stageNumber) {
-    Task *parent = UnkTaskGroup_801D0A78::Instance()->field_0x0;
+void StageCameraSystem::InitStage(int stageNumber) {
+    Task *parent = PJSCameraSystem::Instance()->m_preTask;
     if (StageInfoTable::Instance()->FindRecord(-1)->flags & StageInfo::FLAG_TWO_PLAYER) {
         m_count = 2;
         CameraManager::Instance()->EnableUnit(1);
@@ -104,13 +100,13 @@ void UnkFollowerManager_80099954::InitStage(int stageNumber) {
         m_setData->RequestFileLoad();
     }
     for (int i = 0; i < m_count; ++i) {
-        m_managers.push_back(new PJSCamera::StageCameraManager(parent, i));
+        m_managers.push_back(new StageCameraManager(parent, i));
     }
 }
 
-void UnkFollowerManager_80099954::RemoveStageCameraManager(PJSCamera::StageCameraManager *manager) {
+void StageCameraSystem::RemoveStageCameraManager(StageCameraManager *manager) {
     if (!m_managers.empty()) {
-        std::vector<PJSCamera::StageCameraManager *>::iterator it =
+        std::vector<StageCameraManager *>::iterator it =
             std::find(m_managers.begin(), m_managers.end(), manager);
         if (it != m_managers.end()) {
             m_managers.erase(it);
@@ -136,15 +132,17 @@ void UnkFollowerManager_80099954::RemoveStageCameraManager(PJSCamera::StageCamer
  * the iterator's increment (0x4321A0) and dereference (0x4321E0) at the same place, so the function
  * had a loop over the vector. What the loop did is not known. Revisit if a build that keeps the
  * function turns up. */
-void UnkDeadStripped_801CE6E0(UnkFollowerManager_80099954 *managers) {
-    std::vector<PJSCamera::StageCameraManager *>::iterator it;
-    for (it = managers->m_managers.begin(); it != managers->m_managers.end(); it++) {
+void UnkDeadStripped_801CE6E0(StageCameraSystem *system) {
+    std::vector<StageCameraManager *>::iterator it;
+    for (it = system->m_managers.begin(); it != system->m_managers.end(); it++) {
     }
 }
 
-PJSCamera::StageCameraManager *UnkFollowerManager_80099954::GetStageCameraManager(u32 index) {
-    if (m_managers.size() > index) {
-        return m_managers.at(index);
+StageCameraManager *StageCameraSystem::GetStageCameraManager(u32 unitIndex) {
+    if (m_managers.size() > unitIndex) {
+        return m_managers.at(unitIndex);
     }
     return 0;
 }
+
+} // namespace PJSCamera

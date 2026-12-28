@@ -195,7 +195,7 @@ bool fn_801E2234(void) {
     new GamePeripheralTask(TaskManager::Instance()->GetTaskRoot(TaskRoot::System));
     InitButtonSets();
     Vibration::Manager::Instance()->Init();
-    fn_801D0AD8();
+    PJSCamera::Initialize();
     AudioManager::Instance()->Initialize();
     new AudioManagerTask(TaskManager::Instance()->GetTaskRoot(TaskRoot::Audio));
     new AudioLoopManagerTask(TaskManager::Instance()->GetTaskRoot(TaskRoot::Audio));
