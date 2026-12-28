@@ -59,6 +59,16 @@ class SetEscapePlane : public PathObject {
         FLAG_STAGE_SOUND = 1
     };
 
+    /* The values of SetStage's parameter, named after the share of the health that is gone, in
+     * percent (names inferred): SetStage passes the same numbers, and 100 for STAGE_DESTROYED, to
+     * m_particleCtrl, and the damaged plane's model file is BS0501AIRPLANE25.DFF. */
+    enum Stage {
+        STAGE_DAMAGE_25 = 0,
+        STAGE_DAMAGE_50 = 1,
+        STAGE_DAMAGE_75 = 2,
+        STAGE_DESTROYED = 3
+    };
+
     /* Stores 800 in m_health and constructs the members, which clears m_flags; the timers, the
      * state and the frame pointers are first set by Initialize and FindFrames, and Initialize
      * clears m_flags again. */
@@ -70,10 +80,10 @@ class SetEscapePlane : public PathObject {
     /* Advances both models and m_particleCtrl, when each pointer is not null, by dt and counts
      * m_hitTimer down to no less than 0. Then it runs the state:
      * - STATE_START enters STATE_STAGE0.
-     * - STATE_STAGE0 to STATE_STAGE3 call SetStage with 0 to 3 once m_health is below 600, 400 or
-     *   200, or is 0 or less, and enter the next state; the first three also queue the message
-     *   0x4F2, 0x4F3 or 0x4F4 in the branch of the selected mission (GetMessageBranch) if one is
-     *   selected.
+     * - STATE_STAGE0 to STATE_STAGE3 call SetStage with STAGE_DAMAGE_25 to STAGE_DESTROYED once
+     *   m_health is below 600, 400 or 200, or is 0 or less, and enter the next state; the first
+     *   three also queue the message 0x4F2, 0x4F3 or 0x4F4 in the branch of the selected mission
+     *   (GetMessageBranch) if one is selected.
      * - STATE_DEFEATED sets m_timer to 4; once STATE_COUNTDOWN has counted it down to 0 or less, it
      *   sets FLAG_FINISHED and enters STATE_FINISHED.
      * Last, while FLAG_STAGE_SOUND is set, it passes SE_Z8052_PLANEFLAME_LP to AudioManager::Play
@@ -115,14 +125,14 @@ class SetEscapePlane : public PathObject {
      * SE_Z8048_PLANEDAMAGE is played at the character info's position; otherwise the result is
      * ATTACK_RESULT_DESTROYED. Every other attack is blocked. */
     void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* Stage 0 releases m_particleCtrl, the frames and the targets, calls the first model's
+    /* STAGE_DAMAGE_25 releases m_particleCtrl, the frames and the targets, calls the first model's
      * DeleteAllModels and CreateModel(1, 0) (the pointer is not tested), finds the frames again,
      * places the models and, when there is a first model, creates m_particleCtrl again. Each stage
      * then passes its values to m_particleCtrl (Deactivate, PlayRefExternal, Play) when it is not
-     * null and plays SE_Z8050_PLANEEXPL2 at the character info's position. Stages 0-2 also pass 2,
-     * 4 or 6 to m_particleCtrl's Play when m_particleCtrl is not null and m_hitRangeId is 1, 3 or
-     * 5. Every call, whatever the stage, sets FLAG_STAGE_SOUND. */
-    void SetStage(int stage);
+     * null and plays SE_Z8050_PLANEEXPL2 at the character info's position. The three damage stages
+     * also pass 2, 4 or 6 to m_particleCtrl's Play when m_particleCtrl is not null and m_hitRangeId
+     * is 1, 3 or 5. Every call, whatever the stage, sets FLAG_STAGE_SOUND. */
+    void SetStage(Stage stage);
     /* Keeps the frames with the ids of s_frameIds of the first model (not tested for null) as
      * m_frames and replaces each target with a new one (fn_801E72DC(0x800)) whose range is
      * s_targetRange. */
@@ -132,7 +142,7 @@ class SetEscapePlane : public PathObject {
     void ReleaseFrames();
 
     /* 0x04 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
-    /* Passed 0 ("plane") by Initialize and 1 ("damage") by stage 0 (CreateModel). */
+    /* Passed 0 ("plane") by Initialize and 1 ("damage") by STAGE_DAMAGE_25 (CreateModel). */
     /* 0x0C */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* Passed 2 ("hanger" in ESCAPEPLANE.BIN, BS0501AIRPLANEHANGER.DFF) by Initialize. */
     /* 0x14 */ boost::shared_ptr<GadgetModelInfo> m_hangarModel;

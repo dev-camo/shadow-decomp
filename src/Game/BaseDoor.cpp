@@ -80,7 +80,7 @@ void SetBaseDoor::UpdateBody(float dt) {
 
     switch (m_state) {
     case STATE_START:
-        if (m_params.type == TYPE_KEY) {
+        if (m_params.type == SetDoorParams::TYPE_KEY) {
             m_state = STATE_LOCKED;
         } else {
             m_state = STATE_CLOSED;
@@ -112,7 +112,7 @@ void SetBaseDoor::UpdateBody(float dt) {
             m_state = STATE_UNLOCKED;
             ShowModels(1);
             if (m_motionModel.get() != 0) {
-                m_motionModel->RequestMotion(m_modelIndex + MOTION_MODEL_OFFSET, 1);
+                m_motionModel->RequestMotion(m_modelIndex + MOTION_MODEL_OFFSET, MOTION_OPEN);
             }
             if (m_motionParticleCtrl.get() != 0) {
                 m_motionParticleCtrl->Play(-1);
@@ -129,7 +129,7 @@ void SetBaseDoor::UpdateBody(float dt) {
         if (m_flags.Test(FLAG_TOUCHED)) {
             ShowModels(1);
             if (m_motionModel.get() != 0) {
-                m_motionModel->RequestMotion(m_modelIndex + MOTION_MODEL_OFFSET, 1);
+                m_motionModel->RequestMotion(m_modelIndex + MOTION_MODEL_OFFSET, MOTION_OPEN);
             }
             if (m_motionParticleCtrl.get() != 0) {
                 m_motionParticleCtrl->Play(-1);
@@ -154,7 +154,7 @@ void SetBaseDoor::UpdateBody(float dt) {
     case STATE_OPEN:
         if (!m_flags.Test(FLAG_TOUCHED)) {
             if (m_motionModel.get() != 0) {
-                m_motionModel->RequestMotion(m_modelIndex + MOTION_MODEL_OFFSET, 2);
+                m_motionModel->RequestMotion(m_modelIndex + MOTION_MODEL_OFFSET, MOTION_CLOSE);
             }
             m_state = STATE_CLOSING;
             m_flags.Set(FLAG_MOVING);
@@ -298,7 +298,7 @@ void SetBaseDoor::ShowModels(int open) {
 } // namespace Door
 
 /* The names of the values of the "type" parameter. */
-static const char *s_typeLabels[Door::SetBaseDoor::TYPE_COUNT] = {"type : normal", "type : key"};
+static const char *s_typeLabels[Door::SetDoorParams::TYPE_COUNT] = {"type : normal", "type : key"};
 
 /* The label callback of the descriptor's first parameter (name inferred). */
 static const char *GetParamLabel(GadgetParamCursor *cursor) {
@@ -326,8 +326,8 @@ void Door::SetBaseDoor::Create(SetAdapter *owner) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {PARAM_SINT32, "type", Door::SetBaseDoor::TYPE_NORMAL, Door::SetBaseDoor::TYPE_NORMAL,
-     Door::SetBaseDoor::TYPE_KEY, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
+    {PARAM_SINT32, "type", Door::SetDoorParams::TYPE_NORMAL, Door::SetDoorParams::TYPE_NORMAL,
+     Door::SetDoorParams::TYPE_KEY, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
     {PARAM_SINT32, "model", 0, 0, 2, 0.0f, 0.0f, 0.0f, GetParamName, 0},
     {PARAM_SINGLE, "width", 0, 0, 0, 100.0f, 1.0f, 10000.0f, GetParamName, 0},
     {PARAM_SINGLE, "height", 0, 0, 0, 100.0f, 1.0f, 10000.0f, GetParamName, 0},

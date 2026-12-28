@@ -88,11 +88,11 @@ void SetDoor::UpdateBody(float dt) {
     }
 
     switch (m_state) {
-    case 0:
-        if (m_params.type == 1) {
-            SetState(1);
+    case STATE_START:
+        if (m_params.type == SetDoorParams::TYPE_KEY) {
+            SetState(STATE_LOCKED);
         } else {
-            SetState(2);
+            SetState(STATE_CLOSED);
         }
 
         m_particleCtrl.reset();
@@ -104,7 +104,7 @@ void SetDoor::UpdateBody(float dt) {
             m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
         }
         if (m_particleCtrl.get() != 0) {
-            if (m_state == 1) {
+            if (m_state == STATE_LOCKED) {
                 m_particleCtrl->PlayRefExternal(EMITTER_LOCKED);
             } else {
                 m_particleCtrl->PlayRefExternal(EMITTER_UNLOCKED);
@@ -112,45 +112,45 @@ void SetDoor::UpdateBody(float dt) {
         }
         break;
 
-    case 1:
+    case STATE_LOCKED:
         if (SwitchManager::Instance()->GetState(m_comId) == 1) {
-            SetState(4);
-            PlayMotion(1);
+            SetState(STATE_UNLOCKED);
+            PlayMotion(MOTION_OPEN);
             m_particleCtrl->Clear();
             m_particleCtrl->PlayRefExternal(EMITTER_UNLOCKED);
             m_particleCtrl->Play(EMITTER_OPEN);
         }
         break;
 
-    case 2:
+    case STATE_CLOSED:
         if (IsTouched()) {
-            SetState(5);
-            PlayMotion(1);
-            PlayStateSound(1);
+            SetState(STATE_OPENING);
+            PlayMotion(MOTION_OPEN);
+            PlayStateSound(SOUND_OPEN);
             m_particleCtrl->Play(EMITTER_OPEN);
         }
         break;
 
-    case 5:
+    case STATE_OPENING:
         if (IsMotionFinished()) {
-            SetState(3);
-            PlayStateSound(3);
+            SetState(STATE_OPEN);
+            PlayStateSound(SOUND_OPEN_END);
         }
         break;
 
-    case 3:
+    case STATE_OPEN:
         if (!IsTouched()) {
-            SetState(6);
-            PlayMotion(2);
-            PlayStateSound(4);
+            SetState(STATE_CLOSING);
+            PlayMotion(MOTION_CLOSE);
+            PlayStateSound(SOUND_CLOSE_START);
             m_particleCtrl->Play(EMITTER_CLOSE);
         }
         break;
 
-    case 6:
+    case STATE_CLOSING:
         if (IsMotionFinished()) {
-            PlayStateSound(2);
-            SetState(2);
+            PlayStateSound(SOUND_CLOSE);
+            SetState(STATE_CLOSED);
         }
         break;
     }
@@ -195,7 +195,7 @@ void SetDoor::ReadOwner(SetAdapter *owner) {
     owner->GetRotation(&m_charInfo->m_rotation);
     owner->GetParams(&m_params, sizeof(m_params));
     owner->GetComId(&m_comId);
-    m_state = 0;
+    m_state = STATE_START;
 }
 
 void SetDoor::UpdateModelMatrix() {
@@ -262,9 +262,9 @@ void SetDoor::OnCommand(CharCommand &command) {
 /* Each sound repeats the record lookup with its own name buffer, as the original does: its frame
  * holds four 64-byte buffers, and one helper for the lookup stays out of line at this inline
  * level. */
-void SetDoor::PlayStateSound(int sound) {
+void SetDoor::PlayStateSound(Sound sound) {
     switch (sound) {
-    case 1: {
+    case SOUND_OPEN: {
         const char *modelName = m_model->GetModelName();
         char name[64];
 
@@ -282,7 +282,7 @@ void SetDoor::PlayStateSound(int sound) {
         }
         break;
     }
-    case 2: {
+    case SOUND_CLOSE: {
         const char *modelName = m_model->GetModelName();
         char name[64];
 
@@ -300,7 +300,7 @@ void SetDoor::PlayStateSound(int sound) {
         }
         break;
     }
-    case 3: {
+    case SOUND_OPEN_END: {
         const char *modelName = m_model->GetModelName();
         char name[64];
 
@@ -318,7 +318,7 @@ void SetDoor::PlayStateSound(int sound) {
         }
         break;
     }
-    case 4: {
+    case SOUND_CLOSE_START: {
         const char *modelName = m_model->GetModelName();
         char name[64];
 
@@ -339,11 +339,11 @@ void SetDoor::PlayStateSound(int sound) {
     }
 }
 
-void SetDoor::SetState(int state) {
+void SetDoor::SetState(State state) {
     m_state = state;
 }
 
-void SetDoor::PlayMotion(int motion) {
+void SetDoor::PlayMotion(Motion motion) {
     m_model->RequestMotion(m_modelIndex, motion);
 }
 
@@ -376,7 +376,7 @@ void Door::SetDoor::Create(SetAdapter *owner) {
 }
 
 /* The names of the values of the "type" parameter. */
-static const char *s_typeLabels[2] = {"type : normal", "type : key"};
+static const char *s_typeLabels[Door::SetDoorParams::TYPE_COUNT] = {"type : normal", "type : key"};
 
 /* The label callback of the descriptor's first parameter (name inferred). */
 static const char *GetParamLabel(GadgetParamCursor *cursor) {
@@ -388,7 +388,8 @@ static const char *GetParamLabel(GadgetParamCursor *cursor) {
 }
 
 static GadgetParamInfo s_paramInfo[] = {
-    {PARAM_SINT32, "type", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
+    {PARAM_SINT32, "type", Door::SetDoorParams::TYPE_NORMAL, Door::SetDoorParams::TYPE_NORMAL,
+     Door::SetDoorParams::TYPE_KEY, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
     {PARAM_SINT32, "model", 0, 0, 256, 0.0f, 0.0f, 0.0f, GetParamName, 0},
     {PARAM_SINGLE, "width", 0, 0, 0, 100.0f, 1.0f, 10000.0f, GetParamName, 0},
     {PARAM_SINGLE, "height", 0, 0, 0, 100.0f, 1.0f, 10000.0f, GetParamName, 0},
@@ -408,7 +409,8 @@ namespace Door {
 SetMorphDoor::SetMorphDoor(Task *parent, SetAdapter *owner, const char *clumpFile,
                            const char *dmaFile, float morphTime, float drawRadius)
     : SetDoor(parent, owner), m_clumpFile(clumpFile), m_dmaFile(dmaFile), m_morphTime(morphTime),
-      m_drawRadius(drawRadius), m_clump(0), m_motion(2), m_motionFinished(1), m_morphTimer(0.0f) {}
+      m_drawRadius(drawRadius), m_clump(0), m_motion(MOTION_CLOSE), m_morphState(MORPH_FINISHED),
+      m_morphTimer(0.0f) {}
 
 SetMorphDoor::~SetMorphDoor() {}
 
@@ -447,24 +449,24 @@ void SetMorphDoor::Init() {
 }
 
 void SetMorphDoor::UpdateBody(float dt) {
-    if (m_motionFinished == 0) {
-        if (m_motion == 1) {
+    if (m_morphState == MORPH_RUNNING) {
+        if (m_motion == MOTION_OPEN) {
             m_morphTimer += dt;
 
             float fraction = m_morphTimer / m_morphTime;
 
             SetClumpDMorphValue(m_clump, fraction);
             if (fraction > 1.0f) {
-                m_motionFinished = 1;
+                m_morphState = MORPH_FINISHED;
             }
-        } else if (m_motion == 2) {
+        } else if (m_motion == MOTION_CLOSE) {
             m_morphTimer -= dt;
 
             float fraction = m_morphTimer / m_morphTime;
 
             SetClumpDMorphValue(m_clump, fraction);
             if (fraction < 0.0f) {
-                m_motionFinished = 1;
+                m_morphState = MORPH_FINISHED;
             }
         }
     }
@@ -490,21 +492,21 @@ void SetMorphDoor::OnDraw(RednerDrawArgs &args) {
     }
 }
 
-void SetMorphDoor::PlayMotion(int motion) {
+void SetMorphDoor::PlayMotion(Motion motion) {
     m_motion = motion;
-    m_motionFinished = 0;
+    m_morphState = MORPH_RUNNING;
 }
 
 bool SetMorphDoor::IsMotionFinished() {
-    return m_motionFinished == 1;
+    return m_morphState == MORPH_FINISHED;
 }
 
-void SetMorphDoor::SetState(int state) {
+void SetMorphDoor::SetState(State state) {
     switch (state) {
-    case 5:
+    case STATE_OPENING:
         m_model->DisableCollision(m_modelIndex, -1);
         break;
-    case 2:
+    case STATE_CLOSED:
         m_model->EnableCollision(m_modelIndex, -1);
         break;
     }

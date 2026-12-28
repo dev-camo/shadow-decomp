@@ -19,11 +19,14 @@ namespace Door {
  * shared by the DOOR, MORPHDOOR and BASE DOOR descriptors. The constructor stores the table's
  * default values. */
 struct SetDoorParams {
-    SetDoorParams()
-        : type(0), model(0), width(100.0f), height(100.0f), depth(100.0f), x(0.0f), y(0.0f),
-          z(0.0f) {}
+    /* The values of type, named after the tables' labels "type : normal" and "type : key". */
+    enum Type { TYPE_NORMAL = 0, TYPE_KEY = 1, TYPE_COUNT = 2 };
 
-    /* 0x00 */ s32 type; /* 0 "type : normal", 1 "type : key" (the table's labels) */
+    SetDoorParams()
+        : type(TYPE_NORMAL), model(0), width(100.0f), height(100.0f), depth(100.0f), x(0.0f),
+          y(0.0f), z(0.0f) {}
+
+    /* 0x00 */ s32 type; /* Type */
     /* 0x04 */ s32 model;
     /* The box probe's sizes and its offset from the gadget's position: the probe is centred
      * height above (x, y, z). */
@@ -37,7 +40,7 @@ struct SetDoorParams {
 CHECK_SIZEOF(SetDoorParams, 0x20);
 
 /* Door::SetDoor (class name from RTTI; the gadget's descriptor is "DOOR"): a door that shows the
- * model of DOOR.BIN that its "model" parameter selects and keeps a box probe. A key door (type 1)
+ * model of DOOR.BIN that its "model" parameter selects and keeps a box probe. A key door (TYPE_KEY)
  * waits until the switch of its com id is on (SwitchManager) and then opens for good; a normal door
  * opens while the probe has hits and closes again once they are gone. Opening and closing play the
  * model's motions and the sounds with the name of the model and "_open", "_openend", "_close" and
@@ -45,24 +48,42 @@ CHECK_SIZEOF(SetDoorParams, 0x20);
  * inferred from the code. */
 class SetDoor : public Gadget {
   public:
+    /* The values of m_state (names inferred, the words as in SetBaseDoor). */
+    enum State {
+        STATE_START = 0, /* after ReadOwner, until the next update */
+        STATE_LOCKED = 1,
+        STATE_CLOSED = 2,
+        STATE_OPEN = 3,
+        /* A key door whose switch is on: it plays the opening motion and stays open. */
+        STATE_UNLOCKED = 4,
+        STATE_OPENING = 5,
+        STATE_CLOSING = 6
+    };
+
+    /* The numbers of the motions of a model entry. Their names in the doors' .MTP files end in
+     * "_open" or "_op" and in "_close" or "_cl". */
+    enum Motion { MOTION_OPEN = 1, MOTION_CLOSE = 2 };
+
+    /* What PlayStateSound plays, named after the suffixes in its code: "_open", "_close",
+     * "_openend" and "_closestart". */
+    enum Sound { SOUND_OPEN = 1, SOUND_CLOSE = 2, SOUND_OPEN_END = 3, SOUND_CLOSE_START = 4 };
+
     SetDoor(Task *parent, SetAdapter *owner);
     virtual ~SetDoor();
     virtual void UpdateBody(float dt);
     virtual void ResetFromOwner(SetAdapter *owner);
     /* Enters state (name inferred). */
-    virtual void SetState(int state);
-    /* Plays the model's motion number motion on the selected model entry: 1 opens, 2 closes (name
-     * inferred). */
-    virtual void PlayMotion(int motion);
+    virtual void SetState(State state);
+    /* Plays the motion on the selected model entry (name inferred). */
+    virtual void PlayMotion(Motion motion);
     /* True once the motion that PlayMotion started has ended (name inferred). */
     virtual bool IsMotionFinished();
     /* Switches the model to the entry index and attaches the character info to it (name
      * inferred). */
     virtual void ChangeModel(int index);
-    /* Plays the sound with the name of the model and the suffix that sound selects: "_open" (1),
-     * "_close" (2), "_openend" (3) or "_closestart" (4), at the door's position plus the sound's
-     * offset (name inferred). */
-    virtual void PlayStateSound(int sound);
+    /* Plays the sound with the name of the model and the suffix that sound selects, when the
+     * model's file has one, at the door's position plus the sound's offset (name inferred). */
+    virtual void PlayStateSound(Sound sound);
 
     /* Creates the gadget under the Gadget root and initialises it (name inferred). */
     static void Create(SetAdapter *owner);
@@ -71,7 +92,7 @@ class SetDoor : public Gadget {
      * probe (name inferred). */
     void Init();
     /* Copies the owner's position, rotation, parameters and com id into the gadget and returns to
-     * state 0 (name inferred). */
+     * STATE_START (name inferred). */
     void ReadOwner(SetAdapter *owner);
     /* Places the model at the character info, turned about the y axis by the character info's
      * rotation (name inferred). */
@@ -93,9 +114,7 @@ class SetDoor : public Gadget {
     /* The "model" parameter, stored as read; a reset with another value clamps it to the entry
      * count and passes it to the model lookup. */
     /* 0x68 */ s32 m_modelIndex;
-    /* 0 after reading the owner, 1 locked, 2 closed, 5 opening, 3 open, 6 closing, 4 unlocked
-     * (the key door has opened and stays open; inferred). */
-    /* 0x6C */ s32 m_state;
+    /* 0x6C */ State m_state;
     /* 0x70 */ GadgetBuilder::GadgetData *m_gadgetData; /* the data of the model's file */
     /* 0x74 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
     /* 0x7C */ u8 m_comId; /* the owner's com id (SetAdapter::GetComId) */
@@ -109,15 +128,18 @@ CHECK_SIZEOF(SetDoor, 0x80);
  * inferred from the code. */
 class SetMorphDoor : public SetDoor {
   public:
+    /* The values of m_morphState (names inferred). */
+    enum MorphState { MORPH_RUNNING = 0, MORPH_FINISHED = 1 };
+
     SetMorphDoor(Task *parent, SetAdapter *owner, const char *clumpFile, const char *dmaFile,
                  float morphTime, float drawRadius);
     virtual ~SetMorphDoor();
     virtual void UpdateBody(float dt);
-    virtual void SetState(int state);
-    virtual void PlayMotion(int motion);
+    virtual void SetState(State state);
+    virtual void PlayMotion(Motion motion);
     virtual bool IsMotionFinished();
     virtual void ChangeModel(int index) {}
-    virtual void PlayStateSound(int sound) {}
+    virtual void PlayStateSound(Sound sound) {}
 
     /* Creates the gadget under the Gadget root with the drape clump and initialises it (name
      * inferred). */
@@ -135,8 +157,8 @@ class SetMorphDoor : public SetDoor {
     /* 0x8C */ float m_drawRadius;
     /* 0x90 */ RpClump *m_clump;
     /* 0x94 */ boost::shared_ptr<Render> m_layer;
-    /* 0x9C */ s32 m_motion;         /* the motion that PlayMotion started: 1 opens, 2 closes */
-    /* 0xA0 */ s32 m_motionFinished; /* 1 once the morph has run out */
+    /* 0x9C */ Motion m_motion; /* the motion that PlayMotion started */
+    /* 0xA0 */ MorphState m_morphState;
     /* 0xA4 */ float m_morphTimer;
 };
 CHECK_SIZEOF(SetMorphDoor, 0xA8);

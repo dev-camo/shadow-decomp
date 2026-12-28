@@ -123,7 +123,7 @@ void SetEscapePlane::Update(float dt) {
 
     case STATE_STAGE0:
         if (m_health < 600.0f) {
-            SetStage(0);
+            SetStage(STAGE_DAMAGE_25);
             m_state = STATE_STAGE1;
 
             int branch = GetMessageBranch(MissionManager::Instance()->m_selected);
@@ -135,7 +135,7 @@ void SetEscapePlane::Update(float dt) {
 
     case STATE_STAGE1:
         if (m_health < 400.0f) {
-            SetStage(1);
+            SetStage(STAGE_DAMAGE_50);
             m_state = STATE_STAGE2;
 
             int branch = GetMessageBranch(MissionManager::Instance()->m_selected);
@@ -147,7 +147,7 @@ void SetEscapePlane::Update(float dt) {
 
     case STATE_STAGE2:
         if (m_health < 200.0f) {
-            SetStage(2);
+            SetStage(STAGE_DAMAGE_75);
             m_state = STATE_STAGE3;
 
             int branch = GetMessageBranch(MissionManager::Instance()->m_selected);
@@ -159,7 +159,7 @@ void SetEscapePlane::Update(float dt) {
 
     case STATE_STAGE3:
         if (m_health <= 0.0f) {
-            SetStage(3);
+            SetStage(STAGE_DESTROYED);
             m_state = STATE_DEFEATED;
         }
         break;
@@ -277,9 +277,9 @@ void SetEscapePlane::OnDamage(AttackCallbackParam &param) {
     }
 }
 
-void SetEscapePlane::SetStage(int stage) {
+void SetEscapePlane::SetStage(Stage stage) {
     switch (stage) {
-    case 0:
+    case STAGE_DAMAGE_25:
         m_particleCtrl.reset();
         ReleaseFrames();
         m_model->DeleteAllModels();
@@ -301,7 +301,7 @@ void SetEscapePlane::SetStage(int stage) {
                                        SE_OPTION_POSITION);
         break;
 
-    case 1:
+    case STAGE_DAMAGE_50:
         if (m_particleCtrl.get() != 0) {
             m_particleCtrl->Deactivate(25);
             m_particleCtrl->PlayRefExternal(50);
@@ -310,7 +310,7 @@ void SetEscapePlane::SetStage(int stage) {
                                        SE_OPTION_POSITION);
         break;
 
-    case 2:
+    case STAGE_DAMAGE_75:
         if (m_particleCtrl.get() != 0) {
             m_particleCtrl->Deactivate(50);
             m_particleCtrl->PlayRefExternal(75);
@@ -319,7 +319,7 @@ void SetEscapePlane::SetStage(int stage) {
                                        SE_OPTION_POSITION);
         break;
 
-    case 3:
+    case STAGE_DESTROYED:
         if (m_particleCtrl.get() != 0) {
             m_particleCtrl->Deactivate(75);
             m_particleCtrl->Play(100);
@@ -330,9 +330,9 @@ void SetEscapePlane::SetStage(int stage) {
     }
 
     switch (stage) {
-    case 0:
-    case 1:
-    case 2:
+    case STAGE_DAMAGE_25:
+    case STAGE_DAMAGE_50:
+    case STAGE_DAMAGE_75:
         if (m_particleCtrl.get() != 0) {
             switch (m_hitRangeId) {
             case 1:

@@ -32,7 +32,7 @@ ElecSecurityCodeGenerator::ElecSecurityCodeGenerator(Task *parent, SetAdapter *o
     m_model = 0;
     CopyFromOwner(m_owner);
     UpdateModelMatrix();
-    m_state = 0;
+    m_state = STATE_WAITING;
     s_ownerSet->AddOwner(owner);
 }
 
@@ -48,7 +48,7 @@ ElecSecurityCodeGenerator::~ElecSecurityCodeGenerator() {
 
 void ElecSecurityCodeGenerator::UpdateBody(float dt) {
     switch (m_state) {
-    case 0:
+    case STATE_WAITING:
         if (IsCharInfoInRange()) {
             boost::shared_ptr<CharInfo> nearest =
                 PlayerManager::Instance()->GetNearestPlayer(&m_charInfo->m_position).lock();
@@ -58,13 +58,13 @@ void ElecSecurityCodeGenerator::UpdateBody(float dt) {
             Angle2 rotation =
                 ForwardToAngles((nearest->m_position - m_charInfo->m_position).Normalized());
 
-            m_codes.push_back(
-                new ElecSecurityCode(m_loadedType, m_charInfo->m_position, this, rotation, 0));
-            m_state = 1;
+            m_codes.push_back(new ElecSecurityCode(m_loadedType, m_charInfo->m_position, this,
+                                                   rotation, ElecSecurityCode::SPLIT_SIDE_NONE));
+            m_state = STATE_ACTIVE;
         }
         break;
 
-    case 1:
+    case STATE_ACTIVE:
         if (m_codes.size() == 0) {
             if (s_ownerSet->RemoveOwner(m_owner) && m_comId != 0) {
                 SwitchManager::Instance()->SetState(m_comId, 1);
@@ -90,7 +90,7 @@ void ElecSecurityCodeGenerator::UpdateBody(float dt) {
              * end() and adds 14 instructions. Revisit if the list implementation changes. */
             it = m_codes.begin();
             while (it != m_codes.end()) {
-                if (!(*it)->fn_80156C78(dt)) {
+                if (!(*it)->Update(dt)) {
                     delete *it;
                     it = m_codes.erase(it);
                 }

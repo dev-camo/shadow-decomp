@@ -47,11 +47,13 @@ static Vector3 s_effectArgument = Vector3(0.0f, 1.0f, 0.0f);
 /* The model file that the broken candle stick shows its break effect from. */
 static const char *s_breakFile = "PR0300CANDLESTICK_BRK.DFF";
 
-/* The state that the owner remembers between the creations of a candle stick (class name from
- * RTTI, derived from SetAdapterState): the health left, bit 0 of the flags is set once it has
- * broken and bit 1 once it was lit (behaviour inferred). */
+/* The state that the owner remembers between the creations of a candle stick (class name from RTTI,
+ * derived from SetAdapterState; behaviour inferred). */
 class CandleStickSetState : public SetAdapterState {
   public:
+    /* The bits of m_flags (names inferred): the candle stick has broken, and it was lit. */
+    enum Flag { FLAG_BROKEN = 0, FLAG_LIT = 1 };
+
     CandleStickSetState() {
         Reset();
     }
@@ -64,7 +66,7 @@ class CandleStickSetState : public SetAdapterState {
         m_flags.Clear();
     }
 
-    /* 0x04 */ float m_health;
+    /* 0x04 */ float m_health; /* the health left */
     /* 0x08 */ BitSet32 m_flags;
 };
 CHECK_SIZEOF(CandleStickSetState, 0xC);
@@ -77,6 +79,16 @@ CHECK_SIZEOF(CandleStickParams, 0x4);
 
 class CandleStick : public Gadget {
   public:
+    /* The bits of m_flags: OnDamage sets them and the next UpdateBody carries them out (names
+     * inferred). */
+    enum Flag { FLAG_REQUEST_BREAK = 0, FLAG_REQUEST_LIGHT = 1 };
+
+    /* The numbers of the models and collisions of CANDLESTICK.BIN, with their names in that file:
+     * "CandleStick" and "CandleStickLeft" (what is left of a broken one), "CandleStickOffColli" and
+     * "CandleStickOnColli" (added once it is lit). */
+    enum Model { MODEL_STICK = 0, MODEL_LEFT = 1 };
+    enum Collision { COLLISION_OFF = 0, COLLISION_ON = 1 };
+
     CandleStick(Task *parent, SetAdapter *owner);
     virtual ~CandleStick();
     virtual void UpdateBody(float dt);
@@ -94,9 +106,9 @@ class CandleStick : public Gadget {
      * and the damage callback to the model and registers the com id with the switch counter (name
      * inferred). */
     void ApplyState();
-    /* The damage callback (behaviour inferred). A hit removes the attack's damage from the health;
-     * when it is used up the candle stick breaks. An attack of a player or NPC with fire lights
-     * it. */
+    /* The damage callback (behaviour inferred). Unless the candle stick has broken, a hit takes the
+     * attack's damage from the health and, once that is used up, sets FLAG_REQUEST_BREAK. Unless it
+     * was lit, an attack of a player or NPC with ATTACK_KIND_FIRE sets FLAG_REQUEST_LIGHT. */
     void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     static const char *s_name;
@@ -105,8 +117,6 @@ class CandleStick : public Gadget {
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x40 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
     /* 0x48 */ u8 m_comId; /* the owner's com id (SetAdapter::GetComId) */
-    /* Set by OnDamage and consumed by UpdateBody: bit 0 the candle stick has broken, bit 1 it was
-     * lit (behaviour inferred). */
     /* 0x4C */ BitSet32 m_flags;
     /* 0x50 */ CandleStickSetState *m_data;
     /* 0x54 */ CandleStickParams m_params;
@@ -162,9 +172,9 @@ void CandleStick::Create(SetAdapter *owner) {
 }
 
 void CandleStick::UpdateBody(float dt) {
-    if (m_flags.Test(0)) {
+    if (m_flags.Test(FLAG_REQUEST_BREAK)) {
         m_model->DeleteAllModels();
-        m_model->CreateModel(1, 0);
+        m_model->CreateModel(MODEL_LEFT, 0);
         UpdateModelMatrix();
 
         {
@@ -179,20 +189,20 @@ void CandleStick::UpdateBody(float dt) {
             SetEffectCrash3D_R(&breakEffect);
         }
 
-        m_data->m_flags.Set(0);
-        m_flags.Reset(0);
+        m_data->m_flags.Set(CandleStickSetState::FLAG_BROKEN);
+        m_flags.Reset(FLAG_REQUEST_BREAK);
     }
 
-    if (m_flags.Test(1)) {
-        m_model->EnableCollisionSetting(1, m_charInfo);
+    if (m_flags.Test(FLAG_REQUEST_LIGHT)) {
+        m_model->EnableCollisionSetting(COLLISION_ON, m_charInfo);
 
         const Vector3 &effectPosition = m_charInfo->m_position + s_effectOffset;
         m_effect = PlayStageEffect(&effectPosition, &s_effectArgument, 0x19);
         AudioManager::Instance()->Play(0x7431, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         m_sound = PlayLoopAt(0x7430, &m_charInfo->m_position, this);
         GadgetMultiTrigerManagerSingleton::Instance()->fn_801658AC(m_comId, 1);
-        m_data->m_flags.Set(1);
-        m_flags.Reset(1);
+        m_data->m_flags.Set(CandleStickSetState::FLAG_LIT);
+        m_flags.Reset(FLAG_REQUEST_LIGHT);
     }
 
     m_model->Update(dt);
@@ -236,24 +246,24 @@ void CandleStick::ReadOwner(SetAdapter *owner) {
 }
 
 void CandleStick::ApplyState() {
-    if (m_data->m_flags.Test(0)) {
-        m_model->CreateModel(1, 0);
+    if (m_data->m_flags.Test(CandleStickSetState::FLAG_BROKEN)) {
+        m_model->CreateModel(MODEL_LEFT, 0);
     } else {
-        m_model->CreateModel(0, 0);
+        m_model->CreateModel(MODEL_STICK, 0);
     }
 
-    if (m_data->m_flags.Test(1)) {
-        m_model->EnableCollisionSetting(1, m_charInfo);
+    if (m_data->m_flags.Test(CandleStickSetState::FLAG_LIT)) {
+        m_model->EnableCollisionSetting(COLLISION_ON, m_charInfo);
 
         const Vector3 &effectPosition = m_charInfo->m_position + s_effectOffset;
         m_effect = PlayStageEffect(&effectPosition, &s_effectArgument, 0x19);
         m_sound = PlayLoopFollowing(0x7430, &m_charInfo->m_position, this);
     }
 
-    m_model->EnableCollisionSetting(0, m_charInfo);
+    m_model->EnableCollisionSetting(COLLISION_OFF, m_charInfo);
 
     {
-        boost::shared_ptr<CharaColliAttack> attack(m_model->CreateAttack(0).lock());
+        boost::shared_ptr<CharaColliAttack> attack(m_model->CreateAttack(COLLISION_OFF).lock());
 
         if (attack.get() != 0) {
             attack->SetDamageCallback(
@@ -287,22 +297,22 @@ void CandleStick::UpdateModelMatrix() {
 void CandleStick::OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
     param.m_result = ATTACK_RESULT_DAMAGED;
 
-    if (!m_data->m_flags.Test(1) && IsAttackedByPlayerOrNpc(param)) {
+    if (!m_data->m_flags.Test(CandleStickSetState::FLAG_LIT) && IsAttackedByPlayerOrNpc(param)) {
         boost::shared_ptr<CharaColliAttack> attack(param.m_attacker.lock());
 
         if (attack.get() != 0 && (attack->m_kindFlags & ATTACK_KIND_FIRE) != 0) {
-            m_flags.Set(1);
+            m_flags.Set(FLAG_REQUEST_LIGHT);
         }
     }
 
-    if (!m_data->m_flags.Test(0)) {
+    if (!m_data->m_flags.Test(CandleStickSetState::FLAG_BROKEN)) {
         m_data->m_health -= param.m_damage;
 
         if (IsZero(m_data->m_health) || m_data->m_health < 0.0f) {
             param.m_result = ATTACK_RESULT_DESTROYED;
 
-            if (!m_flags.Test(0)) {
-                m_flags.Set(0);
+            if (!m_flags.Test(FLAG_REQUEST_BREAK)) {
+                m_flags.Set(FLAG_REQUEST_BREAK);
 
                 boost::shared_ptr<CharInfo> attacker(GetAttacker(param));
 

@@ -25,13 +25,11 @@ struct FootingMovableParams {
           param1(0.0f), param2(0.0f), pauseDamage(0.0f) {}
 
     /* 0x00 */ s32 model;
-    /* 0 to 6: "normal", "path", "loop path", "one way", "normal(sync)", "path(sync)" and
-     * "normal(pause)" (the table's labels). */
-    /* 0x04 */ s32 type;
+    /* 0x04 */ s32 type; /* FootingMovable::Type */
     /* 0x08 */ float spd;
     /* 0x0C */ float acc;
-    /* 0x10 */ float pause;       /* "pause(sec)" for type 6 */
-    /* 0x14 */ float pos;         /* "Init Pos(0.0-1.0)" for types 4 and 5 */
+    /* 0x10 */ float pause;       /* "pause(sec)" for TYPE_NORMAL_PAUSE */
+    /* 0x14 */ float pos;         /* "Init Pos(0.0-1.0)" for the two sync types */
     /* 0x18 */ float param0;      /* "X" or "path id" */
     /* 0x1C */ float param1;      /* "Y" */
     /* 0x20 */ float param2;      /* "Z" */
@@ -41,47 +39,62 @@ CHECK_SIZEOF(FootingMovableParams, 0x28);
 
 /* FootingMovable::FootingMovable (class name from RTTI; the gadget's descriptor is "MOVE_FOOTING"):
  * a footing of FOOTINGMOVABLE.BIN that moves by its "type" (behaviour inferred):
- * - Types 0, 4 and 6 ("normal") place it on the line from its start to the start plus the offset
- *   (X, Y, Z), at half the offset's length times 1 - cos of an angle in degrees: at the start for 0
- *   and 360, at the offset for 180. The direction (for types 0 and 4 computed as (start + offset) -
- *   start) goes through Vector3::Normalized, which returns the zero vector for a length below 1e-6;
- *   such a footing stays at its start at every angle. Type 0 adds "acc" to the angle at every
- *   update, type 4 derives it from a sync time, type 6 adds dt * 20 * "acc" and pauses at 180 and
- *   360.
- * - Types 1 and 5 ("path") place it along the path "path id" (AdvanceAlongPath) at the same half
- *   cosine of half the value GetLength returns for the path (its length, inferred). Type 2 ("loop
- *   path") places it along the path at a distance that grows by "acc" * dt per update and loses the
- *   value GetLength returns whenever AdvanceAlongPath reports the end.
- * - Type 3 ("one way") places it at the start plus a fraction of the offset. The fraction starts at
- *   0; every update adds 0.001 * "spd" * dt to it and sets it to 1 when it is then above 1 (there
- *   is no lower limit). With "spd" 0, the default, the footing stays at its start. For types 0 and
- *   1, "spd" only sets the start: their start states (type 1's once SelectPathByNumber finds the
- *   path) set the angle to g_gameState.clock.stageFrameCount modulo the rounded "spd", or to 0
- *   unless "spd" >= 0.5 (so also for NaN) (purpose unknown). Type 3 waits for the switch of its com
- *   id, types 0 and 6 do when the id is > 0. While "pause damage" is > 0, some attacks on the
- *   model's attack object stop it for that many seconds (OnDamage). Only ResetFromOwner installs
- *   that damage callback (after a change of the "model" parameter); the constructor never does, so
- *   a gadget that is only constructed ignores attacks. Method, member and constant names are
- *   inferred, and so are the parameters' pointer, reference and const spellings. */
+ * - TYPE_NORMAL, TYPE_NORMAL_SYNC and TYPE_NORMAL_PAUSE place it on the line from its start to the
+ *   start plus the offset (X, Y, Z), at half the offset's length times 1 - cos of an angle in
+ *   degrees: at the start for 0 and 360, at the offset for 180. The direction (for the first two
+ *   computed as (start + offset) - start) goes through Vector3::Normalized, which returns the zero
+ *   vector for a length below 1e-6; such a footing stays at its start at every angle. TYPE_NORMAL
+ *   adds "acc" to the angle at every update, TYPE_NORMAL_SYNC derives it from a sync time,
+ *   TYPE_NORMAL_PAUSE adds dt * 20 * "acc" and pauses at 180 and 360.
+ * - TYPE_PATH and TYPE_PATH_SYNC place it along the path "path id" (AdvanceAlongPath) at the same
+ *   half cosine of half the value GetLength returns for the path (its length, inferred).
+ *   TYPE_LOOP_PATH places it along the path at a distance that grows by "acc" * dt per update and
+ *   loses the value GetLength returns whenever AdvanceAlongPath reports the end.
+ * - TYPE_ONE_WAY places it at the start plus a fraction of the offset. The fraction starts at 0;
+ *   every update adds 0.001 * "spd" * dt to it and sets it to 1 when it is then above 1 (there is
+ *   no lower limit). With "spd" 0, the default, the footing stays at its start.
+ * For TYPE_NORMAL and TYPE_PATH, "spd" only sets the start: their start states (TYPE_PATH's once
+ * SelectPathByNumber finds the path) set the angle to g_gameState.clock.stageFrameCount modulo the
+ * rounded "spd", or to 0 unless "spd" >= 0.5 (so also for NaN) (purpose unknown). TYPE_ONE_WAY
+ * waits for the switch of its com id, TYPE_NORMAL and TYPE_NORMAL_PAUSE do when the id is > 0.
+ * While "pause damage" is > 0, some attacks on the model's attack object stop it for that many
+ * seconds (OnDamage). Only ResetFromOwner installs that damage callback (after a change of the
+ * "model" parameter); the constructor never does, so a gadget that is only constructed ignores
+ * attacks. Method, member and constant names are inferred, and so are the parameters' pointer,
+ * reference and const spellings. */
 class FootingMovable : public Gadget {
   public:
-    /* The values of m_state (names inferred from what each state does). */
+    /* The values of the "type" parameter, named after the table's labels: "normal", "path", "loop
+     * path", "one way", "normal(sync)", "path(sync)" and "normal(pause)". */
+    enum Type {
+        TYPE_NORMAL = 0,
+        TYPE_PATH = 1,
+        TYPE_LOOP_PATH = 2,
+        TYPE_ONE_WAY = 3,
+        TYPE_NORMAL_SYNC = 4,
+        TYPE_PATH_SYNC = 5,
+        TYPE_NORMAL_PAUSE = 6,
+        TYPE_COUNT = 7
+    };
+
+    /* The values of m_state (names inferred from what each state does). STATE_WAIT_SWITCH and
+     * STATE_DAMAGE_PAUSE serve several types; the others belong to the type in their name. */
     enum State {
-        STATE_WAIT_SWITCH = 0,         /* until the com id's switch reports 1 */
-        STATE_NORMAL_START = 1,        /* type 0 */
-        STATE_PATH_START = 2,          /* type 1 */
-        STATE_LOOP_PATH_START = 3,     /* type 2 */
-        STATE_NORMAL = 4,              /* type 0 */
-        STATE_PATH = 5,                /* type 1 */
-        STATE_LOOP_PATH = 6,           /* type 2 */
-        STATE_DAMAGE_PAUSE = 7,        /* stopped by an attack for "pause damage" seconds */
-        STATE_ONE_WAY = 9,             /* type 3 */
-        STATE_NORMAL_SYNC_START = 10,  /* type 4 */
-        STATE_NORMAL_SYNC = 11,        /* type 4 */
-        STATE_PATH_SYNC_START = 12,    /* type 5 */
-        STATE_PATH_SYNC = 13,          /* type 5 */
-        STATE_NORMAL_PAUSE_START = 14, /* type 6 */
-        STATE_NORMAL_PAUSE = 15        /* type 6 */
+        STATE_WAIT_SWITCH = 0, /* until the com id's switch reports 1 */
+        STATE_NORMAL_START = 1,
+        STATE_PATH_START = 2,
+        STATE_LOOP_PATH_START = 3,
+        STATE_NORMAL = 4,
+        STATE_PATH = 5,
+        STATE_LOOP_PATH = 6,
+        STATE_DAMAGE_PAUSE = 7, /* stopped by an attack for "pause damage" seconds */
+        STATE_ONE_WAY = 9,
+        STATE_NORMAL_SYNC_START = 10,
+        STATE_NORMAL_SYNC = 11,
+        STATE_PATH_SYNC_START = 12,
+        STATE_PATH_SYNC = 13,
+        STATE_NORMAL_PAUSE_START = 14,
+        STATE_NORMAL_PAUSE = 15
     };
 
     /* The bits of m_flags (names inferred from their set and clear points). ReadOwner clears all
@@ -134,9 +147,9 @@ class FootingMovable : public Gadget {
      * parameters into m_params only when their size is sizeof(FootingMovableParams), 0x28
      * (SetAdapter::GetParams), and its com id into m_comId (SetAdapter::GetComId). Clears m_angle,
      * all flags and the particle control, sets FLAG_DAMAGE_PAUSE by "pause damage" and picks the
-     * first state by "type" (STATE_WAIT_SWITCH for type 3 and values outside 0 to 6, and for types
-     * 0 and 6 when the com id is > 0). Keeps the position in m_start, sets m_angleOffset to 180 -
-     * 180 * "pos" and m_syncTime to 0. */
+     * first state by "type" (STATE_WAIT_SWITCH for TYPE_ONE_WAY and unknown values, and for
+     * TYPE_NORMAL and TYPE_NORMAL_PAUSE when the com id is > 0). Keeps the position in m_start,
+     * sets m_angleOffset to 180 - 180 * "pos" and m_syncTime to 0. */
     void ReadOwner(SetAdapter *owner);
     /* When there is a model, places it at the character info's position, turned by its
      * rotation. */
@@ -193,13 +206,13 @@ class FootingMovable : public Gadget {
 
     static const char *s_name;
 
-    /* 0x30 */ s32 m_type;       /* "type" as ReadOwner read it */
+    /* 0x30 */ s32 m_type;       /* "type" as ReadOwner read it (Type) */
     /* 0x34 */ s32 m_modelIndex; /* the model entry in use */
     /* 0x38 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x40 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x48 */ FootingMovableParams m_params;
-    /* 0x70 */ s32 m_state;         /* a State */
-    /* 0x74 */ s32 m_resumeState;   /* the state a damage pause returns to */
+    /* 0x70 */ State m_state;
+    /* 0x74 */ State m_resumeState; /* the state a damage pause returns to */
     /* 0x78 */ float m_angleOffset; /* 180 - 180 * "pos" (degrees) */
     /* The angle in degrees (normal and path types), the distance along the path (loop path) or
      * the fraction of the offset (one way). */

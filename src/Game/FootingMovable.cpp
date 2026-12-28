@@ -88,16 +88,16 @@ FootingMovable::~FootingMovable() {
 
 void FootingMovable::UpdateWaitSwitch(float dt) {
     if (SwitchManager::Instance()->GetState(m_comId) == 1) {
-        if (m_type == 0) {
+        if (m_type == TYPE_NORMAL) {
             m_state = STATE_NORMAL_START;
-        } else if (m_type == 1) {
+        } else if (m_type == TYPE_PATH) {
             m_state = STATE_PATH_START;
-        } else if (m_type != 2) {
-            if (m_type == 3) {
-                m_state = STATE_ONE_WAY;
-            } else if (m_type == 6) {
-                m_state = STATE_NORMAL_PAUSE_START;
-            }
+        } else if (m_type == TYPE_LOOP_PATH) {
+            /* Nothing: ReadOwner does not make this type wait. */
+        } else if (m_type == TYPE_ONE_WAY) {
+            m_state = STATE_ONE_WAY;
+        } else if (m_type == TYPE_NORMAL_PAUSE) {
+            m_state = STATE_NORMAL_PAUSE_START;
         }
     }
 }
@@ -397,22 +397,22 @@ void FootingMovable::ReadOwner(SetAdapter *owner) {
     }
 
     switch (m_type) {
-    case 0:
+    case TYPE_NORMAL:
         m_state = STATE_NORMAL_START;
         break;
-    case 1:
+    case TYPE_PATH:
         m_state = STATE_PATH_START;
         break;
-    case 2:
+    case TYPE_LOOP_PATH:
         m_state = STATE_LOOP_PATH_START;
         break;
-    case 4:
+    case TYPE_NORMAL_SYNC:
         m_state = STATE_NORMAL_SYNC_START;
         break;
-    case 5:
+    case TYPE_PATH_SYNC:
         m_state = STATE_PATH_SYNC_START;
         break;
-    case 6:
+    case TYPE_NORMAL_PAUSE:
         m_state = STATE_NORMAL_PAUSE_START;
         break;
     default:
@@ -421,9 +421,9 @@ void FootingMovable::ReadOwner(SetAdapter *owner) {
     }
 
     switch (m_type) {
-    case 0:
-    case 3:
-    case 6:
+    case TYPE_NORMAL:
+    case TYPE_ONE_WAY:
+    case TYPE_NORMAL_PAUSE:
         if (m_comId > 0) {
             m_state = STATE_WAIT_SWITCH;
         }
@@ -602,19 +602,25 @@ void FootingMovable::FootingMovable::Create(SetAdapter *owner) {
 
 /* The names of the values of the "type" parameter, and the labels of "spd", "acc", "pause",
  * "pos", "param0", "param1" and "param2" for each type. */
-static const char *s_typeLabels[7] = {
+static const char *s_typeLabels[FootingMovable::FootingMovable::TYPE_COUNT] = {
     "type : normal",       "type : path",       "type : loop path",     "type : one way",
     "type : normal(sync)", "type : path(sync)", "type : normal(pause)",
 };
-static const char *s_spdLabels[7] = {"spd", "spd", "N/A", "spd", "spd", "spd", "N/A"};
-static const char *s_accLabels[7] = {"acc", "acc", "acc", "N/A", "N/A", "N/A", "acc"};
-static const char *s_pauseLabels[7] = {"N/A", "N/A", "N/A", "N/A", "N/A", "N/A", "pause(sec)"};
-static const char *s_posLabels[7] = {
+static const char *s_spdLabels[FootingMovable::FootingMovable::TYPE_COUNT] = {
+    "spd", "spd", "N/A", "spd", "spd", "spd", "N/A"};
+static const char *s_accLabels[FootingMovable::FootingMovable::TYPE_COUNT] = {
+    "acc", "acc", "acc", "N/A", "N/A", "N/A", "acc"};
+static const char *s_pauseLabels[FootingMovable::FootingMovable::TYPE_COUNT] = {
+    "N/A", "N/A", "N/A", "N/A", "N/A", "N/A", "pause(sec)"};
+static const char *s_posLabels[FootingMovable::FootingMovable::TYPE_COUNT] = {
     "N/A", "N/A", "N/A", "N/A", "Init Pos(0.0-1.0)", "Init Pos(0.0-1.0)", "N/A",
 };
-static const char *s_param0Labels[7] = {"X", "path id", "path id", "X", "X", "path id", "X"};
-static const char *s_param1Labels[7] = {"Y", "N/A", "N/A", "Y", "Y", "N/A", "Y"};
-static const char *s_param2Labels[7] = {"Z", "N/A", "N/A", "Z", "Z", "N/A", "Z"};
+static const char *s_param0Labels[FootingMovable::FootingMovable::TYPE_COUNT] = {
+    "X", "path id", "path id", "X", "X", "path id", "X"};
+static const char *s_param1Labels[FootingMovable::FootingMovable::TYPE_COUNT] = {
+    "Y", "N/A", "N/A", "Y", "Y", "N/A", "Y"};
+static const char *s_param2Labels[FootingMovable::FootingMovable::TYPE_COUNT] = {
+    "Z", "N/A", "N/A", "Z", "Z", "N/A", "Z"};
 
 /* The label callback of the descriptor's "type", "spd", "acc", "pause", "pos", "param0", "param1"
  * and "param2" entries (name inferred): the labels of the parameters after "type" follow the value
@@ -646,7 +652,9 @@ static const char *GetParamLabel(GadgetParamCursor *cursor) {
 
 static GadgetParamInfo s_paramInfo[] = {
     {PARAM_SINT32, "model", 0, 0, 65536, 0.0f, 0.0f, 0.0f, GetParamName, 0},
-    {PARAM_SINT32, "type", 0, 0, 6, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
+    {PARAM_SINT32, "type", FootingMovable::FootingMovable::TYPE_NORMAL,
+     FootingMovable::FootingMovable::TYPE_NORMAL, FootingMovable::FootingMovable::TYPE_NORMAL_PAUSE,
+     0.0f, 0.0f, 0.0f, GetParamLabel, 0},
     {PARAM_SINGLE, "spd", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetParamLabel, 0},
     {PARAM_SINGLE, "acc", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetParamLabel, 0},
     {PARAM_SINGLE, "pause", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetParamLabel, 0},
