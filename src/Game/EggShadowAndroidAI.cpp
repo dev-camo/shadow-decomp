@@ -378,7 +378,7 @@ void EnemyAIState_EggShadowAndroidAI_Falling::Update() {
         m_ai->m_enemy->m_status->fn_8017B708()) {
         m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8019B4C8(), true);
     }
-    float ground = m_ai->m_enemy->m_movement->fn_8019B458();
+    float ground = m_ai->m_enemy->m_movement->GetGroundHeight();
     if (m_ai->m_enemy->GetPosition().y - ground < 10.0f) {
         m_ai->m_android->m_damageFlags.Reset(EggShadowAndroid::DAMAGE_NO_HOMING);
         m_ai->m_android->StopFlightEffect();

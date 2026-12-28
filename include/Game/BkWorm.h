@@ -136,7 +136,7 @@ class BkWorm : public EnemyTemplate<BkWormBase, BkWormAI> {
     virtual ~BkWorm();
     virtual void fn_8019B35C(SetAdapter *owner);
     virtual void fn_8019B360(SetAdapter *owner);
-    virtual bool fn_80187CBC();
+    virtual bool IsOnDeadlyGround();
     /* Allocates the enemy under the Enemy root (name inferred). */
     static void Create(SetAdapter *owner);
     static const char *s_name;

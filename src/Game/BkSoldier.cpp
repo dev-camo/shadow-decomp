@@ -748,7 +748,7 @@ void BkSoldierBase::fn_801A84D4() {
     }
 }
 
-void BkSoldierBase::fn_8019B43C(float dt) {
+void BkSoldierBase::UpdateMovement(float dt) {
     if (m_setData.rideAirSaucer != 0) {
         if (boost::shared_ptr<Vehicle::TVehicleBase> vehicle = field_0x368.lock()) {
             Vector3 toTarget = GetDestination() - GetPosition();
@@ -758,7 +758,7 @@ void BkSoldierBase::fn_8019B43C(float dt) {
             return;
         }
     }
-    EnemyMoveCommon::fn_8019B43C(dt);
+    EnemyMoveCommon::UpdateMovement(dt);
 }
 
 /* Label callback for WeaponType through Pos2_MoveSpeedRatio (name inferred). AppearType sets

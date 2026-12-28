@@ -86,7 +86,7 @@ static Vector3 s_holeDirection(0.0f, ToRadians(90.0f), 0.0f);
 BkWormBase::BkWormBase() : EnemyWalkerCommon(ENEMY_BK_WORM) {
     SetEnemy(this);
     fn_8017B788(0);
-    field_0x5C = false;
+    m_wallCheckEnabled = false;
     field_0x2B0 = RandomRange(8.0f, 12.0f);
 }
 
@@ -295,12 +295,13 @@ void BkWormBase::fn_80192268() {
     }
 }
 
-bool BkWorm::fn_80187CBC() {
+/* This placement flag lets the worm ignore the usual check for a lethal surface. */
+bool BkWorm::IsOnDeadlyGround() {
     if (TEnemySetTask::field_0x2C != 0 &&
         TEnemySetTask::field_0x2C->TestFlags(SetAdapter::FLAG_TYPE_SPECIFIC)) {
         return false;
     }
-    return field_0x5F;
+    return m_onDeadlyGround;
 }
 
 static const char *s_weaponTypeLabels[3] = {

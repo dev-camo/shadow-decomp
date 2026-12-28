@@ -40,19 +40,17 @@ class EnemyWalkerCommon : public TEnemyCommonBase,
         }
     }
 
-    /* fn_8017CA2C and fn_8017CBAC pass the object at field_0x268, when there is one, the enemy's
-     * position, the vector that slot 0x30 of the enemy's movement component returns, 0 and the word
-     * that its slot 0x2C returns. */
+    /* Both effects use the enemy's position and the normal and kind of the ground below it. */
     void fn_8017CA2C() {
         if (field_0x268) {
-            field_0x268->PlayOneShot(&GetPosition(), m_enemy->m_movement->fn_8017CAC8(), 0,
-                                     m_enemy->m_movement->fn_8017CAC0());
+            field_0x268->PlayOneShot(&GetPosition(), m_enemy->m_movement->GetGroundNormal(), 0,
+                                     m_enemy->m_movement->GetGroundKind());
         }
     }
     void fn_8017CBAC() {
         if (field_0x268) {
-            field_0x268->PlayContinuous(&GetPosition(), m_enemy->m_movement->fn_8017CAC8(), 0,
-                                        m_enemy->m_movement->fn_8017CAC0());
+            field_0x268->PlayContinuous(&GetPosition(), m_enemy->m_movement->GetGroundNormal(), 0,
+                                        m_enemy->m_movement->GetGroundKind());
         }
     }
     /* The result of the object's IsActive, or false when field_0x268 is empty. const inferred:

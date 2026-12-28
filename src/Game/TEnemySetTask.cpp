@@ -78,7 +78,7 @@ void TEnemySetBase::fn_8019B364(float dt) {
         m_enemy->m_display->fn_8019B3A0();
         m_enemy->m_status->fn_801A9138();
         m_enemy->m_control->SetupCtrl();
-        m_enemy->m_movement->fn_8019B438();
+        m_enemy->m_movement->SetupMovement();
         field_0x8 = 3;
     }
     case 3:
@@ -95,7 +95,7 @@ void TEnemySetBase::fn_8019B364(float dt) {
         m_enemy->m_control->UpdateCtrl(dt);
         m_enemy->m_status->fn_801A83D8(dt);
         m_enemy->m_display->fn_8019B3A4(dt);
-        m_enemy->m_movement->fn_8019B43C(dt);
+        m_enemy->m_movement->UpdateMovement(dt);
         m_enemy->m_display->fn_8019B3A8(dt);
         m_enemy->m_status->EndStatusUpdate(dt);
         break;

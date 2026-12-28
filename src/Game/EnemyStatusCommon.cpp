@@ -43,9 +43,9 @@ void EnemyCharaColliModule::fn_801AA344() {
 
 void EnemyCharaColliModule::fn_801A9C70() {
     boost::shared_ptr<CharaColliBase> collision;
-    bool flag = m_enemy->m_movement->fn_8019B450();
-    int group = CULLING_GROUP_ENEMY;
-    if (flag) {
+    bool isFlyer = m_enemy->m_movement->IsFlyer();
+    CullingGroup group = CULLING_GROUP_ENEMY;
+    if (isFlyer) {
         group = CULLING_GROUP_BOSS;
     }
 
@@ -285,13 +285,13 @@ void EnemyStatusCommon::BeginStatusUpdate(float dt) {
 
     if (m_knockbackPending) {
         fn_801A84D4();
-        m_enemy->m_movement->fn_8019B460();
+        m_enemy->m_movement->StartKnockback();
         m_knockedBackFlag.Set(true);
     } else {
         m_knockedBackFlag.Set(false);
     }
 
-    if (m_enemy->m_movement->fn_80187CBC() && m_enemy->m_status->fn_8017B720()) {
+    if (m_enemy->m_movement->IsOnDeadlyGround() && m_enemy->m_status->fn_8017B720()) {
         m_hp = 0.0f;
     }
     if (m_hp > 0.0f) {
