@@ -90,33 +90,32 @@ restart:
         } else {
             status = seq->runningStatus;
         }
-        if (status == 0xFF) {
-            seq->runningStatus = 0xFF;
+        if (status == GCAX_MIDI_META_EVENT) {
+            seq->runningStatus = GCAX_MIDI_META_EVENT;
             switch (*cursor) {
-            case 0x51:
-                /* set tempo: microseconds per quarter note */
+            case GCAX_MIDI_META_SET_TEMPO:
+                /* microseconds per quarter note */
                 seq->tempo = 60000000.0f / ((cursor[2] << 16) + (cursor[3] << 8) + cursor[4]);
                 cursor += 5;
                 break;
-            case 0x2F:
-                /* end of track */
+            case GCAX_MIDI_META_END_OF_TRACK:
                 cursor = NULL;
                 goto done;
             }
         } else {
             switch (status & 0xF0) {
-            case 0x80:
-            case 0x90:
-            case 0xE0:
+            case GCAX_MIDI_NOTE_OFF:
+            case GCAX_MIDI_NOTE_ON:
+            case GCAX_MIDI_PITCH_BEND:
                 gcaxSndQueueMidiEvent(player, (status << 24) + (cursor[0] << 16) +
                                                   (cursor[1] << 8) + (u8)seq->priority);
                 seq->runningStatus = status;
                 cursor += 2;
                 break;
-            case 0xB0:
-                if (cursor[0] == 0x1F) {
-                    /* controller 0x1F marks a loop: the first one sets the loop point and count (0
-                     * loops forever), later ones jump back while the count lasts */
+            case GCAX_MIDI_CONTROL_CHANGE:
+                if (cursor[0] == GCAX_MIDI_CC_LOOP) {
+                    /* GCAX_MIDI_CC_LOOP marks a loop: the first one sets the loop point and count
+                     * (0 loops forever), later ones jump back while the count lasts */
                     if (seq->loopStart == NULL) {
                         seq->loopStart = cursor + 2;
                         seq->loopCount = cursor[1];
@@ -149,9 +148,9 @@ restart:
                 seq->runningStatus = status;
                 cursor += 2;
                 break;
-            case 0xA0:
-            case 0xC0:
-            case 0xD0:
+            case GCAX_MIDI_POLY_AFTERTOUCH:
+            case GCAX_MIDI_PROGRAM_CHANGE:
+            case GCAX_MIDI_CHANNEL_AFTERTOUCH:
                 gcaxSndQueueMidiEvent(player, (status << 24) + (cursor[0] << 16));
                 seq->runningStatus = status;
                 cursor += 1;

@@ -184,7 +184,7 @@ void AXFreeVoice(AXVPB *p) {
 
     old = OSDisableInterrupts();
     __AXRemoveFromStack(p);
-    if (p->pb.state == 1) {
+    if (p->pb.state == AX_PB_STATE_RUN) {
         p->depop = 1;
     }
     __AXSetPBDefault(p);
@@ -208,7 +208,7 @@ AXVPB *AXAcquireVoice(u32 priority, void (*callback)(void *), u32 userContext) {
         for (i = 1; i < priority; i++) {
             p = __AXPopStackFromBottom(i);
             if (p) {
-                if (p->pb.state == 1) {
+                if (p->pb.state == AX_PB_STATE_RUN) {
                     p->depop = 1;
                 }
                 if (p->callback != 0) {

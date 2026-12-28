@@ -113,7 +113,7 @@ void __AXProcessAux(void) {
     __AXAuxBDspRead = &__AXBufferAuxB[__AXAuxDspReadPosition][0];
 
     if (__AXCallbackAuxA) {
-        if (__AXClMode == 2) {
+        if (__AXClMode == AX_MODE_DPL2) {
             AX_AUX_DATA_DPL2 auxData;
             auxData.l = &__AXBufferAuxA[__AXAuxCpuReadWritePosition][0];
             auxData.r = &__AXBufferAuxA[__AXAuxCpuReadWritePosition][160];
@@ -135,7 +135,7 @@ void __AXProcessAux(void) {
         }
     }
 
-    if (__AXCallbackAuxB && __AXClMode != 2) {
+    if (__AXCallbackAuxB && __AXClMode != AX_MODE_DPL2) {
         AX_AUX_DATA auxData;
         auxData.l = &__AXBufferAuxB[__AXAuxCpuReadWritePosition][0];
         auxData.r = &__AXBufferAuxB[__AXAuxCpuReadWritePosition][160];

@@ -13,24 +13,6 @@
 #include "Game/GameState.h"
 #include "Game/gcaxSnd.h"
 
-/* The MIDI status bytes of the messages sent to players 0 to 2; the channel is added to them. */
-enum {
-    MIDI_NOTE_OFF = 0x80,
-    MIDI_NOTE_ON = 0x90,
-    MIDI_CONTROL_CHANGE = 0xB0,
-    MIDI_PROGRAM_CHANGE = 0xC0,
-    MIDI_PITCH_BEND = 0xE0
-};
-
-/* The MIDI controllers used, with the library's handling of each (gcaxSndControlChange). */
-enum {
-    MIDI_CONTROL_VOLUME = 0x07,
-    MIDI_CONTROL_PAN = 0x0A,
-    MIDI_CONTROL_BANK = 0x20,
-    MIDI_CONTROL_0x3E = 0x3E, /* sets the channel's surroundPan and surroundRear from one value */
-    MIDI_CONTROL_0x3F = 0x3F  /* sets the channel's surroundRear */
-};
-
 /* The key of every note that players 0 to 2 start and stop. */
 #define AUDIO_GCN_KEY 0x30
 
@@ -248,7 +230,7 @@ void AudioGCN::PlayVoice(s8 bank, s8 song, u8 priority, s8 player, s8 channel, f
         gcaxSndStartSequence(m_players[player], bank, song, notePriority);
     } else {
         GcaxMidiMessage msg;
-        gcaxSndBuildMidiMessage(m_players[player], &msg, channel | MIDI_NOTE_ON, AUDIO_GCN_KEY,
+        gcaxSndBuildMidiMessage(m_players[player], &msg, channel | GCAX_MIDI_NOTE_ON, AUDIO_GCN_KEY,
                                 127);
         gcaxSndSendMidiMessage(m_players[player], &msg, notePriority);
     }
@@ -264,7 +246,8 @@ void AudioGCN::StopVoice(s8 player, s8 channel) {
         gcaxSndStopSequence(m_players[player]);
     } else {
         GcaxMidiMessage msg;
-        gcaxSndBuildMidiMessage(m_players[player], &msg, channel | MIDI_NOTE_OFF, AUDIO_GCN_KEY, 0);
+        gcaxSndBuildMidiMessage(m_players[player], &msg, channel | GCAX_MIDI_NOTE_OFF,
+                                AUDIO_GCN_KEY, 0);
         gcaxSndSendMidiMessage(m_players[player], &msg, 0);
     }
 }
@@ -297,8 +280,8 @@ void AudioGCN::SetVoiceVolume(s8 volume, s8 player, s8 channel) {
         }
 
         GcaxMidiMessage msg;
-        gcaxSndBuildMidiMessage(m_players[player], &msg, channel | MIDI_CONTROL_CHANGE,
-                                MIDI_CONTROL_VOLUME, (s8)value);
+        gcaxSndBuildMidiMessage(m_players[player], &msg, channel | GCAX_MIDI_CONTROL_CHANGE,
+                                GCAX_MIDI_CC_VOLUME, (s8)value);
         gcaxSndSendMidiMessage(m_players[player], &msg, 0);
     }
 }
@@ -318,14 +301,14 @@ void AudioGCN::SetVoicePan(s8 pan, s8 player, s8 channel) {
         }
 
         GcaxMidiMessage msg;
-        gcaxSndBuildMidiMessage(m_players[player], &msg, channel | MIDI_CONTROL_CHANGE,
-                                MIDI_CONTROL_PAN, (s8)value);
+        gcaxSndBuildMidiMessage(m_players[player], &msg, channel | GCAX_MIDI_CONTROL_CHANGE,
+                                GCAX_MIDI_CC_PAN, (s8)value);
         gcaxSndSendMidiMessage(m_players[player], &msg, 0);
     }
 }
 
-/* On players 0 to 2, sets the channel's controller 0x3F to 0.5 * value + 64, converted and
- * limited as in SetVoicePan. Nothing on players 3 to 7. */
+/* On players 0 to 2, sets the channel's GCAX_MIDI_CC_SURROUND_REAR (0x3F) controller to
+ * 0.5 * value + 64, converted and limited as in SetVoicePan. Nothing on players 3 to 7. */
 void AudioGCN::fn_801F2300(s8 value, s8 player, s8 channel) {
     if (player < AUDIO_GCN_FIRST_SEQUENCE_PLAYER) {
         s16 scaled = (s8)(0.5f * value + 64.0f);
@@ -336,27 +319,28 @@ void AudioGCN::fn_801F2300(s8 value, s8 player, s8 channel) {
         }
 
         GcaxMidiMessage msg;
-        gcaxSndBuildMidiMessage(m_players[player], &msg, channel | MIDI_CONTROL_CHANGE,
-                                MIDI_CONTROL_0x3F, (s8)scaled);
+        gcaxSndBuildMidiMessage(m_players[player], &msg, channel | GCAX_MIDI_CONTROL_CHANGE,
+                                GCAX_MIDI_CC_SURROUND_REAR, (s8)scaled);
         gcaxSndSendMidiMessage(m_players[player], &msg, 0);
     }
 }
 
-/* On players 0 to 2, sets the channel's controller 0x3E to value. Nothing on players 3 to 7. The
- * value is held in a 16-bit variable, like the controller values of the three functions above. */
+/* On players 0 to 2, sets the channel's GCAX_MIDI_CC_SURROUND_PAN (0x3E) controller to value.
+ * Nothing on players 3 to 7. The value is held in a 16-bit variable, like the controller values of
+ * the three functions above. */
 void AudioGCN::SetVoiceRear(s8 rear, s8 player, s8 channel) {
     if (player < AUDIO_GCN_FIRST_SEQUENCE_PLAYER) {
         s16 data = rear;
 
         GcaxMidiMessage msg;
-        gcaxSndBuildMidiMessage(m_players[player], &msg, channel | MIDI_CONTROL_CHANGE,
-                                MIDI_CONTROL_0x3E, data);
+        gcaxSndBuildMidiMessage(m_players[player], &msg, channel | GCAX_MIDI_CONTROL_CHANGE,
+                                GCAX_MIDI_CC_SURROUND_PAN, data);
         gcaxSndSendMidiMessage(m_players[player], &msg, 0);
     }
 }
 
-/* Centres a sound: pan 0 and, when g_gameState.soundMode.mode is 2, first controller 0x3E's
- * value 0 (SetVoiceRear). */
+/* Centres a sound: pan 0 and, when g_gameState.soundMode.mode is 2, first
+ * GCAX_MIDI_CC_SURROUND_PAN (0x3E) with value 0 (SetVoiceRear). */
 void AudioGCN::ResetVoicePan(s8 player, s8 channel) {
     if (g_gameState.soundMode.mode == 2) {
         SetVoiceRear(0, player, channel);
@@ -387,8 +371,8 @@ void AudioGCN::SetVoicePitch(s16 pitch, s8 player, s8 channel) {
     } else {
         s16 bend = pitch + 0x4000;
         GcaxMidiMessage msg;
-        gcaxSndBuildMidiMessage(m_players[player], &msg, channel | MIDI_PITCH_BEND, bend & 0x7F,
-                                bend >> 8);
+        gcaxSndBuildMidiMessage(m_players[player], &msg, channel | GCAX_MIDI_PITCH_BEND,
+                                bend & 0x7F, bend >> 8);
         gcaxSndSendMidiMessage(m_players[player], &msg, 0);
     }
 }
@@ -418,16 +402,17 @@ void AudioGCN::ResumeVoice(s8 volume, s8 player, s8 channel) {
 void AudioGCN::fn_801F20A0() {}
 
 /* Resets all channels of all players in the library, then, for every channel of every player,
- * centres it (ResetVoicePan) and queues the same message 0x79, 0 on the player; the status byte
- * 0x79 carries no channel. */
+ * centres it (ResetVoicePan) and queues a message on the player that the library ignores. */
 void AudioGCN::Reset() {
     gcaxSndResetAllChannels();
     for (s8 player = 0; player < AUDIO_GCN_PLAYERS; player++) {
         for (s8 channel = 0; channel < AUDIO_GCN_CHANNELS; channel++) {
             ResetVoicePan(player, channel);
 
+            //! @bug This controller number is passed as the status byte. gcaxSndProcessMidiEvents
+            //! has no case for status 0x70 (0x79 without the channel bits), so nothing happens.
             GcaxMidiMessage msg;
-            gcaxSndBuildMidiMessage(m_players[player], &msg, 0x79, 0);
+            gcaxSndBuildMidiMessage(m_players[player], &msg, GCAX_MIDI_CC_RESET_ALL_CONTROLLERS, 0);
             gcaxSndSendMidiMessage(m_players[player], &msg, 0);
         }
     }
@@ -436,11 +421,11 @@ void AudioGCN::Reset() {
 /* Selects the sound that channel of player plays: the bank controller, then a program change. */
 void AudioGCN::SetVoiceTone(s8 player, s8 channel, s8 bank, s8 program) {
     GcaxMidiMessage msg;
-    gcaxSndBuildMidiMessage(m_players[player], &msg, channel | MIDI_CONTROL_CHANGE,
-                            MIDI_CONTROL_BANK, bank);
+    gcaxSndBuildMidiMessage(m_players[player], &msg, channel | GCAX_MIDI_CONTROL_CHANGE,
+                            GCAX_MIDI_CC_BANK_LSB, bank);
     gcaxSndSendMidiMessage(m_players[player], &msg, 0);
 
-    gcaxSndBuildMidiMessage(m_players[player], &msg, channel | MIDI_PROGRAM_CHANGE, program);
+    gcaxSndBuildMidiMessage(m_players[player], &msg, channel | GCAX_MIDI_PROGRAM_CHANGE, program);
     gcaxSndSendMidiMessage(m_players[player], &msg, 0);
 }
 
@@ -459,17 +444,17 @@ void AudioGCN::ChangeSoundMode(int mode) {
     switch (mode) {
     case 1:
         MIXSetSoundMode(MIX_SOUND_MODE_MONO);
-        gcaxSndSetMixMode(0);
+        gcaxSndSetMixMode(GCAX_MIX_MODE_MONO);
         gcaxSndSetSurroundMode(0);
         break;
     case 0:
         MIXSetSoundMode(MIX_SOUND_MODE_STEREO);
-        gcaxSndSetMixMode(1);
+        gcaxSndSetMixMode(GCAX_MIX_MODE_STEREO);
         gcaxSndSetSurroundMode(0);
         break;
     case 2:
         MIXSetSoundMode(MIX_SOUND_MODE_STEREO);
-        gcaxSndSetMixMode(1);
+        gcaxSndSetMixMode(GCAX_MIX_MODE_STEREO);
         gcaxSndSetSurroundMode(1);
         break;
     }

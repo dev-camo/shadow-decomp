@@ -43,19 +43,19 @@ void __AXNextFrame(void *sbuffer, void *buffer) {
     __AXCommandListCycles += 0x2E44;
 
     switch (__AXClMode) {
-    case 0:
+    case AX_MODE_STEREO:
         __AXWriteToCommandList(7);
         __AXWriteToCommandList((u16)((u32)sbuffer >> 0x10));
         __AXWriteToCommandList((u32)sbuffer);
         __AXCommandListCycles += 0x546;
         break;
-    case 1:
+    case AX_MODE_SURROUND:
         __AXWriteToCommandList(0x11);
         __AXWriteToCommandList((u16)((u32)sbuffer >> 0x10));
         __AXWriteToCommandList((u32)sbuffer);
         __AXCommandListCycles += 0x5E6;
         break;
-    case 2:
+    case AX_MODE_DPL2:
         break;
     default:
         ASSERTMSGLINE(193, 0, "Unknown AX mode!");
@@ -67,7 +67,7 @@ void __AXNextFrame(void *sbuffer, void *buffer) {
     __AXWriteToCommandList((u16)data);
     __AXWriteToCommandList(3);
 
-    if (__AXClMode == 2) {
+    if (__AXClMode == AX_MODE_DPL2) {
         __AXGetAuxAInput(&data);
         if (data != 0) {
             __AXWriteToCommandList(0x13);
@@ -149,7 +149,7 @@ void __AXClInit(void) {
 #endif
     ASSERTLINE(338, ((u32)&__AXCommandList[0][0] & 0x1F) == 0);
     ASSERTLINE(339, ((u32)&__AXCommandList[1][0] & 0x1F) == 0);
-    __AXClMode = 0;
+    __AXClMode = AX_MODE_STEREO;
     __AXCommandListPosition = 0;
     __AXClWrite = &__AXCommandList[0][0];
     __AXCompressor = 1;

@@ -82,7 +82,7 @@ typedef struct GcaxSample {
     /* 0x44 */ u16 loopPredScale;
     /* 0x46 */ u16 loopYn1;
     /* 0x48 */ u16 loopYn2;
-    /* 0x4A */ u8 format; /* 0: ADPCM, 10: PCM16, 25: PCM8 */
+    /* 0x4A */ u8 format; /* AX_PB_FORMAT_ADPCM, AX_PB_FORMAT_PCM16, or AX_PB_FORMAT_PCM8 */
     /* 0x4C */ u32 offset;
 } GcaxSample;
 CHECK_SIZEOF(GcaxSample, 0x50);
@@ -109,7 +109,7 @@ typedef struct GcaxRegion {
     /* 0x0B */ u8 pan;
     /* 0x0C */ u8 rootKey;
     /* 0x0D */ u8 fineTune;
-    /* 0x0E */ u8 auxBus; /* 0 enables the aux A send */
+    /* 0x0E */ u8 auxBus; /* GCAX_AUX_BUS_A enables the aux A send */
     /* 0x0F */ u8 auxLevel;
     /* 0x10 */ u8 attack;
     /* 0x11 */ u8 decay;
@@ -405,6 +405,50 @@ CHECK_SIZEOF(GcaxFileHeader, 0x10);
 #define GCAX_KIND_MLT 0x4D4C5420  /* 'MLT ' */
 #define GCAX_KIND_MLTM 0x4D4C544D /* 'MLTM' */
 #define GCAX_KIND_MSBM 0x4D53424D /* 'MSBM' */
+
+/* MIDI channel status bytes and SMF meta-event constants used by gcaxSnd and AudioGCN. */
+#define GCAX_MIDI_NOTE_OFF 0x80
+#define GCAX_MIDI_NOTE_ON 0x90
+#define GCAX_MIDI_POLY_AFTERTOUCH 0xA0
+#define GCAX_MIDI_CONTROL_CHANGE 0xB0
+#define GCAX_MIDI_PROGRAM_CHANGE 0xC0
+#define GCAX_MIDI_CHANNEL_AFTERTOUCH 0xD0
+#define GCAX_MIDI_PITCH_BEND 0xE0
+#define GCAX_MIDI_META_EVENT 0xFF
+
+#define GCAX_MIDI_META_END_OF_TRACK 0x2F
+#define GCAX_MIDI_META_SET_TEMPO 0x51
+
+/* MIDI controller numbers handled by gcaxSndControlChange and gcaxSndSeqUpdate (0x1F, 0x3E, and
+ * 0x3F are library-specific; names inferred from their handlers). */
+#define GCAX_MIDI_CC_BANK_MSB 0x00
+#define GCAX_MIDI_CC_VOLUME 0x07
+#define GCAX_MIDI_CC_PAN 0x0A
+#define GCAX_MIDI_CC_EXPRESSION 0x0B
+#define GCAX_MIDI_CC_LOOP 0x1F /* a loop marker in a sequence */
+#define GCAX_MIDI_CC_BANK_LSB 0x20
+#define GCAX_MIDI_CC_SURROUND_PAN 0x3E  /* sets surroundPan and surroundRear from one value */
+#define GCAX_MIDI_CC_SURROUND_REAR 0x3F /* sets only surroundRear */
+#define GCAX_MIDI_CC_SUSTAIN 0x40
+#define GCAX_MIDI_CC_RESET_ALL_CONTROLLERS 0x79
+
+/* Aux buses and aux effects selected by gcaxSndSetAuxEffect (names inferred). */
+#define GCAX_AUX_BUS_A 0
+#define GCAX_AUX_BUS_B 1
+
+#define GCAX_AUX_EFFECT_NONE 0
+#define GCAX_AUX_EFFECT_REVERB_STD 1
+#define GCAX_AUX_EFFECT_REVERB_HI 2
+#define GCAX_AUX_EFFECT_CHORUS 3
+#define GCAX_AUX_EFFECT_DELAY 4
+
+/* Output mix modes accepted by gcaxSndSetMixMode (names inferred). */
+#define GCAX_MIX_MODE_MONO 0
+#define GCAX_MIX_MODE_STEREO 1
+
+/* Bank-list (MLT) entry kinds handled by gcaxSndLoadBankList (names inferred). */
+#define GCAX_MLT_KIND_TONE_BANK 1
+#define GCAX_MLT_KIND_SEQ_BANK 4
 
 /* Reports the source file and line, then hangs. The line is compiled into the code: the panics in
  * gcaxSndMemory.c are on lines 174 and 194, the same lines as in the RC1 prototype (disc ID

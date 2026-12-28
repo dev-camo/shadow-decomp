@@ -107,14 +107,14 @@ static f32 s_surroundPanTable[128] = {
 void gcaxSndVoiceDropCallback(void *vpb) {
     GcaxVoice *voice = (GcaxVoice *)((AXVPB *)vpb)->userContext;
 
-    AXSetVoiceState(vpb, 0);
+    AXSetVoiceState(vpb, AX_PB_STATE_STOP);
     MIXReleaseChannel(vpb);
     voice->flags |= GCAX_VOICE_DROPPED;
     g_gcaxSndWork->acquiredVoices--;
     voice->vpb = AXAcquireVoice(27, gcaxSndVoiceDropCallback, (u32)voice);
     if (voice->vpb != NULL) {
         voice->flags &= ~GCAX_VOICE_DROPPED;
-        AXSetVoiceState(voice->vpb, 0);
+        AXSetVoiceState(voice->vpb, AX_PB_STATE_STOP);
         g_gcaxSndWork->acquiredVoices++;
     } else {
         OSReport("AX SDLIB: AXAcquireVoice() failed in drop callback\n");
@@ -126,7 +126,7 @@ void gcaxSndInitVoices(void) {
     int count;
     int i;
 
-    AXSetMode(0);
+    AXSetMode(AX_MODE_STEREO);
     memset(g_gcaxSndWork->voices, 0, sizeof(g_gcaxSndWork->voices));
     for (i = 0; i < GCAX_VOICES; i++) {
         g_gcaxSndWork->voices[i].index = i;
@@ -176,7 +176,7 @@ static GcaxVoice *gcaxSndFindFreeVoice(s32 arg0) {
 static void gcaxSndFreeVoice(GcaxVoice *voice) {
     voice->field_0x104 = 0;
     if (voice->vpb != NULL) {
-        AXSetVoiceState(voice->vpb, 0);
+        AXSetVoiceState(voice->vpb, AX_PB_STATE_STOP);
         MIXReleaseChannel(voice->vpb);
     }
     voice->flags &= ~GCAX_VOICE_USED;
@@ -539,12 +539,12 @@ void gcaxSndStartRegionVoice(s32 bank, GcaxVoice *voice, GcaxLayer *layer, GcaxB
     MIXInitChannel(voice->vpb, 0, 0, -60, -60, 64, 0, 0);
 
     switch (sample->format) {
-    case 0: /* ADPCM: addresses in nibbles */
+    case AX_PB_FORMAT_ADPCM: /* addresses in nibbles */
         loop = sample->loopStart + sample->offset * 2 + g_gcaxSndWork->aramBank[bank].addr * 2;
         end = sample->end + sample->offset * 2 + g_gcaxSndWork->aramBank[bank].addr * 2;
         current = sample->current + sample->offset * 2 + g_gcaxSndWork->aramBank[bank].addr * 2;
         voice->addr.loopFlag = sample->loopFlag;
-        voice->addr.format = 0;
+        voice->addr.format = AX_PB_FORMAT_ADPCM;
         voice->addr.loopAddressHi = loop >> 16;
         voice->addr.loopAddressLo = loop;
         voice->addr.endAddressHi = end >> 16;
@@ -566,11 +566,11 @@ void gcaxSndStartRegionVoice(s32 bank, GcaxVoice *voice, GcaxLayer *layer, GcaxB
         AXSetVoiceAdpcmLoop(voice->vpb, &voice->adpcmLoop);
         gcaxSndUpdateVoiceMix(voice, player);
         if (sample->numSamples >= 3) {
-            AXSetVoiceState(voice->vpb, 1);
+            AXSetVoiceState(voice->vpb, AX_PB_STATE_RUN);
         }
         voice->flags |= GCAX_VOICE_STARTED;
         break;
-    case 10: /* PCM16: addresses in 16-bit samples */
+    case AX_PB_FORMAT_PCM16: /* addresses in 16-bit samples */
         loop = sample->loopStart * 2 + sample->offset + g_gcaxSndWork->aramBank[bank].addr;
         end = sample->end * 2 + sample->offset + g_gcaxSndWork->aramBank[bank].addr;
         current = sample->current * 2 + sample->offset + g_gcaxSndWork->aramBank[bank].addr;
@@ -581,7 +581,7 @@ void gcaxSndStartRegionVoice(s32 bank, GcaxVoice *voice, GcaxLayer *layer, GcaxB
         end >>= 1;
         current >>= 1;
         voice->addr.loopFlag = sample->loopFlag;
-        voice->addr.format = 10;
+        voice->addr.format = AX_PB_FORMAT_PCM16;
         voice->addr.loopAddressHi = loop >> 16;
         voice->addr.loopAddressLo = loop;
         voice->addr.endAddressHi = end >> 16;
@@ -592,10 +592,10 @@ void gcaxSndStartRegionVoice(s32 bank, GcaxVoice *voice, GcaxLayer *layer, GcaxB
         AXSetVoiceSrcType(voice->vpb, AX_SRC_TYPE_LINEAR);
         AXSetVoiceSrc(voice->vpb, &voice->src);
         gcaxSndUpdateVoiceMix(voice, player);
-        AXSetVoiceState(voice->vpb, 1);
+        AXSetVoiceState(voice->vpb, AX_PB_STATE_RUN);
         voice->flags |= GCAX_VOICE_STARTED;
         break;
-    case 25: /* PCM8: addresses in bytes */
+    case AX_PB_FORMAT_PCM8: /* addresses in bytes */
         loop = sample->loopStart + sample->offset + g_gcaxSndWork->aramBank[bank].addr;
         end = sample->end + sample->offset + g_gcaxSndWork->aramBank[bank].addr;
         current = sample->current + sample->offset + g_gcaxSndWork->aramBank[bank].addr;
@@ -603,7 +603,7 @@ void gcaxSndStartRegionVoice(s32 bank, GcaxVoice *voice, GcaxLayer *layer, GcaxB
             loop = g_gcaxSndWork->silenceAddr;
         }
         voice->addr.loopFlag = sample->loopFlag;
-        voice->addr.format = 25;
+        voice->addr.format = AX_PB_FORMAT_PCM8;
         voice->addr.loopAddressHi = loop >> 16;
         voice->addr.loopAddressLo = loop;
         voice->addr.endAddressHi = end >> 16;
@@ -614,7 +614,7 @@ void gcaxSndStartRegionVoice(s32 bank, GcaxVoice *voice, GcaxLayer *layer, GcaxB
         AXSetVoiceSrcType(voice->vpb, AX_SRC_TYPE_LINEAR);
         AXSetVoiceSrc(voice->vpb, &voice->src);
         gcaxSndUpdateVoiceMix(voice, player);
-        AXSetVoiceState(voice->vpb, 1);
+        AXSetVoiceState(voice->vpb, AX_PB_STATE_RUN);
         voice->flags |= GCAX_VOICE_STARTED;
         break;
     }
@@ -872,7 +872,7 @@ void gcaxSndUpdateVoiceMix(GcaxVoice *voice, void *handle) {
 
         /* aux A send */
         sendScale = -2.0f;
-        if (voice->auxBus == 0) {
+        if (voice->auxBus == GCAX_AUX_BUS_A) {
             sendScale = 1.0f;
         }
         send = 0.0f;
@@ -1026,7 +1026,7 @@ void gcaxSndStopVoice(GcaxVoice *voice) {
     if (voice != NULL && voice->vpb != NULL && (voice->flags & GCAX_VOICE_USED) &&
         !(voice->flags & GCAX_VOICE_DROPPED)) {
         voice->flags |= GCAX_VOICE_STOPPED;
-        AXSetVoiceState(voice->vpb, 0);
+        AXSetVoiceState(voice->vpb, AX_PB_STATE_STOP);
         MIXReleaseChannel(voice->vpb);
     }
 }
