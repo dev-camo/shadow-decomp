@@ -16,6 +16,7 @@
 #include "Game/UnkObject_80014534.h"
 #include "Game/UnkRasterCache_802E0514.h"
 #include "Game/TTextureChange.h"
+#include "Game/TTextureChangeManager.h"
 #include "Game/FileName.h"
 #include "Game/TOneFile.h"
 #include "Game/fn_8004E85C.h"

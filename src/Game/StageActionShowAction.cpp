@@ -4,6 +4,7 @@
 #include "Game/CSD/csdmProject.h"
 #include "Game/CSD/csdmScene.h"
 #include "Game/TGameInfomation.h"
+#include "Game/EventControl.h"
 #include "Game/TPjsEventActionManager.h"
 #include "Game/UnkCharacterId.h"
 #include "Game/GameState.h"

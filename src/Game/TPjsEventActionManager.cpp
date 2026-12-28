@@ -12,6 +12,8 @@
 #include "Game/FrameRotationAxes.h"
 #include "Game/TNumEdit.h"
 #include "Game/TPjsEventActionManager.h"
+#include "Game/EventControl.h"
+#include "Game/TPjsEventActionScene.h"
 /* Matching workaround: nothing in this file uses the next header. The first copy of its class's
  * instance pointer (UnkObject_801DDE9C, USA (GUPE8P) 0x805EF2C0) stands behind the .sbss of
  * Game/TPjsEventActionData.cpp and in front of the pointer that Game/fn_80174234.cpp has

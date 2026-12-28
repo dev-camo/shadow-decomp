@@ -40,7 +40,7 @@
 #include "Game/IAudio.h"
 #include "Game/EffectLauncher.h"
 #include "Game/TGameInfomation.h"
-#include "Game/TPjsEventActionManager.h"
+#include "Game/EventControl.h"
 #include "Game/CharCommandManager.h"
 #include "Game/CharInfoTable.h"
 #include "Game/StageInfoTable.h"

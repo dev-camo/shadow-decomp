@@ -2,13 +2,22 @@
  * 0x8016F67C..0x80170C58; original file name unknown). Definitions are in reverse address order
  * (deferred inlining emits functions last-defined first). Function names are placeholders
  * unless stated. */
+#include "Game/TPjsEventActionModelMotion.h"
+#include "Game/PjsEventPlayerList.h"
 #include "Game/TPjsEventActionScene.h"
+/* Matching workaround: nothing in this file uses the next header. The first copy of its class's
+ * instance pointer (UnkObject_801723E0, USA (GUPE8P) 0x805EF294) stands directly behind this file's
+ * own pointers, and the .sbss of Game/TPjsEventActionScene.cpp follows at the next multiple of 8
+ * (0x805EF298), so this file includes the class (see Game/Singleton.h). Revisit if something shows
+ * what it uses the class for. */
+#include "Game/EventControl.h"
 #include "Game/FrameEffectPool.h"
 #include "Game/SetClumpWorld.h"
 #include "Game/MotionSystem.h"
 #include "Game/UnkPackList_801702E4.h"
 #include "Game/UnkObject_80051734.h"
 #include "Game/TTextureChange.h"
+#include "Game/TTextureChangeManager.h"
 #include "Game/TOneFile.h"
 #include "Game/TGameDefaultParam.h"
 #include "Game/LandManager.h"

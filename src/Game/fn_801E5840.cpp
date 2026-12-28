@@ -39,7 +39,7 @@
 #include "Game/FogData.h"
 #include "Game/TGameDefaultParam.h"
 #include "Game/TPjsCsd.h"
-#include "Game/TPjsEventActionManager.h"
+#include "Game/EventControl.h"
 #include "Game/TargetManageTask.h"
 #include "Game/Target.h"
 #include "Game/Task.h"

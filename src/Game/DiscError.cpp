@@ -12,7 +12,7 @@
 #include "Game/AdvRealStaffRoll.h"
 #include "Game/TMovieManager.h"
 #include "Game/TPauseManager.h"
-#include "Game/TPjsEventActionManager.h"
+#include "Game/EventControl.h"
 #include "Game/Task.h"
 #include "Game/Thread.h"
 #include "Game/GameState.h"

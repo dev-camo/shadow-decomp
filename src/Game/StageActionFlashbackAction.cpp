@@ -4,7 +4,7 @@
 #include "Game/StageAction.h"
 #include "Game/StageManager.h"
 #include "Game/TPauseManager.h"
-#include "Game/TPjsEventActionManager.h"
+#include "Game/EventControl.h"
 #include "Game/GameState.h"
 #include "Game/StageSequenceManager.h"
 #include "Game/PlayerManager.h"

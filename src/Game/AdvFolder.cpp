@@ -5,7 +5,6 @@
 #include "Game/Advertise.h"
 #include "Game/Singleton.h"
 #include "Game/StageSequenceManager.h"
-#include "Game/TPjsEventActionManager.h"
 #include "Game/Fade.h"
 #include "Game/CsdProjectCache.h"
 #include "Game/AdvModeManager.h"

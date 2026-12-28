@@ -2,6 +2,8 @@
  * (GUPE8P) 0x80171B38..0x80171FE0; original file name unknown). Definitions are in reverse
  * address order (deferred inlining emits functions last-defined first). Function names are
  * placeholders unless stated. */
+#include "Game/PjsEventCamera.h"
+#include "Game/PjsEventPlayerList.h"
 #include "Game/TPjsEventActionScene.h"
 #include "Game/SetClumpWorld.h"
 #include "Game/GameState.h"

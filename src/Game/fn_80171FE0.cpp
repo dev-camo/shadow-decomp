@@ -1,6 +1,8 @@
 /* The scene's second actor table class, UnkSceneTableB_80170C58 (USA (GUPE8P) 0x80171FE0 to
  * 0x80172560; original file name unknown). Definitions are in reverse address order (deferred
  * inlining emits functions last-defined first). Function names are placeholders unless stated. */
+#include "Game/PjsEventObjectList.h"
+#include "Game/EventControl.h"
 #include "Game/TPjsEventActionScene.h"
 #include "Game/SetClumpWorld.h"
 #include "Game/UnkPackList_801702E4.h"

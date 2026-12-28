@@ -9,6 +9,7 @@
 #include "Game/StageManager.h"
 #include "Game/StageSequenceManager.h"
 #include "Game/TGameInfomation.h"
+#include "Game/EventControl.h"
 #include "Game/TPjsEventActionManager.h"
 #include "Game/EffectScreenParamsRW3.h"
 #include "Game/UnkGameTime_801E45A4.h"

@@ -7,6 +7,7 @@
  * boost::bind(&TPjsEventActionFade::OnDraw, this, _1); its manager, invoker and copy functions come
  * from the boost headers. */
 #include "Game/TPjsEventActionFade.h"
+#include "Game/EventControl.h"
 #include "Game/TPjsEventActionManager.h"
 #include "Game/GameState.h"
 #include "Game/Fade.h"

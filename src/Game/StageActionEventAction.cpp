@@ -3,7 +3,7 @@
 #include "Game/BulletManagerTask.h"
 #include "Game/StageAction.h"
 #include "Game/TPauseManager.h"
-#include "Game/TPjsEventActionManager.h"
+#include "Game/EventControl.h"
 #include "Game/GameState.h"
 #include "Game/PlayerManager.h"
 #include "Game/StageStatus.h"
