@@ -11,6 +11,7 @@
 #include "Game/Bullet.h"
 #include "Game/BulletHit.h"
 #include "Game/AudioManager.h"
+#include "Game/SoundId.h"
 #include "Game/WeaponCannonBase.h"
 #include "Game/WeaponGunBase.h"
 #include "Game/WeaponEffect.h"
@@ -46,7 +47,7 @@ class AutoRifle : public Weapon::WeaponGunBase {
     virtual float Shoot(const Vector3 &shooterVelocity);
     virtual float Shoot(const Vector3 &shooterVelocity, const Vector3 &target);
 
-    /* Plays sound 0x200A and effect 0x152 at muzzle and effect 0xD0 at second. */
+    /* Plays SE_WV10_AUTORIFLE and effect 0x152 at muzzle and effect 0xD0 at second. */
     void PlayShotEffects(Matrix34 *muzzle, Matrix34 *second);
 
     /* 0x3C */ boost::weak_ptr<Player::PlayerBase> m_player;
@@ -76,7 +77,7 @@ class Bazooka : public Weapon::WeaponCannonBase {
     /* Empty: Shoot plays the effects itself. */
     virtual void PlayShotEffects();
 
-    /* Plays sound 0x2015 and effect 0xF7 at muzzle. */
+    /* Plays SE_WV21_BAZOOKA and effect 0xF7 at muzzle. */
     void PlayShotEffects(Matrix34 *muzzle);
 
     /* 0x3C */ boost::weak_ptr<Player::PlayerBase> m_player;
@@ -127,7 +128,7 @@ float AutoRifle::Shoot(const Vector3 &shooterVelocity, const Vector3 &target) {
 
 void AutoRifle::PlayShotEffects(Matrix34 *muzzle, Matrix34 *second) {
     Vector3 position = GetTranslation(muzzle);
-    AudioManager::Instance()->Play(0x200A, &position, 0, SE_OPTION_POSITION);
+    AudioManager::Instance()->Play(SE_WV10_AUTORIFLE, &position, 0, SE_OPTION_POSITION);
     Weapon::PlayEffect(muzzle, 0x152, m_owner);
     Weapon::PlayEffect(second, 0xD0, m_owner);
 }
@@ -175,7 +176,7 @@ void Bazooka::PlayShotEffects() {}
 
 void Bazooka::PlayShotEffects(Matrix34 *muzzle) {
     Vector3 position = GetTranslation(muzzle);
-    AudioManager::Instance()->Play(0x2015, &position, 0, SE_OPTION_POSITION);
+    AudioManager::Instance()->Play(SE_WV21_BAZOOKA, &position, 0, SE_OPTION_POSITION);
     Weapon::PlayEffect(muzzle, 0xF7, m_owner);
 }
 

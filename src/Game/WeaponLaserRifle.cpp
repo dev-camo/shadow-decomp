@@ -7,6 +7,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/Bullet.h"
 #include "Game/AudioManager.h"
+#include "Game/SoundId.h"
 #include "Game/WeaponModel.h"
 #include "Game/Weapon.h"
 #include "Game/WeaponItem.h"
@@ -108,7 +109,7 @@ float LaserRifle::Fire(const Weapon::Bullet::BulletParam &params) {
 void LaserRifle::PlayShotEffects() {
     Matrix34 *matrix = m_model->GetFrameMatrix(0);
     Vector3 position = GetTranslation(matrix);
-    AudioManager::Instance()->Play(0x2028, &position, 0, SE_OPTION_POSITION, 0, 0);
+    AudioManager::Instance()->Play(SE_WV40_LASERIFLE, &position, 0, SE_OPTION_POSITION, 0, 0);
     Weapon::PlayEffect(m_model->GetFrameMatrix(0), 0x1A0, m_owner);
 }
 
@@ -159,7 +160,7 @@ Weapon::Description g_laserRifleDescription = {
     MetersToUnits(0.5f),
     20,
     1,
-    0x2002,
+    SE_WV02_GETWEAPON3,
     0.5f,
     0.4f,
     0.0f,

@@ -7,6 +7,7 @@
 #include "Game/EffectLauncher.h"
 #include "Game/Bullet.h"
 #include "Game/AudioManager.h"
+#include "Game/SoundId.h"
 #include "Game/WeaponUtility.h"
 #include "Game/Geometry.h"
 #include "boost/shared_ptr.hpp"
@@ -53,12 +54,12 @@ float AirBolt::OnFire(const boost::shared_ptr<LockonTarget> &target, int shotInd
 }
 
 void AirBolt::OnLockon() {
-    AudioManager::Instance()->Play(0x2020, 0, 0);
+    AudioManager::Instance()->Play(SE_WV32_BKLOCKON, 0, 0);
 }
 
 void AirBolt::PlayShotSound(Matrix34 *matrix) {
     Vector3 pos(GetTranslation(matrix));
-    AudioManager::Instance()->Play(0x201E, &pos, 0, SE_OPTION_POSITION, 0, 0);
+    AudioManager::Instance()->Play(SE_WV30_GUNLOFIRE, &pos, 0, SE_OPTION_POSITION, 0, 0);
 }
 
 boost::shared_ptr<WeaponLockonBase> AirBolt::Create(const boost::weak_ptr<CharInfo> &owner,

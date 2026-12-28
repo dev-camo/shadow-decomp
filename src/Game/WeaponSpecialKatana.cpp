@@ -14,6 +14,7 @@
 #include "Game/Task.h"
 #include "Game/Bullet.h"
 #include "Game/AudioManager.h"
+#include "Game/SoundId.h"
 #include "Game/WeaponModel.h"
 #include "Game/Weapon.h"
 #include "Game/WeaponItem.h"
@@ -76,7 +77,7 @@ class Katana : public Weapon::WeaponStickBase {
      * RequestBullet unless an attack is running; EndAttack releases the trail. */
     virtual void StartAttack();
     virtual void EndAttack();
-    /* Plays sound 0xE024 + index (as a 16-bit id) at the weapon's position. */
+    /* Plays sound SE_SY36_KATANA1 + index (as a 16-bit id) at the weapon's position. */
     virtual void PlaySound(int index);
 
     /* The functions of the two weapon kind descriptions. */
@@ -163,7 +164,7 @@ void Katana::EndAttack() {
 }
 
 void Katana::PlaySound(int index) {
-    AudioManager::Instance()->Play(index + 0xE024, &m_position, 0, SE_OPTION_POSITION);
+    AudioManager::Instance()->Play(index + SE_SY36_KATANA1, &m_position, 0, SE_OPTION_POSITION);
 }
 
 void Katana::RequestBullet() {
@@ -251,7 +252,7 @@ Weapon::Description g_katana01Description = {
     MetersToUnits(0.5f),
     4,
     3,
-    0x2001,
+    SE_WV01_GETWEAPON2,
     0.0f,
     0.0f,
     0.0f,
@@ -266,7 +267,7 @@ Weapon::Description g_katana02Description = {
     MetersToUnits(0.5f),
     8,
     3,
-    0x2001,
+    SE_WV01_GETWEAPON2,
     0.0f,
     0.0f,
     0.0f,

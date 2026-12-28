@@ -6,6 +6,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/Bullet.h"
 #include "Game/AudioManager.h"
+#include "Game/SoundId.h"
 #include "Game/WeaponModel.h"
 #include "Game/Weapon.h"
 #include "Game/WeaponItem.h"
@@ -156,7 +157,7 @@ float OmochaoGun::Fire(const Weapon::Bullet::BulletParam &params) {
 void OmochaoGun::PlayShotSound() {
     Matrix34 *matrix = m_model->GetFrameMatrix(0);
     Vector3 position = GetTranslation(matrix);
-    AudioManager::Instance()->Play(0xE029, &position, 0, SE_OPTION_POSITION);
+    AudioManager::Instance()->Play(SE_SY41_CHAOGUN, &position, 0, SE_OPTION_POSITION);
 }
 
 } // namespace
@@ -204,7 +205,7 @@ Weapon::Description g_omochaoGun01Description = {
     MetersToUnits(0.5f),
     10,
     1,
-    0x2002,
+    SE_WV02_GETWEAPON3,
     1.0f,
     0.5f,
     0.0f,
@@ -219,7 +220,7 @@ Weapon::Description g_omochaoGun02Description = {
     MetersToUnits(0.5f),
     20,
     1,
-    0x2002,
+    SE_WV02_GETWEAPON3,
     1.0f,
     0.5f,
     0.0f,

@@ -16,6 +16,7 @@
 #include "Game/Target.h"
 #include "Game/AudioLoopHandle.h"
 #include "Game/AudioManager.h"
+#include "Game/SoundId.h"
 #include "Game/WeaponModel.h"
 #include "Game/Weapon.h"
 #include "Game/WeaponItem.h"
@@ -192,7 +193,7 @@ void VacuumPod::StartVacuum() {
     m_cooldown = 0.0f;
     m_model->SetMotion(2);
     m_soundHandle.Stop();
-    m_soundHandle = PlayLoopFollowing(0x2024, &m_muzzlePos, this);
+    m_soundHandle = PlayLoopFollowing(SE_WV36_VPABSORB, &m_muzzlePos, this);
 }
 
 void VacuumPod::StopVacuum() {
@@ -204,7 +205,7 @@ void VacuumPod::StopVacuum() {
 
 void VacuumPod::OnEndVacuumObject(int ammo) {
     WeaponVacuumBase::OnEndVacuumObject(ammo);
-    AudioManager::Instance()->Play(0x2025, &m_muzzlePos, 0, SE_OPTION_POSITION);
+    AudioManager::Instance()->Play(SE_WV37_VPSWALLOW, &m_muzzlePos, 0, SE_OPTION_POSITION);
 }
 
 void VacuumPod::Shoot(const Vector3 *velocity) {
@@ -233,7 +234,7 @@ void VacuumPod::StopEffect() {
 void VacuumPod::PlayShootEffects() {
     m_model->SetMotion(1);
     PlayEffect(m_model->GetFrameMatrix(0), 0x141, m_owner);
-    AudioManager::Instance()->Play(0x2027, &m_muzzlePos, 0, SE_OPTION_POSITION);
+    AudioManager::Instance()->Play(SE_WV39_VPSHOT, &m_muzzlePos, 0, SE_OPTION_POSITION);
 }
 
 void VacuumPod::Initialize() {
@@ -288,7 +289,7 @@ Weapon::Description g_vacuumPodDescription = {
     MetersToUnits(0.5f),
     20,
     3,
-    0x2003,
+    SE_WV03_GETWEAPON4,
     0.5f,
     1.0f,
     1.0f,

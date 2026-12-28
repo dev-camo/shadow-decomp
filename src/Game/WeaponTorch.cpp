@@ -18,6 +18,7 @@
 #include "Game/WeaponModel.h"
 #include "Game/CharaColliManager.h"
 #include "Game/Weapon.h"
+#include "Game/SoundId.h"
 #include "Game/WeaponItem.h"
 #include "Game/WeaponStickBase.h"
 #include "Game/ResourceRequest.h"
@@ -393,7 +394,7 @@ Weapon::Description g_Torch0300Description = {
     MetersToUnits(0.5f),
     4,
     3,
-    0x2001,
+    SE_WV01_GETWEAPON2,
     0.0f,
     0.0f,
     0.0f,

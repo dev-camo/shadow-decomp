@@ -5,6 +5,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/Bullet.h"
 #include "Game/AudioManager.h"
+#include "Game/SoundId.h"
 #include "Game/WeaponModel.h"
 #include "Game/Weapon.h"
 #include "Game/WeaponItem.h"
@@ -111,7 +112,7 @@ float Reflector::Fire(const Weapon::Bullet::BulletParam &params) {
 void Reflector::PlayShotEffects() {
     Matrix34 *matrix = m_model->GetFrameMatrix(0);
     Vector3 position = GetTranslation(matrix);
-    AudioManager::Instance()->Play(0x202A, &position, 0, SE_OPTION_POSITION, 0, 0);
+    AudioManager::Instance()->Play(SE_WV42_LASEREFLACTER, &position, 0, SE_OPTION_POSITION, 0, 0);
     Weapon::PlayEffect(m_model->GetFrameMatrix(0), 0x1A2, m_owner);
 }
 
@@ -154,7 +155,7 @@ Weapon::Description g_reflectorDescription = {
     MetersToUnits(0.5f),
     20,
     3,
-    0x2003,
+    SE_WV03_GETWEAPON4,
     0.5f,
     0.4f,
     0.0f,

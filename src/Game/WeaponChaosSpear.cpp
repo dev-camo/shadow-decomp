@@ -10,6 +10,7 @@
 #include "Game/MinMax.h"
 #include "Game/Bullet.h"
 #include "Game/AudioManager.h"
+#include "Game/SoundId.h"
 #include "Game/WeaponEffect.h"
 #include "Game/Geometry.h"
 
@@ -90,24 +91,25 @@ float ChaosSpear::ShootCharged(const Vector3 &shooterVelocity) {
         charge);
     m_sound.Stop();
 
-    /* A full charge passes 0x10 to AudioManager::PlaySerif, requests sound 0x8130, passes 3 to
-     * fn_8034DF48 and requests effect 0xF at the scale 1; a shorter one requests sound 0x812E,
-     * passes 0 and requests effect 0 at the scale 1 + charge. fn_8034DF48 is called only when the
-     * owner locks again; AudioManager::Play plays the sound only when it obtains a sound object,
-     * and Launcher::LaunchAtMatrix applies the matrix only when the effect locks. */
+    /* A full charge passes 0x10 to AudioManager::PlaySerif, requests SE_ZH048_CHAOSSPEAR3, passes
+     * 3 to fn_8034DF48 and requests effect 0xF at the scale 1; a shorter one requests
+     * SE_ZH046_CHAOSSPEAR1, passes 0 and requests effect 0 at the scale 1 + charge. fn_8034DF48 is
+     * called only when the owner locks again; AudioManager::Play plays the sound only when it
+     * obtains a sound object, and Launcher::LaunchAtMatrix applies the matrix only when the effect
+     * locks. */
     float scale;
     int object;
     int sound;
     int effect;
     if (charge >= 1.0f) {
         scale = 1.0f;
-        sound = 0x8130;
+        sound = SE_ZH048_CHAOSSPEAR3;
         effect = 0xF;
         object = 3;
         AudioManager::Instance()->PlaySerif(0x10, -1, -1);
     } else {
         scale = 1.0f + charge;
-        sound = 0x812E;
+        sound = SE_ZH046_CHAOSSPEAR1;
         effect = 0;
         object = 0;
     }
@@ -141,7 +143,7 @@ void ChaosSpear::StartCharge() {
     m_charge = 0.0f;
     m_chargeSound = false;
     m_charging = true;
-    m_sound = PlayLoop(0x812F, this);
+    m_sound = PlayLoop(SE_ZH047_CHAOSSPEAR2, this);
     StopEffect();
     StartEffect();
 }

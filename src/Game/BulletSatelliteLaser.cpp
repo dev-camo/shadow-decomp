@@ -8,6 +8,7 @@
 #include "Game/Target.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/AudioManager.h"
+#include "Game/SoundId.h"
 #include "Game/WeaponEffect.h"
 #include "Game/TaskManager.h"
 #include "boost/shared_ptr.hpp"
@@ -44,7 +45,7 @@ SatelliteLaser::SatelliteLaser(const Weapon::Bullet::BulletParam &params, int ki
         effect->SetBasePosition(m_position);
     }
 
-    AudioManager::Instance()->Play(0xE027, &m_position, 0, SE_OPTION_POSITION);
+    AudioManager::Instance()->Play(SE_SY39_HUGELASER1, &m_position, 0, SE_OPTION_POSITION);
 }
 
 SatelliteLaser::~SatelliteLaser() {}
@@ -86,7 +87,7 @@ void SatelliteLaser::Explode() {
     }
 
     fn_801DD040(m_owner, &m_position, type, mask, value);
-    AudioManager::Instance()->Play(0xE028, &m_position, 0, SE_OPTION_POSITION);
+    AudioManager::Instance()->Play(SE_SY40_HUGELASER2, &m_position, 0, SE_OPTION_POSITION);
     fn_8034DF48(7, -2);
 }
 

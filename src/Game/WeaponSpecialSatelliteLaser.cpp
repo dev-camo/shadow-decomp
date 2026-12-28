@@ -5,6 +5,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/Bullet.h"
 #include "Game/AudioManager.h"
+#include "Game/SoundId.h"
 #include "Game/WeaponModel.h"
 #include "Game/Weapon.h"
 #include "Game/WeaponItem.h"
@@ -96,7 +97,7 @@ float SatelliteLaser::OnFire(const boost::shared_ptr<Weapon::LockonTarget> &targ
 }
 
 void SatelliteLaser::OnLockon() {
-    AudioManager::Instance()->Play(0x2020, 0, 0);
+    AudioManager::Instance()->Play(SE_WV32_BKLOCKON, 0, 0);
 }
 
 void Initialize() {
@@ -140,7 +141,7 @@ Weapon::Description g_satelliteLaser01Description = {
     MetersToUnits(0.5f),
     6,
     1,
-    0x2002,
+    SE_WV02_GETWEAPON3,
     0.0f,
     0.0f,
     0.0f,
@@ -155,7 +156,7 @@ Weapon::Description g_satelliteLaser02Description = {
     MetersToUnits(0.5f),
     10,
     1,
-    0x2002,
+    SE_WV02_GETWEAPON3,
     0.0f,
     0.0f,
     0.0f,
