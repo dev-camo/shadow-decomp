@@ -349,10 +349,10 @@ void GunSoldierBase::fn_801A9138() {
     if (field_0x274 == 5) {
         m_hp = 0.0f;
         m_deadFlag.Reset(true);
-        /* USA (GUPE8P) refreshes the targets here, without a null test; Japan (GUPJ8P) and PAL
-         * (GUPP8P) do it in fn_801A8CE8 instead. */
+        /* In USA (GUPE8P) the base call above creates the targets. Japan (GUPJ8P)
+         * and PAL (GUPP8P) defer both creation and disabling to fn_801A8CE8. */
 #if defined(VERSION_GUPE8P)
-        m_targets->fn_80319964();
+        m_targets->Disable();
 #endif
         fn_8019B41C(false);
     }
@@ -400,16 +400,14 @@ void GunSoldierBase::fn_801A84D8() {
     fn_8019B41C(true);
 }
 
-/* Ends the status update; when the AI state is 5 also stops the effect flagged in field_0x8
- * (0x200201) and passes false and true to its fn_801A9844 (behaviour from the bodies). */
+/* A soldier in state 5 starts with zero HP. Give it collision flags 0x200201
+ * and allow it to take damage without attacking. */
 void GunSoldierBase::fn_801A8CE8() {
     EnemyStatusCommon::fn_801A8CE8();
     if (field_0x274 == 5) {
-        /* Japan (GUPJ8P) and PAL (GUPP8P) refresh the targets here, when there are any; USA
-         * (GUPE8P) does it in fn_801A9138 instead. */
 #if !defined(VERSION_GUPE8P)
         if (m_targets) {
-            m_targets->fn_80319964();
+            m_targets->Disable();
         }
 #endif
         EnemyStatusCommon::field_0x8.fn_801A9578(0x200201);

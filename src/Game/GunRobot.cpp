@@ -291,8 +291,8 @@ void GunRobot::fn_8019B408(EnemyMotionEventArg &event) {
     }
 }
 
-/* Event 14 (destroyed) shakes the camera, vibrates the pad and plays sound 0x601C. Event 13
- * plays sound 0x601D. Event 25 sets field_0x2E5 when the robot is on the ground. */
+/* Event 14 shakes the camera, vibrates the pad and plays the landing sound. Event 13
+ * plays the footstep sound. Event 25 sets field_0x2E5 when the robot is on the ground. */
 bool GunRobot::fn_8019B40C(UnkEnemyDispEvent_8019B40C *event) {
     if (EnemyDispCommon::fn_8019B40C(event)) {
         return true;

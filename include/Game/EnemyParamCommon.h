@@ -63,7 +63,7 @@ class EnemyParamCommon : public virtual EnemyReferer, public EnemyParaFunc {
     virtual float GetGravity() const;
     virtual float GetMaxHp() const;
     virtual const EnemyKnockbackParams *GetKnockbackParams() const;
-    virtual const UnkEnemyParaEntry_801A6230 *fn_8019B4F8() const;
+    virtual const EnemyTargetDesc *GetTargetDescs() const;
 
     /* 0x08 */ const UnkEnemyParaData_8017B8E4 *field_0x8;
 };

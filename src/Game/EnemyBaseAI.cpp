@@ -671,7 +671,7 @@ void EnemyAIState_EnemyBaseAI_CaptureWait::Enter() {
         m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017E14C(), true);
     }
     m_ai->m_enemy->m_status->fn_8017B7D8(false, false);
-    m_ai->m_enemy->m_status->fn_801A7F64(false);
+    m_ai->m_enemy->m_status->SetTargetsEnabled(false);
     m_ai->m_enemy->m_status->fn_8017B788(0);
     m_ai->m_stateMachine.Lock();
 }
@@ -685,7 +685,7 @@ void EnemyAIState_EnemyBaseAI_CaptureWait::Update() {
 
 void EnemyAIState_EnemyBaseAI_CaptureWait::Exit() {
     m_ai->m_stateMachine.Unlock();
-    m_ai->m_enemy->m_status->fn_801A7F64(true);
+    m_ai->m_enemy->m_status->SetTargetsEnabled(true);
     m_ai->m_enemy->m_status->fn_8017B7D8(true, true);
     m_ai->m_enemy->m_status->fn_8017B788(1);
 }
@@ -696,7 +696,7 @@ void EnemyAIState_EnemyBaseAI_WarpWait::Enter() {
     }
     m_ai->m_enemy->m_display->fn_8019B418();
     m_ai->m_enemy->m_status->fn_8017B7D8(false, false);
-    m_ai->m_enemy->m_status->fn_801A7F64(false);
+    m_ai->m_enemy->m_status->SetTargetsEnabled(false);
     m_ai->m_enemy->m_status->fn_8017B83C()->Set(0xA);
     m_ai->m_enemy->SetAlpha(0.0f);
     m_ai->m_timer.Set(0.5f);
@@ -714,7 +714,7 @@ void EnemyAIState_EnemyBaseAI_WarpWait::Update() {
 
 void EnemyAIState_EnemyBaseAI_WarpWait::Exit() {
     m_ai->m_stateMachine.Unlock();
-    m_ai->m_enemy->m_status->fn_801A7F64(true);
+    m_ai->m_enemy->m_status->SetTargetsEnabled(true);
     m_ai->m_enemy->m_status->fn_8017B7D8(true, true);
     m_ai->m_enemy->m_status->fn_8017B83C()->Reset(0xA);
 }

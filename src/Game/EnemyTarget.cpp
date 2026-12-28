@@ -8,22 +8,20 @@
 #include "Game/EnemyDispFunc.h"
 #include "Game/EnemyParaFunc.h"
 #include "Game/Target.h"
-#include "Game/UnkEnemyParaData_8017B8E4.h"
 #include "Game/Geometry.h"
 #include "boost/weak_ptr.hpp"
 
-boost::shared_ptr<EnemyTarget> EnemyTarget::Create(Enemy *enemy,
-                                                   const UnkEnemyParaEntry_801A6230 *entries) {
+boost::shared_ptr<EnemyTarget> EnemyTarget::Create(Enemy *enemy, const EnemyTargetDesc *descs) {
     /* The original builds a temporary, copies it to a second object and copies that to the
      * result, so the result is returned through a copy-initialised local. */
     boost::shared_ptr<EnemyTarget> target =
-        boost::shared_ptr<EnemyTarget>(new EnemyTarget(enemy, entries));
+        boost::shared_ptr<EnemyTarget>(new EnemyTarget(enemy, descs));
 
     return target;
 }
 
-EnemyTarget::EnemyTarget(Enemy *enemy, const UnkEnemyParaEntry_801A6230 *entries)
-    : m_enemy(enemy), m_entries(entries), m_count(0) {
+EnemyTarget::EnemyTarget(Enemy *enemy, const EnemyTargetDesc *descs)
+    : m_enemy(enemy), m_descs(descs), m_count(0) {
     /* Add the enemy group's bit to the target flags. Keep the case order of the original
      * code. Numeric order reverses the placement of the Black Arms and Eggman cases. */
     unsigned int flags = 0;
@@ -42,9 +40,9 @@ EnemyTarget::EnemyTarget(Enemy *enemy, const UnkEnemyParaEntry_801A6230 *entries
 
     /* An object keeps its record's index, and m_count counts the objects created. */
     for (int i = 0; i < kTargetCount; i++) {
-        if (m_entries[i].field_0x0 >= 0) {
+        if (m_descs[i].nodeId >= 0) {
             m_targets[i] = fn_801E7128(boost::weak_ptr<CharInfo>(m_enemy->GetCharInfo()),
-                                       flags | m_entries[i].field_0x4);
+                                       flags | m_descs[i].flags);
             m_targets[i]->SetFlags(1);
             m_count++;
         }
@@ -69,7 +67,7 @@ void EnemyTarget::UpdatePositions() {
         boost::shared_ptr<Target> target = m_targets[i];
 
         if (target.get() != 0 && target->TestFlags(1)) {
-            Matrix34 *matrix = m_enemy->m_display->fn_8019448C(m_entries[i].field_0x0);
+            Matrix34 *matrix = m_enemy->m_display->fn_8019448C(m_descs[i].nodeId);
 
             if (matrix != 0) {
                 fn_800CCE38(target.get(), GetTranslation(matrix));
@@ -78,7 +76,7 @@ void EnemyTarget::UpdatePositions() {
     }
 }
 
-void EnemyTarget::fn_803199D0() {
+void EnemyTarget::Enable() {
     for (int i = 0; i < m_count; i++) {
         if (m_targets[i].get() != 0) {
             m_targets[i]->SetFlags(1);
@@ -86,7 +84,7 @@ void EnemyTarget::fn_803199D0() {
     }
 }
 
-void EnemyTarget::fn_80319964() {
+void EnemyTarget::Disable() {
     for (int i = 0; i < m_count; i++) {
         if (m_targets[i].get() != 0) {
             m_targets[i]->ClearFlags(1);

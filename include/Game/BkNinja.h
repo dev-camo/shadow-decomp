@@ -136,11 +136,11 @@ class BkNinja : public EnemyWalkerCommon {
     /* True when the attack motion plays and the control's target position lies
      * inside m_boundary (name inferred). */
     bool IsAttackingTarget();
-    /* Starts squeezing the ninja out of sight, disables collision and targets (fn_801A7F64), and
-     * plays sound 0x6068 (name inferred). */
+    /* Disables collision and targeting as the ninja starts to disappear.
+     * Plays SE_EN104_NJDISAPPEAR. */
     void StartDisappear();
-    /* Shows the ninja with its weapon and vehicle, enables collision and targets (fn_801A7F64),
-     * and plays sound 0x6063 (name inferred). */
+    /* Shows the ninja with its weapon and vehicle, enables collision and targeting,
+     * and plays SE_EN099_NJAPPEAR. */
     void StartAppear();
     /* Leaves the vehicle: tells it the rider is gone (fn_801B6718), forgets it and clears the
      * rotation's x and z (name inferred). */

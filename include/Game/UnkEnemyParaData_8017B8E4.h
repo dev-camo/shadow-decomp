@@ -26,11 +26,4 @@ struct UnkEnemyParaData_8017B8E4 {
 };
 CHECK_SIZEOF(UnkEnemyParaData_8017B8E4, 0x8);
 
-/* Separate records returned by the parameter interface's slot 0x74. */
-struct UnkEnemyParaEntry_801A6230 {
-    /* 0x00 */ int field_0x0;
-    /* 0x04 */ unsigned int field_0x4;
-};
-CHECK_SIZEOF(UnkEnemyParaEntry_801A6230, 0x8);
-
 #endif

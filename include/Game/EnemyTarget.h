@@ -6,40 +6,35 @@
 
 class Enemy;
 class Target;
-struct UnkEnemyParaEntry_801A6230;
+struct EnemyTargetDesc;
 
-/* EnemyTarget (class name from the RTTI name strings of its shared pointer's counter; the class
- * has no vtable): the Target objects of one enemy, one for each of the first two records that slot
- * 0x74 of the enemy's parameter interface returns. A record whose first word is negative gets no
- * object. Create allocates 0x1C bytes for it. The member names are inferred. */
+/* EnemyTarget owns up to two Target objects for one enemy. The constructor checks
+ * the first two records from GetTargetDescs and skips negative node ids. The class
+ * name comes from the RTTI of the shared pointer's counter. Member names are inferred. */
 class EnemyTarget {
   public:
-    /* The number of records read and of object slots (name inferred). */
+    /* The number of records to check, including empty slots. */
     static const int kTargetCount = 2;
 
-    EnemyTarget(Enemy *enemy, const UnkEnemyParaEntry_801A6230 *entries);
+    EnemyTarget(Enemy *enemy, const EnemyTargetDesc *descs);
     ~EnemyTarget();
 
     /* Creates the object in a shared pointer (name inferred; that it is a static member is
      * inferred too). */
-    static boost::shared_ptr<EnemyTarget> Create(Enemy *enemy,
-                                                 const UnkEnemyParaEntry_801A6230 *entries);
+    static boost::shared_ptr<EnemyTarget> Create(Enemy *enemy, const EnemyTargetDesc *descs);
 
-    /* For each of the first m_count slots that holds an object with bit 0 of its flag word set:
-     * asks slot 0x24 of the enemy's display interface for the matrix of the record's first word
-     * and, when it returns one, copies that matrix's translation to the object's position (name
-     * inferred). */
+    /* Updates each enabled target in the first m_count slots when the display
+     * supplies a matrix for its node. */
     void UpdatePositions();
-    /* Sets bit 0 of the flag word of each object in the first m_count slots. */
-    void fn_803199D0();
-    /* Clears bit 0 of the flag word of each object in the first m_count slots. */
-    void fn_80319964();
+    /* Bit 0 controls whether a target appears in the search list. */
+    void Enable();
+    void Disable();
     /* Returns m_targets[index], or an empty pointer when index is negative or not below m_count
      * (name inferred). */
     boost::shared_ptr<Target> GetTarget(int index);
 
     /* 0x00 */ Enemy *m_enemy;
-    /* 0x04 */ const UnkEnemyParaEntry_801A6230 *m_entries;
+    /* 0x04 */ const EnemyTargetDesc *m_descs;
     /* 0x08 */ boost::shared_ptr<Target> m_targets[kTargetCount];
     /* 0x18 */ int m_count; /* The number of objects created. */
 };
