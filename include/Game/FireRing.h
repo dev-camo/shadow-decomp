@@ -16,12 +16,27 @@ namespace FireRing {
 
 /* FireRing::FireRing (class name from RTTI; the gadget's descriptor is "FIRE_RING"): a ring that
  * shows the FIRERING.BIN model and has two probes, offset by (0, 0, 14) and (0, 0, -14). A
- * character that touches one probe and then the other has passed through the ring: the ring gives
- * it five rings (SendGetItemCommand), calls fn_80136B5C(1) and finishes once m_timer, set to 0.5,
- * has counted down. Some attacks finish it too (see OnDamage). Behaviour inferred; method names
- * marked "(name inferred)" are not original. */
+ * character that touches one probe and then the other has passed through the ring: the ring sends
+ * it the command for five rings (SendGetItemCommand), calls fn_80136B5C(1) and finishes once
+ * m_timer, set to 0.5, has counted down. Some attacks finish it too (see OnDamage). Behaviour
+ * inferred; method names marked "(name inferred)" are not original. */
 class FireRing : public Gadget {
   public:
+    /* The values of m_state (names inferred). */
+    enum State {
+        STATE_START = 0,
+        STATE_WAITING = 1,
+        STATE_PASSED = 2,   /* the next update sends the command for the rings */
+        STATE_FINISHING = 3 /* until m_timer has run out */
+    };
+
+    /* Bits of m_passFlags (names inferred). */
+    enum PassFlag {
+        FLAG_FROM_A = 0, /* the character touched the probe of m_charCollisionA first */
+        FLAG_FROM_B = 1, /* the character touched the probe of m_charCollisionB first */
+        FLAG_PASSING = 2 /* set together with one of the others; m_character is the character */
+    };
+
     FireRing(Task *parent, SetAdapter *owner);
     virtual ~FireRing();
     virtual void UpdateBody(float dt);
@@ -30,18 +45,18 @@ class FireRing : public Gadget {
     /* Creates the gadget under the Gadget root (name inferred). */
     static void Create(SetAdapter *owner);
 
-    /* Copies the owner's position and rotation into the character info and clears the state, the
-     * timer and the pass flags (name inferred). */
+    /* Copies the owner's position and rotation into the character info, returns to STATE_START and
+     * clears the timer and the pass flags (name inferred). */
     void ReadOwner(SetAdapter *owner);
     /* Places the model at the character info's position, turned by its rotation (name inferred). */
     void UpdateModelMatrix();
-    /* The damage callback of the model's part "ring" (name inferred). While the ring waits, a Chaos
-     * Blast, or an attack whose attack object no longer exists, finishes it and gets
+    /* The damage callback of the model's part "ring" (name inferred). In STATE_WAITING, a Chaos
+     * Blast, or an attack whose attack object no longer exists, starts STATE_FINISHING and gets
      * ATTACK_RESULT_DESTROYED. Every other attack is blocked. */
     void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* The collision callbacks of m_charCollisionA and m_charCollisionB (names inferred): with a
-     * character in the hits, the first touch sets the pass flag of that side and remembers the
-     * character; a touch after one on the other side sets the state "passed". */
+     * character in the hits, the first touch sets the flag of that side with FLAG_PASSING and
+     * remembers the character; a touch after one on the other side enters STATE_PASSED. */
     void OnHitA(ColliDetectArgs &args);
     void OnHitB(ColliDetectArgs &args);
 
@@ -54,13 +69,9 @@ class FireRing : public Gadget {
     /* 0x48 */ boost::shared_ptr<GadgetCharCollision> m_charCollisionB;
     /* 0x50 */ boost::weak_ptr<CharInfo> m_character; /* the character that touched a probe first */
     /* 0x58 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
-    /* The state (names inferred from the code that sets them): 0 after construction or a reset,
-     * 1 waiting, 2 passed through, 3 finishing when m_timer runs out. */
-    /* 0x60 */ s32 m_state;
+    /* 0x60 */ State m_state;
     /* 0x64 */ float m_timer;
-    /* Bit 0: the character touched m_charCollisionA's probe first, bit 1: m_charCollisionB's, bit
-     * 2: a character is passing (inferred). */
-    /* 0x68 */ BitSet32 m_passFlags;
+    /* 0x68 */ BitSet32 m_passFlags; /* PassFlag bits */
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */
 CHECK_SIZEOF(FireRing, 0x70);

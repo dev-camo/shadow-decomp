@@ -112,8 +112,8 @@ void FireRing::UpdateBody(float dt) {
                                    SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 2);
 
     switch (m_state) {
-    case 0:
-        m_state = 1;
+    case STATE_START:
+        m_state = STATE_WAITING;
 
         if (m_model.get() != 0) {
             m_particleCtrl = CreateGadgetParticleCtrl();
@@ -127,8 +127,8 @@ void FireRing::UpdateBody(float dt) {
             m_particleCtrl->PlayExternal(-1);
         }
         break;
-    case 1:
-        if (m_passFlags.Test(2)) {
+    case STATE_WAITING:
+        if (m_passFlags.Test(FLAG_PASSING)) {
             if (!m_character.expired()) {
                 if (IsPlayerOnGround(m_character.lock())) {
                     m_character.reset();
@@ -139,7 +139,7 @@ void FireRing::UpdateBody(float dt) {
             }
         }
         break;
-    case 2:
+    case STATE_PASSED:
         if (!m_character.expired()) {
             boost::shared_ptr<CharInfo> character = m_character.lock();
 
@@ -149,7 +149,7 @@ void FireRing::UpdateBody(float dt) {
         }
 
         m_timer = 0.5f;
-        m_state = 3;
+        m_state = STATE_FINISHING;
         m_charCollisionA->DisableCollisionCallbacks();
         m_charCollisionB->DisableCollisionCallbacks();
         m_model->StartBlink(-1.0f);
@@ -158,7 +158,7 @@ void FireRing::UpdateBody(float dt) {
             m_particleCtrl.reset();
         }
         break;
-    case 3:
+    case STATE_FINISHING:
         m_timer -= dt;
 
         if (m_timer <= 0.0f) {
@@ -183,7 +183,7 @@ void FireRing::ResetFromOwner(SetAdapter *owner) {
 void FireRing::ReadOwner(SetAdapter *owner) {
     owner->GetPosition(&m_charInfo->m_position);
     owner->GetRotation(&m_charInfo->m_rotation);
-    m_state = 0;
+    m_state = STATE_START;
     m_timer = 0.0f;
     m_passFlags.Clear();
 }
@@ -202,7 +202,7 @@ void FireRing::UpdateModelMatrix() {
 }
 
 void FireRing::OnDamage(AttackCallbackParam &param) {
-    if (m_state == 1) {
+    if (m_state == STATE_WAITING) {
         if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
             if ((attack->m_kindFlags & ATTACK_KIND_CHAOS_BLAST) == 0) {
                 param.m_result = ATTACK_RESULT_BLOCKED;
@@ -211,7 +211,7 @@ void FireRing::OnDamage(AttackCallbackParam &param) {
         }
 
         param.m_result = ATTACK_RESULT_DESTROYED;
-        m_state = 3;
+        m_state = STATE_FINISHING;
     } else {
         param.m_result = ATTACK_RESULT_BLOCKED;
     }
@@ -223,14 +223,14 @@ void FireRing::OnHitA(ColliDetectArgs &args) {
     ForEachPlayerCharacterHit(args, StoreChar, &context);
 
     if (context.m_found) {
-        if (m_passFlags.Test(2)) {
-            if (m_passFlags.Test(1)) {
-                m_state = 2;
+        if (m_passFlags.Test(FLAG_PASSING)) {
+            if (m_passFlags.Test(FLAG_FROM_B)) {
+                m_state = STATE_PASSED;
                 m_passFlags.Clear();
             }
         } else {
-            m_passFlags.Set(0);
-            m_passFlags.Set(2);
+            m_passFlags.Set(FLAG_FROM_A);
+            m_passFlags.Set(FLAG_PASSING);
             m_character = context.m_hit;
         }
     }
@@ -242,14 +242,14 @@ void FireRing::OnHitB(ColliDetectArgs &args) {
     ForEachPlayerCharacterHit(args, StoreChar, &context);
 
     if (context.m_found) {
-        if (m_passFlags.Test(2)) {
-            if (m_passFlags.Test(0)) {
-                m_state = 2;
+        if (m_passFlags.Test(FLAG_PASSING)) {
+            if (m_passFlags.Test(FLAG_FROM_A)) {
+                m_state = STATE_PASSED;
                 m_passFlags = BitSet32(0);
             }
         } else {
-            m_passFlags.Set(1);
-            m_passFlags.Set(2);
+            m_passFlags.Set(FLAG_FROM_B);
+            m_passFlags.Set(FLAG_PASSING);
             m_character = context.m_hit;
         }
     }

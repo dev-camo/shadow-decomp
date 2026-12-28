@@ -88,16 +88,13 @@ template <class T> void RandomSampling<T>::Shuffle() {
     }
 }
 
-} // namespace ShootingGame
-
-/* What a balloon is created with (placeholder name; the binary does not name it). The
- * generator fills one per balloon; the balloon keeps a copy. */
-struct UnkBalloonParam_8013B2C0 {
-    UnkBalloonParam_8013B2C0()
-        : m_speed(0.0f), m_height(0.0f), m_kind(ShootingGame::Kind::B), m_id(-1) {}
+/* What a balloon is created with (name inferred; the binary does not name it). The generator fills
+ * one per balloon; the balloon keeps a copy. */
+struct BalloonParam {
+    BalloonParam() : m_speed(0.0f), m_height(0.0f), m_kind(Kind::B), m_id(-1) {}
 
     /* Copies the members one by one, the position with the vector's out-of-line assignment. */
-    UnkBalloonParam_8013B2C0 &operator=(const UnkBalloonParam_8013B2C0 &other) {
+    BalloonParam &operator=(const BalloonParam &other) {
         m_position = other.m_position;
         m_speed = other.m_speed;
         m_height = other.m_height;
@@ -110,14 +107,12 @@ struct UnkBalloonParam_8013B2C0 {
     /* 0x00 */ Vector3 m_position;
     /* 0x0C */ float m_speed;  /* rise per unit of dt, scaled by 30 */
     /* 0x10 */ float m_height; /* the balloon is finished once it has risen this far */
-    /* 0x14 */ ShootingGame::Kind::__Kind m_kind;
+    /* 0x14 */ Kind::__Kind m_kind;
     /* 0x18 */ s32 m_id; /* the shooting game entry, or -1 */
     /* The character info of the generator, which receives a DeadCommand when the balloon bursts. */
     /* 0x1C */ boost::weak_ptr<GadgetCharInfo> m_generator;
 };
-CHECK_SIZEOF(UnkBalloonParam_8013B2C0, 0x24);
-
-namespace ShootingGame {
+CHECK_SIZEOF(BalloonParam, 0x24);
 
 /* ShootingGame::Balloon (class name from RTTI): one balloon of the PARK_BALLOON gadget. It rises
  * from its start position until it has risen m_param.m_height, or bursts when an attack hits it:
@@ -126,13 +121,20 @@ namespace ShootingGame {
  * "(name inferred)" are not original. */
 class Balloon : public Task {
   public:
-    Balloon(Task *parent, const UnkBalloonParam_8013B2C0 &param);
+    /* The values of m_state (names inferred). */
+    enum State {
+        STATE_START = 0, /* until the first update */
+        STATE_RISING = 1,
+        STATE_BURST = 2, /* hit by an attack; the next update changes the count */
+        STATE_FINISHED = 3
+    };
+
+    Balloon(Task *parent, const BalloonParam &param);
     virtual ~Balloon();
-    /* 0 new, 1 rising, 2 burst by an attack, 3 finished (inferred). */
     virtual void Update(float dt);
 
     /* Creates a balloon under the Gadget root (name inferred). */
-    static void Create(const UnkBalloonParam_8013B2C0 &param);
+    static void Create(const BalloonParam &param);
 
     /* Places the model at the character info and the target 10 units above it (name inferred). */
     void UpdateModelMatrix();
@@ -144,8 +146,8 @@ class Balloon : public Task {
     /* 0x28 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x30 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x38 */ boost::shared_ptr<Target> m_target;
-    /* 0x40 */ s32 m_state;
-    /* 0x44 */ UnkBalloonParam_8013B2C0 m_param;
+    /* 0x40 */ State m_state;
+    /* 0x44 */ BalloonParam m_param;
 };
 CHECK_SIZEOF(ShootingGame::Balloon, 0x68);
 
@@ -175,6 +177,14 @@ CHECK_SIZEOF(ShootingGame::BalloonGeneratorParams, 0x24);
  * MaxNum of its balloons have burst. Method names marked "(name inferred)" are not original. */
 class BalloonGenerator : public Gadget {
   public:
+    /* The values of m_state (names inferred). */
+    enum State {
+        STATE_START = 0,   /* after construction or a reset, until the next update */
+        STATE_WAITING = 1, /* for the shooting game entry to start */
+        STATE_ACTIVE = 2,
+        STATE_FINISHED = 3
+    };
+
     BalloonGenerator(Task *parent, SetAdapter *owner);
     virtual ~BalloonGenerator();
     virtual void UpdateBody(float dt);
@@ -198,9 +208,7 @@ class BalloonGenerator : public Gadget {
 
     static const char *s_name;
 
-    /* 0 initial, 1 waiting for the shooting game entry to start, 2 generating, 3 finished
-     * (inferred). */
-    /* 0x30 */ s32 m_state;
+    /* 0x30 */ State m_state;
     /* 0x34 */ BalloonGeneratorParams m_params;
     /* 0x58 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x60 */ float m_timer;    /* counts down from Sec to the next round */

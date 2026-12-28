@@ -41,7 +41,7 @@ static const float s_missDistance = MetersToUnits(7.5f);
  * is 50 metres a second. */
 static const float s_motionSpeedBase = MetersToUnits(50.0f);
 
-/* The sound that START, MISS, END and a finishing attack play. */
+/* The sound that the three kinds of MonsterControl and a finishing attack play. */
 static const u16 s_actionSound = 0x744F;
 
 const char *Monster::s_name = "Monster";
@@ -54,7 +54,8 @@ void MonsterCharInfo::fn_80139F98(int kind, MonsterControl *control) {
 }
 
 Monster::Monster(Task *parent, SetAdapter *owner)
-    : Gadget(parent, owner), m_state(0), m_leadDistance(s_leadDistance), m_started(0) {
+    : Gadget(parent, owner), m_state(STATE_WAITING), m_leadDistance(s_leadDistance),
+      m_started(false) {
     m_name = s_name;
 
     m_path = boost::shared_ptr<PathCtrl>(new PathCtrl);
@@ -123,7 +124,7 @@ void Monster::UpdateBody(float dt) {
     }
 
     switch (m_state) {
-    case 1:
+    case STATE_STARTING:
         if (m_started) {
             /* Flag 3 of the motion's player 0 (MOTION_PLAYER_FLAG_400000, read only); taken
              * here as the end of the start motion (inferred). */
@@ -139,15 +140,15 @@ void Monster::UpdateBody(float dt) {
                     attack->m_damageEnabled = true;
                 }
 
-                m_model->RequestMotion(0, 2);
-                m_state = 2;
+                m_model->RequestMotion(0, MOTION_WALK);
+                m_state = STATE_WALKING;
             }
         } else {
-            m_started = 1;
+            m_started = true;
         }
         break;
 
-    case 2: {
+    case STATE_WALKING: {
         Matrix34 matrix;
 
         matrix = g_identityMatrix;
@@ -228,7 +229,7 @@ void Monster::UpdateBody(float dt) {
 
     m_model->Update(dt);
 
-    if (m_state == 2) {
+    if (m_state == STATE_WALKING) {
         boost::shared_ptr<_stMtnPlayWork> motion = m_model->GetMotionPlayWork(0).lock();
 
         if (motion.get() != 0) {
@@ -266,7 +267,7 @@ bool Monster::IsFinished() {
             return true;
         }
 
-        if (m_state == 0) {
+        if (m_state == STATE_WAITING) {
             if (m_owner->IsOutOfRange()) {
                 Finish();
                 return true;
@@ -309,29 +310,29 @@ void Monster::UpdateModelMatrix() {
 
 void Monster::OnControl(int kind) {
     switch (kind) {
-    case 0: /* START */
-        if (m_state == 0) {
+    case MonsterControlParams::KIND_START:
+        if (m_state == STATE_WAITING) {
             m_model->SetupMotion(0);
-            m_model->RequestMotion(0, 1);
+            m_model->RequestMotion(0, MOTION_START);
             m_model->Show();
             m_particleCtrl->PlayRefExternal(1);
             UpdateModelMatrix();
             AudioManager::Instance()->Play(s_actionSound, &m_charInfo->m_position, 0,
                                            SE_OPTION_POSITION);
-            m_started = 0;
-            m_state = 1;
+            m_started = false;
+            m_state = STATE_STARTING;
         }
         break;
 
-    case 1: /* MISS */
-        if (m_state == 2) {
+    case MonsterControlParams::KIND_MISS:
+        if (m_state == STATE_WALKING) {
             m_leadDistance -= s_missDistance;
             AudioManager::Instance()->Play(s_actionSound, &m_charInfo->m_position, 0,
                                            SE_OPTION_POSITION);
         }
         break;
 
-    case 2: /* END */
+    case MonsterControlParams::KIND_END:
         m_particleCtrl->Stop();
         AudioManager::Instance()->Play(s_actionSound, &m_charInfo->m_position, 0,
                                        SE_OPTION_POSITION);

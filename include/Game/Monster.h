@@ -23,18 +23,29 @@ struct MonsterParams {
 CHECK_SIZEOF(MonsterParams, 0x10);
 
 /* Monster (class name from RTTI; the gadget's descriptor has the same name): the MONSTER.BIN model
- * on path 0x22. The MonsterControl gadgets pass it their kind ("0:START 1:MISS 2:END") through its
- * MonsterCharInfo. After START and its start motion it moves along the path. Its target speed is
- * the minimum speed while the distance of the character that PlayerManager::GetPlayer returns along
- * the monster's negative z axis, less the probe's depth, is below m_leadDistance, and the maximum
- * speed otherwise. Each update that finds that character moves it along the path by a step made
- * from the length of its previous displacement: the step moves towards the target speed multiplied
- * by the current dt, by at most the acceleration (the deceleration when the step shrinks)
- * multiplied by dt squared. It passes its motion's events 0x5000 and 0x5001 to its particle control
- * and the sound player. The Chaos Blast of a player or NPC finishes it (behaviour inferred). Method
- * names marked "(name inferred)" are not original; all member names are inferred. */
+ * on path 0x22. The MonsterControl gadgets pass it their kind (MonsterControlParams::Kind) through
+ * its MonsterCharInfo. After KIND_START and its start motion it moves along the path. Its target
+ * speed is the minimum speed while the distance of the character that PlayerManager::GetPlayer
+ * returns along the monster's negative z axis, less the probe's depth, is below m_leadDistance, and
+ * the maximum speed otherwise. Each update that finds that character moves it along the path by a
+ * step made from the length of its previous displacement: the step moves towards the target speed
+ * multiplied by the current dt, by at most the acceleration (the deceleration when the step
+ * shrinks) multiplied by dt squared. It passes its motion's events 0x5000 and 0x5001 to its
+ * particle control and the sound player. The Chaos Blast of a player or NPC finishes it (behaviour
+ * inferred). Method names marked "(name inferred)" are not original; all member names are
+ * inferred. */
 class Monster : public Gadget {
   public:
+    /* The values of m_state (names inferred, the last one from the motion). */
+    enum State {
+        STATE_WAITING = 0,  /* for KIND_START */
+        STATE_STARTING = 1, /* until MOTION_START has ended */
+        STATE_WALKING = 2   /* along the path */
+    };
+
+    /* The numbers of the motions of PR0300MONSTER.MTP, with their names in that file. */
+    enum Motion { MOTION_START = 1, MOTION_WALK = 2 };
+
     Monster(Task *parent, SetAdapter *owner);
     virtual ~Monster();
     virtual void UpdateBody(float dt);
@@ -48,9 +59,9 @@ class Monster : public Gadget {
     void ReadOwner(SetAdapter *owner);
     /* Places the model at the character info's position and rotation (name inferred). */
     void UpdateModelMatrix();
-    /* Acts on the kind of a MonsterControl gadget (name inferred): 0 (START) starts a waiting
-     * monster, 1 (MISS) takes 75 units off m_leadDistance of a moving one and 2 (END) finishes it;
-     * each plays sound 0x744F when it acts. */
+    /* Acts on the kind of a MonsterControl gadget (name inferred): KIND_START starts a waiting
+     * monster, KIND_MISS takes 75 units off m_leadDistance of a walking one and KIND_END finishes
+     * it; each plays sound 0x744F when it acts. */
     void OnControl(int kind);
     /* The callback of the probe's attack object (name inferred). */
     void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
@@ -62,15 +73,14 @@ class Monster : public Gadget {
     /* 0x40 */ MonsterParams m_params;
     /* 0x50 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
     /* 0x58 */ boost::shared_ptr<SonicteamUSA::System::PathCtrl> m_path;
-    /* 0 waits for START, 1 plays the start motion, 2 moves along the path (inferred). */
-    /* 0x60 */ s32 m_state;
+    /* 0x60 */ State m_state;
     /* UpdateBody compares the character's distance along the monster's negative z axis, less the
      * probe's depth, with this: below it the target speed is the minimum speed, otherwise the
      * maximum speed. The length of the previous displacement then moves towards the target speed
      * multiplied by dt, by at most the acceleration or deceleration multiplied by dt squared, and
      * gives the step along the path; 150 units at first. */
     /* 0x64 */ float m_leadDistance;
-    /* 0x68 */ u8 m_started; /* cleared by START; set by the first update in state 1 */
+    /* 0x68 */ bool m_started; /* an update has run in STATE_STARTING */
     /* 0x6C */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */

@@ -57,7 +57,10 @@ static const float s_animationSpeedBase = MetersToUnits(0.7f);
 
 /* The gadget parameters in the order of the descriptor's table below. */
 struct ChaoParams {
-    /* 0x0 */ u32 type;         /* 0 CHAO or 1 CHEEZ */
+    /* The values of type, named after the descriptor's label "0:CHAO 1:CHEEZ". */
+    enum Type { TYPE_CHAO = 0, TYPE_CHEEZ = 1 };
+
+    /* 0x0 */ u32 type;         /* Type */
     /* 0x4 */ float moveRadius; /* MOVE_RADIUS (m); converted to the game's units */
     /* 0x8 */ float moveSpeed;  /* MOVE_SPPED, sic (m/sec); converted to units per second */
 };
@@ -66,38 +69,51 @@ CHECK_SIZEOF(ChaoParams, 0xC);
 /* A motion of the model: both words are passed to GadgetModelInfo::RequestMotion, the first one
  * also to the model's other motion functions (names inferred). */
 struct ChaoMotion {
-    /* 0x0 */ s32 id;
-    /* 0x4 */ s32 arg;
+    /* 0x0 */ s32 id;     /* the model and its motion pack */
+    /* 0x4 */ s32 number; /* the motion's number in the pack; the first one is 1 */
 };
 CHECK_SIZEOF(ChaoMotion, 0x8);
 
-/* A model file and its four motions, indexed by the Chao's state (name inferred). */
+/* A model file and its four motions, indexed by Chao::State (name inferred). */
 struct ChaoModelEntry {
     /* 0x00 */ const char *file;
     /* 0x04 */ ChaoMotion motions[4];
 };
 CHECK_SIZEOF(ChaoModelEntry, 0x24);
 
+/* Model 0 has the motions of CHAO.MTP or CHEEZ.MTP (1 greeting, 2 walk), model 1 those of CHAON.MTP
+ * or CHEEZN.MTP (1 cry, 2 damage). */
 static const ChaoModelEntry s_modelEntries[2] = {
     {"CHAO.BIN", {{0, 2}, {0, 1}, {1, 2}, {1, 1}}},
     {"CHEEZ.BIN", {{0, 2}, {0, 1}, {1, 2}, {1, 1}}},
 };
 
-/* The state that the owner remembers between the creations of a Chao (class name from RTTI,
- * derived from SetAdapterState): bit 0 of the flags is set when it has been touched, bit 1 when it
- * has been attacked (behaviour inferred), and the position is where the Chao stands. */
+/* The state that the owner remembers between the creations of a Chao (class name from RTTI, derived
+ * from SetAdapterState); the position is where the Chao stands (behaviour inferred). */
 class ChaoData : public SetAdapterState {
   public:
+    /* Flag bits (names inferred). */
+    enum Flag { FLAG_TOUCHED = 0, FLAG_ATTACKED = 1 };
+
     ChaoData() : m_flags(0) {}
     virtual ~ChaoData() {}
 
-    /* 0x04 */ BitSet32 m_flags;
+    /* 0x04 */ BitSet32 m_flags; /* Flag bits */
     /* 0x08 */ Vector3 m_position;
 };
 CHECK_SIZEOF(ChaoData, 0x14);
 
 class Chao {
   public:
+    /* The values of m_state, named after the motions that s_modelEntries gives them (names
+     * inferred). */
+    enum State {
+        STATE_WALKING = 0,  /* in a circle around m_center */
+        STATE_GREETING = 1, /* a player's character has touched it */
+        STATE_DAMAGED = 2,  /* attacked; until the motion ends */
+        STATE_CRYING = 3
+    };
+
     Chao(ChaoHolder *holder, SetAdapter *owner);
     ~Chao();
 
@@ -118,9 +134,9 @@ class Chao {
      * inferred). */
     void SetMotion(const ChaoMotion *motion, bool blend);
     /* The damage callback (behaviour inferred). An attack of a player or NPC on a Chao that is not
-     * in state 2 or 3 gets ATTACK_RESULT_DAMAGED and switches the Chao to state 2 and its motion;
-     * the first such attack also passes the attacker to AddScore with SCORE_PARK_CHAO and plays a
-     * sound. Every other attack is ignored (ATTACK_RESULT_IGNORED). */
+     * in STATE_DAMAGED or STATE_CRYING gets ATTACK_RESULT_DAMAGED and starts STATE_DAMAGED with its
+     * motion; the first such attack also passes the attacker to AddScore with SCORE_PARK_CHAO and
+     * plays a sound. Every other attack is ignored (ATTACK_RESULT_IGNORED). */
     void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
     /* 0x00 */ ChaoHolder *m_holder;
@@ -133,9 +149,7 @@ class Chao {
     /* 0x34 */ boost::shared_ptr<GiMissionTarget> m_object2;
     /* 0x3C */ boost::shared_ptr<CharaColliBase> m_probe;
     /* 0x44 */ boost::shared_ptr<GadgetModelInfo> m_model;
-    /* The state (names inferred from the code that sets them): 0 walking around, 1 touched, 2
-     * attacked, 3 after the attack motion. */
-    /* 0x4C */ s32 m_state;
+    /* 0x4C */ State m_state;
     /* 0x50 */ float m_timer;              /* seconds until the next idle sound while walking */
     /* 0x54 */ bool m_touched;             /* the probe reported a hit in the last update */
     /* 0x55 */ u8 m_comId;                 /* the owner's com id (SetAdapter::GetComId) */
@@ -200,14 +214,14 @@ Chao::Chao(ChaoHolder *holder, SetAdapter *owner)
         m_data = dynamic_cast<ChaoData *>(owner->m_adapterState);
     }
 
-    if (m_holder->GetParams()->type == 1) {
-        if (m_data->m_flags.Test(0)) {
-            m_state = 1;
+    if (m_holder->GetParams()->type == ChaoParams::TYPE_CHEEZ) {
+        if (m_data->m_flags.Test(ChaoData::FLAG_TOUCHED)) {
+            m_state = STATE_GREETING;
         } else {
-            if (m_data->m_flags.Test(1)) {
-                m_state = 3;
+            if (m_data->m_flags.Test(ChaoData::FLAG_ATTACKED)) {
+                m_state = STATE_CRYING;
             } else {
-                m_state = 0;
+                m_state = STATE_WALKING;
             }
 
             m_object2 = GiMissionTarget::Create(Mission::Type::Hero, 0);
@@ -215,12 +229,12 @@ Chao::Chao(ChaoHolder *holder, SetAdapter *owner)
             m_object2->SetVisible(true);
         }
     } else {
-        if (m_data->m_flags.Test(1)) {
-            m_state = 3;
-        } else if (m_data->m_flags.Test(0)) {
-            m_state = 1;
+        if (m_data->m_flags.Test(ChaoData::FLAG_ATTACKED)) {
+            m_state = STATE_CRYING;
+        } else if (m_data->m_flags.Test(ChaoData::FLAG_TOUCHED)) {
+            m_state = STATE_GREETING;
         } else {
-            m_state = 0;
+            m_state = STATE_WALKING;
         }
     }
 
@@ -247,15 +261,15 @@ Chao::~Chao() {}
 void Chao::Update(float dt) {
     if (IsTouchedByPlayerCharacter(m_probe->GetHits())) {
         if (!m_touched) {
-            if (m_holder->GetParams()->type == 1) {
-                if (m_state != 1 && m_state != 2) {
-                    SetMotion(&m_entry->motions[1], false);
-                    m_state = 1;
+            if (m_holder->GetParams()->type == ChaoParams::TYPE_CHEEZ) {
+                if (m_state != STATE_GREETING && m_state != STATE_DAMAGED) {
+                    SetMotion(&m_entry->motions[STATE_GREETING], false);
+                    m_state = STATE_GREETING;
                     AudioManager::Instance()->Play(0x745E, &m_charInfo->m_position, 0,
                                                    SE_OPTION_POSITION);
 
-                    if (!m_data->m_flags.Test(0)) {
-                        m_data->m_flags.Set(0);
+                    if (!m_data->m_flags.Test(ChaoData::FLAG_TOUCHED)) {
+                        m_data->m_flags.Set(ChaoData::FLAG_TOUCHED);
 
                         {
                             boost::shared_ptr<Mission::Mission> mission =
@@ -279,14 +293,14 @@ void Chao::Update(float dt) {
                         }
                     }
                 }
-            } else if (m_state == 0) {
-                SetMotion(&m_entry->motions[1], true);
-                m_state = 1;
+            } else if (m_state == STATE_WALKING) {
+                SetMotion(&m_entry->motions[STATE_GREETING], true);
+                m_state = STATE_GREETING;
                 AudioManager::Instance()->Play(0x745E, &m_charInfo->m_position, 0,
                                                SE_OPTION_POSITION);
 
-                if (!m_data->m_flags.Test(0)) {
-                    m_data->m_flags.Set(0);
+                if (!m_data->m_flags.Test(ChaoData::FLAG_TOUCHED)) {
+                    m_data->m_flags.Set(ChaoData::FLAG_TOUCHED);
                 }
             }
 
@@ -297,7 +311,7 @@ void Chao::Update(float dt) {
     }
 
     switch (m_state) {
-    case 0:
+    case STATE_WALKING:
         m_timer -= dt;
 
         if (m_timer < 0.0f) {
@@ -308,11 +322,12 @@ void Chao::Update(float dt) {
         }
         break;
 
-    case 2:
-        if (stMtnControlWorkFlag(m_model->GetMotionPlayWork(m_entry->motions[2].id).lock().get(), 0,
-                                 3, ST_MTN_FLAG_CTRL_READ)) {
-            m_state = 3;
-            SetMotion(&m_entry->motions[3], true);
+    case STATE_DAMAGED:
+        if (stMtnControlWorkFlag(
+                m_model->GetMotionPlayWork(m_entry->motions[STATE_DAMAGED].id).lock().get(), 0, 3,
+                ST_MTN_FLAG_CTRL_READ)) {
+            m_state = STATE_CRYING;
+            SetMotion(&m_entry->motions[STATE_CRYING], true);
         }
         break;
     }
@@ -341,7 +356,7 @@ void Chao::ResetPosition() {
 
 void Chao::UpdateMovement(float dt) {
     switch (m_state) {
-    case 0:
+    case STATE_WALKING:
         if (!IsZero(m_holder->GetParams()->moveRadius) &&
             !IsZero(m_holder->GetParams()->moveSpeed)) {
             float angleStep =
@@ -378,7 +393,7 @@ void Chao::UpdateMovement(float dt) {
         }
         break;
 
-    case 1: {
+    case STATE_GREETING: {
         boost::shared_ptr<CharInfo> character =
             PlayerManager::Instance()->GetPlayer(g_player1Id).lock();
 
@@ -450,7 +465,7 @@ void Chao::SetMotion(const ChaoMotion *motion, bool blend) {
         stMtnRequestBlendFrame(control.get(), 0, 15.0f);
     }
 
-    m_model->RequestMotion(motion->id, motion->arg);
+    m_model->RequestMotion(motion->id, motion->number);
 
     if (control.get() != 0) {
         stMtnRequestFrameSpeed(control.get(), 0, 1.0f);
@@ -460,12 +475,12 @@ void Chao::SetMotion(const ChaoMotion *motion, bool blend) {
 }
 
 void Chao::OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
-    if (IsAttackedByPlayerOrNpc(param) && m_state != 3 && m_state != 2) {
+    if (IsAttackedByPlayerOrNpc(param) && m_state != STATE_CRYING && m_state != STATE_DAMAGED) {
         param.m_result = ATTACK_RESULT_DAMAGED;
-        m_state = 2;
-        SetMotion(&m_entry->motions[2], false);
+        m_state = STATE_DAMAGED;
+        SetMotion(&m_entry->motions[STATE_DAMAGED], false);
 
-        if (!m_data->m_flags.Test(1)) {
+        if (!m_data->m_flags.Test(ChaoData::FLAG_ATTACKED)) {
             {
                 boost::shared_ptr<CharInfo> attacker = GetAttacker(param);
 
@@ -475,7 +490,7 @@ void Chao::OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param
             }
 
             AudioManager::Instance()->Play(0x7448, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
-            m_data->m_flags.Set(1);
+            m_data->m_flags.Set(ChaoData::FLAG_ATTACKED);
         }
     } else {
         param.m_result = ATTACK_RESULT_IGNORED;

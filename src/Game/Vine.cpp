@@ -54,38 +54,49 @@ static const char *s_seed = "seed";
 /* The event of the vine's attack motion at which it shoots a fire ball (name inferred). */
 static const unsigned short s_fireBallEvent = 0x5000;
 
-/* The motion sequence tables of the vine and the seed: one single-entry group per motion
- * (see MotionSequenceModule.h). */
-static const UnkEnemyParaEntry_800C9178 s_vineEntry0[1] = {
-    {5, -1, -1, 30, 1},
+/* The numbers of the motions of JG0000FVINE.MTP and JG0000FVINESEED.MTP, with their names in the
+ * files. */
+enum VineMotion {
+    VINE_MOTION_DIE = 1,
+    VINE_MOTION_GROW = 2,
+    VINE_MOTION_HIT = 3,
+    VINE_MOTION_SHOT = 4,
+    VINE_MOTION_WAIT = 5
 };
-static const UnkEnemyParaEntry_800C9178 s_vineEntry1[1] = {
-    {4, -1, -1, 30, 0},
+enum SeedMotion { SEED_MOTION_CLOSE = 1, SEED_MOTION_OPEN = 2 };
+
+/* The motion sequence tables of the vine and the seed: one single-entry group per motion (see
+ * MotionSequenceModule.h), in the order of Vine::VineGroup and Vine::SeedGroup. */
+static const UnkEnemyParaEntry_800C9178 s_vineWait[1] = {
+    {VINE_MOTION_WAIT, -1, -1, 30, 1},
 };
-static const UnkEnemyParaEntry_800C9178 s_vineEntry2[1] = {
-    {3, -1, -1, 30, 0},
+static const UnkEnemyParaEntry_800C9178 s_vineShot[1] = {
+    {VINE_MOTION_SHOT, -1, -1, 30, 0},
 };
-static const UnkEnemyParaEntry_800C9178 s_vineEntry3[1] = {
-    {1, -1, -1, 30, 0},
+static const UnkEnemyParaEntry_800C9178 s_vineHit[1] = {
+    {VINE_MOTION_HIT, -1, -1, 30, 0},
 };
-static const UnkEnemyParaEntry_800C9178 s_vineEntry4[1] = {
-    {2, -1, -1, 30, 0},
+static const UnkEnemyParaEntry_800C9178 s_vineDie[1] = {
+    {VINE_MOTION_DIE, -1, -1, 30, 0},
+};
+static const UnkEnemyParaEntry_800C9178 s_vineGrow[1] = {
+    {VINE_MOTION_GROW, -1, -1, 30, 0},
 };
 static const UnkEnemyParaGroup_800C961C s_vineGroups[5] = {
-    {s_vineEntry0, 1, -1}, {s_vineEntry1, 1, -1}, {s_vineEntry2, 1, -1},
-    {s_vineEntry3, 1, -1}, {s_vineEntry4, 1, -1},
+    {s_vineWait, 1, -1}, {s_vineShot, 1, -1}, {s_vineHit, 1, -1},
+    {s_vineDie, 1, -1},  {s_vineGrow, 1, -1},
 };
 static const UnkEnemyParaData_8017B8E4 s_vineSequences = {s_vineGroups, 5};
 
-static const UnkEnemyParaEntry_800C9178 s_seedEntry0[1] = {
-    {1, -1, -1, 30, 0},
+static const UnkEnemyParaEntry_800C9178 s_seedClose[1] = {
+    {SEED_MOTION_CLOSE, -1, -1, 30, 0},
 };
-static const UnkEnemyParaEntry_800C9178 s_seedEntry1[1] = {
-    {2, -1, -1, 30, 0},
+static const UnkEnemyParaEntry_800C9178 s_seedOpen[1] = {
+    {SEED_MOTION_OPEN, -1, -1, 30, 0},
 };
 static const UnkEnemyParaGroup_800C961C s_seedGroups[2] = {
-    {s_seedEntry0, 1, -1},
-    {s_seedEntry1, 1, -1},
+    {s_seedClose, 1, -1},
+    {s_seedOpen, 1, -1},
 };
 static const UnkEnemyParaData_8017B8E4 s_seedSequences = {s_seedGroups, 2};
 
@@ -98,34 +109,35 @@ Vine::Vine(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_charInfo = CreateGadgetCharInfo(CharInfo::ID_VINE, CharInfo::CATEGORY_GADGET, "Vine");
     ReadOwner(owner);
 
-    m_models[0] = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, s_modelFile);
-    m_models[0]->CreateModel(s_vine, 0);
-    m_models[1] = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, s_modelFile);
-    m_models[1]->CreateModel(s_seed, 0);
-    m_models[1]->Hide();
-    m_models[0]->SetupMotion(s_vine);
-    m_models[0]->EnableMotionYMove();
-    m_models[1]->SetupMotion(s_seed);
-    m_models[1]->EnableMotionYMove();
+    m_models[MODEL_VINE] = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, s_modelFile);
+    m_models[MODEL_VINE]->CreateModel(s_vine, 0);
+    m_models[MODEL_SEED] = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, s_modelFile);
+    m_models[MODEL_SEED]->CreateModel(s_seed, 0);
+    m_models[MODEL_SEED]->Hide();
+    m_models[MODEL_VINE]->SetupMotion(s_vine);
+    m_models[MODEL_VINE]->EnableMotionYMove();
+    m_models[MODEL_SEED]->SetupMotion(s_seed);
+    m_models[MODEL_SEED]->EnableMotionYMove();
     SetupSequences();
 
-    m_models[0]->EnableCollisionSetting(s_vine, boost::weak_ptr<CharInfo>(m_charInfo), s_vine);
+    m_models[MODEL_VINE]->EnableCollisionSetting(s_vine, boost::weak_ptr<CharInfo>(m_charInfo),
+                                                 s_vine);
     {
         /* The original destroys weakAttack after the seed's two calls below and before the frame
          * search: they live in this block. */
-        boost::weak_ptr<CharaColliAttack> weakAttack = m_models[0]->CreateAttack(s_vine);
+        boost::weak_ptr<CharaColliAttack> weakAttack = m_models[MODEL_VINE]->CreateAttack(s_vine);
         if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
             attack->m_attackEnabled = false;
             attack->m_damageEnabled = true;
             attack->m_damageCallback = AttackCallback(boost::bind(&Vine::OnDamage, this, _1));
         }
-        m_models[1]->EnableCollisionSetting(s_seed, boost::weak_ptr<CharInfo>(m_charInfo));
-        m_models[1]->DisableCollision(s_seed, -1);
+        m_models[MODEL_SEED]->EnableCollisionSetting(s_seed, boost::weak_ptr<CharInfo>(m_charInfo));
+        m_models[MODEL_SEED]->DisableCollision(s_seed, -1);
     }
 
     UnkFrameSearch_80169E8C search;
     search.id = 1;
-    m_models[0]->ForAllParts(fn_80169E8C, &search);
+    m_models[MODEL_VINE]->ForAllParts(fn_80169E8C, &search);
     m_launchFrame = search.frame;
 
     m_target = fn_801E72DC(0x800);
@@ -138,7 +150,7 @@ Vine::~Vine() {
 }
 
 void Vine::UpdateBody(float dt) {
-    for (int i = 0; i < 2; i++) {
+    for (int i = 0; i < MODEL_COUNT; i++) {
         if (m_models[i].get() != 0) {
             m_models[i]->Update(dt);
         }
@@ -167,8 +179,7 @@ void Vine::UpdateBody(float dt) {
     case STATE_DAMAGE:
         UpdateDamage(dt);
         break;
-    case STATE_8:
-        /* Nothing in this file enters state 8. */
+    case STATE_UNUSED_8:
         break;
     }
 
@@ -178,9 +189,9 @@ void Vine::UpdateBody(float dt) {
 void Vine::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     UpdateModelMatrix();
-    if (m_models[0].get() != 0) {
-        m_models[0]->UpdateMotion();
-        m_models[0]->DrawDebug();
+    if (m_models[MODEL_VINE].get() != 0) {
+        m_models[MODEL_VINE]->UpdateMotion();
+        m_models[MODEL_VINE]->DrawDebug();
 
         Angle3 rotation;
 
@@ -240,7 +251,7 @@ void Vine::UpdateModelMatrix() {
     matrix.RotateY(m_charInfo->m_rotation.y);
     matrix.RotateX(m_charInfo->m_rotation.x);
     matrix.RotateZ(m_charInfo->m_rotation.z);
-    for (int i = 0; i < 2; i++) {
+    for (int i = 0; i < MODEL_COUNT; i++) {
         if (m_models[i].get() != 0) {
             m_models[i]->SetMatrix(&matrix);
         }
@@ -277,8 +288,8 @@ void Vine::OnDamage(AttackCallbackParam &param) {
 }
 
 void Vine::ShootFireBall() {
-    if (m_models[0].get() != 0 && m_launchFrame != 0) {
-        FireBallParam_8014EDBC param;
+    if (m_models[MODEL_VINE].get() != 0 && m_launchFrame != 0) {
+        FireBallParam param;
         RwMatrix *ltm = RwFrameGetLTM(m_launchFrame);
 
         param.m_position.x = ltm->pos.x;
@@ -336,27 +347,26 @@ bool Vine::UpdateTarget() {
 /* STATE_START: enters STATE_WAIT. */
 void Vine::UpdateStart(float dt) {
     switch (m_step) {
-    case 0:
+    case STEP_ENTER:
         SetState(STATE_WAIT);
         break;
-    case 1:
+    case STEP_RUN:
         break;
-    /* Nothing in this file sets step 2, which every state function lists. */
-    case 2:
+    case STEP_UNUSED_2:
         break;
     }
 }
 
-/* STATE_WAIT: plays the vine's group 0 and attacks once a target has been there for
- * "attack sec". */
+/* STATE_WAIT: plays the vine's motion "wait" and attacks once a target has been there for "attack
+ * sec". */
 void Vine::UpdateWait(float dt) {
     switch (m_step) {
-    case 0:
-        SetSequenceGroup(0, 0);
-        m_step = 1;
+    case STEP_ENTER:
+        SetSequenceGroup(MODEL_VINE, VINE_GROUP_WAIT);
+        m_step = STEP_RUN;
         m_timer = m_params.attackSec;
         break;
-    case 1:
+    case STEP_RUN:
         if (UpdateTarget()) {
             m_timer -= dt;
             if (m_timer < 0.0f) {
@@ -364,21 +374,21 @@ void Vine::UpdateWait(float dt) {
             }
         }
         break;
-    case 2:
+    case STEP_UNUSED_2:
         break;
     }
 }
 
-/* STATE_ATTACK: plays the vine's group 1, shoots a fire ball at the motion's event 0x5000 and
- * returns to STATE_WAIT when the group ends. */
+/* STATE_ATTACK: plays the vine's motion "shot", shoots a fire ball at the motion's event 0x5000 and
+ * returns to STATE_WAIT when the motion ends. */
 void Vine::UpdateAttack(float dt) {
     switch (m_step) {
-    case 0:
-        SetSequenceGroup(0, 1);
-        m_step = 1;
+    case STEP_ENTER:
+        SetSequenceGroup(MODEL_VINE, VINE_GROUP_SHOT);
+        m_step = STEP_RUN;
         break;
-    case 1:
-        if (boost::shared_ptr<_stMtnPlayWork> motion = m_motions[0].lock()) {
+    case STEP_RUN:
+        if (boost::shared_ptr<_stMtnPlayWork> motion = m_motions[MODEL_VINE].lock()) {
             /* stMtnGetEventData copies the event's data here; it is not used. */
             u8 payload[8];
 
@@ -386,117 +396,118 @@ void Vine::UpdateAttack(float dt) {
                 ShootFireBall();
             }
         }
-        if (IsSequenceFinished(0)) {
+        if (IsSequenceFinished(MODEL_VINE)) {
             SetState(STATE_WAIT);
         }
         break;
-    case 2:
+    case STEP_UNUSED_2:
         break;
     }
 }
 
-/* STATE_DIE: plays the vine's group 3 and the seed's group 0, then enters STATE_DEAD. */
+/* STATE_DIE: plays the vine's motion "die" and the seed's motion "close", then enters
+ * STATE_DEAD. */
 void Vine::UpdateDie(float dt) {
     switch (m_step) {
-    case 0:
-        m_models[1]->Show();
-        m_step = 1;
-        SetSequenceGroup(0, 3);
-        SetSequenceGroup(1, 0);
+    case STEP_ENTER:
+        m_models[MODEL_SEED]->Show();
+        m_step = STEP_RUN;
+        SetSequenceGroup(MODEL_VINE, VINE_GROUP_DIE);
+        SetSequenceGroup(MODEL_SEED, SEED_GROUP_CLOSE);
         break;
-    case 1:
-        if (IsSequenceFinished(0)) {
+    case STEP_RUN:
+        if (IsSequenceFinished(MODEL_VINE)) {
             SetState(STATE_DEAD);
         }
         break;
-    case 2:
+    case STEP_UNUSED_2:
         break;
     }
 }
 
-/* STATE_DEAD: once the seed's group has ended, waits "revive sec", then enters STATE_REVIVE with
- * the vine's group 4 and the seed's group 1. */
+/* STATE_DEAD: once the seed's motion has ended, waits "revive sec", then enters STATE_REVIVE with
+ * the vine's motion "grow" and the seed's motion "open". */
 void Vine::UpdateDead(float dt) {
     switch (m_step) {
-    case 0:
-        m_step = 1;
+    case STEP_ENTER:
+        m_step = STEP_RUN;
         m_timer = m_params.reviveSec;
-        m_models[0]->DisableCollision(s_vine, -1);
-        m_models[1]->EnableCollision(s_seed, -1);
+        m_models[MODEL_VINE]->DisableCollision(s_vine, -1);
+        m_models[MODEL_SEED]->EnableCollision(s_seed, -1);
         break;
-    case 1:
-        if (IsSequenceFinished(1)) {
+    case STEP_RUN:
+        if (IsSequenceFinished(MODEL_SEED)) {
             m_timer -= dt;
             if (m_timer <= 0.0f) {
                 SetState(STATE_REVIVE);
-                SetSequenceGroup(0, 4);
-                SetSequenceGroup(1, 1);
+                SetSequenceGroup(MODEL_VINE, VINE_GROUP_GROW);
+                SetSequenceGroup(MODEL_SEED, SEED_GROUP_OPEN);
             }
         }
         break;
-    case 2:
+    case STEP_UNUSED_2:
         break;
     }
 }
 
 /* STATE_REVIVE: restores the health, plays sound 0x7530 and enters STATE_WAIT when the vine's
- * group ends. */
+ * motion ends. */
 void Vine::UpdateRevive(float dt) {
     switch (m_step) {
-    case 0:
-        m_step = 1;
+    case STEP_ENTER:
+        m_step = STEP_RUN;
         m_health = 3.0f;
         AudioManager::Instance()->Play(0x7530, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         break;
-    case 1:
-        if (IsSequenceFinished(0)) {
+    case STEP_RUN:
+        if (IsSequenceFinished(MODEL_VINE)) {
             SetState(STATE_WAIT);
-            m_models[0]->EnableCollision(s_vine, -1);
-            m_models[1]->Hide();
-            m_models[1]->DisableCollision(s_seed, -1);
+            m_models[MODEL_VINE]->EnableCollision(s_vine, -1);
+            m_models[MODEL_SEED]->Hide();
+            m_models[MODEL_SEED]->DisableCollision(s_seed, -1);
         }
         break;
-    case 2:
+    case STEP_UNUSED_2:
         break;
     }
 }
 
-/* STATE_DAMAGE: plays the vine's group 2, then returns to STATE_WAIT. */
+/* STATE_DAMAGE: plays the vine's motion "hit", then returns to STATE_WAIT. */
 void Vine::UpdateDamage(float dt) {
     switch (m_step) {
-    case 0:
-        SetSequenceGroup(0, 2);
-        m_step = 1;
+    case STEP_ENTER:
+        SetSequenceGroup(MODEL_VINE, VINE_GROUP_HIT);
+        m_step = STEP_RUN;
         break;
-    case 1:
-        if (IsSequenceFinished(0)) {
+    case STEP_RUN:
+        if (IsSequenceFinished(MODEL_VINE)) {
             SetState(STATE_WAIT);
         }
         break;
-    case 2:
+    case STEP_UNUSED_2:
         break;
     }
 }
 
 void Vine::SetupSequences() {
-    m_motions[0] = m_models[0]->GetMotionPlayWork(s_vine);
-    m_motionBases[0] = m_models[0]->GetMotionID(s_vine);
-    m_sequences[0] = new MotionSequenceModule;
-    m_sequences[0]->SetData(&s_vineSequences);
-    m_sequences[0]->fn_800C9484(0);
+    m_motions[MODEL_VINE] = m_models[MODEL_VINE]->GetMotionPlayWork(s_vine);
+    m_motionBases[MODEL_VINE] = m_models[MODEL_VINE]->GetMotionID(s_vine);
+    m_sequences[MODEL_VINE] = new MotionSequenceModule;
+    m_sequences[MODEL_VINE]->SetData(&s_vineSequences);
+    m_sequences[MODEL_VINE]->fn_800C9484(VINE_GROUP_WAIT);
 
-    m_motions[1] = m_models[1]->GetMotionPlayWork(s_seed);
-    m_motionBases[1] = m_models[1]->GetMotionID(s_seed);
-    m_sequences[1] = new MotionSequenceModule;
-    m_sequences[1]->SetData(&s_seedSequences);
-    m_sequences[1]->fn_800C9484(0);
+    m_motions[MODEL_SEED] = m_models[MODEL_SEED]->GetMotionPlayWork(s_seed);
+    m_motionBases[MODEL_SEED] = m_models[MODEL_SEED]->GetMotionID(s_seed);
+    m_sequences[MODEL_SEED] = new MotionSequenceModule;
+    m_sequences[MODEL_SEED]->SetData(&s_seedSequences);
+    m_sequences[MODEL_SEED]->fn_800C9484(SEED_GROUP_CLOSE);
 }
 
 /* An ordinary member that only the destructor calls; the original expands it there. Its place in
  * the file follows from MotionSequenceModule's destructor, whose copy stands behind the first
  * function that uses it: between UpdateSequences and SetupSequences (USA (GUPE8P) 0x8014EFB4). */
 void Vine::DeleteSequences() {
-    for (int i = 0; i < 2; i++) {
+    for (int i = 0; i < MODEL_COUNT; i++) {
         if (m_sequences[i] != 0) {
             delete m_sequences[i];
             m_sequences[i] = 0;
@@ -505,7 +516,7 @@ void Vine::DeleteSequences() {
 }
 
 void Vine::UpdateSequences(float dt) {
-    for (int i = 0; i < 2; i++) {
+    for (int i = 0; i < MODEL_COUNT; i++) {
         if (m_sequences[i] != 0) {
             if (boost::shared_ptr<_stMtnPlayWork> motion = m_motions[i].lock()) {
                 m_sequences[i]->fn_800C9178(motion.get(), m_motionBases[i], dt);
@@ -562,16 +573,16 @@ namespace Vine {
 
 const char *FireBall::s_name = "FireBall";
 
-FireBallParam_8014EDBC::FireBallParam_8014EDBC() : m_lifetime(5.0f) {}
+FireBallParam::FireBallParam() : m_lifetime(5.0f) {}
 
-FireBallParam_8014EDBC &FireBallParam_8014EDBC::operator=(const FireBallParam_8014EDBC &other) {
+FireBallParam &FireBallParam::operator=(const FireBallParam &other) {
     m_position = other.m_position;
     m_velocity = other.m_velocity;
     m_lifetime = other.m_lifetime;
     return *this;
 }
 
-FireBall::FireBall(Task *parent, const FireBallParam_8014EDBC &param) : Task(parent) {
+FireBall::FireBall(Task *parent, const FireBallParam &param) : Task(parent) {
     m_name = s_name;
     m_param = param;
     m_clump = RpClumpClone(static_cast<RpClump *>(
@@ -593,7 +604,7 @@ FireBall::FireBall(Task *parent, const FireBallParam_8014EDBC &param) : Task(par
         m_charCollision->m_collisionCallback =
             GadgetColliDetectCallback(boost::bind(&FireBall::OnCollision, this, _1));
     }
-    m_state = 0;
+    m_state = STATE_START;
 }
 
 FireBall::~FireBall() {
@@ -609,30 +620,30 @@ FireBall::~FireBall() {
 
 void FireBall::Update(float dt) {
     switch (m_state) {
-    case 0:
-        m_state = 1;
+    case STATE_START:
+        m_state = STATE_FLYING;
         break;
-    case 1: {
+    case STATE_FLYING: {
         Vector3 hit;
 
         Vector3 end = m_charInfo->m_position + m_param.m_velocity;
         if (ProbeSegment(&hit, m_charInfo->m_position, end)) {
             m_charInfo->m_position = hit;
-            m_state = 2;
+            m_state = STATE_BURST;
         } else {
             m_charInfo->m_position += m_param.m_velocity;
         }
         m_param.m_lifetime -= dt;
         if (m_param.m_lifetime < 0.0f) {
-            m_state = 3;
+            m_state = STATE_FINISHED;
         }
         break;
     }
-    case 2:
+    case STATE_BURST:
         FireBallBlast::Create(&m_charInfo->m_position);
-        m_state = 3;
+        m_state = STATE_FINISHED;
         break;
-    case 3:
+    case STATE_FINISHED:
         Finish();
         break;
     }
@@ -667,12 +678,12 @@ void FireBall::UpdateClumpPosition() {
 }
 
 void FireBall::OnCollision(ColliDetectArgs &args) {
-    if (m_state == 1) {
-        m_state = 2;
+    if (m_state == STATE_FLYING) {
+        m_state = STATE_BURST;
     }
 }
 
-void FireBall::Create(const FireBallParam_8014EDBC &param) {
+void FireBall::Create(const FireBallParam &param) {
     new FireBall(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), param);
 }
 
@@ -690,7 +701,7 @@ FireBallBlast::FireBallBlast(Task *parent, const Vector3 *position) : Task(paren
     Vector3 direction(0.0f, 1.0f, 0.0f);
 
     PlayStageEffect(&m_position, &direction, 0x1A);
-    m_state = 0;
+    m_state = STATE_START;
     m_timer = 0.0f;
     m_radius = 0.0f;
 }
@@ -699,16 +710,16 @@ FireBallBlast::~FireBallBlast() {}
 
 void FireBallBlast::Update(float dt) {
     switch (m_state) {
-    case 0:
+    case STATE_START:
         m_timer = 0.0f;
-        m_state = 1;
+        m_state = STATE_DELAY;
         m_radius = 5.0f;
         AudioManager::Instance()->Play(0x7544, &m_position, 0, SE_OPTION_POSITION);
         break;
-    case 1:
+    case STATE_DELAY:
         m_timer += dt;
         if (m_timer >= 0.13f) {
-            m_state = 2;
+            m_state = STATE_GROWING;
             m_timer = 0.0f;
             if (m_charCollision.get() != 0) {
                 boost::weak_ptr<CharaColliAttack> weakAttack =
@@ -726,11 +737,11 @@ void FireBallBlast::Update(float dt) {
             }
         }
         break;
-    case 2:
+    case STATE_GROWING:
         m_timer += dt;
         if (m_timer >= 0.87f) {
             m_timer = 0.87f;
-            m_state = 3;
+            m_state = STATE_FINISHED;
         }
         /* The radius grows from 5 to 15 while the timer runs to 0.87. */
         m_radius = (15.0f - 5.0f) / 0.87f * m_timer + 5.0f;
@@ -741,7 +752,7 @@ void FireBallBlast::Update(float dt) {
             m_charCollision->m_probe->SetSize(m_radius, -2, 0.0f, 0.0f);
         }
         break;
-    case 3:
+    case STATE_FINISHED:
         Finish();
         break;
     }

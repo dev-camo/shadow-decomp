@@ -11,7 +11,11 @@
 /* The gadget parameters in the order of the descriptor's table. ReadOwner converts the three
  * lengths from metres to the game's units. */
 struct MonsterControlParams {
-    /* 0x0 */ s32 kind;      /* "0:START 1:MISS 2:END"; passed on to the monster */
+    /* The values of kind, named after the descriptor's label "0:START 1:MISS 2:END". What they do
+     * stands at Monster::OnControl. */
+    enum Kind { KIND_START = 0, KIND_MISS = 1, KIND_END = 2 };
+
+    /* 0x0 */ s32 kind;      /* Kind; passed on to the monster */
     /* 0x4 */ float xLength; /* X_LENGTH m */
     /* 0x8 */ float yLength; /* Y_LENGTH m */
     /* 0xC */ float zLength; /* Z_LENGTH m */

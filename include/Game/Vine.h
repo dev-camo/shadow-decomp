@@ -45,19 +45,39 @@ CHECK_SIZEOF(VineParams, 0xC);
  * and grows again (behaviour inferred). Method and member names are inferred. */
 class Vine : public Gadget {
   public:
-    /* m_state values (names inferred from what each state does). Nothing in this file enters
-     * states 5 and 8; UpdateBody has an empty case for 8. */
-    enum {
+    /* The values of m_state (names inferred from what each state does). Nothing enters the unused
+     * ones; UpdateBody has an empty case for STATE_UNUSED_8. */
+    enum State {
         STATE_START,
         STATE_WAIT,
         STATE_ATTACK,
         STATE_DIE,
         STATE_DEAD,
-        STATE_5,
+        STATE_UNUSED_5,
         STATE_REVIVE,
         STATE_DAMAGE,
-        STATE_8
+        STATE_UNUSED_8
     };
+
+    /* The values of m_step (names inferred). Nothing sets STEP_UNUSED_2, for which every state
+     * function has an empty case. */
+    enum Step { STEP_ENTER = 0, STEP_RUN = 1, STEP_UNUSED_2 = 2 };
+
+    /* The indices of the two models and of what belongs to them. */
+    enum Model { MODEL_VINE = 0, MODEL_SEED = 1, MODEL_COUNT = 2 };
+
+    /* The groups of the vine's motion sequence, one for each motion of JG0000FVINE.MTP, with the
+     * motions' names in that file. */
+    enum VineGroup {
+        VINE_GROUP_WAIT = 0,
+        VINE_GROUP_SHOT = 1,
+        VINE_GROUP_HIT = 2,
+        VINE_GROUP_DIE = 3,
+        VINE_GROUP_GROW = 4
+    };
+
+    /* The same for the seed's motion sequence and JG0000FVINESEED.MTP. */
+    enum SeedGroup { SEED_GROUP_CLOSE = 0, SEED_GROUP_OPEN = 1 };
 
     Vine(Task *parent, SetAdapter *owner);
     virtual ~Vine();
@@ -73,9 +93,9 @@ class Vine : public Gadget {
     static void Create(SetAdapter *owner);
 
     /* Enters state and restarts its steps. */
-    void SetState(int state) {
+    void SetState(State state) {
         m_state = state;
-        m_step = 0;
+        m_step = STEP_ENTER;
     }
 
     /* Reads the position, the rotation and the parameters from the owner, restores the full
@@ -121,7 +141,7 @@ class Vine : public Gadget {
     void DeleteSequences();
     /* Advances both motion sequences by dt. */
     void UpdateSequences(float dt);
-    /* Selects group of the motion sequence of model (0: the vine, 1: the seed). */
+    /* Selects group of the motion sequence of model, a VineGroup or a SeedGroup. */
     void SetSequenceGroup(int model, int group);
     /* Whether the motion sequence of model has played its group to the end. */
     bool IsSequenceFinished(int model);
@@ -130,77 +150,77 @@ class Vine : public Gadget {
 
     /* 0x30 */ VineParams m_params;
     /* 0x3C */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
-    /* 0x44 */ boost::shared_ptr<GadgetModelInfo> m_models[2]; /* the vine and the seed */
+    /* 0x44 */ boost::shared_ptr<GadgetModelInfo> m_models[MODEL_COUNT];
     /* 0x54 */ boost::shared_ptr<Target> m_target;
     /* 0x5C */ Vector3 m_targetPosition;
     /* 0x68 */ float m_health;
     /* 0x6C */ float m_timer;
     /* The vine model's frame with id 1, where fire balls start. */
     /* 0x70 */ RwFrame *m_launchFrame;
-    /* 0x74 */ boost::weak_ptr<_stMtnPlayWork> m_motions[2];
+    /* 0x74 */ boost::weak_ptr<_stMtnPlayWork> m_motions[MODEL_COUNT];
     /* fn_800C9178 passes the low 16 bits of the base - 1 plus the resolved motion number. */
-    /* 0x84 */ s32 m_motionBases[2];
-    /* 0x8C */ MotionSequenceModule *m_sequences[2];
+    /* 0x84 */ s32 m_motionBases[MODEL_COUNT];
+    /* 0x8C */ MotionSequenceModule *m_sequences[MODEL_COUNT];
     /* 0x94 */ boost::weak_ptr<CharInfo> m_targetInfo;
     /* Constructed and destroyed with the gadget; no code here reads or writes it. */
     /* 0x9C */ boost::weak_ptr<Target> field_0x9C;
-    /* 0xA4 */ s32 m_state;
-    /* 0 when a state is entered, 1 once it has started; the state functions also have an empty
-     * case for 2, which nothing here sets. */
-    /* 0xA8 */ s32 m_step;
+    /* 0xA4 */ State m_state;
+    /* 0xA8 */ Step m_step; /* STEP_ENTER until the state function has run once */
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */
 CHECK_SIZEOF(Vine, 0xB0);
 
-/* What a fire ball is created with (placeholder name; the binary does not name it). The
- * constructor only sets the lifetime, and the assignment copies the members one by one, the
- * vectors with their out-of-line assignment. */
-struct FireBallParam_8014EDBC {
-    FireBallParam_8014EDBC();
-    FireBallParam_8014EDBC &operator=(const FireBallParam_8014EDBC &other);
+/* What a fire ball is created with (name inferred; the binary does not name it). The constructor
+ * only sets the lifetime, and the assignment copies the members one by one, the vectors with their
+ * out-of-line assignment. */
+struct FireBallParam {
+    FireBallParam();
+    FireBallParam &operator=(const FireBallParam &other);
 
     /* 0x00 */ Vector3 m_position;
     /* Added to the position at each flying update whose segment meets no world. */
     /* 0x0C */ Vector3 m_velocity;
     /* 0x18 */ float m_lifetime;
 };
-CHECK_SIZEOF(FireBallParam_8014EDBC, 0x1C);
+CHECK_SIZEOF(FireBallParam, 0x1C);
 
 /* Vine::FireBall (class name from RTTI): the fire ball that the vine shoots. A clone of the clump
- * JG0000FVINEBALL.DFF with the collision of JG0000FVINEBALL.CCL. Its first update sets the flying
- * state (1) without moving it; the clump and m_charCollision are still updated in that update, and
- * m_charCollision can already call the collision callback. Each flying update adds its velocity to
- * the position unless the segment to its next position meets the world, in which case it moves to
- * the hit point and marks a blast; its probe's collision callback also marks a blast while it
- * flies. A marked blast creates a Vine::FireBallBlast at the next update and enters state 3. When
- * the lifetime, which only flying updates reduce, becomes negative the update also enters state 3
- * (still updating the clump and m_charCollision that time); in an update where the segment hits and
- * the lifetime runs out, the expiry overwrites the marked blast and no blast is created. State 3
- * finishes the task at the next update (behaviour inferred). Method and member names are
- * inferred. */
+ * JG0000FVINEBALL.DFF with the collision of JG0000FVINEBALL.CCL. Its first update enters
+ * STATE_FLYING without moving it; the clump and m_charCollision are still updated in that update,
+ * and m_charCollision can already call the collision callback. Each flying update adds its velocity
+ * to the position unless the segment to its next position meets the world, in which case it moves
+ * to the hit point and enters STATE_BURST; its probe's collision callback also does so while it
+ * flies. STATE_BURST creates a Vine::FireBallBlast at the next update and enters STATE_FINISHED.
+ * When the lifetime, which only flying updates reduce, becomes negative the update also enters
+ * STATE_FINISHED (still updating the clump and m_charCollision that time); in an update where the
+ * segment hits and the lifetime runs out, the expiry overwrites STATE_BURST and no blast is
+ * created. STATE_FINISHED finishes the task at the next update (behaviour inferred). Method and
+ * member names are inferred. */
 class FireBall : public Task {
   public:
-    FireBall(Task *parent, const FireBallParam_8014EDBC &param);
+    /* The values of m_state (names inferred). */
+    enum State { STATE_START = 0, STATE_FLYING = 1, STATE_BURST = 2, STATE_FINISHED = 3 };
+
+    FireBall(Task *parent, const FireBallParam &param);
     virtual ~FireBall();
     virtual void Update(float dt);
 
     /* Creates a fire ball under the Gadget root. */
-    static void Create(const FireBallParam_8014EDBC &param);
+    static void Create(const FireBallParam &param);
 
     /* Moves the clump's frame to the character info's position. */
     void UpdateClumpPosition();
-    /* The probe's collision callback: a flying fire ball (state 1) blasts at the next update. */
+    /* The probe's collision callback: in STATE_FLYING, enters STATE_BURST. */
     void OnCollision(ColliDetectArgs &args);
 
     static const char *s_name;
 
     /* 0x28 */ RpClump *m_clump;
-    /* 0x2C */ FireBallParam_8014EDBC m_param;
+    /* 0x2C */ FireBallParam m_param;
     /* 0x48 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x50 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
     /* 0x58 */ boost::shared_ptr<GadgetCharCollision> m_charCollision;
-    /* 0 after construction, 1 flying, 2 to blast at the next update, 3 finished. */
-    /* 0x60 */ s32 m_state;
+    /* 0x60 */ State m_state;
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */
 CHECK_SIZEOF(FireBall, 0x68);
@@ -213,6 +233,14 @@ CHECK_SIZEOF(FireBall, 0x68);
  * it finishes (behaviour inferred). Method and member names are inferred. */
 class FireBallBlast : public Task {
   public:
+    /* The values of m_state (names inferred). */
+    enum State {
+        STATE_START = 0, /* until the first update */
+        STATE_DELAY = 1, /* the 0.13 seconds before the attack */
+        STATE_GROWING = 2,
+        STATE_FINISHED = 3
+    };
+
     FireBallBlast(Task *parent, const Vector3 *position);
     virtual ~FireBallBlast();
     virtual void Update(float dt);
@@ -229,8 +257,7 @@ class FireBallBlast : public Task {
     /* 0x34 */ boost::shared_ptr<GadgetCharCollision> m_charCollision;
     /* 0x3C */ float m_radius;
     /* 0x40 */ float m_timer;
-    /* 0 after construction, then 1, 2 while the radius grows, 3 finished. */
-    /* 0x44 */ s32 m_state;
+    /* 0x44 */ State m_state;
 };
 CHECK_SIZEOF(FireBallBlast, 0x48);
 

@@ -32,8 +32,9 @@ Score::Score(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_id(-1) 
     CopyFromOwner(owner);
     m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, s_modelFile);
 
-    if (ManagerTask::s_table != 0 && ManagerTask::s_table->IsState(m_id, kShootingGameStarted)) {
-        if (!ManagerTask::s_table->TestFlag(m_id)) {
+    if (ManagerTask::s_table != 0 &&
+        ManagerTask::s_table->IsState(m_id, GameEntry::STATE_STARTED)) {
+        if (!ManagerTask::s_table->HasHitMotionEnded(m_id)) {
             SetupModel(1);
             m_model->SetupMotion("hit");
             m_model->EnableMotionYMove();
@@ -45,7 +46,7 @@ Score::Score(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_id(-1) 
 
                 stMtnRequestCurrentFrame(motion.get(), 0, frame);
             }
-            m_state = 2;
+            m_state = STATE_HIT_MOTION;
         } else {
             SetupModel(2);
             m_model->SetupMotion("act");
@@ -58,7 +59,7 @@ Score::Score(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_id(-1) 
 
                 stMtnRequestCurrentFrame(motion.get(), 0, frame);
             }
-            m_state = 3;
+            m_state = STATE_ACT_MOTION;
         }
     } else {
         SetupModel(0);
@@ -73,31 +74,32 @@ void Score::UpdateBody(float dt) {
     m_model->Update(dt);
 
     switch (m_state) {
-    case 0:
-        m_state = 1;
+    case STATE_START:
+        m_state = STATE_WAITING;
         break;
 
-    case 1:
+    case STATE_WAITING:
         if (ManagerTask::s_table != 0) {
-            if (ManagerTask::s_table->IsState(m_id, kShootingGameStarted)) {
+            if (ManagerTask::s_table->IsState(m_id, GameEntry::STATE_STARTED)) {
                 ClearModel();
                 SetupModel(1);
                 m_model->SetupMotion("hit");
                 m_model->EnableMotionYMove();
                 m_model->RequestMotion("hit");
                 UpdateModelMatrix();
-                m_state = 2;
-            } else if (ManagerTask::s_table->IsState(m_id, kShootingGameReset)) {
-                m_state = 5;
+                m_state = STATE_HIT_MOTION;
+            } else if (ManagerTask::s_table->IsState(m_id, GameEntry::STATE_RESET)) {
+                m_state = STATE_FINISHING;
             }
         }
         break;
 
-    case 2: {
-        if (ManagerTask::s_table != 0 && ManagerTask::s_table->IsState(m_id, kShootingGameReset)) {
+    case STATE_HIT_MOTION: {
+        if (ManagerTask::s_table != 0 &&
+            ManagerTask::s_table->IsState(m_id, GameEntry::STATE_RESET)) {
             m_model->StartBlink(-1.0f);
             m_timer = 2.0f;
-            m_state = 5;
+            m_state = STATE_FINISHING;
             break;
         }
 
@@ -106,15 +108,15 @@ void Score::UpdateBody(float dt) {
             boost::shared_ptr<_stMtnPlayWork> motion = weakMotion.lock();
 
             if (stMtnControlWorkFlag(motion.get(), 0, 3, ST_MTN_FLAG_CTRL_READ)) {
-                m_state = 3;
+                m_state = STATE_ACT_MOTION;
                 ClearModel();
                 SetupModel(2);
                 m_model->SetupMotion("act");
                 m_model->EnableMotionYMove();
                 m_model->RequestMotion("act");
-                ManagerTask::s_table->SetFlag(m_id);
+                ManagerTask::s_table->SetHitMotionEnded(m_id);
             }
-            if (m_hitFlags.Test(0)) {
+            if (m_hitFlags.Test(HIT_FLAG_STARTED_GAME)) {
                 MotionRange range;
 
                 stMtnGetRange(motion.get(), 0, &range);
@@ -124,11 +126,12 @@ void Score::UpdateBody(float dt) {
         break;
     }
 
-    case 3: {
-        if (ManagerTask::s_table != 0 && ManagerTask::s_table->IsState(m_id, kShootingGameReset)) {
+    case STATE_ACT_MOTION: {
+        if (ManagerTask::s_table != 0 &&
+            ManagerTask::s_table->IsState(m_id, GameEntry::STATE_RESET)) {
             m_model->StartBlink(-1.0f);
             m_timer = 2.0f;
-            m_state = 5;
+            m_state = STATE_FINISHING;
             break;
         }
 
@@ -137,11 +140,11 @@ void Score::UpdateBody(float dt) {
             boost::shared_ptr<_stMtnPlayWork> motion = weakMotion.lock();
 
             if (stMtnControlWorkFlag(motion.get(), 0, 3, ST_MTN_FLAG_CTRL_READ)) {
-                m_state = 5;
+                m_state = STATE_FINISHING;
                 m_timer = 2.0f;
                 m_model->StartBlink(-1.0f);
             }
-            if (m_hitFlags.Test(0)) {
+            if (m_hitFlags.Test(HIT_FLAG_STARTED_GAME)) {
                 MotionRange range;
 
                 stMtnGetRange(motion.get(), 0, &range);
@@ -174,15 +177,15 @@ void Score::UpdateBody(float dt) {
         break;
     }
 
-    case 5:
+    case STATE_FINISHING:
         m_timer -= dt;
         if (m_timer <= 0.0f) {
-            m_state = 6;
+            m_state = STATE_FINISHED;
         }
         break;
 
-    case 6:
-        if (m_hitFlags.Test(0) && ManagerTask::s_table != 0) {
+    case STATE_FINISHED:
+        if (m_hitFlags.Test(HIT_FLAG_STARTED_GAME) && ManagerTask::s_table != 0) {
             ManagerTask::s_table->Finish(m_id, m_attacker);
         }
         Deactivate();
@@ -204,7 +207,7 @@ void Score::CopyFromOwner(SetAdapter *owner) {
     owner->GetPosition(&m_charInfo->m_position);
     owner->GetRotation(&m_charInfo->m_rotation);
     owner->GetParams(&m_id, sizeof(m_id));
-    m_state = 0;
+    m_state = STATE_START;
     m_timer = 0.0f;
     m_count = -1;
     for (int i = 0; i < kScorePartCount; i++) {
@@ -222,7 +225,7 @@ void Score::UpdateModelMatrix() {
 void Score::OnDamage(AttackCallbackParam &param) {
     param.m_result = ATTACK_RESULT_BLOCKED;
 
-    if (m_state == 1) {
+    if (m_state == STATE_WAITING) {
         if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
             if (attack->m_kindFlags & ATTACK_KIND_CHAOS_BLAST) {
                 param.m_result = ATTACK_RESULT_DESTROYED;
@@ -248,11 +251,11 @@ void Score::OnDamage(AttackCallbackParam &param) {
         }
 
         if (ManagerTask::s_table != 0 &&
-            !ManagerTask::s_table->IsState(m_id, kShootingGameStarted)) {
+            !ManagerTask::s_table->IsState(m_id, GameEntry::STATE_STARTED)) {
             ManagerTask::s_table->Start(m_id);
-            m_hitFlags.Set(0);
+            m_hitFlags.Set(HIT_FLAG_STARTED_GAME);
         }
-    } else if (m_state == 2 || m_state == 3) {
+    } else if (m_state == STATE_HIT_MOTION || m_state == STATE_ACT_MOTION) {
         if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
             if (attack->m_kindFlags & ATTACK_KIND_CHAOS_BLAST) {
                 param.m_result = ATTACK_RESULT_DESTROYED;
@@ -300,10 +303,10 @@ bool Score::IsFinished() {
             return true;
         }
 
-        /* A panel whose attack put the entry into state 1 does not test the range while the entry
-         * stays in that state. */
-        if (m_hitFlags.Test(0) && ManagerTask::s_table != 0 &&
-            ManagerTask::s_table->IsState(m_id, kShootingGameStarted)) {
+        /* A panel whose attack started the entry does not test the range while the entry stays
+         * started. */
+        if (m_hitFlags.Test(HIT_FLAG_STARTED_GAME) && ManagerTask::s_table != 0 &&
+            ManagerTask::s_table->IsState(m_id, GameEntry::STATE_STARTED)) {
             return false;
         }
 

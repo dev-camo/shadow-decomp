@@ -16,26 +16,36 @@ class AttackCallbackParam;
 } // namespace SonicteamUSA
 
 /* BreakObj (class name from RTTI; the gadget's descriptor is "BRK_OBJ"): a breakable object of the
- * BREAKOBJ.BIN model whose "kind" parameter selects the model entry; OnDamage names the kinds 0 and
- * 1. The constructor reads the kind (m_kind has no other initial value, so when the owner's
- * parameter size is not 4 it keeps what the allocation held), sets up the model entry of that kind
- * and, when attaching the character info to that entry's part (EnableCollisionSetting) returns true
- * and the part's attack object still exists, registers OnDamage with that attack object. The
- * constructor does not check the model pointer before its own calls: a failed GadgetModelInfo
- * allocation stores null and the constructor still calls the model's CreateModel. The first update
- * after construction switches the state from 0 to 1; OnDamage switches an accepted attack's state 1
- * to 2, and the first update whose state switch then reads state 2 starts the break effect, calls
- * SetAdapter::Deactivate on the owner and finishes the task (behaviour inferred). Each update runs
- * the model update before that switch. All member names, and the method names marked "(name
- * inferred)", are not original; the parameters' pointer, reference and const spellings are
- * inferred. */
+ * BREAKOBJ.BIN model whose "kind" parameter selects the model entry. The constructor reads the kind
+ * (m_kind has no other initial value, so when the owner's parameter size is not 4 it keeps what the
+ * allocation held), sets up the model entry of that kind and, when attaching the character info to
+ * that entry's part (EnableCollisionSetting) returns true and the part's attack object still
+ * exists, registers OnDamage with that attack object. The constructor does not check the model
+ * pointer before its own calls: a failed GadgetModelInfo allocation stores null and the constructor
+ * still calls the model's CreateModel. The first update after construction enters STATE_WAITING;
+ * OnDamage enters STATE_HIT for an accepted attack, and the first update whose state switch then
+ * reads it starts the break effect, calls SetAdapter::Deactivate on the owner and finishes the task
+ * (behaviour inferred). Each update runs the model update before that switch. All member names, and
+ * the method names marked "(name inferred)", are not original; the parameters' pointer, reference
+ * and const spellings are inferred. */
 class BreakObj : public Gadget {
   public:
+    /* The values of m_kind, named after the models BRKOBJGUN.DFF and BRKOBJBK.DFF of
+     * BREAKOBJ.BIN. */
+    enum Kind { KIND_GUN = 0, KIND_BK = 1 };
+
+    /* The values of m_state (names inferred). */
+    enum State {
+        STATE_START = 0, /* after construction, until the first update */
+        STATE_WAITING = 1,
+        STATE_HIT = 2 /* after an accepted attack; the next update breaks the object */
+    };
+
     BreakObj(Task *parent, SetAdapter *owner);
     virtual ~BreakObj();
-    /* Advances the model when there is one (GadgetModelInfo::Update), then reads the state: state 0
-     * switches to state 1; state 2 calls StartBreakEffect, calls SetAdapter::Deactivate on the
-     * owner (the owner pointer is not checked) and finishes the task; the other states do nothing.
+    /* Advances the model when there is one (GadgetModelInfo::Update), then reads the state:
+     * STATE_START switches to STATE_WAITING; STATE_HIT calls StartBreakEffect, calls
+     * SetAdapter::Deactivate on the owner (the owner pointer is not checked) and finishes the task.
      * The model update runs before the state switch (name inferred). */
     virtual void UpdateBody(float dt);
     /* ReadOwner and UpdateModelMatrix, then nothing more without a model. When the kind read
@@ -60,9 +70,9 @@ class BreakObj : public Gadget {
     void UpdateModelMatrix();
     /* The damage callback of the kind's part (name inferred). In STATE_WAITING, an attack that is
      * not a jump and whose attack object still exists gives its owner, when there is one,
-     * SCORE_BREAK_OBJ_GUN for kind 0 or SCORE_BREAK_OBJ_BK for kind 1 (nothing for another kind),
-     * gets ATTACK_RESULT_DESTROYED and switches the state to STATE_HIT. Every other attack is
-     * blocked. */
+     * SCORE_BREAK_OBJ_GUN for KIND_GUN or SCORE_BREAK_OBJ_BK for KIND_BK (nothing for another
+     * kind), gets ATTACK_RESULT_DESTROYED and switches the state to STATE_HIT. Every other attack
+     * is blocked. */
     void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Does nothing without a model or without a model entry 1000 plus the kind
      * (GadgetModelInfo::GetPartInfo). Otherwise breaks the clump that ResourceManager::GetData
@@ -74,19 +84,14 @@ class BreakObj : public Gadget {
      * inferred). */
     void StartBreakEffect();
 
-    /* The values of m_state (names inferred). */
-    enum State { STATE_RESET = 0, STATE_WAITING = 1, STATE_HIT = 2 };
-
     static const char *s_name;
 
     /* The kind whose model entry the constructor or ResetFromOwner last set up (name inferred). */
     /* 0x30 */ s32 m_loadedKind;
     /* 0x34 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x3C */ GadgetModelInfo *m_model;
-    /* 0x40 */ s32 m_kind; /* the "kind" parameter */
-    /* STATE_RESET after construction, STATE_WAITING from the first update, STATE_HIT after an
-     * accepted attack. */
-    /* 0x44 */ s32 m_state;
+    /* 0x40 */ s32 m_kind; /* Kind; the "kind" parameter */
+    /* 0x44 */ State m_state;
 };
 CHECK_SIZEOF(BreakObj, 0x48);
 

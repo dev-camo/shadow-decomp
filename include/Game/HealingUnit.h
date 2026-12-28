@@ -61,7 +61,7 @@ class HealingBlast : public Task {
     /* 0x30 */ boost::shared_ptr<GadgetCharCollision> m_charCollision; /* of the sphere probe */
     /* 0x38 */ boost::weak_ptr<CharInfo> m_owner; /* the sender of the RecoverCommands */
     /* 0x40 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
-    /* 0x48 */ s32 m_state;    /* a State */
+    /* 0x48 */ State m_state;
     /* 0x4C */ float m_amount; /* passed to each RecoverCommand; fn_80107060 passes 1 */
     /* 0x50 */ float m_timer;  /* seconds left in STATE_RUNNING */
 };

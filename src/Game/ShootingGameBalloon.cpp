@@ -27,6 +27,8 @@
 
 using ShootingGame::Balloon;
 using ShootingGame::BalloonGenerator;
+using ShootingGame::BalloonParam;
+using ShootingGame::GameEntry;
 using ShootingGame::ManagerTask;
 using ShootingGame::RandomSampling;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
@@ -39,7 +41,7 @@ static int s_effects[4] = {25, 31, 19, 14};
 const char *Balloon::s_name = "ShootingGame::Balloon";
 const char *BalloonGenerator::s_name = "ShootingGame::BalloonGenerator";
 
-Balloon::Balloon(Task *parent, const UnkBalloonParam_8013B2C0 &param) : Task(parent) {
+Balloon::Balloon(Task *parent, const BalloonParam &param) : Task(parent) {
     m_name = s_name;
     m_param = param;
     m_charInfo =
@@ -58,7 +60,7 @@ Balloon::Balloon(Task *parent, const UnkBalloonParam_8013B2C0 &param) : Task(par
     }
 
     m_target = fn_801E72DC(0xC00);
-    m_state = 0;
+    m_state = STATE_START;
     UpdateModelMatrix();
 }
 
@@ -68,19 +70,19 @@ Balloon::~Balloon() {
 
 void Balloon::Update(float dt) {
     switch (m_state) {
-    case 0:
-        m_state = 1;
+    case STATE_START:
+        m_state = STATE_RISING;
         break;
 
-    case 1:
+    case STATE_RISING:
         m_charInfo->m_position.y += 30.0f * m_param.m_speed * dt;
 
         if (m_charInfo->m_position.y - m_param.m_position.y > m_param.m_height) {
-            m_state = 3;
+            m_state = STATE_FINISHED;
         }
         break;
 
-    case 2: {
+    case STATE_BURST: {
         int id = m_param.m_id;
 
         switch (m_param.m_kind) {
@@ -118,11 +120,11 @@ void Balloon::Update(float dt) {
             AudioManager::Instance()->Play(0x7435, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         }
 
-        m_state = 3;
+        m_state = STATE_FINISHED;
         break;
     }
 
-    case 3:
+    case STATE_FINISHED:
         Finish();
         break;
     }
@@ -144,7 +146,7 @@ void Balloon::UpdateModelMatrix() {
 }
 
 void Balloon::OnDamage(AttackCallbackParam &param) {
-    if (m_state == 1) {
+    if (m_state == STATE_RISING) {
         if (boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock()) {
             if (attack->m_kindFlags & ATTACK_KIND_JUMP) {
                 param.m_result = ATTACK_RESULT_BLOCKED;
@@ -153,13 +155,13 @@ void Balloon::OnDamage(AttackCallbackParam &param) {
         }
 
         param.m_result = ATTACK_RESULT_DESTROYED;
-        m_state = 2;
+        m_state = STATE_BURST;
     } else {
         param.m_result = ATTACK_RESULT_BLOCKED;
     }
 }
 
-void Balloon::Create(const UnkBalloonParam_8013B2C0 &param) {
+void Balloon::Create(const BalloonParam &param) {
     new Balloon(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), param);
 }
 
@@ -177,21 +179,21 @@ BalloonGenerator::~BalloonGenerator() {}
 
 void BalloonGenerator::UpdateBody(float dt) {
     switch (m_state) {
-    case 0:
+    case STATE_START:
         if (m_params.id > 0) {
-            m_state = 1;
+            m_state = STATE_WAITING;
         } else {
-            m_state = 2;
+            m_state = STATE_ACTIVE;
         }
         break;
 
-    case 1:
-        if (ManagerTask::s_table->IsState(m_params.id, kShootingGameStarted)) {
-            m_state = 2;
+    case STATE_WAITING:
+        if (ManagerTask::s_table->IsState(m_params.id, GameEntry::STATE_STARTED)) {
+            m_state = STATE_ACTIVE;
         }
         break;
 
-    case 2:
+    case STATE_ACTIVE:
         m_timer -= dt;
 
         if (m_timer < 0.0f) {
@@ -200,15 +202,15 @@ void BalloonGenerator::UpdateBody(float dt) {
         }
 
         if (m_params.id > 0) {
-            if (ManagerTask::s_table->IsState(m_params.id, kShootingGameFinished)) {
-                m_state = 3;
+            if (ManagerTask::s_table->IsState(m_params.id, GameEntry::STATE_FINISHED)) {
+                m_state = STATE_FINISHED;
             }
         } else if (m_burstCount >= m_params.maxNum) {
-            m_state = 3;
+            m_state = STATE_FINISHED;
         }
         break;
 
-    case 3:
+    case STATE_FINISHED:
         Deactivate();
         Finish();
         break;
@@ -232,7 +234,7 @@ void BalloonGenerator::ReadOwner(SetAdapter *owner) {
     owner->GetPosition(&m_charInfo->m_position);
     owner->GetRotation(&m_charInfo->m_rotation);
     owner->GetParams(&m_params, sizeof(m_params));
-    m_state = 0;
+    m_state = STATE_START;
     m_timer = m_params.sec;
     m_burstCount = 0;
     m_roundCount = 0;
@@ -281,7 +283,7 @@ void BalloonGenerator::Generate(int count) {
         matrix.RotateY(angles->Pop());
         position = matrix * position;
 
-        UnkBalloonParam_8013B2C0 param;
+        BalloonParam param;
 
         param.m_position = position;
         param.m_height = m_params.height;

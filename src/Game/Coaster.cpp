@@ -1,9 +1,9 @@
 /* Coaster (class name from RTTI, file name inferred). While waiting at either end of a path, the
- * gadget can send the player a command to hang on. A ride in state 1 ends with a launch at the
- * configured speed and angle and a period of ignored input. State 2 advances along the path without
- * sending those commands. The settings of the five stages with a coaster (CoasterStage) select the
- * paths and control how each ride ends (behaviour inferred). Definitions are in reverse address
- * order because of deferred inlining. */
+ * gadget can send the player a command to hang on. A ride in STATE_RIDDEN ends with a launch at the
+ * configured speed and angle and a period of ignored input. STATE_EMPTY advances along the path
+ * without sending those commands. The settings of the five stages with a coaster (CoasterStage)
+ * select the paths and control how each ride ends (behaviour inferred). Definitions are in reverse
+ * address order because of deferred inlining. */
 /* TNumEdit.h comes before CharaColliBaseCharInfo.h, in the order their names appear in the unit's
  * .rodata (alphabetical order would reverse them): the unit's .rodata (USA 0x804BECC0) starts with
  * those type names, and its .data (0x80528868) starts with their four RTTI base lists (+0x00,
@@ -75,7 +75,7 @@ struct CoasterStage {
     /* 0x08 */ u32 pathCount;    /* the number of paths */
     /* 0x0C */ const s32 *paths; /* the path number of each path */
     /* 0x10 */ u8 field_0x10;    /* when set, the matrix keeps only the y angle of its rotation */
-    /* 0x11 */ u8 field_0x11;    /* the last argument of the path move in state 2 */
+    /* 0x11 */ u8 field_0x11;    /* the last argument of the path move in STATE_EMPTY */
     /* 0x12 */ u8 field_0x12;    /* gates calls of the model's functions */
     /* 0x13 */ u8 field_0x13;    /* gates the roll that an AccelerateInputCommand adds */
     /* 0x14 */ u8 field_0x14;    /* selects how a ride ends */
@@ -106,6 +106,19 @@ CHECK_SIZEOF(CoasterParams, 0x14);
 
 class Coaster : public Gadget {
   public:
+    /* The values of m_state (names inferred). When field_0x14 of the stage's settings is zero, a
+     * ride that arrives leads to STATE_AT_END, and one that went backwards to STATE_AT_START;
+     * otherwise the gadget finishes. */
+    enum State {
+        STATE_AT_START = 0, /* waits; the next ride goes forwards */
+        STATE_RIDDEN = 1,   /* moves along the path and keeps the character hanging on it */
+        STATE_EMPTY = 2,    /* moves on alone after a LeaveCommand */
+        STATE_AT_END = 3    /* waits; the next ride goes backwards */
+    };
+
+    /* The numbers of the sounds in COASTER.BIN, with their names in that file. */
+    enum Sound { SOUND_START = 0, SOUND_STOP = 1, SOUND_LOOP = 2 };
+
     Coaster(Task *parent, SetAdapter *owner);
     virtual ~Coaster();
     virtual void UpdateBody(float dt);
@@ -145,12 +158,7 @@ class Coaster : public Gadget {
     /* 0x48 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x50 */ boost::shared_ptr<GadgetCharCollision> m_charCollision;
     /* 0x58 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
-    /* States 0 and 3 wait at the path's current position, which is an end of the path after a ride:
-     * from state 0 the next ride goes forward and from state 3 it goes in reverse. When a ride in
-     * state 1 or 2 arrives, UpdateBody picks 3 when the reverse flag is 0 and 0 otherwise, but only
-     * when field_0x14 of the stage's settings is zero; otherwise the state stays. 1 moves along the
-     * path and commands the character, 2 moves along it without (names inferred). */
-    /* 0x60 */ s32 m_state;
+    /* 0x60 */ State m_state;
     /* 0x64 */ CoasterParams m_params;
     /* 0x78 */ s32 m_reversed; /* 1 when the ride goes the other way (inferred) */
     /* The rotation angles of the path, set from GetRotation and by the path move. */
@@ -194,7 +202,7 @@ const char *Coaster::s_name = "Coaster";
  * command unit, model, probe and GadgetCharCollision. The three callbacks must not outlive this
  * object. */
 Coaster::Coaster(Task *parent, SetAdapter *owner)
-    : Gadget(parent, owner), m_state(0), m_reversed(0) {
+    : Gadget(parent, owner), m_state(STATE_AT_START), m_reversed(0) {
     m_name = s_name;
     m_follower = CreateCameraModeUser(0, 0);
     m_follower->m_updateCallback =
@@ -293,8 +301,8 @@ void Coaster::UpdateBody(float dt) {
     }
 
     switch (m_state) {
-    case 0:
-    case 3: {
+    case STATE_AT_START:
+    case STATE_AT_END: {
         /* Waiting: stays at the path's current position. */
         m_charInfo->m_position = m_path->GetPosition();
         m_rotation = m_path.get()->GetRotation(1, 0);
@@ -302,7 +310,7 @@ void Coaster::UpdateBody(float dt) {
         break;
     }
 
-    case 1: {
+    case STATE_RIDDEN: {
         bool arrived = UnkPathManager_8001B494::Instance()->AdvanceAlongPath(
             m_path.get(), m_params.moveSpeed * dt, m_reversed, &m_charInfo->m_position, &m_rotation,
             1);
@@ -340,7 +348,7 @@ void Coaster::UpdateBody(float dt) {
             GadgetBuilder::SoundInfo *soundInfo = GadgetBuilder::FindSoundInfo(
                 static_cast<GadgetBuilder::GadgetData *>(
                     ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, "COASTER.BIN")),
-                1);
+                SOUND_STOP);
 
             if (soundInfo != 0) {
                 AudioManager::Instance()->Play(soundInfo->soundId, &m_charInfo->m_position, 0,
@@ -350,9 +358,9 @@ void Coaster::UpdateBody(float dt) {
 
             if (!s_stage->field_0x14) {
                 if (m_reversed == 0) {
-                    m_state = 3;
+                    m_state = STATE_AT_END;
                 } else {
-                    m_state = 0;
+                    m_state = STATE_AT_START;
                 }
                 m_charCollision->EnableCollisionCallbacks();
                 m_charCollision->DisableCollisionCallbacks(0.4f);
@@ -386,7 +394,7 @@ void Coaster::UpdateBody(float dt) {
         break;
     }
 
-    case 2: {
+    case STATE_EMPTY: {
         bool arrived = UnkPathManager_8001B494::Instance()->AdvanceAlongPath(
             m_path.get(), m_params.moveSpeed * dt, m_reversed, &m_charInfo->m_position, &m_rotation,
             s_stage->field_0x11);
@@ -400,7 +408,7 @@ void Coaster::UpdateBody(float dt) {
             GadgetBuilder::SoundInfo *soundInfo = GadgetBuilder::FindSoundInfo(
                 static_cast<GadgetBuilder::GadgetData *>(
                     ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, "COASTER.BIN")),
-                1);
+                SOUND_STOP);
 
             if (soundInfo != 0) {
                 AudioManager::Instance()->Play(soundInfo->soundId, &m_charInfo->m_position, 0,
@@ -414,9 +422,9 @@ void Coaster::UpdateBody(float dt) {
                     m_model->ReleaseAllMotions();
                 }
                 if (m_reversed == 0) {
-                    m_state = 3;
+                    m_state = STATE_AT_END;
                 } else {
-                    m_state = 0;
+                    m_state = STATE_AT_START;
                 }
             } else {
                 m_model->DisableAllCollisionSettings();
@@ -457,7 +465,7 @@ void Coaster::ResetFromOwner(SetAdapter *owner) {
 
     ReadOwner(owner);
     if (previous.pathNo != m_params.pathNo) {
-        m_state = 0;
+        m_state = STATE_AT_START;
         SetupPath();
         m_charCollision->EnableCollisionCallbacks();
     }
@@ -489,7 +497,7 @@ bool Coaster::IsFinished() {
             return true;
         }
 
-        if (m_state == 2 || m_state == 3) {
+        if (m_state == STATE_EMPTY || m_state == STATE_AT_END) {
             boost::shared_ptr<CharInfo> character =
                 PlayerManager::Instance()->GetPlayer(g_player1Id).lock();
 
@@ -500,7 +508,7 @@ bool Coaster::IsFinished() {
                     return true;
                 }
             }
-        } else if (m_state == 0) {
+        } else if (m_state == STATE_AT_START) {
             if (m_owner->IsOutOfRange()) {
                 Finish();
                 return true;
@@ -640,7 +648,7 @@ void Coaster::SendCommand(boost::shared_ptr<CharInfo> hit) {
 }
 
 void Coaster::OnCollision(ColliDetectArgs &args) {
-    if (m_state == 0 || m_state == 3) {
+    if (m_state == STATE_AT_START || m_state == STATE_AT_END) {
         if (IsTouchedByPlayerCharacter(args.m_hits)) {
             boost::shared_ptr<CharInfo> character =
                 PlayerManager::Instance()->GetPlayer(g_player1Id).lock();
@@ -655,7 +663,7 @@ void Coaster::OnCollision(ColliDetectArgs &args) {
 void Coaster::OnCommand(CharCommand &command) {
     switch (command.m_type) {
     case CharCommand::TYPE_RIDE:
-        if (m_state == 0 || m_state == 3) {
+        if (m_state == STATE_AT_START || m_state == STATE_AT_END) {
             m_charCollision->DisableCollisionCallbacks();
             if (s_stage->field_0x12) {
                 m_model->SetupMotion(0);
@@ -663,7 +671,7 @@ void Coaster::OnCommand(CharCommand &command) {
                 m_model->RequestMotion(0);
             }
 
-            if (m_state == 0) {
+            if (m_state == STATE_AT_START) {
                 m_reversed = 0;
                 if (m_particleCtrl.get() != 0) {
                     m_particleCtrl->PlayRefExternal(1);
@@ -686,24 +694,25 @@ void Coaster::OnCommand(CharCommand &command) {
 
             GadgetBuilder::GadgetData *gadgetData = static_cast<GadgetBuilder::GadgetData *>(
                 ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, "COASTER.BIN"));
-            GadgetBuilder::SoundInfo *soundInfo = GadgetBuilder::FindSoundInfo(gadgetData, 0);
+            GadgetBuilder::SoundInfo *soundInfo =
+                GadgetBuilder::FindSoundInfo(gadgetData, SOUND_START);
 
             if (soundInfo != 0) {
                 AudioManager::Instance()->Play(soundInfo->soundId, &m_charInfo->m_position, 0,
                                                SE_OPTION_POSITION);
             }
 
-            soundInfo = GadgetBuilder::FindSoundInfo(gadgetData, 2);
+            soundInfo = GadgetBuilder::FindSoundInfo(gadgetData, SOUND_LOOP);
             if (soundInfo != 0) {
                 m_sound = PlayLoopFollowing(soundInfo->soundId, &m_charInfo->m_position, this);
             }
-            m_state = 1;
+            m_state = STATE_RIDDEN;
         }
         break;
 
     case CharCommand::TYPE_LEAVE:
         StageCameraSystem::Instance()->ClearExternalBaseCamera(m_follower);
-        m_state = 2;
+        m_state = STATE_EMPTY;
         break;
 
     case CharCommand::TYPE_ACCELERATE_INPUT: {
