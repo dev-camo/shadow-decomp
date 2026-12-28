@@ -4,7 +4,7 @@
 #include "Game/BkGiantAI.h"
 #include "Game/EnemyTemplate.h"
 #include "Game/EnemyWalkerCommon.h"
-#include "Game/UnkEnemySetData.h"
+#include "Game/EnemySetData.h"
 #include "layout_check.h"
 
 class EnemyWeapon;
@@ -14,9 +14,9 @@ class SetAdapter;
 namespace BkGiant {
 
 /* BkGiant's placement parameters (name inferred), in the order of the BK_GIANT parameter table. */
-struct BkGiantSetData : public UnkEnemySetDataCommon {
-    /* Repeats UnkEnemySetData's seven defaults instead of deriving from that record: the original
-     * expands this constructor in BkGiant's (see UnkEnemySetData). */
+struct BkGiantSetData : public EnemySetDataCommon {
+    /* Repeats EnemySetData's seven defaults instead of deriving from that record: the original
+     * expands this constructor in BkGiant's (see EnemySetData). */
     BkGiantSetData() {
         moveRange = 200.0f;
         searchRange = 0.0f;

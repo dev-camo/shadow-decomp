@@ -5,7 +5,7 @@
 #include "Game/BkChaosAI.h"
 #include "Game/EnemyTemplate.h"
 #include "Game/EnemyAttack.h"
-#include "Game/UnkEnemySetData.h"
+#include "Game/EnemySetData.h"
 #include "Game/AudioLoopHandle.h"
 #include "Game/Geometry.h"
 #include "boost/shared_ptr.hpp"
@@ -40,10 +40,10 @@ class BkChibiChaos;
 /* BkChaos's placement parameters (name inferred): the members follow the names and the order of
  * the BK_CHAOS table (USA (GUPE8P) 0x80555D78). Only MaxLife's default differs: the table has 20,
  * the constructor stores 1. */
-struct BkChaosSetData : public UnkEnemySetDataCommon {
+struct BkChaosSetData : public EnemySetDataCommon {
     /* Assigns every default itself. The original expands this constructor in BkChaos's (USA
      * (GUPE8P) 0x802B0B70), which the compiler does not do for a constructor that calls another
-     * inline one, such as UnkEnemySetData's. */
+     * inline one, such as EnemySetData's. */
     BkChaosSetData() {
         moveRange = 200.0f;
         searchRange = 0.0f;

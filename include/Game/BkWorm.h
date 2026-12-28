@@ -4,7 +4,7 @@
 #include "Game/EnemyWalkerCommon.h"
 #include "Game/BkWormAI.h"
 #include "Game/EnemyTemplate.h"
-#include "Game/UnkEnemySetData.h"
+#include "Game/EnemySetData.h"
 #include "Game/WeaponKind.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -26,9 +26,9 @@ class LockonTarget;
 /* BkWormBase's placement parameters (placeholder type name): the common enemy entries, then the
  * BK_WORM table's MoveSpeedRatio, WeaponType, AttackTimes and IntervalSec entries, whose defaults
  * the constructor stores. BkWormBase's constructor (0x801931A8) stores all ten defaults itself. */
-struct UnkBkWormSetData_801931A8 : public UnkEnemySetDataCommon {
-    /* Repeats UnkEnemySetData's seven defaults instead of deriving from that record: the original
-     * expands this constructor in BkWormBase's (see UnkEnemySetData). */
+struct UnkBkWormSetData_801931A8 : public EnemySetDataCommon {
+    /* Repeats EnemySetData's seven defaults instead of deriving from that record: the original
+     * expands this constructor in BkWormBase's (see EnemySetData). */
     UnkBkWormSetData_801931A8() {
         moveRange = 200.0f;
         searchRange = 0.0f;

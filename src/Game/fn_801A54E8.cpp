@@ -115,14 +115,14 @@ const Vector3 &Unk801A5E50::fn_801A5CB4() const {
 void EnemyMoveCommon::fn_8019B43C(float delta) {
     if (fn_8019B450()) {
         const Vector3 &currentPosition = *fn_8017C690(m_enemy);
-        m_enemy->m_boundary.fn_801A687C(currentPosition);
+        m_enemy->m_boundary.SetMoveCenter(currentPosition);
     }
     if (field_0x5D) {
         *fn_80181F0C(m_enemy) += fn_801A54E8(delta);
     }
     Vector3 movement = *fn_80181F0C(m_enemy) + m_enemy->m_display->fn_8019B3BC();
     field_0x2C = *fn_8017C690(m_enemy) + movement;
-    if (!m_enemy->m_boundary.fn_801A6944(field_0x2C)) {
+    if (!m_enemy->m_boundary.IsInMoveRange(field_0x2C)) {
         Vector3 fromOrigin = field_0x2C - m_enemy->field_0x48;
         fromOrigin.y = 0.0f;
         fromOrigin.Normalize();

@@ -7,7 +7,7 @@
 #include "Game/EnemyWalkerCommon.h"
 #include "Game/Task.h"
 #include "Game/BitSet.h"
-#include "Game/UnkEnemySetData.h"
+#include "Game/EnemySetData.h"
 #include "Game/Geometry.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -36,9 +36,9 @@ class Belt;
 /* EggShadowAndroid's placement parameters (name inferred): the common enemy entries, then the
  * EGG_SHADOWANDROID table's MoveSpeedRatio, AppearType and OffsetPos entries. The enemy's
  * constructor (USA (GUPE8P) 0x8029D6BC) stores all the defaults itself. */
-struct EggShadowAndroidSetData : public UnkEnemySetDataCommon {
-    /* Repeats UnkEnemySetData's seven defaults instead of deriving from that record: the original
-     * expands this constructor in EggShadowAndroid's (see UnkEnemySetData). */
+struct EggShadowAndroidSetData : public EnemySetDataCommon {
+    /* Repeats EnemySetData's seven defaults instead of deriving from that record: the original
+     * expands this constructor in EggShadowAndroid's (see EnemySetData). */
     EggShadowAndroidSetData() {
         moveRange = 200.0f;
         searchRange = 0.0f;

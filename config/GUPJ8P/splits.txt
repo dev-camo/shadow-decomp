@@ -2973,7 +2973,7 @@ Game/fn_801A6588.cpp:
 	.rodata     start:0x804CCEA0 end:0x804CCEB0
 	.sdata2     start:0x805F5E40 end:0x805F5E48
 
-Game/fn_801A687C.cpp:
+Game/EnemyBoundary.cpp:
 	.text       start:0x801A6BFC end:0x801A6E7C
 	.sdata2     start:0x805F5E48 end:0x805F5E50
 

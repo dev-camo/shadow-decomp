@@ -196,7 +196,7 @@ extern "C" Vector3 fn_8019AADC(Enemy *enemy, const Vector3 *center, float range)
     Vector3 offset(0.0f, 0.0f, len);
     float angle = RandomRange(0.0f, DegreesToRadians(360.0f));
     offset = *center + RotateY(offset, angle);
-    if (!enemy->m_boundary.fn_801A6944(offset)) {
+    if (!enemy->m_boundary.IsInMoveRange(offset)) {
         Vector3 diff = offset - enemy->field_0x48;
         diff.y = 0.0f;
         diff.Normalize();

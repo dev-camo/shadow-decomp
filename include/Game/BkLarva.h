@@ -3,7 +3,7 @@
 
 #include "Game/SBkLarvaStateData.h"
 #include "Game/SetEnemyBase.h"
-#include "Game/Unk8018A374.h"
+#include "Game/EnemyBoundary.h"
 #include "Game/MotionControl.h"
 #include "Game/Geometry.h"
 #include "boost/shared_ptr.hpp"
@@ -59,15 +59,15 @@ class BkLarvaGenerator : public SetEnemyBase {
     /* 0x4C */ Angle3 m_rotation;
     /* 0x58 */ BkLarvaSetData m_setData;
     /* 0x84 */ int field_0x84;
-    /* 0x88 */ Unk8018A374 m_boundary;
+    /* 0x88 */ EnemyBoundary m_boundary;
     /* The placement's rotation as a matrix (ReadOwner). */
     /* 0xCC */ Matrix34 m_matrix;
     /* The inverse of m_matrix (ReadOwner). */
     /* 0xFC */ Matrix34 field_0xFC;
     /* m_matrix applied to (0, 1, 0): the placement's up direction (ReadOwner). */
     /* 0x12C */ Vector3 m_up;
-    /* The boundary test's result for the player (Unk8018A374::fn_801A68C0). */
-    /* 0x138 */ bool field_0x138;
+    /* The most recent search test for player one. */
+    /* 0x138 */ bool m_playerInSearchRange;
     /* 0x13C */ float field_0x13C;
     /* 0x140 */ int m_spawnCount;
     /* Larvae currently playing their movement sound (BkLarva caps it at 3). */

@@ -9,7 +9,7 @@
 #include "Game/EnemyTemplate.h"
 #include "Game/EffectLauncher.h"
 #include "Game/EnemyWeapon.h"
-#include "Game/UnkEnemySetData.h"
+#include "Game/EnemySetData.h"
 #include "Game/Geometry.h"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
@@ -19,8 +19,8 @@ class SetAdapter;
 
 /* GunRobot's placement parameters (placeholder type name), in the order of the GUN_ROBOT table.
  * Pos0 is the placement point itself, so it has no coordinates. GunRobot's constructor
- * (0x8019625C) stores every default itself (see UnkEnemySetData). */
-struct UnkGunRobotSetData_8019625C : public UnkEnemySetDataCommon {
+ * (0x8019625C) stores every default itself (see EnemySetData). */
+struct UnkGunRobotSetData_8019625C : public EnemySetDataCommon {
     UnkGunRobotSetData_8019625C() {
         moveRange = 200.0f;
         searchRange = 0.0f;

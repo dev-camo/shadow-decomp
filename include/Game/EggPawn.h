@@ -7,7 +7,7 @@
 #include "Game/EnemyWalker.h"
 #include "Game/EggPawnAI.h"
 #include "Game/EnemyTemplate.h"
-#include "Game/UnkEnemySetData.h"
+#include "Game/EnemySetData.h"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
 
@@ -21,9 +21,9 @@ class SetAdapter;
  * three positions 0 to 2 of the wait action each have an action time, action type and move speed
  * ratio. GetWaitActPosition adds the X and Z offsets of points 1 and 2 to the placement
  * position. */
-struct UnkEggPawnSetData_8017D620 : public UnkEnemySetDataCommon {
-    /* Repeats UnkEnemySetData's seven defaults instead of deriving from that record: the original
-     * expands this constructor in EggPawnBase's (see UnkEnemySetData). */
+struct UnkEggPawnSetData_8017D620 : public EnemySetDataCommon {
+    /* Repeats EnemySetData's seven defaults instead of deriving from that record: the original
+     * expands this constructor in EggPawnBase's (see EnemySetData). */
     UnkEggPawnSetData_8017D620() {
         moveRange = 200.0f;
         searchRange = 0.0f;

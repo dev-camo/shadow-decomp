@@ -250,7 +250,7 @@ Vector3 BkNinja::FindPositionAround(const Vector3 &center, float radius) {
     for (int i = 0; i < 10; i++) {
         point = RotateY(point, RandomRange(0.0f, 2.0f * g_pi));
         point += center;
-        if (!m_boundary.fn_801A6944(point)) {
+        if (!m_boundary.IsInMoveRange(point)) {
             point -= *fn_80198BD8(this);
             point.y = 0.0f;
             point.Normalize();

@@ -2,7 +2,7 @@
 #define GAME_SBKLARVASTATEDATA_H
 
 #include "Game/SetAdapterState.h"
-#include "Game/UnkEnemySetData.h"
+#include "Game/EnemySetData.h"
 
 /* State type name from RTTI; member and parameter type names are inferred. The constructor and
  * the destructor are inline: the constructor's copy (USA (GUPE8P) 0x80189AE0) stands right behind
@@ -15,10 +15,10 @@ class SBkLarvaStateData : public SetAdapterState {
 };
 CHECK_SIZEOF(SBkLarvaStateData, 0xC);
 
-/* The constructor stores UnkEnemySetData's defaults at 0x00-0x18 before the words that follow. It
+/* The constructor stores EnemySetData's defaults at 0x00-0x18 before the words that follow. It
  * is inline: BkLarvaGenerator's constructor and two functions of EnemyManager call the one copy
  * (0x8018A3D4, USA (GUPE8P)). */
-struct BkLarvaSetData : public UnkEnemySetData {
+struct BkLarvaSetData : public EnemySetData {
     BkLarvaSetData() : num(1), appearRange(0.0f), appearType(0), offsetY(0.0f) {}
     /* Member names from the BK_LARVA parameter table's entry names ("Num", "AppearRange",
      * "AppearType", "Offset_Y"). */

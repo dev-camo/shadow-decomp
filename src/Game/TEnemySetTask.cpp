@@ -53,9 +53,9 @@ void TEnemySetBase::fn_801A724C(SetAdapter *owner) {
     fn_801A7340(m_enemy, rot);
     *fn_8017C690(m_enemy) = pos;
     *fn_8017C684(m_enemy) = rot;
-    const UnkEnemySetDataCommon *data =
-        static_cast<const UnkEnemySetDataCommon *>(owner->GetParamBlock());
-    m_enemy->m_boundary.fn_801A69FC(pos, rot, *data);
+    const EnemySetDataCommon *data =
+        static_cast<const EnemySetDataCommon *>(owner->GetParamBlock());
+    m_enemy->m_boundary.Setup(pos, rot, *data);
 }
 
 /* Advances the 4-stage enemy spawn/update state machine (cases 1 and 2 intentionally fall through

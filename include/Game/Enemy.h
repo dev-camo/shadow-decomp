@@ -5,7 +5,7 @@
 #include "Game/RotateOrder.h"
 #include "Game/UnkEnemyKind.h"
 #include "Game/ResourceKey.h"
-#include "Game/Unk8018A374.h"
+#include "Game/EnemyBoundary.h"
 #include "Game/EnemyManager.h"
 #include "Game/Geometry.h"
 #include "boost/weak_ptr.hpp"
@@ -126,7 +126,7 @@ class Enemy : public EnemyParamObjBase,
      * an inline function, the calls in its arguments stay calls. Revisit when a release with a
      * copy turns up. */
     bool IsInBoundary(const Vector3 &position) {
-        return m_boundary.fn_801A68C0(position);
+        return m_boundary.IsInSearchRange(position);
     }
 
     /* 0x1C */ CharInfo::Id m_charInfoId; /* for the kind (name inferred) */
@@ -147,7 +147,7 @@ class Enemy : public EnemyParamObjBase,
     // Actual uninitialized region; field types remain unmapped, not alignment padding.
     /* 0x90 */ unsigned char field_0x90[0xC];
     /* 0x9C */ Vector3 field_0x9C;
-    /* 0xA8 */ Unk8018A374 m_boundary;
+    /* 0xA8 */ EnemyBoundary m_boundary;
     /* 0xEC */ float field_0xEC;
     /* 0xF0 */ float field_0xF0;
     /* 0xF4 */ unsigned int field_0xF4;
@@ -232,7 +232,7 @@ void fn_8019AAA4(Enemy *enemy, float value, int bit);
 /* Stores value in field_0xEC (behaviour from its body). */
 void fn_8019AAD4(Enemy *enemy, float value);
 /* Returns center plus a random offset (behaviour inferred from the body, which draws a length
- * between half of range and range and an angle, and corrects a point that m_boundary.fn_801A6944
+ * between half of range and range and an angle, and corrects a point that IsInMoveRange
  * rejects). */
 Vector3 fn_8019AADC(Enemy *enemy, const Vector3 *center, float range);
 /* Stores in field_0x40 the character info that PlayerManager::GetNearestPlayer returns for
