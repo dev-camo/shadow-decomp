@@ -1,9 +1,7 @@
-/* Effects kept on frames of a clump, and the stage functions of five stages: the range
- * 0x80328048-0x803285EC (USA (GUPE8P) addresses). Whether the stage functions and the class are
- * one original file is not established; they are kept together because nothing in the range
- * shows where a file ends. The original file name is unknown: this one and the class name are
- * inferred from what the class's code does. Definitions are in reverse address order (deferred
- * inlining emits functions last-defined first). */
+/* Effects kept on frames of a clump (USA (GUPE8P) 0x803280E8-0x803285EC). The original file name
+ * is unknown: this one and the class name are inferred from what the class's code does.
+ * Definitions are in reverse address order (deferred inlining emits functions last-defined
+ * first). */
 #include "Game/FrameEffectPool.h"
 #include "Game/EffectElement.h"
 #include "Game/EffectLauncher.h"
@@ -146,89 +144,4 @@ static bool AddEffect(const boost::weak_ptr<EffectElement> &effect, RwMatrix *fr
     }
 
     return false;
-}
-
-/* The four functions of the stage "EggmansBase" (see Game/FrameEffectPool.h). */
-bool OnEggmansBaseStageInitialize() {
-    return true;
-}
-
-bool OnEggmansBaseStageResume() {
-    return true;
-}
-
-bool OnEggmansBaseStageStartOver() {
-    return true;
-}
-
-bool OnEggmansBaseStageFinish() {
-    return true;
-}
-
-/* The four functions of the stage "DoomsBase1" (see Game/FrameEffectPool.h). */
-bool OnDoomsBase1StageInitialize() {
-    return true;
-}
-
-bool OnDoomsBase1StageResume() {
-    return true;
-}
-
-bool OnDoomsBase1StageStartOver() {
-    return true;
-}
-
-bool OnDoomsBase1StageFinish() {
-    return true;
-}
-
-/* The four functions of the stage "Space" (see Game/FrameEffectPool.h). */
-bool OnSpaceStageInitialize() {
-    return true;
-}
-
-bool OnSpaceStageResume() {
-    return true;
-}
-
-bool OnSpaceStageStartOver() {
-    return true;
-}
-
-bool OnSpaceStageFinish() {
-    return true;
-}
-
-/* The four functions of the stage "ARKPast2" (see Game/FrameEffectPool.h). */
-bool OnARKPast2StageInitialize() {
-    return true;
-}
-
-bool OnARKPast2StageResume() {
-    return true;
-}
-
-bool OnARKPast2StageStartOver() {
-    return true;
-}
-
-bool OnARKPast2StageFinish() {
-    return true;
-}
-
-/* The four functions of the stage "PrisonIsland" (see Game/FrameEffectPool.h). */
-bool OnPrisonIslandStageInitialize() {
-    return true;
-}
-
-bool OnPrisonIslandStageResume() {
-    return true;
-}
-
-bool OnPrisonIslandStageStartOver() {
-    return true;
-}
-
-bool OnPrisonIslandStageFinish() {
-    return true;
 }

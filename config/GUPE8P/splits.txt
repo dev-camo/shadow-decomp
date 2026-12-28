@@ -6402,8 +6402,23 @@ Game/DevilDoomCtrlUnit_Bit.cpp:
 	.sdata      start:0x805ED380 end:0x805ED3B8
 	.sdata2     start:0x805F9C38 end:0x805F9C80
 
+Game/Stg0301.cpp:
+	.text       start:0x80328048 end:0x80328068
+
+Game/Stg0504.cpp:
+	.text       start:0x80328068 end:0x80328088
+
+Game/Stg0503.cpp:
+	.text       start:0x80328088 end:0x803280A8
+
+Game/Stg0601.cpp:
+	.text       start:0x803280A8 end:0x803280C8
+
+Game/Stg0602.cpp:
+	.text       start:0x803280C8 end:0x803280E8
+
 Game/FrameEffectPool.cpp:
-	.text       start:0x80328048 end:0x803285EC
+	.text       start:0x803280E8 end:0x803285EC
 	.ctors      start:0x804AA004 end:0x804AA008
 	.rodata     start:0x8050D888 end:0x8050D8B0
 	.bss        start:0x80584F50 end:0x80585760
