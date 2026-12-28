@@ -60,7 +60,7 @@ void EnemyDispCommon::fn_8019B3A0() {
         field_0x14->SetPose(m_enemy->GetPosition(), m_enemy->GetRotation());
         field_0x14->UpdateMotion(0.0f);
         field_0x14->Hide();
-        field_0x14->SetAlpha(m_enemy->field_0xEC);
+        field_0x14->SetAlpha(m_enemy->GetAlpha());
         field_0x14->SetMotionEventCallback(boost::function1<void, EnemyMotionEventArg &>(
             boost::bind(&EnemyDispCommon::fn_8019B408, this, _1)));
     }
@@ -184,7 +184,7 @@ void EnemyDispCommon::fn_8019B3A8(float dt) {
         } else {
             field_0x1C = 0.0f;
         }
-        field_0x14->SetAlpha(m_enemy->field_0xEC);
+        field_0x14->SetAlpha(m_enemy->GetAlpha());
 
         // Hide clears rpATOMICRENDER on the model's atomics and Show sets it
         // again; field_0x20 records that the model is hidden.

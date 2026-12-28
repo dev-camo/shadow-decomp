@@ -11,7 +11,6 @@
  * - fn_8019A908, fn_8019A954, fn_8019A9DC, fn_8019AA40: enemy must be non-null; when flag is true,
  *   enemy->m_charInfo must be non-null (and for fn_8019A908, stay alive while the sound handle is
  *   active); AudioManager::Instance() must return non-null.
- * - fn_8019AAA4 and fn_8019AAD4 require a non-null enemy.
  * - The movement and search methods require the character info and the components they
  *   use. CheckNearestPlayer requires a live PlayerManager. GetRandomPositionNearHome
  *   requires a non-null output pointer. */
@@ -191,17 +190,18 @@ Vector3 Enemy::GetRandomPositionAround(const Vector3 &center, float range) {
     return offset;
 }
 
-extern "C" void fn_8019AAD4(Enemy *enemy, float value) {
-    enemy->field_0xEC = value;
+void Enemy::SetAlpha(float alpha) {
+    m_alpha = alpha;
 }
 
-extern "C" void fn_8019AAA4(Enemy *enemy, float value, int bit) {
-    enemy->field_0xF0 = value;
-    /* bit must be in [0, 31] when non-negative; negative values clear field_0xF4. */
-    if (bit >= 0) {
-        enemy->field_0xF4 |= (1u << bit);
+void Enemy::SetCameraTransparency(float value, int cameraIndex) {
+    m_cameraTransparency = value;
+    // A nonnegative index must be below 32 in C++. PowerPC slw uses the low six bits
+    // of the count and shifts out the entire word for counts from 32 to 63.
+    if (cameraIndex >= 0) {
+        m_cameraTransparencyMask |= 1u << cameraIndex;
     } else {
-        enemy->field_0xF4 = 0;
+        m_cameraTransparencyMask = 0;
     }
 }
 

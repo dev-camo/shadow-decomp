@@ -254,8 +254,8 @@ void EnemyWeapon::fn_801AA8EC() {
     }
 }
 
-void EnemyWeapon::fn_801AA8E4(float value) {
-    m_materialParam.SetAlpha(value);
+void EnemyWeapon::SetAlpha(float alpha) {
+    m_materialParam.SetAlpha(alpha);
 }
 
 void EnemyWeapon::fn_801AA8A0(const Vector3 &offset) {

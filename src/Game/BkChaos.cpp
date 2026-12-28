@@ -289,7 +289,7 @@ void BkChibiChaos::Update(float dt) {
         delete this;
         return;
     }
-    m_model->SetAlpha(m_owner->field_0xEC);
+    m_model->SetAlpha(m_owner->GetAlpha());
     m_model->SetModelPose(m_charInfo->m_position, m_charInfo->m_rotation);
     m_model->UpdateModel();
     fn_800CCE38(m_target.get(), m_charInfo->m_position);

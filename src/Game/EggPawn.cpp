@@ -230,7 +230,7 @@ void EggPawnBase::fn_8019B3A8(float dt) {
     EnemyWalkerCommon::fn_8019B3A8(dt);
     if (field_0x2E0 != 0) {
         field_0x2E0->fn_801AB650(m_enemy->m_display->fn_8017CC74()->fn_801A46E4(0xD49));
-        field_0x2E0->fn_801AA8E4(field_0xEC);
+        field_0x2E0->SetAlpha(GetAlpha());
         field_0x2E0->fn_801AB4F4(dt);
     }
     if (field_0x2F1) {

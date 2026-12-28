@@ -247,7 +247,7 @@ void GunBeetleBase::fn_8019B3A8(float dt) {
     EnemyDispCommon::fn_8019B3A8(dt);
     if (m_weapon != 0) {
         m_weapon->m_frame = m_enemy->m_display->fn_8019448C(0xBB8);
-        m_weapon->SetAlpha(fn_80194484());
+        m_weapon->SetAlpha(GetAlpha());
         m_weapon->Update(dt);
     }
     if (m_flySound.m_owner == 0) {

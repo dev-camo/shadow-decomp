@@ -305,11 +305,11 @@ const char *AnnounceAttackCommand::fn_801D9CA8() const {
 }
 
 SetTransparentCommand::SetTransparentCommand(bool enable, float alpha, const int cameraIndex)
-    : CharCommand(0x17, 4), m_enable(enable), m_alpha(alpha), field_0x1C(cameraIndex) {}
+    : CharCommand(0x17, 4), m_enable(enable), m_alpha(alpha), m_cameraIndex(cameraIndex) {}
 
 std::string SetTransparentCommand::fn_801D9CB0() const {
     char text[64];
-    sprintf(text, " %s Rate %5.2f Target %d", m_enable ? "On" : "Off", m_alpha, field_0x1C);
+    sprintf(text, " %s Rate %5.2f Target %d", m_enable ? "On" : "Off", m_alpha, m_cameraIndex);
     return CharCommand::fn_801D9CB0() + text;
 }
 

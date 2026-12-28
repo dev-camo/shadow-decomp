@@ -17,7 +17,7 @@ class WeaponBase;
 /* Original RTTI name, with no bases: the weapon an enemy carries. Its vtable (0x8053B218, USA) has
  * the destructor (0x801AB888) and one more slot (0x801AB4F4), which EggPawnBase calls with the
  * frame time; the vtable pointer sits at 0x64, after the members declared before the first virtual
- * function. The method names are placeholders. */
+ * function. The method names are inferred or placeholders. */
 class EnemyWeapon {
   public:
     /* Copies owner, clears the rotation and the members at 0x30 and 0x34, creates the weapon of
@@ -31,9 +31,8 @@ class EnemyWeapon {
     /* When there is a weapon, passes the position, the rotation, offset, the weapon's m_kind and
      * -1 to SpawnScatteringWeapon, which drops the weapon's item there. */
     void fn_801AA8A0(const Vector3 &offset);
-    /* Stores value as the alpha of m_materialParam, which fn_801AB754 passes to the weapon's
-     * model. */
-    void fn_801AA8E4(float value);
+    // fn_801AB754 passes a pointer to m_materialParam to the weapon model when present.
+    void SetAlpha(float alpha);
     /* When the weapon is a Weapon::WeaponVacuumBase, call its StopVacuum and StartVacuum. */
     void fn_801AA8EC();
     void fn_801AA9E8();

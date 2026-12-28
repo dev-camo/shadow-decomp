@@ -103,11 +103,9 @@ class AccelerateInputCommand : public CharCommand {
 };
 CHECK_SIZEOF(AccelerateInputCommand, 0x20);
 
-/* The command with the id 0x17. Its constructor (0x801DAB3C) passes 0x17 and 4 to the base
- * constructor and stores a byte, a float and a word. The member names are inferred from the
- * FootingBreak gadget, which passes the float to its model's SetOpacity when the byte is set and
- * calls ResetOpacity otherwise; the word is not used there. The FootingRoll gadget makes the same
- * choice by testing whether the float is below 1 and reads neither the byte nor the word. */
+/* StageCameraPostProcess sends the camera index, enable flag and alpha (field names inferred).
+ * Player::Executer uses the index and alpha. EnemyBaseAI uses the index and enable flag.
+ * FootingBreak sets or resets opacity according to the flag. FootingRoll tests alpha < 1.0f. */
 class SetTransparentCommand : public CharCommand {
   public:
     /* 0x801DAB3C: passes 0x17 and 4 to CharCommand and stores enable, alpha, and cameraIndex. */
@@ -120,7 +118,7 @@ class SetTransparentCommand : public CharCommand {
 
     /* 0x14 */ u8 m_enable;
     /* 0x18 */ float m_alpha;
-    /* 0x1C */ int field_0x1C;
+    /* 0x1C */ int m_cameraIndex;
 };
 CHECK_SIZEOF(SetTransparentCommand, 0x20);
 
