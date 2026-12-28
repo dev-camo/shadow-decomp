@@ -109,14 +109,13 @@ struct UnkSetCameraData_801C7D58 {
     }
 
     /* 0x00 */ u32 field_0x0;
-    /* The id under which PJSCameraFactory registers the camera mode; 0 ("Command") stands for an
-     * entry that has a command instead of a camera mode. Compared as signed: with 0 at 0x801C9BA8
-     * and with a camera mode's id at 0x801CA6C8 and 0x801CA76C. */
+    /* PJSCamera::Mode::Id. An entry with Command has a command instead of a camera mode. Compared
+     * as signed: with 0 at 0x801C9BA8 and with a camera mode's id at 0x801CA6C8 and 0x801CA76C. */
     /* 0x04 */ int m_mode;
     /* The priority of the entry. Compared as signed: with an int argument at 0x801C9E30 and with -1
      * at 0x801CA984. */
     /* 0x08 */ int m_level;
-    /* The id under which PJSCameraFactory registers the camera adjuster. */
+    /* PJSCamera::Adjust::Id. */
     /* 0x0C */ u32 m_adjustId;
     /* 0x10 */ BitSet32 m_setFlag; /* UnkSetCameraBit_801C7D58 */
     /* The editor's names are Null for 0 and ResetDefault for 1 (table at 0x500E1C). Compared as

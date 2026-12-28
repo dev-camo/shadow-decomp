@@ -194,5 +194,5 @@ CameraMode *CameraModeSetCamEdit::Create(const CameraModeParam *params, int unit
 }
 
 int CameraModeSetCamEdit::GetId() {
-    return 6;
+    return Mode::SetCamEdit;
 }

@@ -15,6 +15,7 @@
 #include "Game/EffectManagerPJS.h"
 #include "Game/ExternalCameraRequest.h"
 #include "Game/KeyFrameMotion.h"
+#include "Game/PJSCameraIds.h"
 #include "Game/Player.h"
 #include "Game/PlayerBarrier.h"
 #include "Game/PlayerBase.h"
@@ -588,7 +589,7 @@ void CameraDemo::StartLookFront() {
     CameraAdjustParam first(1.0f, 2.0f);
     CameraAdjustParam second(0.0f, 0.5f);
     boost::shared_ptr<CameraMode> mode =
-        SonicteamUSA::System::Camera::CreateCameraMode(0xB, &params, 0);
+        SonicteamUSA::System::Camera::CreateCameraMode(PJSCamera::Mode::LookFront, &params, 0);
     m_request = fn_801CED24(mode, 0, 2, &first, 3, &second, 0);
 }
 

@@ -106,7 +106,7 @@ void CameraModeTestPlayer::OnUpdate(CameraRequest *, float) {
 /* When the adjust id of request is not 0, copies the points and the roll of camera unit 0's view
  * into the mode's. */
 void CameraModeTestPlayer::OnSwitchOn(CameraRequest *request) {
-    if (request->m_adjustId != 0) {
+    if (request->m_adjustId != Adjust::None) {
         m_view.SetPoints(CameraManager::Instance()->GetView(0));
     }
 }
@@ -118,5 +118,5 @@ CameraMode *CameraModeTestPlayer::Create(const CameraModeParam *params, int unit
 }
 
 int CameraModeTestPlayer::GetId() {
-    return 2;
+    return Mode::TestPlayer;
 }

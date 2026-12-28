@@ -4,6 +4,7 @@
 #include "Game/AdjustOnlyAov.h"
 #include "Game/CameraAdjust.h"
 #include "Game/CameraModeUser.h"
+#include "Game/PJSCameraIds.h"
 
 using PJSCamera::AdjustOnlyAov;
 using SonicteamUSA::System::Camera::CameraAdjust;
@@ -24,5 +25,5 @@ CameraAdjust *AdjustOnlyAov::Create(const CameraAdjustParam &params) {
 }
 
 int AdjustOnlyAov::GetId() {
-    return 3;
+    return Adjust::OnlyAov;
 }

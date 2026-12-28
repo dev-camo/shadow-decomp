@@ -16,8 +16,7 @@ class CameraModeSetCamEdit : public PJSCameraMode {
     /* 0x801C5CD4. */
     CameraModeSetCamEdit(const SonicteamUSA::System::Camera::CameraModeParam *params,
                          int unitIndex);
-    /* Creates a mode with new (0x801C55DC; name inferred). PJSCameraFactory's constructor
-     * registers it with the id 6 and the name "SetCamEdit" (0x801D0558). */
+    /* The create function that PJSCameraFactory registers (name inferred). */
     static SonicteamUSA::System::Camera::CameraMode *
     Create(const SonicteamUSA::System::Camera::CameraModeParam *params, int unitIndex);
 

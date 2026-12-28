@@ -23,8 +23,7 @@ class CameraModeFixLookChar : public PJSCameraMode {
     /* 0x801FAA04. */
     CameraModeFixLookChar(const SonicteamUSA::System::Camera::CameraModeParam *params,
                           int unitIndex);
-    /* Creates a mode with new (0x801FA718; name inferred). PJSCameraFactory's constructor
-     * registers it with the id 0xE and the name "FixLookChar" (0x801D0634). */
+    /* The create function that PJSCameraFactory registers (name inferred). */
     static SonicteamUSA::System::Camera::CameraMode *
     Create(const SonicteamUSA::System::Camera::CameraModeParam *params, int unitIndex);
 

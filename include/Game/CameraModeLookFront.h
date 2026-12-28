@@ -69,8 +69,7 @@ class CameraModeLookFront : public PJSCameraMode {
   public:
     /* 0x801C50D0. */
     CameraModeLookFront(const SonicteamUSA::System::Camera::CameraModeParam *params, int unitIndex);
-    /* Creates a mode with new (0x801C4D68; name inferred). PJSCameraFactory's constructor
-     * registers it with the id 0xB and the name "LookFront" (0x801D05C8). */
+    /* The create function that PJSCameraFactory registers (name inferred). */
     static SonicteamUSA::System::Camera::CameraMode *
     Create(const SonicteamUSA::System::Camera::CameraModeParam *params, int unitIndex);
 

@@ -14,91 +14,77 @@ class CameraMode;
 class CameraModeParam;
 class CameraTargetInfo;
 
-/* SonicteamUSA::System::Camera::CameraFactory (class name from RTTI, no bases): the registry of
- * the functions that create camera modes and camera adjusters, each under an id and a name. Its
- * constructor (0x8000BD6C) stores the vtable (0x8051C520) at 0x0, constructs and clears the two maps and
- * registers three modes of its own, "MtnViewer", "Stop" and "User" with the ids -0x3FF, -0x400
- * and -0x3FE; the destructor (0x8000BB44) destroys the maps. The vtable leaves the first slot
- * null (pure) and has the destructor second. The member function names are placeholders. */
+/* SonicteamUSA::System::Camera::CameraFactory (class name from RTTI): the registry of the functions
+ * that create camera modes and adjusters, each under an id and a name. Its constructor registers
+ * the engine's own three modes, and the game's factory (PJSCamera::PJSCameraFactory) adds the
+ * others.
+ *
+ * All other names are inferred. */
 class CameraFactory {
   public:
-    /* The create functions of the camera modes (for example PJSCamera::CameraModeFree::Create)
-     * and of the camera adjusters (for example PJSCamera::AdjustOnlyAov::Create). */
-    typedef CameraMode *(*ModeCreateFunc)(const CameraModeParam *params, int arg1);
+    typedef CameraMode *(*ModeCreateFunc)(const CameraModeParam *params, int unitIndex);
     typedef CameraAdjust *(*AdjustCreateFunc)(const CameraAdjustParam &params);
 
-    /* The value of a mode registration (placeholder name). fn_8000B904 stores its name, create
-     * function and int argument in this order (the id is the key). The lookup at 0x8000BB00 takes
-     * the entry that 0x8000B63C finds for an id (null when the id has none) and calls its create
-     * function at 0x4 without testing the entry or the function for null, so it relies on the id
-     * being registered with a create function.
-     * The constructor and the destructor of both entry types are inferred from the factory's
-     * object, where nothing else is inlined into a caller that calls another inline function:
-     * the register functions store the entry's words in place (an inline constructor), and the
-     * pairs have out-of-line destructors that destroy nothing (0x8000B9E8, 0x8000BA48,
-     * 0x8000B848, 0x8000B8A0; an empty inline destructor). The copies are the implicit ones. */
-    struct UnkModeEntry {
-        UnkModeEntry(const char *name_, ModeCreateFunc create_, int arg_)
-            : name(name_), create(create_), arg(arg_) {}
-        ~UnkModeEntry() {}
+    /* The flags of a mode. Only the set camera editor that the North American Xbox release still
+     * contains reads them (0x28A10, called at 0x16A8AD and 0x169778): it moves its own camera to
+     * the extra eye and look point only for a mode with MODE_FLAG_EXTRA_CAMERA, and clears them for
+     * the others. It does not test the other flag, which the two modes with a fixed eye have. */
+    enum ModeFlag { MODE_FLAG_EXTRA_CAMERA = 0x1, MODE_FLAG_FIX_EYE = 0x2 };
+
+    /* What is registered under an id.
+     *
+     * The constructors and destructors of both entries are inferred from the factory's object,
+     * where nothing else is inlined into a caller that calls another inline function: the register
+     * functions store the words in place (an inline constructor), and the pairs have out-of-line
+     * destructors that destroy nothing (0x8000B9E8, 0x8000BA48, 0x8000B848 and 0x8000B8A0; an empty
+     * inline destructor). The copy functions are the implicit ones. */
+    struct ModeEntry {
+        ModeEntry(const char *name_, ModeCreateFunc create_, int flags_)
+            : name(name_), create(create_), flags(flags_) {}
+        ~ModeEntry() {}
 
         /* 0x0 */ const char *name;
         /* 0x4 */ ModeCreateFunc create;
-        /* 0x8 */ int arg;
+        /* 0x8 */ int flags;
     };
-    /* The value of an adjuster registration (placeholder name): fn_8000B76C stores its name and
-     * create function in this order (the id is the key). The lookup at 0x8000BAB4 takes the entry
-     * that 0x8000B50C finds for an id (null when the id has none) and, without testing the entry
-     * for null, calls its create function at 0x4, or returns null when that function is null; it
-     * relies on the id being registered. Its special members are inferred like UnkModeEntry's. */
-    struct UnkAdjustEntry {
-        UnkAdjustEntry(const char *name_, AdjustCreateFunc create_)
-            : name(name_), create(create_) {}
-        ~UnkAdjustEntry() {}
+    struct AdjustEntry {
+        AdjustEntry(const char *name_, AdjustCreateFunc create_) : name(name_), create(create_) {}
+        ~AdjustEntry() {}
 
         /* 0x0 */ const char *name;
         /* 0x4 */ AdjustCreateFunc create;
     };
 
-    /* 0x8000BD6C. */
     CameraFactory();
 
-    /* Registers create under id and name in m_adjusters (0x8000B76C). */
-    void fn_8000B76C(int id, const char *name, AdjustCreateFunc create);
-    /* Registers create and arg under id and name in m_modes (0x8000B904). The meaning of arg is
-     * unknown; PJSCameraFactory passes 0 to 3. PJSCameraFactory registers the mode and adjuster
-     * ids -1 and 0 with a null create function. */
-    void fn_8000B904(int id, const char *name, ModeCreateFunc create, int arg);
-    /* Creates the adjuster registered under id from params (0x8000BAB4), or returns null when
-     * its create function is null; params is read only by a create function, so it may be null
-     * for such an id (CameraRequest passes one for id 0). The id must be registered (see
-     * UnkAdjustEntry). */
-    CameraAdjust *fn_8000BAB4(int id, const CameraAdjustParam *params) const;
-    /* Creates the mode registered under id from params and arg1 (0x8000BB00). The id must be
-     * registered with a create function (see UnkModeEntry). */
-    CameraMode *fn_8000BB00(int id, const CameraModeParam *params, int arg1) const;
+    void RegisterAdjust(int id, const char *name, AdjustCreateFunc create);
+    void RegisterMode(int id, const char *name, ModeCreateFunc create, int flags);
+    /* The id must be registered. Returns null when it has no create function; params may be null
+     * then. */
+    CameraAdjust *CreateAdjust(int id, const CameraAdjustParam *params) const;
+    /* The id must be registered with a create function. */
+    CameraMode *CreateMode(int id, const CameraModeParam *params, int unitIndex) const;
 
     /* 0x00: vtable */
-    /* PJSCameraFactory's implementation returns a new PJSCamera::PJSCameraTargetInfo. */
-    virtual CameraTargetInfo *UnkSlot0() = 0;
-    /* 0x8000BB44. */
+    /* Creates what a camera unit keeps about its target. */
+    virtual CameraTargetInfo *CreateTargetInfo() = 0;
     virtual ~CameraFactory();
 
-    /* 0x04 */ std::map<int, UnkModeEntry> m_modes;
-    /* 0x14 */ std::map<int, UnkAdjustEntry> m_adjusters;
+    /* 0x04 */ std::map<int, ModeEntry> m_modes;
+    /* 0x14 */ std::map<int, AdjustEntry> m_adjusters;
 
   private:
-    /* The entry registered under id, or null when there is none (0x8000B63C and 0x8000B50C). */
-    const UnkModeEntry *fn_8000B63C(int id) const;
-    const UnkAdjustEntry *fn_8000B50C(int id) const;
+    /* Null when nothing is registered under id. */
+    const ModeEntry *FindModeEntry(int id) const;
+    const AdjustEntry *FindAdjustEntry(int id) const;
 
     /* Copying is disabled in this reconstructed interface: no copy is known. */
     CameraFactory(const CameraFactory &);
     CameraFactory &operator=(const CameraFactory &);
 };
 CHECK_SIZEOF(CameraFactory, 0x24);
-CHECK_SIZEOF(CameraFactory::UnkModeEntry, 0xC);
-CHECK_SIZEOF(CameraFactory::UnkAdjustEntry, 0x8);
+CHECK_SIZEOF(CameraFactory::ModeEntry, 0xC);
+CHECK_SIZEOF(CameraFactory::AdjustEntry, 0x8);
 
 } // namespace Camera
 } // namespace System

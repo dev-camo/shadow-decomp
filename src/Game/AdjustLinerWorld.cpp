@@ -4,6 +4,7 @@
 #include "Game/AdjustLinerWorld.h"
 #include "Game/CameraAdjust.h"
 #include "Game/CameraModeUser.h"
+#include "Game/PJSCameraIds.h"
 #include "Game/CameraManager.h"
 #include "Game/Geometry.h"
 
@@ -36,5 +37,5 @@ CameraAdjust *AdjustLinerWorld::Create(const CameraAdjustParam &params) {
 }
 
 int AdjustLinerWorld::GetId() {
-    return 1;
+    return Adjust::LinerWorld;
 }

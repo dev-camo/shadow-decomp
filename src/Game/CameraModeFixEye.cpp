@@ -40,5 +40,5 @@ CameraMode *CameraModeFixEye::Create(const CameraModeParam *params, int unitInde
 }
 
 int CameraModeFixEye::GetId() {
-    return 7;
+    return Mode::FixEye;
 }

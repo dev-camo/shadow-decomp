@@ -113,5 +113,5 @@ CameraMode *CameraModeTestPlayerNoRot::Create(const CameraModeParam *params, int
 }
 
 int CameraModeTestPlayerNoRot::GetId() {
-    return 3;
+    return Mode::TestPlayerNoRot;
 }

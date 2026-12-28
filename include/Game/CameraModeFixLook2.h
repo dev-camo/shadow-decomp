@@ -66,8 +66,7 @@ class CameraModeFixLook2 : public PJSCameraMode {
   public:
     /* 0x801C16E8. */
     CameraModeFixLook2(const SonicteamUSA::System::Camera::CameraModeParam *params, int unitIndex);
-    /* Creates a mode with new (0x801C1330; name inferred). PJSCameraFactory's constructor
-     * registers it with the id 0xD and the name "FixLook2" (0x801D0618). */
+    /* The create function that PJSCameraFactory registers (name inferred). */
     static SonicteamUSA::System::Camera::CameraMode *
     Create(const SonicteamUSA::System::Camera::CameraModeParam *params, int unitIndex);
 

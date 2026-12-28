@@ -17,8 +17,7 @@ class CameraModeTestPlayerNoRot : public PJSCameraMode {
     /* 0x801C68AC. */
     CameraModeTestPlayerNoRot(const SonicteamUSA::System::Camera::CameraModeParam *params,
                               int unitIndex);
-    /* Creates a mode with new (0x801C64B4; name inferred). PJSCameraFactory's constructor
-     * registers it with the id 3 and the name "TestPlayerNoRot" (0x801D0520). */
+    /* The create function that PJSCameraFactory registers (name inferred). */
     static SonicteamUSA::System::Camera::CameraMode *
     Create(const SonicteamUSA::System::Camera::CameraModeParam *params, int unitIndex);
 

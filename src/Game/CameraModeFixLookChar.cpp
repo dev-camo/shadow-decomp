@@ -90,5 +90,5 @@ CameraMode *CameraModeFixLookChar::Create(const CameraModeParam *params, int uni
 }
 
 int CameraModeFixLookChar::GetId() {
-    return 0xE;
+    return Mode::FixLookChar;
 }

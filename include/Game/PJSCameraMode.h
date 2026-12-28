@@ -2,6 +2,7 @@
 #define GAME_PJSCAMERAMODE_H
 
 #include "Game/CameraMode.h"
+#include "Game/PJSCameraIds.h"
 #include "layout_check.h"
 
 namespace PJSCamera {

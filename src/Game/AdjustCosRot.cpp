@@ -4,6 +4,7 @@
 #include "Game/AdjustCosRot.h"
 #include "Game/CameraAdjust.h"
 #include "Game/CameraModeUser.h"
+#include "Game/PJSCameraIds.h"
 #include "Game/CharInfo.h"
 #include "Game/NearZero.h"
 #include "Game/PJSCameraTargetInfo.h"
@@ -115,5 +116,5 @@ CameraAdjust *AdjustCosRot::Create(const CameraAdjustParam &params) {
 }
 
 int AdjustCosRot::GetId() {
-    return 4;
+    return Adjust::CosRot;
 }

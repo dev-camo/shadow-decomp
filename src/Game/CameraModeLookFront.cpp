@@ -192,5 +192,5 @@ CameraMode *CameraModeLookFront::Create(const CameraModeParam *params, int unitI
 }
 
 int CameraModeLookFront::GetId() {
-    return 0xB;
+    return Mode::LookFront;
 }

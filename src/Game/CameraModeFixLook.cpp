@@ -70,5 +70,5 @@ CameraMode *CameraModeFixLook::Create(const CameraModeParam *params, int unitInd
 }
 
 int CameraModeFixLook::GetId() {
-    return 8;
+    return Mode::FixLook;
 }

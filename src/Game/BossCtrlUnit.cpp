@@ -229,7 +229,7 @@ bool BossCtrlUnit_FixLookCharCamera::Update(float arg) {
                 CameraAdjustParam start(m_startAdjustSec);
                 CameraAdjustParam end(m_endAdjustSec);
                 boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> mode =
-                    CreateCameraMode(14, &params, 0);
+                    CreateCameraMode(PJSCamera::Mode::FixLookChar, &params, 0);
                 PJSCamera::CameraModeFixLookChar *fixLook =
                     dynamic_cast<PJSCamera::CameraModeFixLookChar *>(mode.get());
                 if (fixLook != 0) {

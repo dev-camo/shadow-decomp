@@ -142,14 +142,13 @@ CHECK_OFFSETOF(UnkGeneralState_801C4594, field_0x138, 0x138);
 CHECK_OFFSETOF(UnkGeneralState_801C4594, field_0x14C, 0x14C);
 CHECK_SIZEOF(UnkGeneralState_801C4594, 0x150);
 
-/* PJSCamera::CameraModeGeneral (class name from RTTI): the camera mode that PJSCameraFactory
- * registers under "General" with the id 10. Create allocates 0xB0 bytes. The virtual functions are
- * declared in the order of its vtable (0x8053C0B8). */
+/* PJSCamera::CameraModeGeneral (class name from RTTI): the camera that a stage uses by default. It
+ * follows the player, who can turn it with the sub stick. */
 class CameraModeGeneral : public PJSCameraMode {
   public:
     /* 0x801C2168. */
     CameraModeGeneral(const SonicteamUSA::System::Camera::CameraModeParam *params, int unitIndex);
-    /* Creates a mode with new (0x801C200C; name inferred, as for the other modes). */
+    /* The create function that PJSCameraFactory registers (name inferred). */
     static SonicteamUSA::System::Camera::CameraMode *
     Create(const SonicteamUSA::System::Camera::CameraModeParam *params, int unitIndex);
 

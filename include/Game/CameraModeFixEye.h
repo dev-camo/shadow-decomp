@@ -14,8 +14,7 @@ class CameraModeFixEye : public PJSCameraMode {
   public:
     /* 0x801C0C3C. */
     CameraModeFixEye(const SonicteamUSA::System::Camera::CameraModeParam *params, int unitIndex);
-    /* Creates a mode with new (0x801C0AE8; name inferred). PJSCameraFactory's constructor
-     * registers it with the id 7 (0x801D0574). */
+    /* The create function that PJSCameraFactory registers (name inferred). */
     static SonicteamUSA::System::Camera::CameraMode *
     Create(const SonicteamUSA::System::Camera::CameraModeParam *params, int unitIndex);
 

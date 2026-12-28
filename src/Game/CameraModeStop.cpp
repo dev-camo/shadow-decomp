@@ -25,5 +25,5 @@ CameraMode *CameraModeStop::Create(const CameraModeParam *params, int unitIndex)
 }
 
 int CameraModeStop::GetId() {
-    return -0x400;
+    return Mode::Stop;
 }

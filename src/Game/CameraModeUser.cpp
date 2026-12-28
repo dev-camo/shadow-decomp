@@ -43,7 +43,7 @@ CameraMode *CameraModeUser::Create(const CameraModeParam *params, int unitIndex)
 
 boost::shared_ptr<CameraModeUser> CreateCameraModeUser(const CameraModeParam *params,
                                                        int unitIndex) {
-    boost::shared_ptr<CameraMode> mode = CreateCameraMode(-0x3FE, params, unitIndex);
+    boost::shared_ptr<CameraMode> mode = CreateCameraMode(Mode::User, params, unitIndex);
     boost::shared_ptr<CameraModeUser> user = boost::dynamic_pointer_cast<CameraModeUser>(mode);
     return user;
 }
@@ -53,7 +53,7 @@ void ReleaseCameraModeUser(boost::shared_ptr<CameraModeUser> &mode) {
 }
 
 int CameraModeUser::GetId() {
-    return -0x3FE;
+    return Mode::User;
 }
 
 } // namespace Camera
