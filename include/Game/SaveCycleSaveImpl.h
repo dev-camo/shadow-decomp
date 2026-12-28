@@ -9,13 +9,45 @@ namespace SaveCycle {
 namespace Save {
 
 /* The save that SaveCycle::Save::Phase runs (class, member and method names inferred; constructor
- * USA (GUPE8P) 0x8035B9FC). It first asks about settings that changed since the last save
- * (PollChangedSettings), then runs a nested save cycle in MODE_CHECK_MODULE
+ * USA (GUPE8P) 0x8035B9FC). It first shows what was unlocked since the last save
+ * (PollUnlockNotices), then runs a nested save cycle in MODE_CHECK_MODULE
  * (SaveCycle::CheckModule::Phase), shows messages through SaveMessageManager::PollMessage and
  * RequestMessage and starts the memory-card task's format, create, delete and write requests
  * (TMemoryCardCtrl::Req_Format, Req_Create, Req_Delete and Req_Write). */
 class phaseImpl {
   public:
+    /* States of the save phase (enum and enumerator names inferred; four-byte enumeration in the
+     * GameCube builds, single-byte enumeration in the PS2 release (SLUS-21261), where SetState
+     * stores m_state at 0x608574 and Update loads m_matchState and m_mismatchState as bytes at
+     * 0x607CE8 and 0x607CE4). */
+    enum State {
+        STATE_CHECK_UNLOCKS = 0,
+        STATE_START_CHECK = 1,
+        STATE_WAIT_CHECK = 2,
+        STATE_WAIT_NESTED_CYCLE = 3,
+        STATE_PROMPT_NO_CARD = 4,
+        STATE_CONFIRM_FORMAT = 5,
+        STATE_REQ_FORMAT = 6,
+        STATE_WAIT_FORMAT = 7,
+        STATE_FORMAT_RETRY = 8,
+        STATE_PROMPT_DAMAGED = 9,
+        STATE_REQ_CREATE = 10,
+        STATE_WAIT_CREATE = 11,
+        STATE_CREATE_RETRY = 12,
+        STATE_FORCE_WRITE = 13,
+        STATE_REQ_WRITE = 14,
+        STATE_WAIT_WRITE = 15,
+        STATE_PROMPT_OVERWRITE = 16,
+        STATE_WRITE_RETRY = 17,
+        STATE_PROMPT_CORRUPT = 18,
+        STATE_REQ_DELETE = 19,
+        STATE_WAIT_DELETE = 20,
+        STATE_PROMPT_DELETE_FAILED = 21,
+        STATE_CONFIRM_NO_SAVE = 22,
+        STATE_SUCCEED = 23,
+        STATE_FAIL = 24
+    };
+
     phaseImpl();
     /* Destroys the nested cycle. Declared in the class: the original keeps
      * checked_delete<phaseImpl> out of line (USA 0x8035AF68) and expands this body there. */
@@ -26,31 +58,33 @@ class phaseImpl {
         }
     }
 
-    /* Enters a state (name inferred). The calls of it keep UpdateNestedCycle out of line in
-     * Update; the PS2 release (SLUS-21261) expands UpdateNestedCycle there and calls its copy of
-     * this member, 0x608570. That copy stores one byte, so the states are an enumeration, whose
-     * values have no names yet. */
-    void SetState(int state) {
+    /* Enters a state (name inferred). The calls of it keep UpdateNestedCycle out of line in Update;
+     * the PS2 release (SLUS-21261) expands UpdateNestedCycle there and calls its copy of this
+     * member at 0x608570. */
+    void SetState(State state) {
         m_state = state;
     }
 
-    /* Steps the save and returns false when it has finished (name inferred). Without a
-     * memory-card task it returns false at once. State 23 sets g_gameState.optionFlags.canSave
-     * and the cycle's success flag (SetCycleSucceeded(true)), and state 24 clears both; both end
-     * the save. */
+    /* Steps the save and returns false when it has finished (name inferred). Without a memory-card
+     * task it returns false at once. STATE_SUCCEED sets g_gameState.optionFlags.canSave and the
+     * cycle's success flag (SetCycleSucceeded(true)), and STATE_FAIL clears both; both end the
+     * save. */
     bool Update();
     /* Steps the nested cycle; when it has ended, moves to m_matchState if GetCheckResult returned
-     * m_expectedResult, otherwise to m_mismatchState. Called only in state 3, which nothing in
-     * this file enters; the constructor does not set the three words it reads (portable builds
-     * clear them). Requires m_cycle to be non-null. */
+     * m_expectedResult, otherwise to m_mismatchState. Called only in STATE_WAIT_NESTED_CYCLE, which
+     * nothing in this file enters; the constructor does not set the three words it reads (portable
+     * builds clear them). Requires m_cycle to be non-null. */
     void UpdateNestedCycle();
-    /* Moves to state1, state2 or state3 when message id is answered with 1, 2 or 3. */
-    void PollChoiceMessage(int id, int state1, int state2, int state3);
-    /* Compares settings of the save data's first half (UnkObject_800BB74C) with its second half
-     * and, for the first that differs, shows its message; when it is answered with 2, marks the
-     * setting in the second half. Returns true when a message was shown, false when nothing
-     * differs (behaviour from its body; meaning of the settings unknown). Does not read this. */
-    bool PollChangedSettings();
+    /* Moves to state1, state2 or state3 when message id is answered with ANSWER_1, ANSWER_2 or
+     * ANSWER_3. */
+    void PollChoiceMessage(int id, State state1, State state2, State state3);
+    /* Compares unlock flags of the save data's first half (UnkObject_800BB74C) with its second half
+     * and, for the first that differs, shows its unlock notice (five two-level special weapons in
+     * messages 0x3A..0x43: Samurai Blade, Satellite Laser, Vacuum Egg, Omochao Gun and Heal Cannon;
+     * Shadow Rifle in 0x44; Last Story in 0x18; Expert Mode in 0x1A); when it is answered with
+     * ANSWER_2, marks the unlock in the second half. Returns true when a notice was shown, false
+     * when nothing differs. Does not read this. */
+    bool PollUnlockNotices();
     /* The object's part of SaveCycle::Save::Phase::Draw (name inferred from that caller).
      * Matching workaround: the empty inline member is inferred, as for Check::phaseImpl::Draw:
      * the phase calls its scoped_ptr's 8-byte accessor out of line (USA 0x8035AE64 calls
@@ -58,9 +92,9 @@ class phaseImpl {
      * found. */
     void Draw() {}
 
-    /* 0x00 */ int m_state; /* 0 to 24; the constructor starts at 0 */
-    /* 0x04 */ int m_matchState;
-    /* 0x08 */ int m_mismatchState;
+    /* 0x00 */ State m_state; /* starts at STATE_CHECK_UNLOCKS */
+    /* 0x04 */ State m_matchState;
+    /* 0x08 */ State m_mismatchState;
     /* 0x0C */ CycleController *m_cycle; /* the nested cycle (MODE_CHECK_MODULE), or null */
     /* 0x10 */ u32 m_expectedResult;
 };
