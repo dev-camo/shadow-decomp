@@ -40,7 +40,7 @@ fn_801CED24(boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> mode, in
     boost::shared_ptr<PJSCamera::ExternalCameraRequest> request(
         new PJSCamera::ExternalCameraRequest(mode, arg1, arg2, arg3, arg4, arg5, arg6));
     PJSCamera::StageCameraManager *manager =
-        UnkFollowerManagerSingleton_80099954::Instance()->GetStageCameraManager(mode->field_0xA0);
+        UnkFollowerManagerSingleton_80099954::Instance()->GetStageCameraManager(mode->m_unitIndex);
     if (manager != 0) {
         manager->AddRequest(request);
         return boost::weak_ptr<PJSCamera::ExternalCameraRequest>(request);
@@ -54,7 +54,7 @@ extern "C" void fn_801CEAD4(boost::weak_ptr<PJSCamera::ExternalCameraRequest> &r
     if (locked.get() != 0) {
         PJSCamera::StageCameraManager *manager =
             UnkFollowerManagerSingleton_80099954::Instance()->GetStageCameraManager(
-                locked->GetCameraMode()->GetFieldA0());
+                locked->GetCameraMode()->GetUnitIndex());
         if (manager != 0) {
             manager->RemoveRequest(locked);
         }
@@ -65,7 +65,7 @@ extern "C" void fn_801CEAD4(boost::weak_ptr<PJSCamera::ExternalCameraRequest> &r
 void UnkFollowerManager_80099954::fn_801CEA54(
     boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> mode, int arg1,
     const CameraAdjustParam *params, u32 flags, int arg4) {
-    PJSCamera::StageCameraManager *manager = GetStageCameraManager(mode->field_0xA0);
+    PJSCamera::StageCameraManager *manager = GetStageCameraManager(mode->m_unitIndex);
     if (manager != 0) {
         manager->SetExternal(mode, arg1, params, flags, arg4);
     }
@@ -73,7 +73,7 @@ void UnkFollowerManager_80099954::fn_801CEA54(
 
 void UnkFollowerManager_80099954::fn_801CE9F4(
     boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> mode) {
-    PJSCamera::StageCameraManager *manager = GetStageCameraManager(mode->field_0xA0);
+    PJSCamera::StageCameraManager *manager = GetStageCameraManager(mode->m_unitIndex);
     if (manager != 0) {
         manager->ClearExternal(mode);
     }

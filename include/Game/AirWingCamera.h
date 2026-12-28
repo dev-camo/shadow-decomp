@@ -28,9 +28,9 @@ class AirWingCameraImpl;
  *   constructor). Inside AirWingCameraImpl's constructor, CameraModeUser creation
  *   (CreateCameraModeUser(0, 0)) must succeed because its result is dereferenced unchecked to
  *   install the callbacks.
- * - The constructor binds raw `this` pointers to AirWingCameraImpl::OnEnter/OnUpdate/OnLeave on the
- *   owned CameraModeUser. The destructor cancels the ExternalCameraRequest (fn_801CEAD4) and resets
- *   m_camera, so nothing may retain m_camera or invoke those callbacks after destruction. */
+ * - The constructor binds raw `this` pointers to AirWingCameraImpl::OnSwitchOn/OnUpdate/OnSwitchOff
+ *   on the owned CameraModeUser. The destructor cancels the ExternalCameraRequest (fn_801CEAD4) and
+ *   resets m_camera, so nothing may retain m_camera or invoke those callbacks after destruction. */
 class AirWingCamera {
   public:
     AirWingCamera(const Vector3 *targetPosition, const UnkPathFollower_801B42E0 *pathFollower);

@@ -12,18 +12,18 @@ using SonicteamUSA::System::Camera::CameraRequest;
 
 CameraModeStop::~CameraModeStop() {}
 
-void CameraModeStop::UnkSlot1(CameraRequest *, float) {}
+void CameraModeStop::OnUpdate(CameraRequest *, float) {}
 
-void CameraModeStop::UnkSlot2(CameraRequest *) {
+void CameraModeStop::OnSwitchOn(CameraRequest *) {
     m_view.SetPoints(CameraManager::Instance()->GetView(0));
 }
 
-void CameraModeStop::UnkSlot3(CameraRequest *) {}
+void CameraModeStop::OnSwitchOff(CameraRequest *) {}
 
-CameraMode *CameraModeStop::Create(const CameraModeParam *params, int arg1) {
-    return new CameraModeStop(params, arg1);
+CameraMode *CameraModeStop::Create(const CameraModeParam *params, int unitIndex) {
+    return new CameraModeStop(params, unitIndex);
 }
 
-int CameraModeStop::UnkSlot0() {
+int CameraModeStop::GetId() {
     return -0x400;
 }

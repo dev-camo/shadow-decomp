@@ -48,7 +48,7 @@ struct UnkLookFrontState_801C557C {
     /* The yaw difference in degrees above which fn_801C5330 sets its yaw angle to 0, before
      * limiting that angle to maxYaw. */
     /* 0x14 */ float field_0x14;
-    /* The direction that the camera looks along (normalised by UnkSlot2 and at the end of
+    /* The direction that the camera looks along (normalised by OnSwitchOn and at the end of
      * fn_801C5330). */
     /* 0x18 */ Vector3 field_0x18;
     /* 0x24 */ u8 field_0x24[0x28 - 0x24];
@@ -62,26 +62,26 @@ CHECK_OFFSETOF(UnkLookFrontState_801C557C, field_0x18, 0x18);
 CHECK_SIZEOF(UnkLookFrontState_801C557C, 0x28);
 
 /* PJSCamera::CameraModeLookFront (class name from RTTI): a camera mode that follows the player
- * whose character info PlayerManager::GetPlayerByUser returns for the mode's word at 0xA0, looking
+ * whose character info PlayerManager::GetPlayerByUser returns for the mode's m_unitIndex, looking
  * ahead along a direction that turns towards the player's velocity. Create allocates 0xB0 bytes.
  * The virtual functions are declared in the order of its vtable (0x8053C120). */
 class CameraModeLookFront : public PJSCameraMode {
   public:
     /* 0x801C50D0. */
-    CameraModeLookFront(const SonicteamUSA::System::Camera::CameraModeParam *params, int arg1);
+    CameraModeLookFront(const SonicteamUSA::System::Camera::CameraModeParam *params, int unitIndex);
     /* Creates a mode with new (0x801C4D68; name inferred). PJSCameraFactory's constructor
      * registers it with the id 0xB and the name "LookFront" (0x801D05C8). */
     static SonicteamUSA::System::Camera::CameraMode *
-    Create(const SonicteamUSA::System::Camera::CameraModeParam *params, int arg1);
+    Create(const SonicteamUSA::System::Camera::CameraModeParam *params, int unitIndex);
 
     /* Returns 0xB, the id of this mode in PJSCameraFactory (0x801C4D60). */
-    virtual int UnkSlot0();
+    virtual int GetId();
     /* 0x801C4EEC. */
-    virtual void UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *entry, float arg1);
+    virtual void OnUpdate(SonicteamUSA::System::Camera::CameraRequest *request, float dt);
     /* 0x801C4DBC. */
-    virtual void UnkSlot2(SonicteamUSA::System::Camera::CameraRequest *entry);
+    virtual void OnSwitchOn(SonicteamUSA::System::Camera::CameraRequest *request);
     /* Does nothing (0x801C4DB8). */
-    virtual void UnkSlot3(SonicteamUSA::System::Camera::CameraRequest *entry);
+    virtual void OnSwitchOff(SonicteamUSA::System::Camera::CameraRequest *request);
     /* 0x801C4FF4. */
     virtual ~CameraModeLookFront();
 

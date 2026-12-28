@@ -13,7 +13,7 @@ namespace SonicteamUSA {
 namespace System {
 namespace Camera {
 class CameraMode;
-struct CameraRequest;
+class CameraRequest;
 class CameraShake;
 class CameraTargetInfo;
 
@@ -76,7 +76,7 @@ class CameraManagerUnit {
     /* 0x9C */ CameraView m_controlView;
     /* 0xD0 */ u32 m_keepControlView;
     /* 0xD4 */ std::list<boost::weak_ptr<CameraMode> > m_modes;
-    /* In order of fn_8000EC28; the first one is the current request. */
+    /* In the order of their priorities (HasPriorityOver). The first one is the current one. */
     /* 0xE0 */ std::list<boost::weak_ptr<CameraRequest> > m_requests;
     /* 0xEC */ boost::shared_ptr<CameraShake> m_shake;
     /* What the camera looks at. The manager's factory creates it, so its class is the game's:

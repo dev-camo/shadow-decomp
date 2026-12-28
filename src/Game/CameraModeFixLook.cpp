@@ -13,9 +13,10 @@ using PJSCamera::CameraModeFixLook;
 using SonicteamUSA::System::Camera::CameraManager;
 using SonicteamUSA::System::Camera::CameraMode;
 using SonicteamUSA::System::Camera::CameraModeParam;
+using SonicteamUSA::System::Camera::CameraRequest;
 
-CameraModeFixLook::CameraModeFixLook(const CameraModeParam *params, int arg1)
-    : PJSCameraMode(params, arg1), m_behindOffset(60.0f), m_headOffset(0.0f) {
+CameraModeFixLook::CameraModeFixLook(const CameraModeParam *params, int unitIndex)
+    : PJSCameraMode(params, unitIndex), m_behindOffset(60.0f), m_headOffset(0.0f) {
     m_view = m_params.m_viewParam.GetView();
     m_behindOffset = m_params.m_float[0];
     m_headOffset = m_params.m_float[1];
@@ -24,18 +25,18 @@ CameraModeFixLook::CameraModeFixLook(const CameraModeParam *params, int arg1)
 CameraModeFixLook::~CameraModeFixLook() {}
 
 /* Takes the look point from the mode's copy of the parameter block. The target point is the vector
- * at 0x0 of the target information of the unit with the index at 0xA0 plus its vector at 0x30 times
- * m_headOffset; the eye is the target point plus m_behindOffset times the unit direction from the
- * look point to the target point. When the target point is less than 1e-6 from the look point,
- * Vector3::Normalize sets the direction to the zero vector and the eye is the target point (for a
- * finite m_behindOffset). Then sets the up direction to the information's vector at 0x30 and, when
- * the shared pointer to the collision process is not null, runs the process with the target point
- * and the information's vector at 0x0. */
-void CameraModeFixLook::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, float) {
+ * at 0x0 of the target information of the mode's unit plus its vector at 0x30 times m_headOffset;
+ * the eye is the target point plus m_behindOffset times the unit direction from the look point to
+ * the target point. When the target point is less than 1e-6 from the look point, Vector3::Normalize
+ * sets the direction to the zero vector and the eye is the target point (for a finite
+ * m_behindOffset). Then sets the up direction to the information's vector at 0x30 and, when the
+ * shared pointer to the collision process is not null, runs the process with the target point and
+ * the information's vector at 0x0. */
+void CameraModeFixLook::OnUpdate(CameraRequest *, float) {
     SetPoints(m_view.m_eye, m_params.m_viewParam.GetLook());
 
     const SonicteamUSA::System::Camera::CameraTargetInfo *target =
-        CameraManager::Instance()->GetTargetInfo(field_0xA0);
+        CameraManager::Instance()->GetTargetInfo(m_unitIndex);
     Vector3 point(target->m_cameraTargetPos + target->m_worldUp * m_headOffset);
     Vector3 offset(point - m_view.m_look);
 
@@ -49,27 +50,25 @@ void CameraModeFixLook::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, 
     }
 }
 
-/* With bit 0x4 of the entry's flags set, empties the shared pointer to the collision process;
- * otherwise assigns it the shared pointer that fn_801C68E8 returns when bit 0x8 is set, or that
- * fn_801C6EB0 returns when it is clear. These factories allocate a ProcessDeltaMoveNoLook and a
- * ProcessRay2Eye; when the allocation fails they skip the constructor and return a shared pointer
- * to null (USA 0x801C6908, 0x801C6ED0), and UnkSlot1 then runs no process. */
-void CameraModeFixLook::UnkSlot2(SonicteamUSA::System::Camera::CameraRequest *entry) {
-    if (entry->field_0x14 & 0x4) {
+/* The collision process depends on the request's flags: none with FLAG_NO_COLLI, a
+ * ProcessDeltaMoveNoLook with FLAG_NO_LOOK_COLLI, otherwise a ProcessRay2Eye. When the allocation
+ * of a process fails, m_process holds a null pointer and OnUpdate runs none. */
+void CameraModeFixLook::OnSwitchOn(CameraRequest *request) {
+    if (request->m_flags & CameraRequest::FLAG_NO_COLLI) {
         m_process.reset();
-    } else if (entry->field_0x14 & 0x8) {
+    } else if (request->m_flags & CameraRequest::FLAG_NO_LOOK_COLLI) {
         m_process = fn_801C68E8();
     } else {
         m_process = fn_801C6EB0();
     }
 }
 
-void CameraModeFixLook::UnkSlot3(SonicteamUSA::System::Camera::CameraRequest *) {}
+void CameraModeFixLook::OnSwitchOff(CameraRequest *) {}
 
-CameraMode *CameraModeFixLook::Create(const CameraModeParam *params, int arg1) {
-    return new CameraModeFixLook(params, arg1);
+CameraMode *CameraModeFixLook::Create(const CameraModeParam *params, int unitIndex) {
+    return new CameraModeFixLook(params, unitIndex);
 }
 
-int CameraModeFixLook::UnkSlot0() {
+int CameraModeFixLook::GetId() {
     return 8;
 }

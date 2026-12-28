@@ -16,10 +16,11 @@ using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::Camera::CameraManager;
 using SonicteamUSA::System::Camera::CameraMode;
 using SonicteamUSA::System::Camera::CameraModeParam;
+using SonicteamUSA::System::Camera::CameraRequest;
 using SonicteamUSA::System::Camera::g_defaultEye;
 using SonicteamUSA::System::Camera::g_defaultLook;
 
-/* The defaults of the state's two pairs of floats (names inferred: UnkSlot1 uses the first pair as
+/* The defaults of the state's two pairs of floats (names inferred: OnUpdate uses the first pair as
  * the distance of the eye from the target point and the second as the target point's height along
  * the target's vector at 0x30). */
 static const float s_defaultDistance = MetersToUnits(6.0f);
@@ -33,8 +34,8 @@ UnkFixLook2State_801C1804::UnkFixLook2State_801C1804()
 /* Allocates the state (see field_0xB4), replaces the record at 0x0 with one built from the mode's
  * copy of the parameter block, and then sets the state's four floats to the first four of that
  * copy's m_float and its vectors to the copy's m_extraEye and m_extraLook. */
-CameraModeFixLook2::CameraModeFixLook2(const CameraModeParam *params, int arg1)
-    : PJSCameraMode(params, arg1), field_0xB4(new UnkFixLook2State_801C1804) {
+CameraModeFixLook2::CameraModeFixLook2(const CameraModeParam *params, int unitIndex)
+    : PJSCameraMode(params, unitIndex), field_0xB4(new UnkFixLook2State_801C1804) {
     m_view = m_params.m_viewParam.GetView();
     field_0xB4->behindOffset1 = m_params.m_float[0];
     field_0xB4->headOffset1 = m_params.m_float[1];
@@ -48,20 +49,20 @@ CameraModeFixLook2::~CameraModeFixLook2() {}
 
 /* GetClosestPointOnSegment gives the fraction along the segment from the eye point of the mode's
  * copy of the parameter block to the state's field_0x10 of the point closest to the vector at 0x0
- * of the target information of the unit with the index at 0xA0 (1 when the segment's squared length
- * is below 0.0001). A fraction below 0 becomes 0, otherwise one above 1 becomes 1 (a NaN fraction
- * passes both comparisons and stays NaN). With the fraction, the look point is interpolated from
- * the copy's look point to the state's field_0x1C, the height from headOffset1 to headOffset2 and
- * the distance from behindOffset1 to behindOffset2. The target point is the information's vector at
- * 0x0 plus its vector at 0x30 times the height; the eye is the target point plus the distance times
- * the unit direction from the look point to the target point. When the target point is less than
- * 1e-6 from the look point, Vector3::Normalize sets the direction to the zero vector and the eye is
- * the target point (for a finite distance). Then sets the up direction to the information's vector
- * at 0x30, runs the collision process, when the shared pointer to it is not null, with the target
+ * of the target information of the mode's unit (1 when the segment's squared length is below
+ * 0.0001). A fraction below 0 becomes 0, otherwise one above 1 becomes 1 (a NaN fraction passes
+ * both comparisons and stays NaN). With the fraction, the look point is interpolated from the
+ * copy's look point to the state's field_0x1C, the height from headOffset1 to headOffset2 and the
+ * distance from behindOffset1 to behindOffset2. The target point is the information's vector at 0x0
+ * plus its vector at 0x30 times the height; the eye is the target point plus the distance times the
+ * unit direction from the look point to the target point. When the target point is less than 1e-6
+ * from the look point, Vector3::Normalize sets the direction to the zero vector and the eye is the
+ * target point (for a finite distance). Then sets the up direction to the information's vector at
+ * 0x30, runs the collision process, when the shared pointer to it is not null, with the target
  * point and the information's vector at 0x0, and stores the fraction in the state's currentRate. */
-void CameraModeFixLook2::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, float) {
+void CameraModeFixLook2::OnUpdate(CameraRequest *, float) {
     const SonicteamUSA::System::Camera::CameraTargetInfo *target =
-        CameraManager::Instance()->GetTargetInfo(field_0xA0);
+        CameraManager::Instance()->GetTargetInfo(m_unitIndex);
     const Vector3 &segmentStart = m_params.m_viewParam.GetEye();
     const Vector3 &lookFrom = m_params.m_viewParam.GetLook();
     const Vector3 &segmentEnd = field_0xB4->field_0x10;
@@ -99,27 +100,25 @@ void CameraModeFixLook2::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *,
     field_0xB4->currentRate = fraction;
 }
 
-/* With bit 0x4 of the entry's flags set, empties the shared pointer to the collision process;
- * otherwise assigns it the shared pointer that fn_801C68E8 returns when bit 0x8 is set, or that
- * fn_801C6EB0 returns when it is clear. These factories allocate a ProcessDeltaMoveNoLook and a
- * ProcessRay2Eye; when the allocation fails they skip the constructor and return a shared pointer
- * to null (USA 0x801C6908, 0x801C6ED0), and UnkSlot1 then runs no process. */
-void CameraModeFixLook2::UnkSlot2(SonicteamUSA::System::Camera::CameraRequest *entry) {
-    if (entry->field_0x14 & 0x4) {
+/* The collision process depends on the request's flags: none with FLAG_NO_COLLI, a
+ * ProcessDeltaMoveNoLook with FLAG_NO_LOOK_COLLI, otherwise a ProcessRay2Eye. When the allocation
+ * of a process fails, m_process holds a null pointer and OnUpdate runs none. */
+void CameraModeFixLook2::OnSwitchOn(CameraRequest *request) {
+    if (request->m_flags & CameraRequest::FLAG_NO_COLLI) {
         m_process.reset();
-    } else if (entry->field_0x14 & 0x8) {
+    } else if (request->m_flags & CameraRequest::FLAG_NO_LOOK_COLLI) {
         m_process = fn_801C68E8();
     } else {
         m_process = fn_801C6EB0();
     }
 }
 
-void CameraModeFixLook2::UnkSlot3(SonicteamUSA::System::Camera::CameraRequest *) {}
+void CameraModeFixLook2::OnSwitchOff(CameraRequest *) {}
 
-CameraMode *CameraModeFixLook2::Create(const CameraModeParam *params, int arg1) {
-    return new CameraModeFixLook2(params, arg1);
+CameraMode *CameraModeFixLook2::Create(const CameraModeParam *params, int unitIndex) {
+    return new CameraModeFixLook2(params, unitIndex);
 }
 
-int CameraModeFixLook2::UnkSlot0() {
+int CameraModeFixLook2::GetId() {
     return 0xD;
 }

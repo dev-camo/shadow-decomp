@@ -50,7 +50,7 @@ class FirstMeet : public Behavior {
     void UpdateCamera();
     /* The callbacks of m_cameraMode; both only call UpdateCamera. */
     void OnUpdate(SonicteamUSA::System::Camera::CameraModeUser::UpdateEventArgs &args);
-    void OnSwitch(SonicteamUSA::System::Camera::CameraModeUser::SwitchEventArgs &args);
+    void OnSwitchOn(SonicteamUSA::System::Camera::CameraModeUser::SwitchEventArgs &args);
     /* Requests a camera for the character's motion. Does nothing when it has none. */
     void StartCamera();
     /* Withdraws the camera, requests StageAction::Play and removes the name (CloseNpcNameDisplay).

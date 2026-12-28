@@ -19,6 +19,7 @@ using PJSCamera::CameraModeLookFront;
 using PJSCamera::UnkLookFrontState_801C557C;
 using SonicteamUSA::System::Camera::CameraMode;
 using SonicteamUSA::System::Camera::CameraModeParam;
+using SonicteamUSA::System::Camera::CameraRequest;
 
 /* The defaults of the first three parameters of UnkLookFrontState_801C557C and the length of the
  * player's velocity above which fn_801C51D4 turns the direction (names inferred). */
@@ -134,8 +135,8 @@ void UnkLookFrontState_801C557C::fn_801C51D4(CameraModeLookFront *mode,
 
 /* When params is not null, copies its pair at 0x1C into the mode's view angles and the first six of
  * its m_float into the state's parameters. */
-CameraModeLookFront::CameraModeLookFront(const CameraModeParam *params, int arg1)
-    : PJSCameraMode(params, arg1), field_0xAC(new UnkLookFrontState_801C557C) {
+CameraModeLookFront::CameraModeLookFront(const CameraModeParam *params, int unitIndex)
+    : PJSCameraMode(params, unitIndex), field_0xAC(new UnkLookFrontState_801C557C) {
     if (params != NULL) {
         m_view.SetViewAngles(params->GetViewAngles());
         field_0xAC->field_0x0 = params->m_float[0];
@@ -149,11 +150,10 @@ CameraModeLookFront::CameraModeLookFront(const CameraModeParam *params, int arg1
 
 CameraModeLookFront::~CameraModeLookFront() {}
 
-/* Passes the player whose character info PlayerManager::GetPlayerByUser returns for the word at
- * 0xA0, when it still exists, and arg1 to the state's fn_801C51D4. */
-void CameraModeLookFront::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, float arg1) {
+/* Passes the player of the mode's unit, when there is one, and dt to the state's fn_801C51D4. */
+void CameraModeLookFront::OnUpdate(CameraRequest *, float dt) {
     boost::shared_ptr<CharInfo> character =
-        PlayerManager::Instance()->GetPlayerByUser(field_0xA0).lock();
+        PlayerManager::Instance()->GetPlayerByUser(m_unitIndex).lock();
     boost::shared_ptr<Player::Player> player =
         boost::static_pointer_cast<Player::Player>(character);
 
@@ -161,15 +161,15 @@ void CameraModeLookFront::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *
         return;
     }
 
-    field_0xAC->fn_801C51D4(this, player, arg1);
+    field_0xAC->fn_801C51D4(this, player, dt);
 }
 
-/* Sets the state's direction from the player of UnkSlot1 to the player's velocity when its length
+/* Sets the state's direction from the player of OnUpdate to the player's velocity when its length
  * is above 1, otherwise to PlayerBase::GetForward's vector, and normalises it; sets it to (0, 0,
  * -1) when the player no longer exists. */
-void CameraModeLookFront::UnkSlot2(SonicteamUSA::System::Camera::CameraRequest *) {
+void CameraModeLookFront::OnSwitchOn(CameraRequest *) {
     boost::shared_ptr<CharInfo> character =
-        PlayerManager::Instance()->GetPlayerByUser(field_0xA0).lock();
+        PlayerManager::Instance()->GetPlayerByUser(m_unitIndex).lock();
     boost::shared_ptr<Player::Player> player =
         boost::static_pointer_cast<Player::Player>(character);
 
@@ -185,12 +185,12 @@ void CameraModeLookFront::UnkSlot2(SonicteamUSA::System::Camera::CameraRequest *
     }
 }
 
-void CameraModeLookFront::UnkSlot3(SonicteamUSA::System::Camera::CameraRequest *) {}
+void CameraModeLookFront::OnSwitchOff(CameraRequest *) {}
 
-CameraMode *CameraModeLookFront::Create(const CameraModeParam *params, int arg1) {
-    return new CameraModeLookFront(params, arg1);
+CameraMode *CameraModeLookFront::Create(const CameraModeParam *params, int unitIndex) {
+    return new CameraModeLookFront(params, unitIndex);
 }
 
-int CameraModeLookFront::UnkSlot0() {
+int CameraModeLookFront::GetId() {
     return 0xB;
 }

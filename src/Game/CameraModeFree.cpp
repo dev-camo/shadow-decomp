@@ -19,6 +19,7 @@ using PJSCamera::CameraModeFree;
 using SonicteamUSA::System::Camera::CameraManager;
 using SonicteamUSA::System::Camera::CameraMode;
 using SonicteamUSA::System::Camera::CameraModeParam;
+using SonicteamUSA::System::Camera::CameraRequest;
 
 CameraModeFree::~CameraModeFree() {}
 
@@ -38,7 +39,7 @@ CameraModeFree::~CameraModeFree() {}
  * to 0x801C1B4C); cosf and sinf expand to the same calls but colour the registers differently
  * (measured). cosine and sine are declared before the test: declared inside its block, cosine and
  * the angle get each other's registers (measured). */
-void CameraModeFree::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, float) {
+void CameraModeFree::OnUpdate(CameraRequest *, float) {
     float moveX = UnkObjectSingleton_80051734::Instance()->m_states[0].stick.x;
     float moveZ = UnkObjectSingleton_80051734::Instance()->m_states[0].stick.y;
     float turnY = UnkObjectSingleton_80051734::Instance()->m_states[0].substick.x;
@@ -91,7 +92,7 @@ void CameraModeFree::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, flo
     m_view.SetAngles(angles);
 }
 
-void CameraModeFree::UnkSlot2(SonicteamUSA::System::Camera::CameraRequest *) {
+void CameraModeFree::OnSwitchOn(CameraRequest *) {
     boost::shared_ptr<CharInfo> character =
         PlayerManager::Instance()->GetPlayer(g_player1Id).lock();
 
@@ -102,7 +103,7 @@ void CameraModeFree::UnkSlot2(SonicteamUSA::System::Camera::CameraRequest *) {
     m_view.SetPoints(CameraManager::Instance()->GetView(0));
 }
 
-void CameraModeFree::UnkSlot3(SonicteamUSA::System::Camera::CameraRequest *) {
+void CameraModeFree::OnSwitchOff(CameraRequest *) {
     boost::shared_ptr<CharInfo> character =
         PlayerManager::Instance()->GetPlayer(g_player1Id).lock();
 
@@ -111,10 +112,10 @@ void CameraModeFree::UnkSlot3(SonicteamUSA::System::Camera::CameraRequest *) {
     }
 }
 
-CameraMode *CameraModeFree::Create(const CameraModeParam *params, int arg1) {
-    return new CameraModeFree(params, arg1);
+CameraMode *CameraModeFree::Create(const CameraModeParam *params, int unitIndex) {
+    return new CameraModeFree(params, unitIndex);
 }
 
-int CameraModeFree::UnkSlot0() {
+int CameraModeFree::GetId() {
     return 1;
 }

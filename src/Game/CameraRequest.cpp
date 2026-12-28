@@ -22,8 +22,8 @@ boost::shared_ptr<CameraMode> UnkDeadStripped_8000EDC0() {
 }
 
 CameraRequest::CameraRequest(boost::shared_ptr<CameraMode> mode, int priority, int adjustId,
-                             const CameraAdjustParam *params, int arg4)
-    : m_mode(mode), m_priority(priority), m_adjustId(adjustId), field_0x14(arg4) {
+                             const CameraAdjustParam *params, int flags)
+    : m_mode(mode), m_priority(priority), m_adjustId(adjustId), m_flags(flags) {
     int id = m_adjustId;
     CameraFactory *factory = CameraManager::Instance()->m_factory;
     m_adjust = factory->fn_8000BAB4(id, params);
@@ -36,11 +36,10 @@ CameraRequest::~CameraRequest() {
     }
 }
 
-int CameraRequest::fn_8000EC44(int adjustId, const CameraAdjustParam *params) {
+bool CameraRequest::ChangeAdjust(int adjustId, const CameraAdjustParam *params) {
     if (m_adjust != 0) {
-        /* The current adjuster is still running. */
         if (m_adjust->m_status == CameraAdjust::STATUS_RUNNING) {
-            return 0;
+            return false;
         }
         delete m_adjust;
         m_adjust = 0;
@@ -49,15 +48,13 @@ int CameraRequest::fn_8000EC44(int adjustId, const CameraAdjustParam *params) {
     int id = m_adjustId;
     CameraFactory *factory = CameraManager::Instance()->m_factory;
     m_adjust = factory->fn_8000BAB4(id, params);
-    return 1;
+    return true;
+}
+
+bool HasPriorityOver(const CameraRequest *request, const CameraRequest *other) {
+    return request->m_priority >= other->m_priority;
 }
 
 } // namespace Camera
 } // namespace System
 } // namespace SonicteamUSA
-
-using SonicteamUSA::System::Camera::CameraRequest;
-
-bool fn_8000EC28(const CameraRequest *a, const CameraRequest *b) {
-    return a->m_priority >= b->m_priority;
-}

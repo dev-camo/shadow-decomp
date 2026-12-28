@@ -7,38 +7,38 @@ namespace SonicteamUSA {
 namespace System {
 namespace Camera {
 
-CameraModeUser::CameraModeUser(const CameraModeParam *params, int arg1)
-    : CameraMode(params, arg1) {}
+CameraModeUser::CameraModeUser(const CameraModeParam *params, int unitIndex)
+    : CameraMode(params, unitIndex) {}
 
 CameraModeUser::~CameraModeUser() {}
 
-void CameraModeUser::UnkSlot1(CameraRequest *entry, float arg1) {
-    if (!m_callback.IsEmpty()) {
+void CameraModeUser::OnUpdate(CameraRequest *request, float dt) {
+    if (!m_updateCallback.IsEmpty()) {
         UpdateEventArgs args;
-        args.m_dt = arg1;
-        args.m_request = entry;
-        m_callback(args);
+        args.m_dt = dt;
+        args.m_request = request;
+        m_updateCallback(args);
     }
 }
 
-void CameraModeUser::UnkSlot2(CameraRequest *entry) {
-    if (!field_0xAC.IsEmpty()) {
+void CameraModeUser::OnSwitchOn(CameraRequest *request) {
+    if (!m_switchOnCallback.IsEmpty()) {
         SwitchEventArgs args;
-        args.m_request = entry;
-        field_0xAC(args);
+        args.m_request = request;
+        m_switchOnCallback(args);
     }
 }
 
-void CameraModeUser::UnkSlot3(CameraRequest *entry) {
-    if (!field_0xB8.IsEmpty()) {
+void CameraModeUser::OnSwitchOff(CameraRequest *request) {
+    if (!m_switchOffCallback.IsEmpty()) {
         SwitchEventArgs args;
-        args.m_request = entry;
-        field_0xB8(args);
+        args.m_request = request;
+        m_switchOffCallback(args);
     }
 }
 
-CameraMode *CameraModeUser::Create(const CameraModeParam *params, int arg1) {
-    return new CameraModeUser(params, arg1);
+CameraMode *CameraModeUser::Create(const CameraModeParam *params, int unitIndex) {
+    return new CameraModeUser(params, unitIndex);
 }
 
 boost::shared_ptr<CameraModeUser> CreateCameraModeUser(const CameraModeParam *params,
@@ -52,7 +52,7 @@ void ReleaseCameraModeUser(boost::shared_ptr<CameraModeUser> &mode) {
     mode.reset();
 }
 
-int CameraModeUser::UnkSlot0() {
+int CameraModeUser::GetId() {
     return -0x3FE;
 }
 

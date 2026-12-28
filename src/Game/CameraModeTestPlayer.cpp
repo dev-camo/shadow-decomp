@@ -17,11 +17,12 @@ using PJSCamera::CameraModeTestPlayer;
 using SonicteamUSA::System::Camera::CameraManager;
 using SonicteamUSA::System::Camera::CameraMode;
 using SonicteamUSA::System::Camera::CameraModeParam;
+using SonicteamUSA::System::Camera::CameraRequest;
 
 CameraModeTestPlayer::~CameraModeTestPlayer() {}
 
-/* Does nothing unless the character info that PlayerManager::GetPlayerByUser returns for the word
- * at 0xA0 locks to a non-null pointer. Then, with "target" for its position and "element" for
+/* Does nothing unless the character info that PlayerManager::GetPlayerByUser returns for the mode's
+ * m_unitIndex locks to a non-null pointer. Then, with "target" for its position and "element" for
  * m_states[0] of fn_80051734's object:
  * - turns the eye about the target at the same distance: to the pitch and yaw of the eye minus the
  *   target (GetAngleXY) plus twice element.substick.y and element.substick.x, as degrees, with the
@@ -32,10 +33,10 @@ CameraModeTestPlayer::~CameraModeTestPlayer() {}
  *   the height is also at most 1 metre plus what the distance has over 1.5;
  * - stores in the mode the eye and, as the look point, the eye minus its horizontal offset and
  *   height, which for a nonzero horizontal distance is the target's position up to rounding. */
-void CameraModeTestPlayer::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, float) {
+void CameraModeTestPlayer::OnUpdate(CameraRequest *, float) {
     boost::shared_ptr<CharInfo> character;
 
-    character = PlayerManager::Instance()->GetPlayerByUser(field_0xA0).lock();
+    character = PlayerManager::Instance()->GetPlayerByUser(m_unitIndex).lock();
     if (character) {
         Vector3 eye(m_view.m_eye);
         Vector3 target(character->m_position);
@@ -102,20 +103,20 @@ void CameraModeTestPlayer::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest 
     }
 }
 
-/* When the adjust id of entry is not 0, copies the points and the roll of camera unit 0's view into
- * the mode's. */
-void CameraModeTestPlayer::UnkSlot2(SonicteamUSA::System::Camera::CameraRequest *entry) {
-    if (entry->m_adjustId != 0) {
+/* When the adjust id of request is not 0, copies the points and the roll of camera unit 0's view
+ * into the mode's. */
+void CameraModeTestPlayer::OnSwitchOn(CameraRequest *request) {
+    if (request->m_adjustId != 0) {
         m_view.SetPoints(CameraManager::Instance()->GetView(0));
     }
 }
 
-void CameraModeTestPlayer::UnkSlot3(SonicteamUSA::System::Camera::CameraRequest *) {}
+void CameraModeTestPlayer::OnSwitchOff(CameraRequest *) {}
 
-CameraMode *CameraModeTestPlayer::Create(const CameraModeParam *params, int arg1) {
-    return new CameraModeTestPlayer(params, arg1);
+CameraMode *CameraModeTestPlayer::Create(const CameraModeParam *params, int unitIndex) {
+    return new CameraModeTestPlayer(params, unitIndex);
 }
 
-int CameraModeTestPlayer::UnkSlot0() {
+int CameraModeTestPlayer::GetId() {
     return 2;
 }

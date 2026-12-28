@@ -100,9 +100,9 @@ void FirstMeet::StartCamera() {
     m_motion = static_cast<UnkCameraMotion_80012510 *>(resources->GetCameraMotion(key, motion));
     m_cameraMode = SonicteamUSA::System::Camera::CreateCameraModeUser(0, 0);
     if (m_cameraMode.get() != 0) {
-        m_cameraMode->field_0xAC =
-            CameraSwitchCallback(boost::bind(&FirstMeet::OnSwitch, this, _1));
-        m_cameraMode->m_callback =
+        m_cameraMode->m_switchOnCallback =
+            CameraSwitchCallback(boost::bind(&FirstMeet::OnSwitchOn, this, _1));
+        m_cameraMode->m_updateCallback =
             CameraUpdateCallback(boost::bind(&FirstMeet::OnUpdate, this, _1));
     }
     if (m_motion != 0) {
@@ -111,7 +111,7 @@ void FirstMeet::StartCamera() {
     m_request = fn_801CED24(m_cameraMode, 0, 0, 0, 0, 0, 1);
 }
 
-void FirstMeet::OnSwitch(SonicteamUSA::System::Camera::CameraModeUser::SwitchEventArgs &) {
+void FirstMeet::OnSwitchOn(SonicteamUSA::System::Camera::CameraModeUser::SwitchEventArgs &) {
     UpdateCamera();
 }
 

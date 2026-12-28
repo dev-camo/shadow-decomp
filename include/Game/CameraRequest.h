@@ -12,54 +12,53 @@ class CameraAdjust;
 class CameraAdjustParam;
 class CameraMode;
 
-/* SonicteamUSA::System::Camera::CameraRequest (class name from RTTI: the camera manager allocates
- * 0x18 bytes, constructs the record with 0x8000ED58 and hands it to a shared pointer whose counter
- * is sp_counted_base_impl<SonicteamUSA::System::Camera::CameraRequest *, ...>, USA (GUPE8P)
- * 0x8026F490-0x8026F4E0). The manager passes it to the camera mode's virtual functions. Its first
- * two words hold a shared pointer to the camera mode that the manager calls with it: the manager
- * loads the first word as the object it calls (for example at 0x80270298), or copies the pointer
- * with 0x80009804 (at 0x802706BC) and calls the copy. Defined in Game/CameraRequest.cpp. */
-struct CameraRequest {
-    /* Copies mode, stores priority, adjustId and, at 0x14, arg4, then creates the adjuster for
-     * adjustId from params with the manager's factory (0x8000ED58). params must point to a
-     * parameter block unless that id has no create function (see fn_8000EC44). */
+/* SonicteamUSA::System::Camera::CameraRequest (class name from RTTI): asks a camera unit to use a
+ * mode. A unit keeps its requests in the order of their priorities. The first one is the current
+ * one: its mode gives the unit's view, and its adjuster leads the camera there from the view that
+ * the unit had before.
+ *
+ * The other names are inferred. m_priority and m_adjust go with the labels "Prio" and "Adjust" in
+ * the camera window of the E3 2005 prototype (G9SJ8P, 0x8000D12C). */
+class CameraRequest {
+  public:
+    /* The set camera editor in the North American Xbox release has check boxes with the labels
+     * ResetStart, NoColli and NoLookColli, and a set camera passes these settings on as three of
+     * the flags. The name of the other flag is inferred. */
+    enum Flag {
+        /* PJSCamera::CameraModeGeneral tries to start behind the player, then at the sides and in
+         * front. When there is no room on any side, it starts at the view that the camera has, as
+         * without the flag. */
+        FLAG_RESET_START = 0x1,
+        /* The mode is switched on and updated even while another request is the current one. */
+        FLAG_KEEP_RUNNING = 0x2,
+        /* For the modes with a fixed look point (PJSCamera::CameraModeFixLook and its two sisters):
+         * they run no collision process, or the one that tests the movement of the eye before it
+         * looks for a wall in front of the target. */
+        FLAG_NO_COLLI = 0x4,
+        FLAG_NO_LOOK_COLLI = 0x8
+    };
+
+    /* Creates the adjuster that the camera factory has under adjustId, from params. params may be
+     * null for an id without a create function. */
     CameraRequest(boost::shared_ptr<CameraMode> mode, int priority, int adjustId,
-                  const CameraAdjustParam *params, int arg4);
-    /* Destroys the adjuster (0x8000ECDC). */
+                  const CameraAdjustParam *params, int flags);
     ~CameraRequest();
 
-    /* Replaces the adjuster (0x8000EC44; placeholder name). Taken as a member because it receives
-     * the request first and its file holds the class's constructor and destructor; the code would
-     * be the same for a free function. Returns 0 and changes nothing while the current adjuster's
-     * m_status is 1; otherwise deletes it, stores adjustId, creates the adjuster for that id from
-     * params with the manager's factory and returns 1. params may be null only when the id has no
-     * create function, which then never reads it (PJSCamera::CameraModeGeneral passes id 0 and a
-     * null pointer). */
-    int fn_8000EC44(int adjustId, const CameraAdjustParam *params);
+    /* Replaces the adjuster, unless it is running: returns false then. */
+    bool ChangeAdjust(int adjustId, const CameraAdjustParam *params);
 
-    /* Returns a copy of m_mode (name inferred). The linked copy at USA 0x801CA8B0 follows the stage
-     * camera manager's state change (0x801C9EA4), its first caller. */
+    /* The linked copy at USA (GUPE8P) 0x801CA8B0 follows the stage camera manager's state change
+     * (0x801C9EA4), its first caller. */
     boost::shared_ptr<CameraMode> GetMode() {
         return m_mode;
     }
 
     /* 0x00 */ boost::shared_ptr<CameraMode> m_mode;
-    /* The camera manager keeps its requests in the order of this word (fn_8000EC28), the highest
-     * first; StageCameraPostProcess::Update compares it with 0 and 0x400 as signed (USA
-     * 0x801CC58C). The camera window of the E3 2005 prototype (G9SJ8P, 0x8000D12C) prints it as
-     * "Prio" (name inferred from this label). */
     /* 0x08 */ int m_priority;
-    /* The id of the adjuster at 0x10, whose registered name the same window prints after "Adjust:"
-     * (name inferred). PJSCamera::CameraModeTestPlayer's UnkSlot2 compares it with 0 as signed
-     * (0x801C60E4). */
     /* 0x0C */ int m_adjustId;
-    /* The adjuster that the camera manager's factory created for the id at 0xC, owned by the
-     * request: fn_8000EC44 and the destructor delete it (name inferred). Null when that id has no
-     * create function. */
+    /* Null when the id has no create function. The request owns the adjuster. */
     /* 0x10 */ CameraAdjust *m_adjust;
-    /* Flag bits: the UnkSlot2 of PJSCamera::CameraModeFixLook and CameraModeFixLook2 test 0x4 and
-     * then 0x8 (0x801C1054 and 0x801C1068, 0x801C139C and 0x801C13B0). */
-    /* 0x14 */ u32 field_0x14;
+    /* 0x14 */ u32 m_flags;
 
   private:
     /* Reconstruction safeguards: copying would share m_adjust; no copy is known. */
@@ -69,7 +68,7 @@ struct CameraRequest {
 CHECK_OFFSETOF(CameraRequest, m_priority, 0x8);
 CHECK_OFFSETOF(CameraRequest, m_adjustId, 0xC);
 CHECK_OFFSETOF(CameraRequest, m_adjust, 0x10);
-CHECK_OFFSETOF(CameraRequest, field_0x14, 0x14);
+CHECK_OFFSETOF(CameraRequest, m_flags, 0x14);
 CHECK_SIZEOF(CameraRequest, 0x18);
 
 /* Asks the unit of mode to use mode: creates a request and puts it among the unit's requests by its
@@ -82,16 +81,12 @@ boost::shared_ptr<CameraRequest> CreateCameraRequest(boost::shared_ptr<CameraMod
 /* Gives up the caller's pointer to the request. The last one deletes it and removes it from the
  * unit. */
 void ReleaseCameraRequest(boost::shared_ptr<CameraRequest> &request);
+/* Whether request stands before other among the requests of a unit: its priority is not lower (name
+ * inferred). */
+bool HasPriorityOver(const CameraRequest *request, const CameraRequest *other);
 
 } // namespace Camera
 } // namespace System
 } // namespace SonicteamUSA
-
-extern "C" {
-/* Returns whether a's priority is at least b's, compared as signed (0x8000EC28; its caller at
- * USA (GUPE8P) 0x802701E8 passes two requests' pointers; neither may be null). */
-bool fn_8000EC28(const SonicteamUSA::System::Camera::CameraRequest *a,
-                 const SonicteamUSA::System::Camera::CameraRequest *b);
-}
 
 #endif

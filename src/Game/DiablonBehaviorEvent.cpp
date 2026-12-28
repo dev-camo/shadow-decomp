@@ -79,7 +79,7 @@ class Event : public BehaviorBase {
     /* Applies the camera motion at m_time to m_cameraMode, placed by a matrix built from the
      * boss's position and yaw (does nothing while m_motion is null). */
     void UpdateCamera();
-    void OnSwitch(SonicteamUSA::System::Camera::CameraModeUser::SwitchEventArgs &args);
+    void OnSwitchOn(SonicteamUSA::System::Camera::CameraModeUser::SwitchEventArgs &args);
     void OnUpdate(SonicteamUSA::System::Camera::CameraModeUser::UpdateEventArgs &args);
     /* Loads the event's camera motion, creates m_cameraMode with both callbacks and requests the
      * external camera; does nothing when the event has no motion. */
@@ -304,8 +304,10 @@ void Event::StartCamera() {
     m_motion = static_cast<UnkCameraMotion_80012510 *>(resources->GetCameraMotion(key, motion));
     m_cameraMode = SonicteamUSA::System::Camera::CreateCameraModeUser(0, 0);
     if (m_cameraMode.get() != 0) {
-        m_cameraMode->field_0xAC = CameraSwitchCallback(boost::bind(&Event::OnSwitch, this, _1));
-        m_cameraMode->m_callback = CameraUpdateCallback(boost::bind(&Event::OnUpdate, this, _1));
+        m_cameraMode->m_switchOnCallback =
+            CameraSwitchCallback(boost::bind(&Event::OnSwitchOn, this, _1));
+        m_cameraMode->m_updateCallback =
+            CameraUpdateCallback(boost::bind(&Event::OnUpdate, this, _1));
     }
     if (m_motion != 0) {
         m_time = m_motion->field_0x4;
@@ -313,7 +315,7 @@ void Event::StartCamera() {
     m_request = fn_801CED24(m_cameraMode, 0, 0, 0, 0, 0, 1);
 }
 
-void Event::OnSwitch(SonicteamUSA::System::Camera::CameraModeUser::SwitchEventArgs &) {
+void Event::OnSwitchOn(SonicteamUSA::System::Camera::CameraModeUser::SwitchEventArgs &) {
     UpdateCamera();
 }
 

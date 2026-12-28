@@ -33,6 +33,7 @@ using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::Camera::CameraManager;
 using SonicteamUSA::System::Camera::CameraMode;
 using SonicteamUSA::System::Camera::CameraModeParam;
+using SonicteamUSA::System::Camera::CameraRequest;
 using SonicteamUSA::System::Camera::CameraScreenManager;
 using SonicteamUSA::System::Camera::CameraView;
 using SonicteamUSA::System::Camera::ProjectPosition;
@@ -204,7 +205,7 @@ UnkGeneralState_801C4594::UnkGeneralState_801C4594(const CameraModeParam *params
         static_cast<PJSCameraTargetInfo *>(CameraManager::Instance()->GetTargetInfo(field_0x14));
 }
 
-void UnkGeneralState_801C4594::fn_801C4344(SonicteamUSA::System::Camera::CameraRequest *entry) {
+void UnkGeneralState_801C4594::fn_801C4344(CameraRequest *request) {
     field_0x1C = *field_0x18;
     fn_801C4070();
     field_0x114 = 0.0f;
@@ -215,7 +216,7 @@ void UnkGeneralState_801C4594::fn_801C4344(SonicteamUSA::System::Camera::CameraR
     field_0xE0.Clear();
     fn_801C40EC();
     field_0xE0.Set(0);
-    if (!(entry->field_0x14 & 1) || !fn_801C33CC()) {
+    if (!(request->m_flags & CameraRequest::FLAG_RESET_START) || !fn_801C33CC()) {
         const CameraView &view = CameraManager::Instance()->GetView(field_0x14);
 
         field_0x74.SetPoints(view.m_eye, view.m_look);
@@ -238,7 +239,7 @@ void UnkGeneralState_801C4594::fn_801C4344(SonicteamUSA::System::Camera::CameraR
                    IsNearEqual(field_0x74.m_up, view.m_up) &&
                    fn_801C4758(&field_0x74, &field_0xE8, &field_0x120,
                                fn_80271D8C(CameraScreenManager::Instance(), field_0x14))) {
-            entry->fn_8000EC44(0, 0);
+            request->ChangeAdjust(0, 0);
         }
     }
 }
@@ -888,20 +889,21 @@ void UnkGeneralState_801C4594::fn_801C21D8(float) {
 void UnkGeneralState_801C4594::fn_801C21D4() {}
 #pragma auto_inline reset
 
-CameraModeGeneral::CameraModeGeneral(const CameraModeParam *params, int arg1)
-    : PJSCameraMode(params, arg1), field_0xAC(new UnkGeneralState_801C4594(params, this, arg1)) {}
+CameraModeGeneral::CameraModeGeneral(const CameraModeParam *params, int unitIndex)
+    : PJSCameraMode(params, unitIndex),
+      field_0xAC(new UnkGeneralState_801C4594(params, this, unitIndex)) {}
 
 CameraModeGeneral::~CameraModeGeneral() {}
 
-CameraMode *CameraModeGeneral::Create(const CameraModeParam *params, int arg1) {
-    return new CameraModeGeneral(params, arg1);
+CameraMode *CameraModeGeneral::Create(const CameraModeParam *params, int unitIndex) {
+    return new CameraModeGeneral(params, unitIndex);
 }
 
 /* Updates the state when the player whose character info PlayerManager::GetPlayerByUser returns for
- * the word at 0xA0 still exists, and copies the state's points into the mode. */
-void CameraModeGeneral::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, float arg1) {
+ * the mode's m_unitIndex still exists, and copies the state's points into the mode. */
+void CameraModeGeneral::OnUpdate(CameraRequest *, float dt) {
     boost::shared_ptr<CharInfo> character =
-        PlayerManager::Instance()->GetPlayerByUser(field_0xA0).lock();
+        PlayerManager::Instance()->GetPlayerByUser(m_unitIndex).lock();
     boost::shared_ptr<Player::Player> player =
         boost::static_pointer_cast<Player::Player>(character);
 
@@ -912,34 +914,34 @@ void CameraModeGeneral::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, 
     field_0xAC->fn_801C424C();
     field_0xAC->fn_801C40EC();
     if (field_0xAC->field_0xDC.Test(2)) {
-        field_0xAC->fn_801C282C(arg1);
+        field_0xAC->fn_801C282C(dt);
     } else {
-        field_0xAC->fn_801C3F44(arg1);
-        field_0xAC->fn_801C3994(arg1);
-        field_0xAC->fn_801C3314(arg1);
-        field_0xAC->fn_801C2C24(arg1);
+        field_0xAC->fn_801C3F44(dt);
+        field_0xAC->fn_801C3994(dt);
+        field_0xAC->fn_801C3314(dt);
+        field_0xAC->fn_801C2C24(dt);
     }
     field_0xAC->fn_801C2BE8();
-    field_0xAC->fn_801C2510(arg1);
-    field_0xAC->fn_801C21D8(arg1);
+    field_0xAC->fn_801C2510(dt);
+    field_0xAC->fn_801C21D8(dt);
     field_0xAC->fn_801C21D4();
     field_0xAC->fn_801C4150();
     m_view = field_0xAC->field_0x74;
 }
 
-void CameraModeGeneral::UnkSlot2(SonicteamUSA::System::Camera::CameraRequest *entry) {
-    field_0xAC->fn_801C4344(entry);
+void CameraModeGeneral::OnSwitchOn(CameraRequest *request) {
+    field_0xAC->fn_801C4344(request);
     m_view = field_0xAC->field_0x74;
 }
 
-void CameraModeGeneral::UnkSlot3(SonicteamUSA::System::Camera::CameraRequest *entry) {
-    field_0xAC->UnkSlot3(entry);
+void CameraModeGeneral::OnSwitchOff(CameraRequest *request) {
+    field_0xAC->OnSwitchOff(request);
 }
 
-void CameraModeGeneral::UnkSlot4(int flags) {
-    field_0xAC->UnkSlot4(flags);
+void CameraModeGeneral::OnInput(int flags) {
+    field_0xAC->OnInput(flags);
 }
 
-int CameraModeGeneral::UnkSlot0() {
+int CameraModeGeneral::GetId() {
     return 0xA;
 }

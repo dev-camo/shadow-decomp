@@ -142,9 +142,9 @@ void BossCtrlUnit_PlayCameraMotion::Init(int motionId, float arg4, float arg5) {
     }
     m_cameraMode = CreateCameraModeUser(0, 0);
     if (m_cameraMode) {
-        m_cameraMode->field_0xAC =
-            CameraSwitchCallback(boost::bind(&BossCtrlUnit_PlayCameraMotion::OnSwitch, this, _1));
-        m_cameraMode->m_callback =
+        m_cameraMode->m_switchOnCallback =
+            CameraSwitchCallback(boost::bind(&BossCtrlUnit_PlayCameraMotion::OnSwitchOn, this, _1));
+        m_cameraMode->m_updateCallback =
             CameraUpdateCallback(boost::bind(&BossCtrlUnit_PlayCameraMotion::OnUpdate, this, _1));
     }
     m_request = fn_801CED24(m_cameraMode, 0, 0, 0, 0, 0, 1);
@@ -177,7 +177,7 @@ void BossCtrlUnit_PlayCameraMotion::ApplyMotion() {
     }
 }
 
-void BossCtrlUnit_PlayCameraMotion::OnSwitch(
+void BossCtrlUnit_PlayCameraMotion::OnSwitchOn(
     SonicteamUSA::System::Camera::CameraModeUser::SwitchEventArgs &args) {
     ApplyMotion();
 }

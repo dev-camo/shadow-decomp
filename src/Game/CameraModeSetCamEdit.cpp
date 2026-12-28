@@ -12,16 +12,17 @@ using PJSCamera::CameraModeSetCamEdit;
 using Sonicteam::System::Peripheral::PadState;
 using SonicteamUSA::System::Camera::CameraMode;
 using SonicteamUSA::System::Camera::CameraModeParam;
+using SonicteamUSA::System::Camera::CameraRequest;
 
-CameraModeSetCamEdit::CameraModeSetCamEdit(const CameraModeParam *params, int arg1)
-    : PJSCameraMode(params, arg1), field_0xB8(2.5f), field_0xBC(100.0f), field_0xC0(1),
+CameraModeSetCamEdit::CameraModeSetCamEdit(const CameraModeParam *params, int unitIndex)
+    : PJSCameraMode(params, unitIndex), field_0xB8(2.5f), field_0xBC(100.0f), field_0xC0(1),
       field_0xC4(1), field_0xC8(1), field_0xCC(1), field_0xD0(1) {
     field_0xAC.Clear();
 }
 
 CameraModeSetCamEdit::~CameraModeSetCamEdit() {}
 
-void CameraModeSetCamEdit::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest *, float) {
+void CameraModeSetCamEdit::OnUpdate(CameraRequest *, float) {
     if (field_0xD0 != 0) {
         fn_801C593C();
     } else {
@@ -29,9 +30,9 @@ void CameraModeSetCamEdit::UnkSlot1(SonicteamUSA::System::Camera::CameraRequest 
     }
 }
 
-void CameraModeSetCamEdit::UnkSlot2(SonicteamUSA::System::Camera::CameraRequest *) {}
+void CameraModeSetCamEdit::OnSwitchOn(CameraRequest *) {}
 
-void CameraModeSetCamEdit::UnkSlot3(SonicteamUSA::System::Camera::CameraRequest *) {}
+void CameraModeSetCamEdit::OnSwitchOff(CameraRequest *) {}
 
 /* The update with the flags, with "element" for m_states[0] of fn_80051734's object and "the three
  * bits" for bits 0x10, 0x8 and 0x8000 of element.notHeld, all set:
@@ -188,10 +189,10 @@ void CameraModeSetCamEdit::fn_801C562C() {
     }
 }
 
-CameraMode *CameraModeSetCamEdit::Create(const CameraModeParam *params, int arg1) {
-    return new CameraModeSetCamEdit(params, arg1);
+CameraMode *CameraModeSetCamEdit::Create(const CameraModeParam *params, int unitIndex) {
+    return new CameraModeSetCamEdit(params, unitIndex);
 }
 
-int CameraModeSetCamEdit::UnkSlot0() {
+int CameraModeSetCamEdit::GetId() {
     return 6;
 }

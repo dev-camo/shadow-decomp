@@ -35,7 +35,7 @@ void Bukuu::Initialize(Type::Id, const InitializeArgs &) {
     if (player.get() != 0) {
         boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> mode =
             SonicteamUSA::System::Camera::CreateCameraMode(3, 0, player->GetUserID());
-        m_cameraEntry = SonicteamUSA::System::Camera::CreateCameraRequest(mode, 0x401, 0, 0, 0);
+        m_cameraRequest = SonicteamUSA::System::Camera::CreateCameraRequest(mode, 0x401, 0, 0, 0);
     }
     m_player->SetInvincible(true);
     m_flags.Clear();
@@ -46,7 +46,7 @@ void Bukuu::Finalize(Type::Id) {
 
     boost::shared_ptr<Player> player = boost::dynamic_pointer_cast<Player>(m_player);
     if (player.get() != 0) {
-        SonicteamUSA::System::Camera::ReleaseCameraRequest(m_cameraEntry);
+        SonicteamUSA::System::Camera::ReleaseCameraRequest(m_cameraRequest);
     }
     m_player->SetInvincible(false);
 }

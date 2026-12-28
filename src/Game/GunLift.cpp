@@ -157,7 +157,8 @@ void GunLift::fn_801B634C() {
     m_liftParticleCtrl->PlayRefExternal(500);
 
     m_camera = CreateCameraModeUser(0, 0);
-    m_camera->m_callback = CameraUpdateCallback(boost::bind(&GunLift::OnCameraUpdate, this, _1));
+    m_camera->m_updateCallback =
+        CameraUpdateCallback(boost::bind(&GunLift::OnCameraUpdate, this, _1));
 }
 
 void GunLift::SetPosition(const Vector3 *position, const Angle3 *rotation) {

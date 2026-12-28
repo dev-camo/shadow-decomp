@@ -53,7 +53,7 @@ class EggLastMechCamera {
      * m_motion is null). m_cameraMode is passed on unchecked: PlayMotion requires a live mode
      * whenever it stores a motion. */
     void ApplyMotion();
-    void OnSwitch(SonicteamUSA::System::Camera::CameraModeUser::SwitchEventArgs &args);
+    void OnSwitchOn(SonicteamUSA::System::Camera::CameraModeUser::SwitchEventArgs &args);
     void OnUpdate(SonicteamUSA::System::Camera::CameraModeUser::UpdateEventArgs &args);
     /* The remaining frames of the motion (at 60 frames per second; Update advances m_time by
      * 60.0f * dt), or 0 when none is playing. */
@@ -77,7 +77,7 @@ class EggLastMechCamera {
      * position and turned by rotation (y, then x, then z). When the motion is not found it only
      * stores the null motion: m_finished, the camera mode and the request keep their values. When
      * it is found, CreateCameraModeUser must return a camera mode: only the callbacks depend on the
-     * mode, and the request is made either way, where fn_801CED24 reads the mode's word at 0xA0
+     * mode, and the request is made either way, where fn_801CED24 reads the mode's m_unitIndex
      * unchecked. */
     void PlayMotion(int id, const Vector3 &position, const Angle3 &rotation);
 

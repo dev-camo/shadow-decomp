@@ -193,7 +193,8 @@ Coaster::Coaster(Task *parent, SetAdapter *owner)
     : Gadget(parent, owner), m_state(0), m_reversed(0) {
     m_name = s_name;
     m_follower = CreateCameraModeUser(0, 0);
-    m_follower->m_callback = CameraUpdateCallback(boost::bind(&Coaster::OnPathCallback, this, _1));
+    m_follower->m_updateCallback =
+        CameraUpdateCallback(boost::bind(&Coaster::OnPathCallback, this, _1));
 
     m_charInfo = CreateGadgetCharInfo(CharInfo::ID_COASTER, CharInfo::CATEGORY_GADGET);
     m_charInfo->m_rotateOrder = ROTATE_ORDER_YXZ;
