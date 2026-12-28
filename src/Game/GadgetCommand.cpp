@@ -37,7 +37,7 @@ static const struct {
 };
 
 /* Returns the name of the command's id, or "Unknown GadgetCommand ?" for any other id. */
-const char *GadgetCommand::fn_801D9CA8() const {
+const char *GadgetCommand::GetName() const {
     int type = m_type;
     for (int i = 0; i < 4; i++) {
         if (type == s_commandNames[i].id) {

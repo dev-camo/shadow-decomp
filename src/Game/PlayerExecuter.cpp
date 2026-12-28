@@ -129,8 +129,8 @@ void Executer::UpdatePlayer() {
  * - AccelerateInputCommand (1): adds its vector to the input vector and sets the status bit
  *   HasInput, unless the vector is shorter than 0.01.
  * - SetPositionCommand (2): sets the position, m_previousPosition and m_lastSetPosition.
- * - SetAngleCommand (3): lets the command set the rotation (fn_801D9CFC), then turns the rotation
- *   from the world's axes into those of m_normalMatrix.
+ * - SetAngleCommand (3): lets the command set the rotation (Execute), then turns the rotation from
+ *   the world's axes into those of m_normalMatrix.
  * - SetVelocityCommand (5): adds its velocity to the player's. When that then leads away from the
  *   ground (m_normal), resets the status bit OnGround.
  * - RideCommand (0xB) and LeaveCommand (0xC): nothing.
@@ -172,7 +172,7 @@ void Executer::OnCommand(CharCommand *command) {
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case 3: {
-        command->fn_801D9CFC(m_player);
+        command->Execute(m_player);
         Matrix34 matrix = g_identityMatrix;
         matrix.RotateY(m_player->m_rotation.y);
         matrix.RotateX(m_player->m_rotation.x);

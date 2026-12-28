@@ -113,8 +113,8 @@ void PlayerBase::ReceiveCommand(CharCommand *command) {
     SendCommand(m_commandUnit, command);
 }
 
-void PlayerBase::fn_801DC97C(CharCommand *command) {
-    command->fn_801D9CFC(boost::weak_ptr<CharInfo>(m_self));
+void PlayerBase::ExecuteCommand(CharCommand *command) {
+    command->Execute(boost::weak_ptr<CharInfo>(m_self));
 }
 
 void PlayerBase::SetUserID(int userID) {

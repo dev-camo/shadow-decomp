@@ -14,7 +14,7 @@
 enum RotateOrder { ROTATE_ORDER_XYZ, ROTATE_ORDER_YXZ, ROTATE_ORDER_ZXY };
 
 /* Returns order (placeholder name). Four functions hand the order of a character info on through
- * it: SetAngleCommand's fn_801D9CFC, behind which its copy stands (0x801DBD00, USA (GUPE8P)),
+ * it: SetAngleCommand's Execute, behind which its copy stands (0x801DBD00, USA (GUPE8P)),
  * ChaosSpear's UpdateMatrix, Katana's RequestBullet and LamborghiniImpl::UpdatePoints. The PS2
  * release calls it in the same four (0x2C7380); what it was meant to convert is not known. */
 inline RotateOrder fn_801DBD00(RotateOrder order) {

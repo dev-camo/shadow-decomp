@@ -19,7 +19,7 @@ class InternalOption : public PlayerObject {
     InternalOption(const boost::shared_ptr<PlayerBase> &player, Id id);
     virtual ~InternalOption();
     virtual void ReceiveCommand(CharCommand *command);
-    virtual void fn_801DC97C(CharCommand *command);
+    virtual void ExecuteCommand(CharCommand *command);
     virtual bool IsPlayerOrNpc() {
         return true;
     }
@@ -41,14 +41,14 @@ class InternalOption : public PlayerObject {
 CHECK_SIZEOF(InternalOption, 0x70);
 
 /* A second character info of the same shape (class name from RTTI). It differs from InternalOption
- * in fn_801DC97C, which calls the command's fn_801D9CFC with a weak pointer to the player where
- * InternalOption passes the command on, and in the queries of CharInfo: only CanGetItem is true. */
+ * in ExecuteCommand, which executes the command on the player where InternalOption passes it on,
+ * and in the queries of CharInfo: only CanGetItem is true. */
 class ExternalOption : public PlayerObject {
   public:
     ExternalOption(const boost::shared_ptr<PlayerBase> &player, Id id);
     virtual ~ExternalOption();
     virtual void ReceiveCommand(CharCommand *command);
-    virtual void fn_801DC97C(CharCommand *command);
+    virtual void ExecuteCommand(CharCommand *command);
     virtual bool IsPlayerOrNpc() {
         return false;
     }
@@ -84,7 +84,7 @@ void InternalOption::ReceiveCommand(CharCommand *command) {
 
 /* When the player has an executer, a ScoreCommand (0x1C) goes to Executer::OnCommand first, and a
  * command that is marked as received goes no further. */
-void InternalOption::fn_801DC97C(CharCommand *command) {
+void InternalOption::ExecuteCommand(CharCommand *command) {
     if (m_player->m_executer != 0) {
         if (command->m_type == 0x1C) {
             m_player->m_executer->OnCommand(command);
@@ -93,7 +93,7 @@ void InternalOption::fn_801DC97C(CharCommand *command) {
             return;
         }
     }
-    m_player->fn_801DC97C(command);
+    m_player->ExecuteCommand(command);
 }
 
 ExternalOption::ExternalOption(const boost::shared_ptr<PlayerBase> &player, Id id)
@@ -110,7 +110,7 @@ void ExternalOption::ReceiveCommand(CharCommand *command) {
 }
 
 /* As InternalOption's, up to the last call. */
-void ExternalOption::fn_801DC97C(CharCommand *command) {
+void ExternalOption::ExecuteCommand(CharCommand *command) {
     if (m_player->m_executer != 0) {
         if (command->m_type == 0x1C) {
             m_player->m_executer->OnCommand(command);
@@ -119,7 +119,7 @@ void ExternalOption::fn_801DC97C(CharCommand *command) {
             return;
         }
     }
-    command->fn_801D9CFC(m_player);
+    command->Execute(m_player);
 }
 
 PlayerOptions::PlayerOptions(const boost::shared_ptr<PlayerBase> &player) : m_player(player) {

@@ -133,7 +133,7 @@ class PlayerBase : public PlayerObject {
     /* 0x800798E8: as in CharInfo, then passes userID on to the options. */
     virtual void SetUserID(int userID);
     virtual void ReceiveCommand(CharCommand *command);
-    virtual void fn_801DC97C(CharCommand *command);
+    virtual void ExecuteCommand(CharCommand *command);
     /* Creates the history and the options. The overrides, which create the tasks, call it. */
     virtual void Initialize();
     /* Player::Player resets (Show), sets (Hide) and returns (IsHidden) PlayerStatus::Hidden;

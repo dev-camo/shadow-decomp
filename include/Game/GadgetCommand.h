@@ -14,18 +14,18 @@
 namespace GadgetCommand {
 
 /* GadgetCommand::GadgetCommand (class name from RTTI, with CharCommand as its only base). Its
- * constructor truncates id to 16 bits (clrlwi), passes both arguments on to CharCommand's and
- * sets its vtable; the type of priority is inferred. The constructor is defined in the class
- * (inferred): the original's one copy (0x8025E758) lies among the functions of the E_P_COLI
- * gadget's file, between the constructors of MoveEndCommand and MoveStartCommand, which call it,
- * far from the destructor (0x8015D6AC) and fn_801D9CA8, which are defined out of line with the
- * vtable. It is not expanded in them, because it calls CharCommand's inline constructor (see
- * MoveStartCommand for where those callers are emitted). */
+ * constructor truncates id to 16 bits (clrlwi), passes both arguments on to CharCommand's and sets
+ * its vtable; the type of priority is inferred. The constructor is defined in the class (inferred):
+ * the original's one copy (0x8025E758) lies among the functions of the E_P_COLI gadget's file,
+ * between the constructors of MoveEndCommand and MoveStartCommand, which call it, far from the
+ * destructor (0x8015D6AC) and GetName, which are defined out of line with the vtable. It is not
+ * expanded in them, because it calls CharCommand's inline constructor (see MoveStartCommand for
+ * where those callers are emitted). */
 class GadgetCommand : public CharCommand {
   public:
     GadgetCommand(int id, int priority) : CharCommand(id, priority) {}
     virtual ~GadgetCommand();
-    virtual const char *fn_801D9CA8() const; /* 0x8015D708 */
+    virtual const char *GetName() const; /* 0x8015D708 */
 };
 CHECK_SIZEOF(GadgetCommand, 0x14);
 

@@ -323,17 +323,17 @@ void BkChibiChaos::OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackPara
     }
 }
 
-/* For a vacuum command (0x14) the model, when there is one, is pulled in by an
- * EnemyVacuumObject, the vacuum's owner damages the BkChaos through OnChibiLost, and FLAG_VACUUMED
- * is set. Other commands get a weak pointer to the chibi's character info (the command's
- * fn_801D9CFC); one still not received after that is marked received and reported. */
+/* For a vacuum command (0x14) the model, when there is one, is pulled in by an EnemyVacuumObject,
+ * the vacuum's owner damages the BkChaos through OnChibiLost, and FLAG_VACUUMED is set. Other
+ * commands are executed on the chibi's character info; one still not received after that is marked
+ * received and reported. */
 void BkChibiChaos::OnCommand(CharCommand &command) {
     switch (command.m_type) {
     case 0x14: {
         VacuumCommand &vacuum = static_cast<VacuumCommand &>(command);
         if (m_model.get() != 0) {
             fn_8028CFC4(&vacuum, m_model, &m_charInfo->m_position, &m_charInfo->m_rotation, true);
-            boost::shared_ptr<CharInfo> attacker = fn_801DADFC(&vacuum).lock();
+            boost::shared_ptr<CharInfo> attacker = vacuum.GetOwner().lock();
             m_owner->OnChibiLost(attacker);
             m_owner->StartCombine();
             m_flags |= FLAG_VACUUMED;
@@ -343,11 +343,11 @@ void BkChibiChaos::OnCommand(CharCommand &command) {
     }
     }
     if (!(command.m_flags & CharCommand::FLAG_RECEIVED)) {
-        command.fn_801D9CFC(boost::weak_ptr<CharInfo>(m_charInfo));
+        command.Execute(boost::weak_ptr<CharInfo>(m_charInfo));
     }
     if (!(command.m_flags & CharCommand::FLAG_RECEIVED)) {
         command.m_flags |= CharCommand::FLAG_RECEIVED;
-        printf("Command isn't Received ! : (%d)%s\n", command.m_type, command.fn_801D9CA8());
+        printf("Command isn't Received ! : (%d)%s\n", command.m_type, command.GetName());
     }
 }
 

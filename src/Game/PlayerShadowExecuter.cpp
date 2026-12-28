@@ -51,7 +51,7 @@ void ShadowExecuter::Update(float) {
  *   StartUseWeaponCommand, CancelUseWeaponCommand and EndUseWeaponCommand (0x115 to 0x117) call
  *   StartUse, CancelUse and EndUse of the player's weapon while the status bit HasWeapon is set.
  *   All of these are marked.
- * - The command's own function (fn_801D9CFC), with the player.
+ * - The command's own Execute, with the player.
  *
  * The player must have a behaviour when a DamageCommand comes (unchecked). */
 void ShadowExecuter::OnCommand(CharCommand &command) {
@@ -128,7 +128,7 @@ void ShadowExecuter::OnCommand(CharCommand &command) {
         return;
     }
 
-    command.fn_801D9CFC(m_player->m_self);
+    command.Execute(m_player->m_self);
     /* Each step that the comment above lists ends with the same test, the last one included: the
      * original loads the flags and tests the bit after the last call too (USA (GUPE8P)
      * 0x800AF8C8-0x800AF8CC), with nothing left to skip. */

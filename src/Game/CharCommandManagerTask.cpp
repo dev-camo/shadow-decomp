@@ -1,89 +1,77 @@
-/* CharCommandManagerTask and the two sets of command queues it dispatches.
+/* CharCommandManagerTask and the two sets of command queues that it passes on.
  * File name inferred from CharCommandManagerTask (class name from RTTI). */
 #include "Game/CharCommandManagerTask.h"
 #include "Game/CharCommand.h"
 #include "Game/CharCommandUnit.h"
 #include "Game/Gadget.h"
-#include "Game/Singleton.h"
 #include "Game/CharCommandManager.h"
 #include "Game/SetAdapter.h"
 #include "Game/SetManager.h"
 #include "boost/shared_ptr.hpp"
 
-using Sonicteam::System::CreateStatic;
-using Sonicteam::System::Singleton;
-
-typedef Singleton<CharCommandManager, CreateStatic<CharCommandManager> > ManagerSingleton;
-
 CharCommandManager::CharCommandManager() {
-    for (int set = 0; set < 2; set++) {
-        for (int priority = 0; priority < 7; priority++) {
-            field_0xC[set][priority].reserve(0x40);
+    for (int set = 0; set < QUEUE_SET_COUNT; set++) {
+        for (int priority = 0; priority < PRIORITY_COUNT; priority++) {
+            m_queues[set][priority].reserve(0x40);
         }
     }
 }
 
 CharCommandManager::~CharCommandManager() {}
 
-/* Goes through the seven queues of the current set in order, with field_0x8 set to the queue's
- * priority. A null entry is skipped. A command with bit 0 of its m_flags set is only deleted.
- * Otherwise, with bit 2 set, the command is passed to the handler of its unit when the unit still
- * exists; with bit 2 clear, the owners with the command's field_0x6 as their id are walked and
- * nothing is done with them. Each command is then deleted, and the queue is emptied. Finally
- * field_0x8 is set to 7, the other set becomes the current one and field_0x0 is cleared. */
-void CharCommandManager::fn_801DA204(float) {
-    field_0x0 = 1;
-    for (int priority = 0; priority < 7; priority++) {
-        field_0x8 = priority;
-        for (std::vector<CharCommand *>::iterator it = field_0xC[field_0x4][priority].begin();
-             it != field_0xC[field_0x4][priority].end();) {
+/* A null entry is skipped. A command that was sent through a handle is only deleted; the North
+ * American Xbox release reports it (0x50107). A command that was sent to a unit goes to the unit's
+ * handler when the unit still exists. For any other command the set objects with its com id are
+ * walked, and nothing is done with them. */
+void CharCommandManager::Update(float) {
+    m_isUpdating = true;
+    for (int priority = 0; priority < PRIORITY_COUNT; priority++) {
+        m_currentPriority = static_cast<Priority>(priority);
+        size_t deleteCount = 0;
+        for (std::vector<CharCommand *>::iterator it = m_queues[m_currentSet][priority].begin();
+             it != m_queues[m_currentSet][priority].end();) {
             CharCommand *command = *it;
             ++it;
             if (command != 0) {
-                if (!(command->m_flags & 1)) {
-                    if (command->m_flags & 4) {
+                if (!(command->m_flags & CharCommand::FLAG_THROUGH_HANDLE)) {
+                    if (command->m_flags & CharCommand::FLAG_TO_UNIT) {
                         if (boost::shared_ptr<CharCommandUnit> unit = command->m_unit.lock()) {
                             unit->m_handler(*command);
                         }
                     } else {
                         /* Original behaviour: the loop has no effect in this build. */
                         for (SetAdapter *owner =
-                                 SetManager::Instance()->GetAdapters(command->field_0x6);
+                                 SetManager::Instance()->GetAdapters(command->m_comId);
                              owner != 0; owner = owner->m_next) {
                         }
                     }
                 }
                 delete command;
+                deleteCount++;
             }
         }
-        /* Original behaviour: the size is read and not used. */
-        field_0xC[field_0x4][priority].size();
-        field_0xC[field_0x4][priority].clear();
+        if (deleteCount != m_queues[m_currentSet][priority].size()) {
+            /* The North American Xbox release reports the two numbers here, as "delete_count" and
+             * "Stack Size" (0x502B3). In the GameCube releases only the call of size is left. */
+        }
+        m_queues[m_currentSet][priority].clear();
     }
-    field_0x8 = 7;
-    field_0x4 = field_0x4 == 0 ? 1 : 0;
-    field_0x0 = 0;
+    m_currentPriority = PRIORITY_COUNT;
+    m_currentSet = m_currentSet == QUEUE_SET_0 ? QUEUE_SET_1 : QUEUE_SET_0;
+    m_isUpdating = false;
 }
 
-void CharCommandManager::fn_801DA0DC(int priority) {
-    for (std::vector<CharCommand *>::iterator it = field_0xC[field_0x4][priority].begin();
-         it != field_0xC[field_0x4][priority].end(); ++it) {
+void CharCommandManager::ClearQueue(Priority priority) {
+    for (std::vector<CharCommand *>::iterator it = m_queues[m_currentSet][priority].begin();
+         it != m_queues[m_currentSet][priority].end(); ++it) {
         delete *it;
     }
-    field_0xC[field_0x4][priority].clear();
+    m_queues[m_currentSet][priority].clear();
 }
 
-/* When bit 0 of field_0xB4 is clear (no CharCommandManagerTask has set it, or the task's destructor
- * or fn_801D9E4C has cleared it), deletes command and returns false; the delete expression skips a
- * null command. Otherwise command must be live and not null: the address of its weak pointer m_unit
- * is formed without a null check (USA (GUPE8P) 0x801D9FA4) and unit is assigned to it. setBits are
- * then set in its m_flags and only keepBits kept, the command is appended to the queue of its
- * priority, the manager owns it from then on, and true is returned. The priority is not checked:
- * valid values are 0 to 6. While fn_801DA204 runs (field_0x0 set) the command goes to the other
- * set. */
 bool CharCommandManager::SendCommand(CharCommand *command, boost::shared_ptr<CharCommandUnit> unit,
                                      u8 setBits, u8 keepBits) {
-    if (!field_0xB4.Test(0)) {
+    if (!m_flags.Test(FLAG_ACCEPTS_COMMANDS)) {
         delete command;
         return false;
     }
@@ -91,43 +79,45 @@ bool CharCommandManager::SendCommand(CharCommand *command, boost::shared_ptr<Cha
     queued.m_unit = unit;
     queued.m_flags |= setBits;
     queued.m_flags &= keepBits;
-    if (field_0x0) {
-        if (field_0x4 == 0) {
-            field_0xC[1][command->m_priority].push_back(command);
+    if (m_isUpdating) {
+        if (m_currentSet == QUEUE_SET_0) {
+            m_queues[QUEUE_SET_1][command->m_priority].push_back(command);
         } else {
-            field_0xC[0][command->m_priority].push_back(command);
+            m_queues[QUEUE_SET_0][command->m_priority].push_back(command);
         }
     } else {
-        field_0xC[field_0x4][command->m_priority].push_back(command);
+        m_queues[m_currentSet][command->m_priority].push_back(command);
     }
     return true;
 }
 
-void CharCommandManager::Cancel(int priority) {
-    if (field_0x8 == 7) {
-        fn_801DA0DC(priority);
-    } else if (priority > field_0x8) {
-        fn_801DA0DC(priority);
+/* The North American Xbox release reports an error when the priority is not above the current one
+ * (0x4FA50). */
+void CharCommandManager::Cancel(Priority priority) {
+    if (m_currentPriority == PRIORITY_COUNT) {
+        ClearQueue(priority);
+    } else if (priority > m_currentPriority) {
+        ClearQueue(priority);
     }
 }
 
-void CharCommandManager::fn_801D9E4C() {
-    field_0x8 = 7;
-    for (int set = 0; set < 2; set++) {
-        for (int priority = 0; priority < 7; priority++) {
-            field_0xC[set][priority].clear();
+void CharCommandManager::Reset() {
+    m_currentPriority = PRIORITY_COUNT;
+    for (int set = 0; set < QUEUE_SET_COUNT; set++) {
+        for (int priority = 0; priority < PRIORITY_COUNT; priority++) {
+            m_queues[set][priority].clear();
         }
     }
-    field_0x0 = 0;
-    field_0x4 = 0;
-    field_0xB4.Reset(0);
+    m_isUpdating = false;
+    m_currentSet = QUEUE_SET_0;
+    m_flags.Reset(FLAG_ACCEPTS_COMMANDS);
 }
 
-void CharCommandManager::fn_801D9E00() {
-    for (int priority = 0; priority < 7; priority++) {
-        fn_801DA0DC(priority);
+void CharCommandManager::Finalize() {
+    for (int priority = 0; priority < PRIORITY_COUNT; priority++) {
+        ClearQueue(static_cast<Priority>(priority));
     }
-    fn_801D9E4C();
+    Reset();
 }
 
 const char *CharCommandManagerTask::s_name = "CharCommandManagerTask";
@@ -135,13 +125,14 @@ const char *CharCommandManagerTask::s_name = "CharCommandManagerTask";
 CharCommandManagerTask::CharCommandManagerTask(Task *parent) : Task(parent) {
     m_name = s_name;
     SetUpdateWhilePaused();
-    ManagerSingleton::Instance()->field_0xB4.Set(0);
+    CharCommandManagerSingleton::Instance()->m_flags.Set(CharCommandManager::FLAG_ACCEPTS_COMMANDS);
 }
 
 CharCommandManagerTask::~CharCommandManagerTask() {
-    ManagerSingleton::Instance()->field_0xB4.Reset(0);
+    CharCommandManagerSingleton::Instance()->m_flags.Reset(
+        CharCommandManager::FLAG_ACCEPTS_COMMANDS);
 }
 
 void CharCommandManagerTask::Update(float dt) {
-    ManagerSingleton::Instance()->fn_801DA204(dt);
+    CharCommandManagerSingleton::Instance()->Update(dt);
 }

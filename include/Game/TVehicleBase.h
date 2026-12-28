@@ -204,7 +204,7 @@ class TVehicleBase : public CharInfo {
      * stay readable until then. */
     bool fn_801B67CC(const boost::weak_ptr<CharInfo> &character);
     /* Marks commands as received for the types 0xB, 0xC, 0x101, 0x121, 0x122, 0x12B and 0x12C;
-     * then, unless it is marked, passes the command to fn_801DC97C of the character info at 0x80
+     * then, unless it is marked, passes the command to ExecuteCommand of the character info at 0x80
      * when it has not expired and marks it (0x801B6860). */
     void fn_801B6860(CharCommand *command);
     /* Returns the vehicle kind stored in VehicleBaseImpl (name inferred). */

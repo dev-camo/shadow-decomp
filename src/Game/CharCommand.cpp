@@ -2,24 +2,18 @@
  * File name inferred from CharCommand (class name from RTTI). */
 #include "Game/CharCommand.h"
 #include "Game/CharCommandUnit.h"
-#include "Game/Singleton.h"
 #include "Game/CharCommandManager.h"
 #include "Game/AllocateMemory.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 
-using Sonicteam::System::CreateStatic;
-using Sonicteam::System::Singleton;
+void CharCommand::Execute(boost::weak_ptr<CharInfo>) {}
 
-typedef Singleton<CharCommandManager, CreateStatic<CharCommandManager> > ManagerSingleton;
-
-void CharCommand::fn_801D9CFC(boost::weak_ptr<CharInfo>) {}
-
-std::string CharCommand::fn_801D9CB0() const {
-    return std::string(fn_801D9CA8());
+std::string CharCommand::GetDescription() const {
+    return std::string(GetName());
 }
 
-const char *CharCommand::fn_801D9CA8() const {
+const char *CharCommand::GetName() const {
     return "Unknown";
 }
 
@@ -32,5 +26,7 @@ void CharCommand::operator delete(void *command, size_t) {
 }
 
 void SendCommand(boost::shared_ptr<CharCommandUnit> unit, CharCommand *command) {
-    ManagerSingleton::Instance()->SendCommand(command, unit, 4, 0xFE);
+    CharCommandManagerSingleton::Instance()->SendCommand(
+        command, unit, CharCommand::FLAG_TO_UNIT,
+        static_cast<u8>(~CharCommand::FLAG_THROUGH_HANDLE));
 }

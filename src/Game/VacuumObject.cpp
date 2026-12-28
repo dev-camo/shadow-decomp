@@ -41,7 +41,7 @@ class VacuumObjectImpl {
 
     /* 0x00 */ int m_kind;
     /* 0x04 */ boost::weak_ptr<Weapon::WeaponVacuumBase> m_weapon; /* VacuumCommand::m_weapon */
-    /* 0x0C */ boost::weak_ptr<CharInfo> m_charInfo;               /* VacuumCommand::field_0x24 */
+    /* 0x0C */ boost::weak_ptr<CharInfo> m_charInfo;               /* VacuumCommand::m_charInfo */
     /* 0x14 */ int m_ammo; /* VacuumCommand::m_ammo, passed on to the weapon */
     /* 0x18 */ Matrix34 m_matrix;
     /* 0x48 */ Vector3 m_offset;
@@ -152,7 +152,7 @@ boost::weak_ptr<CharInfo> VacuumObjectImpl::GetOwner() {
 
 VacuumObject::VacuumObject(int kind, VacuumCommand *command) : m_impl(new VacuumObjectImpl(kind)) {
     m_impl->m_weapon = command->m_weapon;
-    m_impl->m_charInfo = command->field_0x24;
+    m_impl->m_charInfo = command->m_charInfo;
     m_impl->m_ammo = command->m_ammo;
     m_impl->m_matrix = GetTargetMatrix();
 }

@@ -38,4 +38,4 @@ void CharInfo::SetName(const char *name) {
 
 void CharInfo::ReceiveCommand(CharCommand *command) {}
 
-void CharInfo::fn_801DC97C(CharCommand *command) {}
+void CharInfo::ExecuteCommand(CharCommand *command) {}

@@ -38,8 +38,8 @@ class WeaponVacuumBase;
 class AccelerateInputCommand : public CharCommand {
   public:
     AccelerateInputCommand(const Vector3 &vector, int priority);
-    virtual std::string fn_801D9CB0() const; /* 0x801DBE10 */
-    virtual const char *fn_801D9CA8() const; /* 0x801DBE04 */
+    virtual std::string GetDescription() const; /* 0x801DBE10 */
+    virtual const char *GetName() const;        /* 0x801DBE04 */
 
     /* 0x14 */ Vector3 m_vector;
 };
@@ -53,9 +53,9 @@ class SetPositionCommand : public CharCommand {
   public:
     SetPositionCommand(const Vector3 &position, int priority)
         : CharCommand(2, priority), m_position(position) {}
-    virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x801DBD84 */
-    virtual std::string fn_801D9CB0() const;                      /* 0x801DBD10 */
-    virtual const char *fn_801D9CA8() const;                      /* 0x801DBD04 */
+    virtual void Execute(boost::weak_ptr<CharInfo> receiver); /* 0x801DBD84 */
+    virtual std::string GetDescription() const;               /* 0x801DBD10 */
+    virtual const char *GetName() const;                      /* 0x801DBD04 */
 
     /* 0x14 */ Vector3 m_position;
 };
@@ -70,9 +70,9 @@ CHECK_SIZEOF(SetPositionCommand, 0x20);
 class SetAngleCommand : public CharCommand {
   public:
     SetAngleCommand(const Angle3 &angles, RotateOrder order, int priority);
-    virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x801DBBFC */
-    virtual std::string fn_801D9CB0() const;                      /* 0x801DBB70 */
-    virtual const char *fn_801D9CA8() const;                      /* 0x801DBB64 */
+    virtual void Execute(boost::weak_ptr<CharInfo> receiver); /* 0x801DBBFC */
+    virtual std::string GetDescription() const;               /* 0x801DBB70 */
+    virtual const char *GetName() const;                      /* 0x801DBB64 */
 
     /* 0x14 */ Angle3 m_angles;
     /* 0x20 */ RotateOrder m_order;
@@ -83,8 +83,8 @@ CHECK_SIZEOF(SetAngleCommand, 0x24);
 class ClrVelocityCommand : public CharCommand {
   public:
     ClrVelocityCommand(int priority) : CharCommand(4, priority) {}
-    virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x801DBAE4 */
-    virtual const char *fn_801D9CA8() const;                      /* 0x801DBAD8 */
+    virtual void Execute(boost::weak_ptr<CharInfo> receiver); /* 0x801DBAE4 */
+    virtual const char *GetName() const;                      /* 0x801DBAD8 */
 };
 CHECK_SIZEOF(ClrVelocityCommand, 0x14);
 
@@ -96,9 +96,9 @@ class SetVelocityCommand : public CharCommand {
   public:
     SetVelocityCommand(const Vector3 *velocity, int priority)
         : CharCommand(5, priority), m_velocity(*velocity) {}
-    virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x801DBA50 */
-    virtual std::string fn_801D9CB0() const;                      /* 0x801DB9DC */
-    virtual const char *fn_801D9CA8() const;                      /* 0x801DB9D0 */
+    virtual void Execute(boost::weak_ptr<CharInfo> receiver); /* 0x801DBA50 */
+    virtual std::string GetDescription() const;               /* 0x801DB9DC */
+    virtual const char *GetName() const;                      /* 0x801DB9D0 */
 
     /* 0x14 */ Vector3 m_velocity;
 };
@@ -115,9 +115,9 @@ class AccelerateCommand : public CharCommand {
   public:
     AccelerateCommand(const Vector3 &acceleration, int priority)
         : CharCommand(6, priority), m_acceleration(acceleration) {}
-    virtual void fn_801D9CFC(boost::weak_ptr<CharInfo> receiver); /* 0x801DB948 */
-    virtual std::string fn_801D9CB0() const;                      /* 0x801DB8D4 */
-    virtual const char *fn_801D9CA8() const;                      /* 0x801DB8C8 */
+    virtual void Execute(boost::weak_ptr<CharInfo> receiver); /* 0x801DB948 */
+    virtual std::string GetDescription() const;               /* 0x801DB8D4 */
+    virtual const char *GetName() const;                      /* 0x801DB8C8 */
 
     /* 0x14 */ Vector3 m_acceleration;
 };
@@ -137,7 +137,7 @@ class DamageCommand : public CharCommand {
      * the zero vector. The GunLift vehicle sends it with 1.0f, (0, 1, 0) and 4. The order of the
      * float and the other parameters and the reference spelling are inferred. */
     DamageCommand(float arg0, const Vector3 &vector, int priority);
-    virtual const char *fn_801D9CA8() const; /* 0x801DB7FC */
+    virtual const char *GetName() const; /* 0x801DB7FC */
 
     /* 0x14 */ float field_0x14;
     /* 0x18 */ Vector3 field_0x18;
@@ -153,7 +153,7 @@ CHECK_SIZEOF(DamageCommand, 0x24);
 class DeadCommand : public CharCommand {
   public:
     DeadCommand(int priority) : CharCommand(8, priority) {}
-    virtual const char *fn_801D9CA8() const; /* 0x801DB7F4 */
+    virtual const char *GetName() const; /* 0x801DB7F4 */
 };
 CHECK_SIZEOF(DeadCommand, 0x14);
 
@@ -169,8 +169,8 @@ CHECK_SIZEOF(DeadCommand, 0x14);
 class SwitchCommand : public CharCommand {
   public:
     SwitchCommand(s32 route) : CharCommand(9, 4), m_route(route) {}
-    virtual std::string fn_801D9CB0() const; /* 0x801DB780 */
-    virtual const char *fn_801D9CA8() const; /* 0x801DB7EC */
+    virtual std::string GetDescription() const; /* 0x801DB780 */
+    virtual const char *GetName() const;        /* 0x801DB7EC */
 
     /* 0x14 */ s32 m_route;
 };
@@ -185,8 +185,8 @@ class WallJumpCommand : public CharCommand {
   public:
     /* The const references are inferred. */
     WallJumpCommand(const boost::weak_ptr<CharInfo> &arg0, const Vector3 &arg1);
-    virtual std::string fn_801D9CB0() const; /* 0x801DB6A8 */
-    virtual const char *fn_801D9CA8() const; /* 0x801DB69C */
+    virtual std::string GetDescription() const; /* 0x801DB6A8 */
+    virtual const char *GetName() const;        /* 0x801DB69C */
 
     /* 0x14 */ boost::weak_ptr<CharInfo> field_0x14;
     /* 0x1C */ Vector3 field_0x1C;
@@ -203,8 +203,8 @@ class RideCommand : public CharCommand {
     /* vector must not be null: the constructor passes it to Vector3's copy constructor
      * without a check (0x801DB680). */
     RideCommand(const boost::weak_ptr<CharInfo> &rider, const Vector3 *vector);
-    virtual std::string fn_801D9CB0() const; /* 0x801DB5C4 */
-    virtual const char *fn_801D9CA8() const; /* 0x801DB5BC */
+    virtual std::string GetDescription() const; /* 0x801DB5C4 */
+    virtual const char *GetName() const;        /* 0x801DB5BC */
 
     /* 0x14 */ boost::weak_ptr<CharInfo> m_rider;
     /* 0x1C */ Vector3 field_0x1C;
@@ -217,8 +217,8 @@ CHECK_SIZEOF(RideCommand, 0x28);
 class LeaveCommand : public CharCommand {
   public:
     LeaveCommand(const boost::weak_ptr<CharInfo> &arg0, const Vector3 &arg1);
-    virtual std::string fn_801D9CB0() const; /* 0x801DB4E4 */
-    virtual const char *fn_801D9CA8() const; /* 0x801DB4DC */
+    virtual std::string GetDescription() const; /* 0x801DB4E4 */
+    virtual const char *GetName() const;        /* 0x801DB4DC */
 
     /* 0x14 */ boost::weak_ptr<CharInfo> field_0x14;
     /* 0x1C */ Vector3 field_0x1C;
@@ -237,7 +237,7 @@ class UseCommand : public CharCommand {
     UseCommand(const boost::weak_ptr<CharInfo> &user);
     /* The first constructor (0x801DB41C; the const references are inferred). */
     UseCommand(const boost::weak_ptr<CharInfo> &user, const boost::weak_ptr<Target> &target);
-    virtual const char *fn_801D9CA8() const; /* 0x801DB414 */
+    virtual const char *GetName() const; /* 0x801DB414 */
 
     /* 0x14 */ boost::weak_ptr<CharInfo> m_user;
     /* The RING gadget locks it with the lock at 0x80057778, whose shared pointers are Target
@@ -256,7 +256,7 @@ CHECK_SIZEOF(UseCommand, 0x24);
 class ReadyCommand : public CharCommand {
   public:
     ReadyCommand(const boost::weak_ptr<CharInfo> &sender);
-    virtual const char *fn_801D9CA8() const; /* 0x801DB3B8 */
+    virtual const char *GetName() const; /* 0x801DB3B8 */
 
     /* 0x14 */ boost::weak_ptr<CharInfo> m_sender;
 };
@@ -268,7 +268,7 @@ CHECK_SIZEOF(ReadyCommand, 0x1C);
 class CancelCommand : public CharCommand {
   public:
     CancelCommand(const boost::weak_ptr<CharInfo> &arg0);
-    virtual const char *fn_801D9CA8() const; /* 0x801DB35C */
+    virtual const char *GetName() const; /* 0x801DB35C */
 
     /* 0x14 */ boost::weak_ptr<CharInfo> field_0x14;
 };
@@ -281,7 +281,7 @@ CHECK_SIZEOF(CancelCommand, 0x1C);
 class RecoverCommand : public CharCommand {
   public:
     RecoverCommand(const boost::weak_ptr<CharInfo> &sender, float amount);
-    virtual const char *fn_801D9CA8() const; /* 0x801DB2F0 */
+    virtual const char *GetName() const; /* 0x801DB2F0 */
 
     /* 0x14 */ boost::weak_ptr<CharInfo> m_sender;
     /* 0x1C */ float m_amount;
@@ -299,7 +299,7 @@ class PickupCommand : public CharCommand {
      * const references. */
     PickupCommand(const boost::weak_ptr<CharInfo> &picker, const Vector3 &arg1, float arg2,
                   const Vector3 &arg3);
-    virtual const char *fn_801D9CA8() const; /* 0x801DB264 */
+    virtual const char *GetName() const; /* 0x801DB264 */
 
     /* 0x14 */ Vector3 field_0x14;
     /* 0x20 */ float field_0x20;
@@ -315,7 +315,7 @@ class CastCommand : public CharCommand {
   public:
     /* The const references are inferred. */
     CastCommand(const boost::weak_ptr<CharInfo> &arg0, const Vector3 &arg1);
-    virtual const char *fn_801D9CA8() const; /* 0x801DB1F8 */
+    virtual const char *GetName() const; /* 0x801DB1F8 */
 
     /* 0x14 */ boost::weak_ptr<CharInfo> field_0x14;
     /* 0x1C */ Vector3 field_0x1C;
@@ -329,7 +329,7 @@ class ThrowCommand : public CharCommand {
   public:
     /* The const references are inferred. */
     ThrowCommand(const boost::weak_ptr<CharInfo> &arg0, const Vector3 &arg1);
-    virtual const char *fn_801D9CA8() const; /* 0x801DB18C */
+    virtual const char *GetName() const; /* 0x801DB18C */
 
     /* 0x14 */ boost::weak_ptr<CharInfo> field_0x14;
     /* 0x1C */ Vector3 field_0x1C;
@@ -340,47 +340,42 @@ CHECK_SIZEOF(ThrowCommand, 0x28);
  * 0x14. Its constructor (0x801DB0D8) passes 0x14 and 4 to the base constructor, copies its first
  * two arguments to the weak pointers at 0x14 and 0x1C, default-constructs the weak pointer at 0x24
  * and stores ammo at 0x2C; the creators allocate 0x30 bytes. The other constructor (0x801DB004,
- * which fn_8034085C calls at 0x80340984) also copies a weak pointer to 0x14, but leaves the weak
- * pointer at 0x1C empty, copies a weak pointer to a character info to 0x24 and stores 1 at 0x2C.
- * The ITEM_BOX gadget and VacuumObject's constructor (0x80238424), which reads the members at 0x1C,
- * 0x24 and 0x2C, take it; the RING gadget locks the weak pointer at 0x14 and collects the first of
- * its rings with bit 1 set whose target equals the locked pointer. */
+ * which the player's MagnetEffect calls at 0x80340984) also copies a weak pointer to 0x14, but
+ * leaves the weak pointer at 0x1C empty, copies a weak pointer to a character info to 0x24 and
+ * stores 1 at 0x2C. The ITEM_BOX gadget and VacuumObject's constructor (0x80238424), which reads
+ * the members at 0x1C, 0x24 and 0x2C, take it; the RING gadget locks the weak pointer at 0x14 and
+ * collects the first of its rings with bit 1 set whose target equals the locked pointer. */
 class VacuumCommand : public CharCommand {
   public:
     /* The constructor at 0x801DB0D8 (the const references are inferred). */
     VacuumCommand(const boost::weak_ptr<Target> &target,
                   const boost::weak_ptr<Weapon::WeaponVacuumBase> &weapon, s32 ammo);
     /* The constructor at 0x801DB004 (the const references are inferred). */
-    VacuumCommand(const boost::weak_ptr<Target> &target, const boost::weak_ptr<CharInfo> &arg1);
-    virtual const char *fn_801D9CA8() const; /* 0x801DAFFC */
+    VacuumCommand(const boost::weak_ptr<Target> &target, const boost::weak_ptr<CharInfo> &charInfo);
+    virtual const char *GetName() const; /* 0x801DAFFC */
+    /* Returns the one that vacuums: the weapon's owner while the weapon exists, otherwise
+     * m_charInfo while it does, otherwise an empty pointer (0x801DADFC). A member function in the
+     * North American Xbox release too (0x51980 takes the command in ecx). Name inferred, as that of
+     * VacuumObject's function. */
+    boost::weak_ptr<CharInfo> GetOwner() const;
 
     /* Copied with 0x8005FDB4, which copies UseCommand's field_0x1C. Holds a Target: it is locked
      * with the lock at 0x80057778 (see UseCommand::field_0x1C). Name inferred: the target being
      * vacuumed. */
     /* 0x14 */ boost::weak_ptr<Target> m_target;
-    /* The vacuum weapon that sent the command. fn_801DADFC locks it and passes the object to
-     * Weapon::WeaponBase::GetOwner (the member name and GetOwner's are inferred). The type: the
-     * lock copy at 0x801DAEE0 hands its result to the copy constructor and destructor at
-     * 0x801AA958 and 0x801AA998, which are shared_ptr<Weapon::WeaponVacuumBase>'s: the functions
-     * at 0x801AA8EC and 0x801AA9E8 copy and destroy with them the result of the
-     * dynamic_pointer_cast at 0x801ABD08, whose target type record (0x805E8398) is
-     * Weapon::WeaponVacuumBase's. */
+    /* The vacuum weapon that sent the command (name inferred). The type: the lock copy at
+     * 0x801DAEE0 hands its result to the copy constructor and destructor at 0x801AA958 and
+     * 0x801AA998, which are shared_ptr<Weapon::WeaponVacuumBase>'s: the functions at 0x801AA8EC and
+     * 0x801AA9E8 copy and destroy with them the result of the dynamic_pointer_cast at 0x801ABD08,
+     * whose target type record (0x805E8398) is Weapon::WeaponVacuumBase's. */
     /* 0x1C */ boost::weak_ptr<Weapon::WeaponVacuumBase> m_weapon;
-    /* 0x24 */ boost::weak_ptr<CharInfo> field_0x24;
+    /* The player whose magnet barrier sent the command (name inferred). */
+    /* 0x24 */ boost::weak_ptr<CharInfo> m_charInfo;
     /* The ammunition that the object costs the weapon: 1, or 0 when it is unlimited (name
      * inferred). */
     /* 0x2C */ s32 m_ammo;
 };
 CHECK_SIZEOF(VacuumCommand, 0x30);
-
-/* When the command's m_weapon has not expired, locks it and returns what
- * Weapon::WeaponBase::GetOwner returns for the weapon; otherwise a copy of field_0x24 when that has
- * not expired, or an empty weak pointer (behaviour from its body, 0x801DADFC).
- * Requirements (unchecked): command must not be null, since the addresses of its m_weapon and
- * field_0x24 go to the expiry checks without a check (0x801DAE18 and 0x801DAE50). When m_weapon
- * has not expired, the locked pointer must not be null: it is passed to GetOwner without a check
- * (0x801DAE38), which reads the weapon's owner through it. */
-extern "C" boost::weak_ptr<CharInfo> fn_801DADFC(const VacuumCommand *command);
 
 /* ControlVehicleCommand (class name from the RTTI of its vtable at 0x8053D254, with CharCommand as
  * its only base); its constructor, its overrides and its vtable are defined in
@@ -390,8 +385,8 @@ extern "C" boost::weak_ptr<CharInfo> fn_801DADFC(const VacuumCommand *command);
 class ControlVehicleCommand : public CharCommand {
   public:
     ControlVehicleCommand(int control, int priority);
-    virtual std::string fn_801D9CB0() const; /* 0x801DAD4C */
-    virtual const char *fn_801D9CA8() const; /* 0x801DAD40 */
+    virtual std::string GetDescription() const; /* 0x801DAD4C */
+    virtual const char *GetName() const;        /* 0x801DAD40 */
 
     /* 0x14 */ int m_control;
 };
@@ -406,8 +401,8 @@ class AnnounceAttackCommand : public CharCommand {
   public:
     AnnounceAttackCommand(const boost::weak_ptr<CharInfo> &sender, int arg1, int priority);
     virtual ~AnnounceAttackCommand();
-    virtual std::string fn_801D9CB0() const; /* 0x801DABAC */
-    virtual const char *fn_801D9CA8() const; /* 0x801DABA0 */
+    virtual std::string GetDescription() const; /* 0x801DABAC */
+    virtual const char *GetName() const;        /* 0x801DABA0 */
 
     /* 0x14 */ boost::weak_ptr<CharInfo> m_sender;
     /* 0x1C */ int field_0x1C;
@@ -424,8 +419,8 @@ class SetTransparentCommand : public CharCommand {
      * StageCameraPostProcess::Update loses the index copy before its final hit loop.
      * The parameter is still passed by value. Revisit if the original declaration is found. */
     SetTransparentCommand(bool enable, float alpha, const int cameraIndex);
-    virtual std::string fn_801D9CB0() const; /* 0x801DAAB8 */
-    virtual const char *fn_801D9CA8() const; /* 0x801DAAAC */
+    virtual std::string GetDescription() const; /* 0x801DAAB8 */
+    virtual const char *GetName() const;        /* 0x801DAAAC */
 
     /* 0x14 */ u8 m_enable;
     /* 0x18 */ float m_alpha;
@@ -442,7 +437,7 @@ CHECK_SIZEOF(SetTransparentCommand, 0x20);
 class SetLightCommand : public CharCommand {
   public:
     SetLightCommand(int arg0);
-    virtual const char *fn_801D9CA8() const; /* 0x801DAA54 */
+    virtual const char *GetName() const; /* 0x801DAA54 */
 
     /* 0x14 */ int field_0x14;
 };
@@ -459,7 +454,7 @@ CHECK_SIZEOF(SetLightCommand, 0x18);
 class GenerateCommand : public CharCommand {
   public:
     GenerateCommand(const Vector3 &arg0, Angle3 &arg1);
-    virtual const char *fn_801D9CA8() const; /* 0x801DA9D8 */
+    virtual const char *GetName() const; /* 0x801DA9D8 */
 
     /* 0x14 */ Vector3 field_0x14;
     /* 0x20 */ Angle3 field_0x20;
@@ -474,7 +469,7 @@ CHECK_SIZEOF(GenerateCommand, 0x2C);
 class BindCommand : public CharCommand {
   public:
     BindCommand(const boost::weak_ptr<CharInfo> &sender);
-    virtual const char *fn_801D9CA8() const; /* 0x801DA97C */
+    virtual const char *GetName() const; /* 0x801DA97C */
 
     /* 0x14 */ boost::weak_ptr<CharInfo> m_sender;
 };
@@ -488,7 +483,7 @@ CHECK_SIZEOF(BindCommand, 0x1C);
 class ReleaseCommand : public CharCommand {
   public:
     ReleaseCommand(const boost::weak_ptr<CharInfo> &sender);
-    virtual const char *fn_801D9CA8() const; /* 0x801DA920 */
+    virtual const char *GetName() const; /* 0x801DA920 */
 
     /* 0x14 */ boost::weak_ptr<CharInfo> m_sender;
 };
@@ -506,7 +501,7 @@ CHECK_SIZEOF(ReleaseCommand, 0x1C);
 class ScoreCommand : public CharCommand {
   public:
     ScoreCommand(int darkScore, int normalScore, int heroScore, int darkGauge, int heroGauge);
-    virtual const char *fn_801D9CA8() const; /* 0x801DA8AC */
+    virtual const char *GetName() const; /* 0x801DA8AC */
 
     /* 0x14 */ int m_darkScore;
     /* 0x18 */ int m_normalScore;
@@ -523,7 +518,7 @@ class SpringCommand : public CharCommand {
   public:
     SpringCommand();
     virtual ~SpringCommand();
-    virtual const char *fn_801D9CA8() const; /* 0x801DA804 */
+    virtual const char *GetName() const; /* 0x801DA804 */
 };
 CHECK_SIZEOF(SpringCommand, 0x14);
 

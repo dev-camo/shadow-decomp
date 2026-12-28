@@ -133,7 +133,7 @@ void Walker::OnCommand(CharCommand *command) {
         break;
     case 4:
     case 5:
-        command->fn_801D9CFC(GetSelf());
+        command->Execute(GetSelf());
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case 7: /* DamageCommand */ {

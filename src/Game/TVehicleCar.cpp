@@ -193,9 +193,9 @@ TVehicleCar::~TVehicleCar() {
 }
 
 void TVehicleCar::OnCommand(CharCommand *command) {
-    /* The command's text is copied into name and never used; the call (USA (GUPE8P) 0x801B93CC),
-     * the copy and the destructions remain in the code. */
-    std::string name = command->fn_801D9CB0();
+    /* The description is copied into name and never used; the call (USA (GUPE8P) 0x801B93CC), the
+     * copy and the destructions remain in the code. */
+    std::string name = command->GetDescription();
 
     m_move->fn_801BDD84(command);
     if ((command->m_flags & CharCommand::FLAG_RECEIVED) != 0) {
