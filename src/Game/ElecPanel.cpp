@@ -48,7 +48,7 @@ ElecPanel::ElecPanel(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_charInfo = CreateGadgetCharInfo(CharInfo::ID_FOOTING_MOVABLE, CharInfo::CATEGORY_GADGET);
     ReadOwner(owner);
 
-    if (m_type == 0) {
+    if (m_type == TYPE_SWITCH) {
         if (owner->m_adapterState == 0) {
             ElecPanelData *data = new ElecPanelData;
             owner->SetState(data);
@@ -88,15 +88,16 @@ ElecPanel::ElecPanel(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     ElecPanelManagerSingleton::Instance()->RegisterPanel(this);
     m_cooldownTimer = 0.0f;
     //! @bug m_changedThisFrame is never initialised. OnDamage and OnCollision test it before
-    //! anything clears it, and for a move panel (m_type 1) the first UpdateBody runs case 1, which
-    //! does not clear it either; only UpdateBody's case 0 and the fixed panel's path store false.
+    //! anything clears it, and for a move panel (TYPE_MOVE) the first UpdateBody runs
+    //! MOVE_STATE_INIT, which does not clear it either; only MOVE_STATE_WAIT and the fixed panel's
+    //! path store false.
 #ifndef SHADOW_MATCHING
     m_changedThisFrame = false;
 #endif
 }
 
 ElecPanel::~ElecPanel() {
-    if (m_type == 1) {
+    if (m_type == TYPE_MOVE) {
         SwitchManager::Instance()->SetState(m_comId, 0);
     }
     if (m_model != 0) {
@@ -112,19 +113,19 @@ void ElecPanel::UpdateBody(float dt) {
         m_model->Update(dt);
     }
 
-    if (m_type == 1) {
+    if (m_type == TYPE_MOVE) {
         switch (m_moveState) {
-        case 1: {
+        case MOVE_STATE_INIT: {
             Vector3 move(m_params.moveVectorX, m_params.moveVectorY, m_params.moveVectorZ);
             m_moveDistance = move.LengthSquared();
             m_velocity = Vector3(0.0f, 0.0f, 0.0f);
             m_acceleration = move.Normalized() * m_params.accel;
-            m_moveState = 0;
+            m_moveState = MOVE_STATE_WAIT;
             break;
         }
-        case 0:
+        case MOVE_STATE_WAIT:
             if (SwitchManager::Instance()->GetState(m_comId) == 1) {
-                m_moveState = 2;
+                m_moveState = MOVE_STATE_MOVING;
             } else {
                 if (m_cooldownTimer == 0.0f) {
                     m_touchingChars.clear();
@@ -137,7 +138,7 @@ void ElecPanel::UpdateBody(float dt) {
                 m_changedThisFrame = false;
             }
             break;
-        case 2: {
+        case MOVE_STATE_MOVING: {
             Vector3 start;
             m_owner->GetPosition(&start);
             IntegrateMotion(&m_charInfo->m_position, &m_velocity, &m_acceleration, 0.0f, dt);
@@ -146,11 +147,11 @@ void ElecPanel::UpdateBody(float dt) {
             if ((m_charInfo->m_position - start).LengthSquared() >= m_moveDistance) {
                 Vector3 move(m_params.moveVectorX, m_params.moveVectorY, m_params.moveVectorZ);
                 m_charInfo->m_position = start + move;
-                m_moveState = 3;
+                m_moveState = MOVE_STATE_ARRIVED;
             }
             break;
         }
-        case 3:
+        case MOVE_STATE_ARRIVED:
             break;
         }
     } else {
@@ -169,7 +170,7 @@ void ElecPanel::UpdateBody(float dt) {
 
     u8 comId = m_comId;
     if (comId != 0 && SwitchManager::Instance()->GetState(comId) == 1) {
-        if (m_type == 0 && m_activeFade == 0.0f) {
+        if (m_type == TYPE_SWITCH && m_activeFade == 0.0f) {
             ElecPanelData *data = dynamic_cast<ElecPanelData *>(m_owner->m_adapterState);
             data->m_colour = m_colour;
         }
@@ -221,7 +222,7 @@ void ElecPanel::ReadOwner(SetAdapter *owner) {
     owner->GetParams(&m_params, sizeof(m_params));
     owner->GetComId(&m_comId);
     m_type = m_params.type;
-    m_moveState = 1;
+    m_moveState = MOVE_STATE_INIT;
 }
 
 void ElecPanel::UpdateModelMatrix() {
@@ -327,8 +328,8 @@ void ElecPanel::OnDamage(AttackCallbackParam &param) {
 }
 
 void ElecPanel::NextColour() {
-    if (++m_colour >= 4) {
-        m_colour = 0;
+    if (++m_colour >= COLOUR_COUNT) {
+        m_colour = COLOUR_RED;
     }
     m_model->DisableAllMaterialSettings();
     m_model->DeleteAllModels();
@@ -337,16 +338,16 @@ void ElecPanel::NextColour() {
     ElecPanelManagerSingleton::Instance()->QueueGroupCheck(m_comId);
 
     switch (m_colour) {
-    case 0:
+    case COLOUR_RED:
         AudioManager::Instance()->Play(0x7232, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         break;
-    case 1:
+    case COLOUR_YELLOW:
         AudioManager::Instance()->Play(0x7233, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         break;
-    case 2:
+    case COLOUR_GREEN:
         AudioManager::Instance()->Play(0x7234, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         break;
-    case 3:
+    case COLOUR_BLUE:
         AudioManager::Instance()->Play(0x7235, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
         break;
     }
@@ -374,8 +375,8 @@ void ElecPanel::Create(SetAdapter *owner) {
     new ElecPanel(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
-static const char *s_colourLabels[4] = {"Color : Red", "Color : Yellow", "Color : Green",
-                                        "Color : Blue"};
+static const char *s_colourLabels[ElecPanel::COLOUR_COUNT] = {"Color : Red", "Color : Yellow",
+                                                              "Color : Green", "Color : Blue"};
 static const char *s_typeLabels[2] = {"Type : switch", "Type : move"};
 
 /* The descriptor's label callback: names the values of the colour (entry 0) and type (entry 1)

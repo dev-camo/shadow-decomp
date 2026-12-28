@@ -105,7 +105,7 @@ Body::~Body() {
 
 /* m_diablon must be live, as must the bit flags that GetFlags returns. */
 void Body::Update(float dt) {
-    if (m_flags.Test(0)) {
+    if (m_flags.Test(FLAG_TURN_BLEND)) {
         /* The angle to the target, as a fraction of 60 degrees, limited to 0.05 from the current
          * ratio and to at most 1. Diablon::GetTargetForwardDot returns the dot product of the
          * forward vector and the unit vector to the target (0 when the target is at the boss's
@@ -149,7 +149,7 @@ void Body::OnAction(const Action &action) {
     /* 0 while Diablon::FLAG_TO_UNDER is set and 1 while it is clear: selects one motion of each
      * pair below. */
     int variant = m_diablon->m_flags.Test(Diablon::FLAG_TO_UNDER) ? 0 : 1;
-    m_flags.Reset(0);
+    m_flags.Reset(FLAG_TURN_BLEND);
 
     switch (action.m_type) {
     case Action::TYPE_IDLE:
@@ -167,12 +167,12 @@ void Body::OnAction(const Action &action) {
             break;
         case ActionMove::DIRECTION_TURN_RIGHT:
             PlayBlend(variant, variant + 4, 10.0f);
-            m_flags.Set(0);
+            m_flags.Set(FLAG_TURN_BLEND);
             m_blendRatio = 0.0f;
             break;
         default:
             PlayBlend(variant, variant + 6, 10.0f);
-            m_flags.Set(0);
+            m_flags.Set(FLAG_TURN_BLEND);
             m_blendRatio = 0.0f;
             break;
         }

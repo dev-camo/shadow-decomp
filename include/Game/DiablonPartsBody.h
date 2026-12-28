@@ -31,15 +31,17 @@ namespace Parts {
  * sphere collider with an attack object for each of the eight entries of its collider table;
  * the first entry's attack also reports hits on the boss (OnDamage). OnAction plays the motion of
  * most action kinds (TYPE_DEFEAT_START only requests effect 0x228 and sound 0x7E42) and creates the
- * beam and bomb parts. While bit 0 of m_flags is set, Update moves the motion blend toward the
- * angle to the target. It then moves the colliders to their frames and handles the motion events,
- * and probes the segment at the boss's x and z between the fixed world heights 10 and -10: when the
- * probe hits, it calls fn_80356400 at (boss x, 0.2, boss z), whatever the hit position or the
- * boss's height. The attack callbacks are bound to the raw Body pointer, so an attack that can
- * still invoke them needs the Body to be alive. Method and member names are inferred, as are the
- * pointer, reference and const spellings. The factory allocates 0xF4 bytes. */
+ * beam and bomb parts. While FLAG_TURN_BLEND is set in m_flags, Update moves the motion blend
+ * toward the angle to the target. It then moves the colliders to their frames and handles the
+ * motion events, and probes the segment at the boss's x and z between the fixed world heights 10
+ * and -10: when the probe hits, it calls fn_80356400 at (boss x, 0.2, boss z), whatever the hit
+ * position or the boss's height. The attack callbacks are bound to the raw Body pointer, so an
+ * attack that can still invoke them needs the Body to be alive. Method and member names are
+ * inferred, as are the pointer, reference and const spellings. The factory allocates 0xF4 bytes. */
 class Body : public ModelBase {
   public:
+    /* Bit indices in m_flags (name inferred from Update and OnAction). */
+    enum Flag { FLAG_TURN_BLEND = 0 };
     /* An entry of the collider table (USA (GUPE8P) 0x805019CC; member names inferred). Every entry
      * gets a sphere collider of radius; ReplaceColliders (called on TYPE_EVENT_TO_UNDER) replaces
      * those of the entries whose replaceOnToUnder is set. The attack of an entry whose
@@ -80,9 +82,10 @@ class Body : public ModelBase {
     /* 0x50 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_colliders[8];
     /* 0x90 */ boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> m_attacks[8];
     /* 0xD0 */ AudioLoopHandle m_sound;
-    /* Bit 0 is set while Update steers the turn blend (TYPE_MOVE actions with a turn direction). */
+    /* FLAG_TURN_BLEND is set while Update steers the turn blend (TYPE_MOVE actions with a turn
+     * direction). */
     /* 0xEC */ BitSet32 m_flags;
-    /* The blend ratio that Update passes to SetBlendRatio while bit 0 of m_flags is set. */
+    /* The blend ratio that Update passes to SetBlendRatio while FLAG_TURN_BLEND is set. */
     /* 0xF0 */ float m_blendRatio;
 };
 CHECK_SIZEOF(Boss::Diablon::Parts::Body, 0xF4);

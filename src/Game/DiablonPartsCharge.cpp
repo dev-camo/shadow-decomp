@@ -43,8 +43,8 @@ Charge::~Charge() {
  * sources. */
 void Charge::Update(float dt) {
     if (m_diablon->m_flags.Test(Diablon::FLAG_CHARGING) && m_diablon->m_chargeLevel < 5) {
-        if (m_flags.Test(0)) {
-            m_flags.Reset(0);
+        if (m_flags.Test(FLAG_SEND_CHARGE_START_MESSAGE)) {
+            m_flags.Reset(FLAG_SEND_CHARGE_START_MESSAGE);
             MessageManager *manager = MessageManager::Instance();
             manager->EntryMessage(m_diablon->m_params->chargeStartMessageId, 0, 1, 0);
         }
@@ -78,8 +78,8 @@ void Charge::Update(float dt) {
 }
 
 /* TYPE_CONSUME_BEAM_CHARGE lowers the charge level by one; TYPE_CONSUME_BOMB_CHARGE lowers it by
- * five, sets bit 0 of m_flags and restarts the timer; TYPE_DEFEAT_START stops the level effect and
- * clears Diablon::FLAG_CHARGING. m_diablon must be live. */
+ * five, sets FLAG_SEND_CHARGE_START_MESSAGE in m_flags and restarts the timer; TYPE_DEFEAT_START
+ * stops the level effect and clears Diablon::FLAG_CHARGING. m_diablon must be live. */
 void Charge::OnAction(const Action &action) {
     switch (action.m_type) {
     case Action::TYPE_CONSUME_BEAM_CHARGE:
@@ -87,7 +87,7 @@ void Charge::OnAction(const Action &action) {
         break;
     case Action::TYPE_CONSUME_BOMB_CHARGE:
         m_diablon->AddChargeLevel(-5);
-        m_flags.Set(0);
+        m_flags.Set(FLAG_SEND_CHARGE_START_MESSAGE);
         m_timer = 0.0f;
         break;
     case Action::TYPE_DEFEAT_START:

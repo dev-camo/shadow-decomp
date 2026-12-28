@@ -78,10 +78,10 @@ GiGameOver::GiGameOver(Task *parent) : Task(parent) {
         if (scene != NULL) {
             if (g_gameState.currentStage.isTwoPlayer) {
                 scene->SetMotion("ContinueOpen");
-                m_state = 1;
+                m_state = STATE_CONTINUE_OPEN;
             } else {
                 scene->SetMotion("GameoverOpen");
-                m_state = 0;
+                m_state = STATE_GAMEOVER_OPEN;
             }
             scene->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
         }
@@ -105,9 +105,9 @@ GiGameOver::~GiGameOver() {
 }
 
 /* The corner colours of the "yes" and "no" nodes for each choice, and the tints that Update sets
- * in state 2 (names inferred). They are defined here, after the constructor: the original .sdata
- * holds them after the RTTI record of the binder that the constructor creates, and defined at the
- * top of the file they come before it. */
+ * in STATE_SELECT (names inferred). They are defined here, after the constructor: the original
+ * .sdata holds them after the RTTI record of the binder that the constructor creates, and defined
+ * at the top of the file they come before it. */
 static u32 s_yesChosen = 0xFFFFFFFF;
 static u32 s_noUnchosen = 0x660000FF;
 static u32 s_yesUnchosen = 0x660000FF;
@@ -123,7 +123,7 @@ void GiGameOver::Update(float dt) {
 
     RCPtr<CScene> scene = m_project->GetScene("GameOver");
     switch (m_state) {
-    case 0:
+    case STATE_GAMEOVER_OPEN:
         if (scene->IsPaused()) {
             scene->SetMotion("ContinueOpen");
             scene->SetFrame(scene->GetMotionStart("ContinueOpen"));
@@ -132,7 +132,7 @@ void GiGameOver::Update(float dt) {
             m_state++;
         }
         break;
-    case 1:
+    case STATE_CONTINUE_OPEN:
         if (scene->IsPaused()) {
             scene->SetMotion("Select");
             scene->SetFrame(scene->GetMotionStart("Select"));
@@ -142,7 +142,7 @@ void GiGameOver::Update(float dt) {
             m_state++;
         }
         break;
-    case 2:
+    case STATE_SELECT:
         if (m_confirmed) {
             scene->SetMotion("On");
             scene->SetFrame(scene->GetMotionStart("On"));
@@ -163,7 +163,7 @@ void GiGameOver::Update(float dt) {
             m_state++;
         }
         break;
-    case 3:
+    case STATE_CONFIRMED:
         m_wait -= dt;
         if (m_wait < 0.0f) {
             scene->SetMotion("ContinueOpen");
@@ -174,7 +174,7 @@ void GiGameOver::Update(float dt) {
             m_state++;
         }
         break;
-    case 4:
+    case STATE_CLOSE:
         if (scene->IsPaused()) {
             Finish();
         }
@@ -191,7 +191,7 @@ void GiGameOver::Update(float dt) {
         }
     }
 
-    if (m_state == 2) {
+    if (m_state == STATE_SELECT) {
         if (m_yes) {
             scene->GetNode("yes")->ClearTint();
             scene->GetNode("no")->SetTint(s_noTint);
