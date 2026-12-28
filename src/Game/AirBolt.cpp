@@ -6,7 +6,7 @@
 #include "Game/AngleConversion.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
-#include "Game/PlayerCommands.h"
+#include "Game/CharCommonCommand.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/ResourceManager.h"
 #include "Game/VehicleEffect.h"

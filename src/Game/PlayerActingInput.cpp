@@ -3,7 +3,8 @@
 #include "Game/PlayerActingInput.h"
 
 #include "Game/PlayerBase.h"
-#include "Game/PlayerCommands.h"
+#include "Game/CharCommonCommand.h"
+#include "Game/PlayerCommand.h"
 #include "Game/PlayerUtility.h"
 #include "Game/Task.h"
 #include "Game/BitSet.h"

@@ -2,7 +2,7 @@
 
 #include "Game/CameraRequest.h"
 #include "Game/MetersToUnits.h"
-#include "Game/PlayerCommands.h"
+#include "Game/CharCommonCommand.h"
 #include "Game/StageCameraManager.h"
 #include "Game/CameraManager.h"
 #include "Game/UnkWorldProbe_80021FE4.h"

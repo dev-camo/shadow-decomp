@@ -17,7 +17,7 @@
 #include "Game/CharInfo.h"
 #include "Game/GadgetCrash3D.h"
 #include "Game/GadgetTypeInfo.h"
-#include "Game/PlayerCommands.h"
+#include "Game/CharCommonCommand.h"
 #include "Game/ResourceManager.h"
 #include "Game/GadgetData.h"
 #include "Game/AudioManager.h"

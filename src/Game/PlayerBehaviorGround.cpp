@@ -8,7 +8,7 @@
 #include "Game/PlayerBehaviorLanding.h"
 #include "Game/PlayerCalc.h"
 #include "Game/PlayerCharaColli.h"
-#include "Game/PlayerControlCommands.h"
+#include "Game/PlayerCommand.h"
 #include "Game/PlayerEffect.h"
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"

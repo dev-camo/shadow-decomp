@@ -21,7 +21,7 @@
 #include "Game/EnemyVacuumObject.h"
 #include "Game/Gadget.h"
 #include "Game/PlayerBase.h"
-#include "Game/PlayerCommands.h"
+#include "Game/CharCommonCommand.h"
 #include "Game/EnemyRender.h"
 #include "Game/GameState.h"
 #include "Game/Random.h"

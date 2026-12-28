@@ -6,7 +6,7 @@
 #include "Game/CharCommand.h"
 #include "Game/CharInfo.h"
 #include "Game/PJSCameraMode.h"
-#include "Game/PlayerCommands.h"
+#include "Game/PlayerCommand.h"
 #include "Game/PlayerManage.h"
 #include "Game/CameraManager.h"
 #include "Game/GamePeripheral.h"

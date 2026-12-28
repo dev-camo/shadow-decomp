@@ -6,7 +6,7 @@
 #include "Game/CharInfo.h"
 #include "Game/FrameRotationAxes.h"
 #include "Game/GadgetCharInfo.h"
-#include "Game/PlayerCommands.h"
+#include "Game/CharCommonCommand.h"
 #include "Game/Render.h"
 #include "Game/CLIGHT.h"
 #include "Game/ResourceManager.h"

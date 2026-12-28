@@ -24,7 +24,7 @@
 #include "Game/SafeAcos.h"
 #include "Game/fn_801BFC28.h"
 #include "Game/Geometry.h"
-#include "Game/PlayerCommands.h"
+#include "Game/CharCommonCommand.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 

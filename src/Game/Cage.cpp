@@ -8,7 +8,7 @@
 #include "Game/CharInfo.h"
 #include "Game/GadgetCallback.h"
 #include "Game/GadgetTypeInfo.h"
-#include "Game/PlayerCommands.h"
+#include "Game/CharCommonCommand.h"
 #include "Game/SwitchManager.h"
 #include "Game/AudioManager.h"
 #include "Game/ResourceRequest.h"

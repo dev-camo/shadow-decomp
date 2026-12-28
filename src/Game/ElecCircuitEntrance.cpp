@@ -15,7 +15,7 @@
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/CharCommand.h"
 #include "Game/GadgetCallback.h"
-#include "Game/PlayerCommands.h"
+#include "Game/PlayerCommand.h"
 #include "Game/CharInfo.h"
 #include "Game/DebugDisp.h"
 #include "Game/Gadget.h"

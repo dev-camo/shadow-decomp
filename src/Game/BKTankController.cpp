@@ -14,7 +14,7 @@
 #include "Game/GadgetCommand.h"
 #include "Game/Mission.h"
 #include "Game/PathCtrl.h"
-#include "Game/PlayerCommands.h"
+#include "Game/CharCommonCommand.h"
 #include "Game/GameState.h"
 #include "Game/UnkRailRoute_8054B8E0.h"
 #include "Game/ResourceManager.h"

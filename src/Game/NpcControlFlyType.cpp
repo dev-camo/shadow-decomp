@@ -6,7 +6,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/MinMax.h"
 #include "Game/Npc.h"
-#include "Game/PlayerCommands.h"
+#include "Game/CharCommonCommand.h"
 #include "Game/PlayerHistory.h"
 #include "Game/HideDistantNpc.h"
 #include "Game/fn_802285A0.h"

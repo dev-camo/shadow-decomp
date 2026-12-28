@@ -8,9 +8,9 @@
 
 #include "Game/Callback.h"
 #include "Game/CharCommand.h"
+#include "Game/CharCommonCommand.h"
 #include "Game/CharInfo.h"
 #include "Game/NearZero.h"
-#include "Game/PlayerCommands.h"
 #include "Game/TVehicleBase.h"
 #include "boost/bind.hpp"
 #include "boost/weak_ptr.hpp"

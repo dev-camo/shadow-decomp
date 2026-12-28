@@ -3,12 +3,12 @@
  * functions last-defined first). */
 #include "Game/PlayerBehaviorLightDash.h"
 #include "Game/CharaColliBaseCharInfo.h"
+#include "Game/CharCommonCommand.h"
 #include "Game/MetersToUnits.h"
 #include "Game/Player.h"
 #include "Game/PlayerAttack.h"
 #include "Game/PlayerCalc.h"
 #include "Game/PlayerCharaColli.h"
-#include "Game/PlayerCommands.h"
 #include "Game/PlayerEffect.h"
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"

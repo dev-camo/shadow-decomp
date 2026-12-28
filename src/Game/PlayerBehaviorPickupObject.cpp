@@ -6,7 +6,7 @@
 #include "Game/CharInfo.h"
 #include "Game/PickupCharInfo.h"
 #include "Game/Player.h"
-#include "Game/PlayerCommands.h"
+#include "Game/CharCommonCommand.h"
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"
 #include "Game/SoundBase.h"

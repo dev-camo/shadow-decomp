@@ -22,7 +22,7 @@
 #include "Game/DebugDisp.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
-#include "Game/PlayerCommands.h"
+#include "Game/CharCommonCommand.h"
 #include "Game/GameState.h"
 #include "Game/SwitchManager.h"
 #include "Game/GadgetData.h"

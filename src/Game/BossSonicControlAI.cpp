@@ -11,7 +11,7 @@
 #include "Game/Diablon.h"
 #include "Game/Npc.h"
 #include "Game/PlayerBase.h"
-#include "Game/PlayerCommands.h"
+#include "Game/CharCommonCommand.h"
 #include "Game/PlayerControl.h"
 #include "Game/PlayerController.h"
 #include "Game/PlayerTargetBase.h"

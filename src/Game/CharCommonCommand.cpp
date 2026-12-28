@@ -1,9 +1,10 @@
-/* Game/fn_801DA804.cpp (placeholder file name): the members of the 29 command classes derived from
- * CharCommand that are not inline (Game/PlayerCommands.h), from SpringCommand to
- * AccelerateInputCommand, except SetAngleCommand's constructor, which is elsewhere (0x800B81F8).
- * Definitions are in reverse address order (deferred inlining emits functions last-defined first),
- * with the template functions where the compiler emitted them, and the implicit destructors at the
- * end of the file in the address order of their classes (descending command id).
+/* The commands that are not only for players, NPCs or gadgets: the members of 29 children of
+ * CharCommand that are not inline (Game/CharCommonCommand.h), except SetAngleCommand's constructor,
+ * which is in Game/PlayerUtility.cpp.
+ *
+ * File name inferred: the North American Xbox release links the files of a folder in alphabetical
+ * order, without regard to case, and this one (0x504B0) stands between CharCommandUnit.cpp and
+ * CharInfo.cpp there.
  *
  * The print overrides (fn_801D9CB0) format their values with sprintf into a 64-byte local buffer
  * without a bound, so the text, including its terminator, must fit in 64 bytes; the widths in the
@@ -19,7 +20,7 @@
  * (0x801DB7AC), ControlVehicleCommand (0x801DAD74) and AnnounceAttackCommand (0x801DAC2C, whose
  * name it cuts to at most 15 characters) always fit. */
 #include "Game/CharInfo.h"
-#include "Game/PlayerCommands.h"
+#include "Game/CharCommonCommand.h"
 #include "Game/SharedConstants.h"
 #include "Game/UnkString_8004F888.h"
 #include "Game/WeaponVacuumBase.h"

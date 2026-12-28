@@ -19,7 +19,7 @@
 #include "Game/EffectLauncher.h"
 #include "Game/Gadget.h"
 #include "Game/GadgetTypeInfo.h"
-#include "Game/PlayerCommands.h"
+#include "Game/NpcCommand.h"
 #include "Game/ResourceOneFile.h"
 #include "Game/Task.h"
 #include "Game/SetAdapter.h"

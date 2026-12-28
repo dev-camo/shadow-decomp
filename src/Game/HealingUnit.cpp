@@ -12,7 +12,7 @@
 #include "Game/GadgetCommand.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
-#include "Game/PlayerCommands.h"
+#include "Game/CharCommonCommand.h"
 #include "Game/Target.h"
 #include "Game/CharaColliManager.h"
 #include "Game/fn_801072C4.h"

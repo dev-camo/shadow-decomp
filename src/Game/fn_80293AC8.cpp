@@ -4,7 +4,7 @@
 #include "Game/UnkGravity_80293928.h"
 #include "Game/CharInfo.h"
 #include "Game/NpcManage.h"
-#include "Game/PlayerCommands.h"
+#include "Game/PlayerCommand.h"
 #include "Game/PlayerManager.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"

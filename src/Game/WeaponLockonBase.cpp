@@ -7,7 +7,7 @@
 
 #include "Game/DebugDisp.h"
 #include "Game/LockonTarget.h"
-#include "Game/PlayerCommands.h"
+#include "Game/CharCommonCommand.h"
 #include "Game/TargetManageTask.h"
 #include "Game/BitSet.h"
 #include "Game/WeaponLockonMark.h"

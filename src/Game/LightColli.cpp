@@ -22,7 +22,7 @@
 #include "Game/CharCommandUnit.h"
 #include "Game/ColorARGB.h"
 #include "Game/GadgetTypeInfo.h"
-#include "Game/PlayerCommands.h"
+#include "Game/CharCommonCommand.h"
 #include "Game/Singleton.h"
 #include "Game/CLIGHT.h"
 #include "Game/TaskManager.h"

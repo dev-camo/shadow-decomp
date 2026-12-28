@@ -3,7 +3,7 @@
  * order (deferred inlining emits functions last-defined first). */
 #include "Game/NpcManage.h"
 #include "Game/Npc.h"
-#include "Game/PlayerCommands.h"
+#include "Game/NpcCommand.h"
 #include "Game/MissionManager.h"
 #include <algorithm>
 #include <vector>

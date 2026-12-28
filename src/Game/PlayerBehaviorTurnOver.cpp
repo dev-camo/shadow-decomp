@@ -3,9 +3,9 @@
  * inlining emits functions last-defined first). */
 #include "Game/PlayerBehaviorTurnOver.h"
 #include "Game/CharCommand.h"
+#include "Game/CharCommonCommand.h"
 #include "Game/CharInfo.h"
 #include "Game/Player.h"
-#include "Game/PlayerCommands.h"
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"
 #include "Game/Target.h"

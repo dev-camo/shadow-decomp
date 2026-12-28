@@ -14,7 +14,7 @@
 #include "Game/GadgetCallback.h"
 #include "Game/GadgetParamCursor.h"
 #include "Game/GadgetTypeInfo.h"
-#include "Game/PlayerCommands.h"
+#include "Game/CharCommonCommand.h"
 #include "Game/GadgetCharCollision.h"
 #include "Game/SwitchManager.h"
 #include "Game/ResourceManager.h"

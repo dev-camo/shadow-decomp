@@ -6,7 +6,7 @@
 #include "Game/CharInfo.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/MinMax.h"
-#include "Game/PlayerCommands.h"
+#include "Game/CharCommonCommand.h"
 #include "Game/ThrowContainer.h"
 #include "Game/ThrowVacuumBomb.h"
 #include "Game/BitSet.h"
