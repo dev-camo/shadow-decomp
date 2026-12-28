@@ -8,7 +8,7 @@
 
 float g_unclampedFrameTime;
 
-UnkTiming_80573B78 lbl_80573B78[2];
+RenderTimer g_renderTimers[2];
 
 /* The release builds initialize these display settings but never read them.
  * Their names are inferred from their types and initial values. */

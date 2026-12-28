@@ -78,8 +78,7 @@ RenderStart::RenderStart(Task *parent) : Task(parent) {
 }
 
 /* Yields the thread and, when a TMovieManager exists, waits for the next vertical sync; then clears
- * the image and Z buffer of CameraScreenManager's camera to g_gameState.backgroundColor and records
- * the time in record 0. */
+ * the image and Z buffer of CameraScreenManager's camera to g_gameState.backgroundColor. */
 void RenderStart::Update(float dt) {
     OSYieldThread();
     if (lbl_805EE0B0 != 0) {
@@ -89,7 +88,7 @@ void RenderStart::Update(float dt) {
      * BackgroundColor). */
     RwCameraClear(CameraScreenManager::Instance()->m_camera, (RwRGBA *)&g_gameState.backgroundColor,
                   rwCAMERACLEARIMAGE | rwCAMERACLEARZ);
-    fn_801CFFDC(0);
+    StartRenderTimer(0);
 }
 
 RenderStop::RenderStop(Task *parent) : Task(parent) {
@@ -97,12 +96,11 @@ RenderStop::RenderStop(Task *parent) : Task(parent) {
     SetUpdateWhilePaused();
 }
 
-/* Records in record 0 the time elapsed since RenderStart's update, then passes
- * CameraScreenManager's camera to RsCameraShowRaster. */
+/* Shows the finished picture. */
 void RenderStop::Update(float dt) {
     RwCamera *camera = CameraScreenManager::Instance()->m_camera;
 
-    fn_801CFEEC(0);
+    StopRenderTimer(0);
     RsCameraShowRaster(camera);
 }
 
