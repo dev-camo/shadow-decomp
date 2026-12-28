@@ -105,7 +105,7 @@ class BkChaos : public EnemyFlyerCommon {
     virtual void fn_8019B408(EnemyMotionEventArg &event);
     virtual bool fn_8019B40C(UnkEnemyDispEvent_8019B40C *event);
     virtual void fn_801834D4();
-    virtual float fn_8019B4E8() const;
+    virtual float GetMaxHp() const;
     virtual int fn_8017E14C() const;
     virtual int fn_8017EE98();
     virtual int fn_8018019C() const;

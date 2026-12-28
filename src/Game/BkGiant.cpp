@@ -271,7 +271,7 @@ bool BkGiant::fn_8019B40C(UnkEnemyDispEvent_8019B40C *event) {
     return true;
 }
 
-float BkGiant::fn_8019B4E8() const {
+float BkGiant::GetMaxHp() const {
     return GetWeaponType() >= WEAPON_DARK_HAMMER ? 32.0f : 24.0f;
 }
 

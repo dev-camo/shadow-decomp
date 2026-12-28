@@ -235,11 +235,11 @@ bool GunBigfoot::WasInAir() {
     return EnemyStatusCommon::WasInAir();
 }
 
-float GunBigfoot::fn_8019B4E0() const {
+float GunBigfoot::GetGravity() const {
     if (m_hovering) {
         return 0.0f;
     }
-    return EnemyParamCommon::fn_8019B4E0();
+    return EnemyParamCommon::GetGravity();
 }
 
 void GunBigfoot::fn_8019B360(SetAdapter *owner) {
@@ -405,7 +405,7 @@ bool GunBigfoot::fn_8019B40C(UnkEnemyDispEvent_8019B40C *event) {
     return false;
 }
 
-float GunBigfoot::fn_8019B4E8() const {
+float GunBigfoot::GetMaxHp() const {
     return m_setData.weaponType <= WEAPON_VULCAN ? 18.0f : 30.0f;
 }
 

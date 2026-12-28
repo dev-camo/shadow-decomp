@@ -345,7 +345,7 @@ GadgetTypeInfo lbl_805326C0 = {
 
 const char *BkWingLarge::s_name = "BkWingLarge";
 
-float BkWingLargeBase::fn_8019B4E0() const {
+float BkWingLargeBase::GetGravity() const {
     if (m_enemy->m_status->IsDead() && (m_setData.type & 0xF)) {
         return 10.0f;
     }

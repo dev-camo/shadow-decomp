@@ -26,7 +26,7 @@ const EnemyDimensions s_enemyDimensions[15] = {
     {7.0f, 20.0f, 0.0f, 5.0f, 3.0f, 3.0f},
 };
 
-const float lbl_804CC424[15][7] = {
+const EnemyMoveParams g_enemyMoveParams[15] = {
     {10.0f, 10.0f, 10.0f, 0.0f, 0.0f, 6.0f, 120.0f},
     {50.0f, 50.0f, 50.0f, 50.0f, 50.0f, 3.0f, 0.0f},
     {10.0f, 10.0f, 10.0f, 0.0f, 0.0f, 1.0f, 120.0f},
@@ -44,11 +44,11 @@ const float lbl_804CC424[15][7] = {
     {50.0f, 50.0f, 50.0f, 0.0f, 0.0f, 3.0f, 120.0f},
 };
 
-const float lbl_804CC5C8[15] = {
+const float s_enemyMaxHp[15] = {
     2.0f, 2.0f, 18.0f, 8.0f, 24.0f, 4.0f, 6.0f, 2.0f, 12.0f, 1.0f, 1.0f, 16.0f, 4.0f, 10.0f, 8.0f,
 };
 
-const float lbl_804CC604[15][3] = {
+const EnemyKnockbackParams g_enemyKnockbackParams[15] = {
     {50.0f, 1.3f, 1.0f}, {2.0f, 2.0f, 1.0f},  {0.0f, 0.0f, 0.0f},  {0.0f, 0.0f, 0.0f},
     {0.0f, 0.0f, 0.0f},  {50.0f, 1.3f, 1.0f}, {0.0f, 0.0f, 1.0f},  {0.0f, 0.0f, 1.0f},
     {0.0f, 0.0f, 0.0f},  {50.0f, 1.2f, 1.0f}, {0.0f, 0.0f, 0.0f},  {50.0f, 1.3f, 1.0f},
@@ -186,39 +186,40 @@ const EnemyDimensions *EnemyParamCommon::GetDimensions() const {
 }
 
 float EnemyParamCommon::GetMoveSpeed() const {
-    return lbl_804CC424[m_enemy->GetKind()][0];
+    return g_enemyMoveParams[m_enemy->GetKind()].moveSpeed;
 }
 
 float EnemyParamCommon::fn_8019B494() const {
-    return lbl_804CC424[m_enemy->GetKind()][1];
+    return g_enemyMoveParams[m_enemy->GetKind()].field_0x04;
 }
 
 float EnemyParamCommon::fn_8019B49C() const {
-    return lbl_804CC424[m_enemy->GetKind()][2];
+    return g_enemyMoveParams[m_enemy->GetKind()].field_0x08;
 }
 
 float EnemyParamCommon::fn_8019B4A4() const {
-    return lbl_804CC424[m_enemy->GetKind()][3];
+    return g_enemyMoveParams[m_enemy->GetKind()].field_0x0C;
 }
 
 float EnemyParamCommon::fn_8019B4AC() const {
-    return lbl_804CC424[m_enemy->GetKind()][0];
+    // Slot 0x30 reads the first float again, as GetMoveSpeed does.
+    return g_enemyMoveParams[m_enemy->GetKind()].moveSpeed;
 }
 
 float EnemyParamCommon::GetTurnSpeed() const {
-    return lbl_804CC424[m_enemy->GetKind()][5];
+    return g_enemyMoveParams[m_enemy->GetKind()].turnSpeed;
 }
 
-float EnemyParamCommon::fn_8019B4E0() const {
-    return lbl_804CC424[m_enemy->GetKind()][6];
+float EnemyParamCommon::GetGravity() const {
+    return g_enemyMoveParams[m_enemy->GetKind()].gravity;
 }
 
-float EnemyParamCommon::fn_8019B4E8() const {
-    return lbl_804CC5C8[m_enemy->GetKind()];
+float EnemyParamCommon::GetMaxHp() const {
+    return s_enemyMaxHp[m_enemy->GetKind()];
 }
 
-const float *EnemyParamCommon::fn_8019B4F0() const {
-    return lbl_804CC604[m_enemy->GetKind()];
+const EnemyKnockbackParams *EnemyParamCommon::GetKnockbackParams() const {
+    return &g_enemyKnockbackParams[m_enemy->GetKind()];
 }
 
 const UnkEnemyParaEntry_801A6230 *EnemyParamCommon::fn_8019B4F8() const {

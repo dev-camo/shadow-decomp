@@ -60,18 +60,30 @@ class EnemyParamCommon : public virtual EnemyReferer, public EnemyParaFunc {
     virtual int fn_8019B4D8() {
         return 0;
     }
-    virtual float fn_8019B4E0() const;
-    virtual float fn_8019B4E8() const;
-    virtual const float *fn_8019B4F0() const;
+    virtual float GetGravity() const;
+    virtual float GetMaxHp() const;
+    virtual const EnemyKnockbackParams *GetKnockbackParams() const;
     virtual const UnkEnemyParaEntry_801A6230 *fn_8019B4F8() const;
 
     /* 0x08 */ const UnkEnemyParaData_8017B8E4 *field_0x8;
 };
 CHECK_SIZEOF(EnemyParamCommon, 0x10);
 
-/* These parameter tables also have original callers outside this unit. */
-extern const float lbl_804CC424[15][7];
-extern const float lbl_804CC604[15][3];
+/* One row per enemy kind. The field names are inferred from the callers. */
+struct EnemyMoveParams {
+    /* 0x00 */ float moveSpeed;
+    /* 0x04 */ float field_0x04;
+    /* 0x08 */ float field_0x08;
+    /* 0x0C */ float field_0x0C;
+    /* 0x10 */ float field_0x10;
+    /* 0x14 */ float turnSpeed;
+    /* 0x18 */ float gravity;
+};
+CHECK_SIZEOF(EnemyMoveParams, 0x1C);
+
+/* BkLarva reads these two tables directly. */
+extern const EnemyMoveParams g_enemyMoveParams[15];
+extern const EnemyKnockbackParams g_enemyKnockbackParams[15];
 
 unsigned short fn_801A61E4(EnemyKind kind);
 

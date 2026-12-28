@@ -253,7 +253,7 @@ void EnemyStatusCommon::fn_801A9138() {
     m_damageDirection = DAMAGE_NONE;
 #endif
     m_motionSequence.fn_801A9214();
-    m_fullHp = m_hp = m_enemy->m_parameter->fn_8019B4E8();
+    m_fullHp = m_hp = m_enemy->m_parameter->GetMaxHp();
     /* USA (GUPE8P) creates the target list here; Japan (GUPJ8P) and PAL (GUPP8P) create it in
      * fn_801A8CE8. */
 #if defined(VERSION_GUPE8P)

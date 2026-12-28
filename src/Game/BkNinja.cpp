@@ -220,11 +220,11 @@ bool BkNinja::IsInAir() {
     return EnemyStatusCommon::IsInAir();
 }
 
-float BkNinja::fn_8019B4E0() const {
+float BkNinja::GetGravity() const {
     if (m_warping) {
         return 0.0f;
     }
-    return EnemyParamCommon::fn_8019B4E0();
+    return EnemyParamCommon::GetGravity();
 }
 
 bool BkNinja::WasInAir() {
@@ -455,7 +455,7 @@ bool BkNinja::fn_8019B40C(UnkEnemyDispEvent_8019B40C *event) {
     return true;
 }
 
-float BkNinja::fn_8019B4E8() const {
+float BkNinja::GetMaxHp() const {
     return 16.0f;
 }
 

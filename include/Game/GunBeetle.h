@@ -99,7 +99,7 @@ class GunBeetleBase : public FlyerCommonBase {
     virtual void fn_801A8020(SonicteamUSA::System::CharaColli::AttackCallbackParam *param);
     virtual ScoreId GetScoreId();
     virtual void fn_801A84DC();
-    virtual float fn_8019B4E8() const;
+    virtual float GetMaxHp() const;
     virtual int fn_8017E14C() const;
     virtual int fn_8017EE98();
     virtual int fn_8019B4C8();

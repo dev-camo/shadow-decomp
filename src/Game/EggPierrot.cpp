@@ -583,7 +583,7 @@ bool EggPierrot::fn_8019B40C(UnkEnemyDispEvent_8019B40C *event) {
     return true;
 }
 
-float EggPierrot::fn_8019B4E8() const {
+float EggPierrot::GetMaxHp() const {
     return 4.0f;
 }
 
