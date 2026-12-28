@@ -10,8 +10,9 @@ namespace SonicteamUSA {
 namespace System {
 namespace Effect {
 
-/* Class and base names are recorded in RTTI; member names are inferred. Handles parameter
- * records of type 4 through EffectManagerUSA, as EffectGlobalParamRW3 does for types 0 to 3. */
+/* Class and base names are recorded in RTTI; member names are inferred. Handles
+ * EFFECT_GLOBAL_PARAM_VOLUME_SHADOW records through EffectManagerUSA, as EffectGlobalParamRW3
+ * does for EFFECT_GLOBAL_PARAM_GLARE through EFFECT_GLOBAL_PARAM_FULL_SCREEN_SHIMMER. */
 class EffectGlobalParamUSA : public ::Effect::RW3::EffectGlobalParamRW3 {
   public:
     EffectGlobalParamUSA(::Effect::System::UnkEffectElementData8 *definition,

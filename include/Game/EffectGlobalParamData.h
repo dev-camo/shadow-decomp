@@ -27,6 +27,15 @@ CHECK_SIZEOF(EffectGlobalParamData, 0x8);
 /* Accessed prefixes only; complete serialized record extents are unknown. Record and named
  * field names are inferred from the EffectGlobalParamRW3 and EffectGlobalParamUSA copies. */
 struct EffectGlareParamData : EffectGlobalParamData {
+    /* Bits of EffectGlobalParamData::flags (names inferred from EffectGlobalParamRW3 and the
+     * corresponding GlareParam fields). */
+    enum Flag {
+        FLAG_ENABLE_2 = 1 << 0,
+        FLAG_ENABLE_4 = 1 << 1,
+        FLAG_WRITE_BACK_TO_BASE = 1 << 2,
+        FLAG_GET_RASTER_FROM_BASE = 1 << 3
+    };
+
     /* 0x08 */ unsigned char alpha2;
     /* 0x09 */ unsigned char alpha4;
     /* 0x0C */ float shift2;
@@ -47,6 +56,11 @@ struct EffectBlurParamData : EffectGlobalParamData {
 CHECK_SIZEOF(EffectBlurParamData, 0x18);
 
 struct EffectScreenColorParamData : EffectGlobalParamData {
+    /* Bit of EffectGlobalParamData::flags copied to ScreenColorParam::m_inverse (name inferred
+     * from EffectGlobalParamRW3). Bit 0x20 is copied to ScreenColorParam::field_0x2, which has no
+     * reader in retail code. */
+    enum Flag { FLAG_INVERSE = 1 << 4 };
+
     /* 0x08 */ RwRGBA vertexColor;
     /* 0x0C */ RwRGBA bgColor;
 };
