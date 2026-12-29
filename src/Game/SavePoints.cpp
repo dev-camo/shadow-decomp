@@ -11,8 +11,8 @@ void SavePoints::Reset() {
     m_savedFrame = 0;
     m_savedTime = 0.0f;
 
-    const UnkRecord_801E1A24 &record =
-        TGameDefaultParam::Instance()->field_0x10[StageInfoTable::Instance()->FindStage(
+    const StageParam &record =
+        TGameDefaultParam::Instance()->m_stages[StageInfoTable::Instance()->FindStage(
             g_gameState.currentStage.GetStageNumber())];
 
     for (int player = 0; player < 2; player++) {

@@ -1,11 +1,11 @@
 /* TGameDefaultParam (class name from the boost::bind type name that its constructor records): the
- * reader of a parameter file (behaviour in the header; its caller reads two in turn). No string
- * in this unit names its source file, so it keeps a placeholder name. Definitions are in reverse
- * address order (deferred inlining emits functions last-defined first).
+ * reader of the parameter files (behaviour in the header). The file name is inferred from the
+ * class. Definitions are in reverse address order (deferred inlining emits functions last-defined
+ * first).
  *
- * The handlers that read a word from the line copy the text after the colon into a 0x20-byte
- * buffer with strncpy and then search it with strstr: a value of 0x20 characters or more leaves
- * the buffer without a terminator, so the file's values must be shorter. */
+ * The handlers that read a word from the line copy the text after the colon into a 0x20-byte buffer
+ * with strncpy and then search it with strstr: a value of 0x20 characters or more leaves the buffer
+ * without a terminator, so the file's values must be shorter. */
 #include "Game/TGameDefaultParam.h"
 #include <cstring>
 #include "Game/AllocateMemory.h"
@@ -50,60 +50,71 @@ inline bool ReadValue(const char *text, char *buffer) {
 }
 
 TGameDefaultParam::TGameDefaultParam() {
-    RegisterHandler(0, "ROM ", boost::bind(&TGameDefaultParam::HandleRom, this, _1));
-    RegisterHandler(1, "DEBUGWHO ", boost::bind(&TGameDefaultParam::HandleDebugWho, this, _1));
-    RegisterHandler(2, "PLAYER ", boost::bind(&TGameDefaultParam::HandlePlayer, this, _1));
-    RegisterHandler(3, "PREDVDLIST ", boost::bind(&TGameDefaultParam::HandlePreDvdList, this, _1));
-    RegisterHandler(4, "HEAPINFO ", boost::bind(&TGameDefaultParam::HandleHeapInfo, this, _1));
-    RegisterHandler(5, "LOGFILE ", boost::bind(&TGameDefaultParam::HandleLogFile, this, _1));
-    RegisterHandler(6, "LOGREPORT ", boost::bind(&TGameDefaultParam::HandleLogReport, this, _1));
-    RegisterHandler(7, "STARTSPD ", boost::bind(&TGameDefaultParam::HandleStartSpd, this, _1));
-    RegisterHandler(8, "STARTDEMO ", boost::bind(&TGameDefaultParam::HandleStartDemo, this, _1));
-    RegisterHandler(9, "LANGUAGE ", boost::bind(&TGameDefaultParam::HandleLanguage, this, _1));
-    RegisterHandler(10, "SPEECH ", boost::bind(&TGameDefaultParam::HandleSpeech, this, _1));
-    RegisterHandler(11, "RANK_H ", boost::bind(&TGameDefaultParam::HandleRankH, this, _1));
-    RegisterHandler(12, "RANK_N ", boost::bind(&TGameDefaultParam::HandleRankN, this, _1));
-    RegisterHandler(13, "RANK_D ", boost::bind(&TGameDefaultParam::HandleRankD, this, _1));
-    RegisterHandler(14, "GOALEVENTPOS_H ",
+    RegisterHandler(KEY_ROM, "ROM ", boost::bind(&TGameDefaultParam::HandleRom, this, _1));
+    RegisterHandler(KEY_DEBUGWHO, "DEBUGWHO ",
+                    boost::bind(&TGameDefaultParam::HandleDebugWho, this, _1));
+    RegisterHandler(KEY_PLAYER, "PLAYER ", boost::bind(&TGameDefaultParam::HandlePlayer, this, _1));
+    RegisterHandler(KEY_PREDVDLIST, "PREDVDLIST ",
+                    boost::bind(&TGameDefaultParam::HandlePreDvdList, this, _1));
+    RegisterHandler(KEY_HEAPINFO, "HEAPINFO ",
+                    boost::bind(&TGameDefaultParam::HandleHeapInfo, this, _1));
+    RegisterHandler(KEY_LOGFILE, "LOGFILE ",
+                    boost::bind(&TGameDefaultParam::HandleLogFile, this, _1));
+    RegisterHandler(KEY_LOGREPORT, "LOGREPORT ",
+                    boost::bind(&TGameDefaultParam::HandleLogReport, this, _1));
+    RegisterHandler(KEY_STARTSPD, "STARTSPD ",
+                    boost::bind(&TGameDefaultParam::HandleStartSpd, this, _1));
+    RegisterHandler(KEY_STARTDEMO, "STARTDEMO ",
+                    boost::bind(&TGameDefaultParam::HandleStartDemo, this, _1));
+    RegisterHandler(KEY_LANGUAGE, "LANGUAGE ",
+                    boost::bind(&TGameDefaultParam::HandleLanguage, this, _1));
+    RegisterHandler(KEY_SPEECH, "SPEECH ", boost::bind(&TGameDefaultParam::HandleSpeech, this, _1));
+    RegisterHandler(KEY_RANK_H, "RANK_H ", boost::bind(&TGameDefaultParam::HandleRankH, this, _1));
+    RegisterHandler(KEY_RANK_N, "RANK_N ", boost::bind(&TGameDefaultParam::HandleRankN, this, _1));
+    RegisterHandler(KEY_RANK_D, "RANK_D ", boost::bind(&TGameDefaultParam::HandleRankD, this, _1));
+    RegisterHandler(KEY_GOALEVENTPOS_H, "GOALEVENTPOS_H ",
                     boost::bind(&TGameDefaultParam::HandleGoalEventPosH, this, _1));
-    RegisterHandler(15, "GOALEVENTPOS_N ",
+    RegisterHandler(KEY_GOALEVENTPOS_N, "GOALEVENTPOS_N ",
                     boost::bind(&TGameDefaultParam::HandleGoalEventPosN, this, _1));
-    RegisterHandler(16, "GOALEVENTPOS_D ",
+    RegisterHandler(KEY_GOALEVENTPOS_D, "GOALEVENTPOS_D ",
                     boost::bind(&TGameDefaultParam::HandleGoalEventPosD, this, _1));
-    RegisterHandler(17, "GOALEVENTPOS_X ",
+    RegisterHandler(KEY_GOALEVENTPOS_X, "GOALEVENTPOS_X ",
                     boost::bind(&TGameDefaultParam::HandleGoalEventPosX, this, _1));
-    RegisterHandler(18, "START2P ", boost::bind(&TGameDefaultParam::HandleStart2P, this, _1));
-    RegisterHandler(19, "MISSIONCOUNT_H ",
+    RegisterHandler(KEY_START2P, "START2P ",
+                    boost::bind(&TGameDefaultParam::HandleStart2P, this, _1));
+    RegisterHandler(KEY_MISSIONCOUNT_H, "MISSIONCOUNT_H ",
                     boost::bind(&TGameDefaultParam::HandleMissionCountH, this, _1));
-    RegisterHandler(20, "MISSIONCOUNT_N ",
+    RegisterHandler(KEY_MISSIONCOUNT_N, "MISSIONCOUNT_N ",
                     boost::bind(&TGameDefaultParam::HandleMissionCountN, this, _1));
-    RegisterHandler(21, "MISSIONCOUNT_D ",
+    RegisterHandler(KEY_MISSIONCOUNT_D, "MISSIONCOUNT_D ",
                     boost::bind(&TGameDefaultParam::HandleMissionCountD, this, _1));
-    RegisterHandler(22, "CHECKSIZE ", boost::bind(&TGameDefaultParam::HandleCheckSize, this, _1));
-    RegisterHandler(23, "MIPMAPK ", boost::bind(&TGameDefaultParam::HandleMipmapK, this, _1));
-    RegisterHandler(24, "REGION ", boost::bind(&TGameDefaultParam::HandleRegion, this, _1));
-    RegisterHandler(25, "AREA ", boost::bind(&TGameDefaultParam::HandleArea, this, _1));
-    RegisterHandler(26, "MISSIONCOUNT_HARD ",
+    RegisterHandler(KEY_CHECKSIZE, "CHECKSIZE ",
+                    boost::bind(&TGameDefaultParam::HandleCheckSize, this, _1));
+    RegisterHandler(KEY_MIPMAPK, "MIPMAPK ",
+                    boost::bind(&TGameDefaultParam::HandleMipmapK, this, _1));
+    RegisterHandler(KEY_REGION, "REGION ", boost::bind(&TGameDefaultParam::HandleRegion, this, _1));
+    RegisterHandler(KEY_AREA, "AREA ", boost::bind(&TGameDefaultParam::HandleArea, this, _1));
+    RegisterHandler(KEY_MISSIONCOUNT_HARD, "MISSIONCOUNT_HARD ",
                     boost::bind(&TGameDefaultParam::HandleMissionCountHard, this, _1));
 }
 
 TGameDefaultParam::~TGameDefaultParam() {}
 
-/* Gives key index the name and the handler (index is not checked: 0 to 26). */
+/* Gives key index, one of Key, the name and the handler (index is not checked). */
 void TGameDefaultParam::RegisterHandler(int index, const char *name,
                                         const GameParamHandler &function) {
-    field_0x2C54[index].m_name = name;
-    field_0x2C54[index].m_handler = function;
+    m_keys[index].m_name = name;
+    m_keys[index].m_handler = function;
 }
 
-/* Clears the first 0x10 bytes and the records, then sets every record's field_0xA4 to
+/* Clears the first 0x10 bytes and the records of the stages, then sets every record's mipmapK to
  * g_defaultMipmapK. */
 void TGameDefaultParam::Reset() {
     memset(&m_rom, 0, 0x10);
-    memset(field_0x10, 0, sizeof(field_0x10));
+    memset(m_stages, 0, sizeof(m_stages));
 
-    for (int i = 0; i < 59; i++) {
-        field_0x10[i].field_0xA4 = g_defaultMipmapK;
+    for (int i = 0; i < Stage::Count; i++) {
+        m_stages[i].mipmapK = g_defaultMipmapK;
     }
 }
 
@@ -122,12 +133,12 @@ bool TGameDefaultParam::LoadFile(const char *path) {
         return false;
     }
 
-    field_0x2E04 = data;
+    m_line = data;
 
-    while (field_0x2E04 != 0) {
-        field_0x2E04 = ParseLine();
+    while (m_line != 0) {
+        m_line = ParseLine();
 
-        if (field_0x2E04 >= data + size) {
+        if (m_line >= data + size) {
             break;
         }
     }
@@ -164,7 +175,7 @@ bool TGameDefaultParam::LoadFile(const char *path) {
 char *TGameDefaultParam::ParseLine() {
     char *p;
     int length = 0;
-    char *line = field_0x2E04;
+    char *line = m_line;
     char c;
 
     /* Each character is stored back in place (the original's stb at USA (GUPE8P) 0x801DFFD8). */
@@ -176,11 +187,11 @@ char *TGameDefaultParam::ParseLine() {
     line[length] = '\0';
     char *next = &line[length + 1];
 
-    if (field_0x2E04[0] == '[') {
-        field_0x2C50 = -1;
+    if (m_line[0] == '[') {
+        m_stage = -1;
 
-        if (strcmp(field_0x2E04, "[ALL]") != 0) {
-            for (p = field_0x2E04; (c = *p) != '\0'; p++) {
+        if (strcmp(m_line, "[ALL]") != 0) {
+            for (p = m_line; (c = *p) != '\0'; p++) {
                 if (c == ']') {
                     *p = '\0';
                     break;
@@ -191,22 +202,22 @@ char *TGameDefaultParam::ParseLine() {
                 const StageInfo *record =
                     StageInfoTable::Instance()->GetRecord(static_cast<Stage::Id>(i));
 
-                if (record != 0 && strcmp(field_0x2E04 + 1, record->name) == 0) {
-                    field_0x2C50 = i;
+                if (record != 0 && strcmp(m_line + 1, record->name) == 0) {
+                    m_stage = i;
                     return next;
                 }
             }
         }
     } else {
-        for (int i = 0; i < 27; i++) {
-            if (field_0x2E04[0] != '#' && strstr(field_0x2E04, field_0x2C54[i].m_name) != 0) {
-                field_0x2C54[i].m_handler(this);
+        for (int i = 0; i < KEY_COUNT; i++) {
+            if (m_line[0] != '#' && strstr(m_line, m_keys[i].m_name) != 0) {
+                m_keys[i].m_handler(this);
                 return next;
             }
         }
 
         /* The result is not used. */
-        if (field_0x2E04[0] != '#') {
+        if (m_line[0] != '#') {
             FindColon();
         }
     }
@@ -293,7 +304,7 @@ bool TGameDefaultParam::ReadInts(int *values, int count) {
 void TGameDefaultParam::HandleRom(TGameDefaultParam *param) {
     char text[0x20];
 
-    if (ReadValue(field_0x2E04, text)) {
+    if (ReadValue(m_line, text)) {
         if (strstr(text, "DEVELOP") != 0) {
             m_rom = ROM_DEVELOP;
         } else if (strstr(text, "TEST") != 0) {
@@ -321,7 +332,7 @@ void TGameDefaultParam::HandleDebugWho(TGameDefaultParam *param) {}
 
 /* PLAYER gives the player index, position and rotation. The index must be 0 or 1. */
 void TGameDefaultParam::HandlePlayer(TGameDefaultParam *param) {
-    UnkRecord_801E1A24 *record = field_0x2C50 == -1 ? 0 : &field_0x10[field_0x2C50];
+    StageParam *record = m_stage == -1 ? 0 : &m_stages[m_stage];
     int values[7];
 
     if (record != 0 && ReadInts(values, 7)) {
@@ -342,9 +353,9 @@ void TGameDefaultParam::HandlePreDvdList(TGameDefaultParam *param) {
 
     if (ReadInts(&value, 1)) {
         if (value == 0) {
-            field_0xC = false;
+            m_usePreDvdList = false;
         } else if (value == 1) {
-            field_0xC = true;
+            m_usePreDvdList = true;
         }
     }
 }
@@ -355,9 +366,9 @@ void TGameDefaultParam::HandleHeapInfo(TGameDefaultParam *param) {
 
     if (ReadInts(&value, 1)) {
         if (value == 0) {
-            field_0xD = false;
+            m_showHeapInfo = false;
         } else if (value == 1) {
-            field_0xD = true;
+            m_showHeapInfo = true;
         }
     }
 }
@@ -368,9 +379,9 @@ void TGameDefaultParam::HandleLogFile(TGameDefaultParam *param) {
 
     if (ReadInts(&value, 1)) {
         if (value == 0) {
-            field_0xE = false;
+            m_writeLogFile = false;
         } else if (value == 1) {
-            field_0xE = true;
+            m_writeLogFile = true;
         }
     }
 }
@@ -380,7 +391,7 @@ void TGameDefaultParam::HandleLogReport(TGameDefaultParam *param) {}
 
 /* STARTSPD gives the player index and three speed components. */
 void TGameDefaultParam::HandleStartSpd(TGameDefaultParam *param) {
-    UnkRecord_801E1A24 *record = field_0x2C50 == -1 ? 0 : &field_0x10[field_0x2C50];
+    StageParam *record = m_stage == -1 ? 0 : &m_stages[m_stage];
     int values[4];
 
     if (record != 0 && ReadInts(values, 4)) {
@@ -394,7 +405,7 @@ void TGameDefaultParam::HandleStartSpd(TGameDefaultParam *param) {
 
 /* STARTDEMO gives the player index and a flag. Any nonzero value sets the flag. */
 void TGameDefaultParam::HandleStartDemo(TGameDefaultParam *param) {
-    UnkRecord_801E1A24 *record = field_0x2C50 == -1 ? 0 : &field_0x10[field_0x2C50];
+    StageParam *record = m_stage == -1 ? 0 : &m_stages[m_stage];
     int values[2];
 
     if (record != 0 && ReadInts(values, 2)) {
@@ -410,7 +421,7 @@ void TGameDefaultParam::HandleStartDemo(TGameDefaultParam *param) {
 void TGameDefaultParam::HandleLanguage(TGameDefaultParam *param) {
     char text[0x20];
 
-    if (ReadValue(field_0x2E04, text)) {
+    if (ReadValue(m_line, text)) {
 #if defined(VERSION_GUPP8P)
         /* OSGetLanguage's numbers: 0 English, 1 German, 2 French, 3 Spanish, 4 Italian. */
         switch (OSGetLanguage()) {
@@ -478,7 +489,7 @@ void LanguageSettings::SetVoiceLanguage(Language voice, bool noReload) {
 void TGameDefaultParam::HandleSpeech(TGameDefaultParam *param) {
     char text[0x20];
 
-    if (ReadValue(field_0x2E04, text)) {
+    if (ReadValue(m_line, text)) {
         if (strstr(text, "JAPANESE") != 0) {
             g_gameState.languageSettings.SetVoiceLanguage(LANGUAGE_JAPANESE, true);
         } else if (strstr(text, "ENGLISH") != 0) {
@@ -487,15 +498,15 @@ void TGameDefaultParam::HandleSpeech(TGameDefaultParam *param) {
     }
 }
 
-/* Reads four numbers into field_0x0 of the element for missionType in the selected record's
- * field_0x50 (the second parameter is not read). */
+/* Reads the four scores for the ranks A to D of missionType into the selected record (the second
+ * parameter is not read). */
 void TGameDefaultParam::ReadRankScores(Mission::Type::Id missionType, int unused) {
-    UnkRecord_801E1A24 *record = field_0x2C50 == -1 ? 0 : &field_0x10[field_0x2C50];
+    StageParam *record = m_stage == -1 ? 0 : &m_stages[m_stage];
     int values[4];
 
     if (record != 0 && ReadInts(values, 4)) {
         for (int i = 0; i < 4; i++) {
-            record->field_0x50[missionType].field_0x0[i] = values[i];
+            record->missions[missionType].rankScores[i] = values[i];
         }
     }
 }
@@ -515,16 +526,16 @@ void TGameDefaultParam::HandleRankD(TGameDefaultParam *param) {
     ReadRankScores(Mission::Type::Dark, 0x10);
 }
 
-/* Reads three numbers into the position of the element for missionType in the selected record's
- * field_0x50 (the second parameter is not read). */
+/* Reads the place of the event at the goal for missionType into the selected record (the second
+ * parameter is not read). */
 void TGameDefaultParam::ReadGoalEventPos(Mission::Type::Id missionType, int unused) {
-    UnkRecord_801E1A24 *record = field_0x2C50 == -1 ? 0 : &field_0x10[field_0x2C50];
+    StageParam *record = m_stage == -1 ? 0 : &m_stages[m_stage];
     int values[3];
 
     if (record != 0 && ReadInts(values, 3)) {
-        record->field_0x50[missionType].position.x = values[0];
-        record->field_0x50[missionType].position.y = values[1];
-        record->field_0x50[missionType].position.z = values[2];
+        record->missions[missionType].goalEventPosition.x = values[0];
+        record->missions[missionType].goalEventPosition.y = values[1];
+        record->missions[missionType].goalEventPosition.z = values[2];
     }
 }
 
@@ -545,46 +556,46 @@ void TGameDefaultParam::HandleGoalEventPosD(TGameDefaultParam *param) {
 
 /* GOALEVENTPOS_X */
 void TGameDefaultParam::HandleGoalEventPosX(TGameDefaultParam *param) {
-    UnkRecord_801E1A24 *record = field_0x2C50 == -1 ? 0 : &field_0x10[field_0x2C50];
+    StageParam *record = m_stage == -1 ? 0 : &m_stages[m_stage];
     int values[3];
 
     if (record != 0 && ReadInts(values, 3)) {
-        record->field_0xA8.x = values[0];
-        record->field_0xA8.y = values[1];
-        record->field_0xA8.z = values[2];
+        record->hardGoalEventPosition.x = values[0];
+        record->hardGoalEventPosition.y = values[1];
+        record->hardGoalEventPosition.z = values[2];
     }
 }
 
 /* START2P */
 void TGameDefaultParam::HandleStart2P(TGameDefaultParam *param) {
-    UnkRecord_801E1A24 *record = field_0x2C50 == -1 ? 0 : &field_0x10[field_0x2C50];
+    StageParam *record = m_stage == -1 ? 0 : &m_stages[m_stage];
     int values[3];
 
     if (record != 0 && ReadInts(values, 3)) {
-        record->field_0xB4.x = values[0];
-        record->field_0xB4.y = values[1];
-        record->field_0xB4.z = values[2];
+        record->start2PPosition.x = values[0];
+        record->start2PPosition.y = values[1];
+        record->start2PPosition.z = values[2];
     }
 }
 
 /* Reads the two numbers of a MISSIONCOUNT key into maxCount and failureCount of the MissionInfo
  * that MissionFactory has for one of the selected stage's missions, if it has one. missionType
- * picks the mission from the stage's record, except for the key 26 (MISSIONCOUNT_HARD), which means
- * the record's hardMissionId. */
+ * picks the mission from the stage's record, except for KEY_MISSIONCOUNT_HARD, which means the
+ * record's hardMissionId. */
 void TGameDefaultParam::ReadMissionCount(Mission::Type::Id missionType, int key) {
     int values[2];
 
-    if ((field_0x2C50 == -1 ? 0 : &field_0x10[field_0x2C50]) != 0 && ReadInts(values, 2)) {
+    if ((m_stage == -1 ? 0 : &m_stages[m_stage]) != 0 && ReadInts(values, 2)) {
         int mission;
         const MissionInfo *info;
 
-        if (key != 26) {
-            mission = StageInfoTable::Instance()->GetMissionId(static_cast<Stage::Id>(field_0x2C50),
+        if (key != KEY_MISSIONCOUNT_HARD) {
+            mission = StageInfoTable::Instance()->GetMissionId(static_cast<Stage::Id>(m_stage),
                                                                missionType);
             info = MissionManager::Instance()->m_factory.GetInfo(mission);
         } else {
             mission = StageInfoTable::Instance()
-                          ->GetRecord(static_cast<Stage::Id>(field_0x2C50))
+                          ->GetRecord(static_cast<Stage::Id>(m_stage))
                           ->hardMissionId;
             info = MissionManager::Instance()->m_factory.GetInfo(mission);
         }
@@ -601,44 +612,44 @@ void TGameDefaultParam::ReadMissionCount(Mission::Type::Id missionType, int key)
 
 /* MISSIONCOUNT_H */
 void TGameDefaultParam::HandleMissionCountH(TGameDefaultParam *param) {
-    ReadMissionCount(Mission::Type::Hero, 19);
+    ReadMissionCount(Mission::Type::Hero, KEY_MISSIONCOUNT_H);
 }
 
 /* MISSIONCOUNT_N */
 void TGameDefaultParam::HandleMissionCountN(TGameDefaultParam *param) {
-    ReadMissionCount(Mission::Type::Normal, 20);
+    ReadMissionCount(Mission::Type::Normal, KEY_MISSIONCOUNT_N);
 }
 
 /* MISSIONCOUNT_D */
 void TGameDefaultParam::HandleMissionCountD(TGameDefaultParam *param) {
-    ReadMissionCount(Mission::Type::Dark, 21);
+    ReadMissionCount(Mission::Type::Dark, KEY_MISSIONCOUNT_D);
 }
 
 /* MISSIONCOUNT_HARD */
 void TGameDefaultParam::HandleMissionCountHard(TGameDefaultParam *param) {
-    ReadMissionCount(Mission::Type::Normal, 26);
+    ReadMissionCount(Mission::Type::Normal, KEY_MISSIONCOUNT_HARD);
 }
 
 /* CHECKSIZE: only when no record is selected. */
 void TGameDefaultParam::HandleCheckSize(TGameDefaultParam *param) {
     int value;
 
-    if (field_0x2C50 == -1 && ReadInts(&value, 1)) {
+    if (m_stage == -1 && ReadInts(&value, 1)) {
         if (value == 0) {
-            field_0xF = false;
+            m_checkSize = false;
         } else if (value == 1) {
-            field_0xF = true;
+            m_checkSize = true;
         }
     }
 }
 
 /* MIPMAPK */
 void TGameDefaultParam::HandleMipmapK(TGameDefaultParam *param) {
-    UnkRecord_801E1A24 *record = field_0x2C50 == -1 ? 0 : &field_0x10[field_0x2C50];
+    StageParam *record = m_stage == -1 ? 0 : &m_stages[m_stage];
     int value;
 
     if (record != 0 && ReadInts(&value, 1)) {
-        record->field_0xA4 = 0.1f * value;
+        record->mipmapK = 0.1f * value;
     }
 }
 
@@ -646,7 +657,7 @@ void TGameDefaultParam::HandleMipmapK(TGameDefaultParam *param) {
 void TGameDefaultParam::HandleRegion(TGameDefaultParam *param) {
     char text[0x20];
 
-    if (ReadValue(field_0x2E04, text)) {
+    if (ReadValue(m_line, text)) {
         if (strstr(text, "NTSC") != 0) {
             m_region = REGION_NTSC;
         } else if (strstr(text, "PAL60") != 0) {
@@ -661,7 +672,7 @@ void TGameDefaultParam::HandleRegion(TGameDefaultParam *param) {
 void TGameDefaultParam::HandleArea(TGameDefaultParam *param) {
     char text[0x20];
 
-    if (ReadValue(field_0x2E04, text)) {
+    if (ReadValue(m_line, text)) {
         if (strstr(text, "JP") != 0) {
             m_area = AREA_JP;
         } else if (strstr(text, "US") != 0) {
