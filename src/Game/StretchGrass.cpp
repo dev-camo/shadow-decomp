@@ -38,6 +38,7 @@
 #include "Game/ResourceRequest.h"
 #include "Game/Geometry.h"
 #include "Game/TaskManager.h"
+#include "Game/SoundId.h"
 #include "rw/rpdmorph.h"
 #include "rw/rpworld.h"
 #include "boost/bind.hpp"
@@ -231,7 +232,7 @@ void SetStretchGrass::UpdateBody(float dt) {
             m_state.m_mode = StretchGrassState::MODE_HOLDING;
             m_state.m_timer = m_params.charge;
         } else {
-            AudioManager::Instance()->Play(0x7531, 0, this, SE_OPTION_RENEW, 0, 2);
+            AudioManager::Instance()->Play(SE_Z5049_GRASSEXPANSION, 0, this, SE_OPTION_RENEW, 0, 2);
         }
         moved = true;
         break;
@@ -256,10 +257,10 @@ void SetStretchGrass::UpdateBody(float dt) {
         m_state.m_timer -= dt;
         /* The original keeps both arms, each with its own sound call and mode store. */
         if (m_state.field_0x28) {
-            AudioManager::Instance()->Play(0x7532, 0, 0);
+            AudioManager::Instance()->Play(SE_Z5050_GRASSCONTRACTION, 0, 0);
             m_state.m_mode = StretchGrassState::MODE_SPRINGING_BACK;
         } else if (m_state.m_timer <= 0.0f) {
-            AudioManager::Instance()->Play(0x7532, 0, 0);
+            AudioManager::Instance()->Play(SE_Z5050_GRASSCONTRACTION, 0, 0);
             m_state.m_mode = StretchGrassState::MODE_SPRINGING_BACK;
         }
         moved = true;

@@ -52,7 +52,7 @@ class Parachute : public Task {
      * position with the rotation angles; makes the position the anchor and the previous position;
      * loads the model and starts its entries with the id 2; sends the rider, when it still
      * exists, the first TouchHangCommand; places the model; sets FLAG_MOVING and bit 1 of
-     * m_sweepFlags and plays sound 0x100C. */
+     * m_sweepFlags and plays SE_CN12_PARACHUTE. */
     Parachute(Task *parent, const boost::weak_ptr<CharInfo> &rider, const Vector3 *position,
               Angle3 *angles);
     virtual ~Parachute();
@@ -70,8 +70,8 @@ class Parachute : public Task {
      * previous position and zeroes the acceleration. Probes the segment from the position to
      * s_groundDistance below it, ignoring what fn_802937E4 rejects: a hit with a non-null hit
      * record sets FLAG_RELEASED, clears FLAG_MOVING and starts STATE_RELEASE. Then keeps the
-     * position within s_driftRadius of the anchor in the x-z plane and plays sound 0x100D at no
-     * position with this task as the owner key. */
+     * position within s_driftRadius of the anchor in the x-z plane and plays SE_CN13_GOINGDOWN at
+     * no position with this task as the owner key. */
     void UpdateMotion(float dt);
     /* The character info's command handler. A LeaveCommand sets FLAG_RELEASED and starts
      * STATE_RELEASE. An AccelerateInputCommand makes its direction times 80, with y zeroed, the

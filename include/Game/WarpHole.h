@@ -55,7 +55,7 @@ class ManagerTask : public Task {
     virtual ~ManagerTask();
     /* Each update first enables the pause menu when SaveMessageManager::IsHidden is false. Then, by
      * state:
-     * - STATE_START fades out with the logo (FadeManager::FadeOut) and plays sound 0xE014.
+     * - STATE_START fades out with the logo (FadeManager::FadeOut) and plays SE_SY20_WARPIN.
      * - STATE_FADING_OUT, once the screen is covered: if the user still exists, places it at
      *   m_position with its own rotation through WarpCharacter (which has its own conditions) and,
      *   when there is a block manager, stores 2 in its m_waitFrames; then enters STATE_WARPED and
@@ -65,7 +65,7 @@ class ManagerTask : public Task {
      *   enters STATE_LOADING either way.
      * - STATE_LOADING, when there is a block manager and both its m_waitFrames and its m_loading
      *   are 0: sends the user, if it still exists, a Player::EndExternalControlCommand, fades in
-     *   (FadeManager::FadeIn), plays sound 0xE015, enters STATE_ARRIVED and sets FLAG_ARRIVED.
+     *   (FadeManager::FadeIn), plays SE_SY21_WARPOUT, enters STATE_ARRIVED and sets FLAG_ARRIVED.
      *   Otherwise it places the user again through WarpCharacter, if it still exists; without a
      *   block manager the task stays in this state.
      * - STATE_ARRIVED finishes a task without FLAG_HAS_COM_ID.

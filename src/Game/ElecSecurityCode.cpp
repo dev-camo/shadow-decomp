@@ -26,6 +26,7 @@
 #include "Game/fn_8026EE9C.h"
 #include "Game/Geometry.h"
 #include "Game/PlayerManager.h"
+#include "Game/SoundId.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "rw/rpworld.h"
@@ -98,7 +99,8 @@ ElecSecurityCode::ElecSecurityCode(s32 type, const Vector3 &position,
 
     UpdateModelMatrix();
     m_generator = generator;
-    AudioManager::Instance()->Play(0x723A, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+    AudioManager::Instance()->Play(SE_Z2058_SCODE_APPEAR, &m_charInfo->m_position, 0,
+                                   SE_OPTION_POSITION);
 }
 
 ElecSecurityCode::~ElecSecurityCode() {
@@ -151,7 +153,7 @@ bool ElecSecurityCode::Update(float dt) {
 
     case STATE_CHASING:
         Chase(dt);
-        AudioManager::Instance()->Play(0x723B, &m_charInfo->m_position, this,
+        AudioManager::Instance()->Play(SE_Z2059_SCODE_MOVING_LP, &m_charInfo->m_position, this,
                                        SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 5);
         break;
 
@@ -164,7 +166,8 @@ bool ElecSecurityCode::Update(float dt) {
             }
         }
 
-        AudioManager::Instance()->Play(0x7241, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+        AudioManager::Instance()->Play(SE_Z2065_CWALL_BREAK, &m_charInfo->m_position, 0,
+                                       SE_OPTION_POSITION);
 
         if (m_type == 0 || m_type == 1) {
             /* Creates two codes of the next type, 5 units from the code on either side along a

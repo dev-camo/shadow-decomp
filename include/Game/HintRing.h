@@ -93,7 +93,7 @@ class SetHintRing : public Gadget {
      * "Message Id" through MessageManager::EntryMessage with the branch "Brunch", or, when that is
      * negative, with the type of the selected mission as the branch (MissionManager::m_selected,
      * 0-2; for any other value no request is made and the message id stays 0). Then, unless the
-     * message id is -1, it calls AudioManager::Play for sound 0xE01B (which returns 0 and does
+     * message id is -1, it calls AudioManager::Play for SE_SY27_HINTRING (which returns 0 and does
      * nothing more when its lookup returns null), sets FLAG_MESSAGE and enters STATE_MESSAGE; this
      * also happens when no request was made. */
     void OnCollision(ColliDetectArgs &args);

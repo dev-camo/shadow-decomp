@@ -17,6 +17,7 @@
 #include "Game/ResourceRequest.h"
 #include "Game/Geometry.h"
 #include "Game/TaskManager.h"
+#include "Game/SoundId.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "layout_check.h"
@@ -238,7 +239,8 @@ void Catapult::OnCommand(CharCommand &command) {
             m_state = STATE_RIDDEN;
             m_model->RequestMotion(m_modelIndex, 1);
             m_charInfo->SetId(CharInfo::ID_CATAPULT_RIDDEN);
-            AudioManager::Instance()->Play(0x7548, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(SE_Z5072_CATAPULT1, &m_charInfo->m_position, 0,
+                                           SE_OPTION_POSITION);
         }
         break;
 
@@ -259,7 +261,7 @@ void Catapult::OnCommand(CharCommand &command) {
             m_flags.Set(FLAG_LAUNCH);
             m_flags.Reset(FLAG_RIDDEN);
             m_charInfo->SetId(CharInfo::ID_CATAPULT);
-            AudioManager::Instance()->Play(0x7549, 0, 0);
+            AudioManager::Instance()->Play(SE_Z5073_CATAPULT2, 0, 0);
         }
         break;
     }

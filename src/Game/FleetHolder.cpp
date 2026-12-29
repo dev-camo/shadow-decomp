@@ -55,6 +55,7 @@
 #include "Game/Random.h"
 #include "Game/TaskManager.h"
 #include "Game/ScoreData.h"
+#include "Game/SoundId.h"
 #include <cmath>
 
 using Sonicteam::System::Geometry::Line;
@@ -93,9 +94,9 @@ static UnkFleetConfig_80522CC8 s_battleFleetConfig = {
     1,
     5,
     SCORE_CANYON_EGG_BATTLE_FLEET,
-    0x7346,
-    0x7347,
-    0x7348,
+    SE_Z3070_EGSHIPCRUISE,
+    SE_Z3071_EGSHIPFIRE,
+    SE_Z3072_EGSHIPEXPLOSION,
     &s_battleFleetTargetOffset,
     s_battleFleetDistance,
     0,
@@ -109,9 +110,9 @@ static UnkFleetConfig_80522CC8 s_motherShipConfig = {
     0,
     -2,
     SCORE_CANYON_EGG_MOTHER_FLEET,
-    0x7346,
-    0x7347,
-    0x7348,
+    SE_Z3070_EGSHIPCRUISE,
+    SE_Z3071_EGSHIPFIRE,
+    SE_Z3072_EGSHIPEXPLOSION,
     &s_motherShipTargetOffset,
     s_motherShipDistance,
     1,

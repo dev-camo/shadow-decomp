@@ -11,6 +11,7 @@
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/CharaColliManager.h"
 #include "Game/Geometry.h"
+#include "Game/SoundId.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 
@@ -79,7 +80,8 @@ void ContainerBehavior::Update() {
             m_state.m_position.y = m_state.field_0x1C;
             if ((m_flags & 1) == 0) {
                 m_flags |= 1;
-                AudioManager::Instance()->Play(0x1003, &m_state.m_position, 0, SE_OPTION_POSITION);
+                AudioManager::Instance()->Play(SE_CN03_CONTAINER, &m_state.m_position, 0,
+                                               SE_OPTION_POSITION);
             }
         }
     }

@@ -32,6 +32,7 @@
 #include "Game/Geometry.h"
 #include "Game/TaskManager.h"
 #include "Game/ScoreData.h"
+#include "Game/SoundId.h"
 #include "rw/rpworld.h"
 #include "rw/rwcore.h"
 #include "boost/bind.hpp"
@@ -80,8 +81,8 @@ CHECK_SIZEOF(ItemBoxHitContext, 0x14);
  * in with the vacuum (VacuumItemBox::OnArrived). Unless the context's done is set, sends the
  * character a Player::GetItemCommand with the item's s_itemKinds entry and a count (5, 10 or 20 for
  * TYPE_RING5, TYPE_RING10 and TYPE_RING20, 1 for the others), passes the item's s_scoreIds entry to
- * AddScore, starts the effect 0xA9 at the context's position and plays sound 0xE01C. A player that
- * is not on the ground is also sent a Player::HomingJumpCommand with a zero vector. Then sets
+ * AddScore, starts the effect 0xA9 at the context's position and plays SE_SY28_ITEMBOX. A player
+ * that is not on the ground is also sent a Player::HomingJumpCommand with a zero vector. Then sets
  * done. */
 static void GiveItem(boost::shared_ptr<CharInfo> hit, void *context) {
     ItemBoxHitContext *give = static_cast<ItemBoxHitContext *>(context);
@@ -100,7 +101,7 @@ static void GiveItem(boost::shared_ptr<CharInfo> hit, void *context) {
         SendGetItemCommand(hit, s_itemKinds[give->item], count, true);
         AddScore(hit, s_scoreIds[give->item]);
         PlayCommonEffect(&give->position, 0xA9);
-        AudioManager::Instance()->Play(0xE01C, 0, 0);
+        AudioManager::Instance()->Play(SE_SY28_ITEMBOX, 0, 0);
 
         if (hit->IsPlayerCharacter() && !IsPlayerOnGround(hit)) {
             Vector3 zero(0.0f, 0.0f, 0.0f);

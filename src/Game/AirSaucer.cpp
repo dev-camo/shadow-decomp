@@ -30,6 +30,7 @@
 #include "Game/NearZero.h"
 #include "Game/SafeAcos.h"
 #include "Game/ResourceRequest.h"
+#include "Game/SoundId.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
@@ -278,14 +279,14 @@ void AirSaucer::Update(float dt) {
         SplitVector(0, &m_velocity, m_velocity, m_up);
         m_velocity += m_charaColli->m_groundNormal * 100.0f;
         m_charaColli->ClearOnGround();
-        AudioManager::Instance()->Play(0x2044, &m_position, 0, SE_OPTION_POSITION);
+        AudioManager::Instance()->Play(SE_WV68_ASJUMP, &m_position, 0, SE_OPTION_POSITION);
         m_state = STATE_JUMP;
         /* fall through */
     case STATE_JUMP:
         if (m_moveFlags.Test(FLAG_JUMP_REQUEST)) {
             SplitVector(0, &m_velocity, m_velocity, m_up);
             m_velocity += m_up * 100.0f;
-            AudioManager::Instance()->Play(0x2045, &m_position, 0, SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(SE_WV69_ASDBLJUMP, &m_position, 0, SE_OPTION_POSITION);
             m_state = STATE_DOUBLE_JUMP;
         }
         /* fall through */
@@ -378,7 +379,7 @@ void AirSaucer::Update(float dt) {
     fn_803563D0(&m_ground, 6.0f);
 
     if (fn_801B64F8() <= 0.0f) {
-        AudioManager::Instance()->Play(0x2049, &m_position, 0, SE_OPTION_POSITION);
+        AudioManager::Instance()->Play(SE_WV73_ASDAMAGED, &m_position, 0, SE_OPTION_POSITION);
         if (field_0x74 != 0) {
             /* The vehicle's field_0x74 always holds its Vehicle::Effect task (see
              * TVehicleBase). */
@@ -408,7 +409,7 @@ void AirSaucer::Update(float dt) {
 void AirSaucer::fn_801B62C4(const boost::weak_ptr<CharInfo> &character) {
     TVehicleBase::fn_801B62C4(character);
     m_flyingSound.Stop();
-    m_flyingSound = PlayLoopFollowing(0x2043, &m_position, this);
+    m_flyingSound = PlayLoopFollowing(SE_WV67_ASFLYING, &m_position, this);
     CreateMountedProbe();
 }
 
@@ -747,7 +748,7 @@ void AirSaucer::ApplyDamage(float damage, const Vector3 *position, const Vector3
         if (m_damageTimer <= 0.0f) {
             fn_801B6510(-std::floor(damage));
             m_damageTimer = 2.0f;
-            AudioManager::Instance()->Play(0x2048, &m_position, 0, SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(SE_WV72_ASCRASH, &m_position, 0, SE_OPTION_POSITION);
             vibration = 4;
         }
     } else if (damage > 0.3f) {

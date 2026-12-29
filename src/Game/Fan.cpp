@@ -35,6 +35,7 @@
 #include "Game/Geometry.h"
 #include "Game/PlayerManager.h"
 #include "Game/TaskManager.h"
+#include "Game/SoundId.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
@@ -402,9 +403,9 @@ void Fan::UpdateRunning(float dt) {
             }
 
             if (m_flags.Test(FLAG_SOUND_WITHOUT_POSITION)) {
-                AudioManager::Instance()->Play(0x101A, 0, this, SE_OPTION_RENEW, 0, 2);
+                AudioManager::Instance()->Play(SE_CN26_FAN, 0, this, SE_OPTION_RENEW, 0, 2);
             } else {
-                AudioManager::Instance()->Play(0x101A, &m_charInfo->m_position, this,
+                AudioManager::Instance()->Play(SE_CN26_FAN, &m_charInfo->m_position, this,
                                                SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 5);
             }
         }

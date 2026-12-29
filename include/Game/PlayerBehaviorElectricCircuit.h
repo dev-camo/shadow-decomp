@@ -45,8 +45,8 @@ class ElectricCircuit : public Behavior {
     /* DamageCommand: a player that is not invincible loses up to ten rings and becomes invincible
      * for two seconds. If the damage is fatal (IsDamageFatal), requests Dead instead. */
     virtual void OnCommand(CharCommand *command);
-    /* Runs the mode: MODE_START plays the sound 0x722F, MODE_MOVE lasts until the end of the path
-     * and plays the sound 0x7230, and MODE_END requests Jump along the player's velocity and sets
+    /* Runs the mode: MODE_START plays SE_Z2047_DASH, MODE_MOVE lasts until the end of the path and
+     * plays SE_Z2048_LIGHTSPEED_LP, and MODE_END requests Jump along the player's velocity and sets
      * its speed to s_exitSpeed. */
     virtual void Update(float dt);
     virtual void PrintDebug();

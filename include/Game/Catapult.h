@@ -28,7 +28,7 @@ CHECK_SIZEOF(CatapultParams, 0x18);
 
 /* Catapult::Catapult (class name from RTTI; the gadget's descriptor is "CATAPULT"): shows the
  * CATAPULT.BIN model entry that the parameter "model" selects. A RideCommand sets FLAG_RIDDEN and
- * plays sound 0x7548 at the character info; a LeaveCommand then clears that bit and enters
+ * plays SE_Z5072_CATAPULT1 at the character info; a LeaveCommand then clears that bit and enters
  * STATE_RISING for 1.5 seconds (see OnCommand), and a UseCommand, accepted only in STATE_RIDDEN
  * with FLAG_RIDDEN set, records the character that uses the catapult and sets FLAG_LAUNCH; the next
  * update then launches that character, if its weak pointer still locks, along the y axis turned by
@@ -72,11 +72,12 @@ class Catapult : public Gadget {
     void UpdateModelMatrix();
     /* The character info's command handler (name inferred). In STATE_READY or STATE_RISING a
      * RideCommand sets FLAG_RIDDEN, enters STATE_RIDDEN, passes m_modelIndex and 1 to the model's
-     * RequestMotion, sets the character info's id to ID_CATAPULT_RIDDEN and plays sound 0x7548 at
-     * the character info. In STATE_RIDDEN with FLAG_RIDDEN set, a LeaveCommand enters STATE_RISING
-     * for 1.5 seconds, calls the model's EnableCollisionCallbacks and passes m_modelIndex and 2 to
-     * its RequestMotion, and a UseCommand records its user and sets FLAG_LAUNCH; both clear
-     * FLAG_RIDDEN and set the id back to ID_CATAPULT, and the UseCommand plays sound 0x7549. */
+     * RequestMotion, sets the character info's id to ID_CATAPULT_RIDDEN and plays
+     * SE_Z5072_CATAPULT1 at the character info. In STATE_RIDDEN with FLAG_RIDDEN set, a
+     * LeaveCommand enters STATE_RISING for 1.5 seconds, calls the model's EnableCollisionCallbacks
+     * and passes m_modelIndex and 2 to its RequestMotion, and a UseCommand records its user and
+     * sets FLAG_LAUNCH; both clear FLAG_RIDDEN and set the id back to ID_CATAPULT, and the
+     * UseCommand plays SE_Z5073_CATAPULT2. */
     void OnCommand(CharCommand &command);
 
     static const char *s_name;

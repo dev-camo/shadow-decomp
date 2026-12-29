@@ -34,6 +34,7 @@
 #include "Game/ResourceRequest.h"
 #include "Game/Geometry.h"
 #include "Game/TaskManager.h"
+#include "Game/SoundId.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -142,7 +143,7 @@ static void LaunchFromModel1(boost::shared_ptr<CharInfo> hit, void *arg) {
     direction *= speed;
     hit->ReceiveCommand(new SetVelocityCommand(direction, 4));
 
-    AudioManager::Instance()->Play(0xE00F, 0, 0);
+    AudioManager::Instance()->Play(SE_SY15_SPRING, 0, 0);
     hit->ReceiveCommand(
         new Player::LaunchCommand(Player::Behavior::InitializeArgsLaunch::FLAG_ATTACK, 4));
 
@@ -175,7 +176,7 @@ static void LaunchFromModel2(boost::shared_ptr<CharInfo> hit, void *arg) {
         hit->ReceiveCommand(
             new Player::LaunchCommand(Player::Behavior::InitializeArgsLaunch::FLAG_ATTACK, 4));
 
-        AudioManager::Instance()->Play(0x743E, 0, 0);
+        AudioManager::Instance()->Play(SE_Z4062_GONG, 0, 0);
 
         if ((context->m_flags & Gong::Gong::FLAG_RINGS_GIVEN) == 0) {
             SendGetItemCommand(hit, ITEM_RING, 50, false);
@@ -365,8 +366,8 @@ GongCSD::~GongCSD() {
 }
 
 /* Advances the project. When the scene's motion has reached its end the task finishes and plays
- * sound 0x743A; until then, while SOUND_FLAG_REPEAT is set, sound 0xE00B plays every 0.2 seconds
- * (behaviour inferred). */
+ * SE_Z4058_FANFARE3; until then, while SOUND_FLAG_REPEAT is set, SE_SY11_GETRING plays every 0.2
+ * seconds (behaviour inferred). */
 void GongCSD::Update(float dt) {
     if (m_project != 0) {
         m_project->Update(dt);
@@ -375,13 +376,13 @@ void GongCSD::Update(float dt) {
 
         if (scene->GetLastFrame() > scene->GetMotionEnd() - 0.01f) {
             Finish();
-            AudioManager::Instance()->Play(0x743A, 0, 0);
+            AudioManager::Instance()->Play(SE_Z4058_FANFARE3, 0, 0);
         } else if (m_soundFlags.Test(SOUND_FLAG_REPEAT)) {
             m_soundTimer -= dt;
 
             if (m_soundTimer <= 0.0f) {
                 m_soundTimer = 0.2f;
-                AudioManager::Instance()->Play(0xE00B, 0, 0);
+                AudioManager::Instance()->Play(SE_SY11_GETRING, 0, 0);
             }
         }
     }

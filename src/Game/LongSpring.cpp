@@ -18,6 +18,7 @@
 #include "Game/AudioManager.h"
 #include "Game/ResourceRequest.h"
 #include "Game/TaskManager.h"
+#include "Game/SoundId.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -108,7 +109,7 @@ static void LaunchChar(boost::shared_ptr<CharInfo> hit, void *arg) {
 
     fn_80169BB0(boost::weak_ptr<CharInfo>(hit), 5);
 
-    AudioManager::Instance()->Play(0xE00F, 0, 0);
+    AudioManager::Instance()->Play(SE_SY15_SPRING, 0, 0);
     context->m_hit = true;
 }
 

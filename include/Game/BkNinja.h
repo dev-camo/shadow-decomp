@@ -180,7 +180,7 @@ class BkNinja : public EnemyWalkerCommon {
     /* 0x2E0 */ bool m_disappearing;
     /* 0x2E4 */ Matrix34 m_disappearMatrix;
     /* 0x314 */ float m_disappearRatio;
-    /* Countdown to the next voice sound (0x6069), reset to a random 8-12 seconds. */
+    /* Countdown to the next SE_EN105_NJVOICE1, reset to a random 8-12 seconds. */
     /* 0x318 */ float m_voiceTimer;
     /* Turn angles of motion node 21 (the weapon arm, whose hand at node 24 holds m_weapon), eased
      * towards the target (clamped to 30 and 10 degrees) by AimNinjaArm. */

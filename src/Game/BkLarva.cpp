@@ -224,7 +224,7 @@ void BkLarva::fn_8018B12C(float dt) {
  * shown larva falls to the generator's height, then alternates between waiting and moving (towards
  * the player while the player is inside the boundary, otherwise in a random direction), with at
  * most three movement sounds at a time. A hit larva (state 4) spins and, when its timer runs out,
- * ends with sound 0x6009 and effect 0x78. */
+ * ends with SE_EN009_BKEXPLOSION and effect 0x78. */
 void BkLarva::Update(float dt) {
     switch (field_0xCC) {
     case STATE_HIDDEN:

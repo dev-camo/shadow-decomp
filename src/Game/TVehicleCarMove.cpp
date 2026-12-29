@@ -45,6 +45,7 @@
 #include "Game/fn_801BFC28.h"
 #include "Game/MotionControl.h"
 #include "Game/VehicleResource.h"
+#include "Game/SoundId.h"
 #include "rw/rpworld.h"
 #include "boost/bind.hpp"
 #include "boost/shared_ptr.hpp"
@@ -319,7 +320,7 @@ void TVehicleCarMove::fn_801BE8B0(float dt) {
     }
 
     if (m_car->fn_801B64F8() <= 0.0f) {
-        AudioManager::Instance()->Play(0x202E, 0, 0);
+        AudioManager::Instance()->Play(SE_WV46_CARCRASH, 0, 0);
         if (m_car->field_0x74 != 0) {
             Matrix34 matrix = Matrix34::Translation(m_bodies[0].m_position);
             matrix.RotateZ(m_bodies[0].m_rotation.z);
@@ -388,10 +389,13 @@ void TVehicleCarMove::fn_801BDFA8() {
         m_car->fn_801B8AFC(m_bodies[1].field_0x38);
         m_car->fn_801B8C68(body->field_0x38);
         fn_801BA618(body->field_0x54.field_0x8);
+        /* The two sounds are swapped: 3 is the bike (GetCarIndex). The PS2 release (SLUS-21261,
+         * 0x40B41C and 0x40B44C) and the North American Xbox release (0x243208 and 0x243221) swap
+         * them too. */
         if (m_index == 3) {
-            AudioManager::Instance()->Play(0x202E, 0, 0);
+            AudioManager::Instance()->Play(SE_WV46_CARCRASH, 0, 0);
         } else {
-            AudioManager::Instance()->Play(0x203C, 0, 0);
+            AudioManager::Instance()->Play(SE_WV60_BIKECRASH, 0, 0);
         }
     }
 
@@ -560,17 +564,18 @@ void TVehicleCarMove::fn_801BDD84(CharCommand *command) {
     }
 }
 
-/* Plays the car's looped sounds, and the sound 0x2030 once when field_0x23C.field_0x14 is set
+/* Plays the car's looped sounds, and SE_WV48_CARBOUNCING once when field_0x23C.field_0x14 is set
  * (behaviour inferred). The owner key of a looped sound is this object's address plus the sound id
- * (USA (GUPE8P) 0x801BDAB4 adds 0x202C to this), so each car keeps its own slot for an id. The
- * sound manager only stores and compares the key (see AudioManager::Play), and the sums lie past
- * the end of the 0x2F0 byte object, so they are formed as std::uintptr_t integers and never as
- * object pointers. */
+ * (USA (GUPE8P) 0x801BDAB4 adds 0x202C, SE_WV44_CARBRAKE, to this), so each car keeps its own slot
+ * for an id. The sound manager only stores and compares the key (see AudioManager::Play), and the
+ * sums lie past the end of the 0x2F0 byte object, so they are formed as std::uintptr_t integers and
+ * never as object pointers. */
 void TVehicleCarMove::fn_801BDA84() {
     if (m_bodies[0].field_0x0 == 2 && m_bodies[0].field_0x54.field_0x8 != 0) {
         AudioManager::Instance()->Play(
-            0x202C, 0,
-            reinterpret_cast<const void *>(reinterpret_cast<std::uintptr_t>(this) + 0x202C),
+            SE_WV44_CARBRAKE, 0,
+            reinterpret_cast<const void *>(reinterpret_cast<std::uintptr_t>(this) +
+                                           SE_WV44_CARBRAKE),
             SE_OPTION_RENEW, 0, 5);
     }
     /* The original tests the float by itself: compared with 0.0f, the function differs
@@ -581,12 +586,13 @@ void TVehicleCarMove::fn_801BDA84() {
             volume = 127;
         }
         AudioManager::Instance()->Play(
-            0x203B, 0,
-            reinterpret_cast<const void *>(reinterpret_cast<std::uintptr_t>(this) + 0x203B),
+            SE_WV59_BIKESLIP, 0,
+            reinterpret_cast<const void *>(reinterpret_cast<std::uintptr_t>(this) +
+                                           SE_WV59_BIKESLIP),
             SE_OPTION_RENEW, volume, 3);
     }
     if (field_0x23C.field_0x14 != 0) {
-        AudioManager::Instance()->Play(0x2030, 0, 0);
+        AudioManager::Instance()->Play(SE_WV48_CARBOUNCING, 0, 0);
         field_0x23C.field_0x14 = 0;
     }
     if (m_bodies[0].field_0x0 == 2) {
@@ -601,26 +607,30 @@ void TVehicleCarMove::fn_801BDA84() {
             switch (m_index) {
             case 0:
                 AudioManager::Instance()->Play(
-                    0x2034, 0,
-                    reinterpret_cast<const void *>(reinterpret_cast<std::uintptr_t>(this) + 0x2034),
+                    SE_WV52_JPSTARTUP, 0,
+                    reinterpret_cast<const void *>(reinterpret_cast<std::uintptr_t>(this) +
+                                                   SE_WV52_JPSTARTUP),
                     SE_OPTION_RENEW, volume, 3);
                 break;
             case 1:
                 AudioManager::Instance()->Play(
-                    0x2031, 0,
-                    reinterpret_cast<const void *>(reinterpret_cast<std::uintptr_t>(this) + 0x2031),
+                    SE_WV49_OPSTARTUP, 0,
+                    reinterpret_cast<const void *>(reinterpret_cast<std::uintptr_t>(this) +
+                                                   SE_WV49_OPSTARTUP),
                     SE_OPTION_RENEW, volume, 3);
                 break;
             case 2:
                 AudioManager::Instance()->Play(
-                    0x2037, 0,
-                    reinterpret_cast<const void *>(reinterpret_cast<std::uintptr_t>(this) + 0x2037),
+                    SE_WV55_ACSTARTUP, 0,
+                    reinterpret_cast<const void *>(reinterpret_cast<std::uintptr_t>(this) +
+                                                   SE_WV55_ACSTARTUP),
                     SE_OPTION_RENEW, volume, 3);
                 break;
             case 3:
                 AudioManager::Instance()->Play(
-                    0x203F, 0,
-                    reinterpret_cast<const void *>(reinterpret_cast<std::uintptr_t>(this) + 0x203F),
+                    SE_WV63_BIKESTARTUP, 0,
+                    reinterpret_cast<const void *>(reinterpret_cast<std::uintptr_t>(this) +
+                                                   SE_WV63_BIKESTARTUP),
                     SE_OPTION_RENEW, volume, 3);
                 break;
             }
@@ -636,26 +646,30 @@ void TVehicleCarMove::fn_801BDA84() {
             switch (m_index) {
             case 0:
                 AudioManager::Instance()->Play(
-                    0x2036, 0,
-                    reinterpret_cast<const void *>(reinterpret_cast<std::uintptr_t>(this) + 0x2036),
+                    SE_WV54_JPENGINE, 0,
+                    reinterpret_cast<const void *>(reinterpret_cast<std::uintptr_t>(this) +
+                                                   SE_WV54_JPENGINE),
                     SE_OPTION_RENEW, volume, 3);
                 break;
             case 1:
                 AudioManager::Instance()->Play(
-                    0x2033, 0,
-                    reinterpret_cast<const void *>(reinterpret_cast<std::uintptr_t>(this) + 0x2033),
+                    SE_WV51_OPENGINE, 0,
+                    reinterpret_cast<const void *>(reinterpret_cast<std::uintptr_t>(this) +
+                                                   SE_WV51_OPENGINE),
                     SE_OPTION_RENEW, volume, 3);
                 break;
             case 2:
                 AudioManager::Instance()->Play(
-                    0x2039, 0,
-                    reinterpret_cast<const void *>(reinterpret_cast<std::uintptr_t>(this) + 0x2039),
+                    SE_WV57_ACENGINE, 0,
+                    reinterpret_cast<const void *>(reinterpret_cast<std::uintptr_t>(this) +
+                                                   SE_WV57_ACENGINE),
                     SE_OPTION_RENEW, volume, 3);
                 break;
             case 3:
                 AudioManager::Instance()->Play(
-                    0x2041, 0,
-                    reinterpret_cast<const void *>(reinterpret_cast<std::uintptr_t>(this) + 0x2041),
+                    SE_WV65_BIKENGINE, 0,
+                    reinterpret_cast<const void *>(reinterpret_cast<std::uintptr_t>(this) +
+                                                   SE_WV65_BIKENGINE),
                     SE_OPTION_RENEW, volume, 3);
                 break;
             }
@@ -1206,8 +1220,8 @@ void TVehicleCarMove::fn_801BBFB0(UnkSphere_80021C04 *sphere, Vector3 *motion,
  * wheel's time in the air and sets field_0x23C's flag on landing after at least lbl_805E8588
  * seconds. While that flag is set and neither wheel is on the ground, it passes -5 to the car's
  * fn_801B6510 (as the damage callback OnDamage passes the negated damage), restarts the body's
- * timer at 0x40 at 60, plays sound 0x202F and clamps the car's fn_801B64F8 value at 0. The pitch
- * that GetAngleXZ returns is not used. */
+ * timer at 0x40 at 60, plays SE_WV47_CARDAMAGED and clamps the car's fn_801B64F8 value at 0. The
+ * pitch that GetAngleXZ returns is not used. */
 void TVehicleCarMove::fn_801BB834(float dt) {
     const UnkCarMoveParam_8053BAF0 *param = &s_params[m_index];
     UnkCarMoveBody_801BF70C *body = &m_bodies[0];
@@ -1337,7 +1351,7 @@ void TVehicleCarMove::fn_801BB834(float dt) {
         !fn_801B9B18(body, &body->m_wheels[1])) {
         m_car->fn_801B6510(-5.0f);
         body->field_0x40 = 60;
-        AudioManager::Instance()->Play(0x202F, 0, 0);
+        AudioManager::Instance()->Play(SE_WV47_CARDAMAGED, 0, 0);
         if (m_car->fn_801B64F8() < 0.0f) {
             m_car->fn_801B6504(0.0f);
         }
@@ -1382,7 +1396,7 @@ void TVehicleCarMove::OnDamage(AttackCallbackParam &param) {
         m_car->fn_801B6510(-param.m_damage);
         if (m_car->fn_801B64F8() > 0.0f) {
             param.m_result = ATTACK_RESULT_DAMAGED;
-            AudioManager::Instance()->Play(0x202F, 0, 0);
+            AudioManager::Instance()->Play(SE_WV47_CARDAMAGED, 0, 0);
         } else {
             param.m_result = ATTACK_RESULT_DESTROYED;
             m_car->fn_801B6504(0.0f);

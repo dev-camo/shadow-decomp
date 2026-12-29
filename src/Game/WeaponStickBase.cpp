@@ -18,6 +18,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/WeaponModel.h"
 #include "Game/Geometry.h"
+#include "Game/SoundId.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
@@ -280,7 +281,7 @@ float WeaponStickBase::GetScale() const {
 }
 
 void WeaponStickBase::PlaySound(int index) {
-    AudioManager::Instance()->Play(index + 0x2005, &m_position, 0, SE_OPTION_POSITION);
+    AudioManager::Instance()->Play(index + SE_WV05_SWISH1, &m_position, 0, SE_OPTION_POSITION);
 }
 
 int WeaponStickBase::GetHitCount() const {

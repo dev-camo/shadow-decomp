@@ -17,6 +17,7 @@
 #include "Game/PlayerUtility.h"
 #include "Game/Random.h"
 #include "Game/Geometry.h"
+#include "Game/SoundId.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 #include <cmath>
@@ -271,7 +272,8 @@ void EnemyAIState_EggShadowAndroidAI_RejectHoming::Enter() {
     if (m_ai->m_enemy->m_status->fn_8017B6F8() != EggShadowAndroid::MOTION_JUMP) {
         m_ai->m_enemy->m_status->fn_8017B61C(EggShadowAndroid::MOTION_JUMP, true);
     }
-    AudioManager::Instance()->Play(0x3005, &m_ai->m_enemy->GetPosition(), 0, SE_OPTION_POSITION);
+    AudioManager::Instance()->Play(SE_SD05_JUMPDASH, &m_ai->m_enemy->GetPosition(), 0,
+                                   SE_OPTION_POSITION);
     m_ai->m_android->StartBelt();
     m_ai->m_android->m_moveFlags.Set(EggShadowAndroid::MOVE_HOMING);
     m_ai->m_timer.Set(3.0f);

@@ -62,7 +62,7 @@ class Cannon : public BulletBase {
      * ATTACK_RESULT_DAMAGED, ATTACK_RESULT_DESTROYED and ATTACK_RESULT_BLOCKED. */
     void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     void OnHitAfter(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* Handles impact: for HealCannon01 and HealCannon02 plays sound 0xE02E and creates a
+    /* Handles impact: for HealCannon01 and HealCannon02 plays SE_SY46_HEALCANNON2 and creates a
      * HealingBlast of TYPE_LEVEL1 and TYPE_LEVEL2; for other kinds spawns a CannonBomb carrying
      * m_attack when hit.m_attackResult is ATTACK_RESULT_DAMAGED or ATTACK_RESULT_DESTROYED (name
      * inferred). */

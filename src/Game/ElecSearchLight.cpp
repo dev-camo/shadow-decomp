@@ -35,6 +35,7 @@
 #include "Game/ResourceRequest.h"
 #include "Game/PlayerManager.h"
 #include "Game/TaskManager.h"
+#include "Game/SoundId.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -417,7 +418,7 @@ void ElecSearchLight::PullTarget() {
     Vector3 toLight = m_charInfo->m_position - m_target->m_position;
     Vector3 position = m_target->m_position + toLight.Normalized() * 20.0f;
     m_target->ReceiveCommand(new SetPositionCommand(position, 4));
-    AudioManager::Instance()->Play(0x7230, 0, this, SE_OPTION_RENEW, 0, 5);
+    AudioManager::Instance()->Play(SE_Z2048_LIGHTSPEED_LP, 0, this, SE_OPTION_RENEW, 0, 5);
 
     if (toLight.LengthSquared() < 2500.0f) {
         m_target->ReceiveCommand(new Player::EndExternalControlCommand(4));
@@ -463,7 +464,7 @@ void ElecSearchLight::StartBreakEffect() {
         }
     }
 
-    AudioManager::Instance()->Play(0x7231, 0, 0);
+    AudioManager::Instance()->Play(SE_Z2049_SEARCHLIGHT, 0, 0);
 }
 
 void ElecSearchLight::TurnToTarget(float dt) {

@@ -325,9 +325,9 @@ void EnemyAIState_BkNinjaAI_GunAttack::Enter() {
 }
 
 /* Steps: 0 turns towards the target until facing it or the timer runs out, then fires (motion of
- * parameter slot 0x58, sound 0x606A); 1 waits for each shot's motion to end. Outside the boundary
- * the AI selects Wait or WaitWarp. Inside, it disappears at the shot limit, turns again if the
- * target is more than 10 degrees off, or fires again. */
+ * parameter slot 0x58, SE_EN106_NJVOICE2); 1 waits for each shot's motion to end. Outside the
+ * boundary the AI selects Wait or WaitWarp. Inside, it disappears at the shot limit, turns again if
+ * the target is more than 10 degrees off, or fires again. */
 void EnemyAIState_BkNinjaAI_GunAttack::Update() {
     switch (m_ai->m_step) {
     case 0:

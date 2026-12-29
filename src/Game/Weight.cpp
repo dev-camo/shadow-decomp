@@ -24,6 +24,7 @@
 #include "Game/ResourceRequest.h"
 #include "Game/Geometry.h"
 #include "Game/TaskManager.h"
+#include "Game/SoundId.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
@@ -216,7 +217,8 @@ void Weight::UpdateBody(float dt) {
             m_charInfo->m_position.y = m_baseY;
             m_state = STATE_BOTTOM_WAIT;
             m_timer = m_params.intervalLower;
-            AudioManager::Instance()->Play(0x1019, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(SE_CN25_WEIGHT, &m_charInfo->m_position, 0,
+                                           SE_OPTION_POSITION);
         }
         break;
 

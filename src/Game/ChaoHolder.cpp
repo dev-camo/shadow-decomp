@@ -32,6 +32,7 @@
 #include "Game/MessageManager.h"
 #include "Game/TaskManager.h"
 #include "Game/ScoreData.h"
+#include "Game/SoundId.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
@@ -199,7 +200,7 @@ CHECK_SIZEOF(ChaoHolder, 0x48);
 
 /* The two sounds that a walking Chao plays at random intervals (ids as passed to
  * AudioManager::Play). */
-static const u16 s_idleSounds[2] = {0x7447, 0x745D};
+static const u16 s_idleSounds[2] = {SE_Z4071_CHAOVOICE1, SE_Z4093_CHAOVOICE3};
 
 Chao::Chao(ChaoHolder *holder, SetAdapter *owner)
     : m_holder(holder), m_entry(&s_modelEntries[m_holder->GetParams()->type]), m_touched(false),
@@ -269,7 +270,7 @@ void Chao::Update(float dt) {
                 if (m_state != STATE_GREETING && m_state != STATE_DAMAGED) {
                     SetMotion(&m_entry->motions[STATE_GREETING], false);
                     m_state = STATE_GREETING;
-                    AudioManager::Instance()->Play(0x745E, &m_charInfo->m_position, 0,
+                    AudioManager::Instance()->Play(SE_Z4094_CHAOVOICE4, &m_charInfo->m_position, 0,
                                                    SE_OPTION_POSITION);
 
                     if (!m_data->m_flags.Test(ChaoData::FLAG_TOUCHED)) {
@@ -300,7 +301,7 @@ void Chao::Update(float dt) {
             } else if (m_state == STATE_WALKING) {
                 SetMotion(&m_entry->motions[STATE_GREETING], true);
                 m_state = STATE_GREETING;
-                AudioManager::Instance()->Play(0x745E, &m_charInfo->m_position, 0,
+                AudioManager::Instance()->Play(SE_Z4094_CHAOVOICE4, &m_charInfo->m_position, 0,
                                                SE_OPTION_POSITION);
 
                 if (!m_data->m_flags.Test(ChaoData::FLAG_TOUCHED)) {
@@ -493,7 +494,8 @@ void Chao::OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param
                 }
             }
 
-            AudioManager::Instance()->Play(0x7448, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(SE_Z4072_CHAOVOICE2, &m_charInfo->m_position, 0,
+                                           SE_OPTION_POSITION);
             m_data->m_flags.Set(ChaoData::FLAG_ATTACKED);
         }
     } else {

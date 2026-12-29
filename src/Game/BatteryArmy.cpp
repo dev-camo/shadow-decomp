@@ -32,6 +32,7 @@
 #include "Game/ScatteringWeapon.h"
 #include "Game/ResourceRequest.h"
 #include "Game/ScoreData.h"
+#include "Game/SoundId.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
@@ -128,7 +129,7 @@ void BatteryArmy::OnCommand(CharCommand *command) {
             m_angles.x = maxAngle;
         }
 
-        AudioManager::Instance()->Play(0x1013, 0, this, SE_OPTION_RENEW, 0, 2);
+        AudioManager::Instance()->Play(SE_CN19_GUNROTATE, 0, this, SE_OPTION_RENEW, 0, 2);
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     }

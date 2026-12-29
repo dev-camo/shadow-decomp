@@ -32,6 +32,7 @@
 #include "Game/ScatteringWeapon.h"
 #include "Game/ResourceRequest.h"
 #include "Game/ScoreData.h"
+#include "Game/SoundId.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
@@ -133,7 +134,7 @@ void BatteryBlackKiller::OnCommand(CharCommand *command) {
             m_angles.x = maxAngle;
         }
 
-        AudioManager::Instance()->Play(0x1016, 0, this, SE_OPTION_RENEW, 0, 2);
+        AudioManager::Instance()->Play(SE_CN22_BKROTATE, 0, this, SE_OPTION_RENEW, 0, 2);
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     }

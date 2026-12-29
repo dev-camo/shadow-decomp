@@ -45,6 +45,7 @@
 #include "Game/Geometry.h"
 #include "Game/LandManager.h"
 #include "Game/ClumpAttribute.h"
+#include "Game/SoundId.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "layout_check.h"
@@ -77,12 +78,14 @@ const PlayerMotion::Node s_jetNodes[4] = {
     PlayerMotion::NODE_LEFT_FOOT};
 /* The defaults that ResetPlayerGroundEffect restores in s_effects. */
 const GroundEffect s_defaultEffects[16] = {
-    {0x20, 0x56, -1, 0x7004}, {-1, -1, -1, 0x7005},     {-1, -1, -1, 0x7006},
-    {0x22, 0x35, -1, 0x7007}, {0x21, 0x2E, -1, 0x7008}, {0x21, 0x2E, -1, 0x7009},
-    {0x20, 0x32, -1, 0x700A}, {-1, -1, -1, 0x700B},     {-1, -1, -1, 0x700C},
-    {0x67, 0x64, -1, 0x700D}, {0x2B, 0x2F, -1, 0x700E}, {-1, 0x59, -1, 0x700F},
-    {-1, 0x1A6, -1, 0x7010},  {-1, -1, -1, 0x7011},     {-1, -1, -1, 0x7012},
-    {-1, -1, -1, -1},
+    {0x20, 0x56, -1, SE_Z0004_FOOTSTEP_A}, {-1, -1, -1, SE_Z0005_FOOTSTEP_B},
+    {-1, -1, -1, SE_Z0006_FOOTSTEP_C},     {0x22, 0x35, -1, SE_Z0007_FOOTSTEP_D},
+    {0x21, 0x2E, -1, SE_Z0008_FOOTSTEP_E}, {0x21, 0x2E, -1, SE_Z0009_FOOTSTEP_F},
+    {0x20, 0x32, -1, SE_Z0010_FOOTSTEP_G}, {-1, -1, -1, SE_Z0011_FOOTSTEP_H},
+    {-1, -1, -1, SE_Z0012_FOOTSTEP_I},     {0x67, 0x64, -1, SE_Z0013_FOOTSTEP_J},
+    {0x2B, 0x2F, -1, SE_Z0014_FOOTSTEP_K}, {-1, 0x59, -1, SE_Z0015_FOOTSTEP_L},
+    {-1, 0x1A6, -1, SE_Z0016_FOOTSTEP_M},  {-1, -1, -1, SE_Z0017_FOOTSTEP_N},
+    {-1, -1, -1, SE_Z0018_FOOTSTEP_O},     {-1, -1, -1, -1},
 };
 
 /* RangeEffect's three effects: the node at which each stands and its effect (name inferred). */
@@ -97,12 +100,14 @@ const RangeEffectParams s_rangeEffects[3] = {{PlayerMotion::NODE_LEFT_HAND_MODEL
 
 /* The table that the effects use, indexed by the kind of ground in the player's m_ground. */
 GroundEffect s_effects[16] = {
-    {0x20, 0x56, -1, 0x7004}, {-1, -1, -1, 0x7005},     {-1, -1, -1, 0x7006},
-    {0x22, 0x35, -1, 0x7007}, {0x21, 0x2E, -1, 0x7008}, {0x21, 0x2E, -1, 0x7009},
-    {0x20, 0x32, -1, 0x700A}, {-1, -1, -1, 0x700B},     {-1, -1, -1, 0x700C},
-    {0x67, 0x64, -1, 0x700D}, {0x2B, 0x2F, -1, 0x700E}, {-1, 0x59, -1, 0x700F},
-    {-1, 0x1A6, -1, 0x7010},  {-1, -1, -1, 0x7011},     {-1, -1, -1, 0x7012},
-    {-1, -1, -1, -1},
+    {0x20, 0x56, -1, SE_Z0004_FOOTSTEP_A}, {-1, -1, -1, SE_Z0005_FOOTSTEP_B},
+    {-1, -1, -1, SE_Z0006_FOOTSTEP_C},     {0x22, 0x35, -1, SE_Z0007_FOOTSTEP_D},
+    {0x21, 0x2E, -1, SE_Z0008_FOOTSTEP_E}, {0x21, 0x2E, -1, SE_Z0009_FOOTSTEP_F},
+    {0x20, 0x32, -1, SE_Z0010_FOOTSTEP_G}, {-1, -1, -1, SE_Z0011_FOOTSTEP_H},
+    {-1, -1, -1, SE_Z0012_FOOTSTEP_I},     {0x67, 0x64, -1, SE_Z0013_FOOTSTEP_J},
+    {0x2B, 0x2F, -1, SE_Z0014_FOOTSTEP_K}, {-1, 0x59, -1, SE_Z0015_FOOTSTEP_L},
+    {-1, 0x1A6, -1, SE_Z0016_FOOTSTEP_M},  {-1, -1, -1, SE_Z0017_FOOTSTEP_N},
+    {-1, -1, -1, SE_Z0018_FOOTSTEP_O},     {-1, -1, -1, -1},
 };
 
 /* The effects of s_rangeEffects. Each one follows its node as long as Show is called for it in
@@ -801,13 +806,13 @@ void Grind::SetPlaying(bool playing) {
 void Grind::Play() {
     if (!m_playing) {
         /* In the stages 302 and 404 (STG0302 and STG0404 in the names of the game's files) the
-         * sound of grinding is 0x7503, started after sound 0x7502, instead of the player's sound
-         * 0xB. The meanings of the sound ids are unknown. */
+         * sound of grinding is SE_Z0003_GRINDING2, started after SE_Z0002_GRINDLANDING2, instead of
+         * the player's sound 0xB. */
         switch (g_gameState.currentStage.stageNumber) {
         case 302:
         case 404:
-            AudioManager::Instance()->Play(0x7502, 0, 0);
-            m_sound = PlayLoop(0x7503, this);
+            AudioManager::Instance()->Play(SE_Z0002_GRINDLANDING2, 0, 0);
+            m_sound = PlayLoop(SE_Z0003_GRINDING2, this);
             break;
         default:
             m_player->m_sound->PlaySound(0xA);
@@ -1352,7 +1357,7 @@ void EffectImpl::PlayStepEffect(int type) {
             sound = s_effects[record->kind].stepSound;
             break;
         case 6:
-            sound = 0x3001; /* meaning unknown */
+            sound = SE_SD01_SKATING;
             break;
         }
         if (sound >= 0) {

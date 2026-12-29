@@ -16,6 +16,7 @@
 #include "Game/ResourceRequest.h"
 #include "Game/Geometry.h"
 #include "Game/TaskManager.h"
+#include "Game/SoundId.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -35,7 +36,7 @@ CityChaosEmerald::CityChaosEmerald(Task *parent, SetAdapter *owner) : Gadget(par
 
     CopyFromOwner(owner);
     UpdateModelMatrix();
-    m_sound = PlayLoopAt(0x712E, &m_charInfo->m_position, this);
+    m_sound = PlayLoopAt(SE_Z1046_CHAOSEMERALD, &m_charInfo->m_position, this);
 }
 
 CityChaosEmerald::~CityChaosEmerald() {
@@ -82,7 +83,7 @@ void CityChaosEmerald::OnCollision(ColliDetectArgs &args) {
         Vector3 direction(0.0f, 0.0f, -1.0f);
 
         PlayStageEffect(&m_charInfo->m_position, &direction, 0xC);
-        AudioManager::Instance()->Play(0xE017, 0, 0);
+        AudioManager::Instance()->Play(SE_SY23_GETKEY, 0, 0);
         g_gameState.currentStage.goalTouched = true;
         SwitchManager::Instance()->SetStateAndKeep(m_comId, 1);
         m_owner->DeactivateAndKeepState();

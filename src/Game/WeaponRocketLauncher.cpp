@@ -21,6 +21,7 @@
 #include "Game/ResourceRequest.h"
 #include "Game/WeaponUtility.h"
 #include "Game/Geometry.h"
+#include "Game/SoundId.h"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
 
@@ -152,14 +153,14 @@ float RocketLauncher::OnFire(const boost::shared_ptr<LockonTarget> &target, int 
 }
 
 void RocketLauncher::OnLockon() {
-    AudioManager::Instance()->Play(0x201D, 0, 0);
+    AudioManager::Instance()->Play(SE_WV29_GUNLOCKON, 0, 0);
 }
 
 void RocketLauncher::PlayShotEffects(Kind::Id kind, const Matrix34 *matrix,
                                      const boost::weak_ptr<CharInfo> &owner) {
     (void)kind;
     Vector3 position = GetTranslation(matrix);
-    AudioManager::Instance()->Play(0x201E, &position, 0, SE_OPTION_POSITION);
+    AudioManager::Instance()->Play(SE_WV30_GUNLOFIRE, &position, 0, SE_OPTION_POSITION);
     PlayEffect(matrix, 0x166, owner);
 }
 
@@ -246,7 +247,7 @@ Weapon::Description g_rocketLauncher4Description = {
     MetersToUnits(0.5f),
     Weapon::RocketLauncher::s_ammo4,
     1,
-    0x2002,
+    SE_WV02_GETWEAPON3,
     1.0f,
     1.0f,
     0.4f,
@@ -276,7 +277,7 @@ Weapon::Description g_rocketLauncher8Description = {
     MetersToUnits(0.5f),
     Weapon::RocketLauncher::s_ammo8,
     1,
-    0x2002,
+    SE_WV02_GETWEAPON3,
     1.0f,
     1.0f,
     0.4f,

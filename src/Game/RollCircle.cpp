@@ -26,6 +26,7 @@
 #include "Game/ResourceRequest.h"
 #include "Game/TaskManager.h"
 #include "Game/ScoreData.h"
+#include "Game/SoundId.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -147,7 +148,8 @@ void RollCircleObj::Break() {
     effect.playsEffects = 1;
     SetEffectCrash3D_R(&effect);
 
-    AudioManager::Instance()->Play(0x7330, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+    AudioManager::Instance()->Play(SE_Z3048_ROCKCRASH, &m_charInfo->m_position, 0,
+                                   SE_OPTION_POSITION);
 }
 
 void RollCircleObj::OnHitBefore(AttackCallbackParam &param) {

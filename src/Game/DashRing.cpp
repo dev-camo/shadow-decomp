@@ -17,6 +17,7 @@
 #include "Game/ResourceRequest.h"
 #include "Game/Geometry.h"
 #include "Game/TaskManager.h"
+#include "Game/SoundId.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -95,7 +96,7 @@ static void LaunchChar(boost::shared_ptr<CharInfo> hit, void *arg) {
 
     fn_80169BB0(boost::weak_ptr<CharInfo>(hit), 1);
 
-    AudioManager::Instance()->Play(0xE012, 0, 0);
+    AudioManager::Instance()->Play(SE_SY18_DASHRING2, 0, 0);
     context->m_hit = true;
 }
 
@@ -116,7 +117,7 @@ DashRing::DashRing(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
         ColliDetectCallback(boost::bind(&DashRing::OnCollision, this, _1));
     ReadOwner(m_owner);
     UpdateModelMatrix();
-    m_sound = PlayLoopFollowing(0xE011, &m_charInfo->m_position, this);
+    m_sound = PlayLoopFollowing(SE_SY17_DASHRING1, &m_charInfo->m_position, this);
     m_handle = fn_801695B8();
 }
 

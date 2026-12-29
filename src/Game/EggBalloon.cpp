@@ -32,6 +32,7 @@
 #include "Game/Geometry.h"
 #include "Game/PlayerManager.h"
 #include "Game/TaskManager.h"
+#include "Game/SoundId.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -324,11 +325,11 @@ void SetEggBalloon::OnDamage(AttackCallbackParam &param) {
             param.m_result = ATTACK_RESULT_DAMAGED;
 
             if (m_flags.Test(FLAG_HIT_SOUND)) {
-                AudioManager::Instance()->Play(0x754F, &m_charInfo->m_position, 0,
+                AudioManager::Instance()->Play(SE_Z5079_BESHOT2, &m_charInfo->m_position, 0,
                                                SE_OPTION_POSITION);
                 m_flags.Reset(FLAG_HIT_SOUND);
             } else {
-                AudioManager::Instance()->Play(0x754E, &m_charInfo->m_position, 0,
+                AudioManager::Instance()->Play(SE_Z5078_BESHOT1, &m_charInfo->m_position, 0,
                                                SE_OPTION_POSITION);
                 m_flags.Set(FLAG_HIT_SOUND);
             }
@@ -374,7 +375,8 @@ void SetEggBalloon::SetStage(Stage stage) {
         if (m_particleCtrl.get() != 0) {
             m_particleCtrl->PlayRefExternal(666);
         }
-        AudioManager::Instance()->Play(0x7550, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+        AudioManager::Instance()->Play(SE_Z5080_EBEXPLOSION, &m_charInfo->m_position, 0,
+                                       SE_OPTION_POSITION);
         break;
 
     case STAGE_DAMAGE_50:
@@ -383,7 +385,8 @@ void SetEggBalloon::SetStage(Stage stage) {
             m_damageParticleCtrl->Play(50);
             m_damageParticleCtrl->PlayRefExternal(50);
         }
-        AudioManager::Instance()->Play(0x7550, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+        AudioManager::Instance()->Play(SE_Z5080_EBEXPLOSION, &m_charInfo->m_position, 0,
+                                       SE_OPTION_POSITION);
         break;
 
     case STAGE_DAMAGE_75:
@@ -393,14 +396,16 @@ void SetEggBalloon::SetStage(Stage stage) {
             m_damageParticleCtrl->Play(75);
             m_damageParticleCtrl->PlayRefExternal(75);
         }
-        AudioManager::Instance()->Play(0x7550, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+        AudioManager::Instance()->Play(SE_Z5080_EBEXPLOSION, &m_charInfo->m_position, 0,
+                                       SE_OPTION_POSITION);
         break;
 
     case STAGE_DESTROYED:
         if (m_damageParticleCtrl.get() != 0) {
             m_damageParticleCtrl->Play(100);
         }
-        AudioManager::Instance()->Play(0x7550, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+        AudioManager::Instance()->Play(SE_Z5080_EBEXPLOSION, &m_charInfo->m_position, 0,
+                                       SE_OPTION_POSITION);
         break;
     }
 }

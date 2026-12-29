@@ -20,6 +20,7 @@
 #include "Game/ResourceRequest.h"
 #include "Game/Geometry.h"
 #include "Game/TaskManager.h"
+#include "Game/SoundId.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
@@ -133,21 +134,24 @@ void Switch::OnTouch(ColliDetectArgs &args) {
             SwitchManager::Instance()->SetState(m_comId, 1);
         }
 
-        AudioManager::Instance()->Play(0xE016, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+        AudioManager::Instance()->Play(SE_SY22_SWITCH, &m_charInfo->m_position, 0,
+                                       SE_OPTION_POSITION);
         break;
 
     /* The original has this code twice, too, once for each of the two types. */
     case TYPE_ON_TOUCH:
         if (SwitchManager::Instance()->GetState(m_comId) != 1) {
             SwitchManager::Instance()->SetState(m_comId, 1);
-            AudioManager::Instance()->Play(0xE016, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(SE_SY22_SWITCH, &m_charInfo->m_position, 0,
+                                           SE_OPTION_POSITION);
         }
         break;
 
     case TYPE_ON_ALWAYS:
         if (SwitchManager::Instance()->GetState(m_comId) != 1) {
             SwitchManager::Instance()->SetState(m_comId, 1);
-            AudioManager::Instance()->Play(0xE016, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(SE_SY22_SWITCH, &m_charInfo->m_position, 0,
+                                           SE_OPTION_POSITION);
         }
         break;
     }

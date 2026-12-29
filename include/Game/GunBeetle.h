@@ -119,8 +119,8 @@ class GunBeetleBase : public FlyerCommonBase {
     // ActionType 1 cycle: 0 start, 1 waiting, 2 discharging (names inferred).
     /* 0x364 */ int m_sparkState;
     /* 0x368 */ float m_sparkTimer;           // counts down the SparkWait or SparkDischarge time
-    /* 0x36C */ AudioLoopHandle m_flySound;   // sound 0x6036, started by the update
-    /* 0x388 */ AudioLoopHandle m_sparkSound; // sound 0x603A, while discharging
+    /* 0x36C */ AudioLoopHandle m_flySound;   // SE_EN054_KUMIFLYING, started by the update
+    /* 0x388 */ AudioLoopHandle m_sparkSound; // SE_EN058_KUMISPARK, while discharging
 };
 CHECK_SIZEOF(GunBeetleBase, 0x3A8);
 

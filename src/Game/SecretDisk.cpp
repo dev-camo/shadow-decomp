@@ -15,6 +15,7 @@
 #include "Game/ResourceRequest.h"
 #include "Game/Geometry.h"
 #include "Game/TaskManager.h"
+#include "Game/SoundId.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -79,7 +80,7 @@ void SecretDisk::UpdateBody(float dt) {
         Vector3 effectPosition = m_charInfo->m_position;
         effectPosition.y += -6.0f;
         PlayStageEffect(&effectPosition, &m_charInfo->m_rotation, 0x33);
-        AudioManager::Instance()->Play(0xE017, 0, 0);
+        AudioManager::Instance()->Play(SE_SY23_GETKEY, 0, 0);
         DeactivateAndKeepState();
         Finish();
         break;

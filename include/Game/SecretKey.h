@@ -20,7 +20,7 @@ namespace SecretKey {
  * then reads the state. The callback sets STATE_TAKEN whenever a player touches the key, whatever
  * the state was. In STATE_RESET the key finishes if its id is already in the file's key list and
  * otherwise moves to STATE_WAITING. In STATE_TAKEN it passes its id to AddKey (stored only when the
- * list has a free entry), requests sound 0xE017 from AudioManager::Play, whose result is not
+ * list has a free entry), requests SE_SY23_GETKEY from AudioManager::Play, whose result is not
  * checked, and finishes. A touch that the model update of the first update after construction or a
  * reset reports therefore takes the STATE_TAKEN path without the list check (behaviour inferred).
  * Method and member names are inferred. */
@@ -87,7 +87,8 @@ class VacuumSecretKey : public VacuumObject {
     /* Advances the base object; then, when the model is not null, places the model at the
      * object's position and rotation and advances it by dt. */
     virtual void Update(float dt);
-    /* Passes the key's id to AddKey and requests sound 0xE017, as SecretKey does in STATE_TAKEN. */
+    /* Passes the key's id to AddKey and requests SE_SY23_GETKEY, as SecretKey does in
+     * STATE_TAKEN. */
     virtual void OnArrived();
 
     /* 0x08 */ boost::shared_ptr<GadgetModelInfo> m_model;

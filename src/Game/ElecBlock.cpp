@@ -13,6 +13,7 @@
 #include "Game/Geometry.h"
 #include "Game/PlayerManager.h"
 #include "Game/TaskManager.h"
+#include "Game/SoundId.h"
 #include "boost/weak_ptr.hpp"
 #include <cmath>
 
@@ -63,7 +64,8 @@ void ElecBlock::UpdateBody(float dt) {
     case STATE_WAITING:
         if (IsCharInfoInRange()) {
             m_state = STATE_MOVING;
-            AudioManager::Instance()->Play(0x723D, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(SE_Z2061_BLOCK_APPEAR, &m_charInfo->m_position, 0,
+                                           SE_OPTION_POSITION);
         }
         break;
 

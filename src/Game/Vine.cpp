@@ -38,6 +38,7 @@
 #include "Game/Geometry.h"
 #include "Game/PlayerManager.h"
 #include "Game/TaskManager.h"
+#include "Game/SoundId.h"
 #include "rw/rpworld.h"
 #include "rw/rwcore.h"
 #include "boost/bind.hpp"
@@ -299,7 +300,7 @@ void Vine::ShootFireBall() {
         param.m_velocity = (m_targetPosition - param.m_position).Normalized();
         param.m_velocity *= 3.0f;
         FireBall::Create(param);
-        AudioManager::Instance()->Play(0x7543, &param.m_position, 0, SE_OPTION_POSITION);
+        AudioManager::Instance()->Play(SE_Z5067_FIRE1, &param.m_position, 0, SE_OPTION_POSITION);
     }
 }
 
@@ -450,14 +451,15 @@ void Vine::UpdateDead(float dt) {
     }
 }
 
-/* STATE_REVIVE: restores the health, plays sound 0x7530 and enters STATE_WAIT when the vine's
+/* STATE_REVIVE: restores the health, plays SE_Z5048_IVYGROW and enters STATE_WAIT when the vine's
  * motion ends. */
 void Vine::UpdateRevive(float dt) {
     switch (m_step) {
     case STEP_ENTER:
         m_step = STEP_RUN;
         m_health = 3.0f;
-        AudioManager::Instance()->Play(0x7530, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+        AudioManager::Instance()->Play(SE_Z5048_IVYGROW, &m_charInfo->m_position, 0,
+                                       SE_OPTION_POSITION);
         break;
     case STEP_RUN:
         if (IsSequenceFinished(MODEL_VINE)) {
@@ -724,7 +726,7 @@ void FireBallBlast::Update(float dt) {
         m_timer = 0.0f;
         m_state = STATE_DELAY;
         m_radius = 5.0f;
-        AudioManager::Instance()->Play(0x7544, &m_position, 0, SE_OPTION_POSITION);
+        AudioManager::Instance()->Play(SE_Z5068_FIRE2, &m_position, 0, SE_OPTION_POSITION);
         break;
     case STATE_DELAY:
         m_timer += dt;

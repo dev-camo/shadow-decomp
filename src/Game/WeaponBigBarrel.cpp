@@ -14,6 +14,7 @@
 #include "Game/WeaponEffect.h"
 #include "Game/ResourceRequest.h"
 #include "Game/Geometry.h"
+#include "Game/SoundId.h"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
 
@@ -72,7 +73,7 @@ void BigBarrel::PlayShotEffects() {
     Matrix34 *matrix = m_model->GetFrameMatrix(0);
     Vector3 position = GetTranslation(matrix);
 
-    AudioManager::Instance()->Play(0x201B, &position, 0, SE_OPTION_POSITION, 0, 0);
+    AudioManager::Instance()->Play(SE_WV27_BIGBARREL, &position, 0, SE_OPTION_POSITION, 0, 0);
     PlayEffect(m_model->GetFrameMatrix(0), 0x129, m_owner);
 }
 
@@ -133,7 +134,7 @@ Weapon::Description g_bigBarrelDescription = {
     MetersToUnits(0.5f),
     8,
     1,
-    0x2003,
+    SE_WV03_GETWEAPON4,
     1.0f,
     1.0f,
     1.0f,

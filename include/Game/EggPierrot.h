@@ -116,7 +116,7 @@ class PierrotBall {
      * playing while moving, updates collision and target positions, and renders the model. */
     void Update();
     /* Spawns the death explosion scaled to m_hp, shakes the camera, vibrates the pads, and plays
-     * sound 0x604F. */
+     * SE_EN079_PIERROT09. */
     void Explode();
     /* Returns the current visual and collision radius m_radius. */
     float GetRadius() const;
@@ -168,7 +168,8 @@ class BakudanManager {
     void SpawnAll();
     /* Ends the tasks of all carried bombs and stops the looped sound m_sound. */
     void ClearAll();
-    /* Spawns missing bombs, fades carried bombs in to alpha 1, and starts m_sound (0x6047). */
+    /* Spawns missing bombs, fades carried bombs in to alpha 1, and starts m_sound
+     * (SE_EN071_PIERROT01). */
     void Refill();
     /* Fades carried bombs out, ends those whose alpha drops below 0, and stops m_sound. */
     void FadeOut();

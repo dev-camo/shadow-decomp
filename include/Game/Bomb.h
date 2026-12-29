@@ -21,7 +21,7 @@ class SetAdapter;
 namespace Bomb {
 
 /* Bomb::BombBlast (class name from RTTI, with Task as its only base): the blast of a bomb, a probe
- * sphere at a fixed position. Its first update requests sound 0x1008 (AudioManager::Play plays
+ * sphere at a fixed position. Its first update requests SE_CN08_BOMB (AudioManager::Play plays
  * nothing when its sound setup returns null); after 0.13 seconds, when m_charCollision is not null,
  * it asks for an attack object for the probe (CreateAttack gives one only for a probe that passes
  * its dynamic cast) and grows the probe's radius from 5 to 50 over the next 0.87 seconds, then
@@ -40,7 +40,7 @@ class BombBlast : public Task {
     BombBlast(Task *parent, const Vector3 *position);
     virtual ~BombBlast();
     /* First the state:
-     * - STATE_START: sets the timer to 0 and the radius to 5, requests sound 0x1008 at m_position
+     * - STATE_START: sets the timer to 0 and the radius to 5, requests SE_CN08_BOMB at m_position
      *   from AudioManager::Play (which plays nothing when its sound setup returns null) and enters
      *   STATE_WAITING.
      * - STATE_WAITING: adds dt to the timer; once it is >= 0.13 (a NaN timer never is), enters

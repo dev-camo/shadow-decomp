@@ -17,6 +17,7 @@
 #include "Game/PlayerManager.h"
 #include "Game/TaskManager.h"
 #include "Game/ScoreData.h"
+#include "Game/SoundId.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -42,7 +43,7 @@ static const float s_missDistance = MetersToUnits(7.5f);
 static const float s_motionSpeedBase = MetersToUnits(50.0f);
 
 /* The sound that the three kinds of MonsterControl and a finishing attack play. */
-static const u16 s_actionSound = 0x744F;
+static const u16 s_actionSound = SE_Z4079_SCREAM;
 
 const char *Monster::s_name = "Monster";
 

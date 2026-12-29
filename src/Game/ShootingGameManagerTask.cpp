@@ -11,6 +11,7 @@
 #include "Game/AudioManager.h"
 #include "Game/Gong.h"
 #include "Game/TaskManager.h"
+#include "Game/SoundId.h"
 #include "boost/shared_ptr.hpp"
 
 using Gong::CSD::GongCSD;
@@ -27,7 +28,7 @@ void GameTable::AddCount(int id, int delta) {
         m_entries[id].m_count += delta;
 
         if (delta <= 0) {
-            AudioManager::Instance()->Play(0x743C, 0, 0);
+            AudioManager::Instance()->Play(SE_Z4060_RINGMINUS, 0, 0);
         }
     }
 }
@@ -45,7 +46,7 @@ void GameTable::Start(int id) {
         m_entries[id].m_count = 0;
         m_entries[id].m_state = GameEntry::STATE_STARTED;
         m_entries[id].m_flags.Clear();
-        AudioManager::Instance()->Play(0x7436, 0, 0);
+        AudioManager::Instance()->Play(SE_Z4054_FANFARE1, 0, 0);
     }
 }
 

@@ -30,6 +30,7 @@
 #include "Game/PlayerUtility.h"
 #include "Game/SetManager.h"
 #include "Game/TaskManager.h"
+#include "Game/SoundId.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "layout_check.h"
@@ -274,7 +275,7 @@ void ManagerTask::Update(float dt) {
     case STATE_START:
         FadeManagerSingleton::Instance()->FadeOut(TRUE, TRUE, 1.0f);
         m_state = STATE_FADING_OUT;
-        AudioManager::Instance()->Play(0xE014, 0, 0);
+        AudioManager::Instance()->Play(SE_SY20_WARPIN, 0, 0);
         break;
     case STATE_FADING_OUT:
         if (FadeManagerSingleton::Instance()->GetState() == FadeManager::STATE_COVERED) {
@@ -315,7 +316,7 @@ void ManagerTask::Update(float dt) {
             }
 
             FadeManagerSingleton::Instance()->FadeIn(TRUE, 0.0f);
-            AudioManager::Instance()->Play(0xE015, 0, 0);
+            AudioManager::Instance()->Play(SE_SY21_WARPOUT, 0, 0);
             m_state = STATE_ARRIVED;
             m_warpFlags.Set(FLAG_ARRIVED);
         } else if (user.get() != 0) {

@@ -53,9 +53,9 @@ class Switch : public Gadget {
     void UpdateModelMatrix();
     /* The callback at 0x10 of m_model (name inferred). It does nothing while FLAG_SWITCHED is set.
      * Otherwise an "OnOff" switch turns over (a state of 1 becomes 0, any other state becomes 1)
-     * and tries to play sound 0xE016, an "OnTouch" or "OnAlways" switch whose state is not 1 is set
-     * to 1 and tries to play that sound, and any other type changes nothing; then, for every type,
-     * ShowState runs and FLAG_SWITCHED is set. */
+     * and tries to play SE_SY22_SWITCH, an "OnTouch" or "OnAlways" switch whose state is not 1 is
+     * set to 1 and tries to play that sound, and any other type changes nothing; then, for every
+     * type, ShowState runs and FLAG_SWITCHED is set. */
     void OnTouch(ColliDetectArgs &args);
     /* The callback at 0x1C of m_model (name inferred): an "OnTouch" switch is set to state 0,
      * without a sound and also while FLAG_SWITCHED is set; then ShowState runs for every type. */

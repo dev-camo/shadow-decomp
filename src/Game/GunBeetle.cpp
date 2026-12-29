@@ -243,8 +243,8 @@ void GunBeetleBase::fn_8019B3A0() {
 }
 
 /* Aims and runs the weapon, keeps the flying sound playing and, for ActionType 1, alternates
- * between waiting SparkWait seconds and discharging (effect 0x7E at frame 1000, sound 0x603A) for
- * SparkDischarge seconds. */
+ * between waiting SparkWait seconds and discharging (effect 0x7E at frame 1000, SE_EN058_KUMISPARK)
+ * for SparkDischarge seconds. */
 void GunBeetleBase::fn_8019B3A8(float dt) {
     EnemyDispCommon::fn_8019B3A8(dt);
     if (m_weapon != 0) {

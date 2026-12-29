@@ -28,6 +28,7 @@
 #include "Game/MessageManager.h"
 #include "Game/TaskManager.h"
 #include "Game/ScoreData.h"
+#include "Game/SoundId.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
@@ -288,7 +289,8 @@ void Cream::OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &para
         param.m_result = ATTACK_RESULT_DAMAGED;
         m_state = STATE_DAMAGED;
         m_model->RequestMotion(0, MOTION_DAMAGE);
-        AudioManager::Instance()->Play(0x7446, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+        AudioManager::Instance()->Play(SE_Z4070_CREAMVOICE2, &m_charInfo->m_position, 0,
+                                       SE_OPTION_POSITION);
 
         if (!m_data->m_flags.Test(CreamSetState::FLAG_ATTACKED)) {
             {

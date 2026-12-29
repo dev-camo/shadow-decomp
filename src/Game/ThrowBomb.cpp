@@ -157,7 +157,7 @@ class ThrowBombImpl : public ThrowBomb, public boost::enable_shared_from_this<Th
     void Kill();
     /* Explodes the bomb once: the blast (fn_801DD040 with the owner's weak pointer while the owner
      * exists, otherwise fn_801DD0BC), a camera shake within 200 units of the camera, effect 8 and
-     * sound 0x6039. */
+     * SE_EN057_BOMB. */
     void Explode();
     /* The damage callback: while the bomb flies, an explosion sets it off
      * (ATTACK_RESULT_DESTROYED). ATTACK_RESULT_BLOCKED is stored last in every case, so it replaces

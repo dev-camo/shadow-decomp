@@ -19,6 +19,7 @@
 #include "Game/Geometry.h"
 #include "Game/TaskManager.h"
 #include "Game/ScoreData.h"
+#include "Game/SoundId.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -167,10 +168,10 @@ void BreakObj::StartBreakEffect() {
             SetEffectCrash3D_R(&parameters);
 
             if (strcmp(partInfo->clumpFile, "BRKOBJGUNCRSH.DFF") == 0) {
-                AudioManager::Instance()->Play(0x101C, &m_charInfo->m_position, 0,
+                AudioManager::Instance()->Play(SE_CN28_BREAKGUN, &m_charInfo->m_position, 0,
                                                SE_OPTION_POSITION);
             } else {
-                AudioManager::Instance()->Play(0x101D, &m_charInfo->m_position, 0,
+                AudioManager::Instance()->Play(SE_CN29_BREAKBK, &m_charInfo->m_position, 0,
                                                SE_OPTION_POSITION);
 
                 Vector3 position = m_charInfo->m_position;

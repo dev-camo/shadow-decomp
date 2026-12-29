@@ -27,6 +27,7 @@
 #include "Game/CharaColliManager.h"
 #include "Game/ResourceRequest.h"
 #include "Game/TaskManager.h"
+#include "Game/SoundId.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
@@ -322,10 +323,10 @@ void UpDownReel::OnCommand(CharCommand &command) {
         if (m_state == STATE_WAITING) {
             if (m_params.length - m_params.pos > 0.0f) {
                 m_state = STATE_SHORTENING;
-                m_sound = PlayLoop(0x1000, this);
+                m_sound = PlayLoop(SE_CN00_UPDOWNREEL, this);
             } else if (m_params.length - m_params.pos < 0.0f) {
                 m_state = STATE_LENGTHENING;
-                m_sound = PlayLoop(0x1000, this);
+                m_sound = PlayLoop(SE_CN00_UPDOWNREEL, this);
             }
 
             m_rideFlags.Set(RIDE_RIDDEN);

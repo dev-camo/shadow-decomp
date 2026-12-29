@@ -94,7 +94,7 @@ void RingElement::Suspend(float time) {
 /* Gives the ring to a player or NPC that touches it and takes items (name inferred): unless m_ghost
  * is set, or m_hit by an earlier call for the same probe, gives the character one ring
  * (SendGetItemCommand), passes the character to AddScore with SCORE_RING and plays the sound of a
- * ring (AudioManager::PlayRing with 0xE00B). Then sets m_hit. */
+ * ring (AudioManager::PlayRing with SE_SY11_GETRING). Then sets m_hit. */
 static void GiveRing(boost::shared_ptr<CharInfo> hit, void *arg) {
     HitContext *context = static_cast<HitContext *>(arg);
 

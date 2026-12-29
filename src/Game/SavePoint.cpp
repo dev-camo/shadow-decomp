@@ -42,6 +42,7 @@
 #include "Game/PlayerManager.h"
 #include "Game/SetManager.h"
 #include "Game/TaskManager.h"
+#include "Game/SoundId.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
@@ -92,7 +93,7 @@ void PauseWatch::Update(float dt) {
 /* Saves the stage at the touch of a player (name inferred), once per call of OnCollision (m_saved):
  * - While the gadget's character info is alive, saves the point s_saveHeight above it (along its
  *   own up direction), its rotation and the "priority" parameter with SavePoints::Save, and plays
- *   sound 0xE013, also when SavePoints::Save rejects the index.
+ *   SE_SY19_CHECKPOINT, also when SavePoints::Save rejects the index.
  * - Lets the managers save: NpcManager, MissionManager, SetManager, EnemyManager and SwitchManager.
  * - Gives the player ITEM_1UP for 100 rings or more, 20 rings for 50 or more and 10 rings for fewer
  *   (nothing for a negative number); the rings counted are those of player 0.
@@ -113,7 +114,7 @@ static void SaveStage(boost::shared_ptr<CharInfo> hit, void *arg) {
             position = matrix * position;
             StageStatus::Instance()->m_savePoints.Save(position, info->m_rotation,
                                                        *context->m_priority);
-            AudioManager::Instance()->Play(0xE013, 0, 0);
+            AudioManager::Instance()->Play(SE_SY19_CHECKPOINT, 0, 0);
         }
 
         NpcManager::Instance()->Save();

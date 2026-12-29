@@ -79,7 +79,7 @@ class Effect : public Task {
     void StopSlow();
     /* Plays the sound and the effect of a step on the ground under the player, unless the player is
      * in the air or hidden. type is the value of the motion event 0x5000: 4 and 5 play the sound of
-     * the ground, 6 plays sound 0x3001 (meaning unknown). */
+     * the ground, 6 plays SE_SD01_SKATING. */
     void PlayStepEffect(int type);
     /* Creates the contact effect of a kind of ground, if it has one. */
     void CreateContactEffect(int kind, const Vector3 *position, const Vector3 *normal);

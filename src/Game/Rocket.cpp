@@ -23,6 +23,7 @@
 #include "Game/ResourceRequest.h"
 #include "Game/Geometry.h"
 #include "Game/TaskManager.h"
+#include "Game/SoundId.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
@@ -119,7 +120,7 @@ void Rocket::Update(float dt) {
                 fn_8034DB60(field_0x68);
             }
             field_0x68 = fn_80169B4C(m_rider, 11);
-            AudioManager::Instance()->Play(0x100A, 0, 0);
+            AudioManager::Instance()->Play(SE_CN10_ROCKET, 0, 0);
         }
         break;
 

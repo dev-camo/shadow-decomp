@@ -19,6 +19,7 @@
 #include "Game/ResourceRequest.h"
 #include "Game/Geometry.h"
 #include "Game/TaskManager.h"
+#include "Game/SoundId.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
@@ -96,7 +97,7 @@ void SecretKey::UpdateBody(float dt) {
         break;
     case STATE_TAKEN:
         AddKey(m_keyId);
-        AudioManager::Instance()->Play(0xE017, 0, 0);
+        AudioManager::Instance()->Play(SE_SY23_GETKEY, 0, 0);
         Finish();
         break;
     case STATE_VACUUMED:
@@ -208,7 +209,7 @@ void VacuumSecretKey::OnArrived() {
     /* Not used, but the prototype computes it (0x8011AF20). */
     Vector3 position = GetPosition();
 
-    AudioManager::Instance()->Play(0xE017, 0, 0);
+    AudioManager::Instance()->Play(SE_SY23_GETKEY, 0, 0);
 }
 
 bool AddKey(s32 id) {

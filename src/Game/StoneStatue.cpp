@@ -25,6 +25,7 @@
 #include "Game/PlayerManager.h"
 #include "Game/TaskManager.h"
 #include "Game/ScoreData.h"
+#include "Game/SoundId.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include <cmath>
@@ -107,7 +108,8 @@ static bool IsSameAngle(float a, float b) {
 void StoneStatue::UpdateBody(float dt) {
     if (m_params.active != 0) {
         if (!m_tracking && IsCharacterInRange()) {
-            AudioManager::Instance()->Play(0x7336, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(SE_Z3054_STATUERANGEIN, &m_charInfo->m_position, 0,
+                                           SE_OPTION_POSITION);
             m_tracking = true;
         }
 
@@ -119,7 +121,7 @@ void StoneStatue::UpdateBody(float dt) {
             if (IsSameAngle(previousRotation.y, m_charInfo->m_rotation.y)) {
                 m_sound.Stop();
             } else if (m_sound.m_owner == 0) {
-                m_sound = PlayLoopAt(0x7337, &m_charInfo->m_position, this);
+                m_sound = PlayLoopAt(SE_Z3055_STATUETURNING, &m_charInfo->m_position, this);
             }
         }
     }
@@ -260,7 +262,8 @@ void StoneStatue::OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam
 }
 
 void StoneStatue::Break() {
-    AudioManager::Instance()->Play(0x7335, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+    AudioManager::Instance()->Play(SE_Z3053_STATUECRASH, &m_charInfo->m_position, 0,
+                                   SE_OPTION_POSITION);
 
     {
         EffectCrash3DRParams breakEffect(m_charInfo, 0);

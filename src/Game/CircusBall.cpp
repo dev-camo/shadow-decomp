@@ -27,6 +27,7 @@
 #include "Game/ResourceRequest.h"
 #include "Game/Geometry.h"
 #include "Game/TaskManager.h"
+#include "Game/SoundId.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
@@ -116,7 +117,7 @@ static void LaunchChar(boost::shared_ptr<CharInfo> hit, void *arg) {
 
     fn_80169BB0(boost::weak_ptr<CharInfo>(hit), 5);
 
-    AudioManager::Instance()->Play(0x742E, 0, 0);
+    AudioManager::Instance()->Play(SE_Z4046_BOUNCING, 0, 0);
     context->m_hit = true;
 }
 

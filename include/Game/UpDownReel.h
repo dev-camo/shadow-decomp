@@ -36,9 +36,10 @@ CHECK_SIZEOF(UpDownReelParams, 0x10);
  *   handle (the last one of several) is sent a Player::TouchHangCommand, RIDE_TOUCHED is set,
  *   RIDE_RELEASED is cleared and the rider is forgotten.
  * - A RideCommand in STATE_WAITING records its rider and sets RIDE_RIDDEN; when "length" minus
- *   "pos" is above 0 it starts STATE_SHORTENING, below 0 STATE_LENGTHENING, each with sound 0x1000;
- *   otherwise the state stays. The two states move the rope length by 0.18 per update until it
- *   reaches "pos", then set it to "pos", switch to STATE_ARRIVED and stop the sound.
+ *   "pos" is above 0 it starts STATE_SHORTENING, below 0 STATE_LENGTHENING, each with
+ *   SE_CN00_UPDOWNREEL; otherwise the state stays. The two states move the rope length by 0.18 per
+ *   update until it reaches "pos", then set it to "pos", switch to STATE_ARRIVED and stop the
+ *   sound.
  * - While RIDE_RIDDEN is set and RIDE_RELEASED is not, each update sends the rider, when it still
  *   exists, a TouchHangCommand with the hang position and angles.
  * - An AccelerateInputCommand turns the handle's y angle towards the input's yaw relative to the
