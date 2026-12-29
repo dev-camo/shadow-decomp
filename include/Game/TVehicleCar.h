@@ -112,21 +112,19 @@ class TVehicleCar : public TVehicleBase {
     explicit TVehicleCar(Kind::Id kind);
     virtual ~TVehicleCar();
 
-    /* Calls TVehicleBase's, then passes the same pointers to the car move's fn_801BABF8. Neither
-     * may be null: TVehicleBase's copies both without a check. */
+    /* Calls TVehicleBase's, then passes the same pointers to the car move's Reset. Neither may be
+     * null: TVehicleBase's copies both without a check. */
     virtual void SetTransform(const Vector3 *position, const Angle3 *rotation);
-    /* Copies the position and the rotation of the driver's seat (fn_801B92D8) to the arguments that
-     * are not null. */
+    /* Copies the position and the rotation of the driver's seat to the arguments that are not
+     * null. */
     virtual void GetSeatTransform(Vector3 *position, Angle3 *rotation);
-    /* Passes the command to the car move's fn_801BDD84, then to TVehicleBase's
-     * ForwardCommandToDriver unless it is marked as received by then. command must not be null. */
+    /* Passes the command to the car move's OnCommand, then to TVehicleBase's ForwardCommandToDriver
+     * unless it is marked as received by then. command must not be null. */
     virtual void OnCommand(CharCommand *command);
-    /* On the first update calls the car move's fn_801BF52C; then updates the car move with dt
-     * (fn_801BE8B0, fn_801BDFA8) and takes over its position and rotation (TVehicleBase's
-     * SetTransform). */
+    /* On the first update calls the car move's Start; then updates the car move with dt (Update,
+     * UpdateModels) and takes over its position and rotation (TVehicleBase's SetTransform). */
     virtual void Update(float dt);
-    /* After TVehicleBase's, set the car move's state to 2 and to 1 respectively
-     * (fn_801BEE58). */
+    /* After TVehicleBase's, set the car move's state to CAR_STATE_DRIVEN and to CAR_STATE_IDLE. */
     virtual void StartDriving(const boost::weak_ptr<CharInfo> &character);
     virtual void StopDriving();
     /* Returns true (TVehicleBase's returns false). */

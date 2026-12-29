@@ -174,7 +174,7 @@ Matrix34 SlerpMatrix(const Matrix34 *from, const Matrix34 *to, float t);
  * divide by t + (1.0f - t) (USA (GUPE8P) 0x8021BDFC and 0x8021AF48), the sum of the last two
  * arguments that PathCtrl passes to InterDivAngF (0x80018564), and Vehicle::TVehicleCarMove, which
  * passes 1.0f as b to InterDivAngF, adds 1.0f to a in the operand order of a parameter
- * (0x801BD834). Written out at the seven places of its fn_801BD800, the formula gives 152 or 158
+ * (0x801BD834). Written out at the seven places of its UpdateInput, the formula gives 152 or 158
  * words instead of 161. */
 float InterDivAngF(float from, float to, float a, float b);
 inline float InterDivPosF(float from, float to, float a, float b) {

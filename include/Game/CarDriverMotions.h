@@ -22,7 +22,7 @@ class CarDriverMotions {
     bool Request();
     /* Lets the next Request ask for the files again. */
     void ClearRequest();
-    /* Returns the ids of the driver's motions, which TVehicleCarMove::fn_801BC484 sends in a
+    /* Returns the ids of the driver's motions, which TVehicleCarMove::UpdateMotions sends in a
      * Player::SetExternalMotionCommand. The result is a static object that the next call
      * overwrites. Unchecked: the resource manager (ResourceManager::Instance) must exist, the file
      * must be loaded, and both arguments must be in range. */
