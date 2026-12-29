@@ -15,9 +15,8 @@ struct AdvStoryCheckHolder {
      * singleton's static object, which is what makes this the constructor. */
     AdvStoryCheckHolder();
     /* Allocates a SavedataAnalyzer::StoryCheck with SaveData::Instance(), stores it in
-     * m_storyCheck, and calls fn_801ABDB8() (m_storyCheck should not hold an unfreed object, and
-     * allocation must succeed as fn_801ABDB8() is called without a null check; behaviour
-     * inferred). */
+     * m_storyCheck, and calls its Analyze (m_storyCheck should not hold an unfreed object, and
+     * allocation must succeed as Analyze is called without a null check; behaviour inferred). */
     void Initialize();
     /* Deletes m_storyCheck when non-null without clearing the pointer (callers must not destroy
      * twice without reinitializing; behaviour inferred). */

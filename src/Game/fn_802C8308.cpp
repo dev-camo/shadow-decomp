@@ -8,7 +8,7 @@
 #include "Game/fn_802C8308.h"
 #include "Game/AudioManager.h"
 #include "Game/SaveData.h"
-#include "Game/UnkObject_801AC1B4.h"
+#include "Game/StoryCheck.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
 
@@ -62,7 +62,7 @@ AdvStoryCheckHolder::AdvStoryCheckHolder() {
 
 void AdvStoryCheckHolder::Initialize() {
     m_storyCheck = new SavedataAnalyzer::StoryCheck(SaveData::Instance());
-    m_storyCheck->fn_801ABDB8();
+    m_storyCheck->Analyze();
 }
 
 void AdvStoryCheckHolder::Finalize() {
