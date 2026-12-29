@@ -67,7 +67,7 @@ void EnemyTarget::UpdatePositions() {
         boost::shared_ptr<Target> target = m_targets[i];
 
         if (target.get() != 0 && target->TestFlags(1)) {
-            Matrix34 *matrix = m_enemy->m_display->fn_8019448C(m_descs[i].nodeId);
+            Matrix34 *matrix = m_enemy->m_display->GetNodeMatrix(m_descs[i].nodeId);
 
             if (matrix != 0) {
                 fn_800CCE38(target.get(), GetTranslation(matrix));

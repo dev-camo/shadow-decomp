@@ -251,8 +251,8 @@ BkSoldierBase::~BkSoldierBase() {
         delete field_0x354;
         field_0x354 = 0;
     }
-    if (EnemyDispCommon::field_0x14) {
-        _stMtnPlayWork *motion = EnemyDispCommon::field_0x14->GetPlayWork();
+    if (m_render) {
+        _stMtnPlayWork *motion = m_render->GetPlayWork();
         if (motion != 0) {
             stMtnSetNodeCallback(motion, 21, 0, 0);
         }
@@ -430,9 +430,8 @@ void BkSoldierBase::fn_801919C0() {
     int key = m_resourceKey;
     unsigned int boneId = resources->GetBoneId(key, 6);
     u32 motionId = resources->GetMotionId(key, 8);
-    EnemyDispCommon::field_0x14 =
-        EnemyRender::Create(key, Unk801A35ACDescriptor(lbl_805F5250, 1), boneId, motionId);
-    _stMtnPlayWork *motion = EnemyDispCommon::field_0x14->GetPlayWork();
+    m_render = EnemyRender::Create(key, Unk801A35ACDescriptor(lbl_805F5250, 1), boneId, motionId);
+    _stMtnPlayWork *motion = m_render->GetPlayWork();
     if (motion != 0) {
         stMtnSetNodeCallback(motion, 21, fn_8018F630, this);
     }
@@ -489,7 +488,7 @@ void BkSoldierBase::fn_8019B3A8(float dt) {
             }
         }
         field_0x365 = false;
-        Matrix34 *frame = m_enemy->m_display->fn_8017CC74()->fn_801A46E4(0x18);
+        Matrix34 *frame = m_enemy->m_display->GetMotion()->GetNodeMatrix(0x18);
         field_0x354->fn_801AB650(frame);
         field_0x354->SetAlpha(GetAlpha());
         field_0x354->fn_801AB4F4(dt);

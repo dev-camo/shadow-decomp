@@ -340,8 +340,7 @@ void GunSoldierBase::fn_801919C0() {
     int key = m_resourceKey;
     unsigned int boneId = resources->GetBoneId(key, 7);
     u32 motionId = resources->GetMotionId(key, 8);
-    EnemyDispCommon::field_0x14 =
-        EnemyRender::Create(key, Unk801A35ACDescriptor(parts, 2), boneId, motionId);
+    m_render = EnemyRender::Create(key, Unk801A35ACDescriptor(parts, 2), boneId, motionId);
 }
 
 void GunSoldierBase::fn_801A9138() {
@@ -460,7 +459,7 @@ void GunSoldierBase::fn_8019B3A8(float dt) {
         field_0x354 = false;
     }
     if (m_weapon != 0) {
-        Matrix34 *matrix = m_display->fn_8017CC74()->fn_801A46E4(0x18);
+        Matrix34 *matrix = m_display->GetMotion()->GetNodeMatrix(0x18);
         m_weapon->fn_801AB650(matrix);
         m_weapon->SetAlpha(GetAlpha());
         m_weapon->fn_801AB4F4(dt);

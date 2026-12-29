@@ -55,7 +55,7 @@ void EnemyCharaColliModule::fn_801A9C70() {
             GetEnemyCollisionData(m_enemy->GetResourceKey(), index);
         if (ranges != 0) {
             collision = CharaColliManagerSingleton::Instance()->CreateGeneralBone(
-                m_enemy->GetCharInfo(), ranges, m_enemy->m_display->fn_8017CC74()->GetControl(),
+                m_enemy->GetCharInfo(), ranges, m_enemy->m_display->GetMotion()->GetControl(),
                 group, 0);
         }
     }
@@ -67,9 +67,9 @@ void EnemyCharaColliModule::fn_801A9C70() {
         ranges[0].shape.data = &sphere;
         ranges[0].field_0xC = m_enemy->m_parameter->GetCenterNodeId();
 
-        if (m_enemy->m_display->fn_8017CC74() != 0) {
+        if (m_enemy->m_display->GetMotion() != 0) {
             collision = CharaColliManagerSingleton::Instance()->CreateGeneralBone(
-                m_enemy->GetCharInfo(), ranges, m_enemy->m_display->fn_8017CC74()->GetControl(),
+                m_enemy->GetCharInfo(), ranges, m_enemy->m_display->GetMotion()->GetControl(),
                 group, 0);
         } else {
             collision = CharaColliManagerSingleton::Instance()->CreateSphere(
@@ -390,12 +390,12 @@ bool EnemyStatusCommon::IsDamageTimerActive() {
 }
 
 void EnemyStatusCommon::fn_801A8440(float) {
-    m_motionSequence.fn_800C9554(m_enemy->m_display->fn_8017CC74()->GetControl());
+    m_motionSequence.fn_800C9554(m_enemy->m_display->GetMotion()->GetControl());
 }
 
 void EnemyStatusCommon::fn_801A83D8(float dt) {
-    Unk801A4430 *model = m_enemy->m_display->fn_8017CC74();
-    m_motionSequence.fn_800C9178(model->GetControl(), model->m_firstMotionId, dt);
+    Unk801A4430 *motion = m_enemy->m_display->GetMotion();
+    m_motionSequence.fn_800C9178(motion->GetControl(), motion->m_firstMotionId, dt);
 }
 
 bool EnemyStatusCommon::TakeDamage(float damage) {

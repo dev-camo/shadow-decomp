@@ -179,7 +179,7 @@ void Belt::Update(float dt) {
     if (m_belt == NULL) {
         Finish();
     } else if (m_belt != NULL) {
-        m_belt->AddPoint(GetTranslation(m_owner->fn_8019448C(1)));
+        m_belt->AddPoint(GetTranslation(m_owner->GetNodeMatrix(1)));
     }
 }
 
@@ -246,8 +246,8 @@ void EggShadowAndroid::fn_801919C0() {
     int shadowKey = CharacterResourceManagerSingleton::Instance()->GetResourceKey(
         CharacterResourceManager::KIND_SHADOW);
     unsigned int motionId = resources->GetMotionId(shadowKey, "SHADOW.MTP");
-    EnemyDispCommon::field_0x14 = EnemyRender::Create(
-        m_enemy->GetResourceKey(), Unk801A35ACDescriptor(s_androidModelParts, 1), boneId, motionId);
+    m_render = EnemyRender::Create(m_enemy->GetResourceKey(),
+                                   Unk801A35ACDescriptor(s_androidModelParts, 1), boneId, motionId);
 }
 
 void EggShadowAndroid::fn_8019B3A0() {
@@ -264,14 +264,14 @@ void EggShadowAndroid::fn_8019B3A8(float dt) {
         m_noGravity = false;
     }
     if (!m_jumpEffect.expired()) {
-        m_jumpEffectMatrix = *fn_8019448C(1);
+        m_jumpEffectMatrix = *GetNodeMatrix(1);
         m_jumpEffectMatrix.Translate(Vector3(0.0f, MetersToUnits(0.12f), MetersToUnits(-0.16f)));
     }
     if (!m_flightEffect.expired()) {
         Vector3 direction(GetVelocity().Normalized());
         Angle2 angles = ForwardToAngles(direction);
         m_flightEffectMatrix.SetIdentity();
-        m_flightEffectMatrix.Translate(GetTranslation(fn_8019448C(1)));
+        m_flightEffectMatrix.Translate(GetTranslation(GetNodeMatrix(1)));
         m_flightEffectMatrix.Translate(direction * 5.0f);
         m_flightEffectMatrix.RotateY(angles.y);
         m_flightEffectMatrix.RotateX(angles.x);
@@ -336,7 +336,7 @@ void EggShadowAndroid::ReleaseLockonTarget() {
 
 void EggShadowAndroid::ShootMissile() {
     if (m_lockonTarget) {
-        Matrix34 *frame = fn_8019448C(m_muzzleIndex * 1000 + 1000);
+        Matrix34 *frame = GetNodeMatrix(m_muzzleIndex * 1000 + 1000);
         if (frame) {
             Vector3 position;
             GetTranslation(&position, frame);

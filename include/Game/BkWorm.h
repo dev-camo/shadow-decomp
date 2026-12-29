@@ -51,7 +51,7 @@ CHECK_SIZEOF(UnkBkWormSetData_801931A8, 0x28);
 
 /* One entry of the weapon table that WeaponType indexes (placeholder type name). */
 struct UnkBkWormWeapon_804C97C0 {
-    /* The model frames (name inferred) the shots start from: ids for the display's fn_8019448C. */
+    /* Node ids for the shots' starting positions, passed to GetNodeMatrix. */
     /* 0x0 */ const int *frames;
     /* 0x4 */ int count;
     /* The weapon kind of the bullets (Weapon::Bullet::Create) and of the weapon that the enemy

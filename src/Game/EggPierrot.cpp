@@ -111,9 +111,9 @@ void BakudanManager::Update() {
         break;
     case STATE_THROW: {
         if (boost::shared_ptr<ThrowBomb> bomb = m_bombs[2].lock()) {
-            Unk801A4430 *frames = m_owner->fn_8017CC74();
-            if (frames != 0 && frames->fn_801A46E4(s_bombFrames[2]) != 0) {
-                Vector3 start(GetMatrixTranslation(*frames->fn_801A46E4(s_bombFrames[2])));
+            Unk801A4430 *motion = m_owner->GetMotion();
+            if (motion != 0 && motion->GetNodeMatrix(s_bombFrames[2]) != 0) {
+                Vector3 start(GetMatrixTranslation(*motion->GetNodeMatrix(s_bombFrames[2])));
                 Vector3 toTarget(m_owner->m_control->GetTargetPosition() - start);
                 // Throws only when the target lies ahead: the dot product of the (unnormalized)
                 // offset to it and the enemy's facing must exceed 0.5.
@@ -213,9 +213,9 @@ void BakudanManager::FadeOut() {
 void BakudanManager::UpdatePositions() {
     for (int i = 0; i < 3; i++) {
         if (boost::shared_ptr<ThrowBomb> bomb = m_bombs[i].lock()) {
-            Unk801A4430 *frames = m_owner->fn_8017CC74();
-            if (frames != 0 && frames->fn_801A46E4(s_bombFrames[i]) != 0) {
-                bomb->SetMatrix(frames->fn_801A46E4(s_bombFrames[i]));
+            Unk801A4430 *motion = m_owner->GetMotion();
+            if (motion != 0 && motion->GetNodeMatrix(s_bombFrames[i]) != 0) {
+                bomb->SetMatrix(motion->GetNodeMatrix(s_bombFrames[i]));
             }
         }
     }
@@ -308,7 +308,7 @@ void PierrotBall::Update() {
     if (m_target) {
         fn_800CCE38(m_target.get(), center);
     }
-    m_model.fn_801A39E0(m_owner->fn_80181038()->GetAlpha());
+    m_model.fn_801A39E0(m_owner->GetRender()->GetAlpha());
 }
 
 void PierrotBall::Explode() {
@@ -496,8 +496,7 @@ void EggPierrot::fn_801919C0() {
     static const Unk801A35ACEntry s_modelParts[1] = {
         {4, -1},
     };
-    EnemyDispCommon::field_0x14 =
-        EnemyRender::Create(key, Unk801A35ACDescriptor(s_modelParts, 1), boneId, motionId);
+    m_render = EnemyRender::Create(key, Unk801A35ACDescriptor(s_modelParts, 1), boneId, motionId);
 }
 
 void EggPierrot::fn_8019B3A0() {

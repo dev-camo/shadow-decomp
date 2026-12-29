@@ -202,8 +202,8 @@ void BkWingLargeBase::fn_801919C0() {
     unsigned int boneId = resources->GetBoneId(key, 5);
     u32 motionId = resources->GetMotionId(key, 8);
     int alternate = ((m_setData.type >> 4) & 0xF) ? 1 : 0;
-    EnemyDispCommon::field_0x14 = EnemyRender::Create(
-        key, Unk801A35ACDescriptor(&s_wingModels[alternate], 1), boneId, motionId);
+    m_render = EnemyRender::Create(key, Unk801A35ACDescriptor(&s_wingModels[alternate], 1), boneId,
+                                   motionId);
 }
 
 void BkWingLargeBase::fn_8019B35C(SetAdapter *owner) {

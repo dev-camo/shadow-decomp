@@ -391,7 +391,7 @@ static void StretchChaosArm(_stMtnCallbackParam *data) {
         ratio = distance / range;
     }
     u32 armIndex = data->nodeId != 0x1774 ? 1 : 0;
-    if (chaos->fn_8017CC74()->fn_801A4494() == 1) {
+    if (chaos->GetMotion()->fn_801A4494() == 1) {
         Vector3 local(node.Inverse() * chaos->GetDestination());
         Vector3 direction(local.Normalized());
         angles = ForwardToAngles(direction);
@@ -479,8 +479,8 @@ BkChaos::~BkChaos() {
     while (m_chibis.size() != 0) {
         delete m_chibis.front();
     }
-    if (EnemyDispCommon::field_0x14) {
-        _stMtnPlayWork *motion = EnemyDispCommon::field_0x14->GetPlayWork();
+    if (m_render) {
+        _stMtnPlayWork *motion = m_render->GetPlayWork();
         if (motion != 0) {
             stMtnSetNodeCallback(motion, 0x1773, 0, 0);
             stMtnSetNodeCallback(motion, 0xFA0, 0, 0);
@@ -553,9 +553,9 @@ void BkChaos::fn_801919C0() {
     int key = m_resourceKey;
     unsigned int boneId = resources->GetBoneId(key, 11);
     u32 motionId = resources->GetMotionId(key, 14);
-    EnemyDispCommon::field_0x14 =
+    m_render =
         EnemyRender::Create(key, Unk801A35ACDescriptor(s_chaosModelParts, 3), boneId, motionId);
-    _stMtnPlayWork *motion = EnemyDispCommon::field_0x14->GetPlayWork();
+    _stMtnPlayWork *motion = m_render->GetPlayWork();
     if (motion != 0) {
         stMtnSetNodeCallback(motion, 0x1773, ScaleChaosBody, &m_bodyScale);
         stMtnSetNodeCallback(motion, 0xFA0, CopyNodePosition, motion);
@@ -606,7 +606,7 @@ void BkChaos::fn_8019B3A8(float dt) {
     EnemyDispCommon::fn_8019B3A8(dt);
     if (m_bodyScale > 0.2f) {
         if (m_bodyEffect.expired()) {
-            m_bodyEffect = LaunchEnemyEffectFollowingMatrix(fn_8019448C(0x1F40), 0x2AB);
+            m_bodyEffect = LaunchEnemyEffectFollowingMatrix(GetNodeMatrix(0x1F40), 0x2AB);
         }
     } else if (!m_bodyEffect.expired()) {
         m_bodyEffect.lock()->RequestStop();
@@ -634,8 +634,8 @@ void BkChaos::fn_8019B408(EnemyMotionEventArg &event) {
     EnemyDispCommon::fn_8019B408(event);
     if (m_bodyScale > 0.0f && event.field_0x0 == 0xD000) {
         const int *data = static_cast<const int *>(event.field_0x4);
-        Vector3 first(GetMatrixTranslation(*fn_8019448C(0x177A)));
-        Vector3 second(GetMatrixTranslation(*fn_8019448C(0x1784)));
+        Vector3 first(GetMatrixTranslation(*GetNodeMatrix(0x177A)));
+        Vector3 second(GetMatrixTranslation(*GetNodeMatrix(0x1784)));
         Vector3 center((first + second) * 0.5f);
         switch (data[1]) {
         case 1: {
@@ -673,11 +673,11 @@ bool BkChaos::fn_8019B40C(UnkEnemyDispEvent_8019B40C *event) {
 }
 
 void BkChaos::fn_801834D4() {
-    Matrix34 *matrix = fn_8019448C(0x1388);
+    Matrix34 *matrix = GetNodeMatrix(0x1388);
     if (matrix != 0) {
         LaunchEnemyEffectAtMatrix(matrix, 0x72);
     }
-    matrix = fn_8019448C(0x1F40);
+    matrix = GetNodeMatrix(0x1F40);
     if (matrix != 0) {
         LaunchEnemyEffectAtMatrix(matrix, 0x1F3);
     }
@@ -786,7 +786,7 @@ void BkChaos::ReleaseChibis() {
 }
 
 Vector3 BkChaos::GetBodyPosition() {
-    Matrix34 *matrix = EnemyDispCommon::field_0x14->GetNodeMatrix(0x1773);
+    Matrix34 *matrix = m_render->GetNodeMatrix(0x1773);
     if (matrix != 0) {
         return GetMatrixTranslation(*matrix);
     }

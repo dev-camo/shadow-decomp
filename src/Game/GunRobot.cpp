@@ -234,9 +234,8 @@ void GunRobot::fn_801919C0() {
     int key = m_resourceKey;
     unsigned int boneId = resources->GetBoneId(key, 10);
     u32 motionId = resources->GetMotionId(key, 12);
-    EnemyDispCommon::field_0x14 =
-        EnemyRender::Create(key, s_parts[m_setData.bodyType], boneId, motionId);
-    _stMtnPlayWork *motion = EnemyDispCommon::field_0x14->GetPlayWork();
+    m_render = EnemyRender::Create(key, s_parts[m_setData.bodyType], boneId, motionId);
+    _stMtnPlayWork *motion = m_render->GetPlayWork();
     if (motion != 0) {
         stMtnSetNodeCallback(motion, 25, fn_801963D0, this);
     }
@@ -260,7 +259,7 @@ void GunRobot::fn_8019B3A0() {
 void GunRobot::fn_8019B3A8(float dt) {
     EnemyWalkerCommon::fn_8019B3A8(dt);
     if (m_weapon != 0) {
-        Matrix34 *matrix = m_enemy->m_display->fn_8017CC74()->fn_801A46E4(0xD49);
+        Matrix34 *matrix = m_enemy->m_display->GetMotion()->GetNodeMatrix(0xD49);
         m_weapon->fn_801AB590(matrix);
         m_weapon->SetAlpha(GetAlpha());
         m_weapon->fn_801AB4F4(dt);

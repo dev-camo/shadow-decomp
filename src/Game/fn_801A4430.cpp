@@ -70,7 +70,7 @@ bool Unk801A4430::fn_801A4810() {
     return stMtnControlWorkFlag(m_control, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0;
 }
 
-Matrix34 *Unk801A4430::fn_801A46E4(unsigned int nodeId) {
+Matrix34 *Unk801A4430::GetNodeMatrix(unsigned int nodeId) {
     MotionTransform *transform = stMtnGetNodeTransform(m_control, nodeId);
     if (transform == 0) {
         return 0;

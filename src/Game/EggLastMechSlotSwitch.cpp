@@ -52,7 +52,7 @@ static const float s_wobbleSpeed = 200.0f * g_pi;
  * ordinary function, called out of line at 0x80336CE4. Revisit when the original declaration of
  * the node lookup is known. */
 inline Matrix34 *SlotSwitch::GetNodeMatrix() {
-    return m_mech->GetMotionControl()->fn_801A46E4(m_nodeId);
+    return m_mech->GetMotionControl()->GetNodeMatrix(m_nodeId);
 }
 
 SlotSwitch::SlotSwitch(EggLastMech *mech, int index)

@@ -42,10 +42,10 @@ EnemyDispCommon::EnemyDispCommon() {
 EnemyDispCommon::~EnemyDispCommon() {}
 
 void EnemyDispCommon::fn_8019B404(const Vector3 &position, Angle3 rotation) {
-    if (field_0x14) {
-        field_0x14->SetPose(position, rotation);
-        field_0x14->UpdateMotion(1.0f);
-        field_0x14->UpdateModel();
+    if (m_render) {
+        m_render->SetPose(position, rotation);
+        m_render->UpdateMotion(1.0f);
+        m_render->UpdateModel();
     }
 }
 
@@ -56,12 +56,12 @@ void EnemyDispCommon::fn_8019B3A0() {
     // The original gets the resource manager and does not use it (USA 0x801A1720).
     ResourceManager::Instance();
     fn_801919C0();
-    if (field_0x14) {
-        field_0x14->SetPose(m_enemy->GetPosition(), m_enemy->GetRotation());
-        field_0x14->UpdateMotion(0.0f);
-        field_0x14->Hide();
-        field_0x14->SetAlpha(m_enemy->GetAlpha());
-        field_0x14->SetMotionEventCallback(boost::function1<void, EnemyMotionEventArg &>(
+    if (m_render) {
+        m_render->SetPose(m_enemy->GetPosition(), m_enemy->GetRotation());
+        m_render->UpdateMotion(0.0f);
+        m_render->Hide();
+        m_render->SetAlpha(m_enemy->GetAlpha());
+        m_render->SetMotionEventCallback(boost::function1<void, EnemyMotionEventArg &>(
             boost::bind(&EnemyDispCommon::fn_8019B408, this, _1)));
     }
     field_0x24 = fn_800BED6C();
@@ -98,9 +98,9 @@ void EnemyDispCommon::fn_801A128C() {
         return;
     }
     Vector3 position;
-    Unk801A4430 *motion = m_enemy->m_display->fn_8017CC74();
+    Unk801A4430 *motion = m_enemy->m_display->GetMotion();
     Matrix34 *frame;
-    if (motion && (frame = motion->fn_801A46E4(m_enemy->m_parameter->GetCenterNodeId())) != 0) {
+    if (motion && (frame = motion->GetNodeMatrix(m_enemy->m_parameter->GetCenterNodeId())) != 0) {
         GetTranslation(&position, frame);
     } else {
         position = m_enemy->GetPosition();
@@ -125,7 +125,7 @@ void EnemyDispCommon::fn_801A102C() {
             }
             field_0x24->SetValue(value);
 
-            Matrix34 *frame = fn_8019448C(m_enemy->m_parameter->GetCenterNodeId());
+            Matrix34 *frame = GetNodeMatrix(m_enemy->m_parameter->GetCenterNodeId());
             Vector3 position(m_enemy->GetPosition());
             if (frame) {
                 GetTranslation(&position, frame);
@@ -159,9 +159,9 @@ void EnemyDispCommon::fn_801A102C() {
 }
 
 void EnemyDispCommon::fn_8019B3A4(float dt) {
-    if (field_0x14) {
-        field_0x14->SetPose(m_enemy->GetPosition(), m_enemy->GetRotation());
-        field_0x14->UpdateMotion(dt);
+    if (m_render) {
+        m_render->SetPose(m_enemy->GetPosition(), m_enemy->GetRotation());
+        m_render->UpdateMotion(dt);
     }
 }
 
@@ -169,7 +169,7 @@ void EnemyDispCommon::fn_8019B3A4(float dt) {
  * from the status slots it reads), hides or shows it, then updates the HP gauge and the shadow.
  * The timer field_0x1C counts down by dt. */
 void EnemyDispCommon::fn_8019B3A8(float dt) {
-    if (field_0x14) {
+    if (m_render) {
         Vector3 offset(m_enemy->GetPosition());
         if (m_enemy->m_status->fn_8017B6F8() != m_enemy->m_parameter->fn_8019B4D0() &&
             m_enemy->m_status->fn_8017B6F8() != m_enemy->m_parameter->fn_80180C58()) {
@@ -183,7 +183,7 @@ void EnemyDispCommon::fn_8019B3A8(float dt) {
         } else {
             field_0x1C = 0.0f;
         }
-        field_0x14->SetAlpha(m_enemy->GetAlpha());
+        m_render->SetAlpha(m_enemy->GetAlpha());
 
         // Hide clears rpATOMICRENDER on the model's atomics and Show sets it
         // again; field_0x20 records that the model is hidden.
@@ -197,20 +197,20 @@ void EnemyDispCommon::fn_8019B3A8(float dt) {
         if (hidden) {
             if (!field_0x20) {
                 field_0x20 = true;
-                field_0x14->Hide();
+                m_render->Hide();
             }
         } else if (field_0x20) {
             field_0x20 = false;
-            field_0x14->Show();
+            m_render->Show();
         }
 
-        field_0x14->SetPosition(offset);
-        field_0x14->SetRotation(m_enemy->GetRotation());
-        const Matrix34 *transform = fn_8019B3AC();
+        m_render->SetPosition(offset);
+        m_render->SetRotation(m_enemy->GetRotation());
+        const Matrix34 *transform = GetExtraTransform();
         if (transform) {
-            field_0x14->UpdateModel(transform);
+            m_render->UpdateModel(transform);
         } else {
-            field_0x14->UpdateModel();
+            m_render->UpdateModel();
         }
         fn_801A102C();
         fn_801A128C();
@@ -218,17 +218,17 @@ void EnemyDispCommon::fn_8019B3A8(float dt) {
     field_0x3C = 1.0f;
 }
 
-Unk801A4430 *EnemyDispCommon::fn_8017CC74() {
-    return field_0x14->GetMotion();
+Unk801A4430 *EnemyDispCommon::GetMotion() {
+    return m_render->GetMotion();
 }
 
-Unk801A35AC *EnemyDispCommon::fn_8019B3B4() {
-    return field_0x14->GetModel();
+Unk801A35AC *EnemyDispCommon::GetModel() {
+    return m_render->GetModel();
 }
 
-Matrix34 *EnemyDispCommon::fn_8019448C(unsigned int frameId) {
-    if (field_0x14) {
-        return field_0x14->GetNodeMatrix(frameId);
+Matrix34 *EnemyDispCommon::GetNodeMatrix(unsigned int nodeId) {
+    if (m_render) {
+        return m_render->GetNodeMatrix(nodeId);
     }
     return 0;
 }
@@ -236,9 +236,9 @@ Matrix34 *EnemyDispCommon::fn_8019448C(unsigned int frameId) {
 /* fn_8019B3BC and fn_8019B3DC assign the model's vector to a local (Vector3::operator=)
  * and return a copy of it, as the original does. */
 Vector3 EnemyDispCommon::fn_8019B3BC() {
-    if (field_0x21 && field_0x14) {
+    if (field_0x21 && m_render) {
         Vector3 result;
-        result = field_0x14->GetMovement() * field_0x3C;
+        result = m_render->GetMovement() * field_0x3C;
         return result;
     }
     return g_zeroVector;
@@ -253,9 +253,9 @@ float EnemyDispCommon::fn_8019B3FC() {
 }
 
 Vector3 EnemyDispCommon::fn_8019B3DC() {
-    if (field_0x14) {
+    if (m_render) {
         Vector3 result;
-        result = field_0x14->GetPosition();
+        result = m_render->GetPosition();
         return result;
     }
     return g_zeroVector;
@@ -263,8 +263,8 @@ Vector3 EnemyDispCommon::fn_8019B3DC() {
 
 void EnemyDispCommon::fn_8017F234(bool flag) {
     field_0x21 = flag;
-    if (field_0x14) {
-        field_0x14->GetMotion()->fn_801A44DC(!flag);
+    if (m_render) {
+        m_render->GetMotion()->fn_801A44DC(!flag);
     }
 }
 
@@ -333,7 +333,7 @@ void EnemyDispCommon::fn_8019B414(const Vector3 &position, const Vector3 &direct
 /* The enemy group selects the effect at the center node and the sound at the enemy's
  * position. GUN soldiers skip both, and Bigfoot uses its own sound. */
 void EnemyDispCommon::fn_801834D4() {
-    Matrix34 *frame = fn_8019448C(m_enemy->m_parameter->GetCenterNodeId());
+    Matrix34 *frame = GetNodeMatrix(m_enemy->m_parameter->GetCenterNodeId());
     if (frame) {
         switch (m_enemy->m_parameter->GetGroup()) {
         case ENEMY_GROUP_GUN:
@@ -364,7 +364,7 @@ void EnemyDispCommon::fn_801834D4() {
 
 /* As fn_8019B418, without the sound. */
 void EnemyDispCommon::fn_801812C8() {
-    Matrix34 *frame = fn_8019448C(m_enemy->m_parameter->GetCenterNodeId());
+    Matrix34 *frame = GetNodeMatrix(m_enemy->m_parameter->GetCenterNodeId());
     if (frame) {
         LaunchEnemyEffectAtMatrix(frame, 0xE0);
     }
@@ -372,7 +372,7 @@ void EnemyDispCommon::fn_801812C8() {
 
 /* Skip both effect 0xE0 and its sound if the center node is missing. */
 void EnemyDispCommon::fn_8019B418() {
-    Matrix34 *frame = fn_8019448C(m_enemy->m_parameter->GetCenterNodeId());
+    Matrix34 *frame = GetNodeMatrix(m_enemy->m_parameter->GetCenterNodeId());
     if (frame) {
         LaunchEnemyEffectAtMatrix(frame, 0xE0);
         m_enemy->PlaySound(SE_SY21_WARPOUT);

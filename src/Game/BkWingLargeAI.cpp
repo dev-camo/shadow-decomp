@@ -183,7 +183,7 @@ void BkWingLargeAI::CreateVehicle() {
 }
 
 void EnemyAIState_BkWingLargeAI_ResistVacuum::Enter() {
-    m_ai->m_enemy->m_display->fn_80181038()->SetSpeedScale(3.0f);
+    m_ai->m_enemy->m_display->GetRender()->SetSpeedScale(3.0f);
     if (m_ai->m_enemy->m_status->fn_8017B6F8() != 3) {
         m_ai->m_enemy->m_status->fn_8017B61C(3, true);
     }
@@ -199,7 +199,7 @@ void EnemyAIState_BkWingLargeAI_ResistVacuum::Update() {
 }
 
 void EnemyAIState_BkWingLargeAI_ResistVacuum::Exit() {
-    m_ai->m_enemy->m_display->fn_80181038()->SetSpeedScale(1.0f);
+    m_ai->m_enemy->m_display->GetRender()->SetSpeedScale(1.0f);
 }
 
 void EnemyAIState_BkWingLargeAI_Caution::Enter() {

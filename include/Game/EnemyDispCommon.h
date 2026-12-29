@@ -29,15 +29,16 @@ class EnemyDispCommon : public virtual EnemyReferer, public EnemyDispFunc {
     virtual void fn_8019B3A8(float);
     // Slots 0x14, 0x20 and 0x58 are defined in the class: the DOL keeps the EggPawn file's copies
     // (0x8017B5A8, 0x8017B5B0 and 0x8017B614, USA), among that file's copies for EggPawn's vtable.
-    virtual const Matrix34 *fn_8019B3AC() {
+    virtual const Matrix34 *GetExtraTransform() {
         return 0;
     }
-    virtual Unk801A35AC *fn_8019B3B4();
-    virtual Unk801A4430 *fn_8017CC74();
-    virtual boost::shared_ptr<EnemyRender> fn_80181038() {
-        return field_0x14;
+    /* GetModel and GetMotion require a live render object. */
+    virtual Unk801A35AC *GetModel();
+    virtual Unk801A4430 *GetMotion();
+    virtual boost::shared_ptr<EnemyRender> GetRender() {
+        return m_render;
     }
-    virtual Matrix34 *fn_8019448C(unsigned int);
+    virtual Matrix34 *GetNodeMatrix(unsigned int nodeId);
     virtual Vector3 fn_8019B3BC();
     virtual Vector3 fn_8019B3DC();
     virtual void fn_80188E0C(float);
@@ -55,7 +56,7 @@ class EnemyDispCommon : public virtual EnemyReferer, public EnemyDispFunc {
     }
     virtual void fn_801919C0() = 0;
 
-    /* 0x14 */ boost::shared_ptr<EnemyRender> field_0x14;
+    /* 0x14 */ boost::shared_ptr<EnemyRender> m_render;
     /* 0x1C */ float field_0x1C;
     // Flags (bool inferred); the constructor sets all three. 0x20 is set while the model is hidden
     // (slot 0x10). Slot 0x3C stores its argument in 0x21 (0x801A0B10, USA) and slot 0x58 in 0x22.
@@ -77,13 +78,14 @@ class EnemyDispCommon : public virtual EnemyReferer, public EnemyDispFunc {
      * and 0x10). */
     void fn_801A102C();
 
-    // Not copyable (declared only, as in C++03): the callback installed on the model at 0x14
+    // Not copyable (declared only, as in C++03). The callback installed on m_render
     // (USA 0x801A1814) is bound to this instance (0x801A17A4), so a memberwise copy would share
     // the model while its callback still targets the original. The native copy contract is not
     // recovered.
     EnemyDispCommon(const EnemyDispCommon &);
     EnemyDispCommon &operator=(const EnemyDispCommon &);
 };
+CHECK_OFFSETOF(EnemyDispCommon, m_render, 0x14);
 CHECK_OFFSETOF(EnemyDispCommon, field_0x1C, 0x1C);
 CHECK_OFFSETOF(EnemyDispCommon, field_0x22, 0x22);
 CHECK_OFFSETOF(EnemyDispCommon, field_0x24, 0x24);

@@ -74,7 +74,7 @@ UnkEnemyShieldState_801A7478::UnkEnemyShieldState_801A7478(Enemy *owner)
 void UnkEnemyShieldState_801A7478::fn_801A7D90(const Unk801A35ACDescriptor &parts, int id) {
     if (m_owner != 0) {
         m_model.fn_801A3CE4(m_owner->GetResourceKey(), parts, 0);
-        Unk801A35AC *dispModel = m_owner->m_display->fn_8019B3B4();
+        Unk801A35AC *dispModel = m_owner->m_display->GetModel();
         if (dispModel != 0) {
             RwFrame *frame = dispModel->fn_801A3704(id);
             if (frame != 0) {

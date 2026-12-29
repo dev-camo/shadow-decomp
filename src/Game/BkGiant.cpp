@@ -181,8 +181,7 @@ void BkGiant::fn_801919C0() {
     int key = m_resourceKey;
     unsigned int boneId = resources->GetBoneId(key, 4);
     unsigned int motionId = resources->GetMotionId(key, 6);
-    EnemyDispCommon::field_0x14 =
-        EnemyRender::Create(key, Unk801A35ACDescriptor(s_modelParts, 1), boneId, motionId);
+    m_render = EnemyRender::Create(key, Unk801A35ACDescriptor(s_modelParts, 1), boneId, motionId);
 }
 
 void BkGiant::fn_8019B3A0() {
@@ -229,7 +228,7 @@ void BkGiant::fn_8019B3A8(float dt) {
         }
     }
     if (m_weapon != NULL) {
-        Matrix34 *matrix = m_display->fn_8017CC74()->fn_801A46E4(0x1C);
+        Matrix34 *matrix = m_display->GetMotion()->GetNodeMatrix(0x1C);
         m_weapon->fn_801AB590(matrix);
         m_weapon->SetAlpha(GetAlpha());
         m_weapon->fn_801AB4F4(dt);
@@ -342,7 +341,7 @@ ScoreId BkGiant::GetScoreId() {
 }
 
 void BkGiant::fn_801834D4() {
-    Matrix34 *matrix = fn_8019448C(m_enemy->m_parameter->GetCenterNodeId());
+    Matrix34 *matrix = GetNodeMatrix(m_enemy->m_parameter->GetCenterNodeId());
     if (matrix != 0) {
         PlaySound(SE_EN010_HUGEBKEXPL);
         LaunchEnemyEffectAtMatrix(matrix, 0x23D);

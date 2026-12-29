@@ -207,8 +207,8 @@ GunBigfoot::~GunBigfoot() {
         m_weapon = NULL;
     }
     m_hoverSound.Stop();
-    if (EnemyDispCommon::field_0x14) {
-        _stMtnPlayWork *motion = EnemyDispCommon::field_0x14->GetPlayWork();
+    if (m_render) {
+        _stMtnPlayWork *motion = m_render->GetPlayWork();
         if (motion != 0) {
             stMtnSetNodeCallback(motion, 0xC9E, NULL, NULL);
         }
@@ -280,10 +280,10 @@ void GunBigfoot::fn_801919C0() {
     unsigned int boneId = resources->GetBoneId(
         key, m_setData.weaponType != WEAPON_VULCAN ? PACK_MISSILE : PACK_VULCAN);
     unsigned int motionId = resources->GetMotionId(key, 10);
-    EnemyDispCommon::field_0x14 = EnemyRender::Create(
+    m_render = EnemyRender::Create(
         key, Unk801A35ACDescriptor(s_modelParts[m_setData.weaponType], 2), boneId, motionId);
-    if (EnemyDispCommon::field_0x14) {
-        _stMtnPlayWork *motion = EnemyDispCommon::field_0x14->GetPlayWork();
+    if (m_render) {
+        _stMtnPlayWork *motion = m_render->GetPlayWork();
         if (motion != 0) {
             stMtnSetNodeCallback(motion, 0xC9E, AimGun, this);
         }
@@ -329,7 +329,7 @@ void GunBigfoot::FireWeapon() {
 }
 
 void GunBigfoot::FireVulcan() {
-    Matrix34 *frame = fn_8019448C(0xC9F);
+    Matrix34 *frame = GetNodeMatrix(0xC9F);
     if (frame) {
         Vector3 position;
         GetTranslation(&position, frame);
@@ -344,7 +344,7 @@ void GunBigfoot::FireVulcan() {
 }
 
 void GunBigfoot::FireMissile() {
-    Matrix34 *frame = fn_8019448C(m_missileIndex + 0xCD0);
+    Matrix34 *frame = GetNodeMatrix(m_missileIndex + 0xCD0);
     if (frame) {
         Vector3 position;
         GetTranslation(&position, frame);
