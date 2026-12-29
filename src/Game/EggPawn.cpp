@@ -138,7 +138,7 @@ const Weapon::Kind::Id lbl_804C62C4[4] = {Weapon::Kind::None, Weapon::Kind::EggG
 
 const char *EggPawn::s_name = "EggPawn";
 
-EggPawnBase::EggPawnBase() : EnemyWalker(ENEMY_EGG_PAWN), field_0x2E0(0) {
+EggPawnBase::EggPawnBase() : EnemyWalker(ENEMY_EGG_PAWN), m_weapon(0) {
     SetEnemy(this);
     fn_8019B4BC(&lbl_805F4F40);
     m_hasShield = false;
@@ -152,9 +152,9 @@ EggPawnBase::~EggPawnBase() {
         m_shield.lock()->Release();
         m_shield.reset();
     }
-    if (field_0x2E0 != 0) {
-        delete field_0x2E0;
-        field_0x2E0 = 0;
+    if (m_weapon != 0) {
+        delete m_weapon;
+        m_weapon = 0;
     }
 }
 
@@ -201,15 +201,15 @@ void EggPawnBase::fn_801A84DC() {
         m_shield.lock()->Detach();
         m_shield.reset();
     }
-    if (field_0x2E0 != 0) {
+    if (m_weapon != 0) {
         float yaw = GetRotation().y;
         if (m_enemy->m_status->GetDamageDirection() == DAMAGE_BACK) {
             yaw = -yaw;
         }
-        Vector3 offset = RotateY(Vector3(0.0f, 20.0f, 10.0f), yaw);
-        field_0x2E0->fn_801AA8A0(offset);
-        delete field_0x2E0;
-        field_0x2E0 = 0;
+        Vector3 velocity = RotateY(Vector3(0.0f, 20.0f, 10.0f), yaw);
+        m_weapon->Drop(velocity);
+        delete m_weapon;
+        m_weapon = 0;
         m_setData.weaponType = 0;
     }
 }
@@ -219,8 +219,8 @@ void EggPawnBase::fn_8019B3A0() {
     if (m_shield.expired() && m_hasShield) {
         m_shield = CreateShield();
     }
-    if (field_0x2E0 == 0 && fn_8017C8BC() != 0) {
-        field_0x2E0 =
+    if (m_weapon == 0 && fn_8017C8BC() != 0) {
+        m_weapon =
             new EnemyWeapon(boost::weak_ptr<CharInfo>(GetCharInfo()), lbl_804C62C4[fn_8017C8BC()]);
     }
     m_control->ResetCtrl();
@@ -228,10 +228,10 @@ void EggPawnBase::fn_8019B3A0() {
 
 void EggPawnBase::fn_8019B3A8(float dt) {
     EnemyWalkerCommon::fn_8019B3A8(dt);
-    if (field_0x2E0 != 0) {
-        field_0x2E0->fn_801AB650(m_enemy->m_display->GetMotion()->GetNodeMatrix(0xD49));
-        field_0x2E0->SetAlpha(GetAlpha());
-        field_0x2E0->fn_801AB4F4(dt);
+    if (m_weapon != 0) {
+        m_weapon->SetInvertedMountPose(m_enemy->m_display->GetMotion()->GetNodeMatrix(0xD49));
+        m_weapon->SetAlpha(GetAlpha());
+        m_weapon->Update(dt);
     }
     if (field_0x2F1) {
         if (!fn_8017CC40()) {
@@ -267,10 +267,10 @@ bool EggPawnBase::fn_8019B40C(UnkEnemyDispEvent_8019B40C *event) {
 
 void EggPawnBase::fn_8019B408(EnemyMotionEventArg &event) {
     EnemyDispCommon::fn_8019B408(event);
-    EnemyWeapon *weapon = field_0x2E0;
+    EnemyWeapon *weapon = m_weapon;
     if (weapon != 0 && event.eventId == 0x5000 && static_cast<const int *>(event.payload)[0] == 2) {
         weapon->field_0x0 = 0;
-        weapon->fn_801AB3F0();
+        weapon->Shoot();
     }
 }
 
@@ -414,8 +414,8 @@ WaitActMoveType EggPawnBase::GetWaitActMoveType() {
 void EggPawnBase::fn_801A7FA0() {
     if (m_setData.appearType != 0 || m_setData.appearType == 2) {
         if (!m_enemy->IsInBoundary(m_control->GetTargetPosition())) {
-            if (field_0x2E0 != 0) {
-                field_0x2E0->fn_801AA830();
+            if (m_weapon != 0) {
+                m_weapon->Hide();
             }
             m_enemy->m_status->fn_8017B710(0);
             m_enemy->m_status->fn_8017B718(1);
@@ -426,16 +426,16 @@ void EggPawnBase::fn_801A7FA0() {
                 field_0x2F0 = true;
                 fn_801812C8();
             }
-            if (field_0x2E0 != 0) {
-                field_0x2E0->fn_801AA830();
+            if (m_weapon != 0) {
+                m_weapon->Hide();
             }
             m_enemy->m_status->fn_8017B710(0);
             m_enemy->m_status->fn_8017B718(1);
             return;
         }
     }
-    if (field_0x2E0 != 0) {
-        field_0x2E0->fn_801AA868();
+    if (m_weapon != 0) {
+        m_weapon->Show();
     }
     m_status->fn_8017B718(0);
     m_status->fn_8017B710(1);

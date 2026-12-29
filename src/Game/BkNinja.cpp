@@ -300,13 +300,13 @@ void BkNinja::fn_801A7FA0() {
         fn_8017B718(1);
         fn_8017B710(0);
         if (m_weapon != 0) {
-            m_weapon->fn_801AA830();
+            m_weapon->Hide();
         }
     } else {
         fn_8017B718(0);
         fn_8017B710(1);
         if (m_weapon != 0) {
-            m_weapon->fn_801AA868();
+            m_weapon->Show();
         }
     }
 }
@@ -384,7 +384,7 @@ void BkNinja::fn_8019B3A8(float dt) {
         if (m_disappearRatio >= 1.0f && !fn_8017B728()) {
             fn_8017B718(1);
             if (m_weapon != 0) {
-                m_weapon->fn_801AA830();
+                m_weapon->Hide();
             }
             if (boost::shared_ptr<Vehicle::TVehicleBase> vehicle = m_vehicle.lock()) {
                 vehicle->fn_801B6210();
@@ -415,9 +415,9 @@ void BkNinja::fn_8019B3A8(float dt) {
     }
     if (m_weapon != 0) {
         Matrix34 *matrix = GetMotion()->GetNodeMatrix(0x18);
-        m_weapon->fn_801AB650(matrix);
+        m_weapon->SetInvertedMountPose(matrix);
         m_weapon->SetAlpha((1.0f - m_disappearRatio) * GetAlpha());
-        m_weapon->fn_801AB4F4(dt);
+        m_weapon->Update(dt);
     }
 }
 
@@ -433,7 +433,7 @@ void BkNinja::fn_8019B408(EnemyMotionEventArg &event) {
     EnemyWeapon *weapon = m_weapon;
     if (weapon != 0 && event.eventId == 0x5000 && static_cast<const int *>(event.payload)[0] == 2) {
         weapon->field_0x0 = 0;
-        weapon->fn_801AB3F0();
+        weapon->Shoot();
     }
 }
 
@@ -542,8 +542,8 @@ void BkNinja::fn_801A84DC() {
         if (GetDamageDirection() == DAMAGE_BACK) {
             yaw = -yaw;
         }
-        Vector3 offset = RotateY(Vector3(0.0f, 20.0f, 10.0f), yaw);
-        m_weapon->fn_801AA8A0(offset);
+        Vector3 velocity = RotateY(Vector3(0.0f, 20.0f, 10.0f), yaw);
+        m_weapon->Drop(velocity);
         delete m_weapon;
         m_weapon = 0;
     }
@@ -577,7 +577,7 @@ void BkNinja::StartAppear() {
     fn_8017B7FC(true);
     SetTargetsEnabled(true);
     if (m_weapon != 0) {
-        m_weapon->fn_801AA868();
+        m_weapon->Show();
     }
     if (boost::shared_ptr<Vehicle::TVehicleBase> vehicle = m_vehicle.lock()) {
         vehicle->fn_801B620C();

@@ -417,7 +417,7 @@ void EnemyAIState_BkSoldierAI_AttackVacuum::Update() {
         if (m_ai->m_turnControl.TurnYawToDirection(m_ai->m_targetInfo.GetDirection()) ||
             m_ai->m_timer.IsExpired()) {
             m_ai->m_enemy->m_status->fn_8017B61C(13, true);
-            m_ai->field_0x80->fn_8018D3B0();
+            m_ai->field_0x80->StartWeaponAttack();
             m_ai->m_enemy->SetDestination(m_ai->GetAimPosition(-1.0f));
             m_ai->field_0x80->m_aimArm = 1;
             m_ai->m_enemy->m_display->fn_8017F234(true);
@@ -433,7 +433,7 @@ void EnemyAIState_BkSoldierAI_AttackVacuum::Update() {
             m_ai->m_enemy->m_display->fn_8017F234(false);
             m_ai->field_0x80->m_aimArm = 0;
             m_ai->m_timer.Set(1.0f);
-            m_ai->field_0x80->fn_8018D34C();
+            m_ai->field_0x80->EndWeaponAttack();
             m_ai->m_step--;
             return;
         }
@@ -445,7 +445,7 @@ void EnemyAIState_BkSoldierAI_AttackVacuum::Update() {
 }
 
 void EnemyAIState_BkSoldierAI_AttackVacuum::Exit() {
-    m_ai->field_0x80->fn_8018D34C();
+    m_ai->field_0x80->EndWeaponAttack();
     m_ai->m_enemy->m_display->fn_8017F234(true);
 }
 

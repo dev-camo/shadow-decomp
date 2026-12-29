@@ -116,8 +116,8 @@ void UnkGunBeetleWeapon_80194C84::Update(float dt) {
         s_matrix.Translate(m_type->offsetX, m_type->offsetY, 0.0f);
         s_matrix *= *m_frame;
         if (m_weapon != 0) {
-            m_weapon->fn_801AB710(&s_matrix);
-            m_weapon->fn_801AB4F4(dt);
+            m_weapon->SetPoseFromMatrix(&s_matrix);
+            m_weapon->Update(dt);
         }
     }
     switch (m_state) {
@@ -145,7 +145,7 @@ void UnkGunBeetleWeapon_80194C84::Update(float dt) {
             EnemyWeapon *weapon = m_weapon;
             if (weapon != 0) {
                 weapon->field_0x0 = 0;
-                weapon->fn_801AB3F0();
+                weapon->Shoot();
             } else {
                 UnkParams_80145B58 params(GetMatrixTranslation(s_matrix), g_zeroVector, m_sparkTime,
                                           false);
@@ -209,9 +209,9 @@ void GunBeetleBase::fn_801A84DC() {
     EnemyStatusCommon::fn_801A84DC();
     if (m_weapon != 0) {
         if (s_weaponKinds[m_setData.weaponType] != Weapon::Kind::None) {
-            Vector3 offset = RotateY(Vector3(0.0f, 0.0f, 5.0f), GetRotation().y);
+            Vector3 velocity = RotateY(Vector3(0.0f, 0.0f, 5.0f), GetRotation().y);
             if (m_weapon->m_weapon != 0) {
-                m_weapon->m_weapon->fn_801AA8A0(offset);
+                m_weapon->m_weapon->Drop(velocity);
             }
         }
         delete m_weapon;
@@ -330,11 +330,11 @@ void GunBeetleBase::fn_801A7FA0() {
     FlyerCommonBase::fn_801A7FA0();
     if (!fn_8017B720()) {
         if (m_weapon != 0 && m_weapon->m_weapon != 0) {
-            m_weapon->m_weapon->fn_801AA830();
+            m_weapon->m_weapon->Hide();
         }
     } else {
         if (m_weapon != 0 && m_weapon->m_weapon != 0) {
-            m_weapon->m_weapon->fn_801AA868();
+            m_weapon->m_weapon->Show();
         }
     }
 }
