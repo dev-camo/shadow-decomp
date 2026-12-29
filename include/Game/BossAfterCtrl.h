@@ -6,16 +6,16 @@
 #include "layout_check.h"
 
 struct BossVarParam;
-/* The task's object (placeholder name after its constructor). */
-class UnkBossAfterCtrlImpl_801F1E1C;
 
 /* BossAfterCtrl (class name from RTTI, with Task as its only base; task name "AfterCtrl"): a task
  * that BossCtrl's object creates for a boss (constructor call at 0x8017A1A8). Its constructor
- * (0x801F1CB0) stores a new object, constructed with the variables, in the scoped_ptr at 0x28, and
- * its Update passes g_gameState.frameTime.character.time to the object's update (all defined in
- * BossAfterCtrl.cpp). */
+ * (0x801F1CB0) stores a new Impl object (nested name inferred), constructed with the variables, in
+ * the scoped_ptr at 0x28, and its Update passes g_gameState.frameTime.character.time to the
+ * object's update (all defined in BossAfterCtrl.cpp). */
 class BossAfterCtrl : public Task {
   public:
+    class Impl;
+
     BossAfterCtrl(Task *parent, BossVarParam *param);
     virtual ~BossAfterCtrl();
     /* Requires the object at 0x28 and the variables it borrows to be live, and the variables'
@@ -24,7 +24,7 @@ class BossAfterCtrl : public Task {
      * object's update loads it without a null test (0x801F1D3C, and again in its loop). */
     virtual void Update(float dt);
 
-    /* 0x28 */ boost::scoped_ptr<UnkBossAfterCtrlImpl_801F1E1C> m_impl;
+    /* 0x28 */ boost::scoped_ptr<Impl> m_impl;
 };
 CHECK_SIZEOF(BossAfterCtrl, 0x30);
 
