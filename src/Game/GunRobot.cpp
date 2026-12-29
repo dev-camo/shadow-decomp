@@ -475,12 +475,12 @@ GunRobotTask::GunRobotTask(Task *parent, SetAdapter *owner)
 
 GunRobotTask::~GunRobotTask() {}
 
-extern "C" void fn_80194FC4() {
+void GunRobotTask::Initialize() {
     ResourceManager *resources = ResourceManager::Instance();
     resources->Register(RESOURCE_GUN_ROBOT, new ResourceOneFile("enemy/GunRobotData.one", false));
 }
 
-extern "C" void fn_80194F9C() {
+void GunRobotTask::Finalize() {
     ResourceManager::Instance()->Remove(RESOURCE_GUN_ROBOT);
 }
 
@@ -539,7 +539,7 @@ const char *GetGunRobotParamLabel(GadgetParamCursor *cursor) {
     return s_label;
 }
 
-GadgetParamInfo lbl_80536F44[] = {
+static GadgetParamInfo s_paramInfo[] = {
     {PARAM_SINGLE, "MoveRange", 0, 0, 0, 200.0f, 0.0f, 65536.0f, GetParamName, 0},
     {PARAM_SINGLE, "SearchRange", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetParamName, 0},
     {PARAM_SINGLE, "SearchAngle", 0, 0, 0, 0.0f, -360.0f, 360.0f, GetParamName, 0},
@@ -570,8 +570,19 @@ GadgetParamInfo lbl_80536F44[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_805373A4 = {
-    "GUN_ROBOT", fn_80194FC4, fn_80194F9C, GunRobotTask::Create, 0, 0, 0x68, 2, 0, 5, lbl_80536F44,
+/* Descriptor for the "GUN_ROBOT" gadget type (name inferred). */
+GadgetTypeInfo g_gunRobotGadgetTypeInfo = {
+    "GUN_ROBOT",
+    GunRobotTask::Initialize,
+    GunRobotTask::Finalize,
+    GunRobotTask::Create,
+    0,
+    0,
+    0x68,
+    2,
+    0,
+    5,
+    s_paramInfo,
 };
 
 bool GunRobot::ShouldTurnOnDamage() {

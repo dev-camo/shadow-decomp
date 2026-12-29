@@ -147,6 +147,9 @@ class BkWorm : public EnemyTemplate<BkWormBase, BkWormAI> {
     virtual void ResetFromSetData(SetAdapter *owner);
     virtual void LoadSetData(SetAdapter *owner);
     virtual bool IsOnDeadlyGround();
+    /* Registers and removes the enemy's data file with the resource manager (names inferred). */
+    static void Initialize();
+    static void Finalize();
     /* Allocates the enemy under the Enemy root (name inferred). */
     static void Create(SetAdapter *owner);
     static const char *s_name;

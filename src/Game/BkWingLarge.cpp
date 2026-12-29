@@ -299,13 +299,13 @@ BkWingLarge::~BkWingLarge() {
     }
 }
 
-extern "C" void fn_8018FCBC() {
+void BkWingLarge::Initialize() {
     ResourceManager *resources = ResourceManager::Instance();
     resources->Register(RESOURCE_BK_WING_LARGE,
                         new ResourceOneFile("enemy/BkWingLargeData.one", false));
 }
 
-extern "C" void fn_8018FC94() {
+void BkWingLarge::Finalize() {
     ResourceManager::Instance()->Remove(RESOURCE_BK_WING_LARGE);
 }
 
@@ -313,7 +313,7 @@ void BkWingLarge::Create(SetAdapter *owner) {
     new BkWingLarge(TaskManager::Instance()->GetTaskRoot(TaskRoot::Enemy), owner);
 }
 
-GadgetParamInfo lbl_80532440[] = {
+static GadgetParamInfo s_paramInfo[] = {
     {PARAM_SINGLE, "MoveRange", 0, 0, 0, 200.0f, 0.0f, 65536.0f, GetParamName, 0},
     {PARAM_SINGLE, "SearchRange", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetParamName, 0},
     {PARAM_SINGLE, "SearchAngle", 0, 0, 0, 0.0f, -360.0f, 360.0f, GetParamName, 0},
@@ -332,9 +332,19 @@ GadgetParamInfo lbl_80532440[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_805326C0 = {
-    "BK_WINGLARGE", fn_8018FCBC, fn_8018FC94, BkWingLarge::Create, 0, 0, 0x8E, 2, 0, 5,
-    lbl_80532440,
+/* Descriptor for the "BK_WINGLARGE" gadget type (name inferred). */
+GadgetTypeInfo g_bkWingLargeGadgetTypeInfo = {
+    "BK_WINGLARGE",
+    BkWingLarge::Initialize,
+    BkWingLarge::Finalize,
+    BkWingLarge::Create,
+    0,
+    0,
+    0x8E,
+    2,
+    0,
+    5,
+    s_paramInfo,
 };
 
 const char *BkWingLarge::s_name = "BkWingLarge";

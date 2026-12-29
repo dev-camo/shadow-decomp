@@ -54,10 +54,8 @@ const EnemyModelPartDesc s_beetleParts[2][2] = {
 };
 
 const char *GetGunBeetleParamLabel(GadgetParamCursor *cursor);
-extern "C" void fn_80193AA0();
-extern "C" void fn_80193A78();
 
-GadgetParamInfo lbl_80535D58[] = {
+static GadgetParamInfo s_paramInfo[] = {
     {PARAM_SINGLE, "MoveRange", 0, 0, 0, 200.0f, 0.0f, 65536.0f, GetParamName, 0},
     {PARAM_SINGLE, "SearchRange", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetParamName, 0},
     {PARAM_SINGLE, "SearchAngle", 0, 0, 0, 0.0f, -360.0f, 360.0f, GetParamName, 0},
@@ -79,8 +77,19 @@ GadgetParamInfo lbl_80535D58[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_80536050 = {
-    "GUN_BEETLE", fn_80193AA0, fn_80193A78, GunBeetle::Create, 0, 0, 0x65, 2, 0, 5, lbl_80535D58,
+/* Descriptor for the "GUN_BEETLE" gadget type (name inferred). */
+GadgetTypeInfo g_gunBeetleGadgetTypeInfo = {
+    "GUN_BEETLE",
+    GunBeetle::Initialize,
+    GunBeetle::Finalize,
+    GunBeetle::Create,
+    0,
+    0,
+    0x65,
+    2,
+    0,
+    5,
+    s_paramInfo,
 };
 
 const char *GunBeetle::s_name = "GunBeetle";
@@ -401,12 +410,12 @@ GunBeetle::GunBeetle(Task *parent, SetAdapter *owner)
 
 GunBeetle::~GunBeetle() {}
 
-extern "C" void fn_80193AA0() {
+void GunBeetle::Initialize() {
     ResourceManager *resources = ResourceManager::Instance();
     resources->Register(RESOURCE_GUN_BEETLE, new ResourceOneFile("enemy/GunBeetleData.one", false));
 }
 
-extern "C" void fn_80193A78() {
+void GunBeetle::Finalize() {
     ResourceManager::Instance()->Remove(RESOURCE_GUN_BEETLE);
 }
 

@@ -887,12 +887,12 @@ BkSoldier::BkSoldier(Task *parent, SetAdapter *owner)
 
 BkSoldier::~BkSoldier() {}
 
-extern "C" void fn_8018C79C() {
+void BkSoldier::Initialize() {
     ResourceManager *resources = ResourceManager::Instance();
     resources->Register(RESOURCE_BK_SOLDIER, new ResourceOneFile("enemy/BkSoldierData.one", false));
 }
 
-extern "C" void fn_8018C774() {
+void BkSoldier::Finalize() {
     ResourceManager::Instance()->Remove(RESOURCE_BK_SOLDIER);
 }
 
@@ -928,8 +928,19 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_80530D68 = {
-    "BK_SOLDIER", fn_8018C79C, fn_8018C774, BkSoldier::Create, 0, 0, 0x8D, 2, 0, 5, s_paramInfo,
+/* Descriptor for the "BK_SOLDIER" gadget type (name inferred). */
+GadgetTypeInfo g_bkSoldierGadgetTypeInfo = {
+    "BK_SOLDIER",
+    BkSoldier::Initialize,
+    BkSoldier::Finalize,
+    BkSoldier::Create,
+    0,
+    0,
+    0x8D,
+    2,
+    0,
+    5,
+    s_paramInfo,
 };
 
 const char *BkSoldier::s_name = "BkSoldier";

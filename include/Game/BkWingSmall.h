@@ -68,6 +68,9 @@ class BkWingSmall : public EnemyTemplate<BkWingSmallBase, BkWingSmallAI> {
   public:
     BkWingSmall(Task *parent, SetAdapter *owner);
     virtual ~BkWingSmall();
+    /* Registers and removes the enemy's data file with the resource manager (names inferred). */
+    static void Initialize();
+    static void Finalize();
     /* Allocates the enemy under the Enemy root (name inferred). */
     static void Create(SetAdapter *owner);
     static const char *s_name;

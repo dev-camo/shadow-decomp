@@ -694,12 +694,12 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-extern "C" void fn_8018952C() {
+void BkLarvaGenerator::Initialize() {
     ResourceManager *resources = ResourceManager::Instance();
     resources->Register(RESOURCE_BK_LARVA, new ResourceOneFile("enemy/BkLarvaData.one", false));
 }
 
-extern "C" void fn_80189504() {
+void BkLarvaGenerator::Finalize() {
     ResourceManager::Instance()->Remove(RESOURCE_BK_LARVA);
 }
 
@@ -707,7 +707,17 @@ void BkLarvaGenerator::Create(SetAdapter *owner) {
     new BkLarvaGenerator(TaskManager::Instance()->GetTaskRoot(TaskRoot::Enemy), owner);
 }
 
-GadgetTypeInfo lbl_8053081C = {
-    "BK_LARVA", fn_8018952C, fn_80189504, BkLarvaGenerator::Create, 0, 0, 0x91, 2,
-    0,          5,           s_paramInfo,
+/* Descriptor for the "BK_LARVA" gadget type (name inferred). */
+GadgetTypeInfo g_bkLarvaGadgetTypeInfo = {
+    "BK_LARVA",
+    BkLarvaGenerator::Initialize,
+    BkLarvaGenerator::Finalize,
+    BkLarvaGenerator::Create,
+    0,
+    0,
+    0x91,
+    2,
+    0,
+    5,
+    s_paramInfo,
 };

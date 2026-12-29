@@ -85,9 +85,9 @@ CHECK_SIZEOF(GadgetTypeInfo, 0x24);
 extern GadgetTypeInfo *g_gadgetTypeInfos[];
 
 /* The table's descriptors in its order, each defined in the file of its gadget. The names are
- * placeholders after the addresses in USA (GUPE8P), or inferred; the table's comments have the
- * registered names. The descriptors that open and close a group are declared in GadgetCommonData.h,
- * GadgetStageData.h and VehicleResource.h, those of the cars in TVehicleCar.h. */
+ * inferred; the table's comments have the registered names. The descriptors that open and close a
+ * group are declared in GadgetCommonData.h, GadgetStageData.h and VehicleResource.h, those of the
+ * cars in TVehicleCar.h. */
 extern GadgetTypeInfo g_sampleGadgetTypeInfo;
 extern GadgetTypeInfo g_containerNormalGadgetTypeInfo;
 extern GadgetTypeInfo g_containerHardGadgetTypeInfo;
@@ -321,28 +321,28 @@ extern GadgetTypeInfo g_baGunShipGadgetTypeInfo;
 extern GadgetTypeInfo g_bdTrueGadgetTypeInfo;
 extern GadgetTypeInfo g_enemyEntryStartGadgetTypeInfo;
 namespace GunSoldier {
-extern GadgetTypeInfo lbl_80538760;
+extern GadgetTypeInfo g_gunSoldierGadgetTypeInfo;
 }
-extern GadgetTypeInfo lbl_80536050;
+extern GadgetTypeInfo g_gunBeetleGadgetTypeInfo;
 namespace GunBigfoot {
 extern GadgetTypeInfo g_gunBigfootGadgetTypeInfo;
 }
-extern GadgetTypeInfo lbl_805373A4;
+extern GadgetTypeInfo g_gunRobotGadgetTypeInfo;
 namespace BkGiant {
 extern GadgetTypeInfo g_bkGiantGadgetTypeInfo;
 }
-extern GadgetTypeInfo lbl_80530D68;
-extern GadgetTypeInfo lbl_805326C0;
-extern GadgetTypeInfo lbl_80533A98;
-extern GadgetTypeInfo lbl_80534AE4;
-extern GadgetTypeInfo lbl_8053081C;
+extern GadgetTypeInfo g_bkSoldierGadgetTypeInfo;
+extern GadgetTypeInfo g_bkWingLargeGadgetTypeInfo;
+extern GadgetTypeInfo g_bkWingSmallGadgetTypeInfo;
+extern GadgetTypeInfo g_bkWormGadgetTypeInfo;
+extern GadgetTypeInfo g_bkLarvaGadgetTypeInfo;
 namespace BkChaos {
 extern GadgetTypeInfo g_bkChaosGadgetTypeInfo;
 }
 namespace BkNinja {
 extern GadgetTypeInfo g_bkNinjaGadgetTypeInfo;
 }
-extern GadgetTypeInfo lbl_8052C3BC;
+extern GadgetTypeInfo g_eggPawnGadgetTypeInfo;
 namespace EggPierrot {
 extern GadgetTypeInfo g_eggPierrotGadgetTypeInfo;
 }
