@@ -1,7 +1,6 @@
 /* folderPause (class name from RTTI): the part of the pause screen with the mission icons, the
- * mission board and the pause text. File name inferred from the class. Method names are
- * placeholders. Definitions are in reverse address order (deferred inlining emits functions
- * last-defined first). */
+ * mission board and the pause text. File name inferred from the class. Definitions are in reverse
+ * address order (deferred inlining emits functions last-defined first). */
 #include "Game/folderPause.h"
 #include "Game/GameState.h"
 #include "Game/TMessageDisp.h"
@@ -17,14 +16,20 @@ using Chao::CSD::CProject;
 using Chao::CSD::CSceneList;
 using Chao::CSD::RCPtr;
 
-/* Message position and font height. */
-static float lbl_805224C8[3] = {0.63f, 0.25f, 0.036f};
+/* Where Draw puts the text of the selected mission and how high its font is (names inferred). */
+struct MessageLayout {
+    /* 0x0 */ float x;
+    /* 0x4 */ float y;
+    /* 0x8 */ float fontHeight;
+};
+
+static MessageLayout s_messageLayout = {0.63f, 0.25f, 0.036f};
 
 /* Copies the pause manager's status, takes the scenes from the project, puts each of the nine
- * scenes at the end of its motion and starts in state 0. */
+ * scenes at the end of its motion and starts closed. */
 folderPause::folderPause(CProject *project) {
     m_status = TPauseManager::Instance()->m_status;
-    fn_800BA734(project);
+    CreateScenes(project);
     m_mission.Stop();
     m_iconHero.Stop();
     m_iconNormal.Stop();
@@ -34,19 +39,19 @@ folderPause::folderPause(CProject *project) {
     m_pause.Stop();
     m_pauseText.Stop();
     m_srText.Stop();
-    m_state = 0;
+    m_state = STATE_CLOSED;
 }
 
 folderPause::~folderPause() {}
 
 /* Creates the "Root/Pause" scenes and, when that gives a scene list, takes the nine scenes from it,
- * "SRText" among them whatever field_0x4 becomes. field_0x4 becomes true only when the stage
+ * "SRText" among them whatever m_hasStoryRoute becomes. That becomes true only when the stage
  * sequence mode is MODE_STORY and the stage is not one of the last story
  * (StageInfo::FLAG_LAST_STORY); in that mode the record is read without a check that the lookup
  * found it. Then the record is looked up again and, when it is found, for each of the three
  * missions that the stage does not have (missionId -1) the "dark", "normal" or "hero" node of the
  * mission's icon scene is looked up and its pattern set to 0 when the scene has the node. */
-void folderPause::fn_800BA734(CProject *project) {
+void folderPause::CreateScenes(CProject *project) {
     m_scenes = project->CreateScenes("Root/Pause", 0);
 
     if (m_scenes != RCPtr<CSceneList>(0)) {
@@ -63,15 +68,15 @@ void folderPause::fn_800BA734(CProject *project) {
 
     if (g_gameState.sequence.mode != StageSequence::Manager::MODE_STORY ||
         (StageInfoTable::Instance()->FindRecord(-1)->flags & StageInfo::FLAG_LAST_STORY)) {
-        field_0x4 = false;
+        m_hasStoryRoute = false;
     } else {
-        field_0x4 = true;
+        m_hasStoryRoute = true;
     }
 
     const StageInfo *record = StageInfoTable::Instance()->FindRecord(-1);
 
     if (record != 0) {
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < Mission::Type::Count; i++) {
             if (record->missions[i].missionId == -1) {
                 RCPtr<CNode> node;
 
@@ -97,10 +102,10 @@ void folderPause::fn_800BA734(CProject *project) {
 
 /* Queues the opening motions of the eight scenes, places the "resume", "restart" and "quit" nodes
  * of the pause text at the positions of its "nresume", "nrestart" and "nquit" nodes and shows
- * "restart" when the pause manager's byte at 0x3D is set; otherwise places "resume" and "quit" at
- * "nresume2" and "nquit2" and hides "restart". With field_0x4 set it also queues the "SRText"
- * scene's opening motion. It ends with fn_800BA110 and fn_800B9FAC and state 1. */
-void folderPause::fn_800BA1A8() {
+ * "restart" when the pause manager's m_canRestart is set; otherwise places "resume" and "quit" at
+ * "nresume2" and "nquit2" and hides "restart". With m_hasStoryRoute set it also queues the "SRText"
+ * scene's opening motion. Then it shows the two selections. */
+void folderPause::Open() {
     m_mission.AddMotion("MissionOpen", TPjsSceneTour::REPEAT_ONCE);
     m_iconHero.AddMotion("HeroOpen", TPjsSceneTour::REPEAT_ONCE);
     m_iconNormal.AddMotion("NormalOpen", TPjsSceneTour::REPEAT_ONCE);
@@ -115,7 +120,7 @@ void folderPause::fn_800BA1A8() {
         RCPtr<CNode> restart = m_pauseText.GetScene()->GetNode("restart");
         RCPtr<CNode> quit = m_pauseText.GetScene()->GetNode("quit");
 
-        if (TPauseManager::Instance()->field_0x3D) {
+        if (TPauseManager::Instance()->m_canRestart) {
             RCPtr<CNode> resumePlace = m_pauseText.GetScene()->GetNode("nresume");
             RCPtr<CNode> restartPlace = m_pauseText.GetScene()->GetNode("nrestart");
             RCPtr<CNode> quitPlace = m_pauseText.GetScene()->GetNode("nquit");
@@ -134,106 +139,104 @@ void folderPause::fn_800BA1A8() {
         }
     }
 
-    if (field_0x4) {
+    if (m_hasStoryRoute) {
         m_srText.AddMotion("SROpen", TPjsSceneTour::REPEAT_ONCE);
     }
 
-    fn_800BA110();
-    fn_800B9FAC();
-    m_state = 1;
+    ShowSelectedEntry();
+    ShowSelectedMission();
+    m_state = STATE_OPENING;
 }
 
-/* Queues the pause text's "Resume", "Restart" or "Quit" motion for the values 0, 1 and 2 of the
- * pause manager's second selection word and copies that word. */
-void folderPause::fn_800BA110() {
-    switch (TPauseManager::Instance()->m_status.selections.field_0x0[1]) {
-    case 0:
+/* Queues the pause text's "Resume", "Restart" or "Quit" motion for the pause manager's selected
+ * entry and copies that selection. */
+void folderPause::ShowSelectedEntry() {
+    switch (TPauseManager::Instance()->m_status.selections.entry) {
+    case PAUSE_ENTRY_RESUME:
         m_pauseText.AddMotion("Resume", TPjsSceneTour::REPEAT_ONCE);
         break;
-    case 1:
+    case PAUSE_ENTRY_RESTART:
         m_pauseText.AddMotion("Restart", TPjsSceneTour::REPEAT_ONCE);
         break;
-    case 2:
+    case PAUSE_ENTRY_QUIT:
         m_pauseText.AddMotion("Quit", TPjsSceneTour::REPEAT_ONCE);
         break;
     }
 
-    m_status.selections.field_0x0[1] = TPauseManager::Instance()->m_status.selections.field_0x0[1];
+    m_status.selections.entry = TPauseManager::Instance()->m_status.selections.entry;
 }
 
-/* For the values 0, 1 and 2 of the pause manager's first selection word, queues the "arrowLend",
- * "arrowM" or "arrowRend" motion of the "ChangeMission" scene and the select motion of the dark,
- * normal or hero icon with the stationary motions of the other two, then copies that word. */
-void folderPause::fn_800B9FAC() {
-    switch (TPauseManager::Instance()->m_status.selections.field_0x0[0]) {
-    case 0:
+/* For the pause manager's selected mission, dark, normal or hero, queues the "arrowLend", "arrowM"
+ * or "arrowRend" motion of the "ChangeMission" scene and the select motion of the mission's icon
+ * with the stationary motions of the other two, then copies that selection. */
+void folderPause::ShowSelectedMission() {
+    switch (TPauseManager::Instance()->m_status.selections.mission) {
+    case Mission::Type::Dark:
         m_changeMission.AddMotion("arrowLend", TPjsSceneTour::REPEAT_ONCE);
         break;
-    case 1:
+    case Mission::Type::Normal:
         m_changeMission.AddMotion("arrowM", TPjsSceneTour::REPEAT_ONCE);
         break;
-    case 2:
+    case Mission::Type::Hero:
         m_changeMission.AddMotion("arrowRend", TPjsSceneTour::REPEAT_ONCE);
         break;
     }
 
-    switch (TPauseManager::Instance()->m_status.selections.field_0x0[0]) {
-    case 0:
+    switch (TPauseManager::Instance()->m_status.selections.mission) {
+    case Mission::Type::Dark:
         m_iconDark.AddMotion("DarkSelect", TPjsSceneTour::REPEAT_ONCE);
         m_iconNormal.AddMotion("NormalStationary", TPjsSceneTour::REPEAT_ONCE);
         m_iconHero.AddMotion("HeroStationary", TPjsSceneTour::REPEAT_ONCE);
         break;
-    case 1:
+    case Mission::Type::Normal:
         m_iconDark.AddMotion("DarkStationary", TPjsSceneTour::REPEAT_ONCE);
         m_iconNormal.AddMotion("NormalSelect", TPjsSceneTour::REPEAT_ONCE);
         m_iconHero.AddMotion("HeroStationary", TPjsSceneTour::REPEAT_ONCE);
         break;
-    case 2:
+    case Mission::Type::Hero:
         m_iconDark.AddMotion("DarkStationary", TPjsSceneTour::REPEAT_ONCE);
         m_iconNormal.AddMotion("NormalStationary", TPjsSceneTour::REPEAT_ONCE);
         m_iconHero.AddMotion("HeroSelect", TPjsSceneTour::REPEAT_ONCE);
         break;
     }
 
-    m_status.selections.field_0x0[0] = TPauseManager::Instance()->m_status.selections.field_0x0[0];
+    m_status.selections.mission = TPauseManager::Instance()->m_status.selections.mission;
 }
 
-/* State 0 opens (fn_800BA1A8) when the pause manager shows a pad's menu. States 1 and 3 wait until
- * the "Mission" scene has nothing queued and its motion is over, then go to state 2 and state 0.
- * State 2 follows the two selection words: a changed first word queues "arrowL" when it went
- * down or "arrowR" when it went up and calls fn_800B9FAC, a changed second word calls
- * fn_800BA110; when the pause manager has left the menu it queues the closing motions and goes to
- * state 3. Every call then calls Update(false) on the nine scene tours and returns whether any of
- * those calls returned true. */
-bool folderPause::fn_800B9D04() {
+/* While closed, it opens when the pause manager shows a pad's menu. Opening and closing last until
+ * the "Mission" scene has nothing queued and its motion is over. While open, it follows the two
+ * selections: when the selected mission has changed it queues "arrowL" (a lower type) or "arrowR"
+ * (a higher one) and shows the mission, when the selected entry has changed it shows the entry, and
+ * when the pause manager has left the menu it queues the closing motions. Every call then calls
+ * Update(false) on the nine scene tours and returns whether any of those calls returned true. */
+bool folderPause::Update() {
     switch (m_state) {
-    case 0:
+    case STATE_CLOSED:
         if (TPauseManager::Instance()->m_status.state == PAUSE_STATE_MENU_PAD_1 ||
             TPauseManager::Instance()->m_status.state == PAUSE_STATE_MENU_PAD_2) {
             m_status.state = TPauseManager::Instance()->m_status.state;
-            fn_800BA1A8();
+            Open();
         }
         break;
-    case 1:
+    case STATE_OPENING:
         if (m_mission.IsFinished()) {
-            m_state = 2;
+            m_state = STATE_OPEN;
         }
         break;
-    case 2: {
-        s32 last = m_status.selections.field_0x0[0];
+    case STATE_OPEN: {
+        s32 last = m_status.selections.mission;
 
-        if (last != TPauseManager::Instance()->m_status.selections.field_0x0[0]) {
-            if (TPauseManager::Instance()->m_status.selections.field_0x0[0] < last) {
+        if (last != TPauseManager::Instance()->m_status.selections.mission) {
+            if (TPauseManager::Instance()->m_status.selections.mission < last) {
                 m_changeMission.AddMotion("arrowL", TPjsSceneTour::REPEAT_ONCE);
-            } else if (TPauseManager::Instance()->m_status.selections.field_0x0[0] > last) {
+            } else if (TPauseManager::Instance()->m_status.selections.mission > last) {
                 m_changeMission.AddMotion("arrowR", TPjsSceneTour::REPEAT_ONCE);
             }
-            fn_800B9FAC();
+            ShowSelectedMission();
         }
 
-        if (m_status.selections.field_0x0[1] !=
-            TPauseManager::Instance()->m_status.selections.field_0x0[1]) {
-            fn_800BA110();
+        if (m_status.selections.entry != TPauseManager::Instance()->m_status.selections.entry) {
+            ShowSelectedEntry();
         }
 
         if (TPauseManager::Instance()->m_status.state != PAUSE_STATE_MENU_PAD_1 &&
@@ -247,18 +250,18 @@ bool folderPause::fn_800B9D04() {
             m_pause.AddMotion("PauseClose", TPjsSceneTour::REPEAT_ONCE);
             m_pauseText.AddMotion("TextClose", TPjsSceneTour::REPEAT_ONCE);
 
-            if (field_0x4) {
+            if (m_hasStoryRoute) {
                 m_srText.AddMotion("SRClose", TPjsSceneTour::REPEAT_ONCE);
             }
 
-            m_state = 3;
+            m_state = STATE_CLOSING;
         }
         break;
     }
-    case 3:
+    case STATE_CLOSING:
         if (m_mission.IsFinished()) {
             m_status.state = TPauseManager::Instance()->m_status.state;
-            m_state = 0;
+            m_state = STATE_CLOSED;
         }
         break;
     }
@@ -276,19 +279,18 @@ bool folderPause::fn_800B9D04() {
     return count != 0;
 }
 
-/* Only in state 2, with g_gameState.sequence.isHardMode clear. It looks the current record up and
- * reads the id of the selected mission (the first selection word), without checking that the lookup
- * found a record or that the selection word is 0, 1 or 2. When the stage has that mission it looks
- * the record up again, also unchecked, and draws the mission's text: the message objectiveMessage,
- * when it is positive, with the first selection word as the branch. In PAL 50 Hz mode the y
- * coordinate scales by 1.24. */
-void folderPause::fn_800B9B2C() {
+/* Only while open, with g_gameState.sequence.isHardMode clear. It looks the current record up and
+ * reads the id of the selected mission, without checking that the lookup found a record or that the
+ * selection is 0, 1 or 2. When the stage has that mission it looks the record up again, also
+ * unchecked, and draws the mission's text: the message objectiveMessage, when it is positive, with
+ * the selected mission as the branch. In PAL 50 Hz mode the y coordinate scales by 1.24. */
+void folderPause::Draw() {
     switch (m_state) {
-    case 2:
+    case STATE_OPEN:
         if (!g_gameState.sequence.isHardMode) {
             const StageInfo *record = StageInfoTable::Instance()->FindRecord(-1);
 
-            if (record->missions[TPauseManager::Instance()->m_status.selections.field_0x0[0]]
+            if (record->missions[TPauseManager::Instance()->m_status.selections.mission]
                     .missionId != -1) {
                 int number = StageInfoTable::Instance()->FindRecord(-1)->objectiveMessage;
 
@@ -296,16 +298,16 @@ void folderPause::fn_800B9B2C() {
                     boost::shared_ptr<TMessageDisp> data = GetStageMessageDisp();
 
                     if (data.get() != 0) {
-                        data->m_fontHeight = lbl_805224C8[2];
+                        data->m_fontHeight = s_messageLayout.fontHeight;
 
                         if (IsPal50Hz()) {
                             data->DrawMessage(
-                                number, TPauseManager::Instance()->m_status.selections.field_0x0[0],
-                                0, lbl_805224C8[0], 1.24f * lbl_805224C8[1], 0, 0);
+                                number, TPauseManager::Instance()->m_status.selections.mission, 0,
+                                s_messageLayout.x, 1.24f * s_messageLayout.y, 0, 0);
                         } else {
                             data->DrawMessage(
-                                number, TPauseManager::Instance()->m_status.selections.field_0x0[0],
-                                0, lbl_805224C8[0], lbl_805224C8[1], 0, 0);
+                                number, TPauseManager::Instance()->m_status.selections.mission, 0,
+                                s_messageLayout.x, s_messageLayout.y, 0, 0);
                         }
                     }
                 }

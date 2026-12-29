@@ -13,8 +13,8 @@
  * "TargetHero", come from the "Root/TargetWindow" scene list of TGiPause's target window project
  * ("CsdFiles/TWindow"). Each window belongs to one mission (the dark and the hero one); the window
  * that is open shows the mission's successes and the number that completes it as "count/total" in
- * digits. TGiPause creates the folder, calls fn_800BC0C0 from its update and fn_800BBF9C from its
- * draw callback. Private helper and member names are inferred. */
+ * digits. TGiPause creates the folder, calls Update from its update and Draw from its draw
+ * callback. The names of the methods and members are inferred. */
 class folderTargetWindow {
   public:
     folderTargetWindow(Chao::CSD::CProject *project);
@@ -25,10 +25,10 @@ class folderTargetWindow {
      * call returned true. That call updates the window's CSD scene while a motion is playing or
      * when it starts a queued one, and leaves the scene alone when the current motion is over and
      * nothing is queued. */
-    bool fn_800BC0C0();
-    /* TGiPause's draw callback calls it after the target window project's Draw. Draws the counts
-     * of each window whose state is 2. */
-    void fn_800BBF9C();
+    bool Update();
+    /* TGiPause's draw callback calls it after the target window project's Draw. Draws the counts of
+     * each open window. */
+    void Draw();
 
   private:
     /* Reconstruction safeguards: the native copy contract is unknown, so copying and assignment
@@ -40,23 +40,25 @@ class folderTargetWindow {
     void StartMotion(unsigned index, bool open);
     bool UpdateScenes();
 
-    void fn_800BC4D0(Chao::CSD::CProject *project);
-    void fn_800BC364(int index);
-    void fn_800BC040();
-    void fn_800BC004(float scale);
+    void CreateScenes(Chao::CSD::CProject *project);
+    void DrawCount(int index);
+    void SetupFont();
+    void SetHorizontalScale(float scale);
     /* One target window (the struct's name is inferred; the original constructs and destroys the
      * two as an array of 0x1C-byte objects). */
     struct Window {
-        /* 0 closed, 1 opening, 2 open, 3 closing (meanings inferred from the motions that
-         * fn_800BC0C0 queues at each change). */
-        /* 0x00 */ int state;
+        /* The values of state (names inferred from the motions that Update queues at each
+         * change). An enum: the PS2 release (SLUS-21261) loads a single byte (0x479024). */
+        enum State { STATE_CLOSED, STATE_OPENING, STATE_OPEN, STATE_CLOSING };
+
+        /* 0x00 */ State state;
         /* Whether the window's mission is the selected one (MissionManager::m_selected); updated
-         * only in the states 0 and 2, while the mission exists. */
-        /* 0x04 */ bool field_0x4;
+         * only while the window is closed or open and the mission exists. */
+        /* 0x04 */ bool isSelected;
         /* Whether the mission is one with a target window, judged by its number; set while the
-         * mission is in progress, cleared when it does not exist (see fn_800BC0C0). ResetWindows
-         * leaves it unset in matching builds and sets it to false in portable builds. */
-        /* 0x05 */ bool field_0x5;
+         * mission is in progress, cleared when it does not exist (see Update). ResetWindows leaves
+         * it unset in matching builds and sets it to false in portable builds. */
+        /* 0x05 */ bool hasTarget;
         /* 0x08 */ TPjsSceneTour scene;
     };
 

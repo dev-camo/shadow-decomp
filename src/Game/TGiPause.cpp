@@ -49,20 +49,20 @@ TGiPause::~TGiPause() {
 }
 
 /* Without loaded projects the task finishes. Otherwise it updates the three folders and, when the
- * pause manager exists, sets its byte at 0x4D to 0 when the folderPause or the folderStoryRoute
- * update returned true, otherwise to 1. */
+ * pause manager exists, turns its pad input off (m_isInputEnabled) when the folderPause or the
+ * folderStoryRoute update returned true, otherwise on. */
 void TGiPause::Update(float dt) {
     if (m_projects.loaded) {
-        int count = m_pause->fn_800B9D04();
+        int count = m_pause->Update();
 
-        count += m_storyRoute->fn_800BADF0();
-        m_targetWindow->fn_800BC0C0();
+        count += m_storyRoute->Update();
+        m_targetWindow->Update();
 
         if (TPauseManager::Instance() != 0) {
             if (count != 0) {
-                TPauseManager::Instance()->field_0x4D = 0;
+                TPauseManager::Instance()->m_isInputEnabled = false;
             } else {
-                TPauseManager::Instance()->field_0x4D = 1;
+                TPauseManager::Instance()->m_isInputEnabled = true;
             }
         }
     } else {
@@ -160,8 +160,8 @@ bool TGiPause::LoadTextures(const char *path) {
 void TGiPause::OnDraw(RednerDrawArgs &args) {
     if (g_gameState.displayFlags.isShown[0]) {
         m_projects.targetWindow.Draw();
-        m_targetWindow->fn_800BBF9C();
+        m_targetWindow->Draw();
         m_projects.pause.Draw();
-        m_pause->fn_800B9B2C();
+        m_pause->Draw();
     }
 }

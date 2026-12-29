@@ -86,7 +86,7 @@ struct StoryProgress {
      * while it is not 0. */
     /* 0x6C */ s32 hardModeClearedStageCount;
     /* The lives of player 0 in hard mode (LifeCount::Reset), which starts with 3. SaveResult
-     * (0x80204E74) and TPauseManager's fn_801E3120 and fn_801E333C, which leave the game from the
+     * (0x80204E74) and TPauseManager's ConfirmQuit and ExecuteEntry, which leave the game from the
      * pause menu, store them. */
     /* 0x70 */ s32 hardModeLives;
     /* One bit for each of the first 16 characters of SequenceState::metCharacters: SaveResult

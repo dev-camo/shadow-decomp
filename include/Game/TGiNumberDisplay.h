@@ -94,9 +94,9 @@ class TGiNumberDisplay {
      * inline depth of 1 where the member called through it is inline; two plain stores expand the
      * operator in place. TGiScoreDisplayImpl's UpdateRemainingTime passes one value for both, and
      * ResultTask's DrawItems (0x80202BA0) stores two different values, hence two parameters.
-     * folderTargetWindow's fn_800BC004 and fn_800BC040 agree: they stay calls in their own file,
-     * which this compiler does only if they contain a call that could be expanded as well. Revisit
-     * if another build has a copy of the member. */
+     * folderTargetWindow's SetHorizontalScale and SetupFont agree: they stay calls in their own
+     * file, which this compiler does only if they contain a call that could be expanded as well.
+     * Revisit if another build has a copy of the member. */
     void SetScale(float scaleX, float scaleY) {
         m_style.scaleX = scaleX;
         m_style.scaleY = scaleY;
