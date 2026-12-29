@@ -23274,7 +23274,7 @@ __ct__Q35boost3_bi72list2<Q35boost3_bi35value<PQ210EggPierrot11PierrotBall>,Q25b
 @592@fn_8019B35C__Q210EggPierrot10EggPierrotFP10SetAdapter = .text:0x8028D0F4; // type:function size:0x8 scope:weak
 @736@__dt__Q210EggPierrot14EggPierrotTaskFv = .text:0x8028D0FC; // type:function size:0x8 scope:weak
 @856@__dt__Q210EggPierrot14EggPierrotTaskFv = .text:0x8028D104; // type:function size:0x8 scope:weak
-fn_8028CD0C = .text:0x8028D10C; // type:function size:0x60
+CreateEnemyVacuumBullet__FRCQ25boost19weak_ptr<8CharInfo>RCQ25boost25shared_ptr<11EnemyRender>RC7Vector3RC7Vector3PC6Angle3 = .text:0x8028D10C; // type:function size:0x60
 OnHit__Q231@unnamed@EnemyVacuumBullet_cpp@18TEnemyVacuumBulletFv = .text:0x8028D16C; // type:function size:0x54 scope:local
 Update__Q231@unnamed@EnemyVacuumBullet_cpp@18TEnemyVacuumBulletFf = .text:0x8028D1C0; // type:function size:0xCC scope:local
 __dt__Q231@unnamed@EnemyVacuumBullet_cpp@18TEnemyVacuumBulletFv = .text:0x8028D28C; // type:function size:0x68 scope:local
