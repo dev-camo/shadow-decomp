@@ -23,7 +23,7 @@ bool LoadingCsdProject::Load() {
     const Language language = g_gameState.languageSettings.language;
     std::sprintf(path, "%s%s", "csdFiles/Loading", g_languageSuffixes[language]);
 #if defined(VERSION_GUPE8P)
-    m_loaded = m_project.LoadFile(TCsdSystem::Instance()->fn_800423B8(path, 0)) != 0;
+    m_loaded = m_project.LoadFile(TCsdSystem::Instance()->GetProjectFileName(path, false)) != 0;
     if (m_loaded) {
         m_project.CreateScenes(NULL);
     }
@@ -31,7 +31,8 @@ bool LoadingCsdProject::Load() {
 #else
     m_project = new Chao::CSD::CProject;
     if (m_project != NULL) {
-        m_loaded = m_project->LoadFile(TCsdSystem::Instance()->fn_800423B8(path, 0)) != 0;
+        m_loaded =
+            m_project->LoadFile(TCsdSystem::Instance()->GetProjectFileName(path, false)) != 0;
         if (m_loaded) {
             m_project->CreateScenes(NULL);
         }

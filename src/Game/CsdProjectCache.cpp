@@ -14,8 +14,8 @@ using Sonicteam::System::Singleton;
 
 typedef std::vector<CsdProjectCacheEntry>::iterator CsdProjectCacheIterator;
 
-/* Returns the file name of the CSD project name (name.gncp), formatted into a static buffer
- * through TCsdSystem::fn_800423B8 (name inferred from its single call). */
+/* Returns the file name of the CSD project name (name.gncp), formatted into a static buffer through
+ * TCsdSystem::GetProjectFileName (name inferred from its single call). */
 static const char *GetProjectFileName(const char *name);
 
 CsdProjectCache::CsdProjectCache() {
@@ -51,7 +51,7 @@ void CsdProjectCache::ReloadTexList(CProject *keep, const char *name) {
             entry++;
         }
     }
-    TCsdSystem::fn_800422A8(keep, fn_800C02CC(name));
+    TCsdSystem::LoadTexDictionary(keep, fn_800C02CC(name));
 }
 
 CProject *CsdProjectCache::Load(const char *name) {
@@ -73,7 +73,7 @@ CProject *CsdProjectCache::Load(const char *name) {
         }
     }
 
-    if (entry.project->GetTexList() == lbl_805EE110) {
+    if (entry.project->GetTexList() == g_nullTexList) {
         RCPtr<CTexList> texList = Chao::CSD::CreateTexList('.RWT');
         /* Matching workaround: comma expression sequences fn_800C02CC(name) ahead of
          * texList->LoadFile on each iteration of the bottom-tested while loop. Writing
@@ -136,5 +136,6 @@ bool CsdProjectCache::TrimCache() {
 }
 
 static const char *GetProjectFileName(const char *name) {
-    return Singleton<TCsdSystem, CreateStatic<TCsdSystem> >::Instance()->fn_800423B8(name, 0);
+    return Singleton<TCsdSystem, CreateStatic<TCsdSystem> >::Instance()->GetProjectFileName(name,
+                                                                                            false);
 }

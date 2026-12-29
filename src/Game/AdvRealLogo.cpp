@@ -50,7 +50,7 @@ class Phase::phaseImpl {
     void UpdateLoad();
     bool LoadProject();
 
-    /* 0x00 */ bool m_busy; /* the last result of m_tours.fn_8003CDF4 */
+    /* 0x00 */ bool m_busy; /* the last result of m_tours.Update */
     /* 0x04 */ TPjsSceneTourList m_tours;
     /* 0x10 */ CProject m_project;
     /* 0x5C */ bool m_loaded;
@@ -98,16 +98,16 @@ bool Phase::phaseImpl::Update() {
         break;
     }
 
-    m_busy = m_tours.fn_8003CDF4();
+    m_busy = m_tours.Update();
     return true;
 }
 
 bool Phase::phaseImpl::Draw() {
     if (m_loaded) {
-        if (m_project.GetTexList() == lbl_805EE110) {
+        if (m_project.GetTexList() == g_nullTexList) {
             return false;
         }
-        m_tours.fn_8003C92C(m_project.GetTexList());
+        m_tours.Draw(m_project.GetTexList());
     }
     return true;
 }
@@ -125,8 +125,8 @@ void Phase::phaseImpl::UpdateWait() {
  * missing, and its result is used without a check. */
 void Phase::phaseImpl::UpdateLoad() {
     if (LoadProject()) {
-        m_tours.GetTour(s_sceneNames[0])->fn_8003DA58("Open", 1);
-        m_tours.fn_8003C8D8(s_sceneNames[0], true);
+        m_tours.GetTour(s_sceneNames[0])->AddMotion("Open", TPjsSceneTour::REPEAT_ONCE);
+        m_tours.SetVisible(s_sceneNames[0], true);
         m_state = STATE_SHOW;
         Singleton<AdvBgmSelector, CreateStatic<AdvBgmSelector> >::Instance()->SelectBgm(
             AdvBgmSelector::BGM_NONE);
@@ -139,7 +139,7 @@ void Phase::phaseImpl::UpdateLoad() {
 
 /* Loads the logo project ("csdFiles/Logo", or "csdFiles/Logo_JP" in the JP area) and creates the
  * tour of its scene (name inferred). Returns whether LoadFile succeeded; the result of the tour
- * creation (fn_8003CEF8) is ignored. */
+ * creation (TPjsSceneTourList::AddScenes) is ignored. */
 bool Phase::phaseImpl::LoadProject() {
     const char *name;
     switch (g_gameState.buildSettings.area) {
@@ -151,9 +151,10 @@ bool Phase::phaseImpl::LoadProject() {
         break;
     }
     if (m_project.LoadFile(
-            Singleton<TCsdSystem, CreateStatic<TCsdSystem> >::Instance()->fn_800423B8(name, 0))) {
+            Singleton<TCsdSystem, CreateStatic<TCsdSystem> >::Instance()->GetProjectFileName(
+                name, false))) {
         RCPtr<CSceneList> scenes = m_project.CreateScenes(0);
-        m_tours.fn_8003CEF8(scenes, s_sceneNames, 1);
+        m_tours.AddScenes(scenes, s_sceneNames, 1);
         return true;
     }
     return false;

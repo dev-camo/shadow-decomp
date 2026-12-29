@@ -54,7 +54,7 @@ Result2PAction::Result2PAction() {
     m_texListSize = 0;
     m_texListLoadFailed = false;
 
-    req.path = TCsdSystem::Instance()->fn_800423B8("csdFiles/2P_Result", 0);
+    req.path = TCsdSystem::Instance()->GetProjectFileName("csdFiles/2P_Result", false);
     req.data = 0;
     req.size = 0;
     req.userData = this;

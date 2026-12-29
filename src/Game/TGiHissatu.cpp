@@ -52,7 +52,7 @@ TGiHissatu::TGiHissatu(Task *parent) : Task(parent) {
  * copy. */
 inline void TGiHissatu::ReleaseProjects() {
     for (int i = 0; i < 2; i++) {
-        m_displays[i].csd.fn_8003E490();
+        m_displays[i].csd.Unload();
     }
 }
 
@@ -62,10 +62,10 @@ TGiHissatu::~TGiHissatu() {
 
 /* Does nothing when StageStatus::GetPlayer(0) returns null. Otherwise, for each display: when the Y
  * button's command is the display's and the display is not open, it becomes open and its opening
- * motion and then its shown motion are queued (the first with the flag set, the second with it
- * clear). When the command differs and the display is open, the next queued motion is started, the
- * display stops being open and its shown motion and then its closing motion are queued, both with
- * the flag set. Each display is then updated (fn_8003FE2C). */
+ * motion and then its shown motion are queued (the first to play once, the second to repeat). When
+ * the command differs and the display is open, the next queued motion is started, the display stops
+ * being open and its shown motion and then its closing motion are queued, both to play once. Each
+ * display is then updated (TPjsCsd::Update). */
 void TGiHissatu::Update(float dt) {
     int i;
     PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(0);
@@ -75,17 +75,17 @@ void TGiHissatu::Update(float dt) {
             if (s_displays[i].command == playerStatus->m_buttons.GetCommandY() &&
                 !m_displays[i].open) {
                 m_displays[i].open = true;
-                m_displays[i].csd.fn_8003E388(s_displays[i].openMotion, true);
-                m_displays[i].csd.fn_8003E388(s_displays[i].shownMotion, false);
+                m_displays[i].csd.AddMotion(s_displays[i].openMotion, true);
+                m_displays[i].csd.AddMotion(s_displays[i].shownMotion, false);
             } else if (s_displays[i].command != playerStatus->m_buttons.GetCommandY() &&
                        m_displays[i].open) {
-                m_displays[i].csd.fn_8003FB10();
+                m_displays[i].csd.StartNextMotion();
                 m_displays[i].open = false;
-                m_displays[i].csd.fn_8003E388(s_displays[i].shownMotion, true);
-                m_displays[i].csd.fn_8003E388(s_displays[i].closeMotion, true);
+                m_displays[i].csd.AddMotion(s_displays[i].shownMotion, true);
+                m_displays[i].csd.AddMotion(s_displays[i].closeMotion, true);
             }
 
-            m_displays[i].csd.fn_8003FE2C();
+            m_displays[i].csd.Update();
         }
     }
 }
@@ -95,17 +95,17 @@ void TGiHissatu::LoadProjects() {
 
     for (int i = 0; i < 2; i++) {
         csd = &m_displays[i].csd;
-        csd->fn_8003FA08(s_displays[i].project);
+        csd->LoadFile(s_displays[i].project);
         csd->SetSceneName(s_displays[i].scene);
-        csd->fn_8003E388(s_displays[i].closeMotion, true);
-        csd->fn_8003FB10();
+        csd->AddMotion(s_displays[i].closeMotion, true);
+        csd->StartNextMotion();
     }
 }
 
 void TGiHissatu::OnDraw(RednerDrawArgs &args) {
     if (g_gameState.displayFlags.isShown[0]) {
         for (int i = 0; i < 2; i++) {
-            m_displays[i].csd.fn_8003FDF4();
+            m_displays[i].csd.Draw();
         }
     }
 }

@@ -535,13 +535,12 @@ void ResultTask::Update(float dt) {
         return;
     }
 
-    /* Whether either scene still plays a motion (fn_8003D914 gives 1 or 0 for each).
-     * Matching workaround: the two results in int locals added in that order. One expression
-     * calls the "Rank" scene first or swaps the add's operands, and bool locals keep a separate
-     * mask; with the int locals the code is the original's. Revisit when another build shows the
-     * form. */
-    int mainPlaying = m_main.fn_8003D914(false);
-    int rankPlaying = m_rank.fn_8003D914(false);
+    /* Whether either scene still plays a motion (TPjsSceneTour::Update gives 1 or 0 for each).
+     * Matching workaround: the two results in int locals added in that order. One expression calls
+     * the "Rank" scene first or swaps the add's operands, and bool locals keep a separate mask;
+     * with the int locals the code is the original's. Revisit when another build shows the form. */
+    int mainPlaying = m_main.Update(false);
+    int rankPlaying = m_rank.Update(false);
     bool playing = (mainPlaying + rankPlaying) != 0;
     if (g_gameState.displayFlags.isShown[1]) {
         m_project.Draw();
@@ -607,7 +606,7 @@ bool ResultTask::Init() {
     char path[64];
     const Language language = g_gameState.languageSettings.language;
     sprintf(path, "CsdFiles/Result%s", g_languageSuffixes[language]);
-    s_request.path = TCsdSystem::Instance()->fn_800423B8(path, 0);
+    s_request.path = TCsdSystem::Instance()->GetProjectFileName(path, false);
     s_request.data = 0;
     s_request.size = 0;
     s_request.userData = this;
@@ -632,11 +631,11 @@ void ResultTask::OnLoaded(FileRequest *request) {
     FreeMemory(request->data);
     RCPtr<CSceneList> scenes = task->m_project.CreateScenes(0);
     if (scenes != RCPtr<CSceneList>(0)) {
-        task->m_main.fn_800BAC10(scenes->GetScene("Main"));
-        task->m_rank.fn_800BAC10(scenes->GetScene("Rank"));
-        task->m_main.fn_8003D9B0();
-        task->m_rank.fn_8003D9B0();
-        task->m_main.fn_8003DA58(s_openMotions[task->m_type], 1);
+        task->m_main.SetScene(scenes->GetScene("Main"));
+        task->m_rank.SetScene(scenes->GetScene("Rank"));
+        task->m_main.Stop();
+        task->m_rank.Stop();
+        task->m_main.AddMotion(s_openMotions[task->m_type], TPjsSceneTour::REPEAT_ONCE);
         task->m_state = STATE_OPEN;
         task->m_timer = 1.6666666f;
         task->m_count = 0;
@@ -751,7 +750,7 @@ bool ResultTask::RevealNext(float dt) {
  * STATE_FAILED and returns when the "Rank" scene has no "rank_alphabet" node. kind is left unset
  * for TYPE_BOSS while isBoss is clear, so TYPE_BOSS must reach it with isBoss set. */
 void ResultTask::ShowRank() {
-    RCPtr<CNode> node = m_rank.fn_8003CBEC()->GetNode("rank_alphabet");
+    RCPtr<CNode> node = m_rank.GetScene()->GetNode("rank_alphabet");
     if (node == RCPtr<CNode>(0)) {
         m_state = STATE_FAILED;
         return;
@@ -789,7 +788,7 @@ void ResultTask::ShowRank() {
         }
     }
     node->SetPattern(rank);
-    m_rank.fn_8003DA58("RankOpen", 1);
+    m_rank.AddMotion("RankOpen", TPjsSceneTour::REPEAT_ONCE);
     g_gameState.currentStage.rank = static_cast<StageRank>(rank);
 }
 

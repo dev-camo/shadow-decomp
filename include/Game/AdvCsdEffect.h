@@ -20,7 +20,7 @@ class AdvCsdEffect {
     /* 0x80355FE4: pauses and releases both scenes (Clear), then destroys them. */
     ~AdvCsdEffect();
 
-    /* Pauses each scene that is set and resets it to the null scene (lbl_805EE118). */
+    /* Pauses each scene that is set and resets it to the null scene (g_nullScene). */
     void Clear();
     /* Looks up the scenes named "Loop" and "Loop/Loop" in sceneList; each one that is found gets
      * the "Loop" motion and is resumed. Returns whether any was found. sceneList must be set. */

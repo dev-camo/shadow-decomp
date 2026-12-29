@@ -69,7 +69,7 @@ TGiRingChallengeImpl::TGiRingChallengeImpl() {
     RCPtr<CScene> scene;
     if (g_gameState.currentStage.isTwoPlayer) {
         m_project = new CProject;
-        m_project->LoadFile(TCsdSystem::Instance()->fn_800423B8("CsdFiles/2P_Ring", 0));
+        m_project->LoadFile(TCsdSystem::Instance()->GetProjectFileName("CsdFiles/2P_Ring", false));
         m_project->CreateScenes(0);
 
         scene = m_project->GetScene("Ring1P");
@@ -84,7 +84,8 @@ TGiRingChallengeImpl::TGiRingChallengeImpl() {
         }
     } else {
         m_project = new CProject;
-        m_project->LoadFile(TCsdSystem::Instance()->fn_800423B8("CsdFiles/InfoWindow", 0));
+        m_project->LoadFile(
+            TCsdSystem::Instance()->GetProjectFileName("CsdFiles/InfoWindow", false));
         m_project->CreateScenes(0);
 
         scene = m_project->GetScene("Ring");

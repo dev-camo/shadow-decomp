@@ -21,10 +21,10 @@ class folderTargetWindow {
     ~folderTargetWindow();
 
     /* TGiPause's update calls it and ignores the result. Updates the two windows' states, then
-     * calls fn_8003D914(false) on each window's TPjsSceneTour and returns whether
-     * either call returned true. That call updates the window's CSD scene while a motion is
-     * playing or when it starts a queued one, and leaves the scene alone when the current motion
-     * is over and nothing is queued. */
+     * calls TPjsSceneTour::Update(false) on each window's TPjsSceneTour and returns whether either
+     * call returned true. That call updates the window's CSD scene while a motion is playing or
+     * when it starts a queued one, and leaves the scene alone when the current motion is over and
+     * nothing is queued. */
     bool fn_800BC0C0();
     /* TGiPause's draw callback calls it after the target window project's Draw. Draws the counts
      * of each window whose state is 2. */

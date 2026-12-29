@@ -79,7 +79,7 @@ int AdvMessageManager::Draw(int id, int branch, float x, float y, bool center) {
 
 int AdvMessageManager::DrawAtNode(int id, int branch, Chao::CSD::RCPtr<Chao::CSD::CNode> node,
                                   bool center) {
-    if (node == lbl_805EE11C) {
+    if (node == g_nullNode) {
         return 0;
     }
     if (m_message.get() != NULL) {

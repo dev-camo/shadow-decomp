@@ -205,7 +205,7 @@ boost::shared_ptr<VehicleArrow> VehicleArrow::Create() {
 void VehicleArrow::Initialize() {
     if (s_project == 0) {
         s_project = new CProject;
-        s_project->LoadFile(TCsdSystem::Instance()->fn_800423B8("CsdFiles/VHArrow", 0));
+        s_project->LoadFile(TCsdSystem::Instance()->GetProjectFileName("CsdFiles/VHArrow", false));
     }
 }
 

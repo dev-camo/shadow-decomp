@@ -38,7 +38,7 @@ static CProject *s_project;
  * allocation. */
 static void LoadProjectImpl() {
     s_project = new CProject;
-    s_project->LoadFile(TCsdSystem::Instance()->fn_800423B8("CsdFiles/EggBoss", 0));
+    s_project->LoadFile(TCsdSystem::Instance()->GetProjectFileName("CsdFiles/EggBoss", false));
 }
 
 namespace EggLastMech {

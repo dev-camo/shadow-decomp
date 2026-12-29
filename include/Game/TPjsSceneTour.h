@@ -9,59 +9,58 @@
 #include "Game/CSD/csdmScene.h"
 #include "layout_check.h"
 
-/* A motion waiting in a TPjsSceneTour's queue (placeholder name): the motion's name and how it
- * starts (see TPjsSceneTour::fn_8003DA58). */
-struct UnkMotionRequest_8003DA58 {
-    /* 0x00 */ std::string motion;
-    /* 0x0C */ int mode;
-};
-CHECK_SIZEOF(UnkMotionRequest_8003DA58, 0x10);
-
 /* TPjsSceneTour: a CSD scene with a queue of motions to play on it one after another. The class
  * name comes from RTTI: the boost::shared_ptr control block whose RTTI names
  * sp_counted_base_impl<TPjsSceneTour *, boost::checked_deleter<TPjsSceneTour>> (vtable at USA
- * (GUPE8P) 0x8051CF70) deletes it through this class's destructor (fn_8003D328 calls
- * 0x8003D34C). Its functions are in Game/TPjsCsd.cpp; they keep placeholder names, and the
- * descriptions come from the bodies. */
+ * (GUPE8P) 0x8051CF70) deletes it through this class's destructor (checked_delete at 0x8003D328
+ * calls 0x8003D34C). Its functions are in Game/TPjsCsd.cpp. The names of the functions and members
+ * are inferred from the bodies. */
 class TPjsSceneTour {
   public:
-    /* Leaves the queue and the scene pointer empty; it does not store field_0x10. Unchecked
-     * contract: fn_8003D7D8 (through fn_8003D914) reads field_0x10 and, when it is clear, the
+    /* Whether a queued motion plays once or over and over. An enumeration in the original too: the
+     * value is a word in the GameCube releases and a single byte in the PS2 release (SLUS-21261,
+     * stored at 0x460D20), as the enumerations of the two compilers are. The names are inferred. */
+    enum Repeat { REPEAT_ONCE = 1, REPEAT_LOOP = 2 };
+
+    /* A motion waiting in the queue: its name and how it plays (struct name inferred). */
+    struct MotionRequest {
+        /* 0x00 */ std::string motion;
+        /* 0x0C */ Repeat repeat;
+    };
+
+    /* Leaves the queue and the scene pointer empty; it does not store m_isStopped. Unchecked
+     * contract: IsMotionFinished (through Update) reads m_isStopped and, when it is clear, the
      * scene, so a tour made this way must not be updated; no caller of this constructor is
      * known. */
     TPjsSceneTour();
-    /* Takes the scene with an empty queue and sets field_0x10, so the scene counts as idle until a
-     * motion is queued. scene is passed by value: in the North American Xbox release fn_8003CEF8
-     * has the scene it looks up built in the argument itself, and this constructor releases it
+    /* Takes the scene with an empty queue and sets m_isStopped, so the scene counts as idle until a
+     * motion is queued. scene is passed by value: in the North American Xbox release AddScenes has
+     * the scene it looks up built in the argument itself, and this constructor releases it
      * (0x17670). */
     explicit TPjsSceneTour(Chao::CSD::RCPtr<Chao::CSD::CScene> scene);
 
     /* Returns a pointer to the scene. */
-    Chao::CSD::RCPtr<Chao::CSD::CScene> fn_8003CBEC();
+    Chao::CSD::RCPtr<Chao::CSD::CScene> GetScene();
     /* Sets the scene (inferred: the original has an out-of-line copy of this function in the first
      * file whose code calls it, at 0x800BAC10 in the USA release, as an inline member has). */
-    void fn_800BAC10(const Chao::CSD::RCPtr<Chao::CSD::CScene> &scene) {
-        field_0xC = scene;
+    void SetScene(const Chao::CSD::RCPtr<Chao::CSD::CScene> &scene) {
+        m_scene = scene;
     }
-    /* Appends the motion of that name to the queue. When the motion starts, mode 1 gives the scene
-     * the motion-end action 0 and mode 2 the action 1, and both clear field_0x10; other modes
-     * leave the action and field_0x10 unchanged (the callers here pass 1). */
-    void fn_8003DA58(const char *motion, int mode);
-    /* Whether the queue is empty and the current motion is over (the test of fn_8003D914). */
-    bool fn_8003DBB0();
-    /* The current motion is over when field_0x10 is set or the scene's last frame has reached the
-     * motion's end minus a constant. While it is not over, updates the scene by the default step
-     * and returns true. When it is over and a motion is queued, starts that motion (SetMotion,
-     * SetFrame, Resume), removes it from the queue, updates the scene and returns true. When it is
-     * over and nothing is queued, updates the scene only when updateWhenIdle is set and returns
-     * false. */
-    bool fn_8003D914(bool updateWhenIdle);
+    /* Appends the motion of that name to the queue. */
+    void AddMotion(const char *motion, Repeat repeat);
+    /* Whether the queue is empty and the current motion is over. */
+    bool IsFinished();
+    /* While the current motion is not over (IsMotionFinished), updates the scene by the default
+     * step and returns true. When it is over and a motion is queued, starts that motion, updates
+     * the scene and returns true. When it is over and nothing is queued, updates the scene only
+     * when updateWhenIdle is set and returns false. */
+    bool Update(bool updateWhenIdle);
     /* Empties the queue, sets the scene's frame to its motion's end, pauses the scene and sets
-     * field_0x10. */
-    void fn_8003D9B0();
+     * m_isStopped. */
+    void Stop();
     /* Starts the first queued motion and removes it from the queue; returns false when the queue
      * is empty. Public: AdvReal::Title's phase calls it (USA (GUPE8P) 0x802BDFB0). */
-    bool fn_8003D870();
+    bool StartNextMotion();
 
   private:
     /* Reconstruction safeguards: the object owns its queue and the native copy contract is
@@ -69,47 +68,51 @@ class TPjsSceneTour {
     TPjsSceneTour(const TPjsSceneTour &);
     TPjsSceneTour &operator=(const TPjsSceneTour &);
 
-    /* Selects the motion, sets the frame to 0 and resumes the scene, then applies mode as
-     * described at fn_8003DA58. */
-    void fn_8003D6E8(const char *motion, int mode);
-    /* Whether the current motion is over (see fn_8003D914). */
-    bool fn_8003D7D8();
-    /* 0x00 */ std::vector<UnkMotionRequest_8003DA58> m_queue;
-    /* 0x0C */ Chao::CSD::RCPtr<Chao::CSD::CScene> field_0xC;
-    /* fn_8003D9B0 sets it and starting a queued motion with mode 1 or 2 clears it; while it is
+    /* Selects the motion, sets the frame to 0 and resumes the scene. For the two values of Repeat
+     * it also gives the scene the matching action at the motion's end and clears m_isStopped. */
+    void StartMotion(const char *motion, Repeat repeat);
+    /* Whether the current motion is over: m_isStopped is set, or the scene's last frame has reached
+     * the motion's end minus a constant. */
+    bool IsMotionFinished();
+
+    /* 0x00 */ std::vector<MotionRequest> m_queue;
+    /* 0x0C */ Chao::CSD::RCPtr<Chao::CSD::CScene> m_scene;
+    /* Stop and the constructor that takes a scene set it, and StartMotion clears it; while it is
      * set the current motion counts as over. */
-    /* 0x10 */ bool field_0x10;
+    /* 0x10 */ bool m_isStopped;
 };
 CHECK_SIZEOF(TPjsSceneTour, 0x14);
-
-/* An entry of a TPjsSceneTourList: a tour and its name (placeholder name). */
-struct UnkSceneTourEntry_8003D080 {
-    /* 0x00 */ boost::shared_ptr<TPjsSceneTour> tour;
-    /* 0x08 */ std::string name;
-    /* Set by fn_8003C8D8; fn_8003C92C draws only the enabled tours. */
-    /* 0x14 */ bool enabled;
-};
-CHECK_SIZEOF(UnkSceneTourEntry_8003D080, 0x18);
+CHECK_SIZEOF(TPjsSceneTour::MotionRequest, 0x10);
 
 /* A list of named scene tours. The North American Xbox release names the class, GetTour and Add in
- * the messages of the functions at 0x15CB0 and 0x181C0. */
+ * the messages of the functions at 0x15CB0 and 0x181C0; the other names are inferred from the
+ * bodies. */
 class TPjsSceneTourList {
   public:
-    /* Calls fn_8003D514. */
+    /* A tour and its name (struct name inferred). */
+    struct Entry {
+        /* 0x00 */ boost::shared_ptr<TPjsSceneTour> tour;
+        /* 0x08 */ std::string name;
+        /* Set by SetVisible; Draw draws only the visible tours. */
+        /* 0x14 */ bool isVisible;
+    };
+
+    /* Calls Initialize. */
     TPjsSceneTourList();
-    /* Calls fn_8003D4D4. */
+    /* Calls Finalize. */
     ~TPjsSceneTourList();
 
     /* Finds the entry with that name, or returns end(). */
-    std::vector<UnkSceneTourEntry_8003D080>::iterator fn_8003C79C(const char *name);
-    /* Sets the enabled flag of the entry with that name; returns false when there is none. */
-    bool fn_8003C8D8(const char *name, bool enabled);
-    /* Draws the scene of every enabled tour with textures; always returns true. */
-    bool fn_8003C92C(const Chao::CSD::RCPtr<Chao::CSD::CTexList> &textures);
-    /* Calls fn_8003D914(true) on every tour; returns whether any of them returned true. */
-    bool fn_8003CDF4();
-    /* Calls fn_8003D9B0 on every tour. */
-    void fn_8003CE5C();
+    std::vector<Entry>::iterator Find(const char *name);
+    /* Shows or hides the tour with that name; returns false when there is none. A hidden tour is
+     * still updated. */
+    bool SetVisible(const char *name, bool isVisible);
+    /* Draws the scene of every visible tour with textures; always returns true. */
+    bool Draw(const Chao::CSD::RCPtr<Chao::CSD::CTexList> &textures);
+    /* Calls Update(true) on every tour; returns whether any of them returned true. */
+    bool Update();
+    /* Stops every tour. */
+    void Stop();
     /* Returns the tour with that name, or null. */
     TPjsSceneTour *GetTour(const char *name);
     /* Returns false when scenes is the null scene list. Otherwise creates a tour for each of the
@@ -117,10 +120,10 @@ class TPjsSceneTourList {
      * scene is missing (that tour is not added and not deleted) or an addition fails. scenes is
      * taken by value: every caller in the game copies its scene list into a temporary for the
      * call and destroys it after the call. */
-    bool fn_8003CEF8(Chao::CSD::RCPtr<Chao::CSD::CSceneList> scenes, const char *const *names,
-                     int count);
-    /* Adds tour, which the list then owns, under name with the enabled flag clear; returns false
-     * (and adds nothing) when tour is null. */
+    bool AddScenes(Chao::CSD::RCPtr<Chao::CSD::CSceneList> scenes, const char *const *names,
+                   int count);
+    /* Adds tour, which the list then owns, under name as a hidden one; returns false (and adds
+     * nothing) when tour is null. */
     bool Add(TPjsSceneTour *tour, const char *name);
     /* Removes the tour with that name; returns false when there is none (inferred; not in the
      * game, see TPjsCsd.cpp). */
@@ -128,12 +131,13 @@ class TPjsSceneTourList {
 
   private:
     /* Removes every entry (called by the destructor). */
-    void fn_8003D4D4();
+    void Finalize();
     /* Removes every entry (called by the constructor). */
-    void fn_8003D514();
+    void Initialize();
 
-    /* 0x00 */ std::vector<UnkSceneTourEntry_8003D080> m_entries;
+    /* 0x00 */ std::vector<Entry> m_entries;
 };
 CHECK_SIZEOF(TPjsSceneTourList, 0xC);
+CHECK_SIZEOF(TPjsSceneTourList::Entry, 0x18);
 
 #endif

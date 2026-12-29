@@ -121,7 +121,8 @@ TGiCommandWindowImpl::TGiCommandWindowImpl() {
         RenderDrawCallback(boost::bind(&TGiCommandWindowImpl::OnDraw, this, _1));
 
     m_projects[0] = new CProject;
-    m_projects[0]->LoadFile(TCsdSystem::Instance()->fn_800423B8("CsdFiles/CommandWindow", 0));
+    m_projects[0]->LoadFile(
+        TCsdSystem::Instance()->GetProjectFileName("CsdFiles/CommandWindow", false));
     m_projects[0]->CreateScenes(0);
     InitScenes(m_projects[0]);
 
@@ -144,10 +145,10 @@ TGiCommandWindowImpl::TGiCommandWindowImpl() {
     m_projects[1] = 0;
     if (g_gameState.currentStage.isTwoPlayer) {
         m_projects[1] = new CProject;
-        TCsdSystem::Instance()->fn_800422A8(m_projects[0],
-                                            fn_800C02CC("CsdFiles/2P_CommnandWindow"));
+        TCsdSystem::Instance()->LoadTexDictionary(m_projects[0],
+                                                  fn_800C02CC("CsdFiles/2P_CommnandWindow"));
         m_projects[1]->LoadFile(
-            TCsdSystem::Instance()->fn_800423B8("CsdFiles/2P_CommandWindow", 0));
+            TCsdSystem::Instance()->GetProjectFileName("CsdFiles/2P_CommandWindow", false));
         m_projects[1]->CreateScenes(0);
         InitScenes(m_projects[1]);
     }

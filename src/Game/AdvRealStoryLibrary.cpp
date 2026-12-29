@@ -88,7 +88,7 @@ class Phase::phaseImpl {
     /* 0x008 */ Step m_step;
     /* 0x00C */ Chao::CSD::CProject *m_project;
     /* 0x010 */ TPjsSceneTourList m_tours;
-    /* 0x01C */ bool m_busy;      /* the last result of m_tours.fn_8003CDF4 */
+    /* 0x01C */ bool m_busy;      /* the last result of m_tours.Update */
     /* 0x01D */ u8 m_openLibrary; /* the constructor's argument: open the library directly */
     /* 0x020 */ RCPtr<CNode> m_nodes[55];
     /* 0x0FC */ boost::shared_ptr<AdvCsdEffect> m_effect;
@@ -161,7 +161,7 @@ bool Phase::phaseImpl::Update() {
         UpdateContinue();
         break;
     }
-    m_busy = m_tours.fn_8003CDF4();
+    m_busy = m_tours.Update();
     m_effect->Update();
     return true;
 }
@@ -193,22 +193,27 @@ void Phase::phaseImpl::UpdateLoad() {
 void Phase::phaseImpl::UpdateMenu() {
     switch (m_step) {
     case STEP_0:
-        m_tours.GetTour(s_sceneNames[SCENE_WINDOW])->fn_8003DA58("Open", 1);
-        m_tours.fn_8003C8D8(s_sceneNames[SCENE_WINDOW], true);
-        m_tours.GetTour(s_sceneNames[SCENE_BACKGROUND])->fn_8003DA58("StoryOpen", 1);
-        m_tours.fn_8003C8D8(s_sceneNames[SCENE_BACKGROUND], true);
-        m_tours.GetTour(s_sceneNames[SCENE_STORY_ROUTE])->fn_8003DA58("StoryOpen", 1);
-        m_tours.GetTour(s_sceneNames[SCENE_SR_ICONS_BG])->fn_8003DA58("StoryOpen", 1);
-        m_tours.GetTour(s_sceneNames[SCENE_BUTTONS])->fn_8003DA58("DefaultAnim", 1);
-        m_tours.fn_8003C8D8(s_sceneNames[SCENE_BUTTONS], true);
+        m_tours.GetTour(s_sceneNames[SCENE_WINDOW])->AddMotion("Open", TPjsSceneTour::REPEAT_ONCE);
+        m_tours.SetVisible(s_sceneNames[SCENE_WINDOW], true);
+        m_tours.GetTour(s_sceneNames[SCENE_BACKGROUND])
+            ->AddMotion("StoryOpen", TPjsSceneTour::REPEAT_ONCE);
+        m_tours.SetVisible(s_sceneNames[SCENE_BACKGROUND], true);
+        m_tours.GetTour(s_sceneNames[SCENE_STORY_ROUTE])
+            ->AddMotion("StoryOpen", TPjsSceneTour::REPEAT_ONCE);
+        m_tours.GetTour(s_sceneNames[SCENE_SR_ICONS_BG])
+            ->AddMotion("StoryOpen", TPjsSceneTour::REPEAT_ONCE);
+        m_tours.GetTour(s_sceneNames[SCENE_BUTTONS])
+            ->AddMotion("DefaultAnim", TPjsSceneTour::REPEAT_ONCE);
+        m_tours.SetVisible(s_sceneNames[SCENE_BUTTONS], true);
         if (HasStoryInProgress()) {
             m_item = ITEM_CONTINUE;
         }
         m_step = STEP_1;
         break;
     case STEP_1:
-        if (m_tours.GetTour(s_sceneNames[SCENE_WINDOW])->fn_8003DBB0()) {
-            m_tours.GetTour(s_sceneNames[SCENE_WINDOW])->fn_8003DA58("Select", 2);
+        if (m_tours.GetTour(s_sceneNames[SCENE_WINDOW])->IsFinished()) {
+            m_tours.GetTour(s_sceneNames[SCENE_WINDOW])
+                ->AddMotion("Select", TPjsSceneTour::REPEAT_LOOP);
             m_step = STEP_2;
         }
         break;
@@ -309,38 +314,40 @@ void Phase::phaseImpl::UpdateLibrary() {
         if (m_openLibrary) {
             m_item = ITEM_LIBRARY;
             UpdateMenuItems();
-            m_tours.GetTour(s_sceneNames[SCENE_BACKGROUND])->fn_8003DA58("LibraryOpen", 1);
-            m_tours.fn_8003C8D8(s_sceneNames[SCENE_BACKGROUND], true);
-            m_tours.GetTour(s_sceneNames[SCENE_BUTTONS])->fn_8003DA58("DefaultAnim", 1);
-            m_tours.fn_8003C8D8(s_sceneNames[SCENE_BUTTONS], true);
+            m_tours.GetTour(s_sceneNames[SCENE_BACKGROUND])
+                ->AddMotion("LibraryOpen", TPjsSceneTour::REPEAT_ONCE);
+            m_tours.SetVisible(s_sceneNames[SCENE_BACKGROUND], true);
+            m_tours.GetTour(s_sceneNames[SCENE_BUTTONS])
+                ->AddMotion("DefaultAnim", TPjsSceneTour::REPEAT_ONCE);
+            m_tours.SetVisible(s_sceneNames[SCENE_BUTTONS], true);
             Singleton<AdvBgmSelector, CreateStatic<AdvBgmSelector> >::Instance()->SelectBgm(
                 AdvBgmSelector::BGM_LIBRARY);
         } else {
-            m_tours.GetTour(s_sceneNames[SCENE_BACKGROUND])->fn_8003DA58("LibraryOpen", 1);
-            m_tours.GetTour(s_sceneNames[SCENE_WINDOW])->fn_8003DA58("Close", 1);
+            m_tours.GetTour(s_sceneNames[SCENE_BACKGROUND])
+                ->AddMotion("LibraryOpen", TPjsSceneTour::REPEAT_ONCE);
+            m_tours.GetTour(s_sceneNames[SCENE_WINDOW])
+                ->AddMotion("Close", TPjsSceneTour::REPEAT_ONCE);
         }
-        m_tours.GetTour(s_sceneNames[SCENE_WINDOW_LIB])->fn_8003DA58("Open", 1);
-        m_tours.fn_8003C8D8(s_sceneNames[SCENE_WINDOW_LIB], true);
-        m_tours.GetTour(s_sceneNames[SCENE_PAGE_NUMBER])->fn_8003DA58("Open", 1);
-        m_tours.fn_8003C8D8(s_sceneNames[SCENE_PAGE_NUMBER], true);
+        m_tours.GetTour(s_sceneNames[SCENE_WINDOW_LIB])
+            ->AddMotion("Open", TPjsSceneTour::REPEAT_ONCE);
+        m_tours.SetVisible(s_sceneNames[SCENE_WINDOW_LIB], true);
         m_tours.GetTour(s_sceneNames[SCENE_PAGE_NUMBER])
-            ->fn_8003CBEC()
-            ->GetNode("R2")
-            ->SetPattern(1);
-        m_tours.GetTour(s_sceneNames[SCENE_PAGE_NUMBER])
-            ->fn_8003CBEC()
-            ->GetNode("L1")
-            ->SetPattern(1);
-        m_tours.GetTour(s_sceneNames[SCENE_STORY_ROUTE])->fn_8003DA58("LibraryOpen", 1);
-        m_tours.fn_8003C8D8(s_sceneNames[SCENE_STORY_ROUTE], true);
-        m_tours.GetTour(s_sceneNames[SCENE_SR_ICONS_BG])->fn_8003DA58("LibraryOpen", 1);
-        m_tours.fn_8003C8D8(s_sceneNames[SCENE_SR_ICONS_BG], true);
+            ->AddMotion("Open", TPjsSceneTour::REPEAT_ONCE);
+        m_tours.SetVisible(s_sceneNames[SCENE_PAGE_NUMBER], true);
+        m_tours.GetTour(s_sceneNames[SCENE_PAGE_NUMBER])->GetScene()->GetNode("R2")->SetPattern(1);
+        m_tours.GetTour(s_sceneNames[SCENE_PAGE_NUMBER])->GetScene()->GetNode("L1")->SetPattern(1);
+        m_tours.GetTour(s_sceneNames[SCENE_STORY_ROUTE])
+            ->AddMotion("LibraryOpen", TPjsSceneTour::REPEAT_ONCE);
+        m_tours.SetVisible(s_sceneNames[SCENE_STORY_ROUTE], true);
+        m_tours.GetTour(s_sceneNames[SCENE_SR_ICONS_BG])
+            ->AddMotion("LibraryOpen", TPjsSceneTour::REPEAT_ONCE);
+        m_tours.SetVisible(s_sceneNames[SCENE_SR_ICONS_BG], true);
         m_openLibrary = 0;
         m_moveDelay = 0;
         m_step = STEP_1;
         break;
     case STEP_1:
-        if (m_tours.GetTour(s_sceneNames[SCENE_WINDOW_LIB])->fn_8003DBB0()) {
+        if (m_tours.GetTour(s_sceneNames[SCENE_WINDOW_LIB])->IsFinished()) {
             m_step = STEP_2;
         }
         break;
@@ -373,8 +380,9 @@ void Phase::phaseImpl::UpdateLibrary() {
                 m_entry -= 8;
                 m_moveDelay = 2;
                 AudioManager::Instance()->Play(SE_SY02_CURSOL, 0, NULL);
-                m_tours.GetTour(s_sceneNames[SCENE_PAGE_NUMBER])->fn_8003D9B0();
-                m_tours.GetTour(s_sceneNames[SCENE_PAGE_NUMBER])->fn_8003DA58("arrowL", 1);
+                m_tours.GetTour(s_sceneNames[SCENE_PAGE_NUMBER])->Stop();
+                m_tours.GetTour(s_sceneNames[SCENE_PAGE_NUMBER])
+                    ->AddMotion("arrowL", TPjsSceneTour::REPEAT_ONCE);
             }
         } else if (IsMenuButtonRepeated(MENU_BUTTON_R, 4)) {
             if (m_page < m_pageCount) {
@@ -385,30 +393,40 @@ void Phase::phaseImpl::UpdateLibrary() {
                 }
                 m_moveDelay = 2;
                 AudioManager::Instance()->Play(SE_SY02_CURSOL, 0, NULL);
-                m_tours.GetTour(s_sceneNames[SCENE_PAGE_NUMBER])->fn_8003D9B0();
-                m_tours.GetTour(s_sceneNames[SCENE_PAGE_NUMBER])->fn_8003DA58("arrowR", 1);
+                m_tours.GetTour(s_sceneNames[SCENE_PAGE_NUMBER])->Stop();
+                m_tours.GetTour(s_sceneNames[SCENE_PAGE_NUMBER])
+                    ->AddMotion("arrowR", TPjsSceneTour::REPEAT_ONCE);
             }
         } else if (IsMenuButtonPressed(MENU_BUTTON_CANCEL, 4)) {
-            m_tours.GetTour(s_sceneNames[SCENE_WINDOW_LIB])->fn_8003DA58("Close", 1);
-            m_tours.GetTour(s_sceneNames[SCENE_PAGE_NUMBER])->fn_8003DA58("Close", 1);
-            m_tours.GetTour(s_sceneNames[SCENE_STORY_ROUTE])->fn_8003DA58("LibraryClose", 1);
-            m_tours.GetTour(s_sceneNames[SCENE_SR_ICONS_BG])->fn_8003DA58("LibraryClose", 1);
-            m_tours.GetTour(s_sceneNames[SCENE_BACKGROUND])->fn_8003DA58("StoryOpen", 1);
-            m_tours.GetTour(s_sceneNames[SCENE_WINDOW])->fn_8003DA58("Open", 1);
-            m_tours.fn_8003C8D8(s_sceneNames[SCENE_WINDOW], true);
+            m_tours.GetTour(s_sceneNames[SCENE_WINDOW_LIB])
+                ->AddMotion("Close", TPjsSceneTour::REPEAT_ONCE);
+            m_tours.GetTour(s_sceneNames[SCENE_PAGE_NUMBER])
+                ->AddMotion("Close", TPjsSceneTour::REPEAT_ONCE);
+            m_tours.GetTour(s_sceneNames[SCENE_STORY_ROUTE])
+                ->AddMotion("LibraryClose", TPjsSceneTour::REPEAT_ONCE);
+            m_tours.GetTour(s_sceneNames[SCENE_SR_ICONS_BG])
+                ->AddMotion("LibraryClose", TPjsSceneTour::REPEAT_ONCE);
+            m_tours.GetTour(s_sceneNames[SCENE_BACKGROUND])
+                ->AddMotion("StoryOpen", TPjsSceneTour::REPEAT_ONCE);
+            m_tours.GetTour(s_sceneNames[SCENE_WINDOW])
+                ->AddMotion("Open", TPjsSceneTour::REPEAT_ONCE);
+            m_tours.SetVisible(s_sceneNames[SCENE_WINDOW], true);
             m_step = STEP_3;
             AudioManager::Instance()->Play(SE_SY04_CANCEL, 0, NULL);
         }
         break;
     case STEP_3:
         if (!m_busy) {
-            m_tours.fn_8003C8D8(s_sceneNames[SCENE_WINDOW_LIB], false);
-            m_tours.fn_8003C8D8(s_sceneNames[SCENE_PAGE_NUMBER], false);
-            m_tours.fn_8003C8D8(s_sceneNames[SCENE_STORY_ROUTE], false);
-            m_tours.fn_8003C8D8(s_sceneNames[SCENE_SR_ICONS_BG], false);
-            m_tours.GetTour(s_sceneNames[SCENE_STORY_ROUTE])->fn_8003DA58("StoryOpen", 1);
-            m_tours.GetTour(s_sceneNames[SCENE_SR_ICONS_BG])->fn_8003DA58("StoryOpen", 1);
-            m_tours.GetTour(s_sceneNames[SCENE_WINDOW])->fn_8003DA58("Select", 2);
+            m_tours.SetVisible(s_sceneNames[SCENE_WINDOW_LIB], false);
+            m_tours.SetVisible(s_sceneNames[SCENE_PAGE_NUMBER], false);
+            m_tours.SetVisible(s_sceneNames[SCENE_STORY_ROUTE], false);
+            m_tours.SetVisible(s_sceneNames[SCENE_SR_ICONS_BG], false);
+            m_tours.GetTour(s_sceneNames[SCENE_STORY_ROUTE])
+                ->AddMotion("StoryOpen", TPjsSceneTour::REPEAT_ONCE);
+            m_tours.GetTour(s_sceneNames[SCENE_SR_ICONS_BG])
+                ->AddMotion("StoryOpen", TPjsSceneTour::REPEAT_ONCE);
+            m_tours.GetTour(s_sceneNames[SCENE_WINDOW])
+                ->AddMotion("Select", TPjsSceneTour::REPEAT_LOOP);
             m_state = STATE_MENU;
             m_step = STEP_2;
         }
@@ -440,10 +458,13 @@ void Phase::phaseImpl::UpdateStart() {
 void Phase::phaseImpl::UpdateClose() {
     switch (m_step) {
     case STEP_0:
-        m_tours.GetTour(s_sceneNames[SCENE_WINDOW])->fn_8003DA58("Close", 1);
-        m_tours.GetTour(s_sceneNames[SCENE_BACKGROUND])->fn_8003DA58("StoryClose", 1);
-        m_tours.GetTour(s_sceneNames[SCENE_STORY_ROUTE])->fn_8003DA58("StoryClose", 1);
-        m_tours.GetTour(s_sceneNames[SCENE_SR_ICONS_BG])->fn_8003DA58("StoryClose", 1);
+        m_tours.GetTour(s_sceneNames[SCENE_WINDOW])->AddMotion("Close", TPjsSceneTour::REPEAT_ONCE);
+        m_tours.GetTour(s_sceneNames[SCENE_BACKGROUND])
+            ->AddMotion("StoryClose", TPjsSceneTour::REPEAT_ONCE);
+        m_tours.GetTour(s_sceneNames[SCENE_STORY_ROUTE])
+            ->AddMotion("StoryClose", TPjsSceneTour::REPEAT_ONCE);
+        m_tours.GetTour(s_sceneNames[SCENE_SR_ICONS_BG])
+            ->AddMotion("StoryClose", TPjsSceneTour::REPEAT_ONCE);
         m_step = STEP_2;
         break;
     case STEP_2:
@@ -480,11 +501,11 @@ bool Phase::phaseImpl::Draw() {
             m_project)) {
         return false;
     }
-    if (m_project->GetTexList() == lbl_805EE110) {
+    if (m_project->GetTexList() == g_nullTexList) {
         return false;
     }
     m_effect->Draw(m_project->GetTexList());
-    m_tours.fn_8003C92C(m_project->GetTexList());
+    m_tours.Draw(m_project->GetTexList());
     switch (m_state) {
     case STATE_LIBRARY:
         switch (m_step) {
@@ -504,7 +525,7 @@ bool Phase::phaseImpl::LoadProject() {
         Singleton<CsdProjectCache, CreateStatic<CsdProjectCache> >::Instance()->Load(s_projectName);
     if (m_project != NULL) {
         RCPtr<CSceneList> scenes = m_project->CreateScenes(0);
-        m_tours.fn_8003CEF8(scenes, s_sceneNames, SCENE_COUNT);
+        m_tours.AddScenes(scenes, s_sceneNames, SCENE_COUNT);
         m_effect = boost::shared_ptr<AdvCsdEffect>(new AdvCsdEffect(scenes));
         return true;
     }
@@ -514,7 +535,7 @@ bool Phase::phaseImpl::LoadProject() {
 /* Caches the 55 route line nodes of the story route and, when UsesJapaneseButtons is true (never),
  * sets pattern 3 on the select and exit buttons. */
 void Phase::phaseImpl::StartScenes() {
-    m_tours.fn_8003CE5C();
+    m_tours.Stop();
     const char *lines[55] = {
         "hsline10",    "hsline9",     "hsline8",     "hsline7",     "hsline6",     "hsline5",
         "hsline4",     "hsline3",     "hsline2",     "hsline1",     "line100-200", "line100-201",
@@ -528,13 +549,13 @@ void Phase::phaseImpl::StartScenes() {
         "line504-604"};
     for (int i = 0; i < 55; i++) {
         m_nodes[i] =
-            m_tours.GetTour(s_sceneNames[SCENE_STORY_ROUTE])->fn_8003CBEC()->GetNode(lines[i]);
+            m_tours.GetTour(s_sceneNames[SCENE_STORY_ROUTE])->GetScene()->GetNode(lines[i]);
     }
     if (UsesJapaneseButtons()) {
         RCPtr<CNode> node;
-        node = m_tours.GetTour(s_sceneNames[SCENE_BUTTONS])->fn_8003CBEC()->GetNode("select_btn");
+        node = m_tours.GetTour(s_sceneNames[SCENE_BUTTONS])->GetScene()->GetNode("select_btn");
         node->SetPattern(3);
-        node = m_tours.GetTour(s_sceneNames[SCENE_BUTTONS])->fn_8003CBEC()->GetNode("exit_btn");
+        node = m_tours.GetTour(s_sceneNames[SCENE_BUTTONS])->GetScene()->GetNode("exit_btn");
         node->SetPattern(3);
     }
 }
@@ -619,7 +640,7 @@ static u32 s_tint = 0xFFFFFFFF;
 void Phase::phaseImpl::UpdateMenuItems() {
     for (int item = ITEM_NEW; item < ITEM_COUNT; item++) {
         RCPtr<CNode> node =
-            m_tours.GetTour(s_sceneNames[SCENE_WINDOW])->fn_8003CBEC()->GetNode(s_menuItems[item]);
+            m_tours.GetTour(s_sceneNames[SCENE_WINDOW])->GetScene()->GetNode(s_menuItems[item]);
         bool unavailable = false;
         switch (item) {
         case ITEM_CONTINUE:
@@ -683,7 +704,7 @@ void Phase::phaseImpl::ShowClearedRoutes() {
     for (stage = Stage::City1; stage < Stage::DoomsCore; stage++) {
         sprintf(name, "%04d",
                 StageInfoTable::Instance()->GetRecord(static_cast<Stage::Id>(stage))->stageNumber);
-        node = m_tours.GetTour(s_sceneNames[SCENE_SR_ICONS_BG])->fn_8003CBEC()->GetNode(name);
+        node = m_tours.GetTour(s_sceneNames[SCENE_SR_ICONS_BG])->GetScene()->GetNode(name);
         for (int corner = 0; corner < 4; corner++) {
             node->SetColor(corner, s_stageColor);
         }
@@ -691,7 +712,7 @@ void Phase::phaseImpl::ShowClearedRoutes() {
     }
     for (int ending = 0; ending < SaveData::ENDING_COUNT; ending++) {
         sprintf(name, "%d", ending + 1);
-        node = m_tours.GetTour(s_sceneNames[SCENE_SR_ICONS_BG])->fn_8003CBEC()->GetNode(name);
+        node = m_tours.GetTour(s_sceneNames[SCENE_SR_ICONS_BG])->GetScene()->GetNode(name);
         for (int corner = 0; corner < 4; corner++) {
             node->SetColor(corner, s_endingColor);
         }
@@ -764,7 +785,7 @@ void Phase::phaseImpl::ShowClearedRoutes() {
             sprintf(
                 name, "%04d",
                 StageInfoTable::Instance()->GetRecord(static_cast<Stage::Id>(stage))->stageNumber);
-            node = m_tours.GetTour(s_sceneNames[SCENE_SR_ICONS_BG])->fn_8003CBEC()->GetNode(name);
+            node = m_tours.GetTour(s_sceneNames[SCENE_SR_ICONS_BG])->GetScene()->GetNode(name);
             for (int corner = 0; corner < 4; corner++) {
                 node->SetColor(corner, s_clearedStageColor);
             }
@@ -774,7 +795,7 @@ void Phase::phaseImpl::ShowClearedRoutes() {
     for (int ending = 0; ending < SaveData::ENDING_COUNT; ending++) {
         if (save->m_current.game.reachedEndings.Test(ending)) {
             sprintf(name, "%d", ending + 1);
-            node = m_tours.GetTour(s_sceneNames[SCENE_SR_ICONS_BG])->fn_8003CBEC()->GetNode(name);
+            node = m_tours.GetTour(s_sceneNames[SCENE_SR_ICONS_BG])->GetScene()->GetNode(name);
             for (int corner = 0; corner < 4; corner++) {
                 node->SetColor(corner, s_reachedEndingColor);
             }
@@ -787,11 +808,11 @@ void Phase::phaseImpl::ShowClearedRoutes() {
  * the stages of the story in progress on them (pattern 1); hides them otherwise. */
 void Phase::phaseImpl::ShowContinueRoute() {
     if (m_item == ITEM_CONTINUE) {
-        m_tours.fn_8003C8D8(s_sceneNames[SCENE_STORY_ROUTE], true);
-        m_tours.fn_8003C8D8(s_sceneNames[SCENE_SR_ICONS_BG], true);
+        m_tours.SetVisible(s_sceneNames[SCENE_STORY_ROUTE], true);
+        m_tours.SetVisible(s_sceneNames[SCENE_SR_ICONS_BG], true);
     } else {
-        m_tours.fn_8003C8D8(s_sceneNames[SCENE_STORY_ROUTE], false);
-        m_tours.fn_8003C8D8(s_sceneNames[SCENE_SR_ICONS_BG], false);
+        m_tours.SetVisible(s_sceneNames[SCENE_STORY_ROUTE], false);
+        m_tours.SetVisible(s_sceneNames[SCENE_SR_ICONS_BG], false);
         return;
     }
     ShowClearedRoutes();
@@ -803,7 +824,7 @@ void Phase::phaseImpl::ShowContinueRoute() {
         stage = save->m_current.game.progress.route[index];
         char name[8];
         sprintf(name, "%04d", StageInfoTable::Instance()->GetRecord(stage)->stageNumber);
-        node = m_tours.GetTour(s_sceneNames[SCENE_SR_ICONS_BG])->fn_8003CBEC()->GetNode(name);
+        node = m_tours.GetTour(s_sceneNames[SCENE_SR_ICONS_BG])->GetScene()->GetNode(name);
         if (node != NULL) {
             node->SetPattern(1);
         }
@@ -827,14 +848,12 @@ void Phase::phaseImpl::ShowEntryRoute() {
                 RCPtr<CNode> node;
                 for (int step = 0; step < 6; step++) {
                     sprintf(name, "%04d", (step + 1) * 100 + branches[step]);
-                    node = m_tours.GetTour(s_sceneNames[SCENE_SR_ICONS_BG])
-                               ->fn_8003CBEC()
-                               ->GetNode(name);
+                    node =
+                        m_tours.GetTour(s_sceneNames[SCENE_SR_ICONS_BG])->GetScene()->GetNode(name);
                     node->SetPattern(1);
                 }
                 sprintf(name, "%d", branches[SaveData::ROUTE_STEP_ENDING] + 1);
-                node =
-                    m_tours.GetTour(s_sceneNames[SCENE_SR_ICONS_BG])->fn_8003CBEC()->GetNode(name);
+                node = m_tours.GetTour(s_sceneNames[SCENE_SR_ICONS_BG])->GetScene()->GetNode(name);
                 node->SetPattern(2);
                 break;
             }
@@ -880,19 +899,19 @@ static u32 s_middlePageRight = 0xFFFFFFFF;
  * with no page in its direction is dimmed. */
 void Phase::phaseImpl::UpdatePageDisplay() {
     RCPtr<CNode> digit;
-    digit = m_tours.GetTour(s_sceneNames[SCENE_PAGE_NUMBER])->fn_8003CBEC()->GetNode("number_ll");
+    digit = m_tours.GetTour(s_sceneNames[SCENE_PAGE_NUMBER])->GetScene()->GetNode("number_ll");
     digit->SetPattern(m_page / 10);
-    digit = m_tours.GetTour(s_sceneNames[SCENE_PAGE_NUMBER])->fn_8003CBEC()->GetNode("number_lr");
+    digit = m_tours.GetTour(s_sceneNames[SCENE_PAGE_NUMBER])->GetScene()->GetNode("number_lr");
     digit->SetPattern(m_page % 10);
-    digit = m_tours.GetTour(s_sceneNames[SCENE_PAGE_NUMBER])->fn_8003CBEC()->GetNode("number_rl");
+    digit = m_tours.GetTour(s_sceneNames[SCENE_PAGE_NUMBER])->GetScene()->GetNode("number_rl");
     digit->SetPattern(m_pageCount / 10);
-    digit = m_tours.GetTour(s_sceneNames[SCENE_PAGE_NUMBER])->fn_8003CBEC()->GetNode("number_rr");
+    digit = m_tours.GetTour(s_sceneNames[SCENE_PAGE_NUMBER])->GetScene()->GetNode("number_rr");
     digit->SetPattern(m_pageCount % 10);
 
     RCPtr<CNode> right;
     RCPtr<CNode> left;
-    left = m_tours.GetTour(s_sceneNames[SCENE_PAGE_NUMBER])->fn_8003CBEC()->GetNode("arrow_left");
-    right = m_tours.GetTour(s_sceneNames[SCENE_PAGE_NUMBER])->fn_8003CBEC()->GetNode("arrow_right");
+    left = m_tours.GetTour(s_sceneNames[SCENE_PAGE_NUMBER])->GetScene()->GetNode("arrow_left");
+    right = m_tours.GetTour(s_sceneNames[SCENE_PAGE_NUMBER])->GetScene()->GetNode("arrow_right");
     if (left != NULL && right != NULL) {
         int pageCount = m_pageCount;
         if (pageCount == 1) {

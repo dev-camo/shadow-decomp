@@ -34,46 +34,47 @@ class TCsdSystem
     virtual void *Alloc(size_t size);
     virtual void Free(void *ptr);
 
-    /* When project and dict are both non-null, creates a texture list of type '.RW2'
-     * (0x2E525732), loads dict into it through the list's virtual function at 0x14 and, when that
-     * returns non-zero, gives the list to the project with SetTexList. Returns 0 (behaviour from
-     * its body; the return type is inferred). Static (inferred): its body uses no object, and its
-     * callers call Instance first and discard the result, as a call of a static member function
-     * through the object compiles. */
-    static int fn_800421BC(Chao::CSD::CProject *project, RwTexDictionary *dict);
+    /* When project and dict are both non-null, creates a texture list of type '.RW2' (0x2E525732),
+     * loads dict into it through the list's virtual function at 0x14 and, when that returns
+     * non-zero, gives the list to the project with SetTexList. Always returns false: the type of
+     * the result is that of the North American Xbox release, which sets a byte (0x186F0). Static:
+     * that release passes both parameters on the stack and no object, while the callers call
+     * Instance first, as a call of a static member function through the object compiles. */
+    static bool SetTexDictionary(Chao::CSD::CProject *project, RwTexDictionary *dict);
     /* When project is non-null and the file manager finds the file name, in the form that
      * RsPathnameCreate gives it, creates a '.RWT' (0x2E525754) texture list, loads the file with
      * CTexList::LoadFile, attaches the list to project via CProject::SetTexList and returns true;
-     * otherwise returns false (return type bool inferred from 0/1 returns). Static (inferred) for
-     * the same reason as fn_800421BC. */
-    static bool fn_800422A8(Chao::CSD::CProject *project, const char *name);
-    /* Formats the file name of the CSD project name ("%s.GNCP") into a static buffer and returns
-     * the buffer (behaviour inferred from its body, which reads neither the object nor arg2; the
-     * callers pass 1 as arg2). */
-    const char *fn_8004237C(const char *name, int arg2);
-    /* Formats name with "%s.gncp" into a static buffer of its own and returns the buffer
-     * (behaviour from its body, which reads neither the object nor arg2; the callers pass 0 as
-     * arg2). */
-    const char *fn_800423B8(const char *name, int arg2);
+     * otherwise returns false. Static for the same reason as SetTexDictionary (0x18920 in the North
+     * American Xbox release). */
+    static bool LoadTexDictionary(Chao::CSD::CProject *project, const char *name);
+    /* Returns the name of the CSD project name in a resource archive ("%s.GNCP"), written into a
+     * static buffer. isResourceName is unread here. In the North American Xbox release (0x18550)
+     * the function makes a path of the name (RsPathnameCreate) when it is false; the callers pass
+     * true. */
+    const char *GetProjectResourceName(const char *name, bool isResourceName);
+    /* Returns the file name of the CSD project name on the disc ("%s.gncp"), written into a static
+     * buffer of its own. isResourceName is as above (0x184F0 in the North American Xbox release);
+     * the callers pass false. */
+    const char *GetProjectFileName(const char *name, bool isResourceName);
 };
 CHECK_SIZEOF(TCsdSystem, 0x4);
 
-/* A texture list pointer that holds no texture list (placeholder name): the TCsdSystem constructor
- * assigns it a pointer made from a null texture list, and TPjsCsd::fn_8003E490 gives it to its
- * texture list pointer. */
-extern Chao::CSD::RCPtr<Chao::CSD::CTexList> lbl_805EE110;
+/* A texture list pointer that holds no texture list (name inferred): the TCsdSystem constructor
+ * assigns it a pointer made from a null texture list, and TPjsCsd::Unload gives it to its texture
+ * list pointer. */
+extern Chao::CSD::RCPtr<Chao::CSD::CTexList> g_nullTexList;
 
-/* A scene list pointer that holds no scene list (placeholder name): the TCsdSystem constructor
- * assigns it, and TPjsSceneTourList::fn_8003CEF8 compares the scene list it is given with it. */
-extern Chao::CSD::RCPtr<Chao::CSD::CSceneList> lbl_805EE114;
+/* A scene list pointer that holds no scene list (name inferred): the TCsdSystem constructor assigns
+ * it, and TPjsSceneTourList::AddScenes compares the scene list it is given with it. */
+extern Chao::CSD::RCPtr<Chao::CSD::CSceneList> g_nullSceneList;
 
-/* A scene pointer that holds no scene (placeholder name): the TCsdSystem constructor assigns it a
+/* A scene pointer that holds no scene (name inferred): the TCsdSystem constructor assigns it a
  * pointer made from a null scene, and the game's files compare the scenes they look up with it. */
-extern Chao::CSD::RCPtr<Chao::CSD::CScene> lbl_805EE118;
+extern Chao::CSD::RCPtr<Chao::CSD::CScene> g_nullScene;
 
-/* A node pointer that holds no node (placeholder name): the TCsdSystem constructor assigns it a
+/* A node pointer that holds no node (name inferred): the TCsdSystem constructor assigns it a
  * pointer made from a null node, and the pause screen's files compare the nodes they look up with
  * it. */
-extern Chao::CSD::RCPtr<Chao::CSD::CNode> lbl_805EE11C;
+extern Chao::CSD::RCPtr<Chao::CSD::CNode> g_nullNode;
 
 #endif

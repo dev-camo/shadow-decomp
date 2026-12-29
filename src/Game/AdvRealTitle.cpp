@@ -106,7 +106,7 @@ class Phase::phaseImpl {
     /* 0x08 */ Step m_step;
     /* 0x0C */ Chao::CSD::CProject *m_project;
     /* 0x10 */ TPjsSceneTourList m_tours;
-    /* 0x1C */ bool m_busy;       /* the last result of m_tours.fn_8003CDF4 (name inferred) */
+    /* 0x1C */ bool m_busy;       /* the last result of m_tours.Update (name inferred) */
     /* 0x1D */ bool m_restart;    /* ApplyNextState's restart argument (name inferred) */
     /* 0x1E */ bool m_hardMode;   /* the one player menu offers "1P_Hard" (name inferred) */
     /* 0x1F */ bool m_hardResume; /* the hard mode menu offers "Hard_Resume" (name inferred) */
@@ -203,7 +203,7 @@ bool Phase::phaseImpl::Update() {
         ChangeState(STATE_TITLE, true);
         break;
     }
-    m_busy = m_tours.fn_8003CDF4();
+    m_busy = m_tours.Update();
     m_effect->Update();
     return true;
 }
@@ -250,10 +250,11 @@ void Phase::phaseImpl::UpdateLoad() {
 void Phase::phaseImpl::UpdateTitle() {
     switch (m_step) {
     case STEP_0:
-        m_tours.fn_8003CE5C();
-        m_tours.GetTour(s_sceneNames[SCENE_TITLE])->fn_8003DA58("TitleOpen", 1);
-        m_tours.fn_8003C8D8(s_sceneNames[SCENE_TITLE], true);
-        m_tours.fn_8003C8D8(s_sceneNames[SCENE_MENU], false);
+        m_tours.Stop();
+        m_tours.GetTour(s_sceneNames[SCENE_TITLE])
+            ->AddMotion("TitleOpen", TPjsSceneTour::REPEAT_ONCE);
+        m_tours.SetVisible(s_sceneNames[SCENE_TITLE], true);
+        m_tours.SetVisible(s_sceneNames[SCENE_MENU], false);
         m_step = STEP_1;
         Singleton<AdvBgmSelector, CreateStatic<AdvBgmSelector> >::Instance()->SelectBgm(
             AdvBgmSelector::BGM_TITLE);
@@ -268,8 +269,9 @@ void Phase::phaseImpl::UpdateTitle() {
                 g_gameState.isFirstTitle = false;
             }
             if (IsMenuButtonPressed(MENU_BUTTON_START, 4)) {
-                m_tours.GetTour(s_sceneNames[SCENE_TITLE])->fn_8003DA58("TitleClose", 1);
-                m_tours.GetTour(s_sceneNames[SCENE_TITLE])->fn_8003D870();
+                m_tours.GetTour(s_sceneNames[SCENE_TITLE])
+                    ->AddMotion("TitleClose", TPjsSceneTour::REPEAT_ONCE);
+                m_tours.GetTour(s_sceneNames[SCENE_TITLE])->StartNextMotion();
                 m_nextState = STATE_MAIN_MENU;
                 m_restart = true;
                 m_step = STEP_2;
@@ -310,10 +312,11 @@ void Phase::phaseImpl::UpdateMainMenu() {
     TitleValues &current = s_settings.Get();
     switch (m_step) {
     case STEP_0:
-        m_tours.fn_8003CE5C();
-        m_tours.GetTour(s_sceneNames[SCENE_MENU])->fn_8003DA58("MenuOpen", 1);
-        m_tours.fn_8003C8D8(s_sceneNames[SCENE_TITLE], false);
-        m_tours.fn_8003C8D8(s_sceneNames[SCENE_MENU], true);
+        m_tours.Stop();
+        m_tours.GetTour(s_sceneNames[SCENE_MENU])
+            ->AddMotion("MenuOpen", TPjsSceneTour::REPEAT_ONCE);
+        m_tours.SetVisible(s_sceneNames[SCENE_TITLE], false);
+        m_tours.SetVisible(s_sceneNames[SCENE_MENU], true);
         m_step = STEP_1;
         Singleton<AdvBgmSelector, CreateStatic<AdvBgmSelector> >::Instance()->SelectBgm(
             AdvBgmSelector::BGM_MENU);
@@ -345,9 +348,10 @@ void Phase::phaseImpl::UpdateMainMenu() {
             }
         }
         if (s_settings.IsChanged()) {
-            m_tours.GetTour(s_sceneNames[SCENE_MENU])->fn_8003DA58(s_menuItems[current.menu], 1);
-            m_tours.fn_8003C8D8(s_sceneNames[SCENE_TITLE], false);
-            m_tours.fn_8003C8D8(s_sceneNames[SCENE_MENU], true);
+            m_tours.GetTour(s_sceneNames[SCENE_MENU])
+                ->AddMotion(s_menuItems[current.menu], TPjsSceneTour::REPEAT_ONCE);
+            m_tours.SetVisible(s_sceneNames[SCENE_TITLE], false);
+            m_tours.SetVisible(s_sceneNames[SCENE_MENU], true);
             s_settings.Commit();
         }
         break;
@@ -386,10 +390,10 @@ void Phase::phaseImpl::UpdateOnePlayer() {
     int hardItems = m_hardMode ? 1 : 0; /* the number of items after "1P_Selct" */
     switch (m_step) {
     case STEP_0:
-        m_tours.fn_8003CE5C();
-        m_tours.GetTour(s_sceneNames[SCENE_MENU])->fn_8003DA58("1POpen", 1);
-        m_tours.fn_8003C8D8(s_sceneNames[SCENE_TITLE], false);
-        m_tours.fn_8003C8D8(s_sceneNames[SCENE_MENU], true);
+        m_tours.Stop();
+        m_tours.GetTour(s_sceneNames[SCENE_MENU])->AddMotion("1POpen", TPjsSceneTour::REPEAT_ONCE);
+        m_tours.SetVisible(s_sceneNames[SCENE_TITLE], false);
+        m_tours.SetVisible(s_sceneNames[SCENE_MENU], true);
         Singleton<AdvBgmSelector, CreateStatic<AdvBgmSelector> >::Instance()->SelectBgm(
             AdvBgmSelector::BGM_MENU);
         m_step = STEP_1;
@@ -399,7 +403,8 @@ void Phase::phaseImpl::UpdateOnePlayer() {
             m_step = STEP_4;
             AudioManager::Instance()->Play(SE_SY03_OK, 0, NULL);
         } else if (IsMenuButtonPressed(MENU_BUTTON_CANCEL, 4)) {
-            m_tours.GetTour(s_sceneNames[SCENE_MENU])->fn_8003DA58("1PClose", 1);
+            m_tours.GetTour(s_sceneNames[SCENE_MENU])
+                ->AddMotion("1PClose", TPjsSceneTour::REPEAT_ONCE);
             m_nextState = STATE_MAIN_MENU;
             m_restart = false;
             m_step = STEP_2;
@@ -417,9 +422,10 @@ void Phase::phaseImpl::UpdateOnePlayer() {
         }
         if (s_settings.IsChanged()) {
             m_tours.GetTour(s_sceneNames[SCENE_MENU])
-                ->fn_8003DA58(s_onePlayerItems[current.subMenu[kOnePlayer]], 1);
-            m_tours.fn_8003C8D8(s_sceneNames[SCENE_TITLE], false);
-            m_tours.fn_8003C8D8(s_sceneNames[SCENE_MENU], true);
+                ->AddMotion(s_onePlayerItems[current.subMenu[kOnePlayer]],
+                            TPjsSceneTour::REPEAT_ONCE);
+            m_tours.SetVisible(s_sceneNames[SCENE_TITLE], false);
+            m_tours.SetVisible(s_sceneNames[SCENE_MENU], true);
             s_settings.Commit();
         }
         break;
@@ -458,10 +464,11 @@ void Phase::phaseImpl::UpdateHardMode() {
     TitleValues &current = s_settings.Get();
     switch (m_step) {
     case STEP_0:
-        m_tours.fn_8003CE5C();
-        m_tours.GetTour(s_sceneNames[SCENE_MENU])->fn_8003DA58("HardOpen", 1);
-        m_tours.fn_8003C8D8(s_sceneNames[SCENE_TITLE], false);
-        m_tours.fn_8003C8D8(s_sceneNames[SCENE_MENU], true);
+        m_tours.Stop();
+        m_tours.GetTour(s_sceneNames[SCENE_MENU])
+            ->AddMotion("HardOpen", TPjsSceneTour::REPEAT_ONCE);
+        m_tours.SetVisible(s_sceneNames[SCENE_TITLE], false);
+        m_tours.SetVisible(s_sceneNames[SCENE_MENU], true);
         Singleton<AdvBgmSelector, CreateStatic<AdvBgmSelector> >::Instance()->SelectBgm(
             AdvBgmSelector::BGM_MENU);
         m_step = STEP_1;
@@ -476,7 +483,8 @@ void Phase::phaseImpl::UpdateHardMode() {
             m_step = STEP_2;
             GamePeripheralSingleton::Instance()->SetUserPad(GetLastDecidePad());
         } else if (IsMenuButtonPressed(MENU_BUTTON_CANCEL, 4)) {
-            m_tours.GetTour(s_sceneNames[SCENE_MENU])->fn_8003DA58("HardClose", 1);
+            m_tours.GetTour(s_sceneNames[SCENE_MENU])
+                ->AddMotion("HardClose", TPjsSceneTour::REPEAT_ONCE);
             m_nextState = STATE_ONE_PLAYER;
             m_restart = false;
             m_step = STEP_2;
@@ -494,9 +502,9 @@ void Phase::phaseImpl::UpdateHardMode() {
         }
         if (s_settings.IsChanged()) {
             m_tours.GetTour(s_sceneNames[SCENE_MENU])
-                ->fn_8003DA58(s_hardItems[current.subMenu[kHard]], 1);
-            m_tours.fn_8003C8D8(s_sceneNames[SCENE_TITLE], false);
-            m_tours.fn_8003C8D8(s_sceneNames[SCENE_MENU], true);
+                ->AddMotion(s_hardItems[current.subMenu[kHard]], TPjsSceneTour::REPEAT_ONCE);
+            m_tours.SetVisible(s_sceneNames[SCENE_TITLE], false);
+            m_tours.SetVisible(s_sceneNames[SCENE_MENU], true);
             s_settings.Commit();
         }
         break;
@@ -543,11 +551,11 @@ bool Phase::phaseImpl::Draw() {
                 m_project)) {
             return false;
         }
-        if (m_project->GetTexList() == lbl_805EE110) {
+        if (m_project->GetTexList() == g_nullTexList) {
             return false;
         }
         m_effect->Draw(m_project->GetTexList());
-        m_tours.fn_8003C92C(m_project->GetTexList());
+        m_tours.Draw(m_project->GetTexList());
     }
     return true;
 }
@@ -574,7 +582,7 @@ bool Phase::phaseImpl::LoadProject() {
         Singleton<CsdProjectCache, CreateStatic<CsdProjectCache> >::Instance()->Load(s_projectName);
     if (m_project != NULL) {
         RCPtr<CSceneList> scenes = m_project->CreateScenes(0);
-        m_tours.fn_8003CEF8(scenes, s_sceneNames, SCENE_COUNT);
+        m_tours.AddScenes(scenes, s_sceneNames, SCENE_COUNT);
         m_effect = boost::shared_ptr<AdvCsdEffect>(new AdvCsdEffect(scenes));
         return true;
     }
@@ -584,7 +592,7 @@ bool Phase::phaseImpl::LoadProject() {
 /* Opens the menu the title returns to (the return state, otherwise the title) and greys out the
  * select and back buttons when UsesJapaneseButtons says so (name inferred). */
 void Phase::phaseImpl::StartScenes() {
-    m_tours.fn_8003CE5C();
+    m_tours.Stop();
     if (s_settings.m_returnState > 0) {
         ChangeState(static_cast<State>(s_settings.m_returnState), true);
     } else {
@@ -594,9 +602,9 @@ void Phase::phaseImpl::StartScenes() {
     RefreshHardModeNodes();
     if (UsesJapaneseButtons()) {
         RCPtr<CNode> node;
-        node = m_tours.GetTour(s_sceneNames[SCENE_MENU])->fn_8003CBEC()->GetNode("select_button");
+        node = m_tours.GetTour(s_sceneNames[SCENE_MENU])->GetScene()->GetNode("select_button");
         node->SetPattern(3);
-        node = m_tours.GetTour(s_sceneNames[SCENE_MENU])->fn_8003CBEC()->GetNode("back_button");
+        node = m_tours.GetTour(s_sceneNames[SCENE_MENU])->GetScene()->GetNode("back_button");
         node->SetPattern(3);
     }
 }
@@ -610,7 +618,7 @@ void Phase::phaseImpl::RefreshHardModeNodes() {
     m_stageStarted = false;
     SaveData *save = SaveData::Instance();
     RCPtr<CNode> hardMode =
-        m_tours.GetTour(s_sceneNames[SCENE_MENU])->fn_8003CBEC()->GetNode("hardmode");
+        m_tours.GetTour(s_sceneNames[SCENE_MENU])->GetScene()->GetNode("hardmode");
     if (save->m_current.game.isHardModeUnlocked) {
         m_hardMode = true;
         hardMode->SetHidden(0);
@@ -621,8 +629,7 @@ void Phase::phaseImpl::RefreshHardModeNodes() {
             s_settings.Get().subMenu[kOnePlayer] = ONE_PLAYER_STORY;
         }
     }
-    RCPtr<CNode> resume =
-        m_tours.GetTour(s_sceneNames[SCENE_MENU])->fn_8003CBEC()->GetNode("resume");
+    RCPtr<CNode> resume = m_tours.GetTour(s_sceneNames[SCENE_MENU])->GetScene()->GetNode("resume");
     if (save->m_current.game.progress.hardModeClearedStageCount == 0) {
         resume->SetHidden(1);
         s_settings.Get().subMenu[kHard] = HARD_ITEM_NEW;

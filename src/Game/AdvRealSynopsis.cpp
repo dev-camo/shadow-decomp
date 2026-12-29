@@ -486,7 +486,7 @@ class Phase::phaseImpl {
     /* 0x04 */ Step m_step; /* see UpdatePlay; set by UpdateLoad */
     /* 0x08 */ Chao::CSD::CProject *m_project;
     /* 0x0C */ TPjsSceneTourList m_tours;
-    /* 0x18 */ bool m_busy; /* fn_8003CDF4: a scene motion is running */
+    /* 0x18 */ bool m_busy; /* the last result of m_tours.Update */
     /* 0x1C */ Node *m_head;
     /* 0x20 */ Node *m_tail;
     /* 0x24 */ int m_pattern;     /* the pattern shown */
@@ -531,7 +531,7 @@ bool Phase::phaseImpl::Update() {
             AdvModeManager::MODE_NONE);
         return false;
     }
-    m_busy = m_tours.fn_8003CDF4();
+    m_busy = m_tours.Update();
     return true;
 }
 
@@ -540,7 +540,7 @@ bool Phase::phaseImpl::Update() {
  * inferred). */
 void Phase::phaseImpl::UpdateLoad() {
     if (LoadProject()) {
-        m_tours.fn_8003CE5C();
+        m_tours.Stop();
         m_state = STATE_PLAY;
         m_step = STEP_0;
         Singleton<AdvBgmSelector, CreateStatic<AdvBgmSelector> >::Instance()->SelectBgm(
@@ -560,15 +560,16 @@ void Phase::phaseImpl::UpdateLoad() {
 void Phase::phaseImpl::UpdatePlay() {
     switch (m_step) {
     case STEP_0:
-        m_tours.GetTour(s_sceneNames[SCENE_BUTTON])->fn_8003DA58("Open", 1);
-        m_tours.fn_8003C8D8(s_sceneNames[SCENE_BUTTON], true);
-        m_tours.GetTour(s_sceneNames[SCENE_SYNOPSIS])->fn_8003DA58("Open", 1);
-        m_tours.fn_8003C8D8(s_sceneNames[SCENE_SYNOPSIS], true);
+        m_tours.GetTour(s_sceneNames[SCENE_BUTTON])->AddMotion("Open", TPjsSceneTour::REPEAT_ONCE);
+        m_tours.SetVisible(s_sceneNames[SCENE_BUTTON], true);
+        m_tours.GetTour(s_sceneNames[SCENE_SYNOPSIS])
+            ->AddMotion("Open", TPjsSceneTour::REPEAT_ONCE);
+        m_tours.SetVisible(s_sceneNames[SCENE_SYNOPSIS], true);
         m_scene = SCENE_SYNOPSIS;
         m_pattern = m_nextPattern = 22;
         {
             RCPtr<CNode> node =
-                m_tours.GetTour(s_sceneNames[SCENE_SYNOPSIS])->fn_8003CBEC()->GetNode("bg");
+                m_tours.GetTour(s_sceneNames[SCENE_SYNOPSIS])->GetScene()->GetNode("bg");
             node->SetPattern(m_pattern);
         }
         m_step = STEP_1;
@@ -587,7 +588,8 @@ void Phase::phaseImpl::UpdatePlay() {
         }
         if (m_tail->voice == 0 && m_tail->alpha <= 0.0f) {
             m_step = STEP_3;
-            m_tours.GetTour(s_sceneNames[SCENE_SYNOPSIS])->fn_8003DA58("Close", 1);
+            m_tours.GetTour(s_sceneNames[SCENE_SYNOPSIS])
+                ->AddMotion("Close", TPjsSceneTour::REPEAT_ONCE);
             FadeOut(TRUE, TRUE, 1.0f);
         }
         break;
@@ -609,10 +611,10 @@ bool Phase::phaseImpl::Draw() {
             m_project)) {
         return false;
     }
-    if (m_project->GetTexList() == lbl_805EE110) {
+    if (m_project->GetTexList() == g_nullTexList) {
         return false;
     }
-    m_tours.fn_8003C92C(m_project->GetTexList());
+    m_tours.Draw(m_project->GetTexList());
     DrawLines();
     return true;
 }
@@ -624,7 +626,7 @@ bool Phase::phaseImpl::LoadProject() {
         Singleton<CsdProjectCache, CreateStatic<CsdProjectCache> >::Instance()->Load(s_projectName);
     if (m_project != NULL) {
         RCPtr<CSceneList> scenes = m_project->CreateScenes(0);
-        if (scenes != lbl_805EE114 && m_tours.fn_8003CEF8(scenes, s_sceneNames, SCENE_COUNT)) {
+        if (scenes != g_nullSceneList && m_tours.AddScenes(scenes, s_sceneNames, SCENE_COUNT)) {
             return true;
         }
     }
@@ -650,25 +652,30 @@ void Phase::phaseImpl::UpdateBackground() {
         RCPtr<CNode> node;
         switch (m_scene) {
         case SCENE_NONE:
-            m_tours.GetTour(s_sceneNames[SCENE_SYNOPSIS])->fn_8003DA58("Open", 1);
-            m_tours.fn_8003C8D8(s_sceneNames[SCENE_SYNOPSIS], true);
-            node = m_tours.GetTour(s_sceneNames[SCENE_SYNOPSIS])->fn_8003CBEC()->GetNode("bg");
+            m_tours.GetTour(s_sceneNames[SCENE_SYNOPSIS])
+                ->AddMotion("Open", TPjsSceneTour::REPEAT_ONCE);
+            m_tours.SetVisible(s_sceneNames[SCENE_SYNOPSIS], true);
+            node = m_tours.GetTour(s_sceneNames[SCENE_SYNOPSIS])->GetScene()->GetNode("bg");
             m_scene = SCENE_SYNOPSIS;
             break;
         case SCENE_SYNOPSIS:
-            m_tours.GetTour(s_sceneNames[SCENE_SYNOPSIS])->fn_8003DA58("Close", 1);
-            m_tours.fn_8003C8D8(s_sceneNames[SCENE_SYNOPSIS], true);
-            m_tours.GetTour(s_sceneNames[SCENE_SYNOPSIS2])->fn_8003DA58("Open", 1);
-            m_tours.fn_8003C8D8(s_sceneNames[SCENE_SYNOPSIS2], true);
-            node = m_tours.GetTour(s_sceneNames[SCENE_SYNOPSIS2])->fn_8003CBEC()->GetNode("bg");
+            m_tours.GetTour(s_sceneNames[SCENE_SYNOPSIS])
+                ->AddMotion("Close", TPjsSceneTour::REPEAT_ONCE);
+            m_tours.SetVisible(s_sceneNames[SCENE_SYNOPSIS], true);
+            m_tours.GetTour(s_sceneNames[SCENE_SYNOPSIS2])
+                ->AddMotion("Open", TPjsSceneTour::REPEAT_ONCE);
+            m_tours.SetVisible(s_sceneNames[SCENE_SYNOPSIS2], true);
+            node = m_tours.GetTour(s_sceneNames[SCENE_SYNOPSIS2])->GetScene()->GetNode("bg");
             m_scene = SCENE_SYNOPSIS2;
             break;
         case SCENE_SYNOPSIS2:
-            m_tours.GetTour(s_sceneNames[SCENE_SYNOPSIS])->fn_8003DA58("Open", 1);
-            m_tours.fn_8003C8D8(s_sceneNames[SCENE_SYNOPSIS], true);
-            node = m_tours.GetTour(s_sceneNames[SCENE_SYNOPSIS])->fn_8003CBEC()->GetNode("bg");
-            m_tours.GetTour(s_sceneNames[SCENE_SYNOPSIS2])->fn_8003DA58("Close", 1);
-            m_tours.fn_8003C8D8(s_sceneNames[SCENE_SYNOPSIS2], true);
+            m_tours.GetTour(s_sceneNames[SCENE_SYNOPSIS])
+                ->AddMotion("Open", TPjsSceneTour::REPEAT_ONCE);
+            m_tours.SetVisible(s_sceneNames[SCENE_SYNOPSIS], true);
+            node = m_tours.GetTour(s_sceneNames[SCENE_SYNOPSIS])->GetScene()->GetNode("bg");
+            m_tours.GetTour(s_sceneNames[SCENE_SYNOPSIS2])
+                ->AddMotion("Close", TPjsSceneTour::REPEAT_ONCE);
+            m_tours.SetVisible(s_sceneNames[SCENE_SYNOPSIS2], true);
             m_scene = SCENE_SYNOPSIS;
             break;
         }

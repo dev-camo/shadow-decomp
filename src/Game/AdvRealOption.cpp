@@ -240,7 +240,7 @@ class Phase::phaseImpl {
     /* 0x08 */ Step m_step;
     /* 0x0C */ Chao::CSD::CProject *m_project;
     /* 0x10 */ TPjsSceneTourList m_tours;
-    /* 0x1C */ bool m_busy; /* the last result of m_tours.fn_8003CDF4 */
+    /* 0x1C */ bool m_busy; /* the last result of m_tours.Update */
     /* 0x1D */ u8 field_0x1D;
     /* 0x1E */ bool m_ready; /* the menu scene is ready this step */
     /* 0x20 */ SaveCycle::CycleTask *m_saveTask;
@@ -294,7 +294,7 @@ bool Phase::phaseImpl::Update() {
         UpdateClose();
         break;
     }
-    m_busy = m_tours.fn_8003CDF4();
+    m_busy = m_tours.Update();
     m_effect->Update();
     return true;
 }
@@ -314,8 +314,10 @@ void Phase::phaseImpl::ChangeState(State state, bool restart) {
 void Phase::phaseImpl::UpdateLoad() {
     if (LoadProject()) {
         StartScenes();
-        m_tours.GetTour(s_sceneNames[SCENE_BACKGROUND])->fn_8003DA58("BGOpen", 1);
-        m_tours.GetTour(s_sceneNames[SCENE_MENU])->fn_8003DA58("MenuOpen", 1);
+        m_tours.GetTour(s_sceneNames[SCENE_BACKGROUND])
+            ->AddMotion("BGOpen", TPjsSceneTour::REPEAT_ONCE);
+        m_tours.GetTour(s_sceneNames[SCENE_MENU])
+            ->AddMotion("MenuOpen", TPjsSceneTour::REPEAT_ONCE);
         ChangeState(STATE_BROWSE, true);
     } else {
         ChangeState(STATE_FAILED, true);
@@ -325,7 +327,7 @@ void Phase::phaseImpl::UpdateLoad() {
 /* Browses the grid with directional buttons, edits the row with decide and closes with cancel;
  * when the selection or the state has changed, moves the menu to the selected row and commits. */
 void Phase::phaseImpl::UpdateBrowse() {
-    if (m_tours.GetTour(s_sceneNames[SCENE_MENU])->fn_8003DBB0() &&
+    if (m_tours.GetTour(s_sceneNames[SCENE_MENU])->IsFinished() &&
         Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()->IsHidden()) {
         m_ready = true;
         if (IsMenuButtonPressed(MENU_BUTTON_UP, 4)) {
@@ -372,8 +374,9 @@ void Phase::phaseImpl::UpdateBrowse() {
 
         if (s_settings.IsChanged()) {
             RowId row = s_grid[s_settings.Get().gridRow][s_settings.Get().gridCol];
-            m_tours.GetTour(s_sceneNames[SCENE_MENU])->fn_8003D9B0();
-            m_tours.GetTour(s_sceneNames[SCENE_MENU])->fn_8003DA58(s_rows[row].node, 1);
+            m_tours.GetTour(s_sceneNames[SCENE_MENU])->Stop();
+            m_tours.GetTour(s_sceneNames[SCENE_MENU])
+                ->AddMotion(s_rows[row].node, TPjsSceneTour::REPEAT_ONCE);
             s_settings.Commit();
         }
     }
@@ -384,7 +387,7 @@ void Phase::phaseImpl::UpdateBrowse() {
  * rows apply a change), cancel returns to STATE_BROWSE. */
 void Phase::phaseImpl::UpdateEdit() {
     int row = s_settings.Get().GetSelectedRow();
-    if (!m_tours.GetTour(s_sceneNames[SCENE_MENU])->fn_8003DBB0()) {
+    if (!m_tours.GetTour(s_sceneNames[SCENE_MENU])->IsFinished()) {
         return;
     }
     m_ready = true;
@@ -529,8 +532,10 @@ void Phase::phaseImpl::UpdateApply() {
 void Phase::phaseImpl::UpdateClose() {
     switch (m_step) {
     case STEP_0:
-        m_tours.GetTour(s_sceneNames[SCENE_BACKGROUND])->fn_8003DA58("BGClose", 1);
-        m_tours.GetTour(s_sceneNames[SCENE_MENU])->fn_8003DA58("MenuClose", 1);
+        m_tours.GetTour(s_sceneNames[SCENE_BACKGROUND])
+            ->AddMotion("BGClose", TPjsSceneTour::REPEAT_ONCE);
+        m_tours.GetTour(s_sceneNames[SCENE_MENU])
+            ->AddMotion("MenuClose", TPjsSceneTour::REPEAT_ONCE);
         m_step = STEP_1;
         break;
     case STEP_1:
@@ -568,17 +573,17 @@ bool Phase::phaseImpl::Draw() {
             m_project)) {
         return false;
     }
-    if (m_project->GetTexList() == lbl_805EE110) {
+    if (m_project->GetTexList() == g_nullTexList) {
         return false;
     }
     m_effect->Draw(m_project->GetTexList());
-    m_tours.fn_8003C92C(m_project->GetTexList());
+    m_tours.Draw(m_project->GetTexList());
 
     switch (m_state) {
     case STATE_BROWSE: {
         RowId row = s_grid[s_settings.Get().gridRow][s_settings.Get().gridCol];
         RCPtr<CNode> box =
-            m_tours.GetTour(s_sceneNames[SCENE_MENU])->fn_8003CBEC()->GetNode(s_rows[row].box);
+            m_tours.GetTour(s_sceneNames[SCENE_MENU])->GetScene()->GetNode(s_rows[row].box);
         Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()->SetColor(
             1.0f, AdvMessageManager::COLOR_WHITE);
         Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()->DrawAtNode(
@@ -590,7 +595,7 @@ bool Phase::phaseImpl::Draw() {
     case STATE_APPLY: {
         RowId row = s_grid[s_settings.Get().gridRow][s_settings.Get().gridCol];
         RCPtr<CNode> box =
-            m_tours.GetTour(s_sceneNames[SCENE_MENU])->fn_8003CBEC()->GetNode(s_rows[row].box);
+            m_tours.GetTour(s_sceneNames[SCENE_MENU])->GetScene()->GetNode(s_rows[row].box);
         Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()->SetColor(
             1.0f, AdvMessageManager::COLOR_WHITE);
         Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()->DrawAtNode(
@@ -621,7 +626,7 @@ void Phase::phaseImpl::DrawChoices(RowId row, bool editing) {
                 break;
             }
             RCPtr<CNode> node = m_tours.GetTour(s_sceneNames[SCENE_FONT_NULL])
-                                    ->fn_8003CBEC()
+                                    ->GetScene()
                                     ->GetNode(s_textNodes[i - s_settings.Get().first[row]]);
             if (i == s_settings.Get().value[row]) {
                 Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()
@@ -647,9 +652,9 @@ bool Phase::phaseImpl::LoadProject() {
         Singleton<CsdProjectCache, CreateStatic<CsdProjectCache> >::Instance()->Load(s_projectName);
     if (m_project != NULL) {
         RCPtr<CSceneList> scenes = m_project->CreateScenes(0);
-        m_tours.fn_8003CEF8(scenes, s_sceneNames, SCENE_COUNT);
-        m_tours.fn_8003C8D8(s_sceneNames[SCENE_BACKGROUND], true);
-        m_tours.fn_8003C8D8(s_sceneNames[SCENE_MENU], true);
+        m_tours.AddScenes(scenes, s_sceneNames, SCENE_COUNT);
+        m_tours.SetVisible(s_sceneNames[SCENE_BACKGROUND], true);
+        m_tours.SetVisible(s_sceneNames[SCENE_MENU], true);
         m_effect = boost::shared_ptr<AdvCsdEffect>(new AdvCsdEffect(scenes));
         return true;
     }
@@ -746,22 +751,22 @@ void Phase::phaseImpl::ApplySettings() {
 /* Starts the scenes, hides the icons of the disabled rows and, when UsesJapaneseButtons is true
  * (never), sets pattern 3 on the select and exit buttons. */
 void Phase::phaseImpl::StartScenes() {
-    m_tours.fn_8003CE5C();
+    m_tours.Stop();
     if (m_noAudio) {
         RCPtr<CNode> node =
-            m_tours.GetTour(s_sceneNames[SCENE_MENU])->fn_8003CBEC()->GetNode("icn_audio");
+            m_tours.GetTour(s_sceneNames[SCENE_MENU])->GetScene()->GetNode("icn_audio");
         node->SetHidden(1);
     }
     if (m_noSubtitle) {
         RCPtr<CNode> node =
-            m_tours.GetTour(s_sceneNames[SCENE_MENU])->fn_8003CBEC()->GetNode("icn_subtitle");
+            m_tours.GetTour(s_sceneNames[SCENE_MENU])->GetScene()->GetNode("icn_subtitle");
         node->SetHidden(1);
     }
     if (UsesJapaneseButtons()) {
         RCPtr<CNode> node;
-        node = m_tours.GetTour(s_sceneNames[SCENE_MENU])->fn_8003CBEC()->GetNode("select_btn");
+        node = m_tours.GetTour(s_sceneNames[SCENE_MENU])->GetScene()->GetNode("select_btn");
         node->SetPattern(3);
-        node = m_tours.GetTour(s_sceneNames[SCENE_MENU])->fn_8003CBEC()->GetNode("exit_btn");
+        node = m_tours.GetTour(s_sceneNames[SCENE_MENU])->GetScene()->GetNode("exit_btn");
         node->SetPattern(3);
     }
     m_repeatDelay = 0;

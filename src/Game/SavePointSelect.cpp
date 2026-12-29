@@ -184,19 +184,23 @@ SavePointSelectImpl::SavePointSelectImpl(int count, int currentSavePoint) {
     switch (m_count) {
     case 5:
         resource = static_cast<const CProject *>(resources->GetData(
-            RESOURCE_COMMON_GADGET, TCsdSystem::Instance()->fn_8004237C("CHECKPOINT5", 1)));
+            RESOURCE_COMMON_GADGET,
+            TCsdSystem::Instance()->GetProjectResourceName("CHECKPOINT5", true)));
         break;
     case 6:
         resource = static_cast<const CProject *>(resources->GetData(
-            RESOURCE_COMMON_GADGET, TCsdSystem::Instance()->fn_8004237C("CHECKPOINT6", 1)));
+            RESOURCE_COMMON_GADGET,
+            TCsdSystem::Instance()->GetProjectResourceName("CHECKPOINT6", true)));
         break;
     case 7:
         resource = static_cast<const CProject *>(resources->GetData(
-            RESOURCE_COMMON_GADGET, TCsdSystem::Instance()->fn_8004237C("CHECKPOINT7", 1)));
+            RESOURCE_COMMON_GADGET,
+            TCsdSystem::Instance()->GetProjectResourceName("CHECKPOINT7", true)));
         break;
     case 8:
         resource = static_cast<const CProject *>(resources->GetData(
-            RESOURCE_COMMON_GADGET, TCsdSystem::Instance()->fn_8004237C("CHECKPOINT8", 1)));
+            RESOURCE_COMMON_GADGET,
+            TCsdSystem::Instance()->GetProjectResourceName("CHECKPOINT8", true)));
         break;
     }
 
@@ -495,16 +499,20 @@ void Initialize() {
     s_savePointCount = args.m_count;
     switch (args.m_count) {
     case 5:
-        RequestResource(TCsdSystem::Instance()->fn_8004237C("CHECKPOINT5", 1), REQUEST_FILE);
+        RequestResource(TCsdSystem::Instance()->GetProjectResourceName("CHECKPOINT5", true),
+                        REQUEST_FILE);
         break;
     case 6:
-        RequestResource(TCsdSystem::Instance()->fn_8004237C("CHECKPOINT6", 1), REQUEST_FILE);
+        RequestResource(TCsdSystem::Instance()->GetProjectResourceName("CHECKPOINT6", true),
+                        REQUEST_FILE);
         break;
     case 7:
-        RequestResource(TCsdSystem::Instance()->fn_8004237C("CHECKPOINT7", 1), REQUEST_FILE);
+        RequestResource(TCsdSystem::Instance()->GetProjectResourceName("CHECKPOINT7", true),
+                        REQUEST_FILE);
         break;
     case 8:
-        RequestResource(TCsdSystem::Instance()->fn_8004237C("CHECKPOINT8", 1), REQUEST_FILE);
+        RequestResource(TCsdSystem::Instance()->GetProjectResourceName("CHECKPOINT8", true),
+                        REQUEST_FILE);
         break;
     default:
         s_hasCheckpointFile = false;

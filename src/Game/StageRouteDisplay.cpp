@@ -43,8 +43,8 @@ StageRouteDisplay::StageRouteDisplay(s32 stageNumber)
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&StageRouteDisplay::Draw, this, _1));
 
     m_project = new CProject();
-    TCsdSystem::Instance()->fn_800422A8(m_project, fn_800C02CC("CsdFiles/RouteDisplay"));
-    m_project->LoadFile(TCsdSystem::Instance()->fn_800423B8("CsdFiles/RouteDisplay", 0));
+    TCsdSystem::Instance()->LoadTexDictionary(m_project, fn_800C02CC("CsdFiles/RouteDisplay"));
+    m_project->LoadFile(TCsdSystem::Instance()->GetProjectFileName("CsdFiles/RouteDisplay", false));
     m_project->CreateScenes(0);
 
     RCPtr<CScene> scene;

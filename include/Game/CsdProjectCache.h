@@ -34,7 +34,7 @@ class CsdProjectCache {
     /* Releases every cached project. */
     void ReleaseAll();
     /* Releases every cached project except keep, then loads the texture list for name (with the
-     * language suffix and ".txd" from fn_800C02CC) into keep through TCsdSystem::fn_800422A8. */
+     * language suffix and ".txd" from fn_800C02CC) into keep (TCsdSystem::LoadTexDictionary). */
     void ReloadTexList(Chao::CSD::CProject *keep, const char *name);
     /* Returns the CSD project registered under name. When there is none, it creates a CProject,
      * loads it and its texture list from files derived from name and registers it; returns null
