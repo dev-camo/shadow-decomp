@@ -16,17 +16,17 @@
 
 class ColliDetectArgs;
 
-/* The 0x24-byte settings of a Meteors (placeholder type name; the type has no RTTI). Meteor passes
+/* The 0x24-byte settings of a Meteors (inferred type name; the type has no RTTI). Meteor passes
  * them to the MeteorsTask fragments it creates and MeteorsHolder converts its gadget parameters
  * into them (0x8021FD54). The member names follow Meteors' use of them (inferred). */
-struct UnkMeteorsParams_8021FCE4 {
+struct MeteorsParams {
     /* Converts the gadget parameters, as Meteor's ReadOwner does: the range and the speed from
      * metres to the game's units, the angles to radians, the direction to the z axis turned about
      * the x axis, then about the y axis (behaviour inferred). That 0x8021FD54 is a constructor is
      * inferred: it builds the object at its first argument and returns that address. */
-    explicit UnkMeteorsParams_8021FCE4(const MeteorParams &params);
-    UnkMeteorsParams_8021FCE4(float range, float moveSpeed, const Vector3 &direction,
-                              Angle3 rotateSpeed, float lifetime);
+    explicit MeteorsParams(const MeteorParams &params);
+    MeteorsParams(float range, float moveSpeed, const Vector3 &direction, Angle3 rotateSpeed,
+                  float lifetime);
 
     /* 0x00 */ float m_range;     /* a character within it starts a waiting Meteors moving */
     /* 0x04 */ float m_moveSpeed; /* per second along m_direction */
@@ -34,7 +34,7 @@ struct UnkMeteorsParams_8021FCE4 {
     /* 0x14 */ Angle3 m_rotateSpeed; /* radians per second about x, y and z */
     /* 0x20 */ float m_lifetime;     /* seconds of movement before it breaks up */
 };
-CHECK_SIZEOF(UnkMeteorsParams_8021FCE4, 0x24);
+CHECK_SIZEOF(MeteorsParams, 0x24);
 
 /* Meteors (class name from the bound callbacks' RTTI strings; the gadget's descriptor is
  * "METEOR_S"): a meteor that waits until a character comes within its range, then flies along its
@@ -57,7 +57,7 @@ class Meteors {
     };
 
     Meteors(Task *task, const Vector3 &position, const Angle3 &rotation,
-            const UnkMeteorsParams_8021FCE4 &params, State state);
+            const MeteorsParams &params, State state);
     ~Meteors();
 
     /* Runs the state machine for one frame (name inferred). */
@@ -82,7 +82,7 @@ class Meteors {
 
     /* 0x00 */ Task *m_task; /* the task that owns this object (name inferred) */
     /* 0x04 */ State m_state;
-    /* 0x08 */ UnkMeteorsParams_8021FCE4 m_params;
+    /* 0x08 */ MeteorsParams m_params;
     /* 0x2C */ BitSet32 m_flags; /* Flag bits */
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<Target> m_target;
@@ -99,7 +99,7 @@ CHECK_SIZEOF(Meteors, 0x58);
 class MeteorsTask : public Task {
   public:
     MeteorsTask(Task *parent, const Vector3 &position, const Angle3 &rotation,
-                const UnkMeteorsParams_8021FCE4 &params, Meteors::State state);
+                const MeteorsParams &params, Meteors::State state);
     virtual ~MeteorsTask();
     virtual void Update(float dt);
 

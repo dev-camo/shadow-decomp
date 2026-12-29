@@ -76,7 +76,7 @@ static bool fn_8021FE5C(const UnkProbeFilterRecord *record) {
     return true;
 }
 
-UnkMeteorsParams_8021FCE4::UnkMeteorsParams_8021FCE4(const MeteorParams &params) {
+MeteorsParams::MeteorsParams(const MeteorParams &params) {
     m_range = MetersToUnits(params.range);
     m_moveSpeed = MetersToUnits(params.moveSpeed);
     m_rotateSpeed.x = DegreesToRadians(params.rotateSpeedX);
@@ -92,14 +92,13 @@ UnkMeteorsParams_8021FCE4::UnkMeteorsParams_8021FCE4(const MeteorParams &params)
     m_lifetime = params.lifetime;
 }
 
-UnkMeteorsParams_8021FCE4::UnkMeteorsParams_8021FCE4(float range, float moveSpeed,
-                                                     const Vector3 &direction, Angle3 rotateSpeed,
-                                                     float lifetime)
+MeteorsParams::MeteorsParams(float range, float moveSpeed, const Vector3 &direction,
+                             Angle3 rotateSpeed, float lifetime)
     : m_range(range), m_moveSpeed(moveSpeed), m_direction(direction), m_rotateSpeed(rotateSpeed),
       m_lifetime(lifetime) {}
 
 Meteors::Meteors(Task *task, const Vector3 &position, const Angle3 &rotation,
-                 const UnkMeteorsParams_8021FCE4 &params, State state)
+                 const MeteorsParams &params, State state)
     : m_task(task), m_state(state), m_params(params), m_flags(0), m_timer(params.m_lifetime),
       m_health(1.0f) {
     m_flags.Set(FLAG_REQUEST_COLLISION);
@@ -326,7 +325,7 @@ void Meteors::OnDamage(AttackCallbackParam &param) {
 const char *MeteorsTask::s_name = "MeteorsTask";
 
 MeteorsTask::MeteorsTask(Task *parent, const Vector3 &position, const Angle3 &rotation,
-                         const UnkMeteorsParams_8021FCE4 &params, Meteors::State state)
+                         const MeteorsParams &params, Meteors::State state)
     : Task(parent) {
     m_name = s_name;
     m_meteors = boost::shared_ptr<Meteors>(new Meteors(this, position, rotation, params, state));
@@ -413,7 +412,7 @@ void MeteorsHolder::CreateMeteors(SetAdapter *owner) {
 
     owner->GetPosition(&position);
     owner->GetRotation(&rotation);
-    UnkMeteorsParams_8021FCE4 params(m_params);
+    MeteorsParams params(m_params);
     m_meteors = boost::shared_ptr<Meteors>(
         new Meteors(this, position, rotation, params, Meteors::STATE_WAITING));
 }

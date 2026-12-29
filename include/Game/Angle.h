@@ -28,7 +28,7 @@ CHECK_SIZEOF(Angle2, 0x8);
  *
  * The unit depends on the use: radians in CharInfo::m_rotation, degrees in
  * SetAdapterRecord::rotation (SetAdapter::GetRotation converts them), angular rates in
- * UnkMeteorsParams_8021FCE4::m_rotateSpeed. It is a type of its own because the original copies
+ * MeteorsParams::m_rotateSpeed. It is a type of its own because the original copies
  * these values inline, member by member, in places where it copies positions and directions through
  * the out-of-line copy members of Vector3: for example by value to LoadTransformedPath, in the
  * interpolation SlerpRotation, and in the EnergyCoreTask constructor, which does both one after the
