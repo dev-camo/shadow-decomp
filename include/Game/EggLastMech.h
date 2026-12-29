@@ -396,10 +396,10 @@ class PathNavigator {
     ~PathNavigator();
     /* When MoveToNearestPoint (with the boss's position, the zero vector and a radius of 0) returns
      * false, returns before writing either vector (USA (GUPE8P) 0x8032D568). Otherwise moves
-     * outPosition along m_path (AdvanceAlongPath, direction m_direction) by the distance from the
-     * boss to the path's current point (GetPosition) plus the length of the boss's field_0x18 times
-     * fn_8019FFE0's result, and, when outDirection is not null, sets outDirection to (0, 0, 1) when
-     * it goes backward, or to (0, 0, -1) otherwise, rotated by the rotation AdvanceAlongPath gives.
+     * outPosition along m_path in m_direction by the distance from the boss to the path's
+     * current point plus m_velocity.Length() times GetDeltaTime(). If outDirection is non-null,
+     * the rotation from AdvanceAlongPath turns (0, 0, 1) for backward travel or (0, 0, -1) for
+     * forward travel into the requested direction.
      */
     void SampleNextPoint(Vector3 *outPosition, Vector3 *outDirection);
     /* Passes m_path, the boss's position, direction, the address of m_direction and a radius of 0
@@ -655,8 +655,8 @@ class EggLastMech : public EnemyCharInfo, public boost::enable_shared_from_this<
     /* Every update subtracts dt and clamps to 0; OnHitBefore tests whether it is > 0 (never set
      * nonzero in this file). */
     /* 0x114 */ float field_0x114;
-    /* Set and tested by the AI states. Every update subtracts fn_8019FFE0's result from its time
-     * (no lower limit). */
+    /* Set and tested by the AI states. Each update subtracts GetDeltaTime() from the remaining
+     * time, which can become negative. */
     /* 0x118 */ CountdownTimer m_timer;
     /* The step of the AI states that have several (End, FeverBombFailed, FeverBomb, FeverMissile
      * and Event), reset to 0 when they are entered; Flee resets it too. The constructor does not

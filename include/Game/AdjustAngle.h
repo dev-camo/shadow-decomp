@@ -23,9 +23,11 @@ inline float AngleDifference(float target, float current) {
  *
  * An inline function: the PS2 release expands it where a function calls it directly (the vine's
  * UpdateModelMatrix at 0x328120 does so twice) and keeps a copy (0x555220) for the calls in the
- * code that it expands from fn_8029E488 and fn_8029EB5C. This DOL has it behind its first caller,
- * UpDownReel::OnCommand. In BkChaos.cpp the 2.0f of a copy that the linker removed stands behind
- * the literals of BkChaos::StretchChaosArm, the first caller there (USA (GUPE8P) 0x805F896C). */
+ * two turns in EnemyCharInfo (TurnToPosition and TurnYawToPosition). The GameCube linker keeps
+ * the copy after UpDownReel::OnCommand, its first caller. In BkChaos.cpp a discarded copy leaves
+ * the 2.0f literal after those of BkChaos::StretchChaosArm, its first caller in that file
+ * (USA (GUPE8P) 0x805F896C).
+ */
 inline float AdjustAngle(float target, float current, float step) {
     float difference = AngleDifference(target, current);
     if (difference <= step && difference >= -step) {

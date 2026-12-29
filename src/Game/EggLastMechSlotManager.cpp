@@ -160,7 +160,7 @@ void SlotManager::Update() {
         break;
     case STATE_WAIT:
         if (!m_mech->IsPlayingHalfHealthEvent()) {
-            if ((m_waitTimer -= m_mech->fn_8019FFE0()) < 0.0f) {
+            if ((m_waitTimer -= m_mech->GetDeltaTime()) < 0.0f) {
                 if (m_result.IsComplete()) {
                     /* All three switches have the same mark. */
                     SlotMark mark = m_result.m_marks[0];

@@ -378,16 +378,16 @@ void Flee::Execute(EggLastMech *mech) {
     mech->GetPathNavigator()->SampleNextPoint(&destination, &direction);
     float speed;
     if (mech->m_reverseFlee) {
-        speed = 0.6f * mech->field_0xAC;
+        speed = 0.6f * mech->m_moveSpeed;
     } else {
-        speed = mech->field_0xAC;
+        speed = mech->m_moveSpeed;
     }
     mech->m_acceleration = (destination - mech->m_position).Normalized() * speed;
     mech->m_acceleration -= mech->m_velocity;
     if (mech->m_reverseFlee) {
-        mech->fn_8029EB5C(mech->m_position - direction, 4.0f);
+        mech->TurnYawToPosition(mech->m_position - direction, 4.0f);
     } else {
-        mech->fn_8029EB5C(mech->m_position + direction, 4.0f);
+        mech->TurnYawToPosition(mech->m_position + direction, 4.0f);
     }
 }
 
@@ -406,8 +406,8 @@ void Pursuit::Enter(EggLastMech *mech, std::intptr_t arg) {
     mech->m_reverseFlee = false;
     mech->GetTimer()->Set(10.0f);
     mech->GetPathNavigator()->SelectDirection(mech->GetVectorToPlayer());
-    m_savedSpeed = mech->field_0xAC;
-    mech->field_0xAC = 800.0f;
+    m_savedSpeed = mech->m_moveSpeed;
+    mech->m_moveSpeed = 800.0f;
     m_bombTimer = 0.6f;
     mech->StartEffect(EFFECT_MODE_0);
     mech->GetEffectController()->PlaySoundAtMech(SE_ZF047_FOOTSTEP);
@@ -421,7 +421,7 @@ void Pursuit::Execute(EggLastMech *mech) {
         return;
     }
     if (mech->GetTimer()->GetRemaining() > 1.0f) {
-        if ((m_bombTimer -= mech->fn_8019FFE0()) < 0.0f) {
+        if ((m_bombTimer -= mech->GetDeltaTime()) < 0.0f) {
             m_bombTimer = 0.6f;
             mech->SpawnBomb(SLOT_SIDE_BOSS);
         }
@@ -439,14 +439,14 @@ void Pursuit::Execute(EggLastMech *mech) {
     direction = g_zeroVector;
 #endif
     mech->GetPathNavigator()->SampleNextPoint(&destination, &direction);
-    float speed = mech->field_0xAC;
+    float speed = mech->m_moveSpeed;
     mech->m_acceleration = (destination - mech->m_position).Normalized() * speed;
     mech->m_acceleration -= mech->m_velocity;
-    mech->fn_8029EB5C(mech->m_position + direction, -1.0f);
+    mech->TurnYawToPosition(mech->m_position + direction, -1.0f);
 }
 
 void Pursuit::Exit(EggLastMech *mech) {
-    mech->field_0xAC = m_savedSpeed;
+    mech->m_moveSpeed = m_savedSpeed;
     mech->StopEffect(EFFECT_MODE_2);
     mech->StopEffect(EFFECT_MODE_0);
 }

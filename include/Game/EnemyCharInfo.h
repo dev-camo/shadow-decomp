@@ -26,48 +26,47 @@ class EnemyCharInfo : public CharInfo {
     /* Each call creates a new unit. Commands already queued for this enemy keep a weak
      * pointer to the previous unit (USA 0x8019FD64, name and const reference inferred). */
     void SetCommandHandler(const CharCommandHandler &handler);
-    /* Returns a float that depends on CurrentStage::IsCameraDemoActive for g_gameState.currentStage
-     * (0x8019FFE0); EggLastMech uses it as its update time (behaviour inferred). */
-    float fn_8019FFE0();
+    /* Scaled frame time in seconds, or zero during a camera demo (USA (GUPE8P) 0x8019FFE0).
+     * Name inferred from the timer and movement updates in EggLastMech. */
+    float GetDeltaTime();
     /* Calls the handler immediately if set (USA 0x8019FED0, name inferred). ReceiveCommand
      * checks both pointers and deletes the BindCommand after this call. */
     void DispatchCommand(CharCommand *command);
 
-    /* The two functions below turn the character towards the position target, by at most turnSpeed
-     * times fn_8019FFE0's result; a negative turnSpeed stands for field_0xB4. They are inline
-     * members: the PS2 release (SLUS-21261) expands them where they are called, fn_8029EB5C in the
-     * files of EggShadowAndroid's AI (0x555598) and of EggLastMech's states (0x60DE14, 0x60E240 and
-     * 0x60E37C) and fn_8029E488 in the former (0x554EDC). The North American Xbox release has a
-     * copy of each (0x110E30 and 0x12D0C0), which gets the character in ecx, as member functions
-     * do there.
-     * Both copy the difference once more before they use it, in the PS2 release too (its calls of
-     * the copy constructor are at 0x554EC8, 0x555578, 0x60DDF4, 0x60E220 and 0x60E35C). The
-     * spelling of that copy is inferred. */
+    /* Both turns take a world position. Each axis turns by at most turnSpeed times
+     * GetDeltaTime(). A negative speed selects m_turnSpeed. AdjustAngle wraps the difference
+     * across +/-pi, but the final tests compare the angles directly.
+     *
+     * Names are inferred. The PS2 release (SLUS-21261) inlines TurnYawToPosition in
+     * EggShadowAndroidAI (0x555598) and EggLastMech's states (0x60DE14, 0x60E240 and 0x60E37C)
+     * and TurnToPosition in EggShadowAndroidAI (0x554EDC). The North American Xbox copies
+     * (0x110E30 and 0x12D0C0) take the character in ecx.
+     *
+     * Both copy the difference vector before using it. The PS2 calls to the copy constructor
+     * are at 0x555578, 0x60DDF4, 0x60E220, 0x60E35C and 0x554EC8. The spelling is inferred. */
 
-    /* Turns m_rotation.y and returns whether it is within 0.0001 of target's direction then
-     * (USA (GUPE8P) 0x8029EB5C; behaviour from its body, name a placeholder). */
-    bool fn_8029EB5C(const Vector3 &target, float turnSpeed) {
+    /* Returns true if the remaining yaw error is below 0.0001 radians (USA 0x8029EB5C). */
+    bool TurnYawToPosition(const Vector3 &target, float turnSpeed) {
         Vector3 direction = Vector3(target - m_position);
         float yaw = std::atan2(-direction.x, -direction.z);
-        float speed = (turnSpeed < 0.0f ? field_0xB4 : turnSpeed) * fn_8019FFE0();
+        float speed = (turnSpeed < 0.0f ? m_turnSpeed : turnSpeed) * GetDeltaTime();
         m_rotation.y = AdjustAngle(yaw, m_rotation.y, speed);
         if (IsNearEqual(yaw, m_rotation.y)) {
             return true;
         }
         return false;
     }
-    /* Turns m_rotation.y to the direction's yaw, m_rotation.x to its pitch (ForwardToAngles),
-     * limited to field_0xB8 either way, and m_rotation.z to 0. Returns whether the yaw and the
-     * pitch are within 0.0001 of these angles then (USA (GUPE8P) 0x8029E488; behaviour from its
-     * body, name a placeholder). */
-    bool fn_8029E488(const Vector3 &target, float turnSpeed) {
+    /* Turns toward the target's yaw and pitch, limiting pitch to m_maxPitch either way.
+     * Both errors must be below 0.0001 radians. Roll moves toward zero but does not affect
+     * the result (USA 0x8029E488). */
+    bool TurnToPosition(const Vector3 &target, float turnSpeed) {
         Vector3 direction = Vector3(target - m_position);
         Angle2 angles = ForwardToAngles(direction);
-        float speed = (turnSpeed < 0.0f ? field_0xB4 : turnSpeed) * fn_8019FFE0();
-        if (angles.x > field_0xB8) {
-            angles.x = field_0xB8;
-        } else if (angles.x < -field_0xB8) {
-            angles.x = -field_0xB8;
+        float speed = (turnSpeed < 0.0f ? m_turnSpeed : turnSpeed) * GetDeltaTime();
+        if (angles.x > m_maxPitch) {
+            angles.x = m_maxPitch;
+        } else if (angles.x < -m_maxPitch) {
+            angles.x = -m_maxPitch;
         }
         m_rotation.y = AdjustAngle(angles.y, m_rotation.y, speed);
         m_rotation.x = AdjustAngle(angles.x, m_rotation.x, speed);
@@ -97,18 +96,18 @@ class EnemyCharInfo : public CharInfo {
     /* 0x98 */ float field_0x98;
     /* 0x9C */ Vector3 m_movementDelta; // Displacement accumulated this frame (inferred).
     /* 0xA8 */ float field_0xA8;        /* the constructor stores 10 */
-    /* 0xAC */ float field_0xAC;        /* the constructor stores 50, EggLastMech's 700 */
+    /* 0xAC */ float m_moveSpeed;       /* Target speed in EggLastMech, in units per second. */
     /* 0xB0 */ float field_0xB0;        /* the constructor stores 50 */
-    /* 0xB4 */ float field_0xB4;        /* the constructor stores 6, EggLastMech's 2 */
-    /* 0xB8 */ float field_0xB8;        /* the constructor stores 30 degrees in radians */
+    /* 0xB4 */ float m_turnSpeed;       /* Default turn speed in radians per second. */
+    /* 0xB8 */ float m_maxPitch;        /* Pitch limit in radians, initially 30 degrees. */
 };
 CHECK_OFFSETOF(EnemyCharInfo, m_commandUnit, 0x64);
 CHECK_OFFSETOF(EnemyCharInfo, field_0x78, 0x78);
 CHECK_OFFSETOF(EnemyCharInfo, m_movementDelta, 0x9C);
 CHECK_OFFSETOF(EnemyCharInfo, field_0xA8, 0xA8);
-CHECK_OFFSETOF(EnemyCharInfo, field_0xAC, 0xAC);
-CHECK_OFFSETOF(EnemyCharInfo, field_0xB4, 0xB4);
-CHECK_OFFSETOF(EnemyCharInfo, field_0xB8, 0xB8);
+CHECK_OFFSETOF(EnemyCharInfo, m_moveSpeed, 0xAC);
+CHECK_OFFSETOF(EnemyCharInfo, m_turnSpeed, 0xB4);
+CHECK_OFFSETOF(EnemyCharInfo, m_maxPitch, 0xB8);
 CHECK_SIZEOF(EnemyCharInfo, 0xBC);
 
 /* Creates the character info of an enemy (0x801A0030; name inferred). */
