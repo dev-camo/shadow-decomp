@@ -10,21 +10,22 @@
 #include <cstdio>
 #include <dolphin/types.h>
 
-/* StageTitleTask (class name from RTTI, base Task, vtable at USA 0x8054417C): the task that keeps
- * the stage title updating and drawing while it shows. It holds no state of its own; its update
- * drives the UnkObject_80208D4C singleton. */
+/* StageTitleTask (class name from RTTI, base Task, vtable at USA (GUPE8P) 0x8054417C): the task
+ * that StageTitleManager::Close creates to keep updating and drawing the closing animation after
+ * CNowLoadingThread stops driving Update directly. It holds no state of its own; its update calls
+ * StageTitleManager::Update. */
 class StageTitleTask : public Task {
   public:
     StageTitleTask(Task *parent) : Task(parent) {
         m_name = "StageTitleTask";
     }
     virtual ~StageTitleTask();
-    /* Updates the stage title singleton (UnkObject_80208D4C::Update); deltaTime is unused. */
+    /* Updates the stage title singleton (StageTitleManager::Update); deltaTime is unused. */
     virtual void Update(f32 deltaTime);
 };
 CHECK_SIZEOF(StageTitleTask, 0x28);
 
-bool UnkObject_80208D4C::Open(int stageNumber) {
+bool StageTitleManager::Open(int stageNumber) {
     /* Room for the 30-character directory and base name, any int stageNumber, a three-character
      * language suffix and ".txd"; the language index must be 0-5 (the table has six entries). */
     char textures[0x80];
@@ -54,7 +55,7 @@ bool UnkObject_80208D4C::Open(int stageNumber) {
     return false;
 }
 
-bool UnkObject_80208D4C::Update() {
+bool StageTitleManager::Update() {
     switch (m_state) {
     case STATE_IDLE:
         return false;
@@ -80,7 +81,7 @@ bool UnkObject_80208D4C::Update() {
     return true;
 }
 
-void UnkObject_80208D4C::Close() {
+void StageTitleManager::Close() {
     if (m_state != STATE_IDLE) {
         m_state = STATE_CLOSE;
         if (m_task == 0) {
@@ -90,7 +91,7 @@ void UnkObject_80208D4C::Close() {
     }
 }
 
-void UnkObject_80208D4C::Destroy() {
+void StageTitleManager::Destroy() {
     m_csd.Unload();
     m_state = STATE_IDLE;
     if (m_task != 0) {
@@ -99,10 +100,10 @@ void UnkObject_80208D4C::Destroy() {
     }
 }
 
-UnkObject_80208D4C::UnkObject_80208D4C() : m_state(STATE_IDLE) {}
+StageTitleManager::StageTitleManager() : m_state(STATE_IDLE) {}
 
 StageTitleTask::~StageTitleTask() {}
 
 void StageTitleTask::Update(f32) {
-    UnkObject_80208D4C::Instance()->Update();
+    StageTitleManager::Instance()->Update();
 }

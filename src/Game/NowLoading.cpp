@@ -105,10 +105,10 @@ void NowLoading::Update(float dt) {
     } else if (m_stageNumber != m_shownStageNumber && m_stageNumber >= 0) {
         if (m_thread != NULL) {
             if (m_shownStageNumber >= 0) {
-                UnkObject_80208D4C::Instance()->Destroy();
+                StageTitleManager::Instance()->Destroy();
             }
             if (m_stageNumber >= 0) {
-                UnkObject_80208D4C::Instance()->Open(m_stageNumber);
+                StageTitleManager::Instance()->Open(m_stageNumber);
             }
             m_thread->m_stageNumber = m_stageNumber;
         }
@@ -126,7 +126,7 @@ CNowLoadingThread::CNowLoadingThread(RwRaster *raster, int stageNumber)
     m_camera->frameBuffer = raster;
     m_lastDrawTime = psMicroTimer();
     if (stageNumber >= 0) {
-        UnkObject_80208D4C::Instance()->Open(m_stageNumber);
+        StageTitleManager::Instance()->Open(m_stageNumber);
     }
     field_0x30 = 1;
 }
@@ -137,9 +137,9 @@ CNowLoadingThread::~CNowLoadingThread() {
     }
     if (m_stageNumber >= 0) {
         if (m_destroyTitle == 0) {
-            UnkObject_80208D4C::Instance()->Close();
+            StageTitleManager::Instance()->Close();
         } else {
-            UnkObject_80208D4C::Instance()->Destroy();
+            StageTitleManager::Instance()->Destroy();
         }
     }
     if (m_camera != NULL) {
@@ -177,7 +177,7 @@ bool CNowLoadingThread::Draw() {
                 Singleton<LoadingCsdProject, CreateStatic<LoadingCsdProject> >::Instance()
                     ->UpdateAndDraw();
             } else {
-                UnkObject_80208D4C::Instance()->Update();
+                StageTitleManager::Instance()->Update();
             }
             RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, vertexAlpha);
             RwRenderStateSet(rwRENDERSTATEZTESTENABLE, zTest);
