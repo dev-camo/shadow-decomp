@@ -50,8 +50,8 @@ class ManagerTask : public Task {
                 const boost::shared_ptr<Player::Player> &user, int comId);
     /* Makes the table entry idle when FLAG_HAS_COM_ID is set; unless the running stage action is
      * StageAction::Goal, passes false to CurrentStage::SetStopped when SaveMessageManager::IsHidden
-     * is true (USA) or when fn_80342284 does not return 1 (Japan and PAL); then enables the pause
-     * menu. */
+     * is true (USA) or when PjsError::PadStatusChecker::GetState does not return 1 (Japan and PAL);
+     * then enables the pause menu. */
     virtual ~ManagerTask();
     /* Each update first enables the pause menu when SaveMessageManager::IsHidden is false. Then, by
      * state:
