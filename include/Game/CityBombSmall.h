@@ -69,8 +69,8 @@ class CityBombSmall : public Gadget {
      * block's size is 4), restores the health (5) and the countdown (1), enters STATE_WAITING and
      * clears m_stateFlags. */
     void ReadOwner(SetAdapter *owner);
-    /* Places the model, when it is not null, at the character info's position, turned about the
-     * y axis by the character info's rotation; passes that position to m_target (fn_800CCE38)
+    /* Places the model, when it is not null, at the character info's position, turned about the y
+     * axis by the character info's rotation; passes that position to m_target (Target::SetPosition)
      * when m_target is not null; and when m_missionTarget is not null, passes it the position
      * s_object2Height above the character info's position (GiMissionTarget::SetPosition). */
     void UpdateModelMatrix();

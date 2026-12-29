@@ -116,7 +116,7 @@ class ScatteringRing : public Task {
      *   position's y to the floor, slows x and z, reverses y (bouncing back slightly faster) and
      *   sets FLAG_COLLECTABLE.
      * - Adds 1.5 degrees (in radians, not scaled by dt) to the y rotation, and moves the probe
-     *   (SetPosition) and the Target (fn_800CCE38) to the position when they exist. */
+     *   (SetPosition) and the Target (Target::SetPosition) to the position when they exist. */
     virtual void Update(float dt);
 
     /* Creates record.num rings (10 when it is not positive) under the Gadget root, at the record's

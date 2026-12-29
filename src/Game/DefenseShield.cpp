@@ -110,7 +110,7 @@ void DefenseShield::UpdateModelMatrix() {
     matrix.RotateX(m_charInfo->m_rotation.x);
     matrix.RotateZ(m_charInfo->m_rotation.z);
     m_model->SetMatrix(&matrix);
-    fn_800CCE38(m_target.get(), m_charInfo->m_position);
+    m_target->SetPosition(m_charInfo->m_position);
 }
 
 void DefenseShield::ChangeState(State previousState, State state) {

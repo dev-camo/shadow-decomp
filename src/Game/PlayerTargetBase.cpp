@@ -37,7 +37,7 @@ void PlayerTargetBase::Update() {
             } else {
                 pos = m_owner->m_position;
             }
-            fn_800CCE38(m_target.get(), pos);
+            m_target->SetPosition(pos);
         }
         if (m_owner->m_status.Test(PlayerStatus::Hidden) ||
             m_owner->m_status.Test(PlayerStatus::NoTarget)) {

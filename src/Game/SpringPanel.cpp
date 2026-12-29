@@ -226,7 +226,7 @@ void SpringPanel::UpdateModelMatrix() {
         m_position = matrix * top;
 
         if (m_object.get() != 0) {
-            fn_800CCE38(m_object.get(), m_position);
+            m_object->SetPosition(m_position);
         }
     }
 }

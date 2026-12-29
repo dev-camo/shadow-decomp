@@ -218,7 +218,7 @@ void LongSpring::UpdateModelMatrix() {
             m_launchPoints[i] = matrix * s_launchPointOffsets[i];
 
             if (m_targets[i].get() != 0) {
-                fn_800CCE38(m_targets[i].get(), m_launchPoints[i]);
+                m_targets[i]->SetPosition(m_launchPoints[i]);
             }
         }
     }

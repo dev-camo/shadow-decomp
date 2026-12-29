@@ -44,6 +44,13 @@ class Target {
      * reading the target from its list, as for a temporary passed by reference; a named vector
      * built before the call reads them the other way round. */
     void SetDirection(const Vector3 &direction);
+    /* Name inferred. The function belongs in the header: the only copy in the image (USA (GUPE8P)
+     * 0x800CCE38) stands in the first file that calls it, Game/FleetHolder.cpp, and the North
+     * American Xbox release writes it out where it is called (as at 0x1C207C). The reference is
+     * inferred (the code is that of a pointer parameter). */
+    void SetPosition(const Vector3 &position) {
+        m_position = position;
+    }
 
     /* Matching workaround: these inline members stand for an unknown original accessor. Called as
      * a statement, an inline member leaves the smart pointer's operator-> out of line, as the
@@ -94,8 +101,8 @@ class Target {
     /* The target monitor of the E3 2005 prototype (G9SJ8P, 0x80242744) prints the members from 0x08
      * to 0x24 as "Pos", "Dir", "Range" and "DirRang" and m_flags as "Status"; the names m_direction
      * and m_range are inferred from these labels. */
-    /* 0x04 */ float field_0x4;     /* Squared distance (see TargetSearchList) */
-    /* 0x08 */ Vector3 m_position;  /* fn_800CCE38 sets it (name inferred) */
+    /* 0x04 */ float field_0x4; /* Squared distance (see TargetSearchList) */
+    /* 0x08 */ Vector3 m_position;
     /* 0x14 */ Vector3 m_direction; /* (0, 0, -1) from ctors; set by SetDirection */
     /* The distance within which the player can use the target; no limit when it is negative. */
     /* 0x20 */ float m_range;                    /* -1.0f from the constructors */
@@ -120,12 +127,6 @@ bool fn_801E7094(const boost::weak_ptr<Target> &weak);
 /* Creates the object (the meaning of the argument is unknown; the Chao and Cream gadgets pass
  * 0x2000, CircusBall and Spring 0x400 and PowerDeviceNaked 0x2800). */
 boost::shared_ptr<Target> fn_801E72DC(int arg0);
-/* Copies position into the object's position at 0x8 (behaviour inferred from its body). The
- * reference is inferred (the code is that of a pointer parameter). Observed: the ESCAPE_PLANE
- * gadget passes a vector built from a frame's position that sits at r1+0x8, below its named
- * locals (0x8025592C). That placement fits a temporary passed by reference, but a named vector
- * passed by pointer compiles the same, so the temporary is inferred as well. */
-void fn_800CCE38(Target *object, const Vector3 &position);
 /* Resets the shared pointer (its body only calls shared_ptr<Target>::reset; CircusBall and Spring
  * call it from their destructors). */
 void fn_801E7108(boost::shared_ptr<Target> &object);

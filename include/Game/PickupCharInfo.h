@@ -38,8 +38,8 @@ class PickupCharInfo : public CharInfo {
     /* The override at 0x801E424C. */
     virtual void ReceiveCommand(CharCommand *command);
 
-    /* Moves the target to position (fn_800CCE38). Requires m_target and position to be non-null
-     * (0x801E413C; the name and the pointer spelling are inferred). */
+    /* Moves the target to position (Target::SetPosition). Requires m_target and position to be
+     * non-null (0x801E413C; the name and the pointer spelling are inferred). */
     void SetTargetPosition(const Vector3 *position);
     /* Stores in m_target the target that fn_801E7128 creates from owner and flags | 0x2020, then
      * sets its range. Requires fn_801E7128 to return a non-null target, because the range is set

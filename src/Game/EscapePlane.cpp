@@ -210,7 +210,7 @@ void SetEscapePlane::UpdateModelMatrix() {
     for (int i = 0; i < 3; i++) {
         if (m_frames[i] != 0) {
             RwMatrix *ltm = RwFrameGetLTM(m_frames[i]);
-            fn_800CCE38(m_targets[i].get(), Vector3(ltm->pos.x, ltm->pos.y, ltm->pos.z));
+            m_targets[i]->SetPosition(Vector3(ltm->pos.x, ltm->pos.y, ltm->pos.z));
         }
     }
 

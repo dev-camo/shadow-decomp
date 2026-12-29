@@ -79,8 +79,8 @@ class EggCannonBullet : public Task {
     /* The damage callback of the shell's collision: the result is ATTACK_RESULT_DESTROYED, and the
      * shell is marked as hit. */
     void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* Places the model at the character info's position and rotation, and passes only the
-     * position to the lock-on target (fn_800CCE38). */
+    /* Places the model at the character info's position and rotation, and passes only the position
+     * to the lock-on target (Target::SetPosition). */
     void UpdateModelMatrix();
 
     static const char *s_name;

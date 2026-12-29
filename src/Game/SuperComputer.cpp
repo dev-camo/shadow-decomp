@@ -174,7 +174,7 @@ void SetSuperComputer::UpdateModelMatrix() {
     if (m_target.get() != 0) {
         Vector3 targetPosition = m_charInfo->m_position;
         targetPosition.y += s_objectHeight;
-        fn_800CCE38(m_target.get(), targetPosition);
+        m_target->SetPosition(targetPosition);
     }
 }
 

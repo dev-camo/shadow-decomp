@@ -70,7 +70,7 @@ void EnemyTarget::UpdatePositions() {
             Matrix34 *matrix = m_enemy->m_display->GetNodeMatrix(m_descs[i].nodeId);
 
             if (matrix != 0) {
-                fn_800CCE38(target.get(), GetTranslation(matrix));
+                target->SetPosition(GetTranslation(matrix));
             }
         }
     }

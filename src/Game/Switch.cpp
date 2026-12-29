@@ -117,7 +117,7 @@ void Switch::UpdateModelMatrix() {
         Vector3 position = m_charInfo->m_position;
 
         position.y += 5.0f;
-        fn_800CCE38(m_target.get(), position);
+        m_target->SetPosition(position);
     }
 }
 

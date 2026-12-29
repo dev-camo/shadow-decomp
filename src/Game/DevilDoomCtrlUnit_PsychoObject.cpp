@@ -698,7 +698,7 @@ bool DevilDoomCtrlUnit_PsychoObject::Update(float arg) {
         m_probe->SetRotation(m_rotation);
     }
     if (m_target) {
-        fn_800CCE38(m_target.get(), m_position);
+        m_target->SetPosition(m_position);
     }
     return false;
 }

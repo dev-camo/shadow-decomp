@@ -306,7 +306,7 @@ void PierrotBall::Update() {
         m_collision->SetSize(m_radius, 0.0f, 0.0f, -2);
     }
     if (m_target) {
-        fn_800CCE38(m_target.get(), center);
+        m_target->SetPosition(center);
     }
     m_model.SetAlpha(m_owner->GetRender()->GetAlpha());
 }

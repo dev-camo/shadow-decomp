@@ -208,7 +208,7 @@ void ScatteringRing::Update(float dt) {
     }
 
     if (m_target.get() != 0) {
-        fn_800CCE38(m_target.get(), m_param.position);
+        m_target->SetPosition(m_param.position);
     }
 }
 

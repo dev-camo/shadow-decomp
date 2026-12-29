@@ -602,7 +602,7 @@ void Coaster::BuildMatrices() {
 
 void Coaster::UpdateModelMatrix() {
     m_model->SetMatrix(&m_matrix);
-    fn_800CCE38(m_object.get(), m_charInfo->m_position);
+    m_object->SetPosition(m_charInfo->m_position);
     if (m_charCollision.get() != 0) {
         m_charCollision->m_probe->SetPosition(m_position);
     }

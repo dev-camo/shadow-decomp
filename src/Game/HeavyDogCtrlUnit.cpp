@@ -142,7 +142,7 @@ bool HeavyDogCtrlUnit_GetStatus::Update(float arg) {
                                                -m_heavyDogParam->m_charInfo->m_position.z);
 
     if (m_heavyDogParam->m_target) {
-        fn_800CCE38(m_heavyDogParam->m_target.get(), m_heavyDogParam->m_targetPosition);
+        m_heavyDogParam->m_target->SetPosition(m_heavyDogParam->m_targetPosition);
     } else if (playerInfo) {
         boost::shared_ptr<Player::PlayerBase> playerBase =
             boost::dynamic_pointer_cast<Player::PlayerBase>(playerInfo);
@@ -588,7 +588,7 @@ void HeavyDogCtrlUnit_RocketLauncher::OnMotionCallback(_stMtnCallbackParam &para
     }
 
     if (m_target) {
-        fn_800CCE38(m_target.get(), position);
+        m_target->SetPosition(position);
     }
 
     MotionTransform *body = stMtnGetNodeTransform(m_heavyDogParam->m_motion, 4010);

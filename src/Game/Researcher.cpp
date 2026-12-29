@@ -167,7 +167,7 @@ void Researcher::UpdateModelMatrix() {
     matrix.Translate(m_charInfo->m_position);
     matrix.RotateY(m_charInfo->m_rotation.y);
     m_model->SetMatrix(&matrix);
-    fn_800CCE38(m_target.get(), m_charInfo->m_position);
+    m_target->SetPosition(m_charInfo->m_position);
 }
 
 void Researcher::OnCommand(CharCommand &command) {

@@ -227,7 +227,7 @@ void EggLastMech::Update(float dt) {
     MaterialParam *parameters = m_model->GetModel()->GetMaterialParam(0);
     m_model->GetModel()->SetMaterialParam(*parameters, -1);
     m_slotManager->Update();
-    fn_800CCE38(m_target.get(), m_model->GetNodePosition(kTargetFrame));
+    m_target->SetPosition(m_model->GetNodePosition(kTargetFrame));
     TGiHPGaugeBoss::SetValue(m_health / 150.0f);
     m_slotSelectedThisFrame = false;
 

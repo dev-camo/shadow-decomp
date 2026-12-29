@@ -204,7 +204,7 @@ void CityBombBig::UpdateModelMatrix() {
     matrix.Translate(m_charInfo->m_position);
     matrix.RotateY(m_charInfo->m_rotation.y);
     m_model->SetMatrix(&matrix);
-    fn_800CCE38(m_target.get(), m_charInfo->m_position);
+    m_target->SetPosition(m_charInfo->m_position);
 
     if (m_missionTarget.get() != 0) {
         Vector3 above(0.0f, s_objectHeight, 0.0f);

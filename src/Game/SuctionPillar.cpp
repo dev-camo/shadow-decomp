@@ -161,12 +161,12 @@ void SuctionPillar::UpdateModelMatrix() {
         offset.Set(0.0f, 40.0f, 40.0f);
 
         offset = matrix * offset;
-        fn_800CCE38(m_targets[0].get(), offset);
+        m_targets[0]->SetPosition(offset);
 
         offset2.Set(0.0f, 40.0f, -40.0f);
 
         offset2 = matrix * offset2;
-        fn_800CCE38(m_targets[1].get(), offset2);
+        m_targets[1]->SetPosition(offset2);
     }
 }
 
