@@ -26,7 +26,7 @@ static const float s_radius = MetersToUnits(2.0f);
 namespace Weapon {
 namespace Bullet {
 
-Ring::Ring(const BulletParam &params, float damage, float range, int effectId)
+Ring::Ring(const BulletParam &params, int effectId, float damage, float range)
     : BulletBase(params), m_range(range) {
     m_motion = InitMotion(params, s_speed);
     SetupCollision(params.m_side, params.m_owner, damage);
@@ -138,7 +138,7 @@ static void InitializeRingShotBullet() {}
 static void FinalizeRingShotBullet() {}
 
 static void CreateRingShotBullet(const BulletParam &params) {
-    new Ring(params, 4.0f, MetersToUnits(40.0f), 0x123);
+    new Ring(params, 0x123, 4.0f, MetersToUnits(40.0f));
 }
 
 } // namespace Bullet

@@ -59,9 +59,8 @@ class CannonBomb : public BulletBase {
      * already-hit targets from prevAttack when non-expired, and sets the initial probe size (name
      * inferred). */
     void SetupCollision(
-        const BulletBase &parent,
-        const boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> &prevAttack,
-        float damage);
+        const BulletBase &parent, float damage,
+        const boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> &prevAttack);
     /* Resets m_colli when non-null (name inferred). */
     void ClearCollision();
     /* Updates m_colli position to m_motion.position and scales its radius to

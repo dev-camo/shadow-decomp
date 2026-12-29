@@ -67,7 +67,7 @@ void HealingUnit::Initialize(SetAdapter *owner) {
     m_charInfo = boost::shared_ptr<PickupCharInfo>(new PickupCharInfo(ID_HEALING_UNIT));
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&HealingUnit::OnCommand, this, _1));
-    m_charInfo->CreateTarget(boost::weak_ptr<CharInfo>(m_charInfo), 0x80, 30.0f);
+    m_charInfo->CreateTarget(boost::weak_ptr<CharInfo>(m_charInfo), 30.0f, 0x80);
     m_charInfo->SetName("HealingUnit");
     m_charInfo->m_grabHandler = PickupCharInfo::SetGrabPositionHandler(
         boost::bind(&HealingUnit::OnSetGrabPosition, this, _1));
@@ -256,7 +256,7 @@ void HealingUnit::UpdateMotion(float dt) {
 
         /* The original fetches the manager here and does not use it (see fn_801BFC28.h). */
         CharaColliManagerSingleton::Instance();
-        if (fn_801BFC28(0, &position, &movement, &m_sweepFlags, 0, 10.0f)) {
+        if (fn_801BFC28(0, &position, &movement, &m_sweepFlags, 10.0f, 0)) {
             m_charInfo->m_position = position;
             m_charInfo->m_velocity = movement * (1.0f / dt);
             m_state = STATE_BURST;
@@ -278,7 +278,7 @@ static void SendRecover(boost::shared_ptr<CharInfo> hit, void *arg) {
 }
 
 HealingBlast::HealingBlast(Task *parent, const boost::weak_ptr<CharInfo> &owner,
-                           const Vector3 *position, Type type, float amount)
+                           const Vector3 *position, float amount, Type type)
     : Task(parent) {
     m_name = s_name;
     m_charInfo =
@@ -392,8 +392,8 @@ static void CreatePickupTask(boost::shared_ptr<GadgetPickup::PickupBase> &unit,
     task->SetRadius(radius);
 }
 
-void HealingUnit::HealingUnit::Create(const Vector3 *position, const Angle3 *rotation,
-                                      const boost::weak_ptr<CharInfo> &owner, float radius) {
+void HealingUnit::HealingUnit::Create(const Vector3 *position, const Angle3 *rotation, float radius,
+                                      const boost::weak_ptr<CharInfo> &owner) {
     boost::shared_ptr<GadgetPickup::PickupBase> unit =
         boost::shared_ptr<GadgetPickup::PickupBase>(new HealingUnit(owner));
 
@@ -412,7 +412,7 @@ void HealingUnit::HealingBlast::Create(const boost::weak_ptr<CharInfo> &owner,
                                        const Vector3 *position, Type type) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
 
-    new HealingBlast(parent, owner, position, type, 1.0f);
+    new HealingBlast(parent, owner, position, 1.0f, type);
 }
 
 GadgetTypeInfo g_healingUnitGadgetTypeInfo = {

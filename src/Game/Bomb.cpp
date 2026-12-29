@@ -65,7 +65,7 @@ void Bomb::Initialize(SetAdapter *owner) {
     m_charInfo = boost::shared_ptr<PickupCharInfo>(new PickupCharInfo(ID_BOMB));
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&Bomb::OnCommand, this, _1));
-    m_charInfo->CreateTarget(boost::weak_ptr<CharInfo>(m_charInfo), 0x880, 30.0f);
+    m_charInfo->CreateTarget(boost::weak_ptr<CharInfo>(m_charInfo), 30.0f, 0x880);
     m_charInfo->SetName("Bomb");
     m_charInfo->SetCategory(CharInfo::CATEGORY_GADGET);
     m_charInfo->m_grabHandler =
@@ -318,7 +318,7 @@ void Bomb::UpdateMotion(float dt) {
 
         /* The original fetches the manager here and does not use it (see fn_801BFC28.h). */
         CharaColliManagerSingleton::Instance();
-        if (fn_801BFC28(0, &position, &movement, &m_sweepFlags, 0, 10.0f)) {
+        if (fn_801BFC28(0, &position, &movement, &m_sweepFlags, 10.0f, 0)) {
             m_charInfo->m_position = position;
             m_charInfo->m_velocity = movement * (1.0f / dt);
             m_state = STATE_BURST;
@@ -422,8 +422,8 @@ void Bomb::Bomb::Create(SetAdapter *owner) {
     new GadgetPickup::SetPickupBaseTask(parent, owner, unit);
 }
 
-void Bomb::Bomb::Create(const Vector3 *position, const Angle3 *rotation,
-                        const boost::weak_ptr<CharInfo> &owner, float radius) {
+void Bomb::Bomb::Create(const Vector3 *position, const Angle3 *rotation, float radius,
+                        const boost::weak_ptr<CharInfo> &owner) {
     boost::shared_ptr<GadgetPickup::PickupBase> unit =
         boost::shared_ptr<GadgetPickup::PickupBase>(new Bomb(owner));
 

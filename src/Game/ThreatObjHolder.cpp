@@ -265,7 +265,7 @@ void ThreatObj::ResetFromOwner(SetAdapter *owner) {
     CopyFromOwner(owner);
     UpdateModelMatrix();
     m_model->UpdateMotion();
-    DrawDebugSphere(m_charInfo->m_position, g_defaultDebugColor, m_holder->GetParams()->radius);
+    DrawDebugSphere(m_charInfo->m_position, m_holder->GetParams()->radius, g_defaultDebugColor);
 }
 
 void ThreatObj::CopyFromOwner(SetAdapter *owner) {

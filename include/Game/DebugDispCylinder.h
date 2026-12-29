@@ -12,8 +12,8 @@ namespace System {
 /* DebugDispCylinder (class name from RTTI): a debug cylinder, created by DrawDebugCylinder. */
 class DebugDispCylinder : public DebugDispBase {
   public:
-    DebugDispCylinder(const Vector3 &center, const Angle3 &rotation, const ColorARGB &color,
-                      RotateOrder order, float halfLength, float radius);
+    DebugDispCylinder(const Vector3 &center, float halfLength, float radius, const Angle3 &rotation,
+                      const ColorARGB &color, RotateOrder order);
     virtual void Draw();
 
   private:

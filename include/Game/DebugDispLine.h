@@ -11,8 +11,8 @@ namespace System {
 /* DebugDispLine (class name from RTTI): a debug line, created by DrawDebugLine. */
 class DebugDispLine : public DebugDispBase {
   public:
-    DebugDispLine(const Sonicteam::System::Geometry::Line &segment, const ColorARGB &color,
-                  float width);
+    DebugDispLine(const Sonicteam::System::Geometry::Line &segment, float width,
+                  const ColorARGB &color);
     virtual void Draw();
 
   private:
@@ -22,8 +22,8 @@ class DebugDispLine : public DebugDispBase {
      * end (GetAngleXY), and scaled to width across x and y and to the segment's length along z
      * (width name inferred from that scale). The model must then be loaded with a live, writable
      * parent frame: Render writes to it without checking either. */
-    void Render(const Sonicteam::System::Geometry::Line &segment, const ColorARGB &color,
-                float width);
+    void Render(const Sonicteam::System::Geometry::Line &segment, float width,
+                const ColorARGB &color);
 
     /* 0x08 */ Sonicteam::System::Geometry::Line m_segment;
     /* 0x20 */ float m_width;

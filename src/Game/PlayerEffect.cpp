@@ -529,7 +529,7 @@ void CameraDemo::UpdateCamera() {
         matrix.RotateX(m_player->m_rotation.x);
         matrix.RotateZ(m_player->m_rotation.z);
         matrix.Translate(0.0f, -m_player->m_radius, 0.0f);
-        ApplyCameraMotionToMode(m_cameraMode, m_motion, &matrix, m_frame);
+        ApplyCameraMotionToMode(m_cameraMode, m_motion, m_frame, &matrix);
     }
 }
 
@@ -608,9 +608,9 @@ Belt::Belt(Task *parent, const boost::shared_ptr<PlayerBase> &player, float widt
     m_name = "Belt";
     const CharacterRecord *character = &g_characterTable[m_player->GetCharacter()];
     /* 0x3C is the belt's ring capacity: 60 slots, keeping at most 59 points (see Test::EffBelt). */
-    m_belt = new Test::EffBelt(
-        m_player, 0x3C, ColorARGB(character->beltRed, character->beltGreen, character->beltBlue),
-        width);
+    m_belt =
+        new Test::EffBelt(m_player, 0x3C, width,
+                          ColorARGB(character->beltRed, character->beltGreen, character->beltBlue));
 
     PlayerMotion *motion = m_player->m_motion;
     if (motion != 0) {
@@ -873,7 +873,7 @@ Awake::Awake(Task *parent, const boost::shared_ptr<PlayerBase> &player, Awake **
     m_player->m_sound->PlaySound(params->startSound);
     fn_801D3888(params->jingle);
     StageStatus::Instance()->m_gauges.Lock(params->lockedGauge);
-    fn_8034DE74(8, m_player->GetUserID(), 2.0f);
+    fn_8034DE74(8, 2.0f, m_player->GetUserID());
     m_state = STATE_START;
 }
 

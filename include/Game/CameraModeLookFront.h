@@ -28,7 +28,7 @@ struct LookFrontImpl {
 
     /* 0x801C51D4: turns m_direction towards the player's velocity and gives mode its eye and its
      * look point. */
-    void Update(CameraModeLookFront *mode, boost::shared_ptr<Player::Player> player, float dt);
+    void Update(float dt, CameraModeLookFront *mode, boost::shared_ptr<Player::Player> player);
     /* 0x801C5330: turns m_direction towards velocity, by at most maxYaw and maxPitch radians. */
     void TurnTowards(const Vector3 &velocity, float maxYaw, float maxPitch);
 
@@ -72,7 +72,7 @@ class CameraModeLookFront : public PJSCameraMode {
     /* Returns Mode::LookFront (0x801C4D60). */
     virtual int GetId();
     /* 0x801C4EEC. Does nothing without a player. */
-    virtual void OnUpdate(SonicteamUSA::System::Camera::CameraRequest *request, float dt);
+    virtual void OnUpdate(float dt, SonicteamUSA::System::Camera::CameraRequest *request);
     /* 0x801C4DBC: starts with the direction in which the player moves or, for a player who hardly
      * moves, faces. Without a player it is (0, 0, -1). */
     virtual void OnSwitchOn(SonicteamUSA::System::Camera::CameraRequest *request);

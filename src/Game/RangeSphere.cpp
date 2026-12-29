@@ -307,7 +307,7 @@ bool SweepSphereSphere(const Vector3 &center, float radius, const Sphere *sphere
     }
     float root0;
     float root1;
-    if (SolveQuadratic(&root0, &root1, motionSq, 2.0f * along, distanceSq - reachSq)) {
+    if (SolveQuadratic(motionSq, 2.0f * along, distanceSq - reachSq, &root0, &root1)) {
         if (0.0f <= root0 && root0 <= 1.0f) {
             roots = ROOT_0;
         }

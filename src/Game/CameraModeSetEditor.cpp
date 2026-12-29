@@ -31,7 +31,7 @@ CameraModeSetEditor::~CameraModeSetEditor() {}
  * - The second stick turns the camera, by the stick's values in degrees.
  * - With Y down the first stick changes the distance.
  * The eye then goes to its place by m_angles and m_distance. */
-void CameraModeSetEditor::OnUpdate(CameraRequest *, float) {
+void CameraModeSetEditor::OnUpdate(float, CameraRequest *) {
     Vector3 look(m_view.m_look);
 
     if (GamePeripheralSingleton::Instance()->IsNotHeld(0, PadState::BUTTON_Y) &&

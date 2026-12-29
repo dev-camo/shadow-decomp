@@ -1354,7 +1354,7 @@ static void UpdateUpperArm(_stMtnCallbackParam *data, PlayerMotion::Limb limb) {
             frame.RotateY(motion->m_owner->m_rotation.y);
             frame.RotateZ(-40.0f * (g_pi / 180.0f));
             SolveThreeJointIKNegative(&ikTarget.m_joints[0], &ikTarget.m_joints[1],
-                                      &ikTarget.m_joints[2], &target, &frame, 1.4f, 0.5f, 1.35103f);
+                                      &ikTarget.m_joints[2], 1.4f, 0.5f, 1.35103f, &target, &frame);
         } else {
             Matrix34 frame = Matrix34::Translation(GetTranslation(data->matrix));
             frame *= motion->m_owner->m_smoothNormalMatrix;
@@ -1363,7 +1363,7 @@ static void UpdateUpperArm(_stMtnCallbackParam *data, PlayerMotion::Limb limb) {
             frame.RotateY(motion->m_owner->m_rotation.y);
             frame.RotateY(90.0f * (g_pi / 180.0f));
             SolveThreeJointIKReversed(&ikTarget.m_joints[0], &ikTarget.m_joints[1],
-                                      &ikTarget.m_joints[2], &target, &frame, 1.4f, 0.5f, 1.35103f);
+                                      &ikTarget.m_joints[2], 1.4f, 0.5f, 1.35103f, &target, &frame);
             Matrix34 scale(g_identityMatrix);
             scale.Scale(1.0f, 1.0f, 1.2f * ikTarget.m_weight);
             ikTarget.m_joints[2] *= scale;
@@ -1585,7 +1585,7 @@ static void UpdateRightHand(_stMtnCallbackParam *data) {
 
 static void UpdateHead(_stMtnCallbackParam *data) {
     ShadowMotion *motion = static_cast<ShadowMotion *>(data->argument);
-    motion->m_headRotation.Update(data, motion->m_deltaTime);
+    motion->m_headRotation.Update(motion->m_deltaTime, data);
 }
 
 /* A leg with a target bends so that the foot reaches it, and the foot turns as the target does. */
@@ -1647,7 +1647,7 @@ HeadRotation::HeadRotation() {
 
 /* The head turns by up to 200 degrees per second to the position to look at, by up to 400 back, and
  * in one update at most half of the way that is left. */
-void HeadRotation::Update(_stMtnCallbackParam *data, float dt) {
+void HeadRotation::Update(float dt, _stMtnCallbackParam *data) {
     ShadowMotion *motion = static_cast<ShadowMotion *>(data->argument);
     Angle2 angles;
     Matrix34 matrix;

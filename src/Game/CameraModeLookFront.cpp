@@ -91,8 +91,8 @@ void LookFrontImpl::TurnTowards(const Vector3 &velocity, float maxYaw, float max
     }
 }
 
-void LookFrontImpl::Update(CameraModeLookFront *mode, boost::shared_ptr<Player::Player> player,
-                           float dt) {
+void LookFrontImpl::Update(float dt, CameraModeLookFront *mode,
+                           boost::shared_ptr<Player::Player> player) {
     if (player->m_velocity.Length() > s_minTurnSpeed) {
         TurnTowards(player->m_velocity, dt * DegreesToRadians(m_yawSpeed),
                     dt * DegreesToRadians(m_pitchSpeed));
@@ -132,7 +132,7 @@ CameraModeLookFront::CameraModeLookFront(const CameraModeParam *params, int unit
 
 CameraModeLookFront::~CameraModeLookFront() {}
 
-void CameraModeLookFront::OnUpdate(CameraRequest *, float dt) {
+void CameraModeLookFront::OnUpdate(float dt, CameraRequest *) {
     boost::shared_ptr<CharInfo> character =
         PlayerManager::Instance()->GetPlayerByUser(m_unitIndex).lock();
     boost::shared_ptr<Player::Player> player =
@@ -142,7 +142,7 @@ void CameraModeLookFront::OnUpdate(CameraRequest *, float dt) {
         return;
     }
 
-    m_impl->Update(this, player, dt);
+    m_impl->Update(dt, this, player);
 }
 
 void CameraModeLookFront::OnSwitchOn(CameraRequest *) {

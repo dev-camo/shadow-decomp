@@ -23,7 +23,7 @@ class CameraModeMtnViewer : public CameraMode {
     virtual int GetId() {
         return Mode::MtnViewer;
     }
-    virtual void OnUpdate(CameraRequest *request, float dt);
+    virtual void OnUpdate(float dt, CameraRequest *request);
     virtual void OnSwitchOn(CameraRequest *request);
     virtual void OnSwitchOff(CameraRequest *request);
     virtual ~CameraModeMtnViewer();

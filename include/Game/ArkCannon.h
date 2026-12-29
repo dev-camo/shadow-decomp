@@ -66,7 +66,7 @@ class ArkCannon : public Gadget {
     bool IsTargetInRange();
     /* Turns the cannon towards the target by at most 45 degrees a second and returns whether the
      * angle left was smaller than this frame's turn (name inferred). */
-    bool TurnToTarget(boost::shared_ptr<CharInfo> target, float dt);
+    bool TurnToTarget(float dt, boost::shared_ptr<CharInfo> target);
     /* Fires shot number index at the target from the model frame that s_shotFrames gives (name
      * inferred). */
     void Fire(u32 index, boost::shared_ptr<CharInfo> target);

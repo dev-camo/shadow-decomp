@@ -329,8 +329,8 @@ void RocketBase::ResetFromOwner(SetAdapter *owner) {
         DrawDebugLine(Line(start, end), g_defaultDebugColor);
 
         Angle3 rotation(ToRadians(90.0f), 0.0f, 0.0f);
-        DrawDebugCylinder(end, rotation, ROTATE_ORDER_XYZ, m_params.distance,
-                          Parachute::Parachute::s_driftRadius);
+        DrawDebugCylinder(end, m_params.distance, Parachute::Parachute::s_driftRadius, rotation,
+                          ROTATE_ORDER_XYZ);
     }
 }
 

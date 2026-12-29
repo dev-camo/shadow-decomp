@@ -114,7 +114,7 @@ void ElecBomb::UpdateBody(float dt) {
         data->m_state = STATE_EXPLODED;
         m_owner->KeepState();
         CameraManager::Instance()->StartShake(0.35f, 2.2f, 10.0f, 0);
-        fn_8034DE74(8, -2, 2.0f);
+        fn_8034DE74(8, 2.0f, -2);
         break;
     }
     case STATE_EXPLODED:
@@ -135,7 +135,7 @@ void ElecBomb::ResetFromOwner(SetAdapter *owner) {
 
 void ElecBomb::UpdateDebug(float) {
     if (m_model != 0) {
-        DrawDebugSphere(m_charInfo->m_position, g_defaultDebugColor, 150.0f);
+        DrawDebugSphere(m_charInfo->m_position, 150.0f, g_defaultDebugColor);
     }
 }
 

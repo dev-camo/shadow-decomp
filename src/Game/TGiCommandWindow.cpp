@@ -237,18 +237,18 @@ void TGiCommandWindowImpl::OnDraw(RednerDrawArgs &args) {
             scene = m_projects[1]->GetScene("Weapon");
             if (scene != NULL && scene->IsPaused() && scene->GetSpeed() > 0.0f) {
                 sprintf(text, "%03d", StageStatus::Instance()->GetPlayer(0)->m_bullets.m_count);
-                m_numbers[0]->Draw(text, TGiNumberDisplay::ALIGN_CENTER, 120.0f, 397.0f);
+                m_numbers[0]->Draw(120.0f, 397.0f, text, TGiNumberDisplay::ALIGN_CENTER);
             }
             scene = m_projects[0]->GetScene("Weapon");
             if (scene != NULL && scene->IsPaused() && scene->GetSpeed() > 0.0f) {
                 sprintf(text, "%03d", StageStatus::Instance()->GetPlayer(1)->m_bullets.m_count);
-                m_numbers[1]->Draw(text, TGiNumberDisplay::ALIGN_CENTER, 520.0f, 397.0f);
+                m_numbers[1]->Draw(520.0f, 397.0f, text, TGiNumberDisplay::ALIGN_CENTER);
             }
         } else {
             scene = m_projects[0]->GetScene("Weapon");
             if (scene != NULL && scene->IsPaused() && scene->GetSpeed() > 0.0f) {
                 sprintf(text, "%03d", StageStatus::Instance()->GetPlayer(0)->m_bullets.m_count);
-                m_numbers[0]->Draw(text, TGiNumberDisplay::ALIGN_CENTER, 520.0f, 397.0f);
+                m_numbers[0]->Draw(520.0f, 397.0f, text, TGiNumberDisplay::ALIGN_CENTER);
             }
         }
     }

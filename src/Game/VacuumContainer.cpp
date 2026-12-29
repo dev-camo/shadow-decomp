@@ -80,8 +80,8 @@ void Container::Shoot(const Vector3 *velocity) {
 
     GetRotZXY(&angles, &matrix);
 
-    CreateThrowVacuumContainer(GetOwner(), m_model, m_modelIndex, m_select, m_value, GetPosition(),
-                               &angles, velocity, m_scoreId, lbl_805EFEE8, s_scale);
+    CreateThrowVacuumContainer(GetOwner(), m_model, m_modelIndex, m_select, m_value, lbl_805EFEE8,
+                               s_scale, GetPosition(), &angles, velocity, m_scoreId);
 }
 
 Matrix34 Container::GetTargetMatrix() {

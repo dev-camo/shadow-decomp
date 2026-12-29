@@ -379,20 +379,20 @@ void CityLaser::UpdateModelMatrix() {
 }
 
 void CityLaser::DrawRange() {
-    DrawDebugSphere(m_charInfo->m_position, g_defaultDebugColor, m_holder->m_params.rangeLength);
-    DrawDebugSphere(m_charInfo->m_position, ColorARGB(0xC0, 0xFF, 0xFF, 0), 50.0f);
+    DrawDebugSphere(m_charInfo->m_position, m_holder->m_params.rangeLength, g_defaultDebugColor);
+    DrawDebugSphere(m_charInfo->m_position, 50.0f, ColorARGB(0xC0, 0xFF, 0xFF, 0));
 
     float halfLength = 0.5f * s_beamLength;
     Vector3 up(0.0f, halfLength, 0.0f);
     Angle3 rotation(ToRadians(90.0f), 0.0f, 0.0f);
-    DrawDebugCylinder(m_charInfo->m_position + up, rotation, ColorARGB(0xC0, 0xFF, 0xFF, 0),
-                      ROTATE_ORDER_XYZ, halfLength, s_beamRadius);
+    DrawDebugCylinder(m_charInfo->m_position + up, halfLength, s_beamRadius, rotation,
+                      ColorARGB(0xC0, 0xFF, 0xFF, 0), ROTATE_ORDER_XYZ);
 
     halfLength = 0.5f * s_hitHeight;
     Vector3 hitUp(0.0f, halfLength, 0.0f);
     Angle3 hitRotation(ToRadians(90.0f), 0.0f, 0.0f);
-    DrawDebugCylinder(m_charInfo->m_position + hitUp, hitRotation, ColorARGB(0x80, 0, 0, 0xFF),
-                      ROTATE_ORDER_XYZ, halfLength, s_hitRadius);
+    DrawDebugCylinder(m_charInfo->m_position + hitUp, halfLength, s_hitRadius, hitRotation,
+                      ColorARGB(0x80, 0, 0, 0xFF), ROTATE_ORDER_XYZ);
 }
 
 CityLaserHolder::CityLaserHolder(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {

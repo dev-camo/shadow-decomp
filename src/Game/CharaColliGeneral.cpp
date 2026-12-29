@@ -512,7 +512,7 @@ void CharaColliGeneral::UnkSlot27() {
     for (it = m_ranges.begin(); it != m_ranges.end(); it++) {
         (*it)->UnkSlot15();
     }
-    DrawDebugSphere(*GetPosition(), g_defaultDebugColor, field_0x8);
+    DrawDebugSphere(*GetPosition(), field_0x8, g_defaultDebugColor);
 }
 
 /* Sets field_0x8 to the largest extent of the ranges: the distance of a range's centre from this

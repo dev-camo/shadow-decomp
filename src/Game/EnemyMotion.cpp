@@ -50,7 +50,7 @@ void EnemyMotion::Update() {
     }
 }
 
-void EnemyMotion::PlayMotion(unsigned short motionId, MotionBlendType type, float blendFrames) {
+void EnemyMotion::PlayMotion(unsigned short motionId, float blendFrames, MotionBlendType type) {
     if (blendFrames > 0.0f) {
         stMtnPrepareBlendWithTarget(m_control, type, -1, -1);
         stMtnRequestBlendFrame(m_control, 0, blendFrames);

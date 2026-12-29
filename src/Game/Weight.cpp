@@ -322,7 +322,7 @@ void Weight::ApplyScale() {
         size.x *= m_params.scaleX;
         size.y *= m_params.scaleY;
         size.z *= m_params.scaleZ;
-        m_model->SetCollisionSize(0, -2, size.x, size.y, size.z);
+        m_model->SetCollisionSize(0, size.x, size.y, size.z, -2);
 
         Vector3 offset(0.0f, size.y, 0.0f);
 

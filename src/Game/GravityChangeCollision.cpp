@@ -128,7 +128,7 @@ void GravityChangeCollision::ResetFromOwner(SetAdapter *owner) {
     direction *= -50.0f;
     Line segment(m_charInfo->m_position, m_charInfo->m_position + direction);
 
-    DrawDebugLine(segment, ColorARGB(0xC0, 0xFF, 0xFF, 0), 1.0f);
+    DrawDebugLine(segment, 1.0f, ColorARGB(0xC0, 0xFF, 0xFF, 0));
 }
 
 void GravityChangeCollision::CopyFromOwner(SetAdapter *owner) {

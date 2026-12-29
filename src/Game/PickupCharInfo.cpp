@@ -21,7 +21,7 @@ void PickupCharInfo::SetGrabPosition(const Matrix34 *matrix) {
     }
 }
 
-void PickupCharInfo::CreateTarget(const boost::weak_ptr<CharInfo> &owner, int flags, float range) {
+void PickupCharInfo::CreateTarget(const boost::weak_ptr<CharInfo> &owner, float range, int flags) {
     m_target = fn_801E7128(owner, flags | 0x2020);
     m_target->SetRange(range);
 }

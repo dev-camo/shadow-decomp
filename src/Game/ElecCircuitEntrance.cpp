@@ -174,8 +174,8 @@ void ElecCircuitEntrance::DrawDebug() {
         fn_801F8040(&position.x, &position.z, m_charInfo->m_rotation.y, -10.0f);
         position += m_charInfo->m_position;
 
-        DrawDebugCapsule(position, Angle3(0.0f, m_charInfo->m_rotation.y, 0.0f), ROTATE_ORDER_XYZ,
-                         10.0f, 3.75f);
+        DrawDebugCapsule(position, 10.0f, 3.75f, Angle3(0.0f, m_charInfo->m_rotation.y, 0.0f),
+                         ROTATE_ORDER_XYZ);
     }
 }
 

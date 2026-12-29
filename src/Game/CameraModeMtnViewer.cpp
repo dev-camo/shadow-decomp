@@ -62,7 +62,7 @@ namespace Camera {
  * Nothing happens while L2 or R2 is down, which the GameCube's pad does not have.
  * Each test compares the masked word with the mask, as the original does (rlwinm and cmplwi at
  * 0x80008E70); testing the masked word alone gives 216 instructions instead of 222 (measured). */
-void CameraModeMtnViewer::OnUpdate(CameraRequest *, float) {
+void CameraModeMtnViewer::OnUpdate(float, CameraRequest *) {
     PadEntry *element = GetPadManager()->GetEntry(0);
 
     if (element == NULL || (element->state.held & PadState::BUTTON_L2) == PadState::BUTTON_L2 ||

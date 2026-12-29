@@ -29,8 +29,8 @@ class Container : public ThrowObject {
      * the y, x and z angles, in that order, to m_rotation, which starts as the identity. */
     Container(const boost::weak_ptr<CharInfo> &owner,
               const boost::shared_ptr<GadgetModelInfo> &model, int modelIndex, Select select,
-              int value, const Vector3 *position, const Angle3 *angles, const Vector3 *velocity,
-              const Vector3 &acceleration, ScoreId scoreId, float spin, float scale, float range);
+              int value, float spin, float scale, const Vector3 *position, const Angle3 *angles,
+              const Vector3 *velocity, const Vector3 &acceleration, float range, ScoreId scoreId);
     virtual ~Container();
     /* ThrowObject's update; then turns m_rotation about its x axis by m_spin * dt, places the model
      * (UpdateModel) and, when there is a model, passes dt to its Update. */
@@ -60,9 +60,9 @@ CHECK_SIZEOF(Container, 0x80);
 
 Container::Container(const boost::weak_ptr<CharInfo> &owner,
                      const boost::shared_ptr<GadgetModelInfo> &model, int modelIndex, Select select,
-                     int value, const Vector3 *position, const Angle3 *angles,
-                     const Vector3 *velocity, const Vector3 &acceleration, ScoreId scoreId,
-                     float spin, float scale, float range)
+                     int value, float spin, float scale, const Vector3 *position,
+                     const Angle3 *angles, const Vector3 *velocity, const Vector3 &acceleration,
+                     float range, ScoreId scoreId)
     : ThrowObject(owner, *position, *velocity, acceleration, s_radius, range),
       m_rotation(g_identityMatrix) {
     m_model = model;
@@ -133,21 +133,21 @@ void Container::UpdateModel() {
 
 void CreateThrowVacuumContainer(const boost::weak_ptr<CharInfo> &owner,
                                 const boost::shared_ptr<GadgetModelInfo> &model, int modelIndex,
-                                Select select, int value, const Vector3 &position,
-                                const Angle3 *angles, const Vector3 *velocity, ScoreId scoreId,
-                                float spin, float scale) {
+                                Select select, int value, float spin, float scale,
+                                const Vector3 &position, const Angle3 *angles,
+                                const Vector3 *velocity, ScoreId scoreId) {
     ThrowContainer::Container *container = new ThrowContainer::Container(
-        owner, model, modelIndex, select, value, &position, angles, velocity, s_noAcceleration,
-        scoreId, spin, scale, s_vacuumedRange);
+        owner, model, modelIndex, select, value, spin, scale, &position, angles, velocity,
+        s_noAcceleration, s_vacuumedRange, scoreId);
 
     container->StartEffect(0x254);
 }
 
 void CreateThrowContainer(const boost::weak_ptr<CharInfo> &owner,
                           const boost::shared_ptr<GadgetModelInfo> &model, int modelIndex,
-                          Select select, int value, const Vector3 *position, const Angle3 *angles,
-                          const Vector3 *velocity, const Vector3 &acceleration, ScoreId scoreId,
-                          float spin, float scale, float range) {
-    new ThrowContainer::Container(owner, model, modelIndex, select, value, position, angles,
-                                  velocity, acceleration, scoreId, spin, scale, range);
+                          Select select, int value, float spin, float scale,
+                          const Vector3 *position, const Angle3 *angles, const Vector3 *velocity,
+                          const Vector3 &acceleration, float range, ScoreId scoreId) {
+    new ThrowContainer::Container(owner, model, modelIndex, select, value, spin, scale, position,
+                                  angles, velocity, acceleration, range, scoreId);
 }

@@ -244,7 +244,7 @@ void CharaColliBody::UnkSlot27() {
     UnkSlot29();
     UnkSlot8(0)->UnkSlot15();
     if (field_0x8 != m_range->m_boundingRadius) {
-        DrawDebugSphere(*GetPosition(), g_defaultDebugColor, field_0x8);
+        DrawDebugSphere(*GetPosition(), field_0x8, g_defaultDebugColor);
     }
 }
 

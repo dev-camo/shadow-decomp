@@ -585,7 +585,7 @@ bool Phase::phaseImpl::Draw() {
         RCPtr<CNode> box =
             m_tours.GetTour(s_sceneNames[SCENE_MENU])->GetScene()->GetNode(s_rows[row].box);
         Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()->SetColor(
-            1.0f, AdvMessageManager::COLOR_WHITE);
+            AdvMessageManager::COLOR_WHITE, 1.0f);
         Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()->DrawAtNode(
             s_rows[row].title, 1, box, false);
         DrawChoices(row, false);
@@ -597,7 +597,7 @@ bool Phase::phaseImpl::Draw() {
         RCPtr<CNode> box =
             m_tours.GetTour(s_sceneNames[SCENE_MENU])->GetScene()->GetNode(s_rows[row].box);
         Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()->SetColor(
-            1.0f, AdvMessageManager::COLOR_WHITE);
+            AdvMessageManager::COLOR_WHITE, 1.0f);
         Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()->DrawAtNode(
             s_rows[row].title, 1, box, false);
         DrawChoices(row, true);
@@ -630,18 +630,18 @@ void Phase::phaseImpl::DrawChoices(RowId row, bool editing) {
                                     ->GetNode(s_textNodes[i - s_settings.Get().first[row]]);
             if (i == s_settings.Get().value[row]) {
                 Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()
-                    ->SetColor(alpha, AdvMessageManager::COLOR_YELLOW);
+                    ->SetColor(AdvMessageManager::COLOR_YELLOW, alpha);
             } else {
                 Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()
-                    ->SetColor(alpha, AdvMessageManager::COLOR_WHITE);
+                    ->SetColor(AdvMessageManager::COLOR_WHITE, alpha);
             }
             Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()->DrawAtNode(
                 entry.choices[i], 1, node, false);
             Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()->SetColor(
-                1.0f, AdvMessageManager::COLOR_WHITE);
+                AdvMessageManager::COLOR_WHITE, 1.0f);
         }
         Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()->SetColor(
-            1.0f, AdvMessageManager::COLOR_WHITE);
+            AdvMessageManager::COLOR_WHITE, 1.0f);
     }
 }
 

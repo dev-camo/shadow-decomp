@@ -42,7 +42,7 @@ class CameraModeFixEye2 : public PJSCameraMode {
     /* Returns Mode::FixEye2 (0x801C0C9C). */
     virtual int GetId();
     /* 0x801C0CFC. */
-    virtual void OnUpdate(SonicteamUSA::System::Camera::CameraRequest *request, float dt);
+    virtual void OnUpdate(float dt, SonicteamUSA::System::Camera::CameraRequest *request);
     /* Do nothing (0x801C0CF8, 0x801C0CF4). */
     virtual void OnSwitchOn(SonicteamUSA::System::Camera::CameraRequest *request);
     virtual void OnSwitchOff(SonicteamUSA::System::Camera::CameraRequest *request);

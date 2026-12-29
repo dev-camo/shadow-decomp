@@ -26,7 +26,7 @@ CameraShake::CameraShake(float duration, float amplitude, float frequency)
 
 CameraShake::~CameraShake() {}
 
-void CameraShake::Apply(CameraView *view, float dt) {
+void CameraShake::Apply(float dt, CameraView *view) {
     if (IsFinished()) {
         return;
     }

@@ -978,10 +978,10 @@ void Phase::phaseImpl::DrawEntries() {
             if (page == m_page) {
                 if (count == m_entry) {
                     Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()
-                        ->SetColor(1.0f, AdvMessageManager::COLOR_WHITE);
+                        ->SetColor(AdvMessageManager::COLOR_WHITE, 1.0f);
                 } else {
                     Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()
-                        ->SetColor(0.6f, AdvMessageManager::COLOR_RED);
+                        ->SetColor(AdvMessageManager::COLOR_RED, 0.6f);
                 }
                 Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()->Draw(
                     i + 0x138F, 1, positions[row - 1].x, positions[row - 1].y * scale, false);

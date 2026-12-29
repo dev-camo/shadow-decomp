@@ -176,7 +176,7 @@ bool DevilDoomModeCtrlUnit_ATK_PSYCHO_PREPARE::Update(float arg) {
                 new DevilDoomCtrlUnit_PsychoObjectControl(m_devilDoomParam));
             m_devilDoomParam->m_motionAttribute = 0;
             MessageManager::Instance()->EntryMessage(426, 0, 0, 0);
-            fn_8034DE74(8, -2, 3.0f);
+            fn_8034DE74(8, 3.0f, -2);
         }
         if (stMtnControlWorkFlag(m_devilDoomParam->m_motion, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
             stMtnRequestSingleMotion(m_devilDoomParam->m_motion,

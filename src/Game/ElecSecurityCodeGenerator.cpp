@@ -132,7 +132,7 @@ void ElecSecurityCodeGenerator::UpdateDebug(float) {
 
     UpdateModelMatrix();
     m_model->UpdateMotion();
-    DrawDebugSphere(m_charInfo->m_position, g_defaultDebugColor, m_params.range);
+    DrawDebugSphere(m_charInfo->m_position, m_params.range, g_defaultDebugColor);
 }
 
 void ElecSecurityCodeGenerator::CopyFromOwner(SetAdapter *owner) {

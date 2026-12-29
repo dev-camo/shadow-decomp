@@ -39,7 +39,7 @@ class AdvMessageManager {
      * yellow, red, green, blue), its red, green and blue scaled by alpha when alpha is below 1;
      * returns 0 when there is no object or brush, otherwise 1 (behaviour from its body). colour
      * must be in [COLOR_WHITE, COLOR_BLUE] (unchecked). */
-    int SetColor(float alpha, TextColor colour);
+    int SetColor(TextColor colour, float alpha);
     /* Draws entry zero at x / 512 and 1 - y / height. The height comes from
      * g_gameState.screenHeight except in PAL 50 Hz mode, which uses 528 lines.
      * The text is centered or left aligned. Returns 1 if a display exists, otherwise 0. */

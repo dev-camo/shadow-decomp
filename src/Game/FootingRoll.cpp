@@ -148,7 +148,7 @@ void FootingRoll::ResetFromOwner(SetAdapter *owner) {
                   m_charInfo->m_position +
                       Vector3(m_params.moveLengthX, m_params.moveLengthY, m_params.moveLengthZ));
 
-    DrawDebugLine(moveLine, g_defaultDebugColor, 5.0f);
+    DrawDebugLine(moveLine, 5.0f, g_defaultDebugColor);
 
     ColorARGB color(0xFF, 0x00, 0x00, 0x00);
 
@@ -177,7 +177,7 @@ void FootingRoll::ResetFromOwner(SetAdapter *owner) {
     axis *= 1000.0f;
     Line axisLine(m_charInfo->m_position, m_charInfo->m_position + axis);
 
-    DrawDebugLine(axisLine, color, 2.0f);
+    DrawDebugLine(axisLine, 2.0f, color);
 }
 
 void FootingRoll::ReadOwner(SetAdapter *owner) {

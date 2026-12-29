@@ -237,8 +237,8 @@ bool RangeCapsule::TestLineSide(const Line *segment, bool *inside, CollisionHitI
     }
     float root0;
     float root1;
-    if (SolveQuadratic(&root0, &root1, delta.x * delta.x + delta.y * delta.y, 2.0f * b,
-                       start.x * start.x + start.y * start.y - radius * radius)) {
+    if (SolveQuadratic(delta.x * delta.x + delta.y * delta.y, 2.0f * b,
+                       start.x * start.x + start.y * start.y - radius * radius, &root0, &root1)) {
         float t = root0;
         if (t > 0.0f) {
             t = (t < root1) ? t : root1;

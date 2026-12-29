@@ -112,7 +112,7 @@ static void LaunchChar(boost::shared_ptr<CharInfo> hit, void *arg) {
     acceleration *= scale;
 
     hit->ReceiveCommand(
-        new Player::ActingAccelerateCommand(acceleration, context->m_params->noControlTime));
+        new Player::ActingAccelerateCommand(context->m_params->noControlTime, acceleration));
 
     fn_80169BB0(boost::weak_ptr<CharInfo>(hit), 1);
 

@@ -69,7 +69,7 @@ class Request {
     enum Mode { MODE_ONCE = 0, MODE_LOOP = 1, MODE_LOOP_TIMED = 2 };
 
     Request(boost::shared_ptr<RequestHandle> handle, int unit, int type, int presetType,
-            const Params &params, int mode, int arg6, float totalDuration);
+            const Params &params, int mode, float totalDuration, int unknown);
     virtual ~Request();
 
     /* Advances the request by dt (USA 0x8034E0A8; name inferred). */
@@ -122,8 +122,8 @@ CHECK_SIZEOF(Request, 0x4C);
 class RequestWithPos : public Request {
   public:
     RequestWithPos(boost::shared_ptr<RequestHandle> handle, int unit, int presetType,
-                   const Params &params, const Vector3 &position, int mode, int arg6,
-                   float totalDuration);
+                   const Params &params, const Vector3 &position, int mode, float totalDuration,
+                   int unknown);
     virtual ~RequestWithPos();
 
     /* 0x4C */ Vector3 m_position;
@@ -191,7 +191,7 @@ class ManagerUnit {
     void Add(boost::shared_ptr<Request> request);
     void Remove(boost::shared_ptr<Request> request);
     void SetCharacter(int character);
-    void Update(int state, float dt);
+    void Update(float dt, int state);
 
     /* 0x00 */ boost::scoped_ptr<Impl> m_impl;
 };
@@ -227,11 +227,11 @@ class Manager : public Sonicteam::System::Singleton<Manager> {
      * manager runs. Returns the handle of the requests (empty when nothing was requested; name
      * inferred). */
     boost::weak_ptr<RequestHandle> StartRequestWithPos(int presetType, const Params &params,
-                                                       const Vector3 &position, int mode, int arg4,
-                                                       int pad, float totalDuration);
+                                                       const Vector3 &position, int mode,
+                                                       float totalDuration, int unknown, int pad);
     /* Requests pattern params on pad (PAD_ALL for every active pad; name inferred). */
     boost::weak_ptr<RequestHandle> StartRequest(int presetType, const Params &params, int mode,
-                                                int arg3, int pad, float totalDuration);
+                                                float totalDuration, int unknown, int pad);
     /* Removes the live requests of handle from their units (name inferred). The reference is not
      * const: with a const one the compiler loads the pointer (USA (GUPE8P) 0x8034A430) before it
      * saves the parameter. */
@@ -253,10 +253,10 @@ class Manager : public Sonicteam::System::Singleton<Manager> {
 
   private:
     void AddRequestWithPos(boost::shared_ptr<RequestHandle> handle, int unit, int presetType,
-                           const Params &params, const Vector3 &position, int mode, int arg6,
-                           float totalDuration);
+                           const Params &params, const Vector3 &position, int mode,
+                           float totalDuration, int unknown);
     void AddRequest(boost::shared_ptr<RequestHandle> handle, int unit, int presetType,
-                    const Params &params, int mode, int arg5, float totalDuration);
+                    const Params &params, int mode, float totalDuration, int unknown);
     bool IsValidPad(int pad);
     boost::shared_ptr<ManagerUnit> &GetUnit(int index);
     int GetUnitIndex(int pad);

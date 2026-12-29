@@ -87,7 +87,7 @@ class ContainerSecret : public GadgetPickup::PickupBase {
     virtual void SetTransform(const Vector3 *position, const Angle3 *rotation);
     /* Clears m_flags and sets bit 1 of m_sweepFlags; builds m_charInfo (a PickupCharInfo with
      * ID_CONTAINER), installs OnCommand as its command unit's handler, creates its target
-     * (CreateTarget with 0x80 and 30), calls its SetName with "ContainerSecret", sets its category
+     * (CreateTarget with 30 and 0x80), calls its SetName with "ContainerSecret", sets its category
      * to CATEGORY_GADGET and installs OnSetGrabPosition as its grab position handler. Then it loads
      * the model from CONTAINERSECRET.BIN (CreateGadgetModelInfo with RESOURCE_COMMON_GADGET), calls
      * its CreateModel with MODEL_INDEX and 1 and its EnableCollisionSetting with 0 and m_charInfo
@@ -142,9 +142,9 @@ class ContainerSecret : public GadgetPickup::PickupBase {
      *   direction to field_0xAC, sets field_0xA8 to -320 units, resets m_charInfo's acceleration
      *   with Vector3::Clear, raises its position by 10 units and sets its velocity to the grab
      *   matrix's rotation applied to (0, 100, -150); takes the grab matrix's angles (GetRotZXY) and
-     *   passes the thrower, the model, MODEL_INDEX, SELECT_SECRET, m_weapon, m_charInfo's position,
-     *   the angles, m_charInfo's velocity, field_0xAC * field_0xA8, SCORE_CONTAINER_WEAPON_SPECIAL
-     *   and 0, 1 and 600 units to CreateThrowContainer; then releases the model and enters
+     *   passes the thrower, the model, MODEL_INDEX, SELECT_SECRET, m_weapon, 0, 1, m_charInfo's
+     *   position, the angles, m_charInfo's velocity, field_0xAC * field_0xA8, 600 units and
+     *   SCORE_CONTAINER_WEAPON_SPECIAL to CreateThrowContainer; then releases the model and enters
      *   STATE_THROWN.
      * - VacuumCommand, in STATE_WAITING: calls the model's DisableAllCollisionSettings, passes the
      *   command, the model, MODEL_INDEX, SELECT_SECRET, m_weapon, the container's own position and

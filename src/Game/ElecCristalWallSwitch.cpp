@@ -73,7 +73,7 @@ void ElecCristalWallSwitch::UpdateDebug(float) {
 }
 
 void ElecCristalWallSwitch::DrawDebugRange() {
-    DrawDebugSphere(m_charInfo->m_position, g_defaultDebugColor, m_range);
+    DrawDebugSphere(m_charInfo->m_position, m_range, g_defaultDebugColor);
 }
 
 void ElecCristalWallSwitch::CopyFromOwner(SetAdapter *owner) {

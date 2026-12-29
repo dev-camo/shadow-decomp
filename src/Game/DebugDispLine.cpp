@@ -13,14 +13,14 @@ using Sonicteam::System::Geometry::Line;
 namespace SonicteamUSA {
 namespace System {
 
-DebugDispLine::DebugDispLine(const Line &segment, const ColorARGB &color, float width)
+DebugDispLine::DebugDispLine(const Line &segment, float width, const ColorARGB &color)
     : DebugDispBase(color), m_segment(segment), m_width(width) {}
 
 void DebugDispLine::Draw() {
-    Render(m_segment, m_color, m_width);
+    Render(m_segment, m_width, m_color);
 }
 
-void DebugDispLine::Render(const Line &segment, const ColorARGB &color, float width) {
+void DebugDispLine::Render(const Line &segment, float width, const ColorARGB &color) {
     if (width == 0.0f) {
         DrawLine(segment, color);
         return;

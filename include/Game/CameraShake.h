@@ -38,7 +38,7 @@ class CameraShake {
 
     /* Advances the time by dt and moves both points of view along its up direction by the shake's
      * offset. Does nothing once the shake is finished. view must not be null. */
-    void Apply(CameraView *view, float dt);
+    void Apply(float dt, CameraView *view);
     /* The time is up, or the frequency is near 0. */
     bool IsFinished();
 

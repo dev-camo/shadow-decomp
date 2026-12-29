@@ -112,8 +112,8 @@ namespace GadgetCrash3D {
 class TObjEffCrash3DRChildObj : public Task {
   public:
     TObjEffCrash3DRChildObj(Task *parent, const Vector3 *origin, const Vector3 *rotation,
-                            Vector3 *velocityOffset, const Vector3 *scale, RwFrame *frame,
-                            RpAtomic *atomic, float speed, float groundY, u8 bounce, s16 time,
+                            Vector3 *velocityOffset, const Vector3 *scale, float speed,
+                            RwFrame *frame, RpAtomic *atomic, float groundY, u8 bounce, s16 time,
                             RotateOrder rotateOrder);
     virtual ~TObjEffCrash3DRChildObj();
     virtual void Update(float dt);
@@ -178,7 +178,7 @@ CHECK_SIZEOF(TObjEffCrash3DR, 0x58);
 class TObjEffCrash3DChildObj : public Task {
   public:
     TObjEffCrash3DChildObj(Task *parent, const Vector3 *origin, const Vector3 *rotation,
-                           RpClump *clump, float speed, int type, float radius, float groundY,
+                           float speed, RpClump *clump, int type, float radius, float groundY,
                            s16 lightNum, RotateOrder rotateOrder);
     virtual ~TObjEffCrash3DChildObj();
     virtual void Update(float dt);

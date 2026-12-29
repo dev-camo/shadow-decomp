@@ -317,7 +317,7 @@ void GeneralImpl::FollowTarget(float dt) {
     if (!m_updateFlags.Test(UPDATE_FLAG_RESET)) {
         Vector3 wantedEye(eye);
 
-        if (Collision::SlideAlongObstacles(m_mode->m_view.m_eye, wantedEye, &eye, s_eyeRadius)) {
+        if (Collision::SlideAlongObstacles(m_mode->m_view.m_eye, wantedEye, s_eyeRadius, &eye)) {
             m_updateFlags.Set(UPDATE_FLAG_BLOCKED);
         }
     }
@@ -462,11 +462,11 @@ void GeneralImpl::MoveByStick(float dt) {
     if (m_updateFlags.Test(UPDATE_FLAG_SUB_STICK)) {
         Vector3 eye(m_view.m_eye);
 
-        MoveEyeByStick(&eye, dt);
+        MoveEyeByStick(dt, &eye);
 
         Vector3 wantedEye(eye);
 
-        Collision::SlideAlongObstacles(m_view.m_eye, wantedEye, &eye, s_eyeRadius);
+        Collision::SlideAlongObstacles(m_view.m_eye, wantedEye, s_eyeRadius, &eye);
 
         float distance;
         float height;
@@ -494,7 +494,7 @@ void GeneralImpl::MoveByStick(float dt) {
 /* Up and down change the distance, and the height by the same share of the way to its limit, but
  * not faster than s_maxStickHeightSpeed. Neither changes unless both results are strictly inside
  * their limits. Left and right turn the eye by up to 150 degrees per second. */
-void GeneralImpl::MoveEyeByStick(Vector3 *eye, float dt) {
+void GeneralImpl::MoveEyeByStick(float dt, Vector3 *eye) {
     if (!IsZero(m_subStickY)) {
         /* Nothing reads this copy; the original makes it all the same. */
         Vector3 original(*eye);
@@ -948,7 +948,7 @@ CameraMode *CameraModeGeneral::Create(const CameraModeParam *params, int unitInd
     return new CameraModeGeneral(params, unitIndex);
 }
 
-void CameraModeGeneral::OnUpdate(CameraRequest *, float dt) {
+void CameraModeGeneral::OnUpdate(float dt, CameraRequest *) {
     boost::shared_ptr<CharInfo> character =
         PlayerManager::Instance()->GetPlayerByUser(m_unitIndex).lock();
     boost::shared_ptr<Player::Player> player =

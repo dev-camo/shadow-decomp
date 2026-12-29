@@ -323,8 +323,8 @@ void ElecSecurityCode::Move(float dt) {
     /* The sphere's centre is its radius above the position. */
     start.y += radius;
     m_charInfo->m_position.y += radius;
-    MoveSphereThroughCollision(&m_charInfo->m_position, &start, &m_charInfo->m_velocity, IsObstacle,
-                               reinterpret_cast<std::intptr_t>(m_charInfo.get()), radius);
+    MoveSphereThroughCollision(&m_charInfo->m_position, &start, radius, &m_charInfo->m_velocity,
+                               IsObstacle, reinterpret_cast<std::intptr_t>(m_charInfo.get()));
     m_charInfo->m_position.y -= radius;
 }
 

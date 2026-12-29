@@ -127,7 +127,7 @@ void BirdBase::fn_801B6348(UnkHitArgs_801B6348 &args) {
          * AttackCallbackParam::m_payload while this call runs. */
         manager->RunAttackCallbacks(m_attackColli, args.m_result, &normal);
     } else {
-        ApplyImpactDamage(m_params->impactDamageScale, &point, &normal);
+        ApplyImpactDamage(&point, &normal, m_params->impactDamageScale);
     }
 }
 
@@ -193,8 +193,8 @@ void BirdBase::Update(float dt) {
     if (m_flags.Test(FLAG_WORLD_COLLISION)) {
         Vector3 position(m_prevPosition);
         Vector3 movement(m_position - m_prevPosition);
-        if (fn_801BFC28(this, &position, &movement, &m_sweepFlags, 0,
-                        m_params->worldCollisionRadius)) {
+        if (fn_801BFC28(this, &position, &movement, &m_sweepFlags, m_params->worldCollisionRadius,
+                        0)) {
             m_position = position;
             if (!IsNearZero(dt)) {
                 m_velocity = movement * (1.0f / dt);
@@ -424,11 +424,11 @@ void BirdBase::OnHitAfter(AttackCallbackParam &param) {
     /* The payload is the hit normal that fn_801B6348 passes. */
     const Vector3 *normal = static_cast<const Vector3 *>(param.m_payload);
     if (normal != 0) {
-        ApplyImpactDamage(scale, &param.m_point, normal);
+        ApplyImpactDamage(&param.m_point, normal, scale);
     }
 }
 
-void BirdBase::ApplyImpactDamage(float scale, const Vector3 *position, const Vector3 *normal) {
+void BirdBase::ApplyImpactDamage(const Vector3 *position, const Vector3 *normal, float scale) {
     /* The part of the flight direction along the hit normal. */
     Vector3 intoSurface;
     SplitVector(&intoSurface, 0, m_velocity.Normalized(), *normal);

@@ -68,9 +68,9 @@ static bool IsSweepTarget(const CollisionFilterRecord *record) {
  * sphere's centre and stores the centre in position. When the sweep returns a hit list, it passes
  * attack and the list to RunAttackCallbacks and deletes the list. Returns whether there was a list
  * (name inferred). */
-static bool SweepSphere(Vector3 *position, const Vector3 &move, u32 flags, int group,
+static bool SweepSphere(Vector3 *position, const Vector3 &move, float radius, u32 flags, int group,
                         const boost::shared_ptr<CharaColliBase> &ignored,
-                        const boost::shared_ptr<CharaColliAttack> &attack, float radius) {
+                        const boost::shared_ptr<CharaColliAttack> &attack) {
     CollisionManager *collisionManager = CollisionManagerSingleton::Instance();
     Sphere sphere(position, radius);
     Vector3 motion = move;
@@ -182,7 +182,7 @@ bool ThrowObjectImpl::Sweep(float dt) {
     Vector3 move = m_position - m_prevPosition;
     Vector3 position = m_prevPosition;
 
-    if (SweepSphere(&position, move, ~0xC0018u, 3, field_0x0.lock(), m_attack, m_radius)) {
+    if (SweepSphere(&position, move, m_radius, ~0xC0018u, 3, field_0x0.lock(), m_attack)) {
         m_position = position;
         m_velocity = move * (1.0f / dt);
         return true;

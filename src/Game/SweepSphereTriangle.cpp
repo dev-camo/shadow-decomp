@@ -46,7 +46,7 @@ bool SweepSpherePoint(const RwV3d *offset, float radius, RwV3d *motion, float *d
 
     float root0;
     float root1;
-    if (SolveQuadratic(&root0, &root1, motionSq, 2.0f * along, lengthSq - radiusSq)) {
+    if (SolveQuadratic(motionSq, 2.0f * along, lengthSq - radiusSq, &root0, &root1)) {
         if (0.0f <= root0 && root0 <= 1.0f) {
             roots = ROOT_0;
         }

@@ -89,8 +89,8 @@ static bool IsVehicleObstacle(const CollisionFilterRecord *record) {
  * loop or using a reference return and a reference local changes 21 words. Assigning the result in
  * the condition changes seven. Revisit when the original iterator interface is known. */
 static bool fn_801BFFD8(Vehicle::TVehicleBase *vehicle, u32 mask, Vector3 *position,
-                        Vector3 *movement, bool slide, boost::weak_ptr<CharInfo> *hitOwner,
-                        int maxHits, float radius) {
+                        Vector3 *movement, float radius, bool slide,
+                        boost::weak_ptr<CharInfo> *hitOwner, int maxHits) {
     CollisionManager *collisionManager = CollisionManagerSingleton::Instance();
     CollisionResultList *hits;
     CollisionResultList *previousHits = 0;
@@ -266,13 +266,13 @@ static float fn_801BFDD0(Vehicle::TVehicleBase *vehicle, Vector3 *hitPoint, Vect
  * builds (0, 1, 0) in the slot above the scaled copy (0x801BFCFC-0x801BFD1C), where this compiler
  * places a local declared first; the second (0, 1, 0), for the dot product, is built anew. */
 bool fn_801BFC68(Vector3 *hitPoint, Vector3 *hitNormal, Vehicle::TVehicleBase *vehicle,
-                 Vector3 *position, Vector3 *movement, BitSet32 *flags, int mask, float radius) {
+                 Vector3 *position, Vector3 *movement, BitSet32 *flags, float radius, int mask) {
     u32 probeMask = mask | 0x1A93;
     boost::weak_ptr<CharInfo> hitOwner;
 
     flags->Reset(0);
     bool hit =
-        fn_801BFFD8(vehicle, probeMask, position, movement, flags->Test(1), &hitOwner, 8, radius);
+        fn_801BFFD8(vehicle, probeMask, position, movement, radius, flags->Test(1), &hitOwner, 8);
 
     Vector3 up(0.0f, 1.0f, 0.0f);
     Vector3 down = up * -(1.5f * radius);
@@ -286,8 +286,8 @@ bool fn_801BFC68(Vector3 *hitPoint, Vector3 *hitNormal, Vehicle::TVehicleBase *v
 }
 
 bool fn_801BFC28(Vehicle::TVehicleBase *vehicle, Vector3 *position, Vector3 *movement,
-                 BitSet32 *flags, int mask, float radius) {
-    return fn_801BFC68(0, 0, vehicle, position, movement, flags, mask, radius);
+                 BitSet32 *flags, float radius, int mask) {
+    return fn_801BFC68(0, 0, vehicle, position, movement, flags, radius, mask);
 }
 
 /* point, normal and kind receive outputs that are not used. */

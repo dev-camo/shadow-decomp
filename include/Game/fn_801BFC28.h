@@ -39,14 +39,14 @@ extern "C" bool fn_801BFB70(const Sonicteam::System::Geometry::Line &segment);
 /* movement is not const: fn_801BFC68 passes it on to fn_801BFFD8, which zeroes it, adds to it and
  * assigns it on some paths (USA (GUPE8P) 0x801C0240, 0x801C02B0 and 0x801C02C0). */
 extern "C" bool fn_801BFC28(Vehicle::TVehicleBase *vehicle, Vector3 *position, Vector3 *movement,
-                            BitSet32 *flags, int mask, float radius);
+                            BitSet32 *flags, float radius, int mask);
 /* The function fn_801BFC28 calls, with its first two arguments. fn_801BFC68 passes them on to
  * fn_801BFDD0, which assigns the hit's point to hitPoint and its normal to hitNormal when its
  * segment hits something, skipping a null pointer (behaviour from its body); the vector pointer
  * types follow from those assignments. mask is combined with 0x1A93 into the flag mask of both
  * tests. */
 extern "C" bool fn_801BFC68(Vector3 *hitPoint, Vector3 *hitNormal, Vehicle::TVehicleBase *vehicle,
-                            Vector3 *position, Vector3 *movement, BitSet32 *flags, int mask,
-                            float radius);
+                            Vector3 *position, Vector3 *movement, BitSet32 *flags, float radius,
+                            int mask);
 
 #endif

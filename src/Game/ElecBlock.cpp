@@ -127,15 +127,15 @@ void ElecBlock::ResetFromOwner(SetAdapter *owner) {
             m_model->DrawDebug();
         }
 
-        DrawDebugSphere(m_charInfo->m_position, g_defaultDebugColor, m_params.searchRange);
+        DrawDebugSphere(m_charInfo->m_position, m_params.searchRange, g_defaultDebugColor);
     }
 }
 
 void ElecBlock::ApplyScale() {
     float scaledY = lbl_80580150.y * m_params.scaleY;
 
-    m_model->SetCollisionSize(0, -2, lbl_80580150.x * m_params.scaleX, scaledY,
-                              lbl_80580150.z * m_params.scaleZ);
+    m_model->SetCollisionSize(0, lbl_80580150.x * m_params.scaleX, scaledY,
+                              lbl_80580150.z * m_params.scaleZ, -2);
 
     Vector3 offset(0.0f, -scaledY, 0.0f);
 

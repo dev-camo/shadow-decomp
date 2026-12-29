@@ -216,7 +216,7 @@ void EggLastMechCamera::OnUpdate(SonicteamUSA::System::Camera::CameraModeUser::U
 
 void EggLastMechCamera::ApplyMotion() {
     if (m_motion != 0) {
-        ApplyCameraMotionToMode(m_cameraMode, m_motion, &m_matrix, m_frame);
+        ApplyCameraMotionToMode(m_cameraMode, m_motion, m_frame, &m_matrix);
     }
 }
 

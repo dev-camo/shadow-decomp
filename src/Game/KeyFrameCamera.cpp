@@ -74,7 +74,7 @@ void ApplyCameraMotion(const KeyFrameMotion *motion, float frame, const Vector3 
 CameraMotionSample::CameraMotionSample() {}
 
 void ApplyCameraMotionToMode(boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> mode,
-                             const KeyFrameMotion *motion, const Matrix34 *matrix, float frame) {
+                             const KeyFrameMotion *motion, float frame, const Matrix34 *matrix) {
     if ((motion->type & KeyFrameMotion::TYPE_MASK) != KeyFrameMotion::TYPE_CAMERA) {
         return;
     }

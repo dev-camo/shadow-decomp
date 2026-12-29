@@ -135,8 +135,8 @@ void Impl::Move(float dt) {
     m_velocity += gravity * dt;
 
     Vector3 movement(m_position - previous);
-    fn_801BFC68(&m_landPosition, &m_landDirection, 0, &m_position, &movement, &m_sweepFlags, 0x2000,
-                5.0f);
+    fn_801BFC68(&m_landPosition, &m_landDirection, 0, &m_position, &movement, &m_sweepFlags, 5.0f,
+                0x2000);
 }
 
 void Impl::Turn(float dt) {

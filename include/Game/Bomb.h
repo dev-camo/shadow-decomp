@@ -145,7 +145,7 @@ class Bomb : public GadgetPickup::PickupBase {
     virtual void SetTransform(const Vector3 *position, const Angle3 *rotation);
     /* owner is not used. Clears m_flags and sets bit 1 of m_sweepFlags; builds m_charInfo (a
      * PickupCharInfo with ID_BOMB), installs OnCommand as its command unit's handler, creates its
-     * target (CreateTarget with 0x880 and 30), calls its SetName with "Bomb", sets its category to
+     * target (CreateTarget with 30 and 0x880), calls its SetName with "Bomb", sets its category to
      * CATEGORY_GADGET and installs OnSetGrabPosition as its grab position handler; loads the model
      * from BOMB.BIN and calls its CreateModel(0, 0) and its EnableCollisionSetting with "col" and
      * m_charInfo; when the attack object of the model's entry 0 locks, switches its attack off
@@ -204,8 +204,8 @@ class Bomb : public GadgetPickup::PickupBase {
      * squared and, only when that is > 0 (a NaN skips it), also finishes when no camera is closer
      * to the bomb than radius (fn_80169BE4; behaviour inferred). The BombServer gadget is the only
      * caller. */
-    static void Create(const Vector3 *position, const Angle3 *rotation,
-                       const boost::weak_ptr<CharInfo> &owner, float radius);
+    static void Create(const Vector3 *position, const Angle3 *rotation, float radius,
+                       const boost::weak_ptr<CharInfo> &owner);
 
     /* While FLAG_ACCELERATE is set, adds field_0xA4 * field_0xA0 to m_charInfo's acceleration.
      * Advances m_charInfo's position and velocity by IntegrateMotion with that acceleration, a drag

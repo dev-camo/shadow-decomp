@@ -112,7 +112,7 @@ static void LaunchChar(boost::shared_ptr<CharInfo> hit, void *arg) {
     push = matrix * push;
     push *= factor;
     hit->ReceiveCommand(
-        new Player::ActingAccelerateCommand(push, context->m_params->noControlTime));
+        new Player::ActingAccelerateCommand(context->m_params->noControlTime, push));
     hit->ReceiveCommand(new Player::PressGroundCommand(4));
 
     fn_80169BB0(boost::weak_ptr<CharInfo>(hit), 1);

@@ -41,16 +41,16 @@ void RwMatrixToMotionMatrix(Matrix34 *motionMatrix, const RwMatrix *rwMatrix);
  * length1 must not be 0. */
 float SolveTwoJointIK(Matrix34 *first, Matrix34 *second, float length0, float length1,
                       const Vector3 &target, const Matrix34 *frame);
-float SolveThreeJointIK(Matrix34 *first, Matrix34 *second, Matrix34 *third, const Vector3 *target,
-                        const Matrix34 *frame, float length0, float length1, float length2,
+float SolveThreeJointIK(Matrix34 *first, Matrix34 *second, Matrix34 *third, float length0,
+                        float length1, float length2, const Vector3 *target, const Matrix34 *frame,
                         bool bendPositive);
 /* SolveThreeJointIK with bendPositive = false. */
-float SolveThreeJointIKNegative(Matrix34 *first, Matrix34 *second, Matrix34 *third,
-                                const Vector3 *target, const Matrix34 *frame, float length0,
-                                float length1, float length2);
+float SolveThreeJointIKNegative(Matrix34 *first, Matrix34 *second, Matrix34 *third, float length0,
+                                float length1, float length2, const Vector3 *target,
+                                const Matrix34 *frame);
 /* The same with bendPositive = true for a chain whose segments point along the negative z axes. */
-float SolveThreeJointIKReversed(Matrix34 *first, Matrix34 *second, Matrix34 *third,
-                                const Vector3 *target, const Matrix34 *frame, float length0,
-                                float length1, float length2);
+float SolveThreeJointIKReversed(Matrix34 *first, Matrix34 *second, Matrix34 *third, float length0,
+                                float length1, float length2, const Vector3 *target,
+                                const Matrix34 *frame);
 
 #endif

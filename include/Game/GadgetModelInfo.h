@@ -206,7 +206,7 @@ class GadgetModelInfo {
     void EnableCollision(const char *name, int selector);
     void DisableCollision(int id, int selector);
     void DisableCollision(const char *name, int selector);
-    void SetCollisionSize(int id, int selector, float x, float y, float z);
+    void SetCollisionSize(int id, float x, float y, float z, int selector);
     void SetCollisionOffset(int id, const Vector3 *offset, int selector);
     /* Stop Update from calling the collision callbacks, for a time in seconds or until
      * EnableCollisionCallbacks, which does not end the time of the first one. */

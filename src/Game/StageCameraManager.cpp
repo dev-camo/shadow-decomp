@@ -105,7 +105,7 @@ class StageCameraManagerImpl {
                      ExternalCameraRequest *endedRequest);
     /* 0x801CA9D8: ends the utility camera with FLAG_END_UTILITY, and also when the player has not
      * used it for 2 seconds, is moving, and the other camera looks in almost the same direction. */
-    void UpdateUtilityTimer(boost::shared_ptr<CharInfo> charInfo, float dt);
+    void UpdateUtilityTimer(float dt, boost::shared_ptr<CharInfo> charInfo);
     /* Ends the utility camera. UpdateUtilityTimer holds two expanded copies (0x801CAB74 and
      * 0x801CABB4). The North American Xbox release has the function at 0x160D10 and calls it for
      * the first of them (0x160F9D). It is defined outside the class because the compiler compiled
@@ -124,15 +124,15 @@ class StageCameraManagerImpl {
     /* 0x801CB028, STATE_SET_CAMERA: in the range of the set camera, one of a higher level can take
      * over; outside of it any other one, or else the base camera. A plane has no inside, so its
      * camera stays until one of a higher level takes over. */
-    void UpdateSetCamera(boost::shared_ptr<CharInfo> charInfo, float dt);
+    void UpdateSetCamera(float dt, boost::shared_ptr<CharInfo> charInfo);
     /* 0x801CB174, STATE_BASE: any set camera can take over. When the base camera is itself a set
      * camera, only one of a higher level can while the player is in its range, and
      * SetCameraData::COMMAND_RESET_DEFAULT ends it outside of the range. */
-    void UpdateBase(boost::shared_ptr<CharInfo> charInfo, float dt);
+    void UpdateBase(float dt, boost::shared_ptr<CharInfo> charInfo);
     /* 0x801CB330, STATE_EXTERNAL. */
-    void UpdateExternal(boost::shared_ptr<CharInfo> charInfo, float dt);
+    void UpdateExternal(float dt, boost::shared_ptr<CharInfo> charInfo);
     /* 0x801CB394, STATE_NONE: chooses a set camera or the base camera. */
-    void UpdateNone(boost::shared_ptr<CharInfo> charInfo, float dt);
+    void UpdateNone(float dt, boost::shared_ptr<CharInfo> charInfo);
     /* 0x801CB408: changes to STATE_DEAD when the player has died, and sets the flags for the
      * utility camera. The end of a parallel move ends that camera, unless it was in use before. */
     void UpdateFlags();
@@ -260,18 +260,18 @@ void StageCameraManagerImpl::UpdateFlags() {
     }
 }
 
-void StageCameraManagerImpl::UpdateNone(boost::shared_ptr<CharInfo> charInfo, float dt) {
+void StageCameraManagerImpl::UpdateNone(float dt, boost::shared_ptr<CharInfo> charInfo) {
     if (!TryTriggers(charInfo, -1, false, 0)) {
         SetState(STATE_BASE, 0, 0);
     }
 }
 
-void StageCameraManagerImpl::UpdateExternal(boost::shared_ptr<CharInfo> charInfo, float dt) {
+void StageCameraManagerImpl::UpdateExternal(float dt, boost::shared_ptr<CharInfo> charInfo) {
     UpdateUtilityCamera();
-    UpdateUtilityTimer(charInfo, dt);
+    UpdateUtilityTimer(dt, charInfo);
 }
 
-void StageCameraManagerImpl::UpdateBase(boost::shared_ptr<CharInfo> charInfo, float dt) {
+void StageCameraManagerImpl::UpdateBase(float dt, boost::shared_ptr<CharInfo> charInfo) {
     if (m_baseCamera.m_kind == StageBaseCamera::KIND_SET_CAMERA) {
         bool inside = false;
         if (m_currentTrigger != 0) {
@@ -289,10 +289,10 @@ void StageCameraManagerImpl::UpdateBase(boost::shared_ptr<CharInfo> charInfo, fl
         TryTriggers(charInfo, -1, true, 0);
     }
     UpdateUtilityCamera();
-    UpdateUtilityTimer(charInfo, dt);
+    UpdateUtilityTimer(dt, charInfo);
 }
 
-void StageCameraManagerImpl::UpdateSetCamera(boost::shared_ptr<CharInfo> charInfo, float dt) {
+void StageCameraManagerImpl::UpdateSetCamera(float dt, boost::shared_ptr<CharInfo> charInfo) {
     bool inside;
     if (m_currentTrigger->m_data->m_range.m_type != SetCameraRange::TYPE_PLANE) {
         inside = m_currentTrigger->CheckHit(charInfo, m_target, false);
@@ -305,7 +305,7 @@ void StageCameraManagerImpl::UpdateSetCamera(boost::shared_ptr<CharInfo> charInf
         SetState(STATE_BASE, 0, 0);
     }
     UpdateUtilityCamera();
-    UpdateUtilityTimer(charInfo, dt);
+    UpdateUtilityTimer(dt, charInfo);
 }
 
 void StageCameraManagerImpl::SetExternalBaseCamera(boost::shared_ptr<CameraMode> mode, int adjustId,
@@ -402,7 +402,7 @@ void StageCameraManagerImpl::UpdateUtilityCamera() {
     }
 }
 
-void StageCameraManagerImpl::UpdateUtilityTimer(boost::shared_ptr<CharInfo> charInfo, float dt) {
+void StageCameraManagerImpl::UpdateUtilityTimer(float dt, boost::shared_ptr<CharInfo> charInfo) {
     if (m_utilityCamera.m_active && m_utilityTimer <= 2.0f) {
         m_utilityTimer += dt;
     }
@@ -767,16 +767,16 @@ void StageCameraManager::Update(float dt) {
     m_impl->UpdateFlags();
     switch (m_impl->m_state) {
     case StageCameraManagerImpl::STATE_NONE:
-        m_impl->UpdateNone(charInfo, dt);
+        m_impl->UpdateNone(dt, charInfo);
         break;
     case StageCameraManagerImpl::STATE_BASE:
-        m_impl->UpdateBase(charInfo, dt);
+        m_impl->UpdateBase(dt, charInfo);
         break;
     case StageCameraManagerImpl::STATE_SET_CAMERA:
-        m_impl->UpdateSetCamera(charInfo, dt);
+        m_impl->UpdateSetCamera(dt, charInfo);
         break;
     case StageCameraManagerImpl::STATE_EXTERNAL:
-        m_impl->UpdateExternal(charInfo, dt);
+        m_impl->UpdateExternal(dt, charInfo);
         break;
     }
     m_impl->ClearFrameFlags();

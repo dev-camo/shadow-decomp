@@ -58,7 +58,7 @@ void ChaosBlast::Initialize(Type::Id, const InitializeArgs &) {
     m_mode = MODE_START;
     m_flags.Clear();
     fn_801D3888(0);
-    fn_8034DE74(7, m_player->GetUserID(), 3.0f);
+    fn_8034DE74(7, 3.0f, m_player->GetUserID());
     m_player->SetIgnoreCameraTranparent(m_player->GetUserID(), true);
 }
 

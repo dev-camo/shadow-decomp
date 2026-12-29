@@ -221,7 +221,7 @@ void Meteor::ResetFromOwner(SetAdapter *owner) {
     m_model->DrawDebug();
 
     /* Draws the range around the meteor and a line along its path, at least 100 long. */
-    DrawDebugSphere(m_charInfo->m_position, g_defaultDebugColor, m_params.range);
+    DrawDebugSphere(m_charInfo->m_position, m_params.range, g_defaultDebugColor);
 
     float length = m_params.lifetime * m_params.moveSpeed;
     if (length < 100.0f) {
@@ -231,7 +231,7 @@ void Meteor::ResetFromOwner(SetAdapter *owner) {
     Vector3 path = m_direction * length;
     Line segment(m_charInfo->m_position, m_charInfo->m_position + path);
 
-    DrawDebugLine(segment, ColorARGB(0xFF, 0xFF, 0xFF, 0), 10.0f);
+    DrawDebugLine(segment, 10.0f, ColorARGB(0xFF, 0xFF, 0xFF, 0));
 }
 
 void Meteor::ReadOwner(SetAdapter *owner) {

@@ -36,7 +36,7 @@ CameraModeFree::~CameraModeFree() {}
  * to 0x801C1B4C); cosf and sinf expand to the same calls but colour the registers differently
  * (measured). cosine and sine are declared before the test: declared inside its block, cosine and
  * the angle get each other's registers (measured). */
-void CameraModeFree::OnUpdate(CameraRequest *, float) {
+void CameraModeFree::OnUpdate(float, CameraRequest *) {
     float moveX = GamePeripheralSingleton::Instance()->GetStickX(0);
     float moveZ = GamePeripheralSingleton::Instance()->GetStickY(0);
     float turnY = GamePeripheralSingleton::Instance()->GetSubstickX(0);

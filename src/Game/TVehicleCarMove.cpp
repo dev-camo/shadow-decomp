@@ -139,8 +139,8 @@ CHECK_SIZEOF(CarFilterParam, 0x18);
  * an obstacle, except the car's own two collision objects. */
 static bool IsVehicleObstacle(const CollisionFilterRecord *record);
 static bool fn_801B9CA8(TVehicleBase *vehicle, u32 mask, Vector3 *position, Vector3 *movement,
-                        bool slide, boost::weak_ptr<CharInfo> *hitOwner, int maxHits,
-                        BitSet32 *flags, float radius, Vector3 *ground, Vector3 *hitPoint);
+                        float radius, bool slide, boost::weak_ptr<CharInfo> *hitOwner, int maxHits,
+                        BitSet32 *flags, Vector3 *ground, Vector3 *hitPoint);
 
 /* Matching workaround: stands for a class that this file includes. Which one is unknown. The
  * file's .bss also holds the stage action manager's static object and the record of its destructor,
@@ -864,8 +864,8 @@ Vector3 TVehicleCarMove::fn_801BD2F4(UnkCarMoveWheel_801BF774 *wheel, const Matr
     return push;
 }
 
-void TVehicleCarMove::fn_801BD0C8(UnkCarMoveWheel_801BF774 *wheel, const Vector3 *acceleration,
-                                  const Vector3 *normal, float dt) {
+void TVehicleCarMove::fn_801BD0C8(float dt, UnkCarMoveWheel_801BF774 *wheel,
+                                  const Vector3 *acceleration, const Vector3 *normal) {
     const UnkCarMoveParam_8053BAF0 *param = &s_params[m_index];
     UnkCarMoveBody_801BF70C *body = &m_bodies[0];
     if (wheel->field_0x24.Test(0)) {
@@ -910,8 +910,8 @@ void TVehicleCarMove::fn_801BD0C8(UnkCarMoveWheel_801BF774 *wheel, const Vector3
     }
 }
 
-void TVehicleCarMove::fn_801BCEF4(UnkCarMoveWheel_801BF774 *wheel, const Vector3 *acceleration,
-                                  const Vector3 *normal, float dt) {
+void TVehicleCarMove::fn_801BCEF4(float dt, UnkCarMoveWheel_801BF774 *wheel,
+                                  const Vector3 *acceleration, const Vector3 *normal) {
     const UnkCarMoveParam_8053BAF0 *param = &s_params[m_index];
     UnkCarMoveBody_801BF70C *body = &m_bodies[0];
     if (wheel->field_0x24.Test(0)) {
@@ -1006,8 +1006,8 @@ void TVehicleCarMove::fn_801BC90C(float dt) {
             acceleration =
                 forward * param->field_0x5C * body->field_0x54.field_0xC + up * param->field_0x34;
         }
-        fn_801BCEF4(&body->m_wheels[0], &acceleration, &side, dt);
-        fn_801BCEF4(&body->m_wheels[1], &acceleration, &side, dt);
+        fn_801BCEF4(dt, &body->m_wheels[0], &acceleration, &side);
+        fn_801BCEF4(dt, &body->m_wheels[1], &acceleration, &side);
         body->field_0x34 = body->field_0x28.Length();
         if (Dot(body->field_0x28, forward) < 0.0f) {
             body->field_0x34 *= -1.0f;
@@ -1041,8 +1041,8 @@ void TVehicleCarMove::fn_801BC90C(float dt) {
                    fn_801B9B18(body, &body->m_wheels[1])) {
             pushes[0] += pushes[1];
         }
-        fn_801BD0C8(&body->m_wheels[0], &pushes[0], &side, dt);
-        fn_801BD0C8(&body->m_wheels[1], &pushes[1], &side, dt);
+        fn_801BD0C8(dt, &body->m_wheels[0], &pushes[0], &side);
+        fn_801BD0C8(dt, &body->m_wheels[1], &pushes[1], &side);
         body->field_0x34 = body->field_0x28.Length();
         if (Dot(body->field_0x28, forward) < 0.0f) {
             body->field_0x34 *= -1.0f;
@@ -1183,7 +1183,7 @@ void TVehicleCarMove::fn_801BC224(RpClump *clump) {
     }
 }
 
-void TVehicleCarMove::fn_801BC0E0(UnkCarMoveWheel_801BF774 *wheel, Vector3 *position, float dt) {
+void TVehicleCarMove::fn_801BC0E0(float dt, UnkCarMoveWheel_801BF774 *wheel, Vector3 *position) {
     const UnkCarMoveParam_8053BAF0 *param = &s_params[m_index];
     Vector3 movement = wheel->field_0x0 - *position;
     if (fn_801B9B18(&m_bodies[0], wheel)) {
@@ -1195,8 +1195,8 @@ void TVehicleCarMove::fn_801BC0E0(UnkCarMoveWheel_801BF774 *wheel, Vector3 *posi
     }
 
     Vector3 hitPoint;
-    fn_801B9BAC(&hitPoint, &wheel->field_0x18, m_car, position, &movement, &wheel->field_0x24, 0,
-                param->field_0x90);
+    fn_801B9BAC(&hitPoint, &wheel->field_0x18, m_car, position, &movement, &wheel->field_0x24,
+                param->field_0x90, 0);
     if (movement.Length() != 0.0f) {
         SplitVector(&wheel->field_0xC, 0, wheel->field_0xC, movement.Normalized());
     }
@@ -1247,24 +1247,24 @@ void TVehicleCarMove::fn_801BB834(float dt) {
     Vector3 wheelPositions[2];
     if (body->field_0x34 > 0.0f) {
         wheelPositions[0] = previous->m_wheels[0].field_0x0;
-        fn_801BC0E0(&body->m_wheels[0], &wheelPositions[0], dt);
+        fn_801BC0E0(dt, &body->m_wheels[0], &wheelPositions[0]);
         Sphere frontSphere(&wheelPositions[0], radius);
         Sphere rearSphere(&previous->m_wheels[1].field_0x0, radius);
         Vector3 motion = body->m_wheels[1].field_0x0 - previous->m_wheels[1].field_0x0;
         fn_801BBFB0(&rearSphere, &motion, &frontSphere);
         body->m_wheels[1].field_0x0 = rearSphere.center;
         wheelPositions[1] = previous->m_wheels[1].field_0x0;
-        fn_801BC0E0(&body->m_wheels[1], &wheelPositions[1], dt);
+        fn_801BC0E0(dt, &body->m_wheels[1], &wheelPositions[1]);
     } else {
         wheelPositions[1] = previous->m_wheels[1].field_0x0;
-        fn_801BC0E0(&body->m_wheels[1], &wheelPositions[1], dt);
+        fn_801BC0E0(dt, &body->m_wheels[1], &wheelPositions[1]);
         Sphere rearSphere(&wheelPositions[1], radius);
         Sphere frontSphere(&previous->m_wheels[0].field_0x0, radius);
         Vector3 motion = body->m_wheels[0].field_0x0 - previous->m_wheels[0].field_0x0;
         fn_801BBFB0(&frontSphere, &motion, &rearSphere);
         body->m_wheels[0].field_0x0 = frontSphere.center;
         wheelPositions[0] = previous->m_wheels[0].field_0x0;
-        fn_801BC0E0(&body->m_wheels[0], &wheelPositions[0], dt);
+        fn_801BC0E0(dt, &body->m_wheels[0], &wheelPositions[0]);
     }
 
     Angle3 angles;
@@ -1749,8 +1749,8 @@ static const float s_hitSeparation = MetersToUnits(0.002f);
  * caller, fn_801B9BAC, passes the car's vehicle. As in fn_801BFFD8, the cast of a live hit object
  * to CharaColliBaseCharInfo in the owner lookup is not tested. */
 static bool fn_801B9CA8(TVehicleBase *vehicle, u32 mask, Vector3 *position, Vector3 *movement,
-                        bool slide, boost::weak_ptr<CharInfo> *hitOwner, int maxHits,
-                        BitSet32 *flags, float radius, Vector3 *ground, Vector3 *hitPoint) {
+                        float radius, bool slide, boost::weak_ptr<CharInfo> *hitOwner, int maxHits,
+                        BitSet32 *flags, Vector3 *ground, Vector3 *hitPoint) {
     CollisionManager *collisionManager = CollisionManagerSingleton::Instance();
     CollisionResultList *hits;
     CollisionResultList *previousHits = 0;
@@ -1928,7 +1928,7 @@ static bool fn_801B9CA8(TVehicleBase *vehicle, u32 mask, Vector3 *position, Vect
 
 bool TVehicleCarMove::fn_801B9BAC(Vector3 *hitPoint, Vector3 *ground, TVehicleBase *vehicle,
                                   Vector3 *position, Vector3 *movement, BitSet32 *flags,
-                                  const Vector3 *defaultGround, float radius) {
+                                  float radius, const Vector3 *defaultGround) {
     boost::weak_ptr<CharInfo> hitOwner;
     flags->Reset(0);
     flags->Reset(2);
@@ -1937,8 +1937,8 @@ bool TVehicleCarMove::fn_801B9BAC(Vector3 *hitPoint, Vector3 *ground, TVehicleBa
     } else {
         *ground = Vector3(0.0f, 1.0f, 0.0f);
     }
-    return fn_801B9CA8(vehicle, 0x1A93, position, movement, flags->Test(1), &hitOwner, 5, flags,
-                       radius, ground, hitPoint);
+    return fn_801B9CA8(vehicle, 0x1A93, position, movement, radius, flags->Test(1), &hitOwner, 5,
+                       flags, ground, hitPoint);
 }
 
 bool TVehicleCarMove::fn_801B9B18(const UnkCarMoveBody_801BF70C *body,

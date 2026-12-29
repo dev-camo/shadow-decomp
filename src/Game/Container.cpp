@@ -53,7 +53,7 @@ void ContainerNormal::Initialize(SetAdapter *owner) {
     m_charInfo = boost::shared_ptr<PickupCharInfo>(new PickupCharInfo(ID_CONTAINER));
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&ContainerNormal::OnCommand, this, _1));
-    m_charInfo->CreateTarget(boost::weak_ptr<CharInfo>(m_charInfo), 0x80, 30.0f);
+    m_charInfo->CreateTarget(boost::weak_ptr<CharInfo>(m_charInfo), 30.0f, 0x80);
     m_charInfo->SetName("ContainerNormal");
     m_charInfo->SetCategory(CharInfo::CATEGORY_GADGET);
     m_charInfo->m_grabHandler = PickupCharInfo::SetGrabPositionHandler(
@@ -224,9 +224,9 @@ void ContainerNormal::OnCommand(CharCommand &command) {
 
             Vector3 acceleration = field_0xAC * field_0xA8;
             CreateThrowContainer(thrown.m_thrower, m_model, m_params.model,
-                                 static_cast<Select>(m_params.select), m_params.value,
+                                 static_cast<Select>(m_params.select), m_params.value, 0.0f, 1.0f,
                                  &m_charInfo->m_position, &angles, &m_charInfo->m_velocity,
-                                 acceleration, GetScoreId(), 0.0f, 1.0f, MetersToUnits(60.0f));
+                                 acceleration, MetersToUnits(60.0f), GetScoreId());
             m_model.reset();
             m_state = STATE_THROWN;
         }
@@ -334,7 +334,7 @@ void ContainerNormal::UpdateMotion(float dt) {
 
         /* The original fetches the manager here and does not use it (see fn_801BFC28.h). */
         CharaColliManagerSingleton::Instance();
-        if (fn_801BFC28(0, &position, &movement, &m_sweepFlags, 0, 10.0f)) {
+        if (fn_801BFC28(0, &position, &movement, &m_sweepFlags, 10.0f, 0)) {
             m_charInfo->m_position = position;
             m_charInfo->m_velocity = movement * (1.0f / dt);
             m_state = STATE_BROKEN;

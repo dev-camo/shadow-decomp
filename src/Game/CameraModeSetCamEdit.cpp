@@ -22,7 +22,7 @@ CameraModeSetCamEdit::CameraModeSetCamEdit(const CameraModeParam *params, int un
 
 CameraModeSetCamEdit::~CameraModeSetCamEdit() {}
 
-void CameraModeSetCamEdit::OnUpdate(CameraRequest *, float) {
+void CameraModeSetCamEdit::OnUpdate(float, CameraRequest *) {
     if (m_moveTogether != 0) {
         MoveCamera();
     } else {

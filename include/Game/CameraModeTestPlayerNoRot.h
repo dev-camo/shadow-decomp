@@ -23,7 +23,7 @@ class CameraModeTestPlayerNoRot : public PJSCameraMode {
     /* Returns Mode::TestPlayerNoRot (0x801C64AC). */
     virtual int GetId();
     /* 0x801C65C0. */
-    virtual void OnUpdate(SonicteamUSA::System::Camera::CameraRequest *request, float dt);
+    virtual void OnUpdate(float dt, SonicteamUSA::System::Camera::CameraRequest *request);
     /* 0x801C6508. */
     virtual void OnSwitchOn(SonicteamUSA::System::Camera::CameraRequest *request);
     /* Does nothing (0x801C6504). */

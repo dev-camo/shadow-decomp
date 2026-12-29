@@ -211,9 +211,9 @@ class TVehicleCarMove {
     bool fn_801B995C(Sonicteam::System::Geometry::Line segment, Vector3 *point, u32 *kind);
     bool fn_801B9B18(const UnkCarMoveBody_801BF70C *body, const UnkCarMoveWheel_801BF774 *wheel);
     bool fn_801B9BAC(Vector3 *hitPoint, Vector3 *ground, TVehicleBase *vehicle, Vector3 *position,
-                     Vector3 *movement, BitSet32 *flags, const Vector3 *defaultGround,
-                     float radius);
-    void fn_801BC0E0(UnkCarMoveWheel_801BF774 *wheel, Vector3 *position, float dt);
+                     Vector3 *movement, BitSet32 *flags, float radius,
+                     const Vector3 *defaultGround);
+    void fn_801BC0E0(float dt, UnkCarMoveWheel_801BF774 *wheel, Vector3 *position);
     void fn_801BA5A8();
     void fn_801BA854(int flags, int group, float scaleX, float scaleY, float scaleZ);
     void fn_801BA770();
@@ -256,10 +256,10 @@ class TVehicleCarMove {
     float fn_801BCE58();
     Vector3 fn_801BD2F4(UnkCarMoveWheel_801BF774 *wheel, const Matrix34 *matrix);
     void fn_801BD55C(float dt);
-    void fn_801BCEF4(UnkCarMoveWheel_801BF774 *wheel, const Vector3 *acceleration,
-                     const Vector3 *normal, float dt);
-    void fn_801BD0C8(UnkCarMoveWheel_801BF774 *wheel, const Vector3 *acceleration,
-                     const Vector3 *normal, float dt);
+    void fn_801BCEF4(float dt, UnkCarMoveWheel_801BF774 *wheel, const Vector3 *acceleration,
+                     const Vector3 *normal);
+    void fn_801BD0C8(float dt, UnkCarMoveWheel_801BF774 *wheel, const Vector3 *acceleration,
+                     const Vector3 *normal);
     int fn_801BB698() const;
     void fn_801BB750();
     void fn_801BBFB0(Sonicteam::System::Geometry::Sphere *sphere, Vector3 *motion,

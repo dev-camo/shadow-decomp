@@ -195,7 +195,7 @@ void ElecCube::PickNextRotation() {
  * literals, in front of those of the functions above it. Revisit if a build with a copy turns
  * up. */
 void ElecCube::ApplyScale() {
-    m_model->SetCollisionSize(0, -2, 70.0f * m_scale, 1.0f, 1.0f);
+    m_model->SetCollisionSize(0, 70.0f * m_scale, 1.0f, 1.0f, -2);
 }
 
 static GadgetParamInfo lbl_805458F0[] = {

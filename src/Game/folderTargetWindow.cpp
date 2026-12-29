@@ -140,8 +140,8 @@ void folderTargetWindow::DrawCount(int index) {
             SetHorizontalScale(1.0f);
         }
 
-        m_font.Draw(text, TGiNumberDisplay::ALIGN_LEFT, s_windowData[index].layout.x,
-                    s_windowData[index].layout.y);
+        m_font.Draw(s_windowData[index].layout.x, s_windowData[index].layout.y, text,
+                    TGiNumberDisplay::ALIGN_LEFT);
     }
 }
 

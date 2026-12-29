@@ -59,7 +59,7 @@ class Bomb : public Task {
     /* Builds the task under parent with the name "CommonBomb", copies *position into m_position,
      * stores type and mask, clears m_time, starts the type's effect at m_position with the zero
      * vector as its direction (LaunchEffectAtDirection; the effect is not kept), then calls
-     * CreateProbe with m_position, a copy of owner and damage. */
+     * CreateProbe with m_position, damage and a copy of owner. */
     Bomb(Task *parent, const boost::weak_ptr<CharInfo> &owner, const Vector3 *position, int type,
          int mask, float damage);
     /* Calls ReleaseProbe before the members are destroyed. */
@@ -76,7 +76,7 @@ class Bomb : public Task {
      * (SetAttack). Then, in either case, moves the probe to *position and calls UpdateProbeSize.
      * The probe pointer is not tested for null before that move (USA (GUPE8P) 0x801DD93C): this
      * relies on CreateSphere returning a probe. */
-    void CreateProbe(const Vector3 *position, boost::weak_ptr<CharInfo> owner, float damage);
+    void CreateProbe(const Vector3 *position, float damage, boost::weak_ptr<CharInfo> owner);
     /* Resets m_probe when it is not null. */
     void ReleaseProbe();
     /* When m_probe is not null, passes m_time * radius / duration of the type to the probe's
@@ -120,7 +120,7 @@ Bomb::Bomb(Task *parent, const boost::weak_ptr<CharInfo> &owner, const Vector3 *
     Vector3 vector(0.0f, 0.0f, 0.0f);
 
     LaunchEffectAtDirection(EFFECT_LAUNCHER_COMMON, m_position, &vector, s_types[m_type].effect, 0);
-    CreateProbe(&m_position, owner, damage);
+    CreateProbe(&m_position, damage, owner);
 }
 
 Bomb::~Bomb() {
@@ -135,7 +135,7 @@ void Bomb::Update(float dt) {
     UpdateProbeSize();
 }
 
-void Bomb::CreateProbe(const Vector3 *position, boost::weak_ptr<CharInfo> owner, float damage) {
+void Bomb::CreateProbe(const Vector3 *position, float damage, boost::weak_ptr<CharInfo> owner) {
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
 
     if (m_probe.get() != 0) {

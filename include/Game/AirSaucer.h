@@ -93,7 +93,7 @@ class AirSaucer : public TVehicleBase {
     void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Ignore surfaces tilted more than about five degrees from vertical and nearly
      * vertical flight. Scale damage by speed and the approach to the surface. */
-    void ApplyCrashDamage(float damage, const Vector3 *position, const Vector3 *normal);
+    void ApplyCrashDamage(const Vector3 *position, const Vector3 *normal, float damage);
     /* When the result is ATTACK_RESULT_DAMAGED, double the base crash damage. No hit normal means
      * no crash. */
     void OnHitAfter(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);

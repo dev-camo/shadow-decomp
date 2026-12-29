@@ -58,7 +58,7 @@ void ContainerSecret::Initialize(SetAdapter *owner) {
     m_charInfo = boost::shared_ptr<PickupCharInfo>(new PickupCharInfo(ID_CONTAINER));
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&ContainerSecret::OnCommand, this, _1));
-    m_charInfo->CreateTarget(boost::weak_ptr<CharInfo>(m_charInfo), 0x80, 30.0f);
+    m_charInfo->CreateTarget(boost::weak_ptr<CharInfo>(m_charInfo), 30.0f, 0x80);
     m_charInfo->SetName("ContainerSecret");
     m_charInfo->SetCategory(CharInfo::CATEGORY_GADGET);
     m_charInfo->m_grabHandler = PickupCharInfo::SetGrabPositionHandler(
@@ -226,9 +226,9 @@ void ContainerSecret::OnCommand(CharCommand &command) {
 
             Vector3 acceleration = field_0xAC * field_0xA8;
             CreateThrowContainer(thrown.m_thrower, m_model, MODEL_INDEX, SELECT_SECRET, m_weapon,
-                                 &m_charInfo->m_position, &angles, &m_charInfo->m_velocity,
-                                 acceleration, SCORE_CONTAINER_WEAPON_SPECIAL, 0.0f, 1.0f,
-                                 MetersToUnits(60.0f));
+                                 0.0f, 1.0f, &m_charInfo->m_position, &angles,
+                                 &m_charInfo->m_velocity, acceleration, MetersToUnits(60.0f),
+                                 SCORE_CONTAINER_WEAPON_SPECIAL);
             m_model.reset();
             m_state = STATE_THROWN;
         }
@@ -334,7 +334,7 @@ void ContainerSecret::UpdateMotion(float dt) {
 
         /* The original fetches the manager here and does not use it (see fn_801BFC28.h). */
         CharaColliManagerSingleton::Instance();
-        if (fn_801BFC28(0, &position, &movement, &m_sweepFlags, 0, 10.0f)) {
+        if (fn_801BFC28(0, &position, &movement, &m_sweepFlags, 10.0f, 0)) {
             m_charInfo->m_position = position;
             m_charInfo->m_velocity = movement * (1.0f / dt);
             m_state = STATE_BROKEN;

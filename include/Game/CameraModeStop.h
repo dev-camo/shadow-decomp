@@ -14,7 +14,7 @@ class CameraModeStop : public CameraMode {
     CameraModeStop(const CameraModeParam *params, int unitIndex) : CameraMode(params, unitIndex) {}
 
     virtual int GetId();
-    virtual void OnUpdate(CameraRequest *request, float dt);
+    virtual void OnUpdate(float dt, CameraRequest *request);
     virtual void OnSwitchOn(CameraRequest *request);
     virtual void OnSwitchOff(CameraRequest *request);
     virtual ~CameraModeStop();

@@ -71,7 +71,7 @@ void Manager::StopAll() {
 
 void Manager::Update(float dt) {
     for (UnitList::iterator it = m_units.begin(); it != m_units.end(); ++it) {
-        (*it)->Update(m_state, dt);
+        (*it)->Update(dt, m_state);
     }
 }
 
@@ -100,16 +100,17 @@ bool Manager::IsValidPad(int pad) {
 }
 
 boost::weak_ptr<RequestHandle> Manager::StartRequest(int presetType, const Params &params, int mode,
-                                                     int arg3, int pad, float totalDuration) {
+                                                     float totalDuration, int unknown, int pad) {
     boost::shared_ptr<RequestHandle> handle;
     if (IsValidPad(pad)) {
         handle = boost::shared_ptr<RequestHandle>(new RequestHandle);
         if (pad == PAD_ALL) {
             for (int i = 0; i < m_activeCount; i++) {
-                AddRequest(handle, GetUnitIndex(i), presetType, params, mode, arg3, totalDuration);
+                AddRequest(handle, GetUnitIndex(i), presetType, params, mode, totalDuration,
+                           unknown);
             }
         } else {
-            AddRequest(handle, GetUnitIndex(pad), presetType, params, mode, arg3, totalDuration);
+            AddRequest(handle, GetUnitIndex(pad), presetType, params, mode, totalDuration, unknown);
         }
     }
     return handle;
@@ -117,19 +118,19 @@ boost::weak_ptr<RequestHandle> Manager::StartRequest(int presetType, const Param
 
 boost::weak_ptr<RequestHandle> Manager::StartRequestWithPos(int presetType, const Params &params,
                                                             const Vector3 &position, int mode,
-                                                            int arg4, int pad,
-                                                            float totalDuration) {
+                                                            float totalDuration, int unknown,
+                                                            int pad) {
     boost::shared_ptr<RequestHandle> handle;
     if (IsValidPad(pad) && m_state == STATE_RUNNING) {
         handle = boost::shared_ptr<RequestHandle>(new RequestHandle);
         if (pad == PAD_ALL) {
             for (int i = 0; i < m_activeCount; i++) {
-                AddRequestWithPos(handle, GetUnitIndex(i), presetType, params, position, mode, arg4,
-                                  totalDuration);
+                AddRequestWithPos(handle, GetUnitIndex(i), presetType, params, position, mode,
+                                  totalDuration, unknown);
             }
         } else {
-            AddRequestWithPos(handle, GetUnitIndex(pad), presetType, params, position, mode, arg4,
-                              totalDuration);
+            AddRequestWithPos(handle, GetUnitIndex(pad), presetType, params, position, mode,
+                              totalDuration, unknown);
         }
     }
     return handle;
@@ -150,18 +151,18 @@ boost::weak_ptr<RequestHandle> UnkDeadStripped_8034AD40() {
 }
 
 void Manager::AddRequest(boost::shared_ptr<RequestHandle> handle, int unit, int presetType,
-                         const Params &params, int mode, int arg5, float totalDuration) {
+                         const Params &params, int mode, float totalDuration, int unknown) {
     boost::shared_ptr<Request> request = boost::shared_ptr<Request>(new Request(
-        handle, unit, Request::TYPE_NORMAL, presetType, params, mode, arg5, totalDuration));
+        handle, unit, Request::TYPE_NORMAL, presetType, params, mode, totalDuration, unknown));
     GetUnit(unit)->Add(request);
     handle->Add(request);
 }
 
 void Manager::AddRequestWithPos(boost::shared_ptr<RequestHandle> handle, int unit, int presetType,
-                                const Params &params, const Vector3 &position, int mode, int arg6,
-                                float totalDuration) {
-    boost::shared_ptr<Request> request = boost::shared_ptr<Request>(
-        new RequestWithPos(handle, unit, presetType, params, position, mode, arg6, totalDuration));
+                                const Params &params, const Vector3 &position, int mode,
+                                float totalDuration, int unknown) {
+    boost::shared_ptr<Request> request = boost::shared_ptr<Request>(new RequestWithPos(
+        handle, unit, presetType, params, position, mode, totalDuration, unknown));
     GetUnit(unit)->Add(request);
     handle->Add(request);
 }

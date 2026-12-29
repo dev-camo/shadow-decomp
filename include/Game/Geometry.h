@@ -289,7 +289,7 @@ bool IntersectSegmentPlane(const Sonicteam::System::Geometry::Line *segment, con
 /* a * t * t + b * t + c = 0, with its two roots in no particular order. A double root goes in both,
  * and when c is zero the roots are -b / a and 0. When a is zero it solves b * t + c = 0 instead,
  * storing the root in both, and returns false when |b| is at most 0.0001. */
-bool SolveQuadratic(float *root0, float *root1, float a, float b, float c);
+bool SolveQuadratic(float a, float b, float c, float *root0, float *root1);
 /* t * t * t * t + b * t * t * t + c * t * t + d * t + e = 0, through a cubic equation and two
  * quadratic ones. When only one of the two quadratic equations has roots, its pair is stored in
  * both pairs. The result can be true with values that are no roots, because rounding can make the

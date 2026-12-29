@@ -207,14 +207,14 @@ using SonicteamUSA::System::DebugDispLine;
 using SonicteamUSA::System::DebugDispSphere;
 
 void DrawDebugSphere(const Sphere &sphere, const ColorARGB &color) {
-    DrawDebugSphere(sphere.center, color, sphere.radius);
+    DrawDebugSphere(sphere.center, sphere.radius, color);
 }
 
-void DrawDebugSphere(const Vector3 &center, const ColorARGB &color, float radius) {
+void DrawDebugSphere(const Vector3 &center, float radius, const ColorARGB &color) {
     if (color.alpha == 0xFF) {
-        s_opaqueQueue.push_front(new DebugDispSphere(center, color, radius));
+        s_opaqueQueue.push_front(new DebugDispSphere(center, radius, color));
     } else {
-        s_translucentQueue.push_front(new DebugDispSphere(center, color, radius));
+        s_translucentQueue.push_front(new DebugDispSphere(center, radius, color));
     }
 }
 
@@ -232,47 +232,47 @@ void DrawDebugBox(const Vector3 &center, const Vector3 &halfSize, const Angle3 &
     }
 }
 
-void DrawDebugCapsule(const Vector3 &center, const Angle3 &rotation, RotateOrder order,
-                      float halfLength, float radius) {
-    DrawDebugCapsule(center, rotation, g_defaultDebugColor, order, halfLength, radius);
+void DrawDebugCapsule(const Vector3 &center, float halfLength, float radius, const Angle3 &rotation,
+                      RotateOrder order) {
+    DrawDebugCapsule(center, halfLength, radius, rotation, g_defaultDebugColor, order);
 }
 
-void DrawDebugCapsule(const Vector3 &center, const Angle3 &rotation, const ColorARGB &color,
-                      RotateOrder order, float halfLength, float radius) {
+void DrawDebugCapsule(const Vector3 &center, float halfLength, float radius, const Angle3 &rotation,
+                      const ColorARGB &color, RotateOrder order) {
     if (color.alpha == 0xFF) {
         s_opaqueQueue.push_front(
-            new DebugDispCapsule(center, rotation, color, order, halfLength, radius));
+            new DebugDispCapsule(center, halfLength, radius, rotation, color, order));
     } else {
         s_translucentQueue.push_front(
-            new DebugDispCapsule(center, rotation, color, order, halfLength, radius));
+            new DebugDispCapsule(center, halfLength, radius, rotation, color, order));
     }
 }
 
-void DrawDebugCylinder(const Vector3 &center, const Angle3 &rotation, RotateOrder order,
-                       float halfLength, float radius) {
-    DrawDebugCylinder(center, rotation, g_defaultDebugColor, order, halfLength, radius);
+void DrawDebugCylinder(const Vector3 &center, float halfLength, float radius,
+                       const Angle3 &rotation, RotateOrder order) {
+    DrawDebugCylinder(center, halfLength, radius, rotation, g_defaultDebugColor, order);
 }
 
-void DrawDebugCylinder(const Vector3 &center, const Angle3 &rotation, const ColorARGB &color,
-                       RotateOrder order, float halfLength, float radius) {
+void DrawDebugCylinder(const Vector3 &center, float halfLength, float radius,
+                       const Angle3 &rotation, const ColorARGB &color, RotateOrder order) {
     if (color.alpha == 0xFF) {
         s_opaqueQueue.push_front(
-            new DebugDispCylinder(center, rotation, color, order, halfLength, radius));
+            new DebugDispCylinder(center, halfLength, radius, rotation, color, order));
     } else {
         s_translucentQueue.push_front(
-            new DebugDispCylinder(center, rotation, color, order, halfLength, radius));
+            new DebugDispCylinder(center, halfLength, radius, rotation, color, order));
     }
 }
 
 void DrawDebugLine(const Line &segment, const ColorARGB &color) {
-    DrawDebugLine(segment, color, 0.0f);
+    DrawDebugLine(segment, 0.0f, color);
 }
 
-void DrawDebugLine(const Line &segment, const ColorARGB &color, float width) {
+void DrawDebugLine(const Line &segment, float width, const ColorARGB &color) {
     if (color.alpha == 0xFF) {
-        s_opaqueQueue.push_front(new DebugDispLine(segment, color, width));
+        s_opaqueQueue.push_front(new DebugDispLine(segment, width, color));
     } else {
-        s_translucentQueue.push_front(new DebugDispLine(segment, color, width));
+        s_translucentQueue.push_front(new DebugDispLine(segment, width, color));
     }
 }
 
@@ -282,10 +282,10 @@ void DrawDebugLine(const Line &segment, const ColorARGB &color, float width) {
  * writes its copy of an inline function behind the first function that uses it. The copies of
  * push_front (USA (GUPE8P) 0x802E0A34 and 0x802E0A54) stand in front of DrawDebugLine, so the
  * function was probably still in the file. Revisit if its name is found. */
-void UnkDeadStripped_802E0A34(const Line &segment, const ColorARGB &color, float width) {
+void UnkDeadStripped_802E0A34(const Line &segment, float width, const ColorARGB &color) {
     if (color.alpha == 0xFF) {
-        s_opaqueOnce.push_front(new DebugDispLine(segment, color, width));
+        s_opaqueOnce.push_front(new DebugDispLine(segment, width, color));
     } else {
-        s_translucentOnce.push_front(new DebugDispLine(segment, color, width));
+        s_translucentOnce.push_front(new DebugDispLine(segment, width, color));
     }
 }

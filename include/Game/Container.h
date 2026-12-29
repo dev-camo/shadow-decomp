@@ -104,7 +104,7 @@ class ContainerNormal : public GadgetPickup::PickupBase {
     /* Clears m_flags, sets bit 1 of m_sweepFlags and copies the owner's parameters into m_params
      * (SetAdapter::GetParams: only when the owner's parameter block is 0xC bytes); builds
      * m_charInfo (a PickupCharInfo with ID_CONTAINER), installs OnCommand as its command unit's
-     * handler, creates its target (CreateTarget with 0x80 and 30), calls its SetName with
+     * handler, creates its target (CreateTarget with 30 and 0x80), calls its SetName with
      * "ContainerNormal", sets its category to CATEGORY_GADGET and installs OnSetGrabPosition as its
      * grab position handler; then loads the model of m_params.model (LoadModel), enters STATE_START
      * and calls SetTransform with m_charInfo's position and rotation. None of the pointers is

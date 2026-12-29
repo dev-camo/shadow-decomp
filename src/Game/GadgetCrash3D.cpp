@@ -219,8 +219,8 @@ TObjEffCrash3D::TObjEffCrash3D(EffectCrash3DParams *params) : Task(params->paren
     for (int i = 0; i < params->objCount; i++) {
         if (params->clumps[i] != 0) {
             for (int j = 0; j < params->objs[i].count; j++) {
-                new TObjEffCrash3DChildObj(this, &m_position, &m_rotation, params->clumps[i],
-                                           params->speed, params->type, params->radius,
+                new TObjEffCrash3DChildObj(this, &m_position, &m_rotation, params->speed,
+                                           params->clumps[i], params->type, params->radius,
                                            params->groundY, params->lightNum, params->rotateOrder);
             }
         }
@@ -244,7 +244,7 @@ void TObjEffCrash3D::Update(float) {
  * lightNum to objRpClumpForAllAtomicsToSetRenderCallbackToUseLight for it; without a clone the task
  * finishes at once. */
 TObjEffCrash3DChildObj::TObjEffCrash3DChildObj(Task *parent, const Vector3 *origin,
-                                               const Vector3 *rotation, RpClump *clump, float speed,
+                                               const Vector3 *rotation, float speed, RpClump *clump,
                                                int type, float radius, float groundY, s16 lightNum,
                                                RotateOrder rotateOrder)
     : Task(parent) {
@@ -491,7 +491,7 @@ TObjEffCrash3DR::TObjEffCrash3DR(EffectCrash3DRParams *params) : Task(params->pa
             RpAtomic *atomic = SearchAtomicFromFrame(frame);
             if (atomic != 0) {
                 new TObjEffCrash3DRChildObj(this, &m_position, &m_rotation, &params->velocity,
-                                            &params->scale, frame, atomic, params->speed,
+                                            &params->scale, params->speed, frame, atomic,
                                             params->groundY, params->bounce, params->time,
                                             params->rotateOrder);
             }
@@ -541,9 +541,9 @@ static RpAtomic *SearchAtomicFromFrameCallBack(RpAtomic *atomic, void *frame) {
  * a random one when that is 0. */
 TObjEffCrash3DRChildObj::TObjEffCrash3DRChildObj(Task *parent, const Vector3 *origin,
                                                  const Vector3 *rotation, Vector3 *velocityOffset,
-                                                 const Vector3 *scale, RwFrame *frame,
-                                                 RpAtomic *atomic, float speed, float groundY,
-                                                 u8 bounce, s16 time, RotateOrder rotateOrder)
+                                                 const Vector3 *scale, float speed, RwFrame *frame,
+                                                 RpAtomic *atomic, float groundY, u8 bounce,
+                                                 s16 time, RotateOrder rotateOrder)
     : Task(parent) {
     m_name = s_name;
     m_scale = *scale;

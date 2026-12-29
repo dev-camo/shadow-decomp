@@ -322,7 +322,7 @@ class BlackBull0412ModeCtrlUnit_START : public BlackBull0412CtrlUnit {
         m_blackBull0412Param->m_moveStopped = 1;
         m_blackBull0412Param->m_turnStopped = 1;
         m_blackBull0412Param->AddCtrlUnit(new BossCtrlUnit_PlayCameraMotion(
-            m_blackBull0412Param, 8, &g_zeroVector, &g_zeroRotation, 0.0f, 0.0f));
+            m_blackBull0412Param, 8, 0.0f, 0.0f, &g_zeroVector, &g_zeroRotation));
         m_blackBull0412Param->m_battleActive = 0;
         MessageManager::Instance()->EntryMessage(176, 0, 0, 0);
         CreateCsdOneShot("CsdFiles/BChara_BBull", "bchara", "open");

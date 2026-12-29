@@ -213,7 +213,7 @@ void AirSaucer::fn_801B6348(UnkHitArgs_801B6348 &args) {
         /* OnHitBefore and OnHitAfter borrow the normal through param.m_payload. */
         manager->RunAttackCallbacks(m_attack, args.m_result, &normal);
     } else {
-        ApplyCrashDamage(2.0f, &point, &normal);
+        ApplyCrashDamage(&point, &normal, 2.0f);
     }
 }
 
@@ -801,11 +801,11 @@ void AirSaucer::OnHitAfter(AttackCallbackParam &param) {
     /* The payload is the hit normal that fn_801B6348 passes. */
     const Vector3 *normal = static_cast<const Vector3 *>(param.m_payload);
     if (normal != 0) {
-        ApplyCrashDamage(damage, &param.m_point, normal);
+        ApplyCrashDamage(&param.m_point, normal, damage);
     }
 }
 
-void AirSaucer::ApplyCrashDamage(float damage, const Vector3 *position, const Vector3 *normal) {
+void AirSaucer::ApplyCrashDamage(const Vector3 *position, const Vector3 *normal, float damage) {
     if (std::fabs(Dot(*normal, Vector3(0.0f, 1.0f, 0.0f))) > 0.087f) {
         return;
     }

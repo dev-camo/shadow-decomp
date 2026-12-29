@@ -824,7 +824,7 @@ void Phase::phaseImpl::DrawLines() {
     for (Node *node = m_head; node != NULL; node = node->next) {
         if (node->alpha > 0.0f) {
             Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()->SetColor(
-                node->alpha, AdvMessageManager::COLOR_WHITE);
+                AdvMessageManager::COLOR_WHITE, node->alpha);
             Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()->Draw(
                 node->line, 1, node->x, node->y, false);
         }

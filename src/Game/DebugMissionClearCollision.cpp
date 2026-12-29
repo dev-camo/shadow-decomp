@@ -140,7 +140,7 @@ void DebugMissionClearCollision::CopyFromOwner(SetAdapter *owner) {
 }
 
 void DebugMissionClearCollision::DrawDebugMarker() {
-    DrawDebugSphere(m_charInfo->m_position, *s_sphereColors[m_params.type], s_radius);
+    DrawDebugSphere(m_charInfo->m_position, s_radius, *s_sphereColors[m_params.type]);
 
     Matrix34 matrix;
 
@@ -153,6 +153,6 @@ void DebugMissionClearCollision::DrawDebugMarker() {
 
         line.start = matrix * line.start;
         line.end = matrix * line.end;
-        DrawDebugLine(line, *s_lineColors[m_params.type], s_lineWidth);
+        DrawDebugLine(line, s_lineWidth, *s_lineColors[m_params.type]);
     }
 }

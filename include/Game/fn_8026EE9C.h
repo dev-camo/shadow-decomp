@@ -8,13 +8,14 @@
 extern "C" {
 /* Moves a sphere of the given radius from start towards position, sliding along the land and the
  * collision objects that it meets, and stores where it ends up in position (behaviour and names
- * inferred; the original names are unknown). It passes velocity, a copy of start, position - start,
- * filter, context and radius to SlideSphereThroughCollision and returns that function's byte
- * result. filter decides what the sphere can meet and receives context in its records;
- * ElecSecurityCode passes its character info's velocity. */
-bool MoveSphereThroughCollision(Vector3 *position, const Vector3 *start, Vector3 *velocity,
+ * inferred; the original names are unknown). It passes velocity, radius, a copy of start, the way
+ * from start to position, filter and context to SlideSphereThroughCollision and returns that
+ * function's byte result. filter decides what the sphere can meet and receives context in its
+ * records; ElecSecurityCode passes its character info's velocity. */
+bool MoveSphereThroughCollision(Vector3 *position, const Vector3 *start, float radius,
+                                Vector3 *velocity,
                                 SonicteamUSA::System::Collision::CollisionFilter filter,
-                                std::intptr_t context, float radius);
+                                std::intptr_t context);
 /* The correction for a list of hits, or the zero vector for a null or empty list (behaviour
  * inferred): the sum, over the hits that the sphere overlaps (GetContact) and whose separation is
  * negative, of the normal times minus the separation, plus the mean over all hits of the normal
@@ -34,9 +35,10 @@ Vector3 ClipSphereSlideMotion(Vector3 *velocity, const Vector3 *motion,
  * nothing was met or when the squared length of that rest is below 0.0001. position receives where
  * the sphere ends up and motion how far it came; the result is the flag that ClipSphereSlideMotion
  * sets. */
-bool SlideSphereThroughCollision(Vector3 *velocity, Vector3 *position, Vector3 *motion,
+bool SlideSphereThroughCollision(Vector3 *velocity, float radius, Vector3 *position,
+                                 Vector3 *motion,
                                  SonicteamUSA::System::Collision::CollisionFilter filter,
-                                 std::intptr_t context, float radius);
+                                 std::intptr_t context);
 }
 
 #endif

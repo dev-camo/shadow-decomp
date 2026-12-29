@@ -23,10 +23,8 @@ boost::weak_ptr<Vibration::RequestHandle> fn_80169BB0(const boost::weak_ptr<Char
 /* Requests a timed-loop vibration (MODE_LOOP_TIMED) of the given kind for totalDuration seconds on
  * pad (PAD_ALL for every active pad) at position and returns a weak pointer to its handle
  * (behaviour inferred: passes kind, GetPreset(kind), position and totalDuration to
- * Vibration::Manager::StartRequestWithPos). FallRoad passes the position of its character info.
- * The kind comes first, as in fn_8034DF48, which fn_80169BB0 calls with its kind and 0;
- * FallRoad's call evaluates the float before the position, so totalDuration precedes position
- * here, though its exact place before it is inferred. */
+ * Vibration::Manager::StartRequestWithPos). FallRoad passes the position of its character info. The
+ * order of the parameters is from the North American Xbox release (0x2AA170). */
 boost::weak_ptr<Vibration::RequestHandle> fn_8034DD24(int kind, float totalDuration,
                                                       const Vector3 *position, int pad);
 /* Requests a one-shot vibration (MODE_ONCE) of the given kind on pad (PAD_ALL for every active pad)
@@ -57,9 +55,10 @@ boost::weak_ptr<Vibration::RequestHandle> fn_80169AEC(int kind, float totalDurat
 boost::weak_ptr<Vibration::RequestHandle> fn_8034DEE4(int kind, int pad);
 /* Requests a timed-loop vibration (MODE_LOOP_TIMED) of the given kind on pad (PAD_ALL for every
  * active pad) for totalDuration seconds via Vibration::Manager::StartRequest (behaviour inferred
- * from its body; the order of the integer and float parameters is inferred). The DEVIL_DOOM boss's
- * ATK_PSYCHO_PREPARE mode unit passes 8, -2 and 3.0 and discards the result. */
-boost::weak_ptr<Vibration::RequestHandle> fn_8034DE74(int kind, int pad, float totalDuration);
+ * from its body; the order of the parameters is from the North American Xbox release, 0x2AA080).
+ * The DEVIL_DOOM boss's ATK_PSYCHO_PREPARE mode unit passes 8, 3.0 and -2 and discards the
+ * result. */
+boost::weak_ptr<Vibration::RequestHandle> fn_8034DE74(int kind, float totalDuration, int pad);
 /* Requests a one-shot vibration (MODE_ONCE) of the given kind at position on pad (PAD_ALL for
  * every active pad) via Vibration::Manager::StartRequestWithPos (behaviour inferred from its body).
  * The ELEC_CORE gadget passes 9 and -2 at its character info's position when it breaks and discards

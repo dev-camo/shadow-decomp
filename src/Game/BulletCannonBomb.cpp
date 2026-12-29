@@ -53,7 +53,7 @@ CannonBomb::CannonBomb(const BulletBase &parent, CannonKind::Id kind,
                                    &m_motion.position, 0, SE_OPTION_POSITION);
     PlayEffect(m_motion.position, Vector3(0.0f, 1.0f, 0.0f), s_cannonBombParams[m_kind].effectId,
                parent.m_owner);
-    SetupCollision(parent, prevAttack, s_cannonBombParams[m_kind].damage);
+    SetupCollision(parent, s_cannonBombParams[m_kind].damage, prevAttack);
 }
 
 CannonBomb::~CannonBomb() {
@@ -69,8 +69,8 @@ void CannonBomb::Update(float dt) {
     }
 }
 
-void CannonBomb::SetupCollision(const BulletBase &parent,
-                                const boost::weak_ptr<CharaColliAttack> &prevAttack, float damage) {
+void CannonBomb::SetupCollision(const BulletBase &parent, float damage,
+                                const boost::weak_ptr<CharaColliAttack> &prevAttack) {
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
     if (m_colli.get() != 0) {
         ClearCollision();

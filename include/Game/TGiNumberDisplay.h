@@ -107,7 +107,7 @@ class TGiNumberDisplay {
      * an empty string. ':' draws glyph 10, '/' glyph 11, a space draws nothing, and any other
      * character draws glyph (character - '0') when that is not negative; the index has no upper
      * bound check. */
-    bool Draw(const char *text, Align align, float x, float y);
+    bool Draw(float x, float y, const char *text, Align align);
     /* Sets the two scales (name inferred).
      * Matching workaround: an inline member, because the callers store the scales after calling the
      * shared pointer's operator-> out of line (USA (GUPE8P) 0x80201308), as happens at the inline

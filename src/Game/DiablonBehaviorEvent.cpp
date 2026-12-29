@@ -324,7 +324,7 @@ void Event::UpdateCamera() {
     if (m_motion != 0) {
         Matrix34 matrix = Matrix34::Translation(m_diablon->m_position);
         matrix.RotateY(m_diablon->m_rotation.y);
-        ApplyCameraMotionToMode(m_cameraMode, m_motion, &matrix, m_frame);
+        ApplyCameraMotionToMode(m_cameraMode, m_motion, m_frame, &matrix);
     }
 }
 
