@@ -17,7 +17,7 @@
 #include "Game/UnkRangeDesc_80037668.h"
 #include "Game/SharedConstants.h"
 #include "Game/UnkEnemyParaData_8017B8E4.h"
-#include "Game/fn_801A4430.h"
+#include "Game/EnemyMotion.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/Geometry.h"
 #include "Game/ScoreData.h"
@@ -394,7 +394,7 @@ void EnemyStatusCommon::fn_801A8440(float) {
 }
 
 void EnemyStatusCommon::fn_801A83D8(float dt) {
-    Unk801A4430 *motion = m_enemy->m_display->GetMotion();
+    EnemyMotion *motion = m_enemy->m_display->GetMotion();
     m_motionSequence.fn_800C9178(motion->GetControl(), motion->m_firstMotionId, dt);
 }
 

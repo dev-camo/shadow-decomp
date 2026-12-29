@@ -285,10 +285,10 @@ void EggShadowAndroid::EndStatusUpdate(float dt) {
 
 void EggShadowAndroid::fn_8019B408(EnemyMotionEventArg &event) {
     EnemyDispCommon::fn_8019B408(event);
-    if (event.field_0x0 == 0x5000) {
+    if (event.eventId == 0x5000) {
         // Unlike EggLastMech's handler, this one does not test the payload for null: it assumes
         // that the model's 0x5000 events carry one.
-        const int *data = static_cast<const int *>(event.field_0x4);
+        const int *data = static_cast<const int *>(event.payload);
         if (data[0] == 2) {
             if (data[1] == ATTACK_EVENT_LOCKON) {
                 CreateLockonTarget();

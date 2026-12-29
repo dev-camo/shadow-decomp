@@ -26,7 +26,7 @@
 #include "Game/SoundId.h"
 #include "Game/EnemyRender.h"
 #include "Game/fn_801A35AC.h"
-#include "Game/fn_801A4430.h"
+#include "Game/EnemyMotion.h"
 #include "Game/Geometry.h"
 #include "Game/TaskManager.h"
 #include <cmath>
@@ -474,8 +474,7 @@ void GunSoldierBase::fn_8019B3A8(float dt) {
 void GunSoldierBase::fn_8019B408(EnemyMotionEventArg &event) {
     EnemyDispCommon::fn_8019B408(event);
     EnemyWeapon *weapon = m_weapon;
-    if (weapon != 0 && event.field_0x0 == 0x5000 &&
-        static_cast<const int *>(event.field_0x4)[0] == 2) {
+    if (weapon != 0 && event.eventId == 0x5000 && static_cast<const int *>(event.payload)[0] == 2) {
         weapon->field_0x0 = field_0x358;
         weapon->fn_801AB3F0();
         field_0x358 = false;

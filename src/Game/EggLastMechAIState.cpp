@@ -10,7 +10,7 @@
 #include "Game/StageActionManager.h"
 #include "Game/StageStatus.h"
 #include "Game/SetControl.h"
-#include "Game/fn_801A4430.h"
+#include "Game/EnemyMotion.h"
 #include "Game/Geometry.h"
 #include "Game/PlayerManager.h"
 #include "Game/SoundId.h"
@@ -123,7 +123,7 @@ static void BeginEvent(EggLastMech *mech, EventId index) {
     mech->m_currentEvent = index;
     mech->m_playedEvents.Set(index);
     const EventInfo *event = &s_events[index];
-    mech->GetMotionControl()->fn_801A4898(event->motion, ST_MTN_BLEND_TYPE_TRANS, 0.0f);
+    mech->GetMotionControl()->PlayMotion(event->motion, ST_MTN_BLEND_TYPE_TRANS, 0.0f);
     s_savedPosition = mech->m_position;
     s_savedRotation = mech->m_rotation;
     if (event->keepPosition) {
@@ -272,7 +272,7 @@ Idle *Idle::Instance() {
 }
 
 void Idle::Enter(EggLastMech *mech, std::intptr_t arg) {
-    mech->GetMotionControl()->fn_801A4898(12, ST_MTN_BLEND_TYPE_TRANS, 30.0f);
+    mech->GetMotionControl()->PlayMotion(12, ST_MTN_BLEND_TYPE_TRANS, 30.0f);
     const float *time = reinterpret_cast<const float *>(arg);
     if (time != 0) {
         mech->GetTimer()->Set(*time);
@@ -293,17 +293,17 @@ void Idle::Exit(EggLastMech *mech) {}
  * boss moves faster than 300; otherwise goes back from motion 14 or 15 to 10 (name inferred). */
 static void UpdateCornerMotion(EggLastMech *mech) {
     if (mech->GetArenaGrid()->IsBossInCorner()) {
-        if (mech->GetMotionControl()->fn_801A4494() == 10 && mech->m_velocity.Length() > 300.0f) {
+        if (mech->GetMotionControl()->GetMotionId() == 10 && mech->m_velocity.Length() > 300.0f) {
             if (mech->GetPathNavigator()->m_direction == 1) {
-                mech->GetMotionControl()->fn_801A4898(15, ST_MTN_BLEND_TYPE_TRANS, 10.0f);
+                mech->GetMotionControl()->PlayMotion(15, ST_MTN_BLEND_TYPE_TRANS, 10.0f);
             } else {
-                mech->GetMotionControl()->fn_801A4898(14, ST_MTN_BLEND_TYPE_TRANS, 10.0f);
+                mech->GetMotionControl()->PlayMotion(14, ST_MTN_BLEND_TYPE_TRANS, 10.0f);
             }
         }
     } else {
-        if (mech->GetMotionControl()->fn_801A4494() == 14 ||
-            mech->GetMotionControl()->fn_801A4494() == 15) {
-            mech->GetMotionControl()->fn_801A4898(10, ST_MTN_BLEND_TYPE_TRANS, 10.0f);
+        if (mech->GetMotionControl()->GetMotionId() == 14 ||
+            mech->GetMotionControl()->GetMotionId() == 15) {
+            mech->GetMotionControl()->PlayMotion(10, ST_MTN_BLEND_TYPE_TRANS, 10.0f);
         }
     }
 }
@@ -326,9 +326,9 @@ void Flee::Enter(EggLastMech *mech, std::intptr_t arg) {
         mech->m_reverseFlee = false;
     }
     if (mech->m_reverseFlee) {
-        mech->GetMotionControl()->fn_801A4898(11, ST_MTN_BLEND_TYPE_TRANS, 10.0f);
+        mech->GetMotionControl()->PlayMotion(11, ST_MTN_BLEND_TYPE_TRANS, 10.0f);
     } else {
-        mech->GetMotionControl()->fn_801A4898(10, ST_MTN_BLEND_TYPE_TRANS, 10.0f);
+        mech->GetMotionControl()->PlayMotion(10, ST_MTN_BLEND_TYPE_TRANS, 10.0f);
     }
     mech->StartEffect(EFFECT_MODE_0);
     mech->StartEffect(EFFECT_MODE_3);
@@ -361,7 +361,7 @@ void Flee::Execute(EggLastMech *mech) {
     if (mech->GetTimer()->GetRatio() < 0.7f && mech->GetArenaGrid()->GetCellDistance() >= 2 &&
         mech->m_reverseFlee) {
         mech->m_reverseFlee = false;
-        mech->GetMotionControl()->fn_801A4898(10, ST_MTN_BLEND_TYPE_TRANS, 10.0f);
+        mech->GetMotionControl()->PlayMotion(10, ST_MTN_BLEND_TYPE_TRANS, 10.0f);
     }
     UpdateCornerMotion(mech);
 
@@ -402,7 +402,7 @@ Pursuit *Pursuit::Instance() {
 }
 
 void Pursuit::Enter(EggLastMech *mech, std::intptr_t arg) {
-    mech->GetMotionControl()->fn_801A4898(10, ST_MTN_BLEND_TYPE_TRANS, 30.0f);
+    mech->GetMotionControl()->PlayMotion(10, ST_MTN_BLEND_TYPE_TRANS, 30.0f);
     mech->m_reverseFlee = false;
     mech->GetTimer()->Set(10.0f);
     mech->GetPathNavigator()->SelectDirection(mech->GetVectorToPlayer());
@@ -459,9 +459,9 @@ Brake *Brake::Instance() {
 void Brake::Enter(EggLastMech *mech, std::intptr_t arg) {
     m_next = reinterpret_cast<EggLastMechAIStateBase *>(arg);
     if (mech->m_reverseFlee) {
-        mech->GetMotionControl()->fn_801A4898(21, ST_MTN_BLEND_TYPE_TRANS, 10.0f);
+        mech->GetMotionControl()->PlayMotion(21, ST_MTN_BLEND_TYPE_TRANS, 10.0f);
     } else {
-        mech->GetMotionControl()->fn_801A4898(20, ST_MTN_BLEND_TYPE_TRANS, 10.0f);
+        mech->GetMotionControl()->PlayMotion(20, ST_MTN_BLEND_TYPE_TRANS, 10.0f);
     }
     mech->StartEffect(EFFECT_MODE_4);
     mech->GetEffectController()->PlaySoundAtMech(SE_ZF048_STOP);
@@ -483,7 +483,7 @@ FeverMissile *FeverMissile::Instance() {
 }
 
 void FeverMissile::Enter(EggLastMech *mech, std::intptr_t arg) {
-    mech->GetMotionControl()->fn_801A4898(12, ST_MTN_BLEND_TYPE_TRANS, 10.0f);
+    mech->GetMotionControl()->PlayMotion(12, ST_MTN_BLEND_TYPE_TRANS, 10.0f);
     mech->m_phase = 0;
 }
 
@@ -491,13 +491,13 @@ void FeverMissile::Execute(EggLastMech *mech) {
     switch (mech->m_phase) {
     case 0:
         if (mech->IsStopped()) {
-            mech->GetMotionControl()->fn_801A4898(6, ST_MTN_BLEND_TYPE_TRANS, 10.0f);
+            mech->GetMotionControl()->PlayMotion(6, ST_MTN_BLEND_TYPE_TRANS, 10.0f);
             mech->GetEffectController()->PlaySoundAtMech(SE_ZF060_MISSILEFEVER1);
             mech->m_phase = 1;
         }
         break;
     case 1:
-        if (mech->GetMotionControl()->fn_801A4810()) {
+        if (mech->GetMotionControl()->HasReachedMotionEnd()) {
             if (mech->GetSlotManager()->m_result.m_side == SLOT_SIDE_PLAYER) {
                 /* Matching workaround: the original sets this float to 2.5 when it first gets here,
                  * so its initialiser calls an inline function. MetersToUnits gives that code, but
@@ -520,7 +520,7 @@ FeverBomb *FeverBomb::Instance() {
 }
 
 void FeverBomb::Enter(EggLastMech *mech, std::intptr_t arg) {
-    mech->GetMotionControl()->fn_801A4898(12, ST_MTN_BLEND_TYPE_TRANS, 10.0f);
+    mech->GetMotionControl()->PlayMotion(12, ST_MTN_BLEND_TYPE_TRANS, 10.0f);
     mech->m_phase = 0;
 }
 
@@ -528,12 +528,12 @@ void FeverBomb::Execute(EggLastMech *mech) {
     switch (mech->m_phase) {
     case 0:
         if (mech->IsStopped()) {
-            mech->GetMotionControl()->fn_801A4898(4, ST_MTN_BLEND_TYPE_TRANS, 10.0f);
+            mech->GetMotionControl()->PlayMotion(4, ST_MTN_BLEND_TYPE_TRANS, 10.0f);
             mech->m_phase = 1;
         }
         break;
     case 1:
-        if (mech->GetMotionControl()->fn_801A4810()) {
+        if (mech->GetMotionControl()->HasReachedMotionEnd()) {
             if (mech->GetSlotManager()->m_result.m_side == SLOT_SIDE_PLAYER) {
                 mech->ChangeState(FeverBombFailed::Instance(), 0);
             } else {
@@ -552,7 +552,7 @@ FeverBombFailed *FeverBombFailed::Instance() {
 }
 
 void FeverBombFailed::Enter(EggLastMech *mech, std::intptr_t arg) {
-    mech->GetMotionControl()->fn_801A4898(17, ST_MTN_BLEND_TYPE_TRANS, 10.0f);
+    mech->GetMotionControl()->PlayMotion(17, ST_MTN_BLEND_TYPE_TRANS, 10.0f);
     mech->GetTimer()->Set(5.0f / 6.0f);
     mech->m_phase = 0;
 }
@@ -567,9 +567,9 @@ void FeverBombFailed::Execute(EggLastMech *mech) {
         }
         break;
     case 1:
-        if (mech->GetMotionControl()->fn_801A4810()) {
+        if (mech->GetMotionControl()->HasReachedMotionEnd()) {
             mech->SpawnBomb(SLOT_SIDE_PLAYER);
-            mech->GetMotionControl()->fn_801A4898(18, ST_MTN_BLEND_TYPE_TRANS, 10.0f);
+            mech->GetMotionControl()->PlayMotion(18, ST_MTN_BLEND_TYPE_TRANS, 10.0f);
             mech->GetTimer()->Set(2.0f);
             mech->m_phase = 2;
         }
@@ -577,12 +577,12 @@ void FeverBombFailed::Execute(EggLastMech *mech) {
     case 2:
         if (mech->GetTimer()->IsExpired()) {
             mech->StopEffect(EFFECT_MODE_1);
-            mech->GetMotionControl()->fn_801A4898(19, ST_MTN_BLEND_TYPE_TRANS, 10.0f);
+            mech->GetMotionControl()->PlayMotion(19, ST_MTN_BLEND_TYPE_TRANS, 10.0f);
             mech->m_phase = 3;
         }
         break;
     case 3:
-        if (mech->GetMotionControl()->fn_801A4810()) {
+        if (mech->GetMotionControl()->HasReachedMotionEnd()) {
             mech->ChangeState(Idle::Instance(), 0);
         }
         break;
@@ -599,12 +599,12 @@ FeverPawn *FeverPawn::Instance() {
 }
 
 void FeverPawn::Enter(EggLastMech *mech, std::intptr_t arg) {
-    mech->GetMotionControl()->fn_801A4898(8, ST_MTN_BLEND_TYPE_TRANS, 30.0f);
+    mech->GetMotionControl()->PlayMotion(8, ST_MTN_BLEND_TYPE_TRANS, 30.0f);
     mech->GetEffectController()->PlaySoundAtMech(SE_ZF063_PAWNFEVER1);
 }
 
 void FeverPawn::Execute(EggLastMech *mech) {
-    if (mech->GetMotionControl()->fn_801A4810()) {
+    if (mech->GetMotionControl()->HasReachedMotionEnd()) {
         boost::shared_ptr<CharInfo> player = mech->GetPlayer().lock();
         if (player.get() != 0) {
             WakeNearbyObjects(player);
@@ -623,11 +623,11 @@ FeverShadow *FeverShadow::Instance() {
 
 void FeverShadow::Enter(EggLastMech *mech, std::intptr_t arg) {
     mech->GetEffectController()->PlaySoundAtMech(SE_ZF067_SHADOWFEVER);
-    mech->GetMotionControl()->fn_801A4898(8, ST_MTN_BLEND_TYPE_TRANS, 30.0f);
+    mech->GetMotionControl()->PlayMotion(8, ST_MTN_BLEND_TYPE_TRANS, 30.0f);
 }
 
 void FeverShadow::Execute(EggLastMech *mech) {
-    if (mech->GetMotionControl()->fn_801A4810()) {
+    if (mech->GetMotionControl()->HasReachedMotionEnd()) {
         FillDarkGauge();
         mech->ChangeState(Idle::Instance(), 0);
     }
@@ -641,11 +641,11 @@ FeverRing *FeverRing::Instance() {
 }
 
 void FeverRing::Enter(EggLastMech *mech, std::intptr_t arg) {
-    mech->GetMotionControl()->fn_801A4898(8, ST_MTN_BLEND_TYPE_TRANS, 30.0f);
+    mech->GetMotionControl()->PlayMotion(8, ST_MTN_BLEND_TYPE_TRANS, 30.0f);
 }
 
 void FeverRing::Execute(EggLastMech *mech) {
-    if (mech->GetMotionControl()->fn_801A4810()) {
+    if (mech->GetMotionControl()->HasReachedMotionEnd()) {
         boost::shared_ptr<CharInfo> player = mech->GetPlayer().lock();
         if (player.get() != 0) {
             SpawnFeverRings(player);
@@ -673,7 +673,7 @@ BreakTime *BreakTime::Instance() {
 }
 
 void BreakTime::Enter(EggLastMech *mech, std::intptr_t arg) {
-    mech->GetMotionControl()->fn_801A4898(12, ST_MTN_BLEND_TYPE_TRANS, 30.0f);
+    mech->GetMotionControl()->PlayMotion(12, ST_MTN_BLEND_TYPE_TRANS, 30.0f);
     mech->GetTimer()->Set(1.0f);
 }
 

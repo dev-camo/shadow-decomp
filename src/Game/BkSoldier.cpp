@@ -39,7 +39,7 @@
 #include "Game/fn_80169BB0.h"
 #include "Game/EnemyShield.h"
 #include "Game/Random.h"
-#include "Game/fn_801A4430.h"
+#include "Game/EnemyMotion.h"
 #include <cmath>
 
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
@@ -509,13 +509,13 @@ void BkSoldierBase::fn_8019B3A8(float dt) {
 void BkSoldierBase::fn_8019B408(EnemyMotionEventArg &event) {
     EnemyDispCommon::fn_8019B408(event);
     EnemyWeapon *weapon = field_0x354;
-    if (weapon != 0 && event.field_0x0 == 0x5000) {
-        if (static_cast<const int *>(event.field_0x4)[0] == 2) {
+    if (weapon != 0 && event.eventId == 0x5000) {
+        if (static_cast<const int *>(event.payload)[0] == 2) {
             weapon->field_0x0 = 0;
             weapon->fn_801AB3F0();
         }
-    } else if (weapon != 0 && event.field_0x0 == 0xD000) {
-        if (static_cast<const int *>(event.field_0x4)[1] == 0) {
+    } else if (weapon != 0 && event.eventId == 0xD000) {
+        if (static_cast<const int *>(event.payload)[1] == 0) {
             field_0x365 = true;
         }
     }

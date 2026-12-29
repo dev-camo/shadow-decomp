@@ -10,7 +10,7 @@
 #include "Game/EnemyStatFunc.h"
 #include "Game/Random.h"
 #include "Game/TEnemyAIState.h"
-#include "Game/fn_801A4430.h"
+#include "Game/EnemyMotion.h"
 #include "Game/Geometry.h"
 #include "layout_check.h"
 
@@ -241,7 +241,7 @@ void EnemyAIState_BkWormAI_Appear::Enter() {
     ai->m_enemy->m_status->fn_8017B718(0);
     ai->m_enemy->m_status->fn_8017B7D8(true, true);
     ai->m_enemy->m_status->SetTargetsEnabled(true);
-    Unk801A4430 *motion = m_ai->m_enemy->m_display->GetMotion();
+    EnemyMotion *motion = m_ai->m_enemy->m_display->GetMotion();
     motion->m_enabled = true;
     m_ai->m_waitToAppear = false;
     m_ai->m_enemy->m_status->fn_8017B61C(1, true);

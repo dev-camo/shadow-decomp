@@ -9,7 +9,7 @@
 
 class Unk801A35AC;
 struct Unk801A35ACDescriptor;
-class Unk801A4430;
+class EnemyMotion;
 struct _stMtnPlayWork;
 
 /* Enemy model and motion wrapper (class name EnemyRender and inner EnemyRender::Impl from RTTI in
@@ -40,15 +40,15 @@ class EnemyRender {
     void SetMotionEventCallback(const boost::function1<void, EnemyMotionEventArg &> &callback);
     /* Returns Impl::m_motion.m_control. */
     _stMtnPlayWork *GetPlayWork();
-    /* Returns the model's position from Unk801A4430::fn_801A46C0 (stMtnGetPosition). */
+    /* Returns the model's position from EnemyMotion::GetPosition (stMtnGetPosition). */
     Vector3 GetPosition();
-    /* Returns the motion movement vector from Unk801A4430::fn_801A469C (stMtnGetMovement). */
+    /* Returns the motion movement vector from EnemyMotion::GetMovement (stMtnGetMovement). */
     Vector3 GetMovement();
     /* Returns the translation of node nodeId, or g_zeroVector when GetNodeMatrix returns null. */
     Vector3 GetNodePosition(int nodeId);
     /* Returns the node's matrix from the motion object, or null if the node is missing. */
     Matrix34 *GetNodeMatrix(int nodeId);
-    Unk801A4430 *GetMotion();
+    EnemyMotion *GetMotion();
     Unk801A35AC *GetModel();
     /* Hides all model items via Unk801A35AC::fn_801A3AA0. Declared const from scheduling alone:
      * the original loads m_impl before saving the link register (USA 0x802CD5D4), which MWCC does
@@ -61,16 +61,12 @@ class EnemyRender {
     float GetAlpha();
     /* Stores alpha in Impl::m_alpha (0x34). */
     void SetAlpha(float alpha);
-    /* Translates the motion to position (computes position - currentPos and passes the delta to
-     * Unk801A4430::fn_801A45E0 / stMtnTranslate). */
+    /* EnemyMotion::Translate takes the difference from the current position. */
     void SetPosition(const Vector3 &position);
-    /* Calls Unk801A4430::fn_801A4898(motionId, ST_MTN_BLEND_TYPE_TRANS, blendFrames). */
+    /* Uses ST_MTN_BLEND_TYPE_TRANS for a positive blend duration. */
     void PlayMotion(unsigned short motionId, float blendFrames);
-    /* Calls Unk801A4430::fn_801A4584(rotation). */
     void SetRotation(const Angle3 &rotation);
-    /* Calls Unk801A4430::fn_801A4604(matrix). */
     void SetMatrix(const Matrix34 &matrix);
-    /* Places the model via Unk801A4430::fn_801A4640(position, rotation). */
     void SetPose(const Vector3 &position, const Angle3 &rotation);
     /* Places the model via Unk801A35AC::fn_801A367C(position, rotation). */
     void SetModelPose(const Vector3 &position, const Angle3 &rotation);

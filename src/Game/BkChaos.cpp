@@ -41,7 +41,7 @@
 #include "Game/UnkSphere_80035CEC.h"
 #include "Game/CharaColliManager.h"
 #include "Game/fn_801A35AC.h"
-#include "Game/fn_801A4430.h"
+#include "Game/EnemyMotion.h"
 #include "Game/fn_8041116C_matrix_stack.h"
 #include "Game/MotionControl.h"
 #include "Game/NearZero.h"
@@ -391,7 +391,7 @@ static void StretchChaosArm(_stMtnCallbackParam *data) {
         ratio = distance / range;
     }
     u32 armIndex = data->nodeId != 0x1774 ? 1 : 0;
-    if (chaos->GetMotion()->fn_801A4494() == 1) {
+    if (chaos->GetMotion()->GetMotionId() == 1) {
         Vector3 local(node.Inverse() * chaos->GetDestination());
         Vector3 direction(local.Normalized());
         angles = ForwardToAngles(direction);
@@ -632,8 +632,8 @@ void BkChaos::fn_8019B3A8(float dt) {
  * or an upright cylinder (0), both sized by m_bodyScale. */
 void BkChaos::fn_8019B408(EnemyMotionEventArg &event) {
     EnemyDispCommon::fn_8019B408(event);
-    if (m_bodyScale > 0.0f && event.field_0x0 == 0xD000) {
-        const int *data = static_cast<const int *>(event.field_0x4);
+    if (m_bodyScale > 0.0f && event.eventId == 0xD000) {
+        const int *data = static_cast<const int *>(event.payload);
         Vector3 first(GetMatrixTranslation(*GetNodeMatrix(0x177A)));
         Vector3 second(GetMatrixTranslation(*GetNodeMatrix(0x1784)));
         Vector3 center((first + second) * 0.5f);

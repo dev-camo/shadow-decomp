@@ -7,7 +7,7 @@
 #include "layout_check.h"
 
 class Unk801A35AC;
-class Unk801A4430;
+class EnemyMotion;
 /* Enemy model wrapper (class name from RTTI); its 8-byte view and members (including
  * EnemyRender::Create) are in Game/EnemyRender.h. */
 class EnemyRender;
@@ -19,7 +19,7 @@ struct UnkEnemyDispEvent_8019B40C {
 CHECK_SIZEOF(UnkEnemyDispEvent_8019B40C, 0x4);
 
 /* EnemyDispFunc is the original RTTI name. The vptr at 0x0C follows the vector.
- * EnemyDispCommon binds slot 0x40 to receive motion events from the model's Unk801A4430
+ * EnemyDispCommon binds slot 0x40 to receive motion events from the model's EnemyMotion
  * (USA (GUPE8P) 0x801A1798 to 0x801A1814). The parameter lists for slots 0x40 through 0x58
  * are inferred from the callers and overrides.
  *
@@ -42,7 +42,7 @@ class EnemyDispFunc {
     virtual Unk801A35AC *GetModel() { // 0x18
         return 0;
     }
-    virtual Unk801A4430 *GetMotion() { // 0x1C
+    virtual EnemyMotion *GetMotion() { // 0x1C
         return 0;
     }
     virtual boost::shared_ptr<EnemyRender> GetRender() { // 0x20

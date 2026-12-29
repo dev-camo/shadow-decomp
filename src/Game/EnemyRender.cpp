@@ -5,20 +5,20 @@
 
 #include "Game/GameState.h"
 #include "Game/fn_801A35AC.h"
-#include "Game/fn_801A4430.h"
+#include "Game/EnemyMotion.h"
 #include "layout_check.h"
 
 class EnemyRender::Impl {
   public:
     Impl() : m_alpha(0.0f), m_speedScale(1.0f) {}
     ~Impl() {
-        m_motion.fn_801A4AF0();
+        m_motion.DestroyPlayWork();
         m_model.fn_801A3B58();
     }
 
     /* A member function of the original (USA 0x802CDE74, name inferred). GetMotion expands it,
      * and GetPlayWork, which asks its result for the control at once, calls it. */
-    Unk801A4430 *GetMotion();
+    EnemyMotion *GetMotion();
     void SetPosition(const Vector3 &position);
     void UpdateMotion(float dt);
     void InitModel(int key, const Unk801A35ACDescriptor &parts, _stMtnPlayWork *control);
@@ -40,15 +40,15 @@ class EnemyRender::Impl {
     }
 
     void SetRotation(const Angle3 &rotation) {
-        m_motion.fn_801A4584(rotation);
+        m_motion.SetRotation(rotation);
     }
 
     void SetMatrix(const Matrix34 &matrix) {
-        m_motion.fn_801A4604(matrix);
+        m_motion.SetMatrix(matrix);
     }
 
     void SetPose(const Vector3 &position, const Angle3 &rotation) {
-        m_motion.fn_801A4640(position, rotation);
+        m_motion.SetPose(position, rotation);
     }
 
     void SetModelPose(const Vector3 &position, const Angle3 &rotation) {
@@ -67,12 +67,12 @@ class EnemyRender::Impl {
 
     void InitMotion(unsigned int boneId, unsigned int firstMotionId) {
         if (boneId != 0) {
-            m_motion.fn_801A4B30(boneId, firstMotionId, 1);
+            m_motion.Init(boneId, firstMotionId, 1);
         }
     }
 
     /* 0x00 */ Unk801A35AC m_model;
-    /* 0x08 */ Unk801A4430 m_motion;
+    /* 0x08 */ EnemyMotion m_motion;
     /* 0x34 */ float m_alpha;
     /* 0x38 */ float m_speedScale;
 };
@@ -88,18 +88,18 @@ void EnemyRender::Impl::InitModel(int key, const Unk801A35ACDescriptor &parts,
 
 void EnemyRender::Impl::UpdateMotion(float dt) {
     (void)dt;
-    GetMotion()->fn_801A4848(g_gameState.frameTime.character.scale * m_speedScale);
-    GetMotion()->fn_801A4934();
+    GetMotion()->SetSpeed(g_gameState.frameTime.character.scale * m_speedScale);
+    GetMotion()->Update();
 }
 
 void EnemyRender::Impl::SetPosition(const Vector3 &position) {
     Vector3 pos;
-    GetMotion()->fn_801A46C0(&pos);
+    GetMotion()->GetPosition(&pos);
     Vector3 delta = position - pos;
-    GetMotion()->fn_801A45E0(&delta);
+    GetMotion()->Translate(&delta);
 }
 
-Unk801A4430 *EnemyRender::Impl::GetMotion() {
+EnemyMotion *EnemyRender::Impl::GetMotion() {
     return &m_motion;
 }
 
@@ -131,7 +131,7 @@ void EnemyRender::Init(int key, const Unk801A35ACDescriptor &parts, unsigned int
                        unsigned int firstMotionId) {
     m_impl->InitMotion(boneId, firstMotionId);
     /* The original tests the motion against NULL here (USA 0x802CD8B8). */
-    Unk801A4430 *motion = m_impl->GetMotion();
+    EnemyMotion *motion = m_impl->GetMotion();
     if (motion != NULL) {
         m_impl->InitModel(key, parts, motion->GetControl());
     }
@@ -170,7 +170,7 @@ void EnemyRender::SetRotation(const Angle3 &rotation) {
 }
 
 void EnemyRender::PlayMotion(unsigned short motionId, float blendFrames) {
-    m_impl->GetMotion()->fn_801A4898(motionId, ST_MTN_BLEND_TYPE_TRANS, blendFrames);
+    m_impl->GetMotion()->PlayMotion(motionId, ST_MTN_BLEND_TYPE_TRANS, blendFrames);
 }
 
 void EnemyRender::SetPosition(const Vector3 &position) {
@@ -197,7 +197,7 @@ Unk801A35AC *EnemyRender::GetModel() {
     return m_impl->GetModel();
 }
 
-Unk801A4430 *EnemyRender::GetMotion() {
+EnemyMotion *EnemyRender::GetMotion() {
     return m_impl->GetMotion();
 }
 
@@ -215,13 +215,13 @@ Vector3 EnemyRender::GetNodePosition(int nodeId) {
 
 Vector3 EnemyRender::GetMovement() {
     Vector3 v(g_zeroVector);
-    m_impl->GetMotion()->fn_801A469C(&v);
+    m_impl->GetMotion()->GetMovement(&v);
     return v;
 }
 
 Vector3 EnemyRender::GetPosition() {
     Vector3 v(g_zeroVector);
-    m_impl->GetMotion()->fn_801A46C0(&v);
+    m_impl->GetMotion()->GetPosition(&v);
     return v;
 }
 

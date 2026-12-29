@@ -18,7 +18,7 @@
 #include "Game/SoundId.h"
 #include "Game/NearZero.h"
 #include "Game/Random.h"
-#include "Game/fn_801A4430.h"
+#include "Game/EnemyMotion.h"
 #include "Game/fn_8020D1E8.h"
 #include "Game/Geometry.h"
 #include "boost/bind.hpp"
@@ -98,7 +98,7 @@ void EnemyDispCommon::fn_801A128C() {
         return;
     }
     Vector3 position;
-    Unk801A4430 *motion = m_enemy->m_display->GetMotion();
+    EnemyMotion *motion = m_enemy->m_display->GetMotion();
     Matrix34 *frame;
     if (motion && (frame = motion->GetNodeMatrix(m_enemy->m_parameter->GetCenterNodeId())) != 0) {
         GetTranslation(&position, frame);
@@ -218,7 +218,7 @@ void EnemyDispCommon::fn_8019B3A8(float dt) {
     field_0x3C = 1.0f;
 }
 
-Unk801A4430 *EnemyDispCommon::GetMotion() {
+EnemyMotion *EnemyDispCommon::GetMotion() {
     return m_render->GetMotion();
 }
 
@@ -264,15 +264,15 @@ Vector3 EnemyDispCommon::fn_8019B3DC() {
 void EnemyDispCommon::fn_8017F234(bool flag) {
     field_0x21 = flag;
     if (m_render) {
-        m_render->GetMotion()->fn_801A44DC(!flag);
+        m_render->GetMotion()->SetRootMotionDisabled(!flag);
     }
 }
 
 /* The model's motion event callback (installed by fn_8019B3A0): events 0x5003 and 0xD004 with a
  * payload are passed on to slot 0x44 (behaviour from the body). */
 void EnemyDispCommon::fn_8019B408(EnemyMotionEventArg &event) {
-    if ((event.field_0x0 == 0x5003 || event.field_0x0 == 0xD004) && event.field_0x4 != 0) {
-        fn_8019B40C(static_cast<UnkEnemyDispEvent_8019B40C *>(event.field_0x4));
+    if ((event.eventId == 0x5003 || event.eventId == 0xD004) && event.payload != 0) {
+        fn_8019B40C(static_cast<UnkEnemyDispEvent_8019B40C *>(event.payload));
     }
 }
 

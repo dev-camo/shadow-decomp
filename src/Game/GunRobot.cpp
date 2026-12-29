@@ -15,7 +15,7 @@
 #include "Game/ResourceManager.h"
 #include "Game/SoundId.h"
 #include "Game/UnkEnemyParaData_8017B8E4.h"
-#include "Game/fn_801A4430.h"
+#include "Game/EnemyMotion.h"
 #include "Game/fn_801A35AC.h"
 #include "Game/EnemyRender.h"
 #include "Game/EnemyEffect.h"
@@ -283,8 +283,7 @@ void GunRobot::fn_801834D4() {
 void GunRobot::fn_8019B408(EnemyMotionEventArg &event) {
     EnemyDispCommon::fn_8019B408(event);
     EnemyWeapon *weapon = m_weapon;
-    if (weapon != 0 && event.field_0x0 == 0x5000 &&
-        static_cast<const int *>(event.field_0x4)[0] == 2) {
+    if (weapon != 0 && event.eventId == 0x5000 && static_cast<const int *>(event.payload)[0] == 2) {
         weapon->field_0x0 = 0;
         weapon->fn_801AB3F0();
     }

@@ -35,7 +35,7 @@
 #include "Game/EnemyManager.h"
 #include "Game/NearZero.h"
 #include "Game/Random.h"
-#include "Game/fn_801A4430.h"
+#include "Game/EnemyMotion.h"
 #include "Game/Geometry.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
@@ -111,7 +111,7 @@ void BakudanManager::Update() {
         break;
     case STATE_THROW: {
         if (boost::shared_ptr<ThrowBomb> bomb = m_bombs[2].lock()) {
-            Unk801A4430 *motion = m_owner->GetMotion();
+            EnemyMotion *motion = m_owner->GetMotion();
             if (motion != 0 && motion->GetNodeMatrix(s_bombFrames[2]) != 0) {
                 Vector3 start(GetMatrixTranslation(*motion->GetNodeMatrix(s_bombFrames[2])));
                 Vector3 toTarget(m_owner->m_control->GetTargetPosition() - start);
@@ -213,7 +213,7 @@ void BakudanManager::FadeOut() {
 void BakudanManager::UpdatePositions() {
     for (int i = 0; i < 3; i++) {
         if (boost::shared_ptr<ThrowBomb> bomb = m_bombs[i].lock()) {
-            Unk801A4430 *motion = m_owner->GetMotion();
+            EnemyMotion *motion = m_owner->GetMotion();
             if (motion != 0 && motion->GetNodeMatrix(s_bombFrames[i]) != 0) {
                 bomb->SetMatrix(motion->GetNodeMatrix(s_bombFrames[i]));
             }
@@ -553,7 +553,7 @@ void EggPierrot::fn_8019B3A8(float dt) {
 
 void EggPierrot::fn_8019B408(EnemyMotionEventArg &event) {
     EnemyDispCommon::fn_8019B408(event);
-    if (event.field_0x0 == 0x5000 && static_cast<const int *>(event.field_0x4)[0] == 2 &&
+    if (event.eventId == 0x5000 && static_cast<const int *>(event.payload)[0] == 2 &&
         m_canThrowBomb) {
         m_bakudan->SetState(BakudanManager::STATE_THROW);
     }
