@@ -3,12 +3,12 @@
 #include "Game/PadState.h"
 #include <dolphin/pad.h>
 
-using Sonicteam::System::Peripheral::PAD_STATUS_DISCONNECTED;
-using Sonicteam::System::Peripheral::PAD_STATUS_ERROR;
-using Sonicteam::System::Peripheral::PAD_STATUS_OK;
 using Sonicteam::System::Peripheral::PadLimits;
 using Sonicteam::System::Peripheral::PadSample;
 using Sonicteam::System::Peripheral::PadState;
+using Sonicteam::System::Peripheral::SAMPLE_STATUS_DISCONNECTED;
+using Sonicteam::System::Peripheral::SAMPLE_STATUS_ERROR;
+using Sonicteam::System::Peripheral::SAMPLE_STATUS_OK;
 
 namespace PJSPeripheral {
 
@@ -68,7 +68,7 @@ unsigned int ManagerImpGc::GetCount() {
     return PAD_MAX_CONTROLLERS;
 }
 
-/* The caller supplies at most four samples. Only PAD_STATUS_OK updates the buttons and sticks.
+/* The caller supplies at most four samples. Only SAMPLE_STATUS_OK updates the buttons and sticks.
  * Rotate the port eligible for a reset on each read, across all instances. */
 bool ManagerImpGc::Read(PadSample *samples, unsigned int count) {
     static unsigned int resetPort = 0;
@@ -79,7 +79,7 @@ bool ManagerImpGc::Read(PadSample *samples, unsigned int count) {
         PadSample &sample = samples[i];
         switch (pad.err) {
         case PAD_ERR_NONE: {
-            sample.status = PAD_STATUS_OK;
+            sample.status = SAMPLE_STATUS_OK;
             unsigned int buttons = 0;
             for (unsigned int j = 0; j < sizeof(s_buttons) / sizeof(s_buttons[0]); ++j) {
                 if (pad.button & s_buttons[j].input) {
@@ -93,13 +93,13 @@ bool ManagerImpGc::Read(PadSample *samples, unsigned int count) {
         }
         case PAD_ERR_NO_CONTROLLER:
             // Leave the previous error intact so a missing pad can be retried.
-            sample.status = PAD_STATUS_DISCONNECTED;
+            sample.status = SAMPLE_STATUS_DISCONNECTED;
             if (i == resetPort && m_lastError[i] != PAD_ERR_NO_CONTROLLER) {
                 PADReset(s_channels[i]);
             }
             break;
         case PAD_ERR_NOT_READY:
-            sample.status = PAD_STATUS_OK;
+            sample.status = SAMPLE_STATUS_OK;
             sample.buttons = 0;
             sample.stick[0] = 0;
             sample.stick[1] = 0;
@@ -109,7 +109,7 @@ bool ManagerImpGc::Read(PadSample *samples, unsigned int count) {
             break;
         case PAD_ERR_TRANSFER:
         default:
-            sample.status = PAD_STATUS_ERROR;
+            sample.status = SAMPLE_STATUS_ERROR;
             m_lastError[i] = pad.err;
             break;
         }

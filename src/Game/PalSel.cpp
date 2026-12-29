@@ -20,9 +20,9 @@ int IsPal50Hz(void) {
 #include <dolphin/os.h>
 #include <dolphin/si.h>
 
-using Sonicteam::System::Peripheral::PAD_STATUS_OK;
 using Sonicteam::System::Peripheral::PadEntry;
 using Sonicteam::System::Peripheral::PadState;
+using Sonicteam::System::Peripheral::SAMPLE_STATUS_OK;
 
 /* Sets rect's members (name inferred). */
 static inline void SetRect(RwRect *rect, RwInt32 x, RwInt32 y, RwInt32 w, RwInt32 h) {
@@ -358,7 +358,7 @@ BOOL PalSel::Update() {
         GetPadManager()->Update();
         for (unsigned int i = 0; i < GetPadManager()->GetCount(); i++) {
             PadEntry *entry = GetPadManager()->GetEntry(i);
-            if (entry != NULL && entry->status == PAD_STATUS_OK) {
+            if (entry != NULL && entry->status == SAMPLE_STATUS_OK) {
                 pressed = TRUE;
                 input.pressed |= entry->state.pressed;
             }

@@ -14,9 +14,9 @@
 #include <dolphin/si.h>
 #include <dolphin/vi.h>
 
-using Sonicteam::System::Peripheral::PAD_STATUS_OK;
 using Sonicteam::System::Peripheral::PadEntry;
 using Sonicteam::System::Peripheral::PadState;
+using Sonicteam::System::Peripheral::SAMPLE_STATUS_OK;
 
 /* Whether the question ended with progressive mode (name inferred). Execute stores it; no reader
  * is found. */
@@ -32,7 +32,7 @@ BOOL ProgressiveSel::ReadInput(PadState *input) {
     GetPadManager()->Update();
     for (unsigned int i = 0; i < GetPadManager()->GetCount(); i++) {
         PadEntry *entry = GetPadManager()->GetEntry(i);
-        if (entry != NULL && entry->status == PAD_STATUS_OK) {
+        if (entry != NULL && entry->status == SAMPLE_STATUS_OK) {
             *input = *GetPadEntryState(entry);
             found = TRUE;
             break;

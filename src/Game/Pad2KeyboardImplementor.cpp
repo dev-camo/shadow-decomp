@@ -59,7 +59,7 @@ namespace Peripheral {
 namespace Pad2Keyboard {
 
 Implementor::Implementor(int pad) : m_pad(pad) {
-    m_sample.status = 1;
+    m_sample.status = SAMPLE_STATUS_DISCONNECTED;
     m_sample.toggles = 0;
     m_sample.mask = 0;
     m_sample.count = 0;
@@ -106,9 +106,9 @@ bool Implementor::Read(KeyboardSample *samples, unsigned int count) {
                 }
             }
         }
-        m_sample.status = 0;
+        m_sample.status = SAMPLE_STATUS_OK;
     } else {
-        m_sample.status = 1;
+        m_sample.status = SAMPLE_STATUS_DISCONNECTED;
         m_sample.toggles = 0;
         m_sample.mask = 0;
         m_sample.count = 0;
@@ -116,7 +116,7 @@ bool Implementor::Read(KeyboardSample *samples, unsigned int count) {
     }
     std::memcpy(samples, &m_sample, sizeof(m_sample));
     for (unsigned int i = 1; i < count; ++i) {
-        samples[i].status = 1;
+        samples[i].status = SAMPLE_STATUS_DISCONNECTED;
     }
     return true;
 }
