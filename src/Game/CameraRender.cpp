@@ -81,7 +81,7 @@ RenderStart::RenderStart(Task *parent) : Task(parent) {
  * the image and Z buffer of CameraScreenManager's camera to g_gameState.backgroundColor. */
 void RenderStart::Update(float dt) {
     OSYieldThread();
-    if (lbl_805EE0B0 != 0) {
+    if (g_movieManager != 0) {
         mwPlySwitchToIdle();
     }
     /* The clear reads the four bytes as an RwRGBA, although TFogSet stores blue first (see

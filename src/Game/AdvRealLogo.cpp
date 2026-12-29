@@ -24,7 +24,7 @@ using Sonicteam::System::Singleton;
 namespace AdvReal {
 namespace Logo {
 
-/* The opening movie, which Update starts and pauses (fn_8003636C) during the logo. */
+/* The opening movie, which Update starts and pauses (PauseMovie) during the logo. */
 static const char s_movieName[] = "Op.sfd";
 /* The logo project, and its version for the JP area. */
 static const char s_projectName[] = "csdFiles/Logo";
@@ -79,14 +79,14 @@ bool Phase::phaseImpl::Update() {
         if (!m_busy) {
             m_state = STATE_END;
         }
-        if (++m_frame > 60 && lbl_805EE0B0 == NULL && fn_80036E78(s_movieName, 0, 0, 0)) {
-            fn_8003636C();
+        if (++m_frame > 60 && g_movieManager == NULL && PlayMovie(s_movieName, 0, 0, 0)) {
+            PauseMovie();
         }
         if (!g_gameState.isFirstLogo && IsMenuButtonPressed(MENU_BUTTON_START, 4)) {
             Singleton<AdvModeManager, CreateStatic<AdvModeManager> >::Instance()->RequestMode(
                 AdvModeManager::MODE_TITLE);
-            if (lbl_805EE0B0 != NULL) {
-                lbl_805EE0B0->Finish();
+            if (g_movieManager != NULL) {
+                g_movieManager->Finish();
             }
         }
         break;

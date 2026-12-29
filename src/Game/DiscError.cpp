@@ -598,8 +598,8 @@ s32 ShowDiscErrorScreen(s32 arg0, s32 arg1) {
         AudioManager::Instance()->StopAllSerif();
         AudioManager::Instance()->StopBGM();
         AudioManager::Instance()->StopAll();
-        if (lbl_805EE0B0 != 0 && !fn_800361D8()) {
-            fn_8003636C();
+        if (g_movieManager != 0 && !IsMoviePaused()) {
+            PauseMovie();
             moviePaused = true;
         } else if (EventControl::Instance()->m_manager != 0) {
             EventControl::Instance()->RequestSkip();
@@ -641,7 +641,7 @@ s32 ShowDiscErrorScreen(s32 arg0, s32 arg1) {
     OSWakeupThread(&g_discErrorFileThreadQueue);
     if (AudioManager::Instance()->m_audio != 0) {
         if (moviePaused) {
-            fn_80036244();
+            ResumeMovie();
         } else if (!eventSkipped && music[0] != '\0') {
             AudioManager::Instance()->PlayBGM(music);
         }
@@ -733,7 +733,7 @@ void HandleResetButton(bool deferReset) {
             }
             if (!deferReset && CARDGetResultCode(0) != CARD_RESULT_BUSY) {
                 if (AudioManager::Instance()->m_audio != 0) {
-                    fn_8003723C();
+                    FinalizeMovieSystem();
                     AudioManager::Instance()->DestroyADXTask();
                     AudioManager::Instance()->ReleaseCommonSE();
                     AudioManager::Instance()->Finalize();
