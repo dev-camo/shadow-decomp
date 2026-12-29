@@ -21,9 +21,6 @@
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
 
-SetAngleCommand::SetAngleCommand(const Angle3 &angles, RotateOrder order, int priority)
-    : CharCommand(TYPE_SET_ANGLE, priority), m_angles(angles), m_order(order) {}
-
 void WarpCharacter(const boost::weak_ptr<CharInfo> &target, const Vector3 &position,
                    const Angle3 &rotation) {
     boost::shared_ptr<Player::PlayerBase> player =

@@ -1,6 +1,5 @@
 /* The commands that are not only for players, NPCs or gadgets: the members of 29 children of
- * CharCommand that are not inline (Game/CharCommonCommand.h), except SetAngleCommand's constructor,
- * which is in Game/PlayerUtility.cpp.
+ * CharCommand that are not inline (Game/CharCommonCommand.h).
  *
  * File name inferred: the North American Xbox release links the files of a folder in alphabetical
  * order, without regard to case, and this one (0x504B0) stands between CharCommandUnit.cpp and
@@ -10,15 +9,14 @@
  * without a bound, so the text, including its terminator, must fit in 64 bytes; the widths in the
  * formats are minimums. With " % 8.4f % 8.4f % 8.4f", each " % 8.4f" group, its leading space
  * included, takes at most 21 characters when its value prints with at most 14 integer digits
- * (magnitude below about 1e14), so the text fits when all three values do; larger finite values
- * can overflow the buffer. That applies to the vectors of
- * AccelerateInputCommand (sprintf at 0x801DBE44 in USA (GUPE8P)), SetPositionCommand (0x801DBD44),
- * SetAngleCommand (the angles in degrees, 0x801DBBBC), SetVelocityCommand (0x801DBA10),
- * AccelerateCommand (0x801DB908), WallJumpCommand (0x801DB6DC), RideCommand (0x801DB5F8) and
- * LeaveCommand (0x801DB518). SetTransparentCommand's text (0x801DAAFC) fits when m_alpha prints
- * with at most 30 integer digits (magnitude below about 1e30). The texts of SwitchCommand
- * (0x801DB7AC), ControlVehicleCommand (0x801DAD74) and AnnounceAttackCommand (0x801DAC2C, whose
- * name it cuts to at most 15 characters) always fit. */
+ * (magnitude below about 1e14), so the text fits when all three values do; larger finite values can
+ * overflow the buffer. That applies to the vectors of AccelerateInputCommand (sprintf at 0x801DBE44
+ * in USA (GUPE8P)), SetPositionCommand (0x801DBD44), SetAngleCommand (the angles in degrees,
+ * 0x801DBBBC), SetVelocityCommand (0x801DBA10), AccelerateCommand (0x801DB908), WallJumpCommand
+ * (0x801DB6DC), RideCommand (0x801DB5F8) and LeaveCommand (0x801DB518). SetTransparentCommand's
+ * text (0x801DAAFC) fits when m_alpha prints with at most 30 integer digits (magnitude below about
+ * 1e30). The texts of SwitchCommand (0x801DB7AC), ControlVehicleCommand (0x801DAD74) and
+ * AnnounceAttackCommand (0x801DAC2C, whose name it cuts to at most 15 characters) always fit. */
 #include "Game/AngleConversion.h"
 #include "Game/CharInfo.h"
 #include "Game/CharCommonCommand.h"

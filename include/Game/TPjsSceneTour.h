@@ -39,8 +39,11 @@ class TPjsSceneTour {
      * (0x17670). */
     explicit TPjsSceneTour(Chao::CSD::RCPtr<Chao::CSD::CScene> scene);
 
-    /* Returns a pointer to the scene. */
-    Chao::CSD::RCPtr<Chao::CSD::CScene> GetScene();
+    /* Returns a pointer to the scene. Inline in the original too: its copy is in Game/TPjsCsd.cpp
+     * here, but in the PS2 release (SLUS-21261, 0x459B90) in Game/folderPause.cpp. */
+    Chao::CSD::RCPtr<Chao::CSD::CScene> GetScene() {
+        return m_scene;
+    }
     /* Sets the scene (inferred: the original has an out-of-line copy of this function in the first
      * file whose code calls it, at 0x800BAC10 in the USA release, as an inline member has). */
     void SetScene(const Chao::CSD::RCPtr<Chao::CSD::CScene> &scene) {

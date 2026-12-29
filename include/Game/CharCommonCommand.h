@@ -20,12 +20,13 @@ class WeaponVacuumBase;
  *
  * Each class declares the overrides of CharCommand's virtual functions that its original vtable
  * holds. The overrides, the vtables and the constructors are in Game/CharCommonCommand.cpp, except
- * SetAngleCommand's constructor (in Game/PlayerUtility.cpp) and those that are defined in their
- * classes here. The original has one copy of each of those, after the first function in the link
- * that constructs the command, where an inline function's out-of-line copy goes. None is expanded
- * at its uses, because each calls the inline constructor of the base class. The destructors are
- * implicit, except SpringCommand's and AnnounceAttackCommand's. The comment at a function gives its
- * address in USA (GUPE8P), for a constructor that is defined here the address of the copy.
+ * the constructors that are defined in their classes here. The original has one copy of each of
+ * those, after the first function in the link that constructs the command, where an inline
+ * function's out-of-line copy goes. None is expanded at its uses, because each calls the inline
+ * constructor of the base class. The North American Xbox release does expand some, for example
+ * SetAngleCommand's in TornadoTowing::Launch (0x1CD800). The destructors are implicit, except
+ * SpringCommand's and AnnounceAttackCommand's. The comment at a function gives its address in USA
+ * (GUPE8P), for a constructor that is defined here the address of the copy.
  *
  * Only the five commands from SetPositionCommand to AccelerateCommand override Execute. A receiver
  * can use them in another way instead, or only mark them as received: Player::Behavior::Grind, for
@@ -79,10 +80,12 @@ CHECK_SIZEOF(SetPositionCommand, 0x20);
  * (CharInfo::m_rotateOrder). */
 class SetAngleCommand : public CharCommand {
   public:
-    SetAngleCommand(const Angle3 &angles, RotateOrder order, int priority); /* 0x800B81F8 */
-    virtual void Execute(const boost::weak_ptr<CharInfo> &receiver);        /* 0x801DBBFC */
-    virtual std::string GetDescription() const;                             /* 0x801DBB70 */
-    virtual const char *GetName() const;                                    /* 0x801DBB64 */
+    /* 0x800B81F8 */
+    SetAngleCommand(const Angle3 &angles, RotateOrder order, int priority)
+        : CharCommand(TYPE_SET_ANGLE, priority), m_angles(angles), m_order(order) {}
+    virtual void Execute(const boost::weak_ptr<CharInfo> &receiver); /* 0x801DBBFC */
+    virtual std::string GetDescription() const;                      /* 0x801DBB70 */
+    virtual const char *GetName() const;                             /* 0x801DBB64 */
 
     /* 0x14 */ Angle3 m_angles;
     /* 0x20 */ RotateOrder m_order;
