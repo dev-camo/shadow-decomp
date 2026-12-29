@@ -19,7 +19,7 @@
 #include "Game/TTextureChangeManager.h"
 #include "Game/FileName.h"
 #include "Game/TOneFile.h"
-#include "Game/fn_8004E85C.h"
+#include "Game/AlignUp.h"
 #include "Game/TGameDefaultParam.h"
 #include "Game/EffectLauncher.h"
 #include "Game/AllocateMemory.h"
@@ -99,7 +99,7 @@ bool TPjsEventActionScene::StartLoadArchive() {
                 printf("[%s]次シーンのサイズで確保\n", m_archivePath);
                 m_bufferSize = nextSize;
             }
-            m_bufferSize = fn_8004E85C(m_bufferSize, 0x20);
+            m_bufferSize = AlignUp(m_bufferSize, 0x20);
         }
         SetMemoryAlignment(0x40);
         buffer = AllocateMemory(m_bufferSize, HEAP_ETC);

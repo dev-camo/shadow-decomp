@@ -2767,7 +2767,7 @@ __sinit_UnkHandleTable_80045E58_cpp = .text:0x80045F20; // type:function size:0x
 __ct__7Size<i>Fii = .text:0x80045F84; // type:function size:0xC scope:weak
 __ct__8Point<i>Fii = .text:0x80045F90; // type:function size:0xC scope:weak
 Unknown3__Q39Sonicteam6System5IHeapFv = .text:0x80045F9C; // type:function size:0x4
-AlignUp__FUlUl = .text:0x80045FA0; // type:function size:0x14
+AlignUp<Ul>__FUlUl = .text:0x80045FA0; // type:function size:0x14
 __dt__15LandDispManagerFv = .text:0x80045FB4; // type:function size:0x70
 FinishAll__15LandDispManagerFv = .text:0x80046024; // type:function size:0x74
 CreateAll__15LandDispManagerFv = .text:0x80046098; // type:function size:0xD4
@@ -3007,7 +3007,7 @@ __dt__Q35boost6detail65sp_counted_base_impl<P6Render,Q25boost24checked_deleter<6
 dispose__Q35boost6detail65sp_counted_base_impl<P6Render,Q25boost24checked_deleter<6Render>>Fv = .text:0x8004E774; // type:function size:0x28 scope:weak
 get_deleter__Q35boost6detail65sp_counted_base_impl<P6Render,Q25boost24checked_deleter<6Render>>FRCQ23std9type_info = .text:0x8004E79C; // type:function size:0x4C scope:weak
 __cl__Q25boost73function1<v,R14RednerDrawArgs,Q23std34allocator<Q25boost13function_base>>CFR14RednerDrawArgs = .text:0x8004E7E8; // type:function size:0x74 scope:weak
-fn_8004E85C = .text:0x8004E85C; // type:function size:0x14
+AlignUp<l>__FlUl = .text:0x8004E85C; // type:function size:0x14
 __dt__23UnkPtrListPool_80028B30Fv = .text:0x8004E870; // type:function size:0x64
 __dt__50UnkPtrListNode_80028B30<23UnkPoolElement_80028B30>Fv = .text:0x8004E8D4; // type:function size:0x4C scope:weak
 __ct__23UnkPtrListPool_80028B30Fl = .text:0x8004E920; // type:function size:0xD8
