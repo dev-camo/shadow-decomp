@@ -5,7 +5,7 @@
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/GadgetCharCollision.h"
-#include "Game/UnkObject_801695B8.h"
+#include "Game/GadgetUtility.h"
 #include "Game/AudioLoopHandle.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
@@ -53,7 +53,7 @@ class DashRing : public Gadget {
 
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
-    /* 0x40 */ boost::shared_ptr<UnkObject_801695B8> m_handle;
+    /* 0x40 */ boost::shared_ptr<GadgetUtility::Watcher> m_watcher;
     /* 0x48 */ DashRingParams m_params;
     /* 0x50 */ AudioLoopHandle m_sound;
 };

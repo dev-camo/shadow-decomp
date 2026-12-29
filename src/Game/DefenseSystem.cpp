@@ -17,6 +17,7 @@
 #include "Game/GadgetCollision.h"
 #include "Game/GadgetCrash3D.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/GadgetUtility.h"
 #include "Game/AngleConversion.h"
 #include "Game/MetersToUnits.h"
 #include "Game/SetAdapter.h"
@@ -264,7 +265,7 @@ void DefenseSystem::ChangeState(DefenseSystemSetState::State previous,
             WeakGadgetParticleCtrl weakParticleCtrl;
 
             weakParticleCtrl.ptr = m_particleCtrl;
-            m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
+            m_model->ForAllParts(GadgetUtility::AddPartToParticleCtrl, &weakParticleCtrl);
             m_particleCtrl->PlayExternal(-1);
         }
 
@@ -288,7 +289,7 @@ void DefenseSystem::ChangeState(DefenseSystemSetState::State previous,
             WeakGadgetParticleCtrl weakParticleCtrl;
 
             weakParticleCtrl.ptr = m_particleCtrl;
-            m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
+            m_model->ForAllParts(GadgetUtility::AddPartToParticleCtrl, &weakParticleCtrl);
             m_particleCtrl->PlayExternal(-1);
         }
 

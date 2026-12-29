@@ -21,6 +21,7 @@
 #include "Game/CharInfo.h"
 #include "Game/DebugDisp.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/GadgetUtility.h"
 #include "Game/MetersToUnits.h"
 #include "Game/CharCommonCommand.h"
 #include "Game/GameState.h"
@@ -584,7 +585,7 @@ void FootingMovable::SetupParticleCtrl() {
         WeakGadgetParticleCtrl weakParticleCtrl;
 
         weakParticleCtrl.ptr = m_particleCtrl;
-        m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
+        m_model->ForAllParts(GadgetUtility::AddPartToParticleCtrl, &weakParticleCtrl);
     }
     if (m_particleCtrl.get() != 0) {
         m_particleCtrl->PlayRefExternal(-1);

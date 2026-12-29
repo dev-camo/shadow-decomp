@@ -52,11 +52,11 @@ CHECK_SIZEOF(BAGunShipParams, 0x24);
  * ascending motion ends it only sets STATE_GONE and clears FLAG_ENGINE_SOUND; the next UpdateBody
  * calls Gadget::Deactivate and finishes the task. After OnDamage has set STATE_BROKEN, the state
  * switch of UpdateBody calls StartCrashEffect, passes Weapon::Kind::BigBarrel to
- * SpawnScatteringWeapon and kind 3 to fn_80169B80, calls Gadget::Deactivate and finishes the task.
- * It also drives a SetGenerator::Manager built from "ComId", "num" and "delay", rebuilt on every
- * update in STATE_INIT; the calls on it are skipped while its pointer is null. Behaviour inferred;
- * method names marked "(name inferred)" and the parameters' pointer and reference spellings are not
- * original. */
+ * SpawnScatteringWeapon and the preset 3 to GadgetUtility::StartVibrationWithPos, calls
+ * Gadget::Deactivate and finishes the task. It also drives a SetGenerator::Manager built from
+ * "ComId", "num" and "delay", rebuilt on every update in STATE_INIT; the calls on it are skipped
+ * while its pointer is null. Behaviour inferred; method names marked "(name inferred)" and the
+ * parameters' pointer and reference spellings are not original. */
 class BAGunShip : public Gadget {
   public:
     /* m_state values (names inferred from what each state does and the motions in

@@ -10,6 +10,7 @@
 #include "Game/GadgetCallback.h"
 #include "Game/GadgetParamCursor.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/GadgetUtility.h"
 #include "Game/SwitchManager.h"
 #include "Game/AudioManager.h"
 #include "Game/CharaColliManager.h"
@@ -92,7 +93,7 @@ void SetBaseDoor::UpdateBody(float dt) {
             WeakGadgetParticleCtrl weakParticleCtrl;
 
             weakParticleCtrl.ptr = m_particleCtrl;
-            m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
+            m_model->ForAllParts(GadgetUtility::AddPartToParticleCtrl, &weakParticleCtrl);
         }
         if (m_particleCtrl.get() != 0) {
             m_particleCtrl->PlayRefExternal(-1);
@@ -103,7 +104,7 @@ void SetBaseDoor::UpdateBody(float dt) {
             WeakGadgetParticleCtrl weakParticleCtrl;
 
             weakParticleCtrl.ptr = m_motionParticleCtrl;
-            m_motionModel->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
+            m_motionModel->ForAllParts(GadgetUtility::AddPartToParticleCtrl, &weakParticleCtrl);
         }
         break;
 

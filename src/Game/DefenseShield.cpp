@@ -9,6 +9,7 @@
 #include "Game/CharInfo.h"
 #include "Game/GadgetCollision.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/GadgetUtility.h"
 #include "Game/SetAdapter.h"
 #include "Game/SwitchManager.h"
 #include "Game/AudioManager.h"
@@ -139,7 +140,7 @@ void DefenseShield::ChangeState(State previousState, State state) {
             WeakGadgetParticleCtrl weakParticleCtrl;
 
             weakParticleCtrl.ptr = m_particleCtrl;
-            m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
+            m_model->ForAllParts(GadgetUtility::AddPartToParticleCtrl, &weakParticleCtrl);
             m_particleCtrl->PlayRefExternal(-1);
         }
 
@@ -165,7 +166,7 @@ void DefenseShield::ChangeState(State previousState, State state) {
             WeakGadgetParticleCtrl weakParticleCtrl;
 
             weakParticleCtrl.ptr = m_particleCtrl;
-            m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
+            m_model->ForAllParts(GadgetUtility::AddPartToParticleCtrl, &weakParticleCtrl);
             m_particleCtrl->PlayRefExternal(-1);
         }
 

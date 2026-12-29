@@ -323,9 +323,4 @@ CHECK_SIZEOF(GadgetModelInfo, 0x74);
 boost::shared_ptr<GadgetModelInfo> CreateGadgetModelInfo(ResourceKey key, const char *fileName);
 boost::shared_ptr<GadgetModelInfo> CreateGadgetModelInfo(ResourceKey key, int index);
 
-/* Looks for the frame with the id arg3 in the model's part arg2, stores the frame's world matrix in
- * matrix and returns whether it was found (behaviour inferred from its ForAllParts callback). */
-extern "C" bool fn_80169EF0(Matrix34 *matrix, boost::shared_ptr<GadgetModelInfo> model, int arg2,
-                            int arg3);
-
 #endif

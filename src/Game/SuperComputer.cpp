@@ -8,6 +8,7 @@
 #include "Game/CharInfo.h"
 #include "Game/GadgetCrash3D.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/GadgetUtility.h"
 #include "Game/MetersToUnits.h"
 #include "Game/MissionManager.h"
 #include "Game/SwitchManager.h"
@@ -230,7 +231,7 @@ void SetSuperComputer::EnterDamageStage(DamageStage stage) {
 
             WeakGadgetParticleCtrl weakParticleCtrl;
             weakParticleCtrl.ptr = m_particleCtrl;
-            m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
+            m_model->ForAllParts(GadgetUtility::AddPartToParticleCtrl, &weakParticleCtrl);
         }
         if (m_particleCtrl.get() != 0) {
             m_particleCtrl->PlayExternal(25);
@@ -265,7 +266,7 @@ void SetSuperComputer::EnterDamageStage(DamageStage stage) {
 
             WeakGadgetParticleCtrl weakParticleCtrl;
             weakParticleCtrl.ptr = m_particleCtrl;
-            m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
+            m_model->ForAllParts(GadgetUtility::AddPartToParticleCtrl, &weakParticleCtrl);
         }
         if (m_particleCtrl.get() != 0) {
             m_particleCtrl->PlayExternal(-1);

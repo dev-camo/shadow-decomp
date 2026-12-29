@@ -19,8 +19,7 @@
 #include "Game/Target.h"
 #include "Game/GadgetCharCollision.h"
 #include "Game/SwitchManager.h"
-#include "Game/UnkObject_801695B8.h"
-#include "Game/fn_80169BB0.h"
+#include "Game/GadgetUtility.h"
 #include "Game/ResourceManager.h"
 #include "Game/GadgetData.h"
 #include "Game/AudioManager.h"
@@ -53,7 +52,7 @@ CHECK_SIZEOF(CircusBallParams, 0x10);
 struct CircusBallHitContext {
     CircusBallHitContext() : m_params(0), m_position(0), m_hit(false) {}
 
-    /* 0x00 */ boost::shared_ptr<UnkObject_801695B8> m_handle;
+    /* 0x00 */ boost::shared_ptr<GadgetUtility::Watcher> m_watcher;
     /* 0x08 */ boost::weak_ptr<GadgetCharInfo> m_charInfo;
     /* 0x10 */ const CircusBallParams *m_params;
     /* 0x14 */ const Vector3 *m_position;
@@ -78,7 +77,7 @@ static void LaunchChar(boost::shared_ptr<CharInfo> hit, void *arg) {
         return;
     }
 
-    if (context->m_handle->Check(boost::weak_ptr<CharInfo>(hit))) {
+    if (context->m_watcher->Check(boost::weak_ptr<CharInfo>(hit))) {
         return;
     }
 
@@ -115,7 +114,7 @@ static void LaunchChar(boost::shared_ptr<CharInfo> hit, void *arg) {
     hit->ReceiveCommand(new SetVelocityCommand(direction, 4));
     hit->ReceiveCommand(new Player::LaunchCommand(0, 4));
 
-    fn_80169BB0(boost::weak_ptr<CharInfo>(hit), 5);
+    GadgetUtility::StartVibration(boost::weak_ptr<CharInfo>(hit), 5);
 
     AudioManager::Instance()->Play(SE_Z4046_BOUNCING, 0, 0);
     context->m_hit = true;
@@ -160,7 +159,7 @@ class CircusBall : public Gadget {
 
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
-    /* 0x40 */ boost::shared_ptr<UnkObject_801695B8> m_handle;
+    /* 0x40 */ boost::shared_ptr<GadgetUtility::Watcher> m_watcher;
     /* 0x48 */ boost::shared_ptr<Target> m_object;
     /* 0x50 */ GadgetBuilder::GadgetData *m_gadgetData;
     /* 0x54 */ CircusBallParams m_params;
@@ -185,11 +184,11 @@ CircusBall::CircusBall(Task *parent, SetAdapter *owner) : Gadget(parent, owner) 
     m_model->EnableMotionYMove();
     m_position.Clear();
     UpdateModelMatrix();
-    m_handle = fn_801695B8();
+    m_watcher = GadgetUtility::CreateWatcher();
 }
 
 CircusBall::~CircusBall() {
-    fn_8016952C(m_handle);
+    GadgetUtility::ReleaseWatcher(m_watcher);
     Target::Release(m_object);
 }
 
@@ -201,8 +200,8 @@ void CircusBall::StartCollision() {
 }
 
 void CircusBall::UpdateBody(float dt) {
-    if (m_handle.get() != 0) {
-        m_handle->Update(dt);
+    if (m_watcher.get() != 0) {
+        m_watcher->Update(dt);
     }
 
     if (m_model.get() != 0) {
@@ -299,7 +298,7 @@ void CircusBall::UpdateModelMatrix() {
 void CircusBall::OnCollision(ColliDetectArgs &args) {
     CircusBallHitContext context;
 
-    context.m_handle = m_handle;
+    context.m_watcher = m_watcher;
     context.m_charInfo = m_charInfo;
     context.m_params = &m_params;
     context.m_position = &m_position;

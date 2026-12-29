@@ -22,6 +22,7 @@
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
 #include "Game/GadgetParticleCtrl.h"
+#include "Game/GadgetUtility.h"
 #include "Game/StageManager.h"
 #include "Game/MissionManager.h"
 #include "Game/SoundId.h"
@@ -64,8 +65,8 @@ class PathControl {
     /* Goes on to the next route. Returns false when there is none (the route number stays one
      * past the last) or when SetupPath returns false for it. */
     bool NextRoute();
-    /* Returns false when charInfo has expired. Otherwise, unless fn_80169CD0 returns true, moves
-     * the speed towards the target speed by the scaled frame time
+    /* Returns false when charInfo has expired. Otherwise, unless GadgetUtility::IsEventAction
+     * returns true, moves the speed towards the target speed by the scaled frame time
      * (g_gameState.frameTime.character.time), not past it, and adds 20 * speed * that time to the
      * distance; then moves the character info's position and rotation to that distance along the
      * path with AdvanceAlongPath, whose result it returns. */
@@ -109,7 +110,7 @@ bool PathControl::SetupPath() {
 
 bool PathControl::Update(boost::weak_ptr<CharInfo> charInfo) {
     if (boost::shared_ptr<CharInfo> info = charInfo.lock()) {
-        if (!fn_80169CD0()) {
+        if (!GadgetUtility::IsEventAction()) {
             if (m_targetSpeed > m_speed) {
                 m_speed += g_gameState.frameTime.character.time;
                 if (m_speed > m_targetSpeed) {
@@ -185,7 +186,7 @@ void Controller::Resume() {
 }
 
 void Controller::Update(float dt) {
-    if (!fn_80169CD0()) {
+    if (!GadgetUtility::IsEventAction()) {
         m_waitTime -= dt;
         if (m_waitTime < 0.0f) {
             m_waitTime = 0.0f;

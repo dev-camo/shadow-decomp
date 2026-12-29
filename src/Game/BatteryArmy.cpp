@@ -17,11 +17,10 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/CharCommonCommand.h"
 #include "Game/PlayerCommand.h"
-#include "Game/UnkFrameSearch_80169E8C.h"
+#include "Game/GadgetUtility.h"
 #include "Game/GameState.h"
 #include "Game/CameraManager.h"
 #include "Game/PJSCameraIds.h"
-#include "Game/fn_80169BB0.h"
 #include "Game/Bullet.h"
 #include "Game/ResourceManager.h"
 #include "Game/BulletHit.h"
@@ -159,24 +158,24 @@ void BatteryArmy::OnCommand(CharCommand *command) {
 
 void BatteryArmy::UpdateModel() {
     if (!m_flags.Test(FLAG_FRAMES_FOUND) && m_model.get() != 0) {
-        UnkFrameSearch_80169E8C search;
+        GadgetUtility::FrameSearch search;
 
         for (int i = 0; i < 4; i++) {
             search.id = s_frameIds[i];
             search.frame = 0;
-            m_model->ForAllParts(fn_80169E8C, &search);
+            m_model->ForAllParts(GadgetUtility::FindFrame, &search);
             m_frames[i] = search.frame;
             m_frameMatrices[i] = search.frame->modelling;
         }
 
         search.id = 0x7E4;
         search.frame = 0;
-        m_model->ForAllParts(fn_80169E8C, &search);
+        m_model->ForAllParts(GadgetUtility::FindFrame, &search);
         m_cameraFrame = search.frame;
 
         search.id = 0x7DA;
         search.frame = 0;
-        m_model->ForAllParts(fn_80169E8C, &search);
+        m_model->ForAllParts(GadgetUtility::FindFrame, &search);
         field_0x1D4 = search.frame;
 
         m_flags.Set(FLAG_FRAMES_FOUND);
@@ -332,7 +331,7 @@ float BatteryArmy::Shoot() {
 
         Weapon::Bullet::Create(Weapon::Kind::GunBattery, params);
         Weapon::PlayShootEffect(Weapon::Kind::GunBattery, ToMatrix34(ltm));
-        fn_80169BB0(GetShotOwner(), 2);
+        GadgetUtility::StartVibration(GetShotOwner(), 2);
     }
 
     return 0.2f;

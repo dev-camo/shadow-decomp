@@ -15,7 +15,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/Target.h"
-#include "Game/UnkFrameSearch_80169E8C.h"
+#include "Game/GadgetUtility.h"
 #include "Game/MissionManager.h"
 #include "Game/MessageManager.h"
 #include "Game/GiMissionTarget.h"
@@ -91,7 +91,7 @@ void SetEscapePlane::Initialize() {
 
         WeakGadgetParticleCtrl weakParticleCtrl;
         weakParticleCtrl.ptr = m_particleCtrl;
-        m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
+        m_model->ForAllParts(GadgetUtility::AddPartToParticleCtrl, &weakParticleCtrl);
     }
     if (m_particleCtrl.get() != 0) {
         m_particleCtrl->PlayRefExternal(-1);
@@ -292,7 +292,7 @@ void SetEscapePlane::SetStage(Stage stage) {
 
             WeakGadgetParticleCtrl weakParticleCtrl;
             weakParticleCtrl.ptr = m_particleCtrl;
-            m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
+            m_model->ForAllParts(GadgetUtility::AddPartToParticleCtrl, &weakParticleCtrl);
         }
         if (m_particleCtrl.get() != 0) {
             m_particleCtrl->PlayRefExternal(25);
@@ -353,12 +353,12 @@ void SetEscapePlane::SetStage(Stage stage) {
 }
 
 void SetEscapePlane::FindFrames() {
-    UnkFrameSearch_80169E8C search;
+    GadgetUtility::FrameSearch search;
 
     for (int i = 0; i < 3; i++) {
         search.id = s_frameIds[i];
         search.frame = 0;
-        m_model->ForAllParts(fn_80169E8C, &search);
+        m_model->ForAllParts(GadgetUtility::FindFrame, &search);
         m_frames[i] = search.frame;
 
         m_targets[i] = Target::Create(Target::Status::Weapon);

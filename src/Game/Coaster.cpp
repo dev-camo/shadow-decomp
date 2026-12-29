@@ -26,6 +26,7 @@
 #include "Game/GadgetCrash3D.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/GadgetUtility.h"
 #include "Game/MetersToUnits.h"
 #include "Game/MinMax.h"
 #include "Game/PathCtrl.h"
@@ -237,7 +238,7 @@ Coaster::Coaster(Task *parent, SetAdapter *owner)
 
     WeakGadgetParticleCtrl weakParticleCtrl;
     weakParticleCtrl.ptr = m_particleCtrl;
-    m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
+    m_model->ForAllParts(GadgetUtility::AddPartToParticleCtrl, &weakParticleCtrl);
 }
 
 Coaster::~Coaster() {

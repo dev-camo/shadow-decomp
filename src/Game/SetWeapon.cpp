@@ -22,7 +22,7 @@
 #include "Game/CollisionManager.h"
 #include "Game/Weapon.h"
 #include "Game/ResourceRequest.h"
-#include "Game/fn_80169BE4.h"
+#include "Game/GadgetUtility.h"
 #include "Game/Geometry.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
@@ -78,7 +78,7 @@ void Arms::Update(float dt) {
 }
 
 bool Arms::IsFarFromCameras(float squaredDistance) {
-    return fn_80169BE4(&m_charInfo->m_position, squaredDistance);
+    return GadgetUtility::IsFarFromCameras(&m_charInfo->m_position, squaredDistance);
 }
 
 void Arms::SetTransform(const Vector3 *position, Angle3 *rotation) {

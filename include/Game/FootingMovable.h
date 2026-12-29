@@ -161,7 +161,8 @@ class FootingMovable : public Gadget {
     /* When there is no particle control but a model, attempts to create one
      * (CreateGadgetParticleCtrl returns an empty pointer when its allocation fails) and passes a
      * weak pointer to it, possibly empty, to the model's parts (GadgetModelInfo::ForAllParts with
-     * AddPartToParticleCtrl); then calls its PlayRefExternal(-1) when there is one. */
+     * GadgetUtility::AddPartToParticleCtrl); then calls its PlayRefExternal(-1) when there is
+     * one. */
     void SetupParticleCtrl();
     /* The character info's command handler: a SetTransparentCommand with m_enable set passes
      * m_alpha to the model's SetOpacity and, for up to 16 ranges of the selected model entry's

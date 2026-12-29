@@ -11,6 +11,7 @@
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/GadgetUtility.h"
 #include "Game/MetersToUnits.h"
 #include "Game/MissionManager.h"
 #include "Game/CameraManager.h"
@@ -90,7 +91,7 @@ BDHologram::BDHologram(Task *parent, SetAdapter *owner)
 
         WeakGadgetParticleCtrl weakParticleCtrl;
         weakParticleCtrl.ptr = m_particleCtrl;
-        m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
+        m_model->ForAllParts(GadgetUtility::AddPartToParticleCtrl, &weakParticleCtrl);
     }
     if (m_particleCtrl.get() != 0) {
         m_particleCtrl->PlayRefExternal(-1);

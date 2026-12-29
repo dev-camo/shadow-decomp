@@ -19,6 +19,7 @@
 #include "Game/GadgetCollision.h"
 #include "Game/GadgetCrash3D.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/GadgetUtility.h"
 #include "Game/MetersToUnits.h"
 #include "Game/Mission.h"
 #include "Game/GameState.h"
@@ -82,7 +83,7 @@ CityBombBig::CityBombBig(Task *parent, SetAdapter *owner) : Gadget(parent, owner
         WeakGadgetParticleCtrl weakParticleCtrl;
 
         weakParticleCtrl.ptr = m_particleCtrl;
-        m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
+        m_model->ForAllParts(GadgetUtility::AddPartToParticleCtrl, &weakParticleCtrl);
     }
     m_particleCtrl->PlayExternal(1);
 

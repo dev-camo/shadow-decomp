@@ -106,8 +106,9 @@ class BreakableOrnament : public Gadget {
      * wreck's collision following it, and enters STATE_WRECK_MOTION; otherwise enters STATE_BROKEN,
      * with the collision when the crash info names one. The results of CreateModel,
      * EnableCollisionSetting and RequestMotion are ignored. Then creates a new particle control for
-     * the parts of the model (CreateGadgetParticleCtrl, AddPartToParticleCtrl), starts the loop of
-     * the sound with the wreck model's name when there is one and returns true (name inferred). */
+     * the parts of the model (CreateGadgetParticleCtrl, GadgetUtility::AddPartToParticleCtrl),
+     * starts the loop of the sound with the wreck model's name when there is one and returns true
+     * (name inferred). */
     bool ShowBrokenModel();
 
     static const char *s_name;

@@ -5,7 +5,7 @@
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/BitSet.h"
-#include "Game/UnkObject_801695B8.h"
+#include "Game/GadgetUtility.h"
 #include "boost/shared_ptr.hpp"
 #include <dolphin/types.h>
 #include "layout_check.h"
@@ -73,7 +73,7 @@ class Gong : public Gadget {
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model0;
     /* 0x40 */ boost::shared_ptr<GadgetModelInfo> m_model1;
     /* 0x48 */ boost::shared_ptr<GadgetModelInfo> m_model2;
-    /* 0x50 */ boost::shared_ptr<UnkObject_801695B8> m_handle;
+    /* 0x50 */ boost::shared_ptr<GadgetUtility::Watcher> m_watcher;
     /* 0x58 */ GongParams m_params;
     /* 0x5C */ State m_state;
     /* 0x60 */ s32 m_hitCount; /* the model 1 collisions that hit a character */

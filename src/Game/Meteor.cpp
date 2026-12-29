@@ -17,6 +17,7 @@
 #include "Game/GadgetCollision.h"
 #include "Game/GadgetCrash3D.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/GadgetUtility.h"
 #include "Game/Meteor.h"
 #include "Game/Meteors.h"
 #include "Game/MetersToUnits.h"
@@ -72,7 +73,7 @@ Meteor::Meteor(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_state
     {
         WeakGadgetParticleCtrl weakParticleCtrl;
         weakParticleCtrl.ptr = m_particleCtrl;
-        m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
+        m_model->ForAllParts(GadgetUtility::AddPartToParticleCtrl, &weakParticleCtrl);
         m_particleCtrl->PlayRefExternal(-1);
     }
 
@@ -172,7 +173,7 @@ void Meteor::UpdateBody(float dt) {
         for (u32 i = 0; i < 3; i++) {
             Matrix34 matrix;
 
-            if (fn_80169EF0(&matrix, m_model, 0, s_partIds[i])) {
+            if (GadgetUtility::GetPartFrameMatrix(&matrix, m_model, 0, s_partIds[i])) {
                 Vector3 position(GetTranslation(&matrix));
                 Vector3 direction(position - m_charInfo->m_position);
 

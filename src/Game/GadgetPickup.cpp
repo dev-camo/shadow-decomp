@@ -5,7 +5,7 @@
  * inlining emits functions last-defined first). */
 #include "Game/GadgetPickup.h"
 #include "Game/MetersToUnits.h"
-#include "Game/fn_80169BE4.h"
+#include "Game/GadgetUtility.h"
 #include "Game/TaskManager.h"
 
 namespace GadgetPickup {
@@ -39,7 +39,7 @@ void PickupBaseTask::Update(float dt) {
         Finish();
     }
 
-    if (m_radiusSq > 0.0f && fn_80169BE4(&m_unit->m_position, m_radiusSq)) {
+    if (m_radiusSq > 0.0f && GadgetUtility::IsFarFromCameras(&m_unit->m_position, m_radiusSq)) {
         Finish();
     }
 }

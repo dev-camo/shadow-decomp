@@ -14,6 +14,7 @@
 #include "Game/CharInfo.h"
 #include "Game/GadgetCallback.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/GadgetUtility.h"
 #include "Game/AudioManager.h"
 #include "Game/PlayerUtility.h"
 #include "Game/CharaColliManager.h"
@@ -121,7 +122,7 @@ void FireRing::UpdateBody(float dt) {
 
             WeakGadgetParticleCtrl weakParticleCtrl;
             weakParticleCtrl.ptr = m_particleCtrl;
-            m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
+            m_model->ForAllParts(GadgetUtility::AddPartToParticleCtrl, &weakParticleCtrl);
         }
 
         if (m_particleCtrl.get() != 0) {

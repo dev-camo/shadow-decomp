@@ -10,7 +10,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/MissionManager.h"
 #include "Game/SwitchManager.h"
-#include "Game/fn_80169BB0.h"
+#include "Game/GadgetUtility.h"
 #include "Game/AudioManager.h"
 #include "Game/ResourceRequest.h"
 #include "Game/Geometry.h"
@@ -77,7 +77,7 @@ void SetMagmaGuard::UpdateBody(float dt) {
 
             WeakGadgetParticleCtrl weakParticleCtrl;
             weakParticleCtrl.ptr = m_particleCtrl;
-            m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
+            m_model->ForAllParts(GadgetUtility::AddPartToParticleCtrl, &weakParticleCtrl);
         }
 
         u32 ownerFlags;
@@ -185,7 +185,7 @@ void SetMagmaGuard::OnDamage(AttackCallbackParam &param) {
         if (m_health <= 0.0f) {
             m_state = STATE_ACTIVATING;
             m_flags.Set(FLAG_ACTIVATED);
-            fn_80169AEC(7, 2.0f, &m_charInfo->m_position);
+            GadgetUtility::StartTimedVibrationWithPos(7, 2.0f, &m_charInfo->m_position);
         } else {
             m_model->RequestMotion(0, 2);
             m_recoveryTime = 0.5f;

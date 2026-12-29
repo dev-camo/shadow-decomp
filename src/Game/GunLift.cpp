@@ -16,6 +16,7 @@
 #include "Game/AngleConversion.h"
 #include "Game/CharInfo.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/GadgetUtility.h"
 #include "Game/MinMax.h"
 #include "Game/CharCommonCommand.h"
 #include "Game/PlayerCommand.h"
@@ -151,14 +152,14 @@ void GunLift::OnStart() {
     {
         WeakGadgetParticleCtrl weakParticleCtrl;
         weakParticleCtrl.ptr = m_liftParticleCtrl;
-        m_liftModel->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
+        m_liftModel->ForAllParts(GadgetUtility::AddPartToParticleCtrl, &weakParticleCtrl);
     }
 
     m_turretParticleCtrl = CreateGadgetParticleCtrl();
     {
         WeakGadgetParticleCtrl weakParticleCtrl;
         weakParticleCtrl.ptr = m_turretParticleCtrl;
-        m_turretModel->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
+        m_turretModel->ForAllParts(GadgetUtility::AddPartToParticleCtrl, &weakParticleCtrl);
     }
 
     m_liftParticleCtrl->PlayRefExternal(500);
@@ -177,7 +178,7 @@ void GunLift::GetSeatTransform(Vector3 *position, Angle3 *rotation) {
     Matrix34 matrix;
 
     matrix = g_identityMatrix;
-    fn_80169EF0(&matrix, m_turretModel, 1, 10);
+    GadgetUtility::GetPartFrameMatrix(&matrix, m_turretModel, 1, 10);
 
     if (position != 0) {
         GetTranslation(position, &matrix);
@@ -233,7 +234,7 @@ void GunLift::StartDriving(const boost::weak_ptr<CharInfo> &character) {
     {
         WeakGadgetParticleCtrl weakParticleCtrl;
         weakParticleCtrl.ptr = m_gunParticleCtrl;
-        m_gunModel->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
+        m_gunModel->ForAllParts(GadgetUtility::AddPartToParticleCtrl, &weakParticleCtrl);
     }
     m_gunParticleCtrl->PlayRefExternal(502);
 
@@ -463,7 +464,7 @@ void GunLift::UpdateMatrices(float dt) {
     Matrix34 matrix;
 
     matrix = g_identityMatrix;
-    fn_80169EF0(&matrix, m_liftModel, 0, 1);
+    GadgetUtility::GetPartFrameMatrix(&matrix, m_liftModel, 0, 1);
     GetTranslation(&m_turretInfo->m_position, &matrix);
     GetRotYXZ(&m_turretInfo->m_rotation, &matrix);
     m_turretInfo->m_rotation.y += m_turretYaw;
@@ -475,7 +476,7 @@ void GunLift::UpdateMatrices(float dt) {
     matrix.RotateY(m_turretInfo->m_rotation.y);
     m_turretModel->SetMatrix(&matrix);
 
-    fn_80169EF0(&m_gunMatrix, m_turretModel, 1, 2);
+    GadgetUtility::GetPartFrameMatrix(&m_gunMatrix, m_turretModel, 1, 2);
     GetTranslation(&m_gunInfo->m_position, &m_gunMatrix);
     GetRotZXY(&m_gunInfo->m_rotation, &m_gunMatrix);
     m_gunInfo->m_rotation.x += m_gunPitch;

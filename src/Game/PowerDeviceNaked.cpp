@@ -14,6 +14,7 @@
 #include "Game/GadgetCrash3D.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/GadgetUtility.h"
 #include "Game/MetersToUnits.h"
 #include "Game/SetAdapterState.h"
 #include "Game/Target.h"
@@ -332,7 +333,7 @@ void PowerDeviceNaked::EnterState(State state) {
             WeakGadgetParticleCtrl weakParticleCtrl;
 
             weakParticleCtrl.ptr = m_particleCtrl;
-            m_coreModel->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
+            m_coreModel->ForAllParts(GadgetUtility::AddPartToParticleCtrl, &weakParticleCtrl);
         }
 
         ApplyDamageLevel();

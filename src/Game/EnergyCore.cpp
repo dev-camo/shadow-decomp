@@ -22,7 +22,7 @@
 #include "Game/BitSet.h"
 #include "Game/GadgetCharCollision.h"
 #include "Game/CharaColliManager.h"
-#include "Game/fn_80169BE4.h"
+#include "Game/GadgetUtility.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
@@ -231,7 +231,7 @@ void EnergyCoreTask::Update(float dt) {
 
     if (m_core->IsTouched()) {
         Finish();
-    } else if (fn_80169BE4(&m_position, m_rangeSquared)) {
+    } else if (GadgetUtility::IsFarFromCameras(&m_position, m_rangeSquared)) {
         Finish();
     }
 }

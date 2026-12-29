@@ -9,6 +9,7 @@
 #include "Game/BreakRoad.h"
 #include "Game/CharInfo.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/GadgetUtility.h"
 #include "Game/SwitchManager.h"
 #include "Game/AudioManager.h"
 #include "Game/ResourceRequest.h"
@@ -76,7 +77,7 @@ void BreakRoad::UpdateBody(float dt) {
         m_particleCtrl = CreateGadgetParticleCtrl();
         WeakGadgetParticleCtrl weakParticleCtrl;
         weakParticleCtrl.ptr = m_particleCtrl;
-        m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
+        m_model->ForAllParts(GadgetUtility::AddPartToParticleCtrl, &weakParticleCtrl);
         m_particleCtrl->Play(-1);
         m_state = STATE_BREAKING;
         AudioManager::Instance()->Play(SE_Z1084_STREETDOWN1, 0, 0);

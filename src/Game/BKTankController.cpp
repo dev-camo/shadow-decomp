@@ -19,6 +19,7 @@
 #include "Game/RailRoute.h"
 #include "Game/ResourceManager.h"
 #include "Game/GadgetParticleCtrl.h"
+#include "Game/GadgetUtility.h"
 #include "Game/StageManager.h"
 #include "Game/MissionManager.h"
 #include "boost/bind.hpp"
@@ -59,12 +60,13 @@ class PathControl {
     /* Goes on to the next route. Returns false when there is none (the route number stays one
      * past the last) or when SetupPath returns false for it. */
     bool NextRoute();
-    /* Does nothing and returns false while fn_80169CD0 returns true or when charInfo has expired.
-     * Otherwise takes speed * dt + 0.5 * acceleration * dt * dt as the step and changes the speed
-     * by acceleration * dt (added while the target speed is higher, subtracted while it is lower);
-     * when that passes the target speed, the speed becomes the target speed and the step that speed
-     * times dt. Adds the step to the distance and moves the character info's position and rotation
-     * to that distance along the path with AdvanceAlongPath, whose result it returns. */
+    /* Does nothing and returns false while GadgetUtility::IsEventAction returns true or when
+     * charInfo has expired. Otherwise takes speed * dt + 0.5 * acceleration * dt * dt as the step
+     * and changes the speed by acceleration * dt (added while the target speed is higher,
+     * subtracted while it is lower); when that passes the target speed, the speed becomes the
+     * target speed and the step that speed times dt. Adds the step to the distance and moves the
+     * character info's position and rotation to that distance along the path with AdvanceAlongPath,
+     * whose result it returns. */
     bool Update(float dt, boost::weak_ptr<CharInfo> charInfo);
     /* Sets the speed and the target speed to 150 and the acceleration to 0, then sets up the path
      * of the current route (switchedPath when switched is 1, otherwise defaultPath). When that path
@@ -103,7 +105,7 @@ bool PathControl::SetupPath() {
 }
 
 bool PathControl::Update(float dt, boost::weak_ptr<CharInfo> charInfo) {
-    if (fn_80169CD0()) {
+    if (GadgetUtility::IsEventAction()) {
         return false;
     }
 

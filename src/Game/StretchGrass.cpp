@@ -28,7 +28,7 @@
 #include "Game/PlayerCommand.h"
 #include "Game/PlayerBehaviorExternalControl.h"
 #include "Game/GadgetCharCollision.h"
-#include "Game/fn_80169BB0.h"
+#include "Game/GadgetUtility.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
 #include "Game/CharaColliManager.h"
@@ -167,7 +167,7 @@ static void CatchOrLaunchChar(boost::shared_ptr<CharInfo> hit, void *arg) {
         hit->ReceiveCommand(new SetVelocityCommand(direction, 4));
         hit->ReceiveCommand(new Player::LaunchCommand(0, 4));
 
-        fn_80169BB0(boost::weak_ptr<CharInfo>(hit), 5);
+        GadgetUtility::StartVibration(boost::weak_ptr<CharInfo>(hit), 5);
 
         context->m_state->field_0x28 = 1;
     }

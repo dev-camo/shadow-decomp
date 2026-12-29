@@ -11,6 +11,7 @@
 #include "Game/CharCommandUnit.h"
 #include "Game/CharInfo.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/GadgetUtility.h"
 #include "Game/MetersToUnits.h"
 #include "Game/MissionClearCollision.h"
 #include "Game/GameState.h"
@@ -158,7 +159,7 @@ void Researcher::SetupModel() {
 
     WeakGadgetParticleCtrl weakParticleCtrl;
     weakParticleCtrl.ptr = m_particleCtrl;
-    m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
+    m_model->ForAllParts(GadgetUtility::AddPartToParticleCtrl, &weakParticleCtrl);
 }
 
 void Researcher::UpdateModelMatrix() {

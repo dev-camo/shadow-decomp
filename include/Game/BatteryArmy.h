@@ -133,8 +133,8 @@ class BatteryArmy : public TVehicleBase {
     void UpdateAimEffect();
     /* When m_frames[2] is set, shoots a bullet of Weapon::Kind::GunBattery from there along the
      * frame's z axis (Weapon::Bullet::Create), passes the frame's world matrix, converted by
-     * ToMatrix34, to Weapon::PlayShootEffect (the same kind) and kind 2 to fn_80169BB0. Returns
-     * 0.2, the time to the next shot (name inferred). */
+     * ToMatrix34, to Weapon::PlayShootEffect (the same kind) and the preset 2 to
+     * GadgetUtility::StartVibration. Returns 0.2, the time to the next shot (name inferred). */
     float Shoot();
 
     /* 0x09C */ boost::shared_ptr<GadgetModelInfo> m_model;

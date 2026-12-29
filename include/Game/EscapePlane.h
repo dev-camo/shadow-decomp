@@ -97,8 +97,8 @@ class SetEscapePlane : public PathObject {
      * frames, creates m_missionTarget (GiMissionTarget::Create(Mission::Type::Dark, 1)) and passes
      * it true (GiMissionTarget::SetVisible), places the models, resets the timers, the state,
      * m_hitRangeId and the flags, and, when there is a first model, creates m_particleCtrl and
-     * passes it to the model's parts (AddPartToParticleCtrl); when m_particleCtrl is not null it
-     * passes it -1 (PlayRefExternal). */
+     * passes it to the model's parts (GadgetUtility::AddPartToParticleCtrl); when m_particleCtrl is
+     * not null it passes it -1 (PlayRefExternal). */
     virtual void Initialize();
     virtual void UnkSlot3();
     /* When there is a hangar model, passes it a matrix built from the identity, translated by the

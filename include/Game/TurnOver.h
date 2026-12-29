@@ -79,24 +79,26 @@ class TurnOverTask : public Gadget {
      * by dt, runs the state, then calls UpdatePositions. The timer tests are m_timer <= 0.0f (false
      * for NaN).
      * - STATE_RESET: when there is a model, creates the particle control (CreateGadgetParticleCtrl)
-     *   and hands it to the model's parts (AddPartToParticleCtrl); passes 4 to its PlayRefExternal
-     *   when there is one; enters STATE_IDLE.
+     *   and hands it to the model's parts (GadgetUtility::AddPartToParticleCtrl); passes 4 to its
+     *   PlayRefExternal when there is one; enters STATE_IDLE.
      * - STATE_IDLE: nothing (it waits for a ReadyCommand).
      * - STATE_LIFTING: while SOUND_FLAG_LIFTUP_REQUESTED is clear, counts m_timer down by dt and,
      *   once it is <= 0, passes SOUND_LIFTUP to PlaySound and sets the bit, also when there is no
      *   such sound.
      * - STATE_CANCELLING: once the model's IsMotionEnd reports true for the entry, enters
      *   STATE_IDLE, passes 1 to the particle control's Play when there is one, passes 5 and the
-     *   character info's position to fn_80169B80 and SOUND_CANCEL to PlaySound, whose lookup can
-     *   fail as well.
+     *   character info's position to GadgetUtility::StartVibrationWithPos and SOUND_CANCEL to
+     *   PlaySound, whose lookup can fail as well.
      * - STATE_TURNING: when m_motion has expired, enters STATE_WAITING, passes -1 to the probe's
      *   Disable when m_charCollision is not null and passes 8, 2.0 and the character info's
-     *   position to fn_80169AEC. Otherwise, when stMtnControlWorkFlag(motion, 0, 3,
-     *   ST_MTN_FLAG_CTRL_READ) is nonzero, it enters STATE_WAITING and calls Disable(-1) the same
-     *   way (without the fn_80169AEC call); in either case of that test it then passes the sound id
-     *   of the motion's event 0x5001 and the character info's position to AudioManager::Play (which
-     *   returns without playing for the id 0xFFFF) and passes the value of event 0x5000 to the
-     *   particle control's Play (when there is one), for each event that stMtnGetEventData reports.
+     *   position to GadgetUtility::StartTimedVibrationWithPos. Otherwise, when
+     *   stMtnControlWorkFlag(motion, 0, 3, ST_MTN_FLAG_CTRL_READ) is nonzero, it enters
+     *   STATE_WAITING and calls Disable(-1) the same way (without the
+     *   GadgetUtility::StartTimedVibrationWithPos call); in either case of that test it then passes
+     *   the sound id of the motion's event 0x5001 and the character info's position to
+     *   AudioManager::Play (which returns without playing for the id 0xFFFF) and passes the value
+     *   of event 0x5000 to the particle control's Play (when there is one), for each event that
+     *   stMtnGetEventData reports.
      * - STATE_WAITING: counts m_timer down (from the 2 seconds that the UseCommand set); once it is
      *   <= 0, sets it to 1.5, passes -1.0 to the model's StartBlink and enters STATE_FINISHING.
      * - STATE_FINISHING: counts m_timer down; once it is <= 0, calls Gadget::Deactivate and

@@ -38,10 +38,11 @@ class SetMagma : public Gadget {
     virtual ~SetMagma();
     /* Advances the model when the model pointer is non-null, then runs the state: STATE_START
      * enters STATE_WAIT and, when the model pointer is non-null, creates the particle control and
-     * adds the model's parts to it (GadgetModelInfo::ForAllParts with AddPartToParticleCtrl). Then
-     * passes -1 to its PlayRefExternal when there is one. STATE_WAIT enters STATE_MOVE once the
-     * switch of the com id is on. STATE_MOVE moves the gadget (UpdateMove), entering STATE_END once
-     * that reports the end height passed, and places the model. STATE_END does nothing. */
+     * adds the model's parts to it (GadgetModelInfo::ForAllParts with
+     * GadgetUtility::AddPartToParticleCtrl). Then passes -1 to its PlayRefExternal when there is
+     * one. STATE_WAIT enters STATE_MOVE once the switch of the com id is on. STATE_MOVE moves the
+     * gadget (UpdateMove), entering STATE_END once that reports the end height passed, and places
+     * the model. STATE_END does nothing. */
     virtual void UpdateBody(float dt);
     /* Rereads the owner (ReadOwner) and places the model (UpdateModelMatrix). When there is a model
      * and the parameter "model" has changed, it releases the particle control, calls the model's

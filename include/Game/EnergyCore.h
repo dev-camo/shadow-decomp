@@ -18,8 +18,9 @@ class EnergyCore;
 
 /* EnergyCore::EnergyCoreTask (class name from RTTI): an energy core that SpawnContainerContents
  * creates at run time as the contents of a container. It ends itself once its core has been
- * touched, or once no camera is closer to m_position than the constructor's range (fn_80169BE4
- * with m_rangeSquared; behaviour inferred). Member and method names are inferred. */
+ * touched, or once no camera is closer to m_position than the constructor's range
+ * (GadgetUtility::IsFarFromCameras with m_rangeSquared; behaviour inferred). Member and method
+ * names are inferred. */
 class EnergyCoreTask : public Task {
   public:
     EnergyCoreTask(int type, Task *parent, Vector3 *position, Angle3 *rotation, float range);

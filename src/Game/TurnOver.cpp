@@ -14,8 +14,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/CharCommonCommand.h"
 #include "Game/Target.h"
-#include "Game/UnkFrameSearch_80169E8C.h"
-#include "Game/fn_80169BB0.h"
+#include "Game/GadgetUtility.h"
 #include "Game/AudioManager.h"
 #include "Game/CharaColliManager.h"
 #include "Game/MotionControl.h"
@@ -68,18 +67,18 @@ TurnOverTask::TurnOverTask(Task *parent, SetAdapter *owner, ResourceKey modelKey
      * entry; the original has the code in place in both functions, and an inline helper for the
      * search stays out of line here (its body calls inline code: the search's constructor and the
      * smart pointer's operator->). */
-    UnkFrameSearch_80169E8C search;
+    GadgetUtility::FrameSearch search;
 
     /* The original clears the frame before each search, also before the first one, after the
      * search's constructor has already cleared it (USA (GUPE8P) stores at 0x80126FAC and
      * 0x80126FC4). */
     search.id = 1000;
     search.frame = 0;
-    m_model->ForAllParts(fn_80169E8C, &search);
+    m_model->ForAllParts(GadgetUtility::FindFrame, &search);
     m_frame1000 = search.frame;
     search.id = 1001;
     search.frame = 0;
-    m_model->ForAllParts(fn_80169E8C, &search);
+    m_model->ForAllParts(GadgetUtility::FindFrame, &search);
     m_frame1001 = search.frame;
 
     UpdateLineTarget();
@@ -108,7 +107,7 @@ void TurnOverTask::UpdateBody(float dt) {
 
             WeakGadgetParticleCtrl weakParticleCtrl;
             weakParticleCtrl.ptr = m_particleCtrl;
-            m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
+            m_model->ForAllParts(GadgetUtility::AddPartToParticleCtrl, &weakParticleCtrl);
         }
 
         if (m_particleCtrl.get() != 0) {
@@ -134,7 +133,7 @@ void TurnOverTask::UpdateBody(float dt) {
                 m_particleCtrl->Play(1);
             }
 
-            fn_80169B80(5, &m_charInfo->m_position);
+            GadgetUtility::StartVibrationWithPos(5, &m_charInfo->m_position);
             PlaySound(SOUND_CANCEL);
         }
         break;
@@ -146,7 +145,7 @@ void TurnOverTask::UpdateBody(float dt) {
                 m_charCollision->m_probe->Disable(-1);
             }
 
-            fn_80169AEC(8, 2.0f, &m_charInfo->m_position);
+            GadgetUtility::StartTimedVibrationWithPos(8, 2.0f, &m_charInfo->m_position);
         } else {
             boost::shared_ptr<_stMtnPlayWork> motion = m_motion.lock();
 
@@ -221,15 +220,15 @@ void TurnOverTask::ResetFromOwner(SetAdapter *owner) {
         m_model->EnableCollisionSetting(m_modelIndex, boost::weak_ptr<CharInfo>(m_charInfo),
                                         m_modelIndex);
 
-        UnkFrameSearch_80169E8C search;
+        GadgetUtility::FrameSearch search;
 
         search.id = 1000;
         search.frame = 0;
-        m_model->ForAllParts(fn_80169E8C, &search);
+        m_model->ForAllParts(GadgetUtility::FindFrame, &search);
         m_frame1000 = search.frame;
         search.id = 1001;
         search.frame = 0;
-        m_model->ForAllParts(fn_80169E8C, &search);
+        m_model->ForAllParts(GadgetUtility::FindFrame, &search);
         m_frame1001 = search.frame;
     }
 

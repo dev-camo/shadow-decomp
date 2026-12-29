@@ -9,6 +9,7 @@
 #include "Game/ElecBomb.h"
 #include "Game/DebugDisp.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/GadgetUtility.h"
 #include "Game/SetAdapter.h"
 #include "Game/CameraManager.h"
 #include "Game/AudioManager.h"
@@ -60,7 +61,7 @@ ElecBomb::ElecBomb(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
             WeakGadgetParticleCtrl weakParticleCtrl;
 
             weakParticleCtrl.ptr = m_particleCtrl;
-            m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
+            m_model->ForAllParts(GadgetUtility::AddPartToParticleCtrl, &weakParticleCtrl);
         }
         m_model->ForAllParts(SetPartVisibility, reinterpret_cast<void *>(0x4));
         m_model->ForAllParts(SetPartVisibility, reinterpret_cast<void *>(0x8003));

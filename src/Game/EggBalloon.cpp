@@ -19,7 +19,7 @@
 #include "Game/GadgetModelInfo.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/Target.h"
-#include "Game/UnkFrameSearch_80169E8C.h"
+#include "Game/GadgetUtility.h"
 #include "Game/MissionManager.h"
 #include "Game/MessageManager.h"
 #include "Game/GiMissionTarget.h"
@@ -139,7 +139,7 @@ void SetEggBalloon::Update(float dt) {
     }
 
     bool running = true;
-    if (fn_80169CD0()) {
+    if (GadgetUtility::IsEventAction()) {
         running = false;
     }
 
@@ -166,7 +166,7 @@ void SetEggBalloon::Update(float dt) {
 
             WeakGadgetParticleCtrl weakParticleCtrl;
             weakParticleCtrl.ptr = m_particleCtrl;
-            m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
+            m_model->ForAllParts(GadgetUtility::AddPartToParticleCtrl, &weakParticleCtrl);
         }
         if (m_particleCtrl.get() != 0) {
             m_particleCtrl->PlayRefExternal(666);
@@ -361,11 +361,11 @@ void SetEggBalloon::SetStage(Stage stage) {
 
             m_damageParticleCtrl = CreateGadgetParticleCtrl();
             weakParticleCtrl.ptr = m_damageParticleCtrl;
-            m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
+            m_model->ForAllParts(GadgetUtility::AddPartToParticleCtrl, &weakParticleCtrl);
 
             m_particleCtrl = CreateGadgetParticleCtrl();
             weakParticleCtrl.ptr = m_particleCtrl;
-            m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
+            m_model->ForAllParts(GadgetUtility::AddPartToParticleCtrl, &weakParticleCtrl);
         }
 
         if (m_damageParticleCtrl.get() != 0) {
@@ -422,12 +422,12 @@ static const s32 s_shotPartIds[2][6] = {{1, 2, 3, 4, 5, 6}, {8, 9, 10, 11, 12, 1
 static const s32 s_sightFrameIds[6] = {1, 2, 3, 4, 5, 6};
 
 void SetEggBalloon::FindFrames(int set) {
-    UnkFrameSearch_80169E8C dropSearch;
+    GadgetUtility::FrameSearch dropSearch;
 
     for (int i = 0; i < 2; i++) {
         dropSearch.id = s_dropFrameIds[i];
         dropSearch.frame = 0;
-        m_model->ForAllParts(fn_80169E8C, &dropSearch);
+        m_model->ForAllParts(GadgetUtility::FindFrame, &dropSearch);
         m_dropFrames[i] = dropSearch.frame;
     }
 
@@ -441,12 +441,12 @@ void SetEggBalloon::FindFrames(int set) {
         m_shotFrames[i] = shotSearch.frame;
     }
 
-    UnkFrameSearch_80169E8C sightSearch;
+    GadgetUtility::FrameSearch sightSearch;
 
     for (int i = 0; i < 6; i++) {
         sightSearch.id = s_sightFrameIds[i];
         sightSearch.frame = 0;
-        m_model->ForAllParts(fn_80169E8C, &sightSearch);
+        m_model->ForAllParts(GadgetUtility::FindFrame, &sightSearch);
         m_sightFrames[i] = sightSearch.frame;
     }
 

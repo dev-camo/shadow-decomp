@@ -12,7 +12,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/CharCommonCommand.h"
 #include "Game/PlayerCommand.h"
-#include "Game/fn_80169BB0.h"
+#include "Game/GadgetUtility.h"
 #include "Game/AudioManager.h"
 #include "Game/ResourceRequest.h"
 #include "Game/Geometry.h"
@@ -30,7 +30,7 @@ using Sonicteam::System::Geometry::Line;
 struct DashRingHitContext {
     DashRingHitContext() : m_params(0), m_hit(false) {}
 
-    /* 0x00 */ boost::shared_ptr<UnkObject_801695B8> m_handle;
+    /* 0x00 */ boost::shared_ptr<GadgetUtility::Watcher> m_watcher;
     /* 0x08 */ boost::weak_ptr<GadgetCharInfo> m_charInfo;
     /* 0x10 */ const DashRing::DashRingParams *m_params;
     /* 0x14 */ bool m_hit;
@@ -53,7 +53,7 @@ static void LaunchChar(boost::shared_ptr<CharInfo> hit, void *arg) {
         return;
     }
 
-    if (context->m_handle->Check(boost::weak_ptr<CharInfo>(hit))) {
+    if (context->m_watcher->Check(boost::weak_ptr<CharInfo>(hit))) {
         return;
     }
 
@@ -94,7 +94,7 @@ static void LaunchChar(boost::shared_ptr<CharInfo> hit, void *arg) {
     hit->ReceiveCommand(new SetVelocityCommand(velocity, 4));
     hit->ReceiveCommand(new Player::LaunchCommand(0, 4));
 
-    fn_80169BB0(boost::weak_ptr<CharInfo>(hit), 1);
+    GadgetUtility::StartVibration(boost::weak_ptr<CharInfo>(hit), 1);
 
     AudioManager::Instance()->Play(SE_SY18_DASHRING2, 0, 0);
     context->m_hit = true;
@@ -118,17 +118,17 @@ DashRing::DashRing(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     ReadOwner(m_owner);
     UpdateModelMatrix();
     m_sound = PlayLoopFollowing(SE_SY17_DASHRING1, &m_charInfo->m_position, this);
-    m_handle = fn_801695B8();
+    m_watcher = GadgetUtility::CreateWatcher();
 }
 
 DashRing::~DashRing() {
-    fn_8016952C(m_handle);
+    GadgetUtility::ReleaseWatcher(m_watcher);
     m_sound.Stop();
 }
 
 void DashRing::UpdateBody(float dt) {
-    if (m_handle.get() != 0) {
-        m_handle->Update(dt);
+    if (m_watcher.get() != 0) {
+        m_watcher->Update(dt);
     }
 
     if (m_model.get() != 0) {
@@ -184,7 +184,7 @@ void DashRing::UpdateModelMatrix() {
 void DashRing::OnCollision(ColliDetectArgs &args) {
     DashRingHitContext context;
 
-    context.m_handle = m_handle;
+    context.m_watcher = m_watcher;
     context.m_charInfo = m_charInfo;
     context.m_params = &m_params;
     ForEachPlayerOrNpcHit(args, LaunchChar, &context);

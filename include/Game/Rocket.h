@@ -5,7 +5,7 @@
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/BitSet.h"
-#include "Game/fn_80169BB0.h"
+#include "Game/GadgetUtility.h"
 #include "Game/GadgetParticleCtrl.h"
 #include "Game/Geometry.h"
 #include "boost/shared_ptr.hpp"
@@ -76,8 +76,9 @@ class Rocket {
      *   position and angles; then counts the timer down by dt and, once it is < 0 (a NaN timer
      *   never is), calls the model's DisableAllCollisionSettings (without testing the model
      *   pointer), enters STATE_FLYING, creates the particle control (CreateGadgetParticleCtrl),
-     *   hands it to the model's parts (AddPartToParticleCtrl) and calls its PlayRefExternal(-1),
-     *   starts m_vibration anew (fn_80169B4C) and plays SE_CN10_ROCKET (AudioManager::Play).
+     *   hands it to the model's parts (GadgetUtility::AddPartToParticleCtrl) and calls its
+     *   PlayRefExternal(-1), starts m_vibration anew (GadgetUtility::StartLoopVibration) and plays
+     *   SE_CN10_ROCKET (AudioManager::Play).
      * - STATE_FLYING: when Move returns true, ends m_vibration, enters STATE_ARRIVED with the timer
      *   at 5, places the model, calls CreateParachute with the rider and the hang position and
      *   angles (it creates a Parachute task when its allocation succeeds) and sends the base's
@@ -189,12 +190,12 @@ class RocketBase : public Gadget {
     /* The values of m_state (names inferred from what each state does). */
     enum State { STATE_EMPTY = 0, STATE_READY = 1, STATE_LAUNCHED = 2 };
 
-    /* Builds the character info ("RocketBase") with its command unit and handler (OnCommand),
-     * reads the owner (ReadOwner), loads the model with its "base" node and looks up two frames
-     * of it (fn_80169E8C): when frame 0x7D3 is found, m_mountMatrix points to its
+    /* Builds the character info ("RocketBase") with its command unit and handler (OnCommand), reads
+     * the owner (ReadOwner), loads the model with its "base" node and looks up two frames of it
+     * (GadgetUtility::FindFrame): when frame 0x7D3 is found, m_mountMatrix points to its
      * local-to-world matrix; when frame 0x7D0 is found, it becomes m_baseFrame and its modelling
-     * matrix is copied to m_baseMatrix. The constructor does not initialise either pointer when
-     * its frame is not found. Then it places the model (UpdateModelMatrix). */
+     * matrix is copied to m_baseMatrix. The constructor does not initialise either pointer when its
+     * frame is not found. Then it places the model (UpdateModelMatrix). */
     RocketBase(Task *parent, SetAdapter *owner);
     virtual ~RocketBase();
     /* Advances the model and updates the held rocket when their pointers are non-null, places

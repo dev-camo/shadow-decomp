@@ -8,6 +8,7 @@
 #include "Game/GadgetCollision.h"
 #include "Game/GadgetCrash3D.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/GadgetUtility.h"
 #include "Game/LockonTarget.h"
 #include "Game/MetersToUnits.h"
 #include "Game/MinMax.h"
@@ -298,7 +299,7 @@ bool ArkCannon::TurnToTarget(float dt, boost::shared_ptr<CharInfo> target) {
 void ArkCannon::Fire(u32 index, boost::shared_ptr<CharInfo> target) {
     Matrix34 matrix;
 
-    if (fn_80169EF0(&matrix, m_model, 0, s_shotFrames[index])) {
+    if (GadgetUtility::GetPartFrameMatrix(&matrix, m_model, 0, s_shotFrames[index])) {
         boost::shared_ptr<Weapon::LockonTarget> lockon(new Weapon::LockonTarget());
         boost::shared_ptr<Player::PlayerBase> character =
             boost::static_pointer_cast<Player::PlayerBase>(target);

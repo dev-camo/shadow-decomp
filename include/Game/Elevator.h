@@ -71,12 +71,12 @@ class Elevator : public Gadget {
     /* Clears FLAG_TOUCHED, advances the model and the particle control by dt (each when there is
      * one) and runs the state (see the class comment). When there is a model and no particle
      * control yet, STATE_START also tries to create one (CreateGadgetParticleCtrl gives a null
-     * pointer when its allocation fails) and passes AddPartToParticleCtrl and a weak pointer to it
-     * to the model's ForAllParts; then it calls its PlayRefExternal(-1) when there is one.
-     * STATE_TO_DESTINATION changes the character info's y by dt * 30 * "speed", subtracting it when
-     * "distance" < 0 and adding it otherwise; STATE_TO_START changes it the other way. When y goes
-     * past the target y (strictly: < it while subtracting, > it while adding; the target is start y
-     * + "distance" or the start y; NaN never passes), it is set to it, the state becomes
+     * pointer when its allocation fails) and passes GadgetUtility::AddPartToParticleCtrl and a weak
+     * pointer to it to the model's ForAllParts; then it calls its PlayRefExternal(-1) when there is
+     * one. STATE_TO_DESTINATION changes the character info's y by dt * 30 * "speed", subtracting it
+     * when "distance" < 0 and adding it otherwise; STATE_TO_START changes it the other way. When y
+     * goes past the target y (strictly: < it while subtracting, > it while adding; the target is
+     * start y + "distance" or the start y; NaN never passes), it is set to it, the state becomes
      * STATE_AT_DESTINATION or STATE_AT_START and m_endSound is passed to AudioManager::Play;
      * otherwise m_loopSound is passed to AudioManager::Play. Both then call UpdateModelMatrix. */
     virtual void UpdateBody(float dt);

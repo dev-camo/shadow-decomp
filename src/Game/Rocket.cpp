@@ -17,7 +17,7 @@
 #include "Game/CharCommonCommand.h"
 #include "Game/PlayerCommand.h"
 #include "Game/SharedConstants.h"
-#include "Game/UnkFrameSearch_80169E8C.h"
+#include "Game/GadgetUtility.h"
 #include "Game/GadgetCharCollision.h"
 #include "Game/AudioManager.h"
 #include "Game/ResourceRequest.h"
@@ -112,14 +112,14 @@ void Rocket::Update(float dt) {
             {
                 WeakGadgetParticleCtrl weakParticleCtrl;
                 weakParticleCtrl.ptr = m_particleCtrl;
-                m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
+                m_model->ForAllParts(GadgetUtility::AddPartToParticleCtrl, &weakParticleCtrl);
                 m_particleCtrl->PlayRefExternal(-1);
             }
 
             if (!m_vibration.expired()) {
                 Vibration::Stop(m_vibration);
             }
-            m_vibration = fn_80169B4C(m_rider, 11);
+            m_vibration = GadgetUtility::StartLoopVibration(m_rider, 11);
             AudioManager::Instance()->Play(SE_CN10_ROCKET, 0, 0);
         }
         break;
@@ -265,16 +265,16 @@ RocketBase::RocketBase(Task *parent, SetAdapter *owner) : Gadget(parent, owner) 
     m_model->CreateModel("base", 0);
     m_model->EnableCollisionSetting("base", boost::weak_ptr<CharInfo>(m_charInfo));
 
-    UnkFrameSearch_80169E8C mount;
+    GadgetUtility::FrameSearch mount;
     mount.id = 0x7D3;
-    m_model->ForAllParts(fn_80169E8C, &mount);
+    m_model->ForAllParts(GadgetUtility::FindFrame, &mount);
     if (mount.frame != 0) {
         m_mountMatrix = RwFrameGetLTM(mount.frame);
     }
 
-    UnkFrameSearch_80169E8C base;
+    GadgetUtility::FrameSearch base;
     base.id = 0x7D0;
-    m_model->ForAllParts(fn_80169E8C, &base);
+    m_model->ForAllParts(GadgetUtility::FindFrame, &base);
     if (base.frame != 0) {
         m_baseFrame = base.frame;
         m_baseMatrix = m_baseFrame->modelling;

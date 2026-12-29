@@ -74,10 +74,11 @@ class PowerDeviceCage : public Gadget {
      * inferred). */
     void UpdateModelMatrix();
     /* Sets up what a state shows (name inferred). For STATE_ACTIVE it sets up the model with
-     * "CoreMtn" and the model parameter, creates m_particleCtrl, passes AddPartToParticleCtrl and a
-     * weak pointer to m_particleCtrl to the model's ForAllParts, requests SE_Z3058_POWEROTATE for
-     * m_activeSound and releases m_object. For STATE_IDLE it requests SE_Z3056_POWERIDLE for
-     * m_idleSound and creates m_object, placed s_objectHeight above the character info. */
+     * "CoreMtn" and the model parameter, creates m_particleCtrl, passes
+     * GadgetUtility::AddPartToParticleCtrl and a weak pointer to m_particleCtrl to the model's
+     * ForAllParts, requests SE_Z3058_POWEROTATE for m_activeSound and releases m_object. For
+     * STATE_IDLE it requests SE_Z3056_POWERIDLE for m_idleSound and creates m_object, placed
+     * s_objectHeight above the character info. */
     void EnterState(State state);
     /* Ends what a state shows (name inferred). For STATE_ACTIVE it calls the model's
      * ReleaseAllMotions, releases m_particleCtrl and stops m_activeSound; for STATE_IDLE it stops
