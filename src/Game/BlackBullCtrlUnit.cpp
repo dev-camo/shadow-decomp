@@ -36,9 +36,13 @@ using SonicteamUSA::System::Collision::CollisionResultList;
 
 using Sonicteam::System::Geometry::Line;
 
-/* Turns matrix about its x and then its y axis so that it faces target, by at most maxAngle away
- * from its forward axis (behaviour from the body). */
-void fn_80242F0C(Matrix34 *matrix, const Vector3 &target, float maxAngle) {
+/* Transforms target into matrix's local space using fabs(z) as depth (so targets behind matrix are
+ * treated like those in front), clamps the local x/y slope vector length to tan(maxAngle) (when
+ * fabs(z) < 0.0001, returns if the x/y length is also < 0.0001 and otherwise scales it to
+ * tan(maxAngle)), then applies separate X and Y rotations atan(y) and atan(-x). Single-axis turns
+ * stay within maxAngle, while diagonal turns can exceed it (behaviour from the body; name
+ * inferred). */
+void TurnMatrixTowardTarget(Matrix34 *matrix, const Vector3 &target, float maxAngle) {
     float limit = std::tan(maxAngle);
     Vector3 local = matrix->Inverse().TransformPoint(target);
     float depth = std::fabs(local.z);
@@ -381,7 +385,7 @@ void BlackBullCtrlUnit_AdjustEye::OnMotionCallback(_stMtnCallbackParam &param) {
     Matrix34 node;
     MotionMatrixToMatrix34(&node, param.matrix);
     Matrix34 turned = node;
-    fn_80242F0C(&turned, m_blackBullParam->m_targetPosition, g_pi / 3.0f);
+    TurnMatrixTowardTarget(&turned, m_blackBullParam->m_targetPosition, g_pi / 3.0f);
     Matrix34 blended = SlerpMatrix(&node, &turned, m_weight);
     Matrix34ToMotionMatrix(param.matrix, &blended);
 }
@@ -430,7 +434,7 @@ void BlackBullCtrlUnit_AdjustNeck::OnMotionCallback(_stMtnCallbackParam &param) 
     }
 
     turned.RotateX(m_blackBullParam->m_neckPitchOffset * (g_pi / 180.0f));
-    fn_80242F0C(&turned, target, g_pi / 6.0f);
+    TurnMatrixTowardTarget(&turned, target, g_pi / 6.0f);
     turned.RotateX(-m_blackBullParam->m_neckPitchOffset * (g_pi / 180.0f));
     Matrix34 blended = SlerpMatrix(&node, &turned, m_weight);
     Matrix34ToMotionMatrix(param.matrix, &blended);
