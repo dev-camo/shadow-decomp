@@ -286,7 +286,7 @@ void Model::CreateMotion(const ModelDesc *desc) {
 /* Copies each listed frame's matrix. Every listed frame must have been found in the clump. */
 void Model::UpdateFrames() {
     for (int i = 0; i < m_frameCount; i++) {
-        m_frames[i].matrix = fn_802C8068(m_frames[i].frame);
+        m_frames[i].matrix = ToMatrix34(m_frames[i].frame);
     }
 }
 
@@ -303,7 +303,7 @@ void Model::initialize_frame(const ModelDesc *desc) {
 /* The same copy as UpdateFrames; the destructor calls it, with the same requirement. */
 void Model::fn_802DABEC() {
     for (int i = 0; i < m_frameCount; i++) {
-        m_frames[i].matrix = fn_802C8068(m_frames[i].frame);
+        m_frames[i].matrix = ToMatrix34(m_frames[i].frame);
     }
 }
 

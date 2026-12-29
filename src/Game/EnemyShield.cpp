@@ -132,7 +132,7 @@ void EnemyShield::Impl::Detach() {
 void EnemyShield::Impl::Launch() {
     RwFrame *frame = m_model.GetFrame();
     if (frame != 0) {
-        Matrix34 transform = fn_802C8068(frame);
+        Matrix34 transform = ToMatrix34(frame);
         m_position = GetTranslation(&transform);
         GetRotZXY(&m_rotation, &transform);
     }

@@ -184,6 +184,4 @@ class EnemyModel {
 };
 CHECK_SIZEOF(EnemyModel, 0x8);
 
-extern "C" Matrix34 fn_802C8068(RwFrame *frame);
-
 #endif
