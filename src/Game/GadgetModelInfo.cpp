@@ -496,7 +496,7 @@ bool GadgetModelInfo::CreateModelSub(int index, bool canFade) {
             (textures = static_cast<RwTexDictionary *>(
                  resources->GetData(m_resourceKey, s_textureDictionary))) != 0) {
             RwTexDictionarySetCurrent(textures);
-            UnkManagerNode_80013BC4 *node = static_cast<UnkManagerNode_80013BC4 *>(
+            TextureChangeNode *node = static_cast<TextureChangeNode *>(
                 resources->GetData(m_resourceKey, part.partInfo->textureAnimFile));
             part.textureChangeHandle =
                 TTextureChangeManagerSingleton::Instance()->CreateTextureChangeForClump(

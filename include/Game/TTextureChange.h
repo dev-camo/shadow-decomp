@@ -10,40 +10,39 @@
 
 struct RpMaterial;
 struct RwTexture;
-struct UnkManagerNode_80013BC4;
+struct TextureChangeNode;
 
-/* Keyframe record following the UnkTextureAnimData_8004F0A4 header (placeholder name; member
- * names inferred). */
-struct UnkTextureAnimFrame_8004F0A4 {
+/* One step of a texture change: from time on, the material shows the texture with this index (names
+ * inferred; the North American Xbox release prints the number of these records as numOfItem). */
+struct TextureChangeItem {
     /* 0x0 */ int time;
     /* 0x4 */ int textureIndex;
 };
-CHECK_SIZEOF(UnkTextureAnimFrame_8004F0A4, 0x8);
+CHECK_SIZEOF(TextureChangeItem, 0x8);
 
-/* Texture animation asset header (placeholder name). The North American Xbox release prints every
- * member but the first, whose name is inferred, with its name (0x22A90). The numOfItem
- * UnkTextureAnimFrame_8004F0A4 keyframe records immediately follow this 0x4C-byte header in the
- * asset buffer. */
-struct UnkTextureAnimData_8004F0A4 {
+/* The start of an .ADB file, which describes one texture change (type name inferred). The North
+ * American Xbox release prints every member but the first, whose name is inferred, with its name
+ * (0x22A90). The file's numOfItem records of type TextureChangeItem follow. */
+struct TextureChangeData {
     /* 0x00 */ int totalTime;
     /* 0x04 */ char originalTextureName[0x20]; /* the texture that the animation replaces */
     /* 0x24 */ char baseName[0x20]; /* the textures are baseName, a dot and the record's index */
     /* 0x44 */ s32 startTimer;
     /* 0x48 */ int numOfItem;
 };
-CHECK_SIZEOF(UnkTextureAnimData_8004F0A4, 0x4C);
+CHECK_SIZEOF(TextureChangeData, 0x4C);
 
-/* Input descriptor pair passed to TTextureChange::TTextureChange / TTextureChange::Setup
- * (placeholder name). */
-struct UnkTextureAnimDesc_8004F22C {
+/* A material and the node whose data change its texture. TTextureChangeManager::addStock collects
+ * them for the task (type name inferred from that function's, which is original). */
+struct TextureChangeStock {
     /* 0x0 */ RpMaterial *material;
-    /* 0x4 */ UnkManagerNode_80013BC4 *holder;
+    /* 0x4 */ TextureChangeNode *node;
 };
-CHECK_SIZEOF(UnkTextureAnimDesc_8004F22C, 0x8);
+CHECK_SIZEOF(TextureChangeStock, 0x8);
 
-/* Per-material texture animation slot inside TTextureChange (placeholder name; member names
+/* A material whose texture a TTextureChange changes, with the textures of all items (names
  * inferred). */
-struct UnkTextureAnimEntry_8004F0A4 {
+struct TextureChangeEntry {
     /* Frees the list of textures. Matching workaround: an inferred inline member (name inferred).
      * ReleaseEntries, the loop over the entries, stays a call in the destructor (USA (GUPE8P)
      * 0x8004F3F8), which the compiler does only to a function that contains a call that could be
@@ -54,53 +53,52 @@ struct UnkTextureAnimEntry_8004F0A4 {
         }
     }
 
-    /* 0x00 */ UnkTextureAnimData_8004F0A4 *data;
+    /* 0x00 */ TextureChangeData *data;
     /* 0x04 */ RpMaterial *material;
     /* 0x08 */ RwTexture *baseTexture;
     /* 0x0C */ RwTexture **textures;
-    /* 0x10 */ int currentFrame;
+    /* 0x10 */ int currentItem;
 };
-CHECK_SIZEOF(UnkTextureAnimEntry_8004F0A4, 0x14);
+CHECK_SIZEOF(TextureChangeEntry, 0x14);
 
 /* Task that animates material textures from a table of keyframed texture lists (class name from
  * RTTI; member and non-virtual method names inferred). */
 class TTextureChange : public Task, public HandleUser {
   public:
-    /* Reads descs->holder->data->originalTextureName even when count is 0 (unchecked). */
-    TTextureChange(Task *parent, UnkTextureAnimDesc_8004F22C *descs, int count, const char *name);
+    /* Reads stocks->node->data->originalTextureName even when count is 0 (unchecked). */
+    TTextureChange(Task *parent, TextureChangeStock *stocks, int count, const char *name);
     virtual ~TTextureChange();
     virtual void Update(float dt);
 
     /* Does not check the result of new. */
-    static Handle Create(UnkTextureAnimDesc_8004F22C *descs, int count, const char *name,
-                         Task *parent);
+    static Handle Create(TextureChangeStock *stocks, int count, const char *name, Task *parent);
 
-    /* Clears the table and adds an entry for each of the count descriptors. Does not check count
-     * against 32. */
-    bool Setup(UnkTextureAnimDesc_8004F22C *descs, int count);
-    /* Adds an entry for desc and returns true when its base texture is in the current dictionary.
+    /* Clears the table and adds an entry for each of the count stocks. Does not check count against
+     * 32. */
+    bool Setup(TextureChangeStock *stocks, int count);
+    /* Adds an entry for stock and returns true when its base texture is in the current dictionary.
      * Does not check AllocateMemory's result. The GameCube releases expand it in Setup and drop the
      * function itself; the PS2 release (SLUS-21261) keeps it at 0x474260. */
-    bool AddEntry(UnkTextureAnimDesc_8004F22C *desc);
+    bool AddEntry(TextureChangeStock *stock);
     void ReleaseEntries();
     void ApplyEntry(int index);
     /* Divides by data->totalTime and converts the quotient to int (requires totalTime != 0 and
      * quotient in int range). */
-    int CalcFrameIndex(UnkTextureAnimEntry_8004F0A4 *entry);
+    int CalcItemIndex(TextureChangeEntry *entry);
 
     /* 0x30 */ int m_entryCount;
     /* 0x34 */ float m_time;
     /* 0x38 */ std::string m_taskName;
-    /* 0x44 */ UnkTextureAnimEntry_8004F0A4 m_entries[32];
+    /* 0x44 */ TextureChangeEntry m_entries[32];
 };
 CHECK_SIZEOF(TTextureChange, 0x2C8);
 
-/* When >= 0.0f, overrides m_time in CalcFrameIndex (name inferred; defined in the following unit's
+/* When >= 0.0f, overrides m_time in CalcItemIndex (name inferred; defined in the following unit's
  * .sdata at USA 0x805E39A0). */
 extern float g_textureChangeTime;
 
 /* Returns g_textureChangeTime, as the counterpart of SetTextureChangeTime. Matching workaround: an
- * inferred inline function (name inferred). CalcFrameIndex, which reads the value, stays a call in
+ * inferred inline function (name inferred). CalcItemIndex, which reads the value, stays a call in
  * ApplyEntry (USA (GUPE8P) 0x8004F18C), which the compiler does only to a function that contains a
  * call that could be expanded as well. Revisit when a release with a copy turns up. */
 inline float GetTextureChangeTime() {
