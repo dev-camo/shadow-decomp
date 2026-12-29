@@ -194,11 +194,11 @@ void GunLift::StartDriving(const boost::weak_ptr<CharInfo> &character) {
     m_speed = 0.0f;
 
     {
-        boost::shared_ptr<CharaColliBase> probe = m_turretModel->GetCollision(1).lock();
+        boost::shared_ptr<CharaColliBase> colli = m_turretModel->GetCollision(1).lock();
 
-        if (probe) {
+        if (colli) {
             boost::shared_ptr<CharaColliAttack> attack =
-                CharaColliManagerSingleton::Instance()->GetAttack(probe).lock();
+                CharaColliManagerSingleton::Instance()->GetAttack(colli).lock();
 
             if (attack) {
                 attack->m_damageEnabled = true;
@@ -207,11 +207,11 @@ void GunLift::StartDriving(const boost::weak_ptr<CharInfo> &character) {
     }
 
     {
-        boost::shared_ptr<CharaColliBase> probe = m_gunModel->GetCollision(2).lock();
+        boost::shared_ptr<CharaColliBase> colli = m_gunModel->GetCollision(2).lock();
 
-        if (probe) {
+        if (colli) {
             boost::shared_ptr<CharaColliAttack> attack =
-                CharaColliManagerSingleton::Instance()->GetAttack(probe).lock();
+                CharaColliManagerSingleton::Instance()->GetAttack(colli).lock();
 
             if (attack) {
                 attack->m_damageEnabled = true;
@@ -267,11 +267,11 @@ void GunLift::StopDriving() {
     m_liftFlags.Reset(FLAG_GUN_MOTION_ACTIVE);
 
     {
-        boost::shared_ptr<CharaColliBase> probe = m_turretModel->GetCollision(1).lock();
+        boost::shared_ptr<CharaColliBase> colli = m_turretModel->GetCollision(1).lock();
 
-        if (probe) {
+        if (colli) {
             boost::shared_ptr<CharaColliAttack> attack =
-                CharaColliManagerSingleton::Instance()->GetAttack(probe).lock();
+                CharaColliManagerSingleton::Instance()->GetAttack(colli).lock();
 
             if (attack) {
                 attack->m_damageEnabled = false;
@@ -280,11 +280,11 @@ void GunLift::StopDriving() {
     }
 
     {
-        boost::shared_ptr<CharaColliBase> probe = m_gunModel->GetCollision(2).lock();
+        boost::shared_ptr<CharaColliBase> colli = m_gunModel->GetCollision(2).lock();
 
-        if (probe) {
+        if (colli) {
             boost::shared_ptr<CharaColliAttack> attack =
-                CharaColliManagerSingleton::Instance()->GetAttack(probe).lock();
+                CharaColliManagerSingleton::Instance()->GetAttack(colli).lock();
 
             if (attack) {
                 attack->m_damageEnabled = false;

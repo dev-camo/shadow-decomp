@@ -118,7 +118,7 @@ void AirSaucer::OnStart() {
     SetHealth(10.0f);
     CreateModel();
     CreateSweepAttack();
-    CreateIdleProbes();
+    CreateIdleColli();
     SetMoveCallback(boost::bind(&AirSaucer::OnMoveWithSurface, this, _1));
 }
 
@@ -409,13 +409,13 @@ void AirSaucer::StartDriving(const boost::weak_ptr<CharInfo> &character) {
     TVehicleBase::StartDriving(character);
     m_flyingSound.Stop();
     m_flyingSound = PlayLoopFollowing(SE_WV67_ASFLYING, &m_position, this);
-    CreateMountedProbe();
+    CreateDrivenColli();
 }
 
 void AirSaucer::StopDriving() {
     TVehicleBase::StopDriving();
     m_flyingSound.Stop();
-    CreateIdleProbes();
+    CreateIdleColli();
 }
 
 void AirSaucer::StartBlink() {
@@ -444,7 +444,7 @@ void AirSaucer::SetMaterialParam(const MaterialParam *parameters) {
     m_model->SetMaterialParam(parameters);
 }
 
-void AirSaucer::CreateIdleProbes() {
+void AirSaucer::CreateIdleColli() {
     ResourceManager *resources = ResourceManager::Instance();
 
     void *collision = resources->GetData(RESOURCE_VEHICLE, 0x51);
@@ -455,14 +455,14 @@ void AirSaucer::CreateIdleProbes() {
     m_vehicleAttack.ReleaseCollision();
 }
 
-void AirSaucer::CreateMountedProbe() {
+void AirSaucer::CreateDrivenColli() {
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
-    boost::shared_ptr<CharaColliBase> probe = manager->CreateSphere(
+    boost::shared_ptr<CharaColliBase> colli = manager->CreateSphere(
         GetSelf(), 0.51f + s_saucerRideHeight, 0x302, CULLING_GROUP_PLAYER, 0, g_zeroVector);
 
-    SetHitColli(probe);
+    SetHitColli(colli);
     SetRideColli(boost::shared_ptr<CharaColliBase>());
-    m_vehicleAttack.SetCollision(probe);
+    m_vehicleAttack.SetCollision(colli);
     m_vehicleAttack.SetDamageCallback(boost::bind(&AirSaucer::OnDamage, this, _1));
 }
 
@@ -471,7 +471,7 @@ void AirSaucer::MoveWithCollision(float dt) {
         Vector3 movement = m_position - m_previousPosition;
         Vector3 position = m_previousPosition;
 
-        m_charaColli->Move(&position, &movement, 1, 0);
+        m_charaColli->Move(&position, &movement, true, 0);
         if (m_charaColli->IsOnGround() && !IsNearZero(dt)) {
             m_velocity = movement * (1.0f / dt);
         }

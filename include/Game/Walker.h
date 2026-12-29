@@ -18,54 +18,58 @@
 
 namespace Vehicle {
 
-/* Vehicle::Walker (class name from RTTI, with CharInfo and Vehicle::TVehicleBase as its bases):
- * handles both Kind::Walker and Kind::WalkerCannon. Its model is the object at 0xA0; the cannon
- * kind also has the object at 0x9C, built on the model's frame 3. Update steps m_state through six
- * states (0 to 5), each of which counts its own steps in m_step. The constructor leaves m_model
- * null and allocates the object at 0xA8; OnStart builds the model, which Update, the placement
- * (fn_801ACAB0) and the members that forward to the model then use without a test. Update also
- * needs the object at m_charaColli: it tests it before UpdateEffect but calls its IsOnGround
- * without a test. The method names marked "(name inferred)", s_name and the member names that are
- * not placeholders are inferred, and so are the pointer and reference spellings of the
- * parameters. */
+/* Vehicle::Walker (class name from RTTI, with CharInfo and Vehicle::TVehicleBase as its bases): the
+ * walker without a cannon (Kind::Walker) and with one (Kind::WalkerCannon). It walks, jumps and
+ * hovers. The names of its functions, members, states and flags are inferred, and so are the
+ * pointer and reference spellings of the parameters. OnStart builds the model. SetTransform, Update
+ * and the functions that hand on to the model need it and do not test it. */
 class Walker : public TVehicleBase {
   public:
+    /* The numbers of m_state. */
+    enum State {
+        STATE_GROUND = 0,
+        STATE_JUMP = 1,
+        STATE_FALL = 2,
+        STATE_LAND = 3,
+        STATE_DAMAGE = 4,
+        STATE_HOVER = 5
+    };
+
+    /* Bit numbers in m_moveFlags. OnStart also sets bit 1, which nothing reads. */
+    enum MoveFlag {
+        FLAG_APPLY_GRAVITY = 0,
+        /* The next two end when the driver releases the jump button or gets off. */
+        FLAG_JUMP_THRUST = 2, /* pushes the walker further up for at most 1.25 seconds */
+        FLAG_HOVER = 3,       /* slows the fall and the movement across it */
+        /* The requests come from the driver's commands and last until the end of the update. */
+        FLAG_GET_OFF_REQUEST = 4,
+        FLAG_JUMP_REQUEST = 5,
+        FLAG_HOVER_REQUEST = 6,
+        FLAG_POSITION_SET = 7 /* nothing reads it */
+    };
+
     explicit Walker(Kind::Id kind);
     virtual ~Walker();
 
-    /* After TVehicleBase's: places the model (fn_801ACAB0 with 0), copies m_position to
-     * m_previousPosition and sets bit 7 of field_0x104. */
     virtual void SetTransform(const Vector3 *position, const Angle3 *rotation);
-    /* The position and rotation of the model's frame 1, when there is a model. Either output
-     * pointer may be null. */
+    /* The driver sits at frame 1 of the model. */
     virtual void GetSeatTransform(Vector3 *position, Angle3 *rotation);
-    /* Sets the health and its maximum to 40 when g_gameState.currentStage.isTwoPlayer is set and to
-     * 8 otherwise, builds the model (fn_801ACB94), sets bits 0 and 1 of field_0x104, sets up the
-     * resources (fn_801ADCA8), installs fn_801AD8F4 as the CharaColliMove callback and enters state
-     * 0. */
+    /* The health is 8, or 40 while two players play. */
     virtual void OnStart();
     virtual void OnCommand(CharCommand *command);
-    /* Does nothing. TVehicleBase's version is empty too, and this one does not call it. */
+    /* Empty, like TVehicleBase's, which it does not call. */
     virtual void OnCollision(CollisionEventArgs &args);
     virtual void Update(float dt);
-    /* After TVehicleBase's: enters state 0, creates the collision object of the attack and passes
-     * it to m_vehicleAttack with OnHitBefore, OnHitAfter and OnDamage as the callbacks, plays
-     * SE_WV74_JVENGINE, sets flag 0 of the cannon when there is one and creates the probe sphere
-     * (fn_801ADB50). */
+    /* Gives m_vehicleAttack a sphere and the callbacks below. */
     virtual void StartDriving(const boost::weak_ptr<CharInfo> &character);
-    /* After TVehicleBase's: clears bits 2 and 3 of field_0x104, clears the damage callback and the
-     * collision object of m_vehicleAttack, clears flags 0 and 1 of the cannon when there is one and
-     * sets up the resources again (fn_801ADCA8). */
     virtual void StopDriving();
     /* Whether this is a Kind::WalkerCannon. */
     virtual bool HasWeapon();
-    /* Return true (TVehicleBase's return false). */
     virtual bool DisappearsWhenIdle();
     virtual bool ProvidesDriverMotionFrame();
-    /* The model's GetMotionFrame. */
+    /* The frame of the model's motion. */
     virtual float GetDriverMotionFrame();
-    /* Pass StartBlink, StopBlink, IsBlinking, Hide, Show and SetMaterialParam to the model and,
-     * except IsBlinking, to the cannon when there is one. */
+    /* The next six go to the model and to the cannon; only IsBlinking asks just the model. */
     virtual void StartBlink();
     virtual void StopBlink();
     virtual bool IsBlinking();
@@ -74,106 +78,94 @@ class Walker : public TVehicleBase {
     virtual void SetMaterialParam(const MaterialParam *parameters);
 
     /* The hooks of the type's descriptor print "Walker::Initialize" and "Walker::Finalize";
-     * Initialize also makes Kind::Walker available (Vehicle::SetAvailable) and adds the model's
-     * resources (WalkerModel::RequestWalkerResources) and the resources 0x2E and 0x2F to the
-     * resource requests. */
+     * Initialize also makes Kind::Walker available (Vehicle::SetAvailable) and requests the model's
+     * resources (WalkerModel::RequestWalkerResources) and the two files of CreateIdleColli. */
     static void Initialize();
     static void Finalize();
     /* Allocates a walker for the vehicle kind and constructs it when the allocation succeeds
      * (name inferred). */
     static TVehicleBase *Create(Kind::Id kind);
 
-    /* The damage callback of m_vehicleAttack: passes the hit to fn_801AD7DC. The result is
-     * ATTACK_RESULT_DESTROYED when GetHealth then returns 0 or less, otherwise
-     * ATTACK_RESULT_DAMAGED. In state 2, a hit below m_position by an attack with a strength of 1
-     * or more is blocked instead. */
+    /* The damage callback of m_vehicleAttack. A falling walker blocks hits from below by attacks
+     * with a strength of ATTACK_LEVEL_1 or more. Any other hit goes to ApplyDamage; the result is
+     * ATTACK_RESULT_DESTROYED when no health is left, otherwise ATTACK_RESULT_DAMAGED. */
     void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* The callback of m_vehicleAttack after a hit; it does nothing. */
+    /* The callback of m_vehicleAttack after a hit. Empty. */
     void OnHitAfter(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* The callback of m_vehicleAttack before a hit. When the weak attack reference param.m_defender
-     * is live, it sets param.m_isCancelled (the hit is ignored) if m_hitList already holds that
-     * attack, records the attack in m_hitList, and returns if param.m_isCancelled is set, also when
-     * it was set before the call and the attack is new. With an expired reference the list and that
-     * early return are skipped. Then param.m_isCancelled is set when the state is not 2 or when the
-     * hit (param.m_point) is not below m_position; otherwise the damage (param.m_damage) is set to
-     * 4, param.m_speed to the speed (the length of m_velocity) and param.m_direction to (0, -1,
-     * 0). */
+    /* The callback of m_vehicleAttack before a hit. Only a falling walker hits something, and only
+     * below itself: with a damage of 4 straight down and its own speed. Any other hit is cancelled,
+     * and so is one on an attack object that is still in m_hitList. */
     void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* Damage of 1 or more creates effect 0x17 at position and, when field_0x108 is not above 0,
-     * enters state 4, subtracts it from the float of the object at 0x98, sets field_0x108 to 2,
-     * plays SE_WV82_JVDAMAGE and gives the driver, when there is one, vibration 4 (fn_8034DF48). */
-    void fn_801AD7DC(float damage, const Vector3 *position, const Vector3 *direction);
-    /* The CharaColliMove callback: moves and turns the walker (args.m_owner, the vehicle itself,
-     * which must be live: it is not tested) with the surface it rides and moves the walker from
-     * m_previousPosition to m_position through m_charaColli, ignoring the probe of args.m_record
-     * when that record is valid. */
-    void fn_801AD8F4(CharaColliMoveArgs &args);
-    /* Moves the walker from m_previousPosition to m_position through m_charaColli; when that
-     * reports IsOnGround and dt is not near zero, m_velocity becomes the movement over dt. */
-    void fn_801ADA88(float dt);
-    /* Creates the walker's probe sphere (CreateSphere, radius lbl_805EF77C + 0.51) and stores it at
-     * 0x18 of the object at 0x98 (SetHitColli), and clears the probe at 0x10 of that object. */
-    void fn_801ADB50();
-    /* Passes the resources 0x2E and 0x2F (ResourceManager::GetData with RESOURCE_VEHICLE) to
-     * CreateRideColli and CreateHitColli. */
-    void fn_801ADCA8();
-    /* The steps of the states 0 to 5 (Update calls them). */
-    void fn_801AD59C(float dt);
-    void fn_801AD3BC(float dt);
-    void fn_801AD338(float dt);
-    void fn_801AD2AC(float dt);
-    void fn_801AD228(float dt);
-    void fn_801AD158(float dt);
-    /* Places the model lbl_805EF77C along the walker's local down from m_position (the offset
-     * (0, -lbl_805EF77C, 0) is turned by m_rotation before it is added), with m_rotation, and
-     * advances it and the cannon by dt. Needs the model. */
-    void fn_801ACAB0(float dt);
-    /* Replaces the model and the cannon (the cannon only for Kind::WalkerCannon, on the model's
-     * frame 3) and passes the matrix of the model's frame 0 to the vehicle's effect task when there
-     * is one (Vehicle::Effect::SetMatrix). */
-    void fn_801ACB94();
-    /* Destroys the model and the cannon. The North American Xbox release has a copy of this
-     * function (0x254DF0), which the destructor and fn_801ACB94 call; the name is inferred.
-     * fn_801ACB94 tests m_model twice in a row (USA (GUPE8P) 0x801ACBB0 and 0x801ACBB4), once
-     * itself and once here. */
+    /* Damage below 1 has no effect. Otherwise effect 0x17 starts at position, which must not be
+     * null. Unless m_damageTimer still runs from the last time, the walker also loses the health,
+     * goes to STATE_DAMAGE and gives the driver, if there is one, a vibration. */
+    void ApplyDamage(float damage, const Vector3 *position, const Vector3 *direction);
+    /* The CharaColliMove callback: moves and turns the walker with the surface that it stands on.
+     * The sweep of that movement ignores the surface's own collision object. args.m_owner must hold
+     * the walker; it is not tested. */
+    void OnMoveWithSurface(CharaColliMoveArgs &args);
+    /* Sweeps the walker from m_previousPosition to m_position (VehicleCharaColli::Move). On the
+     * ground m_velocity then becomes the movement that is left, per second. */
+    void MoveWithCollision(float dt);
+    /* The collision objects of TVehicleBase. While the walker is driven, HitColli is a sphere and
+     * there is no RideColli. Otherwise they come from JV_COL_HIT0.CCL (RideColli) and
+     * JV_COL_HIT1.CCL. */
+    void CreateDrivenColli();
+    void CreateIdleColli();
+    /* Update calls the one of m_state. */
+    void UpdateGround(float dt);
+    void UpdateJump(float dt);
+    void UpdateFall(float dt);
+    void UpdateLand(float dt);
+    void UpdateDamage(float dt);
+    void UpdateHover(float dt);
+    /* Places the model with its origin s_rideHeight below m_position, measured along the walker's
+     * own axis, and advances it and the cannon by dt. */
+    void UpdateModel(float dt);
+    /* Replaces the model and, for Kind::WalkerCannon, the cannon on the model's frame 3. The
+     * vehicle's effect follows frame 0. */
+    void CreateModel();
+    /* Destroys the model and the cannon. The North American Xbox release has a copy of it
+     * (0x254DF0), which the destructor and CreateModel call. CreateModel tests m_model twice in a
+     * row (USA (GUPE8P) 0x801ACBB0 and 0x801ACBB4), once itself and once here. */
     void ReleaseModel();
-    /* Turns m_rotation.y towards the direction of field_0xF8 and, when there is a driver, tells it
-     * to look 300 units ahead in that direction. Nothing happens when field_0xF8 is (nearly)
-     * zero. */
-    void fn_801ACC84(float dt);
-    void fn_801ACE34(float dt);
+    /* Turns the walker towards m_input by 125 degrees per second, but at most half of the way in
+     * one update, and lets the driver look there. */
+    void TurnTowardInput(float dt);
+    /* Adds gravity, the lift of FLAG_HOVER and the driver's input to m_acceleration and moves the
+     * walker with it, along the up vector and across it with a drag each. */
+    void IntegrateMotion(float dt);
 
-    /* 0x09C */ WalkerCannonModel *m_cannon;
+    /* 0x09C */ WalkerCannonModel *m_cannon; /* null for Kind::Walker */
     /* 0x0A0 */ WalkerModel *m_model;
     /* 0x0A4 */ Attack m_vehicleAttack;
     /* 0x0A8 */ VehicleCharaColli *m_charaColli;
-    /* The ground probe (GroundRecord::Find) that Update makes each frame. */
-    /* 0x0AC */ GroundRecord field_0xAC;
-    /* 0x0D4 */ int m_state;
-    /* The step within the state. */
-    /* 0x0D8 */ int m_step;
-    /* Cleared on each change of state. */
-    /* 0x0DC */ float field_0xDC;
-    /* 0x0E0 */ float field_0xE0;
-    /* 0x0E4 */ float field_0xE4;
-    /* 0x0E8 */ float field_0xE8;
-    /* 0x0EC */ Vector3 field_0xEC;
-    /* Cleared at the end of each update; AccelerateInputCommand adds its direction. */
-    /* 0x0F8 */ Vector3 field_0xF8;
-    /* 0x104 */ BitSet32 field_0x104;
-    /* Set to 2 by a hit that does damage; counts down in Update. */
-    /* 0x108 */ float field_0x108;
+    /* The ground below the walker, for its shadow. */
+    /* 0x0AC */ GroundRecord m_ground;
+    /* 0x0D4 */ int m_state; /* State */
+    /* 0x0D8 */ int m_step;  /* the step within the state */
+    /* Starts at 0 in each state; STATE_JUMP measures the time of its thrust with it. */
+    /* 0x0DC */ float m_stateTime;
+    /* 0x0E0 */ float m_inputAcceleration;
+    /* 0x0E4 */ float m_dragAcross;
+    /* 0x0E8 */ float m_dragAlong;
+    /* 0x0EC */ Vector3 m_up;
+    /* The sum of the AccelerateInputCommands since the last update. */
+    /* 0x0F8 */ Vector3 m_input;
+    /* 0x104 */ BitSet32 m_moveFlags; /* MoveFlag */
+    /* The seconds after a damage in which the walker blinks and takes no further damage. */
+    /* 0x108 */ float m_damageTimer;
+    /* The attack objects that the walker has hit in the last updates. */
     /* 0x10C */ AttackHitList m_hitList;
 
     static const char *s_name;
 
   private:
-    /* Enters state and clears m_step and field_0xDC (inline helper inferred: the three stores
-     * follow each other at every change of state). */
+    /* Inline helper inferred: its three stores follow each other at every change of state. */
     void ChangeState(int state) {
         m_state = state;
         m_step = 0;
-        field_0xDC = 0.0f;
+        m_stateTime = 0.0f;
     }
 };
 CHECK_SIZEOF(Vehicle::Walker, 0x118);
