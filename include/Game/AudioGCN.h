@@ -47,8 +47,10 @@ class AudioGCN : public IAudio {
     virtual bool LoadBank(int kind, int stageNumber);
     virtual bool ReleaseBank(int kind);
     virtual void PlayVoice(s8 bank, s8 song, u8 priority, s8 player, s8 channel, float range);
-    virtual void fn_801F2668();
-    virtual void fn_801F2664();
+    virtual void PlayVoice(s8 bank, s8 song, s8 player, s8 channel, const RwV3d *position,
+                           float range);
+    virtual void ContinueVoice(s8 bank, s8 song, s8 player, s8 channel, const RwV3d *position,
+                               float range);
     virtual void StopVoice(s8 player, s8 channel);
     virtual void StopAll();
     virtual void SetVoiceVolume(s8 volume, s8 player, s8 channel);
@@ -61,9 +63,9 @@ class AudioGCN : public IAudio {
     virtual void Reset();
     virtual void ChangeSoundMode(int mode);
     virtual void PauseVoice(s8 player, s8 channel);
-    virtual void fn_801F20F0();
+    virtual void PauseAll();
     virtual void ResumeVoice(s8 volume, s8 player, s8 channel);
-    virtual void fn_801F20A0();
+    virtual void ResumeAll();
 
     /* The sound library's work area (0xE1000 bytes). */
     /* 0x04 */ void *m_work;
