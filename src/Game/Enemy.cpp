@@ -134,15 +134,15 @@ bool Enemy::MoveToDestination() {
         dir.Normalize();
         dir *= step;
         GetMovementDelta() += dir;
-        m_display->fn_8017F234(true);
+        m_display->SetRootMotionEnabled(true);
     } else if (IsNearZero(dir)) {
-        m_display->fn_8017F234(false);
+        m_display->SetRootMotionEnabled(false);
     } else {
         float dot = Dot(dir.Normalized(), RotateY(Vector3(0.0f, 0.0f, -1.0f), GetRotation().y));
         if (dot < 0.0f) {
             dot = 0.2f;
         }
-        m_display->fn_80188E0C(dot);
+        m_display->SetRootMotionScale(dot);
     }
     return false;
 }

@@ -77,7 +77,7 @@ class GunRobot : public EnemyWalker {
   public:
     GunRobot();
     virtual ~GunRobot();
-    virtual void fn_8019B3A8(float dt);
+    virtual void UpdateDisplay(float dt);
     virtual float GetWaitActMoveSpeedRatio(WaitActPointIndex index);
     virtual int GetWaitActType(WaitActPointIndex index);
     virtual float GetWaitActTime(WaitActPointIndex index);
@@ -89,8 +89,8 @@ class GunRobot : public EnemyWalker {
     virtual ScoreId GetScoreId();
     virtual bool fn_801A84AC();
     virtual void fn_801A84DC();
-    virtual void fn_801919C0();
-    virtual void fn_8019B3A0();
+    virtual void CreateRender();
+    virtual void SetupDisplay();
     virtual void fn_801834D4();
     virtual void fn_8019B408(EnemyMotionEventArg &event);
     virtual bool fn_8019B40C(UnkEnemyDispEvent_8019B40C *event);
@@ -107,12 +107,11 @@ class GunRobot : public EnemyWalker {
     virtual void fn_801A7FA0();
 
     int fn_801954DC(); // returns the word at 0x28C
-    /* Returns the weapon type of the placement parameters. Matching workaround: an inferred inline
-     * member (name inferred); no release has a copy. fn_8019B3A0 loads the type before it builds
-     * the weapon's first constructor argument (USA (GUPE8P) 0x80195AE0 against 0x80195AEC), where
-     * the compiler reads an inline function's result. In the plain form the second argument names
-     * the member, which is then read after the calls of the first, as in fn_8019B35C (0x80196018),
-     * which reads the parameters itself. Revisit when a release with a copy turns up. */
+    /* Matching workaround: this inline getter and its name are inferred. SetupDisplay loads
+     * the weapon type at USA (GUPE8P) 0x80195AE0 before it builds the first EnemyWeapon
+     * argument at 0x80195AEC. Reading the field directly moves the load after those calls,
+     * as in fn_8019B35C (0x80196018).
+     * Revisit if a build retains the getter. */
     int GetWeaponType() const {
         return m_setData.weaponType;
     }

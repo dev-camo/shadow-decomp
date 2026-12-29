@@ -9,24 +9,22 @@
 class GiHPGaugeEnemy;
 class GiMissionTarget;
 
-/* Original RTTI name. Its vtable replaces all 21 EnemyDispFunc slots, then adds one slot whose
- * parameter list is not recovered (0x5C), the virtual destructor (0x60) and a pure slot (0x64,
- * named after the first known implementation, BkWingSmallBase's). */
+/* EnemyDispCommon is the RTTI name. Its vtable replaces all 21 EnemyDispFunc slots and adds
+ * QueueShadow (0x5C), the virtual destructor (0x60) and CreateRender (0x64, pure virtual). */
 class EnemyDispCommon : public virtual EnemyReferer, public EnemyDispFunc {
   public:
     /* The original (0x801A1CB4) constructs the owning members and stores the flags and floats. */
     EnemyDispCommon();
 
-    // Matching workaround: slots 0x5C and 0x60 are declared before the EnemyDispFunc overrides
-    // and slot 0x64 after them. MWCC creates a derived class's adjustment thunks in this class's
-    // declaration order: this order gives BkWorm's thunks (0x801933C4-0x801933F4, USA) their
-    // original order, which declaring the added slots after the overrides does not. The slot
-    // offsets are the same either way. Revisit if a later file shows a different order.
-    virtual void fn_801A128C();
+    // Matching workaround: MWCC emits BkWorm's adjustment thunks in this declaration order
+    // (USA 0x801933C4-0x801933F4). Moving QueueShadow and the destructor after the overrides
+    // changes that order but keeps the same slot offsets. Revisit if an original declaration
+    // turns up.
+    virtual void QueueShadow();
     virtual ~EnemyDispCommon();
-    virtual void fn_8019B3A0();
-    virtual void fn_8019B3A4(float);
-    virtual void fn_8019B3A8(float);
+    virtual void SetupDisplay();
+    virtual void UpdateMotion(float dt);
+    virtual void UpdateDisplay(float dt);
     // Slots 0x14, 0x20 and 0x58 are defined in the class: the DOL keeps the EggPawn file's copies
     // (0x8017B5A8, 0x8017B5B0 and 0x8017B614, USA), among that file's copies for EggPawn's vtable.
     virtual const Matrix34 *GetExtraTransform() {
@@ -39,44 +37,44 @@ class EnemyDispCommon : public virtual EnemyReferer, public EnemyDispFunc {
         return m_render;
     }
     virtual Matrix34 *GetNodeMatrix(unsigned int nodeId);
-    virtual Vector3 fn_8019B3BC();
-    virtual Vector3 fn_8019B3DC();
-    virtual void fn_80188E0C(float);
-    virtual float fn_8019B3FC();
-    virtual void fn_8019B404(const Vector3 &, Angle3);
-    virtual void fn_8017F234(bool);
+    virtual Vector3 GetRootMotionDelta();
+    virtual Vector3 GetModelPosition();
+    virtual void SetRootMotionScale(float scale);
+    virtual float GetRootMotionScale();
+    virtual void SetDisplayPose(const Vector3 &position, Angle3 rotation);
+    virtual void SetRootMotionEnabled(bool enabled);
     virtual void fn_8019B408(EnemyMotionEventArg &event);
     virtual bool fn_8019B40C(UnkEnemyDispEvent_8019B40C *event);
     virtual void fn_8019B414(const Vector3 &position, const Vector3 &direction);
     virtual void fn_801834D4();
     virtual void fn_801812C8();
     virtual void fn_8019B418();
-    virtual void fn_8019B41C(bool flag) {
-        field_0x22 = flag;
+    /* The marker follows this request the next time the HP gauge updates. */
+    virtual void SetMissionTargetVisible(bool visible) {
+        m_showMissionTarget = visible;
     }
-    virtual void fn_801919C0() = 0;
+    virtual void CreateRender() = 0;
 
     /* 0x14 */ boost::shared_ptr<EnemyRender> m_render;
-    /* 0x1C */ float field_0x1C;
-    // Flags (bool inferred); the constructor sets all three. 0x20 is set while the model is hidden
-    // (slot 0x10). Slot 0x3C stores its argument in 0x21 (0x801A0B10, USA) and slot 0x58 in 0x22.
-    /* 0x20 */ bool field_0x20;
-    /* 0x21 */ bool field_0x21;
-    /* 0x22 */ bool field_0x22;
-    // The enemy's HP gauge: fn_8019B3A0 assigns it the result of GiHPGaugeEnemy::Create
-    // (0x801A182C-34), destroys the temporary as a shared_ptr<GiHPGaugeEnemy> (0x801A1840) and
-    // calls the gauge's SetEnabled with the member's pointee (0x801A1854). Its default
-    // constructor (0x801A1D54) and destructor (0x800BEE0C) are shared_ptr's.
-    /* 0x24 */ boost::shared_ptr<GiHPGaugeEnemy> field_0x24;
-    /* 0x2C */ boost::shared_ptr<GiMissionTarget> field_0x2C;
+    /* 0x1C */ float m_shakeTimer;
+    // The constructor sets all three flags. SetRootMotionEnabled writes the second byte
+    // (USA 0x801A0B10) and SetMissionTargetVisible the third. The bool types are inferred.
+    /* 0x20 */ bool m_modelHidden;
+    /* 0x21 */ bool m_rootMotionEnabled;
+    /* 0x22 */ bool m_showMissionTarget;
+    // SetupDisplay assigns the result of GiHPGaugeEnemy::Create here (USA 0x801A182C-34),
+    // destroys the temporary shared_ptr<GiHPGaugeEnemy> (0x801A1840) and disables the gauge
+    // through this member (0x801A1854).
+    /* 0x24 */ boost::shared_ptr<GiHPGaugeEnemy> m_hpGauge;
+    /* 0x2C */ boost::shared_ptr<GiMissionTarget> m_missionTarget;
     /* 0x34 */ float m_shadowWidth;
     /* 0x38 */ float m_shadowRatio;
-    /* 0x3C */ float field_0x3C; // slots 0x34 and 0x30 read and write it (0x801A0BAC, 0x801A0BB4)
+    /* UpdateDisplay resets the scale to 1 after movement, even without a model. */
+    /* 0x3C */ float m_rootMotionScale;
 
   private:
-    /* Updates the HP gauge and the mission target marker (0x801A102C, USA; called by slots 0x08
-     * and 0x10). */
-    void fn_801A102C();
+    /* SetupDisplay and UpdateDisplay use this to update both the gauge and the marker. */
+    void UpdateHpGauge();
 
     // Not copyable (declared only, as in C++03). The callback installed on m_render
     // (USA 0x801A1814) is bound to this instance (0x801A17A4), so a memberwise copy would share
@@ -86,13 +84,13 @@ class EnemyDispCommon : public virtual EnemyReferer, public EnemyDispFunc {
     EnemyDispCommon &operator=(const EnemyDispCommon &);
 };
 CHECK_OFFSETOF(EnemyDispCommon, m_render, 0x14);
-CHECK_OFFSETOF(EnemyDispCommon, field_0x1C, 0x1C);
-CHECK_OFFSETOF(EnemyDispCommon, field_0x22, 0x22);
-CHECK_OFFSETOF(EnemyDispCommon, field_0x24, 0x24);
-CHECK_OFFSETOF(EnemyDispCommon, field_0x2C, 0x2C);
+CHECK_OFFSETOF(EnemyDispCommon, m_shakeTimer, 0x1C);
+CHECK_OFFSETOF(EnemyDispCommon, m_showMissionTarget, 0x22);
+CHECK_OFFSETOF(EnemyDispCommon, m_hpGauge, 0x24);
+CHECK_OFFSETOF(EnemyDispCommon, m_missionTarget, 0x2C);
 CHECK_OFFSETOF(EnemyDispCommon, m_shadowWidth, 0x34);
 CHECK_OFFSETOF(EnemyDispCommon, m_shadowRatio, 0x38);
-CHECK_OFFSETOF(EnemyDispCommon, field_0x3C, 0x3C);
+CHECK_OFFSETOF(EnemyDispCommon, m_rootMotionScale, 0x3C);
 CHECK_SIZEOF(EnemyDispCommon, 0x44);
 
 #endif

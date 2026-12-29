@@ -235,7 +235,7 @@ GunSoldierBase::~GunSoldierBase() {
  * control. */
 void GunSoldierBase::fn_8019B35C(SetAdapter *owner) {
     fn_8019B360(owner);
-    fn_8019B404(GetPosition(), GetRotation());
+    SetDisplayPose(GetPosition(), GetRotation());
     m_control->ResetCtrl();
 }
 
@@ -334,7 +334,7 @@ void GunSoldierBase::fn_801A7FA0() {
 }
 
 /* Builds the display model from parts 4 and 3 (3 under frame 30) of this enemy's pack. */
-void GunSoldierBase::fn_801919C0() {
+void GunSoldierBase::CreateRender() {
     EnemyModelPartDesc parts[2] = {{4, -1}, {3, 30}};
     ResourceManager *resources = ResourceManager::Instance();
     int key = m_resourceKey;
@@ -353,7 +353,7 @@ void GunSoldierBase::fn_801A9138() {
 #if defined(VERSION_GUPE8P)
         m_targets->Disable();
 #endif
-        fn_8019B41C(false);
+        SetMissionTargetVisible(false);
     }
 }
 
@@ -390,13 +390,13 @@ void GunSoldierBase::fn_801A84DC() {
         field_0x274 = 5;
         PlayVoice(SE_EN014_GUNVOICE2);
     }
-    fn_8019B41C(false);
+    SetMissionTargetVisible(false);
 }
 
 void GunSoldierBase::fn_801A84D8() {
     m_recovered = true;
     field_0x274 = 0;
-    fn_8019B41C(true);
+    SetMissionTargetVisible(true);
 }
 
 /* A soldier in state 5 starts with zero HP. Give it collision flags 0x200201
@@ -416,8 +416,8 @@ void GunSoldierBase::fn_801A8CE8() {
 
 /* Rebuilds the display, then the shield (while m_hasShield is set) and the weapon (for a
  * non-zero weapon type) when they are missing. */
-void GunSoldierBase::fn_8019B3A0() {
-    EnemyDispCommon::fn_8019B3A0();
+void GunSoldierBase::SetupDisplay() {
+    EnemyDispCommon::SetupDisplay();
     if (m_shield.expired() && m_hasShield) {
         m_shield = CreateShield();
     }
@@ -430,8 +430,8 @@ void GunSoldierBase::fn_8019B3A0() {
 /* Updates the walker, plays the voice for the state when the enemy is inside its boundary (once
  * per entry), otherwise the voice for the current record's type once within range, then moves the
  * weapon with the hand matrix and plays SE_EN013_GUNVOICE1 when the status asks for it. */
-void GunSoldierBase::fn_8019B3A8(float dt) {
-    EnemyWalkerCommon::fn_8019B3A8(dt);
+void GunSoldierBase::UpdateDisplay(float dt) {
+    EnemyWalkerCommon::UpdateDisplay(dt);
     if (IsInBoundary(m_control->GetTargetPosition())) {
         if (!field_0x354) {
             if (field_0x274 == 5) {

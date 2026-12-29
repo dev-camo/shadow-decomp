@@ -104,15 +104,15 @@ class BkNinja : public EnemyWalkerCommon {
 
     BkNinja();
     virtual ~BkNinja();
-    virtual void fn_8019B3A8(float dt);
+    virtual void UpdateDisplay(float dt);
     virtual void fn_801A7FA0();
     virtual void fn_801A8020(SonicteamUSA::System::CharaColli::AttackCallbackParam *param);
     virtual ScoreId GetScoreId();
     virtual bool IsInAir();
     virtual bool WasInAir();
     virtual float fn_8017B8D4();
-    virtual void fn_801919C0();
-    virtual void fn_8019B3A0();
+    virtual void CreateRender();
+    virtual void SetupDisplay();
     virtual void fn_8019B408(EnemyMotionEventArg &event);
     virtual bool fn_8019B40C(UnkEnemyDispEvent_8019B40C *event);
     virtual void fn_801812C8();
@@ -175,7 +175,7 @@ class BkNinja : public EnemyWalkerCommon {
     /* While warping in WaitWarp and MoveDisappear, IsInAir and WasInAir return false
      * and GetGravity returns zero. */
     /* 0x2D4 */ bool m_warping;
-    /* The vehicle the enemy rides (set by fn_8019B3A0 for APPEAR_AIR_SAUCER). */
+    /* The vehicle the enemy rides (set by SetupDisplay for APPEAR_AIR_SAUCER). */
     /* 0x2D8 */ boost::weak_ptr<Vehicle::TVehicleBase> m_vehicle;
     /* 0x2E0 */ bool m_disappearing;
     /* 0x2E4 */ Matrix34 m_disappearMatrix;

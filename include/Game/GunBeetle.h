@@ -109,9 +109,9 @@ class GunBeetleBase : public FlyerCommonBase {
     virtual int fn_80180C58() const;
     virtual void fn_8019B35C(SetAdapter *owner);
     virtual void fn_8019B360(SetAdapter *owner);
-    virtual void fn_801919C0();
-    virtual void fn_8019B3A0();
-    virtual void fn_8019B3A8(float dt);
+    virtual void CreateRender();
+    virtual void SetupDisplay();
+    virtual void UpdateDisplay(float dt);
 
     /* 0x310 */ UnkGunBeetleSetData_801949C0 m_setData;
     /* 0x358 */ UnkGunBeetleWeapon_80194C84 *m_weapon;

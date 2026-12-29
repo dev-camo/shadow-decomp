@@ -283,7 +283,7 @@ ScoreId BkSoldierBase::GetScoreId() {
 
 void BkSoldierBase::fn_8019B35C(SetAdapter *owner) {
     fn_8019B360(owner);
-    fn_8019B404(GetPosition(), GetRotation());
+    SetDisplayPose(GetPosition(), GetRotation());
     m_control->ResetCtrl();
 }
 
@@ -425,7 +425,7 @@ void BkSoldierBase::fn_801A7FA0() {
     m_enemy->m_status->fn_8017B710(1);
 }
 
-void BkSoldierBase::fn_801919C0() {
+void BkSoldierBase::CreateRender() {
     ResourceManager *resources = ResourceManager::Instance();
     int key = m_resourceKey;
     unsigned int boneId = resources->GetBoneId(key, 6);
@@ -443,8 +443,8 @@ boost::weak_ptr<EnemyShield> BkSoldierBase::CreateShield() {
     return shield;
 }
 
-void BkSoldierBase::fn_8019B3A0() {
-    EnemyDispCommon::fn_8019B3A0();
+void BkSoldierBase::SetupDisplay() {
+    EnemyDispCommon::SetupDisplay();
     if (m_shield.expired() && m_hasShield) {
         m_shield = CreateShield();
     }
@@ -467,8 +467,8 @@ void BkSoldierBase::fn_8019B3A0() {
     }
 }
 
-void BkSoldierBase::fn_8019B3A8(float dt) {
-    EnemyWalkerCommon::fn_8019B3A8(dt);
+void BkSoldierBase::UpdateDisplay(float dt) {
+    EnemyWalkerCommon::UpdateDisplay(dt);
     if (!m_shield.expired()) {
         if (m_shield.lock()->IsDetached()) {
             m_shield.reset();

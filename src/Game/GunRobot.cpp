@@ -76,8 +76,8 @@ const EnemyModelPartDesc s_robotBParts[3] = {{6, -1}, {7, 30}, {8, 10}};
 
 const char *GunRobotTask::s_name = "GunRobot";
 
-/* Motion node callback for node 25 (registered by fn_801919C0 with the robot as its argument):
- * while fn_8019531C holds, turns the node towards the result of GetAimPosition(-1.0f).
+/* CreateRender registers this callback for node 25 with the robot as its argument.
+ * While fn_8019531C holds, it turns the node towards GetAimPosition(-1.0f).
  * ForwardToAngles gives the direction's pitch in x and yaw in y. The pitch is applied about x
  * (Matrix34::RotateX) and limited to 30 degrees, but the original tests its upper limit with 20
  * (USA (GUPE8P) 0x801964F4), so a pitch between 20 and 30 becomes 30. The yaw is limited to 10
@@ -170,10 +170,10 @@ void GunRobot::fn_8019B35C(SetAdapter *owner) {
     int previousBodyType = m_setData.bodyType;
     int previousWeaponType = m_setData.weaponType;
     fn_8019B360(owner);
-    fn_8019B404(GetPosition(), GetRotation());
+    SetDisplayPose(GetPosition(), GetRotation());
     m_control->ResetCtrl();
     if (previousBodyType != m_setData.bodyType) {
-        fn_801919C0();
+        CreateRender();
     }
     if (previousWeaponType != m_setData.weaponType) {
         if (m_weapon != 0) {
@@ -225,7 +225,7 @@ void GunRobot::fn_801A84DC() {
 }
 
 /* Builds the display for the BodyType and registers the aiming callback for motion node 25. */
-void GunRobot::fn_801919C0() {
+void GunRobot::CreateRender() {
     static EnemyModelDesc s_parts[2] = {
         EnemyModelDesc(s_robotAParts, 3),
         EnemyModelDesc(s_robotBParts, 3),
@@ -243,8 +243,8 @@ void GunRobot::fn_801919C0() {
 
 /* Recreates the weapon for the WeaponType (s_weaponKinds has an entry for each of its values,
  * 0..5 from the parameter table). */
-void GunRobot::fn_8019B3A0() {
-    EnemyDispCommon::fn_8019B3A0();
+void GunRobot::SetupDisplay() {
+    EnemyDispCommon::SetupDisplay();
     if (m_weapon != 0) {
         delete m_weapon;
         m_weapon = 0;
@@ -256,8 +256,8 @@ void GunRobot::fn_8019B3A0() {
 /* Aims and runs the weapon. While field_0x2E5 is clear, stops the effect at 0x2F0; when it is set
  * and no effect runs, starts effect 0x88 at the position with SE_EN030_GRBODASH. Clears the flag
  * each frame (names of the flag and effect inferred). */
-void GunRobot::fn_8019B3A8(float dt) {
-    EnemyWalkerCommon::fn_8019B3A8(dt);
+void GunRobot::UpdateDisplay(float dt) {
+    EnemyWalkerCommon::UpdateDisplay(dt);
     if (m_weapon != 0) {
         Matrix34 *matrix = m_enemy->m_display->GetMotion()->GetNodeMatrix(0xD49);
         m_weapon->SetMountPose(matrix);

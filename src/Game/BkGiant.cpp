@@ -148,7 +148,7 @@ BkGiant::~BkGiant() {
 
 void BkGiant::fn_8019B35C(SetAdapter *owner) {
     fn_8019B360(owner);
-    fn_8019B404(GetPosition(), GetRotation());
+    SetDisplayPose(GetPosition(), GetRotation());
     m_control->ResetCtrl();
 }
 
@@ -176,7 +176,7 @@ void BkGiant::fn_801A7FA0() {
     }
 }
 
-void BkGiant::fn_801919C0() {
+void BkGiant::CreateRender() {
     ResourceManager *resources = ResourceManager::Instance();
     int key = m_resourceKey;
     unsigned int boneId = resources->GetBoneId(key, 4);
@@ -184,8 +184,8 @@ void BkGiant::fn_801919C0() {
     m_render = EnemyRender::Create(key, EnemyModelDesc(s_modelParts, 1), boneId, motionId);
 }
 
-void BkGiant::fn_8019B3A0() {
-    EnemyDispCommon::fn_8019B3A0();
+void BkGiant::SetupDisplay() {
+    EnemyDispCommon::SetupDisplay();
     if (m_weapon == NULL) {
         m_weapon = new EnemyWeapon(boost::weak_ptr<CharInfo>(GetCharInfo()),
                                    s_weaponKinds[GetWeaponType()]);
@@ -207,8 +207,8 @@ void BkGiant::fn_801A84DC() {
     }
 }
 
-void BkGiant::fn_8019B3A8(float dt) {
-    EnemyWalkerCommon::fn_8019B3A8(dt);
+void BkGiant::UpdateDisplay(float dt) {
+    EnemyWalkerCommon::UpdateDisplay(dt);
     float sinceHit = m_hitTimer + dt;
     m_hitTimer = sinceHit;
     if (sinceHit > 10.0f) {

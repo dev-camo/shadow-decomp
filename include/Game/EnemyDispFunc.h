@@ -28,11 +28,14 @@ CHECK_SIZEOF(UnkEnemyDispEvent_8019B40C, 0x4);
  * BkSoldierAI 0x3C and BkWormAI 0x4C. The other 14 follow the initializer in Enemy.cpp. */
 class EnemyDispFunc {
   public:
-    /* 0x00 */ Vector3 field_0x0;
+    /* The default position and movement queries share this vector. */
+    /* 0x00 */ Vector3 m_defaultVector;
 
-    virtual void fn_8019B3A0() {}      // 0x08
-    virtual void fn_8019B3A4(float) {} // 0x0C
-    virtual void fn_8019B3A8(float) {} // 0x10
+    /* TEnemySetBase calls UpdateMotion before movement and UpdateDisplay after it.
+     * The display method and field names are inferred. */
+    virtual void SetupDisplay() {}          // 0x08
+    virtual void UpdateMotion(float dt) {}  // 0x0C
+    virtual void UpdateDisplay(float dt) {} // 0x10
 
     /* MotionBinding applies this transform after animation. BkNinja supplies it
      * while disappearing and reappearing. The names of these queries are inferred. */
@@ -52,21 +55,21 @@ class EnemyDispFunc {
         return 0;
     }
 
-    virtual Vector3 fn_8019B3BC() { // 0x28
-        return field_0x0;
+    virtual Vector3 GetRootMotionDelta() { // 0x28
+        return m_defaultVector;
     }
-    virtual Vector3 fn_8019B3DC() { // 0x2C
-        return field_0x0;
+    virtual Vector3 GetModelPosition() { // 0x2C
+        return m_defaultVector;
     }
-    virtual void fn_80188E0C(float) {} // 0x30
-    virtual float fn_8019B3FC() {      // 0x34
+    virtual void SetRootMotionScale(float scale) {} // 0x30
+    virtual float GetRootMotionScale() {            // 0x34
         return 1.0f;
     }
-    // BkWingSmallBase copies the rotation before the call, which suggests a value parameter.
-    virtual void fn_8019B404(const Vector3 &, Angle3) {}          // 0x38
-    virtual void fn_8017F234(bool) {}                             // 0x3C
-    virtual void fn_8019B408(EnemyMotionEventArg &event) {}       // 0x40
-    virtual bool fn_8019B40C(UnkEnemyDispEvent_8019B40C *event) { // 0x44
+    // The callers copy the rotation and pass the position by address (signature inferred).
+    virtual void SetDisplayPose(const Vector3 &position, Angle3 rotation) {} // 0x38
+    virtual void SetRootMotionEnabled(bool enabled) {}                       // 0x3C
+    virtual void fn_8019B408(EnemyMotionEventArg &event) {}                  // 0x40
+    virtual bool fn_8019B40C(UnkEnemyDispEvent_8019B40C *event) {            // 0x44
         return false;
     }
     // EnemyStatusCommon::fn_801A8020 passes the point and direction at offsets 0x18 and 0x34
@@ -76,7 +79,7 @@ class EnemyDispFunc {
     virtual void fn_801812C8() {}                                                  // 0x50
     virtual void fn_8019B418() {}                                                  // 0x54
     // EnemyDispCommon stores a byte in its overrides of slots 0x3C and 0x58 (bool inferred).
-    virtual void fn_8019B41C(bool) {} // 0x58
+    virtual void SetMissionTargetVisible(bool visible) {} // 0x58
 };
 CHECK_SIZEOF(EnemyDispFunc, 0x10);
 

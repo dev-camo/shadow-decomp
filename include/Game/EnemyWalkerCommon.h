@@ -11,12 +11,12 @@
 
 /* Original RTTI name. Adds the display (0x1A8), walking movement (0x1E8) and set (0x250)
  * components and the CollisionEffect at 0x268. Its vtable replaces EnemyDispCommon's slot 0x10
- * (fn_8019B3A8) and adds no slots of its own.
+ * (UpdateDisplay) and adds no slots of its own.
  * All of its functions are inline: the DOL has one copy of each, in the first file that calls it.
  * The constructor, the destructor and the vtable's thunks are in BkSoldier's file (0x8018EE90,
  * 0x8018E82C and 0x8018FAC8, USA (GUPE8P)), the other four in EggPawn's. There fn_8017CA2C stands
- * behind its caller, and fn_8017CBAC, fn_8017CC40 and fn_8019B3A8 (0x8017CC7C) stand behind
- * EggPawnBase's fn_8019B3A8 in the reverse order of its calls, which is where this compiler puts
+ * behind its caller, and fn_8017CBAC, fn_8017CC40 and UpdateDisplay (0x8017CC7C) stand behind
+ * EggPawnBase's UpdateDisplay in the reverse order of its calls, which is where this compiler puts
  * the copies of inline functions. */
 class EnemyWalkerCommon : public TEnemyCommonBase,
                           public EnemyDispCommon,
@@ -31,10 +31,9 @@ class EnemyWalkerCommon : public TEnemyCommonBase,
         field_0x268 = boost::shared_ptr<CollisionEffect>(new CollisionEffect);
     }
     virtual ~EnemyWalkerCommon() {}
-    /* Runs EnemyDispCommon's slot first; then, when status slot 0x40 returns false and field_0x268
-     * holds an object, passes dt to that object. */
-    virtual void fn_8019B3A8(float dt) {
-        EnemyDispCommon::fn_8019B3A8(dt);
+    /* Update the collision effect after the model unless status slot 0x40 suppresses it. */
+    virtual void UpdateDisplay(float dt) {
+        EnemyDispCommon::UpdateDisplay(dt);
         if (!fn_8017B728() && field_0x268) {
             field_0x268->Update(dt);
         }

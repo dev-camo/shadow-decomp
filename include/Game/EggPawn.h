@@ -77,7 +77,7 @@ class EggPawnBase : public EnemyWalker {
   public:
     EggPawnBase();
     virtual ~EggPawnBase();
-    virtual void fn_8019B3A8(float dt);
+    virtual void UpdateDisplay(float dt);
     virtual float GetWaitActMoveSpeedRatio(WaitActPointIndex index);
     virtual int GetWaitActType(WaitActPointIndex index);
     virtual float GetWaitActTime(WaitActPointIndex index);
@@ -101,8 +101,8 @@ class EggPawnBase : public EnemyWalker {
     virtual int fn_8019B4D8();
     virtual int fn_80180C58() const;
     virtual float GetMoveSpeed() const;
-    virtual void fn_8019B3A0();
-    virtual void fn_801919C0();
+    virtual void SetupDisplay();
+    virtual void CreateRender();
     virtual bool fn_8019B40C(UnkEnemyDispEvent_8019B40C *event);
     virtual void fn_8019B408(EnemyMotionEventArg &event);
 
@@ -122,7 +122,7 @@ class EggPawnBase : public EnemyWalker {
     /* Set, with a call of display slot 0x50, the first time slot 0x38's subtraction leaves the
      * countdown at 0 or above. */
     /* 0x2F0 */ bool field_0x2F0;
-    /* 0x2F1 */ bool field_0x2F1; /* set by display event 0x22 and cleared by each slot 0x10 call */
+    /* 0x2F1 */ bool field_0x2F1; /* Display event 0x22 sets it. UpdateDisplay clears it. */
 };
 CHECK_SIZEOF(EggPawnBase, 0x2F8);
 

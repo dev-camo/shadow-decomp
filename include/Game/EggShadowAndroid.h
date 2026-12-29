@@ -106,7 +106,7 @@ class EggShadowAndroid : public EnemyWalkerCommon {
      * MOTION_HOMING_JUMP3 (m_noGravity), and updates the two effect frames: m_jumpEffectMatrix at
      * model frame 1 offset by (0, 0.12 m, -0.16 m), and m_flightEffectMatrix 5 units ahead of
      * model frame 1 along the velocity and turned along it (RotateY, RotateX). */
-    virtual void fn_8019B3A8(float dt);
+    virtual void UpdateDisplay(float dt);
     /* For APPEAR_OFFSET outside its boundary, passes 1 to status slot 0x3C and 0 to slot 0x30;
      * otherwise 0 and 1. */
     virtual void fn_801A7FA0();
@@ -116,8 +116,8 @@ class EggShadowAndroid : public EnemyWalkerCommon {
     virtual void fn_801A8020(SonicteamUSA::System::CharaColli::AttackCallbackParam *param);
     virtual ScoreId GetScoreId();
     /* Builds the display model from the pack's SHADOW.MTP motion. */
-    virtual void fn_801919C0();
-    virtual void fn_8019B3A0();
+    virtual void CreateRender();
+    virtual void SetupDisplay();
     /* Runs the status handler and clears m_hitByHomingAttack. */
     virtual void EndStatusUpdate(float dt);
     /* Motion event 0x5000 with kind 2: ATTACK_EVENT_LOCKON prepares a shot (CreateLockonTarget)

@@ -216,7 +216,7 @@ EggShadowAndroid::~EggShadowAndroid() {
 
 void EggShadowAndroid::fn_8019B35C(SetAdapter *owner) {
     fn_8019B360(owner);
-    fn_8019B404(GetPosition(), GetRotation());
+    SetDisplayPose(GetPosition(), GetRotation());
     m_control->ResetCtrl();
 }
 
@@ -240,7 +240,7 @@ void EggShadowAndroid::fn_801A7FA0() {
     }
 }
 
-void EggShadowAndroid::fn_801919C0() {
+void EggShadowAndroid::CreateRender() {
     ResourceManager *resources = ResourceManager::Instance();
     unsigned int boneId = resources->GetBoneId(m_enemy->GetResourceKey(), 5);
     int shadowKey = CharacterResourceManagerSingleton::Instance()->GetResourceKey(
@@ -250,12 +250,12 @@ void EggShadowAndroid::fn_801919C0() {
                                    EnemyModelDesc(s_androidModelParts, 1), boneId, motionId);
 }
 
-void EggShadowAndroid::fn_8019B3A0() {
-    EnemyDispCommon::fn_8019B3A0();
+void EggShadowAndroid::SetupDisplay() {
+    EnemyDispCommon::SetupDisplay();
 }
 
-void EggShadowAndroid::fn_8019B3A8(float dt) {
-    EnemyWalkerCommon::fn_8019B3A8(dt);
+void EggShadowAndroid::UpdateDisplay(float dt) {
+    EnemyWalkerCommon::UpdateDisplay(dt);
     if (fn_8017B6F8() == MOTION_JUMP_START || fn_8017B6F8() == MOTION_JUMP ||
         fn_8017B6F8() == MOTION_HOMING_JUMP1 || fn_8017B6F8() == MOTION_HOMING_JUMP2 ||
         fn_8017B6F8() == MOTION_HOMING_JUMP3) {

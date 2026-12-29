@@ -187,7 +187,7 @@ float BkNinja::GetWaitInterval() {
  * it is not positive, stays shown for good (100); 2 waits that time, 3 waits the current point's
  * disappear time, and 4 warps to the other point unless the target is inside the boundary. */
 void EnemyAIState_BkNinjaAI_WaitWarp::Update() {
-    m_ai->m_enemy->m_display->fn_8017F234(false);
+    m_ai->m_enemy->m_display->SetRootMotionEnabled(false);
     switch (m_ai->m_step) {
     case 0:
         m_ai->m_enemy->m_display->fn_801812C8();
@@ -291,7 +291,7 @@ void EnemyAIState_BkNinjaAI_AppearHome::Enter() {
  * enemy; 2 waits for the motion to end and switches to Wait or WaitWarp outside the boundary, or
  * attacks inside it. */
 void EnemyAIState_BkNinjaAI_AppearHome::Update() {
-    m_ai->m_enemy->m_display->fn_8017F234(false);
+    m_ai->m_enemy->m_display->SetRootMotionEnabled(false);
     switch (m_ai->m_step) {
     case 0:
         m_ai->m_enemy->m_display->fn_801812C8();
@@ -331,11 +331,11 @@ void EnemyAIState_BkNinjaAI_GunAttack::Enter() {
 void EnemyAIState_BkNinjaAI_GunAttack::Update() {
     switch (m_ai->m_step) {
     case 0:
-        m_ai->m_enemy->m_display->fn_8017F234(false);
+        m_ai->m_enemy->m_display->SetRootMotionEnabled(false);
         if (m_ai->m_turnControl.TurnYawToDirection(m_ai->m_targetInfo.GetDirection()) ||
             m_ai->m_timer.IsExpired()) {
             m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017FA78(), true);
-            m_ai->m_enemy->m_display->fn_8017F234(true);
+            m_ai->m_enemy->m_display->SetRootMotionEnabled(true);
             m_ai->m_enemy->PlayVoice(SE_EN106_NJVOICE2);
             m_ai->m_step++;
         }
@@ -354,13 +354,13 @@ void EnemyAIState_BkNinjaAI_GunAttack::Update() {
             } else if (std::fabs(m_ai->m_targetInfo.GetYawError()) > DegreesToRadians(10.0f)) {
                 m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017EE98(),
                                                      true);
-                m_ai->m_enemy->m_display->fn_8017F234(false);
+                m_ai->m_enemy->m_display->SetRootMotionEnabled(false);
                 m_ai->m_timer.Set(1.0f);
                 m_ai->m_step = 0;
             } else {
                 m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017FA78(),
                                                      true);
-                m_ai->m_enemy->m_display->fn_8017F234(true);
+                m_ai->m_enemy->m_display->SetRootMotionEnabled(true);
                 m_ai->m_enemy->PlayVoice(SE_EN106_NJVOICE2);
             }
         }
@@ -369,7 +369,7 @@ void EnemyAIState_BkNinjaAI_GunAttack::Update() {
 }
 
 void EnemyAIState_BkNinjaAI_GunAttack::Exit() {
-    m_ai->m_enemy->m_display->fn_8017F234(true);
+    m_ai->m_enemy->m_display->SetRootMotionEnabled(true);
 }
 
 } // namespace BkNinja

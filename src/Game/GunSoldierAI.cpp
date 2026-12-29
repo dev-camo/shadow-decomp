@@ -486,7 +486,7 @@ void EnemyAIState_GunSoldierAI_NearAttack::Exit() {}
 
 void EnemyAIState_GunSoldierAI_Attack::Enter() {
     m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017EE98(), true);
-    m_ai->m_enemy->m_display->fn_8017F234(false);
+    m_ai->m_enemy->m_display->SetRootMotionEnabled(false);
     m_ai->field_0x7C->field_0x358 = 0;
     m_ai->m_timer.Set(1.0f);
     m_ai->m_step = 0;
@@ -495,12 +495,12 @@ void EnemyAIState_GunSoldierAI_Attack::Enter() {
 void EnemyAIState_GunSoldierAI_Attack::Update() {
     switch (m_ai->m_step) {
     case 0:
-        m_ai->m_enemy->m_display->fn_8017F234(false);
+        m_ai->m_enemy->m_display->SetRootMotionEnabled(false);
         if (m_ai->m_turnControl.TurnYawToDirection(m_ai->m_targetInfo.GetDirection()) ||
             m_ai->m_timer.IsExpired()) {
             m_ai->field_0x7C->field_0x344 = g_gameState.clock.frameCount & 1;
             m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017FA78(), true);
-            m_ai->m_enemy->m_display->fn_8017F234(true);
+            m_ai->m_enemy->m_display->SetRootMotionEnabled(true);
             m_ai->m_timer.Set(3.0f);
             m_ai->m_step++;
         }
@@ -510,7 +510,7 @@ void EnemyAIState_GunSoldierAI_Attack::Update() {
             (m_ai->m_enemy->m_status->fn_8017B708() &&
              std::fabs(m_ai->m_targetInfo.GetYawError()) > DegreesToRadians(30.0f))) {
             m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017EE98(), true);
-            m_ai->m_enemy->m_display->fn_8017F234(false);
+            m_ai->m_enemy->m_display->SetRootMotionEnabled(false);
             m_ai->field_0x7C->field_0x358 = 0;
             m_ai->m_timer.Set(1.0f);
             m_ai->m_step--;
@@ -528,7 +528,7 @@ void EnemyAIState_GunSoldierAI_Attack::Update() {
 
 void EnemyAIState_GunSoldierAI_Attack::Exit() {
     m_ai->field_0x7C->field_0x358 = 0;
-    m_ai->m_enemy->m_display->fn_8017F234(true);
+    m_ai->m_enemy->m_display->SetRootMotionEnabled(true);
 }
 
 void EnemyAIState_GunSoldierAI_GoHome::Enter() {

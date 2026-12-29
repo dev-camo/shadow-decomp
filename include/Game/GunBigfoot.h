@@ -51,10 +51,10 @@ CHECK_SIZEOF(GunBigfootSetData, 0x28);
  * EnemyReferer virtual base at 0x2D8. Its vtable (0x8054F368, USA) appends to the primary part, at
  * 0x238-0x28C, the entries of its overrides of secondary-base slots, each also reached through an
  * adjustment thunk in that base's part. They are declared below in that order, after the override
- * of fn_8019B3A8, with the base names and signatures, so that EnemyParaFunc slot 0x58 is reached
+ * of UpdateDisplay, with the base names and signatures, so that EnemyParaFunc slot 0x58 is reached
  * at 0x278 through a GunBigfoot pointer as in the original.
- * GunBigfoot's override of fn_8019B3A8 (0x80287B60, USA) reuses EnemyWalkerCommon's slot at
- * 0x234; the EnemyDispFunc part reaches it through an adjustment thunk (0x802884E8, USA). */
+ * GunBigfoot's override of UpdateDisplay (0x80287B60, USA) reuses EnemyWalkerCommon's slot at
+ * 0x234. The EnemyDispFunc part reaches it through an adjustment thunk (0x802884E8, USA). */
 class GunBigfoot : public EnemyWalkerCommon {
   public:
     /* Appear modes of GunBigfootSetData::appearType (names inferred). */
@@ -91,7 +91,7 @@ class GunBigfoot : public EnemyWalkerCommon {
      * its GetPlayWork returns non-null, clears the node callback on frame 0xC9E via
      * stMtnSetNodeCallback; then it runs EnemyWalkerCommon's destructor. */
     virtual ~GunBigfoot();
-    virtual void fn_8019B3A8(float dt);                                                     // 0x234
+    virtual void UpdateDisplay(float dt);                                                   // 0x234
     virtual void fn_801A7FA0();                                                             // 0x238
     virtual void fn_801A8020(SonicteamUSA::System::CharaColli::AttackCallbackParam *param); // 0x23C
     virtual ScoreId GetScoreId();                                                           // 0x240
@@ -99,8 +99,8 @@ class GunBigfoot : public EnemyWalkerCommon {
     virtual bool WasInAir();                                                                // 0x248
     virtual bool fn_801A84AC();                                                             // 0x24C
     virtual void fn_801A84DC();                                                             // 0x250
-    virtual void fn_801919C0();                                                             // 0x254
-    virtual void fn_8019B3A0();                                                             // 0x258
+    virtual void CreateRender();                                                            // 0x254
+    virtual void SetupDisplay();                                                            // 0x258
     virtual void fn_8019B408(EnemyMotionEventArg &event);                                   // 0x25C
     virtual bool fn_8019B40C(UnkEnemyDispEvent_8019B40C *event);                            // 0x260
     virtual float GetMaxHp() const;                                                         // 0x264
@@ -158,8 +158,8 @@ class GunBigfoot : public EnemyWalkerCommon {
      * and fn_8019D1C8 choose their state by it; WaitHovering clears it when the enemy's
      * IsInBoundary accepts the target and appearType is APPEAR_HOVERING (name inferred). */
     /* 0x2A0 */ bool m_hovering;
-    /* Set by display event 0x1A; fn_8019B3A8 keeps SE_EN034_BFHOVERING playing while it is set and
-     * clears it every frame (name inferred). */
+    /* Display event 0x1A requests SE_EN034_BFHOVERING for one frame. UpdateDisplay keeps
+     * the loop playing while requested and clears the flag each frame (name inferred). */
     /* 0x2A1 */ bool m_hoverSoundActive;
     /* Set by the HoverAttack state's Enter and by GunAttack's step -1 once the status
      * component's fn_8017B708 returns true; cleared by both states' Exit. While set, the node
@@ -169,7 +169,7 @@ class GunBigfoot : public EnemyWalkerCommon {
     /* 0x2A4 */ Angle3 m_gunAngles;
     /* The aim position (SetAimPosition sets it, GetAimPosition returns it; name inferred). */
     /* 0x2B0 */ Vector3 m_aimPosition;
-    /* The hover sound (fn_8019B3A8; name inferred). */
+    /* UpdateDisplay starts and stops this loop (name inferred). */
     /* 0x2BC */ AudioLoopHandle m_hoverSound;
 };
 CHECK_SIZEOF(GunBigfoot, 0x2DC);

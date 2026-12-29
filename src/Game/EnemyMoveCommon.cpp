@@ -50,7 +50,7 @@ unsigned int FindEnemyGround(const Vector3 *position, float *height, Vector3 *no
 void EnemyWallProbe::Update(const Vector3 &nextPosition) {
     m_displacement.Clear();
     bool touched = false;
-    Vector3 difference = nextPosition - m_enemy->m_display->fn_8019B3DC();
+    Vector3 difference = nextPosition - m_enemy->m_display->GetModelPosition();
     Matrix34 *matrix = m_enemy->m_display->GetNodeMatrix(m_enemy->m_parameter->GetCenterNodeId());
     if (matrix != 0) {
         m_sphere.m_center = GetTranslation(matrix) + difference;
@@ -124,7 +124,7 @@ void EnemyMoveCommon::UpdateMovement(float deltaTime) {
     if (m_knockbackActive) {
         m_enemy->GetMovementDelta() += UpdateKnockback(deltaTime);
     }
-    Vector3 movement = m_enemy->GetMovementDelta() + m_enemy->m_display->fn_8019B3BC();
+    Vector3 movement = m_enemy->GetMovementDelta() + m_enemy->m_display->GetRootMotionDelta();
     m_nextPosition = m_enemy->GetPosition() + movement;
     if (!m_enemy->m_boundary.IsInMoveRange(m_nextPosition)) {
         Vector3 fromOrigin = m_nextPosition - m_enemy->GetHomePosition();
@@ -201,7 +201,7 @@ void EnemyMoveCommon::UpdateMovement(float deltaTime) {
     if (!m_enemy->m_status->fn_8017B83C()->Test(10)) {
         m_enemy->GetPosition() = m_nextPosition;
     }
-    m_enemy->m_display->fn_8017F234(true);
+    m_enemy->m_display->SetRootMotionEnabled(true);
 }
 
 bool EnemyMoveCommon::IsOnGround() {

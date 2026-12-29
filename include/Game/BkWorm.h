@@ -67,15 +67,15 @@ class BkWormBase : public EnemyWalkerCommon {
   public:
     BkWormBase();
     virtual ~BkWormBase();
-    virtual void fn_8019B3A8(float dt);
+    virtual void UpdateDisplay(float dt);
     virtual ScoreId GetScoreId();
     virtual void fn_801A7FA0();
     virtual void fn_801A8020(SonicteamUSA::System::CharaColli::AttackCallbackParam *param);
     virtual void fn_801A84DC();
-    virtual void fn_801919C0();
+    virtual void CreateRender();
     virtual void fn_801834D4();
     virtual bool fn_8019B40C(UnkEnemyDispEvent_8019B40C *event);
-    virtual void fn_801A128C();
+    virtual void QueueShadow();
     virtual void fn_8019B418();
     virtual int fn_8017E14C() const;
     virtual int fn_8019B4D0() const;
@@ -117,7 +117,7 @@ class BkWormBase : public EnemyWalkerCommon {
     static const char *s_name;
 
     /* 0x270 */ UnkBkWormSetData_801931A8 m_setData;
-    /* "Worm_Breath" (0x6D) follows frame 0xBBF. Display slot 0x10 requests a stop when status slot
+    /* "Worm_Breath" (0x6D) follows frame 0xBBF. UpdateDisplay requests a stop when status slot
      * 0x40 returns a nonzero byte. Otherwise it starts the effect if none is live. */
     /* 0x298 */ boost::weak_ptr<Effect::System::EffectElement> m_breathEffect;
     /* 0x2A0 */ boost::weak_ptr<Effect::System::EffectElement> m_holeEffects[2];

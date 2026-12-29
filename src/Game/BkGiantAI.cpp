@@ -210,11 +210,11 @@ void EnemyAIState_BkGiantAI_GunAttack::Enter() {
 void EnemyAIState_BkGiantAI_GunAttack::Update() {
     switch (m_ai->m_step) {
     case 0:
-        m_ai->m_enemy->m_display->fn_8017F234(false);
+        m_ai->m_enemy->m_display->SetRootMotionEnabled(false);
         if (m_ai->m_turnControl.TurnYawToDirection(m_ai->m_targetInfo.GetDirection()) ||
             m_ai->m_timer.IsExpired()) {
             m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017FA78(), true);
-            m_ai->m_enemy->m_display->fn_8017F234(true);
+            m_ai->m_enemy->m_display->SetRootMotionEnabled(true);
             m_ai->m_timer.Set(3.0f);
             m_ai->m_step++;
         }
@@ -224,7 +224,7 @@ void EnemyAIState_BkGiantAI_GunAttack::Update() {
             (m_ai->m_enemy->m_status->fn_8017B708() &&
              std::fabs(m_ai->m_targetInfo.GetYawError()) > DegreesToRadians(30.0f))) {
             m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017EE98(), true);
-            m_ai->m_enemy->m_display->fn_8017F234(false);
+            m_ai->m_enemy->m_display->SetRootMotionEnabled(false);
             m_ai->m_timer.Set(1.0f);
             m_ai->m_step--;
             return;
@@ -240,7 +240,7 @@ void EnemyAIState_BkGiantAI_GunAttack::Update() {
 }
 
 void EnemyAIState_BkGiantAI_GunAttack::Exit() {
-    m_ai->m_enemy->m_display->fn_8017F234(true);
+    m_ai->m_enemy->m_display->SetRootMotionEnabled(true);
 }
 
 void EnemyAIState_BkGiantAI_RejectAttack::Enter() {

@@ -196,7 +196,7 @@ ScoreId BkWingLargeBase::GetScoreId() {
     return SCORE_BK_WING_LARGE;
 }
 
-void BkWingLargeBase::fn_801919C0() {
+void BkWingLargeBase::CreateRender() {
     ResourceManager *resources = ResourceManager::Instance();
     int key = m_resourceKey;
     unsigned int boneId = resources->GetBoneId(key, 5);
@@ -208,7 +208,7 @@ void BkWingLargeBase::fn_801919C0() {
 
 void BkWingLargeBase::fn_8019B35C(SetAdapter *owner) {
     fn_8019B360(owner);
-    fn_8019B404(GetPosition(), GetRotation());
+    SetDisplayPose(GetPosition(), GetRotation());
     m_control->ResetCtrl();
 }
 
@@ -272,8 +272,8 @@ void BkWingLargeBase::fn_80183A58() {
     m_status->fn_8017B61C(fn_8017E14C(), true);
 }
 
-void BkWingLargeBase::fn_8019B3A8(float dt) {
-    EnemyDispCommon::fn_8019B3A8(dt);
+void BkWingLargeBase::UpdateDisplay(float dt) {
+    EnemyDispCommon::UpdateDisplay(dt);
     if (field_0x30C != 0) {
         if (m_wingSound.m_owner == 0) {
             m_wingSound = PlayLoopSound(SE_EN067_AIRBOLT2);

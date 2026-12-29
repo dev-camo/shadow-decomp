@@ -445,7 +445,7 @@ EggPierrot::~EggPierrot() {
 
 void EggPierrot::fn_8019B35C(SetAdapter *owner) {
     fn_8019B360(owner);
-    fn_8019B404(GetPosition(), GetRotation());
+    SetDisplayPose(GetPosition(), GetRotation());
     m_control->ResetCtrl();
 }
 
@@ -488,7 +488,7 @@ void EggPierrot::fn_801A7FA0() {
     }
 }
 
-void EggPierrot::fn_801919C0() {
+void EggPierrot::CreateRender() {
     ResourceManager *resources = ResourceManager::Instance();
     int key = m_resourceKey;
     unsigned int boneId = resources->GetBoneId(key, 7);
@@ -499,8 +499,8 @@ void EggPierrot::fn_801919C0() {
     m_render = EnemyRender::Create(key, EnemyModelDesc(s_modelParts, 1), boneId, motionId);
 }
 
-void EggPierrot::fn_8019B3A0() {
-    EnemyDispCommon::fn_8019B3A0();
+void EggPierrot::SetupDisplay() {
+    EnemyDispCommon::SetupDisplay();
     m_ball = boost::shared_ptr<PierrotBall>(new PierrotBall(this));
     m_bakudan = boost::shared_ptr<BakudanManager>(new BakudanManager(this));
     m_bakudan->SpawnAll();
@@ -518,22 +518,22 @@ void EggPierrot::BeginStatusUpdate(float dt) {
     }
 }
 
-void EggPierrot::fn_8019B3A4(float dt) {
+void EggPierrot::UpdateMotion(float dt) {
     if (m_ball) {
         GetPosition() += Vector3(0.0f, 2.0f * m_ball->GetRadius(), 0.0f);
     }
-    EnemyDispCommon::fn_8019B3A4(dt);
+    EnemyDispCommon::UpdateMotion(dt);
     if (m_ball) {
         GetPosition() -= Vector3(0.0f, 2.0f * m_ball->GetRadius(), 0.0f);
     }
 }
 
-void EggPierrot::fn_8019B3A8(float dt) {
+void EggPierrot::UpdateDisplay(float dt) {
     Vector3 position(GetPosition());
     if (m_ball) {
         GetPosition() += Vector3(0.0f, 2.0f * m_ball->GetRadius(), 0.0f);
     }
-    EnemyWalkerCommon::fn_8019B3A8(dt);
+    EnemyWalkerCommon::UpdateDisplay(dt);
     GetPosition() = position;
     if (m_boundary.IsInMoveRange(m_control->GetTargetPosition())) {
         m_isTargetInMoveRange = true;

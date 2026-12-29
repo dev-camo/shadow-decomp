@@ -253,10 +253,10 @@ class Enemy : public EnemyParamObjBase,
      * inferred), of which no copy is known. EnemyShield::Create calls Impl::CreateModel at
      * 0x801A75A0 in USA (GUPE8P). The getter keeps CreateModel out of line and moves the key
      * through a second register (0x801A7DC4).
-     * EggShadowAndroid::fn_801919C0 (0x8029D378) has the original's registers only when both of its
-     * reads are the result of a function that returns the enum. The PS2 release (SLUS-21261,
-     * 0x3C3510) and the North American Xbox release (0xCC46D) read the member directly in
-     * CreateModel. Revisit when a release with a copy turns up. */
+     * In EggShadowAndroid::CreateRender (0x8029D378), using this getter for either read
+     * or both gives the original registers. Two direct reads or an int return change them.
+     * The PS2 release (SLUS-21261, 0x3C3510) and the North American Xbox release (0xCC46D)
+     * read the member directly in CreateModel. Revisit if a build retains the getter. */
     ResourceKey GetResourceKey() const {
         return m_resourceKey;
     }
