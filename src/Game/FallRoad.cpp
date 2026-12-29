@@ -174,12 +174,12 @@ void FallRoad::Create(SetAdapter *owner) {
     new FallRoad(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
-static GadgetParamInfo lbl_8055CF38[] = {
+static GadgetParamInfo s_paramInfo[] = {
     {PARAM_SINGLE, "Height", 0, 0, 0, 150.0f, 0.0f, 1000.0f, GetParamName, 0},
     {PARAM_END},
 };
 
 GadgetTypeInfo g_fallRoadGadgetTypeInfo = {
     "FALL_LARGE", FallRoad::Initialize, FallRoad::Finalize, FallRoad::Create, 0, 0, 0x89C, 1, 0,
-    10,           lbl_8055CF38,
+    10,           s_paramInfo,
 };

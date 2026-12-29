@@ -182,12 +182,12 @@ void BreakRoad::Create(SetAdapter *owner) {
     new BreakRoad(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
-static GadgetParamInfo lbl_8055D008[] = {
+static GadgetParamInfo s_paramInfo[] = {
     {PARAM_SINT32, "Road Type", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetParamName, 0},
     {PARAM_END},
 };
 
 GadgetTypeInfo g_breakRoadGadgetTypeInfo = {
     "FALL_HIWAY", BreakRoad::Initialize, BreakRoad::Finalize, BreakRoad::Create, 0, 0, 0x89A, 1, 0,
-    10,           lbl_8055D008,
+    10,           s_paramInfo,
 };

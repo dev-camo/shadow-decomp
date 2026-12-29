@@ -132,7 +132,7 @@ void ElecRollHexa::Create(SetAdapter *owner) {
     new ElecRollHexa(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
 }
 
-static GadgetParamInfo lbl_8054C25C[] = {
+static GadgetParamInfo s_paramInfo[] = {
     {PARAM_SINGLE, "RotateSpeed", 0, 0, 0, 0.0f, -65536.0f, 65536.0f, GetParamName, 0},
     {PARAM_END},
 };
@@ -148,5 +148,5 @@ GadgetTypeInfo g_elecRollHexaGadgetTypeInfo = {
     1,
     0,
     10,
-    lbl_8054C25C,
+    s_paramInfo,
 };
