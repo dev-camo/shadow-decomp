@@ -17,13 +17,13 @@
 namespace Chao {
 namespace CSD {
 
-/* The supplied scene factory's observed interface. Only its first virtual slot is known;
- * the method name is inferred from the returned scene. */
-class UnkSceneCreator_8036C0C4 {
+/* The supplied scene factory's observed interface (class and method names inferred, matching the
+ * library's C* class names and the returned CScene). Only its first virtual slot is known. */
+class CSceneCreator {
   public:
     virtual CScene *Create() = 0;
 };
-CHECK_SIZEOF(Chao::CSD::UnkSceneCreator_8036C0C4, 0x4);
+CHECK_SIZEOF(Chao::CSD::CSceneCreator, 0x4);
 
 /* A project: its file data, scenes indexed by name and draw order, textures and fonts.
  * With project data, each update first applies queued removals and draw-order changes. */
@@ -104,16 +104,15 @@ class CProject : public CResourceBase<Project>, public CBase {
      * count and unknown names. The third form sets none. Returns a pointer that holds none when
      * project data or the named scene is absent. creator, when given, supplies the new scene
      * through its first virtual function; otherwise the project constructs it. */
-    RCPtr<CScene> CreateScene(const char *name, int motion, UnkSceneCreator_8036C0C4 *creator);
-    RCPtr<CScene> CreateScene(const char *name, const char *motion,
-                              UnkSceneCreator_8036C0C4 *creator);
-    RCPtr<CScene> CreateScene(const char *name, UnkSceneCreator_8036C0C4 *creator);
+    RCPtr<CScene> CreateScene(const char *name, int motion, CSceneCreator *creator);
+    RCPtr<CScene> CreateScene(const char *name, const char *motion, CSceneCreator *creator);
+    RCPtr<CScene> CreateScene(const char *name, CSceneCreator *creator);
 
     /* Creates all scenes of the project, or those of the named folder and its subfolders (a path
      * when name contains '/'), sets motion 0 for each and returns them in a list. Returns a pointer
      * that holds none without project data or when there is no such folder. */
-    RCPtr<CSceneList> CreateScenes(UnkSceneCreator_8036C0C4 *creator);
-    RCPtr<CSceneList> CreateScenes(const char *name, UnkSceneCreator_8036C0C4 *creator);
+    RCPtr<CSceneList> CreateScenes(CSceneCreator *creator);
+    RCPtr<CSceneList> CreateScenes(const char *name, CSceneCreator *creator);
 
     /* With project data, applies the queued removals and draw-order changes, then updates each
      * scene in draw order, by dt or by the library's default step. The normal scene update applies
@@ -199,11 +198,11 @@ class CProject : public CResourceBase<Project>, public CBase {
     /* The steps of CreateScenes: every scene of a folder and its subfolders, one of them, which
      * gets motion 0, and its creation, which adds it to the project and to scenes. */
     void CreateFolderScenes(SceneFolder *folder, const RCPtr<CSceneList> &scenes,
-                            UnkSceneCreator_8036C0C4 *creator);
+                            CSceneCreator *creator);
     void CreateFolderScene(Scene *data, const char *name, const RCPtr<CSceneList> &scenes,
-                           UnkSceneCreator_8036C0C4 *creator);
+                           CSceneCreator *creator);
     RCPtr<CScene> CreateScene(Scene *data, const char *name, const RCPtr<CSceneList> &scenes,
-                              UnkSceneCreator_8036C0C4 *creator);
+                              CSceneCreator *creator);
 };
 CHECK_OFFSETOF(Chao::CSD::CProject, m_texList, 0x2C);
 CHECK_OFFSETOF(Chao::CSD::CProject, m_fonts, 0x30);
