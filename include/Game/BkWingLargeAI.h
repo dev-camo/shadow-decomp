@@ -11,7 +11,7 @@ class BkWingLargeBase;
 class BkWingLargeAI : public FlyerCommonAI {
   public:
     virtual ~BkWingLargeAI() {}
-    virtual void fn_8019DC9C(CharCommand &command);
+    virtual void OnCommand(CharCommand &command);
     virtual void fn_8019D428();
     virtual void fn_8019D278();
     virtual void fn_8019CCB4();

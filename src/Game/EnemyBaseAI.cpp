@@ -301,7 +301,8 @@ EnemyBaseAI::EnemyBaseAI() {
     m_turnControl.Initialize(m_enemy, this);
     boost::shared_ptr<EnemyCharInfo> charInfo = m_enemy->GetCharInfo().lock();
     if (charInfo) {
-        charInfo->fn_8019FD64(CharCommandHandler(boost::bind(&EnemyBaseAI::fn_8019DC9C, this, _1)));
+        charInfo->SetCommandHandler(
+            CharCommandHandler(boost::bind(&EnemyBaseAI::OnCommand, this, _1)));
     }
 }
 
@@ -344,12 +345,10 @@ void EnemyBaseAI::UpdateCtrl(float dt) {
     PostUpdate();
 }
 
-/* The character info's command handler (the constructor binds it when the enemy's character info
- * locks). The commands of CommandType call slots 0x34 to 0x60 in order; the second switch handles
- * common commands. After the switches the command's Execute is called with a weak pointer to the
- * enemy's character info when the command is not marked as received (0x8019E4F0-0x8019E4F8 reload
- * and test the byte), so a command that arrives with the mark is not executed either. */
-void EnemyBaseAI::fn_8019DC9C(CharCommand &command) {
+/* The first switch calls slots 0x34 through 0x60 in command order. The second handles
+ * common commands. Only commands still unmarked after both switches reach Execute, which
+ * gets a weak pointer to the enemy's character info (USA 0x8019E4F0). */
+void EnemyBaseAI::OnCommand(CharCommand &command) {
     switch (command.m_type) {
     case COMMAND_IDLE:
         fn_8019D504();
@@ -463,8 +462,8 @@ void EnemyBaseAI::fn_8019DC9C(CharCommand &command) {
         if (model.get() != 0) {
             model->ClearMotionEventCallback();
             model->GetModel()->HideSecondaryParts();
-            if (fn_801A61E4(m_enemy->GetKind()) != 0) {
-                model->PlayMotion(fn_801A61E4(m_enemy->GetKind()), 30.0f);
+            if (GetEnemyVacuumBulletMotionId(m_enemy->GetKind()) != 0) {
+                model->PlayMotion(GetEnemyVacuumBulletMotionId(m_enemy->GetKind()), 30.0f);
                 model->GetMotion()->SetLoop(true);
                 model->Show();
                 RwFrame *frame = model->GetModel()->GetFrame();

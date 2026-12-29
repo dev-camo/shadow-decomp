@@ -13,26 +13,25 @@
 /* Original RTTI name, with CharInfo as its only base: the character info of an enemy
  * (Enemy::m_charInfo). Its constructor (0x801A0280; CreateEnemyCharInfo allocates 0xBC bytes for
  * it) installs the vtable at 0x38 and initialises every member from 0x64 through 0xB8, and its
- * destructor (0x801A0218) releases the shared pointer at 0x64. */
+ * destructor (0x801A0218) releases m_commandUnit at 0x64 (name inferred). */
 class EnemyCharInfo : public CharInfo {
   public:
     EnemyCharInfo(Id id);
     virtual ~EnemyCharInfo();
-    /* The overrides in EnemyCharInfo's vtable (0x8019FF24 and 0x8019FD5C), named after the slots
-     * they replace. */
+    /* Bind goes straight to the handler. Other commands go through CharCommandManager.
+     * Without a command unit, ReceiveCommand deletes the command (USA 0x8019FF24). */
     virtual void ReceiveCommand(CharCommand *command);
     virtual bool CanRecover();
 
-    /* Creates a CharCommandUnit in field_0x64 and assigns handler to its handler (0x8019FD64;
-     * behaviour from its body, name a placeholder; the const reference is inferred). */
-    void fn_8019FD64(const CharCommandHandler &handler);
+    /* Each call creates a new unit. Commands already queued for this enemy keep a weak
+     * pointer to the previous unit (USA 0x8019FD64, name and const reference inferred). */
+    void SetCommandHandler(const CharCommandHandler &handler);
     /* Returns a float that depends on CurrentStage::IsCameraDemoActive for g_gameState.currentStage
      * (0x8019FFE0); EggLastMech uses it as its update time (behaviour inferred). */
     float fn_8019FFE0();
-    /* Passes command to the handler of the command unit at 0x64, which does nothing when no
-     * function is set (0x8019FED0; behaviour from its body, name a placeholder). ReceiveCommand
-     * calls it for a BindCommand. */
-    void fn_8019FED0(CharCommand *command);
+    /* Calls the handler immediately if set (USA 0x8019FED0, name inferred). ReceiveCommand
+     * checks both pointers and deletes the BindCommand after this call. */
+    void DispatchCommand(CharCommand *command);
 
     /* The two functions below turn the character towards the position target, by at most turnSpeed
      * times fn_8019FFE0's result; a negative turnSpeed stands for field_0xB4. They are inline
@@ -82,7 +81,7 @@ class EnemyCharInfo : public CharInfo {
         return false;
     }
 
-    /* 0x64 */ boost::shared_ptr<CharCommandUnit> field_0x64;
+    /* 0x64 */ boost::shared_ptr<CharCommandUnit> m_commandUnit;
     /* The constructor copies the position here; EggLastMech's update copies it here before it
      * moves (meaning inferred). */
     /* 0x6C */ Vector3 m_previousPosition; // Before this frame's movement (inferred).
@@ -103,6 +102,7 @@ class EnemyCharInfo : public CharInfo {
     /* 0xB4 */ float field_0xB4;        /* the constructor stores 6, EggLastMech's 2 */
     /* 0xB8 */ float field_0xB8;        /* the constructor stores 30 degrees in radians */
 };
+CHECK_OFFSETOF(EnemyCharInfo, m_commandUnit, 0x64);
 CHECK_OFFSETOF(EnemyCharInfo, field_0x78, 0x78);
 CHECK_OFFSETOF(EnemyCharInfo, m_movementDelta, 0x9C);
 CHECK_OFFSETOF(EnemyCharInfo, field_0xA8, 0xA8);

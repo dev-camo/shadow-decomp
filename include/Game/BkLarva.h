@@ -35,8 +35,8 @@ class BkLarvaGenerator : public SetEnemyBase {
     /* Reads the placement: position, rotation and parameters, then the boundary and the character
      * info's position (0x8018962C, USA; name inferred, as Balloon's). */
     void ReadOwner(SetAdapter *owner);
-    /* Command handler bound in the constructor: marks a GenerateCommand as received. */
-    void fn_80189610(CharCommand &command);
+    // Marks only Generate as received (USA 0x80189610, name inferred).
+    void OnCommand(CharCommand &command);
     /* The larvae's base speed: 12.5 times the MoveSpeedRatio parameter (0x80189600, USA; inferred). */
     float fn_80189600() const;
     /* field_0x13C (20.0) plus that base speed (0x8018B114, USA; inferred). Its copy stands right
@@ -106,8 +106,8 @@ class BkLarva : public Task {
         STATE_SPIN = 5 /* names inferred */
     };
 
-    /* Command handler (0x8018A6D0, USA; behaviour not yet read). */
-    void fn_8018A6D0(CharCommand &command);
+    // Handles Vacuum and marks every command as received (USA 0x8018A6D0, name inferred).
+    void OnCommand(CharCommand &command);
     /* The callbacks of the collision's attack object (names inferred): OnHitBefore (0x8018A644,
      * USA) stores the direction of the hit, OnDamage (0x8018A41C) takes the hit. */
     void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);

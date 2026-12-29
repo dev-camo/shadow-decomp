@@ -38,14 +38,14 @@ void EnemyCharInfo::ReceiveCommand(CharCommand *command) {
     if (command == NULL) {
         return;
     }
-    if (field_0x64) {
+    if (m_commandUnit) {
         switch (command->m_type) {
         case CharCommand::TYPE_BIND:
-            fn_8019FED0(command);
+            DispatchCommand(command);
             delete command;
             break;
         default:
-            SendCommand(field_0x64, command);
+            SendCommand(m_commandUnit, command);
             break;
         }
     } else {
@@ -53,13 +53,13 @@ void EnemyCharInfo::ReceiveCommand(CharCommand *command) {
     }
 }
 
-void EnemyCharInfo::fn_8019FED0(CharCommand *command) {
-    field_0x64->m_handler(*command);
+void EnemyCharInfo::DispatchCommand(CharCommand *command) {
+    m_commandUnit->m_handler(*command);
 }
 
-void EnemyCharInfo::fn_8019FD64(const CharCommandHandler &handler) {
-    field_0x64 = boost::shared_ptr<CharCommandUnit>(new CharCommandUnit);
-    field_0x64->m_handler = handler;
+void EnemyCharInfo::SetCommandHandler(const CharCommandHandler &handler) {
+    m_commandUnit = boost::shared_ptr<CharCommandUnit>(new CharCommandUnit);
+    m_commandUnit->m_handler = handler;
 }
 
 bool EnemyCharInfo::CanRecover() {

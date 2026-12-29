@@ -109,7 +109,7 @@ BkLarva::BkLarva(BkLarvaGenerator *generator, int index) : Task(generator), m_ge
     m_motionIndex = index % 5;
     m_timer = RandomFloat();
     m_charInfo = CreateEnemyCharInfo(CharInfo::ID_BK_LARVA);
-    m_charInfo->fn_8019FD64(CharCommandHandler(boost::bind(&BkLarva::fn_8018A6D0, this, _1)));
+    m_charInfo->SetCommandHandler(CharCommandHandler(boost::bind(&BkLarva::OnCommand, this, _1)));
     m_target = Target::Create(boost::weak_ptr<CharInfo>(m_charInfo),
                               Target::Status::Vacuum | Target::Status::Homing |
                                   Target::Status::Weapon | Target::Status::GroupBk);
@@ -401,7 +401,7 @@ static const EnemyModelPartDesc s_vacuumModelParts[1] = {
  * the death for the generator's owner, adding COUNT_BY_PLAYER when IsPlayerOrOption holds for the
  * attacker, lowers the remaining count and finishes the larva. Every command is then marked
  * received, so the original's fallback never runs. */
-void BkLarva::fn_8018A6D0(CharCommand &command) {
+void BkLarva::OnCommand(CharCommand &command) {
     switch (command.m_type) {
     case CharCommand::TYPE_VACUUM: {
         VacuumCommand &vacuum = static_cast<VacuumCommand &>(command);
@@ -495,8 +495,8 @@ BkLarvaGenerator::BkLarvaGenerator(Task *parent, SetAdapter *owner)
     m_charInfo = CreateEnemyCharInfo(CharInfo::ID_BK_LARVA);
     m_owner->SetCharInfo(m_charInfo);
     m_owner->KeepState();
-    m_charInfo->fn_8019FD64(
-        CharCommandHandler(boost::bind(&BkLarvaGenerator::fn_80189610, this, _1)));
+    m_charInfo->SetCommandHandler(
+        CharCommandHandler(boost::bind(&BkLarvaGenerator::OnCommand, this, _1)));
     field_0x84 = 0;
     m_playerInSearchRange = false;
     if (s_count == 0) {
@@ -645,7 +645,7 @@ void BkLarvaGenerator::ReadOwner(SetAdapter *owner) {
     field_0xFC = m_matrix.Inverse();
 }
 
-void BkLarvaGenerator::fn_80189610(CharCommand &command) {
+void BkLarvaGenerator::OnCommand(CharCommand &command) {
     if (command.m_type == CharCommand::TYPE_GENERATE) {
         command.m_flags |= CharCommand::FLAG_RECEIVED;
     }

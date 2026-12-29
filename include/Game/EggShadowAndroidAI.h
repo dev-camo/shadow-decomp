@@ -12,13 +12,13 @@ namespace EggShadowAndroid {
 class EggShadowAndroid;
 
 /* EggShadowAndroid::EggShadowAndroidAI (class name from RTTI): the AI of the boss. Replaces the
- * destructor and EnemyBaseAI's fn_8019DC9C, fn_8019D4D8, fn_8019D428 and fn_8019D1C8 slots. */
+ * destructor and EnemyBaseAI's OnCommand, fn_8019D4D8, fn_8019D428 and fn_8019D1C8 slots. */
 class EggShadowAndroidAI : public EnemyBaseAI {
   public:
     virtual ~EggShadowAndroidAI();
     /* An AnnounceAttackCommand for a homing attack stores its sender in m_target, marks the command
      * as received and starts the Jump state; every other command goes to EnemyBaseAI's handler. */
-    virtual void fn_8019DC9C(CharCommand &command);
+    virtual void OnCommand(CharCommand &command);
     /* Starts EnemyBaseAI's Wait state when the enemy's appearType is APPEAR_STAND, its GoHome
      * state otherwise. */
     virtual void fn_8019D4D8();
@@ -36,7 +36,7 @@ class EggShadowAndroidAI : public EnemyBaseAI {
   public:
     // The constructor (0x8029F218) stores a dynamic_cast to EggShadowAndroid here (name inferred).
     /* 0x74 */ EggShadowAndroid *m_android;
-    /* The character that announced an attack (fn_8019DC9C). The RejectHoming and Jump states turn
+    /* The character that announced an attack (OnCommand). The RejectHoming and Jump states turn
      * the enemy toward it; the Jump state switches to RejectHoming when it is less than 5 above the
      * enemy and is in a homing attack (IsPlayerInHomingAttack; name inferred). */
     /* 0x78 */ boost::weak_ptr<CharInfo> m_target;

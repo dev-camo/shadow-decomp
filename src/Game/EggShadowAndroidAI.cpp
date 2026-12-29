@@ -163,7 +163,7 @@ EggShadowAndroidAI::EggShadowAndroidAI() {
 
 EggShadowAndroidAI::~EggShadowAndroidAI() {}
 
-void EggShadowAndroidAI::fn_8019DC9C(CharCommand &command) {
+void EggShadowAndroidAI::OnCommand(CharCommand &command) {
     if (command.m_type == CharCommand::TYPE_ANNOUNCE_ATTACK &&
         static_cast<AnnounceAttackCommand &>(command).m_kind ==
             AnnounceAttackCommand::KIND_HOMING_ATTACK) {
@@ -171,7 +171,7 @@ void EggShadowAndroidAI::fn_8019DC9C(CharCommand &command) {
         command.m_flags |= CharCommand::FLAG_RECEIVED;
         m_stateMachine.ChangeState(EnemyAIState_EggShadowAndroidAI_Jump::Instance());
     } else {
-        EnemyBaseAI::fn_8019DC9C(command);
+        EnemyBaseAI::OnCommand(command);
     }
 }
 
@@ -222,7 +222,7 @@ void EnemyAIState_EggShadowAndroidAI_Jump::Enter() {
 void EnemyAIState_EggShadowAndroidAI_Jump::Update() {
     /* The original (USA (GUPE8P) 0x8029E804-0x8029E820) locks m_target and reads the position
      * before the expired() test below, without a null test: it relies on the target that
-     * fn_8019DC9C stored before switching to this state still being alive. An expired target
+     * OnCommand stored before switching to this state still being alive. An expired target
      * would dereference an empty shared_ptr here. */
     m_ai->m_enemy->GetCharInfo().lock()->fn_8029EB5C(m_ai->m_target.lock()->m_position, 10.0f);
     if (!m_ai->m_timer.IsExpired()) {

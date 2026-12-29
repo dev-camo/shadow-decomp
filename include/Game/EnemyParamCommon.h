@@ -85,6 +85,8 @@ CHECK_SIZEOF(EnemyMoveParams, 0x1C);
 extern const EnemyMoveParams g_enemyMoveParams[15];
 extern const EnemyKnockbackParams g_enemyKnockbackParams[15];
 
-unsigned short fn_801A61E4(EnemyKind kind);
+/* Motion to loop on the vacuumed enemy's model. Zero skips playback
+ * (USA 0x801A61E4, name inferred). */
+unsigned short GetEnemyVacuumBulletMotionId(EnemyKind kind);
 
 #endif
