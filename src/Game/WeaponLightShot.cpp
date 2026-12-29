@@ -23,7 +23,7 @@ namespace Weapon {
 
 class LightShot : public WeaponGunBase {
   public:
-    LightShot(const boost::weak_ptr<CharInfo> &owner);
+    LightShot(const boost::weak_ptr<CharInfo> &owner, const WeaponModelDesc *modelDesc);
     virtual ~LightShot();
     virtual void SetTransform(const Vector3 *position, const Angle3 *rotation);
     virtual void Update(float dt);
@@ -66,10 +66,12 @@ static const int s_itemNodeIds[2] = {0x2328, 0x801};
 
 static const WeaponModelDesc s_itemModel = {s_itemParts, 2, s_itemNodeIds, 2};
 
-/* inline: the original has no out-of-line constructor; Create expands it. */
-inline LightShot::LightShot(const boost::weak_ptr<CharInfo> &owner)
+/* inline: the original has no out-of-line constructor; Create expands it. The parameters are those
+ * of the North American Xbox release, which has it as a function (0x267840). */
+inline LightShot::LightShot(const boost::weak_ptr<CharInfo> &owner,
+                            const WeaponModelDesc *modelDesc)
     : WeaponGunBase(owner, Kind::LightShot) {
-    m_model = new WeaponModel(owner, &s_weaponModel);
+    m_model = new WeaponModel(owner, modelDesc);
 }
 
 LightShot::~LightShot() {
@@ -126,7 +128,7 @@ void LightShot::Finalize() {
 }
 
 WeaponBase *LightShot::Create(const boost::weak_ptr<CharInfo> &owner) {
-    return new LightShot(owner);
+    return new LightShot(owner, &s_weaponModel);
 }
 
 Item *LightShot::CreateItem() {

@@ -23,7 +23,7 @@ namespace Weapon {
 
 class HeavyShot : public WeaponGunBase {
   public:
-    HeavyShot(const boost::weak_ptr<CharInfo> &owner);
+    HeavyShot(const boost::weak_ptr<CharInfo> &owner, const WeaponModelDesc *modelDesc);
     virtual ~HeavyShot();
     /* Also places the model. */
     virtual void SetTransform(const Vector3 *position, const Angle3 *rotation);
@@ -71,10 +71,12 @@ static const int s_itemNodeIds[2] = {0x2328, 0x801};
 
 static const WeaponModelDesc s_itemModel = {s_itemParts, 2, s_itemNodeIds, 2};
 
-/* inline: the original has no out-of-line constructor; Create expands it. */
-inline HeavyShot::HeavyShot(const boost::weak_ptr<CharInfo> &owner)
+/* inline: the original has no out-of-line constructor; Create expands it. The parameters are those
+ * of the North American Xbox release, which has it as a function (0x266C20). */
+inline HeavyShot::HeavyShot(const boost::weak_ptr<CharInfo> &owner,
+                            const WeaponModelDesc *modelDesc)
     : WeaponGunBase(owner, Kind::HeavyShot) {
-    m_model = new WeaponModel(owner, &s_weaponModel);
+    m_model = new WeaponModel(owner, modelDesc);
 }
 
 HeavyShot::~HeavyShot() {
@@ -131,7 +133,7 @@ void HeavyShot::Finalize() {
 }
 
 WeaponBase *HeavyShot::Create(const boost::weak_ptr<CharInfo> &owner) {
-    return new HeavyShot(owner);
+    return new HeavyShot(owner, &s_weaponModel);
 }
 
 Item *HeavyShot::CreateItem() {

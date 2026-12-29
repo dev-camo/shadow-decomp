@@ -23,7 +23,9 @@ ColorARGB s_lockonColor(0xAF, 0x00, 0xFF, 0x32);
 
 class SatelliteLaser : public Weapon::WeaponLockonBase {
   public:
-    SatelliteLaser(const boost::weak_ptr<CharInfo> &owner, int maxTargets, Weapon::Kind::Id kind);
+    /* The parameters are those of the North American Xbox release (0x26CA30). */
+    SatelliteLaser(const boost::weak_ptr<CharInfo> &owner, Weapon::Kind::Id kind, int maxTargets,
+                   const WeaponModelDesc *modelDesc);
     virtual ~SatelliteLaser();
     virtual void SetTransform(const Vector3 *position, const Angle3 *rotation);
     virtual void Update(float dt);
@@ -64,10 +66,10 @@ const WeaponModelDesc s_itemModel = {s_itemParts, 2, s_itemNodeIds, 2};
 const char *SatelliteLaser::s_name01 = "SatelliteLaser01";
 const char *SatelliteLaser::s_name02 = "SatelliteLaser02";
 
-inline SatelliteLaser::SatelliteLaser(const boost::weak_ptr<CharInfo> &owner, int maxTargets,
-                                      Weapon::Kind::Id kind)
+inline SatelliteLaser::SatelliteLaser(const boost::weak_ptr<CharInfo> &owner, Weapon::Kind::Id kind,
+                                      int maxTargets, const WeaponModelDesc *modelDesc)
     : Weapon::WeaponLockonBase(owner, maxTargets, kind) {
-    m_model = new WeaponModel(owner, &s_weaponModel);
+    m_model = new WeaponModel(owner, modelDesc);
     SetDebugColor(s_lockonColor);
 }
 
@@ -115,7 +117,7 @@ void Finalize() {
 }
 
 Weapon::WeaponBase *SatelliteLaser::Create01(const boost::weak_ptr<CharInfo> &owner) {
-    return new SatelliteLaser(owner, 1, Weapon::Kind::SatelliteLaser01);
+    return new SatelliteLaser(owner, Weapon::Kind::SatelliteLaser01, 1, &s_weaponModel);
 }
 
 Weapon::Item *SatelliteLaser::CreateItem01() {
@@ -123,7 +125,7 @@ Weapon::Item *SatelliteLaser::CreateItem01() {
 }
 
 Weapon::WeaponBase *SatelliteLaser::Create02(const boost::weak_ptr<CharInfo> &owner) {
-    return new SatelliteLaser(owner, 2, Weapon::Kind::SatelliteLaser02);
+    return new SatelliteLaser(owner, Weapon::Kind::SatelliteLaser02, 2, &s_weaponModel);
 }
 
 Weapon::Item *SatelliteLaser::CreateItem02() {

@@ -23,7 +23,7 @@ namespace {
 
 class ShadowRifle : public Weapon::WeaponGunBase {
   public:
-    ShadowRifle(const boost::weak_ptr<CharInfo> &owner);
+    ShadowRifle(const boost::weak_ptr<CharInfo> &owner, const WeaponModelDesc *modelDesc);
     virtual ~ShadowRifle();
     /* Also places the model. */
     virtual void SetTransform(const Vector3 *position, const Angle3 *rotation);
@@ -72,10 +72,12 @@ const int s_itemNodeIds[2] = {0x2328, 0x801};
 
 const WeaponModelDesc s_itemModel = {s_itemParts, 4, s_itemNodeIds, 2};
 
-/* inline: the original has no out-of-line constructor; Create expands it. */
-inline ShadowRifle::ShadowRifle(const boost::weak_ptr<CharInfo> &owner)
+/* inline: the original has no out-of-line constructor; Create expands it. The parameters are those
+ * of the North American Xbox release, which has it as a function (0x26CD90). */
+inline ShadowRifle::ShadowRifle(const boost::weak_ptr<CharInfo> &owner,
+                                const WeaponModelDesc *modelDesc)
     : Weapon::WeaponGunBase(owner, Weapon::Kind::ShadowRifle) {
-    m_model = new WeaponModel(owner, &s_weaponModel);
+    m_model = new WeaponModel(owner, modelDesc);
 }
 
 ShadowRifle::~ShadowRifle() {
@@ -146,7 +148,7 @@ void Finalize() {
 namespace {
 
 Weapon::WeaponBase *ShadowRifle::Create(const boost::weak_ptr<CharInfo> &owner) {
-    return new ShadowRifle(owner);
+    return new ShadowRifle(owner, &s_weaponModel);
 }
 
 Weapon::Item *ShadowRifle::CreateItem() {
