@@ -31,8 +31,8 @@ using SonicteamUSA::System::Collision::CollisionResultList;
  * caller stores it. */
 struct VehicleFilterParam {
     /* 0x00 */ u32 mask;
-    /* 0x04 */ boost::shared_ptr<CharaColliBase> ignored1; /* TVehicleBase::fn_801B6350 */
-    /* 0x0C */ boost::shared_ptr<CharaColliBase> ignored2; /* TVehicleBase::fn_801B6380 */
+    /* 0x04 */ boost::shared_ptr<CharaColliBase> ignored1; /* TVehicleBase::GetRideColli */
+    /* 0x0C */ boost::shared_ptr<CharaColliBase> ignored2; /* TVehicleBase::GetHitColli */
 };
 CHECK_SIZEOF(VehicleFilterParam, 0x14);
 
@@ -63,7 +63,7 @@ static bool IsVehicleObstacle(const CollisionFilterRecord *record) {
  * of the pass it:
  * - removes from the motion still to do the part that points against the normal of the hit;
  * - when movement points against the normal, splits movement into its parts along and across the
- *   normal and passes the hit to the vehicle's fn_801B6348. It then zeroes movement when nothing is
+ *   normal and passes the hit to the vehicle's OnCollision. It then zeroes movement when nothing is
  *   left across, adds -along * (1 + 0.5 * cos) when slide is set, where cos is the cosine between
  *   movement and along, or keeps only the part across;
  * - pushes the sphere out by s_hitSeparation along the normal and, for a hit that it overlaps
@@ -100,8 +100,8 @@ static bool fn_801BFFD8(Vehicle::TVehicleBase *vehicle, u32 mask, Vector3 *posit
 
     filterParam.mask = mask;
     if (vehicle != 0) {
-        filterParam.ignored1 = vehicle->fn_801B6350();
-        filterParam.ignored2 = vehicle->fn_801B6380();
+        filterParam.ignored1 = vehicle->GetRideColli();
+        filterParam.ignored2 = vehicle->GetHitColli();
     }
 
     bool hit = false;
@@ -148,9 +148,9 @@ static bool fn_801BFFD8(Vehicle::TVehicleBase *vehicle, u32 mask, Vector3 *posit
 
                     SplitVector(&along, &across, *movement, normal);
                     if (vehicle != 0) {
-                        Vehicle::UnkHitArgs_801B6348 args;
-                        args.m_result = node;
-                        vehicle->fn_801B6348(args);
+                        Vehicle::CollisionEventArgs args;
+                        args.result = node;
+                        vehicle->OnCollision(args);
                     }
                     if (Dot(across, *movement) <= 0.0f) {
                         movement->Clear();
@@ -235,8 +235,8 @@ static float fn_801BFDD0(Vehicle::TVehicleBase *vehicle, Vector3 *hitPoint, Vect
 
     filterParam.mask = mask;
     if (vehicle != 0) {
-        filterParam.ignored1 = vehicle->fn_801B6350();
-        filterParam.ignored2 = vehicle->fn_801B6380();
+        filterParam.ignored1 = vehicle->GetRideColli();
+        filterParam.ignored2 = vehicle->GetHitColli();
     }
 
     CollisionResultList *hits =

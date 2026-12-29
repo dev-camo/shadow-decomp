@@ -113,13 +113,13 @@ AirSaucer::~AirSaucer() {
     m_flyingSound.Stop();
 }
 
-void AirSaucer::fn_801B634C() {
-    fn_801B6570(10.0f);
-    fn_801B6504(10.0f);
+void AirSaucer::OnStart() {
+    SetMaxHealth(10.0f);
+    SetHealth(10.0f);
     CreateModel();
     CreateSweepAttack();
     CreateIdleProbes();
-    fn_801B61DC(boost::bind(&AirSaucer::OnMoveWithSurface, this, _1));
+    SetMoveCallback(boost::bind(&AirSaucer::OnMoveWithSurface, this, _1));
 }
 
 void AirSaucer::OnCommand(CharCommand *command) {
@@ -138,7 +138,7 @@ void AirSaucer::OnCommand(CharCommand *command) {
     case CharCommand::TYPE_SET_POSITION: {
         SetPositionCommand *setPosition = static_cast<SetPositionCommand *>(command);
 
-        field_0x64 = setPosition->m_position;
+        m_previousPosition = setPosition->m_position;
         m_position = setPosition->m_position;
         m_moveFlags.Set(FLAG_POSITION_SET);
         command->m_flags |= CharCommand::FLAG_RECEIVED;
@@ -164,11 +164,11 @@ void AirSaucer::OnCommand(CharCommand *command) {
     case CharCommand::TYPE_CONTROL_VEHICLE:
         switch (static_cast<ControlVehicleCommand *>(command)->m_control) {
         case ControlVehicleCommand::CONTROL_GET_OFF:
-            fn_801B6030(0);
+            MakeDriverJump(0);
             command->m_flags |= CharCommand::FLAG_RECEIVED;
             break;
         case ControlVehicleCommand::CONTROL_JUMP_PRESSED: {
-            CharaColliMoveRecord *record = fn_801B6150();
+            CharaColliMoveRecord *record = GetMoveRecord();
 
             if (record != 0 && record->IsValid()) {
                 boost::shared_ptr<CharInfo> character = record->m_charInfo.lock();
@@ -189,7 +189,7 @@ void AirSaucer::OnCommand(CharCommand *command) {
             if (m_moveFlags.Test(FLAG_GRINDING)) {
                 m_moveFlags.Set(FLAG_BOOST_REQUEST);
             } else {
-                fn_801B6030(0);
+                MakeDriverJump(0);
             }
             command->m_flags |= CharCommand::FLAG_RECEIVED;
             break;
@@ -198,30 +198,29 @@ void AirSaucer::OnCommand(CharCommand *command) {
     }
 
     if (!(command->m_flags & CharCommand::FLAG_RECEIVED)) {
-        fn_801B6860(command);
+        ForwardCommandToDriver(command);
     }
 }
 
-void AirSaucer::fn_801B6348(UnkHitArgs_801B6348 &args) {
+void AirSaucer::OnCollision(CollisionEventArgs &args) {
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
-    CollisionDetail *detail = args.m_result->GetDetail();
+    CollisionDetail *detail = args.result->GetDetail();
     Vector3 normal(detail->GetNormal());
     Vector3 point(detail->GetPoint());
 
-    if (m_attack.get() != 0 && manager->HasDamageCallback(args.m_result) &&
-        !fn_801B67C4().expired()) {
+    if (m_attack.get() != 0 && manager->HasDamageCallback(args.result) && !GetDriver().expired()) {
         /* OnHitBefore and OnHitAfter borrow the normal through param.m_payload. */
-        manager->RunAttackCallbacks(m_attack, args.m_result, &normal);
+        manager->RunAttackCallbacks(m_attack, args.result, &normal);
     } else {
         ApplyCrashDamage(&point, &normal, 2.0f);
     }
 }
 
-void AirSaucer::SetPosition(const Vector3 *position, const Angle3 *rotation) {
-    TVehicleBase::SetPosition(position, rotation);
+void AirSaucer::SetTransform(const Vector3 *position, const Angle3 *rotation) {
+    TVehicleBase::SetTransform(position, rotation);
     m_model->SetTransform(position, rotation);
     m_velocity.Clear();
-    field_0x64 = m_position;
+    m_previousPosition = m_position;
     m_baseRotation = m_rotation;
     m_bodyTilt.SetIdentity();
     m_groundTilt.SetIdentity();
@@ -253,12 +252,12 @@ void AirSaucer::Update(float dt) {
         UpdateBodyTilt(dt);
         UpdateGroundTilt(dt);
         SlowWhenIdle(dt);
-        if (!fn_801B67C4().expired()) {
+        if (!GetDriver().expired()) {
             m_state = STATE_RIDE;
         }
         break;
     case STATE_RIDE:
-        if (fn_801B67C4().expired()) {
+        if (GetDriver().expired()) {
             m_state = STATE_IDLE;
             break;
         }
@@ -339,7 +338,7 @@ void AirSaucer::Update(float dt) {
             break;
         }
         if (!IsNearZero(dt)) {
-            m_velocity = (m_position - field_0x64) * (1.0f / dt);
+            m_velocity = (m_position - m_previousPosition) * (1.0f / dt);
         }
         break;
     }
@@ -372,72 +371,71 @@ void AirSaucer::Update(float dt) {
     {
         CharaColliList ignored;
 
-        ignored.push_back(fn_801B6380());
-        ignored.push_back(fn_801B6350());
+        ignored.push_back(GetHitColli());
+        ignored.push_back(GetRideColli());
         m_ground.Find(m_position, Vector3(0.0f, -1.0f, 0.0f) * 100.0f, &ignored);
         m_moveFlags.Reset(FLAG_POSITION_SET);
     }
     fn_803563D0(&m_ground, 6.0f);
 
-    if (fn_801B64F8() <= 0.0f) {
+    if (GetHealth() <= 0.0f) {
         AudioManager::Instance()->Play(SE_WV73_ASDAMAGED, &m_position, 0, SE_OPTION_POSITION);
-        if (field_0x74 != 0) {
-            /* The vehicle's field_0x74 always holds its Vehicle::Effect task (see
-             * TVehicleBase). */
-            static_cast<Effect *>(field_0x74)->PlayDestroyedEffect(m_model->GetFrameMatrix(0));
+        if (m_vehicleEffect != 0) {
+            /* m_vehicleEffect always holds the Vehicle::Effect task (see TVehicleBase). */
+            static_cast<Effect *>(m_vehicleEffect)->PlayDestroyedEffect(m_model->GetFrameMatrix(0));
         }
-        fn_801B6030(0);
-        fn_801B6944();
+        MakeDriverJump(0);
+        Finish();
     }
 
     fn_801C067C(this, m_vehicleAttack.GetCollision());
 
     if (!m_moveFlags.Test(FLAG_GRINDING) && m_charaColli->IsJustLanded() &&
-        !fn_801B67C4().expired()) {
-        fn_8034DF48(10, fn_801B67C4().lock()->GetUserID());
+        !GetDriver().expired()) {
+        fn_8034DF48(10, GetDriver().lock()->GetUserID());
     }
     if (m_charaColli->HitDeadSurface()) {
-        fn_801B5FA4();
+        KillDriver();
     }
 
     m_acceleration.Clear();
     m_input.Clear();
-    field_0x64 = m_position;
+    m_previousPosition = m_position;
     m_moveFlags.Reset(FLAG_JUMP_REQUEST);
     m_moveFlags.Reset(FLAG_BOOST_REQUEST);
 }
 
-void AirSaucer::fn_801B62C4(const boost::weak_ptr<CharInfo> &character) {
-    TVehicleBase::fn_801B62C4(character);
+void AirSaucer::StartDriving(const boost::weak_ptr<CharInfo> &character) {
+    TVehicleBase::StartDriving(character);
     m_flyingSound.Stop();
     m_flyingSound = PlayLoopFollowing(SE_WV67_ASFLYING, &m_position, this);
     CreateMountedProbe();
 }
 
-void AirSaucer::fn_801B6254() {
-    TVehicleBase::fn_801B6254();
+void AirSaucer::StopDriving() {
+    TVehicleBase::StopDriving();
     m_flyingSound.Stop();
     CreateIdleProbes();
 }
 
-void AirSaucer::fn_801B6220() {
+void AirSaucer::StartBlink() {
     m_model->StartBlink();
 }
 
-void AirSaucer::fn_801B621C() {
+void AirSaucer::StopBlink() {
     m_model->StopBlink();
 }
 
-bool AirSaucer::fn_801B6214() {
+bool AirSaucer::IsBlinking() {
     return m_model->IsBlinking();
 }
 
-void AirSaucer::fn_801B6210() {
+void AirSaucer::Hide() {
     m_model->Hide();
     m_vehicleAttack.DisableCollision();
 }
 
-void AirSaucer::fn_801B620C() {
+void AirSaucer::Show() {
     m_model->Show();
     m_vehicleAttack.EnableCollision();
 }
@@ -451,8 +449,8 @@ void AirSaucer::CreateIdleProbes() {
 
     void *collision = resources->GetData(RESOURCE_VEHICLE, 0x51);
 
-    fn_801B641C(collision);
-    fn_801B64B8(resources->GetData(RESOURCE_VEHICLE, 0x52));
+    CreateRideColli(collision);
+    CreateHitColli(resources->GetData(RESOURCE_VEHICLE, 0x52));
     m_vehicleAttack.ClearDamageCallback();
     m_vehicleAttack.ReleaseCollision();
 }
@@ -462,16 +460,16 @@ void AirSaucer::CreateMountedProbe() {
     boost::shared_ptr<CharaColliBase> probe = manager->CreateSphere(
         GetSelf(), 0.51f + s_saucerRideHeight, 0x302, CULLING_GROUP_PLAYER, 0, g_zeroVector);
 
-    fn_801B6470(probe);
-    fn_801B63D4(boost::shared_ptr<CharaColliBase>());
+    SetHitColli(probe);
+    SetRideColli(boost::shared_ptr<CharaColliBase>());
     m_vehicleAttack.SetCollision(probe);
     m_vehicleAttack.SetDamageCallback(boost::bind(&AirSaucer::OnDamage, this, _1));
 }
 
 void AirSaucer::MoveWithCollision(float dt) {
     if (!m_moveFlags.Test(FLAG_SKIP_COLLISION_MOVE)) {
-        Vector3 movement = m_position - field_0x64;
-        Vector3 position = field_0x64;
+        Vector3 movement = m_position - m_previousPosition;
+        Vector3 position = m_previousPosition;
 
         m_charaColli->Move(&position, &movement, 1, 0);
         if (m_charaColli->IsOnGround() && !IsNearZero(dt)) {
@@ -496,10 +494,10 @@ void AirSaucer::OnMoveWithSurface(CharaColliMoveArgs &args) {
     args.m_owner->m_rotation.y += args.m_currentPose.m_rotation.y - args.m_prevPose.m_rotation.y;
 
     if (m_moveFlags.Test(FLAG_SKIP_COLLISION_MOVE)) {
-        field_0x64 = m_position;
+        m_previousPosition = m_position;
     } else {
-        Vector3 movement = m_position - field_0x64;
-        Vector3 position = field_0x64;
+        Vector3 movement = m_position - m_previousPosition;
+        Vector3 position = m_previousPosition;
         CharaColliList ignored;
 
         if (args.m_record != 0 && args.m_record->IsValid() && !args.m_record->m_colli.expired()) {
@@ -507,7 +505,7 @@ void AirSaucer::OnMoveWithSurface(CharaColliMoveArgs &args) {
         }
         m_charaColli->Move(&position, &movement, 0, &ignored);
         m_position = position;
-        field_0x64 = position;
+        m_previousPosition = position;
     }
 }
 
@@ -548,7 +546,7 @@ void AirSaucer::IntegrateMotion(float dt) {
 }
 
 void AirSaucer::UpdateTiltTarget(float dt) {
-    m_tiltTarget += fn_801B6108() * dt;
+    m_tiltTarget += GetVelocity() * dt;
 
     float target = 0.96875f * (1.0f - m_velocity.Length() / 100.0f);
     if (!IsNearZero(m_input) && target > m_turnDamping) {
@@ -585,13 +583,13 @@ void AirSaucer::TurnTowardInput(float dt, const Vector3 *input) {
     m_baseRotation.y = LerpAngle(m_baseRotation.y, angles.y, rate);
     m_baseRotation.y = NormalizeAngle(m_baseRotation.y);
 
-    if (!fn_801B67C4().expired()) {
-        boost::shared_ptr<CharInfo> rider(fn_801B67C4().lock());
+    if (!GetDriver().expired()) {
+        boost::shared_ptr<CharInfo> driver(GetDriver().lock());
 
-        if (rider->GetCategory() == CharInfo::CATEGORY_PLAYER) {
+        if (driver->GetCategory() == CharInfo::CATEGORY_PLAYER) {
             Vector3 lookAt = m_position + input->Normalized() * MetersToUnits(30.0f);
 
-            rider->ReceiveCommand(new SetLookAtPositionCommand(lookAt, 0.05f));
+            driver->ReceiveCommand(new SetLookAtPositionCommand(lookAt, 0.05f));
         }
     }
 }
@@ -693,8 +691,8 @@ void AirSaucer::UpdateGrindPose(float dt) {
     if (settled) {
         if (!m_moveFlags.Test(FLAG_GRIND_SETTLED)) {
             m_moveFlags.Set(FLAG_GRIND_SETTLED);
-            if (!fn_801B67C4().expired()) {
-                fn_8034DF48(10, fn_801B67C4().lock()->GetUserID());
+            if (!GetDriver().expired()) {
+                fn_8034DF48(10, GetDriver().lock()->GetUserID());
             }
         }
     } else {
@@ -718,7 +716,7 @@ void AirSaucer::UpdateGrindSpeed(float dt) {
 }
 
 bool AirSaucer::SlowWhenIdle(float dt) {
-    if (fn_801B67C4().expired() && m_charaColli->IsOnGround()) {
+    if (GetDriver().expired() && m_charaColli->IsOnGround()) {
         m_velocity *= 0.7f;
     }
     return false;
@@ -729,8 +727,8 @@ void AirSaucer::CreateModel() {
         ReleaseModel();
     }
     m_model = new WeaponModel(RESOURCE_VEHICLE, &s_saucerModelDesc);
-    if (field_0x74 != 0) {
-        static_cast<Effect *>(field_0x74)->SetMatrix(m_model->GetFrameMatrix(0));
+    if (m_vehicleEffect != 0) {
+        static_cast<Effect *>(m_vehicleEffect)->SetMatrix(m_model->GetFrameMatrix(0));
     }
 }
 
@@ -747,7 +745,7 @@ void AirSaucer::ApplyDamage(float damage, const Vector3 *position, const Vector3
          * takes it by reference. */
         LaunchEffectAtDirection(EFFECT_LAUNCHER_COMMON, *position, direction, 0x17, 0);
         if (m_damageTimer <= 0.0f) {
-            fn_801B6510(-std::floor(damage));
+            AddHealth(-std::floor(damage));
             m_damageTimer = 2.0f;
             AudioManager::Instance()->Play(SE_WV72_ASCRASH, &m_position, 0, SE_OPTION_POSITION);
             vibration = 4;
@@ -756,8 +754,8 @@ void AirSaucer::ApplyDamage(float damage, const Vector3 *position, const Vector3
         vibration = 1;
     }
 
-    if (vibration != -1 && !fn_801B67C4().expired()) {
-        fn_8034DF48(vibration, fn_801B67C4().lock()->GetUserID());
+    if (vibration != -1 && !GetDriver().expired()) {
+        fn_8034DF48(vibration, GetDriver().lock()->GetUserID());
     }
 }
 
@@ -771,7 +769,7 @@ void AirSaucer::OnHitBefore(AttackCallbackParam &param) {
     damage = Min(damage, kMaxDamage);
     param.m_damage = damage;
 
-    /* The payload is the hit normal that fn_801B6348 passes. */
+    /* The payload is the hit normal that OnCollision passes. */
     const Vector3 *normal = static_cast<const Vector3 *>(param.m_payload);
     if (normal != 0) {
         float facing = -Dot(m_velocity.Normalized(), *normal);
@@ -784,7 +782,7 @@ void AirSaucer::OnHitBefore(AttackCallbackParam &param) {
     param.m_damage = std::floor(param.m_damage);
 }
 
-/* ATTACK_RESULT_DESTROYED (3), which OnDamage stores when fn_801B64F8 returns 0 or less, changes
+/* ATTACK_RESULT_DESTROYED (3), which OnDamage stores when GetHealth returns 0 or less, changes
  * nothing. The compiler tests the value between the two cases first (USA (GUPE8P) 0x801AF8FC) and
  * leaves a jump for the values from 3 upwards that nothing reaches (0x801AF914). The PS2 release
  * (SLUS-21261) compares with 3 and with 1 (0x419764, 0x419770). */
@@ -798,7 +796,7 @@ void AirSaucer::OnHitAfter(AttackCallbackParam &param) {
     case ATTACK_RESULT_DESTROYED:
         break;
     }
-    /* The payload is the hit normal that fn_801B6348 passes. */
+    /* The payload is the hit normal that OnCollision passes. */
     const Vector3 *normal = static_cast<const Vector3 *>(param.m_payload);
     if (normal != 0) {
         ApplyCrashDamage(&param.m_point, normal, damage);
@@ -835,7 +833,7 @@ void AirSaucer::ApplyCrashDamage(const Vector3 *position, const Vector3 *normal,
 
 void AirSaucer::OnDamage(AttackCallbackParam &param) {
     ApplyDamage(param.m_damage, &param.m_point, &param.m_normal);
-    if (fn_801B64F8() <= 0.0f) {
+    if (GetHealth() <= 0.0f) {
         param.m_result = ATTACK_RESULT_DESTROYED;
     } else {
         param.m_result = ATTACK_RESULT_DAMAGED;
@@ -862,7 +860,7 @@ TVehicleBase *AirSaucer::Create(Kind::Id kind) {
     return new AirSaucer(kind);
 }
 
-bool AirSaucer::fn_801B6234() {
+bool AirSaucer::DisappearsWhenIdle() {
     return true;
 }
 

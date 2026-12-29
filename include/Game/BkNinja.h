@@ -142,8 +142,8 @@ class BkNinja : public EnemyWalkerCommon {
     /* Shows the ninja with its weapon and vehicle, enables collision and targeting,
      * and plays SE_EN099_NJAPPEAR. */
     void StartAppear();
-    /* Leaves the vehicle: tells it the rider is gone (fn_801B6718), forgets it and clears the
-     * rotation's x and z (name inferred). */
+    /* Leaves the vehicle (StopDriving, ReleaseDriver), forgets it and clears the rotation's x and z
+     * (name inferred). */
     void LeaveVehicle();
     /* Finishes the vehicle task and forgets the vehicle (name inferred). */
     void DestroyVehicle();

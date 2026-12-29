@@ -22,10 +22,10 @@ class VehicleCharaColli {
     explicit VehicleCharaColli(Vehicle::TVehicleBase *vehicle);
     ~VehicleCharaColli();
 
-    /* FLAG_HIT_DEAD_SURFACE: set by a move with landing checks when fn_801BFB70 reports the
-     * segment from the start position to the swept position (before ResolveOverlap), cleared by
-     * one where it does not; moves without landing checks leave it unchanged (USA (GUPE8P)
-     * 0x803334F0). AirSaucer and Walker call TVehicleBase::fn_801B5FA4 (DeadCommand) when set. */
+    /* FLAG_HIT_DEAD_SURFACE: set by a move with landing checks when fn_801BFB70 reports the segment
+     * from the start position to the swept position (before ResolveOverlap), cleared by one where
+     * it does not; moves without landing checks leave it unchanged (USA (GUPE8P) 0x803334F0).
+     * AirSaucer and Walker call TVehicleBase::KillDriver (DeadCommand) when set. */
     bool HitDeadSurface();
     /* FLAG_ON_GROUND: set by a move with landing checks whose sweep met ground, cleared by one
      * whose sweep did not and by ClearOnGround; moves without landing checks leave it unchanged

@@ -72,10 +72,10 @@ BatteryBlackKiller::~BatteryBlackKiller() {
     ReleaseCameraModeUser(m_camera);
 }
 
-void BatteryBlackKiller::fn_801B634C() {
+void BatteryBlackKiller::OnStart() {
     m_flags.Clear();
-    fn_801B6570(10.0f);
-    fn_801B6504(10.0f);
+    SetMaxHealth(10.0f);
+    SetHealth(10.0f);
 
     memset(m_frames, 0, sizeof(m_frames));
     memset(m_frameMatrices, 0, sizeof(m_frameMatrices));
@@ -97,14 +97,14 @@ void BatteryBlackKiller::fn_801B634C() {
     void *collision =
         resources->GetData(RESOURCE_COMMON_GADGET, CommonGadgetFile::BATTERYBK_COL_RIDE_CCL);
 
-    fn_801B641C(collision);
-    fn_801B64B8(
+    CreateRideColli(collision);
+    CreateHitColli(
         resources->GetData(RESOURCE_COMMON_GADGET, CommonGadgetFile::BATTERYBK_COL_HIT_CCL));
     SetUpAttack();
 }
 
 void BatteryBlackKiller::SetUpAttack() {
-    boost::shared_ptr<CharaColliBase> probe = fn_801B6380();
+    boost::shared_ptr<CharaColliBase> probe = GetHitColli();
     boost::weak_ptr<CharaColliAttack> attackRef =
         CharaColliManagerSingleton::Instance()->CreateAttack(probe);
 
@@ -200,8 +200,8 @@ void BatteryBlackKiller::UpdateModel() {
     }
 }
 
-void BatteryBlackKiller::SetPosition(const Vector3 *position, const Angle3 *rotation) {
-    TVehicleBase::SetPosition(position, rotation);
+void BatteryBlackKiller::SetTransform(const Vector3 *position, const Angle3 *rotation) {
+    TVehicleBase::SetTransform(position, rotation);
 
     if (m_model.get() != 0) {
         Matrix34 matrix;
@@ -213,7 +213,7 @@ void BatteryBlackKiller::SetPosition(const Vector3 *position, const Angle3 *rota
     }
 }
 
-void BatteryBlackKiller::GetPosition(Vector3 *position, Angle3 *rotation) {
+void BatteryBlackKiller::GetSeatTransform(Vector3 *position, Angle3 *rotation) {
     if (position != 0) {
         RwMatrix *ltm = RwFrameGetLTM(m_frames[3]);
 
@@ -240,9 +240,9 @@ void BatteryBlackKiller::OnDamage(AttackCallbackParam &param) {
                 return;
             }
 
-            fn_801B6510(-param.m_damage);
+            AddHealth(-param.m_damage);
 
-            if (fn_801B64F8() <= 0.0f) {
+            if (GetHealth() <= 0.0f) {
                 if (boost::shared_ptr<CharInfo> owner = attack->m_owner.lock()) {
                     AddScore(owner, SCORE_BATTERY_BLACK_KILLER);
                 }
@@ -295,8 +295,8 @@ void BatteryBlackKiller::Update(float dt) {
     UpdateModel();
 }
 
-void BatteryBlackKiller::fn_801B62C4(const boost::weak_ptr<CharInfo> &character) {
-    TVehicleBase::fn_801B62C4(character);
+void BatteryBlackKiller::StartDriving(const boost::weak_ptr<CharInfo> &character) {
+    TVehicleBase::StartDriving(character);
 
     m_camera = CreateCameraModeUser(0, 0);
     m_camera->m_updateCallback =
@@ -307,8 +307,8 @@ void BatteryBlackKiller::fn_801B62C4(const boost::weak_ptr<CharInfo> &character)
     m_effect = PlayCommonEffect(&m_position, 0x17B);
 }
 
-void BatteryBlackKiller::fn_801B6254() {
-    TVehicleBase::fn_801B6254();
+void BatteryBlackKiller::StopDriving() {
+    TVehicleBase::StopDriving();
 
     if (!m_effect.expired()) {
         boost::shared_ptr<EffectElement> effect = m_effect.lock();
@@ -328,14 +328,14 @@ float BatteryBlackKiller::Shoot() {
 
         RwV3dTransformVector(&forward, &forward, ltm);
 
-        Weapon::Bullet::BulletParam params(fn_801B66EC(), Weapon::Bullet::Side::Player,
+        Weapon::Bullet::BulletParam params(GetShotOwner(), Weapon::Bullet::Side::Player,
                                            Vector3(ltm->pos.x, ltm->pos.y, ltm->pos.z),
                                            Vector3(forward.x, forward.y, forward.z),
                                            Vector3(0.0f, 0.0f, 0.0f));
 
         Weapon::Bullet::Create(Weapon::Kind::BKBattery, params);
         Weapon::PlayShootEffect(Weapon::Kind::BKBattery, ToMatrix34(ltm));
-        fn_80169BB0(fn_801B66EC(), 3);
+        fn_80169BB0(GetShotOwner(), 3);
     }
 
     return 1.0f;
@@ -348,7 +348,7 @@ void BatteryBlackKiller::UpdateAimEffect() {
 
         RwV3dTransformVector(&forward, &forward, ltm);
 
-        Weapon::Bullet::BulletParam params(fn_801B66EC(), Weapon::Bullet::Side::Player,
+        Weapon::Bullet::BulletParam params(GetShotOwner(), Weapon::Bullet::Side::Player,
                                            Vector3(ltm->pos.x, ltm->pos.y, ltm->pos.z),
                                            Vector3(forward.x, forward.y, forward.z),
                                            Vector3(0.0f, 0.0f, 0.0f));
@@ -371,7 +371,7 @@ void BatteryBlackKiller::UpdateAimEffect() {
 }
 
 void BatteryBlackKiller::SendStartJump() {
-    boost::shared_ptr<CharInfo> character = fn_801B67C4().lock();
+    boost::shared_ptr<CharInfo> character = GetDriver().lock();
 
     if (character) {
         Matrix34 matrix = GetRotatedMatrix(g_identityMatrix, &m_rotation, m_rotateOrder);
@@ -410,7 +410,7 @@ void BatteryBlackKiller::UpdateShooting(float dt) {
         m_shotTimer = Shoot();
     }
 
-    if (fn_801B64F8() <= 0.0f) {
+    if (GetHealth() <= 0.0f) {
         SendStartJump();
         m_state = STATE_EXPLODING;
     }
@@ -424,7 +424,7 @@ void BatteryBlackKiller::Explode(float dt) {
     position.y += 20.0f;
     SpawnScatteringWeapon(position, m_rotation, Vector3(0.0f, 10.0f, 0.0f),
                           Weapon::Kind::BlackBarrel, -1);
-    fn_801B6944();
+    Finish();
 }
 
 void BatteryBlackKiller::OnCameraUpdate(CameraUpdateEventArgs &args) {
@@ -467,15 +467,15 @@ TVehicleBase *BatteryBlackKiller::Create(Kind::Id kind) {
     return new BatteryBlackKiller(kind);
 }
 
-bool BatteryBlackKiller::fn_801B623C() {
+bool BatteryBlackKiller::IsMobile() {
     return false;
 }
 
-bool BatteryBlackKiller::fn_801B6244() {
+bool BatteryBlackKiller::UsesInputWithoutCamera() {
     return true;
 }
 
-bool BatteryBlackKiller::fn_801B624C() {
+bool BatteryBlackKiller::HasWeapon() {
     return true;
 }
 

@@ -167,7 +167,7 @@ CHECK_SIZEOF(EndAttackCommand, 0x14);
 
 /* The player jumps (Behavior::Jump), when it has the ability Jump. The direction is stored with the
  * length 1. Without one, or with a direction that is close to zero, the player jumps up. The
- * controls send it, and a vehicle that the rider leaves. */
+ * controls send it, and a vehicle that the driver leaves. */
 class StartJumpCommand : public PlayerCommand {
   public:
     StartJumpCommand(const Vector3 &direction, int priority);        /* 0x8009C900 */

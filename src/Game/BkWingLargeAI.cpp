@@ -168,13 +168,13 @@ void BkWingLargeAI::CreateVehicle() {
     }
     Vehicle::VehicleTask *task = Vehicle::CreateVehicle(kind);
     if (task != 0) {
-        task->fn_801B5D24(&m_enemy->GetPosition(), &m_enemy->GetRotation());
-        task->fn_801B5CE8();
+        task->SetTransform(&m_enemy->GetPosition(), &m_enemy->GetRotation());
+        task->RemoveWhenOutOfRange();
         SetAdapter *owner = m_enemy->m_set->GetSetAdapter();
         if (owner != 0) {
-            task->fn_801B5D1C(owner->GetRangeWithMargin());
+            task->SetRemovalRange(owner->GetRangeWithMargin());
         } else {
-            task->fn_801B5D1C(500.0f);
+            task->SetRemovalRange(500.0f);
         }
         AudioManager::Instance()->Play(SE_EN069_AIRBOLT4, &m_enemy->GetPosition(), 0,
                                        SE_OPTION_POSITION);

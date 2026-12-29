@@ -229,7 +229,7 @@ class CharInfo {
     virtual void ExecuteCommand(CharCommand *command);
     /* What the object is and what it can do, mostly for the gadgets that it touches (names
      * inferred; bool because the callers test only the low byte of the result). A vehicle answers
-     * IsPlayerOrNpc, CanGetItem and IsPlayer for its rider. For Boss Sonic all six are false. */
+     * IsPlayerOrNpc, CanGetItem and IsPlayer for its driver. For Boss Sonic all six are false. */
 
     /* A player, an NPC or the internal option of one of them. */
     virtual bool IsPlayerOrNpc() {
@@ -333,7 +333,7 @@ class CharInfo {
     /* 0x5C */ Category m_category;
     /* The length of the frame that counts for the object. The constructor points it at
      * g_gameState.frameTime.character and PlayerShadow's constructor at g_gameState.frameTime.play;
-     * a vehicle uses that of its rider. */
+     * a vehicle uses that of its driver. */
     /* 0x60 */ ScaledTime *m_frameTime;
 };
 CHECK_SIZEOF(CharInfo, 0x64);

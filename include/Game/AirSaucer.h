@@ -37,8 +37,8 @@ class AirSaucer : public TVehicleBase {
         STATE_GRIND = 6
     };
 
-    /* Bit numbers in m_moveFlags. Landing after a boost hop sets FLAG_GRIND_SETTLED
-     * again and requests one vibration if the rider is still aboard. */
+    /* Bit numbers in m_moveFlags. Landing after a boost hop sets FLAG_GRIND_SETTLED again and
+     * requests one vibration if the driver is still aboard. */
     enum MoveFlag {
         FLAG_APPLY_GRAVITY = 0,
         FLAG_GRINDING = 1,
@@ -54,29 +54,29 @@ class AirSaucer : public TVehicleBase {
 
     /* Place the model, reset its tilt and initialize the tilt target five units
      * above the saucer. */
-    virtual void SetPosition(const Vector3 *position, const Angle3 *rotation);
+    virtual void SetTransform(const Vector3 *position, const Angle3 *rotation);
     /* Starts at 10 health, builds the model, attack and idle probes, then installs
      * OnMoveWithSurface as the CharaColliMove callback. */
-    virtual void fn_801B634C();
+    virtual void OnStart();
     virtual void OnCommand(CharCommand *command);
     /* While ridden, send the hit through m_attack if it exists and the target has a
      * damage callback. Otherwise treat it as a crash with base damage 2. */
-    virtual void fn_801B6348(UnkHitArgs_801B6348 &args);
+    virtual void OnCollision(CollisionEventArgs &args);
     virtual void Update(float dt);
     /* Starts the flying sound and replaces the two idle probes with a sphere. */
-    virtual void fn_801B62C4(const boost::weak_ptr<CharInfo> &character);
+    virtual void StartDriving(const boost::weak_ptr<CharInfo> &character);
     /* Stops the flying sound and restores the idle probes. */
-    virtual void fn_801B6254();
+    virtual void StopDriving();
     /* Returns true (TVehicleBase's returns false). */
-    virtual bool fn_801B6234();
-    /* Call StartBlink, StopBlink, IsBlinking (whose result fn_801B6214 returns), Hide, Show and
-     * SetMaterialParam of m_model; fn_801B6210 and fn_801B620C then switch the attack's collision
-     * object off and on (DisableCollision and EnableCollision of m_vehicleAttack). */
-    virtual void fn_801B6220();
-    virtual void fn_801B621C();
-    virtual bool fn_801B6214();
-    virtual void fn_801B6210();
-    virtual void fn_801B620C();
+    virtual bool DisappearsWhenIdle();
+    /* Pass StartBlink, StopBlink, IsBlinking, Hide, Show and SetMaterialParam on to m_model. Hide
+     * and Show also switch the attack's collision object off and on (DisableCollision and
+     * EnableCollision of m_vehicleAttack). */
+    virtual void StartBlink();
+    virtual void StopBlink();
+    virtual bool IsBlinking();
+    virtual void Hide();
+    virtual void Show();
     virtual void SetMaterialParam(const MaterialParam *parameters);
 
     /* The hooks of the type's descriptor print "AirSaucer::Initialize" and "AirSaucer::Finalize";
@@ -100,9 +100,9 @@ class AirSaucer : public TVehicleBase {
     /* Ramming damage is speed / 100 capped at 2, scaled by the approach angle when the
      * hit normal is available, then rounded down. */
     void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* Damage of at least 1 triggers effect 0x17 even during the two-second cooldown.
-     * Outside it, deduct the integer part and play the crash sound. The rider gets a
-     * lighter vibration for hits above 0.3 and below 1. */
+    /* Damage of at least 1 triggers effect 0x17 even during the two-second cooldown. Outside it,
+     * deduct the integer part and play the crash sound. The driver gets a lighter vibration for
+     * hits above 0.3 and below 1. */
     void ApplyDamage(float damage, const Vector3 *position, const Vector3 *direction);
     /* Create the attack object of the vehicle's sweep with OnHitBefore and OnHitAfter. */
     void CreateSweepAttack();
@@ -113,7 +113,7 @@ class AirSaucer : public TVehicleBase {
      * at 0x801AFF9C and 0x801AFFA0 and on PS2 (SLUS-21261) at 0x419E04 and 0x419E0C.
      * The setup call at 0x801B25F8 stays out of line. Revisit if a separate copy turns up. */
     void ReleaseModel();
-    /* Without a rider, keep 70% of the velocity per grounded update. Always returns false. */
+    /* Without a driver, keep 70% of the velocity per grounded update. Always returns false. */
     bool SlowWhenIdle(float dt);
     /* The slope slows the saucer uphill and accelerates it downhill. A separate brake
      * brings speeds above 360 back toward 360. */

@@ -63,7 +63,7 @@ CHECK_SIZEOF(VehicleModelPartDesc, 0x14);
 
 /* The model descriptor (0x1C bytes). parts/partCount are the clumps and their count; nodeIds has
  * the ids of nodeCount frames of the first clump, which the model looks up (the North American Xbox
- * release prints one that is not there as NodeID, 0x24A040). commands has the rider's motions for
+ * release prints one that is not there as NodeID, 0x24A040). commands has the driver's motions for
  * each motion of the model; it may be null (no commands). The model keeps the pointer without
  * copying the table (USA (GUPE8P) 0x8023043C-0x80230440), so a table must stay alive as long as the
  * model and have an entry for every motion index the model plays. Only when it is set does the

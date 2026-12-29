@@ -75,9 +75,9 @@ BatteryArmy::~BatteryArmy() {
     m_shotTimer = 0.0f;
 }
 
-void BatteryArmy::fn_801B634C() {
-    fn_801B6570(10.0f);
-    fn_801B6504(10.0f);
+void BatteryArmy::OnStart() {
+    SetMaxHealth(10.0f);
+    SetHealth(10.0f);
 
     field_0xA4 = 0;
     memset(m_frames, 0, sizeof(m_frames));
@@ -93,14 +93,14 @@ void BatteryArmy::fn_801B634C() {
     void *collision =
         resources->GetData(RESOURCE_COMMON_GADGET, CommonGadgetFile::BATTERYGUN_COL_RIDE_CCL);
 
-    fn_801B641C(collision);
-    fn_801B64B8(
+    CreateRideColli(collision);
+    CreateHitColli(
         resources->GetData(RESOURCE_COMMON_GADGET, CommonGadgetFile::BATTERYGUN_COL_HIT_CCL));
     SetUpAttack();
 }
 
 void BatteryArmy::SetUpAttack() {
-    boost::shared_ptr<CharaColliBase> probe = fn_801B6380();
+    boost::shared_ptr<CharaColliBase> probe = GetHitColli();
     boost::weak_ptr<CharaColliAttack> attackRef =
         CharaColliManagerSingleton::Instance()->CreateAttack(probe);
 
@@ -202,11 +202,11 @@ void BatteryArmy::UpdateModel() {
     }
 }
 
-void BatteryArmy::SetPosition(const Vector3 *position, const Angle3 *rotation) {
-    TVehicleBase::SetPosition(position, rotation);
+void BatteryArmy::SetTransform(const Vector3 *position, const Angle3 *rotation) {
+    TVehicleBase::SetTransform(position, rotation);
 }
 
-void BatteryArmy::GetPosition(Vector3 *position, Angle3 *rotation) {
+void BatteryArmy::GetSeatTransform(Vector3 *position, Angle3 *rotation) {
     if (position != 0) {
         RwMatrix *ltm = RwFrameGetLTM(m_frames[3]);
 
@@ -233,9 +233,9 @@ void BatteryArmy::OnDamage(AttackCallbackParam &param) {
                 return;
             }
 
-            fn_801B6510(-param.m_damage);
+            AddHealth(-param.m_damage);
 
-            if (fn_801B64F8() <= 0.0f) {
+            if (GetHealth() <= 0.0f) {
                 if (boost::shared_ptr<CharInfo> owner = attack->m_owner.lock()) {
                     AddScore(owner, SCORE_BATTERY_ARMY);
                 }
@@ -288,8 +288,8 @@ void BatteryArmy::Update(float dt) {
     UpdateModel();
 }
 
-void BatteryArmy::fn_801B62C4(const boost::weak_ptr<CharInfo> &character) {
-    TVehicleBase::fn_801B62C4(character);
+void BatteryArmy::StartDriving(const boost::weak_ptr<CharInfo> &character) {
+    TVehicleBase::StartDriving(character);
 
     m_camera = CreateCameraModeUser(0, 0);
     m_camera->m_updateCallback =
@@ -302,8 +302,8 @@ void BatteryArmy::fn_801B62C4(const boost::weak_ptr<CharInfo> &character) {
     m_shotTimer = 0.0f;
 }
 
-void BatteryArmy::fn_801B6254() {
-    TVehicleBase::fn_801B6254();
+void BatteryArmy::StopDriving() {
+    TVehicleBase::StopDriving();
 
     if (!m_effect.expired()) {
         boost::shared_ptr<EffectElement> effect = m_effect.lock();
@@ -325,14 +325,14 @@ float BatteryArmy::Shoot() {
 
         RwV3dTransformVector(&forward, &forward, ltm);
 
-        Weapon::Bullet::BulletParam params(fn_801B66EC(), Weapon::Bullet::Side::Player,
+        Weapon::Bullet::BulletParam params(GetShotOwner(), Weapon::Bullet::Side::Player,
                                            Vector3(ltm->pos.x, ltm->pos.y, ltm->pos.z),
                                            Vector3(forward.x, forward.y, forward.z),
                                            Vector3(0.0f, 0.0f, 0.0f));
 
         Weapon::Bullet::Create(Weapon::Kind::GunBattery, params);
         Weapon::PlayShootEffect(Weapon::Kind::GunBattery, ToMatrix34(ltm));
-        fn_80169BB0(fn_801B66EC(), 2);
+        fn_80169BB0(GetShotOwner(), 2);
     }
 
     return 0.2f;
@@ -345,7 +345,7 @@ void BatteryArmy::UpdateAimEffect() {
 
         RwV3dTransformVector(&forward, &forward, ltm);
 
-        Weapon::Bullet::BulletParam params(fn_801B66EC(), Weapon::Bullet::Side::Player,
+        Weapon::Bullet::BulletParam params(GetShotOwner(), Weapon::Bullet::Side::Player,
                                            Vector3(ltm->pos.x, ltm->pos.y, ltm->pos.z),
                                            Vector3(forward.x, forward.y, forward.z),
                                            Vector3(0.0f, 0.0f, 0.0f));
@@ -368,7 +368,7 @@ void BatteryArmy::UpdateAimEffect() {
 }
 
 void BatteryArmy::SendStartJump() {
-    boost::shared_ptr<CharInfo> character = fn_801B67C4().lock();
+    boost::shared_ptr<CharInfo> character = GetDriver().lock();
 
     if (character) {
         character->ReceiveCommand(new Player::StartJumpCommand(4));
@@ -402,7 +402,7 @@ void BatteryArmy::UpdateShooting(float dt) {
         }
     }
 
-    if (fn_801B64F8() <= 0.0f) {
+    if (GetHealth() <= 0.0f) {
         SendStartJump();
         m_state = STATE_EXPLODING;
     }
@@ -416,7 +416,7 @@ void BatteryArmy::Explode(float dt) {
     position.y += 20.0f;
     SpawnScatteringWeapon(position, m_rotation, Vector3(0.0f, 10.0f, 0.0f),
                           Weapon::Kind::AntiAircraftRifle, -1);
-    fn_801B6944();
+    Finish();
 }
 
 void BatteryArmy::OnCameraUpdate(CameraUpdateEventArgs &args) {
@@ -460,15 +460,15 @@ TVehicleBase *BatteryArmy::Create(Kind::Id kind) {
     return new BatteryArmy(kind);
 }
 
-bool BatteryArmy::fn_801B623C() {
+bool BatteryArmy::IsMobile() {
     return false;
 }
 
-bool BatteryArmy::fn_801B6244() {
+bool BatteryArmy::UsesInputWithoutCamera() {
     return true;
 }
 
-bool BatteryArmy::fn_801B624C() {
+bool BatteryArmy::HasWeapon() {
     return true;
 }
 

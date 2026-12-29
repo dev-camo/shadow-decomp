@@ -33,20 +33,20 @@ class AirWing : public BirdBase {
      * position and its angles for ROTATE_ORDER_ZXY (from the transformed +Y and -Z axes) to
      * rotation when non-null. When either output is non-null, m_model->GetFrameMatrix(0) must
      * return a valid matrix pointer. */
-    virtual void GetPosition(Vector3 *position, Angle3 *rotation);
+    virtual void GetSeatTransform(Vector3 *position, Angle3 *rotation);
     /* Resets health/max-health to 14.0f, creates the model, runs BirdBase::SetupAttack, clears
      * m_flags and m_forwardAccel, and registers collision resources 0x53 and 0x54. */
-    virtual void fn_801B634C();
+    virtual void OnStart();
     /* Delegates to BirdBase::OnCommand. */
     virtual void OnCommand(CharCommand *command);
 
     /* Replaces m_model with a new AirWingModel, initializes it to STATE_IDLE via ChangeState, and
-     * passes its index-0 matrix to field_0x74 via Vehicle::Effect::SetMatrix when field_0x74 is
-     * non-null (name inferred). Model allocation and its inner Impl allocation must succeed
-     * (ChangeState dereferences m_model and m_impl without a null check). When field_0x74 is
-     * non-null, it must hold a live Impl at 0x28; SetMatrix stores the borrowed matrix pointer at
-     * 0x10 of that Impl, so that consumer must stop using it before m_model is replaced or
-     * destroyed. */
+     * passes its index-0 matrix to m_vehicleEffect via Vehicle::Effect::SetMatrix when
+     * m_vehicleEffect is non-null (name inferred). Model allocation and its inner Impl allocation
+     * must succeed (ChangeState dereferences m_model and m_impl without a null check). When
+     * m_vehicleEffect is non-null, it must hold a live Impl at 0x28; SetMatrix stores the borrowed
+     * matrix pointer at 0x10 of that Impl, so that consumer must stop using it before m_model is
+     * replaced or destroyed. */
     void CreateModel();
 
     /* Makes Kind::AirWing available, requests the model resources through LoadResources and

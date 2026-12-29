@@ -20,9 +20,9 @@ namespace Vehicle {
 
 namespace {
 
-/* The default move callback: applies the ridden surface's change of transform since the last
- * frame to the vehicle's position and yaw, and copies the new position to the vehicle's
- * field_0x64. args.m_owner must hold a TVehicleBase (Impl's constructor stores the vehicle
+/* The default move callback: applies the ridden surface's change of transform since the last frame
+ * to the vehicle's position and yaw, and copies the new position to the vehicle's
+ * m_previousPosition. args.m_owner must hold a TVehicleBase (Impl's constructor stores the vehicle
  * there). */
 void DefaultCallback(CharaColliMoveArgs &args) {
     Matrix34 matrix;
@@ -38,7 +38,7 @@ void DefaultCallback(CharaColliMoveArgs &args) {
 
     boost::shared_ptr<TVehicleBase> vehicle =
         boost::static_pointer_cast<TVehicleBase>(args.m_owner);
-    vehicle->field_0x64 = args.m_owner->m_position;
+    vehicle->m_previousPosition = args.m_owner->m_position;
 }
 
 } // namespace
@@ -88,17 +88,17 @@ void CharaColliMove::Impl::Update() {
     }
 }
 
-/* vehicle must not be null: the constructor registers the task in the vehicle's field_0x7C, and
+/* vehicle must not be null: the constructor registers the task in the vehicle's m_colliMove, and
  * the destructor clears it again. */
 CharaColliMove::CharaColliMove(Task *parent, const boost::shared_ptr<TVehicleBase> &vehicle)
     : Task(parent), m_impl(new Impl(vehicle)) {
     m_name = "CharaColliMove";
-    m_impl->m_vehicle->field_0x7C = this;
+    m_impl->m_vehicle->m_colliMove = this;
     ResetCallback();
 }
 
 CharaColliMove::~CharaColliMove() {
-    m_impl->m_vehicle->field_0x7C = NULL;
+    m_impl->m_vehicle->m_colliMove = NULL;
 }
 
 void CharaColliMove::Update(float) {

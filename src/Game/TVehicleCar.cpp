@@ -201,11 +201,11 @@ void TVehicleCar::OnCommand(CharCommand *command) {
     if ((command->m_flags & CharCommand::FLAG_RECEIVED) != 0) {
         return;
     }
-    fn_801B6860(command);
+    ForwardCommandToDriver(command);
 }
 
-void TVehicleCar::SetPosition(const Vector3 *position, const Angle3 *rotation) {
-    TVehicleBase::SetPosition(position, rotation);
+void TVehicleCar::SetTransform(const Vector3 *position, const Angle3 *rotation) {
+    TVehicleBase::SetTransform(position, rotation);
     m_move->fn_801BABF8(position, rotation);
 }
 
@@ -217,10 +217,10 @@ void TVehicleCar::Update(float dt) {
 
     m_move->fn_801BE8B0(dt);
     m_move->fn_801BDFA8();
-    TVehicleBase::SetPosition(&m_move->m_bodies[0].m_position, &m_move->m_bodies[0].m_rotation);
+    TVehicleBase::SetTransform(&m_move->m_bodies[0].m_position, &m_move->m_bodies[0].m_rotation);
 }
 
-void TVehicleCar::GetPosition(Vector3 *position, Angle3 *rotation) {
+void TVehicleCar::GetSeatTransform(Vector3 *position, Angle3 *rotation) {
     if (position != 0) {
         *position = m_move->fn_801B92D8()->m_position;
     }
@@ -229,13 +229,13 @@ void TVehicleCar::GetPosition(Vector3 *position, Angle3 *rotation) {
     }
 }
 
-void TVehicleCar::fn_801B62C4(const boost::weak_ptr<CharInfo> &character) {
-    TVehicleBase::fn_801B62C4(character);
+void TVehicleCar::StartDriving(const boost::weak_ptr<CharInfo> &character) {
+    TVehicleBase::StartDriving(character);
     m_move->fn_801BEE58(2, 0);
 }
 
-void TVehicleCar::fn_801B6254() {
-    TVehicleBase::fn_801B6254();
+void TVehicleCar::StopDriving() {
+    TVehicleBase::StopDriving();
     m_move->fn_801BEE58(1, 0);
 }
 
@@ -517,7 +517,7 @@ TVehicleBase *TVehicleCar::Create(Kind::Id kind) {
     return new TVehicleCar(kind);
 }
 
-bool TVehicleCar::fn_801B6234() {
+bool TVehicleCar::DisappearsWhenIdle() {
     return true;
 }
 

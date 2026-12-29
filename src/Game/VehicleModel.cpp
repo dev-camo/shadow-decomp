@@ -198,7 +198,7 @@ void VehicleModel::Impl::SetTransform(const Vector3 *position, const Angle3 *rot
  * parameters when they are set. A live character's m_frameTime must not be null; the next motion
  * must be valid for SetMotion. */
 void VehicleModel::Impl::Update(float dt) {
-    boost::shared_ptr<CharInfo> info = m_owner->fn_801B67C4().lock();
+    boost::shared_ptr<CharInfo> info = m_owner->GetDriver().lock();
     float speed;
     if (info.get() != 0) {
         speed = info->GetFrameTime()->scale;
@@ -318,14 +318,14 @@ void VehicleModel::Impl::SetMaterialParam(const MaterialParam *parameters) {
     }
 }
 
-/* While the owner's character exists and bit 0 of the owner's field_0x70 is set, sends the
- * character a command with the current motion's entry when the motion has changed since the
- * last command; otherwise forgets the last motion, so that the next time the entry is sent
- * again. The entry is m_commands[m_motion]; the table must have one for every motion played. */
+/* While the vehicle is driven, sends the driver a command with the current motion's entry when the
+ * motion has changed since the last command; otherwise forgets the last motion, so that the next
+ * time the entry is sent again. The entry is m_commands[m_motion]; the table must have one for
+ * every motion played. */
 void VehicleModel::Impl::SendMotionCommand() {
     if (m_commands != 0) {
-        boost::shared_ptr<CharInfo> info = m_owner->fn_801B67C4().lock();
-        if (info.get() != 0 && m_owner->field_0x70.Test(0)) {
+        boost::shared_ptr<CharInfo> info = m_owner->GetDriver().lock();
+        if (info.get() != 0 && m_owner->m_vehicleFlags.Test(Vehicle::TVehicleBase::FLAG_DRIVEN)) {
             if (m_commandMotion != m_motion) {
                 m_commandMotion = m_motion;
                 ExternalMotion motion = m_commands[m_commandMotion];
@@ -370,9 +370,9 @@ void VehicleModel::Impl::HandleEvents(_stMtnPlayWork *control) {
                 AudioManager::Instance()->Play(s_eventFeedback[*index].soundId,
                                                &m_owner->m_position, 0, SE_OPTION_POSITION);
             }
-            if (s_eventFeedback[*index].vibrationKind != -1 && !m_owner->fn_801B67C4().expired()) {
+            if (s_eventFeedback[*index].vibrationKind != -1 && !m_owner->GetDriver().expired()) {
                 fn_8034DF48(s_eventFeedback[*index].vibrationKind,
-                            m_owner->fn_801B67C4().lock()->GetUserID());
+                            m_owner->GetDriver().lock()->GetUserID());
             }
             break;
         }

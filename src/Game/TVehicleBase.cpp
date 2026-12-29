@@ -1,9 +1,9 @@
 /* Vehicle::TVehicleBase, the base class of the vehicles, with its implementation object
- * Vehicle::VehicleBaseImpl and Vehicle::VehicleTask, the task that runs a vehicle (class names
- * from RTTI and from the type name of the boost::bind object in VehicleBaseImpl's constructor;
- * the original file name is unknown and this unit is named after TVehicleBase). Definitions are in
- * reverse address order (deferred inlining emits functions last-defined first). Member names are
- * placeholders or inferred from behaviour. */
+ * Vehicle::VehicleBaseImpl and Vehicle::VehicleTask, the task that runs a vehicle (class names from
+ * RTTI and from the type name of the boost::bind object in VehicleBaseImpl's constructor; the
+ * original file name is unknown and this unit is named after TVehicleBase). Definitions are in
+ * reverse address order (deferred inlining emits functions last-defined first). The names of the
+ * functions and members are inferred. */
 #include "Game/TVehicleBase.h"
 
 #include "Game/CharCommand.h"
@@ -33,60 +33,56 @@ using SonicteamUSA::System::Camera::CameraManager;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 using SonicteamUSA::System::CharaColli::CharaColliManager;
 
-/* The time without a rider after which Vehicle::VehicleTask's update calls the vehicle's
- * fn_801B6220 (lbl_805E84D8) and after which it finishes the task (lbl_805E84DC), in the units of
- * the update's dt (placeholder names). Both are writable small data, so the original declares them
- * as variables, not constants; no other file refers to them. */
-static float lbl_805E84D8 = 25.0f;
-static float lbl_805E84DC = 30.0f;
+/* The seconds without a driver after which VehicleTask::Update lets a vehicle blink and after which
+ * it removes the vehicle (names inferred). Both are writable small data, so the original declares
+ * them as variables, not constants; no other file refers to them. */
+static float s_blinkTime = 25.0f;
+static float s_idleTimeLimit = 30.0f;
 
 namespace Vehicle {
 
-/* The object that a vehicle keeps at 0x98: the vehicle kind, two floats that fn_801B6510 keeps
- * the second of between 0 and the first, the vehicle, its two collision probes, its command unit
- * and the time without a rider (names inferred). The constructor leaves m_vehicle and m_idleTime
- * unset. fn_801B6958 stores the vehicle. The task's update reads the time only when bit 2 of the
- * vehicle's field_0x70 is set and there is no rider, so the time must be cleared before such an
- * update runs: fn_801B6254 sets bit 2 and then clears the time in the same call, and any other code
- * that sets bit 2 has to clear the time as well. */
+/* The object behind TVehicleBase's m_impl. The constructor leaves m_vehicle and m_idleTime unset.
+ * TVehicleBase::Start stores the vehicle. VehicleTask::Update reads the time only when the vehicle
+ * has FLAG_WAS_DRIVEN and no driver, so the time must be cleared before such an update runs:
+ * TVehicleBase::StopDriving sets the flag and then clears the time in the same call, and any other
+ * code that sets the flag has to clear the time as well. */
 class VehicleBaseImpl {
   public:
     explicit VehicleBaseImpl(Kind::Id kind);
     ~VehicleBaseImpl();
 
-    /* Release the probe at 0x18 when there is one (0x801B6CF0), and create it from the resource for
-     * the vehicle's m_self with 10 (0x801B6D30). The same for the probe at 0x10 with 2 (0x801B6E14
-     * and 0x801B6E54). */
-    void fn_801B6CF0();
-    void fn_801B6D30(TVehicleBase *vehicle, void *resource);
-    void fn_801B6E14();
-    void fn_801B6E54(TVehicleBase *vehicle, void *resource);
-    /* The command unit's handler: passes the command to the vehicle's OnCommand (0x801B6EDC). */
+    /* The functions of the same names in TVehicleBase call these. The Create functions pass the
+     * vehicle's m_self on as the owner of the collision object. */
+    void ReleaseHitColli();
+    void CreateHitColli(TVehicleBase *vehicle, void *resource);
+    void ReleaseRideColli();
+    void CreateRideColli(TVehicleBase *vehicle, void *resource);
+    /* The command unit's handler: passes the command to the vehicle's OnCommand. */
     void OnCommand(CharCommand &command);
-    void fn_801B6F0C(boost::shared_ptr<CharaColliBase> probe);
-    boost::shared_ptr<CharaColliBase> fn_801B6F30();
-    void fn_801B6F54(boost::shared_ptr<CharaColliBase> probe);
-    boost::shared_ptr<CharaColliBase> fn_801B6F78();
-    /* Passes the command to SendCommand with the command unit (0x801B6F9C). */
-    void fn_801B6F9C(CharCommand *command);
+    void SetRideColli(boost::shared_ptr<CharaColliBase> colli);
+    boost::shared_ptr<CharaColliBase> GetRideColli();
+    void SetHitColli(boost::shared_ptr<CharaColliBase> colli);
+    boost::shared_ptr<CharaColliBase> GetHitColli();
+    /* Passes the command to SendCommand with the command unit. */
+    void ReceiveCommand(CharCommand *command);
     /* Stores the vehicle (name inferred).
-     * Matching workaround: an inline member. fn_801B6958 calls the scoped pointer's operator-> out
-     * of line where it stores the vehicle (the copy at 0x801B69B8, right after it), which this
-     * compiler does only for the object of an inline call that is a whole statement; a plain member
-     * store expands operator-> in place (fn_801B6958 0x5C bytes against 0x60). The direct forms
-     * through operator->, get(), operator* and a named operator->() result all give 0x5C and no
-     * out-of-line copy. CharInfo::SetFrameTime is an inline setter of the same kind. Revisit if the
-     * original setter is identified. */
+     * Matching workaround: an inline member. TVehicleBase::Start (USA (GUPE8P) 0x801B6958) calls
+     * the scoped pointer's operator-> out of line where it stores the vehicle (the copy at
+     * 0x801B69B8, right after it), which this compiler does only for the object of an inline call
+     * that is a whole statement; a plain member store expands operator-> in place (Start then has
+     * 0x5C bytes instead of 0x60). The direct forms through operator->, get(), operator* and a
+     * named operator->() result all give 0x5C and no out-of-line copy. CharInfo::SetFrameTime is an
+     * inline setter of the same kind. Revisit if the original setter is identified. */
     void SetVehicle(TVehicleBase *vehicle) {
         m_vehicle = vehicle;
     }
 
     /* 0x00 */ Kind::Id m_kind;
-    /* 0x04 */ float field_0x4;
-    /* 0x08 */ float field_0x8;
+    /* 0x04 */ float m_maxHealth;
+    /* 0x08 */ float m_health;
     /* 0x0C */ TVehicleBase *m_vehicle;
-    /* 0x10 */ boost::shared_ptr<CharaColliBase> field_0x10;
-    /* 0x18 */ boost::shared_ptr<CharaColliBase> field_0x18;
+    /* 0x10 */ boost::shared_ptr<CharaColliBase> m_rideColli;
+    /* 0x18 */ boost::shared_ptr<CharaColliBase> m_hitColli;
     /* 0x20 */ boost::shared_ptr<CharCommandUnit> m_unit;
     /* 0x28 */ float m_idleTime;
 };
@@ -94,96 +90,95 @@ CHECK_SIZEOF(Vehicle::VehicleBaseImpl, 0x2C);
 
 /* The command unit is dereferenced right after its allocation, which must succeed. Its handler
  * holds this object's raw pointer, so the unit must not dispatch a command after this object is
- * destroyed (copies of m_unit included), and fn_801B6958 must have stored the vehicle before the
- * first dispatch (see OnCommand). */
-VehicleBaseImpl::VehicleBaseImpl(Kind::Id kind) : m_kind(kind), field_0x4(0.0f), field_0x8(0.0f) {
+ * destroyed (copies of m_unit included), and TVehicleBase::Start must have stored the vehicle
+ * before the first dispatch (see OnCommand). */
+VehicleBaseImpl::VehicleBaseImpl(Kind::Id kind) : m_kind(kind), m_maxHealth(0.0f), m_health(0.0f) {
     m_unit = boost::shared_ptr<CharCommandUnit>(new CharCommandUnit);
     m_unit->m_handler = CharCommandHandler(boost::bind(&VehicleBaseImpl::OnCommand, this, _1));
 }
 
 VehicleBaseImpl::~VehicleBaseImpl() {}
 
-void VehicleBaseImpl::fn_801B6F9C(CharCommand *command) {
+void VehicleBaseImpl::ReceiveCommand(CharCommand *command) {
     SendCommand(m_unit, command);
 }
 
-boost::shared_ptr<CharaColliBase> VehicleBaseImpl::fn_801B6F78() {
-    return field_0x18;
+boost::shared_ptr<CharaColliBase> VehicleBaseImpl::GetHitColli() {
+    return m_hitColli;
 }
 
-void VehicleBaseImpl::fn_801B6F54(boost::shared_ptr<CharaColliBase> probe) {
-    field_0x18 = probe;
+void VehicleBaseImpl::SetHitColli(boost::shared_ptr<CharaColliBase> colli) {
+    m_hitColli = colli;
 }
 
-boost::shared_ptr<CharaColliBase> VehicleBaseImpl::fn_801B6F30() {
-    return field_0x10;
+boost::shared_ptr<CharaColliBase> VehicleBaseImpl::GetRideColli() {
+    return m_rideColli;
 }
 
-void VehicleBaseImpl::fn_801B6F0C(boost::shared_ptr<CharaColliBase> probe) {
-    field_0x10 = probe;
+void VehicleBaseImpl::SetRideColli(boost::shared_ptr<CharaColliBase> colli) {
+    m_rideColli = colli;
 }
 
-/* m_vehicle is read unchecked: it must have been stored by fn_801B6958 before the command unit
- * dispatches a command (Vehicle::VehicleTask's constructor calls fn_801B6958 right after it
- * starts the vehicle's task). */
+/* m_vehicle is read unchecked: TVehicleBase::Start must have stored it before the command unit
+ * dispatches a command (VehicleTask's constructor calls Start). */
 void VehicleBaseImpl::OnCommand(CharCommand &command) {
     m_vehicle->OnCommand(&command);
 }
 
 /* vehicle must be live; resource is passed on unchecked. */
-void VehicleBaseImpl::fn_801B6E54(TVehicleBase *vehicle, void *resource) {
+void VehicleBaseImpl::CreateRideColli(TVehicleBase *vehicle, void *resource) {
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
 
-    field_0x10 = manager->Create(vehicle->m_self, resource, CULLING_GROUP_PLAYER, 0);
+    m_rideColli = manager->Create(vehicle->m_self, resource, CULLING_GROUP_PLAYER, 0);
 }
 
-void VehicleBaseImpl::fn_801B6E14() {
-    if (field_0x10) {
-        CharaColliManagerSingleton::Instance()->Release(&field_0x10);
+void VehicleBaseImpl::ReleaseRideColli() {
+    if (m_rideColli) {
+        CharaColliManagerSingleton::Instance()->Release(&m_rideColli);
     }
 }
 
-void VehicleBaseImpl::fn_801B6D30(TVehicleBase *vehicle, void *resource) {
+void VehicleBaseImpl::CreateHitColli(TVehicleBase *vehicle, void *resource) {
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
 
-    field_0x18 = manager->Create(vehicle->m_self, resource, CULLING_GROUP_TRIGGER, 0);
+    m_hitColli = manager->Create(vehicle->m_self, resource, CULLING_GROUP_TRIGGER, 0);
 }
 
-void VehicleBaseImpl::fn_801B6CF0() {
-    if (field_0x18) {
-        CharaColliManagerSingleton::Instance()->Release(&field_0x18);
+void VehicleBaseImpl::ReleaseHitColli() {
+    if (m_hitColli) {
+        CharaColliManagerSingleton::Instance()->Release(&m_hitColli);
     }
 }
 
 /* The VehicleBaseImpl allocation is not checked: every function in this file that goes through
- * field_0x98 dereferences it. */
+ * m_impl dereferences it. */
 TVehicleBase::TVehicleBase(Kind::Id kind)
-    : CharInfo(ID_VEHICLE), field_0x98(new VehicleBaseImpl(kind)) {
+    : CharInfo(ID_VEHICLE), m_impl(new VehicleBaseImpl(kind)) {
     m_category = CATEGORY_VEHICLE;
-    field_0x74 = 0;
-    field_0x78 = 0;
-    field_0x7C = 0;
+    m_vehicleEffect = 0;
+    m_task = 0;
+    m_colliMove = 0;
     m_rotateOrder = ROTATE_ORDER_ZXY;
 }
 
 TVehicleBase::~TVehicleBase() {}
 
 void TVehicleBase::ReceiveCommand(CharCommand *command) {
-    field_0x98->fn_801B6F9C(command);
+    m_impl->ReceiveCommand(command);
 }
 
 bool TVehicleBase::IsPlayerOrNpc() {
-    if (field_0x80.expired()) {
+    if (m_driver.expired()) {
         return false;
     }
-    return field_0x80.lock()->IsPlayerOrNpc();
+    return m_driver.lock()->IsPlayerOrNpc();
 }
 
 bool TVehicleBase::CanGetItem() {
-    if (field_0x80.expired()) {
+    if (m_driver.expired()) {
         return false;
     }
-    return field_0x80.lock()->CanGetItem();
+    return m_driver.lock()->CanGetItem();
 }
 
 bool TVehicleBase::IsPlayerOrNpcCharacter() {
@@ -195,31 +190,30 @@ bool TVehicleBase::IsPlayerCharacter() {
 }
 
 bool TVehicleBase::IsPlayer() {
-    if (field_0x80.expired()) {
+    if (m_driver.expired()) {
         return false;
     }
-    return field_0x80.lock()->IsPlayer();
+    return m_driver.lock()->IsPlayer();
 }
 
-void TVehicleBase::fn_801B6958(const boost::weak_ptr<TVehicleBase> &self) {
-    field_0x70.Clear();
+void TVehicleBase::Start(const boost::weak_ptr<TVehicleBase> &self) {
+    m_vehicleFlags.Clear();
     m_self = self;
-    field_0x98->SetVehicle(this);
-    fn_801B634C();
+    m_impl->SetVehicle(this);
+    OnStart();
 }
 
-/* Requires the Vehicle::VehicleTask at 0x78: its constructor stores it and its destructor clears
- * it. */
-void TVehicleBase::fn_801B6944() {
-    field_0x78->Finish();
+/* m_task must not be null: VehicleTask's constructor stores it and its destructor clears it. */
+void TVehicleBase::Finish() {
+    m_task->Finish();
 }
 
 Kind::Id TVehicleBase::GetKind() {
-    return field_0x98->m_kind;
+    return m_impl->m_kind;
 }
 
 /* command must be non-null. */
-void TVehicleBase::fn_801B6860(CharCommand *command) {
+void TVehicleBase::ForwardCommandToDriver(CharCommand *command) {
     switch (command->m_type) {
     case Player::PlayerCommand::TYPE_CANCEL_BEHAVIOR:
     case Player::PlayerCommand::TYPE_LAUNCH:
@@ -232,62 +226,62 @@ void TVehicleBase::fn_801B6860(CharCommand *command) {
         break;
     }
 
-    if ((command->m_flags & CharCommand::FLAG_RECEIVED) == 0 && !field_0x80.expired()) {
-        field_0x80.lock()->ExecuteCommand(command);
+    if ((command->m_flags & CharCommand::FLAG_RECEIVED) == 0 && !m_driver.expired()) {
+        m_driver.lock()->ExecuteCommand(command);
         command->m_flags |= CharCommand::FLAG_RECEIVED;
     }
 }
 
-bool TVehicleBase::fn_801B67CC(const boost::weak_ptr<CharInfo> &character) {
-    if (field_0x80.expired()) {
-        field_0x80 = character;
-        field_0x88.reset();
-        if (!field_0x80.expired()) {
-            SetFrameTime(field_0x80.lock()->GetFrameTime());
+bool TVehicleBase::SetDriver(const boost::weak_ptr<CharInfo> &character) {
+    if (m_driver.expired()) {
+        m_driver = character;
+        m_shotOwner.reset();
+        if (!m_driver.expired()) {
+            SetFrameTime(m_driver.lock()->GetFrameTime());
         }
         return true;
     }
     return false;
 }
 
-const boost::weak_ptr<CharInfo> &TVehicleBase::fn_801B67C4() const {
-    return field_0x80;
+const boost::weak_ptr<CharInfo> &TVehicleBase::GetDriver() const {
+    return m_driver;
 }
 
-void TVehicleBase::fn_801B6718(const boost::weak_ptr<CharInfo> &character) {
-    if (field_0x80.lock() == character.lock()) {
-        field_0x80.reset();
-        field_0x88.reset();
+void TVehicleBase::ReleaseDriver(const boost::weak_ptr<CharInfo> &character) {
+    if (m_driver.lock() == character.lock()) {
+        m_driver.reset();
+        m_shotOwner.reset();
         m_frameTime = &g_gameState.frameTime.character;
     }
 }
 
-void TVehicleBase::fn_801B66F4(const boost::weak_ptr<CharInfo> &owner) {
-    field_0x88 = owner;
+void TVehicleBase::SetShotOwner(const boost::weak_ptr<CharInfo> &owner) {
+    m_shotOwner = owner;
 }
 
-const boost::weak_ptr<CharInfo> &TVehicleBase::fn_801B66EC() const {
-    return field_0x88;
+const boost::weak_ptr<CharInfo> &TVehicleBase::GetShotOwner() const {
+    return m_shotOwner;
 }
 
-void TVehicleBase::fn_801B66AC(bool value) {
-    if (value) {
-        field_0x70.Set(4);
+void TVehicleBase::SetInputIgnored(bool ignored) {
+    if (ignored) {
+        m_vehicleFlags.Set(FLAG_IGNORE_INPUT);
     } else {
-        field_0x70.Reset(4);
+        m_vehicleFlags.Reset(FLAG_IGNORE_INPUT);
     }
 }
 
-bool TVehicleBase::fn_801B6684() {
-    return field_0x70.Test(4);
+bool TVehicleBase::IsInputIgnored() {
+    return m_vehicleFlags.Test(FLAG_IGNORE_INPUT);
 }
 
-void TVehicleBase::SetPosition(const Vector3 *position, const Angle3 *rotation) {
+void TVehicleBase::SetTransform(const Vector3 *position, const Angle3 *rotation) {
     m_position = *position;
     m_rotation = *rotation;
 }
 
-void TVehicleBase::fn_801B65DC(Vector3 *position, Angle3 *rotation) const {
+void TVehicleBase::GetTransform(Vector3 *position, Angle3 *rotation) const {
     if (position != 0) {
         *position = m_position;
     }
@@ -296,7 +290,7 @@ void TVehicleBase::fn_801B65DC(Vector3 *position, Angle3 *rotation) const {
     }
 }
 
-void TVehicleBase::GetPosition(Vector3 *position, Angle3 *rotation) {
+void TVehicleBase::GetSeatTransform(Vector3 *position, Angle3 *rotation) {
     if (position != 0) {
         *position = m_position;
     }
@@ -307,156 +301,156 @@ void TVehicleBase::GetPosition(Vector3 *position, Angle3 *rotation) {
     }
 }
 
-void TVehicleBase::fn_801B6570(float value) {
-    field_0x98->field_0x4 = value;
+void TVehicleBase::SetMaxHealth(float maxHealth) {
+    m_impl->m_maxHealth = maxHealth;
 }
 
-float TVehicleBase::fn_801B6564() {
-    return field_0x98->field_0x4;
+float TVehicleBase::GetMaxHealth() {
+    return m_impl->m_maxHealth;
 }
 
-/* Clamp gets the bounds 0 and field_0x4 unchecked. */
-void TVehicleBase::fn_801B6510(float value) {
-    field_0x98->field_0x8 += value;
-    field_0x98->field_0x8 = Clamp(field_0x98->field_0x8, 0.0f, field_0x98->field_0x4);
+/* Clamp gets the bounds 0 and m_maxHealth unchecked. */
+void TVehicleBase::AddHealth(float amount) {
+    m_impl->m_health += amount;
+    m_impl->m_health = Clamp(m_impl->m_health, 0.0f, m_impl->m_maxHealth);
 }
 
-void TVehicleBase::fn_801B6504(float value) {
-    field_0x98->field_0x8 = value;
+void TVehicleBase::SetHealth(float health) {
+    m_impl->m_health = health;
 }
 
-float TVehicleBase::fn_801B64F8() {
-    return field_0x98->field_0x8;
+float TVehicleBase::GetHealth() {
+    return m_impl->m_health;
 }
 
-void TVehicleBase::fn_801B64E8() {
-    field_0x98->field_0x8 = field_0x98->field_0x4;
+void TVehicleBase::RestoreHealth() {
+    m_impl->m_health = m_impl->m_maxHealth;
 }
 
-void TVehicleBase::fn_801B64B8(void *resource) {
-    field_0x98->fn_801B6D30(this, resource);
+void TVehicleBase::CreateHitColli(void *resource) {
+    m_impl->CreateHitColli(this, resource);
 }
 
-void TVehicleBase::fn_801B6470(boost::shared_ptr<CharaColliBase> probe) {
-    field_0x98->fn_801B6F54(probe);
+void TVehicleBase::SetHitColli(boost::shared_ptr<CharaColliBase> colli) {
+    m_impl->SetHitColli(colli);
 }
 
-void TVehicleBase::fn_801B644C() {
-    field_0x98->fn_801B6CF0();
+void TVehicleBase::ReleaseHitColli() {
+    m_impl->ReleaseHitColli();
 }
 
-void TVehicleBase::fn_801B641C(void *resource) {
-    field_0x98->fn_801B6E54(this, resource);
+void TVehicleBase::CreateRideColli(void *resource) {
+    m_impl->CreateRideColli(this, resource);
 }
 
-void TVehicleBase::fn_801B63D4(boost::shared_ptr<CharaColliBase> probe) {
-    field_0x98->fn_801B6F0C(probe);
+void TVehicleBase::SetRideColli(boost::shared_ptr<CharaColliBase> colli) {
+    m_impl->SetRideColli(colli);
 }
 
-void TVehicleBase::fn_801B63B0() {
-    field_0x98->fn_801B6E14();
+void TVehicleBase::ReleaseRideColli() {
+    m_impl->ReleaseRideColli();
 }
 
-boost::shared_ptr<CharaColliBase> TVehicleBase::fn_801B6380() const {
-    return field_0x98->fn_801B6F78();
+boost::shared_ptr<CharaColliBase> TVehicleBase::GetHitColli() const {
+    return m_impl->GetHitColli();
 }
 
-boost::shared_ptr<CharaColliBase> TVehicleBase::fn_801B6350() const {
-    return field_0x98->fn_801B6F30();
+boost::shared_ptr<CharaColliBase> TVehicleBase::GetRideColli() const {
+    return m_impl->GetRideColli();
 }
 
-void TVehicleBase::fn_801B634C() {}
+void TVehicleBase::OnStart() {}
 
-void TVehicleBase::fn_801B6348(UnkHitArgs_801B6348 &args) {}
+void TVehicleBase::OnCollision(CollisionEventArgs &args) {}
 
-void TVehicleBase::fn_801B62C4(const boost::weak_ptr<CharInfo> &) {
-    field_0x70.Set(0);
-    field_0x70.Reset(3);
-    if (!field_0x80.expired()) {
-        SetUserID(field_0x80.lock()->GetUserID());
+void TVehicleBase::StartDriving(const boost::weak_ptr<CharInfo> &) {
+    m_vehicleFlags.Set(FLAG_DRIVEN);
+    m_vehicleFlags.Reset(FLAG_REMOVE_OUT_OF_RANGE);
+    if (!m_driver.expired()) {
+        SetUserID(m_driver.lock()->GetUserID());
     }
 }
 
-void TVehicleBase::fn_801B6254() {
-    field_0x70.Reset(0);
-    field_0x70.Set(2);
-    field_0x70.Set(3);
-    field_0x98->m_idleTime = 0.0f;
+void TVehicleBase::StopDriving() {
+    m_vehicleFlags.Reset(FLAG_DRIVEN);
+    m_vehicleFlags.Set(FLAG_WAS_DRIVEN);
+    m_vehicleFlags.Set(FLAG_REMOVE_OUT_OF_RANGE);
+    m_impl->m_idleTime = 0.0f;
     SetUserID(-1);
 }
 
-bool TVehicleBase::fn_801B624C() {
+bool TVehicleBase::HasWeapon() {
     return false;
 }
 
-bool TVehicleBase::fn_801B6244() {
+bool TVehicleBase::UsesInputWithoutCamera() {
     return false;
 }
 
-bool TVehicleBase::fn_801B623C() {
+bool TVehicleBase::IsMobile() {
     return true;
 }
 
-bool TVehicleBase::fn_801B6234() {
+bool TVehicleBase::DisappearsWhenIdle() {
     return false;
 }
 
-bool TVehicleBase::fn_801B622C() {
+bool TVehicleBase::ProvidesDriverMotionFrame() {
     return false;
 }
 
-float TVehicleBase::fn_801B6224() {
+float TVehicleBase::GetDriverMotionFrame() {
     return 0.0f;
 }
 
-void TVehicleBase::fn_801B6220() {}
+void TVehicleBase::StartBlink() {}
 
-void TVehicleBase::fn_801B621C() {}
+void TVehicleBase::StopBlink() {}
 
-bool TVehicleBase::fn_801B6214() {
+bool TVehicleBase::IsBlinking() {
     return false;
 }
 
-void TVehicleBase::fn_801B6210() {}
+void TVehicleBase::Hide() {}
 
-void TVehicleBase::fn_801B620C() {}
+void TVehicleBase::Show() {}
 
 void TVehicleBase::SetMaterialParam(const MaterialParam *parameters) {}
 
-void TVehicleBase::fn_801B61DC(const CharaColliMoveCallback &callback) {
-    if (field_0x7C != 0) {
-        field_0x7C->SetCallback(callback);
+void TVehicleBase::SetMoveCallback(const CharaColliMoveCallback &callback) {
+    if (m_colliMove != 0) {
+        m_colliMove->SetCallback(callback);
     }
 }
 
-void TVehicleBase::fn_801B61B0(const CharaColliMoveRecord &record) {
-    if (field_0x7C != 0) {
-        field_0x7C->SetRecord(record);
+void TVehicleBase::SetMoveRecord(const CharaColliMoveRecord &record) {
+    if (m_colliMove != 0) {
+        m_colliMove->SetRecord(record);
     }
 }
 
-void TVehicleBase::fn_801B6184() {
-    if (field_0x7C != 0) {
-        field_0x7C->ClearRecord();
+void TVehicleBase::ClearMoveRecord() {
+    if (m_colliMove != 0) {
+        m_colliMove->ClearRecord();
     }
 }
 
-CharaColliMoveRecord *TVehicleBase::fn_801B6150() const {
-    if (field_0x7C != 0) {
-        return field_0x7C->GetRecord();
+CharaColliMoveRecord *TVehicleBase::GetMoveRecord() const {
+    if (m_colliMove != 0) {
+        return m_colliMove->GetRecord();
     }
     return 0;
 }
 
-Vector3 TVehicleBase::fn_801B6108() const {
-    if (field_0x7C != 0) {
-        return field_0x7C->GetVelocity();
+Vector3 TVehicleBase::GetVelocity() const {
+    if (m_colliMove != 0) {
+        return m_colliMove->GetVelocity();
     }
     return g_zeroVector;
 }
 
-void TVehicleBase::fn_801B6030(const Vector3 *direction) {
-    boost::shared_ptr<CharInfo> character = field_0x80.lock();
+void TVehicleBase::MakeDriverJump(const Vector3 *direction) {
+    boost::shared_ptr<CharInfo> character = m_driver.lock();
 
     if (character) {
         if (direction != 0) {
@@ -467,98 +461,99 @@ void TVehicleBase::fn_801B6030(const Vector3 *direction) {
     }
 }
 
-void TVehicleBase::fn_801B5FA4() {
-    boost::shared_ptr<CharInfo> character = field_0x80.lock();
+void TVehicleBase::KillDriver() {
+    boost::shared_ptr<CharInfo> character = m_driver.lock();
 
     if (character) {
         character->ReceiveCommand(new DeadCommand(4));
     }
 }
 
-/* Compares squared distances (DistanceSquared) with radius squared. The camera manager must have
- * unit 0, and also unit 1 when the flag is set. */
-bool TVehicleBase::fn_801B5EE4(float radius) {
+/* Compares the squares of the distances. The camera manager must have unit 0, and unit 1 too while
+ * two players play. */
+bool TVehicleBase::IsOutOfCameraRange(float range) {
     Vector3 camera;
 
     camera = CameraManager::Instance()->GetEye(0);
-    radius *= radius;
-    if (DistanceSquared(camera, m_position) < radius) {
+    range *= range;
+    if (DistanceSquared(camera, m_position) < range) {
         return false;
     }
 
     if (g_gameState.currentStage.isTwoPlayer) {
         camera = CameraManager::Instance()->GetEye(1);
-        if (DistanceSquared(camera, m_position) < radius) {
+        if (DistanceSquared(camera, m_position) < range) {
             return false;
         }
     }
     return true;
 }
 
-/* vehicle must hold a vehicle: the constructor and every member except fn_801B5CE8 (which tests
- * it) and fn_801B5D1C (which only stores the task's own float) dereference m_vehicle unchecked. The Vehicle::Effect is kept by the task tree under this task, not here;
- * when its allocation fails, no effect task is made. field_0x34 is left unset. */
+/* vehicle must hold a vehicle: the constructor and every member except RemoveWhenOutOfRange (which
+ * tests it) and SetRemovalRange (which only stores the task's own float) dereference m_vehicle
+ * unchecked. The Vehicle::Effect is kept by the task tree under this task, not here; when its
+ * allocation fails, no effect task is made. field_0x34 is left unset. */
 VehicleTask::VehicleTask(Task *parent, const boost::shared_ptr<TVehicleBase> &vehicle)
-    : Task(parent), m_vehicle(vehicle), field_0x30(-1.0f) {
+    : Task(parent), m_vehicle(vehicle), m_removalRange(-1.0f) {
     m_name = GetName(m_vehicle->GetKind());
-    m_vehicle->field_0x78 = this;
+    m_vehicle->m_task = this;
     new Effect(this, m_vehicle);
-    m_vehicle->fn_801B6958(boost::weak_ptr<TVehicleBase>(m_vehicle));
+    m_vehicle->Start(boost::weak_ptr<TVehicleBase>(m_vehicle));
 }
 
 /* Clears the vehicle's pointer to this task and marks its CharaColliMove finished. */
 VehicleTask::~VehicleTask() {
-    m_vehicle->field_0x78 = 0;
-    if (m_vehicle->field_0x7C != 0) {
-        m_vehicle->field_0x7C->Finish();
+    m_vehicle->m_task = 0;
+    if (m_vehicle->m_colliMove != 0) {
+        m_vehicle->m_colliMove->Finish();
     }
 }
 
-void VehicleTask::fn_801B5D24(const Vector3 *position, const Angle3 *rotation) {
-    m_vehicle->SetPosition(position, rotation);
+void VehicleTask::SetTransform(const Vector3 *position, const Angle3 *rotation) {
+    m_vehicle->SetTransform(position, rotation);
 }
 
-void VehicleTask::fn_801B5D1C(float value) {
-    field_0x30 = value;
+void VehicleTask::SetRemovalRange(float range) {
+    m_removalRange = range;
 }
 
-void VehicleTask::fn_801B5CE8() {
+void VehicleTask::RemoveWhenOutOfRange() {
     if (m_vehicle) {
-        m_vehicle->field_0x70.Set(3);
+        m_vehicle->m_vehicleFlags.Set(TVehicleBase::FLAG_REMOVE_OUT_OF_RANGE);
     }
 }
 
 /* Updates the vehicle with the time of its m_frameTime, which must be readable (see
- * TVehicleBase::fn_801B67CC). A vehicle with bit 3 set and no rider finishes the task once
- * field_0x30 is positive and no player is within that distance; this exit takes precedence, and
- * only when it is not taken is bit 2 tested. With bit 2 set and no rider, the time without a rider
- * counts while fn_801B6234 allows it: at lbl_805E84DC (30) or more the task is marked finished; from
- * lbl_805E84D8 (25) up to but excluding lbl_805E84DC the vehicle's fn_801B6220 is called unless
- * fn_801B6214 is true. With bit 2 set and a rider, fn_801B621C is called when fn_801B6214 is true
- * and the time is reset. The time must have been cleared before (see VehicleBaseImpl). */
+ * TVehicleBase::SetDriver). Without a driver the task then finishes in two cases:
+ * - the vehicle has FLAG_REMOVE_OUT_OF_RANGE, m_removalRange is positive and no camera is nearer;
+ * - the vehicle has FLAG_WAS_DRIVEN, disappears when idle and has had no driver for
+ *   s_idleTimeLimit. It blinks from s_blinkTime on.
+ * With a driver and FLAG_WAS_DRIVEN the vehicle stops blinking, and its time without a driver is
+ * 0. */
 void VehicleTask::Update(float dt) {
     m_vehicle->Update(m_vehicle->GetFrameTime()->time);
 
-    if (m_vehicle->field_0x70.Test(3) && m_vehicle->field_0x80.expired() && field_0x30 > 0.0f &&
-        m_vehicle->fn_801B5EE4(field_0x30)) {
+    if (m_vehicle->m_vehicleFlags.Test(TVehicleBase::FLAG_REMOVE_OUT_OF_RANGE) &&
+        m_vehicle->m_driver.expired() && m_removalRange > 0.0f &&
+        m_vehicle->IsOutOfCameraRange(m_removalRange)) {
         Finish();
-    } else if (m_vehicle->field_0x70.Test(2)) {
-        if (m_vehicle->field_0x80.expired()) {
-            if (m_vehicle->fn_801B6234()) {
-                m_vehicle->field_0x98->m_idleTime += dt;
-                if (m_vehicle->field_0x98->m_idleTime >= lbl_805E84DC) {
+    } else if (m_vehicle->m_vehicleFlags.Test(TVehicleBase::FLAG_WAS_DRIVEN)) {
+        if (m_vehicle->m_driver.expired()) {
+            if (m_vehicle->DisappearsWhenIdle()) {
+                m_vehicle->m_impl->m_idleTime += dt;
+                if (m_vehicle->m_impl->m_idleTime >= s_idleTimeLimit) {
                     Finish();
-                } else if (m_vehicle->field_0x98->m_idleTime >= lbl_805E84D8) {
-                    if (!m_vehicle->fn_801B6214()) {
-                        m_vehicle->fn_801B6220();
+                } else if (m_vehicle->m_impl->m_idleTime >= s_blinkTime) {
+                    if (!m_vehicle->IsBlinking()) {
+                        m_vehicle->StartBlink();
                     }
                 }
             }
         } else {
-            if (m_vehicle->fn_801B6214()) {
-                m_vehicle->fn_801B621C();
+            if (m_vehicle->IsBlinking()) {
+                m_vehicle->StopBlink();
             }
-            m_vehicle->field_0x98->m_idleTime = 0.0f;
+            m_vehicle->m_impl->m_idleTime = 0.0f;
         }
     }
 }
@@ -567,12 +562,12 @@ Kind::Id VehicleTask::GetKind() {
     return m_vehicle->GetKind();
 }
 
-bool VehicleTask::fn_801B5AD4() {
-    return !m_vehicle->field_0x80.expired();
+bool VehicleTask::HasDriver() {
+    return !m_vehicle->m_driver.expired();
 }
 
-bool VehicleTask::fn_801B5AA4() {
-    return m_vehicle->fn_801B623C();
+bool VehicleTask::IsVehicleMobile() {
+    return m_vehicle->IsMobile();
 }
 
 } // namespace Vehicle

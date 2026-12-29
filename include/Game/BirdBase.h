@@ -152,15 +152,15 @@ class BirdBase : public TVehicleBase {
 
     BirdBase(Kind::Id kind, const BirdBaseParams *params);
     virtual ~BirdBase();
-    virtual void SetPosition(const Vector3 *position, const Angle3 *rotation);
+    virtual void SetTransform(const Vector3 *position, const Angle3 *rotation);
     virtual void OnCommand(CharCommand *command);
-    virtual void fn_801B6348(UnkHitArgs_801B6348 &args);
+    virtual void OnCollision(CollisionEventArgs &args);
     virtual void Update(float dt);
-    virtual void fn_801B62C4(const boost::weak_ptr<CharInfo> &character);
-    virtual void fn_801B6254();
-    virtual bool fn_801B6244();
-    virtual bool fn_801B622C();
-    virtual float fn_801B6224();
+    virtual void StartDriving(const boost::weak_ptr<CharInfo> &character);
+    virtual void StopDriving();
+    virtual bool UsesInputWithoutCamera();
+    virtual bool ProvidesDriverMotionFrame();
+    virtual float GetDriverMotionFrame();
     virtual void SetMaterialParam(const MaterialParam *parameters);
 
     /* Empty hook called at the start of the AirWing and AirBolt destructors. */
@@ -184,7 +184,8 @@ class BirdBase : public TVehicleBase {
     void EnterPathFlight();
     /* Attaches to the path at m_position and returns the inverse of the path frame. */
     Matrix34 GetInversePathFrame();
-    /* Path-relative flight (FLAG_ON_PATH); leaves the path through fn_801B6030 at its end. */
+    /* Path-relative flight (FLAG_ON_PATH). At the path's end the driver has to jump off
+     * (MakeDriverJump). */
     void UpdatePathFlight(float dt);
     /* Free flight (when FLAG_ON_PATH is clear). */
     void UpdateFreeFlight(float dt);

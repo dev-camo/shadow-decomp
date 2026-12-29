@@ -260,9 +260,9 @@ WalkerCannonModel::Impl::~Impl() {
     Release();
 }
 
-/* Unchecked contract: the weak pointer that m_vehicle->fn_801B67C4() returns is locked after its
- * expiry check without a second check, so its object must stay live between the two. The lock
- * comes from a fresh call, so the vehicle must keep returning the same pointer. */
+/* Unchecked contract: the weak pointer that m_vehicle->GetDriver() returns is locked after its
+ * expiry check without a second check, so its object must stay live between the two. The lock comes
+ * from a fresh call, so the vehicle must keep returning the same pointer. */
 void WalkerCannonModel::Impl::Update(float dt) {
     //! @bug Without a clump, UpdateModel can call through an unset m_motionBinding. Without motion,
     //! firing reads barrel positions that the muzzle callbacks never filled.
@@ -296,7 +296,7 @@ void WalkerCannonModel::Impl::Update(float dt) {
         m_fireTimer = 0.25f;
         {
             Weapon::Bullet::BulletParam params(
-                m_vehicle->fn_801B66EC(), Weapon::Bullet::Side::Player,
+                m_vehicle->GetShotOwner(), Weapon::Bullet::Side::Player,
                 m_barrels[m_barrel].m_position, m_barrels[m_barrel].m_direction);
             Weapon::Bullet::Create(Weapon::Kind::AntiAircraftRifle, params);
             Matrix34 matrix = m_barrels[m_barrel].m_matrix;
@@ -304,8 +304,8 @@ void WalkerCannonModel::Impl::Update(float dt) {
             Weapon::PlayShootEffect(Weapon::Kind::AntiAircraftRifle, matrix);
             m_barrels[m_barrel].m_recoil->m_active = 1;
         }
-        if (!m_vehicle->fn_801B67C4().expired()) {
-            fn_8034DF48(2, m_vehicle->fn_801B67C4().lock()->GetUserID());
+        if (!m_vehicle->GetDriver().expired()) {
+            fn_8034DF48(2, m_vehicle->GetDriver().lock()->GetUserID());
         }
         m_barrel++;
         if (m_barrel >= 4) {
