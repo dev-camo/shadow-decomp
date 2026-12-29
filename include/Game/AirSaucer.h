@@ -138,7 +138,7 @@ class AirSaucer : public TVehicleBase {
 
     /* 0x09C */ VehicleCharaColli *m_charaColli;
     /* 0x0A0 */ AirSaucerPathFollower m_pathFollower;
-    /* The ground probe (FindGround) that Update makes each frame. */
+    /* The ground probe (GroundRecord::Find) that Update makes each frame. */
     /* 0x0A4 */ GroundRecord m_ground;
     /* 0x0CC */ WeaponModel *m_model;
     /* 0x0D0 */ Attack m_vehicleAttack;

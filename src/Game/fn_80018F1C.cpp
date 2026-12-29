@@ -508,19 +508,17 @@ u32 SonicteamUSA::System::JointPathData::GetFlags() const {
     return m_data.expired() ? 0 : m_data.lock()->field_0x0;
 }
 
-void AttachPathToJoint(SonicteamUSA::System::JointPathData *joint,
-                       SonicteamUSA::System::PathCtrl *path, int *outDir) {
-    using namespace SonicteamUSA::System;
+void SonicteamUSA::System::JointPathData::AttachPath(PathCtrl *path, int *outDir) {
     PathCtrl target;
-    target.m_data = joint->m_data;
-    if (joint->field_0x14) {
+    target.m_data = m_data;
+    if (field_0x14) {
         target.SetTravelSegmentIndex(0, true);
         *outDir = 0;
     } else {
-        if (joint->m_data.expired()) {
+        if (m_data.expired()) {
             return;
         }
-        target.SetTravelSegmentIndex(joint->m_data.lock()->GetPointCount() - 1, true);
+        target.SetTravelSegmentIndex(m_data.lock()->GetPointCount() - 1, true);
         *outDir = 1;
     }
     *path = target;

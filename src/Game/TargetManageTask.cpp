@@ -185,21 +185,21 @@ int UnkTargetManager_80060058::GetTargetCount() const {
     return static_cast<int>(m_list.m_targets.size());
 }
 
-void fn_801E7AF4(UnkTargetManager_80060058 *manager, boost::shared_ptr<Target> target) {
+void UnkTargetManager_80060058::AddTarget(boost::shared_ptr<Target> target) {
     if (!(target->m_flags & 0x800000)) {
         target->m_flags |= 0x800000;
-        manager->m_list.m_targets.push_back(boost::weak_ptr<Target>(target));
+        m_list.m_targets.push_back(boost::weak_ptr<Target>(target));
     }
 }
 
-void fn_801E7A20(UnkTargetManager_80060058 *manager) {
+void UnkTargetManager_80060058::RemoveExpiredTargets() {
     typedef std::list<boost::weak_ptr<Target> >::iterator iterator;
-    iterator it = manager->m_list.m_targets.begin();
-    while (it != manager->m_list.m_targets.end()) {
+    iterator it = m_list.m_targets.begin();
+    while (it != m_list.m_targets.end()) {
         iterator current = it++;
         boost::shared_ptr<Target> target = current->lock();
         if (!target) {
-            manager->m_list.m_targets.erase(current);
+            m_list.m_targets.erase(current);
         }
     }
 }
@@ -215,7 +215,7 @@ TargetManageTask::~TargetManageTask() {}
 static void DrawTarget(boost::weak_ptr<Target> target) {
     Sphere sphere;
     ColorARGB color(0x80, 0xFF, 0xFF, 0xFF);
-    sphere.center = fn_801E7410(target.lock().get());
+    sphere.center = target.lock()->GetPosition();
     sphere.radius = 11.0f;
     DrawDebugSphere(sphere, color);
 }

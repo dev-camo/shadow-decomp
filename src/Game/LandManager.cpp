@@ -289,7 +289,7 @@ bool LandManager::LoadBlockTextures(const char *path, const char *dictName) {
         FreeBlockDict();
     }
     m_blockDict = LoadTexDict(path, dictName);
-    fn_80039618(UnkObjectSingleton_80014534::Instance(), m_blockDict, 6);
+    UnkObjectSingleton_80014534::Instance()->SetFilterMode(m_blockDict, 6);
     return m_blockDict != NULL;
 }
 

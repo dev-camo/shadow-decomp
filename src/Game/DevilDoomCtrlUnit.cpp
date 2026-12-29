@@ -398,8 +398,8 @@ void DevilDoomCtrlUnit_AdjustEye::OnMotionCallback(_stMtnCallbackParam &param) {
     target = m_devilDoomParam->m_bossTarget->m_targets.Begin();
     for (int i = 0; target != m_devilDoomParam->m_bossTarget->m_targets.End(); target++, i++) {
         if (i == index) {
-            fn_801E73B0((*target).get(),
-                        Vector3(matrix.values[0][2], matrix.values[1][2], matrix.values[2][2]));
+            (*target)->SetDirection(
+                Vector3(matrix.values[0][2], matrix.values[1][2], matrix.values[2][2]));
             (*target)->SetFacingLimit(0.0f);
         }
     }

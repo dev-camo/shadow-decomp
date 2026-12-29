@@ -187,18 +187,18 @@ GroundRecord::GroundRecord() {
     isFound = false;
 }
 
-void FindGround(GroundRecord *record, const Vector3 &position, const Vector3 &direction,
-                const CharaColliList *ignored) {
-    Line segment(position, position + direction);
-    float distance = FindLineHit(boost::shared_ptr<Player::PlayerBase>(), &record->position,
-                                 &record->normal, NULL, &record->attribute, &record->kind, segment,
-                                 ignored, 0x1A93, 0x40000, CULLING_GROUP_GROUND_SEARCH);
-    if (distance < 0.0f) {
-        record->isFound = false;
-        record->distance = 10000000.0f;
+void GroundRecord::Find(const Vector3 &start, const Vector3 &direction,
+                        const CharaColliList *ignored) {
+    Line segment(start, start + direction);
+    float hitDistance =
+        FindLineHit(boost::shared_ptr<Player::PlayerBase>(), &position, &normal, NULL, &attribute,
+                    &kind, segment, ignored, 0x1A93, 0x40000, CULLING_GROUP_GROUND_SEARCH);
+    if (hitDistance < 0.0f) {
+        isFound = false;
+        distance = 10000000.0f;
     } else {
-        record->isFound = true;
-        record->distance = distance;
+        isFound = true;
+        distance = hitDistance;
     }
 }
 

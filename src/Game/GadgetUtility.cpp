@@ -4,8 +4,8 @@
  * last-defined first).
  *
  * Preconditions:
- * - fn_801697CC, fn_801697F0: both object and its owned m_impl must be non-null (dereferenced
- *   unchecked); fn_801695B8's Watcher ctor stores new WatcherImpl() in m_impl without checking it.
+ * - Watcher::Check, Watcher::Update: m_impl must be non-null (dereferenced unchecked); the
+ *   constructor stores new WatcherImpl() in it without checking it.
  * - fn_80169BE4: position must be non-null, and the camera manager must have unit 0 (also unit 1
  *   when g_gameState.currentStage.isTwoPlayer is non-zero).
  * - fn_80169CD0: StageActionManager::Instance() must return non-null.
@@ -56,7 +56,7 @@ class WatcherImpl {
     struct Entry {
         Entry() : timer(0.0f), userID(2) {}
         /* Makes the entry free again. Matching workaround: an inferred inline member (name
-         * inferred). Update stays a call in fn_801697F0 (USA (GUPE8P) 0x80169800), which the
+         * inferred). Update stays a call in Watcher::Update (USA (GUPE8P) 0x80169800), which the
          * compiler does only to a function that contains a call that could be expanded as well.
          * Revisit when a release with a copy turns up. */
         void Reset() {
@@ -78,15 +78,6 @@ class WatcherImpl {
     /* 0x10 */ float m_cooldown;
 };
 CHECK_SIZEOF(WatcherImpl, 0x14);
-
-class Watcher {
-  public:
-    Watcher();
-    ~Watcher();
-
-    /* 0x0 */ boost::scoped_ptr<WatcherImpl> m_impl;
-};
-CHECK_SIZEOF(Watcher, 0x4);
 
 } // namespace GadgetUtility
 
@@ -249,16 +240,15 @@ Watcher::Watcher() : m_impl(new WatcherImpl()) {}
 
 Watcher::~Watcher() {}
 
+void Watcher::Update(float dt) {
+    m_impl->Update(dt);
+}
+
+bool Watcher::Check(const boost::weak_ptr<CharInfo> &target) {
+    return m_impl->Check(target);
+}
+
 } // namespace GadgetUtility
-
-/* Watcher::Check and Watcher::Update are fn_801697CC and fn_801697F0 directly. */
-extern "C" void fn_801697F0(UnkObject_801695B8 *object, float dt) {
-    object->m_impl->Update(dt);
-}
-
-extern "C" bool fn_801697CC(UnkObject_801695B8 *object, const boost::weak_ptr<CharInfo> &target) {
-    return object->m_impl->Check(target);
-}
 
 extern "C" boost::shared_ptr<UnkObject_801695B8> fn_801695B8(void) {
     boost::shared_ptr<GadgetUtility::Watcher> watcher(new GadgetUtility::Watcher());

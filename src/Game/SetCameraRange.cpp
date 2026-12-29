@@ -16,37 +16,33 @@ namespace PJSCamera {
 
 SetCameraRange::~SetCameraRange() {}
 
-boost::shared_ptr<CharaColliBase> CreateSetCameraColli(const SetCameraRange *range) {
-    int type = range->m_type;
+boost::shared_ptr<CharaColliBase> SetCameraRange::CreateColli() const {
+    int type = m_type;
     boost::shared_ptr<CharaColliBase> colli;
     switch (type) {
-    case SetCameraRange::TYPE_SPHERE:
+    case TYPE_SPHERE:
         colli = CharaColliManagerSingleton::Instance()->CreateSphere(
-            range->GetPos(), range->m_size.v[0], 0, CULLING_GROUP_AREA, 0, g_noOwner, g_zeroVector);
+            GetPos(), m_size.v[0], 0, CULLING_GROUP_AREA, 0, g_noOwner, g_zeroVector);
         break;
-    case SetCameraRange::TYPE_BOX:
+    case TYPE_BOX:
         colli = CharaColliManagerSingleton::Instance()->CreateBox(
-            range->GetPos(), Vector3(range->m_size.v[0], range->m_size.v[1], range->m_size.v[2]),
-            range->GetRot(), ROTATE_ORDER_YXZ, 0, CULLING_GROUP_AREA, 0, g_noOwner, g_zeroVector,
-            g_zeroRotation, ROTATE_ORDER_XYZ);
+            GetPos(), Vector3(m_size.v[0], m_size.v[1], m_size.v[2]), GetRot(), ROTATE_ORDER_YXZ, 0,
+            CULLING_GROUP_AREA, 0, g_noOwner, g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ);
         break;
-    case SetCameraRange::TYPE_CYLINDER:
+    case TYPE_CYLINDER:
         colli = CharaColliManagerSingleton::Instance()->CreateCylinder(
-            range->GetPos(), range->m_size.v[1], range->m_size.v[0], range->GetRot(),
-            ROTATE_ORDER_YXZ, 0, CULLING_GROUP_AREA, 0, g_noOwner, g_zeroVector, g_zeroRotation,
-            ROTATE_ORDER_XYZ);
+            GetPos(), m_size.v[1], m_size.v[0], GetRot(), ROTATE_ORDER_YXZ, 0, CULLING_GROUP_AREA,
+            0, g_noOwner, g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ);
         break;
-    case SetCameraRange::TYPE_CAPSULE:
+    case TYPE_CAPSULE:
         colli = CharaColliManagerSingleton::Instance()->CreateCapsule(
-            range->GetPos(), range->m_size.v[1], range->m_size.v[0], range->GetRot(),
-            ROTATE_ORDER_YXZ, 0, CULLING_GROUP_AREA, 0, g_noOwner, g_zeroVector, g_zeroRotation,
-            ROTATE_ORDER_XYZ);
+            GetPos(), m_size.v[1], m_size.v[0], GetRot(), ROTATE_ORDER_YXZ, 0, CULLING_GROUP_AREA,
+            0, g_noOwner, g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ);
         break;
-    case SetCameraRange::TYPE_PLANE:
+    case TYPE_PLANE:
         colli = CharaColliManagerSingleton::Instance()->CreateBox(
-            range->GetPos(), Vector3(range->m_size.v[0], range->m_size.v[1], 0.0f), range->GetRot(),
-            ROTATE_ORDER_YXZ, 0, CULLING_GROUP_AREA, 0, g_noOwner, g_zeroVector, g_zeroRotation,
-            ROTATE_ORDER_XYZ);
+            GetPos(), Vector3(m_size.v[0], m_size.v[1], 0.0f), GetRot(), ROTATE_ORDER_YXZ, 0,
+            CULLING_GROUP_AREA, 0, g_noOwner, g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ);
         break;
     }
     return colli;

@@ -53,7 +53,7 @@ static void LaunchChar(boost::shared_ptr<CharInfo> hit, void *arg) {
         return;
     }
 
-    if (fn_801697CC(context->m_handle.get(), boost::weak_ptr<CharInfo>(hit))) {
+    if (context->m_handle->Check(boost::weak_ptr<CharInfo>(hit))) {
         return;
     }
 
@@ -128,7 +128,7 @@ DashRing::~DashRing() {
 
 void DashRing::UpdateBody(float dt) {
     if (m_handle.get() != 0) {
-        fn_801697F0(m_handle.get(), dt);
+        m_handle->Update(dt);
     }
 
     if (m_model.get() != 0) {

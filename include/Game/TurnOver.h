@@ -132,7 +132,7 @@ class TurnOverTask : public Gadget {
      * model, both raised by 1 (name inferred). Neither the model nor the line target is checked. */
     void UpdatePositions();
     /* When there is a line target, sets its range to s_lineTargetRange and passes the z axis,
-     * turned about the y axis by the character info's rotation, to fn_801E73B0 (name inferred). */
+     * turned about the y axis by the character info's rotation, to SetDirection (name inferred). */
     void UpdateLineTarget();
     /* The character info's command handler (name inferred; see the class comment). Each accepted
      * ReadyCommand, UseCommand or CancelCommand calls UpdatePositions after it requests the motion.

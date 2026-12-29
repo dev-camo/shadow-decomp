@@ -132,7 +132,7 @@ bool PathImpl::SearchChaosControlPath() {
         if (joints != 0) {
             SonicteamUSA::System::JointPathData *chosen = SelectJointByMission(joints, true);
             if (chosen != 0) {
-                AttachPathToJoint(chosen, &m_path, &m_direction);
+                chosen->AttachPath(&m_path, &m_direction);
             }
             delete joints;
         }

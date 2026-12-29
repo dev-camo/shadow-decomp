@@ -173,8 +173,8 @@ void TPjsEventActionScene::OnTexturesLoaded(void *data, void *user) {
     scene->m_txd = dictionary;
     scene->m_loadState = LOAD_STATE_LOAD_TXD_FINISH;
     if (dictionary != 0) {
-        fn_80039618(Singleton<UnkObject_80014534, CreateStatic<UnkObject_80014534> >::Instance(),
-                    dictionary, 6);
+        Singleton<UnkObject_80014534, CreateStatic<UnkObject_80014534> >::Instance()->SetFilterMode(
+            dictionary, 6);
     }
 }
 

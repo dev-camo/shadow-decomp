@@ -19,7 +19,7 @@ using Sonicteam::System::Geometry::Sphere;
 namespace PJSCamera {
 
 SetCameraTrigger::SetCameraTrigger(SetCameraData *data) : m_data(data) {
-    m_colli = CreateSetCameraColli(&m_data->m_range);
+    m_colli = m_data->m_range.CreateColli();
 }
 
 SetCameraTrigger::~SetCameraTrigger() {}

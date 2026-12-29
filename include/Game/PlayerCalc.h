@@ -58,12 +58,6 @@ void IntegratePlayerMotion(Vector3 *position, Vector3 *velocity, const Vector3 &
 /* Moves the player on by dt with IntegratePlayerMotion, without regard to the collision. */
 void MovePlayer(const boost::shared_ptr<Player::PlayerBase> &player, float dt);
 
-/* Looks for the ground on the line from position to position + direction and stores what it finds
- * in record. The collisions in ignored do not count; it may be null. When there is no ground, only
- * isFound and distance change. */
-void FindGround(GroundRecord *record, const Vector3 &position, const Vector3 &direction,
-                const CharaColliList *ignored);
-
 /* Returns the rotation that turns (0, 1, 0) onto the direction of up, about the x axis when the two
  * are parallel. */
 Quat UpToQuaternion(const Vector3 &up);

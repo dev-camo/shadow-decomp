@@ -260,7 +260,7 @@ void Walker::Update(float dt) {
 
         ignored.push_back(fn_801B6380());
         ignored.push_back(fn_801B6350());
-        FindGround(&field_0xAC, m_position, Vector3(0.0f, -1.0f, 0.0f) * 200.0f, &ignored);
+        field_0xAC.Find(m_position, Vector3(0.0f, -1.0f, 0.0f) * 200.0f, &ignored);
         field_0x104.Reset(7);
     }
     fn_803563D0(&field_0xAC, 8.0f);

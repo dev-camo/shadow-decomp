@@ -148,7 +148,7 @@ void SlotSwitch::Update() {
     m_probe->SetRotation(rotation);
     if (m_target->TestFlags(1)) {
         fn_800CCE38(m_target.get(), position);
-        fn_801E73B0(m_target.get(), forward);
+        m_target->SetDirection(forward);
     }
 }
 

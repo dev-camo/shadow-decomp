@@ -33,6 +33,10 @@ struct SetCameraRange {
         rot.z = m_rotZ;
         return rot;
     }
+    /* Makes the collision object of the range (USA (GUPE8P) 0x801C8470). Returns an empty pointer
+     * for a type that does not exist. A member in the North American Xbox release (0x165E40; name
+     * inferred). */
+    boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> CreateColli() const;
 
     /* 0x00 */ int m_type; /* Type */
     /* 0x04 */ float m_posX;
@@ -46,11 +50,6 @@ struct SetCameraRange {
     /* 0x1C */ Size m_size;
 };
 CHECK_SIZEOF(SetCameraRange, 0x28);
-
-/* USA (GUPE8P) 0x801C8470, name inferred: makes the collision object of a range. Returns an empty
- * pointer for a type that does not exist. */
-boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase>
-CreateSetCameraColli(const SetCameraRange *range);
 
 } // namespace PJSCamera
 

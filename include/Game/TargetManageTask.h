@@ -118,6 +118,13 @@ class UnkTargetManager_80060058 : public Sonicteam::System::Singleton<UnkTargetM
      * target must be live (the flag test locks each one without a null test). */
     TargetSearchList *CreateSearchList();
 
+    /* Adds target to the list and marks it as added with the bit 0x800000 of its flags; does
+     * nothing when it has the mark. This and RemoveExpiredTargets are members in the North American
+     * Xbox release (0x61D00, 0x61450); the names are inferred. */
+    void AddTarget(boost::shared_ptr<Target> target);
+    /* Removes the targets that no longer exist from the list. */
+    void RemoveExpiredTargets();
+
     /* 0x00 */ bool m_debugDraw; /* TargetManageTask::Update draws the targets while set */
     /* 0x04 */ TargetList m_list;
 

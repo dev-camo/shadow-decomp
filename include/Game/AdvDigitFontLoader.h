@@ -8,7 +8,7 @@
 struct RwTexDictionary;
 
 /* Advertise-mode digit-font loader/owner (class, method and file names inferred, 0xC bytes): loads
- * "number.txd" with fn_80039650 and owns a heap-allocated TGiNumberDisplay configured for the
+ * "number.txd" with LoadTexDictionary and owns a heap-allocated TGiNumberDisplay configured for the
  * "ad_hpasc1" texture (64x64, 16x18 glyphs, 4 columns). */
 class AdvDigitFontLoader {
   public:
@@ -19,13 +19,13 @@ class AdvDigitFontLoader {
     /* Forwards to Unload(). */
     bool Finalize();
 
-    /* Loads "number.txd" with fn_80039650 on UnkObjectSingleton_80014534::Instance(), allocates a
-     * TGiNumberDisplay (requires allocation to succeed; dereferences m_font unconditionally after
-     * assignment), binds texture "ad_hpasc1", and sets layout (64, 64, 16, 18, 4). Returns false
-     * without allocating if fn_80039650 returns null; otherwise returns true even if FindTexture or
-     * SetupGlyphs returns false (a usable font requires "ad_hpasc1" to exist in "number.txd" and
-     * both setup calls to succeed). Calling again without Unload() overwrites m_txd without
-     * releasing the previous dictionary. */
+    /* Loads "number.txd" with LoadTexDictionary of UnkObjectSingleton_80014534::Instance(),
+     * allocates a TGiNumberDisplay (requires allocation to succeed; dereferences m_font
+     * unconditionally after assignment), binds texture "ad_hpasc1", and sets layout (64, 64, 16,
+     * 18, 4). Returns false without allocating if LoadTexDictionary returns null; otherwise returns
+     * true even if FindTexture or SetupGlyphs returns false (a usable font requires "ad_hpasc1" to
+     * exist in "number.txd" and both setup calls to succeed). Calling again without Unload()
+     * overwrites m_txd without releasing the previous dictionary. */
     bool Load();
     /* Resets m_font and releases m_txd via RasterCacheDestroyTexDictionary if non-null, clearing
      * m_txd. Always returns true. Because TGiNumberDisplay borrows its texture and raster from

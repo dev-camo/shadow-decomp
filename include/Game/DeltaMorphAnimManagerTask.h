@@ -7,8 +7,8 @@
 #include "layout_check.h"
 
 /* DeltaMorphAnimManagerTask (class name from RTTI, base Task): the task whose Update passes the
- * frame time to the registered clumps through fn_801DE1F0. fn_801DDEF0
- * creates it. */
+ * frame time to the registered clumps through UnkRegistry_801DE414::Update. fn_801DDEF0 creates
+ * it. */
 class DeltaMorphAnimManagerTask : public Task {
   public:
     DeltaMorphAnimManagerTask(Task *parent) : Task(parent) {

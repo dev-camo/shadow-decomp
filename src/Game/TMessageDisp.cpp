@@ -108,7 +108,7 @@ bool TMessageDisp::Load(const char *name) {
     }
 
     sprintf(path, "fonts/%s/%s%s.txd", name, name, g_languageSuffixes[g_textLanguage]);
-    m_txd = fn_80039650(UnkObjectSingleton_80014534::Instance(), path);
+    m_txd = UnkObjectSingleton_80014534::Instance()->LoadTexDictionary(path);
     if (m_txd == NULL) {
         return false;
     }
