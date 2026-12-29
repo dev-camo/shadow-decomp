@@ -31,139 +31,177 @@ class TVehicleCar;
 class TVehicleBase;
 class TVehicleCamera;
 
-/* A position with its rotation (placeholder name). Vehicle::TVehicleCarMove keeps one at 0x284;
- * its constructor, which zeroes the rotation, has an out-of-line copy at USA (GUPE8P)
- * 0x801BF6F4. */
-struct UnkCarMoveTransform_801B92D8 {
+/* The names of the enumerations, of the structs and of their members are inferred. Lengths are in
+ * the game's units (a metre is ten of them), times in seconds and angles in radians. */
+
+/* What a car does. The PS2 release (SLUS-21261) stores the state in one byte (0x40BF70). */
+enum CarState {
+    CAR_STATE_NONE = 0, /* until TVehicleCarMove::Start */
+    CAR_STATE_IDLE = 1, /* without a driver */
+    CAR_STATE_DRIVEN = 2,
+    CAR_STATE_UNUSED_3 =
+        3 /* nothing sets it; it would release the camera, as CAR_STATE_IDLE does */
+};
+
+/* The motion that the movement asks for the driver, one more than the CarDriverMotion. The PS2
+ * release stores it in one byte, too (0x408D54 and 0x408D58). */
+enum CarDriverMotionRequest {
+    CAR_DRIVER_MOTION_REQUEST_NONE = 0,
+    CAR_DRIVER_MOTION_REQUEST_CRUISE = 1,
+    CAR_DRIVER_MOTION_REQUEST_CRUISE_BACK = 2,
+    CAR_DRIVER_MOTION_REQUEST_CRUISE_LEFT = 3,
+    CAR_DRIVER_MOTION_REQUEST_CRUISE_RIGHT = 4,
+    CAR_DRIVER_MOTION_REQUEST_DAMAGE = 5,
+    CAR_DRIVER_MOTION_REQUEST_IDLE = 6
+};
+
+/* A place and a direction. Its constructor, which zeroes the rotation, has an out-of-line copy at
+ * USA (GUPE8P) 0x801BF6F4. */
+struct CarTransform {
     /* 0x0 */ Vector3 m_position;
     /* 0xC */ Angle3 m_rotation;
 };
-CHECK_SIZEOF(Vehicle::UnkCarMoveTransform_801B92D8, 0x18);
+CHECK_SIZEOF(Vehicle::CarTransform, 0x18);
 
-/* One of the two 0x34-byte entries at 0xB4 of each UnkCarMoveBody_801BF70C (placeholder name;
- * the out-of-line copy of its constructor is at USA (GUPE8P) 0x801BF774). */
-struct UnkCarMoveWheel_801BF774 {
-    /* 0x00 */ Vector3 field_0x0;
-    /* 0x0C */ Vector3 field_0xC;
-    /* fn_801B9B18 compares it with the body's vector at 0x1C. */
-    /* 0x18 */ Vector3 field_0x18;
-    /* Bit 0 is tested by fn_801B9B18. */
-    /* 0x24 */ BitSet32 field_0x24;
-    /* 0x28 */ float field_0x28;
-    /* 0x2C */ float field_0x2C;
-    /* fn_801BE8B0 tests the second wheel's against 0.1f. */
-    /* 0x30 */ float field_0x30;
+/* One of the two spheres on which a car moves: the front one stands for both front wheels, the
+ * other for both rear ones. The out-of-line copy of its constructor is at USA (GUPE8P)
+ * 0x801BF774. */
+struct CarWheel {
+    /* The bits of m_flags. Each sweep (SweepWheel) sets FLAG_GROUND and FLAG_STEEP anew. */
+    enum Flag {
+        FLAG_GROUND = 0, /* it touches ground */
+        FLAG_BOUNCE = 1, /* SweepWheel passes it on to SweepSphere; nothing sets it */
+        FLAG_STEEP = 2   /* it touches something too steep to be ground */
+    };
+
+    /* 0x00 */ Vector3 m_position;
+    /* 0x0C */ Vector3 m_velocity;
+    /* 0x18 */ Vector3 m_groundNormal;
+    /* 0x24 */ BitSet32 m_flags;
+    /* How far the wheel is out of its rest position, and the same one update before
+     * (UpdateSuspension). */
+    /* 0x28 */ float m_suspension;
+    /* 0x2C */ float m_previousSuspension;
+    /* How long it has not touched ground. */
+    /* 0x30 */ float m_airTime;
 };
-CHECK_SIZEOF(Vehicle::UnkCarMoveWheel_801BF774, 0x34);
+CHECK_SIZEOF(Vehicle::CarWheel, 0x34);
 
-/* The 0x20-byte object at 0x6C of each body (placeholder name; its empty constructor has an
- * out-of-line copy at USA (GUPE8P) 0x801BF7BC). */
-struct UnkCarMoveSub_801BF7BC {
-    /* 0x00 */ float field_0x0;
-    /* 0x04 */ float field_0x4;
-    /* 0x08 */ float field_0x8;
-    /* 0x0C */ float field_0xC;
+/* The state of a drift (UpdateDrift). Its empty constructor has an out-of-line copy at USA (GUPE8P)
+ * 0x801BF7BC. */
+struct CarDrift {
+    /* 0x00 */ float m_time;      /* how long the car has been drifting, 0 when it is not */
+    /* 0x04 */ float m_coastTime; /* how long it has been fast without the accelerator */
+    /* The time that adds up in a drift while the car is slower than s_slowSpeed, moves backwards or
+     * hardly moves sideways; updates in between do not clear it. */
+    /* 0x08 */ float m_recoverTime;
+    /* The angle by which the models lean forward before a drift. */
+    /* 0x0C */ float m_tilt;
     /* 0x10 */ u8 field_0x10;
-    /* 0x14 */ Vector3 field_0x14;
+    /* The body's velocity along its own axes; x is sideways. */
+    /* 0x14 */ Vector3 m_localVelocity;
 };
-CHECK_SIZEOF(Vehicle::UnkCarMoveSub_801BF7BC, 0x20);
+CHECK_SIZEOF(Vehicle::CarDrift, 0x20);
 
-/* The 0x28-byte object at 0x8C of each body (placeholder name; its constructor, which zeroes the
- * rotation at 0x1C, has an out-of-line copy at USA (GUPE8P) 0x801BF7A8). */
-struct UnkCarMoveSub_801BF7A8 {
-    /* fn_801BDFA8 indexes it with the four parts it turns. */
-    /* 0x00 */ float field_0x0[4];
-    /* 0x10 */ Vector3 field_0x10;
-    /* 0x1C */ Angle3 field_0x1C;
+/* Where UpdateModels draws the models. The constructor, which zeroes the rotation, has an
+ * out-of-line copy at USA (GUPE8P) 0x801BF7A8. */
+struct CarModelPose {
+    /* Front left, front right, rear left and rear right. */
+    /* 0x00 */ float m_tireAngles[4];
+    /* 0x10 */ Vector3 m_position;
+    /* The body's rotation, which the x and z angles follow with a delay. */
+    /* 0x1C */ Angle3 m_rotation;
 };
-CHECK_SIZEOF(Vehicle::UnkCarMoveSub_801BF7A8, 0x28);
+CHECK_SIZEOF(Vehicle::CarModelPose, 0x28);
 
-/* The 0x18 bytes at 0x54 of each body (placeholder name): fn_801BE8B0 clears them in state 1 and
- * the body's assignment copies them whole. */
-struct UnkCarMoveBlock_54 {
-    /* fn_801BCE58 scales its result by the negated value. */
-    /* 0x00 */ float field_0x0;
-    /* 0x04 */ u8 field_0x4;
-    /* 0x05 */ u8 field_0x5;
-    /* 0x06 */ u8 field_0x6;
-    /* 0x07 */ u8 field_0x7;
-    /* fn_801BC224 and fn_801BDFA8 pass it to SetBrakeLights. */
-    /* 0x08 */ bool field_0x8;
-    /* 0x09 */ u8 field_0x9[0xC - 0x9];
-    /* fn_801BD2F4 scales its pushes by these. */
-    /* 0x0C */ float field_0xC;
-    /* 0x10 */ float field_0x10;
-    /* fn_801BCEF4 and fn_801BD0C8 scale param's float at 0x30 by it. */
-    /* 0x14 */ float field_0x14;
+/* What the driver does (UpdateInput); all zero without a driver. The three amounts approach 1 while
+ * their input is given and 0 while it is not. */
+struct CarInput {
+    /* 0x00 */ float m_steering;          /* follows the stick's x */
+    /* 0x04 */ bool m_acceleratorPressed; /* set in the update in which A is pressed */
+    /* 0x05 */ bool m_getOff;             /* X is pressed at a speed below s_slowSpeed */
+    /* 0x06 */ bool m_accelerator;        /* A is held */
+    /* 0x07 */ bool m_reverse;            /* the stick's y is above 0.45 */
+    /* 0x08 */ bool m_brake;              /* X is held */
+    /* 0x0C */ float m_acceleratorAmount;
+    /* 0x10 */ float m_reverseAmount;
+    /* 0x14 */ float m_brakeAmount;
 };
-CHECK_SIZEOF(Vehicle::UnkCarMoveBlock_54, 0x18);
+CHECK_SIZEOF(Vehicle::CarInput, 0x18);
 
-/* One of the two 0x11C-byte bodies at 0x4 of Vehicle::TVehicleCarMove (placeholder name; the
- * out-of-line copy of its constructor is at USA (GUPE8P) 0x801BF70C). */
-struct UnkCarMoveBody_801BF70C {
-    /* The car move's state in the first body (fn_801BEE58 changes it). */
-    /* 0x000 */ int field_0x0;
-    /* Vehicle::TVehicleCar::Update stores these as its position and rotation. */
+/* The body of a car with its wheels. The out-of-line copy of its constructor is at USA (GUPE8P)
+ * 0x801BF70C. */
+struct CarBody {
+    /* 0x000 */ CarState m_state;
     /* 0x004 */ Vector3 m_position;
     /* 0x010 */ Angle3 m_rotation;
-    /* fn_801B9B18 compares the wheels' vectors at 0x18 with it. */
-    /* 0x01C */ Vector3 field_0x1C;
-    /* 0x028 */ Vector3 field_0x28;
-    /* 0x034 */ float field_0x34;
+    /* 0x01C */ Vector3 m_up; /* the body's y axis */
+    /* 0x028 */ Vector3 m_velocity;
+    /* 0x034 */ float m_speed; /* negative while it moves backwards */
     /* 0x038 */ CarDamageLevel m_damageLevel;
-    /* 0x03C */ float field_0x3C;
-    /* Bit 0 is tested by fn_801BC224. */
-    /* 0x040 */ int field_0x40;
-    /* 0x044 */ float field_0x44;
-    /* 0x048 */ float field_0x48;
-    /* 0x04C */ float field_0x4C;
-    /* 0x050 */ float field_0x50;
-    /* 0x054 */ UnkCarMoveBlock_54 field_0x54;
-    /* 0x06C */ UnkCarMoveSub_801BF7BC field_0x6C;
-    /* 0x08C */ UnkCarMoveSub_801BF7A8 field_0x8C;
-    /* 0x0B4 */ UnkCarMoveWheel_801BF774 m_wheels[2];
+    /* The frame that the motions of the damaged models show. */
+    /* 0x03C */ float m_motionFrame;
+    /* Counts down from 60 updates after damage. While it runs, the models blink (UpdateBlink) and
+     * no hit does damage (OnDamage). */
+    /* 0x040 */ int m_damageTimer;
+    /* The models' pitch from the two suspensions, their lean to the side and their height above the
+     * body (UpdateSuspension and MoveWithCollision). */
+    /* 0x044 */ float m_suspensionPitch;
+    /* 0x048 */ float m_lean;
+    /* 0x04C */ float m_suspensionHeight;
+    /* The sum of the times that the car has lain on ground that it does not stand on
+     * (UpdatePosture); only Reset clears it. */
+    /* 0x050 */ float m_overturnedTime;
+    /* 0x054 */ CarInput m_input;
+    /* 0x06C */ CarDrift m_drift;
+    /* 0x08C */ CarModelPose m_model;
+    /* 0x0B4 */ CarWheel m_wheels[2]; /* the front one and the rear one */
 };
-CHECK_SIZEOF(Vehicle::UnkCarMoveBody_801BF70C, 0x11C);
+CHECK_SIZEOF(Vehicle::CarBody, 0x11C);
 
-/* The 0x20-byte object at 0x23C of Vehicle::TVehicleCarMove (placeholder name; its empty
- * constructor has an out-of-line copy at USA (GUPE8P) 0x801BF708). */
-struct UnkCarMoveSub_801BF708 {
-    /* fn_801BC90C copies the body's speed here. */
-    /* 0x00 */ float field_0x0;
-    /* fn_801BC90C stores fn_801BCE58's result here; fn_801BDFA8 turns the front parts by it. */
-    /* 0x04 */ float field_0x4;
-    /* fn_801BC90C copies the body's velocity here. */
-    /* 0x08 */ Vector3 field_0x8;
-    /* fn_801BDA84 plays SE_WV48_CARBOUNCING while it is set and clears it. */
-    /* 0x14 */ u8 field_0x14;
-    /* 0x15 */ u8 field_0x15[0x18 - 0x15];
-    /* OnHitBefore stores fn_801BB698's result here and passes it on as the attack's damage. */
-    /* 0x18 */ int field_0x18;
-    /* OnHitAfter sets it, or clears it when the result is ATTACK_RESULT_DAMAGED. */
-    /* 0x1C */ u8 field_0x1C;
-    /* 0x1D */ u8 field_0x1D[0x20 - 0x1D];
+/* What one step of an update leaves for the later ones. Its empty constructor has an out-of-line
+ * copy at USA (GUPE8P) 0x801BF708. */
+struct CarDriveInfo {
+    /* The body's speed and velocity after UpdateDrive. Nothing reads the velocity. */
+    /* 0x00 */ float m_speed;
+    /* 0x04 */ float m_steeringAngle; /* of the front tires */
+    /* 0x08 */ Vector3 m_velocity;
+    /* A wheel has come down after at least s_minAirTime in the air. UpdateSound plays the sound and
+     * clears it. */
+    /* 0x14 */ bool m_landed;
+    /* What the car's last hit does to the other object; when it damages that object, the car loses
+     * the same amount (OnHitBefore and OnHitAfter). */
+    /* 0x18 */ int m_hitDamage;
+    /* OnHitAfter clears it for a hit that damages the other object and sets it for any other;
+     * nothing reads it. */
+    /* 0x1C */ bool field_0x1C;
 };
-CHECK_SIZEOF(Vehicle::UnkCarMoveSub_801BF708, 0x20);
+CHECK_SIZEOF(Vehicle::CarDriveInfo, 0x20);
 
-/* The 0x1C-byte object at 0x2A8 of Vehicle::TVehicleCarMove (placeholder name; its empty
- * constructor has an out-of-line copy at USA (GUPE8P) 0x801BF6F0). */
-struct UnkCarMoveSub_801BF6F0 {
-    /* fn_801BEE58 passes it to the camera as its position. */
-    /* 0x00 */ Vector3 field_0x0;
-    /* 0x0C */ u8 field_0xC;
-    /* fn_801BEE58 sets it to 1. */
-    /* 0x0D */ u8 field_0xD;
-    /* fn_801BE8B0 tests it before probing at field_0x10. */
-    /* 0x0E */ u8 field_0xE;
-    /* 0x0F */ u8 field_0xF;
-    /* 0x10 */ Vector3 field_0x10;
+/* The rest of what the car keeps from one update to the next. Its empty constructor has an
+ * out-of-line copy at USA (GUPE8P) 0x801BF6F0. */
+struct CarUpdateInfo {
+    /* 0x00 */ Vector3 m_cameraPosition; /* m_camera follows it */
+    /* Set when a drift ends, until the car hardly moves sideways any more. */
+    /* 0x0C */ bool m_isSliding;
+    /* Set when a ride starts, until the driver accelerates or reverses; the starting sound plays
+     * for as long. */
+    /* 0x0D */ bool m_isStarting;
+    /* Whether EndUpdate has found ground below a corner of the body, and the last place where it
+     * did. */
+    /* 0x0E */ bool m_cornerHit;
+    /* 0x10 */ Vector3 m_cornerPoint;
 };
-CHECK_SIZEOF(Vehicle::UnkCarMoveSub_801BF6F0, 0x1C);
+CHECK_SIZEOF(Vehicle::CarUpdateInfo, 0x1C);
 
 /* Vehicle::TVehicleCarMove (class name from the type names of the shared pointer that
- * Vehicle::TVehicleCar keeps it in, USA (GUPE8P) 0x804CE1A4 and 0x804CE238): the 0x2F0-byte
- * object that moves a car (Game/TVehicleCarMove.cpp). Member names are placeholders after their
- * offsets or their functions' addresses unless noted. */
+ * Vehicle::TVehicleCar keeps it in, USA (GUPE8P) 0x804CE1A4 and 0x804CE238): moves a car for as
+ * long as it lives. The names of its functions and members are inferred unless noted.
+ *
+ * An update keeps the body of the one before (BeginUpdate), reads the pad while the car is driven
+ * (UpdateInput), accelerates and moves the two wheels (UpdateDrive), stops them where they touch
+ * something and puts the body between them (MoveWithCollision), and finds the damage level
+ * (EndUpdate). UpdateModels then places the models. */
 class TVehicleCarMove {
   public:
     TVehicleCarMove(TVehicleCar *car, CarType type);
@@ -172,78 +210,91 @@ class TVehicleCarMove {
     /* CAR_TYPE_JEEP for any other kind. */
     static CarType GetCarType(Kind::Id kind);
     /* Empty; the car kinds' first hooks call it with their kind. */
-    static void fn_801BF7C0(Kind::Id kind);
+    static void Initialize(Kind::Id kind);
 
-    /* The car passes its new position and rotation here after storing them; the car move's own
-     * code passes two null pointers (0x801BF568). */
-    void fn_801BABF8(const Vector3 *position, const Angle3 *rotation);
+    /* Puts an undamaged car at rest at position with rotation. Either may be null: the car then
+     * keeps its own. */
+    void Reset(const Vector3 *position, const Angle3 *rotation);
     /* The car passes every command here before its own handling. */
-    void fn_801BDD84(CharCommand *command);
-    void fn_801BDFA8();
-    void fn_801BE8B0(float dt);
-    /* Changes the state to state when it differs (the car passes 1 when it is left and 2 when it
-     * is entered, each with 0 as arg). */
-    void fn_801BEE58(int state, int arg);
+    void OnCommand(CharCommand *command);
+    void UpdateModels();
+    void Update(float dt);
+    /* Does nothing when the car is in this state already. For CAR_STATE_DRIVEN it takes the pad of
+     * the given user, creates the camera and arms the attack; CAR_STATE_IDLE and CAR_STATE_UNUSED_3
+     * release the camera. */
+    void ChangeState(CarState state, int user);
     /* The car's first update calls it once. */
-    void fn_801BF52C();
+    void Start();
 
-    /* Returns the address of field_0x284 (the out-of-line copy at 0x801B92D8; name after it). */
-    const UnkCarMoveTransform_801B92D8 *fn_801B92D8() const {
-        return &field_0x284;
+    /* The place of the driver's seat. The out-of-line copy is at USA (GUPE8P) 0x801B92D8. */
+    const CarTransform *GetSeatTransform() const {
+        return &m_seat;
     }
 
   private:
-    /* The segment is passed by value (inferred from the one caller): fn_801BB01C copy-constructs
-     * the argument from its named segment (USA (GUPE8P) 0x801BB318). A pointer to a
-     * copy-initialised local gives other stack slots for the temporary and the copy. Returns
-     * whether FindNearestHit returned a result; *point and *kind are written only when the result
-     * has a detail, and the caller reads *kind whenever this returns true. Every result that
-     * FindNearestHit returns for COLLISION_QUERY_ALL has one. For the land, FindNearestHitInWorld
-     * (called at 0x80021EE0) allocates the detail at 0x80021874 and the result's constructor at
-     * 0x800218AC stores it. For the objects, CharaColliManager::FindNearestHit is called with
-     * withDetail set (0x80021F80), which selects the branch that allocates the detail (0x800C5C1C)
-     * before the result's constructor stores it (0x800C53F0). Nothing later writes m_detail (what
+    /* Finds the first obstacle along the segment. *surfaceKind is the kind of ground that
+     * CollisionEffect::PlayContinuous takes.
+     *
+     * The segment is passed by value (inferred from the one caller): EndUpdate copy-constructs the
+     * argument from its named segment (USA (GUPE8P) 0x801BB318). A pointer to a copy-initialised
+     * local gives other stack slots for the temporary and the copy. Returns whether FindNearestHit
+     * returned a result; *point and *surfaceKind are written only when the result has a detail, and
+     * the caller reads *surfaceKind whenever this returns true. Every result that FindNearestHit
+     * returns for COLLISION_QUERY_ALL has one. For the land, FindNearestHitInWorld (called at
+     * 0x80021EE0) allocates the detail at 0x80021874 and the result's constructor at 0x800218AC
+     * stores it. For the objects, CharaColliManager::FindNearestHit is called with withDetail set
+     * (0x80021F80), which selects the branch that allocates the detail (0x800C5C1C) before the
+     * result's constructor stores it (0x800C53F0). Nothing later writes m_detail (what
      * RunAttackCallbacks calls only reads it). The one exception is CollisionDetail's operator new
      * (0x8001FC88) returning null when its fallback allocator fails; the original does not handle
      * that case either, since operator new stores to the block's words at 0x0 and 0x4 even when the
      * block is null. */
-    bool fn_801B995C(Sonicteam::System::Geometry::Line segment, Vector3 *point, u32 *kind);
-    bool fn_801B9B18(const UnkCarMoveBody_801BF70C *body, const UnkCarMoveWheel_801BF774 *wheel);
-    bool fn_801B9BAC(Vector3 *hitPoint, Vector3 *ground, TVehicleBase *vehicle, Vector3 *position,
-                     Vector3 *movement, BitSet32 *flags, float radius,
-                     const Vector3 *defaultGround);
-    void fn_801BC0E0(float dt, UnkCarMoveWheel_801BF774 *wheel, Vector3 *position);
-    void fn_801BA5A8();
-    void fn_801BA854(int flags, int group, float scaleX, float scaleY, float scaleZ);
-    void fn_801BA770();
-    void fn_801BAA4C();
-    void fn_801BC284();
-    void fn_801BF4E8();
+    bool FindGround(Sonicteam::System::Geometry::Line segment, Vector3 *point, u32 *surfaceKind);
+    /* Whether the wheel touches ground that is not steeper than CarMoveParams::maxSlope, seen from
+     * the body's up vector. A car on its side touches ground without being on it. */
+    bool IsWheelOnGround(const CarBody *body, const CarWheel *wheel);
+    /* Moves a sphere of the given radius from position along movement (SweepSphere) and stores what
+     * it touches in flags, *ground and *hitPoint. *ground is *defaultGround, or straight up when
+     * that is null, unless there is ground. */
+    bool SweepWheel(Vector3 *hitPoint, Vector3 *ground, TVehicleBase *vehicle, Vector3 *position,
+                    Vector3 *movement, BitSet32 *flags, float radius, const Vector3 *defaultGround);
+    /* Moves position to the wheel's position as far as the world allows it, and takes the part of
+     * the wheel's velocity away that the world stops. */
+    void MoveWheel(float dt, CarWheel *wheel, Vector3 *position);
+    void MakeDriverGetOff();
+    /* Creates the car's hit box. The arguments scale the half extents. */
+    void CreateHitBox(int flags, int group, float scaleX, float scaleY, float scaleZ);
+    /* Puts the wheels where the body's position and rotation want them. */
+    void UpdateWheelPositions();
+    /* Creates the ride box, the attack and the hit box of a car without a driver. */
+    void SetupColli();
+    void CreateCornerEffects();
+    void ReleaseAttack();
     /* Clears the attack's damage callback and releases its collision object. Matching workaround:
      * an inferred inline member (name inferred), of which no copy is known. Three functions make
      * the two calls one after the other (USA (GUPE8P) 0x801BA5DC, 0x801BC440 and 0x801BF500), and
-     * one of them, the short fn_801BF4E8, stays a call in the destructor (0x801BF59C), which the
+     * one of them, the short ReleaseAttack, stays a call in the destructor (0x801BF59C), which the
      * compiler does only to a function that contains a call that could be expanded as well. It is a
      * member of this class and not of the attack's: the North American Xbox release loads the
      * attack's pointer for each of the two calls (0x242DBE and 0x242DD1). Revisit when a release
      * with a copy turns up. */
     void StopAttack();
-    /* Lower and raise the first body's tilt, the angle at 0x6C + 0xC (fn_801BDFA8 turns by its
-     * negative about the x axis), by 0x78 of the car kind's record per unit of dt: down to 0 and up
-     * to the record's 0x74.
+    /* Lower and raise the drift's tilt by CarMoveParams::driftTiltSpeed: down to 0 and up to
+     * CarMoveParams::driftTilt.
+     *
      * Matching workaround: two inferred inline members (names inferred), of which no copy is known.
-     * fn_801BD55C has them expanded: at each of the three places it loads m_carType and forms the
+     * UpdateDrift has them expanded: at each of the three places it loads m_carType and forms the
      * record's address again although it has that address in a register (USA (GUPE8P) 0x801BD5F4,
-     * 0x801BD6B8 and 0x801BD770). The PS2 release (SLUS-21261, 0x40A180, 0x40A00C and 0x40A0D4) and
-     * the North American Xbox release (0x243ED6, and 0x243F7B for the other two) do so too. Written
-     * out with param, fn_801BD55C has 154 words instead of 169, and with s_params[m_carType] it has
-     * 172. With a second pointer to the record at each place 12 words differ. The code is the same
-     *      only when each place reads the body as m_bodies[0] as well, although body points to it:
-     *      the start of a function of its own, written out three times. Revisit when a release with
-     *      copies turns up. */
+     * 0x801BD6B8 and 0x801BD770). The PS2 release (0x40A180, 0x40A00C and 0x40A0D4) and the North
+     * American Xbox release (0x243ED6, and 0x243F7B for the other two) do so too. Written out with
+     * param, UpdateDrift has 154 words instead of 169, and with s_params[m_carType] it has 172.
+     * With a second pointer to the record at each place 12 words differ. The code is the same only
+     * when each place reads the body as m_bodies[0] as well, although body points to it: the start
+     * of a function of its own, written out three times. Revisit when a release with copies turns
+     * up. */
     void LowerTilt(float dt);
     void RaiseTilt(float dt);
-    void fn_801BB01C();
+    void EndUpdate();
     /* Shows or hides the brake lights of the model in use. */
     void SetBrakeLights(bool on) const;
     /* The part's frame in its model, or null. */
@@ -253,59 +304,71 @@ class TVehicleCarMove {
      * expanded. GetPartFrame stays a call in SetBrakeLights (USA (GUPE8P) 0x801BA690), because it
      * contains a call that could be expanded as well. */
     RpClump *GetPartClump(CarPart part) const;
-    float fn_801BCE58();
-    Vector3 fn_801BD2F4(UnkCarMoveWheel_801BF774 *wheel, const Matrix34 *matrix);
-    void fn_801BD55C(float dt);
-    void fn_801BCEF4(float dt, UnkCarMoveWheel_801BF774 *wheel, const Vector3 *acceleration,
-                     const Vector3 *normal);
-    void fn_801BD0C8(float dt, UnkCarMoveWheel_801BF774 *wheel, const Vector3 *acceleration,
-                     const Vector3 *normal);
-    int fn_801BB698() const;
-    void fn_801BB750();
-    void fn_801BBFB0(Sonicteam::System::Geometry::Sphere *sphere, Vector3 *motion,
-                     const Sonicteam::System::Geometry::Sphere *other);
-    void fn_801BC224(RpClump *clump);
-    void fn_801BB3A8();
-    void fn_801BB3F0(float dt);
-    void fn_801BB834(float dt);
-    void fn_801BC3F8();
-    void fn_801BC484(float dt);
-    void fn_801BC90C(float dt);
-    void fn_801BD800(float dt);
-    void fn_801BDA84();
+    /* The angle of the front tires: the faster the car, the smaller. */
+    float GetSteeringAngle();
+    /* The acceleration that the accelerator, the reverse gear and gravity give to the wheel. The
+     * matrix is the rotation that the wheel drives along. It also takes the sideways part of the
+     * wheel's velocity away, unless the car slides or the wheel touches something steep. */
+    Vector3 GetWheelAcceleration(CarWheel *wheel, const Matrix34 *matrix);
+    void UpdateDrift(float dt);
+    /* Move the wheel for dt with the drag that the ground and the brake give, while the car drifts
+     * and otherwise. side is the body's x axis. */
+    void IntegrateDriftingWheel(float dt, CarWheel *wheel, const Vector3 *acceleration,
+                                const Vector3 *side);
+    void IntegrateWheel(float dt, CarWheel *wheel, const Vector3 *acceleration,
+                        const Vector3 *side);
+    /* The damage that the car does at its present speed: none without a driver. */
+    int GetHitDamage() const;
+    void UpdateSuspension();
+    void ClipWheelMotion(Sonicteam::System::Geometry::Sphere *sphere, Vector3 *motion,
+                         const Sonicteam::System::Geometry::Sphere *other);
+    /* Hides and shows the model in turn while m_damageTimer runs. */
+    void UpdateBlink(RpClump *clump);
+    void BeginUpdate();
+    /* Updates the suspension and destroys the car when the times that it has lain on its side add
+     * up to s_overturnedTimeLimit. */
+    void UpdatePosture(float dt);
+    void MoveWithCollision(float dt);
+    /* Kills the driver when the car has gone through a deadly surface since the last update. */
+    void CheckDeadSurface();
+    void UpdateMotions(float dt);
+    void UpdateDrive(float dt);
+    void UpdateInput(float dt);
+    void UpdateSound();
 
-    /* The callbacks that fn_801BEE58 passes to m_vehicleAttack. */
+    /* The callbacks that ChangeState passes to m_vehicleAttack. */
     void OnHitAfter(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
   public:
-    /* fn_801BE8B0 adds one at the end of each update it does not skip; fn_801BB01C compares it
-     * signed. */
-    /* 0x000 */ int field_0x0;
-    /* 0x004 */ UnkCarMoveBody_801BF70C m_bodies[2];
-    /* 0x23C */ UnkCarMoveSub_801BF708 field_0x23C;
+    /* The number of updates since Reset; EndUpdate compares it signed. */
+    /* 0x000 */ int m_updateCount;
+    /* This update's and the one's before. */
+    /* 0x004 */ CarBody m_bodies[2];
+    /* 0x23C */ CarDriveInfo m_drive;
     /* The index of the parameter record, too. */
     /* 0x25C */ CarType m_carType;
-    /* The pad of the user that fn_801BEE58's arg selects (GamePeripheral::m_userPads). */
-    /* 0x260 */ u32 field_0x260;
+    /* The driver's pad (GamePeripheral::m_userPads). */
+    /* 0x260 */ u32 m_pad;
     /* 0x264 */ TVehicleCar *m_car;
-    /* 0x268 */ boost::shared_ptr<TVehicleCamera> field_0x268;
-    /* 0x270 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> field_0x270;
-    /* 0x278 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> field_0x278;
-    /* Owned: fn_801BF4E8 deletes it. */
+    /* While the car is driven. */
+    /* 0x268 */ boost::shared_ptr<TVehicleCamera> m_camera;
+    /* The collision objects that TVehicleBase::SetRideColli and SetHitColli get. */
+    /* 0x270 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_rideColli;
+    /* 0x278 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_hitColli;
+    /* Owned: ReleaseAttack deletes it. */
     /* 0x280 */ Attack *m_vehicleAttack;
-    /* Vehicle::TVehicleCar::GetSeatTransform returns these as its position and rotation. */
-    /* 0x284 */ UnkCarMoveTransform_801B92D8 field_0x284;
-    /* 0x29C */ int field_0x29C;
-    /* The last value of field_0x29C that fn_801BC484 acted on. */
-    /* 0x2A0 */ int field_0x2A0;
-    /* A frame count that fn_801BC484 starts at 60 for value 5 of field_0x29C and counts down;
-     * while it runs, no other value is acted on. */
-    /* 0x2A4 */ int field_0x2A4;
-    /* 0x2A8 */ UnkCarMoveSub_801BF6F0 field_0x2A8;
-    /* Indexed by a slot (0x801BB34C). */
-    /* 0x2C4 */ boost::shared_ptr<CollisionEffect> field_0x2C4[4];
+    /* 0x284 */ CarTransform m_seat;
+    /* What the driver should play, and what UpdateMotions sent last. */
+    /* 0x29C */ CarDriverMotionRequest m_driverMotionRequest;
+    /* 0x2A0 */ CarDriverMotionRequest m_driverMotion;
+    /* Counts down from 60 updates while the driver plays the damage motion; no other motion is sent
+     * then. */
+    /* 0x2A4 */ int m_damageMotionTimer;
+    /* 0x2A8 */ CarUpdateInfo m_info;
+    /* One for each corner of the body (EndUpdate); the bike uses the first two. */
+    /* 0x2C4 */ boost::shared_ptr<CollisionEffect> m_cornerEffects[4];
     /* 0x2E4 */ AttackHitList m_hitList;
 
   private:

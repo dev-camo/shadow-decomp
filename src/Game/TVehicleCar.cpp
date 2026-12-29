@@ -197,7 +197,7 @@ void TVehicleCar::OnCommand(CharCommand *command) {
      * copy and the destructions remain in the code. */
     std::string name = command->GetDescription();
 
-    m_move->fn_801BDD84(command);
+    m_move->OnCommand(command);
     if ((command->m_flags & CharCommand::FLAG_RECEIVED) != 0) {
         return;
     }
@@ -206,37 +206,37 @@ void TVehicleCar::OnCommand(CharCommand *command) {
 
 void TVehicleCar::SetTransform(const Vector3 *position, const Angle3 *rotation) {
     TVehicleBase::SetTransform(position, rotation);
-    m_move->fn_801BABF8(position, rotation);
+    m_move->Reset(position, rotation);
 }
 
 void TVehicleCar::Update(float dt) {
     if (m_started == 0) {
-        m_move->fn_801BF52C();
+        m_move->Start();
         m_started = 1;
     }
 
-    m_move->fn_801BE8B0(dt);
-    m_move->fn_801BDFA8();
+    m_move->Update(dt);
+    m_move->UpdateModels();
     TVehicleBase::SetTransform(&m_move->m_bodies[0].m_position, &m_move->m_bodies[0].m_rotation);
 }
 
 void TVehicleCar::GetSeatTransform(Vector3 *position, Angle3 *rotation) {
     if (position != 0) {
-        *position = m_move->fn_801B92D8()->m_position;
+        *position = m_move->GetSeatTransform()->m_position;
     }
     if (rotation != 0) {
-        *rotation = m_move->fn_801B92D8()->m_rotation;
+        *rotation = m_move->GetSeatTransform()->m_rotation;
     }
 }
 
 void TVehicleCar::StartDriving(const boost::weak_ptr<CharInfo> &character) {
     TVehicleBase::StartDriving(character);
-    m_move->fn_801BEE58(2, 0);
+    m_move->ChangeState(CAR_STATE_DRIVEN, 0);
 }
 
 void TVehicleCar::StopDriving() {
     TVehicleBase::StopDriving();
-    m_move->fn_801BEE58(1, 0);
+    m_move->ChangeState(CAR_STATE_IDLE, 0);
 }
 
 void TVehicleCar::SetupModels() {
@@ -419,22 +419,22 @@ void TVehicleCar::ReleaseDamageModels(CarDamageLevel level) {
 
 /* The first hooks of the car kinds' descriptors (names inferred). */
 static void InitializeNormalCar() {
-    TVehicleCarMove::fn_801BF7C0(Kind::NormalCar);
+    TVehicleCarMove::Initialize(Kind::NormalCar);
     TVehicleCar::Initialize(Kind::NormalCar);
 }
 
 static void InitializeOpenCar() {
-    TVehicleCarMove::fn_801BF7C0(Kind::OpenCar);
+    TVehicleCarMove::Initialize(Kind::OpenCar);
     TVehicleCar::Initialize(Kind::OpenCar);
 }
 
 static void InitializeArmedCar() {
-    TVehicleCarMove::fn_801BF7C0(Kind::ArmedCar);
+    TVehicleCarMove::Initialize(Kind::ArmedCar);
     TVehicleCar::Initialize(Kind::ArmedCar);
 }
 
 static void InitializeBike() {
-    TVehicleCarMove::fn_801BF7C0(Kind::Bike);
+    TVehicleCarMove::Initialize(Kind::Bike);
     TVehicleCar::Initialize(Kind::Bike);
 }
 

@@ -47,7 +47,7 @@ inline void RotateZ(RwFrame *frame, RwOpCombineType combine, float angle) {
 
 /* Matrix counterparts of the three above (inline, inferred as for them): rotate the matrix about
  * the x, y or z axis by angle radians with the combine operation combine, without a frame to
- * update. Vehicle::TVehicleCarMove's file has the only copies, right after fn_801BDFA8 (USA
+ * update. Vehicle::TVehicleCarMove's file has the only copies, right after UpdateModels (USA
  * (GUPE8P) 0x801BE7B0, 0x801BE730 and 0x801BE830). */
 inline void RotateX(RwMatrix *matrix, RwOpCombineType combine, float angle) {
     RwMatrixRotateOneMinusCosineSine(matrix, &s_xAxis, 1.0f - std::cos(angle), std::sin(angle),

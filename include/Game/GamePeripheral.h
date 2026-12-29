@@ -70,7 +70,7 @@ class GamePeripheral {
     /* The two sticks of a pad, x to the right and y down (names inferred). pad must be 0 to 5
      * (unchecked).
      * Matching workaround: inferred inline members, of which no copy is known. The car's reads of
-     * the first stick show them (Vehicle::TVehicleCarMove::fn_801BD800, USA (GUPE8P) 0x801BD82C):
+     * the first stick show them (Vehicle::TVehicleCarMove::UpdateInput, USA (GUPE8P) 0x801BD82C):
      * they add the state's offset to the object and load at a fixed offset, as for the result of a
      * function for this one value. Read from m_states itself the values are loaded with an index in
      * a register, and 22 words of the car's two functions differ; with a reference to the state or
