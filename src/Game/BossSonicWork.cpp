@@ -62,7 +62,7 @@ BossSonicWork::~BossSonicWork() {}
 
 /* Unchecked contract: m_npc is live. The character pointer is not checked here;
  * PlayerManager::GetNearestPlayer reads its position (offset 0). */
-void BossSonicWork::UpdateTarget() {
+void BossSonicWork::UpdateTarget(float) {
     boost::shared_ptr<CharInfo> self = m_npc.lock();
     m_target = PlayerManager::Instance()->GetNearestPlayer(&self->m_position);
 }

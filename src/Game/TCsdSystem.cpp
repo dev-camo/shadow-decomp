@@ -39,7 +39,7 @@ TCsdSystem::~TCsdSystem() {
     Chao::CSD::TermLibraryRW();
 }
 
-void *TCsdSystem::Alloc(size_t size) {
+void *TCsdSystem::Alloc(size_t size, const char *, int) {
     return AllocateMemory(size, HEAP_EVENT);
 }
 

@@ -57,7 +57,7 @@ void ShadowExecuter::Update(float) {
 void ShadowExecuter::OnCommand(CharCommand &command) {
     if (command.m_type != CharCommand::TYPE_ACCELERATE_INPUT &&
         command.m_type != CharCommand::TYPE_SET_TRANSPARENT) {
-        m_player->AddHistoryCommand();
+        m_player->AddHistoryCommand(command);
     }
     switch (command.m_type) {
     case PlayerCommand::TYPE_START_ACTION:

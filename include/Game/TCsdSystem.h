@@ -31,7 +31,7 @@ class TCsdSystem
   public:
     TCsdSystem();
     virtual ~TCsdSystem();
-    virtual void *Alloc(size_t size);
+    virtual void *Alloc(size_t size, const char *file, int line);
     virtual void Free(void *ptr);
 
     /* When project and dict are both non-null, creates a texture list of type '.RW2' (0x2E525732),

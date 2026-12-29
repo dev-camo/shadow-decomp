@@ -167,7 +167,7 @@ class PlayerBase : public PlayerObject {
     PlayerHistoryRecord *GetHistoryRecord(int pos);
     /* Pass on to the AddCommand and AddRecord of the history, which must be non-null (unchecked).
      * AddCommand is empty. */
-    void AddHistoryCommand();
+    void AddHistoryCommand(const CharCommand &command);
     void AddHistoryRecord();
     /* The next six pass on to m_charaColliMove when it is non-null. Without it GetRideVelocity
      * returns g_zeroVector and GetMoveRecord null. The record says what the player moves along

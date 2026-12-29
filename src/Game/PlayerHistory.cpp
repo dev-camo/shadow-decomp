@@ -45,7 +45,7 @@ void PlayerHistory::AddRecord() {
     m_records[m_index].Save(m_player);
 }
 
-void PlayerHistory::AddCommand() {}
+void PlayerHistory::AddCommand(const CharCommand &) {}
 
 PlayerHistoryRecord *PlayerHistory::GetRecord(int pos) {
     pos = m_index - pos;

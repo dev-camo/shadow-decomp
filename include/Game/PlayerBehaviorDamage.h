@@ -43,8 +43,9 @@ class Damage : public Behavior {
     /* MODE_RECOVER. In a super flight requests Super. Otherwise the player stays invincible and
      * jumps up with STATE_SPIN (blend 15.0f). The velocity of the ground that moves it is added
      * (GetRideVelocity), unless that points against its own. When it falls or is on the ground,
-     * requests Fall. */
-    void UpdateRecovery();
+     * requests Fall. dt is not read; the North American Xbox release passes it all the same
+     * (0x6CB10). */
+    void UpdateRecovery(float dt);
 
     /* 0x1C */ int m_mode;    /* Mode */
     /* 0x20 */ int m_step;    /* of UpdateRecovery: 0 jumps, 1 waits, 2 has requested Fall */
