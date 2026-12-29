@@ -55,7 +55,7 @@ class AirSaucer : public TVehicleBase {
     /* Place the model, reset its tilt and initialize the tilt target five units
      * above the saucer. */
     virtual void SetTransform(const Vector3 *position, const Angle3 *rotation);
-    /* Starts at 10 health, builds the model, attack and idle probes, then installs
+    /* Starts at 10 health, creates the model, the attack and the collision objects, then installs
      * OnMoveWithSurface as the CharaColliMove callback. */
     virtual void OnStart();
     virtual void OnCommand(CharCommand *command);
@@ -63,9 +63,9 @@ class AirSaucer : public TVehicleBase {
      * damage callback. Otherwise treat it as a crash with base damage 2. */
     virtual void OnCollision(CollisionEventArgs &args);
     virtual void Update(float dt);
-    /* Starts the flying sound and replaces the two idle probes with a sphere. */
+    /* Starts the flying sound and calls CreateDrivenColli. */
     virtual void StartDriving(const boost::weak_ptr<CharInfo> &character);
-    /* Stops the flying sound and restores the idle probes. */
+    /* Stops the flying sound and calls CreateIdleColli. */
     virtual void StopDriving();
     /* Returns true (TVehicleBase's returns false). */
     virtual bool DisappearsWhenIdle();
@@ -88,8 +88,8 @@ class AirSaucer : public TVehicleBase {
      * (name inferred). */
     static TVehicleBase *Create(Kind::Id kind);
 
-    /* The damage callback of the mounted probe: the result is ATTACK_RESULT_DESTROYED when the
-     * health is zero or less after the hit, otherwise ATTACK_RESULT_DAMAGED. */
+    /* The damage callback of m_vehicleAttack: the result is ATTACK_RESULT_DESTROYED when the health
+     * is zero or less after the hit, otherwise ATTACK_RESULT_DAMAGED. */
     void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Ignore surfaces tilted more than about five degrees from vertical and nearly
      * vertical flight. Scale damage by speed and the approach to the surface. */
@@ -130,15 +130,16 @@ class AirSaucer : public TVehicleBase {
      * check the motion against other colliders, ignoring the surface if it still exists. */
     void OnMoveWithSurface(CharaColliMoveArgs &args);
     void MoveWithCollision(float dt);
-    /* Replace both idle probes with a sphere and install OnDamage. */
-    void CreateMountedProbe();
-    /* Restore VH_COL_AIRSAUSER0.CCL and VH_COL_AIRSAUSER1.CCL. Clear the callback
-     * and release the mounted probe. */
-    void CreateIdleProbes();
+    /* The collision objects of a driven saucer: HitColli is a sphere, which m_vehicleAttack uses
+     * too, with OnDamage as its damage callback, and there is no RideColli. */
+    void CreateDrivenColli();
+    /* Without a driver: VH_COL_AIRSAUSER0.CCL (RideColli) and VH_COL_AIRSAUSER1.CCL (HitColli).
+     * m_vehicleAttack lets go of the sphere and the callback. */
+    void CreateIdleColli();
 
     /* 0x09C */ VehicleCharaColli *m_charaColli;
     /* 0x0A0 */ AirSaucerPathFollower m_pathFollower;
-    /* The ground probe (GroundRecord::Find) that Update makes each frame. */
+    /* The ground below the saucer, for its shadow. */
     /* 0x0A4 */ GroundRecord m_ground;
     /* 0x0CC */ WeaponModel *m_model;
     /* 0x0D0 */ Attack m_vehicleAttack;

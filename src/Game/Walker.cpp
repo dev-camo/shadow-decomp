@@ -46,19 +46,18 @@ using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 using SonicteamUSA::System::CharaColli::CharaColliManager;
 
-/* Two lengths (placeholder names; meanings inferred from their uses): lbl_805EF77C is the height of
- * m_position above the model (fn_801ACAB0) and part of the radius of the probe sphere
- * (fn_801ADB50), lbl_805EF780 the radius of the attack probe (StartDriving). */
-static const float lbl_805EF77C = MetersToUnits(0.7f);
-static const float lbl_805EF780 = MetersToUnits(1.0f);
+/* Names inferred. m_position lies s_rideHeight above the origin of the model (UpdateModel). The
+ * sphere that a driven walker collides with is 0.51 units larger. The attack has its own sphere. */
+static const float s_rideHeight = MetersToUnits(0.7f);
+static const float s_attackRadius = MetersToUnits(1.0f);
 
 namespace Vehicle {
 
 Walker::Walker(Kind::Id kind) : TVehicleBase(kind), m_cannon(0), m_model(0) {
     m_vehicleAttack.SetVehicle(this);
-    field_0xF8.Clear();
-    field_0xEC = Vector3(0.0f, 1.0f, 0.0f);
-    field_0x108 = 0.0f;
+    m_input.Clear();
+    m_up = Vector3(0.0f, 1.0f, 0.0f);
+    m_damageTimer = 0.0f;
     m_charaColli = new VehicleCharaColli(this);
 }
 
@@ -104,18 +103,18 @@ void Walker::OnStart() {
         SetMaxHealth(8.0f);
         SetHealth(8.0f);
     }
-    fn_801ACB94();
-    field_0x104.Set(0);
-    field_0x104.Set(1);
-    fn_801ADCA8();
-    SetMoveCallback(boost::bind(&Walker::fn_801AD8F4, this, _1));
-    ChangeState(0);
+    CreateModel();
+    m_moveFlags.Set(FLAG_APPLY_GRAVITY);
+    m_moveFlags.Set(1);
+    CreateIdleColli();
+    SetMoveCallback(boost::bind(&Walker::OnMoveWithSurface, this, _1));
+    ChangeState(STATE_GROUND);
 }
 
 void Walker::OnCommand(CharCommand *command) {
     switch (command->m_type) {
     case CharCommand::TYPE_ACCELERATE_INPUT:
-        field_0xF8 += static_cast<AccelerateInputCommand *>(command)->m_input;
+        m_input += static_cast<AccelerateInputCommand *>(command)->m_input;
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case CharCommand::TYPE_SET_POSITION: {
@@ -123,7 +122,7 @@ void Walker::OnCommand(CharCommand *command) {
 
         m_previousPosition = setPosition->m_position;
         m_position = setPosition->m_position;
-        field_0x104.Set(7);
+        m_moveFlags.Set(FLAG_POSITION_SET);
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     }
@@ -139,7 +138,7 @@ void Walker::OnCommand(CharCommand *command) {
     case CharCommand::TYPE_DAMAGE: {
         DamageCommand *damage = static_cast<DamageCommand *>(command);
 
-        fn_801AD7DC(damage->m_damage, &m_position, &damage->m_direction);
+        ApplyDamage(damage->m_damage, &m_position, &damage->m_direction);
         command->m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     }
@@ -151,17 +150,17 @@ void Walker::OnCommand(CharCommand *command) {
             break;
         case ControlVehicleCommand::CONTROL_JUMP_PRESSED:
             if (m_charaColli->IsOnGround()) {
-                field_0x104.Set(5);
+                m_moveFlags.Set(FLAG_JUMP_REQUEST);
             } else {
-                field_0x104.Set(6);
+                m_moveFlags.Set(FLAG_HOVER_REQUEST);
             }
             break;
         case ControlVehicleCommand::CONTROL_JUMP_RELEASED:
-            field_0x104.Reset(2);
-            field_0x104.Reset(3);
+            m_moveFlags.Reset(FLAG_JUMP_THRUST);
+            m_moveFlags.Reset(FLAG_HOVER);
             break;
         case ControlVehicleCommand::CONTROL_ACTION_PRESSED:
-            field_0x104.Set(4);
+            m_moveFlags.Set(FLAG_GET_OFF_REQUEST);
             command->m_flags |= CharCommand::FLAG_RECEIVED;
             break;
         case ControlVehicleCommand::CONTROL_ATTACK_PRESSED:
@@ -187,20 +186,20 @@ void Walker::OnCollision(CollisionEventArgs &args) {}
 
 void Walker::SetTransform(const Vector3 *position, const Angle3 *rotation) {
     TVehicleBase::SetTransform(position, rotation);
-    fn_801ACAB0(0.0f);
+    UpdateModel(0.0f);
     m_previousPosition = m_position;
-    field_0x104.Set(7);
+    m_moveFlags.Set(FLAG_POSITION_SET);
 }
 
 void Walker::Update(float dt) {
-    if (field_0x108 > 0.0f) {
+    if (m_damageTimer > 0.0f) {
         m_model->StartBlink();
         if (m_cannon != 0) {
             m_cannon->StartBlink();
         }
-        field_0x108 -= dt;
-        if (field_0x108 <= 0.0f) {
-            field_0x108 = 0.0f;
+        m_damageTimer -= dt;
+        if (m_damageTimer <= 0.0f) {
+            m_damageTimer = 0.0f;
             m_model->StopBlink();
             if (m_cannon != 0) {
                 m_cannon->StopBlink();
@@ -213,68 +212,68 @@ void Walker::Update(float dt) {
     }
 
     if (m_charaColli->IsOnGround()) {
-        if (field_0x104.Test(5)) {
-            ChangeState(1);
+        if (m_moveFlags.Test(FLAG_JUMP_REQUEST)) {
+            ChangeState(STATE_JUMP);
         }
-    } else if (field_0x104.Test(6)) {
-        ChangeState(5);
+    } else if (m_moveFlags.Test(FLAG_HOVER_REQUEST)) {
+        ChangeState(STATE_HOVER);
     }
 
     bool canLeave = false;
     switch (m_state) {
-    case 0:
-        fn_801AD59C(dt);
+    case STATE_GROUND:
+        UpdateGround(dt);
         canLeave = true;
         break;
-    case 1:
-        fn_801AD3BC(dt);
+    case STATE_JUMP:
+        UpdateJump(dt);
         break;
-    case 2:
-        fn_801AD338(dt);
+    case STATE_FALL:
+        UpdateFall(dt);
         break;
-    case 3:
-        fn_801AD2AC(dt);
+    case STATE_LAND:
+        UpdateLand(dt);
         canLeave = true;
         break;
-    case 4:
-        fn_801AD228(dt);
+    case STATE_DAMAGE:
+        UpdateDamage(dt);
         if (m_charaColli->IsOnGround()) {
             canLeave = true;
         }
         break;
-    case 5:
-        fn_801AD158(dt);
+    case STATE_HOVER:
+        UpdateHover(dt);
         break;
     }
-    if (canLeave && field_0x104.Test(4)) {
+    if (canLeave && m_moveFlags.Test(FLAG_GET_OFF_REQUEST)) {
         MakeDriverJump(0);
     }
 
-    fn_801ACC84(dt);
-    fn_801ACE34(dt);
-    fn_801ADA88(dt);
-    fn_801ACAB0(dt);
+    TurnTowardInput(dt);
+    IntegrateMotion(dt);
+    MoveWithCollision(dt);
+    UpdateModel(dt);
 
     {
         CharaColliList ignored;
 
         ignored.push_back(GetHitColli());
         ignored.push_back(GetRideColli());
-        field_0xAC.Find(m_position, Vector3(0.0f, -1.0f, 0.0f) * 200.0f, &ignored);
-        field_0x104.Reset(7);
+        m_ground.Find(m_position, Vector3(0.0f, -1.0f, 0.0f) * 200.0f, &ignored);
+        m_moveFlags.Reset(FLAG_POSITION_SET);
     }
-    fn_803563D0(&field_0xAC, 8.0f);
+    fn_803563D0(&m_ground, 8.0f);
 
     fn_801C067C(this, m_vehicleAttack.GetCollision());
     m_hitList.Decrement(1);
     m_hitList.RemoveExpired();
 
     m_acceleration.Clear();
-    field_0xF8.Clear();
+    m_input.Clear();
     m_previousPosition = m_position;
-    field_0x104.Reset(4);
-    field_0x104.Reset(5);
-    field_0x104.Reset(6);
+    m_moveFlags.Reset(FLAG_GET_OFF_REQUEST);
+    m_moveFlags.Reset(FLAG_JUMP_REQUEST);
+    m_moveFlags.Reset(FLAG_HOVER_REQUEST);
 
     if (GetHealth() <= 0.0f) {
         AudioManager::Instance()->Play(SE_WV83_JVBROKEN, 0, 0);
@@ -297,17 +296,17 @@ void Walker::Update(float dt) {
 
 void Walker::StartDriving(const boost::weak_ptr<CharInfo> &character) {
     TVehicleBase::StartDriving(character);
-    ChangeState(0);
+    ChangeState(STATE_GROUND);
 
     /* The local pointer releases its reference before the sound call, as in the original.
      * m_vehicleAttack keeps its own copy (SetCollision), which StopDriving releases
      * (ReleaseCollision). */
     {
         CharaColliManager *manager = CharaColliManagerSingleton::Instance();
-        boost::shared_ptr<CharaColliBase> probe;
-        probe = manager->CreateSphere(GetSelf(), lbl_805EF780, 0, CULLING_GROUP_PLAYER, 0,
+        boost::shared_ptr<CharaColliBase> colli;
+        colli = manager->CreateSphere(GetSelf(), s_attackRadius, 0, CULLING_GROUP_PLAYER, 0,
                                       g_zeroVector);
-        m_vehicleAttack.SetCollision(probe);
+        m_vehicleAttack.SetCollision(colli);
         m_vehicleAttack.SetHitCallbacks(boost::bind(&Walker::OnHitBefore, this, _1),
                                         boost::bind(&Walker::OnHitAfter, this, _1));
         m_vehicleAttack.SetDamageCallback(boost::bind(&Walker::OnDamage, this, _1));
@@ -317,20 +316,20 @@ void Walker::StartDriving(const boost::weak_ptr<CharInfo> &character) {
     if (m_cannon != 0) {
         m_cannon->StartAim();
     }
-    fn_801ADB50();
+    CreateDrivenColli();
 }
 
 void Walker::StopDriving() {
     TVehicleBase::StopDriving();
-    field_0x104.Reset(2);
-    field_0x104.Reset(3);
+    m_moveFlags.Reset(FLAG_JUMP_THRUST);
+    m_moveFlags.Reset(FLAG_HOVER);
     m_vehicleAttack.ClearDamageCallback();
     m_vehicleAttack.ReleaseCollision();
     if (m_cannon != 0) {
         m_cannon->StopAim();
         m_cannon->StopFire();
     }
-    fn_801ADCA8();
+    CreateIdleColli();
 }
 
 bool Walker::ProvidesDriverMotionFrame() {
@@ -380,7 +379,7 @@ void Walker::SetMaterialParam(const MaterialParam *parameters) {
     }
 }
 
-void Walker::fn_801ADCA8() {
+void Walker::CreateIdleColli() {
     ResourceManager *resources = ResourceManager::Instance();
 
     void *collision = resources->GetData(RESOURCE_VEHICLE, 0x2E);
@@ -389,27 +388,27 @@ void Walker::fn_801ADCA8() {
     CreateHitColli(resources->GetData(RESOURCE_VEHICLE, 0x2F));
 }
 
-void Walker::fn_801ADB50() {
+void Walker::CreateDrivenColli() {
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
-    boost::shared_ptr<CharaColliBase> probe = manager->CreateSphere(
-        GetSelf(), 0.51f + lbl_805EF77C, 0x80302, CULLING_GROUP_PLAYER, 0, g_zeroVector);
+    boost::shared_ptr<CharaColliBase> colli = manager->CreateSphere(
+        GetSelf(), 0.51f + s_rideHeight, 0x80302, CULLING_GROUP_PLAYER, 0, g_zeroVector);
 
-    SetHitColli(probe);
+    SetHitColli(colli);
     SetRideColli(boost::shared_ptr<CharaColliBase>());
 }
 
-void Walker::fn_801ADA88(float dt) {
+void Walker::MoveWithCollision(float dt) {
     Vector3 movement = m_position - m_previousPosition;
     Vector3 position = m_previousPosition;
 
-    m_charaColli->Move(&position, &movement, 1, 0);
+    m_charaColli->Move(&position, &movement, true, 0);
     if (m_charaColli->IsOnGround() && !IsNearZero(dt)) {
         m_velocity = movement * (1.0f / dt);
     }
     m_position = position;
 }
 
-void Walker::fn_801AD8F4(CharaColliMoveArgs &args) {
+void Walker::OnMoveWithSurface(CharaColliMoveArgs &args) {
     /* The transform from the old pose (m_prevPose) to the new pose (m_currentPose): the walker
      * (args.m_owner) moves and turns with the surface it rides. */
     Matrix34 matrix;
@@ -430,20 +429,20 @@ void Walker::fn_801AD8F4(CharaColliMoveArgs &args) {
     if (args.m_record != 0 && args.m_record->IsValid() && !args.m_record->m_colli.expired()) {
         ignored.push_back(args.m_record->m_colli.lock());
     }
-    m_charaColli->Move(&position, &movement, 0, &ignored);
+    m_charaColli->Move(&position, &movement, false, &ignored);
     m_position = position;
     m_previousPosition = position;
 }
 
-void Walker::fn_801AD7DC(float damage, const Vector3 *position, const Vector3 *direction) {
+void Walker::ApplyDamage(float damage, const Vector3 *position, const Vector3 *direction) {
     if (damage >= 1.0f) {
         /* position must be non-null (unchecked, inferred precondition): LaunchEffectAtDirection
          * takes it by reference. */
         LaunchEffectAtDirection(EFFECT_LAUNCHER_COMMON, *position, direction, 0x17, 0);
-        if (field_0x108 <= 0.0f) {
-            ChangeState(4);
+        if (m_damageTimer <= 0.0f) {
+            ChangeState(STATE_DAMAGE);
             AddHealth(-damage);
-            field_0x108 = 2.0f;
+            m_damageTimer = 2.0f;
             AudioManager::Instance()->Play(SE_WV82_JVDAMAGE, 0, 0);
             if (!GetDriver().expired()) {
                 fn_8034DF48(4, GetDriver().lock()->GetUserID());
@@ -463,7 +462,7 @@ void Walker::OnHitBefore(AttackCallbackParam &param) {
         }
     }
 
-    if (m_state != 2) {
+    if (m_state != STATE_FALL) {
         param.m_isCancelled = true;
         return;
     }
@@ -479,7 +478,7 @@ void Walker::OnHitBefore(AttackCallbackParam &param) {
 void Walker::OnHitAfter(AttackCallbackParam &param) {}
 
 void Walker::OnDamage(AttackCallbackParam &param) {
-    if (!param.m_attacker.expired() && m_state == 2) {
+    if (!param.m_attacker.expired() && m_state == STATE_FALL) {
         bool strong = param.m_attacker.lock()->m_strength >= ATTACK_LEVEL_1;
 
         if (strong && param.m_point.y < m_position.y) {
@@ -488,7 +487,7 @@ void Walker::OnDamage(AttackCallbackParam &param) {
         }
     }
 
-    fn_801AD7DC(param.m_damage, &param.m_point, &param.m_normal);
+    ApplyDamage(param.m_damage, &param.m_point, &param.m_normal);
     if (GetHealth() <= 0.0f) {
         param.m_result = ATTACK_RESULT_DESTROYED;
     } else {
@@ -496,41 +495,41 @@ void Walker::OnDamage(AttackCallbackParam &param) {
     }
 }
 
-void Walker::fn_801AD59C(float dt) {
+void Walker::UpdateGround(float dt) {
     switch (m_step) {
     case 0:
         m_model->ChangeState(WalkerModel::STATE_GROUND);
         m_step++;
         break;
     }
-    field_0xE0 = 2400.0f;
+    m_inputAcceleration = 2400.0f;
     if (!m_charaColli->IsOnGround()) {
-        ChangeState(2);
+        ChangeState(STATE_FALL);
     }
 }
 
-void Walker::fn_801AD3BC(float dt) {
+void Walker::UpdateJump(float dt) {
     switch (m_step) {
     case 0:
         m_model->ChangeState(WalkerModel::STATE_JUMP);
-        field_0x104.Set(2);
-        field_0xE0 = 0.0f;
+        m_moveFlags.Set(FLAG_JUMP_THRUST);
+        m_inputAcceleration = 0.0f;
         m_step++;
         return;
     case 1:
         if (m_model->GetFlags()->Test(WalkerModel::FLAG_JUMP_LAUNCH)) {
             m_charaColli->ClearOnGround();
-            m_velocity += field_0xEC * (GetKind() == Kind::Walker ? 400.0f : 200.0f);
-            field_0xE0 = 2400.0f;
+            m_velocity += m_up * (GetKind() == Kind::Walker ? 400.0f : 200.0f);
+            m_inputAcceleration = 2400.0f;
             m_step++;
         }
         return;
     case 2:
-        if (field_0x104.Test(2)) {
-            m_acceleration += field_0xEC * (GetKind() == Kind::Walker ? 500.0f : 250.0f);
-            field_0xDC += dt;
-            if (field_0xDC >= 1.25f) {
-                field_0x104.Reset(2);
+        if (m_moveFlags.Test(FLAG_JUMP_THRUST)) {
+            m_acceleration += m_up * (GetKind() == Kind::Walker ? 500.0f : 250.0f);
+            m_stateTime += dt;
+            if (m_stateTime >= 1.25f) {
+                m_moveFlags.Reset(FLAG_JUMP_THRUST);
             }
         } else {
             m_step++;
@@ -538,44 +537,44 @@ void Walker::fn_801AD3BC(float dt) {
         break;
     }
 
-    if (Dot(m_velocity, field_0xEC) <= 0.0f) {
-        ChangeState(2);
+    if (Dot(m_velocity, m_up) <= 0.0f) {
+        ChangeState(STATE_FALL);
     } else if (m_charaColli->IsOnGround()) {
-        ChangeState(3);
+        ChangeState(STATE_LAND);
     }
 }
 
-void Walker::fn_801AD338(float dt) {
+void Walker::UpdateFall(float dt) {
     switch (m_step) {
     case 0:
         m_model->ChangeState(WalkerModel::STATE_FALL);
-        field_0xE0 = 2400.0f;
+        m_inputAcceleration = 2400.0f;
         m_step++;
         break;
     default:
         if (m_charaColli->IsOnGround()) {
-            ChangeState(3);
+            ChangeState(STATE_LAND);
         }
         break;
     }
 }
 
-void Walker::fn_801AD2AC(float dt) {
+void Walker::UpdateLand(float dt) {
     switch (m_step) {
     case 0:
         m_model->ChangeState(WalkerModel::STATE_LAND);
-        field_0xE0 = 0.0f;
+        m_inputAcceleration = 0.0f;
         m_step++;
         break;
     case 1:
         if (m_model->IsMotionFinished()) {
-            ChangeState(0);
+            ChangeState(STATE_GROUND);
         }
         break;
     }
 }
 
-void Walker::fn_801AD228(float dt) {
+void Walker::UpdateDamage(float dt) {
     switch (m_step) {
     case 0:
         m_model->ChangeState(WalkerModel::STATE_DAMAGE);
@@ -583,34 +582,34 @@ void Walker::fn_801AD228(float dt) {
         break;
     case 1:
         if (m_model->GetState() != WalkerModel::STATE_DAMAGE) {
-            ChangeState(0);
+            ChangeState(STATE_GROUND);
         }
         break;
     }
 }
 
-void Walker::fn_801AD158(float dt) {
+void Walker::UpdateHover(float dt) {
     switch (m_step) {
     case 0:
         m_model->ChangeState(WalkerModel::STATE_HOVER);
-        field_0x104.Set(3);
+        m_moveFlags.Set(FLAG_HOVER);
         m_step++;
         break;
     case 1:
-        if (!field_0x104.Test(3)) {
-            ChangeState(2);
+        if (!m_moveFlags.Test(FLAG_HOVER)) {
+            ChangeState(STATE_FALL);
         } else if (m_charaColli->IsOnGround()) {
-            ChangeState(3);
-            field_0x104.Reset(3);
+            ChangeState(STATE_LAND);
+            m_moveFlags.Reset(FLAG_HOVER);
         }
         break;
     }
 }
 
-void Walker::fn_801ACE34(float dt) {
-    Vector3 up(field_0xEC);
+void Walker::IntegrateMotion(float dt) {
+    Vector3 up(m_up);
 
-    if (field_0x104.Test(0)) {
+    if (m_moveFlags.Test(FLAG_APPLY_GRAVITY)) {
         float gravity = m_charaColli->IsOnGround() ? -4000.0f : -475.0f;
 
         /* Within 30 degrees of upright, the ground's normal becomes the up vector. */
@@ -622,27 +621,27 @@ void Walker::fn_801ACE34(float dt) {
         m_acceleration += up * gravity;
     }
 
-    if (field_0x104.Test(3) && Dot(m_velocity, up) < 0.0f) {
+    if (m_moveFlags.Test(FLAG_HOVER) && Dot(m_velocity, up) < 0.0f) {
         m_acceleration += up * 400.0f;
-        field_0xE4 = 300.0f;
-        field_0xE8 = 7.0f;
+        m_dragAcross = 300.0f;
+        m_dragAlong = 7.0f;
     } else {
-        field_0xE4 = 25.0f;
-        field_0xE8 = 2.25f;
+        m_dragAcross = 25.0f;
+        m_dragAlong = 2.25f;
     }
 
-    if (!IsNearZero(field_0xF8)) {
+    if (!IsNearZero(m_input)) {
         Vector3 forward(0.0f, 0.0f, -1.0f);
         forward = RotateZ(forward, m_rotation.z);
         forward = RotateX(forward, m_rotation.x);
         forward = RotateY(forward, m_rotation.y);
 
-        float speed = Dot(field_0xF8, forward);
+        float speed = Dot(m_input, forward);
         speed = Max(speed, 0.05f);
         if (m_charaColli->IsOnGround()) {
-            m_acceleration += forward * speed * field_0xE0;
+            m_acceleration += forward * speed * m_inputAcceleration;
         } else {
-            m_acceleration += field_0xF8 * speed * field_0xE0;
+            m_acceleration += m_input * speed * m_inputAcceleration;
         }
     }
 
@@ -652,17 +651,17 @@ void Walker::fn_801ACE34(float dt) {
     Vector3 accelerationAcross;
     Vector3 accelerationAlong;
     SplitVector(&accelerationAlong, &accelerationAcross, m_acceleration, up);
-    IntegrateMotion(&m_position, &velocityAcross, &accelerationAcross, field_0xE4, dt);
-    IntegrateMotion(&m_position, &velocityAlong, &accelerationAlong, field_0xE8, dt);
+    ::IntegrateMotion(&m_position, &velocityAcross, &accelerationAcross, m_dragAcross, dt);
+    ::IntegrateMotion(&m_position, &velocityAlong, &accelerationAlong, m_dragAlong, dt);
     m_velocity = velocityAcross + velocityAlong;
 }
 
-void Walker::fn_801ACC84(float dt) {
-    if (IsNearZero(field_0xF8)) {
+void Walker::TurnTowardInput(float dt) {
+    if (IsNearZero(m_input)) {
         return;
     }
 
-    Angle2 angles = ZAxisToAngles(-field_0xF8);
+    Angle2 angles = ZAxisToAngles(-m_input);
     float turn = dt * DegreesToRadians(125.0f);
     float rate = turn / std::fabs(NormalizeAngle(m_rotation.y - angles.y));
     rate = Clamp(rate, 0.0f, 0.5f);
@@ -671,13 +670,13 @@ void Walker::fn_801ACC84(float dt) {
 
     if (!GetDriver().expired()) {
         boost::shared_ptr<CharInfo> driver(GetDriver().lock());
-        Vector3 lookAt = m_position + field_0xF8.Normalized() * MetersToUnits(30.0f);
+        Vector3 lookAt = m_position + m_input.Normalized() * MetersToUnits(30.0f);
 
         driver->ReceiveCommand(new SetLookAtPositionCommand(lookAt, 0.05f));
     }
 }
 
-void Walker::fn_801ACB94() {
+void Walker::CreateModel() {
     if (m_model != 0) {
         ReleaseModel();
     }
@@ -692,14 +691,14 @@ void Walker::fn_801ACB94() {
     }
 }
 
-void Walker::fn_801ACAB0(float dt) {
+void Walker::UpdateModel(float dt) {
     Matrix34 matrix;
     matrix = g_identityMatrix;
     matrix.RotateY(m_rotation.y);
     matrix.RotateX(m_rotation.x);
     matrix.RotateZ(m_rotation.z);
 
-    Vector3 position = m_position + matrix * Vector3(0.0f, -lbl_805EF77C, 0.0f);
+    Vector3 position = m_position + matrix * Vector3(0.0f, -s_rideHeight, 0.0f);
 
     m_model->SetTransform(&position, &m_rotation);
     m_model->Update(dt);

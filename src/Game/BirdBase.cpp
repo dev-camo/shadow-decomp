@@ -230,10 +230,10 @@ void BirdBase::StartDriving(const boost::weak_ptr<CharInfo> &character) {
     m_flags.Set(FLAG_WORLD_COLLISION);
 
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
-    boost::shared_ptr<CharaColliBase> probe;
-    probe =
+    boost::shared_ptr<CharaColliBase> colli;
+    colli =
         manager->CreateSphere(GetSelf(), m_params->bodyRadius, 0, CULLING_GROUP_1, 0, g_zeroVector);
-    m_vehicleAttack.SetCollision(probe);
+    m_vehicleAttack.SetCollision(colli);
     m_vehicleAttack.SetDamageCallback(boost::bind(&BirdBase::OnDamage, this, _1));
 }
 
@@ -726,11 +726,11 @@ void BirdBase::UpdateRotation(float dt) {
 
 void BirdBase::CheckNoInput() {
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
-    boost::shared_ptr<CharaColliBase> probe = m_vehicleAttack.GetCollision();
+    boost::shared_ptr<CharaColliBase> colli = m_vehicleAttack.GetCollision();
 
     m_flags.Reset(FLAG_NO_INPUT);
-    if (probe) {
-        CollisionResultList *hits = probe->GetHits();
+    if (colli) {
+        CollisionResultList *hits = colli->GetHits();
         if (hits != 0) {
             for (CollisionResultIterator iterator = hits->Begin(); iterator != hits->End();
                  iterator++) {

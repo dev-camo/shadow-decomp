@@ -104,9 +104,9 @@ void BatteryBlackKiller::OnStart() {
 }
 
 void BatteryBlackKiller::SetUpAttack() {
-    boost::shared_ptr<CharaColliBase> probe = GetHitColli();
+    boost::shared_ptr<CharaColliBase> colli = GetHitColli();
     boost::weak_ptr<CharaColliAttack> attackRef =
-        CharaColliManagerSingleton::Instance()->CreateAttack(probe);
+        CharaColliManagerSingleton::Instance()->CreateAttack(colli);
 
     if (boost::shared_ptr<CharaColliAttack> attack = attackRef.lock()) {
         attack->m_attackEnabled = false;

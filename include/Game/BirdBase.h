@@ -31,7 +31,7 @@ class BirdBase;
  * at BirdBase::m_params; struct and field names inferred from BirdBase.cpp). */
 struct BirdBaseParams {
     /* 0x00 */ float worldCollisionRadius; /* sphere radius for world/attack sweep (fn_801BFC28) */
-    /* 0x04 */ float bodyRadius;           /* sphere radius for body probe (CreateSphere) */
+    /* 0x04 */ float bodyRadius;           /* radius of the sphere of m_vehicleAttack */
     /* 0x08 */ float drag;                 /* linear drag coefficient (IntegrateMotion) */
     /* 0x0C */ float baseAccel;            /* base forward acceleration and max pull cap */
     /* 0x10 */ float boostAccel;           /* boosted forward acceleration */
@@ -169,7 +169,7 @@ class BirdBase : public TVehicleBase {
     void SetupAttack();
 
   private:
-    /* Sets FLAG_NO_INPUT while m_vehicleAttack's body probe touches a SetCollision "NoInput" area
+    /* Sets FLAG_NO_INPUT while the sphere of m_vehicleAttack touches a SetCollision "NoInput" area
      * (CharInfo::ID_NO_INPUT). */
     void CheckNoInput();
     /* Turns the vehicle from m_steerInput, levels it out (FLAG_AUTO_LEVEL) and limits pitch and
@@ -189,7 +189,7 @@ class BirdBase : public TVehicleBase {
     void UpdatePathFlight(float dt);
     /* Free flight (when FLAG_ON_PATH is clear). */
     void UpdateFreeFlight(float dt);
-    /* The damage callback of the body's probe: passes param.m_damage to ApplyDamage. The result is
+    /* The damage callback of m_vehicleAttack: passes param.m_damage to ApplyDamage. The result is
      * ATTACK_RESULT_DESTROYED when the health is then 0 or less, otherwise
      * ATTACK_RESULT_DAMAGED. */
     void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
