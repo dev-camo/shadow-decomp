@@ -458,7 +458,7 @@ Game/UnkHandleTable_80045E58.cpp:
 	.ctors      start:0x804AAC80 end:0x804AAC84
 	.sbss       start:0x805EF1F8 end:0x805EF208
 
-Game/fn_80045F9C.cpp:
+Game/HeapSystem.cpp:
 	.text       start:0x80045FC4 end:0x80045FDC
 	.rodata     start:0x804AC940 end:0x804AC960
 	.data       start:0x8051E300 end:0x8051E328
@@ -545,7 +545,7 @@ Game/Render.cpp:
 	.sbss       start:0x805EF268 end:0x805EF270
 	.sdata2     start:0x805F2D90 end:0x805F2D98
 
-Game/fn_8004E85C.cpp:
+Game/TRofsVolume.cpp:
 	.text       start:0x8004E8A0 end:0x8004E8B4
 
 Game/UnkPtrListPool_80028B30.cpp:
