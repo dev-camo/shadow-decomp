@@ -8,7 +8,7 @@
 #include "Game/LanguageSettings.h"
 #include "Game/RsFramework.h"
 #include "Game/TMovieManager.h"
-#include "Game/UnkObject_80014534.h"
+#include "Game/TextureManager.h"
 #include "Game/UnkRasterCache_802E0514.h"
 #include "Game/CameraScreenManager.h"
 #include "Game/PalSel.h"
@@ -108,7 +108,7 @@ bool TMessageDisp::Load(const char *name) {
     }
 
     sprintf(path, "fonts/%s/%s%s.txd", name, name, g_languageSuffixes[g_textLanguage]);
-    m_txd = UnkObjectSingleton_80014534::Instance()->LoadTexDictionary(path);
+    m_txd = TextureManagerSingleton::Instance()->LoadTexDictionaryFile(path);
     if (m_txd == NULL) {
         return false;
     }

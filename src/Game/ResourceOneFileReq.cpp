@@ -11,7 +11,7 @@
 #include "Game/TTextureChangeManager.h"
 #include "Game/UnkRasterCache_802E0514.h"
 #include "Game/UnkTable_8040E61C.h"
-#include "Game/UnkVertexFormats_800144C8.h"
+#include "Game/VertexFormats.h"
 #include "Game/ClumpUtility.h"
 #include "Game/ResourceRequest.h"
 #include "Game/fn_80410630_pack.h"
@@ -371,7 +371,7 @@ bool ResourceOneFileReq::LoadFiles(TOneFile *file) {
                 RpClumpForAllAtomics(static_cast<RpClump *>(m_records[i].data), RemoveUsedTextures,
                                      texList);
             }
-            UnkVertexFormatsSingleton_800144C8::Instance()->AttachToClump(
+            VertexFormatsSingleton::Instance()->AttachToClump(
                 static_cast<RpClump *>(m_records[i].data), 0);
             ReduceClumpEnvMapCoefficients(static_cast<RpClump *>(m_records[i].data));
         } else if (nFileName::CheckFileExt(entry->name, ".RP2")) {

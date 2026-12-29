@@ -1,27 +1,20 @@
-/* The functions of the texture manager UnkObject_80014534 that load a texture dictionary from a
- * file and set the filter mode of the textures of a dictionary (USA (GUPE8P)
- * 0x80039528..0x800396D0; original file name unknown). Neither reads the manager. Definitions are
- * in reverse address order (deferred inlining emits functions last-defined first). */
-#include "Game/UnkObject_80014534.h"
+/* TextureManager (USA (GUPE8P) 0x80039528..0x800396D0; file name inferred from the class): the
+ * functions that load a texture dictionary from a file and set the filter mode of the textures of a
+ * dictionary. Definitions are in reverse address order (deferred inlining emits functions
+ * last-defined first). */
+#include "Game/TextureManager.h"
 #include "Game/FileManager.h"
 #include "Game/UnkRasterCache_802E0514.h"
 #include "rw/rpworld.h"
 #include "rw/rwcore.h"
 #include <cstddef>
 
-/* The filter mode that SetFilterMode stores for fn_80039528. */
-static RwInt32 s_filterMode;
+/* The filter mode that ChangeTextureFilterMode stores for its callback. */
+static RwTextureFilterMode s_filterMode;
 
-static RwTexture *fn_80039528(RwTexture *texture, void *data);
+static RwTexture *CallbackChangeTextureFilterMode(RwTexture *texture, void *data);
 
-/* Reads the texture dictionary that stream holds and adds its textures to the cache
- * (RasterCacheAddTexDictionary); NULL when stream is NULL or has no texture dictionary chunk (name
- * inferred).
- * Matching workaround: an inferred inline function. After its own test of the stream,
- * LoadTexDictionary sets its result to NULL and tests the stream again (USA (GUPE8P)
- * 0x8003967C..0x80039680), as an expanded function that checks its argument does. Revisit if an
- * out-of-line copy is found. */
-static inline RwTexDictionary *ReadTexDictionary(RwStream *stream) {
+RwTexDictionary *TextureManager::LoadTexDictionaryMemory(RwStream *stream) {
     RwTexDictionary *dictionary = NULL;
     if (stream != NULL && RwStreamFindChunk(stream, rwID_TEXDICTIONARY, NULL, NULL)) {
         dictionary = RwTexDictionaryStreamRead(stream);
@@ -32,19 +25,20 @@ static inline RwTexDictionary *ReadTexDictionary(RwStream *stream) {
     return dictionary;
 }
 
-RwTexDictionary *UnkObject_80014534::LoadTexDictionary(const char *name) {
+RwTexDictionary *TextureManager::LoadTexDictionaryFile(const char *name) {
     RwTexDictionary *dictionary = NULL;
     RwStream *stream = FileManager::Instance()->OpenStream(name);
     if (stream != NULL) {
-        dictionary = ReadTexDictionary(stream);
+        dictionary = LoadTexDictionaryMemory(stream);
         RwStreamClose(stream, NULL);
     }
     return dictionary;
 }
 
-void UnkObject_80014534::SetFilterMode(RwTexDictionary *dictionary, int filterMode) {
+void TextureManager::ChangeTextureFilterMode(RwTexDictionary *dictionary,
+                                             RwTextureFilterMode filterMode) {
     s_filterMode = filterMode;
-    RwTexDictionaryForAllTextures(dictionary, fn_80039528, NULL);
+    RwTexDictionaryForAllTextures(dictionary, CallbackChangeTextureFilterMode, NULL);
 }
 
 /* Gives a texture whose raster has mip levels the filter mode s_filterMode and, for a palettized
@@ -52,7 +46,7 @@ void UnkObject_80014534::SetFilterMode(RwTexDictionary *dictionary, int filterMo
  * LOD on. In the second case the maximum anisotropy becomes GX_ANISO_4: RwGameCubeTextureSetLOD
  * passes its last argument, 2, to GXInitTexObjLOD unchanged. A texture without mip levels gets
  * rwFILTERLINEAR for rwFILTERLINEARMIPLINEAR and rwFILTERNEAREST otherwise. */
-static RwTexture *fn_80039528(RwTexture *texture, void *data) {
+static RwTexture *CallbackChangeTextureFilterMode(RwTexture *texture, void *data) {
     RwReal lodBias;
     RwBool biasClamp;
     RwBool edgeLOD;

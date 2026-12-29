@@ -13,13 +13,13 @@
 #include "Game/TOneFile.h"
 #include "Game/AllocateMemory.h"
 /* The order of these three headers sets the order of the singletons' instance pointers in .sbss
- * (TTextureChangeManager's, InitManager's, then 0x80014534's, as in the original). */
-#include "Game/UnkObject_80014534.h"
+ * (TTextureChangeManager's, InitManager's, then TextureManager's, as in the original). */
+#include "Game/TextureManager.h"
 #include "Game/InitManager.h"
 #include "Game/TTextureChangeManager.h"
 #include "Game/UnkRasterCache_802E0514.h"
 #include "Game/UnkTable_8040E61C.h"
-#include "Game/UnkVertexFormats_800144C8.h"
+#include "Game/VertexFormats.h"
 #include "Game/fn_80410630_pack.h"
 #include "Game/fn_80411714_resource_groups.h"
 #include "Game/ClumpUtility.h"
@@ -253,7 +253,8 @@ bool ResourceOneFile::LoadFiles(TOneFile *file) {
             RwTexDictionary *textures = file->OneFileLoadTextureDictionay(index, NULL, NULL);
             if (textures != NULL) {
                 RwTexDictionarySetCurrent(textures);
-                UnkObjectSingleton_80014534::Instance()->SetFilterMode(textures, 6);
+                TextureManagerSingleton::Instance()->ChangeTextureFilterMode(
+                    textures, rwFILTERLINEARMIPLINEAR);
                 m_records[i].data = textures;
                 m_records[i].type = Record::TYPE_TXD;
                 m_records[i].size = entry->size;
@@ -275,7 +276,7 @@ bool ResourceOneFile::LoadFiles(TOneFile *file) {
             m_records[i].data = file->OneFileLoadClump(index, NULL, NULL);
             m_records[i].type = Record::TYPE_DFF;
             m_records[i].size = entry->size;
-            UnkVertexFormatsSingleton_800144C8::Instance()->AttachToClump(
+            VertexFormatsSingleton::Instance()->AttachToClump(
                 static_cast<RpClump *>(m_records[i].data), 0);
             ReduceClumpEnvMapCoefficients(static_cast<RpClump *>(m_records[i].data));
         } else if (nFileName::CheckFileExt(entry->name, ".BON")) {

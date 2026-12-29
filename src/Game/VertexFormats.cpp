@@ -1,11 +1,11 @@
-/* UnkVertexFormats_800144C8 (see Game/UnkVertexFormats_800144C8.h). File name inferred from the
- * class. Definitions are in reverse address order (deferred inlining emits functions last-defined
+/* VertexFormats (USA (GUPE8P) 0x802E2A2C..0x802E2B98). File name inferred from the class.
+ * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
-#include "Game/UnkVertexFormats_800144C8.h"
+#include "Game/VertexFormats.h"
 
 static RpAtomic *AttachFormat(RpAtomic *atomic, void *format);
 
-UnkVertexFormats_800144C8::UnkVertexFormats_800144C8() {
+VertexFormats::VertexFormats() {
     RpGameCubeVtxFmt *format = &m_formats[0];
     RpGameCubeVtxFmtInit(format);
     RpGameCubeVtxFmtSetPosition(format, rpF32, 6);
@@ -21,9 +21,9 @@ UnkVertexFormats_800144C8::UnkVertexFormats_800144C8() {
     RpGameCubeVtxFmtSetPreLight(format, rpRGBA4);
 }
 
-UnkVertexFormats_800144C8::~UnkVertexFormats_800144C8() {}
+VertexFormats::~VertexFormats() {}
 
-void UnkVertexFormats_800144C8::AttachToClump(RpClump *clump, int index) {
+void VertexFormats::AttachToClump(RpClump *clump, int index) {
     if (clump != 0) {
         RpClumpForAllAtomics(clump, AttachFormat, &m_formats[index]);
     }

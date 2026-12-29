@@ -15,7 +15,7 @@
 #include "Game/GameState.h"
 #include "Game/TTextureChangeManager.h"
 #include "Game/InitManager.h"
-#include "Game/UnkObject_80014534.h"
+#include "Game/TextureManager.h"
 #include "Game/CLIGHT.h"
 #include "Game/CameraScreenManager.h"
 #include "Game/ClumpUtility.h"
@@ -289,7 +289,8 @@ bool LandManager::LoadBlockTextures(const char *path, const char *dictName) {
         FreeBlockDict();
     }
     m_blockDict = LoadTexDict(path, dictName);
-    UnkObjectSingleton_80014534::Instance()->SetFilterMode(m_blockDict, 6);
+    TextureManagerSingleton::Instance()->ChangeTextureFilterMode(m_blockDict,
+                                                                 rwFILTERLINEARMIPLINEAR);
     return m_blockDict != NULL;
 }
 
