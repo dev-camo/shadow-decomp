@@ -23,13 +23,13 @@ namespace Weapon {
 class LockonTarget;
 } // namespace Weapon
 
-/* BkWormBase's placement parameters (placeholder type name): the common enemy entries, then the
+/* BkWormBase's placement parameters (type name inferred): the common enemy entries, then the
  * BK_WORM table's MoveSpeedRatio, WeaponType, AttackTimes and IntervalSec entries, whose defaults
  * the constructor stores. BkWormBase's constructor (0x801931A8) stores all ten defaults itself. */
-struct UnkBkWormSetData_801931A8 : public EnemySetDataCommon {
+struct BkWormSetData : public EnemySetDataCommon {
     /* Repeats EnemySetData's seven defaults instead of deriving from that record: the original
      * expands this constructor in BkWormBase's (see EnemySetData). */
-    UnkBkWormSetData_801931A8() {
+    BkWormSetData() {
         moveRange = 200.0f;
         searchRange = 0.0f;
         searchAngle = 0.0f;
@@ -47,18 +47,18 @@ struct UnkBkWormSetData_801931A8 : public EnemySetDataCommon {
     /* 0x20 */ int attackTimes;
     /* 0x24 */ float intervalSec;
 };
-CHECK_SIZEOF(UnkBkWormSetData_801931A8, 0x28);
+CHECK_SIZEOF(BkWormSetData, 0x28);
 
-/* One entry of the weapon table that WeaponType indexes (placeholder type name). */
-struct UnkBkWormWeapon_804C97C0 {
-    /* Node ids for the shots' starting positions, passed to GetNodeMatrix. */
-    /* 0x0 */ const int *frames;
-    /* 0x4 */ int count;
+/* What the worm shoots with each WeaponType, and from where (type name inferred). */
+struct BkWormWeaponParam {
+    /* The nodes of the model that the shots start from, for GetNodeMatrix. */
+    /* 0x0 */ const int *nodeIds;
+    /* 0x4 */ int nodeCount;
     /* The weapon kind of the bullets (Weapon::Bullet::Create) and of the weapon that the enemy
      * drops (SpawnScatteringWeapon). */
     /* 0x8 */ Weapon::Kind::Id kind;
 };
-CHECK_SIZEOF(UnkBkWormWeapon_804C97C0, 0xC);
+CHECK_SIZEOF(BkWormWeaponParam, 0xC);
 
 /* Original RTTI name. Method names are those of the classes that introduce them; the declaration
  * order of the overrides reached through secondary bases is the order of their entries appended to
@@ -90,21 +90,21 @@ class BkWormBase : public EnemyWalkerCommon {
     virtual int GetWaitMotion() const;
     virtual int GetDamageMotion() const;
 
-    /* For each of the weapon's frames that the display returns, fires a shot from it with the
-     * frame's slot (fn_80192608) and empties the slot. For odd slots it also calls PlaySound
-     * with SE_EN040_BKWORMSHOOTER. Frames the display does not return are skipped. */
-    void fn_80192268();
-    /* Stores a newly allocated lock-on target in each of the weapon's slots (a null pointer when
+    /* Shoots a bullet from each of the weapon's nodes at the lock-on target with the same index and
+     * lets go of the target (name inferred). For odd indices it also plays SE_EN040_BKWORMSHOOTER.
+     * Nodes for which GetNodeMatrix returns null are skipped. */
+    void Shoot();
+    /* Stores a newly allocated lock-on target for each of the weapon's nodes (a null pointer when
      * the allocation fails). When the character info that PlayerManager::GetPlayer returns for
-     * g_player1Id still exists, is a Player::PlayerBase and has an m_target, it calls the slot's
-     * SetTarget with that object's Target and then its CreateMark, through the stored pointer
-     * without testing it (behaviour inferred). */
-    void fn_80192394();
+     * g_player1Id still exists, is a Player::PlayerBase and has an m_target, the lock-on target
+     * gets that object's Target and a mark, through the stored pointer without a test for null
+     * (name inferred). */
+    void LockOn();
     /* When frame is not null, shoots a bullet of kind at target (Weapon::Bullet::Create). The owner
      * is the enemy's weak pointer at 0x38, the side Side::Enemy, the position the frame's
      * translation, the direction the frame applied to (0, 0, -1) and the shooter's velocity
-     * g_zeroVector (behaviour inferred). */
-    void fn_80192608(Matrix34 *frame, const boost::shared_ptr<Weapon::LockonTarget> &target,
+     * g_zeroVector (name inferred). */
+    void ShootBullet(Matrix34 *frame, const boost::shared_ptr<Weapon::LockonTarget> &target,
                      Weapon::Kind::Id kind);
     /* Move uses slot 0 at its destination. WaitAppear uses slot 1 at the worm's position. Both play
      * effect 0x83, called "wormhole" in COMMONEFFECT.EFD. The method and field names are
@@ -126,7 +126,7 @@ class BkWormBase : public EnemyWalkerCommon {
      * release keeps the pointer (0x4FD898), which nothing reads there either. */
     static const char *s_name;
 
-    /* 0x270 */ UnkBkWormSetData_801931A8 m_setData;
+    /* 0x270 */ BkWormSetData m_setData;
     /* "Worm_Breath" (0x6D) follows frame 0xBBF. UpdateDisplay requests a stop while
      * the worm is hidden. Otherwise it starts the effect if none is live. */
     /* 0x298 */ boost::weak_ptr<Effect::System::EffectElement> m_breathEffect;
@@ -134,8 +134,9 @@ class BkWormBase : public EnemyWalkerCommon {
     /* Countdown to SE_EN041_BKWORMVOICE1. Starts at a random 8-12 and resets in the same
      * range when it drops below zero. Only counts down while the target is inside the boundary.
      * An update that requests SE_EN042_BKWORMVOICE2 skips the countdown. */
-    /* 0x2B0 */ float field_0x2B0;
-    /* 0x2B4 */ boost::shared_ptr<Weapon::LockonTarget> field_0x2B4[6];
+    /* 0x2B0 */ float m_voiceTimer;
+    /* For each shot, from LockOn to Shoot. */
+    /* 0x2B4 */ boost::shared_ptr<Weapon::LockonTarget> m_lockonTargets[6];
 };
 CHECK_SIZEOF(BkWormBase, 0x2E8);
 

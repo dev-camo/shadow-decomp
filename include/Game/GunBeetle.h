@@ -19,39 +19,59 @@ class SetAdapter;
 struct GunBeetleSetData : public FlyerSetData {
     GunBeetleSetData();
 
-    /* 0x38 */ int bodyType;
-    /* 0x3C */ int weaponType;
+    /* 0x38 */ int bodyType;   /* 1 for the one with twice the health, see GetMaxHp */
+    /* 0x3C */ int weaponType; /* a GunBeetleWeapon::Type */
+    /* How long the spark of ACTION_SPARK lasts, in seconds, and the fuse time of the bombs of
+     * GunBeetleWeapon::TYPE_BOMB. */
     /* 0x40 */ float sparkDischarge;
-    /* 0x44 */ float sparkWait;
+    /* 0x44 */ float sparkWait; /* the time between two sparks */
 };
 CHECK_SIZEOF(GunBeetleSetData, 0x48);
 
-/* A weapon type's mount offset and firing interval (placeholder type name; the table at 0x804C9C70,
- * USA). */
-struct UnkGunBeetleWeaponType_804C9C70 {
+/* What each GunBeetleWeapon::Type has besides its weapon kind (type name inferred; the table is at
+ * 0x804C9C70, USA). */
+struct GunBeetleWeaponParam {
+    /* The place of the weapon in the frame that it follows. */
     /* 0x0 */ float offsetX;
     /* 0x4 */ float offsetY;
-    /* 0x8 */ float interval;
+    /* 0x8 */ float interval; /* the seconds between two shots */
 };
-CHECK_SIZEOF(UnkGunBeetleWeaponType_804C9C70, 0xC);
+CHECK_SIZEOF(GunBeetleWeaponParam, 0xC);
 
-/* The weapon a GunBeetle carries (placeholder type name, after the address of Create, USA). Every
- * WeaponType except 4 gets this record; its weapon object exists only for the types with a weapon
- * kind (0, 1 and 3). */
-struct UnkGunBeetleWeapon_80194C84 {
-    /* weaponType is the index of the WeaponType parameter. Defined in GunBeetle.cpp.
+/* What a GunBeetle shoots with (name inferred, as those of its members). The enemy has one for
+ * every WeaponType except TYPE_NONE. */
+class GunBeetleWeapon {
+  public:
+    /* The values of GunBeetleSetData::weaponType. The first three are named after the labels of the
+     * E3 2005 prototype (G9SJ8P), "Weapon : AUTO_RIFLE", "MISSILE" and "BAKUDAN" (bomb; 0x80428EEC
+     * to 0x80428F14), and TYPE_SUB_MACHINE_GUN after its weapon kind. */
+    enum Type {
+        TYPE_AUTO_RIFLE = 0,
+        TYPE_MISSILE = 1,
+        TYPE_BOMB = 2,
+        TYPE_SUB_MACHINE_GUN = 3,
+        TYPE_NONE = 4
+    };
+
+    /* The firing cycle. It is an enumeration because the PS2 release (SLUS-21261) stores it as one
+     * byte (0x424004). */
+    enum State {
+        STATE_IDLE = 0,  /* until m_firing is set */
+        STATE_DELAY = 1, /* half a second */
+        STATE_FIRE = 2   /* a shot after each interval */
+    };
+
+    /* Defined in GunBeetle.cpp.
      * Matching workaround: an inferred inline constructor, of which no copy is known. Create stays
      * a call at its two callers (USA (GUPE8P) 0x801940BC and 0x801944DC), which the compiler does
      * only to a function that contains a call that could be expanded as well. The PS2 release
      * (SLUS-21261) has the constructor expanded in Create too (0x423FA0). Revisit when a release
      * with a copy turns up. */
-    UnkGunBeetleWeapon_80194C84(const boost::weak_ptr<CharInfo> &owner, int weaponType);
-    /* Allocates and constructs the record (name inferred). */
-    static UnkGunBeetleWeapon_80194C84 *Create(const boost::weak_ptr<CharInfo> &owner,
-                                               int weaponType);
-    /* Places the weapon at its offset in the followed frame and runs the firing cycle: idle (0)
-     * until firing is enabled, a 0.5 s delay (1), then one shot per interval (2). Types without a
-     * weapon object fire a spark instead (names inferred). */
+    GunBeetleWeapon(const boost::weak_ptr<CharInfo> &owner, Type type);
+    static GunBeetleWeapon *Create(const boost::weak_ptr<CharInfo> &owner, Type type);
+    /* Places the weapon at its offset in the followed frame and goes on with the firing cycle.
+     * TYPE_BOMB has no EnemyWeapon: it leaves a ThrowBomb at that place, which explodes when its
+     * fuse time is over. */
     void Update(float dt);
     /* Matching workaround: inferred inline member. The update calls GetAlpha before
      * testing the inner weapon pointer (USA (GUPE8P) 0x801941E4, PS2 (SLUS-21261)
@@ -62,22 +82,22 @@ struct UnkGunBeetleWeapon_80194C84 {
             m_weapon->SetAlpha(alpha);
         }
     }
-    ~UnkGunBeetleWeapon_80194C84() {
+    ~GunBeetleWeapon() {
         if (m_weapon != 0) {
             delete m_weapon;
             m_weapon = 0;
         }
     }
 
-    /* 0x00 */ int m_state;
-    /* 0x04 */ EnemyWeapon *m_weapon;
-    /* 0x08 */ const UnkGunBeetleWeaponType_804C9C70 *m_type;
-    /* 0x0C */ const Matrix34 *m_frame; // the matrix the weapon follows; none until set
+    /* 0x00 */ State m_state;
+    /* 0x04 */ EnemyWeapon *m_weapon; /* null for TYPE_BOMB */
+    /* 0x08 */ const GunBeetleWeaponParam *m_param;
+    /* 0x0C */ const Matrix34 *m_frame; /* the matrix that the weapon follows; null until set */
     /* 0x10 */ bool m_firing;
     /* 0x14 */ float m_timer;
-    /* 0x18 */ float m_sparkTime; // passed to the spark; the SparkDischarge time
+    /* 0x18 */ float m_fuseTime; /* of the bombs of TYPE_BOMB: the parameter SparkDischarge */
 };
-CHECK_SIZEOF(UnkGunBeetleWeapon_80194C84, 0x1C);
+CHECK_SIZEOF(GunBeetleWeapon, 0x1C);
 
 /* Original RTTI name; EnemyTemplate<GunBeetleBase, GunBeetleAI> combines it with GunBeetleAI, whose
  * constructor casts the enemy's display component to it. Virtual functions are declared in the
@@ -128,7 +148,7 @@ class GunBeetleBase : public FlyerCommonBase {
     virtual void UpdateDisplay(float dt);
 
     /* 0x310 */ GunBeetleSetData m_setData;
-    /* 0x358 */ UnkGunBeetleWeapon_80194C84 *m_weapon;
+    /* 0x358 */ GunBeetleWeapon *m_weapon;
     /* 0x35C */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
     /* 0x364 */ int m_sparkState;             /* a SparkState; it changes only with ACTION_SPARK */
     /* 0x368 */ float m_sparkTimer;           // counts down the SparkWait or SparkDischarge time
