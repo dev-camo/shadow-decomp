@@ -413,7 +413,7 @@ RCPtr<CScene> TPjsSceneTour::GetScene() {
     return m_scene;
 }
 
-bool TPjsSceneTourList::Draw(const RCPtr<CTexList> &textures) {
+bool TPjsSceneTourList::Draw(RCPtr<CTexList> textures) {
     for (std::vector<Entry>::iterator entry = m_entries.begin(); entry != m_entries.end();
          ++entry) {
         if (entry->isVisible) {

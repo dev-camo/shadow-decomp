@@ -64,8 +64,9 @@ class MessageManager : public Sonicteam::System::Singleton<MessageManager> {
     void Close();
     /* Calls Close, keeps messageDisp as the display and creates a MessageTask in
      * RenderLevel_SpriteFront. No message is shown then, and the messages are enabled (name
-     * inferred; the parameter type follows the weak_ptr copy assignment it calls). */
-    void Open(const boost::weak_ptr<TMessageDisp> &messageDisp);
+     * inferred; the parameter type follows the weak_ptr copy assignment it calls, and that it is
+     * passed by value is from the North American Xbox release, 0x596D0). */
+    void Open(boost::weak_ptr<TMessageDisp> messageDisp);
 
     /* 0x00 */ std::vector<MessageRequest> m_queue;
     /* The display, which has the table of the messages and draws them. */

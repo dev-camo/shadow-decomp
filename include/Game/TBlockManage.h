@@ -120,7 +120,7 @@ class TBlockManage : public Task, public HandleUser {
      * is no manager or no block. */
     static boost::shared_ptr<forBlockCheck> CreateBlockCheck(const Vector3 *position);
     /* Whether one of check's blocks is still loading; false when check has expired or slot 0 has no
-     * manager. That check is passed by value is inferred; a const reference gives the same code. */
+     * manager. The North American Xbox release passes check by value (0x12DF0). */
     static bool IsCheckLoading(boost::weak_ptr<forBlockCheck> check);
     /* Sets the handles of all slots to zero. */
     static void ClearHandles();

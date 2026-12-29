@@ -7,7 +7,7 @@
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 
-void CharCommand::Execute(boost::weak_ptr<CharInfo>) {}
+void CharCommand::Execute(const boost::weak_ptr<CharInfo> &) {}
 
 std::string CharCommand::GetDescription() const {
     return std::string(GetName());

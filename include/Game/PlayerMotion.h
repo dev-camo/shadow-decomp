@@ -188,10 +188,10 @@ class PlayerMotion : public Task {
 
     /* Let a limb reach for a target: for a fixed matrix, or for the position that callback gives in
      * each frame. The weight goes from 0 (the motion alone) to 1 (the target is reached). Only
-     * Shadow can do this. */
+     * Shadow can do this. The North American Xbox release passes callback by value (0x9BB50). */
     virtual void ClearIKTarget(Limb limb) {}
     virtual void SetIKTarget(Limb limb, const Matrix34 &target) {}
-    virtual void SetIKTarget(Limb limb, const boost::function1<void, IKEventArgs &> &callback) {}
+    virtual void SetIKTarget(Limb limb, boost::function1<void, IKEventArgs &> callback) {}
     virtual void SetIKWeight(Limb limb, float weight) {}
     virtual float GetIKWeight(Limb limb) {
         return 0.0f;

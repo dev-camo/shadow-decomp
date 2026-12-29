@@ -66,8 +66,10 @@ class CharCommand {
      * FLAG_RECEIVED. The handlers of players, NPCs and enemies call it for a command that is not
      * marked yet. The name follows the text "Command isn't execute !", which handlers of the E3
      * 2005 prototype (G9SJ8P) print when this call does not mark the command either (0x8008D9A4,
-     * 0x800CCC90 and 0x80251234 there), and the original name CharInfo::ExecuteCommand. */
-    virtual void Execute(boost::weak_ptr<CharInfo> receiver);
+     * 0x800CCC90 and 0x80251234 there), and the original name CharInfo::ExecuteCommand. The North
+     * American Xbox release passes receiver by reference: its overrides take one word on the stack
+     * (Player::PickupWeaponCommand's at 0x88440, for example), and a weak pointer has two. */
+    virtual void Execute(const boost::weak_ptr<CharInfo> &receiver);
     /* GetName (0x801D9CA8) returns the command's name, "Unknown" here. GetDescription (0x801D9CB0)
      * returns that name too; some overrides add the values that the command keeps. The names of
      * both are inferred. Both are const: the overrides that print values load them as in the

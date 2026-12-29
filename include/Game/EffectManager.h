@@ -40,8 +40,9 @@ class EffectManager {
     EffectManager();
     virtual ~EffectManager();
     virtual boost::weak_ptr<EffectElement> Create(EffectLaunchInfo *info, int id);
-    virtual boost::weak_ptr<EffectElement> Create(const boost::shared_ptr<EffectLaunchInfo> &info,
-                                                  int id);
+    /* The same for launch info in a shared pointer, which the North American Xbox release passes by
+     * value (0x314700). */
+    virtual boost::weak_ptr<EffectElement> Create(boost::shared_ptr<EffectLaunchInfo> info, int id);
     virtual EffectElement *CreateElement(EffectElementDefinition *definition,
                                          EffectLaunchInfo *info);
 

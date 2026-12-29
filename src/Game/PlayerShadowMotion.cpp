@@ -361,7 +361,7 @@ void ShadowMotion::SetIKTarget(Limb limb, const Matrix34 &target) {
     m_ikTargets[limb].m_weight = 1.0f;
 }
 
-void ShadowMotion::SetIKTarget(Limb limb, const IKEventCallback &callback) {
+void ShadowMotion::SetIKTarget(Limb limb, IKEventCallback callback) {
     m_ikTargets[limb].m_isSet = true;
     m_ikTargets[limb].m_callback = callback;
     m_ikTargets[limb].m_weight = 1.0f;

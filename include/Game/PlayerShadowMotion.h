@@ -108,7 +108,7 @@ class ShadowMotion : public PlayerMotion {
     virtual void SetExternalMotion(const ExternalMotion &motion, float blendFrames);
     virtual void ClearIKTarget(Limb limb);
     virtual void SetIKTarget(Limb limb, const Matrix34 &target);
-    virtual void SetIKTarget(Limb limb, const IKEventCallback &callback);
+    virtual void SetIKTarget(Limb limb, IKEventCallback callback);
     virtual void SetIKWeight(Limb limb, float weight);
     virtual float GetIKWeight(Limb limb);
     virtual void GetHandPlayWorks(_stMtnPlayWork *&left, _stMtnPlayWork *&right);

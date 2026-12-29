@@ -66,7 +66,7 @@ class SetPositionCommand : public CharCommand {
   public:
     SetPositionCommand(const Vector3 &position, int priority)
         : CharCommand(TYPE_SET_POSITION, priority), m_position(position) {} /* 0x8009E51C */
-    virtual void Execute(boost::weak_ptr<CharInfo> receiver);               /* 0x801DBD84 */
+    virtual void Execute(const boost::weak_ptr<CharInfo> &receiver);        /* 0x801DBD84 */
     virtual std::string GetDescription() const;                             /* 0x801DBD10 */
     virtual const char *GetName() const;                                    /* 0x801DBD04 */
 
@@ -80,7 +80,7 @@ CHECK_SIZEOF(SetPositionCommand, 0x20);
 class SetAngleCommand : public CharCommand {
   public:
     SetAngleCommand(const Angle3 &angles, RotateOrder order, int priority); /* 0x800B81F8 */
-    virtual void Execute(boost::weak_ptr<CharInfo> receiver);               /* 0x801DBBFC */
+    virtual void Execute(const boost::weak_ptr<CharInfo> &receiver);        /* 0x801DBBFC */
     virtual std::string GetDescription() const;                             /* 0x801DBB70 */
     virtual const char *GetName() const;                                    /* 0x801DBB64 */
 
@@ -94,7 +94,7 @@ CHECK_SIZEOF(SetAngleCommand, 0x24);
 class ClrVelocityCommand : public CharCommand {
   public:
     ClrVelocityCommand(int priority) : CharCommand(TYPE_CLR_VELOCITY, priority) {} /* 0x8009E934 */
-    virtual void Execute(boost::weak_ptr<CharInfo> receiver);                      /* 0x801DBAE4 */
+    virtual void Execute(const boost::weak_ptr<CharInfo> &receiver);               /* 0x801DBAE4 */
     virtual const char *GetName() const;                                           /* 0x801DBAD8 */
 };
 CHECK_SIZEOF(ClrVelocityCommand, 0x14);
@@ -105,7 +105,7 @@ class SetVelocityCommand : public CharCommand {
   public:
     SetVelocityCommand(const Vector3 &velocity, int priority)
         : CharCommand(TYPE_SET_VELOCITY, priority), m_velocity(velocity) {} /* 0x800DE6B4 */
-    virtual void Execute(boost::weak_ptr<CharInfo> receiver);               /* 0x801DBA50 */
+    virtual void Execute(const boost::weak_ptr<CharInfo> &receiver);        /* 0x801DBA50 */
     virtual std::string GetDescription() const;                             /* 0x801DB9DC */
     virtual const char *GetName() const;                                    /* 0x801DB9D0 */
 
@@ -120,7 +120,7 @@ class AccelerateCommand : public CharCommand {
   public:
     AccelerateCommand(const Vector3 &acceleration, int priority)
         : CharCommand(TYPE_ACCELERATE, priority), m_acceleration(acceleration) {} /* 0x8006E354 */
-    virtual void Execute(boost::weak_ptr<CharInfo> receiver);                     /* 0x801DB948 */
+    virtual void Execute(const boost::weak_ptr<CharInfo> &receiver);              /* 0x801DB948 */
     virtual std::string GetDescription() const;                                   /* 0x801DB8D4 */
     virtual const char *GetName() const;                                          /* 0x801DB8C8 */
 

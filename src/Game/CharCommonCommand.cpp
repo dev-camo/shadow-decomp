@@ -42,7 +42,7 @@ const char *AccelerateInputCommand::GetName() const {
     return "AccelerateInput";
 }
 
-void SetPositionCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+void SetPositionCommand::Execute(const boost::weak_ptr<CharInfo> &receiver) {
     if (boost::shared_ptr<CharInfo> info = receiver.lock()) {
         info.get()->m_position = m_position;
         m_flags |= FLAG_RECEIVED;
@@ -59,7 +59,7 @@ const char *SetPositionCommand::GetName() const {
     return "SetPosition";
 }
 
-void SetAngleCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+void SetAngleCommand::Execute(const boost::weak_ptr<CharInfo> &receiver) {
     if (boost::shared_ptr<CharInfo> info = receiver.lock()) {
         if (m_order == info.get()->m_rotateOrder) {
             info->m_rotation = m_angles;
@@ -83,7 +83,7 @@ const char *SetAngleCommand::GetName() const {
     return "SetAngle";
 }
 
-void ClrVelocityCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+void ClrVelocityCommand::Execute(const boost::weak_ptr<CharInfo> &receiver) {
     if (boost::shared_ptr<CharInfo> info = receiver.lock()) {
         info.get()->m_velocity.Clear();
         m_flags |= FLAG_RECEIVED;
@@ -94,7 +94,7 @@ const char *ClrVelocityCommand::GetName() const {
     return "ClrVelocity";
 }
 
-void SetVelocityCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+void SetVelocityCommand::Execute(const boost::weak_ptr<CharInfo> &receiver) {
     if (boost::shared_ptr<CharInfo> info = receiver.lock()) {
         info->m_velocity += m_velocity;
         m_flags |= FLAG_RECEIVED;
@@ -111,7 +111,7 @@ const char *SetVelocityCommand::GetName() const {
     return "SetVelocity";
 }
 
-void AccelerateCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+void AccelerateCommand::Execute(const boost::weak_ptr<CharInfo> &receiver) {
     if (boost::shared_ptr<CharInfo> info = receiver.lock()) {
         info->m_acceleration += m_acceleration;
         m_flags |= FLAG_RECEIVED;

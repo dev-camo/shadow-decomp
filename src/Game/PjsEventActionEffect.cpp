@@ -37,9 +37,9 @@ CHECK_SIZEOF(FrameEffectKind, 0xC);
  * inferred); returns the frame, so every child is visited (the data argument is not used). */
 static RwFrame *EntryEffectsCallback(RwFrame *frame, void *data);
 /* Stores the effect and the two matrices in the first array entry whose effect does not lock (name
- * and return type inferred). Returns true when it stored them and false when every entry is in
- * use. */
-static bool EntryEffect(const boost::weak_ptr<EffectElement> &effect, RwMatrix *frameMatrix,
+ * and return type inferred). Returns true when it stored them and false when every entry is in use.
+ * The North American Xbox release passes effect by value (0x227CC0). */
+static bool EntryEffect(boost::weak_ptr<EffectElement> effect, RwMatrix *frameMatrix,
                         Matrix34 *matrix);
 
 /* With the names that the effects have in common/CommonEffect.one. */
@@ -133,7 +133,7 @@ static RwFrame *EntryEffectsCallback(RwFrame *frame, void *) {
     return frame;
 }
 
-static bool EntryEffect(const boost::weak_ptr<EffectElement> &effect, RwMatrix *frameMatrix,
+static bool EntryEffect(boost::weak_ptr<EffectElement> effect, RwMatrix *frameMatrix,
                         Matrix34 *matrix) {
     for (int i = 0; i < POOL_SIZE; i++) {
         boost::shared_ptr<EffectElement> used = s_pool[i].effect.lock();

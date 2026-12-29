@@ -136,8 +136,9 @@ class CharaColliAttack {
         m_hitBeforeCallback = hitBeforeCallback;
         m_hitAfterCallback = hitAfterCallback;
     }
-    /* Lets others hit the attack when their strength is above defense. */
-    void SetDamageCallback(AttackLevel defense, const AttackCallback &callback) {
+    /* Lets others hit the attack when their strength is above defense. The North American Xbox
+     * release passes callback by value (0x82120). */
+    void SetDamageCallback(AttackLevel defense, AttackCallback callback) {
         m_damageEnabled = true;
         m_defense = defense;
         m_damageCallback = callback;

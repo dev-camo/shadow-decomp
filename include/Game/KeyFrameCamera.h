@@ -91,9 +91,11 @@ void SampleCameraMotion(CameraMotionSample *sample, const KeyFrameMotion *motion
 /* Gives a camera mode the place that a camera motion has at frame, transformed by matrix, its
  * rotation and, when the motion has one, its view angle. Does nothing for a motion of another type.
  * An eye coordinate without a track is that of (0, 0, -1), one of the look point 0, both before the
- * matrix is applied. (The mode by value and the const parameters are inferred.) */
-void ApplyCameraMotionToMode(boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> mode,
-                             const KeyFrameMotion *motion, float frame, const Matrix34 *matrix);
+ * matrix is applied. The North American Xbox release passes mode by reference and frame before
+ * matrix (0x23950). The const parameters are inferred. */
+void ApplyCameraMotionToMode(
+    const boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> &mode,
+    const KeyFrameMotion *motion, float frame, const Matrix34 *matrix);
 /* The same for the view of camera unit 0, whose points are moved by offset, which can be null. A
  * coordinate without a track is not moved: the z of the eye stays -1 then. */
 void ApplyCameraMotion(const KeyFrameMotion *motion, float frame, const Vector3 *offset);

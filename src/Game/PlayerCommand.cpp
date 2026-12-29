@@ -147,7 +147,7 @@ boost::shared_ptr<PlayerBase> PlayerCommand::GetPlayer(const boost::weak_ptr<Cha
     return boost::shared_ptr<PlayerBase>();
 }
 
-void CancelBehaviorCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+void CancelBehaviorCommand::Execute(const boost::weak_ptr<CharInfo> &receiver) {
     boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
         player->m_executer->ChangeBehavior(Behavior::InitializeArgs(Behavior::Type::Idle));
@@ -155,7 +155,7 @@ void CancelBehaviorCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
     m_flags |= FLAG_RECEIVED;
 }
 
-void StartAttackCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+void StartAttackCommand::Execute(const boost::weak_ptr<CharInfo> &receiver) {
     boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
         if (player->m_status.Test(PlayerStatus::OnGround)) {
@@ -182,7 +182,7 @@ void StartAttackCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
     }
 }
 
-void EndAttackCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+void EndAttackCommand::Execute(const boost::weak_ptr<CharInfo> &receiver) {
     m_flags |= FLAG_RECEIVED;
 }
 
@@ -199,7 +199,7 @@ StartJumpCommand::StartJumpCommand(const Vector3 &direction, int priority)
     }
 }
 
-void StartJumpCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+void StartJumpCommand::Execute(const boost::weak_ptr<CharInfo> &receiver) {
     boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player && player->m_abilities.Test(PlayerAbility::Jump)) {
         player->m_executer->ChangeBehavior(Behavior::InitializeArgsJump(m_direction));
@@ -213,15 +213,15 @@ std::string StartJumpCommand::GetDescription() const {
     return CharCommand::GetDescription() + buf;
 }
 
-void StartActionCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+void StartActionCommand::Execute(const boost::weak_ptr<CharInfo> &receiver) {
     m_flags |= FLAG_RECEIVED;
 }
 
-void EndActionCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+void EndActionCommand::Execute(const boost::weak_ptr<CharInfo> &receiver) {
     m_flags |= FLAG_RECEIVED;
 }
 
-void SlidingCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+void SlidingCommand::Execute(const boost::weak_ptr<CharInfo> &receiver) {
     boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
         player->m_executer->ChangeBehavior(Behavior::InitializeArgs(Behavior::Type::Sliding));
@@ -229,7 +229,7 @@ void SlidingCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
     }
 }
 
-void HomingAttackCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+void HomingAttackCommand::Execute(const boost::weak_ptr<CharInfo> &receiver) {
     boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
         player->m_executer->ChangeBehavior(Behavior::InitializeArgsHomingAttack(m_target));
@@ -237,7 +237,7 @@ void HomingAttackCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
     }
 }
 
-void HomingJumpCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+void HomingJumpCommand::Execute(const boost::weak_ptr<CharInfo> &receiver) {
     boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
         player->m_executer->ChangeBehavior(Behavior::InitializeArgsHomingJump(m_direction, false));
@@ -245,11 +245,11 @@ void HomingJumpCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
     }
 }
 
-void SetLoopPathCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+void SetLoopPathCommand::Execute(const boost::weak_ptr<CharInfo> &receiver) {
     m_flags |= FLAG_RECEIVED;
 }
 
-void GrindCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+void GrindCommand::Execute(const boost::weak_ptr<CharInfo> &receiver) {
     boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
         player->m_executer->ChangeBehavior(Behavior::InitializeArgsGrind(m_path));
@@ -257,7 +257,7 @@ void GrindCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
     }
 }
 
-void SpinDashCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+void SpinDashCommand::Execute(const boost::weak_ptr<CharInfo> &receiver) {
     boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
         player->m_executer->ChangeBehavior(Behavior::InitializeArgs(Behavior::Type::SpinDash));
@@ -265,7 +265,7 @@ void SpinDashCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
     }
 }
 
-void DarkSpinCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+void DarkSpinCommand::Execute(const boost::weak_ptr<CharInfo> &receiver) {
     boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
         player->m_executer->ChangeBehavior(Behavior::InitializeArgsDarkSpin(m_path));
@@ -273,7 +273,7 @@ void DarkSpinCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
     }
 }
 
-void LightDashCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+void LightDashCommand::Execute(const boost::weak_ptr<CharInfo> &receiver) {
     boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
         player->m_executer->ChangeBehavior(Behavior::InitializeArgs(Behavior::Type::LightDash));
@@ -281,7 +281,7 @@ void LightDashCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
     }
 }
 
-void TouchLineCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+void TouchLineCommand::Execute(const boost::weak_ptr<CharInfo> &receiver) {
     boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
         player->m_executer->ChangeBehavior(Behavior::InitializeArgsLineHang(m_charInfo, m_line));
@@ -289,7 +289,7 @@ void TouchLineCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
     }
 }
 
-void TouchHangCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+void TouchHangCommand::Execute(const boost::weak_ptr<CharInfo> &receiver) {
     boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
         player->m_executer->ChangeBehavior(
@@ -298,7 +298,7 @@ void TouchHangCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
     }
 }
 
-void ChaosBlastCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+void ChaosBlastCommand::Execute(const boost::weak_ptr<CharInfo> &receiver) {
     boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
         player->m_executer->ChangeBehavior(Behavior::InitializeArgs(Behavior::Type::ChaosBlast));
@@ -306,7 +306,7 @@ void ChaosBlastCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
     }
 }
 
-void ChaosControlCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+void ChaosControlCommand::Execute(const boost::weak_ptr<CharInfo> &receiver) {
     boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
         player->m_executer->ChangeBehavior(Behavior::InitializeArgs(Behavior::Type::ChaosControl));
@@ -314,7 +314,7 @@ void ChaosControlCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
     }
 }
 
-void PickupWeaponCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+void PickupWeaponCommand::Execute(const boost::weak_ptr<CharInfo> &receiver) {
     boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
         if (player->m_status.Test(PlayerStatus::OnGround) &&
@@ -333,7 +333,7 @@ void PickupWeaponCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
     }
 }
 
-void CastWeaponCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+void CastWeaponCommand::Execute(const boost::weak_ptr<CharInfo> &receiver) {
     boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
         if (player->m_status.Test(PlayerStatus::HasWeapon)) {
@@ -348,7 +348,7 @@ void CastWeaponCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
     }
 }
 
-void AddWeaponCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+void AddWeaponCommand::Execute(const boost::weak_ptr<CharInfo> &receiver) {
     boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
         if (player->m_status.Test(PlayerStatus::HasWeapon)) {
@@ -362,7 +362,7 @@ void AddWeaponCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
     }
 }
 
-void GetItemCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+void GetItemCommand::Execute(const boost::weak_ptr<CharInfo> &receiver) {
     boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
         /* A negative player index stands for player 0 and suppresses the pickup sound. */
@@ -412,7 +412,7 @@ void GetItemCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
     }
 }
 
-void ApproachControlCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+void ApproachControlCommand::Execute(const boost::weak_ptr<CharInfo> &receiver) {
     boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
         player->m_controller->ChangeControl(Control::InitializeArgsApproach(m_action, m_target));
@@ -420,7 +420,7 @@ void ApproachControlCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
     }
 }
 
-void PickupObjectCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+void PickupObjectCommand::Execute(const boost::weak_ptr<CharInfo> &receiver) {
     boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
         player->m_executer->ChangeBehavior(Behavior::InitializeArgsPickupObject(m_target));
@@ -428,7 +428,7 @@ void PickupObjectCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
     }
 }
 
-void ThrowCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+void ThrowCommand::Execute(const boost::weak_ptr<CharInfo> &receiver) {
     boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
         player->m_executer->ChangeBehavior(Behavior::InitializeArgsThrow(m_object));
@@ -436,7 +436,7 @@ void ThrowCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
     }
 }
 
-void TurnOverCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+void TurnOverCommand::Execute(const boost::weak_ptr<CharInfo> &receiver) {
     boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
         player->m_executer->ChangeBehavior(Behavior::InitializeArgsTurnOver(m_target));
@@ -447,7 +447,7 @@ void TurnOverCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
 LaunchCommand::LaunchCommand(int launchFlags, int priority)
     : PlayerCommand(TYPE_LAUNCH, priority), m_launchFlags(launchFlags) {}
 
-void LaunchCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+void LaunchCommand::Execute(const boost::weak_ptr<CharInfo> &receiver) {
     boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
         player->m_executer->ChangeBehavior(Behavior::InitializeArgsLaunch(m_launchFlags));
@@ -458,7 +458,7 @@ void LaunchCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
 StreamCommand::StreamCommand(bool enable, int priority)
     : PlayerCommand(TYPE_STREAM, priority), m_enable(enable) {}
 
-void StreamCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+void StreamCommand::Execute(const boost::weak_ptr<CharInfo> &receiver) {
     boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player && m_enable != 0) {
         player->m_executer->ChangeBehavior(Behavior::InitializeArgs(Behavior::Type::Stream));
@@ -474,7 +474,7 @@ GetOnVehicleCommand::GetOnVehicleCommand(const boost::weak_ptr<Vehicle::TVehicle
 
 GetOnVehicleCommand::~GetOnVehicleCommand() {}
 
-void GetOnVehicleCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+void GetOnVehicleCommand::Execute(const boost::weak_ptr<CharInfo> &receiver) {
     boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
         player->m_executer->ChangeBehavior(Behavior::InitializeArgsDriveVehicle(m_vehicle));
@@ -482,7 +482,7 @@ void GetOnVehicleCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
     }
 }
 
-void StartParallelMoveCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+void StartParallelMoveCommand::Execute(const boost::weak_ptr<CharInfo> &receiver) {
     boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
         player->m_status.Set(PlayerStatus::ParallelMove);
@@ -490,7 +490,7 @@ void StartParallelMoveCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
     }
 }
 
-void EndParallelMoveCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+void EndParallelMoveCommand::Execute(const boost::weak_ptr<CharInfo> &receiver) {
     boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
         player->m_status.Reset(PlayerStatus::ParallelMove);
@@ -498,7 +498,7 @@ void EndParallelMoveCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
     }
 }
 
-void InvincibleCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+void InvincibleCommand::Execute(const boost::weak_ptr<CharInfo> &receiver) {
     boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
         player->SetInvincible(m_enable);
@@ -506,7 +506,7 @@ void InvincibleCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
     }
 }
 
-void IgnoreInputCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+void IgnoreInputCommand::Execute(const boost::weak_ptr<CharInfo> &receiver) {
     boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
         bool cleared = false;
@@ -561,7 +561,7 @@ void IgnoreInputCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
     }
 }
 
-void SetMotionCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+void SetMotionCommand::Execute(const boost::weak_ptr<CharInfo> &receiver) {
     boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
         player->m_motion->SetMotion(m_state, m_blendFrames);
@@ -569,7 +569,7 @@ void SetMotionCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
     }
 }
 
-void SetExternalMotionCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+void SetExternalMotionCommand::Execute(const boost::weak_ptr<CharInfo> &receiver) {
     boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
         player->m_motion->SetExternalMotion(m_motion, m_blendFrames);
@@ -584,7 +584,7 @@ std::string SetExternalMotionCommand::GetDescription() const {
     return CharCommand::GetDescription() + buf;
 }
 
-void StartExternalControlCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+void StartExternalControlCommand::Execute(const boost::weak_ptr<CharInfo> &receiver) {
     boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
         if (!m_controller.expired()) {
@@ -613,7 +613,7 @@ SetGravityCommand::SetGravityCommand(const Vector3 &direction, int priority)
 
 SetGravityCommand::~SetGravityCommand() {}
 
-void SetGravityCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+void SetGravityCommand::Execute(const boost::weak_ptr<CharInfo> &receiver) {
     boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
         /* The original does not mark the command as received here (same in PressGroundCommand). */
@@ -633,7 +633,7 @@ PressGroundCommand::PressGroundCommand(int priority) : PlayerCommand(TYPE_PRESS_
 
 PressGroundCommand::~PressGroundCommand() {}
 
-void PressGroundCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+void PressGroundCommand::Execute(const boost::weak_ptr<CharInfo> &receiver) {
     boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
         /* The original does not mark the command as received here (same in SetGravityCommand). */
@@ -645,7 +645,7 @@ ToSuperCommand::ToSuperCommand(bool enable) : PlayerCommand(TYPE_TO_SUPER, 4), m
 
 ToSuperCommand::~ToSuperCommand() {}
 
-void ToSuperCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+void ToSuperCommand::Execute(const boost::weak_ptr<CharInfo> &receiver) {
     boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
         if (m_enable != 0) {
@@ -667,7 +667,7 @@ void ToSuperCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
     }
 }
 
-void ElectricCircuitCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+void ElectricCircuitCommand::Execute(const boost::weak_ptr<CharInfo> &receiver) {
     boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
         player->m_executer->ChangeBehavior(
@@ -681,7 +681,7 @@ SetLookAtPositionCommand::SetLookAtPositionCommand(const Vector3 &position, floa
 
 SetLookAtPositionCommand::~SetLookAtPositionCommand() {}
 
-void SetLookAtPositionCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+void SetLookAtPositionCommand::Execute(const boost::weak_ptr<CharInfo> &receiver) {
     boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
         player->m_target->SetLookAtPosition(m_position, m_seconds);
@@ -692,7 +692,7 @@ void SetLookAtPositionCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
 ActingAccelerateCommand::ActingAccelerateCommand(float seconds, const Vector3 &direction)
     : PlayerCommand(TYPE_ACTING_ACCELERATE, 4), m_seconds(seconds), m_direction(direction) {}
 
-void ActingAccelerateCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+void ActingAccelerateCommand::Execute(const boost::weak_ptr<CharInfo> &receiver) {
     boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
         CreateAccelerateInput(player->m_controller, player, m_direction, m_seconds);
@@ -703,7 +703,7 @@ void ActingAccelerateCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
 CancelActingCommand::CancelActingCommand(int priority)
     : PlayerCommand(TYPE_CANCEL_ACTING, priority) {}
 
-void CancelActingCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+void CancelActingCommand::Execute(const boost::weak_ptr<CharInfo> &receiver) {
     boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
         if (player->m_controller != NULL) {
@@ -713,7 +713,7 @@ void CancelActingCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
     }
 }
 
-void ResetCameraCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+void ResetCameraCommand::Execute(const boost::weak_ptr<CharInfo> &receiver) {
     if (boost::shared_ptr<CharInfo> info = receiver.lock()) {
         boost::shared_ptr<Player> player = boost::dynamic_pointer_cast<Player>(info);
         if (player) {
@@ -727,7 +727,7 @@ ResetCommand::ResetCommand() : PlayerCommand(TYPE_RESET, 0) {}
 
 ResetCommand::~ResetCommand() {}
 
-void ResetCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+void ResetCommand::Execute(const boost::weak_ptr<CharInfo> &receiver) {
     boost::shared_ptr<PlayerBase> player = GetPlayer(receiver);
     if (player) {
         if (player->m_weapon != NULL && !player->m_status.Test(PlayerStatus::WeaponLocked)) {

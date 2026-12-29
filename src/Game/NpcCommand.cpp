@@ -20,7 +20,7 @@ HideCommand::HideCommand() : NpcCommand(TYPE_HIDE, 4) {}
 HideCommand::~HideCommand() {}
 
 /* Assumes a locked receiver is an Npc (dynamic_pointer_cast result is dereferenced unchecked). */
-void HideCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+void HideCommand::Execute(const boost::weak_ptr<CharInfo> &receiver) {
     if (boost::shared_ptr<CharInfo> info = receiver.lock()) {
         boost::shared_ptr<Npc> npc = boost::dynamic_pointer_cast<Npc>(info);
         if (npc->IsActive()) {
@@ -41,7 +41,7 @@ ShowCommand::ShowCommand(Reason reason, int priority)
 ShowCommand::~ShowCommand() {}
 
 /* Assumes a locked receiver is an Npc with non-null m_controller (both dereferenced unchecked). */
-void ShowCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+void ShowCommand::Execute(const boost::weak_ptr<CharInfo> &receiver) {
     if (boost::shared_ptr<CharInfo> info = receiver.lock()) {
         boost::shared_ptr<Npc> npc = boost::dynamic_pointer_cast<Npc>(info);
         switch (m_reason) {
@@ -78,7 +78,7 @@ EnemyDeadByPlayerCommand::~EnemyDeadByPlayerCommand() {}
 
 /* Passes the dynamic_pointer_cast<Npc> result directly to CallMessageEnemyDeadByPlayer, which
  * dereferences it unchecked when (m_count - 1) % 3 == 0. */
-void EnemyDeadByPlayerCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
+void EnemyDeadByPlayerCommand::Execute(const boost::weak_ptr<CharInfo> &receiver) {
     if (boost::shared_ptr<CharInfo> info = receiver.lock()) {
         boost::shared_ptr<Npc> npc = boost::dynamic_pointer_cast<Npc>(info);
         CallMessageEnemyDeadByPlayer(npc, m_group, m_count);
