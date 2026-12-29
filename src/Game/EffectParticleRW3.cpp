@@ -236,7 +236,7 @@ EffectParticle3DRW3::EffectParticle3DRW3(System::EffectParticle3DDefinition *def
     if ((m_flags & System::ELEMENT_ACTIVE) == 0) {
         return;
     }
-    m_particles = new UnkEffectParticle3DRW3Data[m_maxCount];
+    m_particles = new EffectParticle3DRW3Data[m_maxCount];
     if (m_particles == 0) {
         m_flags &= ~System::ELEMENT_ACTIVE;
         return;
@@ -249,7 +249,7 @@ EffectParticle3DRW3::EffectParticle3DRW3(System::EffectParticle3DDefinition *def
     m_corners[1] = Vector3(-0.5f, 0.5f, 0.0f);
     m_corners[2] = Vector3(0.5f, -0.5f, 0.0f);
     m_corners[3] = Vector3(0.5f, 0.5f, 0.0f);
-    m_size += sizeof(UnkEffectParticle3DRW3Data) * m_maxCount;
+    m_size += sizeof(EffectParticle3DRW3Data) * m_maxCount;
 }
 
 EffectParticle3DRW3::~EffectParticle3DRW3() {

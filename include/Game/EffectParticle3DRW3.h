@@ -15,13 +15,14 @@ struct EffectParticle3DDefinition;
 }
 namespace RW3 {
 
-/* Per-particle render storage, inferred from the vertex and clump operations. */
-struct UnkEffectParticle3DRW3Data {
+/* Per-particle render storage for EffectParticle3DRW3 (struct and member names inferred from the
+ * vertex and clump operations). */
+struct EffectParticle3DRW3Data {
     /* 0x00 */ RwIm3DVertex vertices[4];
     /* 0x90 */ RpClump *clump;
     /* 0x94 */ unsigned char inWorld;
 };
-CHECK_SIZEOF(UnkEffectParticle3DRW3Data, 0x98);
+CHECK_SIZEOF(EffectParticle3DRW3Data, 0x98);
 
 /* Class/base names come from RTTI. Method roles, member names/types and parameter qualifiers
  * are inferred from their users. */
@@ -33,7 +34,7 @@ class EffectParticle3DRW3 : public System::EffectParticle {
     virtual void Update(float deltaTime);
     virtual void Render();
 
-    /* 0x13C */ UnkEffectParticle3DRW3Data *m_particles;
+    /* 0x13C */ EffectParticle3DRW3Data *m_particles;
     /* 0x140 */ RpClump *m_clump;     // Borrowed template for the per-particle clones.
     /* 0x144 */ RwTexture *m_texture; // Borrowed.
     /* 0x148 */ RpWorld *m_world;     // Borrowed.
