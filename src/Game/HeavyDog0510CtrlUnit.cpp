@@ -11,7 +11,6 @@
 #include "Game/ThrowBomb.h"
 #include "Game/AudioManager.h"
 #include "Game/SoundId.h"
-#include "Game/fn_80209B58.h"
 #include "Game/Geometry.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -132,7 +131,7 @@ HeavyDog0510CtrlUnit_Bomb::HeavyDog0510CtrlUnit_Bomb(HeavyDog0510VarParam *param
 
     boost::shared_ptr<ThrowBomb> bomb(m_bomb.lock());
     if (bomb) {
-        UnkParams_80145B58 params(*position, *velocity, m_heavyDog0510Param->m_bombFuseTime, true);
+        ThrowBombParam params(*position, *velocity, m_heavyDog0510Param->m_bombFuseTime, true);
         bomb->Launch(&params);
     }
 }

@@ -146,10 +146,9 @@ class ThrowBombImpl : public ThrowBomb, public boost::enable_shared_from_this<Th
     /* Places the model at matrix (node frame of m_model replaced by it) and moves the effect to
      * its node's position, or to matrix when the effect follows no node. */
     virtual void SetMatrix(const Matrix34 *matrix);
-    /* Starts the bomb at the record's position with its velocity, fuse time (field_0x18) and
-     * explosion radius (field_0x1C), creates the collision object and, when the record's flag is
-     * set, makes the bomb explode on touch. Requires params non-null. */
-    virtual void Launch(const UnkParams_80145B58 *params);
+    /* Starts the bomb with the given values and creates its collision object. Requires params
+     * non-null. */
+    virtual void Launch(const ThrowBombParam *params);
     virtual void Finish();
     virtual void SetAlpha(float alpha);
     virtual float GetAlpha();
@@ -473,18 +472,18 @@ void ThrowBombImpl::UpdateContacts() {
         reinterpret_cast<std::intptr_t>(m_colli.get()), 0);
 }
 
-void ThrowBombImpl::Launch(const UnkParams_80145B58 *params) {
+void ThrowBombImpl::Launch(const ThrowBombParam *params) {
     Matrix34 matrix;
 
     matrix.SetIdentity();
-    matrix.Translate(params->field_0x0);
+    matrix.Translate(params->position);
     SetMatrix(&matrix);
-    m_charInfo->m_position = params->field_0x0;
-    m_charInfo->m_velocity = params->field_0xC;
-    m_timer = params->field_0x18;
-    m_explosionRadius = params->field_0x1C;
+    m_charInfo->m_position = params->position;
+    m_charInfo->m_velocity = params->velocity;
+    m_timer = params->fuseTime;
+    m_explosionRadius = params->explosionRadius;
     CreateCollision();
-    if (params->field_0x20) {
+    if (params->explodeOnTouch) {
         m_explodeOnTouch = true;
     }
     UpdateContacts();
@@ -842,7 +841,7 @@ void ThrowBombTask::Update(float dt) {
     m_bomb.get()->Update(dt);
 }
 
-void SpawnThrowBomb(Task *parent, int kind, const UnkParams_80145B58 *params) {
+void SpawnThrowBomb(Task *parent, int kind, const ThrowBombParam *params) {
     boost::shared_ptr<ThrowBombImpl> bomb =
         boost::shared_ptr<ThrowBombImpl>(new ThrowBombImpl(kind));
 

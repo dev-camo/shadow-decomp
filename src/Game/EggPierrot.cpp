@@ -129,8 +129,7 @@ void BakudanManager::Update() {
                     velocity =
                         RotateY(velocity, yaw + DegreesToRadians(RandomRange(-10.0f, 10.0f)));
                     velocity = RotateX(velocity, DegreesToRadians(RandomRange(-5.0f, 5.0f)));
-                    UnkParams_80145B58 params(start, velocity, m_owner->m_setData.bakudanTime,
-                                              false);
+                    ThrowBombParam params(start, velocity, m_owner->m_setData.bakudanTime, false);
                     bomb->Launch(&params);
                     m_bombs[2].reset();
                     AudioManager::Instance()->Play(SE_EN055_KUMIBOMB, &start, 0,

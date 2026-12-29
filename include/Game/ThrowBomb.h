@@ -1,11 +1,30 @@
 #ifndef GAME_THROWBOMB_H
 #define GAME_THROWBOMB_H
 
-#include "Game/fn_80209B58.h"
+#include "Game/Geometry.h"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
 
 class Task;
+
+/* What SpawnThrowBomb and ThrowBomb::Launch need to start a bomb. The name and those of the members
+ * are inferred from ThrowBombImpl::Launch. */
+struct ThrowBombParam {
+    ThrowBombParam()
+        : position(g_zeroVector), velocity(g_zeroVector), fuseTime(5.0f), explosionRadius(4.0f),
+          explodeOnTouch(true) {}
+    ThrowBombParam(const Vector3 &position_, const Vector3 &velocity_, float fuseTime_,
+                   bool explodeOnTouch_)
+        : position(position_), velocity(velocity_), fuseTime(fuseTime_), explosionRadius(4.0f),
+          explodeOnTouch(explodeOnTouch_) {}
+
+    /* 0x00 */ Vector3 position;
+    /* 0x0C */ Vector3 velocity;
+    /* 0x18 */ float fuseTime; /* in seconds */
+    /* 0x1C */ float explosionRadius;
+    /* 0x20 */ bool explodeOnTouch;
+};
+CHECK_SIZEOF(ThrowBombParam, 0x24);
 
 /* ThrowBomb (class name from RTTI): the interface of the 0xD4-byte ThrowBombImpl objects that
  * CreateThrowBomb and SpawnThrowBomb create (Game/ThrowBomb.cpp). ThrowBombImpl's RTTI lists
@@ -21,7 +40,7 @@ class ThrowBomb {
     /* SpawnThrowBomb passes its params here, and HeavyDog0510CtrlUnit_Bomb's constructor and
      * EggPierrot pass a record built from a position and a velocity (the const pointer is
      * inferred). */
-    virtual void Launch(const UnkParams_80145B58 *params) = 0;
+    virtual void Launch(const ThrowBombParam *params) = 0;
     /* Called by HeavyDog0510CtrlUnit_Bomb's destructor, EggPierrot, and VacuumThrowBomb::OnArrived
      * without arguments. ThrowBombImpl's implementation ends the bomb's task. */
     virtual void Finish() = 0;
@@ -45,7 +64,6 @@ class ThrowBomb {
 };
 CHECK_SIZEOF(ThrowBomb, 0x4);
 
-extern "C" {
 /* Creates a ThrowBombImpl with kind and a 0x30-byte task under parent for it (0x80209CA8), as
  * SpawnThrowBomb does, and returns a weak pointer to the object (name inferred). Of the shared
  * pointers created here only the task's outlives the call, so the bomb lives as long as its task
@@ -58,6 +76,14 @@ extern "C" {
  * ThrowBombImpl. The interface is chosen because HeavyDog0510CtrlUnit_Bomb and EggPierrot call
  * only virtual functions through it. */
 boost::weak_ptr<ThrowBomb> CreateThrowBomb(Task *parent, int kind);
-}
+
+/* Creates a 0xD4-byte ThrowBombImpl with kind (constructor 0x8020CAAC), passes params to Launch,
+ * and creates a 0x30-byte ThrowBombTask under parent for it (0x80209CA8) when that allocation
+ * succeeds (behaviour from its body; name inferred). Of the shared pointers created here only the
+ * task's outlives the call.
+ * Unchecked: Launch is called through the new pointer before the task is allocated, so a failed
+ * object allocation calls through null; if only the task's allocation fails, the object is
+ * destroyed when the function returns. */
+void SpawnThrowBomb(Task *parent, int kind, const ThrowBombParam *params);
 
 #endif

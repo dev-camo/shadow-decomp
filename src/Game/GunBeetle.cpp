@@ -13,7 +13,7 @@
 #include "Game/ResourceManager.h"
 #include "Game/EnemyModel.h"
 #include "Game/EnemyMotionId.h"
-#include "Game/fn_80209B58.h"
+#include "Game/ThrowBomb.h"
 #include "Game/AudioManager.h"
 #include "Game/SoundId.h"
 #include "Game/TaskManager.h"
@@ -114,11 +114,6 @@ UnkGunBeetleWeapon_80194C84::Create(const boost::weak_ptr<CharInfo> &owner, int 
     return new UnkGunBeetleWeapon_80194C84(owner, weaponType);
 }
 
-UnkParams_80145B58::UnkParams_80145B58(const Vector3 &vector0, const Vector3 &vector1, float arg2,
-                                       bool arg3)
-    : field_0x0(vector0), field_0xC(vector1), field_0x18(arg2), field_0x1C(4.0f), field_0x20(arg3) {
-}
-
 void UnkGunBeetleWeapon_80194C84::Update(float dt) {
     static Matrix34 s_matrix;
     if (m_frame != 0) {
@@ -157,11 +152,11 @@ void UnkGunBeetleWeapon_80194C84::Update(float dt) {
                 weapon->field_0x0 = 0;
                 weapon->Shoot();
             } else {
-                UnkParams_80145B58 params(GetMatrixTranslation(s_matrix), g_zeroVector, m_sparkTime,
-                                          false);
-                params.field_0x0 = GetMatrixTranslation(s_matrix);
+                ThrowBombParam params(GetMatrixTranslation(s_matrix), g_zeroVector, m_sparkTime,
+                                      false);
+                params.position = GetMatrixTranslation(s_matrix);
                 SpawnThrowBomb(TaskManager::Instance()->GetTaskRoot(TaskRoot::Enemy), 0, &params);
-                AudioManager::Instance()->Play(SE_EN055_KUMIBOMB, &params.field_0x0, 0,
+                AudioManager::Instance()->Play(SE_EN055_KUMIBOMB, &params.position, 0,
                                                SE_OPTION_POSITION);
             }
         }
