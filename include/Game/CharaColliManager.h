@@ -74,7 +74,7 @@ class CharaColliManager {
      * id. TurnOver passes the collision data and the motion of one model part. group is a full
      * word: BossCharaColli's object passes a word of its record without masking it (0x80179608).
      * descs is const: the same object passes the shape lists of the boss parameter tables
-     * (UnkBossParamRecord::ranges), which the boss files define as constant data in .rodata. */
+     * (BossCollisionDesc::ranges), which the boss files define as constant data in .rodata. */
     boost::shared_ptr<CharaColliBase> CreateGeneralBone(boost::weak_ptr<CharInfo> owner,
                                                         const void *descs, _stMtnPlayWork *motion,
                                                         int group, u16 id);

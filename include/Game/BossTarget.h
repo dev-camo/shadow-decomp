@@ -23,7 +23,7 @@ CHECK_SIZEOF(UnkBossTargetImpl_8017B218, 0x14);
 
 /* BossTarget (class name from RTTI, with Task as its only base): a task that BossCtrl's object
  * creates for a boss (0x8017A18C). Its object creates a Target for each entry of the list at
- * UnkBossParamTable::targets and moves them with the boss's motion (behaviour inferred). */
+ * BossParamTable::targets and moves them with the boss's motion (behaviour inferred). */
 class BossTarget : public Task {
   public:
     BossTarget(Task *parent, BossVarParam *param);
