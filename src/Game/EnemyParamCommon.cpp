@@ -3,6 +3,7 @@
 #include "Game/Enemy.h"
 #include "Game/ResourceManager.h"
 #include "Game/EnemyDataFile.h"
+#include "Game/EnemyMotionId.h"
 #include "Game/Target.h"
 
 /* Indexed by the enemy kind, in the order of s_enemyNames (table name inferred). */
@@ -139,10 +140,24 @@ const EnemyTargetDesc s_eggShadowAndroidTargets[] = {
     {-1, 0x0},
 };
 
-/* Each nonzero entry matches the motion ending in "_bullet" in that enemy's MTP file.
- * The lookup bypasses the last entry for the Shadow Android (table name inferred). */
+/* The motions for GetEnemyVacuumBulletMotionId, by EnemyKind. The enemies with 0 have none. The
+ * lookup bypasses the last entry for the Shadow Android (table name inferred). */
 const unsigned short s_vacuumBulletMotionIds[15] = {
-    48, 3, 0, 12, 0, 22, 6, 5, 8, 0, 0, 5, 22, 8, 1,
+    SOLDIERGUN_BULLET,
+    BEETLEBOMB_BULLET,
+    0,
+    GUNROBOA_BULLET,
+    0,
+    SOLDIERBK_BULLET,
+    WINGBKLARGE_BULLET,
+    WINGBKSMALL_BULLET,
+    BKWORM_BULLET,
+    0,
+    0,
+    NINJABK_BULLET,
+    PAWN_BULLET,
+    EGGHORROR_BULLET,
+    SHADOW_BULLET,
 };
 
 const EnemyTargetDesc *g_enemyTargetDescs[15] = {
