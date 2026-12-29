@@ -22,9 +22,8 @@
  * from 1 times its size, along curves that reach 30 and 200 times the size at one second. The time
  * is tested before it is advanced, so the last scaling can evaluate the curves past one second and
  * overshoot those values. After that second it marks the dark mission as in progress and completes
- * it, if there is one that is not completed yet; then, in any case, it creates the object of kind 9
- * at its position (fn_8034DE08) and finishes (behaviour inferred). Method and member names are
- * inferred. */
+ * it, if there is one that is not completed yet; then, in any case, it makes the pads vibrate and
+ * finishes (behaviour inferred). Method and member names are inferred. */
 class ElecCoreProgram : public Gadget {
   public:
     ElecCoreProgram(Task *parent, SetAdapter *owner);

@@ -26,7 +26,7 @@
 #include "Game/CharCommonCommand.h"
 #include "Game/PlayerCommand.h"
 #include "Game/GameState.h"
-#include "Game/fn_80169BB0.h"
+#include "Game/VibrationRequest.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
 #include "Game/CharaColliManager.h"
@@ -445,7 +445,7 @@ void Walker::ApplyDamage(float damage, const Vector3 *position, const Vector3 *d
             m_damageTimer = 2.0f;
             AudioManager::Instance()->Play(SE_WV82_JVDAMAGE, 0, 0);
             if (!GetDriver().expired()) {
-                fn_8034DF48(4, GetDriver().lock()->GetUserID());
+                Vibration::Start(4, GetDriver().lock()->GetUserID());
             }
         }
     }

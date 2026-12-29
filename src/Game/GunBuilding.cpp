@@ -11,7 +11,7 @@
 #include "Game/GadgetCrash3D.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/SwitchManager.h"
-#include "Game/fn_80169BB0.h"
+#include "Game/VibrationRequest.h"
 #include "Game/ResourceManager.h"
 #include "Game/GadgetData.h"
 #include "Game/CharaColliManager.h"
@@ -86,7 +86,7 @@ void GunBuilding::UpdateBody(float dt) {
         m_model->DeleteAllModels();
         m_model->CreateModel(1, 0);
         m_model->EnableCollisionSetting(1, boost::weak_ptr<CharInfo>(m_charInfo));
-        fn_8034DE08(8, &m_charInfo->m_position, -2);
+        Vibration::StartWithPos(8, &m_charInfo->m_position, Vibration::PAD_ALL);
         m_state = STATE_BROKEN;
         break;
 

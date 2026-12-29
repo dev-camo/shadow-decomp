@@ -14,7 +14,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/UnkGravity_80293928.h"
 #include "Game/SwitchManager.h"
-#include "Game/fn_80169BB0.h"
+#include "Game/VibrationRequest.h"
 #include "Game/AudioManager.h"
 #include "Game/SoundId.h"
 #include "Game/ResourceRequest.h"
@@ -106,7 +106,7 @@ void GravityChangeZone::UpdateBody(float dt) {
         }
 
         SetStageGravityDirection(m_params.gravity);
-        fn_8034DF48(5, -2);
+        Vibration::Start(5, Vibration::PAD_ALL);
 
         if (m_comId != 0) {
             SwitchManager::Instance()->SetState(m_comId, 1);

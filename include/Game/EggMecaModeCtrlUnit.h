@@ -15,7 +15,7 @@
 #include "Game/CharaColliManager.h"
 #include "Game/CollisionManager.h"
 #include "Game/MotionUtility.h"
-#include "Game/fn_80169BB0.h"
+#include "Game/VibrationRequest.h"
 #include "Game/Geometry.h"
 #include "Game/SharedConstants.h"
 #include "boost/shared_ptr.hpp"
@@ -797,7 +797,8 @@ class EggMecaModeCtrlUnit_ATK_JUMP : public EggMecaCtrlUnit {
                 AudioManager::Instance()->Play(SE_ZC052_HAMMER2,
                                                &m_eggMecaParam->m_charInfo->m_position, 0,
                                                SE_OPTION_POSITION);
-                fn_8034DE08(8, &m_eggMecaParam->m_charInfo->m_position, -2);
+                Vibration::StartWithPos(8, &m_eggMecaParam->m_charInfo->m_position,
+                                        Vibration::PAD_ALL);
             }
         } else {
             if (param->m_motionAttribute) {
@@ -990,12 +991,11 @@ class EggMecaModeCtrlUnit_DEATH : public EggMecaCtrlUnit {
         }
     }
 
-    /* When a motion event payload is pending (EggMecaVarParam::m_motionAttribute), calls
-     * fn_8034DF48(8, -2) and clears it; once at the end of the motion, requests
-     * StageAction::Goal. */
+    /* When a motion event payload is pending (EggMecaVarParam::m_motionAttribute), makes the pads
+     * vibrate and clears it; once at the end of the motion, requests StageAction::Goal. */
     virtual bool Update(float arg) {
         if (m_eggMecaParam->m_motionAttribute) {
-            fn_8034DF48(8, -2);
+            Vibration::Start(8, Vibration::PAD_ALL);
             m_eggMecaParam->m_motionAttribute = 0;
         }
         if (!m_finished &&

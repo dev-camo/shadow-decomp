@@ -29,7 +29,7 @@
 #include "Game/MaterialBlink.h"
 #include "Game/MetersToUnits.h"
 #include "Game/MinMax.h"
-#include "Game/fn_80169BB0.h"
+#include "Game/VibrationRequest.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
 #include "Game/SoundId.h"
@@ -264,21 +264,21 @@ void Body::HandleMotionEvents() {
             case EnemyDisplayEvent::DIABLON_DAMAGE:
                 AudioManager::Instance()->Play(SE_ZE065_DAMAGE2, &m_diablon->m_position, 0,
                                                SE_OPTION_POSITION);
-                fn_8034DF48(12, -2);
+                Vibration::Start(12, Vibration::PAD_ALL);
                 break;
             case EnemyDisplayEvent::DIABLON_WIPE_0:
                 break;
             case EnemyDisplayEvent::DIABLON_WIPE_1:
                 AudioManager::Instance()->Play(SE_ZE054_DOWN, &m_diablon->m_position, 0,
                                                SE_OPTION_POSITION);
-                fn_8034DE08(8, &m_diablon->m_position, -2);
+                Vibration::StartWithPos(8, &m_diablon->m_position, Vibration::PAD_ALL);
                 break;
             case EnemyDisplayEvent::DIABLON_WIPE_2:
                 AudioManager::Instance()->Play(SE_ZE055_INMOTION, &m_diablon->m_position, 0,
                                                SE_OPTION_POSITION);
                 break;
             case EnemyDisplayEvent::BOSS_END_VIBRATION:
-                fn_8034DF48(12, -2);
+                Vibration::Start(12, Vibration::PAD_ALL);
                 break;
             }
             break;

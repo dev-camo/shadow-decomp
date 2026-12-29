@@ -16,7 +16,7 @@
 #include "Game/ResourceOneFile.h"
 #include "Game/GameState.h"
 #include "Game/CameraManager.h"
-#include "Game/fn_80169BB0.h"
+#include "Game/VibrationRequest.h"
 #include "Game/Bullet.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
@@ -203,7 +203,7 @@ bool BkWormBase::OnDisplayEvent(EnemyDisplayEvent *event) {
     case EnemyDisplayEvent::BK_WORM_APPEAR:
         CameraManager::Instance()->StartShake(0.5f, SonicteamUSA::System::Camera::CAMERA_SHAKE_WEAK,
                                               0);
-        fn_8034DE08(8, &GetPosition(), -2);
+        Vibration::StartWithPos(8, &GetPosition(), Vibration::PAD_ALL);
         PlaySound(SE_EN035_BKWORMAPPEAR);
         if (g_gameState.currentStage.stageNumber == 601) {
             LaunchEnemyEffectAtDirection(m_enemy->GetPosition(), &s_holeDirection, 0x293);
@@ -224,7 +224,7 @@ bool BkWormBase::OnDisplayEvent(EnemyDisplayEvent *event) {
     case EnemyDisplayEvent::BK_WORM_MOVE:
         CameraManager::Instance()->StartShake(0.5f, SonicteamUSA::System::Camera::CAMERA_SHAKE_WEAK,
                                               0);
-        fn_8034DE08(8, &GetPosition(), -2);
+        Vibration::StartWithPos(8, &GetPosition(), Vibration::PAD_ALL);
         StopHoleEffect(1);
         AudioManager::Instance()->Play(SE_EN035_BKWORMAPPEAR, &m_enemy->GetDestination(), 0,
                                        SE_OPTION_POSITION);

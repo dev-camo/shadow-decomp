@@ -34,7 +34,7 @@
 #include "Game/GameState.h"
 #include "Game/CameraManager.h"
 #include "Game/ResourceKey.h"
-#include "Game/fn_80169BB0.h"
+#include "Game/VibrationRequest.h"
 #include "Game/AudioManager.h"
 #include "Game/SoundId.h"
 #include "Game/Random.h"
@@ -810,7 +810,7 @@ void ThrowBombImpl::Explode() {
             CameraManager::Instance()->StartShake(
                 0.5f, SonicteamUSA::System::Camera::CAMERA_SHAKE_WEAK, 0);
         }
-        fn_8034DE08(8, &m_charInfo->m_position, -2);
+        Vibration::StartWithPos(8, &m_charInfo->m_position, Vibration::PAD_ALL);
         AudioManager::Instance()->Play(SE_EN057_BOMB, &m_charInfo->m_position, 0,
                                        SE_OPTION_POSITION);
     }

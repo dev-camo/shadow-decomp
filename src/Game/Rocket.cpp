@@ -79,7 +79,7 @@ Rocket::Rocket(boost::weak_ptr<CharInfo> owner) {
 }
 
 Rocket::~Rocket() {
-    fn_8034DB60(field_0x68);
+    Vibration::Stop(m_vibration);
 }
 
 void Rocket::Update(float dt) {
@@ -116,17 +116,17 @@ void Rocket::Update(float dt) {
                 m_particleCtrl->PlayRefExternal(-1);
             }
 
-            if (!field_0x68.expired()) {
-                fn_8034DB60(field_0x68);
+            if (!m_vibration.expired()) {
+                Vibration::Stop(m_vibration);
             }
-            field_0x68 = fn_80169B4C(m_rider, 11);
+            m_vibration = fn_80169B4C(m_rider, 11);
             AudioManager::Instance()->Play(SE_CN10_ROCKET, 0, 0);
         }
         break;
 
     case STATE_FLYING:
         if (Move()) {
-            fn_8034DB60(field_0x68);
+            Vibration::Stop(m_vibration);
             m_state = STATE_ARRIVED;
             m_timer = 5.0f;
             UpdateModelMatrix();

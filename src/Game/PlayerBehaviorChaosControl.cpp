@@ -116,7 +116,7 @@ void ChaosControl::Finalize(Type::Id) {
     m_player->m_motionEventHandler.Clear();
     m_player->m_status.Reset(PlayerStatus::BehaviorAttack);
     m_player->m_attack->End();
-    fn_8034DB60(m_vibration);
+    Vibration::Stop(m_vibration);
     if (m_flags.Test(FLAG_SLOW_TIME)) {
         m_player->m_effect->StartSlow();
     } else {
@@ -152,7 +152,7 @@ void ChaosControl::Update(float dt) {
             m_player->m_status.Set(PlayerStatus::BehaviorAttack);
             m_player->m_attack->Start(Attack::KIND_CHAOS_CONTROL);
             m_player->m_effect->StartChaosControl();
-            m_vibration = fn_8034DEE4(8, m_player->GetUserID());
+            m_vibration = Vibration::StartLoop(8, m_player->GetUserID());
             m_mode = MODE_MOVE;
         }
         break;
@@ -175,7 +175,7 @@ void ChaosControl::Update(float dt) {
     case MODE_END:
         m_player->m_sound->PlaySound(0x1C);
         m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
-        fn_8034DB60(m_vibration);
+        Vibration::Stop(m_vibration);
         break;
     case MODE_SLOW_TIME:
         m_player->m_acceleration += m_player->GetUp() * 12.5f;

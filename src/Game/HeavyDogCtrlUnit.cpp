@@ -20,7 +20,7 @@
 #include "Game/ClumpUtility.h"
 #include "Game/LandManager.h"
 #include "Game/ClumpAttribute.h"
-#include "Game/fn_80169BB0.h"
+#include "Game/VibrationRequest.h"
 #include "Game/ScatteringWeapon.h"
 #include "Game/Geometry.h"
 #include "Game/MotionControl.h"
@@ -782,7 +782,7 @@ HeavyDogCtrlUnit_Barrier::HeavyDogCtrlUnit_Barrier(HeavyDogVarParam *param, cons
         effect->SetBasePosition(*position);
         effect->SetTimeScaleSource(&g_gameState.frameTime.character.scale);
     }
-    m_vibration = fn_8034DD9C(8, &m_position, -2);
+    m_vibration = Vibration::StartLoopWithPos(8, &m_position, Vibration::PAD_ALL);
 }
 
 HeavyDogCtrlUnit_Barrier::~HeavyDogCtrlUnit_Barrier() {
@@ -794,7 +794,7 @@ HeavyDogCtrlUnit_Barrier::~HeavyDogCtrlUnit_Barrier() {
     if (m_probe) {
         m_probe.reset();
     }
-    fn_8034DB60(m_vibration);
+    Vibration::Stop(m_vibration);
 }
 
 /* Grows the barrier to the radius in the variables' m_params.barrierRadius over its first half

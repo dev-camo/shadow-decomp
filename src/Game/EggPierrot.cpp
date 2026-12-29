@@ -31,7 +31,7 @@
 #include "Game/AudioManager.h"
 #include "Game/SoundId.h"
 #include "Game/CharaColliManager.h"
-#include "Game/fn_80169BB0.h"
+#include "Game/VibrationRequest.h"
 #include "Game/EnemyManager.h"
 #include "Game/NearZero.h"
 #include "Game/Random.h"
@@ -331,7 +331,7 @@ void PierrotBall::Explode() {
     if (level == 2) {
         vibration = 7;
     }
-    fn_8034DE08(vibration, &m_owner->GetPosition(), -2);
+    Vibration::StartWithPos(vibration, &m_owner->GetPosition(), Vibration::PAD_ALL);
     m_owner->PlaySound(SE_EN079_PIERROT09);
 }
 
@@ -569,7 +569,7 @@ bool EggPierrot::OnDisplayEvent(EnemyDisplayEvent *event) {
     }
     switch (event->id) {
     case EnemyDisplayEvent::EGG_LANDING:
-        fn_8034DE08(10, &GetPosition(), -2);
+        Vibration::StartWithPos(10, &GetPosition(), Vibration::PAD_ALL);
         if (s_variant != -1) {
             static const unsigned short s_attackSounds[3] = {SE_EN086_PIERROT16, SE_EN087_PIERROT17,
                                                              SE_EN088_PIERROT18};

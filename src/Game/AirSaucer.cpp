@@ -17,7 +17,7 @@
 #include "Game/PlayerCalc.h"
 #include "Game/CharCommonCommand.h"
 #include "Game/PlayerCommand.h"
-#include "Game/fn_80169BB0.h"
+#include "Game/VibrationRequest.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
 #include "Game/CollisionResult.h"
@@ -392,7 +392,7 @@ void AirSaucer::Update(float dt) {
 
     if (!m_moveFlags.Test(FLAG_GRINDING) && m_charaColli->IsJustLanded() &&
         !GetDriver().expired()) {
-        fn_8034DF48(10, GetDriver().lock()->GetUserID());
+        Vibration::Start(10, GetDriver().lock()->GetUserID());
     }
     if (m_charaColli->HitDeadSurface()) {
         KillDriver();
@@ -692,7 +692,7 @@ void AirSaucer::UpdateGrindPose(float dt) {
         if (!m_moveFlags.Test(FLAG_GRIND_SETTLED)) {
             m_moveFlags.Set(FLAG_GRIND_SETTLED);
             if (!GetDriver().expired()) {
-                fn_8034DF48(10, GetDriver().lock()->GetUserID());
+                Vibration::Start(10, GetDriver().lock()->GetUserID());
             }
         }
     } else {
@@ -755,7 +755,7 @@ void AirSaucer::ApplyDamage(float damage, const Vector3 *position, const Vector3
     }
 
     if (vibration != -1 && !GetDriver().expired()) {
-        fn_8034DF48(vibration, GetDriver().lock()->GetUserID());
+        Vibration::Start(vibration, GetDriver().lock()->GetUserID());
     }
 }
 

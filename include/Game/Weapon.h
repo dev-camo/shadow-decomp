@@ -82,8 +82,9 @@ Vector2 GetCollisionSize(Kind::Id kind);
  * named matrix in between adds a copy that the original does not have. */
 void PlayShootEffect(Kind::Id kind, const Matrix34 &matrix);
 
-/* These read the kind's entry in the table: the kind of vibration that the player's pad gets for a
- * shot (fn_8034DF48), -1 for none, and whether a vehicle picks the weapon up when it touches it. */
+/* These read the kind's entry in the table: the vibration of the player's pad at a shot (presetType
+ * of Vibration::Start), -1 for none, and whether a vehicle picks the weapon up when it touches
+ * it. */
 int GetVibrationKind(Kind::Id kind);
 bool CanPickUpInVehicle(Kind::Id kind);
 

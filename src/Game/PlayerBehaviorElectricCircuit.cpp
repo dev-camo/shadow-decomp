@@ -11,7 +11,7 @@
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"
 #include "Game/PlayerUtility.h"
-#include "Game/fn_80169BB0.h"
+#include "Game/VibrationRequest.h"
 #include "Game/AudioManager.h"
 #include "Game/SoundId.h"
 
@@ -53,7 +53,7 @@ void ElectricCircuit::Initialize(Type::Id, const InitializeArgs &args) {
     m_player->m_status.Reset(PlayerStatus::OnGround);
     m_player->m_motion->SetMotion(PlayerMotion::STATE_JUMP_DASH, 0.0f);
     m_player->m_effect->StartElectric();
-    fn_8034DF48(1, -2);
+    Vibration::Start(1, Vibration::PAD_ALL);
     m_mode = MODE_START;
 }
 
@@ -67,7 +67,7 @@ void ElectricCircuit::Finalize(Type::Id) {
     m_player->m_rotation.x = zeroRad;
     m_player->m_rotation.z = zeroRad;
     m_player->m_effect->StopElectric();
-    fn_8034DF48(5, -2);
+    Vibration::Start(5, Vibration::PAD_ALL);
 }
 
 void ElectricCircuit::OnCommand(CharCommand *command) {

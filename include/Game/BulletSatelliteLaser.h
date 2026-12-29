@@ -15,7 +15,7 @@ namespace BulletSatelliteLaser {
  * of the weapon kinds SatelliteLaser01 and SatelliteLaser02. At the position of the parameters'
  * lock-on target it starts effect 0x28B and plays SE_SY39_HUGELASER1; once its timer, which starts
  * at 1, has been counted down by the updates' time steps, it creates a CommonBomb there for the
- * owner, plays SE_SY40_HUGELASER2, calls fn_8034DF48(7, -2) and finishes. Without an owner or a
+ * owner, plays SE_SY40_HUGELASER2, makes the pads vibrate and finishes. Without an owner or a
  * target it finishes at once (behaviour inferred). Method and member names are inferred. */
 class SatelliteLaser : public Task {
   public:
@@ -32,7 +32,7 @@ class SatelliteLaser : public Task {
     /* Creates the CommonBomb at m_position for the owner (fn_801DD040) with type 0 and the value 10
      * for KIND_01, and type 1 and the value 18 for any other kind; it hits gadgets and, for
      * Side::Player, enemies or, for Side::Enemy, players and vehicles. Then plays
-     * SE_SY40_HUGELASER2 and calls fn_8034DF48(7, -2), discarding the result. */
+     * SE_SY40_HUGELASER2 and makes the pads vibrate. */
     void Explode();
 
     /* 0x28 */ boost::weak_ptr<CharInfo> m_owner;

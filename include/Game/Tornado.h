@@ -12,7 +12,7 @@
 #include "Game/GadgetModelInfo.h"
 #include "Game/Task.h"
 #include "Game/TornadoCharInfo.h"
-#include "Game/fn_80169BB0.h"
+#include "Game/VibrationRequest.h"
 #include "Game/AudioLoopHandle.h"
 #include "Game/Geometry.h"
 #include "boost/shared_ptr.hpp"
@@ -128,7 +128,7 @@ class TornadoTowing : public Task {
     /* 0x50 */ Vector3 m_direction; /* from the first position to m_start, normalised */
     /* 0x5C */ Vector3 m_top;       /* the top of the cylinder's axis */
     /* 0x68 */ u8 field_0x68[0x4];  /* no code here touches it */
-    /* 0x6C */ boost::weak_ptr<Vibration::RequestHandle> m_effect; /* fn_8034DEE4's object */
+    /* 0x6C */ boost::weak_ptr<Vibration::RequestHandle> m_vibration;
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */
 CHECK_SIZEOF(TornadoTowing, 0x78);

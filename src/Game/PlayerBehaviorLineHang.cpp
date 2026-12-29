@@ -14,7 +14,7 @@
 #include "Game/PlayerHistory.h"
 #include "Game/PlayerMotion.h"
 #include "Game/SoundBase.h"
-#include "Game/fn_80169BB0.h"
+#include "Game/VibrationRequest.h"
 #include "Game/AudioManager.h"
 #include "Game/NearZero.h"
 #include "Game/fn_802285A0.h"
@@ -111,7 +111,7 @@ void LineHang::Initialize(Type::Id previousId, const InitializeArgs &args) {
     m_blendTimer = 0.1f;
     UpdateAnchor();
     m_player->m_sound->PlaySound(0x14);
-    fn_8034DF48(0xA, m_player->GetUserID());
+    Vibration::Start(0xA, m_player->GetUserID());
 }
 
 void LineHang::Finalize(Type::Id) {

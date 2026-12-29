@@ -41,7 +41,7 @@
 #include "Game/StageCameraSystem.h"
 #include "Game/ItemIcon.h"
 #include "Game/StageStatus.h"
-#include "Game/fn_80169BB0.h"
+#include "Game/VibrationRequest.h"
 #include "Game/AudioManager.h"
 #include "Game/NearZero.h"
 #include "Game/WeaponBase.h"
@@ -357,7 +357,7 @@ void AddWeaponCommand::Execute(const boost::weak_ptr<CharInfo> &receiver) {
             }
         }
         player->m_weapon->AddWeapon(m_weaponKind, m_ammo);
-        fn_8034DF48(6, player->GetUserID());
+        Vibration::Start(6, player->GetUserID());
         m_flags |= FLAG_RECEIVED;
     }
 }

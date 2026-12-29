@@ -59,9 +59,9 @@ class PickupObject : public Behavior {
     virtual void Finalize(Type::Id nextId);
     /* ReadyCommand sets FLAG_PICKED_UP, CancelCommand sets FLAG_CANCELLED. */
     virtual void OnCommand(CharCommand *command);
-    /* MODE_REACH sends the object a PickupCommand and plays the sound 0x16, MODE_WAIT_READY
-     * requests a vibration of the pad (fn_8034DF48). The end of the motion sets the status bit
-     * PickupFinished. Requests Idle when FLAG_CANCELLED or FLAG_FINISHED is set. */
+    /* MODE_REACH sends the object a PickupCommand and plays the sound 0x16, MODE_WAIT_READY makes
+     * the player's pad vibrate. The end of the motion sets the status bit PickupFinished. Requests
+     * Idle when FLAG_CANCELLED or FLAG_FINISHED is set. */
     virtual void Update(float dt);
     virtual void PrintDebug();
 

@@ -13,6 +13,7 @@
 #include "boost/scoped_ptr.hpp"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
+#include "Game/VibrationRequest.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
 
@@ -36,10 +37,10 @@ struct Params {
 };
 CHECK_SIZEOF(Params, 0x14);
 
-/* Returns the pattern of the given kind from s_presets (kind 0 to 12; the kind is not checked).
- * The name comes from an assertion of the North American Xbox release (0x2A9D20),
- * "Vibratin::GetPreset() Invalid PresetType:[%d]", which misspells the namespace. */
-const Params &GetPreset(int kind);
+/* Returns the pattern presetType of s_presets (0 to 12, not checked). The name comes from an
+ * assertion of the North American Xbox release (0x2A9D20), "Vibratin::GetPreset() Invalid
+ * PresetType:[%d]", which misspells the namespace. */
+const Params &GetPreset(int presetType);
 
 /* The handle returned for a request: it keeps weak pointers to the requests made for it (one
  * per pad when the request goes to every pad, reserving kMaxUnits slots). Its constructor is USA
@@ -215,10 +216,6 @@ class Manager : public Sonicteam::System::Singleton<Manager> {
     /* Lifecycle state stored in m_state (inferred; kept as int because the PS2 release
      * SLUS-21261 loads m_state as a 4-byte word at 0x655E50). */
     enum State { STATE_STOPPED = 0, STATE_RUNNING = 1 };
-
-    /* Special pad index accepted by IsValidPad, StartRequest and StartRequestWithPos to address
-     * every active unit (name inferred). */
-    enum PadTarget { PAD_ALL = -2 };
 
     Manager();
     ~Manager();

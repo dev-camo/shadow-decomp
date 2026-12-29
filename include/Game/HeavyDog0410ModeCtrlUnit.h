@@ -8,7 +8,7 @@
 #include "Game/HeavyDogCtrlUnit.h"
 #include "Game/HeavyDogVarParam.h"
 #include "Game/MotionUtility.h"
-#include "Game/fn_80169BB0.h"
+#include "Game/VibrationRequest.h"
 #include "Game/Geometry.h"
 #include "Game/MotionControl.h"
 #include "Game/MessageManager.h"
@@ -130,7 +130,7 @@ class HeavyDog0410ModeCtrlUnit_BELOW_HALF : public HeavyDog0410CtrlUnit {
             new BossCtrlUnit_PlayCameraMotion(m_heavyDog0410Param, 12, 0.0f, 0.0f));
         m_heavyDog0410Param->m_battleActive = 0;
         MessageManager::Instance()->EntryMessage(225, 0, 0, 0);
-        fn_8034DF48(12, -2);
+        Vibration::Start(12, Vibration::PAD_ALL);
     }
     virtual ~HeavyDog0410ModeCtrlUnit_BELOW_HALF();
     virtual bool Update(float arg);
@@ -155,7 +155,7 @@ class HeavyDog0410ModeCtrlUnit_DESTROY : public HeavyDog0410CtrlUnit {
         m_heavyDog0410Param->m_battleActive = 0;
         MessageManager::Instance()->EntryMessage(226, 0, 0, 0);
         m_heavyDog0410Param->AddCtrlUnit(new HeavyDogCtrlUnit_DestroyEffect(m_heavyDog0410Param));
-        fn_8034DF48(7, -2);
+        Vibration::Start(7, Vibration::PAD_ALL);
     }
     virtual ~HeavyDog0410ModeCtrlUnit_DESTROY();
     virtual bool Update(float arg);

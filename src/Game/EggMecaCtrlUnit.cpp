@@ -23,7 +23,7 @@
 #include "Game/LandManager.h"
 #include "Game/ClumpAttribute.h"
 #include "Game/PlayerUtility.h"
-#include "Game/fn_80169BB0.h"
+#include "Game/VibrationRequest.h"
 #include "Game/ScaledSinCos.h"
 #include "Game/Geometry.h"
 #include "Game/MotionControl.h"
@@ -1374,7 +1374,7 @@ EggMecaCtrlUnit_ShockWave::EggMecaCtrlUnit_ShockWave(EggMecaVarParam *param, int
         }
     }
 
-    fn_8034DE08(8, &position, -2);
+    Vibration::StartWithPos(8, &position, Vibration::PAD_ALL);
 }
 
 EggMecaCtrlUnit_ShockWave::~EggMecaCtrlUnit_ShockWave() {}

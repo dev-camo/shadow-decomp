@@ -78,8 +78,8 @@ class Bomb : public PartsBase {
      * laser with the strength 4, the damage 1 and the callbacks OnHitBefore and OnHitAfter
      * (SetAttack) and stores the diablon in its m_owner. Then, in either case, stops m_sound,
      * requests SE_ZE052_ELECEXPL at the diablon's position (AudioManager::Play plays nothing when
-     * its sound setup returns null) and asks fn_8034DE08 for an object of kind 7 there with -2,
-     * discarding the result. */
+     * its sound setup returns null) and makes the pads vibrate, more weakly the farther the
+     * character is from there. */
     void Explode();
     /* Asks the diablon's Effect for effect 0x32 (RequestEffect) and, when it locks, passes a
      * matrix with the identity rotation and the translation (m_position.x, 0, m_position.z) to

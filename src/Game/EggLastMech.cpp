@@ -36,7 +36,7 @@
 #include "Game/GameState.h"
 #include "Game/StageStatus.h"
 #include "Game/MessageManager.h"
-#include "Game/fn_80169BB0.h"
+#include "Game/VibrationRequest.h"
 #include "Game/Bullet.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
@@ -423,9 +423,9 @@ void EggLastMech::OnDamage(AttackCallbackParam &param) {
 /* Subtracts param.m_damage from the health and sets it to 0 when the result is below 0, adds 100
  * times the health taken (converted to an int) to the hero gauge when StageStatus::Instance does
  * not return null, and halves m_velocity. When EVENT_HALF_HEALTH has not been played and the health
- * is below 75, creates object 12 at the position (fn_8034DE08) and changes to the Event state with
- * EVENT_HALF_HEALTH; otherwise CreateMaterialBlink creates its object under m_task with the
- * parameters of the model's part 0. */
+ * is below 75, makes the pads vibrate and changes to the Event state with EVENT_HALF_HEALTH;
+ * otherwise CreateMaterialBlink creates its object under m_task with the parameters of the model's
+ * part 0. */
 void EggLastMech::ApplyDamage(AttackCallbackParam &param) {
     float health = m_health;
     /* Compared in the assignment, as in Update. */
@@ -438,7 +438,7 @@ void EggLastMech::ApplyDamage(AttackCallbackParam &param) {
     }
     m_velocity *= 0.5f;
     if (!m_playedEvents.Test(EVENT_HALF_HEALTH) && m_health < 75.0f) {
-        fn_8034DE08(12, &m_position, -2);
+        Vibration::StartWithPos(12, &m_position, Vibration::PAD_ALL);
         ChangeState(AIState::Event::Instance(), EVENT_HALF_HEALTH);
     } else {
         CreateMaterialBlink(m_task, m_model->GetModel()->GetMaterialParam(0), 1.0f, 0.0f, 0.0f,
@@ -483,7 +483,7 @@ void EggLastMech::OnMotionEvent(EnemyMotionEventArg &event) {
                 m_effectController->PlaySoundAtMech(SE_ZF046_START);
                 break;
             case EnemyDisplayEvent::BOSS_END_VIBRATION:
-                fn_8034DF48(7, -2);
+                Vibration::Start(7, Vibration::PAD_ALL);
                 break;
             }
         }

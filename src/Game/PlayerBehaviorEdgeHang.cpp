@@ -14,7 +14,7 @@
 #include "Game/PlayerMotion.h"
 #include "Game/PlayerUtility.h"
 #include "Game/SoundBase.h"
-#include "Game/fn_80169BB0.h"
+#include "Game/VibrationRequest.h"
 #include "Game/CharaColliMoveRecord.h"
 #include "boost/bind.hpp"
 
@@ -84,7 +84,7 @@ void EdgeHang::Initialize(Type::Id, const InitializeArgs &args) {
         m_player->m_status.Set(PlayerStatus::OwnMoveRecord);
     }
     m_player->m_sound->PlaySound(0x12);
-    fn_8034DF48(10, m_player->GetUserID());
+    Vibration::Start(10, m_player->GetUserID());
 }
 
 void EdgeHang::Finalize(Type::Id) {

@@ -10,7 +10,7 @@
 #include "Game/PathCtrl.h"
 #include "Game/TVehicleBase.h"
 #include "Game/BitSet.h"
-#include "Game/fn_80169BB0.h"
+#include "Game/VibrationRequest.h"
 #include "Game/AudioLoopHandle.h"
 #include "Game/GadgetParticleCtrl.h"
 #include "Game/Geometry.h"
@@ -92,8 +92,8 @@ class GunLift : public TVehicleBase {
     /* After TVehicleBase's: clears ELEMENT_ACTIVE of m_effect when it locks, releases m_effect and
      * m_gunParticleCtrl, passes 2 to the gun model's ReleaseMotion, sets m_damageEnabled of the
      * attack objects to false (each only when its collision object and then its attack object
-     * lock), clears m_gunPitch and m_speed, releases the camera request, stops both sounds and
-     * passes m_shotObject to fn_8034DB60. */
+     * lock), clears m_gunPitch and m_speed, releases the camera request, stops both sounds and ends
+     * m_shotVibration. */
     virtual void StopDriving();
     /* Return true (false in TVehicleBase). */
     virtual bool HasWeapon();
@@ -163,9 +163,8 @@ class GunLift : public TVehicleBase {
     /* 0x170 */ Matrix34 m_gunMatrix;
     /* 0x1A0 */ AudioLoopHandle m_moveSound;
     /* 0x1BC */ AudioLoopHandle m_accelerateSound;
-    /* Created with fn_8034DF48(2, -2) at each shot, after the previous one is passed to
-     * fn_8034DB60. */
-    /* 0x1D8 */ boost::weak_ptr<Vibration::RequestHandle> m_shotObject;
+    /* Started at each shot, after the previous one has been stopped. */
+    /* 0x1D8 */ boost::weak_ptr<Vibration::RequestHandle> m_shotVibration;
 };
 CHECK_SIZEOF(Vehicle::GunLift, 0x1E0);
 

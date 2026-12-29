@@ -37,7 +37,7 @@
 #include "Game/EnemyModel.h"
 #include "Game/MotionControl.h"
 #include "Game/MotionUtility.h"
-#include "Game/fn_80169BB0.h"
+#include "Game/VibrationRequest.h"
 #include "Game/EnemyShield.h"
 #include "Game/Random.h"
 #include "Game/EnemyMotion.h"
@@ -527,7 +527,7 @@ bool BkSoldierBase::OnDisplayEvent(EnemyDisplayEvent *event) {
         PlayFootstepEffect();
         break;
     case EnemyDisplayEvent::BK_LANDING:
-        fn_8034DE08(10, &GetPosition(), -2);
+        Vibration::StartWithPos(10, &GetPosition(), Vibration::PAD_ALL);
         PlaySound(SE_EN016_BKLANDING);
         break;
     case EnemyDisplayEvent::BK_SWORD_SWISH:

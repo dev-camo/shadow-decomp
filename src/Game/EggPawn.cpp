@@ -21,7 +21,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/ResourceOneFile.h"
 #include "Game/SharedConstants.h"
-#include "Game/fn_80169BB0.h"
+#include "Game/VibrationRequest.h"
 #include "Game/ResourceManager.h"
 #include "Game/SoundId.h"
 #include "Game/EnemyManager.h"
@@ -248,7 +248,7 @@ bool EggPawnBase::OnDisplayEvent(EnemyDisplayEvent *event) {
     }
     switch (event->id) {
     case EnemyDisplayEvent::EGG_LANDING:
-        fn_8034DE08(10, &GetPosition(), -2);
+        Vibration::StartWithPos(10, &GetPosition(), Vibration::PAD_ALL);
         PlaySound(SE_EN023_EPLANDING);
         return true;
     case EnemyDisplayEvent::EGG_FOOTSTEP:

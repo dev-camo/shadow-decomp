@@ -4,7 +4,6 @@
  * functions last-defined first). */
 #include "Game/Vibration.h"
 #include "Game/NearZero.h"
-#include "Game/fn_80169BB0.h"
 
 namespace Vibration {
 
@@ -81,54 +80,47 @@ RequestWithPos::RequestWithPos(boost::shared_ptr<RequestHandle> handle, int unit
 
 RequestWithPos::~RequestWithPos() {}
 
-} // namespace Vibration
-
-using Vibration::GetPreset;
-using Vibration::Params;
-using Vibration::Request;
-using Vibration::RequestHandle;
-
-boost::weak_ptr<RequestHandle> fn_8034DF48(int kind, int pad) {
-    const Params &params = GetPreset(kind);
-    return Vibration::Manager::Instance()->StartRequest(kind, params, Request::MODE_ONCE, 0.0f, 0,
-                                                        pad);
+boost::weak_ptr<RequestHandle> Start(int presetType, int pad) {
+    const Params &params = GetPreset(presetType);
+    return Manager::Instance()->StartRequest(presetType, params, Request::MODE_ONCE, 0.0f, 0, pad);
 }
 
-boost::weak_ptr<RequestHandle> fn_8034DEE4(int kind, int pad) {
-    const Params &params = GetPreset(kind);
-    return Vibration::Manager::Instance()->StartRequest(kind, params, Request::MODE_LOOP, 0.0f, 0,
-                                                        pad);
+boost::weak_ptr<RequestHandle> StartLoop(int presetType, int pad) {
+    const Params &params = GetPreset(presetType);
+    return Manager::Instance()->StartRequest(presetType, params, Request::MODE_LOOP, 0.0f, 0, pad);
 }
 
-boost::weak_ptr<RequestHandle> fn_8034DE74(int kind, float totalDuration, int pad) {
-    const Params &params = GetPreset(kind);
-    return Vibration::Manager::Instance()->StartRequest(kind, params, Request::MODE_LOOP_TIMED,
-                                                        totalDuration, 0, pad);
+boost::weak_ptr<RequestHandle> StartTimed(int presetType, float totalDuration, int pad) {
+    const Params &params = GetPreset(presetType);
+    return Manager::Instance()->StartRequest(presetType, params, Request::MODE_LOOP_TIMED,
+                                             totalDuration, 0, pad);
 }
 
-boost::weak_ptr<RequestHandle> fn_8034DE08(int kind, const Vector3 *position, int pad) {
-    const Params &params = GetPreset(kind);
-    return Vibration::Manager::Instance()->StartRequestWithPos(kind, params, *position,
-                                                               Request::MODE_ONCE, 0.0f, 0, pad);
+boost::weak_ptr<RequestHandle> StartWithPos(int presetType, const Vector3 *position, int pad) {
+    const Params &params = GetPreset(presetType);
+    return Manager::Instance()->StartRequestWithPos(presetType, params, *position,
+                                                    Request::MODE_ONCE, 0.0f, 0, pad);
 }
 
-boost::weak_ptr<RequestHandle> fn_8034DD9C(int kind, const Vector3 *position, int pad) {
-    const Params &params = GetPreset(kind);
-    return Vibration::Manager::Instance()->StartRequestWithPos(kind, params, *position,
-                                                               Request::MODE_LOOP, 0.0f, 0, pad);
+boost::weak_ptr<RequestHandle> StartLoopWithPos(int presetType, const Vector3 *position, int pad) {
+    const Params &params = GetPreset(presetType);
+    return Manager::Instance()->StartRequestWithPos(presetType, params, *position,
+                                                    Request::MODE_LOOP, 0.0f, 0, pad);
 }
 
-boost::weak_ptr<RequestHandle> fn_8034DD24(int kind, float totalDuration, const Vector3 *position,
-                                           int pad) {
-    const Params &params = GetPreset(kind);
-    return Vibration::Manager::Instance()->StartRequestWithPos(
-        kind, params, *position, Request::MODE_LOOP_TIMED, totalDuration, 0, pad);
+boost::weak_ptr<RequestHandle> StartTimedWithPos(int presetType, float totalDuration,
+                                                 const Vector3 *position, int pad) {
+    const Params &params = GetPreset(presetType);
+    return Manager::Instance()->StartRequestWithPos(
+        presetType, params, *position, Request::MODE_LOOP_TIMED, totalDuration, 0, pad);
 }
 
-void fn_8034DB60(boost::weak_ptr<RequestHandle> &handle) {
+void Stop(boost::weak_ptr<RequestHandle> &handle) {
     if (!handle.expired()) {
         boost::shared_ptr<RequestHandle> locked = handle.lock();
-        Vibration::Manager::Instance()->Stop(locked);
+        Manager::Instance()->Stop(locked);
     }
     handle.reset();
 }
+
+} // namespace Vibration

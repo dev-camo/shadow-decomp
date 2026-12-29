@@ -63,7 +63,7 @@ SuctionPillar::~SuctionPillar() {
     for (int i = 0; i < 2; i++) {
         Target::Release(m_targets[i]);
     }
-    fn_8034DB60(m_commandObject);
+    Vibration::Stop(m_vibration);
 }
 
 void SuctionPillar::UpdateBody(float dt) {
@@ -85,7 +85,7 @@ void SuctionPillar::UpdateBody(float dt) {
             if (m_rise > s_riseLimit) {
                 m_rise = s_riseLimit;
                 m_state = STATE_STOPPED;
-                fn_8034DB60(m_commandObject);
+                Vibration::Stop(m_vibration);
                 AudioManager::Instance()->Play(SE_Z9063_POLESTOP, &m_charInfo->m_position, 0,
                                                SE_OPTION_POSITION);
             } else {
@@ -179,7 +179,7 @@ void SuctionPillar::OnCommand(CharCommand &command) {
             if (m_comId > 0) {
                 SwitchManager::Instance()->SetState(m_comId, 1);
             }
-            m_commandObject = fn_80169B1C(8, &m_charInfo->m_position);
+            m_vibration = fn_80169B1C(8, &m_charInfo->m_position);
         }
         break;
     }

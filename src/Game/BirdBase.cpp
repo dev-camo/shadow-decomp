@@ -20,7 +20,7 @@
 #include "Game/CharaColliManager.h"
 #include "Game/VehicleEffect.h"
 #include "Game/VehicleResource.h"
-#include "Game/fn_80169BB0.h"
+#include "Game/VibrationRequest.h"
 #include "Game/SafeAcos.h"
 #include "Game/VehicleCollision.h"
 #include "Game/Geometry.h"
@@ -383,7 +383,7 @@ void BirdBase::ApplyDamage(float damage, const Vector3 *position, const Vector3 
     }
 
     if (vibration != -1 && !GetDriver().expired()) {
-        fn_8034DF48(vibration, GetDriver().lock()->GetUserID());
+        Vibration::Start(vibration, GetDriver().lock()->GetUserID());
     }
 }
 

@@ -11,7 +11,7 @@
 #include "Game/Task.h"
 #include "Game/BitSet.h"
 #include "Game/GameState.h"
-#include "Game/fn_80169BB0.h"
+#include "Game/VibrationRequest.h"
 #include "Game/Bullet.h"
 #include "Game/ResourceManager.h"
 #include "Game/Weapon.h"
@@ -305,7 +305,7 @@ void WalkerCannonModel::Impl::Update(float dt) {
             m_barrels[m_barrel].m_recoil->m_active = 1;
         }
         if (!m_vehicle->GetDriver().expired()) {
-            fn_8034DF48(2, m_vehicle->GetDriver().lock()->GetUserID());
+            Vibration::Start(2, m_vehicle->GetDriver().lock()->GetUserID());
         }
         m_barrel++;
         if (m_barrel >= 4) {
