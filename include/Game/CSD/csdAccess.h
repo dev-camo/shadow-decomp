@@ -56,7 +56,7 @@ Scene *GetSceneByPath(const char *path, const Project *project, const char **fou
 Scene *GetSceneByName(const char *name, const Project *project, const char **foundName);
 
 /* Looks a node up in a scene's node table. */
-const UnkNodeEntry_80366640 *FindNode(const char *name, const Scene *scene);
+const NodeEntry *FindNode(const char *name, const Scene *scene);
 
 /* Resets an element to the state of a newly created one. */
 void ResetEntry(MotionPattern *entry);

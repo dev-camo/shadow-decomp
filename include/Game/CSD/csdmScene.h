@@ -197,9 +197,9 @@ class CScene : public CResourceBase<Scene>,
      * scene creates a node when it is first asked for and keeps it. A name the scene does not have
      * and a null entry give a pointer that holds none. */
     RCPtr<CNode> GetNode(const char *name);
-    RCPtr<CNode> GetNode(const UnkNodeEntry_80366640 *elementRef);
+    RCPtr<CNode> GetNode(const NodeEntry *elementRef);
     /* A copy of the entry of that name, or an entry with a null name (signature inferred). */
-    UnkNodeEntry_80366640 FindNodeEntry(const char *name);
+    NodeEntry FindNodeEntry(const char *name);
 
     /* The first and last frame of a motion (by name or by its index in the scene's data); a name
      * the scene does not have, or data older than version 2, gives the frame range of the motion
