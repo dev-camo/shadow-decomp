@@ -114,9 +114,10 @@ class BlackDoomCtrlUnit_Disk : public BlackDoomCtrlUnit, public AttackCallbackCo
     virtual ~BlackDoomCtrlUnit_Disk();
     virtual bool Update(float arg);
     virtual void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* Rebuilds m_matrix and m_effectMatrix from the position, the effect offset and the heading
-     * of the velocity. */
-    void fn_80280B68();
+    /* Rebuilds m_matrix at m_position and m_effectMatrix at m_position + m_effectOffset, both
+     * rotated about Y by atan2(-m_velocity.x, -m_velocity.z) (name inferred; behaviour from the
+     * body). */
+    void UpdateMatrices();
 
     /* 0x10 */ float m_radius;
     /* Set once the disk has hit the ground; m_travel then counts the distance since. */
