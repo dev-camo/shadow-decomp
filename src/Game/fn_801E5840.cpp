@@ -100,7 +100,7 @@
 #include "Game/WaitInitialize.h"
 #include "Game/LandManager.h"
 #include "Game/EnemyManager.h"
-#include "Game/fn_801B982C.h"
+#include "Game/CarDriverMotions.h"
 #include "Game/fn_802C8308.h"
 #include "Game/NpcManage.h"
 #include "Game/MissionManager.h"
@@ -147,7 +147,7 @@ extern "C" void CreateSingletons(void) {
     UnkObject_80208D4C::Instance();
     PjsEventScriptSingleton::Instance();
     FogData::Instance();
-    UnkCarResources::Instance();
+    Vehicle::CarDriverMotionsSingleton::Instance();
     CLIGHT::Instance();
     UnkLightColliManager_801EEA70::Instance();
     TTextureChangeManagerSingleton::Instance();
@@ -232,7 +232,7 @@ extern "C" void CreateSingletons(void) {
     Singleton<ElecPanelManager, CreateStatic<ElecPanelManager> >::Instance();
     MissionManager::Instance();
     Singleton<LoadingCsdProject, CreateStatic<LoadingCsdProject> >::Instance();
-    UnkCarResources::Instance();
+    Vehicle::CarDriverMotionsSingleton::Instance();
     BulletManagerSingleton::Instance();
 }
 
