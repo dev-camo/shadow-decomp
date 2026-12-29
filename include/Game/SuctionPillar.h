@@ -7,7 +7,7 @@
 #include "Game/GadgetModelInfo.h"
 #include "Game/Target.h"
 #include "Game/BitSet.h"
-#include "Game/fn_80169BB0.h"
+#include "Game/GadgetUtility.h"
 #include "Game/GadgetParticleCtrl.h"
 #include "Game/Geometry.h"
 #include "boost/shared_ptr.hpp"
@@ -18,9 +18,10 @@ namespace SuctionPillar {
 
 /* SuctionPillar::SuctionPillar (class name from RTTI; the gadget's descriptor is "SUCTION PILLAR"):
  * a pillar that, once its character info receives a VacuumCommand, turns the switch of its com id
- * on (if it has one), makes the pads vibrate (fn_80169B1C) and rises along its local z axis to a
- * fixed height, playing a sound while it moves and another when it stops (behaviour inferred).
- * Method names marked "(name inferred)" are not original; all member names are inferred. */
+ * on (if it has one), makes the pads vibrate (GadgetUtility::StartLoopVibrationWithPos) and rises
+ * along its local z axis to a fixed height, playing a sound while it moves and another when it
+ * stops (behaviour inferred). Method names marked "(name inferred)" are not original; all member
+ * names are inferred. */
 class SuctionPillar : public Gadget {
   public:
     /* m_state values (names inferred from UpdateBody and ReadOwner). */

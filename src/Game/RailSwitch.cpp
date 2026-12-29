@@ -11,7 +11,7 @@
 #include "Game/ColorARGB.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/CharCommonCommand.h"
-#include "Game/fn_80169BB0.h"
+#include "Game/GadgetUtility.h"
 #include "Game/RailRoute.h"
 #include "Game/AudioManager.h"
 #include "Game/ResourceRequest.h"
@@ -157,7 +157,7 @@ void SetRailSwitch::OnDamage(AttackCallbackParam &param) {
             m_flags.Reset(FLAG_ON_SOUND);
         }
 
-        fn_80169B80(9, &m_charInfo->m_position);
+        GadgetUtility::StartVibrationWithPos(9, &m_charInfo->m_position);
         AudioManager::Instance()->Play(SE_Z8053_JUNCTIONSW, &m_charInfo->m_position, 0,
                                        SE_OPTION_POSITION);
 

@@ -26,8 +26,8 @@ class Controller : public Task {
      * the call. */
     Controller(Task *parent, boost::shared_ptr<PathObject> object);
     virtual ~Controller();
-    /* When fn_80169CD0 returns false, counts the wait time down by dt; when it falls below 0 it
-     * becomes 0 and FLAG_WAITING is cleared. Then, by state:
+    /* When GadgetUtility::IsEventAction returns false, counts the wait time down by dt; when it
+     * falls below 0 it becomes 0 and FLAG_WAITING is cleared. Then, by state:
      * - loading: once ResourceManager::GetLoadState returns LOAD_FINISHED for RESOURCE_STAGE_GADGET
      *   and IsStageInitialized returns true, initialises the object, goes on to moving, creates the
      *   path control, updates it once with the object's character info, turns the character info by

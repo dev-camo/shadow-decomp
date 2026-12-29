@@ -29,7 +29,7 @@
 #include "Game/PlayerBehaviorLaunch.h"
 #include "Game/GadgetCharCollision.h"
 #include "Game/TCsdSystem.h"
-#include "Game/fn_80169BB0.h"
+#include "Game/GadgetUtility.h"
 #include "Game/AudioManager.h"
 #include "Game/ResourceRequest.h"
 #include "Game/Geometry.h"
@@ -51,7 +51,7 @@ using Chao::CSD::RCPtr;
 struct GongHitContext {
     GongHitContext() : m_params(0), m_hitCount(0), m_flags(0), m_hit(false) {}
 
-    /* 0x00 */ boost::shared_ptr<UnkObject_801695B8> m_handle;
+    /* 0x00 */ boost::shared_ptr<GadgetUtility::Watcher> m_watcher;
     /* 0x08 */ boost::weak_ptr<GadgetCharInfo> m_charInfo;
     /* 0x10 */ const Gong::GongParams *m_params;
     /* 0x14 */ Vector3 m_position;
@@ -81,7 +81,7 @@ static void LaunchFromModel1(boost::shared_ptr<CharInfo> hit, void *arg) {
         return;
     }
 
-    if (context->m_handle->Check(boost::weak_ptr<CharInfo>(hit))) {
+    if (context->m_watcher->Check(boost::weak_ptr<CharInfo>(hit))) {
         return;
     }
 
@@ -147,7 +147,7 @@ static void LaunchFromModel1(boost::shared_ptr<CharInfo> hit, void *arg) {
     hit->ReceiveCommand(
         new Player::LaunchCommand(Player::Behavior::InitializeArgsLaunch::FLAG_ATTACK, 4));
 
-    fn_80169BB0(boost::weak_ptr<CharInfo>(hit), 5);
+    GadgetUtility::StartVibration(boost::weak_ptr<CharInfo>(hit), 5);
     context->m_hit = true;
 }
 
@@ -184,7 +184,7 @@ static void LaunchFromModel2(boost::shared_ptr<CharInfo> hit, void *arg) {
             Gong::CSD::GongCSD::Create(Gong::CSD::GongCSD::MOTION_RING_50);
         }
 
-        fn_80169BB0(boost::weak_ptr<CharInfo>(hit), 1);
+        GadgetUtility::StartVibration(boost::weak_ptr<CharInfo>(hit), 1);
         context->m_hit = true;
     }
 }
@@ -217,16 +217,16 @@ Gong::Gong(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_model1->EnableMotionYMove();
 
     UpdateModelMatrix();
-    m_handle = fn_801695B8();
+    m_watcher = GadgetUtility::CreateWatcher();
 }
 
 Gong::~Gong() {
-    fn_8016952C(m_handle);
+    GadgetUtility::ReleaseWatcher(m_watcher);
 }
 
 void Gong::UpdateBody(float dt) {
-    if (m_handle.get() != 0) {
-        m_handle->Update(dt);
+    if (m_watcher.get() != 0) {
+        m_watcher->Update(dt);
     }
 
     if (m_model0.get() != 0) {
@@ -297,7 +297,7 @@ void Gong::UpdateModelMatrix() {
 void Gong::OnModel1Collision(ColliDetectArgs &args) {
     GongHitContext context;
 
-    context.m_handle = m_handle;
+    context.m_watcher = m_watcher;
     context.m_charInfo = m_charInfo;
     context.m_params = &m_params;
     context.m_position = m_charInfo->m_position;

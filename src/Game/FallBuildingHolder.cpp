@@ -19,6 +19,7 @@
 #include "Game/GadgetModelInfo.h"
 #include "Game/MotionControl.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/GadgetUtility.h"
 #include "Game/SetAdapterState.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/BitSet.h"
@@ -300,7 +301,7 @@ void FallBuilding::Update(float dt) {
 
                 WeakGadgetParticleCtrl weakParticleCtrl;
                 weakParticleCtrl.ptr = m_particleCtrl;
-                m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
+                m_model->ForAllParts(GadgetUtility::AddPartToParticleCtrl, &weakParticleCtrl);
                 m_particleCtrl->Play(-1);
             }
 

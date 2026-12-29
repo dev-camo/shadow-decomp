@@ -16,7 +16,7 @@
 #include "Game/DebugDisp.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
-#include "Game/UnkFrameSearch_80169E8C.h"
+#include "Game/GadgetUtility.h"
 #include "Game/ResourceManager.h"
 #include "Game/GadgetData.h"
 #include "Game/BulletUtility.h"
@@ -206,10 +206,10 @@ void SetSecurityLaser::UpdateModelMatrices() {
     UpdateBeam();
 
     if (m_beamFrame == 0) {
-        UnkFrameSearch_80169E8C search;
+        GadgetUtility::FrameSearch search;
 
         search.id = 1;
-        m_model->ForAllParts(fn_80169E8C, &search);
+        m_model->ForAllParts(GadgetUtility::FindFrame, &search);
         m_beamFrame = search.frame;
     } else if (m_beamModel.get() != 0 && m_endModel.get() != 0) {
         RwMatrix *ltm = RwFrameGetLTM(m_beamFrame);

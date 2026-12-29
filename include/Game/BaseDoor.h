@@ -67,10 +67,11 @@ class SetBaseDoor : public Gadget {
      * - STATE_START: enters STATE_LOCKED for a key door and STATE_CLOSED otherwise; when m_model is
      *   not null, creates m_particleCtrl (CreateGadgetParticleCtrl, which returns an empty pointer
      *   when its allocation fails) and walks the model's parts with GadgetModelInfo::ForAllParts,
-     *   passing AddPartToParticleCtrl a weak pointer to m_particleCtrl (empty when m_particleCtrl
-     *   is): AddPartToParticleCtrl adds each part's clump to it when it exists. Then passes -1 to
-     *   m_particleCtrl's PlayRefExternal when it exists; when m_motionModel is not null, does the
-     *   same with m_motionParticleCtrl (without the PlayRefExternal call).
+     *   passing GadgetUtility::AddPartToParticleCtrl a weak pointer to m_particleCtrl (empty when
+     *   m_particleCtrl is): GadgetUtility::AddPartToParticleCtrl adds each part's clump to it when
+     *   it exists. Then passes -1 to m_particleCtrl's PlayRefExternal when it exists; when
+     *   m_motionModel is not null, does the same with m_motionParticleCtrl (without the
+     *   PlayRefExternal call).
      * - STATE_LOCKED: when the switch of m_comId is on, enters STATE_UNLOCKED and shows
      *   m_motionModel, requests MOTION_OPEN, passes -1 to m_motionParticleCtrl's Play and calls
      *   m_particleCtrl's Hide (each only when that object exists) and plays SE_Z8060_DOORUNLOCKED.

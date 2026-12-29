@@ -1,29 +1,19 @@
-/* GadgetUtility (file name inferred from RTTI class name GadgetUtility::Watcher): gadget utility
- * helpers for frame/LTM lookup, camera distance culling, effect wrappers, and watcher cooldown
- * tracking. Definitions are in reverse address order (deferred inlining emits functions
- * last-defined first).
+/* The functions that several gadgets share, and GadgetUtility::Watcher (file name inferred from the
+ * namespace of that class, whose name is in the RTTI). Definitions are in reverse address order
+ * (deferred inlining emits functions last-defined first).
  *
- * Preconditions:
- * - Watcher::Check, Watcher::Update: m_impl must be non-null (dereferenced unchecked); the
- *   constructor stores new WatcherImpl() in it without checking it.
- * - fn_80169BE4: position must be non-null, and the camera manager must have unit 0 (also unit 1
- *   when g_gameState.currentStage.isTwoPlayer is non-zero).
- * - fn_80169CD0: StageActionManager::Instance() must return non-null.
- * - AddPartToParticleCtrl, fn_80169E8C, fn_80169F5C: part must be non-null (as supplied by
- *   GadgetModelInfo::ForAllParts); fn_80169F5C also requires non-null userData.
- * - fn_80169EF0: model must be non-null, and matrix must be non-null whenever a matching part and
- *   frame with a non-null LTM are found. */
+ * Unchecked: the constructor of Watcher stores new WatcherImpl() in m_impl, and Check and Update
+ * use it; StageActionManager::Instance() in IsEventAction; the camera manager's units 0 and, in a
+ * two-player stage, 1 in IsFarFromCameras; part in the three callbacks (ForAllParts always passes
+ * one) and userData in CopyPartFrameMatrix; model in GetPartFrameMatrix. */
+#include "Game/GadgetUtility.h"
 #include "Game/CharInfo.h"
 #include "Game/GadgetModelInfo.h"
-#include "Game/UnkFrameSearch_80169E8C.h"
 #include "Game/GameState.h"
 #include "Game/CameraManager.h"
 #include "Game/StageActionManager.h"
-#include "Game/UnkObject_801695B8.h"
-#include "Game/fn_80169BB0.h"
 #include "Game/GadgetParticleCtrl.h"
 #include "Game/ClumpUtility.h"
-#include "Game/fn_80169BE4.h"
 #include "Game/Geometry.h"
 #include "boost/scoped_ptr.hpp"
 #include "boost/shared_ptr.hpp"
@@ -34,19 +24,20 @@
 
 using SonicteamUSA::System::Camera::CameraManager;
 
-struct UnkFrameLtmSearch_80169EF0 {
+namespace GadgetUtility {
+
+/* The user data of CopyPartFrameMatrix (names inferred). */
+struct PartFrameMatrixSearch {
     /* 0x00 */ Matrix34 *matrix;
     /* 0x04 */ int partId;
     /* 0x08 */ int frameId;
     /* 0x0C */ bool found;
 };
-CHECK_SIZEOF(UnkFrameLtmSearch_80169EF0, 0x10);
+CHECK_SIZEOF(PartFrameMatrixSearch, 0x10);
 
-namespace GadgetUtility {
-
-/* GadgetUtility::WatcherImpl (name inferred from GadgetUtility::Watcher): 0x14-byte cooldown
- * tracker with 2 entries of a remaining time and a user number, and a 1.0f default cooldown
- * duration. */
+/* The part of Watcher that its header does not show (name inferred from Watcher): the user ids of
+ * up to two characters, and for each the time until it is forgotten. m_cooldown, the time at the
+ * start, is always 1. */
 class WatcherImpl {
   public:
     struct Entry {
@@ -75,10 +66,9 @@ class WatcherImpl {
 };
 CHECK_SIZEOF(WatcherImpl, 0x14);
 
-} // namespace GadgetUtility
-
-extern "C" GadgetModelPart *fn_80169F5C(GadgetModelPart *part, void *userData) {
-    UnkFrameLtmSearch_80169EF0 *search = static_cast<UnkFrameLtmSearch_80169EF0 *>(userData);
+/* The callback of GetPartFrameMatrix (name inferred). */
+GadgetModelPart *CopyPartFrameMatrix(GadgetModelPart *part, void *userData) {
+    PartFrameMatrixSearch *search = static_cast<PartFrameMatrixSearch *>(userData);
     if (part->id == search->partId) {
         RpClump *clump = part->clump;
         if (clump != 0) {
@@ -111,18 +101,18 @@ extern "C" GadgetModelPart *fn_80169F5C(GadgetModelPart *part, void *userData) {
     return part;
 }
 
-extern "C" bool fn_80169EF0(Matrix34 *matrix, boost::shared_ptr<GadgetModelInfo> model, int partId,
-                            int frameId) {
-    UnkFrameLtmSearch_80169EF0 search = {0, 0, 0, false};
+bool GetPartFrameMatrix(Matrix34 *matrix, boost::shared_ptr<GadgetModelInfo> model, int partId,
+                        int frameId) {
+    PartFrameMatrixSearch search = {0, 0, 0, false};
     search.matrix = matrix;
     search.partId = partId;
     search.frameId = frameId;
-    model->ForAllParts(fn_80169F5C, &search);
+    model->ForAllParts(CopyPartFrameMatrix, &search);
     return search.found;
 }
 
-extern "C" GadgetModelPart *fn_80169E8C(GadgetModelPart *part, void *userData) {
-    UnkFrameSearch_80169E8C *search = static_cast<UnkFrameSearch_80169E8C *>(userData);
+GadgetModelPart *FindFrame(GadgetModelPart *part, void *userData) {
+    FrameSearch *search = static_cast<FrameSearch *>(userData);
     if (search != 0 && part->clump != 0) {
         search->frame = nRenderWare::SearchFrameFromFrameID(
             reinterpret_cast<RwFrame *>(part->clump->object.parent), search->id);
@@ -144,14 +134,14 @@ GadgetModelPart *AddPartToParticleCtrl(GadgetModelPart *part, void *userData) {
     return part;
 }
 
-extern "C" bool fn_80169CD0(void) {
+bool IsEventAction() {
     if (StageActionManager::Instance()->m_actionId == StageAction::Event) {
         return true;
     }
     return false;
 }
 
-extern "C" bool fn_80169BE4(const Vector3 *position, float squaredDistance) {
+bool IsFarFromCameras(const Vector3 *position, float squaredDistance) {
     if (g_gameState.currentStage.isTwoPlayer) {
         bool outOfRange = true;
         if ((CameraManager::Instance()->GetEye(0) - *position).LengthSquared() < squaredDistance) {
@@ -165,34 +155,32 @@ extern "C" bool fn_80169BE4(const Vector3 *position, float squaredDistance) {
     return !((CameraManager::Instance()->GetEye(0) - *position).LengthSquared() < squaredDistance);
 }
 
-extern "C" boost::weak_ptr<Vibration::RequestHandle>
-fn_80169BB0(const boost::weak_ptr<CharInfo> &target, int kind) {
+boost::weak_ptr<Vibration::RequestHandle> StartVibration(const boost::weak_ptr<CharInfo> &target,
+                                                         int presetType) {
     (void)target;
-    return Vibration::Start(kind, 0);
+    return Vibration::Start(presetType, 0);
 }
 
-extern "C" boost::weak_ptr<Vibration::RequestHandle> fn_80169B80(int kind,
-                                                                 const Vector3 *position) {
-    return Vibration::StartWithPos(kind, position, Vibration::PAD_ALL);
+boost::weak_ptr<Vibration::RequestHandle> StartVibrationWithPos(int presetType,
+                                                                const Vector3 *position) {
+    return Vibration::StartWithPos(presetType, position, Vibration::PAD_ALL);
 }
 
-extern "C" boost::weak_ptr<Vibration::RequestHandle>
-fn_80169B4C(const boost::weak_ptr<CharInfo> &target, int kind) {
+boost::weak_ptr<Vibration::RequestHandle>
+StartLoopVibration(const boost::weak_ptr<CharInfo> &target, int presetType) {
     (void)target;
-    return Vibration::StartLoop(kind, 0);
+    return Vibration::StartLoop(presetType, 0);
 }
 
-extern "C" boost::weak_ptr<Vibration::RequestHandle> fn_80169B1C(int kind,
-                                                                 const Vector3 *position) {
-    return Vibration::StartLoopWithPos(kind, position, Vibration::PAD_ALL);
+boost::weak_ptr<Vibration::RequestHandle> StartLoopVibrationWithPos(int presetType,
+                                                                    const Vector3 *position) {
+    return Vibration::StartLoopWithPos(presetType, position, Vibration::PAD_ALL);
 }
 
-extern "C" boost::weak_ptr<Vibration::RequestHandle> fn_80169AEC(int kind, float arg1,
-                                                                 const Vector3 *position) {
-    return Vibration::StartTimedWithPos(kind, arg1, position, Vibration::PAD_ALL);
+boost::weak_ptr<Vibration::RequestHandle>
+StartTimedVibrationWithPos(int presetType, float totalDuration, const Vector3 *position) {
+    return Vibration::StartTimedWithPos(presetType, totalDuration, position, Vibration::PAD_ALL);
 }
-
-namespace GadgetUtility {
 
 WatcherImpl::WatcherImpl() {
     for (int i = 0; i < 2; ++i) {
@@ -244,13 +232,13 @@ bool Watcher::Check(const boost::weak_ptr<CharInfo> &target) {
     return m_impl->Check(target);
 }
 
-} // namespace GadgetUtility
-
-extern "C" boost::shared_ptr<UnkObject_801695B8> fn_801695B8(void) {
-    boost::shared_ptr<GadgetUtility::Watcher> watcher(new GadgetUtility::Watcher());
+boost::shared_ptr<Watcher> CreateWatcher() {
+    boost::shared_ptr<Watcher> watcher(new Watcher());
     return watcher;
 }
 
-extern "C" void fn_8016952C(boost::shared_ptr<UnkObject_801695B8> &object) {
-    object.reset();
+void ReleaseWatcher(boost::shared_ptr<Watcher> &watcher) {
+    watcher.reset();
 }
+
+} // namespace GadgetUtility

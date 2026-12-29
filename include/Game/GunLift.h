@@ -41,12 +41,12 @@ CHECK_SIZEOF(Vehicle::GunLiftSpeeds, 0x10);
  * found and handles the gun. It is built from the parts 0, 1 and 2 of the GUNLIFT.BIN model:
  * UpdateMatrices places part 1 at frame 1 of part 0, turned about y by m_turretYaw, and part 2 at
  * frame 2 of part 1, tilted about x by m_gunPitch; the names lift, turret and gun are inferred from
- * that placement. The frame lookup (fn_80169EF0) leaves its matrix unchanged when the part, the
- * frame or the frame's matrix is missing: the turret is then placed from the identity matrix it
- * starts from, and the gun from whatever m_gunMatrix holds: the previous update's result, or, on
- * the first update, contents the constructor never set (SetVehicle can call SetTransform right
- * after creating the vehicle). Behaviour inferred; method names marked "(name inferred)" and the
- * pointer and reference spellings of the parameters are not original. */
+ * that placement. The frame lookup (GadgetUtility::GetPartFrameMatrix) leaves its matrix unchanged
+ * when the part, the frame or the frame's matrix is missing: the turret is then placed from the
+ * identity matrix it starts from, and the gun from whatever m_gunMatrix holds: the previous
+ * update's result, or, on the first update, contents the constructor never set (SetVehicle can call
+ * SetTransform right after creating the vehicle). Behaviour inferred; method names marked "(name
+ * inferred)" and the pointer and reference spellings of the parameters are not original. */
 class GunLift : public TVehicleBase {
   public:
     /* Bit indices in m_liftFlags (names inferred from OnCommand, Update, StartDriving, and
@@ -65,9 +65,9 @@ class GunLift : public TVehicleBase {
      * UpdateMatrices(0.0f). */
     virtual void SetTransform(const Vector3 *position, const Angle3 *rotation);
     /* Copies the translation and the angles (GetRotYXZ) of frame 10 of part 1 of the turret model
-     * to the non-null arguments. The matrix starts as the identity, and fn_80169EF0 leaves it so
-     * when the part, the frame or the frame's matrix is missing; the identity's translation and
-     * angles are then copied. */
+     * to the non-null arguments. The matrix starts as the identity, and
+     * GadgetUtility::GetPartFrameMatrix leaves it so when the part, the frame or the frame's matrix
+     * is missing; the identity's translation and angles are then copied. */
     virtual void GetSeatTransform(Vector3 *position, Angle3 *rotation);
     /* Clears the angles, the speed, the shot timer and the lift flags, passes 1.0f to SetHealth,
      * builds the character infos and models of the three parts (the turret model is attached to the

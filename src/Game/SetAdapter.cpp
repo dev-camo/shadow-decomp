@@ -12,7 +12,7 @@
 #include "Game/AllocateMemory.h"
 #include "Game/SetAdapter.h"
 #include "Game/SetManager.h"
-#include "Game/fn_80169BE4.h"
+#include "Game/GadgetUtility.h"
 #include "Game/Geometry.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -185,7 +185,7 @@ bool SetAdapter::IsOutOfRange() {
     Vector3 position(m_record->position.x, m_record->position.y, m_record->position.z);
     float range = 100.0f * m_record->range + s_rangeMargin;
     range *= range;
-    return fn_80169BE4(&position, range);
+    return GadgetUtility::IsFarFromCameras(&position, range);
 }
 
 float SetAdapter::GetRangeWithMargin() {

@@ -12,7 +12,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/CharCommonCommand.h"
 #include "Game/PlayerCommand.h"
-#include "Game/fn_80169BB0.h"
+#include "Game/GadgetUtility.h"
 #include "Game/AudioManager.h"
 #include "Game/ResourceRequest.h"
 #include "Game/Geometry.h"
@@ -40,8 +40,9 @@ static const float s_launchSpeeds[16] = {600.0f,  900.0f,  1200.0f, 1500.0f, 180
 /* Launches user (name inferred): sends it an IgnoreInputCommand with the parameter's time and a
  * ClrVelocityCommand, then a SetVelocityCommand along the catapult's y axis, turned by the
  * character info's rotations and the parameters X and Z, with the speed of the parameter's level;
- * calls fn_80169BB0 with a weak pointer to user and kind 5 (the callee ignores the pointer) and
- * sends user a LaunchCommand. Does nothing once the catapult's character info is gone. */
+ * calls GadgetUtility::StartVibration with a weak pointer to user and the preset 5 (the callee
+ * ignores the pointer) and sends user a LaunchCommand. Does nothing once the catapult's character
+ * info is gone. */
 static void LaunchChar(boost::shared_ptr<CharInfo> user, CatapultLaunchContext *context) {
     boost::shared_ptr<GadgetCharInfo> catapultInfo = context->m_charInfo.lock();
 
@@ -83,7 +84,7 @@ static void LaunchChar(boost::shared_ptr<CharInfo> user, CatapultLaunchContext *
 
     user->ReceiveCommand(new SetVelocityCommand(direction, 4));
 
-    fn_80169BB0(boost::weak_ptr<CharInfo>(user), 5);
+    GadgetUtility::StartVibration(boost::weak_ptr<CharInfo>(user), 5);
 
     user->ReceiveCommand(new Player::LaunchCommand(0, 4));
 }

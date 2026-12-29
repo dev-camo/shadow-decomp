@@ -63,7 +63,8 @@ CHECK_SIZEOF(PickupBase, 0x70);
  * zeroes m_radiusSq and takes the object's name (CharInfo::m_name) as the task's name. Its update
  * (0x80168834) calls the object's Update with dt, then finishes the task when the object's
  * TestFlags reports true for TEST_DONE, and also, only when m_radiusSq > 0 (0, a negative value and
- * a NaN skip it), when fn_80169BE4 reports true for the object (behaviour inferred). */
+ * a NaN skip it), when GadgetUtility::IsFarFromCameras reports true for the object (behaviour
+ * inferred). */
 class PickupBaseTask : public Task {
   public:
     PickupBaseTask(Task *parent, const boost::shared_ptr<PickupBase> &unit);

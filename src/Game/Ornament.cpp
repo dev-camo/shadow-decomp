@@ -7,6 +7,7 @@
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/GadgetUtility.h"
 #include "Game/ResourceManager.h"
 #include "Game/GadgetData.h"
 #include "Game/AudioManager.h"
@@ -76,7 +77,7 @@ void ArtWork::Ornament::UpdateBody(float dt) {
             m_particleCtrl = CreateGadgetParticleCtrl();
             WeakGadgetParticleCtrl weakParticleCtrl;
             weakParticleCtrl.ptr = m_particleCtrl;
-            m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
+            m_model->ForAllParts(GadgetUtility::AddPartToParticleCtrl, &weakParticleCtrl);
         }
         if (m_particleCtrl.get() != 0) {
             m_particleCtrl->PlayRefExternal(-1);

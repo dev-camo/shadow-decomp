@@ -8,6 +8,7 @@
  * inlining emits functions last-defined first). */
 #include "Game/FallRoad.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/GadgetUtility.h"
 #include "Game/CameraManager.h"
 #include "Game/SwitchManager.h"
 #include "Game/VibrationRequest.h"
@@ -104,7 +105,7 @@ void FallRoad::UpdateBody(float dt) {
             m_particleCtrl = CreateGadgetParticleCtrl();
             WeakGadgetParticleCtrl weakParticleCtrl;
             weakParticleCtrl.ptr = m_particleCtrl;
-            m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
+            m_model->ForAllParts(GadgetUtility::AddPartToParticleCtrl, &weakParticleCtrl);
             m_particleCtrl->Play(-1);
 
             CameraManager::Instance()->StartShake(0.35f, 2.2f, 10.0f, 0);

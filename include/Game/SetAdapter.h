@@ -144,9 +144,9 @@ class SetAdapter {
     /* Returns whether the object has to remove itself: when the record has FLAG_FINISH, or during a
      * suspension (SuspendSetAdapters) when it lacks FLAG_DS1_SET. */
     bool MustFinish();
-    /* Returns whether no camera is closer than 100 times the record's range plus 50 (fn_80169BE4,
-     * which also tests the second camera while the screen is split); false when the record has
-     * FLAG_ALWAYS_IN_RANGE. */
+    /* Returns whether no camera is closer than 100 times the record's range plus 50
+     * (GadgetUtility::IsFarFromCameras, which also tests the second camera while the screen is
+     * split); false when the record has FLAG_ALWAYS_IN_RANGE. */
     bool IsOutOfRange();
 
     /* Always false in this build. Objects read their record again when it and IsChanged are true,

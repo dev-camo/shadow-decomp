@@ -47,6 +47,7 @@
 #include "Game/GadgetParticleCtrl.h"
 #include "Game/ResourceManager.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/GadgetUtility.h"
 #include "Game/ResourceRequest.h"
 #include "Game/AngleConversion.h"
 #include "Game/DebugDisp.h"
@@ -161,7 +162,7 @@ EggCannonBullet::EggCannonBullet(Task *parent, const Vector3 &start, const Vecto
     {
         WeakGadgetParticleCtrl weakParticleCtrl;
         weakParticleCtrl.ptr = m_particleCtrl;
-        m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
+        m_model->ForAllParts(GadgetUtility::AddPartToParticleCtrl, &weakParticleCtrl);
         m_particleCtrl->Play(-1);
         m_particleCtrl->PlayRefExternal(-1);
     }
@@ -387,7 +388,8 @@ void EggCannon::UpdateModels() {
 void EggCannon::AttachBase() {
     if (m_baseModel) {
         int frame = m_fleet->m_config->m_baseFrames[m_index];
-        fn_80169EF0(&m_baseMatrix, m_fleet->m_model, m_fleet->m_holder->m_params.kind, frame);
+        GadgetUtility::GetPartFrameMatrix(&m_baseMatrix, m_fleet->m_model,
+                                          m_fleet->m_holder->m_params.kind, frame);
     }
 }
 
@@ -417,7 +419,7 @@ void EggCannon::UpdateBaseModelMatrix() {
 
 void EggCannon::AttachBarrel() {
     if (m_barrelModel) {
-        fn_80169EF0(&m_barrelMatrix, m_baseModel, 2, 0xFDF60);
+        GadgetUtility::GetPartFrameMatrix(&m_barrelMatrix, m_baseModel, 2, 0xFDF60);
     }
 }
 
@@ -530,7 +532,7 @@ EggFleet::EggFleet(FleetHolder *holder, SetAdapter *owner)
     {
         WeakGadgetParticleCtrl weakParticleCtrl;
         weakParticleCtrl.ptr = m_particleCtrl;
-        m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
+        m_model->ForAllParts(GadgetUtility::AddPartToParticleCtrl, &weakParticleCtrl);
         if (m_config->m_playsEmitter) {
             m_particleCtrl->PlayRefExternal(m_config->m_emitter);
         }
@@ -580,7 +582,7 @@ void EggFleet::Update(float dt) {
 
             WeakGadgetParticleCtrl weakParticleCtrl;
             weakParticleCtrl.ptr = m_particleCtrl;
-            m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
+            m_model->ForAllParts(GadgetUtility::AddPartToParticleCtrl, &weakParticleCtrl);
             m_particleCtrl->Play(-1);
             m_particleCtrl->PlayRefExternal(-1);
             m_flags.Reset(FLAG_RESTART_PARTICLES);
@@ -792,7 +794,7 @@ void EggFleet::ShowDestruction() {
         {
             WeakGadgetParticleCtrl weakParticleCtrl;
             weakParticleCtrl.ptr = m_particleCtrl;
-            m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
+            m_model->ForAllParts(GadgetUtility::AddPartToParticleCtrl, &weakParticleCtrl);
         }
         m_particleCtrl->Play(9);
     }

@@ -29,13 +29,13 @@ namespace EggBalloon {
  * EGGBALLOON.BIN that this file creates together with its EggBalloonController::Controller
  * (CreateController); the EGG_BALLOON descriptor has no create function. While a command keeps its
  * firing time running it shoots from three of six frames (Weapon::Bullet::Create) or drops bombs
- * from another frame (SpawnThrowBomb); AttackStartCommand::KIND_FAN clears the other kinds'
- * firing, aiming and drop flags, and either sets FLAG_FAN_ATTACK with a new firing time or, when
- * that flag is already set, adds to the firing time; Fire does nothing for it. While either aiming
- * flag is set it turns three of its six aim frames towards the nearest character (towards the zero
- * vector when there is none), and without one it turns all six back towards zero. Update runs Aim
- * and Fire only when fn_80169CD0 returns false, whatever flags and firing time remain set. It
- * switches to its second model set once its health (400 at construction) falls below 300 (see
+ * from another frame (SpawnThrowBomb); AttackStartCommand::KIND_FAN clears the other kinds' firing,
+ * aiming and drop flags, and either sets FLAG_FAN_ATTACK with a new firing time or, when that flag
+ * is already set, adds to the firing time; Fire does nothing for it. While either aiming flag is
+ * set it turns three of its six aim frames towards the nearest character (towards the zero vector
+ * when there is none), and without one it turns all six back towards zero. Update runs Aim and Fire
+ * only when GadgetUtility::IsEventAction returns false, whatever flags and firing time remain set.
+ * It switches to its second model set once its health (400 at construction) falls below 300 (see
  * Update, OnCommand, Aim and OnDamage). Behaviour inferred; method, member and constant names are
  * inferred unless PathObject gives them, and so are the parameters' reference and const
  * spellings. */
@@ -84,8 +84,8 @@ class SetEggBalloon : public PathObject {
     virtual ~SetEggBalloon();
 
     /* Advances the model and each particle control that exists (each pointer is tested for null) by
-     * dt and counts m_hitTimer down to no less than 0; unless fn_80169CD0 returns true, it counts
-     * m_fireTime and m_shotTimer down the same way. Then it runs the state:
+     * dt and counts m_hitTimer down to no less than 0; unless GadgetUtility::IsEventAction returns
+     * true, it counts m_fireTime and m_shotTimer down the same way. Then it runs the state:
      * - STATE_START creates m_particleCtrl when there is a model and enters STATE_STAGE0.
      * - STATE_STAGE0 to STATE_STAGE3 call SetStage with STAGE_DAMAGE_25 to STAGE_DESTROYED once
      *   m_health is below 300, 200 or 100, or is 0 or less, and enter the next state; the first
@@ -93,9 +93,9 @@ class SetEggBalloon : public PathObject {
      *   (GetMessageBranch) if one is selected.
      * - STATE_DEFEATED sets m_timer to 2; once STATE_COUNTDOWN has counted it down to 0 or less, it
      *   enters STATE_FINISHED, sets FLAG_FINISHED and clears the four firing flags (bits 1-4).
-     * Last, when fn_80169CD0 returned false (the second count-down ran), it calls Aim and, while
-     * m_fireTime is above 0, Fire; when it returned true neither runs, even if an aiming flag is
-     * set and m_fireTime is above 0 (USA branch at 0x80146F1C). */
+     * Last, when GadgetUtility::IsEventAction returned false (the second count-down ran), it calls
+     * Aim and, while m_fireTime is above 0, Fire; when it returned true neither runs, even if an
+     * aiming flag is set and m_fireTime is above 0 (USA branch at 0x80146F1C). */
     virtual void Update(float dt);
     /* Builds the character info ("SetEggBalloon") and the model with its first set, attaches the
      * character info to the model's part 0 and, when the attack object of that part still exists,
@@ -149,11 +149,11 @@ class SetEggBalloon : public PathObject {
      * 5 and a clear flag to SpawnThrowBomb (kind 0, the Gadget root). Returns 2 when m_shotInterval
      * is 0 or less (<= 0) and m_shotInterval otherwise, so a NaN interval is returned unchanged. */
     float Drop();
-    /* Unless m_shotTimer is above 0 (a NaN timer is not), stores in it what FireShots returns
-     * for FLAG_FIRE_RIGHT_GUN or FLAG_FIRE_LEFT_GUN, or what Drop returns for FLAG_BOMB_ATTACK,
-     * testing the flags in that order. FLAG_FAN_ATTACK is tested (USA 0x80146068) and Fire then
-     * returns, so KIND_FAN fires nothing even with a positive m_fireTime. Update calls Fire only
-     * when fn_80169CD0 returned false and m_fireTime is above 0. */
+    /* Unless m_shotTimer is above 0 (a NaN timer is not), stores in it what FireShots returns for
+     * FLAG_FIRE_RIGHT_GUN or FLAG_FIRE_LEFT_GUN, or what Drop returns for FLAG_BOMB_ATTACK, testing
+     * the flags in that order. FLAG_FAN_ATTACK is tested (USA 0x80146068) and Fire then returns, so
+     * KIND_FAN fires nothing even with a positive m_fireTime. Update calls Fire only when
+     * GadgetUtility::IsEventAction returned false and m_fireTime is above 0. */
     void Fire();
     /* For each index from first to last - 1: views the nearest character info's position (the zero
      * vector when the weak pointer that PlayerManager::GetNearestPlayer returns for the character
@@ -163,7 +163,7 @@ class SetEggBalloon : public PathObject {
     void AimAt(int first, int last);
     /* Aims the angles 3-5 (FLAG_AIM_RIGHT_GUN) or else 0-2 (FLAG_AIM_LEFT_GUN); without either
      * flag, moves every angle towards 0 by at most half a degree. Update calls it only when
-     * fn_80169CD0 returned false; otherwise the angles keep their values. */
+     * GadgetUtility::IsEventAction returned false; otherwise the angles keep their values. */
     void Aim();
     /* Keeps the frames 0x1E and 0x14 of the model as m_dropFrames, the frames 10 of the shot parts
      * of the given set as m_shotFrames and the frames 1-6 as m_sightFrames, and replaces each

@@ -18,9 +18,8 @@
 #include "Game/GadgetCrash3D.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
-#include "Game/UnkFrameSearch_80169E8C.h"
+#include "Game/GadgetUtility.h"
 #include "Game/SwitchManager.h"
-#include "Game/fn_80169BB0.h"
 #include "Game/Bullet.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
@@ -85,11 +84,11 @@ BAGunShip::BAGunShip(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
             GadgetColliDetectCallback(boost::bind(&BAGunShip::OnHit, this, _1));
     }
 
-    UnkFrameSearch_80169E8C search;
+    GadgetUtility::FrameSearch search;
 
     search.id = 7;
     search.frame = 0;
-    m_model->ForAllParts(fn_80169E8C, &search);
+    m_model->ForAllParts(GadgetUtility::FindFrame, &search);
     m_muzzleFrame = search.frame;
 
     if (m_model.get() != 0) {
@@ -97,7 +96,7 @@ BAGunShip::BAGunShip(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
 
         WeakGadgetParticleCtrl weakParticleCtrl;
         weakParticleCtrl.ptr = m_particleCtrl;
-        m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
+        m_model->ForAllParts(GadgetUtility::AddPartToParticleCtrl, &weakParticleCtrl);
     }
 
     m_target = Target::Create(Target::Status::Weapon);
@@ -268,7 +267,7 @@ void BAGunShip::UpdateBody(float dt) {
             m_generatorManager->Disable();
         }
 
-        fn_80169B80(3, &m_charInfo->m_position);
+        GadgetUtility::StartVibrationWithPos(3, &m_charInfo->m_position);
         Deactivate();
         Finish();
         break;

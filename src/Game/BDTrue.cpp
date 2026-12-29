@@ -7,6 +7,7 @@
 #include "Game/GadgetCharInfo.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/GadgetUtility.h"
 #include "Game/CameraManager.h"
 #include "Game/GadgetParticleCtrl.h"
 #include "Game/ResourceRequest.h"
@@ -69,7 +70,7 @@ BDTrue::BDTrue(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
 
         WeakGadgetParticleCtrl weakParticleCtrl;
         weakParticleCtrl.ptr = m_particleCtrl;
-        m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
+        m_model->ForAllParts(GadgetUtility::AddPartToParticleCtrl, &weakParticleCtrl);
     }
     if (m_particleCtrl.get() != 0) {
         m_particleCtrl->PlayRefExternal(-1);

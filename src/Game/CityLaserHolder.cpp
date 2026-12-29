@@ -16,6 +16,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/MotionControl.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/GadgetUtility.h"
 #include "Game/CameraManager.h"
 #include "Game/SwitchManager.h"
 #include "Game/CharaColliManager.h"
@@ -327,7 +328,7 @@ void CityLaser::SetState(State state) {
 
             WeakGadgetParticleCtrl weakParticleCtrl;
             weakParticleCtrl.ptr = m_particleCtrl;
-            m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
+            m_model->ForAllParts(GadgetUtility::AddPartToParticleCtrl, &weakParticleCtrl);
             m_particleCtrl->PlayRefExternal(-1);
         }
         AudioManager::Instance()->Play(SE_Z1049_LASER1, &m_charInfo->m_position, 0,
@@ -355,7 +356,7 @@ void CityLaser::SetState(State state) {
 
             WeakGadgetParticleCtrl weakParticleCtrl;
             weakParticleCtrl.ptr = m_particleCtrl;
-            m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
+            m_model->ForAllParts(GadgetUtility::AddPartToParticleCtrl, &weakParticleCtrl);
             m_particleCtrl->PlayRefExternal(-1);
         }
         CameraManager::Instance()->StartShake(0.3f, 1.24f, 10.0f, 0);

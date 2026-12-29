@@ -16,6 +16,7 @@
 #include "Game/DebugDisp.h"
 #include "Game/GadgetCrash3D.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/GadgetUtility.h"
 #include "Game/CharCommonCommand.h"
 #include "Game/SharedConstants.h"
 #include "Game/SwitchManager.h"
@@ -129,7 +130,7 @@ void FootingBreak::UpdateBody(float dt) {
             WeakGadgetParticleCtrl weakParticleCtrl;
 
             weakParticleCtrl.ptr = m_particleCtrl;
-            m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
+            m_model->ForAllParts(GadgetUtility::AddPartToParticleCtrl, &weakParticleCtrl);
             m_particleCtrl->Play(-1);
         }
         m_timer += dt;
@@ -149,7 +150,7 @@ void FootingBreak::UpdateBody(float dt) {
             WeakGadgetParticleCtrl weakParticleCtrl;
 
             weakParticleCtrl.ptr = m_particleCtrl;
-            m_model2->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
+            m_model2->ForAllParts(GadgetUtility::AddPartToParticleCtrl, &weakParticleCtrl);
             m_particleCtrl->Play(-1);
         }
         m_timer += dt;

@@ -8,9 +8,7 @@
 /* What the ELEC_FIREWALL and ELEC_CORE gadgets and ElecSecurityCode pass to
  * GadgetModelInfo::ForAllParts as the user data of their part callback FindPartFrame (the same
  * body, one copy in each file): the id of the part to look for and the frame found (names
- * inferred). UnkFrameSearch_80169E8C has the same layout but another meaning: its callback looks up
- * a frame by id below the clump's frame, where these callbacks compare the id with the part's id
- * and take the clump's frame. */
+ * inferred). GadgetUtility::FrameSearch has the same members, but its id is that of a frame. */
 struct PartFrameSearch {
     PartFrameSearch() : id(0), frame(0) {}
 

@@ -58,11 +58,11 @@ struct ParticleEmitter {
 CHECK_SIZEOF(ParticleEmitter, 0x4C);
 
 /* The particle effects of a gadget model. A gadget creates the object with
- * CreateGadgetParticleCtrl, has every part of its model add its clump (AddPartToParticleCtrl),
- * plays the effects by the numbers of the emitters and passes it the time step of each update. An
- * emitter keeps the effect that PlayRef, PlayExternal or PlayRefExternal starts for it. Show, Hide,
- * Clear, Deactivate, Stop, Update and the destructor act on these effects only; an effect that Play
- * starts is left to itself. */
+ * CreateGadgetParticleCtrl, has every part of its model add its clump
+ * (GadgetUtility::AddPartToParticleCtrl), plays the effects by the numbers of the emitters and
+ * passes it the time step of each update. An emitter keeps the effect that PlayRef, PlayExternal or
+ * PlayRefExternal starts for it. Show, Hide, Clear, Deactivate, Stop, Update and the destructor act
+ * on these effects only; an effect that Play starts is left to itself. */
 class GadgetParticleCtrl {
   public:
     /* Collects the emitters of clump; clump may be null. */
@@ -118,10 +118,11 @@ class GadgetParticleCtrl {
 
 CHECK_SIZEOF(GadgetParticle::GadgetParticleCtrl, 0x10);
 
-/* The user data of AddPartToParticleCtrl: a weak pointer in a class of its own (name inferred). The
- * constructor at 0x800CC6C8 and the destructor at 0x800CC62C call the constructor (0x800CC6F8) and
- * the destructor (0x800CC678) of the weak_ptr on the same address, which a bare weak_ptr local does
- * not do: it compiles to inline stores and a weak_count destructor at offset 4. */
+/* The user data of GadgetUtility::AddPartToParticleCtrl: a weak pointer in a class of its own (name
+ * inferred). The constructor at 0x800CC6C8 and the destructor at 0x800CC62C call the constructor
+ * (0x800CC6F8) and the destructor (0x800CC678) of the weak_ptr on the same address, which a bare
+ * weak_ptr local does not do: it compiles to inline stores and a weak_count destructor at offset
+ * 4. */
 struct WeakGadgetParticleCtrl {
     /* 0x0 */ boost::weak_ptr<GadgetParticle::GadgetParticleCtrl> ptr;
 };
@@ -131,13 +132,5 @@ CHECK_SIZEOF(WeakGadgetParticleCtrl, 0x8);
  * inferred). The pointer is null when the allocation fails. */
 boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> CreateGadgetParticleCtrl();
 boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> CreateGadgetParticleCtrl(RpClump *clump);
-/* The part callback with which a gadget gives the clumps of its model to a GadgetParticleCtrl
- * (GadgetModelInfo::ForAllParts): userData is a WeakGadgetParticleCtrl (name inferred). It does
- * nothing for a null userData or when the GadgetParticleCtrl is gone, and returns part, so that
- * every part is visited. */
-GadgetModelPart *AddPartToParticleCtrl(GadgetModelPart *part, void *userData);
-/* Returns whether the running stage action is StageAction::Event (behaviour from its body). The
- * EGG_BALLOON gadget counts its fire time and shot timer down only while it returns false. */
-extern "C" bool fn_80169CD0(void);
 
 #endif

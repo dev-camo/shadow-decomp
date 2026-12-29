@@ -202,8 +202,8 @@ class Bomb : public GadgetPickup::PickupBase {
      * GadgetPickup::PickupBaseTask for it under the Gadget root (only when the allocation succeeds)
      * and calls SetRadius(radius) on the result without testing it for null. The task keeps radius
      * squared and, only when that is > 0 (a NaN skips it), also finishes when no camera is closer
-     * to the bomb than radius (fn_80169BE4; behaviour inferred). The BombServer gadget is the only
-     * caller. */
+     * to the bomb than radius (GadgetUtility::IsFarFromCameras; behaviour inferred). The BombServer
+     * gadget is the only caller. */
     static void Create(const Vector3 *position, const Angle3 *rotation, float radius,
                        const boost::weak_ptr<CharInfo> &owner);
 

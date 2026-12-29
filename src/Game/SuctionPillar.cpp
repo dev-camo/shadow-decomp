@@ -7,6 +7,7 @@
 #include "Game/CharCommandUnit.h"
 #include "Game/DebugDisp.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/GadgetUtility.h"
 #include "Game/MetersToUnits.h"
 #include "Game/SwitchManager.h"
 #include "Game/AudioManager.h"
@@ -51,7 +52,7 @@ SuctionPillar::SuctionPillar(Task *parent, SetAdapter *owner) : Gadget(parent, o
 
         WeakGadgetParticleCtrl weakParticleCtrl;
         weakParticleCtrl.ptr = m_particleCtrl;
-        m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
+        m_model->ForAllParts(GadgetUtility::AddPartToParticleCtrl, &weakParticleCtrl);
     }
     if (m_particleCtrl.get() != 0) {
         m_particleCtrl->PlayRefExternal(-1);
@@ -179,7 +180,7 @@ void SuctionPillar::OnCommand(CharCommand &command) {
             if (m_comId > 0) {
                 SwitchManager::Instance()->SetState(m_comId, 1);
             }
-            m_vibration = fn_80169B1C(8, &m_charInfo->m_position);
+            m_vibration = GadgetUtility::StartLoopVibrationWithPos(8, &m_charInfo->m_position);
         }
         break;
     }

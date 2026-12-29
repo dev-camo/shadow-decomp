@@ -12,6 +12,7 @@
 #include "Game/GadgetCollision.h"
 #include "Game/GadgetStageData.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/GadgetUtility.h"
 #include "Game/UnkGravity_80293928.h"
 #include "Game/SwitchManager.h"
 #include "Game/VibrationRequest.h"
@@ -63,7 +64,7 @@ GravityChangeZone::GravityChangeZone(Task *parent, SetAdapter *owner)
 
     WeakGadgetParticleCtrl weakParticleCtrl;
     weakParticleCtrl.ptr = m_particleCtrl;
-    m_zoneModel->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
+    m_zoneModel->ForAllParts(GadgetUtility::AddPartToParticleCtrl, &weakParticleCtrl);
     m_particleCtrl->PlayExternal(-1);
 }
 

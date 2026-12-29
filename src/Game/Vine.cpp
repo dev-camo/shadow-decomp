@@ -29,7 +29,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/MotionSequenceModule.h"
-#include "Game/UnkFrameSearch_80169E8C.h"
+#include "Game/GadgetUtility.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
 #include "Game/CharaColliManager.h"
@@ -136,9 +136,9 @@ Vine::Vine(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
         m_models[MODEL_SEED]->DisableCollision(s_seed, -1);
     }
 
-    UnkFrameSearch_80169E8C search;
+    GadgetUtility::FrameSearch search;
     search.id = 1;
-    m_models[MODEL_VINE]->ForAllParts(fn_80169E8C, &search);
+    m_models[MODEL_VINE]->ForAllParts(GadgetUtility::FindFrame, &search);
     m_launchFrame = search.frame;
 
     m_target = Target::Create(Target::Status::Weapon);

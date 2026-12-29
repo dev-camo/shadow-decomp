@@ -11,6 +11,7 @@
 #include "Game/CharCommandUnit.h"
 #include "Game/CharInfo.h"
 #include "Game/GadgetTypeInfo.h"
+#include "Game/GadgetUtility.h"
 #include "Game/MetersToUnits.h"
 #include "Game/MissionManager.h"
 #include "Game/SwitchManager.h"
@@ -225,7 +226,7 @@ void BASwitch::SetupModels() {
 
             WeakGadgetParticleCtrl weakParticleCtrl;
             weakParticleCtrl.ptr = m_particleCtrls[i];
-            m_models[i]->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
+            m_models[i]->ForAllParts(GadgetUtility::AddPartToParticleCtrl, &weakParticleCtrl);
         }
         if (m_particleCtrls[i].get() != 0) {
             m_particleCtrls[i]->PlayRefExternal(-1);

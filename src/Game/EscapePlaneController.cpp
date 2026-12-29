@@ -23,6 +23,7 @@
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
 #include "Game/GadgetParticleCtrl.h"
+#include "Game/GadgetUtility.h"
 #include "Game/StageManager.h"
 #include "Game/Geometry.h"
 #include "Game/MissionManager.h"
@@ -163,7 +164,7 @@ bool PathControl::Update(const boost::weak_ptr<CharInfo> &charInfo) {
             return PathManager::Instance()->AdvanceAlongPath(&m_path, 0.0f, PATH_DIRECTION_FORWARD,
                                                              &info->m_position, &rotation, false);
         } else {
-            if (!fn_80169CD0()) {
+            if (!GadgetUtility::IsEventAction()) {
                 if (m_targetSpeed > m_speed) {
                     m_speed += 5.0f * g_gameState.frameTime.character.time;
                     if (m_speed > m_targetSpeed) {
