@@ -37,8 +37,8 @@
 #include "Game/AudioManager.h"
 #include "Game/SoundId.h"
 #include "Game/Target.h"
-#include "Game/UnkCylinder_80034854.h"
-#include "Game/UnkSphere_80035CEC.h"
+#include "Game/RangeCylinderShape.h"
+#include "Game/RangeSphereShape.h"
 #include "Game/CharaColliManager.h"
 #include "Game/EnemyModel.h"
 #include "Game/EnemyMotion.h"
@@ -53,6 +53,10 @@
 
 #include <cmath>
 #include <cstdio>
+
+using SonicteamUSA::System::Range::RangeCylinderShape;
+using SonicteamUSA::System::Range::RangeDesc;
+using SonicteamUSA::System::Range::RangeSphereShape;
 
 namespace BkChaos {
 
@@ -107,7 +111,7 @@ BkChibiChaos::BkChibiChaos(BkChaos *owner) : m_owner(owner), m_flags(0) {
         m_model->UpdateModel();
     }
     /* BKCHIBICHAOS.CCL */
-    const UnkRangeDesc_80037668 *ranges = GetEnemyCollisionData(RESOURCE_BK_CHAOS, 0xD);
+    const RangeDesc *ranges = GetEnemyCollisionData(RESOURCE_BK_CHAOS, 0xD);
     if (m_model && m_charInfo && ranges != 0) {
         m_colli = CharaColliManagerSingleton::Instance()->Create(m_charInfo, ranges,
                                                                  CULLING_GROUP_ENEMY, 0);
@@ -640,19 +644,21 @@ void BkChaos::fn_8019B408(EnemyMotionEventArg &event) {
         switch (data[1]) {
         case 1: {
             m_armStretchCount += 2;
-            UnkSphere_80035CEC sphere(g_zeroVector, MetersToUnits(0.5f * m_bodyScale));
+            RangeSphereShape sphere(g_zeroVector, MetersToUnits(0.5f * m_bodyScale));
             m_attack.Request(EnemyAttackParams(data[1], ATTACK_KIND_BODY,
-                                               EnemyAttackShape(0, &sphere), GetCharInfo()),
+                                               EnemyAttackShape(RANGE_SPHERE, &sphere),
+                                               GetCharInfo()),
                              &center);
             break;
         }
         case 0: {
             m_rolling = true;
-            UnkCylinder_80034854 cylinder(g_zeroVector, Angle3(DegreesToRadians(90.0f), 0.0f, 0.0f),
-                                          ROTATE_ORDER_XYZ, m_bodyScale * MetersToUnits(0.5f),
-                                          m_bodyScale * MetersToUnits(3.0f));
+            RangeCylinderShape cylinder(g_zeroVector, Angle3(DegreesToRadians(90.0f), 0.0f, 0.0f),
+                                        ROTATE_ORDER_XYZ, m_bodyScale * MetersToUnits(0.5f),
+                                        m_bodyScale * MetersToUnits(3.0f));
             m_attack.Request(EnemyAttackParams(data[1], ATTACK_KIND_BODY,
-                                               EnemyAttackShape(3, &cylinder), GetCharInfo()),
+                                               EnemyAttackShape(RANGE_CYLINDER, &cylinder),
+                                               GetCharInfo()),
                              &center);
             break;
         }

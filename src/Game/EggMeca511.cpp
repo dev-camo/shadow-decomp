@@ -18,18 +18,21 @@
 #include "Game/PJSLauncher.h"
 #include "Game/ResourceOneFile.h"
 #include "Game/ResourceManager.h"
-#include "Game/UnkSphere_80035CEC.h"
+#include "Game/RangeSphereShape.h"
 #include "Game/Geometry.h"
 #include "Game/MessageManager.h"
 #include "Game/TaskManager.h"
 #include "boost/shared_ptr.hpp"
 
-static UnkSphere_80035CEC s_sphere(Vector3(0.0f, 0.0f, 0.0f), 25.0f);
+using SonicteamUSA::System::Range::RangeDesc;
+using SonicteamUSA::System::Range::RangeSphereShape;
+
+static RangeSphereShape s_sphere(Vector3(0.0f, 0.0f, 0.0f), 25.0f);
 static Vector3 s_unitY(0.0f, 1.0f, 0.0f);
 
 /* The boss parameter tables that Init hands to the variables (see BossVarParam.h). */
-static const UnkRangeDesc_80037668 s_recordData[] = {
-    {{0, &s_sphere}, 0x80, 30},
+static const RangeDesc s_recordData[] = {
+    {{RANGE_SPHERE, &s_sphere}, 0x80, 30},
     {{0, 0}, 0, 0},
 };
 

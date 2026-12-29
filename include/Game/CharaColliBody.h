@@ -20,19 +20,17 @@ namespace CharaColli {
  * allocates 0x64 bytes for it (0x800C86EC). */
 class CharaColliBody : public CharaColliBaseCharInfo {
   public:
-    /* desc, position and rotation are passed on to the range factory (with ROTATE_ORDER_XYZ, not
-     * with order); group, id and owner are passed on unchanged to CharaColliBaseCharInfo's
-     * constructor. group is unsigned: the creator functions zero-extend it (clrlwi) right before
-     * they call this constructor, CharaColliBodyCharInfo's, CharaColliGeneralCharInfo's,
-     * CharaColliGeneral's and CharaColliGeneralBone's, which all pass it down unchanged; the clrlwi
-     * are at 0x800C8720, 0x800C8258, 0x800C8328, 0x800C87FC and 0x800C7FDC in USA (GUPE8P),
-     * 0x800C8ACC, 0x800C8604, 0x800C86D4, 0x800C8BA8 and 0x800C8388 in Japan (GUPJ8P) and
-     * 0x800C8B08, 0x800C8640, 0x800C8710, 0x800C8BE4 and 0x800C83C4 in PAL (GUPP8P). id is also
-     * unsigned: both forms of CharaColliManager::Create forward their u16 argument without sign
-     * extension. */
-    CharaColliBody(const UnkRangeDesc_80037668 *desc, const Vector3 &position,
-                   const Angle3 &rotation, RotateOrder order, u16 group, u16 id,
-                   boost::weak_ptr<CharInfo> owner);
+    /* desc, position and rotation are passed on to CreateRange (with ROTATE_ORDER_XYZ, not with
+     * order); group, id and owner are passed on unchanged to CharaColliBaseCharInfo's constructor.
+     * group is unsigned: the creator functions zero-extend it (clrlwi) right before they call this
+     * constructor, CharaColliBodyCharInfo's, CharaColliGeneralCharInfo's, CharaColliGeneral's and
+     * CharaColliGeneralBone's, which all pass it down unchanged; the clrlwi are at 0x800C8720,
+     * 0x800C8258, 0x800C8328, 0x800C87FC and 0x800C7FDC in USA (GUPE8P), 0x800C8ACC, 0x800C8604,
+     * 0x800C86D4, 0x800C8BA8 and 0x800C8388 in Japan (GUPJ8P) and 0x800C8B08, 0x800C8640,
+     * 0x800C8710, 0x800C8BE4 and 0x800C83C4 in PAL (GUPP8P). id is also unsigned: both forms of
+     * CharaColliManager::Create forward their u16 argument without sign extension. */
+    CharaColliBody(const Range::RangeDesc *desc, const Vector3 &position, const Angle3 &rotation,
+                   RotateOrder order, u16 group, u16 id, boost::weak_ptr<CharInfo> owner);
     virtual ~CharaColliBody();
 
     virtual u16 UnkSlot0();
@@ -75,10 +73,9 @@ class CharaColliBody : public CharaColliBaseCharInfo {
     /* 0x40 */ Vector3 m_position; /* name inferred from GetPosition and SetPosition */
     /* 0x4C */ Angle3 m_rotation;  /* name inferred from SetRotation */
     /* CharaColliBodyCharInfo copies CharInfo::m_rotateOrder into it; UnkSlot33 passes it to the
-     * range's slot 18 after the position and the rotation. */
+     * range's SetTransform after the position and the rotation. */
     /* 0x58 */ RotateOrder m_rotateOrder;
-    /* The range that the factory creates in the constructor; the destructor deletes it (name
-     * inferred). */
+    /* The range, which the constructor creates and the destructor deletes (name inferred). */
     /* 0x5C */ Range::RangeBase *m_range;
     /* Not accessed by this class or CharaColliBodyCharInfo. */
     /* 0x60 */ u32 field_0x60;

@@ -16,7 +16,7 @@ using SonicteamUSA::System::Range::RangeBase;
 CollisionResult::~CollisionResult() {
     /* Recheck ownership after deleting the range. An end marker owns neither object. */
     RangeBase *range = m_range;
-    if (!IsEndMarker() && m_targetPointer == 0 && range != 0 && range->field_0x14 == -1) {
+    if (!IsEndMarker() && m_targetPointer == 0 && range != 0 && range->m_type == RANGE_TRIANGLE) {
         delete range;
     }
     if (!IsEndMarker() && m_detail != 0) {
@@ -27,7 +27,7 @@ CollisionResult::~CollisionResult() {
 
 u32 CollisionResult::GetRangeFlags() const {
     if (m_range != 0) {
-        return m_range->flags;
+        return m_range->m_flags;
     }
     return 0;
 }

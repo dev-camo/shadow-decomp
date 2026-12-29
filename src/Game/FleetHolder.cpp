@@ -227,7 +227,7 @@ void EggCannonBullet::Update(float dt) {
         if (hits) {
             for (CollisionResultIterator iterator = hits->Begin(); iterator != hits->End();
                  iterator++) {
-                if ((*iterator)->m_range->flags & 0x40018) {
+                if ((*iterator)->m_range->m_flags & 0x40018) {
                     continue;
                 }
                 boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> target =

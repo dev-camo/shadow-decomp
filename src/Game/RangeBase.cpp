@@ -17,44 +17,41 @@ namespace SonicteamUSA {
 namespace System {
 namespace Range {
 
-RangeBase::RangeBase(s32 arg0, const Vector3 &vector, u32 flags, u32 arg3,
+RangeBase::RangeBase(s32 type, const Vector3 &position, u32 flags, u32 id,
                      boost::weak_ptr<CharaColli::CharaColliBase> owner)
-    : field_0x4(vector), field_0x14(arg0), field_0x19(1), flags(flags), field_0x20(arg3),
-      field_0x24(owner) {}
+    : m_position(position), m_type(type), m_enabled(true), m_flags(flags), m_id(id),
+      m_owner(owner) {}
 
 RangeBase::~RangeBase() {}
 
-void RangeBase::UnkSlot21() {
-    const u8 xAxisBit = 2;
-    const u8 yAxisBit = 4;
-    const u8 zAxisBit = 8;
-
-    const Vector3 &vector = UnkSlot1();
-    if (0.0f == vector.x && 0.0f == vector.y && 0.0f == vector.z) {
-        field_0x18 = 0;
+void RangeBase::UpdateTransformFlags() {
+    const Vector3 &center = GetCenter();
+    if (0.0f == center.x && 0.0f == center.y && 0.0f == center.z) {
+        m_transformFlags = 0;
     } else {
-        field_0x18 = 1;
+        m_transformFlags = TRANSFORM_HAS_OFFSET;
     }
 
-    const Angle3 *axes = UnkSlot2();
-    if (0.0f != axes->x) {
-        field_0x18 |= xAxisBit;
+    const Angle3 *rotation = GetRotation();
+    if (0.0f != rotation->x) {
+        m_transformFlags |= TRANSFORM_ROTATED_X;
     }
-    if (0.0f != axes->y) {
-        field_0x18 |= yAxisBit;
+    if (0.0f != rotation->y) {
+        m_transformFlags |= TRANSFORM_ROTATED_Y;
     }
-    if (0.0f != axes->z) {
-        field_0x18 |= zAxisBit;
+    if (0.0f != rotation->z) {
+        m_transformFlags |= TRANSFORM_ROTATED_Z;
     }
 }
 
-bool RangeBase::fn_80029118(const RangeBase *other) const {
-    float radius = 0.001f + (field_0x10 + other->field_0x10);
-    return DistanceSquared(field_0x4, other->field_0x4) <= radius * radius;
+bool RangeBase::TestBoundingSpheres(const RangeBase *other) const {
+    float radius = 0.001f + (m_boundingRadius + other->m_boundingRadius);
+    return DistanceSquared(m_position, other->m_position) <= radius * radius;
 }
 
-bool RangeBase::fn_80028F64(const Vector3 *point, const Line *segment, float radius,
-                            Vector3 *closest, float *distanceSq) {
+bool RangeBase::IsNearVerticalLine(const Vector3 *point, const Line *segment, float radius,
+                                   Vector3 *closest, float *distanceSq) {
+    //! @bug Every caller passes the square of its radius already, which is squared again here.
     float radiusSq = radius * radius;
     float dx = point->x - segment->start.x;
     float dz = point->z - segment->start.z;
@@ -99,15 +96,15 @@ bool RangeBase::fn_80028F64(const Vector3 *point, const Line *segment, float rad
 }
 
 RotateOrder RangeBase::GetOwnerRotateOrder() {
-    boost::shared_ptr<CharaColli::CharaColliBase> owner = field_0x24.lock();
+    boost::shared_ptr<CharaColli::CharaColliBase> owner = m_owner.lock();
     if (owner) {
         return owner->GetRotateOrder();
     }
     return ROTATE_ORDER_XYZ;
 }
 
-void RangeBase::fn_80028CA4() {
-    boost::shared_ptr<CharaColli::CharaColliBase> owner = field_0x24.lock();
+void RangeBase::UpdateOwnerTransform() {
+    boost::shared_ptr<CharaColli::CharaColliBase> owner = m_owner.lock();
     if (owner) {
         owner->UnkSlot29();
         /* The original destroys owner on this path before its own exit, as this return does. */

@@ -115,7 +115,7 @@ void BkWormBase::fn_801A7FA0() {
 }
 
 void BkWormBase::fn_801A8020(AttackCallbackParam *param) {
-    if (param->m_defenderRange != 0 && param->m_defenderRange->field_0x20 == 0xBBF) {
+    if (param->m_defenderRange != 0 && param->m_defenderRange->m_id == 0xBBF) {
         EnemyStatusCommon::fn_801A8020(param);
         return;
     }

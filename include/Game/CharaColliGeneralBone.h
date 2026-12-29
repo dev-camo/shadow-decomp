@@ -19,10 +19,10 @@ namespace CharaColli {
  * allocates 0x70 bytes for it (0x800C7FAC). */
 class CharaColliGeneralBone : public CharaColliGeneralCharInfo {
   public:
-    /* motion is the control whose transforms the ranges follow: each range's word at 0x20 is the
-     * node id passed to stMtnGetNodeTransform (0x800C3BF4). owner, descs, group and id are passed
-     * on unchanged to CharaColliGeneralCharInfo's constructor. */
-    CharaColliGeneralBone(boost::weak_ptr<CharInfo> owner, const UnkRangeDesc_80037668 *descs,
+    /* motion is the control whose transforms the ranges follow: each range's id is the node id
+     * passed to stMtnGetNodeTransform (0x800C3BF4). owner, descs, group and id are passed on
+     * unchanged to CharaColliGeneralCharInfo's constructor. */
+    CharaColliGeneralBone(boost::weak_ptr<CharInfo> owner, const Range::RangeDesc *descs,
                           _stMtnPlayWork *motion, u16 group, u16 id);
     virtual ~CharaColliGeneralBone();
 

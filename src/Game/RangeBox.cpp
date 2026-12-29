@@ -1,5 +1,5 @@
 /* SonicteamUSA::System::Range::RangeBox (USA (GUPE8P) 0x80029378 to 0x8002DC88), followed in the
- * link by RangeCapsule's file. Besides the class's own functions it defines UnkBox_8002DBC8's
+ * link by RangeCapsule's file. Besides the class's own functions it defines RangeBoxShape's
  * constructor and keeps the out-of-line copies of inline functions that the other range files call
  * too (CollisionHitInfo's accessors, the world matrix and half-size accessors and the angle
  * helper).
@@ -10,9 +10,10 @@
 #include "Game/RangeBox.h"
 
 #include "Game/CharaColliBase.h"
+#include "Game/RangeCapsule.h"
+#include "Game/RangeDesc.h"
 #include "Game/RangeSphere.h"
 #include "Game/ToRwV3d.h"
-#include "Game/UnkRangeDesc_80037668.h"
 #include "boost/shared_ptr.hpp"
 #include <cmath>
 
@@ -20,22 +21,22 @@ using Sonicteam::System::Geometry::Line;
 using Sonicteam::System::Geometry::Sphere;
 using SonicteamUSA::System::Collision::CollisionHitInfo;
 
-UnkBox_8002DBC8::UnkBox_8002DBC8(const Vector3 &center, const Vector3 &halfSize,
-                                 const Angle3 &rotation, RotateOrder order)
-    : m_center(ToRwV3d(center)), m_halfSize(ToRwV3d(halfSize)), m_rotation(rotation),
-      m_order(order) {}
-
 namespace SonicteamUSA {
 namespace System {
 namespace Range {
 
+RangeBoxShape::RangeBoxShape(const Vector3 &center, const Vector3 &halfSize, const Angle3 &rotation,
+                             RotateOrder order)
+    : m_center(ToRwV3d(center)), m_halfSize(ToRwV3d(halfSize)), m_rotation(rotation),
+      m_order(order) {}
+
 namespace {
 
 /* The axis (0 x, 1 y, 2 z) of the smallest of three values (name inferred). Matching workaround:
- * fn_8002A704 chooses an axis twice (USA (GUPE8P) 0x8002A88C and 0x8002A9B8) by setting a register
- * to 2, 0 or 1 and then switching on it; only this inline helper gives that code, while the same
- * choice written into a local variable in place schedules the comparisons differently. The pattern
- * appears nowhere else in the range code, so the helper stays in this file. */
+ * TestLocalSphere chooses an axis twice (USA (GUPE8P) 0x8002A88C and 0x8002A9B8) by setting a
+ * register to 2, 0 or 1 and then switching on it; only this inline helper gives that code, while
+ * the same choice written into a local variable in place schedules the comparisons differently. The
+ * pattern appears nowhere else in the range code, so the helper stays in this file. */
 inline int SmallestAxis(float x, float y, float z) {
     if (x < y) {
         return (z < x) ? 2 : 0;
@@ -43,35 +44,36 @@ inline int SmallestAxis(float x, float y, float z) {
     return (z < y) ? 2 : 1;
 }
 
-/* The tests of UnkSlot16, by the other range's kind (RangeBase's word at 0x14). */
-bool (*s_tests[])(RangeBase *range, RangeBase *other) = {RangeBox::TestSphere, RangeBox::TestBox};
+/* The tests of the first DetectIntersectionByMyMethods, by the type of the other range. */
+bool (*s_tests[])(RangeBase *range, RangeBase *other) = {RangeBox::TestRangeSphere,
+                                                         RangeBox::TestRangeBox};
 
 } // namespace
 
-RangeBox::RangeBox(const UnkRangeDesc_80037668 &desc, const Vector3 *position,
-                   const Angle3 *rotation, RotateOrder order,
-                   boost::weak_ptr<CharaColli::CharaColliBase> owner)
-    : RangeBase(1, *position, desc.field_0x8, desc.field_0xC, owner),
-      m_box(*static_cast<const UnkBox_8002DBC8 *>(desc.shape.data)) {
-    UnkSlot21();
-    UnkSlot18(position, rotation, order);
-    UnkSlot20();
+RangeBox::RangeBox(const RangeDesc &desc, const Vector3 *position, const Angle3 *rotation,
+                   RotateOrder order, boost::weak_ptr<CharaColli::CharaColliBase> owner)
+    : RangeBase(RANGE_BOX, *position, desc.flags, desc.id, owner),
+      m_box(*static_cast<const RangeBoxShape *>(desc.shape.data)) {
+    UpdateTransformFlags();
+    SetTransform(position, rotation, order);
+    UpdateBoundingRadius();
 }
 
 RangeBox::~RangeBox() {}
 
-bool RangeBox::UnkSlot16(RangeBase *other) {
-    return s_tests[other->field_0x14](this, other);
+bool RangeBox::DetectIntersectionByMyMethods(RangeBase *other) {
+    return s_tests[other->m_type](this, other);
 }
 
-bool RangeBox::UnkSlot17(RangeBase *other, CollisionHitInfo *info, CollisionHitInfo *otherInfo) {
-    switch (other->field_0x14) {
-    case 0: {
+bool RangeBox::DetectIntersectionByMyMethods(RangeBase *other, CollisionHitInfo *info,
+                                             CollisionHitInfo *otherInfo) {
+    switch (other->m_type) {
+    case RANGE_SPHERE: {
         bool hit = false;
         if (otherInfo != NULL) {
             float radius;
-            other->UnkSlot4(&radius, NULL, NULL);
-            hit = UnkSlot12(Sphere(&other->field_0x4, radius), otherInfo);
+            other->GetSize(&radius, NULL, NULL);
+            hit = TestSphere(Sphere(&other->m_position, radius), otherInfo);
         }
         return hit;
     }
@@ -79,13 +81,13 @@ bool RangeBox::UnkSlot17(RangeBase *other, CollisionHitInfo *info, CollisionHitI
     return false;
 }
 
-bool RangeBox::UnkSlot10(const Line *segment, CollisionHitInfo *info) {
-    float reach = 0.001f + field_0x10;
-    if (DistanceSquaredToSegment(&field_0x4, segment, NULL) > reach * reach) {
+bool RangeBox::TestLine(const Line *segment, CollisionHitInfo *info) {
+    float reach = 0.001f + m_boundingRadius;
+    if (DistanceSquaredToSegment(&m_position, segment, NULL) > reach * reach) {
         return false;
     }
     Line local(m_inverseWorld * segment->start, m_inverseWorld * segment->end);
-    bool hit = fn_8002CFAC(&local, info);
+    bool hit = TestLocalLine(&local, info);
     if (hit && info != NULL) {
         info->SetPoint(m_world * info->m_point);
         info->SetNormal(m_world.TransformDirection(info->m_normal));
@@ -94,13 +96,13 @@ bool RangeBox::UnkSlot10(const Line *segment, CollisionHitInfo *info) {
     return hit;
 }
 
-bool RangeBox::UnkSlot11(const Line *segment, CollisionHitInfo *info) {
-    float reach = 0.001f + field_0x10;
-    if (!fn_80028F64(&field_0x4, segment, reach * reach, NULL, NULL)) {
+bool RangeBox::TestVerticalLine(const Line *segment, CollisionHitInfo *info) {
+    float reach = 0.001f + m_boundingRadius;
+    if (!IsNearVerticalLine(&m_position, segment, reach * reach, NULL, NULL)) {
         return false;
     }
     Line local(m_inverseWorld * segment->start, m_inverseWorld * segment->end);
-    bool hit = fn_8002CFAC(&local, info);
+    bool hit = TestLocalLine(&local, info);
     if (hit && info != NULL) {
         info->SetPoint(m_world * info->m_point);
         info->SetNormal(m_world.TransformDirection(info->m_normal));
@@ -109,7 +111,7 @@ bool RangeBox::UnkSlot11(const Line *segment, CollisionHitInfo *info) {
     return hit;
 }
 
-bool RangeBox::fn_8002CFAC(const Line *segment, CollisionHitInfo *info) {
+bool RangeBox::TestLocalLine(const Line *segment, CollisionHitInfo *info) {
     int startRegion;
     int endRegion;
     int startX;
@@ -118,8 +120,8 @@ bool RangeBox::fn_8002CFAC(const Line *segment, CollisionHitInfo *info) {
     int endY;
     int startZ;
     int endZ;
-    fn_80029DA8(&segment->start, &startX, &startY, &startZ, &startRegion);
-    fn_80029DA8(&segment->end, &endX, &endY, &endZ, &endRegion);
+    ClassifyPoint(&segment->start, &startX, &startY, &startZ, &startRegion);
+    ClassifyPoint(&segment->end, &endX, &endY, &endZ, &endRegion);
 
     /* Both ends beyond the same face: no hit. */
     if ((startX != 1 && startX == endX) || (startY != 1 && startY == endY) ||
@@ -143,7 +145,7 @@ bool RangeBox::fn_8002CFAC(const Line *segment, CollisionHitInfo *info) {
         return true;
     }
 
-    Vector3 halfSize = fn_8002988C();
+    Vector3 halfSize = GetHalfSize();
     if ((startRegion == 12 && endRegion == 14) || (startRegion == 14 && endRegion == 12) ||
         (startRegion == 10 && endRegion == 16) || (startRegion == 16 && endRegion == 10) ||
         (startRegion == 4 && endRegion == 22) || (startRegion == 22 && endRegion == 4)) {
@@ -243,13 +245,13 @@ bool RangeBox::fn_8002CFAC(const Line *segment, CollisionHitInfo *info) {
     return false;
 }
 
-bool RangeBox::UnkSlot12(const Sphere &sphere, CollisionHitInfo *info) {
-    float reach = 0.001f + (sphere.radius + field_0x10);
-    if (DistanceSquared(field_0x4, sphere.center) > reach * reach) {
+bool RangeBox::TestSphere(const Sphere &sphere, CollisionHitInfo *info) {
+    float reach = 0.001f + (sphere.radius + m_boundingRadius);
+    if (DistanceSquared(m_position, sphere.center) > reach * reach) {
         return false;
     }
     Vector3 center = m_inverseWorld * sphere.center;
-    bool hit = fn_8002A704(&center, info, sphere.radius);
+    bool hit = TestLocalSphere(&center, info, sphere.radius);
     if (hit && info != NULL) {
         info->SetPoint(m_world * info->m_point);
         info->SetNormal(m_world.TransformDirection(info->m_normal));
@@ -258,7 +260,7 @@ bool RangeBox::UnkSlot12(const Sphere &sphere, CollisionHitInfo *info) {
     return hit;
 }
 
-Vector3 RangeBox::fn_8002CD30(const Vector3 *point, const Vector3 *halfSize) {
+Vector3 RangeBox::FindFaceNormal(const Vector3 *point, const Vector3 *halfSize) {
     float x = std::fabs(point->x) - halfSize->x;
     float y = std::fabs(point->y) - halfSize->y;
     float z = std::fabs(point->z) - halfSize->z;
@@ -274,14 +276,14 @@ Vector3 RangeBox::fn_8002CD30(const Vector3 *point, const Vector3 *halfSize) {
     return Vector3(0.0f, 0.0f, point->z < 0.0f ? -1.0f : 1.0f);
 }
 
-bool RangeBox::UnkSlot13(const Sphere *sphere, Vector3 *motion, CollisionHitInfo *info) {
-    float reach = 0.001f + (sphere->radius + field_0x10);
+bool RangeBox::SweepSphere(const Sphere *sphere, Vector3 *motion, CollisionHitInfo *info) {
+    float reach = 0.001f + (sphere->radius + m_boundingRadius);
     Line path(sphere->center, sphere->center + *motion);
-    if (DistanceSquaredToSegment(&field_0x4, &path, NULL) > reach * reach) {
+    if (DistanceSquaredToSegment(&m_position, &path, NULL) > reach * reach) {
         return false;
     }
     Vector3 center = m_inverseWorld * sphere->center;
-    if (fn_8002A704(&center, info, sphere->radius)) {
+    if (TestLocalSphere(&center, info, sphere->radius)) {
         /* Already touching: no motion. */
         motion->Clear();
         if (info != NULL) {
@@ -292,26 +294,25 @@ bool RangeBox::UnkSlot13(const Sphere *sphere, Vector3 *motion, CollisionHitInfo
         return true;
     }
 
-    const Vector3 halfSize = fn_8002988C();
+    const Vector3 halfSize = GetHalfSize();
     int x;
     int y;
     int z;
-    Vector3 closest(fn_8002B2BC(center.x, halfSize.x + sphere->radius, &x),
-                    fn_8002B2BC(center.y, halfSize.y + sphere->radius, &y),
-                    fn_8002B2BC(center.z, halfSize.z + sphere->radius, &z));
+    Vector3 closest(ClampAxis(center.x, halfSize.x + sphere->radius, &x),
+                    ClampAxis(center.y, halfSize.y + sphere->radius, &y),
+                    ClampAxis(center.z, halfSize.z + sphere->radius, &z));
     if (x == 1 && y == 1 && z == 1) {
         /* The centre is within radius of the faces' planes but off the box: the nearest feature
          * is an edge or a corner. */
-        closest =
-            Vector3(fn_8002B2BC(center.x, halfSize.x, &x), fn_8002B2BC(center.y, halfSize.y, &y),
-                    fn_8002B2BC(center.z, halfSize.z, &z));
+        closest = Vector3(ClampAxis(center.x, halfSize.x, &x), ClampAxis(center.y, halfSize.y, &y),
+                          ClampAxis(center.z, halfSize.z, &z));
         int region = y * 3 + z * 9 + x;
         int featureIndex;
         if (region == 0 || region == 2 || region == 6 || region == 8 || region == 18 ||
             region == 20 || region == 24 || region == 26) {
             featureIndex = (z == 2 ? 4 : 0) + (y == 2 ? 2 : 0) + (x == 2 ? 1 : 0);
-            Vector3 point = UnkSlot23(featureIndex);
-            if (fn_80034C1C(point, sphere, motion, info, 0.0f)) {
+            Vector3 point = GetCorner(featureIndex);
+            if (SweepSphereSphere(point, sphere, motion, info, 0.0f)) {
                 if (info != NULL) {
                     info->m_kind = COLLISION_HIT_CORNER;
                     info->m_index = featureIndex;
@@ -323,20 +324,20 @@ bool RangeBox::UnkSlot13(const Sphere *sphere, Vector3 *motion, CollisionHitInfo
         float length;
         if (z == 1) {
             featureIndex = (y == 2 ? 2 : 0) + (x == 2 ? 1 : 0);
-            length = fn_8002988C().z;
+            length = GetHalfSize().z;
         } else if (y == 1) {
             featureIndex = 4 + (z == 2 ? 2 : 0) + (x == 2 ? 1 : 0);
-            length = fn_8002988C().y;
+            length = GetHalfSize().y;
         } else {
             featureIndex = 8 + (z == 2 ? 2 : 0) + (y == 2 ? 1 : 0);
-            length = fn_8002988C().x;
+            length = GetHalfSize().x;
         }
-        Line edge = UnkSlot22(featureIndex);
-        if (fn_8002DFB4(&edge, sphere, motion, info, 0.0f, length)) {
+        Line edge = GetEdge(featureIndex);
+        if (SweepSphereCapsule(&edge, sphere, motion, info, 0.0f, length)) {
             if (info != NULL) {
                 info->m_kind = COLLISION_HIT_EDGE;
                 info->m_index = featureIndex;
-                info->SetFaceNormal(m_world.TransformDirection(fn_8002CD30(&center, &halfSize)));
+                info->SetFaceNormal(m_world.TransformDirection(FindFaceNormal(&center, &halfSize)));
             }
             return true;
         }
@@ -381,13 +382,13 @@ bool RangeBox::UnkSlot13(const Sphere *sphere, Vector3 *motion, CollisionHitInfo
             if (std::fabs(hitPoint.y) <= halfSize.y + sphere->radius &&
                 std::fabs(hitPoint.z) <= halfSize.z) {
                 int index = (hitPoint.y > 0.0f ? 2 : 0) + (hitPoint.x > 0.0f ? 1 : 0);
-                edge = UnkSlot22(index);
-                if (fn_8002DFB4(&edge, sphere, motion, info, 0.0f, halfSize.z)) {
+                edge = GetEdge(index);
+                if (SweepSphereCapsule(&edge, sphere, motion, info, 0.0f, halfSize.z)) {
                     if (info != NULL) {
                         info->m_kind = COLLISION_HIT_EDGE;
                         info->m_index = index;
                         info->SetFaceNormal(
-                            m_world.TransformDirection(fn_8002CD30(&center, &halfSize)));
+                            m_world.TransformDirection(FindFaceNormal(&center, &halfSize)));
                     }
                     return true;
                 }
@@ -396,13 +397,13 @@ bool RangeBox::UnkSlot13(const Sphere *sphere, Vector3 *motion, CollisionHitInfo
             if (std::fabs(hitPoint.y) <= halfSize.y &&
                 std::fabs(hitPoint.z) <= halfSize.z + sphere->radius) {
                 int index = 4 + (hitPoint.z > 0.0f ? 2 : 0) + (hitPoint.x > 0.0f ? 1 : 0);
-                edge = UnkSlot22(index);
-                if (fn_8002DFB4(&edge, sphere, motion, info, 0.0f, halfSize.y)) {
+                edge = GetEdge(index);
+                if (SweepSphereCapsule(&edge, sphere, motion, info, 0.0f, halfSize.y)) {
                     if (info != NULL) {
                         info->m_kind = COLLISION_HIT_EDGE;
                         info->m_index = index;
                         info->SetFaceNormal(
-                            m_world.TransformDirection(fn_8002CD30(&center, &halfSize)));
+                            m_world.TransformDirection(FindFaceNormal(&center, &halfSize)));
                     }
                     return true;
                 }
@@ -413,8 +414,8 @@ bool RangeBox::UnkSlot13(const Sphere *sphere, Vector3 *motion, CollisionHitInfo
             if (yExcess * yExcess + zExcess * zExcess <= sphere->radius * sphere->radius) {
                 int corner = (hitPoint.x >= 0.0f ? 4 : 0) + (hitPoint.y >= 0.0f ? 2 : 0) +
                              (hitPoint.z >= 0.0f ? 1 : 0);
-                Vector3 point = UnkSlot23(corner);
-                if (fn_80034C1C(point, sphere, motion, info, 0.0f)) {
+                Vector3 point = GetCorner(corner);
+                if (SweepSphereSphere(point, sphere, motion, info, 0.0f)) {
                     if (info != NULL) {
                         info->m_kind = COLLISION_HIT_CORNER;
                         info->m_index = corner;
@@ -465,13 +466,13 @@ bool RangeBox::UnkSlot13(const Sphere *sphere, Vector3 *motion, CollisionHitInfo
             if (std::fabs(hitPoint.x) <= halfSize.x + sphere->radius &&
                 std::fabs(hitPoint.z) <= halfSize.z) {
                 int index = (hitPoint.y > 0.0f ? 2 : 0) + (hitPoint.x > 0.0f ? 1 : 0);
-                edge = UnkSlot22(index);
-                if (fn_8002DFB4(&edge, sphere, motion, info, 0.0f, halfSize.z)) {
+                edge = GetEdge(index);
+                if (SweepSphereCapsule(&edge, sphere, motion, info, 0.0f, halfSize.z)) {
                     if (info != NULL) {
                         info->m_kind = COLLISION_HIT_EDGE;
                         info->m_index = index;
                         info->SetFaceNormal(
-                            m_world.TransformDirection(fn_8002CD30(&center, &halfSize)));
+                            m_world.TransformDirection(FindFaceNormal(&center, &halfSize)));
                     }
                     return true;
                 }
@@ -480,13 +481,13 @@ bool RangeBox::UnkSlot13(const Sphere *sphere, Vector3 *motion, CollisionHitInfo
             if (std::fabs(hitPoint.x) <= halfSize.x &&
                 std::fabs(hitPoint.z) <= halfSize.z + sphere->radius) {
                 int index = 8 + (hitPoint.z > 0.0f ? 2 : 0) + (hitPoint.y > 0.0f ? 1 : 0);
-                edge = UnkSlot22(index);
-                if (fn_8002DFB4(&edge, sphere, motion, info, 0.0f, halfSize.x)) {
+                edge = GetEdge(index);
+                if (SweepSphereCapsule(&edge, sphere, motion, info, 0.0f, halfSize.x)) {
                     if (info != NULL) {
                         info->m_kind = COLLISION_HIT_EDGE;
                         info->m_index = index;
                         info->SetFaceNormal(
-                            m_world.TransformDirection(fn_8002CD30(&center, &halfSize)));
+                            m_world.TransformDirection(FindFaceNormal(&center, &halfSize)));
                     }
                     return true;
                 }
@@ -497,8 +498,8 @@ bool RangeBox::UnkSlot13(const Sphere *sphere, Vector3 *motion, CollisionHitInfo
             if (xExcess * xExcess + zExcess * zExcess <= sphere->radius * sphere->radius) {
                 int corner = (hitPoint.x >= 0.0f ? 4 : 0) + (hitPoint.y >= 0.0f ? 2 : 0) +
                              (hitPoint.z >= 0.0f ? 1 : 0);
-                Vector3 point = UnkSlot23(corner);
-                if (fn_80034C1C(point, sphere, motion, info, 0.0f)) {
+                Vector3 point = GetCorner(corner);
+                if (SweepSphereSphere(point, sphere, motion, info, 0.0f)) {
                     if (info != NULL) {
                         info->m_kind = COLLISION_HIT_CORNER;
                         info->m_index = corner;
@@ -549,13 +550,13 @@ bool RangeBox::UnkSlot13(const Sphere *sphere, Vector3 *motion, CollisionHitInfo
             if (std::fabs(hitPoint.x) <= halfSize.x + sphere->radius &&
                 std::fabs(hitPoint.y) <= halfSize.y) {
                 int index = 4 + (hitPoint.z > 0.0f ? 2 : 0) + (hitPoint.x > 0.0f ? 1 : 0);
-                edge = UnkSlot22(index);
-                if (fn_8002DFB4(&edge, sphere, motion, info, 0.0f, halfSize.y)) {
+                edge = GetEdge(index);
+                if (SweepSphereCapsule(&edge, sphere, motion, info, 0.0f, halfSize.y)) {
                     if (info != NULL) {
                         info->m_kind = COLLISION_HIT_EDGE;
                         info->m_index = index;
                         info->SetFaceNormal(
-                            m_world.TransformDirection(fn_8002CD30(&center, &halfSize)));
+                            m_world.TransformDirection(FindFaceNormal(&center, &halfSize)));
                     }
                     return true;
                 }
@@ -564,13 +565,13 @@ bool RangeBox::UnkSlot13(const Sphere *sphere, Vector3 *motion, CollisionHitInfo
             if (std::fabs(hitPoint.x) <= halfSize.x &&
                 std::fabs(hitPoint.y) <= halfSize.y + sphere->radius) {
                 int index = 8 + (hitPoint.z > 0.0f ? 2 : 0) + (hitPoint.y > 0.0f ? 1 : 0);
-                edge = UnkSlot22(index);
-                if (fn_8002DFB4(&edge, sphere, motion, info, 0.0f, halfSize.x)) {
+                edge = GetEdge(index);
+                if (SweepSphereCapsule(&edge, sphere, motion, info, 0.0f, halfSize.x)) {
                     if (info != NULL) {
                         info->m_kind = COLLISION_HIT_EDGE;
                         info->m_index = index;
                         info->SetFaceNormal(
-                            m_world.TransformDirection(fn_8002CD30(&center, &halfSize)));
+                            m_world.TransformDirection(FindFaceNormal(&center, &halfSize)));
                     }
                     return true;
                 }
@@ -581,8 +582,8 @@ bool RangeBox::UnkSlot13(const Sphere *sphere, Vector3 *motion, CollisionHitInfo
             if (xExcess * xExcess + yExcess * yExcess <= sphere->radius * sphere->radius) {
                 int corner = (hitPoint.x >= 0.0f ? 4 : 0) + (hitPoint.y >= 0.0f ? 2 : 0) +
                              (hitPoint.z >= 0.0f ? 1 : 0);
-                Vector3 point = UnkSlot23(corner);
-                if (fn_80034C1C(point, sphere, motion, info, 0.0f)) {
+                Vector3 point = GetCorner(corner);
+                if (SweepSphereSphere(point, sphere, motion, info, 0.0f)) {
                     if (info != NULL) {
                         info->m_kind = COLLISION_HIT_CORNER;
                         info->m_index = corner;
@@ -596,72 +597,72 @@ bool RangeBox::UnkSlot13(const Sphere *sphere, Vector3 *motion, CollisionHitInfo
     return false;
 }
 
-void RangeBox::UnkSlot18(const Vector3 *position, const Angle3 *rotation, RotateOrder order) {
+void RangeBox::SetTransform(const Vector3 *position, const Angle3 *rotation, RotateOrder order) {
     m_world = Matrix34::Translation(*position);
     RotateMatrix(&m_world, rotation, order);
-    m_world *= Matrix34::Translation(UnkSlot1());
-    RotateMatrix(&m_world, UnkSlot2(), GetRotateOrder());
-    field_0x4.x = m_world.At(0, 3);
-    field_0x4.y = m_world.At(1, 3);
-    field_0x4.z = m_world.At(2, 3);
+    m_world *= Matrix34::Translation(GetCenter());
+    RotateMatrix(&m_world, GetRotation(), GetRotateOrder());
+    m_position.x = m_world.At(0, 3);
+    m_position.y = m_world.At(1, 3);
+    m_position.z = m_world.At(2, 3);
     m_inverseWorld = m_world.Inverse();
 }
 
-void RangeBox::UnkSlot19(const Matrix34 *matrix) {
-    m_world = *matrix * Matrix34::Translation(UnkSlot1());
-    RotateMatrix(&m_world, UnkSlot2(), GetRotateOrder());
-    field_0x4.x = m_world.At(0, 3);
-    field_0x4.y = m_world.At(1, 3);
-    field_0x4.z = m_world.At(2, 3);
+void RangeBox::SetTransform(const Matrix34 *matrix) {
+    m_world = *matrix * Matrix34::Translation(GetCenter());
+    RotateMatrix(&m_world, GetRotation(), GetRotateOrder());
+    m_position.x = m_world.At(0, 3);
+    m_position.y = m_world.At(1, 3);
+    m_position.z = m_world.At(2, 3);
     m_inverseWorld = m_world.Inverse();
 }
 
-void RangeBox::UnkSlot20() {
-    Vector3 halfSize = fn_8002988C();
-    field_0x10 =
+void RangeBox::UpdateBoundingRadius() {
+    Vector3 halfSize = GetHalfSize();
+    m_boundingRadius =
         std::sqrt(halfSize.x * halfSize.x + halfSize.y * halfSize.y + halfSize.z * halfSize.z);
 }
 
-void RangeBox::UnkSlot7(const Vector3 *vector) {
-    Vector3 center = UnkSlot1();
-    center.x *= vector->x;
-    center.y *= vector->y;
-    center.z *= vector->z;
-    UnkSlot5(&center);
-    if (field_0x24.lock()) {
-        CharaColli::CharaColliBase *owner = field_0x24.lock().get();
-        UnkSlot18(owner->GetPosition(), owner->UnkSlot4(), owner->GetRotateOrder());
+void RangeBox::Scale(const Vector3 *scale) {
+    Vector3 center = GetCenter();
+    center.x *= scale->x;
+    center.y *= scale->y;
+    center.z *= scale->z;
+    SetCenter(&center);
+    if (m_owner.lock()) {
+        CharaColli::CharaColliBase *owner = m_owner.lock().get();
+        SetTransform(owner->GetPosition(), owner->UnkSlot4(), owner->GetRotateOrder());
     }
-    Vector3 halfSize = fn_8002988C();
-    UnkSlot8(halfSize.x * vector->x, halfSize.y * vector->y, halfSize.z * vector->z);
+    Vector3 halfSize = GetHalfSize();
+    SetSize(halfSize.x * scale->x, halfSize.y * scale->y, halfSize.z * scale->z);
 }
 
-void RangeBox::UnkSlot4(float *out0, float *out1, float *out2) {
-    Vector3 halfSize = fn_8002988C();
-    if (out0 != NULL) {
-        *out0 = halfSize.x;
+void RangeBox::GetSize(float *x, float *y, float *z) {
+    Vector3 halfSize = GetHalfSize();
+    if (x != NULL) {
+        *x = halfSize.x;
     }
-    if (out1 != NULL) {
-        *out1 = halfSize.y;
+    if (y != NULL) {
+        *y = halfSize.y;
     }
-    if (out2 != NULL) {
-        *out2 = halfSize.z;
+    if (z != NULL) {
+        *z = halfSize.z;
     }
 }
 
-void RangeBox::UnkSlot8(float x, float y, float z) {
+void RangeBox::SetSize(float x, float y, float z) {
     Vector3 halfSize(x, y, z);
-    fn_8002B34C(&halfSize);
-    UnkSlot20();
+    SetHalfSize(&halfSize);
+    UpdateBoundingRadius();
 }
 
-bool RangeBox::fn_8002A704(const Vector3 *center, CollisionHitInfo *info, float radius) {
-    Vector3 halfSize = fn_8002988C();
+bool RangeBox::TestLocalSphere(const Vector3 *center, CollisionHitInfo *info, float radius) {
+    Vector3 halfSize = GetHalfSize();
     int x;
     int y;
     int z;
-    Vector3 closest(fn_8002B2BC(center->x, halfSize.x, &x), fn_8002B2BC(center->y, halfSize.y, &y),
-                    fn_8002B2BC(center->z, halfSize.z, &z));
+    Vector3 closest(ClampAxis(center->x, halfSize.x, &x), ClampAxis(center->y, halfSize.y, &y),
+                    ClampAxis(center->z, halfSize.z, &z));
     float reach = 0.001f + radius;
     if (DistanceSquared(closest, *center) <= reach * reach) {
         if (info == NULL) {
@@ -676,7 +677,8 @@ bool RangeBox::fn_8002A704(const Vector3 *center, CollisionHitInfo *info, float 
         if (info != NULL) {
             info->SetPoint(*center);
             info->m_distance = 0.0f;
-            if (field_0x4 == *center) {
+            //! @bug center is in the box's own space, but m_position is in the world.
+            if (m_position == *center) {
                 info->m_kind = COLLISION_HIT_COINCIDENT;
                 switch (SmallestAxis(halfSize.x, halfSize.y, halfSize.z)) {
                 case 0:
@@ -769,7 +771,7 @@ bool RangeBox::fn_8002A704(const Vector3 *center, CollisionHitInfo *info, float 
                 info->SetSeparation(info->GetDistance() - radius);
                 info->m_kind = COLLISION_HIT_CORNER;
                 info->SetNormal((*center - corner).Normalized());
-                info->SetFaceNormal(fn_8002CD30(center, &halfSize));
+                info->SetFaceNormal(FindFaceNormal(center, &halfSize));
             }
             return true;
         }
@@ -855,39 +857,39 @@ bool RangeBox::fn_8002A704(const Vector3 *center, CollisionHitInfo *info, float 
     }
 }
 
-bool RangeBox::TestSphere(RangeBase *range, RangeBase *other) {
+bool RangeBox::TestRangeSphere(RangeBase *range, RangeBase *other) {
     RangeBox *box = static_cast<RangeBox *>(range);
     RangeSphere *sphere = static_cast<RangeSphere *>(other);
-    if (box->fn_80029118(sphere)) {
-        Vector3 center = box->m_inverseWorld * sphere->field_0x4;
-        return box->fn_8002A704(&center, NULL, sphere->UnkSlot22());
+    if (box->TestBoundingSpheres(sphere)) {
+        Vector3 center = box->m_inverseWorld * sphere->m_position;
+        return box->TestLocalSphere(&center, NULL, sphere->GetRadius());
     }
     return false;
 }
 
-const Matrix34 *RangeBox::fn_8002A674() const {
+const Matrix34 *RangeBox::GetWorldMatrix() const {
     return &m_world;
 }
 
-bool RangeBox::TestBox(RangeBase *range, RangeBase *other) {
+bool RangeBox::TestRangeBox(RangeBase *range, RangeBase *other) {
     RangeBox *box = static_cast<RangeBox *>(range);
     RangeBox *otherBox = static_cast<RangeBox *>(other);
-    if (box->fn_80029118(otherBox)) {
+    if (box->TestBoundingSpheres(otherBox)) {
         /* The other box's axes and centre in this box's space, then the separating axis test:
          * this box's three axes, the other box's three axes and the nine cross products of
          * one axis of each. */
-        Matrix34 rotation = box->m_inverseWorld * *otherBox->fn_8002A674();
+        Matrix34 rotation = box->m_inverseWorld * *otherBox->GetWorldMatrix();
         Vector3 axisX(rotation.values[0][0], rotation.values[1][0], rotation.values[2][0]);
         Vector3 axisY(rotation.values[0][1], rotation.values[1][1], rotation.values[2][1]);
         Vector3 axisZ(rotation.values[0][2], rotation.values[1][2], rotation.values[2][2]);
         Vector3 offset =
-            box->m_inverseWorld.TransformDirection(otherBox->field_0x4 - box->field_0x4);
+            box->m_inverseWorld.TransformDirection(otherBox->m_position - box->m_position);
         /* Matching workaround: each half-size vector is copied once more through an explicit
          * temporary. The original reserves 16 more bytes of stack here (frame 0x120 against 0x110)
-         * than plain or direct initialisation from fn_8002988C's result gives. Revisit if
-         * fn_8002988C turns out to return a reference or a different type. */
-        Vector3 a = Vector3(box->fn_8002988C());
-        Vector3 b = Vector3(otherBox->fn_8002988C());
+         * than plain or direct initialisation from GetHalfSize's result gives. Revisit if
+         * GetHalfSize turns out to return a reference or a different type. */
+        Vector3 a = Vector3(box->GetHalfSize());
+        Vector3 b = Vector3(otherBox->GetHalfSize());
         float distance;
 
         if (std::fabs(offset.x) > 0.001f + (a.x + b.x * std::fabs(axisX.x) +
@@ -978,8 +980,8 @@ bool RangeBox::TestBox(RangeBase *range, RangeBase *other) {
     return false;
 }
 
-void RangeBox::fn_80029DA8(const Vector3 *point, int *x, int *y, int *z, int *region) {
-    const Vector3 &halfSize = fn_8002988C();
+void RangeBox::ClassifyPoint(const Vector3 *point, int *x, int *y, int *z, int *region) {
+    const Vector3 &halfSize = GetHalfSize();
     if (point->x < -halfSize.x) {
         *x = 0;
     } else if (halfSize.x < point->x) {
@@ -1006,79 +1008,79 @@ void RangeBox::fn_80029DA8(const Vector3 *point, int *x, int *y, int *z, int *re
     *region += *z * 9;
 }
 
-Line RangeBox::UnkSlot22(int index) {
+Line RangeBox::GetEdge(int index) {
     Line edge;
     Vector3 center(m_world.values[0][3], m_world.values[1][3], m_world.values[2][3]);
     if (index >= 0 && index <= 3) {
-        float x = (index & 1) ? fn_8002988C().x : -fn_8002988C().x;
+        float x = (index & 1) ? GetHalfSize().x : -GetHalfSize().x;
         center += Vector3(m_world.values[0][0], m_world.values[1][0], m_world.values[2][0]) * x;
-        float y = (index & 2) ? fn_8002988C().y : -fn_8002988C().y;
+        float y = (index & 2) ? GetHalfSize().y : -GetHalfSize().y;
         center += Vector3(m_world.values[0][1], m_world.values[1][1], m_world.values[2][1]) * y;
         edge.start =
             center + Vector3(m_world.values[0][2], m_world.values[1][2], m_world.values[2][2]) *
-                         -fn_8002988C().z;
+                         -GetHalfSize().z;
         edge.end =
             center + Vector3(m_world.values[0][2], m_world.values[1][2], m_world.values[2][2]) *
-                         fn_8002988C().z;
+                         GetHalfSize().z;
         return edge;
     }
     if (index >= 4 && index <= 7) {
-        float x = ((index - 4) & 1) ? fn_8002988C().x : -fn_8002988C().x;
+        float x = ((index - 4) & 1) ? GetHalfSize().x : -GetHalfSize().x;
         center += Vector3(m_world.values[0][0], m_world.values[1][0], m_world.values[2][0]) * x;
-        float z = ((index - 4) & 2) ? fn_8002988C().z : -fn_8002988C().z;
+        float z = ((index - 4) & 2) ? GetHalfSize().z : -GetHalfSize().z;
         center += Vector3(m_world.values[0][2], m_world.values[1][2], m_world.values[2][2]) * z;
         edge.start =
             center + Vector3(m_world.values[0][1], m_world.values[1][1], m_world.values[2][1]) *
-                         -fn_8002988C().y;
+                         -GetHalfSize().y;
         edge.end =
             center + Vector3(m_world.values[0][1], m_world.values[1][1], m_world.values[2][1]) *
-                         fn_8002988C().y;
+                         GetHalfSize().y;
         return edge;
     }
-    float y = ((index - 8) & 1) ? fn_8002988C().y : -fn_8002988C().y;
+    float y = ((index - 8) & 1) ? GetHalfSize().y : -GetHalfSize().y;
     center += Vector3(m_world.values[0][1], m_world.values[1][1], m_world.values[2][1]) * y;
-    float z = ((index - 8) & 2) ? fn_8002988C().z : -fn_8002988C().z;
+    float z = ((index - 8) & 2) ? GetHalfSize().z : -GetHalfSize().z;
     center += Vector3(m_world.values[0][2], m_world.values[1][2], m_world.values[2][2]) * z;
     edge.start =
         center + Vector3(m_world.values[0][0], m_world.values[1][0], m_world.values[2][0]) *
-                     -fn_8002988C().x;
+                     -GetHalfSize().x;
     edge.end = center + Vector3(m_world.values[0][0], m_world.values[1][0], m_world.values[2][0]) *
-                            fn_8002988C().x;
+                            GetHalfSize().x;
     return edge;
 }
 
-Vector3 RangeBox::fn_8002988C() const {
+Vector3 RangeBox::GetHalfSize() const {
     return ToVector3(&m_box.m_halfSize);
 }
 
-Vector3 RangeBox::UnkSlot23(int corner) {
-    float x = (corner & 1) ? fn_8002988C().x : -fn_8002988C().x;
+Vector3 RangeBox::GetCorner(int index) {
+    float x = (index & 1) ? GetHalfSize().x : -GetHalfSize().x;
     Vector3 point = Vector3(m_world.values[0][3], m_world.values[1][3], m_world.values[2][3]) +
                     Vector3(m_world.values[0][0], m_world.values[1][0], m_world.values[2][0]) * x;
-    float y = (corner & 2) ? fn_8002988C().y : -fn_8002988C().y;
+    float y = (index & 2) ? GetHalfSize().y : -GetHalfSize().y;
     point += Vector3(m_world.values[0][1], m_world.values[1][1], m_world.values[2][1]) * y;
-    float z = (corner & 4) ? fn_8002988C().z : -fn_8002988C().z;
+    float z = (index & 4) ? GetHalfSize().z : -GetHalfSize().z;
     point += Vector3(m_world.values[0][2], m_world.values[1][2], m_world.values[2][2]) * z;
     return point;
 }
 
 void RangeBox::DrawDebug() {}
 
-void RangeBox::UnkSlot6(const Angle3 *rotation) {
+void RangeBox::SetRotation(const Angle3 *rotation) {
     m_box.m_rotation = *rotation;
-    UnkSlot21();
-    if (!field_0x24.expired()) {
-        CharaColli::CharaColliBase *owner = field_0x24.lock().get();
-        UnkSlot18(owner->GetPosition(), owner->UnkSlot4(), owner->GetRotateOrder());
+    UpdateTransformFlags();
+    if (!m_owner.expired()) {
+        CharaColli::CharaColliBase *owner = m_owner.lock().get();
+        SetTransform(owner->GetPosition(), owner->UnkSlot4(), owner->GetRotateOrder());
     }
 }
 
-void RangeBox::UnkSlot5(const Vector3 *center) {
+void RangeBox::SetCenter(const Vector3 *center) {
     m_box.m_center = ToRwV3d(*center);
-    UnkSlot21();
-    if (!field_0x24.expired()) {
-        CharaColli::CharaColliBase *owner = field_0x24.lock().get();
-        UnkSlot18(owner->GetPosition(), owner->UnkSlot4(), owner->GetRotateOrder());
+    UpdateTransformFlags();
+    if (!m_owner.expired()) {
+        CharaColli::CharaColliBase *owner = m_owner.lock().get();
+        SetTransform(owner->GetPosition(), owner->UnkSlot4(), owner->GetRotateOrder());
     }
 }
 
@@ -1086,17 +1088,17 @@ RotateOrder RangeBox::GetRotateOrder() {
     return m_box.m_order;
 }
 
-const Angle3 *RangeBox::UnkSlot2() {
+const Angle3 *RangeBox::GetRotation() {
     return &m_box.m_rotation;
 }
 
-Vector3 RangeBox::UnkSlot1() {
+Vector3 RangeBox::GetCenter() {
     return ToVector3(&m_box.m_center);
 }
 
-Angle3 RangeBox::UnkSlot0() {
-    if (!field_0x24.expired()) {
-        boost::shared_ptr<CharaColli::CharaColliBase> owner(field_0x24);
+Angle3 RangeBox::GetWorldRotation() {
+    if (!m_owner.expired()) {
+        boost::shared_ptr<CharaColli::CharaColliBase> owner(m_owner);
         owner->UnkSlot29();
         return MatrixToRotation(&m_world, owner->GetRotateOrder());
     }

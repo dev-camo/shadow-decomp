@@ -116,7 +116,7 @@ class CollisionResult {
      * USA (GUPE8P) 0x800F8E88 serves its three callers, ContainerBehavior::ProbeGround among
      * them). */
     bool IsLandHit() {
-        return m_range->GetField0x14() == -1;
+        return m_range->GetType() == RANGE_TRIANGLE;
     }
 
     /* 0x00 */ boost::weak_ptr<CharaColli::CharaColliBase> m_target;

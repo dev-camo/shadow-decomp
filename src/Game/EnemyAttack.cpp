@@ -3,13 +3,14 @@
  * first). */
 #include "Game/EnemyAttack.h"
 
-#include "Game/UnkRangeDesc_80037668.h"
 #include "Game/CharaColliManager.h"
+#include "Game/RangeDesc.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
+using SonicteamUSA::System::Range::RangeDesc;
 
 EnemyAttack::EnemyAttack() : m_id(-1) {}
 
@@ -48,7 +49,7 @@ void EnemyAttack::CreateCollision(const EnemyAttackParams &params) {
 
     /* One range and the terminating entry: CharaColliManager::Create takes the single-range
      * path. */
-    UnkRangeDesc_80037668 ranges[2] = {{{params.shape.kind, params.shape.data}, 0x40000}};
+    RangeDesc ranges[2] = {{{params.shape.type, params.shape.data}, 0x40000}};
     m_colli = CharaColliManagerSingleton::Instance()->Create(
         ranges, g_zeroVector, g_zeroRotation, ROTATE_ORDER_ZXY, CULLING_GROUP_ENEMY_ATTACK, 0,
         params.owner);

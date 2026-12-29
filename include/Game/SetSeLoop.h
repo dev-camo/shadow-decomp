@@ -5,6 +5,7 @@
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
 #include "Game/Geometry.h"
+#include "Game/RangeType.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 
@@ -21,11 +22,8 @@ struct SetSeLoopParams {
      * falls off with distance from the sphere centre or the box or cylinder middle plane;
      * TYPE_PAN_CTRL = "Type:PanCtrl", where the sound plays at the gadget's position). */
     /* 0x04 */ s32 type;
-    /* "RangeType": SetSeLoop::RangeType values (RANGE_SPHERE = "Range:Sphare", RANGE_BOX =
-     * "Range:Box", RANGE_PARAM_CYLINDER = "Range:Cylinder"). ReadOwner replaces
-     * RANGE_PARAM_CYLINDER with RANGE_CYLINDER, the value of a cylinder in the probe code (the
-     * CharaColliBase range factory takes 0 to 4 for a sphere, box, capsule, cylinder and plane,
-     * and the SET_SE_ONESHOT gadget lists the labels in that order). */
+    /* "RangeType": RANGE_SPHERE ("Range:Sphare"), RANGE_BOX ("Range:Box") or RANGE_PARAM_CYLINDER
+     * ("Range:Cylinder"), which ReadOwner replaces with RANGE_CYLINDER. */
     /* 0x08 */ s32 rangeType;
     /* "ColliParam0" to "ColliParam2": the radius of a sphere or cylinder, the half lengths of a
      * box along x, y and z, and the half length of a cylinder (in "ColliParam2"); the value labels
@@ -57,16 +55,9 @@ class SetSeLoop : public Gadget {
     /* Parameter "TYPE" values (names from s_typeLabels: "Type:FlatDamping", "Type:PanCtrl"). */
     enum Type { TYPE_FLAT_DAMPING = 0, TYPE_PAN_CTRL = 1, TYPE_COUNT = 2 };
 
-    /* Parameter and normalized "RangeType" values (names from s_rangeTypeLabels: "Range:Sphare",
-     * "Range:Box", "Range:Cylinder"). Parameter value 2 (RANGE_PARAM_CYLINDER) is remapped by
-     * ReadOwner to 3 (RANGE_CYLINDER), matching the cylinder index of the CharaColliBase range
-     * factory. */
-    enum RangeType {
-        RANGE_SPHERE = 0,
-        RANGE_BOX = 1,
-        RANGE_PARAM_CYLINDER = 2,
-        RANGE_CYLINDER = 3
-    };
+    /* The value of parameter "RangeType" for a cylinder: this gadget has no capsule (name inferred
+     * from its label "Range:Cylinder"). */
+    enum { RANGE_PARAM_CYLINDER = 2 };
 
     SetSeLoop(Task *parent, SetAdapter *owner);
     virtual ~SetSeLoop();

@@ -1,6 +1,6 @@
 /* SonicteamUSA::System::CharaColli::CharaColliBase (USA (GUPE8P) 0x80037358 to 0x800379DC; Japan
  * (GUPJ8P) and PAL (GUPP8P) 0x28 higher): the base class's own virtual functions, its constructor
- * and destructor, and the factory that creates a range from a description.
+ * and destructor, and CreateRange, which makes a range from its description.
  *
  * Definitions are in reverse address order because MWCC with -inline deferred emits functions
  * last-defined first. */
@@ -13,7 +13,7 @@
 #include "Game/RangeCylinder.h"
 #include "Game/RangePlane.h"
 #include "Game/RangeSphere.h"
-#include "Game/UnkRangeDesc_80037668.h"
+#include "Game/RangeDesc.h"
 #include "Game/Geometry.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -42,19 +42,18 @@ void CharaColliBase::UnkSlot2(u32 selector) {
 
 /* The new range gets no owner yet (an empty weak pointer made from g_emptyOwner). An allocation
  * failure returns null. desc must not be null (unchecked). */
-Range::RangeBase *CharaColliBase::fn_80037668(const UnkRangeDesc_80037668 *desc,
-                                              const Vector3 &position, const Angle3 &rotation,
-                                              RotateOrder order) {
-    switch (desc->shape.kind) {
-    case 0:
+Range::RangeBase *CharaColliBase::CreateRange(const Range::RangeDesc *desc, const Vector3 &position,
+                                              const Angle3 &rotation, RotateOrder order) {
+    switch (desc->shape.type) {
+    case RANGE_SPHERE:
         return new Range::RangeSphere(*desc, &position, g_emptyOwner);
-    case 1:
+    case RANGE_BOX:
         return new Range::RangeBox(*desc, &position, &rotation, order, g_emptyOwner);
-    case 2:
+    case RANGE_CAPSULE:
         return new Range::RangeCapsule(*desc, &position, &rotation, order, g_emptyOwner);
-    case 3:
+    case RANGE_CYLINDER:
         return new Range::RangeCylinder(*desc, &position, &rotation, order, g_emptyOwner);
-    case 4:
+    case RANGE_PLANE:
         return new Range::RangePlane(*desc, &position, &rotation, order, g_emptyOwner);
     default:
         return NULL;
@@ -69,25 +68,25 @@ int CharaColliBase::UnkSlot5(float *out0, float *out1, float *out2, u32 selector
     Range::RangeBase *range;
     if (selector == -2) {
         range = UnkSlot8(0);
-        range->UnkSlot4(out0, out1, out2);
+        range->GetSize(out0, out1, out2);
     } else {
         range = UnkSlot9(selector);
         if (range != NULL) {
-            range->UnkSlot4(out0, out1, out2);
+            range->GetSize(out0, out1, out2);
         } else {
             return -1;
         }
     }
-    return range->field_0x14;
+    return range->m_type;
 }
 
 void CharaColliBase::SetSize(float x, u32 selector, float y, float z) {
     if (selector == -2) {
-        UnkSlot8(0)->UnkSlot8(x, y, z);
+        UnkSlot8(0)->SetSize(x, y, z);
     } else {
         Range::RangeBase *range = UnkSlot9(selector);
         if (range != NULL) {
-            range->UnkSlot8(x, y, z);
+            range->SetSize(x, y, z);
         } else {
             return;
         }
@@ -100,22 +99,22 @@ Vector3 CharaColliBase::UnkSlot6(u32 selector) {
     Range::RangeBase *range;
     if (selector == -2) {
         range = UnkSlot8(0);
-        return range->UnkSlot1();
+        return range->GetCenter();
     }
     range = UnkSlot9(selector);
     if (range != NULL) {
-        return range->UnkSlot1();
+        return range->GetCenter();
     }
     return g_zeroVector;
 }
 
 void CharaColliBase::UnkSlot17(const Vector3 *vector, u32 selector) {
     if (selector == -2) {
-        UnkSlot8(0)->UnkSlot5(vector);
+        UnkSlot8(0)->SetCenter(vector);
     } else {
         Range::RangeBase *range = UnkSlot9(selector);
         if (range != NULL) {
-            range->UnkSlot5(vector);
+            range->SetCenter(vector);
         } else {
             return;
         }

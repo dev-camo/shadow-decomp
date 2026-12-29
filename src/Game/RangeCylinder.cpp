@@ -1,7 +1,6 @@
 /* SonicteamUSA::System::Range::RangeCylinder (USA (GUPE8P) 0x80030ADC to 0x800348D4), followed in
- * the link by the next range's file. Besides the class's own functions it defines
- * UnkCylinder_80034854's constructor and the sine, cosine and two-component vector helpers that
- * other files call too.
+ * the link by RangePlane's file. Besides the class's own functions it defines RangeCylinderShape's
+ * constructor and the sine, cosine and two-component vector helpers that other files call too.
  *
  * Definitions are in reverse address order because MWCC with -inline deferred emits functions
  * last-defined first. */
@@ -11,10 +10,10 @@
 #include "Game/CharaColliBase.h"
 #include "Game/RangeBox.h"
 #include "Game/RangeCapsule.h"
+#include "Game/RangeDesc.h"
 #include "Game/RangeSphere.h"
 #include "Game/SineCosine.h"
 #include "Game/ToRwV3d.h"
-#include "Game/UnkRangeDesc_80037668.h"
 #include "boost/shared_ptr.hpp"
 #include <cmath>
 
@@ -22,59 +21,57 @@ using Sonicteam::System::Geometry::Line;
 using Sonicteam::System::Geometry::Sphere;
 using SonicteamUSA::System::Collision::CollisionHitInfo;
 
-UnkCylinder_80034854::UnkCylinder_80034854(const Vector3 &center, const Angle3 &rotation,
-                                           RotateOrder order, float halfLength, float radius)
-    : m_center(ToRwV3d(center)), m_halfLength(halfLength), m_radius(radius), m_rotation(rotation),
-      m_order(order) {}
-
 namespace SonicteamUSA {
 namespace System {
 namespace Range {
 
-RangeCylinder::RangeCylinder(const UnkRangeDesc_80037668 &desc, const Vector3 *position,
-                             const Angle3 *rotation, RotateOrder order,
-                             boost::weak_ptr<CharaColli::CharaColliBase> owner)
-    : RangeBase(3, *position, desc.field_0x8, desc.field_0xC, owner),
-      m_cylinder(*static_cast<const UnkCylinder_80034854 *>(desc.shape.data)) {
-    UnkSlot21();
-    UnkSlot18(position, rotation, order);
-    UnkSlot20();
+RangeCylinderShape::RangeCylinderShape(const Vector3 &center, const Angle3 &rotation,
+                                       RotateOrder order, float halfLength, float radius)
+    : m_center(ToRwV3d(center)), m_halfLength(halfLength), m_radius(radius), m_rotation(rotation),
+      m_order(order) {}
+
+RangeCylinder::RangeCylinder(const RangeDesc &desc, const Vector3 *position, const Angle3 *rotation,
+                             RotateOrder order, boost::weak_ptr<CharaColli::CharaColliBase> owner)
+    : RangeBase(RANGE_CYLINDER, *position, desc.flags, desc.id, owner),
+      m_cylinder(*static_cast<const RangeCylinderShape *>(desc.shape.data)) {
+    UpdateTransformFlags();
+    SetTransform(position, rotation, order);
+    UpdateBoundingRadius();
 }
 
 RangeCylinder::~RangeCylinder() {}
 
 namespace {
 
-bool TestSphere(const RangeBase *range, const RangeBase *other);
-bool TestCapsule(const RangeBase *range, const RangeBase *other);
-bool TestCylinder(const RangeBase *range, const RangeBase *other);
+bool TestRangeSphere(const RangeBase *range, const RangeBase *other);
+bool TestRangeCapsule(const RangeBase *range, const RangeBase *other);
+bool TestRangeCylinder(const RangeBase *range, const RangeBase *other);
 
-/* The tests of a cylinder against another range, by the other range's kind: sphere (0), box (1),
- * capsule (2) and cylinder (3). The names are placeholders, inferred from the kinds they test
- * against. The const inputs are inferred from the loads of the cylinder dimensions
- * in TestCapsule and TestCylinder. */
+/* The tests of the first DetectIntersectionByMyMethods, by the type of the other range (names
+ * inferred). const is inferred from the loads of the cylinder's size in TestRangeCapsule and
+ * TestRangeCylinder. */
 bool (*s_tests[])(const RangeBase *range, const RangeBase *other) = {
-    TestSphere,
-    RangeCylinder::TestBox,
-    TestCapsule,
-    TestCylinder,
+    TestRangeSphere,
+    RangeCylinder::TestRangeBox,
+    TestRangeCapsule,
+    TestRangeCylinder,
 };
 
 } // namespace
 
-bool RangeCylinder::UnkSlot16(RangeBase *other) {
-    return s_tests[other->field_0x14](this, other);
+bool RangeCylinder::DetectIntersectionByMyMethods(RangeBase *other) {
+    return s_tests[other->m_type](this, other);
 }
 
-bool RangeCylinder::UnkSlot17(RangeBase *other, CollisionHitInfo *info,
-                              CollisionHitInfo *otherInfo) {
-    switch (other->field_0x14) {
-    case 0: {
+bool RangeCylinder::DetectIntersectionByMyMethods(RangeBase *other, CollisionHitInfo *info,
+                                                  CollisionHitInfo *otherInfo) {
+    switch (other->m_type) {
+    case RANGE_SPHERE: {
         bool hit = false;
         if (otherInfo != NULL) {
             float radius;
-            other->UnkSlot4(&radius, NULL, NULL);
-            hit = UnkSlot12(Sphere(&other->field_0x4, radius), otherInfo);
+            other->GetSize(&radius, NULL, NULL);
+            hit = TestSphere(Sphere(&other->m_position, radius), otherInfo);
         }
         return hit;
     }
@@ -82,23 +79,23 @@ bool RangeCylinder::UnkSlot17(RangeBase *other, CollisionHitInfo *info,
     return false;
 }
 
-bool RangeCylinder::UnkSlot10(const Line *segment, CollisionHitInfo *info) {
-    float reach = 0.001f + field_0x10;
-    if (DistanceSquaredToSegment(&field_0x4, segment, NULL) > reach * reach) {
+bool RangeCylinder::TestLine(const Line *segment, CollisionHitInfo *info) {
+    float reach = 0.001f + m_boundingRadius;
+    if (DistanceSquaredToSegment(&m_position, segment, NULL) > reach * reach) {
         return false;
     }
-    return fn_800342C4(segment, info);
+    return TestLineCapsAndSide(segment, info);
 }
 
-bool RangeCylinder::UnkSlot11(const Line *segment, CollisionHitInfo *info) {
-    float reach = 0.001f + field_0x10;
-    if (fn_80028F64(&field_0x4, segment, reach * reach, NULL, NULL)) {
-        return fn_800342C4(segment, info);
+bool RangeCylinder::TestVerticalLine(const Line *segment, CollisionHitInfo *info) {
+    float reach = 0.001f + m_boundingRadius;
+    if (IsNearVerticalLine(&m_position, segment, reach * reach, NULL, NULL)) {
+        return TestLineCapsAndSide(segment, info);
     }
     return false;
 }
 
-bool RangeCylinder::fn_800342C4(const Line *segment, CollisionHitInfo *info) {
+bool RangeCylinder::TestLineCapsAndSide(const Line *segment, CollisionHitInfo *info) {
     /* The original computes the segment's direction too but does not use it. */
     Vector3 motion(segment->end - segment->start);
     Vector3 offset(segment->start - m_axis.start);
@@ -119,7 +116,7 @@ bool RangeCylinder::fn_800342C4(const Line *segment, CollisionHitInfo *info) {
                 }
                 return true;
             }
-            return fn_80033960(segment, info);
+            return TestLineSide(segment, info);
         }
         return false;
     }
@@ -137,16 +134,16 @@ bool RangeCylinder::fn_800342C4(const Line *segment, CollisionHitInfo *info) {
                 }
                 return true;
             }
-            return fn_80033960(segment, info);
+            return TestLineSide(segment, info);
         }
         return false;
     }
-    return fn_80033960(segment, info);
+    return TestLineSide(segment, info);
 }
 
-bool RangeCylinder::UnkSlot12(const Sphere &sphere, CollisionHitInfo *info) {
-    float reach = 0.001f + (sphere.radius + field_0x10);
-    if (DistanceSquared(field_0x4, sphere.center) > reach * reach) {
+bool RangeCylinder::TestSphere(const Sphere &sphere, CollisionHitInfo *info) {
+    float reach = 0.001f + (sphere.radius + m_boundingRadius);
+    if (DistanceSquared(m_position, sphere.center) > reach * reach) {
         return false;
     }
     Vector3 offset(sphere.center - m_axis.start);
@@ -269,7 +266,7 @@ bool RangeCylinder::UnkSlot12(const Sphere &sphere, CollisionHitInfo *info) {
     return false;
 }
 
-bool RangeCylinder::fn_80033960(const Line *segment, CollisionHitInfo *info) {
+bool RangeCylinder::TestLineSide(const Line *segment, CollisionHitInfo *info) {
     Vector3 worldDelta(segment->end - segment->start);
     Vector3 start(m_inverseWorld * segment->start);
     Vector3 delta(m_inverseWorld.TransformDirection(worldDelta));
@@ -335,7 +332,10 @@ bool RangeCylinder::fn_80033960(const Line *segment, CollisionHitInfo *info) {
 } // namespace System
 } // namespace SonicteamUSA
 
-extern "C" float fn_80033840(const Vector2 *point, const Vector2 *direction) {
+/* The square of the distance from the origin to the segment from point to point plus direction
+ * (name inferred). The North American Xbox release (0x3E660) takes both arguments in registers, as
+ * that compiler does for a function that is local to its file. */
+static float DistanceSquaredOriginToSegment(const Vector2 *point, const Vector2 *direction) {
     float along = -point->Dot(*direction);
     if (along > 0.0f) {
         float lengthSquared = direction->Dot(*direction);
@@ -353,8 +353,8 @@ namespace SonicteamUSA {
 namespace System {
 namespace Range {
 
-bool RangeCylinder::fn_80033548(const Sphere *sphere, Vector3 *motion, const Vector3 *start,
-                                const Vector3 *delta, CollisionHitInfo *info, float capZ) {
+bool RangeCylinder::SweepSphereRim(const Sphere *sphere, Vector3 *motion, const Vector3 *start,
+                                   const Vector3 *delta, CollisionHitInfo *info, float capZ) {
     /* Turn about the axis until the move has no x component; the centre then moves in the y-z
      * plane, along y = slope * z + offset, and meets the torus of the rim where a quartic in z
      * has a root. */
@@ -423,8 +423,9 @@ bool RangeCylinder::fn_80033548(const Sphere *sphere, Vector3 *motion, const Vec
     return false;
 }
 
-bool RangeCylinder::fn_800333D8(const Sphere *sphere, Vector3 *motion, const Vector3 *start,
-                                const Vector3 *end, const Vector3 *delta, CollisionHitInfo *info) {
+bool RangeCylinder::SweepSphereEndCap(const Sphere *sphere, Vector3 *motion, const Vector3 *start,
+                                      const Vector3 *end, const Vector3 *delta,
+                                      CollisionHitInfo *info) {
     float gap = m_cylinder.GetHalfLength() - (start->z - sphere->radius - 0.001f);
     if (gap < 0.0f && end->z - sphere->radius - 0.001f < m_cylinder.GetHalfLength()) {
         float t;
@@ -454,8 +455,9 @@ bool RangeCylinder::fn_800333D8(const Sphere *sphere, Vector3 *motion, const Vec
     return false;
 }
 
-bool RangeCylinder::fn_80033258(const Sphere *sphere, Vector3 *motion, const Vector3 *start,
-                                const Vector3 *end, const Vector3 *delta, CollisionHitInfo *info) {
+bool RangeCylinder::SweepSphereStartCap(const Sphere *sphere, Vector3 *motion, const Vector3 *start,
+                                        const Vector3 *end, const Vector3 *delta,
+                                        CollisionHitInfo *info) {
     float gap = -m_cylinder.GetHalfLength() - (0.001f + (start->z + sphere->radius));
     if (gap > 0.0f && -m_cylinder.GetHalfLength() < 0.001f + (end->z + sphere->radius)) {
         float t;
@@ -485,10 +487,10 @@ bool RangeCylinder::fn_80033258(const Sphere *sphere, Vector3 *motion, const Vec
     return false;
 }
 
-bool RangeCylinder::UnkSlot13(const Sphere *sphere, Vector3 *motion, CollisionHitInfo *info) {
-    float reach = 0.001f + (sphere->radius + field_0x10);
+bool RangeCylinder::SweepSphere(const Sphere *sphere, Vector3 *motion, CollisionHitInfo *info) {
+    float reach = 0.001f + (sphere->radius + m_boundingRadius);
     Line sweep(sphere->center, sphere->center + *motion);
-    if (DistanceSquaredToSegment(&field_0x4, &sweep, NULL) > reach * reach) {
+    if (DistanceSquaredToSegment(&m_position, &sweep, NULL) > reach * reach) {
         return false;
     }
     Vector3 start(m_inverseWorld * sphere->center);
@@ -503,12 +505,12 @@ bool RangeCylinder::UnkSlot13(const Sphere *sphere, Vector3 *motion, CollisionHi
     Vector2 startAcross(start.x, start.y);
     float sideReach = 0.001f + (sphere->radius + m_cylinder.GetRadius());
     Vector2 deltaAcross(delta.x, delta.y);
-    if (fn_80033840(&startAcross, &deltaAcross) > sideReach * sideReach) {
+    if (DistanceSquaredOriginToSegment(&startAcross, &deltaAcross) > sideReach * sideReach) {
         return false;
     }
     /* The original computes this squared distance but does not use it. */
     float startSquared = startAcross.LengthSquared();
-    if (UnkSlot12(*sphere, info)) {
+    if (TestSphere(*sphere, info)) {
         motion->Clear();
         return true;
     }
@@ -519,18 +521,19 @@ bool RangeCylinder::UnkSlot13(const Sphere *sphere, Vector3 *motion, CollisionHi
         if (endInside.LengthSquared() <= radiusSquared) {
             /* Inside the side all the way: only a cap can be hit. */
             if (delta.z < 0.0f) {
-                return fn_800333D8(sphere, motion, &start, &end, &delta, info);
+                return SweepSphereEndCap(sphere, motion, &start, &end, &delta, info);
             }
-            return fn_80033258(sphere, motion, &start, &end, &delta, info);
+            return SweepSphereStartCap(sphere, motion, &start, &end, &delta, info);
         }
     }
     if (std::fabs(delta.x) < 0.0001f && std::fabs(delta.y) < 0.0001f) {
         /* Moving along the axis: only a rim can be hit. */
         if (start.z > 0.0f && delta.z < 0.0f) {
-            return fn_80033548(sphere, motion, &start, &delta, info, m_cylinder.GetHalfLength());
+            return SweepSphereRim(sphere, motion, &start, &delta, info, m_cylinder.GetHalfLength());
         }
         if (start.z < 0.0f && delta.z > 0.0f) {
-            return fn_80033548(sphere, motion, &start, &delta, info, -m_cylinder.GetHalfLength());
+            return SweepSphereRim(sphere, motion, &start, &delta, info,
+                                  -m_cylinder.GetHalfLength());
         }
     } else {
         float outerSquared = 0.001f + (sphere->radius + m_cylinder.GetRadius());
@@ -570,134 +573,136 @@ bool RangeCylinder::UnkSlot13(const Sphere *sphere, Vector3 *motion, CollisionHi
                         }
                         return true;
                     }
-                    return fn_80032B54(sphere, motion, &start, &end, &delta, info);
+                    return SweepSphereCaps(sphere, motion, &start, &end, &delta, info);
                 }
                 return false;
             }
             return false;
         }
-        return fn_80032B54(sphere, motion, &start, &end, &delta, info);
+        return SweepSphereCaps(sphere, motion, &start, &end, &delta, info);
     }
     return false;
 }
 
-bool RangeCylinder::fn_80032B54(const Sphere *sphere, Vector3 *motion, const Vector3 *start,
-                                const Vector3 *end, const Vector3 *delta, CollisionHitInfo *info) {
+bool RangeCylinder::SweepSphereCaps(const Sphere *sphere, Vector3 *motion, const Vector3 *start,
+                                    const Vector3 *end, const Vector3 *delta,
+                                    CollisionHitInfo *info) {
     if (m_cylinder.GetHalfLength() < 0.001f + (start->z + sphere->radius) &&
         end->z - sphere->radius - 0.001f < m_cylinder.GetHalfLength()) {
         if (m_cylinder.GetHalfLength() < start->z - sphere->radius - 0.001f && delta->z < 0.0f &&
-            fn_800333D8(sphere, motion, start, end, delta, info)) {
+            SweepSphereEndCap(sphere, motion, start, end, delta, info)) {
             return true;
         }
-        return fn_80033548(sphere, motion, start, delta, info, m_cylinder.GetHalfLength());
+        return SweepSphereRim(sphere, motion, start, delta, info, m_cylinder.GetHalfLength());
     }
     if (-m_cylinder.GetHalfLength() > start->z - sphere->radius - 0.001f &&
         -m_cylinder.GetHalfLength() < 0.001f + (end->z + sphere->radius)) {
         if (-m_cylinder.GetHalfLength() > 0.001f + (start->z + sphere->radius) && delta->z > 0.0f &&
-            fn_80033258(sphere, motion, start, end, delta, info)) {
+            SweepSphereStartCap(sphere, motion, start, end, delta, info)) {
             return true;
         }
-        return fn_80033548(sphere, motion, start, delta, info, -m_cylinder.GetHalfLength());
+        return SweepSphereRim(sphere, motion, start, delta, info, -m_cylinder.GetHalfLength());
     }
     return false;
 }
 
-void RangeCylinder::UnkSlot18(const Vector3 *position, const Angle3 *rotation, RotateOrder order) {
+void RangeCylinder::SetTransform(const Vector3 *position, const Angle3 *rotation,
+                                 RotateOrder order) {
     m_world = Matrix34::Translation(*position);
     RotateMatrix(&m_world, rotation, order);
-    m_world *= Matrix34::Translation(UnkSlot1());
-    RotateMatrix(&m_world, UnkSlot2(), GetRotateOrder());
-    field_0x4.x = m_world.At(0, 3);
-    field_0x4.y = m_world.At(1, 3);
-    field_0x4.z = m_world.At(2, 3);
+    m_world *= Matrix34::Translation(GetCenter());
+    RotateMatrix(&m_world, GetRotation(), GetRotateOrder());
+    m_position.x = m_world.At(0, 3);
+    m_position.y = m_world.At(1, 3);
+    m_position.z = m_world.At(2, 3);
     m_inverseWorld = m_world.Inverse();
-    fn_8003286C();
+    UpdateAxis();
 }
 
-void RangeCylinder::UnkSlot19(const Matrix34 *matrix) {
-    m_world = *matrix * Matrix34::Translation(UnkSlot1());
-    RotateMatrix(&m_world, UnkSlot2(), GetRotateOrder());
-    field_0x4.x = m_world.At(0, 3);
-    field_0x4.y = m_world.At(1, 3);
-    field_0x4.z = m_world.At(2, 3);
+void RangeCylinder::SetTransform(const Matrix34 *matrix) {
+    m_world = *matrix * Matrix34::Translation(GetCenter());
+    RotateMatrix(&m_world, GetRotation(), GetRotateOrder());
+    m_position.x = m_world.At(0, 3);
+    m_position.y = m_world.At(1, 3);
+    m_position.z = m_world.At(2, 3);
     m_inverseWorld = m_world.Inverse();
-    fn_8003286C();
+    UpdateAxis();
 }
 
-float RangeCylinder::fn_80032914() {
+float RangeCylinder::GetHalfLength() {
     return m_cylinder.GetHalfLength();
 }
 
-void RangeCylinder::fn_8003286C() {
-    Vector3 axis(0.0f, 0.0f, fn_80032914());
+void RangeCylinder::UpdateAxis() {
+    Vector3 axis(0.0f, 0.0f, GetHalfLength());
     axis = m_world.TransformDirection(axis);
-    m_axis.start = field_0x4 - axis;
-    m_axis.end = field_0x4 + axis;
+    m_axis.start = m_position - axis;
+    m_axis.end = m_position + axis;
     m_direction = axis.Normalized();
 }
 
-void RangeCylinder::UnkSlot20() {
+void RangeCylinder::UpdateBoundingRadius() {
     float halfLength = m_cylinder.GetHalfLength();
     float radius = m_cylinder.GetRadius();
-    field_0x10 = std::sqrt(halfLength * halfLength + radius * radius);
+    m_boundingRadius = std::sqrt(halfLength * halfLength + radius * radius);
 }
 
-void RangeCylinder::UnkSlot7(const Vector3 *vector) {
-    Vector3 center = UnkSlot1();
-    center.x *= vector->x;
-    center.y *= vector->y;
-    center.z *= vector->z;
-    UnkSlot5(&center);
-    if (field_0x24.lock()) {
-        CharaColli::CharaColliBase *owner = field_0x24.lock().get();
-        UnkSlot18(owner->GetPosition(), owner->UnkSlot4(), owner->GetRotateOrder());
+void RangeCylinder::Scale(const Vector3 *scale) {
+    Vector3 center = GetCenter();
+    center.x *= scale->x;
+    center.y *= scale->y;
+    center.z *= scale->z;
+    SetCenter(&center);
+    if (m_owner.lock()) {
+        CharaColli::CharaColliBase *owner = m_owner.lock().get();
+        SetTransform(owner->GetPosition(), owner->UnkSlot4(), owner->GetRotateOrder());
     } else {
-        fn_8003286C();
+        UpdateAxis();
     }
-    UnkSlot8(vector->x * m_cylinder.GetRadius(), 0.0f, vector->z * m_cylinder.GetHalfLength());
+    SetSize(scale->x * m_cylinder.GetRadius(), 0.0f, scale->z * m_cylinder.GetHalfLength());
 }
 
-void RangeCylinder::UnkSlot4(float *out0, float *out1, float *out2) {
-    if (out0 != NULL) {
-        *out0 = m_cylinder.GetRadius();
+void RangeCylinder::GetSize(float *x, float *y, float *z) {
+    if (x != NULL) {
+        *x = m_cylinder.GetRadius();
     }
-    if (out2 != NULL) {
-        *out2 = m_cylinder.GetHalfLength();
+    if (z != NULL) {
+        *z = m_cylinder.GetHalfLength();
     }
 }
 
-void RangeCylinder::UnkSlot8(float x, float y, float z) {
+void RangeCylinder::SetSize(float x, float y, float z) {
     m_cylinder.m_radius = x;
     m_cylinder.m_halfLength = z;
-    UnkSlot20();
+    UpdateBoundingRadius();
 }
 
 namespace {
 
-bool TestSphere(const RangeBase *range, const RangeBase *other) {
+bool TestRangeSphere(const RangeBase *range, const RangeBase *other) {
     const RangeCylinder *cylinder = static_cast<const RangeCylinder *>(range);
     const RangeSphere *sphere = static_cast<const RangeSphere *>(other);
-    if (cylinder->fn_80029118(sphere)) {
-        Sphere bounds(&sphere->field_0x4, sphere->UnkSlot22());
-        /* Matching workaround: the table receives UnkSlot16's mutable this. This virtual
-         * test only reads the cylinder. Making UnkSlot12 const changes two instructions in
-         * RangeCapsule::UnkSlot12 and four in RangeBox::fn_8002A704. Revisit when a const
-         * slot keeps both matches. */
-        return const_cast<RangeCylinder *>(cylinder)->UnkSlot12(bounds, NULL);
+    if (cylinder->TestBoundingSpheres(sphere)) {
+        Sphere bounds(&sphere->m_position, sphere->GetRadius());
+        /* Matching workaround: the table gets the mutable this of DetectIntersectionByMyMethods,
+         * and this virtual test only reads the cylinder, but making TestSphere const changes two
+         * instructions in RangeCapsule::TestSphere and four in RangeBox::TestLocalSphere. Revisit
+         * when a const TestSphere keeps both matches. */
+        return const_cast<RangeCylinder *>(cylinder)->TestSphere(bounds, NULL);
     }
     return false;
 }
 
 } // namespace
 
-bool RangeCylinder::TestBox(const RangeBase *range, const RangeBase *other) {
+bool RangeCylinder::TestRangeBox(const RangeBase *range, const RangeBase *other) {
     const RangeCylinder *cylinder = static_cast<const RangeCylinder *>(range);
     const RangeBox *box = static_cast<const RangeBox *>(other);
-    if (cylinder->fn_80029118(box)) {
-        /* As in TestCylinder, the cylinder is first turned about its axis until the box's centre
-         * lies in its x-z plane. */
+    if (cylinder->TestBoundingSpheres(box)) {
+        /* As in TestRangeCylinder, the cylinder is first turned about its axis until the box's
+         * centre lies in its x-z plane. */
         Vector3 offset =
-            cylinder->m_inverseWorld.TransformDirection(box->field_0x4 - cylinder->field_0x4);
+            cylinder->m_inverseWorld.TransformDirection(box->m_position - cylinder->m_position);
         float angle;
         if (std::fabs(offset.x) > 0.0001f) {
             angle = std::atan2(offset.y, offset.x);
@@ -705,13 +710,13 @@ bool RangeCylinder::TestBox(const RangeBase *range, const RangeBase *other) {
             angle = 0.0f;
         }
         Matrix34 rotation = Matrix34::RotationZ(-angle) * cylinder->m_inverseWorld;
-        offset = rotation.TransformDirection(box->field_0x4 - cylinder->field_0x4);
+        offset = rotation.TransformDirection(box->m_position - cylinder->m_position);
         /* The box's axes in the turned space, then the separating axis test. */
-        rotation *= *box->fn_8002A674();
+        rotation *= *box->GetWorldMatrix();
         Vector3 axisX(rotation.values[0][0], rotation.values[1][0], rotation.values[2][0]);
         Vector3 axisY(rotation.values[0][1], rotation.values[1][1], rotation.values[2][1]);
         Vector3 axisZ(rotation.values[0][2], rotation.values[1][2], rotation.values[2][2]);
-        Vector3 halfSize(box->fn_8002988C());
+        Vector3 halfSize(box->GetHalfSize());
         float h = cylinder->m_cylinder.GetHalfLength();
         float r = cylinder->m_cylinder.GetRadius();
         float sine;
@@ -794,23 +799,23 @@ bool RangeCylinder::TestBox(const RangeBase *range, const RangeBase *other) {
     return false;
 }
 
-const Matrix34 *RangeCapsule::fn_80031EE4() const {
+const Matrix34 *RangeCapsule::GetWorldMatrix() const {
     return &m_world;
 }
 
 namespace {
 
-bool TestCapsule(const RangeBase *range, const RangeBase *other) {
+bool TestRangeCapsule(const RangeBase *range, const RangeBase *other) {
     /* Declaring capsuleEnd at its first use swaps r30 and r31 in 15 instructions. */
     const Vector3 *capsuleEnd;
 
     const RangeCylinder *cylinder = static_cast<const RangeCylinder *>(range);
     const RangeCapsule *capsule = static_cast<const RangeCapsule *>(other);
-    if (cylinder->fn_80029118(capsule)) {
-        /* As in TestCylinder: the cylinder is turned about its axis until the capsule's centre
+    if (cylinder->TestBoundingSpheres(capsule)) {
+        /* As in TestRangeCylinder: the cylinder is turned about its axis until the capsule's centre
          * lies in its x-z plane, and the capsule about its own axis likewise. */
         Vector3 offset =
-            cylinder->m_inverseWorld.TransformDirection(capsule->field_0x4 - cylinder->field_0x4);
+            cylinder->m_inverseWorld.TransformDirection(capsule->m_position - cylinder->m_position);
         float angle;
         if (std::fabs(offset.x) > 0.0001f) {
             angle = std::atan2(offset.y, offset.x);
@@ -818,7 +823,7 @@ bool TestCapsule(const RangeBase *range, const RangeBase *other) {
             angle = 0.0f;
         }
         Vector3 otherOffset =
-            capsule->m_inverseWorld.TransformDirection(cylinder->field_0x4 - capsule->field_0x4);
+            capsule->m_inverseWorld.TransformDirection(cylinder->m_position - capsule->m_position);
         float otherAngle;
         if (std::fabs(otherOffset.x) > 0.0001f) {
             otherAngle = std::atan2(otherOffset.y, otherOffset.x);
@@ -826,10 +831,10 @@ bool TestCapsule(const RangeBase *range, const RangeBase *other) {
             otherAngle = 0.0f;
         }
         Matrix34 rotation = Matrix34::RotationZ(-angle) * cylinder->m_inverseWorld;
-        offset = rotation.TransformDirection(capsule->field_0x4 - cylinder->field_0x4);
+        offset = rotation.TransformDirection(capsule->m_position - cylinder->m_position);
         /* The capsule's axes in the turned space, then the separating axis test of the
          * cylinder against the capsule's cylinder part (its segment widened by its radius). */
-        rotation *= *capsule->fn_80031EE4() * Matrix34::RotationZ(otherAngle);
+        rotation *= *capsule->GetWorldMatrix() * Matrix34::RotationZ(otherAngle);
         Vector3 axisX(rotation.values[0][0], rotation.values[1][0], rotation.values[2][0]);
         Vector3 axisY(rotation.values[0][1], rotation.values[1][1], rotation.values[2][1]);
         Vector3 axisZ(rotation.values[0][2], rotation.values[1][2], rotation.values[2][2]);
@@ -898,7 +903,7 @@ bool TestCapsule(const RangeBase *range, const RangeBase *other) {
         /* The capsule's end spheres against the cylinder's nearer cap: the point of the cap's
          * rim nearest each end, and the end's offset from that point measured along the cap's
          * axis, the rim direction and the centre offset. */
-        offset = capsule->m_axis.start - cylinder->field_0x4;
+        offset = capsule->m_axis.start - cylinder->m_position;
         float along = Dot(offset, cylinder->m_direction);
         /* As with the radius below, the first end uses the getters and the second uses
          * the saved dimensions. The negative arm copies the half length before negation. */
@@ -911,7 +916,7 @@ bool TestCapsule(const RangeBase *range, const RangeBase *other) {
         if (std::fabs(rim.x) < 0.001f && std::fabs(rim.y) < 0.001f && std::fabs(rim.z) < 0.001f) {
         }
         rim = Cross(rim, capCenter).Normalized() * cylinder->m_cylinder.GetRadius();
-        Vector3 rimPoint = cylinder->field_0x4 + capCenter + rim;
+        Vector3 rimPoint = cylinder->m_position + capCenter + rim;
         Vector3 toEnd = capsule->m_axis.start - rimPoint;
         if (Dot(toEnd, capsule->m_direction) > -0.001f) {
             toEnd.Normalize();
@@ -925,14 +930,14 @@ bool TestCapsule(const RangeBase *range, const RangeBase *other) {
         }
 
         capsuleEnd = &capsule->m_axis.end;
-        offset = *capsuleEnd - cylinder->field_0x4;
+        offset = *capsuleEnd - cylinder->m_position;
         along = Dot(offset, cylinder->m_direction);
         capCenter = cylinder->m_direction * (along > 0.0f ? h : -h);
         rim = Cross(capCenter, offset);
         if (std::fabs(rim.x) < 0.001f && std::fabs(rim.y) < 0.001f && std::fabs(rim.z) < 0.001f) {
         }
         rim = Cross(rim, capCenter).Normalized() * r;
-        rimPoint = cylinder->field_0x4 + capCenter + rim;
+        rimPoint = cylinder->m_position + capCenter + rim;
         toEnd = *capsuleEnd - rimPoint;
         if (Dot(toEnd, capsule->m_direction) < 0.001f) {
             toEnd.Normalize();
@@ -970,20 +975,20 @@ namespace SonicteamUSA {
 namespace System {
 namespace Range {
 
-const Matrix34 *RangeCylinder::fn_800314FC() const {
+const Matrix34 *RangeCylinder::GetWorldMatrix() const {
     return &m_world;
 }
 
 namespace {
 
-bool TestCylinder(const RangeBase *range, const RangeBase *other) {
+bool TestRangeCylinder(const RangeBase *range, const RangeBase *other) {
     const RangeCylinder *cylinder = static_cast<const RangeCylinder *>(range);
     const RangeCylinder *otherCylinder = static_cast<const RangeCylinder *>(other);
-    if (cylinder->fn_80029118(otherCylinder)) {
+    if (cylinder->TestBoundingSpheres(otherCylinder)) {
         /* Both cylinders are round about their axes (local z), so each is first turned about its
          * axis until the other's centre lies in its x-z plane. */
-        Vector3 offset = cylinder->m_inverseWorld.TransformDirection(otherCylinder->field_0x4 -
-                                                                     cylinder->field_0x4);
+        Vector3 offset = cylinder->m_inverseWorld.TransformDirection(otherCylinder->m_position -
+                                                                     cylinder->m_position);
         float angle;
         if (std::fabs(offset.x) > 0.0001f) {
             angle = std::atan2(offset.y, offset.x);
@@ -991,7 +996,7 @@ bool TestCylinder(const RangeBase *range, const RangeBase *other) {
             angle = 0.0f;
         }
         Vector3 otherOffset = otherCylinder->m_inverseWorld.TransformDirection(
-            cylinder->field_0x4 - otherCylinder->field_0x4);
+            cylinder->m_position - otherCylinder->m_position);
         float otherAngle;
         if (std::fabs(otherOffset.x) > 0.0001f) {
             otherAngle = std::atan2(otherOffset.y, otherOffset.x);
@@ -999,11 +1004,11 @@ bool TestCylinder(const RangeBase *range, const RangeBase *other) {
             otherAngle = 0.0f;
         }
         Matrix34 rotation = Matrix34::RotationZ(-angle) * cylinder->m_inverseWorld;
-        offset = rotation.TransformDirection(otherCylinder->field_0x4 - cylinder->field_0x4);
+        offset = rotation.TransformDirection(otherCylinder->m_position - cylinder->m_position);
         /* The other cylinder's axes in the turned space, then the separating axis test. A disc of
          * radius r reaches r * (|cosine * a| + |sine * b|) along an axis, with the sine and cosine
          * of the angle of the axis's components in the disc's plane (GetDirectionSineCosine). */
-        rotation *= *otherCylinder->fn_800314FC() * Matrix34::RotationZ(otherAngle);
+        rotation *= *otherCylinder->GetWorldMatrix() * Matrix34::RotationZ(otherAngle);
         Vector3 axisX(rotation.values[0][0], rotation.values[1][0], rotation.values[2][0]);
         Vector3 axisY(rotation.values[0][1], rotation.values[1][1], rotation.values[2][1]);
         Vector3 axisZ(rotation.values[0][2], rotation.values[1][2], rotation.values[2][2]);
@@ -1085,21 +1090,21 @@ bool TestCylinder(const RangeBase *range, const RangeBase *other) {
 
 void RangeCylinder::DrawDebug() {}
 
-void RangeCylinder::UnkSlot6(const Angle3 *rotation) {
+void RangeCylinder::SetRotation(const Angle3 *rotation) {
     m_cylinder.m_rotation = *rotation;
-    UnkSlot21();
-    if (field_0x24.lock()) {
-        CharaColli::CharaColliBase *owner = field_0x24.lock().get();
-        UnkSlot18(owner->GetPosition(), owner->UnkSlot4(), owner->GetRotateOrder());
+    UpdateTransformFlags();
+    if (m_owner.lock()) {
+        CharaColli::CharaColliBase *owner = m_owner.lock().get();
+        SetTransform(owner->GetPosition(), owner->UnkSlot4(), owner->GetRotateOrder());
     }
 }
 
-void RangeCylinder::UnkSlot5(const Vector3 *center) {
+void RangeCylinder::SetCenter(const Vector3 *center) {
     m_cylinder.m_center = ToRwV3d(*center);
-    UnkSlot21();
-    if (field_0x24.lock()) {
-        CharaColli::CharaColliBase *owner = field_0x24.lock().get();
-        UnkSlot18(owner->GetPosition(), owner->UnkSlot4(), owner->GetRotateOrder());
+    UpdateTransformFlags();
+    if (m_owner.lock()) {
+        CharaColli::CharaColliBase *owner = m_owner.lock().get();
+        SetTransform(owner->GetPosition(), owner->UnkSlot4(), owner->GetRotateOrder());
     }
 }
 
@@ -1107,17 +1112,17 @@ RotateOrder RangeCylinder::GetRotateOrder() {
     return m_cylinder.m_order;
 }
 
-const Angle3 *RangeCylinder::UnkSlot2() {
+const Angle3 *RangeCylinder::GetRotation() {
     return &m_cylinder.m_rotation;
 }
 
-Vector3 RangeCylinder::UnkSlot1() {
+Vector3 RangeCylinder::GetCenter() {
     return ToVector3(&m_cylinder.m_center);
 }
 
-Angle3 RangeCylinder::UnkSlot0() {
-    if (!field_0x24.expired()) {
-        boost::shared_ptr<CharaColli::CharaColliBase> owner(field_0x24);
+Angle3 RangeCylinder::GetWorldRotation() {
+    if (!m_owner.expired()) {
+        boost::shared_ptr<CharaColli::CharaColliBase> owner(m_owner);
         owner->UnkSlot29();
         return MatrixToRotation(&m_world, owner->GetRotateOrder());
     }

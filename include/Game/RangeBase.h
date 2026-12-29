@@ -5,6 +5,7 @@
  * files that keep their whole .rodata, the zero templates of ToRwV3d.h stand directly in front of
  * the type names of CharaColliBaseCharInfo.h, which includes this header (USA (GUPE8P) 0x804B6728
  * in Game/FleetHolder.cpp). */
+#include "Game/RangeType.h"
 #include "Game/RotateOrder.h"
 #include "Game/ToRwV3d.h"
 #include "Game/Geometry.h"
@@ -24,169 +25,159 @@ class CollisionHitInfo;
 namespace Range {
 
 /* RangeBase (class name from RTTI, with no bases): the base of the range classes that RTTI names
- * (RangeSphere, RangeBox, RangeCapsule, RangeCylinder, RangePlane and RangeTriangle). Its
- * constructor (0x800292C4) stores the vtable (0x8051CA78), its first argument at 0x14, copies its
- * second (a vector) into 0x4, stores its third and fourth at 0x1C and 0x20, sets the byte at 0x19
- * to 1 and copies its fifth, a weak pointer, into 0x24. The collision objects hold the ranges that
- * CharaColliBase's factory (0x80037668) creates, and a CollisionResult refers to the one that was
- * hit.
+ * (RangeSphere, RangeBox, RangeCapsule, RangeCylinder, RangePlane and RangeTriangle). A range is
+ * one shape of a collision object. CharaColliBase::CreateRange makes it from a description
+ * (Game/RangeDesc.h), whose shape stands relative to the object; SetTransform places it in the
+ * world. A CollisionResult refers to the range that was hit.
  *
- * The 22 virtual functions are declared in the order of the vtable; the slots it leaves null are
- * pure, the destructor (0x80029268) included. The UnkSlot placeholders are not understood. The
- * parameter and return types are those of the calls in CharaColliBody.cpp and of the base
- * implementations where a comment gives them; the other pure slots' signatures are not known. */
+ * The 22 virtual functions are declared in the order of the vtable (0x8051CA78); those that it
+ * leaves null are pure, the destructor included. DetectIntersectionByMyMethods has its name from
+ * texts of the Xbox releases. The other names of functions and members are inferred. */
 class RangeBase {
   public:
-    /* The constructor that the derived ranges call (0x800292C4; parameter names inferred). It
-     * leaves the float at 0x10 and the byte at 0x18 alone. owner is taken by value: RangeBox's
-     * and RangeCapsule's constructors copy their owner into a temporary for the call and destroy
-     * it afterwards (0x8002DAD0-0x8002DAFC, 0x80030960-0x8003098C). */
-    RangeBase(s32 arg0, const Vector3 &vector, u32 flags, u32 arg3,
+    /* What UpdateTransformFlags finds in the place of the shape on its collision object (bits of
+     * m_transformFlags; names inferred). They are constants of the class rather than enumerators:
+     * that function loads the last three from memory (USA (GUPE8P) 0x805F19C8 to 0x805F19CA). */
+    static const u8 TRANSFORM_HAS_OFFSET = 1; /* the centre is not the zero vector */
+    static const u8 TRANSFORM_ROTATED_X = 2;
+    static const u8 TRANSFORM_ROTATED_Y = 4;
+    static const u8 TRANSFORM_ROTATED_Z = 8;
+
+    /* position is that of the collision object, for a RangeTriangle a point of the triangle. The
+     * constructor leaves m_boundingRadius and m_transformFlags alone. owner is taken by value:
+     * RangeBox's and RangeCapsule's constructors copy theirs into a temporary for the call and
+     * destroy it afterwards (USA (GUPE8P) 0x8002DAD0-0x8002DAFC, 0x80030960-0x8003098C). */
+    RangeBase(s32 type, const Vector3 &position, u32 flags, u32 id,
               boost::weak_ptr<CharaColli::CharaColliBase> owner);
 
-    /* The range's rotation as three angles, returned by value: RangeBox's takes them from its
-     * world matrix (0x80029378) and RangeTriangle's returns the zero rotation at 0x805E07B8
-     * (0x80035D84). */
-    virtual Angle3 UnkSlot0() = 0;
-    /* Returns a vector by value: CharaColliBody's UnkSlot31 adds its length to the float at 0x10,
-     * and the base implementation of slot 21 compares its components with 0.0f. */
-    virtual Vector3 UnkSlot1() = 0;
-    /* The range's rotation angles: RangeBox returns its box's rotation (0x80029520) and passes it
-     * to RotateMatrix as a rotation (0x8002B710), and RangeTriangle returns the zero rotation at
-     * 0x805E07B8 (0x80035DCC). The base implementation of slot 21 tests each angle. */
-    virtual const Angle3 *UnkSlot2() = 0;
-    /* The order of slot 2's angles (name inferred): RangeBox returns its box's. ROTATE_ORDER_XYZ in
-     * this class (0x80028C94). */
+    /* The rotation of the shape in the world. A box, a capsule and a cylinder take it from their
+     * world matrix, after the owner has brought it up to date; a sphere and a triangle have none
+     * and return the zero rotation. */
+    virtual Angle3 GetWorldRotation() = 0;
+    /* The centre and the rotation of the shape on its collision object, and the order of the
+     * rotation's angles, which is ROTATE_ORDER_XYZ in this class. */
+    virtual Vector3 GetCenter() = 0;
+    virtual const Angle3 *GetRotation() = 0;
     virtual RotateOrder GetRotateOrder();
-    /* CharaColliBase::UnkSlot5 passes its three pointers on and does not use a result. RangeBox
-     * stores its half sizes through the pointers that are not null (0x8002B394). */
-    virtual void UnkSlot4(float *out0, float *out1, float *out2) = 0;
-    /* Sets the centre: RangeBox converts the vector into its box (0x80029530); RangeTriangle's
-     * is empty (0x80035DDC). */
-    virtual void UnkSlot5(const Vector3 *center) = 0;
-    /* Sets the rotation angles: RangeBox copies them into its box (0x8002961C); RangeTriangle's
-     * is empty (0x80035DE0). */
-    virtual void UnkSlot6(const Angle3 *rotation) = 0;
-    /* CharaColliBody's UnkSlot15 passes its vector on. RangeBox multiplies its centre and half
-     * sizes by it component by component (0x8002B40C). */
-    virtual void UnkSlot7(const Vector3 *vector) = 0;
-    /* Sets the half sizes: RangeBox passes the three floats to its box (0x8002B2FC);
-     * RangeTriangle's is empty (0x80035DE8). */
-    virtual void UnkSlot8(float x, float y, float z) = 0;
+    /* The size of the shape: the half sizes of a box or a plane, the radius (x) and the half length
+     * (z) of a capsule or a cylinder, the radius (x) of a sphere. Null pointers are skipped, except
+     * by a sphere, which does not check x. */
+    virtual void GetSize(float *x, float *y, float *z) = 0;
+    /* These four change the shape; a triangle ignores them, and a sphere ignores a rotation. The
+     * first three also place it anew if the owner still exists. */
+    virtual void SetCenter(const Vector3 *center) = 0;
+    virtual void SetRotation(const Angle3 *rotation) = 0;
+    /* Multiplies the centre and the size by scale, each component by its own. */
+    virtual void Scale(const Vector3 *scale) = 0;
+    virtual void SetSize(float x, float y, float z) = 0;
     virtual ~RangeBase() = 0;
-    /* The tests that CharaColliBody's UnkSlot22, UnkSlot23, UnkSlot24 and UnkSlot25 make, one each
-     * in that order, after their own checks. Each passes on the info it was given and treats a true
-     * result as a hit. */
-    virtual bool UnkSlot10(const Sonicteam::System::Geometry::Line *segment,
-                           Collision::CollisionHitInfo *info) = 0;
-    virtual bool UnkSlot11(const Sonicteam::System::Geometry::Line *segment,
-                           Collision::CollisionHitInfo *info) = 0;
-    /* The sphere is passed by const reference (inferred). UnkSlot17 in RangeBox, RangeCapsule,
-     * RangeCylinder and RangeSphere passes a temporary sphere directly. info can be null, as in
-     * RangeCapsule::TestBox. */
-    virtual bool UnkSlot12(const Sonicteam::System::Geometry::Sphere &sphere,
-                           Collision::CollisionHitInfo *info) = 0;
-    /* Tests the sphere moving by motion: RangeBox zeroes motion when the sphere already touches
-     * the box and scales it down to the hit when the sweep hits (0x8002B830), so motion is not
-     * const. */
-    virtual bool UnkSlot13(const Sonicteam::System::Geometry::Sphere *sphere, Vector3 *motion,
-                           Collision::CollisionHitInfo *info) = 0;
-    /* Called by CharaColliBase's DrawDebug and its slot 27. Both functions are empty here
-     * (0x80028C9C and 0x80028CA0), and so is every range class's own DrawDebug, also in the E3 2005
-     * prototype (G9SJ8P) and the RC1 prototype (disc ID GUPP8P) (name inferred). */
+    /* Test a line, a vertical line, a sphere and a sphere that moves by motion against the shape. A
+     * hit goes to info. SweepSphere shortens motion to the way up to the hit, to nothing if the
+     * sphere touches the shape from the start. info may be null, but a box does not check that for
+     * every line. A triangle is never hit. */
+    virtual bool TestLine(const Sonicteam::System::Geometry::Line *segment,
+                          Collision::CollisionHitInfo *info) = 0;
+    virtual bool TestVerticalLine(const Sonicteam::System::Geometry::Line *segment,
+                                  Collision::CollisionHitInfo *info) = 0;
+    virtual bool TestSphere(const Sonicteam::System::Geometry::Sphere &sphere,
+                            Collision::CollisionHitInfo *info) = 0;
+    virtual bool SweepSphere(const Sonicteam::System::Geometry::Sphere *sphere, Vector3 *motion,
+                             Collision::CollisionHitInfo *info) = 0;
+    /* CharaColliBase's DrawDebug calls the first for its ranges and its slot 27 the second. Both
+     * are empty, and so is every range class's own DrawDebug, also in the E3 2005 prototype
+     * (G9SJ8P) and the RC1 prototype (disc ID GUPP8P). */
     virtual void DrawDebug();
     virtual void UnkSlot15();
-    /* The two tests of one range against another in CharaColliBody's UnkSlot30: slot 17 when the
-     * info is wanted for either side (each pointer may be null), slot 16 otherwise. */
-    virtual bool UnkSlot16(RangeBase *other) = 0;
-    virtual bool UnkSlot17(RangeBase *other, Collision::CollisionHitInfo *info,
-                           Collision::CollisionHitInfo *otherInfo) = 0;
-    /* CharaColliBody passes its position, its rotation and its rotate order; RangeSphere's
-     * constructor passes its position, g_zeroRotation and ROTATE_ORDER_XYZ. */
-    virtual void UnkSlot18(const Vector3 *position, const Angle3 *rotation, RotateOrder order) = 0;
-    /* RangeBox rebuilds its world matrix from matrix and its box (0x8002B608). */
-    virtual void UnkSlot19(const Matrix34 *matrix) = 0;
-    virtual void UnkSlot20() = 0;
-    /* Sets the byte at 0x18 from slot 1's vector and slot 2's angles (0x80029178; slot 2 must
-     * return a non-null pointer, unchecked). */
-    virtual void UnkSlot21();
+    /* Test this range against another one, whose type has to be the same or a lower one
+     * (CharaColliBase's slot 30 calls the function of the range with the higher type). The first
+     * form tells only whether they touch. The second is for the hits of spheres: otherInfo gets the
+     * hit of other on this range, info that of this range on other, and either may be null. It is
+     * false unless other is a sphere, and only a RangeSphere fills info in.
+     *
+     * The name is the one that the Xbox releases print in both functions ("Range Pointer is NULL in
+     * RangeBox::DetectIntersectionByMyMethods.(1)" and "(2)", North American release 0x37210 and
+     * 0x37550). Their compiler turns the order of overloaded functions in a vtable round, but the
+     * two stand in this order there, too, so one of them may have been called something else. */
+    virtual bool DetectIntersectionByMyMethods(RangeBase *other) = 0;
+    virtual bool DetectIntersectionByMyMethods(RangeBase *other, Collision::CollisionHitInfo *info,
+                                               Collision::CollisionHitInfo *otherInfo) = 0;
+    /* Place the shape in the world: at position, turned by rotation in the given order, or by
+     * matrix. Its centre goes to m_position. The two have one name: they stand the other way round
+     * in the vtables of the Xbox releases, as that compiler places overloaded functions (North
+     * American release, RangeBox's at 0x42B67C). */
+    virtual void SetTransform(const Vector3 *position, const Angle3 *rotation,
+                              RotateOrder order) = 0;
+    virtual void SetTransform(const Matrix34 *matrix) = 0;
+    /* Sets m_boundingRadius from the size. */
+    virtual void UpdateBoundingRadius() = 0;
+    /* Sets m_transformFlags from the centre and the rotation. */
+    virtual void UpdateTransformFlags();
 
-    /* Calls the owner's UnkSlot29 when the collision object at 0x24 still exists (0x80028CA4,
-     * called from 0x803330D0; placeholder name). */
-    void fn_80028CA4();
-    /* The owner's rotate order, or ROTATE_ORDER_XYZ when the collision object at 0x24 no longer
-     * exists (0x80028ECC, called from 0x80333118; name inferred). */
+    /* Has the owner bring the places of its ranges up to date (CharaColliBase's slot 29), if it
+     * still exists. */
+    void UpdateOwnerTransform();
+    /* The owner's rotate order, or ROTATE_ORDER_XYZ when it no longer exists. */
     RotateOrder GetOwnerRotateOrder();
-    /* Whether this range's sphere and other's overlap: each is centred on the vector at 0x4 with
-     * the float at 0x10 as its radius, and the sum of the radii is widened by 0.001f (0x80029118;
-     * other must be non-null; placeholder name). */
-    bool fn_80029118(const RangeBase *other) const;
-    /* Tests point against segment, which it takes to be vertical: false when point is farther
-     * than radius from the segment's start in x and z alone. Otherwise it finds the point of the
-     * segment nearest to point, stores it in closest and the squared distance in distanceSq (both
-     * may be null; point and segment must not be) and returns whether that squared distance is
-     * within radius * radius (always true for a point beside the segment, where it stores the
-     * squared x-z distance). All three callers (0x8002D754, 0x8002F9C0 and 0x8002FB30) pass a
-     * radius they have already squared, which this function squares again (0x80028F64;
-     * placeholder name, parameter order inferred). */
-    static bool fn_80028F64(const Vector3 *point, const Sonicteam::System::Geometry::Line *segment,
-                            float radius, Vector3 *closest, float *distanceSq);
+    /* Whether the spheres around this range and other, which hold them completely, overlap. */
+    bool TestBoundingSpheres(const RangeBase *other) const;
+    /* Whether point is not farther than radius from segment, which has to be vertical. closest gets
+     * the point of the segment that is nearest to point, and distanceSq the square of their
+     * distance. Both may be null, and neither is written when point is too far away in x and z
+     * alone. */
+    static bool IsNearVerticalLine(const Vector3 *point,
+                                   const Sonicteam::System::Geometry::Line *segment, float radius,
+                                   Vector3 *closest, float *distanceSq);
 
-    /* Stores owner at 0x24 (name inferred).
-     * Matching workaround: an inferred inline member. The original has one copy of this code, at
-     * 0x800C14A4 in USA (GUPE8P), directly after CharaColliBody's UnkSlot19, the first function in
-     * the link that calls it, and CharaColliGeneral's UnkSlot19 calls that copy too (0x800C3558),
-     * which is how this compiler places the out-of-line copy of an inline function that is not
-     * expanded: its body calls the weak pointer's assignment, itself called out of line. Revisit
-     * when the original declaration is found. */
+    /* Matching workaround: an inferred inline member. The original has one copy of this code, at
+     * USA (GUPE8P) 0x800C14A4, directly after CharaColliBody's UnkSlot19, the first function in the
+     * link that calls it, and CharaColliGeneral's UnkSlot19 calls that copy too (0x800C3558), which
+     * is how this compiler places the out-of-line copy of an inline function that is not expanded:
+     * its body calls the weak pointer's assignment, itself called out of line. Revisit when the
+     * original declaration is found. */
     void SetOwner(boost::weak_ptr<CharaColli::CharaColliBase> owner) {
-        field_0x24 = owner;
+        m_owner = owner;
     }
 
-    /* Read by CollisionResult::IsLandHit (inferred inline member with a placeholder name): that
-     * function's callers call its copy, as this compiler does with an inline function that calls
-     * another one. */
-    s32 GetField0x14() const {
-        return field_0x14;
+    /* The PS2 release (SLUS-21261) keeps a copy of it (0x33A830). */
+    s32 GetType() const {
+        return m_type;
     }
 
-    /* 0x04 */ Vector3 field_0x4;
-    /* 0x10 */ float field_0x10; /* not initialised by the constructor */
-    /* The constructor's first argument (RangeSphere passes 0). CharaColliBody's UnkSlot30 compares
-     * two ranges' words as signed values; CollisionResult's destructor and IsLandHit compare it
-     * with -1, and the code at 0x801B9E60 with 1. */
-    /* 0x14 */ s32 field_0x14;
-    /* 0x18 */ u8 field_0x18;
-    /* 0x19 */ u8 field_0x19;
-    /* A flags word: the constructor's third argument, which RangeSphere takes from the word at 0x8
-     * of its description record. CharaColliBody's UnkSlot10 and UnkSlot11 return it, its UnkSlot20
-     * and UnkSlot21 store it, its tests copy it into their filter record, and Meteors tests it with
-     * the same bits as a record's flags. */
-    /* 0x1C */ u32 flags;
-    /* The constructor's fourth argument, which RangeSphere takes from the word at 0xC of its
-     * description record. CharaColliBody's slots 9, 11 and 21 compare their selector with it
-     * (unsigned compare). */
-    /* 0x20 */ u32 field_0x20;
-    /* 0x24 */ boost::weak_ptr<CharaColli::CharaColliBase> field_0x24;
+    /* The centre of the shape in the world, and the radius of the sphere around it that holds the
+     * whole shape. */
+    /* 0x04 */ Vector3 m_position;
+    /* 0x10 */ float m_boundingRadius;
+    /* 0x14 */ s32 m_type;          /* RangeType */
+    /* 0x18 */ u8 m_transformFlags; /* only RangeSphere tests one, the first */
+    /* Set by the constructor. CharaColliGeneral can clear it for one of its ranges, which its test
+     * against another collision object and its bounding radius then leave out; the queries still
+     * find it. */
+    /* 0x19 */ bool m_enabled;
+    /* From the description (RangeDesc). The high 4 bits of m_flags are the kind of the surface, and
+     * the queries and the callers of the hits filter by the others. An object can be asked for its
+     * range with a given m_id. */
+    /* 0x1C */ u32 m_flags;
+    /* 0x20 */ u32 m_id;
+    /* The collision object that the range belongs to and that deletes it. */
+    /* 0x24 */ boost::weak_ptr<CharaColli::CharaColliBase> m_owner;
 
   private:
-    /* Reconstruction safeguard: a range belongs to the collision object that created it
-     * (CharaColliBody's destructor deletes its range, 0x800C14C8) and refers back to it at 0x24;
-     * the native copy and assignment are not recovered. */
+    /* Reconstruction safeguard: the owner deletes its range (CharaColliBody's destructor), so a
+     * range must not be copied. The original's own copy constructor and assignment are not
+     * known. */
     RangeBase(const RangeBase &);
     RangeBase &operator=(const RangeBase &);
 };
-CHECK_OFFSETOF(RangeBase, field_0x4, 0x4);
-CHECK_OFFSETOF(RangeBase, field_0x14, 0x14);
-CHECK_OFFSETOF(RangeBase, flags, 0x1C);
-CHECK_OFFSETOF(RangeBase, field_0x24, 0x24);
+CHECK_OFFSETOF(RangeBase, m_position, 0x4);
+CHECK_OFFSETOF(RangeBase, m_type, 0x14);
+CHECK_OFFSETOF(RangeBase, m_flags, 0x1C);
+CHECK_OFFSETOF(RangeBase, m_owner, 0x24);
 CHECK_SIZEOF(RangeBase, 0x2C);
 
 /* Returns the angles of the matrix's rotation for the given order (GetRotXYZ, GetRotYXZ or
  * GetRotZXY), and zero angles for any other value (name inferred). The range files call it out of
- * line: the copy is kept in RangeBox's object (USA (GUPE8P) 0x80029418) and RangeCapsule
- * (0x8002DCF0) and the range after it (0x80030B44) call it too. matrix must be non-null,
- * unchecked. */
+ * line: the copy is kept in RangeBox's object (USA (GUPE8P) 0x80029418), and RangeCapsule
+ * (0x8002DCF0) and RangeCylinder (0x80030B44) call it too. matrix must be non-null, unchecked. */
 inline Angle3 MatrixToRotation(const Matrix34 *matrix, RotateOrder order) {
     Angle3 angles;
     switch (order) {
@@ -206,35 +197,5 @@ inline Angle3 MatrixToRotation(const Matrix34 *matrix, RotateOrder order) {
 } // namespace Range
 } // namespace System
 } // namespace SonicteamUSA
-
-/* The sweeps that RangeBox's UnkSlot13 hands an edge and a corner to (USA (GUPE8P) 0x8002DFB4 and
- * 0x80034C1C; placeholder names and C linkage). The edge sweep is defined in RangeCapsule's file,
- * which calls both, and the corner sweep in a later range file. Each takes the moving sphere, its
- * motion (shortened to the hit when it hits, as UnkSlot13 does), the info and a radius around the
- * edge or corner (0.0f from the box), and returns whether the sphere hits; the edge sweep also gets
- * the edge's half length. The capsule's sweep passes its midpoint straight to the corner sweep as a
- * temporary, so the corner sweep takes its point by reference. */
-extern "C" bool fn_8002DFB4(const Sonicteam::System::Geometry::Line *edge,
-                            const Sonicteam::System::Geometry::Sphere *sphere, Vector3 *motion,
-                            SonicteamUSA::System::Collision::CollisionHitInfo *info, float radius,
-                            float halfLength);
-extern "C" bool fn_80034C1C(const Vector3 &point, const Sonicteam::System::Geometry::Sphere *sphere,
-                            Vector3 *motion,
-                            SonicteamUSA::System::Collision::CollisionHitInfo *info, float radius);
-/* Tests sphere against the sphere of the given centre and radius (USA (GUPE8P) 0x80035010,
- * defined in a later range file; placeholder name and C linkage). info may be null. RangeCapsule's
- * tests pass a temporary midpoint and a temporary sphere straight to it, so both are references. */
-extern "C" bool fn_80035010(const Vector3 &center,
-                            const Sonicteam::System::Geometry::Sphere &sphere,
-                            SonicteamUSA::System::Collision::CollisionHitInfo *info, float radius);
-/* Test segment against the sphere of the given centre and radius (USA (GUPE8P) 0x800356A4 and
- * 0x80035840, defined in a later range file; placeholder names and C linkage). RangeCapsule's
- * UnkSlot10 and UnkSlot11 hand a capsule of almost no length to them. info may be null. The
- * centre is taken by reference by analogy with fn_80035010 (the callers pass an lvalue, so the
- * bytes do not tell a reference from a pointer). */
-extern "C" bool fn_800356A4(const Vector3 &center, const Sonicteam::System::Geometry::Line *segment,
-                            SonicteamUSA::System::Collision::CollisionHitInfo *info, float radius);
-extern "C" bool fn_80035840(const Vector3 &center, const Sonicteam::System::Geometry::Line *segment,
-                            SonicteamUSA::System::Collision::CollisionHitInfo *info, float radius);
 
 #endif

@@ -21,11 +21,14 @@
 #include "Game/ResourceOneFile.h"
 #include "Game/ResourceManager.h"
 #include "Game/UnkSoundManagerUser.h"
-#include "Game/UnkSphere_80035CEC.h"
+#include "Game/RangeSphereShape.h"
 #include "Game/Geometry.h"
 #include "Game/TaskManager.h"
 #include "boost/shared_ptr.hpp"
 #include <cmath>
+
+using SonicteamUSA::System::Range::RangeDesc;
+using SonicteamUSA::System::Range::RangeSphereShape;
 
 void HeavyDog0510::Initialize() {
     ResourceManager::Instance()->Register(
@@ -47,18 +50,18 @@ extern "C" void fn_802540F4(void) {}
 /* In the original's .bss, the records for the destructors of the resource manager's and the task
  * manager's static objects come before the spheres. A file gets a record where it first calls the
  * manager's accessor, so these objects are defined after the hooks and Create. */
-static UnkSphere_80035CEC s_sphere0(Vector3(0.0f, 0.0f, 0.0f), 35.0f);
-static UnkSphere_80035CEC s_sphere1(Vector3(0.0f, 0.0f, 0.0f), 10.0f);
+static RangeSphereShape s_sphere0(Vector3(0.0f, 0.0f, 0.0f), 35.0f);
+static RangeSphereShape s_sphere1(Vector3(0.0f, 0.0f, 0.0f), 10.0f);
 static Vector3 s_vector0(0.0f, 0.0f, 0.0f);
 
 /* The boss parameter tables that Init hands to the variables (see BossVarParam.h). */
-static const UnkRangeDesc_80037668 s_recordData0[] = {
-    {{0, &s_sphere0}, 0x80, 4010},
+static const RangeDesc s_recordData0[] = {
+    {{RANGE_SPHERE, &s_sphere0}, 0x80, 4010},
     {{0, 0}, 0, 0},
 };
 
-static const UnkRangeDesc_80037668 s_recordData1[] = {
-    {{0, &s_sphere1}, 0x100000, 4900},
+static const RangeDesc s_recordData1[] = {
+    {{RANGE_SPHERE, &s_sphere1}, 0x100000, 4900},
     {{0, 0}, 0, 0},
 };
 

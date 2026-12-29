@@ -233,7 +233,7 @@ CollisionResult *CollisionManager::FindNearestHitInWorld(RpWorld *rpWorld, const
         length = Distance(segment->start, segment->end);
     }
     RangeTriangle *range = new RangeTriangle(&s_nearestTriangle, s_nearestFlags);
-    CollisionHitInfo info(ToVector3(&point), *range->fn_80035E2C(), COLLISION_HIT_FACE, -1,
+    CollisionHitInfo info(ToVector3(&point), *range->GetNormal(), COLLISION_HIT_FACE, -1,
                           COLLISION_CONTACT_OVERLAPPING, Vector3(0.0f, 0.0f, 0.0f),
                           length * nearest, length * nearest);
     CollisionDetail *detail = new CollisionDetail(range, info);
@@ -557,7 +557,7 @@ void CollisionManager::AddTriangleHit(RpIntersection *intersection, RpWorldSecto
     CollisionResult *result;
     if (kind == COLLISION_HIT_EDGE || kind == COLLISION_HIT_CORNER) {
         CollisionHitInfo info(closest, g_defaultHitNormal, kind, index,
-                              COLLISION_CONTACT_OVERLAPPING, *range->fn_80035E2C(), nearest,
+                              COLLISION_CONTACT_OVERLAPPING, *range->GetNormal(), nearest,
                               nearest - intersection->t.sphere.radius);
         CollisionDetail *detail = new CollisionDetail(range, info);
         result = new CollisionResult(range, detail, 0);
@@ -567,7 +567,7 @@ void CollisionManager::AddTriangleHit(RpIntersection *intersection, RpWorldSecto
          * first and changes two words (the edge branch above takes its normal directly). Revisit if
          * the original form of this branch is found. */
         const Vector3 &zero = Vector3(0.0f, 0.0f, 0.0f);
-        const Vector3 &normal = *range->fn_80035E2C();
+        const Vector3 &normal = *range->GetNormal();
         CollisionHitInfo info(closest, normal, kind, index, COLLISION_CONTACT_OVERLAPPING, zero,
                               nearest, nearest - intersection->t.sphere.radius);
         CollisionDetail *detail = new CollisionDetail(range, info);
@@ -812,7 +812,7 @@ void RemoveSharedEdgeHits(CollisionResultList *hits) {
         it++;
         CollisionDetail *detail = (*current)->GetDetail();
         RangeTriangle *triangle = static_cast<RangeTriangle *>((*current)->m_range);
-        if (triangle == 0 || triangle->field_0x14 != -1) {
+        if (triangle == 0 || triangle->m_type != RANGE_TRIANGLE) {
             continue;
         }
         CollisionHitKind kind = detail->GetKind();
@@ -822,12 +822,12 @@ void RemoveSharedEdgeHits(CollisionResultList *hits) {
         for (other = it; other != hits->End(); other++) {
             RangeTriangle *face = static_cast<RangeTriangle *>((*other)->m_range);
             CollisionDetail *faceDetail = (*other)->GetDetail();
-            if (face == 0 || face->field_0x14 != -1 ||
+            if (face == 0 || face->m_type != RANGE_TRIANGLE ||
                 faceDetail->GetKind() != COLLISION_HIT_FACE) {
                 continue;
             }
             /* The index of the edge or corner that was hit. It must be 0 to 2: for any other value
-             * the edge ends below are read uninitialised and fn_80035F0C reads outside the vertices
+             * the edge ends below are read uninitialised and GetVertex reads outside the vertices
              * (unchecked). */
             int index = detail->GetIndex();
             if (kind == COLLISION_HIT_EDGE) {
@@ -835,23 +835,23 @@ void RemoveSharedEdgeHits(CollisionResultList *hits) {
                 Vector3 edgeEnd;
                 switch (index) {
                 case 0:
-                    edgeStart = triangle->fn_80035F0C(0);
-                    edgeEnd = triangle->fn_80035F0C(1);
+                    edgeStart = triangle->GetVertex(0);
+                    edgeEnd = triangle->GetVertex(1);
                     break;
                 case 1:
-                    edgeStart = triangle->fn_80035F0C(0);
-                    edgeEnd = triangle->fn_80035F0C(2);
+                    edgeStart = triangle->GetVertex(0);
+                    edgeEnd = triangle->GetVertex(2);
                     break;
                 case 2:
-                    edgeStart = triangle->fn_80035F0C(1);
-                    edgeEnd = triangle->fn_80035F0C(2);
+                    edgeStart = triangle->GetVertex(1);
+                    edgeEnd = triangle->GetVertex(2);
                     break;
                 }
                 for (int i = 0; i < 3; i++) {
                     Vector3 faceStart;
                     Vector3 faceEnd;
-                    faceStart = face->fn_80035F0C(i);
-                    faceEnd = face->fn_80035F0C((i + 1) % 3);
+                    faceStart = face->GetVertex(i);
+                    faceEnd = face->GetVertex((i + 1) % 3);
                     if ((edgeStart == faceStart && edgeEnd == faceEnd) ||
                         (edgeStart == faceEnd && edgeEnd == faceStart)) {
                         hits->Erase(current);
@@ -861,10 +861,10 @@ void RemoveSharedEdgeHits(CollisionResultList *hits) {
                     }
                 }
             } else {
-                Vector3 vertex = triangle->fn_80035F0C(index);
+                Vector3 vertex = triangle->GetVertex(index);
                 for (int i = 0; i < 3; i++) {
                     Vector3 faceVertex;
-                    faceVertex = face->fn_80035F0C(i);
+                    faceVertex = face->GetVertex(i);
                     if (vertex == faceVertex) {
                         hits->Erase(current);
                         goto next;

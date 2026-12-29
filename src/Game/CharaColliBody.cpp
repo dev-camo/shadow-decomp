@@ -12,16 +12,17 @@ using SonicteamUSA::System::Collision::CollisionDetail;
 using SonicteamUSA::System::Collision::CollisionFilter;
 using SonicteamUSA::System::Collision::CollisionFilterRecord;
 using SonicteamUSA::System::Collision::CollisionHitInfo;
+using SonicteamUSA::System::Range::RangeDesc;
 
 using namespace SonicteamUSA::System::CharaColli;
 using namespace SonicteamUSA::System::Range;
 
-CharaColliBody::CharaColliBody(const UnkRangeDesc_80037668 *desc, const Vector3 &position,
+CharaColliBody::CharaColliBody(const RangeDesc *desc, const Vector3 &position,
                                const Angle3 &rotation, RotateOrder order, u16 group, u16 id,
                                boost::weak_ptr<CharInfo> owner)
     : CharaColliBaseCharInfo(group, id, owner), m_position(position), m_rotation(rotation),
       m_rotateOrder(order) {
-    m_range = fn_80037668(desc, position, rotation, ROTATE_ORDER_XYZ);
+    m_range = CreateRange(desc, position, rotation, ROTATE_ORDER_XYZ);
     UnkSlot29();
     UnkSlot31();
 }
@@ -35,7 +36,7 @@ void CharaColliBody::UnkSlot19(boost::weak_ptr<CharaColliBase> owner) {
 }
 
 void CharaColliBody::UnkSlot15(const Vector3 *vector) {
-    UnkSlot8(0)->UnkSlot7(vector);
+    UnkSlot8(0)->Scale(vector);
     UnkSlot31();
     field_0x29 = 1;
 }
@@ -47,7 +48,7 @@ void CharaColliBody::UnkSlot29() {
 
 void CharaColliBody::UnkSlot33() {
     if (field_0x28 != 0) {
-        UnkSlot8(0)->UnkSlot18(&m_position, &m_rotation, m_rotateOrder);
+        UnkSlot8(0)->SetTransform(&m_position, &m_rotation, m_rotateOrder);
         field_0x29 = 1;
         field_0x28 = 0;
     }
@@ -60,7 +61,7 @@ RangeBase *CharaColliBody::UnkSlot22(const Line *segment, CollisionHitInfo *info
     float radius = field_0x8;
 
     if (filter != 0) {
-        CollisionFilterRecord record = {0, range, this, range->flags, context};
+        CollisionFilterRecord record = {0, range, this, range->m_flags, context};
         if (!filter(&record)) {
             return 0;
         }
@@ -71,7 +72,7 @@ RangeBase *CharaColliBody::UnkSlot22(const Line *segment, CollisionHitInfo *info
     }
 
     UnkSlot33();
-    if (range->UnkSlot10(segment, info)) {
+    if (range->TestLine(segment, info)) {
         return UnkSlot8(0);
     }
     return 0;
@@ -84,7 +85,7 @@ RangeBase *CharaColliBody::UnkSlot23(const Line *segment, CollisionHitInfo *info
     float radius = field_0x8;
 
     if (filter != 0) {
-        CollisionFilterRecord record = {0, range, this, range->flags, context};
+        CollisionFilterRecord record = {0, range, this, range->m_flags, context};
         if (!filter(&record)) {
             return 0;
         }
@@ -95,7 +96,7 @@ RangeBase *CharaColliBody::UnkSlot23(const Line *segment, CollisionHitInfo *info
     }
 
     UnkSlot33();
-    if (range->UnkSlot11(segment, info)) {
+    if (range->TestVerticalLine(segment, info)) {
         return UnkSlot8(0);
     }
     return 0;
@@ -108,7 +109,7 @@ RangeBase *CharaColliBody::UnkSlot24(const Sphere *sphere, CollisionHitInfo *inf
     float radius = field_0x8 + sphere->radius;
 
     if (filter != 0) {
-        CollisionFilterRecord record = {0, range, this, range->flags, context};
+        CollisionFilterRecord record = {0, range, this, range->m_flags, context};
         if (!filter(&record)) {
             return 0;
         }
@@ -119,7 +120,7 @@ RangeBase *CharaColliBody::UnkSlot24(const Sphere *sphere, CollisionHitInfo *inf
     }
 
     UnkSlot33();
-    if (range->UnkSlot12(*sphere, info)) {
+    if (range->TestSphere(*sphere, info)) {
         return UnkSlot8(0);
     }
     return 0;
@@ -132,7 +133,7 @@ RangeBase *CharaColliBody::UnkSlot25(const Sphere *sphere, Vector3 *motion, Coll
     float radius = field_0x8 + sphere->radius;
 
     if (filter != 0) {
-        CollisionFilterRecord record = {0, range, this, range->flags, context};
+        CollisionFilterRecord record = {0, range, this, range->m_flags, context};
         if (!filter(&record)) {
             return 0;
         }
@@ -147,7 +148,7 @@ RangeBase *CharaColliBody::UnkSlot25(const Sphere *sphere, Vector3 *motion, Coll
     }
 
     UnkSlot33();
-    if (range->UnkSlot13(sphere, motion, info)) {
+    if (range->SweepSphere(sphere, motion, info)) {
         return UnkSlot8(0);
     }
     return 0;
@@ -166,19 +167,19 @@ bool CharaColliBody::UnkSlot30(CharaColliBase *other, RangeBase **range, RangeBa
         bool wantHit;
         bool wantOtherHit;
 
-        int value = mine->field_0x14;
-        int otherValue = theirs->field_0x14;
+        int type = mine->m_type;
+        int otherType = theirs->m_type;
 
-        if (value >= otherValue) {
+        if (type >= otherType) {
             first = mine;
             second = theirs;
-            wantHit = field_0x2C != 0 && value == 0;
-            wantOtherHit = other->field_0x2C != 0 && otherValue == 0;
+            wantHit = field_0x2C != 0 && type == RANGE_SPHERE;
+            wantOtherHit = other->field_0x2C != 0 && otherType == RANGE_SPHERE;
         } else {
             first = theirs;
             second = mine;
-            wantHit = other->field_0x2C != 0 && otherValue == 0;
-            wantOtherHit = field_0x2C != 0 && value == 0;
+            wantHit = other->field_0x2C != 0 && otherType == RANGE_SPHERE;
+            wantOtherHit = field_0x2C != 0 && type == RANGE_SPHERE;
         }
 
         if (wantHit || wantOtherHit) {
@@ -193,18 +194,18 @@ bool CharaColliBody::UnkSlot30(CharaColliBase *other, RangeBase **range, RangeBa
             if (wantOtherHit) {
                 otherInfoOut = &otherInfo;
             }
-            if (first->UnkSlot17(second, infoOut, otherInfoOut)) {
+            if (first->DetectIntersectionByMyMethods(second, infoOut, otherInfoOut)) {
                 *range = ownRange;
                 *otherRange = theirs;
                 if (wantHit) {
-                    if (mine->field_0x14 >= theirs->field_0x14) {
+                    if (mine->m_type >= theirs->m_type) {
                         *detail = new CollisionDetail(theirs, info);
                     } else {
                         *otherDetail = new CollisionDetail(ownRange, info);
                     }
                 }
                 if (wantOtherHit) {
-                    if (mine->field_0x14 >= theirs->field_0x14) {
+                    if (mine->m_type >= theirs->m_type) {
                         *otherDetail = new CollisionDetail(ownRange, otherInfo);
                     } else {
                         *detail = new CollisionDetail(theirs, otherInfo);
@@ -212,7 +213,7 @@ bool CharaColliBody::UnkSlot30(CharaColliBase *other, RangeBase **range, RangeBa
                 }
                 return true;
             }
-        } else if (first->UnkSlot16(second)) {
+        } else if (first->DetectIntersectionByMyMethods(second)) {
             *range = ownRange;
             *otherRange = theirs;
             if (detail != 0) {
@@ -242,27 +243,27 @@ void CharaColliBody::DrawDebug() {
 void CharaColliBody::UnkSlot27() {
     UnkSlot29();
     UnkSlot8(0)->UnkSlot15();
-    if (field_0x8 != m_range->field_0x10) {
+    if (field_0x8 != m_range->m_boundingRadius) {
         DrawDebugSphere(*GetPosition(), g_defaultDebugColor, field_0x8);
     }
 }
 
 void CharaColliBody::UnkSlot31() {
-    float rangeRadius = m_range->field_0x10;
-    float length = m_range->UnkSlot1().Length();
+    float rangeRadius = m_range->m_boundingRadius;
+    float length = m_range->GetCenter().Length();
     field_0x8 = length + rangeRadius;
 }
 
 void CharaColliBody::UnkSlot32() {}
 
 void CharaColliBody::UnkSlot21(int arg0, u32 selector) {
-    if (selector == m_range->field_0x20) {
-        m_range->flags = arg0;
+    if (selector == m_range->m_id) {
+        m_range->m_flags = arg0;
     }
 }
 
 void CharaColliBody::UnkSlot20(int arg0, int arg1) {
-    m_range->flags = arg0;
+    m_range->m_flags = arg0;
 }
 
 void CharaColliBody::SetRotation(const Angle3 &rotation) {
@@ -276,18 +277,18 @@ void CharaColliBody::SetPosition(const Vector3 &position) {
 }
 
 int CharaColliBody::UnkSlot11(u32 selector) const {
-    if (selector == m_range->field_0x20) {
-        return m_range->flags;
+    if (selector == m_range->m_id) {
+        return m_range->m_flags;
     }
     return 0;
 }
 
 int CharaColliBody::UnkSlot10(int arg0) const {
-    return m_range->flags;
+    return m_range->m_flags;
 }
 
 RangeBase *CharaColliBody::UnkSlot9(u32 selector) const {
-    if (selector == m_range->field_0x20) {
+    if (selector == m_range->m_id) {
         return m_range;
     }
     return 0;

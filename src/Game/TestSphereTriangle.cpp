@@ -230,16 +230,16 @@ bool TestSphereTriangle(const RwSphere *sphere, RwV3d **corners, RwV3d *contactP
         for (it = previous->Begin(); it != previous->End(); it++) {
             SonicteamUSA::System::Collision::CollisionResult *result = *it;
             SonicteamUSA::System::Range::RangeBase *range = result->m_range;
-            if (range->field_0x14 == -1) {
+            if (range->m_type == RANGE_TRIANGLE) {
                 if (!bothSides) {
                     CollisionDetail *detail = result->m_detail;
                     if (detail != 0) {
                         const Vector3 *point = &detail->GetPoint();
                         SonicteamUSA::System::Range::RangeTriangle *triangle =
                             static_cast<SonicteamUSA::System::Range::RangeTriangle *>(range);
-                        if (PlaneDistance(corners[0], *point, *triangle->fn_80035E2C()) < 0.0001f &&
-                            PlaneDistance(corners[1], *point, *triangle->fn_80035E2C()) < 0.0001f &&
-                            PlaneDistance(corners[2], *point, *triangle->fn_80035E2C()) < 0.0001f) {
+                        if (PlaneDistance(corners[0], *point, *triangle->GetNormal()) < 0.0001f &&
+                            PlaneDistance(corners[1], *point, *triangle->GetNormal()) < 0.0001f &&
+                            PlaneDistance(corners[2], *point, *triangle->GetNormal()) < 0.0001f) {
                             return false;
                         }
                     }

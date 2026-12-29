@@ -13,8 +13,8 @@
 #include "Game/EnemyTarget.h"
 #include "Game/Random.h"
 #include "Game/CharaColliManager.h"
-#include "Game/UnkSphere_80035CEC.h"
-#include "Game/UnkRangeDesc_80037668.h"
+#include "Game/RangeSphereShape.h"
+#include "Game/RangeDesc.h"
 #include "Game/SharedConstants.h"
 #include "Game/UnkEnemyParaData_8017B8E4.h"
 #include "Game/EnemyMotion.h"
@@ -30,6 +30,8 @@ using SonicteamUSA::System::CharaColli::CharaColliBaseCharInfo;
 using SonicteamUSA::System::Collision::CollisionDetail;
 using SonicteamUSA::System::Collision::CollisionResultIterator;
 using SonicteamUSA::System::Collision::CollisionResultList;
+using SonicteamUSA::System::Range::RangeDesc;
+using SonicteamUSA::System::Range::RangeSphereShape;
 
 EnemyCharaColliModule::EnemyCharaColliModule() {}
 
@@ -53,8 +55,7 @@ void EnemyCharaColliModule::fn_801A9C70() {
 
     int index = m_enemy->m_parameter->GetCollisionDataIndex();
     if (index >= 0) {
-        const UnkRangeDesc_80037668 *ranges =
-            GetEnemyCollisionData(m_enemy->GetResourceKey(), index);
+        const RangeDesc *ranges = GetEnemyCollisionData(m_enemy->GetResourceKey(), index);
         if (ranges != 0) {
             collision = CharaColliManagerSingleton::Instance()->CreateGeneralBone(
                 m_enemy->GetCharInfo(), ranges, m_enemy->m_display->GetMotion()->GetControl(),
@@ -63,11 +64,11 @@ void EnemyCharaColliModule::fn_801A9C70() {
     }
 
     if (!collision) {
-        UnkSphere_80035CEC sphere(Vector3(0.0f, 0.0f, 0.0f),
-                                  m_enemy->m_parameter->GetDimensions()->radius);
-        UnkRangeDesc_80037668 ranges[2] = {};
+        RangeSphereShape sphere(Vector3(0.0f, 0.0f, 0.0f),
+                                m_enemy->m_parameter->GetDimensions()->radius);
+        RangeDesc ranges[2] = {};
         ranges[0].shape.data = &sphere;
-        ranges[0].field_0xC = m_enemy->m_parameter->GetCenterNodeId();
+        ranges[0].id = m_enemy->m_parameter->GetCenterNodeId();
 
         if (m_enemy->m_display->GetMotion() != 0) {
             collision = CharaColliManagerSingleton::Instance()->CreateGeneralBone(

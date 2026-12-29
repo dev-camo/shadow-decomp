@@ -4,6 +4,7 @@
 #include "Game/CharaColliBase.h"
 #include "Game/Gadget.h"
 #include "Game/GadgetCharInfo.h"
+#include "Game/RangeType.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 
@@ -19,9 +20,8 @@ struct SetSeOneShotParams {
     /* "TYPE": SetSeOneShot::Type values (TYPE_ONLY_ONCE = "Type:OnlyOnce", TYPE_CALL_AGAIN =
      * "Type:CallAgain"). */
     /* 0x04 */ s32 type;
-    /* "RangeType": SetSeOneShot::RangeType values (RANGE_SPHERE = "Range:Sphare", RANGE_BOX =
-     * "Range:Box", RANGE_CAPSULE = "Range:Capsule", RANGE_CYLINDER = "Range:Cylinder"), the order
-     * of the CharaColliBase range factory's values. */
+    /* "RangeType": RANGE_SPHERE ("Range:Sphare"), RANGE_BOX ("Range:Box"), RANGE_CAPSULE
+     * ("Range:Capsule") or RANGE_CYLINDER ("Range:Cylinder"). */
     /* 0x08 */ s32 rangeType;
     /* "ColliParam0" to "ColliParam2": the radius of a sphere, capsule or cylinder, the half lengths
      * of a box along x, y and z, and the half length of a capsule or cylinder (in "ColliParam2");
@@ -55,15 +55,8 @@ class SetSeOneShot : public Gadget {
     /* Parameter "TYPE" values (names from s_typeLabels: "Type:OnlyOnce", "Type:CallAgain"). */
     enum Type { TYPE_ONLY_ONCE = 0, TYPE_CALL_AGAIN = 1, TYPE_COUNT = 2 };
 
-    /* Parameter "RangeType" values (names from s_rangeTypeLabels: "Range:Sphare", "Range:Box",
-     * "Range:Capsule", "Range:Cylinder"). */
-    enum RangeType {
-        RANGE_SPHERE = 0,
-        RANGE_BOX = 1,
-        RANGE_CAPSULE = 2,
-        RANGE_CYLINDER = 3,
-        RANGE_COUNT = 4
-    };
+    /* The number of values of parameter "RangeType". */
+    enum { RANGE_COUNT = 4 };
 
     SetSeOneShot(Task *parent, SetAdapter *owner);
     virtual ~SetSeOneShot();

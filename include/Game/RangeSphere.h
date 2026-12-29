@@ -3,93 +3,63 @@
 
 #include "Game/RangeBase.h"
 #include "Game/RotateOrder.h"
-#include "Game/UnkSphere_80035CEC.h"
+#include "Game/RangeSphereShape.h"
 #include "Game/CollisionDetail.h"
 #include "Game/CharaColliManager.h"
 #include "Game/Geometry.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 
-struct UnkRangeDesc_80037668;
-
 namespace SonicteamUSA {
 namespace System {
 namespace Range {
 
-/* RangeSphere (class name from RTTI, with RangeBase as its base): the sphere range that
- * CharaColliBase's factory creates for kind 0 (USA (GUPE8P) 0x800376BC, 0x3C bytes). It keeps a
- * copy of its description's sphere and has no rotation: slots 0 and 2 return the zero rotation
- * at 0x805E07B8 and slot 6 ignores its argument. The virtual functions are declared in the order
- * of the vtable at 0x8051CCF4, with RangeBase's placeholder names; slots 22 and 23 are its own. */
+struct RangeDesc;
+
+/* RangeSphere (class name from RTTI, with RangeBase as its base): the range that
+ * CharaColliBase::CreateRange makes for RANGE_SPHERE. It keeps a copy of its description's shape
+ * and has no rotation. The virtual functions are declared in the order of the vtable (USA (GUPE8P)
+ * 0x8051CCF4); GetRadius and SetRadius are its own. RangeBase describes the others. */
 class RangeSphere : public RangeBase {
   public:
-    /* Passes 0 (the sphere kind), position, the description's two words and owner to RangeBase,
-     * copies the sphere that desc.shape.data points to, then calls UnkSlot21, UnkSlot18
-     * (position, the zero rotation, 0) and UnkSlot20 (0x80035C08; parameter names as in
-     * RangeBox). desc.shape.data must point to a UnkSphere_80035CEC, unchecked. */
-    RangeSphere(const UnkRangeDesc_80037668 &desc, const Vector3 *position,
+    /* desc.shape.data must point to a RangeSphereShape, unchecked. */
+    RangeSphere(const RangeDesc &desc, const Vector3 *position,
                 boost::weak_ptr<CharaColli::CharaColliBase> owner);
 
-    /* The zero rotation at 0x805E07B8, by value. */
-    virtual Angle3 UnkSlot0();
-    /* The sphere's centre as a vector. */
-    virtual Vector3 UnkSlot1();
-    /* The zero rotation at 0x805E07B8. */
-    virtual const Angle3 *UnkSlot2();
-    /* Stores the radius through out0, which must be non-null (unchecked); out1 and out2 are not
-     * used. */
-    virtual void UnkSlot4(float *out0, float *out1, float *out2);
-    /* Converts center into the sphere, calls UnkSlot21 and, when the owner still exists,
-     * UnkSlot18 with the owner's position, the zero rotation and 0. center must be non-null,
-     * unchecked. */
-    virtual void UnkSlot5(const Vector3 *center);
-    /* Empty: the sphere has no rotation. */
-    virtual void UnkSlot6(const Angle3 *rotation);
-    /* Multiplies the centre by vector component by component (through UnkSlot5) and the radius
-     * by its x (through UnkSlot8). vector must be non-null, unchecked. */
-    virtual void UnkSlot7(const Vector3 *vector);
-    /* Sets the radius to x through UnkSlot23 (y and z are not used), then calls UnkSlot20. */
-    virtual void UnkSlot8(float x, float y, float z);
+    virtual Angle3 GetWorldRotation();
+    virtual Vector3 GetCenter();
+    virtual const Angle3 *GetRotation();
+    virtual void GetSize(float *x, float *y, float *z);
+    virtual void SetCenter(const Vector3 *center);
+    virtual void SetRotation(const Angle3 *rotation);
+    virtual void Scale(const Vector3 *scale);
+    virtual void SetSize(float x, float y, float z);
     virtual ~RangeSphere();
-    /* Segment tests against the sphere around the vector at 0x4 (fn_800356A4 and fn_80035840). */
-    virtual bool UnkSlot10(const Sonicteam::System::Geometry::Line *segment,
-                           Collision::CollisionHitInfo *info);
-    virtual bool UnkSlot11(const Sonicteam::System::Geometry::Line *segment,
-                           Collision::CollisionHitInfo *info);
-    /* Sphere tests against the sphere around the vector at 0x4 (fn_80035010 and fn_80034C1C). */
-    virtual bool UnkSlot12(const Sonicteam::System::Geometry::Sphere &sphere,
-                           Collision::CollisionHitInfo *info);
-    virtual bool UnkSlot13(const Sonicteam::System::Geometry::Sphere *sphere, Vector3 *motion,
-                           Collision::CollisionHitInfo *info);
-    /* Empty in this class. */
+    virtual bool TestLine(const Sonicteam::System::Geometry::Line *segment,
+                          Collision::CollisionHitInfo *info);
+    virtual bool TestVerticalLine(const Sonicteam::System::Geometry::Line *segment,
+                                  Collision::CollisionHitInfo *info);
+    virtual bool TestSphere(const Sonicteam::System::Geometry::Sphere &sphere,
+                            Collision::CollisionHitInfo *info);
+    virtual bool SweepSphere(const Sonicteam::System::Geometry::Sphere *sphere, Vector3 *motion,
+                             Collision::CollisionHitInfo *info);
     virtual void DrawDebug();
-    /* Runs the test for other's kind (RangeBase's word at 0x14) from the table at 0x805E36F0,
-     * which holds only the sphere test (kind 0). other must be a sphere, unchecked. */
-    virtual bool UnkSlot16(RangeBase *other);
-    /* For a sphere other (kind 0; false for any other kind), tests each side's sphere against the
-     * other side through UnkSlot12 for each info that is not null, and returns the last result
-     * (false when both are null). */
-    virtual bool UnkSlot17(RangeBase *other, Collision::CollisionHitInfo *info,
-                           Collision::CollisionHitInfo *otherInfo);
-    /* Places the centre at position, rotated by rotation in the given order when bit 0 of the
-     * byte at 0x18 is set and rotation is not zero, and stores it in RangeBase's vector at 0x4. */
-    virtual void UnkSlot18(const Vector3 *position, const Angle3 *rotation, RotateOrder order);
-    /* Stores the centre transformed by matrix in RangeBase's vector at 0x4. matrix must be
-     * non-null, unchecked. */
-    virtual void UnkSlot19(const Matrix34 *matrix);
-    /* Sets RangeBase's float at 0x10 to the radius. */
-    virtual void UnkSlot20();
+    virtual bool DetectIntersectionByMyMethods(RangeBase *other);
+    virtual bool DetectIntersectionByMyMethods(RangeBase *other, Collision::CollisionHitInfo *info,
+                                               Collision::CollisionHitInfo *otherInfo);
+    virtual void SetTransform(const Vector3 *position, const Angle3 *rotation, RotateOrder order);
+    virtual void SetTransform(const Matrix34 *matrix);
+    virtual void UpdateBoundingRadius();
 
-    /* The sphere's radius (slot 22, const inferred). RangeBox's sphere test calls it virtually,
-     * and the copy RangeSphere's vtable uses (0x8002A6FC) is the one kept in RangeBox's object,
-     * after that test. */
-    virtual float UnkSlot22() const {
-        return field_0x2C.m_radius;
+    /* RangeBox's test against a sphere calls it as a virtual function, too, and behind that test,
+     * in RangeBox's object, stands the copy that this class's vtable uses (0x8002A6FC). const is
+     * inferred. */
+    virtual float GetRadius() const {
+        return m_sphere.m_radius;
     }
-    /* Sets the sphere's radius (slot 23, 0x80034B30). */
-    virtual void UnkSlot23(float radius);
+    virtual void SetRadius(float radius);
 
-    /* 0x2C */ UnkSphere_80035CEC field_0x2C;
+    /* 0x2C */ RangeSphereShape m_sphere;
 };
 CHECK_SIZEOF(RangeSphere, 0x3C);
 
@@ -97,9 +67,25 @@ CHECK_SIZEOF(RangeSphere, 0x3C);
 } // namespace System
 } // namespace SonicteamUSA
 
-/* An empty shared pointer, defined in RangeSphere's file (USA (GUPE8P) 0x805EE0A0; name
- * inferred). CharaColliBase's factory (0x800376D0) and RangeTriangle's constructor (0x80036058)
- * build the weak owner of their ranges from it, so those ranges have no owner. */
+/* The tests against the sphere around center with the given radius (names inferred). RangeCapsule
+ * uses them, too, for a capsule of almost no length and for the ends of others, and RangeBox uses
+ * the last one for its corners, with the radius 0. Each returns whether there is a hit and stores
+ * it in info, which may be null. */
+bool TestLineSphere(const Vector3 &center, const Sonicteam::System::Geometry::Line *segment,
+                    SonicteamUSA::System::Collision::CollisionHitInfo *info, float radius);
+/* segment has to be vertical. */
+bool TestVerticalLineSphere(const Vector3 &center, const Sonicteam::System::Geometry::Line *segment,
+                            SonicteamUSA::System::Collision::CollisionHitInfo *info, float radius);
+bool TestSphereSphere(const Vector3 &center, const Sonicteam::System::Geometry::Sphere &sphere,
+                      SonicteamUSA::System::Collision::CollisionHitInfo *info, float radius);
+/* sphere moves by motion, which is shortened to the way up to the hit. */
+bool SweepSphereSphere(const Vector3 &center, const Sonicteam::System::Geometry::Sphere *sphere,
+                       Vector3 *motion, SonicteamUSA::System::Collision::CollisionHitInfo *info,
+                       float radius);
+
+/* An empty shared pointer (USA (GUPE8P) 0x805EE0A0; name inferred). CharaColliBase::CreateRange and
+ * RangeTriangle's constructors make the weak owner of their ranges from it, so those ranges have no
+ * owner. */
 extern boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> g_emptyOwner;
 
 #endif

@@ -21,11 +21,11 @@ namespace CharaColli {
  * turn. CharaColliManager::Create allocates 0x6C bytes for it (0x800C87C8). */
 class CharaColliGeneral : public CharaColliBaseCharInfo {
   public:
-    /* descs is an array of range descriptions that ends with an entry whose word at 0x4 is null;
-     * the constructor passes each of the others to the range factory with position, rotation and
-     * order. group, id and owner are passed on unchanged to CharaColliBaseCharInfo's constructor
-     * (see CharaColliBody's constructor for their types). */
-    CharaColliGeneral(const UnkRangeDesc_80037668 *descs, const Vector3 &position,
+    /* descs is an array of range descriptions that ends with an entry without shape data; the
+     * constructor passes each of the others to CreateRange with position, rotation and order.
+     * group, id and owner are passed on unchanged to CharaColliBaseCharInfo's constructor (see
+     * CharaColliBody's constructor for their types). */
+    CharaColliGeneral(const Range::RangeDesc *descs, const Vector3 &position,
                       const Angle3 &rotation, RotateOrder order, u16 group, u16 id,
                       boost::weak_ptr<CharInfo> owner);
     virtual ~CharaColliGeneral();
@@ -71,7 +71,7 @@ class CharaColliGeneral : public CharaColliBaseCharInfo {
 
     /* 0x40 */ Vector3 m_position; /* name inferred from GetPosition and SetPosition */
     /* 0x4C */ Angle3 m_rotation;  /* name inferred from SetRotation */
-    /* UnkSlot33 passes it to each range's slot 18 after the position and the rotation. */
+    /* UnkSlot33 passes it to each range's SetTransform after the position and the rotation. */
     /* 0x58 */ RotateOrder m_rotateOrder;
     /* The number of ranges in m_ranges, which UnkSlot0 returns (name inferred). */
     /* 0x5C */ u16 m_rangeCount;
