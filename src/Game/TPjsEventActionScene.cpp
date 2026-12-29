@@ -9,6 +9,7 @@
  * the texts. Revisit when the source of this data is known. */
 #include "Game/ToRwV3d.h"
 #include "Game/FrameRotationAxes.h"
+#include "Game/ToRwMatrix.h"
 #include "Game/TPjsEventActionScene.h"
 #include "Game/PjsEventActionEffect.h"
 #include "Game/SetClumpWorld.h"

@@ -397,13 +397,6 @@ void WeaponModel::Impl::UpdateFrames() {
     }
 }
 
-Matrix34 ToMatrix34(const RwMatrix *matrix) {
-    Matrix34 dst(matrix->right.x, matrix->up.x, matrix->at.x, matrix->pos.x, matrix->right.y,
-                 matrix->up.y, matrix->at.y, matrix->pos.y, matrix->right.z, matrix->up.z,
-                 matrix->at.z, matrix->pos.z);
-    return dst;
-}
-
 void WeaponModel::Impl::UpdateMotionNodeCallback(_stMtnCallbackParam *args) {
     Part *part = static_cast<Part *>(args->argument);
     const RwMatrix *ltm = RwFrameGetLTM(part->parentFrame);

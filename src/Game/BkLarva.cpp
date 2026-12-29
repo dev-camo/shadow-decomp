@@ -31,6 +31,7 @@
 #include "Game/PlayerManage.h"
 #include "Game/ResourceOneFile.h"
 #include "Game/TBlockManage.h"
+#include "Game/ToRwMatrix.h"
 #include "Game/EnemyRender.h"
 #include "Game/AudioManager.h"
 #include "Game/SoundId.h"

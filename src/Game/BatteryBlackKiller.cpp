@@ -27,6 +27,7 @@
 #include "Game/AudioManager.h"
 #include "Game/CharaColliManager.h"
 #include "Game/Vehicle.h"
+#include "Game/ToRwMatrix.h"
 #include "Game/Weapon.h"
 #include "Game/ScatteringWeapon.h"
 #include "Game/ResourceRequest.h"
