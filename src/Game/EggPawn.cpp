@@ -226,7 +226,7 @@ void EggPawnBase::OnDeath() {
         m_weapon->Drop(velocity);
         delete m_weapon;
         m_weapon = 0;
-        m_setData.weaponType = 0;
+        m_setData.weaponType = WEAPON_NONE;
     }
 }
 
@@ -235,9 +235,9 @@ void EggPawnBase::SetupDisplay() {
     if (m_shield.expired() && m_hasShield) {
         m_shield = CreateShield();
     }
-    if (m_weapon == 0 && fn_8017C8BC() != 0) {
-        m_weapon =
-            new EnemyWeapon(boost::weak_ptr<CharInfo>(GetCharInfo()), s_weaponKinds[fn_8017C8BC()]);
+    if (m_weapon == 0 && GetWeaponType() != WEAPON_NONE) {
+        m_weapon = new EnemyWeapon(boost::weak_ptr<CharInfo>(GetCharInfo()),
+                                   s_weaponKinds[GetWeaponType()]);
     }
     m_control->ResetCtrl();
 }
@@ -296,8 +296,8 @@ EggPawnBase::AppearType EggPawnBase::GetAppearType() {
     return static_cast<AppearType>(m_setData.appearType);
 }
 
-int EggPawnBase::fn_8017C8BC() {
-    return m_setData.weaponType;
+EggPawnBase::WeaponType EggPawnBase::GetWeaponType() {
+    return static_cast<WeaponType>(m_setData.weaponType);
 }
 
 bool EggPawnBase::HasShield() const {
@@ -305,7 +305,7 @@ bool EggPawnBase::HasShield() const {
 }
 
 int EggPawnBase::GetWaitMotion() const {
-    if (m_setData.weaponType == 1 || m_setData.weaponType == 2) {
+    if (m_setData.weaponType == WEAPON_AUTORIFLE || m_setData.weaponType == WEAPON_BAZOOKA) {
         if (m_hasShield) {
             return MOTION_WAIT_GUN_SHIELD;
         }
@@ -315,7 +315,7 @@ int EggPawnBase::GetWaitMotion() const {
 }
 
 int EggPawnBase::GetMoveMotion() {
-    if (m_setData.weaponType == 1 || m_setData.weaponType == 2) {
+    if (m_setData.weaponType == WEAPON_AUTORIFLE || m_setData.weaponType == WEAPON_BAZOOKA) {
         if (m_hasShield) {
             return MOTION_MOVE_GUN_SHIELD;
         }
@@ -333,13 +333,13 @@ int EggPawnBase::GetCautionMotion() const {
 }
 
 int EggPawnBase::GetAttackMotion() {
-    if (m_setData.weaponType == 1 || m_setData.weaponType == 2) {
+    if (m_setData.weaponType == WEAPON_AUTORIFLE || m_setData.weaponType == WEAPON_BAZOOKA) {
         if (m_hasShield) {
             return MOTION_GUN_ATTACK_SHIELD;
         }
         return MOTION_GUN_ATTACK;
     }
-    if (m_setData.weaponType == 3) {
+    if (m_setData.weaponType == WEAPON_LANCE) {
         return m_hasShield ? MOTION_YARI_ATTACK_SHIELD : MOTION_YARI_ATTACK;
     }
     return MOTION_WAIT;

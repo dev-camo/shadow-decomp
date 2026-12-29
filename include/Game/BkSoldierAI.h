@@ -14,9 +14,10 @@ class BkSoldierAI : public SoldierCommonAI {
     virtual void OnWait();
     virtual void OnCaution();
 
-    /* Weapon types 0 and 1 select ChaseTarget, 6 selects AttackVacuum and the
-     * others select Attack. */
-    void fn_801801AC();
+    /* Requests ChaseTarget when unarmed or carrying a sword, AttackVacuum for the vacuum pod
+     * and Attack for other weapons. Name inferred from the state changes in the USA release
+     * (GUPE8P, 0x801801AC). */
+    void SelectAttackState();
 
   protected:
     /* Requires the enemy to be bound already: constructed as the most-derived class it zeroes the

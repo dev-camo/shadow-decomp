@@ -19,8 +19,9 @@ class GunSoldierAI : public SoldierCommonAI {
     virtual void OnDefeat();
     virtual void OnRecover();
 
-    /* Weapon types 0 and 1 select ChaseTarget. The others select Attack. */
-    void fn_80187DEC();
+    /* Requests ChaseTarget when unarmed or carrying a knife, otherwise Attack. Name inferred
+     * from the state changes in the USA release (GUPE8P, 0x80187DEC). */
+    void SelectAttackState();
 
   protected:
     /* Requires the enemy to be bound already: constructed as the most-derived class it zeroes the

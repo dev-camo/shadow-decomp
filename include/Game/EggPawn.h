@@ -75,7 +75,8 @@ CHECK_SIZEOF(EggPawnSetData, 0x6C);
  * 0x258 to 0x2A0 in the USA (GUPE8P) primary vtable, 0x8052D034. */
 class EggPawnBase : public EnemyWalker {
   public:
-    // Inferred from the AppearType labels in EGG_PAWN.
+    // Inferred from the WeaponType and AppearType labels in EGG_PAWN.
+    enum WeaponType { WEAPON_NONE = 0, WEAPON_AUTORIFLE = 1, WEAPON_BAZOOKA = 2, WEAPON_LANCE = 3 };
     enum AppearType { APPEAR_WAIT_ACT = 0, APPEAR_OFFSET = 1, APPEAR_WARP = 2, APPEAR_DASH = 3 };
 
     /* The motions of the enemy, for SetMotion: the indices of the sequences in its table (names
@@ -136,7 +137,10 @@ class EggPawnBase : public EnemyWalker {
     virtual void OnMotionEvent(EnemyMotionEventArg &event);
 
     bool HasShield() const;
-    int fn_8017C8BC(); // returns the word at 0x294
+    /* Index into s_weaponKinds. PS2 (SLUS-21261, 0x48F310) reads a byte from the 32-bit field.
+     * The USA GameCube (GUPE8P, 0x8017C8BC) and North American Xbox releases (0x1409A0) read
+     * the whole word. Name and return type inferred. */
+    WeaponType GetWeaponType();
     AppearType GetAppearType();
     /* The shield uses clump 3 and attaches to frame 0xD4A on the pawn. */
     boost::weak_ptr<EnemyShield> CreateShield();

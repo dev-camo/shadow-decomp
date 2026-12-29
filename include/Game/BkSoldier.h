@@ -28,7 +28,18 @@ CHECK_SIZEOF(BkSoldierSetData, 0x60);
  * EnemyReferer virtual base at 0x37C. */
 class BkSoldierBase : public SoldierCommonBase {
   public:
-    /* Inferred from the AppearType and WaitType labels in BK_SOLDIER. */
+    /* Inferred from the WeaponType, AppearType and WaitType labels in BK_SOLDIER. */
+    enum WeaponType {
+        WEAPON_NONE = 0,
+        WEAPON_BLACK_SWORD = 1,
+        WEAPON_LIGHT_SHOT = 2,
+        WEAPON_FLASH_SHOT = 3,
+        WEAPON_BLACK_BARREL = 4,
+        WEAPON_SPLITTER = 5,
+        WEAPON_VACUUM_POD = 6,
+        WEAPON_HEAVY_SHOT = 7,
+        WEAPON_RING_SHOT = 8
+    };
     enum AppearType {
         APPEAR_STAND = 0,
         APPEAR_LINEAR_MOVE = 1,
