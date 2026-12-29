@@ -362,10 +362,10 @@ void EnemyAIState_GunSoldierAI_Hinshi::Enter() {
     m_ai->m_gunSoldier->SetHinshiCollisionFlags();
     m_ai->m_enemy->m_status->SetPushOutEnabled(false);
     m_ai->m_enemy->m_status->SetAttackAndDamageEnabled(false, true);
-    if (m_ai->m_gunSoldier->field_0x357) {
-        m_ai->m_enemy->m_status->SetMotion(9, true);
+    if (m_ai->m_gunSoldier->m_hitFromFront) {
+        m_ai->m_enemy->m_status->SetMotion(GunSoldierBase::MOTION_HINSHI_FRONT, true);
     } else {
-        m_ai->m_enemy->m_status->SetMotion(10, true);
+        m_ai->m_enemy->m_status->SetMotion(GunSoldierBase::MOTION_HINSHI_BACK, true);
     }
     float time = RandomRange(30.0f, 60.0f);
     m_ai->m_timer.Set(time);
@@ -391,7 +391,7 @@ void EnemyAIState_GunSoldierAI_Thanks::Enter() {
     m_ai->m_enemy->m_status->GetStatusFlags()->Set(EnemyStatFunc::BIT_RECOVERING);
     m_ai->m_enemy->m_status->SetAttackAndDamageEnabled(false, true);
     m_ai->m_stateMachine.Lock();
-    m_ai->m_enemy->m_status->SetMotion(13, true);
+    m_ai->m_enemy->m_status->SetMotion(GunSoldierBase::MOTION_THANKS, true);
     m_ai->m_step = 0;
 }
 
@@ -401,7 +401,7 @@ void EnemyAIState_GunSoldierAI_Thanks::Update() {
     switch (m_ai->m_step) {
     case 0:
         if (m_ai->m_enemy->m_status->IsSequenceFinished()) {
-            m_ai->m_enemy->m_status->SetMotion(14, true);
+            m_ai->m_enemy->m_status->SetMotion(GunSoldierBase::MOTION_THANKS_LOOP, true);
             m_ai->m_step = 1;
         }
         break;
@@ -414,7 +414,7 @@ void EnemyAIState_GunSoldierAI_Thanks::Update() {
         break;
     case 2:
         if (m_ai->m_enemy->IsInBoundary(m_ai->GetTargetPosition()) || m_ai->m_timer.IsExpired()) {
-            m_ai->m_enemy->m_status->SetMotion(13, true);
+            m_ai->m_enemy->m_status->SetMotion(GunSoldierBase::MOTION_THANKS, true);
             m_ai->m_step = 0;
         }
         break;
@@ -462,7 +462,7 @@ void EnemyAIState_GunSoldierAI_ChaseTarget::Update() {
 void EnemyAIState_GunSoldierAI_ChaseTarget::Exit() {}
 
 void EnemyAIState_GunSoldierAI_NearAttack::Enter() {
-    m_ai->m_gunSoldier->field_0x344 = g_gameState.clock.frameCount & 1;
+    m_ai->m_gunSoldier->m_attackVariant = g_gameState.clock.frameCount & 1;
     m_ai->m_enemy->m_status->SetMotion(m_ai->m_enemy->m_parameter->GetAttackMotion(), true);
 }
 
@@ -476,7 +476,7 @@ void EnemyAIState_GunSoldierAI_NearAttack::Update() {
         if (m_ai->m_targetInfo.GetDistanceXZ() > 20.0f) {
             m_ai->m_stateMachine.ChangeState(EnemyAIState_GunSoldierAI_ChaseTarget::Instance());
         } else {
-            m_ai->m_gunSoldier->field_0x344 = g_gameState.clock.frameCount & 1;
+            m_ai->m_gunSoldier->m_attackVariant = g_gameState.clock.frameCount & 1;
             m_ai->m_enemy->m_status->SetMotion(m_ai->m_enemy->m_parameter->GetAttackMotion(), true);
         }
     }
@@ -498,7 +498,7 @@ void EnemyAIState_GunSoldierAI_Attack::Update() {
         m_ai->m_enemy->m_display->SetRootMotionEnabled(false);
         if (m_ai->m_turnControl.TurnYawToDirection(m_ai->m_targetInfo.GetDirection()) ||
             m_ai->m_timer.IsExpired()) {
-            m_ai->m_gunSoldier->field_0x344 = g_gameState.clock.frameCount & 1;
+            m_ai->m_gunSoldier->m_attackVariant = g_gameState.clock.frameCount & 1;
             m_ai->m_enemy->m_status->SetMotion(m_ai->m_enemy->m_parameter->GetAttackMotion(), true);
             m_ai->m_enemy->m_display->SetRootMotionEnabled(true);
             m_ai->m_timer.Set(3.0f);

@@ -28,6 +28,45 @@ class GunSoldierBase : public SoldierCommonBase {
     };
     enum WaitType { WAIT_RADIO_CONTACT = 0, WAIT_ATTACK = 1, WAIT_HIDE = 2, WAIT_KAMAE = 3 };
 
+    /* The motions of the enemy, for SetMotion: the indices of the sequences in its table (names
+     * inferred). They are int constants and not an enum because the original has no branch in the
+     * functions that return one of two. MOTION_WAIT_GUN and MOTION_MOVE_GUN are for the larger
+     * weapons, from the submachine gun on, and the motions with SHIELD in their names for a soldier
+     * who holds a shield. Nothing asks for the numbers 16 to 18, the three waiting motions played
+     * once. */
+    static const int MOTION_WAIT = 0;
+    static const int MOTION_WAIT_GUN = 1;
+    static const int MOTION_WAIT_SHIELD = 2;
+    static const int MOTION_MOVE = 3;
+    static const int MOTION_MOVE_GUN = 4;
+    static const int MOTION_MOVE_SHIELD = 5;
+    static const int MOTION_RADIO_CONTACT = 6;
+    static const int MOTION_DAMAGE_FRONT = 7;
+    static const int MOTION_DAMAGE_BACK = 8;
+    static const int MOTION_HINSHI_FRONT = 9;
+    static const int MOTION_HINSHI_BACK = 10;
+    static const int MOTION_DEAD_FRONT = 11;
+    static const int MOTION_DEAD_BACK = 12;
+    static const int MOTION_THANKS = 13;
+    static const int MOTION_THANKS_LOOP = 14;
+    static const int MOTION_FALL = 15;
+    static const int MOTION_GRAPPLE_A = 19;
+    static const int MOTION_GRAPPLE_B = 20;
+    static const int MOTION_KNIFE_ATTACK = 21;
+    static const int MOTION_HAND_GUN_ATTACK_A = 22;
+    static const int MOTION_HAND_GUN_ATTACK_B = 23;
+    static const int MOTION_HAND_GUN_ATTACK_SHIELD = 24;
+    static const int MOTION_MACHINE_GUN_ATTACK_A = 25;
+    static const int MOTION_MACHINE_GUN_ATTACK_B = 26;
+    static const int MOTION_MACHINE_GUN_ATTACK_SHIELD = 27;
+    static const int MOTION_RIFLE_ATTACK_A = 28;
+    static const int MOTION_RIFLE_ATTACK_B = 29;
+    static const int MOTION_RIFLE_ATTACK_SHIELD = 30;
+    static const int MOTION_GRENADE_ATTACK = 31;
+    static const int MOTION_MISSILE_ATTACK = 32;
+    static const int MOTION_GUARD = 33;
+    static const int MOTION_HIDE = 34;
+
     GunSoldierBase();
     /* Out of line (0x80198638, USA; this class's vtable lists it at 0x08). Before
      * SoldierCommonBase's destructor it calls Release on a live shield and resets m_shield,
@@ -73,9 +112,9 @@ class GunSoldierBase : public SoldierCommonBase {
     void SetHinshiCollisionFlags();
 
     /* 0x2E8 */ SoldierSetData m_parameters;
-    // The GunSoldierAI NearAttack and Attack states store bit 0 of
-    // g_gameState.clock.frameCount here.
-    /* 0x344 */ int field_0x344;
+    // Selects one of the two variants of an attack motion, 0 or 1. The states NearAttack and
+    // Attack choose it by the parity of the frame (name inferred).
+    /* 0x344 */ int m_attackVariant;
     /* 0x348 */ boost::weak_ptr<EnemyShield> m_shield;
     /* 0x350 */ EnemyWeapon *m_weapon;
     /* 0x354 */ bool m_targetInBoundary;
@@ -83,9 +122,8 @@ class GunSoldierBase : public SoldierCommonBase {
     // Set by GunSoldierAI's slot 0x60; while it is set, its slots 0x38 and 0x3C enter the Thanks
     // state. Its only stores write true or false (type and name inferred).
     /* 0x356 */ bool m_recovered;
-    // The GunSoldierAI Hinshi state's Enter passes the status value 9 when it is set and 10
-    // otherwise.
-    /* 0x357 */ unsigned char field_0x357;
+    // Selects the motions with FRONT in their names (name inferred).
+    /* 0x357 */ bool m_hitFromFront;
     // The GunSoldierAI Attack state clears it in its Enter and Exit and when its attack ends.
     /* 0x358 */ unsigned char field_0x358;
     /* 0x35C */ Voice m_voice;

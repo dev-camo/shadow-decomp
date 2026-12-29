@@ -85,6 +85,12 @@ CHECK_SIZEOF(UnkGunBeetleWeapon_80194C84, 0x1C);
  * USA) places the shared EnemyReferer base, the last 4 bytes, at 0x3A4. */
 class GunBeetleBase : public FlyerCommonBase {
   public:
+    /* The motions of the enemy, for SetMotion: the indices of the sequences in its table (names
+     * inferred). They are int constants like those of the other enemies. */
+    static const int MOTION_WAIT = 0;
+    static const int MOTION_CAUTION = 1;
+    static const int MOTION_DAMAGE = 2;
+
     GunBeetleBase();
     virtual ~GunBeetleBase();
     virtual void CheckAppearance();

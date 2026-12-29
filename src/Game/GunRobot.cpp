@@ -16,6 +16,7 @@
 #include "Game/SoundId.h"
 #include "Game/MotionSequence.h"
 #include "Game/EnemyMotion.h"
+#include "Game/EnemyMotionId.h"
 #include "Game/EnemyModel.h"
 #include "Game/EnemyRender.h"
 #include "Game/EnemyEffect.h"
@@ -30,40 +31,48 @@
 
 using SonicteamUSA::System::Camera::CameraManager;
 
-/* The motion sequences of the enemy. */
-const MotionSequenceEntry lbl_805F54A0[1] = {
-    {4, -1, -1, 30, 1},
+/* The motion sequences of the enemy, in the order of its MOTION_ constants (names inferred). */
+const MotionSequenceEntry s_moveMotions[1] = {
+    {GUNROBOA_DASH, -1, -1, 30, MOTION_LOOP},
 };
-const MotionSequenceEntry lbl_804CA0DC[2] = {
-    {5, -1, -1, 30, 2},
-    {6, -1, -1, 10, 0},
+const MotionSequenceEntry s_fallMotions[2] = {
+    {GUNROBOA_FALL, -1, -1, 30, MOTION_LOOP_IN_AIR},
+    {GUNROBOA_LANDING, -1, -1, 10, MOTION_ONCE},
 };
-const MotionSequenceEntry lbl_805F54A8[1] = {
-    {1, -1, -1, 30, 1},
+const MotionSequenceEntry s_waitGunMotions[1] = {
+    {GUNROBOA_ALERTGUN3, -1, -1, 30, MOTION_LOOP},
 };
-const MotionSequenceEntry lbl_805F54B0[1] = {
-    {2, -1, -1, 30, 1},
+const MotionSequenceEntry s_waitLauncherMotions[1] = {
+    {GUNROBOA_ALERTLOCKON, -1, -1, 30, MOTION_LOOP},
 };
-const MotionSequenceEntry lbl_804CA0EC[5] = {
-    {9, -1, -1, 10, 0}, {7, -1, -1, 0, 0}, {7, -1, -1, 0, 0}, {7, -1, -1, 0, 0}, {7, -1, -1, 0, 0},
+const MotionSequenceEntry s_gunAttackMotions[5] = {
+    {GUNROBOA_SHOTGUN3PRE, -1, -1, 10, MOTION_ONCE}, {GUNROBOA_SHOTGUN3, -1, -1, 0, MOTION_ONCE},
+    {GUNROBOA_SHOTGUN3, -1, -1, 0, MOTION_ONCE},     {GUNROBOA_SHOTGUN3, -1, -1, 0, MOTION_ONCE},
+    {GUNROBOA_SHOTGUN3, -1, -1, 0, MOTION_ONCE},
 };
-const MotionSequenceEntry lbl_804CA114[2] = {
-    {10, -1, -1, 10, 0},
-    {8, -1, -1, 0, 0},
+const MotionSequenceEntry s_launcherAttackMotions[2] = {
+    {GUNROBOA_SHOTLOCKONPRE, -1, -1, 10, MOTION_ONCE},
+    {GUNROBOA_SHOTLOCKON, -1, -1, 0, MOTION_ONCE},
 };
-const MotionSequenceEntry lbl_805F54B8[1] = {
-    {11, -1, -1, 30, 1},
+const MotionSequenceEntry s_unusedHideMotions[1] = {
+    {GUNROBOA_HYDE, -1, -1, 30, MOTION_LOOP},
 };
-const MotionSequenceEntry lbl_804CA124[3] = {
-    {3, -1, 14, 0, 0},
-    {3, 14, 15, 0, 2},
-    {3, 15, -1, 0, 0},
+const MotionSequenceEntry s_damageMotions[3] = {
+    {GUNROBOA_DAMAGE, -1, 14, 0, MOTION_ONCE},
+    {GUNROBOA_DAMAGE, 14, 15, 0, MOTION_LOOP_IN_AIR},
+    {GUNROBOA_DAMAGE, 15, -1, 0, MOTION_ONCE},
 };
-const MotionSequence lbl_804CA13C[8] = {
-    {lbl_805F54A0, 1, -3}, {lbl_804CA0DC, 2, -3}, {lbl_805F54A8, 1, -3}, {lbl_805F54B0, 1, -3},
-    {lbl_804CA0EC, 5, -3}, {lbl_804CA114, 2, -3}, {lbl_805F54B8, 1, -3}, {lbl_804CA124, 3, -1},
+const MotionSequence s_motionSequences[8] = {
+    {s_moveMotions, 1, NEXT_SEQUENCE_DEFAULT},
+    {s_fallMotions, 2, NEXT_SEQUENCE_DEFAULT},
+    {s_waitGunMotions, 1, NEXT_SEQUENCE_DEFAULT},
+    {s_waitLauncherMotions, 1, NEXT_SEQUENCE_DEFAULT},
+    {s_gunAttackMotions, 5, NEXT_SEQUENCE_DEFAULT},
+    {s_launcherAttackMotions, 2, NEXT_SEQUENCE_DEFAULT},
+    {s_unusedHideMotions, 1, NEXT_SEQUENCE_DEFAULT},
+    {s_damageMotions, 3, NEXT_SEQUENCE_NONE},
 };
-const MotionSequenceTable lbl_805F54C0 = {lbl_804CA13C, 8};
+const MotionSequenceTable s_motionTable = {s_motionSequences, 8};
 
 /* EnemyWeapon kind by WeaponType. */
 static const Weapon::Kind::Id s_weaponKinds[6] = {
@@ -121,7 +130,7 @@ void AimRobotArm(_stMtnCallbackParam *data) {
 
 GunRobot::GunRobot() : EnemyWalker(ENEMY_GUN_ROBOT), m_weapon(0) {
     SetEnemy(this);
-    SetMotionTable(&lbl_805F54C0);
+    SetMotionTable(&s_motionTable);
     m_appearDelay = 0.0f;
     m_appearEffectPlayed = false;
     m_dashEffectRequested = false;
@@ -323,21 +332,21 @@ int GunRobot::GetWaitMotion() const {
     case 0:
     case 1:
     case 5:
-        return 2;
+        return MOTION_WAIT_GUN;
     case 2:
     case 3:
     case 4:
-        return 3;
+        return MOTION_WAIT_LAUNCHER;
     }
-    return 2;
+    return MOTION_WAIT_GUN;
 }
 
 int GunRobot::GetMoveMotion() {
-    return 0;
+    return MOTION_MOVE;
 }
 
 int GunRobot::GetFallMotion() {
-    return 1;
+    return MOTION_FALL;
 }
 
 int GunRobot::GetCautionMotion() const {
@@ -345,13 +354,13 @@ int GunRobot::GetCautionMotion() const {
     case 0:
     case 1:
     case 5:
-        return 2;
+        return MOTION_WAIT_GUN;
     case 2:
     case 3:
     case 4:
-        return 3;
+        return MOTION_WAIT_LAUNCHER;
     }
-    return 2;
+    return MOTION_WAIT_GUN;
 }
 
 int GunRobot::GetAttackMotion() {
@@ -359,25 +368,25 @@ int GunRobot::GetAttackMotion() {
     case 0:
     case 1:
     case 5:
-        return 4;
+        return MOTION_GUN_ATTACK;
     case 2:
     case 3:
     case 4:
-        return 5;
+        return MOTION_LAUNCHER_ATTACK;
     }
-    return 2;
+    return MOTION_WAIT_GUN;
 }
 
 int GunRobot::GetDamageMotion() const {
-    return 7;
+    return MOTION_DAMAGE;
 }
 
 int GunRobot::GetDeadMotion() const {
-    return 7;
+    return MOTION_DAMAGE;
 }
 
 int GunRobot::GetDashMotion() const {
-    return 0;
+    return MOTION_MOVE;
 }
 
 /* Show the weapon immediately for APPEAR_WAIT_ACT. For other types, hide it outside
