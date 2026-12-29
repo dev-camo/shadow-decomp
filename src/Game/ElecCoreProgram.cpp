@@ -269,7 +269,7 @@ void ElecCoreProgram::UpdateModelMatrix() {
         m_model->SetMatrix(&matrix);
     }
     if (m_target.get() != 0) {
-        fn_800CCE38(m_target.get(), m_charInfo->m_position);
+        m_target->SetPosition(m_charInfo->m_position);
     }
     if (m_missionTarget.get() != 0) {
         Vector3 offset(0.0f, 34.0f, 0.0f);

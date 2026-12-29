@@ -252,7 +252,7 @@ void EggCannonBullet::UpdateModelMatrix() {
         m_model->SetMatrix(&matrix);
     }
     if (m_target) {
-        fn_800CCE38(m_target.get(), m_charInfo->m_position);
+        m_target->SetPosition(m_charInfo->m_position);
     }
 }
 
@@ -442,7 +442,7 @@ void EggCannon::UpdateBarrelModelMatrix() {
         m_barrelModel->SetMatrix(&m_barrelMatrix);
     }
     if (m_target) {
-        fn_800CCE38(m_target.get(), m_barrelInfo->m_position);
+        m_target->SetPosition(m_barrelInfo->m_position);
     }
 }
 
@@ -672,10 +672,6 @@ void EggFleet::ReadOwner(SetAdapter *owner) {
     m_movedDistance = 0.0f;
 }
 
-void fn_800CCE38(Target *object, const Vector3 &position) {
-    object->m_position = position;
-}
-
 void EggFleet::UpdateModelMatrix() {
     Vector3 position = m_charInfo->m_position;
     position.z -= m_config->m_targetOffsetZ;
@@ -689,7 +685,7 @@ void EggFleet::UpdateModelMatrix() {
         m_model->SetMatrix(&matrix);
     }
     if (m_target) {
-        fn_800CCE38(m_target.get(), position);
+        m_target->SetPosition(position);
     }
     if (m_missionTarget) {
         Vector3 offset = matrix.TransformDirection(*m_config->m_missionTargetOffset);

@@ -27,5 +27,5 @@ void PickupCharInfo::CreateTarget(const boost::weak_ptr<CharInfo> &owner, float 
 }
 
 void PickupCharInfo::SetTargetPosition(const Vector3 *position) {
-    fn_800CCE38(m_target.get(), *position);
+    m_target->SetPosition(*position);
 }

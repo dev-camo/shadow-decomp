@@ -375,7 +375,7 @@ void PowerDeviceNaked::UpdateModelMatrix() {
 
         Vector3 objectPosition = m_charInfo->m_position;
         objectPosition.y += s_objectHeight;
-        fn_800CCE38(m_object.get(), objectPosition);
+        m_object->SetPosition(objectPosition);
 
         if (m_object2.get() != 0) {
             Vector3 above(0.0f, s_object2Height, 0.0f);

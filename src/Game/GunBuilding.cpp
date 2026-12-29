@@ -41,7 +41,7 @@ GunBuilding::GunBuilding(Task *parent, SetAdapter *owner) : Gadget(parent, owner
     Matrix34 matrix;
     m_charInfo->GetMatrix(&matrix);
     Vector3 position = matrix * Vector3(60.0f, 55.0f, 0.0f);
-    fn_800CCE38(m_target.get(), position);
+    m_target->SetPosition(position);
 
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
     m_probe = manager->CreateSphere(position, 10.0f, 0x200, CULLING_GROUP_TRIGGER, 0, m_charInfo,

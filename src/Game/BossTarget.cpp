@@ -53,7 +53,7 @@ void UnkBossTargetImpl_8017B218::Update(float arg) {
 
             MotionMatrixToMatrix34(
                 &matrix, &stMtnGetNodeTransform(m_param->m_motion, record->nodeId)->matrix);
-            fn_800CCE38((*it).get(), matrix.TransformPoint(*record->offset));
+            (*it)->SetPosition(matrix.TransformPoint(*record->offset));
             if (m_param->m_damageDisabled != 0 && ((*it)->m_flags & 1)) {
                 (*it)->ClearFlags(1);
             } else if (m_param->m_damageDisabled == 0 && !((*it)->m_flags & 1)) {

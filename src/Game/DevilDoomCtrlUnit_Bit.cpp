@@ -662,7 +662,7 @@ bool DevilDoomCtrlUnit_Bit::Update(float arg) {
         m_probe->SetPosition(GetTranslation(&m_matrix));
     }
     if (m_target) {
-        fn_800CCE38(m_target.get(), GetTranslation(&m_matrix));
+        m_target->SetPosition(GetTranslation(&m_matrix));
     }
     return false;
 }

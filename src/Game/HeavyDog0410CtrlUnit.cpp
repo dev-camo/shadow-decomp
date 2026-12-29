@@ -261,7 +261,7 @@ bool HeavyDog0410CtrlUnit_Mine::Update(float arg) {
     }
 
     if (m_target) {
-        fn_800CCE38(m_target.get(), m_position);
+        m_target->SetPosition(m_position);
     }
     if (m_probe) {
         m_probe->SetPosition(m_position);

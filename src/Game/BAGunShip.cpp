@@ -335,7 +335,7 @@ void BAGunShip::UpdateModelMatrix() {
     }
 
     if (m_target.get() != 0) {
-        fn_800CCE38(m_target.get(), m_charInfo->m_position);
+        m_target->SetPosition(m_charInfo->m_position);
     }
 }
 

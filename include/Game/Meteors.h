@@ -66,7 +66,7 @@ class Meteors {
      * the path (name inferred). */
     void ReadOwner(SetAdapter *owner);
     /* Builds the model's matrix from the character info's position and rotation, and copies only
-     * the position to the target with fn_800CCE38 (name inferred). */
+     * the position to the target with Target::SetPosition (name inferred). */
     void UpdateModelMatrix();
     /* The model's collision callback: breaks the meteor up when it touches an object whose word at
      * 0x1C has none of the bits 0x40018 (name inferred). */

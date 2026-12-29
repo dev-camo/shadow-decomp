@@ -342,7 +342,7 @@ void ElecSecurityCode::UpdateModelMatrix() {
     if (m_target.get() != 0) {
         Vector3 position = m_charInfo->m_position;
         position.y += s_targetHeights[m_type];
-        fn_800CCE38(m_target.get(), position);
+        m_target->SetPosition(position);
     }
 }
 

@@ -67,10 +67,10 @@ class CityBombBig : public Gadget {
     /* Copies the owner's position, rotation and com id, restores the health (10) and the
      * countdown (1), enters STATE_ARMED and clears m_stateFlags. */
     void ReadOwner(SetAdapter *owner);
-    /* Places the model at the character info's position, turned about the y axis by the
-     * character info's rotation, and passes that position to m_target (fn_800CCE38). When
-     * m_missionTarget is not null, passes it the position s_objectHeight above the character
-     * info's position (GiMissionTarget::SetPosition). */
+    /* Places the model at the character info's position, turned about the y axis by the character
+     * info's rotation, and passes that position to m_target (Target::SetPosition). When
+     * m_missionTarget is not null, passes it the position s_objectHeight above the character info's
+     * position (GiMissionTarget::SetPosition). */
     void UpdateModelMatrix();
     /* The character info's command handler: a BindCommand enters STATE_IDLE unless the state is
      * STATE_COUNTDOWN, a ReleaseCommand enters STATE_ARMED only from STATE_IDLE. Every command is

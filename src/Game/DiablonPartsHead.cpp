@@ -59,7 +59,7 @@ void Head::Update(float dt) {
     }
 
     Vector3 position = GetTranslation(m_targetMatrix);
-    fn_800CCE38(m_target.get(), position);
+    m_target->SetPosition(position);
 }
 
 PartsBase *CreateHead(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon,

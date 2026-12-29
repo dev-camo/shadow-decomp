@@ -580,7 +580,7 @@ BlackDoomCtrlUnit_Meteor::BlackDoomCtrlUnit_Meteor(BlackDoomVarParam *param,
 
     m_target = fn_801E72DC(0x800);
     if (m_target) {
-        fn_800CCE38(m_target.get(), m_position);
+        m_target->SetPosition(m_position);
     }
     fn_8034DE08(2, &m_position, -2);
 }
@@ -637,7 +637,7 @@ bool BlackDoomCtrlUnit_Meteor::Update(float arg) {
         m_probe->SetPosition(m_position);
     }
     if (m_target) {
-        fn_800CCE38(m_target.get(), m_position);
+        m_target->SetPosition(m_position);
     }
     return false;
 }

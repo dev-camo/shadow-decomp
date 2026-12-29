@@ -210,7 +210,7 @@ void DefenseSystem::UpdateModelMatrix() {
     matrix.RotateZ(m_charInfo->m_rotation.z);
     matrix.RotateZ(m_angle);
     m_model->SetMatrix(&matrix);
-    fn_800CCE38(m_target.get(), m_charInfo->m_position);
+    m_target->SetPosition(m_charInfo->m_position);
 
     /* The Targets stand around the gadget at even angles. */
     std::vector<boost::shared_ptr<Target> >::iterator it = m_targets.begin();
@@ -221,7 +221,7 @@ void DefenseSystem::UpdateModelMatrix() {
 
         offset = RotateZ(offset, step * i);
         offset = matrix * offset;
-        fn_800CCE38(it->get(), offset);
+        (*it)->SetPosition(offset);
     }
 }
 

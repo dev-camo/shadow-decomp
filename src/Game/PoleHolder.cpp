@@ -157,7 +157,7 @@ FallingStoneHard::~FallingStoneHard() {
 
 void FallingStoneHard::UpdateAttachments() {
     if (m_object.get() != 0) {
-        fn_800CCE38(m_object.get(), m_charInfo->m_position);
+        m_object->SetPosition(m_charInfo->m_position);
     }
 
     if (m_pole->m_holder->GetParams()->type == 1 && m_sound.m_owner != 0) {

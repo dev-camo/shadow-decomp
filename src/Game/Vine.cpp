@@ -261,7 +261,7 @@ void Vine::UpdateModelMatrix() {
     if (m_launchFrame != 0 && m_target.get() != 0) {
         RwMatrix *ltm = RwFrameGetLTM(m_launchFrame);
 
-        fn_800CCE38(m_target.get(), Vector3(ltm->pos.x, ltm->pos.y, ltm->pos.z));
+        m_target->SetPosition(Vector3(ltm->pos.x, ltm->pos.y, ltm->pos.z));
     }
 }
 

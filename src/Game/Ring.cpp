@@ -431,7 +431,7 @@ void Ring::CollectTouchedRings() {
 void Ring::UpdatePositions() {
     for (int i = 0; i < m_count; i++) {
         if (m_rings[i].m_target.get() != 0) {
-            fn_800CCE38(m_rings[i].m_target.get(), m_rings[i].m_position);
+            m_rings[i].m_target->SetPosition(m_rings[i].m_position);
         }
 
         if (m_rings[i].m_probe.get() != 0) {

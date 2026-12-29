@@ -440,7 +440,7 @@ void Chao::UpdateModelMatrix() {
     matrix.RotateY(m_charInfo->m_rotation.y);
     m_model->SetMatrix(&matrix);
     m_probe->SetPosition(m_charInfo->m_position);
-    fn_800CCE38(m_object.get(), m_charInfo->m_position);
+    m_object->SetPosition(m_charInfo->m_position);
 
     if (m_object2.get() != 0) {
         Vector3 above(0.0f, s_object2Height, 0.0f);

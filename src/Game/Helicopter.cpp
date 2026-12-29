@@ -282,9 +282,9 @@ void Helicopter::UpdateModelMatrix() {
     matrix.RotateX(m_charInfo->m_rotation.x);
     m_model->SetMatrix(&matrix);
 
-    fn_800CCE38(m_target.get(), m_charInfo->m_position);
-    fn_800CCE38(m_barTargetA.get(), matrix * s_barCenterA);
-    fn_800CCE38(m_barTargetB.get(), matrix * s_barCenterB);
+    m_target->SetPosition(m_charInfo->m_position);
+    m_barTargetA->SetPosition(matrix * s_barCenterA);
+    m_barTargetB->SetPosition(matrix * s_barCenterB);
 
     if (m_flags.Test(FLAG_RIDDEN)) {
         m_hangPosition = matrix * m_hangOffset;

@@ -211,7 +211,7 @@ void ArkCannon::UpdateModelMatrix() {
     matrix.RotateX(m_charInfo->m_rotation.x);
     matrix.RotateZ(m_charInfo->m_rotation.z);
     m_model->SetMatrix(&matrix);
-    fn_800CCE38(m_object.get(), m_charInfo->m_position);
+    m_object->SetPosition(m_charInfo->m_position);
 
     /* The objects stand around the cannon at even angles. */
     std::vector<boost::shared_ptr<Target> >::iterator it = m_objects.begin();
@@ -222,7 +222,7 @@ void ArkCannon::UpdateModelMatrix() {
 
         offset = RotateZ(offset, step * i);
         offset = matrix * offset;
-        fn_800CCE38(it->get(), offset);
+        (*it)->SetPosition(offset);
     }
 }
 

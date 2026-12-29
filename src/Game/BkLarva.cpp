@@ -220,7 +220,7 @@ void BkLarva::fn_8018B12C(float dt) {
     top.z = 0.0f;
     RwV3dTransformPoint(&top, &top, modelling);
     Vector3 targetPosition(top.x, top.y, top.z);
-    fn_800CCE38(m_target.get(), targetPosition);
+    m_target->SetPosition(targetPosition);
 }
 
 /* The larva's update. Hidden larvae wait for the player to enter the generator's boundary; a
