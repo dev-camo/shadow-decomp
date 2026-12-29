@@ -290,20 +290,6 @@ boost::weak_ptr<PathData> PathCtrl::GetEndJointPath(bool *reversed) {
     return m_endJoint.data;
 }
 
-int PathData::FromTravelPointIndex(int index, bool reversed) {
-    if (reversed) {
-        return GetPointCount() - 1 - index;
-    }
-    return index;
-}
-
-int PathData::ToTravelPointIndex(int index, bool reversed) {
-    if (reversed) {
-        return GetPointCount() - 1 - index;
-    }
-    return index;
-}
-
 bool PathCtrl::StepForwardSegment() {
     PathData *data = GetData();
     if (data == 0) {
@@ -363,13 +349,6 @@ bool PathCtrl::StepBackSegment() {
     m_fraction = m_reversed ? 0.0f : 1.0f;
     SetTravelSegmentIndex(GetTravelSegmentIndex() - 1, false);
     return false;
-}
-
-int PathData::GetSegmentIndex(int index, bool reversed) {
-    if (reversed) {
-        return GetPointCount() - 2 - index;
-    }
-    return index;
 }
 
 float PathCtrl::GetSegmentLength() {

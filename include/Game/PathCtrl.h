@@ -224,14 +224,33 @@ struct PathData {
     /* The point with this index, null when it is out of range. */
     PathPoint *GetPoint(int index);
     /* The segment index counted from the start of the travel direction: index, or the index from
-     * the last segment when reversed. */
-    int GetSegmentIndex(int index, bool reversed);
+     * the last segment when reversed.
+     *
+     * This function and the two for the points are inline in the original too: their copies (USA
+     * (GUPE8P) 0x80017094, 0x800176B4 and 0x800176D8) stand in Game/PathCtrl.cpp, behind the
+     * functions that call them. The other members are in Game/PathData.cpp. */
+    int GetSegmentIndex(int index, bool reversed) {
+        if (reversed) {
+            return GetPointCount() - 2 - index;
+        }
+        return index;
+    }
     /* Fills pointDistances. */
     void BuildCumulativeDistances();
     /* Point index in travel order and back: count - 1 - index when reversed. The two bodies are
      * identical; which one converts which way is inferred from their use in StepForwardSegment. */
-    int ToTravelPointIndex(int index, bool reversed);
-    int FromTravelPointIndex(int index, bool reversed);
+    int ToTravelPointIndex(int index, bool reversed) {
+        if (reversed) {
+            return GetPointCount() - 1 - index;
+        }
+        return index;
+    }
+    int FromTravelPointIndex(int index, bool reversed) {
+        if (reversed) {
+            return GetPointCount() - 1 - index;
+        }
+        return index;
+    }
 };
 CHECK_SIZEOF(PathData, 0x54);
 

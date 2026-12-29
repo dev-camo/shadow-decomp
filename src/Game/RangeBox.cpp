@@ -890,10 +890,6 @@ bool RangeBox::TestRangeSphere(RangeBase *range, RangeBase *other) {
     return false;
 }
 
-const Matrix34 *RangeBox::GetWorldMatrix() const {
-    return &m_world;
-}
-
 bool RangeBox::TestRangeBox(RangeBase *range, RangeBase *other) {
     RangeBox *box = static_cast<RangeBox *>(range);
     RangeBox *otherBox = static_cast<RangeBox *>(other);
@@ -1070,10 +1066,6 @@ Line RangeBox::GetEdge(int index) {
     edge.end = center + Vector3(m_world.values[0][0], m_world.values[1][0], m_world.values[2][0]) *
                             GetHalfSize().x;
     return edge;
-}
-
-Vector3 RangeBox::GetHalfSize() const {
-    return ToVector3(&m_box.m_halfSize);
 }
 
 Vector3 RangeBox::GetCorner(int index) {
