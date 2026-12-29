@@ -21,35 +21,37 @@
 #include "Game/ResourceOneFile.h"
 #include "Game/ResourceManager.h"
 #include "Game/EnemyModel.h"
+#include "Game/EnemyMotionId.h"
 #include "Game/TaskManager.h"
 
 using Sonicteam::System::Geometry::Sphere;
 using SonicteamUSA::System::Range::RangeDesc;
 
-/* The motion sequences of the enemy. */
-const MotionSequenceEntry lbl_804C9100[2] = {
-    {1, -1, -1, 15, 0},
-    {1, -1, -1, 0, 1},
+/* The motion sequences of the enemy, in the order of its MOTION_ constants (names inferred). */
+const MotionSequenceEntry s_waitMotions[2] = {
+    {WINGBKLARGE_FLY, -1, -1, 15, MOTION_ONCE},
+    {WINGBKLARGE_FLY, -1, -1, 0, MOTION_LOOP},
 };
-const MotionSequenceEntry lbl_804C9110[3] = {
-    {2, -1, -1, 10, 0},
-    {4, -1, -1, 10, 2},
-    {5, -1, -1, 10, 0},
+const MotionSequenceEntry s_deadMotions[3] = {
+    {WINGBKLARGE_DEADA, -1, -1, 10, MOTION_ONCE},
+    {WINGBKLARGE_DEADB, -1, -1, 10, MOTION_LOOP_IN_AIR},
+    {WINGBKLARGE_DEADC, -1, -1, 10, MOTION_ONCE},
 };
-const MotionSequenceEntry lbl_805F52F8[1] = {
-    {1, -1, -1, 20, 1},
+const MotionSequenceEntry s_resistVacuumMotions[1] = {
+    {WINGBKLARGE_FLY, -1, -1, 20, MOTION_LOOP},
 };
-const MotionSequenceEntry lbl_805F5300[1] = {
-    {3, -1, -1, 15, 0},
+const MotionSequenceEntry s_attackMotions[1] = {
+    {WINGBKLARGE_ATTACKA, -1, -1, 15, MOTION_ONCE},
 };
-const MotionSequenceEntry lbl_805F5308[1] = {
-    {2, -1, -1, 10, 0},
+const MotionSequenceEntry s_damageMotions[1] = {
+    {WINGBKLARGE_DEADA, -1, -1, 10, MOTION_ONCE},
 };
-const MotionSequence lbl_804C9128[5] = {
-    {lbl_804C9100, 2, -3}, {lbl_805F5300, 1, -3}, {lbl_805F5308, 1, -3},
-    {lbl_805F52F8, 1, -3}, {lbl_804C9110, 3, -3},
+const MotionSequence s_motionSequences[5] = {
+    {s_waitMotions, 2, NEXT_SEQUENCE_DEFAULT},   {s_attackMotions, 1, NEXT_SEQUENCE_DEFAULT},
+    {s_damageMotions, 1, NEXT_SEQUENCE_DEFAULT}, {s_resistVacuumMotions, 1, NEXT_SEQUENCE_DEFAULT},
+    {s_deadMotions, 3, NEXT_SEQUENCE_DEFAULT},
 };
-const MotionSequenceTable lbl_805F5310 = {lbl_804C9128, 5};
+const MotionSequenceTable s_motionTable = {s_motionSequences, 5};
 
 /* WINGBKLARGE.DFF and WINGBKABOLT.DFF in BkWingLargeData.one (array name inferred). */
 const EnemyModelPartDesc s_wingModels[2] = {
@@ -169,7 +171,7 @@ bool BkWingLargeAirCutter::CheckLandCollision() {
 
 BkWingLargeBase::BkWingLargeBase() : FlyerCommonBase(ENEMY_BK_WING_LARGE) {
     SetEnemy(this);
-    SetMotionTable(&lbl_805F5310);
+    SetMotionTable(&s_motionTable);
     m_status->SetPushOutEnabled(false);
 }
 
@@ -226,7 +228,7 @@ bool BkWingLargeBase::OnDisplayEvent(EnemyDisplayEvent *event) {
 }
 
 int BkWingLargeBase::GetWaitMotion() const {
-    return 0;
+    return MOTION_WAIT;
 }
 
 int BkWingLargeBase::GetMoveMotion() {
@@ -242,18 +244,18 @@ int BkWingLargeBase::GetCautionMotion() const {
 }
 
 int BkWingLargeBase::GetAttackMotion() {
-    return 1;
+    return MOTION_ATTACK;
 }
 
 int BkWingLargeBase::GetDamageMotion() const {
-    return 2;
+    return MOTION_DAMAGE;
 }
 
 int BkWingLargeBase::GetDeadMotion() const {
     if (m_setData.type & 0xF) {
-        return 4;
+        return MOTION_DEAD;
     }
-    return 2;
+    return MOTION_DAMAGE;
 }
 
 void BkWingLargeBase::fn_80183AD4() {

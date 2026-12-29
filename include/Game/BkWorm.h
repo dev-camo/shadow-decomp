@@ -65,6 +65,16 @@ CHECK_SIZEOF(UnkBkWormWeapon_804C97C0, 0xC);
  * the primary vtable. */
 class BkWormBase : public EnemyWalkerCommon {
   public:
+    /* The motions of the enemy, for SetMotion: the indices of the sequences in its table (names
+     * inferred). They are int constants and not an enum because the original has no branch in
+     * GetWaitMotion, which returns one of two. */
+    static const int MOTION_WAIT = 0;
+    static const int MOTION_APPEAR = 1;
+    static const int MOTION_WAIT_APPEAR = 2;
+    static const int MOTION_ATTACK = 3;
+    static const int MOTION_DAMAGE = 4;
+    static const int MOTION_MOVE = 5;
+
     BkWormBase();
     virtual ~BkWormBase();
     virtual void UpdateDisplay(float dt);

@@ -19,6 +19,13 @@ CHECK_SIZEOF(UnkBkWingSmallSetData_80191BD0, 0x38);
  * the primary vtable. */
 class BkWingSmallBase : public FlyerCommonBase {
   public:
+    /* The motions of the enemy, for SetMotion: the indices of the sequences in its table (names
+     * inferred). They are int constants like those of the other enemies. */
+    static const int MOTION_WAIT = 0;
+    static const int MOTION_CAUTION = 1;
+    static const int MOTION_ATTACK = 2;
+    static const int MOTION_DAMAGE = 3;
+
     BkWingSmallBase();
     virtual ~BkWingSmallBase();
     // Defined in the class: the DOL keeps the BkWingSmallAI file's copy (0x80181F30, USA), which

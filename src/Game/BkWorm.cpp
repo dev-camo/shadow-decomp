@@ -22,6 +22,7 @@
 #include "Game/AudioManager.h"
 #include "Game/SoundId.h"
 #include "Game/EnemyModel.h"
+#include "Game/EnemyMotionId.h"
 #include "Game/ScatteringWeapon.h"
 #include "Game/RangeBase.h"
 #include "Game/PlayerManager.h"
@@ -43,30 +44,31 @@ const UnkBkWormWeapon_804C97C0 lbl_804C97C0[3] = {
     {lbl_805F53B8, 2, Weapon::Kind::BigWormShooter},
 };
 
-/* The motion sequences of the enemy. */
-const MotionSequenceEntry lbl_805F53C0[1] = {
-    {4, -1, -1, 30, 1},
+/* The motion sequences of the enemy, in the order of its MOTION_ constants (names inferred). */
+const MotionSequenceEntry s_waitMotions[1] = {
+    {BKWORM_STAND, -1, -1, 30, MOTION_LOOP},
 };
-const MotionSequenceEntry lbl_805F53C8[1] = {
-    {3, 160, 160, 0, 0},
+const MotionSequenceEntry s_waitAppearMotions[1] = {
+    {BKWORM_MOVE, 160, 160, 0, MOTION_ONCE},
 };
-const MotionSequenceEntry lbl_805F53D0[1] = {
-    {1, -1, -1, 0, 0},
+const MotionSequenceEntry s_appearMotions[1] = {
+    {BKWORM_APPEAR, -1, -1, 0, MOTION_ONCE},
 };
-const MotionSequenceEntry lbl_805F53D8[1] = {
-    {5, -1, -1, 30, 0},
+const MotionSequenceEntry s_attackMotions[1] = {
+    {BKWORM_SHOOT, -1, -1, 30, MOTION_ONCE},
 };
-const MotionSequenceEntry lbl_805F53E0[1] = {
-    {2, -1, -1, 0, 0},
+const MotionSequenceEntry s_damageMotions[1] = {
+    {BKWORM_DAMAGE, -1, -1, 0, MOTION_ONCE},
 };
-const MotionSequenceEntry lbl_805F53E8[1] = {
-    {3, -1, -1, 30, 0},
+const MotionSequenceEntry s_moveMotions[1] = {
+    {BKWORM_MOVE, -1, -1, 30, MOTION_ONCE},
 };
-const MotionSequence lbl_804C97E4[6] = {
-    {lbl_805F53C0, 1, -3}, {lbl_805F53D0, 1, -3}, {lbl_805F53C8, 1, -1},
-    {lbl_805F53D8, 1, -3}, {lbl_805F53E0, 1, -3}, {lbl_805F53E8, 1, -1},
+const MotionSequence s_motionSequences[6] = {
+    {s_waitMotions, 1, NEXT_SEQUENCE_DEFAULT},    {s_appearMotions, 1, NEXT_SEQUENCE_DEFAULT},
+    {s_waitAppearMotions, 1, NEXT_SEQUENCE_NONE}, {s_attackMotions, 1, NEXT_SEQUENCE_DEFAULT},
+    {s_damageMotions, 1, NEXT_SEQUENCE_DEFAULT},  {s_moveMotions, 1, NEXT_SEQUENCE_NONE},
 };
-const MotionSequenceTable lbl_805F53F0 = {lbl_804C97E4, 6};
+const MotionSequenceTable s_motionTable = {s_motionSequences, 6};
 
 const char *BkWormBase::s_name = "BkWormBase";
 
@@ -177,11 +179,11 @@ void BkWormBase::UpdateDisplay(float dt) {
 }
 
 int BkWormBase::GetWaitMotion() const {
-    return m_enemy->m_status->HasAppeared() ? 0 : 1;
+    return m_enemy->m_status->HasAppeared() ? MOTION_WAIT : MOTION_APPEAR;
 }
 
 int BkWormBase::GetDamageMotion() const {
-    return 4;
+    return MOTION_DAMAGE;
 }
 
 void BkWormBase::PlayDeathEffect() {
@@ -324,7 +326,7 @@ BkWorm::BkWorm(Task *parent, SetAdapter *owner)
     : EnemyTemplate<BkWormBase, BkWormAI>(parent, owner) {
     SetEnemy(this);
     m_name = s_name;
-    SetMotionTable(&lbl_805F53F0);
+    SetMotionTable(&s_motionTable);
 }
 
 BkWorm::~BkWorm() {}

@@ -43,6 +43,7 @@
 #include "Game/CollisionResultList.h"
 #include "Game/MotionUtility.h"
 #include "Game/EnemyManager.h"
+#include "Game/EnemyMotionId.h"
 #include "Game/ClumpUtility.h"
 #include "rw/rwcore.h"
 #include "Game/StageManager.h"
@@ -411,7 +412,7 @@ void BkLarva::OnCommand(CharCommand &command) {
         boost::shared_ptr<EnemyRender> model = EnemyRender::Create(
             RESOURCE_BK_LARVA, EnemyModelDesc(s_vacuumModelParts, 1), boneId, motionId);
         if (model) {
-            model->PlayMotion(1, 30.0f);
+            model->PlayMotion(BKLARVA_MOVE, 30.0f);
             CreateEnemyVacuumObject(&vacuum, model, &m_charInfo->m_position,
                                     &m_charInfo->m_rotation, true);
         }

@@ -42,6 +42,7 @@
 #include "Game/CharaColliManager.h"
 #include "Game/EnemyModel.h"
 #include "Game/EnemyMotion.h"
+#include "Game/EnemyMotionId.h"
 #include "Game/fn_8041116C_matrix_stack.h"
 #include "Game/MotionControl.h"
 #include "Game/NearZero.h"
@@ -62,22 +63,22 @@ namespace BkChaos {
 
 /* The motion sequences of the enemy, in the order of its MOTION_ constants (names inferred). */
 const MotionSequenceEntry s_waitMotions[1] = {
-    {3, -1, -1, 10, 1},
+    {CHAOS_WATER, -1, -1, 10, MOTION_LOOP},
 };
 const MotionSequenceEntry s_damageMotions[1] = {
-    {3, -1, -1, 10, 0},
+    {CHAOS_WATER, -1, -1, 10, MOTION_ONCE},
 };
 const MotionSequenceEntry s_attackRollingMotions[1] = {
-    {2, -1, -1, 10, 0},
+    {CHAOS_ROT, -1, -1, 10, MOTION_ONCE},
 };
 const MotionSequenceEntry s_attackStrechMotions[1] = {
-    {1, -1, -1, 10, 0},
+    {CHAOS_ATTACK, -1, -1, 10, MOTION_ONCE},
 };
 const MotionSequence s_motionSequences[4] = {
-    {s_waitMotions, 1, -3},
-    {s_damageMotions, 1, -3},
-    {s_attackRollingMotions, 1, -3},
-    {s_attackStrechMotions, 1, -3},
+    {s_waitMotions, 1, NEXT_SEQUENCE_DEFAULT},
+    {s_damageMotions, 1, NEXT_SEQUENCE_DEFAULT},
+    {s_attackRollingMotions, 1, NEXT_SEQUENCE_DEFAULT},
+    {s_attackStrechMotions, 1, NEXT_SEQUENCE_DEFAULT},
 };
 const MotionSequenceTable s_motionTable = {s_motionSequences, 4};
 

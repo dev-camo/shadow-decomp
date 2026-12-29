@@ -23,6 +23,7 @@
 #include "Game/VehicleTask.h"
 #include "Game/EnemyModel.h"
 #include "Game/EnemyMotion.h"
+#include "Game/EnemyMotionId.h"
 #include "Game/MotionControl.h"
 #include "Game/Random.h"
 #include "Game/TaskManager.h"
@@ -38,59 +39,67 @@ namespace BkNinja {
 
 /* The motion sequences of the enemy, in the order of its MOTION_ constants (names inferred). */
 const MotionSequenceEntry s_waitMotions[1] = {
-    {1, -1, -1, 30, 1},
+    {NINJABK_ALERTB, -1, -1, 30, MOTION_LOOP},
 };
 const MotionSequenceEntry s_waitType0Motions[1] = {
-    {1, -1, -1, 0, 1},
+    {NINJABK_ALERTB, -1, -1, 0, MOTION_LOOP},
 };
 const MotionSequenceEntry s_waitType1Motions[1] = {
-    {2, -1, -1, 0, 1},
+    {NINJABK_AMBUSHA, -1, -1, 0, MOTION_LOOP},
 };
 const MotionSequenceEntry s_waitType2Motions[1] = {
-    {3, -1, -1, 0, 1},
+    {NINJABK_AMBUSHB, -1, -1, 0, MOTION_LOOP},
 };
 const MotionSequenceEntry s_waitType3Motions[1] = {
-    {4, -1, -1, 0, 1},
+    {NINJABK_AMBUSHB_MIRROR, -1, -1, 0, MOTION_LOOP},
 };
 const MotionSequenceEntry s_moveMotions[1] = {
-    {12, -1, -1, 30, 1},
+    {NINJABK_RUNA, -1, -1, 30, MOTION_LOOP},
 };
 const MotionSequenceEntry s_fallMotions[2] = {
-    {8, -1, -1, 30, 2},
-    {9, -1, -1, 0, 0},
+    {NINJABK_FALL, -1, -1, 30, MOTION_LOOP_IN_AIR},
+    {NINJABK_LANDING, -1, -1, 0, MOTION_ONCE},
 };
 const MotionSequenceEntry s_attackMotions[3] = {
-    {14, 10, -1, 20, 0},
-    {14, 10, -1, 30, 0},
-    {13, -1, -1, 0, 0},
+    {NINJABK_SHOTGUN0PRE, 10, -1, 20, MOTION_ONCE},
+    {NINJABK_SHOTGUN0PRE, 10, -1, 30, MOTION_ONCE},
+    {NINJABK_SHOTGUN0, -1, -1, 0, MOTION_ONCE},
 };
 const MotionSequenceEntry s_damageFrontMotions[4] = {
-    {6, -1, 14, 0, 0},
-    {6, 14, 15, 0, 2},
-    {6, 15, -1, 0, 0},
-    {10, -1, -1, 0, 0},
+    {NINJABK_DAMAGE0, -1, 14, 0, MOTION_ONCE},
+    {NINJABK_DAMAGE0, 14, 15, 0, MOTION_LOOP_IN_AIR},
+    {NINJABK_DAMAGE0, 15, -1, 0, MOTION_ONCE},
+    {NINJABK_RECHALLENGE0, -1, -1, 0, MOTION_ONCE},
 };
 const MotionSequenceEntry s_damageBackMotions[4] = {
-    {7, -1, 14, 0, 0},
-    {7, 14, 15, 0, 2},
-    {7, 15, -1, 0, 0},
-    {11, -1, -1, 0, 0},
+    {NINJABK_DAMAGE1, -1, 14, 0, MOTION_ONCE},
+    {NINJABK_DAMAGE1, 14, 15, 0, MOTION_LOOP_IN_AIR},
+    {NINJABK_DAMAGE1, 15, -1, 0, MOTION_ONCE},
+    {NINJABK_RECHALLENGE1, -1, -1, 0, MOTION_ONCE},
 };
 const MotionSequenceEntry s_deadFrontMotions[3] = {
-    {6, -1, 14, 0, 0},
-    {6, 14, 15, 0, 2},
-    {6, 15, -1, 0, 0},
+    {NINJABK_DAMAGE0, -1, 14, 0, MOTION_ONCE},
+    {NINJABK_DAMAGE0, 14, 15, 0, MOTION_LOOP_IN_AIR},
+    {NINJABK_DAMAGE0, 15, -1, 0, MOTION_ONCE},
 };
 const MotionSequenceEntry s_deadBackMotions[3] = {
-    {7, -1, 14, 0, 0},
-    {7, 14, 15, 0, 2},
-    {7, 15, -1, 0, 0},
+    {NINJABK_DAMAGE1, -1, 14, 0, MOTION_ONCE},
+    {NINJABK_DAMAGE1, 14, 15, 0, MOTION_LOOP_IN_AIR},
+    {NINJABK_DAMAGE1, 15, -1, 0, MOTION_ONCE},
 };
 const MotionSequence s_motionSequences[12] = {
-    {s_waitMotions, 1, -3},       {s_waitType0Motions, 1, -3}, {s_waitType1Motions, 1, -3},
-    {s_waitType2Motions, 1, -3},  {s_waitType3Motions, 1, -3}, {s_moveMotions, 1, -3},
-    {s_fallMotions, 2, -3},       {s_attackMotions, 3, -3},    {s_damageFrontMotions, 4, -3},
-    {s_damageBackMotions, 4, -3}, {s_deadFrontMotions, 3, -3}, {s_deadBackMotions, 3, -3},
+    {s_waitMotions, 1, NEXT_SEQUENCE_DEFAULT},
+    {s_waitType0Motions, 1, NEXT_SEQUENCE_DEFAULT},
+    {s_waitType1Motions, 1, NEXT_SEQUENCE_DEFAULT},
+    {s_waitType2Motions, 1, NEXT_SEQUENCE_DEFAULT},
+    {s_waitType3Motions, 1, NEXT_SEQUENCE_DEFAULT},
+    {s_moveMotions, 1, NEXT_SEQUENCE_DEFAULT},
+    {s_fallMotions, 2, NEXT_SEQUENCE_DEFAULT},
+    {s_attackMotions, 3, NEXT_SEQUENCE_DEFAULT},
+    {s_damageFrontMotions, 4, NEXT_SEQUENCE_DEFAULT},
+    {s_damageBackMotions, 4, NEXT_SEQUENCE_DEFAULT},
+    {s_deadFrontMotions, 3, NEXT_SEQUENCE_DEFAULT},
+    {s_deadBackMotions, 3, NEXT_SEQUENCE_DEFAULT},
 };
 const MotionSequenceTable s_motionTable = {s_motionSequences, 12};
 
