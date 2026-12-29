@@ -157,7 +157,7 @@ extern "C" void CreateSingletons(void) {
     CollisionResultPoolSingleton::Instance();
     CollisionResultListPoolSingleton::Instance();
     UnkObject_8001C5C8::Instance();
-    UnkPathManager_8001B494::Instance();
+    PathManager::Instance();
     RangeTrianglePoolSingleton::Instance();
     UnkLockSingleton::Instance();
     UnkObjectSingleton_80014534::Instance();

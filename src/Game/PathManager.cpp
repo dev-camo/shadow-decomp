@@ -1,7 +1,7 @@
-/* The path manager: it builds the paths and their links from the point records, finds the path
- * nearest to a point and moves a point along a path (USA (GUPE8P) 0x8001C6B0-0x8001E858). The file
- * name is a placeholder after the class. Definitions are in reverse address order (deferred
- * inlining emits functions last-defined first). */
+/* The path manager: it creates the paths and their groups, finds the path nearest to a place and
+ * moves a place along a path (USA (GUPE8P) 0x8001C6B0-0x8001E858). The file name is inferred from
+ * the class. Definitions are in reverse address order (deferred inlining emits functions
+ * last-defined first). */
 #include "Game/PathCtrl.h"
 #include "Game/SharedConstants.h"
 #include "Game/ToRwV3d.h"
@@ -9,45 +9,45 @@
 
 using namespace SonicteamUSA::System;
 
-void UnkPathManager_8001B494::Clear() {
-    /* Deleting a link record takes it out of the list, so step past it first. */
-    LinkList::iterator it;
-    LinkList::iterator current;
-    for (it = m_links.begin(); it != m_links.end();) {
+void PathManager::Clear() {
+    /* Deleting a group takes it out of the list, so step past it first. */
+    GroupList::iterator it;
+    GroupList::iterator current;
+    for (it = m_groups.begin(); it != m_groups.end();) {
         current = it++;
         delete *current;
     }
-    m_links.clear();
+    m_groups.clear();
     field_0xC = 0;
 }
 
-void UnkPathManager_8001B494::RemovePath(PathCtrl *path) {
-    UnkPathLink_80017E2C *link = path->GetLink();
-    if (link != 0) {
-        delete link;
+void PathManager::RemovePath(PathCtrl *path) {
+    PathGroup *group = path->GetGroup();
+    if (group != 0) {
+        delete group;
     } else {
         /* Matching workaround: the block is empty. The original reads the sizes of both joint lists
          * and does nothing with the answer (USA (GUPE8P) 0x8001E30C-0x8001E330). The RC1 prototype
          * (disc ID GUPP8P, 0x8001EA04) and the North American Xbox release (0x48078) test the first
          * size and fetch the path data again for the second one. What stood in the block was
          * compiled out of all three. Revisit when a build that keeps it turns up. */
-        if (path->GetData()->field_0x34.size() > 0 || path->GetData()->field_0x40.size() > 0) {
+        if (path->GetData()->startJoints.size() > 0 || path->GetData()->endJoints.size() > 0) {
         }
         delete path->GetData();
     }
 }
 
-void UnkPathManager_8001B494::LoadPaths(UnkPathPoints_80016AAC **pointsList) {
-    for (UnkPathPoints_80016AAC *points = *pointsList++; points != 0; points = *pointsList++) {
+void PathManager::LoadPaths(PathPointList **resources) {
+    for (PathPointList *points = *resources++; points != 0; points = *resources++) {
         RegisterPath(points, 0, 0);
     }
-    LinkList::iterator it;
-    for (it = m_links.begin(); it != m_links.end(); it++) {
-        UnkPathLink_80017E2C *link = *it;
-        if (link->field_0x38 == 0) {
-            link->UpdateStartDistances();
+    GroupList::iterator it;
+    for (it = m_groups.begin(); it != m_groups.end(); it++) {
+        PathGroup *group = *it;
+        if (group->hasBranch == 0) {
+            group->UpdateStartDistances();
         }
-        link->UpdateJointRotations();
+        group->UpdateJointRotations();
     }
 }
 
@@ -89,17 +89,15 @@ void RotateMatrix(Matrix34 *matrix, const Angle3 *rotation, RotateOrder order) {
     }
 }
 
-void UnkPathManager_8001B494::LoadTransformedPath(const UnkPathPoints_80016AAC *resource,
-                                                  const Vector3 *position, Angle3 rotation,
-                                                  RotateOrder rotateOrder, PathCtrl *path,
-                                                  const Plane &mirror) {
+void PathManager::LoadTransformedPath(const PathPointList *resource, const Vector3 *position,
+                                      Angle3 rotation, RotateOrder rotateOrder, PathCtrl *path,
+                                      const Plane &mirror) {
     /* The record and its points share one block; the points follow the record. */
-    UnkPathPoints_80016AAC *points = static_cast<UnkPathPoints_80016AAC *>(AllocateMemory(
-        resource->count * sizeof(UnkPathPoint_8001974C) + sizeof(UnkPathPoints_80016AAC),
-        HEAP_ETC));
+    PathPointList *points = static_cast<PathPointList *>(
+        AllocateMemory(resource->count * sizeof(PathPoint) + sizeof(PathPointList), HEAP_ETC));
     *points = *resource;
-    UnkPathPoint_8001974C *destination = reinterpret_cast<UnkPathPoint_8001974C *>(points + 1);
-    UnkPathPoint_8001974C *source = resource->points;
+    PathPoint *destination = reinterpret_cast<PathPoint *>(points + 1);
+    PathPoint *source = resource->points;
     bool mirrored = false;
     points->points = destination;
     /* The mirror's transform and its flip of z: the flip is applied to each point's rotation
@@ -146,23 +144,23 @@ void UnkPathManager_8001B494::LoadTransformedPath(const UnkPathPoints_80016AAC *
         }
         destination->segmentLength = source->segmentLength;
     }
-    UnkPathPoint_8001974C *point = points->points;
+    PathPoint *point = points->points;
     RwV3d low;
     RwV3d high;
     high = low = point->position;
     for (int i = 0; i < points->count - 1; i++, point++) {
-        UnkPathPoint_8001974C *next = point + 1;
+        PathPoint *next = point + 1;
         u32 flags = 0;
         if (point->position.x > next->position.x) {
-            flags |= UnkPathPoint_8001974C::kLowerX;
+            flags |= PathPoint::kLowerX;
         }
         if (point->position.y > next->position.y) {
-            flags |= UnkPathPoint_8001974C::kLowerY;
+            flags |= PathPoint::kLowerY;
         }
         if (point->position.z > next->position.z) {
-            flags |= UnkPathPoint_8001974C::kLowerZ;
+            flags |= PathPoint::kLowerZ;
         }
-        point->field_0x1C = flags;
+        point->lowerFlags = flags;
         if (next->position.x < low.x) {
             low.x = next->position.x;
         }
@@ -182,74 +180,73 @@ void UnkPathManager_8001B494::LoadTransformedPath(const UnkPathPoints_80016AAC *
             high.z = next->position.z;
         }
     }
-    point->field_0x1C = 0;
-    points->field_0x10 = high;
-    points->field_0x20 = low;
+    point->lowerFlags = 0;
+    points->boxHigh = high;
+    points->boxLow = low;
     RegisterPath(points, path, 1);
 }
 
-void UnkPathManager_8001B494::LoadTransformedPaths(
-    const UnkPathPoints_80016AAC *const *resources, const Vector3 *position, Angle3 rotation,
-    RotateOrder rotateOrder, PathCtrl *path, const Plane &mirror,
-    bool (*filter)(const UnkPathFilterRecord_8001CDA0 *record), int arg8) {
-    const UnkPathPoints_80016AAC *resource;
-    const UnkPathPoints_80016AAC *const *cursor = resources;
+void PathManager::LoadTransformedPaths(const PathPointList *const *resources,
+                                       const Vector3 *position, Angle3 rotation,
+                                       RotateOrder rotateOrder, PathCtrl *path, const Plane &mirror,
+                                       bool (*filter)(const PathFilterRecord *record), int arg) {
+    const PathPointList *resource;
+    const PathPointList *const *cursor = resources;
     while ((resource = *cursor++) != 0) {
-        UnkPathFilterRecord_8001CDA0 record = {resource->field_0xC, arg8};
+        PathFilterRecord record = {resource->flags, arg};
         if (filter == 0 || filter(&record)) {
             LoadTransformedPath(resource, position, rotation, rotateOrder, path, mirror);
         }
     }
-    LinkList::iterator it;
-    for (it = m_links.begin(); it != m_links.end(); it++) {
-        UnkPathLink_80017E2C *link = *it;
-        if (link->field_0x38 == 0) {
-            link->UpdateStartDistances();
+    GroupList::iterator it;
+    for (it = m_groups.begin(); it != m_groups.end(); it++) {
+        PathGroup *group = *it;
+        if (group->hasBranch == 0) {
+            group->UpdateStartDistances();
         }
-        link->UpdateJointRotations();
+        group->UpdateJointRotations();
     }
 }
 
-UnkPathLink_80017E2C *UnkPathManager_8001B494::RegisterPath(UnkPathPoints_80016AAC *points,
-                                                            PathCtrl *path, u8 ownsPoints) {
+PathGroup *PathManager::RegisterPath(PathPointList *points, PathCtrl *path, u8 ownsPoints) {
     boost::shared_ptr<PathData> data;
-    UnkPathLink_80017E2C *link = 0;
+    PathGroup *group = 0;
     if ((data = boost::shared_ptr<PathData>(new PathData(points, ownsPoints)))) {
-        if (data->field_0x0 & 1) {
-            LinkList::iterator it;
-            for (it = m_links.begin(); it != m_links.end(); it++) {
+        if (data->flags & PATH_FLAG_JOINT) {
+            GroupList::iterator it;
+            for (it = m_groups.begin(); it != m_groups.end(); it++) {
                 if ((*it)->TryJoinPath(data)) {
-                    link = *it;
+                    group = *it;
                 }
                 /* Joined at both ends: nothing more to join. */
-                if (data->field_0x34.size() > 0 && data->field_0x40.size() > 0) {
+                if (data->startJoints.size() > 0 && data->endJoints.size() > 0) {
                     break;
                 }
             }
         }
-        if (data->field_0x34.size() == 0 && data->field_0x40.size() == 0) {
-            if ((link = new UnkPathLink_80017E2C(data)) != 0) {
-                m_links.push_back(link);
+        if (data->startJoints.size() == 0 && data->endJoints.size() == 0) {
+            if ((group = new PathGroup(data)) != 0) {
+                m_groups.push_back(group);
             }
-            if (data->field_0x0 & 2) {
-                /* A closed loop: each end joins the other end of the same path. */
-                data->field_0x34.AddJoint(data, false, false);
-                data->field_0x40.AddJoint(data, true, false);
+            if (data->flags & PATH_FLAG_CIRCLE) {
+                /* Each end joins the other end of the same path. */
+                data->startJoints.AddJoint(data, false, false);
+                data->endJoints.AddJoint(data, true, false);
             }
         }
         data->BuildCumulativeDistances();
         if (path != 0) {
-            path->m_data = link->field_0x1C;
-            path->field_0x8 = 0;
-            path->field_0xC = 0.0f;
+            path->m_data = group->startPath;
+            path->m_pointIndex = 0;
+            path->m_fraction = 0.0f;
         }
     }
-    return link;
+    return group;
 }
 
-bool UnkPathManager_8001B494::FindNearestPath(
-    PathCtrl *path, const Vector3 *pos, float radius, const Vector3 *dir, int *outDir,
-    bool (*filter)(const UnkPathFilterRecord_8001CDA0 *record), int arg7) {
+bool PathManager::FindNearestPath(PathCtrl *path, const Vector3 *pos, float radius,
+                                  const Vector3 *dir, int *outDir,
+                                  bool (*filter)(const PathFilterRecord *record), int arg) {
     boost::shared_ptr<PathData> best;
     float bestFraction = 0.0f;
     int bestSegment = 0;
@@ -261,17 +258,18 @@ bool UnkPathManager_8001B494::FindNearestPath(
         limit = -1.0f;
         noLimit = true;
     }
-    LinkList::iterator it;
-    for (it = m_links.begin(); it != m_links.end(); it++) {
-        UnkPathLink_80017E2C *link = *it;
-        if (noLimit || (link->boxLow.x - radius <= pos->x && link->boxLow.y - radius <= pos->y &&
-                        link->boxLow.z - radius <= pos->z && pos->x <= link->boxHigh.x + radius &&
-                        pos->y <= link->boxHigh.y + radius && pos->z <= link->boxHigh.z + radius)) {
-            for (std::list<boost::shared_ptr<PathData> >::iterator data = link->paths.begin();
-                 data != link->paths.end(); data++) {
+    GroupList::iterator it;
+    for (it = m_groups.begin(); it != m_groups.end(); it++) {
+        PathGroup *group = *it;
+        if (noLimit ||
+            (group->boxLow.x - radius <= pos->x && group->boxLow.y - radius <= pos->y &&
+             group->boxLow.z - radius <= pos->z && pos->x <= group->boxHigh.x + radius &&
+             pos->y <= group->boxHigh.y + radius && pos->z <= group->boxHigh.z + radius)) {
+            for (std::list<boost::shared_ptr<PathData> >::iterator data = group->paths.begin();
+                 data != group->paths.end(); data++) {
                 boost::shared_ptr<PathData> candidate = *data;
-                u32 pathId = candidate->field_0x0;
-                UnkPathFilterRecord_8001CDA0 record = {pathId, arg7};
+                u32 pathId = candidate->flags;
+                PathFilterRecord record = {pathId, arg};
                 if (filter != 0 && !filter(&record)) {
                     continue;
                 }
@@ -281,13 +279,13 @@ bool UnkPathManager_8001B494::FindNearestPath(
                                 pos->x <= candidate->boxHigh.x + radius &&
                                 pos->y <= candidate->boxHigh.y + radius &&
                                 pos->z <= candidate->boxHigh.z + radius)) {
-                    const UnkPathPoints_80016AAC *points = candidate->field_0x24;
+                    const PathPointList *points = candidate->pointList;
                     for (int i = 0; i < points->count - 1; i++) {
-                        UnkPathPoint_8001974C *start = &points->points[i];
-                        UnkPathPoint_8001974C *end = &points->points[i + 1];
+                        PathPoint *start = &points->points[i];
+                        PathPoint *end = &points->points[i + 1];
                         if (!noLimit) {
-                            u32 lower = start->field_0x1C;
-                            if (lower & UnkPathPoint_8001974C::kLowerX) {
+                            u32 lower = start->lowerFlags;
+                            if (lower & PathPoint::kLowerX) {
                                 if (!(end->position.x - radius <= pos->x &&
                                       pos->x <= start->position.x + radius)) {
                                     continue;
@@ -296,7 +294,7 @@ bool UnkPathManager_8001B494::FindNearestPath(
                                          pos->x <= end->position.x + radius)) {
                                 continue;
                             }
-                            if (lower & UnkPathPoint_8001974C::kLowerY) {
+                            if (lower & PathPoint::kLowerY) {
                                 if (!(end->position.y - radius <= pos->y &&
                                       pos->y <= start->position.y + radius)) {
                                     continue;
@@ -305,7 +303,7 @@ bool UnkPathManager_8001B494::FindNearestPath(
                                          pos->y <= end->position.y + radius)) {
                                 continue;
                             }
-                            if (lower & UnkPathPoint_8001974C::kLowerZ) {
+                            if (lower & PathPoint::kLowerZ) {
                                 if (!(end->position.z - radius <= pos->z &&
                                       pos->z <= start->position.z + radius)) {
                                     continue;
@@ -362,15 +360,15 @@ bool UnkPathManager_8001B494::FindNearestPath(
     }
     if (best.get() != 0) {
         path->m_data = best;
-        path->field_0x8 = bestSegment;
-        path->field_0xC = bestFraction;
-        path->field_0x10 = 0;
-        path->field_0x54 = 0;
+        path->m_pointIndex = bestSegment;
+        path->m_fraction = bestFraction;
+        path->m_jointOwner = 0;
+        path->m_reversed = 0;
         bool hasDirection =
             dir->x != g_zeroVector.x || dir->y != g_zeroVector.y || dir->z != g_zeroVector.z;
         if (hasDirection && outDir != 0) {
-            UnkPathPoint_8001974C *start = &best->field_0x24->points[bestSegment];
-            UnkPathPoint_8001974C *end = &best->field_0x24->points[bestSegment + 1];
+            PathPoint *start = &best->pointList->points[bestSegment];
+            PathPoint *end = &best->pointList->points[bestSegment + 1];
             Vector3 segment(end->position.x - start->position.x,
                             end->position.y - start->position.y,
                             end->position.z - start->position.z);
@@ -385,8 +383,8 @@ bool UnkPathManager_8001B494::FindNearestPath(
     return false;
 }
 
-bool UnkPathManager_8001B494::AdvanceAlongPath(PathCtrl *path, float distance, int reversed,
-                                               Vector3 *position, Angle3 *rotation, u8 flag) {
+bool PathManager::AdvanceAlongPath(PathCtrl *path, float distance, int direction, Vector3 *position,
+                                   Angle3 *rotation, u8 blend) {
     if (path->LockData().get() == 0) {
         *position = g_zeroVector;
         *rotation = g_zeroRotation;
@@ -397,17 +395,17 @@ bool UnkPathManager_8001B494::AdvanceAlongPath(PathCtrl *path, float distance, i
     /* A negative distance moves the other way. */
     if (distance < 0.0f) {
         distance = -distance;
-        if (reversed == 0) {
-            reversed = 1;
+        if (direction == 0) {
+            direction = 1;
         } else {
-            reversed = 0;
+            direction = 0;
         }
     }
-    if (reversed == 0) {
+    if (direction == 0) {
         do {
             PathData *data = moving.GetData();
             u32 index = moving.GetTravelSegmentIndex();
-            float fraction = moving.field_0x54 ? 1.0f - moving.field_0xC : moving.field_0xC;
+            float fraction = moving.m_reversed ? 1.0f - moving.m_fraction : moving.m_fraction;
             float length = moving.GetSegmentLength();
             float travelled = length * fraction;
             float remaining = length - travelled;
@@ -426,21 +424,21 @@ bool UnkPathManager_8001B494::AdvanceAlongPath(PathCtrl *path, float distance, i
             if (index == data->GetPointCount() - 1 && fraction > 0.0f) {
                 u8 flip;
                 moving.m_data = moving.GetNextPath(&flip);
-                moving.field_0x54 ^= flip;
+                moving.m_reversed ^= flip;
                 moving.SetTravelSegmentIndex(0, false);
             }
             *path = moving;
-            path->field_0xC = path->field_0x54 ? 1.0f - fraction : fraction;
+            path->m_fraction = path->m_reversed ? 1.0f - fraction : fraction;
             *position = path->GetPosition();
             if (rotation != 0) {
-                *rotation = path->GetRotation(flag, reversed);
+                *rotation = path->GetRotation(blend, direction);
             }
             return false;
         } while (!moving.StepForwardSegment());
         /* The path ended before the distance was used up. */
         *position = moving.GetPosition();
         if (rotation != 0) {
-            *rotation = moving.GetRotation(flag, reversed);
+            *rotation = moving.GetRotation(blend, direction);
         }
         *path = moving;
         return true;
@@ -448,7 +446,7 @@ bool UnkPathManager_8001B494::AdvanceAlongPath(PathCtrl *path, float distance, i
         do {
             PathData *data = moving.GetData();
             u32 index = moving.GetTravelSegmentIndex();
-            float fraction = moving.field_0x54 ? 1.0f - moving.field_0xC : moving.field_0xC;
+            float fraction = moving.m_reversed ? 1.0f - moving.m_fraction : moving.m_fraction;
             float length = moving.GetSegmentLength();
             float travelled = length * fraction;
             if (length - travelled < 0.0f) {
@@ -464,33 +462,33 @@ bool UnkPathManager_8001B494::AdvanceAlongPath(PathCtrl *path, float distance, i
                 fraction = 1.0f;
             }
             *path = moving;
-            if (path->field_0x54) {
+            if (path->m_reversed) {
                 fraction = 1.0f - fraction;
             }
-            path->field_0xC = fraction;
+            path->m_fraction = fraction;
             *position = path->GetPosition();
             if (rotation != 0) {
-                *rotation = path->GetRotation(flag, reversed);
+                *rotation = path->GetRotation(blend, direction);
             }
             return false;
         } while (!moving.StepBackSegment());
         /* The path ended before the distance was used up. */
         *position = moving.GetPosition();
         if (rotation != 0) {
-            *rotation = moving.GetRotation(flag, reversed);
+            *rotation = moving.GetRotation(blend, direction);
         }
         *path = moving;
         return true;
     }
 }
 
-bool UnkPathManager_8001B494::SelectPathByNumber(PathCtrl *path, u32 pathNo) {
-    LinkList::iterator it;
-    for (it = m_links.begin(); it != m_links.end(); it++) {
+bool PathManager::SelectPathByNumber(PathCtrl *path, u32 id) {
+    GroupList::iterator it;
+    for (it = m_groups.begin(); it != m_groups.end(); it++) {
         for (std::list<boost::shared_ptr<PathData> >::iterator data = (*it)->paths.begin();
              data != (*it)->paths.end(); data++) {
             boost::shared_ptr<PathData> candidate = *data;
-            if (pathNo == candidate->field_0x4) {
+            if (id == candidate->id) {
                 path->m_data = candidate;
                 return true;
             }
@@ -499,14 +497,14 @@ bool UnkPathManager_8001B494::SelectPathByNumber(PathCtrl *path, u32 pathNo) {
     return false;
 }
 
-/* Matching workaround: stands in for a function that the linker removed. The functions of the link
+/* Matching workaround: stands in for a function that the linker removed. The functions of the group
  * list's iterator have their first copies in front of SelectPathByNumber (0x8001C6B0-0x8001C7B4 in
  * the USA release), although the compiler puts such copies behind the first function that uses
  * them. The PS2 release (SLUS-21261) has all of them but operator* (0x2ABD30) in front of it as
  * well. Revisit if a build that keeps the function turns up. */
-void UnkDeadStripped_8001C6B0(UnkPathManager_8001B494 *manager) {
-    UnkPathManager_8001B494::LinkList::iterator it;
-    for (it = manager->m_links.begin(); it != manager->m_links.end(); it++) {
+void UnkDeadStripped_8001C6B0(PathManager *manager) {
+    PathManager::GroupList::iterator it;
+    for (it = manager->m_groups.begin(); it != manager->m_groups.end(); it++) {
         (*it)->UpdateJointRotations();
     }
 }

@@ -35,7 +35,7 @@ class BirdPathFollower {
      * or the result of Advance(0.0f) if attachment succeeds (so a false return can still leave the
      * follower attached). */
     bool AttachNearest(const Vector3 &position);
-    /* Attaches to a path near position via FindNearestOnLink (name inferred); returns false if
+    /* Attaches to a path near position via MoveToNearestPoint (name inferred); returns false if
      * attachment fails, or the result of Advance(0.0f) if attachment succeeds (so a false return
      * can still leave the follower attached). */
     bool AttachAtPosition(const Vector3 *position);

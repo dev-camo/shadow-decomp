@@ -316,8 +316,8 @@ void GunLift::Update(float dt) {
             m_speed = Clamp(m_speed, 0.0f, *m_speeds->cruiseSpeed);
         }
 
-        if (UnkPathManager_8001B494::Instance()->AdvanceAlongPath(&m_path, m_speed * dt, 0,
-                                                                  &m_liftInfo->m_position, 0, 0)) {
+        if (PathManager::Instance()->AdvanceAlongPath(&m_path, m_speed * dt, 0,
+                                                      &m_liftInfo->m_position, 0, 0)) {
             m_speed = 0.0f;
 
             if (m_liftFlags.Test(FLAG_MOVE_SOUND_PLAYING)) {
@@ -424,18 +424,17 @@ void GunLift::Update(float dt) {
     }
 }
 
-/* The filter that SetUpPath passes to FindNearestPath: accepts the paths whose word has bit 22 set
- * (meaning unknown). */
-static bool fn_8031675C(const UnkPathFilterRecord_8001CDA0 *record) {
-    return (record->field_0x0 & 0x400000) != 0;
+/* The path filter of the lift (name inferred). */
+static bool IsGunLiftPath(const PathFilterRecord *record) {
+    return (record->flags & PATH_FLAG_USER_1) != 0;
 }
 
 void GunLift::SetUpPath(const Vector3 *position) {
-    UnkPathManager_8001B494::Instance()->FindNearestPath(&m_path, position, 0.0f, &g_zeroVector, 0,
-                                                         fn_8031675C, 0);
+    PathManager::Instance()->FindNearestPath(&m_path, position, 0.0f, &g_zeroVector, 0,
+                                             IsGunLiftPath, 0);
 
     if (m_path.IsValid()) {
-        m_path.MoveToLinkStart();
+        m_path.MoveToStart();
     }
 }
 

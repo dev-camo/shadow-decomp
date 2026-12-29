@@ -15,10 +15,10 @@ Unk801A6844::~Unk801A6844() {
     fn_801A6648();
 }
 
-SonicteamUSA::System::UnkPathPoints_80016AAC *Unk801A6844::fn_801A6790(int index) const {
+SonicteamUSA::System::PathPointList *Unk801A6844::fn_801A6790(int index) const {
     /* Requires an index from 0 to 8. The original does not check it. */
     signed char resourceIndices[9] = {2, 3, 4, 5, 6, 7, 8, 9, 10};
-    return static_cast<SonicteamUSA::System::UnkPathPoints_80016AAC *>(
+    return static_cast<SonicteamUSA::System::PathPointList *>(
         ResourceManager::Instance()->GetData(RESOURCE_ENEMY_PATH, resourceIndices[index]));
 }
 
@@ -29,12 +29,12 @@ SonicteamUSA::System::UnkPathPoints_80016AAC *Unk801A6844::fn_801A6790(int index
 void Unk801A6844::fn_801A6688(const Vector3 *position, const Angle3 &rotation, int resourceIndex,
                               bool selectLocalRecord, int reversed) {
     fn_801A6648();
-    UnkPathManager_8001B494 *pathManager = UnkPathManager_8001B494::Instance();
-    SonicteamUSA::System::UnkPathPoints_80016AAC *resource = fn_801A6790(resourceIndex);
+    PathManager *pathManager = PathManager::Instance();
+    SonicteamUSA::System::PathPointList *resource = fn_801A6790(resourceIndex);
     pathManager->LoadTransformedPath(
         resource, position, rotation, ROTATE_ORDER_ZXY, &m_path,
-        selectLocalRecord ? Plane(g_zeroVector, Vector3(1.0f, zero, zero)) : lbl_80570B50);
-    m_path.MoveToLinkStart();
+        selectLocalRecord ? Plane(g_zeroVector, Vector3(1.0f, zero, zero)) : g_zeroPlane);
+    m_path.MoveToStart();
     field_0x58 = m_path.GetLength();
     if (reversed == 0) {
         field_0x5C = 0;
@@ -47,7 +47,7 @@ void Unk801A6844::fn_801A6688(const Vector3 *position, const Angle3 &rotation, i
 
 void Unk801A6844::fn_801A6648() {
     if (m_path.IsValid()) {
-        UnkPathManager_8001B494::Instance()->RemovePath(&m_path);
+        PathManager::Instance()->RemovePath(&m_path);
     }
 }
 
@@ -55,12 +55,12 @@ bool Unk801A6844::fn_801A6588(float distance, Vector3 *position, Angle3 *rotatio
     bool result = false;
     if (m_path.IsValid()) {
         if (field_0x5C == 0) {
-            m_path.MoveToLinkStart();
+            m_path.MoveToStart();
         } else {
-            m_path.MoveToLinkEnd();
+            m_path.MoveToEnd();
         }
-        result = UnkPathManager_8001B494::Instance()->AdvanceAlongPath(
-            &m_path, distance, field_0x5C, position, rotation, 1);
+        result = PathManager::Instance()->AdvanceAlongPath(&m_path, distance, field_0x5C, position,
+                                                           rotation, 1);
         if (rotation != 0) {
             Matrix34 matrix;
             matrix.SetIdentity();

@@ -55,9 +55,9 @@ class PathImpl {
     void GetTransform(Vector3 *position, Vector3 *forward, Vector3 *up);
     void SetTransform(const Vector3 &pos, const Angle3 &rot);
     SonicteamUSA::System::JointPathData *
-    SelectJointByInput(SonicteamUSA::System::UnkJointPathList_80019910 *joints);
+    SelectJointByInput(SonicteamUSA::System::JointPathList *joints);
     SonicteamUSA::System::JointPathData *
-    SelectJointByMission(SonicteamUSA::System::UnkJointPathList_80019910 *joints, bool flag);
+    SelectJointByMission(SonicteamUSA::System::JointPathList *joints, bool reversed);
     SonicteamUSA::System::JointPathData *OnBranch(SonicteamUSA::System::BranchCallBackParam &param);
     Path::Kind Search(const SearchParams &params);
     SearchParams MakeSearchParams(const Vector3 &pos, const Vector3 &dir, float radius);
@@ -105,21 +105,21 @@ void PathImpl::SetBranchCallback() {
 
 namespace {
 
-/* The filters that Search and SearchChaosControlPath pass to
- * UnkPathManager_8001B494::FindNearestPath (names inferred). The first takes loops (0x100), rails
- * (0x200, and 0x80000 for those that hurt) and Dark Spin paths (0x8000). */
-bool IsPlayerPath(const UnkPathFilterRecord_8001CDA0 *record) {
-    return (record->field_0x0 & 0x88300) != 0;
+/* The filters that Search and SearchChaosControlPath pass to PathManager::FindNearestPath (names
+ * inferred). */
+bool IsPlayerPath(const PathFilterRecord *record) {
+    return (record->flags &
+            (PATH_FLAG_LOOP | PATH_FLAG_GRIND | PATH_FLAG_DARK_SPIN | PATH_FLAG_GRIND_DAMAGE)) != 0;
 }
 
-bool IsChaosControlPath(const UnkPathFilterRecord_8001CDA0 *record) {
-    return (record->field_0x0 & 0x6000) != 0;
+bool IsChaosControlPath(const PathFilterRecord *record) {
+    return (record->flags & (PATH_FLAG_CHAOS_CONTROL | PATH_FLAG_UNUSED_4000)) != 0;
 }
 
 } // namespace
 
 bool PathImpl::SearchChaosControlPath() {
-    UnkPathManager_8001B494 *pathManager = UnkPathManager_8001B494::Instance();
+    PathManager *pathManager = PathManager::Instance();
     m_kind = Path::KIND_NONE;
     Vector3 down(0.0f, 0.0f, -1.0f);
     if (pathManager->FindNearestPath(&m_path, &m_player->m_position, 0.0f, &down, &m_direction,
@@ -127,7 +127,7 @@ bool PathImpl::SearchChaosControlPath() {
         if (m_path.IsAtEnd()) {
             return false;
         }
-        SonicteamUSA::System::UnkJointPathList_80019910 *joints =
+        SonicteamUSA::System::JointPathList *joints =
             m_path.CollectBranchJoints(s_jointSearchDistance, 1, 0);
         if (joints != 0) {
             SonicteamUSA::System::JointPathData *chosen = SelectJointByMission(joints, true);
@@ -161,7 +161,7 @@ bool PathImpl::MoveToPlayer() {
     SearchParams params = MakeSearchParams(m_player);
     if (m_path.IsValid()) {
         int dir;
-        if (m_path.FindNearestOnLink(&params.pos, &params.dir, &dir, params.radius)) {
+        if (m_path.MoveToNearestPoint(&params.pos, &params.dir, &dir, params.radius)) {
             Move(0.0f);
             return true;
         }
@@ -172,14 +172,14 @@ bool PathImpl::MoveToPlayer() {
 void PathImpl::AlignToPlayer() {
     SearchParams params = MakeSearchParams(m_player);
     if (m_path.IsValid()) {
-        if (m_path.FindNearestOnLink(&params.pos, &params.dir, &m_direction, params.radius)) {
+        if (m_path.MoveToNearestPoint(&params.pos, &params.dir, &m_direction, params.radius)) {
             Move(0.0f);
         }
     }
 }
 
 bool PathImpl::Move(float distance) {
-    UnkPathManager_8001B494 *pathManager = UnkPathManager_8001B494::Instance();
+    PathManager *pathManager = PathManager::Instance();
     bool moved = false;
     Vector3 pos;
     Angle3 rot;
@@ -221,7 +221,7 @@ void PathImpl::SetTransform(const Vector3 &pos, const Angle3 &rot) {
  * closest to straight on when there is no input. Skips the paths that turn by more than 97 degrees;
  * returns null when none is left. */
 SonicteamUSA::System::JointPathData *
-PathImpl::SelectJointByInput(SonicteamUSA::System::UnkJointPathList_80019910 *joints) {
+PathImpl::SelectJointByInput(SonicteamUSA::System::JointPathList *joints) {
     SonicteamUSA::System::JointPathData *best = 0;
     float bestDot = -100.0f;
     Vector3 inputDir = m_player->m_inputVector;
@@ -237,9 +237,9 @@ PathImpl::SelectJointByInput(SonicteamUSA::System::UnkJointPathList_80019910 *jo
     for (std::list<SonicteamUSA::System::JointPathData>::iterator it = joints->begin();
          it != joints->end(); it++) {
         SonicteamUSA::System::JointPathData &joint = *it;
-        float rx = joint.rot.x;
-        float ry = joint.rot.y;
-        float rz = joint.rot.z;
+        float rx = joint.rotation.x;
+        float ry = joint.rotation.y;
+        float rz = joint.rotation.z;
         Vector3 v(0.0f, 0.0f, 1.0f);
         v = RotateY(v, ry);
         v = RotateX(v, rx);
@@ -255,23 +255,23 @@ PathImpl::SelectJointByInput(SonicteamUSA::System::UnkJointPathList_80019910 *jo
     return best;
 }
 
-/* Returns the joint that SelectJoint finds with the path flag of the selected mission's route:
- * 0x40000 for the dark mission, 0x20000 for the hero mission, none for the normal one. */
+/* Returns the joint that SelectJoint finds for the selected mission's route; the normal mission has
+ * no flag of its own. */
 SonicteamUSA::System::JointPathData *
-PathImpl::SelectJointByMission(SonicteamUSA::System::UnkJointPathList_80019910 *joints, bool flag) {
+PathImpl::SelectJointByMission(SonicteamUSA::System::JointPathList *joints, bool reversed) {
     u32 mask;
     switch (MissionManager::Instance()->m_selected) {
     case Mission::Type::Dark:
-        mask = 0x40000;
+        mask = PATH_FLAG_DARK;
         break;
     case Mission::Type::Hero:
-        mask = 0x20000;
+        mask = PATH_FLAG_HERO;
         break;
     default:
         mask = 0;
         break;
     }
-    return joints->SelectJoint(mask, flag);
+    return joints->SelectJoint(mask, reversed);
 }
 
 /* Chooses the path to go on with where several meet: by the selected mission during Chaos Control,
@@ -291,17 +291,17 @@ PathImpl::OnBranch(SonicteamUSA::System::BranchCallBackParam &param) {
 }
 
 Path::Kind PathImpl::Search(const SearchParams &params) {
-    if (UnkPathManager_8001B494::Instance()->FindNearestPath(
-            &m_path, &params.pos, params.radius, &params.dir, &m_direction, IsPlayerPath, 0)) {
+    if (PathManager::Instance()->FindNearestPath(&m_path, &params.pos, params.radius, &params.dir,
+                                                 &m_direction, IsPlayerPath, 0)) {
         if (params.acceptAny || !(m_path.IsAtStart() | m_path.IsAtEnd())) {
             Move(0.0f);
             m_path.SetBranchCallback(boost::bind(&PathImpl::OnBranch, this, _1));
             u32 flags = m_path.GetFlags();
-            if ((flags & 0x80200) != 0) {
+            if ((flags & (PATH_FLAG_GRIND | PATH_FLAG_GRIND_DAMAGE)) != 0) {
                 Vector3 pos;
                 GetTransform(&pos, 0, 0);
                 if (params.acceptAny || Distance(pos, params.pos) < s_grindDistance) {
-                    if ((flags & 0x80000) != 0) {
+                    if ((flags & PATH_FLAG_GRIND_DAMAGE) != 0) {
                         m_kind = Path::KIND_GRIND_DAMAGE;
                     } else {
                         m_kind = Path::KIND_GRIND;
@@ -309,11 +309,11 @@ Path::Kind PathImpl::Search(const SearchParams &params) {
                     return m_kind;
                 }
             }
-            if ((flags & 0x100) != 0) {
+            if ((flags & PATH_FLAG_LOOP) != 0) {
                 m_kind = Path::KIND_LOOP;
                 return m_kind;
             }
-            if ((flags & 0x8000) != 0) {
+            if ((flags & PATH_FLAG_DARK_SPIN) != 0) {
                 Vector3 pos;
                 GetTransform(&pos, 0, 0);
                 if (params.acceptAny || Distance(pos, params.pos) < s_darkSpinDistance) {

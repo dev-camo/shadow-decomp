@@ -1,6 +1,6 @@
-/* The path data and the link records that join them (USA (GUPE8P) 0x80018F1C-0x8001C4F8; the
- * original filename is unknown). Definitions are in reverse address order (deferred inlining emits
- * functions last-defined first). */
+/* The paths, the joints between them and the groups that they form (USA (GUPE8P)
+ * 0x80018F1C-0x8001C4F8). The file name is inferred from the class PathData. Definitions are in
+ * reverse address order (deferred inlining emits functions last-defined first). */
 /* <vector> is first: the out-of-class members of vector (USA 0x8001BB68) come before those of list
  * (0x8001BD24), and GC/2.7 emits them in the order in which the class templates are defined.
  * List's two member templates (0x8001B83C, 0x8001B960) stand in front of both. */
@@ -19,26 +19,26 @@
 #include "Game/UnkSoundManagerUser.h"
 #include "Game/SaveData.h"
 
-Plane lbl_80570B50(g_zeroVector, g_zeroVector);
+Plane g_zeroPlane(g_zeroVector, g_zeroVector);
 
-SonicteamUSA::System::UnkPathLink_80017E2C::UnkPathLink_80017E2C(boost::shared_ptr<PathData> path)
-    : field_0x0(path->field_0x24->length), boxHigh(path->boxHigh), boxLow(path->boxLow),
-      field_0x1C(path), field_0x24(path) {
-    field_0x38 = 0;
-    path->field_0x4C = this;
+SonicteamUSA::System::PathGroup::PathGroup(boost::shared_ptr<PathData> path)
+    : length(path->pointList->length), boxHigh(path->boxHigh), boxLow(path->boxLow),
+      startPath(path), endPath(path) {
+    hasBranch = 0;
+    path->group = this;
     paths.push_back(path);
-    if (path->field_0x24->name != 0) {
-        strncpy(name, path->field_0x24->name, sizeof(name) - 1);
+    if (path->pointList->name != 0) {
+        strncpy(name, path->pointList->name, sizeof(name) - 1);
         name[sizeof(name) - 1] = 0;
     }
 }
 
-SonicteamUSA::System::UnkPathLink_80017E2C::~UnkPathLink_80017E2C() {
-    UnkPathManager_8001B494::Instance()->m_links.remove(this);
+SonicteamUSA::System::PathGroup::~PathGroup() {
+    PathManager::Instance()->m_groups.remove(this);
 }
 
-bool SonicteamUSA::System::UnkPathLink_80017E2C::TryJoinPath(boost::shared_ptr<PathData> path) {
-    const UnkPathPoints_80016AAC *points = path->field_0x24;
+bool SonicteamUSA::System::PathGroup::TryJoinPath(boost::shared_ptr<PathData> path) {
+    const PathPointList *points = path->pointList;
     const RwV3d *first = &path->GetPoint(0)->position;
     const RwV3d *last = &path->GetPoint(points->count - 1)->position;
     for (std::list<boost::shared_ptr<PathData> >::iterator it = paths.begin(); it != paths.end();
@@ -51,8 +51,8 @@ bool SonicteamUSA::System::UnkPathLink_80017E2C::TryJoinPath(boost::shared_ptr<P
              * above it, at the head of the function, does the second one give the same code.
              * Reading either count through GetPointCount() changes the function's size. Revisit
              * when the original's form is known. */
-            points = other->field_0x24;
-            if (!other->field_0x51) {
+            points = other->pointList;
+            if (!other->noStartJoint) {
                 const RwV3d *start = &other->GetPoint(0)->position;
                 if ((start->x - first->x) * (start->x - first->x) +
                         (start->y - first->y) * (start->y - first->y) +
@@ -67,7 +67,7 @@ bool SonicteamUSA::System::UnkPathLink_80017E2C::TryJoinPath(boost::shared_ptr<P
                     JoinPaths(other, path, true, false);
                 }
             }
-            if (!other->field_0x52) {
+            if (!other->noEndJoint) {
                 const RwV3d *end = &other->GetPoint(points->count - 1)->position;
                 if ((end->x - first->x) * (end->x - first->x) +
                         (end->y - first->y) * (end->y - first->y) +
@@ -84,84 +84,82 @@ bool SonicteamUSA::System::UnkPathLink_80017E2C::TryJoinPath(boost::shared_ptr<P
             }
         }
     }
-    return path->field_0x34.size() > 0 || path->field_0x40.size() > 0;
+    return path->startJoints.size() > 0 || path->endJoints.size() > 0;
 }
 
-void SonicteamUSA::System::UnkPathLink_80017E2C::JoinPaths(boost::shared_ptr<PathData> from,
-                                                           boost::shared_ptr<PathData> to,
-                                                           bool fromStart, bool reversed) {
+void SonicteamUSA::System::PathGroup::JoinPaths(boost::shared_ptr<PathData> from,
+                                                boost::shared_ptr<PathData> to, bool fromStart,
+                                                bool reversed) {
     if (fromStart) {
-        if (from->field_0x34.size() > 0) {
-            field_0x38 = 1;
+        if (from->startJoints.size() > 0) {
+            hasBranch = 1;
         }
-        bool toLinked = to->field_0x34.size() > 0 || to->field_0x40.size() > 0;
+        bool toIsJoined = to->startJoints.size() > 0 || to->endJoints.size() > 0;
         if (reversed) {
-            to->field_0x34.AddJoint(from, true, reversed);
-            from->field_0x34.AddJoint(to, true, reversed);
+            to->startJoints.AddJoint(from, true, reversed);
+            from->startJoints.AddJoint(to, true, reversed);
         } else {
-            to->field_0x40.AddJoint(from, true, false);
-            from->field_0x34.AddJoint(to, false, false);
+            to->endJoints.AddJoint(from, true, false);
+            from->startJoints.AddJoint(to, false, false);
         }
-        if (toLinked) {
-            UnkPathLink_80017E2C *other = to->field_0x4C;
+        if (toIsJoined) {
+            PathGroup *other = to->group;
             if (other != this) {
-                if (field_0x1C.lock().get() == from.get()) {
-                    field_0x1C = other->field_0x1C;
+                if (startPath.lock().get() == from.get()) {
+                    startPath = other->startPath;
                 }
-                field_0x0 += other->field_0x0;
+                length += other->length;
                 paths.merge(other->paths);
                 for (std::list<boost::shared_ptr<PathData> >::iterator it = paths.begin();
                      it != paths.end(); it++) {
-                    (*it)->field_0x4C = this;
+                    (*it)->group = this;
                 }
-                other->field_0x1C.reset();
-                other->field_0x24.reset();
+                other->startPath.reset();
+                other->endPath.reset();
                 delete other;
             }
         } else {
-            field_0x0 += to->field_0x24->length;
-            to->field_0x4C = this;
+            length += to->pointList->length;
+            to->group = this;
             paths.push_back(to);
-            if (field_0x1C.lock().get() == from.get()) {
-                field_0x1C = to;
+            if (startPath.lock().get() == from.get()) {
+                startPath = to;
             }
         }
     } else {
-        if (from->field_0x40.size() > 0) {
-            field_0x38 = 1;
+        if (from->endJoints.size() > 0) {
+            hasBranch = 1;
         }
-        bool toLinked = to->field_0x34.size() > 0 || to->field_0x40.size() > 0;
-        /* When reversed is true, both paths join at their end (field_0x40); when false, from's end
-         * joins to's start (field_0x34). */
+        bool toIsJoined = to->startJoints.size() > 0 || to->endJoints.size() > 0;
         if (reversed) {
-            to->field_0x40.AddJoint(from, false, reversed);
-            from->field_0x40.AddJoint(to, false, reversed);
+            to->endJoints.AddJoint(from, false, reversed);
+            from->endJoints.AddJoint(to, false, reversed);
         } else {
-            to->field_0x34.AddJoint(from, false, false);
-            from->field_0x40.AddJoint(to, true, false);
+            to->startJoints.AddJoint(from, false, false);
+            from->endJoints.AddJoint(to, true, false);
         }
-        if (toLinked) {
-            UnkPathLink_80017E2C *other = to->field_0x4C;
+        if (toIsJoined) {
+            PathGroup *other = to->group;
             if (other != this) {
-                if (field_0x24.lock().get() == from.get()) {
-                    field_0x24 = other->field_0x24;
+                if (endPath.lock().get() == from.get()) {
+                    endPath = other->endPath;
                 }
-                field_0x0 += other->field_0x0;
+                length += other->length;
                 paths.merge(other->paths);
                 for (std::list<boost::shared_ptr<PathData> >::iterator it = paths.begin();
                      it != paths.end(); it++) {
-                    (*it)->field_0x4C = this;
+                    (*it)->group = this;
                 }
-                other->field_0x1C.reset();
-                other->field_0x24.reset();
+                other->startPath.reset();
+                other->endPath.reset();
                 delete other;
             }
         } else {
-            field_0x0 += to->field_0x24->length;
-            to->field_0x4C = this;
+            length += to->pointList->length;
+            to->group = this;
             paths.push_back(to);
-            if (field_0x24.lock().get() == from.get()) {
-                field_0x24 = to;
+            if (endPath.lock().get() == from.get()) {
+                endPath = to;
             }
         }
     }
@@ -185,25 +183,23 @@ void SonicteamUSA::System::UnkPathLink_80017E2C::JoinPaths(boost::shared_ptr<Pat
     }
 }
 
-bool SonicteamUSA::System::UnkPathLink_80017E2C::FindNearestPoint(PathCtrl *path,
-                                                                  const Vector3 *pos,
-                                                                  const Vector3 *dir, int *outDir,
-                                                                  float radius) {
-    using namespace SonicteamUSA::System;
+bool SonicteamUSA::System::PathGroup::FindNearestPoint(PathCtrl *path, const Vector3 *pos,
+                                                       const Vector3 *dir, int *outDir,
+                                                       float radius) {
     boost::shared_ptr<PathData> best;
     float bestFraction = 0.0f;
     int bestSegment = 0;
-    UnkPathLink_80017E2C *link = path->GetLink();
+    PathGroup *group = path->GetGroup();
     /* -1 means no limit: the limit then shrinks to each closer hit. */
     float limit = radius * radius;
     if (limit == 0.0f) {
         limit = -1.0f;
     }
-    if (link != 0) {
+    if (group != 0) {
         if (limit == -1.0f ||
-            (link->boxLow.x - radius <= pos->x && link->boxLow.y - radius <= pos->y &&
-             link->boxLow.z - radius <= pos->z && pos->x <= link->boxHigh.x + radius &&
-             pos->y <= link->boxHigh.y + radius && pos->z <= link->boxHigh.z + radius)) {
+            (group->boxLow.x - radius <= pos->x && group->boxLow.y - radius <= pos->y &&
+             group->boxLow.z - radius <= pos->z && pos->x <= group->boxHigh.x + radius &&
+             pos->y <= group->boxHigh.y + radius && pos->z <= group->boxHigh.z + radius)) {
             for (std::list<boost::shared_ptr<PathData> >::iterator it = paths.begin();
                  it != paths.end(); it++) {
                 boost::shared_ptr<PathData> data = *it;
@@ -211,13 +207,13 @@ bool SonicteamUSA::System::UnkPathLink_80017E2C::FindNearestPoint(PathCtrl *path
                     (data->boxLow.x - radius <= pos->x && data->boxLow.y - radius <= pos->y &&
                      data->boxLow.z - radius <= pos->z && pos->x <= data->boxHigh.x + radius &&
                      pos->y <= data->boxHigh.y + radius && pos->z <= data->boxHigh.z + radius)) {
-                    const UnkPathPoints_80016AAC *points = data->field_0x24;
+                    const PathPointList *points = data->pointList;
                     for (int i = 0; i < points->count - 1; i++) {
-                        UnkPathPoint_8001974C *start = &points->points[i];
-                        UnkPathPoint_8001974C *end = &points->points[i + 1];
+                        PathPoint *start = &points->points[i];
+                        PathPoint *end = &points->points[i + 1];
                         if (limit != -1.0f) {
-                            u32 lower = start->field_0x1C;
-                            if (lower & UnkPathPoint_8001974C::kLowerX) {
+                            u32 lower = start->lowerFlags;
+                            if (lower & PathPoint::kLowerX) {
                                 if (!(end->position.x - radius <= pos->x &&
                                       pos->x <= start->position.x + radius)) {
                                     continue;
@@ -226,7 +222,7 @@ bool SonicteamUSA::System::UnkPathLink_80017E2C::FindNearestPoint(PathCtrl *path
                                          pos->x <= end->position.x + radius)) {
                                 continue;
                             }
-                            if (lower & UnkPathPoint_8001974C::kLowerY) {
+                            if (lower & PathPoint::kLowerY) {
                                 if (!(end->position.y - radius <= pos->y &&
                                       pos->y <= start->position.y + radius)) {
                                     continue;
@@ -235,7 +231,7 @@ bool SonicteamUSA::System::UnkPathLink_80017E2C::FindNearestPoint(PathCtrl *path
                                          pos->y <= end->position.y + radius)) {
                                 continue;
                             }
-                            if (lower & UnkPathPoint_8001974C::kLowerZ) {
+                            if (lower & PathPoint::kLowerZ) {
                                 if (!(end->position.z - radius <= pos->z &&
                                       pos->z <= start->position.z + radius)) {
                                     continue;
@@ -300,13 +296,13 @@ bool SonicteamUSA::System::UnkPathLink_80017E2C::FindNearestPoint(PathCtrl *path
         }
         if (best) {
             path->m_data = best;
-            path->field_0x8 = bestSegment;
-            path->field_0xC = bestFraction;
+            path->m_pointIndex = bestSegment;
+            path->m_fraction = bestFraction;
             bool hasDirection =
                 dir->x != g_zeroVector.x || dir->y != g_zeroVector.y || dir->z != g_zeroVector.z;
             if (hasDirection && outDir != 0) {
-                UnkPathPoint_8001974C *start = &best->field_0x24->points[bestSegment];
-                UnkPathPoint_8001974C *end = &best->field_0x24->points[bestSegment + 1];
+                PathPoint *start = &best->pointList->points[bestSegment];
+                PathPoint *end = &best->pointList->points[bestSegment + 1];
                 Vector3 segment(end->position.x - start->position.x,
                                 end->position.y - start->position.y,
                                 end->position.z - start->position.z);
@@ -323,32 +319,32 @@ bool SonicteamUSA::System::UnkPathLink_80017E2C::FindNearestPoint(PathCtrl *path
     return false;
 }
 
-void SonicteamUSA::System::UnkPathLink_80017E2C::UpdateStartDistances() {
+void SonicteamUSA::System::PathGroup::UpdateStartDistances() {
     float distance = 0.0f;
     for (std::list<boost::shared_ptr<PathData> >::iterator it = paths.begin(); it != paths.end();
          it++) {
         PathData *data = it->get();
         data->startDistance = distance;
-        distance += data->field_0x24->length;
+        distance += data->pointList->length;
     }
 }
 
-void SonicteamUSA::System::UnkPathLink_80017E2C::UpdateJointRotations() {
+void SonicteamUSA::System::PathGroup::UpdateJointRotations() {
     for (std::list<boost::shared_ptr<PathData> >::iterator it = paths.begin(); it != paths.end();
          it++) {
         boost::shared_ptr<PathData> data = *it;
         std::list<JointPathData>::iterator joint;
-        for (joint = data->field_0x34.begin(); joint != data->field_0x34.end(); joint++) {
+        for (joint = data->startJoints.begin(); joint != data->startJoints.end(); joint++) {
             ComputeJointRotation(data, *joint, true);
         }
-        for (joint = data->field_0x40.begin(); joint != data->field_0x40.end(); joint++) {
+        for (joint = data->endJoints.begin(); joint != data->endJoints.end(); joint++) {
             ComputeJointRotation(data, *joint, false);
         }
     }
 }
 
-void SonicteamUSA::System::UnkPathLink_80017E2C::ComputeJointRotation(
-    boost::shared_ptr<PathData> data, JointPathData &joint, bool atStart) {
+void SonicteamUSA::System::PathGroup::ComputeJointRotation(boost::shared_ptr<PathData> data,
+                                                           JointPathData &joint, bool atStart) {
     PathCtrl path;
     path.m_data = data;
     if (atStart) {
@@ -364,16 +360,16 @@ void SonicteamUSA::System::UnkPathLink_80017E2C::ComputeJointRotation(
             from.y -= 2.0f * g_pi;
         }
     }
-    path.m_data = joint.m_data;
-    path.field_0xC = 0.0f;
+    path.m_data = joint.data;
+    path.m_fraction = 0.0f;
     u8 reversed = !atStart;
-    if (reversed ^ joint.field_0x15) {
+    if (reversed ^ joint.reversed) {
         path.SetTravelSegmentIndex(0, true);
     } else {
         path.SetTravelSegmentIndex(path.m_data.lock()->GetPointCount() - 1, true);
     }
     Angle3 to = path.GetRotation(0, 0);
-    if (reversed ^ joint.field_0x15) {
+    if (reversed ^ joint.reversed) {
         to.y += g_pi;
         if (to.y > g_pi) {
             to.y -= 2.0f * g_pi;
@@ -387,41 +383,41 @@ void SonicteamUSA::System::UnkPathLink_80017E2C::ComputeJointRotation(
     matrix *= Matrix34::RotationZ(to.z);
     matrix *= Matrix34::RotationX(to.x);
     matrix *= Matrix34::RotationY(to.y);
-    GetRotYXZ(&joint.rot, &matrix);
+    GetRotYXZ(&joint.rotation, &matrix);
 }
 
-void *SonicteamUSA::System::UnkPathLink_80017E2C::operator new(size_t size) {
+void *SonicteamUSA::System::PathGroup::operator new(size_t size) {
     return AllocateMemory(size, HEAP_ETC);
 }
 
-SonicteamUSA::System::PathData::PathData(const UnkPathPoints_80016AAC *points, u8 ownsPoints)
-    : field_0x0(points->field_0xC), field_0x4(points->field_0x1C),
-      boxHigh(ToVector3(&points->field_0x10)), boxLow(ToVector3(&points->field_0x20)),
-      field_0x24(points), field_0x4C(0), field_0x50(ownsPoints), field_0x51(0), field_0x52(0) {}
+SonicteamUSA::System::PathData::PathData(const PathPointList *points, u8 owned)
+    : flags(points->flags), id(points->id), boxHigh(ToVector3(&points->boxHigh)),
+      boxLow(ToVector3(&points->boxLow)), pointList(points), group(0), ownsPoints(owned),
+      noStartJoint(0), noEndJoint(0) {}
 
 SonicteamUSA::System::PathData::~PathData() {
-    if (field_0x50) {
-        FreeMemory(const_cast<UnkPathPoints_80016AAC *>(field_0x24));
+    if (ownsPoints) {
+        FreeMemory(const_cast<PathPointList *>(pointList));
     }
 }
 
-SonicteamUSA::System::UnkPathPoint_8001974C *SonicteamUSA::System::PathData::GetPoint(int index) {
+SonicteamUSA::System::PathPoint *SonicteamUSA::System::PathData::GetPoint(int index) {
     int count = GetPointCount();
     if (index >= 0 && index < count) {
-        return &field_0x24->points[index];
+        return &pointList->points[index];
     }
     return 0;
 }
 
 void SonicteamUSA::System::PathData::BuildCumulativeDistances() {
-    field_0x28.assign(GetPointCount(), 0.0f);
+    pointDistances.assign(GetPointCount(), 0.0f);
     float distance = 0.0f;
     for (int i = 0; i < GetPointCount(); i++) {
-        field_0x28[i] = distance;
+        pointDistances[i] = distance;
         if (i == GetPointCount() - 1) {
             break;
         }
-        distance += field_0x24->points[i].segmentLength;
+        distance += pointList->points[i].segmentLength;
     }
 }
 
@@ -505,20 +501,20 @@ void *SonicteamUSA::System::PathData::operator new(size_t size) {
 }
 
 u32 SonicteamUSA::System::JointPathData::GetFlags() const {
-    return m_data.expired() ? 0 : m_data.lock()->field_0x0;
+    return data.expired() ? 0 : data.lock()->flags;
 }
 
 void SonicteamUSA::System::JointPathData::AttachPath(PathCtrl *path, int *outDir) {
     PathCtrl target;
-    target.m_data = m_data;
-    if (field_0x14) {
+    target.m_data = data;
+    if (atStart) {
         target.SetTravelSegmentIndex(0, true);
         *outDir = 0;
     } else {
-        if (m_data.expired()) {
+        if (data.expired()) {
             return;
         }
-        target.SetTravelSegmentIndex(m_data.lock()->GetPointCount() - 1, true);
+        target.SetTravelSegmentIndex(data.lock()->GetPointCount() - 1, true);
         *outDir = 1;
     }
     *path = target;

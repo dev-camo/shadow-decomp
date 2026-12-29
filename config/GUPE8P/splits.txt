@@ -154,7 +154,7 @@ Game/PathCtrl.cpp:
 	.sbss       start:0x805EE008 end:0x805EE010
 	.sdata2     start:0x805F18C8 end:0x805F18D8
 
-Game/fn_80018F1C.cpp:
+Game/PathData.cpp:
 	.text       start:0x80018F1C end:0x8001C4F8
 	.ctors      start:0x804A9C08 end:0x804A9C0C
 	.rodata     start:0x804AA6E0 end:0x804AA720
@@ -168,10 +168,10 @@ Game/UnkObject_8001C5C8.cpp:
 	.bss        start:0x80570BA0 end:0x80570C00
 	.sbss       start:0x805EE028 end:0x805EE038
 
-Game/UnkJointPathList_80019910.cpp:
+Game/JointPathList.cpp:
 	.text       start:0x8001C5D8 end:0x8001C6B0
 
-Game/UnkPathManager_8001B494.cpp:
+Game/PathManager.cpp:
 	.text       start:0x8001C6B0 end:0x8001E858
 	.rodata     start:0x804AA720 end:0x804AA820
 	.data       start:0x8051C748 end:0x8051C770

@@ -117,8 +117,8 @@ PathControl::PathControl(const boost::weak_ptr<CharInfo> &charInfo)
     ResetRoutes();
     SetupPath();
     if (boost::shared_ptr<CharInfo> info = charInfo.lock()) {
-        UnkPathManager_8001B494::Instance()->AdvanceAlongPath(&m_path, 0.0f, 0, &info->m_position,
-                                                              &info->m_rotation, 0);
+        PathManager::Instance()->AdvanceAlongPath(&m_path, 0.0f, 0, &info->m_position,
+                                                  &info->m_rotation, 0);
         info->m_rotation.y += s_yawOffset;
     }
     m_flags.Reset(FLAG_TURNING);
@@ -131,13 +131,12 @@ bool PathControl::SetupPath() {
     const RailRoute &route = g_escapePlaneRoutes[m_route];
     s32 pathNo = route.switched == 1 ? route.switchedPath : route.defaultPath;
 
-    if (UnkPathManager_8001B494::Instance()->SelectPathByNumber(&m_path, pathNo)) {
+    if (PathManager::Instance()->SelectPathByNumber(&m_path, pathNo)) {
         m_distance = 0.0f;
-        m_path.MoveToLinkStart();
+        m_path.MoveToStart();
         Vector3 position;
         Angle3 rotation;
-        UnkPathManager_8001B494::Instance()->AdvanceAlongPath(&m_path, m_distance, 0, &position,
-                                                              &rotation, 0);
+        PathManager::Instance()->AdvanceAlongPath(&m_path, m_distance, 0, &position, &rotation, 0);
         m_targetYaw = rotation.y + s_yawOffset;
         return true;
     }
@@ -147,9 +146,9 @@ bool PathControl::SetupPath() {
 bool PathControl::Update(const boost::weak_ptr<CharInfo> &charInfo) {
     if (boost::shared_ptr<CharInfo> info = charInfo.lock()) {
         if (m_flags.Test(FLAG_PLACE_AT_DISTANCE)) {
-            m_path.MoveToLinkStart();
-            UnkPathManager_8001B494::Instance()->AdvanceAlongPath(
-                &m_path, m_distance, 0, &info->m_position, &info->m_rotation, 0);
+            m_path.MoveToStart();
+            PathManager::Instance()->AdvanceAlongPath(&m_path, m_distance, 0, &info->m_position,
+                                                      &info->m_rotation, 0);
             info->m_rotation.y += s_yawOffset;
             m_targetYaw = info->m_rotation.y;
             m_flags.Reset(FLAG_PLACE_AT_DISTANCE);
@@ -160,8 +159,8 @@ bool PathControl::Update(const boost::weak_ptr<CharInfo> &charInfo) {
                 m_flags.Reset(FLAG_TURNING);
             }
             Angle3 rotation;
-            return UnkPathManager_8001B494::Instance()->AdvanceAlongPath(
-                &m_path, 0.0f, 0, &info->m_position, &rotation, 0);
+            return PathManager::Instance()->AdvanceAlongPath(&m_path, 0.0f, 0, &info->m_position,
+                                                             &rotation, 0);
         } else {
             if (!fn_80169CD0()) {
                 if (m_targetSpeed > m_speed) {
@@ -177,10 +176,10 @@ bool PathControl::Update(const boost::weak_ptr<CharInfo> &charInfo) {
                 }
                 m_distance += g_gameState.frameTime.character.time * MetersToUnits(m_speed);
             }
-            m_path.MoveToLinkStart();
+            m_path.MoveToStart();
             Angle3 rotation;
-            bool ended = UnkPathManager_8001B494::Instance()->AdvanceAlongPath(
-                &m_path, m_distance, 0, &info->m_position, &rotation, 0);
+            bool ended = PathManager::Instance()->AdvanceAlongPath(&m_path, m_distance, 0,
+                                                                   &info->m_position, &rotation, 0);
             rotation.y += s_yawOffset;
             if (std::fabs(rotation.y - info->m_rotation.y) >= s_turnThreshold) {
                 m_flags.Set(FLAG_TURNING);
@@ -215,8 +214,8 @@ bool PathControl::NextRoute(const boost::weak_ptr<CharInfo> &charInfo) {
     } else {
         m_flags.Reset(FLAG_TURNING);
         if (boost::shared_ptr<CharInfo> info = charInfo.lock()) {
-            UnkPathManager_8001B494::Instance()->AdvanceAlongPath(
-                &m_path, 0.0f, 0, &info->m_position, &info->m_rotation, 0);
+            PathManager::Instance()->AdvanceAlongPath(&m_path, 0.0f, 0, &info->m_position,
+                                                      &info->m_rotation, 0);
             info->m_rotation.y += s_yawOffset;
         }
     }

@@ -116,9 +116,9 @@ static void OnHitChar(boost::shared_ptr<CharInfo> hit, void *arg) {
         Vector3 forward = g_zeroVector;
         fn_801F8040(&forward.x, &forward.z, context->m_owner->m_charInfo->m_rotation.y, -1.0f);
 
-        if (UnkPathManager_8001B494::Instance()->FindNearestPath(
-                &pathCtrl, &context->m_owner->m_charInfo->m_position, 0.0f, &forward, &direction, 0,
-                0)) {
+        if (PathManager::Instance()->FindNearestPath(&pathCtrl,
+                                                     &context->m_owner->m_charInfo->m_position,
+                                                     0.0f, &forward, &direction, 0, 0)) {
             Player::Path path(boost::weak_ptr<CharInfo>(hit), &pathCtrl, direction);
             Player::ElectricCircuitCommand *command =
                 new Player::ElectricCircuitCommand(path, 4, false);

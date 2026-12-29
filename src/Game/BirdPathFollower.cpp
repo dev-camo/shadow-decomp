@@ -4,9 +4,9 @@
 #include "Game/BirdPathFollower.h"
 #include <dolphin/types.h>
 
-/* Filter callback for FindNearestPath (requires a non-null record). */
-static bool IsBirdPath(const UnkPathFilterRecord_8001CDA0 *record) {
-    return (record->field_0x0 & 0x00410000) != 0;
+/* The path filter of the birds (name inferred). */
+static bool IsBirdPath(const PathFilterRecord *record) {
+    return (record->flags & (PATH_FLAG_AIR_WING | PATH_FLAG_USER_1)) != 0;
 }
 
 /* Turns the forward (-Z) and the up (+Y) vector by rot (ROTATE_ORDER_YXZ). forward and up must not
@@ -26,22 +26,22 @@ static void GetForwardAndUp(Vector3 *forward, Vector3 *up, const Angle3 &rot) {
 BirdPathFollower::Impl::Impl() {}
 
 bool BirdPathFollower::Impl::AttachNearest(const Vector3 &position) {
-    if (UnkPathManager_8001B494::Instance()->FindNearestPath(&m_path, &position, 0.0f,
-                                                             &g_zeroVector, 0, IsBirdPath, 0)) {
+    if (PathManager::Instance()->FindNearestPath(&m_path, &position, 0.0f, &g_zeroVector, 0,
+                                                 IsBirdPath, 0)) {
         return Advance(0.0f);
     }
     return false;
 }
 
 bool BirdPathFollower::Impl::AttachAtPosition(const Vector3 *position) {
-    if (m_path.FindNearestOnLink(position, &g_zeroVector, 0, 0.0f)) {
+    if (m_path.MoveToNearestPoint(position, &g_zeroVector, 0, 0.0f)) {
         return Advance(0.0f);
     }
     return false;
 }
 
 bool BirdPathFollower::Impl::Advance(float distance) {
-    UnkPathManager_8001B494 *pathManager = UnkPathManager_8001B494::Instance();
+    PathManager *pathManager = PathManager::Instance();
     Angle3 rot;
     bool finished = false;
     if (m_path.IsValid()) {

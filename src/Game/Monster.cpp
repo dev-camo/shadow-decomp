@@ -60,8 +60,8 @@ Monster::Monster(Task *parent, SetAdapter *owner)
     m_name = s_name;
 
     m_path = boost::shared_ptr<PathCtrl>(new PathCtrl);
-    UnkPathManager_8001B494::Instance()->SelectPathByNumber(m_path.get(), 0x22);
-    m_path->MoveToLinkStart();
+    PathManager::Instance()->SelectPathByNumber(m_path.get(), 0x22);
+    m_path->MoveToStart();
 
     m_charInfo = boost::shared_ptr<MonsterCharInfo>(new MonsterCharInfo(this));
     m_charInfo->SetCategory(CharInfo::CATEGORY_GADGET);
@@ -202,8 +202,8 @@ void Monster::UpdateBody(float dt) {
                 }
             }
 
-            UnkPathManager_8001B494::Instance()->AdvanceAlongPath(m_path.get(), step, 0, &position,
-                                                                  &m_charInfo->m_rotation, 1);
+            PathManager::Instance()->AdvanceAlongPath(m_path.get(), step, 0, &position,
+                                                      &m_charInfo->m_rotation, 1);
             m_charInfo->m_velocity = position - m_charInfo->m_position;
             m_charInfo->m_position = position;
 

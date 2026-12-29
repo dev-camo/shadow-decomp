@@ -99,9 +99,9 @@ bool PathControl::SetupPath() {
     const RailRoute &route = s_routes[m_route];
     s32 pathNo = route.switched == 1 ? route.switchedPath : route.defaultPath;
 
-    if (UnkPathManager_8001B494::Instance()->SelectPathByNumber(&m_path, pathNo)) {
+    if (PathManager::Instance()->SelectPathByNumber(&m_path, pathNo)) {
         m_distance = 0.0f;
-        m_path.MoveToLinkStart();
+        m_path.MoveToStart();
         return true;
     }
     return false;
@@ -123,9 +123,9 @@ bool PathControl::Update(boost::weak_ptr<CharInfo> charInfo) {
             }
             m_distance += g_gameState.frameTime.character.time * (20.0f * m_speed);
         }
-        m_path.MoveToLinkStart();
-        return UnkPathManager_8001B494::Instance()->AdvanceAlongPath(
-            &m_path, m_distance, 0, &info->m_position, &info->m_rotation, 1);
+        m_path.MoveToStart();
+        return PathManager::Instance()->AdvanceAlongPath(&m_path, m_distance, 0, &info->m_position,
+                                                         &info->m_rotation, 1);
     }
     return false;
 }
