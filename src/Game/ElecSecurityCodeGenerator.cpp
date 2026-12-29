@@ -8,7 +8,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/GameState.h"
 #include "Game/SwitchManager.h"
-#include "Game/UnkOwnerSet_80260E48.h"
+#include "Game/OwnerSet.h"
 #include "Game/ResourceRequest.h"
 #include "Game/Geometry.h"
 #include "Game/PlayerManager.h"
@@ -20,7 +20,7 @@ const char *ElecSecurityCodeGenerator::s_name = "ElecSecurityCodeGenerator";
 
 /* The owners whose kind is 0x7D4, the ELEC_SECURITY descriptor's id (inferred: the stage's
  * gadgets of this type), created when the gadget type is loaded. */
-static UnkOwnerSet_80260E48 *s_ownerSet;
+static OwnerSet *s_ownerSet;
 
 ElecSecurityCodeGenerator::ElecSecurityCodeGenerator(Task *parent, SetAdapter *owner)
     : Gadget(parent, owner) {
@@ -168,7 +168,7 @@ bool ElecSecurityCodeGenerator::IsCharInfoInRange() {
 
 void ElecSecurityCodeGenerator::Initialize() {
     RequestResource("SECURITY.BIN", REQUEST_BIN);
-    s_ownerSet = new UnkOwnerSet_80260E48(0x7D4);
+    s_ownerSet = new OwnerSet(0x7D4);
 }
 
 void ElecSecurityCodeGenerator::Finalize() {

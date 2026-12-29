@@ -1,22 +1,22 @@
-/* UnkOwnerSet_80260E48 (placeholder name; class has no RTTI record; method and member names
- * inferred). Definitions are in reverse address order (deferred inlining emits functions
- * last-defined first). */
-#include "Game/UnkOwnerSet_80260E48.h"
+/* OwnerSet (class, file, method and member names inferred; the class has no RTTI record).
+ * Definitions are in reverse address order (deferred inlining emits functions last-defined
+ * first). */
+#include "Game/OwnerSet.h"
 
 #include "Game/Gadget.h"
 #include "Game/SetAdapter.h"
 #include "Game/SetManager.h"
 #include <utility>
 
-UnkOwnerSet_80260E48::UnkOwnerSet_80260E48(u16 kind) {
+OwnerSet::OwnerSet(u16 kind) {
     CollectOwners(kind);
 }
 
-UnkOwnerSet_80260E48::~UnkOwnerSet_80260E48() {
+OwnerSet::~OwnerSet() {
     m_owners.clear();
 }
 
-void UnkOwnerSet_80260E48::CollectOwners(u16 kind) {
+void OwnerSet::CollectOwners(u16 kind) {
     for (int i = 1; i < 256; ++i) {
         SetAdapter *owner = SetManager::Instance()->GetAdapters(i);
         while (owner != 0) {
@@ -28,13 +28,13 @@ void UnkOwnerSet_80260E48::CollectOwners(u16 kind) {
     }
 }
 
-void UnkOwnerSet_80260E48::AddOwner(SetAdapter *owner) {
+void OwnerSet::AddOwner(SetAdapter *owner) {
     u8 comId;
     owner->GetComId(&comId);
     m_owners.insert(std::make_pair(comId, owner));
 }
 
-bool UnkOwnerSet_80260E48::RemoveOwner(SetAdapter *owner) {
+bool OwnerSet::RemoveOwner(SetAdapter *owner) {
     OwnerMap::iterator it;
     for (it = m_owners.begin(); it != m_owners.end(); it++) {
         if (it->second == owner) {

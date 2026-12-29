@@ -47,9 +47,9 @@ void ElecPanelManager::UnregisterPanel(ElecPanel *panel) {
  * (USA (GUPE8P) 0x8025BD50 and 0x8025BD3C) stand in front of UnregisterPanel, behind
  * RemoveOwner and its own copies, although neither uses them, so a function that did was
  * defined here. The PS2 release (SLUS-21261) has them at the same place (0x52FCB0 and 0x52FC90).
- * The body is that of UnkOwnerSet_80260E48::AddOwner (0x80260CE8): that class collects and
- * removes the owners of the ELEC_SECURITY gadgets as CollectOwners and RemoveOwner do
- * here. Revisit if the original function is found. */
+ * The body is that of OwnerSet::AddOwner (0x80260CE8): that class collects and removes the
+ * owners of the ELEC_SECURITY gadgets as CollectOwners and RemoveOwner do here. Revisit if the
+ * original function is found. */
 void ElecPanelManager::UnkDeadStripped_8025BD3C(SetAdapter *owner) {
     u8 group;
     owner->GetComId(&group);
