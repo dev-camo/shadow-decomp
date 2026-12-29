@@ -93,9 +93,9 @@ AudioGCN::AudioGCN() {
         }
 
         if (OSGetSoundMode() == OS_SOUND_MODE_MONO) {
-            ChangeSoundMode(1);
+            ChangeSoundMode(SOUND_MODE_MONO);
         } else {
-            ChangeSoundMode(0);
+            ChangeSoundMode(SOUND_MODE_STEREO);
         }
     }
     m_reverb.TurnOn();
@@ -339,10 +339,10 @@ void AudioGCN::SetVoiceRear(s8 rear, s8 player, s8 channel) {
     }
 }
 
-/* Centres a sound: pan 0 and, when g_gameState.soundMode.mode is 2, first
+/* Centres a sound: pan 0 and, when g_gameState.soundMode.mode is SOUND_MODE_SURROUND, first
  * GCAX_MIDI_CC_SURROUND_PAN (0x3E) with value 0 (SetVoiceRear). */
 void AudioGCN::ResetVoicePan(s8 player, s8 channel) {
-    if (g_gameState.soundMode.mode == 2) {
+    if (g_gameState.soundMode.mode == SOUND_MODE_SURROUND) {
         SetVoiceRear(0, player, channel);
         SetVoicePan(0, player, channel);
     } else {
@@ -429,30 +429,31 @@ void AudioGCN::SetVoiceTone(s8 player, s8 channel, s8 bank, s8 program) {
     gcaxSndSendMidiMessage(m_players[player], &msg, 0);
 }
 
-/* Selects the output mode: 0 stereo, 1 mono, 2 surround (the mixer and the library's mix stay
- * stereo and AX is set to Dolby Pro Logic II); other values change nothing. The console's sound
- * mode overrides the request: mono (OSGetSoundMode returns OS_SOUND_MODE_MONO) turns every mode, 2
- * included, into 1, and stereo (OS_SOUND_MODE_STEREO) turns mode 1 into 0. */
+/* Selects the output mode, a SoundMode; other values change nothing. For SOUND_MODE_SURROUND the
+ * mixer and the library's mix stay stereo and AX is set to Dolby Pro Logic II. The console's sound
+ * mode overrides the request: when OSGetSoundMode returns OS_SOUND_MODE_MONO, every mode becomes
+ * SOUND_MODE_MONO, and when it returns OS_SOUND_MODE_STEREO, SOUND_MODE_MONO becomes
+ * SOUND_MODE_STEREO. */
 void AudioGCN::ChangeSoundMode(int mode) {
     if (OSGetSoundMode() == OS_SOUND_MODE_MONO) {
-        mode = 1;
+        mode = SOUND_MODE_MONO;
     }
-    if (OSGetSoundMode() == OS_SOUND_MODE_STEREO && mode == 1) {
-        mode = 0;
+    if (OSGetSoundMode() == OS_SOUND_MODE_STEREO && mode == SOUND_MODE_MONO) {
+        mode = SOUND_MODE_STEREO;
     }
 
     switch (mode) {
-    case 1:
+    case SOUND_MODE_MONO:
         MIXSetSoundMode(MIX_SOUND_MODE_MONO);
         gcaxSndSetMixMode(GCAX_MIX_MODE_MONO);
         gcaxSndSetSurroundMode(0);
         break;
-    case 0:
+    case SOUND_MODE_STEREO:
         MIXSetSoundMode(MIX_SOUND_MODE_STEREO);
         gcaxSndSetMixMode(GCAX_MIX_MODE_STEREO);
         gcaxSndSetSurroundMode(0);
         break;
-    case 2:
+    case SOUND_MODE_SURROUND:
         MIXSetSoundMode(MIX_SOUND_MODE_STEREO);
         gcaxSndSetMixMode(GCAX_MIX_MODE_STEREO);
         gcaxSndSetSurroundMode(1);

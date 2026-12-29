@@ -129,8 +129,8 @@ CHECK_SIZEOF(GAME_DATA, 0x1744);
  * assignment copies the record as one block. */
 struct SYSTEM_DATA {
     /* 0x00 */ Language language;
-    /* 0x04 */ s32 voiceLanguage;
-    /* 0x08 */ s32 soundMode;
+    /* 0x04 */ Language voiceLanguage;
+    /* 0x08 */ SoundMode soundMode;
     /* bool inferred: SaveCycle::Check::phaseImpl::ApplyLoadedOptions passes it to
      * OptionFlags::SetRumbleEnabled's bool parameter without normalising it (0x80359C04). */
     /* 0x0C */ bool isRumbleEnabled;

@@ -4,10 +4,10 @@
 #include "Game/AudioManager.h"
 #include <dolphin/os.h>
 
-void SoundModeOption::SetMode(s32 newMode) {
+void SoundModeOption::SetMode(SoundMode newMode) {
     if (newMode != mode) {
         mode = newMode;
-        if (newMode == 1) {
+        if (newMode == SOUND_MODE_MONO) {
             OSSetSoundMode(OS_SOUND_MODE_MONO);
         } else {
             OSSetSoundMode(OS_SOUND_MODE_STEREO);
@@ -20,10 +20,10 @@ void SoundModeOption::Init() {
     switch (OSGetSoundMode()) {
     case OS_SOUND_MODE_STEREO:
     default:
-        mode = 0;
+        mode = SOUND_MODE_STEREO;
         break;
     case OS_SOUND_MODE_MONO:
-        mode = 1;
+        mode = SOUND_MODE_MONO;
         break;
     }
 }

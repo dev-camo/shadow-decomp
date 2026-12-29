@@ -306,13 +306,13 @@ void phaseImpl::ApplyLoadedOptions() {
         g_textLanguage = options.language;
         g_gameState.optionFlags.SetRumbleEnabled(options.isRumbleEnabled);
         if (OSGetSoundMode() == OS_SOUND_MODE_STEREO) {
-            if (options.soundMode == 2) {
-                g_gameState.soundMode.SetMode(2);
+            if (options.soundMode == SOUND_MODE_SURROUND) {
+                g_gameState.soundMode.SetMode(SOUND_MODE_SURROUND);
             } else {
-                g_gameState.soundMode.SetMode(0);
+                g_gameState.soundMode.SetMode(SOUND_MODE_STEREO);
             }
         } else {
-            g_gameState.soundMode.SetMode(1);
+            g_gameState.soundMode.SetMode(SOUND_MODE_MONO);
         }
     }
     /* Outside the null check in the original (USA 0x80359C68); SaveData::Instance constructs the

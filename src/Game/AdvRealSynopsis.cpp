@@ -694,7 +694,7 @@ void Phase::phaseImpl::UpdateBackground() {
 void Phase::phaseImpl::BuildLines() {
     SaveData *save = SaveData::Instance();
     int language = 0;
-    if (g_gameState.languageSettings.voiceLanguage != 0) {
+    if (g_gameState.languageSettings.voiceLanguage != LANGUAGE_JAPANESE) {
         language = 1;
     }
 

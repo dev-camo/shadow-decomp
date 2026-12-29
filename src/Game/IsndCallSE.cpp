@@ -176,9 +176,9 @@ s8 IsndCallSE::GetOffsetVolume() {
     }
 
     s16 volume;
-    int mode = g_gameState.soundMode.GetMode();
+    SoundMode mode = g_gameState.soundMode.GetMode();
     s16 floor;
-    if (mode == 2) {
+    if (mode == SOUND_MODE_SURROUND) {
         floor = 30;
     } else {
         floor = 0;
@@ -200,7 +200,7 @@ s8 IsndCallSE::GetOffsetVolume() {
         volume = -127;
     }
 
-    if (mode == 2) {
+    if (mode == SOUND_MODE_SURROUND) {
         if (volume > m_maxVolume + floor) {
             volume = m_maxVolume + floor;
         }
@@ -229,7 +229,7 @@ s8 IsndCallSE::GetRealVol(s8 volume) {
 }
 
 s8 IsndCallSE::GetOffsetPan(s8 *rear) {
-    if (g_gameState.soundMode.GetMode() == 1) {
+    if (g_gameState.soundMode.GetMode() == SOUND_MODE_MONO) {
         return 0;
     }
     if (g_gameState.currentStage.isTwoPlayer) {
@@ -244,7 +244,7 @@ s8 IsndCallSE::GetOffsetPan(s8 *rear) {
     offset.y = 0.0f;
     float distance = offset.Length();
 
-    if (g_gameState.soundMode.GetMode() == 2) {
+    if (g_gameState.soundMode.GetMode() == SOUND_MODE_SURROUND) {
         if (rear != 0) {
             /* Original behaviour: the angle is computed and not used, and the rear value is 0. */
             float angle = std::atan2(-offset.z, -offset.x);
@@ -269,8 +269,8 @@ s8 IsndCallSE::GetOffsetPan(s8 *rear) {
         pan = 127.0f;
     }
 
-    /* Original behaviour: this test is never true, because sound mode 2 returned above. */
-    if (g_gameState.soundMode.GetMode() == 2 && rear != 0) {
+    /* Original behaviour: this test is never true, because SOUND_MODE_SURROUND returned above. */
+    if (g_gameState.soundMode.GetMode() == SOUND_MODE_SURROUND && rear != 0) {
         *rear = std::fabs(127.0f * std::cos(angle));
     }
     return pan;
@@ -313,7 +313,7 @@ void IsndCallSE::SetPan() {
     s8 channel;
     GetMidiInfoFromHandle(&player, &channel);
 
-    if (g_gameState.soundMode.GetMode() == 2) {
+    if (g_gameState.soundMode.GetMode() == SOUND_MODE_SURROUND) {
         rear = m_rear;
         if (rear != 0) {
             AudioManager::Instance()->SetVoiceRear(rear, player, channel);

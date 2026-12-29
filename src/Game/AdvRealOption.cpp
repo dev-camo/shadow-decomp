@@ -145,13 +145,13 @@ inline void OptionValues::LoadFromGameState(bool languageOffset) {
     }
     value[kRowLoad] = 0;
     switch (g_gameState.soundMode.mode) {
-    case 0:
+    case SOUND_MODE_STEREO:
         value[kRowSystem] = 0;
         break;
-    case 1:
+    case SOUND_MODE_MONO:
         value[kRowSystem] = 1;
         break;
-    case 2:
+    case SOUND_MODE_SURROUND:
         value[kRowSystem] = 2;
         break;
     }
@@ -686,7 +686,8 @@ void Phase::phaseImpl::ApplySettings() {
     if (current.value[kRowAudio] != committed.value[kRowAudio]) {
         Singleton<AdvBgmSelector, CreateStatic<AdvBgmSelector> >::Instance()->SelectBgm(
             AdvBgmSelector::BGM_NONE);
-        g_gameState.languageSettings.SetVoiceLanguage(current.value[kRowAudio], false);
+        g_gameState.languageSettings.SetVoiceLanguage(
+            static_cast<Language>(current.value[kRowAudio]), false);
         Singleton<AdvBgmSelector, CreateStatic<AdvBgmSelector> >::Instance()->SelectBgm(
             AdvBgmSelector::BGM_MENU);
     }
@@ -696,11 +697,11 @@ void Phase::phaseImpl::ApplySettings() {
     }
     if (current.value[kRowSubtitle] != committed.value[kRowSubtitle]) {
         if (m_languageOffset) {
-            int language = current.value[kRowSubtitle] + 1;
+            Language language = static_cast<Language>(current.value[kRowSubtitle] + 1);
             g_textLanguage = language;
-            g_gameState.languageSettings.language = static_cast<Language>(language);
+            g_gameState.languageSettings.language = language;
         } else {
-            g_textLanguage = current.value[kRowSubtitle];
+            g_textLanguage = static_cast<Language>(current.value[kRowSubtitle]);
             g_gameState.languageSettings.language =
                 static_cast<Language>(current.value[kRowSubtitle]);
         }
@@ -714,13 +715,13 @@ void Phase::phaseImpl::ApplySettings() {
             AdvBgmSelector::BGM_NONE);
         switch (current.value[kRowSystem]) {
         case 0:
-            g_gameState.soundMode.SetMode(0);
+            g_gameState.soundMode.SetMode(SOUND_MODE_STEREO);
             break;
         case 1:
-            g_gameState.soundMode.SetMode(1);
+            g_gameState.soundMode.SetMode(SOUND_MODE_MONO);
             break;
         case 2:
-            g_gameState.soundMode.SetMode(2);
+            g_gameState.soundMode.SetMode(SOUND_MODE_SURROUND);
             break;
         }
         Singleton<AdvBgmSelector, CreateStatic<AdvBgmSelector> >::Instance()->SelectBgm(

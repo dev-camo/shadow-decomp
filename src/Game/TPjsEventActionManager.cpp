@@ -217,7 +217,7 @@ void TPjsEventActionManager::Update(float) {
                         AudioManager::Instance()->PlayBGM("sng_Battle2.adx");
                     }
                 } else {
-                    if (g_gameState.languageSettings.voiceLanguage == 0) {
+                    if (g_gameState.languageSettings.voiceLanguage == LANGUAGE_JAPANESE) {
                         sprintf(s_songFileName, "sng_EV%04d_J.adx", s_eventId);
                     } else {
                         sprintf(s_songFileName, "sng_EV%04d_E.adx", s_eventId);

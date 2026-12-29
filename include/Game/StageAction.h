@@ -113,9 +113,9 @@ class EventAction : public IAction {
     /* Ends Chaos Control, stops the play (CurrentStage::SetStopped, play speed 0) and the split
      * screen, disables the pause menu and the messages, which get the layout for events
      * (MessageManager::m_useCutsceneLayout), mutes the sounds for the event, removes the bullets,
-     * hides the players, locks both gauges and clears g_gameState.displayFlags.isShown[0]. The
-     * sound mode of the event stands in a variable of the file, so only one EventAction can exist
-     * at a time. */
+     * hides the players, locks both gauges and clears g_gameState.displayFlags.isShown[0]. Whether
+     * the sounds are muted stands in a variable of the file, so only one EventAction can exist at a
+     * time. */
     EventAction();
     /* Unlocks the gauges, ends the mute (AudioManager::ReleaseMuteForEvent), sets the play speed to
      * 1, shows the players, enables the messages, clears m_useCutsceneLayout and restores

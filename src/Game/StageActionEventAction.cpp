@@ -13,10 +13,10 @@
 namespace ScreenMode = SonicteamUSA::System::Camera::ScreenMode;
 
 namespace {
-/* Cached sound-restriction mode saved in EventAction::EventAction and passed to
+/* Whether the running event mutes the sound effects: set in EventAction::EventAction and passed to
  * AudioManager::ReleaseMuteForEvent in EventAction::~EventAction (USA (GUPE8P) .sbss 0x805EFC18;
  * name inferred). */
-int s_soundMode;
+AudioManager::EventMute s_eventMute;
 } // namespace
 
 namespace StageAction {
@@ -32,8 +32,9 @@ EventAction::EventAction() {
         pause->Disable();
     }
 
-    s_soundMode = (EventControl::Instance()->m_manager == 0) ? 1 : 0;
-    AudioManager::Instance()->SetMuteForEvent(s_soundMode);
+    s_eventMute = (EventControl::Instance()->m_manager == 0) ? AudioManager::EVENT_MUTE_OFF
+                                                             : AudioManager::EVENT_MUTE_ON;
+    AudioManager::Instance()->SetMuteForEvent(s_eventMute);
     BulletManagerSingleton::Instance()->Clear();
     PlayerManager::Instance()->HidePlayers();
 
@@ -56,7 +57,7 @@ EventAction::~EventAction() {
     gauges->Unlock(HeroDarkGauges::HERO);
     gauges->Unlock(HeroDarkGauges::DARK);
 
-    AudioManager::Instance()->ReleaseMuteForEvent(s_soundMode);
+    AudioManager::Instance()->ReleaseMuteForEvent(s_eventMute);
     g_gameState.frameTime.play.scale = 1.0f;
     PlayerManager::Instance()->ShowPlayers();
     MessageManager::Instance()->Enable();

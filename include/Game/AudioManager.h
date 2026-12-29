@@ -40,6 +40,12 @@ class AudioManager : public Sonicteam::System::Singleton<AudioManager> {
         PAUSE_ALL
     };
 
+    /* Whether StageAction::EventAction mutes the sound effects: ON while EventControl has a
+     * manager, which is during an event scene, and OFF otherwise. An enumeration in the original
+     * too: the GameCube releases keep the value in a word and the PS2 release (SLUS-21261) in a
+     * single byte (0x4CF08C). The names are inferred. */
+    enum EventMute { EVENT_MUTE_ON, EVENT_MUTE_OFF };
+
     /* The bits of m_flags. */
     enum Flag {
         FLAG_PAUSE, /* only the sounds of SEID_ON_PAUSE may play */
@@ -164,11 +170,11 @@ class AudioManager : public Sonicteam::System::Singleton<AudioManager> {
     /* Mutes the sound effects, except those of SEID_ON_GOAL. */
     void SetMute();
     void ReleaseMute();
-    /* Do the same for an event of a stage when soundMode is 0; with any other value they do
-     * nothing. */
-    void SetMuteForEvent(int soundMode);
-    void ReleaseMuteForEvent(int soundMode);
-    /* Stops all sounds and changes the output of the back end and the streams (1: mono). */
+    /* Do the same for StageAction::EventAction when mute is EVENT_MUTE_ON; with any other value
+     * they do nothing. */
+    void SetMuteForEvent(EventMute mute);
+    void ReleaseMuteForEvent(EventMute mute);
+    /* Stops all sounds and changes the output of the back end and the streams to a SoundMode. */
     void ChangeSoundMode(int mode);
     /* Stops all sound effects and sets m_pauseMode to PAUSE_NONE. FLAG_PAUSE stays as it is. */
     void StopAll();

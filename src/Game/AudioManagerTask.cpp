@@ -674,14 +674,14 @@ void AudioManager::ReleaseMute() {
     m_flags.Reset(FLAG_MUTE);
 }
 
-void AudioManager::SetMuteForEvent(int soundMode) {
-    if (soundMode == 0) {
+void AudioManager::SetMuteForEvent(EventMute mute) {
+    if (mute == EVENT_MUTE_ON) {
         m_flags.Set(FLAG_MUTE);
     }
 }
 
-void AudioManager::ReleaseMuteForEvent(int soundMode) {
-    if (soundMode == 0) {
+void AudioManager::ReleaseMuteForEvent(EventMute mute) {
+    if (mute == EVENT_MUTE_ON) {
         m_flags.Reset(FLAG_MUTE);
     }
 }

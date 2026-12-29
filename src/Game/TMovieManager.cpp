@@ -143,7 +143,7 @@ bool fn_80036E78(const char *path, int sizeMode, TMovieManagerCallback callback,
     }
     if (AdvReal::StaffRoll::StaffRollTask::IsFinished() == 0) {
         lbl_805EE0C4 = false;
-    } else if (g_gameState.soundMode.mode == 2) {
+    } else if (g_gameState.soundMode.mode == SOUND_MODE_SURROUND) {
         lbl_805EE0C4 = true;
     } else {
         lbl_805EE0C4 = false;
