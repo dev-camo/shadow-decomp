@@ -22540,8 +22540,8 @@ __ct<Q29Container15ContainerSecret>__Q25boost40shared_ptr<Q212GadgetPickup10Pick
 __ct<PQ29Container15ContainerSecret,Q25boost46checked_deleter<Q29Container15ContainerSecret>>__Q35boost6detail12shared_countFPQ29Container15ContainerSecretQ25boost46checked_deleter<Q29Container15ContainerSecret> = .text:0x80278244; // type:function size:0x9C scope:local
 __cl__Q25boost46checked_deleter<Q29Container15ContainerSecret>CFPQ29Container15ContainerSecret = .text:0x802782E0; // type:function size:0x3C scope:weak
 __ct__Q35boost6detail109sp_counted_base_impl<PQ29Container15ContainerSecret,Q25boost46checked_deleter<Q29Container15ContainerSecret>>FPQ29Container15ContainerSecretQ25boost46checked_deleter<Q29Container15ContainerSecret> = .text:0x8027831C; // type:function size:0x34 scope:weak
-fn_80278350 = .text:0x80278350; // type:function size:0x4
-fn_80278354 = .text:0x80278354; // type:function size:0x2C
+Finalize__Q29Container15ContainerSecretFv = .text:0x80278350; // type:function size:0x4
+Initialize__Q29Container15ContainerSecretFv = .text:0x80278354; // type:function size:0x2C
 UpdateMotion__Q29Container15ContainerSecretFf = .text:0x80278380; // type:function size:0x140
 OnDamage__Q29Container15ContainerSecretFRQ412SonicteamUSA6System10CharaColli19AttackCallbackParam = .text:0x802784C0; // type:function size:0xD4
 SpawnDebris__Q29Container15ContainerSecretFv = .text:0x80278594; // type:function size:0x54

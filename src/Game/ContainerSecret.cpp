@@ -347,14 +347,11 @@ void ContainerSecret::UpdateMotion(float dt) {
 
 } // namespace Container
 
-/* The descriptor's first hook: adds CONTAINERSECRET.BIN to the resource requests (RequestResource
- * with REQUEST_BIN). */
-extern "C" void fn_80278354(void) {
+void Container::ContainerSecret::Initialize() {
     RequestResource("CONTAINERSECRET.BIN", REQUEST_BIN);
 }
 
-/* The descriptor's second hook: does nothing. */
-extern "C" void fn_80278350(void) {}
+void Container::ContainerSecret::Finalize() {}
 
 void Container::ContainerSecret::Create(SetAdapter *owner) {
     Task *parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
@@ -399,8 +396,8 @@ static GadgetParamInfo s_paramInfo[] = {
 
 GadgetTypeInfo g_containerSecretGadgetTypeInfo = {
     "SECRET CONTAINER",
-    fn_80278354,
-    fn_80278350,
+    Container::ContainerSecret::Initialize,
+    Container::ContainerSecret::Finalize,
     Container::ContainerSecret::Create,
     0,
     0,
