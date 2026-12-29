@@ -43,7 +43,7 @@
 #include "Game/VehicleEffect.h"
 #include "Game/ClumpUtility.h"
 #include "Game/MotionBinding.h"
-#include "Game/fn_801BFC28.h"
+#include "Game/VehicleCollision.h"
 #include "Game/MotionControl.h"
 #include "Game/VehicleResource.h"
 #include "Game/SoundId.h"
@@ -158,8 +158,8 @@ struct CarMoveParams {
 CHECK_SIZEOF(CarMoveParams, 0xAC);
 
 /* What the car's queries pass to IsVehicleObstacle (name inferred): VehicleFilterParam of
- * Game/fn_801BFB70.cpp with the vehicle added. The constructor and the destructor are the implicit
- * ones (USA (GUPE8P) 0x801B9ADC and 0x801B9A80). */
+ * Game/VehicleCollision.cpp with the vehicle added. The constructor and the destructor are the
+ * implicit ones (USA (GUPE8P) 0x801B9ADC and 0x801B9A80). */
 struct CarFilterParam {
     /* 0x00 */ u32 mask;
     /* 0x04 */ boost::shared_ptr<CharaColliBase> ignored1; /* TVehicleBase::GetRideColli */
@@ -367,7 +367,7 @@ void TVehicleCarMove::Update(float dt) {
         UpdateDrive(dt);
         MoveWithCollision(dt);
         UpdatePosture(dt);
-        fn_801C067C(m_car, m_car->GetHitColli());
+        PickUpWeapons(m_car, m_car->GetHitColli());
         UpdateMotions(dt);
         UpdateSound();
         break;
@@ -1209,7 +1209,7 @@ void TVehicleCarMove::CheckDeadSurface() {
     Line segment;
     segment.start = m_bodies[1].m_position;
     segment.end = m_bodies[0].m_position;
-    if (fn_801BFB70(segment)) {
+    if (HitsDeadSurface(segment)) {
         StopAttack();
         CreateHitBox(0x203, CULLING_GROUP_TRIGGER, 1.0f, 1.0f, 1.0f);
         m_car->KillDriver();
@@ -1781,12 +1781,12 @@ static bool IsVehicleObstacle(const CollisionFilterRecord *record) {
 }
 
 /* How far each hit pushes the sphere out along the hit's normal (name inferred, as in
- * Game/fn_801BFB70.cpp). */
+ * Game/VehicleCollision.cpp). */
 static const float s_hitSeparation = MetersToUnits(0.002f);
 
-/* The car's version of the vehicles' sphere sweep fn_801BFFD8 (Game/fn_801BFB70.cpp; behaviour
- * inferred, as there): it moves a sphere of the given radius from position along movement, pass
- * after pass, and handles each hit of a pass as that function does, with these differences:
+/* The car's version of SweepSphere in Game/VehicleCollision.cpp (behaviour inferred, as there): it
+ * moves a sphere of the given radius from position along movement, pass after pass, and handles
+ * each hit of a pass as that function does, with these differences:
  * - a hit on a box whose object is a CharaColliBaseCharInfo of a live WEIGHT gadget (ID_WEIGHT)
  *   with an attack collider (GetAttack) is skipped, after vehicle->SetHealth(0.0f);
  * - when ground is not null, a hit whose normal has dot products of at least 0.5 with (0, 1, 0) and
@@ -1801,7 +1801,7 @@ static const float s_hitSeparation = MetersToUnits(0.002f);
  * Unchecked contracts: position, movement and flags must be valid; ground, hitPoint and hitOwner
  * may be null. vehicle is tested before GetRideColli, GetHitColli and OnCollision but not before
  * SetHealth, so a skipped hit with a null vehicle would call it through a null pointer; the only
- * caller, SweepWheel, passes the car's vehicle. As in fn_801BFFD8, the cast of a live hit object to
+ * caller, SweepWheel, passes the car's vehicle. As there, the cast of a live hit object to
  * CharaColliBaseCharInfo in the owner lookup is not tested. */
 static bool SweepSphere(TVehicleBase *vehicle, u32 mask, Vector3 *position, Vector3 *movement,
                         float radius, bool bounces, boost::weak_ptr<CharInfo> *hitOwner,

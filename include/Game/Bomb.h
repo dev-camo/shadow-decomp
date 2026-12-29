@@ -87,13 +87,13 @@ CHECK_SIZEOF(BombBlast, 0x48);
  *   enters STATE_HELD either way. In STATE_HELD each update and each call of the grab position
  *   handler place it at the grab matrix (UpdateHeldPosition).
  * - In STATE_HELD a ThrowCommand or CastCommand starts STATE_FLYING: UpdateMotion moves it under an
- *   acceleration and passes its movement to fn_801BFC28, whose true result enters STATE_BURST.
+ *   acceleration (MoveSphereWithCollision), and a hit enters STATE_BURST.
  * - In STATE_WAITING an attack that is not a jump enters STATE_BURST (see OnDamage).
  * - Each update in STATE_BURST creates a BombBlast at its position (only when the allocation
  *   succeeds), passes the breaker to AddScore with SCORE_BOMB when the breaker's weak pointer
  *   locks, and sets FLAG_DONE.
- * - In STATE_WAITING a VacuumCommand hands the model to CreateVacuumBomb and enters
- *   STATE_VACUUMED, where each update does the same as STATE_BURST without the BombBlast.
+ * - In STATE_WAITING a VacuumCommand hands the model to CreateVacuumBomb and enters STATE_VACUUMED,
+ *   where each update does the same as STATE_BURST without the BombBlast.
  * GadgetPickup::PickupBaseTask's update calls Update and then TestFlags with TEST_DONE, which
  * reports FLAG_DONE, and finishes the task when it is true. Method, member and constant names are
  * inferred, and so are the parameters' pointer, reference and const spellings. */
@@ -143,7 +143,7 @@ class Bomb : public GadgetPickup::PickupBase {
      * the model pointer is not null, places the model at position, turned about the y, x and z
      * axes by the rotation. */
     virtual void SetTransform(const Vector3 *position, const Angle3 *rotation);
-    /* owner is not used. Clears m_flags and sets bit 1 of m_sweepFlags; builds m_charInfo (a
+    /* owner is not used. Clears m_flags and sets SWEEP_FLAG_BOUNCE; builds m_charInfo (a
      * PickupCharInfo with ID_BOMB), installs OnCommand as its command unit's handler, creates its
      * target (CreateTarget with the range 30, Vacuum and Weapon), calls its SetName with "Bomb",
      * sets its category to CATEGORY_GADGET and installs OnSetGrabPosition as its grab position
@@ -209,9 +209,9 @@ class Bomb : public GadgetPickup::PickupBase {
 
     /* While FLAG_ACCELERATE is set, adds field_0xA4 * field_0xA0 to m_charInfo's acceleration.
      * Advances m_charInfo's position and velocity by IntegrateMotion with that acceleration, a drag
-     * of 1 and dt. While FLAG_SWEEP is set, passes the address of a copy of m_previousPosition, the
-     * movement since it, m_sweepFlags and 10 to fn_801BFC28; when the result is true, moves
-     * m_charInfo to that copy, sets its velocity to the movement divided by dt and enters
+     * of 1 and dt. While FLAG_SWEEP is set, moves a sphere of radius 10 from m_previousPosition to
+     * the new position (MoveSphereWithCollision); when it hits something, puts m_charInfo where the
+     * sphere has come, with the movement that is left divided by dt as its velocity, and enters
      * STATE_BURST. Then stores m_charInfo's position in m_previousPosition and resets its
      * acceleration with Vector3::Clear. */
     void UpdateMotion(float dt);
@@ -257,7 +257,7 @@ class Bomb : public GadgetPickup::PickupBase {
     /* 0xBC */ Matrix34 m_grabMatrix;             /* the last matrix of the grab position handler */
     /* 0xEC */ boost::weak_ptr<CharInfo> m_owner; /* from the second constructor */
     /* 0xF4 */ BitSet32 m_flags;                  /* Flag bits */
-    /* 0xF8 */ BitSet32 m_sweepFlags;             /* passed to fn_801BFC28 */
+    /* 0xF8 */ BitSet32 m_sweepFlags;             /* SweepFlag bits */
 };
 CHECK_SIZEOF(Bomb, 0xFC);
 

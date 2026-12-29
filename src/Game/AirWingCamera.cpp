@@ -13,7 +13,7 @@
 #include "Game/ExternalCameraRequest.h"
 #include "Game/PJSCameraIds.h"
 #include "Game/CameraManager.h"
-#include "Game/UnkPathFollower_801B42E0.h"
+#include "Game/BirdPathFollower.h"
 #include "Game/Geometry.h"
 #include "boost/bind.hpp"
 #include "boost/shared_ptr.hpp"
@@ -36,7 +36,7 @@ namespace Vehicle {
  * and turns the camera along the attached path follower. */
 class AirWingCameraImpl {
   public:
-    AirWingCameraImpl(const Vector3 *targetPosition, const UnkPathFollower_801B42E0 *pathFollower);
+    AirWingCameraImpl(const Vector3 *targetPosition, const BirdPathFollower *pathFollower);
     ~AirWingCameraImpl();
 
     void UpdateCamera();
@@ -45,14 +45,14 @@ class AirWingCameraImpl {
     void OnUpdate(SonicteamUSA::System::Camera::CameraModeUser::UpdateEventArgs &args);
 
     /* 0x00 */ const Vector3 *m_targetPosition;
-    /* 0x04 */ const UnkPathFollower_801B42E0 *m_pathFollower;
+    /* 0x04 */ const BirdPathFollower *m_pathFollower;
     /* 0x08 */ boost::weak_ptr<PJSCamera::ExternalCameraRequest> m_request;
     /* 0x10 */ boost::shared_ptr<SonicteamUSA::System::Camera::CameraModeUser> m_camera;
 };
 CHECK_SIZEOF(AirWingCameraImpl, 0x18);
 
 AirWingCameraImpl::AirWingCameraImpl(const Vector3 *targetPosition,
-                                     const UnkPathFollower_801B42E0 *pathFollower)
+                                     const BirdPathFollower *pathFollower)
     : m_targetPosition(targetPosition), m_pathFollower(pathFollower) {
     m_camera = CreateCameraModeUser(0, 0);
     m_camera->m_switchOnCallback =
@@ -152,8 +152,7 @@ void AirWingCameraImpl::OnUpdate(
     UpdateCamera();
 }
 
-AirWingCamera::AirWingCamera(const Vector3 *targetPosition,
-                             const UnkPathFollower_801B42E0 *pathFollower)
+AirWingCamera::AirWingCamera(const Vector3 *targetPosition, const BirdPathFollower *pathFollower)
     : m_impl(new AirWingCameraImpl(targetPosition, pathFollower)) {}
 
 AirWingCamera::~AirWingCamera() {}

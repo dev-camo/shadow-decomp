@@ -5,7 +5,7 @@
 #include "boost/scoped_ptr.hpp"
 #include "layout_check.h"
 
-class UnkPathFollower_801B42E0;
+class BirdPathFollower;
 
 namespace Vehicle {
 
@@ -33,7 +33,7 @@ class AirWingCameraImpl;
  *   so nothing may retain m_camera or invoke those callbacks after destruction. */
 class AirWingCamera {
   public:
-    AirWingCamera(const Vector3 *targetPosition, const UnkPathFollower_801B42E0 *pathFollower);
+    AirWingCamera(const Vector3 *targetPosition, const BirdPathFollower *pathFollower);
     ~AirWingCamera();
 
   private:

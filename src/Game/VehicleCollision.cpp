@@ -1,10 +1,9 @@
-/* The ground sweep of the vehicles and the gadgets that fall or are thrown (behaviour inferred; the
- * exported functions are described in Game/fn_801BFC28.h). The original file name is unknown.
- * Definitions are in reverse address order (deferred inlining emits functions last-defined first,
- * as in Game/fn_8026EE9C.cpp). */
+/* How the vehicles and the gadgets that fall or are thrown meet the collision of the world (see
+ * Game/VehicleCollision.h; the file name is inferred, the original one is unknown). Definitions are
+ * in reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/MetersToUnits.h"
 #include "Game/PlayerCharaColli.h"
-#include "Game/fn_801BFC28.h"
+#include "Game/VehicleCollision.h"
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/CharInfo.h"
 #include "Game/TVehicleBase.h"
@@ -62,10 +61,12 @@ static bool IsVehicleObstacle(const CollisionFilterRecord *record) {
  * FindHitsAlongMotion, which may shorten it, and moves the sphere by what it returns. For every hit
  * of the pass it:
  * - removes from the motion still to do the part that points against the normal of the hit;
- * - when movement points against the normal, splits movement into its parts along and across the
- *   normal and passes the hit to the vehicle's OnCollision. It then zeroes movement when nothing is
- *   left across, adds -along * (1 + 0.5 * cos) when slide is set, where cos is the cosine between
- *   movement and along, or keeps only the part across;
+ * - when movement does not point away from the surface (its dot product with the normal is at most
+ *   0), splits movement into its parts along and across the normal and passes the hit to the
+ *   vehicle's OnCollision. It then zeroes movement when nothing is left across. Otherwise the
+ *   sphere slides on: movement keeps only the part across. With bounces set it bounces off instead:
+ *   the part along the normal turns round and is multiplied by 0.5 * cos, where cos is the cosine
+ *   between movement and that part;
  * - pushes the sphere out by s_hitSeparation along the normal and, for a hit that it overlaps
  *   (GetContact) and whose point still lies inside it, with the centre on the side that the normal
  *   points to, out of the hit by the missing depth;
@@ -88,8 +89,8 @@ static bool IsVehicleObstacle(const CollisionFilterRecord *record) {
  * Matching workaround: the inline dereference is inferred. Reading iterator.m_node directly in the
  * loop or using a reference return and a reference local changes 21 words. Assigning the result in
  * the condition changes seven. Revisit when the original iterator interface is known. */
-static bool fn_801BFFD8(Vehicle::TVehicleBase *vehicle, u32 mask, Vector3 *position,
-                        Vector3 *movement, float radius, bool slide,
+static bool SweepSphere(Vehicle::TVehicleBase *vehicle, u32 mask, Vector3 *position,
+                        Vector3 *movement, float radius, bool bounces,
                         boost::weak_ptr<CharInfo> *hitOwner, int maxHits) {
     CollisionManager *collisionManager = CollisionManagerSingleton::Instance();
     CollisionResultList *hits;
@@ -154,7 +155,7 @@ static bool fn_801BFFD8(Vehicle::TVehicleBase *vehicle, u32 mask, Vector3 *posit
                     }
                     if (Dot(across, *movement) <= 0.0f) {
                         movement->Clear();
-                    } else if (slide) {
+                    } else if (bounces) {
                         float cosine = Dot(movement->Normalized(), along.Normalized());
                         /* The original rounds this product before the addition. */
                         float halfCosine = 0.5f * cosine;
@@ -223,12 +224,13 @@ static bool fn_801BFFD8(Vehicle::TVehicleBase *vehicle, u32 mask, Vector3 *posit
     return hit;
 }
 
-/* Tests the segment with FindHits and returns the distance of the first hit, or -1.0f when there is
- * no hit or that distance is not positive (behaviour inferred). Only for a positive distance does
- * it store the hit's point and normal in hitPoint and hitNormal, each when not null. vehicle may be
- * null. GetFirst returns null for a list without a result. The original reads the first result's
- * detail without a null check, so a returned list must contain a result. */
-static float fn_801BFDD0(Vehicle::TVehicleBase *vehicle, Vector3 *hitPoint, Vector3 *hitNormal,
+/* The vehicles' version of the player's FindLineHit: tests the segment with FindHits and returns
+ * the distance of the first hit, or -1.0f when there is no hit or that distance is not positive
+ * (behaviour inferred). Only for a positive distance does it store the hit's point and normal in
+ * hitPoint and hitNormal, each when not null. vehicle may be null. GetFirst returns null for a list
+ * without a result. The original reads the first result's detail without a null check, so a
+ * returned list must contain a result. */
+static float FindLineHit(Vehicle::TVehicleBase *vehicle, Vector3 *hitPoint, Vector3 *hitNormal,
                          const Line *segment, u32 mask, int group) {
     CollisionManager *collisionManager = CollisionManagerSingleton::Instance();
     VehicleFilterParam filterParam;
@@ -265,33 +267,34 @@ static float fn_801BFDD0(Vehicle::TVehicleBase *vehicle, Vector3 *hitPoint, Vect
 /* The owner that the sweep reports is not used. The up vector is a named local: the original
  * builds (0, 1, 0) in the slot above the scaled copy (0x801BFCFC-0x801BFD1C), where this compiler
  * places a local declared first; the second (0, 1, 0), for the dot product, is built anew. */
-bool fn_801BFC68(Vector3 *hitPoint, Vector3 *hitNormal, Vehicle::TVehicleBase *vehicle,
-                 Vector3 *position, Vector3 *movement, BitSet32 *flags, float radius, int mask) {
-    u32 probeMask = mask | 0x1A93;
+bool MoveSphereWithCollision(Vector3 *groundPoint, Vector3 *groundNormal,
+                             Vehicle::TVehicleBase *vehicle, Vector3 *position, Vector3 *movement,
+                             BitSet32 *flags, float radius, int extraMask) {
+    u32 mask = extraMask | 0x1A93;
     boost::weak_ptr<CharInfo> hitOwner;
 
-    flags->Reset(0);
-    bool hit =
-        fn_801BFFD8(vehicle, probeMask, position, movement, radius, flags->Test(1), &hitOwner, 8);
+    flags->Reset(SWEEP_FLAG_GROUND);
+    bool hit = SweepSphere(vehicle, mask, position, movement, radius,
+                           flags->Test(SWEEP_FLAG_BOUNCE), &hitOwner, 8);
 
     Vector3 up(0.0f, 1.0f, 0.0f);
     Vector3 down = up * -(1.5f * radius);
     Line segment(*position, *position + down);
 
-    if (fn_801BFDD0(vehicle, hitPoint, hitNormal, &segment, probeMask, CULLING_GROUP_1) >= 0.0f &&
+    if (FindLineHit(vehicle, groundPoint, groundNormal, &segment, mask, CULLING_GROUP_1) >= 0.0f &&
         Dot(*movement, Vector3(0.0f, 1.0f, 0.0f)) <= 0.1f) {
-        flags->Set(0);
+        flags->Set(SWEEP_FLAG_GROUND);
     }
     return hit;
 }
 
-bool fn_801BFC28(Vehicle::TVehicleBase *vehicle, Vector3 *position, Vector3 *movement,
-                 BitSet32 *flags, float radius, int mask) {
-    return fn_801BFC68(0, 0, vehicle, position, movement, flags, radius, mask);
+bool MoveSphereWithCollision(Vehicle::TVehicleBase *vehicle, Vector3 *position, Vector3 *movement,
+                             BitSet32 *flags, float radius, int extraMask) {
+    return MoveSphereWithCollision(0, 0, vehicle, position, movement, flags, radius, extraMask);
 }
 
 /* point, normal and kind receive outputs that are not used. */
-bool fn_801BFB70(const Line &segment) {
+bool HitsDeadSurface(const Line &segment) {
     if ((segment.start - segment.end).LengthSquared() < 0.0001f) {
         return false;
     }

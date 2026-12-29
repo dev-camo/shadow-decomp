@@ -1,7 +1,7 @@
-/* The path follower that Vehicle::AirSaucer keeps at 0xA0 (AirSaucerPathFollower; file, class
- * and filter names inferred, no RTTI record). It has the shape of UnkPathFollower_801B42E0
- * (fn_801B42E0.cpp), and its method and member names are inferred from that class. Definitions are
- * in reverse address order (deferred inlining emits functions last-defined first). */
+/* The path follower that Vehicle::AirSaucer keeps at 0xA0 (AirSaucerPathFollower; file, class and
+ * filter names inferred, no RTTI record). It has the shape of BirdPathFollower, and its method and
+ * member names are inferred from that class. Definitions are in reverse address order (deferred
+ * inlining emits functions last-defined first). */
 #include "Game/AirSaucerPathFollower.h"
 #include "Game/PathCtrl.h"
 #include "Game/Geometry.h"

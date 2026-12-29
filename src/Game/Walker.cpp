@@ -264,7 +264,7 @@ void Walker::Update(float dt) {
     }
     fn_803563D0(&m_ground, 8.0f);
 
-    fn_801C067C(this, m_vehicleAttack.GetCollision());
+    PickUpWeapons(this, m_vehicleAttack.GetCollision());
     m_hitList.Decrement(1);
     m_hitList.RemoveExpired();
 

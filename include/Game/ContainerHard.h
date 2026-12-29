@@ -159,7 +159,7 @@ class ContainerHard : public GadgetPickup::PickupBase {
     /* 0xC4 */ Vector3 m_previousPosition;
     /* 0xD0 */ Matrix34 m_grabMatrix;  /* the last matrix of the grab position handler */
     /* 0x100 */ BitSet32 m_flags;      /* Flag bits */
-    /* 0x104 */ BitSet32 m_sweepFlags; /* passed to fn_801BFC28 */
+    /* 0x104 */ BitSet32 m_sweepFlags; /* SweepFlag bits */
 
   private:
     /* Reconstruction safeguard: Initialize binds OnCommand and OnSetGrabPosition, and LoadModel

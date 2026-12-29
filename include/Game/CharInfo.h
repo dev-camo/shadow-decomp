@@ -300,7 +300,7 @@ class CharInfo {
     /* Returns the id (name inferred).
      * Matching workaround: like SetCategory, this inline member stands for an unknown original
      * accessor. Where the original switches on the id through a smart pointer, it calls the smart
-     * pointer's operator-> out of line and reads the id in place (fn_801C067C at 0x801C0794,
+     * pointer's operator-> out of line and reads the id in place (PickUpWeapons at 0x801C0794,
      * Player::PlayerCharaColliImpl::Update at 0x8009616C and 0x80096268, CanStartChaosControl at
      * 0x80097178, Player::Control::UserInput at 0x800A0D60 and Vehicle::BirdBase::BirdBase at
      * 0x802C9878). Switching on the member itself expands the operator in place.

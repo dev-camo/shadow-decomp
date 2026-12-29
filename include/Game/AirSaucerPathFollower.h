@@ -6,9 +6,9 @@
 #include "layout_check.h"
 
 /* The path follower at 0xA0 of Vehicle::AirSaucer (class name inferred; USA (GUPE8P) constructor
- * 0x803345C4). Like UnkPathFollower_801B42E0, whose code has the same shape, it forwards to an
- * Impl that holds a PathCtrl (AirSaucerPathFollower.cpp). The method names are inferred from that
- * class. The forwarding methods require the allocation in the constructor to have succeeded. */
+ * 0x803345C4). Like BirdPathFollower, whose code has the same shape, it forwards to an Impl that
+ * holds a PathCtrl (AirSaucerPathFollower.cpp). The method names are inferred from that class. The
+ * forwarding methods require the allocation in the constructor to have succeeded. */
 class AirSaucerPathFollower {
   public:
     class Impl;

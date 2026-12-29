@@ -15,7 +15,7 @@
 #include "Game/CharCommonCommand.h"
 #include "Game/Target.h"
 #include "Game/CharaColliManager.h"
-#include "Game/fn_801BFC28.h"
+#include "Game/VehicleCollision.h"
 #include "Game/VacuumBomb.h"
 #include "Game/ResourceRequest.h"
 #include "Game/Geometry.h"
@@ -62,7 +62,7 @@ HealingUnit::~HealingUnit() {
 
 void HealingUnit::Initialize(SetAdapter *owner) {
     m_flags.Clear();
-    m_sweepFlags.Set(1);
+    m_sweepFlags.Set(SWEEP_FLAG_BOUNCE);
 
     m_charInfo = boost::shared_ptr<PickupCharInfo>(new PickupCharInfo(ID_HEALING_UNIT));
     m_charInfo->m_commandUnit->m_handler =
@@ -254,9 +254,9 @@ void HealingUnit::UpdateMotion(float dt) {
         Vector3 movement = m_charInfo->m_position - m_previousPosition;
         Vector3 position = m_previousPosition;
 
-        /* The original fetches the manager here and does not use it (see fn_801BFC28.h). */
+        /* The original fetches the manager here and does not use it (see VehicleCollision.h). */
         CharaColliManagerSingleton::Instance();
-        if (fn_801BFC28(0, &position, &movement, &m_sweepFlags, 10.0f, 0)) {
+        if (MoveSphereWithCollision(0, &position, &movement, &m_sweepFlags, 10.0f, 0)) {
             m_charInfo->m_position = position;
             m_charInfo->m_velocity = movement * (1.0f / dt);
             m_state = STATE_BURST;

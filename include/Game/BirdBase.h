@@ -2,7 +2,7 @@
 #define GAME_BIRDBASE_H
 
 #include "Game/TVehicleBase.h"
-#include "Game/UnkPathFollower_801B42E0.h"
+#include "Game/BirdPathFollower.h"
 #include "Game/VehicleAttack.h"
 #include "Game/BitSet.h"
 #include "Game/VehicleModel.h"
@@ -30,7 +30,7 @@ class BirdBase;
 /* Parameter table passed to Vehicle::BirdBase::BirdBase::BirdBase (23 floats, 0x5C bytes, stored
  * at BirdBase::m_params; struct and field names inferred from BirdBase.cpp). */
 struct BirdBaseParams {
-    /* 0x00 */ float worldCollisionRadius; /* sphere radius for world/attack sweep (fn_801BFC28) */
+    /* 0x00 */ float worldCollisionRadius; /* radius of the sphere that moves through the world */
     /* 0x04 */ float bodyRadius;           /* radius of the sphere of m_vehicleAttack */
     /* 0x08 */ float drag;                 /* linear drag coefficient (IntegrateMotion) */
     /* 0x0C */ float baseAccel;            /* base forward acceleration and max pull cap */
@@ -233,10 +233,10 @@ class BirdBase : public TVehicleBase {
     /* 0x0F8 */ int m_substate;
     /* 0x0FC */ State m_state;
     /* 0x100 */ AirWingCamera *m_camera;
-    /* 0x104 */ UnkPathFollower_801B42E0 m_pathFollower;
+    /* 0x104 */ BirdPathFollower m_pathFollower;
     /* 0x108 */ Attack m_vehicleAttack;
     /* 0x10C */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> m_attackColli;
-    /* 0x114 */ BitSet32 m_sweepFlags;
+    /* 0x114 */ BitSet32 m_sweepFlags;   /* SweepFlag bits */
     /* 0x118 */ float m_damageCooldown;  /* remaining damage cooldown and blink timer */
     /* 0x11C */ float m_pathReturnTimer; /* idle time toward m_params->pathReturnDelay */
 };

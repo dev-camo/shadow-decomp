@@ -80,8 +80,8 @@ class HealingBlast : public Task {
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */
 CHECK_SIZEOF(HealingBlast, 0x58);
 
-/* HealingUnit::HealingUnit (class name from RTTI, with GadgetPickup::PickupBase, GadgetCharInfo
- * and CharInfo as its bases): the object that the player picks up, throws or casts. It keeps a
+/* HealingUnit::HealingUnit (class name from RTTI, with GadgetPickup::PickupBase, GadgetCharInfo and
+ * CharInfo as its bases): the object that the player picks up, throws or casts. It keeps a
  * PickupCharInfo of its own (m_charInfo, also named "HealingUnit") with a target, and the model of
  * HEALINGUNIT.BIN. Behaviour inferred from the code:
  * - In STATE_WAITING with FLAG_PICKED clear a PickupCommand makes it picked up (see OnCommand); the
@@ -89,11 +89,11 @@ CHECK_SIZEOF(HealingBlast, 0x58);
  *   enters STATE_HELD either way. In STATE_HELD each update and each call of the grab position
  *   handler place it at the grab matrix (UpdateHeldPosition).
  * - In STATE_HELD a ThrowCommand or CastCommand starts STATE_FLYING: UpdateMotion moves it under an
- *   acceleration and passes its movement to fn_801BFC28, whose true result enters STATE_BURST. Each
- *   update in STATE_BURST creates a HealingBlast of TYPE_LEVEL1 at its position with the picker as
- *   owner and sets FLAG_DONE.
- * - In STATE_WAITING a VacuumCommand hands the model to CreateVacuumBomb and enters
- *   STATE_VACUUMED, where each update sets FLAG_DONE.
+ *   acceleration (MoveSphereWithCollision), and a hit enters STATE_BURST. Each update in
+ *   STATE_BURST creates a HealingBlast of TYPE_LEVEL1 at its position with the picker as owner and
+ *   sets FLAG_DONE.
+ * - In STATE_WAITING a VacuumCommand hands the model to CreateVacuumBomb and enters STATE_VACUUMED,
+ *   where each update sets FLAG_DONE.
  * GadgetPickup::PickupBaseTask's update calls Update and then TestFlags with TEST_DONE, which
  * reports FLAG_DONE, and finishes the task when it is true. Method, member and constant names are
  * inferred, and so are the parameters' pointer, reference and const spellings unless a comment
@@ -141,7 +141,7 @@ class HealingUnit : public GadgetPickup::PickupBase {
      * model pointer is not null places the model at position, turned about the y axis by the
      * rotation's y. */
     virtual void SetTransform(const Vector3 *position, const Angle3 *rotation);
-    /* owner is not used. Clears m_flags and sets bit 1 of m_sweepFlags; builds m_charInfo (a
+    /* owner is not used. Clears m_flags and sets SWEEP_FLAG_BOUNCE; builds m_charInfo (a
      * PickupCharInfo with ID_HEALING_UNIT), installs OnCommand as its command unit's handler,
      * creates its target (CreateTarget with the range 30 and Vacuum), calls its SetName with
      * "HealingUnit" and installs OnSetGrabPosition as its grab position handler; loads the model
@@ -193,9 +193,9 @@ class HealingUnit : public GadgetPickup::PickupBase {
 
     /* While FLAG_ACCELERATE is set, adds field_0x90 * field_0x8C to m_charInfo's acceleration.
      * Advances m_charInfo's position and velocity by IntegrateMotion with that acceleration, a drag
-     * of 1 and dt. While FLAG_SWEEP is set, passes the address of a copy of m_previousPosition, the
-     * movement since it, m_sweepFlags and 10 to fn_801BFC28; when the result is true, moves
-     * m_charInfo to that copy, sets its velocity to the movement divided by dt and enters
+     * of 1 and dt. While FLAG_SWEEP is set, moves a sphere of radius 10 from m_previousPosition to
+     * the new position (MoveSphereWithCollision); when it hits something, puts m_charInfo where the
+     * sphere has come, with the movement that is left divided by dt as its velocity, and enters
      * STATE_BURST. Then stores m_charInfo's position in m_previousPosition and resets its
      * acceleration with Vector3::Clear. */
     void UpdateMotion(float dt);
@@ -232,7 +232,7 @@ class HealingUnit : public GadgetPickup::PickupBase {
     /* 0xA8 */ Matrix34 m_grabMatrix;             /* the last matrix of the grab position handler */
     /* 0xD8 */ boost::weak_ptr<CharInfo> m_owner; /* from the second constructor */
     /* 0xE0 */ BitSet32 m_flags;                  /* Flag bits */
-    /* 0xE4 */ BitSet32 m_sweepFlags;             /* passed to fn_801BFC28 */
+    /* 0xE4 */ BitSet32 m_sweepFlags;             /* SweepFlag bits */
 };
 CHECK_SIZEOF(HealingUnit, 0xE8);
 

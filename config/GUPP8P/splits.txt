@@ -3219,7 +3219,7 @@ Game/AmyMotion.cpp:
 	.sdata      start:0x805EA8C8 end:0x805EA8F0
 	.sdata2     start:0x805F7CD0 end:0x805F7CF0
 
-Game/fn_801B42E0.cpp:
+Game/BirdPathFollower.cpp:
 	.text       start:0x801B4680 end:0x801B4BF0
 	.sdata2     start:0x805F6AC8 end:0x805F6AD8
 
@@ -3278,7 +3278,7 @@ Game/TVehicleCarMove.cpp:
 	.sbss       start:0x805F08F0 end:0x805F0910
 	.sdata2     start:0x805F6B08 end:0x805F6BC8
 
-Game/fn_801BFB70.cpp:
+Game/VehicleCollision.cpp:
 	.text       start:0x801BFF10 end:0x801C096C
 	.ctors      start:0x804AAE1C end:0x804AAE20
 	.sbss       start:0x805F0910 end:0x805F0918

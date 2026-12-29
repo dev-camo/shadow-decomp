@@ -23,10 +23,11 @@ class CollisionResultIterator {
     CollisionResultIterator() : m_node(0) {}
     CollisionResultIterator(CollisionResult *start) : m_node(start) {}
 
-    /* Returns the result at this position (inferred from fn_801BFFD8, whose code differs when it
-     * reads the member itself). The list owns the node. As with AttackWeakListIterator, compare
-     * with the end marker before dereferencing. The list's own functions read the member: with this
-     * operator Insert and the three functions that insert in order get other code. */
+    /* Returns the result at this position (inferred from SweepSphere in Game/VehicleCollision.cpp,
+     * whose code differs when it reads the member itself). The list owns the node. As with
+     * AttackWeakListIterator, compare with the end marker before dereferencing. The list's own
+     * functions read the member: with this operator Insert and the three functions that insert in
+     * order get other code. */
     CollisionResult *operator*() const {
         return m_node;
     }
