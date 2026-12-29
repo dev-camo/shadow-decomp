@@ -34,7 +34,8 @@ ShowAction::ShowAction() : m_state(STATE_START_P1) {
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&ShowAction::OnDraw, this, _1));
     m_project = new CProject();
     if (m_project != 0) {
-        TCsdSystem::Instance()->LoadTexDictionary(m_project, fn_800C02CC("CsdFiles/2P_Start"));
+        TCsdSystem::Instance()->LoadTexDictionary(m_project,
+                                                  GetLocalizedTxdFileName("CsdFiles/2P_Start"));
         m_project->LoadFile(TCsdSystem::Instance()->GetProjectFileName("CsdFiles/2P_Start", false));
         m_project->CreateScenes(0);
     }

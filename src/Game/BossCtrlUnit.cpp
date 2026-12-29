@@ -280,17 +280,17 @@ bool BossCtrlUnit_CheckFirstDamage::Update(float arg) {
 
 BossCtrlUnit_DispGauge::BossCtrlUnit_DispGauge(BossVarParam *param) : BossCtrlUnit(param) {
     m_phase = PHASE_POST_MODE;
-    fn_800BE2EC(true);
+    TGiHPGaugeBoss::SetEnabled(true);
 }
 
 BossCtrlUnit_DispGauge::~BossCtrlUnit_DispGauge() {
-    fn_800BE2EC(false);
+    TGiHPGaugeBoss::SetEnabled(false);
 }
 
 /* Shows the variables' m_hp as a fraction of m_fullHp (a float division: a zero m_fullHp
  * gives an infinite or NaN fraction). */
 bool BossCtrlUnit_DispGauge::Update(float arg) {
-    fn_800BE2DC(m_param->m_hp / m_param->m_fullHp);
+    TGiHPGaugeBoss::SetValue(m_param->m_hp / m_param->m_fullHp);
     return false;
 }
 

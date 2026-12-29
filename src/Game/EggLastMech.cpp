@@ -123,7 +123,7 @@ EggLastMech::~EggLastMech() {
     if (m_probe) {
         CharaColliManagerSingleton::Instance()->Release(&m_probe);
     }
-    fn_800BE2EC(false);
+    TGiHPGaugeBoss::SetEnabled(false);
 }
 
 void EggLastMech::Init(SetAdapter *owner) {
@@ -146,7 +146,7 @@ void EggLastMech::Init(SetAdapter *owner) {
     m_pathNavigator = new PathNavigator(this);
     m_arenaGrid = new ArenaGrid(this);
     m_effectController = new EffectController(this);
-    fn_800BE2EC(true);
+    TGiHPGaugeBoss::SetEnabled(true);
 }
 
 /* When m_slotManager->m_reaction is 0 or more: passes the reaction's message to ShowMessage
@@ -227,7 +227,7 @@ void EggLastMech::Update(float dt) {
     m_model->GetModel()->fn_801A35AC(*parameters, -1);
     m_slotManager->Update();
     fn_800CCE38(m_target.get(), m_model->GetNodePosition(kTargetFrame));
-    fn_800BE2DC(m_health / 150.0f);
+    TGiHPGaugeBoss::SetValue(m_health / 150.0f);
     m_slotSelectedThisFrame = false;
 
     Vector3 position(m_position);

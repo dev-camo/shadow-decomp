@@ -63,7 +63,7 @@ class EnemyDispCommon : public virtual EnemyReferer, public EnemyDispFunc {
     /* 0x20 */ bool field_0x20;
     /* 0x21 */ bool field_0x21;
     /* 0x22 */ bool field_0x22;
-    // The enemy's HP gauge: fn_8019B3A0 assigns it the result of the gauge factory fn_800BED6C
+    // The enemy's HP gauge: fn_8019B3A0 assigns it the result of GiHPGaugeEnemy::Create
     // (0x801A182C-34), destroys the temporary as a shared_ptr<GiHPGaugeEnemy> (0x801A1840) and
     // calls the gauge's SetEnabled with the member's pointee (0x801A1854). Its default
     // constructor (0x801A1D54) and destructor (0x800BEE0C) are shared_ptr's.

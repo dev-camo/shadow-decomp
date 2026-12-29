@@ -47,8 +47,9 @@ class folderTargetWindow {
     /* One target window (the struct's name is inferred; the original constructs and destroys the
      * two as an array of 0x1C-byte objects). */
     struct Window {
-        /* The values of state (names inferred from the motions that Update queues at each
-         * change). An enum: the PS2 release (SLUS-21261) loads a single byte (0x479024). */
+        /* The values of state (names inferred from the motions that Update queues at each change).
+         * An enumeration in the original too: the PS2 release (SLUS-21261) loads a single byte
+         * (0x479024). */
         enum State { STATE_CLOSED, STATE_OPENING, STATE_OPEN, STATE_CLOSING };
 
         /* 0x00 */ State state;

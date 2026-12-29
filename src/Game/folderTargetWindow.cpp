@@ -12,25 +12,14 @@ using Chao::CSD::CProject;
 using Chao::CSD::CSceneList;
 using Chao::CSD::RCPtr;
 
-/* How a window's counts are drawn (names inferred). */
-struct WindowText {
-    /* 0x00 */ int x;
-    /* 0x04 */ int y;
-    /* 0x08 */ float scaleX;
-    /* 0x0C */ float scaleY;
-    /* 0x10 */ TGiNumberDisplay::Color colors[4];
-    /* 0x50 */ float z; /* passed to TGiNumberDisplay::fn_800BCB2C, which does not read it */
-    /* 0x54 */ float spacing;
-    /* 0x58 */ int field_0x58; /* 1 in both entries; no code reads it */
-};
-CHECK_SIZEOF(WindowText, 0x5C);
-
-/* A window's scene, the motions that open and close it and its text (names inferred). */
+/* A window's scene, the motions that open and close it and the layout of its counts (names
+ * inferred). */
 struct WindowData {
     /* 0x00 */ const char *scene;
     /* 0x04 */ const char *openMotion;
     /* 0x08 */ const char *closeMotion;
-    /* 0x0C */ WindowText text;
+    /* DrawCount passes ALIGN_LEFT to Draw; nothing reads the layout's align. */
+    /* 0x0C */ TGiNumberDisplay::Layout layout;
 };
 CHECK_SIZEOF(WindowData, 0x68);
 
@@ -47,7 +36,7 @@ static WindowData s_windowData[2] = {
             {{255, 255, 255, 255}, {128, 128, 128, 255}, {64, 64, 64, 255}, {255, 255, 255, 255}},
             0.0f,
             -2.7f,
-            1,
+            TGiNumberDisplay::ALIGN_CENTER,
         },
     },
     {
@@ -62,7 +51,7 @@ static WindowData s_windowData[2] = {
             {{255, 255, 255, 255}, {128, 128, 128, 255}, {64, 64, 64, 255}, {255, 255, 255, 255}},
             0.0f,
             -2.7f,
-            1,
+            TGiNumberDisplay::ALIGN_CENTER,
         },
     },
 };
@@ -110,11 +99,11 @@ folderTargetWindow::folderTargetWindow(CProject *project) {
 folderTargetWindow::~folderTargetWindow() {}
 
 /* Creates the "Root/TargetWindow" scenes and, when that gives a non-null scene list, gives each
- * window the scene that GetScene returns for the window's scene name (that result is not
- * tested). Then passes lbl_805EE68C and "ad_hpasc1" to the font's fn_800BCEA8, sets the font up
- * for a 64 by 64 texture with 16 by 18 texel glyphs in rows of four, and applies the windows'
- * text settings. The results of fn_800BCEA8 and fn_800BCC54 are not tested: without a matching
- * texture the font has no raster and draws nothing. */
+ * window the scene that GetScene returns for the window's scene name (that result is not tested).
+ * Then passes g_numberTexDictionary and "ad_hpasc1" to the font's FindTexture, sets the font up for
+ * a 64 by 64 texture with 16 by 18 texel glyphs in rows of four, and applies the windows' layouts.
+ * The results of FindTexture and SetupGlyphs are not tested: without a matching texture the font
+ * has no raster and draws nothing. */
 void folderTargetWindow::CreateScenes(CProject *project) {
     m_scenes = project->CreateScenes("Root/TargetWindow", NULL);
 
@@ -125,13 +114,13 @@ void folderTargetWindow::CreateScenes(CProject *project) {
     }
 
     /* The font borrows the texture and raster from TGameInfomation. */
-    m_font.fn_800BCEA8(lbl_805EE68C, "ad_hpasc1");
-    m_font.fn_800BCC54(64, 64, 16, 18, 4);
+    m_font.FindTexture(g_numberTexDictionary, "ad_hpasc1");
+    m_font.SetupGlyphs(64, 64, 16, 18, 4);
     SetupFont();
 }
 
-/* Draws "count/total" for the window's mission, when it exists, at the window's text position: its
- * GetCount for Mission::Counter::Success and its GetMaxCount. Before drawing it passes
+/* Draws "count/total" for the window's mission, when it exists, at the position of the window's
+ * layout: its GetCount for Mission::Counter::Success and its GetMaxCount. Before drawing it passes
  * s_narrowScale to SetHorizontalScale when GetMaxCount returns 100 or more, and 1 otherwise. index
  * selects the window and is not range-checked (Draw passes 0 or 1). sprintf writes into a 16-byte
  * buffer without a length limit, so the two numbers together must take at most 14 characters. */
@@ -151,7 +140,8 @@ void folderTargetWindow::DrawCount(int index) {
             SetHorizontalScale(1.0f);
         }
 
-        m_font.fn_800BC7BC(text, 0, s_windowData[index].text.x, s_windowData[index].text.y);
+        m_font.Draw(text, TGiNumberDisplay::ALIGN_LEFT, s_windowData[index].layout.x,
+                    s_windowData[index].layout.y);
     }
 }
 
@@ -296,22 +286,22 @@ bool folderTargetWindow::Update() {
  * second window's settings are the ones that stay. */
 void folderTargetWindow::SetupFont() {
     for (int i = 0; i < 2; i++) {
-        const WindowText *text = &s_windowData[i].text;
+        const TGiNumberDisplay::Layout *layout = &s_windowData[i].layout;
 
-        m_font.fn_800BCB7C(text->colors);
-        m_font.fn_800BCB2C(text->z);
-        m_font.SetScale(text->scaleX, text->scaleY);
-        m_font.SetSpacing(text->spacing);
+        m_font.SetColors(layout->colors);
+        m_font.SetDepth(layout->depth);
+        m_font.SetScale(layout->scaleX, layout->scaleY);
+        m_font.SetSpacing(layout->spacing);
     }
 }
 
-/* Sets the font's scales from each window's text settings in turn, the horizontal one multiplied
- * by scale, so the second window's values are the ones that stay. */
+/* Sets the font's scales from each window's layout in turn, the horizontal one multiplied by scale,
+ * so the second window's values are the ones that stay. */
 void folderTargetWindow::SetHorizontalScale(float scale) {
     for (int i = 0; i < 2; i++) {
-        const WindowText *text = &s_windowData[i].text;
+        const TGiNumberDisplay::Layout *layout = &s_windowData[i].layout;
 
-        m_font.SetScale(text->scaleX * scale, text->scaleY);
+        m_font.SetScale(layout->scaleX * scale, layout->scaleY);
     }
 }
 

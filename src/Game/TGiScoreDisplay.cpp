@@ -152,10 +152,10 @@ TGiScoreDisplayImpl::TGiScoreDisplayImpl() {
         {255, 255, 255, 255}, {128, 128, 128, 255}, {64, 64, 64, 255}, {255, 255, 255, 255}};
     for (int i = 0; i < 5; i++) {
         m_numbers[i] = boost::shared_ptr<TGiNumberDisplay>(new TGiNumberDisplay);
-        m_numbers[i]->fn_800BCEA8(lbl_805EE68C, "ad_hpasc1");
-        m_numbers[i]->fn_800BCC54(64, 64, 16, 18, 4);
-        m_numbers[i]->fn_800BCB7C(colors);
-        m_numbers[i]->fn_800BCB2C(-2.7f);
+        m_numbers[i]->FindTexture(g_numberTexDictionary, "ad_hpasc1");
+        m_numbers[i]->SetupGlyphs(64, 64, 16, 18, 4);
+        m_numbers[i]->SetColors(colors);
+        m_numbers[i]->SetDepth(-2.7f);
     }
     m_pulse = 1.0f;
 }
@@ -187,13 +187,13 @@ void TGiScoreDisplayImpl::OnDraw(RednerDrawArgs &args) {
             if (g_gameState.displayFlags.isShown[2]) {
                 drawn = true;
                 FormatTime(text, time);
-                m_numbers[4]->fn_800BC7BC(text, 1, 320.0f, 41.0f);
+                m_numbers[4]->Draw(text, TGiNumberDisplay::ALIGN_CENTER, 320.0f, 41.0f);
             }
         }
         if (!drawn) {
             time = PlayTime(g_gameState.clock.stageTime);
             FormatTime(text, time);
-            m_numbers[0]->fn_800BC7BC(text, 1, 320.0f, 41.0f);
+            m_numbers[0]->Draw(text, TGiNumberDisplay::ALIGN_CENTER, 320.0f, 41.0f);
         }
 
         /* Each player's two stars show the rounds that player has won. */
@@ -239,21 +239,21 @@ void TGiScoreDisplayImpl::OnDraw(RednerDrawArgs &args) {
 
         time = PlayTime(g_gameState.clock.stageTime);
         FormatTime(text, time);
-        m_numbers[0]->fn_800BC7BC(text, 1, 320.0f, 41.0f);
+        m_numbers[0]->Draw(text, TGiNumberDisplay::ALIGN_CENTER, 320.0f, 41.0f);
 
         sprintf(text, "%08d", playerStatus->m_scores.m_normalScore);
-        m_numbers[1]->fn_800BC7BC(text, 1, 320.0f, 61.0f);
+        m_numbers[1]->Draw(text, TGiNumberDisplay::ALIGN_CENTER, 320.0f, 61.0f);
         sprintf(text, "%07d", playerStatus->m_scores.m_heroScore);
-        m_numbers[2]->fn_800BC7BC(text, 0, 477.0f, 61.0f);
+        m_numbers[2]->Draw(text, TGiNumberDisplay::ALIGN_LEFT, 477.0f, 61.0f);
         sprintf(text, "%07d", playerStatus->m_scores.m_darkScore);
-        m_numbers[3]->fn_800BC7BC(text, 0, 54.0f, 61.0f);
+        m_numbers[3]->Draw(text, TGiNumberDisplay::ALIGN_LEFT, 54.0f, 61.0f);
 
         if (g_gameState.clock.timeLimit > 0.0f) {
             time = PlayTime(g_gameState.clock.remainingTime);
             UpdateRemainingTime(m_numbers[4], time);
             if (g_gameState.displayFlags.isShown[2]) {
                 FormatTime(text, time);
-                m_numbers[4]->fn_800BC7BC(text, 1, 320.0f, 100.0f);
+                m_numbers[4]->Draw(text, TGiNumberDisplay::ALIGN_CENTER, 320.0f, 100.0f);
             }
         }
     }
@@ -269,7 +269,7 @@ void TGiScoreDisplayImpl::UpdateRemainingTime(boost::shared_ptr<TGiNumberDisplay
     } else if (time.m_seconds < 30) {
         colors[0].green = colors[1].green = colors[2].green = colors[3].green = 0;
     }
-    numbers->fn_800BCB7C(colors);
+    numbers->SetColors(colors);
 
     /* A step is each new minute, then every 10 seconds of the last minute, every 5 seconds below
      * 30 and every second below 10. */

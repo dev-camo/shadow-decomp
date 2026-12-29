@@ -237,7 +237,7 @@ bool StageManager::stageInitialize() {
     LoadLights();
     Vibration::Manager::Instance()->Start();
     EventControl::Instance()->Initialize();
-    fn_800C03AC();
+    TGameInfomation::Create();
 
     const StageInfo *record =
         StageInfoTable::Instance()->FindRecord(g_gameState.currentStage.GetStageNumber());
@@ -285,7 +285,7 @@ bool StageManager::stageFinalize() {
     MessageManager::Instance()->Close();
     Singleton<TTextureChangeManager, CreateStatic<TTextureChangeManager> >::Instance()
         ->fn_8004FF84();
-    fn_800C0388();
+    TGameInfomation::Close();
     EventControl::Instance()->Finalize();
     AudioManager::Instance()->EndStageSE(g_gameState.sequence.keepBgm);
     UnloadScoreData();

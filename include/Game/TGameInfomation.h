@@ -5,45 +5,42 @@
 #include "layout_check.h"
 
 /* TGameInfomation (class name from RTTI, with Task as its only base): parent task for the in-game
- * HUD tasks. Its constructor (0x800C0488) loads "number.txd" into lbl_805EE68C if not already
- * loaded, creates the HUD child tasks unless g_gameState.currentStage.isEvent (0xB4) is set,
- * and stores the TGiPause child in g_giPause. Its destructor (0x800C040C) tears down mission and
- * enemy gauge state and releases lbl_805EE68C. */
+ * HUD tasks. Unless g_gameState.currentStage.isEvent is set, its constructor (USA (GUPE8P)
+ * 0x800C0488) loads "number.txd" into g_numberTexDictionary if not already loaded, creates the HUD
+ * child tasks and remembers the TGiPause among them. Its destructor (0x800C040C) tears down mission
+ * and enemy gauge state and releases g_numberTexDictionary. The names of the static functions are
+ * inferred, and so is that they are members: they take no object. */
 class TGameInfomation : public Task {
   public:
     /* Constructs the in-game HUD task under parent and spawns its child tasks. */
     explicit TGameInfomation(Task *parent);
     virtual ~TGameInfomation();
+
+    /* Creates the task under the Scene root unless there is one. */
+    static void Create();
+    /* Finishes the task that Create made and forgets it, when there is one. */
+    static void Close();
+    /* Finishes the pause screen's task and forgets it. Returns false when there is none. */
+    static bool ClosePause();
 };
 CHECK_SIZEOF(TGameInfomation, 0x28);
 
 struct RwTexDictionary;
 
-extern "C" {
 /* The "number.txd" texture dictionary that TGameInfomation's constructor loads and its destructor
- * releases (USA 0x805EE68C); null while no TGameInfomation exists. */
-extern RwTexDictionary *lbl_805EE68C;
-/* Defined in TGameInfomation.cpp (purpose unknown); ResultTask uses it as the index of the style
- * of its lines (0 or 1). */
-extern u32 g_gameInfomationUnk_805EE690;
-/* Formats name, the language suffix ("_JP", "_EN", ...) that g_gameState.languageSettings.language
- * selects and ".txd" into a 0x40-byte static buffer, replaces the buffer's contents with the copy
- * that RsPathnameCreate makes of them and returns the buffer (behaviour inferred from its body;
- * requires non-null name, one of the six languages in g_gameState, non-null result from
- * RsPathnameCreate, the complete formatted path including its NUL terminator under 0x40 bytes --
- * with the 3-byte language suffix and 4-byte ".txd" extension, name can be at most 56 bytes -- and
- * the normalized copy returned by RsPathnameCreate including NUL under 0x40 bytes; subsequent calls
- * overwrite the returned static buffer). */
-const char *fn_800C02CC(const char *name);
-/* Finishes the active TGiPause task (g_giPause), clears g_giPause, and returns true; returns false
- * when g_giPause is null (behaviour inferred). */
-bool fn_800C0358(void);
-/* Finishes the active TGameInfomation task (g_gameInfomation) and clears g_gameInfomation when
- * non-null (behaviour inferred). */
-void fn_800C0388(void);
-/* Creates the singleton TGameInfomation task under the Scene root and stores it in g_gameInfomation
- * when g_gameInfomation is null (behaviour inferred). */
-void fn_800C03AC(void);
-}
+ * releases (name inferred); null while no TGameInfomation exists. */
+extern RwTexDictionary *g_numberTexDictionary;
+/* Which of its lines' two layouts ResultTask uses (name inferred). Nothing writes it here, in the
+ * PS2 release (SLUS-21261, 0x9C0098) or in the North American Xbox release (0x55956C), and the two
+ * layouts of every line are the same. It is a word in the GameCube releases and a single byte in
+ * the PS2 release (0x4BF8D4), so an enumeration in the original, whose values are unknown. */
+extern u32 g_resultLayoutIndex;
+/* Returns the file name of a texture dictionary for the text language (name inferred): name, the
+ * suffix ("_JP", "_EN", ...) that g_gameState.languageSettings.language selects and ".txd",
+ * normalized by RsPathnameCreate. The result stands in a static buffer of 0x40 bytes, which the
+ * next call overwrites. Both the text and its normalized copy have to fit into it with their NUL:
+ * name can be at most 56 bytes, as the suffix has 3 and the extension 4. name, the language and the
+ * result of RsPathnameCreate are used without a check. */
+const char *GetLocalizedTxdFileName(const char *name);
 
 #endif

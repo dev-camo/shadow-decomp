@@ -70,7 +70,8 @@ GiGameOver::GiGameOver(Task *parent) : Task(parent) {
 
     m_project = new CProject;
     if (m_project != 0) {
-        TCsdSystem::Instance()->LoadTexDictionary(m_project, fn_800C02CC(s_projectName));
+        TCsdSystem::Instance()->LoadTexDictionary(m_project,
+                                                  GetLocalizedTxdFileName(s_projectName));
         m_project->LoadFile(TCsdSystem::Instance()->GetProjectFileName(s_projectName, false));
         m_project->CreateScenes(0);
 

@@ -25,7 +25,7 @@ using SonicteamUSA::System::Camera::Get2DDrawRectangle;
 using SonicteamUSA::System::Camera::GetScreenRectangle;
 using SonicteamUSA::System::Camera::Transform3DTo2D;
 
-/* The project that every gauge copies; fn_800BECF8 loads it and fn_800BECB0 deletes it. */
+/* The project that every gauge copies; LoadProject loads it and ReleaseProject deletes it. */
 static CProject *s_project;
 
 /* The gauge itself: a copy of the CSD project HPBar, drawn through a draw layer. */
@@ -272,18 +272,18 @@ void GiHPGaugeEnemy::SetWidth(float width) {
     m_impl->SetWidth(width);
 }
 
-extern "C" boost::shared_ptr<GiHPGaugeEnemy> fn_800BED6C(void) {
+boost::shared_ptr<GiHPGaugeEnemy> GiHPGaugeEnemy::Create() {
     boost::shared_ptr<GiHPGaugeEnemy> gauge(new GiHPGaugeEnemy);
 
     return gauge;
 }
 
-extern "C" void fn_800BECF8(void) {
+void GiHPGaugeEnemy::LoadProject() {
     s_project = new CProject;
     s_project->LoadFile(TCsdSystem::Instance()->GetProjectFileName("CsdFiles/HPBar", false));
 }
 
-extern "C" void fn_800BECB0(void) {
+void GiHPGaugeEnemy::ReleaseProject() {
     if (s_project != 0) {
         delete s_project;
     }

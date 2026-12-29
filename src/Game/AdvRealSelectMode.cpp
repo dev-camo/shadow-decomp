@@ -961,8 +961,8 @@ void Phase::phaseImpl::DrawInfoPanel() {
                 char score[0x20];
                 sprintf(score, "%8d", record.missions[i].highScore);
                 Singleton<AdvDigitFontLoader, CreateStatic<AdvDigitFontLoader> >::Instance()
-                    ->m_font->fn_800BC7BC(score, 0, scoreItem.x,
-                                          s_digitOffsetY + (scoreItem.y - 18.0f * s_digitScaleY));
+                    ->m_font->Draw(score, TGiNumberDisplay::ALIGN_LEFT, scoreItem.x,
+                                   s_digitOffsetY + (scoreItem.y - 18.0f * s_digitScaleY));
                 char time[0x20];
                 if (record.missions[i].bestTime.m_minutes == 99 &&
                     record.missions[i].bestTime.m_seconds == 59 &&
@@ -974,8 +974,8 @@ void Phase::phaseImpl::DrawInfoPanel() {
                             record.missions[i].bestTime.m_centiseconds);
                 }
                 Singleton<AdvDigitFontLoader, CreateStatic<AdvDigitFontLoader> >::Instance()
-                    ->m_font->fn_800BC7BC(time, 0, timeItem.x,
-                                          s_digitOffsetY + (timeItem.y - 18.0f * s_digitScaleY));
+                    ->m_font->Draw(time, TGiNumberDisplay::ALIGN_LEFT, timeItem.x,
+                                   s_digitOffsetY + (timeItem.y - 18.0f * s_digitScaleY));
             } else {
                 Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()->Draw(
                     0x16B0, 1, rankItem.x, rankItem.y * scale, false);
@@ -1012,9 +1012,9 @@ void Phase::phaseImpl::DrawInfoPanel() {
                     record.missions[Mission::Type::Normal].bestTime.m_seconds,
                     record.missions[Mission::Type::Normal].bestTime.m_centiseconds);
         }
-        Singleton<AdvDigitFontLoader, CreateStatic<AdvDigitFontLoader> >::Instance()
-            ->m_font->fn_800BC7BC(time, 0, layout.items[3][1].x,
-                                  s_digitOffsetY + (layout.items[3][1].y - 18.0f * s_digitScaleY));
+        Singleton<AdvDigitFontLoader, CreateStatic<AdvDigitFontLoader> >::Instance()->m_font->Draw(
+            time, TGiNumberDisplay::ALIGN_LEFT, layout.items[3][1].x,
+            s_digitOffsetY + (layout.items[3][1].y - 18.0f * s_digitScaleY));
         break;
     }
     case PANEL_PROGRESS_COUNT: {
@@ -1022,8 +1022,8 @@ void Phase::phaseImpl::DrawInfoPanel() {
         sprintf(count, "%02d/71", save->m_current.game.rankACount);
         Singleton<AdvDigitFontLoader, CreateStatic<AdvDigitFontLoader> >::Instance()
             ->m_font->SetScale(1.0f, 1.0f);
-        Singleton<AdvDigitFontLoader, CreateStatic<AdvDigitFontLoader> >::Instance()
-            ->m_font->fn_800BC7BC(count, 0, s_countX, s_countY);
+        Singleton<AdvDigitFontLoader, CreateStatic<AdvDigitFontLoader> >::Instance()->m_font->Draw(
+            count, TGiNumberDisplay::ALIGN_LEFT, s_countX, s_countY);
         break;
     }
     }

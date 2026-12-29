@@ -106,7 +106,7 @@ class TPjsCsd {
 CHECK_SIZEOF(TPjsCsd, 0x54);
 CHECK_SIZEOF(TPjsCsd::MotionRequest, 0x2C);
 
-/* While it is false, TPjsCsd::Draw draws nothing and TGiNumberDisplay::fn_800BC7BC returns without
+/* While it is false, TPjsCsd::Draw draws nothing and TGiNumberDisplay::Draw returns without
  * drawing. It starts as true and nothing in the game writes it. The name and the type are inferred:
  * the code only tests the byte. */
 extern bool g_isCsdDrawEnabled;

@@ -31,27 +31,27 @@ class HPGauge : public PartsBase {
 CHECK_SIZEOF(HPGauge, 0x28);
 
 /* Requires a live diablon: diablon is dereferenced unchecked. The gauge task is created beneath
- * diablon->m_executer (set by the executer before CreateParts creates this part); a null
- * m_executer would give a gauge task without a parent, which Task's constructor accepts. A failed
- * allocation leaves m_gauge null, so Update does nothing, but fn_800BE2EC still switches the
- * shared gauge on. */
+ * diablon->m_executer (set by the executer before CreateParts creates this part); a null m_executer
+ * would give a gauge task without a parent, which Task's constructor accepts. A failed allocation
+ * leaves m_gauge null, so Update does nothing, but SetEnabled still switches the shared gauge
+ * on. */
 HPGauge::HPGauge(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon)
     : PartsBase(parent, "HPGauge", diablon) {
     m_gauge = new TGiHPGaugeBoss(diablon->m_executer);
-    fn_800BE2EC(true);
+    TGiHPGaugeBoss::SetEnabled(true);
 }
 
 HPGauge::~HPGauge() {}
 
 /* While the gauge is set, passes the boss's health ratio (Diablon::GetHpRatio) to the shared gauge
- * value (fn_800BE2DC), or clears the gauge once it or a task above it has finished. The gauge and
+ * value (SetValue), or clears the gauge once it or a task above it has finished. The gauge and
  * every task on its parent chain must still be live for that walk. dt is not used. */
 void HPGauge::Update(float dt) {
     if (m_gauge != 0) {
         if (!m_gauge->IsAlive()) {
             m_gauge = 0;
         } else {
-            fn_800BE2DC(m_diablon->GetHpRatio());
+            TGiHPGaugeBoss::SetValue(m_diablon->GetHpRatio());
         }
     }
 }

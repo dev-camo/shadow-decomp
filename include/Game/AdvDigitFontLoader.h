@@ -22,9 +22,9 @@ class AdvDigitFontLoader {
     /* Loads "number.txd" with fn_80039650 on UnkObjectSingleton_80014534::Instance(), allocates a
      * TGiNumberDisplay (requires allocation to succeed; dereferences m_font unconditionally after
      * assignment), binds texture "ad_hpasc1", and sets layout (64, 64, 16, 18, 4). Returns false
-     * without allocating if fn_80039650 returns null; otherwise returns true even if fn_800BCEA8
-     * or fn_800BCC54 returns false (a usable font requires "ad_hpasc1" to exist in "number.txd"
-     * and both setup calls to succeed). Calling again without Unload() overwrites m_txd without
+     * without allocating if fn_80039650 returns null; otherwise returns true even if FindTexture or
+     * SetupGlyphs returns false (a usable font requires "ad_hpasc1" to exist in "number.txd" and
+     * both setup calls to succeed). Calling again without Unload() overwrites m_txd without
      * releasing the previous dictionary. */
     bool Load();
     /* Resets m_font and releases m_txd via RasterCacheDestroyTexDictionary if non-null, clearing
