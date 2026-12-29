@@ -151,7 +151,7 @@ MessageManager::MessageManager() {
     m_queue.reserve(64);
 }
 
-void MessageManager::Open(const boost::weak_ptr<TMessageDisp> &messageDisp) {
+void MessageManager::Open(boost::weak_ptr<TMessageDisp> messageDisp) {
     Close();
     m_messageDisp = messageDisp;
     m_task = new MessageTask(RenderLevelManager::Instance()->GetLevel(RenderLevel_SpriteFront));

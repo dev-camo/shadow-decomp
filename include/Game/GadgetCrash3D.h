@@ -70,7 +70,9 @@ struct EffectCrash3DParams {
 CHECK_SIZEOF(EffectCrash3DParams, 0x3C);
 
 /* What a TObjEffCrash3DR is made from. The members are the ones that the implicit copy assignment
- * (USA (GUPE8P) 0x8015F140) copies: it skips the bytes at 0x4B and 0x55-0x57, which are padding. */
+ * (USA (GUPE8P) 0x8015F140) copies: it skips the bytes at 0x4B and 0x55-0x57, which are padding.
+ * The North American Xbox release passes the character info by value to both constructors that take
+ * one (0x179330 and 0x179240). */
 struct EffectCrash3DRParams {
     /* An entry of the table that the next constructor reads: a scale of 1 in each axis, a time of
      * 300 and zero elsewhere. */
@@ -78,10 +80,10 @@ struct EffectCrash3DRParams {
     /* Copies the entry kind of a table with 32 entries; a kind from 32 up copies nothing, and a
      * negative one is not caught. Then it takes the Gadget root as the parent, and the position,
      * the rotation and the rotate order of the character info. */
-    EffectCrash3DRParams(const boost::shared_ptr<CharInfo> &charInfo, int kind);
+    EffectCrash3DRParams(boost::shared_ptr<CharInfo> charInfo, int kind);
     /* The same without the table: the other members get the values that all its entries have,
      * except groundY, which is the height of the character info. */
-    EffectCrash3DRParams(const boost::shared_ptr<CharInfo> &charInfo);
+    EffectCrash3DRParams(boost::shared_ptr<CharInfo> charInfo);
 
     /* 0x00 */ Task *parent;
     /* 0x04 */ Vector3 position;

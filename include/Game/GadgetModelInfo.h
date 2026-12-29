@@ -173,15 +173,16 @@ class GadgetModelInfo {
 
     /* Create the collision for a character info, which also gets the rotate order of the setting.
      * They return false when the data has no such collision, its file is not loaded, or the
-     * character info does not exist any more. */
-    bool EnableCollisionSetting(int id, const boost::weak_ptr<CharInfo> &info);
-    bool EnableCollisionSetting(const char *name, const boost::weak_ptr<CharInfo> &info);
+     * character info does not exist any more. The North American Xbox release passes info by value
+     * to these six functions (0x17D540 to 0x17DD50). */
+    bool EnableCollisionSetting(int id, boost::weak_ptr<CharInfo> info);
+    bool EnableCollisionSetting(const char *name, boost::weak_ptr<CharInfo> info);
     /* Checks the index, but not whether the character info exists. */
     bool EnableCollisionSettingSub(int index, boost::weak_ptr<CharInfo> info);
     /* The same for a collision that follows a motion, without the check of the character info. The
      * motion has to be set up; of several with the id or the name, the last one counts. */
-    bool EnableCollisionSetting(int id, const boost::weak_ptr<CharInfo> &info, int motionId);
-    bool EnableCollisionSetting(const char *name, const boost::weak_ptr<CharInfo> &info,
+    bool EnableCollisionSetting(int id, boost::weak_ptr<CharInfo> info, int motionId);
+    bool EnableCollisionSetting(const char *name, boost::weak_ptr<CharInfo> info,
                                 const char *motionName);
     bool EnableCollisionSetting(int index, boost::weak_ptr<CharInfo> info, _stMtnPlayWork *motion);
     /* Delete a collision and return whether it existed. */

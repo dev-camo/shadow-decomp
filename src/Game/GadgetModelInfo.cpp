@@ -758,7 +758,7 @@ bool GadgetModelInfo::EnableCollisionSettingSub(int index, boost::weak_ptr<CharI
     return false;
 }
 
-bool GadgetModelInfo::EnableCollisionSetting(int id, const boost::weak_ptr<CharInfo> &info) {
+bool GadgetModelInfo::EnableCollisionSetting(int id, boost::weak_ptr<CharInfo> info) {
     if (info.expired()) {
         return false;
     }
@@ -770,8 +770,7 @@ bool GadgetModelInfo::EnableCollisionSetting(int id, const boost::weak_ptr<CharI
     return false;
 }
 
-bool GadgetModelInfo::EnableCollisionSetting(const char *name,
-                                             const boost::weak_ptr<CharInfo> &info) {
+bool GadgetModelInfo::EnableCollisionSetting(const char *name, boost::weak_ptr<CharInfo> info) {
     if (name == 0 || info.expired()) {
         return false;
     }
@@ -804,8 +803,7 @@ bool GadgetModelInfo::EnableCollisionSetting(int index, boost::weak_ptr<CharInfo
     return false;
 }
 
-bool GadgetModelInfo::EnableCollisionSetting(int id, const boost::weak_ptr<CharInfo> &info,
-                                             int motionId) {
+bool GadgetModelInfo::EnableCollisionSetting(int id, boost::weak_ptr<CharInfo> info, int motionId) {
     _stMtnPlayWork *motion = 0;
     for (std::list<MotionEntry>::iterator it = m_motions.begin(); it != m_motions.end(); ++it) {
         if (motionId == it->motionInfo->id) {
@@ -823,8 +821,7 @@ bool GadgetModelInfo::EnableCollisionSetting(int id, const boost::weak_ptr<CharI
     return false;
 }
 
-bool GadgetModelInfo::EnableCollisionSetting(const char *name,
-                                             const boost::weak_ptr<CharInfo> &info,
+bool GadgetModelInfo::EnableCollisionSetting(const char *name, boost::weak_ptr<CharInfo> info,
                                              const char *motionName) {
     if (name == 0 || motionName == 0) {
         return false;

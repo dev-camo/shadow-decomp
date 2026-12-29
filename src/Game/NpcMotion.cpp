@@ -125,8 +125,8 @@ void NpcMotion::SyncAfterStep(const Vector3 &offset) {
 }
 
 /* Not checked: that the clone was made, and that the world of its WorldParm exists. */
-MotionBinding *NpcMotion::CreateModel(boost::shared_ptr<PlayerBase> owner, _stMtnPlayWork *work,
-                                      int resourceKey, int index) {
+MotionBinding *NpcMotion::CreateModel(const boost::shared_ptr<PlayerBase> &owner,
+                                      _stMtnPlayWork *work, int resourceKey, int index) {
     RpClump *clump =
         static_cast<RpClump *>(ResourceManager::Instance()->GetData(resourceKey, index));
     MotionBinding *model = 0;

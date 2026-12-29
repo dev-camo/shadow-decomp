@@ -45,10 +45,11 @@ class NpcMotion : public PlayerMotion {
     /* Make and delete a model that moves with the motion control work. CreateModel clones the clump
      * that the character's archive has as file number index, puts the clone into its world and
      * gives it the material parameters of the owner's motion. It returns null without work or
-     * without the file. DestroyModel accepts null. */
+     * without the file. DestroyModel accepts null. The North American Xbox release passes owner by
+     * reference (0xADC20). */
     static void DestroyModel(MotionBinding *model);
-    static MotionBinding *CreateModel(boost::shared_ptr<PlayerBase> owner, _stMtnPlayWork *work,
-                                      int resourceKey, int index);
+    static MotionBinding *CreateModel(const boost::shared_ptr<PlayerBase> &owner,
+                                      _stMtnPlayWork *work, int resourceKey, int index);
 
     /* 0x458 */ boost::shared_ptr<Npc> m_npcOwner;
 };

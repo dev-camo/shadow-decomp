@@ -38,8 +38,8 @@ class HideCommand : public NpcCommand {
   public:
     HideCommand();
     virtual ~HideCommand();
-    virtual void Execute(boost::weak_ptr<CharInfo> receiver); /* 0x80073320 */
-    virtual const char *GetName() const;                      /* 0x80073318 */
+    virtual void Execute(const boost::weak_ptr<CharInfo> &receiver); /* 0x80073320 */
+    virtual const char *GetName() const;                             /* 0x80073318 */
 };
 CHECK_SIZEOF(HideCommand, 0x14);
 
@@ -58,8 +58,8 @@ class ShowCommand : public NpcCommand {
 
     ShowCommand(Reason reason, int priority);
     virtual ~ShowCommand();
-    virtual void Execute(boost::weak_ptr<CharInfo> receiver); /* 0x80073050 */
-    virtual const char *GetName() const;                      /* 0x80073048 */
+    virtual void Execute(const boost::weak_ptr<CharInfo> &receiver); /* 0x80073050 */
+    virtual const char *GetName() const;                             /* 0x80073048 */
 
     /* 0x14 */ Reason m_reason;
 };
@@ -73,9 +73,9 @@ class EnemyDeadByPlayerCommand : public NpcCommand {
   public:
     EnemyDeadByPlayerCommand(EnemyGroup group, int count);
     virtual ~EnemyDeadByPlayerCommand();
-    virtual void Execute(boost::weak_ptr<CharInfo> receiver); /* 0x80072EE4 */
-    virtual std::string GetDescription() const;               /* 0x80072E68 */
-    virtual const char *GetName() const;                      /* 0x80072ED8 */
+    virtual void Execute(const boost::weak_ptr<CharInfo> &receiver); /* 0x80072EE4 */
+    virtual std::string GetDescription() const;                      /* 0x80072E68 */
+    virtual const char *GetName() const;                             /* 0x80072ED8 */
     /* 0x14 */ EnemyGroup m_group;
     /* 0x18 */ int m_count;
 };

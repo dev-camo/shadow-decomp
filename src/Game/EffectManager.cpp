@@ -299,8 +299,8 @@ boost::weak_ptr<EffectElement> EffectManager::Create(EffectLaunchInfo *info, int
     return boost::weak_ptr<EffectElement>(element);
 }
 
-boost::weak_ptr<EffectElement>
-EffectManager::Create(const boost::shared_ptr<EffectLaunchInfo> &info, int id) {
+boost::weak_ptr<EffectElement> EffectManager::Create(boost::shared_ptr<EffectLaunchInfo> info,
+                                                     int id) {
     return Create(info.get(), id);
 }
 

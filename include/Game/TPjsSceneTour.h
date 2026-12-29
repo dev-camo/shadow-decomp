@@ -107,8 +107,9 @@ class TPjsSceneTourList {
     /* Shows or hides the tour with that name; returns false when there is none. A hidden tour is
      * still updated. */
     bool SetVisible(const char *name, bool isVisible);
-    /* Draws the scene of every visible tour with textures; always returns true. */
-    bool Draw(const Chao::CSD::RCPtr<Chao::CSD::CTexList> &textures);
+    /* Draws the scene of every visible tour with textures; always returns true. The North American
+     * Xbox release passes textures by value (0x15750). */
+    bool Draw(Chao::CSD::RCPtr<Chao::CSD::CTexList> textures);
     /* Calls Update(true) on every tour; returns whether any of them returned true. */
     bool Update();
     /* Stops every tour. */

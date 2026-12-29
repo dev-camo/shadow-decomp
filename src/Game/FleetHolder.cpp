@@ -728,7 +728,7 @@ void EggFleet::OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &p
     }
 }
 
-void EggFleet::DamageCallback(float damage, const boost::shared_ptr<CharInfo> &attacker) {
+void EggFleet::DamageCallback(float damage, boost::shared_ptr<CharInfo> attacker) {
     if (!field_0x38.Test(1) && field_0x34 != 2) {
         EggFleetData *data = dynamic_cast<EggFleetData *>(field_0x8->m_adapterState);
         data->m_health -= damage;

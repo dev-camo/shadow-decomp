@@ -147,7 +147,7 @@ EffectCrash3DRParams::EffectCrash3DRParams() {
     rotateOrder = ROTATE_ORDER_XYZ;
 }
 
-EffectCrash3DRParams::EffectCrash3DRParams(const boost::shared_ptr<CharInfo> &charInfo) {
+EffectCrash3DRParams::EffectCrash3DRParams(boost::shared_ptr<CharInfo> charInfo) {
     parent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget);
     position = charInfo->m_position;
     rotation.x = charInfo->m_rotation.x;
@@ -168,7 +168,7 @@ EffectCrash3DRParams::EffectCrash3DRParams(const boost::shared_ptr<CharInfo> &ch
     rotateOrder = charInfo->m_rotateOrder;
 }
 
-EffectCrash3DRParams::EffectCrash3DRParams(const boost::shared_ptr<CharInfo> &charInfo, int kind) {
+EffectCrash3DRParams::EffectCrash3DRParams(boost::shared_ptr<CharInfo> charInfo, int kind) {
     if (kind < 32) {
         *this = s_crash3DRParams[kind];
     }

@@ -54,7 +54,7 @@ static void StoreChar(boost::shared_ptr<CharInfo> hit, void *arg) {
     }
 }
 
-Rocket::Rocket(const boost::weak_ptr<CharInfo> &owner) {
+Rocket::Rocket(boost::weak_ptr<CharInfo> owner) {
     m_owner = owner;
     m_state = STATE_WAITING;
     m_timer = 0.0f;

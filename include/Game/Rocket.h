@@ -59,13 +59,14 @@ class Rocket {
         FLAG_FINISHED = 2
     };
 
-    /* owner is the base's character info. Stores it, enters STATE_WAITING and zeroes the timer;
-     * builds the character info with its command unit and handler (OnCommand); copies the
-     * position and rotation of the owner when it still exists (its weak pointer locks); loads the
-     * model, attaches the character info to the "area" and "rocket" nodes, installs OnCollision
-     * as the model's collision callback and places the model (UpdateModelMatrix). It does not
-     * set the start, the velocity or the distance: RocketBase::UpdateModelMatrix does. */
-    Rocket(const boost::weak_ptr<CharInfo> &owner);
+    /* owner is the base's character info (passed by value in the North American Xbox release,
+     * 0x1AE260). Stores it, enters STATE_WAITING and zeroes the timer; builds the character info
+     * with its command unit and handler (OnCommand); copies the position and rotation of the owner
+     * when it still exists (its weak pointer locks); loads the model, attaches the character info
+     * to the "area" and "rocket" nodes, installs OnCollision as the model's collision callback and
+     * places the model (UpdateModelMatrix). It does not set the start, the velocity or the
+     * distance: RocketBase::UpdateModelMatrix does. */
+    Rocket(boost::weak_ptr<CharInfo> owner);
     /* Passes field_0x68 to fn_8034DB60 before the members are destroyed. */
     ~Rocket();
 

@@ -130,8 +130,8 @@ class EggFleet {
      * state 2, lowers the owner's stored health; below 0.0001 it sets flag 1, clears flag 3 and
      * passes the configuration's m_scoreId to AddScore for the attacker, otherwise it sets flag 3
      * and field_0x44 to 0.5. The North American Xbox release prints the function's name with both
-     * numbers (0x1C26F0). */
-    void DamageCallback(float damage, const boost::shared_ptr<CharInfo> &attacker);
+     * numbers, and passes attacker by value (0x1C26F0). */
+    void DamageCallback(float damage, boost::shared_ptr<CharInfo> attacker);
     /* The damage callback of the fleet's collision: applies the hit's damage. */
     void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Reads the owner's position and rotation into the character info and resets the state. */
