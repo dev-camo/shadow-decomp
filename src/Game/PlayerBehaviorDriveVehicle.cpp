@@ -59,7 +59,7 @@ bool DriveVehicle::CanInitialize(Type::Id, const InitializeArgs &args) {
     const InitializeArgsDriveVehicle &vehicleArgs =
         static_cast<const InitializeArgsDriveVehicle &>(args);
     boost::shared_ptr<Vehicle::TVehicleBase> vehicle = vehicleArgs.m_vehicle.lock();
-    if (vehicle.get() != 0 && vehicle->fn_801B67C4().expired()) {
+    if (vehicle.get() != 0 && vehicle->GetDriver().expired()) {
         return true;
     }
     return false;
@@ -76,13 +76,13 @@ void DriveVehicle::Initialize(Type::Id, const InitializeArgs &args) {
     }
     boost::weak_ptr<CharInfo> driver =
         m_player->m_options->GetOption(PlayerOptions::OPTION_INTERNAL);
-    if (!vehicle->fn_801B67CC(driver)) {
+    if (!vehicle->SetDriver(driver)) {
         m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Idle));
         return;
     }
     boost::weak_ptr<CharInfo> shotOwner =
         m_player->m_options->GetOption(PlayerOptions::OPTION_EXTERNAL);
-    vehicle->fn_801B66F4(shotOwner);
+    vehicle->SetShotOwner(shotOwner);
     if (m_player->m_status.Test(PlayerStatus::HasWeapon) &&
         m_player->m_weapon->GetType() == Weapon::Type::Stick) {
         m_player->m_weapon->CastWeapon();
@@ -97,11 +97,11 @@ void DriveVehicle::Initialize(Type::Id, const InitializeArgs &args) {
     m_player->m_status.Set(PlayerStatus::AimWithBody);
     m_player->m_abilities.Set(PlayerAbility::Jump);
     m_player->m_abilities.Set(PlayerAbility::UseWeapon);
-    if (vehicle->fn_801B624C()) {
+    if (vehicle->HasWeapon()) {
         m_player->m_abilities.Set(PlayerAbility::UseVehicleWeapon);
         m_player->m_abilities.Reset(PlayerAbility::UseWeapon);
     }
-    if (vehicle->fn_801B6244()) {
+    if (vehicle->UsesInputWithoutCamera()) {
         m_player->m_status.Set(PlayerStatus::InputWithoutCamera);
     }
     m_player->m_motion->SetMotion(PlayerMotion::STATE_SPIN, 5.0f);
@@ -114,7 +114,7 @@ void DriveVehicle::Initialize(Type::Id, const InitializeArgs &args) {
     PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(m_player->GetUserID());
     if (playerStatus != 0) {
         playerStatus->m_buttons.SetVehicleKind(vehicle->GetKind());
-        playerStatus->m_vehicle.SetMaxHealth(vehicle->fn_801B6564());
+        playerStatus->m_vehicle.SetMaxHealth(vehicle->GetMaxHealth());
     }
 }
 
@@ -180,12 +180,12 @@ void DriveVehicle::Update(float dt) {
         }
         PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(m_player->GetUserID());
         if (playerStatus != 0) {
-            playerStatus->m_vehicle.SetHealth(vehicle->fn_801B64F8());
+            playerStatus->m_vehicle.SetHealth(vehicle->GetHealth());
         }
         if (m_flags.Test(FLAG_FRAME_FROM_VEHICLE)) {
-            m_player->m_motion->SetRequestedFrame(vehicle->fn_801B6224());
+            m_player->m_motion->SetRequestedFrame(vehicle->GetDriverMotionFrame());
         }
-        vehicle->fn_801B66AC(m_player->m_status.Test(PlayerStatus::IgnoreInput));
+        vehicle->SetInputIgnored(m_player->m_status.Test(PlayerStatus::IgnoreInput));
     }
     if (!IsNearZero(dt)) {
         m_player->m_velocity = (m_player->m_position - m_player->m_previousPosition) * (1.0f / dt);
@@ -208,7 +208,7 @@ void DriveVehicle::UpdateSeat() {
 void DriveVehicle::GetSeatTransform(Vector3 *position, Angle3 *rotation) {
     boost::shared_ptr<Vehicle::TVehicleBase> vehicle = m_vehicle.lock();
     if (vehicle.get() != 0) {
-        vehicle->GetPosition(position, rotation);
+        vehicle->GetSeatTransform(position, rotation);
         Matrix34 mat(g_identityMatrix);
         mat.RotateY(rotation->y);
         mat.RotateX(rotation->x);
@@ -246,9 +246,9 @@ void DriveVehicle::GetSeatTransform(Vector3 *position, Angle3 *rotation) {
 void DriveVehicle::StartDriving() {
     boost::shared_ptr<Vehicle::TVehicleBase> vehicle = m_vehicle.lock();
     if (vehicle.get() != 0) {
-        vehicle->fn_801B62C4(m_player->m_self);
+        vehicle->StartDriving(m_player->m_self);
         m_flags.Set(FLAG_DRIVING);
-        if (vehicle->fn_801B622C()) {
+        if (vehicle->ProvidesDriverMotionFrame()) {
             m_flags.Set(FLAG_FRAME_FROM_VEHICLE);
         }
         if (m_player->m_motion != 0) {
@@ -261,10 +261,10 @@ void DriveVehicle::StartDriving() {
 void DriveVehicle::LeaveVehicle() {
     boost::shared_ptr<Vehicle::TVehicleBase> vehicle = m_vehicle.lock();
     if (vehicle.get() != 0) {
-        vehicle->fn_801B6254();
+        vehicle->StopDriving();
         boost::weak_ptr<CharInfo> driver =
             m_player->m_options->GetOption(PlayerOptions::OPTION_INTERNAL);
-        vehicle->fn_801B6718(driver);
+        vehicle->ReleaseDriver(driver);
         vehicle->SetMaterialParam(0);
         m_vehicle.reset();
     }

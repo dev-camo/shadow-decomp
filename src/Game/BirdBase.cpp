@@ -91,7 +91,7 @@ void BirdBase::OnCommand(CharCommand *command) {
         case CharCommand::TYPE_CONTROL_VEHICLE:
             switch (static_cast<ControlVehicleCommand *>(command)->m_control) {
             case ControlVehicleCommand::CONTROL_GET_OFF:
-                fn_801B6030(0);
+                MakeDriverJump(0);
                 command->m_flags |= CharCommand::FLAG_RECEIVED;
                 break;
             case ControlVehicleCommand::CONTROL_JUMP_PRESSED:
@@ -103,7 +103,7 @@ void BirdBase::OnCommand(CharCommand *command) {
                 command->m_flags |= CharCommand::FLAG_RECEIVED;
                 break;
             case ControlVehicleCommand::CONTROL_ACTION_PRESSED:
-                fn_801B6030(0);
+                MakeDriverJump(0);
                 command->m_flags |= CharCommand::FLAG_RECEIVED;
                 break;
             }
@@ -111,28 +111,28 @@ void BirdBase::OnCommand(CharCommand *command) {
         }
 
         if (!(command->m_flags & CharCommand::FLAG_RECEIVED)) {
-            fn_801B6860(command);
+            ForwardCommandToDriver(command);
         }
     }
 }
 
-void BirdBase::fn_801B6348(UnkHitArgs_801B6348 &args) {
+void BirdBase::OnCollision(CollisionEventArgs &args) {
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
-    CollisionDetail *detail = args.m_result->GetDetail();
+    CollisionDetail *detail = args.result->GetDetail();
     Vector3 normal(detail->GetNormal());
     Vector3 point(detail->GetPoint());
 
-    if (m_attackColli.get() != 0 && manager->HasDamageCallback(args.m_result)) {
+    if (m_attackColli.get() != 0 && manager->HasDamageCallback(args.result)) {
         /* The payload is the hit's normal, which OnHitBefore and OnHitAfter read from
          * AttackCallbackParam::m_payload while this call runs. */
-        manager->RunAttackCallbacks(m_attackColli, args.m_result, &normal);
+        manager->RunAttackCallbacks(m_attackColli, args.result, &normal);
     } else {
         ApplyImpactDamage(&point, &normal, m_params->impactDamageScale);
     }
 }
 
-void BirdBase::SetPosition(const Vector3 *position, const Angle3 *rotation) {
-    TVehicleBase::SetPosition(position, rotation);
+void BirdBase::SetTransform(const Vector3 *position, const Angle3 *rotation) {
+    TVehicleBase::SetTransform(position, rotation);
     m_model->SetTransform(position, rotation);
     m_prevPosition = m_position;
 }
@@ -163,17 +163,17 @@ void BirdBase::Update(float dt) {
     case STATE_DESTROYED:
         switch (m_substate) {
         case 0:
-            if (field_0x74 != 0) {
-                /* The vehicle's field_0x74 always holds its Vehicle::Effect task (see
-                 * TVehicleBase). */
-                static_cast<Effect *>(field_0x74)->PlayDestroyedEffect(m_model->GetFrameMatrix(0));
+            if (m_vehicleEffect != 0) {
+                /* m_vehicleEffect always holds the Vehicle::Effect task (see TVehicleBase). */
+                static_cast<Effect *>(m_vehicleEffect)
+                    ->PlayDestroyedEffect(m_model->GetFrameMatrix(0));
             }
             m_flags.Reset(FLAG_WORLD_COLLISION);
             m_flags.Reset(FLAG_PULL_TO_PATH);
             NextStep();
             break;
         case 1:
-            fn_801B6944();
+            Finish();
             break;
         }
         break;
@@ -222,8 +222,8 @@ void BirdBase::Update(float dt) {
     m_flags.Set(FLAG_AUTO_LEVEL);
 }
 
-void BirdBase::fn_801B62C4(const boost::weak_ptr<CharInfo> &character) {
-    TVehicleBase::fn_801B62C4(character);
+void BirdBase::StartDriving(const boost::weak_ptr<CharInfo> &character) {
+    TVehicleBase::StartDriving(character);
     m_state = STATE_JOIN_PATH;
     m_substate = 0;
     m_flags.Set(FLAG_LIMIT_ANGLES);
@@ -237,8 +237,8 @@ void BirdBase::fn_801B62C4(const boost::weak_ptr<CharInfo> &character) {
     m_vehicleAttack.SetDamageCallback(boost::bind(&BirdBase::OnDamage, this, _1));
 }
 
-void BirdBase::fn_801B6254() {
-    TVehicleBase::fn_801B6254();
+void BirdBase::StopDriving() {
+    TVehicleBase::StopDriving();
     m_vehicleAttack.ClearDamageCallback();
     m_vehicleAttack.ReleaseCollision();
     m_flags.Reset(FLAG_ON_PATH);
@@ -255,15 +255,15 @@ void BirdBase::fn_801B6254() {
     }
 }
 
-bool BirdBase::fn_801B6244() {
+bool BirdBase::UsesInputWithoutCamera() {
     return true;
 }
 
-bool BirdBase::fn_801B622C() {
+bool BirdBase::ProvidesDriverMotionFrame() {
     return true;
 }
 
-float BirdBase::fn_801B6224() {
+float BirdBase::GetDriverMotionFrame() {
     return m_model->GetMotionFrame();
 }
 
@@ -335,9 +335,9 @@ void BirdBase::UpdateFly(float dt) {
         }
     }
 
-    if (fn_801B64F8() <= 0.0f) {
+    if (GetHealth() <= 0.0f) {
         AudioManager::Instance()->Play(SE_WV91_AWVOICE4, &m_position, 0, SE_OPTION_POSITION);
-        fn_801B6030(0);
+        MakeDriverJump(0);
         m_state = STATE_DESTROYED;
         m_substate = 0;
     }
@@ -373,7 +373,7 @@ void BirdBase::ApplyDamage(float damage, const Vector3 *position, const Vector3 
         LaunchEffectAtDirection(EFFECT_LAUNCHER_COMMON, *position, direction, 0x17, 0);
         if (m_damageCooldown <= 0.0f) {
             m_model->ChangeState(BirdModelBase::STATE_DAMAGE);
-            fn_801B6510(-std::floor(damage));
+            AddHealth(-std::floor(damage));
             m_damageCooldown = m_params->damageCooldown;
             AudioManager::Instance()->Play(SE_WV90_AWVOICE3, &m_position, 0, SE_OPTION_POSITION);
             vibration = 4;
@@ -382,8 +382,8 @@ void BirdBase::ApplyDamage(float damage, const Vector3 *position, const Vector3 
         vibration = 1;
     }
 
-    if (vibration != -1 && !fn_801B67C4().expired()) {
-        fn_8034DF48(vibration, fn_801B67C4().lock()->GetUserID());
+    if (vibration != -1 && !GetDriver().expired()) {
+        fn_8034DF48(vibration, GetDriver().lock()->GetUserID());
     }
 }
 
@@ -394,7 +394,7 @@ void BirdBase::OnHitBefore(AttackCallbackParam &param) {
     damage = Min(damage, m_params->maxAttackDamage);
     param.m_damage = damage;
 
-    /* The payload is the hit normal that fn_801B6348 passes. */
+    /* The payload is the hit normal that OnCollision passes. */
     const Vector3 *normal = static_cast<const Vector3 *>(param.m_payload);
     if (normal != 0) {
         float facing = -Dot(m_velocity.Normalized(), *normal);
@@ -407,7 +407,7 @@ void BirdBase::OnHitBefore(AttackCallbackParam &param) {
     param.m_damage = std::floor(param.m_damage);
 }
 
-/* ATTACK_RESULT_DESTROYED (3), which OnDamage stores when fn_801B64F8 returns 0 or less, changes
+/* ATTACK_RESULT_DESTROYED (3), which OnDamage stores when GetHealth returns 0 or less, changes
  * nothing. The compiler tests the value between the two cases first (USA (GUPE8P) 0x802CAB0C) and
  * leaves a jump for the values from 3 upwards that nothing reaches (0x802CAB24). The PS2 release
  * (SLUS-21261) compares with 3 and with 1 (0x5B1884, 0x5B1890). */
@@ -421,7 +421,7 @@ void BirdBase::OnHitAfter(AttackCallbackParam &param) {
     case ATTACK_RESULT_DESTROYED:
         break;
     }
-    /* The payload is the hit normal that fn_801B6348 passes. */
+    /* The payload is the hit normal that OnCollision passes. */
     const Vector3 *normal = static_cast<const Vector3 *>(param.m_payload);
     if (normal != 0) {
         ApplyImpactDamage(&param.m_point, normal, scale);
@@ -454,7 +454,7 @@ void BirdBase::ApplyImpactDamage(const Vector3 *position, const Vector3 *normal,
 
 void BirdBase::OnDamage(AttackCallbackParam &param) {
     ApplyDamage(param.m_damage, &param.m_point, &param.m_normal);
-    if (fn_801B64F8() <= 0.0f) {
+    if (GetHealth() <= 0.0f) {
         param.m_result = ATTACK_RESULT_DESTROYED;
     } else {
         param.m_result = ATTACK_RESULT_DAMAGED;
@@ -482,7 +482,7 @@ void BirdBase::UpdatePathFlight(float dt) {
 
     if (m_pathFollower.IsAttached()) {
         float speed = -1.0f;
-        if (fn_801B6684()) {
+        if (IsInputIgnored()) {
             speed = m_pathVelocity.Length();
         }
         IntegrateMotion(&m_pathOffset, &m_pathVelocity, &m_pathAccel, m_params->drag, dt);
@@ -516,7 +516,7 @@ void BirdBase::UpdatePathFlight(float dt) {
         m_pathOffset.z = 0.0f;
         m_position = point + offset;
         if (!attached) {
-            fn_801B6030(0);
+            MakeDriverJump(0);
             return;
         }
         if (!IsNearZero(dt)) {

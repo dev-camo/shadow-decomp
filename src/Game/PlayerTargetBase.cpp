@@ -33,7 +33,7 @@ void PlayerTargetBase::Update() {
             Vector3 pos;
             if (m_owner->m_status.Test(PlayerStatus::Drive)) {
                 boost::shared_ptr<Vehicle::TVehicleBase> vehicle(m_owner->m_vehicle.lock());
-                vehicle->GetPosition(&pos, 0);
+                vehicle->GetSeatTransform(&pos, 0);
             } else {
                 pos = m_owner->m_position;
             }

@@ -388,7 +388,7 @@ void GetItemCommand::Execute(const boost::weak_ptr<CharInfo> &receiver) {
                 break;
             case ITEM_RECOVER:
                 if (!player->m_vehicle.expired()) {
-                    player->m_vehicle.lock()->fn_801B64E8();
+                    player->m_vehicle.lock()->RestoreHealth();
                     AudioManager::Instance()->Play(SE_SY32_REGAIN, 0, 0);
                 }
                 break;

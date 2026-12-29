@@ -37,7 +37,7 @@ void SetVehicleTask::UpdateBody(float dt) {
         if (m_blockCheck.get() == 0 || !TBlockManage::IsCheckLoading(m_blockCheck)) {
             CreateVehicle();
             if (m_vehicle != 0) {
-                m_vehicle->fn_801B5D24(&m_position, &m_rotation);
+                m_vehicle->SetTransform(&m_position, &m_rotation);
             }
         }
     } else {
@@ -52,7 +52,7 @@ void SetVehicleTask::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     CreateVehicle();
     if (m_vehicle != 0) {
-        m_vehicle->fn_801B5D24(&m_position, &m_rotation);
+        m_vehicle->SetTransform(&m_position, &m_rotation);
     }
     CheckVehicle();
 }
@@ -88,7 +88,7 @@ void SetVehicleTask::CreateVehicle() {
     if (Vehicle::IsAvailable(kind)) {
         m_vehicle = Vehicle::CreateVehicle(kind);
         if (m_vehicle != 0) {
-            m_vehicle->fn_801B5D1C(m_owner->GetRangeWithMargin());
+            m_vehicle->SetRemovalRange(m_owner->GetRangeWithMargin());
         }
         m_vehicleCreated = 1;
     }

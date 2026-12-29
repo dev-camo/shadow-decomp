@@ -81,7 +81,7 @@ boost::shared_ptr<CharaColliAttack> fn_801C08F0(boost::weak_ptr<CharInfo> owner,
 void fn_801C067C(Vehicle::TVehicleBase *vehicle, boost::shared_ptr<CharaColliBase> probe) {
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
 
-    if (vehicle->fn_801B67C4().expired()) {
+    if (vehicle->GetDriver().expired()) {
         return;
     }
     if (probe.get() == 0) {
@@ -95,7 +95,7 @@ void fn_801C067C(Vehicle::TVehicleBase *vehicle, boost::shared_ptr<CharaColliBas
     if (hits == 0) {
         return;
     }
-    if (!CanPlayerPickUpWeapons(vehicle->fn_801B67C4().lock())) {
+    if (!CanPlayerPickUpWeapons(vehicle->GetDriver().lock())) {
         return;
     }
 

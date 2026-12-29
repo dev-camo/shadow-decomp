@@ -335,12 +335,12 @@ void BkNinja::SetupDisplay() {
         Vehicle::IsAvailable(Vehicle::Kind::AirSaucer)) {
         Vehicle::VehicleTask *task = Vehicle::CreateVehicle(Vehicle::Kind::AirSaucer);
         if (task != 0) {
-            task->fn_801B5D1C(m_set->GetSetAdapter()->GetRangeWithMargin());
-            task->fn_801B5D24(&GetPosition(), &GetRotation());
-            m_vehicle = task->fn_8018DF2C();
+            task->SetRemovalRange(m_set->GetSetAdapter()->GetRangeWithMargin());
+            task->SetTransform(&GetPosition(), &GetRotation());
+            m_vehicle = task->GetVehicle();
             boost::shared_ptr<Vehicle::TVehicleBase> vehicle = m_vehicle.lock();
             if (vehicle) {
-                vehicle->fn_801B67CC(boost::weak_ptr<CharInfo>(GetCharInfo()));
+                vehicle->SetDriver(boost::weak_ptr<CharInfo>(GetCharInfo()));
             }
         }
     }
@@ -388,7 +388,7 @@ void BkNinja::UpdateDisplay(float dt) {
                 m_weapon->Hide();
             }
             if (boost::shared_ptr<Vehicle::TVehicleBase> vehicle = m_vehicle.lock()) {
-                vehicle->fn_801B6210();
+                vehicle->Hide();
             }
         }
     } else {
@@ -522,15 +522,15 @@ ScoreId BkNinja::GetScoreId() {
 
 void BkNinja::DestroyVehicle() {
     if (boost::shared_ptr<Vehicle::TVehicleBase> vehicle = m_vehicle.lock()) {
-        vehicle->fn_801B6944();
+        vehicle->Finish();
         m_vehicle.reset();
     }
 }
 
 void BkNinja::LeaveVehicle() {
     if (boost::shared_ptr<Vehicle::TVehicleBase> vehicle = m_vehicle.lock()) {
-        vehicle->fn_801B6254();
-        vehicle->fn_801B6718(boost::weak_ptr<CharInfo>(GetCharInfo()));
+        vehicle->StopDriving();
+        vehicle->ReleaseDriver(boost::weak_ptr<CharInfo>(GetCharInfo()));
         m_vehicle.reset();
         GetRotation().x = 0.0f;
         GetRotation().z = 0.0f;
@@ -563,10 +563,10 @@ void BkNinja::UpdateMovement(float deltaTime) {
         if (boost::shared_ptr<Vehicle::TVehicleBase> vehicle = m_vehicle.lock()) {
             Vector3 position;
             Angle3 rotation;
-            vehicle->fn_801B65DC(&position, &rotation);
+            vehicle->GetTransform(&position, &rotation);
             GetPosition().y = position.y;
-            vehicle->SetPosition(&GetPosition(), &GetRotation());
-            vehicle->GetPosition(&GetPosition(), &GetRotation());
+            vehicle->SetTransform(&GetPosition(), &GetRotation());
+            vehicle->GetSeatTransform(&GetPosition(), &GetRotation());
             return;
         }
     }
@@ -583,7 +583,7 @@ void BkNinja::StartAppear() {
         m_weapon->Show();
     }
     if (boost::shared_ptr<Vehicle::TVehicleBase> vehicle = m_vehicle.lock()) {
-        vehicle->fn_801B620C();
+        vehicle->Show();
     }
     PlaySound(SE_EN099_NJAPPEAR);
 }

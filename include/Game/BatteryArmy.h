@@ -20,13 +20,12 @@ namespace Vehicle {
 /* Vehicle::BatteryArmy (class name from RTTI, with CharInfo and Vehicle::TVehicleBase as its
  * bases): the vehicle for Kind::BatteryArmy, whose model is that of BATTERY.BIN. In STATE_INTACT
  * (UpdateShooting) m_shotTimer counts down while FLAG_SHOOTING is set and Shoot runs when it is
- * then 0 or less (Shoot fires only when m_frames[2] is set); whenever fn_801B64F8 returns 0 or
- * less, SendStartJump runs (it sends the command only when the weak pointer at 0x80 can be locked)
- * and the state becomes STATE_EXPLODING. In that state (Explode) every update calls
- * StartCrashEffect, passes Weapon::Kind::AntiAircraftRifle to SpawnScatteringWeapon and calls
- * fn_801B6944. Behaviour inferred. The method names marked "(name inferred)", s_name and the member
- * names that are not placeholders are inferred, and the pointer and reference spellings of the
- * parameters are inferred. */
+ * then 0 or less (Shoot fires only when m_frames[2] is set); whenever GetHealth returns 0 or less,
+ * SendStartJump runs (it sends the command only when there is a driver) and the state becomes
+ * STATE_EXPLODING. In that state (Explode) every update calls StartCrashEffect, passes
+ * Weapon::Kind::AntiAircraftRifle to SpawnScatteringWeapon and calls Finish. Behaviour inferred.
+ * The method names marked "(name inferred)", s_name and the member names that are not placeholders
+ * are inferred, and the pointer and reference spellings of the parameters are inferred. */
 class BatteryArmy : public TVehicleBase {
   public:
     /* The values of m_state (names inferred). */
@@ -36,9 +35,9 @@ class BatteryArmy : public TVehicleBase {
         STATE_EXPLODING = 2 /* no health is left */
     };
 
-    /* Flag bits (names inferred). fn_801B634C clears both. */
+    /* Flag bits (names inferred). OnStart clears both. */
     enum Flag {
-        /* The attack button is held (OnCommand). fn_801B62C4, fn_801B6254 and the destructor clear
+        /* The attack button is held (OnCommand). StartDriving, StopDriving and the destructor clear
          * it too. */
         FLAG_SHOOTING = 0,
         FLAG_FRAMES_FOUND = 1 /* UpdateModel has looked up the frames */
@@ -48,15 +47,15 @@ class BatteryArmy : public TVehicleBase {
     virtual ~BatteryArmy();
 
     /* Calls TVehicleBase's. */
-    virtual void SetPosition(const Vector3 *position, const Angle3 *rotation);
+    virtual void SetTransform(const Vector3 *position, const Angle3 *rotation);
     /* Copies the translation of the world matrix of m_frames[3] to position and m_angles.y to the
      * y of rotation, each only when the argument is not null. */
-    virtual void GetPosition(Vector3 *position, Angle3 *rotation);
-    /* Passes 10 to fn_801B6570 and fn_801B6504, clears field_0xA4, the frames, their matrices, the
+    virtual void GetSeatTransform(Vector3 *position, Angle3 *rotation);
+    /* Passes 10 to SetMaxHealth and SetHealth, clears field_0xA4, the frames, their matrices, the
      * angles and the flags, builds m_model from BATTERY.BIN and selects its entry 0 (CreateModel),
-     * calls UpdateModel, passes BATTERYGUN_COL_RIDE.CCL and BATTERYGUN_COL_HIT.CCL to fn_801B641C
-     * and fn_801B64B8 and calls SetUpAttack. */
-    virtual void fn_801B634C();
+     * calls UpdateModel, passes BATTERYGUN_COL_RIDE.CCL and BATTERYGUN_COL_HIT.CCL to
+     * CreateRideColli and CreateHitColli and calls SetUpAttack. */
+    virtual void OnStart();
     /* An AccelerateInputCommand changes m_angles.x by 20 times g_gameState.frameTime.character.time
      * times its z in radians and m_angles.y by minus that factor times twice its x in radians,
      * keeps m_angles.x between -20 and 60 degrees and passes SE_CN19_GUNROTATE to
@@ -70,16 +69,16 @@ class BatteryArmy : public TVehicleBase {
     /* After TVehicleBase's: creates m_camera with OnCameraUpdate as its callback, requests the
      * camera (PJSCamera::CreateExternalCameraRequest), creates m_effect (effect 0xCC at
      * m_position), clears FLAG_SHOOTING and clears m_shotTimer. */
-    virtual void fn_801B62C4(const boost::weak_ptr<CharInfo> &character);
+    virtual void StartDriving(const boost::weak_ptr<CharInfo> &character);
     /* After TVehicleBase's: clears ELEMENT_ACTIVE of m_effect and releases it when it has not
      * expired, releases the camera request, releases m_camera, clears FLAG_SHOOTING and clears
      * m_shotTimer. The destructor runs the same steps without calling TVehicleBase's
-     * fn_801B6254. */
-    virtual void fn_801B6254();
+     * StopDriving. */
+    virtual void StopDriving();
     /* Return true, true and false (TVehicleBase's return false, false and true). */
-    virtual bool fn_801B624C();
-    virtual bool fn_801B6244();
-    virtual bool fn_801B623C();
+    virtual bool HasWeapon();
+    virtual bool UsesInputWithoutCamera();
+    virtual bool IsMobile();
 
     /* The hooks of the type's descriptor print "BatteryArmy::Initialize" and
      * "BatteryArmy::Finalize"; Initialize also makes Kind::BatteryArmy available
@@ -96,9 +95,9 @@ class BatteryArmy : public TVehicleBase {
      * point 200 units along the z axis of the world matrix of m_frames[2], then calls
      * UpdateAimEffect. */
     void OnCameraUpdate(CameraUpdateEventArgs &args);
-    /* The damage callback of the probe's attack object (name inferred). In STATE_INTACT, while
-     * m_damageTimer is not above 0, an attack that is neither a jump nor a Chaos Blast takes its
-     * damage from the health (fn_801B6510, which clamps it). When none is left (fn_801B64F8), the
+    /* The damage callback of the attack object of GetHitColli (name inferred). In STATE_INTACT,
+     * while m_damageTimer is not above 0, an attack that is neither a jump nor a Chaos Blast takes
+     * its damage from the health (AddHealth, which clamps it). When none is left (GetHealth), the
      * attacker, when there is one, gets SCORE_BATTERY_ARMY and the result is
      * ATTACK_RESULT_DESTROYED. Otherwise a damage above 0.9 gives ATTACK_RESULT_DAMAGED: it shakes
      * the camera for 0.5 (when m_camera exists), makes the model blink (when there is one) and sets
@@ -112,9 +111,9 @@ class BatteryArmy : public TVehicleBase {
      * by m_angles.y and m_frames[1] about x by m_angles.x, each when it is set and before its kept
      * matrix (name inferred). */
     void UpdateModel();
-    /* Installs OnDamage as the damage callback of the attack object (CreateAttack) of the probe
-     * that fn_801B6380 returns, when that object exists, and sets its m_attackEnabled to false and
-     * m_damageEnabled to true (name inferred). */
+    /* Installs OnDamage as the damage callback of the attack object (CreateAttack) of GetHitColli,
+     * when that collision object exists, and sets its m_attackEnabled to false and m_damageEnabled
+     * to true (name inferred). */
     void SetUpAttack();
     /* The update of STATE_INTACT (name inferred). */
     void UpdateShooting(float dt);
@@ -139,7 +138,7 @@ class BatteryArmy : public TVehicleBase {
     float Shoot();
 
     /* 0x09C */ boost::shared_ptr<GadgetModelInfo> m_model;
-    /* Cleared by fn_801B634C; no other use in this file. */
+    /* Cleared by OnStart; no other use in this file. */
     /* 0x0A4 */ int field_0xA4;
     /* The frames 0x7D2, 0x7D1, 0x7D0 and 0x7D3 of the model, and their modelling matrices. */
     /* 0x0A8 */ RwFrame *m_frames[4];
@@ -155,7 +154,7 @@ class BatteryArmy : public TVehicleBase {
     /* 0x1D8 */ RwFrame *m_cameraFrame;
     /* 0x1DC */ boost::shared_ptr<SonicteamUSA::System::Camera::CameraModeUser> m_camera;
     /* 0x1E4 */ boost::weak_ptr<PJSCamera::ExternalCameraRequest> m_cameraRequest;
-    /* The effect 0xCC that fn_801B62C4 creates; UpdateAimEffect moves it. */
+    /* The effect 0xCC that StartDriving creates; UpdateAimEffect moves it. */
     /* 0x1EC */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
 
     static const char *s_name;

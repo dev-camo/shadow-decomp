@@ -41,8 +41,8 @@ class Effect::Impl {
     ~Impl();
 
     void Update();
-    /* Switches the damage effect when the vehicle's health ratio (fn_801B64F8 over fn_801B6564;
-     * names inferred) crosses 0.55 or 0.3. */
+    /* Switches the damage effect when the vehicle's health falls below or rises above 0.55 or 0.3
+     * of its maximum. */
     void UpdateEffect();
 
     /* 0x00 */ boost::shared_ptr<TVehicleBase> m_vehicle;
@@ -74,8 +74,8 @@ void Effect::Impl::UpdateEffect() {
     }
 
     TVehicleBase *vehicle = m_vehicle.get();
-    float maxHealth = vehicle->fn_801B6564();
-    float ratio = vehicle->fn_801B64F8() / maxHealth;
+    float maxHealth = vehicle->GetMaxHealth();
+    float ratio = vehicle->GetHealth() / maxHealth;
     int stage = 0;
     if (ratio < 0.55f) {
         stage = 1;
@@ -103,11 +103,11 @@ void Effect::Impl::UpdateEffect() {
 Effect::Effect(Task *parent, const boost::shared_ptr<TVehicleBase> &vehicle)
     : Task(parent), m_impl(new Impl(vehicle)) {
     m_name = "VehicleEffect";
-    m_impl->m_vehicle->field_0x74 = this;
+    m_impl->m_vehicle->m_vehicleEffect = this;
 }
 
 Effect::~Effect() {
-    m_impl->m_vehicle->field_0x74 = 0;
+    m_impl->m_vehicle->m_vehicleEffect = 0;
 }
 
 void Effect::Update(float dt) {

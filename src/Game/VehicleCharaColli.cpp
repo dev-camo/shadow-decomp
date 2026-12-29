@@ -40,7 +40,7 @@ using SonicteamUSA::System::Range::RangeBase;
 /* What the queries pass to FilterCallback (name inferred; constructor at USA (GUPE8P) 0x80333AE4,
  * destructor 0x80333A88). */
 struct CollisionFilterParam {
-    /* 0x00 */ boost::weak_ptr<CharInfo> rider;
+    /* 0x00 */ boost::weak_ptr<CharInfo> driver;
     /* 0x08 */ u32 mask;
     /* 0x0C */ CharaColliList ignored;
 };
@@ -50,16 +50,16 @@ CHECK_SIZEOF(CollisionFilterParam, 0x18);
 static const float s_depeneMargin = MetersToUnits(0.002f);
 static const float s_sphereRadius = MetersToUnits(0.7f);
 
-/* Accepts what has one of the flags in mask, unless it belongs to the vehicle's rider or is one of
+/* Accepts what has one of the flags in mask, unless it belongs to the vehicle's driver or is one of
  * the ignored objects. */
 static bool FilterCallback(const CollisionFilterRecord *record) {
     const CollisionFilterParam *param =
         reinterpret_cast<const CollisionFilterParam *>(record->context);
     if (record->target != NULL) {
-        if (!param->rider.expired()) {
+        if (!param->driver.expired()) {
             CharaColliBaseCharInfo *colliInfo =
                 dynamic_cast<CharaColliBaseCharInfo *>(record->target);
-            if (colliInfo != NULL && colliInfo->GetOwner().lock() == param->rider.lock()) {
+            if (colliInfo != NULL && colliInfo->GetOwner().lock() == param->driver.lock()) {
                 return false;
             }
         }
@@ -98,19 +98,19 @@ static bool SweepSphere(Vector3 *outNormal, Vehicle::TVehicleBase *vehicle, Vect
     filterParam.mask = 0x3A93;
     if (vehicle != NULL) {
         boost::shared_ptr<CharaColliBase> colli;
-        colli = vehicle->fn_801B6350();
+        colli = vehicle->GetRideColli();
         if (colli) {
             filterParam.ignored.push_back(colli);
         }
-        colli = vehicle->fn_801B6380();
+        colli = vehicle->GetHitColli();
         if (colli) {
             filterParam.ignored.push_back(colli);
         }
         if (ignored != NULL) {
             filterParam.ignored.insert(filterParam.ignored.end(), ignored->begin(), ignored->end());
         }
-        filterParam.rider = vehicle->fn_801B67C4();
-        if (vehicle->field_0x70.Test(0)) {
+        filterParam.driver = vehicle->GetDriver();
+        if (vehicle->m_vehicleFlags.Test(Vehicle::TVehicleBase::FLAG_DRIVEN)) {
             group = CULLING_GROUP_PLAYER;
         }
     }
@@ -155,9 +155,9 @@ static bool SweepSphere(Vector3 *outNormal, Vehicle::TVehicleBase *vehicle, Vect
                     Vector3 perpendicular;
                     SplitVector(&along, &perpendicular, *motion, hitNormal);
                     if (vehicle != NULL) {
-                        Vehicle::UnkHitArgs_801B6348 args;
-                        args.m_result = node;
-                        vehicle->fn_801B6348(args);
+                        Vehicle::CollisionEventArgs args;
+                        args.result = node;
+                        vehicle->OnCollision(args);
                     }
                     if (!IsNearZero(perpendicular) && Dot(perpendicular, *motion) <= 0.0f) {
                         motion->Clear();
@@ -328,10 +328,10 @@ bool VehicleCharaColli::Move(Vector3 *position, Vector3 *movement, bool checkLan
                 m_flags.Set(FLAG_JUST_LANDED);
             }
             m_flags.Set(FLAG_ON_GROUND);
-            m_vehicle->fn_801B61B0(record);
+            m_vehicle->SetMoveRecord(record);
         } else {
             m_flags.Reset(FLAG_ON_GROUND);
-            m_vehicle->fn_801B6184();
+            m_vehicle->ClearMoveRecord();
         }
         m_flags.Reset(FLAG_HIT_DEAD_SURFACE);
         if (fn_801BFB70(Line(start, *position))) {

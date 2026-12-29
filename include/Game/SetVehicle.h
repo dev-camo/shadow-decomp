@@ -34,14 +34,14 @@ class SetVehicleTask : public Gadget {
         owner->GetParams(&m_vehicleKind, sizeof(m_vehicleKind));
         owner->GetComId(&m_comId);
     }
-    /* Forgets the vehicle task when it has finished, or when both of the vehicle's queries
-     * fn_801B5AA4 and fn_801B5AD4 are true; once there is no vehicle, tells the owner with
-     * SetAdapter::DeactivateUntilOutOfRange (name and behaviour inferred). */
+    /* Forgets the vehicle task when it has finished, or when the vehicle has a driver who can leave
+     * with it; once there is no vehicle, tells the owner with SetAdapter::DeactivateUntilOutOfRange
+     * (name and behaviour inferred). */
     void CheckVehicle() {
         if (m_vehicle != 0) {
             if (!m_vehicle->IsAlive()) {
                 m_vehicle = 0;
-            } else if (m_vehicle->fn_801B5AA4() && m_vehicle->fn_801B5AD4()) {
+            } else if (m_vehicle->IsVehicleMobile() && m_vehicle->HasDriver()) {
                 m_vehicle = 0;
             }
 

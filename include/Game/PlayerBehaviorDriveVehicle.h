@@ -78,8 +78,8 @@ class DriveVehicle : public Behavior {
      * any more. On an AirSaucer the player stays upright, and while FLAG_DRIVING is set its feet
      * get their places too (PlayerMotion::SetIKTarget). */
     void GetSeatTransform(Vector3 *position, Angle3 *rotation);
-    /* Sets FLAG_DRIVING and the status bit InVehicle and lets the vehicle know its driver
-     * (fn_801B62C4) and the driver's material parameters. */
+    /* Sets FLAG_DRIVING and the status bit InVehicle and lets the vehicle know that it is driven
+     * (TVehicleBase::StartDriving) and the driver's material parameters. */
     void StartDriving();
     /* Frees the vehicle and the player's feet. */
     void LeaveVehicle();

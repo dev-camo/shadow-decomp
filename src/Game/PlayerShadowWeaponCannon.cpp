@@ -134,7 +134,7 @@ void ControlCannon::CreateAimEffect() {
 }
 
 /* Hides the aiming effect, and shows it at the point the cannon would hit, turned along the shot,
- * unless the player rides a vehicle whose fn_801B624C is true or the player's IsHidden is true. */
+ * unless the player drives a vehicle that has a weapon or the player's IsHidden is true. */
 void ControlCannon::UpdateAimEffect() {
     if (m_aimEffect.expired()) {
         CreateAimEffect();
@@ -148,7 +148,7 @@ void ControlCannon::UpdateAimEffect() {
 
     if (m_owner->m_owner->m_status.Test(Player::PlayerStatus::Drive)) {
         boost::shared_ptr<Vehicle::TVehicleBase> vehicle = m_owner->m_owner->m_vehicle.lock();
-        if (vehicle && vehicle->fn_801B624C()) {
+        if (vehicle && vehicle->HasWeapon()) {
             return;
         }
     }

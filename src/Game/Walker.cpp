@@ -48,7 +48,7 @@ using SonicteamUSA::System::CharaColli::CharaColliManager;
 
 /* Two lengths (placeholder names; meanings inferred from their uses): lbl_805EF77C is the height of
  * m_position above the model (fn_801ACAB0) and part of the radius of the probe sphere
- * (fn_801ADB50), lbl_805EF780 the radius of the attack probe (fn_801B62C4). */
+ * (fn_801ADB50), lbl_805EF780 the radius of the attack probe (StartDriving). */
 static const float lbl_805EF77C = MetersToUnits(0.7f);
 static const float lbl_805EF780 = MetersToUnits(1.0f);
 
@@ -80,7 +80,7 @@ Walker::~Walker() {
     }
 }
 
-void Walker::GetPosition(Vector3 *position, Angle3 *rotation) {
+void Walker::GetSeatTransform(Vector3 *position, Angle3 *rotation) {
     if (m_model != 0) {
         Matrix34 *frame = m_model->GetFrameMatrix(1);
 
@@ -96,19 +96,19 @@ void Walker::GetPosition(Vector3 *position, Angle3 *rotation) {
     }
 }
 
-void Walker::fn_801B634C() {
+void Walker::OnStart() {
     if (g_gameState.currentStage.isTwoPlayer) {
-        fn_801B6570(40.0f);
-        fn_801B6504(40.0f);
+        SetMaxHealth(40.0f);
+        SetHealth(40.0f);
     } else {
-        fn_801B6570(8.0f);
-        fn_801B6504(8.0f);
+        SetMaxHealth(8.0f);
+        SetHealth(8.0f);
     }
     fn_801ACB94();
     field_0x104.Set(0);
     field_0x104.Set(1);
     fn_801ADCA8();
-    fn_801B61DC(boost::bind(&Walker::fn_801AD8F4, this, _1));
+    SetMoveCallback(boost::bind(&Walker::fn_801AD8F4, this, _1));
     ChangeState(0);
 }
 
@@ -121,7 +121,7 @@ void Walker::OnCommand(CharCommand *command) {
     case CharCommand::TYPE_SET_POSITION: {
         SetPositionCommand *setPosition = static_cast<SetPositionCommand *>(command);
 
-        field_0x64 = setPosition->m_position;
+        m_previousPosition = setPosition->m_position;
         m_position = setPosition->m_position;
         field_0x104.Set(7);
         command->m_flags |= CharCommand::FLAG_RECEIVED;
@@ -146,7 +146,7 @@ void Walker::OnCommand(CharCommand *command) {
     case CharCommand::TYPE_CONTROL_VEHICLE:
         switch (static_cast<ControlVehicleCommand *>(command)->m_control) {
         case ControlVehicleCommand::CONTROL_GET_OFF:
-            fn_801B6030(0);
+            MakeDriverJump(0);
             command->m_flags |= CharCommand::FLAG_RECEIVED;
             break;
         case ControlVehicleCommand::CONTROL_JUMP_PRESSED:
@@ -179,16 +179,16 @@ void Walker::OnCommand(CharCommand *command) {
     }
 
     if (!(command->m_flags & CharCommand::FLAG_RECEIVED)) {
-        fn_801B6860(command);
+        ForwardCommandToDriver(command);
     }
 }
 
-void Walker::fn_801B6348(UnkHitArgs_801B6348 &args) {}
+void Walker::OnCollision(CollisionEventArgs &args) {}
 
-void Walker::SetPosition(const Vector3 *position, const Angle3 *rotation) {
-    TVehicleBase::SetPosition(position, rotation);
+void Walker::SetTransform(const Vector3 *position, const Angle3 *rotation) {
+    TVehicleBase::SetTransform(position, rotation);
     fn_801ACAB0(0.0f);
-    field_0x64 = m_position;
+    m_previousPosition = m_position;
     field_0x104.Set(7);
 }
 
@@ -247,7 +247,7 @@ void Walker::Update(float dt) {
         break;
     }
     if (canLeave && field_0x104.Test(4)) {
-        fn_801B6030(0);
+        MakeDriverJump(0);
     }
 
     fn_801ACC84(dt);
@@ -258,8 +258,8 @@ void Walker::Update(float dt) {
     {
         CharaColliList ignored;
 
-        ignored.push_back(fn_801B6380());
-        ignored.push_back(fn_801B6350());
+        ignored.push_back(GetHitColli());
+        ignored.push_back(GetRideColli());
         field_0xAC.Find(m_position, Vector3(0.0f, -1.0f, 0.0f) * 200.0f, &ignored);
         field_0x104.Reset(7);
     }
@@ -271,37 +271,36 @@ void Walker::Update(float dt) {
 
     m_acceleration.Clear();
     field_0xF8.Clear();
-    field_0x64 = m_position;
+    m_previousPosition = m_position;
     field_0x104.Reset(4);
     field_0x104.Reset(5);
     field_0x104.Reset(6);
 
-    if (fn_801B64F8() <= 0.0f) {
+    if (GetHealth() <= 0.0f) {
         AudioManager::Instance()->Play(SE_WV83_JVBROKEN, 0, 0);
-        if (field_0x74 != 0) {
-            /* The vehicle's field_0x74 always holds its Vehicle::Effect task (see
-             * TVehicleBase). */
-            static_cast<Effect *>(field_0x74)->PlayDestroyedEffect(m_model->GetFrameMatrix(0));
+        if (m_vehicleEffect != 0) {
+            /* m_vehicleEffect always holds the Vehicle::Effect task (see TVehicleBase). */
+            static_cast<Effect *>(m_vehicleEffect)->PlayDestroyedEffect(m_model->GetFrameMatrix(0));
         }
         if (GetKind() == Kind::WalkerCannon) {
             SpawnScatteringWeapon(m_position + Vector3(0.0f, 10.0f, 0.0f), m_rotation,
                                   Vector3(0.0f, 20.0f, 0.0f), Weapon::Kind::AntiAircraftRifle, -1);
         }
-        fn_801B6030(0);
-        fn_801B6944();
+        MakeDriverJump(0);
+        Finish();
     }
 
     if (m_charaColli->HitDeadSurface()) {
-        fn_801B5FA4();
+        KillDriver();
     }
 }
 
-void Walker::fn_801B62C4(const boost::weak_ptr<CharInfo> &character) {
-    TVehicleBase::fn_801B62C4(character);
+void Walker::StartDriving(const boost::weak_ptr<CharInfo> &character) {
+    TVehicleBase::StartDriving(character);
     ChangeState(0);
 
     /* The local pointer releases its reference before the sound call, as in the original.
-     * m_vehicleAttack keeps its own copy (SetCollision), which fn_801B6254 releases
+     * m_vehicleAttack keeps its own copy (SetCollision), which StopDriving releases
      * (ReleaseCollision). */
     {
         CharaColliManager *manager = CharaColliManagerSingleton::Instance();
@@ -321,8 +320,8 @@ void Walker::fn_801B62C4(const boost::weak_ptr<CharInfo> &character) {
     fn_801ADB50();
 }
 
-void Walker::fn_801B6254() {
-    TVehicleBase::fn_801B6254();
+void Walker::StopDriving() {
+    TVehicleBase::StopDriving();
     field_0x104.Reset(2);
     field_0x104.Reset(3);
     m_vehicleAttack.ClearDamageCallback();
@@ -334,40 +333,40 @@ void Walker::fn_801B6254() {
     fn_801ADCA8();
 }
 
-bool Walker::fn_801B622C() {
+bool Walker::ProvidesDriverMotionFrame() {
     return true;
 }
 
-float Walker::fn_801B6224() {
+float Walker::GetDriverMotionFrame() {
     return m_model->GetMotionFrame();
 }
 
-void Walker::fn_801B6220() {
+void Walker::StartBlink() {
     m_model->StartBlink();
     if (m_cannon != 0) {
         m_cannon->StartBlink();
     }
 }
 
-void Walker::fn_801B621C() {
+void Walker::StopBlink() {
     m_model->StopBlink();
     if (m_cannon != 0) {
         m_cannon->StopBlink();
     }
 }
 
-bool Walker::fn_801B6214() {
+bool Walker::IsBlinking() {
     return m_model->IsBlinking();
 }
 
-void Walker::fn_801B6210() {
+void Walker::Hide() {
     m_model->Hide();
     if (m_cannon != 0) {
         m_cannon->Hide();
     }
 }
 
-void Walker::fn_801B620C() {
+void Walker::Show() {
     m_model->Show();
     if (m_cannon != 0) {
         m_cannon->Show();
@@ -386,8 +385,8 @@ void Walker::fn_801ADCA8() {
 
     void *collision = resources->GetData(RESOURCE_VEHICLE, 0x2E);
 
-    fn_801B641C(collision);
-    fn_801B64B8(resources->GetData(RESOURCE_VEHICLE, 0x2F));
+    CreateRideColli(collision);
+    CreateHitColli(resources->GetData(RESOURCE_VEHICLE, 0x2F));
 }
 
 void Walker::fn_801ADB50() {
@@ -395,13 +394,13 @@ void Walker::fn_801ADB50() {
     boost::shared_ptr<CharaColliBase> probe = manager->CreateSphere(
         GetSelf(), 0.51f + lbl_805EF77C, 0x80302, CULLING_GROUP_PLAYER, 0, g_zeroVector);
 
-    fn_801B6470(probe);
-    fn_801B63D4(boost::shared_ptr<CharaColliBase>());
+    SetHitColli(probe);
+    SetRideColli(boost::shared_ptr<CharaColliBase>());
 }
 
 void Walker::fn_801ADA88(float dt) {
-    Vector3 movement = m_position - field_0x64;
-    Vector3 position = field_0x64;
+    Vector3 movement = m_position - m_previousPosition;
+    Vector3 position = m_previousPosition;
 
     m_charaColli->Move(&position, &movement, 1, 0);
     if (m_charaColli->IsOnGround() && !IsNearZero(dt)) {
@@ -424,8 +423,8 @@ void Walker::fn_801AD8F4(CharaColliMoveArgs &args) {
     args.m_owner->m_position = matrix * args.m_owner->m_position;
     args.m_owner->m_rotation.y += args.m_currentPose.m_rotation.y - args.m_prevPose.m_rotation.y;
 
-    Vector3 movement = m_position - field_0x64;
-    Vector3 position = field_0x64;
+    Vector3 movement = m_position - m_previousPosition;
+    Vector3 position = m_previousPosition;
     CharaColliList ignored;
 
     if (args.m_record != 0 && args.m_record->IsValid() && !args.m_record->m_colli.expired()) {
@@ -433,7 +432,7 @@ void Walker::fn_801AD8F4(CharaColliMoveArgs &args) {
     }
     m_charaColli->Move(&position, &movement, 0, &ignored);
     m_position = position;
-    field_0x64 = position;
+    m_previousPosition = position;
 }
 
 void Walker::fn_801AD7DC(float damage, const Vector3 *position, const Vector3 *direction) {
@@ -443,11 +442,11 @@ void Walker::fn_801AD7DC(float damage, const Vector3 *position, const Vector3 *d
         LaunchEffectAtDirection(EFFECT_LAUNCHER_COMMON, *position, direction, 0x17, 0);
         if (field_0x108 <= 0.0f) {
             ChangeState(4);
-            fn_801B6510(-damage);
+            AddHealth(-damage);
             field_0x108 = 2.0f;
             AudioManager::Instance()->Play(SE_WV82_JVDAMAGE, 0, 0);
-            if (!fn_801B67C4().expired()) {
-                fn_8034DF48(4, fn_801B67C4().lock()->GetUserID());
+            if (!GetDriver().expired()) {
+                fn_8034DF48(4, GetDriver().lock()->GetUserID());
             }
         }
     }
@@ -490,7 +489,7 @@ void Walker::OnDamage(AttackCallbackParam &param) {
     }
 
     fn_801AD7DC(param.m_damage, &param.m_point, &param.m_normal);
-    if (fn_801B64F8() <= 0.0f) {
+    if (GetHealth() <= 0.0f) {
         param.m_result = ATTACK_RESULT_DESTROYED;
     } else {
         param.m_result = ATTACK_RESULT_DAMAGED;
@@ -670,11 +669,11 @@ void Walker::fn_801ACC84(float dt) {
     m_rotation.y = LerpAngle(m_rotation.y, angles.y, rate);
     m_rotation.y = NormalizeAngle(m_rotation.y);
 
-    if (!fn_801B67C4().expired()) {
-        boost::shared_ptr<CharInfo> rider(fn_801B67C4().lock());
+    if (!GetDriver().expired()) {
+        boost::shared_ptr<CharInfo> driver(GetDriver().lock());
         Vector3 lookAt = m_position + field_0xF8.Normalized() * MetersToUnits(30.0f);
 
-        rider->ReceiveCommand(new SetLookAtPositionCommand(lookAt, 0.05f));
+        driver->ReceiveCommand(new SetLookAtPositionCommand(lookAt, 0.05f));
     }
 }
 
@@ -688,8 +687,8 @@ void Walker::fn_801ACB94() {
         Matrix34 *frame = m_model->GetFrameMatrix(3);
         m_cannon = new WalkerCannonModel(this, frame);
     }
-    if (field_0x74 != 0) {
-        static_cast<Effect *>(field_0x74)->SetMatrix(m_model->GetFrameMatrix(0));
+    if (m_vehicleEffect != 0) {
+        static_cast<Effect *>(m_vehicleEffect)->SetMatrix(m_model->GetFrameMatrix(0));
     }
 }
 
@@ -741,11 +740,11 @@ TVehicleBase *WalkerCannon::Create(Kind::Id kind) {
     return new Walker(kind);
 }
 
-bool Walker::fn_801B6234() {
+bool Walker::DisappearsWhenIdle() {
     return true;
 }
 
-bool Walker::fn_801B624C() {
+bool Walker::HasWeapon() {
     return GetKind() == Kind::WalkerCannon;
 }
 

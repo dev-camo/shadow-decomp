@@ -127,8 +127,8 @@ CHECK_SIZEOF(UnkCarMoveParam_8053BAF0, 0xAC);
  * ones (USA (GUPE8P) 0x801B9ADC and 0x801B9A80). */
 struct CarFilterParam {
     /* 0x00 */ u32 mask;
-    /* 0x04 */ boost::shared_ptr<CharaColliBase> ignored1; /* TVehicleBase::fn_801B6350 */
-    /* 0x0C */ boost::shared_ptr<CharaColliBase> ignored2; /* TVehicleBase::fn_801B6380 */
+    /* 0x04 */ boost::shared_ptr<CharaColliBase> ignored1; /* TVehicleBase::GetRideColli */
+    /* 0x0C */ boost::shared_ptr<CharaColliBase> ignored2; /* TVehicleBase::GetHitColli */
     /* The vehicle that tests (name inferred): fn_801B9CA8 stores its vehicle argument here and
      * fn_801B995C stores 0. IsVehicleObstacle does not read it. */
     /* 0x14 */ TVehicleBase *vehicle;
@@ -221,7 +221,7 @@ TVehicleCarMove::TVehicleCarMove(TVehicleCar *car, int index) : m_index(index), 
     memset(&field_0x23C, 0, sizeof(field_0x23C));
     field_0x2A4 = 0;
     field_0x2A0 = 0;
-    //! @bug The first driving update can read a previous car's pending rider motion.
+    //! @bug The first driving update can read a previous car's pending driver motion.
     //! A leftover 5 starts the damage motion. Zero means no pending motion.
 #ifndef SHADOW_MATCHING
     field_0x29C = 0;
@@ -316,7 +316,7 @@ void TVehicleCarMove::fn_801BE8B0(float dt) {
         fn_801BC90C(dt);
         fn_801BB834(dt);
         fn_801BB3F0(dt);
-        fn_801C067C(m_car, m_car->fn_801B6380());
+        fn_801C067C(m_car, m_car->GetHitColli());
         fn_801BC484(dt);
         fn_801BDA84();
         break;
@@ -326,18 +326,18 @@ void TVehicleCarMove::fn_801BE8B0(float dt) {
         fn_801BC3F8();
     }
 
-    if (m_car->fn_801B64F8() <= 0.0f) {
+    if (m_car->GetHealth() <= 0.0f) {
         AudioManager::Instance()->Play(SE_WV46_CARCRASH, 0, 0);
-        if (m_car->field_0x74 != 0) {
+        if (m_car->m_vehicleEffect != 0) {
             Matrix34 matrix = Matrix34::Translation(m_bodies[0].m_position);
             matrix.RotateZ(m_bodies[0].m_rotation.z);
             matrix.RotateX(m_bodies[0].m_rotation.x);
             matrix.RotateY(m_bodies[0].m_rotation.y);
-            /* The vehicle's field_0x74 always holds its Vehicle::Effect task (see TVehicleBase). */
-            static_cast<Effect *>(m_car->field_0x74)->PlayDestroyedEffect(&matrix);
+            /* m_vehicleEffect always holds the Vehicle::Effect task (see TVehicleBase). */
+            static_cast<Effect *>(m_car->m_vehicleEffect)->PlayDestroyedEffect(&matrix);
         }
-        m_car->fn_801B6030(0);
-        m_car->fn_801B6944();
+        m_car->MakeDriverJump(0);
+        m_car->Finish();
     }
     field_0x0++;
 }
@@ -524,8 +524,8 @@ void TVehicleCarMove::fn_801BDFA8() {
 /* The car's command handler (behaviour inferred): SetAngleCommand sets the yaw, ClrVelocityCommand
  * zeroes the body's velocity, speed and the wheels' velocities, SetVelocityCommand sets them from
  * half its velocity and turns the body to face it; each of them marks the command as received (a
- * DamageCommand is ignored). A command that is not marked goes on to TVehicleBase::fn_801B6860. The
- * casts are tested. */
+ * DamageCommand is ignored). A command that is not marked goes on to
+ * TVehicleBase::ForwardCommandToDriver. The casts are tested. */
 void TVehicleCarMove::fn_801BDD84(CharCommand *command) {
     switch (command->m_type) {
     case CharCommand::TYPE_SET_ANGLE: {
@@ -567,7 +567,7 @@ void TVehicleCarMove::fn_801BDD84(CharCommand *command) {
     }
 
     if ((command->m_flags & CharCommand::FLAG_RECEIVED) == 0) {
-        m_car->fn_801B6860(command);
+        m_car->ForwardCommandToDriver(command);
     }
 }
 
@@ -1068,14 +1068,14 @@ void TVehicleCarMove::fn_801BC90C(float dt) {
 /* The animation step for one frame (behaviour inferred). It turns the four parts' angles
  * (field_0x8C.field_0x0) by the speed times dt times the parameter at 0x14. For a part row other
  * than 0, it advances the body's motion frame (field_0x3C) once for each of the row's three parts
- * that has a motion with a positive end frame, by the speed divided by the parameter at 0x18,
- * times the parameter at 0x54, and wraps it to that motion's start frame at its end. It counts the
- * timer at field_0x2A4 down and clears field_0x2A0 when it runs out. In state 2, with the timer
- * out and a new value in field_0x29C, it sends the rider (fn_801B67C4) a
- * Player::SetExternalMotionCommand with the car's motions for slot field_0x29C - 1 (values 1 to
- * 6; for value 5 it also restarts the timer at 60), then records the value in field_0x2A0 and
- * clears field_0x29C. When the rider is gone nothing is sent and the timer is not restarted, but
- * the value is still recorded and cleared.
+ * that has a motion with a positive end frame, by the speed divided by the parameter at 0x18, times
+ * the parameter at 0x54, and wraps it to that motion's start frame at its end. It counts the timer
+ * at field_0x2A4 down and clears field_0x2A0 when it runs out. In state 2, with the timer out and a
+ * new value in field_0x29C, it sends the driver a Player::SetExternalMotionCommand with the car's
+ * motions for slot field_0x29C - 1 (values 1 to 6; for value 5 it also restarts the timer at 60),
+ * then records the value in field_0x2A0 and clears field_0x29C. Without a driver nothing is sent
+ * and the timer is not restarted, but the value is still recorded and cleared.
+ *
  * Unchecked contracts: m_car must be valid, the part row in range (0 to 2) and the parameter at
  * 0x18 not zero. */
 void TVehicleCarMove::fn_801BC484(float dt) {
@@ -1110,42 +1110,42 @@ void TVehicleCarMove::fn_801BC484(float dt) {
     }
 
     if (m_bodies[0].field_0x0 == 2 && field_0x2A4 == 0 && field_0x29C != field_0x2A0) {
-        boost::shared_ptr<CharInfo> rider = m_car->fn_801B67C4().lock();
+        boost::shared_ptr<CharInfo> driver = m_car->GetDriver().lock();
         switch (field_0x29C) {
         case 1:
-            if (rider) {
-                rider->ReceiveCommand(new Player::SetExternalMotionCommand(
+            if (driver) {
+                driver->ReceiveCommand(new Player::SetExternalMotionCommand(
                     *UnkCarResources::Instance()->fn_801B982C(m_index, 0), 0.0f, 4));
             }
             break;
         case 2:
-            if (rider) {
-                rider->ReceiveCommand(new Player::SetExternalMotionCommand(
+            if (driver) {
+                driver->ReceiveCommand(new Player::SetExternalMotionCommand(
                     *UnkCarResources::Instance()->fn_801B982C(m_index, 1), 0.0f, 4));
             }
             break;
         case 3:
-            if (rider) {
-                rider->ReceiveCommand(new Player::SetExternalMotionCommand(
+            if (driver) {
+                driver->ReceiveCommand(new Player::SetExternalMotionCommand(
                     *UnkCarResources::Instance()->fn_801B982C(m_index, 2), 0.0f, 4));
             }
             break;
         case 4:
-            if (rider) {
-                rider->ReceiveCommand(new Player::SetExternalMotionCommand(
+            if (driver) {
+                driver->ReceiveCommand(new Player::SetExternalMotionCommand(
                     *UnkCarResources::Instance()->fn_801B982C(m_index, 3), 0.0f, 4));
             }
             break;
         case 5:
-            if (rider) {
+            if (driver) {
                 field_0x2A4 = 60;
-                rider->ReceiveCommand(new Player::SetExternalMotionCommand(
+                driver->ReceiveCommand(new Player::SetExternalMotionCommand(
                     *UnkCarResources::Instance()->fn_801B982C(m_index, 4), 0.0f, 4));
             }
             break;
         case 6:
-            if (rider) {
-                rider->ReceiveCommand(new Player::SetExternalMotionCommand(
+            if (driver) {
+                driver->ReceiveCommand(new Player::SetExternalMotionCommand(
                     *UnkCarResources::Instance()->fn_801B982C(m_index, 5), 0.0f, 4));
             }
             break;
@@ -1162,7 +1162,7 @@ void TVehicleCarMove::fn_801BC3F8() {
     if (fn_801BFB70(segment)) {
         StopAttack();
         fn_801BA854(0x203, CULLING_GROUP_TRIGGER, 1.0f, 1.0f, 1.0f);
-        m_car->fn_801B5FA4();
+        m_car->KillDriver();
     }
 }
 
@@ -1225,9 +1225,9 @@ void TVehicleCarMove::fn_801BBFB0(Sphere *sphere, Vector3 *motion, const Sphere 
  * eases the parts' angles (0x8C) towards the body's, leans the body into the turn, updates each
  * wheel's time in the air and sets field_0x23C's flag on landing after at least lbl_805E8588
  * seconds. While that flag is set and neither wheel is on the ground, it passes -5 to the car's
- * fn_801B6510 (as the damage callback OnDamage passes the negated damage), restarts the body's
- * timer at 0x40 at 60, plays SE_WV47_CARDAMAGED and clamps the car's fn_801B64F8 value at 0. The
- * pitch that GetAngleXZ returns is not used. */
+ * AddHealth (as the damage callback OnDamage passes the negated damage), restarts the body's timer
+ * at 0x40 at 60, plays SE_WV47_CARDAMAGED and keeps the health from falling below 0. The pitch that
+ * GetAngleXZ returns is not used. */
 void TVehicleCarMove::fn_801BB834(float dt) {
     const UnkCarMoveParam_8053BAF0 *param = &s_params[m_index];
     UnkCarMoveBody_801BF70C *body = &m_bodies[0];
@@ -1355,11 +1355,11 @@ void TVehicleCarMove::fn_801BB834(float dt) {
 
     if (field_0x23C.field_0x14 != 0 && !fn_801B9B18(body, &body->m_wheels[0]) &&
         !fn_801B9B18(body, &body->m_wheels[1])) {
-        m_car->fn_801B6510(-5.0f);
+        m_car->AddHealth(-5.0f);
         body->field_0x40 = 60;
         AudioManager::Instance()->Play(SE_WV47_CARDAMAGED, 0, 0);
-        if (m_car->fn_801B64F8() < 0.0f) {
-            m_car->fn_801B6504(0.0f);
+        if (m_car->GetHealth() < 0.0f) {
+            m_car->SetHealth(0.0f);
         }
     }
 }
@@ -1399,13 +1399,13 @@ int TVehicleCarMove::fn_801BB698() const {
 
 void TVehicleCarMove::OnDamage(AttackCallbackParam &param) {
     if (m_bodies[0].field_0x40 == 0) {
-        m_car->fn_801B6510(-param.m_damage);
-        if (m_car->fn_801B64F8() > 0.0f) {
+        m_car->AddHealth(-param.m_damage);
+        if (m_car->GetHealth() > 0.0f) {
             param.m_result = ATTACK_RESULT_DAMAGED;
             AudioManager::Instance()->Play(SE_WV47_CARDAMAGED, 0, 0);
         } else {
             param.m_result = ATTACK_RESULT_DESTROYED;
-            m_car->fn_801B6504(0.0f);
+            m_car->SetHealth(0.0f);
         }
         m_bodies[0].field_0x40 = 60;
     } else {
@@ -1431,9 +1431,9 @@ void TVehicleCarMove::OnHitAfter(AttackCallbackParam &param) {
     field_0x23C.field_0x1C = 1;
     switch (param.m_result) {
     case ATTACK_RESULT_DAMAGED:
-        m_car->fn_801B6510(-field_0x23C.field_0x18);
-        if (m_car->fn_801B64F8() < 0.0f) {
-            m_car->fn_801B6504(0.0f);
+        m_car->AddHealth(-field_0x23C.field_0x18);
+        if (m_car->GetHealth() < 0.0f) {
+            m_car->SetHealth(0.0f);
         }
         field_0x23C.field_0x1C = 0;
         break;
@@ -1450,7 +1450,7 @@ void TVehicleCarMove::fn_801BB3F0(float dt) {
         !fn_801B9B18(body, &body->m_wheels[0]) && !fn_801B9B18(body, &body->m_wheels[1])) {
         body->field_0x50 += dt;
         if (body->field_0x50 >= lbl_805E8590) {
-            m_car->fn_801B6504(0.0f);
+            m_car->SetHealth(0.0f);
         }
     }
 }
@@ -1464,18 +1464,19 @@ void TVehicleCarMove::fn_801BB3A8() {
 /* The end-of-update step (behaviour inferred). For the first two updates (field_0x0 below 2) it
  * clears the body's velocity. In state 2 unless field_0x29C is 5, it sets field_0x29C to 5 when the
  * speed has dropped by more than 100 since the previous body. It picks the part row from the car's
- * health (fn_801B64F8) in thirds of the parameter at 0x8: row 0 from two thirds up, 1 from one
- * third and 2 below. Then it probes one corner per frame, chosen by the frame counter of
- * g_gameState: the four corners at the parameter's vector at 0x84 with x and z mirrored, or for
- * the bike (m_index 3) the two points at x 0 with z mirrored. It places the corner the vector's y
- * below the body, probes from the corner raised back along the body's up vector to one unit below
- * it (fn_801B995C) and records the result in field_0x2A8. The corner's collision effect, if there
- * is one, plays at the hit point when there was a hit and the speed is above lbl_805E858C;
- * otherwise it is stopped (CollisionEffect::Stop).
+ * health in thirds of the parameter at 0x8: row 0 from two thirds up, 1 from one third and 2 below.
+ * Then it probes one corner per frame, chosen by the frame counter of g_gameState: the four corners
+ * at the parameter's vector at 0x84 with x and z mirrored, or for the bike (m_index 3) the two
+ * points at x 0 with z mirrored. It places the corner the vector's y below the body, probes from
+ * the corner raised back along the body's up vector to one unit below it (fn_801B995C) and records
+ * the result in field_0x2A8. The corner's collision effect, if there is one, plays at the hit point
+ * when there was a hit and the speed is above lbl_805E858C; otherwise it is stopped
+ * (CollisionEffect::Stop).
+ *
  * Unchecked contracts: m_car must be valid and the parameter at 0x8 not zero. The health is
- * truncated to whole thirds; a health below minus a third of the parameter at 0x8 would give a
- * row above 2, which fn_801BC484 uses as an index (this file only stores values from 0 to the
- * maximum: fn_801B6504 with 0 or the maximum, fn_801B6510, which clamps). */
+ * truncated to whole thirds; a health below minus a third of the parameter at 0x8 would give a row
+ * above 2, which fn_801BC484 uses as an index (this file only stores values from 0 to the maximum:
+ * SetHealth with 0 or the maximum, AddHealth, which clamps). */
 void TVehicleCarMove::fn_801BB01C() {
     if (field_0x0 < 2) {
         m_bodies[0].field_0x28 = Vector3(0.0f, 0.0f, 0.0f);
@@ -1486,7 +1487,7 @@ void TVehicleCarMove::fn_801BB01C() {
     }
 
     const UnkCarMoveParam_8053BAF0 *param = &s_params[m_index];
-    int thirds = m_car->fn_801B64F8() / param->field_0x8 / (1.0f / 3.0f);
+    int thirds = m_car->GetHealth() / param->field_0x8 / (1.0f / 3.0f);
     if (thirds >= 3) {
         thirds = 2;
     }
@@ -1591,8 +1592,8 @@ void TVehicleCarMove::fn_801BABF8(const Vector3 *position, const Angle3 *rotatio
     fn_801BA770();
     fn_801BA618(0);
     field_0x0 = 0;
-    m_car->fn_801B6570(param->field_0x8);
-    m_car->fn_801B6504(param->field_0x8);
+    m_car->SetMaxHealth(param->field_0x8);
+    m_car->SetHealth(param->field_0x8);
     field_0x2A8.field_0xE = 0;
     field_0x2A8.field_0xC = 0;
 }
@@ -1608,7 +1609,7 @@ void TVehicleCarMove::fn_801BAA4C() {
     size.z *= param->field_0x7C;
     field_0x270 = CharaColliManagerSingleton::Instance()->CreateBox(
         owner, size, 0, CULLING_GROUP_PLAYER, 0, center, g_zeroRotation, ROTATE_ORDER_XYZ);
-    m_car->fn_801B63D4(field_0x270);
+    m_car->SetRideColli(field_0x270);
     m_vehicleAttack = new Attack;
     m_vehicleAttack->SetVehicle(m_car);
     fn_801BA854(0x203, CULLING_GROUP_TRIGGER, 1.0f, 1.0f, 1.0f);
@@ -1626,7 +1627,7 @@ void TVehicleCarMove::fn_801BA854(int flags, int group, float scaleX, float scal
     size.z *= scaleZ;
     field_0x278 = CharaColliManagerSingleton::Instance()->CreateBox(
         owner, size, flags, group, 0, center, g_zeroRotation, ROTATE_ORDER_XYZ);
-    m_car->fn_801B6470(field_0x278);
+    m_car->SetHitColli(field_0x278);
 }
 
 void TVehicleCarMove::fn_801BA770() {
@@ -1674,7 +1675,7 @@ void TVehicleCarMove::fn_801BA618(u8 arg) const {
 }
 
 void TVehicleCarMove::fn_801BA5A8() {
-    m_car->fn_801B6030(0);
+    m_car->MakeDriverJump(0);
     fn_801BEE58(1, 0);
     StopAttack();
     fn_801BA854(0x203, CULLING_GROUP_TRIGGER, 1.0f, 1.0f, 1.0f);
@@ -1734,7 +1735,7 @@ static const float s_hitSeparation = MetersToUnits(0.002f);
  * inferred, as there): it moves a sphere of the given radius from position along movement, pass
  * after pass, and handles each hit of a pass as that function does, with these differences:
  * - a hit on a box whose object is a CharaColliBaseCharInfo of a live WEIGHT gadget (ID_WEIGHT)
- *   with an attack collider (GetAttack) is skipped, after vehicle->fn_801B6504(0.0f);
+ *   with an attack collider (GetAttack) is skipped, after vehicle->SetHealth(0.0f);
  * - when ground is not null, a hit whose normal has dot products of at least 0.5 with (0, 1, 0) and
  *   with *ground (within 60 degrees of both, for unit vectors) adds that normal to a sum and stores
  *   the hit point in *hitPoint when hitPoint is not null; any other hit marks the sweep as steep;
@@ -1744,8 +1745,8 @@ static const float s_hitSeparation = MetersToUnits(0.002f);
  * It stores the sphere's final centre in position and returns whether any pass hit something.
  *
  * Unchecked contracts: position, movement and flags must be valid; ground, hitPoint and hitOwner
- * may be null. vehicle is tested before fn_801B6350, fn_801B6380 and fn_801B6348 but not before
- * fn_801B6504, so a skipped hit with a null vehicle would call it through a null pointer; the only
+ * may be null. vehicle is tested before GetRideColli, GetHitColli and OnCollision but not before
+ * SetHealth, so a skipped hit with a null vehicle would call it through a null pointer; the only
  * caller, fn_801B9BAC, passes the car's vehicle. As in fn_801BFFD8, the cast of a live hit object
  * to CharaColliBaseCharInfo in the owner lookup is not tested. */
 static bool fn_801B9CA8(TVehicleBase *vehicle, u32 mask, Vector3 *position, Vector3 *movement,
@@ -1764,8 +1765,8 @@ static bool fn_801B9CA8(TVehicleBase *vehicle, u32 mask, Vector3 *position, Vect
     filterParam.mask = mask;
     filterParam.vehicle = vehicle;
     if (vehicle != 0) {
-        filterParam.ignored1 = vehicle->fn_801B6350();
-        filterParam.ignored2 = vehicle->fn_801B6380();
+        filterParam.ignored1 = vehicle->GetRideColli();
+        filterParam.ignored2 = vehicle->GetHitColli();
     }
 
     bool hit = false;
@@ -1810,7 +1811,7 @@ static bool fn_801B9CA8(TVehicleBase *vehicle, u32 mask, Vector3 *position, Vect
                                 boost::shared_ptr<CharaColliAttack> attack(attackRef.lock());
 
                                 if (attack) {
-                                    vehicle->fn_801B6504(0.0f);
+                                    vehicle->SetHealth(0.0f);
                                     continue;
                                 }
                             }
@@ -1844,9 +1845,9 @@ static bool fn_801B9CA8(TVehicleBase *vehicle, u32 mask, Vector3 *position, Vect
 
                     SplitVector(&along, &across, *movement, normal);
                     if (vehicle != 0) {
-                        Vehicle::UnkHitArgs_801B6348 args;
-                        args.m_result = result;
-                        vehicle->fn_801B6348(args);
+                        Vehicle::CollisionEventArgs args;
+                        args.result = result;
+                        vehicle->OnCollision(args);
                     }
                     if (Dot(across, *movement) <= 0.0f) {
                         movement->Clear();
@@ -1959,8 +1960,8 @@ bool TVehicleCarMove::fn_801B995C(Line segment, Vector3 *point, u32 *kind) {
     CarFilterParam filterParam;
 
     filterParam.mask = 0x1A93;
-    filterParam.ignored1 = m_car->fn_801B6350();
-    filterParam.ignored2 = m_car->fn_801B6380();
+    filterParam.ignored1 = m_car->GetRideColli();
+    filterParam.ignored2 = m_car->GetHitColli();
     filterParam.vehicle = 0;
 
     CollisionResult *result = collisionManager->FindNearestHit(

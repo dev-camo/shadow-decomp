@@ -456,12 +456,12 @@ void BkSoldierBase::SetupDisplay() {
         Vehicle::IsAvailable(Vehicle::Kind::AirSaucer)) {
         Vehicle::VehicleTask *task = Vehicle::CreateVehicle(Vehicle::Kind::AirSaucer);
         if (task != 0) {
-            task->fn_801B5D1C(m_enemy->m_set->GetSetAdapter()->GetRangeWithMargin());
-            task->fn_801B5D24(&m_enemy->GetPosition(), &m_enemy->GetRotation());
-            field_0x368 = task->fn_8018DF2C();
+            task->SetRemovalRange(m_enemy->m_set->GetSetAdapter()->GetRangeWithMargin());
+            task->SetTransform(&m_enemy->GetPosition(), &m_enemy->GetRotation());
+            field_0x368 = task->GetVehicle();
             boost::shared_ptr<Vehicle::TVehicleBase> vehicle = field_0x368.lock();
             if (vehicle) {
-                vehicle->fn_801B67CC(boost::weak_ptr<CharInfo>(GetCharInfo()));
+                vehicle->SetDriver(boost::weak_ptr<CharInfo>(GetCharInfo()));
             }
         }
     }
@@ -699,7 +699,7 @@ void BkSoldierBase::EndWeaponAttack() {
 
 void BkSoldierBase::fn_8018D2D0() {
     if (boost::shared_ptr<Vehicle::TVehicleBase> vehicle = field_0x368.lock()) {
-        vehicle->fn_801B6944();
+        vehicle->Finish();
         field_0x368.reset();
     }
 }
@@ -707,8 +707,8 @@ void BkSoldierBase::fn_8018D2D0() {
 void BkSoldierBase::fn_8018D178() {
     m_setData.rideAirSaucer = 0;
     if (boost::shared_ptr<Vehicle::TVehicleBase> vehicle = field_0x368.lock()) {
-        vehicle->fn_801B6254();
-        vehicle->fn_801B6718(boost::weak_ptr<CharInfo>(GetCharInfo()));
+        vehicle->StopDriving();
+        vehicle->ReleaseDriver(boost::weak_ptr<CharInfo>(GetCharInfo()));
         field_0x368.reset();
         GetRotation().x = 0.0f;
         GetRotation().z = 0.0f;
@@ -754,7 +754,7 @@ void BkSoldierBase::UpdateMovement(float dt) {
             Vector3 toTarget = GetDestination() - GetPosition();
             vehicle->m_rotation.y = GetRotation().y;
             vehicle->ReceiveCommand(new AccelerateInputCommand(toTarget.Normalized(), 4));
-            vehicle->GetPosition(&GetPosition(), &GetRotation());
+            vehicle->GetSeatTransform(&GetPosition(), &GetRotation());
             return;
         }
     }

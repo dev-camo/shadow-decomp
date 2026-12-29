@@ -295,7 +295,7 @@ class TVehicleCarMove {
     /* 0x278 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> field_0x278;
     /* Owned: fn_801BF4E8 deletes it. */
     /* 0x280 */ Attack *m_vehicleAttack;
-    /* Vehicle::TVehicleCar::GetPosition returns these as its position and rotation. */
+    /* Vehicle::TVehicleCar::GetSeatTransform returns these as its position and rotation. */
     /* 0x284 */ UnkCarMoveTransform_801B92D8 field_0x284;
     /* 0x29C */ int field_0x29C;
     /* The last value of field_0x29C that fn_801BC484 acted on. */

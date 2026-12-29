@@ -54,7 +54,7 @@ AirBolt::~AirBolt() {
     ReleaseWeapon();
 }
 
-void AirBolt::GetPosition(Vector3 *position, Angle3 *rotation) {
+void AirBolt::GetSeatTransform(Vector3 *position, Angle3 *rotation) {
     if (m_model != 0) {
         Matrix34 *matrix = m_model->GetFrameMatrix(0);
         if (position != 0) {
@@ -68,9 +68,9 @@ void AirBolt::GetPosition(Vector3 *position, Angle3 *rotation) {
     }
 }
 
-void AirBolt::fn_801B634C() {
-    fn_801B6570(20.0f);
-    fn_801B6504(20.0f);
+void AirBolt::OnStart() {
+    SetMaxHealth(20.0f);
+    SetHealth(20.0f);
     CreateModel();
     SetupAttack();
     m_flags.Clear();
@@ -79,8 +79,8 @@ void AirBolt::fn_801B634C() {
     ResourceManager *resources = ResourceManager::Instance();
     void *collision = resources->GetData(RESOURCE_VEHICLE, 0x53);
 
-    fn_801B641C(collision);
-    fn_801B64B8(resources->GetData(RESOURCE_VEHICLE, 0x54));
+    CreateRideColli(collision);
+    CreateHitColli(resources->GetData(RESOURCE_VEHICLE, 0x54));
 }
 
 void AirBolt::OnCommand(CharCommand *command) {
@@ -106,19 +106,19 @@ void AirBolt::Update(float dt) {
     UpdateWeapon(dt);
 }
 
-void AirBolt::fn_801B62C4(const boost::weak_ptr<CharInfo> &character) {
-    BirdBase::fn_801B62C4(character);
+void AirBolt::StartDriving(const boost::weak_ptr<CharInfo> &character) {
+    BirdBase::StartDriving(character);
     CreateWeapon();
-    fn_801B63B0();
-    fn_801B644C();
+    ReleaseRideColli();
+    ReleaseHitColli();
 }
 
-void AirBolt::fn_801B6254() {
-    BirdBase::fn_801B6254();
+void AirBolt::StopDriving() {
+    BirdBase::StopDriving();
     ReleaseWeapon();
 }
 
-bool AirBolt::fn_801B624C() {
+bool AirBolt::HasWeapon() {
     return true;
 }
 
@@ -128,8 +128,8 @@ void AirBolt::CreateModel() {
     }
     m_model = new AirBoltModel(this);
     m_model->ChangeState(BirdModelBase::STATE_IDLE);
-    if (field_0x74 != 0) {
-        static_cast<Effect *>(field_0x74)->SetMatrix(m_model->GetFrameMatrix(0));
+    if (m_vehicleEffect != 0) {
+        static_cast<Effect *>(m_vehicleEffect)->SetMatrix(m_model->GetFrameMatrix(0));
     }
 }
 
@@ -163,8 +163,8 @@ void AirBolt::UpdateWeapon(float dt) {
             m_weaponState = WEAPON_IDLE;
             break;
         }
-        if (m_weapon->GetFiredCount() > 0 && !fn_801B67C4().expired()) {
-            fn_8034DF48(2, fn_801B67C4().lock()->GetUserID());
+        if (m_weapon->GetFiredCount() > 0 && !GetDriver().expired()) {
+            fn_8034DF48(2, GetDriver().lock()->GetUserID());
         }
         UpdateWeaponMatrices();
         m_weapon->Update(dt);
@@ -174,7 +174,7 @@ void AirBolt::UpdateWeapon(float dt) {
 void AirBolt::UpdateWeaponMatrices() {
     Angle3 rotation;
 
-    fn_801B65DC(0, &rotation);
+    GetTransform(0, &rotation);
 
     Vector3 position(GetTranslation(m_model->GetFrameMatrix(0)));
 
@@ -193,7 +193,7 @@ void AirBolt::UpdateWeaponMatrices() {
 }
 
 void AirBolt::CreateWeapon() {
-    m_weapon = Weapon::AirBolt::AirBolt::Create(fn_801B66EC(), m_weaponMatrices);
+    m_weapon = Weapon::AirBolt::AirBolt::Create(GetShotOwner(), m_weaponMatrices);
     m_weaponState = WEAPON_IDLE;
     m_cooldown = 0.0f;
 }

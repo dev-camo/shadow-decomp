@@ -29,8 +29,8 @@ extern "C" bool fn_801BFB70(const Sonicteam::System::Geometry::Line &segment);
  * movement's y component is at most 0.1. It returns whether the moving sphere hit anything. The
  * HEALING_UNIT gadget's unit passes 0 for vehicle and mask, the address of a copy of its previous
  * position, its movement since then and 10 for radius; Vehicle::BirdBase::Update (0x802CB9F0)
- * passes its own object as vehicle, whose collision objects (TVehicleBase::fn_801B6350 and
- * fn_801B6380) the tests then skip.
+ * passes its own object as vehicle, whose collision objects (TVehicleBase::GetRideColli and
+ * GetHitColli) the tests then skip.
  *
  * The seven callers that pass 0 for vehicle are gadgets: the UpdateMotion of Bomb::Bomb,
  * HealingUnit::HealingUnit, Parachute::Parachute and the four containers. Each fetches the

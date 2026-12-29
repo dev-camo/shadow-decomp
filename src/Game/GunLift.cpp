@@ -99,10 +99,10 @@ GunLift::~GunLift() {
     m_accelerateSound.Stop();
 }
 
-void GunLift::fn_801B634C() {
+void GunLift::OnStart() {
     m_gunPitch = m_turretYaw = m_speed = m_shotTimer = 0.0f;
     m_liftFlags.Clear();
-    fn_801B6504(1.0f);
+    SetHealth(1.0f);
 
     m_liftInfo = CreateGadgetCharInfo(CharInfo::ID_GUN_LIFT, CharInfo::CATEGORY_GADGET);
     m_liftInfo->m_rotateOrder = ROTATE_ORDER_YXZ;
@@ -125,7 +125,7 @@ void GunLift::fn_801B634C() {
 
     void *collision = ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, 0x79);
 
-    fn_801B641C(collision);
+    CreateRideColli(collision);
 
     {
         boost::shared_ptr<CharaColliAttack> attack = m_turretModel->CreateAttack(1).lock();
@@ -168,12 +168,12 @@ void GunLift::fn_801B634C() {
         CameraUpdateCallback(boost::bind(&GunLift::OnCameraUpdate, this, _1));
 }
 
-void GunLift::SetPosition(const Vector3 *position, const Angle3 *rotation) {
+void GunLift::SetTransform(const Vector3 *position, const Angle3 *rotation) {
     SetUpPath(position);
     UpdateMatrices(0.0f);
 }
 
-void GunLift::GetPosition(Vector3 *position, Angle3 *rotation) {
+void GunLift::GetSeatTransform(Vector3 *position, Angle3 *rotation) {
     Matrix34 matrix;
 
     matrix = g_identityMatrix;
@@ -187,8 +187,8 @@ void GunLift::GetPosition(Vector3 *position, Angle3 *rotation) {
     }
 }
 
-void GunLift::fn_801B62C4(const boost::weak_ptr<CharInfo> &character) {
-    TVehicleBase::fn_801B62C4(character);
+void GunLift::StartDriving(const boost::weak_ptr<CharInfo> &character) {
+    TVehicleBase::StartDriving(character);
 
     m_gunPitch = 0.0f;
     m_speed = 0.0f;
@@ -243,15 +243,15 @@ void GunLift::fn_801B62C4(const boost::weak_ptr<CharInfo> &character) {
 }
 
 void GunLift::SendStartJump() {
-    boost::shared_ptr<CharInfo> character = fn_801B67C4().lock();
+    boost::shared_ptr<CharInfo> character = GetDriver().lock();
 
     if (character) {
         character->ReceiveCommand(new Player::StartJumpCommand(4));
     }
 }
 
-void GunLift::fn_801B6254() {
-    TVehicleBase::fn_801B6254();
+void GunLift::StopDriving() {
+    TVehicleBase::StopDriving();
 
     {
         boost::shared_ptr<EffectElement> effect = m_effect.lock();
@@ -304,7 +304,7 @@ void GunLift::fn_801B6254() {
 }
 
 void GunLift::Update(float dt) {
-    if (field_0x70.Test(0) && m_path.IsValid()) {
+    if (m_vehicleFlags.Test(FLAG_DRIVEN) && m_path.IsValid()) {
         if (m_liftFlags.Test(FLAG_ACCELERATING)) {
             m_speed += *m_speeds->acceleration * dt;
             m_speed = Clamp(m_speed, 0.0f, *m_speeds->maxSpeed);
@@ -369,14 +369,14 @@ void GunLift::Update(float dt) {
 
     UpdateMatrices(dt);
 
-    if (field_0x70.Test(0)) {
+    if (m_vehicleFlags.Test(FLAG_DRIVEN)) {
         Vector3 muzzle;
         Vector3 direction(0.0f, 0.0f, -1.0f);
 
         muzzle = m_gunMatrix * s_muzzleOffset;
         direction = m_gunMatrix.TransformDirection(direction);
 
-        Weapon::Bullet::BulletParam params(fn_801B66EC(), Weapon::Bullet::Side::Player, muzzle,
+        Weapon::Bullet::BulletParam params(GetShotOwner(), Weapon::Bullet::Side::Player, muzzle,
                                            direction, m_liftInfo->m_velocity);
         Weapon::Bullet::BulletHit result =
             Weapon::Bullet::EstimateHit(Weapon::Kind::GunBattery, params, 5.0f);
@@ -488,7 +488,7 @@ void GunLift::UpdateMatrices(float dt) {
     m_gunMatrix.RotateZ(m_gunInfo->m_rotation.z);
     m_gunModel->SetMatrix(&m_gunMatrix);
 
-    TVehicleBase::SetPosition(&m_turretInfo->m_position, &m_turretInfo->m_rotation);
+    TVehicleBase::SetTransform(&m_turretInfo->m_position, &m_turretInfo->m_rotation);
 }
 
 void GunLift::OnCommand(CharCommand *command) {
@@ -556,10 +556,10 @@ void GunLift::OnCameraUpdate(CameraUpdateEventArgs &args) {
 void GunLift::OnDamage(AttackCallbackParam &param) {
     param.m_result = ATTACK_RESULT_BLOCKED;
 
-    if (field_0x70.Test(0)) {
+    if (m_vehicleFlags.Test(FLAG_DRIVEN)) {
         param.m_result = ATTACK_RESULT_DAMAGED;
 
-        boost::shared_ptr<CharInfo> character = fn_801B67C4().lock();
+        boost::shared_ptr<CharInfo> character = GetDriver().lock();
 
         if (character) {
             character->ReceiveCommand(new DamageCommand(1.0f, Vector3(0.0f, 1.0f, 0.0f), 4));
@@ -584,11 +584,11 @@ TVehicleBase *GunLift::CreateLocal(Kind::Id vehicleKind) {
     return new GunLift(1, vehicleKind);
 }
 
-bool GunLift::fn_801B6244() {
+bool GunLift::UsesInputWithoutCamera() {
     return true;
 }
 
-bool GunLift::fn_801B624C() {
+bool GunLift::HasWeapon() {
     return true;
 }
 

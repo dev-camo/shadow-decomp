@@ -482,7 +482,7 @@ void UserInput::SetupCommands(const PlayerInput *input, const Vector3 &moveDir,
                 !m_player->m_status.Test(PlayerStatus::Drive)) {
                 boost::shared_ptr<Vehicle::TVehicleBase> vehicle =
                     boost::dynamic_pointer_cast<Vehicle::TVehicleBase>(nearChar);
-                if (vehicle && vehicle->fn_801B67C4().expired()) {
+                if (vehicle && vehicle->GetDriver().expired()) {
                     if (cmdB->press != 0) {
                         delete cmdB->press;
                     }
@@ -490,7 +490,7 @@ void UserInput::SetupCommands(const PlayerInput *input, const Vector3 &moveDir,
                     if (m_indicator) {
                         Vector3 pos;
                         Angle3 rot;
-                        vehicle->GetPosition(&pos, &rot);
+                        vehicle->GetSeatTransform(&pos, &rot);
                         m_indicator->SetVisible(true);
                         m_indicator->SetPosition(pos);
                     }

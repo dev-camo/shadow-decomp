@@ -103,9 +103,9 @@ CHECK_SIZEOF(Vehicle::VehicleCarModels, 0xC8);
  * g_vehicleCarKindData. Its constructor creates a Vehicle::TVehicleCarMove to handle movement for
  * the lifetime of the car. The method names marked "(name inferred)" and the member names that are
  * not placeholders are inferred. Unchecked contracts: m_move holds the car move from the
- * constructor on and is empty only when its allocation failed; Update, SetPosition, GetPosition,
- * OnCommand, fn_801B62C4 and fn_801B6254 use it without a check. Rows and model indices must be 0
- * to 2; nothing checks them. */
+ * constructor on and is empty only when its allocation failed; Update, SetTransform,
+ * GetSeatTransform, OnCommand, StartDriving and StopDriving use it without a check. Rows and model
+ * indices must be 0 to 2; nothing checks them. */
 class TVehicleCar : public TVehicleBase {
   public:
     /* kind must be in the range Kind::NormalCar through Kind::Bike. It indexes g_vehicleCarKindData
@@ -115,22 +115,22 @@ class TVehicleCar : public TVehicleBase {
 
     /* Calls TVehicleBase's, then passes the same pointers to the car move's fn_801BABF8. Neither
      * may be null: TVehicleBase's copies both without a check. */
-    virtual void SetPosition(const Vector3 *position, const Angle3 *rotation);
+    virtual void SetTransform(const Vector3 *position, const Angle3 *rotation);
     /* Copies the car move's position and rotation (fn_801B92D8) to the non-null arguments. */
-    virtual void GetPosition(Vector3 *position, Angle3 *rotation);
-    /* Passes the command to the car move's fn_801BDD84, then to TVehicleBase's fn_801B6860 unless
-     * it is marked as received by then. command must not be null. */
+    virtual void GetSeatTransform(Vector3 *position, Angle3 *rotation);
+    /* Passes the command to the car move's fn_801BDD84, then to TVehicleBase's
+     * ForwardCommandToDriver unless it is marked as received by then. command must not be null. */
     virtual void OnCommand(CharCommand *command);
     /* On the first update calls the car move's fn_801BF52C; then updates the car move with dt
      * (fn_801BE8B0, fn_801BDFA8) and stores its field_0x8 and field_0x14 as the position and the
-     * rotation with TVehicleBase's SetPosition. */
+     * rotation with TVehicleBase's SetTransform. */
     virtual void Update(float dt);
     /* After TVehicleBase's, set the car move's state to 2 and to 1 respectively
      * (fn_801BEE58). */
-    virtual void fn_801B62C4(const boost::weak_ptr<CharInfo> &character);
-    virtual void fn_801B6254();
+    virtual void StartDriving(const boost::weak_ptr<CharInfo> &character);
+    virtual void StopDriving();
     /* Returns true (TVehicleBase's returns false). */
-    virtual bool fn_801B6234();
+    virtual bool DisappearsWhenIdle();
 
     /* The hooks of the car descriptors call these with their kind (Kind::NormalCar through
      * Kind::Bike). They print "<descriptor name>::Initialize" or "<descriptor name>::Finalize".

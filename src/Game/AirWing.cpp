@@ -48,7 +48,7 @@ AirWing::~AirWing() {
     DeleteModel();
 }
 
-void AirWing::GetPosition(Vector3 *position, Angle3 *rotation) {
+void AirWing::GetSeatTransform(Vector3 *position, Angle3 *rotation) {
     if (m_model != 0) {
         Matrix34 *matrix = m_model->GetFrameMatrix(0);
         if (position != 0) {
@@ -62,9 +62,9 @@ void AirWing::GetPosition(Vector3 *position, Angle3 *rotation) {
     }
 }
 
-void AirWing::fn_801B634C() {
-    fn_801B6570(14.0f);
-    fn_801B6504(14.0f);
+void AirWing::OnStart() {
+    SetMaxHealth(14.0f);
+    SetHealth(14.0f);
     CreateModel();
     SetupAttack();
     m_flags.Clear();
@@ -73,8 +73,8 @@ void AirWing::fn_801B634C() {
     ResourceManager *resources = ResourceManager::Instance();
     void *collision = resources->GetData(RESOURCE_VEHICLE, 0x53);
 
-    fn_801B641C(collision);
-    fn_801B64B8(resources->GetData(RESOURCE_VEHICLE, 0x54));
+    CreateRideColli(collision);
+    CreateHitColli(resources->GetData(RESOURCE_VEHICLE, 0x54));
 }
 
 void AirWing::OnCommand(CharCommand *command) {
@@ -87,8 +87,8 @@ void AirWing::CreateModel() {
     }
     m_model = new AirWingModel(this);
     m_model->ChangeState(BirdModelBase::STATE_IDLE);
-    if (field_0x74 != 0) {
-        static_cast<Effect *>(field_0x74)->SetMatrix(m_model->GetFrameMatrix(0));
+    if (m_vehicleEffect != 0) {
+        static_cast<Effect *>(m_vehicleEffect)->SetMatrix(m_model->GetFrameMatrix(0));
     }
 }
 
