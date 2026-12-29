@@ -398,12 +398,12 @@ EffectTask::Impl::Impl(Task *parent, u32 poolSize) {
     m_glareTask = new EffectDrawGlareTask();
     m_shimmerTask = new EffectDrawShimmerTask();
     m_deleteResourceTask = new EffectDeleteResourceTask();
-    fn_803566D4();
+    CreateShadowTask();
 }
 
 /* Original precondition: assumes all 13 task pointers allocated by Impl::Impl are non-null. */
 EffectTask::Impl::~Impl() {
-    fn_803566B0();
+    FinishShadowTask();
     m_opaqTask->Finish();
     m_punchTask->Finish();
     m_transTask->Finish();

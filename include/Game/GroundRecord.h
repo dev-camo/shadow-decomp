@@ -8,7 +8,7 @@
 
 /* The result of a search for the ground below a point, 0x28 bytes (the names of the class and its
  * members are inferred). The players, the NPCs, Vehicle::AirSaucer, Vehicle::Walker and
- * BossCtrlUnit_Shadow keep one for the shadow that they draw on the ground (fn_803563D0). */
+ * BossCtrlUnit_Shadow keep one for the shadow that they draw on the ground (AddShadow). */
 struct GroundRecord {
     /* Sets a record without a hit: the normal is (0, 1, 0) and the distance 10000000.0f. */
     GroundRecord();

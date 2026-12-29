@@ -376,7 +376,7 @@ void AirSaucer::Update(float dt) {
         m_ground.Find(m_position, Vector3(0.0f, -1.0f, 0.0f) * 100.0f, &ignored);
         m_moveFlags.Reset(FLAG_POSITION_SET);
     }
-    fn_803563D0(&m_ground, 6.0f);
+    AddShadow(&m_ground, 6.0f);
 
     if (GetHealth() <= 0.0f) {
         AudioManager::Instance()->Play(SE_WV73_ASDAMAGED, &m_position, 0, SE_OPTION_POSITION);

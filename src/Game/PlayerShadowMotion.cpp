@@ -474,7 +474,7 @@ void ShadowMotion::UpdateMotion(float dt) {
     m_owner->UpdateGround();
     if (!m_owner->m_status.Test(PlayerStatus::Hidden) &&
         !m_owner->m_status.Test(PlayerStatus::InVehicle)) {
-        fn_803563D0(m_owner->m_ground, 4.0f);
+        AddShadow(m_owner->m_ground, 4.0f);
     }
 }
 
