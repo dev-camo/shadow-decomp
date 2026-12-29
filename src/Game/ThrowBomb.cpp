@@ -872,7 +872,7 @@ static void CreateVacuumThrowBomb(VacuumCommand *command,
 }
 
 VacuumThrowBomb::VacuumThrowBomb(VacuumCommand *command, const boost::weak_ptr<ThrowBombImpl> &bomb)
-    : VacuumObject(fn_80237E34(command), command) {
+    : VacuumObject(SelectHoldableVacuumKind(command), command) {
     m_bomb = bomb;
 }
 

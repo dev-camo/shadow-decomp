@@ -247,11 +247,11 @@ Matrix34 VacuumObject::GetTargetMatrix() {
     return GetDefaultTargetMatrix();
 }
 
-extern "C" int fn_80237EDC(VacuumCommand *command) {
+int SelectAbsorbVacuumKind(VacuumCommand *command) {
     return VacuumObject::KIND_ABSORB;
 }
 
-extern "C" int fn_80237E34(VacuumCommand *command) {
+int SelectHoldableVacuumKind(VacuumCommand *command) {
     if (!command->m_weapon.expired()) {
         boost::shared_ptr<Weapon::WeaponVacuumBase> weapon = command->m_weapon.lock();
         switch (weapon->GetKind()) {

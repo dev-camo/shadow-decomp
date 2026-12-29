@@ -23,8 +23,8 @@ namespace VacuumContainer {
 
 Container::Container(VacuumCommand *command, const boost::shared_ptr<GadgetModelInfo> &model,
                      int modelIndex, Select select, int value, ScoreId scoreId)
-    : VacuumObject(fn_80237E34(command), command), m_modelIndex(modelIndex), m_select(select),
-      m_value(value), m_spin(0.0f), m_scoreId(scoreId) {
+    : VacuumObject(SelectHoldableVacuumKind(command), command), m_modelIndex(modelIndex),
+      m_select(select), m_value(value), m_spin(0.0f), m_scoreId(scoreId) {
     m_model = model;
 }
 

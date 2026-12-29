@@ -48,10 +48,10 @@ class VacuumObject {
         FLAG_ARRIVAL_SE_REQUESTED = 2
     };
 
-    /* kind (name inferred) comes from a function of the command (fn_80237EDC for
-     * SetItem::VacuumItemBox, fn_80237E34 for VacuumContainer::Container); VacuumObjectTask
-     * reacts to the flags of KIND_ABSORB_UNTRACKED..KIND_HOLD and tells the weapon about
-     * KIND_ABSORB and KIND_HOLD. */
+    /* kind (name inferred) comes from a function of the command (SelectAbsorbVacuumKind for
+     * SetItem::VacuumItemBox, SelectHoldableVacuumKind for VacuumContainer::Container);
+     * VacuumObjectTask reacts to the flags of KIND_ABSORB_UNTRACKED..KIND_HOLD and tells the weapon
+     * about KIND_ABSORB and KIND_HOLD. */
     VacuumObject(int kind, VacuumCommand *command);
     virtual ~VacuumObject();
     /* Sets the object's position in the space of m_impl->m_matrix, resets velocity and spin and
@@ -133,16 +133,22 @@ class VacuumObjectTask : public Task {
 };
 CHECK_SIZEOF(VacuumObjectTask, 0x30);
 
-extern "C" {
-/* Returns VacuumObject::KIND_ABSORB (the body ignores command; purpose unknown).
- * SetItem::VacuumItemBox passes its command and hands the result to VacuumObject's constructor. */
-int fn_80237EDC(VacuumCommand *command);
-/* Returns VacuumObject::KIND_ABSORB when the command's weapon (VacuumCommand::m_weapon) has not
- * expired and its kind is Weapon::Kind::VacuumEgg01 or VacuumEgg02, otherwise
- * VacuumObject::KIND_HOLD (behaviour from its body). VacuumContainer::Container passes its command
- * and hands the result to VacuumObject's constructor. */
-int fn_80237E34(VacuumCommand *command);
-}
+/* Returns VacuumObject::KIND_ABSORB, ignoring command (name inferred; behaviour from its body).
+ * Called by absorb-only VacuumObject subclasses (Balloon::VacuumBalloon, SetItem::VacuumItemBox,
+ * VacuumCityBombSmall, and dead-stripped SecretKey::VacuumSecretKey). Confirmed cdecl in the North
+ * American Xbox release (0x13D170, merged with other return-1 helpers; callers include 0x184D5C
+ * and 0x1A2C56); cdecl does not distinguish a free function from a static member function. */
+int SelectAbsorbVacuumKind(VacuumCommand *command);
+/* Returns VacuumObject::KIND_ABSORB when command->m_weapon has not expired and its kind is
+ * Weapon::Kind::VacuumEgg01 or VacuumEgg02, otherwise VacuumObject::KIND_HOLD (including when
+ * command->m_weapon has expired; name inferred; behaviour from its body). Requires command non-null
+ * (unchecked on GameCube; in the North American Xbox release 0x67613 pushes an assertion message
+ * and 0x67619 calls a bare ret stub at 0xE53B0 before 0x6761E dereferences command, so callers must
+ * pass a valid pointer there too). Called by holdable VacuumObject subclasses (VacuumThrowBomb,
+ * VacuumContainer::Container, CEnemyVacuumObject, and VacuumBomb::Bomb). Confirmed cdecl in the
+ * North American Xbox release (0x675F0; callers 0x63754, 0xCEF02, 0x1BEC14, and 0x1BF2C4); cdecl
+ * does not distinguish a free function from a static member function. */
+int SelectHoldableVacuumKind(VacuumCommand *command);
 
 /* The float 3.5 at the start of the .sdata2 of VacuumObject's file (purpose unknown). The BALLOON
  * gadget divides it by 15 for the scale its VacuumBalloon shrinks to; the static initialisers at

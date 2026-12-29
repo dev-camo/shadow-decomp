@@ -21,7 +21,8 @@ namespace {
 
 class CEnemyVacuumObject : public VacuumObject {
   public:
-    /* The VacuumObject argument is KIND_ABSORB when flag is set, otherwise fn_80237E34(command). */
+    /* The VacuumObject argument is KIND_ABSORB when flag is set, otherwise
+     * SelectHoldableVacuumKind(command). */
     CEnemyVacuumObject(VacuumCommand *command, const boost::shared_ptr<EnemyRender> &model,
                        bool flag);
     virtual ~CEnemyVacuumObject();
@@ -74,7 +75,7 @@ void fn_8028D520(VacuumCommand *command, const boost::shared_ptr<EnemyRender> &m
 
 CEnemyVacuumObject::CEnemyVacuumObject(VacuumCommand *command,
                                        const boost::shared_ptr<EnemyRender> &model, bool flag)
-    : VacuumObject(flag ? KIND_ABSORB : fn_80237E34(command), command),
+    : VacuumObject(flag ? KIND_ABSORB : SelectHoldableVacuumKind(command), command),
       m_forward(0.0f, 0.0f, -1.0f), m_up(0.0f, -1.0f, 0.0f) {
     m_model = model;
     m_spinX = 0.0f;
