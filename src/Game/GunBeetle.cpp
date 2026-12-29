@@ -326,9 +326,9 @@ void GunBeetleBase::LoadSetData(SetAdapter *owner) {
     fn_80193790(&m_setData);
 }
 
-void GunBeetleBase::fn_801A7FA0() {
-    FlyerCommonBase::fn_801A7FA0();
-    if (!fn_8017B720()) {
+void GunBeetleBase::CheckAppearance() {
+    FlyerCommonBase::CheckAppearance();
+    if (!HasAppeared()) {
         if (m_weapon != 0 && m_weapon->m_weapon != 0) {
             m_weapon->m_weapon->Hide();
         }

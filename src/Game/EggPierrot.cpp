@@ -460,9 +460,9 @@ void EggPierrot::LoadSetData(SetAdapter *owner) {
     }
 }
 
-void EggPierrot::fn_8017B718(unsigned char value) {
-    EnemyStatusCommon::fn_8017B718(value);
-    if (value) {
+void EggPierrot::SetHidden(bool hidden) {
+    EnemyStatusCommon::SetHidden(hidden);
+    if (hidden) {
         if (m_ball) {
             m_ball->Hide();
         }
@@ -479,13 +479,13 @@ void EggPierrot::fn_8017B718(unsigned char value) {
     }
 }
 
-void EggPierrot::fn_801A7FA0() {
+void EggPierrot::CheckAppearance() {
     if (m_setData.appearType == APPEAR_OFFSET && !IsInBoundary(m_control->GetTargetPosition())) {
-        m_status->fn_8017B718(1);
-        m_status->fn_8017B710(0);
+        m_status->SetHidden(true);
+        m_status->SetAppeared(false);
     } else {
-        m_status->fn_8017B718(0);
-        m_status->fn_8017B710(1);
+        m_status->SetHidden(false);
+        m_status->SetAppeared(true);
     }
 }
 

@@ -108,9 +108,9 @@ ScoreId BkWormBase::GetScoreId() {
     return SCORE_BK_WORM;
 }
 
-void BkWormBase::fn_801A7FA0() {
+void BkWormBase::CheckAppearance() {
     if (m_enemy->IsInBoundary(m_enemy->GetPosition())) {
-        fn_8017B710(1);
+        SetAppeared(true);
     }
 }
 
@@ -165,7 +165,7 @@ void BkWormBase::UpdateDisplay(float dt) {
             }
         }
     }
-    if (m_enemy->m_status->fn_8017B728()) {
+    if (m_enemy->m_status->IsHidden()) {
         boost::shared_ptr<EffectElement> effect = m_breathEffect.lock();
         if (effect) {
             effect->RequestStop();
@@ -177,7 +177,7 @@ void BkWormBase::UpdateDisplay(float dt) {
 }
 
 int BkWormBase::fn_8017E14C() const {
-    return m_enemy->m_status->fn_8017B720() ? 0 : 1;
+    return m_enemy->m_status->HasAppeared() ? 0 : 1;
 }
 
 int BkWormBase::fn_8019B4D0() const {

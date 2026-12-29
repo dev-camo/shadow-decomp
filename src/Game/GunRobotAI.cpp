@@ -43,17 +43,17 @@ GunRobotAI::GunRobotAI() {
 GunRobotAI::~GunRobotAI() {}
 
 void GunRobotAI::fn_8019D4D8() {
-    switch (m_robot->fn_801954DC()) {
-    case 0:
+    switch (m_robot->GetAppearType()) {
+    case GunRobot::APPEAR_WAIT_ACT:
         if (m_robot->GetWaitActMoveType() == WAIT_ACT_MOVE_STAND) {
             m_stateMachine.ChangeState(EnemyAIState_EnemyWalkerAI_WaitAction_Standing::Instance());
         } else {
             m_stateMachine.ChangeState(EnemyAIState_EnemyWalkerAI_WaitAction_Moving::Instance());
         }
         break;
-    case 2:
-    case 1:
-    case 3:
+    case GunRobot::APPEAR_WARP:
+    case GunRobot::APPEAR_OFFSET:
+    case GunRobot::APPEAR_XXX:
         m_stateMachine.ChangeState(EnemyAIState_EnemyWalkerAI_ReturnHome::Instance());
         break;
     default:

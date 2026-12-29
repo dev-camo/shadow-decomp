@@ -225,9 +225,9 @@ class EggPierrot : public EnemyWalkerCommon {
     EggPierrot();
     virtual ~EggPierrot();
     virtual void UpdateDisplay(float dt);                                                   // 0x234
-    virtual void fn_801A7FA0();                                                             // 0x238
+    virtual void CheckAppearance();                                                         // 0x238
     virtual void BeginStatusUpdate(float dt);                                               // 0x23C
-    virtual void fn_8017B718(unsigned char value);                                          // 0x240
+    virtual void SetHidden(bool hidden);                                                    // 0x240
     virtual void fn_801A8020(SonicteamUSA::System::CharaColli::AttackCallbackParam *param); // 0x244
     virtual ScoreId GetScoreId();                                                           // 0x248
     virtual void fn_801A84DC();                                                             // 0x24C

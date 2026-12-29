@@ -541,9 +541,9 @@ void BkChaos::LoadSetData(SetAdapter *owner) {
     m_bodyScale = m_combinedCount / 5.0f;
 }
 
-void BkChaos::fn_801A7FA0() {
-    m_status->fn_8017B718(0);
-    m_status->fn_8017B710(1);
+void BkChaos::CheckAppearance() {
+    m_status->SetHidden(false);
+    m_status->SetAppeared(true);
 }
 
 /* The model parts and the model resource indices (name inferred). */

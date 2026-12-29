@@ -256,13 +256,13 @@ void GunBigfoot::LoadSetData(SetAdapter *owner) {
     }
 }
 
-void GunBigfoot::fn_801A7FA0() {
+void GunBigfoot::CheckAppearance() {
     if (m_setData.appearType == APPEAR_DROP && !IsInBoundary(m_control->GetTargetPosition())) {
-        m_status->fn_8017B718(1);
-        m_status->fn_8017B710(0);
+        m_status->SetHidden(true);
+        m_status->SetAppeared(false);
     } else {
-        m_status->fn_8017B718(0);
-        m_status->fn_8017B710(1);
+        m_status->SetHidden(false);
+        m_status->SetAppeared(true);
     }
 }
 

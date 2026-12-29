@@ -30,7 +30,7 @@ class CollisionResultList;
 } // namespace System
 } // namespace SonicteamUSA
 
-/* Original name, from the type name of the boost::bind expression in EnemyStatusCommon::fn_801A8CE8
+/* Original name, from the type name of the boost::bind expression in EnemyStatusCommon::OnAppear
  * (.rodata 0x804CCA90, USA), which binds slot 0xD0 with an EnemyColliDetectArgs & argument.
  * EnemyCharaColliModule::fn_801A9910 builds one on its stack from its collision object's hit list
  * and the collision object itself. */
@@ -83,7 +83,7 @@ class EnemyCharaColliModule : public EnemyReferer {
     void fn_801A9578(unsigned int flags);
 
     /* 0x04 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_collision;
-    /* Holds the bind of EnemyStatusCommon's slot 0xD0 (fn_801A8CE8). */
+    /* OnAppear binds EnemyStatusCommon::fn_801A8258 (slot 0xD0) here. */
     /* 0x0C */ CallbackSlot<void, EnemyColliDetectArgs &> m_detectCallback;
 
   private:
@@ -120,7 +120,7 @@ class EnemyMotionSequenceModule : public MotionSequenceModule, public EnemyRefer
     /* Loads the motion data and the initial group index from the enemy's parameter interface
      * (slots 0x44 and 0x48) and selects that group through slot 0x10 (behaviour from its body).
      * Inline: the PS2 release (SLUS-21261) has it expanded in its only caller,
-     * EnemyStatusCommon::fn_801A9138 (0x3C4930), with calls to the two setters. It is defined in
+     * EnemyStatusCommon::SetupStatus (0x3C4930), with calls to the two setters. It is defined in
      * Game/EnemyStatusCommon.cpp, where Enemy is complete; its copy (0x801A9214, USA) stands behind
      * that caller. */
     void fn_801A9214();
@@ -142,8 +142,8 @@ class EnemyStatusCommon : public virtual EnemyReferer, public EnemyStatFunc {
     EnemyStatusCommon() {
         field_0x8.SetEnemy(m_enemy);
         m_motionSequence.SetEnemy(m_enemy);
-        field_0x6C = 0;
-        field_0x6D = 1;
+        m_hasAppeared = false;
+        m_isHidden = true;
         field_0x70 = -1;
         m_damageTaken = false;
         m_knockbackPending = false;
@@ -169,8 +169,8 @@ class EnemyStatusCommon : public virtual EnemyReferer, public EnemyStatFunc {
     // class's file, so its first virtual function defined out of line is in that file, while the
     // destructor's copy (0x8018EA30) is in another file.
     virtual ~EnemyStatusCommon() {}
-    virtual void fn_801A9138();
-    virtual void fn_801A8CE8();
+    virtual void SetupStatus();
+    virtual void OnAppear();
     virtual void BeginStatusUpdate(float);
     virtual void fn_801A8440(float);
     virtual void fn_801A83D8(float);
@@ -207,18 +207,18 @@ class EnemyStatusCommon : public virtual EnemyReferer, public EnemyStatFunc {
     virtual unsigned char fn_8017B708() {
         return m_motionSequence.field_0x1B;
     }
-    virtual void fn_8017B710(unsigned char value) {
-        field_0x6C = value;
+    virtual void SetAppeared(bool appeared) {
+        m_hasAppeared = appeared;
     }
-    virtual void fn_8017B718(unsigned char value) {
-        field_0x6D = value;
+    virtual void SetHidden(bool hidden) {
+        m_isHidden = hidden;
     }
-    virtual unsigned char fn_8017B720() {
-        return field_0x6C;
+    virtual bool HasAppeared() {
+        return m_hasAppeared;
     }
-    virtual void fn_801A7FA0();
-    virtual unsigned char fn_8017B728() {
-        return field_0x6D;
+    virtual void CheckAppearance();
+    virtual bool IsHidden() {
+        return m_isHidden;
     }
     virtual bool IsDamageTimerActive();
     virtual bool fn_8017B730() {
@@ -323,12 +323,12 @@ class EnemyStatusCommon : public virtual EnemyReferer, public EnemyStatFunc {
 
     /* 0x08 */ EnemyCharaColliModule field_0x8;
     /* 0x20 */ EnemyMotionSequenceModule m_motionSequence; /* name from its type */
-    // Created in fn_801A9138 in USA (GUPE8P) and fn_801A8CE8 in Japan (GUPJ8P)
+    // Created in SetupStatus in USA (GUPE8P) and OnAppear in Japan (GUPJ8P)
     // and PAL (GUPP8P).
     /* 0x64 */ boost::shared_ptr<EnemyTarget> m_targets;
-    /* 0x6C */ unsigned char field_0x6C; /* the constructor stores 0 */
-    /* 0x6D */ unsigned char field_0x6D; /* the constructor stores 1 */
-    /* 0x70 */ int field_0x70;           /* the constructor stores -1 */
+    /* 0x6C */ bool m_hasAppeared;
+    /* 0x6D */ bool m_isHidden;
+    /* 0x70 */ int field_0x70; /* the constructor stores -1 */
     // EndStatusUpdate clears m_damageTaken and m_knockbackPending. Lethal damage blocks a
     // second kill score from the attack callback until revival. Field names inferred.
     /* 0x74 */ bool m_damageTaken;

@@ -315,19 +315,19 @@ void GunSoldierBase::LoadSetData(SetAdapter *owner) {
 
 /* Outside the boundary in appear type OFFSETPOS (4) the weapon is put away and the enemy turns
  * inactive; otherwise the weapon is readied and the enemy turns active (as in BkGiant). */
-void GunSoldierBase::fn_801A7FA0() {
+void GunSoldierBase::CheckAppearance() {
     if (m_appearType == APPEAR_OFFSET && !IsInBoundary(m_control->GetTargetPosition())) {
         if (m_weapon != 0) {
             m_weapon->Hide();
         }
-        m_status->fn_8017B718(1);
-        m_status->fn_8017B710(0);
+        m_status->SetHidden(true);
+        m_status->SetAppeared(false);
     } else {
         if (m_weapon != 0) {
             m_weapon->Show();
         }
-        m_status->fn_8017B718(0);
-        m_status->fn_8017B710(1);
+        m_status->SetHidden(false);
+        m_status->SetAppeared(true);
     }
 }
 
@@ -341,13 +341,13 @@ void GunSoldierBase::CreateRender() {
     m_render = EnemyRender::Create(key, EnemyModelDesc(parts, 2), boneId, motionId);
 }
 
-void GunSoldierBase::fn_801A9138() {
-    EnemyStatusCommon::fn_801A9138();
+void GunSoldierBase::SetupStatus() {
+    EnemyStatusCommon::SetupStatus();
     if (m_appearType == APPEAR_HINSHI) {
         m_hp = 0.0f;
         m_deadFlag.Reset(true);
         /* In USA (GUPE8P) the base call above creates the targets. Japan (GUPJ8P)
-         * and PAL (GUPP8P) defer both creation and disabling to fn_801A8CE8. */
+         * and PAL (GUPP8P) defer both creation and disabling to OnAppear. */
 #if defined(VERSION_GUPE8P)
         m_targets->Disable();
 #endif
@@ -399,8 +399,8 @@ void GunSoldierBase::fn_801A84D8() {
 
 /* A soldier in state 5 starts with zero HP. Give it collision flags 0x200201
  * and allow it to take damage without attacking. */
-void GunSoldierBase::fn_801A8CE8() {
-    EnemyStatusCommon::fn_801A8CE8();
+void GunSoldierBase::OnAppear() {
+    EnemyStatusCommon::OnAppear();
     if (m_appearType == APPEAR_HINSHI) {
 #if !defined(VERSION_GUPE8P)
         if (m_targets) {

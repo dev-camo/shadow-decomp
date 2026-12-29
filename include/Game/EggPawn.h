@@ -16,15 +16,15 @@ class EnemyWeapon;
 class Task;
 class SetAdapter;
 
-/* EggPawnBase's placement parameters (placeholder type name): the common enemy entries, then the
+/* EggPawnBase's placement parameters (name inferred): the common enemy entries, then the
  * EGG_PAWN table's MoveSpeedRatio to Pos2_MoveSpeedRatio entries, named after the table. The
  * three positions 0 to 2 of the wait action each have an action time, action type and move speed
  * ratio. GetWaitActPosition adds the X and Z offsets of points 1 and 2 to the placement
  * position. */
-struct UnkEggPawnSetData_8017D620 : public EnemySetDataCommon {
+struct EggPawnSetData : public EnemySetDataCommon {
     /* Repeats EnemySetData's seven defaults instead of deriving from that record: the original
      * expands this constructor in EggPawnBase's (see EnemySetData). */
-    UnkEggPawnSetData_8017D620() {
+    EggPawnSetData() {
         moveRange = 200.0f;
         searchRange = 0.0f;
         searchAngle = 0.0f;
@@ -68,13 +68,16 @@ struct UnkEggPawnSetData_8017D620 : public EnemySetDataCommon {
     /* 0x44 */ WaitActPoint pos1;
     /* 0x58 */ WaitActPoint pos2;
 };
-CHECK_SIZEOF(UnkEggPawnSetData_8017D620, 0x6C);
+CHECK_SIZEOF(EggPawnSetData, 0x6C);
 
 /* Original RTTI name. The wait and dash methods override EnemyWalker's slots. The
  * overrides reached through secondary bases follow the order of their entries at
  * 0x258 to 0x2A0 in the USA (GUPE8P) primary vtable, 0x8052D034. */
 class EggPawnBase : public EnemyWalker {
   public:
+    // Inferred from the AppearType labels in EGG_PAWN.
+    enum AppearType { APPEAR_WAIT_ACT = 0, APPEAR_OFFSET = 1, APPEAR_WARP = 2, APPEAR_DASH = 3 };
+
     EggPawnBase();
     virtual ~EggPawnBase();
     virtual void UpdateDisplay(float dt);
@@ -90,7 +93,7 @@ class EggPawnBase : public EnemyWalker {
     virtual void fn_801A84DC();
     virtual void LoadSetData(SetAdapter *owner);
     virtual void ResetFromSetData(SetAdapter *owner);
-    virtual void fn_801A7FA0();
+    virtual void CheckAppearance();
     virtual void fn_801A8020(SonicteamUSA::System::CharaColli::AttackCallbackParam *param);
     virtual int fn_8017E14C() const;
     virtual int fn_8017EE98();
@@ -108,20 +111,19 @@ class EggPawnBase : public EnemyWalker {
 
     bool HasShield() const;
     int fn_8017C8BC(); // returns the word at 0x294
-    int fn_8017C8C4(); // returns the word at 0x298
+    AppearType GetAppearType();
     /* The shield uses clump 3 and attaches to frame 0xD4A on the pawn. */
     boost::weak_ptr<EnemyShield> CreateShield();
 
     /* Set from HaveShield before the model is built. A hit that breaks the shield clears it. */
     /* 0x270 */ bool m_hasShield;
-    /* 0x274 */ UnkEggPawnSetData_8017D620 m_setData;
+    /* 0x274 */ EggPawnSetData m_setData;
     /* 0x2E0 */ EnemyWeapon *m_weapon; /* created for a weapon type other than NONE */
     /* 0x2E4 */ boost::weak_ptr<EnemyShield> m_shield;
-    /* Set to 1 for appear type WARP; slot 0x38 subtracts the enemy's time step. */
-    /* 0x2EC */ float field_0x2EC;
-    /* Set, with a call to PlayAppearEffect, the first time slot 0x38's subtraction leaves the
-     * countdown at 0 or above. */
-    /* 0x2F0 */ bool field_0x2F0;
+    /* WARP starts at 1. CheckAppearance subtracts the time step while the target is in range. */
+    /* 0x2EC */ float m_appearDelay;
+    /* Play the effect once if the first step leaves the timer at or above zero. */
+    /* 0x2F0 */ bool m_appearEffectPlayed;
     /* UpdateDisplay clears this request after each frame of the slide. */
     /* 0x2F1 */ bool m_dashEffectRequested;
 };

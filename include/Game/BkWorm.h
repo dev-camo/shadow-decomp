@@ -69,7 +69,7 @@ class BkWormBase : public EnemyWalkerCommon {
     virtual ~BkWormBase();
     virtual void UpdateDisplay(float dt);
     virtual ScoreId GetScoreId();
-    virtual void fn_801A7FA0();
+    virtual void CheckAppearance();
     virtual void fn_801A8020(SonicteamUSA::System::CharaColli::AttackCallbackParam *param);
     virtual void fn_801A84DC();
     virtual void CreateRender();
@@ -117,8 +117,8 @@ class BkWormBase : public EnemyWalkerCommon {
     static const char *s_name;
 
     /* 0x270 */ UnkBkWormSetData_801931A8 m_setData;
-    /* "Worm_Breath" (0x6D) follows frame 0xBBF. UpdateDisplay requests a stop when status slot
-     * 0x40 returns a nonzero byte. Otherwise it starts the effect if none is live. */
+    /* "Worm_Breath" (0x6D) follows frame 0xBBF. UpdateDisplay requests a stop while
+     * the worm is hidden. Otherwise it starts the effect if none is live. */
     /* 0x298 */ boost::weak_ptr<Effect::System::EffectElement> m_breathEffect;
     /* 0x2A0 */ boost::weak_ptr<Effect::System::EffectElement> m_holeEffects[2];
     /* Countdown to SE_EN041_BKWORMVOICE1. Starts at a random 8-12 and resets in the same

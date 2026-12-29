@@ -92,7 +92,7 @@ class GunBigfoot : public EnemyWalkerCommon {
      * stMtnSetNodeCallback; then it runs EnemyWalkerCommon's destructor. */
     virtual ~GunBigfoot();
     virtual void UpdateDisplay(float dt);                                                   // 0x234
-    virtual void fn_801A7FA0();                                                             // 0x238
+    virtual void CheckAppearance();                                                         // 0x238
     virtual void fn_801A8020(SonicteamUSA::System::CharaColli::AttackCallbackParam *param); // 0x23C
     virtual ScoreId GetScoreId();                                                           // 0x240
     virtual bool IsInAir();                                                                 // 0x244

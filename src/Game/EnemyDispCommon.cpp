@@ -91,7 +91,7 @@ void EnemyDispCommon::SetupDisplay() {
 /* Queues a shadow under the center node, or under the enemy's position if the node is
  * missing. The shadow follows the enemy's yaw. */
 void EnemyDispCommon::QueueShadow() {
-    if (m_enemy->m_status->fn_8017B728()) {
+    if (m_enemy->m_status->IsHidden()) {
         return;
     }
     if (m_enemy->m_movement->IsOverDeadlyGround()) {
@@ -113,10 +113,10 @@ void EnemyDispCommon::QueueShadow() {
 
 /* Put the HP gauge half the enemy's height above the center node. If the node is missing,
  * use the enemy's position instead. The mission target marker sits 5 units above the gauge.
- * Status slot 0x40 hides both. */
+ * Hide both when the enemy is hidden. */
 void EnemyDispCommon::UpdateHpGauge() {
     if (m_hpGauge) {
-        if (!m_enemy->m_status->fn_8017B728()) {
+        if (!m_enemy->m_status->IsHidden()) {
             float value = 0.0f;
             float maximum = m_enemy->m_status->GetFullHp();
             if (!IsNearZero(maximum)) {
@@ -185,7 +185,7 @@ void EnemyDispCommon::UpdateDisplay(float dt) {
 
         // Change rpATOMICRENDER only when the model switches between hidden and visible.
         bool hidden = false;
-        if (m_enemy->m_status->fn_8017B728()) {
+        if (m_enemy->m_status->IsHidden()) {
             hidden = true;
         } else if (m_enemy->m_status->IsDead() && m_enemy->GetKind() != ENEMY_GUN_SOLDIER &&
                    (g_gameState.clock.stageFrameCount & 1)) {

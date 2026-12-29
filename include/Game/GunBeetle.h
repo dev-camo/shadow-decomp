@@ -87,7 +87,7 @@ class GunBeetleBase : public FlyerCommonBase {
   public:
     GunBeetleBase();
     virtual ~GunBeetleBase();
-    virtual void fn_801A7FA0();
+    virtual void CheckAppearance();
     // Defined in the class: the DOL keeps the GunBeetleAI file's copy (0x80184620, USA), which
     // follows its first caller there.
     virtual bool fn_80183ACC() {

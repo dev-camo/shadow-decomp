@@ -30,10 +30,10 @@ class EnemyWalkerCommon : public TEnemyCommonBase,
         m_groundEffect = boost::shared_ptr<CollisionEffect>(new CollisionEffect);
     }
     virtual ~EnemyWalkerCommon() {}
-    /* Update the collision effect after the model unless status slot 0x40 suppresses it. */
+    /* Update the collision effect after the model unless the enemy is hidden. */
     virtual void UpdateDisplay(float dt) {
         EnemyDispCommon::UpdateDisplay(dt);
-        if (!fn_8017B728() && m_groundEffect) {
+        if (!IsHidden() && m_groundEffect) {
             m_groundEffect->Update(dt);
         }
     }

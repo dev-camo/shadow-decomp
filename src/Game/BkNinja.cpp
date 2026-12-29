@@ -296,16 +296,16 @@ void BkNinja::LoadSetData(SetAdapter *owner) {
     }
 }
 
-void BkNinja::fn_801A7FA0() {
+void BkNinja::CheckAppearance() {
     if (m_setData.appearType == APPEAR_OFFSET && !IsInBoundary(m_control->GetTargetPosition())) {
-        fn_8017B718(1);
-        fn_8017B710(0);
+        SetHidden(true);
+        SetAppeared(false);
         if (m_weapon != 0) {
             m_weapon->Hide();
         }
     } else {
-        fn_8017B718(0);
-        fn_8017B710(1);
+        SetHidden(false);
+        SetAppeared(true);
         if (m_weapon != 0) {
             m_weapon->Show();
         }
@@ -382,8 +382,8 @@ const Matrix34 *BkNinja::GetExtraTransform() {
 void BkNinja::UpdateDisplay(float dt) {
     if (m_disappearing) {
         m_disappearRatio = Approach(m_disappearRatio, 1.0f, dt / 0.1f);
-        if (m_disappearRatio >= 1.0f && !fn_8017B728()) {
-            fn_8017B718(1);
+        if (m_disappearRatio >= 1.0f && !IsHidden()) {
+            SetHidden(true);
             if (m_weapon != 0) {
                 m_weapon->Hide();
             }
@@ -575,7 +575,7 @@ void BkNinja::UpdateMovement(float deltaTime) {
 
 void BkNinja::StartAppear() {
     m_disappearing = false;
-    fn_8017B718(0);
+    SetHidden(false);
     SetAlpha(1.0f);
     fn_8017B7FC(true);
     SetTargetsEnabled(true);

@@ -18,7 +18,7 @@
  * for 4 and 5. These functions follow the prototype, which calls PlayAppearEffect directly
  * and passes one argument to fn_8017B61C. The second argument here follows the other states.
  * The retail builds keep inline copies of two calls from Update and Enter between Caution's
- * Enter and fn_801801AC, EnemyStatFunc::fn_8017B720 (USA (GUPE8P) 0x801801A4) and, in the PS2
+ * Enter and fn_801801AC, EnemyStatFunc::HasAppeared (USA (GUPE8P) 0x801801A4) and, in the PS2
  * release (SLUS-21261) only, EnemyParaFunc::fn_8017E14C (0x374E80). */
 class EnemyAIState_BkSoldierAI_WarpAppear : public TEnemyAIState {
   public:
@@ -285,7 +285,7 @@ void EnemyAIState_BkSoldierAI_WarpAppear::Enter() {
 }
 
 void EnemyAIState_BkSoldierAI_WarpAppear::Update() {
-    if (m_ai->m_appearanceStarted && m_ai->m_enemy->m_status->fn_8017B720()) {
+    if (m_ai->m_appearanceStarted && m_ai->m_enemy->m_status->HasAppeared()) {
         m_ai->m_bkSoldier->PlayAppearEffect();
         m_ai->fn_8019D428();
     }
