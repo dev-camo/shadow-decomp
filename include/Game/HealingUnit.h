@@ -92,8 +92,8 @@ CHECK_SIZEOF(HealingBlast, 0x58);
  *   acceleration and passes its movement to fn_801BFC28, whose true result enters STATE_BURST. Each
  *   update in STATE_BURST creates a HealingBlast of TYPE_LEVEL1 at its position with the picker as
  *   owner and sets FLAG_DONE.
- * - In STATE_WAITING a VacuumCommand hands the model to fn_8033F0F8 and enters STATE_VACUUMED,
- *   where each update sets FLAG_DONE.
+ * - In STATE_WAITING a VacuumCommand hands the model to CreateVacuumBomb and enters
+ *   STATE_VACUUMED, where each update sets FLAG_DONE.
  * GadgetPickup::PickupBaseTask's update calls Update and then TestFlags with TEST_DONE, which
  * reports FLAG_DONE, and finishes the task when it is true. Method, member and constant names are
  * inferred, and so are the parameters' pointer, reference and const spellings unless a comment
@@ -217,8 +217,8 @@ class HealingUnit : public GadgetPickup::PickupBase {
      *   (GetRotZXY) before the velocity. Both enter STATE_FLYING and set FLAG_ACCELERATE,
      *   FLAG_MOVING and FLAG_SWEEP.
      * - VacuumCommand, in STATE_WAITING: calls the model's DisableAllCollisionSettings, passes the
-     *   command, the model, 1 and the unit's own position and rotation to fn_8033F0F8, releases the
-     *   model and enters STATE_VACUUMED.
+     *   command, the model, 1 and the unit's own position and rotation to CreateVacuumBomb,
+     *   releases the model and enters STATE_VACUUMED.
      * Other commands, and these ones in other states, only get the flag bit. */
     void OnCommand(CharCommand &command);
 
