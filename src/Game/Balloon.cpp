@@ -412,7 +412,7 @@ namespace Balloon {
 
 VacuumBalloon::VacuumBalloon(VacuumCommand *command, boost::shared_ptr<GadgetModelInfo> model,
                              BalloonParams::Item item)
-    : VacuumObject(fn_80237EDC(command), command), m_item(item) {
+    : VacuumObject(SelectAbsorbVacuumKind(command), command), m_item(item) {
     m_model = model;
 }
 

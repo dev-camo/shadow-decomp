@@ -181,7 +181,7 @@ namespace SecretKey {
 
 VacuumSecretKey::VacuumSecretKey(VacuumCommand *command, boost::shared_ptr<GadgetModelInfo> model,
                                  s32 keyId)
-    : VacuumObject(fn_80237EDC(command), command), m_keyId(keyId) {
+    : VacuumObject(SelectAbsorbVacuumKind(command), command), m_keyId(keyId) {
     m_model = model;
 }
 

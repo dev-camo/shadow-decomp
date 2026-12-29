@@ -474,7 +474,7 @@ const char *ItemBox::GetItemName(Type type) {
 }
 
 VacuumItemBox::VacuumItemBox(VacuumCommand *command, ItemBox::Type item)
-    : VacuumObject(fn_80237EDC(command), command), m_item(item) {
+    : VacuumObject(SelectAbsorbVacuumKind(command), command), m_item(item) {
     m_model = CreateGadgetModelInfo(RESOURCE_COMMON_GADGET, CommonGadgetFile::ITEMBOX_BIN);
     m_model->CreateModel(m_item, 0);
 }

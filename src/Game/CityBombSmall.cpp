@@ -314,8 +314,8 @@ VacuumCityBombSmall::VacuumCityBombSmall(
     VacuumCommand *command, const boost::shared_ptr<GadgetModelInfo> &model,
     const boost::shared_ptr<GiMissionTarget> &missionTarget,
     const boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> &particleCtrl)
-    : VacuumObject(fn_80237EDC(command), command), m_model(model), m_missionTarget(missionTarget),
-      m_particleCtrl(particleCtrl) {}
+    : VacuumObject(SelectAbsorbVacuumKind(command), command), m_model(model),
+      m_missionTarget(missionTarget), m_particleCtrl(particleCtrl) {}
 
 VacuumCityBombSmall::~VacuumCityBombSmall() {}
 
