@@ -19,7 +19,7 @@
 
 class CharCommand;
 class Target;
-class Unk801A4430;
+class EnemyMotion;
 class EnemyRender;
 class SetAdapter;
 struct RpClump;
@@ -553,7 +553,7 @@ class EggLastMech : public EnemyCharInfo, public boost::enable_shared_from_this<
     void FireMissile(SlotSide side, int index);
     Vector3 GetVectorToPlayer();
     Matrix34 *GetNodeMatrix(unsigned int nodeId);
-    Unk801A4430 *GetMotionControl();
+    EnemyMotion *GetMotionControl();
     void StopEffect(EffectMode mode);
     void StartEffect(EffectMode mode);
     void OnMotionEvent(EnemyMotionEventArg &event);

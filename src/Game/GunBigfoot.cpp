@@ -308,9 +308,9 @@ void GunBigfoot::fn_8019B3A8(float dt) {
 
 void GunBigfoot::fn_8019B408(EnemyMotionEventArg &event) {
     EnemyDispCommon::fn_8019B408(event);
-    if (event.field_0x0 == 0x5000) {
+    if (event.eventId == 0x5000) {
         // As in EggShadowAndroid, the model's 0x5000 events are assumed to carry a payload.
-        const int *data = static_cast<const int *>(event.field_0x4);
+        const int *data = static_cast<const int *>(event.payload);
         if (data[0] == 2 && data[1] == m_setData.weaponType) {
             FireWeapon();
         }

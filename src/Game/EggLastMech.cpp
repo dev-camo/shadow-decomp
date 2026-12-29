@@ -43,7 +43,7 @@
 #include "Game/SoundId.h"
 #include "Game/CharaColliManager.h"
 #include "Game/fn_801A35AC.h"
-#include "Game/fn_801A4430.h"
+#include "Game/EnemyMotion.h"
 #include "Game/fn_80209B58.h"
 #include "Game/Geometry.h"
 #include "Game/NearZero.h"
@@ -324,9 +324,8 @@ static const Unk801A35ACEntry s_parts[8] = {
     {9, -1}, {10, 5001}, {11, 5001}, {14, 5001}, {12, 5001}, {4, 5001}, {6, 5001}, {8, 5001},
 };
 
-/* Builds the model wrapper from the resources of RESOURCE_BOSS and, when that gives one, places it
- * at the position and rotation, passes motion 12 to its Unk801A4430's fn_801A4898, calls its
- * update with 0 and installs OnMotionEvent as its motion event callback. */
+/* Creates the model from RESOURCE_BOSS. On success, sets its pose, requests
+ * motion 12, updates the motion and model, then installs OnMotionEvent. */
 void EggLastMech::InitModel() {
     unsigned int boneId = ResourceManager::Instance()->GetBoneId(RESOURCE_BOSS, 0xF);
     u32 motionId = ResourceManager::Instance()->GetMotionId(RESOURCE_BOSS, 0x19);
@@ -335,7 +334,7 @@ void EggLastMech::InitModel() {
     if (m_model) {
         m_model->SetAlpha(1.0f);
         m_model->SetPose(m_position, m_rotation);
-        m_model->GetMotion()->fn_801A4898(12, ST_MTN_BLEND_TYPE_TRANS, 0.0f);
+        m_model->GetMotion()->PlayMotion(12, ST_MTN_BLEND_TYPE_TRANS, 0.0f);
         m_model->UpdateMotion(0.0f);
         m_model->UpdateModel();
         m_model->SetMotionEventCallback(boost::function1<void, EnemyMotionEventArg &>(
@@ -453,9 +452,9 @@ void EggLastMech::ApplyDamage(AttackCallbackParam &param) {
  * m_effectController) and create object 7 (fn_8034DF48) for 0x21. Events without a payload are
  * ignored. */
 void EggLastMech::OnMotionEvent(EnemyMotionEventArg &event) {
-    switch (event.field_0x0) {
+    switch (event.eventId) {
     case 0x5000: {
-        const int *data = static_cast<const int *>(event.field_0x4);
+        const int *data = static_cast<const int *>(event.payload);
         if (data != 0) {
             switch (data[0]) {
             case 1: {
@@ -478,7 +477,7 @@ void EggLastMech::OnMotionEvent(EnemyMotionEventArg &event) {
     }
     case 0x5003:
     case 0xD004: {
-        const int *data = static_cast<const int *>(event.field_0x4);
+        const int *data = static_cast<const int *>(event.payload);
         if (data != 0) {
             switch (data[0]) {
             case 0x24:
@@ -506,7 +505,7 @@ void EggLastMech::StopEffect(EffectMode mode) {
     }
 }
 
-Unk801A4430 *EggLastMech::GetMotionControl() {
+EnemyMotion *EggLastMech::GetMotionControl() {
     return m_model->GetMotion();
 }
 

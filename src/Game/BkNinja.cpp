@@ -22,7 +22,7 @@
 #include "Game/Vehicle.h"
 #include "Game/VehicleTask.h"
 #include "Game/fn_801A35AC.h"
-#include "Game/fn_801A4430.h"
+#include "Game/EnemyMotion.h"
 #include "Game/MotionControl.h"
 #include "Game/Random.h"
 #include "Game/TaskManager.h"
@@ -432,8 +432,7 @@ float BkNinja::fn_8017B8D4() {
 void BkNinja::fn_8019B408(EnemyMotionEventArg &event) {
     EnemyDispCommon::fn_8019B408(event);
     EnemyWeapon *weapon = m_weapon;
-    if (weapon != 0 && event.field_0x0 == 0x5000 &&
-        static_cast<const int *>(event.field_0x4)[0] == 2) {
+    if (weapon != 0 && event.eventId == 0x5000 && static_cast<const int *>(event.payload)[0] == 2) {
         weapon->field_0x0 = 0;
         weapon->fn_801AB3F0();
     }

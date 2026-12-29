@@ -21,7 +21,7 @@
 #include "Game/SoundId.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/fn_801A35AC.h"
-#include "Game/fn_801A4430.h"
+#include "Game/EnemyMotion.h"
 #include "Game/Geometry.h"
 #include "Game/TaskManager.h"
 #include <cmath>
@@ -238,8 +238,8 @@ void BkGiant::fn_8019B3A8(float dt) {
 void BkGiant::fn_8019B408(EnemyMotionEventArg &event) {
     EnemyDispCommon::fn_8019B408(event);
     EnemyWeapon *weapon = m_weapon;
-    if (weapon != NULL && event.field_0x0 == 0x5000 &&
-        static_cast<const int *>(event.field_0x4)[0] == 2) {
+    if (weapon != NULL && event.eventId == 0x5000 &&
+        static_cast<const int *>(event.payload)[0] == 2) {
         weapon->field_0x0 = 0;
         weapon->fn_801AB3F0();
     }
