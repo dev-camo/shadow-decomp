@@ -193,7 +193,7 @@ PowerDeviceNaked::PowerDeviceNaked(Task *parent, SetAdapter *owner)
     m_model->CreateModel(m_params.model, 0);
     m_coreModel->CreateModel("Core", 0);
     m_model->EnableCollisionSetting("BaseColli", boost::weak_ptr<CharInfo>(m_charInfo));
-    m_object = fn_801E72DC(0x2800);
+    m_object = Target::Create(0x2800);
 
     /* The original reads the flag here without a dynamic_cast (there is no __dynamic_cast call). */
     if (static_cast<PowerDeviceNakedSetState *>(owner->m_adapterState)->m_broken) {

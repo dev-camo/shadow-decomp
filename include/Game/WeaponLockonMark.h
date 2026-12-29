@@ -27,7 +27,7 @@ class LockonMark : public Task {
     virtual void Update(float dt);
 
     /* The mark stands at the point of the target that is nearest to referencePos
-     * (Target::fn_801E73EC): a LineTarget is a line, any other target a point. */
+     * (Target::GetClosestPoint): a LineTarget is a line, any other target a point. */
     void SetReferencePosition(const Vector3 &referencePos);
     /* After this the destructor leaves *ownerSlot alone. */
     void DetachOwner();

@@ -139,14 +139,14 @@ SpringPanel::SpringPanel(Task *parent, SetAdapter *owner) : Gadget(parent, owner
         ColliDetectCallback(boost::bind(&SpringPanel::OnCollision, this, _1));
 
     m_position.Clear();
-    m_object = fn_801E72DC(0x400);
+    m_object = Target::Create(0x400);
 
     ReadOwner(m_owner);
     UpdateModelMatrix();
 }
 
 SpringPanel::~SpringPanel() {
-    fn_801E7108(m_object);
+    Target::Release(m_object);
 
     if (m_model != 0) {
         delete m_model;

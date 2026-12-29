@@ -175,7 +175,7 @@ void PlayerTarget::Impl::SearchTargets() {
     m_weaponTarget.reset();
 
     boost::shared_ptr<TargetSearchList> searchList;
-    searchList.reset(UnkTargetManager_80060058::Instance()->CreateSearchList());
+    searchList.reset(TargetManager::Instance()->CreateSearchList());
     searchList->KeepInCone(m_owner->m_position, forward, 0.0f);
     searchList->ExcludeTarget(m_parent->GetTarget());
     searchList->KeepFacing(m_owner->m_position);
@@ -195,7 +195,7 @@ void PlayerTarget::Impl::SearchTargets() {
         boost::weak_ptr<Target> weakLook = lookList.FindNearest(m_owner->m_position);
         boost::shared_ptr<Target> lookTarget = weakLook.lock();
         if (lookTarget) {
-            m_lookAtPosition = lookTarget->fn_801E73EC(&m_owner->m_position);
+            m_lookAtPosition = lookTarget->GetClosestPoint(&m_owner->m_position);
             m_flags.Set(FLAG_HAS_LOOK_AT_POSITION);
         }
     }
@@ -222,7 +222,7 @@ void PlayerTarget::Impl::SearchTargets() {
             boost::shared_ptr<Target> weaponTarget = weakWeapon.lock();
             if (weaponTarget) {
                 m_weaponTarget = weaponTarget;
-                targetPos = weaponTarget->fn_801E73EC(&m_owner->m_position);
+                targetPos = weaponTarget->GetClosestPoint(&m_owner->m_position);
                 m_flags.Set(FLAG_HAS_WEAPON_TARGET);
             }
         }

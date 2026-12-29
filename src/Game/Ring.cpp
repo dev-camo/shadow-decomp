@@ -259,9 +259,9 @@ void Ring::CreateRings(const RingParams &params) {
         for (int i = 0; i < m_count; i++) {
             if (m_rings[i].m_flags.Test(RingElement::FLAG_PRESENT)) {
                 if (m_rings[i].m_flags.Test(RingElement::FLAG_GHOST)) {
-                    m_rings[i].m_target = fn_801E7128(m_charInfo, 8);
+                    m_rings[i].m_target = Target::Create(m_charInfo, 8);
                 } else {
-                    m_rings[i].m_target = fn_801E7128(m_charInfo, 0x188);
+                    m_rings[i].m_target = Target::Create(m_charInfo, 0x188);
                 }
 
                 m_rings[i].m_probe = CharaColliManagerSingleton::Instance()->CreateSphere(
@@ -281,7 +281,7 @@ void Ring::CreateRings(const RingParams &params) {
 void Ring::DestroyRings() {
     for (int i = 0; i < m_count; i++) {
         if (m_rings[i].m_target.get() != 0) {
-            fn_801E7108(m_rings[i].m_target);
+            Target::Release(m_rings[i].m_target);
         }
 
         if (m_rings[i].m_probe.get() != 0) {
@@ -418,7 +418,7 @@ void Ring::CollectTouchedRings() {
                         m_rings[i].m_target->SetFlagWord(8);
                     } else {
                         CharaColliManagerSingleton::Instance()->Release(&m_rings[i].m_probe);
-                        fn_801E7108(m_rings[i].m_target);
+                        Target::Release(m_rings[i].m_target);
                         m_rings[i].Take();
                         PlayCommonEffect(&m_rings[i].m_position, 0x8A);
                     }
@@ -508,7 +508,7 @@ void Ring::OnCommand(CharCommand &command) {
                     m_rings[i].m_target->SetFlagWord(8);
                 } else {
                     CharaColliManagerSingleton::Instance()->Release(&m_rings[i].m_probe);
-                    fn_801E7108(m_rings[i].m_target);
+                    Target::Release(m_rings[i].m_target);
                     m_rings[i].Take();
                 }
 
@@ -539,7 +539,7 @@ void Ring::OnCommand(CharCommand &command) {
                     m_rings[i].m_target->SetFlagWord(8);
                 } else {
                     CharaColliManagerSingleton::Instance()->Release(&m_rings[i].m_probe);
-                    fn_801E7108(m_rings[i].m_target);
+                    Target::Release(m_rings[i].m_target);
                     m_rings[i].Take();
 
                     if (boost::shared_ptr<CharInfo> user = use.m_user.lock()) {

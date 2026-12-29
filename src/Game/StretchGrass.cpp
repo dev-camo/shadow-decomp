@@ -204,14 +204,14 @@ SetStretchGrass::SetStretchGrass(Task *parent, SetAdapter *owner)
     objRpClumpForAllGeometrysToIgnoreLights(m_clumpOne);
     SetClumpDMorphAnimation(m_clump, m_animation);
 
-    m_target = fn_801E72DC(0x400);
+    m_target = Target::Create(0x400);
 
     ReadOwner(m_owner);
     UpdateTarget();
 }
 
 SetStretchGrass::~SetStretchGrass() {
-    fn_801E7108(m_target);
+    Target::Release(m_target);
     if (m_probe.get() != 0) {
         CharaColliManagerSingleton::Instance()->Release(&m_probe);
     }

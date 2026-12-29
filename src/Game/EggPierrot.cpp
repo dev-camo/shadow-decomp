@@ -246,7 +246,7 @@ PierrotBall::PierrotBall(EggPierrot *owner)
     }
     m_model.Create(m_owner->GetResourceKey(), 2, 0);
     SetTransform(m_owner->GetPosition(), m_owner->GetRotation());
-    m_target = fn_801E7128(boost::weak_ptr<CharInfo>(m_owner->GetCharInfo()), 0x40800);
+    m_target = Target::Create(boost::weak_ptr<CharInfo>(m_owner->GetCharInfo()), 0x40800);
 }
 
 PierrotBall::~PierrotBall() {

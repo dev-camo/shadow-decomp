@@ -240,7 +240,7 @@ bool UserInput::IsPathClear(const boost::weak_ptr<Target> &weakTarget) {
         return false;
     }
     boost::shared_ptr<Target> target = weakTarget.lock();
-    Vector3 targetPos = target->fn_801E73EC(&m_player->m_position);
+    Vector3 targetPos = target->GetClosestPoint(&m_player->m_position);
     float distSq = DistanceSquared(targetPos, m_player->m_position);
     Line seg(m_player->m_position, targetPos);
     boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliBaseCharInfo> hitColli;
@@ -269,7 +269,7 @@ bool UserInput::CanLightDash(const Vector3 &moveDir) {
     }
     boost::shared_ptr<Target> target = m_player->m_target->GetNearestTarget().lock();
     if (target && target->TestFlags(8)) {
-        Vector3 targetPos = target->fn_801E73EC(&m_player->m_position);
+        Vector3 targetPos = target->GetClosestPoint(&m_player->m_position);
         float distSq = DistanceSquared(targetPos, m_player->m_position);
         if (distSq < s_lightDashDistance * s_lightDashDistance) {
             Line seg(m_player->m_position, targetPos);
@@ -394,12 +394,12 @@ void UserInput::SetupCommands(const PlayerInput *input, const Vector3 &moveDir,
         if (!m_player->m_status.Test(PlayerStatus::HoldObject) && target) {
             float range = target->m_range;
             if (range < 0.0f ||
-                range * range > DistanceSquared(target->fn_801E73EC(&m_player->m_position),
+                range * range > DistanceSquared(target->GetClosestPoint(&m_player->m_position),
                                                 m_player->m_position)) {
                 Vector3 upScaled = m_player->GetUp() * m_player->GetRadius();
                 Vector3 bottom = m_player->m_position - upScaled;
                 Vector3 top = m_player->m_position + upScaled * 2.0f;
-                Vector3 targetPos = target->fn_801E73EC(&m_player->m_position);
+                Vector3 targetPos = target->GetClosestPoint(&m_player->m_position);
                 if (Dot(targetPos - bottom, upScaled) >= 0.0f &&
                     Dot(top - targetPos, upScaled) >= 0.0f) {
                     if (target->TestFlags(0x20)) {

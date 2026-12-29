@@ -89,7 +89,7 @@ class SetHintCollision : public Gadget {
     };
 
     SetHintCollision(Task *parent, SetAdapter *owner);
-    /* Releases the Target from the target manager (fn_801E7108) before the members go. */
+    /* Releases the Target from the target manager (Target::Release) before the members go. */
     virtual ~SetHintCollision();
     virtual void UpdateBody(float dt);
     /* Calls m_charCollision's DrawDebug when m_charCollision is not null. */
@@ -113,12 +113,12 @@ class SetHintCollision : public Gadget {
      * CopyFromOwner clears m_hintFlags again. */
     void OnCollision(ColliDetectArgs &args);
     /* Releases the Target and sets FLAG_ALLOW_NPC in m_hintFlags; then creates a Target
-     * (fn_801E72DC) whose flags have "H" as 0x200000 and "D" as 0x400000: 0x200000 for
-     * TARGET_FLAG_H and TARGET_FLAG_HE, 0x400000 for TARGET_FLAG_D and TARGET_FLAG_DE, and
-     * 0x600000 for TARGET_FLAG_HD and TARGET_FLAG_HDE ("E" adds no bit to these masks).
-     * TARGET_FLAG_E creates no Target while leaving FLAG_ALLOW_NPC set; TARGET_FLAG_NONE and
-     * values outside TARGET_FLAG_H..TARGET_FLAG_NONE create no Target and clear FLAG_ALLOW_NPC.
-     * When there is a Target, its m_range is set to "range", converted from metres. */
+     * (Target::Create) whose flags have "H" as 0x200000 and "D" as 0x400000: 0x200000 for
+     * TARGET_FLAG_H and TARGET_FLAG_HE, 0x400000 for TARGET_FLAG_D and TARGET_FLAG_DE, and 0x600000
+     * for TARGET_FLAG_HD and TARGET_FLAG_HDE ("E" adds no bit to these masks). TARGET_FLAG_E
+     * creates no Target while leaving FLAG_ALLOW_NPC set; TARGET_FLAG_NONE and values outside
+     * TARGET_FLAG_H..TARGET_FLAG_NONE create no Target and clear FLAG_ALLOW_NPC. When there is a
+     * Target, its m_range is set to "range", converted from metres. */
     void CreateTarget();
     /* Moves the Target, when there is one, to the character info's position (the character info
      * must exist). */

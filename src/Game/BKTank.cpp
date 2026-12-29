@@ -110,7 +110,7 @@ void SetBKTank::Initialize() {
 
     UpdateModelMatrix();
     m_previousPosition = m_charInfo->m_position;
-    m_target = fn_801E7128(boost::weak_ptr<CharInfo>(m_charInfo), 0x22C00);
+    m_target = Target::Create(boost::weak_ptr<CharInfo>(m_charInfo), 0x22C00);
 
     m_hitTimer = 0.0f;
     m_timer = 0.0f;

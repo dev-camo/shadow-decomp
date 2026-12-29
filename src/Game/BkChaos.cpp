@@ -128,7 +128,7 @@ BkChibiChaos::BkChibiChaos(BkChaos *owner) : m_owner(owner), m_flags(0) {
                 ATTACK_LEVEL_1, AttackCallback(boost::bind(&BkChibiChaos::OnDamage, this, _1)));
         }
     }
-    m_target = fn_801E7128(boost::weak_ptr<CharInfo>(m_charInfo), 0x20C80);
+    m_target = Target::Create(boost::weak_ptr<CharInfo>(m_charInfo), 0x20C80);
     m_owner->m_chibis.push_back(this);
     if (m_owner->m_setData.shapeType == BkChaos::SHAPE_CHIBI) {
         m_state = STATE_FLOAT;

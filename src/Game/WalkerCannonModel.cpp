@@ -142,7 +142,7 @@ static Vector3 FindAimDirection(Matrix34 *matrix) {
 
     /* CreateSearchList's result is used without a null check. */
     boost::shared_ptr<TargetSearchList> searchList;
-    searchList.reset(UnkTargetManager_80060058::Instance()->CreateSearchList());
+    searchList.reset(TargetManager::Instance()->CreateSearchList());
     /* cos(60 degrees): within 60 degrees of the forward direction. */
     searchList.get()->KeepInCone(position, forward, 0.5f);
     /* Above the plane whose normal is the bone's (0, sin 60, cos 60) direction. */
@@ -155,7 +155,7 @@ static Vector3 FindAimDirection(Matrix34 *matrix) {
         /* Locked after the expiry check and used without a null check. */
         boost::shared_ptr<Target> target = nearest.lock();
         float radius = target->m_range;
-        Vector3 point = target->fn_801E73EC(&position);
+        Vector3 point = target->GetClosestPoint(&position);
         float distanceSq = DistanceSquared(point, position);
         if (radius < 0.0f || distanceSq < radius * radius) {
             float range = Weapon::Bullet::GetRange(Weapon::Kind::AntiAircraftRifle);

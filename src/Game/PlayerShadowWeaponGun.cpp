@@ -206,7 +206,7 @@ ControlGun::ReflectToTarget(Weapon::Bullet::LaserReflectEventArgs &hit) {
 
     {
         boost::shared_ptr<TargetSearchList> searchList(
-            UnkTargetManager_80060058::Instance()->CreateSearchList());
+            TargetManager::Instance()->CreateSearchList());
         searchList->KeepFlags(0x800);
         searchList->KeepInCone(hit.hit.m_position, direction, 0.0f);
         searchList->ExcludeCharacter(hit.hit.m_charInfo);
@@ -215,10 +215,10 @@ ControlGun::ReflectToTarget(Weapon::Bullet::LaserReflectEventArgs &hit) {
         if (!nearest.expired()) {
             boost::shared_ptr<Target> target = nearest.lock();
             Sphere sphere;
-            sphere.center = target->fn_801E73EC(&hit.hit.m_position);
+            sphere.center = target->GetClosestPoint(&hit.hit.m_position);
             sphere.radius = 0.7f;
             DrawDebugSphere(sphere, g_defaultDebugColor);
-            direction = target->fn_801E73EC(&hit.hit.m_position) - hit.hit.m_position;
+            direction = target->GetClosestPoint(&hit.hit.m_position) - hit.hit.m_position;
         }
     }
 

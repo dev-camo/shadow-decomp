@@ -167,8 +167,8 @@ class Ring : public Gadget {
     void ReadOwner(SetAdapter *owner);
     /* When params.num > 0: makes params.num rings, applies the owner's RingState when the owner
      * holds one (with ghost true when m_params.ghost is not 0), gives each ring that is there a
-     * target (fn_801E7128 with 8 for a ghost, 0x188 for another ring) and a probe sphere of radius
-     * 5, and creates the draw layer when there is none (name inferred). */
+     * target (Target::Create with 8 for a ghost, 0x188 for another ring) and a probe sphere of
+     * radius 5, and creates the draw layer when there is none (name inferred). */
     void CreateRings(const RingParams &params);
     /* Releases the targets and the probes, deletes the rings and sets the count to 0 (name
      * inferred). */

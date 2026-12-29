@@ -36,7 +36,7 @@ SatelliteLaser::SatelliteLaser(const Weapon::Bullet::BulletParam &params, int ki
         return;
     }
 
-    m_position = target->fn_801E73EC(&owner->m_position);
+    m_position = target->GetClosestPoint(&owner->m_position);
 
     m_effect = Weapon::CreateEffect(0x28B, owner);
     if (!m_effect.expired()) {

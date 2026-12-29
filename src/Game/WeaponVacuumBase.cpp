@@ -122,7 +122,7 @@ boost::weak_ptr<Target> WeaponVacuumBase::FindVacuumTarget(float radius) {
     position -= direction * MetersToUnits(1.0f);
 
     boost::shared_ptr<TargetSearchList> searchList;
-    searchList.reset(UnkTargetManager_80060058::Instance()->CreateSearchList());
+    searchList.reset(TargetManager::Instance()->CreateSearchList());
     /* The cone is 60 degrees wide on each side (cosine 0.5) when only players are searched,
      * otherwise 30 degrees (cosine 0.866025). */
     if (m_flags.Test(FLAG_SEARCH_PLAYERS)) {

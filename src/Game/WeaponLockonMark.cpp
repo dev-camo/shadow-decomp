@@ -257,7 +257,7 @@ Vector3 LockonMarkImpl::GetTargetPosition(const boost::weak_ptr<Target> &target)
         return Vector3(0.0f, 0.0f, 0.0f);
     }
     boost::shared_ptr<Target> locked = target.lock();
-    return locked->fn_801E73EC(&m_referencePos);
+    return locked->GetClosestPoint(&m_referencePos);
 }
 
 LockonMark::LockonMark(LockonMark **ownerSlot, const boost::weak_ptr<Target> &target)

@@ -361,7 +361,7 @@ void SetEscapePlane::FindFrames() {
         m_model->ForAllParts(fn_80169E8C, &search);
         m_frames[i] = search.frame;
 
-        m_targets[i] = fn_801E72DC(0x800);
+        m_targets[i] = Target::Create(0x800);
         m_targets[i]->SetRange(s_targetRange);
     }
 }
@@ -370,7 +370,7 @@ void SetEscapePlane::ReleaseFrames() {
     for (int i = 0; i < 3; i++) {
         m_frames[i] = 0;
         if (m_targets[i].get() != 0) {
-            fn_801E7108(m_targets[i]);
+            Target::Release(m_targets[i]);
         }
     }
 }

@@ -72,7 +72,7 @@ HintRing::SetHintRing::~SetHintRing() {
     UnkRegistry_8010A458::Instance()->Unregister("HintRing");
 
     if (m_target.get() != 0) {
-        fn_801E7108(m_target);
+        Target::Release(m_target);
     }
 }
 
@@ -180,30 +180,30 @@ void HintRing::SetHintRing::CreateTarget() {
 
     switch (m_params.navi) {
     case 0:
-        m_target = fn_801E72DC(0x200000);
+        m_target = Target::Create(0x200000);
         break;
 
     case 1:
-        m_target = fn_801E72DC(0x400000);
+        m_target = Target::Create(0x400000);
         break;
 
     case 2:
         break;
 
     case 3:
-        m_target = fn_801E72DC(0x600000);
+        m_target = Target::Create(0x600000);
         break;
 
     case 4:
-        m_target = fn_801E72DC(0x200000);
+        m_target = Target::Create(0x200000);
         break;
 
     case 5:
-        m_target = fn_801E72DC(0x400000);
+        m_target = Target::Create(0x400000);
         break;
 
     case 6:
-        m_target = fn_801E72DC(0x600000);
+        m_target = Target::Create(0x600000);
         break;
 
     /* 7 is "navi None"; the original's jump table covers 0 to 7, and 7 shares the code of the

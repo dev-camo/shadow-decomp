@@ -126,13 +126,13 @@ ScatteringRing::ScatteringRing(Task *parent, const UnkRingParams_8011B170 &param
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&ScatteringRing::OnDraw, this, _1));
     m_probe = CharaColliManagerSingleton::Instance()->CreateSphere(
         m_param.position, 5.0f, 0x40000, CULLING_GROUP_TRIGGER, 0, g_noOwner, g_zeroVector);
-    m_target = fn_801E7128(m_charInfo, 0x180);
+    m_target = Target::Create(m_charInfo, 0x180);
     m_flags.Clear();
     m_time = 10.0f;
 }
 
 ScatteringRing::~ScatteringRing() {
-    fn_801E7108(m_target);
+    Target::Release(m_target);
 
     if (m_probe.get() != 0) {
         CharaColliManagerSingleton::Instance()->Release(&m_probe);

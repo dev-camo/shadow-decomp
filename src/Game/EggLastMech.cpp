@@ -134,7 +134,7 @@ void EggLastMech::Init(SetAdapter *owner) {
     InitModel();
     InitCollision();
 
-    m_target = fn_801E7128(GetWeakSelf(), 0x800);
+    m_target = Target::Create(GetWeakSelf(), 0x800);
     m_target->SetFlags(1);
 
     m_stateMachine = new StateMachine(this);

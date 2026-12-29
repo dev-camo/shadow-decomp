@@ -76,7 +76,7 @@ ElecCoreProgram::ElecCoreProgram(Task *parent, SetAdapter *owner) : Gadget(paren
     m_model = new GadgetModelInfo(RESOURCE_STAGE_GADGET, "CORE.BIN");
     m_model->CreateModel(0, 0);
     m_model->EnableCollisionSetting("col", boost::weak_ptr<CharInfo>(m_charInfo));
-    m_target = fn_801E72DC(0xC00);
+    m_target = Target::Create(0xC00);
 
     boost::weak_ptr<CharaColliAttack> weakAttack = m_model->CreateAttack(0);
     if (boost::shared_ptr<CharaColliAttack> attack = weakAttack.lock()) {
@@ -107,7 +107,7 @@ ElecCoreProgram::~ElecCoreProgram() {
         delete m_model;
         m_model = 0;
     }
-    fn_801E7108(m_target);
+    Target::Release(m_target);
 }
 
 void ElecCoreProgram::UpdateBody(float dt) {

@@ -41,8 +41,8 @@ EnemyTarget::EnemyTarget(Enemy *enemy, const EnemyTargetDesc *descs)
     /* An object keeps its record's index, and m_count counts the objects created. */
     for (int i = 0; i < kTargetCount; i++) {
         if (m_descs[i].nodeId >= 0) {
-            m_targets[i] = fn_801E7128(boost::weak_ptr<CharInfo>(m_enemy->GetCharInfo()),
-                                       flags | m_descs[i].flags);
+            m_targets[i] = Target::Create(boost::weak_ptr<CharInfo>(m_enemy->GetCharInfo()),
+                                          flags | m_descs[i].flags);
             m_targets[i]->SetFlags(1);
             m_count++;
         }

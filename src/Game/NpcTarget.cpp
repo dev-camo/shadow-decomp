@@ -83,7 +83,7 @@ void NpcTarget::Impl::Update() {
     Vector3 forward = m_parent->TransformToWorld(Vector3(0.0f, 0.0f, -1.0f));
 
     boost::shared_ptr<TargetSearchList> searchList;
-    searchList.reset(UnkTargetManager_80060058::Instance()->CreateSearchList());
+    searchList.reset(TargetManager::Instance()->CreateSearchList());
     searchList->KeepFlags(m_searchFlags);
     searchList->ExcludeFlags(0x80000);
     searchList->ExcludeTarget(m_parent->GetTarget());

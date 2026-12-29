@@ -175,7 +175,7 @@ class SetBKTank : public PathObject {
     /* 0x2C */ s32 m_jumpHomingHits;
     /* 0x30 */ State m_state;
     /* 0x34 */ BitSet32 m_flags; /* Flag bits */
-    /* fn_801E7128(the character info, 0x22C00), created by Initialize */
+    /* Target::Create(the character info, 0x22C00), created by Initialize */
     /* 0x38 */ boost::shared_ptr<Target> m_target;
     /* The character info's position at the end of Initialize and of each Update. */
     /* 0x40 */ Vector3 m_previousPosition;

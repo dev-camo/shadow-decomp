@@ -151,7 +151,7 @@ Spring::Spring(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_model->EnableMotionYMove();
 
     m_position.Clear();
-    m_object = fn_801E72DC(0x400);
+    m_object = Target::Create(0x400);
 
     ReadOwner(m_owner);
     UpdateModelMatrix();
@@ -160,7 +160,7 @@ Spring::Spring(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
 
 Spring::~Spring() {
     fn_8016952C(m_handle);
-    fn_801E7108(m_object);
+    Target::Release(m_object);
 }
 
 void Spring::UpdateBody(float dt) {

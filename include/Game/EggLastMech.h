@@ -213,7 +213,7 @@ class SlotSwitch {
   public:
     enum State { STATE_START, STATE_TURN, STATE_STOP, STATE_SETTLE, STATE_DONE };
     /* index must be 0 to 2: it selects the model data from a three-entry table without a check. The
-     * model (EnemyRender::Create) and the target (fn_801E72DC) must be created: they are used
+     * model (EnemyRender::Create) and the target (Target::Create) must be created: they are used
      * without a check. The probe (CreateSphere) is tested before the callback is installed, but
      * Update, Reset and StopAt use it unconditionally, so it must be created too. The callback
      * holds a raw this, so its calls must end before the switch is destroyed. */
@@ -627,7 +627,7 @@ class EggLastMech : public EnemyCharInfo, public boost::enable_shared_from_this<
     /* The model wrapper that EnemyRender::Create builds. */
     /* 0xC8 */ boost::shared_ptr<EnemyRender> m_model;
     /* 0xD0 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
-    /* Created by fn_801E7128 with 0x800 and flag 1. */
+    /* Created by Target::Create with 0x800 and flag 1. */
     /* 0xD8 */ boost::shared_ptr<Target> m_target;
     /* The character info that PlayerManager::GetPlayer returns for g_player1Id when the boss is
      * built (FireMissile casts it to Player::PlayerBase). */

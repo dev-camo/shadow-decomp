@@ -41,8 +41,8 @@ class PickupCharInfo : public CharInfo {
     /* Moves the target to position (Target::SetPosition). Requires m_target and position to be
      * non-null (0x801E413C; the name and the pointer spelling are inferred). */
     void SetTargetPosition(const Vector3 *position);
-    /* Stores in m_target the target that fn_801E7128 creates from owner and flags | 0x2020, then
-     * sets its range. Requires fn_801E7128 to return a non-null target, because the range is set
+    /* Stores in m_target the target that Target::Create creates from owner and flags | 0x2020, then
+     * sets its range. Requires Target::Create to return a non-null target, because the range is set
      * without a test (0x801E4160; the names and the const reference are inferred). */
     void CreateTarget(const boost::weak_ptr<CharInfo> &owner, float range, int flags);
     /* Passes matrix to the grab position handler when one is set (0x801E41C4). The name is inferred

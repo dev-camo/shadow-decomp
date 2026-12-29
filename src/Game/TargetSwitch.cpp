@@ -43,7 +43,7 @@ TargetSwitch::TargetSwitch(Task *parent, SetAdapter *owner) : Gadget(parent, own
 
     m_model->SetupMotion("mtn");
     m_model->EnableMotionYMove();
-    m_target = fn_801E72DC(0x800);
+    m_target = Target::Create(0x800);
     m_state = STATE_START;
     CopyFromOwner(m_owner);
     UpdateModelMatrix();

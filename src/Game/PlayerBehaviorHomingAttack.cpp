@@ -145,7 +145,8 @@ void HomingAttack::AnnounceAttack() {
 
 void HomingAttack::TurnToTarget(float dt) {
     Vector3 toTarget(
-        (m_target.lock()->fn_801E73EC(&m_player->m_position) - m_player->m_position).Normalized());
+        (m_target.lock()->GetClosestPoint(&m_player->m_position) - m_player->m_position)
+            .Normalized());
     Vector3 targetRight(Cross(toTarget, m_player->m_normal).Normalized());
     Vector3 targetUp(Cross(targetRight, toTarget).Normalized());
     Angle3 targetRotation = ForwardUpToRotationZXY(toTarget, targetUp);

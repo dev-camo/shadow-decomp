@@ -100,13 +100,13 @@ BAGunShip::BAGunShip(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
         m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
     }
 
-    m_target = fn_801E72DC(0x800);
+    m_target = Target::Create(0x800);
     m_target->ClearFlags(1);
     UpdateModelMatrix();
 }
 
 BAGunShip::~BAGunShip() {
-    fn_801E7108(m_target);
+    Target::Release(m_target);
 }
 
 void BAGunShip::UpdateBody(float dt) {

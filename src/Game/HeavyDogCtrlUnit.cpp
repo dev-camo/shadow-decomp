@@ -355,7 +355,8 @@ HeavyDogCtrlUnit_RocketLauncher::HeavyDogCtrlUnit_RocketLauncher(HeavyDogVarPara
             } else {
                 m_index = -1;
             }
-            m_target = fn_801E7128(boost::weak_ptr<CharInfo>(m_heavyDogParam->m_charInfo), 0x2C00);
+            m_target =
+                Target::Create(boost::weak_ptr<CharInfo>(m_heavyDogParam->m_charInfo), 0x2C00);
             if (!m_target) {
                 m_index = -1;
             }

@@ -50,7 +50,7 @@ BASwitch::BASwitch(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
 
     m_missionTarget = GiMissionTarget::Create(Mission::Type::Dark, 0);
     m_missionTarget->SetVisible(true);
-    m_target = fn_801E7128(boost::weak_ptr<CharInfo>(m_charInfo), Target::Status::Vacuum);
+    m_target = Target::Create(boost::weak_ptr<CharInfo>(m_charInfo), Target::Status::Vacuum);
 
     if (IsSwitchRecordOn(m_comId)) {
         SwitchManager::Instance()->SetState(m_comId, 1);
@@ -66,7 +66,7 @@ BASwitch::BASwitch(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
 }
 
 BASwitch::~BASwitch() {
-    fn_801E7108(m_target);
+    Target::Release(m_target);
 }
 
 void BASwitch::UpdateBody(float dt) {

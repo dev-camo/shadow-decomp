@@ -578,7 +578,7 @@ BlackDoomCtrlUnit_Meteor::BlackDoomCtrlUnit_Meteor(BlackDoomVarParam *param,
     }
     m_hit = 0;
 
-    m_target = fn_801E72DC(0x800);
+    m_target = Target::Create(0x800);
     if (m_target) {
         m_target->SetPosition(m_position);
     }
