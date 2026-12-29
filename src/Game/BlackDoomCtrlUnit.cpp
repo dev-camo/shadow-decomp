@@ -10,6 +10,7 @@
 #include "Game/EffectElement.h"
 #include "Game/EffectManagerPJS.h"
 #include "Game/EnemyEffect.h"
+#include "Game/EnemyMotionEventArg.h"
 #include "Game/MotionBinding.h"
 #include "Game/MotionUtility.h"
 #include "Game/ClumpUtility.h"
@@ -781,8 +782,8 @@ void BlackDoomCtrlUnit_Boomerang::OnHitBefore(AttackCallbackParam &param) {
 
 void BlackDoomCtrlUnit_CheckMotionAttribute::OnMotionEvent(u16 id, void *payload) {
     switch (id) {
-    case 0x5001:
-        switch (*static_cast<s32 *>(payload)) {
+    case EnemyMotionEventArg::SOUND_FRAME:
+        switch (static_cast<const EnemySoundEvent *>(payload)->number) {
         case 0x3B:
             AudioManager::Instance()->Play(
                 SE_ZG059_THEEND, &m_blackDoomParam->m_charInfo->m_position, 0, SE_OPTION_POSITION);
@@ -791,9 +792,8 @@ void BlackDoomCtrlUnit_CheckMotionAttribute::OnMotionEvent(u16 id, void *payload
             break;
         }
         break;
-    case 0x5000:
-        m_blackDoomParam->m_motionAttribute =
-            static_cast<UnkMotionEventPayload_802A5A20 *>(payload);
+    case EnemyMotionEventArg::MOTION_ATTRIBUTE:
+        m_blackDoomParam->m_motionAttribute = static_cast<const EnemyMotionAttribute *>(payload);
         break;
     }
 }

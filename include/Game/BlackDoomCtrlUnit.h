@@ -263,7 +263,7 @@ class BlackDoomCtrlUnit_AlterEgo : public BlackDoomCtrlUnit {
     /* 0x1C */ _stMtnPlayWork *m_playWork;
     /* 0x20 */ MotionBinding *m_motionBinding;
     /* The payload of the last motion event 0x5000 (UpdateMotion; name inferred). */
-    /* 0x24 */ UnkMotionEventPayload_802A5A20 *m_motionAttribute;
+    /* 0x24 */ const EnemyMotionAttribute *m_motionAttribute;
     /* 0x28 */ Vector3 m_points[5];
     /* 0x64 */ boost::weak_ptr<Effect::System::EffectElement> m_effects[5];
     /* The meteor attack's wait until the next meteor (names of 0x8C to 0x98 inferred from the

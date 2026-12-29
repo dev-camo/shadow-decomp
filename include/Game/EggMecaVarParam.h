@@ -5,11 +5,12 @@
 #include "Game/BossVarParam.h"
 #include "Game/MetersToUnits.h"
 #include "Game/SharedConstants.h"
-#include "Game/UnkMotionEventPayload_802A5A20.h"
 #include "Game/Geometry.h"
 #include "boost/shared_ptr.hpp"
 #include <dolphin/types.h>
 #include "layout_check.h"
+
+struct EnemyMotionAttribute;
 
 /* The two constructors below are inline: every Egg Mecha unit emits its own copies, and the linker
  * keeps the first (0x802E9E04 and 0x802E9FF0, in the EGG_MECA_0511 unit); the bodies here compile
@@ -296,8 +297,8 @@ struct EggMecaVarParam : public BossVarParam {
      * not store it (see the constructor). */
     /* 0x210 */ Vector3 m_dashStartPosition;
     /* The payload of motion event 0x5000, stored by EggMecaCtrlUnit_CheckMotionAttribute's
-     * OnMotionEvent (0x802A5A20, the store at 0x802A5AA8; placeholder pointee type). */
-    /* 0x21C */ UnkMotionEventPayload_802A5A20 *m_motionAttribute;
+     * OnMotionEvent (0x802A5A20, the store at 0x802A5AA8). */
+    /* 0x21C */ const EnemyMotionAttribute *m_motionAttribute;
     /* Requested and active EggMecaCtrlUnit_IronBall::State values. */
     /* 0x220 */ s32 m_requestedIronBallState;
     /* 0x224 */ s32 m_ironBallState;

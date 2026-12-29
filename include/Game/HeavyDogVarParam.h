@@ -10,7 +10,7 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-struct UnkMotionEventPayload_802A5A20;
+struct EnemyMotionAttribute;
 
 /* The constructors and destructors below are inline. The linker keeps the copies in the
  * HEAVY_DOG_0410 unit (constructors 0x8024EDFC and 0x8024ED74, destructors 0x8024E1C4 and
@@ -237,8 +237,8 @@ struct HeavyDogVarParam : public BossVarParam {
      * m_nextMode to enter GET_ATK. */
     /* 0x1D0 */ s32 m_comboHits;
     /* Payload of motion event 0x5000, stored by HeavyDogCtrlUnit_CheckMotionAttribute's handler
-     * (0x8024A590) like EggMecaVarParam::m_motionAttribute (placeholder pointee type). */
-    /* 0x1D4 */ UnkMotionEventPayload_802A5A20 *m_motionAttribute;
+     * (0x8024A590) like EggMecaVarParam::m_motionAttribute. */
+    /* 0x1D4 */ const EnemyMotionAttribute *m_motionAttribute;
 };
 CHECK_SIZEOF(HeavyDogVarParam, 0x1D8);
 

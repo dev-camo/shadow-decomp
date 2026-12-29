@@ -446,19 +446,16 @@ void EggLastMech::ApplyDamage(AttackCallbackParam &param) {
     }
 }
 
-/* The model's motion events; the payload is read as words. Event 0x5000 with the first word 1 calls
- * m_slotManager->SelectSlot for the player's side when player 0 has no lives left, and for the
- * boss's side otherwise; with the first word 2 it fires a missile (FireMissile) of m_slotManager's
- * last kind from the frame the second word selects. Events 0x5003 and 0xD004 pass SE_ZF046_START
- * to m_effectController->PlaySoundAtMech for the first word 0x24 (without a test of
- * m_effectController) and create object 7 (fn_8034DF48) for 0x21. Events without a payload are
- * ignored. */
+/* The slot goes to the player if player 0 has no lives left and to the boss
+ * otherwise. A firing cue uses the side of the last result and selects the
+ * launch frame by index. The start sound requires a live effect controller. */
 void EggLastMech::OnMotionEvent(EnemyMotionEventArg &event) {
     switch (event.eventId) {
-    case 0x5000: {
-        const int *data = static_cast<const int *>(event.payload);
-        if (data != 0) {
-            switch (data[0]) {
+    case EnemyMotionEventArg::MOTION_ATTRIBUTE: {
+        const EnemyMotionAttribute *attribute =
+            static_cast<const EnemyMotionAttribute *>(event.payload);
+        if (attribute != 0) {
+            switch (attribute->kind) {
             case 1: {
                 PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(0);
                 if (playerStatus != 0 && playerStatus->m_lives.Get() == 0) {
@@ -470,22 +467,22 @@ void EggLastMech::OnMotionEvent(EnemyMotionEventArg &event) {
                 }
                 break;
             }
-            case 2:
-                FireMissile(m_slotManager->m_result.m_side, data[1]);
+            case EnemyMotionAttribute::ATTACK:
+                FireMissile(m_slotManager->m_result.m_side, attribute->parameter);
                 break;
             }
         }
         break;
     }
-    case 0x5003:
-    case 0xD004: {
-        const int *data = static_cast<const int *>(event.payload);
-        if (data != 0) {
-            switch (data[0]) {
-            case 0x24:
+    case EnemyMotionEventArg::DISPLAY_FRAME:
+    case EnemyMotionEventArg::DISPLAY_WINDOW: {
+        const EnemyDisplayEvent *display = static_cast<const EnemyDisplayEvent *>(event.payload);
+        if (display != 0) {
+            switch (display->id) {
+            case EnemyDisplayEvent::EGG_LAST_MECH_START:
                 m_effectController->PlaySoundAtMech(SE_ZF046_START);
                 break;
-            case 0x21:
+            case EnemyDisplayEvent::BOSS_END_VIBRATION:
                 fn_8034DF48(7, -2);
                 break;
             }

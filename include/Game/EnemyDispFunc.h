@@ -12,49 +12,6 @@ class EnemyMotion;
  * EnemyRender::Create) are in Game/EnemyRender.h. */
 class EnemyRender;
 
-/* Each display event in the ordinary enemies' motion files carries two words.
- * The handlers read only the first. The second is always zero in these files.
- * The names are inferred from the clips and the handlers. Only the handlers
- * identify IDs 0 and 13 in these enemies. */
-struct EnemyDisplayEvent {
-    enum Id {
-        GUN_SOLDIER_STUMBLE = 0,
-        GUN_SOLDIER_FOOTSTEP = 1,
-        GUN_SOLDIER_LANDING = 2,
-        BK_FOOTSTEP = 3,
-        BK_LANDING = 4,
-        BK_WORM_APPEAR = 5,
-        BK_WING_SMALL_FLAP = 6,
-        BK_SWORD_SWISH = 7,
-        BK_WING_LARGE_AIR_CUTTER = 8,
-        BK_WORM_SHOOT = 9,
-        BK_WORM_MOVE = 10,
-        EGG_FOOTSTEP = 11,
-        EGG_LANDING = 12,
-        GUN_ROBOT_FOOTSTEP = 13,
-        GUN_ROBOT_LANDING = 14,
-        BK_WING_LARGE_FLAP = 15,
-        GUN_BIGFOOT_STARTUP = 16,
-        GUN_BIGFOOT_FOOTSTEP = 17,
-        GUN_BIGFOOT_LANDING = 18,
-        BK_WORM_CHARGE = 19,
-        BK_WORM_LOCKON = 20,
-        BK_GIANT_LANDING = 21,
-        BK_GIANT_FOOTSTEP = 22,
-        BK_GIANT_BRANDISH = 23,
-        BK_GIANT_DROP = 24,
-        GUN_ROBOT_DASH = 25,
-        GUN_BIGFOOT_HOVER = 26,
-        BK_NINJA_LANDING = 27,
-        BK_CHAOS_ATTACK = 28,
-        EGG_PAWN_DASH = 34,
-        EGG_PAWN_SPEAR = 35
-    };
-
-    /* 0x00 */ int id;
-};
-CHECK_SIZEOF(EnemyDisplayEvent, 0x4);
-
 /* EnemyDispFunc is the original RTTI name. The vptr at 0x0C follows the vector.
  * EnemyDispCommon binds OnMotionEvent to the model's EnemyMotion (USA (GUPE8P)
  * 0x801A1798 to 0x801A1814). The parameter lists for slots 0x40 through 0x58 are

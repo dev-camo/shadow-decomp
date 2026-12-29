@@ -469,13 +469,13 @@ void GunSoldierBase::UpdateDisplay(float dt) {
     }
 }
 
-/* Fires the weapon on motion event 0x5000 with argument 2, passing the attack flag
- * (field_0x358) and clearing it. */
+/* Pass the attack flag to the weapon for this shot, then clear it. */
 void GunSoldierBase::OnMotionEvent(EnemyMotionEventArg &event) {
     EnemyDispCommon::OnMotionEvent(event);
     EnemyWeapon *weapon = m_weapon;
     if (weapon != 0 && event.eventId == EnemyMotionEventArg::MOTION_ATTRIBUTE &&
-        static_cast<const int *>(event.payload)[0] == 2) {
+        static_cast<const EnemyMotionAttribute *>(event.payload)->kind ==
+            EnemyMotionAttribute::ATTACK) {
         weapon->field_0x0 = field_0x358;
         weapon->Shoot();
         field_0x358 = false;

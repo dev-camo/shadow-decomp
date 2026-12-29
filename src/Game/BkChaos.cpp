@@ -631,21 +631,21 @@ void BkChaos::UpdateDisplay(float dt) {
     }
 }
 
-/* Motion event 0xD000 starts an attack while m_bodyScale is positive, centred between model frames
- * 0x177A and 0x1784: payload word 1 selects a sphere (1, which also adds 2 to m_armStretchCount)
- * or an upright cylinder (0), both sized by m_bodyScale. */
+/* The attack is centred between model frames 0x177A and 0x1784. Attack 1 uses
+ * a sphere and adds 2 to m_armStretchCount. Attack 0 uses an upright cylinder.
+ * A nonpositive m_bodyScale suppresses both. */
 void BkChaos::OnMotionEvent(EnemyMotionEventArg &event) {
     EnemyDispCommon::OnMotionEvent(event);
     if (m_bodyScale > 0.0f && event.eventId == EnemyMotionEventArg::ATTACK_WINDOW) {
-        const int *data = static_cast<const int *>(event.payload);
+        const EnemyAttackWindow *attack = static_cast<const EnemyAttackWindow *>(event.payload);
         Vector3 first(GetMatrixTranslation(*GetNodeMatrix(0x177A)));
         Vector3 second(GetMatrixTranslation(*GetNodeMatrix(0x1784)));
         Vector3 center((first + second) * 0.5f);
-        switch (data[1]) {
+        switch (attack->id) {
         case 1: {
             m_armStretchCount += 2;
             RangeSphereShape sphere(g_zeroVector, MetersToUnits(0.5f * m_bodyScale));
-            m_attack.Request(EnemyAttackParams(data[1], ATTACK_KIND_BODY,
+            m_attack.Request(EnemyAttackParams(attack->id, ATTACK_KIND_BODY,
                                                EnemyAttackShape(RANGE_SPHERE, &sphere),
                                                GetCharInfo()),
                              &center);
@@ -656,7 +656,7 @@ void BkChaos::OnMotionEvent(EnemyMotionEventArg &event) {
             RangeCylinderShape cylinder(g_zeroVector, Angle3(DegreesToRadians(90.0f), 0.0f, 0.0f),
                                         ROTATE_ORDER_XYZ, m_bodyScale * MetersToUnits(0.5f),
                                         m_bodyScale * MetersToUnits(3.0f));
-            m_attack.Request(EnemyAttackParams(data[1], ATTACK_KIND_BODY,
+            m_attack.Request(EnemyAttackParams(attack->id, ATTACK_KIND_BODY,
                                                EnemyAttackShape(RANGE_CYLINDER, &cylinder),
                                                GetCharInfo()),
                              &center);

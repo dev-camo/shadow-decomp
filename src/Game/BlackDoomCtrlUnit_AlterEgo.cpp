@@ -16,7 +16,7 @@
 #include "Game/SharedConstants.h"
 #include "Game/GameState.h"
 #include "Game/Random.h"
-#include "Game/UnkMotionEventPayload_802A5A20.h"
+#include "Game/EnemyMotionEventArg.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
 #include "Game/SoundId.h"
@@ -281,12 +281,12 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
                                            SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 3);
         }
         if (!m_dropping) {
-            UnkMotionEventPayload_802A5A20 *event = m_motionAttribute;
+            const EnemyMotionAttribute *event = m_motionAttribute;
             if (event) {
-                if (event->field_0x0 == 1) {
+                if (event->kind == 1) {
                     /* The event's point index is used unchecked: the motion data must give 0
                      * to 4. */
-                    int point = event->field_0x4;
+                    int point = event->parameter;
                     boost::shared_ptr<EffectElement> effect;
                     m_effects[point] = Effect::PJS::EffectManagerPJS::Instance()->Create(
                         boost::shared_ptr<EffectLaunchInfo>(m_blackDoomParam->m_effectLaunchInfo),
@@ -297,7 +297,7 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
                         effect->SetTimeScaleSource(&g_gameState.frameTime.character.scale);
                     }
                     m_charging = true;
-                } else if (event->field_0x0 == 2) {
+                } else if (event->kind == EnemyMotionAttribute::ATTACK) {
                     m_dropping = true;
                 }
                 m_motionAttribute = 0;
@@ -446,10 +446,10 @@ void BlackDoomCtrlUnit_AlterEgo::UpdateMotion(float) {
     void *payload;
     while (stMtnGetEvent(control, 0, &eventId, &payload, 0)) {
         switch (eventId) {
-        case 0x5001:
+        case EnemyMotionEventArg::SOUND_FRAME:
             break;
-        case 0x5000:
-            m_motionAttribute = static_cast<UnkMotionEventPayload_802A5A20 *>(payload);
+        case EnemyMotionEventArg::MOTION_ATTRIBUTE:
+            m_motionAttribute = static_cast<const EnemyMotionAttribute *>(payload);
             break;
         }
         /* A null control continues with the same player's next event. */

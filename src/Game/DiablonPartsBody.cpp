@@ -25,6 +25,7 @@
 #include "Game/DiablonPartsShoulder.h"
 #include "Game/EffectLauncher.h"
 #include "Game/EggLastMech.h"
+#include "Game/EnemyMotionEventArg.h"
 #include "Game/MaterialBlink.h"
 #include "Game/MetersToUnits.h"
 #include "Game/MinMax.h"
@@ -243,10 +244,9 @@ void Body::OnAction(const Action &action) {
     }
 }
 
-/* Handles the events of the model's motion: event 0xD000 selects the attack group (the int its
- * payload points to; -1 when no such event arrives this update), and event 0x5003 requests the
- * sounds and effects of the step that its payload selects. The payload of those two events must
- * point at a readable int (unchecked), and GetPlayWork must return a live play work. */
+/* The last attack window in this update selects the group of colliders.
+ * Without one, SetAttackGroup receives -1. The play work and the payloads
+ * of both event types must be present. */
 void Body::HandleMotionEvents() {
     _stMtnPlayWork *control = GetPlayWork();
     int group = -1;
@@ -256,28 +256,28 @@ void Body::HandleMotionEvents() {
         /* A null control continues with the same player's next event. */
         control = 0;
         switch (eventId) {
-        case 0xD000:
-            group = *static_cast<const int *>(payload);
+        case EnemyMotionEventArg::ATTACK_WINDOW:
+            group = static_cast<const EnemyAttackWindow *>(payload)->group;
             break;
-        case 0x5003:
-            switch (*static_cast<const int *>(payload)) {
-            case 0x1D:
+        case EnemyMotionEventArg::DISPLAY_FRAME:
+            switch (static_cast<const EnemyDisplayEvent *>(payload)->id) {
+            case EnemyDisplayEvent::DIABLON_DAMAGE:
                 AudioManager::Instance()->Play(SE_ZE065_DAMAGE2, &m_diablon->m_position, 0,
                                                SE_OPTION_POSITION);
                 fn_8034DF48(12, -2);
                 break;
-            case 0x1E:
+            case EnemyDisplayEvent::DIABLON_WIPE_0:
                 break;
-            case 0x1F:
+            case EnemyDisplayEvent::DIABLON_WIPE_1:
                 AudioManager::Instance()->Play(SE_ZE054_DOWN, &m_diablon->m_position, 0,
                                                SE_OPTION_POSITION);
                 fn_8034DE08(8, &m_diablon->m_position, -2);
                 break;
-            case 0x20:
+            case EnemyDisplayEvent::DIABLON_WIPE_2:
                 AudioManager::Instance()->Play(SE_ZE055_INMOTION, &m_diablon->m_position, 0,
                                                SE_OPTION_POSITION);
                 break;
-            case 0x21:
+            case EnemyDisplayEvent::BOSS_END_VIBRATION:
                 fn_8034DF48(12, -2);
                 break;
             }

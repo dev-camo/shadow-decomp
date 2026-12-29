@@ -7,6 +7,8 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
+struct EnemyMotionAttribute;
+
 /* The settings of both Black Bull bosses at 0x74 of BlackBullVarParam (struct and member names
  * inferred from their uses across the Black Bull units). In the PS2 release (SLUS-21261) the record
  * has a constructor of its own (0x4FBC00). BlackBull0210::Init sets fireExplosionRadius =
@@ -208,7 +210,7 @@ struct BlackBullVarParam : public BossVarParam {
     /* Active SetControl event ID woken by 0210 WAIT (-1 when none; signedness inferred). */
     /* 0x180 */ s32 m_activeEventId;
     /* Payload of motion event 0x5000 (see BlackBullCtrlUnit_CheckMotionAttribute). */
-    /* 0x184 */ void *m_motionAttribute;
+    /* 0x184 */ const EnemyMotionAttribute *m_motionAttribute;
 };
 CHECK_SIZEOF(BlackBullVarParam, 0x188);
 CHECK_OFFSETOF(BlackBullVarParam, m_remainingTurn, 0x118);

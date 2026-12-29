@@ -23,6 +23,7 @@
 #include "rw/rwcore.h"
 #include "Game/EggMecaCtrlUnit.h"
 #include "Game/EggMecaVarParam.h"
+#include "Game/EnemyMotionEventArg.h"
 #include "Game/GameState.h"
 #include "Game/fn_801F8040.h"
 #include "Game/MotionControl.h"
@@ -801,7 +802,7 @@ class EggMecaModeCtrlUnit_ATK_JUMP : public EggMecaCtrlUnit {
             }
         } else {
             if (param->m_motionAttribute) {
-                if (param->m_motionAttribute->field_0x0 == 1) {
+                if (param->m_motionAttribute->kind == 1) {
                     m_eggMecaParam->m_ctrlUnits->PushBack(boost::shared_ptr<BossCtrlUnit>(
                         new EggMecaCtrlUnit_ShockWave(m_eggMecaParam, 1)));
                     AudioManager::Instance()->Play(SE_ZC053_HAMMER3,

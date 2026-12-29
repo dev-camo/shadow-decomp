@@ -9,7 +9,7 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-struct UnkMotionEventPayload_802A5A20;
+struct EnemyMotionAttribute;
 
 /* The constructors and destructors below are inline; the copies the linker keeps are those of the
  * DEVIL_DOOM unit. */
@@ -409,7 +409,7 @@ struct DevilDoomVarParam : public BossVarParam {
     /* 0x630 */ float m_fireBreathTimer;
     /* Payload of motion event 0x5000 (DevilDoomCtrlUnit_CheckMotionAttribute::OnMotionEvent); mode
      * units test and clear it. */
-    /* 0x634 */ UnkMotionEventPayload_802A5A20 *m_motionAttribute;
+    /* 0x634 */ const EnemyMotionAttribute *m_motionAttribute;
 };
 CHECK_SIZEOF(DevilDoomVarParam, 0x638);
 
