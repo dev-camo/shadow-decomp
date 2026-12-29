@@ -66,6 +66,14 @@ CHECK_SIZEOF(Sonicteam::System::Geometry::Sphere, 0x10);
 void RotateMatrix(Matrix34 *matrix, const Angle3 *rotation, RotateOrder order);
 /* Sets the matrix to the rotation, with a zero translation. */
 void SetRotationMatrix(Matrix34 *matrix, const Angle3 *rotation, RotateOrder order);
+/* All three arm callbacks copy the result by value. In USA (GUPE8P), AimSoldierArm
+ * is followed by Enemy::GetTimeScale and then this function at 0x8018F870.
+ * The inline definition and const pointer parameter are inferred. */
+inline Matrix34 GetRotationMatrix(const Angle3 *rotation, RotateOrder order) {
+    Matrix34 matrix;
+    SetRotationMatrix(&matrix, rotation, order);
+    return matrix;
+}
 /* Returns the matrix multiplied by the rotation.
  *
  * The result by value and the const reference are inferred (the body passes matrix directly to

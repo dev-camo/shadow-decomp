@@ -182,7 +182,7 @@ class Enemy : public EnemyParamObjBase,
         return m_charInfo->GetFrameTime()->time;
     }
 
-    // BkSoldier uses the scale to turn its arms. This copy follows that callback (USA 0x8018F860).
+    // AimSoldierArm uses this scale. The retained copy follows it at USA (GUPE8P) 0x8018F860.
     float GetTimeScale() const {
         return m_charInfo->GetFrameTime()->scale;
     }
@@ -272,9 +272,10 @@ class Enemy : public EnemyParamObjBase,
      * describe.
      *
      * Matching workaround: an inferred inline member (name inferred); no release keeps a copy of
-     * it. fn_8018D120, fn_8019531C and BkNinja::BkNinja::IsAttackingTarget are as small as the
-     * functions that the compiler expands automatically but stay calls in their own files (USA
-     * (GUPE8P) 0x8018F6B8, 0x8019644C and 0x802ADB6C), so each of them contains a call that could
+     * it. BkSoldierBase::IsTargetInBoundary and the IsAttackingTarget methods of GunRobot
+     * and BkNinja::BkNinja are small enough for automatic inlining, yet their callers in
+     * the same files keep the calls (USA (GUPE8P) 0x8018F6B8, 0x8019644C and 0x802ADB6C).
+     * This suggests that each of the three contains a call that could
      * be expanded as well. In CheckNearestPlayer the smart pointer's operator-> stays a call
      * (0x8019AF80): when a whole statement or condition, such as one side of an &&, is one call of
      * an inline function, the calls in its arguments stay calls. Revisit when a release with a
@@ -310,10 +311,6 @@ class Enemy : public EnemyParamObjBase,
     /* 0xFC */ unsigned int m_lastVoiceFrame;
 };
 CHECK_SIZEOF(Enemy, 0x100);
-
-/* Returns the matrix that SetRotationMatrix builds from rotation and order (USA 0x8018F870).
- * The pointer and const qualifier are inferred. */
-extern "C" Matrix34 fn_8018F870(const Angle3 *rotation, RotateOrder order);
 
 /* GunSoldier and EggPierrot's ball use the first word as collision flags. The second is zero
  * in all three GameCube releases and has no known reader. The name and array size are inferred. */
