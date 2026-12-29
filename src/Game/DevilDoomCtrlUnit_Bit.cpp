@@ -42,8 +42,8 @@ DevilDoomCtrlUnit_BitAttackControl::DevilDoomCtrlUnit_BitAttackControl(DevilDoom
     : BossCtrlUnit(param), DevilDoomCtrlUnit(param) {
     int group;
     int slot;
-    UnkDevilDoomEntry_8030C820 *entry;
-    UnkDevilDoomSubEntry_8030C868 *slots;
+    DevilDoomBitGroup *entry;
+    DevilDoomBitSlot *slots;
     Matrix34 matrix;
 
     m_phase = PHASE_POST_MODE;
@@ -206,7 +206,7 @@ void DevilDoomCtrlUnit_BitAttackControl::Finish() {
     int group;
     int slot;
     for (group = 0; group < 3; group++) {
-        UnkDevilDoomEntry_8030C820 *entry = &m_devilDoomParam->m_bitGroups[group];
+        DevilDoomBitGroup *entry = &m_devilDoomParam->m_bitGroups[group];
         entry->m_position = g_zeroVector;
         entry->m_position.y = s_groupHeights[group];
         entry->m_rotation.z = 0.0f;
@@ -214,7 +214,7 @@ void DevilDoomCtrlUnit_BitAttackControl::Finish() {
         entry->m_scale = Vector3(1.0f, 1.0f, 1.0f);
         entry->m_blend = 0.0f;
         entry->m_hold = 0;
-        UnkDevilDoomSubEntry_8030C868 *slots = entry->m_slots;
+        DevilDoomBitSlot *slots = entry->m_slots;
         Matrix34 matrix(g_identityMatrix);
         for (slot = 0; slot < 8; slot++) {
             slots[slot].m_position = matrix * Vector3(0.0f, 0.0f, s_groupRadii[group]);
@@ -238,13 +238,13 @@ DevilDoomCtrlUnit_BitGroupControl::DevilDoomCtrlUnit_BitGroupControl(DevilDoomVa
 #ifndef SHADOW_MATCHING
     m_timer = 0.0f;
 #endif
-    UnkDevilDoomEntry_8030C820 *entry = &m_devilDoomParam->m_bitGroups[m_index];
+    DevilDoomBitGroup *entry = &m_devilDoomParam->m_bitGroups[m_index];
     entry->m_blend = 1.0f;
     entry->m_position = entry->m_rotation = g_zeroVector;
     entry->m_scale = Vector3(1.0f, 1.0f, 1.0f);
     entry->m_position.y = s_groupHeights[m_index];
     entry->m_hold = 0;
-    UnkDevilDoomSubEntry_8030C868 *slots = entry->m_slots;
+    DevilDoomBitSlot *slots = entry->m_slots;
     Matrix34 matrix(g_identityMatrix);
     for (int slot = 0; slot < 8; slot++) {
         slots[slot].m_position = matrix * Vector3(0.0f, 0.0f, s_groupRadii[m_index]);
@@ -262,7 +262,7 @@ DevilDoomCtrlUnit_BitGroupControl::DevilDoomCtrlUnit_BitGroupControl(DevilDoomVa
 DevilDoomCtrlUnit_BitGroupControl::~DevilDoomCtrlUnit_BitGroupControl() {}
 
 bool DevilDoomCtrlUnit_BitGroupControl::Update(float arg) {
-    UnkDevilDoomEntry_8030C820 *entry = &m_devilDoomParam->m_bitGroups[m_index];
+    DevilDoomBitGroup *entry = &m_devilDoomParam->m_bitGroups[m_index];
     m_timer += arg;
     if (!m_created) {
         for (int slot = 0; slot < 8; slot++) {
@@ -442,7 +442,7 @@ bool DevilDoomCtrlUnit_Bit::Update(float arg) {
     if (m_devilDoomParam->m_hp <= 0.0f) {
         return true;
     }
-    UnkDevilDoomSubEntry_8030C868 *place = &m_devilDoomParam->m_bitGroups[m_group].m_slots[m_slot];
+    DevilDoomBitSlot *place = &m_devilDoomParam->m_bitGroups[m_group].m_slots[m_slot];
     m_timer += arg;
 
     switch (m_state) {

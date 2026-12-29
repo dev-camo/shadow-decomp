@@ -13,11 +13,10 @@ struct UnkMotionEventPayload_802A5A20;
 /* The constructor and destructor of BlackDoomVarParam are inline; the linker keeps the copies in
  * the BLACK_DOOM unit (constructor 0x802835B8, destructor 0x80282E24). */
 
-/* The 0x7C-byte block of tuning parameters at 0x74 of BlackDoomVarParam (placeholder struct name;
- * field names are inferred from their uses across the Black Doom units unless left as
- * placeholders). */
-struct UnkBlackDoomParams_802835B8 {
-    UnkBlackDoomParams_802835B8() {
+/* The 0x7C-byte block of tuning parameters at 0x74 of BlackDoomVarParam (struct and member names
+ * inferred from their uses across the Black Doom units unless left as placeholders). */
+struct BlackDoomParams {
+    BlackDoomParams() {
         moveAcceleration = 100.0f;
         moveDrag = 1.2f;
         waypointOrbitRadius = 100.0f;
@@ -123,14 +122,16 @@ struct UnkBlackDoomParams_802835B8 {
      * (except when health <= 25% and m_targetAlterEgoCount > 6). */
     /* 0x78 */ float attackSelectWait;
 };
-CHECK_SIZEOF(UnkBlackDoomParams_802835B8, 0x7C);
+CHECK_SIZEOF(BlackDoomParams, 0x7C);
 
-/* A slot of BlackDoomVarParam::m_alterEgos (placeholder struct name; member and state names
- * inferred). BlackDoomCtrlUnit_AlterEgo's constructor (0x802C0B2C) claims the next free slot,
- * zeroes m_state and field_0x4, and copies the boss's position and yaw. The implicit constructor
- * does nothing (Vector3's is empty); the linker keeps its copy at 0x802838A0. */
-struct UnkBlackDoomAlterEgoSlot {
-    /* Values stored in m_state (names inferred from BlackDoomCtrlUnit_AlterEgo::Update). */
+/* A slot of BlackDoomVarParam::m_alterEgos (struct, member and state names inferred).
+ * BlackDoomCtrlUnit_AlterEgo's constructor (0x802C0B2C) claims the next free slot, zeroes m_state
+ * and field_0x4, and copies the boss's position and yaw. The implicit constructor does nothing
+ * (Vector3's is empty); the linker keeps its copy at 0x802838A0. */
+struct BlackDoomAlterEgoSlot {
+    /* Values stored in m_state (names inferred from BlackDoomCtrlUnit_AlterEgo::Update; type
+     * inferred). The GameCube builds access four bytes, the PS2 release (SLUS-21261) one (lbu at
+     * 0x5A1A2C and 0x5A1A60; sb at 0x5A1A74, 0x5A1ADC and 0x5A1BAC). */
     enum State {
         STATE_IDLE = 0,
         STATE_SPAWN = 1,
@@ -144,14 +145,13 @@ struct UnkBlackDoomAlterEgoSlot {
         STATE_WAIT_PREV_IDLE = 9
     };
 
-    /* A State value. */
-    /* 0x00 */ s32 m_state;
+    /* 0x00 */ State m_state;
     /* Cleared by AlterEgo's constructor; unread afterwards. */
     /* 0x04 */ u8 field_0x4;
     /* 0x08 */ Vector3 m_position;
     /* 0x14 */ float m_yaw;
 };
-CHECK_SIZEOF(UnkBlackDoomAlterEgoSlot, 0x18);
+CHECK_SIZEOF(BlackDoomAlterEgoSlot, 0x18);
 
 /* BlackDoomVarParam (class name from RTTI; base BossVarParam): the variables of the BLACK_DOOM
  * boss. Member names are inferred from their uses across the Black Doom units. */
@@ -193,7 +193,7 @@ struct BlackDoomVarParam : public BossVarParam {
      * name BlackDoomVarParam::kAlterEgoLimit into a constant instead. */
     static const int kAlterEgoLimit = 10;
 
-    /* 0x074 */ UnkBlackDoomParams_802835B8 m_params;
+    /* 0x074 */ BlackDoomParams m_params;
     /* Starting position copied from m_charInfo->m_position in BlackDoom::Init; used as the Y
      * reference for hovering height bounds and boomerang/disk heights. */
     /* 0x0F0 */ Vector3 m_homePosition;
@@ -277,7 +277,7 @@ struct BlackDoomVarParam : public BossVarParam {
      * attack (shortened by 0.2f after each attack the boss runs itself). */
     /* 0x190 */ float m_attackWait;
     /* One slot per alter ego (name inferred). */
-    /* 0x194 */ UnkBlackDoomAlterEgoSlot m_alterEgos[kAlterEgoLimit];
+    /* 0x194 */ BlackDoomAlterEgoSlot m_alterEgos[kAlterEgoLimit];
     /* Payload of motion event 0x5000 stored by BlackDoomCtrlUnit_CheckMotionAttribute (matches
      * EggMecaVarParam::m_motionAttribute). */
     /* 0x284 */ UnkMotionEventPayload_802A5A20 *m_motionAttribute;

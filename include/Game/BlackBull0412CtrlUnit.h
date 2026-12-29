@@ -218,9 +218,9 @@ CHECK_OFFSETOF(BlackBullVarParam, m_playerPosition, 0x150);
 CHECK_OFFSETOF(BlackBullVarParam, m_targetDistance, 0x15C);
 
 /* The BlackBull0412 boss's own tuning values, set by its constructor (USA (GUPE8P) 0x80243BC4).
- * Struct name is a placeholder (weak constructor symbol); member names are inferred. */
-struct UnkBlackBull0412Params_80243BC4 {
-    UnkBlackBull0412Params_80243BC4()
+ * Struct and member names are inferred from their uses across the BlackBull0412 units. */
+struct BlackBull0412Params {
+    BlackBull0412Params()
         : waveringDropStep(40.0f), waveringStartHeight(95.0f), escapeAccel(1000.0f),
           escapeHeight(20.0f), chargeProbeOffset0(-6.0f, 2.0f, 0.0f),
           chargeProbeOffset1(6.0f, 2.0f, 0.0f), chargeProbeRadius(15.0f) {}
@@ -238,14 +238,14 @@ struct UnkBlackBull0412Params_80243BC4 {
     /* Sphere radius of ATK_CHARGE's two attack probes. */
     /* 0x28 */ float chargeProbeRadius;
 };
-CHECK_SIZEOF(UnkBlackBull0412Params_80243BC4, 0x2C);
+CHECK_SIZEOF(BlackBull0412Params, 0x2C);
 
 struct BlackBull0412VarParam : public BlackBullVarParam {
     BlackBull0412VarParam() {}
     virtual ~BlackBull0412VarParam() {}
 
-    /* 0x188 */ UnkBlackBull0412Params_80243BC4 m_stageParams; /* name inferred */
-    /* 0x1B4 */ u8 field_0x1B4[0x1B8 - 0x1B4]; // not accessed by the decompiled code
+    /* 0x188 */ BlackBull0412Params m_stageParams; /* name inferred */
+    /* 0x1B4 */ u8 field_0x1B4[0x1B8 - 0x1B4];     // not accessed by the decompiled code
 };
 CHECK_SIZEOF(BlackBull0412VarParam, 0x1B8);
 
