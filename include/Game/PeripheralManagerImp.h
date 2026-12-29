@@ -1,6 +1,7 @@
 #ifndef GAME_PERIPHERALMANAGERIMP_H
 #define GAME_PERIPHERALMANAGERIMP_H
 
+#include "Game/PadState.h"
 #include "Game/fn_8040E310.h"
 #include "layout_check.h"
 
@@ -13,10 +14,10 @@ namespace Sonicteam {
 namespace System {
 namespace Peripheral {
 
-/* Inferred from the 16-byte stride in PadManager::Update and the stores in ManagerImpGc::Read. Only
- * status 0 supplies a fresh sample. */
+/* Inferred from the 16-byte stride in PadManager::Update and the stores in ManagerImpGc::Read.
+ * Only PAD_STATUS_OK supplies a fresh sample. */
 struct PadSample {
-    int status;
+    PadStatus status;
     unsigned int buttons;
     short stick[2];
     short substick[2];

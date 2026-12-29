@@ -20,6 +20,7 @@ int IsPal50Hz(void) {
 #include <dolphin/os.h>
 #include <dolphin/si.h>
 
+using Sonicteam::System::Peripheral::PAD_STATUS_OK;
 using Sonicteam::System::Peripheral::PadEntry;
 using Sonicteam::System::Peripheral::PadState;
 
@@ -357,7 +358,7 @@ BOOL PalSel::Update() {
         GetPadManager()->Update();
         for (unsigned int i = 0; i < GetPadManager()->GetCount(); i++) {
             PadEntry *entry = GetPadManager()->GetEntry(i);
-            if (entry != NULL && entry->status == 0) {
+            if (entry != NULL && entry->status == PAD_STATUS_OK) {
                 pressed = TRUE;
                 input.pressed |= entry->state.pressed;
             }

@@ -65,7 +65,7 @@ void PadState::Reset() {
  * installed manager. */
 static unsigned int s_padCount = 4;
 
-PadEntry::PadEntry() : status(1) {}
+PadEntry::PadEntry() : status(PAD_STATUS_DISCONNECTED) {}
 
 PadManager::PadManager() : m_count(0) {}
 
@@ -89,15 +89,15 @@ void PadManager::Update() {
         for (unsigned int i = 0; i < m_count; ++i) {
             PadEntry &entry = m_entries[i];
             PadSample &sample = samples[i];
-            int previous = entry.status;
+            PadStatus previous = entry.status;
             switch (sample.status) {
-            case 0: {
+            case PAD_STATUS_OK: {
                 entry.status = sample.status;
                 unsigned int buttons = sample.buttons;
                 unsigned int old = entry.state.held;
                 entry.state.held = buttons;
                 entry.state.notHeld = ~buttons;
-                if (previous != 0) {
+                if (previous != PAD_STATUS_OK) {
                     entry.state.pressed = entry.state.released = 0;
                 } else {
                     entry.state.pressed = buttons & (old ^ buttons);
@@ -113,19 +113,18 @@ void PadManager::Update() {
                 NormalizeStick(&entry.state.substick, limits.deadZone[1], limits.range[1]);
                 break;
             }
-            case 2:
+            case PAD_STATUS_REUSE:
                 /* Reuse the entire state, including the edge masks. */
-                entry.status = 0;
+                entry.status = PAD_STATUS_OK;
                 break;
-            case 3:
+            case PAD_STATUS_ERROR:
                 /* Keep the levels and clear both edge masks. */
                 entry.status = sample.status;
                 entry.state.pressed = entry.state.released = 0;
                 break;
+            case PAD_STATUS_DISCONNECTED:
             default:
-                /* Read through the array, not the reference: the original loads the status again
-                 * here, while cases 0 and 3 store the value the switch compared. */
-                entry.status = samples[i].status;
+                entry.status = sample.status;
                 entry.state.Reset();
                 break;
             }
