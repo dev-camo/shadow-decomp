@@ -43,11 +43,23 @@ struct MaterialParam;
  * DevilDoomCtrlUnit.cpp; name inferred). */
 void TurnMatrixTowards(Matrix34 *matrix, const Vector3 *target, float maxAngle);
 
-/* Constructor at 0x80306554, destructor at 0x8030631C. */
+/* The base of the boss's units. The constructor and the destructor are inline, as in the base units
+ * of the other bosses: their copies (0x80306554 and 0x8030631C) follow the constructor and the
+ * destructor of DevilDoomCtrlUnit_DoomsEye, the first functions that call them, and the North
+ * American Xbox release expands the constructor in the unit of Game/DevilDoom.cpp (0x116AA0 and
+ * 0x116D70). */
 class DevilDoomCtrlUnit : public virtual BossCtrlUnit {
   public:
-    DevilDoomCtrlUnit(DevilDoomVarParam *param);
-    virtual ~DevilDoomCtrlUnit();
+    //! @bug The virtual base is given m_devilDoomParam before it is set. The read never happens:
+    //! DevilDoomCtrlUnit is abstract, so the most derived unit always constructs BossCtrlUnit
+    //! itself.
+#ifdef SHADOW_MATCHING
+    DevilDoomCtrlUnit(DevilDoomVarParam *param)
+        : BossCtrlUnit(m_devilDoomParam), m_devilDoomParam(param) {}
+#else
+    DevilDoomCtrlUnit(DevilDoomVarParam *param) : BossCtrlUnit(param), m_devilDoomParam(param) {}
+#endif
+    virtual ~DevilDoomCtrlUnit() {}
 
     /* 0x08 */ DevilDoomVarParam *m_devilDoomParam;
 };

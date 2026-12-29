@@ -179,10 +179,6 @@ void EnemyAIState_BkNinjaAI_WaitWarp::Enter() {
     m_ai->m_step = 0;
 }
 
-float BkNinja::GetWaitInterval() {
-    return m_setData.waitInterval;
-}
-
 /* Steps: 0 starts, 1 waits for the timer and then waits the set data's waitInterval (2) or, when
  * it is not positive, stays shown for good (100); 2 waits that time, 3 waits the current point's
  * disappear time, and 4 warps to the other point unless the target is inside the boundary. */

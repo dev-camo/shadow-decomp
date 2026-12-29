@@ -165,9 +165,11 @@ class BkNinja : public EnemyWalkerCommon {
     Vector3 GetWarpPosition() const;
     /* Returns the given warp point's position (name inferred). */
     Vector3 GetWarpPosition(WarpPos pos) const;
-    /* Returns the set data's waitInterval (name inferred). Defined in BkNinjaAI's file, where
-     * WaitWarp's Update calls it (0x802AEB94 in USA (GUPE8P)). */
-    float GetWaitInterval();
+    /* Returns the set data's waitInterval (name inferred). Its copy (0x802AEB94 in USA (GUPE8P)) is
+     * in Game/BkNinjaAI.cpp, after WaitWarp's Update, the only function that calls it. */
+    float GetWaitInterval() const {
+        return m_setData.waitInterval;
+    }
 
     /* 0x270 */ BkNinjaSetData m_setData;
     /* 0x2CC */ EnemyWeapon *m_weapon;

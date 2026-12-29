@@ -132,6 +132,12 @@ enum SampleStatus {
 struct PadEntry {
     PadEntry();
     ~PadEntry();
+    /* Returns the state (name, and that it is a member, inferred). Its copy follows the first
+     * function that calls it: ProgressiveSel::ReadInput here (0x80333094 in USA (GUPE8P)),
+     * GamePeripheral::Update in the PS2 release (SLUS-21261, 0x65C070). */
+    const PadState &GetState() const {
+        return state;
+    }
 
     /* 0x00 */ PadState state;
     /* 0x28 */ SampleStatus status;
@@ -146,10 +152,5 @@ void NormalizeStick(PadStick *stick, short deadZone, short range);
 } // namespace Peripheral
 } // namespace System
 } // namespace Sonicteam
-
-/* Returns &entry->state (name and behaviour inferred from its body). Defined in
- * Game/ProgressiveSel.cpp; PAL (GUPP8P) keeps it for its other callers. */
-const Sonicteam::System::Peripheral::PadState *
-GetPadEntryState(const Sonicteam::System::Peripheral::PadEntry *entry);
 
 #endif

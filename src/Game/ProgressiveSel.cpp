@@ -1,7 +1,7 @@
-/* The startup progressive mode question (class described in Game/ProgressiveSel.h),
- * USA (GUPE8P) 0x80332918-0x80333098 and Japan (GUPJ8P) 0x80332EC8-0x80333648. PAL (GUPP8P)
- * keeps only GetPadEntryState, which other files call; it shows PalSel instead. The file name is
- * inferred after PalSel. Definitions are in reverse address order (deferred inlining emits
+/* The startup progressive mode question (class described in Game/ProgressiveSel.h), USA (GUPE8P)
+ * 0x80332918-0x80333098 and Japan (GUPJ8P) 0x80332EC8-0x80333648. PAL (GUPP8P) keeps only the copy
+ * of PadEntry::GetState, which GamePeripheral::Update calls too; it shows PalSel instead. The file
+ * name is inferred after PalSel. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). The texts are Shift-JIS byte escapes in the Japanese entries,
  * shown in UTF-8 comments. */
 #include "Game/ProgressiveSel.h"
@@ -22,10 +22,6 @@ using Sonicteam::System::Peripheral::SAMPLE_STATUS_OK;
  * is found. */
 static BOOL s_isProgressive;
 
-const PadState *GetPadEntryState(const PadEntry *entry) {
-    return &entry->state;
-}
-
 BOOL ProgressiveSel::ReadInput(PadState *input) {
     BOOL found = FALSE;
 
@@ -33,7 +29,7 @@ BOOL ProgressiveSel::ReadInput(PadState *input) {
     for (unsigned int i = 0; i < GetPadManager()->GetCount(); i++) {
         PadEntry *entry = GetPadManager()->GetEntry(i);
         if (entry != NULL && entry->status == SAMPLE_STATUS_OK) {
-            *input = *GetPadEntryState(entry);
+            *input = entry->GetState();
             found = TRUE;
             break;
         }

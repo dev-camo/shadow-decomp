@@ -16,9 +16,9 @@ struct EnemyMotionAttribute;
  * keeps the first (0x802E9E04 and 0x802E9FF0, in the EGG_MECA_0511 unit); the bodies here compile
  * to the instructions of those copies. The literals that only the discarded copies use are dropped
  * with them, which is why the other Egg Mecha units' literal pools have 0.0 and 1.0 ahead of 25.0,
- * although their static initialisers use 25.0 before 1.0. The destructor (0x802E9768) is not
- * inline: declared inline, it would be expanded into the boss tasks' destructors, which call it
- * out of line. */
+ * although their static initialisers use 25.0 before 1.0. The destructor is inline too. Its copy
+ * (0x802E9768) follows the destructor of the EGG_MECA_0511 task here, but in the PS2 release
+ * (SLUS-21261, 0x5EFF00) it stands among the functions of the EGG_MECA_0411 task. */
 
 /* The 0x120-byte block of settings at 0x74 of EggMecaVarParam (type and member names inferred from
  * their uses across EggMecaCtrlUnit, EggMecaModeCtrlUnit and EggMeca310/411/511). The Egg Mecha
@@ -253,7 +253,7 @@ struct EggMecaVarParam : public BossVarParam {
         m_dashStartPosition.z = 0.0f;
 #endif
     }
-    virtual ~EggMecaVarParam();
+    virtual ~EggMecaVarParam() {}
 
     /* 0x074 */ EggMecaParams m_params;
     /* Set to the spawn position by EggMeca310/411/511::Init (same chained assignment as BlackBull

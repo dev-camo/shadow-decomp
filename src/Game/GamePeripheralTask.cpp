@@ -80,7 +80,7 @@ void GamePeripheral::Update() {
         }
         unsigned int previousNotHeld = m_states[pad].notHeld;
         unsigned int previousHeld = m_states[pad].held;
-        m_states[pad] = *GetPadEntryState(m_entries[pad]);
+        m_states[pad] = m_entries[pad]->GetState();
 
         if (m_states[pad].held & PadState::BUTTON_Z) {
             m_states[pad].held |= PadState::BUTTON_SELECT;

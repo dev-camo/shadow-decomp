@@ -855,16 +855,6 @@ bool BlackDoomCtrlUnit_DispEye::Update(float arg) {
     return false;
 }
 
-//! @bug The virtual base is given m_blackDoomParam before it is set. The read never happens:
-//! BlackDoomCtrlUnit is abstract, so the most derived unit always constructs BossCtrlUnit itself.
-#ifdef SHADOW_MATCHING
-BlackDoomCtrlUnit::BlackDoomCtrlUnit(BlackDoomVarParam *param)
-    : BossCtrlUnit(m_blackDoomParam), m_blackDoomParam(param) {}
-#else
-BlackDoomCtrlUnit::BlackDoomCtrlUnit(BlackDoomVarParam *param)
-    : BossCtrlUnit(param), m_blackDoomParam(param) {}
-#endif
-
 BlackDoomCtrlUnit_DispAura::BlackDoomCtrlUnit_DispAura(BlackDoomVarParam *param)
     : BossCtrlUnit(param), BlackDoomCtrlUnit(param), m_clump(0), m_motionBinding(0),
       m_materialParam(0) {
@@ -889,8 +879,6 @@ BlackDoomCtrlUnit_DispAura::BlackDoomCtrlUnit_DispAura(BlackDoomVarParam *param)
         }
     }
 }
-
-BlackDoomCtrlUnit::~BlackDoomCtrlUnit() {}
 
 BlackDoomCtrlUnit_DispAura::~BlackDoomCtrlUnit_DispAura() {
     if (m_motionBinding != 0) {
