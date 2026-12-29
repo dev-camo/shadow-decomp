@@ -138,7 +138,7 @@ static RouteMarker lbl_805224D8[3] = {
 
 /* Constructs the members, copies the pause manager's status, takes the scenes from the project,
  * puts each of the three scenes at the end of its motion and starts in state 0. */
-folderStoryRoute::folderStoryRoute(CProject *project) : field_0x50(0) {
+folderStoryRoute::folderStoryRoute(CProject *project) : m_storyCheck(0) {
     m_status = TPauseManager::Instance()->m_status;
     fn_800BBA1C(project);
     m_storyRoute.fn_8003D9B0();
@@ -369,18 +369,18 @@ void folderStoryRoute::fn_800BAF94() {
     }
 }
 
-/* State 0 opens in the pause manager's PAUSE_STATE_STORY_ROUTE: it calls field_0x50's fn_801ABDB8,
- * queues the opening motions and sets up the icons, the lines and the markers. States 1 and 3 wait
- * until the "StoryRoute" scene has nothing queued and its motion is over, then go to state 2 and
- * state 0. State 2 queues the closing motions and goes to state 3 when the pause manager has left
- * that state. Every call then updates the three scenes and returns whether any update returned
- * true. */
+/* State 0 opens in the pause manager's PAUSE_STATE_STORY_ROUTE: it lets m_storyCheck analyze the
+ * save data, queues the opening motions and sets up the icons, the lines and the markers. States 1
+ * and 3 wait until the "StoryRoute" scene has nothing queued and its motion is over, then go to
+ * state 2 and state 0. State 2 queues the closing motions and goes to state 3 when the pause
+ * manager has left that state. Every call then updates the three scenes and returns whether any
+ * update returned true. */
 bool folderStoryRoute::fn_800BADF0() {
     switch (m_state) {
     case 0:
         if (TPauseManager::Instance()->m_status.state == PAUSE_STATE_STORY_ROUTE) {
             m_status.state = TPauseManager::Instance()->m_status.state;
-            field_0x50.fn_801ABDB8();
+            m_storyCheck.Analyze();
             m_storyRoute.fn_8003DA58("Open", 1);
             m_iconsBG.fn_8003DA58("SRIconsOpen", 1);
             m_icons.fn_8003DA58("SRIconsOpen", 1);

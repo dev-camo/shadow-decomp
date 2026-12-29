@@ -3016,7 +3016,7 @@ Game/EnemyWeapon.cpp:
 	.sbss       start:0x805EFD58 end:0x805EFD80
 	.sdata2     start:0x805F5EB8 end:0x805F5ED0
 
-Game/UnkObject_801AC1B4.cpp:
+Game/StoryCheck.cpp:
 	.text       start:0x801AC11C end:0x801ACC48
 	.rodata     start:0x804CD478 end:0x804CD4C0
 	.bss        start:0x805816B8 end:0x805816D8

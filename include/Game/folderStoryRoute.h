@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 #include "Game/CSD/csdmProject.h"
 #include "Game/TPauseManager.h"
-#include "Game/UnkObject_801AC1B4.h"
+#include "Game/StoryCheck.h"
 #include "Game/TPjsSceneTour.h"
 #include "layout_check.h"
 
@@ -44,7 +44,7 @@ class folderStoryRoute {
     /* The TPauseManager's status that the folder last acted on (nothing in this file reads the
      * selections). */
     /* 0x044 */ UnkPauseStatus_800BADE8 m_status;
-    /* 0x050 */ SavedataAnalyzer::StoryCheck field_0x50;
+    /* 0x050 */ SavedataAnalyzer::StoryCheck m_storyCheck;
 };
 CHECK_SIZEOF(folderStoryRoute, 0x150);
 

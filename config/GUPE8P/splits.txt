@@ -2960,7 +2960,7 @@ Game/EnemyWeapon.cpp:
 	.sbss       start:0x805EF750 end:0x805EF778
 	.sdata2     start:0x805F5890 end:0x805F58A8
 
-Game/UnkObject_801AC1B4.cpp:
+Game/StoryCheck.cpp:
 	.text       start:0x801ABDB8 end:0x801AC8E4
 	.rodata     start:0x804CCE00 end:0x804CCE48
 	.bss        start:0x80581038 end:0x80581058

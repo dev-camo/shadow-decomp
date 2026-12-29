@@ -25,7 +25,7 @@
 #include "Game/Fade.h"
 #include "Game/MenuSettings.h"
 #include "Game/SaveData.h"
-#include "Game/UnkObject_801AC1B4.h"
+#include "Game/StoryCheck.h"
 #include "Game/CsdProjectCache.h"
 #include "Game/AdvModeManager.h"
 #include "Game/fn_802C8308.h"
@@ -158,7 +158,7 @@ Phase::phaseImpl::phaseImpl()
                                new SavedataAnalyzer::StoryCheck(SaveData::Instance()))) {
     memset(&m_panel, 0, sizeof(m_panel));
     FadeIn(TRUE, 0.0f);
-    m_storyCheck->fn_801ABDB8();
+    m_storyCheck->Analyze();
 }
 
 Phase::phaseImpl::~phaseImpl() {}
@@ -639,12 +639,12 @@ void Phase::phaseImpl::UpdateExpertStage(Stage::Id stage, int stageNumber, bool 
 }
 
 /* Updates the stage icon of stageNumber ("star%04d" and "pic%04d" of the "Star" tour) for stage:
- * shows the picture when the story check's word for the stage has bit 0 set, and the star only
- * while save data is present and every mission of the stage has rank A; when selected, moves the
- * cursor onto the star and fills in the panel (picture, key count, ranks; when panelOpen is set,
- * the stage's panel being open, also the keys and PANEL_STORY_STAGE mode), and makes the picture
- * full size, otherwise half size (method and parameter names inferred). Returns early when either
- * node is missing. stage is not checked (it indexes the save records). */
+ * shows the picture when the story check has the stage as cleared, and the star only while save
+ * data is present and every mission of the stage has rank A; when selected, moves the cursor onto
+ * the star and fills in the panel (picture, key count, ranks; when panelOpen is set, the stage's
+ * panel being open, also the keys and PANEL_STORY_STAGE mode), and makes the picture full size,
+ * otherwise half size (method and parameter names inferred). Returns early when either node is
+ * missing. stage is not checked (it indexes the save records). */
 void Phase::phaseImpl::UpdateStoryStage(Stage::Id stage, int stageNumber, bool selected,
                                         bool panelOpen) {
     char starName[0x20];
@@ -662,7 +662,7 @@ void Phase::phaseImpl::UpdateStoryStage(Stage::Id stage, int stageNumber, bool s
         return;
     }
 
-    if (m_storyCheck->fn_801AC1A4(stage) & 1) {
+    if (m_storyCheck->GetStageFlags(stage) & SavedataAnalyzer::StoryCheck::STAGE_FLAG_CLEARED) {
         pictureNode->SetHidden(0);
     } else {
         pictureNode->SetHidden(1);

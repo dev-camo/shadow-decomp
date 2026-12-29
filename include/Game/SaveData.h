@@ -53,7 +53,7 @@ CHECK_SIZEOF(StageRecord, 0x60);
  * ones in the story (StageSequence::PlayStory) before the last story.
  *
  * That it is a record of its own is inferred from two facts. SaveData::FindRoute,
- * GoalAction::SaveResult, StoryCheck::fn_801ABDB8 and the constructor of PlayStory's phase keep its
+ * GoalAction::SaveResult, StoryCheck::Analyze and the constructor of PlayStory's phase keep its
  * address in a register and use only these members through it; SaveResult reaches the members
  * behind it from the save data. And SAVEDATA's constructor calls GAME_DATA's, so that one contains
  * a call that GC/2.7 could expand as well, here another record's generated constructor.
