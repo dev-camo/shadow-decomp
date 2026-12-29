@@ -44,15 +44,16 @@ CHECK_SIZEOF(ContainerParams, 0xC);
  *   next update sends the picker a ReadyCommand only when the picker's weak pointer locks, and
  *   enters STATE_HELD either way. In STATE_HELD each update and each call of the grab position
  *   handler place it at the grab matrix (UpdateHeldPosition).
- * - In STATE_HELD a ThrowCommand passes the model and the parameters to fn_8027B338, releases the
- *   model and enters STATE_THROWN; a CastCommand starts STATE_FLYING, where UpdateMotion moves it
- *   and its sweep test, when fn_801BFC28 reports true, enters STATE_BROKEN.
+ * - In STATE_HELD a ThrowCommand passes the model and the parameters to CreateThrowContainer,
+ *   releases the model and enters STATE_THROWN; a CastCommand starts STATE_FLYING, where
+ *   UpdateMotion moves it and its sweep test, when fn_801BFC28 reports true, enters STATE_BROKEN.
  * - In STATE_WAITING an attack that is not a jump enters STATE_BROKEN (see OnDamage); the update in
  *   STATE_BROKEN calls SpawnDebris (SpawnContainerDebris, which uses the model's entries only when
  *   the model is not null) and SpawnContents (SpawnContainerContents, which creates nothing for
  *   SELECT_NONE and lowers the position by 10 for SELECT_HEAL_UNIT), then sets FLAG_DONE (see
  *   Update).
- * - In STATE_WAITING a VacuumCommand hands the model to fn_80254384 and enters STATE_VACUUMED.
+ * - In STATE_WAITING a VacuumCommand hands the model to CreateVacuumContainer and enters
+ *   STATE_VACUUMED.
  * GadgetPickup::PickupBaseTask's update calls Update and then TestFlags with TEST_DONE, which
  * reports FLAG_DONE, and finishes the task when it is true. Method, member and constant names are
  * inferred, and so are the parameters' pointer, reference and const spellings. */
@@ -150,7 +151,8 @@ class ContainerNormal : public GadgetPickup::PickupBase {
     static void Finalize();
 
     /* What the container is worth (name inferred): passed to AddScore when it breaks, and to
-     * fn_8027B338 and fn_80254384, which build its thrown and its vacuumed form. */
+     * CreateThrowContainer and CreateVacuumContainer, which build its thrown and its vacuumed
+     * form. */
     ScoreId GetScoreId() const {
         switch (m_params.model) {
         case 0:
@@ -212,7 +214,7 @@ class ContainerNormal : public GadgetPickup::PickupBase {
      *   matrix's rotation applied to (0, 100, -150); calls the model's DisableAllCollisionSettings,
      *   takes the grab matrix's angles (GetRotZXY) and passes the thrower, the model, the
      *   parameters, m_charInfo's position, the angles, m_charInfo's velocity, field_0xAC *
-     *   field_0xA8 and GetScoreId() to fn_8027B338; then releases the model and enters
+     *   field_0xA8 and GetScoreId() to CreateThrowContainer; then releases the model and enters
      *   STATE_THROWN.
      * - CastCommand, in STATE_HELD: copies the command's up direction to field_0xAC, sets
      *   field_0xA8 to -320 units, resets m_charInfo's acceleration, raises its position by 10 units
@@ -220,7 +222,7 @@ class ContainerNormal : public GadgetPickup::PickupBase {
      *   STATE_FLYING and sets FLAG_ACCELERATE, FLAG_MOVING and FLAG_SWEEP.
      * - VacuumCommand, in STATE_WAITING: calls the model's DisableAllCollisionSettings, passes the
      *   command, the model, the parameters, the container's own position and rotation and
-     *   GetScoreId() to fn_80254384, releases the model and enters STATE_VACUUMED.
+     *   GetScoreId() to CreateVacuumContainer, releases the model and enters STATE_VACUUMED.
      * - SetTransparentCommand, in any state: when its alpha is < 1, passes it to the model's
      *   SetOpacity, otherwise (also for a NaN) calls its ResetOpacity; either only when the model
      *   pointer is not null.

@@ -41,7 +41,7 @@ class Container : public VacuumObject {
     /* Sets FLAG_SHOT of the flags that GetFlags returns and passes GetOwner's character info, the
      * model, the parameters, the object's position (GetPosition), the angles of its rotation
      * (ApplyRotation applied to the identity matrix, read back with GetRotZXY), velocity,
-     * lbl_805EFEE8, s_scale and m_scoreId to fn_8027B3E8 (behaviour inferred). */
+     * lbl_805EFEE8, s_scale and m_scoreId to CreateThrowVacuumContainer (behaviour inferred). */
     virtual void Shoot(const Vector3 *velocity);
     /* Returns VacuumObject's matrix (GetDefaultTargetMatrix) moved by (0, 0, 5) in the matrix's
      * own frame: Matrix34::Translate turns the offset by the matrix's rotation before adding it to
@@ -89,18 +89,18 @@ CHECK_SIZEOF(Container, 0x48);
  * the calls below are still made through it); passes position and rotation to its virtual
  * SetPosition and SetRotation, passes 0x252 to its SetEffect, calls its ChooseAxes and creates a
  * VacuumObjectTask for it, which is constructed only when the task's own allocation succeeds
- * (behaviour inferred from the body; the original name is unknown). The CONTAINER gadget's
- * container calls it for a VacuumCommand, with its "model", "select" and "value" parameters, its
- * own position and rotation and an id, and so does the HRD_CONTAINER gadget's container
- * (Game/ContainerHard.h); the SECRET CONTAINER gadget's container (Game/ContainerSecret.h) passes
- * 0, SELECT_SECRET and its "weapon" parameter in place of the three parameters, and the
- * WEAPON_CONTAINER gadget's container (Game/ContainerWeapon.h) its "kind" parameter, SELECT_WEAPON
- * and its "weapon" parameter.
+ * (behaviour and name inferred from the body; confirmed cdecl, free or static member function, in
+ * the North American Xbox release at 0x1BF390). The CONTAINER gadget's container calls it for a
+ * VacuumCommand, with its "model", "select" and "value" parameters, its own position and rotation
+ * and an id, and so does the HRD_CONTAINER gadget's container (Game/ContainerHard.h); the SECRET
+ * CONTAINER gadget's container (Game/ContainerSecret.h) passes 0, SELECT_SECRET and its "weapon"
+ * parameter in place of the three parameters, and the WEAPON_CONTAINER gadget's container
+ * (Game/ContainerWeapon.h) its "kind" parameter, SELECT_WEAPON and its "weapon" parameter.
  *
  * The signature is inferred: the bytes give the eight integer register arguments, but not the
  * parameter types, the pointer or reference spellings or the const qualifiers. */
-extern "C" void fn_80254384(VacuumCommand *command, const boost::shared_ptr<GadgetModelInfo> &model,
-                            int modelIndex, Container::Select select, int value,
-                            const Vector3 *position, const Angle3 *rotation, ScoreId scoreId);
+void CreateVacuumContainer(VacuumCommand *command, const boost::shared_ptr<GadgetModelInfo> &model,
+                           int modelIndex, Container::Select select, int value,
+                           const Vector3 *position, const Angle3 *rotation, ScoreId scoreId);
 
 #endif

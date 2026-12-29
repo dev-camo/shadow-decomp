@@ -210,9 +210,10 @@ void ContainerWeapon::OnCommand(CharCommand &command) {
             GetRotZXY(&angles, &m_grabMatrix);
 
             Vector3 acceleration = field_0xB4 * field_0xB0;
-            fn_8027B338(thrown.m_thrower, m_model, m_params.kind, SELECT_WEAPON, m_params.weapon,
-                        &m_charInfo->m_position, &angles, &m_charInfo->m_velocity, acceleration,
-                        SCORE_CONTAINER_WEAPON, 0.0f, 1.0f, MetersToUnits(60.0f));
+            CreateThrowContainer(thrown.m_thrower, m_model, m_params.kind, SELECT_WEAPON,
+                                 m_params.weapon, &m_charInfo->m_position, &angles,
+                                 &m_charInfo->m_velocity, acceleration, SCORE_CONTAINER_WEAPON,
+                                 0.0f, 1.0f, MetersToUnits(60.0f));
             m_model.reset();
             m_state = STATE_THROWN;
         }
@@ -238,9 +239,9 @@ void ContainerWeapon::OnCommand(CharCommand &command) {
     case CharCommand::TYPE_VACUUM:
         if (m_state == STATE_WAITING) {
             m_model->DisableAllCollisionSettings();
-            fn_80254384(static_cast<VacuumCommand *>(&command), m_model, m_params.kind,
-                        SELECT_WEAPON, m_params.weapon, &m_position, &m_rotation,
-                        SCORE_CONTAINER_WEAPON);
+            CreateVacuumContainer(static_cast<VacuumCommand *>(&command), m_model, m_params.kind,
+                                  SELECT_WEAPON, m_params.weapon, &m_position, &m_rotation,
+                                  SCORE_CONTAINER_WEAPON);
             m_model.reset();
             m_state = STATE_VACUUMED;
         }

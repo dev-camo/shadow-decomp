@@ -33,7 +33,7 @@ namespace Container {
  * - Of a PickupCommand's data it keeps only the picker; it does not record the command's other
  *   values.
  * - A ThrowCommand does not call the model's DisableAllCollisionSettings before it hands the model
- *   to fn_8027B338.
+ *   to CreateThrowContainer.
  * - ReleaseModel calls the model's DisableAllCollisionSettings and DeleteAllModels without testing
  *   the model pointer.
  * The methods that Container.h describes for ContainerNormal do the same here unless their comments
@@ -104,7 +104,8 @@ class ContainerHard : public GadgetPickup::PickupBase {
     static void Finalize();
 
     /* What the container is worth (name inferred): passed to AddScore when it breaks, and to
-     * fn_8027B338 and fn_80254384, which build its thrown and its vacuumed form. */
+     * CreateThrowContainer and CreateVacuumContainer, which build its thrown and its vacuumed
+     * form. */
     ScoreId GetScoreId() const {
         switch (m_params.model) {
         case 0:
