@@ -262,8 +262,7 @@ void SaveData::Init(const SAVEDATA *source) {
     for (int stage = 0; stage < Stage::Count; stage++) {
         for (int mission = 0; mission < Mission::Type::Count; mission++) {
             m_current.game.stageRecords[stage].missions[mission].rank = RANK_E;
-            m_current.game.stageRecords[stage].missions[mission].bestTime =
-                UnkGameTime_801E45A4(99, 59, 99);
+            m_current.game.stageRecords[stage].missions[mission].bestTime = PlayTime(99, 59, 99);
         }
 
         for (int i = 0; i < 5; i++) {

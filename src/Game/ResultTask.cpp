@@ -7,7 +7,7 @@
 #include "Game/TGameInfomation.h"
 #include "Game/AllocateMemory.h"
 #include "Game/FileManager.h"
-#include "Game/UnkGameTime_801E45A4.h"
+#include "Game/PlayTime.h"
 #include "Game/GameState.h"
 #include "Game/Render.h"
 #include "Game/StageStatus.h"
@@ -520,7 +520,7 @@ static FileRequest s_request;
  * - ShowRank reads the current stage's record of the static TGameDefaultParam object
  *   (g_gameState.currentStage.stage is not checked); TYPE_BOSS must reach ShowRank with
  *   g_gameState.currentStage.isBoss set. The stage time g_gameState.clock.stageTime must be finite
- *   with a truncated value that fits in s32 (UnkGameTime_801E45A4's conversion). */
+ *   with a truncated value that fits in s32 (PlayTime's conversion). */
 ResultTask::ResultTask(Task *parent, int type) : Task(parent), m_type(static_cast<Type>(type)) {
     m_name = "ResultTask";
     Init();
@@ -687,7 +687,7 @@ void ResultTask::DrawItems() {
             m_numbers->fn_800BCB2C(style->z);
             m_numbers->SetScale(style->scaleX, style->scaleY);
             m_numbers->SetSpacing(style->spacing);
-            UnkGameTime_801E45A4 time(g_gameState.clock.stageTime);
+            PlayTime time(g_gameState.clock.stageTime);
             if (time.m_minutes >= 100) {
                 sprintf(text, "99:59:99");
             } else {
@@ -805,7 +805,7 @@ void ResultTask::ComputeTotal() {
     g_gameState.currentStage.score = 0;
     m_timeBonus = 0;
 
-    UnkGameTime_801E45A4 time(g_gameState.clock.stageTime);
+    PlayTime time(g_gameState.clock.stageTime);
     int seconds = time.m_minutes * 60 + time.m_seconds;
     if (seconds < 90) {
         m_timeBonus = 50000;

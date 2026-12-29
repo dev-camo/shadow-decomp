@@ -3683,7 +3683,7 @@ Game/PickupCharInfo.cpp:
 	.sdata      start:0x805E9DF0 end:0x805E9E00
 	.sbss       start:0x805F0AA0 end:0x805F0AA8
 
-Game/fn_801E45A4.cpp:
+Game/PlayTime.cpp:
 	.text       start:0x801E48B4 end:0x801E4A58
 	.rodata     start:0x804D22D0 end:0x804D22E8
 	.sbss       start:0x805F0AA8 end:0x805F0AB0
