@@ -2,7 +2,7 @@
 #define GAME_EFFECTGLOBALPARAMUSA_H
 
 #include "Game/EffectGlobalParamRW3.h"
-#include "Game/UnkRecord_8002893C.h"
+#include "Game/VolumeShadowParam.h"
 #include "rw/rwcore.h"
 #include "layout_check.h"
 
@@ -21,8 +21,8 @@ class EffectGlobalParamUSA : public ::Effect::RW3::EffectGlobalParamRW3 {
     virtual ~EffectGlobalParamUSA();
     virtual void Update(float dt);
 
-    /* 0x1F4 */ UnkRecord_8002893C m_initial4;
-    /* 0x200 */ UnkRecord_8002893C m_target4;
+    /* 0x1F4 */ VolumeShadowParam m_initialVolumeShadow;
+    /* 0x200 */ VolumeShadowParam m_targetVolumeShadow;
 };
 CHECK_SIZEOF(EffectGlobalParamUSA, 0x20C);
 

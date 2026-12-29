@@ -11,9 +11,9 @@ namespace System {
 namespace Effect {
 
 /* For an EFFECT_GLOBAL_PARAM_VOLUME_SHADOW record, stores the record that the manager's
- * fn_800288D8 returns as m_initial4 and builds m_target4 from the parameter record. Requires
- * m_paramData to be non-null when ELEMENT_ACTIVE is set after base construction and m_manager is
- * an EffectManagerUSA. */
+ * GetVolumeShadowParam returns as m_initialVolumeShadow and builds m_targetVolumeShadow from the
+ * parameter record. Requires m_paramData to be non-null when ELEMENT_ACTIVE is set after base
+ * construction and m_manager is an EffectManagerUSA. */
 EffectGlobalParamUSA::EffectGlobalParamUSA(
     ::Effect::System::EffectGlobalParamDefinition *definition,
     ::Effect::System::EffectLaunchInfo *info, ::Effect::System::EffectManager *manager)
@@ -27,49 +27,49 @@ EffectGlobalParamUSA::EffectGlobalParamUSA(
     if (usaManager != 0) {
         switch (m_paramData->type) {
         case ::Effect::System::EFFECT_GLOBAL_PARAM_VOLUME_SHADOW: {
-            m_initial4 = usaManager->fn_800288D8();
+            m_initialVolumeShadow = usaManager->GetVolumeShadowParam();
             const ::Effect::System::EffectVolumeShadowParamData *data =
                 static_cast<const ::Effect::System::EffectVolumeShadowParamData *>(m_paramData);
             if ((m_definitionFlags & ::Effect::System::EFFECT_DEF_ENABLE_PARAM) != 0) {
-                m_target4.field_0x0 = 1;
+                m_targetVolumeShadow.m_enable = true;
             } else {
-                m_target4.field_0x0 = 0;
+                m_targetVolumeShadow.m_enable = false;
             }
             if ((data->flags & 1) != 0) {
-                m_target4.field_0x1 = 1;
+                m_targetVolumeShadow.m_add = true;
             } else {
-                m_target4.field_0x1 = 0;
+                m_targetVolumeShadow.m_add = false;
             }
-            m_target4.field_0x4 = data->overlapMax;
-            m_target4.field_0x8.red = data->color.red;
-            m_target4.field_0x8.blue = data->color.blue;
-            m_target4.field_0x8.green = data->color.green;
+            m_targetVolumeShadow.m_overlapMax = data->overlapMax;
+            m_targetVolumeShadow.m_color.red = data->color.red;
+            m_targetVolumeShadow.m_color.blue = data->color.blue;
+            m_targetVolumeShadow.m_color.green = data->color.green;
             break;
         }
         }
     }
 }
 
-/* Passes m_target4 to fn_80028984 when m_manager is an EffectManagerUSA and the parameter record
- * is EFFECT_GLOBAL_PARAM_VOLUME_SHADOW, whatever m_flags holds; m_paramData must be non-null in
- * the first case. */
+/* Passes m_targetVolumeShadow to SetVolumeShadowParam when m_manager is an EffectManagerUSA and the
+ * parameter record is EFFECT_GLOBAL_PARAM_VOLUME_SHADOW, whatever m_flags holds; m_paramData must
+ * be non-null in the first case. */
 EffectGlobalParamUSA::~EffectGlobalParamUSA() {
     EffectManagerUSA *manager = dynamic_cast<EffectManagerUSA *>(m_manager);
     if (manager != 0) {
         switch (m_paramData->type) {
         case ::Effect::System::EFFECT_GLOBAL_PARAM_VOLUME_SHADOW:
-            manager->fn_80028984(m_target4);
+            manager->SetVolumeShadowParam(m_targetVolumeShadow);
             break;
         }
     }
 }
 
 /* After the base update, when the effect is active and not paused, m_manager is an EffectManagerUSA
- * and the parameter record is EFFECT_GLOBAL_PARAM_VOLUME_SHADOW, passes a copy of m_target4 to
- * fn_80028984. While m_progress is below 0.9999 the copy is blended first: field_0x0 is set when
- * either record's is, and field_0x4 and each of the red, blue and green bytes that differs from
- * m_initial4's becomes target * m_progress + initial * (1 - m_progress). field_0x1 and alpha are
- * passed on unchanged. */
+ * and the parameter record is EFFECT_GLOBAL_PARAM_VOLUME_SHADOW, passes a copy of
+ * m_targetVolumeShadow to SetVolumeShadowParam. While m_progress is below 0.9999 the copy is
+ * blended first: m_enable is set when either record's is, and m_overlapMax and each of the red,
+ * blue and green bytes that differs from m_initialVolumeShadow's becomes target * m_progress +
+ * initial * (1 - m_progress). m_add and alpha are passed on unchanged. */
 void EffectGlobalParamUSA::Update(float dt) {
     ::Effect::RW3::EffectGlobalParamRW3::Update(dt);
     if ((m_flags & ::Effect::System::ELEMENT_ACTIVE) == 0) {
@@ -84,37 +84,38 @@ void EffectGlobalParamUSA::Update(float dt) {
     }
     switch (m_paramData->type) {
     case ::Effect::System::EFFECT_GLOBAL_PARAM_VOLUME_SHADOW: {
-        UnkRecord_8002893C result = m_target4;
+        VolumeShadowParam result = m_targetVolumeShadow;
         if (m_progress < 0.9999f) {
-            if (result.field_0x0 || m_initial4.field_0x0) {
-                result.field_0x0 = 1;
+            if (result.m_enable || m_initialVolumeShadow.m_enable) {
+                result.m_enable = true;
             } else {
-                result.field_0x0 = 0;
+                result.m_enable = false;
             }
-            if (result.field_0x4 != m_initial4.field_0x4) {
+            if (result.m_overlapMax != m_initialVolumeShadow.m_overlapMax) {
                 /* The original converts the interpolated value to a signed 32-bit integer and keeps
                  * only its low 8 bits in this int field. The value must be finite with a truncated
                  * result that fits in s32 (native conversion without a range check). */
-                result.field_0x4 = static_cast<unsigned char>(static_cast<s32>(
-                    result.field_0x4 * m_progress + m_initial4.field_0x4 * (1.0f - m_progress)));
+                result.m_overlapMax = static_cast<unsigned char>(
+                    static_cast<s32>(result.m_overlapMax * m_progress +
+                                     m_initialVolumeShadow.m_overlapMax * (1.0f - m_progress)));
             }
-            if (result.field_0x8.red != m_initial4.field_0x8.red) {
-                result.field_0x8.red =
-                    static_cast<int>(result.field_0x8.red * m_progress +
-                                     m_initial4.field_0x8.red * (1.0f - m_progress));
+            if (result.m_color.red != m_initialVolumeShadow.m_color.red) {
+                result.m_color.red =
+                    static_cast<int>(result.m_color.red * m_progress +
+                                     m_initialVolumeShadow.m_color.red * (1.0f - m_progress));
             }
-            if (result.field_0x8.blue != m_initial4.field_0x8.blue) {
-                result.field_0x8.blue =
-                    static_cast<int>(result.field_0x8.blue * m_progress +
-                                     m_initial4.field_0x8.blue * (1.0f - m_progress));
+            if (result.m_color.blue != m_initialVolumeShadow.m_color.blue) {
+                result.m_color.blue =
+                    static_cast<int>(result.m_color.blue * m_progress +
+                                     m_initialVolumeShadow.m_color.blue * (1.0f - m_progress));
             }
-            if (result.field_0x8.green != m_initial4.field_0x8.green) {
-                result.field_0x8.green =
-                    static_cast<int>(result.field_0x8.green * m_progress +
-                                     m_initial4.field_0x8.green * (1.0f - m_progress));
+            if (result.m_color.green != m_initialVolumeShadow.m_color.green) {
+                result.m_color.green =
+                    static_cast<int>(result.m_color.green * m_progress +
+                                     m_initialVolumeShadow.m_color.green * (1.0f - m_progress));
             }
         }
-        manager->fn_80028984(result);
+        manager->SetVolumeShadowParam(result);
         break;
     }
     }
