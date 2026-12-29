@@ -18,28 +18,28 @@ namespace RailSwitch {
 struct SetRailSwitchParams {
     SetRailSwitchParams() : route(0) {}
 
-    /* The index into lbl_8054B8E0 (Game/UnkRailRoute_8054B8E0.h). The constructor does not
-     * range-check it; the command handler accepts 0 to 10. */
+    /* The index into g_escapePlaneRoutes (Game/RailRoute.h). The constructor does not range-check
+     * it; the command handler accepts 0 to 10. */
     /* 0x0 */ s32 route;
 };
 CHECK_SIZEOF(SetRailSwitchParams, 0x4);
 
 /* RailSwitch::SetRailSwitch (class name from RTTI; the gadget's descriptor is "RAIL SWITCH"): a
  * switch with the model RAILSWITCH.BIN, in the game's texts the junction switch that changes the
- * rail of the escape pod. At construction, when switched of its route's record in lbl_8054B8E0 is
- * 1, it shows itself on (0 and 2 passed to the model's RequestMotion, the second of the file's two
- * colours on the material "mat"), sets FLAG_ON_SOUND in m_flags and enters STATE_ON; otherwise it
- * gives the material the first colour without requesting a motion, clears FLAG_ON_SOUND and enters
- * STATE_OFF. An attack that OnDamage accepts toggles m_state. When m_state becomes STATE_ON, it
- * passes 0 and 2 to RequestMotion, gives the material the second colour and sets FLAG_ON_SOUND;
- * when m_state becomes STATE_OFF, it passes 0 and 1, gives the material the first colour and clears
- * FLAG_ON_SOUND. Either way it then attempts to create a vibration request of kind 9 with
- * fn_80169B80 at its character info's position (result discarded) and to play SE_Z8053_JUNCTIONSW
- * there. Last, when CharInfoTable::Find finds an entry for ID_ESCAPE_PLANE_CONTROLLER whose
- * character info still exists, it allocates a SwitchCommand with the route and passes it to that
- * character info's ReceiveCommand; when the allocation fails, the constructor is skipped and
- * ReceiveCommand receives a null pointer (behaviour inferred). Method and member names are
- * inferred. */
+ * rail of the escape pod. At construction, when switched of its route's record in
+ * g_escapePlaneRoutes is 1, it shows itself on (0 and 2 passed to the model's RequestMotion, the
+ * second of the file's two colours on the material "mat"), sets FLAG_ON_SOUND in m_flags and
+ * enters STATE_ON; otherwise it gives the material the first colour without requesting a motion,
+ * clears FLAG_ON_SOUND and enters STATE_OFF. An attack that OnDamage accepts toggles m_state. When
+ * m_state becomes STATE_ON, it passes 0 and 2 to RequestMotion, gives the material the second
+ * colour and sets FLAG_ON_SOUND; when m_state becomes STATE_OFF, it passes 0 and 1, gives the
+ * material the first colour and clears FLAG_ON_SOUND. Either way it then attempts to create a
+ * vibration request of kind 9 with fn_80169B80 at its character info's position (result discarded)
+ * and to play SE_Z8053_JUNCTIONSW there. Last, when CharInfoTable::Find finds an entry for
+ * ID_ESCAPE_PLANE_CONTROLLER whose character info still exists, it allocates a SwitchCommand with
+ * the route and passes it to that character info's ReceiveCommand; when the allocation fails, the
+ * constructor is skipped and ReceiveCommand receives a null pointer (behaviour inferred). Method
+ * and member names are inferred. */
 class SetRailSwitch : public Gadget {
   public:
     /* m_state values (names inferred from the constructor and OnDamage). */

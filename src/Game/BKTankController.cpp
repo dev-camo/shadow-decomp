@@ -16,7 +16,7 @@
 #include "Game/PathCtrl.h"
 #include "Game/CharCommonCommand.h"
 #include "Game/GameState.h"
-#include "Game/UnkRailRoute_8054B8E0.h"
+#include "Game/RailRoute.h"
 #include "Game/ResourceManager.h"
 #include "Game/GadgetParticleCtrl.h"
 #include "Game/StageManager.h"
@@ -32,23 +32,25 @@ static const char *s_name = "BKTank::Controller";
 /* The routes that the BK_TANK object follows in turn: two path numbers each, switchedPath used
  * while switched is 1. A SwitchCommand toggles switched of the route it names. */
 static const int ROUTE_COUNT = 4;
-static UnkRailRoute_8054B8E0 s_routes[ROUTE_COUNT] = {
+static RailRoute s_routes[ROUTE_COUNT] = {
     {100, 100, 0, 1, false},
     {101, 101, 0, 1, false},
     {102, 102, 0, 1, false},
     {104, 104, 0, 1, false},
 };
 
-/* The 0x70-byte object that BKTankController::Controller owns at 0x38 (placeholder name; the
- * original class is unknown): where the BK_TANK object is on the paths of the route table. Its
- * constructor (0x80322450) constructs a SonicteamUSA::System::PathCtrl at its start and sets the
- * words at 0x58 to 0x6C. The PathCtrl is a member, not a base class: the controller's destructor
- * passes -1 to PathCtrl's destructor for it (0x80321A98), as it does for the members it destroys,
- * and 0 to the destructor of its own Task base (0x80321AF0); with PathCtrl as a base class the
- * compiler passes 0 there. Member and method names are inferred from the code that uses them. */
-class UnkPathControl_80322450 {
+namespace BKTankController {
+
+/* The 0x70-byte path-control object that BKTankController::Controller owns at 0x38 (class name
+ * inferred; no RTTI): where the BK_TANK object is on the paths of the route table. Its constructor
+ * (0x80322450) constructs a SonicteamUSA::System::PathCtrl at its start and sets the words at 0x58
+ * to 0x6C. The PathCtrl is a member, not a base class: the controller's destructor passes -1 to
+ * PathCtrl's destructor for it (0x80321A98), as it does for the members it destroys, and 0 to the
+ * destructor of its own Task base (0x80321AF0); with PathCtrl as a base class the compiler passes
+ * 0 there. Member and method names are inferred from the code that uses them. */
+class PathControl {
   public:
-    UnkPathControl_80322450();
+    PathControl();
 
     /* Does nothing when there is a hero mission and it has failed. Otherwise selects the route and
      * calls SetupPath; then, whether or not the path exists, a fraction from 0 to 1 sets the
@@ -76,20 +78,20 @@ class UnkPathControl_80322450 {
     /* 0x68 */ float m_acceleration; /* see Update */
     /* 0x6C */ float field_0x6C; /* the constructor clears it; nothing else in the file uses it */
 };
-CHECK_SIZEOF(UnkPathControl_80322450, 0x70);
+CHECK_SIZEOF(PathControl, 0x70);
 
-UnkPathControl_80322450::UnkPathControl_80322450()
+PathControl::PathControl()
     : m_route(0), m_distance(0.0f), m_speed(150.0f), m_targetSpeed(150.0f), m_acceleration(0.0f),
       field_0x6C(0.0f) {
     SetupPath();
 }
 
-bool UnkPathControl_80322450::SetupPath() {
+bool PathControl::SetupPath() {
     m_targetSpeed = 150.0f;
     m_speed = 150.0f;
     m_acceleration = 0.0f;
 
-    const UnkRailRoute_8054B8E0 &route = s_routes[m_route];
+    const RailRoute &route = s_routes[m_route];
     s32 pathNo = route.switched == 1 ? route.switchedPath : route.defaultPath;
 
     if (UnkPathManager_8001B494::Instance()->SelectPathByNumber(&m_path, pathNo)) {
@@ -100,7 +102,7 @@ bool UnkPathControl_80322450::SetupPath() {
     return false;
 }
 
-bool UnkPathControl_80322450::Update(float dt, boost::weak_ptr<CharInfo> charInfo) {
+bool PathControl::Update(float dt, boost::weak_ptr<CharInfo> charInfo) {
     if (fn_80169CD0()) {
         return false;
     }
@@ -129,7 +131,7 @@ bool UnkPathControl_80322450::Update(float dt, boost::weak_ptr<CharInfo> charInf
     return false;
 }
 
-bool UnkPathControl_80322450::NextRoute() {
+bool PathControl::NextRoute() {
     m_route++;
     if (m_route >= ROUTE_COUNT) {
         return false;
@@ -137,7 +139,7 @@ bool UnkPathControl_80322450::NextRoute() {
     return SetupPath();
 }
 
-void UnkPathControl_80322450::SetRoute(int route, float fraction) {
+void PathControl::SetRoute(int route, float fraction) {
     boost::shared_ptr<Mission::Mission> mission =
         MissionManager::Instance()->GetMission(Mission::Type::Hero).lock();
 
@@ -151,8 +153,6 @@ void UnkPathControl_80322450::SetRoute(int route, float fraction) {
         m_distance = fraction * m_path.GetLength();
     }
 }
-
-namespace BKTankController {
 
 Controller::Controller(Task *parent, boost::shared_ptr<PathObject> object) : Task(parent) {
     m_name = s_name;
@@ -199,7 +199,7 @@ void Controller::Update(float dt) {
             IsStageInitialized() == true) {
             m_object->Initialize();
             m_state = STATE_MOVING;
-            m_pathControl = new UnkPathControl_80322450();
+            m_pathControl = new PathControl();
 
             boost::weak_ptr<CharInfo> charInfo = m_object->GetCharInfo();
 
@@ -306,7 +306,7 @@ void Controller::OnCommand(CharCommand &command) {
                 /* Matching workaround: the original reloads the path after setting the target
                  * speed, then uses it for both branches. Reading m_pathControl throughout adds
                  * two loads. Revisit if the original speed adjustment method is identified. */
-                UnkPathControl_80322450 &path = *m_pathControl;
+                PathControl &path = *m_pathControl;
                 if (time <= 0.0f) {
                     path.m_speed = path.m_targetSpeed;
                     path.m_acceleration = 0.0f;

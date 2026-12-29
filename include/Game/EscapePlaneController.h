@@ -10,13 +10,14 @@
 
 class CharCommand;
 class GadgetCharInfo;
-/* The 0x74-byte object that EscapePlaneController::Controller owns at 0x38 (placeholder name; the
- * original class is unknown). Its constructor (0x8025FE00) first runs the
- * SonicteamUSA::System::PathCtrl constructor on it; the controller's destructor runs the PathCtrl
- * destructor on it and frees it. */
-class UnkPathCtrl_8025FE00;
 
 namespace EscapePlaneController {
+
+/* The 0x74-byte path-control object that EscapePlaneController::Controller owns at 0x38 (class
+ * name inferred; no RTTI). Its constructor (0x8025FE00) first runs the
+ * SonicteamUSA::System::PathCtrl constructor on it; the controller's destructor runs the PathCtrl
+ * destructor on it and frees it. */
+class PathControl;
 
 /* EscapePlaneController::Controller (class name from RTTI, with Task as its only base): the task
  * that the ESCAPE_PLANE file creates under the Manager root for its EscapePlane::SetEscapePlane
@@ -73,7 +74,7 @@ class Controller : public Task {
     /* 0x28 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x30 */ boost::shared_ptr<PathObject> m_object;
     /* Owned: Update creates it, the destructor deletes it. */
-    /* 0x38 */ UnkPathCtrl_8025FE00 *m_pathControl;
+    /* 0x38 */ PathControl *m_pathControl;
     /* 0x3C */ State m_state;
     /* 0x40 */ float m_waitTime;
     /* 0x44 */ BitSet32 m_flags; /* FLAG_STOPPED: Update does not advance m_pathControl */

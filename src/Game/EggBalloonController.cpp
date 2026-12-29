@@ -18,7 +18,7 @@
 #include "Game/CharCommonCommand.h"
 #include "Game/AngleConversion.h"
 #include "Game/GameState.h"
-#include "Game/UnkRailRoute_8054B8E0.h"
+#include "Game/RailRoute.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
 #include "Game/GadgetParticleCtrl.h"
@@ -40,20 +40,22 @@ static float s_turnStep = DegreesToRadians(180.0f);
 /* The routes that the EGG_BALLOON object follows in turn: two path numbers each, switchedPath used
  * while switched is 1. A SwitchCommand toggles switched of the route it names. */
 static const int ROUTE_COUNT = 5;
-static UnkRailRoute_8054B8E0 s_routes[ROUTE_COUNT] = {
+static RailRoute s_routes[ROUTE_COUNT] = {
     {100, 100, 0, 1, false}, {101, 101, 0, 1, false}, {102, 102, 0, 1, false},
     {103, 103, 0, 1, false}, {104, 104, 0, 1, false},
 };
 
-/* The 0x6C-byte object that EggBalloonController::Controller owns at 0x38 (placeholder name; the
- * original class is unknown): where the EGG_BALLOON object is on the paths of the route table, as
- * the BK_TANK controller's UnkPathControl_80322450 does without its acceleration. The PathCtrl is
- * a member for the same reason as there. Member and method names are inferred from the code that
- * uses them. */
-class UnkPathCtrl_80274C84 {
+namespace EggBalloonController {
+
+/* The 0x6C-byte path-control object that EggBalloonController::Controller owns at 0x38 (class name
+ * inferred; no RTTI): where the EGG_BALLOON object is on the paths of the route table, as the
+ * BK_TANK controller's BKTankController::PathControl does without its acceleration. The PathCtrl
+ * is a member for the same reason as there. Member and method names are inferred from the code
+ * that uses them. */
+class PathControl {
   public:
     /* Clears switched on all routes and sets up the path of the first. */
-    UnkPathCtrl_80274C84();
+    PathControl();
 
     /* Selects the route and calls SetupPath when the route is not before the current one; then
      * a fraction from 0 to 1 sets the distance to that fraction of what GetLength returns for
@@ -80,9 +82,9 @@ class UnkPathCtrl_80274C84 {
     /* 0x64 */ float m_targetSpeed;
     /* 0x68 */ float field_0x68; /* the constructor clears it; nothing else in the file uses it */
 };
-CHECK_SIZEOF(UnkPathCtrl_80274C84, 0x6C);
+CHECK_SIZEOF(PathControl, 0x6C);
 
-UnkPathCtrl_80274C84::UnkPathCtrl_80274C84()
+PathControl::PathControl()
     : m_route(0), m_distance(0.0f), m_speed(0.5f), m_targetSpeed(0.5f), field_0x68(0.0f) {
     for (int i = 0; i < ROUTE_COUNT; i++) {
         s_routes[i].switched = 0;
@@ -90,11 +92,11 @@ UnkPathCtrl_80274C84::UnkPathCtrl_80274C84()
     SetupPath();
 }
 
-bool UnkPathCtrl_80274C84::SetupPath() {
+bool PathControl::SetupPath() {
     m_targetSpeed = 0.5f;
     m_speed = 0.5f;
 
-    const UnkRailRoute_8054B8E0 &route = s_routes[m_route];
+    const RailRoute &route = s_routes[m_route];
     s32 pathNo = route.switched == 1 ? route.switchedPath : route.defaultPath;
 
     if (UnkPathManager_8001B494::Instance()->SelectPathByNumber(&m_path, pathNo)) {
@@ -105,7 +107,7 @@ bool UnkPathCtrl_80274C84::SetupPath() {
     return false;
 }
 
-bool UnkPathCtrl_80274C84::Update(boost::weak_ptr<CharInfo> charInfo) {
+bool PathControl::Update(boost::weak_ptr<CharInfo> charInfo) {
     if (boost::shared_ptr<CharInfo> info = charInfo.lock()) {
         if (!fn_80169CD0()) {
             if (m_targetSpeed > m_speed) {
@@ -128,7 +130,7 @@ bool UnkPathCtrl_80274C84::Update(boost::weak_ptr<CharInfo> charInfo) {
     return false;
 }
 
-bool UnkPathCtrl_80274C84::NextRoute() {
+bool PathControl::NextRoute() {
     m_route++;
     if (m_route >= ROUTE_COUNT) {
         return false;
@@ -136,7 +138,7 @@ bool UnkPathCtrl_80274C84::NextRoute() {
     return SetupPath();
 }
 
-void UnkPathCtrl_80274C84::SetRoute(int route, float fraction) {
+void PathControl::SetRoute(int route, float fraction) {
     if (route >= m_route) {
         m_route = route;
         SetupPath();
@@ -145,8 +147,6 @@ void UnkPathCtrl_80274C84::SetRoute(int route, float fraction) {
         }
     }
 }
-
-namespace EggBalloonController {
 
 Controller::Controller(Task *parent, boost::shared_ptr<PathObject> object) : Task(parent) {
     m_name = s_name;
@@ -201,7 +201,7 @@ void Controller::Update(float dt) {
             IsStageInitialized() == true) {
             m_object->Initialize();
             m_state = STATE_MOVING;
-            m_pathControl = new UnkPathCtrl_80274C84();
+            m_pathControl = new PathControl();
 
             boost::weak_ptr<CharInfo> charInfo = m_object->GetCharInfo();
 
