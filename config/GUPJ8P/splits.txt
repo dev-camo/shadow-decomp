@@ -5787,7 +5787,7 @@ Game/EventPackList.cpp:
 	.sdata      start:0x805ECBD0 end:0x805ECBD8
 	.sdata2     start:0x805F9710 end:0x805F9718
 
-Game/UnkRasterCache_802E0514.cpp:
+Game/RasterCache.cpp:
 	.text       start:0x802E0A78 end:0x802E0F98
 	.bss        start:0x80584F78 end:0x80584F90
 	.sbss       start:0x805F0CD8 end:0x805F0CE0

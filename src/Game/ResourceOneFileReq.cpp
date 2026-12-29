@@ -9,7 +9,7 @@
 #include "Game/TOneFile.h"
 #include "Game/AllocateMemory.h"
 #include "Game/TTextureChangeManager.h"
-#include "Game/UnkRasterCache_802E0514.h"
+#include "Game/RasterCache.h"
 #include "Game/UnkTable_8040E61C.h"
 #include "Game/VertexFormats.h"
 #include "Game/ClumpUtility.h"

@@ -3,7 +3,7 @@
  * functions last-defined first). */
 #include "Game/AdvDigitFontLoader.h"
 #include "Game/TextureManager.h"
-#include "Game/UnkRasterCache_802E0514.h"
+#include "Game/RasterCache.h"
 
 AdvDigitFontLoader::AdvDigitFontLoader() : m_font(), m_txd(0) {}
 

@@ -17,7 +17,7 @@
 #include "Game/TextureManager.h"
 #include "Game/InitManager.h"
 #include "Game/TTextureChangeManager.h"
-#include "Game/UnkRasterCache_802E0514.h"
+#include "Game/RasterCache.h"
 #include "Game/UnkTable_8040E61C.h"
 #include "Game/VertexFormats.h"
 #include "Game/fn_80410630_pack.h"

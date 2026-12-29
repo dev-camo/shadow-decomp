@@ -4,7 +4,7 @@
  * last-defined first). */
 #include "Game/TextureManager.h"
 #include "Game/FileManager.h"
-#include "Game/UnkRasterCache_802E0514.h"
+#include "Game/RasterCache.h"
 #include "rw/rpworld.h"
 #include "rw/rwcore.h"
 #include <cstddef>

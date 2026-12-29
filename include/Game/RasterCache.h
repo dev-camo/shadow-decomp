@@ -1,10 +1,10 @@
-#ifndef GAME_UNKRASTERCACHE_802E0514_H
-#define GAME_UNKRASTERCACHE_802E0514_H
+#ifndef GAME_RASTERCACHE_H
+#define GAME_RASTERCACHE_H
 
 #include <dolphin/types.h>
 
-/* The entry points of the texture raster cache (RasterCache, defined in
- * Game/UnkRasterCache_802E0514.cpp; class and entry-point names inferred from the code). */
+/* The entry points of the texture raster cache (RasterCache, defined in Game/RasterCache.cpp;
+ * file, class and entry-point names inferred from the code). */
 struct RwTexDictionary;
 struct RwTexture;
 
