@@ -18,15 +18,15 @@ class NpcTarget::Impl {
     Impl();
     ~Impl();
 
-    /* Keeps parent and npc, and when the parent's own Target can be locked, gives it the target
-     * kind of the NPC and assembles m_searchFlags (behaviour from the body). When the lock fails,
+    /* Keeps parent and npc, and when the parent's own Target can be locked, gives it the side of
+     * the NPC and assembles m_searchFlags (behaviour from the body). When the lock fails,
      * m_searchFlags stays 0 and Update's first filter keeps no target. On the locked path npc must
      * be live. */
     void Init(NpcTarget *parent, const boost::shared_ptr<Npc> &npc);
-    /* Finds the target nearest to the NPC (behaviour from the body): one filter keeps the
-     * targets whose flags share any bit with m_searchFlags (so a target sharing only bit 0x8
-     * passes), then the targets with bit 0x80000 and the parent's own Target are excluded. Keeps
-     * the result as a weak pointer, which can expire after the search. */
+    /* Finds the target nearest to the NPC (behaviour from the body): one filter keeps the targets
+     * whose flags share any bit with m_searchFlags (so a ring passes as well), then the targets on
+     * the player's side and the parent's own Target are excluded. Keeps the result as a weak
+     * pointer, which can expire after the search. */
     void Update();
 
     /* 0x00 */ NpcTarget *m_parent;
@@ -48,32 +48,32 @@ void NpcTarget::Impl::Init(NpcTarget *parent, const boost::shared_ptr<Npc> &npc)
     boost::shared_ptr<Target> target = m_parent->GetTarget().lock();
     if (target.get() != 0) {
         u32 flags = target.get()->m_flags;
-        /* The kind bit by character. The meaning of the bits is unknown; EnemyTarget gives enemies
-         * the same three bits 0x10000, 0x20000 and 0x40000. */
-        u32 kind;
+        /* The side by character; EnemyTarget gives the enemies of the three groups the same
+         * bits. */
+        u32 group;
         switch (m_npc->GetCharacter()) {
         case CHARACTER_EGG_MONITOR:
-            kind = 0x40000;
+            group = Target::Status::GroupEgg;
             break;
         case CHARACTER_DOOMS_EYE:
-            kind = 0x20000;
+            group = Target::Status::GroupBk;
             break;
         default:
-            kind = 0x90000;
+            group = Target::Status::GroupGun | Target::Status::GroupPlayer;
             break;
         }
-        flags |= kind;
+        flags |= group;
         target->SetFlagWord(flags);
 
-        /* The search mask: the other kind bits of 0x78000, bit 0x8, and 0x400000 or 0x200000 by the
-         * NPC's mission. Update keeps a target that has any one of these bits. */
-        m_searchFlags = 0x78000;
-        m_searchFlags &= ~kind;
-        m_searchFlags |= 0x8;
+        /* The other sides, rings, and the places of the NPC's own mission. Update keeps a target
+         * that has any one of these bits. */
+        m_searchFlags = Target::Status::GroupMask & ~Target::Status::GroupPlayer;
+        m_searchFlags &= ~group;
+        m_searchFlags |= Target::Status::LightDash;
         if (m_npc.get()->GetMissionType() == Mission::Type::Dark) {
-            m_searchFlags |= 0x400000;
+            m_searchFlags |= Target::Status::DarkMission;
         } else {
-            m_searchFlags |= 0x200000;
+            m_searchFlags |= Target::Status::HeroMission;
         }
     }
 }
@@ -85,7 +85,7 @@ void NpcTarget::Impl::Update() {
     boost::shared_ptr<TargetSearchList> searchList;
     searchList.reset(TargetManager::Instance()->CreateSearchList());
     searchList->KeepFlags(m_searchFlags);
-    searchList->ExcludeFlags(0x80000);
+    searchList->ExcludeFlags(Target::Status::GroupPlayer);
     searchList->ExcludeTarget(m_parent->GetTarget());
     m_nearestTarget = searchList->FindNearest(m_npc.get()->m_position);
 }

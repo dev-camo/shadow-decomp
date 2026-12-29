@@ -224,11 +224,11 @@ class SlotSwitch {
      * Every other attack is blocked. The attack locked from param.m_attacker is used without a null
      * check (USA (GUPE8P) 0x8032ECB4), so it must still be alive when the callback runs. */
     void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* Makes the switch hittable again: sets m_hittable and the target's bit 0, enables the probe
-     * and returns to STATE_START. */
+    /* Makes the switch hittable again: sets m_hittable and the target's Status::Enabled, enables
+     * the probe and returns to STATE_START. */
     void Reset();
-    /* Stops the reel at mark: clears m_hittable and the target's bit 0, disables the probe and
-     * enters STATE_STOP, in which the reel turns on until it reaches mark. */
+    /* Stops the reel at mark: clears m_hittable and the target's Status::Enabled, disables the
+     * probe and enters STATE_STOP, in which the reel turns on until it reaches mark. */
     void StopAt(SlotMark mark);
     /* Turns the reel and moves the model, probe and target with it. Both the boss and
      * switch models must have the requested nodes. Update dereferences both results
@@ -627,7 +627,6 @@ class EggLastMech : public EnemyCharInfo, public boost::enable_shared_from_this<
     /* The model wrapper that EnemyRender::Create builds. */
     /* 0xC8 */ boost::shared_ptr<EnemyRender> m_model;
     /* 0xD0 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
-    /* Created by Target::Create with 0x800 and flag 1. */
     /* 0xD8 */ boost::shared_ptr<Target> m_target;
     /* The character info that PlayerManager::GetPlayer returns for g_player1Id when the boss is
      * built (FireMissile casts it to Player::PlayerBase). */

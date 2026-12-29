@@ -58,7 +58,7 @@ void ContainerSecret::Initialize(SetAdapter *owner) {
     m_charInfo = boost::shared_ptr<PickupCharInfo>(new PickupCharInfo(ID_CONTAINER));
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&ContainerSecret::OnCommand, this, _1));
-    m_charInfo->CreateTarget(boost::weak_ptr<CharInfo>(m_charInfo), 30.0f, 0x80);
+    m_charInfo->CreateTarget(boost::weak_ptr<CharInfo>(m_charInfo), 30.0f, Target::Status::Vacuum);
     m_charInfo->SetName("ContainerSecret");
     m_charInfo->SetCategory(CharInfo::CATEGORY_GADGET);
     m_charInfo->m_grabHandler = PickupCharInfo::SetGrabPositionHandler(
@@ -200,7 +200,7 @@ void ContainerSecret::OnCommand(CharCommand &command) {
             PickupCommand &pickup = static_cast<PickupCommand &>(command);
 
             m_picker = pickup.m_picker;
-            m_charInfo->m_target->ClearFlags(1);
+            m_charInfo->m_target->ClearFlags(Target::Status::Enabled);
             m_model->DisableCollision(0, -1);
             m_behavior.reset();
             m_state = STATE_PICKED;

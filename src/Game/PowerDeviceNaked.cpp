@@ -193,7 +193,7 @@ PowerDeviceNaked::PowerDeviceNaked(Task *parent, SetAdapter *owner)
     m_model->CreateModel(m_params.model, 0);
     m_coreModel->CreateModel("Core", 0);
     m_model->EnableCollisionSetting("BaseColli", boost::weak_ptr<CharInfo>(m_charInfo));
-    m_object = Target::Create(0x2800);
+    m_object = Target::Create(Target::Status::Weapon | Target::Status::LookAt);
 
     /* The original reads the flag here without a dynamic_cast (there is no __dynamic_cast call). */
     if (static_cast<PowerDeviceNakedSetState *>(owner->m_adapterState)->m_broken) {
@@ -320,7 +320,7 @@ void PowerDeviceNaked::EnterState(State state) {
         }
 
         m_coreModel->RequestMotion(0);
-        m_object->SetFlags(1);
+        m_object->SetFlags(Target::Status::Enabled);
         m_object2 = GiMissionTarget::Create(Mission::Type::Hero, 0);
         m_object2->SetFarDistance(s_object2FarDistance);
         m_object2->SetVisible(true);
@@ -349,7 +349,7 @@ void PowerDeviceNaked::EnterState(State state) {
         m_coreModel->DisableAllCollisionSettings();
         m_coreModel->ReleaseAllMotions();
         m_sound.Stop();
-        m_object->ClearFlags(1);
+        m_object->ClearFlags(Target::Status::Enabled);
         m_object2.reset();
         UpdateModelMatrix();
         break;

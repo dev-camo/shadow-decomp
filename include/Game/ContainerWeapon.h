@@ -142,8 +142,8 @@ class ContainerWeapon : public GadgetPickup::PickupBase {
     /* m_charInfo's command handler; marks every command as received after handling it. The
      * CastCommand and SetTransparentCommand cases are ContainerNormal's. The others:
      * - PickupCommand, in STATE_WAITING with FLAG_PICKED clear: keeps the command's picker, clears
-     *   bit 0 of m_charInfo's target flags, calls the model's DisableCollision(0, -1) and releases
-     *   m_behavior; enters STATE_PICKED and sets FLAG_MOVING and FLAG_PICKED.
+     *   Status::Enabled of m_charInfo's target, calls the model's DisableCollision(0, -1) and
+     *   releases m_behavior; enters STATE_PICKED and sets FLAG_MOVING and FLAG_PICKED.
      * - ThrowCommand, in STATE_HELD: as ContainerNormal's, but without the call of the model's
      *   DisableAllCollisionSettings, and with m_params.kind, SELECT_WEAPON, m_params.weapon and
      *   SCORE_CONTAINER_WEAPON for CreateThrowContainer.

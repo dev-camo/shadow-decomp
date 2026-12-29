@@ -256,7 +256,7 @@ Chao::Chao(ChaoHolder *holder, SetAdapter *owner)
     attack->SetDamageCallback(ATTACK_LEVEL_1,
                               AttackCallback(boost::bind(&Chao::OnDamage, this, _1)));
 
-    m_object = Target::Create(0x2000);
+    m_object = Target::Create(Target::Status::LookAt);
     UpdateModelMatrix();
     m_timer = RandomRange(0.5f, 6.0f);
 }

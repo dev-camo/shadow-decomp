@@ -128,8 +128,9 @@ FallingStoneHard::FallingStoneHard(SetAdapter *owner, StonePole *pole, u32 index
     m_model->CreateModel("StoneHard", 0);
     m_model->EnableCollisionSetting("StoneColli", boost::weak_ptr<CharInfo>(m_charInfo));
 
-    m_object = Target::Create(boost::weak_ptr<CharInfo>(m_charInfo), 0x2800);
-    m_object->ClearFlags(1);
+    m_object = Target::Create(boost::weak_ptr<CharInfo>(m_charInfo),
+                              Target::Status::Weapon | Target::Status::LookAt);
+    m_object->ClearFlags(Target::Status::Enabled);
 
     m_attack = m_model->CreateAttack("StoneColli");
 
@@ -193,7 +194,7 @@ void FallingStoneHard::OnFallStart() {
     }
 
     if (m_object.get() != 0) {
-        m_object->SetFlags(1);
+        m_object->SetFlags(Target::Status::Enabled);
     }
 }
 

@@ -16,12 +16,40 @@ class TargetManager;
  * m_range, m_facingLimit, the character pointer and the flag word. */
 class Target {
   public:
-    /* Bits of m_flags. A vacuum weapon finds its targets by this one (USA (GUPE8P) 0x80239604), and
-     * the North American Xbox release prints there "Status::Vacuum must not be set on a Target
-     * without CharInfo", in Japanese (0x26D760 and 0x273310). That Status belongs to Target is
-     * inferred. */
+    /* Bits of m_flags. Vacuum is an original name: the North American Xbox release prints
+     * "Status::Vacuum must not be set on a Target without CharInfo", in Japanese (0x26D760 and
+     * 0x273310). That Status belongs to Target is inferred, and the other names come from the code
+     * that tests the bits. */
     struct Status {
-        enum { Vacuum = 0x80 };
+        enum {
+            Enabled = 0x1,     /* TargetManager::CreateSearchList takes no others */
+            Directional = 0x2, /* usable only from the side of m_direction (KeepFacing) */
+            LightDash = 0x8,   /* rings: the light dash */
+            ItemBox = 0x10,    /* item boxes: NPCs run to them as to rings (NpcSonicType) */
+            PickUp = 0x20,     /* the player can pick the object up */
+            TurnOver = 0x40,   /* the player can turn the object over */
+            Vacuum = 0x80,     /* the vacuum weapons (USA (GUPE8P) 0x80239604) */
+            Magnet = 0x100,    /* the magnet barrier */
+            Homing = 0x400,    /* the homing attack */
+            Weapon = 0x800,    /* all weapons that aim */
+            Lockon = 0x1000,   /* only the lock-on weapons */
+            /* The player looks at the target. The constructors set it with LightDash, Homing,
+             * Weapon or Lockon. */
+            LookAt = 0x2000,
+            /* The side that the target is on, after the groups of the enemies. The player and the
+             * NPCs except Doom's Eye and the Egg Monitor have GroupGun as well. The constructors
+             * set GroupNone when no other side is given. */
+            GroupNone = 0x8000,
+            GroupGun = 0x10000,
+            GroupBk = 0x20000,
+            GroupEgg = 0x40000,
+            GroupPlayer = 0x80000,
+            GroupMask = 0xF8000,
+            /* Places where the NPCs of the Hero or the Dark mission go. */
+            HeroMission = 0x200000,
+            DarkMission = 0x400000,
+            Registered = 0x800000 /* in the target manager's list */
+        };
     };
 
     /* Creates a target with these flags, enters it in the target manager and returns it. The second
@@ -32,8 +60,8 @@ class Target {
     static boost::shared_ptr<Target> Create(const boost::weak_ptr<CharInfo> &info, int flags);
     /* Resets the shared pointer; many gadgets call it from their destructors. */
     static void Release(boost::shared_ptr<Target> &target);
-    /* Whether the target exists and bit 0 of its flags is set. An existing target is used without a
-     * null test. */
+    /* Whether the target exists and has Status::Enabled. An existing target is used without a null
+     * test. */
     static bool IsEnabled(const boost::weak_ptr<Target> &target);
     /* The deleter of the shared pointers that Create returns: deletes the target and removes it
      * from the target manager (name inferred). */
@@ -53,11 +81,11 @@ class Target {
     /* Returns a copy of m_position (name inferred). This and SetDirection are members in the North
      * American Xbox release (0x5F610, 0x5F650). */
     Vector3 GetPosition() const;
-    /* Stores direction and sets bit 1 of m_flags, which turns the facing test on (name inferred).
-     * The reference is inferred (the bytes pass an address). Observed:
-     * DevilDoomCtrlUnit_AdjustEye's motion callback (0x8030A04C-0x8030A07C) builds the vector after
-     * reading the target from its list, as for a temporary passed by reference; a named vector
-     * built before the call reads them the other way round. */
+    /* Stores direction and sets Status::Directional (name inferred). The reference is inferred (the
+     * bytes pass an address). Observed: DevilDoomCtrlUnit_AdjustEye's motion callback
+     * (0x8030A04C-0x8030A07C) builds the vector after reading the target from its list, as for a
+     * temporary passed by reference; a named vector built before the call reads them the other way
+     * round. */
     void SetDirection(const Vector3 &direction);
     /* Name inferred. The function belongs in the header: the only copy in the image (USA (GUPE8P)
      * 0x800CCE38) stands in the first file that calls it, Game/FleetHolder.cpp, and the North
@@ -121,9 +149,9 @@ class Target {
     /* 0x14 */ Vector3 m_direction; /* (0, 0, -1) from ctors; set by SetDirection */
     /* The distance within which the player can use the target; no limit when it is negative. */
     /* 0x20 */ float m_range;                    /* -1.0f from the constructors */
-    /* 0x24 */ float m_facingLimit;              /* Minimum dot product when bit 1 is set */
+    /* 0x24 */ float m_facingLimit;              /* minimum dot product with Status::Directional */
     /* 0x28 */ boost::weak_ptr<CharInfo> m_info; /* Set by 0x801E7490 (name inferred). */
-    /* 0x30 */ u32 m_flags;                      /* Bit flags (name inferred). */
+    /* 0x30 */ u32 m_flags;                      /* bits of Status (name inferred) */
     /* 0x34 */ u8 field_0x34[0x38 - 0x34];       /* Unrecovered. */
 };
 CHECK_SIZEOF(Target, 0x38);

@@ -131,7 +131,9 @@ ItemBox::ItemBox(Type type, float delay) {
 
     LoadIcon();
 
-    m_target = Target::Create(boost::weak_ptr<CharInfo>(m_charInfo), 0xC90);
+    m_target = Target::Create(boost::weak_ptr<CharInfo>(m_charInfo),
+                              Target::Status::ItemBox | Target::Status::Vacuum |
+                                  Target::Status::Homing | Target::Status::Weapon);
     m_target->SetRange(MetersToUnits(5.0f));
 
     m_state = STATE_START;
@@ -327,14 +329,14 @@ void ItemBox::OnCommand(CharCommand &command) {
     switch (command.m_type) {
     case CharCommand::TYPE_BIND:
         m_flags.Reset(FLAG_ENABLED);
-        if (m_target->TestFlags(1)) {
-            m_target->ClearFlags(1);
+        if (m_target->TestFlags(Target::Status::Enabled)) {
+            m_target->ClearFlags(Target::Status::Enabled);
         }
         break;
     case CharCommand::TYPE_RELEASE:
         m_flags.Set(FLAG_ENABLED);
-        if (!m_target->TestFlags(1)) {
-            m_target->SetFlags(1);
+        if (!m_target->TestFlags(Target::Status::Enabled)) {
+            m_target->SetFlags(Target::Status::Enabled);
         }
         break;
     case CharCommand::TYPE_VACUUM:

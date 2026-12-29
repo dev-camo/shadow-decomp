@@ -65,7 +65,8 @@ void Bomb::Initialize(SetAdapter *owner) {
     m_charInfo = boost::shared_ptr<PickupCharInfo>(new PickupCharInfo(ID_BOMB));
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&Bomb::OnCommand, this, _1));
-    m_charInfo->CreateTarget(boost::weak_ptr<CharInfo>(m_charInfo), 30.0f, 0x880);
+    m_charInfo->CreateTarget(boost::weak_ptr<CharInfo>(m_charInfo), 30.0f,
+                             Target::Status::Vacuum | Target::Status::Weapon);
     m_charInfo->SetName("Bomb");
     m_charInfo->SetCategory(CharInfo::CATEGORY_GADGET);
     m_charInfo->m_grabHandler =
@@ -211,7 +212,7 @@ void Bomb::OnCommand(CharCommand &command) {
     case CharCommand::TYPE_PICKUP:
         if (m_state == STATE_WAITING && !m_flags.Test(FLAG_PICKED)) {
             m_picker = static_cast<PickupCommand &>(command).m_picker;
-            m_charInfo->m_target->ClearFlags(1);
+            m_charInfo->m_target->ClearFlags(Target::Status::Enabled);
             m_model->DisableCollision(0, -1);
             m_behavior.reset();
             m_state = STATE_PICKED;

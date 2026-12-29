@@ -59,7 +59,8 @@ Meteor::Meteor(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_state
     m_name = s_name;
     m_charInfo = CreateGadgetCharInfo(CharInfo::ID_METEOR, CharInfo::CATEGORY_GADGET);
     ReadOwner(owner);
-    m_target = Target::Create(0xA800);
+    m_target =
+        Target::Create(Target::Status::Weapon | Target::Status::LookAt | Target::Status::GroupNone);
     m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "METEOR.BIN");
     m_model->CreateModel(0, 0);
     m_model->EnableMaterialSetting(0);

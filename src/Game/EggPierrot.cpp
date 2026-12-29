@@ -246,7 +246,8 @@ PierrotBall::PierrotBall(EggPierrot *owner)
     }
     m_model.Create(m_owner->GetResourceKey(), 2, 0);
     SetTransform(m_owner->GetPosition(), m_owner->GetRotation());
-    m_target = Target::Create(boost::weak_ptr<CharInfo>(m_owner->GetCharInfo()), 0x40800);
+    m_target = Target::Create(boost::weak_ptr<CharInfo>(m_owner->GetCharInfo()),
+                              Target::Status::Weapon | Target::Status::GroupEgg);
 }
 
 PierrotBall::~PierrotBall() {
@@ -261,7 +262,7 @@ void PierrotBall::Update() {
     Vector3 center(m_owner->GetPosition() + Vector3(0.0f, m_radius, 0.0f));
     switch (m_state) {
     case STATE_START:
-        m_target->SetFlags(1);
+        m_target->SetFlags(Target::Status::Enabled);
         // fall through
     case STATE_ROLL: {
         Vector3 velocity(m_owner->GetMovementDelta());
@@ -340,13 +341,13 @@ float PierrotBall::GetRadius() const {
 
 void PierrotBall::Hide() {
     m_model.Hide();
-    m_target->ClearFlags(1);
+    m_target->ClearFlags(Target::Status::Enabled);
     m_collision->UnkSlot2(-1);
 }
 
 void PierrotBall::Show() {
     m_model.Show();
-    m_target->SetFlags(1);
+    m_target->SetFlags(Target::Status::Enabled);
     m_collision->UnkSlot1(-1);
 }
 
@@ -513,8 +514,9 @@ void EggPierrot::SetupDisplay() {
 void EggPierrot::BeginStatusUpdate(float dt) {
     EnemyStatusCommon::BeginStatusUpdate(dt);
     if (!m_ball && m_targets && m_targets->GetTarget(0) &&
-        !m_targets->GetTarget(0)->TestFlags(0x800)) {
-        m_targets->GetTarget(0)->SetFlagWord(m_targets->GetTarget(0)->GetFlags() | 0x800);
+        !m_targets->GetTarget(0)->TestFlags(Target::Status::Weapon)) {
+        m_targets->GetTarget(0)->SetFlagWord(m_targets->GetTarget(0)->GetFlags() |
+                                             Target::Status::Weapon);
     }
 }
 

@@ -61,7 +61,8 @@ TurnOverTask::TurnOverTask(Task *parent, SetAdapter *owner, ResourceKey modelKey
         m_charCollision->m_probe->UnkSlot2(-1);
     }
 
-    m_lineTarget = LineTarget::Create(boost::weak_ptr<CharInfo>(m_charInfo), 0x40);
+    m_lineTarget =
+        LineTarget::Create(boost::weak_ptr<CharInfo>(m_charInfo), Target::Status::TurnOver);
 
     /* ResetFromOwner repeats the model calls above and this search after it changes the model
      * entry; the original has the code in place in both functions, and an inline helper for the

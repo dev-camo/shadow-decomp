@@ -33,7 +33,7 @@ CHECK_SIZEOF(EnemyKnockbackParams, 0x0C);
  * leaves that slot empty. The names are inferred. */
 struct EnemyTargetDesc {
     /* 0x00 */ int nodeId;
-    /* 0x04 */ unsigned int flags;
+    /* 0x04 */ unsigned int flags; /* bits of Target::Status */
 };
 CHECK_SIZEOF(EnemyTargetDesc, 0x08);
 

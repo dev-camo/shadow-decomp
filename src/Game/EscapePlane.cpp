@@ -361,7 +361,7 @@ void SetEscapePlane::FindFrames() {
         m_model->ForAllParts(fn_80169E8C, &search);
         m_frames[i] = search.frame;
 
-        m_targets[i] = Target::Create(0x800);
+        m_targets[i] = Target::Create(Target::Status::Weapon);
         m_targets[i]->SetRange(s_targetRange);
     }
 }

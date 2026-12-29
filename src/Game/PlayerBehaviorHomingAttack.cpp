@@ -82,7 +82,7 @@ void HomingAttack::Update(float dt) {
     }
 
     m_turnRate += 10.0f * dt;
-    if (m_target.expired() || !(m_target.lock()->m_flags & 1)) {
+    if (m_target.expired() || !(m_target.lock()->m_flags & Target::Status::Enabled)) {
         m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));
         return;
     }

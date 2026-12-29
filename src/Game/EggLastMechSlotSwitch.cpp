@@ -68,9 +68,9 @@ SlotSwitch::SlotSwitch(EggLastMech *mech, int index)
     m_model->SetAlpha(1.0f);
     m_reelClump = static_cast<RpClump *>(resources->GetData(RESOURCE_BOSS, s_modelFiles[m_index]));
 
-    m_target = Target::Create(0x400);
+    m_target = Target::Create(Target::Status::Homing);
     m_target->SetFacingLimit(std::cos(ToRadians(80.0f)));
-    m_target->SetFlags(1);
+    m_target->SetFlags(Target::Status::Enabled);
 
     m_probe = CharaColliManagerSingleton::Instance()->CreateSphere(
         g_zeroVector, 6.0f, 0, CULLING_GROUP_BOSS, 0, g_noOwner, Vector3(0.0f, 0.0f, 0.0f));
@@ -146,7 +146,7 @@ void SlotSwitch::Update() {
     Angle3 rotation = ForwardUpToRotationZXY(forward, up);
     m_probe->SetPosition(position);
     m_probe->SetRotation(rotation);
-    if (m_target->TestFlags(1)) {
+    if (m_target->TestFlags(Target::Status::Enabled)) {
         m_target->SetPosition(position);
         m_target->SetDirection(forward);
     }
@@ -155,7 +155,7 @@ void SlotSwitch::Update() {
 void SlotSwitch::StopAt(SlotMark mark) {
     m_hittable = false;
     m_targetMark = mark;
-    m_target->ClearFlags(1);
+    m_target->ClearFlags(Target::Status::Enabled);
     m_probe->UnkSlot2(-1);
     m_state = STATE_STOP;
 
@@ -179,7 +179,7 @@ void SlotSwitch::Reset() {
                                                &m_mech->GetFrameTime()->scale);
     }
 
-    m_target->SetFlags(1);
+    m_target->SetFlags(Target::Status::Enabled);
     m_probe->UnkSlot1(-1);
     m_state = STATE_START;
 }

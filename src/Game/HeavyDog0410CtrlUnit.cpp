@@ -139,7 +139,9 @@ HeavyDog0410CtrlUnit_Mine::HeavyDog0410CtrlUnit_Mine(HeavyDog0410VarParam *param
         }
     }
 
-    m_target = Target::Create(boost::weak_ptr<CharInfo>(m_charInfo), 0x2C00);
+    m_target =
+        Target::Create(boost::weak_ptr<CharInfo>(m_charInfo),
+                       Target::Status::Homing | Target::Status::Weapon | Target::Status::LookAt);
 }
 
 /* Takes each clone out of its world and destroys it, and releases the Target, the probe and the

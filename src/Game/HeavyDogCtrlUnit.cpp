@@ -355,8 +355,9 @@ HeavyDogCtrlUnit_RocketLauncher::HeavyDogCtrlUnit_RocketLauncher(HeavyDogVarPara
             } else {
                 m_index = -1;
             }
-            m_target =
-                Target::Create(boost::weak_ptr<CharInfo>(m_heavyDogParam->m_charInfo), 0x2C00);
+            m_target = Target::Create(boost::weak_ptr<CharInfo>(m_heavyDogParam->m_charInfo),
+                                      Target::Status::Homing | Target::Status::Weapon |
+                                          Target::Status::LookAt);
             if (!m_target) {
                 m_index = -1;
             }
@@ -465,10 +466,12 @@ bool HeavyDogCtrlUnit_RocketLauncher::Update(float arg) {
     m_heavyDogParam->m_launchers[m_index].fireRequested = 0;
 
     if (m_target) {
-        if (m_heavyDogParam->m_damageDisabled != 0 && m_target->TestFlags(1)) {
-            m_target->ClearFlags(1);
-        } else if (m_heavyDogParam->m_damageDisabled == 0 && !m_target->TestFlags(1)) {
-            m_target->SetFlags(1);
+        if (m_heavyDogParam->m_damageDisabled != 0 &&
+            m_target->TestFlags(Target::Status::Enabled)) {
+            m_target->ClearFlags(Target::Status::Enabled);
+        } else if (m_heavyDogParam->m_damageDisabled == 0 &&
+                   !m_target->TestFlags(Target::Status::Enabled)) {
+            m_target->SetFlags(Target::Status::Enabled);
         }
     }
     return false;

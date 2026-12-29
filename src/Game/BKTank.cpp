@@ -110,7 +110,9 @@ void SetBKTank::Initialize() {
 
     UpdateModelMatrix();
     m_previousPosition = m_charInfo->m_position;
-    m_target = Target::Create(boost::weak_ptr<CharInfo>(m_charInfo), 0x22C00);
+    m_target = Target::Create(boost::weak_ptr<CharInfo>(m_charInfo),
+                              Target::Status::Homing | Target::Status::Weapon |
+                                  Target::Status::LookAt | Target::Status::GroupBk);
 
     m_hitTimer = 0.0f;
     m_timer = 0.0f;
@@ -186,7 +188,7 @@ void SetBKTank::Update(float dt) {
     }
 
     if (m_damageTimer == 0.0f) {
-        m_target->SetFlags(1);
+        m_target->SetFlags(Target::Status::Enabled);
         m_jumpHomingHits = 0;
     }
 
@@ -382,7 +384,7 @@ void SetBKTank::OnDamage(AttackCallbackParam &param) {
 
         if (attack->m_kindFlags & (ATTACK_KIND_JUMP | ATTACK_KIND_HOMING_ATTACK)) {
             if (++m_jumpHomingHits >= 3) {
-                m_target->ClearFlags(1);
+                m_target->ClearFlags(Target::Status::Enabled);
                 return;
             }
         }

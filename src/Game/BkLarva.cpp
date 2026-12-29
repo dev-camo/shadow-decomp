@@ -110,8 +110,10 @@ BkLarva::BkLarva(BkLarvaGenerator *generator, int index) : Task(generator), m_ge
     m_timer = RandomFloat();
     m_charInfo = CreateEnemyCharInfo(CharInfo::ID_BK_LARVA);
     m_charInfo->fn_8019FD64(CharCommandHandler(boost::bind(&BkLarva::fn_8018A6D0, this, _1)));
-    m_target = Target::Create(boost::weak_ptr<CharInfo>(m_charInfo), 0x20C80);
-    m_target->SetFlags(1);
+    m_target = Target::Create(boost::weak_ptr<CharInfo>(m_charInfo),
+                              Target::Status::Vacuum | Target::Status::Homing |
+                                  Target::Status::Weapon | Target::Status::GroupBk);
+    m_target->SetFlags(Target::Status::Enabled);
     if (GetEnemyMissionMask() & (1 << Mission::Type::Hero)) {
         m_missionTarget = GiMissionTarget::Create(Mission::Type::Hero, 0);
         if (m_missionTarget) {
@@ -301,7 +303,7 @@ void BkLarva::Update(float dt) {
     case STATE_HIT:
         m_timer = 0.5f;
         field_0x98 = true;
-        m_target->ClearFlags(1);
+        m_target->ClearFlags(Target::Status::Enabled);
         m_collision->UnkSlot2(-1);
         if (m_missionTarget) {
             m_missionTarget->SetVisible(false);

@@ -197,7 +197,7 @@ void CircusBall::StartCollision() {
     m_model->EnableCollisionSetting("ball", boost::weak_ptr<CharInfo>(m_charInfo));
     m_model->m_collisionCallback =
         ColliDetectCallback(boost::bind(&CircusBall::OnCollision, this, _1));
-    m_object = Target::Create(0x400);
+    m_object = Target::Create(Target::Status::Homing);
 }
 
 void CircusBall::UpdateBody(float dt) {

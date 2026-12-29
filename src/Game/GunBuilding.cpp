@@ -37,7 +37,9 @@ GunBuilding::GunBuilding(Task *parent, SetAdapter *owner) : Gadget(parent, owner
     m_model->EnableCollisionSetting("GunBuilding", boost::weak_ptr<CharInfo>(m_charInfo));
     ReadOwner(owner);
 
-    m_target = Target::Create(boost::weak_ptr<CharInfo>(m_charInfo), 0x12C00);
+    m_target = Target::Create(boost::weak_ptr<CharInfo>(m_charInfo),
+                              Target::Status::Homing | Target::Status::Weapon |
+                                  Target::Status::LookAt | Target::Status::GroupGun);
     Matrix34 matrix;
     m_charInfo->GetMatrix(&matrix);
     Vector3 position = matrix * Vector3(60.0f, 55.0f, 0.0f);

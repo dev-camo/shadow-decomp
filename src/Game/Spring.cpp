@@ -151,7 +151,7 @@ Spring::Spring(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_model->EnableMotionYMove();
 
     m_position.Clear();
-    m_object = Target::Create(0x400);
+    m_object = Target::Create(Target::Status::Homing);
 
     ReadOwner(m_owner);
     UpdateModelMatrix();
@@ -247,15 +247,15 @@ void Spring::OnCommand(CharCommand &command) {
     switch (command.m_type) {
     case CharCommand::TYPE_BIND:
         m_flags.Reset(FLAG_ENABLED);
-        if (m_object->TestFlags(1)) {
-            m_object->ClearFlags(1);
+        if (m_object->TestFlags(Target::Status::Enabled)) {
+            m_object->ClearFlags(Target::Status::Enabled);
         }
         break;
 
     case CharCommand::TYPE_RELEASE:
         m_flags.Set(FLAG_ENABLED);
-        if (!m_object->TestFlags(1)) {
-            m_object->SetFlags(1);
+        if (!m_object->TestFlags(Target::Status::Enabled)) {
+            m_object->SetFlags(Target::Status::Enabled);
         }
         break;
     }

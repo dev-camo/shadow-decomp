@@ -26,7 +26,7 @@ class EnemyTarget {
     /* Updates each enabled target in the first m_count slots when the display
      * supplies a matrix for its node. */
     void UpdatePositions();
-    /* Bit 0 controls whether a target appears in the search list. */
+    /* Status::Enabled controls whether a target appears in the search list. */
     void Enable();
     void Disable();
     /* Returns m_targets[index], or an empty pointer when index is negative or not below m_count

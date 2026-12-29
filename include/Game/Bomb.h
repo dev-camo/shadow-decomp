@@ -145,14 +145,14 @@ class Bomb : public GadgetPickup::PickupBase {
     virtual void SetTransform(const Vector3 *position, const Angle3 *rotation);
     /* owner is not used. Clears m_flags and sets bit 1 of m_sweepFlags; builds m_charInfo (a
      * PickupCharInfo with ID_BOMB), installs OnCommand as its command unit's handler, creates its
-     * target (CreateTarget with 30 and 0x880), calls its SetName with "Bomb", sets its category to
-     * CATEGORY_GADGET and installs OnSetGrabPosition as its grab position handler; loads the model
-     * from BOMB.BIN and calls its CreateModel(0, 0) and its EnableCollisionSetting with "col" and
-     * m_charInfo; when the attack object of the model's entry 0 locks, switches its attack off
-     * (m_attackEnabled), opens it to attacks (m_damageEnabled) and installs OnDamage as its damage
-     * callback. Then enters STATE_START, clears m_comId and calls SetTransform with m_charInfo's
-     * position and rotation. The attack object is used only when its weak pointer locks; none of
-     * the other pointers is tested for null. */
+     * target (CreateTarget with the range 30, Vacuum and Weapon), calls its SetName with "Bomb",
+     * sets its category to CATEGORY_GADGET and installs OnSetGrabPosition as its grab position
+     * handler; loads the model from BOMB.BIN and calls its CreateModel(0, 0) and its
+     * EnableCollisionSetting with "col" and m_charInfo; when the attack object of the model's entry
+     * 0 locks, switches its attack off (m_attackEnabled), opens it to attacks (m_damageEnabled) and
+     * installs OnDamage as its damage callback. Then enters STATE_START, clears m_comId and calls
+     * SetTransform with m_charInfo's position and rotation. The attack object is used only when its
+     * weak pointer locks; none of the other pointers is tested for null. */
     virtual void Initialize(SetAdapter *owner);
     /* Runs UpdateMotion first while FLAG_MOVING is set (its sweep test can enter STATE_BURST, which
      * the state switch below then handles in the same update), then advances the model when the
@@ -229,8 +229,8 @@ class Bomb : public GadgetPickup::PickupBase {
     void OnSetGrabPosition(PickupCharInfo::SetGrabPositionArgs &args);
     /* m_charInfo's command handler; marks every command as received after handling it.
      * - PickupCommand, in STATE_WAITING with FLAG_PICKED clear: keeps the command's picker, clears
-     *   bit 0 of m_charInfo's target flags, calls the model's DisableCollision(0, -1) and releases
-     *   m_behavior; enters STATE_PICKED and sets FLAG_PICKED and FLAG_MOVING.
+     *   Status::Enabled of m_charInfo's target, calls the model's DisableCollision(0, -1) and
+     *   releases m_behavior; enters STATE_PICKED and sets FLAG_PICKED and FLAG_MOVING.
      * - ThrowCommand and CastCommand, in STATE_HELD: copy the command's up direction to field_0xA4,
      *   set field_0xA0 to -320 units, reset m_charInfo's acceleration with Vector3::Clear, raise
      *   its position by 10 units and set its velocity to the grab matrix's rotation applied to

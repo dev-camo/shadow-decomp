@@ -38,7 +38,9 @@ GravityChangeSwitch::GravityChangeSwitch(Task *parent, SetAdapter *owner)
         CreateGadgetCharInfo(CharInfo::ID_GRAVITY_CHANGE_SWITCH, CharInfo::CATEGORY_GADGET);
     CopyFromOwner(owner);
 
-    m_target = Target::Create(boost::weak_ptr<CharInfo>(m_charInfo), 0xA400);
+    m_target =
+        Target::Create(boost::weak_ptr<CharInfo>(m_charInfo),
+                       Target::Status::Homing | Target::Status::LookAt | Target::Status::GroupNone);
 
     m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "GRAVITYCHANGESWITCH.BIN");
     m_model->EnableCollisionSetting(0, boost::weak_ptr<CharInfo>(m_charInfo));
@@ -155,13 +157,13 @@ void GravityChangeSwitch::SetState(State state) {
         m_model->CreateModel(0, 0);
         UpdateModelMatrix();
         m_model->EnableCollisionCallbacks();
-        m_target->SetFlags(1);
+        m_target->SetFlags(Target::Status::Enabled);
         break;
     case STATE_DISABLED:
         m_model->CreateModel(1, 0);
         UpdateModelMatrix();
         m_model->DisableCollisionCallbacks();
-        m_target->ClearFlags(1);
+        m_target->ClearFlags(Target::Status::Enabled);
         break;
     }
 

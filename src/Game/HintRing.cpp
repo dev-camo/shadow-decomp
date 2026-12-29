@@ -180,30 +180,30 @@ void HintRing::SetHintRing::CreateTarget() {
 
     switch (m_params.navi) {
     case 0:
-        m_target = Target::Create(0x200000);
+        m_target = Target::Create(Target::Status::HeroMission);
         break;
 
     case 1:
-        m_target = Target::Create(0x400000);
+        m_target = Target::Create(Target::Status::DarkMission);
         break;
 
     case 2:
         break;
 
     case 3:
-        m_target = Target::Create(0x600000);
+        m_target = Target::Create(Target::Status::HeroMission | Target::Status::DarkMission);
         break;
 
     case 4:
-        m_target = Target::Create(0x200000);
+        m_target = Target::Create(Target::Status::HeroMission);
         break;
 
     case 5:
-        m_target = Target::Create(0x400000);
+        m_target = Target::Create(Target::Status::DarkMission);
         break;
 
     case 6:
-        m_target = Target::Create(0x600000);
+        m_target = Target::Create(Target::Status::HeroMission | Target::Status::DarkMission);
         break;
 
     /* 7 is "navi None"; the original's jump table covers 0 to 7, and 7 shares the code of the

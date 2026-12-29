@@ -55,11 +55,11 @@ struct RingElement {
 
     RingElement();
 
-    /* Sets FLAG_SUSPENDED and the time, clears bit 0 of the target's flag word when there is a
-     * target and calls the probe's UnkSlot2 with -1 when there is a probe (name inferred). */
+    /* Sets FLAG_SUSPENDED and the time, clears Status::Enabled of the target when there is a target
+     * and calls the probe's UnkSlot2 with -1 when there is a probe (name inferred). */
     void Suspend(float time);
     /* While FLAG_SUSPENDED is set, subtracts dt from the time; when the time is then <= 0 (a NaN
-     * time is not), sets bit 0 of the target's flag word when there is a target, calls the probe's
+     * time is not), sets Status::Enabled of the target when there is a target, calls the probe's
      * UnkSlot1 with -1 when there is a probe and clears the flag (name inferred). */
     void UpdateSuspension(float dt);
 
@@ -138,14 +138,14 @@ class Ring : public Gadget {
      * destroys the rings. */
     virtual ~Ring();
     /* STATE_START: a gadget with a com id above 0 enters STATE_WAITING, sets FLAG_HIDDEN and clears
-     * the targets' bit 0; every other enters STATE_ACTIVE and clears FLAG_HIDDEN. STATE_WAITING:
-     * once the switch of the com id is on (SwitchManager), enters STATE_ACTIVE, clears FLAG_HIDDEN
-     * and sets the targets' bit 0. STATE_ACTIVE, only while there are rings: each ring that is
-     * there runs UpdateSuspension(dt), adds 0.01 to its phase (once per update, not scaled by dt)
-     * and adds 0.05 times the sine of the new phase to its y rotation. When no ring is there, it
-     * calls Gadget::DeactivateUntilOutOfRange if m_params.ghost == 1 and Gadget::Deactivate
-     * otherwise, and finishes the task; otherwise it runs CollectTouchedRings. The state changes
-     * take effect in the next update. */
+     * the targets' Status::Enabled; every other enters STATE_ACTIVE and clears FLAG_HIDDEN.
+     * STATE_WAITING: once the switch of the com id is on (SwitchManager), enters STATE_ACTIVE,
+     * clears FLAG_HIDDEN and sets the targets' Status::Enabled. STATE_ACTIVE, only while there are
+     * rings: each ring that is there runs UpdateSuspension(dt), adds 0.01 to its phase (once per
+     * update, not scaled by dt) and adds 0.05 times the sine of the new phase to its y rotation.
+     * When no ring is there, it calls Gadget::DeactivateUntilOutOfRange if m_params.ghost == 1 and
+     * Gadget::Deactivate otherwise, and finishes the task; otherwise it runs CollectTouchedRings.
+     * The state changes take effect in the next update. */
     virtual void UpdateBody(float dt);
     /* Reads the owner again. When m_params.num differs from m_count and is > 0, makes the rings
      * anew and places them; when it equals the count, places the existing rings again (if there are
@@ -167,8 +167,8 @@ class Ring : public Gadget {
     void ReadOwner(SetAdapter *owner);
     /* When params.num > 0: makes params.num rings, applies the owner's RingState when the owner
      * holds one (with ghost true when m_params.ghost is not 0), gives each ring that is there a
-     * target (Target::Create with 8 for a ghost, 0x188 for another ring) and a probe sphere of
-     * radius 5, and creates the draw layer when there is none (name inferred). */
+     * target (LightDash for a ghost; Vacuum and Magnet as well for another ring) and a probe sphere
+     * of radius 5, and creates the draw layer when there is none (name inferred). */
     void CreateRings(const RingParams &params);
     /* Releases the targets and the probes, deletes the rings and sets the count to 0 (name
      * inferred). */
@@ -185,8 +185,8 @@ class Ring : public Gadget {
     void UpdatePositions();
     /* Calls the probe's DrawDebug for each ring that has a probe (name inferred). */
     void DrawDebug();
-    /* Clears (ClearTargetFlags) or sets (SetTargetFlags) bit 0 of the flag word of the target of
-     * each ring that is there and has a target (names inferred). */
+    /* Clears (ClearTargetFlags) or sets (SetTargetFlags) Status::Enabled of the target of each ring
+     * that is there and has a target (names inferred). */
     void ClearTargetFlags();
     void SetTargetFlags();
     /* Gives the ring to the first player or NPC of args that takes items (GiveRing), or nothing

@@ -6,13 +6,13 @@
 Target::Target(int flags)
     : m_position(0.0f, 0.0f, 0.0f), m_direction(0.0f, 0.0f, -1.0f), m_range(-1.0f),
       m_facingLimit(0.0f), m_info(), m_flags(flags) {
-    m_flags |= 1;
+    m_flags |= Status::Enabled;
     u32 f = m_flags;
-    if ((f & 0x1C08) != 0) {
-        f |= 0x2000;
+    if ((f & (Status::LightDash | Status::Homing | Status::Weapon | Status::Lockon)) != 0) {
+        f |= Status::LookAt;
     }
-    if ((f & 0xF8000) == 0) {
-        f |= 0x8000;
+    if ((f & Status::GroupMask) == 0) {
+        f |= Status::GroupNone;
     }
     m_flags = f;
 }
@@ -20,13 +20,13 @@ Target::Target(int flags)
 Target::Target(const boost::weak_ptr<CharInfo> &info, int flags)
     : m_position(0.0f, 0.0f, 0.0f), m_direction(0.0f, 0.0f, -1.0f), m_range(-1.0f),
       m_facingLimit(0.0f), m_info(info), m_flags(flags) {
-    m_flags |= 1;
+    m_flags |= Status::Enabled;
     u32 f = m_flags;
-    if ((f & 0x1C08) != 0) {
-        f |= 0x2000;
+    if ((f & (Status::LightDash | Status::Homing | Status::Weapon | Status::Lockon)) != 0) {
+        f |= Status::LookAt;
     }
-    if ((f & 0xF8000) == 0) {
-        f |= 0x8000;
+    if ((f & Status::GroupMask) == 0) {
+        f |= Status::GroupNone;
     }
     m_flags = f;
 }
@@ -43,7 +43,7 @@ Vector3 Target::GetClosestPoint(const Vector3 *point) {
 
 void Target::SetDirection(const Vector3 &direction) {
     m_direction = direction;
-    m_flags |= 2;
+    m_flags |= Status::Directional;
 }
 
 void Target::Delete(Target *target) {
@@ -74,7 +74,7 @@ bool Target::IsEnabled(const boost::weak_ptr<Target> &target) {
     bool result;
     if (target.expired()) {
         result = false;
-    } else if (!(target.lock()->m_flags & 1)) {
+    } else if (!(target.lock()->m_flags & Status::Enabled)) {
         result = false;
     } else {
         result = true;

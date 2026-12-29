@@ -432,7 +432,7 @@ DevilDoomCtrlUnit_PsychoObject::DevilDoomCtrlUnit_PsychoObject(DevilDoomVarParam
         }
     }
 
-    m_target = Target::Create(0x800);
+    m_target = Target::Create(Target::Status::Weapon);
 }
 
 /* Takes the object off its list, destroys its models and parameters, stops its effect and

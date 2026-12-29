@@ -60,7 +60,7 @@ Balloon::Balloon(Task *parent, const BalloonParam &param) : Task(parent) {
         attack->m_damageCallback = AttackCallback(boost::bind(&Balloon::OnDamage, this, _1));
     }
 
-    m_target = Target::Create(0xC00);
+    m_target = Target::Create(Target::Status::Homing | Target::Status::Weapon);
     m_state = STATE_START;
     UpdateModelMatrix();
 }

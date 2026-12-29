@@ -53,7 +53,8 @@ Researcher::Researcher(Task *parent, SetAdapter *owner)
         CharCommandHandler(boost::bind(&Researcher::OnCommand, this, _1));
     ReadOwner(owner);
     m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "RESEARCHER.BIN");
-    m_target = Target::Create(boost::weak_ptr<CharInfo>(m_charInfo), 0xA000);
+    m_target = Target::Create(boost::weak_ptr<CharInfo>(m_charInfo),
+                              Target::Status::LookAt | Target::Status::GroupNone);
 
     m_missionTarget = GiMissionTarget::Create(Mission::Type::Hero, 0);
     m_missionTarget->SetFarDistance(s_object2FarDistance);

@@ -77,15 +77,15 @@ class SetBKTank : public PathObject {
      * set m_damageTimer to 0, request the effects 1 and 2 to stop (RequestStop) and clear
      * m_barrierShown: a result of exactly 0 requests no stop and leaves m_barrierShown as it was.
      * Then, whenever m_damageTimer is 0 (in that same update too, and after a result of exactly 0),
-     * it sets bit 0 of m_target's flags and clears m_jumpHomingHits. A speed of 1800 or more resets
-     * m_speed to 0 and stops the effects 0 and 7; once it is lower again, effect 0 (PlayStageEffect
-     * id 0x11) is created if it has expired and effect 8 (0x70) is created. On stopping, effect 9
-     * (0x6F) is created if it has expired and effect 0 stops; on starting to move, effect 0 (0x11)
-     * is created if it has expired and effect 9 stops. Effect 7 stops when m_speed falls below 180.
-     * Sounds at the character info's position: SE_Z1079_BKTANK3_LP (AudioManager::Play) while
-     * stationary, SE_Z1077_BKTANK1_LP (AudioManager::Play) while moving and SE_Z1090_WARPHOLE
-     * (AudioManager::Play) on starting to move. Stopping an effect here clears its ELEMENT_ACTIVE,
-     * and only effects that still exist are changed. */
+     * it sets Status::Enabled of m_target and clears m_jumpHomingHits. A speed of 1800 or more
+     * resets m_speed to 0 and stops the effects 0 and 7; once it is lower again, effect 0
+     * (PlayStageEffect id 0x11) is created if it has expired and effect 8 (0x70) is created. On
+     * stopping, effect 9 (0x6F) is created if it has expired and effect 0 stops; on starting to
+     * move, effect 0 (0x11) is created if it has expired and effect 9 stops. Effect 7 stops when
+     * m_speed falls below 180. Sounds at the character info's position: SE_Z1079_BKTANK3_LP
+     * (AudioManager::Play) while stationary, SE_Z1077_BKTANK1_LP (AudioManager::Play) while moving
+     * and SE_Z1090_WARPHOLE (AudioManager::Play) on starting to move. Stopping an effect here
+     * clears its ELEMENT_ACTIVE, and only effects that still exist are changed. */
     virtual void Update(float dt);
     /* Builds the character info (CreateGadgetCharInfo with ID_BK_TANK and "SetBKTank"), adds it to
      * the table of character infos (CharInfoTable::Add, result unused), sets its m_rotateOrder to
@@ -120,21 +120,22 @@ class SetBKTank : public PathObject {
 
     /* The damage callback (name inferred). An attack is blocked while m_hitTimer is above 0, when
      * its attack object no longer exists, and when it is only a body blow, a dash or fire. A jump
-     * or a homing attack increments m_jumpHomingHits, and when that is then 3 or more it clears bit
-     * 0 of m_target's flags (the pointer is not tested) and is blocked too. Otherwise the callback
-     * subtracts param's m_damage from m_health, sets m_hitTimer to 0.05 and m_damageTimer to 2, and
-     * creates an effect at param's m_point and m_normal (PlayStageEffect): effect 3 (0x71) when
-     * m_health is now above 149.98999 (it also fetches the effect manager and discards it), effect
-     * 4 (0x64) when it is above 50 and effect 6 (0x7F) otherwise, playing SE_Z1080_BKTANK4 for the
-     * first two and SE_Z1082_BKTANK6 for the last. When m_barrierShown is clear, it creates effect
-     * 1 (0x12) when m_health is above 149.98999, or effect 2 (0x63) when it is above 50, and sets
-     * m_barrierShown in either case. When m_barrierShown is set and m_health has dropped from above
-     * 149.98999 to that or less in this hit, it requests effect 1 to stop (RequestStop) and creates
-     * effect 2 (0x63); otherwise, when it has dropped from above 50 to 50 or less, it requests
-     * effect 2 to stop, creates effect 5 (0x13) and plays SE_Z1081_BKTANK5. The result is
-     * ATTACK_RESULT_DAMAGED while m_health stays above 0 and ATTACK_RESULT_DESTROYED otherwise. The
-     * effects 1, 2 and 5 are created at the GetNodeMatrix matrix, the sounds play at the character
-     * info's position, and a stop is requested only when the effect still exists. */
+     * or a homing attack increments m_jumpHomingHits, and when that is then 3 or more it clears
+     * Status::Enabled of m_target (the pointer is not tested) and is blocked too. Otherwise the
+     * callback subtracts param's m_damage from m_health, sets m_hitTimer to 0.05 and m_damageTimer
+     * to 2, and creates an effect at param's m_point and m_normal (PlayStageEffect): effect 3
+     * (0x71) when m_health is now above 149.98999 (it also fetches the effect manager and discards
+     * it), effect 4 (0x64) when it is above 50 and effect 6 (0x7F) otherwise, playing
+     * SE_Z1080_BKTANK4 for the first two and SE_Z1082_BKTANK6 for the last. When m_barrierShown is
+     * clear, it creates effect 1 (0x12) when m_health is above 149.98999, or effect 2 (0x63) when
+     * it is above 50, and sets m_barrierShown in either case. When m_barrierShown is set and
+     * m_health has dropped from above 149.98999 to that or less in this hit, it requests effect 1
+     * to stop (RequestStop) and creates effect 2 (0x63); otherwise, when it has dropped from above
+     * 50 to 50 or less, it requests effect 2 to stop, creates effect 5 (0x13) and plays
+     * SE_Z1081_BKTANK5. The result is ATTACK_RESULT_DAMAGED while m_health stays above 0 and
+     * ATTACK_RESULT_DESTROYED otherwise. The effects 1, 2 and 5 are created at the GetNodeMatrix
+     * matrix, the sounds play at the character info's position, and a stop is requested only when
+     * the effect still exists. */
     void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* The attack's callback before a hit (name inferred): stores (0, 1, 0) in param's m_direction
      * and 1 in m_speed and m_damage. */
@@ -174,9 +175,8 @@ class SetBKTank : public PathObject {
      * are blocked. Update clears it while m_damageTimer is 0. */
     /* 0x2C */ s32 m_jumpHomingHits;
     /* 0x30 */ State m_state;
-    /* 0x34 */ BitSet32 m_flags; /* Flag bits */
-    /* Target::Create(the character info, 0x22C00), created by Initialize */
-    /* 0x38 */ boost::shared_ptr<Target> m_target;
+    /* 0x34 */ BitSet32 m_flags;                   /* Flag bits */
+    /* 0x38 */ boost::shared_ptr<Target> m_target; /* created by Initialize */
     /* The character info's position at the end of Initialize and of each Update. */
     /* 0x40 */ Vector3 m_previousPosition;
     /* The distance from the character info's position to m_previousPosition divided by dt,

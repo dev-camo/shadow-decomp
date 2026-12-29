@@ -134,8 +134,8 @@ void EggLastMech::Init(SetAdapter *owner) {
     InitModel();
     InitCollision();
 
-    m_target = Target::Create(GetWeakSelf(), 0x800);
-    m_target->SetFlags(1);
+    m_target = Target::Create(GetWeakSelf(), Target::Status::Weapon);
+    m_target->SetFlags(Target::Status::Enabled);
 
     m_stateMachine = new StateMachine(this);
     m_stateMachine->m_current = AIState::Nop::Instance();

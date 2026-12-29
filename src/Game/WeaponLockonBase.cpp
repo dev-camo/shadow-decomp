@@ -212,7 +212,7 @@ void LockonTargetList::PruneExpired() {
     std::vector<boost::shared_ptr<LockonTarget> >::iterator it = m_targets.begin();
     while (it != m_targets.end()) {
         boost::shared_ptr<Target> target = (*it)->m_target.lock();
-        if (target.get() == 0 || !target->TestFlags(1)) {
+        if (target.get() == 0 || !target->TestFlags(Target::Status::Enabled)) {
             it = m_targets.erase(it);
         } else {
             ++it;
@@ -363,7 +363,7 @@ void LockonBaseImpl::DefaultSearch() {
     boost::shared_ptr<TargetSearchList> searchList;
     searchList.reset(TargetManager::Instance()->CreateSearchList());
     Vector3 dir = (m_ray.end - m_ray.start).Normalized();
-    searchList->KeepFlags(0x1800);
+    searchList->KeepFlags(Target::Status::Weapon | Target::Status::Lockon);
     /* cos(20 degrees): keep targets within a 20-degree cone about the search ray. */
     searchList->KeepInCone(m_ray.start, dir, 0.93969f);
     searchList->KeepInRange(m_ray.start, m_range);

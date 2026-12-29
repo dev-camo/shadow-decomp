@@ -22,18 +22,18 @@ static void StoreDistance(TargetEntry entry, const Vector3 &position) {
 }
 
 static bool IsInactive(TargetEntry entry) {
-    return !entry->lock()->TestFlags(1);
+    return !entry->lock()->TestFlags(Target::Status::Enabled);
 }
 
 static bool IsOutOfRange(TargetEntry entry, float rangeSquared) {
     return entry->lock()->m_distanceSquared > rangeSquared;
 }
 
-/* Targets with bit 1 clear pass from any direction. Otherwise, compare the direction from
- * the target's point to the search position with the target's facing vector. */
+/* Targets without Status::Directional pass from any direction. Otherwise, compare the direction
+ * from the target's point to the search position with the target's facing vector. */
 static bool IsNotFacing(TargetEntry entry, const Vector3 &position) {
     boost::shared_ptr<Target> target = entry->lock();
-    if (!target->TestFlags(2)) {
+    if (!target->TestFlags(Target::Status::Directional)) {
         return false;
     }
     Vector3 direction = (position - target->GetClosestPoint(&position)).Normalized();
@@ -187,8 +187,8 @@ int TargetManager::GetTargetCount() const {
 }
 
 void TargetManager::AddTarget(boost::shared_ptr<Target> target) {
-    if (!(target->m_flags & 0x800000)) {
-        target->m_flags |= 0x800000;
+    if (!(target->m_flags & Target::Status::Registered)) {
+        target->m_flags |= Target::Status::Registered;
         m_list.m_targets.push_back(boost::weak_ptr<Target>(target));
     }
 }

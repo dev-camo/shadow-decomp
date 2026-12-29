@@ -135,9 +135,9 @@ class ItemBox {
      * angles of camera unit 0's view, moves it to the icon's position and draws it. */
     void OnDraw(RednerDrawArgs &args);
     /* The character info's command handler (name inferred): a BindCommand clears FLAG_ENABLED and,
-     * when it is set, bit 0 of the Target's flags; a ReleaseCommand sets FLAG_ENABLED and, when it
-     * is clear, bit 0 of the Target's flags; a VacuumCommand, unless FLAG_TAKEN is set, makes a
-     * VacuumItemBox for the item (the item shown for a TYPE_ROULETTE box) and enters
+     * when it is set, Status::Enabled of the Target; a ReleaseCommand sets FLAG_ENABLED and, when
+     * it is clear, Status::Enabled of the Target; a VacuumCommand, unless FLAG_TAKEN is set, makes
+     * a VacuumItemBox for the item (the item shown for a TYPE_ROULETTE box) and enters
      * STATE_VACUUMED. */
     void OnCommand(CharCommand &command);
 

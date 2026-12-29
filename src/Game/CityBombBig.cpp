@@ -70,7 +70,8 @@ CityBombBig::CityBombBig(Task *parent, SetAdapter *owner) : Gadget(parent, owner
         }
     }
 
-    m_target = Target::Create(m_charInfo, 0xAC00);
+    m_target = Target::Create(m_charInfo, Target::Status::Homing | Target::Status::Weapon |
+                                              Target::Status::LookAt | Target::Status::GroupNone);
     m_missionTarget = GiMissionTarget::Create(Mission::Type::Dark, 0);
     m_missionTarget->SetFarDistance(s_objectFarDistance);
     m_missionTarget->SetVisible(true);

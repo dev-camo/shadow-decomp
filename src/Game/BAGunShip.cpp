@@ -100,8 +100,8 @@ BAGunShip::BAGunShip(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
         m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
     }
 
-    m_target = Target::Create(0x800);
-    m_target->ClearFlags(1);
+    m_target = Target::Create(Target::Status::Weapon);
+    m_target->ClearFlags(Target::Status::Enabled);
     UpdateModelMatrix();
 }
 
@@ -178,7 +178,7 @@ void BAGunShip::UpdateBody(float dt) {
                 AudioManager::Instance()->Play(SE_Z9046_BASHIP_WARP, &m_charInfo->m_position, 0,
                                                SE_OPTION_POSITION);
                 m_gunFlags.Set(FLAG_ENGINE_SOUND);
-                m_target->SetFlags(1);
+                m_target->SetFlags(Target::Status::Enabled);
             }
         }
 

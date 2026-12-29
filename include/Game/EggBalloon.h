@@ -167,7 +167,7 @@ class SetEggBalloon : public PathObject {
     void Aim();
     /* Keeps the frames 0x1E and 0x14 of the model as m_dropFrames, the frames 10 of the shot parts
      * of the given set as m_shotFrames and the frames 1-6 as m_sightFrames, and replaces each
-     * target with a new one (Target::Create(0x2800)). The model pointer is not tested. */
+     * target with a new one (for weapons). The model pointer is not tested. */
     void FindFrames(int set);
     /* STAGE_DAMAGE_25 releases the frames, the targets and both particle controls, switches the
      * model (not tested for null) to its second set, finds the frames of set 1 and, when there is a

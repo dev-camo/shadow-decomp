@@ -47,7 +47,7 @@ SetHintCollision::SetHintCollision(Task *parent, SetAdapter *owner) : Gadget(par
             m_charCollision->m_probe->UnkSlot2(-1);
         }
         if (m_target.get() != 0) {
-            m_target->ClearFlags(1);
+            m_target->ClearFlags(Target::Status::Enabled);
         }
     }
 }
@@ -76,7 +76,7 @@ void SetHintCollision::UpdateBody(float dt) {
                 m_charCollision->m_probe->UnkSlot1(-1);
             }
             if (m_target.get() != 0) {
-                m_target->SetFlags(1);
+                m_target->SetFlags(Target::Status::Enabled);
             }
         }
         break;
@@ -177,24 +177,24 @@ void SetHintCollision::CreateTarget() {
 
     switch (m_params.flag) {
     case TARGET_FLAG_H:
-        m_target = Target::Create(0x200000);
+        m_target = Target::Create(Target::Status::HeroMission);
         break;
     case TARGET_FLAG_D:
-        m_target = Target::Create(0x400000);
+        m_target = Target::Create(Target::Status::DarkMission);
         break;
     case TARGET_FLAG_E:
         break;
     case TARGET_FLAG_HD:
-        m_target = Target::Create(0x600000);
+        m_target = Target::Create(Target::Status::HeroMission | Target::Status::DarkMission);
         break;
     case TARGET_FLAG_HE:
-        m_target = Target::Create(0x200000);
+        m_target = Target::Create(Target::Status::HeroMission);
         break;
     case TARGET_FLAG_DE:
-        m_target = Target::Create(0x400000);
+        m_target = Target::Create(Target::Status::DarkMission);
         break;
     case TARGET_FLAG_HDE:
-        m_target = Target::Create(0x600000);
+        m_target = Target::Create(Target::Status::HeroMission | Target::Status::DarkMission);
         break;
     case TARGET_FLAG_NONE:
     default:

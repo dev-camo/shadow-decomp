@@ -143,10 +143,10 @@ class HealingUnit : public GadgetPickup::PickupBase {
     virtual void SetTransform(const Vector3 *position, const Angle3 *rotation);
     /* owner is not used. Clears m_flags and sets bit 1 of m_sweepFlags; builds m_charInfo (a
      * PickupCharInfo with ID_HEALING_UNIT), installs OnCommand as its command unit's handler,
-     * creates its target (CreateTarget with 30 and 0x80), calls its SetName with "HealingUnit" and
-     * installs OnSetGrabPosition as its grab position handler; loads the model from HEALINGUNIT.BIN
-     * and calls its CreateModel(0, 0) and EnableCollisionSetting(0, m_charInfo). None of the
-     * pointers is tested for null. */
+     * creates its target (CreateTarget with the range 30 and Vacuum), calls its SetName with
+     * "HealingUnit" and installs OnSetGrabPosition as its grab position handler; loads the model
+     * from HEALINGUNIT.BIN and calls its CreateModel(0, 0) and EnableCollisionSetting(0,
+     * m_charInfo). None of the pointers is tested for null. */
     virtual void Initialize(SetAdapter *owner);
     /* Runs UpdateMotion first while FLAG_MOVING is set, then advances the model when the model
      * pointer is not null, then the state:
@@ -208,7 +208,7 @@ class HealingUnit : public GadgetPickup::PickupBase {
     void OnSetGrabPosition(PickupCharInfo::SetGrabPositionArgs &args);
     /* m_charInfo's command handler; marks every command as received after handling it.
      * - PickupCommand, in STATE_WAITING with FLAG_PICKED clear: keeps the command's picker, clears
-     *   bit 0 of m_charInfo's target flags, calls the model's DisableCollision(0, -1), enters
+     *   Status::Enabled of m_charInfo's target, calls the model's DisableCollision(0, -1), enters
      *   STATE_PICKED and sets FLAG_PICKED and FLAG_MOVING.
      * - ThrowCommand and CastCommand, in STATE_HELD: copy the command's up direction to field_0x90,
      *   set field_0x8C to -320 units, reset m_charInfo's acceleration with Vector3::Clear and set

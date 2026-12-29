@@ -61,7 +61,7 @@ BAMine::BAMine(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
         attack->m_damageCallback = AttackCallback(boost::bind(&BAMine::OnDamage, this, _1));
     }
 
-    m_target = Target::Create(m_charInfo, 0x880);
+    m_target = Target::Create(m_charInfo, Target::Status::Vacuum | Target::Status::Weapon);
     UpdateModelMatrix();
 }
 

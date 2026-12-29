@@ -67,7 +67,7 @@ void HealingUnit::Initialize(SetAdapter *owner) {
     m_charInfo = boost::shared_ptr<PickupCharInfo>(new PickupCharInfo(ID_HEALING_UNIT));
     m_charInfo->m_commandUnit->m_handler =
         CharCommandHandler(boost::bind(&HealingUnit::OnCommand, this, _1));
-    m_charInfo->CreateTarget(boost::weak_ptr<CharInfo>(m_charInfo), 30.0f, 0x80);
+    m_charInfo->CreateTarget(boost::weak_ptr<CharInfo>(m_charInfo), 30.0f, Target::Status::Vacuum);
     m_charInfo->SetName("HealingUnit");
     m_charInfo->m_grabHandler = PickupCharInfo::SetGrabPositionHandler(
         boost::bind(&HealingUnit::OnSetGrabPosition, this, _1));
@@ -177,7 +177,7 @@ void HealingUnit::OnCommand(CharCommand &command) {
     case CharCommand::TYPE_PICKUP:
         if (m_state == STATE_WAITING && !m_flags.Test(FLAG_PICKED)) {
             m_picker = static_cast<PickupCommand &>(command).m_picker;
-            m_charInfo->m_target->ClearFlags(1);
+            m_charInfo->m_target->ClearFlags(Target::Status::Enabled);
             m_model->DisableCollision(0, -1);
             m_state = STATE_PICKED;
             m_flags.Set(FLAG_PICKED);
