@@ -11,7 +11,7 @@ namespace Effect {
 /* With launch information from the USA resource loader, an active arranger keeps its own copy of
  * that information in m_launchInfo (the destructor deletes it). Unchecked: when the allocation
  * fails, m_launchInfo becomes 0. */
-EffectArrangerUSA::EffectArrangerUSA(::Effect::System::UnkEffectElementData3 *definition,
+EffectArrangerUSA::EffectArrangerUSA(::Effect::System::EffectArrangerDefinition *definition,
                                      ::Effect::System::EffectLaunchInfo *info,
                                      ::Effect::System::EffectManager *manager)
     : ::Effect::RW3::EffectArrangerRW3(definition, info, manager) {

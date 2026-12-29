@@ -3,13 +3,13 @@
  * functions that the manager uses follow the functions of both (USA (GUPE8P) 0x80426070). */
 #include "Game/EffectManager.h"
 #include "Game/EffectLaunchInfo.h"
-#include "Game/UnkEffectFileData.h"
+#include "Game/EffectFileData.h"
 #include <cstring>
 
 namespace Effect {
 namespace System {
 
-EffectElement::EffectElement(UnkEffectElementData *definition, EffectLaunchInfo *info,
+EffectElement::EffectElement(EffectElementDefinition *definition, EffectLaunchInfo *info,
                              EffectManager *manager)
     : m_loopDepth(0), m_stoppedLoopDepth(0), m_size(sizeof(EffectElement)), m_elapsed(0.0f),
       m_timeScale(1.0f), m_timeScaleSource(0), m_flags(ELEMENT_ACTIVE), m_manager(manager),
@@ -94,7 +94,7 @@ bool EffectManager::RelocateEffectFile(void *data) {
     if (data == 0) {
         return false;
     }
-    UnkEffectFileData *file = static_cast<UnkEffectFileData *>(data);
+    EffectFileHeader *file = static_cast<EffectFileHeader *>(data);
     if (std::strncmp(file->signature, "EFFD", 4) != 0) {
         m_lastError = ERROR_BAD_SIGNATURE;
         return false;
@@ -108,41 +108,41 @@ bool EffectManager::RelocateEffectFile(void *data) {
     }
     std::uintptr_t base = reinterpret_cast<std::uintptr_t>(data);
     if (file->first != 0) {
-        file->first = reinterpret_cast<UnkEffectElementData *>(
+        file->first = reinterpret_cast<EffectElementDefinition *>(
             reinterpret_cast<std::uintptr_t>(file->first) + base);
     }
-    for (UnkEffectElementData *record = file->first; record != 0; record = record->next) {
+    for (EffectElementDefinition *record = file->first; record != 0; record = record->next) {
         switch (record->type) {
         case EFFECT_ELEMENT_PARTICLE:
-            RelocateParticle(static_cast<UnkEffectElementData2 *>(record), base);
+            RelocateParticle(static_cast<EffectParticleDefinition *>(record), base);
             break;
         case EFFECT_ELEMENT_ARRANGER:
-            RelocateArranger(static_cast<UnkEffectElementData3 *>(record), base);
+            RelocateArranger(static_cast<EffectArrangerDefinition *>(record), base);
             break;
         case EFFECT_ELEMENT_OBJECT:
-            RelocateObject(static_cast<UnkEffectElementData4 *>(record), base);
+            RelocateObject(static_cast<EffectObjectDefinition *>(record), base);
             break;
         case EFFECT_ELEMENT_PARTICLE_3D:
-            RelocateParticle3D(static_cast<UnkEffectElementData5 *>(record), base);
+            RelocateParticle3D(static_cast<EffectParticle3DDefinition *>(record), base);
             break;
         case EFFECT_ELEMENT_RAY:
-            RelocateRay(static_cast<UnkEffectElementData6 *>(record), base);
+            RelocateRay(static_cast<EffectRayDefinition *>(record), base);
             break;
         case EFFECT_ELEMENT_LOCUS:
-            RelocateLocus(static_cast<UnkEffectElementData7 *>(record), base);
+            RelocateLocus(static_cast<EffectLocusDefinition *>(record), base);
             break;
         case EFFECT_ELEMENT_GLOBAL_PARAM:
-            RelocateGlobalParam(static_cast<UnkEffectElementData8 *>(record), base);
+            RelocateGlobalParam(static_cast<EffectGlobalParamDefinition *>(record), base);
             break;
         case EFFECT_ELEMENT_LENS_FLARE:
-            RelocateLensFlare(static_cast<UnkEffectElementData9 *>(record), base);
+            RelocateLensFlare(static_cast<EffectLensFlareDefinition *>(record), base);
             break;
         case EFFECT_ELEMENT_SHIMMER:
-            RelocateShimmer(static_cast<UnkEffectElementData10 *>(record), base);
+            RelocateShimmer(static_cast<EffectShimmerDefinition *>(record), base);
             break;
         }
         if (record->next != 0) {
-            record->next = reinterpret_cast<UnkEffectElementData *>(
+            record->next = reinterpret_cast<EffectElementDefinition *>(
                 reinterpret_cast<std::uintptr_t>(record->next) + base);
         }
     }
@@ -153,7 +153,7 @@ bool EffectManager::RelocateEffectFile(void *data) {
 /* The functions below add to each pointer in place, while RelocateEffectFile assigns first and
  * next. This is inferred from the PS2 release (SLUS-21261): it stores through the address of the
  * pointer here (0x005D3F28, 0x005D3F30), but directly for those two (0x005D3EE0, 0x005D4158). */
-void EffectManager::RelocateParticle(UnkEffectElementData2 *data, std::uintptr_t base) {
+void EffectManager::RelocateParticle(EffectParticleDefinition *data, std::uintptr_t base) {
     if (data->particle.command != 0) {
         reinterpret_cast<std::uintptr_t &>(data->particle.command) += base;
     }
@@ -168,13 +168,13 @@ void EffectManager::RelocateParticle(UnkEffectElementData2 *data, std::uintptr_t
     }
 }
 
-void EffectManager::RelocateArranger(UnkEffectElementData3 *data, std::uintptr_t base) {
+void EffectManager::RelocateArranger(EffectArrangerDefinition *data, std::uintptr_t base) {
     if (data->command != 0) {
         reinterpret_cast<std::uintptr_t &>(data->command) += base;
     }
 }
 
-void EffectManager::RelocateObject(UnkEffectElementData4 *data, std::uintptr_t base) {
+void EffectManager::RelocateObject(EffectObjectDefinition *data, std::uintptr_t base) {
     if (data->model != 0) {
         reinterpret_cast<std::uintptr_t &>(data->model) += base;
     }
@@ -183,7 +183,7 @@ void EffectManager::RelocateObject(UnkEffectElementData4 *data, std::uintptr_t b
     }
 }
 
-void EffectManager::RelocateParticle3D(UnkEffectElementData5 *data, std::uintptr_t base) {
+void EffectManager::RelocateParticle3D(EffectParticle3DDefinition *data, std::uintptr_t base) {
     if (data->particle.command != 0) {
         reinterpret_cast<std::uintptr_t &>(data->particle.command) += base;
     }
@@ -201,7 +201,7 @@ void EffectManager::RelocateParticle3D(UnkEffectElementData5 *data, std::uintptr
     }
 }
 
-void EffectManager::RelocateRay(UnkEffectElementData6 *data, std::uintptr_t base) {
+void EffectManager::RelocateRay(EffectRayDefinition *data, std::uintptr_t base) {
     if (data->command != 0) {
         reinterpret_cast<std::uintptr_t &>(data->command) += base;
     }
@@ -213,7 +213,7 @@ void EffectManager::RelocateRay(UnkEffectElementData6 *data, std::uintptr_t base
     }
 }
 
-void EffectManager::RelocateLocus(UnkEffectElementData7 *data, std::uintptr_t base) {
+void EffectManager::RelocateLocus(EffectLocusDefinition *data, std::uintptr_t base) {
     if (data->command != 0) {
         reinterpret_cast<std::uintptr_t &>(data->command) += base;
     }
@@ -222,13 +222,13 @@ void EffectManager::RelocateLocus(UnkEffectElementData7 *data, std::uintptr_t ba
     }
 }
 
-void EffectManager::RelocateGlobalParam(UnkEffectElementData8 *data, std::uintptr_t base) {
+void EffectManager::RelocateGlobalParam(EffectGlobalParamDefinition *data, std::uintptr_t base) {
     if (data->paramData != 0) {
         reinterpret_cast<std::uintptr_t &>(data->paramData) += base;
     }
 }
 
-void EffectManager::RelocateLensFlare(UnkEffectElementData9 *data, std::uintptr_t base) {
+void EffectManager::RelocateLensFlare(EffectLensFlareDefinition *data, std::uintptr_t base) {
     if (data->field_0x44 != 0) {
         reinterpret_cast<std::uintptr_t &>(data->field_0x44) += base;
     }
@@ -240,7 +240,7 @@ void EffectManager::RelocateLensFlare(UnkEffectElementData9 *data, std::uintptr_
     }
 }
 
-void EffectManager::RelocateShimmer(UnkEffectElementData10 *data, std::uintptr_t base) {
+void EffectManager::RelocateShimmer(EffectShimmerDefinition *data, std::uintptr_t base) {
     if (data->parameters != 0) {
         reinterpret_cast<std::uintptr_t &>(data->parameters) += base;
     }
@@ -249,7 +249,7 @@ void EffectManager::RelocateShimmer(UnkEffectElementData10 *data, std::uintptr_t
     }
 }
 
-EffectElement *EffectManager::CreateElement(UnkEffectElementData *definition,
+EffectElement *EffectManager::CreateElement(EffectElementDefinition *definition,
                                             EffectLaunchInfo *info) {
     return 0;
 }
@@ -265,7 +265,7 @@ boost::weak_ptr<EffectElement> EffectManager::Create(EffectLaunchInfo *info, int
         return result;
     }
 
-    UnkEffectElementData *definition = info->m_file->first;
+    EffectElementDefinition *definition = info->m_file->first;
     while (definition != 0) {
         if (definition->id == id) {
             break;

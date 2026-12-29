@@ -3,7 +3,7 @@
  * last-defined first). */
 #include "Game/EffectRayUSA.h"
 #include "Game/EffectCommandExec.h"
-#include "Game/UnkEffectFileData.h"
+#include "Game/EffectFileData.h"
 
 namespace SonicteamUSA {
 namespace System {
@@ -13,7 +13,7 @@ namespace Effect {
  * by EFFECT_DEF_ALPHA_BLEND and EFFECT_DEF_PUNCH_THROUGH; EFFECT_BLEND_ADD and
  * EFFECT_BLEND_MULTIPLY: RENDER_GROUP_ADD; EFFECT_BLEND_SUB: RENDER_GROUP_SUB; other values leave
  * the base's value). */
-EffectRayUSA::EffectRayUSA(::Effect::System::UnkEffectElementData6 *definition,
+EffectRayUSA::EffectRayUSA(::Effect::System::EffectRayDefinition *definition,
                            ::Effect::System::EffectLaunchInfo *info,
                            ::Effect::System::EffectManager *manager)
     : ::Effect::RW3::EffectRayRW3(definition, info, manager) {

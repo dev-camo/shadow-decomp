@@ -1,14 +1,14 @@
 /* EffectParticle methods; original filename unknown. */
 #include "Game/EffectParticle.h"
 #include "Game/EffectCommandExec.h"
-#include "Game/UnkEffectFileData.h"
+#include "Game/EffectFileData.h"
 #include "Game/EffectPool.h"
 #include <cmath>
 
 namespace Effect {
 namespace System {
 
-EffectParticleExecUnit::EffectParticleExecUnit(const UnkEffectElementData2 *definition,
+EffectParticleExecUnit::EffectParticleExecUnit(const EffectParticleDefinition *definition,
                                                EffectPool *commandPool)
     : m_rotation(0.0f, 0.0f, 0.0f),
       m_scale(definition->particle.scale, definition->particle.scale, definition->particle.scale),
@@ -21,7 +21,7 @@ EffectParticleExecUnit::EffectParticleExecUnit(const UnkEffectElementData2 *defi
     m_color[3] = (definition->color[0] & 0xFF) << MATERIAL_FRACTION_BITS;
 }
 
-EffectParticleExecUnit::EffectParticleExecUnit(const UnkEffectElementData5 *definition,
+EffectParticleExecUnit::EffectParticleExecUnit(const EffectParticle3DDefinition *definition,
                                                EffectPool *commandPool)
     : m_rotation(0.0f, 0.0f, 0.0f),
       m_scale(definition->particle.scale, definition->particle.scale, definition->particle.scale),
@@ -135,7 +135,7 @@ void EffectParticleExecUnit::ParseCommands() {
     }
 }
 
-EffectParticle::EffectParticle(UnkEffectElementData *definition, EffectLaunchInfo *info,
+EffectParticle::EffectParticle(EffectElementDefinition *definition, EffectLaunchInfo *info,
                                EffectManager *manager)
     : EffectElement(definition, info, manager), m_head(0), m_tail(0), m_commandFlags(0),
       m_definitionFlags(0), m_count(0), m_gravity(0.0f), m_friction(0.0f), m_command(0),
@@ -148,14 +148,16 @@ EffectParticle::EffectParticle(UnkEffectElementData *definition, EffectLaunchInf
     /* Only the two original particle definition variants provide these embedded records. */
     switch (m_definition->type) {
     case EFFECT_ELEMENT_PARTICLE: {
-        const UnkEffectElementData2 *data = static_cast<const UnkEffectElementData2 *>(definition);
+        const EffectParticleDefinition *data =
+            static_cast<const EffectParticleDefinition *>(definition);
         m_definitionFlags |= data->renderFlags;
         m_particleData = &data->particle;
         m_emitterData = &data->emitter;
         break;
     }
     case EFFECT_ELEMENT_PARTICLE_3D: {
-        const UnkEffectElementData5 *data = static_cast<const UnkEffectElementData5 *>(definition);
+        const EffectParticle3DDefinition *data =
+            static_cast<const EffectParticle3DDefinition *>(definition);
         m_definitionFlags |= data->renderFlags;
         m_particleData = &data->particle;
         m_emitterData = &data->emitter;
@@ -368,11 +370,11 @@ void EffectParticle::EmitParticles(float deltaTime) {
         switch (m_definition->type) {
         case EFFECT_ELEMENT_PARTICLE:
             particle = new EffectParticleExecUnit(
-                static_cast<const UnkEffectElementData2 *>(m_definition), m_commandPool);
+                static_cast<const EffectParticleDefinition *>(m_definition), m_commandPool);
             break;
         case EFFECT_ELEMENT_PARTICLE_3D:
             particle = new EffectParticleExecUnit(
-                static_cast<const UnkEffectElementData5 *>(m_definition), m_commandPool);
+                static_cast<const EffectParticle3DDefinition *>(m_definition), m_commandPool);
             break;
         }
         if (particle == 0) {

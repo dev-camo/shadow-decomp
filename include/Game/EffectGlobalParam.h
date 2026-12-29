@@ -7,14 +7,14 @@
 namespace Effect {
 namespace System {
 
-struct UnkEffectElementData8;
+struct EffectGlobalParamDefinition;
 struct EffectGlobalParamData;
 
 /* Class and base names are recorded in RTTI.
  * Method/member names and parameter qualifiers are inferred. */
 class EffectGlobalParam : public EffectElement {
   public:
-    EffectGlobalParam(UnkEffectElementData8 *definition, EffectLaunchInfo *info,
+    EffectGlobalParam(EffectGlobalParamDefinition *definition, EffectLaunchInfo *info,
                       EffectManager *manager);
     virtual ~EffectGlobalParam();
     virtual void Update(float deltaTime);

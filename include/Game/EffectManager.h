@@ -9,16 +9,16 @@
 namespace Effect {
 namespace System {
 
-struct UnkEffectFileData;
-struct UnkEffectElementData2;
-struct UnkEffectElementData3;
-struct UnkEffectElementData4;
-struct UnkEffectElementData5;
-struct UnkEffectElementData6;
-struct UnkEffectElementData7;
-struct UnkEffectElementData8;
-struct UnkEffectElementData9;
-struct UnkEffectElementData10;
+struct EffectFileHeader;
+struct EffectParticleDefinition;
+struct EffectArrangerDefinition;
+struct EffectObjectDefinition;
+struct EffectParticle3DDefinition;
+struct EffectRayDefinition;
+struct EffectLocusDefinition;
+struct EffectGlobalParamDefinition;
+struct EffectLensFlareDefinition;
+struct EffectShimmerDefinition;
 
 /* Class name from RTTI; method names, qualifiers and member names are inferred from use. */
 class EffectManager {
@@ -42,7 +42,8 @@ class EffectManager {
     virtual boost::weak_ptr<EffectElement> Create(EffectLaunchInfo *info, int id);
     virtual boost::weak_ptr<EffectElement> Create(const boost::shared_ptr<EffectLaunchInfo> &info,
                                                   int id);
-    virtual EffectElement *CreateElement(UnkEffectElementData *definition, EffectLaunchInfo *info);
+    virtual EffectElement *CreateElement(EffectElementDefinition *definition,
+                                         EffectLaunchInfo *info);
 
     void Render(int group);
     void Update(float deltaTime);
@@ -56,15 +57,15 @@ class EffectManager {
      * of the file, and 0 stays 0. They are expanded in RelocateEffectFile. The RC1 prototype
      * (disc ID GUPP8P) has them as functions with the same code (0x80422358-0x80422547). The
      * names are inferred. */
-    void RelocateParticle(UnkEffectElementData2 *data, std::uintptr_t base);
-    void RelocateArranger(UnkEffectElementData3 *data, std::uintptr_t base);
-    void RelocateObject(UnkEffectElementData4 *data, std::uintptr_t base);
-    void RelocateParticle3D(UnkEffectElementData5 *data, std::uintptr_t base);
-    void RelocateRay(UnkEffectElementData6 *data, std::uintptr_t base);
-    void RelocateLocus(UnkEffectElementData7 *data, std::uintptr_t base);
-    void RelocateGlobalParam(UnkEffectElementData8 *data, std::uintptr_t base);
-    void RelocateLensFlare(UnkEffectElementData9 *data, std::uintptr_t base);
-    void RelocateShimmer(UnkEffectElementData10 *data, std::uintptr_t base);
+    void RelocateParticle(EffectParticleDefinition *data, std::uintptr_t base);
+    void RelocateArranger(EffectArrangerDefinition *data, std::uintptr_t base);
+    void RelocateObject(EffectObjectDefinition *data, std::uintptr_t base);
+    void RelocateParticle3D(EffectParticle3DDefinition *data, std::uintptr_t base);
+    void RelocateRay(EffectRayDefinition *data, std::uintptr_t base);
+    void RelocateLocus(EffectLocusDefinition *data, std::uintptr_t base);
+    void RelocateGlobalParam(EffectGlobalParamDefinition *data, std::uintptr_t base);
+    void RelocateLensFlare(EffectLensFlareDefinition *data, std::uintptr_t base);
+    void RelocateShimmer(EffectShimmerDefinition *data, std::uintptr_t base);
 
     /* 0x04 */ boost::shared_ptr<EffectElement> m_updateHead;
     /* 0x0C */ boost::shared_ptr<EffectElement> m_updateTail;

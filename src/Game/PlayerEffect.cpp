@@ -28,7 +28,7 @@
 #include "Game/SoundBase.h"
 #include "Game/TestEffBelt.h"
 #include "Game/ToRwMatrix.h"
-#include "Game/UnkEffectFileData.h"
+#include "Game/EffectFileData.h"
 #include "Game/EffectScreenParamsRW3.h"
 #include "Game/GameState.h"
 #include "Game/CharacterResourceManager.h"

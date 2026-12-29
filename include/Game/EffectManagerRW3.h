@@ -41,7 +41,7 @@ class EffectManagerRW3 : public System::EffectManager {
   public:
     EffectManagerRW3();
     virtual ~EffectManagerRW3();
-    virtual System::EffectElement *CreateElement(System::UnkEffectElementData *definition,
+    virtual System::EffectElement *CreateElement(System::EffectElementDefinition *definition,
                                                  System::EffectLaunchInfo *info);
     virtual void DrawVolumeShadow(RpClump *clump, bool add, int overlapMax, const RwRGBA &color);
     /* The volume-shadow steps, called by the volume-shadow manager of EffectManagerUSA before its

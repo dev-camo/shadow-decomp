@@ -2,7 +2,7 @@
 #include "Game/EffectLocus.h"
 #include "Game/EffectLocusExecUnit.h"
 #include "Game/EffectCommandExec.h"
-#include "Game/UnkEffectFileData.h"
+#include "Game/EffectFileData.h"
 #include "Game/EffectPool.h"
 #include <cmath>
 
@@ -18,7 +18,7 @@ EffectLocusExecUnit::EffectLocusExecUnit() {
 
 EffectLocusExecUnit::~EffectLocusExecUnit() {}
 
-EffectLocus::EffectLocus(UnkEffectElementData7 *definition, EffectLaunchInfo *info,
+EffectLocus::EffectLocus(EffectLocusDefinition *definition, EffectLaunchInfo *info,
                          EffectManager *manager)
     : EffectElement(definition, info, manager), m_head(0), m_tail(0), m_previousUnit(0),
       m_commandFlags(0), m_definitionFlags(0), m_unitCount(0), m_accumulatedTime(0.0f),
@@ -337,8 +337,8 @@ void EffectLocus::EmitUnits(float deltaTime) {
 }
 
 inline void EffectLocus::ExpireUnits(float deltaTime) {
-    const UnkEffectElementData7 *definition =
-        static_cast<const UnkEffectElementData7 *>(m_definition);
+    const EffectLocusDefinition *definition =
+        static_cast<const EffectLocusDefinition *>(m_definition);
     if ((m_definitionFlags & EFFECT_DEF_INFINITE_LIFETIME) != 0) {
         return;
     }
@@ -407,8 +407,8 @@ void EffectLocus::Update(float deltaTime) {
     }
     m_addedCount = 0;
     m_removedCount = 0;
-    const UnkEffectElementData7 *definition =
-        static_cast<const UnkEffectElementData7 *>(m_definition);
+    const EffectLocusDefinition *definition =
+        static_cast<const EffectLocusDefinition *>(m_definition);
     if ((m_flags & ELEMENT_UPDATED) != 0) {
         m_elapsed += deltaTime;
     }

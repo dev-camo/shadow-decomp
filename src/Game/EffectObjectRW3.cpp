@@ -6,7 +6,7 @@
 namespace Effect {
 namespace RW3 {
 
-EffectObjectRW3::EffectObjectRW3(System::UnkEffectElementData4 *definition,
+EffectObjectRW3::EffectObjectRW3(System::EffectObjectDefinition *definition,
                                  System::EffectLaunchInfo *info, System::EffectManager *manager)
     : System::EffectObject(definition, info, manager), m_clump(0), field_0x128(0), m_world(0),
       m_inWorld(0) {

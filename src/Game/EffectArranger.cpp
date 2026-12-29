@@ -1,7 +1,7 @@
 /* EffectArranger routines; original filename unknown. */
 #include "Game/EffectArranger.h"
 #include "Game/EffectCommandExec.h"
-#include "Game/UnkEffectFileData.h"
+#include "Game/EffectFileData.h"
 #include "Game/EffectPool.h"
 
 namespace Effect {
@@ -18,7 +18,7 @@ static inline bool HasLaunchCommand(EffectCommandExec *command) {
     return false;
 }
 
-EffectArranger::EffectArranger(UnkEffectElementData3 *definition, EffectLaunchInfo *info,
+EffectArranger::EffectArranger(EffectArrangerDefinition *definition, EffectLaunchInfo *info,
                                EffectManager *manager)
     : EffectElement(definition, info, manager), m_commandFlags(0), m_definitionFlags(0),
       m_launchInfo(0), m_command(0), m_commandHead(0), m_commandTail(0), m_commandPool(0),
@@ -222,8 +222,8 @@ void EffectArranger::Update(float deltaTime) {
         }
         return;
     }
-    const UnkEffectElementData3 *definition =
-        static_cast<const UnkEffectElementData3 *>(m_definition);
+    const EffectArrangerDefinition *definition =
+        static_cast<const EffectArrangerDefinition *>(m_definition);
     if ((m_flags & ELEMENT_UPDATED) != 0) {
         m_elapsed += deltaTime;
     }

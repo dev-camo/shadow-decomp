@@ -9,13 +9,13 @@ namespace System {
 
 class EffectCommandExec;
 struct EffectCommandData;
-struct UnkEffectElementData3;
+struct EffectArrangerDefinition;
 struct EffectPool;
 
 /* Class/base identity from RTTI; member and non-placeholder method names are inferred. */
 class EffectArranger : public EffectElement {
   public:
-    EffectArranger(UnkEffectElementData3 *definition, EffectLaunchInfo *info,
+    EffectArranger(EffectArrangerDefinition *definition, EffectLaunchInfo *info,
                    EffectManager *manager);
     virtual ~EffectArranger();
     virtual void Update(float deltaTime);

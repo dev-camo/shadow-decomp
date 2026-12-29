@@ -12,7 +12,7 @@
 #include "Game/EffectRayUSA.h"
 #include "Game/EffectShimmerUSA.h"
 #include "Game/EffectSystemUSA.h"
-#include "Game/UnkEffectFileData.h"
+#include "Game/EffectFileData.h"
 #include "rw/rwcore.h"
 
 namespace SonicteamUSA {
@@ -25,35 +25,40 @@ namespace Effect {
  * manager. Unchecked: definition must be non-null and its dynamic type must match its tag; each
  * new expression returns 0 when allocation fails. */
 ::Effect::System::EffectElement *
-EffectManagerUSA::CreateElement(::Effect::System::UnkEffectElementData *definition,
+EffectManagerUSA::CreateElement(::Effect::System::EffectElementDefinition *definition,
                                 ::Effect::System::EffectLaunchInfo *info) {
     EffectLaunchInfoUSA *usaInfo = dynamic_cast<EffectLaunchInfoUSA *>(info);
     if (usaInfo != 0) {
         switch (definition->type) {
         case ::Effect::System::EFFECT_ELEMENT_PARTICLE:
             return new EffectParticleUSA(
-                static_cast< ::Effect::System::UnkEffectElementData2 *>(definition), usaInfo, this);
+                static_cast< ::Effect::System::EffectParticleDefinition *>(definition), usaInfo,
+                this);
         case ::Effect::System::EFFECT_ELEMENT_ARRANGER:
             return new EffectArrangerUSA(
-                static_cast< ::Effect::System::UnkEffectElementData3 *>(definition), usaInfo, this);
+                static_cast< ::Effect::System::EffectArrangerDefinition *>(definition), usaInfo,
+                this);
         case ::Effect::System::EFFECT_ELEMENT_OBJECT:
             return new EffectObjectUSA(
-                static_cast< ::Effect::System::UnkEffectElementData4 *>(definition), usaInfo, this);
+                static_cast< ::Effect::System::EffectObjectDefinition *>(definition), usaInfo,
+                this);
         case ::Effect::System::EFFECT_ELEMENT_PARTICLE_3D:
             return new EffectParticle3DUSA(
-                static_cast< ::Effect::System::UnkEffectElementData5 *>(definition), usaInfo, this);
+                static_cast< ::Effect::System::EffectParticle3DDefinition *>(definition), usaInfo,
+                this);
         case ::Effect::System::EFFECT_ELEMENT_RAY:
             return new EffectRayUSA(
-                static_cast< ::Effect::System::UnkEffectElementData6 *>(definition), usaInfo, this);
+                static_cast< ::Effect::System::EffectRayDefinition *>(definition), usaInfo, this);
         case ::Effect::System::EFFECT_ELEMENT_LOCUS:
             return new EffectLocusUSA(
-                static_cast< ::Effect::System::UnkEffectElementData7 *>(definition), usaInfo, this);
+                static_cast< ::Effect::System::EffectLocusDefinition *>(definition), usaInfo, this);
         case ::Effect::System::EFFECT_ELEMENT_GLOBAL_PARAM:
             return new EffectGlobalParamUSA(
-                static_cast< ::Effect::System::UnkEffectElementData8 *>(definition), usaInfo, this);
+                static_cast< ::Effect::System::EffectGlobalParamDefinition *>(definition), usaInfo,
+                this);
         case ::Effect::System::EFFECT_ELEMENT_SHIMMER:
             return new EffectShimmerUSA(
-                static_cast< ::Effect::System::UnkEffectElementData10 *>(definition), usaInfo,
+                static_cast< ::Effect::System::EffectShimmerDefinition *>(definition), usaInfo,
                 this);
         }
     }

@@ -8,7 +8,7 @@ struct RwFrame;
 
 namespace Effect {
 namespace System {
-struct UnkEffectElementData2;
+struct EffectParticleDefinition;
 }
 namespace RW3 {
 
@@ -19,7 +19,7 @@ class EffectParticleRW3 : public System::EffectParticle {
     /* Matching workaround: non-const definition schedules definition->blendMode after the
      * PTANKEXT stores (USA (GUPE8P) 0x80433DC8), matching sibling RW3/USA constructors. Revisit
      * when the base EffectParticle constructor's parameter type is settled. */
-    EffectParticleRW3(System::UnkEffectElementData2 *definition, System::EffectLaunchInfo *info,
+    EffectParticleRW3(System::EffectParticleDefinition *definition, System::EffectLaunchInfo *info,
                       System::EffectManager *manager);
     virtual ~EffectParticleRW3();
     virtual void Update(float deltaTime);

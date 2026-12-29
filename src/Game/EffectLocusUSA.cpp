@@ -3,7 +3,7 @@
  * last-defined first). */
 #include "Game/EffectLocusUSA.h"
 #include "Game/EffectCommandExec.h"
-#include "Game/UnkEffectFileData.h"
+#include "Game/EffectFileData.h"
 
 namespace SonicteamUSA {
 namespace System {
@@ -11,7 +11,7 @@ namespace Effect {
 
 /* Initializes EffectLocusUSA and adjusts m_size for this subclass (requires non-null definition
  * when ELEMENT_ACTIVE is set in m_flags). */
-EffectLocusUSA::EffectLocusUSA(::Effect::System::UnkEffectElementData7 *definition,
+EffectLocusUSA::EffectLocusUSA(::Effect::System::EffectLocusDefinition *definition,
                                ::Effect::System::EffectLaunchInfo *info,
                                ::Effect::System::EffectManager *manager)
     : ::Effect::RW3::EffectLocusRW3(definition, info, manager) {

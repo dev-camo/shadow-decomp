@@ -1,7 +1,7 @@
 /* EffectShimmer methods; original filename unknown. */
 #include "Game/EffectShimmer.h"
 #include "Game/EffectCommandExec.h"
-#include "Game/UnkEffectFileData.h"
+#include "Game/EffectFileData.h"
 #include "Game/EffectPool.h"
 
 namespace Effect {
@@ -71,7 +71,7 @@ class EffCmdWaveLengthExec : public EffCmdSingleExec {
 };
 CHECK_SIZEOF(EffCmdWaveLengthExec, 0x28);
 
-EffectShimmer::EffectShimmer(UnkEffectElementData10 *definition, EffectLaunchInfo *info,
+EffectShimmer::EffectShimmer(EffectShimmerDefinition *definition, EffectLaunchInfo *info,
                              EffectManager *manager)
     : EffectElement(definition, info, manager), m_commandFlags(0), m_definitionFlags(0),
       m_command(0), m_commandHead(0), m_commandTail(0), m_commandPool(0) {

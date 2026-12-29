@@ -1,13 +1,13 @@
 /* EffectObject methods; original filename unknown. */
 #include "Game/EffectObject.h"
 #include "Game/EffectCommandExec.h"
-#include "Game/UnkEffectFileData.h"
+#include "Game/EffectFileData.h"
 #include "Game/EffectPool.h"
 
 namespace Effect {
 namespace System {
 
-EffectObject::EffectObject(UnkEffectElementData4 *definition, EffectLaunchInfo *info,
+EffectObject::EffectObject(EffectObjectDefinition *definition, EffectLaunchInfo *info,
                            EffectManager *manager)
     : EffectElement(definition, info, manager), m_commandFlags(0), m_definitionFlags(0),
       m_command(0), m_commandHead(0), m_commandTail(0), m_pool(0) {
@@ -157,8 +157,8 @@ void EffectObject::Update(float deltaTime) {
         m_flags &= ~ELEMENT_ACTIVE;
         return;
     }
-    const UnkEffectElementData4 *definition =
-        static_cast<const UnkEffectElementData4 *>(m_definition);
+    const EffectObjectDefinition *definition =
+        static_cast<const EffectObjectDefinition *>(m_definition);
     if (m_flags & ELEMENT_UPDATED) {
         m_elapsed += deltaTime;
     }

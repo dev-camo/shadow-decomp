@@ -13,7 +13,7 @@ namespace Effect {
  * to RENDER_GROUP_SHIMMER. */
 class EffectShimmerUSA : public ::Effect::RW3::EffectShimmerRW3 {
   public:
-    EffectShimmerUSA(::Effect::System::UnkEffectElementData10 *definition,
+    EffectShimmerUSA(::Effect::System::EffectShimmerDefinition *definition,
                      ::Effect::System::EffectLaunchInfo *info,
                      ::Effect::System::EffectManager *manager)
         : EffectShimmerRW3(definition, info, manager) {

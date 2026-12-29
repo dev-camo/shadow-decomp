@@ -5,7 +5,7 @@
 #include "Game/EffectLaunchInfoUSA.h"
 #include "Game/ResourceOneFile.h"
 #include "Game/SetClumpWorld.h"
-#include "Game/UnkEffectFileData.h"
+#include "Game/EffectFileData.h"
 #include "Game/UnkRegistry_8010A458.h"
 #include "Game/LandManager.h"
 #include "Game/ClumpAttribute.h"
@@ -20,7 +20,7 @@
 namespace Effect {
 namespace PJS {
 
-EffectObjectPJS::EffectObjectPJS(System::UnkEffectElementData4 *definition,
+EffectObjectPJS::EffectObjectPJS(System::EffectObjectDefinition *definition,
                                  System::EffectLaunchInfo *info, System::EffectManager *manager)
     : EffectObjectUSA(definition, info, manager), m_key() {
     m_size -= sizeof(EffectObjectUSA);

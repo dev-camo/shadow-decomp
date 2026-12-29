@@ -22,7 +22,7 @@ namespace Effect {
  * depth of 1 an inline function that calls another inline function is not expanded at its call
  * sites, so they stay out of line; 0x8002759C and 0x800275C0 are the copies the linker kept. */
 struct EffectLaunchInfoUSA : public ::Effect::System::EffectLaunchInfo {
-    EffectLaunchInfoUSA(::Effect::System::UnkEffectFileData *file, ResourceOneFile *resource)
+    EffectLaunchInfoUSA(::Effect::System::EffectFileHeader *file, ResourceOneFile *resource)
         : EffectLaunchInfo(file), m_resource(resource) {}
     virtual ~EffectLaunchInfoUSA() {}
 

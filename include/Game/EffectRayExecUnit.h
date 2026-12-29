@@ -11,12 +11,12 @@ namespace System {
 class EffectCommandExec;
 struct EffectCommandData;
 struct EffectPool;
-struct UnkEffectElementData6;
+struct EffectRayDefinition;
 
 /* Class name comes from RTTI; method/member names, signature types and qualifiers are inferred. */
 class EffectRayExecUnit {
   public:
-    EffectRayExecUnit(const UnkEffectElementData6 *definition, EffectPool *commandPool);
+    EffectRayExecUnit(const EffectRayDefinition *definition, EffectPool *commandPool);
     virtual ~EffectRayExecUnit();
 
     void ParseCommands();

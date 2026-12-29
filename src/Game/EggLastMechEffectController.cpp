@@ -4,7 +4,7 @@
 #include "Game/EffectElement.h"
 #include "Game/EffectLauncher.h"
 #include "Game/EggLastMech.h"
-#include "Game/UnkEffectFileData.h"
+#include "Game/EffectFileData.h"
 #include "Game/AudioManager.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"

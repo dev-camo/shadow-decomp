@@ -2,12 +2,12 @@
 #include "Game/EffectGlobalParamRW3.h"
 #include "Game/EffectManagerRW3.h"
 #include "Game/EffectGlobalParamData.h"
-#include "Game/UnkEffectFileData.h"
+#include "Game/EffectFileData.h"
 
 namespace Effect {
 namespace RW3 {
 
-EffectGlobalParamRW3::EffectGlobalParamRW3(System::UnkEffectElementData8 *definition,
+EffectGlobalParamRW3::EffectGlobalParamRW3(System::EffectGlobalParamDefinition *definition,
                                            System::EffectLaunchInfo *info,
                                            System::EffectManager *manager)
     : System::EffectGlobalParam(definition, info, manager) {

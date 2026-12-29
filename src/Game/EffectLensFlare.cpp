@@ -1,11 +1,11 @@
 /* EffectLensFlare methods; original filename unknown. */
 #include "Game/EffectLensFlare.h"
-#include "Game/UnkEffectFileData.h"
+#include "Game/EffectFileData.h"
 
 namespace Effect {
 namespace System {
 
-EffectLensFlare::EffectLensFlare(UnkEffectElementData9 *definition, EffectLaunchInfo *info,
+EffectLensFlare::EffectLensFlare(EffectLensFlareDefinition *definition, EffectLaunchInfo *info,
                                  EffectManager *manager)
     : EffectElement(definition, info, manager), m_definitionFlags(0) {
     m_size -= sizeof(EffectElement);

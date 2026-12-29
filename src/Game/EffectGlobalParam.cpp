@@ -1,12 +1,12 @@
 /* EffectGlobalParam methods; original filename unknown. */
 #include "Game/EffectGlobalParam.h"
-#include "Game/UnkEffectFileData.h"
+#include "Game/EffectFileData.h"
 
 namespace Effect {
 namespace System {
 
-EffectGlobalParam::EffectGlobalParam(UnkEffectElementData8 *definition, EffectLaunchInfo *info,
-                                     EffectManager *manager)
+EffectGlobalParam::EffectGlobalParam(EffectGlobalParamDefinition *definition,
+                                     EffectLaunchInfo *info, EffectManager *manager)
     : EffectElement(definition, info, manager), m_definitionFlags(0) {
     m_size -= sizeof(EffectElement);
     m_size += sizeof(EffectGlobalParam);

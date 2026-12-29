@@ -7,7 +7,7 @@
 #include "Game/EffectSystem.h"
 #include "Game/EffectManager.h"
 #include "Game/EffectArranger.h"
-#include "Game/UnkEffectFileData.h"
+#include "Game/EffectFileData.h"
 /* Matching workaround: <cmath> is included as in EffectRayRW3.cpp. The constructors of the vector,
  * scale and color commands address each of their .rodata constants separately. */
 #include <cmath>

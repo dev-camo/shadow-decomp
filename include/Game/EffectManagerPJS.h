@@ -29,7 +29,7 @@ class EffectManagerPJS
   public:
     EffectManagerPJS() {}
     virtual ~EffectManagerPJS() {}
-    virtual System::EffectElement *CreateElement(System::UnkEffectElementData *definition,
+    virtual System::EffectElement *CreateElement(System::EffectElementDefinition *definition,
                                                  System::EffectLaunchInfo *info);
 
     /* 0x58 */ u8 field_0x58[0x5C - 0x58];

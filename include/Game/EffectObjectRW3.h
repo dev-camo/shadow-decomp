@@ -14,7 +14,7 @@ namespace RW3 {
  * are inferred. */
 class EffectObjectRW3 : public System::EffectObject {
   public:
-    EffectObjectRW3(System::UnkEffectElementData4 *definition, System::EffectLaunchInfo *info,
+    EffectObjectRW3(System::EffectObjectDefinition *definition, System::EffectLaunchInfo *info,
                     System::EffectManager *manager);
     virtual ~EffectObjectRW3();
     virtual void Update(float deltaTime);

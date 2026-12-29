@@ -13,7 +13,7 @@ namespace Effect {
  * represented; its own members are not mapped. */
 class EffectArrangerUSA : public ::Effect::RW3::EffectArrangerRW3 {
   public:
-    EffectArrangerUSA(::Effect::System::UnkEffectElementData3 *definition,
+    EffectArrangerUSA(::Effect::System::EffectArrangerDefinition *definition,
                       ::Effect::System::EffectLaunchInfo *info,
                       ::Effect::System::EffectManager *manager);
     virtual ~EffectArrangerUSA();

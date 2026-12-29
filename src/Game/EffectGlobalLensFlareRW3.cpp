@@ -4,7 +4,7 @@
 #include "Game/EffectGlobalLensFlareRW3.h"
 #include "Game/EffectLensFlareRW3.h"
 #include "Game/EffectSystemRW3.h"
-#include "Game/UnkEffectFileData.h"
+#include "Game/EffectFileData.h"
 
 namespace Effect {
 namespace RW3 {
@@ -359,7 +359,7 @@ void GlobalLensFlare::Draw(bool glare) {
     }
 }
 
-EffectLensFlareRW3::EffectLensFlareRW3(System::UnkEffectElementData9 *definition,
+EffectLensFlareRW3::EffectLensFlareRW3(System::EffectLensFlareDefinition *definition,
                                        System::EffectLaunchInfo *info,
                                        System::EffectManager *manager)
     : System::EffectLensFlare(definition, info, manager) {
