@@ -103,8 +103,8 @@ class EggPawnBase : public EnemyWalker {
     virtual float GetMoveSpeed() const;
     virtual void SetupDisplay();
     virtual void CreateRender();
-    virtual bool fn_8019B40C(UnkEnemyDispEvent_8019B40C *event);
-    virtual void fn_8019B408(EnemyMotionEventArg &event);
+    virtual bool OnDisplayEvent(EnemyDisplayEvent *event);
+    virtual void OnMotionEvent(EnemyMotionEventArg &event);
 
     bool HasShield() const;
     int fn_8017C8BC(); // returns the word at 0x294
@@ -119,10 +119,11 @@ class EggPawnBase : public EnemyWalker {
     /* 0x2E4 */ boost::weak_ptr<EnemyShield> m_shield;
     /* Set to 1 for appear type WARP; slot 0x38 subtracts the enemy's time step. */
     /* 0x2EC */ float field_0x2EC;
-    /* Set, with a call of display slot 0x50, the first time slot 0x38's subtraction leaves the
+    /* Set, with a call to PlayAppearEffect, the first time slot 0x38's subtraction leaves the
      * countdown at 0 or above. */
     /* 0x2F0 */ bool field_0x2F0;
-    /* 0x2F1 */ bool field_0x2F1; /* Display event 0x22 sets it. UpdateDisplay clears it. */
+    /* UpdateDisplay clears this request after each frame of the slide. */
+    /* 0x2F1 */ bool m_dashEffectRequested;
 };
 CHECK_SIZEOF(EggPawnBase, 0x2F8);
 

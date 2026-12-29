@@ -144,7 +144,7 @@ EggPawnBase::EggPawnBase() : EnemyWalker(ENEMY_EGG_PAWN), m_weapon(0) {
     m_hasShield = false;
     field_0x2EC = 0.0f;
     field_0x2F0 = false;
-    field_0x2F1 = false;
+    m_dashEffectRequested = false;
 }
 
 EggPawnBase::~EggPawnBase() {
@@ -233,42 +233,43 @@ void EggPawnBase::UpdateDisplay(float dt) {
         m_weapon->SetAlpha(GetAlpha());
         m_weapon->Update(dt);
     }
-    if (field_0x2F1) {
-        if (!fn_8017CC40()) {
+    if (m_dashEffectRequested) {
+        if (!IsGroundEffectActive()) {
             PlaySound(SE_EN026_EPDASH);
         }
-        fn_8017CBAC();
+        PlayDashEffect();
     }
-    field_0x2F1 = false;
+    m_dashEffectRequested = false;
 }
 
-bool EggPawnBase::fn_8019B40C(UnkEnemyDispEvent_8019B40C *event) {
-    if (EnemyDispCommon::fn_8019B40C(event)) {
+bool EggPawnBase::OnDisplayEvent(EnemyDisplayEvent *event) {
+    if (EnemyDispCommon::OnDisplayEvent(event)) {
         return true;
     }
-    switch (event->field_0x0) {
-    case 12:
+    switch (event->id) {
+    case EnemyDisplayEvent::EGG_LANDING:
         fn_8034DE08(10, &GetPosition(), -2);
         PlaySound(SE_EN023_EPLANDING);
         return true;
-    case 11:
+    case EnemyDisplayEvent::EGG_FOOTSTEP:
         PlayLimitedSound(SE_EN024_EPFOOTSTEP);
-        fn_8017CA2C();
+        PlayFootstepEffect();
         return true;
-    case 34:
-        field_0x2F1 = true;
+    case EnemyDisplayEvent::EGG_PAWN_DASH:
+        m_dashEffectRequested = true;
         break;
-    case 35:
+    case EnemyDisplayEvent::EGG_PAWN_SPEAR:
         PlaySound(SE_EN027_EPSPEAR);
         break;
     }
     return false;
 }
 
-void EggPawnBase::fn_8019B408(EnemyMotionEventArg &event) {
-    EnemyDispCommon::fn_8019B408(event);
+void EggPawnBase::OnMotionEvent(EnemyMotionEventArg &event) {
+    EnemyDispCommon::OnMotionEvent(event);
     EnemyWeapon *weapon = m_weapon;
-    if (weapon != 0 && event.eventId == 0x5000 && static_cast<const int *>(event.payload)[0] == 2) {
+    if (weapon != 0 && event.eventId == EnemyMotionEventArg::MOTION_ATTRIBUTE &&
+        static_cast<const int *>(event.payload)[0] == 2) {
         weapon->field_0x0 = 0;
         weapon->Shoot();
     }
@@ -424,7 +425,7 @@ void EggPawnBase::fn_801A7FA0() {
         if ((field_0x2EC -= GetDeltaTime()) >= 0.0f) {
             if (!field_0x2F0) {
                 field_0x2F0 = true;
-                fn_801812C8();
+                PlayAppearEffect();
             }
             if (m_weapon != 0) {
                 m_weapon->Hide();

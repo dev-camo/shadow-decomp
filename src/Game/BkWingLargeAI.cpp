@@ -178,7 +178,7 @@ void BkWingLargeAI::CreateVehicle() {
         }
         AudioManager::Instance()->Play(SE_EN069_AIRBOLT4, &m_enemy->GetPosition(), 0,
                                        SE_OPTION_POSITION);
-        m_enemy->m_display->fn_801812C8();
+        m_enemy->m_display->PlayAppearEffect();
     }
 }
 

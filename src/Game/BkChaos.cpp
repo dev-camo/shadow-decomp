@@ -634,9 +634,9 @@ void BkChaos::UpdateDisplay(float dt) {
 /* Motion event 0xD000 starts an attack while m_bodyScale is positive, centred between model frames
  * 0x177A and 0x1784: payload word 1 selects a sphere (1, which also adds 2 to m_armStretchCount)
  * or an upright cylinder (0), both sized by m_bodyScale. */
-void BkChaos::fn_8019B408(EnemyMotionEventArg &event) {
-    EnemyDispCommon::fn_8019B408(event);
-    if (m_bodyScale > 0.0f && event.eventId == 0xD000) {
+void BkChaos::OnMotionEvent(EnemyMotionEventArg &event) {
+    EnemyDispCommon::OnMotionEvent(event);
+    if (m_bodyScale > 0.0f && event.eventId == EnemyMotionEventArg::ATTACK_WINDOW) {
         const int *data = static_cast<const int *>(event.payload);
         Vector3 first(GetMatrixTranslation(*GetNodeMatrix(0x177A)));
         Vector3 second(GetMatrixTranslation(*GetNodeMatrix(0x1784)));
@@ -666,19 +666,19 @@ void BkChaos::fn_8019B408(EnemyMotionEventArg &event) {
     }
 }
 
-bool BkChaos::fn_8019B40C(UnkEnemyDispEvent_8019B40C *event) {
-    if (EnemyDispCommon::fn_8019B40C(event)) {
+bool BkChaos::OnDisplayEvent(EnemyDisplayEvent *event) {
+    if (EnemyDispCommon::OnDisplayEvent(event)) {
         return true;
     }
-    switch (event->field_0x0) {
-    case 0x1C:
+    switch (event->id) {
+    case EnemyDisplayEvent::BK_CHAOS_ATTACK:
         PlaySound(SE_EN114_CHAOS6);
         break;
     }
     return true;
 }
 
-void BkChaos::fn_801834D4() {
+void BkChaos::PlayDeathEffect() {
     Matrix34 *matrix = GetNodeMatrix(0x1388);
     if (matrix != 0) {
         LaunchEnemyEffectAtMatrix(matrix, 0x72);

@@ -12,12 +12,11 @@
 /* Original RTTI name. Adds the display (0x1A8), walking movement (0x1E8) and set (0x250)
  * components and the CollisionEffect at 0x268. Its vtable replaces EnemyDispCommon's slot 0x10
  * (UpdateDisplay) and adds no slots of its own.
- * All of its functions are inline: the DOL has one copy of each, in the first file that calls it.
- * The constructor, the destructor and the vtable's thunks are in BkSoldier's file (0x8018EE90,
- * 0x8018E82C and 0x8018FAC8, USA (GUPE8P)), the other four in EggPawn's. There fn_8017CA2C stands
- * behind its caller, and fn_8017CBAC, fn_8017CC40 and UpdateDisplay (0x8017CC7C) stand behind
- * EggPawnBase's UpdateDisplay in the reverse order of its calls, which is where this compiler puts
- * the copies of inline functions. */
+ * Each inline method survives in the first file that calls it. In USA (GUPE8P), BkSoldier
+ * supplies the constructor, destructor and thunks (0x8018EE90, 0x8018E82C and 0x8018FAC8).
+ * EggPawn supplies the other four. PlayFootstepEffect follows its caller. PlayDashEffect,
+ * IsGroundEffectActive and UpdateDisplay (0x8017CC7C) follow EggPawnBase::UpdateDisplay in
+ * reverse call order, where this compiler emits copies of inline functions. */
 class EnemyWalkerCommon : public TEnemyCommonBase,
                           public EnemyDispCommon,
                           public EnemyMoveWalker,
@@ -28,41 +27,40 @@ class EnemyWalkerCommon : public TEnemyCommonBase,
         m_display = this;
         m_movement = this;
         m_set = this;
-        field_0x268 = boost::shared_ptr<CollisionEffect>(new CollisionEffect);
+        m_groundEffect = boost::shared_ptr<CollisionEffect>(new CollisionEffect);
     }
     virtual ~EnemyWalkerCommon() {}
     /* Update the collision effect after the model unless status slot 0x40 suppresses it. */
     virtual void UpdateDisplay(float dt) {
         EnemyDispCommon::UpdateDisplay(dt);
-        if (!fn_8017B728() && field_0x268) {
-            field_0x268->Update(dt);
+        if (!fn_8017B728() && m_groundEffect) {
+            m_groundEffect->Update(dt);
         }
     }
 
     /* Both effects use the enemy's position and the normal and kind of the ground below it. */
-    void fn_8017CA2C() {
-        if (field_0x268) {
-            field_0x268->PlayOneShot(&GetPosition(), m_enemy->m_movement->GetGroundNormal(), 0,
-                                     m_enemy->m_movement->GetGroundKind());
-        }
-    }
-    void fn_8017CBAC() {
-        if (field_0x268) {
-            field_0x268->PlayContinuous(&GetPosition(), m_enemy->m_movement->GetGroundNormal(), 0,
+    void PlayFootstepEffect() {
+        if (m_groundEffect) {
+            m_groundEffect->PlayOneShot(&GetPosition(), m_enemy->m_movement->GetGroundNormal(), 0,
                                         m_enemy->m_movement->GetGroundKind());
         }
     }
-    /* The result of the object's IsActive, or false when field_0x268 is empty. const inferred:
-     * the copy loads field_0x268 before it saves the link register; compiled with a non-const this
-     * it saves the register first. */
-    bool fn_8017CC40() const {
-        if (field_0x268) {
-            return field_0x268->IsActive();
+    void PlayDashEffect() {
+        if (m_groundEffect) {
+            m_groundEffect->PlayContinuous(&GetPosition(), m_enemy->m_movement->GetGroundNormal(),
+                                           0, m_enemy->m_movement->GetGroundKind());
+        }
+    }
+    /* With const, the compiler loads m_groundEffect before storing the return address
+     * on the stack, as in the original. Without const it reverses those two instructions. */
+    bool IsGroundEffectActive() const {
+        if (m_groundEffect) {
+            return m_groundEffect->IsActive();
         }
         return false;
     }
 
-    /* 0x268 */ boost::shared_ptr<CollisionEffect> field_0x268;
+    /* 0x268 */ boost::shared_ptr<CollisionEffect> m_groundEffect;
 };
 CHECK_SIZEOF(EnemyWalkerCommon, 0x274);
 

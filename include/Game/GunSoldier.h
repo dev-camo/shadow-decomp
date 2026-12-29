@@ -38,8 +38,8 @@ class GunSoldierBase : public SoldierCommonBase {
     virtual void fn_801A84D8();
     virtual void CreateRender();
     virtual void SetupDisplay();
-    virtual void fn_8019B408(EnemyMotionEventArg &event);
-    virtual bool fn_8019B40C(UnkEnemyDispEvent_8019B40C *event);
+    virtual void OnMotionEvent(EnemyMotionEventArg &event);
+    virtual bool OnDisplayEvent(EnemyDisplayEvent *event);
     virtual float GetMaxHp() const;
     virtual int fn_8017E14C() const;
     virtual int fn_8017EE98();

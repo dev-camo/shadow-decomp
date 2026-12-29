@@ -461,7 +461,7 @@ void EnemyStatusCommon::fn_801A8020(AttackCallbackParam *param) {
     }
 
     if (m_damageTaken) {
-        m_enemy->m_display->fn_8019B414(param->m_point, param->m_direction);
+        m_enemy->m_display->PlayDamageEffect(param->m_point, param->m_direction);
     }
     if (std::fabs(m_enemy->GetYawDifference(param->m_direction)) < 0.75f * g_pi) {
         m_damageDirection = DAMAGE_FRONT;

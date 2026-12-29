@@ -49,8 +49,8 @@ class BkSoldierBase : public SoldierCommonBase {
     /* EnemyDispCommon's slot; the body is at 0x8018E008 (USA). */
     virtual void CreateRender();
     virtual void SetupDisplay();
-    virtual void fn_8019B408(EnemyMotionEventArg &event);
-    virtual bool fn_8019B40C(UnkEnemyDispEvent_8019B40C *event);
+    virtual void OnMotionEvent(EnemyMotionEventArg &event);
+    virtual bool OnDisplayEvent(EnemyDisplayEvent *event);
     virtual int fn_8017E14C() const; // body at 0x8018D8B4 (USA)
     virtual int fn_8017EE98();       // body at 0x8018D848 (USA)
     virtual int fn_8019B4C8();       // body at 0x8018D840 (USA)
@@ -62,7 +62,7 @@ class BkSoldierBase : public SoldierCommonBase {
     virtual void UpdateMovement(float dt);
     virtual void fn_8019B35C(SetAdapter *owner);
     virtual void fn_8019B360(SetAdapter *owner);
-    virtual void fn_801812C8();
+    virtual void PlayAppearEffect();
     /* These attacks use either the stick or the vacuum. */
     void StartWeaponAttack();
     void EndWeaponAttack();
@@ -89,7 +89,7 @@ class BkSoldierBase : public SoldierCommonBase {
     /* 0x35C */ float field_0x35C;
     // Counts down by GetDeltaTime in fn_801A7FA0 while the soldier waits at its post.
     /* 0x360 */ float field_0x360;
-    // Set once fn_801A7FA0 has called fn_801812C8.
+    // Set once fn_801A7FA0 has called PlayAppearEffect.
     /* 0x364 */ bool field_0x364;
     /* With a weapon equipped, motion event 0xD000 requests a stick attack if its
      * second argument is zero. Each display update consumes the request. The first

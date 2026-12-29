@@ -15,9 +15,9 @@
 /* No retail release enters this state, so the linker removes the class there. The E3 2005
  * prototype (G9SJ8P) has it as the first state of this file (type information at 0x805B6910, vtable
  * at 0x8045577C): its fn_8019D428 enters it for the value 5, where the retail one enters AppearHome
- * for 4 and 5. The functions are the prototype's, except that there fn_8017B61C has one argument
- * and fn_801812C8 is not virtual; true is what the other states pass. The retail source still had
- * the class: the copies of two inline functions that Update and Enter call stand between Caution's
+ * for 4 and 5. These functions follow the prototype, which calls PlayAppearEffect directly
+ * and passes one argument to fn_8017B61C. The second argument here follows the other states.
+ * The retail builds keep inline copies of two calls from Update and Enter between Caution's
  * Enter and fn_801801AC, EnemyStatFunc::fn_8017B720 (USA (GUPE8P) 0x801801A4) and, in the PS2
  * release (SLUS-21261) only, EnemyParaFunc::fn_8017E14C (0x374E80). */
 class EnemyAIState_BkSoldierAI_WarpAppear : public TEnemyAIState {
@@ -286,7 +286,7 @@ void EnemyAIState_BkSoldierAI_WarpAppear::Enter() {
 
 void EnemyAIState_BkSoldierAI_WarpAppear::Update() {
     if (m_ai->field_0x7C && m_ai->m_enemy->m_status->fn_8017B720()) {
-        m_ai->field_0x80->fn_801812C8();
+        m_ai->field_0x80->PlayAppearEffect();
         m_ai->fn_8019D428();
     }
     m_ai->field_0x7C = true;

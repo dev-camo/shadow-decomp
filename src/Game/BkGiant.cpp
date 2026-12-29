@@ -235,35 +235,35 @@ void BkGiant::UpdateDisplay(float dt) {
     }
 }
 
-void BkGiant::fn_8019B408(EnemyMotionEventArg &event) {
-    EnemyDispCommon::fn_8019B408(event);
+void BkGiant::OnMotionEvent(EnemyMotionEventArg &event) {
+    EnemyDispCommon::OnMotionEvent(event);
     EnemyWeapon *weapon = m_weapon;
-    if (weapon != NULL && event.eventId == 0x5000 &&
+    if (weapon != NULL && event.eventId == EnemyMotionEventArg::MOTION_ATTRIBUTE &&
         static_cast<const int *>(event.payload)[0] == 2) {
         weapon->field_0x0 = 0;
         weapon->Shoot();
     }
 }
 
-bool BkGiant::fn_8019B40C(UnkEnemyDispEvent_8019B40C *event) {
-    if (EnemyDispCommon::fn_8019B40C(event)) {
+bool BkGiant::OnDisplayEvent(EnemyDisplayEvent *event) {
+    if (EnemyDispCommon::OnDisplayEvent(event)) {
         return true;
     }
-    switch (event->field_0x0) {
-    case 0x15:
+    switch (event->id) {
+    case EnemyDisplayEvent::BK_GIANT_LANDING:
         CameraManager::Instance()->StartShake(0.5f, SonicteamUSA::System::Camera::CAMERA_SHAKE_WEAK,
                                               0);
         fn_8034DE08(8, &GetPosition(), -2);
         PlaySound(SE_EN044_BIGLANDING);
         break;
-    case 0x16:
+    case EnemyDisplayEvent::BK_GIANT_FOOTSTEP:
         PlaySound(SE_EN045_BIGFOOTSTEP);
-        fn_8017CA2C();
+        PlayFootstepEffect();
         break;
-    case 0x17:
+    case EnemyDisplayEvent::BK_GIANT_BRANDISH:
         PlaySound(SE_EN048_BIGBLANDISH);
         break;
-    case 0x18:
+    case EnemyDisplayEvent::BK_GIANT_DROP:
         PlaySound(SE_EN049_BIGDROP);
         break;
     }
@@ -340,7 +340,7 @@ ScoreId BkGiant::GetScoreId() {
     return GetWeaponType() >= WEAPON_DARK_HAMMER ? SCORE_BK_GIANT_HAMMER : SCORE_BK_GIANT;
 }
 
-void BkGiant::fn_801834D4() {
+void BkGiant::PlayDeathEffect() {
     Matrix34 *matrix = GetNodeMatrix(m_enemy->m_parameter->GetCenterNodeId());
     if (matrix != 0) {
         PlaySound(SE_EN010_HUGEBKEXPL);
@@ -348,8 +348,8 @@ void BkGiant::fn_801834D4() {
     }
 }
 
-void BkGiant::fn_801812C8() {
-    EnemyDispCommon::fn_801812C8();
+void BkGiant::PlayAppearEffect() {
+    EnemyDispCommon::PlayAppearEffect();
     PlaySound(SE_EN046_BIGWARP);
 }
 

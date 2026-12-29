@@ -122,8 +122,8 @@ class EggShadowAndroid : public EnemyWalkerCommon {
     virtual void EndStatusUpdate(float dt);
     /* Motion event 0x5000 with kind 2: ATTACK_EVENT_LOCKON prepares a shot (CreateLockonTarget)
      * and steps m_muzzleIndex through 0-7, ATTACK_EVENT_SHOOT fires it (ShootMissile). */
-    virtual void fn_8019B408(EnemyMotionEventArg &event);
-    virtual bool fn_8019B40C(UnkEnemyDispEvent_8019B40C *event);
+    virtual void OnMotionEvent(EnemyMotionEventArg &event);
+    virtual bool OnDisplayEvent(EnemyDisplayEvent *event);
     virtual float GetMaxHp() const;
     /* Counts m_waitMotionCount down; when it passes 0 it is reset to 2 plus RandomInt(5) (2 to 6,
      * or 7 in the rare case where the random float rounds up to 1.0f) and MOTION_WAIT_ACTION1 or

@@ -43,12 +43,12 @@ class EnemyDispCommon : public virtual EnemyReferer, public EnemyDispFunc {
     virtual float GetRootMotionScale();
     virtual void SetDisplayPose(const Vector3 &position, Angle3 rotation);
     virtual void SetRootMotionEnabled(bool enabled);
-    virtual void fn_8019B408(EnemyMotionEventArg &event);
-    virtual bool fn_8019B40C(UnkEnemyDispEvent_8019B40C *event);
-    virtual void fn_8019B414(const Vector3 &position, const Vector3 &direction);
-    virtual void fn_801834D4();
-    virtual void fn_801812C8();
-    virtual void fn_8019B418();
+    virtual void OnMotionEvent(EnemyMotionEventArg &event);
+    virtual bool OnDisplayEvent(EnemyDisplayEvent *event);
+    virtual void PlayDamageEffect(const Vector3 &position, const Vector3 &direction);
+    virtual void PlayDeathEffect();
+    virtual void PlayAppearEffect();
+    virtual void PlayWarpEffect();
     /* The marker follows this request the next time the HP gauge updates. */
     virtual void SetMissionTargetVisible(bool visible) {
         m_showMissionTarget = visible;

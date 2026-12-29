@@ -61,7 +61,7 @@ void EnemyDispCommon::SetupDisplay() {
         m_render->Hide();
         m_render->SetAlpha(m_enemy->GetAlpha());
         m_render->SetMotionEventCallback(boost::function1<void, EnemyMotionEventArg &>(
-            boost::bind(&EnemyDispCommon::fn_8019B408, this, _1)));
+            boost::bind(&EnemyDispCommon::OnMotionEvent, this, _1)));
     }
     m_hpGauge = GiHPGaugeEnemy::Create();
     if (m_hpGauge) {
@@ -265,21 +265,24 @@ void EnemyDispCommon::SetRootMotionEnabled(bool enabled) {
     }
 }
 
-/* SetupDisplay installs this motion callback. Forward events 0x5003 and 0xD004 to
- * slot 0x44 when they have a payload. */
-void EnemyDispCommon::fn_8019B408(EnemyMotionEventArg &event) {
-    if ((event.eventId == 0x5003 || event.eventId == 0xD004) && event.payload != 0) {
-        fn_8019B40C(static_cast<UnkEnemyDispEvent_8019B40C *>(event.payload));
+/* SetupDisplay installs this callback. The display events pass their payload directly
+ * to the enemy's handler. Other motion events are up to the overrides. */
+void EnemyDispCommon::OnMotionEvent(EnemyMotionEventArg &event) {
+    if ((event.eventId == EnemyMotionEventArg::DISPLAY_FRAME ||
+         event.eventId == EnemyMotionEventArg::DISPLAY_WINDOW) &&
+        event.payload != 0) {
+        OnDisplayEvent(static_cast<EnemyDisplayEvent *>(event.payload));
     }
 }
 
-bool EnemyDispCommon::fn_8019B40C(UnkEnemyDispEvent_8019B40C *) {
+bool EnemyDispCommon::OnDisplayEvent(EnemyDisplayEvent *) {
     return false;
 }
 
-/* The enemy kind selects an effect and a pair of sounds to choose from at random. The effect
- * launcher treats the two angles from GetAngleXY and a zero z as a direction. */
-void EnemyDispCommon::fn_8019B414(const Vector3 &position, const Vector3 &direction) {
+/* The group selects the effect and a pair of sounds. GUN soldiers have their own
+ * effect and sounds. The launcher takes the two angles from GetAngleXY and a
+ * zero z as a direction. */
+void EnemyDispCommon::PlayDamageEffect(const Vector3 &position, const Vector3 &direction) {
     Vector3 angles(0.0f, 0.0f, 0.0f);
     GetAngleXY(direction, &angles.x, &angles.y);
     switch (m_enemy->m_parameter->GetGroup()) {
@@ -329,7 +332,7 @@ void EnemyDispCommon::fn_8019B414(const Vector3 &position, const Vector3 &direct
 
 /* The enemy group selects the effect at the center node and the sound at the enemy's
  * position. GUN soldiers skip both, and Bigfoot uses its own sound. */
-void EnemyDispCommon::fn_801834D4() {
+void EnemyDispCommon::PlayDeathEffect() {
     Matrix34 *frame = GetNodeMatrix(m_enemy->m_parameter->GetCenterNodeId());
     if (frame) {
         switch (m_enemy->m_parameter->GetGroup()) {
@@ -359,8 +362,8 @@ void EnemyDispCommon::fn_801834D4() {
     }
 }
 
-/* As fn_8019B418, without the sound. */
-void EnemyDispCommon::fn_801812C8() {
+/* Use the same effect as PlayWarpEffect without the warp sound. */
+void EnemyDispCommon::PlayAppearEffect() {
     Matrix34 *frame = GetNodeMatrix(m_enemy->m_parameter->GetCenterNodeId());
     if (frame) {
         LaunchEnemyEffectAtMatrix(frame, 0xE0);
@@ -368,7 +371,7 @@ void EnemyDispCommon::fn_801812C8() {
 }
 
 /* Skip both effect 0xE0 and its sound if the center node is missing. */
-void EnemyDispCommon::fn_8019B418() {
+void EnemyDispCommon::PlayWarpEffect() {
     Matrix34 *frame = GetNodeMatrix(m_enemy->m_parameter->GetCenterNodeId());
     if (frame) {
         LaunchEnemyEffectAtMatrix(frame, 0xE0);

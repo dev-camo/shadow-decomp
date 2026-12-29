@@ -13,7 +13,7 @@
 /* The range of a requested attack (name inferred): the range's type and the shape data of that
  * type, the two values that start a RangeDesc.
  * Matching workaround: the constructor is an inferred inline member, of which no copy is known. The
- * range lists, which are copied from static templates, have none. BkChaos::fn_8019B408 builds a
+ * range lists, which are copied from static templates, have none. BkChaos::OnMotionEvent builds a
  * range inside each request, after the owner's pointer (USA (GUPE8P) 0x802B0060 to 0x802B0078), and
  * passes it by value. The plain form, a local variable whose two members are set before the
  * request, stores them before the owner's pointer is made. Revisit when a release with a copy turns

@@ -429,25 +429,26 @@ float BkNinja::fn_8017B8D4() {
     return EnemyStatusCommon::fn_8017B8D4();
 }
 
-void BkNinja::fn_8019B408(EnemyMotionEventArg &event) {
-    EnemyDispCommon::fn_8019B408(event);
+void BkNinja::OnMotionEvent(EnemyMotionEventArg &event) {
+    EnemyDispCommon::OnMotionEvent(event);
     EnemyWeapon *weapon = m_weapon;
-    if (weapon != 0 && event.eventId == 0x5000 && static_cast<const int *>(event.payload)[0] == 2) {
+    if (weapon != 0 && event.eventId == EnemyMotionEventArg::MOTION_ATTRIBUTE &&
+        static_cast<const int *>(event.payload)[0] == 2) {
         weapon->field_0x0 = 0;
         weapon->Shoot();
     }
 }
 
-bool BkNinja::fn_8019B40C(UnkEnemyDispEvent_8019B40C *event) {
-    if (EnemyDispCommon::fn_8019B40C(event)) {
+bool BkNinja::OnDisplayEvent(EnemyDisplayEvent *event) {
+    if (EnemyDispCommon::OnDisplayEvent(event)) {
         return true;
     }
-    switch (event->field_0x0) {
-    case 3:
+    switch (event->id) {
+    case EnemyDisplayEvent::BK_FOOTSTEP:
         PlaySound(SE_EN017_BKFOOTSTEP);
-        fn_8017CA2C();
+        PlayFootstepEffect();
         break;
-    case 27:
+    case EnemyDisplayEvent::BK_NINJA_LANDING:
         PlaySound(SE_EN101_NJLANDING);
         break;
     }
@@ -500,7 +501,7 @@ void BkNinja::fn_801A8020(AttackCallbackParam *param) {
     EnemyStatusCommon::fn_801A8020(param);
 }
 
-void BkNinja::fn_801812C8() {
+void BkNinja::PlayAppearEffect() {
     const Matrix34 *matrix = GetNodeMatrix(GetCenterNodeId());
     if (matrix != 0) {
         Matrix34 raised;

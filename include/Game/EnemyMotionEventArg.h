@@ -13,6 +13,16 @@
  * follow this copy on the stack before the saved registers. The size check covers
  * the known fields only. Their names follow Player::MotionEventArgs. */
 struct EnemyMotionEventArg {
+    /* A frame event fires as playback crosses its frame. A window fires on each
+     * update from its start through its end, inclusive. The dash and hover clips
+     * use -1 for the end of the motion. Event names are inferred. */
+    enum Id {
+        MOTION_ATTRIBUTE = 0x5000,
+        DISPLAY_FRAME = 0x5003,
+        ATTACK_WINDOW = 0xD000,
+        DISPLAY_WINDOW = 0xD004
+    };
+
     EnemyMotionEventArg(u16 id, void *data) : eventId(id), payload(data) {}
 
     /* 0x0 */ u16 eventId;
