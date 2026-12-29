@@ -199,7 +199,7 @@ class GoalAction : public IAction {
      * (g_gameState.sequence.isHardMode clear), g_gameState.currentStage.stage must be a stage (it
      * indexes the save records unchecked), m_missionType must be in 0..2 when
      * g_gameState.currentStage.isBoss is clear, and g_gameState.clock.stageTime must be finite with
-     * a truncated value fitting in s32 for UnkGameTime_801E45A4(float). */
+     * a truncated value fitting in s32 for PlayTime(float). */
     void SaveResult(); /* 0x80204D00 */
 
     /* 0x04 */ s32 m_timer;      /* name inferred; countdown/elapsed ticks */

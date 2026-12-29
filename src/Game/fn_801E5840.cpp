@@ -52,7 +52,7 @@
 #include "Game/WeakListPool.h"
 #include "Game/UnkObject_80014534.h"
 #include "Game/EventPackList.h"
-#include "Game/UnkGameTime_801E45A4.h"
+#include "Game/PlayTime.h"
 #include "Game/Render.h"
 #include "Game/UnkLock_800379E4.h"
 #include "Game/CameraManager.h"
@@ -187,7 +187,7 @@ extern "C" void CreateSingletons(void) {
     GamePeripheralSingleton::Instance();
     Singleton<UnkObject_801E29CC, CreateStatic<UnkObject_801E29CC> >::Instance();
     MessageManager::Instance();
-    Singleton<UnkBuildDate_801E4700, CreateStatic<UnkBuildDate_801E4700> >::Instance();
+    Singleton<BuildDate, CreateStatic<BuildDate> >::Instance();
     RenderLevelManager::Instance();
     SaveData::Instance();
     UnkObject_801E59B8::Instance();

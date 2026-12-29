@@ -12,7 +12,7 @@
 #include "Game/EventControl.h"
 #include "Game/TPjsEventActionManager.h"
 #include "Game/EffectScreenParamsRW3.h"
-#include "Game/UnkGameTime_801E45A4.h"
+#include "Game/PlayTime.h"
 #include "Game/GameState.h"
 #include "Game/Fade.h"
 #include "Game/MissionManager.h"
@@ -39,7 +39,7 @@ using SonicteamUSA::System::Fade::FadeManager;
 
 namespace ScreenMode = SonicteamUSA::System::Camera::ScreenMode;
 
-static inline bool IsEarlierTime(const UnkGameTime_801E45A4 &a, const UnkGameTime_801E45A4 &b) {
+static inline bool IsEarlierTime(const PlayTime &a, const PlayTime &b) {
     if (a.m_minutes < b.m_minutes) {
         return true;
     }
@@ -463,7 +463,7 @@ void GoalAction::SaveResult() {
         if (stageRecord->missions[mission].highScore < g_gameState.currentStage.score) {
             stageRecord->missions[mission].highScore = g_gameState.currentStage.score;
         }
-        UnkGameTime_801E45A4 clearTime(g_gameState.clock.stageTime);
+        PlayTime clearTime(g_gameState.clock.stageTime);
         if (IsEarlierTime(clearTime, stageRecord->missions[mission].bestTime)) {
             stageRecord->missions[mission].bestTime = clearTime;
         }

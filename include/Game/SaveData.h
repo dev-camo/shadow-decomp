@@ -4,7 +4,7 @@
 #include <dolphin/types.h>
 #include "Game/Singleton.h"
 #include "Game/BitSet.h"
-#include "Game/UnkGameTime_801E45A4.h"
+#include "Game/PlayTime.h"
 #include "Game/GameState.h"
 #include "Game/MissionType.h"
 #include "Game/StageEndMode.h"
@@ -26,7 +26,7 @@ struct MissionRecord {
     /* The best rank; SaveData::Init starts with RANK_E. */
     /* 0x04 */ StageRank rank;
     /* The shortest time; SaveData::Init starts with 99 minutes, 59 seconds and 99 centiseconds. */
-    /* 0x08 */ UnkGameTime_801E45A4 bestTime;
+    /* 0x08 */ PlayTime bestTime;
     /* 0x14 */ s32 highScore;
 };
 CHECK_SIZEOF(MissionRecord, 0x18);
