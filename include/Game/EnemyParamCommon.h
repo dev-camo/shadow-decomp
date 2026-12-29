@@ -3,7 +3,7 @@
 
 #include "Game/EnemyParaFunc.h"
 #include "Game/EnemyReferer.h"
-#include "Game/UnkEnemyParaData_8017B8E4.h"
+#include "Game/MotionSequence.h"
 #include "Game/EnemyKind.h"
 
 /* Original class and base names come from RTTI. */
@@ -28,36 +28,36 @@ class EnemyParamCommon : public virtual EnemyReferer, public EnemyParaFunc {
     virtual int GetCenterNodeId() const;
     // Slots 0x40 and 0x44 are defined in the class: the DOL keeps the EggPawn file's copies
     // (0x8017B8E4 and 0x8017B8EC, USA), among that file's copies for EggPawn's vtable.
-    virtual void fn_8019B4BC(const UnkEnemyParaData_8017B8E4 *data) {
-        field_0x8 = data;
+    virtual void SetMotionTable(const MotionSequenceTable *table) {
+        m_motionTable = table;
     }
-    virtual const UnkEnemyParaData_8017B8E4 *fn_8019B4C0() {
-        return field_0x8;
+    virtual const MotionSequenceTable *GetMotionTable() {
+        return m_motionTable;
     }
     // Defined in the class like EnemyParaFunc's: the DOL keeps the FlyerCommonAI file's copy
     // (0x80183F5C, USA), which follows its first caller there.
-    virtual int fn_8017E14C() const {
+    virtual int GetWaitMotion() const {
         return 0;
     }
-    virtual int fn_8017EE98() {
+    virtual int GetMoveMotion() {
         return 0;
     }
-    virtual int fn_8019B4C8() {
+    virtual int GetFallMotion() {
         return 0;
     }
-    virtual int fn_8018019C() const {
+    virtual int GetCautionMotion() const {
         return 0;
     }
-    virtual int fn_8017FA78() {
+    virtual int GetAttackMotion() {
         return 0;
     }
-    virtual int fn_8019B4D0() const {
+    virtual int GetDamageMotion() const {
         return 0;
     }
-    virtual int fn_80180C58() const {
+    virtual int GetDeadMotion() const {
         return 0;
     }
-    virtual int fn_8019B4D8() {
+    virtual int GetGuardMotion() {
         return 0;
     }
     virtual float GetGravity() const;
@@ -65,7 +65,7 @@ class EnemyParamCommon : public virtual EnemyReferer, public EnemyParaFunc {
     virtual const EnemyKnockbackParams *GetKnockbackParams() const;
     virtual const EnemyTargetDesc *GetTargetDescs() const;
 
-    /* 0x08 */ const UnkEnemyParaData_8017B8E4 *field_0x8;
+    /* 0x08 */ const MotionSequenceTable *m_motionTable;
 };
 CHECK_SIZEOF(EnemyParamCommon, 0x10);
 

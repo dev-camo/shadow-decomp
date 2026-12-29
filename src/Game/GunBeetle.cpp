@@ -28,23 +28,23 @@ static const Weapon::Kind::Id s_weaponKinds[5] = {Weapon::Kind::AutoRifle,
                                                   Weapon::Kind::RocketLauncher4, Weapon::Kind::None,
                                                   Weapon::Kind::SubMachineGun, Weapon::Kind::None};
 
-/* Parameter groups passed to EnemyParamCommon's slot 0x40 (layout from its readers). */
-const UnkEnemyParaEntry_800C9178 lbl_804C9CC0[2] = {
+/* The motion sequences of the enemy. */
+const MotionSequenceEntry lbl_804C9CC0[2] = {
     {2, -1, -1, 30, 0},
     {2, -1, -1, 0, 1},
 };
-const UnkEnemyParaEntry_800C9178 lbl_805F5460[1] = {
+const MotionSequenceEntry lbl_805F5460[1] = {
     {2, -1, -1, 90, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_805F5468[1] = {
+const MotionSequenceEntry lbl_805F5468[1] = {
     {1, -1, -1, 0, 0},
 };
-const UnkEnemyParaGroup_800C961C lbl_804C9CD0[3] = {
+const MotionSequence lbl_804C9CD0[3] = {
     {lbl_804C9CC0, 2, -3},
     {lbl_805F5460, 1, -3},
     {lbl_805F5468, 1, -3},
 };
-const UnkEnemyParaData_8017B8E4 lbl_805F5470 = {lbl_804C9CD0, 3};
+const MotionSequenceTable lbl_805F5470 = {lbl_804C9CD0, 3};
 
 /* Display parts by BodyType (TYPE_A, TYPE_B). */
 const EnemyModelPartDesc s_beetleParts[2][2] = {
@@ -164,7 +164,7 @@ UnkGunBeetleSetData_801949C0::UnkGunBeetleSetData_801949C0()
 
 GunBeetleBase::GunBeetleBase() : FlyerCommonBase(ENEMY_GUN_BEETLE), m_weapon(0) {
     SetEnemy(this);
-    fn_8019B4BC(&lbl_805F5470);
+    SetMotionTable(&lbl_805F5470);
     m_status->SetPushOutEnabled(false);
     m_sparkState = 0;
     m_sparkTimer = 0.0f;
@@ -358,31 +358,31 @@ float GunBeetleBase::GetMaxHp() const {
     return 4.0f;
 }
 
-int GunBeetleBase::fn_8017E14C() const {
+int GunBeetleBase::GetWaitMotion() const {
     return 0;
 }
 
-int GunBeetleBase::fn_8017EE98() {
-    return fn_8017E14C();
+int GunBeetleBase::GetMoveMotion() {
+    return GetWaitMotion();
 }
 
-int GunBeetleBase::fn_8019B4C8() {
-    return fn_8017E14C();
+int GunBeetleBase::GetFallMotion() {
+    return GetWaitMotion();
 }
 
-int GunBeetleBase::fn_8018019C() const {
+int GunBeetleBase::GetCautionMotion() const {
     return 1;
 }
 
-int GunBeetleBase::fn_8017FA78() {
-    return fn_8017E14C();
+int GunBeetleBase::GetAttackMotion() {
+    return GetWaitMotion();
 }
 
-int GunBeetleBase::fn_8019B4D0() const {
+int GunBeetleBase::GetDamageMotion() const {
     return 2;
 }
 
-int GunBeetleBase::fn_80180C58() const {
+int GunBeetleBase::GetDeadMotion() const {
     return 2;
 }
 

@@ -98,13 +98,13 @@ class GunRobot : public EnemyWalker {
     virtual void OnMotionEvent(EnemyMotionEventArg &event);
     virtual bool OnDisplayEvent(EnemyDisplayEvent *event);
     virtual float GetMaxHp() const;
-    virtual int fn_8017E14C() const;
-    virtual int fn_8017EE98();
-    virtual int fn_8019B4C8();
-    virtual int fn_8018019C() const;
-    virtual int fn_8017FA78();
-    virtual int fn_8019B4D0() const;
-    virtual int fn_80180C58() const;
+    virtual int GetWaitMotion() const;
+    virtual int GetMoveMotion();
+    virtual int GetFallMotion();
+    virtual int GetCautionMotion() const;
+    virtual int GetAttackMotion();
+    virtual int GetDamageMotion() const;
+    virtual int GetDeadMotion() const;
     virtual void LoadSetData(SetAdapter *owner);
     virtual void ResetFromSetData(SetAdapter *owner);
     virtual void CheckAppearance();
@@ -118,8 +118,8 @@ class GunRobot : public EnemyWalker {
     int GetWeaponType() const {
         return m_setData.weaponType;
     }
-    // True when the current motion group matches the attack group and the control's
-    // target position lies inside the search cylinder (name inferred).
+    // True while the current motion is the attack motion and the control's target position lies
+    // inside the search cylinder (name inferred).
     bool IsAttackingTarget();
 
     /* 0x270 */ GunRobotSetData m_setData;

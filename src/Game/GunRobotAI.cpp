@@ -89,15 +89,15 @@ void GunRobotAI::fn_8019CCB4() {
 }
 
 void EnemyAIState_GunRobotAI_WeaponAttack::Enter() {
-    m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_robot->fn_8017FA78(), true);
+    m_ai->m_enemy->m_status->SetMotion(m_ai->m_robot->GetAttackMotion(), true);
     m_ai->m_step = 0;
 }
 
 void EnemyAIState_GunRobotAI_WeaponAttack::Update() {
     switch (m_ai->m_step) {
     case 0:
-        if (m_ai->m_enemy->m_status->fn_8017B700()) {
-            m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_robot->fn_8017EE98(), true);
+        if (m_ai->m_enemy->m_status->IsSequenceFinished()) {
+            m_ai->m_enemy->m_status->SetMotion(m_ai->m_robot->GetMoveMotion(), true);
             m_ai->m_enemy->SetDestination(
                 m_ai->m_robot->GetRandomPositionAround(m_ai->m_enemy->GetPosition(), 30.0f));
             m_ai->m_step++;
@@ -113,7 +113,7 @@ void EnemyAIState_GunRobotAI_WeaponAttack::Update() {
         break;
     case 2:
         if (m_ai->m_robot->TurnToDesiredYaw()) {
-            m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_robot->fn_8017FA78(), true);
+            m_ai->m_enemy->m_status->SetMotion(m_ai->m_robot->GetAttackMotion(), true);
             m_ai->m_step = 0;
         }
         break;

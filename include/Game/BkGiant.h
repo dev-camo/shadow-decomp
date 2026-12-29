@@ -56,9 +56,9 @@ class BkGiant : public EnemyWalkerCommon {
     /* Weapon types of BkGiantSetData::weaponType (names inferred). */
     enum WeaponType { WEAPON_BLACK_SWORD = 0, WEAPON_DARK_HAMMER = 1, WEAPON_BIG_BARREL = 2 };
 
-    /* Motion group indices returned by the motion getters and passed to EnemyStatFunc::fn_8017B61C
-     * (names inferred; int constants rather than an enum so the ternary returns stay
-     * branchless). */
+    /* The motions of the enemy, for SetMotion: the indices of the sequences in its table (names
+     * inferred). They are int constants and not an enum because the original has no branch in the
+     * functions that return one of two. */
     static const int MOTION_WAIT = 0;
     static const int MOTION_MOVE = 1;
     static const int MOTION_FALL = 2;
@@ -84,14 +84,14 @@ class BkGiant : public EnemyWalkerCommon {
     virtual void PlayDeathEffect();                                                      // 0x258
     virtual void PlayAppearEffect();                                                     // 0x25C
     virtual float GetMaxHp() const;                                                      // 0x260
-    virtual int fn_8017E14C() const;                                                     // 0x264
-    virtual int fn_8017EE98();                                                           // 0x268
-    virtual int fn_8019B4C8();                                                           // 0x26C
-    virtual int fn_8018019C() const;                                                     // 0x270
-    virtual int fn_8017FA78();                                                           // 0x274
-    virtual int fn_8019B4D0() const;                                                     // 0x278
-    virtual int fn_80180C58() const;                                                     // 0x27C
-    virtual int fn_8019B4D8();                                                           // 0x280
+    virtual int GetWaitMotion() const;                                                   // 0x264
+    virtual int GetMoveMotion();                                                         // 0x268
+    virtual int GetFallMotion();                                                         // 0x26C
+    virtual int GetCautionMotion() const;                                                // 0x270
+    virtual int GetAttackMotion();                                                       // 0x274
+    virtual int GetDamageMotion() const;                                                 // 0x278
+    virtual int GetDeadMotion() const;                                                   // 0x27C
+    virtual int GetGuardMotion();                                                        // 0x280
     virtual void ResetFromSetData(SetAdapter *owner);                                    // 0x284
     virtual void LoadSetData(SetAdapter *owner);                                         // 0x288
     virtual void OnDeath();                                                              // 0x28C

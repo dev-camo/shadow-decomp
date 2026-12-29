@@ -1,94 +1,93 @@
 /* MotionSequenceModule's out-of-line members (class name from RTTI; file name inferred from the
  * class; behaviour in MotionSequenceModule.h). Definitions are in reverse address order (deferred
- * inlining emits functions last-defined first); the kept copies of the inline fn_800C9484,
- * fn_800C9528 and fn_800C954C follow fn_800C9178, which calls fn_800C9484 directly and the other
- * two through the vtable. */
+ * inlining emits functions last-defined first); the kept copies of the inline SelectSequence,
+ * SelectDefaultSequence and IsLoopFinished follow Update, which calls SelectSequence directly and
+ * the other two through the vtable. */
 #include "Game/MotionSequenceModule.h"
 #include "Game/MotionControl.h"
 
-bool MotionSequenceModule::fn_800C961C(const UnkEnemyParaGroup_800C961C *group) {
+bool MotionSequenceModule::SetSequence(const MotionSequence *sequence) {
     bool selected = false;
-    if (group != 0 && group->entries != 0) {
-        m_previousGroup = m_group;
-        m_group = group;
-        m_entryCount = group->count;
-        field_0x18 = 1;
-        field_0x10 = group->field_0x5;
+    if (sequence != 0 && sequence->entries != 0) {
+        m_previousSequence = m_sequence;
+        m_sequence = sequence;
+        m_entryCount = sequence->count;
+        m_sequenceChanged = true;
+        m_next = sequence->next;
         selected = true;
     }
     m_motion = -1;
     m_entryIndex = 0;
-    field_0x34 = 0.0f;
-    field_0x38 = 0.0f;
-    field_0x30 = 0;
-    field_0x1E = 0;
+    m_sequenceTime = 0.0f;
+    m_entryTime = 0.0f;
+    m_loopCount = 0;
+    m_loopFinished = false;
     return selected;
 }
 
-void MotionSequenceModule::fn_800C9554(_stMtnPlayWork *motion) {
+void MotionSequenceModule::CheckMotionEnd(_stMtnPlayWork *motion) {
     if (motion != 0) {
-        field_0x1B = stMtnControlWorkFlag(motion, 0, 3, ST_MTN_FLAG_CTRL_READ) &&
-                     !stMtnControlWorkFlag(motion, 0, 5, ST_MTN_FLAG_CTRL_READ);
-        if (field_0x1B) {
+        /* Flag 3: the motion has reached its end (MOTION_PLAYER_FLAG_400000). Flag 5: a blend is
+         * under way (MOTION_BLEND_FLAG_1). */
+        m_motionEnded = stMtnControlWorkFlag(motion, 0, 3, ST_MTN_FLAG_CTRL_READ) &&
+                        !stMtnControlWorkFlag(motion, 0, 5, ST_MTN_FLAG_CTRL_READ);
+        if (m_motionEnded) {
             if (m_loop) {
-                field_0x30++;
+                m_loopCount++;
             } else {
-                if (m_entryIndex + 1 >= m_group->count) {
+                if (m_entryIndex + 1 >= m_sequence->count) {
                     m_finished = true;
                 }
-                field_0x1C = 1;
+                m_entryFinished = true;
             }
         }
     }
 }
 
-void MotionSequenceModule::fn_800C9178(_stMtnPlayWork *motion, int motionBase, float dt) {
+void MotionSequenceModule::Update(_stMtnPlayWork *motion, int motionBase, float dt) {
     if (motion == 0) {
         return;
     }
 
     bool start = false;
-    field_0x1E = 0;
-    if (field_0x18) {
-        field_0x18 = 0;
+    m_loopFinished = false;
+    if (m_sequenceChanged) {
+        m_sequenceChanged = false;
         start = true;
-        field_0x1C = 0;
+        m_entryFinished = false;
     } else if (m_loop) {
         /* Original behaviour: the index saved before the call keeps only its low 16 bits,
          * sign-extended (extsh at 0x800C91E4, USA), and is compared with the whole index after
          * it. */
-        short groupIndex = m_groupIndex;
-        bool result = fn_800C954C();
-        if (groupIndex != m_groupIndex) {
+        short sequenceIndex = m_sequenceIndex;
+        bool result = IsLoopFinished();
+        if (sequenceIndex != m_sequenceIndex) {
             start = true;
-            field_0x1C = 0;
+            m_entryFinished = false;
         }
-        field_0x1E = result;
+        m_loopFinished = result;
     }
 
-    if (field_0x1C || field_0x1E) {
-        if (m_entryIndex + 1 >= m_group->count) {
+    if (m_entryFinished || m_loopFinished) {
+        if (m_entryIndex + 1 >= m_sequence->count) {
             m_finished = true;
-            /* After the group's last entry: a non-negative field_0x10 is passed to fn_800C9484 as
-             * the next group's index, -2 passes m_groupIndex again and -3 makes the virtual call
-             * of fn_800C9528 (vtable offset 0x10); -1 and values below -3 do nothing. Each of the
-             * three handled cases starts the entry whether or not a group is selected; only -2
-             * and -3 clear field_0x1C (behaviour inferred). */
-            if (field_0x10 < 0) {
-                switch (field_0x10) {
-                case -3:
-                    fn_800C9528();
+            /* Each of the three cases below starts an entry even when no sequence could be
+             * selected. */
+            if (m_next < 0) {
+                switch (m_next) {
+                case NEXT_SEQUENCE_DEFAULT:
+                    SelectDefaultSequence();
                     start = true;
-                    field_0x1C = 0;
+                    m_entryFinished = false;
                     break;
-                case -2:
-                    fn_800C9484(m_groupIndex);
+                case NEXT_SEQUENCE_SAME:
+                    SelectSequence(m_sequenceIndex);
                     start = true;
-                    field_0x1C = 0;
+                    m_entryFinished = false;
                     break;
                 }
             } else {
-                fn_800C9484(field_0x10);
+                SelectSequence(m_next);
                 start = true;
             }
         } else {
@@ -98,35 +97,35 @@ void MotionSequenceModule::fn_800C9178(_stMtnPlayWork *motion, int motionBase, f
     }
 
     if (start) {
-        const UnkEnemyParaEntry_800C9178 *entry = &m_group->entries[m_entryIndex];
-        m_motion = entry->field_0x0;
+        const MotionSequenceEntry *entry = &m_sequence->entries[m_entryIndex];
+        m_motion = entry->motion;
         if (m_motion < 0) {
-            m_motion = m_data->groups[field_0x24].entries->field_0x0;
+            m_motion = m_table->sequences[m_defaultSequence].entries->motion;
         }
-        if (entry->field_0x6 > 0 && !field_0x1D) {
+        if (entry->blendFrames > 0 && !m_firstUpdate) {
             stMtnPrepareBlendWithTarget(motion, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
-            stMtnRequestBlendFrame(motion, 0, entry->field_0x6);
+            stMtnRequestBlendFrame(motion, 0, entry->blendFrames);
         } else {
             stMtnAbortBlend(motion, 0);
         }
         stMtnRequestSingleMotion(motion, m_motion + motionBase - 1);
-        stMtnRequestStartFrame(motion, 0, entry->field_0x2);
-        stMtnRequestEndFrame(motion, 0, entry->field_0x4);
-        if (entry->field_0x7 & 3) {
-            m_loop = 1;
+        stMtnRequestStartFrame(motion, 0, entry->startFrame);
+        stMtnRequestEndFrame(motion, 0, entry->endFrame);
+        if (entry->loopFlags & (MOTION_LOOP | MOTION_LOOP_IN_AIR)) {
+            m_loop = true;
             stMtnControlWorkFlag(motion, 0, ST_MTN_FLG_LOOP, ST_MTN_FLAG_CTRL_SET);
         } else {
-            m_loop = 0;
+            m_loop = false;
         }
-        field_0x30 = 0;
-        field_0x38 = 0.0f;
+        m_loopCount = 0;
+        m_entryTime = 0.0f;
     } else {
-        field_0x38 += dt;
+        m_entryTime += dt;
     }
-    field_0x34 += dt;
-    field_0x1D = 0;
-    field_0x1C = 0;
-    if (!field_0x1E) {
+    m_sequenceTime += dt;
+    m_firstUpdate = false;
+    m_entryFinished = false;
+    if (!m_loopFinished) {
         m_finished = false;
     }
 }

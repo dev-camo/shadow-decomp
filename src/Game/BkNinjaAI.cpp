@@ -171,7 +171,7 @@ void BkNinjaAI::fn_8019D1C8() {
 
 void EnemyAIState_BkNinjaAI_WaitWarp::Enter() {
     m_ai->m_ninja->m_warping = true;
-    m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_ninja->GetWarpWaitMotion(), true);
+    m_ai->m_enemy->m_status->SetMotion(m_ai->m_ninja->GetWarpWaitMotion(), true);
     m_ai->m_enemy->GetPosition() = m_ai->m_ninja->GetWarpPosition();
     m_ai->m_enemy->GetRotation().y = m_ai->m_ninja->GetWarpRotationY();
     m_ai->m_ninja->StartDisappear();
@@ -221,7 +221,7 @@ void EnemyAIState_BkNinjaAI_WaitWarp::Update() {
             m_ai->m_stateMachine.ChangeState(EnemyAIState_BkNinjaAI_AppearHome::Instance());
         } else if (m_ai->m_timer.IsExpired()) {
             m_ai->m_ninja->SwitchWarpPos();
-            m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_ninja->GetWarpWaitMotion(), true);
+            m_ai->m_enemy->m_status->SetMotion(m_ai->m_ninja->GetWarpWaitMotion(), true);
             m_ai->m_enemy->GetPosition() = m_ai->m_ninja->GetWarpPosition();
             m_ai->m_enemy->GetRotation().y = m_ai->m_ninja->GetWarpRotationY();
             m_ai->m_timer.Set(1.0f);
@@ -275,7 +275,7 @@ void EnemyAIState_BkNinjaAI_MoveDisappear::Exit() {
 }
 
 void EnemyAIState_BkNinjaAI_AppearHome::Enter() {
-    m_ai->m_enemy->m_status->fn_8017B61C(BkNinja::MOTION_WAIT_TYPE0, true);
+    m_ai->m_enemy->m_status->SetMotion(BkNinja::MOTION_WAIT_TYPE0, true);
     /* Take the home address before looking up the current position. */
     const Vector3 &home = m_ai->m_enemy->GetHomePosition();
     Vector3 &current = m_ai->m_enemy->GetPosition();
@@ -298,13 +298,13 @@ void EnemyAIState_BkNinjaAI_AppearHome::Update() {
         m_ai->m_step++;
     case 1:
         if (m_ai->m_timer.IsExpired()) {
-            m_ai->m_enemy->m_status->fn_8017B61C(BkNinja::MOTION_WAIT_TYPE0, true);
+            m_ai->m_enemy->m_status->SetMotion(BkNinja::MOTION_WAIT_TYPE0, true);
             m_ai->m_ninja->StartAppear();
             m_ai->m_step++;
         }
         break;
     case 2:
-        if (m_ai->m_enemy->m_status->fn_8017B708()) {
+        if (m_ai->m_enemy->m_status->IsMotionEnd()) {
             if (!m_ai->m_enemy->IsInBoundary(m_ai->GetTargetPosition())) {
                 m_ai->fn_8019D428();
             } else {
@@ -318,7 +318,7 @@ void EnemyAIState_BkNinjaAI_AppearHome::Update() {
 void EnemyAIState_BkNinjaAI_AppearHome::Exit() {}
 
 void EnemyAIState_BkNinjaAI_GunAttack::Enter() {
-    m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017EE98(), true);
+    m_ai->m_enemy->m_status->SetMotion(m_ai->m_enemy->m_parameter->GetMoveMotion(), true);
     m_ai->m_timer.Set(1.0f);
     m_ai->m_step = 0;
     m_ai->m_shotCount = 0;
@@ -334,14 +334,14 @@ void EnemyAIState_BkNinjaAI_GunAttack::Update() {
         m_ai->m_enemy->m_display->SetRootMotionEnabled(false);
         if (m_ai->m_turnControl.TurnYawToDirection(m_ai->m_targetInfo.GetDirection()) ||
             m_ai->m_timer.IsExpired()) {
-            m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017FA78(), true);
+            m_ai->m_enemy->m_status->SetMotion(m_ai->m_enemy->m_parameter->GetAttackMotion(), true);
             m_ai->m_enemy->m_display->SetRootMotionEnabled(true);
             m_ai->m_enemy->PlayVoice(SE_EN106_NJVOICE2);
             m_ai->m_step++;
         }
         break;
     case 1:
-        if (m_ai->m_enemy->m_status->fn_8017B700()) {
+        if (m_ai->m_enemy->m_status->IsSequenceFinished()) {
             if (!m_ai->m_enemy->IsInBoundary(m_ai->GetTargetPosition())) {
                 m_ai->fn_8019D428();
                 break;
@@ -352,14 +352,14 @@ void EnemyAIState_BkNinjaAI_GunAttack::Update() {
             if (shots >= shotLimit) {
                 m_ai->m_stateMachine.ChangeState(EnemyAIState_BkNinjaAI_MoveDisappear::Instance());
             } else if (std::fabs(m_ai->m_targetInfo.GetYawError()) > DegreesToRadians(10.0f)) {
-                m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017EE98(),
-                                                     true);
+                m_ai->m_enemy->m_status->SetMotion(m_ai->m_enemy->m_parameter->GetMoveMotion(),
+                                                   true);
                 m_ai->m_enemy->m_display->SetRootMotionEnabled(false);
                 m_ai->m_timer.Set(1.0f);
                 m_ai->m_step = 0;
             } else {
-                m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017FA78(),
-                                                     true);
+                m_ai->m_enemy->m_status->SetMotion(m_ai->m_enemy->m_parameter->GetAttackMotion(),
+                                                   true);
                 m_ai->m_enemy->m_display->SetRootMotionEnabled(true);
                 m_ai->m_enemy->PlayVoice(SE_EN106_NJVOICE2);
             }

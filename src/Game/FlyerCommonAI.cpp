@@ -41,7 +41,7 @@ void FlyerCommonAI::fn_8019CCB4() {
 }
 
 void EnemyAIState_FlyerCommonAI_WaitFloating::Enter() {
-    m_ai->m_enemy->m_status->fn_8017B61C(m_ai->field_0x74->fn_8017E14C(), true);
+    m_ai->m_enemy->m_status->SetMotion(m_ai->field_0x74->GetWaitMotion(), true);
     m_ai->field_0x78 = 1;
     m_ai->field_0x7C = 0.0f;
     m_ai->field_0x80.Clear();
@@ -105,7 +105,7 @@ void EnemyAIState_FlyerCommonAI_WaitFloating::Exit() {}
 
 void EnemyAIState_FlyerCommonAI_MoveOnPath::Enter() {
     m_ai->m_step = 0;
-    m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017EE98(), true);
+    m_ai->m_enemy->m_status->SetMotion(m_ai->m_enemy->m_parameter->GetMoveMotion(), true);
     FlyerCommonBase *base = m_ai->field_0x74;
     base->field_0x2F8 = 1.0f;
     base->field_0x2FC = 1.0f;

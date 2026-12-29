@@ -157,7 +157,7 @@ void BkGiantAI::fn_8019CF6C() {
 }
 
 void EnemyAIState_BkGiantAI_ChaseTarget::Enter() {
-    m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017EE98(), true);
+    m_ai->m_enemy->m_status->SetMotion(m_ai->m_enemy->m_parameter->GetMoveMotion(), true);
     m_ai->m_enemy->SetDestination(m_ai->GetTargetPosition());
     m_ai->m_timer.Set(3.0f);
 }
@@ -177,7 +177,7 @@ void EnemyAIState_BkGiantAI_ChaseTarget::Update() {
 void EnemyAIState_BkGiantAI_ChaseTarget::Exit() {}
 
 void EnemyAIState_BkGiantAI_StickAttack::Enter() {
-    m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017FA78(), true);
+    m_ai->m_enemy->m_status->SetMotion(m_ai->m_enemy->m_parameter->GetAttackMotion(), true);
     if (m_ai->m_giant->m_weapon != 0) {
         m_ai->m_giant->m_weapon->StartStickAttack();
     }
@@ -186,11 +186,11 @@ void EnemyAIState_BkGiantAI_StickAttack::Enter() {
 void EnemyAIState_BkGiantAI_StickAttack::Update() {
     if (!m_ai->m_enemy->IsInBoundary(m_ai->GetTargetPosition())) {
         m_ai->fn_8019D428();
-    } else if (m_ai->m_enemy->m_status->fn_8017B700()) {
+    } else if (m_ai->m_enemy->m_status->IsSequenceFinished()) {
         if (m_ai->m_targetInfo.GetDistanceXZ() > 30.0f) {
             m_ai->m_stateMachine.ChangeState(EnemyAIState_BkGiantAI_ChaseTarget::Instance());
         } else {
-            m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017FA78(), true);
+            m_ai->m_enemy->m_status->SetMotion(m_ai->m_enemy->m_parameter->GetAttackMotion(), true);
         }
     }
 }
@@ -202,7 +202,7 @@ void EnemyAIState_BkGiantAI_StickAttack::Exit() {
 }
 
 void EnemyAIState_BkGiantAI_GunAttack::Enter() {
-    m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017EE98(), true);
+    m_ai->m_enemy->m_status->SetMotion(m_ai->m_enemy->m_parameter->GetMoveMotion(), true);
     m_ai->m_timer.Set(1.0f);
     m_ai->m_step = 0;
 }
@@ -213,7 +213,7 @@ void EnemyAIState_BkGiantAI_GunAttack::Update() {
         m_ai->m_enemy->m_display->SetRootMotionEnabled(false);
         if (m_ai->m_turnControl.TurnYawToDirection(m_ai->m_targetInfo.GetDirection()) ||
             m_ai->m_timer.IsExpired()) {
-            m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017FA78(), true);
+            m_ai->m_enemy->m_status->SetMotion(m_ai->m_enemy->m_parameter->GetAttackMotion(), true);
             m_ai->m_enemy->m_display->SetRootMotionEnabled(true);
             m_ai->m_timer.Set(3.0f);
             m_ai->m_step++;
@@ -221,16 +221,16 @@ void EnemyAIState_BkGiantAI_GunAttack::Update() {
         break;
     case 1:
         if (m_ai->m_timer.IsExpired() ||
-            (m_ai->m_enemy->m_status->fn_8017B708() &&
+            (m_ai->m_enemy->m_status->IsMotionEnd() &&
              std::fabs(m_ai->m_targetInfo.GetYawError()) > DegreesToRadians(30.0f))) {
-            m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017EE98(), true);
+            m_ai->m_enemy->m_status->SetMotion(m_ai->m_enemy->m_parameter->GetMoveMotion(), true);
             m_ai->m_enemy->m_display->SetRootMotionEnabled(false);
             m_ai->m_timer.Set(1.0f);
             m_ai->m_step--;
             return;
         }
-        if (m_ai->m_enemy->m_status->fn_8017B700()) {
-            m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017FA78(), true);
+        if (m_ai->m_enemy->m_status->IsSequenceFinished()) {
+            m_ai->m_enemy->m_status->SetMotion(m_ai->m_enemy->m_parameter->GetAttackMotion(), true);
         }
         break;
     }
@@ -244,7 +244,7 @@ void EnemyAIState_BkGiantAI_GunAttack::Exit() {
 }
 
 void EnemyAIState_BkGiantAI_RejectAttack::Enter() {
-    m_ai->m_enemy->m_status->fn_8017B61C(BkGiant::MOTION_REJECT_ATTACK, true);
+    m_ai->m_enemy->m_status->SetMotion(BkGiant::MOTION_REJECT_ATTACK, true);
     m_ai->m_step = 0;
     if (m_ai->m_giant->m_weapon != 0) {
         m_ai->m_giant->m_weapon->StartStickAttack();
@@ -254,9 +254,9 @@ void EnemyAIState_BkGiantAI_RejectAttack::Enter() {
 void EnemyAIState_BkGiantAI_RejectAttack::Update() {
     switch (m_ai->m_step) {
     case 0:
-        if (m_ai->m_enemy->m_status->fn_8017B700()) {
+        if (m_ai->m_enemy->m_status->IsSequenceFinished()) {
             m_ai->m_timer.Set(1.0f);
-            m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017E14C(), true);
+            m_ai->m_enemy->m_status->SetMotion(m_ai->m_enemy->m_parameter->GetWaitMotion(), true);
             m_ai->m_step++;
         }
         break;

@@ -80,15 +80,15 @@ enum WarpPos { POS_0, POS_1 };
 /* BkNinja::BkNinja (class name from RTTI, with EnemyWalkerCommon as its only base). It declares
  * no virtual functions of its own: the overrides reached through secondary bases are declared in
  * the order of their entries appended to the primary vtable (0x238-0x29C of the USA (GUPE8P)
- * vtable 0x8055566C). Method names are the slot placeholders of the classes that introduce them. */
+ * vtable 0x8055566C). Method names are those of the classes that introduce them. */
 class BkNinja : public EnemyWalkerCommon {
   public:
     /* Appear modes of BkNinjaSetData::appearType (names inferred). */
     enum AppearType { APPEAR_STAND = 0, APPEAR_OFFSET = 1, APPEAR_WARP = 2, APPEAR_AIR_SAUCER = 3 };
 
-    /* Motion group indices returned by the motion getters and passed to EnemyStatFunc::fn_8017B61C
-     * (names inferred; int constants rather than an enum so the ternary returns in BkNinja stay
-     * branchless). */
+    /* The motions of the enemy, for SetMotion: the indices of the sequences in its table (names
+     * inferred). They are int constants and not an enum because the original has no branch in the
+     * functions that return one of two. */
     static const int MOTION_WAIT = 0;
     static const int MOTION_WAIT_TYPE0 = 1;
     static const int MOTION_WAIT_TYPE1 = 2;
@@ -118,13 +118,13 @@ class BkNinja : public EnemyWalkerCommon {
     virtual void PlayAppearEffect();
     virtual const Matrix34 *GetExtraTransform();
     virtual float GetMaxHp() const;
-    virtual int fn_8017E14C() const;
-    virtual int fn_8017EE98();
-    virtual int fn_8019B4C8();
-    virtual int fn_8018019C() const;
-    virtual int fn_8017FA78();
-    virtual int fn_8019B4D0() const;
-    virtual int fn_80180C58() const;
+    virtual int GetWaitMotion() const;
+    virtual int GetMoveMotion();
+    virtual int GetFallMotion();
+    virtual int GetCautionMotion() const;
+    virtual int GetAttackMotion();
+    virtual int GetDamageMotion() const;
+    virtual int GetDeadMotion() const;
     virtual float GetGravity() const;
     virtual void ResetFromSetData(SetAdapter *owner);
     virtual void LoadSetData(SetAdapter *owner);

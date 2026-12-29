@@ -16,7 +16,7 @@
 #include "Game/ResourceOneFile.h"
 #include "Game/SharedConstants.h"
 #include "Game/EnemyRender.h"
-#include "Game/UnkEnemyParaData_8017B8E4.h"
+#include "Game/MotionSequence.h"
 #include "Game/CameraManager.h"
 #include "Game/Bullet.h"
 #include "Game/ResourceManager.h"
@@ -37,53 +37,52 @@ namespace GunBigfoot {
 
 const char *GetGunBigfootParamLabel(GadgetParamCursor *cursor);
 
-/* Parameter groups passed to EnemyParamCommon's slot 0x40 (names inferred; layout from its
- * readers). */
-const UnkEnemyParaEntry_800C9178 s_waitMotions[1] = {
+/* The motion sequences of the enemy, in the order of its MOTION_ constants (names inferred). */
+const MotionSequenceEntry s_waitMotions[1] = {
     {9, -1, -1, 30, 1},
 };
-const UnkEnemyParaEntry_800C9178 s_waitCrouchingMotions[1] = {
+const MotionSequenceEntry s_waitCrouchingMotions[1] = {
     {1, -1, 1, 0, 1},
 };
-const UnkEnemyParaEntry_800C9178 s_moveMotions[1] = {
+const MotionSequenceEntry s_moveMotions[1] = {
     {7, -1, -1, 30, 1},
 };
-const UnkEnemyParaEntry_800C9178 s_fallMotions[2] = {
+const MotionSequenceEntry s_fallMotions[2] = {
     {3, -1, -1, 10, 2},
     {2, -1, -1, 20, 0},
 };
-const UnkEnemyParaEntry_800C9178 s_waitHoveringMotions[1] = {
+const MotionSequenceEntry s_waitHoveringMotions[1] = {
     {4, -1, -1, 10, 1},
 };
-const UnkEnemyParaEntry_800C9178 s_hoverEndMotions[1] = {
+const MotionSequenceEntry s_hoverEndMotions[1] = {
     {1, -1, -1, 60, 0},
 };
-const UnkEnemyParaEntry_800C9178 s_standUpMotions[1] = {
+const MotionSequenceEntry s_standUpMotions[1] = {
     {1, -1, -1, 30, 0},
 };
-const UnkEnemyParaEntry_800C9178 s_gunAttackMotions[2] = {
+const MotionSequenceEntry s_gunAttackMotions[2] = {
     {5, -1, -1, 30, 0},
     {5, -1, -1, 0, 0},
 };
-const UnkEnemyParaEntry_800C9178 s_hoverAttackMotions[1] = {
+const MotionSequenceEntry s_hoverAttackMotions[1] = {
     {6, -1, -1, 30, 0},
 };
-const UnkEnemyParaEntry_800C9178 s_damageMotions[1] = {
+const MotionSequenceEntry s_damageMotions[1] = {
     {8, -1, -1, 10, 0},
 };
-const UnkEnemyParaEntry_800C9178 s_hoverDamageMotions[1] = {
+const MotionSequenceEntry s_hoverDamageMotions[1] = {
     {4, -1, -1, 10, 0},
 };
-const UnkEnemyParaEntry_800C9178 s_deadMotions[1] = {
+const MotionSequenceEntry s_deadMotions[1] = {
     {8, -1, -1, 10, 0},
 };
-const UnkEnemyParaGroup_800C961C s_motionGroups[12] = {
+const MotionSequence s_motionSequences[12] = {
     {s_waitMotions, 1, -3},    {s_waitCrouchingMotions, 1, -3}, {s_moveMotions, 1, -3},
     {s_fallMotions, 2, -3},    {s_waitHoveringMotions, 1, -3},  {s_hoverEndMotions, 1, -3},
     {s_standUpMotions, 1, -3}, {s_gunAttackMotions, 2, -3},     {s_hoverAttackMotions, 1, -3},
     {s_damageMotions, 1, -3},  {s_hoverDamageMotions, 1, -3},   {s_deadMotions, 1, -3},
 };
-const UnkEnemyParaData_8017B8E4 s_motionSequences = {s_motionGroups, 12};
+const MotionSequenceTable s_motionTable = {s_motionSequences, 12};
 
 /* The weapon kind of each weapon type (VULCAN, MISSILE), for the vulcan's bullets and for
  * SpawnScatteringWeapon. */
@@ -192,7 +191,7 @@ static void AimGun(_stMtnCallbackParam *data) {
 
 GunBigfoot::GunBigfoot() : EnemyWalkerCommon(ENEMY_GUN_BIGFOOT), m_weapon(NULL) {
     SetEnemy(this);
-    fn_8019B4BC(&s_motionSequences);
+    SetMotionTable(&s_motionTable);
     m_missileIndex = 0;
     m_hovering = false;
     m_hoverSoundActive = false;
@@ -411,31 +410,31 @@ float GunBigfoot::GetMaxHp() const {
     return m_setData.weaponType <= WEAPON_VULCAN ? 18.0f : 30.0f;
 }
 
-int GunBigfoot::fn_8017E14C() const {
+int GunBigfoot::GetWaitMotion() const {
     return m_hovering ? MOTION_WAIT_HOVERING : MOTION_WAIT;
 }
 
-int GunBigfoot::fn_8017EE98() {
+int GunBigfoot::GetMoveMotion() {
     return MOTION_MOVE;
 }
 
-int GunBigfoot::fn_8019B4C8() {
+int GunBigfoot::GetFallMotion() {
     return MOTION_FALL;
 }
 
-int GunBigfoot::fn_8018019C() const {
-    return fn_8017B6F8() == MOTION_WAIT_HOVERING ? MOTION_HOVER_END : MOTION_WAIT;
+int GunBigfoot::GetCautionMotion() const {
+    return GetCurrentMotion() == MOTION_WAIT_HOVERING ? MOTION_HOVER_END : MOTION_WAIT;
 }
 
-int GunBigfoot::fn_8017FA78() {
+int GunBigfoot::GetAttackMotion() {
     return MOTION_GUN_ATTACK;
 }
 
-int GunBigfoot::fn_8019B4D0() const {
+int GunBigfoot::GetDamageMotion() const {
     return m_hovering ? MOTION_HOVER_DAMAGE : MOTION_DAMAGE;
 }
 
-int GunBigfoot::fn_80180C58() const {
+int GunBigfoot::GetDeadMotion() const {
     return m_hovering ? MOTION_HOVER_DAMAGE : MOTION_DEAD;
 }
 

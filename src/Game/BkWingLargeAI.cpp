@@ -184,8 +184,8 @@ void BkWingLargeAI::CreateVehicle() {
 
 void EnemyAIState_BkWingLargeAI_ResistVacuum::Enter() {
     m_ai->m_enemy->m_display->GetRender()->SetSpeedScale(3.0f);
-    if (m_ai->m_enemy->m_status->fn_8017B6F8() != 3) {
-        m_ai->m_enemy->m_status->fn_8017B61C(3, true);
+    if (m_ai->m_enemy->m_status->GetCurrentMotion() != 3) {
+        m_ai->m_enemy->m_status->SetMotion(3, true);
     }
     m_ai->m_timer.Set(1.0f);
 }
@@ -226,7 +226,7 @@ void EnemyAIState_BkWingLargeAI_Attack::Update() {
     Vector3 direction(m_ai->m_targetInfo.GetDirection());
     direction.y += 5.0f;
     m_ai->m_turnControl.TurnToDirection(direction);
-    if (m_ai->m_enemy->m_status->fn_8017B700()) {
+    if (m_ai->m_enemy->m_status->IsSequenceFinished()) {
         if (!m_ai->m_enemy->IsInBoundary(m_ai->GetTargetPosition())) {
             m_ai->fn_8019D428();
         } else {
@@ -240,13 +240,13 @@ void EnemyAIState_BkWingLargeAI_Attack::Exit() {
 }
 
 void EnemyAIState_BkWingLargeAI_DeadToAirWing::Enter() {
-    m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_80180C58(), true);
+    m_ai->m_enemy->m_status->SetMotion(m_ai->m_enemy->m_parameter->GetDeadMotion(), true);
 }
 
 void EnemyAIState_BkWingLargeAI_DeadToAirWing::Update() {
     m_ai->m_enemy->GetRotation().x = LerpAngle(m_ai->m_enemy->GetRotation().x, 0.0f, 0.5f);
     m_ai->m_enemy->GetRotation().z = LerpAngle(m_ai->m_enemy->GetRotation().z, 0.0f, 0.5f);
-    if (m_ai->m_enemy->m_status->fn_8017B700()) {
+    if (m_ai->m_enemy->m_status->IsSequenceFinished()) {
         m_ai->CreateVehicle();
         m_ai->m_enemy->m_set->RequestFinish();
     }

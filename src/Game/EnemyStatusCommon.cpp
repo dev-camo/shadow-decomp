@@ -16,7 +16,7 @@
 #include "Game/RangeSphereShape.h"
 #include "Game/RangeDesc.h"
 #include "Game/SharedConstants.h"
-#include "Game/UnkEnemyParaData_8017B8E4.h"
+#include "Game/MotionSequence.h"
 #include "Game/EnemyMotion.h"
 #include "Game/CollisionResultList.h"
 #include "Game/Geometry.h"
@@ -218,19 +218,19 @@ void EnemyCharaColliModule::OnDamage(AttackCallbackParam &param) {
     m_enemy->m_status->OnDamage(&param);
 }
 
-bool EnemyMotionSequenceModule::fn_800C954C() {
+bool EnemyMotionSequenceModule::IsLoopFinished() {
     /* Declared in front of result because the original keeps it in r31 and result in r30 (USA
      * (GUPE8P) 0x801A937C). */
     int loopCount;
     bool result = false;
-    const UnkEnemyParaEntry_800C9178 *entry = &m_group->entries[m_entryIndex];
-    int flags = entry->field_0x7;
-    if (flags & 0x2) {
+    const MotionSequenceEntry *entry = &m_sequence->entries[m_entryIndex];
+    int flags = entry->loopFlags;
+    if (flags & MOTION_LOOP_IN_AIR) {
         if (!m_enemy->m_status->IsInAir()) {
             result = true;
         }
-    } else if (flags & 0x4) {
-        loopCount = field_0x30;
+    } else if (flags & MOTION_LOOP_RANDOM) {
+        loopCount = m_loopCount;
         if (loopCount > (int)(RandomInt(4) + 2)) {
             result = true;
         }
@@ -238,15 +238,15 @@ bool EnemyMotionSequenceModule::fn_800C954C() {
     return result;
 }
 
-bool EnemyMotionSequenceModule::fn_800C9528() {
+bool EnemyMotionSequenceModule::SelectDefaultSequence() {
     field_0x40 = false;
-    return fn_800C9484(m_enemy->m_parameter->fn_8017E14C());
+    return SelectSequence(m_enemy->m_parameter->GetWaitMotion());
 }
 
-inline void EnemyMotionSequenceModule::fn_801A9214() {
-    SetData(m_enemy->m_parameter->fn_8019B4C0());
-    SetField0x24(m_enemy->m_parameter->fn_8017E14C());
-    fn_800C9528();
+inline void EnemyMotionSequenceModule::Initialize() {
+    SetTable(m_enemy->m_parameter->GetMotionTable());
+    SetDefaultSequence(m_enemy->m_parameter->GetWaitMotion());
+    SelectDefaultSequence();
 }
 
 void EnemyStatusCommon::SetupStatus() {
@@ -255,7 +255,7 @@ void EnemyStatusCommon::SetupStatus() {
 #ifndef SHADOW_MATCHING
     m_damageDirection = DAMAGE_NONE;
 #endif
-    m_motionSequence.fn_801A9214();
+    m_motionSequence.Initialize();
     m_fullHp = m_hp = m_enemy->m_parameter->GetMaxHp();
     /* USA (GUPE8P) creates the target list here; Japan (GUPJ8P) and PAL (GUPP8P) create it in
      * OnAppear. */
@@ -392,13 +392,13 @@ bool EnemyStatusCommon::IsDamageTimerActive() {
     return m_damageTimer > 0.0f;
 }
 
-void EnemyStatusCommon::fn_801A8440(float) {
-    m_motionSequence.fn_800C9554(m_enemy->m_display->GetMotion()->GetControl());
+void EnemyStatusCommon::CheckMotionEnd(float) {
+    m_motionSequence.CheckMotionEnd(m_enemy->m_display->GetMotion()->GetControl());
 }
 
-void EnemyStatusCommon::fn_801A83D8(float dt) {
+void EnemyStatusCommon::UpdateMotionSequence(float dt) {
     EnemyMotion *motion = m_enemy->m_display->GetMotion();
-    m_motionSequence.fn_800C9178(motion->GetControl(), motion->m_firstMotionId, dt);
+    m_motionSequence.Update(motion->GetControl(), motion->m_firstMotionId, dt);
 }
 
 bool EnemyStatusCommon::TakeDamage(float damage) {

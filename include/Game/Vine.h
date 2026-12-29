@@ -66,23 +66,23 @@ class Vine : public Gadget {
     /* The indices of the two models and of what belongs to them. */
     enum Model { MODEL_VINE = 0, MODEL_SEED = 1, MODEL_COUNT = 2 };
 
-    /* The groups of the vine's motion sequence, one for each motion of JG0000FVINE.MTP, with the
-     * motions' names in that file. */
-    enum VineGroup {
-        VINE_GROUP_WAIT = 0,
-        VINE_GROUP_SHOT = 1,
-        VINE_GROUP_HIT = 2,
-        VINE_GROUP_DIE = 3,
-        VINE_GROUP_GROW = 4
+    /* The motion sequences of the vine, one for each motion of JG0000FVINE.MTP, with the motions'
+     * names in that file. */
+    enum VineSequence {
+        VINE_SEQUENCE_WAIT = 0,
+        VINE_SEQUENCE_SHOT = 1,
+        VINE_SEQUENCE_HIT = 2,
+        VINE_SEQUENCE_DIE = 3,
+        VINE_SEQUENCE_GROW = 4
     };
 
-    /* The same for the seed's motion sequence and JG0000FVINESEED.MTP. */
-    enum SeedGroup { SEED_GROUP_CLOSE = 0, SEED_GROUP_OPEN = 1 };
+    /* The same for the seed and JG0000FVINESEED.MTP. */
+    enum SeedSequence { SEED_SEQUENCE_CLOSE = 0, SEED_SEQUENCE_OPEN = 1 };
 
     Vine(Task *parent, SetAdapter *owner);
     virtual ~Vine();
-    /* Advances both models and both motion sequences by dt, runs the state function of m_state
-     * and places the models. */
+    /* Advances the motions of both models by dt, runs the state function of m_state and places the
+     * models. */
     virtual void UpdateBody(float dt);
     /* Rereads the owner (ReadOwner) and places the models; when the vine model exists, also calls
      * its UpdateMotion and DrawDebug and draws the radius as a debug cylinder (half length 5,
@@ -139,15 +139,15 @@ class Vine : public Gadget {
     void UpdateStart(float dt);
 
     /* Loads the motion controls and the motion bases of the "vine" and "seed" motions and creates
-     * their motion sequence modules, starting each at group 0. */
+     * their motion sequence modules, starting each with sequence 0. */
     void SetupSequences();
-    /* Deletes the two motion sequences and clears their pointers. */
+    /* Deletes the two motion sequence modules and clears their pointers. */
     void DeleteSequences();
-    /* Advances both motion sequences by dt. */
+    /* Advances both motion sequence modules by dt. */
     void UpdateSequences(float dt);
-    /* Selects group of the motion sequence of model, a VineGroup or a SeedGroup. */
-    void SetSequenceGroup(int model, int group);
-    /* Whether the motion sequence of model has played its group to the end. */
+    /* Starts sequence, a VineSequence or a SeedSequence, on model. */
+    void SelectSequence(int model, int sequence);
+    /* Whether model has played its sequence to the end. */
     bool IsSequenceFinished(int model);
 
     static const char *s_name;
@@ -162,7 +162,7 @@ class Vine : public Gadget {
     /* The vine model's frame with id 1, where fire balls start. */
     /* 0x70 */ RwFrame *m_launchFrame;
     /* 0x74 */ boost::weak_ptr<_stMtnPlayWork> m_motions[MODEL_COUNT];
-    /* fn_800C9178 passes the low 16 bits of the base - 1 plus the resolved motion number. */
+    /* The ids of the first motions of the two files. */
     /* 0x84 */ s32 m_motionBases[MODEL_COUNT];
     /* 0x8C */ MotionSequenceModule *m_sequences[MODEL_COUNT];
     /* 0x94 */ boost::weak_ptr<CharInfo> m_targetInfo;

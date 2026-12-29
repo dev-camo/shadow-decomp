@@ -43,30 +43,30 @@ const UnkBkWormWeapon_804C97C0 lbl_804C97C0[3] = {
     {lbl_805F53B8, 2, Weapon::Kind::BigWormShooter},
 };
 
-/* Parameter groups passed to EnemyParamCommon's slot 0x40 (layout from its readers). */
-const UnkEnemyParaEntry_800C9178 lbl_805F53C0[1] = {
+/* The motion sequences of the enemy. */
+const MotionSequenceEntry lbl_805F53C0[1] = {
     {4, -1, -1, 30, 1},
 };
-const UnkEnemyParaEntry_800C9178 lbl_805F53C8[1] = {
+const MotionSequenceEntry lbl_805F53C8[1] = {
     {3, 160, 160, 0, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_805F53D0[1] = {
+const MotionSequenceEntry lbl_805F53D0[1] = {
     {1, -1, -1, 0, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_805F53D8[1] = {
+const MotionSequenceEntry lbl_805F53D8[1] = {
     {5, -1, -1, 30, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_805F53E0[1] = {
+const MotionSequenceEntry lbl_805F53E0[1] = {
     {2, -1, -1, 0, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_805F53E8[1] = {
+const MotionSequenceEntry lbl_805F53E8[1] = {
     {3, -1, -1, 30, 0},
 };
-const UnkEnemyParaGroup_800C961C lbl_804C97E4[6] = {
+const MotionSequence lbl_804C97E4[6] = {
     {lbl_805F53C0, 1, -3}, {lbl_805F53D0, 1, -3}, {lbl_805F53C8, 1, -1},
     {lbl_805F53D8, 1, -3}, {lbl_805F53E0, 1, -3}, {lbl_805F53E8, 1, -1},
 };
-const UnkEnemyParaData_8017B8E4 lbl_805F53F0 = {lbl_804C97E4, 6};
+const MotionSequenceTable lbl_805F53F0 = {lbl_804C97E4, 6};
 
 const char *BkWormBase::s_name = "BkWormBase";
 
@@ -176,11 +176,11 @@ void BkWormBase::UpdateDisplay(float dt) {
     }
 }
 
-int BkWormBase::fn_8017E14C() const {
+int BkWormBase::GetWaitMotion() const {
     return m_enemy->m_status->HasAppeared() ? 0 : 1;
 }
 
-int BkWormBase::fn_8019B4D0() const {
+int BkWormBase::GetDamageMotion() const {
     return 4;
 }
 
@@ -324,7 +324,7 @@ BkWorm::BkWorm(Task *parent, SetAdapter *owner)
     : EnemyTemplate<BkWormBase, BkWormAI>(parent, owner) {
     SetEnemy(this);
     m_name = s_name;
-    fn_8019B4BC(&lbl_805F53F0);
+    SetMotionTable(&lbl_805F53F0);
 }
 
 BkWorm::~BkWorm() {}

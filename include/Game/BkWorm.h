@@ -60,9 +60,9 @@ struct UnkBkWormWeapon_804C97C0 {
 };
 CHECK_SIZEOF(UnkBkWormWeapon_804C97C0, 0xC);
 
-/* Original RTTI name. Method names are the slot placeholders of the classes that introduce them;
- * the declaration order of the overrides reached through secondary bases is the order of their
- * entries appended to the primary vtable. */
+/* Original RTTI name. Method names are those of the classes that introduce them; the declaration
+ * order of the overrides reached through secondary bases is the order of their entries appended to
+ * the primary vtable. */
 class BkWormBase : public EnemyWalkerCommon {
   public:
     BkWormBase();
@@ -77,8 +77,8 @@ class BkWormBase : public EnemyWalkerCommon {
     virtual bool OnDisplayEvent(EnemyDisplayEvent *event);
     virtual void QueueShadow();
     virtual void PlayWarpEffect();
-    virtual int fn_8017E14C() const;
-    virtual int fn_8019B4D0() const;
+    virtual int GetWaitMotion() const;
+    virtual int GetDamageMotion() const;
 
     /* For each of the weapon's frames that the display returns, fires a shot from it with the
      * frame's slot (fn_80192608) and empties the slot. For odd slots it also calls PlaySound

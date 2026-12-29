@@ -14,9 +14,9 @@ class SetAdapter;
 struct UnkBkWingSmallSetData_80191BD0 : public UnkFlyerSetData_801907A8 {};
 CHECK_SIZEOF(UnkBkWingSmallSetData_80191BD0, 0x38);
 
-/* Original RTTI name. Method names are the slot placeholders of the classes that introduce them;
- * the declaration order of the overrides reached through secondary bases is the order of their
- * entries appended to the primary vtable. */
+/* Original RTTI name. Method names are those of the classes that introduce them; the declaration
+ * order of the overrides reached through secondary bases is the order of their entries appended to
+ * the primary vtable. */
 class BkWingSmallBase : public FlyerCommonBase {
   public:
     BkWingSmallBase();
@@ -40,13 +40,13 @@ class BkWingSmallBase : public FlyerCommonBase {
     virtual void UpdateDisplay(float dt);
     virtual void PlayAppearEffect();
     virtual void PlayDamageEffect(const Vector3 &position, const Vector3 &direction);
-    virtual int fn_8017E14C() const;
-    virtual int fn_8017EE98();
-    virtual int fn_8019B4C8();
-    virtual int fn_8018019C() const;
-    virtual int fn_8017FA78();
-    virtual int fn_8019B4D0() const;
-    virtual int fn_80180C58() const;
+    virtual int GetWaitMotion() const;
+    virtual int GetMoveMotion();
+    virtual int GetFallMotion();
+    virtual int GetCautionMotion() const;
+    virtual int GetAttackMotion();
+    virtual int GetDamageMotion() const;
+    virtual int GetDeadMotion() const;
 
     /* Returns a constant 120.0f; its caller (0x80181CF4) is in the enemy AI code. */
     float fn_8019166C();

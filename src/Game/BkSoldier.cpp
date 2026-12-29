@@ -46,88 +46,88 @@
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
-/* The parameter-motion tables passed to fn_8019B4BC by the constructor. */
-const UnkEnemyParaEntry_800C9178 lbl_805F5210[1] = {
+/* The motion sequences of the enemy. */
+const MotionSequenceEntry lbl_805F5210[1] = {
     {1, -1, -1, 30, 1},
 };
-const UnkEnemyParaEntry_800C9178 lbl_805F5218[1] = {
+const MotionSequenceEntry lbl_805F5218[1] = {
     {2, -1, -1, 30, 1},
 };
-const UnkEnemyParaEntry_800C9178 lbl_805F5220[1] = {
+const MotionSequenceEntry lbl_805F5220[1] = {
     {3, -1, -1, 30, 1},
 };
-const UnkEnemyParaEntry_800C9178 lbl_805F5228[1] = {
+const MotionSequenceEntry lbl_805F5228[1] = {
     {8, -1, -1, 10, 1},
 };
-const UnkEnemyParaEntry_800C9178 lbl_805F5230[1] = {
+const MotionSequenceEntry lbl_805F5230[1] = {
     {9, -1, -1, 10, 1},
 };
-const UnkEnemyParaEntry_800C9178 lbl_805F5238[1] = {
+const MotionSequenceEntry lbl_805F5238[1] = {
     {10, -1, -1, 10, 1},
 };
-const UnkEnemyParaEntry_800C9178 lbl_804C88E8[4] = {
+const MotionSequenceEntry lbl_804C88E8[4] = {
     {4, -1, 14, 0, 0},
     {4, 14, 15, 0, 2},
     {4, 15, -1, 0, 0},
     {14, -1, -1, 0, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_804C8908[4] = {
+const MotionSequenceEntry lbl_804C8908[4] = {
     {5, -1, 14, 0, 0},
     {5, 14, 15, 0, 2},
     {5, 15, -1, 0, 0},
     {15, -1, -1, 0, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_804C8928[2] = {
+const MotionSequenceEntry lbl_804C8928[2] = {
     {6, -1, -1, 30, 2},
     {7, -1, -1, 0, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_804C8938[2] = {
+const MotionSequenceEntry lbl_804C8938[2] = {
     {17, -1, -1, 30, 0},
     {11, -1, -1, 0, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_804C8948[2] = {
+const MotionSequenceEntry lbl_804C8948[2] = {
     {18, -1, -1, 30, 0},
     {12, -1, -1, 0, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_804C8958[2] = {
+const MotionSequenceEntry lbl_804C8958[2] = {
     {20, -1, -1, 10, 0},
     {16, -1, -1, 0, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_804C8968[4] = {
+const MotionSequenceEntry lbl_804C8968[4] = {
     {19, 10, -1, 20, 0},
     {19, 10, -1, 30, 0},
     {13, -1, -1, 0, 0},
     {-1, -1, -1, 20, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_804C8988[2] = {
+const MotionSequenceEntry lbl_804C8988[2] = {
     {19, -1, -1, 10, 0},
     {19, 10, -1, 0, 1},
 };
-const UnkEnemyParaEntry_800C9178 lbl_804C8998[2] = {
+const MotionSequenceEntry lbl_804C8998[2] = {
     {21, -1, -1, 10, 0},
     {21, -1, -1, 0, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_805F5240[1] = {
+const MotionSequenceEntry lbl_805F5240[1] = {
     {1, -1, -1, 30, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_804C89A8[3] = {
+const MotionSequenceEntry lbl_804C89A8[3] = {
     {4, -1, 14, 0, 0},
     {4, 14, 15, 0, 2},
     {4, 15, -1, 0, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_804C89C0[3] = {
+const MotionSequenceEntry lbl_804C89C0[3] = {
     {5, -1, 14, 0, 0},
     {5, 14, 15, 0, 2},
     {5, 15, -1, 0, 0},
 };
-const UnkEnemyParaGroup_800C961C lbl_804C89D8[18] = {
+const MotionSequence lbl_804C89D8[18] = {
     {lbl_805F5210, 1, -3}, {lbl_805F5218, 1, -3}, {lbl_805F5220, 1, -3}, {lbl_805F5228, 1, -3},
     {lbl_805F5230, 1, -3}, {lbl_805F5238, 1, -3}, {lbl_804C88E8, 4, -3}, {lbl_804C8908, 4, -3},
     {lbl_804C8928, 2, -3}, {lbl_804C8938, 2, -3}, {lbl_804C8948, 2, -3}, {lbl_804C8958, 2, -3},
     {lbl_804C8968, 4, -3}, {lbl_804C8988, 2, -3}, {lbl_804C8998, 2, -3}, {lbl_805F5240, 1, -3},
     {lbl_804C89A8, 3, -3}, {lbl_804C89C0, 3, -3},
 };
-const UnkEnemyParaData_8017B8E4 lbl_805F5248 = {lbl_804C89D8, 18};
+const MotionSequenceTable lbl_805F5248 = {lbl_804C89D8, 18};
 
 /* The model entry (0x805F5250, USA). */
 const EnemyModelPartDesc s_soldierParts[1] = {
@@ -219,7 +219,7 @@ static void AimSoldierArm(_stMtnCallbackParam *data) {
 BkSoldierBase::BkSoldierBase()
     : SoldierCommonBase(ENEMY_BK_SOLDIER), m_weapon(0), m_voiceTimer(RandomRange(8.0f, 12.0f)) {
     SetEnemy(this);
-    fn_8019B4BC(&lbl_805F5248);
+    SetMotionTable(&lbl_805F5248);
     m_grapple = GRAPPLE_A;
     //! @bug Display can test the damage and death motions before the first hit sets their
     //! direction. The arm callback can run before either attack state sets the aiming flag.
@@ -537,13 +537,13 @@ bool BkSoldierBase::OnDisplayEvent(EnemyDisplayEvent *event) {
     return true;
 }
 
-int BkSoldierBase::fn_8017E14C() const {
-    return fn_8018019C();
+int BkSoldierBase::GetWaitMotion() const {
+    return GetCautionMotion();
 }
 
-int BkSoldierBase::fn_8017EE98() {
+int BkSoldierBase::GetMoveMotion() {
     if (m_setData.rideAirSaucer) {
-        return fn_8017E14C();
+        return GetWaitMotion();
     }
     switch (GetWeaponType()) {
     case 0:
@@ -554,11 +554,11 @@ int BkSoldierBase::fn_8017EE98() {
     }
 }
 
-int BkSoldierBase::fn_8019B4C8() {
+int BkSoldierBase::GetFallMotion() {
     return 8;
 }
 
-int BkSoldierBase::fn_8018019C() const {
+int BkSoldierBase::GetCautionMotion() const {
     switch (GetWeaponType()) {
     case 0:
     case 1:
@@ -568,7 +568,7 @@ int BkSoldierBase::fn_8018019C() const {
     }
 }
 
-int BkSoldierBase::fn_8017FA78() {
+int BkSoldierBase::GetAttackMotion() {
     switch (GetWeaponType()) {
     case 0:
         return m_grapple == GRAPPLE_A ? 9 : 10;
@@ -579,15 +579,15 @@ int BkSoldierBase::fn_8017FA78() {
     }
 }
 
-int BkSoldierBase::fn_8019B4D0() const {
+int BkSoldierBase::GetDamageMotion() const {
     return m_hitFromFront ? 6 : 7;
 }
 
-int BkSoldierBase::fn_80180C58() const {
+int BkSoldierBase::GetDeadMotion() const {
     return m_hitFromFront ? 16 : 17;
 }
 
-int BkSoldierBase::fn_8019B4D8() {
+int BkSoldierBase::GetGuardMotion() {
     return 14;
 }
 
@@ -596,16 +596,16 @@ int BkSoldierBase::GetWaitActMotion(WaitActPointIndex index) {
     switch (m_waitPoints[index].waitType) {
     case WAIT_ATTACK:
         if (GetWeaponType() != 0) {
-            result = m_enemy->m_parameter->fn_8017FA78();
+            result = m_enemy->m_parameter->GetAttackMotion();
         } else {
-            result = fn_8017E14C();
+            result = GetWaitMotion();
         }
         break;
     case WAIT_HIDE:
         result = 15;
         break;
     case WAIT_KAMAE:
-        result = fn_8017E14C();
+        result = GetWaitMotion();
         break;
     }
     return result;

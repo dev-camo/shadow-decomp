@@ -15,7 +15,7 @@
 #include "Game/SharedConstants.h"
 #include "Game/EnemyRender.h"
 #include "Game/Random.h"
-#include "Game/UnkEnemyParaData_8017B8E4.h"
+#include "Game/MotionSequence.h"
 #include "Game/CameraManager.h"
 #include "Game/ResourceManager.h"
 #include "Game/SoundId.h"
@@ -34,48 +34,47 @@ namespace BkGiant {
 
 const char *GetBkGiantParamLabel(GadgetParamCursor *cursor);
 
-/* Parameter groups passed to EnemyParamCommon's slot 0x40 (names inferred; layout from its
- * readers). */
-const UnkEnemyParaEntry_800C9178 s_waitMotions[1] = {
+/* The motion sequences of the enemy, in the order of its MOTION_ constants (names inferred). */
+const MotionSequenceEntry s_waitMotions[1] = {
     {7, -1, -1, 20, 1},
 };
-const UnkEnemyParaEntry_800C9178 s_moveMotions[1] = {
+const MotionSequenceEntry s_moveMotions[1] = {
     {1, -1, -1, 10, 1},
 };
-const UnkEnemyParaEntry_800C9178 s_fallMotions[2] = {
+const MotionSequenceEntry s_fallMotions[2] = {
     {5, -1, -1, 30, 2},
     {6, -1, -1, 10, 0},
 };
-const UnkEnemyParaEntry_800C9178 s_guardMotions[2] = {
+const MotionSequenceEntry s_guardMotions[2] = {
     {10, -1, -1, 10, 0},
     {10, -1, -1, 0, 0},
 };
-const UnkEnemyParaEntry_800C9178 s_swordAttackMotions[1] = {
+const MotionSequenceEntry s_swordAttackMotions[1] = {
     {3, -1, -1, 20, 0},
 };
-const UnkEnemyParaEntry_800C9178 s_hammerAttackMotions[1] = {
+const MotionSequenceEntry s_hammerAttackMotions[1] = {
     {2, -1, -1, 20, 0},
 };
-const UnkEnemyParaEntry_800C9178 s_barrelAttackMotions[2] = {
+const MotionSequenceEntry s_barrelAttackMotions[2] = {
     {12, -1, -1, 20, 0},
     {11, -1, -1, 0, 0},
 };
-const UnkEnemyParaEntry_800C9178 s_rejectAttackMotions[1] = {
+const MotionSequenceEntry s_rejectAttackMotions[1] = {
     {4, -1, -1, 10, 0},
 };
-const UnkEnemyParaEntry_800C9178 s_damageMotions[1] = {
+const MotionSequenceEntry s_damageMotions[1] = {
     {8, -1, -1, 30, 0},
 };
-const UnkEnemyParaEntry_800C9178 s_deadMotions[1] = {
+const MotionSequenceEntry s_deadMotions[1] = {
     {9, -1, -1, 30, 0},
 };
-const UnkEnemyParaGroup_800C961C s_motionGroups[10] = {
+const MotionSequence s_motionSequences[10] = {
     {s_waitMotions, 1, -3},         {s_moveMotions, 1, -3},         {s_fallMotions, 2, -3},
     {s_guardMotions, 2, -3},        {s_swordAttackMotions, 1, -3},  {s_hammerAttackMotions, 1, -3},
     {s_barrelAttackMotions, 2, -3}, {s_rejectAttackMotions, 1, -3}, {s_damageMotions, 1, -3},
     {s_deadMotions, 1, -3},
 };
-const UnkEnemyParaData_8017B8E4 s_motionSequences = {s_motionGroups, 10};
+const MotionSequenceTable s_motionTable = {s_motionSequences, 10};
 
 /* The weapon kind of each weapon type (BLACK_SWORD, DARK_HAMMER, BIG_BARREL), passed to
  * EnemyWeapon's constructor. */
@@ -134,7 +133,7 @@ GadgetTypeInfo g_bkGiantGadgetTypeInfo = {
 BkGiant::BkGiant()
     : EnemyWalkerCommon(ENEMY_BK_GIANT), m_weapon(NULL), m_voiceTimer(RandomRange(8.0f, 12.0f)) {
     SetEnemy(this);
-    fn_8019B4BC(&s_motionSequences);
+    SetMotionTable(&s_motionTable);
     m_hitCount = 0;
     m_hitTimer = 0.0f;
 }
@@ -275,23 +274,23 @@ float BkGiant::GetMaxHp() const {
     return GetWeaponType() >= WEAPON_DARK_HAMMER ? 32.0f : 24.0f;
 }
 
-int BkGiant::fn_8017E14C() const {
-    return fn_8018019C();
+int BkGiant::GetWaitMotion() const {
+    return GetCautionMotion();
 }
 
-int BkGiant::fn_8017EE98() {
+int BkGiant::GetMoveMotion() {
     return MOTION_MOVE;
 }
 
-int BkGiant::fn_8019B4C8() {
+int BkGiant::GetFallMotion() {
     return MOTION_FALL;
 }
 
-int BkGiant::fn_8018019C() const {
+int BkGiant::GetCautionMotion() const {
     return MOTION_WAIT;
 }
 
-int BkGiant::fn_8017FA78() {
+int BkGiant::GetAttackMotion() {
     switch (GetWeaponType()) {
     case WEAPON_BLACK_SWORD:
         return MOTION_SWORD_ATTACK;
@@ -300,18 +299,18 @@ int BkGiant::fn_8017FA78() {
     case WEAPON_BIG_BARREL:
         return MOTION_BARREL_ATTACK;
     }
-    return fn_8017E14C();
+    return GetWaitMotion();
 }
 
-int BkGiant::fn_8019B4D0() const {
+int BkGiant::GetDamageMotion() const {
     return MOTION_DAMAGE;
 }
 
-int BkGiant::fn_80180C58() const {
+int BkGiant::GetDeadMotion() const {
     return MOTION_DEAD;
 }
 
-int BkGiant::fn_8019B4D8() {
+int BkGiant::GetGuardMotion() {
     return MOTION_GUARD;
 }
 

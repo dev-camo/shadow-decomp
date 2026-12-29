@@ -14,7 +14,7 @@
 #include "Game/Gadget.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
-#include "Game/UnkEnemyParaData_8017B8E4.h"
+#include "Game/MotionSequence.h"
 #include <cstdio>
 #include "Game/SetAdapter.h"
 #include "Game/CharaColliAttack.h"
@@ -46,155 +46,155 @@ static const char *s_stageNames[9] = {
     "ark00", "ark50", "citii", "densi", "iseki", "jungl", "kichi", "nazca", "ark00",
 };
 
-/* The parameter groups that the constructor registers (fn_8019B4BC). */
-const UnkEnemyParaEntry_800C9178 lbl_805F55A0[1] = {
+/* The motion sequences of the enemy. */
+const MotionSequenceEntry lbl_805F55A0[1] = {
     {1, -1, -1, 30, 1},
 };
-const UnkEnemyParaEntry_800C9178 lbl_805F55A8[1] = {
+const MotionSequenceEntry lbl_805F55A8[1] = {
     {2, -1, -1, 30, 1},
 };
-const UnkEnemyParaEntry_800C9178 lbl_805F55B0[1] = {
+const MotionSequenceEntry lbl_805F55B0[1] = {
     {3, -1, -1, 30, 1},
 };
-const UnkEnemyParaEntry_800C9178 lbl_804CA828[2] = {
+const MotionSequenceEntry lbl_804CA828[2] = {
     {12, -1, -1, 30, 0},
     {12, -1, -1, 0, 1},
 };
-const UnkEnemyParaEntry_800C9178 lbl_804CA838[2] = {
+const MotionSequenceEntry lbl_804CA838[2] = {
     {13, -1, -1, 30, 0},
     {13, -1, -1, 0, 1},
 };
-const UnkEnemyParaEntry_800C9178 lbl_804CA848[2] = {
+const MotionSequenceEntry lbl_804CA848[2] = {
     {14, -1, -1, 30, 0},
     {14, -1, -1, 0, 1},
 };
-const UnkEnemyParaEntry_800C9178 lbl_804CA858[2] = {
+const MotionSequenceEntry lbl_804CA858[2] = {
     {28, -1, -1, 30, 0},
     {28, -1, -1, 0, 1},
 };
-const UnkEnemyParaEntry_800C9178 lbl_804CA868[4] = {
+const MotionSequenceEntry lbl_804CA868[4] = {
     {4, -1, 14, 0, 0},
     {4, 14, 15, 0, 2},
     {4, 15, -1, 0, 0},
     {31, -1, -1, 0, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_804CA888[4] = {
+const MotionSequenceEntry lbl_804CA888[4] = {
     {5, -1, 14, 0, 0},
     {5, 14, 15, 0, 2},
     {5, 15, -1, 0, 0},
     {32, -1, -1, 0, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_804CA8A8[2] = {
+const MotionSequenceEntry lbl_804CA8A8[2] = {
     {6, -1, -1, 30, 0},
     {6, -1, -1, 0, 1},
 };
-const UnkEnemyParaEntry_800C9178 lbl_804CA8B8[2] = {
+const MotionSequenceEntry lbl_804CA8B8[2] = {
     {7, -1, -1, 30, 0},
     {7, -1, -1, 0, 1},
 };
-const UnkEnemyParaEntry_800C9178 lbl_804CA8C8[3] = {
+const MotionSequenceEntry lbl_804CA8C8[3] = {
     {4, -1, 14, 0, 0},
     {4, 14, 15, 0, 2},
     {4, 15, -1, 0, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_804CA8E0[3] = {
+const MotionSequenceEntry lbl_804CA8E0[3] = {
     {5, -1, 14, 0, 0},
     {5, 14, 15, 0, 2},
     {5, 15, -1, 0, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_805F55B8[1] = {
+const MotionSequenceEntry lbl_805F55B8[1] = {
     {11, -1, -1, 20, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_805F55C0[1] = {
+const MotionSequenceEntry lbl_805F55C0[1] = {
     {49, -1, -1, 10, 1},
 };
-const UnkEnemyParaEntry_800C9178 lbl_804CA8F8[2] = {
+const MotionSequenceEntry lbl_804CA8F8[2] = {
     {8, -1, -1, 30, 2},
     {10, -1, -1, 0, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_805F55C8[1] = {
+const MotionSequenceEntry lbl_805F55C8[1] = {
     {1, -1, -1, 30, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_805F55D0[1] = {
+const MotionSequenceEntry lbl_805F55D0[1] = {
     {2, -1, -1, 30, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_805F55D8[1] = {
+const MotionSequenceEntry lbl_805F55D8[1] = {
     {3, -1, -1, 30, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_805F55E0[1] = {
+const MotionSequenceEntry lbl_805F55E0[1] = {
     {29, -1, -1, 30, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_805F55E8[1] = {
+const MotionSequenceEntry lbl_805F55E8[1] = {
     {30, -1, -1, 30, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_805F55F0[1] = {
+const MotionSequenceEntry lbl_805F55F0[1] = {
     {26, -1, -1, 30, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_804CA908[4] = {
+const MotionSequenceEntry lbl_804CA908[4] = {
     {37, -1, -1, 10, 0},
     {37, 10, -1, 30, 0},
     {16, -1, -1, 0, 0},
     {1, -1, -1, 30, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_804CA928[4] = {
+const MotionSequenceEntry lbl_804CA928[4] = {
     {38, -1, -1, 10, 0},
     {38, 10, -1, 30, 0},
     {17, -1, -1, 0, 0},
     {2, -1, -1, 30, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_804CA948[4] = {
+const MotionSequenceEntry lbl_804CA948[4] = {
     {39, -1, -1, 10, 0},
     {39, 10, -1, 30, 0},
     {18, -1, -1, 0, 0},
     {3, -1, -1, 30, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_804CA968[6] = {
+const MotionSequenceEntry lbl_804CA968[6] = {
     {40, -1, -1, 10, 0}, {40, 10, -1, 30, 0}, {19, -1, -1, 0, 0},
     {19, -1, -1, 0, 0},  {19, -1, -1, 0, 0},  {19, -1, -1, 0, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_804CA998[6] = {
+const MotionSequenceEntry lbl_804CA998[6] = {
     {41, -1, -1, 10, 0}, {41, 10, -1, 30, 0}, {20, -1, -1, 0, 0},
     {20, -1, -1, 0, 0},  {20, -1, -1, 0, 0},  {20, -1, -1, 0, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_804CA9C8[6] = {
+const MotionSequenceEntry lbl_804CA9C8[6] = {
     {42, -1, -1, 10, 0}, {42, 10, -1, 30, 0}, {21, -1, -1, 0, 0},
     {21, -1, -1, 0, 0},  {21, -1, -1, 0, 0},  {21, -1, -1, 0, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_804CA9F8[10] = {
+const MotionSequenceEntry lbl_804CA9F8[10] = {
     {43, -1, -1, 10, 0}, {43, 10, -1, 30, 0}, {22, -1, -1, 0, 0}, {22, -1, -1, 0, 0},
     {22, -1, -1, 0, 0},  {22, -1, -1, 0, 0},  {22, -1, -1, 0, 0}, {22, -1, -1, 0, 0},
     {22, -1, -1, 0, 0},  {22, -1, -1, 0, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_804CAA48[10] = {
+const MotionSequenceEntry lbl_804CAA48[10] = {
     {44, -1, -1, 10, 0}, {44, 10, -1, 30, 0}, {23, -1, -1, 0, 0}, {23, -1, -1, 0, 0},
     {23, -1, -1, 0, 0},  {23, -1, -1, 0, 0},  {23, -1, -1, 0, 0}, {23, -1, -1, 0, 0},
     {23, -1, -1, 0, 0},  {23, -1, -1, 0, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_804CAA98[11] = {
+const MotionSequenceEntry lbl_804CAA98[11] = {
     {46, -1, -1, 10, 0}, {46, 10, -1, 30, 0}, {24, -1, -1, 0, 0}, {24, -1, -1, 0, 0},
     {24, -1, -1, 0, 0},  {24, -1, -1, 0, 0},  {24, -1, -1, 0, 0}, {24, -1, -1, 0, 0},
     {24, -1, -1, 0, 0},  {24, -1, -1, 0, 0},  {24, -1, -1, 0, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_804CAAF0[4] = {
+const MotionSequenceEntry lbl_804CAAF0[4] = {
     {33, -1, -1, 10, 0},
     {33, 10, -1, 30, 0},
     {15, -1, -1, 0, 0},
     {1, -1, -1, 30, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_804CAB10[4] = {
+const MotionSequenceEntry lbl_804CAB10[4] = {
     {45, -1, -1, 10, 0},
     {45, 10, -1, 30, 0},
     {25, -1, -1, 0, 0},
     {1, -1, -1, 30, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_804CAB30[2] = {
+const MotionSequenceEntry lbl_804CAB30[2] = {
     {47, -1, -1, 10, 0},
     {47, -1, -1, 0, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_805F55F8[1] = {
+const MotionSequenceEntry lbl_805F55F8[1] = {
     {9, -1, -1, 30, 0},
 };
-const UnkEnemyParaGroup_800C961C lbl_804CAB40[35] = {
+const MotionSequence lbl_804CAB40[35] = {
     {lbl_805F55A0, 1, -3},  {lbl_805F55A8, 1, -3},  {lbl_805F55B0, 1, -3},  {lbl_804CA828, 2, -3},
     {lbl_804CA838, 2, -3},  {lbl_804CA848, 2, -3},  {lbl_804CA858, 2, -3},  {lbl_804CA868, 4, -3},
     {lbl_804CA888, 4, -3},  {lbl_804CA8A8, 2, -3},  {lbl_804CA8B8, 2, -3},  {lbl_804CA8C8, 3, -3},
@@ -205,7 +205,7 @@ const UnkEnemyParaGroup_800C961C lbl_804CAB40[35] = {
     {lbl_804CA9F8, 10, -3}, {lbl_804CAA48, 10, -3}, {lbl_804CAA98, 11, -3}, {lbl_804CAAF0, 4, -3},
     {lbl_804CAB10, 4, -3},  {lbl_804CAB30, 2, -3},  {lbl_805F55F8, 1, -3},
 };
-const UnkEnemyParaData_8017B8E4 lbl_805F5600 = {lbl_804CAB40, 35};
+const MotionSequenceTable lbl_805F5600 = {lbl_804CAB40, 35};
 
 /* The EnemyWeapon kind for each weapon type (0 has no weapon). */
 static const Weapon::Kind::Id s_weaponKinds[7] = {
@@ -217,7 +217,7 @@ GunSoldierBase::GunSoldierBase()
     : SoldierCommonBase(ENEMY_GUN_SOLDIER), m_weapon(0), m_targetInBoundary(false),
       m_waitVoiceRequested(false), m_recovered(false), field_0x357(false), field_0x358(false) {
     SetEnemy(this);
-    fn_8019B4BC(&lbl_805F5600);
+    SetMotionTable(&lbl_805F5600);
     field_0x344 = 0;
 }
 
@@ -512,11 +512,11 @@ float GunSoldierBase::GetMaxHp() const {
     return EnemyParamCommon::GetMaxHp();
 }
 
-int GunSoldierBase::fn_8017E14C() const {
-    return fn_8018019C();
+int GunSoldierBase::GetWaitMotion() const {
+    return GetCautionMotion();
 }
 
-int GunSoldierBase::fn_8017EE98() {
+int GunSoldierBase::GetMoveMotion() {
     int result = 3;
     switch (GetWeaponType()) {
     case 0:
@@ -537,11 +537,11 @@ int GunSoldierBase::fn_8017EE98() {
     return result;
 }
 
-int GunSoldierBase::fn_8019B4C8() {
+int GunSoldierBase::GetFallMotion() {
     return 15;
 }
 
-int GunSoldierBase::fn_8018019C() const {
+int GunSoldierBase::GetCautionMotion() const {
     int result = 0;
     switch (GetWeaponType()) {
     case 0:
@@ -562,7 +562,7 @@ int GunSoldierBase::fn_8018019C() const {
     return result;
 }
 
-int GunSoldierBase::fn_8017FA78() {
+int GunSoldierBase::GetAttackMotion() {
     int result = -1;
     switch (GetWeaponType()) {
     case 0:
@@ -612,15 +612,15 @@ int GunSoldierBase::fn_8017FA78() {
     return result;
 }
 
-int GunSoldierBase::fn_8019B4D0() const {
+int GunSoldierBase::GetDamageMotion() const {
     return field_0x357 ? 7 : 8;
 }
 
-int GunSoldierBase::fn_80180C58() const {
+int GunSoldierBase::GetDeadMotion() const {
     return field_0x357 ? 11 : 12;
 }
 
-int GunSoldierBase::fn_8019B4D8() {
+int GunSoldierBase::GetGuardMotion() {
     return 33;
 }
 
@@ -631,13 +631,13 @@ int GunSoldierBase::GetWaitActMotion(WaitActPointIndex index) {
         result = 6;
         break;
     case WAIT_ATTACK:
-        result = m_parameter->fn_8017FA78();
+        result = m_parameter->GetAttackMotion();
         break;
     case WAIT_HIDE:
         result = 34;
         break;
     case WAIT_KAMAE:
-        result = fn_8017E14C();
+        result = GetWaitMotion();
         break;
     }
     return result;
