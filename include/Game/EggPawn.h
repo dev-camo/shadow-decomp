@@ -78,6 +78,32 @@ class EggPawnBase : public EnemyWalker {
     // Inferred from the AppearType labels in EGG_PAWN.
     enum AppearType { APPEAR_WAIT_ACT = 0, APPEAR_OFFSET = 1, APPEAR_WARP = 2, APPEAR_DASH = 3 };
 
+    /* The motions of the enemy, for SetMotion: the indices of the sequences in its table (names
+     * inferred). They are int constants and not an enum because the original has no branch in the
+     * functions that return one of two. The motions with GUN in their names are for the gun and the
+     * bazooka, those with YARI (Japanese for spear) and TUKI (thrust) for the spear. Nothing asks
+     * for number 16, which plays the waiting motion too. */
+    static const int MOTION_MOVE = 0;
+    static const int MOTION_MOVE_GUN = 1;
+    static const int MOTION_MOVE_SHIELD = 2;
+    static const int MOTION_MOVE_GUN_SHIELD = 3;
+    static const int MOTION_DASH = 4;
+    static const int MOTION_FALL = 5;
+    static const int MOTION_WAIT = 6;
+    static const int MOTION_WAIT_GUN = 7;
+    static const int MOTION_WAIT_SHIELD = 8;
+    static const int MOTION_WAIT_GUN_SHIELD = 9;
+    static const int MOTION_GUN_ATTACK = 10;
+    static const int MOTION_GUN_ATTACK_SHIELD = 11;
+    static const int MOTION_YARI_ATTACK = 12;
+    static const int MOTION_YARI_ATTACK_SHIELD = 13;
+    static const int MOTION_TUKI_ATTACK = 14;
+    static const int MOTION_GUARD = 15;
+    static const int MOTION_DAMAGE_FRONT = 17;
+    static const int MOTION_DAMAGE_BACK = 18;
+    static const int MOTION_DEAD_FRONT = 19;
+    static const int MOTION_DEAD_BACK = 20;
+
     EggPawnBase();
     virtual ~EggPawnBase();
     virtual void UpdateDisplay(float dt);
