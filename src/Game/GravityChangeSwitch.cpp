@@ -11,7 +11,7 @@
 #include "Game/GadgetCollision.h"
 #include "Game/GadgetStageData.h"
 #include "Game/GadgetTypeInfo.h"
-#include "Game/UnkGravity_80293928.h"
+#include "Game/StageGravity.h"
 #include "Game/SwitchManager.h"
 #include "Game/VibrationRequest.h"
 #include "Game/AudioManager.h"
