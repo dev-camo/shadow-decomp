@@ -24,6 +24,9 @@ class BkLarvaGenerator : public SetEnemyBase {
   public:
     static const char *s_name;
 
+    /* Registers and removes the enemy's data file with the resource manager (names inferred). */
+    static void Initialize();
+    static void Finalize();
     static void Create(SetAdapter *owner);
 
     BkLarvaGenerator(Task *parent, SetAdapter *owner);

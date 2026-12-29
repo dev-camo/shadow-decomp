@@ -950,15 +950,14 @@ GunSoldier::~GunSoldier() {
     SaveState();
 }
 
-/* Registers the data file for the current stage. */
-extern "C" void fn_80196B04() {
+void GunSoldier::Initialize() {
     char path[0x20];
     sprintf(path, "enemy/GunSoldierData_%s.one", s_stageNames[GetGunSoldierDataIndex()]);
     ResourceManager *resources = ResourceManager::Instance();
     resources->Register(RESOURCE_GUN_SOLDIER, new ResourceOneFile(path, false));
 }
 
-extern "C" void fn_80196ADC() {
+void GunSoldier::Finalize() {
     ResourceManager::Instance()->Remove(RESOURCE_GUN_SOLDIER);
 }
 
@@ -966,7 +965,7 @@ void GunSoldier::Create(SetAdapter *owner) {
     new GunSoldier(TaskManager::Instance()->GetTaskRoot(TaskRoot::Enemy), owner);
 }
 
-GadgetParamInfo lbl_805383A0[] = {
+static GadgetParamInfo s_paramInfo[] = {
     {PARAM_SINGLE, "MoveRange", 0, 0, 0, 200.0f, 0.0f, 65536.0f, GetParamName, 0},
     {PARAM_SINGLE, "SearchRange", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetParamName, 0},
     {PARAM_SINGLE, "SearchAngle", 0, 0, 0, 0.0f, -360.0f, 360.0f, GetParamName, 0},
@@ -998,8 +997,19 @@ GadgetParamInfo lbl_805383A0[] = {
 
 const char *GunSoldier::s_name = "GunSoldier";
 
-GadgetTypeInfo lbl_80538760 = {
-    "GUN_SOLDIER", fn_80196B04, fn_80196ADC, GunSoldier::Create, 0, 0, 0x64, 2, 0, 5, lbl_805383A0,
+/* Descriptor for the "GUN_SOLDIER" gadget type (name inferred). */
+GadgetTypeInfo g_gunSoldierGadgetTypeInfo = {
+    "GUN_SOLDIER",
+    GunSoldier::Initialize,
+    GunSoldier::Finalize,
+    GunSoldier::Create,
+    0,
+    0,
+    0x64,
+    2,
+    0,
+    5,
+    s_paramInfo,
 };
 
 } // namespace GunSoldier

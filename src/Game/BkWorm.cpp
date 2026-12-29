@@ -346,12 +346,12 @@ void BkWorm::LoadSetData(SetAdapter *owner) {
     owner->GetParams(&m_setData, sizeof(m_setData));
 }
 
-extern "C" void fn_80191D78() {
+void BkWorm::Initialize() {
     ResourceManager *resources = ResourceManager::Instance();
     resources->Register(RESOURCE_BK_WORM, new ResourceOneFile("enemy/BkWormData.one", false));
 }
 
-extern "C" void fn_80191D50() {
+void BkWorm::Finalize() {
     ResourceManager::Instance()->Remove(RESOURCE_BK_WORM);
 }
 
@@ -373,8 +373,10 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_80534AE4 = {
-    "BK_WORM", fn_80191D78, fn_80191D50, BkWorm::Create, 0, 0, 0x90, 2, 0, 5, s_paramInfo,
+/* Descriptor for the "BK_WORM" gadget type (name inferred). */
+GadgetTypeInfo g_bkWormGadgetTypeInfo = {
+    "BK_WORM", BkWorm::Initialize, BkWorm::Finalize, BkWorm::Create, 0, 0, 0x90, 2, 0,
+    5,         s_paramInfo,
 };
 
 const char *BkWorm::s_name = "BkWorm";

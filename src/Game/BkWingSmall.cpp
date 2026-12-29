@@ -155,13 +155,13 @@ BkWingSmall::BkWingSmall(Task *parent, SetAdapter *owner)
 
 BkWingSmall::~BkWingSmall() {}
 
-extern "C" void fn_8019130C() {
+void BkWingSmall::Initialize() {
     ResourceManager *resources = ResourceManager::Instance();
     resources->Register(RESOURCE_BK_WING_SMALL,
                         new ResourceOneFile("enemy/BkWingSmallData.one", false));
 }
 
-extern "C" void fn_801912E4() {
+void BkWingSmall::Finalize() {
     ResourceManager::Instance()->Remove(RESOURCE_BK_WING_SMALL);
 }
 
@@ -169,7 +169,7 @@ void BkWingSmall::Create(SetAdapter *owner) {
     new BkWingSmall(TaskManager::Instance()->GetTaskRoot(TaskRoot::Enemy), owner);
 }
 
-GadgetParamInfo lbl_80533840[] = {
+static GadgetParamInfo s_paramInfo[] = {
     {PARAM_SINGLE, "MoveRange", 0, 0, 0, 200.0f, 0.0f, 65536.0f, GetParamName, 0},
     {PARAM_SINGLE, "SearchRange", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetParamName, 0},
     {PARAM_SINGLE, "SearchAngle", 0, 0, 0, 0.0f, -360.0f, 360.0f, GetParamName, 0},
@@ -187,9 +187,19 @@ GadgetParamInfo lbl_80533840[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_80533A98 = {
-    "BK_WINGSMALL", fn_8019130C, fn_801912E4, BkWingSmall::Create, 0, 0, 0x8F, 2, 0, 5,
-    lbl_80533840,
+/* Descriptor for the "BK_WINGSMALL" gadget type (name inferred). */
+GadgetTypeInfo g_bkWingSmallGadgetTypeInfo = {
+    "BK_WINGSMALL",
+    BkWingSmall::Initialize,
+    BkWingSmall::Finalize,
+    BkWingSmall::Create,
+    0,
+    0,
+    0x8F,
+    2,
+    0,
+    5,
+    s_paramInfo,
 };
 
 const char *BkWingSmall::s_name = "BkWingSmall";

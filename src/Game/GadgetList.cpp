@@ -257,19 +257,19 @@ GadgetTypeInfo *g_gadgetTypeInfos[] = {
     &g_bdTrueGadgetTypeInfo,                             /* 0x0E9 BD True */
     &g_gadgetStageDataEndGadgetTypeInfo,                 /* 0x0EA GadgetStageDataEnd */
     &g_enemyEntryStartGadgetTypeInfo,                    /* 0x0EB EnemyEntryStart */
-    &GunSoldier::lbl_80538760,                           /* 0x0EC GUN_SOLDIER */
-    &lbl_80536050,                                       /* 0x0ED GUN_BEETLE */
+    &GunSoldier::g_gunSoldierGadgetTypeInfo,             /* 0x0EC GUN_SOLDIER */
+    &g_gunBeetleGadgetTypeInfo,                          /* 0x0ED GUN_BEETLE */
     &GunBigfoot::g_gunBigfootGadgetTypeInfo,             /* 0x0EE GUN_BIGFOOT */
-    &lbl_805373A4,                                       /* 0x0EF GUN_ROBOT */
+    &g_gunRobotGadgetTypeInfo,                           /* 0x0EF GUN_ROBOT */
     &BkGiant::g_bkGiantGadgetTypeInfo,                   /* 0x0F0 BK_GIANT */
-    &lbl_80530D68,                                       /* 0x0F1 BK_SOLDIER */
-    &lbl_805326C0,                                       /* 0x0F2 BK_WINGLARGE */
-    &lbl_80533A98,                                       /* 0x0F3 BK_WINGSMALL */
-    &lbl_80534AE4,                                       /* 0x0F4 BK_WORM */
-    &lbl_8053081C,                                       /* 0x0F5 BK_LARVA */
+    &g_bkSoldierGadgetTypeInfo,                          /* 0x0F1 BK_SOLDIER */
+    &g_bkWingLargeGadgetTypeInfo,                        /* 0x0F2 BK_WINGLARGE */
+    &g_bkWingSmallGadgetTypeInfo,                        /* 0x0F3 BK_WINGSMALL */
+    &g_bkWormGadgetTypeInfo,                             /* 0x0F4 BK_WORM */
+    &g_bkLarvaGadgetTypeInfo,                            /* 0x0F5 BK_LARVA */
     &BkChaos::g_bkChaosGadgetTypeInfo,                   /* 0x0F6 BK_CHAOS */
     &BkNinja::g_bkNinjaGadgetTypeInfo,                   /* 0x0F7 BK_NINJA */
-    &lbl_8052C3BC,                                       /* 0x0F8 EGG_PAWN */
+    &g_eggPawnGadgetTypeInfo,                            /* 0x0F8 EGG_PAWN */
     &EggPierrot::g_eggPierrotGadgetTypeInfo,             /* 0x0F9 EGG_PIERROT */
     &EggShadowAndroid::g_eggShadowAndroidGadgetTypeInfo, /* 0x0FA EGG_SHADOWANDROID */
     &g_blackBull0210GadgetTypeInfo,                      /* 0x0FB BLACK_BULL_0210 */

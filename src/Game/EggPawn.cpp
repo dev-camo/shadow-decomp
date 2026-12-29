@@ -149,8 +149,8 @@ const EnemyModelPartDesc s_pawnShieldParts[1] = {
 };
 
 /* The weapon kind passed to EnemyWeapon's constructor for each weapon type. */
-const Weapon::Kind::Id lbl_804C62C4[4] = {Weapon::Kind::None, Weapon::Kind::EggGun,
-                                          Weapon::Kind::EggBazooka, Weapon::Kind::EggSpear};
+const Weapon::Kind::Id s_weaponKinds[4] = {Weapon::Kind::None, Weapon::Kind::EggGun,
+                                           Weapon::Kind::EggBazooka, Weapon::Kind::EggSpear};
 
 const char *EggPawn::s_name = "EggPawn";
 
@@ -237,7 +237,7 @@ void EggPawnBase::SetupDisplay() {
     }
     if (m_weapon == 0 && fn_8017C8BC() != 0) {
         m_weapon =
-            new EnemyWeapon(boost::weak_ptr<CharInfo>(GetCharInfo()), lbl_804C62C4[fn_8017C8BC()]);
+            new EnemyWeapon(boost::weak_ptr<CharInfo>(GetCharInfo()), s_weaponKinds[fn_8017C8BC()]);
     }
     m_control->ResetCtrl();
 }
@@ -497,12 +497,12 @@ EggPawn::EggPawn(Task *parent, SetAdapter *owner)
 
 EggPawn::~EggPawn() {}
 
-extern "C" void fn_8017BA5C() {
+void EggPawn::Initialize() {
     ResourceManager *resources = ResourceManager::Instance();
     resources->Register(RESOURCE_EGG_PAWN, new ResourceOneFile("enemy/EggPawnData.one", false));
 }
 
-extern "C" void fn_8017BA34() {
+void EggPawn::Finalize() {
     ResourceManager::Instance()->Remove(RESOURCE_EGG_PAWN);
 }
 
@@ -556,7 +556,7 @@ const char *GetEggPawnParamLabel(GadgetParamCursor *cursor) {
     return s_label;
 }
 
-GadgetParamInfo lbl_8052BF5C[] = {
+static GadgetParamInfo s_paramInfo[] = {
     {PARAM_SINGLE, "MoveRange", 0, 0, 0, 200.0f, 0.0f, 65536.0f, GetParamName, 0},
     {PARAM_SINGLE, "SearchRange", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetParamName, 0},
     {PARAM_SINGLE, "SearchAngle", 0, 0, 0, 0.0f, -360.0f, 360.0f, GetParamName, 0},
@@ -587,6 +587,8 @@ GadgetParamInfo lbl_8052BF5C[] = {
     {PARAM_END},
 };
 
-GadgetTypeInfo lbl_8052C3BC = {
-    "EGG_PAWN", fn_8017BA5C, fn_8017BA34, EggPawn::Create, 0, 0, 0x79, 2, 0, 5, lbl_8052BF5C,
+/* Descriptor for the "EGG_PAWN" gadget type (name inferred). */
+GadgetTypeInfo g_eggPawnGadgetTypeInfo = {
+    "EGG_PAWN", EggPawn::Initialize, EggPawn::Finalize, EggPawn::Create, 0, 0, 0x79, 2, 0,
+    5,          s_paramInfo,
 };
