@@ -59,11 +59,11 @@ void EnemyAIState_GunBeetleAI_Attack::SetOwner(EnemyBaseAI *ai) {
 }
 
 GunBeetleAI::GunBeetleAI() {
-    field_0x8C = dynamic_cast<GunBeetleBase *>(m_enemy->m_display);
+    m_beetle = dynamic_cast<GunBeetleBase *>(m_enemy->m_display);
 }
 
 void GunBeetleAI::OnWait() {
-    if (field_0x8C->fn_80183ACC()) {
+    if (m_beetle->FollowsPath()) {
         m_stateMachine.ChangeState(EnemyAIState_FlyerCommonAI_MoveOnPath::Instance());
     } else {
         m_stateMachine.ChangeState(EnemyAIState_FlyerCommonAI_WaitFloating::Instance());
@@ -92,7 +92,7 @@ void EnemyAIState_GunBeetleAI_Caution::Exit() {}
 void EnemyAIState_GunBeetleAI_Attack::Enter() {
     m_ai->m_timer.Set(3.0f);
     m_ai->m_step = 0;
-    m_ai->field_0x8C->fn_80183AD4();
+    m_ai->m_beetle->StartAttack();
 }
 
 void EnemyAIState_GunBeetleAI_Attack::Update() {
@@ -109,5 +109,5 @@ void EnemyAIState_GunBeetleAI_Attack::Update() {
 }
 
 void EnemyAIState_GunBeetleAI_Attack::Exit() {
-    m_ai->field_0x8C->fn_80183A58();
+    m_ai->m_beetle->StopAttack();
 }

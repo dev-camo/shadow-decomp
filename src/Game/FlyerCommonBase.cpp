@@ -8,7 +8,7 @@
 #include "Game/EnemyStatFunc.h"
 
 void FlyerCommonBase::CheckAppearance() {
-    if (fn_80183ACC()) {
+    if (FollowsPath()) {
         if (!m_enemy->IsInBoundary(m_enemy->m_control->GetTargetPosition())) {
             m_enemy->m_status->SetAppeared(false);
             m_enemy->m_status->SetHidden(true);
@@ -19,80 +19,81 @@ void FlyerCommonBase::CheckAppearance() {
     m_enemy->m_status->SetHidden(false);
 }
 
-void FlyerCommonBase::fn_80193790(UnkFlyerSetData_801907A8 *setData) {
-    if (fn_80183ACC()) {
-        m_path.Load(&m_enemy->GetHomePosition(), m_enemy->GetHomeRotation(), setData->field_0x24,
-                    setData->pathMirror != 0, 0);
-        field_0x2E0 = setData->moveSpeedRatio * m_enemy->m_parameter->GetMoveSpeed();
-        field_0x2E4 = 0.0f;
-        field_0x300.Clear();
+void FlyerCommonBase::ApplySetData(FlyerSetData *setData) {
+    if (FollowsPath()) {
+        m_path.Load(&m_enemy->GetHomePosition(), m_enemy->GetHomeRotation(),
+                    setData->directionOrPath, setData->pathMirror != 0, 0);
+        m_pathSpeed = setData->moveSpeedRatio * m_enemy->m_parameter->GetMoveSpeed();
+        m_pathDistance = 0.0f;
+        m_pathMovement.Clear();
         m_path.GetPose(0.0f, &m_enemy->GetPosition(), &m_enemy->GetRotation());
-        if (fn_80183AC4()) {
-            field_0x2E8 = setData->attackStart * m_path.m_length;
-            field_0x2EC = setData->attackEnd * m_path.m_length;
-            if (field_0x2E0 > 0.1f) {
+        if (CanAttack()) {
+            m_attackStart = setData->attackStart * m_path.m_length;
+            m_attackEnd = setData->attackEnd * m_path.m_length;
+            if (m_pathSpeed > 0.1f) {
                 float interval = setData->attackEnd - setData->attackStart;
-                field_0x2F0 = interval * m_path.m_length / field_0x2E0;
+                m_attackDuration = interval * m_path.m_length / m_pathSpeed;
             } else {
-                field_0x2F0 = 1.0f;
+                m_attackDuration = 1.0f;
             }
         }
     } else {
-        field_0x2D8 = setData->field_0x24;
-        field_0x2DC = setData->floatWidth;
+        m_floatDirection = static_cast<FloatDirection>(setData->directionOrPath);
+        m_floatWidth = setData->floatWidth;
     }
-    field_0x2F4 = 0;
+    m_pathState = PATH_STATE_FOLLOW;
 }
 
-bool FlyerCommonBase::fn_80193720() {
-    if (fn_80183AC4() && field_0x2E8 <= field_0x2E4 && field_0x2E4 <= field_0x2EC) {
+bool FlyerCommonBase::IsInAttackSection() {
+    if (CanAttack() && m_attackStart <= m_pathDistance && m_pathDistance <= m_attackEnd) {
         return true;
     }
     return false;
 }
 
-void FlyerCommonBase::fn_80193460(float dt) {
-    float step = field_0x2E0 * dt;
-    field_0x2E4 += step;
+void FlyerCommonBase::MoveOnPath(float dt) {
+    float step = m_pathSpeed * dt;
+    m_pathDistance += step;
     Vector3 position;
     Angle3 rotation;
-    switch (field_0x2F4) {
-    case 0:
-        if (!m_path.GetPose(field_0x2E4, &position, &rotation)) {
-            field_0x300 = position - m_enemy->GetPosition();
-            if (field_0x300.LengthSquared() > step * step) {
-                field_0x300 = field_0x300.Normalized() * step;
+    switch (m_pathState) {
+    case PATH_STATE_FOLLOW:
+        if (!m_path.GetPose(m_pathDistance, &position, &rotation)) {
+            m_pathMovement = position - m_enemy->GetPosition();
+            if (m_pathMovement.LengthSquared() > step * step) {
+                m_pathMovement = m_pathMovement.Normalized() * step;
             }
-            m_enemy->GetMovementDelta() += field_0x300;
-            if (!fn_80193720()) {
-                if ((field_0x2F8 -= dt * field_0x2FC) > 0.0f) {
+            m_enemy->GetMovementDelta() += m_pathMovement;
+            if (!IsInAttackSection()) {
+                if ((m_rotationBlend -= dt * m_rotationBlendRate) > 0.0f) {
                     /* The original constructs both rotations, which zeroes them, before it copies
                      * into them. */
                     Angle3 from;
                     from = rotation;
                     Angle3 to;
                     to = m_enemy->GetRotation();
-                    rotation = SlerpRotation(&from, &to, m_enemy->GetRotateOrder(), field_0x2F8);
+                    rotation =
+                        SlerpRotation(&from, &to, m_enemy->GetRotateOrder(), m_rotationBlend);
                 }
                 m_enemy->GetRotation() = rotation;
             } else {
-                field_0x2F8 = 1.0f;
-                field_0x2FC = 1.0f;
+                m_rotationBlend = 1.0f;
+                m_rotationBlendRate = 1.0f;
             }
-            if (field_0x2E4 > m_path.m_length) {
-                field_0x2E4 -= m_path.m_length;
+            if (m_pathDistance > m_path.m_length) {
+                m_pathDistance -= m_path.m_length;
             }
             break;
         }
-        field_0x300.Normalize();
-        field_0x2F4 = 1;
+        m_pathMovement.Normalize();
+        m_pathState = PATH_STATE_LEAVE;
         // fall through
-    case 1:
-        m_enemy->GetMovementDelta() += field_0x300 * field_0x2E0 * dt;
+    case PATH_STATE_LEAVE:
+        m_enemy->GetMovementDelta() += m_pathMovement * m_pathSpeed * dt;
         break;
     }
 }
 
-void FlyerCommonBase::fn_80193434(Vector3 *position) {
-    m_path.GetPose(field_0x2EC, position, NULL);
+void FlyerCommonBase::GetAttackEndPosition(Vector3 *position) {
+    m_path.GetPose(m_attackEnd, position, NULL);
 }

@@ -14,17 +14,17 @@ class CharInfo;
 class Task;
 class SetAdapter;
 
-/* GunBeetleBase's placement parameters (placeholder type name): the shared flyer layout followed by
+/* GunBeetleBase's placement parameters (type name inferred): the shared flyer layout followed by
  * the BodyType, WeaponType, SparkDischarge and SparkWait entries of its parameter table. */
-struct UnkGunBeetleSetData_801949C0 : public UnkFlyerSetData_801907A8 {
-    UnkGunBeetleSetData_801949C0();
+struct GunBeetleSetData : public FlyerSetData {
+    GunBeetleSetData();
 
     /* 0x38 */ int bodyType;
     /* 0x3C */ int weaponType;
     /* 0x40 */ float sparkDischarge;
     /* 0x44 */ float sparkWait;
 };
-CHECK_SIZEOF(UnkGunBeetleSetData_801949C0, 0x48);
+CHECK_SIZEOF(GunBeetleSetData, 0x48);
 
 /* A weapon type's mount offset and firing interval (placeholder type name; the table at 0x804C9C70,
  * USA). */
@@ -91,17 +91,25 @@ class GunBeetleBase : public FlyerCommonBase {
     static const int MOTION_CAUTION = 1;
     static const int MOTION_DAMAGE = 2;
 
+    /* The values of FlyerSetData::actionType, named after the labels of the E3 2005 prototype
+     * (G9SJ8P), "ActionType : NONE", "SPARK" and "ATTACK" (0x80428E80 to 0x80428EA8). SPARK is the
+     * spark around the enemy that m_sparkState describes, ATTACK the use of its weapon. */
+    enum ActionType { ACTION_NONE = 0, ACTION_SPARK = 1, ACTION_ATTACK = 2 };
+
+    /* The values of m_sparkState. */
+    enum SparkState { SPARK_STATE_START = 0, SPARK_STATE_WAIT = 1, SPARK_STATE_DISCHARGE = 2 };
+
     GunBeetleBase();
     virtual ~GunBeetleBase();
     virtual void CheckAppearance();
     // Defined in the class: the DOL keeps the GunBeetleAI file's copy (0x80184620, USA), which
     // follows its first caller there.
-    virtual bool fn_80183ACC() {
-        return m_setData.appearType == 1;
+    virtual bool FollowsPath() {
+        return m_setData.appearType == APPEAR_PATH;
     }
-    virtual bool fn_80183AC4();
-    virtual void fn_80183AD4();
-    virtual void fn_80183A58();
+    virtual bool CanAttack();
+    virtual void StartAttack();
+    virtual void StopAttack();
     virtual void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam *param);
     virtual ScoreId GetScoreId();
     virtual void OnDeath();
@@ -119,11 +127,10 @@ class GunBeetleBase : public FlyerCommonBase {
     virtual void SetupDisplay();
     virtual void UpdateDisplay(float dt);
 
-    /* 0x310 */ UnkGunBeetleSetData_801949C0 m_setData;
+    /* 0x310 */ GunBeetleSetData m_setData;
     /* 0x358 */ UnkGunBeetleWeapon_80194C84 *m_weapon;
     /* 0x35C */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
-    // ActionType 1 cycle: 0 start, 1 waiting, 2 discharging (names inferred).
-    /* 0x364 */ int m_sparkState;
+    /* 0x364 */ int m_sparkState;             /* a SparkState; it changes only with ACTION_SPARK */
     /* 0x368 */ float m_sparkTimer;           // counts down the SparkWait or SparkDischarge time
     /* 0x36C */ AudioLoopHandle m_flySound;   // SE_EN054_KUMIFLYING, started by the update
     /* 0x388 */ AudioLoopHandle m_sparkSound; // SE_EN058_KUMISPARK, while discharging

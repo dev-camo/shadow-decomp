@@ -8,7 +8,8 @@
 
 class FlyerCommonBase;
 
-/* Original RTTI name. OnDefeat plays the death effect and requests removal directly. */
+/* Original RTTI name. The AI of an enemy that floats at its place or follows a path. OnDefeat plays
+ * the death effect and requests removal directly. The names of the members are inferred. */
 class FlyerCommonAI : public EnemyBaseAI {
   public:
     virtual ~FlyerCommonAI() {}
@@ -22,24 +23,22 @@ class FlyerCommonAI : public EnemyBaseAI {
     FlyerCommonAI();
 
   public:
-    // The constructor (0x80183FC4) stores a dynamic_cast to FlyerCommonBase, 1 and 0.0f here.
-    /* 0x74 */ FlyerCommonBase *field_0x74;
-    /* The floating state's swing: the offset and its direction flag (1 adds each step, 0
-     * subtracts it). The state stores the stepped offset and then compares it with field_0x74's
-     * field_0x2DC (USA 0x80183CBC and 0x80183CE8), so the offset can overshoot that width; once it
-     * crosses plus or minus the width, the flag reverses the following steps. */
-    /* 0x78 */ unsigned char field_0x78;
-    /* 0x7C */ float field_0x7C;
-    /* Cleared by the floating state's Enter (Vector3::Clear). */
-    /* 0x80 */ Vector3 field_0x80;
+    /* 0x74 */ FlyerCommonBase *m_flyer; /* the enemy's display component */
+    /* The floating state's swing: the offset, and whether the steps are added to it or taken off
+     * it. The state stores the stepped offset and then compares it with m_flyer's m_floatWidth (USA
+     * 0x80183CBC and 0x80183CE8), so the offset can overshoot that width; once it crosses plus or
+     * minus the width, the following steps go the other way. */
+    /* 0x78 */ bool m_swingIncreasing;
+    /* 0x7C */ float m_swing;
+    /* 0x80 */ Vector3 field_0x80; /* cleared by the floating state's Enter; nothing reads it */
 
   private:
     // Copying is disabled for the same reason as in EnemyBaseAI.
     FlyerCommonAI(const FlyerCommonAI &);
     FlyerCommonAI &operator=(const FlyerCommonAI &);
 };
-CHECK_OFFSETOF(FlyerCommonAI, field_0x78, 0x78);
-CHECK_OFFSETOF(FlyerCommonAI, field_0x7C, 0x7C);
+CHECK_OFFSETOF(FlyerCommonAI, m_swingIncreasing, 0x78);
+CHECK_OFFSETOF(FlyerCommonAI, m_swing, 0x7C);
 CHECK_OFFSETOF(FlyerCommonAI, field_0x80, 0x80);
 CHECK_SIZEOF(FlyerCommonAI, 0x90);
 

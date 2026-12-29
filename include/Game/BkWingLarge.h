@@ -12,7 +12,7 @@ class SetAdapter;
 
 /* BK_WINGLARGE adds the hexadecimal parameter "Type" to the common flyer
  * parameters. BkWingLargeBase copies 0x3C bytes. The type name is inferred. */
-struct BkWingLargeSetData : public UnkFlyerSetData_801907A8 {
+struct BkWingLargeSetData : public FlyerSetData {
     /* Defined in the class: the DOL keeps a copy (0x80190770 in USA (GUPE8P), 0x80190AE8 in Japan
      * (GUPJ8P), 0x80190B24 in PAL (GUPP8P)) after its only caller (0x80190714, USA), followed by
      * the weak copy of the shared constructor it calls. */
@@ -24,11 +24,9 @@ struct BkWingLargeSetData : public UnkFlyerSetData_801907A8 {
 };
 CHECK_SIZEOF(BkWingLargeSetData, 0x3C);
 
-/* Original RTTI name; EnemyTemplate<BkWingLargeBase, BkWingLargeAI> combines it with
- * BkWingLargeAI, whose constructor casts the enemy's display component to it. Only the destructor
- * and the members that BkWingLargeAI uses are declared; the rest of its storage is not classified.
- * Its type record (base list 0x8052E0E8, USA) places the shared EnemyReferer base, the last 4
- * bytes, at 0x368. */
+/* Original RTTI name; EnemyTemplate<BkWingLargeBase, BkWingLargeAI> combines it with BkWingLargeAI,
+ * whose constructor casts the enemy's display component to it. Its type record (base list
+ * 0x8052E0E8, USA) places the shared EnemyReferer base, the last 4 bytes, at 0x368. */
 class BkWingLargeBase : public FlyerCommonBase {
   public:
     /* The motions of the enemy, for SetMotion: the indices of the sequences in its table (names
@@ -39,21 +37,25 @@ class BkWingLargeBase : public FlyerCommonBase {
     static const int MOTION_RESIST_VACUUM = 3;
     static const int MOTION_DEAD = 4;
 
+    /* The values of FlyerSetData::actionType, named after the labels of the E3 2005 prototype
+     * (G9SJ8P), "ActionType : NONE" and "ActionType : AIR_ATTACK" (0x804281D4 and 0x804281E8). */
+    enum ActionType { ACTION_NONE = 0, ACTION_AIR_ATTACK = 1 };
+
     BkWingLargeBase();
     /* Stops the wing sound when it is playing. */
     virtual ~BkWingLargeBase();
     // Defined in the class: the DOL keeps the BkWingLargeAI file's copies (0x801815A8 and
     // 0x8018141C, USA), each after its first caller there.
-    virtual bool fn_80183ACC() {
-        return m_setData.appearType == 1;
+    virtual bool FollowsPath() {
+        return m_setData.appearType == APPEAR_PATH;
     }
-    virtual bool fn_80183AC4() {
-        return m_setData.actionType == 1;
+    virtual bool CanAttack() {
+        return m_setData.actionType == ACTION_AIR_ATTACK;
     }
-    virtual void fn_80183AD4();
-    virtual void fn_80183A58();
+    virtual void StartAttack();
+    virtual void StopAttack();
     virtual ScoreId GetScoreId();
-    /* 1 when the low four bits of the placement word are set, else 0 (meaning unknown). */
+    /* Whether the dead enemy becomes a vehicle (the low four bits of the parameter Type). */
     virtual bool ShouldDeferDeathCount();
     virtual void CreateRender();
     virtual void UpdateDisplay(float dt);
@@ -71,8 +73,7 @@ class BkWingLargeBase : public FlyerCommonBase {
     virtual float GetGravity() const;
 
     /* 0x310 */ BkWingLargeSetData m_setData;
-    /* The wing sound, played while the byte at 0x30C is set. */
-    /* 0x34C */ AudioLoopHandle m_wingSound;
+    /* 0x34C */ AudioLoopHandle m_wingSound; /* plays while m_movingOnPath is set */
 };
 CHECK_SIZEOF(BkWingLargeBase, 0x36C);
 
