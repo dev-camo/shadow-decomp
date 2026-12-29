@@ -29,7 +29,7 @@ static inline void SetElementState(const Node *element, const MotionPattern *ent
 
     /* Cases 1 and 3 are separate: merging them leaves one case block fewer than the original. */
     int value;
-    switch (fn_80361720(element)) {
+    switch (GetVertexAlphaMode(element)) {
     case 0:
     case 2:
         value = 1;
