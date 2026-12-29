@@ -15,7 +15,7 @@
 #include "Game/Fade.h"
 #include "Game/SaveMessageManager.h"
 #include "Game/MenuSettings.h"
-#include "Game/UnkObject_800BB74C.h"
+#include "Game/SaveData.h"
 #include "Game/CsdProjectCache.h"
 #include "Game/AdvModeManager.h"
 #include "Game/LoadingCsdProject.h"
@@ -162,11 +162,11 @@ inline void OptionValues::LoadFromGameState(bool languageOffset) {
     first[kRowLoad] = 0;
     first[kRowSystem] = 0;
 
-    UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
+    SaveData *save = SaveData::Instance();
     int bgm;
     s_rows[kRowSound].count = 0;
-    for (bgm = 0; bgm < fn_801E5038(UnkObject_800BB74C::Instance()); bgm++) {
-        if (save->field_0x0.field_0x30.field_0x16E4.Test(bgm)) {
+    for (bgm = 0; bgm < SaveData::Instance()->GetAudioCount(); bgm++) {
+        if (save->m_current.game.audioFlags.Test(bgm)) {
             s_rows[kRowSound].count++;
         }
     }
@@ -174,8 +174,8 @@ inline void OptionValues::LoadFromGameState(bool languageOffset) {
     if (s_rows[kRowSound].count != 0) {
         int *choices = new int[s_rows[kRowSound].count];
         int index;
-        for (bgm = 0, index = 0; bgm < fn_801E5038(UnkObject_800BB74C::Instance()); bgm++) {
-            if (save->field_0x0.field_0x30.field_0x16E4.Test(bgm)) {
+        for (bgm = 0, index = 0; bgm < SaveData::Instance()->GetAudioCount(); bgm++) {
+            if (save->m_current.game.audioFlags.Test(bgm)) {
                 choices[index] = bgm + 0x17D4;
                 index++;
             }
@@ -420,14 +420,13 @@ void Phase::phaseImpl::UpdateEdit() {
         case kRowSound: {
             int bgm;
             int index = 0;
-            UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
-            for (bgm = 0; bgm < fn_801E5038(UnkObject_800BB74C::Instance()); bgm++) {
-                if (save->field_0x0.field_0x30.field_0x16E4.Test(bgm)) {
+            SaveData *save = SaveData::Instance();
+            for (bgm = 0; bgm < SaveData::Instance()->GetAudioCount(); bgm++) {
+                if (save->m_current.game.audioFlags.Test(bgm)) {
                     if (index == s_settings.Get().value[row]) {
                         Singleton<AdvBgmSelector, CreateStatic<AdvBgmSelector> >::Instance()
                             ->SelectBgm(AdvBgmSelector::BGM_NONE);
-                        AudioManager::Instance()->PlayBGM(
-                            fn_801E4FE0(UnkObject_800BB74C::Instance(), bgm));
+                        AudioManager::Instance()->PlayBGM(SaveData::Instance()->GetAudioName(bgm));
                         m_bgmPlaying = true;
                     }
                     index++;
@@ -728,12 +727,12 @@ void Phase::phaseImpl::ApplySettings() {
             AdvBgmSelector::BGM_MENU);
     }
 
-    UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
+    SaveData *save = SaveData::Instance();
     if (save != NULL) {
-        save->field_0x0.field_0x18.language = g_gameState.languageSettings.language;
-        save->field_0x0.field_0x18.field_0x4 = g_gameState.languageSettings.voiceLanguage;
-        save->field_0x0.field_0x18.field_0x8 = g_gameState.soundMode.mode;
-        save->field_0x0.field_0x18.field_0xC = g_gameState.optionFlags.IsRumbleEnabled();
+        save->m_current.system.language = g_gameState.languageSettings.language;
+        save->m_current.system.voiceLanguage = g_gameState.languageSettings.voiceLanguage;
+        save->m_current.system.soundMode = g_gameState.soundMode.mode;
+        save->m_current.system.isRumbleEnabled = g_gameState.optionFlags.IsRumbleEnabled();
     }
     committed = current;
     m_applied = true;

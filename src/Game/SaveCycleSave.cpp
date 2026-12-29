@@ -6,7 +6,7 @@
 #include "Game/TMemoryCardCtrl.h"
 #include "Game/GameState.h"
 #include "Game/SaveMessageManager.h"
-#include "Game/UnkObject_800BB74C.h"
+#include "Game/SaveData.h"
 #include "Game/SaveCycleCardTaskOwner.h"
 #include "Game/SaveCycleSaveImpl.h"
 
@@ -292,8 +292,8 @@ bool phaseImpl::Update() {
 }
 
 bool phaseImpl::PollUnlockNotices() {
-    UnkObject_801E5614 &current = UnkObject_800BB74C::Instance()->field_0x0.field_0x30;
-    UnkObject_801E5614 &saved = UnkObject_800BB74C::Instance()->field_0x1F5C.field_0x30;
+    GAME_DATA &current = SaveData::Instance()->m_current.game;
+    GAME_DATA &announced = SaveData::Instance()->m_announced.game;
     struct WeaponUnlock {
         int level1Bit;
         int level2Bit;
@@ -305,15 +305,15 @@ bool phaseImpl::PollUnlockNotices() {
     };
 
     for (u32 i = 0; i < 5; i++) {
-        if (current.field_0x16E0.Test(weapons[i].level1Bit) !=
-                saved.field_0x16E0.Test(weapons[i].level1Bit) ||
-            current.field_0x16E0.Test(weapons[i].level2Bit) !=
-                saved.field_0x16E0.Test(weapons[i].level2Bit)) {
-            /* One bit set in the first half selects message[0], both select message[1]. */
-            int index = (current.field_0x16E0.Test(weapons[i].level1Bit) != false) +
-                        (current.field_0x16E0.Test(weapons[i].level2Bit) != false) - 1;
+        if (current.reachedEndings.Test(weapons[i].level1Bit) !=
+                announced.reachedEndings.Test(weapons[i].level1Bit) ||
+            current.reachedEndings.Test(weapons[i].level2Bit) !=
+                announced.reachedEndings.Test(weapons[i].level2Bit)) {
+            /* One bit set in the current data selects message[0], both select message[1]. */
+            int index = (current.reachedEndings.Test(weapons[i].level1Bit) != false) +
+                        (current.reachedEndings.Test(weapons[i].level2Bit) != false) - 1;
 #ifdef SHADOW_MATCHING
-            /* When neither bit is set in the first half (only the second half has them), the
+            /* When neither bit is set in the current data (only the announced data has them), the
              * original reads message[-1], which is the row's level2Bit (USA 0x8035B118). */
             int message = weapons[i].message[index];
 #else
@@ -322,35 +322,36 @@ bool phaseImpl::PollUnlockNotices() {
 #endif
             if (Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()
                     ->PollMessage(message, 0, 0) == ANSWER_2) {
-                if (current.field_0x16E0.Test(weapons[i].level1Bit)) {
-                    saved.field_0x16E0.Set(weapons[i].level1Bit);
+                if (current.reachedEndings.Test(weapons[i].level1Bit)) {
+                    announced.reachedEndings.Set(weapons[i].level1Bit);
                 }
-                if (current.field_0x16E0.Test(weapons[i].level2Bit)) {
-                    saved.field_0x16E0.Set(weapons[i].level2Bit);
+                if (current.reachedEndings.Test(weapons[i].level2Bit)) {
+                    announced.reachedEndings.Set(weapons[i].level2Bit);
                 }
             }
             return true;
         }
     }
 
-    if (current.field_0x16E0.Test(10) != saved.field_0x16E0.Test(10)) {
+    if (current.reachedEndings.Test(SaveData::ENDING_LAST_STORY) !=
+        announced.reachedEndings.Test(SaveData::ENDING_LAST_STORY)) {
         if (Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()
                 ->PollMessage(0x44, 0, 0) == ANSWER_2) {
-            saved.field_0x16E0.Set(10);
+            announced.reachedEndings.Set(SaveData::ENDING_LAST_STORY);
         }
         return true;
     }
-    if (current.field_0x1698 != saved.field_0x1698) {
+    if (current.isLastStoryUnlocked != announced.isLastStoryUnlocked) {
         if (Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()
                 ->PollMessage(0x18, 0, 0) == ANSWER_2) {
-            saved.field_0x1698 = 1;
+            announced.isLastStoryUnlocked = true;
         }
         return true;
     }
-    if (current.field_0x1699 != saved.field_0x1699) {
+    if (current.isHardModeUnlocked != announced.isHardModeUnlocked) {
         if (Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()
                 ->PollMessage(0x1A, 0, 0) == ANSWER_2) {
-            saved.field_0x1699 = 1;
+            announced.isHardModeUnlocked = true;
         }
         return true;
     }

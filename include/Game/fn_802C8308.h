@@ -14,7 +14,7 @@ struct AdvStoryCheckHolder {
     /* Clears m_storyCheck. The game-data file (Game/fn_801E5840.cpp) constructs the only one as a
      * singleton's static object, which is what makes this the constructor. */
     AdvStoryCheckHolder();
-    /* Allocates a SavedataAnalyzer::StoryCheck with UnkObject_800BB74C::Instance(), stores it in
+    /* Allocates a SavedataAnalyzer::StoryCheck with SaveData::Instance(), stores it in
      * m_storyCheck, and calls fn_801ABDB8() (m_storyCheck should not hold an unfreed object, and
      * allocation must succeed as fn_801ABDB8() is called without a null check; behaviour
      * inferred). */

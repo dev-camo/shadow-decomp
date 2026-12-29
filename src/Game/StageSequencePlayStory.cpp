@@ -12,7 +12,7 @@
 #include "Game/EventMovieManager.h"
 #include "Game/TMessageDisp.h"
 #include "Game/StageInfoTable.h"
-#include "Game/UnkObject_800BB74C.h"
+#include "Game/SaveData.h"
 #include "boost/shared_ptr.hpp"
 #include "Game/StageRouteDisplay.h"
 #include "boost/weak_ptr.hpp"
@@ -63,37 +63,38 @@ struct Phase::Impl {
 CHECK_SIZEOF(StageSequence::PlayStory::Phase::Impl, 0x24);
 
 Phase::Impl::Impl() : m_state(STATE_QUEUE_EVENTS), m_saveTask(0), m_skipNextFlag(false) {
-    UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
+    SaveData *save = SaveData::Instance();
     switch (g_stageSequenceArgs.m_storyStart) {
     case StageSequenceArgs::STORY_NEW: {
         m_nextStageNumber = 100;
-        save->field_0x0.field_0x30.progress.field_0x0 = 0;
-        save->field_0x0.field_0x30.progress.field_0x4[0] = Stage::City1;
+        save->m_current.game.progress.clearedStageCount = 0;
+        save->m_current.game.progress.route[0] = Stage::City1;
         m_prevStageNumber = -1;
-        UnkObject_800BB74C *resetSave = UnkObject_800BB74C::Instance();
-        resetSave->field_0x0.field_0x30.progress.field_0x64 = 5;
+        SaveData *resetSave = SaveData::Instance();
+        resetSave->m_current.game.progress.lives = 5;
         for (int i = 0; i < 0x14; i++) {
             g_gameState.sequence.metCharacters[i] = 0;
         }
         break;
     }
     case StageSequenceArgs::STORY_CONTINUE: {
-        UnkProgress_801E5040 *story = &save->field_0x0.field_0x30.progress;
-        m_nextStageNumber =
-            StageInfoTable::Instance()->GetRecord(story->field_0x4[story->field_0x0])->stageNumber;
+        StoryProgress *progress = &save->m_current.game.progress;
+        m_nextStageNumber = StageInfoTable::Instance()
+                                ->GetRecord(progress->route[progress->clearedStageCount])
+                                ->stageNumber;
         m_prevStageNumber = StageInfoTable::Instance()
-                                ->GetRecord(story->field_0x4[story->field_0x0 - 1])
+                                ->GetRecord(progress->route[progress->clearedStageCount - 1])
                                 ->stageNumber;
         for (int i = 0; i < 0x14; i++) {
-            g_gameState.sequence.metCharacters[i] = story->field_0x74.Test(i);
+            g_gameState.sequence.metCharacters[i] = progress->metCharacters.Test(i);
         }
         break;
     }
     case StageSequenceArgs::STORY_LAST: {
         m_nextStageNumber = 700;
         m_prevStageNumber = -1;
-        UnkObject_800BB74C *resetSave = UnkObject_800BB74C::Instance();
-        resetSave->field_0x0.field_0x30.progress.field_0x64 = 5;
+        SaveData *resetSave = SaveData::Instance();
+        resetSave->m_current.game.progress.lives = 5;
         for (int i = 0; i < 0x14; i++) {
             g_gameState.sequence.metCharacters[i] = 1;
         }
@@ -207,7 +208,7 @@ void Phase::Impl::RequestExit() {
 }
 
 bool Phase::Impl::AdvanceStage(StageBase::EndMode::Id endMode) {
-    UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
+    SaveData *save = SaveData::Instance();
     dynamic_cast<StageManager *>(m_stage.get());
     Stage::Id stage = g_gameState.currentStage.stage;
     const StageInfo *record = StageInfoTable::Instance()->GetRecord(stage);
@@ -228,7 +229,7 @@ bool Phase::Impl::AdvanceStage(StageBase::EndMode::Id endMode) {
     case StageBase::EndMode::Clear:
         if (g_stageSequenceArgs.m_storyStart != StageSequenceArgs::STORY_LAST) {
             Mission::Type::Id mission;
-            switch (save->field_0x0.field_0x30.progress.lastEndMode) {
+            switch (save->m_current.game.progress.lastEndMode) {
             case StageBase::EndMode::Dark:
                 mission = Mission::Type::Dark;
                 break;
@@ -305,23 +306,23 @@ bool Phase::Impl::UpdatePostEvents() {
 
 bool Phase::Impl::StartSave() {
     bool started = false;
-    UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
+    SaveData *save = SaveData::Instance();
     if (save != 0) {
         if (g_stageSequenceArgs.m_storyStart != StageSequenceArgs::STORY_LAST) {
-            int routeId = fn_801E5040(UnkObject_800BB74C::Instance());
+            int routeId = SaveData::Instance()->FindRoute();
             if (routeId < 0) {
                 routeId = 0;
             }
-            save->field_0x0.field_0x30.field_0x16A0.Set(routeId);
-            save->field_0x0.field_0x30.progress.field_0x0 = 0;
-            s8 routeStages[8];
-            fn_801E515C(UnkObject_800BB74C::Instance(), routeStages, routeId);
-            save->field_0x0.field_0x30.field_0x16E0.Set(routeStages[6]);
+            save->m_current.game.clearedRoutes.Set(routeId);
+            save->m_current.game.progress.clearedStageCount = 0;
+            s8 branches[SaveData::ROUTE_STEP_COUNT];
+            SaveData::Instance()->GetRoute(branches, routeId);
+            save->m_current.game.reachedEndings.Set(branches[SaveData::ROUTE_STEP_ENDING]);
         } else {
-            save->field_0x0.field_0x30.field_0x16E0.Set(10);
+            save->m_current.game.reachedEndings.Set(SaveData::ENDING_LAST_STORY);
         }
-        if (save->field_0x0.field_0x30.field_0x16E0.Count() >= 10) {
-            save->field_0x0.field_0x30.field_0x1698 = 1;
+        if (save->m_current.game.reachedEndings.Count() >= SaveData::ENDING_COUNT) {
+            save->m_current.game.isLastStoryUnlocked = true;
         }
         started = true;
         m_saveMsg = boost::shared_ptr<TMessageDisp>(new TMessageDisp("Save", true));
@@ -358,12 +359,12 @@ bool Phase::Impl::UpdateSave() {
 
 int Phase::Impl::SelectStaffroll(int *outFirstTime) {
     if (g_stageSequenceArgs.m_storyStart != StageSequenceArgs::STORY_LAST) {
-        UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
-        int routeId = fn_801E5040(save);
-        s8 routeStages[8];
-        fn_801E515C(save, routeStages, routeId);
-        s32 ending = routeStages[6];
-        *outFirstTime = (save->field_0x0.field_0x30.field_0x16E0.Set(ending).m_bits == 0);
+        SaveData *save = SaveData::Instance();
+        int routeId = save->FindRoute();
+        s8 branches[SaveData::ROUTE_STEP_COUNT];
+        save->GetRoute(branches, routeId);
+        s32 ending = branches[SaveData::ROUTE_STEP_ENDING];
+        *outFirstTime = (save->m_current.game.reachedEndings.Set(ending).m_bits == 0);
         switch (ending) {
         case 0:
         case 1:

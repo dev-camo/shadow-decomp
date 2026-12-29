@@ -13,7 +13,7 @@
 #include "Game/StageStatus.h"
 #include "Game/GamePeripheral.h"
 #include "Game/StageInfoTable.h"
-#include "Game/UnkObject_800BB74C.h"
+#include "Game/SaveData.h"
 #include "Game/AudioManager.h"
 #include "Game/LandManager.h"
 #include "Game/PadButtonSet.h"
@@ -400,8 +400,8 @@ int TPauseManager::fn_801E333C() const {
         StageActionManager *stage = StageActionManager::Instance();
         stage->m_endMode = StageBase::EndMode::Exit;
         if (g_gameState.sequence.isHardMode) {
-            UnkObject_800BB74C *route = UnkObject_800BB74C::Instance();
-            route->field_0x0.field_0x30.progress.field_0x70 =
+            SaveData *save = SaveData::Instance();
+            save->m_current.game.progress.hardModeLives =
                 StageStatus::Instance()->GetPlayer(0)->m_lives.m_count;
             StageActionManager::Instance()->ChangeEntry(StageAction::Save, true);
         } else {
@@ -457,8 +457,8 @@ int TPauseManager::fn_801E3120() {
         StageActionManager *stage = StageActionManager::Instance();
         stage->m_endMode = StageBase::EndMode::Exit;
         if (g_gameState.sequence.isHardMode) {
-            UnkObject_800BB74C *route = UnkObject_800BB74C::Instance();
-            route->field_0x0.field_0x30.progress.field_0x70 =
+            SaveData *save = SaveData::Instance();
+            save->m_current.game.progress.hardModeLives =
                 StageStatus::Instance()->GetPlayer(0)->m_lives.m_count;
             StageActionManager::Instance()->ChangeEntry(StageAction::Save, true);
         } else {

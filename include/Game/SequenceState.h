@@ -26,8 +26,8 @@ struct SequenceState {
      * Result2PAction and ShowAction clear it for the scenes that they show. */
     /* 0x05 */ bool canSkipEvent;
     /* Non-zero for each character that has accompanied the player (Npc sets it at the first
-     * meeting). GoalAction copies the words to the bits of UnkProgress_801E5040::field_0x74, which
-     * has only 16: the last four are lost. */
+     * meeting). GoalAction copies the words to the bits of StoryProgress::metCharacters, which has
+     * only 16: the last four are lost. */
     /* 0x08 */ s32 metCharacters[20];
     /* The music of the event that was just shown goes on into the stage: some events set it at
      * their end (TPjsEventActionManager::Update), and SetStageSE and EndStageSE of the sound

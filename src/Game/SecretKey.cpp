@@ -14,7 +14,7 @@
 #include "Game/GameState.h"
 #include "Game/SwitchManager.h"
 #include "Game/StageStatus.h"
-#include "Game/UnkObject_800BB74C.h"
+#include "Game/SaveData.h"
 #include "Game/AudioManager.h"
 #include "Game/ResourceRequest.h"
 #include "Game/Geometry.h"
@@ -240,25 +240,25 @@ void LoadKeys() {
         s_keys[i] = KEY_FREE;
     }
 
-    UnkObject_800BB74C *object = UnkObject_800BB74C::Instance();
+    SaveData *save = SaveData::Instance();
 
-    if (object != 0) {
+    if (save != 0) {
         Stage::Id stage = g_gameState.currentStage.stage;
 
         for (int i = 0; i < KEY_COUNT; i++) {
-            s_keys[i] = object->field_0x0.field_0x30.field_0x78[stage].field_0x4C[i];
+            s_keys[i] = save->m_current.game.stageRecords[stage].secretKeys[i];
         }
     }
 }
 
 bool SaveKeys() {
-    UnkObject_800BB74C *object = UnkObject_800BB74C::Instance();
+    SaveData *save = SaveData::Instance();
 
-    if (object != 0) {
+    if (save != 0) {
         Stage::Id stage = g_gameState.currentStage.stage;
 
         for (int i = 0; i < KEY_COUNT; i++) {
-            object->field_0x0.field_0x30.field_0x78[stage].field_0x4C[i] = s_keys[i];
+            save->m_current.game.stageRecords[stage].secretKeys[i] = s_keys[i];
         }
 
         return true;

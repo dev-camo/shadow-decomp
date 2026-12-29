@@ -1,7 +1,7 @@
 #include "Game/StaffRollMovies.h"
 #include "Game/TMovieManager.h"
 #include "Game/EventMovieManager.h"
-#include "Game/UnkObject_800BB74C.h"
+#include "Game/SaveData.h"
 #include "rw/rwcore.h"
 
 namespace AdvReal {
@@ -223,7 +223,7 @@ void StaffRollMovies::DrawFade(int x, int y, float scale) {
 /* Rebuilds the list for the routes other than 4: movie 0, then movies 1 to 4 for the events the
  * save data records as watched, then the opening movie (7) for the remaining pages. Each movie gets
  * pages in proportion to its length (at least one each), and the opening movie ends on the last
- * page. Requires live save data (UnkObject_800BB74C) and a non-zero page count. */
+ * page. Requires live save data and a non-zero page count. */
 void StaffRollMovies::BuildRouteList(const StaffRollState *roll) {
     StaffRollMovie *movie = m_head;
     if (movie != NULL) {
@@ -247,8 +247,7 @@ void StaffRollMovies::BuildRouteList(const StaffRollState *roll) {
     /* Movies 1 to 4 play only when the player has watched their event. */
     for (u32 i = 1; i < 5; i++) {
         int bit = EventMovieManager::GetMovieBit(s_movieEvents[i]);
-        if (bit != -1 &&
-            UnkObject_800BB74C::Instance()->field_0x0.field_0x30.field_0x1724.Test(bit)) {
+        if (bit != -1 && SaveData::Instance()->m_current.game.watchedEvents.Test(bit)) {
             StaffRollMovie *watched = new StaffRollMovie;
             watched->movie = i;
             watched->firstPage = 0;

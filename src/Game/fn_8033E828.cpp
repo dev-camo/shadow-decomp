@@ -15,7 +15,7 @@
 #include "Game/HealingUnit.h"
 #include "Game/ItemBox.h"
 #include "Game/ScatteringRing.h"
-#include "Game/UnkObject_800BB74C.h"
+#include "Game/SaveData.h"
 #include "Game/ScatteringWeapon.h"
 #include "Game/AngleConversion.h"
 #include "Game/MetersToUnits.h"
@@ -35,7 +35,7 @@ void fn_8033E9A0(const Vector3 *position, const Angle3 *rotation, const Vector3 
     static const float s_height = MetersToUnits(1.0f);
 
     int spawned = 0;
-    UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
+    SaveData *save = SaveData::Instance();
     if (save != 0) {
         Weapon::Kind::Id weapons[6];
         for (int i = 0; i < 6; ++i) {
@@ -44,10 +44,10 @@ void fn_8033E9A0(const Vector3 *position, const Angle3 *rotation, const Vector3 
 
         {
             int tier = -1;
-            if (save->field_0x0.field_0x30.field_0x16E0.Test(0)) {
+            if (save->m_current.game.reachedEndings.Test(0)) {
                 tier = 0;
             }
-            if (save->field_0x0.field_0x30.field_0x16E0.Test(1)) {
+            if (save->m_current.game.reachedEndings.Test(1)) {
                 tier++;
             }
             if (tier >= 0) {
@@ -57,10 +57,10 @@ void fn_8033E9A0(const Vector3 *position, const Angle3 *rotation, const Vector3 
 
         {
             int tier = -1;
-            if (save->field_0x0.field_0x30.field_0x16E0.Test(2)) {
+            if (save->m_current.game.reachedEndings.Test(2)) {
                 tier = 0;
             }
-            if (save->field_0x0.field_0x30.field_0x16E0.Test(3)) {
+            if (save->m_current.game.reachedEndings.Test(3)) {
                 tier++;
             }
             if (tier >= 0) {
@@ -70,10 +70,10 @@ void fn_8033E9A0(const Vector3 *position, const Angle3 *rotation, const Vector3 
 
         {
             int tier = -1;
-            if (save->field_0x0.field_0x30.field_0x16E0.Test(4)) {
+            if (save->m_current.game.reachedEndings.Test(4)) {
                 tier = 0;
             }
-            if (save->field_0x0.field_0x30.field_0x16E0.Test(5)) {
+            if (save->m_current.game.reachedEndings.Test(5)) {
                 tier++;
             }
             if (tier >= 0) {
@@ -83,10 +83,10 @@ void fn_8033E9A0(const Vector3 *position, const Angle3 *rotation, const Vector3 
 
         {
             int tier = -1;
-            if (save->field_0x0.field_0x30.field_0x16E0.Test(6)) {
+            if (save->m_current.game.reachedEndings.Test(6)) {
                 tier = 0;
             }
-            if (save->field_0x0.field_0x30.field_0x16E0.Test(7)) {
+            if (save->m_current.game.reachedEndings.Test(7)) {
                 tier++;
             }
             if (tier >= 0) {
@@ -96,10 +96,10 @@ void fn_8033E9A0(const Vector3 *position, const Angle3 *rotation, const Vector3 
 
         {
             int tier = -1;
-            if (save->field_0x0.field_0x30.field_0x16E0.Test(8)) {
+            if (save->m_current.game.reachedEndings.Test(8)) {
                 tier = 0;
             }
-            if (save->field_0x0.field_0x30.field_0x16E0.Test(9)) {
+            if (save->m_current.game.reachedEndings.Test(9)) {
                 tier++;
             }
             if (tier >= 0) {
@@ -107,7 +107,7 @@ void fn_8033E9A0(const Vector3 *position, const Angle3 *rotation, const Vector3 
             }
         }
 
-        if (save->field_0x0.field_0x30.field_0x16E0.Test(10)) {
+        if (save->m_current.game.reachedEndings.Test(SaveData::ENDING_LAST_STORY)) {
             weapons[5] = s_specialWeaponIds[10];
         }
 

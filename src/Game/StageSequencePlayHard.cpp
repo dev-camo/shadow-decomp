@@ -9,7 +9,7 @@
 #include "Game/SaveMessageManager.h"
 #include "Game/TMessageDisp.h"
 #include "Game/StageInfoTable.h"
-#include "Game/UnkObject_800BB74C.h"
+#include "Game/SaveData.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include <dolphin/types.h>
@@ -50,19 +50,19 @@ struct Phase::Impl {
 CHECK_SIZEOF(StageSequence::PlayHard::Phase::Impl, 0x18);
 
 Phase::Impl::Impl() : m_saveTask(0) {
-    UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
+    SaveData *save = SaveData::Instance();
     switch (g_stageSequenceArgs.m_hardStart) {
     case StageSequenceArgs::HARD_NEW: {
-        save->field_0x0.field_0x30.progress.field_0x6C = 0;
-        save->field_0x0.field_0x30.progress.field_0x70 = 0;
-        UnkObject_800BB74C *resetSave = UnkObject_800BB74C::Instance();
-        resetSave->field_0x0.field_0x30.progress.field_0x70 = 3;
+        save->m_current.game.progress.hardModeClearedStageCount = 0;
+        save->m_current.game.progress.hardModeLives = 0;
+        SaveData *resetSave = SaveData::Instance();
+        resetSave->m_current.game.progress.hardModeLives = 3;
         break;
     }
     case StageSequenceArgs::HARD_RESUME:
-        if (static_cast<u32>(save->field_0x0.field_0x30.progress.field_0x6C) >= 23) {
-            save->field_0x0.field_0x30.progress.field_0x6C = 0;
-            save->field_0x0.field_0x30.progress.field_0x70 = 0;
+        if (static_cast<u32>(save->m_current.game.progress.hardModeClearedStageCount) >= 23) {
+            save->m_current.game.progress.hardModeClearedStageCount = 0;
+            save->m_current.game.progress.hardModeLives = 0;
         }
         break;
     }
@@ -71,7 +71,7 @@ Phase::Impl::Impl() : m_saveTask(0) {
     Fill<u8>(g_gameState.displayFlags.isShown, 1, 3);
     m_stage = boost::shared_ptr<StageBase::Base>(new StageManager(
         StageInfoTable::Instance()
-            ->GetRecord(s_hardModeStages[save->field_0x0.field_0x30.progress.field_0x6C])
+            ->GetRecord(s_hardModeStages[save->m_current.game.progress.hardModeClearedStageCount])
             ->stageNumber,
         false));
     m_state = STATE_PLAYING;
@@ -107,20 +107,21 @@ void Phase::Impl::UpdatePlaying() {
     case StageBase::EndMode::Normal:
     case StageBase::EndMode::Hero:
     case StageBase::EndMode::Clear: {
-        UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
-        if (static_cast<u32>(save->field_0x0.field_0x30.progress.field_0x6C) < 23) {
+        SaveData *save = SaveData::Instance();
+        if (static_cast<u32>(save->m_current.game.progress.hardModeClearedStageCount) < 23) {
             m_stage.reset();
             Fill<u8>(g_gameState.displayFlags.isShown, 1, 3);
             m_stage = boost::shared_ptr<StageBase::Base>(new StageManager(
                 StageInfoTable::Instance()
-                    ->GetRecord(s_hardModeStages[save->field_0x0.field_0x30.progress.field_0x6C])
+                    ->GetRecord(
+                        s_hardModeStages[save->m_current.game.progress.hardModeClearedStageCount])
                     ->stageNumber,
                 false));
         } else {
             m_stage.reset();
             m_stage = boost::shared_ptr<StageBase::Base>(new StageStaffroll(4, 1));
             m_state = STATE_STAFFROLL;
-            save->field_0x0.field_0x30.progress.field_0x6C = 0;
+            save->m_current.game.progress.hardModeClearedStageCount = 0;
         }
         break;
     }

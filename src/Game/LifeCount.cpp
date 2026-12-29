@@ -5,16 +5,16 @@
 #include "Game/GameState.h"
 #include "Game/StageSequenceManager.h"
 #include "Game/StageInfoTable.h"
-#include "Game/UnkObject_800BB74C.h"
+#include "Game/SaveData.h"
 
 void LifeCount::Reset() {
     if (g_gameState.sequence.isHardMode) {
-        m_count = UnkObject_800BB74C::Instance()->field_0x0.field_0x30.progress.field_0x70;
+        m_count = SaveData::Instance()->m_current.game.progress.hardModeLives;
     } else if (g_gameState.sequence.mode == StageSequence::Manager::MODE_STORY) {
         if (StageInfoTable::Instance()->FindRecord(-1)->stageNumber == 710) {
             m_count = g_gameState.sequence.lastStoryLives;
         } else {
-            m_count = UnkObject_800BB74C::Instance()->field_0x0.field_0x30.progress.field_0x64;
+            m_count = SaveData::Instance()->m_current.game.progress.lives;
         }
     } else {
         m_count = 5;

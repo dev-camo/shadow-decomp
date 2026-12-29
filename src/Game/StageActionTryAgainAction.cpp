@@ -7,7 +7,7 @@
 #include "Game/StageActionManager.h"
 #include "Game/SaveMessageManager.h"
 #include "Game/StageInfoTable.h"
-#include "Game/UnkObject_800BB74C.h"
+#include "Game/SaveData.h"
 #include "Game/AudioManager.h"
 #include "Game/SoundId.h"
 #include "Game/PadButtonSet.h"
@@ -37,8 +37,8 @@ TryAgainAction::~TryAgainAction() {
 
 void TryAgainAction::Update() {
     if (g_gameState.sequence.isHardMode) {
-        UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
-        save->field_0x0.field_0x30.progress.field_0x6C = 0;
+        SaveData *save = SaveData::Instance();
+        save->m_current.game.progress.hardModeClearedStageCount = 0;
         StageActionManager::Instance()->ChangeEntry(StageAction::Save, true);
         StageActionManager *mgr = StageActionManager::Instance();
         mgr->m_endMode = StageBase::EndMode::Exit;

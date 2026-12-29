@@ -192,10 +192,10 @@ class GoalAction : public IAction {
      * g_gameState.currentStage.clearedMission (name inferred). */
     void InitGoal(); /* 0x802050A0 */
     /* Commits stage completion, route progression, rank/score/time records, secret keys, and A-rank
-     * count to UnkObject_800BB74C::Instance() (name inferred). Preconditions: when the stage
-     * sequence mode is MODE_STORY and the stage is not one of the last story
-     * (StageInfo::FLAG_LAST_STORY), incoming signed data->field_0x0 must be in 0..0x16 (writes
-     * field_0x4[index] and field_0x4[index + 1] unchecked); without the hard mode
+     * count to SaveData::Instance() (name inferred). Preconditions: when the stage sequence mode is
+     * MODE_STORY and the stage is not one of the last story (StageInfo::FLAG_LAST_STORY),
+     * StoryProgress::clearedStageCount must be in 0..0x16 before the call (it writes the entries of
+     * route at that index and the next one unchecked); without the hard mode
      * (g_gameState.sequence.isHardMode clear), g_gameState.currentStage.stage must be a stage (it
      * indexes the save records unchecked), m_missionType must be in 0..2 when
      * g_gameState.currentStage.isBoss is clear, and g_gameState.clock.stageTime must be finite with
@@ -365,14 +365,13 @@ class TryAgainAction : public IAction {
      * requests, and marks the GiGameOver task finished via GiGameOver::Close(). */
     ~TryAgainAction();
 
-    /* When g_gameState.sequence.isHardMode is set, clears field_0x6C of the save data's
-     * UnkProgress_801E5040 (the one in its first half), requests StageAction::Save, and sets the
-     * end mode to EndMode::Exit. Otherwise reads the record of the current stage
-     * (g_gameState.currentStage.stage, unchecked) and drives the try-again menu (requires live
-     * sound manager from AudioManager::Instance() for menu sounds). STATE_CREATE_MENU enters
-     * STATE_SELECT whenever GiGameOver::Create() returns true, including when allocating the
-     * GiGameOver task fails and leaves no instance (SetChoice/IsBusy/Confirm/Close all tolerate
-     * that). */
+    /* When g_gameState.sequence.isHardMode is set, clears StoryProgress::hardModeClearedStageCount
+     * in the save data, requests StageAction::Save, and sets the end mode to EndMode::Exit.
+     * Otherwise reads the record of the current stage (g_gameState.currentStage.stage, unchecked)
+     * and drives the try-again menu (requires live sound manager from AudioManager::Instance() for
+     * menu sounds). STATE_CREATE_MENU enters STATE_SELECT whenever GiGameOver::Create() returns
+     * true, including when allocating the GiGameOver task fails and leaves no instance
+     * (SetChoice/IsBusy/Confirm/Close all tolerate that). */
     virtual void Update(); /* 0x802E5E0C */
 
     /* 0x4 */ State m_state;    /* name inferred */

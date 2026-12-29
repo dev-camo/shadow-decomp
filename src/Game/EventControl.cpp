@@ -16,7 +16,7 @@
 #include "Game/TPjsEventActionManager.h"
 #include "Game/TPjsEventFolder.h"
 #include "Game/EventMovieManager.h"
-#include "Game/UnkObject_800BB74C.h"
+#include "Game/SaveData.h"
 #include "Game/TaskManager.h"
 #include <cstdarg>
 #include <cstdio>
@@ -35,13 +35,13 @@ void EventControl::StartEvent(int eventId) {
     }
     int bit = EventMovieManager::GetMovieBit(eventId);
     if (bit != -1) {
-        UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
-        if (save->field_0x0.field_0x30.field_0x1724.Test(bit)) {
+        SaveData *save = SaveData::Instance();
+        if (save->m_current.game.watchedEvents.Test(bit)) {
             m_isFirstTime = false;
         } else {
             m_isFirstTime = true;
         }
-        save->field_0x0.field_0x30.field_0x1724.Set(bit);
+        save->m_current.game.watchedEvents.Set(bit);
     }
 }
 

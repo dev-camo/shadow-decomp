@@ -40,8 +40,7 @@ class SecretKey : public Gadget {
     /* Creates the gadget under the Gadget root (name inferred). */
     static void Create(SetAdapter *owner);
     /* Requests SECRETKEY.BIN and calls LoadKeys, which clears the key list and copies it back from
-     * the selected record when UnkObject_800BB74C::Instance does not return null (name
-     * inferred). */
+     * the current stage's record when SaveData::Instance does not return null (name inferred). */
     static void Initialize();
     /* The descriptor's unload hook; does nothing (name inferred). */
     static void Finalize();
@@ -100,12 +99,12 @@ CHECK_SIZEOF(VacuumSecretKey, 0x14);
  * inferred). Their names and namespace, the bool and u32 results and the s32 parameter are
  * inferred. */
 
-/* Copies the list into the five words at 0x4C of the current stage's record in UnkObject_800BB74C
- * and returns true; returns false without copying when UnkObject_800BB74C::Instance returns null.
- * Its only caller is GoalAction::SaveResult. */
+/* Copies the list to StageRecord::secretKeys of the current stage's record in the save data and
+ * returns true; returns false without copying when SaveData::Instance returns null. Its only caller
+ * is GoalAction::SaveResult. */
 bool SaveKeys();
-/* Sets every entry to -1, then copies those five words back when UnkObject_800BB74C::Instance does
- * not return null. Its callers are SecretKey::Initialize and KeyCount::Reset, which calls it when
+/* Sets every entry to -1, then copies the IDs of that record back when SaveData::Instance does not
+ * return null. Its callers are SecretKey::Initialize and KeyCount::Reset, which calls it when
  * g_gameState.currentStage.isBoss is set. */
 void LoadKeys();
 /* Returns the number of entries that are not -1, the keys found in the stage. Its callers are the

@@ -15,12 +15,11 @@
  * slots for nine stages: slots 4 and 5 both select Stage::BossEggmanRobbo_0614). The original
  * accepts 10 and reads one word past the table (0x426C6163 when cleared is false in all three
  * releases). Portable builds reject slot 10 and skip the save record check for empty cells. With
- * cleared set, each returns Stage::None unless one of the three parts of the stage's save record
- * (UnkObject_800BB74C::Instance()->field_0x0.field_0x30.field_0x78[stage].field_0x4[i]) has
- * field_0x0 set. The results are the enumeration in the original too: in the PS2 release
- * (SLUS-21261) UpdateGrid narrows them to a byte (0x5A78E4, 0x5A7A9C and 0x5A7B6C), and the tables
- * have bytes (0x84DF40). The select mode moves the first index with left and right and the second
- * with up and down, so they are read as column and row. */
+ * cleared set, each returns Stage::None unless one of the stage's missions has been completed
+ * (MissionRecord::isCleared in the save data). The results are the enumeration in the original too:
+ * in the PS2 release (SLUS-21261) UpdateGrid narrows them to a byte (0x5A78E4, 0x5A7A9C and
+ * 0x5A7B6C), and the tables have bytes (0x84DF40). The select mode moves the first index with left
+ * and right and the second with up and down, so they are read as column and row. */
 Stage::Id GetFinalStage(int slot, bool cleared);
 Stage::Id GetRouteBoss(int column, int row, bool cleared);
 Stage::Id GetRouteStage(int column, int row, bool cleared);

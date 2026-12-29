@@ -8,11 +8,11 @@
 #include <cstdio>
 #include <cstring>
 #include "Game/StageInfoTable.h"
-#include "Game/UnkObject_800BB74C.h"
+#include "Game/SaveData.h"
 
 static char s_lineBuf[0x20];
 
-SavedataAnalyzer::StoryCheck::StoryCheck(UnkObject_800BB74C *value) {
+SavedataAnalyzer::StoryCheck::StoryCheck(SaveData *value) {
     field_0x0 = value;
 }
 
@@ -21,11 +21,11 @@ s32 SavedataAnalyzer::StoryCheck::fn_801AC1A4(Stage::Id stage) {
 }
 
 bool SavedataAnalyzer::StoryCheck::fn_801ABDB8() {
-    UnkObject_800BB74C *save;
+    SaveData *save;
     if (field_0x0 != NULL) {
         save = field_0x0;
     } else {
-        UnkObject_800BB74C *globalSave = UnkObject_800BB74C::Instance();
+        SaveData *globalSave = SaveData::Instance();
         save = globalSave;
         if (globalSave == NULL) {
             return false;
@@ -36,11 +36,11 @@ bool SavedataAnalyzer::StoryCheck::fn_801ABDB8() {
     std::memset(field_0x14, 0, sizeof(field_0x14));
 
     for (int i = 0; i < Stage::Count; ++i) {
-        UnkRecord_801E5684 &record = save->field_0x0.field_0x30.field_0x78[i];
-        if (record.field_0x0 != 0) {
+        StageRecord &record = save->m_current.game.stageRecords[i];
+        if (record.clearCount != 0) {
             field_0x14[i] |= 1;
             for (int j = 0; j < 3; ++j) {
-                if (record.field_0x4[j].field_0x0 != 0) {
+                if (record.missions[j].isCleared) {
                     UnkValue_801AC810 value;
 #ifndef SHADOW_MATCHING
                     /* Matching workaround: the original reads value.field_0x8 before initializing
@@ -67,9 +67,9 @@ bool SavedataAnalyzer::StoryCheck::fn_801ABDB8() {
     }
 
     int i;
-    UnkProgress_801E5040 *route = &save->field_0x0.field_0x30.progress;
-    for (i = 0; i < route->field_0x0; ++i) {
-        field_0x14[route->field_0x4[i]] |= 2;
+    StoryProgress *route = &save->m_current.game.progress;
+    for (i = 0; i < route->clearedStageCount; ++i) {
+        field_0x14[route->route[i]] |= 2;
 
         UnkValue_801AC810 value;
 #ifndef SHADOW_MATCHING
@@ -77,9 +77,8 @@ bool SavedataAnalyzer::StoryCheck::fn_801ABDB8() {
          * (lwz/ori/stw); initialize to 0 in portable builds. */
         value.field_0x8 = 0;
 #endif
-        value.field_0x0 = StageInfoTable::Instance()->GetRecord(route->field_0x4[i])->stageNumber;
-        value.field_0x4 =
-            StageInfoTable::Instance()->GetRecord(route->field_0x4[i + 1])->stageNumber;
+        value.field_0x0 = StageInfoTable::Instance()->GetRecord(route->route[i])->stageNumber;
+        value.field_0x4 = StageInfoTable::Instance()->GetRecord(route->route[i + 1])->stageNumber;
         value.field_0x8 |= 2;
 
         std::sprintf(s_lineBuf, "line%3d-%3d", value.field_0x0, value.field_0x4);
@@ -92,6 +91,6 @@ bool SavedataAnalyzer::StoryCheck::fn_801ABDB8() {
         }
     }
 
-    field_0x14[route->field_0x4[route->field_0x0]] |= 4;
+    field_0x14[route->route[route->clearedStageCount]] |= 4;
     return true;
 }

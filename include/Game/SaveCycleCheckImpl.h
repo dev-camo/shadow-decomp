@@ -70,9 +70,9 @@ class phaseImpl {
      * Japan (GUPJ8P) wait in STATE_SUCCEED until message 0x28 is answered with ANSWER_2; PAL
      * (GUPP8P) waits for that answer in STATE_AUTOSAVE_NOTICE instead, before the check starts. */
     bool Update();
-    /* Copies words of the save data's first half (UnkObject_800BB74C) to g_gameState and the
-     * options it holds to their setters, then copies the first half to the second. Does not read
-     * this. */
+    /* Passes the play time and the options of the save data (SYSTEM_DATA), except for the voice
+     * language, on to g_gameState and g_textLanguage, then copies SaveData::m_current to
+     * m_announced. Does not read this. */
     void ApplyLoadedOptions();
     /* Moves to state when message id is answered with ANSWER_2. */
     void PollConfirmMessage(int id, State state);

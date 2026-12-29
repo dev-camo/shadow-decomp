@@ -24,7 +24,7 @@
 #include "Game/TPjsSceneTour.h"
 #include "Game/Fade.h"
 #include "Game/MenuSettings.h"
-#include "Game/UnkObject_800BB74C.h"
+#include "Game/SaveData.h"
 #include "Game/UnkObject_801AC1B4.h"
 #include "Game/CsdProjectCache.h"
 #include "Game/AdvModeManager.h"
@@ -155,7 +155,7 @@ void Phase::phaseImpl::ResetSelection() {
 
 Phase::phaseImpl::phaseImpl()
     : m_state(STATE_LOAD), m_storyCheck(boost::shared_ptr<SavedataAnalyzer::StoryCheck>(
-                               new SavedataAnalyzer::StoryCheck(UnkObject_800BB74C::Instance()))) {
+                               new SavedataAnalyzer::StoryCheck(SaveData::Instance()))) {
     memset(&m_panel, 0, sizeof(m_panel));
     FadeIn(TRUE, 0.0f);
     m_storyCheck->fn_801ABDB8();
@@ -292,15 +292,15 @@ void Phase::phaseImpl::UpdateSelect() {
                     }
                 }
             } else if (IsMenuButtonPressed(MENU_BUTTON_DECIDE, 4)) {
-                UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
+                SaveData *save = SaveData::Instance();
                 bool played = false;
                 if (extra) {
-                    if (save->field_0x0.field_0x30.field_0x78[GetFinalStage(slot, false)]
-                            .field_0x0 > 0) {
+                    if (save->m_current.game.stageRecords[GetFinalStage(slot, false)].clearCount >
+                        0) {
                         played = true;
                     }
-                } else if (save->field_0x0.field_0x30.field_0x78[GetRouteStage(column, row, false)]
-                               .field_0x0 > 0) {
+                } else if (save->m_current.game.stageRecords[GetRouteStage(column, row, false)]
+                               .clearCount > 0) {
                     played = true;
                 }
                 if (played) {
@@ -455,7 +455,7 @@ void Phase::phaseImpl::UpdateGrid(bool panelOpen) {
 /* Rank icon node indices into s_rankNodes (names from the CSD node strings). */
 enum RankNode { RANK_NODE_DARK = 0, RANK_NODE_NORMAL = 1, RANK_NODE_HERO = 2, RANK_NODE_COUNT = 3 };
 
-/* The rank icons of the three parts in the information panel. */
+/* The rank icons of the three missions in the information panel. */
 static const char *s_rankNodes[RANK_NODE_COUNT] = {"rank_dark", "rank_normal", "rank_hero"};
 
 /* Like UpdateExpertStage for extra stage slot (icon "1" to "10" of the "IconsBG" tour); stageNumber
@@ -495,14 +495,13 @@ void Phase::phaseImpl::UpdateExtraStage(Stage::Id stage, int stageNumber, int sl
                 ->GetNode(s_rankNodes[i])
                 ->SetHidden(1);
         }
-        const UnkRecord_801E5684 &saved =
-            UnkObject_800BB74C::Instance()->field_0x0.field_0x30.field_0x78[stage];
+        const StageRecord &saved = SaveData::Instance()->m_current.game.stageRecords[stage];
         m_tours.GetTour(s_tourNames[TOUR_SELECT_MODE])
             ->fn_8003CBEC()
             ->GetNode(s_rankNodes[RANK_NODE_HERO])
             ->SetHidden(0);
-        if (saved.field_0x4[Mission::Type::Normal].field_0x0) {
-            switch (saved.field_0x4[Mission::Type::Normal].rank) {
+        if (saved.missions[Mission::Type::Normal].isCleared) {
+            switch (saved.missions[Mission::Type::Normal].rank) {
             case RANK_A:
                 m_tours.GetTour(s_tourNames[TOUR_SELECT_MODE])
                     ->fn_8003CBEC()
@@ -549,10 +548,10 @@ void Phase::phaseImpl::UpdateExtraStage(Stage::Id stage, int stageNumber, int sl
 }
 
 /* Updates the expert icon of stageNumber ("%04d" of the "Star" tour) for stage; when selected,
- * moves the half-size cursor onto it and fills in the panel with the second part's rank only; when
- * panelOpen is set (the stage's panel is open) also the keys, and the panel shows this stage in
- * PANEL_SINGLE_RANK_STAGE mode. Returns early when the icon is missing (method and parameter names
- * inferred). stage is not checked (it indexes the save records). */
+ * moves the half-size cursor onto it and fills in the panel with the normal mission's rank only;
+ * when panelOpen is set (the stage's panel is open) also the keys, and the panel shows this stage
+ * in PANEL_SINGLE_RANK_STAGE mode. Returns early when the icon is missing (method and parameter
+ * names inferred). stage is not checked (it indexes the save records). */
 void Phase::phaseImpl::UpdateExpertStage(Stage::Id stage, int stageNumber, bool selected,
                                          bool panelOpen) {
     char iconName[0x20];
@@ -587,14 +586,13 @@ void Phase::phaseImpl::UpdateExpertStage(Stage::Id stage, int stageNumber, bool 
                 ->GetNode(s_rankNodes[i])
                 ->SetHidden(1);
         }
-        const UnkRecord_801E5684 &saved =
-            UnkObject_800BB74C::Instance()->field_0x0.field_0x30.field_0x78[stage];
+        const StageRecord &saved = SaveData::Instance()->m_current.game.stageRecords[stage];
         m_tours.GetTour(s_tourNames[TOUR_SELECT_MODE])
             ->fn_8003CBEC()
             ->GetNode(s_rankNodes[RANK_NODE_HERO])
             ->SetHidden(0);
-        if (saved.field_0x4[Mission::Type::Normal].field_0x0) {
-            switch (saved.field_0x4[Mission::Type::Normal].rank) {
+        if (saved.missions[Mission::Type::Normal].isCleared) {
+            switch (saved.missions[Mission::Type::Normal].rank) {
             case RANK_A:
                 m_tours.GetTour(s_tourNames[TOUR_SELECT_MODE])
                     ->fn_8003CBEC()
@@ -670,18 +668,15 @@ void Phase::phaseImpl::UpdateStoryStage(Stage::Id stage, int stageNumber, bool s
         pictureNode->SetHidden(1);
     }
 
-    UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
+    SaveData *save = SaveData::Instance();
     const StageInfo *record = StageInfoTable::Instance()->GetRecord(stage);
     if (save != NULL &&
         (record->missions[Mission::Type::Dark].missionId == -1 ||
-         save->field_0x0.field_0x30.field_0x78[stage].field_0x4[Mission::Type::Dark].rank ==
-             RANK_A) &&
+         save->m_current.game.stageRecords[stage].missions[Mission::Type::Dark].rank == RANK_A) &&
         (record->missions[Mission::Type::Normal].missionId == -1 ||
-         save->field_0x0.field_0x30.field_0x78[stage].field_0x4[Mission::Type::Normal].rank ==
-             RANK_A) &&
+         save->m_current.game.stageRecords[stage].missions[Mission::Type::Normal].rank == RANK_A) &&
         (record->missions[Mission::Type::Hero].missionId == -1 ||
-         save->field_0x0.field_0x30.field_0x78[stage].field_0x4[Mission::Type::Hero].rank ==
-             RANK_A)) {
+         save->m_current.game.stageRecords[stage].missions[Mission::Type::Hero].rank == RANK_A)) {
         star->SetHidden(0);
     } else {
         star->SetHidden(1);
@@ -700,12 +695,11 @@ void Phase::phaseImpl::UpdateStoryStage(Stage::Id stage, int stageNumber, bool s
         cursor->SetScaleX(1.0f);
         cursor->SetScaleY(1.0f);
 
-        const UnkRecord_801E5684 &saved =
-            UnkObject_800BB74C::Instance()->field_0x0.field_0x30.field_0x78[stage];
+        const StageRecord &saved = SaveData::Instance()->m_current.game.stageRecords[stage];
         m_tours.GetTour(s_tourNames[TOUR_SELECT_MODE])
             ->fn_8003CBEC()
             ->GetNode("key_no")
-            ->SetPattern(saved.fn_801E5700());
+            ->SetPattern(saved.GetSecretKeyCount());
         m_tours.GetTour(s_tourNames[TOUR_SELECT_MODE])
             ->fn_8003CBEC()
             ->GetNode("key_no")
@@ -718,14 +712,14 @@ void Phase::phaseImpl::UpdateStoryStage(Stage::Id stage, int stageNumber, bool s
                 ->fn_8003CBEC()
                 ->GetNode(s_rankNodes[i])
                 ->SetHidden(0);
-            if (!saved.field_0x4[i].field_0x0) {
+            if (!saved.missions[i].isCleared) {
                 m_tours.GetTour(s_tourNames[TOUR_SELECT_MODE])
                     ->fn_8003CBEC()
                     ->GetNode(s_rankNodes[i])
                     ->SetPattern(5);
                 continue;
             }
-            switch (saved.field_0x4[i].rank) {
+            switch (saved.missions[i].rank) {
             case RANK_A:
                 m_tours.GetTour(s_tourNames[TOUR_SELECT_MODE])
                     ->fn_8003CBEC()
@@ -774,18 +768,17 @@ void Phase::phaseImpl::UpdateStoryStage(Stage::Id stage, int stageNumber, bool s
 /* The key icons of the information panel. */
 static const char *s_keyNodes[5] = {"key1", "key2", "key3", "key4", "key5"};
 
-/* Shows one key icon for each key word of the stage's save record that is set (the record's
- * fn_801E5700), for the stages before Stage::BossBK1; the icons of the other stages are all off
- * (name inferred). stage is not checked (it indexes the save records). */
+/* Shows one key icon for each secret key that has been found in the stage
+ * (StageRecord::GetSecretKeyCount), for the stages before Stage::BossBK1; the icons of the other
+ * stages are all off (name inferred). stage is not checked (it indexes the save records). */
 void Phase::phaseImpl::UpdateKeyIcons(Stage::Id stage) {
-    const UnkRecord_801E5684 &record =
-        UnkObject_800BB74C::Instance()->field_0x0.field_0x30.field_0x78[stage];
+    const StageRecord &record = SaveData::Instance()->m_current.game.stageRecords[stage];
     if (stage < Stage::BossBK1) {
         for (int i = 0; i < 5; i++) {
             m_tours.GetTour(s_tourNames[TOUR_SELECT_MODE])
                 ->fn_8003CBEC()
                 ->GetNode(s_keyNodes[i])
-                ->SetEnabled(i < record.fn_801E5700());
+                ->SetEnabled(i < record.GetSecretKeyCount());
         }
     } else {
         for (int i = 0; i < 5; i++) {
@@ -888,9 +881,9 @@ static const InfoLayout s_infoLayout = {{
 }};
 
 /* Draws the information panel of the selected stage (m_panel.stage) from the save data (name
- * inferred): in PANEL_STORY_STAGE mode its three parts with rank, score and time, in
- * PANEL_SINGLE_RANK_STAGE mode the second part only, in PANEL_PROGRESS_COUNT mode the save data's
- * field_0x169C out of 71. */
+ * inferred): in PANEL_STORY_STAGE mode its three missions with rank, score and time, in
+ * PANEL_SINGLE_RANK_STAGE mode the normal mission only, in PANEL_PROGRESS_COUNT mode the number of
+ * A ranks (GAME_DATA::rankACount) out of 71. */
 void Phase::phaseImpl::DrawInfoPanel() {
     static float s_textScale = 0.03f;
     static float s_digitScaleX = 0.45f;
@@ -946,8 +939,8 @@ void Phase::phaseImpl::DrawInfoPanel() {
     Singleton<AdvDigitFontLoader, CreateStatic<AdvDigitFontLoader> >::Instance()->m_font->SetScale(
         s_digitScaleX, s_digitScaleY);
 
-    UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
-    const UnkRecord_801E5684 &record = save->field_0x0.field_0x30.field_0x78[m_panel.stage];
+    SaveData *save = SaveData::Instance();
+    const StageRecord &record = save->m_current.game.stageRecords[m_panel.stage];
     switch (m_panel.mode) {
     case PANEL_STORY_STAGE:
         Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()->Draw(
@@ -966,23 +959,23 @@ void Phase::phaseImpl::DrawInfoPanel() {
             const InfoItem &timeItem = layout.items[3][i + 1];
             Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()->Draw(
                 titleItem.text, 1, titleItem.x, titleItem.y * scale, false);
-            if (record.field_0x4[i].field_0x0) {
+            if (record.missions[i].isCleared) {
                 Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()->Draw(
-                    0x16AB + record.field_0x4[i].rank, 1, rankItem.x, rankItem.y * scale, false);
+                    0x16AB + record.missions[i].rank, 1, rankItem.x, rankItem.y * scale, false);
                 char score[0x20];
-                sprintf(score, "%8d", record.field_0x4[i].field_0x14);
+                sprintf(score, "%8d", record.missions[i].highScore);
                 Singleton<AdvDigitFontLoader, CreateStatic<AdvDigitFontLoader> >::Instance()
                     ->m_font->fn_800BC7BC(score, 0, scoreItem.x,
                                           s_digitOffsetY + (scoreItem.y - 18.0f * s_digitScaleY));
                 char time[0x20];
-                if (record.field_0x4[i].field_0x8.m_minutes == 99 &&
-                    record.field_0x4[i].field_0x8.m_seconds == 59 &&
-                    record.field_0x4[i].field_0x8.m_centiseconds == 98) {
+                if (record.missions[i].bestTime.m_minutes == 99 &&
+                    record.missions[i].bestTime.m_seconds == 59 &&
+                    record.missions[i].bestTime.m_centiseconds == 98) {
                     sprintf(time, "99:59:99");
                 } else {
-                    sprintf(time, "%02d:%02d:%02d", record.field_0x4[i].field_0x8.m_minutes,
-                            record.field_0x4[i].field_0x8.m_seconds,
-                            record.field_0x4[i].field_0x8.m_centiseconds);
+                    sprintf(time, "%02d:%02d:%02d", record.missions[i].bestTime.m_minutes,
+                            record.missions[i].bestTime.m_seconds,
+                            record.missions[i].bestTime.m_centiseconds);
                 }
                 Singleton<AdvDigitFontLoader, CreateStatic<AdvDigitFontLoader> >::Instance()
                     ->m_font->fn_800BC7BC(time, 0, timeItem.x,
@@ -1008,20 +1001,20 @@ void Phase::phaseImpl::DrawInfoPanel() {
         Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()->Draw(
             layout.items[3][0].text, 1, layout.items[3][0].x, layout.items[3][0].y * scale, false);
         Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()->Draw(
-            0x16AB + record.field_0x4[Mission::Type::Normal].rank, 1, layout.items[1][1].x,
+            0x16AB + record.missions[Mission::Type::Normal].rank, 1, layout.items[1][1].x,
             layout.items[1][1].y * scale, false);
         Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance()->Draw(
             0x16B0, 1, layout.items[2][1].x, layout.items[2][1].y * scale, false);
         char time[0x20];
-        if (record.field_0x4[Mission::Type::Normal].field_0x8.m_minutes == 99 &&
-            record.field_0x4[Mission::Type::Normal].field_0x8.m_seconds == 59 &&
-            record.field_0x4[Mission::Type::Normal].field_0x8.m_centiseconds == 98) {
+        if (record.missions[Mission::Type::Normal].bestTime.m_minutes == 99 &&
+            record.missions[Mission::Type::Normal].bestTime.m_seconds == 59 &&
+            record.missions[Mission::Type::Normal].bestTime.m_centiseconds == 98) {
             sprintf(time, "99:59:99");
         } else {
             sprintf(time, "%02d:%02d:%02d",
-                    record.field_0x4[Mission::Type::Normal].field_0x8.m_minutes,
-                    record.field_0x4[Mission::Type::Normal].field_0x8.m_seconds,
-                    record.field_0x4[Mission::Type::Normal].field_0x8.m_centiseconds);
+                    record.missions[Mission::Type::Normal].bestTime.m_minutes,
+                    record.missions[Mission::Type::Normal].bestTime.m_seconds,
+                    record.missions[Mission::Type::Normal].bestTime.m_centiseconds);
         }
         Singleton<AdvDigitFontLoader, CreateStatic<AdvDigitFontLoader> >::Instance()
             ->m_font->fn_800BC7BC(time, 0, layout.items[3][1].x,
@@ -1030,7 +1023,7 @@ void Phase::phaseImpl::DrawInfoPanel() {
     }
     case PANEL_PROGRESS_COUNT: {
         char count[0x20];
-        sprintf(count, "%02d/71", save->field_0x0.field_0x30.field_0x169C);
+        sprintf(count, "%02d/71", save->m_current.game.rankACount);
         Singleton<AdvDigitFontLoader, CreateStatic<AdvDigitFontLoader> >::Instance()
             ->m_font->SetScale(1.0f, 1.0f);
         Singleton<AdvDigitFontLoader, CreateStatic<AdvDigitFontLoader> >::Instance()

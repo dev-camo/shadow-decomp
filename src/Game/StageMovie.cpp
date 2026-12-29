@@ -14,7 +14,7 @@
 #include "Game/PjsEventScript.h"
 #include "Game/TMessageDisp.h"
 #include "Game/GamePeripheral.h"
-#include "Game/UnkObject_800BB74C.h"
+#include "Game/SaveData.h"
 #include "boost/bind.hpp"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -166,7 +166,7 @@ void StageMovie::Draw(RednerDrawArgs & /* args */) {
 bool StageMovie::StartMovie() {
     std::sscanf(m_filename, "E%04d.sfd", &m_eventId);
     if (fn_80036E78(m_filename, 0, 0, 0)) {
-        fn_801E4F70(UnkObject_800BB74C::Instance(), m_filename);
+        SaveData::Instance()->SetAudioFlag(m_filename);
     } else {
         return false;
     }
@@ -175,13 +175,13 @@ bool StageMovie::StartMovie() {
         boost::function1<void, RednerDrawArgs &>(boost::bind(&StageMovie::Draw, this, _1));
     int movieBit = EventMovieManager::GetMovieBit(m_eventId);
     if (movieBit != -1) {
-        UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
-        if (save->field_0x0.field_0x30.field_0x1724.Test(movieBit)) {
+        SaveData *save = SaveData::Instance();
+        if (save->m_current.game.watchedEvents.Test(movieBit)) {
             m_unskippable = false;
         } else {
             m_unskippable = true;
         }
-        save->field_0x0.field_0x30.field_0x1724.Set(movieBit);
+        save->m_current.game.watchedEvents.Set(movieBit);
     }
     NowLoading::Hide();
     return true;

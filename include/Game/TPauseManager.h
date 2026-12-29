@@ -128,8 +128,8 @@ class TPauseManager : public Task, public HandleUser {
     void fn_801E30C4();
     /* Asks SaveMessageManager::PollMessage about id 0x14 for the pad in field_0x50. For the answer
      * 2 it sets the stage action manager's end mode to EndMode::Exit, requests StageAction::Save
-     * (after copying a word into UnkObject_800BB74C) when g_gameState.sequence.isHardMode is set
-     * and StageAction::End otherwise, and returns 1; it returns 2 for the answer 1 and 0
+     * (after storing the player's lives in the save data) when g_gameState.sequence.isHardMode is
+     * set and StageAction::End otherwise, and returns 1; it returns 2 for the answer 1 and 0
      * otherwise. */
     int fn_801E3120();
     /* Asks SaveMessageManager::PollMessage about id 0x13 for the pad in field_0x50: requests

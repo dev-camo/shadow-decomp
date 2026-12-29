@@ -26,7 +26,7 @@
 #include "Game/TMessageDisp.h"
 #include "Game/TBlockManage.h"
 #include "Game/StageInfoTable.h"
-#include "Game/UnkObject_800BB74C.h"
+#include "Game/SaveData.h"
 #include "Game/AudioManager.h"
 #include "Game/LandManager.h"
 #include "Game/NpcManage.h"
@@ -403,7 +403,7 @@ void GoalAction::InitGoal() {
             }
         }
     } else {
-        switch (UnkObject_800BB74C::Instance()->field_0x0.field_0x30.progress.lastEndMode) {
+        switch (SaveData::Instance()->m_current.game.progress.lastEndMode) {
         case StageBase::EndMode::Dark:
             m_missionType = Mission::Type::Dark;
             break;
@@ -419,57 +419,57 @@ void GoalAction::InitGoal() {
 }
 
 void GoalAction::SaveResult() {
-    UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
+    SaveData *save = SaveData::Instance();
     if (save == 0) {
         return;
     }
-    UnkProgress_801E5040 *data = &save->field_0x0.field_0x30.progress;
+    StoryProgress *progress = &save->m_current.game.progress;
     if (g_gameState.sequence.mode == StageSequence::Manager::MODE_STORY) {
         if ((StageInfoTable::Instance()->FindRecord(-1)->flags & StageInfo::FLAG_LAST_STORY) != 0) {
             g_gameState.sequence.lastStoryLives =
                 StageStatus::Instance()->GetPlayer(0)->m_lives.m_count;
         } else {
-            data->field_0x4[data->field_0x0] = g_gameState.currentStage.stage;
-            data->field_0x0++;
-            data->field_0x4[data->field_0x0] =
+            progress->route[progress->clearedStageCount] = g_gameState.currentStage.stage;
+            progress->clearedStageCount++;
+            progress->route[progress->clearedStageCount] =
                 StageInfoTable::Instance()->FindRecord(-1)->missions[m_missionType].nextStage;
             if (!g_gameState.currentStage.isBoss) {
-                data->lastEndMode = StageActionManager::Instance()->m_endMode;
+                progress->lastEndMode = StageActionManager::Instance()->m_endMode;
             }
             for (int i = 0; i < 0x14; ++i) {
                 if (g_gameState.sequence.metCharacters[i] != 0) {
-                    data->field_0x74.Set(i);
+                    progress->metCharacters.Set(i);
                 } else {
-                    data->field_0x74.Reset(i);
+                    progress->metCharacters.Reset(i);
                 }
             }
-            data->field_0x64 = StageStatus::Instance()->GetPlayer(0)->m_lives.m_count;
+            progress->lives = StageStatus::Instance()->GetPlayer(0)->m_lives.m_count;
         }
     }
     if (g_gameState.sequence.isHardMode) {
-        data->field_0x6C++;
-        data->field_0x70 = StageStatus::Instance()->GetPlayer(0)->m_lives.m_count;
+        progress->hardModeClearedStageCount++;
+        progress->hardModeLives = StageStatus::Instance()->GetPlayer(0)->m_lives.m_count;
     } else {
-        Mission::Type::Id slot =
+        Mission::Type::Id mission =
             (g_gameState.currentStage.isBoss) ? Mission::Type::Normal : m_missionType;
-        UnkRecord_801E5684 *stageRec =
-            &save->field_0x0.field_0x30.field_0x78[g_gameState.currentStage.stage];
-        stageRec->field_0x4[slot].field_0x0 = 1;
-        stageRec->field_0x0++;
+        StageRecord *stageRecord =
+            &save->m_current.game.stageRecords[g_gameState.currentStage.stage];
+        stageRecord->missions[mission].isCleared = true;
+        stageRecord->clearCount++;
 
-        if (stageRec->field_0x4[slot].rank > g_gameState.currentStage.rank) {
-            stageRec->field_0x4[slot].rank = g_gameState.currentStage.rank;
+        if (stageRecord->missions[mission].rank > g_gameState.currentStage.rank) {
+            stageRecord->missions[mission].rank = g_gameState.currentStage.rank;
         }
-        if (stageRec->field_0x4[slot].field_0x14 < g_gameState.currentStage.score) {
-            stageRec->field_0x4[slot].field_0x14 = g_gameState.currentStage.score;
+        if (stageRecord->missions[mission].highScore < g_gameState.currentStage.score) {
+            stageRecord->missions[mission].highScore = g_gameState.currentStage.score;
         }
         UnkGameTime_801E45A4 clearTime(g_gameState.clock.stageTime);
-        if (IsEarlierTime(clearTime, stageRec->field_0x4[slot].field_0x8)) {
-            stageRec->field_0x4[slot].field_0x8 = clearTime;
+        if (IsEarlierTime(clearTime, stageRecord->missions[mission].bestTime)) {
+            stageRecord->missions[mission].bestTime = clearTime;
         }
         SecretKey::SaveKeys();
-        if (save->field_0x0.field_0x30.field_0x1699 == 0) {
-            u8 allA = 1;
+        if (!save->m_current.game.isHardModeUnlocked) {
+            bool isAllRankA = true;
             s32 aCount = 0;
             for (int stage = Stage::City1; stage <= Stage::BossSonic_0618; ++stage) {
                 if (stage == Stage::DoomsCore) {
@@ -478,31 +478,31 @@ void GoalAction::SaveResult() {
                 const StageInfo *record =
                     StageInfoTable::Instance()->GetRecord(static_cast<Stage::Id>(stage));
                 if ((record->flags & StageInfo::FLAG_BOSS) != 0) {
-                    if (save->field_0x0.field_0x30.field_0x78[stage]
-                            .field_0x4[Mission::Type::Normal]
+                    if (save->m_current.game.stageRecords[stage]
+                            .missions[Mission::Type::Normal]
                             .rank == RANK_A) {
                         aCount++;
                     } else {
-                        allA = 0;
+                        isAllRankA = false;
                     }
                 } else {
                     for (int j = 0; j < 3; ++j) {
                         if (record->missions[j].missionId != -1) {
-                            if (save->field_0x0.field_0x30.field_0x78[stage].field_0x4[j].rank ==
+                            if (save->m_current.game.stageRecords[stage].missions[j].rank ==
                                 RANK_A) {
                                 aCount++;
                             } else {
-                                allA = 0;
+                                isAllRankA = false;
                             }
                         }
                     }
                 }
             }
-            save->field_0x0.field_0x30.field_0x169C = aCount;
-            save->field_0x0.field_0x30.field_0x1699 = allA;
+            save->m_current.game.rankACount = aCount;
+            save->m_current.game.isHardModeUnlocked = isAllRankA;
         }
     }
-    save->field_0x0.field_0x18.field_0x10 = g_gameState.clock.playFrameCount;
+    save->m_current.system.playFrameCount = g_gameState.clock.playFrameCount;
 }
 
 } // namespace StageAction
