@@ -222,7 +222,7 @@ static void fn_8018F630(_stMtnCallbackParam *data) {
 #include "Game/TaskManager.h"
 
 BkSoldierBase::BkSoldierBase()
-    : SoldierCommonBase(ENEMY_BK_SOLDIER), field_0x354(0), field_0x35C(RandomRange(8.0f, 12.0f)) {
+    : SoldierCommonBase(ENEMY_BK_SOLDIER), m_weapon(0), field_0x35C(RandomRange(8.0f, 12.0f)) {
     SetEnemy(this);
     fn_8019B4BC(&lbl_805F5248);
     field_0x348 = 0;
@@ -235,7 +235,7 @@ BkSoldierBase::BkSoldierBase()
 #endif
     field_0x360 = 0.0f;
     field_0x364 = false;
-    field_0x365 = false;
+    m_stickAttackRequested = false;
     m_armAngles.Clear();
 }
 
@@ -247,9 +247,9 @@ BkSoldierBase::~BkSoldierBase() {
         m_shield.lock()->Release();
         m_shield.reset();
     }
-    if (field_0x354 != 0) {
-        delete field_0x354;
-        field_0x354 = 0;
+    if (m_weapon != 0) {
+        delete m_weapon;
+        m_weapon = 0;
     }
     if (m_render) {
         _stMtnPlayWork *motion = m_render->GetPlayWork();
@@ -403,8 +403,8 @@ void BkSoldierBase::fn_801A7FA0() {
         if (!m_enemy->IsInBoundary(m_control->GetTargetPosition())) {
             m_enemy->m_status->fn_8017B710(0);
             m_enemy->m_status->fn_8017B718(1);
-            if (field_0x354 != 0) {
-                field_0x354->fn_801AA830();
+            if (m_weapon != 0) {
+                m_weapon->Hide();
             }
             return;
         }
@@ -418,8 +418,8 @@ void BkSoldierBase::fn_801A7FA0() {
             return;
         }
     }
-    if (field_0x354 != 0) {
-        field_0x354->fn_801AA868();
+    if (m_weapon != 0) {
+        m_weapon->Show();
     }
     m_enemy->m_status->fn_8017B718(0);
     m_enemy->m_status->fn_8017B710(1);
@@ -448,9 +448,9 @@ void BkSoldierBase::fn_8019B3A0() {
     if (m_shield.expired() && m_hasShield) {
         m_shield = CreateShield();
     }
-    if (field_0x354 == 0 && GetWeaponType() != 0) {
-        field_0x354 = new EnemyWeapon(boost::weak_ptr<CharInfo>(GetCharInfo()),
-                                      lbl_804C8A68[GetWeaponType()]);
+    if (m_weapon == 0 && GetWeaponType() != 0) {
+        m_weapon = new EnemyWeapon(boost::weak_ptr<CharInfo>(GetCharInfo()),
+                                   lbl_804C8A68[GetWeaponType()]);
     }
     if (field_0x368.expired() && m_setData.rideAirSaucer != 0 &&
         Vehicle::IsAvailable(Vehicle::Kind::AirSaucer)) {
@@ -477,21 +477,21 @@ void BkSoldierBase::fn_8019B3A8(float dt) {
     } else if (IsDamaged() && !WasDamaged()) {
         PlayVoice(SE_EN021_BKVOICE3);
     }
-    if (field_0x354 != 0) {
-        if (field_0x354->fn_801AAC68()) {
-            if (field_0x365) {
-                if (!field_0x354->fn_801AAA54()) {
-                    fn_8018D3B0();
+    if (m_weapon != 0) {
+        if (m_weapon->IsStick()) {
+            if (m_stickAttackRequested) {
+                if (!m_weapon->IsStickAttacking()) {
+                    StartWeaponAttack();
                 }
-            } else if (field_0x354->fn_801AAA54()) {
-                fn_8018D34C();
+            } else if (m_weapon->IsStickAttacking()) {
+                EndWeaponAttack();
             }
         }
-        field_0x365 = false;
+        m_stickAttackRequested = false;
         Matrix34 *frame = m_enemy->m_display->GetMotion()->GetNodeMatrix(0x18);
-        field_0x354->fn_801AB650(frame);
-        field_0x354->SetAlpha(GetAlpha());
-        field_0x354->fn_801AB4F4(dt);
+        m_weapon->SetInvertedMountPose(frame);
+        m_weapon->SetAlpha(GetAlpha());
+        m_weapon->Update(dt);
     }
     if (m_enemy->IsInBoundary(m_enemy->m_control->GetTargetPosition())) {
         float timer = field_0x35C - dt;
@@ -508,15 +508,15 @@ void BkSoldierBase::fn_8019B3A8(float dt) {
 
 void BkSoldierBase::fn_8019B408(EnemyMotionEventArg &event) {
     EnemyDispCommon::fn_8019B408(event);
-    EnemyWeapon *weapon = field_0x354;
+    EnemyWeapon *weapon = m_weapon;
     if (weapon != 0 && event.eventId == 0x5000) {
         if (static_cast<const int *>(event.payload)[0] == 2) {
             weapon->field_0x0 = 0;
-            weapon->fn_801AB3F0();
+            weapon->Shoot();
         }
     } else if (weapon != 0 && event.eventId == 0xD000) {
         if (static_cast<const int *>(event.payload)[1] == 0) {
-            field_0x365 = true;
+            m_stickAttackRequested = true;
         }
     }
 }
@@ -676,22 +676,22 @@ void BkSoldierBase::fn_801812C8() {
     AudioManager::Instance()->Play(SE_EN018_BKWARP, &GetPosition(), 0, SE_OPTION_POSITION);
 }
 
-void BkSoldierBase::fn_8018D3B0() {
-    if (field_0x354 != 0) {
-        if (field_0x354->fn_801AAC68()) {
-            field_0x354->fn_801AABD4();
-        } else if (field_0x354->fn_801AAC40()) {
-            field_0x354->fn_801AA9E8();
+void BkSoldierBase::StartWeaponAttack() {
+    if (m_weapon != 0) {
+        if (m_weapon->IsStick()) {
+            m_weapon->StartStickAttack();
+        } else if (m_weapon->IsVacuum()) {
+            m_weapon->StartVacuum();
         }
     }
 }
 
-void BkSoldierBase::fn_8018D34C() {
-    if (field_0x354 != 0) {
-        if (field_0x354->fn_801AAC68()) {
-            field_0x354->fn_801AAB68();
-        } else if (field_0x354->fn_801AAC40()) {
-            field_0x354->fn_801AA8EC();
+void BkSoldierBase::EndWeaponAttack() {
+    if (m_weapon != 0) {
+        if (m_weapon->IsStick()) {
+            m_weapon->EndStickAttack();
+        } else if (m_weapon->IsVacuum()) {
+            m_weapon->StopVacuum();
         }
     }
 }
@@ -728,15 +728,15 @@ void BkSoldierBase::fn_801A84DC() {
         m_shield.lock()->Detach();
         m_shield.reset();
     }
-    if (field_0x354 != 0) {
+    if (m_weapon != 0) {
         float yaw = GetRotation().y;
         if (m_enemy->m_status->GetDamageDirection() == DAMAGE_BACK) {
             yaw = -yaw;
         }
-        Vector3 offset = RotateY(Vector3(0.0f, 20.0f, 10.0f), yaw);
-        field_0x354->fn_801AA8A0(offset);
-        delete field_0x354;
-        field_0x354 = 0;
+        Vector3 velocity = RotateY(Vector3(0.0f, 20.0f, 10.0f), yaw);
+        m_weapon->Drop(velocity);
+        delete m_weapon;
+        m_weapon = 0;
         m_setData.weaponType = 0;
     }
 }

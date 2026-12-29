@@ -70,15 +70,11 @@ class WeaponBase {
         return m_kind;
     }
 
-    /* Returns m_type (name inferred).
-     * Matching workaround: as CharInfo::GetId, this inline member stands for an unknown original
-     * accessor. EnemyWeapon's fn_801AB3F0 and fn_801AB4F4 switch on the word through a smart
-     * pointer: the original calls the smart pointer's operator-> out of line and reads the word in
-     * place (the bl at 0x801AB414 and 0x801AB520 in the USA release to the operator-> copy at
-     * 0x801AB484, which the file keeps). Switching on the member itself expands operator-> in
-     * place. The type tests in fn_801AAC40 and fn_801AAC68 read the member directly; the accessor
-     * gives the same code there. No out-of-line copy of the accessor is known. Revisit when the
-     * original accessor is identified. */
+    /* Matching workaround: this accessor is inferred. EnemyWeapon::Shoot and Update
+     * call shared_ptr::operator-> at 0x801AB414 and 0x801AB520 in USA (GUPE8P), then
+     * read the type. Switching on m_type directly inlines operator-> and loses its copy
+     * at 0x801AB484. IsStick and IsVacuum match either way. Revisit if a build retains
+     * the original accessor. */
     int GetType() const {
         return m_type;
     }

@@ -179,7 +179,7 @@ void EnemyAIState_BkGiantAI_ChaseTarget::Exit() {}
 void EnemyAIState_BkGiantAI_StickAttack::Enter() {
     m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017FA78(), true);
     if (m_ai->m_giant->m_weapon != 0) {
-        m_ai->m_giant->m_weapon->fn_801AABD4();
+        m_ai->m_giant->m_weapon->StartStickAttack();
     }
 }
 
@@ -197,7 +197,7 @@ void EnemyAIState_BkGiantAI_StickAttack::Update() {
 
 void EnemyAIState_BkGiantAI_StickAttack::Exit() {
     if (m_ai->m_giant->m_weapon != 0) {
-        m_ai->m_giant->m_weapon->fn_801AAB68();
+        m_ai->m_giant->m_weapon->EndStickAttack();
     }
 }
 
@@ -247,7 +247,7 @@ void EnemyAIState_BkGiantAI_RejectAttack::Enter() {
     m_ai->m_enemy->m_status->fn_8017B61C(BkGiant::MOTION_REJECT_ATTACK, true);
     m_ai->m_step = 0;
     if (m_ai->m_giant->m_weapon != 0) {
-        m_ai->m_giant->m_weapon->fn_801AABD4();
+        m_ai->m_giant->m_weapon->StartStickAttack();
     }
 }
 
@@ -270,7 +270,7 @@ void EnemyAIState_BkGiantAI_RejectAttack::Update() {
 
 void EnemyAIState_BkGiantAI_RejectAttack::Exit() {
     if (m_ai->m_giant->m_weapon != 0) {
-        m_ai->m_giant->m_weapon->fn_801AAB68();
+        m_ai->m_giant->m_weapon->EndStickAttack();
     }
 }
 

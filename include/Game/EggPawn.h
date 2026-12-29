@@ -115,7 +115,7 @@ class EggPawnBase : public EnemyWalker {
     /* Set from HaveShield before the model is built. A hit that breaks the shield clears it. */
     /* 0x270 */ bool m_hasShield;
     /* 0x274 */ UnkEggPawnSetData_8017D620 m_setData;
-    /* 0x2E0 */ EnemyWeapon *field_0x2E0; /* created for a weapon type other than NONE */
+    /* 0x2E0 */ EnemyWeapon *m_weapon; /* created for a weapon type other than NONE */
     /* 0x2E4 */ boost::weak_ptr<EnemyShield> m_shield;
     /* Set to 1 for appear type WARP; slot 0x38 subtracts the enemy's time step. */
     /* 0x2EC */ float field_0x2EC;

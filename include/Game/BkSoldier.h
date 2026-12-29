@@ -63,15 +63,13 @@ class BkSoldierBase : public SoldierCommonBase {
     virtual void fn_8019B35C(SetAdapter *owner);
     virtual void fn_8019B360(SetAdapter *owner);
     virtual void fn_801812C8();
-    /* Both pass the object whose pointer is at 0x354, when there is one, to fn_801AAB68
-     * (fn_8018D34C) or fn_801AABD4 (fn_8018D3B0) when fn_801AAC68 returns true for it, otherwise to
-     * fn_801AA8EC or fn_801AA9E8 when fn_801AAC40 does (behaviour from their bodies). */
-    void fn_8018D34C();
+    /* These attacks use either the stick or the vacuum. */
+    void StartWeaponAttack();
+    void EndWeaponAttack();
     void fn_8018D178();
     void fn_8018D2D0();
     bool fn_8018D120();
     boost::weak_ptr<EnemyShield> CreateShield();
-    void fn_8018D3B0();
 
     // Unclassified storage; no accesses are identified here.
     /* 0x2E8 */ UnkBkSoldierSetData_8018E264 m_setData;
@@ -79,8 +77,7 @@ class BkSoldierBase : public SoldierCommonBase {
     // g_gameState.clock.frameCount here.
     /* 0x348 */ int field_0x348;
     /* 0x34C */ boost::weak_ptr<EnemyShield> m_shield;
-    // fn_8018D34C and fn_8018D3B0 pass it on; the motion-event handler resets it on event 0x5000.
-    /* 0x354 */ EnemyWeapon *field_0x354;
+    /* 0x354 */ EnemyWeapon *m_weapon;
     // Selects between two motion numbers in fn_80180C58 and fn_8019B4D0.
     /* 0x358 */ bool field_0x358;
     // Attack and AttackVacuum enable arm aiming during the attack. Attack also clears the
@@ -94,8 +91,10 @@ class BkSoldierBase : public SoldierCommonBase {
     /* 0x360 */ float field_0x360;
     // Set once fn_801A7FA0 has called fn_801812C8.
     /* 0x364 */ bool field_0x364;
-    // Set by the motion-event handler on event 0xD000.
-    /* 0x365 */ bool field_0x365;
+    /* With a weapon equipped, motion event 0xD000 requests a stick attack if its
+     * second argument is zero. Each display update consumes the request. The first
+     * update without a new request ends an active stick attack. */
+    /* 0x365 */ bool m_stickAttackRequested;
     /* 0x366 */ unsigned char field_0x366[0x2];
     /* 0x368 */ boost::weak_ptr<Vehicle::TVehicleBase> field_0x368;
     // Right arm pitch (x) and yaw (y) in fn_8018F630. The member name is inferred.

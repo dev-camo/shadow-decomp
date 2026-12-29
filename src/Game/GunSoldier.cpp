@@ -320,13 +320,13 @@ void GunSoldierBase::fn_8019B360(SetAdapter *owner) {
 void GunSoldierBase::fn_801A7FA0() {
     if (field_0x274 == 4 && !IsInBoundary(m_control->GetTargetPosition())) {
         if (m_weapon != 0) {
-            m_weapon->fn_801AA830();
+            m_weapon->Hide();
         }
         m_status->fn_8017B718(1);
         m_status->fn_8017B710(0);
     } else {
         if (m_weapon != 0) {
-            m_weapon->fn_801AA868();
+            m_weapon->Show();
         }
         m_status->fn_8017B718(0);
         m_status->fn_8017B710(1);
@@ -380,8 +380,8 @@ void GunSoldierBase::fn_801A84DC() {
         if (m_enemy->m_status->GetDamageDirection() == DAMAGE_BACK) {
             angle = -angle;
         }
-        Vector3 push = RotateY(Vector3(0.0f, 20.0f, 10.0f), angle);
-        m_weapon->fn_801AA8A0(push);
+        Vector3 velocity = RotateY(Vector3(0.0f, 20.0f, 10.0f), angle);
+        m_weapon->Drop(velocity);
         delete m_weapon;
         m_weapon = 0;
         field_0x278 = 0;
@@ -460,9 +460,9 @@ void GunSoldierBase::fn_8019B3A8(float dt) {
     }
     if (m_weapon != 0) {
         Matrix34 *matrix = m_display->GetMotion()->GetNodeMatrix(0x18);
-        m_weapon->fn_801AB650(matrix);
+        m_weapon->SetInvertedMountPose(matrix);
         m_weapon->SetAlpha(GetAlpha());
-        m_weapon->fn_801AB4F4(dt);
+        m_weapon->Update(dt);
     }
     if (IsDamaged() && !WasDamaged()) {
         PlayVoice(SE_EN013_GUNVOICE1);
@@ -476,7 +476,7 @@ void GunSoldierBase::fn_8019B408(EnemyMotionEventArg &event) {
     EnemyWeapon *weapon = m_weapon;
     if (weapon != 0 && event.eventId == 0x5000 && static_cast<const int *>(event.payload)[0] == 2) {
         weapon->field_0x0 = field_0x358;
-        weapon->fn_801AB3F0();
+        weapon->Shoot();
         field_0x358 = false;
     }
 }

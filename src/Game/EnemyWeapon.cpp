@@ -22,8 +22,8 @@ EnemyWeapon::EnemyWeapon(const boost::weak_ptr<CharInfo> &owner, Weapon::Kind::I
 #ifndef SHADOW_MATCHING
     m_position.Clear();
 #endif
-    fn_801AB754(weaponKind);
-    field_0x2C = 0;
+    SetWeapon(weaponKind);
+    m_lastShotAttemptFrame = 0;
     m_materialParam.lightNum = 8;
 }
 
@@ -33,7 +33,7 @@ EnemyWeapon::~EnemyWeapon() {
     }
 }
 
-void EnemyWeapon::fn_801AB754(Weapon::Kind::Id weaponKind) {
+void EnemyWeapon::SetWeapon(Weapon::Kind::Id weaponKind) {
     if (m_weapon) {
         m_weapon.reset();
     }
@@ -43,14 +43,14 @@ void EnemyWeapon::fn_801AB754(Weapon::Kind::Id weaponKind) {
     }
 }
 
-void EnemyWeapon::fn_801AB710(Matrix34 *matrix) {
+void EnemyWeapon::SetPoseFromMatrix(const Matrix34 *matrix) {
     if (matrix != 0) {
         GetTranslation(&m_position, matrix);
         GetRotZXY(&m_rotation, matrix);
     }
 }
 
-void EnemyWeapon::fn_801AB650(Matrix34 *matrix) {
+void EnemyWeapon::SetInvertedMountPose(const Matrix34 *matrix) {
     if (matrix != 0) {
         GetTranslation(&m_position, matrix);
         Vector3 forward(0.0f, 0.0f, -1.0f);
@@ -61,7 +61,7 @@ void EnemyWeapon::fn_801AB650(Matrix34 *matrix) {
     }
 }
 
-void EnemyWeapon::fn_801AB590(Matrix34 *matrix) {
+void EnemyWeapon::SetMountPose(const Matrix34 *matrix) {
     if (matrix != 0) {
         GetTranslation(&m_position, matrix);
         Vector3 forward(0.0f, 0.0f, -1.0f);
@@ -72,13 +72,13 @@ void EnemyWeapon::fn_801AB590(Matrix34 *matrix) {
     }
 }
 
-void EnemyWeapon::fn_801AB4F4(float dt) {
+void EnemyWeapon::Update(float dt) {
     if (!m_weapon) {
         return;
     }
     switch (m_weapon->GetType()) {
     case Weapon::Type::Vacuum:
-        fn_801AB48C(dt);
+        UpdateVacuum(dt);
         break;
     default:
         m_weapon->SetTransform(&m_position, &m_rotation);
@@ -87,36 +87,38 @@ void EnemyWeapon::fn_801AB4F4(float dt) {
     }
 }
 
-void EnemyWeapon::fn_801AB48C(float dt) {
+void EnemyWeapon::UpdateVacuum(float dt) {
     m_weapon->SetTransform(&m_position, &m_rotation);
     m_weapon->Update(dt);
 }
 
-void EnemyWeapon::fn_801AB3F0() {
+void EnemyWeapon::Shoot() {
     if (!m_weapon) {
         return;
     }
     switch (m_weapon->GetType()) {
     case Weapon::Type::Gun:
-        fn_801AB310();
+        ShootGun();
         break;
     case Weapon::Type::Cannon:
-        fn_801AB244();
+        ShootCannon();
         break;
     case Weapon::Type::Lockon:
-        fn_801AADC0();
+        ShootLockon();
         break;
     case Weapon::Type::Laser:
-        fn_801AAC90();
+        ShootLaser();
         break;
     }
 }
 
-void EnemyWeapon::fn_801AB310() {
-    if (field_0x2C + 1 >= g_gameState.clock.stageFrameCount) {
+void EnemyWeapon::ShootGun() {
+    const u32 frame = g_gameState.clock.stageFrameCount;
+    if (!CanShootOnFrame(frame)) {
         return;
     }
-    field_0x2C = g_gameState.clock.stageFrameCount;
+    m_lastShotAttemptFrame = frame;
+
     boost::shared_ptr<Weapon::WeaponGunBase> gun =
         boost::dynamic_pointer_cast<Weapon::WeaponGunBase>(m_weapon);
     if (gun) {
@@ -124,11 +126,13 @@ void EnemyWeapon::fn_801AB310() {
     }
 }
 
-void EnemyWeapon::fn_801AB244() {
-    if (field_0x2C + 1 >= g_gameState.clock.stageFrameCount) {
+void EnemyWeapon::ShootCannon() {
+    const u32 frame = g_gameState.clock.stageFrameCount;
+    if (!CanShootOnFrame(frame)) {
         return;
     }
-    field_0x2C = g_gameState.clock.stageFrameCount;
+    m_lastShotAttemptFrame = frame;
+
     boost::shared_ptr<Weapon::WeaponCannonBase> cannon =
         boost::dynamic_pointer_cast<Weapon::WeaponCannonBase>(m_weapon);
     if (cannon) {
@@ -136,18 +140,19 @@ void EnemyWeapon::fn_801AB244() {
     }
 }
 
-void EnemyWeapon::fn_801AADC0() {
-    if (field_0x2C + 1 >= g_gameState.clock.stageFrameCount) {
+void EnemyWeapon::ShootLockon() {
+    const u32 frame = g_gameState.clock.stageFrameCount;
+    if (!CanShootOnFrame(frame)) {
         return;
     }
-    field_0x2C = g_gameState.clock.stageFrameCount;
+    m_lastShotAttemptFrame = frame;
+
     boost::shared_ptr<Weapon::WeaponLockonBase> lockon =
         boost::dynamic_pointer_cast<Weapon::WeaponLockonBase>(m_weapon);
     if (lockon) {
         boost::weak_ptr<CharInfo> target = PlayerManager::Instance()->GetPlayer(g_player1Id);
         if (!target.expired()) {
-            /* Dereferenced without a null check: the target must not expire between expired()
-             * and lock(). */
+            /* The target must stay alive between expired() and lock(). */
             boost::shared_ptr<CharInfo> character = target.lock();
 
             Matrix34 matrix;
@@ -156,17 +161,14 @@ void EnemyWeapon::fn_801AADC0() {
             matrix.RotateX(m_rotation.x);
             matrix.RotateZ(m_rotation.z);
 
-            /* The squared distance within which the weapon locks on (300 units; name inferred).
-             * The original initializes it the first time this block runs (after the frame,
-             * cast and target checks), behind a guard byte, which a non-const static gives (a
-             * const one is folded). Writing 90000.0f instead of the
-             * product gives the same object, so the spelling is inferred. */
-            static float s_lockonRangeSquared = 300.0f * 300.0f;
-            Vector3 forward(matrix * Vector3(0.0f, 0.0f, 1.0f));
+            /* The first live target initializes the range. A const float loses the
+             * guard byte. SLUS-21261 converts the integer 90000 to float at 0x3C6570. */
+            static float s_lockonRangeSquared = 300 * 300;
+            const Vector3 forward(matrix * Vector3(0.0f, 0.0f, 1.0f));
             Vector3 toTarget(character->m_position - m_position);
-            float distanceSquared = toTarget.LengthSquared();
+            const float distanceSquared = toTarget.LengthSquared();
             toTarget.Normalize();
-            /* Within range and less than 30 degrees off the weapon's forward axis. */
+            /* Both limits are strict. The cone has a half-angle of about 30 degrees. */
             if (distanceSquared < s_lockonRangeSquared && Dot(toTarget, forward) > 0.86603f) {
                 boost::shared_ptr<Weapon::LockonTarget> lockonTarget =
                     boost::shared_ptr<Weapon::LockonTarget>(new Weapon::LockonTarget());
@@ -181,17 +183,20 @@ void EnemyWeapon::fn_801AADC0() {
                 lockon->OnLockon();
                 lockon->OnFire(lockonTarget, 1);
             } else {
+                /* Outside the cone or range the weapon still fires without a target. */
                 lockon->OnFire(boost::shared_ptr<Weapon::LockonTarget>(), 1);
             }
         }
     }
 }
 
-void EnemyWeapon::fn_801AAC90() {
-    if (field_0x2C + 1 >= g_gameState.clock.stageFrameCount) {
+void EnemyWeapon::ShootLaser() {
+    const u32 frame = g_gameState.clock.stageFrameCount;
+    if (!CanShootOnFrame(frame)) {
         return;
     }
-    field_0x2C = g_gameState.clock.stageFrameCount;
+    m_lastShotAttemptFrame = frame;
+
     boost::shared_ptr<Weapon::WeaponLaserBase> laser =
         boost::dynamic_pointer_cast<Weapon::WeaponLaserBase>(m_weapon);
     if (laser) {
@@ -199,21 +204,21 @@ void EnemyWeapon::fn_801AAC90() {
     }
 }
 
-bool EnemyWeapon::fn_801AAC68() {
-    if (m_weapon && m_weapon->m_type == Weapon::Type::Stick) {
+bool EnemyWeapon::IsStick() const {
+    if (m_weapon && m_weapon->GetType() == Weapon::Type::Stick) {
         return true;
     }
     return false;
 }
 
-bool EnemyWeapon::fn_801AAC40() {
-    if (m_weapon && m_weapon->m_type == Weapon::Type::Vacuum) {
+bool EnemyWeapon::IsVacuum() const {
+    if (m_weapon && m_weapon->GetType() == Weapon::Type::Vacuum) {
         return true;
     }
     return false;
 }
 
-void EnemyWeapon::fn_801AABD4() {
+void EnemyWeapon::StartStickAttack() {
     boost::shared_ptr<Weapon::WeaponStickBase> stick =
         boost::dynamic_pointer_cast<Weapon::WeaponStickBase>(m_weapon);
     if (stick) {
@@ -221,7 +226,7 @@ void EnemyWeapon::fn_801AABD4() {
     }
 }
 
-void EnemyWeapon::fn_801AAB68() {
+void EnemyWeapon::EndStickAttack() {
     boost::shared_ptr<Weapon::WeaponStickBase> stick =
         boost::dynamic_pointer_cast<Weapon::WeaponStickBase>(m_weapon);
     if (stick) {
@@ -229,7 +234,7 @@ void EnemyWeapon::fn_801AAB68() {
     }
 }
 
-bool EnemyWeapon::fn_801AAA54() {
+bool EnemyWeapon::IsStickAttacking() const {
     boost::shared_ptr<Weapon::WeaponStickBase> stick =
         boost::dynamic_pointer_cast<Weapon::WeaponStickBase>(m_weapon);
     if (stick) {
@@ -238,7 +243,7 @@ bool EnemyWeapon::fn_801AAA54() {
     return false;
 }
 
-void EnemyWeapon::fn_801AA9E8() {
+void EnemyWeapon::StartVacuum() {
     boost::shared_ptr<Weapon::WeaponVacuumBase> vacuum =
         boost::dynamic_pointer_cast<Weapon::WeaponVacuumBase>(m_weapon);
     if (vacuum) {
@@ -246,7 +251,7 @@ void EnemyWeapon::fn_801AA9E8() {
     }
 }
 
-void EnemyWeapon::fn_801AA8EC() {
+void EnemyWeapon::StopVacuum() {
     boost::shared_ptr<Weapon::WeaponVacuumBase> vacuum =
         boost::dynamic_pointer_cast<Weapon::WeaponVacuumBase>(m_weapon);
     if (vacuum) {
@@ -258,19 +263,19 @@ void EnemyWeapon::SetAlpha(float alpha) {
     m_materialParam.SetAlpha(alpha);
 }
 
-void EnemyWeapon::fn_801AA8A0(const Vector3 &offset) {
+void EnemyWeapon::Drop(const Vector3 &velocity) {
     if (m_weapon) {
-        SpawnScatteringWeapon(m_position, m_rotation, offset, m_weapon->m_kind, -1);
+        SpawnScatteringWeapon(m_position, m_rotation, velocity, m_weapon->GetKind(), -1);
     }
 }
 
-void EnemyWeapon::fn_801AA868() {
+void EnemyWeapon::Show() {
     if (m_weapon) {
         m_weapon->Show();
     }
 }
 
-void EnemyWeapon::fn_801AA830() {
+void EnemyWeapon::Hide() {
     if (m_weapon) {
         m_weapon->Hide();
     }

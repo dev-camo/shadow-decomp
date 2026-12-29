@@ -165,11 +165,11 @@ void BkGiant::fn_801A7FA0() {
         m_status->fn_8017B718(1);
         m_status->fn_8017B710(0);
         if (m_weapon != NULL) {
-            m_weapon->fn_801AA830();
+            m_weapon->Hide();
         }
     } else {
         if (m_weapon != NULL) {
-            m_weapon->fn_801AA868();
+            m_weapon->Show();
         }
         m_status->fn_8017B718(0);
         m_status->fn_8017B710(1);
@@ -200,8 +200,8 @@ void BkGiant::fn_801A84DC() {
         if (m_enemy->m_status->GetDamageDirection() == DAMAGE_BACK) {
             yaw = -yaw;
         }
-        Vector3 offset = RotateY(Vector3(0.0f, 20.0f, 10.0f), yaw);
-        m_weapon->fn_801AA8A0(offset);
+        Vector3 velocity = RotateY(Vector3(0.0f, 20.0f, 10.0f), yaw);
+        m_weapon->Drop(velocity);
         delete m_weapon;
         m_weapon = NULL;
     }
@@ -229,9 +229,9 @@ void BkGiant::fn_8019B3A8(float dt) {
     }
     if (m_weapon != NULL) {
         Matrix34 *matrix = m_display->GetMotion()->GetNodeMatrix(0x1C);
-        m_weapon->fn_801AB590(matrix);
+        m_weapon->SetMountPose(matrix);
         m_weapon->SetAlpha(GetAlpha());
-        m_weapon->fn_801AB4F4(dt);
+        m_weapon->Update(dt);
     }
 }
 
@@ -241,7 +241,7 @@ void BkGiant::fn_8019B408(EnemyMotionEventArg &event) {
     if (weapon != NULL && event.eventId == 0x5000 &&
         static_cast<const int *>(event.payload)[0] == 2) {
         weapon->field_0x0 = 0;
-        weapon->fn_801AB3F0();
+        weapon->Shoot();
     }
 }
 

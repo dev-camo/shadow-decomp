@@ -217,8 +217,8 @@ void GunRobot::fn_801A84DC() {
         if (m_enemy->m_status->GetDamageDirection() == DAMAGE_BACK) {
             angle = -angle;
         }
-        Vector3 push = RotateY(Vector3(0.0f, 20.0f, 10.0f), angle);
-        m_weapon->fn_801AA8A0(push);
+        Vector3 velocity = RotateY(Vector3(0.0f, 20.0f, 10.0f), angle);
+        m_weapon->Drop(velocity);
         delete m_weapon;
         m_weapon = 0;
     }
@@ -260,9 +260,9 @@ void GunRobot::fn_8019B3A8(float dt) {
     EnemyWalkerCommon::fn_8019B3A8(dt);
     if (m_weapon != 0) {
         Matrix34 *matrix = m_enemy->m_display->GetMotion()->GetNodeMatrix(0xD49);
-        m_weapon->fn_801AB590(matrix);
+        m_weapon->SetMountPose(matrix);
         m_weapon->SetAlpha(GetAlpha());
-        m_weapon->fn_801AB4F4(dt);
+        m_weapon->Update(dt);
     }
     if (!field_0x2E5) {
         if (!m_effect.expired()) {
@@ -285,7 +285,7 @@ void GunRobot::fn_8019B408(EnemyMotionEventArg &event) {
     EnemyWeapon *weapon = m_weapon;
     if (weapon != 0 && event.eventId == 0x5000 && static_cast<const int *>(event.payload)[0] == 2) {
         weapon->field_0x0 = 0;
-        weapon->fn_801AB3F0();
+        weapon->Shoot();
     }
 }
 
@@ -383,16 +383,15 @@ int GunRobot::GetDashMotion() const {
     return 0;
 }
 
-/* Shows or hides the weapon (fn_801AA868 reaches its model's Show, fn_801AA830 its Hide) and
- * sets the status flags to match. AppearType 0 always shows it. Otherwise, while the control
- * component's position is outside the boundary, the weapon is hidden; inside it, the weapon stays
- * hidden until the countdown at field_0x2E0 drops below zero (the display's slot 0x50 runs the
- * first time it counts down), and is then shown. */
+/* Show the weapon immediately for AppearType 0. For other types, hide it outside
+ * the boundary and count down field_0x2E0 while inside. The first countdown step
+ * calls fn_801812C8 if the timer is still nonnegative. Show the weapon once the
+ * timer drops below zero and set the status flags to match. */
 void GunRobot::fn_801A7FA0() {
     if (m_setData.appearType != 0 || m_setData.appearType == 2) {
         if (!m_enemy->IsInBoundary(m_control->GetTargetPosition())) {
             if (m_weapon != 0) {
-                m_weapon->fn_801AA830();
+                m_weapon->Hide();
             }
             m_enemy->m_status->fn_8017B710(0);
             m_enemy->m_status->fn_8017B718(1);
@@ -404,7 +403,7 @@ void GunRobot::fn_801A7FA0() {
                 fn_801812C8();
             }
             if (m_weapon != 0) {
-                m_weapon->fn_801AA830();
+                m_weapon->Hide();
             }
             m_enemy->m_status->fn_8017B710(0);
             m_enemy->m_status->fn_8017B718(1);
@@ -412,7 +411,7 @@ void GunRobot::fn_801A7FA0() {
         }
     }
     if (m_weapon != 0) {
-        m_weapon->fn_801AA868();
+        m_weapon->Show();
     }
     m_status->fn_8017B718(0);
     m_status->fn_8017B710(1);
