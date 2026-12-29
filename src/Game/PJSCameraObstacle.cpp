@@ -11,8 +11,10 @@
 
 using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::Camera::CameraMode;
+using SonicteamUSA::System::Collision::CollisionDetail;
 using SonicteamUSA::System::Collision::CollisionFilterRecord;
 using SonicteamUSA::System::Collision::CollisionResult;
+using SonicteamUSA::System::Collision::CollisionResultIterator;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
 namespace PJSCamera {
@@ -49,7 +51,7 @@ bool PullEyeBeforeObstacle(CameraMode *mode, const Vector3 &headPoint,
         return false;
     }
 
-    const Vector3 *hitPos = &hit.get()->GetHit()->GetPoint();
+    const Vector3 *hitPos = &hit.get()->GetDetail()->GetPoint();
     float distance = offset.Length();
     Vector3 freePoint = -dir * margin + *hitPos;
     float freeDistance = (freePoint - headPoint).Length();
@@ -66,7 +68,7 @@ bool PullEyeBeforeObstacle(CameraMode *mode, const Vector3 &headPoint,
     {
         boost::shared_ptr<CollisionResult> secondHit(FindObstacle(freePoint, newEye));
         if (secondHit.get() != 0) {
-            newEye = secondHit.get()->GetHit()->GetPoint();
+            newEye = secondHit.get()->GetDetail()->GetPoint();
         }
     }
     mode->m_view.SetEye(newEye);
@@ -102,10 +104,10 @@ bool SlideAlongObstacles(const Vector3 &from, const Vector3 &to, Vector3 *result
                 &sphere, &motion, COLLISION_QUERY_ALL, CULLING_GROUP_CAMERA, 0, IsObstacle, 0,
                 false));
         if (list) {
-            UnkProbeIterator_80027374 firstIt(list->Begin());
-            UnkProbeHit_8001E9BC *firstHit = firstIt.node->GetHit();
-            Vector3 firstPos = firstHit->GetPoint();
-            const Vector3 *firstNormal = &firstHit->GetNormal();
+            CollisionResultIterator firstIt(list->Begin());
+            CollisionDetail *firstDetail = (*firstIt)->GetDetail();
+            Vector3 firstPos = firstDetail->GetPoint();
+            const Vector3 *firstNormal = &firstDetail->GetNormal();
             Vector3 backDir = from - to;
             float wayLength = backDir.Length();
             backDir.Normalize();
@@ -119,12 +121,12 @@ bool SlideAlongObstacles(const Vector3 &from, const Vector3 &to, Vector3 *result
             Vector3 pos = from + motion;
             Vector3 pushSum(0.0f, 0.0f, 0.0f);
             float pushCount = 0.0f;
-            for (UnkProbeIterator_80027374 it(list->Begin()); it != list->End(); it++) {
-                UnkProbeHit_8001E9BC *hit = it.node->GetHit();
-                Vector3 normal = hit->GetNormal();
+            for (CollisionResultIterator it(list->Begin()); it != list->End(); it++) {
+                CollisionDetail *detail = (*it)->GetDetail();
+                Vector3 normal = detail->GetNormal();
                 pos += normal * 0.0002f;
-                if (hit->fn_80099080() == 1) {
-                    Vector3 rel = pos - hit->GetPoint();
+                if (detail->GetContact() == COLLISION_CONTACT_OVERLAPPING) {
+                    Vector3 rel = pos - detail->GetPoint();
                     float dist = Dot(rel, normal);
                     if (dist >= 0.0f && rel.LengthSquared() < radius * radius) {
                         Vector3 push = normal * (radius - dist);
@@ -146,8 +148,8 @@ bool SlideAlongObstacles(const Vector3 &from, const Vector3 &to, Vector3 *result
                 CollisionManagerSingleton::Instance()->FindNearestHit(
                     &seg, COLLISION_QUERY_ALL, CULLING_GROUP_CAMERA, IsObstacle, 0));
             if (slideHit.get() != 0) {
-                UnkProbeHit_8001E9BC *hit = slideHit.get()->GetHit();
-                *result = hit->GetPoint() - slideDir * sphere.m_radius;
+                CollisionDetail *detail = slideHit.get()->GetDetail();
+                *result = detail->GetPoint() - slideDir * sphere.m_radius;
             } else {
                 *result = dest;
             }

@@ -10,6 +10,7 @@
 #include "boost/weak_ptr.hpp"
 
 using SonicteamUSA::System::CharaColli::CharaColliBase;
+using SonicteamUSA::System::Collision::CollisionResultIterator;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
 GadgetCharCollision::GadgetCharCollision(boost::shared_ptr<CharaColliBase> probe) {
@@ -75,12 +76,12 @@ void GadgetCharCollision::IgnoreCharType(CharInfo::Category category, CharInfo::
 }
 
 bool GadgetCharCollision::AreAllIgnored(CollisionResultList *hits) {
-    UnkProbeIterator_80027374 iterator(hits->Begin());
+    CollisionResultIterator iterator(hits->Begin());
     boost::weak_ptr<CharaColliBase> collider;
     boost::weak_ptr<CharInfo> ownerRef;
 
     for (; iterator != hits->End(); ++iterator) {
-        collider = iterator.node->GetTarget();
+        collider = (*iterator)->GetTarget();
         if (boost::shared_ptr<CharaColliBase> probe = collider.lock()) {
             ownerRef = CharaColliManagerSingleton::Instance()->GetOwner(probe);
             if (boost::shared_ptr<CharInfo> charInfo = ownerRef.lock()) {

@@ -10,7 +10,13 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-struct UnkProbeHit_8001E9BC;
+namespace SonicteamUSA {
+namespace System {
+namespace Collision {
+class CollisionDetail;
+} // namespace Collision
+} // namespace System
+} // namespace SonicteamUSA
 
 /* The block that AttackObject's constructor copies to its m_params (name inferred; the original
  * type is unknown). Its implicit copy constructor is the out-of-line copy at USA (GUPE8P)
@@ -91,7 +97,7 @@ class AttackObject {
     virtual void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Tests the segment from field_0x10 to m_position against the land (FindNearestHit with
      * COLLISION_QUERY_LAND). When it meets something, returns fn_80190FF8 for the nearest hit and
-     * its node's range flags and deletes the node; otherwise returns 0. The int result is
+     * the flags of its range and deletes the result; otherwise returns 0. The int result is
      * inferred. */
     virtual int fn_80198DD8();
     /* Adds g_gameState.frameTime.character.time to the timer and calls fn_80198D58 once the timer
@@ -106,7 +112,7 @@ class AttackObject {
         fn_80198D58();
     }
     /* The int result and the parameter types follow fn_80198DD8's call (inferred). */
-    virtual int fn_80190FF8(UnkProbeHit_8001E9BC *hit, u32 arg1) {
+    virtual int fn_80190FF8(SonicteamUSA::System::Collision::CollisionDetail *detail, u32 arg1) {
         fn_80198D58();
         return 1;
     }

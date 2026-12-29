@@ -58,8 +58,10 @@ using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 using SonicteamUSA::System::CharaColli::CharaColliBaseCharInfo;
+using SonicteamUSA::System::Collision::CollisionDetail;
 using SonicteamUSA::System::Collision::CollisionFilterRecord;
 using SonicteamUSA::System::Collision::CollisionResult;
+using SonicteamUSA::System::Collision::CollisionResultIterator;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
 /* The colour the model flashes to while the fuse runs out (red; the alpha scales the bomb's own
@@ -535,12 +537,12 @@ void ThrowBombImpl::Sweep(float dt) {
         }
 
         /* Unchecked: a returned list must have a first record. */
-        UnkProbeIterator_80027374 first(list->Begin());
-        UnkProbeHit_8001E9BC *hit = (*first)->GetHit();
+        CollisionResultIterator first(list->Begin());
+        CollisionDetail *detail = (*first)->GetDetail();
 
-        if (hit != 0) {
-            Vector3 normal = hit->GetFaceNormal();
-            Vector3 point = hit->GetPoint();
+        if (detail != 0) {
+            Vector3 normal = detail->GetFaceNormal();
+            Vector3 point = detail->GetPoint();
 
             sphere.m_center = point + normal * (0.001f + (0.001f + sphere.m_radius));
 

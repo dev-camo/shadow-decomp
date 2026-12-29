@@ -19,6 +19,7 @@
 
 using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::Camera::CameraManager;
+using SonicteamUSA::System::Collision::CollisionResultIterator;
 
 namespace {
 
@@ -100,9 +101,9 @@ void StageCameraPostProcess::Update(float) {
                         &segment, COLLISION_QUERY_OBJECTS, CULLING_GROUP_CAMERA,
                         Collision::IsOccluder, 0));
                 if (hits.get() != 0) {
-                    for (UnkProbeIterator_80027374 it(hits->Begin()); it != hits->End(); it++) {
+                    for (CollisionResultIterator it(hits->Begin()); it != hits->End(); it++) {
                         boost::shared_ptr<CharInfo> target(CharaColliManagerSingleton::Instance()
-                                                               ->GetOwner(it.node->GetTarget())
+                                                               ->GetOwner((*it)->GetTarget())
                                                                .lock());
                         if (target.get() != 0) {
                             m_currentHits.push_back(target);

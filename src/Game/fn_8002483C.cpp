@@ -10,7 +10,9 @@
 #include <algorithm>
 #include <cmath>
 
+using SonicteamUSA::System::Collision::CollisionDetail;
 using SonicteamUSA::System::Collision::CollisionPlaneList;
+using SonicteamUSA::System::Collision::CollisionResultIterator;
 
 /* Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first), so these are used before they are defined. */
@@ -193,7 +195,7 @@ bool fn_800259C0(const Vector3 *point, const Vector3 *motion, const Vector3 *axi
  * from the centre in distance, and in kind and index where it lies: on the face (index 0), on an
  * edge (0 from corner 0 to 1, 1 from 0 to 2, 2 from 1 to 2) or at the corner index. */
 bool fn_80024AC8(const RwSphere *sphere, RwV3d **corners, RwV3d *contact, float *distance,
-                 UnkProbeHitKind_8001E9E8 *kind, int *index, CollisionPlaneList *planes,
+                 CollisionHitKind *kind, int *index, CollisionPlaneList *planes,
                  SonicteamUSA::System::Collision::CollisionResultList *previous, float radius,
                  RwV3d *motion, bool useObjectHits, bool bothSides) {
     RwV3d rel;
@@ -224,15 +226,15 @@ bool fn_80024AC8(const RwSphere *sphere, RwV3d **corners, RwV3d *contact, float 
             }
         }
     } else if (previous != 0) {
-        UnkProbeIterator_80027374 it;
+        CollisionResultIterator it;
         for (it = previous->Begin(); it != previous->End(); it++) {
-            SonicteamUSA::System::Collision::CollisionResult *node = it.node;
-            SonicteamUSA::System::Range::RangeBase *range = node->field_0xC;
+            SonicteamUSA::System::Collision::CollisionResult *result = *it;
+            SonicteamUSA::System::Range::RangeBase *range = result->m_range;
             if (range->field_0x14 == -1) {
                 if (!bothSides) {
-                    UnkProbeHit_8001E9BC *hit = node->hit;
-                    if (hit != 0) {
-                        const Vector3 *point = &hit->GetPoint();
+                    CollisionDetail *detail = result->m_detail;
+                    if (detail != 0) {
+                        const Vector3 *point = &detail->GetPoint();
                         SonicteamUSA::System::Range::RangeTriangle *triangle =
                             static_cast<SonicteamUSA::System::Range::RangeTriangle *>(range);
                         if (PlaneDistance(corners[0], *point, *triangle->fn_80035E2C()) < 0.0001f &&
@@ -242,22 +244,22 @@ bool fn_80024AC8(const RwSphere *sphere, RwV3d **corners, RwV3d *contact, float 
                         }
                     }
                 } else {
-                    UnkProbeHit_8001E9BC *hit = node->hit;
-                    if (hit != 0) {
-                        const Vector3 *point = &hit->GetPoint();
+                    CollisionDetail *detail = result->m_detail;
+                    if (detail != 0) {
+                        const Vector3 *point = &detail->GetPoint();
                         if (fn_8002483C(reinterpret_cast<const Vector3 *>(corners[0]),
                                         reinterpret_cast<const Vector3 *>(&normal), point,
-                                        &hit->GetNormal())) {
+                                        &detail->GetNormal())) {
                             return false;
                         }
                     }
                 }
             } else if (!bothSides) {
                 if (useObjectHits) {
-                    UnkProbeHit_8001E9BC *hit = node->hit;
-                    if (hit != 0) {
-                        const Vector3 *point = &hit->GetPoint();
-                        const Vector3 *hitNormal = &hit->GetNormal();
+                    CollisionDetail *detail = result->m_detail;
+                    if (detail != 0) {
+                        const Vector3 *point = &detail->GetPoint();
+                        const Vector3 *hitNormal = &detail->GetNormal();
                         if (PlaneDistance(corners[0], *point, *hitNormal) < 0.0001f &&
                             PlaneDistance(corners[1], *point, *hitNormal) < 0.0001f &&
                             PlaneDistance(corners[2], *point, *hitNormal) < 0.0001f) {
@@ -266,10 +268,10 @@ bool fn_80024AC8(const RwSphere *sphere, RwV3d **corners, RwV3d *contact, float 
                     }
                 }
             } else {
-                UnkProbeHit_8001E9BC *hit = node->hit;
-                if (hit != 0) {
-                    const Vector3 *point = &hit->GetPoint();
-                    const Vector3 *hitNormal = &hit->GetNormal();
+                CollisionDetail *detail = result->m_detail;
+                if (detail != 0) {
+                    const Vector3 *point = &detail->GetPoint();
+                    const Vector3 *hitNormal = &detail->GetNormal();
                     if (fn_8002483C(reinterpret_cast<const Vector3 *>(corners[0]),
                                     reinterpret_cast<const Vector3 *>(&normal), point, hitNormal)) {
                         return false;
@@ -377,7 +379,7 @@ bool fn_80024AC8(const RwSphere *sphere, RwV3d **corners, RwV3d *contact, float 
     case 1:
         RwV3dSub(&nearest, &sphere->center, &proj);
         if (kind != 0) {
-            *kind = PROBE_HIT_FACE;
+            *kind = COLLISION_HIT_FACE;
             if (index != 0) {
                 *index = 0;
             }
@@ -389,7 +391,7 @@ bool fn_80024AC8(const RwSphere *sphere, RwV3d **corners, RwV3d *contact, float 
         }
         RwV3dSub(&nearest, &sphere->center, &rel);
         if (kind != 0) {
-            *kind = PROBE_HIT_CORNER;
+            *kind = COLLISION_HIT_CORNER;
             if (index != 0) {
                 *index = 0;
             }
@@ -402,7 +404,7 @@ bool fn_80024AC8(const RwSphere *sphere, RwV3d **corners, RwV3d *contact, float 
         }
         RwV3dSub(&nearest, &sphere->center, &rel);
         if (kind != 0) {
-            *kind = PROBE_HIT_CORNER;
+            *kind = COLLISION_HIT_CORNER;
             if (index != 0) {
                 *index = 1;
             }
@@ -415,7 +417,7 @@ bool fn_80024AC8(const RwSphere *sphere, RwV3d **corners, RwV3d *contact, float 
         }
         RwV3dSub(&nearest, &sphere->center, &rel);
         if (kind != 0) {
-            *kind = PROBE_HIT_CORNER;
+            *kind = COLLISION_HIT_CORNER;
             if (index != 0) {
                 *index = 2;
             }
@@ -431,7 +433,7 @@ bool fn_80024AC8(const RwSphere *sphere, RwV3d **corners, RwV3d *contact, float 
         RwV3dSub(&nearest, &onEdge, &rel);
         RwV3dAdd(&nearest, &nearest, &sphere->center);
         if (kind != 0) {
-            *kind = PROBE_HIT_EDGE;
+            *kind = COLLISION_HIT_EDGE;
             if (index != 0) {
                 *index = 0;
             }
@@ -448,7 +450,7 @@ bool fn_80024AC8(const RwSphere *sphere, RwV3d **corners, RwV3d *contact, float 
         RwV3dSub(&nearest, &onEdge, &rel);
         RwV3dAdd(&nearest, &nearest, &sphere->center);
         if (kind != 0) {
-            *kind = PROBE_HIT_EDGE;
+            *kind = COLLISION_HIT_EDGE;
             if (index != 0) {
                 *index = 1;
             }
@@ -467,7 +469,7 @@ bool fn_80024AC8(const RwSphere *sphere, RwV3d **corners, RwV3d *contact, float 
         RwV3dSub(&nearest, &onEdge, &rel);
         RwV3dAdd(&nearest, &nearest, &sphere->center);
         if (kind != 0) {
-            *kind = PROBE_HIT_EDGE;
+            *kind = COLLISION_HIT_EDGE;
             if (index != 0) {
                 *index = 2;
             }

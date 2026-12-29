@@ -19,6 +19,7 @@
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 using SonicteamUSA::System::CharaColli::CharaColliManager;
+using SonicteamUSA::System::Collision::CollisionResultIterator;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
 /* The vehicle types between these entries add their files to the request list.
@@ -98,8 +99,8 @@ void fn_801C067C(Vehicle::TVehicleBase *vehicle, boost::shared_ptr<CharaColliBas
         return;
     }
 
-    for (UnkProbeIterator_80027374 iterator(hits->Begin()); iterator != hits->End(); iterator++) {
-        boost::weak_ptr<CharaColliBase> target = iterator.node->GetTarget();
+    for (CollisionResultIterator iterator(hits->Begin()); iterator != hits->End(); iterator++) {
+        boost::weak_ptr<CharaColliBase> target = (*iterator)->GetTarget();
         boost::shared_ptr<CharInfo> charInfo = manager->GetOwner(target).lock();
 
         if (charInfo.get() != 0) {

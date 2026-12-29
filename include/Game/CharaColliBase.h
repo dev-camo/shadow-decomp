@@ -157,23 +157,23 @@ class CharaColliBase {
      * the target lies farther away than their float at 0x8, plus the sphere's radius for slot 24
      * and twice that radius for slot 25; otherwise they return slot 8's range for index 0 if the
      * range's own test (its slot 10, 11, 12 or 13), which receives info, reports a hit, and null if
-     * not. The queries of CharaColliManager (IsHit and the Find functions) pass as info a hit
-     * record they constructed (0x8001FF00), a pointer they were given or null, and may pass null as
-     * filter and context; none of them calls slot 23. */
+     * not. The queries of CharaColliManager (IsHit and the Find functions) pass as info the address
+     * of one that they constructed (0x8001FF00), a pointer they were given or null, and may pass
+     * null as filter and context; none of them calls slot 23. */
     virtual Range::RangeBase *UnkSlot22(const Sonicteam::System::Geometry::Line *segment,
-                                        UnkProbeHitPart_8001E9E8 *info,
+                                        Collision::CollisionHitInfo *info,
                                         Collision::CollisionFilter filter,
                                         std::intptr_t context) = 0;
     virtual Range::RangeBase *UnkSlot23(const Sonicteam::System::Geometry::Line *segment,
-                                        UnkProbeHitPart_8001E9E8 *info,
+                                        Collision::CollisionHitInfo *info,
                                         Collision::CollisionFilter filter,
                                         std::intptr_t context) = 0;
     virtual Range::RangeBase *UnkSlot24(const UnkSphere_80021C04 *sphere,
-                                        UnkProbeHitPart_8001E9E8 *info,
+                                        Collision::CollisionHitInfo *info,
                                         Collision::CollisionFilter filter,
                                         std::intptr_t context) = 0;
     virtual Range::RangeBase *UnkSlot25(const UnkSphere_80021C04 *sphere, Vector3 *motion,
-                                        UnkProbeHitPart_8001E9E8 *info,
+                                        Collision::CollisionHitInfo *info,
                                         Collision::CollisionFilter filter,
                                         std::intptr_t context) = 0;
     /* Calls slot 29 and then DrawDebug of each range. The name is inferred from slot 27, which does
@@ -188,16 +188,16 @@ class CharaColliBase {
      * pair it compares the two ranges' signed words at 0x14 (0x800C0AB4-0x800C0AC8): the range with
      * the higher value receives the virtual test, this probe's range when they are equal. On the
      * first hit it stores this probe's range through range and other's through otherRange,
-     * whichever range received the test, and returns true. A side asks for a hit record when its
-     * byte at 0x2C is set and its range's word at 0x14 is 0: hit then receives a new hit made from
-     * the record filled for this probe if it asked, and otherHit one for other if it asked; each
-     * receives null when its allocation fails (0x800C0BE0-0x800C0BFC and the three like it). The
-     * slot of a side that did not ask is not written. When neither side asked, each of hit and
-     * otherHit that is not null receives null. CharaColliManager::Update passes four zeroed
-     * slots. */
+     * whichever range received the test, and returns true. A side asks for the detail when its byte
+     * at 0x2C is set and its range's word at 0x14 is 0: detail then receives a new CollisionDetail
+     * made from the info filled for this probe if it asked, and otherDetail one for other if it
+     * asked; each receives null when its allocation fails (0x800C0BE0-0x800C0BFC and the three like
+     * it). The slot of a side that did not ask is not written. When neither side asked, each of
+     * detail and otherDetail that is not null receives null. CharaColliManager::Update passes four
+     * zeroed slots. */
     virtual bool UnkSlot30(CharaColliBase *other, Range::RangeBase **range,
-                           Range::RangeBase **otherRange, UnkProbeHit_8001E9BC **hit,
-                           UnkProbeHit_8001E9BC **otherHit) = 0;
+                           Range::RangeBase **otherRange, Collision::CollisionDetail **detail,
+                           Collision::CollisionDetail **otherDetail) = 0;
     virtual void UnkSlot31() = 0;
 
     /* Creates the range that desc describes at position and rotation (behaviour inferred; name not

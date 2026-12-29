@@ -133,10 +133,10 @@ class ScatteringRing : public Task {
     static void Create(UnkScatterRecord_800B7E40 &record, bool arg1);
 
     /* Tests a segment from the position 10000 units straight down against the land (FindHits with
-     * COLLISION_QUERY_LAND) and returns the y of the hit point of the first node in the returned
-     * list that has an object at 0x0C and a hit at 0x14; 0 when there is no list or no such node.
-     * Deletes the list either way (name inferred; the function does not use the object it is called
-     * on; the reference spelling is inferred). */
+     * COLLISION_QUERY_LAND) and returns the y of the hit point of the first result in the returned
+     * list that has a range and a detail; 0 when there is no list or no such result. Deletes the
+     * list either way (name inferred; the function does not use the object it is called on; the
+     * reference spelling is inferred). */
     float GetGroundHeight(const Vector3 &position);
     /* Gives the ring to the first player or NPC of args that takes items (GiveRing) and returns
      * whether there was one (name inferred). */

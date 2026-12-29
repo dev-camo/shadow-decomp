@@ -1,16 +1,15 @@
-#ifndef GAME_UNKPOOL_8001FD6C_H
-#define GAME_UNKPOOL_8001FD6C_H
+#ifndef GAME_OBJECTPOOL_H
+#define GAME_OBJECTPOOL_H
 
-/* A fixed pool of T blocks with a free list (placeholder name; the original name is unknown). Its
- * constructor allocates count default-constructed T in one array and links them through T's
- * m_poolPrev and m_poolNext, and its destructor destroys the array. The game makes one per pooled
- * class through Sonicteam::System::Singleton (UnkProbeHit_8001E9BC: Create at 0x8001FD6C in USA
- * (GUPE8P); RangeTriangle: 0x80020088); the pooled classes' operator new takes blocks with
- * Take() and falls back to the heap when it returns null. Member names are inferred from that
- * use. */
-template <class T> class UnkPool_8001FD6C {
+/* A fixed pool of T blocks with a free list (name inferred). Its constructor allocates count
+ * default-constructed T in one array and links them through T's m_poolPrev and m_poolNext, and its
+ * destructor destroys the array. The game makes one per pooled class through
+ * Sonicteam::System::Singleton (CollisionDetail: Create at 0x8001FD6C in USA (GUPE8P);
+ * RangeTriangle: 0x80020088); the pooled classes' operator new takes blocks with Take() and falls
+ * back to the heap when it returns null. Member names are inferred from that use. */
+template <class T> class ObjectPool {
   public:
-    UnkPool_8001FD6C(int count = 0x20) {
+    ObjectPool(int count = 0x20) {
         m_blocks = new T[count];
         if (m_blocks == 0) {
             /* The constructor stops here when the array cannot be allocated. */
@@ -35,7 +34,7 @@ template <class T> class UnkPool_8001FD6C {
         }
     }
 
-    ~UnkPool_8001FD6C() {
+    ~ObjectPool() {
         if (m_blocks != 0) {
             delete[] m_blocks;
             m_blocks = 0;

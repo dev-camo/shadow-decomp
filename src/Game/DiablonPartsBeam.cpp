@@ -16,8 +16,10 @@ using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliManager;
+using SonicteamUSA::System::Collision::CollisionDetail;
 using SonicteamUSA::System::Collision::CollisionManager;
 using SonicteamUSA::System::Collision::CollisionResult;
+using SonicteamUSA::System::Collision::CollisionResultIterator;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
 /* The model's length at scale 1 and the length up to which the beam grows (names inferred). */
@@ -87,9 +89,9 @@ void Beam::Update(float dt) {
         m_direction = rotation * m_direction;
 
         Vector3 position;
-        Vector3 hitVector;
-        if (Probe(position, hitVector)) {
-            UpdateHitEffect(position, hitVector);
+        Vector3 hitNormal;
+        if (Probe(position, hitNormal)) {
+            UpdateHitEffect(position, hitNormal);
         } else {
             StopHitEffect();
         }
@@ -185,14 +187,14 @@ void Beam::Aim() {
     m_direction = rotation * m_direction;
 }
 
-bool Beam::Probe(Vector3 &position, Vector3 &hitVector) {
+bool Beam::Probe(Vector3 &position, Vector3 &hitNormal) {
     Line segment(m_position, m_position + m_direction * m_length);
     CollisionResultList *hits = CollisionManagerSingleton::Instance()->FindHits(
         &segment, COLLISION_QUERY_LAND, CULLING_GROUP_ENEMY_ATTACK, 0, 0);
     if (hits != 0) {
-        UnkProbeHit_8001E9BC *hit = hits->GetFirst()->GetHit();
-        position = hit->GetPoint();
-        hitVector = hit->GetNormal();
+        CollisionDetail *detail = hits->GetFirst()->GetDetail();
+        position = detail->GetPoint();
+        hitNormal = detail->GetNormal();
         float distance = (position - m_position).Length();
         if (m_length > distance) {
             m_length = distance;
@@ -221,10 +223,10 @@ void Beam::ApplyAttack() {
         CollisionResultList *hits = collisionManager->FindHits(&segment, COLLISION_QUERY_ALL,
                                                                CULLING_GROUP_ENEMY_ATTACK, 0, 0);
         if (hits != 0) {
-            UnkProbeIterator_80027374 iterator(hits->Begin());
+            CollisionResultIterator iterator(hits->Begin());
             while (iterator != hits->End()) {
-                CollisionResult *node = *iterator;
-                manager->RunAttackCallbacks(m_attack, node, 0);
+                CollisionResult *result = *iterator;
+                manager->RunAttackCallbacks(m_attack, result, 0);
                 iterator++;
             }
             delete hits;
@@ -253,7 +255,7 @@ void Beam::StopChargeEffect() {
     }
 }
 
-void Beam::UpdateHitEffect(const Vector3 &position, const Vector3 &hitVector) {
+void Beam::UpdateHitEffect(const Vector3 &position, const Vector3 &hitNormal) {
     if (m_hitEffect.expired()) {
         m_hitEffect = m_diablon->m_effect->RequestEffect(0x17);
     }

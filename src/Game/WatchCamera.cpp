@@ -326,14 +326,14 @@ bool SetWatchCamera::CanSeeTarget() {
         m_targetPosition = targetInfo->m_position;
 
         Line segment(start, end);
-        CollisionResult *node = CollisionManagerSingleton::Instance()->FindNearestHit(
+        CollisionResult *result = CollisionManagerSingleton::Instance()->FindNearestHit(
             &segment, COLLISION_QUERY_ALL, CULLING_GROUP_CAMERA, IsSightBlocker, 0);
 
-        if (node != 0) {
-            if (node->GetHit() != 0) {
+        if (result != 0) {
+            if (result->GetDetail() != 0) {
                 visible = false;
             }
-            delete node;
+            delete result;
         }
     }
     return visible;

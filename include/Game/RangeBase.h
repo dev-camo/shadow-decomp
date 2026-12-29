@@ -12,7 +12,6 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-struct UnkProbeHitPart_8001E9E8;
 struct UnkSphere_80021C04;
 
 namespace SonicteamUSA {
@@ -20,6 +19,9 @@ namespace System {
 namespace CharaColli {
 class CharaColliBase;
 } // namespace CharaColli
+namespace Collision {
+class CollisionHitInfo;
+} // namespace Collision
 
 namespace Range {
 
@@ -28,7 +30,8 @@ namespace Range {
  * constructor (0x800292C4) stores the vtable (0x8051CA78), its first argument at 0x14, copies its
  * second (a vector) into 0x4, stores its third and fourth at 0x1C and 0x20, sets the byte at 0x19
  * to 1 and copies its fifth, a weak pointer, into 0x24. The collision objects hold the ranges that
- * CharaColliBase's factory (0x80037668) creates, and the probe nodes refer to one at 0xC.
+ * CharaColliBase's factory (0x80037668) creates, and a CollisionResult refers to the one that was
+ * hit.
  *
  * The 22 virtual functions are declared in the order of the vtable; the slots it leaves null are
  * pure, the destructor (0x80029268) included. The UnkSlot placeholders are not understood. The
@@ -73,32 +76,32 @@ class RangeBase {
      * RangeTriangle's is empty (0x80035DE8). */
     virtual void UnkSlot8(float x, float y, float z) = 0;
     virtual ~RangeBase() = 0;
-    /* The tests that CharaColliBody's UnkSlot22, UnkSlot23, UnkSlot24 and UnkSlot25 make, one
-     * each in that order, after their own checks. Each passes on the hit record it was given and
-     * treats a true result as a hit. */
+    /* The tests that CharaColliBody's UnkSlot22, UnkSlot23, UnkSlot24 and UnkSlot25 make, one each
+     * in that order, after their own checks. Each passes on the info it was given and treats a true
+     * result as a hit. */
     virtual bool UnkSlot10(const Sonicteam::System::Geometry::Line *segment,
-                           UnkProbeHitPart_8001E9E8 *info) = 0;
+                           Collision::CollisionHitInfo *info) = 0;
     virtual bool UnkSlot11(const Sonicteam::System::Geometry::Line *segment,
-                           UnkProbeHitPart_8001E9E8 *info) = 0;
-    /* The sphere is passed by const reference (inferred). UnkSlot17 in RangeBox,
-     * RangeCapsule, RangeCylinder and RangeSphere passes a temporary sphere directly.
-     * The hit record can be null, as in RangeCapsule::TestBox. */
-    virtual bool UnkSlot12(const UnkSphere_80021C04 &sphere, UnkProbeHitPart_8001E9E8 *info) = 0;
+                           Collision::CollisionHitInfo *info) = 0;
+    /* The sphere is passed by const reference (inferred). UnkSlot17 in RangeBox, RangeCapsule,
+     * RangeCylinder and RangeSphere passes a temporary sphere directly. info can be null, as in
+     * RangeCapsule::TestBox. */
+    virtual bool UnkSlot12(const UnkSphere_80021C04 &sphere, Collision::CollisionHitInfo *info) = 0;
     /* Tests the sphere moving by motion: RangeBox zeroes motion when the sphere already touches
      * the box and scales it down to the hit when the sweep hits (0x8002B830), so motion is not
      * const. */
     virtual bool UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
-                           UnkProbeHitPart_8001E9E8 *info) = 0;
+                           Collision::CollisionHitInfo *info) = 0;
     /* Called by CharaColliBase's DrawDebug and its slot 27. Both functions are empty here
      * (0x80028C9C and 0x80028CA0), and so is every range class's own DrawDebug, also in the E3 2005
      * prototype (G9SJ8P) and the RC1 prototype (disc ID GUPP8P) (name inferred). */
     virtual void DrawDebug();
     virtual void UnkSlot15();
-    /* The two tests of one range against another in CharaColliBody's UnkSlot30: slot 17 when a hit
-     * record is wanted for either side (each pointer may be null), slot 16 otherwise. */
+    /* The two tests of one range against another in CharaColliBody's UnkSlot30: slot 17 when the
+     * info is wanted for either side (each pointer may be null), slot 16 otherwise. */
     virtual bool UnkSlot16(RangeBase *other) = 0;
-    virtual bool UnkSlot17(RangeBase *other, UnkProbeHitPart_8001E9E8 *info,
-                           UnkProbeHitPart_8001E9E8 *otherInfo) = 0;
+    virtual bool UnkSlot17(RangeBase *other, Collision::CollisionHitInfo *info,
+                           Collision::CollisionHitInfo *otherInfo) = 0;
     /* CharaColliBody passes its position, its rotation and its rotate order; RangeSphere's
      * constructor passes its position, g_zeroRotation and ROTATE_ORDER_XYZ. */
     virtual void UnkSlot18(const Vector3 *position, const Angle3 *rotation, RotateOrder order) = 0;
@@ -141,7 +144,7 @@ class RangeBase {
         field_0x24 = owner;
     }
 
-    /* Read by CollisionResult::fn_800F8E88 (inferred inline member with a placeholder name): that
+    /* Read by CollisionResult::IsLandHit (inferred inline member with a placeholder name): that
      * function's callers call its copy, as this compiler does with an inline function that calls
      * another one. */
     s32 GetField0x14() const {
@@ -151,7 +154,7 @@ class RangeBase {
     /* 0x04 */ Vector3 field_0x4;
     /* 0x10 */ float field_0x10; /* not initialised by the constructor */
     /* The constructor's first argument (RangeSphere passes 0). CharaColliBody's UnkSlot30 compares
-     * two ranges' words as signed values; the probe node's destructor and fn_800F8E88 compare it
+     * two ranges' words as signed values; CollisionResult's destructor and IsLandHit compare it
      * with -1, and the code at 0x801B9E60 with 1. */
     /* 0x14 */ s32 field_0x14;
     /* 0x18 */ u8 field_0x18;
@@ -208,28 +211,29 @@ inline Angle3 MatrixToRotation(const Matrix34 *matrix, RotateOrder order) {
 /* The sweeps that RangeBox's UnkSlot13 hands an edge and a corner to (USA (GUPE8P) 0x8002DFB4 and
  * 0x80034C1C; placeholder names and C linkage). The edge sweep is defined in RangeCapsule's file,
  * which calls both, and the corner sweep in a later range file. Each takes the moving sphere, its
- * motion (shortened to the hit when it hits, as UnkSlot13 does), the hit record and a radius
- * around the edge or corner (0.0f from the box), and returns whether the sphere hits; the edge
- * sweep also gets the edge's half length. The capsule's sweep passes its midpoint straight to the
- * corner sweep as a temporary, so the corner sweep takes its point by reference. */
+ * motion (shortened to the hit when it hits, as UnkSlot13 does), the info and a radius around the
+ * edge or corner (0.0f from the box), and returns whether the sphere hits; the edge sweep also gets
+ * the edge's half length. The capsule's sweep passes its midpoint straight to the corner sweep as a
+ * temporary, so the corner sweep takes its point by reference. */
 extern "C" bool fn_8002DFB4(const Sonicteam::System::Geometry::Line *edge,
                             const UnkSphere_80021C04 *sphere, Vector3 *motion,
-                            UnkProbeHitPart_8001E9E8 *info, float radius, float halfLength);
+                            SonicteamUSA::System::Collision::CollisionHitInfo *info, float radius,
+                            float halfLength);
 extern "C" bool fn_80034C1C(const Vector3 &point, const UnkSphere_80021C04 *sphere, Vector3 *motion,
-                            UnkProbeHitPart_8001E9E8 *info, float radius);
+                            SonicteamUSA::System::Collision::CollisionHitInfo *info, float radius);
 /* Tests sphere against the sphere of the given centre and radius (USA (GUPE8P) 0x80035010,
  * defined in a later range file; placeholder name and C linkage). info may be null. RangeCapsule's
  * tests pass a temporary midpoint and a temporary sphere straight to it, so both are references. */
 extern "C" bool fn_80035010(const Vector3 &center, const UnkSphere_80021C04 &sphere,
-                            UnkProbeHitPart_8001E9E8 *info, float radius);
+                            SonicteamUSA::System::Collision::CollisionHitInfo *info, float radius);
 /* Test segment against the sphere of the given centre and radius (USA (GUPE8P) 0x800356A4 and
  * 0x80035840, defined in a later range file; placeholder names and C linkage). RangeCapsule's
  * UnkSlot10 and UnkSlot11 hand a capsule of almost no length to them. info may be null. The
  * centre is taken by reference by analogy with fn_80035010 (the callers pass an lvalue, so the
  * bytes do not tell a reference from a pointer). */
 extern "C" bool fn_800356A4(const Vector3 &center, const Sonicteam::System::Geometry::Line *segment,
-                            UnkProbeHitPart_8001E9E8 *info, float radius);
+                            SonicteamUSA::System::Collision::CollisionHitInfo *info, float radius);
 extern "C" bool fn_80035840(const Vector3 &center, const Sonicteam::System::Geometry::Line *segment,
-                            UnkProbeHitPart_8001E9E8 *info, float radius);
+                            SonicteamUSA::System::Collision::CollisionHitInfo *info, float radius);
 
 #endif

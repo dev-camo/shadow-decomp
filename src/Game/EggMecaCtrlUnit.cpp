@@ -64,6 +64,7 @@ using SonicteamUSA::System::CharaColli::CharaColliBaseCharInfo;
 using SonicteamUSA::System::CharaColli::CharaColliManager;
 using SonicteamUSA::System::Collision::CollisionFilterRecord;
 using SonicteamUSA::System::Collision::CollisionManager;
+using SonicteamUSA::System::Collision::CollisionResultIterator;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
 EggMecaCtrlUnit_GetStatus::EggMecaCtrlUnit_GetStatus(EggMecaVarParam *param)
@@ -932,9 +933,9 @@ void EggMecaCtrlUnit_Laser::UpdateHitEffect(boost::shared_ptr<EffectElement> eff
     }
 }
 
-/* Casts the beam 1000 units along its direction from m_origin and ends it at the first hit that
- * fn_800F8E88 accepts, dropping the hits behind it. When attack is set the remaining hits and
- * the hits of a sphere moved between the beam's last two ends are attacked. */
+/* Casts the beam 1000 units along its direction from m_origin and ends it at the first hit on the
+ * land, dropping the hits behind it. When attack is set the remaining hits and the hits of a sphere
+ * moved between the beam's last two ends are attacked. */
 void EggMecaCtrlUnit_Laser::UpdateBeam(bool attack) {
     CollisionManager *collisionManager = CollisionManagerSingleton::Instance();
     Vector3 direction(0.0f, 0.0f, 1000.0f);
@@ -950,16 +951,16 @@ void EggMecaCtrlUnit_Laser::UpdateBeam(bool attack) {
     CollisionResultList *hits =
         collisionManager->FindHits(&segment, COLLISION_QUERY_ALL, CULLING_GROUP_ENEMY_ATTACK, 0, 0);
     if (hits != 0) {
-        UnkProbeIterator_80027374 it;
-        UnkProbeIterator_80027374 next;
-        for (it = UnkProbeIterator_80027374(hits->Begin()); it != hits->End(); it = next) {
+        CollisionResultIterator it;
+        CollisionResultIterator next;
+        for (it = CollisionResultIterator(hits->Begin()); it != hits->End(); it = next) {
             next = it;
             next++;
             if (blocked) {
                 hits->Erase(it);
-            } else if ((*it)->fn_800F8E88()) {
-                if ((*it)->GetHit() != 0) {
-                    m_end = (*it)->GetHit()->GetPoint();
+            } else if ((*it)->IsLandHit()) {
+                if ((*it)->GetDetail() != 0) {
+                    m_end = (*it)->GetDetail()->GetPoint();
                 }
                 blocked = true;
             }

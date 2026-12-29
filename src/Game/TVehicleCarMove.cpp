@@ -59,9 +59,11 @@ using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 using SonicteamUSA::System::CharaColli::CharaColliBaseCharInfo;
+using SonicteamUSA::System::Collision::CollisionDetail;
 using SonicteamUSA::System::Collision::CollisionFilterRecord;
 using SonicteamUSA::System::Collision::CollisionManager;
 using SonicteamUSA::System::Collision::CollisionResult;
+using SonicteamUSA::System::Collision::CollisionResultIterator;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
 namespace Vehicle {
@@ -1723,24 +1725,22 @@ static bool IsVehicleObstacle(const CollisionFilterRecord *record) {
     return (record->flags & mask) != 0;
 }
 
-/* How far each hit pushes the sphere out along the hit's vector (name inferred, as in
+/* How far each hit pushes the sphere out along the hit's normal (name inferred, as in
  * Game/fn_801BFB70.cpp). */
 static const float s_hitSeparation = MetersToUnits(0.002f);
 
 /* The car's version of the vehicles' sphere sweep fn_801BFFD8 (Game/fn_801BFB70.cpp; behaviour
  * inferred, as there): it moves a sphere of the given radius from position along movement, pass
  * after pass, and handles each hit of a pass as that function does, with these differences:
- * - a hit whose range's word at 0x14 is 1 (the test first calls fn_800F8E88, which compares the
- *   same word with -1) and whose object is a CharaColliBaseCharInfo of a live WEIGHT gadget
- *   (ID_WEIGHT) with an attack collider (GetAttack) is skipped, after vehicle->fn_801B6504(0.0f);
- * - when ground is not null, a hit whose vector at 0x20 has dot products of at least 0.5 with
- *   (0, 1, 0) and with *ground (within 60 degrees of both, for unit vectors) adds that vector to a
- *   sum and stores the hit point in *hitPoint when hitPoint is not null; any other hit marks the
- *   sweep as steep;
- * - the hit vector at 0xC is not copied, and maxHits counts passes, not hits;
- * - at the end it sets flag 0 when a hit counted as ground, and then stores the sum, normalised,
- *   in *ground; it sets flag 2 when the sweep was steep. It clears neither flag (fn_801B9BAC
- *   does).
+ * - a hit whose range's word at 0x14 is 1 (the test first calls IsLandHit, which compares the same
+ *   word with -1) and whose object is a CharaColliBaseCharInfo of a live WEIGHT gadget (ID_WEIGHT)
+ *   with an attack collider (GetAttack) is skipped, after vehicle->fn_801B6504(0.0f);
+ * - when ground is not null, a hit whose normal has dot products of at least 0.5 with (0, 1, 0) and
+ *   with *ground (within 60 degrees of both, for unit vectors) adds that normal to a sum and stores
+ *   the hit point in *hitPoint when hitPoint is not null; any other hit marks the sweep as steep;
+ * - the normal of the hit's face is not copied, and maxHits counts passes, not hits;
+ * - at the end it sets flag 0 when a hit counted as ground, and then stores the sum, normalised, in
+ *   *ground; it sets flag 2 when the sweep was steep. It clears neither flag (fn_801B9BAC does).
  * It stores the sphere's final centre in position and returns whether any pass hit something.
  *
  * Unchecked contracts: position, movement and flags must be valid; ground, hitPoint and hitOwner
@@ -1788,13 +1788,13 @@ static bool fn_801B9CA8(TVehicleBase *vehicle, u32 mask, Vector3 *position, Vect
             Vector3 push(0.0f, 0.0f, 0.0f);
             float pushCount = 0.0f;
 
-            for (UnkProbeIterator_80027374 iterator = hits->Begin(); iterator != hits->End();
+            for (CollisionResultIterator iterator = hits->Begin(); iterator != hits->End();
                  iterator++) {
-                CollisionResult *node = *iterator;
-                UnkProbeHit_8001E9BC *probeHit = node->GetHit();
+                CollisionResult *result = *iterator;
+                CollisionDetail *detail = result->GetDetail();
 
-                if (!node->fn_800F8E88() && node->field_0xC->field_0x14 == 1) {
-                    boost::weak_ptr<CharaColliBase> target(node->GetTarget());
+                if (!result->IsLandHit() && result->m_range->field_0x14 == 1) {
+                    boost::weak_ptr<CharaColliBase> target(result->GetTarget());
                     boost::shared_ptr<CharaColliBase> colli(target.lock());
 
                     if (colli) {
@@ -1818,7 +1818,7 @@ static bool fn_801B9CA8(TVehicleBase *vehicle, u32 mask, Vector3 *position, Vect
                     }
                 }
 
-                Vector3 normal(probeHit->GetNormal());
+                Vector3 normal(detail->GetNormal());
 
                 if (ground != 0) {
                     if (Dot(normal, Vector3(0.0f, 1.0f, 0.0f)) >= 0.5f &&
@@ -1826,7 +1826,7 @@ static bool fn_801B9CA8(TVehicleBase *vehicle, u32 mask, Vector3 *position, Vect
                         groundFound = true;
                         groundSum += normal;
                         if (hitPoint != 0) {
-                            *hitPoint = probeHit->GetPoint();
+                            *hitPoint = detail->GetPoint();
                         }
                     } else {
                         steep = true;
@@ -1845,7 +1845,7 @@ static bool fn_801B9CA8(TVehicleBase *vehicle, u32 mask, Vector3 *position, Vect
                     SplitVector(&along, &across, *movement, normal);
                     if (vehicle != 0) {
                         Vehicle::UnkHitArgs_801B6348 args;
-                        args.m_result = node;
+                        args.m_result = result;
                         vehicle->fn_801B6348(args);
                     }
                     if (Dot(across, *movement) <= 0.0f) {
@@ -1862,8 +1862,8 @@ static bool fn_801B9CA8(TVehicleBase *vehicle, u32 mask, Vector3 *position, Vect
                 }
 
                 sphere.m_center += normal * s_hitSeparation;
-                if (probeHit->fn_80099080() == 1) {
-                    Vector3 offset = sphere.m_center - probeHit->GetPoint();
+                if (detail->GetContact() == COLLISION_CONTACT_OVERLAPPING) {
+                    Vector3 offset = sphere.m_center - detail->GetPoint();
                     float offsetAlong = Dot(offset, normal);
 
                     if (offsetAlong >= 0.0f &&
@@ -1876,7 +1876,7 @@ static bool fn_801B9CA8(TVehicleBase *vehicle, u32 mask, Vector3 *position, Vect
                     }
                 }
 
-                boost::shared_ptr<CharaColliBase> colli = node->GetTarget().lock();
+                boost::shared_ptr<CharaColliBase> colli = result->GetTarget().lock();
                 boost::weak_ptr<CharInfo> owner;
                 if (colli) {
                     boost::shared_ptr<CharaColliBaseCharInfo> info =
@@ -1963,15 +1963,15 @@ bool TVehicleCarMove::fn_801B995C(Line segment, Vector3 *point, u32 *kind) {
     filterParam.ignored2 = m_car->fn_801B6380();
     filterParam.vehicle = 0;
 
-    CollisionResult *node = collisionManager->FindNearestHit(
+    CollisionResult *result = collisionManager->FindNearestHit(
         &segment, COLLISION_QUERY_ALL, CULLING_GROUP_1, IsVehicleObstacle,
         reinterpret_cast<std::intptr_t>(&filterParam));
-    if (node != 0) {
-        if (node->GetHit() != 0) {
-            *point = node->GetHit()->GetPoint();
-            *kind = node->field_0xC->flags >> 28;
+    if (result != 0) {
+        if (result->GetDetail() != 0) {
+            *point = result->GetDetail()->GetPoint();
+            *kind = result->m_range->flags >> 28;
         }
-        delete node;
+        delete result;
         return true;
     }
     return false;

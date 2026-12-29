@@ -12,6 +12,7 @@
 #include "boost/weak_ptr.hpp"
 
 using SonicteamUSA::System::CharaColli::CharaColliBase;
+using SonicteamUSA::System::Collision::CollisionResultIterator;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
 const char *BlockChange::s_name = "BlockChange";
@@ -47,10 +48,10 @@ BlockChange::~BlockChange() {
 
 void BlockChange::ProcessHits(float) {
     CollisionResultList *hits = m_probe->GetHits();
-    UnkProbeIterator_80027374 iterator;
+    CollisionResultIterator iterator;
 
     for (iterator = hits->Begin(); iterator != hits->End(); iterator++) {
-        boost::weak_ptr<CharaColliBase> target = iterator.node->GetTarget();
+        boost::weak_ptr<CharaColliBase> target = (*iterator)->GetTarget();
 
         if (boost::shared_ptr<CharaColliBase> collider = target.lock()) {
             boost::weak_ptr<CharInfo> ownerRef =

@@ -1,20 +1,24 @@
-#ifndef GAME_UNKPROBEHITPOOL_H
-#define GAME_UNKPROBEHITPOOL_H
+#ifndef GAME_COLLISIONDETAILPOOL_H
+#define GAME_COLLISIONDETAILPOOL_H
 
 #include "Game/AllocateMemory.h"
 #include "Game/CollisionDetail.h"
 
-/* The allocation of the probe hits. It is separate from Game/CollisionResultPool.h because
+namespace SonicteamUSA {
+namespace System {
+namespace Collision {
+
+/* The allocation of CollisionDetail. It is separate from Game/CollisionResultPool.h because
  * Game/UnkObject_8001C5C8.cpp has the pointer to this pool in its .sbss (USA (GUPE8P) 0x805EE034),
  * but not the pointers to the two pools of that header: a file gets the pointer when it includes
  * this function, which names the pool's accessor. */
-inline void *UnkProbeHit_8001E9BC::operator new(size_t size) {
-    UnkProbeHit_8001E9BC *block = 0;
-    UnkProbeHitPool::Instance()->Take(&block);
+inline void *CollisionDetail::operator new(size_t size) {
+    CollisionDetail *block = 0;
+    CollisionDetailPoolSingleton::Instance()->Take(&block);
     if (block != 0) {
         block->m_poolHeap = false;
     } else {
-        block = static_cast<UnkProbeHit_8001E9BC *>(AllocateMemory(size, HEAP_ETC));
+        block = static_cast<CollisionDetail *>(AllocateMemory(size, HEAP_ETC));
         if (block != 0) {
             block->m_poolHeap = true;
         }
@@ -23,5 +27,9 @@ inline void *UnkProbeHit_8001E9BC::operator new(size_t size) {
     block->m_poolPrev = 0;
     return block;
 }
+
+} // namespace Collision
+} // namespace System
+} // namespace SonicteamUSA
 
 #endif

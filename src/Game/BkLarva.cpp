@@ -56,6 +56,9 @@
 #include <cstring>
 #include <cstdio>
 
+using SonicteamUSA::System::Collision::CollisionDetail;
+using SonicteamUSA::System::Collision::CollisionResultIterator;
+
 _stMtnPlayWork *BkLarvaGenerator::s_motions[5];
 
 int BkLarvaGenerator::s_count;
@@ -354,21 +357,21 @@ void BkLarva::fn_8018A92C() {
     }
     SonicteamUSA::System::Collision::CollisionResultList *hits = m_collision->GetHits();
     if (hits != 0 && hits->Size() > 0) {
-        UnkProbeIterator_80027374 it(hits->Begin());
+        CollisionResultIterator it(hits->Begin());
         static BkLarvaPush s_pushes[16];
         static int s_count = 0;
         s_count = 0;
         float total = 0.0f;
         for (; it != hits->End(); ++it) {
-            UnkProbeHit_8001E9BC *hit = it.node->GetHit();
-            if (hit == 0 || it.node->GetRangeFlags() == 0 ||
-                (it.node->GetRangeFlags() & 0x140000) != 0) {
+            CollisionDetail *detail = (*it)->GetDetail();
+            if (detail == 0 || (*it)->GetRangeFlags() == 0 ||
+                ((*it)->GetRangeFlags() & 0x140000) != 0) {
                 continue;
             }
-            Vector3 direction = hit->GetFaceNormal();
+            Vector3 direction = detail->GetFaceNormal();
             direction = m_generator->field_0xFC * direction;
             direction.y = 0.0f;
-            float depth = hit->m_info.GetSeparation();
+            float depth = detail->m_info.GetSeparation();
             direction *= -depth;
             direction = m_generator->m_matrix * direction;
             total += depth;

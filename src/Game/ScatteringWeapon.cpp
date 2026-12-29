@@ -21,6 +21,7 @@
 #include "layout_check.h"
 
 using Sonicteam::System::Geometry::Line;
+using SonicteamUSA::System::Collision::CollisionDetail;
 using SonicteamUSA::System::Collision::CollisionFilterRecord;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
@@ -49,8 +50,8 @@ class Impl : public Task {
     /* Passed to fn_801BFC68, which clears bit 0 and can set it again; Update reads bit 0 as
      * "ground found" (inferred). */
     /* 0x30 */ BitSet32 m_sweepFlags;
-    /* fn_801BFC68 passes both to fn_801BFDD0, which assigns its probe's hit point and the hit's
-     * vector at 0x20 to them when the probe hits; PutDown passes them to WeaponTask::PutDown. */
+    /* fn_801BFC68 passes both to fn_801BFDD0, which assigns the point and the normal of the hit to
+     * them when its segment hits something; PutDown passes them to WeaponTask::PutDown. */
     /* 0x34 */ Vector3 m_landPosition;
     /* 0x40 */ Vector3 m_landDirection;
     /* 0x4C */ Vector3 m_position;
@@ -157,10 +158,9 @@ bool IsScatterTarget(const CollisionFilterRecord *record) {
 }
 
 /* Tests the segment that starts at origin and ends 0.2 metres beyond position against the land.
- * When there is a hit, moves position to the first one, lifted 0.1 metres along the hit's vector at
- * 0x20 (taken as the surface normal), and reflects velocity on that normal when it points into the
- * surface. Without a hit it leaves both vectors unchanged. That the first result of the list holds
- * a hit is not checked. */
+ * When there is a hit, moves position to the first one, lifted 0.1 metres along the hit's normal,
+ * and reflects velocity on that normal when it points into the surface. Without a hit it leaves
+ * both vectors unchanged. That the first result of the list holds a hit is not checked. */
 void ClipToSurface(Vector3 *position, Vector3 *velocity, const Vector3 &origin) {
     Line segment;
     segment.start = origin;
@@ -169,10 +169,10 @@ void ClipToSurface(Vector3 *position, Vector3 *velocity, const Vector3 &origin) 
     CollisionResultList *hits = CollisionManagerSingleton::Instance()->FindHits(
         &segment, COLLISION_QUERY_LAND, CULLING_GROUP_1, IsScatterTarget, 0);
     if (hits != 0) {
-        UnkProbeHit_8001E9BC *hit = hits->GetFirst()->GetHit();
-        *position = hit->GetPoint();
-        Vector3 normal(hit->GetNormal());
-        *position += hit->GetNormal() * MetersToUnits(0.1f);
+        CollisionDetail *detail = hits->GetFirst()->GetDetail();
+        *position = detail->GetPoint();
+        Vector3 normal(detail->GetNormal());
+        *position += detail->GetNormal() * MetersToUnits(0.1f);
         if (Dot(*velocity, normal) < 0.0f) {
             *velocity -= normal * (2.0f * Dot(normal, *velocity));
         }

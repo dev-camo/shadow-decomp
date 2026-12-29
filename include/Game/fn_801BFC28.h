@@ -41,10 +41,10 @@ extern "C" bool fn_801BFB70(const Sonicteam::System::Geometry::Line &segment);
 extern "C" bool fn_801BFC28(Vehicle::TVehicleBase *vehicle, Vector3 *position, Vector3 *movement,
                             BitSet32 *flags, int mask, float radius);
 /* The function fn_801BFC28 calls, with its first two arguments. fn_801BFC68 passes them on to
- * fn_801BFDD0, which assigns its probe's hit point to hitPoint and the hit's vector at 0x20 to
- * hitNormal when the probe hits, skipping a null pointer (behaviour from its body); the vector
- * pointer types follow from those assignments. mask is combined with 0x1A93 into the flag mask of
- * both tests. */
+ * fn_801BFDD0, which assigns the hit's point to hitPoint and its normal to hitNormal when its
+ * segment hits something, skipping a null pointer (behaviour from its body); the vector pointer
+ * types follow from those assignments. mask is combined with 0x1A93 into the flag mask of both
+ * tests. */
 extern "C" bool fn_801BFC68(Vector3 *hitPoint, Vector3 *hitNormal, Vehicle::TVehicleBase *vehicle,
                             Vector3 *position, Vector3 *movement, BitSet32 *flags, int mask,
                             float radius);

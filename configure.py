@@ -673,7 +673,7 @@ config.libs = [
 
             Object(Matching, "Game/CameraView.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CollisionResult.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/UnkProbeHit_8001E9BC.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/CollisionDetail.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CollisionResultList.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/EffectArrangerUSA.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EffectManagerUSACreate.cpp", cflags=cflags_game_cpp),

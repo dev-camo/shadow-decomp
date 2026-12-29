@@ -303,17 +303,17 @@ void SetSecurityLaser::UpdateBeam() {
         boost::shared_ptr<CharaColliBase> colli(m_colli.lock());
 
         if (colli.get() != 0) {
-            CollisionResult *node = CollisionManagerSingleton::Instance()->FindNearestHit(
+            CollisionResult *result = CollisionManagerSingleton::Instance()->FindNearestHit(
                 &segment, COLLISION_QUERY_ALL, CULLING_GROUP_8, IsNotOwnColli,
                 reinterpret_cast<std::intptr_t>(colli.get()));
 
-            if (node != 0) {
-                Vector3 hitPosition = node->GetHit()->GetPoint();
+            if (result != 0) {
+                Vector3 hitPosition = result->GetDetail()->GetPoint();
                 const Vector3 &difference = start - hitPosition;
                 m_beamLength = difference.Length();
                 end = hitPosition;
                 hit = true;
-                delete node;
+                delete result;
             }
         }
     }

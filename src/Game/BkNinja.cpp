@@ -267,10 +267,10 @@ Vector3 BkNinja::FindPositionAround(const Vector3 &center, float radius) {
         CollisionResultList *hits = CollisionManagerSingleton::Instance()->FindHits(
             &segment, COLLISION_QUERY_LAND, CULLING_GROUP_BOSS, IsGround, 0);
         if (hits != 0) {
-            /* An empty list begins with its end marker, which has no hit. */
+            /* An empty list begins with its end marker, which has no detail. */
             CollisionResult *result = hits->Begin();
-            if (result != 0 && result->GetHit() != 0) {
-                point.y = result->GetHit()->GetPoint().y;
+            if (result != 0 && result->GetDetail() != 0) {
+                point.y = result->GetDetail()->GetPoint().y;
                 delete hits;
                 return point;
             }

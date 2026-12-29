@@ -40,6 +40,7 @@ using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
+using SonicteamUSA::System::Collision::CollisionResultIterator;
 
 const char *ElecPanel::s_name = "ElecPanel";
 
@@ -253,10 +254,10 @@ void ElecPanel::OnCollision(ColliDetectArgs &args) {
             }
         }
 
-        UnkProbeIterator_80027374 hit;
+        CollisionResultIterator hit;
         for (hit = args.m_hits->Begin(); hit != args.m_hits->End(); hit++) {
             boost::shared_ptr<CharInfo> info(
-                CharaColliManagerSingleton::Instance()->GetOwner(hit.node->GetTarget()));
+                CharaColliManagerSingleton::Instance()->GetOwner((*hit)->GetTarget()));
             if (info && info->GetId() == CharInfo::ID_PLAYER &&
                 info->GetCategory() == CharInfo::CATEGORY_PLAYER) {
                 if (m_cooldownTimer == 0.0f) {

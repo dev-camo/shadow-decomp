@@ -22,6 +22,7 @@
 #include "boost/weak_ptr.hpp"
 #include <cmath>
 
+using SonicteamUSA::System::Collision::CollisionResultIterator;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
 const char *SetSeLoop::s_name = "SetSeLoop";
@@ -43,10 +44,9 @@ void SetSeLoop::UpdateBody(float dt) {
     CollisionResultList *hits = m_probe->GetHits();
 
     if (hits != 0) {
-        for (UnkProbeIterator_80027374 iterator(hits->Begin()); iterator != hits->End();
-             iterator++) {
+        for (CollisionResultIterator iterator(hits->Begin()); iterator != hits->End(); iterator++) {
             boost::shared_ptr<CharInfo> charInfo =
-                CharaColliManagerSingleton::Instance()->GetOwner(iterator.node->GetTarget()).lock();
+                CharaColliManagerSingleton::Instance()->GetOwner((*iterator)->GetTarget()).lock();
 
             if (charInfo.get() != 0 && charInfo->IsPlayer()) {
                 if (m_params.type == TYPE_FLAT_DAMPING) {

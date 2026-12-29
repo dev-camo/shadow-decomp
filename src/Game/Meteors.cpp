@@ -48,6 +48,7 @@ using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 using SonicteamUSA::System::Collision::CollisionFilterRecord;
+using SonicteamUSA::System::Collision::CollisionResultIterator;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
 /* The radius of the sphere that a moving meteor sweeps along its velocity (name inferred). */
@@ -284,9 +285,9 @@ void Meteors::UpdateModelMatrix() {
 
 void Meteors::OnCollision(ColliDetectArgs &args) {
     if (m_state != STATE_BROKEN && args.m_hits != 0) {
-        for (UnkProbeIterator_80027374 iterator(args.m_hits->Begin());
-             iterator != args.m_hits->End(); iterator++) {
-            if ((iterator.node->field_0xC->flags & s_ignoredFlags) == 0) {
+        for (CollisionResultIterator iterator(args.m_hits->Begin()); iterator != args.m_hits->End();
+             iterator++) {
+            if (((*iterator)->m_range->flags & s_ignoredFlags) == 0) {
                 m_flags.Set(FLAG_REQUEST_BROKEN);
                 return;
             }

@@ -11,7 +11,9 @@
 #include <algorithm>
 #include <cmath>
 
+using SonicteamUSA::System::Collision::CollisionDetail;
 using SonicteamUSA::System::Collision::CollisionPlaneList;
+using SonicteamUSA::System::Collision::CollisionResultIterator;
 
 /* The square root of x (placeholder name). The original calls an out-of-line copy of it at
  * 0x80024550, right after fn_80023B28, its only caller, which is consistent with an inline function.
@@ -82,12 +84,11 @@ bool fn_800245C8(const RwV3d *offset, RwV3d *motion, float *distance, float radi
  * against the edge from the origin to edge, the sphere counterpart of fn_800245C8 (behaviour from
  * its body). On a hit it returns true, shortens motion to the point of contact (or zeroes it when
  * the sphere already touches the edge) and stores, each when not null, the contact point, the
- * distance from the centre to it, a kind (PROBE_HIT_EDGE, PROBE_HIT_CORNER at an end or
- * PROBE_HIT_COINCIDENT when the centre is on the edge) and the end it touched (1 for the start, 0
- * for edge; left alone for a contact on the edge). */
+ * distance from the centre to it, a kind (COLLISION_HIT_EDGE, COLLISION_HIT_CORNER at an end or
+ * COLLISION_HIT_COINCIDENT when the centre is on the edge) and the end it touched (1 for the start,
+ * 0 for edge; left alone for a contact on the edge). */
 extern "C" bool fn_80023B28(const RwV3d *center, RwV3d *motion, const RwV3d *edge, RwV3d *contact,
-                            float *distance, UnkProbeHitKind_8001E9E8 *kind, int *end,
-                            float radius) {
+                            float *distance, CollisionHitKind *kind, int *end, float radius) {
     /* Declared together: the original gives the vectors stack slots in this order.
      *
      * Matching workaround: radiusSq is declared with them and assigned behind the test of the
@@ -113,7 +114,7 @@ extern "C" bool fn_80023B28(const RwV3d *center, RwV3d *motion, const RwV3d *edg
                 contact->x = contact->y = contact->z = 0.0f;
             }
             if (kind != 0) {
-                *kind = PROBE_HIT_CORNER;
+                *kind = COLLISION_HIT_CORNER;
             }
             if (end != 0) {
                 *end = 1;
@@ -153,7 +154,7 @@ extern "C" bool fn_80023B28(const RwV3d *center, RwV3d *motion, const RwV3d *edg
                     *distance = 0.0f;
                 }
                 if (kind != 0) {
-                    *kind = PROBE_HIT_COINCIDENT;
+                    *kind = COLLISION_HIT_COINCIDENT;
                 }
                 if (end != 0) {
                     *end = 1;
@@ -166,7 +167,7 @@ extern "C" bool fn_80023B28(const RwV3d *center, RwV3d *motion, const RwV3d *edg
                     *distance = RwV3dLength(&offset);
                 }
                 if (kind != 0) {
-                    *kind = PROBE_HIT_EDGE;
+                    *kind = COLLISION_HIT_EDGE;
                 }
             }
             return true;
@@ -176,9 +177,9 @@ extern "C" bool fn_80023B28(const RwV3d *center, RwV3d *motion, const RwV3d *edg
             if (fn_800245C8(center, motion, &hitDistance, radius)) {
                 if (kind != 0) {
                     if (hitDistance < 0.001f) {
-                        *kind = PROBE_HIT_COINCIDENT;
+                        *kind = COLLISION_HIT_COINCIDENT;
                     } else {
-                        *kind = PROBE_HIT_CORNER;
+                        *kind = COLLISION_HIT_CORNER;
                     }
                 }
                 if (distance != 0) {
@@ -199,9 +200,9 @@ extern "C" bool fn_80023B28(const RwV3d *center, RwV3d *motion, const RwV3d *edg
             if (fn_800245C8(&fromEnd, motion, &hitDistance, radius)) {
                 if (kind != 0) {
                     if (hitDistance < 0.001f) {
-                        *kind = PROBE_HIT_COINCIDENT;
+                        *kind = COLLISION_HIT_COINCIDENT;
                     } else {
-                        *kind = PROBE_HIT_CORNER;
+                        *kind = COLLISION_HIT_CORNER;
                     }
                 }
                 if (distance != 0) {
@@ -237,7 +238,7 @@ extern "C" bool fn_80023B28(const RwV3d *center, RwV3d *motion, const RwV3d *edg
                 *distance = fn_80024570(center, &hit);
             }
             if (kind != 0) {
-                *kind = PROBE_HIT_EDGE;
+                *kind = COLLISION_HIT_EDGE;
             }
             return true;
         }
@@ -262,9 +263,9 @@ extern "C" bool fn_80023B28(const RwV3d *center, RwV3d *motion, const RwV3d *edg
             }
             if (kind != 0) {
                 if (startDistance < 0.001f) {
-                    *kind = PROBE_HIT_COINCIDENT;
+                    *kind = COLLISION_HIT_COINCIDENT;
                 } else {
-                    *kind = PROBE_HIT_CORNER;
+                    *kind = COLLISION_HIT_CORNER;
                 }
             }
             if (end != 0) {
@@ -289,9 +290,9 @@ extern "C" bool fn_80023B28(const RwV3d *center, RwV3d *motion, const RwV3d *edg
             }
             if (kind != 0) {
                 if (endDistance < 0.001f) {
-                    *kind = PROBE_HIT_COINCIDENT;
+                    *kind = COLLISION_HIT_COINCIDENT;
                 } else {
-                    *kind = PROBE_HIT_CORNER;
+                    *kind = COLLISION_HIT_CORNER;
                 }
             }
             if (end != 0) {
@@ -314,9 +315,9 @@ extern "C" bool fn_80023B28(const RwV3d *center, RwV3d *motion, const RwV3d *edg
             }
             if (kind != 0) {
                 if (edgeDistance < 0.001f) {
-                    *kind = PROBE_HIT_COINCIDENT;
+                    *kind = COLLISION_HIT_COINCIDENT;
                 } else {
-                    *kind = PROBE_HIT_EDGE;
+                    *kind = COLLISION_HIT_EDGE;
                 }
             }
             motion->x = motion->y = motion->z = 0.0f;
@@ -344,7 +345,7 @@ extern "C" bool fn_80023B28(const RwV3d *center, RwV3d *motion, const RwV3d *edg
             *distance = fn_80024570(&moved, &hit);
         }
         if (kind != 0) {
-            *kind = PROBE_HIT_EDGE;
+            *kind = COLLISION_HIT_EDGE;
         }
         return true;
     }
@@ -376,7 +377,7 @@ extern "C" bool fn_80023B28(const RwV3d *center, RwV3d *motion, const RwV3d *edg
             *distance = startDistance;
         }
         if (kind != 0) {
-            *kind = PROBE_HIT_CORNER;
+            *kind = COLLISION_HIT_CORNER;
         }
         if (end != 0) {
             *end = 1;
@@ -392,7 +393,7 @@ extern "C" bool fn_80023B28(const RwV3d *center, RwV3d *motion, const RwV3d *edg
             *distance = endDistance;
         }
         if (kind != 0) {
-            *kind = PROBE_HIT_CORNER;
+            *kind = COLLISION_HIT_CORNER;
         }
         if (end != 0) {
             *end = 0;
@@ -405,13 +406,12 @@ extern "C" bool fn_80023B28(const RwV3d *center, RwV3d *motion, const RwV3d *edg
 /* Moves the sphere along motion against the triangle with corners corners[0..2] (behaviour from its
  * body; see the declaration). It returns false early when the triangle lies outside the box the
  * moving sphere sweeps, when planes or previous leave it out, or when motion does not point towards
- * its front. A sphere that meets the face stops there (PROBE_HIT_FACE); otherwise the edges and
+ * its front. A sphere that meets the face stops there (COLLISION_HIT_FACE); otherwise the edges and
  * corners nearest the point where it meets the plane are swept with fn_80023B28, and the hit with
  * the shorter remaining motion is kept. */
 bool fn_800221A8(const RwSphere *sphere, RwV3d *motion, RwV3d **corners, RwV3d *contact,
-                 float *distance, UnkProbeHitKind_8001E9E8 *kind, int *index,
-                 CollisionPlaneList *planes, float radius,
-                 SonicteamUSA::System::Collision::CollisionResultList *previous,
+                 float *distance, CollisionHitKind *kind, int *index, CollisionPlaneList *planes,
+                 float radius, SonicteamUSA::System::Collision::CollisionResultList *previous,
                  bool useObjectHits) {
     RwV3d rel;
     RwV3d edge1;
@@ -563,14 +563,14 @@ checked:
             }
         }
     } else if (previous != 0) {
-        UnkProbeIterator_80027374 it;
+        CollisionResultIterator it;
         for (it = previous->Begin(); it != previous->End(); it++) {
-            SonicteamUSA::System::Collision::CollisionResult *node = it.node;
-            SonicteamUSA::System::Range::RangeBase *range = node->field_0xC;
+            SonicteamUSA::System::Collision::CollisionResult *result = *it;
+            SonicteamUSA::System::Range::RangeBase *range = result->m_range;
             if (range->field_0x14 == -1) {
-                UnkProbeHit_8001E9BC *hit = node->hit;
-                if (hit != 0) {
-                    const Vector3 *point = &hit->GetPoint();
+                CollisionDetail *detail = result->m_detail;
+                if (detail != 0) {
+                    const Vector3 *point = &detail->GetPoint();
                     SonicteamUSA::System::Range::RangeTriangle *triangle =
                         static_cast<SonicteamUSA::System::Range::RangeTriangle *>(range);
                     if (PlaneDistance(corners[0], *point, *triangle->fn_80035E2C()) < 0.0001f &&
@@ -580,10 +580,10 @@ checked:
                     }
                 }
             } else if (useObjectHits) {
-                UnkProbeHit_8001E9BC *hit = node->hit;
-                if (hit != 0) {
-                    const Vector3 *point = &hit->GetPoint();
-                    const Vector3 *hitNormal = &hit->GetNormal();
+                CollisionDetail *detail = result->m_detail;
+                if (detail != 0) {
+                    const Vector3 *point = &detail->GetPoint();
+                    const Vector3 *hitNormal = &detail->GetNormal();
                     if (PlaneDistance(corners[0], *point, *hitNormal) < 0.0001f &&
                         PlaneDistance(corners[1], *point, *hitNormal) < 0.0001f &&
                         PlaneDistance(corners[2], *point, *hitNormal) < 0.0001f) {
@@ -620,7 +620,7 @@ checked:
                 *distance = RwV3dLength(&toPlane);
             }
             if (kind != 0) {
-                *kind = PROBE_HIT_FACE;
+                *kind = COLLISION_HIT_FACE;
             }
             if (index != 0) {
                 *index = 0;
@@ -659,7 +659,7 @@ checked:
                 *motion = moved;
             }
             if (kind != 0) {
-                *kind = PROBE_HIT_FACE;
+                *kind = COLLISION_HIT_FACE;
             }
             if (index != 0) {
                 *index = 0;
@@ -676,7 +676,7 @@ checked:
             RwV3d savedContact;
             float firstDistance;
             float secondDistance;
-            UnkProbeHitKind_8001E9E8 savedKind;
+            CollisionHitKind savedKind;
             bool hitFirst =
                 fn_80023B28(&rel, &savedMotion, &edge1, contact, &firstDistance, kind, 0, radius);
             if (hitFirst == true) {
@@ -756,7 +756,7 @@ checked:
             RwV3d savedContact;
             float firstDistance;
             float secondDistance;
-            UnkProbeHitKind_8001E9E8 savedKind;
+            CollisionHitKind savedKind;
             RwV3dSub(&edge1, &edge1, &edge2);
             RwV3dSub(&rel, &rel, &edge2);
             bool hitFirst =
@@ -841,7 +841,7 @@ checked:
                     RwV3dAdd(contact, contact, corners[0]);
                 }
                 if (kind != 0 && index != 0) {
-                    if (*kind == PROBE_HIT_CORNER) {
+                    if (*kind == COLLISION_HIT_CORNER) {
                         *index = end != 0 ? 0 : 2;
                     } else {
                         *index = 1;
@@ -858,7 +858,7 @@ checked:
             RwV3d savedContact;
             float firstDistance;
             float secondDistance;
-            UnkProbeHitKind_8001E9E8 savedKind;
+            CollisionHitKind savedKind;
             RwV3dSub(&edge2, &edge2, &edge1);
             RwV3dSub(&rel, &rel, &edge1);
             bool hitFirst =
@@ -943,7 +943,7 @@ checked:
                     RwV3dAdd(contact, contact, corners[0]);
                 }
                 if (kind != 0 && index != 0) {
-                    if (*kind == PROBE_HIT_CORNER) {
+                    if (*kind == COLLISION_HIT_CORNER) {
                         *index = end != 0 ? 0 : 1;
                     } else {
                         *index = 0;
@@ -963,7 +963,7 @@ checked:
                 RwV3dAdd(contact, contact, corners[1]);
             }
             if (kind != 0 && index != 0) {
-                if (*kind == PROBE_HIT_CORNER) {
+                if (*kind == COLLISION_HIT_CORNER) {
                     *index = end != 0 ? 1 : 2;
                 } else {
                     *index = 2;

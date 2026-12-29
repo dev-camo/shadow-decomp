@@ -36,6 +36,7 @@
 using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::Camera::CameraManager;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
+using SonicteamUSA::System::Collision::CollisionResultIterator;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
 class CityLaser;
@@ -223,10 +224,9 @@ void CityLaser::Update(float dt) {
                     Line segment(Vector3(position.x, s_hitHeight + position.y, position.z),
                                  position);
 
-                    for (UnkProbeIterator_80027374 iterator(hits->Begin()); iterator != hits->End();
+                    for (CollisionResultIterator iterator(hits->Begin()); iterator != hits->End();
                          iterator++) {
-                        boost::shared_ptr<CharaColliBase> target =
-                            iterator.node->GetTarget().lock();
+                        boost::shared_ptr<CharaColliBase> target = (*iterator)->GetTarget().lock();
 
                         if (target.get() != 0) {
                             std::vector<boost::weak_ptr<CharaColliBase> >::iterator known;

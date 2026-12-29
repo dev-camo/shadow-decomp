@@ -1,10 +1,10 @@
 /* A class that the game creates at start-up and never uses (USA (GUPE8P) 0x8001C4F8-0x8001C5D8).
  * The file name is a placeholder after the class. */
 /* Matching workaround: nothing in this file uses the first header. The file's .sbss has the
- * instance pointer of the probe hits' pool (USA 0x805EE034) behind those of the task manager
+ * instance pointer of CollisionDetail's pool (USA 0x805EE034) behind those of the task manager
  * (0x805EE030) and of this file's class (0x805EE02C); the compiler lays them out in the reverse of
  * the order in which the headers bring them. Revisit if the removed function below is found. */
-#include "Game/UnkProbeHitPool.h"
+#include "Game/CollisionDetailPool.h"
 #include "Game/PathCtrl.h"
 #include "Game/TaskManager.h"
 #include "Game/UnkObject_8001C5C8.h"

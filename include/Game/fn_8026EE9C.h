@@ -16,14 +16,14 @@ bool MoveSphereThroughCollision(Vector3 *position, const Vector3 *start, Vector3
                                 SonicteamUSA::System::Collision::CollisionFilter filter,
                                 std::intptr_t context, float radius);
 /* The correction for a list of hits, or the zero vector for a null or empty list (behaviour
- * inferred): the sum, over the hits whose fn_80099080 word is 1 and whose float at 0x10 of the
- * part at 0xC is negative, of the hit's vector at 0x20 times minus that float, plus the mean over
- * all hits of that vector times 0.02. */
+ * inferred): the sum, over the hits that the sphere overlaps (GetContact) and whose separation is
+ * negative, of the normal times minus the separation, plus the mean over all hits of the normal
+ * times 0.02. */
 Vector3 ComputeSphereCollisionPush(SonicteamUSA::System::Collision::CollisionResultList *hits);
-/* Starts from motion and, for each hit whose vector at 0x20 has a dot product with it that is not
- * above 0, sets blocked to true and subtracts that vector times the dot product; from velocity it
- * subtracts the same vector times its dot product with velocity. Returns what is left of motion
- * (behaviour inferred). */
+/* Starts from motion and, for each hit whose normal has a dot product with it that is not above 0,
+ * sets blocked to true and subtracts the normal times the dot product; from velocity it subtracts
+ * the normal times its dot product with velocity. Returns what is left of motion (behaviour
+ * inferred). */
 Vector3 ClipSphereSlideMotion(Vector3 *velocity, const Vector3 *motion,
                               SonicteamUSA::System::Collision::CollisionResultList *hits,
                               bool *blocked);

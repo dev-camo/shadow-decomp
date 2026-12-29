@@ -19,6 +19,7 @@
 #include "Game/TaskManager.h"
 #include "boost/weak_ptr.hpp"
 
+using SonicteamUSA::System::Collision::CollisionResultIterator;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
 const char *SetSeOneShot::s_name = "SetSeOneShot";
@@ -47,10 +48,10 @@ void SetSeOneShot::UpdateBody(float dt) {
         CollisionResultList *hits = m_probe->GetHits();
 
         if (hits != 0) {
-            for (UnkProbeIterator_80027374 iterator(hits->Begin()); iterator != hits->End();
+            for (CollisionResultIterator iterator(hits->Begin()); iterator != hits->End();
                  iterator++) {
                 boost::shared_ptr<CharInfo> charInfo = CharaColliManagerSingleton::Instance()
-                                                           ->GetOwner(iterator.node->GetTarget())
+                                                           ->GetOwner((*iterator)->GetTarget())
                                                            .lock();
 
                 if (charInfo.get() != 0 && charInfo->IsPlayer()) {

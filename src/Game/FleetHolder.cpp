@@ -60,6 +60,7 @@
 
 using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::Camera::CameraManager;
+using SonicteamUSA::System::Collision::CollisionResultIterator;
 
 /* The fleet configurations, one per FleetHolder kind (0: BATTLE, 1: MOTHER), and the tuning values
  * they and the cannons use (names inferred from their use). */
@@ -223,13 +224,13 @@ void EggCannonBullet::Update(float dt) {
             CollisionManagerSingleton::Instance()->FindHitsAlongMotion(
                 &sphere, &motion, COLLISION_QUERY_ALL, probe->GetGroup(), 0, 0, 0, false));
         if (hits) {
-            for (UnkProbeIterator_80027374 iterator = hits->Begin(); iterator != hits->End();
+            for (CollisionResultIterator iterator = hits->Begin(); iterator != hits->End();
                  iterator++) {
-                if (iterator.node->field_0xC->flags & 0x40018) {
+                if ((*iterator)->m_range->flags & 0x40018) {
                     continue;
                 }
                 boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> target =
-                    iterator.node->GetTarget().lock();
+                    (*iterator)->GetTarget().lock();
                 if (target && target == probe) {
                     continue;
                 }

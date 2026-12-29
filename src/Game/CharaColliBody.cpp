@@ -7,8 +7,10 @@
 #include "Game/CollisionResultPool.h"
 
 using Sonicteam::System::Geometry::Line;
+using SonicteamUSA::System::Collision::CollisionDetail;
 using SonicteamUSA::System::Collision::CollisionFilter;
 using SonicteamUSA::System::Collision::CollisionFilterRecord;
+using SonicteamUSA::System::Collision::CollisionHitInfo;
 
 using namespace SonicteamUSA::System::CharaColli;
 using namespace SonicteamUSA::System::Range;
@@ -50,7 +52,7 @@ void CharaColliBody::UnkSlot33() {
     }
 }
 
-RangeBase *CharaColliBody::UnkSlot22(const Line *segment, UnkProbeHitPart_8001E9E8 *info,
+RangeBase *CharaColliBody::UnkSlot22(const Line *segment, CollisionHitInfo *info,
                                      CollisionFilter filter, std::intptr_t context) {
     UnkSlot32();
     RangeBase *range = UnkSlot8(0);
@@ -74,7 +76,7 @@ RangeBase *CharaColliBody::UnkSlot22(const Line *segment, UnkProbeHitPart_8001E9
     return 0;
 }
 
-RangeBase *CharaColliBody::UnkSlot23(const Line *segment, UnkProbeHitPart_8001E9E8 *info,
+RangeBase *CharaColliBody::UnkSlot23(const Line *segment, CollisionHitInfo *info,
                                      CollisionFilter filter, std::intptr_t context) {
     UnkSlot32();
     RangeBase *range = UnkSlot8(0);
@@ -98,9 +100,8 @@ RangeBase *CharaColliBody::UnkSlot23(const Line *segment, UnkProbeHitPart_8001E9
     return 0;
 }
 
-RangeBase *CharaColliBody::UnkSlot24(const UnkSphere_80021C04 *sphere,
-                                     UnkProbeHitPart_8001E9E8 *info, CollisionFilter filter,
-                                     std::intptr_t context) {
+RangeBase *CharaColliBody::UnkSlot24(const UnkSphere_80021C04 *sphere, CollisionHitInfo *info,
+                                     CollisionFilter filter, std::intptr_t context) {
     UnkSlot32();
     RangeBase *range = UnkSlot8(0);
     float radius = field_0x8 + sphere->m_radius;
@@ -124,7 +125,7 @@ RangeBase *CharaColliBody::UnkSlot24(const UnkSphere_80021C04 *sphere,
 }
 
 RangeBase *CharaColliBody::UnkSlot25(const UnkSphere_80021C04 *sphere, Vector3 *motion,
-                                     UnkProbeHitPart_8001E9E8 *info, CollisionFilter filter,
+                                     CollisionHitInfo *info, CollisionFilter filter,
                                      std::intptr_t context) {
     UnkSlot32();
     RangeBase *range = UnkSlot8(0);
@@ -153,7 +154,7 @@ RangeBase *CharaColliBody::UnkSlot25(const UnkSphere_80021C04 *sphere, Vector3 *
 }
 
 bool CharaColliBody::UnkSlot30(CharaColliBase *other, RangeBase **range, RangeBase **otherRange,
-                               UnkProbeHit_8001E9BC **hit, UnkProbeHit_8001E9BC **otherHit) {
+                               CollisionDetail **detail, CollisionDetail **otherDetail) {
     /* Slot 8 returns m_range in this class; the original reads both. */
     RangeBase *mine = UnkSlot8(0);
     RangeBase *ownRange = m_range;
@@ -181,11 +182,11 @@ bool CharaColliBody::UnkSlot30(CharaColliBase *other, RangeBase **range, RangeBa
         }
 
         if (wantHit || wantOtherHit) {
-            UnkProbeHitPart_8001E9E8 info;
-            UnkProbeHitPart_8001E9E8 otherInfo;
+            CollisionHitInfo info;
+            CollisionHitInfo otherInfo;
 
-            UnkProbeHitPart_8001E9E8 *infoOut = 0;
-            UnkProbeHitPart_8001E9E8 *otherInfoOut = 0;
+            CollisionHitInfo *infoOut = 0;
+            CollisionHitInfo *otherInfoOut = 0;
             if (wantHit) {
                 infoOut = &info;
             }
@@ -197,16 +198,16 @@ bool CharaColliBody::UnkSlot30(CharaColliBase *other, RangeBase **range, RangeBa
                 *otherRange = theirs;
                 if (wantHit) {
                     if (mine->field_0x14 >= theirs->field_0x14) {
-                        *hit = new UnkProbeHit_8001E9BC(theirs, info);
+                        *detail = new CollisionDetail(theirs, info);
                     } else {
-                        *otherHit = new UnkProbeHit_8001E9BC(ownRange, info);
+                        *otherDetail = new CollisionDetail(ownRange, info);
                     }
                 }
                 if (wantOtherHit) {
                     if (mine->field_0x14 >= theirs->field_0x14) {
-                        *otherHit = new UnkProbeHit_8001E9BC(ownRange, otherInfo);
+                        *otherDetail = new CollisionDetail(ownRange, otherInfo);
                     } else {
-                        *hit = new UnkProbeHit_8001E9BC(theirs, otherInfo);
+                        *detail = new CollisionDetail(theirs, otherInfo);
                     }
                 }
                 return true;
@@ -214,11 +215,11 @@ bool CharaColliBody::UnkSlot30(CharaColliBase *other, RangeBase **range, RangeBa
         } else if (first->UnkSlot16(second)) {
             *range = ownRange;
             *otherRange = theirs;
-            if (hit != 0) {
-                *hit = 0;
+            if (detail != 0) {
+                *detail = 0;
             }
-            if (otherHit != 0) {
-                *otherHit = 0;
+            if (otherDetail != 0) {
+                *otherDetail = 0;
             }
             return true;
         }

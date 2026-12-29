@@ -23,8 +23,10 @@
 #include <cmath>
 
 using Sonicteam::System::Geometry::Line;
+using SonicteamUSA::System::Collision::CollisionDetail;
 using SonicteamUSA::System::Collision::CollisionFilterRecord;
 using SonicteamUSA::System::Collision::CollisionManager;
+using SonicteamUSA::System::Collision::CollisionResultIterator;
 
 namespace {
 
@@ -139,10 +141,10 @@ static bool SweepSphere(Vector3 *outNormal, Vehicle::TVehicleBase *vehicle, Vect
             pushSum.y = 0.0f;
             pushSum.z = 0.0f;
             float pushCount = 0.0f;
-            for (UnkProbeIterator_80027374 it(hits->Begin()); it != hits->End(); it++) {
-                CollisionResult *node = it.node;
-                UnkProbeHit_8001E9BC *hit = node->GetHit();
-                Vector3 hitNormal(hit->GetNormal());
+            for (CollisionResultIterator it(hits->Begin()); it != hits->End(); it++) {
+                CollisionResult *node = *it;
+                CollisionDetail *detail = node->GetDetail();
+                Vector3 hitNormal(detail->GetNormal());
                 float dot = Dot(hitNormal, slideMotion);
                 if (dot <= 0.0f) {
                     slideMotion -= dot * hitNormal;
@@ -172,9 +174,9 @@ static bool SweepSphere(Vector3 *outNormal, Vehicle::TVehicleBase *vehicle, Vect
                             if (upDot > 0.57357645f) {
                                 *outNormal += hitNormal;
                                 normalCount += 1.0f;
-                                groundPoint = hit->GetPoint();
+                                groundPoint = detail->GetPoint();
                                 groundAttr = node->GetRangeAttr();
-                                groundKind = node->GetRangeKind();
+                                groundKind = node->GetSurfaceKind();
                                 onGround = true;
                                 boost::shared_ptr<CharaColliBase> colliBase =
                                     node->GetTarget().lock();
@@ -189,7 +191,7 @@ static bool SweepSphere(Vector3 *outNormal, Vehicle::TVehicleBase *vehicle, Vect
                                     hitCharInfo = colliCharInfo->GetOwner();
                                     if (outMoveRecord != NULL && !hitCharInfo.expired()) {
                                         outMoveRecord->Set(hitCharInfo, node->GetTarget(),
-                                                           node->field_0xC);
+                                                           node->m_range);
                                     }
                                 }
                             }
@@ -197,8 +199,8 @@ static bool SweepSphere(Vector3 *outNormal, Vehicle::TVehicleBase *vehicle, Vect
                     }
                 }
                 sphere.m_center += hitNormal * s_depeneMargin;
-                if (hit->fn_80099080() == 1) {
-                    Vector3 diff(sphere.m_center - hit->GetPoint());
+                if (detail->GetContact() == COLLISION_CONTACT_OVERLAPPING) {
+                    Vector3 diff(sphere.m_center - detail->GetPoint());
                     float proj = Dot(diff, hitNormal);
                     if (proj >= 0.0f && diff.LengthSquared() < sphere.m_radius * sphere.m_radius) {
                         Vector3 push(hitNormal * (sphere.m_radius - proj));
@@ -260,9 +262,9 @@ static Vector3 ResolveOverlap(const Vector3 *position, const Vector3 &up, float 
             &sphere, COLLISION_QUERY_LAND, CULLING_GROUP_PLAYER, FilterCallback,
             reinterpret_cast<std::intptr_t>(&filterParam), &extraHits);
         if (hits != NULL) {
-            UnkProbeHit_8001E9BC *hit = hits->GetFirst()->GetHit();
-            if (hit->GetDistance() < radius) {
-                pos = hit->GetPoint() + hit->GetNormal() * pushRadius;
+            CollisionDetail *detail = hits->GetFirst()->GetDetail();
+            if (detail->GetDistance() < radius) {
+                pos = detail->GetPoint() + detail->GetNormal() * pushRadius;
                 delete hits;
                 extraHits.Clear();
                 continue;
@@ -270,18 +272,18 @@ static Vector3 ResolveOverlap(const Vector3 *position, const Vector3 &up, float 
             delete hits;
         }
         bool done = true;
-        for (UnkProbeIterator_80027374 it(extraHits.Begin()); it != extraHits.End(); it++) {
-            UnkProbeHit_8001E9BC *hit = it.node->GetHit();
+        for (CollisionResultIterator it(extraHits.Begin()); it != extraHits.End(); it++) {
+            CollisionDetail *detail = (*it)->GetDetail();
             Line seg;
             seg.start = pos;
-            seg.end = hit->GetPoint();
+            seg.end = detail->GetPoint();
             CollisionResult *ray = collisionManager->FindNearestHit(
                 &seg, COLLISION_QUERY_LAND, CULLING_GROUP_PLAYER, FilterCallback,
                 reinterpret_cast<std::intptr_t>(&filterParam));
             if (ray != NULL) {
                 delete ray;
             } else {
-                pos = hit->GetPoint() + hit->GetNormal() * pushRadius;
+                pos = detail->GetPoint() + detail->GetNormal() * pushRadius;
                 done = false;
                 break;
             }

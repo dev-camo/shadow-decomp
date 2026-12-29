@@ -22,6 +22,7 @@
 using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
+using SonicteamUSA::System::Collision::CollisionDetail;
 using SonicteamUSA::System::Collision::CollisionManager;
 using SonicteamUSA::System::Collision::CollisionResult;
 
@@ -93,9 +94,9 @@ int AttackObject::fn_80198DD8() {
     if (node != 0) {
         /* The hit is read before GetRangeFlags is called, as in the original (USA (GUPE8P)
          * 0x80198E30). */
-        UnkProbeHit_8001E9BC *hit = node->GetHit();
+        CollisionDetail *detail = node->GetDetail();
 
-        result = fn_80190FF8(hit, node->GetRangeFlags());
+        result = fn_80190FF8(detail, node->GetRangeFlags());
         delete node;
     }
     return result;

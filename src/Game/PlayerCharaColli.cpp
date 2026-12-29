@@ -35,8 +35,10 @@
 #include "layout_check.h"
 
 using Sonicteam::System::Geometry::Line;
+using SonicteamUSA::System::Collision::CollisionDetail;
 using SonicteamUSA::System::Collision::CollisionFilterRecord;
 using SonicteamUSA::System::Collision::CollisionManager;
+using SonicteamUSA::System::Collision::CollisionResultIterator;
 
 namespace {
 
@@ -167,12 +169,12 @@ static bool SweepSphere(Vector3 *outNormal, u32 normalMask, u32 includeMask, u32
             pushSum.y = 0.0f;
             pushSum.z = 0.0f;
             float pushCount = 0.0f;
-            for (UnkProbeIterator_80027374 it(hits->Begin()); it != hits->End(); it++) {
-                CollisionResult *node = it.node;
-                UnkProbeHit_8001E9BC *hit = node->GetHit();
+            for (CollisionResultIterator it(hits->Begin()); it != hits->End(); it++) {
+                CollisionResult *node = *it;
+                CollisionDetail *detail = node->GetDetail();
                 bool stopped = false;
-                Vector3 hitNormal(hit->GetNormal());
-                Vector3 hitFaceNormal(hit->GetFaceNormal());
+                Vector3 hitNormal(detail->GetNormal());
+                Vector3 hitFaceNormal(detail->GetFaceNormal());
                 float dot = Dot(hitNormal, slideMotion);
                 if (dot <= 0.0f) {
                     slideMotion -= dot * hitNormal;
@@ -194,8 +196,8 @@ static bool SweepSphere(Vector3 *outNormal, u32 normalMask, u32 includeMask, u32
                     }
                 }
                 sphere.m_center += hitNormal * s_depeneMargin;
-                if (hit->fn_80099080() == 1) {
-                    Vector3 diff(sphere.m_center - hit->GetPoint());
+                if (detail->GetContact() == COLLISION_CONTACT_OVERLAPPING) {
+                    Vector3 diff(sphere.m_center - detail->GetPoint());
                     float proj = Dot(diff, hitNormal);
                     float targetDist = sphere.m_radius + s_depeneMargin;
                     if (proj >= 0.0f && diff.LengthSquared() < targetDist * targetDist) {
@@ -233,7 +235,7 @@ static bool SweepSphere(Vector3 *outNormal, u32 normalMask, u32 includeMask, u32
                     hitCharInfo = colliCharInfo->GetOwner();
                 }
                 if (outMoveRecord != NULL && !hitCharInfo.expired()) {
-                    outMoveRecord->Set(hitCharInfo, node->GetTarget(), node->field_0xC);
+                    outMoveRecord->Set(hitCharInfo, node->GetTarget(), node->m_range);
                 }
                 if (player->m_collisionEventHandler) {
                     Player::CollisionEventArgs args;
@@ -345,9 +347,9 @@ static Vector3 ResolveOverlap(const boost::shared_ptr<Player::PlayerBase> &playe
             &sphere, COLLISION_QUERY_LAND, CULLING_GROUP_PLAYER, FilterCallback,
             reinterpret_cast<std::intptr_t>(&filterParam), &extraHits);
         if (hits != NULL) {
-            UnkProbeHit_8001E9BC *hit = hits->GetFirst()->GetHit();
-            if (hit->GetDistance() < radius) {
-                pos = hit->GetPoint() + hit->GetNormal() * pushRadius;
+            CollisionDetail *detail = hits->GetFirst()->GetDetail();
+            if (detail->GetDistance() < radius) {
+                pos = detail->GetPoint() + detail->GetNormal() * pushRadius;
                 delete hits;
                 extraHits.Clear();
                 continue;
@@ -355,18 +357,18 @@ static Vector3 ResolveOverlap(const boost::shared_ptr<Player::PlayerBase> &playe
             delete hits;
         }
         bool done = true;
-        for (UnkProbeIterator_80027374 it(extraHits.Begin()); it != extraHits.End(); it++) {
-            UnkProbeHit_8001E9BC *hit = it.node->GetHit();
+        for (CollisionResultIterator it(extraHits.Begin()); it != extraHits.End(); it++) {
+            CollisionDetail *detail = (*it)->GetDetail();
             Line seg;
             seg.start = pos;
-            seg.end = hit->GetPoint();
+            seg.end = detail->GetPoint();
             CollisionResult *ray = collisionManager->FindNearestHit(
                 &seg, COLLISION_QUERY_LAND, CULLING_GROUP_PLAYER, FilterCallback,
                 reinterpret_cast<std::intptr_t>(&filterParam));
             if (ray != NULL) {
                 delete ray;
             } else {
-                pos = hit->GetPoint() + hit->GetNormal() * pushRadius;
+                pos = detail->GetPoint() + detail->GetNormal() * pushRadius;
                 done = false;
                 break;
             }
@@ -453,16 +455,16 @@ float FindLineHit(const boost::shared_ptr<Player::PlayerBase> &player, Vector3 *
         &segment, COLLISION_QUERY_ALL, group, FilterCallback,
         reinterpret_cast<std::intptr_t>(&filterParam));
     if (result != NULL) {
-        UnkProbeHit_8001E9BC *hit = result->GetHit();
-        float dist = hit->GetDistance();
+        CollisionDetail *detail = result->GetDetail();
+        float dist = detail->GetDistance();
         if (dist <= 0.0f) {
             dist = -1.0f;
         } else {
             if (outPoint != NULL) {
-                *outPoint = hit->GetPoint();
+                *outPoint = detail->GetPoint();
             }
             if (outNormal != NULL) {
-                *outNormal = hit->GetNormal();
+                *outNormal = detail->GetNormal();
             }
             if (outColli != NULL) {
                 outColli->reset();
@@ -475,7 +477,7 @@ float FindLineHit(const boost::shared_ptr<Player::PlayerBase> &player, Vector3 *
                 *outAttribute = result->GetRangeAttr();
             }
             if (outKind != NULL) {
-                *outKind = result->GetRangeKind();
+                *outKind = result->GetSurfaceKind();
             }
         }
         delete result;
@@ -643,8 +645,8 @@ bool CanStartChaosControl(const Vector3 &position) {
     CollisionResultList *hits = collisionManager->FindHits(&sphere, COLLISION_QUERY_OBJECTS,
                                                            CULLING_GROUP_ALL, NULL, 0, NULL);
     if (hits != NULL) {
-        for (UnkProbeIterator_80027374 it(hits->Begin()); it != hits->End(); it++) {
-            boost::shared_ptr<CharaColliBase> base = it.node->GetTarget().lock();
+        for (CollisionResultIterator it(hits->Begin()); it != hits->End(); it++) {
+            boost::shared_ptr<CharaColliBase> base = (*it)->GetTarget().lock();
             if (base) {
                 boost::shared_ptr<CharInfo> info = manager->GetOwner(base).lock();
                 if (info) {
@@ -832,8 +834,8 @@ void PlayerCharaColliImpl::Update() {
         boost::shared_ptr<CharInfo> filterInfo = m_touchFilter.lock();
         m_touchedCharInfo.reset();
 
-        for (UnkProbeIterator_80027374 it(hitList->Begin()); it != hitList->End(); it++) {
-            boost::weak_ptr<CharaColliBase> colliWeak = it.node->GetTarget();
+        for (CollisionResultIterator it(hitList->Begin()); it != hitList->End(); it++) {
+            boost::weak_ptr<CharaColliBase> colliWeak = (*it)->GetTarget();
             boost::shared_ptr<CharInfo> info = manager->GetOwner(colliWeak).lock();
             if (info && !m_player->m_options->Contains(info)) {
                 switch (info->GetId()) {

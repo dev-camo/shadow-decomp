@@ -53,19 +53,19 @@ class RangeBox : public RangeBase {
     virtual void UnkSlot8(float x, float y, float z);
     virtual ~RangeBox();
     virtual bool UnkSlot10(const Sonicteam::System::Geometry::Line *segment,
-                           UnkProbeHitPart_8001E9E8 *info);
+                           Collision::CollisionHitInfo *info);
     virtual bool UnkSlot11(const Sonicteam::System::Geometry::Line *segment,
-                           UnkProbeHitPart_8001E9E8 *info);
-    virtual bool UnkSlot12(const UnkSphere_80021C04 &sphere, UnkProbeHitPart_8001E9E8 *info);
+                           Collision::CollisionHitInfo *info);
+    virtual bool UnkSlot12(const UnkSphere_80021C04 &sphere, Collision::CollisionHitInfo *info);
     virtual bool UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
-                           UnkProbeHitPart_8001E9E8 *info);
+                           Collision::CollisionHitInfo *info);
     /* Empty in this class. */
     virtual void DrawDebug();
     /* Runs the test for other's kind (RangeBase's word at 0x14) from the table at 0x805E36A0:
      * sphere (0) or box (1). other must be one of those kinds, unchecked. */
     virtual bool UnkSlot16(RangeBase *other);
-    virtual bool UnkSlot17(RangeBase *other, UnkProbeHitPart_8001E9E8 *info,
-                           UnkProbeHitPart_8001E9E8 *otherInfo);
+    virtual bool UnkSlot17(RangeBase *other, Collision::CollisionHitInfo *info,
+                           Collision::CollisionHitInfo *otherInfo);
     /* Rebuilds the world matrix from the box's centre and rotation placed at position and rotation
      * in the given order, stores its translation in RangeBase's vector at 0x4 and its inverse at
      * 0x84. */
@@ -125,14 +125,14 @@ class RangeBox : public RangeBase {
     void fn_80029DA8(const Vector3 *point, int *x, int *y, int *z, int *region);
     /* Tests the sphere of centre center (in the box's own space) and radius against the box
      * (0x8002A704; placeholder name). info may be null. */
-    bool fn_8002A704(const Vector3 *center, UnkProbeHitPart_8001E9E8 *info, float radius);
+    bool fn_8002A704(const Vector3 *center, Collision::CollisionHitInfo *info, float radius);
     /* The unit normal of the face of a box of half sizes halfSize nearest to point, both in the
      * box's own space (0x8002CD30; placeholder name). */
     Vector3 fn_8002CD30(const Vector3 *point, const Vector3 *halfSize);
     /* Tests segment (in the box's own space) against the box (0x8002CFAC; placeholder name). info
      * may be null. */
     bool fn_8002CFAC(const Sonicteam::System::Geometry::Line *segment,
-                     UnkProbeHitPart_8001E9E8 *info);
+                     Collision::CollisionHitInfo *info);
 
     /* 0x2C */ UnkBox_8002DBC8 m_box;
     /* 0x54 */ Matrix34 m_world;

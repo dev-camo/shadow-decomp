@@ -207,7 +207,7 @@ void WallHang::OnCollision(CollisionEventArgs &event) {
     SonicteamUSA::System::Collision::CollisionResult *result = event.result;
     u32 attr = result->GetRangeAttr();
     if (attr & g_wallHangAttribute) {
-        m_wallNormal = result->GetHit()->GetFaceNormal();
+        m_wallNormal = result->GetDetail()->GetFaceNormal();
         AlignToWall(m_wallNormal);
         m_wallHitCount++;
     }

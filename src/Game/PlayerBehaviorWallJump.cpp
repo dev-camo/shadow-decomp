@@ -14,6 +14,7 @@
 #include "boost/bind.hpp"
 
 using Sonicteam::System::Geometry::Line;
+using SonicteamUSA::System::Collision::CollisionDetail;
 
 namespace Player {
 namespace Behavior {
@@ -106,14 +107,14 @@ bool WallJump::HitsHangWall(const Vector3 &position, const Vector3 &offset) {
 
 void WallJump::OnCollision(CollisionEventArgs &event) {
     SonicteamUSA::System::Collision::CollisionResult *result = event.result;
-    UnkProbeHit_8001E9BC *hit = result->GetHit();
+    CollisionDetail *detail = result->GetDetail();
     u32 attr = result->GetRangeAttr();
-    if (Dot(hit->GetNormal(), m_prevVel) > 0.0f) {
+    if (Dot(detail->GetNormal(), m_prevVel) > 0.0f) {
         return;
     }
     if (!m_player->m_status.Test(PlayerStatus::Gravity) && (attr & g_noWallHangAttribute) == 0 &&
         (attr & g_wallHangAttribute) != 0) {
-        Vector3 normal(hit->GetFaceNormal());
+        Vector3 normal(detail->GetFaceNormal());
         m_player->m_executer->ChangeBehavior(InitializeArgsWallHang(normal, event.charInfo));
     } else {
         m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Fall));

@@ -17,6 +17,7 @@
 #include <cmath>
 
 using Sonicteam::System::Geometry::Line;
+using SonicteamUSA::System::Collision::CollisionHitInfo;
 
 UnkCapsule_80030A5C::UnkCapsule_80030A5C(const Vector3 &center, const Angle3 &rotation,
                                          RotateOrder order, float halfLength, float radius)
@@ -56,8 +57,8 @@ bool RangeCapsule::UnkSlot16(RangeBase *other) {
     return s_tests[other->field_0x14](this, other);
 }
 
-bool RangeCapsule::UnkSlot17(RangeBase *other, UnkProbeHitPart_8001E9E8 *info,
-                             UnkProbeHitPart_8001E9E8 *otherInfo) {
+bool RangeCapsule::UnkSlot17(RangeBase *other, CollisionHitInfo *info,
+                             CollisionHitInfo *otherInfo) {
     switch (other->field_0x14) {
     case 0: {
         bool hit = false;
@@ -72,7 +73,7 @@ bool RangeCapsule::UnkSlot17(RangeBase *other, UnkProbeHitPart_8001E9E8 *info,
     return false;
 }
 
-bool RangeCapsule::UnkSlot10(const Line *segment, UnkProbeHitPart_8001E9E8 *info) {
+bool RangeCapsule::UnkSlot10(const Line *segment, CollisionHitInfo *info) {
     if (fn_8002F2C0() < 0.0001f) {
         return fn_800356A4(field_0x4, segment, info, m_capsule.GetRadius());
     }
@@ -108,7 +109,7 @@ bool RangeCapsule::UnkSlot10(const Line *segment, UnkProbeHitPart_8001E9E8 *info
                 /* The original takes this normal from the axis's start to the segment's end,
                  * where the other cap uses the segment's start minus that cap's centre. */
                 info->SetNormal((segment->end - m_axis.start).Normalized());
-                info->m_kind = PROBE_HIT_INSIDE;
+                info->m_kind = COLLISION_HIT_INSIDE;
             }
             return true;
         }
@@ -179,7 +180,7 @@ bool RangeCapsule::UnkSlot10(const Line *segment, UnkProbeHitPart_8001E9E8 *info
 }
 
 bool RangeCapsule::fn_8003022C(const Vector3 &center, const Vector3 &direction, const Line *segment,
-                               UnkProbeHitPart_8001E9E8 *info) {
+                               CollisionHitInfo *info) {
     float radiusSq = m_capsule.GetRadius() * m_capsule.GetRadius();
     Vector3 closest;
     bool hit = DistanceSquaredToSegment(&center, segment, &closest) < radiusSq;
@@ -196,13 +197,13 @@ bool RangeCapsule::fn_8003022C(const Vector3 &center, const Vector3 &direction, 
             info->m_distance = Distance(closest, segment->start);
             info->SetSeparation(info->GetDistance());
             info->SetNormal((closest - center).Normalized());
-            info->m_kind = PROBE_HIT_FACE;
+            info->m_kind = COLLISION_HIT_FACE;
         }
     }
     return hit;
 }
 
-bool RangeCapsule::fn_8002FF34(const Line *segment, bool *inside, UnkProbeHitPart_8001E9E8 *info) {
+bool RangeCapsule::fn_8002FF34(const Line *segment, bool *inside, CollisionHitInfo *info) {
     *inside = false;
     Vector3 worldDelta = segment->end - segment->start;
     Vector3 start = m_inverseWorld * segment->start;
@@ -218,7 +219,7 @@ bool RangeCapsule::fn_8002FF34(const Line *segment, bool *inside, UnkProbeHitPar
                 radial.Normalize();
                 Vector3 normal(radial.x, radial.y, 0.0f);
                 info->SetNormal(m_world.TransformDirection(normal).Normalized());
-                info->m_kind = PROBE_HIT_INSIDE;
+                info->m_kind = COLLISION_HIT_INSIDE;
             }
             return true;
         }
@@ -248,7 +249,7 @@ bool RangeCapsule::fn_8002FF34(const Line *segment, bool *inside, UnkProbeHitPar
                     radial.Normalize();
                     point.Set(radial.x, radial.y, 0.0f);
                     info->SetNormal(m_world.TransformDirection(point));
-                    info->m_kind = PROBE_HIT_FACE;
+                    info->m_kind = COLLISION_HIT_FACE;
                 }
                 return true;
             }
@@ -259,7 +260,7 @@ bool RangeCapsule::fn_8002FF34(const Line *segment, bool *inside, UnkProbeHitPar
     return false;
 }
 
-bool RangeCapsule::UnkSlot11(const Line *segment, UnkProbeHitPart_8001E9E8 *info) {
+bool RangeCapsule::UnkSlot11(const Line *segment, CollisionHitInfo *info) {
     if (fn_8002F2C0() < 0.0001f) {
         return fn_80035840(field_0x4, segment, info, m_capsule.GetRadius());
     }
@@ -295,7 +296,7 @@ bool RangeCapsule::UnkSlot11(const Line *segment, UnkProbeHitPart_8001E9E8 *info
                 /* The original takes this normal from the axis's start to the segment's end,
                  * where the other cap uses the segment's start minus that cap's centre. */
                 info->SetNormal((segment->end - m_axis.start).Normalized());
-                info->m_kind = PROBE_HIT_INSIDE;
+                info->m_kind = COLLISION_HIT_INSIDE;
             }
             return true;
         }
@@ -366,7 +367,7 @@ bool RangeCapsule::UnkSlot11(const Line *segment, UnkProbeHitPart_8001E9E8 *info
 }
 
 bool RangeCapsule::fn_8002F97C(const Vector3 &center, const Vector3 &direction, const Line *segment,
-                               UnkProbeHitPart_8001E9E8 *info) {
+                               CollisionHitInfo *info) {
     float radiusSq = m_capsule.GetRadius() * m_capsule.GetRadius();
     Vector3 closest;
     float distanceSq;
@@ -383,18 +384,18 @@ bool RangeCapsule::fn_8002F97C(const Vector3 &center, const Vector3 &direction, 
             info->m_distance = std::fabs(closest.y - segment->start.y);
             info->SetSeparation(info->GetDistance());
             info->SetNormal((closest - center).Normalized());
-            info->m_kind = PROBE_HIT_FACE;
+            info->m_kind = COLLISION_HIT_FACE;
         }
     }
     return hit;
 }
 
-bool RangeCapsule::UnkSlot12(const UnkSphere_80021C04 &sphere, UnkProbeHitPart_8001E9E8 *info) {
+bool RangeCapsule::UnkSlot12(const UnkSphere_80021C04 &sphere, CollisionHitInfo *info) {
     return fn_8002E4F4(&m_axis, &sphere, info, m_capsule.GetRadius(), m_capsule.GetHalfLength());
 }
 
 bool RangeCapsule::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
-                             UnkProbeHitPart_8001E9E8 *info) {
+                             CollisionHitInfo *info) {
     float reach = 0.001f + (sphere->m_radius + field_0x10);
     Line sweep(sphere->m_center, sphere->m_center + *motion);
     if (DistanceSquaredToSegment(&field_0x4, &sweep, NULL) > reach * reach) {
@@ -647,7 +648,7 @@ bool TestCapsule(RangeBase *range, RangeBase *other) {
 } // namespace SonicteamUSA
 
 extern "C" bool fn_8002E4F4(const Line *segment, const UnkSphere_80021C04 *sphere,
-                            UnkProbeHitPart_8001E9E8 *info, float radius, float halfLength) {
+                            CollisionHitInfo *info, float radius, float halfLength) {
     if (halfLength < 0.0001f) {
         return fn_80035010((segment->start + segment->end) * 0.5f, *sphere, info, radius);
     }
@@ -667,10 +668,10 @@ extern "C" bool fn_8002E4F4(const Line *segment, const UnkSphere_80021C04 *spher
                 info->m_distance = 0.0f;
                 info->SetSeparation(-sphere->m_radius - (radius - std::sqrt(distanceSq)));
                 if (0.0f == distanceSq) {
-                    info->m_kind = PROBE_HIT_COINCIDENT;
+                    info->m_kind = COLLISION_HIT_COINCIDENT;
                     info->SetNormal(g_defaultHitNormal);
                 } else {
-                    info->m_kind = PROBE_HIT_INSIDE;
+                    info->m_kind = COLLISION_HIT_INSIDE;
                     info->SetNormal((sphere->m_center - segment->start).Normalized());
                 }
             }
@@ -683,7 +684,7 @@ extern "C" bool fn_8002E4F4(const Line *segment, const UnkSphere_80021C04 *spher
                 info->SetNormal(normal);
                 info->m_distance = std::sqrt(distanceSq) - radius;
                 info->SetSeparation(std::sqrt(distanceSq) - radius - sphere->m_radius);
-                info->m_kind = PROBE_HIT_FACE;
+                info->m_kind = COLLISION_HIT_FACE;
             }
             return true;
         }
@@ -698,10 +699,10 @@ extern "C" bool fn_8002E4F4(const Line *segment, const UnkSphere_80021C04 *spher
                 info->m_distance = 0.0f;
                 info->SetSeparation(-sphere->m_radius - (radius - std::sqrt(distanceSq)));
                 if (0.0f == distanceSq) {
-                    info->m_kind = PROBE_HIT_COINCIDENT;
+                    info->m_kind = COLLISION_HIT_COINCIDENT;
                     info->SetNormal(g_defaultHitNormal);
                 } else {
-                    info->m_kind = PROBE_HIT_INSIDE;
+                    info->m_kind = COLLISION_HIT_INSIDE;
                     info->SetNormal((sphere->m_center - segment->end).Normalized());
                 }
             }
@@ -714,7 +715,7 @@ extern "C" bool fn_8002E4F4(const Line *segment, const UnkSphere_80021C04 *spher
                 info->SetNormal(normal);
                 info->m_distance = std::sqrt(distanceSq) - radius;
                 info->SetSeparation(std::sqrt(distanceSq) - radius - sphere->m_radius);
-                info->m_kind = PROBE_HIT_FACE;
+                info->m_kind = COLLISION_HIT_FACE;
             }
             return true;
         }
@@ -729,10 +730,10 @@ extern "C" bool fn_8002E4F4(const Line *segment, const UnkSphere_80021C04 *spher
             info->m_distance = 0.0f;
             info->SetSeparation(-sphere->m_radius - (radius - std::sqrt(distanceSq)));
             if (0.0f == distanceSq) {
-                info->m_kind = PROBE_HIT_COINCIDENT;
+                info->m_kind = COLLISION_HIT_COINCIDENT;
                 info->SetNormal(g_defaultHitNormal);
             } else {
-                info->m_kind = PROBE_HIT_INSIDE;
+                info->m_kind = COLLISION_HIT_INSIDE;
                 info->SetNormal((sphere->m_center - nearest).Normalized());
             }
         }
@@ -745,7 +746,7 @@ extern "C" bool fn_8002E4F4(const Line *segment, const UnkSphere_80021C04 *spher
             info->SetNormal(normal);
             info->m_distance = std::sqrt(distanceSq) - radius;
             info->SetSeparation(std::sqrt(distanceSq) - radius - sphere->m_radius);
-            info->m_kind = PROBE_HIT_FACE;
+            info->m_kind = COLLISION_HIT_FACE;
         }
         return true;
     }
@@ -753,7 +754,7 @@ extern "C" bool fn_8002E4F4(const Line *segment, const UnkSphere_80021C04 *spher
 }
 
 extern "C" bool fn_8002DFB4(const Line *edge, const UnkSphere_80021C04 *sphere, Vector3 *motion,
-                            UnkProbeHitPart_8001E9E8 *info, float radius, float halfLength) {
+                            CollisionHitInfo *info, float radius, float halfLength) {
     if (halfLength < 0.0001f) {
         return fn_80034C1C((edge->start + edge->end) * 0.5f, sphere, motion, info, radius);
     }
@@ -800,8 +801,8 @@ extern "C" bool fn_8002DFB4(const Line *edge, const UnkSphere_80021C04 *sphere, 
                 info->SetPoint(hitPoint + info->m_normal * radius + edge->start);
                 info->m_distance = sphere->m_radius;
                 info->SetSeparation(0.0f);
-                info->field_0x34 = 0;
-                info->m_kind = PROBE_HIT_FACE;
+                info->m_contact = COLLISION_CONTACT_TOUCHING;
+                info->m_kind = COLLISION_HIT_FACE;
             }
             return true;
         }
@@ -824,8 +825,8 @@ extern "C" bool fn_8002DFB4(const Line *edge, const UnkSphere_80021C04 *sphere, 
             info->SetPoint(hitPoint + info->m_normal * radius + edge->start);
             info->m_distance = sphere->m_radius;
             info->SetSeparation(0.0f);
-            info->field_0x34 = 0;
-            info->m_kind = PROBE_HIT_FACE;
+            info->m_contact = COLLISION_CONTACT_TOUCHING;
+            info->m_kind = COLLISION_HIT_FACE;
         }
         return true;
     }

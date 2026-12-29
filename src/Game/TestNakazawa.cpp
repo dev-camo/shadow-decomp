@@ -13,6 +13,7 @@
 using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 using SonicteamUSA::System::Collision::CollisionResult;
+using SonicteamUSA::System::Collision::CollisionResultIterator;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
 class TestNakazawa : public Task {
@@ -83,16 +84,16 @@ void TestNakazawa::Update(float dt) {
         CollisionResultList *hits = CollisionManagerSingleton::Instance()->FindHits(
             &probe, COLLISION_QUERY_LAND, CULLING_GROUP_ALL, 0, 0);
         if (hits != 0) {
-            UnkProbeIterator_80027374 iterator(hits->Begin());
+            CollisionResultIterator iterator(hits->Begin());
 
             while (iterator != hits->End()) {
-                CollisionResult *node = *iterator;
+                CollisionResult *result = *iterator;
 
-                if (node != 0) {
-                    boost::shared_ptr<CharaColliBase> target = node->GetTarget().lock();
+                if (result != 0) {
+                    boost::shared_ptr<CharaColliBase> target = result->GetTarget().lock();
 
                     if (target.get() != 0) {
-                        Vector3 hitPoint = node->GetHit()->GetPoint();
+                        Vector3 hitPoint = result->GetDetail()->GetPoint();
                         break;
                     }
                 }

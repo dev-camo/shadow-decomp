@@ -39,7 +39,9 @@ using SonicteamUSA::System::Camera::CameraView;
 using SonicteamUSA::System::Camera::GetViewAngleScale;
 using SonicteamUSA::System::Camera::ProjectPosition;
 using SonicteamUSA::System::Camera::ViewAngles;
+using SonicteamUSA::System::Collision::CollisionDetail;
 using SonicteamUSA::System::Collision::CollisionResult;
+using SonicteamUSA::System::Collision::CollisionResultIterator;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
 /* No function reads the first one. */
@@ -561,7 +563,7 @@ bool GeneralImpl::PlaceEye(const Vector3 &direction, const Vector3 &center, floa
 
     if (list.get() != NULL) {
         /* The original makes this iterator, too, and does not use it. */
-        UnkProbeIterator_80027374 iterator(list->Begin());
+        CollisionResultIterator iterator(list->Begin());
 
         eye = center + motion;
 
@@ -641,18 +643,18 @@ void GeneralImpl::TurnAwayFromOccluder(float dt) {
     boost::shared_ptr<CollisionResultList> list(CollisionManagerSingleton::Instance()->FindHits(
         &line, COLLISION_QUERY_LAND, CULLING_GROUP_CAMERA, Collision::IsOccluder, 0));
 
-    /* Only the list is tested: a non-null list must have a first node with a valid hit record. */
+    /* Only the list is tested: a non-null list must have a first result with a detail. */
     if (list.get() != NULL) {
         /* The original also makes an iterator and a copy of the hit's point, and uses neither. It
          * calls the iterator's converting constructor out of line (USA (GUPE8P) 0x801C2E68), which
-         * the assignment from the node produces, and then reads the first result through the
+         * the assignment of Begin()'s result produces, and then reads the first result through the
          * list. */
-        UnkProbeIterator_80027374 iterator;
+        CollisionResultIterator iterator;
 
         iterator = list->Begin();
-        UnkProbeHit_8001E9BC *hit = list.get()->first->GetHit();
-        Vector3 hitPosition(hit->GetPoint());
-        const Vector3 &normal = hit->GetNormal();
+        CollisionDetail *detail = list.get()->m_first->GetDetail();
+        Vector3 hitPosition(detail->GetPoint());
+        const Vector3 &normal = detail->GetNormal();
 
         if (m_updateFlags.Test(UPDATE_FLAG_SUB_STICK)) {
             Vector3 direction(m_view.m_eye - m_center);
@@ -787,9 +789,9 @@ void GeneralImpl::MoveParallel(float dt) {
         boost::shared_ptr<CollisionResult> hit(
             Collision::FindObstacle(m_center, m_view.m_eye + direction * s_eyeRadius));
 
-        /* Only the result is tested: a non-null result must hold a valid hit record. */
+        /* Only the result is tested: a non-null result must have a detail. */
         if (hit.get() != NULL) {
-            Vector3 hitPosition(hit.get()->GetHit()->GetPoint());
+            Vector3 hitPosition(hit.get()->GetDetail()->GetPoint());
 
             hitPosition += direction * -s_eyeRadius;
 

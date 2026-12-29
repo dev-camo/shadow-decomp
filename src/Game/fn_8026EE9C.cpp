@@ -6,8 +6,11 @@
 #include "Game/CollisionManager.h"
 #include "Game/NearZero.h"
 
+using SonicteamUSA::System::Collision::CollisionDetail;
 using SonicteamUSA::System::Collision::CollisionFilter;
+using SonicteamUSA::System::Collision::CollisionHitInfo;
 using SonicteamUSA::System::Collision::CollisionManager;
+using SonicteamUSA::System::Collision::CollisionResultIterator;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
 bool SlideSphereThroughCollision(Vector3 *velocity, Vector3 *position, Vector3 *motion,
@@ -70,10 +73,10 @@ bool SlideSphereThroughCollision(Vector3 *velocity, Vector3 *position, Vector3 *
 Vector3 ClipSphereSlideMotion(Vector3 *velocity, const Vector3 *motion, CollisionResultList *hits,
                               bool *blocked) {
     Vector3 result(*motion);
-    UnkProbeIterator_80027374 iterator;
+    CollisionResultIterator iterator;
 
     for (iterator = hits->Begin(); iterator != hits->End(); iterator++) {
-        Vector3 normal(iterator.node->GetHit()->GetNormal());
+        Vector3 normal((*iterator)->GetDetail()->GetNormal());
         float motionAlong = Dot(result, normal);
         float velocityAlong = Dot(*velocity, normal);
 
@@ -92,17 +95,17 @@ Vector3 ComputeSphereCollisionPush(CollisionResultList *hits) {
         return g_zeroVector;
     }
 
-    UnkProbeIterator_80027374 iterator;
+    CollisionResultIterator iterator;
     Vector3 offset(g_zeroVector);
     Vector3 push(g_zeroVector);
 
     for (iterator = hits->Begin(); iterator != hits->End(); iterator++) {
-        UnkProbeHit_8001E9BC *hit = iterator.node->GetHit();
-        const UnkProbeHitPart_8001E9E8 *part = &hit->m_info;
-        Vector3 normal(hit->GetNormal());
+        CollisionDetail *detail = (*iterator)->GetDetail();
+        const CollisionHitInfo *info = &detail->m_info;
+        Vector3 normal(detail->GetNormal());
 
-        if (hit->fn_80099080() == 1 && part->GetSeparation() < 0.0f) {
-            push += normal * -part->GetSeparation();
+        if (detail->GetContact() == COLLISION_CONTACT_OVERLAPPING && info->GetSeparation() < 0.0f) {
+            push += normal * -info->GetSeparation();
         }
         offset += normal * 0.02f;
     }

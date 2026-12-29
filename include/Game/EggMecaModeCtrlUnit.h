@@ -181,8 +181,8 @@ class EggMecaModeCtrlUnit_WAIT : public EggMecaCtrlUnit {
             return true;
         }
         bool clear = false;
-        if (hit->GetHit() != 0) {
-            Vector3 hitPosition(hit->GetHit()->GetPoint());
+        if (hit->GetDetail() != 0) {
+            Vector3 hitPosition(hit->GetDetail()->GetPoint());
             clear =
                 Vector3(hitPosition - m_eggMecaParam->m_targetPosition).LengthSquared() < 100.0f;
         }

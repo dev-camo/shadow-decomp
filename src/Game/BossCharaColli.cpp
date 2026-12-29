@@ -19,6 +19,8 @@
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 using SonicteamUSA::System::CharaColli::CharaColliManager;
+using SonicteamUSA::System::Collision::CollisionDetail;
+using SonicteamUSA::System::Collision::CollisionResultIterator;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
 /* The boss's resource is registered under key RESOURCE_BOSS (for example by HeavyDog0410's
@@ -118,14 +120,14 @@ void UnkBossCharaColliImpl_8017956C::Update(float arg) {
 
         if (hits != 0) {
             Vector3 push(g_zeroVector);
-            UnkProbeIterator_80027374 iterator;
+            CollisionResultIterator iterator;
 
             for (iterator = hits->Begin(); iterator != hits->End(); iterator++) {
-                UnkProbeHit_8001E9BC *hit = iterator.node->GetHit();
-                if (hit != 0) {
-                    Vector3 normal(hit->GetFaceNormal());
+                CollisionDetail *detail = (*iterator)->GetDetail();
+                if (detail != 0) {
+                    Vector3 normal(detail->GetFaceNormal());
 
-                    normal *= -hit->m_info.GetSeparation();
+                    normal *= -detail->m_info.GetSeparation();
                     push += normal;
                 }
             }

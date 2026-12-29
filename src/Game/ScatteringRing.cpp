@@ -39,6 +39,7 @@
 
 using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::Collision::CollisionResult;
+using SonicteamUSA::System::Collision::CollisionResultIterator;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
 /* Declared in ScatteringRing.h. */
@@ -230,11 +231,11 @@ float ScatteringRing::GetGroundHeight(const Vector3 &position) {
         &segment, COLLISION_QUERY_LAND, CULLING_GROUP_ALL, 0, 0);
 
     if (hits != 0) {
-        for (UnkProbeIterator_80027374 it(hits->Begin()); it != hits->End(); ++it) {
-            CollisionResult *node = *it;
+        for (CollisionResultIterator it(hits->Begin()); it != hits->End(); ++it) {
+            CollisionResult *result = *it;
 
-            if (node != 0 && node->field_0xC != 0 && node->GetHit() != 0) {
-                Vector3 point(node->GetHit()->GetPoint());
+            if (result != 0 && result->m_range != 0 && result->GetDetail() != 0) {
+                Vector3 point(result->GetDetail()->GetPoint());
 
                 delete hits;
                 return point.y;

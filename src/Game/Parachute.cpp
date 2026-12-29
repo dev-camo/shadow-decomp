@@ -178,7 +178,7 @@ void Parachute::UpdateMotion(float dt) {
         &segment, COLLISION_QUERY_ALL, CULLING_GROUP_8, IsGround, 0);
 
     if (hit != 0) {
-        if (hit->GetHit() != 0) {
+        if (hit->GetDetail() != 0) {
             m_stateFlags.Set(FLAG_RELEASED);
             m_stateFlags.Reset(FLAG_MOVING);
             m_state = STATE_RELEASE;
