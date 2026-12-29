@@ -2,8 +2,8 @@
 #define GAME_TEXTUREUVANIMMANAGER_H
 
 #include "Game/Singleton.h"
-#include "Game/UnkString_8004F888.h"
 #include <dolphin/types.h>
+#include <string>
 #include <map>
 #include "layout_check.h"
 

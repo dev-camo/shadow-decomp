@@ -4,8 +4,8 @@
 #include "Game/Resource.h"
 #include "Game/ResourceOneFile.h"
 #include "Game/ResourceRequest.h"
-#include "Game/UnkString_8004F888.h"
 #include <cstring>
+#include <string>
 #include <vector>
 #include "layout_check.h"
 

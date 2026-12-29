@@ -24,13 +24,13 @@
 #include "Game/ResourceManager.h"
 #include "Game/RpAtomicMCC.h"
 #include "Game/Render.h"
-#include "Game/UnkString_8004F888.h"
 #include "Game/ResourceRequest.h"
 #include "Game/Geometry.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
+#include <string>
 #include "layout_check.h"
 
 class CircusPole : public Gadget {

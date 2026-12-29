@@ -91,7 +91,6 @@
 #include "Game/CameraScreenManager.h"
 #include "Game/AudioLoopManager.h"
 #include "Game/AudioManager.h"
-#include "Game/UnkString_8004F888.h"
 #include "Game/GadgetMultiTrigerManager.h"
 #include "Game/VertexFormats.h"
 #include "Game/CollisionResultPool.h"
@@ -112,6 +111,7 @@
 #include <dolphin/types.h>
 #include <map>
 #include <set>
+#include <string>
 #include "layout_check.h"
 
 using Sonicteam::System::CreateStatic;

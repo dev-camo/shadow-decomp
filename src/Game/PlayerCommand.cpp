@@ -44,11 +44,11 @@
 #include "Game/fn_80169BB0.h"
 #include "Game/AudioManager.h"
 #include "Game/NearZero.h"
-#include "Game/UnkString_8004F888.h"
 #include "Game/WeaponBase.h"
 #include "Game/SoundId.h"
 #include "layout_check.h"
 #include <cstdio>
+#include <string>
 
 namespace {
 

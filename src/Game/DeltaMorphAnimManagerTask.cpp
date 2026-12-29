@@ -4,10 +4,10 @@
 #include "Game/DeltaMorphAnimManagerTask.h"
 #include "Game/Task.h"
 #include "Game/DeltaMorphAnimManager.h"
-#include "Game/UnkString_8004F888.h"
 #include "Game/RpAtomicMCC.h"
 #include "Game/TaskManager.h"
 #include <cstring>
+#include <string>
 
 /* 0x34 bytes that fn_801DDE9C clears and whose first two words it sets to -1 (placeholder; nothing
  * else in the game reads or writes them, so their layout is not known). */

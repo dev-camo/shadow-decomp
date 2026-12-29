@@ -2,8 +2,8 @@
 #define GAME_RESOURCEONEFILE_H
 
 #include <cstring>
+#include <string>
 #include "Game/Resource.h"
-#include "Game/UnkString_8004F888.h"
 #include "Game/BitSet.h"
 #include "layout_check.h"
 

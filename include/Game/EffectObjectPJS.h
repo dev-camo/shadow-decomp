@@ -2,7 +2,7 @@
 #define GAME_EFFECTOBJECTPJS_H
 
 #include "Game/EffectObjectUSA.h"
-#include "Game/UnkString_8004F888.h"
+#include <string>
 #include "layout_check.h"
 
 namespace Effect {

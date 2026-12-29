@@ -8,7 +8,6 @@
 #include "Game/TVehicleCarMove.h"
 #include "Game/Vehicle.h"
 #include "Game/ResourceManager.h"
-#include "Game/UnkString_8004F888.h"
 #include "Game/MotionBinding.h"
 #include "Game/LandManager.h"
 #include "Game/Random.h"
@@ -18,6 +17,7 @@
 #include "rw/rpworld.h"
 #include <cstdio>
 #include <cstring>
+#include <string>
 
 using namespace Vehicle;
 
