@@ -22,7 +22,6 @@
 #include "Game/ClumpAttribute.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/ScatteringWeapon.h"
-#include "Game/fn_801F8040.h"
 #include "Game/Geometry.h"
 #include "Game/MotionControl.h"
 #include "Game/MotionCallbackContainer.h"

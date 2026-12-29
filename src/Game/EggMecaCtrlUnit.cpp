@@ -24,7 +24,7 @@
 #include "Game/ClumpAttribute.h"
 #include "Game/PlayerUtility.h"
 #include "Game/fn_80169BB0.h"
-#include "Game/fn_801F8040.h"
+#include "Game/ScaledSinCos.h"
 #include "Game/Geometry.h"
 #include "Game/MotionControl.h"
 #include "Game/MotionCallbackContainer.h"
@@ -848,8 +848,8 @@ bool EggMecaCtrlUnit_IronBall::CalcThrowVelocity(const Vector3 *start, const Vec
      * result of the subtraction to another temporary first (USA (GUPE8P) 0x802A3570). */
     float speed =
         Vector2(Vector2(start->x, start->z) - Vector2(target->x, target->z)).Length() / time;
-    fn_801F8040(&velocity->x, &velocity->z, std::atan2(start->x - target->x, start->z - target->z),
-                -speed);
+    ScaledSinCos(&velocity->x, &velocity->z, std::atan2(start->x - target->x, start->z - target->z),
+                 -speed);
     return true;
 }
 

@@ -25,7 +25,7 @@
 #include "Game/EggMecaVarParam.h"
 #include "Game/EnemyMotionEventArg.h"
 #include "Game/GameState.h"
-#include "Game/fn_801F8040.h"
+#include "Game/ScaledSinCos.h"
 #include "Game/MotionControl.h"
 #include "Game/MotionRange.h"
 #include "Game/PlayerManager.h"
@@ -431,8 +431,8 @@ class EggMecaModeCtrlUnit_DASH : public EggMecaCtrlUnit {
      * m_params.dashDrag), checks for the end of the dash and plays SE_ZC047_ROLLERDASH_LP. */
     virtual bool Update(float arg) {
         Vector3 velocity(g_zeroVector);
-        fn_801F8040(&velocity.x, &velocity.z, m_eggMecaParam->m_charInfo->m_rotation.y,
-                    -m_eggMecaParam->m_params.dashAcceleration);
+        ScaledSinCos(&velocity.x, &velocity.z, m_eggMecaParam->m_charInfo->m_rotation.y,
+                     -m_eggMecaParam->m_params.dashAcceleration);
         m_eggMecaParam->m_charInfo->m_velocity.y = 0.0f;
         IntegrateMotion(&m_eggMecaParam->m_charInfo->m_position,
                         &m_eggMecaParam->m_charInfo->m_velocity, &velocity,
@@ -835,7 +835,7 @@ class EggMecaModeCtrlUnit_ATK_JUMP : public EggMecaCtrlUnit {
         if (time == 0.0f) {
             return false;
         }
-        fn_801F8040(&velocity->x, &velocity->z, angle, -(distance / time));
+        ScaledSinCos(&velocity->x, &velocity->z, angle, -(distance / time));
         return true;
     }
 };

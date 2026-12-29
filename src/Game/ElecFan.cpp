@@ -24,7 +24,7 @@
 #include "Game/SoundId.h"
 #include "Game/RpAtomicMCC.h"
 #include "Game/ResourceRequest.h"
-#include "Game/fn_801F8040.h"
+#include "Game/ScaledSinCos.h"
 #include "Game/PlayerManager.h"
 #include "Game/Random.h"
 #include "Game/TaskManager.h"
@@ -91,14 +91,14 @@ void ElecFan::UpdateBody(float dt) {
         float angle = RandomRange(-g_pi, g_pi);
         Vector3 position;
 
-        //! @bug fn_801F8040 sets only x and z. The addition below also reads y, so the draw task
+        //! @bug ScaledSinCos sets only x and z. The addition below also reads y, so the draw task
         //! starts at the fan's height plus an unset stack value.
         /* Matching workaround: portable builds use zero vertical offset. The store adds
          * two instructions to UpdateBody. Revisit if an earlier write is found. */
 #ifndef SHADOW_MATCHING
         position.y = 0.0f;
 #endif
-        fn_801F8040(&position.x, &position.z, angle, m_params.radius);
+        ScaledSinCos(&position.x, &position.z, angle, m_params.radius);
         position += m_charInfo->m_position;
         new ElecFanDraw(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), position, angle,
                         m_params.radius, 0.5f * m_params.height);
