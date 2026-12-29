@@ -638,7 +638,7 @@ class EggLastMech : public EnemyCharInfo, public boost::enable_shared_from_this<
     /* 0xF4 */ EggLastMechCamera *m_camera;
     /* 0xF8 */ ArenaGrid *m_arenaGrid;
     /* 0xFC */ EffectController *m_effectController;
-    /* The task that created the boss (the constructor's argument); fn_80336888 creates its
+    /* The task that created the boss (the constructor's argument); CreateMaterialBlink creates its
      * object under it. */
     /* 0x100 */ Task *m_task;
     /* Set by the first update in which the health is below 150, which also passes 1 to

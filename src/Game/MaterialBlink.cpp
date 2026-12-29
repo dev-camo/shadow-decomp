@@ -75,7 +75,7 @@ void MaterialBlinkTask::ApplyColor() {
 
 } // namespace
 
-Task *fn_80336888(Task *parent, MaterialParam *parameters, float red, float green, float blue,
-                  float time) {
+Task *CreateMaterialBlink(Task *parent, MaterialParam *parameters, float red, float green,
+                          float blue, float time) {
     return new MaterialBlinkTask(parent, parameters, red, green, blue, time);
 }

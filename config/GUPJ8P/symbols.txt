@@ -28642,7 +28642,7 @@ bind<v,23AttackCallbackContainer,RQ412SonicteamUSA6System10CharaColli19AttackCal
 __ct__Q35boost3_bi200bind_t<v,Q35boost4_mfi90mf1<v,23AttackCallbackContainer,RQ412SonicteamUSA6System10CharaColli19AttackCallbackParam>,Q35boost3_bi70list2<Q35boost3_bi33value<P23AttackCallbackContainer>,Q25boost6arg<1>>>FQ35boost4_mfi90mf1<v,23AttackCallbackContainer,RQ412SonicteamUSA6System10CharaColli19AttackCallbackParam>RCQ35boost3_bi70list2<Q35boost3_bi33value<P23AttackCallbackContainer>,Q25boost6arg<1>> = .text:0x80336D60; // type:function size:0x50 scope:weak
 __ct__Q35boost3_bi70list2<Q35boost3_bi33value<P23AttackCallbackContainer>,Q25boost6arg<1>>FQ35boost3_bi33value<P23AttackCallbackContainer>Q25boost6arg<1> = .text:0x80336DB0; // type:function size:0x14 scope:weak
 __cl__Q25boost78function1<v,R19_stMtnCallbackParam,Q23std34allocator<Q25boost13function_base>>CFR19_stMtnCallbackParam = .text:0x80336DC4; // type:function size:0x74 scope:weak
-fn_80336888 = .text:0x80336E38; // type:function size:0x80
+CreateMaterialBlink__FP4TaskP13MaterialParamffff = .text:0x80336E38; // type:function size:0x80
 ApplyColor__Q227@unnamed@MaterialBlink_cpp@17MaterialBlinkTaskFv = .text:0x80336EB8; // type:function size:0x20 scope:local
 ResetColor__Q227@unnamed@MaterialBlink_cpp@17MaterialBlinkTaskFv = .text:0x80336ED8; // type:function size:0x18 scope:local
 Update__Q227@unnamed@MaterialBlink_cpp@17MaterialBlinkTaskFf = .text:0x80336EF0; // type:function size:0xB8 scope:local

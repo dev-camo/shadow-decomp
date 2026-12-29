@@ -423,8 +423,8 @@ void EggLastMech::OnDamage(AttackCallbackParam &param) {
  * times the health taken (converted to an int) to the hero gauge when StageStatus::Instance does
  * not return null, and halves m_velocity. When EVENT_HALF_HEALTH has not been played and the health
  * is below 75, creates object 12 at the position (fn_8034DE08) and changes to the Event state with
- * EVENT_HALF_HEALTH; otherwise fn_80336888 creates its object under m_task with the parameters of
- * the model's part 0. */
+ * EVENT_HALF_HEALTH; otherwise CreateMaterialBlink creates its object under m_task with the
+ * parameters of the model's part 0. */
 void EggLastMech::ApplyDamage(AttackCallbackParam &param) {
     float health = m_health;
     /* Compared in the assignment, as in Update. */
@@ -440,7 +440,8 @@ void EggLastMech::ApplyDamage(AttackCallbackParam &param) {
         fn_8034DE08(12, &m_position, -2);
         ChangeState(AIState::Event::Instance(), EVENT_HALF_HEALTH);
     } else {
-        fn_80336888(m_task, m_model->GetModel()->GetMaterialParam(0), 1.0f, 0.0f, 0.0f, 1.0f);
+        CreateMaterialBlink(m_task, m_model->GetModel()->GetMaterialParam(0), 1.0f, 0.0f, 0.0f,
+                            1.0f);
     }
 }
 

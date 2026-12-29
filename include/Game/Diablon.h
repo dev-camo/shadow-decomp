@@ -252,7 +252,7 @@ class Diablon : public CharInfo {
      * the tasks it creates (name inferred). */
     /* 0x90 */ boost::weak_ptr<Diablon> m_self;
     /* Constructed by the constructor (0x802D98C4). Parts::Body passes its address with
-     * m_controller to fn_80336888 when it receives damage. */
+     * m_controller to CreateMaterialBlink when it receives damage. */
     /* 0x98 */ MaterialParam m_materialParam;
     /* The command unit that the constructor creates and ReceiveCommand passes commands to (name
      * inferred). */

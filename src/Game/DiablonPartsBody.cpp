@@ -218,7 +218,8 @@ void Body::OnAction(const Action &action) {
             manager->EntryMessage(m_diablon->m_params->firstDamageMessageId1, 0, 1, 0);
             manager->EntryMessage(m_diablon->m_params->firstDamageMessageId2, 0, 0, 0);
         }
-        fn_80336888(m_diablon->m_controller, &m_diablon->m_materialParam, 1.0f, 0.0f, 0.0f, 1.0f);
+        CreateMaterialBlink(m_diablon->m_controller, &m_diablon->m_materialParam, 1.0f, 0.0f, 0.0f,
+                            1.0f);
         break;
     case Action::TYPE_DEFEAT_START:
         m_defeatEffect = LaunchEffectFollowingMatrix(EFFECT_LAUNCHER_COMMON, GetFrameMatrix(8),
