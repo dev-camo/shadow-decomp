@@ -27,6 +27,7 @@
 #include "Game/EnemyManager.h"
 #include "Game/EnemyModel.h"
 #include "Game/EnemyMotion.h"
+#include "Game/EnemyMotionId.h"
 #include "Game/Geometry.h"
 #include "Game/TaskManager.h"
 #include <cmath>
@@ -36,93 +37,108 @@
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
-/* The motion sequences of the enemy. */
-const MotionSequenceEntry lbl_805F4ED8[1] = {
-    {8, -1, -1, 30, 1},
+/* The motion sequences of the enemy, in the order of its MOTION_ constants (names inferred). */
+const MotionSequenceEntry s_moveMotions[1] = {
+    {PAWN_RUN, -1, -1, 30, MOTION_LOOP},
 };
-const MotionSequenceEntry lbl_805F4EE0[1] = {
-    {9, -1, -1, 30, 1},
+const MotionSequenceEntry s_moveGunMotions[1] = {
+    {PAWN_RUNG, -1, -1, 30, MOTION_LOOP},
 };
-const MotionSequenceEntry lbl_805F4EE8[1] = {
-    {11, -1, -1, 30, 1},
+const MotionSequenceEntry s_moveShieldMotions[1] = {
+    {PAWN_RUNS, -1, -1, 30, MOTION_LOOP},
 };
-const MotionSequenceEntry lbl_805F4EF0[1] = {
-    {10, -1, -1, 30, 1},
+const MotionSequenceEntry s_moveGunShieldMotions[1] = {
+    {PAWN_RUNGS, -1, -1, 30, MOTION_LOOP},
 };
-const MotionSequenceEntry lbl_805F4EF8[1] = {
-    {23, -1, -1, 10, 1},
+const MotionSequenceEntry s_dashMotions[1] = {
+    {PAWN_SLIDING, -1, -1, 10, MOTION_LOOP},
 };
-const MotionSequenceEntry lbl_804C616C[2] = {
-    {3, -1, -1, 30, 2},
-    {13, -1, -1, 10, 0},
+const MotionSequenceEntry s_fallMotions[2] = {
+    {PAWN_DROPGS, -1, -1, 30, MOTION_LOOP_IN_AIR},
+    {PAWN_TOUCHGS, -1, -1, 10, MOTION_ONCE},
 };
-const MotionSequenceEntry lbl_805F4F00[1] = {
-    {14, -1, -1, 30, 1},
+const MotionSequenceEntry s_waitMotions[1] = {
+    {PAWN_WAIT, -1, -1, 30, MOTION_LOOP},
 };
-const MotionSequenceEntry lbl_805F4F08[1] = {
-    {15, -1, -1, 30, 1},
+const MotionSequenceEntry s_waitGunMotions[1] = {
+    {PAWN_WAITG, -1, -1, 30, MOTION_LOOP},
 };
-const MotionSequenceEntry lbl_805F4F10[1] = {
-    {17, -1, -1, 30, 1},
+const MotionSequenceEntry s_waitShieldMotions[1] = {
+    {PAWN_WAITS, -1, -1, 30, MOTION_LOOP},
 };
-const MotionSequenceEntry lbl_805F4F18[1] = {
-    {16, -1, -1, 30, 1},
+const MotionSequenceEntry s_waitGunShieldMotions[1] = {
+    {PAWN_WAITGS, -1, -1, 30, MOTION_LOOP},
 };
-const MotionSequenceEntry lbl_804C617C[2] = {
-    {4, 60, 60, 10, 0},
-    {4, -1, -1, 0, 0},
+const MotionSequenceEntry s_gunAttackMotions[2] = {
+    {PAWN_GUN, 60, 60, 10, MOTION_ONCE},
+    {PAWN_GUN, -1, -1, 0, MOTION_ONCE},
 };
-const MotionSequenceEntry lbl_804C618C[2] = {
-    {5, 60, 60, 10, 0},
-    {5, -1, -1, 0, 0},
+const MotionSequenceEntry s_gunAttackShieldMotions[2] = {
+    {PAWN_GUNS, 60, 60, 10, MOTION_ONCE},
+    {PAWN_GUNS, -1, -1, 0, MOTION_ONCE},
 };
-const MotionSequenceEntry lbl_805F4F20[1] = {
-    {18, -1, -1, 10, 1},
+const MotionSequenceEntry s_yariAttackMotions[1] = {
+    {PAWN_YARI, -1, -1, 10, MOTION_LOOP},
 };
-const MotionSequenceEntry lbl_805F4F28[1] = {
-    {19, -1, -1, 10, 1},
+const MotionSequenceEntry s_yariAttackShieldMotions[1] = {
+    {PAWN_YARIS, -1, -1, 10, MOTION_LOOP},
 };
-const MotionSequenceEntry lbl_805F4F30[1] = {
-    {24, -1, -1, 10, 0},
+const MotionSequenceEntry s_tukiAttackMotions[1] = {
+    {PAWN_TUKI, -1, -1, 10, MOTION_ONCE},
 };
-const MotionSequenceEntry lbl_804C619C[2] = {
-    {21, -1, -1, 10, 0},
-    {21, -1, -1, 0, 0},
+const MotionSequenceEntry s_guardMotions[2] = {
+    {PAWN_GUARD, -1, -1, 10, MOTION_ONCE},
+    {PAWN_GUARD, -1, -1, 0, MOTION_ONCE},
 };
-const MotionSequenceEntry lbl_805F4F38[1] = {
-    {14, -1, -1, 30, 1},
+const MotionSequenceEntry s_unusedWaitMotions[1] = {
+    {PAWN_WAIT, -1, -1, 30, MOTION_LOOP},
 };
-const MotionSequenceEntry lbl_804C61AC[4] = {
-    {1, -1, 14, 0, 0},
-    {1, 14, 15, 0, 2},
-    {1, 15, -1, 0, 0},
-    {6, -1, -1, 0, 0},
+const MotionSequenceEntry s_damageFrontMotions[4] = {
+    {PAWN_DAMAGE1, -1, 14, 0, MOTION_ONCE},
+    {PAWN_DAMAGE1, 14, 15, 0, MOTION_LOOP_IN_AIR},
+    {PAWN_DAMAGE1, 15, -1, 0, MOTION_ONCE},
+    {PAWN_REVIVAL1, -1, -1, 0, MOTION_ONCE},
 };
-const MotionSequenceEntry lbl_804C61CC[4] = {
-    {2, -1, 14, 0, 0},
-    {2, 14, 15, 0, 2},
-    {2, 15, -1, 0, 0},
-    {7, -1, -1, 0, 0},
+const MotionSequenceEntry s_damageBackMotions[4] = {
+    {PAWN_DAMAGE2, -1, 14, 0, MOTION_ONCE},
+    {PAWN_DAMAGE2, 14, 15, 0, MOTION_LOOP_IN_AIR},
+    {PAWN_DAMAGE2, 15, -1, 0, MOTION_ONCE},
+    {PAWN_REVIVAL2, -1, -1, 0, MOTION_ONCE},
 };
-const MotionSequenceEntry lbl_804C61EC[3] = {
-    {1, -1, 14, 0, 0},
-    {1, 14, 15, 0, 2},
-    {1, 15, -1, 0, 0},
+const MotionSequenceEntry s_deadFrontMotions[3] = {
+    {PAWN_DAMAGE1, -1, 14, 0, MOTION_ONCE},
+    {PAWN_DAMAGE1, 14, 15, 0, MOTION_LOOP_IN_AIR},
+    {PAWN_DAMAGE1, 15, -1, 0, MOTION_ONCE},
 };
-const MotionSequenceEntry lbl_804C6204[3] = {
-    {2, -1, 14, 0, 0},
-    {2, 14, 15, 0, 2},
-    {2, 15, -1, 0, 0},
+const MotionSequenceEntry s_deadBackMotions[3] = {
+    {PAWN_DAMAGE2, -1, 14, 0, MOTION_ONCE},
+    {PAWN_DAMAGE2, 14, 15, 0, MOTION_LOOP_IN_AIR},
+    {PAWN_DAMAGE2, 15, -1, 0, MOTION_ONCE},
 };
-const MotionSequence lbl_804C621C[21] = {
-    {lbl_805F4ED8, 1, -3}, {lbl_805F4EE0, 1, -3}, {lbl_805F4EE8, 1, -3}, {lbl_805F4EF0, 1, -3},
-    {lbl_805F4EF8, 1, -3}, {lbl_804C616C, 2, -3}, {lbl_805F4F00, 1, -3}, {lbl_805F4F08, 1, -3},
-    {lbl_805F4F10, 1, -3}, {lbl_805F4F18, 1, -3}, {lbl_804C617C, 2, -3}, {lbl_804C618C, 2, -3},
-    {lbl_805F4F20, 1, -3}, {lbl_805F4F28, 1, -3}, {lbl_805F4F30, 1, -3}, {lbl_804C619C, 2, -3},
-    {lbl_805F4F38, 1, -3}, {lbl_804C61AC, 4, -3}, {lbl_804C61CC, 4, -3}, {lbl_804C61EC, 3, -3},
-    {lbl_804C6204, 3, -3},
+const MotionSequence s_motionSequences[21] = {
+    {s_moveMotions, 1, NEXT_SEQUENCE_DEFAULT},
+    {s_moveGunMotions, 1, NEXT_SEQUENCE_DEFAULT},
+    {s_moveShieldMotions, 1, NEXT_SEQUENCE_DEFAULT},
+    {s_moveGunShieldMotions, 1, NEXT_SEQUENCE_DEFAULT},
+    {s_dashMotions, 1, NEXT_SEQUENCE_DEFAULT},
+    {s_fallMotions, 2, NEXT_SEQUENCE_DEFAULT},
+    {s_waitMotions, 1, NEXT_SEQUENCE_DEFAULT},
+    {s_waitGunMotions, 1, NEXT_SEQUENCE_DEFAULT},
+    {s_waitShieldMotions, 1, NEXT_SEQUENCE_DEFAULT},
+    {s_waitGunShieldMotions, 1, NEXT_SEQUENCE_DEFAULT},
+    {s_gunAttackMotions, 2, NEXT_SEQUENCE_DEFAULT},
+    {s_gunAttackShieldMotions, 2, NEXT_SEQUENCE_DEFAULT},
+    {s_yariAttackMotions, 1, NEXT_SEQUENCE_DEFAULT},
+    {s_yariAttackShieldMotions, 1, NEXT_SEQUENCE_DEFAULT},
+    {s_tukiAttackMotions, 1, NEXT_SEQUENCE_DEFAULT},
+    {s_guardMotions, 2, NEXT_SEQUENCE_DEFAULT},
+    {s_unusedWaitMotions, 1, NEXT_SEQUENCE_DEFAULT},
+    {s_damageFrontMotions, 4, NEXT_SEQUENCE_DEFAULT},
+    {s_damageBackMotions, 4, NEXT_SEQUENCE_DEFAULT},
+    {s_deadFrontMotions, 3, NEXT_SEQUENCE_DEFAULT},
+    {s_deadBackMotions, 3, NEXT_SEQUENCE_DEFAULT},
 };
-const MotionSequenceTable lbl_805F4F40 = {lbl_804C621C, 21};
+const MotionSequenceTable s_motionTable = {s_motionSequences, 21};
 
 /* The model part of the enemy (CreateRender) and of its shield (CreateShield). */
 const EnemyModelPartDesc s_pawnParts[1] = {
@@ -140,7 +156,7 @@ const char *EggPawn::s_name = "EggPawn";
 
 EggPawnBase::EggPawnBase() : EnemyWalker(ENEMY_EGG_PAWN), m_weapon(0) {
     SetEnemy(this);
-    SetMotionTable(&lbl_805F4F40);
+    SetMotionTable(&s_motionTable);
     m_hasShield = false;
     m_appearDelay = 0.0f;
     m_appearEffectPlayed = false;
@@ -291,25 +307,25 @@ bool EggPawnBase::HasShield() const {
 int EggPawnBase::GetWaitMotion() const {
     if (m_setData.weaponType == 1 || m_setData.weaponType == 2) {
         if (m_hasShield) {
-            return 9;
+            return MOTION_WAIT_GUN_SHIELD;
         }
-        return 7;
+        return MOTION_WAIT_GUN;
     }
-    return m_hasShield ? 8 : 6;
+    return m_hasShield ? MOTION_WAIT_SHIELD : MOTION_WAIT;
 }
 
 int EggPawnBase::GetMoveMotion() {
     if (m_setData.weaponType == 1 || m_setData.weaponType == 2) {
         if (m_hasShield) {
-            return 3;
+            return MOTION_MOVE_GUN_SHIELD;
         }
-        return 1;
+        return MOTION_MOVE_GUN;
     }
-    return m_hasShield ? 2 : 0;
+    return m_hasShield ? MOTION_MOVE_SHIELD : MOTION_MOVE;
 }
 
 int EggPawnBase::GetFallMotion() {
-    return 5;
+    return MOTION_FALL;
 }
 
 int EggPawnBase::GetCautionMotion() const {
@@ -319,30 +335,31 @@ int EggPawnBase::GetCautionMotion() const {
 int EggPawnBase::GetAttackMotion() {
     if (m_setData.weaponType == 1 || m_setData.weaponType == 2) {
         if (m_hasShield) {
-            return 11;
+            return MOTION_GUN_ATTACK_SHIELD;
         }
-        return 10;
+        return MOTION_GUN_ATTACK;
     }
     if (m_setData.weaponType == 3) {
-        return m_hasShield ? 13 : 12;
+        return m_hasShield ? MOTION_YARI_ATTACK_SHIELD : MOTION_YARI_ATTACK;
     }
-    return 6;
+    return MOTION_WAIT;
 }
 
 int EggPawnBase::GetDamageMotion() const {
-    return m_status->GetDamageDirection() == DAMAGE_FRONT ? 17 : 18;
+    return m_status->GetDamageDirection() == DAMAGE_FRONT ? MOTION_DAMAGE_FRONT
+                                                          : MOTION_DAMAGE_BACK;
 }
 
 int EggPawnBase::GetDeadMotion() const {
-    return m_status->GetDamageDirection() == DAMAGE_FRONT ? 19 : 20;
+    return m_status->GetDamageDirection() == DAMAGE_FRONT ? MOTION_DEAD_FRONT : MOTION_DEAD_BACK;
 }
 
 int EggPawnBase::GetGuardMotion() {
-    return 15;
+    return MOTION_GUARD;
 }
 
 int EggPawnBase::GetDashMotion() const {
-    return 4;
+    return MOTION_DASH;
 }
 
 float EggPawnBase::GetMoveSpeed() const {

@@ -148,9 +148,9 @@ void EggPawnAI::fn_8019D1C8() {
 
 void EnemyAIState_EggPawnAI_DashAttack::Enter() {
     if (m_ai->m_pawn->HasShield()) {
-        m_ai->m_enemy->m_status->SetMotion(13, true);
+        m_ai->m_enemy->m_status->SetMotion(EggPawnBase::MOTION_YARI_ATTACK_SHIELD, true);
     } else {
-        m_ai->m_enemy->m_status->SetMotion(12, true);
+        m_ai->m_enemy->m_status->SetMotion(EggPawnBase::MOTION_YARI_ATTACK, true);
     }
     m_ai->m_enemy->SetDestination(m_ai->GetAimPosition(-1.0f));
     m_ai->m_timer.Set(3.0f);
@@ -173,9 +173,9 @@ void EnemyAIState_EggPawnAI_DashAttack::Update() {
             m_ai->m_timer.Set(3.0f);
             m_ai->m_enemy->SetDestination(m_ai->GetAimPosition(-1.0f));
             if (m_ai->m_pawn->HasShield()) {
-                m_ai->m_enemy->m_status->SetMotion(13, true);
+                m_ai->m_enemy->m_status->SetMotion(EggPawnBase::MOTION_YARI_ATTACK_SHIELD, true);
             } else {
-                m_ai->m_enemy->m_status->SetMotion(12, true);
+                m_ai->m_enemy->m_status->SetMotion(EggPawnBase::MOTION_YARI_ATTACK, true);
             }
             m_ai->m_step--;
         }
@@ -187,9 +187,9 @@ void EnemyAIState_EggPawnAI_DashAttack::Exit() {}
 
 void EnemyAIState_EggPawnAI_TukiAttack::Enter() {
     if (m_ai->m_pawn->HasShield()) {
-        m_ai->m_enemy->m_status->SetMotion(13, true);
+        m_ai->m_enemy->m_status->SetMotion(EggPawnBase::MOTION_YARI_ATTACK_SHIELD, true);
     } else {
-        m_ai->m_enemy->m_status->SetMotion(12, true);
+        m_ai->m_enemy->m_status->SetMotion(EggPawnBase::MOTION_YARI_ATTACK, true);
     }
     m_ai->m_enemy->SetDestination(m_ai->GetAimPosition(-1.0f));
     m_ai->m_timer.Set(3.0f);
@@ -201,7 +201,7 @@ void EnemyAIState_EggPawnAI_TukiAttack::Update() {
     case 0:
         if (m_ai->m_timer.IsExpired() || m_ai->m_targetInfo.GetDistanceXZ() < 15.0f ||
             m_ai->m_pawn->MoveToDestination()) {
-            m_ai->m_enemy->m_status->SetMotion(14, true);
+            m_ai->m_enemy->m_status->SetMotion(EggPawnBase::MOTION_TUKI_ATTACK, true);
             m_ai->m_step++;
         }
         break;
@@ -219,9 +219,9 @@ void EnemyAIState_EggPawnAI_TukiAttack::Update() {
             m_ai->m_timer.Set(3.0f);
             m_ai->m_enemy->SetDestination(m_ai->GetAimPosition(-1.0f));
             if (m_ai->m_pawn->HasShield()) {
-                m_ai->m_enemy->m_status->SetMotion(13, true);
+                m_ai->m_enemy->m_status->SetMotion(EggPawnBase::MOTION_YARI_ATTACK_SHIELD, true);
             } else {
-                m_ai->m_enemy->m_status->SetMotion(12, true);
+                m_ai->m_enemy->m_status->SetMotion(EggPawnBase::MOTION_YARI_ATTACK, true);
             }
             m_ai->m_step = 0;
         }

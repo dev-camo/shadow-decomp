@@ -74,7 +74,8 @@ class EggShadowAndroid : public EnemyWalkerCommon {
 
     /* The motions of the enemy, for SetMotion: the indices of the sequences in its table (names
      * inferred). They are int constants and not an enum because the original has no branch in the
-     * functions that return one of two. Nothing asks for number 13. */
+     * functions that return one of two. Nothing asks for number 13, which plays a motion for
+     * guarding. */
     static const int MOTION_WAIT = 0;
     static const int MOTION_WAIT_ACTION1 = 1;
     static const int MOTION_WAIT_ACTION2 = 2;

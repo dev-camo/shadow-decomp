@@ -26,8 +26,10 @@
 #include "Game/SoundId.h"
 #include "Game/EnemyManager.h"
 #include "Game/EnemyModel.h"
+#include "Game/EnemyMotionId.h"
 #include "Game/Geometry.h"
 #include "Game/PlayerManager.h"
+#include "Game/PlayerShadowMotionId.h"
 #include "Game/Random.h"
 #include "Game/TaskManager.h"
 
@@ -39,66 +41,77 @@ namespace EggShadowAndroid {
 
 const char *GetEggShadowAndroidParamLabel(GadgetParamCursor *cursor);
 
-/* The motion sequences of the enemy, in the order of its MOTION_ constants (names inferred). Two of
- * them are not const: the constructor stores the numbers of their first motions. Nothing asks for
- * the sequence 13 (lbl_805EB590). */
+/* The motion sequences of the enemy, in the order of its MOTION_ constants (names inferred). Most
+ * of them play motions of the player, from SHADOW.MTP. Two play motions of the enemy's own file and
+ * are not const: the constructor sets their motions from the number of the first one in that file.
+ * Nothing asks for the sequence 13 (s_unusedGuardMotions). */
 const MotionSequenceEntry s_waitMotions[1] = {
-    {103, -1, -1, 10, 0},
+    {Player::Shadow::MOTION_SH_IDLE, -1, -1, 10, MOTION_ONCE},
 };
 const MotionSequenceEntry s_waitAction1Motions[1] = {
-    {106, -1, -1, 10, 0},
+    {Player::Shadow::MOTION_SH_IDLE_F, -1, -1, 10, MOTION_ONCE},
 };
 const MotionSequenceEntry s_waitAction2Motions[1] = {
-    {104, -1, -1, 10, 0},
+    {Player::Shadow::MOTION_SH_IDLE_B, -1, -1, 10, MOTION_ONCE},
 };
 const MotionSequenceEntry s_moveMotions[1] = {
-    {136, -1, -1, 5, 1},
+    {Player::Shadow::MOTION_SH_RUN, -1, -1, 5, MOTION_LOOP},
 };
 const MotionSequenceEntry s_fallMotions[2] = {
-    {108, -1, -1, 20, 2},
-    {109, -1, -1, 10, 0},
+    {Player::Shadow::MOTION_SH_JUMP_02_D, -1, -1, 20, MOTION_LOOP_IN_AIR},
+    {Player::Shadow::MOTION_SH_JUMP_02_E, -1, -1, 10, MOTION_ONCE},
 };
 const MotionSequenceEntry s_jumpStartMotions[2] = {
-    {110, -1, -1, 10, 0},
-    {111, -1, -1, 0, 0},
+    {Player::Shadow::MOTION_SH_JUMP_A, -1, -1, 10, MOTION_ONCE},
+    {Player::Shadow::MOTION_SH_JUMP_B, -1, -1, 0, MOTION_ONCE},
 };
 const MotionSequenceEntry s_jumpMotions[1] = {
-    {113, -1, -1, 0, 1},
+    {Player::Shadow::MOTION_SH_JUMP_C, -1, -1, 0, MOTION_LOOP},
 };
 const MotionSequenceEntry s_homingJump1Motions[1] = {
-    {127, -1, -1, 10, 0},
+    {Player::Shadow::MOTION_SH_JUMP_TRICKA, -1, -1, 10, MOTION_ONCE},
 };
 const MotionSequenceEntry s_homingJump2Motions[1] = {
-    {128, -1, -1, 10, 0},
+    {Player::Shadow::MOTION_SH_JUMP_TRICKB, -1, -1, 10, MOTION_ONCE},
 };
 const MotionSequenceEntry s_homingJump3Motions[1] = {
-    {129, -1, -1, 10, 0},
+    {Player::Shadow::MOTION_SH_JUMP_TRICKC, -1, -1, 10, MOTION_ONCE},
 };
 static MotionSequenceEntry s_attackMotions[1] = {
-    {3, -1, -1, 10, 0},
+    {SHADOW_PICK, -1, -1, 10, MOTION_ONCE},
 };
 const MotionSequenceEntry s_damageFrontMotions[3] = {
-    {67, -1, -1, 0, 0},
-    {68, -1, -1, 0, 2},
-    {69, -1, -1, 0, 0},
+    {Player::Shadow::MOTION_SH_DAM_M_A, -1, -1, 0, MOTION_ONCE},
+    {Player::Shadow::MOTION_SH_DAM_M_B, -1, -1, 0, MOTION_LOOP_IN_AIR},
+    {Player::Shadow::MOTION_SH_DAM_M_C, -1, -1, 0, MOTION_ONCE},
 };
 const MotionSequenceEntry s_damageBackMotions[3] = {
-    {70, -1, -1, 0, 0},
-    {71, -1, -1, 0, 2},
-    {72, -1, -1, 0, 0},
+    {Player::Shadow::MOTION_SH_DAM_M_F_A, -1, -1, 0, MOTION_ONCE},
+    {Player::Shadow::MOTION_SH_DAM_M_F_B, -1, -1, 0, MOTION_LOOP_IN_AIR},
+    {Player::Shadow::MOTION_SH_DAM_M_F_C, -1, -1, 0, MOTION_ONCE},
 };
-static MotionSequenceEntry lbl_805EB590[1] = {
-    {2, -1, -1, 10, 0},
+static MotionSequenceEntry s_unusedGuardMotions[1] = {
+    {SHADOW_GUARD, -1, -1, 10, MOTION_ONCE},
 };
 const MotionSequenceEntry s_deadMotions[1] = {
-    {130, -1, -1, 0, 0},
+    {Player::Shadow::MOTION_SH_MISS, -1, -1, 0, MOTION_ONCE},
 };
 const MotionSequence s_motionSequences[15] = {
-    {s_waitMotions, 1, -3},        {s_waitAction1Motions, 1, -3}, {s_waitAction2Motions, 1, -3},
-    {s_moveMotions, 1, -3},        {s_fallMotions, 2, -3},        {s_jumpStartMotions, 2, -3},
-    {s_jumpMotions, 1, -3},        {s_homingJump1Motions, 1, -3}, {s_homingJump2Motions, 1, -3},
-    {s_homingJump3Motions, 1, -3}, {s_attackMotions, 1, -3},      {s_damageFrontMotions, 3, -3},
-    {s_damageBackMotions, 3, -3},  {lbl_805EB590, 1, -3},         {s_deadMotions, 1, -3},
+    {s_waitMotions, 1, NEXT_SEQUENCE_DEFAULT},
+    {s_waitAction1Motions, 1, NEXT_SEQUENCE_DEFAULT},
+    {s_waitAction2Motions, 1, NEXT_SEQUENCE_DEFAULT},
+    {s_moveMotions, 1, NEXT_SEQUENCE_DEFAULT},
+    {s_fallMotions, 2, NEXT_SEQUENCE_DEFAULT},
+    {s_jumpStartMotions, 2, NEXT_SEQUENCE_DEFAULT},
+    {s_jumpMotions, 1, NEXT_SEQUENCE_DEFAULT},
+    {s_homingJump1Motions, 1, NEXT_SEQUENCE_DEFAULT},
+    {s_homingJump2Motions, 1, NEXT_SEQUENCE_DEFAULT},
+    {s_homingJump3Motions, 1, NEXT_SEQUENCE_DEFAULT},
+    {s_attackMotions, 1, NEXT_SEQUENCE_DEFAULT},
+    {s_damageFrontMotions, 3, NEXT_SEQUENCE_DEFAULT},
+    {s_damageBackMotions, 3, NEXT_SEQUENCE_DEFAULT},
+    {s_unusedGuardMotions, 1, NEXT_SEQUENCE_DEFAULT},
+    {s_deadMotions, 1, NEXT_SEQUENCE_DEFAULT},
 };
 static MotionSequenceTable s_motionTable = {s_motionSequences, 15};
 
@@ -203,8 +216,8 @@ EggShadowAndroid::EggShadowAndroid()
     m_muzzleIndex = 0;
     m_waitMotionCount = RandomInt(5) + 2;
     unsigned int motion = ResourceManager::Instance()->GetMotionId(RESOURCE_EGG_SHADOW_ANDROID, 7);
-    s_attackMotions[0].motion = motion + 2;
-    lbl_805EB590[0].motion = motion + 1;
+    s_attackMotions[0].motion = motion + (SHADOW_PICK - 1);
+    s_unusedGuardMotions[0].motion = motion + (SHADOW_GUARD - 1);
     SetMotionTable(&s_motionTable);
     m_jumpEffectMatrix.SetIdentity();
     m_flightEffectMatrix.SetIdentity();

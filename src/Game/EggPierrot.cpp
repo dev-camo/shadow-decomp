@@ -36,6 +36,7 @@
 #include "Game/NearZero.h"
 #include "Game/Random.h"
 #include "Game/EnemyMotion.h"
+#include "Game/EnemyMotionId.h"
 #include "Game/Geometry.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
@@ -52,31 +53,32 @@ const char *GetEggPierrotParamLabel(GadgetParamCursor *cursor);
 
 /* The motion sequences of the enemy, in the order of its MOTION_ constants (names inferred). */
 const MotionSequenceEntry s_waitMotions[1] = {
-    {1, -1, -1, 10, 1},
+    {EGGHORROR_BALANCEJUGG, -1, -1, 10, MOTION_LOOP},
 };
 const MotionSequenceEntry s_moveMotions[1] = {
-    {6, -1, -1, 5, 1},
+    {EGGHORROR_WALKJUGG, -1, -1, 5, MOTION_LOOP},
 };
 const MotionSequenceEntry s_dashAttackMotions[1] = {
-    {2, -1, -1, 10, 1},
+    {EGGHORROR_DASH, -1, -1, 10, MOTION_LOOP},
 };
 const MotionSequenceEntry s_fallMotions[2] = {
-    {3, -1, -1, 30, 2},
-    {5, -1, -1, 10, 0},
+    {EGGHORROR_DROP, -1, -1, 30, MOTION_LOOP_IN_AIR},
+    {EGGHORROR_TOUCH, -1, -1, 10, MOTION_ONCE},
 };
 const MotionSequenceEntry s_ottotoMotions[1] = {
-    {4, -1, -1, 10, 0},
+    {EGGHORROR_OTTOTO, -1, -1, 10, MOTION_ONCE},
 };
 const MotionSequenceEntry s_damageMotions[1] = {
-    {7, -1, -1, 10, 0},
+    {EGGHORROR_DAMAGE, -1, -1, 10, MOTION_ONCE},
 };
 const MotionSequenceEntry s_deadMotions[1] = {
-    {4, -1, -1, 0, 0},
+    {EGGHORROR_OTTOTO, -1, -1, 0, MOTION_ONCE},
 };
 const MotionSequence s_motionSequences[7] = {
-    {s_waitMotions, 1, -3}, {s_moveMotions, 1, -3},   {s_dashAttackMotions, 1, -3},
-    {s_fallMotions, 2, -3}, {s_ottotoMotions, 1, -3}, {s_damageMotions, 1, -3},
-    {s_deadMotions, 1, -3},
+    {s_waitMotions, 1, NEXT_SEQUENCE_DEFAULT},       {s_moveMotions, 1, NEXT_SEQUENCE_DEFAULT},
+    {s_dashAttackMotions, 1, NEXT_SEQUENCE_DEFAULT}, {s_fallMotions, 2, NEXT_SEQUENCE_DEFAULT},
+    {s_ottotoMotions, 1, NEXT_SEQUENCE_DEFAULT},     {s_damageMotions, 1, NEXT_SEQUENCE_DEFAULT},
+    {s_deadMotions, 1, NEXT_SEQUENCE_DEFAULT},
 };
 const MotionSequenceTable s_motionTable = {s_motionSequences, 7};
 
