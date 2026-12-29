@@ -4,7 +4,7 @@
 #include "Game/EffectGlobalParamUSA.h"
 #include "Game/EffectManagerUSA.h"
 #include "Game/EffectGlobalParamData.h"
-#include "Game/UnkEffectFileData.h"
+#include "Game/EffectFileData.h"
 
 namespace SonicteamUSA {
 namespace System {
@@ -14,9 +14,9 @@ namespace Effect {
  * fn_800288D8 returns as m_initial4 and builds m_target4 from the parameter record. Requires
  * m_paramData to be non-null when ELEMENT_ACTIVE is set after base construction and m_manager is
  * an EffectManagerUSA. */
-EffectGlobalParamUSA::EffectGlobalParamUSA(::Effect::System::UnkEffectElementData8 *definition,
-                                           ::Effect::System::EffectLaunchInfo *info,
-                                           ::Effect::System::EffectManager *manager)
+EffectGlobalParamUSA::EffectGlobalParamUSA(
+    ::Effect::System::EffectGlobalParamDefinition *definition,
+    ::Effect::System::EffectLaunchInfo *info, ::Effect::System::EffectManager *manager)
     : ::Effect::RW3::EffectGlobalParamRW3(definition, info, manager) {
     m_size -= sizeof(::Effect::RW3::EffectGlobalParamRW3);
     m_size += sizeof(EffectGlobalParamUSA);

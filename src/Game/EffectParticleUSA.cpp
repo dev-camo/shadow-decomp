@@ -5,7 +5,7 @@
 #include "Game/EffectCommandExec.h"
 #include "Game/EffectLaunchInfoUSA.h"
 #include "Game/ResourceOneFile.h"
-#include "Game/UnkEffectFileData.h"
+#include "Game/EffectFileData.h"
 #include "Game/MaterialParam.h"
 #include "Game/ClumpUtility.h"
 #include "libc/uppercase.h"
@@ -22,7 +22,7 @@ namespace Effect {
  * name and ".txd", and sets it on the particle tank's first material. Requires a non-null
  * definition when ELEMENT_ACTIVE is set in m_flags after base construction, and a dictionary name
  * of at most 31 characters. */
-EffectParticleUSA::EffectParticleUSA(::Effect::System::UnkEffectElementData2 *definition,
+EffectParticleUSA::EffectParticleUSA(::Effect::System::EffectParticleDefinition *definition,
                                      ::Effect::System::EffectLaunchInfo *info,
                                      ::Effect::System::EffectManager *manager)
     : ::Effect::RW3::EffectParticleRW3(definition, info, manager) {
@@ -105,7 +105,7 @@ void EffectParticleUSA::Update(float dt) {
  * name and ".dff". Then allocates one material parameter record and one "applied" flag per
  * particle; neither allocation is checked before Update uses them, except that the flags are
  * cleared only when allocated. */
-EffectParticle3DUSA::EffectParticle3DUSA(::Effect::System::UnkEffectElementData5 *definition,
+EffectParticle3DUSA::EffectParticle3DUSA(::Effect::System::EffectParticle3DDefinition *definition,
                                          ::Effect::System::EffectLaunchInfo *info,
                                          ::Effect::System::EffectManager *manager)
     : ::Effect::RW3::EffectParticle3DRW3(definition, info, manager), m_materialParams(0),

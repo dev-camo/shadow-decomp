@@ -12,7 +12,7 @@ namespace System {
 
 class EffectManager;
 struct EffectLaunchInfo;
-struct UnkEffectElementData;
+struct EffectElementDefinition;
 
 /* The flags of an effect. The names are inferred from the update, draw and stop paths. The effects
  * that an EffectArranger launches take over its paused, hidden and stop flags, also while it is
@@ -44,7 +44,8 @@ enum RenderGroup {
 /* Class name from RTTI. Method and member names are inferred where not placeholders. */
 class EffectElement {
   public:
-    EffectElement(UnkEffectElementData *definition, EffectLaunchInfo *info, EffectManager *manager);
+    EffectElement(EffectElementDefinition *definition, EffectLaunchInfo *info,
+                  EffectManager *manager);
     virtual ~EffectElement();
     virtual void Update(float deltaTime) = 0;
     virtual void Render() = 0;
@@ -136,7 +137,7 @@ class EffectElement {
     /* 0x3C */ boost::shared_ptr<EffectElement> m_renderNext;
     /* Not a pointer to const: EffectShimmerRW3::Render reads a byte through it, and GC/2.7 gives
      * the byte another register if the pointer is to const. */
-    /* 0x44 */ UnkEffectElementData *m_definition;
+    /* 0x44 */ EffectElementDefinition *m_definition;
     /* 0x48 */ const Matrix34 *m_matrixSource;
     /* 0x4C */ const Vector3 *m_translationSource;
     /* 0x50 */ const Vector3 *m_rotationSource;

@@ -12,15 +12,15 @@ struct EffectCommandData;
 struct EffectPool;
 struct EffectEmitterParam;
 struct EffectParticleParam;
-struct UnkEffectElementData2;
-struct UnkEffectElementData5;
+struct EffectParticleDefinition;
+struct EffectParticle3DDefinition;
 
 /* Class name comes from RTTI; method roles, member names/types and parameter qualifiers
  * are inferred from their users. */
 class EffectParticleExecUnit {
   public:
-    EffectParticleExecUnit(const UnkEffectElementData5 *definition, EffectPool *commandPool);
-    EffectParticleExecUnit(const UnkEffectElementData2 *definition, EffectPool *commandPool);
+    EffectParticleExecUnit(const EffectParticle3DDefinition *definition, EffectPool *commandPool);
+    EffectParticleExecUnit(const EffectParticleDefinition *definition, EffectPool *commandPool);
     virtual ~EffectParticleExecUnit();
 
     void ParseCommands();
@@ -59,7 +59,7 @@ CHECK_SIZEOF(EffectParticleExecUnit, 0x7C);
  * are inferred from their users. */
 class EffectParticle : public EffectElement {
   public:
-    EffectParticle(UnkEffectElementData *definition, EffectLaunchInfo *info,
+    EffectParticle(EffectElementDefinition *definition, EffectLaunchInfo *info,
                    EffectManager *manager);
     virtual ~EffectParticle();
     virtual void Update(float deltaTime);

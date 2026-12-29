@@ -17,7 +17,7 @@ namespace Effect {
  * at RENDER_GROUP_GLARE. */
 class EffectParticleUSA : public ::Effect::RW3::EffectParticleRW3 {
   public:
-    EffectParticleUSA(::Effect::System::UnkEffectElementData2 *definition,
+    EffectParticleUSA(::Effect::System::EffectParticleDefinition *definition,
                       ::Effect::System::EffectLaunchInfo *info,
                       ::Effect::System::EffectManager *manager);
     virtual ~EffectParticleUSA();
@@ -33,7 +33,7 @@ CHECK_SIZEOF(EffectParticleUSA, 0x14C);
  * arrays with operator delete[]. */
 class EffectParticle3DUSA : public ::Effect::RW3::EffectParticle3DRW3 {
   public:
-    EffectParticle3DUSA(::Effect::System::UnkEffectElementData5 *definition,
+    EffectParticle3DUSA(::Effect::System::EffectParticle3DDefinition *definition,
                         ::Effect::System::EffectLaunchInfo *info,
                         ::Effect::System::EffectManager *manager);
     virtual ~EffectParticle3DUSA();

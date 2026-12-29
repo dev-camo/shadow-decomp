@@ -2,15 +2,14 @@
 #include "Game/EffectRay.h"
 #include "Game/EffectCommandExec.h"
 #include "Game/EffectRayExecUnit.h"
-#include "Game/UnkEffectFileData.h"
+#include "Game/EffectFileData.h"
 #include "Game/EffectPool.h"
 #include <cmath>
 
 namespace Effect {
 namespace System {
 
-EffectRayExecUnit::EffectRayExecUnit(const UnkEffectElementData6 *definition,
-                                     EffectPool *commandPool)
+EffectRayExecUnit::EffectRayExecUnit(const EffectRayDefinition *definition, EffectPool *commandPool)
     : m_flags(0), m_elapsed(0.0f), m_length(definition->length), m_width(definition->width),
       m_prev(0), m_next(0), m_command(0), m_commandHead(0), m_commandTail(0),
       m_commandPool(commandPool) {
@@ -127,7 +126,7 @@ void EffectRayExecUnit::ParseCommands() {
     }
 }
 
-EffectRay::EffectRay(UnkEffectElementData6 *definition, EffectLaunchInfo *info,
+EffectRay::EffectRay(EffectRayDefinition *definition, EffectLaunchInfo *info,
                      EffectManager *manager)
     : EffectElement(definition, info, manager), m_head(0), m_tail(0), m_commandFlags(0),
       m_definitionFlags(0), m_count(0), m_friction(0.0f), m_command(0), m_commandHead(0),
@@ -306,8 +305,7 @@ void EffectRay::ParseCommands() {
  * across the shape switch. Revisit if the original emitter helpers are recovered. */
 void EffectRay::EmitRays(float deltaTime) {
     const EffectEmitterShape *shape;
-    const UnkEffectElementData6 *definition =
-        static_cast<const UnkEffectElementData6 *>(m_definition);
+    const EffectRayDefinition *definition = static_cast<const EffectRayDefinition *>(m_definition);
     int quantity = 0;
     float generated = m_genQuantity * deltaTime;
     if (generated < 1.0f) {
@@ -326,7 +324,7 @@ void EffectRay::EmitRays(float deltaTime) {
         }
         EffectSystem::GetInstance()->SetPool(m_rayPool);
         EffectRayExecUnit *ray = new EffectRayExecUnit(
-            static_cast<const UnkEffectElementData6 *>(m_definition), m_commandPool);
+            static_cast<const EffectRayDefinition *>(m_definition), m_commandPool);
         if (ray == 0) {
             break;
         }
@@ -445,8 +443,7 @@ void EffectRay::EmitRays(float deltaTime) {
 }
 
 void EffectRay::UpdateRays(float deltaTime) {
-    const UnkEffectElementData6 *definition =
-        static_cast<const UnkEffectElementData6 *>(m_definition);
+    const EffectRayDefinition *definition = static_cast<const EffectRayDefinition *>(m_definition);
     if ((m_definitionFlags & EFFECT_DEF_INFINITE_LIFETIME) == 0) {
         float lifetime = definition->lifetime;
         for (EffectRayExecUnit *ray = m_head; ray != 0; ray = ray->m_next) {
@@ -540,8 +537,8 @@ void EffectRay::UpdateRays(float deltaTime) {
 
 void EffectRay::Update(float deltaTime) {
     if ((m_flags & ELEMENT_ACTIVE) != 0 && (m_flags & ELEMENT_PAUSED) == 0) {
-        const UnkEffectElementData6 *definition =
-            static_cast<const UnkEffectElementData6 *>(m_definition);
+        const EffectRayDefinition *definition =
+            static_cast<const EffectRayDefinition *>(m_definition);
         if ((m_flags & ELEMENT_UPDATED) != 0) {
             m_elapsed += deltaTime;
         }

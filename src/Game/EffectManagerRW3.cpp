@@ -10,7 +10,7 @@
 #include "Game/EffectRayRW3.h"
 #include "Game/EffectShimmerRW3.h"
 #include "Game/EffectSystemRW3.h"
-#include "Game/UnkEffectFileData.h"
+#include "Game/EffectFileData.h"
 #include "rw/rpptank.h"
 
 namespace Effect {
@@ -25,34 +25,34 @@ EffectManagerRW3::~EffectManagerRW3() {
     }
 }
 
-System::EffectElement *EffectManagerRW3::CreateElement(System::UnkEffectElementData *definition,
+System::EffectElement *EffectManagerRW3::CreateElement(System::EffectElementDefinition *definition,
                                                        System::EffectLaunchInfo *info) {
     EffectLaunchInfoRW3 *rwInfo = dynamic_cast<EffectLaunchInfoRW3 *>(info);
     if (rwInfo != 0) {
         switch (definition->type) {
         case System::EFFECT_ELEMENT_PARTICLE:
-            return new EffectParticleRW3(static_cast<System::UnkEffectElementData2 *>(definition),
-                                         rwInfo, this);
+            return new EffectParticleRW3(
+                static_cast<System::EffectParticleDefinition *>(definition), rwInfo, this);
         case System::EFFECT_ELEMENT_ARRANGER:
-            return new EffectArrangerRW3(static_cast<System::UnkEffectElementData3 *>(definition),
-                                         rwInfo, this);
+            return new EffectArrangerRW3(
+                static_cast<System::EffectArrangerDefinition *>(definition), rwInfo, this);
         case System::EFFECT_ELEMENT_OBJECT:
-            return new EffectObjectRW3(static_cast<System::UnkEffectElementData4 *>(definition),
+            return new EffectObjectRW3(static_cast<System::EffectObjectDefinition *>(definition),
                                        rwInfo, this);
         case System::EFFECT_ELEMENT_PARTICLE_3D:
-            return new EffectParticle3DRW3(static_cast<System::UnkEffectElementData5 *>(definition),
-                                           rwInfo, this);
+            return new EffectParticle3DRW3(
+                static_cast<System::EffectParticle3DDefinition *>(definition), rwInfo, this);
         case System::EFFECT_ELEMENT_RAY:
-            return new EffectRayRW3(static_cast<System::UnkEffectElementData6 *>(definition),
-                                    rwInfo, this);
+            return new EffectRayRW3(static_cast<System::EffectRayDefinition *>(definition), rwInfo,
+                                    this);
         case System::EFFECT_ELEMENT_GLOBAL_PARAM:
             return new EffectGlobalParamRW3(
-                static_cast<System::UnkEffectElementData8 *>(definition), rwInfo, this);
+                static_cast<System::EffectGlobalParamDefinition *>(definition), rwInfo, this);
         case System::EFFECT_ELEMENT_LENS_FLARE:
-            return new EffectLensFlareRW3(static_cast<System::UnkEffectElementData9 *>(definition),
-                                          rwInfo, this);
+            return new EffectLensFlareRW3(
+                static_cast<System::EffectLensFlareDefinition *>(definition), rwInfo, this);
         case System::EFFECT_ELEMENT_SHIMMER:
-            return new EffectShimmerRW3(static_cast<System::UnkEffectElementData10 *>(definition),
+            return new EffectShimmerRW3(static_cast<System::EffectShimmerDefinition *>(definition),
                                         rwInfo, this);
         }
     }

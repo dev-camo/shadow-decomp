@@ -5,12 +5,12 @@
 #include "Game/EffectLocusExecUnit.h"
 #include "Game/EffectSystemRW3.h"
 #include "Game/EffectCommandExec.h"
-#include "Game/UnkEffectFileData.h"
+#include "Game/EffectFileData.h"
 
 namespace Effect {
 namespace RW3 {
 
-EffectLocusRW3::EffectLocusRW3(System::UnkEffectElementData7 *definition,
+EffectLocusRW3::EffectLocusRW3(System::EffectLocusDefinition *definition,
                                System::EffectLaunchInfo *info, System::EffectManager *manager)
     : System::EffectLocus(definition, info, manager), m_vertices(0) {
     m_size -= sizeof(System::EffectLocus);
@@ -101,8 +101,8 @@ void EffectLocusRW3::Render() {
 
 void EffectLocusRW3::BuildVertices() {
     int prevRow;
-    const System::UnkEffectElementData7 *definition =
-        static_cast<const System::UnkEffectElementData7 *>(m_definition);
+    const System::EffectLocusDefinition *definition =
+        static_cast<const System::EffectLocusDefinition *>(m_definition);
     Vector3 cameraPosition;
     if ((m_definitionFlags & System::EFFECT_DEF_BILLBOARD) != 0) {
         EffectSystemRW3 *system =

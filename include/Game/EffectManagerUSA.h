@@ -29,7 +29,7 @@ class EffectManagerUSA : public ::Effect::RW3::EffectManagerRW3 {
      * overrides, so the order leaves the vtable layout unchanged. */
     virtual void DrawVolumeShadow(RpClump *clump, bool add, int overlapMax, const RwRGBA &color);
     virtual ::Effect::System::EffectElement *
-    CreateElement(::Effect::System::UnkEffectElementData *definition,
+    CreateElement(::Effect::System::EffectElementDefinition *definition,
                   ::Effect::System::EffectLaunchInfo *info);
     /* Returns the volume-shadow parameters, or a default-constructed record when there is no
      * volume-shadow manager. */

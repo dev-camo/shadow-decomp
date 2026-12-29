@@ -5,7 +5,7 @@
 #include "Game/EffectFullScreenShimmerRW3.h"
 #include "Game/EffectShimmerRW3.h"
 #include "Game/EffectSystemRW3.h"
-#include "Game/UnkEffectFileData.h"
+#include "Game/EffectFileData.h"
 #include "Game/SharedConstants.h"
 
 namespace Effect {
@@ -414,7 +414,7 @@ void FullScreenShimmer::Draw() {
     }
 }
 
-EffectShimmerRW3::EffectShimmerRW3(System::UnkEffectElementData10 *definition,
+EffectShimmerRW3::EffectShimmerRW3(System::EffectShimmerDefinition *definition,
                                    System::EffectLaunchInfo *info, System::EffectManager *manager)
     : System::EffectShimmer(definition, info, manager), m_vertices(0), m_grid(0), m_offsetsX(0),
       m_offsetsY(0) {
@@ -686,8 +686,8 @@ void EffectShimmerRW3::Render() {
         m_quad[i].u = (u[1] - u[0]) * (point.x / rect.w) + u[0];
         m_quad[i].v = (v[1] - v[0]) * (point.y / rect.h) + v[0];
     }
-    System::UnkEffectElementData10 *definition =
-        static_cast<System::UnkEffectElementData10 *>(m_definition);
+    System::EffectShimmerDefinition *definition =
+        static_cast<System::EffectShimmerDefinition *>(m_definition);
     unsigned char alpha = definition->alpha;
     float twoPi = 2.0f * g_pi;
     switch (m_parameters->type) {

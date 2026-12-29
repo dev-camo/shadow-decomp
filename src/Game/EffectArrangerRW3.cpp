@@ -5,13 +5,13 @@
 namespace Effect {
 namespace RW3 {
 
-EffectLaunchInfoRW3::EffectLaunchInfoRW3(System::UnkEffectFileData *file,
+EffectLaunchInfoRW3::EffectLaunchInfoRW3(System::EffectFileHeader *file,
                                          RwTexDictionary *dictionary, RpClump *clump,
                                          unsigned int field10)
     : System::EffectLaunchInfo(file), m_dictionary(dictionary), m_clump(clump),
       field_0x10(field10) {}
 
-EffectArrangerRW3::EffectArrangerRW3(System::UnkEffectElementData3 *definition,
+EffectArrangerRW3::EffectArrangerRW3(System::EffectArrangerDefinition *definition,
                                      System::EffectLaunchInfo *info, System::EffectManager *manager)
     : System::EffectArranger(definition, info, manager) {
     m_size -= sizeof(System::EffectArranger);

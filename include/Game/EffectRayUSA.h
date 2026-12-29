@@ -14,7 +14,7 @@ namespace Effect {
 class EffectRayUSA : public ::Effect::RW3::EffectRayRW3 {
   public:
     /* Requires a non-null definition when m_flags bit 0 is set after base construction. */
-    EffectRayUSA(::Effect::System::UnkEffectElementData6 *definition,
+    EffectRayUSA(::Effect::System::EffectRayDefinition *definition,
                  ::Effect::System::EffectLaunchInfo *info,
                  ::Effect::System::EffectManager *manager);
     virtual ~EffectRayUSA();

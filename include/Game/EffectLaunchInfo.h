@@ -6,14 +6,14 @@
 namespace Effect {
 namespace System {
 
-struct UnkEffectFileData;
+struct EffectFileHeader;
 
 /* Class name from RTTI; member name inferred. The file data is borrowed. */
 struct EffectLaunchInfo {
-    EffectLaunchInfo(UnkEffectFileData *file) : m_file(file) {}
+    EffectLaunchInfo(EffectFileHeader *file) : m_file(file) {}
     virtual ~EffectLaunchInfo() {}
 
-    /* 0x04 */ UnkEffectFileData *m_file;
+    /* 0x04 */ EffectFileHeader *m_file;
 };
 CHECK_SIZEOF(EffectLaunchInfo, 0x8);
 

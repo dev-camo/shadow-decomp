@@ -5,7 +5,7 @@
 #include "Game/EffectCommandExec.h"
 #include "Game/EffectLaunchInfoRW3.h"
 #include "Game/EffectManagerRW3.h"
-#include "Game/UnkEffectFileData.h"
+#include "Game/EffectFileData.h"
 #include "Game/SharedConstants.h"
 #include "rw/rpptank.h"
 /* Matching workaround: <cmath> is included as in EffectRayRW3.cpp. The constructor of
@@ -15,7 +15,7 @@
 namespace Effect {
 namespace RW3 {
 
-EffectParticleRW3::EffectParticleRW3(System::UnkEffectElementData2 *definition,
+EffectParticleRW3::EffectParticleRW3(System::EffectParticleDefinition *definition,
                                      System::EffectLaunchInfo *info, System::EffectManager *manager)
     : System::EffectParticle(definition, info, manager), m_atomic(0), m_frame(0), field_0x144(0) {
     m_size -= sizeof(System::EffectParticle);
@@ -226,7 +226,7 @@ void EffectParticleRW3::Render() {
     }
 }
 
-EffectParticle3DRW3::EffectParticle3DRW3(System::UnkEffectElementData5 *definition,
+EffectParticle3DRW3::EffectParticle3DRW3(System::EffectParticle3DDefinition *definition,
                                          System::EffectLaunchInfo *info,
                                          System::EffectManager *manager)
     : System::EffectParticle(definition, info, manager), m_particles(0), m_clump(0), m_texture(0),

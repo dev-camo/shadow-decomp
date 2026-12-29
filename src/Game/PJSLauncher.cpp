@@ -169,7 +169,7 @@ void Loader::Update(float dt) {
     ResourceManager *manager = ResourceManager::Instance();
 
     if (manager->GetLoadState(m_launcher->m_resourceKey) == Resource::LOAD_FINISHED) {
-        m_launcher->m_file = static_cast<Effect::System::UnkEffectFileData *>(
+        m_launcher->m_file = static_cast<Effect::System::EffectFileHeader *>(
             manager->GetData(m_launcher->m_resourceKey, 2));
         Finish();
     }

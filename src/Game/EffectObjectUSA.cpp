@@ -5,7 +5,7 @@
 #include "Game/EffectCommandExec.h"
 #include "Game/EffectLaunchInfoUSA.h"
 #include "Game/ResourceOneFile.h"
-#include "Game/UnkEffectFileData.h"
+#include "Game/EffectFileData.h"
 #include "Game/ClumpUtility.h"
 #include "libc/uppercase.h"
 #include "rw/rpworld.h"
@@ -22,7 +22,7 @@ namespace Effect {
  * applies it to m_clump. Unchecked: definition->model must be non-null when a resource file is
  * present, and its name plus ".dff" and the terminator must fit the 0x28-byte buffer
  * (strcpy/strcat have no bound). */
-EffectObjectUSA::EffectObjectUSA(::Effect::System::UnkEffectElementData4 *definition,
+EffectObjectUSA::EffectObjectUSA(::Effect::System::EffectObjectDefinition *definition,
                                  ::Effect::System::EffectLaunchInfo *info,
                                  ::Effect::System::EffectManager *manager)
     : ::Effect::RW3::EffectObjectRW3(definition, info, manager), m_materialParam() {

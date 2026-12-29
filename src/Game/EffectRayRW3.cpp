@@ -3,7 +3,7 @@
 #include "Game/EffectRayExecUnit.h"
 #include "Game/EffectCommandExec.h"
 #include "Game/EffectSystemRW3.h"
-#include "Game/UnkEffectFileData.h"
+#include "Game/EffectFileData.h"
 #include "rw/rwcore.h"
 /* Matching workaround: nothing here uses <cmath>, which the original probably included through one
  * of the library's headers. GC/2.7 shares one base address for a section's data only when the
@@ -15,8 +15,8 @@
 namespace Effect {
 namespace RW3 {
 
-EffectRayRW3::EffectRayRW3(System::UnkEffectElementData6 *definition,
-                           System::EffectLaunchInfo *info, System::EffectManager *manager)
+EffectRayRW3::EffectRayRW3(System::EffectRayDefinition *definition, System::EffectLaunchInfo *info,
+                           System::EffectManager *manager)
     : System::EffectRay(definition, info, manager), m_vertices(0) {
     m_size -= sizeof(System::EffectRay);
     m_size += sizeof(EffectRayRW3);
