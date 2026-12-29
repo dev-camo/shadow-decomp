@@ -71,7 +71,7 @@ class Effect : public Task {
     void StartElectric();
     void StopElectric();
     /* Start and stop the screen's blur and the effect of Chaos Control. StopChaosControl also stops
-     * the jingle 1, which ChaosControl::Initialize starts. */
+     * PLAYER_JINGLE_CHAOS_CONTROL, which ChaosControl::Initialize starts. */
     void StartChaosControl();
     void StopChaosControl();
     /* Start and end the slow motion of the status bit Slow. */

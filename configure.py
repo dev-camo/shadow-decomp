@@ -1079,7 +1079,7 @@ config.libs = [
             Object(Matching, "Game/AdjustOnlyAov.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AdjustCosRot.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PJSCameraFactory.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/fn_801D3838.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/PlayerJingle.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ActStageController.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AudioLoopManagerTask.cpp", cflags=cflags_game_cpp),
             # Inferred file boundaries. The three groups of methods have separate names

@@ -30,9 +30,8 @@ class BarrierImpl;
  *   replacement (HandleItem); by contrast, ~Barrier() clears that pointer before calling
  *   EndBarrierImmediate() so destruction does not dereference the child task.
  * - A live sound manager (AudioManager::Instance()) is required on barrier activation
- *   (AudioManager::Play) and across invincibility jingle start (fn_801D3888(5)) and stop
- *   (fn_801D3838(5), reachable from timer expiry in Update, from ~Barrier(), or from cleanup after
- *   an invincibility item).
+ *   (AudioManager::Play) and when PLAYER_JINGLE_INVINCIBLE starts and stops (the stop is reachable
+ *   from timer expiry in Update, from ~Barrier(), or from cleanup after an invincibility item).
  * - When HandleItem changes the barrier kind to 2 (heat) or 3 (magnet), the respective factory
  *   preconditions in PlayerBarrierHeatEffect.h (CreateBarrierHeatEffect) and
  *   PlayerBarrierMagnetEffect.h (CreateBarrierMagnetEffect) apply. */
@@ -55,7 +54,7 @@ class Barrier : public Task {
      *   PlayerBarrierHeatEffect.h for factory preconditions).
      * - ITEM_MAGNET_BARRIER: magnet barrier (0x231, CreateBarrierMagnetEffect; see
      *   PlayerBarrierMagnetEffect.h for factory preconditions).
-     * - ITEM_UNBEATEN: invincibility (0x26D, 15.0f timer, jingle 5 via fn_801D3888/fn_801D3838). */
+     * - ITEM_UNBEATEN: invincibility (0x26D, 15.0f timer, PLAYER_JINGLE_INVINCIBLE). */
     void HandleItem(ItemKind item);
 
     /* 0x28 */ boost::scoped_ptr<BarrierImpl> m_impl;

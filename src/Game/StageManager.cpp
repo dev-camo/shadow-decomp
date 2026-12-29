@@ -180,7 +180,7 @@ bool StageManager::stageInitialize() {
     }
     if (!m_isEventOnly && !g_gameState.sequence.isFlashback &&
         !(StageInfoTable::Instance()->FindRecord(-1)->flags & StageInfo::FLAG_TWO_PLAYER)) {
-        fn_801D3980(setParent, g_gameState.currentStage.GetStageNumber());
+        CreateActStageController(setParent, g_gameState.currentStage.GetStageNumber());
     }
 
     Task *commandParent = TaskManager::Instance()->GetTaskRoot(TaskRoot::Command);
@@ -204,7 +204,8 @@ bool StageManager::stageInitialize() {
         TGameDefaultParam::Instance()->field_0x10[g_gameState.currentStage.GetStage()].field_0xA4;
     g_gameState.splitScreen.mipmapK = mipmapK;
     LandManager::Instance()->m_mipmapK = mipmapK;
-    fn_801D1E64(LandManager::Instance()->s_worldTable[0].disp);
+    Effect::PJS::CreateEffectDrawFullScreenShimmerTask(
+        LandManager::Instance()->s_worldTable[0].disp);
 
     Task *stageParent = TaskManager::Instance()->GetTaskRoot(TaskRoot::PostManager);
     fn_801E769C(stageParent);

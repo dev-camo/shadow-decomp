@@ -14,8 +14,8 @@ class AdvFolder : public Task {
      * stage sequence mode and fades in (FadeIn). */
     AdvFolder(Task *parent);
     virtual ~AdvFolder();
-    /* Updates the current phase and runs its second slot; when the first slot returns false,
-     * ends advertise mode through fn_801D2FD4. dt is unused. */
+    /* Updates the current phase and runs its second slot; when the first slot returns false, ends
+     * advertise mode through FinishAdvertise. dt is unused. */
     virtual void Update(float dt);
 
   private:

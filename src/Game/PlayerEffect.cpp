@@ -6,7 +6,7 @@
  * (see the header). The other names are inferred from their use. */
 #include "Game/PlayerEffect.h"
 #include "Game/GroundRecord.h"
-#include "Game/fn_801D3838.h"
+#include "Game/PlayerJingle.h"
 #include "Game/CameraModeUser.h"
 #include "Game/KeyFrameCamera.h"
 #include "Game/CameraUtility.h"
@@ -179,7 +179,7 @@ struct AwakeParams {
     /* 0x04 */ int startEffect;
     /* 0x08 */ int activeEffect;
     /* 0x0C */ int startSound;
-    /* 0x10 */ int jingle;
+    /* 0x10 */ PlayerJingle jingle;
     /* 0x14 */ HeroDarkGauges::Kind drainedGauge;
     /* 0x18 */ HeroDarkGauges::Kind lockedGauge;
     /* 0x1C */ const char *modelName;
@@ -825,10 +825,10 @@ void Grind::Play() {
 }
 
 const AwakeParams s_awakeParams[2] = {
-    {Player::PlayerStatus::DarkAwake, 0x4B, 0x54, 0x1A, 3, HeroDarkGauges::DARK,
-     HeroDarkGauges::HERO, "EFFSHADOWEVIL.DFF"},
-    {Player::PlayerStatus::HeroAwake, 0x3F, 0x49, 0x19, 4, HeroDarkGauges::HERO,
-     HeroDarkGauges::DARK, "EFFSHADOWHERO.DFF"},
+    {Player::PlayerStatus::DarkAwake, 0x4B, 0x54, 0x1A, PLAYER_JINGLE_AWAKE_DARK,
+     HeroDarkGauges::DARK, HeroDarkGauges::HERO, "EFFSHADOWEVIL.DFF"},
+    {Player::PlayerStatus::HeroAwake, 0x3F, 0x49, 0x19, PLAYER_JINGLE_AWAKE_HERO,
+     HeroDarkGauges::HERO, HeroDarkGauges::DARK, "EFFSHADOWHERO.DFF"},
 };
 
 Awake::Awake(Task *parent, const boost::shared_ptr<PlayerBase> &player, Awake **slot, int type)
@@ -871,7 +871,7 @@ Awake::Awake(Task *parent, const boost::shared_ptr<PlayerBase> &player, Awake **
     }
     m_player->m_status.Set(params->status);
     m_player->m_sound->PlaySound(params->startSound);
-    fn_801D3888(params->jingle);
+    PlayPlayerJingle(params->jingle);
     StageStatus::Instance()->m_gauges.Lock(params->lockedGauge);
     fn_8034DE74(8, 2.0f, m_player->GetUserID());
     m_state = STATE_START;
@@ -888,7 +888,7 @@ Awake::~Awake() {
         }
     }
     const AwakeParams *params = &s_awakeParams[m_type];
-    fn_801D3838(params->jingle);
+    StopPlayerJingle(params->jingle);
     StageStatus::Instance()->m_gauges.Unlock(params->lockedGauge);
     RemoveFromWorld();
     if (m_motionBinding != 0) {
@@ -1036,7 +1036,7 @@ Slow::~Slow() {
     m_player->m_status.Reset(Player::PlayerStatus::Slow);
     g_gameState.currentStage.SetSlowMotionActive(0);
     g_gameState.frameTime.character.scale = g_gameState.frameTime.field_0x24 = 1.0f;
-    fn_801D3838(2);
+    StopPlayerJingle(PLAYER_JINGLE_CHAOS_CONTROL_SLOW);
     Effect::RW3::ScreenColorParam parameters;
     parameters = EffectManagerPJS::Instance()->GetScreenColorParam();
     parameters.m_enable = false;
@@ -1331,7 +1331,7 @@ void EffectImpl::StopChaosControl() {
     if (!m_chaosControlEffect.expired()) {
         m_chaosControlEffect.lock()->RequestStop();
     }
-    fn_801D3838(1);
+    StopPlayerJingle(PLAYER_JINGLE_CHAOS_CONTROL);
 }
 
 void EffectImpl::StartSlow(Effect *effect) {

@@ -5,7 +5,7 @@
  * Member, enum and method names are inferred. Definitions are in reverse address order (deferred
  * inlining emits functions last-defined first). */
 #include "Game/PlayerBarrier.h"
-#include "Game/fn_801D3838.h"
+#include "Game/PlayerJingle.h"
 #include "Game/EffectElement.h"
 #include "Game/Player.h"
 #include "Game/PlayerBase.h"
@@ -49,8 +49,8 @@ static const BarrierEffectEntry s_barrierEntries[4] = {
  * EFFECT_SLOT_INVINCIBLE of m_motion->m_effects must remain live until lock(). Any non-null
  * m_barrierTask must stay live until EndBarrier() clears it on clear or replacement (destruction
  * clears m_barrierTask first). Sound manager / jingle audio must stay live across barrier
- * activation (AudioManager::Play) and invincibility jingle start/stop (fn_801D3888 / fn_801D3838,
- * including expiry in Update and teardown in ~BarrierImpl). Heat/magnet task creation inherits the
+ * activation (AudioManager::Play) and when PLAYER_JINGLE_INVINCIBLE starts and stops (including
+ * expiry in Update and teardown in ~BarrierImpl). Heat/magnet task creation inherits the
  * preconditions of CreateBarrierHeatEffect / CreateBarrierMagnetEffect. */
 class BarrierImpl {
   public:
@@ -228,7 +228,7 @@ void BarrierImpl::StartInvincibility() {
 
         if (!m_player->m_status.Test(PlayerStatus::HeroAwake) &&
             !m_player->m_status.Test(PlayerStatus::DarkAwake)) {
-            fn_801D3888(5);
+            PlayPlayerJingle(PLAYER_JINGLE_INVINCIBLE);
         }
     }
 
@@ -248,7 +248,7 @@ void BarrierImpl::EndInvincibility() {
         m_invincibleTimer = 0.0f;
         m_player->SetInvincible(false);
         m_player->SetUnlimitedBullet(false);
-        fn_801D3838(5);
+        StopPlayerJingle(PLAYER_JINGLE_INVINCIBLE);
     }
 }
 
