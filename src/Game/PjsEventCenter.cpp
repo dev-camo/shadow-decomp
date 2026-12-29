@@ -65,31 +65,28 @@ bool PjsEventCenter::Update(float frame) {
     case 976:
     case 978:
         TPjsEventActionData::s_basePosition =
-            TGameDefaultParam::Instance()->field_0x10[g_gameState.currentStage.stage].field_0xB4;
+            TGameDefaultParam::Instance()->m_stages[g_gameState.currentStage.stage].start2PPosition;
         break;
     default:
         if (StageActionManager::Instance()->m_actionId == StageAction::Goal ||
             StageActionManager::Instance()->m_actionId == StageAction::Result2P) {
             if (g_gameState.sequence.isHardMode) {
-                TPjsEventActionData::s_basePosition =
-                    TGameDefaultParam::Instance()
-                        ->field_0x10[g_gameState.currentStage.stage]
-                        .field_0xA8;
+                TPjsEventActionData::s_basePosition = TGameDefaultParam::Instance()
+                                                          ->m_stages[g_gameState.currentStage.stage]
+                                                          .hardGoalEventPosition;
             } else if (g_gameState.currentStage.isTwoPlayer) {
-                TPjsEventActionData::s_basePosition =
-                    TGameDefaultParam::Instance()
-                        ->field_0x10[g_gameState.currentStage.stage]
-                        .field_0x50[Mission::Type::Normal]
-                        .position;
+                TPjsEventActionData::s_basePosition = TGameDefaultParam::Instance()
+                                                          ->m_stages[g_gameState.currentStage.stage]
+                                                          .missions[Mission::Type::Normal]
+                                                          .goalEventPosition;
             } else {
                 Mission::Type::Id point = g_gameState.currentStage.isBoss
                                               ? Mission::Type::Normal
                                               : g_gameState.currentStage.clearedMission;
-                TPjsEventActionData::s_basePosition =
-                    TGameDefaultParam::Instance()
-                        ->field_0x10[g_gameState.currentStage.stage]
-                        .field_0x50[point]
-                        .position;
+                TPjsEventActionData::s_basePosition = TGameDefaultParam::Instance()
+                                                          ->m_stages[g_gameState.currentStage.stage]
+                                                          .missions[point]
+                                                          .goalEventPosition;
             }
         } else if (script != NULL) {
             if (TPjsEventActionData::s_sceneId < 0) {

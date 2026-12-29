@@ -762,9 +762,9 @@ void ResultTask::ShowRank() {
         if (g_gameState.currentStage.isBoss) {
             kind = Mission::Type::Normal;
             if (g_gameState.currentStage.score <= TGameDefaultParam::Instance()
-                                                      ->field_0x10[g_gameState.currentStage.stage]
-                                                      .field_0x50[kind]
-                                                      .field_0x0[rank]) {
+                                                      ->m_stages[g_gameState.currentStage.stage]
+                                                      .missions[kind]
+                                                      .rankScores[rank]) {
                 break;
             }
         } else {
@@ -780,9 +780,9 @@ void ResultTask::ShowRank() {
                 break;
             }
             if (g_gameState.currentStage.score >= TGameDefaultParam::Instance()
-                                                      ->field_0x10[g_gameState.currentStage.stage]
-                                                      .field_0x50[kind]
-                                                      .field_0x0[rank]) {
+                                                      ->m_stages[g_gameState.currentStage.stage]
+                                                      .missions[kind]
+                                                      .rankScores[rank]) {
                 break;
             }
         }
