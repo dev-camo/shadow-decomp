@@ -39,10 +39,23 @@ struct Line {
     /* 0x0C */ Vector3 end;
 };
 
+/* A sphere. The name is inferred: the collision queries take a Line or one of these
+ * (CollisionManager::FindHits, for example). Both constructors are inline; their kept copies are at
+ * USA (GUPE8P) 0x8004E6CC in Render.cpp's object and at 0x80021C04 in CollisionManager.cpp's, each
+ * behind its first caller. */
+struct Sphere {
+    Sphere() {}
+    Sphere(const Vector3 *center, float radius) : center(*center), radius(radius) {}
+
+    /* 0x0 */ Vector3 center;
+    /* 0xC */ float radius;
+};
+
 } // namespace Geometry
 } // namespace System
 } // namespace Sonicteam
 CHECK_SIZEOF(Sonicteam::System::Geometry::Line, 0x18);
+CHECK_SIZEOF(Sonicteam::System::Geometry::Sphere, 0x10);
 
 /* Rotations by the three angles of an Angle3, in radians. A RotateOrder says about which axis they
  * turn a vector first, second and last; a matrix is multiplied by the three rotations in the

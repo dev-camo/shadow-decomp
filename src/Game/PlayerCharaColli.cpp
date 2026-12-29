@@ -35,6 +35,7 @@
 #include "layout_check.h"
 
 using Sonicteam::System::Geometry::Line;
+using Sonicteam::System::Geometry::Sphere;
 using SonicteamUSA::System::Collision::CollisionDetail;
 using SonicteamUSA::System::Collision::CollisionFilterRecord;
 using SonicteamUSA::System::Collision::CollisionManager;
@@ -122,7 +123,7 @@ static bool SweepSphere(Vector3 *outNormal, u32 normalMask, u32 includeMask, u32
     CollisionManager *collisionManager = CollisionManagerSingleton::Instance();
     CollisionResultList *hits = NULL;
     CollisionResultList *prevHits = NULL;
-    UnkSphere_80021C04 sphere(position, player->GetRadius());
+    Sphere sphere(position, player->GetRadius());
     Vector3 curMotion(motion);
     CollisionFilterParam filterParam;
     filterParam.includeMask = includeMask;
@@ -158,7 +159,7 @@ static bool SweepSphere(Vector3 *outNormal, u32 normalMask, u32 includeMask, u32
             delete prevHits;
             prevHits = NULL;
         }
-        sphere.m_center += curMotion;
+        sphere.center += curMotion;
         if (hits != NULL) {
             outNormal->Clear();
             normalCount = 0.0f;
@@ -195,14 +196,14 @@ static bool SweepSphere(Vector3 *outNormal, u32 normalMask, u32 includeMask, u32
                         SplitVector(NULL, &player->m_velocity, player->m_velocity, hitNormal);
                     }
                 }
-                sphere.m_center += hitNormal * s_depeneMargin;
+                sphere.center += hitNormal * s_depeneMargin;
                 if (detail->GetContact() == COLLISION_CONTACT_OVERLAPPING) {
-                    Vector3 diff(sphere.m_center - detail->GetPoint());
+                    Vector3 diff(sphere.center - detail->GetPoint());
                     float proj = Dot(diff, hitNormal);
-                    float targetDist = sphere.m_radius + s_depeneMargin;
+                    float targetDist = sphere.radius + s_depeneMargin;
                     if (proj >= 0.0f && diff.LengthSquared() < targetDist * targetDist) {
                         Vector3 push(hitNormal * (targetDist - proj));
-                        sphere.m_center += push;
+                        sphere.center += push;
                         pushSum += push;
                         pushCount += 1.0f;
                     }
@@ -247,10 +248,10 @@ static bool SweepSphere(Vector3 *outNormal, u32 normalMask, u32 includeMask, u32
             }
             if (pushCount > 1.0f) {
                 Vector3 avgPush(pushSum * (1.0f / pushCount));
-                sphere.m_center -= avgPush;
+                sphere.center -= avgPush;
             }
             if (pushCount > 0.0f) {
-                float limit = 0.48f * sphere.m_radius;
+                float limit = 0.48f * sphere.radius;
                 if (pushSum.LengthSquared() > limit * limit &&
                     slideMotion.LengthSquared() > limit * limit) {
                     slideMotion = slideMotion.Normalized() * limit;
@@ -285,7 +286,7 @@ static bool SweepSphere(Vector3 *outNormal, u32 normalMask, u32 includeMask, u32
         hitAny = true;
         outNormal->Normalize();
     }
-    *position = sphere.m_center;
+    *position = sphere.center;
     return hitAny;
 }
 
@@ -342,7 +343,7 @@ static Vector3 ResolveOverlap(const boost::shared_ptr<Player::PlayerBase> &playe
     float pushRadius = radius + s_depeneMargin;
     for (int i = 3; i > 0; i--) {
         CollisionResultList extraHits;
-        UnkSphere_80021C04 sphere(&pos, probeRadius);
+        Sphere sphere(&pos, probeRadius);
         CollisionResultList *hits = collisionManager->FindHits(
             &sphere, COLLISION_QUERY_LAND, CULLING_GROUP_PLAYER, FilterCallback,
             reinterpret_cast<std::intptr_t>(&filterParam), &extraHits);
@@ -641,7 +642,7 @@ bool CanStartChaosControl(const Vector3 &position) {
     BitSet32 touchFlags;
     touchFlags.Clear();
 
-    UnkSphere_80021C04 sphere(&position, MetersToUnits(1.5f));
+    Sphere sphere(&position, MetersToUnits(1.5f));
     CollisionResultList *hits = collisionManager->FindHits(&sphere, COLLISION_QUERY_OBJECTS,
                                                            CULLING_GROUP_ALL, NULL, 0, NULL);
     if (hits != NULL) {

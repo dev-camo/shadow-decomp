@@ -61,8 +61,9 @@ class RangeCylinder : public RangeBase {
                            Collision::CollisionHitInfo *info);
     virtual bool UnkSlot11(const Sonicteam::System::Geometry::Line *segment,
                            Collision::CollisionHitInfo *info);
-    virtual bool UnkSlot12(const UnkSphere_80021C04 &sphere, Collision::CollisionHitInfo *info);
-    virtual bool UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
+    virtual bool UnkSlot12(const Sonicteam::System::Geometry::Sphere &sphere,
+                           Collision::CollisionHitInfo *info);
+    virtual bool UnkSlot13(const Sonicteam::System::Geometry::Sphere *sphere, Vector3 *motion,
                            Collision::CollisionHitInfo *info);
     /* Empty in this class. */
     virtual void DrawDebug();
@@ -117,14 +118,18 @@ class RangeCylinder : public RangeBase {
      * length when the sphere moves towards it (0x80033258 and 0x800333D8), and fn_80033548 the rim
      * of the cap at capZ (0x80033548). All placeholder names. The pointers other than info must be
      * non-null, unchecked. */
-    bool fn_80032B54(const UnkSphere_80021C04 *sphere, Vector3 *motion, const Vector3 *start,
-                     const Vector3 *end, const Vector3 *delta, Collision::CollisionHitInfo *info);
-    bool fn_80033258(const UnkSphere_80021C04 *sphere, Vector3 *motion, const Vector3 *start,
-                     const Vector3 *end, const Vector3 *delta, Collision::CollisionHitInfo *info);
-    bool fn_800333D8(const UnkSphere_80021C04 *sphere, Vector3 *motion, const Vector3 *start,
-                     const Vector3 *end, const Vector3 *delta, Collision::CollisionHitInfo *info);
-    bool fn_80033548(const UnkSphere_80021C04 *sphere, Vector3 *motion, const Vector3 *start,
-                     const Vector3 *delta, Collision::CollisionHitInfo *info, float capZ);
+    bool fn_80032B54(const Sonicteam::System::Geometry::Sphere *sphere, Vector3 *motion,
+                     const Vector3 *start, const Vector3 *end, const Vector3 *delta,
+                     Collision::CollisionHitInfo *info);
+    bool fn_80033258(const Sonicteam::System::Geometry::Sphere *sphere, Vector3 *motion,
+                     const Vector3 *start, const Vector3 *end, const Vector3 *delta,
+                     Collision::CollisionHitInfo *info);
+    bool fn_800333D8(const Sonicteam::System::Geometry::Sphere *sphere, Vector3 *motion,
+                     const Vector3 *start, const Vector3 *end, const Vector3 *delta,
+                     Collision::CollisionHitInfo *info);
+    bool fn_80033548(const Sonicteam::System::Geometry::Sphere *sphere, Vector3 *motion,
+                     const Vector3 *start, const Vector3 *delta, Collision::CollisionHitInfo *info,
+                     float capZ);
 
     /* 0x2C */ UnkCylinder_80034854 m_cylinder;
     /* 0x50 */ Matrix34 m_world;

@@ -12,8 +12,6 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-struct UnkSphere_80021C04;
-
 namespace SonicteamUSA {
 namespace System {
 namespace CharaColli {
@@ -86,11 +84,12 @@ class RangeBase {
     /* The sphere is passed by const reference (inferred). UnkSlot17 in RangeBox, RangeCapsule,
      * RangeCylinder and RangeSphere passes a temporary sphere directly. info can be null, as in
      * RangeCapsule::TestBox. */
-    virtual bool UnkSlot12(const UnkSphere_80021C04 &sphere, Collision::CollisionHitInfo *info) = 0;
+    virtual bool UnkSlot12(const Sonicteam::System::Geometry::Sphere &sphere,
+                           Collision::CollisionHitInfo *info) = 0;
     /* Tests the sphere moving by motion: RangeBox zeroes motion when the sphere already touches
      * the box and scales it down to the hit when the sweep hits (0x8002B830), so motion is not
      * const. */
-    virtual bool UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
+    virtual bool UnkSlot13(const Sonicteam::System::Geometry::Sphere *sphere, Vector3 *motion,
                            Collision::CollisionHitInfo *info) = 0;
     /* Called by CharaColliBase's DrawDebug and its slot 27. Both functions are empty here
      * (0x80028C9C and 0x80028CA0), and so is every range class's own DrawDebug, also in the E3 2005
@@ -216,15 +215,17 @@ inline Angle3 MatrixToRotation(const Matrix34 *matrix, RotateOrder order) {
  * the edge's half length. The capsule's sweep passes its midpoint straight to the corner sweep as a
  * temporary, so the corner sweep takes its point by reference. */
 extern "C" bool fn_8002DFB4(const Sonicteam::System::Geometry::Line *edge,
-                            const UnkSphere_80021C04 *sphere, Vector3 *motion,
+                            const Sonicteam::System::Geometry::Sphere *sphere, Vector3 *motion,
                             SonicteamUSA::System::Collision::CollisionHitInfo *info, float radius,
                             float halfLength);
-extern "C" bool fn_80034C1C(const Vector3 &point, const UnkSphere_80021C04 *sphere, Vector3 *motion,
+extern "C" bool fn_80034C1C(const Vector3 &point, const Sonicteam::System::Geometry::Sphere *sphere,
+                            Vector3 *motion,
                             SonicteamUSA::System::Collision::CollisionHitInfo *info, float radius);
 /* Tests sphere against the sphere of the given centre and radius (USA (GUPE8P) 0x80035010,
  * defined in a later range file; placeholder name and C linkage). info may be null. RangeCapsule's
  * tests pass a temporary midpoint and a temporary sphere straight to it, so both are references. */
-extern "C" bool fn_80035010(const Vector3 &center, const UnkSphere_80021C04 &sphere,
+extern "C" bool fn_80035010(const Vector3 &center,
+                            const Sonicteam::System::Geometry::Sphere &sphere,
                             SonicteamUSA::System::Collision::CollisionHitInfo *info, float radius);
 /* Test segment against the sphere of the given centre and radius (USA (GUPE8P) 0x800356A4 and
  * 0x80035840, defined in a later range file; placeholder names and C linkage). RangeCapsule's

@@ -1692,9 +1692,9 @@ RwReal RwV3dLength(const RwV3d *in);                /* the length of a vector */
 
 /* Vector arithmetic. The debug build that the names come from (see the top of this file) has
  * functions for it; this build has the steps in place, so they are macros, which evaluate their
- * arguments more than once: with functions, which evaluate them once, fn_800221A8 and fn_80024AC8
- * (USA (GUPE8P)) are 37 and 60 instructions shorter than the original. out may be an operand of all
- * but the cross product. */
+ * arguments more than once: with functions, which evaluate them once, SweepSphereTriangle and
+ * TestSphereTriangle (USA (GUPE8P)) are 37 and 60 instructions shorter than the original. out may
+ * be an operand of all but the cross product. */
 #define RwV3dAdd(out, ina, inb)                                                                    \
     do {                                                                                           \
         (out)->x = (ina)->x + (inb)->x;                                                            \

@@ -44,6 +44,7 @@
 #include <cstring>
 
 using Sonicteam::System::Geometry::Line;
+using Sonicteam::System::Geometry::Sphere;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
@@ -194,7 +195,7 @@ void Meteors::Update(float dt) {
         if (!m_flags.Test(FLAG_REQUEST_COLLISION)) {
             boost::shared_ptr<CharaColliBase> probe(m_model->GetCollision(0).lock());
             if (probe.get() != 0) {
-                UnkSphere_80021C04 sphere(&m_charInfo->m_position, s_sweepRadius);
+                Sphere sphere(&m_charInfo->m_position, s_sweepRadius);
 
                 Vector3 motion = m_charInfo->m_velocity;
                 boost::shared_ptr<CollisionResultList> hits(

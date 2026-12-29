@@ -11,12 +11,14 @@
 #include "Game/CharaColliBase.h"
 #include "Game/RangeBox.h"
 #include "Game/RangeSphere.h"
+#include "Game/SphereTriangle.h"
 #include "Game/ToRwV3d.h"
 #include "Game/UnkRangeDesc_80037668.h"
 #include "boost/shared_ptr.hpp"
 #include <cmath>
 
 using Sonicteam::System::Geometry::Line;
+using Sonicteam::System::Geometry::Sphere;
 using SonicteamUSA::System::Collision::CollisionHitInfo;
 
 UnkCapsule_80030A5C::UnkCapsule_80030A5C(const Vector3 &center, const Angle3 &rotation,
@@ -65,7 +67,7 @@ bool RangeCapsule::UnkSlot17(RangeBase *other, CollisionHitInfo *info,
         if (otherInfo != NULL) {
             float radius;
             other->UnkSlot4(&radius, NULL, NULL);
-            hit = UnkSlot12(UnkSphere_80021C04(&other->field_0x4, radius), otherInfo);
+            hit = UnkSlot12(Sphere(&other->field_0x4, radius), otherInfo);
         }
         return hit;
     }
@@ -390,14 +392,13 @@ bool RangeCapsule::fn_8002F97C(const Vector3 &center, const Vector3 &direction, 
     return hit;
 }
 
-bool RangeCapsule::UnkSlot12(const UnkSphere_80021C04 &sphere, CollisionHitInfo *info) {
+bool RangeCapsule::UnkSlot12(const Sphere &sphere, CollisionHitInfo *info) {
     return fn_8002E4F4(&m_axis, &sphere, info, m_capsule.GetRadius(), m_capsule.GetHalfLength());
 }
 
-bool RangeCapsule::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
-                             CollisionHitInfo *info) {
-    float reach = 0.001f + (sphere->m_radius + field_0x10);
-    Line sweep(sphere->m_center, sphere->m_center + *motion);
+bool RangeCapsule::UnkSlot13(const Sphere *sphere, Vector3 *motion, CollisionHitInfo *info) {
+    float reach = 0.001f + (sphere->radius + field_0x10);
+    Line sweep(sphere->center, sphere->center + *motion);
     if (DistanceSquaredToSegment(&field_0x4, &sweep, NULL) > reach * reach) {
         return false;
     }
@@ -486,8 +487,8 @@ bool TestSphere(RangeBase *range, RangeBase *other) {
     if ((capsule->m_capsule.GetHalfLength() < 0.0001f) == 0.0f) {
         float radius = capsule->m_capsule.GetRadius();
         float otherRadius = sphere->UnkSlot22();
-        return fn_80035010(capsule->field_0x4, UnkSphere_80021C04(&sphere->field_0x4, otherRadius),
-                           NULL, radius);
+        return fn_80035010(capsule->field_0x4, Sphere(&sphere->field_0x4, otherRadius), NULL,
+                           radius);
     }
     if (capsule->fn_80029118(sphere)) {
         float radius = capsule->m_capsule.GetRadius();
@@ -506,8 +507,7 @@ float RangeCapsule::fn_8002F2C0() {
 bool RangeCapsule::TestBox(RangeBase *range, RangeBase *other) {
     RangeCapsule *capsule = static_cast<RangeCapsule *>(range);
     if (capsule->fn_8002F2C0() < 0.0001f) {
-        return other->UnkSlot12(
-            UnkSphere_80021C04(&capsule->field_0x4, capsule->m_capsule.GetRadius()), NULL);
+        return other->UnkSlot12(Sphere(&capsule->field_0x4, capsule->m_capsule.GetRadius()), NULL);
     }
     RangeBox *box = static_cast<RangeBox *>(other);
     if (capsule->fn_80029118(box)) {
@@ -647,43 +647,43 @@ bool TestCapsule(RangeBase *range, RangeBase *other) {
 } // namespace System
 } // namespace SonicteamUSA
 
-extern "C" bool fn_8002E4F4(const Line *segment, const UnkSphere_80021C04 *sphere,
-                            CollisionHitInfo *info, float radius, float halfLength) {
+extern "C" bool fn_8002E4F4(const Line *segment, const Sphere *sphere, CollisionHitInfo *info,
+                            float radius, float halfLength) {
     if (halfLength < 0.0001f) {
         return fn_80035010((segment->start + segment->end) * 0.5f, *sphere, info, radius);
     }
-    float reach = 0.001f + (sphere->m_radius + (halfLength + radius));
-    if (DistanceSquaredToSegment(&sphere->m_center, segment, NULL) > reach * reach) {
+    float reach = 0.001f + (sphere->radius + (halfLength + radius));
+    if (DistanceSquaredToSegment(&sphere->center, segment, NULL) > reach * reach) {
         return false;
     }
-    Vector3 toCenter = sphere->m_center - segment->start;
+    Vector3 toCenter = sphere->center - segment->start;
     Vector3 axis = segment->end - segment->start;
     float along = Dot(axis, toCenter);
     if (along < 0.0f) {
-        float outer = radius + sphere->m_radius;
-        float distanceSq = DistanceSquared(segment->start, sphere->m_center);
+        float outer = radius + sphere->radius;
+        float distanceSq = DistanceSquared(segment->start, sphere->center);
         if (distanceSq < radius * radius) {
             if (info != NULL) {
-                info->SetPoint(sphere->m_center);
+                info->SetPoint(sphere->center);
                 info->m_distance = 0.0f;
-                info->SetSeparation(-sphere->m_radius - (radius - std::sqrt(distanceSq)));
+                info->SetSeparation(-sphere->radius - (radius - std::sqrt(distanceSq)));
                 if (0.0f == distanceSq) {
                     info->m_kind = COLLISION_HIT_COINCIDENT;
                     info->SetNormal(g_defaultHitNormal);
                 } else {
                     info->m_kind = COLLISION_HIT_INSIDE;
-                    info->SetNormal((sphere->m_center - segment->start).Normalized());
+                    info->SetNormal((sphere->center - segment->start).Normalized());
                 }
             }
             return true;
         }
         if (distanceSq < outer * outer) {
             if (info != NULL) {
-                Vector3 normal = (sphere->m_center - segment->start).Normalized();
+                Vector3 normal = (sphere->center - segment->start).Normalized();
                 info->SetPoint(segment->start + normal * radius);
                 info->SetNormal(normal);
                 info->m_distance = std::sqrt(distanceSq) - radius;
-                info->SetSeparation(std::sqrt(distanceSq) - radius - sphere->m_radius);
+                info->SetSeparation(std::sqrt(distanceSq) - radius - sphere->radius);
                 info->m_kind = COLLISION_HIT_FACE;
             }
             return true;
@@ -691,30 +691,30 @@ extern "C" bool fn_8002E4F4(const Line *segment, const UnkSphere_80021C04 *spher
         return false;
     }
     if (along > Dot(axis, axis)) {
-        float outer = radius + sphere->m_radius;
-        float distanceSq = DistanceSquared(segment->end, sphere->m_center);
+        float outer = radius + sphere->radius;
+        float distanceSq = DistanceSquared(segment->end, sphere->center);
         if (distanceSq < radius * radius) {
             if (info != NULL) {
-                info->SetPoint(sphere->m_center);
+                info->SetPoint(sphere->center);
                 info->m_distance = 0.0f;
-                info->SetSeparation(-sphere->m_radius - (radius - std::sqrt(distanceSq)));
+                info->SetSeparation(-sphere->radius - (radius - std::sqrt(distanceSq)));
                 if (0.0f == distanceSq) {
                     info->m_kind = COLLISION_HIT_COINCIDENT;
                     info->SetNormal(g_defaultHitNormal);
                 } else {
                     info->m_kind = COLLISION_HIT_INSIDE;
-                    info->SetNormal((sphere->m_center - segment->end).Normalized());
+                    info->SetNormal((sphere->center - segment->end).Normalized());
                 }
             }
             return true;
         }
         if (distanceSq < outer * outer) {
             if (info != NULL) {
-                Vector3 normal = (sphere->m_center - segment->end).Normalized();
+                Vector3 normal = (sphere->center - segment->end).Normalized();
                 info->SetPoint(segment->end + normal * radius);
                 info->SetNormal(normal);
                 info->m_distance = std::sqrt(distanceSq) - radius;
-                info->SetSeparation(std::sqrt(distanceSq) - radius - sphere->m_radius);
+                info->SetSeparation(std::sqrt(distanceSq) - radius - sphere->radius);
                 info->m_kind = COLLISION_HIT_FACE;
             }
             return true;
@@ -722,30 +722,30 @@ extern "C" bool fn_8002E4F4(const Line *segment, const UnkSphere_80021C04 *spher
         return false;
     }
     Vector3 nearest = segment->start + axis * (along / Dot(axis, axis));
-    float distanceSq = DistanceSquared(sphere->m_center, nearest);
-    float outer = radius + sphere->m_radius;
+    float distanceSq = DistanceSquared(sphere->center, nearest);
+    float outer = radius + sphere->radius;
     if (distanceSq < radius * radius) {
         if (info != NULL) {
-            info->SetPoint(sphere->m_center);
+            info->SetPoint(sphere->center);
             info->m_distance = 0.0f;
-            info->SetSeparation(-sphere->m_radius - (radius - std::sqrt(distanceSq)));
+            info->SetSeparation(-sphere->radius - (radius - std::sqrt(distanceSq)));
             if (0.0f == distanceSq) {
                 info->m_kind = COLLISION_HIT_COINCIDENT;
                 info->SetNormal(g_defaultHitNormal);
             } else {
                 info->m_kind = COLLISION_HIT_INSIDE;
-                info->SetNormal((sphere->m_center - nearest).Normalized());
+                info->SetNormal((sphere->center - nearest).Normalized());
             }
         }
         return true;
     }
     if (distanceSq < outer * outer) {
         if (info != NULL) {
-            Vector3 normal = (sphere->m_center - nearest).Normalized();
+            Vector3 normal = (sphere->center - nearest).Normalized();
             info->SetPoint(nearest + normal * radius);
             info->SetNormal(normal);
             info->m_distance = std::sqrt(distanceSq) - radius;
-            info->SetSeparation(std::sqrt(distanceSq) - radius - sphere->m_radius);
+            info->SetSeparation(std::sqrt(distanceSq) - radius - sphere->radius);
             info->m_kind = COLLISION_HIT_FACE;
         }
         return true;
@@ -753,7 +753,7 @@ extern "C" bool fn_8002E4F4(const Line *segment, const UnkSphere_80021C04 *spher
     return false;
 }
 
-extern "C" bool fn_8002DFB4(const Line *edge, const UnkSphere_80021C04 *sphere, Vector3 *motion,
+extern "C" bool fn_8002DFB4(const Line *edge, const Sphere *sphere, Vector3 *motion,
                             CollisionHitInfo *info, float radius, float halfLength) {
     if (halfLength < 0.0001f) {
         return fn_80034C1C((edge->start + edge->end) * 0.5f, sphere, motion, info, radius);
@@ -762,13 +762,13 @@ extern "C" bool fn_8002DFB4(const Line *edge, const UnkSphere_80021C04 *sphere, 
         motion->Clear();
         return true;
     }
-    Vector3 toCenter = sphere->m_center - edge->start;
+    Vector3 toCenter = sphere->center - edge->start;
     bool tangent = false;
     Vector3 axis = edge->end - edge->start;
     Vector3 normal = Cross(*motion, axis);
     float distance = Dot(normal, toCenter);
     float normalSq = normal.LengthSquared();
-    float reach = sphere->m_radius + radius;
+    float reach = sphere->radius + radius;
     if (normalSq < 0.0001f) {
         /* The motion runs along the axis. */
         float along = Dot(axis, toCenter) / (4.0f * (halfLength * halfLength));
@@ -794,12 +794,12 @@ extern "C" bool fn_8002DFB4(const Line *edge, const UnkSphere_80021C04 *sphere, 
     Vector3 nearest = toCenter - normal * (distance / normalSq);
     if (distanceSq == reach * reach) {
         Vector3 hitPoint;
-        if (fn_800259C0(&nearest, motion, &axis, &hitPoint)) {
+        if (IntersectSegments(&nearest, motion, &axis, &hitPoint)) {
             *motion = hitPoint - nearest;
             if (info != NULL) {
                 info->SetNormal(normal.Normalized());
                 info->SetPoint(hitPoint + info->m_normal * radius + edge->start);
-                info->m_distance = sphere->m_radius;
+                info->m_distance = sphere->radius;
                 info->SetSeparation(0.0f);
                 info->m_contact = COLLISION_CONTACT_TOUCHING;
                 info->m_kind = COLLISION_HIT_FACE;
@@ -818,12 +818,12 @@ extern "C" bool fn_8002DFB4(const Line *edge, const UnkSphere_80021C04 *sphere, 
     offset *= std::sqrt(rest / offsetSq);
     Vector3 entry = nearest + offset;
     Vector3 hitPoint;
-    if (!tangent && fn_800259C0(&entry, motion, &axis, &hitPoint)) {
+    if (!tangent && IntersectSegments(&entry, motion, &axis, &hitPoint)) {
         *motion = hitPoint - entry;
         if (info != NULL) {
             info->SetNormal((toCenter + *motion - hitPoint).Normalized());
             info->SetPoint(hitPoint + info->m_normal * radius + edge->start);
-            info->m_distance = sphere->m_radius;
+            info->m_distance = sphere->radius;
             info->SetSeparation(0.0f);
             info->m_contact = COLLISION_CONTACT_TOUCHING;
             info->m_kind = COLLISION_HIT_FACE;

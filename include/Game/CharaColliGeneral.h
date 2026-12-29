@@ -53,11 +53,11 @@ class CharaColliGeneral : public CharaColliBaseCharInfo {
     virtual Range::RangeBase *UnkSlot23(const Sonicteam::System::Geometry::Line *segment,
                                         Collision::CollisionHitInfo *info,
                                         Collision::CollisionFilter filter, std::intptr_t context);
-    virtual Range::RangeBase *UnkSlot24(const UnkSphere_80021C04 *sphere,
+    virtual Range::RangeBase *UnkSlot24(const Sonicteam::System::Geometry::Sphere *sphere,
                                         Collision::CollisionHitInfo *info,
                                         Collision::CollisionFilter filter, std::intptr_t context);
-    virtual Range::RangeBase *UnkSlot25(const UnkSphere_80021C04 *sphere, Vector3 *motion,
-                                        Collision::CollisionHitInfo *info,
+    virtual Range::RangeBase *UnkSlot25(const Sonicteam::System::Geometry::Sphere *sphere,
+                                        Vector3 *motion, Collision::CollisionHitInfo *info,
                                         Collision::CollisionFilter filter, std::intptr_t context);
     virtual void DrawDebug();
     virtual void UnkSlot27();

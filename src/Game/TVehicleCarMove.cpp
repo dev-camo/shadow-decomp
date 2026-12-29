@@ -37,6 +37,7 @@
 #include "Game/AudioManager.h"
 #include "Game/CollisionManager.h"
 #include "Game/CharaColliManager.h"
+#include "Game/SphereTriangle.h"
 #include "Game/VariableEditor.h"
 #include "Game/VehicleAttack.h"
 #include "Game/VehicleEffect.h"
@@ -54,6 +55,7 @@
 #include <cstring>
 
 using Sonicteam::System::Geometry::Line;
+using Sonicteam::System::Geometry::Sphere;
 using Sonicteam::System::Peripheral::PadState;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
@@ -1201,16 +1203,15 @@ void TVehicleCarMove::fn_801BC0E0(UnkCarMoveWheel_801BF774 *wheel, Vector3 *posi
 }
 
 /* Clips motion so that sphere, moved by it, stops where it touches other, then moves sphere by the
- * clipped motion (behaviour inferred; see fn_800245C8). */
-void TVehicleCarMove::fn_801BBFB0(UnkSphere_80021C04 *sphere, Vector3 *motion,
-                                  const UnkSphere_80021C04 *other) {
-    float radius = sphere->m_radius + other->m_radius;
-    Vector3 offset(sphere->m_center - other->m_center);
+ * clipped motion (behaviour inferred; see SweepSpherePoint). */
+void TVehicleCarMove::fn_801BBFB0(Sphere *sphere, Vector3 *motion, const Sphere *other) {
+    float radius = sphere->radius + other->radius;
+    Vector3 offset(sphere->center - other->center);
     RwV3d collisionMotion = ToRwV3d(*motion);
     RwV3d collisionOffset = ToRwV3d(offset);
-    fn_800245C8(&collisionOffset, &collisionMotion, 0, radius);
+    SweepSpherePoint(&collisionOffset, &collisionMotion, 0, radius);
     *motion = ToVector3(&collisionMotion);
-    sphere->m_center += *motion;
+    sphere->center += *motion;
 }
 
 /* The body's step for one frame (behaviour inferred). It sweeps the wheel in the direction of
@@ -1247,21 +1248,21 @@ void TVehicleCarMove::fn_801BB834(float dt) {
     if (body->field_0x34 > 0.0f) {
         wheelPositions[0] = previous->m_wheels[0].field_0x0;
         fn_801BC0E0(&body->m_wheels[0], &wheelPositions[0], dt);
-        UnkSphere_80021C04 frontSphere(&wheelPositions[0], radius);
-        UnkSphere_80021C04 rearSphere(&previous->m_wheels[1].field_0x0, radius);
+        Sphere frontSphere(&wheelPositions[0], radius);
+        Sphere rearSphere(&previous->m_wheels[1].field_0x0, radius);
         Vector3 motion = body->m_wheels[1].field_0x0 - previous->m_wheels[1].field_0x0;
         fn_801BBFB0(&rearSphere, &motion, &frontSphere);
-        body->m_wheels[1].field_0x0 = rearSphere.m_center;
+        body->m_wheels[1].field_0x0 = rearSphere.center;
         wheelPositions[1] = previous->m_wheels[1].field_0x0;
         fn_801BC0E0(&body->m_wheels[1], &wheelPositions[1], dt);
     } else {
         wheelPositions[1] = previous->m_wheels[1].field_0x0;
         fn_801BC0E0(&body->m_wheels[1], &wheelPositions[1], dt);
-        UnkSphere_80021C04 rearSphere(&wheelPositions[1], radius);
-        UnkSphere_80021C04 frontSphere(&previous->m_wheels[0].field_0x0, radius);
+        Sphere rearSphere(&wheelPositions[1], radius);
+        Sphere frontSphere(&previous->m_wheels[0].field_0x0, radius);
         Vector3 motion = body->m_wheels[0].field_0x0 - previous->m_wheels[0].field_0x0;
         fn_801BBFB0(&frontSphere, &motion, &rearSphere);
-        body->m_wheels[0].field_0x0 = frontSphere.m_center;
+        body->m_wheels[0].field_0x0 = frontSphere.center;
         wheelPositions[0] = previous->m_wheels[0].field_0x0;
         fn_801BC0E0(&body->m_wheels[0], &wheelPositions[0], dt);
     }
@@ -1754,7 +1755,7 @@ static bool fn_801B9CA8(TVehicleBase *vehicle, u32 mask, Vector3 *position, Vect
     CollisionManager *collisionManager = CollisionManagerSingleton::Instance();
     CollisionResultList *hits;
     CollisionResultList *previousHits = 0;
-    UnkSphere_80021C04 sphere(position, radius);
+    Sphere sphere(position, radius);
     Vector3 motion(*movement);
     Vector3 groundSum(g_zeroVector);
     bool groundFound = false;
@@ -1777,7 +1778,7 @@ static bool fn_801B9CA8(TVehicleBase *vehicle, u32 mask, Vector3 *position, Vect
         hits = collisionManager->FindHitsAlongMotion(
             &sphere, &motion, COLLISION_QUERY_ALL, CULLING_GROUP_1, previousHits, IsVehicleObstacle,
             reinterpret_cast<std::intptr_t>(&filterParam), false);
-        sphere.m_center += motion;
+        sphere.center += motion;
         if (hitOwner != 0) {
             hitOwner->reset();
         }
@@ -1861,16 +1862,16 @@ static bool fn_801B9CA8(TVehicleBase *vehicle, u32 mask, Vector3 *position, Vect
                     }
                 }
 
-                sphere.m_center += normal * s_hitSeparation;
+                sphere.center += normal * s_hitSeparation;
                 if (detail->GetContact() == COLLISION_CONTACT_OVERLAPPING) {
-                    Vector3 offset = sphere.m_center - detail->GetPoint();
+                    Vector3 offset = sphere.center - detail->GetPoint();
                     float offsetAlong = Dot(offset, normal);
 
                     if (offsetAlong >= 0.0f &&
-                        offset.LengthSquared() < sphere.m_radius * sphere.m_radius) {
-                        Vector3 depth = normal * (sphere.m_radius - offsetAlong);
+                        offset.LengthSquared() < sphere.radius * sphere.radius) {
+                        Vector3 depth = normal * (sphere.radius - offsetAlong);
 
-                        sphere.m_center += depth;
+                        sphere.center += depth;
                         push += depth;
                         pushCount += 1.0f;
                     }
@@ -1892,7 +1893,7 @@ static bool fn_801B9CA8(TVehicleBase *vehicle, u32 mask, Vector3 *position, Vect
             if (pushCount > 1.0f) {
                 Vector3 excess = push * (1.0f / pushCount);
 
-                sphere.m_center -= excess;
+                sphere.center -= excess;
             }
             if (remaining.LengthSquared() > 0.001f) {
                 again = true;
@@ -1913,7 +1914,7 @@ static bool fn_801B9CA8(TVehicleBase *vehicle, u32 mask, Vector3 *position, Vect
     if (previousHits != 0) {
         delete previousHits;
     }
-    *position = sphere.m_center;
+    *position = sphere.center;
     if (groundFound) {
         flags->Set(0);
         if (ground != 0) {

@@ -16,6 +16,7 @@
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 
+using Sonicteam::System::Geometry::Sphere;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 using SonicteamUSA::System::CharaColli::CharaColliManager;
@@ -114,7 +115,7 @@ void UnkBossCharaColliImpl_8017956C::Update(float arg) {
         matrix.RotateX(m_param->m_charInfo->m_rotation.x);
 
         Vector3 center = matrix * *sphereRecord->center;
-        UnkSphere_80021C04 sphere(&center, sphereRecord->radius);
+        Sphere sphere(&center, sphereRecord->radius);
         CollisionResultList *hits = CollisionManagerSingleton::Instance()->FindHits(
             &sphere, COLLISION_QUERY_LAND, CULLING_GROUP_BOSS, 0, 0, 0);
 

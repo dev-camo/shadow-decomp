@@ -14,6 +14,7 @@
 #include "boost/weak_ptr.hpp"
 
 using Sonicteam::System::Geometry::Line;
+using Sonicteam::System::Geometry::Sphere;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 using SonicteamUSA::System::CharaColli::CharaColliBaseCharInfo;
 using SonicteamUSA::System::Collision::CollisionDetail;
@@ -93,7 +94,7 @@ static bool fn_801BFFD8(Vehicle::TVehicleBase *vehicle, u32 mask, Vector3 *posit
     CollisionManager *collisionManager = CollisionManagerSingleton::Instance();
     CollisionResultList *hits;
     CollisionResultList *previousHits = 0;
-    UnkSphere_80021C04 sphere(position, radius);
+    Sphere sphere(position, radius);
     Vector3 motion(*movement);
     VehicleFilterParam filterParam;
 
@@ -117,7 +118,7 @@ static bool fn_801BFFD8(Vehicle::TVehicleBase *vehicle, u32 mask, Vector3 *posit
             delete previousHits;
             previousHits = 0;
         }
-        sphere.m_center += motion;
+        sphere.center += motion;
         if (hitOwner != 0) {
             hitOwner->reset();
         }
@@ -165,16 +166,16 @@ static bool fn_801BFFD8(Vehicle::TVehicleBase *vehicle, u32 mask, Vector3 *posit
                     }
                 }
 
-                sphere.m_center += normal * s_hitSeparation;
+                sphere.center += normal * s_hitSeparation;
                 if (detail->GetContact() == COLLISION_CONTACT_OVERLAPPING) {
-                    Vector3 offset = sphere.m_center - detail->GetPoint();
+                    Vector3 offset = sphere.center - detail->GetPoint();
                     float offsetAlong = Dot(offset, normal);
 
                     if (offsetAlong >= 0.0f &&
-                        offset.LengthSquared() < sphere.m_radius * sphere.m_radius) {
-                        Vector3 depth = normal * (sphere.m_radius - offsetAlong);
+                        offset.LengthSquared() < sphere.radius * sphere.radius) {
+                        Vector3 depth = normal * (sphere.radius - offsetAlong);
 
-                        sphere.m_center += depth;
+                        sphere.center += depth;
                         push += depth;
                         pushCount += 1.0f;
                     }
@@ -198,7 +199,7 @@ static bool fn_801BFFD8(Vehicle::TVehicleBase *vehicle, u32 mask, Vector3 *posit
             if (pushCount > 1.0f) {
                 Vector3 excess = push * (1.0f / pushCount);
 
-                sphere.m_center -= excess;
+                sphere.center -= excess;
             }
             if (remaining.LengthSquared() > 0.001f) {
                 again = true;
@@ -218,7 +219,7 @@ static bool fn_801BFFD8(Vehicle::TVehicleBase *vehicle, u32 mask, Vector3 *posit
     if (previousHits != 0) {
         delete previousHits;
     }
-    *position = sphere.m_center;
+    *position = sphere.center;
     return hit;
 }
 

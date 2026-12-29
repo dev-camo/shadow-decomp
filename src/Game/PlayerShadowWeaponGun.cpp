@@ -12,7 +12,6 @@
 #include "Game/TargetManageTask.h"
 #include "Game/LaserReflectEventArgs.h"
 #include "Game/Bullet.h"
-#include "Game/UnkSphere_80021C04.h"
 #include "Game/WeaponGunBase.h"
 #include "Game/WeaponLaserBase.h"
 #include "Game/Geometry.h"
@@ -20,6 +19,8 @@
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
+
+using Sonicteam::System::Geometry::Sphere;
 
 /* The distance within which a reflected laser looks for a target to turn to (name inferred). */
 static const float s_aimRange = MetersToUnits(10.0f);
@@ -213,9 +214,9 @@ ControlGun::ReflectToTarget(Weapon::Bullet::LaserReflectEventArgs &hit) {
         boost::weak_ptr<Target> nearest = searchList->FindNearest(hit.hit.m_position);
         if (!nearest.expired()) {
             boost::shared_ptr<Target> target = nearest.lock();
-            UnkSphere_80021C04 sphere;
-            sphere.m_center = target->fn_801E73EC(&hit.hit.m_position);
-            sphere.m_radius = 0.7f;
+            Sphere sphere;
+            sphere.center = target->fn_801E73EC(&hit.hit.m_position);
+            sphere.radius = 0.7f;
             DrawDebugSphere(sphere, g_defaultDebugColor);
             direction = target->fn_801E73EC(&hit.hit.m_position) - hit.hit.m_position;
         }

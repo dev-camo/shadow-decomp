@@ -12,6 +12,7 @@
 #include "rw/rpcollis.h"
 
 using Sonicteam::System::Geometry::Line;
+using Sonicteam::System::Geometry::Sphere;
 using SonicteamUSA::System::Collision::CollisionHitInfo;
 
 namespace SonicteamUSA {
@@ -73,12 +74,11 @@ const Vector3 *RangeTriangle::fn_80035E2C() {
     return &field_0x5C;
 }
 
-bool RangeTriangle::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
-                              CollisionHitInfo *info) {
+bool RangeTriangle::UnkSlot13(const Sphere *sphere, Vector3 *motion, CollisionHitInfo *info) {
     return false;
 }
 
-bool RangeTriangle::UnkSlot12(const UnkSphere_80021C04 &sphere, CollisionHitInfo *info) {
+bool RangeTriangle::UnkSlot12(const Sphere &sphere, CollisionHitInfo *info) {
     return false;
 }
 

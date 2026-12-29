@@ -23,6 +23,8 @@
 #include "Game/EnemyModel.h"
 #include "Game/TaskManager.h"
 
+using Sonicteam::System::Geometry::Sphere;
+
 /* Parameter groups passed to EnemyParamCommon's slot 0x40 (layout from its readers). */
 const UnkEnemyParaEntry_800C9178 lbl_804C9100[2] = {
     {1, -1, -1, 15, 0},
@@ -164,7 +166,7 @@ int BkWingLargeAirCutter::fn_80198DD8() {
     offset = RotateY(offset, m_rotation.y);
     const Vector3 &center = m_position + offset;
 
-    UnkSphere_80021C04 sphere(&center, 5.0f);
+    Sphere sphere(&center, 5.0f);
     SonicteamUSA::System::Collision::CollisionResultList *hits =
         CollisionManagerSingleton::Instance()->FindHits(&sphere, COLLISION_QUERY_LAND,
                                                         CULLING_GROUP_ENEMY_ATTACK, 0, 0, 0);

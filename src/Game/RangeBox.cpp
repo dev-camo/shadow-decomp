@@ -17,6 +17,7 @@
 #include <cmath>
 
 using Sonicteam::System::Geometry::Line;
+using Sonicteam::System::Geometry::Sphere;
 using SonicteamUSA::System::Collision::CollisionHitInfo;
 
 UnkBox_8002DBC8::UnkBox_8002DBC8(const Vector3 &center, const Vector3 &halfSize,
@@ -70,7 +71,7 @@ bool RangeBox::UnkSlot17(RangeBase *other, CollisionHitInfo *info, CollisionHitI
         if (otherInfo != NULL) {
             float radius;
             other->UnkSlot4(&radius, NULL, NULL);
-            hit = UnkSlot12(UnkSphere_80021C04(&other->field_0x4, radius), otherInfo);
+            hit = UnkSlot12(Sphere(&other->field_0x4, radius), otherInfo);
         }
         return hit;
     }
@@ -242,13 +243,13 @@ bool RangeBox::fn_8002CFAC(const Line *segment, CollisionHitInfo *info) {
     return false;
 }
 
-bool RangeBox::UnkSlot12(const UnkSphere_80021C04 &sphere, CollisionHitInfo *info) {
-    float reach = 0.001f + (sphere.m_radius + field_0x10);
-    if (DistanceSquared(field_0x4, sphere.m_center) > reach * reach) {
+bool RangeBox::UnkSlot12(const Sphere &sphere, CollisionHitInfo *info) {
+    float reach = 0.001f + (sphere.radius + field_0x10);
+    if (DistanceSquared(field_0x4, sphere.center) > reach * reach) {
         return false;
     }
-    Vector3 center = m_inverseWorld * sphere.m_center;
-    bool hit = fn_8002A704(&center, info, sphere.m_radius);
+    Vector3 center = m_inverseWorld * sphere.center;
+    bool hit = fn_8002A704(&center, info, sphere.radius);
     if (hit && info != NULL) {
         info->SetPoint(m_world * info->m_point);
         info->SetNormal(m_world.TransformDirection(info->m_normal));
@@ -273,15 +274,14 @@ Vector3 RangeBox::fn_8002CD30(const Vector3 *point, const Vector3 *halfSize) {
     return Vector3(0.0f, 0.0f, point->z < 0.0f ? -1.0f : 1.0f);
 }
 
-bool RangeBox::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
-                         CollisionHitInfo *info) {
-    float reach = 0.001f + (sphere->m_radius + field_0x10);
-    Line path(sphere->m_center, sphere->m_center + *motion);
+bool RangeBox::UnkSlot13(const Sphere *sphere, Vector3 *motion, CollisionHitInfo *info) {
+    float reach = 0.001f + (sphere->radius + field_0x10);
+    Line path(sphere->center, sphere->center + *motion);
     if (DistanceSquaredToSegment(&field_0x4, &path, NULL) > reach * reach) {
         return false;
     }
-    Vector3 center = m_inverseWorld * sphere->m_center;
-    if (fn_8002A704(&center, info, sphere->m_radius)) {
+    Vector3 center = m_inverseWorld * sphere->center;
+    if (fn_8002A704(&center, info, sphere->radius)) {
         /* Already touching: no motion. */
         motion->Clear();
         if (info != NULL) {
@@ -296,9 +296,9 @@ bool RangeBox::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
     int x;
     int y;
     int z;
-    Vector3 closest(fn_8002B2BC(center.x, halfSize.x + sphere->m_radius, &x),
-                    fn_8002B2BC(center.y, halfSize.y + sphere->m_radius, &y),
-                    fn_8002B2BC(center.z, halfSize.z + sphere->m_radius, &z));
+    Vector3 closest(fn_8002B2BC(center.x, halfSize.x + sphere->radius, &x),
+                    fn_8002B2BC(center.y, halfSize.y + sphere->radius, &y),
+                    fn_8002B2BC(center.z, halfSize.z + sphere->radius, &z));
     if (x == 1 && y == 1 && z == 1) {
         /* The centre is within radius of the faces' planes but off the box: the nearest feature
          * is an edge or a corner. */
@@ -357,7 +357,7 @@ bool RangeBox::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
         if (std::fabs(closest.x - center.x) <= std::fabs(localMotion.x)) {
             float t = (closest.x - center.x) / localMotion.x;
             hitPoint = center + localMotion * t;
-            hitPoint.x += (x == 0) ? sphere->m_radius : -sphere->m_radius;
+            hitPoint.x += (x == 0) ? sphere->radius : -sphere->radius;
             if (std::fabs(hitPoint.y) <= halfSize.y && std::fabs(hitPoint.z) <= halfSize.z) {
                 *motion *= t;
                 if (info != NULL) {
@@ -369,7 +369,7 @@ bool RangeBox::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
                         info->SetNormal(Vector3(m_world.values[0][0], m_world.values[1][0],
                                                 m_world.values[2][0]));
                     }
-                    info->m_distance = sphere->m_radius;
+                    info->m_distance = sphere->radius;
                     info->SetSeparation(0.0f);
                     info->m_kind = COLLISION_HIT_FACE;
                     info->m_index = (x == 0) ? 0 : 1;
@@ -378,7 +378,7 @@ bool RangeBox::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
                 return true;
             }
             Line edge;
-            if (std::fabs(hitPoint.y) <= halfSize.y + sphere->m_radius &&
+            if (std::fabs(hitPoint.y) <= halfSize.y + sphere->radius &&
                 std::fabs(hitPoint.z) <= halfSize.z) {
                 int index = (hitPoint.y > 0.0f ? 2 : 0) + (hitPoint.x > 0.0f ? 1 : 0);
                 edge = UnkSlot22(index);
@@ -394,7 +394,7 @@ bool RangeBox::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
                 return false;
             }
             if (std::fabs(hitPoint.y) <= halfSize.y &&
-                std::fabs(hitPoint.z) <= halfSize.z + sphere->m_radius) {
+                std::fabs(hitPoint.z) <= halfSize.z + sphere->radius) {
                 int index = 4 + (hitPoint.z > 0.0f ? 2 : 0) + (hitPoint.x > 0.0f ? 1 : 0);
                 edge = UnkSlot22(index);
                 if (fn_8002DFB4(&edge, sphere, motion, info, 0.0f, halfSize.y)) {
@@ -410,7 +410,7 @@ bool RangeBox::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
             }
             float yExcess = std::fabs(hitPoint.y) - halfSize.y;
             float zExcess = std::fabs(hitPoint.z) - halfSize.z;
-            if (yExcess * yExcess + zExcess * zExcess <= sphere->m_radius * sphere->m_radius) {
+            if (yExcess * yExcess + zExcess * zExcess <= sphere->radius * sphere->radius) {
                 int corner = (hitPoint.x >= 0.0f ? 4 : 0) + (hitPoint.y >= 0.0f ? 2 : 0) +
                              (hitPoint.z >= 0.0f ? 1 : 0);
                 Vector3 point = UnkSlot23(corner);
@@ -437,7 +437,7 @@ bool RangeBox::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
         if (std::fabs(closest.y - center.y) <= std::fabs(localMotion.y)) {
             float t = (closest.y - center.y) / localMotion.y;
             hitPoint = center + localMotion * t;
-            hitPoint.y += (y == 0) ? sphere->m_radius : -sphere->m_radius;
+            hitPoint.y += (y == 0) ? sphere->radius : -sphere->radius;
             if (std::fabs(hitPoint.x) <= halfSize.x && std::fabs(hitPoint.z) <= halfSize.z) {
                 *motion *= t;
                 if (info != NULL) {
@@ -449,7 +449,7 @@ bool RangeBox::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
                         info->SetNormal(Vector3(m_world.values[0][1], m_world.values[1][1],
                                                 m_world.values[2][1]));
                     }
-                    info->m_distance = sphere->m_radius;
+                    info->m_distance = sphere->radius;
                     info->SetSeparation(0.0f);
                     info->m_kind = COLLISION_HIT_FACE;
                     int face = 3;
@@ -462,7 +462,7 @@ bool RangeBox::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
                 return true;
             }
             Line edge;
-            if (std::fabs(hitPoint.x) <= halfSize.x + sphere->m_radius &&
+            if (std::fabs(hitPoint.x) <= halfSize.x + sphere->radius &&
                 std::fabs(hitPoint.z) <= halfSize.z) {
                 int index = (hitPoint.y > 0.0f ? 2 : 0) + (hitPoint.x > 0.0f ? 1 : 0);
                 edge = UnkSlot22(index);
@@ -478,7 +478,7 @@ bool RangeBox::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
                 return false;
             }
             if (std::fabs(hitPoint.x) <= halfSize.x &&
-                std::fabs(hitPoint.z) <= halfSize.z + sphere->m_radius) {
+                std::fabs(hitPoint.z) <= halfSize.z + sphere->radius) {
                 int index = 8 + (hitPoint.z > 0.0f ? 2 : 0) + (hitPoint.y > 0.0f ? 1 : 0);
                 edge = UnkSlot22(index);
                 if (fn_8002DFB4(&edge, sphere, motion, info, 0.0f, halfSize.x)) {
@@ -494,7 +494,7 @@ bool RangeBox::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
             }
             float xExcess = std::fabs(hitPoint.x) - halfSize.x;
             float zExcess = std::fabs(hitPoint.z) - halfSize.z;
-            if (xExcess * xExcess + zExcess * zExcess <= sphere->m_radius * sphere->m_radius) {
+            if (xExcess * xExcess + zExcess * zExcess <= sphere->radius * sphere->radius) {
                 int corner = (hitPoint.x >= 0.0f ? 4 : 0) + (hitPoint.y >= 0.0f ? 2 : 0) +
                              (hitPoint.z >= 0.0f ? 1 : 0);
                 Vector3 point = UnkSlot23(corner);
@@ -521,7 +521,7 @@ bool RangeBox::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
         if (std::fabs(closest.z - center.z) <= std::fabs(localMotion.z)) {
             float t = (closest.z - center.z) / localMotion.z;
             hitPoint = center + localMotion * t;
-            hitPoint.z += (z == 0) ? sphere->m_radius : -sphere->m_radius;
+            hitPoint.z += (z == 0) ? sphere->radius : -sphere->radius;
             if (std::fabs(hitPoint.x) <= halfSize.x && std::fabs(hitPoint.y) <= halfSize.y) {
                 *motion *= t;
                 if (info != NULL) {
@@ -533,7 +533,7 @@ bool RangeBox::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
                         info->SetNormal(Vector3(m_world.values[0][2], m_world.values[1][2],
                                                 m_world.values[2][2]));
                     }
-                    info->m_distance = sphere->m_radius;
+                    info->m_distance = sphere->radius;
                     info->SetSeparation(0.0f);
                     info->m_kind = COLLISION_HIT_FACE;
                     int face = 5;
@@ -546,7 +546,7 @@ bool RangeBox::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
                 return true;
             }
             Line edge;
-            if (std::fabs(hitPoint.x) <= halfSize.x + sphere->m_radius &&
+            if (std::fabs(hitPoint.x) <= halfSize.x + sphere->radius &&
                 std::fabs(hitPoint.y) <= halfSize.y) {
                 int index = 4 + (hitPoint.z > 0.0f ? 2 : 0) + (hitPoint.x > 0.0f ? 1 : 0);
                 edge = UnkSlot22(index);
@@ -562,7 +562,7 @@ bool RangeBox::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
                 return false;
             }
             if (std::fabs(hitPoint.x) <= halfSize.x &&
-                std::fabs(hitPoint.y) <= halfSize.y + sphere->m_radius) {
+                std::fabs(hitPoint.y) <= halfSize.y + sphere->radius) {
                 int index = 8 + (hitPoint.z > 0.0f ? 2 : 0) + (hitPoint.y > 0.0f ? 1 : 0);
                 edge = UnkSlot22(index);
                 if (fn_8002DFB4(&edge, sphere, motion, info, 0.0f, halfSize.x)) {
@@ -578,7 +578,7 @@ bool RangeBox::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
             }
             float xExcess = std::fabs(hitPoint.x) - halfSize.x;
             float yExcess = std::fabs(hitPoint.y) - halfSize.y;
-            if (xExcess * xExcess + yExcess * yExcess <= sphere->m_radius * sphere->m_radius) {
+            if (xExcess * xExcess + yExcess * yExcess <= sphere->radius * sphere->radius) {
                 int corner = (hitPoint.x >= 0.0f ? 4 : 0) + (hitPoint.y >= 0.0f ? 2 : 0) +
                              (hitPoint.z >= 0.0f ? 1 : 0);
                 Vector3 point = UnkSlot23(corner);

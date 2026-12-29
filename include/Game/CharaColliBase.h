@@ -168,12 +168,12 @@ class CharaColliBase {
                                         Collision::CollisionHitInfo *info,
                                         Collision::CollisionFilter filter,
                                         std::intptr_t context) = 0;
-    virtual Range::RangeBase *UnkSlot24(const UnkSphere_80021C04 *sphere,
+    virtual Range::RangeBase *UnkSlot24(const Sonicteam::System::Geometry::Sphere *sphere,
                                         Collision::CollisionHitInfo *info,
                                         Collision::CollisionFilter filter,
                                         std::intptr_t context) = 0;
-    virtual Range::RangeBase *UnkSlot25(const UnkSphere_80021C04 *sphere, Vector3 *motion,
-                                        Collision::CollisionHitInfo *info,
+    virtual Range::RangeBase *UnkSlot25(const Sonicteam::System::Geometry::Sphere *sphere,
+                                        Vector3 *motion, Collision::CollisionHitInfo *info,
                                         Collision::CollisionFilter filter,
                                         std::intptr_t context) = 0;
     /* Calls slot 29 and then DrawDebug of each range. The name is inferred from slot 27, which does

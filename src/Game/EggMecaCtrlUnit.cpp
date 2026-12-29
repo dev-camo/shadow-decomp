@@ -55,6 +55,7 @@ using Effect::System::EffectLaunchInfo;
 using PJSCamera::CameraModeFixLookChar;
 using PJSCamera::ExternalCameraRequest;
 using Sonicteam::System::Geometry::Line;
+using Sonicteam::System::Geometry::Sphere;
 using SonicteamUSA::System::Camera::CameraManager;
 using SonicteamUSA::System::Camera::CameraMode;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
@@ -799,7 +800,7 @@ bool EggMecaCtrlUnit_IronBall::Update(float arg) {
     float radius = m_eggMecaParam->m_rollingUpper ? m_eggMecaParam->m_params.ironBallRollRadius
                                                   : m_eggMecaParam->m_params.ironBallRadius;
     CollisionManager *collisionManager = CollisionManagerSingleton::Instance();
-    UnkSphere_80021C04 sphere(&m_previousPosition, radius);
+    Sphere sphere(&m_previousPosition, radius);
     Vector3 motion(m_eggMecaParam->m_ironBallPosition - m_previousPosition);
     CollisionResultList *hits = collisionManager->FindHitsAlongMotion(
         &sphere, &motion, COLLISION_QUERY_OBJECTS, CULLING_GROUP_ENEMY_ATTACK, 0, IsIronBallTarget,
@@ -993,7 +994,7 @@ void EggMecaCtrlUnit_Laser::UpdateBeam(bool attack) {
             boost::shared_ptr<EffectElement> effect(m_hitEffect.lock());
             UpdateHitEffect(effect, true);
         }
-        UnkSphere_80021C04 sphere(&m_previousEnd, m_eggMecaParam->m_params.laserHitRadius);
+        Sphere sphere(&m_previousEnd, m_eggMecaParam->m_params.laserHitRadius);
         Vector3 motion(m_previousEnd - m_end);
         hits = collisionManager->FindHitsAlongMotion(&sphere, &motion, COLLISION_QUERY_OBJECTS,
                                                      CULLING_GROUP_ENEMY_ATTACK, 0, 0, 0, false);
@@ -1183,7 +1184,7 @@ bool EggMecaCtrlUnit_Bomb::Update(float arg) {
 
     float radius = m_eggMecaParam->m_params.bombRadius;
     CollisionManager *collisionManager = CollisionManagerSingleton::Instance();
-    UnkSphere_80021C04 sphere(&m_previousPosition, radius);
+    Sphere sphere(&m_previousPosition, radius);
     Vector3 motion(m_position - m_previousPosition);
     CollisionResultList *hits = collisionManager->FindHitsAlongMotion(
         &sphere, &motion, COLLISION_QUERY_OBJECTS, CULLING_GROUP_ENEMY_ATTACK, 0, 0, 0, false);

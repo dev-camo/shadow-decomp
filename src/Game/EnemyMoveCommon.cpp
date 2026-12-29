@@ -58,11 +58,11 @@ void EnemyWallProbe::Update(const Vector3 &nextPosition) {
     Vector3 difference = nextPosition - m_enemy->m_display->GetModelPosition();
     Matrix34 *matrix = m_enemy->m_display->GetNodeMatrix(m_enemy->m_parameter->GetCenterNodeId());
     if (matrix != 0) {
-        m_sphere.m_center = GetTranslation(matrix) + difference;
+        m_sphere.center = GetTranslation(matrix) + difference;
     } else {
         // Without the node the game uses the current position, before the move.
-        m_sphere.m_center = m_enemy->GetPosition();
-        m_sphere.m_center.y += m_enemy->m_parameter->GetDimensions()->wallSphereOffsetY;
+        m_sphere.center = m_enemy->GetPosition();
+        m_sphere.center.y += m_enemy->m_parameter->GetDimensions()->wallSphereOffsetY;
     }
     CollisionManager *collisionManager = CollisionManagerSingleton::Instance();
     CollisionResultList *hits =
@@ -75,7 +75,7 @@ void EnemyWallProbe::Update(const Vector3 &nextPosition) {
                 Vector3 normal = detail->GetFaceNormal();
                 if (normal.y < 0.5f) {
                     Vector3 displacement = collisionManager->GetPushOutVector(
-                        detail, &m_sphere.m_center, m_sphere.m_radius);
+                        detail, &m_sphere.center, m_sphere.radius);
                     displacement.y = 0.0f;
                     m_displacement += displacement;
                     touched = true;
@@ -94,8 +94,8 @@ EnemyWallProbe::EnemyWallProbe() {
 
 void EnemyWallProbe::Setup(Enemy *enemy) {
     SetEnemy(enemy);
-    m_sphere.m_center = m_enemy->GetPosition();
-    m_sphere.m_radius = m_enemy->m_parameter->GetDimensions()->radius;
+    m_sphere.center = m_enemy->GetPosition();
+    m_sphere.radius = m_enemy->m_parameter->GetDimensions()->radius;
 }
 
 EnemyMoveCommon::EnemyMoveCommon() {

@@ -10,6 +10,7 @@
 #include "boost/shared_ptr.hpp"
 
 using Sonicteam::System::Geometry::Line;
+using Sonicteam::System::Geometry::Sphere;
 using SonicteamUSA::System::Camera::CameraMode;
 using SonicteamUSA::System::Collision::CollisionDetail;
 using SonicteamUSA::System::Collision::CollisionFilterRecord;
@@ -79,7 +80,7 @@ bool IsPathBlocked(const Vector3 &from, const Vector3 &to, float radius) {
     bool pointsDiffer = from.x != to.x || from.y != to.y || from.z != to.z;
 
     if (pointsDiffer) {
-        UnkSphere_80021C04 sphere(&from, radius);
+        Sphere sphere(&from, radius);
         Vector3 motion = to - from;
         boost::shared_ptr<CollisionResultList> list(
             CollisionManagerSingleton::Instance()->FindHitsAlongMotion(
@@ -96,7 +97,7 @@ bool SlideAlongObstacles(const Vector3 &from, const Vector3 &to, Vector3 *result
     bool pointsDiffer = from.x != to.x || from.y != to.y || from.z != to.z;
 
     if (pointsDiffer) {
-        UnkSphere_80021C04 sphere(&from, radius);
+        Sphere sphere(&from, radius);
         Vector3 motion = to - from;
         /* The query shortens motion to the part of the way that is free. */
         boost::shared_ptr<CollisionResultList> list(
@@ -143,13 +144,13 @@ bool SlideAlongObstacles(const Vector3 &from, const Vector3 &to, Vector3 *result
 
             /* Slide the rest of the way, up to the next obstacle. */
             Vector3 dest = pos + slideDir * (wayLength - motion.Length());
-            Line seg(pos, dest + slideDir * sphere.m_radius);
+            Line seg(pos, dest + slideDir * sphere.radius);
             boost::shared_ptr<CollisionResult> slideHit(
                 CollisionManagerSingleton::Instance()->FindNearestHit(
                     &seg, COLLISION_QUERY_ALL, CULLING_GROUP_CAMERA, IsObstacle, 0));
             if (slideHit.get() != 0) {
                 CollisionDetail *detail = slideHit.get()->GetDetail();
-                *result = detail->GetPoint() - slideDir * sphere.m_radius;
+                *result = detail->GetPoint() - slideDir * sphere.radius;
             } else {
                 *result = dest;
             }

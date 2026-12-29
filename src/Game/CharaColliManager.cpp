@@ -23,6 +23,7 @@
 #include "Game/CharaColliWeakList.h"
 
 using Sonicteam::System::Geometry::Line;
+using Sonicteam::System::Geometry::Sphere;
 using SonicteamUSA::System::Collision::CollisionDetail;
 using SonicteamUSA::System::Collision::CollisionFilter;
 using SonicteamUSA::System::Collision::CollisionHitInfo;
@@ -741,8 +742,8 @@ CollisionResult *CharaColliManager::FindNearestHit(const Line *segment, u32 grou
     return result;
 }
 
-bool CharaColliManager::IsHit(const UnkSphere_80021C04 *sphere,
-                              boost::weak_ptr<CharaColliBase> collision, CollisionHitInfo *info) {
+bool CharaColliManager::IsHit(const Sphere *sphere, boost::weak_ptr<CharaColliBase> collision,
+                              CollisionHitInfo *info) {
     CharaColliBase *object;
     if (collision.expired() || (object = collision.lock().get()) == 0) {
         return false;
@@ -754,9 +755,9 @@ bool CharaColliManager::IsHit(const UnkSphere_80021C04 *sphere,
     return object->UnkSlot24(sphere, info, 0, 0) != 0;
 }
 
-CollisionResultList *CharaColliManager::FindHits(const UnkSphere_80021C04 *sphere, u32 group,
-                                                 bool withDetail, CollisionResultList *hits,
-                                                 CollisionFilter filter, std::intptr_t context,
+CollisionResultList *CharaColliManager::FindHits(const Sphere *sphere, u32 group, bool withDetail,
+                                                 CollisionResultList *hits, CollisionFilter filter,
+                                                 std::intptr_t context,
                                                  boost::weak_ptr<CharaColliAttack> attack) {
     for (int i = 0; i < m_groupCount; i++) {
         if (m_groups[i].m_count == 0 || !m_groupTable.Test(group, i)) {
@@ -817,9 +818,9 @@ CollisionResultList *CharaColliManager::FindHits(const UnkSphere_80021C04 *spher
 }
 
 CollisionResultList *CharaColliManager::FindHitsAlongMotion(
-    const UnkSphere_80021C04 *sphere, Vector3 *motion, u32 group, bool withDetail,
-    CollisionResultList *hits, CollisionFilter filter, std::intptr_t context,
-    boost::weak_ptr<CharaColliAttack> attack, CollisionResultList *previous) {
+    const Sphere *sphere, Vector3 *motion, u32 group, bool withDetail, CollisionResultList *hits,
+    CollisionFilter filter, std::intptr_t context, boost::weak_ptr<CharaColliAttack> attack,
+    CollisionResultList *previous) {
     /* Once the sphere does not move, the objects are tested in place. That is so from the start
      * when the sphere already overlaps what the first of the given results hit. */
     bool stationary = false;

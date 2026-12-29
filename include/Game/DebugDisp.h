@@ -8,7 +8,6 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-struct UnkSphere_80021C04;
 class Render;
 
 namespace SonicteamUSA {
@@ -65,7 +64,7 @@ void DrawDebugLine(const Sonicteam::System::Geometry::Line &segment, const Color
 void DrawDebugLine(const Sonicteam::System::Geometry::Line &segment, const ColorARGB &color);
 /* A sphere (DebugDispSphere). */
 void DrawDebugSphere(const Vector3 &center, const ColorARGB &color, float radius);
-void DrawDebugSphere(const UnkSphere_80021C04 &sphere, const ColorARGB &color);
+void DrawDebugSphere(const Sonicteam::System::Geometry::Sphere &sphere, const ColorARGB &color);
 /* A cylinder (DebugDispCylinder), the second in the default colour. */
 void DrawDebugCylinder(const Vector3 &center, const Angle3 &rotation, const ColorARGB &color,
                        RotateOrder order, float halfLength, float radius);

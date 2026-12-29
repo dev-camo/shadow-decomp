@@ -11,12 +11,6 @@
 
 struct UnkRangeDesc_80037668;
 
-/* Moves point along motion and stores in result where it meets the line through the origin along
- * axis, returning whether it does (USA (GUPE8P) 0x800259C0; placeholder name, parameter roles
- * inferred from RangeCapsule's sweep, its only caller). */
-extern "C" bool fn_800259C0(const Vector3 *point, const Vector3 *motion, const Vector3 *axis,
-                            Vector3 *result);
-
 namespace SonicteamUSA {
 namespace System {
 namespace Range {
@@ -73,10 +67,11 @@ class RangeCapsule : public RangeBase {
     virtual bool UnkSlot11(const Sonicteam::System::Geometry::Line *segment,
                            Collision::CollisionHitInfo *info);
     /* Tests sphere against the capsule (through fn_8002E4F4). info may be null. */
-    virtual bool UnkSlot12(const UnkSphere_80021C04 &sphere, Collision::CollisionHitInfo *info);
+    virtual bool UnkSlot12(const Sonicteam::System::Geometry::Sphere &sphere,
+                           Collision::CollisionHitInfo *info);
     /* Tests the sphere moving by motion against the capsule: false when the swept sphere stays
      * beyond the capsule's bounding sphere, else the result of fn_8002DFB4. */
-    virtual bool UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
+    virtual bool UnkSlot13(const Sonicteam::System::Geometry::Sphere *sphere, Vector3 *motion,
                            Collision::CollisionHitInfo *info);
     /* Empty in this class. */
     virtual void DrawDebug();
@@ -153,7 +148,7 @@ CHECK_SIZEOF(RangeCapsule, 0xD4);
  * segment nearest the sphere's centre (0x8002E4F4; placeholder name and C linkage). info may be
  * null. */
 extern "C" bool fn_8002E4F4(const Sonicteam::System::Geometry::Line *segment,
-                            const UnkSphere_80021C04 *sphere,
+                            const Sonicteam::System::Geometry::Sphere *sphere,
                             SonicteamUSA::System::Collision::CollisionHitInfo *info, float radius,
                             float halfLength);
 

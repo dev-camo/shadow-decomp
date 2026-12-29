@@ -23,6 +23,7 @@
 #include <cmath>
 
 using Sonicteam::System::Geometry::Line;
+using Sonicteam::System::Geometry::Sphere;
 using SonicteamUSA::System::Collision::CollisionDetail;
 using SonicteamUSA::System::Collision::CollisionFilterRecord;
 using SonicteamUSA::System::Collision::CollisionManager;
@@ -88,7 +89,7 @@ static bool SweepSphere(Vector3 *outNormal, Vehicle::TVehicleBase *vehicle, Vect
     CollisionManager *collisionManager = CollisionManagerSingleton::Instance();
     CollisionResultList *hits;
     CollisionResultList *prevHits = NULL;
-    UnkSphere_80021C04 sphere(position, s_sphereRadius);
+    Sphere sphere(position, s_sphereRadius);
     Vector3 curMotion(*motion);
     int group = CULLING_GROUP_1;
     u32 groundAttr = 0;
@@ -128,7 +129,7 @@ static bool SweepSphere(Vector3 *outNormal, Vehicle::TVehicleBase *vehicle, Vect
             delete prevHits;
             prevHits = NULL;
         }
-        sphere.m_center += curMotion;
+        sphere.center += curMotion;
         if (hits != NULL) {
             if (outMoveRecord != NULL) {
                 outMoveRecord->ClearTarget();
@@ -198,13 +199,13 @@ static bool SweepSphere(Vector3 *outNormal, Vehicle::TVehicleBase *vehicle, Vect
                         }
                     }
                 }
-                sphere.m_center += hitNormal * s_depeneMargin;
+                sphere.center += hitNormal * s_depeneMargin;
                 if (detail->GetContact() == COLLISION_CONTACT_OVERLAPPING) {
-                    Vector3 diff(sphere.m_center - detail->GetPoint());
+                    Vector3 diff(sphere.center - detail->GetPoint());
                     float proj = Dot(diff, hitNormal);
-                    if (proj >= 0.0f && diff.LengthSquared() < sphere.m_radius * sphere.m_radius) {
-                        Vector3 push(hitNormal * (sphere.m_radius - proj));
-                        sphere.m_center += push;
+                    if (proj >= 0.0f && diff.LengthSquared() < sphere.radius * sphere.radius) {
+                        Vector3 push(hitNormal * (sphere.radius - proj));
+                        sphere.center += push;
                         pushSum += push;
                         pushCount += 1.0f;
                     }
@@ -213,7 +214,7 @@ static bool SweepSphere(Vector3 *outNormal, Vehicle::TVehicleBase *vehicle, Vect
             }
             if (pushCount > 1.0f) {
                 Vector3 avgPush(pushSum * (1.0f / pushCount));
-                sphere.m_center -= avgPush;
+                sphere.center -= avgPush;
             }
             if (slideMotion.LengthSquared() > 0.001f) {
                 keepGoing = true;
@@ -240,7 +241,7 @@ static bool SweepSphere(Vector3 *outNormal, Vehicle::TVehicleBase *vehicle, Vect
     } else {
         *outNormal = Vector3(0.0f, 1.0f, 0.0f);
     }
-    *position = sphere.m_center;
+    *position = sphere.center;
     return onGround;
 }
 
@@ -257,7 +258,7 @@ static Vector3 ResolveOverlap(const Vector3 *position, const Vector3 &up, float 
     float pushRadius = radius + s_depeneMargin;
     for (int i = 3; i > 0; i--) {
         CollisionResultList extraHits;
-        UnkSphere_80021C04 sphere(&pos, probeRadius);
+        Sphere sphere(&pos, probeRadius);
         CollisionResultList *hits = collisionManager->FindHits(
             &sphere, COLLISION_QUERY_LAND, CULLING_GROUP_PLAYER, FilterCallback,
             reinterpret_cast<std::intptr_t>(&filterParam), &extraHits);
