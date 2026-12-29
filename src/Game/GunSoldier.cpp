@@ -233,8 +233,8 @@ GunSoldierBase::~GunSoldierBase() {
 
 /* Rereads the placement, then puts the display at the position and rotation and resets the
  * control. */
-void GunSoldierBase::fn_8019B35C(SetAdapter *owner) {
-    fn_8019B360(owner);
+void GunSoldierBase::ResetFromSetData(SetAdapter *owner) {
+    LoadSetData(owner);
     SetDisplayPose(GetPosition(), GetRotation());
     m_control->ResetCtrl();
 }
@@ -252,8 +252,8 @@ template <class T> inline void Clamp(T &value, T minimum, T maximum) {
 /* A saved condition decides whether the soldier starts down, regardless of the
  * placement. If down, HaveShield selects the motion direction and the soldier
  * carries neither a shield nor a weapon. OFFSETPOS adds the position 1 offset. */
-void GunSoldierBase::fn_8019B360(SetAdapter *owner) {
-    TEnemySetBase::fn_8019B360(owner);
+void GunSoldierBase::LoadSetData(SetAdapter *owner) {
+    TEnemySetBase::LoadSetData(owner);
     owner->GetParams(&m_parameters, sizeof(m_parameters));
     Clamp(m_parameters.haveShield, 0, 1);
     Clamp(m_parameters.weaponType, 0, 6);
@@ -724,9 +724,9 @@ void GunSoldierBase::fn_80197280() {
     EnemyStatusCommon::field_0x8.fn_801A9578(g_enemyCollisionFlags[0]);
 }
 
-/* Saves the soldier's condition in the owner for the next placement read (fn_8019B360). */
+/* Saves the soldier's condition in the owner for the next call to LoadSetData. */
 void GunSoldier::SaveState() {
-    SetAdapter *owner = TEnemySetTask::field_0x2C;
+    SetAdapter *owner = TEnemySetTask::m_owner;
     if (owner == 0) {
         return;
     }
@@ -747,8 +747,8 @@ void GunSoldier::SaveState() {
 }
 
 void GunSoldier::fn_801971FC() {
-    if (TEnemySetTask::field_0x2C != 0) {
-        TEnemySetTask::field_0x2C->KeepState();
+    if (TEnemySetTask::m_owner != 0) {
+        TEnemySetTask::m_owner->KeepState();
     }
 }
 

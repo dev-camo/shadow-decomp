@@ -15,8 +15,8 @@ template <class Base, class AI> class EnemyTemplate : public Base, public AI, pu
         this->m_control = this;
     }
     virtual ~EnemyTemplate() {}
-    virtual SetAdapter *fn_8017D788() {
-        return TEnemySetTask::field_0x2C;
+    virtual SetAdapter *GetSetAdapter() {
+        return TEnemySetTask::m_owner;
     }
 };
 

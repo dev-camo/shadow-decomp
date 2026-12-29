@@ -499,8 +499,8 @@ BkChaos::~BkChaos() {
     UnkRegistry_8010A458::Instance()->Unregister("CHAOSBODY_UVA");
 }
 
-void BkChaos::fn_8019B35C(SetAdapter *owner) {
-    fn_8019B360(owner);
+void BkChaos::ResetFromSetData(SetAdapter *owner) {
+    LoadSetData(owner);
     SetDisplayPose(GetPosition(), GetRotation());
     m_control->ResetCtrl();
 }
@@ -509,8 +509,8 @@ void BkChaos::fn_8019B35C(SetAdapter *owner) {
  * by MoveHeightOffset) and picks the starting combine state: COMBINE_ON when not SHAPE_CHIBI,
  * otherwise COMBINE_WAIT with a countdown of CombineStartTime, or COMBINE_OFF when that is not
  * positive. */
-void BkChaos::fn_8019B360(SetAdapter *owner) {
-    TEnemySetBase::fn_8019B360(owner);
+void BkChaos::LoadSetData(SetAdapter *owner) {
+    TEnemySetBase::LoadSetData(owner);
     owner->GetParams(&m_setData, sizeof(m_setData));
 
     /* Matching workaround: height is declared before offset and assigned after it. The original

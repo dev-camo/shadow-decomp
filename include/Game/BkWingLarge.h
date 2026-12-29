@@ -57,8 +57,8 @@ class BkWingLargeBase : public FlyerCommonBase {
     virtual int fn_8017FA78();
     virtual int fn_8019B4D0() const;
     virtual int fn_80180C58() const;
-    virtual void fn_8019B35C(SetAdapter *owner);
-    virtual void fn_8019B360(SetAdapter *owner);
+    virtual void ResetFromSetData(SetAdapter *owner);
+    virtual void LoadSetData(SetAdapter *owner);
     virtual bool OnDisplayEvent(EnemyDisplayEvent *event);
     virtual float GetGravity() const;
 

@@ -138,8 +138,8 @@ class EggShadowAndroid : public EnemyWalkerCommon {
     virtual int fn_80180C58() const;
     /* 0 while m_noGravity is set, EnemyParamCommon's value otherwise. */
     virtual float GetGravity() const;
-    virtual void fn_8019B35C(SetAdapter *owner);
-    virtual void fn_8019B360(SetAdapter *owner);
+    virtual void ResetFromSetData(SetAdapter *owner);
+    virtual void LoadSetData(SetAdapter *owner);
 
     /* Non-virtual methods and members below have behaviour-inferred names. */
     /* Builds a set of the player's status bits, OnGround from bit 0 and AirAttack from MOVE_HOMING

@@ -30,10 +30,10 @@ class EnemyStatFunc {
     // after movement and display. Frame and damage names inferred.
     virtual void BeginStatusUpdate(float) {
     } // 0x10; float supported by original single-precision arithmetic
-    virtual void fn_801A8440(float) {} // 0x14; float passed by TEnemySetBase::fn_8019B364
+    virtual void fn_801A8440(float) {} // 0x14; float passed by TEnemySetBase::UpdateSet
     virtual void fn_801A83D8(float) {
     } // 0x18; float supported by original single-precision arithmetic
-    virtual void EndStatusUpdate(float) {} // 0x1C; float passed by TEnemySetBase::fn_8019B364
+    virtual void EndStatusUpdate(float) {} // 0x1C; float passed by TEnemySetBase::UpdateSet
     // 0x20; bool flag supported; exact original bool/byte spelling not unique. Slots 0x20 and 0x2C
     // are defined in the class: a unit that calls them through this class emits weak copies, and
     // the DOL keeps the EggPawnAI file's (0x8017DE34 and 0x8017DE3C, USA), which follow their

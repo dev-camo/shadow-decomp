@@ -208,14 +208,14 @@ void BkWingLargeBase::CreateRender() {
         EnemyRender::Create(key, EnemyModelDesc(&s_wingModels[alternate], 1), boneId, motionId);
 }
 
-void BkWingLargeBase::fn_8019B35C(SetAdapter *owner) {
-    fn_8019B360(owner);
+void BkWingLargeBase::ResetFromSetData(SetAdapter *owner) {
+    LoadSetData(owner);
     SetDisplayPose(GetPosition(), GetRotation());
     m_control->ResetCtrl();
 }
 
-void BkWingLargeBase::fn_8019B360(SetAdapter *owner) {
-    TEnemySetBase::fn_8019B360(owner);
+void BkWingLargeBase::LoadSetData(SetAdapter *owner) {
+    TEnemySetBase::LoadSetData(owner);
     owner->GetParams(&m_setData, sizeof(m_setData));
     fn_80193790(&m_setData);
 }

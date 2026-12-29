@@ -70,8 +70,8 @@ class BkSoldierBase : public SoldierCommonBase {
     virtual int fn_80180C58() const; // body at 0x8018D7A4 (USA)
     virtual int fn_8019B4D8();       // body at 0x8018D79C (USA)
     virtual void UpdateMovement(float dt);
-    virtual void fn_8019B35C(SetAdapter *owner);
-    virtual void fn_8019B360(SetAdapter *owner);
+    virtual void ResetFromSetData(SetAdapter *owner);
+    virtual void LoadSetData(SetAdapter *owner);
     virtual void PlayAppearEffect();
     /* These attacks use either the stick or the vacuum. */
     void StartWeaponAttack();

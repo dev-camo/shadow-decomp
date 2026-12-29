@@ -60,8 +60,8 @@ class GunSoldierBase : public SoldierCommonBase {
     virtual int fn_8019B4D0() const;
     virtual int fn_80180C58() const;
     virtual int fn_8019B4D8();
-    virtual void fn_8019B35C(SetAdapter *owner);
-    virtual void fn_8019B360(SetAdapter *owner);
+    virtual void ResetFromSetData(SetAdapter *owner);
+    virtual void LoadSetData(SetAdapter *owner);
     /* New pure virtuals (0x29C and 0x2A0, zero in this class's vtable); GunSoldier::GunSoldier
      * implements them with its owner (0x80197228 and 0x801971FC, USA). SaveState is inferred. */
     virtual void SaveState() = 0;

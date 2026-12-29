@@ -14,8 +14,7 @@ class TEnemySetTask : public virtual EnemyReferer, public Task {
     virtual ~TEnemySetTask();
     virtual void Update(float dt);
 
-    // The constructor stores its owner argument here and passes it to SetAdapter::AttachTask.
-    /* 0x2C */ SetAdapter *field_0x2C;
+    /* 0x2C */ SetAdapter *m_owner;
 };
 CHECK_SIZEOF(TEnemySetTask, 0x38);
 

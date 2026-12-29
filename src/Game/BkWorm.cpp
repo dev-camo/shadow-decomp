@@ -297,8 +297,8 @@ void BkWormBase::fn_80192268() {
 
 /* This placement flag lets the worm ignore the usual check for a lethal surface. */
 bool BkWorm::IsOnDeadlyGround() {
-    if (TEnemySetTask::field_0x2C != 0 &&
-        TEnemySetTask::field_0x2C->TestFlags(SetAdapter::FLAG_TYPE_SPECIFIC)) {
+    if (TEnemySetTask::m_owner != 0 &&
+        TEnemySetTask::m_owner->TestFlags(SetAdapter::FLAG_TYPE_SPECIFIC)) {
         return false;
     }
     return m_onDeadlyGround;
@@ -329,9 +329,9 @@ BkWorm::BkWorm(Task *parent, SetAdapter *owner)
 
 BkWorm::~BkWorm() {}
 
-void BkWorm::fn_8019B35C(SetAdapter *owner) {
+void BkWorm::ResetFromSetData(SetAdapter *owner) {
     int weaponType = m_setData.weaponType;
-    fn_8019B360(owner);
+    LoadSetData(owner);
     SetDisplayPose(m_enemy->GetPosition(), m_enemy->GetRotation());
     m_control->ResetCtrl();
     if (weaponType != m_setData.weaponType) {
@@ -339,8 +339,8 @@ void BkWorm::fn_8019B35C(SetAdapter *owner) {
     }
 }
 
-void BkWorm::fn_8019B360(SetAdapter *owner) {
-    TEnemySetBase::fn_8019B360(owner);
+void BkWorm::LoadSetData(SetAdapter *owner) {
+    TEnemySetBase::LoadSetData(owner);
     owner->GetParams(&m_setData, sizeof(m_setData));
 }
 

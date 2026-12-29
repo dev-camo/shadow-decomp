@@ -345,8 +345,8 @@ void EnemyAIState_GunSoldierAI_ToHinshi::Enter() {
 
 void EnemyAIState_GunSoldierAI_ToHinshi::Update() {
     if (m_ai->m_enemy->m_movement->IsOnDeadlyGround()) {
-        m_ai->m_enemy->m_set->fn_80187CB8();
-        m_ai->m_enemy->m_set->fn_80180BE4();
+        m_ai->m_enemy->m_set->DeactivateUntilOutOfRange();
+        m_ai->m_enemy->m_set->RequestFinish();
     } else if (m_ai->m_enemy->m_status->fn_8017B700()) {
         m_ai->m_stateMachine.Unlock();
         m_ai->m_stateMachine.ChangeState(EnemyAIState_GunSoldierAI_Hinshi::Instance());

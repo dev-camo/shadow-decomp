@@ -11,40 +11,48 @@
  * (0x30). */
 class TEnemySetBase : public virtual EnemyReferer, public EnemySetFunc {
   public:
-    /* The original (0x801A7400) stores 1 at 0x8, clears the two words at 0xC (0x8003A118) and
-     * clears the bytes at 0x14 and 0x15. */
+    /* The PS2 release (SLUS-21261, 0x47D724) reads a byte here. GameCube and the North
+     * American Xbox release (0xCC040) compare a signed word with 3. Enum and names inferred. */
+    enum State {
+        STATE_WAIT_RESOURCES = 1,
+        STATE_WAIT_BLOCK,
+        STATE_WAIT_APPEARANCE, // Setup is complete, but the enemy may still be hidden.
+        STATE_ACTIVE
+    };
+
     TEnemySetBase();
 
     // Slots 0x08, 0x0C, 0x10 and 0x28 are defined in the class: the DOL keeps the EggPawn file's
     // copies (0x8017B538-0x8017B554, USA), among that file's copies for EggPawn's vtable.
-    virtual bool fn_8018EBA0() {
-        return field_0x14;
+    virtual bool IsFinishRequested() {
+        return m_finishRequested;
     }
-    virtual bool fn_8019B350() {
-        return field_0x15;
+    virtual bool IsDeactivated() {
+        return m_deactivated;
     }
-    virtual void fn_80180BE4() {
-        field_0x14 = 1;
+    virtual void RequestFinish() {
+        m_finishRequested = true;
     }
-    virtual void fn_8019B358();
-    virtual void fn_80187CB8();
-    virtual void fn_8019B35C(SetAdapter *owner);
-    virtual void fn_8019B360(SetAdapter *owner);
-    virtual void fn_8019B364(float);
-    virtual bool fn_8019B368() {
-        return field_0x8 >= 3;
+    virtual void DeactivateAndKeepState();
+    virtual void DeactivateUntilOutOfRange();
+    virtual void ResetFromSetData(SetAdapter *owner);
+    virtual void LoadSetData(SetAdapter *owner);
+    virtual void UpdateSet(float dt);
+    virtual bool IsSetupComplete() {
+        return m_state >= STATE_WAIT_APPEARANCE;
     }
     virtual ~TEnemySetBase();
 
-    void fn_801A724C(SetAdapter *owner);
+    void SetupPlacement(SetAdapter *owner);
 
-    /* 0x08 */ int field_0x8;
+    /* 0x08 */ State m_state;
     /* 0x0C */ boost::shared_ptr<TBlockManage::forBlockCheck> m_blockCheck;
-    /* 0x14 */ bool field_0x14;
-    /* 0x15 */ bool field_0x15;
+    /* 0x14 */ bool m_finishRequested;
+    /* 0x15 */ bool m_deactivated;
 };
-CHECK_OFFSETOF(TEnemySetBase, field_0x8, 0x8);
-CHECK_OFFSETOF(TEnemySetBase, field_0x15, 0x15);
+CHECK_OFFSETOF(TEnemySetBase, m_state, 0x8);
+CHECK_OFFSETOF(TEnemySetBase, m_finishRequested, 0x14);
+CHECK_OFFSETOF(TEnemySetBase, m_deactivated, 0x15);
 CHECK_SIZEOF(TEnemySetBase, 0x1C);
 
 #endif

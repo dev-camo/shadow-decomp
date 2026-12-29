@@ -199,7 +199,7 @@ void BkChaosAI::fn_8019D278() {
 
 void BkChaosAI::fn_8019CCB4() {
     m_enemy->m_display->PlayDeathEffect();
-    m_enemy->m_set->fn_80180BE4();
+    m_enemy->m_set->RequestFinish();
 }
 
 void EnemyAIState_BkChaosAI_WaitChibi::Enter() {

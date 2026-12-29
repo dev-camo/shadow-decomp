@@ -151,8 +151,8 @@ ScoreId GunRobot::GetScoreId() {
 }
 
 /* Reads the placement; AppearType other than 0 moves the enemy by OffsetPos. */
-void GunRobot::fn_8019B360(SetAdapter *owner) {
-    TEnemySetBase::fn_8019B360(owner);
+void GunRobot::LoadSetData(SetAdapter *owner) {
+    TEnemySetBase::LoadSetData(owner);
     owner->GetParams(&m_setData, sizeof(m_setData));
     if (m_setData.appearType != 0) {
         GetPosition().x += m_setData.offsetX;
@@ -166,10 +166,10 @@ void GunRobot::fn_8019B360(SetAdapter *owner) {
 
 /* Rereads the placement, then rebuilds the display parts when the BodyType changed and the weapon
  * when the WeaponType changed. */
-void GunRobot::fn_8019B35C(SetAdapter *owner) {
+void GunRobot::ResetFromSetData(SetAdapter *owner) {
     int previousBodyType = m_setData.bodyType;
     int previousWeaponType = m_setData.weaponType;
-    fn_8019B360(owner);
+    LoadSetData(owner);
     SetDisplayPose(GetPosition(), GetRotation());
     m_control->ResetCtrl();
     if (previousBodyType != m_setData.bodyType) {

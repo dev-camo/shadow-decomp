@@ -19,7 +19,7 @@ CHECK_SIZEOF(WaitActPoint, 0x14);
 /* The wait action helpers that EggPawn and GunRobot share, for their set data type SetData (class,
  * member and header names inferred). Inferred to be a class template from the original of both
  * files: it has a copy of the four functions in each file and emits them behind EnemyTemplate's
- * fn_8017D788 (EggPawn 0x8017D798-0x8017DABC, GunRobot 0x80196650-0x80196974, USA (GUPE8P)), with
+ * GetSetAdapter (EggPawn 0x8017D798-0x8017DABC, GunRobot 0x80196650-0x80196974, USA (GUPE8P)), with
  * GetLabel's label table behind the vtables. GC/2.7 does that for templates; ordinary and inline
  * functions come out earlier. It emits class template members in reverse definition order, so this
  * header has to come before EnemyTemplate.h. Function templates give the same order, but GetLabel

@@ -244,8 +244,8 @@ class EggPierrot : public EnemyWalkerCommon {
     virtual int fn_8017FA78();                                                              // 0x278
     virtual int fn_8019B4D0() const;                                                        // 0x27C
     virtual int fn_80180C58() const;                                                        // 0x280
-    virtual void fn_8019B35C(SetAdapter *owner);                                            // 0x284
-    virtual void fn_8019B360(SetAdapter *owner);                                            // 0x288
+    virtual void ResetFromSetData(SetAdapter *owner);                                       // 0x284
+    virtual void LoadSetData(SetAdapter *owner);                                            // 0x288
 
     /* True while m_ball exists and its m_hp is at most 2.0f (name inferred). */
     bool IsBallWeak() const;

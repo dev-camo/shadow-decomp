@@ -214,14 +214,14 @@ EggShadowAndroid::~EggShadowAndroid() {
     StopBelt();
 }
 
-void EggShadowAndroid::fn_8019B35C(SetAdapter *owner) {
-    fn_8019B360(owner);
+void EggShadowAndroid::ResetFromSetData(SetAdapter *owner) {
+    LoadSetData(owner);
     SetDisplayPose(GetPosition(), GetRotation());
     m_control->ResetCtrl();
 }
 
-void EggShadowAndroid::fn_8019B360(SetAdapter *owner) {
-    TEnemySetBase::fn_8019B360(owner);
+void EggShadowAndroid::LoadSetData(SetAdapter *owner) {
+    TEnemySetBase::LoadSetData(owner);
     owner->GetParams(&m_setData, sizeof(m_setData));
     if (m_setData.appearType == APPEAR_OFFSET) {
         GetPosition().x += m_setData.offsetX;

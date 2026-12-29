@@ -304,7 +304,8 @@ class Enemy : public EnemyParamObjBase,
     /* 0xEC */ float m_alpha;
     /* 0xF0 */ float m_cameraTransparency;
     /* 0xF4 */ unsigned int m_cameraTransparencyMask;
-    /* 0xF8 */ unsigned int field_0xF8;
+    /* Stage frame when UpdateSet accepts the appearance. TYPE_BIND tests the first ten frames. */
+    /* 0xF8 */ unsigned int m_appearanceFrame;
     /* Frames since creation at the last request through PlayVoice. */
     /* 0xFC */ unsigned int m_lastVoiceFrame;
 };
