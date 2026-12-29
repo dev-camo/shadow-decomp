@@ -36,7 +36,7 @@ CHECK_SIZEOF(SetHintRingParams, 0x14);
  * hands to a draw layer it also renders the clump of HINTRING01.DFF at its position, turned by the
  * angles of the camera's view, while FLAG_HIDDEN is clear and its sphere of radius 10 is in view
  * (behaviour inferred). The constructor adds a reference to the clump under the name "HintRing" in
- * UnkRegistry_8010A458; the destructor releases one reference to that name. Member names, the names
+ * TextureUVAnimManager; the destructor releases one reference to that name. Member names, the names
  * of the non-virtual methods and the parameters' pointer and reference spellings are inferred. */
 class SetHintRing : public Gadget {
   public:

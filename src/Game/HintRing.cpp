@@ -26,7 +26,7 @@
 #include "Game/MissionManager.h"
 #include "Game/MessageManager.h"
 #include "Game/SwitchManager.h"
-#include "Game/UnkRegistry_8010A458.h"
+#include "Game/TextureUVAnimManager.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
 #include "Game/UnkString_8004F888.h"
@@ -61,7 +61,7 @@ HintRing::SetHintRing::SetHintRing(Task *parent, SetAdapter *owner) : Gadget(par
 
     m_clump = static_cast<RpClump *>(
         ResourceManager::Instance()->GetData(RESOURCE_COMMON_GADGET, "HINTRING01.DFF"));
-    UnkRegistry_8010A458::Instance()->Register("HintRing", m_clump);
+    TextureUVAnimManager::Instance()->Register("HintRing", m_clump);
 
     ReadOwner(owner);
     CreateTarget();
@@ -69,7 +69,7 @@ HintRing::SetHintRing::SetHintRing(Task *parent, SetAdapter *owner) : Gadget(par
 }
 
 HintRing::SetHintRing::~SetHintRing() {
-    UnkRegistry_8010A458::Instance()->Unregister("HintRing");
+    TextureUVAnimManager::Instance()->Unregister("HintRing");
 
     if (m_target.get() != 0) {
         Target::Release(m_target);

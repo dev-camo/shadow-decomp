@@ -1,19 +1,19 @@
-/* TextureUVAnimManagerTask (class name from RTTI) and the functions of UnkRegistry_8010A458, with
- * the std::map copies they use. The file name is inferred from the class. Definitions are in
- * reverse address order (deferred inlining emits functions last-defined first). */
+/* TextureUVAnimManagerTask (class name from RTTI) and the manager that it updates, with the
+ * std::map copies they use. The file name is inferred from the class. Definitions are in reverse
+ * address order (deferred inlining emits functions last-defined first). */
 #include "Game/TextureUVAnimManagerTask.h"
-#include "Game/UnkRegistry_8010A458.h"
+#include "Game/TextureUVAnimManager.h"
 #include "Game/UpdateClumpUVAnim.h"
 
-UnkRegistry_8010A458::UnkRegistry_8010A458() {
+TextureUVAnimManager::TextureUVAnimManager() {
     m_entries.clear();
 }
 
-UnkRegistry_8010A458::~UnkRegistry_8010A458() {
+TextureUVAnimManager::~TextureUVAnimManager() {
     m_entries.clear();
 }
 
-void UnkRegistry_8010A458::Update(float dt) {
+void TextureUVAnimManager::Update(float dt) {
     /* Assigned rather than initialised: the original calls the iterator's assignment
      * (0x801EB7F0) to store begin(). */
     EntryMap::iterator it;
@@ -22,20 +22,20 @@ void UnkRegistry_8010A458::Update(float dt) {
     }
 }
 
-bool UnkRegistry_8010A458::Register(std::string name, void *resource) {
+bool TextureUVAnimManager::Register(std::string name, void *resource) {
     EntryMap::iterator it = m_entries.find(name);
     if (it != m_entries.end()) {
         it->second.m_count++;
         return false;
     }
-    UnkRegistryEntry_8010A458 entry;
+    TextureUVAnimEntry entry;
     entry.m_resource = resource;
     entry.m_count = 1;
     m_entries.insert(EntryMap::value_type(name, entry));
     return true;
 }
 
-void UnkRegistry_8010A458::Unregister(std::string name) {
+void TextureUVAnimManager::Unregister(std::string name) {
     EntryMap::iterator it = m_entries.find(name);
     if (it != m_entries.end()) {
         it->second.m_count--;
@@ -54,5 +54,5 @@ TextureUVAnimManagerTask::TextureUVAnimManagerTask(Task *parent) : Task(parent) 
 TextureUVAnimManagerTask::~TextureUVAnimManagerTask() {}
 
 void TextureUVAnimManagerTask::Update(float dt) {
-    UnkRegistry_8010A458::Instance()->Update(dt);
+    TextureUVAnimManager::Instance()->Update(dt);
 }

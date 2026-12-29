@@ -6,7 +6,7 @@
 #include "Game/ResourceOneFile.h"
 #include "Game/SetClumpWorld.h"
 #include "Game/EffectFileData.h"
-#include "Game/UnkRegistry_8010A458.h"
+#include "Game/TextureUVAnimManager.h"
 #include "Game/LandManager.h"
 #include "Game/ClumpAttribute.h"
 #include "libc/uppercase.h"
@@ -58,7 +58,7 @@ EffectObjectPJS::EffectObjectPJS(System::EffectObjectDefinition *definition,
             std::sprintf(buf, "%" PRIxPTR, reinterpret_cast<std::uintptr_t>(m_clump));
 #endif
             m_key = std::string(buf);
-            UnkRegistry_8010A458::Instance()->Register(m_key, m_clump);
+            TextureUVAnimManager::Instance()->Register(m_key, m_clump);
         }
     }
 }
@@ -71,7 +71,7 @@ EffectObjectPJS::~EffectObjectPJS() {
         }
     }
     if (field_0x128 != 0) {
-        UnkRegistry_8010A458::Instance()->Unregister(m_key);
+        TextureUVAnimManager::Instance()->Unregister(m_key);
     }
 }
 

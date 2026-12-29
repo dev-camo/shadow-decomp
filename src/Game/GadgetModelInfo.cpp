@@ -21,7 +21,7 @@
 #include "Game/FrameRotationAxes.h"
 #include "Game/RpAtomicMCC.h"
 #include "Game/MaterialState.h"
-#include "Game/UnkRegistry_8010A458.h"
+#include "Game/TextureUVAnimManager.h"
 #include "Game/CLIGHT.h"
 #include "Game/ResourceManager.h"
 #include "Game/GadgetData.h"
@@ -486,7 +486,7 @@ bool GadgetModelInfo::CreateModelSub(int index, bool canFade) {
             static_cast<RpClump *>(resources->GetData(m_resourceKey, part.partInfo->clumpFile));
         if (part.partInfo->uvAnimFile != 0) {
             part.uvAnimFile = part.partInfo->uvAnimFile;
-            UnkRegistry_8010A458::Instance()->Register(part.partInfo->uvAnimFile, part.clump);
+            TextureUVAnimManager::Instance()->Register(part.partInfo->uvAnimFile, part.clump);
         } else {
             part.uvAnimFile = 0;
         }
@@ -580,7 +580,7 @@ void GadgetModelInfo::DeleteAllModels() {
     Detach();
     for (std::list<PartEntry>::iterator it = m_parts.begin(); it != m_parts.end(); ++it) {
         if (it->uvAnimFile != 0) {
-            UnkRegistry_8010A458::Instance()->Unregister(it->uvAnimFile);
+            TextureUVAnimManager::Instance()->Unregister(it->uvAnimFile);
         }
         if (it->clump != 0) {
             RpClumpForAllAtomics(it->clump, ClearAtomicMaterialState, 0);
