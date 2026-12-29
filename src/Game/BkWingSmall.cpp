@@ -8,29 +8,30 @@
 #include "Game/ResourceManager.h"
 #include "Game/SoundId.h"
 #include "Game/EnemyModel.h"
+#include "Game/EnemyMotionId.h"
 #include "Game/TaskManager.h"
 
-/* The motion sequences of the enemy. */
-const MotionSequenceEntry lbl_804C9480[2] = {
-    {1, -1, -1, 30, 0},
-    {1, -1, -1, 0, 1},
+/* The motion sequences of the enemy, in the order of its MOTION_ constants (names inferred). */
+const MotionSequenceEntry s_waitMotions[2] = {
+    {WINGBKSMALL_FLY, -1, -1, 30, MOTION_ONCE},
+    {WINGBKSMALL_FLY, -1, -1, 0, MOTION_LOOP},
 };
-const MotionSequenceEntry lbl_805F5368[1] = {
-    {3, -1, -1, 30, 0},
+const MotionSequenceEntry s_cautionMotions[1] = {
+    {WINGBKSMALL_ATTACKA0, -1, -1, 30, MOTION_ONCE},
 };
-const MotionSequenceEntry lbl_805F5370[1] = {
-    {4, -1, -1, 0, 1},
+const MotionSequenceEntry s_attackMotions[1] = {
+    {WINGBKSMALL_ATTACKA1, -1, -1, 0, MOTION_LOOP},
 };
-const MotionSequenceEntry lbl_805F5378[1] = {
-    {2, -1, -1, 0, 0},
+const MotionSequenceEntry s_damageMotions[1] = {
+    {WINGBKSMALL_DEADA, -1, -1, 0, MOTION_ONCE},
 };
-const MotionSequence lbl_804C9490[4] = {
-    {lbl_804C9480, 2, -3},
-    {lbl_805F5368, 1, -3},
-    {lbl_805F5370, 1, -3},
-    {lbl_805F5378, 1, -3},
+const MotionSequence s_motionSequences[4] = {
+    {s_waitMotions, 2, NEXT_SEQUENCE_DEFAULT},
+    {s_cautionMotions, 1, NEXT_SEQUENCE_DEFAULT},
+    {s_attackMotions, 1, NEXT_SEQUENCE_DEFAULT},
+    {s_damageMotions, 1, NEXT_SEQUENCE_DEFAULT},
 };
-const MotionSequenceTable lbl_805F5380 = {lbl_804C9490, 4};
+const MotionSequenceTable s_motionTable = {s_motionSequences, 4};
 
 const EnemyModelPartDesc s_smallWingParts[1] = {
     {3, -1},
@@ -38,7 +39,7 @@ const EnemyModelPartDesc s_smallWingParts[1] = {
 
 BkWingSmallBase::BkWingSmallBase() : FlyerCommonBase(ENEMY_BK_WING_SMALL) {
     SetEnemy(this);
-    SetMotionTable(&lbl_805F5380);
+    SetMotionTable(&s_motionTable);
     m_status->SetPushOutEnabled(false);
     field_0x348 = RandomRange(8.0f, 12.0f);
 }
@@ -105,7 +106,7 @@ bool BkWingSmallBase::OnDisplayEvent(EnemyDisplayEvent *event) {
 }
 
 int BkWingSmallBase::GetWaitMotion() const {
-    return 0;
+    return MOTION_WAIT;
 }
 
 int BkWingSmallBase::GetMoveMotion() {
@@ -117,19 +118,19 @@ int BkWingSmallBase::GetFallMotion() {
 }
 
 int BkWingSmallBase::GetCautionMotion() const {
-    return 1;
+    return MOTION_CAUTION;
 }
 
 int BkWingSmallBase::GetAttackMotion() {
-    return 2;
+    return MOTION_ATTACK;
 }
 
 int BkWingSmallBase::GetDamageMotion() const {
-    return 3;
+    return MOTION_DAMAGE;
 }
 
 int BkWingSmallBase::GetDeadMotion() const {
-    return 3;
+    return MOTION_DAMAGE;
 }
 
 void BkWingSmallBase::fn_80183AD4() {}

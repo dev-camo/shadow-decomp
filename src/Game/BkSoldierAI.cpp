@@ -419,7 +419,7 @@ void EnemyAIState_BkSoldierAI_AttackVacuum::Update() {
         m_ai->m_enemy->m_display->SetRootMotionEnabled(false);
         if (m_ai->m_turnControl.TurnYawToDirection(m_ai->m_targetInfo.GetDirection()) ||
             m_ai->m_timer.IsExpired()) {
-            m_ai->m_enemy->m_status->SetMotion(13, true);
+            m_ai->m_enemy->m_status->SetMotion(BkSoldierBase::MOTION_VACUUM_ATTACK, true);
             m_ai->m_bkSoldier->StartWeaponAttack();
             m_ai->m_enemy->SetDestination(m_ai->GetAimPosition(-1.0f));
             m_ai->m_bkSoldier->m_aimArm = 1;

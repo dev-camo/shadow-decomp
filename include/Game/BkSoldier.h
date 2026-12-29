@@ -44,6 +44,29 @@ class BkSoldierBase : public SoldierCommonBase {
      * and the North American Xbox release (0x13AC7A) read a word. */
     enum Grapple { GRAPPLE_A, GRAPPLE_B };
 
+    /* The motions of the enemy, for SetMotion: the indices of the sequences in its table (names
+     * inferred). They are int constants and not an enum because the original has no branch in the
+     * functions that return one of two. The motions with GUN in their names are for every weapon
+     * but the black sword, those with SHIELD for such a weapon and a shield. */
+    static const int MOTION_WAIT = 0;
+    static const int MOTION_WAIT_GUN = 1;
+    static const int MOTION_WAIT_SHIELD = 2;
+    static const int MOTION_MOVE = 3;
+    static const int MOTION_MOVE_GUN = 4;
+    static const int MOTION_MOVE_SHIELD = 5;
+    static const int MOTION_DAMAGE_FRONT = 6;
+    static const int MOTION_DAMAGE_BACK = 7;
+    static const int MOTION_FALL = 8;
+    static const int MOTION_GRAPPLE_A = 9;
+    static const int MOTION_GRAPPLE_B = 10;
+    static const int MOTION_SWORD_ATTACK = 11;
+    static const int MOTION_GUN_ATTACK = 12;
+    static const int MOTION_VACUUM_ATTACK = 13;
+    static const int MOTION_GUARD = 14;
+    static const int MOTION_HIDE = 15;
+    static const int MOTION_DEAD_FRONT = 16;
+    static const int MOTION_DEAD_BACK = 17;
+
     BkSoldierBase();
     /* Release a live shield before the owner goes away. The destructor also deletes the
      * weapon and removes the motion callback on node 21 if the motion exists.
@@ -91,12 +114,13 @@ class BkSoldierBase : public SoldierCommonBase {
     boost::weak_ptr<EnemyShield> CreateShield();
 
     /* 0x2E8 */ BkSoldierSetData m_setData;
-    // NearAttack and Attack use frame parity to choose group 9 or 10 when unarmed.
+    // Selects the attack motion of an unarmed soldier. NearAttack and Attack choose it by the
+    // parity of the frame.
     /* 0x348 */ Grapple m_grapple;
     /* 0x34C */ boost::weak_ptr<EnemyShield> m_shield;
     /* 0x354 */ EnemyWeapon *m_weapon;
-    // A frontal hit selects damage group 6 and death group 16. A blocked bullet leaves
-    // the previous choice in place.
+    // A hit from the front selects the motions MOTION_DAMAGE_FRONT and MOTION_DEAD_FRONT. A
+    // blocked bullet leaves the previous choice in place.
     /* 0x358 */ bool m_hitFromFront;
     // Attack and AttackVacuum enable arm aiming during the attack. Attack also clears the
     // flag on entry and exit. The member name is inferred.

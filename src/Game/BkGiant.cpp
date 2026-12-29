@@ -22,6 +22,7 @@
 #include "Game/VibrationRequest.h"
 #include "Game/EnemyModel.h"
 #include "Game/EnemyMotion.h"
+#include "Game/EnemyMotionId.h"
 #include "Game/Geometry.h"
 #include "Game/TaskManager.h"
 #include <cmath>
@@ -36,43 +37,49 @@ const char *GetBkGiantParamLabel(GadgetParamCursor *cursor);
 
 /* The motion sequences of the enemy, in the order of its MOTION_ constants (names inferred). */
 const MotionSequenceEntry s_waitMotions[1] = {
-    {7, -1, -1, 20, 1},
+    {GIANTBK_SEARCH, -1, -1, 20, MOTION_LOOP},
 };
 const MotionSequenceEntry s_moveMotions[1] = {
-    {1, -1, -1, 10, 1},
+    {GIANTBK_WALK, -1, -1, 10, MOTION_LOOP},
 };
 const MotionSequenceEntry s_fallMotions[2] = {
-    {5, -1, -1, 30, 2},
-    {6, -1, -1, 10, 0},
+    {GIANTBK_FALLA, -1, -1, 30, MOTION_LOOP_IN_AIR},
+    {GIANTBK_FALLB, -1, -1, 10, MOTION_ONCE},
 };
 const MotionSequenceEntry s_guardMotions[2] = {
-    {10, -1, -1, 10, 0},
-    {10, -1, -1, 0, 0},
+    {GIANTBK_GUARD, -1, -1, 10, MOTION_ONCE},
+    {GIANTBK_GUARD, -1, -1, 0, MOTION_ONCE},
 };
 const MotionSequenceEntry s_swordAttackMotions[1] = {
-    {3, -1, -1, 20, 0},
+    {GIANTBK_ATTACKB, -1, -1, 20, MOTION_ONCE},
 };
 const MotionSequenceEntry s_hammerAttackMotions[1] = {
-    {2, -1, -1, 20, 0},
+    {GIANTBK_ATTACKA, -1, -1, 20, MOTION_ONCE},
 };
 const MotionSequenceEntry s_barrelAttackMotions[2] = {
-    {12, -1, -1, 20, 0},
-    {11, -1, -1, 0, 0},
+    {GIANTBK_SHOTPRE, -1, -1, 20, MOTION_ONCE},
+    {GIANTBK_SHOT, -1, -1, 0, MOTION_ONCE},
 };
 const MotionSequenceEntry s_rejectAttackMotions[1] = {
-    {4, -1, -1, 10, 0},
+    {GIANTBK_ATTACKC, -1, -1, 10, MOTION_ONCE},
 };
 const MotionSequenceEntry s_damageMotions[1] = {
-    {8, -1, -1, 30, 0},
+    {GIANTBK_DAMAGE, -1, -1, 30, MOTION_ONCE},
 };
 const MotionSequenceEntry s_deadMotions[1] = {
-    {9, -1, -1, 30, 0},
+    {GIANTBK_DEAD, -1, -1, 30, MOTION_ONCE},
 };
 const MotionSequence s_motionSequences[10] = {
-    {s_waitMotions, 1, -3},         {s_moveMotions, 1, -3},         {s_fallMotions, 2, -3},
-    {s_guardMotions, 2, -3},        {s_swordAttackMotions, 1, -3},  {s_hammerAttackMotions, 1, -3},
-    {s_barrelAttackMotions, 2, -3}, {s_rejectAttackMotions, 1, -3}, {s_damageMotions, 1, -3},
-    {s_deadMotions, 1, -3},
+    {s_waitMotions, 1, NEXT_SEQUENCE_DEFAULT},
+    {s_moveMotions, 1, NEXT_SEQUENCE_DEFAULT},
+    {s_fallMotions, 2, NEXT_SEQUENCE_DEFAULT},
+    {s_guardMotions, 2, NEXT_SEQUENCE_DEFAULT},
+    {s_swordAttackMotions, 1, NEXT_SEQUENCE_DEFAULT},
+    {s_hammerAttackMotions, 1, NEXT_SEQUENCE_DEFAULT},
+    {s_barrelAttackMotions, 2, NEXT_SEQUENCE_DEFAULT},
+    {s_rejectAttackMotions, 1, NEXT_SEQUENCE_DEFAULT},
+    {s_damageMotions, 1, NEXT_SEQUENCE_DEFAULT},
+    {s_deadMotions, 1, NEXT_SEQUENCE_DEFAULT},
 };
 const MotionSequenceTable s_motionTable = {s_motionSequences, 10};
 

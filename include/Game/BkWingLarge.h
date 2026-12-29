@@ -31,6 +31,14 @@ CHECK_SIZEOF(BkWingLargeSetData, 0x3C);
  * bytes, at 0x368. */
 class BkWingLargeBase : public FlyerCommonBase {
   public:
+    /* The motions of the enemy, for SetMotion: the indices of the sequences in its table (names
+     * inferred). They are int constants like those of the other enemies. */
+    static const int MOTION_WAIT = 0;
+    static const int MOTION_ATTACK = 1;
+    static const int MOTION_DAMAGE = 2;
+    static const int MOTION_RESIST_VACUUM = 3;
+    static const int MOTION_DEAD = 4;
+
     BkWingLargeBase();
     /* Stops the wing sound when it is playing. */
     virtual ~BkWingLargeBase();

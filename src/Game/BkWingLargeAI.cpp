@@ -184,8 +184,8 @@ void BkWingLargeAI::CreateVehicle() {
 
 void EnemyAIState_BkWingLargeAI_ResistVacuum::Enter() {
     m_ai->m_enemy->m_display->GetRender()->SetSpeedScale(3.0f);
-    if (m_ai->m_enemy->m_status->GetCurrentMotion() != 3) {
-        m_ai->m_enemy->m_status->SetMotion(3, true);
+    if (m_ai->m_enemy->m_status->GetCurrentMotion() != BkWingLargeBase::MOTION_RESIST_VACUUM) {
+        m_ai->m_enemy->m_status->SetMotion(BkWingLargeBase::MOTION_RESIST_VACUUM, true);
     }
     m_ai->m_timer.Set(1.0f);
 }
