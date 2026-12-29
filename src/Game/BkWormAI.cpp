@@ -175,12 +175,12 @@ BkWormAI::BkWormAI() {
     m_waitToAppear = true;
 }
 
-void BkWormAI::fn_8019D4D8() {
+void BkWormAI::OnStart() {
     m_enemy->m_status->SetMotion(BkWormBase::MOTION_WAIT_APPEAR, true);
     m_stateMachine.ChangeState(EnemyAIState_BkWormAI_WaitAppear::Instance());
 }
 
-void BkWormAI::fn_8019D428() {
+void BkWormAI::OnWait() {
     if (m_waitToAppear) {
         m_stateMachine.ChangeState(EnemyAIState_BkWormAI_WaitAppear::Instance());
     } else {
@@ -188,7 +188,7 @@ void BkWormAI::fn_8019D428() {
     }
 }
 
-void BkWormAI::fn_8019CCB4() {
+void BkWormAI::OnDefeat() {
     m_enemy->m_display->PlayDeathEffect();
     m_enemy->m_set->RequestFinish();
 }

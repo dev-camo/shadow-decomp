@@ -8,16 +8,16 @@ namespace BkGiant {
 
 class BkGiant;
 
-/* Original RTTI name; defined in Game/BkGiantAI.cpp with its four states. Its vtable replaces
- * EnemyBaseAI slots 0x2C, 0x38, 0x3C, 0x48 and 0x50 and the destructor. */
+/* Original RTTI name. Defined in Game/BkGiantAI.cpp with its four states. OnGuard can
+ * interrupt WaitFinishDamaged by unlocking the state machine first. */
 class BkGiantAI : public EnemyBaseAI {
   public:
     virtual ~BkGiantAI();
     virtual void PreUpdate();
-    virtual void fn_8019D4D8();
-    virtual void fn_8019D428();
-    virtual void fn_8019D1C8();
-    virtual void fn_8019CF6C();
+    virtual void OnStart();
+    virtual void OnWait();
+    virtual void OnAttack();
+    virtual void OnGuard();
 
   protected:
     /* 0x8028EC8C, USA. Like GunBigfootAI's constructor, it requires the enemy to be bound

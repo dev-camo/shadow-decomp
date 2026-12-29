@@ -173,7 +173,7 @@ void BkChaosAI::OnCommand(CharCommand &command) {
 }
 
 /* Waits in Wait when m_combineState is COMBINE_ON, in WaitChibi otherwise. */
-void BkChaosAI::fn_8019D4D8() {
+void BkChaosAI::OnStart() {
     if (m_chaos->m_combineState == BkChaos::COMBINE_ON) {
         m_stateMachine.ChangeState(EnemyAIState_BkChaosAI_Wait::Instance());
     } else {
@@ -181,11 +181,11 @@ void BkChaosAI::fn_8019D4D8() {
     }
 }
 
-void BkChaosAI::fn_8019D428() {
-    fn_8019D4D8();
+void BkChaosAI::OnWait() {
+    OnStart();
 }
 
-void BkChaosAI::fn_8019D1C8() {
+void BkChaosAI::OnAttack() {
     if (m_chaos->IsTargetInRollingRange()) {
         m_stateMachine.ChangeState(EnemyAIState_BkChaosAI_AttackRolling::Instance());
     } else {
@@ -193,11 +193,11 @@ void BkChaosAI::fn_8019D1C8() {
     }
 }
 
-void BkChaosAI::fn_8019D278() {
+void BkChaosAI::OnCaution() {
     m_stateMachine.ChangeState(EnemyAIState_BkChaosAI_Caution::Instance());
 }
 
-void BkChaosAI::fn_8019CCB4() {
+void BkChaosAI::OnDefeat() {
     m_enemy->m_display->PlayDeathEffect();
     m_enemy->m_set->RequestFinish();
 }
@@ -233,7 +233,7 @@ void EnemyAIState_BkChaosAI_Wait::Enter() {
  * interrupt any step and switch to Caution. */
 void EnemyAIState_BkChaosAI_Wait::Update() {
     if (m_ai->m_enemy->CheckNearestPlayer()) {
-        m_ai->fn_8019D278();
+        m_ai->OnCaution();
         return;
     }
     switch (m_ai->m_step) {
@@ -277,7 +277,7 @@ void EnemyAIState_BkChaosAI_Caution::Update() {
     case 1:
         if (m_ai->m_enemy->m_status->IsSequenceFinished() || m_ai->m_timer.IsExpired()) {
             if (m_ai->m_chaos->m_combinedCount > 0) {
-                m_ai->fn_8019D1C8();
+                m_ai->OnAttack();
             }
             return;
         }

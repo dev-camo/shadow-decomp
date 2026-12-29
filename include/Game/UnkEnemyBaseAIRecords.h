@@ -9,8 +9,8 @@
  * belongs to a template (Singleton.h) and does so only where a function calls it, also an unused
  * inline one. The object stands behind the file's own statics, or in .sbss when it has 8 bytes or
  * less. The linker keeps these copies only in files whose code addresses the section through its
- * start, here EggPawnAI.cpp and GunRobotAI.cpp (fn_8019D4D8) and BkWingLarge.cpp (its static
- * initializer).
+ * start, here OnStart in EggPawnAI.cpp and GunRobotAI.cpp and the static initializer in
+ * BkWingLarge.cpp.
  *
  * GunRobotAI.cpp has the record of Caution's accessor, the seventh state of EnemyBaseAI.h, at 0x6C,
  * so three records stand before the states. With the objects of three accessors the sections of all

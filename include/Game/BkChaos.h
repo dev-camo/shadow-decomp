@@ -126,7 +126,7 @@ class BkChaos : public EnemyFlyerCommon {
     void ReleaseChibis();
     /* Sets m_combineState to COMBINE_ON and FLAG_COMBINE on every chibi (name inferred). */
     void StartCombine();
-    /* BkChaosAI::fn_8019D1C8 picks AttackRolling when it returns true, AttackStrech otherwise
+    /* BkChaosAI::OnAttack picks AttackRolling if this returns true, AttackStrech otherwise
      * (name inferred). */
     bool IsTargetInRollingRange();
     /* Divides HP by ChibiNum minus m_killedChibiCount. A nonpositive difference gives

@@ -62,7 +62,7 @@ GunBeetleAI::GunBeetleAI() {
     field_0x8C = dynamic_cast<GunBeetleBase *>(m_enemy->m_display);
 }
 
-void GunBeetleAI::fn_8019D428() {
+void GunBeetleAI::OnWait() {
     if (field_0x8C->fn_80183ACC()) {
         m_stateMachine.ChangeState(EnemyAIState_FlyerCommonAI_MoveOnPath::Instance());
     } else {
@@ -70,7 +70,7 @@ void GunBeetleAI::fn_8019D428() {
     }
 }
 
-void GunBeetleAI::fn_8019D278() {
+void GunBeetleAI::OnCaution() {
     m_stateMachine.ChangeState(EnemyAIState_GunBeetleAI_Caution::Instance());
 }
 

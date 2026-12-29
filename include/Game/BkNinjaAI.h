@@ -8,14 +8,14 @@ namespace BkNinja {
 
 class BkNinja;
 
-/* BkNinja::BkNinjaAI (class name from RTTI). Replaces EnemyBaseAI slots 0x38, 0x3C and 0x48 and
- * the destructor. */
+/* BkNinja::BkNinjaAI (class name from RTTI). Warp and air saucer appearances use
+ * WaitWarp for both OnStart and OnWait. Otherwise the ninja starts with GoHome. */
 class BkNinjaAI : public EnemyBaseAI {
   public:
     virtual ~BkNinjaAI();
-    virtual void fn_8019D4D8();
-    virtual void fn_8019D428();
-    virtual void fn_8019D1C8();
+    virtual void OnStart();
+    virtual void OnWait();
+    virtual void OnAttack();
 
   protected:
     /* Requires the enemy to be bound already, like BkWormAI's: the composite constructs its enemy

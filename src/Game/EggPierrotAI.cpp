@@ -153,12 +153,12 @@ void EggPierrotAI::PreUpdate() {
             m_stateMachine.ChangeState(EnemyAIState_EggPierrotAI_Ottoto::Instance());
         }
     } else if (m_stateMachine.IsState(EnemyAIState_EggPierrotAI_Ottoto::Instance())) {
-        fn_8019D428();
+        OnWait();
     }
     EnemyBaseAI::PreUpdate();
 }
 
-void EggPierrotAI::fn_8019D4D8() {
+void EggPierrotAI::OnStart() {
     switch (m_pierrot->m_setData.appearType) {
     case EggPierrot::APPEAR_OFFSET:
         m_stateMachine.ChangeState(EnemyAIState_EggPierrotAI_GoHome::Instance());
@@ -169,11 +169,11 @@ void EggPierrotAI::fn_8019D4D8() {
     }
 }
 
-void EggPierrotAI::fn_8019D428() {
+void EggPierrotAI::OnWait() {
     m_stateMachine.ChangeState(EnemyAIState_EggPierrotAI_Wait::Instance());
 }
 
-void EggPierrotAI::fn_8019D1C8() {
+void EggPierrotAI::OnAttack() {
     if (m_pierrot->IsBallWeak()) {
         m_stateMachine.ChangeState(EnemyAIState_EggPierrotAI_Ottoto::Instance());
     } else if (m_pierrot->m_isTargetInMoveRange) {
@@ -190,7 +190,7 @@ void EnemyAIState_EggPierrotAI_Wait::Enter() {
 
 void EnemyAIState_EggPierrotAI_Wait::Update() {
     if (m_ai->m_enemy->CheckNearestPlayer()) {
-        m_ai->fn_8019D278();
+        m_ai->OnCaution();
         return;
     }
     switch (m_ai->m_step) {
@@ -229,7 +229,7 @@ void EnemyAIState_EggPierrotAI_GoHome::Enter() {
 
 void EnemyAIState_EggPierrotAI_GoHome::Update() {
     if (m_ai->m_enemy->MoveToDestination()) {
-        m_ai->fn_8019D428();
+        m_ai->OnWait();
     }
 }
 
@@ -294,9 +294,9 @@ void EnemyAIState_EggPierrotAI_DashAttack::Update() {
         break;
     case 1:
         if (!m_ai->m_enemy->IsInBoundary(m_ai->GetTargetPosition())) {
-            m_ai->fn_8019D428();
+            m_ai->OnWait();
         } else if (!m_ai->m_pierrot->m_isTargetInMoveRange) {
-            m_ai->fn_8019D1C8();
+            m_ai->OnAttack();
         } else if (m_ai->m_timer.IsExpired()) {
             m_ai->m_enemy->SetDestination(m_ai->GetAimPosition(-1.0f));
             m_ai->m_enemy->m_status->SetMotion(EggPierrot::MOTION_DASH_ATTACK, true);
@@ -320,9 +320,9 @@ void EnemyAIState_EggPierrotAI_BakudanAttack::Update() {
     m_ai->m_enemy->SetDesiredDirection(m_ai->m_targetInfo.GetDirection());
     m_ai->m_enemy->TurnToDesiredYaw();
     if (!m_ai->m_enemy->IsInBoundary(m_ai->GetTargetPosition())) {
-        m_ai->fn_8019D428();
+        m_ai->OnWait();
     } else if (m_ai->m_pierrot->m_isTargetInMoveRange) {
-        m_ai->fn_8019D1C8();
+        m_ai->OnAttack();
     }
 }
 

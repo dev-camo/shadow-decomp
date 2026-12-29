@@ -87,7 +87,7 @@ EggPawnAI::EggPawnAI() {
 
 EggPawnAI::~EggPawnAI() {}
 
-void EggPawnAI::fn_8019D4D8() {
+void EggPawnAI::OnStart() {
     switch (m_pawn->GetAppearType()) {
     case EggPawnBase::APPEAR_WAIT_ACT:
         if (m_pawn->GetWaitActMoveType() == WAIT_ACT_MOVE_STAND) {
@@ -109,7 +109,7 @@ void EggPawnAI::fn_8019D4D8() {
     }
 }
 
-void EggPawnAI::fn_8019D428() {
+void EggPawnAI::OnWait() {
     if (m_pawn->GetWaitActMoveType() == WAIT_ACT_MOVE_STAND) {
         m_stateMachine.ChangeState(EnemyAIState_EnemyWalkerAI_WaitAction_Standing::Instance());
     } else {
@@ -132,7 +132,7 @@ EnemyAIState_EggPawnAI_WeaponAttack *EnemyAIState_EggPawnAI_WeaponAttack::Instan
     return &instance;
 }
 
-void EggPawnAI::fn_8019D1C8() {
+void EggPawnAI::OnAttack() {
     switch (m_pawn->fn_8017C8BC()) {
     case 0:
         m_stateMachine.ChangeState(EnemyAIState_EggPawnAI_DashAttack::Instance());
@@ -168,7 +168,7 @@ void EnemyAIState_EggPawnAI_DashAttack::Update() {
         break;
     case 1:
         if (!m_ai->m_enemy->IsInBoundary(m_ai->GetTargetPosition())) {
-            m_ai->fn_8019D428();
+            m_ai->OnWait();
         } else if (m_ai->m_timer.IsExpired()) {
             m_ai->m_timer.Set(3.0f);
             m_ai->m_enemy->SetDestination(m_ai->GetAimPosition(-1.0f));
@@ -214,7 +214,7 @@ void EnemyAIState_EggPawnAI_TukiAttack::Update() {
         break;
     case 2:
         if (!m_ai->m_enemy->IsInBoundary(m_ai->GetTargetPosition())) {
-            m_ai->fn_8019D428();
+            m_ai->OnWait();
         } else if (m_ai->m_timer.IsExpired()) {
             m_ai->m_timer.Set(3.0f);
             m_ai->m_enemy->SetDestination(m_ai->GetAimPosition(-1.0f));
@@ -249,7 +249,7 @@ void EnemyAIState_EggPawnAI_WeaponAttack::Update() {
         break;
     case 1:
         if (!m_ai->m_enemy->IsInBoundary(m_ai->GetTargetPosition())) {
-            m_ai->fn_8019D428();
+            m_ai->OnWait();
         } else if (m_ai->m_pawn->MoveToDestination() || m_ai->m_timer.IsExpired()) {
             m_ai->m_enemy->SetDesiredDirection(m_ai->m_targetInfo.GetDirection());
             m_ai->m_step++;

@@ -6,15 +6,15 @@
 
 class BkWingLargeBase;
 
-/* Original RTTI name. Replaces EnemyBaseAI slots 0x28, 0x3C, 0x44 and 0x58, which FlyerCommonAI
- * inherits or replaces, and the destructor. */
+/* Original RTTI name. A nonzero low nibble in the placement type selects DeadToAirWing
+ * on defeat. The other placements use FlyerCommonAI's death effect and removal request. */
 class BkWingLargeAI : public FlyerCommonAI {
   public:
     virtual ~BkWingLargeAI() {}
     virtual void OnCommand(CharCommand &command);
-    virtual void fn_8019D428();
-    virtual void fn_8019D278();
-    virtual void fn_8019CCB4();
+    virtual void OnWait();
+    virtual void OnCaution();
+    virtual void OnDefeat();
 
     /* DeadToAirWing calls this when the death motion ends. Give the AirWing or
      * AirBolt the enemy's pose and the set owner's range with margin, or 500 units

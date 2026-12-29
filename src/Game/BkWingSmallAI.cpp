@@ -94,7 +94,7 @@ BkWingSmallAI::BkWingSmallAI() {
     field_0x8C = dynamic_cast<BkWingSmallBase *>(m_enemy->m_display);
 }
 
-void BkWingSmallAI::fn_8019D428() {
+void BkWingSmallAI::OnWait() {
     if (field_0x8C->fn_80183ACC()) {
         m_stateMachine.ChangeState(EnemyAIState_BkWingSmallAI_MoveOnPath::Instance());
     } else {
@@ -102,7 +102,7 @@ void BkWingSmallAI::fn_8019D428() {
     }
 }
 
-void BkWingSmallAI::fn_8019D278() {
+void BkWingSmallAI::OnCaution() {
     m_stateMachine.ChangeState(EnemyAIState_BkWingSmallAI_Caution::Instance());
 }
 
@@ -166,7 +166,7 @@ void EnemyAIState_BkWingSmallAI_Attack::Update() {
         break;
     case 3:
         if (distance < 2.0f || m_ai->m_timer.IsExpired()) {
-            m_ai->fn_8019D428();
+            m_ai->OnWait();
         }
         m_ai->m_enemy->GetMovementDelta() +=
             m_ai->m_toDestination.Normalized() *

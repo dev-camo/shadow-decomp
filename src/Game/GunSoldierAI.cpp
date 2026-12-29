@@ -262,7 +262,7 @@ GunSoldierAI::GunSoldierAI() {
     m_gunSoldier = dynamic_cast<GunSoldierBase *>(m_enemy->m_display);
 }
 
-void GunSoldierAI::fn_8019D4D8() {
+void GunSoldierAI::OnStart() {
     if (m_gunSoldier->m_recovered) {
         m_stateMachine.ChangeState(EnemyAIState_GunSoldierAI_Thanks::Instance());
         return;
@@ -285,11 +285,11 @@ void GunSoldierAI::fn_8019D4D8() {
     }
 }
 
-void GunSoldierAI::fn_8019CCB4() {
+void GunSoldierAI::OnDefeat() {
     m_stateMachine.ChangeState(EnemyAIState_GunSoldierAI_ToHinshi::Instance());
 }
 
-void GunSoldierAI::fn_8019D428() {
+void GunSoldierAI::OnWait() {
     if (m_gunSoldier->m_recovered) {
         m_stateMachine.ChangeState(EnemyAIState_GunSoldierAI_Thanks::Instance());
         return;
@@ -310,13 +310,13 @@ void GunSoldierAI::fn_8019D428() {
     }
 }
 
-void GunSoldierAI::fn_8019CB4C() {
+void GunSoldierAI::OnRecover() {
     m_gunSoldier->m_recovered = true;
     m_stateMachine.Unlock();
     m_stateMachine.ChangeState(EnemyAIState_GunSoldierAI_Thanks::Instance());
 }
 
-void GunSoldierAI::fn_8019D278() {
+void GunSoldierAI::OnCaution() {
     m_stateMachine.ChangeState(EnemyAIState_GunSoldierAI_Caution::Instance());
 }
 
@@ -332,7 +332,7 @@ void GunSoldierAI::fn_80187DEC() {
  * (0x80187D40, USA) and its destructor's copy between ToHinshi's Enter and fn_80187DEC, where a
  * definition at this place lands (the file's out-of-line functions are emitted in reverse
  * definition order); an accessor defined in the class is emitted after its first caller instead,
- * here its only caller fn_8019D4D8 (0x80188218). */
+ * here its only caller OnStart (0x80188218). */
 EnemyAIState_GunSoldierAI_AppearHome *EnemyAIState_GunSoldierAI_AppearHome::Instance() {
     static EnemyAIState_GunSoldierAI_AppearHome instance;
     return &instance;
@@ -544,7 +544,7 @@ void EnemyAIState_GunSoldierAI_GoHome::Update() {
     } else {
         direction.y = 0.0f;
         if (direction.Length() < 10.0f) {
-            m_ai->fn_8019D428();
+            m_ai->OnWait();
         }
     }
 }

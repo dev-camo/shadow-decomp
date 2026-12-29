@@ -154,9 +154,9 @@ class GunBigfoot : public EnemyWalkerCommon {
      * wrap-around; ResetMissileSlot rewinds it to the first launcher of its group of four (name
      * inferred). */
     /* 0x29C */ unsigned int m_missileIndex;
-    /* Set by LoadSetData for APPEAR_HOVERING and APPEAR_ZUTTO_HOVERING. GunBigfootAI's fn_8019D428
-     * and fn_8019D1C8 choose their state by it; WaitHovering clears it when the enemy's
-     * IsInBoundary accepts the target and appearType is APPEAR_HOVERING (name inferred). */
+    /* LoadSetData sets this for APPEAR_HOVERING and APPEAR_ZUTTO_HOVERING. GunBigfootAI
+     * checks it in OnWait and OnAttack. WaitHovering clears it when the enemy's IsInBoundary
+     * accepts the target and appearType is APPEAR_HOVERING (name inferred). */
     /* 0x2A0 */ bool m_hovering;
     /* GUN_BIGFOOT_HOVER requests SE_EN034_BFHOVERING for one frame. UpdateDisplay keeps
      * the loop playing while requested and clears the flag each frame (name inferred). */

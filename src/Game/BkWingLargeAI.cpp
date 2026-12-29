@@ -139,7 +139,7 @@ void BkWingLargeAI::OnCommand(CharCommand &command) {
     FlyerCommonAI::OnCommand(command);
 }
 
-void BkWingLargeAI::fn_8019D428() {
+void BkWingLargeAI::OnWait() {
     if (m_wing->fn_80183ACC()) {
         m_stateMachine.ChangeState(EnemyAIState_FlyerCommonAI_MoveOnPath::Instance());
     } else {
@@ -147,17 +147,17 @@ void BkWingLargeAI::fn_8019D428() {
     }
 }
 
-void BkWingLargeAI::fn_8019D278() {
+void BkWingLargeAI::OnCaution() {
     if (m_wing->fn_80183AC4()) {
         m_stateMachine.ChangeState(EnemyAIState_BkWingLargeAI_Caution::Instance());
     }
 }
 
-void BkWingLargeAI::fn_8019CCB4() {
+void BkWingLargeAI::OnDefeat() {
     if (m_wing->m_setData.type & 0xF) {
         m_stateMachine.ChangeState(EnemyAIState_BkWingLargeAI_DeadToAirWing::Instance());
     } else {
-        FlyerCommonAI::fn_8019CCB4();
+        FlyerCommonAI::OnDefeat();
     }
 }
 
@@ -194,7 +194,7 @@ void EnemyAIState_BkWingLargeAI_ResistVacuum::Update() {
     Vector3 direction(-m_ai->m_targetInfo.GetDirection());
     m_ai->m_turnControl.TurnToDirection(direction);
     if (m_ai->m_timer.IsExpired()) {
-        m_ai->fn_8019D428();
+        m_ai->OnWait();
     }
 }
 
@@ -228,7 +228,7 @@ void EnemyAIState_BkWingLargeAI_Attack::Update() {
     m_ai->m_turnControl.TurnToDirection(direction);
     if (m_ai->m_enemy->m_status->IsSequenceFinished()) {
         if (!m_ai->m_enemy->IsInBoundary(m_ai->GetTargetPosition())) {
-            m_ai->fn_8019D428();
+            m_ai->OnWait();
         } else {
             m_ai->m_stateMachine.ChangeState(EnemyAIState_BkWingLargeAI_Caution::Instance());
         }

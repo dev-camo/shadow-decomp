@@ -35,7 +35,7 @@ FlyerCommonAI::FlyerCommonAI() {
     field_0x7C = 0.0f;
 }
 
-void FlyerCommonAI::fn_8019CCB4() {
+void FlyerCommonAI::OnDefeat() {
     m_enemy->m_display->PlayDeathEffect();
     m_enemy->m_set->RequestFinish();
 }
@@ -52,7 +52,7 @@ void EnemyAIState_FlyerCommonAI_WaitFloating::Update() {
     if (m_ai->m_enemy->IsInBoundary(m_ai->GetTargetPosition())) {
         m_ai->m_turnControl.TurnYawToDirection(m_ai->m_targetInfo.GetDirection());
         if (m_ai->field_0x74->fn_80183AC4()) {
-            m_ai->fn_8019D278();
+            m_ai->OnCaution();
             return;
         }
     } else {

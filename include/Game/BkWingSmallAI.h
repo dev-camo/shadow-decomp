@@ -6,12 +6,12 @@
 
 class BkWingSmallBase;
 
-/* Original RTTI name. Replaces FlyerCommonAI slots 0x3C and 0x44 and the destructor. */
+/* Original RTTI name. OnWait uses this enemy's own MoveOnPath or the shared WaitFloating. */
 class BkWingSmallAI : public FlyerCommonAI {
   public:
     virtual ~BkWingSmallAI() {}
-    virtual void fn_8019D428();
-    virtual void fn_8019D278();
+    virtual void OnWait();
+    virtual void OnCaution();
 
   protected:
     /* Requires the enemy to be bound already: constructed as the most-derived class it zeroes the

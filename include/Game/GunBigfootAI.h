@@ -8,13 +8,14 @@ namespace GunBigfoot {
 
 class GunBigfoot;
 
-/* Original RTTI name. Replaces EnemyBaseAI slots 0x38, 0x3C and 0x48 and the destructor. */
+/* Original RTTI name. The appearance type determines the starting state. The current
+ * hovering flag determines how Bigfoot waits and attacks. */
 class GunBigfootAI : public EnemyBaseAI {
   public:
     virtual ~GunBigfootAI();
-    virtual void fn_8019D4D8();
-    virtual void fn_8019D428();
-    virtual void fn_8019D1C8();
+    virtual void OnStart();
+    virtual void OnWait();
+    virtual void OnAttack();
 
   protected:
     /* Requires the enemy to be bound already: constructed as the most-derived class it zeroes the
