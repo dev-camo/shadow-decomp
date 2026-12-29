@@ -186,8 +186,7 @@ void EggPawnBase::fn_801919C0() {
     int key = m_resourceKey;
     unsigned int boneId = resources->GetBoneId(key, 5);
     u32 motionId = resources->GetMotionId(key, 7);
-    EnemyDispCommon::field_0x14 =
-        EnemyRender::Create(key, Unk801A35ACDescriptor(lbl_805F4F48, 1), boneId, motionId);
+    m_render = EnemyRender::Create(key, Unk801A35ACDescriptor(lbl_805F4F48, 1), boneId, motionId);
 }
 
 boost::weak_ptr<EnemyShield> EggPawnBase::fn_8017D22C() {
@@ -230,7 +229,7 @@ void EggPawnBase::fn_8019B3A0() {
 void EggPawnBase::fn_8019B3A8(float dt) {
     EnemyWalkerCommon::fn_8019B3A8(dt);
     if (field_0x2E0 != 0) {
-        field_0x2E0->fn_801AB650(m_enemy->m_display->fn_8017CC74()->fn_801A46E4(0xD49));
+        field_0x2E0->fn_801AB650(m_enemy->m_display->GetMotion()->GetNodeMatrix(0xD49));
         field_0x2E0->SetAlpha(GetAlpha());
         field_0x2E0->fn_801AB4F4(dt);
     }

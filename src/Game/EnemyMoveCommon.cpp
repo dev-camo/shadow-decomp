@@ -51,7 +51,7 @@ void EnemyWallProbe::Update(const Vector3 &nextPosition) {
     m_displacement.Clear();
     bool touched = false;
     Vector3 difference = nextPosition - m_enemy->m_display->fn_8019B3DC();
-    Matrix34 *matrix = m_enemy->m_display->fn_8019448C(m_enemy->m_parameter->GetCenterNodeId());
+    Matrix34 *matrix = m_enemy->m_display->GetNodeMatrix(m_enemy->m_parameter->GetCenterNodeId());
     if (matrix != 0) {
         m_sphere.m_center = GetTranslation(matrix) + difference;
     } else {

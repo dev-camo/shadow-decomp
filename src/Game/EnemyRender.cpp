@@ -202,7 +202,7 @@ Unk801A4430 *EnemyRender::GetMotion() {
 }
 
 Matrix34 *EnemyRender::GetNodeMatrix(int nodeId) {
-    return m_impl->GetMotion()->fn_801A46E4(nodeId);
+    return m_impl->GetMotion()->GetNodeMatrix(nodeId);
 }
 
 Vector3 EnemyRender::GetNodePosition(int nodeId) {

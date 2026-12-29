@@ -116,7 +116,7 @@ class BkNinja : public EnemyWalkerCommon {
     virtual void fn_8019B408(EnemyMotionEventArg &event);
     virtual bool fn_8019B40C(UnkEnemyDispEvent_8019B40C *event);
     virtual void fn_801812C8();
-    virtual const Matrix34 *fn_8019B3AC();
+    virtual const Matrix34 *GetExtraTransform();
     virtual float GetMaxHp() const;
     virtual int fn_8017E14C() const;
     virtual int fn_8017EE98();

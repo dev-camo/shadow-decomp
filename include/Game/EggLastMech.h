@@ -230,10 +230,9 @@ class SlotSwitch {
     /* Stops the reel at mark: clears m_hittable and the target's bit 0, disables the probe and
      * enters STATE_STOP, in which the reel turns on until it reaches mark. */
     void StopAt(SlotMark mark);
-    /* Turns the reel and moves the model, the probe and the target with it. Both matrix lookups
-     * must succeed: SlotSwitch::GetNodeMatrix and EnemyRender::GetNodeMatrix (both through
-     * fn_801A46E4, which can return null) are used without a check. UpdateClumpUVAnim accepts a
-     * null clump. */
+    /* Turns the reel and moves the model, probe and target with it. Both the boss and
+     * switch models must have the requested nodes. Update dereferences both results
+     * of GetNodeMatrix without a null check. UpdateClumpUVAnim accepts a null clump. */
     void Update();
     /* The matrix of this switch's node on the boss model (inline; defined in the source file). */
     Matrix34 *GetNodeMatrix();
@@ -243,7 +242,7 @@ class SlotSwitch {
     /* 0x00 */ State m_state;
     /* 0x04 */ EggLastMech *m_mech;
     /* 0x08 */ int m_index;
-    /* The boss model's node for this switch (0x13DA minus the index), passed to fn_801A46E4. */
+    /* The switch's node on the boss model (0x13DA minus the index). */
     /* 0x0C */ unsigned int m_nodeId;
     /* The symbol to stop at, from StopAt. */
     /* 0x10 */ SlotMark m_targetMark;

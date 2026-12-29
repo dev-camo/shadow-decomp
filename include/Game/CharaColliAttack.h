@@ -45,8 +45,8 @@ class AttackCallbackParam {
      * object is hit (USA (GUPE8P) 0x800C63A8) and in m_attackerRange when it hits (0x800C64C8); the
      * other member is left alone. */
     /* 0x10 */ Range::RangeBase *m_attackerRange;
-    /* BkWormBase's slot 0x70 (0x80192F14) compares this range's field_0x20 with 0xBBF, the frame id
-     * (name inferred) that it also passes to its display's fn_8019448C. */
+    /* BkWormBase's slot 0x70 (0x80192F14) compares field_0x20 with 0xBBF, the head
+     * node id it passes to GetNodeMatrix. */
     /* 0x14 */ Range::RangeBase *m_defenderRange;
     /* Where they touch, and the normal there. */
     /* 0x18 */ Vector3 m_point;

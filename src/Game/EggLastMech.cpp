@@ -511,7 +511,7 @@ Unk801A4430 *EggLastMech::GetMotionControl() {
 }
 
 Matrix34 *EggLastMech::GetNodeMatrix(unsigned int nodeId) {
-    return GetMotionControl()->fn_801A46E4(nodeId);
+    return GetMotionControl()->GetNodeMatrix(nodeId);
 }
 
 /* The vector from the boss to m_player's position, or the zero vector when m_player no longer

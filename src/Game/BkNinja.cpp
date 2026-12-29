@@ -316,9 +316,9 @@ void BkNinja::fn_801919C0() {
     int key = m_resourceKey;
     unsigned int boneId = resources->GetBoneId(key, 4);
     u32 motionId = resources->GetMotionId(key, 6);
-    EnemyDispCommon::field_0x14 =
+    m_render =
         EnemyRender::Create(key, Unk801A35ACDescriptor(s_ninjaModelParts, 1), boneId, motionId);
-    _stMtnPlayWork *motion = EnemyDispCommon::field_0x14->GetPlayWork();
+    _stMtnPlayWork *motion = m_render->GetPlayWork();
     if (motion != 0) {
         stMtnSetNodeCallback(motion, 21, AimNinjaArm, this);
     }
@@ -372,7 +372,7 @@ static inline float Approach(float current, float target, float step) {
     return next;
 }
 
-const Matrix34 *BkNinja::fn_8019B3AC() {
+const Matrix34 *BkNinja::GetExtraTransform() {
     if (m_disappearRatio <= 0.0f) {
         return 0;
     }
@@ -395,7 +395,7 @@ void BkNinja::fn_8019B3A8(float dt) {
         m_disappearRatio = Approach(m_disappearRatio, 0.0f, dt / 0.1f);
     }
     if (m_disappearRatio < 1.0f) {
-        Matrix34 *frame = fn_8019448C(GetCenterNodeId());
+        Matrix34 *frame = GetNodeMatrix(GetCenterNodeId());
         Vector3 position(GetTranslation(frame));
         m_disappearMatrix = Matrix34::Translation(position);
         m_disappearMatrix.Scale(1.5f * m_disappearRatio + 1.0f, 1.0f - powf(m_disappearRatio, 0.4f),
@@ -415,7 +415,7 @@ void BkNinja::fn_8019B3A8(float dt) {
         }
     }
     if (m_weapon != 0) {
-        Matrix34 *matrix = fn_8017CC74()->fn_801A46E4(0x18);
+        Matrix34 *matrix = GetMotion()->GetNodeMatrix(0x18);
         m_weapon->fn_801AB650(matrix);
         m_weapon->SetAlpha((1.0f - m_disappearRatio) * GetAlpha());
         m_weapon->fn_801AB4F4(dt);
@@ -502,7 +502,7 @@ void BkNinja::fn_801A8020(AttackCallbackParam *param) {
 }
 
 void BkNinja::fn_801812C8() {
-    const Matrix34 *matrix = fn_8019448C(GetCenterNodeId());
+    const Matrix34 *matrix = GetNodeMatrix(GetCenterNodeId());
     if (matrix != 0) {
         Matrix34 raised;
         if (!m_vehicle.expired()) {

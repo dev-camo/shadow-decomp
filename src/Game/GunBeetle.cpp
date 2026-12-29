@@ -224,8 +224,8 @@ void GunBeetleBase::fn_801919C0() {
     int key = m_resourceKey;
     unsigned int boneId = resources->GetBoneId(key, 9);
     u32 motionId = resources->GetMotionId(key, 12);
-    EnemyDispCommon::field_0x14 = EnemyRender::Create(
-        key, Unk801A35ACDescriptor(lbl_804C9CE8[m_setData.bodyType], 2), boneId, motionId);
+    m_render = EnemyRender::Create(key, Unk801A35ACDescriptor(lbl_804C9CE8[m_setData.bodyType], 2),
+                                   boneId, motionId);
 }
 
 /* Creates the weapon record as the reset does, for every WeaponType except 4. For the spark type
@@ -248,7 +248,7 @@ void GunBeetleBase::fn_8019B3A0() {
 void GunBeetleBase::fn_8019B3A8(float dt) {
     EnemyDispCommon::fn_8019B3A8(dt);
     if (m_weapon != 0) {
-        m_weapon->m_frame = m_enemy->m_display->fn_8019448C(0xBB8);
+        m_weapon->m_frame = m_enemy->m_display->GetNodeMatrix(0xBB8);
         m_weapon->SetAlpha(GetAlpha());
         m_weapon->Update(dt);
     }
@@ -268,7 +268,7 @@ void GunBeetleBase::fn_8019B3A8(float dt) {
             m_sparkState = 2;
             m_sparkTimer = m_setData.sparkDischarge;
             m_enemy->m_status->SetAttackStrength(ATTACK_LEVEL_4);
-            Matrix34 *frame = fn_8019448C(1000);
+            Matrix34 *frame = GetNodeMatrix(1000);
             m_effect = LaunchEnemyEffectFollowingMatrix(frame, 0x7E);
             if (boost::shared_ptr<Effect::System::EffectElement> effect = m_effect.lock()) {
                 effect->ClearFlags(Effect::System::ELEMENT_PAUSED);

@@ -135,7 +135,7 @@ void BkWormBase::fn_801919C0() {
     int key = m_resourceKey;
     unsigned int boneId = resources->GetBoneId(key, lbl_804C982C[m_setData.weaponType]);
     u32 motionId = resources->GetMotionId(key, 10);
-    EnemyDispCommon::field_0x14 = EnemyRender::Create(
+    m_render = EnemyRender::Create(
         key, Unk801A35ACDescriptor(&lbl_804C9820[m_setData.weaponType], 1), boneId, motionId);
 }
 
@@ -146,7 +146,7 @@ void BkWormBase::fn_801A84DC() {
     Matrix34 *frame;
 
     EnemyStatusCommon::fn_801A84DC();
-    frame = fn_8019448C(0xBBF);
+    frame = GetNodeMatrix(0xBBF);
     weaponType = m_setData.weaponType;
     SpawnScatteringWeapon(GetMatrixTranslation(*frame), GetRotation(), Vector3(0.0f, 40.0f, 0.0f),
                           lbl_804C97C0[weaponType].kind, -1);
@@ -171,7 +171,7 @@ void BkWormBase::fn_8019B3A8(float dt) {
             effect->RequestStop();
         }
     } else if (m_breathEffect.expired()) {
-        Matrix34 *frame = fn_8019448C(0xBBF);
+        Matrix34 *frame = GetNodeMatrix(0xBBF);
         m_breathEffect = LaunchEnemyEffectFollowingMatrix(frame, 0x6D);
     }
 }
@@ -185,7 +185,7 @@ int BkWormBase::fn_8019B4D0() const {
 }
 
 void BkWormBase::fn_801834D4() {
-    Matrix34 *frame = fn_8019448C(m_enemy->m_parameter->GetCenterNodeId());
+    Matrix34 *frame = GetNodeMatrix(m_enemy->m_parameter->GetCenterNodeId());
     if (frame) {
         AudioManager::Instance()->Play(SE_EN009_BKEXPLOSION, &m_enemy->GetPosition(), 0,
                                        SE_OPTION_POSITION);
@@ -284,7 +284,7 @@ void BkWormBase::fn_80192394() {
 void BkWormBase::fn_80192268() {
     const UnkBkWormWeapon_804C97C0 &weapon = lbl_804C97C0[m_setData.weaponType];
     for (int i = 0; i < weapon.count; i++) {
-        Matrix34 *frame = fn_8019448C(weapon.frames[i]);
+        Matrix34 *frame = GetNodeMatrix(weapon.frames[i]);
         if (frame) {
             fn_80192608(frame, field_0x2B4[i], weapon.kind);
             field_0x2B4[i].reset();

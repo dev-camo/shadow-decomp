@@ -24,7 +24,10 @@ class Unk801A4430 {
     void fn_801A4640(const Vector3 &position, const Angle3 &rotation);
     void fn_801A469C(Vector3 *vector);
     void fn_801A46C0(Vector3 *vector);
-    Matrix34 *fn_801A46E4(unsigned int nodeId);
+    /* Returns null if the node has no transform, even if a matrix is already
+     * cached. The first successful lookup stores the matrix. Motion updates
+     * refresh it in place while the transform exists. */
+    Matrix34 *GetNodeMatrix(unsigned int nodeId);
     bool fn_801A4810();
     void fn_801A4848(float speed);
     void fn_801A4898(unsigned short motionId, MotionBlendType type, float blendFrames);

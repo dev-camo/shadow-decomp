@@ -30,24 +30,28 @@ class EnemyDispFunc {
   public:
     /* 0x00 */ Vector3 field_0x0;
 
-    virtual void fn_8019B3A0() {}           // 0x08
-    virtual void fn_8019B3A4(float) {}      // 0x0C
-    virtual void fn_8019B3A8(float) {}      // 0x10
-    virtual const Matrix34 *fn_8019B3AC() { // 0x14
+    virtual void fn_8019B3A0() {}      // 0x08
+    virtual void fn_8019B3A4(float) {} // 0x0C
+    virtual void fn_8019B3A8(float) {} // 0x10
+
+    /* MotionBinding applies this transform after animation. BkNinja supplies it
+     * while disappearing and reappearing. The names of these queries are inferred. */
+    virtual const Matrix34 *GetExtraTransform() { // 0x14
         return 0;
     }
-    virtual Unk801A35AC *fn_8019B3B4() { // 0x18
+    virtual Unk801A35AC *GetModel() { // 0x18
         return 0;
     }
-    virtual Unk801A4430 *fn_8017CC74() { // 0x1C
+    virtual Unk801A4430 *GetMotion() { // 0x1C
         return 0;
     }
-    virtual boost::shared_ptr<EnemyRender> fn_80181038() { // 0x20
+    virtual boost::shared_ptr<EnemyRender> GetRender() { // 0x20
         return boost::shared_ptr<EnemyRender>();
     }
-    virtual Matrix34 *fn_8019448C(unsigned int) { // 0x24
+    virtual Matrix34 *GetNodeMatrix(unsigned int) { // 0x24
         return 0;
     }
+
     virtual Vector3 fn_8019B3BC() { // 0x28
         return field_0x0;
     }

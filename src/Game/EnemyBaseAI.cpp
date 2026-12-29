@@ -432,7 +432,8 @@ void EnemyBaseAI::fn_8019DC9C(CharCommand &command) {
     case CharCommand::TYPE_RECOVER: {
         RecoverCommand &recover = static_cast<RecoverCommand &>(command);
         m_enemy->m_status->AddHp(recover.m_amount);
-        Matrix34 *matrix = m_enemy->m_display->fn_8019448C(m_enemy->m_parameter->GetCenterNodeId());
+        Matrix34 *matrix =
+            m_enemy->m_display->GetNodeMatrix(m_enemy->m_parameter->GetCenterNodeId());
         if (matrix != 0) {
             LaunchEnemyEffectAtMatrix(matrix, 0x2AA);
             m_enemy->PlaySound(SE_SY47_HEALCANNON3);
@@ -457,7 +458,7 @@ void EnemyBaseAI::fn_8019DC9C(CharCommand &command) {
     }
     case CharCommand::TYPE_VACUUM: {
         VacuumCommand &vacuum = static_cast<VacuumCommand &>(command);
-        boost::shared_ptr<EnemyRender> model = m_enemy->m_display->fn_80181038();
+        boost::shared_ptr<EnemyRender> model = m_enemy->m_display->GetRender();
         if (model.get() != 0) {
             model->ClearMotionEventCallback();
             model->GetModel()->fn_801A3A44();

@@ -241,8 +241,8 @@ void EnemyAIState_BkWormAI_Appear::Enter() {
     ai->m_enemy->m_status->fn_8017B718(0);
     ai->m_enemy->m_status->fn_8017B7D8(true, true);
     ai->m_enemy->m_status->SetTargetsEnabled(true);
-    Unk801A4430 *display = m_ai->m_enemy->m_display->fn_8017CC74();
-    display->m_enabled = true;
+    Unk801A4430 *motion = m_ai->m_enemy->m_display->GetMotion();
+    motion->m_enabled = true;
     m_ai->m_waitToAppear = false;
     m_ai->m_enemy->m_status->fn_8017B61C(1, true);
     m_ai->m_enemy->GetRotation().y =
