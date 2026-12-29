@@ -25,15 +25,17 @@
  * constructors are inline: the copies the linker keeps are those of BlackBull0210ModeCtrlUnit.cpp,
  * which follow CreateUnit. */
 
-/* Eight points on a square around the origin (x and z of 0 or +-680, y 0), indexed by the angle
- * around the origin in steps of 45 degrees starting from +z; defined in
- * BlackBull0210ModeCtrlUnit.cpp. WAIT, CHASE and ESCAPE store the index in the variables'
- * m_waypointIndex and copy the point to m_goalPosition, with the height of m_homePosition. */
-extern Vector3 lbl_80583CC8[8];
+/* Eight points on a square around the origin (x and z of 0 or +-680, y 0), indexed 0..7 in
+ * 45-degree steps starting from +z toward +x, -z and -x; defined in BlackBull0210ModeCtrlUnit.cpp
+ * (name inferred). WAIT, CHASE and ESCAPE store the index in the variables' m_waypointIndex and
+ * copy the point to m_goalPosition, with the height of m_homePosition. */
+extern Vector3 g_blackBull0210Waypoints[8];
 
-/* Picks the point opposite the boss's current angle (m_orbitAngle), or, at or below half health,
- * the corner of the quarter it is in, and resets the counter that GET_COMBO and GET_ATK compare
- * (m_comboHits). Update counts m_waitTimer down. */
+/* Above half health, rounds the boss's position angle around the origin (m_orbitAngle + g_pi,
+ * starting from +z toward +x, since m_orbitAngle is the angle from the boss toward the origin) to
+ * the nearest 45-degree waypoint index; at or below half health, picks the corner waypoint of the
+ * boss's quadrant. Also resets the counter that GET_COMBO and GET_ATK compare (m_comboHits).
+ * Update counts m_waitTimer down. */
 class BlackBull0210ModeCtrlUnit_WAIT : public BlackBull0210CtrlUnit {
   public:
     BlackBull0210ModeCtrlUnit_WAIT(BlackBull0210VarParam *param)
@@ -63,7 +65,7 @@ class BlackBull0210ModeCtrlUnit_WAIT : public BlackBull0210CtrlUnit {
             point -= 8;
         }
         m_blackBull0210Param->m_waypointIndex = point;
-        m_blackBull0210Param->m_goalPosition = lbl_80583CC8[point];
+        m_blackBull0210Param->m_goalPosition = g_blackBull0210Waypoints[point];
         m_blackBull0210Param->m_goalPosition.y = m_blackBull0210Param->m_homePosition.y;
     }
     virtual ~BlackBull0210ModeCtrlUnit_WAIT();
@@ -90,10 +92,11 @@ class BlackBull0210ModeCtrlUnit_EDIT : public BlackBull0210CtrlUnit {
 };
 CHECK_SIZEOF(BlackBull0210ModeCtrlUnit_EDIT, 0x20);
 
-/* CHASE and ESCAPE move the point index one step (two at a corner at or below half health) in the
- * direction of the turn from the boss's angle to m_targetOrbitAngle, CHASE with the turn and ESCAPE
- * against it, starting from the stored index or, when there is none (-1), from the point
- * opposite the boss. They also end the event that WAIT started (m_activeEventId). */
+/* CHASE and ESCAPE start from m_waypointIndex or, when it is -1, always from the 45-degree
+ * rounded position angle (even at or below half health), then step the index by 1 in the
+ * direction of the turn from m_orbitAngle to m_targetOrbitAngle (CHASE with the turn, ESCAPE
+ * against it), or by 2 when at or below half health and the starting index equals the boss's
+ * quadrant corner index. They also end the event that WAIT started (m_activeEventId). */
 class BlackBull0210ModeCtrlUnit_CHASE : public BlackBull0210CtrlUnit {
   public:
     BlackBull0210ModeCtrlUnit_CHASE(BlackBull0210VarParam *param)
@@ -142,7 +145,7 @@ class BlackBull0210ModeCtrlUnit_CHASE : public BlackBull0210CtrlUnit {
             point -= 8;
         }
         m_blackBull0210Param->m_waypointIndex = point;
-        m_blackBull0210Param->m_goalPosition = lbl_80583CC8[point];
+        m_blackBull0210Param->m_goalPosition = g_blackBull0210Waypoints[point];
         m_blackBull0210Param->m_goalPosition.y = m_blackBull0210Param->m_homePosition.y;
 
         if (m_blackBull0210Param->m_activeEventId != -1) {
@@ -204,7 +207,7 @@ class BlackBull0210ModeCtrlUnit_ESCAPE : public BlackBull0210CtrlUnit {
             point -= 8;
         }
         m_blackBull0210Param->m_waypointIndex = point;
-        m_blackBull0210Param->m_goalPosition = lbl_80583CC8[point];
+        m_blackBull0210Param->m_goalPosition = g_blackBull0210Waypoints[point];
         m_blackBull0210Param->m_goalPosition.y = m_blackBull0210Param->m_homePosition.y;
 
         if (m_blackBull0210Param->m_activeEventId != -1) {

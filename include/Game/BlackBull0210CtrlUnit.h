@@ -15,7 +15,8 @@ struct BlackBull0210VarParam : public BlackBullVarParam {
     virtual ~BlackBull0210VarParam() {}
 
     /* 0x188 */ u8 field_0x188[0x18C - 0x188]; // not accessed by the decompiled code
-    /* Current index (0..7) into lbl_80583CC8, or -1 initially (name and signedness inferred). */
+    /* Current index (0..7) into g_blackBull0210Waypoints, or -1 initially (name and signedness
+     * inferred). */
     /* 0x18C */ s32 m_waypointIndex;
 };
 CHECK_SIZEOF(BlackBull0210VarParam, 0x190);

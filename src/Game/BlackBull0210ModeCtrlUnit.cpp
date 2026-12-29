@@ -23,7 +23,7 @@
 using Effect::System::EffectElement;
 using Effect::System::EffectLaunchInfo;
 
-Vector3 lbl_80583CC8[8] = {
+Vector3 g_blackBull0210Waypoints[8] = {
     Vector3(0.0f, 0.0f, 680.0f),    Vector3(680.0f, 0.0f, 680.0f),  Vector3(680.0f, 0.0f, 0.0f),
     Vector3(680.0f, 0.0f, -680.0f), Vector3(0.0f, 0.0f, -680.0f),   Vector3(-680.0f, 0.0f, -680.0f),
     Vector3(-680.0f, 0.0f, 0.0f),   Vector3(-680.0f, 0.0f, 680.0f),
