@@ -59,10 +59,12 @@ class Katana : public Weapon::WeaponStickBase {
   public:
     /* kind and damage are passed on to WeaponStickBase. The original has no out-of-line
      * constructor; the two Create functions expand it. */
-    Katana(const boost::weak_ptr<CharInfo> &owner, Weapon::Kind::Id kind, float damage)
+    /* The parameters are those of the North American Xbox release (0x26BF20). */
+    Katana(const boost::weak_ptr<CharInfo> &owner, Weapon::Kind::Id kind, float damage,
+           const WeaponModelDesc *modelDesc)
         : Weapon::WeaponStickBase(owner, kind, damage) {
         m_hidden = false;
-        m_model = new WeaponModel(owner, &s_weaponModel);
+        m_model = new WeaponModel(owner, modelDesc);
         m_trail = 0;
     }
     virtual ~Katana();
@@ -226,7 +228,7 @@ namespace {
  * in the kind and the float that they pass to the constructor; the two item functions have the same
  * body. */
 Weapon::WeaponBase *Katana::CreateKatana01(const boost::weak_ptr<CharInfo> &owner) {
-    return new Katana(owner, Weapon::Kind::Katana01, 4.0f);
+    return new Katana(owner, Weapon::Kind::Katana01, 4.0f, &s_weaponModel);
 }
 
 Weapon::Item *Katana::CreateKatana01Item() {
@@ -234,7 +236,7 @@ Weapon::Item *Katana::CreateKatana01Item() {
 }
 
 Weapon::WeaponBase *Katana::CreateKatana02(const boost::weak_ptr<CharInfo> &owner) {
-    return new Katana(owner, Weapon::Kind::Katana02, 8.0f);
+    return new Katana(owner, Weapon::Kind::Katana02, 8.0f, &s_weaponModel);
 }
 
 Weapon::Item *Katana::CreateKatana02Item() {

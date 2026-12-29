@@ -24,7 +24,7 @@ namespace Weapon {
 
 class AntiAircraftRifle : public WeaponGunBase {
   public:
-    AntiAircraftRifle(const boost::weak_ptr<CharInfo> &owner);
+    AntiAircraftRifle(const boost::weak_ptr<CharInfo> &owner, const WeaponModelDesc *modelDesc);
     virtual ~AntiAircraftRifle();
     virtual void SetTransform(const Vector3 *position, const Angle3 *rotation);
     virtual void Update(float dt);
@@ -67,10 +67,12 @@ static const int s_itemNodeIds[2] = {0x2328, 0x801};
 
 static const WeaponModelDesc s_itemModel = {s_itemParts, 1, s_itemNodeIds, 2};
 
-/* inline: the original has no out-of-line constructor; Create expands it. */
-inline AntiAircraftRifle::AntiAircraftRifle(const boost::weak_ptr<CharInfo> &owner)
+/* inline: the original has no out-of-line constructor; Create expands it. The parameters are those
+ * of the North American Xbox release, which has it as a function (0x262B00). */
+inline AntiAircraftRifle::AntiAircraftRifle(const boost::weak_ptr<CharInfo> &owner,
+                                            const WeaponModelDesc *modelDesc)
     : WeaponGunBase(owner, Kind::AntiAircraftRifle) {
-    m_model = new WeaponModel(owner, &s_weaponModel);
+    m_model = new WeaponModel(owner, modelDesc);
 }
 
 AntiAircraftRifle::~AntiAircraftRifle() {
@@ -124,7 +126,7 @@ void AntiAircraftRifle::Finalize() {
 }
 
 WeaponBase *AntiAircraftRifle::Create(const boost::weak_ptr<CharInfo> &owner) {
-    return new AntiAircraftRifle(owner);
+    return new AntiAircraftRifle(owner, &s_weaponModel);
 }
 
 Item *AntiAircraftRifle::CreateItem() {
