@@ -388,7 +388,7 @@ void AirSaucer::Update(float dt) {
         Finish();
     }
 
-    fn_801C067C(this, m_vehicleAttack.GetCollision());
+    PickUpWeapons(this, m_vehicleAttack.GetCollision());
 
     if (!m_moveFlags.Test(FLAG_GRINDING) && m_charaColli->IsJustLanded() &&
         !GetDriver().expired()) {
@@ -733,8 +733,8 @@ void AirSaucer::CreateModel() {
 }
 
 void AirSaucer::CreateSweepAttack() {
-    m_attack = fn_801C08F0(GetSelf(), boost::bind(&AirSaucer::OnHitBefore, this, _1),
-                           boost::bind(&AirSaucer::OnHitAfter, this, _1));
+    m_attack = CreateVehicleAttack(GetSelf(), boost::bind(&AirSaucer::OnHitBefore, this, _1),
+                                   boost::bind(&AirSaucer::OnHitAfter, this, _1));
 }
 
 void AirSaucer::ApplyDamage(float damage, const Vector3 *position, const Vector3 *direction) {

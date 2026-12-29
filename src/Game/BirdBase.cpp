@@ -22,7 +22,7 @@
 #include "Game/VehicleResource.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/SafeAcos.h"
-#include "Game/fn_801BFC28.h"
+#include "Game/VehicleCollision.h"
 #include "Game/Geometry.h"
 #include "Game/CharCommonCommand.h"
 #include "Game/SoundId.h"
@@ -193,8 +193,8 @@ void BirdBase::Update(float dt) {
     if (m_flags.Test(FLAG_WORLD_COLLISION)) {
         Vector3 position(m_prevPosition);
         Vector3 movement(m_position - m_prevPosition);
-        if (fn_801BFC28(this, &position, &movement, &m_sweepFlags, m_params->worldCollisionRadius,
-                        0)) {
+        if (MoveSphereWithCollision(this, &position, &movement, &m_sweepFlags,
+                                    m_params->worldCollisionRadius, 0)) {
             m_position = position;
             if (!IsNearZero(dt)) {
                 m_velocity = movement * (1.0f / dt);
@@ -213,7 +213,7 @@ void BirdBase::Update(float dt) {
 
     m_model->SetTransform(&m_position, &m_rotation);
     m_model->Update(dt);
-    fn_801C067C(this, m_vehicleAttack.GetCollision());
+    PickUpWeapons(this, m_vehicleAttack.GetCollision());
     m_pathAccel.Clear();
     m_acceleration.Clear();
     m_steerInput.Clear();
@@ -358,8 +358,8 @@ void BirdBase::UpdateStop(float dt) {
 }
 
 void BirdBase::SetupAttack() {
-    m_attackColli = fn_801C08F0(GetSelf(), boost::bind(&BirdBase::OnHitBefore, this, _1),
-                                boost::bind(&BirdBase::OnHitAfter, this, _1));
+    m_attackColli = CreateVehicleAttack(GetSelf(), boost::bind(&BirdBase::OnHitBefore, this, _1),
+                                        boost::bind(&BirdBase::OnHitAfter, this, _1));
 }
 
 void BirdBase::Cleanup() {}

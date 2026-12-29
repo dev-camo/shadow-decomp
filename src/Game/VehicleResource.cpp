@@ -63,9 +63,9 @@ int fn_801C0AD4(void) {
     return 0;
 }
 
-boost::shared_ptr<CharaColliAttack> fn_801C08F0(boost::weak_ptr<CharInfo> owner,
-                                                AttackCallback hitBeforeCallback,
-                                                AttackCallback hitAfterCallback) {
+boost::shared_ptr<CharaColliAttack> CreateVehicleAttack(boost::weak_ptr<CharInfo> owner,
+                                                        AttackCallback hitBeforeCallback,
+                                                        AttackCallback hitAfterCallback) {
     boost::shared_ptr<CharaColliAttack> attack =
         boost::shared_ptr<CharaColliAttack>(new CharaColliAttack());
 
@@ -78,20 +78,20 @@ boost::shared_ptr<CharaColliAttack> fn_801C08F0(boost::weak_ptr<CharInfo> owner,
     return attack;
 }
 
-void fn_801C067C(Vehicle::TVehicleBase *vehicle, boost::shared_ptr<CharaColliBase> probe) {
+void PickUpWeapons(Vehicle::TVehicleBase *vehicle, boost::shared_ptr<CharaColliBase> colli) {
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
 
     if (vehicle->GetDriver().expired()) {
         return;
     }
-    if (probe.get() == 0) {
+    if (colli.get() == 0) {
         return;
     }
 
-    CollisionResultList *hits = probe->GetHits();
+    CollisionResultList *hits = colli->GetHits();
 
     /* The original tests the list's address as well (0x801C06C0 in USA (GUPE8P)), although it
-     * cannot be null for a non-null probe. */
+     * cannot be null here. */
     if (hits == 0) {
         return;
     }

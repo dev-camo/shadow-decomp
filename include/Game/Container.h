@@ -46,7 +46,7 @@ CHECK_SIZEOF(ContainerParams, 0xC);
  *   handler place it at the grab matrix (UpdateHeldPosition).
  * - In STATE_HELD a ThrowCommand passes the model and the parameters to CreateThrowContainer,
  *   releases the model and enters STATE_THROWN; a CastCommand starts STATE_FLYING, where
- *   UpdateMotion moves it and its sweep test, when fn_801BFC28 reports true, enters STATE_BROKEN.
+ *   UpdateMotion moves it (MoveSphereWithCollision), and a hit enters STATE_BROKEN.
  * - In STATE_WAITING an attack that is not a jump enters STATE_BROKEN (see OnDamage); the update in
  *   STATE_BROKEN calls SpawnDebris (SpawnContainerDebris, which uses the model's entries only when
  *   the model is not null) and SpawnContents (SpawnContainerContents, which creates nothing for
@@ -101,7 +101,7 @@ class ContainerNormal : public GadgetPickup::PickupBase {
      * by the rotation; then, when m_behavior is not null, passes position and rotation to its
      * SetTransform. */
     virtual void SetTransform(const Vector3 *position, const Angle3 *rotation);
-    /* Clears m_flags, sets bit 1 of m_sweepFlags and copies the owner's parameters into m_params
+    /* Clears m_flags, sets SWEEP_FLAG_BOUNCE and copies the owner's parameters into m_params
      * (SetAdapter::GetParams: only when the owner's parameter block is 0xC bytes); builds
      * m_charInfo (a PickupCharInfo with ID_CONTAINER), installs OnCommand as its command unit's
      * handler, creates its target (CreateTarget with the range 30 and Vacuum), calls its SetName
@@ -179,9 +179,9 @@ class ContainerNormal : public GadgetPickup::PickupBase {
     void SpawnContents();
     /* While FLAG_ACCELERATE is set, adds field_0xAC * field_0xA8 to m_charInfo's acceleration.
      * Advances m_charInfo's position and velocity by IntegrateMotion with that acceleration, a drag
-     * of 1 and dt. While FLAG_SWEEP is set, passes the address of a copy of m_previousPosition, the
-     * movement since it, m_sweepFlags and 10 to fn_801BFC28; when the result is true, moves
-     * m_charInfo to that copy, sets its velocity to the movement divided by dt and enters
+     * of 1 and dt. While FLAG_SWEEP is set, moves a sphere of radius 10 from m_previousPosition to
+     * the new position (MoveSphereWithCollision); when it hits something, puts m_charInfo where the
+     * sphere has come, with the movement that is left divided by dt as its velocity, and enters
      * STATE_BROKEN. Then stores m_charInfo's position in m_previousPosition and resets its
      * acceleration with Vector3::Clear. */
     void UpdateMotion(float dt);
@@ -245,7 +245,7 @@ class ContainerNormal : public GadgetPickup::PickupBase {
     /* 0x10C */ float field_0x10C;     /* set by a PickupCommand; nothing here reads it */
     /* 0x110 */ float field_0x110;     /* set by a PickupCommand; nothing here reads it */
     /* 0x114 */ BitSet32 m_flags;      /* Flag bits */
-    /* 0x118 */ BitSet32 m_sweepFlags; /* passed to fn_801BFC28 */
+    /* 0x118 */ BitSet32 m_sweepFlags; /* SweepFlag bits */
     /* 0x11C */ s32 m_state;           /* a State */
 };
 CHECK_SIZEOF(ContainerNormal, 0x120);

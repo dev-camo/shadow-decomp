@@ -16,7 +16,7 @@
 #include "Game/RangeBase.h"
 #include "Game/CollisionManager.h"
 #include "Game/CharaColliManager.h"
-#include "Game/fn_801BFC28.h"
+#include "Game/VehicleCollision.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
@@ -334,7 +334,7 @@ bool VehicleCharaColli::Move(Vector3 *position, Vector3 *movement, bool checkLan
             m_vehicle->ClearMoveRecord();
         }
         m_flags.Reset(FLAG_HIT_DEAD_SURFACE);
-        if (fn_801BFB70(Line(start, *position))) {
+        if (HitsDeadSurface(Line(start, *position))) {
             m_flags.Set(FLAG_HIT_DEAD_SURFACE);
         }
     }

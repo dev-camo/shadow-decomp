@@ -50,9 +50,9 @@ class Parachute : public Task {
     /* angles is not const: see the note at the constructor's definition. Stores the rider and
      * STATE_OPENING; builds the character info with its command unit and handler (OnCommand) at
      * position with the rotation angles; makes the position the anchor and the previous position;
-     * loads the model and starts its entries with the id 2; sends the rider, when it still
-     * exists, the first TouchHangCommand; places the model; sets FLAG_MOVING and bit 1 of
-     * m_sweepFlags and plays SE_CN12_PARACHUTE. */
+     * loads the model and starts its entries with the id 2; sends the rider, when it still exists,
+     * the first TouchHangCommand; places the model; sets FLAG_MOVING and SWEEP_FLAG_BOUNCE and
+     * plays SE_CN12_PARACHUTE. */
     Parachute(Task *parent, const boost::weak_ptr<CharInfo> &rider, const Vector3 *position,
               Angle3 *angles);
     virtual ~Parachute();
@@ -64,14 +64,14 @@ class Parachute : public Task {
     /* When the model pointer is non-null, gives the model the character info's matrix. */
     void UpdateModelMatrix();
     /* Advances the character info's position and velocity under its acceleration with
-     * IntegrateMotion and lowers the position by 66 * dt. Sweeps the movement since the previous
-     * position (fn_801BFC28, radius 10): on a hit, takes the position that the call leaves and the
-     * movement that it leaves, divided by dt, as the velocity, with its y zeroed. Stores the
-     * previous position and zeroes the acceleration. Looks for the ground from the position to
-     * s_groundDistance below it (with IsGround as the filter): a result with a non-null hit sets
-     * FLAG_RELEASED, clears FLAG_MOVING and starts STATE_RELEASE. Then keeps the position within
-     * s_driftRadius of the anchor in the x-z plane and plays SE_CN13_GOINGDOWN at no position with
-     * this task as the owner key. */
+     * IntegrateMotion and lowers the position by 66 * dt. Moves a sphere of radius 10 from the
+     * previous position to the new one (MoveSphereWithCollision): on a hit, takes the position that
+     * the call leaves and the movement that it leaves, divided by dt, as the velocity, with its y
+     * zeroed. Stores the previous position and zeroes the acceleration. Looks for the ground from
+     * the position to s_groundDistance below it (with IsGround as the filter): a result with a
+     * non-null hit sets FLAG_RELEASED, clears FLAG_MOVING and starts STATE_RELEASE. Then keeps the
+     * position within s_driftRadius of the anchor in the x-z plane and plays SE_CN13_GOINGDOWN at
+     * no position with this task as the owner key. */
     void UpdateMotion(float dt);
     /* The character info's command handler. A LeaveCommand sets FLAG_RELEASED and starts
      * STATE_RELEASE. An AccelerateInputCommand makes its direction times 80, with y zeroed, the
@@ -93,7 +93,7 @@ class Parachute : public Task {
      * 0x80292C34; the clamp stores follow at 0x80292D54 and 0x80292D68). */
     /* 0x50 */ Vector3 m_previousPosition;
     /* 0x5C */ BitSet32 m_stateFlags; /* Flag bits */
-    /* 0x60 */ BitSet32 m_sweepFlags; /* passed to fn_801BFC28 */
+    /* 0x60 */ BitSet32 m_sweepFlags; /* SweepFlag bits */
     /* The creator allocates 0x68 bytes (USA (GUPE8P) 0x80292A90). In this source view the four
      * bytes after m_sweepFlags are alignment padding (the class is 8-byte aligned); whether the
      * original declares anything there is not known. */

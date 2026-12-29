@@ -32,29 +32,19 @@ void fn_801C0ADC(void);
 extern GadgetTypeInfo g_vehicleDataStartGadgetTypeInfo;
 extern GadgetTypeInfo g_vehicleDataEndGadgetTypeInfo;
 
-extern "C" {
-/* Does nothing unless the vehicle has a driver, probe holds a collision object and the driver can
- * take weapons (CanPlayerPickUpWeapons). Then, for each hit in the probe's hit list whose character
- * info still exists, has ID_WEAPON (a weapon on the ground) and is of a kind that
- * Weapon::CanPickUpInVehicle accepts, it passes the character info's ReceiveCommand a new
- * UseCommand naming the vehicle (its GetSelf weak pointer) as the user. The command and the weak
- * pointers for it are constructed only when the allocation succeeds; otherwise a null command is
- * passed. The callers at 0x801AE8C4, 0x801B1CB8 and 0x802CBCB8 (USA (GUPE8P)) pass the collision
- * object of their attack (Vehicle::Attack::GetCollision) and their own object as the vehicle; the
- * one at 0x801BEA30 passes the car's GetHitColli. */
-void fn_801C067C(Vehicle::TVehicleBase *vehicle,
-                 boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> probe);
-/* Allocates an attack object, constructed only when the allocation succeeds, and returns it in a
- * shared pointer. When the allocation fails, the shared pointer is still constructed from the null
- * pointer (which allocates a shared count for it) and returned with a null pointee. When the
- * pointee is not null, first sets the object up with SetAttack: ATTACK_KIND_BODY and
- * ATTACK_KIND_VEHICLE with the strength 3, the damage 0 and the two callbacks; then it stores owner
- * as its owner. If the shared count cannot be allocated, it deletes the object and reports
- * std::bad_alloc through boost::throw_exception. The parameter spellings follow
- * Weapon::Bullet::CreateAttack, which has the same shape. */
+/* The driver of the vehicle picks up every weapon on the ground that colli touches, if the weapon
+ * is of a kind that a driver can take (Weapon::CanPickUpInVehicle) and the driver can take weapons
+ * at all (CanPlayerPickUpWeapons): each of these weapons receives a UseCommand that names the
+ * vehicle as its user. Without a driver, or when colli is empty, nothing happens. When the
+ * allocation of a command fails, the weapon receives a null pointer. (Name inferred.) */
+void PickUpWeapons(Vehicle::TVehicleBase *vehicle,
+                   boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> colli);
+/* Creates the attack of a vehicle's body, with the kinds ATTACK_KIND_BODY and ATTACK_KIND_VEHICLE
+ * and the strength ATTACK_LEVEL_3. Its damage is 0; the vehicles set it in hitBeforeCallback. owner
+ * becomes its owner. The result holds a null pointer when the allocation fails. (Name inferred; the
+ * parameters follow Weapon::Bullet::CreateAttack.) */
 boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack>
-fn_801C08F0(boost::weak_ptr<CharInfo> owner, AttackCallback hitBeforeCallback,
-            AttackCallback hitAfterCallback);
-}
+CreateVehicleAttack(boost::weak_ptr<CharInfo> owner, AttackCallback hitBeforeCallback,
+                    AttackCallback hitAfterCallback);
 
 #endif

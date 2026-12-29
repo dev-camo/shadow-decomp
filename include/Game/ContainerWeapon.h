@@ -169,7 +169,7 @@ class ContainerWeapon : public GadgetPickup::PickupBase {
     /* 0xC0 */ Vector3 m_previousPosition;
     /* 0xCC */ Matrix34 m_grabMatrix;  /* the last matrix of the grab position handler */
     /* 0xFC */ BitSet32 m_flags;       /* Flag bits */
-    /* 0x100 */ BitSet32 m_sweepFlags; /* passed to fn_801BFC28 */
+    /* 0x100 */ BitSet32 m_sweepFlags; /* SweepFlag bits */
 
   private:
     /* Reconstruction safeguard: Initialize binds OnCommand and OnSetGrabPosition, and LoadModel

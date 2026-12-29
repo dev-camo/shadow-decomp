@@ -14,7 +14,7 @@
 #include "Game/CollisionManager.h"
 #include "Game/Weapon.h"
 #include "Game/WeaponItem.h"
-#include "Game/fn_801BFC28.h"
+#include "Game/VehicleCollision.h"
 #include "Game/Geometry.h"
 #include "Game/TaskManager.h"
 #include "boost/shared_ptr.hpp"
@@ -47,11 +47,9 @@ class Impl : public Task {
     void PutDown();
 
     /* 0x28 */ boost::shared_ptr<Weapon::Item> m_item;
-    /* Passed to fn_801BFC68, which clears bit 0 and can set it again; Update reads bit 0 as
-     * "ground found" (inferred). */
-    /* 0x30 */ BitSet32 m_sweepFlags;
-    /* fn_801BFC68 passes both to fn_801BFDD0, which assigns the point and the normal of the hit to
-     * them when its segment hits something; PutDown passes them to WeaponTask::PutDown. */
+    /* 0x30 */ BitSet32 m_sweepFlags; /* SweepFlag bits */
+    /* The point and the normal of the ground below the weapon; PutDown passes them to
+     * WeaponTask::PutDown. */
     /* 0x34 */ Vector3 m_landPosition;
     /* 0x40 */ Vector3 m_landDirection;
     /* 0x4C */ Vector3 m_position;
@@ -66,8 +64,8 @@ Impl::Impl(Task *parent, const Vector3 &position, const Angle3 &rotation, const 
            Weapon::Kind::Id weaponKind, int ammo)
     : Task(parent) {
     m_name = "ScatteringWeapon";
-    /* As in the original, bit 1 is tested and the result discarded. */
-    m_sweepFlags.Test(1);
+    /* As in the original, the flag is tested and the result discarded. */
+    m_sweepFlags.Test(SWEEP_FLAG_BOUNCE);
     m_velocity = velocity;
     m_time = 0.0f;
     m_item = Weapon::CreateItem(weaponKind, ammo);
@@ -109,10 +107,10 @@ void Impl::Update(float dt) {
         if (m_time > 0.4f && m_item) {
             m_item->StartBlink();
         }
-        if (m_sweepFlags.Test(0) || m_time > 0.8f) {
+        if (m_sweepFlags.Test(SWEEP_FLAG_GROUND) || m_time > 0.8f) {
             Finish();
         }
-    } else if (m_sweepFlags.Test(0)) {
+    } else if (m_sweepFlags.Test(SWEEP_FLAG_GROUND)) {
         PutDown();
         Finish();
     }
@@ -135,8 +133,8 @@ void Impl::Move(float dt) {
     m_velocity += gravity * dt;
 
     Vector3 movement(m_position - previous);
-    fn_801BFC68(&m_landPosition, &m_landDirection, 0, &m_position, &movement, &m_sweepFlags, 5.0f,
-                0x2000);
+    MoveSphereWithCollision(&m_landPosition, &m_landDirection, 0, &m_position, &movement,
+                            &m_sweepFlags, 5.0f, 0x2000);
 }
 
 void Impl::Turn(float dt) {

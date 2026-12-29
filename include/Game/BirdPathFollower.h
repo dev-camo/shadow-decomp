@@ -1,14 +1,14 @@
-#ifndef GAME_UNKPATHFOLLOWER_801B42E0_H
-#define GAME_UNKPATHFOLLOWER_801B42E0_H
+#ifndef GAME_BIRDPATHFOLLOWER_H
+#define GAME_BIRDPATHFOLLOWER_H
 
 #include "Game/PathCtrl.h"
 #include "Game/Geometry.h"
 #include "boost/scoped_ptr.hpp"
 #include "layout_check.h"
 
-/* Path-following helper used by AirWing and AirWingCamera (placeholder name; original class name
- * is not present in RTTI). Holds a scoped_ptr to its 0x7C-byte Impl. */
-class UnkPathFollower_801B42E0 {
+/* The path that a bird (Vehicle::BirdBase::BirdBase) follows and the place that it has reached on
+ * it; AirWingCamera reads it as well. The names are inferred (no RTTI record). */
+class BirdPathFollower {
   public:
     class Impl {
       public:
@@ -28,8 +28,8 @@ class UnkPathFollower_801B42E0 {
 
     /* Allocates Impl into m_impl; callers of forwarding methods require allocation to have
      * succeeded (m_impl is dereferenced without null checks). */
-    UnkPathFollower_801B42E0();
-    ~UnkPathFollower_801B42E0();
+    BirdPathFollower();
+    ~BirdPathFollower();
 
     /* Attaches to the nearest matching path via FindNearestPath; returns false if attachment fails,
      * or the result of Advance(0.0f) if attachment succeeds (so a false return can still leave the
@@ -50,7 +50,7 @@ class UnkPathFollower_801B42E0 {
 
     /* 0x0 */ boost::scoped_ptr<Impl> m_impl;
 };
-CHECK_SIZEOF(UnkPathFollower_801B42E0::Impl, 0x7C);
-CHECK_SIZEOF(UnkPathFollower_801B42E0, 0x4);
+CHECK_SIZEOF(BirdPathFollower::Impl, 0x7C);
+CHECK_SIZEOF(BirdPathFollower, 0x4);
 
 #endif

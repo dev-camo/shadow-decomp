@@ -85,7 +85,7 @@ class ContainerSecret : public GadgetPickup::PickupBase {
 
     /* As ContainerNormal::SetTransform. */
     virtual void SetTransform(const Vector3 *position, const Angle3 *rotation);
-    /* Clears m_flags and sets bit 1 of m_sweepFlags; builds m_charInfo (a PickupCharInfo with
+    /* Clears m_flags and sets SWEEP_FLAG_BOUNCE; builds m_charInfo (a PickupCharInfo with
      * ID_CONTAINER), installs OnCommand as its command unit's handler, creates its target
      * (CreateTarget with the range 30 and Vacuum), calls its SetName with "ContainerSecret", sets
      * its category to CATEGORY_GADGET and installs OnSetGrabPosition as its grab position handler.
@@ -170,7 +170,7 @@ class ContainerSecret : public GadgetPickup::PickupBase {
     /* 0xB8 */ Vector3 m_previousPosition;
     /* 0xC4 */ Matrix34 m_grabMatrix; /* the last matrix of the grab position handler */
     /* 0xF4 */ BitSet32 m_flags;      /* Flag bits */
-    /* 0xF8 */ BitSet32 m_sweepFlags; /* passed to fn_801BFC28 */
+    /* 0xF8 */ BitSet32 m_sweepFlags; /* SweepFlag bits */
 };
 CHECK_SIZEOF(ContainerSecret, 0xFC);
 
