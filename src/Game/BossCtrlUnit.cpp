@@ -394,7 +394,7 @@ BossCtrlUnit_StageObject::BossCtrlUnit_StageObject(BossVarParam *param, const Ve
                 ResourceManager::Instance()->GetData(RESOURCE_BOSS, 2));
             if (textures != 0) {
                 RwTexDictionarySetCurrent(textures);
-                UnkManagerNode_80013BC4 *node = static_cast<UnkManagerNode_80013BC4 *>(
+                TextureChangeNode *node = static_cast<TextureChangeNode *>(
                     ResourceManager::Instance()->GetData(RESOURCE_BOSS, animation));
                 TTextureChangeManagerSingleton::Instance()->CreateTextureChangeForClump(
                     m_clumps[0], node, animation, true, 0);

@@ -12,8 +12,8 @@
 
 float g_textureChangeTime = -1.0f;
 
-static UnkTextureAnimDesc_8004F22C s_pendingDescs[32];
-static int s_pendingDescCount;
+static TextureChangeStock s_stocks[32];
+static int s_stockCount;
 
 TTextureChangeManager::TTextureChangeManager() {
     m_first = NULL;
@@ -30,36 +30,36 @@ void TTextureChangeManager::ReleaseAll() {
     ResetTextureChangeTime();
 }
 
-UnkManagerNode_80013BC4 *TTextureChangeManager::EntryAdsFile(void *data) {
-    UnkManagerNode_80013BC4 *cur;
-    UnkTextureAnimData_8004F0A4 *anim;
+TextureChangeNode *TTextureChangeManager::EntryAdsFile(void *data) {
+    TextureChangeNode *cur;
+    TextureChangeData *anim;
     int i;
-    UnkTextureAnimFrame_8004F0A4 *frames;
-    UnkManagerNode_80013BC4 *node;
+    TextureChangeItem *items;
+    TextureChangeNode *node;
 
-    anim = static_cast<UnkTextureAnimData_8004F0A4 *>(data);
+    anim = static_cast<TextureChangeData *>(data);
     if (anim != NULL) {
         SwapWords(&anim->totalTime, 4);
         SwapWords(&anim->startTimer, 4);
         SwapWords(&anim->numOfItem, 4);
-        frames = reinterpret_cast<UnkTextureAnimFrame_8004F0A4 *>(anim + 1);
+        items = reinterpret_cast<TextureChangeItem *>(anim + 1);
         for (i = 0; i < anim->numOfItem; i++) {
-            SwapWords(&frames[i].time, 4);
-            SwapWords(&frames[i].textureIndex, 4);
+            SwapWords(&items[i].time, 4);
+            SwapWords(&items[i].textureIndex, 4);
         }
 
         cur = m_first;
         if (cur == NULL) {
-            m_first = static_cast<UnkManagerNode_80013BC4 *>(
-                AllocateClearedMemory(sizeof(UnkManagerNode_80013BC4), 1, HEAP_EVENT));
+            m_first = static_cast<TextureChangeNode *>(
+                AllocateClearedMemory(sizeof(TextureChangeNode), 1, HEAP_EVENT));
             m_first->next = NULL;
             node = m_first;
         } else {
             while (cur->next != NULL) {
                 cur = cur->next;
             }
-            node = static_cast<UnkManagerNode_80013BC4 *>(
-                AllocateClearedMemory(sizeof(UnkManagerNode_80013BC4), 1, HEAP_EVENT));
+            node = static_cast<TextureChangeNode *>(
+                AllocateClearedMemory(sizeof(TextureChangeNode), 1, HEAP_EVENT));
             cur->next = node;
         }
         node->data = anim;
@@ -68,9 +68,9 @@ UnkManagerNode_80013BC4 *TTextureChangeManager::EntryAdsFile(void *data) {
     return NULL;
 }
 
-bool TTextureChangeManager::ReleaseAdsFile(UnkManagerNode_80013BC4 *node) {
-    UnkManagerNode_80013BC4 *cur = m_first;
-    UnkManagerNode_80013BC4 *prev = NULL;
+bool TTextureChangeManager::ReleaseAdsFile(TextureChangeNode *node) {
+    TextureChangeNode *cur = m_first;
+    TextureChangeNode *prev = NULL;
     while (cur != NULL) {
         if (cur == node) {
             FreeMemory(cur->data);
@@ -89,22 +89,21 @@ bool TTextureChangeManager::ReleaseAdsFile(UnkManagerNode_80013BC4 *node) {
 }
 
 bool TTextureChangeManager::MarkSeen(void *target) {
-    for (std::vector<UnkSeenEntry_80013BC4>::iterator it = m_seen.begin(); it != m_seen.end();
-         ++it) {
+    for (std::vector<SeenObject>::iterator it = m_seen.begin(); it != m_seen.end(); ++it) {
         if (it->m_object == target) {
             return true;
         }
     }
-    UnkSeenEntry_80013BC4 value(target);
+    SeenObject value(target);
     m_seen.push_back(value);
     return false;
 }
 
-void TTextureChangeManager::addStock(RpMaterial *material, UnkManagerNode_80013BC4 *node) {
-    if (s_pendingDescCount < 31) {
-        s_pendingDescs[s_pendingDescCount].material = material;
-        s_pendingDescs[s_pendingDescCount].holder = node;
-        s_pendingDescCount++;
+void TTextureChangeManager::addStock(RpMaterial *material, TextureChangeNode *node) {
+    if (s_stockCount < 31) {
+        s_stocks[s_stockCount].material = material;
+        s_stocks[s_stockCount].node = node;
+        s_stockCount++;
     }
 }
 
@@ -115,9 +114,9 @@ static RpMaterial *AddMaterialStocks(RpMaterial *material, void *data) {
     if (tex == NULL) {
         return material;
     }
-    UnkManagerNode_80013BC4 *node = static_cast<UnkManagerNode_80013BC4 *>(data);
+    TextureChangeNode *node = static_cast<TextureChangeNode *>(data);
     while (node != NULL) {
-        UnkTextureAnimData_8004F0A4 *anim = node->data;
+        TextureChangeData *anim = node->data;
         if (strcmp(tex->name, anim->originalTextureName) == 0) {
             TTextureChangeManager::addStock(material, node);
         }
@@ -126,11 +125,10 @@ static RpMaterial *AddMaterialStocks(RpMaterial *material, void *data) {
     return material;
 }
 
-Handle TTextureChangeManager::CreateTextureChangeForWorld(RpWorld *world,
-                                                          UnkManagerNode_80013BC4 *node,
+Handle TTextureChangeManager::CreateTextureChangeForWorld(RpWorld *world, TextureChangeNode *node,
                                                           const char *name, bool checkSeen,
                                                           Task *parent) {
-    s_pendingDescCount = 0;
+    s_stockCount = 0;
     if (checkSeen && MarkSeen(world)) {
         return Handle();
     }
@@ -158,9 +156,9 @@ static RpAtomic *AddAtomicStocks(RpAtomic *atomic, void *data) {
         if (tex == NULL) {
             continue;
         }
-        UnkManagerNode_80013BC4 *node = static_cast<UnkManagerNode_80013BC4 *>(data);
+        TextureChangeNode *node = static_cast<TextureChangeNode *>(data);
         while (node != NULL) {
-            UnkTextureAnimData_8004F0A4 *anim = node->data;
+            TextureChangeData *anim = node->data;
             if (strcmp(tex->name, anim->originalTextureName) == 0) {
                 TTextureChangeManager::addStock(mat, node);
             }
@@ -170,14 +168,13 @@ static RpAtomic *AddAtomicStocks(RpAtomic *atomic, void *data) {
     return atomic;
 }
 
-Handle TTextureChangeManager::CreateTextureChangeForClump(RpClump *clump,
-                                                          UnkManagerNode_80013BC4 *node,
+Handle TTextureChangeManager::CreateTextureChangeForClump(RpClump *clump, TextureChangeNode *node,
                                                           const char *name, bool checkSeen,
                                                           Task *parent) {
     if (checkSeen && MarkSeen(clump)) {
         return Handle();
     }
-    s_pendingDescCount = 0;
+    s_stockCount = 0;
     if (node != NULL) {
         RpClumpForAllAtomics(clump, AddAtomicStocks, node);
     } else {
@@ -194,8 +191,8 @@ void TTextureChangeManager::FinishTextureChange(Handle handle) {
 }
 
 Handle TTextureChangeManager::CreateTextureChange(const char *name, Task *parent) {
-    if (s_pendingDescCount != 0) {
-        return TTextureChange::Create(s_pendingDescs, s_pendingDescCount, name, parent);
+    if (s_stockCount != 0) {
+        return TTextureChange::Create(s_stocks, s_stockCount, name, parent);
     }
     Handle empty;
     return empty;

@@ -76,7 +76,7 @@ class ResourceOneFileReq : public Resource {
 
         /* 0x00 */ char name[0x20];
         /* 0x20 */ void *data;
-        /* 0x24 */ UnkManagerNode_80013BC4 *node;
+        /* 0x24 */ TextureChangeNode *node;
         /* 0x28 */ UnkTable_8040E61C *table;
         /* 0x2C */ u32 type;
         /* 0x30 */ unsigned int boneId;

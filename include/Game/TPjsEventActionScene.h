@@ -11,7 +11,7 @@
 #include "Game/TPjsEventActionData.h"
 #include "layout_check.h"
 
-struct UnkManagerNode_80013BC4;
+struct TextureChangeNode;
 struct RwTexDictionary;
 class TOneFile;
 
@@ -155,7 +155,7 @@ class TPjsEventActionScene : public TPjsEventActionData, public Task {
     /* 0x164C */ PjsEventObjectList m_asobi;
     /* The texture changes of the scene's .ADB file (OnTextureChangeLoaded), which the actors attach
      * to their main clumps (OnClumpLoaded); null without such a file. */
-    /* 0x1C58 */ UnkManagerNode_80013BC4 *m_textureChange;
+    /* 0x1C58 */ TextureChangeNode *m_textureChange;
 };
 CHECK_SIZEOF(TPjsEventActionScene, 0x1C60);
 
