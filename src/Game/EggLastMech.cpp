@@ -44,7 +44,7 @@
 #include "Game/CharaColliManager.h"
 #include "Game/EnemyModel.h"
 #include "Game/EnemyMotion.h"
-#include "Game/fn_80209B58.h"
+#include "Game/ThrowBomb.h"
 #include "Game/Geometry.h"
 #include "Game/NearZero.h"
 #include "boost/bind.hpp"
@@ -580,8 +580,8 @@ void EggLastMech::SpawnBomb(SlotSide side) {
         velocity += m_velocity * 0.5f;
     }
     Vector3 position = m_model->GetNodePosition(kTargetFrame);
-    UnkParams_80145B58 params(position, velocity, 10.0f, true);
-    params.field_0x1C = 20.0f;
+    ThrowBombParam params(position, velocity, 10.0f, true);
+    params.explosionRadius = 20.0f;
     SpawnThrowBomb(TaskManager::Instance()->GetTaskRoot(TaskRoot::Enemy), 2, &params);
     AudioManager::Instance()->Play(SE_EN055_KUMIBOMB, &position, 0, SE_OPTION_POSITION);
 }

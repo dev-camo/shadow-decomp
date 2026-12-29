@@ -28,7 +28,7 @@
 #include "Game/GadgetParticleCtrl.h"
 #include "Game/ClumpUtility.h"
 #include "Game/ResourceRequest.h"
-#include "Game/fn_80209B58.h"
+#include "Game/ThrowBomb.h"
 #include "Game/Geometry.h"
 #include "Game/PlayerManager.h"
 #include "Game/TaskManager.h"
@@ -651,12 +651,12 @@ float SetEggBalloon::Drop() {
         RwMatrix *ltm = RwFrameGetLTM(m_dropFrames[0]);
         Vector3 position(ltm->pos.x, ltm->pos.y, ltm->pos.z);
         Vector3 velocity(0.0f, -1.0f, 0.0f);
-        UnkParams_80145B58 params;
+        ThrowBombParam params;
 
-        params.field_0x0 = position;
-        params.field_0xC = velocity;
-        params.field_0x18 = 5.0f;
-        params.field_0x20 = false;
+        params.position = position;
+        params.velocity = velocity;
+        params.fuseTime = 5.0f;
+        params.explodeOnTouch = false;
         SpawnThrowBomb(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), 0, &params);
     }
 
