@@ -16,7 +16,7 @@
 /* The hint file's entries, the table built from it and the loaded file (names inferred). */
 static void *s_data;
 static UnkTable_8040E61C *s_table;
-static const UnkHintEntry_802F2F5C *s_entries;
+static const HintEntry *s_entries;
 
 namespace HintController {
 
@@ -107,7 +107,7 @@ void HintController::HintController::Initialize() {
     s_data = FileManager::Instance()->Load(path, &size);
     if (s_data != 0) {
         s_table = new UnkTable_8040E61C(s_data);
-        s_entries = static_cast<const UnkHintEntry_802F2F5C *>(s_table->field_0x14);
+        s_entries = static_cast<const HintEntry *>(s_table->field_0x14);
     }
 }
 

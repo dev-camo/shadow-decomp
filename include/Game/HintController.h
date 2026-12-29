@@ -7,17 +7,17 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-/* A 0xC-byte entry of the stage's hint file (placeholder name): the descriptor's first hook loads
- * stg<stage>/stg<stage>_hint.bin and keeps the first array of the file's table, and
- * HintController steps through its entries until one whose message id is -1. */
-struct UnkHintEntry_802F2F5C {
+/* A 0xC-byte entry of the stage's hint file (struct and member names inferred): the descriptor's
+ * first hook loads stg<stage>/stg<stage>_hint.bin and keeps the first array of the file's table,
+ * and HintController steps through its entries until one whose message id is -1. */
+struct HintEntry {
     /* 0x0 */ s32 messageId;
     /* A negative value takes the type of the selected mission (MissionManager::m_selected). */
     /* 0x4 */ s32 branch;
     /* The time HintController waits before requesting the message, in the units of dt. */
     /* 0x8 */ float delay;
 };
-CHECK_SIZEOF(UnkHintEntry_802F2F5C, 0xC);
+CHECK_SIZEOF(HintEntry, 0xC);
 
 namespace HintController {
 
@@ -62,7 +62,7 @@ class HintController : public Gadget {
     /* 0x38 */ State m_state;
     /* The index of the next entry. */
     /* 0x3C */ int m_index;
-    /* 0x40 */ const UnkHintEntry_802F2F5C *m_entry;
+    /* 0x40 */ const HintEntry *m_entry;
     /* The remaining delay of m_entry. */
     /* 0x44 */ float m_timer;
 };
