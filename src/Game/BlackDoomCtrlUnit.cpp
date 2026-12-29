@@ -46,6 +46,7 @@ using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 using SonicteamUSA::System::CharaColli::CharaColliManager;
+using SonicteamUSA::System::Collision::CollisionDetail;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
 BlackDoomCtrlUnit_GetStatus::BlackDoomCtrlUnit_GetStatus(BlackDoomVarParam *param)
@@ -467,14 +468,14 @@ bool BlackDoomCtrlUnit_Disk::Update(float arg) {
     CollisionResultList *hits = CollisionManagerSingleton::Instance()->FindHits(
         &segment, COLLISION_QUERY_LAND, CULLING_GROUP_ENEMY_ATTACK, 0, 0);
     if (hits != 0) {
-        UnkProbeHit_8001E9BC *hit = hits->GetFirst()->GetHit();
+        CollisionDetail *detail = hits->GetFirst()->GetDetail();
         boost::shared_ptr<EffectElement> effect =
             Effect::PJS::EffectManagerPJS::Instance()
                 ->Create(boost::shared_ptr<EffectLaunchInfo>(m_blackDoomParam->m_effectLaunchInfo),
                          0x1A)
                 .lock();
         if (effect) {
-            effect->SetBasePosition(hit->GetPoint());
+            effect->SetBasePosition(detail->GetPoint());
             effect->SetTimeScaleSource(&g_gameState.frameTime.character.scale);
         }
         AudioManager::Instance()->Play(SE_ZG052_FIREBALL3, &m_position, 0, SE_OPTION_POSITION);
@@ -621,7 +622,7 @@ bool BlackDoomCtrlUnit_Meteor::Update(float arg) {
     CollisionResultList *hits = CollisionManagerSingleton::Instance()->FindHits(
         &segment, COLLISION_QUERY_LAND, CULLING_GROUP_ENEMY_ATTACK, 0, 0);
     if (hits != 0) {
-        m_position = hits->GetFirst()->GetHit()->GetPoint();
+        m_position = hits->GetFirst()->GetDetail()->GetPoint();
         delete hits;
         return true;
     }
@@ -722,8 +723,8 @@ bool BlackDoomCtrlUnit_Boomerang::Update(float arg) {
     CollisionResultList *hits = CollisionManagerSingleton::Instance()->FindHits(
         &segment, COLLISION_QUERY_LAND, CULLING_GROUP_ENEMY_ATTACK, 0, 0);
     if (hits != 0) {
-        UnkProbeHit_8001E9BC *hit = hits->GetFirst()->GetHit();
-        m_position = hit->GetPoint();
+        CollisionDetail *detail = hits->GetFirst()->GetDetail();
+        m_position = detail->GetPoint();
         boost::shared_ptr<EffectElement> effect =
             Effect::PJS::EffectManagerPJS::Instance()
                 ->Create(boost::shared_ptr<EffectLaunchInfo>(m_blackDoomParam->m_effectLaunchInfo),
@@ -735,7 +736,7 @@ bool BlackDoomCtrlUnit_Boomerang::Update(float arg) {
         }
         AudioManager::Instance()->Play(SE_ZG057_BOOMERANG3, &m_position, 0, SE_OPTION_POSITION);
 
-        Vector3 axis(Cross(-m_velocity.Normalized(), hit->GetFaceNormal()));
+        Vector3 axis(Cross(-m_velocity.Normalized(), detail->GetFaceNormal()));
         Matrix34 rotation(g_identityMatrix);
         rotation.RotateY(2.0f * std::asin(axis.Length()));
         m_velocity = rotation.TransformDirection(-m_velocity);

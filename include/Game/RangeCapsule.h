@@ -67,17 +67,17 @@ class RangeCapsule : public RangeBase {
      * inside a cap, else the caps (fn_8003022C) and the cylinder (fn_8002FF34) in the order
      * that the segment's ends lie along the axis. info may be null. */
     virtual bool UnkSlot10(const Sonicteam::System::Geometry::Line *segment,
-                           UnkProbeHitPart_8001E9E8 *info);
+                           Collision::CollisionHitInfo *info);
     /* As UnkSlot10, with RangeBase::fn_80028F64 for the bounding test, fn_80035840 for the
      * sphere test and fn_8002F97C for the caps. info may be null. */
     virtual bool UnkSlot11(const Sonicteam::System::Geometry::Line *segment,
-                           UnkProbeHitPart_8001E9E8 *info);
+                           Collision::CollisionHitInfo *info);
     /* Tests sphere against the capsule (through fn_8002E4F4). info may be null. */
-    virtual bool UnkSlot12(const UnkSphere_80021C04 &sphere, UnkProbeHitPart_8001E9E8 *info);
+    virtual bool UnkSlot12(const UnkSphere_80021C04 &sphere, Collision::CollisionHitInfo *info);
     /* Tests the sphere moving by motion against the capsule: false when the swept sphere stays
      * beyond the capsule's bounding sphere, else the result of fn_8002DFB4. */
     virtual bool UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
-                           UnkProbeHitPart_8001E9E8 *info);
+                           Collision::CollisionHitInfo *info);
     /* Empty in this class. */
     virtual void DrawDebug();
     /* Runs the test for other's kind (RangeBase's word at 0x14) from the table at 0x8051CB50:
@@ -86,8 +86,8 @@ class RangeCapsule : public RangeBase {
     /* For a sphere (kind 0) and a non-null otherInfo, tests the sphere of other's centre and
      * radius (its UnkSlot4) against the capsule through UnkSlot12, storing the hit in otherInfo;
      * false for the other kinds. info is not used. */
-    virtual bool UnkSlot17(RangeBase *other, UnkProbeHitPart_8001E9E8 *info,
-                           UnkProbeHitPart_8001E9E8 *otherInfo);
+    virtual bool UnkSlot17(RangeBase *other, Collision::CollisionHitInfo *info,
+                           Collision::CollisionHitInfo *otherInfo);
     /* Rebuilds the world matrix from the capsule's centre and rotation placed at position and
      * rotation in the given order, stores its translation in RangeBase's vector at 0x4 and its
      * inverse at 0x80, then updates the axis (fn_8002F5BC). */
@@ -118,18 +118,18 @@ class RangeCapsule : public RangeBase {
      * (0x8003022C; placeholder name). info may be null. */
     bool fn_8003022C(const Vector3 &center, const Vector3 &direction,
                      const Sonicteam::System::Geometry::Line *segment,
-                     UnkProbeHitPart_8001E9E8 *info);
+                     Collision::CollisionHitInfo *info);
     /* Tests segment against the cylinder between the caps, in the capsule's own space; sets
      * *inside when the segment starts within the cylinder's radius but beyond its length
      * (0x8002FF34; placeholder name). info may be null. */
     bool fn_8002FF34(const Sonicteam::System::Geometry::Line *segment, bool *inside,
-                     UnkProbeHitPart_8001E9E8 *info);
+                     Collision::CollisionHitInfo *info);
     /* As fn_8003022C for UnkSlot11, but with RangeBase::fn_80028F64's nearest point and squared
      * distance, and backing off from the nearest point along y only (0x8002F97C; placeholder
      * name). info may be null. */
     bool fn_8002F97C(const Vector3 &center, const Vector3 &direction,
                      const Sonicteam::System::Geometry::Line *segment,
-                     UnkProbeHitPart_8001E9E8 *info);
+                     Collision::CollisionHitInfo *info);
 
     /* 0x2C */ UnkCapsule_80030A5C m_capsule;
     /* 0x50 */ Matrix34 m_world;
@@ -153,7 +153,8 @@ CHECK_SIZEOF(RangeCapsule, 0xD4);
  * segment nearest the sphere's centre (0x8002E4F4; placeholder name and C linkage). info may be
  * null. */
 extern "C" bool fn_8002E4F4(const Sonicteam::System::Geometry::Line *segment,
-                            const UnkSphere_80021C04 *sphere, UnkProbeHitPart_8001E9E8 *info,
-                            float radius, float halfLength);
+                            const UnkSphere_80021C04 *sphere,
+                            SonicteamUSA::System::Collision::CollisionHitInfo *info, float radius,
+                            float halfLength);
 
 #endif

@@ -32,6 +32,8 @@
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 using SonicteamUSA::System::CharaColli::CharaColliManager;
+using SonicteamUSA::System::Collision::CollisionDetail;
+using SonicteamUSA::System::Collision::CollisionResultIterator;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
 namespace Vehicle {
@@ -116,9 +118,9 @@ void BirdBase::OnCommand(CharCommand *command) {
 
 void BirdBase::fn_801B6348(UnkHitArgs_801B6348 &args) {
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
-    UnkProbeHit_8001E9BC *hit = args.m_result->GetHit();
-    Vector3 normal(hit->GetNormal());
-    Vector3 point(hit->GetPoint());
+    CollisionDetail *detail = args.m_result->GetDetail();
+    Vector3 normal(detail->GetNormal());
+    Vector3 point(detail->GetPoint());
 
     if (m_attackColli.get() != 0 && manager->HasDamageCallback(args.m_result)) {
         /* The payload is the hit's normal, which OnHitBefore and OnHitAfter read from
@@ -730,9 +732,9 @@ void BirdBase::CheckNoInput() {
     if (probe) {
         CollisionResultList *hits = probe->GetHits();
         if (hits != 0) {
-            for (UnkProbeIterator_80027374 iterator = hits->Begin(); iterator != hits->End();
+            for (CollisionResultIterator iterator = hits->Begin(); iterator != hits->End();
                  iterator++) {
-                boost::weak_ptr<CharaColliBase> target = iterator.node->GetTarget();
+                boost::weak_ptr<CharaColliBase> target = (*iterator)->GetTarget();
                 boost::shared_ptr<CharInfo> charInfo = manager->GetOwner(target).lock();
                 if (charInfo) {
                     /* SetCollision kind 10 ("NoInput") blocks steering input. */

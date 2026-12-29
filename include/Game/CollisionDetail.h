@@ -4,43 +4,58 @@
 #include "Game/RangeBase.h"
 #include "Game/Geometry.h"
 #include "Game/Singleton.h"
-#include "Game/UnkPool_8001FD6C.h"
+#include "Game/ObjectPool.h"
 #include "layout_check.h"
 
-/* Include Game/UnkProbeHitPool.h to allocate hits. */
+/* Include Game/CollisionDetailPool.h to allocate a CollisionDetail. */
 
-/* What a collision test hit (type and value names inferred from what the tests store). An
- * enumeration: the PS2 release (SLUS-21261) keeps it in one byte, the size of a small enumeration
- * there (stored at 0x29DEA0 by RangeCylinder::fn_80033960 and at 0x2BF1F4 by fn_80024AC8, for
- * example). */
-enum UnkProbeHitKind_8001E9E8 {
-    PROBE_HIT_FACE = 0,
-    PROBE_HIT_EDGE = 1,
-    PROBE_HIT_CORNER = 2,
+/* What part of a shape was hit (names inferred from what the tests store). An enumeration: the PS2
+ * release (SLUS-21261) keeps it in one byte, the size of a small enumeration there (stored at
+ * 0x29DEA0 by RangeCylinder::fn_80033960 and at 0x2BF1F4 by fn_80024AC8, for example). */
+enum CollisionHitKind {
+    COLLISION_HIT_FACE = 0,
+    COLLISION_HIT_EDGE = 1,
+    COLLISION_HIT_CORNER = 2,
     /* The start of the segment or the centre of the sphere lies inside the shape. */
-    PROBE_HIT_INSIDE = 3,
+    COLLISION_HIT_INSIDE = 3,
     /* The centre of the sphere lies on the shape's own centre or axis, or on the triangle itself,
      * so no direction leads from one to the other. */
-    PROBE_HIT_COINCIDENT = 4
+    COLLISION_HIT_COINCIDENT = 4
 };
 
-/* The record that a collision test fills for one hit (placeholder name; the original type name is
- * unknown, and the member names are inferred from what the tests store). The callers of the
- * collision objects' tests construct it (0x8001FF00) and pass its address; a hit copies one into
- * its 0xC (0x800267F8 copies the 0x38 bytes member by member). */
-struct UnkProbeHitPart_8001E9E8 {
-    UnkProbeHitPart_8001E9E8();
+/* How a moving sphere meets a shape (names inferred). An enumeration like the kind: the PS2 release
+ * keeps it in one byte, too (stored at 0x2B89A8 by CollisionManager::SweepSphereInWorld, read at
+ * 0x36EB34). */
+enum CollisionContact {
+    /* The sphere's surface has just reached the shape. */
+    COLLISION_CONTACT_TOUCHING = 0,
+    /* The sphere already reaches into the shape. The hits of segments and of spheres at rest have
+     * this value, too. */
+    COLLISION_CONTACT_OVERLAPPING = 1
+};
+
+namespace SonicteamUSA {
+namespace System {
+namespace Collision {
+
+/* What a collision test finds out about a hit (name inferred; the members' names follow what the
+ * tests store). The callers of the collision objects' tests construct it (0x8001FF00) and pass its
+ * address; a CollisionDetail keeps a copy. */
+class CollisionHitInfo {
+  public:
+    CollisionHitInfo();
     /* 0x8001FF1C. */
-    UnkProbeHitPart_8001E9E8(const Vector3 &point, const Vector3 &normal,
-                             UnkProbeHitKind_8001E9E8 kind, int index, int arg4,
-                             const Vector3 &faceNormal, float distance, float separation);
+    CollisionHitInfo(const Vector3 &point, const Vector3 &normal, CollisionHitKind kind, int index,
+                     CollisionContact contact, const Vector3 &faceNormal, float distance,
+                     float separation);
 
     /* The original keeps out-of-line copies of the three vector setters, of GetDistance (USA
      * (GUPE8P) 0x8002B24C-0x8002B2BC, in RangeBox's object) and of GetSeparation (0x8001E9E8). It
-     * calls GetDistance only in the statements that set the separation. This compiler does so for
-     * a getter in the argument of an inline call, not for one in a plain assignment, so
-     * SetSeparation is inferred. The remaining getters are those that UnkProbeHit_8001E9BC's
-     * accessors forward to. The members without a setter are stored directly. */
+     * calls GetDistance only in the statements that set the separation. This compiler does so for a
+     * getter in the argument of an inline call, not for one in a plain assignment, so SetSeparation
+     * is inferred. The remaining getters are those that CollisionDetail's accessors forward to; the
+     * PS2 release (SLUS-21261) has copies of GetKind, GetIndex and GetContact (0x2B7930, 0x2B7E40
+     * and 0x36EB30). The members without a setter are stored directly. */
     const Vector3 &GetPoint() const {
         return m_point;
     }
@@ -61,7 +76,7 @@ struct UnkProbeHitPart_8001E9E8 {
     }
     /* The normal of the face that was hit, or of one that meets at the edge or corner. */
     const Vector3 &GetFaceNormal() const {
-        if (m_kind == PROBE_HIT_EDGE || m_kind == PROBE_HIT_CORNER) {
+        if (m_kind == COLLISION_HIT_EDGE || m_kind == COLLISION_HIT_CORNER) {
             return m_faceNormal;
         }
         return m_normal;
@@ -69,14 +84,14 @@ struct UnkProbeHitPart_8001E9E8 {
     void SetFaceNormal(const Vector3 &normal) {
         m_faceNormal = normal;
     }
-    UnkProbeHitKind_8001E9E8 GetKind() const {
+    CollisionHitKind GetKind() const {
         return m_kind;
     }
     int GetIndex() const {
         return m_index;
     }
-    int GetField0x34() const {
-        return field_0x34;
+    CollisionContact GetContact() const {
+        return m_contact;
     }
 
     /* 0x00 */ Vector3 m_point;
@@ -89,51 +104,58 @@ struct UnkProbeHitPart_8001E9E8 {
     /* 0x14 */ Vector3 m_normal;
     /* Set for edges and corners only; see GetFaceNormal. */
     /* 0x20 */ Vector3 m_faceNormal;
-    /* 0x2C */ UnkProbeHitKind_8001E9E8 m_kind;
+    /* 0x2C */ CollisionHitKind m_kind;
     /* The number of the edge or corner (for some faces, of the face), or -1. */
     /* 0x30 */ int m_index;
-    /* 0 when the sphere only touches the shape (its separation is 0), else 1. */
-    /* 0x34 */ int field_0x34;
+    /* 0x34 */ CollisionContact m_contact;
 };
-CHECK_OFFSETOF(UnkProbeHitPart_8001E9E8, m_separation, 0x10);
-CHECK_OFFSETOF(UnkProbeHitPart_8001E9E8, m_kind, 0x2C);
-CHECK_SIZEOF(UnkProbeHitPart_8001E9E8, 0x38);
+CHECK_OFFSETOF(CollisionHitInfo, m_separation, 0x10);
+CHECK_OFFSETOF(CollisionHitInfo, m_kind, 0x2C);
+CHECK_SIZEOF(CollisionHitInfo, 0x38);
+
+} // namespace Collision
+} // namespace System
+} // namespace SonicteamUSA
 
 /* The unit vector along y (USA (GUPE8P) 0x80570C00), defined in Game/CollisionManager.cpp. The
- * range tests store it as the hit's vector at 0x14 when the two centres coincide. */
+ * range tests store it as the hit's normal when the two centres coincide. */
 extern Vector3 g_defaultHitNormal;
 
-/* What a node's pointer at 0x14 refers to: one hit of a collision test (placeholder name; the
- * class is not identified). CharaColliBody's UnkSlot30 creates hits of 0x48 bytes. */
-struct UnkProbeHit_8001E9BC {
-    /* Takes a block from UnkProbeHitPool's pool, or, when Take() returns 0, from AllocateMemory (an
-     * unchecked null from it is then written through); sets m_poolHeap to whether the block came
-     * from the heap, clears the links and returns it (behaviour from its body, 0x8001FC88). */
+namespace SonicteamUSA {
+namespace System {
+namespace Collision {
+
+/* The details of one hit, which a CollisionResult owns. The name is in a text of the Xbox releases:
+ * where SweepSphere in Game/PlayerCharaColli.cpp reads this object of a result, they call a check
+ * with "Not Found : CollisionDetail" and whether the pointer is set (North American release
+ * 0x8376B-0x8377A). */
+class CollisionDetail {
+  public:
+    /* Takes a block from the pool of CollisionDetailPoolSingleton, or, when Take() returns 0, from
+     * AllocateMemory (an unchecked null from it is then written through); sets m_poolHeap to
+     * whether the block came from the heap, clears the links and returns it (0x8001FC88). */
     static inline void *operator new(size_t size);
     /* The pool's blocks (0x8001FEB8). */
-    UnkProbeHit_8001E9BC() : m_poolPrev(0), m_poolNext(0), field_0x44(0.0f) {}
-    /* Copies info into 0xC and info's float at 0xC into 0x44 (0x8002686C); range is not used (its
-     * type comes from CharaColliBody's calls). */
-    UnkProbeHit_8001E9BC(SonicteamUSA::System::Range::RangeBase *range,
-                         const UnkProbeHitPart_8001E9E8 &info);
-    /* Copies info into 0xC and stores value at 0x44 (0x800267B0); range is not used.
-     * SweepSphereInWorld passes the squared length of the sphere's motion as value. */
-    UnkProbeHit_8001E9BC(SonicteamUSA::System::Range::RangeBase *range,
-                         const UnkProbeHitPart_8001E9E8 &info, float value);
-    /* The probe node's destructor destroys its hit with this destructor's deleting form
-     * (0x800266DC, which does nothing else). */
-    ~UnkProbeHit_8001E9BC();
-    /* Unlinks the block through its words at 0x0 and 0x4, then returns it to the free list of
-     * fn_8001FD38's object when its byte at 0x8 is 0 and passes it to FreeMemory otherwise
-     * (behaviour inferred from its body, 0x80026718). */
+    CollisionDetail() : m_poolPrev(0), m_poolNext(0), m_sortKey(0.0f) {}
+    /* The sort key is info's distance (0x8002686C). range is not used (its type comes from
+     * CharaColliBody's calls). */
+    CollisionDetail(Range::RangeBase *range, const CollisionHitInfo &info);
+    /* The tests of a moving sphere pass the squared length of its motion up to the hit as sortKey
+     * (0x800267B0). range is not used. */
+    CollisionDetail(Range::RangeBase *range, const CollisionHitInfo &info, float sortKey);
+    /* A result's destructor destroys its detail with this destructor's deleting form (0x800266DC,
+     * which does nothing else). */
+    ~CollisionDetail();
+    /* Unlinks the block and gives it back to the pool, or to FreeMemory when it came from the heap
+     * (0x80026718). */
     static void operator delete(void *block);
 
-    /* Accessors of the record (names inferred). The original calls all of them out of line, also
-     * where a plain getter would be expanded; the reason is that each calls one of the record's
+    /* Accessors of the info (names inferred). The original calls all of them out of line, also
+     * where a plain getter would be expanded; the reason is that each calls one of the info's
      * getters. Their copies follow the first function in link order that uses them (USA (GUPE8P)
      * 0x8001E9BC, 0x8001E9C4, 0x8001E9F0 and 0x8001EDF4 in Game/CollisionManager.cpp; 0x80097D0C
      * and 0x80099080 in Game/PlayerCharaColli.cpp). GetNormal is defined in
-     * Game/UnkProbeHit_8001E9BC.cpp (0x800266D4). */
+     * Game/CollisionDetail.cpp (0x800266D4). */
     const Vector3 &GetPoint() const {
         return m_info.GetPoint();
     }
@@ -144,51 +166,64 @@ struct UnkProbeHit_8001E9BC {
     float GetDistance() const {
         return m_info.GetDistance();
     }
-    UnkProbeHitKind_8001E9E8 GetKind() const {
+    CollisionHitKind GetKind() const {
         return m_info.GetKind();
     }
     int GetIndex() const {
         return m_info.GetIndex();
     }
-    int fn_80099080() const {
-        return m_info.GetField0x34();
+    CollisionContact GetContact() const {
+        return m_info.GetContact();
     }
 
     /* The pool's free-list links and whether the block came from the heap (names inferred from
-     * UnkPool_8001FD6C and the operators). Only the default constructor clears the links; the
-     * other two constructors leave all three to operator new. */
-    /* 0x00 */ UnkProbeHit_8001E9BC *m_poolPrev;
-    /* 0x04 */ UnkProbeHit_8001E9BC *m_poolNext;
+     * ObjectPool and the operators). Only the default constructor clears the links; the other two
+     * constructors leave all three to operator new. */
+    /* 0x00 */ CollisionDetail *m_poolPrev;
+    /* 0x04 */ CollisionDetail *m_poolNext;
     /* 0x08 */ bool m_poolHeap;
-    /* 0x0C */ UnkProbeHitPart_8001E9E8 m_info;
-    /* 0x44 */ float field_0x44;
+    /* 0x0C */ CollisionHitInfo m_info;
+    /* What CollisionResultList::InsertBySortKey and InsertNearest order the results by (name
+     * inferred). */
+    /* 0x44 */ float m_sortKey;
 
   private:
     /* Reconstruction safeguard: a memberwise copy would duplicate the allocator's links at 0x0
      * and 0x4 and its byte at 0x8; the native copy and assignment are not recovered. */
-    UnkProbeHit_8001E9BC(const UnkProbeHit_8001E9BC &);
-    UnkProbeHit_8001E9BC &operator=(const UnkProbeHit_8001E9BC &);
+    CollisionDetail(const CollisionDetail &);
+    CollisionDetail &operator=(const CollisionDetail &);
 };
-CHECK_OFFSETOF(UnkProbeHit_8001E9BC, m_info, 0xC);
-CHECK_OFFSETOF(UnkProbeHit_8001E9BC, field_0x44, 0x44);
-CHECK_SIZEOF(UnkProbeHit_8001E9BC, 0x48);
+CHECK_OFFSETOF(CollisionDetail, m_info, 0xC);
+CHECK_OFFSETOF(CollisionDetail, m_sortKey, 0x44);
+CHECK_SIZEOF(CollisionDetail, 0x48);
+
+} // namespace Collision
+} // namespace System
+} // namespace SonicteamUSA
 
 /* Instance() and Create() are kept in Game/CollisionManager.cpp's object (USA (GUPE8P) 0x8001FD38
  * and 0x8001FD6C, the pool at 0x80570CBC). */
 typedef Sonicteam::System::Singleton<
-    UnkPool_8001FD6C<UnkProbeHit_8001E9BC>,
-    Sonicteam::System::CreateStatic<UnkPool_8001FD6C<UnkProbeHit_8001E9BC> > >
-    UnkProbeHitPool;
+    ObjectPool<SonicteamUSA::System::Collision::CollisionDetail>,
+    Sonicteam::System::CreateStatic<ObjectPool<SonicteamUSA::System::Collision::CollisionDetail> > >
+    CollisionDetailPoolSingleton;
 
-inline UnkProbeHitPart_8001E9E8::UnkProbeHitPart_8001E9E8(const Vector3 &point,
-                                                          const Vector3 &normal,
-                                                          UnkProbeHitKind_8001E9E8 kind, int index,
-                                                          int arg4, const Vector3 &faceNormal,
-                                                          float distance, float separation)
+namespace SonicteamUSA {
+namespace System {
+namespace Collision {
+
+inline CollisionHitInfo::CollisionHitInfo(const Vector3 &point, const Vector3 &normal,
+                                          CollisionHitKind kind, int index,
+                                          CollisionContact contact, const Vector3 &faceNormal,
+                                          float distance, float separation)
     : m_point(point), m_distance(distance), m_separation(separation), m_normal(normal),
-      m_faceNormal(faceNormal), m_kind(kind), m_index(index), field_0x34(arg4) {}
+      m_faceNormal(faceNormal), m_kind(kind), m_index(index), m_contact(contact) {}
 
-inline UnkProbeHitPart_8001E9E8::UnkProbeHitPart_8001E9E8()
-    : m_kind(PROBE_HIT_FACE), m_index(-1), field_0x34(1) {}
+inline CollisionHitInfo::CollisionHitInfo()
+    : m_kind(COLLISION_HIT_FACE), m_index(-1), m_contact(COLLISION_CONTACT_OVERLAPPING) {}
+
+} // namespace Collision
+} // namespace System
+} // namespace SonicteamUSA
 
 #endif

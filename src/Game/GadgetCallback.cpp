@@ -17,6 +17,7 @@
 #include "boost/weak_ptr.hpp"
 
 using SonicteamUSA::System::CharaColli::CharaColliBase;
+using SonicteamUSA::System::Collision::CollisionResultIterator;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
 /* That this belongs here is inferred: it lies between the .sdata2 of Gadget.cpp and that of
@@ -26,12 +27,12 @@ const s16 g_loopSoundCount = 2;
 void ForEachHitOfCategory(ColliDetectArgs &args, ColliHitCallback callback, void *context,
                           CharInfo::Category category) {
     CollisionResultList *hits = args.m_hits;
-    UnkProbeIterator_80027374 iterator(hits->Begin());
+    CollisionResultIterator iterator(hits->Begin());
     boost::weak_ptr<CharaColliBase> target;
     boost::weak_ptr<CharInfo> ownerRef;
 
     for (; iterator != hits->End(); ++iterator) {
-        target = iterator.node->GetTarget();
+        target = (*iterator)->GetTarget();
         if (boost::shared_ptr<CharaColliBase> collider = target.lock()) {
             ownerRef = CharaColliManagerSingleton::Instance()->GetOwner(collider);
             if (boost::shared_ptr<CharInfo> charInfo = ownerRef.lock()) {
@@ -45,12 +46,12 @@ void ForEachHitOfCategory(ColliDetectArgs &args, ColliHitCallback callback, void
 
 bool IsTouchedBy(ColliDetectArgs &args, CharInfo::Category category, CharInfo::Id id) {
     CollisionResultList *hits = args.m_hits;
-    UnkProbeIterator_80027374 iterator(hits->Begin());
+    CollisionResultIterator iterator(hits->Begin());
     boost::weak_ptr<CharaColliBase> target;
     boost::weak_ptr<CharInfo> ownerRef;
 
     for (; iterator != hits->End(); ++iterator) {
-        target = iterator.node->GetTarget();
+        target = (*iterator)->GetTarget();
         if (boost::shared_ptr<CharaColliBase> collider = target.lock()) {
             ownerRef = CharaColliManagerSingleton::Instance()->GetOwner(collider);
             if (boost::shared_ptr<CharInfo> charInfo = ownerRef.lock()) {
@@ -65,12 +66,12 @@ bool IsTouchedBy(ColliDetectArgs &args, CharInfo::Category category, CharInfo::I
 
 void ForEachRecoverableHit(ColliDetectArgs &args, ColliHitCallback callback, void *context) {
     CollisionResultList *hits = args.m_hits;
-    UnkProbeIterator_80027374 iterator(hits->Begin());
+    CollisionResultIterator iterator(hits->Begin());
     boost::weak_ptr<CharaColliBase> target;
     boost::weak_ptr<CharInfo> ownerRef;
 
     for (; iterator != hits->End(); ++iterator) {
-        target = iterator.node->GetTarget();
+        target = (*iterator)->GetTarget();
         if (boost::shared_ptr<CharaColliBase> collider = target.lock()) {
             ownerRef = CharaColliManagerSingleton::Instance()->GetOwner(collider);
             if (boost::shared_ptr<CharInfo> charInfo = ownerRef.lock()) {
@@ -84,12 +85,12 @@ void ForEachRecoverableHit(ColliDetectArgs &args, ColliHitCallback callback, voi
 
 bool IsTouchedByPlayerOrNpc(ColliDetectArgs &args) {
     CollisionResultList *hits = args.m_hits;
-    UnkProbeIterator_80027374 iterator(hits->Begin());
+    CollisionResultIterator iterator(hits->Begin());
     boost::weak_ptr<CharaColliBase> target;
     boost::weak_ptr<CharInfo> ownerRef;
 
     for (; iterator != hits->End(); ++iterator) {
-        target = iterator.node->GetTarget();
+        target = (*iterator)->GetTarget();
         if (boost::shared_ptr<CharaColliBase> collider = target.lock()) {
             ownerRef = CharaColliManagerSingleton::Instance()->GetOwner(collider);
             if (boost::shared_ptr<CharInfo> charInfo = ownerRef.lock()) {
@@ -104,12 +105,12 @@ bool IsTouchedByPlayerOrNpc(ColliDetectArgs &args) {
 
 void ForEachPlayerOrNpcHit(ColliDetectArgs &args, ColliHitCallback callback, void *context) {
     CollisionResultList *hits = args.m_hits;
-    UnkProbeIterator_80027374 iterator(hits->Begin());
+    CollisionResultIterator iterator(hits->Begin());
     boost::weak_ptr<CharaColliBase> target;
     boost::weak_ptr<CharInfo> ownerRef;
 
     for (; iterator != hits->End(); ++iterator) {
-        target = iterator.node->GetTarget();
+        target = (*iterator)->GetTarget();
         if (boost::shared_ptr<CharaColliBase> collider = target.lock()) {
             ownerRef = CharaColliManagerSingleton::Instance()->GetOwner(collider);
             if (boost::shared_ptr<CharInfo> charInfo = ownerRef.lock()) {
@@ -123,12 +124,12 @@ void ForEachPlayerOrNpcHit(ColliDetectArgs &args, ColliHitCallback callback, voi
 
 void ForEachPlayerCharacterHit(ColliDetectArgs &args, ColliHitCallback callback, void *context) {
     CollisionResultList *hits = args.m_hits;
-    UnkProbeIterator_80027374 iterator(hits->Begin());
+    CollisionResultIterator iterator(hits->Begin());
     boost::weak_ptr<CharaColliBase> target;
     boost::weak_ptr<CharInfo> ownerRef;
 
     for (; iterator != hits->End(); ++iterator) {
-        target = iterator.node->GetTarget();
+        target = (*iterator)->GetTarget();
         if (boost::shared_ptr<CharaColliBase> collider = target.lock()) {
             ownerRef = CharaColliManagerSingleton::Instance()->GetOwner(collider);
             if (boost::shared_ptr<CharInfo> charInfo = ownerRef.lock()) {
@@ -142,12 +143,12 @@ void ForEachPlayerCharacterHit(ColliDetectArgs &args, ColliHitCallback callback,
 
 bool IsTouchedByPlayer(ColliDetectArgs &args) {
     CollisionResultList *hits = args.m_hits;
-    UnkProbeIterator_80027374 iterator(hits->Begin());
+    CollisionResultIterator iterator(hits->Begin());
     boost::weak_ptr<CharaColliBase> target;
     boost::weak_ptr<CharInfo> ownerRef;
 
     for (; iterator != hits->End(); ++iterator) {
-        target = iterator.node->GetTarget();
+        target = (*iterator)->GetTarget();
         if (boost::shared_ptr<CharaColliBase> collider = target.lock()) {
             ownerRef = CharaColliManagerSingleton::Instance()->GetOwner(collider);
             if (boost::shared_ptr<CharInfo> charInfo = ownerRef.lock()) {
@@ -162,12 +163,12 @@ bool IsTouchedByPlayer(ColliDetectArgs &args) {
 
 void ForEachPlayerHit(ColliDetectArgs &args, ColliHitCallback callback, void *context) {
     CollisionResultList *hits = args.m_hits;
-    UnkProbeIterator_80027374 iterator(hits->Begin());
+    CollisionResultIterator iterator(hits->Begin());
     boost::weak_ptr<CharaColliBase> target;
     boost::weak_ptr<CharInfo> ownerRef;
 
     for (; iterator != hits->End(); ++iterator) {
-        target = iterator.node->GetTarget();
+        target = (*iterator)->GetTarget();
         if (boost::shared_ptr<CharaColliBase> collider = target.lock()) {
             ownerRef = CharaColliManagerSingleton::Instance()->GetOwner(collider);
             if (boost::shared_ptr<CharInfo> charInfo = ownerRef.lock()) {

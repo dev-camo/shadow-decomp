@@ -11,21 +11,22 @@ using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::Collision::CollisionResult;
+using SonicteamUSA::System::Collision::CollisionResultIterator;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
 bool ProbeSegment(Vector3 *hit, const Vector3 &start, const Vector3 &end) {
     bool found = false;
     Line segment(start, end);
-    CollisionResult *node = CollisionManagerSingleton::Instance()->FindNearestHit(
+    CollisionResult *result = CollisionManagerSingleton::Instance()->FindNearestHit(
         &segment, COLLISION_QUERY_LAND, CULLING_GROUP_8, 0, 0);
-    if (node != NULL) {
-        if (node->GetHit() != NULL) {
+    if (result != NULL) {
+        if (result->GetDetail() != NULL) {
             if (hit != NULL) {
-                *hit = node->GetHit()->GetPoint();
+                *hit = result->GetDetail()->GetPoint();
             }
             found = true;
         }
-        delete node;
+        delete result;
     }
     return found;
 }
@@ -51,9 +52,9 @@ bool IsAttackedByPlayerOrNpc(AttackCallbackParam &param) {
 
 bool IsTouchedByPlayerOrNpc(CollisionResultList *hits) {
     if (hits != NULL) {
-        for (UnkProbeIterator_80027374 it(hits->Begin()); it != hits->End(); it++) {
+        for (CollisionResultIterator it(hits->Begin()); it != hits->End(); it++) {
             boost::shared_ptr<CharInfo> info(
-                CharaColliManagerSingleton::Instance()->GetOwner(it.node->GetTarget()).lock());
+                CharaColliManagerSingleton::Instance()->GetOwner((*it)->GetTarget()).lock());
             if (info.get() != NULL && info->IsPlayerOrNpc()) {
                 return true;
             }
@@ -64,9 +65,9 @@ bool IsTouchedByPlayerOrNpc(CollisionResultList *hits) {
 
 bool IsTouchedByPlayerCharacter(CollisionResultList *hits) {
     if (hits != NULL) {
-        for (UnkProbeIterator_80027374 it(hits->Begin()); it != hits->End(); it++) {
+        for (CollisionResultIterator it(hits->Begin()); it != hits->End(); it++) {
             boost::shared_ptr<CharInfo> info(
-                CharaColliManagerSingleton::Instance()->GetOwner(it.node->GetTarget()).lock());
+                CharaColliManagerSingleton::Instance()->GetOwner((*it)->GetTarget()).lock());
             if (info.get() != NULL && info->IsPlayerCharacter()) {
                 return true;
             }

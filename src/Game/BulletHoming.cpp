@@ -35,9 +35,11 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 using SonicteamUSA::System::CharaColli::CharaColliBaseCharInfo;
 using SonicteamUSA::System::CharaColli::CharaColliManager;
+using SonicteamUSA::System::Collision::CollisionDetail;
 using SonicteamUSA::System::Collision::CollisionFilterRecord;
 using SonicteamUSA::System::Collision::CollisionManager;
 using SonicteamUSA::System::Collision::CollisionResult;
+using SonicteamUSA::System::Collision::CollisionResultIterator;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
 /* The parameters of a kind (names inferred). */
@@ -102,14 +104,14 @@ TestTargetHit(int cullingGroup, const boost::shared_ptr<Weapon::LockonTarget> &l
                     &seg, COLLISION_QUERY_ALL, cullingGroup, IsHomingBulletTarget, 0);
                 if (hits != 0) {
                     Weapon::Bullet::BulletHit result(false);
-                    for (UnkProbeIterator_80027374 it(hits->Begin()); it != hits->End(); it++) {
+                    for (CollisionResultIterator it(hits->Begin()); it != hits->End(); it++) {
                         CollisionResult *node = *it;
-                        UnkProbeHit_8001E9BC *hit = node->GetHit();
-                        result.m_position = hit->GetPoint();
-                        result.m_normal = hit->GetNormal();
+                        CollisionDetail *detail = node->GetDetail();
+                        result.m_position = detail->GetPoint();
+                        result.m_normal = detail->GetNormal();
                         result.m_movement = *end - *start;
                         result.m_rangeAttr = node->GetRangeAttr();
-                        result.m_rangeKind = node->GetRangeKind();
+                        result.m_surfaceKind = node->GetSurfaceKind();
                         boost::shared_ptr<CharaColliBase> colliBase(node->GetTarget().lock());
                         boost::shared_ptr<CharInfo> hitOwner;
                         if (colliBase.get() != 0) {

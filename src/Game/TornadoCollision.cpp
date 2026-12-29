@@ -15,6 +15,7 @@
 #include "layout_check.h"
 
 using SonicteamUSA::System::CharaColli::CharaColliBase;
+using SonicteamUSA::System::Collision::CollisionResultIterator;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
 class TornadoCollision : public Task {
@@ -110,10 +111,10 @@ void TornadoCollision::ProcessHits(float) {
         CollisionResultList *hits = m_target->GetHits();
 
         if (hits != 0) {
-            for (UnkProbeIterator_80027374 iterator(hits->Begin()); iterator != hits->End();
+            for (CollisionResultIterator iterator(hits->Begin()); iterator != hits->End();
                  iterator++) {
                 boost::shared_ptr<CharInfo> charInfo = CharaColliManagerSingleton::Instance()
-                                                           ->GetOwner(iterator.node->GetTarget())
+                                                           ->GetOwner((*iterator)->GetTarget())
                                                            .lock();
 
                 if (charInfo.get() != 0) {

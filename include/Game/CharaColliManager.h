@@ -148,10 +148,10 @@ class CharaColliManager {
      * objects whose groups collide, updates the results of both and runs the attack callbacks of
      * those that touch. The task does not pass its time step: it keeps no float across the call. */
     void Update();
-    /* The point of result: that of its hit, else the position of its range, else the zero vector;
-     * also the zero vector when result is null. */
+    /* The point of result: that of its detail, else the position of its range, else the zero
+     * vector; also the zero vector when result is null. */
     Vector3 GetHitPoint(const Collision::CollisionResult *result);
-    /* The normal of result: that of its hit, else the unit vector along y; the zero vector when
+    /* The normal of result: that of its detail, else the unit vector along y; the zero vector when
      * result is null. */
     Vector3 GetHitNormal(const Collision::CollisionResult *result);
     /* Returns collision's result for other, or null. */
@@ -171,50 +171,52 @@ class CharaColliManager {
     /* Whether segment hits the object, which can have expired. info, when not null, receives the
      * hit. The object is updated first (UnkSlot29); whether it is active is not tested. */
     bool IsHit(const Sonicteam::System::Geometry::Line *segment,
-               boost::weak_ptr<CharaColliBase> collision, UnkProbeHitPart_8001E9E8 *info);
+               boost::weak_ptr<CharaColliBase> collision, Collision::CollisionHitInfo *info);
     /* Tests segment against every active object of the groups that collide with group and adds a
      * result to hits for each object that it hits. Returns hits, which is created at the first hit
      * when it is null. Expired objects are erased from the lists on the way.
      *
-     * With withHit set, each result has a hit record, the results are ordered by distance, and
-     * filter, when not null, can reject ranges; it gets context in its record. Otherwise the
-     * results have no hit record, each one is put at the front, and filter is not used.
+     * With withDetail set, each result has a CollisionDetail, the results are ordered by distance,
+     * and filter, when not null, can reject ranges; it gets context in its record. Otherwise the
+     * results have no detail, each one is put at the front, and filter is not used.
      *
      * When attack still exists, RunAttackCallbacks is called with it for each object that is hit,
      * without a payload. */
     Collision::CollisionResultList *
-    FindHits(const Sonicteam::System::Geometry::Line *segment, u32 group, bool withHit,
+    FindHits(const Sonicteam::System::Geometry::Line *segment, u32 group, bool withDetail,
              Collision::CollisionResultList *hits, Collision::CollisionFilter filter,
              std::intptr_t context, boost::weak_ptr<CharaColliAttack> attack);
     /* The same for the nearest object alone: returns a new result for it, or null when segment hits
-     * nothing. Each hit shortens a copy of segment to its point. Without withHit nothing is
+     * nothing. Each hit shortens a copy of segment to its point. Without withDetail nothing is
      * shortened, and the result is for the last object that is hit. */
     Collision::CollisionResult *FindNearestHit(const Sonicteam::System::Geometry::Line *segment,
-                                               u32 group, bool withHit,
+                                               u32 group, bool withDetail,
                                                Collision::CollisionFilter filter,
                                                std::intptr_t context,
                                                boost::weak_ptr<CharaColliAttack> attack);
     /* Whether sphere hits the object. False when it has expired or is not active; the rest is as
      * for a segment. */
     bool IsHit(const UnkSphere_80021C04 *sphere, boost::weak_ptr<CharaColliBase> collision,
-               UnkProbeHitPart_8001E9E8 *info);
+               Collision::CollisionHitInfo *info);
     /* FindHits for a sphere. */
     Collision::CollisionResultList *FindHits(const UnkSphere_80021C04 *sphere, u32 group,
-                                             bool withHit, Collision::CollisionResultList *hits,
+                                             bool withDetail, Collision::CollisionResultList *hits,
                                              Collision::CollisionFilter filter,
                                              std::intptr_t context,
                                              boost::weak_ptr<CharaColliAttack> attack);
     /* FindHits for a sphere that moves along motion, which the tests shorten to the way up to the
-     * hit. The objects that previous holds are skipped (previous can be null). With withHit set,
+     * hit. The objects that previous holds are skipped (previous can be null). With withDetail set,
      * the results are ordered by the squared length of the way, and a new one drops those whose
-     * value is more than 0.001 above its own (CollisionResultList::fn_80026BF4). When a hit leaves
-     * no way at all, the results so far are dropped and the remaining objects are tested with the
-     * sphere in place. */
-    Collision::CollisionResultList *
-    FindHitsAlongMotion(const UnkSphere_80021C04 *sphere, Vector3 *motion, u32 group, bool withHit,
-                        Collision::CollisionResultList *hits, Collision::CollisionFilter filter,
-                        std::intptr_t context, boost::weak_ptr<CharaColliAttack> attack,
-                        Collision::CollisionResultList *previous);
+     * value is more than 0.001 above its own (CollisionResultList::InsertNearest). When a hit
+     * leaves no way at all, the results so far are dropped and the remaining objects are tested
+     * with the sphere in place. */
+    Collision::CollisionResultList *FindHitsAlongMotion(const UnkSphere_80021C04 *sphere,
+                                                        Vector3 *motion, u32 group, bool withDetail,
+                                                        Collision::CollisionResultList *hits,
+                                                        Collision::CollisionFilter filter,
+                                                        std::intptr_t context,
+                                                        boost::weak_ptr<CharaColliAttack> attack,
+                                                        Collision::CollisionResultList *previous);
 
     /* Adds collision to the list of its group. Only this class's functions call it. */
     void Add(boost::shared_ptr<CharaColliBase> collision);

@@ -93,9 +93,9 @@ class ContainerBehavior {
     /* Asks FindNearestHit (with COLLISION_QUERY_ALL and CULLING_GROUP_8) for the hit along the
      * segment from start to end, skipping the collision object that the model's GetCollision(0)
      * returns (name inferred; the int return and the parameter spellings are inferred too). Returns
-     * 0 when the model has expired, when there is no hit node, or when the node has no hit (that
-     * node is not deleted). Otherwise it stores the hit point's y in *groundY, deletes the node and
-     * returns 2 when fn_800F8E88 is true for the node, else 1. */
+     * 0 when the model has expired, when nothing is hit, or when the result has no detail (that
+     * result is not deleted). Otherwise it stores the hit point's y in *groundY, deletes the result
+     * and returns 2 when the land was hit (IsLandHit), else 1. */
     int ProbeGround(const Vector3 &start, const Vector3 &end, float *groundY);
 
     /* 0x04 */ boost::weak_ptr<GadgetModelInfo> m_model;

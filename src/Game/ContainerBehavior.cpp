@@ -17,6 +17,7 @@
 
 using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
+using SonicteamUSA::System::Collision::CollisionDetail;
 using SonicteamUSA::System::Collision::CollisionFilterRecord;
 using SonicteamUSA::System::Collision::CollisionResult;
 
@@ -120,17 +121,17 @@ int ContainerBehavior::ProbeGround(const Vector3 &start, const Vector3 &end, flo
 
     if (model.get() != 0) {
         Line segment(start, end);
-        CollisionResult *node = CollisionManagerSingleton::Instance()->FindNearestHit(
+        CollisionResult *result = CollisionManagerSingleton::Instance()->FindNearestHit(
             &segment, COLLISION_QUERY_ALL, CULLING_GROUP_8, IsNotModelColli,
             reinterpret_cast<std::intptr_t>(model->GetCollision(0).lock().get()));
 
-        if (node != 0) {
-            UnkProbeHit_8001E9BC *hit = node->GetHit();
-            if (hit != 0) {
-                bool flag = node->fn_800F8E88();
-                Vector3 position = hit->GetPoint();
+        if (result != 0) {
+            CollisionDetail *detail = result->GetDetail();
+            if (detail != 0) {
+                bool flag = result->IsLandHit();
+                Vector3 position = detail->GetPoint();
 
-                delete node;
+                delete result;
                 *groundY = position.y;
 
                 if (flag) {

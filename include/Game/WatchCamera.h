@@ -203,11 +203,11 @@ class SetWatchCamera : public Gadget {
     void OnCameraUpdate(CameraUpdateEventArgs &args);
     /* When the character info that PlayerManager::GetPlayer finds for g_player1Id still exists (its
      * weak pointer locks), copies its position to m_targetPosition and returns false when
-     * FindNearestHit returns a node with a hit for the segment from the gadget to it (the node is
-     * then deleted); otherwise returns true. That includes the case where the weak pointer does not
-     * lock: m_targetPosition then keeps its earlier value (this file sets it only here), which is
-     * uninitialised until a lock has succeeded, because its default constructor leaves it unset. In
-     * that case the update still enters STATE_TRACKING from STATE_SEARCHING, or does not return
+     * FindNearestHit returns a result with a hit for the segment from the gadget to it (the result
+     * is then deleted); otherwise returns true. That includes the case where the weak pointer does
+     * not lock: m_targetPosition then keeps its earlier value (this file sets it only here), which
+     * is uninitialised until a lock has succeeded, because its default constructor leaves it unset.
+     * In that case the update still enters STATE_TRACKING from STATE_SEARCHING, or does not return
      * from STATE_TRACKING to STATE_SEARCHING (it still moves on to STATE_SHOOTING when the timer is
      * at most 0), and while the update stays in STATE_TRACKING, MoveSightToTarget moves the sight
      * towards that position when there is a sight. */

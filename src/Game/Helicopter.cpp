@@ -44,6 +44,7 @@ using SonicteamUSA::System::Camera::CameraManager;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
+using SonicteamUSA::System::Collision::CollisionResultIterator;
 
 /* Half the length of each bar along z (name inferred): the bar segments end this far from the bar
  * centres, and it is the half length of both bar probes. */
@@ -411,10 +412,10 @@ void Helicopter::OnCollision(ColliDetectArgs &args, bool barA) {
 
     boost::shared_ptr<CharInfo> player = PlayerManager::Instance()->GetPlayer(g_player1Id).lock();
 
-    for (UnkProbeIterator_80027374 iterator(args.m_hits->Begin()); iterator != args.m_hits->End();
+    for (CollisionResultIterator iterator(args.m_hits->Begin()); iterator != args.m_hits->End();
          iterator++) {
         boost::shared_ptr<CharInfo> charInfo =
-            CharaColliManagerSingleton::Instance()->GetOwner(iterator.node->GetTarget()).lock();
+            CharaColliManagerSingleton::Instance()->GetOwner((*iterator)->GetTarget()).lock();
 
         if (charInfo.get() != 0 && player == charInfo) {
             Matrix34 matrix;

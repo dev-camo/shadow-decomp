@@ -33,6 +33,7 @@
 using Effect::System::EffectElement;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 using SonicteamUSA::System::CharaColli::CharaColliManager;
+using SonicteamUSA::System::Collision::CollisionResultIterator;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
 /* The colour that UpdateDebug hands to the probe. */
@@ -77,7 +78,7 @@ LightColli::~LightColli() {
  * - SWITCH_OFF: takes the character out of every SWITCH_ON gadget. */
 void LightColli::UpdateBody(float) {
     CollisionResultList *hits = m_charCollision->m_probe->GetHits();
-    UnkProbeIterator_80027374 iterator;
+    CollisionResultIterator iterator;
     boost::weak_ptr<CharaColliBase> target;
     boost::weak_ptr<CharInfo> ownerRef;
     UnkLightColliManager_801EEA70 *manager = UnkLightColliManager_801EEA70::Instance();
@@ -87,7 +88,7 @@ void LightColli::UpdateBody(float) {
     }
 
     for (iterator = hits->Begin(); iterator != hits->End(); iterator++) {
-        target = iterator.node->GetTarget();
+        target = (*iterator)->GetTarget();
 
         if (boost::shared_ptr<CharaColliBase> collider = target.lock()) {
             ownerRef = CharaColliManagerSingleton::Instance()->GetOwner(collider);

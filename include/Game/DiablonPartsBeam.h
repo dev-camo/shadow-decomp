@@ -37,7 +37,7 @@ class Beam : public PartsBase {
     void UpdateMatrix();
     void UpdateTargetPosition();
     void Aim();
-    bool Probe(Vector3 &position, Vector3 &hitVector);
+    bool Probe(Vector3 &position, Vector3 &hitNormal);
     void CreateAttack();
     void ApplyAttack();
     void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
@@ -45,7 +45,7 @@ class Beam : public PartsBase {
     void StartChargeEffect();
     void StopChargeEffect();
     /* The second vector is supplied by Probe but is unused by this function. */
-    void UpdateHitEffect(const Vector3 &position, const Vector3 &hitVector);
+    void UpdateHitEffect(const Vector3 &position, const Vector3 &hitNormal);
     void StopHitEffect();
 
     /* 0x24 */ float m_length;

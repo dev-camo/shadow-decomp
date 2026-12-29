@@ -8,8 +8,10 @@
 #include "Game/CollisionResultPool.h"
 
 using Sonicteam::System::Geometry::Line;
+using SonicteamUSA::System::Collision::CollisionDetail;
 using SonicteamUSA::System::Collision::CollisionFilter;
 using SonicteamUSA::System::Collision::CollisionFilterRecord;
+using SonicteamUSA::System::Collision::CollisionHitInfo;
 
 using namespace SonicteamUSA::System::CharaColli;
 using namespace SonicteamUSA::System::Range;
@@ -124,7 +126,7 @@ void CharaColliGeneral::UnkSlot33() {
     }
 }
 
-RangeBase *CharaColliGeneral::UnkSlot22(const Line *segment, UnkProbeHitPart_8001E9E8 *info,
+RangeBase *CharaColliGeneral::UnkSlot22(const Line *segment, CollisionHitInfo *info,
                                         CollisionFilter filter, std::intptr_t context) {
     UnkSlot32();
     if (DistanceSquaredToSegment(GetPosition(), segment, 0) > field_0x8 * field_0x8) {
@@ -132,11 +134,11 @@ RangeBase *CharaColliGeneral::UnkSlot22(const Line *segment, UnkProbeHitPart_800
     }
 
     UnkSlot33();
-    /* Without a hit record, the first range that the filter accepts and that reports a hit is
-     * returned. With one, every range is tested and the nearest hit wins: each test that hits
-     * writes into info, nearest keeps the hit with the smallest field_0xC (a later equal one
-     * replaces it) and hitRange its range, and info gets nearest back at the end when a farther hit
-     * overwrote it. UnkSlot23, UnkSlot24 and UnkSlot25 do the same with their own tests. */
+    /* Without info, the first range that the filter accepts and that reports a hit is returned.
+     * With it, every range is tested and the nearest hit wins: each test that hits writes into
+     * info, nearest keeps the one with the smallest distance (a later equal one replaces it) and
+     * hitRange its range, and info gets nearest back at the end when a farther hit overwrote it.
+     * UnkSlot23, UnkSlot24 and UnkSlot25 do the same with their own tests. */
     if (info == 0) {
         std::list<RangeBase *>::iterator it;
         for (it = m_ranges.begin(); it != m_ranges.end(); it++) {
@@ -156,7 +158,7 @@ RangeBase *CharaColliGeneral::UnkSlot22(const Line *segment, UnkProbeHitPart_800
 
     bool restore = false;
     RangeBase *hitRange = 0;
-    UnkProbeHitPart_8001E9E8 nearest;
+    CollisionHitInfo nearest;
     std::list<RangeBase *>::iterator it;
     for (it = m_ranges.begin(); it != m_ranges.end(); it++) {
         RangeBase *range = *it;
@@ -182,7 +184,7 @@ RangeBase *CharaColliGeneral::UnkSlot22(const Line *segment, UnkProbeHitPart_800
     return hitRange;
 }
 
-RangeBase *CharaColliGeneral::UnkSlot23(const Line *segment, UnkProbeHitPart_8001E9E8 *info,
+RangeBase *CharaColliGeneral::UnkSlot23(const Line *segment, CollisionHitInfo *info,
                                         CollisionFilter filter, std::intptr_t context) {
     UnkSlot32();
     if (DistanceSquaredToSegment(GetPosition(), segment, 0) > field_0x8 * field_0x8) {
@@ -209,7 +211,7 @@ RangeBase *CharaColliGeneral::UnkSlot23(const Line *segment, UnkProbeHitPart_800
 
     bool restore = false;
     RangeBase *hitRange = 0;
-    UnkProbeHitPart_8001E9E8 nearest;
+    CollisionHitInfo nearest;
     std::list<RangeBase *>::iterator it;
     for (it = m_ranges.begin(); it != m_ranges.end(); it++) {
         RangeBase *range = *it;
@@ -235,9 +237,8 @@ RangeBase *CharaColliGeneral::UnkSlot23(const Line *segment, UnkProbeHitPart_800
     return hitRange;
 }
 
-RangeBase *CharaColliGeneral::UnkSlot24(const UnkSphere_80021C04 *sphere,
-                                        UnkProbeHitPart_8001E9E8 *info, CollisionFilter filter,
-                                        std::intptr_t context) {
+RangeBase *CharaColliGeneral::UnkSlot24(const UnkSphere_80021C04 *sphere, CollisionHitInfo *info,
+                                        CollisionFilter filter, std::intptr_t context) {
     UnkSlot32();
     float radius = field_0x8 + sphere->m_radius;
     if (DistanceSquared(*GetPosition(), sphere->m_center) > radius * radius) {
@@ -264,7 +265,7 @@ RangeBase *CharaColliGeneral::UnkSlot24(const UnkSphere_80021C04 *sphere,
 
     bool restore = false;
     RangeBase *hitRange = 0;
-    UnkProbeHitPart_8001E9E8 nearest;
+    CollisionHitInfo nearest;
     std::list<RangeBase *>::iterator it;
     for (it = m_ranges.begin(); it != m_ranges.end(); it++) {
         RangeBase *range = *it;
@@ -291,7 +292,7 @@ RangeBase *CharaColliGeneral::UnkSlot24(const UnkSphere_80021C04 *sphere,
 }
 
 RangeBase *CharaColliGeneral::UnkSlot25(const UnkSphere_80021C04 *sphere, Vector3 *motion,
-                                        UnkProbeHitPart_8001E9E8 *info, CollisionFilter filter,
+                                        CollisionHitInfo *info, CollisionFilter filter,
                                         std::intptr_t context) {
     UnkSlot32();
     float radius = field_0x8 + sphere->m_radius;
@@ -324,7 +325,7 @@ RangeBase *CharaColliGeneral::UnkSlot25(const UnkSphere_80021C04 *sphere, Vector
 
     bool restore = false;
     RangeBase *hitRange = 0;
-    UnkProbeHitPart_8001E9E8 nearest;
+    CollisionHitInfo nearest;
     std::list<RangeBase *>::iterator it;
     for (it = m_ranges.begin(); it != m_ranges.end(); it++) {
         RangeBase *range = *it;
@@ -354,7 +355,7 @@ RangeBase *CharaColliGeneral::UnkSlot25(const UnkSphere_80021C04 *sphere, Vector
  * slot 8, from 0 to their slot 0 count; ranges whose byte at 0x19 is 0 are skipped, and every
  * range is read unchecked, so neither list may hold a null range. */
 bool CharaColliGeneral::UnkSlot30(CharaColliBase *other, RangeBase **range, RangeBase **otherRange,
-                                  UnkProbeHit_8001E9BC **hit, UnkProbeHit_8001E9BC **otherHit) {
+                                  CollisionDetail **detail, CollisionDetail **otherDetail) {
     for (int i = 0; i < UnkSlot0(); i++) {
         RangeBase *mine = UnkSlot8(i);
         if (mine->field_0x19 == 0) {
@@ -388,11 +389,11 @@ bool CharaColliGeneral::UnkSlot30(CharaColliBase *other, RangeBase **range, Rang
             }
 
             if (wantHit || wantOtherHit) {
-                UnkProbeHitPart_8001E9E8 info;
-                UnkProbeHitPart_8001E9E8 otherInfo;
+                CollisionHitInfo info;
+                CollisionHitInfo otherInfo;
 
-                UnkProbeHitPart_8001E9E8 *infoOut = 0;
-                UnkProbeHitPart_8001E9E8 *otherInfoOut = 0;
+                CollisionHitInfo *infoOut = 0;
+                CollisionHitInfo *otherInfoOut = 0;
                 if (wantHit) {
                     infoOut = &info;
                 }
@@ -404,16 +405,16 @@ bool CharaColliGeneral::UnkSlot30(CharaColliBase *other, RangeBase **range, Rang
                     *otherRange = theirs;
                     if (wantHit) {
                         if (mine->field_0x14 >= theirs->field_0x14) {
-                            *hit = new UnkProbeHit_8001E9BC(theirs, info);
+                            *detail = new CollisionDetail(theirs, info);
                         } else {
-                            *otherHit = new UnkProbeHit_8001E9BC(mine, info);
+                            *otherDetail = new CollisionDetail(mine, info);
                         }
                     }
                     if (wantOtherHit) {
                         if (mine->field_0x14 >= theirs->field_0x14) {
-                            *otherHit = new UnkProbeHit_8001E9BC(mine, otherInfo);
+                            *otherDetail = new CollisionDetail(mine, otherInfo);
                         } else {
-                            *hit = new UnkProbeHit_8001E9BC(theirs, otherInfo);
+                            *detail = new CollisionDetail(theirs, otherInfo);
                         }
                     }
                     return true;
@@ -421,11 +422,11 @@ bool CharaColliGeneral::UnkSlot30(CharaColliBase *other, RangeBase **range, Rang
             } else if (first->UnkSlot16(second)) {
                 *range = mine;
                 *otherRange = theirs;
-                if (hit != 0) {
-                    *hit = 0;
+                if (detail != 0) {
+                    *detail = 0;
                 }
-                if (otherHit != 0) {
-                    *otherHit = 0;
+                if (otherDetail != 0) {
+                    *otherDetail = 0;
                 }
                 return true;
             }

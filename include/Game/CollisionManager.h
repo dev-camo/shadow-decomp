@@ -84,7 +84,7 @@ class CollisionManager {
                                     int group, CollisionFilter filter, std::intptr_t context);
     /* The movement along the hit's face normal that takes a sphere of the given radius at center
      * out of the surface it touches (behaviour inferred from its body). */
-    Vector3 GetPushOutVector(UnkProbeHit_8001E9BC *hit, const Vector3 *center, float radius);
+    Vector3 GetPushOutVector(CollisionDetail *detail, const Vector3 *center, float radius);
 
     /* The tests of one block's collision world, which the queries above call for each block. Those
      * that take hits add to it, or return a new list when it is 0. */
@@ -159,12 +159,12 @@ extern "C" {
  * (0x80024B34-0x80024B48 before 0x80024B54), which the compiler does only for a parameter that
  * points to const. */
 bool fn_800221A8(const RwSphere *sphere, RwV3d *motion, RwV3d **corners, RwV3d *contact,
-                 float *distance, UnkProbeHitKind_8001E9E8 *kind, int *index,
+                 float *distance, CollisionHitKind *kind, int *index,
                  SonicteamUSA::System::Collision::CollisionPlaneList *planes, float radius,
                  SonicteamUSA::System::Collision::CollisionResultList *previous,
                  bool useObjectHits);
 bool fn_80024AC8(const RwSphere *sphere, RwV3d **corners, RwV3d *contact, float *distance,
-                 UnkProbeHitKind_8001E9E8 *kind, int *index,
+                 CollisionHitKind *kind, int *index,
                  SonicteamUSA::System::Collision::CollisionPlaneList *planes,
                  SonicteamUSA::System::Collision::CollisionResultList *previous, float radius,
                  RwV3d *motion, bool useObjectHits, bool bothSides);

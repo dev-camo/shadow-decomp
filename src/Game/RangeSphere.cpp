@@ -15,6 +15,7 @@
 #include <cmath>
 
 using Sonicteam::System::Geometry::Line;
+using SonicteamUSA::System::Collision::CollisionHitInfo;
 
 boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> g_emptyOwner;
 
@@ -50,8 +51,7 @@ bool RangeSphere::UnkSlot16(RangeBase *other) {
     return s_tests[other->field_0x14](this, other);
 }
 
-bool RangeSphere::UnkSlot17(RangeBase *other, UnkProbeHitPart_8001E9E8 *info,
-                            UnkProbeHitPart_8001E9E8 *otherInfo) {
+bool RangeSphere::UnkSlot17(RangeBase *other, CollisionHitInfo *info, CollisionHitInfo *otherInfo) {
     switch (other->field_0x14) {
     case 0: {
         bool hit = false;
@@ -69,11 +69,11 @@ bool RangeSphere::UnkSlot17(RangeBase *other, UnkProbeHitPart_8001E9E8 *info,
     return false;
 }
 
-bool RangeSphere::UnkSlot10(const Line *segment, UnkProbeHitPart_8001E9E8 *info) {
+bool RangeSphere::UnkSlot10(const Line *segment, CollisionHitInfo *info) {
     return fn_800356A4(field_0x4, segment, info, UnkSlot22());
 }
 
-bool RangeSphere::UnkSlot11(const Line *segment, UnkProbeHitPart_8001E9E8 *info) {
+bool RangeSphere::UnkSlot11(const Line *segment, CollisionHitInfo *info) {
     return fn_80035840(field_0x4, segment, info, UnkSlot22());
 }
 
@@ -86,8 +86,8 @@ bool RangeSphere::UnkSlot11(const Line *segment, UnkProbeHitPart_8001E9E8 *info)
  * or down, against the segment's direction) or when the vertical segment passes within radius of
  * the centre (the hit point is where it enters the sphere). segment must be non-null and info may
  * be null; a segment whose ends are at the same height divides by zero, unchecked. */
-extern "C" bool fn_80035840(const Vector3 &center, const Line *segment,
-                            UnkProbeHitPart_8001E9E8 *info, float radius) {
+extern "C" bool fn_80035840(const Vector3 &center, const Line *segment, CollisionHitInfo *info,
+                            float radius) {
     float radiusSq = radius * radius;
     Vector3 closest;
     float distanceSq;
@@ -100,7 +100,7 @@ extern "C" bool fn_80035840(const Vector3 &center, const Line *segment,
             info->SetSeparation(0.0f);
             info->SetNormal(segment->start.y > segment->end.y ? Vector3(0.0f, 1.0f, 0.0f)
                                                               : Vector3(0.0f, -1.0f, 0.0f));
-            info->m_kind = PROBE_HIT_INSIDE;
+            info->m_kind = COLLISION_HIT_INSIDE;
             return true;
         }
         if (distanceSq < radiusSq) {
@@ -114,7 +114,7 @@ extern "C" bool fn_80035840(const Vector3 &center, const Line *segment,
             info->m_distance = std::fabs(closest.y - segment->start.y);
             info->SetSeparation(info->GetDistance());
             info->SetNormal((closest - center).Normalized());
-            info->m_kind = PROBE_HIT_FACE;
+            info->m_kind = COLLISION_HIT_FACE;
         }
     }
     return hit;
@@ -125,8 +125,8 @@ extern "C" bool fn_80035840(const Vector3 &center, const Line *segment,
  * within radius of the centre (the hit point is where the segment's line enters the sphere).
  * segment must be non-null and info may be null; a segment of zero length divides by zero,
  * unchecked. */
-extern "C" bool fn_800356A4(const Vector3 &center, const Line *segment,
-                            UnkProbeHitPart_8001E9E8 *info, float radius) {
+extern "C" bool fn_800356A4(const Vector3 &center, const Line *segment, CollisionHitInfo *info,
+                            float radius) {
     float radiusSq = radius * radius;
     Vector3 closest;
     float distanceSq = DistanceSquaredToSegment(&center, segment, &closest);
@@ -137,7 +137,7 @@ extern "C" bool fn_800356A4(const Vector3 &center, const Line *segment,
             info->m_distance = 0.0f;
             info->SetSeparation(0.0f);
             info->SetNormal((segment->start - segment->end).Normalized());
-            info->m_kind = PROBE_HIT_INSIDE;
+            info->m_kind = COLLISION_HIT_INSIDE;
             return true;
         }
         if (distanceSq < radiusSq) {
@@ -149,7 +149,7 @@ extern "C" bool fn_800356A4(const Vector3 &center, const Line *segment,
             info->m_distance = Distance(closest, segment->start);
             info->SetSeparation(info->GetDistance());
             info->SetNormal((closest - center).Normalized());
-            info->m_kind = PROBE_HIT_FACE;
+            info->m_kind = COLLISION_HIT_FACE;
         }
     }
     return hit;
@@ -159,12 +159,12 @@ namespace SonicteamUSA {
 namespace System {
 namespace Range {
 
-bool RangeSphere::UnkSlot12(const UnkSphere_80021C04 &sphere, UnkProbeHitPart_8001E9E8 *info) {
+bool RangeSphere::UnkSlot12(const UnkSphere_80021C04 &sphere, CollisionHitInfo *info) {
     return fn_80035010(field_0x4, sphere, info, UnkSlot22());
 }
 
 bool RangeSphere::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
-                            UnkProbeHitPart_8001E9E8 *info) {
+                            CollisionHitInfo *info) {
     return fn_80034C1C(field_0x4, sphere, motion, info, UnkSlot22());
 }
 
@@ -230,7 +230,7 @@ bool TestSphere(RangeBase *range, RangeBase *other) {
  * or is the default one when the two centres coincide); when the spheres only overlap, the hit
  * point is on the given sphere's surface towards sphere's centre. info may be null. */
 extern "C" bool fn_80035010(const Vector3 &center, const UnkSphere_80021C04 &sphere,
-                            UnkProbeHitPart_8001E9E8 *info, float radius) {
+                            CollisionHitInfo *info, float radius) {
     float distanceSq = DistanceSquared(center, sphere.m_center);
     if (distanceSq < radius * radius) {
         if (info != NULL) {
@@ -238,10 +238,10 @@ extern "C" bool fn_80035010(const Vector3 &center, const UnkSphere_80021C04 &sph
             info->m_distance = 0.0f;
             info->SetSeparation(-sphere.m_radius - (radius - std::sqrt(distanceSq)));
             if (center == sphere.m_center) {
-                info->m_kind = PROBE_HIT_COINCIDENT;
+                info->m_kind = COLLISION_HIT_COINCIDENT;
                 info->SetNormal(g_defaultHitNormal);
             } else {
-                info->m_kind = PROBE_HIT_INSIDE;
+                info->m_kind = COLLISION_HIT_INSIDE;
                 info->SetNormal((sphere.m_center - center).Normalized());
             }
         }
@@ -253,7 +253,7 @@ extern "C" bool fn_80035010(const Vector3 &center, const UnkSphere_80021C04 &sph
             info->SetPoint(center + normal * radius);
             info->m_distance = std::sqrt(distanceSq) - radius;
             info->SetSeparation(info->GetDistance() - sphere.m_radius);
-            info->m_kind = PROBE_HIT_FACE;
+            info->m_kind = COLLISION_HIT_FACE;
             info->SetNormal(normal);
         }
         return true;
@@ -267,7 +267,7 @@ extern "C" bool fn_80035010(const Vector3 &center, const UnkSphere_80021C04 &sph
  * is shortened to that contact. sphere and motion must be non-null, unchecked; info may be
  * null. */
 extern "C" bool fn_80034C1C(const Vector3 &point, const UnkSphere_80021C04 *sphere, Vector3 *motion,
-                            UnkProbeHitPart_8001E9E8 *info, float radius) {
+                            CollisionHitInfo *info, float radius) {
     Vector3 offset = sphere->m_center - point;
     float distanceSq = Dot(offset, offset);
     float reach = radius + sphere->m_radius;
@@ -277,12 +277,12 @@ extern "C" bool fn_80034C1C(const Vector3 &point, const UnkSphere_80021C04 *sphe
             info->SetPoint(sphere->m_center);
             info->m_distance = 0.0f;
             info->SetSeparation(-sphere->m_radius - (radius - std::sqrt(distanceSq)));
-            info->field_0x34 = 1;
+            info->m_contact = COLLISION_CONTACT_OVERLAPPING;
             if (point == sphere->m_center) {
-                info->m_kind = PROBE_HIT_COINCIDENT;
+                info->m_kind = COLLISION_HIT_COINCIDENT;
                 info->SetNormal(g_defaultHitNormal);
             } else {
-                info->m_kind = PROBE_HIT_INSIDE;
+                info->m_kind = COLLISION_HIT_INSIDE;
                 info->SetNormal((sphere->m_center - point).Normalized());
             }
         }
@@ -296,8 +296,8 @@ extern "C" bool fn_80034C1C(const Vector3 &point, const UnkSphere_80021C04 *sphe
             info->SetPoint(point + normal * radius);
             info->m_distance = std::sqrt(distanceSq) - radius;
             info->SetSeparation(info->GetDistance() - sphere->m_radius);
-            info->m_kind = PROBE_HIT_FACE;
-            info->field_0x34 = 1;
+            info->m_kind = COLLISION_HIT_FACE;
+            info->m_contact = COLLISION_CONTACT_OVERLAPPING;
             info->SetNormal(normal);
         }
         return true;
@@ -337,8 +337,8 @@ extern "C" bool fn_80034C1C(const Vector3 &point, const UnkSphere_80021C04 *sphe
             info->SetPoint(point + normal * radius);
             info->m_distance = sphere->m_radius;
             info->SetSeparation(0.0f);
-            info->m_kind = PROBE_HIT_FACE;
-            info->field_0x34 = 0;
+            info->m_kind = COLLISION_HIT_FACE;
+            info->m_contact = COLLISION_CONTACT_TOUCHING;
             info->SetNormal(normal);
         }
         return true;

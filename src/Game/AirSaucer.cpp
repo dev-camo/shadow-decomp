@@ -38,6 +38,7 @@ using Player::SetLookAtPositionCommand;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 using SonicteamUSA::System::CharaColli::CharaColliManager;
+using SonicteamUSA::System::Collision::CollisionDetail;
 
 const char *Vehicle::AirSaucer::s_name = "AirSaucer";
 
@@ -203,9 +204,9 @@ void AirSaucer::OnCommand(CharCommand *command) {
 
 void AirSaucer::fn_801B6348(UnkHitArgs_801B6348 &args) {
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
-    UnkProbeHit_8001E9BC *hit = args.m_result->GetHit();
-    Vector3 normal(hit->GetNormal());
-    Vector3 point(hit->GetPoint());
+    CollisionDetail *detail = args.m_result->GetDetail();
+    Vector3 normal(detail->GetNormal());
+    Vector3 point(detail->GetPoint());
 
     if (m_attack.get() != 0 && manager->HasDamageCallback(args.m_result) &&
         !fn_801B67C4().expired()) {

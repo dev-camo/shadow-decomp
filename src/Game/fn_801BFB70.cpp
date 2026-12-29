@@ -16,9 +16,11 @@
 using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 using SonicteamUSA::System::CharaColli::CharaColliBaseCharInfo;
+using SonicteamUSA::System::Collision::CollisionDetail;
 using SonicteamUSA::System::Collision::CollisionFilterRecord;
 using SonicteamUSA::System::Collision::CollisionManager;
 using SonicteamUSA::System::Collision::CollisionResult;
+using SonicteamUSA::System::Collision::CollisionResultIterator;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
 /* What the vehicles' queries pass to IsVehicleObstacle (name inferred): the flags of which an
@@ -33,7 +35,7 @@ struct VehicleFilterParam {
 };
 CHECK_SIZEOF(VehicleFilterParam, 0x14);
 
-/* How far each hit pushes the sphere out along the hit's vector at 0x20 (name inferred). */
+/* How far each hit pushes the sphere out along the hit's normal (name inferred). */
 static const float s_hitSeparation = MetersToUnits(0.002f);
 
 /* The filter of both queries (name inferred): everything that has one of the flags in mask is an
@@ -58,14 +60,14 @@ static bool IsVehicleObstacle(const CollisionFilterRecord *record) {
  * collision objects (behaviour inferred). Each pass tests the remaining motion with
  * FindHitsAlongMotion, which may shorten it, and moves the sphere by what it returns. For every hit
  * of the pass it:
- * - removes from the motion still to do the part that points into the hit's vector at 0x20;
- * - when movement points into that vector, splits movement into its parts along and across the
- *   vector and passes the hit to the vehicle's fn_801B6348. It then zeroes movement when nothing is
+ * - removes from the motion still to do the part that points against the normal of the hit;
+ * - when movement points against the normal, splits movement into its parts along and across the
+ *   normal and passes the hit to the vehicle's fn_801B6348. It then zeroes movement when nothing is
  *   left across, adds -along * (1 + 0.5 * cos) when slide is set, where cos is the cosine between
  *   movement and along, or keeps only the part across;
- * - pushes the sphere out by s_hitSeparation along the vector and, for a hit of kind 1
- *   (fn_80099080) whose point lies within the radius and not behind the vector, out of the hit by
- *   the missing depth;
+ * - pushes the sphere out by s_hitSeparation along the normal and, for a hit that it overlaps
+ *   (GetContact) and whose point still lies inside it, with the centre on the side that the normal
+ *   points to, out of the hit by the missing depth;
  * - counts one of maxHits and stores the hit object's owner in hitOwner.
  * When more than one hit pushed the sphere out by depth, the average of those pushes is taken back
  * off (the division is by that count, so it is at least 2). Another pass follows while motion is
@@ -78,12 +80,12 @@ static bool IsVehicleObstacle(const CollisionFilterRecord *record) {
  * the last hit of the last pass, and empty when that last pass hit nothing (a pass that follows a
  * pass with hits may find none) or the last hit's object is gone or has no owner. The cast of a
  * live hit object to CharaColliBaseCharInfo is not tested: the owner is read through the result
- * (GetOwner), so every collision object that the tests can return must be one. The nodes and hits
- * the vehicle sees belong to the pass's list, which is deleted before this function returns.
+ * (GetOwner), so every collision object that the tests can return must be one. The results and hits
+ * that the vehicle sees belong to the pass's list, which is deleted before this function returns.
  *
  * The sweep tests the iterator against the end marker before using the result.
- * Matching workaround: the inline dereference is inferred. Reading iterator.node directly in the
- * loop or using a reference return and a reference local changes 21 words. Assigning the node in
+ * Matching workaround: the inline dereference is inferred. Reading iterator.m_node directly in the
+ * loop or using a reference return and a reference local changes 21 words. Assigning the result in
  * the condition changes seven. Revisit when the original iterator interface is known. */
 static bool fn_801BFFD8(Vehicle::TVehicleBase *vehicle, u32 mask, Vector3 *position,
                         Vector3 *movement, bool slide, boost::weak_ptr<CharInfo> *hitOwner,
@@ -126,13 +128,13 @@ static bool fn_801BFFD8(Vehicle::TVehicleBase *vehicle, u32 mask, Vector3 *posit
             Vector3 push(0.0f, 0.0f, 0.0f);
             float pushCount = 0.0f;
 
-            for (UnkProbeIterator_80027374 iterator = hits->Begin(); iterator != hits->End();
+            for (CollisionResultIterator iterator = hits->Begin(); iterator != hits->End();
                  iterator++) {
                 CollisionResult *node = *iterator;
-                UnkProbeHit_8001E9BC *probeHit = node->GetHit();
-                Vector3 normal(probeHit->GetNormal());
+                CollisionDetail *detail = node->GetDetail();
+                Vector3 normal(detail->GetNormal());
                 /* Copied but not used afterwards, as in the original (0x801C0190). */
-                Vector3 hitVector(probeHit->GetFaceNormal());
+                Vector3 faceNormal(detail->GetFaceNormal());
 
                 float remainingAlong = Dot(normal, remaining);
                 if (remainingAlong <= 0.0f) {
@@ -164,8 +166,8 @@ static bool fn_801BFFD8(Vehicle::TVehicleBase *vehicle, u32 mask, Vector3 *posit
                 }
 
                 sphere.m_center += normal * s_hitSeparation;
-                if (probeHit->fn_80099080() == 1) {
-                    Vector3 offset = sphere.m_center - probeHit->GetPoint();
+                if (detail->GetContact() == COLLISION_CONTACT_OVERLAPPING) {
+                    Vector3 offset = sphere.m_center - detail->GetPoint();
                     float offsetAlong = Dot(offset, normal);
 
                     if (offsetAlong >= 0.0f &&
@@ -223,9 +225,8 @@ static bool fn_801BFFD8(Vehicle::TVehicleBase *vehicle, u32 mask, Vector3 *posit
 /* Tests the segment with FindHits and returns the distance of the first hit, or -1.0f when there is
  * no hit or that distance is not positive (behaviour inferred). Only for a positive distance does
  * it store the hit's point and normal in hitPoint and hitNormal, each when not null. vehicle may be
- * null. The list's first node comes from GetFirst, which returns null when the first node has
- * NON_OWNING set. The original reads the node's hit without a null check, so a returned list must
- * contain a result. */
+ * null. GetFirst returns null for a list without a result. The original reads the first result's
+ * detail without a null check, so a returned list must contain a result. */
 static float fn_801BFDD0(Vehicle::TVehicleBase *vehicle, Vector3 *hitPoint, Vector3 *hitNormal,
                          const Line *segment, u32 mask, int group) {
     CollisionManager *collisionManager = CollisionManagerSingleton::Instance();
@@ -241,17 +242,17 @@ static float fn_801BFDD0(Vehicle::TVehicleBase *vehicle, Vector3 *hitPoint, Vect
         collisionManager->FindHits(segment, COLLISION_QUERY_ALL, group, IsVehicleObstacle,
                                    reinterpret_cast<std::intptr_t>(&filterParam));
     if (hits != 0) {
-        UnkProbeHit_8001E9BC *hit = hits->GetFirst()->GetHit();
-        float distance = hit->GetDistance();
+        CollisionDetail *detail = hits->GetFirst()->GetDetail();
+        float distance = detail->GetDistance();
 
         if (distance <= 0.0f) {
             distance = -1.0f;
         } else {
             if (hitPoint != 0) {
-                *hitPoint = hit->GetPoint();
+                *hitPoint = detail->GetPoint();
             }
             if (hitNormal != 0) {
-                *hitNormal = hit->GetNormal();
+                *hitNormal = detail->GetNormal();
             }
         }
         delete hits;

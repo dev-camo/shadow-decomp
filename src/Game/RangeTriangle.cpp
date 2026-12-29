@@ -12,6 +12,7 @@
 #include "rw/rpcollis.h"
 
 using Sonicteam::System::Geometry::Line;
+using SonicteamUSA::System::Collision::CollisionHitInfo;
 
 namespace SonicteamUSA {
 namespace System {
@@ -47,7 +48,7 @@ void RangeTriangle::operator delete(void *pointer) {
             block->m_poolNext->m_poolPrev = block->m_poolPrev;
         }
         if (!block->m_poolHeap) {
-            RangeTrianglePool::Instance()->Free(block);
+            RangeTrianglePoolSingleton::Instance()->Free(block);
         } else {
             FreeMemory(block);
         }
@@ -73,26 +74,26 @@ const Vector3 *RangeTriangle::fn_80035E2C() {
 }
 
 bool RangeTriangle::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
-                              UnkProbeHitPart_8001E9E8 *info) {
+                              CollisionHitInfo *info) {
     return false;
 }
 
-bool RangeTriangle::UnkSlot12(const UnkSphere_80021C04 &sphere, UnkProbeHitPart_8001E9E8 *info) {
+bool RangeTriangle::UnkSlot12(const UnkSphere_80021C04 &sphere, CollisionHitInfo *info) {
     return false;
 }
 
-bool RangeTriangle::UnkSlot11(const Line *segment, UnkProbeHitPart_8001E9E8 *info) {
+bool RangeTriangle::UnkSlot11(const Line *segment, CollisionHitInfo *info) {
     return false;
 }
 
-bool RangeTriangle::UnkSlot10(const Line *segment, UnkProbeHitPart_8001E9E8 *info) {
+bool RangeTriangle::UnkSlot10(const Line *segment, CollisionHitInfo *info) {
     return false;
 }
 
 void RangeTriangle::UnkSlot22() {}
 
-bool RangeTriangle::UnkSlot17(RangeBase *other, UnkProbeHitPart_8001E9E8 *info,
-                              UnkProbeHitPart_8001E9E8 *otherInfo) {
+bool RangeTriangle::UnkSlot17(RangeBase *other, CollisionHitInfo *info,
+                              CollisionHitInfo *otherInfo) {
     return false;
 }
 

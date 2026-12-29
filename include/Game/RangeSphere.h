@@ -53,23 +53,23 @@ class RangeSphere : public RangeBase {
     virtual ~RangeSphere();
     /* Segment tests against the sphere around the vector at 0x4 (fn_800356A4 and fn_80035840). */
     virtual bool UnkSlot10(const Sonicteam::System::Geometry::Line *segment,
-                           UnkProbeHitPart_8001E9E8 *info);
+                           Collision::CollisionHitInfo *info);
     virtual bool UnkSlot11(const Sonicteam::System::Geometry::Line *segment,
-                           UnkProbeHitPart_8001E9E8 *info);
+                           Collision::CollisionHitInfo *info);
     /* Sphere tests against the sphere around the vector at 0x4 (fn_80035010 and fn_80034C1C). */
-    virtual bool UnkSlot12(const UnkSphere_80021C04 &sphere, UnkProbeHitPart_8001E9E8 *info);
+    virtual bool UnkSlot12(const UnkSphere_80021C04 &sphere, Collision::CollisionHitInfo *info);
     virtual bool UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
-                           UnkProbeHitPart_8001E9E8 *info);
+                           Collision::CollisionHitInfo *info);
     /* Empty in this class. */
     virtual void DrawDebug();
     /* Runs the test for other's kind (RangeBase's word at 0x14) from the table at 0x805E36F0,
      * which holds only the sphere test (kind 0). other must be a sphere, unchecked. */
     virtual bool UnkSlot16(RangeBase *other);
     /* For a sphere other (kind 0; false for any other kind), tests each side's sphere against the
-     * other side through UnkSlot12 for each hit record that is not null, and returns the last
-     * result (false when both records are null). */
-    virtual bool UnkSlot17(RangeBase *other, UnkProbeHitPart_8001E9E8 *info,
-                           UnkProbeHitPart_8001E9E8 *otherInfo);
+     * other side through UnkSlot12 for each info that is not null, and returns the last result
+     * (false when both are null). */
+    virtual bool UnkSlot17(RangeBase *other, Collision::CollisionHitInfo *info,
+                           Collision::CollisionHitInfo *otherInfo);
     /* Places the centre at position, rotated by rotation in the given order when bit 0 of the
      * byte at 0x18 is set and rotation is not zero, and stores it in RangeBase's vector at 0x4. */
     virtual void UnkSlot18(const Vector3 *position, const Angle3 *rotation, RotateOrder order);

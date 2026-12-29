@@ -9,8 +9,10 @@
 #include "Game/NearZero.h"
 
 using Sonicteam::System::Geometry::Line;
+using SonicteamUSA::System::Collision::CollisionDetail;
 using SonicteamUSA::System::Collision::CollisionFilterRecord;
 using SonicteamUSA::System::Collision::CollisionManager;
+using SonicteamUSA::System::Collision::CollisionResultIterator;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
 namespace {
@@ -32,16 +34,16 @@ unsigned int FindEnemyGround(const Vector3 *position, float *height, Vector3 *no
         &segment, flags, group, FilterEnemyGround, 0);
     unsigned int result = 0;
     if (hits != 0 && hits->Size() > 0) {
-        for (UnkProbeIterator_80027374 it(hits->Begin()); it != hits->End(); ++it) {
-            UnkProbeHit_8001E9BC *hit = it.node->GetHit();
-            if (hit != 0 && hit->GetKind() != PROBE_HIT_INSIDE) {
+        for (CollisionResultIterator it(hits->Begin()); it != hits->End(); ++it) {
+            CollisionDetail *detail = (*it)->GetDetail();
+            if (detail != 0 && detail->GetKind() != COLLISION_HIT_INSIDE) {
                 if (height != 0) {
-                    *height = hit->GetPoint().y;
+                    *height = detail->GetPoint().y;
                 }
                 if (normal != 0) {
-                    *normal = hit->GetFaceNormal();
+                    *normal = detail->GetFaceNormal();
                 }
-                result = it.node->GetRangeFlags();
+                result = (*it)->GetRangeFlags();
                 break;
             }
         }
@@ -67,13 +69,13 @@ void EnemyWallProbe::Update(const Vector3 &nextPosition) {
         collisionManager->FindHits(&m_sphere, COLLISION_QUERY_LAND, CULLING_GROUP_ALL, 0, 0, 0);
     if (hits != 0) {
         RemoveSharedEdgeHits(hits);
-        for (UnkProbeIterator_80027374 it(hits->Begin()); it != hits->End(); ++it) {
-            UnkProbeHit_8001E9BC *hit = it.node->GetHit();
-            if (hit != 0) {
-                Vector3 normal = hit->GetFaceNormal();
+        for (CollisionResultIterator it(hits->Begin()); it != hits->End(); ++it) {
+            CollisionDetail *detail = (*it)->GetDetail();
+            if (detail != 0) {
+                Vector3 normal = detail->GetFaceNormal();
                 if (normal.y < 0.5f) {
                     Vector3 displacement = collisionManager->GetPushOutVector(
-                        hit, &m_sphere.m_center, m_sphere.m_radius);
+                        detail, &m_sphere.m_center, m_sphere.m_radius);
                     displacement.y = 0.0f;
                     m_displacement += displacement;
                     touched = true;

@@ -21,11 +21,14 @@
 #include <cmath>
 
 using Sonicteam::System::Geometry::Line;
+using SonicteamUSA::System::Collision::CollisionDetail;
 using SonicteamUSA::System::Collision::CollisionFilter;
 using SonicteamUSA::System::Collision::CollisionFilterRecord;
+using SonicteamUSA::System::Collision::CollisionHitInfo;
 using SonicteamUSA::System::Collision::CollisionManager;
 using SonicteamUSA::System::Collision::CollisionPlaneList;
 using SonicteamUSA::System::Collision::CollisionResult;
+using SonicteamUSA::System::Collision::CollisionResultIterator;
 using SonicteamUSA::System::Collision::CollisionResultList;
 using SonicteamUSA::System::Range::RangeTriangle;
 
@@ -231,10 +234,11 @@ CollisionResult *CollisionManager::FindNearestHitInWorld(RpWorld *rpWorld, const
         length = Distance(segment->start, segment->end);
     }
     RangeTriangle *range = new RangeTriangle(&s_nearestTriangle, s_nearestFlags);
-    UnkProbeHitPart_8001E9E8 part(ToVector3(&point), *range->fn_80035E2C(), PROBE_HIT_FACE, -1, 1,
-                                  Vector3(0.0f, 0.0f, 0.0f), length * nearest, length * nearest);
-    UnkProbeHit_8001E9BC *hit = new UnkProbeHit_8001E9BC(range, part);
-    CollisionResult *result = new CollisionResult(range, hit, 0);
+    CollisionHitInfo info(ToVector3(&point), *range->fn_80035E2C(), COLLISION_HIT_FACE, -1,
+                          COLLISION_CONTACT_OVERLAPPING, Vector3(0.0f, 0.0f, 0.0f),
+                          length * nearest, length * nearest);
+    CollisionDetail *detail = new CollisionDetail(range, info);
+    CollisionResult *result = new CollisionResult(range, detail, 0);
     if (fraction != 0) {
         *fraction = nearest;
     }
@@ -390,11 +394,11 @@ static RpCollisionTriangle *OnSphereTriangle(RpIntersection *intersection, RpWor
  * squared distance (name inferred; static because the North American Xbox release passes its
  * arguments at 0x2EAC0 in registers, as its compiler does only for a function that no other file
  * can call). closest, unless it is 0, receives that point. kind and index receive what it lies on:
- * PROBE_HIT_EDGE and edgeIndex between the two ends, PROBE_HIT_CORNER and startIndex or endIndex at
- * one of them. */
+ * COLLISION_HIT_EDGE and edgeIndex between the two ends, COLLISION_HIT_CORNER and startIndex or
+ * endIndex at one of them. */
 static float FindNearestPointOnEdge(const Vector3 *point, RwV3d start, RwV3d end, Vector3 *closest,
                                     int startIndex, int edgeIndex, int endIndex,
-                                    UnkProbeHitKind_8001E9E8 *kind, int *index) {
+                                    CollisionHitKind *kind, int *index) {
     Vector3 direction(end.x - start.x, end.y - start.y, end.z - start.z);
     Vector3 toPoint(point->x - start.x, point->y - start.y, point->z - start.z);
     float t = Dot(toPoint, direction);
@@ -404,7 +408,7 @@ static float FindNearestPointOnEdge(const Vector3 *point, RwV3d start, RwV3d end
             if (closest != 0) {
                 *closest = ToVector3(&end);
             }
-            *kind = PROBE_HIT_CORNER;
+            *kind = COLLISION_HIT_CORNER;
             *index = endIndex;
             return DistanceSquared(*point, ToVector3(&end));
         }
@@ -412,14 +416,14 @@ static float FindNearestPointOnEdge(const Vector3 *point, RwV3d start, RwV3d end
         if (closest != 0) {
             *closest = nearest;
         }
-        *kind = PROBE_HIT_EDGE;
+        *kind = COLLISION_HIT_EDGE;
         *index = edgeIndex;
         return DistanceSquared(*point, nearest);
     }
     if (closest != 0) {
         *closest = ToVector3(&start);
     }
-    *kind = PROBE_HIT_CORNER;
+    *kind = COLLISION_HIT_CORNER;
     *index = startIndex;
     return toPoint.LengthSquared();
 }
@@ -431,12 +435,12 @@ Line::Line(const Vector3 &start, const Vector3 &end) : start(start), end(end) {}
  * triangle's plane, divided by the radius and negative behind the triangle.
  *
  * The centre's projection onto the plane decides what is hit. Inside the triangle it is the face,
- * at the projection (PROBE_HIT_COINCIDENT when the centre lies in the plane). Outside it is the
+ * at the projection (COLLISION_HIT_COINCIDENT when the centre lies in the plane). Outside it is the
  * nearest point of an edge or a corner; index is then the number of the edge, 0 from corner 0 to 1,
  * 1 from 0 to 2 and 2 from 1 to 2, or of the corner.
  *
  * With a negative distance only a face counts, and it goes to s_negativeHits when the query has
- * that list. Every other hit goes to s_hits, which the first one creates. The new range, hit and
+ * that list. Every other hit goes to s_hits, which the first one creates. The new range, detail and
  * result are used without null checks; their operators new take a pool block or a heap block and
  * write through it unchecked themselves. */
 void CollisionManager::AddTriangleHit(RpIntersection *intersection, RpWorldSector *sector,
@@ -446,7 +450,7 @@ void CollisionManager::AddTriangleHit(RpIntersection *intersection, RpWorldSecto
     int index = 0;
     float u;
     float v;
-    UnkProbeHitKind_8001E9E8 kind;
+    CollisionHitKind kind;
     float depth = intersection->t.sphere.radius * distance;
     RwV3d projected;
     projected.x = triangle->normal.x * -depth;
@@ -475,7 +479,7 @@ void CollisionManager::AddTriangleHit(RpIntersection *intersection, RpWorldSecto
     if (u < -0.0001f) {
         if (v < -0.0001f) {
             Vector3 closest1;
-            UnkProbeHitKind_8001E9E8 kind1;
+            CollisionHitKind kind1;
             int index1;
             float distance1 =
                 FindNearestPointOnEdge(&point, *triangle->vertices[0], *triangle->vertices[1],
@@ -493,7 +497,7 @@ void CollisionManager::AddTriangleHit(RpIntersection *intersection, RpWorldSecto
             }
         } else if (u + v > 1.0001f) {
             Vector3 closest1;
-            UnkProbeHitKind_8001E9E8 kind1;
+            CollisionHitKind kind1;
             int index1;
             float distance1 =
                 FindNearestPointOnEdge(&point, *triangle->vertices[2], *triangle->vertices[0],
@@ -512,13 +516,13 @@ void CollisionManager::AddTriangleHit(RpIntersection *intersection, RpWorldSecto
         } else {
             Line edge(ToVector3(triangle->vertices[0]), ToVector3(triangle->vertices[2]));
             nearest = DistanceToSegment(&point, &edge, &closest);
-            kind = PROBE_HIT_EDGE;
+            kind = COLLISION_HIT_EDGE;
             index = 1;
         }
     } else if (v < -0.0001f) {
         if (u + v > 1.0001f) {
             Vector3 closest1;
-            UnkProbeHitKind_8001E9E8 kind1;
+            CollisionHitKind kind1;
             int index1;
             float distance1 =
                 FindNearestPointOnEdge(&point, *triangle->vertices[1], *triangle->vertices[0],
@@ -537,28 +541,28 @@ void CollisionManager::AddTriangleHit(RpIntersection *intersection, RpWorldSecto
         } else {
             Line edge(ToVector3(triangle->vertices[0]), ToVector3(triangle->vertices[1]));
             nearest = DistanceToSegment(&point, &edge, &closest);
-            kind = PROBE_HIT_EDGE;
+            kind = COLLISION_HIT_EDGE;
             index = 0;
         }
     } else if (u + v > 1.0001f) {
         Line edge(ToVector3(triangle->vertices[1]), ToVector3(triangle->vertices[2]));
         nearest = DistanceToSegment(&point, &edge, &closest);
-        kind = PROBE_HIT_EDGE;
+        kind = COLLISION_HIT_EDGE;
         index = 2;
     } else {
         nearest = std::fabs(depth);
         closest = point - ToVector3(&triangle->normal) * depth;
-        kind = depth == 0.0f ? PROBE_HIT_COINCIDENT : PROBE_HIT_FACE;
+        kind = depth == 0.0f ? COLLISION_HIT_COINCIDENT : COLLISION_HIT_FACE;
         index = 0;
     }
 
     CollisionResult *result;
-    if (kind == PROBE_HIT_EDGE || kind == PROBE_HIT_CORNER) {
-        UnkProbeHitPart_8001E9E8 part(closest, g_defaultHitNormal, kind, index, 1,
-                                      *range->fn_80035E2C(), nearest,
-                                      nearest - intersection->t.sphere.radius);
-        UnkProbeHit_8001E9BC *hit = new UnkProbeHit_8001E9BC(range, part);
-        result = new CollisionResult(range, hit, 0);
+    if (kind == COLLISION_HIT_EDGE || kind == COLLISION_HIT_CORNER) {
+        CollisionHitInfo info(closest, g_defaultHitNormal, kind, index,
+                              COLLISION_CONTACT_OVERLAPPING, *range->fn_80035E2C(), nearest,
+                              nearest - intersection->t.sphere.radius);
+        CollisionDetail *detail = new CollisionDetail(range, info);
+        result = new CollisionResult(range, detail, 0);
     } else {
         /* Matching workaround: the original builds the zero vector and fetches the normal before it
          * reads kind and index for the constructor. Passing either expression directly reads kind
@@ -566,17 +570,17 @@ void CollisionManager::AddTriangleHit(RpIntersection *intersection, RpWorldSecto
          * the original form of this branch is found. */
         const Vector3 &zero = Vector3(0.0f, 0.0f, 0.0f);
         const Vector3 &normal = *range->fn_80035E2C();
-        UnkProbeHitPart_8001E9E8 part(closest, normal, kind, index, 1, zero, nearest,
-                                      nearest - intersection->t.sphere.radius);
-        UnkProbeHit_8001E9BC *hit = new UnkProbeHit_8001E9BC(range, part);
-        result = new CollisionResult(range, hit, 0);
+        CollisionHitInfo info(closest, normal, kind, index, COLLISION_CONTACT_OVERLAPPING, zero,
+                              nearest, nearest - intersection->t.sphere.radius);
+        CollisionDetail *detail = new CollisionDetail(range, info);
+        result = new CollisionResult(range, detail, 0);
     }
 
     if (distance < 0.0f && s_negativeHits != 0) {
-        if (kind == PROBE_HIT_FACE) {
-            UnkProbeHit_8001E9BC *hit = result->GetHit();
-            hit->m_info.m_distance = distance * intersection->t.sphere.radius;
-            hit->m_info.SetSeparation((distance - 1.0f) * intersection->t.sphere.radius);
+        if (kind == COLLISION_HIT_FACE) {
+            CollisionDetail *detail = result->GetDetail();
+            detail->m_info.m_distance = distance * intersection->t.sphere.radius;
+            detail->m_info.SetSeparation((distance - 1.0f) * intersection->t.sphere.radius);
             s_negativeHits->InsertByDistance(result);
         } else if (result != 0) {
             delete result;
@@ -630,12 +634,12 @@ static inline float SquaredLength(const RwV3d *vector) {
  * a sector the world walk's own copy of it is rebuilt too. When a hit leaves motion shorter than
  * 0.001 the sphere rests: hits is deleted and set to null, and the remaining triangles go to
  * fn_80024AC8 with the motion it started with. Each hit becomes a new RangeTriangle,
- * UnkProbeHit_8001E9BC and CollisionResult, inserted into hits with fn_80026BF4 while moving or
- * fn_80026EA0 once resting; the first one creates the list. Returns hits. rpWorld, sphere and
+ * CollisionDetail and CollisionResult, inserted into hits with InsertNearest while moving or
+ * InsertBySortKey once resting; the first one creates the list. Returns hits. rpWorld, sphere and
  * motion must be valid and a new list is used without a null check. A sector with any user data
  * array (fn_80452C04 nonzero) must have a flag word for each triangle in array 0, and a non-null
- * hits passed in must have a first node if the sphere comes to rest, because the range of that node
- * is cast (all unchecked). */
+ * hits passed in must have a first result if the sphere comes to rest, because the range of that
+ * result is cast (all unchecked). */
 CollisionResultList *
 CollisionManager::SweepSphereInWorld(RpWorld *rpWorld, RwSphere *sphere, RwV3d *motion,
                                      CollisionPlaneList *planes, CollisionResultList *previous,
@@ -677,9 +681,9 @@ CollisionManager::SweepSphereInWorld(RpWorld *rpWorld, RwSphere *sphere, RwV3d *
                 RwInt32 triIndex = (tree->map != NULL) ? tree->map[i] : i;
                 RpTriangle *triangle = &triangles[triIndex];
                 RwV3d *corners[3];
-                RwV3d contact;
+                RwV3d contactPoint;
                 float distance;
-                UnkProbeHitKind_8001E9E8 kind;
+                CollisionHitKind kind;
                 int index;
 
                 corners[0] = &vertices[triangle->vertIndex[0]];
@@ -695,11 +699,12 @@ CollisionManager::SweepSphereInWorld(RpWorld *rpWorld, RwSphere *sphere, RwV3d *
 
                 bool found;
                 if (resting) {
-                    found = fn_80024AC8(sphere, corners, &contact, &distance, &kind, &index, planes,
-                                        previous, radius, &startMotion, useObjectHits, false);
+                    found =
+                        fn_80024AC8(sphere, corners, &contactPoint, &distance, &kind, &index,
+                                    planes, previous, radius, &startMotion, useObjectHits, false);
                 } else {
-                    found = fn_800221A8(sphere, motion, corners, &contact, &distance, &kind, &index,
-                                        planes, radius, previous, useObjectHits);
+                    found = fn_800221A8(sphere, motion, corners, &contactPoint, &distance, &kind,
+                                        &index, planes, radius, previous, useObjectHits);
                 }
                 if (!found) {
                     continue;
@@ -712,8 +717,8 @@ CollisionManager::SweepSphereInWorld(RpWorld *rpWorld, RwSphere *sphere, RwV3d *
                 if (!resting && SquaredLength(motion) < 0.001f * 0.001f) {
                     if (hits != 0) {
                         /* The original casts the first hit's range and discards the result. */
-                        UnkProbeIterator_80027374 first(hits->Begin());
-                        (void)dynamic_cast<RangeTriangle *>((*first)->field_0xC);
+                        CollisionResultIterator first(hits->Begin());
+                        (void)dynamic_cast<RangeTriangle *>((*first)->m_range);
                     }
                     resting = true;
                     if (hits != 0) {
@@ -748,39 +753,37 @@ CollisionManager::SweepSphereInWorld(RpWorld *rpWorld, RwSphere *sphere, RwV3d *
                 collTri.normal.y *= recipLength;
                 collTri.normal.z *= recipLength;
 
-                /* 0 when the hit lies within 0.001 of the sphere's surface */
-                int outside;
+                CollisionContact contact;
                 if (radius - 0.001f <= distance && distance <= radius + 0.001f) {
-                    outside = 0;
+                    contact = COLLISION_CONTACT_TOUCHING;
                 } else {
-                    outside = 1;
+                    contact = COLLISION_CONTACT_OVERLAPPING;
                 }
                 RangeTriangle *range = new RangeTriangle(&collTri, flags);
-                UnkProbeHit_8001E9BC *hit;
-                if (kind == PROBE_HIT_EDGE || kind == PROBE_HIT_CORNER) {
-                    Vector3 point(ToVector3(&contact));
+                CollisionDetail *detail;
+                if (kind == COLLISION_HIT_EDGE || kind == COLLISION_HIT_CORNER) {
+                    Vector3 point(ToVector3(&contactPoint));
                     /* the sphere's centre at the end of motion */
                     Vector3 end(sphere->center.x + motion->x, sphere->center.y + motion->y,
                                 sphere->center.z + motion->z);
                     /* the direction from the hit to that centre */
-                    UnkProbeHitPart_8001E9E8 part(point, (end - point).Normalized(), kind, index,
-                                                  outside, ToVector3(&collTri.normal), distance,
-                                                  distance - radius);
-                    hit = new UnkProbeHit_8001E9BC(range, part, SquaredLength(motion));
+                    CollisionHitInfo info(point, (end - point).Normalized(), kind, index, contact,
+                                          ToVector3(&collTri.normal), distance, distance - radius);
+                    detail = new CollisionDetail(range, info, SquaredLength(motion));
                 } else {
-                    UnkProbeHitPart_8001E9E8 part(ToVector3(&contact), ToVector3(&collTri.normal),
-                                                  kind, index, outside, Vector3(0.0f, 0.0f, 0.0f),
-                                                  distance, distance - radius);
-                    hit = new UnkProbeHit_8001E9BC(range, part, SquaredLength(motion));
+                    CollisionHitInfo info(ToVector3(&contactPoint), ToVector3(&collTri.normal),
+                                          kind, index, contact, Vector3(0.0f, 0.0f, 0.0f), distance,
+                                          distance - radius);
+                    detail = new CollisionDetail(range, info, SquaredLength(motion));
                 }
-                CollisionResult *result = new CollisionResult(range, hit, 0);
+                CollisionResult *result = new CollisionResult(range, detail, 0);
                 if (hits == 0) {
                     hits = new CollisionResultList;
                     hits->PushFront(result);
                 } else if (resting) {
-                    hits->fn_80026EA0(result);
+                    hits->InsertBySortKey(result);
                 } else {
-                    hits->fn_80026BF4(result);
+                    hits->InsertNearest(result);
                 }
             }
             if (branchHit) {
@@ -802,32 +805,33 @@ void RemoveSharedEdgeHits(CollisionResultList *hits) {
     if (hits == 0) {
         return;
     }
-    UnkProbeIterator_80027374 other;
-    UnkProbeIterator_80027374 it;
-    UnkProbeIterator_80027374 current;
-    for (it = UnkProbeIterator_80027374(hits->Begin()); it != hits->End();) {
+    CollisionResultIterator other;
+    CollisionResultIterator it;
+    CollisionResultIterator current;
+    for (it = CollisionResultIterator(hits->Begin()); it != hits->End();) {
         current = it;
         it++;
-        UnkProbeHit_8001E9BC *hit = current.node->GetHit();
-        RangeTriangle *triangle = static_cast<RangeTriangle *>(current.node->field_0xC);
+        CollisionDetail *detail = (*current)->GetDetail();
+        RangeTriangle *triangle = static_cast<RangeTriangle *>((*current)->m_range);
         if (triangle == 0 || triangle->field_0x14 != -1) {
             continue;
         }
-        UnkProbeHitKind_8001E9E8 kind = hit->GetKind();
-        if (kind != PROBE_HIT_EDGE && kind != PROBE_HIT_CORNER) {
+        CollisionHitKind kind = detail->GetKind();
+        if (kind != COLLISION_HIT_EDGE && kind != COLLISION_HIT_CORNER) {
             continue;
         }
         for (other = it; other != hits->End(); other++) {
-            RangeTriangle *face = static_cast<RangeTriangle *>(other.node->field_0xC);
-            UnkProbeHit_8001E9BC *faceHit = other.node->GetHit();
-            if (face == 0 || face->field_0x14 != -1 || faceHit->GetKind() != PROBE_HIT_FACE) {
+            RangeTriangle *face = static_cast<RangeTriangle *>((*other)->m_range);
+            CollisionDetail *faceDetail = (*other)->GetDetail();
+            if (face == 0 || face->field_0x14 != -1 ||
+                faceDetail->GetKind() != COLLISION_HIT_FACE) {
                 continue;
             }
             /* The index of the edge or corner that was hit. It must be 0 to 2: for any other value
              * the edge ends below are read uninitialised and fn_80035F0C reads outside the vertices
              * (unchecked). */
-            int index = hit->GetIndex();
-            if (kind == PROBE_HIT_EDGE) {
+            int index = detail->GetIndex();
+            if (kind == COLLISION_HIT_EDGE) {
                 Vector3 edgeStart;
                 Vector3 edgeEnd;
                 switch (index) {
@@ -852,8 +856,8 @@ void RemoveSharedEdgeHits(CollisionResultList *hits) {
                     if ((edgeStart == faceStart && edgeEnd == faceEnd) ||
                         (edgeStart == faceEnd && edgeEnd == faceStart)) {
                         hits->Erase(current);
-                        /* Leaves both inner loops for the next node; a flag tested by the
-                         * loops does not give the original's direct branch. */
+                        /* Leaves both inner loops for the next result; a flag tested by the loops
+                         * does not give the original's direct branch. */
                         goto next;
                     }
                 }
@@ -873,20 +877,20 @@ void RemoveSharedEdgeHits(CollisionResultList *hits) {
     }
 }
 
-Vector3 CollisionManager::GetPushOutVector(UnkProbeHit_8001E9BC *hit, const Vector3 *center,
+Vector3 CollisionManager::GetPushOutVector(CollisionDetail *detail, const Vector3 *center,
                                            float radius) {
-    const UnkProbeHitPart_8001E9E8 *part = &hit->m_info;
-    switch (hit->GetKind()) {
-    case PROBE_HIT_FACE:
-    case PROBE_HIT_INSIDE:
-    case PROBE_HIT_COINCIDENT:
-        return hit->GetFaceNormal() * -part->GetSeparation();
-    case PROBE_HIT_EDGE:
-    case PROBE_HIT_CORNER: {
-        float along = Dot(-hit->GetFaceNormal(), hit->GetPoint() - *center);
-        Vector3 nearest = hit->GetPoint() + hit->GetFaceNormal() * along;
+    const CollisionHitInfo *info = &detail->m_info;
+    switch (detail->GetKind()) {
+    case COLLISION_HIT_FACE:
+    case COLLISION_HIT_INSIDE:
+    case COLLISION_HIT_COINCIDENT:
+        return detail->GetFaceNormal() * -info->GetSeparation();
+    case COLLISION_HIT_EDGE:
+    case COLLISION_HIT_CORNER: {
+        float along = Dot(-detail->GetFaceNormal(), detail->GetPoint() - *center);
+        Vector3 nearest = detail->GetPoint() + detail->GetFaceNormal() * along;
         float depth = std::sqrt(radius * radius - DistanceSquared(nearest, *center));
-        return hit->GetFaceNormal() * (depth - along);
+        return detail->GetFaceNormal() * (depth - along);
     }
     default:
         return Vector3(0.0f, 0.0f, 0.0f);

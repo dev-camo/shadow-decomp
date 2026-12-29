@@ -58,12 +58,12 @@ class RangeCylinder : public RangeBase {
     virtual void UnkSlot8(float x, float y, float z);
     virtual ~RangeCylinder();
     virtual bool UnkSlot10(const Sonicteam::System::Geometry::Line *segment,
-                           UnkProbeHitPart_8001E9E8 *info);
+                           Collision::CollisionHitInfo *info);
     virtual bool UnkSlot11(const Sonicteam::System::Geometry::Line *segment,
-                           UnkProbeHitPart_8001E9E8 *info);
-    virtual bool UnkSlot12(const UnkSphere_80021C04 &sphere, UnkProbeHitPart_8001E9E8 *info);
+                           Collision::CollisionHitInfo *info);
+    virtual bool UnkSlot12(const UnkSphere_80021C04 &sphere, Collision::CollisionHitInfo *info);
     virtual bool UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
-                           UnkProbeHitPart_8001E9E8 *info);
+                           Collision::CollisionHitInfo *info);
     /* Empty in this class. */
     virtual void DrawDebug();
     /* Runs the test for other's kind (RangeBase's word at 0x14) from the table at 0x8051CBC8:
@@ -73,8 +73,8 @@ class RangeCylinder : public RangeBase {
     /* For a sphere (kind 0) and a non-null otherInfo, tests the sphere of other's centre and
      * radius (its UnkSlot4) against the cylinder through UnkSlot12, storing the hit in otherInfo;
      * false for the other kinds. info is not used. */
-    virtual bool UnkSlot17(RangeBase *other, UnkProbeHitPart_8001E9E8 *info,
-                           UnkProbeHitPart_8001E9E8 *otherInfo);
+    virtual bool UnkSlot17(RangeBase *other, Collision::CollisionHitInfo *info,
+                           Collision::CollisionHitInfo *otherInfo);
     /* Rebuilds the world matrix from the cylinder's centre and rotation placed at position and
      * rotation in the given order, stores its translation in RangeBase's vector at 0x4 and its
      * inverse at 0x80, then updates the axis (fn_8003286C). */
@@ -103,11 +103,11 @@ class RangeCylinder : public RangeBase {
     /* Tests segment against the cylinder, for UnkSlot10 and UnkSlot11 after their bounding tests
      * (0x800342C4; placeholder name). info may be null. */
     bool fn_800342C4(const Sonicteam::System::Geometry::Line *segment,
-                     UnkProbeHitPart_8001E9E8 *info);
+                     Collision::CollisionHitInfo *info);
     /* Tests segment against the cylinder's side (0x80033960; placeholder name). info may be
      * null. */
     bool fn_80033960(const Sonicteam::System::Geometry::Line *segment,
-                     UnkProbeHitPart_8001E9E8 *info);
+                     Collision::CollisionHitInfo *info);
     /* The parts of UnkSlot13, the test of a sphere at sphere moving by motion. start, end and delta
      * are the sphere's centre before and after the move and the move itself, in the cylinder's
      * space. Each returns whether the sphere hits; on a hit it scales motion to the move up to the
@@ -118,13 +118,13 @@ class RangeCylinder : public RangeBase {
      * of the cap at capZ (0x80033548). All placeholder names. The pointers other than info must be
      * non-null, unchecked. */
     bool fn_80032B54(const UnkSphere_80021C04 *sphere, Vector3 *motion, const Vector3 *start,
-                     const Vector3 *end, const Vector3 *delta, UnkProbeHitPart_8001E9E8 *info);
+                     const Vector3 *end, const Vector3 *delta, Collision::CollisionHitInfo *info);
     bool fn_80033258(const UnkSphere_80021C04 *sphere, Vector3 *motion, const Vector3 *start,
-                     const Vector3 *end, const Vector3 *delta, UnkProbeHitPart_8001E9E8 *info);
+                     const Vector3 *end, const Vector3 *delta, Collision::CollisionHitInfo *info);
     bool fn_800333D8(const UnkSphere_80021C04 *sphere, Vector3 *motion, const Vector3 *start,
-                     const Vector3 *end, const Vector3 *delta, UnkProbeHitPart_8001E9E8 *info);
+                     const Vector3 *end, const Vector3 *delta, Collision::CollisionHitInfo *info);
     bool fn_80033548(const UnkSphere_80021C04 *sphere, Vector3 *motion, const Vector3 *start,
-                     const Vector3 *delta, UnkProbeHitPart_8001E9E8 *info, float capZ);
+                     const Vector3 *delta, Collision::CollisionHitInfo *info, float capZ);
 
     /* 0x2C */ UnkCylinder_80034854 m_cylinder;
     /* 0x50 */ Matrix34 m_world;

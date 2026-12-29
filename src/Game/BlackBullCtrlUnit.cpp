@@ -500,7 +500,7 @@ bool BlackBullCtrlUnit_FireBall::Update(float arg) {
     CollisionResultList *hits = CollisionManagerSingleton::Instance()->FindHits(
         &segment, COLLISION_QUERY_LAND, CULLING_GROUP_ENEMY_ATTACK, 0, 0);
     if (hits != 0) {
-        m_position = hits->GetFirst()->GetHit()->GetPoint();
+        m_position = hits->GetFirst()->GetDetail()->GetPoint();
         landed = true;
         delete hits;
     }

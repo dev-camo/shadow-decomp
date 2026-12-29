@@ -5,14 +5,13 @@
 #include "Game/AllocateMemory.h"
 #include "Game/RotateOrder.h"
 #include "Game/Singleton.h"
-#include "Game/UnkPool_8001FD6C.h"
+#include "Game/ObjectPool.h"
 #include "Game/Geometry.h"
 #include "rw/rwcore.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
 
 struct RpCollisionTriangle;
-struct UnkProbeHitPart_8001E9E8;
 struct Angle3;
 struct UnkSphere_80021C04;
 
@@ -28,11 +27,12 @@ namespace Range {
  * slots return the zero vector or rotation, false, or do nothing. */
 class RangeTriangle : public RangeBase {
   public:
-    /* Takes a block from RangeTrianglePool's pool, or from AllocateMemory when the pool has none
-     * left, the same way as UnkProbeHit_8001E9BC's (0x8001FFA4). */
+    /* Takes a block from RangeTrianglePoolSingleton's pool, or from AllocateMemory when the pool
+     * has none left, the same way as CollisionDetail's (0x8001FFA4). */
     static void *operator new(size_t size);
-    /* Unlinks the block from its neighbours and gives a pool block back to RangeTrianglePool's free
-     * list, or frees a heap block with FreeMemory (0x80035FA0). */
+    /* Unlinks the block from its neighbours and gives a pool block back to
+     * RangeTrianglePoolSingleton's free list, or frees a heap block with FreeMemory
+     * (0x80035FA0). */
     static void operator delete(void *block);
     /* The pool's blocks (0x80036158). */
     RangeTriangle();
@@ -52,15 +52,15 @@ class RangeTriangle : public RangeBase {
     virtual void UnkSlot8(float x, float y, float z);
     virtual ~RangeTriangle();
     virtual bool UnkSlot10(const Sonicteam::System::Geometry::Line *segment,
-                           UnkProbeHitPart_8001E9E8 *info);
+                           Collision::CollisionHitInfo *info);
     virtual bool UnkSlot11(const Sonicteam::System::Geometry::Line *segment,
-                           UnkProbeHitPart_8001E9E8 *info);
-    virtual bool UnkSlot12(const UnkSphere_80021C04 &sphere, UnkProbeHitPart_8001E9E8 *info);
+                           Collision::CollisionHitInfo *info);
+    virtual bool UnkSlot12(const UnkSphere_80021C04 &sphere, Collision::CollisionHitInfo *info);
     virtual bool UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
-                           UnkProbeHitPart_8001E9E8 *info);
+                           Collision::CollisionHitInfo *info);
     virtual bool UnkSlot16(RangeBase *other);
-    virtual bool UnkSlot17(RangeBase *other, UnkProbeHitPart_8001E9E8 *info,
-                           UnkProbeHitPart_8001E9E8 *otherInfo);
+    virtual bool UnkSlot17(RangeBase *other, Collision::CollisionHitInfo *info,
+                           Collision::CollisionHitInfo *otherInfo);
     virtual void UnkSlot18(const Vector3 *position, const Angle3 *rotation, RotateOrder order);
     virtual void UnkSlot19(const Matrix34 *matrix);
     virtual void UnkSlot20();
@@ -68,8 +68,8 @@ class RangeTriangle : public RangeBase {
      * and return type are unknown (none assumed). */
     virtual void UnkSlot22();
 
-    /* The pool's free-list links and whether the block came from the heap, as in
-     * UnkProbeHit_8001E9BC (only the default constructor clears the links). */
+    /* The pool's free-list links and whether the block came from the heap, as in CollisionDetail
+     * (only the default constructor clears the links). */
     /* 0x2C */ RangeTriangle *m_poolPrev;
     /* 0x30 */ RangeTriangle *m_poolNext;
     /* 0x34 */ bool m_poolHeap;
@@ -88,16 +88,16 @@ CHECK_SIZEOF(RangeTriangle, 0x6C);
 /* Instance() and Create() are kept in Game/CollisionManager.cpp's object (USA (GUPE8P) 0x80020054
  * and 0x80020088, the pool at 0x80570CAC). */
 typedef Sonicteam::System::Singleton<
-    UnkPool_8001FD6C<SonicteamUSA::System::Range::RangeTriangle>,
-    Sonicteam::System::CreateStatic<UnkPool_8001FD6C<SonicteamUSA::System::Range::RangeTriangle> > >
-    RangeTrianglePool;
+    ObjectPool<SonicteamUSA::System::Range::RangeTriangle>,
+    Sonicteam::System::CreateStatic<ObjectPool<SonicteamUSA::System::Range::RangeTriangle> > >
+    RangeTrianglePoolSingleton;
 
 namespace SonicteamUSA {
 namespace System {
 namespace Range {
 inline void *RangeTriangle::operator new(size_t size) {
     RangeTriangle *block = 0;
-    RangeTrianglePool::Instance()->Take(&block);
+    RangeTrianglePoolSingleton::Instance()->Take(&block);
     if (block != 0) {
         block->m_poolHeap = false;
     } else {

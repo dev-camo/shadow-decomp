@@ -11,7 +11,7 @@
 #include "Game/WeaponEffect.h"
 #include "boost/weak_ptr.hpp"
 
-/* The marks of MarkKind::Gun by the kind of the surface (m_rangeKind of the hit): only 1, 5 and 9
+/* The marks of MarkKind::Gun by the kind of the surface (m_surfaceKind of the hit): only 1, 5 and 9
  * have one. */
 static const int s_gunMarks[16] = {
     -1, 0x197, -1, -1, -1, 0x198, -1, -1, -1, 0x199, -1, -1, -1, -1, -1, -1,
@@ -25,7 +25,7 @@ void PlayMark(MarkKind::Id kind, const BulletHit &hit) {
         int effect = -1;
         switch (kind) {
         case MarkKind::Gun:
-            effect = s_gunMarks[hit.m_rangeKind];
+            effect = s_gunMarks[hit.m_surfaceKind];
             break;
         case MarkKind::Bk:
             effect = 0x199;

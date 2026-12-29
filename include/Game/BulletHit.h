@@ -28,7 +28,7 @@ class BulletHit {
     /* With these three vectors in place of 0 (inferred from USA (GUPE8P) 0x80057428). */
     BulletHit(bool isHit, const Vector3 &position, const Vector3 &normal, const Vector3 &movement)
         : m_position(position), m_normal(normal), m_movement(movement), m_rangeAttr(0),
-          m_rangeKind(0), m_isHit(isHit), m_isSurface(false) {}
+          m_surfaceKind(0), m_isHit(isHit), m_isSurface(false) {}
 
     /* 0x00 */ Vector3 m_position;
     /* 0x0C */ Vector3 m_normal;
@@ -36,9 +36,9 @@ class BulletHit {
     /* 0x18 */ Vector3 m_movement;
     /* The owner of what was hit. Only TestLaserHit sets it. */
     /* 0x24 */ boost::weak_ptr<CharInfo> m_charInfo;
-    /* What CollisionResult::GetRangeAttr and GetRangeKind return for what was hit. */
+    /* What CollisionResult::GetRangeAttr and GetSurfaceKind return for what was hit. */
     /* 0x2C */ u32 m_rangeAttr;
-    /* 0x30 */ u32 m_rangeKind;
+    /* 0x30 */ u32 m_surfaceKind;
     /* The bullet stops here. */
     /* 0x34 */ bool m_isHit;
     /* What was hit has no damage callback, like the ground. TestHit with an empty attack sets it

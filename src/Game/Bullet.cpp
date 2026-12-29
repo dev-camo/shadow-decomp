@@ -132,7 +132,7 @@ void Create(Kind::Id kind, const BulletParam &params) {
 
 BulletHit::BulletHit(bool isHit)
     : m_position(g_zeroVector), m_normal(g_zeroVector), m_movement(g_zeroVector), m_charInfo(),
-      m_rangeAttr(0), m_rangeKind(0), m_isHit(isHit), m_isSurface(false) {
+      m_rangeAttr(0), m_surfaceKind(0), m_isHit(isHit), m_isSurface(false) {
     //! @bug The original leaves this word unset. Homing::Update copies it even on a miss.
 #ifndef SHADOW_MATCHING
     m_attackResult = 0;

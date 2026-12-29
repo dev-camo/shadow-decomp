@@ -45,6 +45,7 @@ using SonicteamUSA::System::Camera::CameraRequest;
 using SonicteamUSA::System::Camera::CameraScreenManager;
 using SonicteamUSA::System::Camera::CreateCameraMode;
 using SonicteamUSA::System::Camera::CreateCameraModeUser;
+using SonicteamUSA::System::Collision::CollisionDetail;
 using SonicteamUSA::System::Collision::CollisionManager;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
@@ -476,7 +477,7 @@ bool BossCtrlUnit_StageObject::Update(float arg) {
         hits = collisionManager->FindHits(&toPlayer, COLLISION_QUERY_LAND,
                                           CULLING_GROUP_ENEMY_ATTACK, 0, 0);
         if (hits != 0) {
-            Vector3 hitPosition(hits->GetFirst()->GetHit()->GetPoint());
+            Vector3 hitPosition(hits->GetFirst()->GetDetail()->GetPoint());
             if ((hitPosition - m_position).Length() < m_radius) {
                 blocking = true;
             }
@@ -486,7 +487,7 @@ bool BossCtrlUnit_StageObject::Update(float arg) {
             hits = collisionManager->FindHits(&toCamera, COLLISION_QUERY_LAND,
                                               CULLING_GROUP_ENEMY_ATTACK, 0, 0);
             if (hits != 0) {
-                Vector3 hitPosition(hits->GetFirst()->GetHit()->GetPoint());
+                Vector3 hitPosition(hits->GetFirst()->GetDetail()->GetPoint());
                 if ((hitPosition - m_position).Length() < m_radius) {
                     blocking = true;
                 }
@@ -532,9 +533,9 @@ bool BossCtrlUnit_Shadow::Update(float arg) {
     CollisionResultList *hits = CollisionManagerSingleton::Instance()->FindHits(
         &segment, COLLISION_QUERY_LAND, CULLING_GROUP_GROUND_SEARCH, 0, 0);
     if (hits != 0) {
-        UnkProbeHit_8001E9BC *hit = hits->GetFirst()->GetHit();
-        m_groundRecord.position = hit->GetPoint();
-        m_groundRecord.normal = hit->GetNormal();
+        CollisionDetail *detail = hits->GetFirst()->GetDetail();
+        m_groundRecord.position = detail->GetPoint();
+        m_groundRecord.normal = detail->GetNormal();
         delete hits;
     }
     fn_802DE99C(&m_groundRecord, m_size);

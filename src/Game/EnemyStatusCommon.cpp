@@ -27,6 +27,8 @@ using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 using SonicteamUSA::System::CharaColli::CharaColliBaseCharInfo;
+using SonicteamUSA::System::Collision::CollisionDetail;
+using SonicteamUSA::System::Collision::CollisionResultIterator;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
 EnemyCharaColliModule::EnemyCharaColliModule() {}
@@ -422,14 +424,14 @@ void EnemyStatusCommon::EndStatusUpdate(float) {
 void EnemyStatusCommon::fn_801A8258(EnemyColliDetectArgs &args) {
     if (field_0x77) {
         CollisionResultList *hits = args.m_hits;
-        for (UnkProbeIterator_80027374 iterator = hits->Begin(); iterator != hits->End();
+        for (CollisionResultIterator iterator = hits->Begin(); iterator != hits->End();
              ++iterator) {
-            UnkProbeHit_8001E9BC *hit = iterator.node->GetHit();
-            if (hit != 0 && iterator.node->GetRangeFlags() != 0 &&
-                !(iterator.node->GetRangeFlags() & 0x40000) &&
-                !(iterator.node->GetRangeFlags() & 0x100000)) {
-                Vector3 push(hit->GetFaceNormal());
-                push *= -hit->m_info.GetSeparation();
+            CollisionDetail *detail = (*iterator)->GetDetail();
+            if (detail != 0 && (*iterator)->GetRangeFlags() != 0 &&
+                !((*iterator)->GetRangeFlags() & 0x40000) &&
+                !((*iterator)->GetRangeFlags() & 0x100000)) {
+                Vector3 push(detail->GetFaceNormal());
+                push *= -detail->m_info.GetSeparation();
                 push.y = 0.0f;
                 m_enemy->GetMovementDelta() += push;
             }

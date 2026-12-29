@@ -23,9 +23,11 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 using SonicteamUSA::System::CharaColli::CharaColliBaseCharInfo;
 using SonicteamUSA::System::CharaColli::CharaColliManager;
+using SonicteamUSA::System::Collision::CollisionDetail;
 using SonicteamUSA::System::Collision::CollisionFilterRecord;
 using SonicteamUSA::System::Collision::CollisionManager;
 using SonicteamUSA::System::Collision::CollisionResult;
+using SonicteamUSA::System::Collision::CollisionResultIterator;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
 namespace Weapon {
@@ -76,14 +78,14 @@ BulletHit TestHit(int cullingGroup, const Vector3 *start, const Vector3 *end, in
         reinterpret_cast<std::intptr_t>(&context));
     if (hits != 0) {
         BulletHit result(false);
-        for (UnkProbeIterator_80027374 it(hits->Begin()); it != hits->End(); it++) {
+        for (CollisionResultIterator it(hits->Begin()); it != hits->End(); it++) {
             CollisionResult *node = *it;
-            UnkProbeHit_8001E9BC *hit = node->GetHit();
-            result.m_position = hit->GetPoint();
-            result.m_normal = hit->GetNormal();
+            CollisionDetail *detail = node->GetDetail();
+            result.m_position = detail->GetPoint();
+            result.m_normal = detail->GetNormal();
             result.m_movement = *end - *start;
             result.m_rangeAttr = node->GetRangeAttr();
-            result.m_rangeKind = node->GetRangeKind();
+            result.m_surfaceKind = node->GetSurfaceKind();
             if (CharaColliManagerSingleton::Instance()->HasDamageCallback(node)) {
                 result.m_isHit = true;
                 result.m_isSurface = false;
@@ -128,14 +130,14 @@ BulletHit TestHit(int cullingGroup, const Vector3 *start, const Vector3 *end,
         reinterpret_cast<std::intptr_t>(&context));
     if (hits != 0) {
         BulletHit result(false);
-        for (UnkProbeIterator_80027374 it(hits->Begin()); it != hits->End(); it++) {
+        for (CollisionResultIterator it(hits->Begin()); it != hits->End(); it++) {
             CollisionResult *node = *it;
-            UnkProbeHit_8001E9BC *hit = node->GetHit();
-            result.m_position = hit->GetPoint();
-            result.m_normal = hit->GetNormal();
+            CollisionDetail *detail = node->GetDetail();
+            result.m_position = detail->GetPoint();
+            result.m_normal = detail->GetNormal();
             result.m_movement = *end - *start;
             result.m_rangeAttr = node->GetRangeAttr();
-            result.m_rangeKind = node->GetRangeKind();
+            result.m_surfaceKind = node->GetSurfaceKind();
             CharaColliManager *manager = CharaColliManagerSingleton::Instance();
             if (attack.get() != 0 && manager->HasDamageCallback(node)) {
                 manager->RunAttackCallbacks(attack, node, &result);
@@ -169,9 +171,9 @@ BulletHit TestLaserHit(int cullingGroup, const Vector3 *start, const Vector3 *en
                                    reinterpret_cast<std::intptr_t>(&context));
     if (hits != 0) {
         BulletHit result(false);
-        for (UnkProbeIterator_80027374 it(hits->Begin()); it != hits->End(); it++) {
+        for (CollisionResultIterator it(hits->Begin()); it != hits->End(); it++) {
             CollisionResult *node = *it;
-            UnkProbeHit_8001E9BC *hit = node->GetHit();
+            CollisionDetail *detail = node->GetDetail();
             boost::shared_ptr<CharInfo> hitCharInfo;
             result.m_isSurface = true;
             boost::shared_ptr<CharaColliBase> colliBase = node->GetTarget().lock();
@@ -188,11 +190,11 @@ BulletHit TestLaserHit(int cullingGroup, const Vector3 *start, const Vector3 *en
                 }
             }
             result.m_isHit = false;
-            result.m_position = hit->GetPoint();
-            result.m_normal = hit->GetNormal();
+            result.m_position = detail->GetPoint();
+            result.m_normal = detail->GetNormal();
             result.m_movement = *end - *start;
             result.m_rangeAttr = node->GetRangeAttr();
-            result.m_rangeKind = node->GetRangeKind();
+            result.m_surfaceKind = node->GetSurfaceKind();
             result.m_charInfo = hitCharInfo;
             if (result.m_isSurface) {
                 result.m_isHit = true;

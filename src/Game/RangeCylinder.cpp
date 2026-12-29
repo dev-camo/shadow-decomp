@@ -19,6 +19,7 @@
 #include <cmath>
 
 using Sonicteam::System::Geometry::Line;
+using SonicteamUSA::System::Collision::CollisionHitInfo;
 
 UnkCylinder_80034854::UnkCylinder_80034854(const Vector3 &center, const Angle3 &rotation,
                                            RotateOrder order, float halfLength, float radius)
@@ -64,8 +65,8 @@ bool RangeCylinder::UnkSlot16(RangeBase *other) {
     return s_tests[other->field_0x14](this, other);
 }
 
-bool RangeCylinder::UnkSlot17(RangeBase *other, UnkProbeHitPart_8001E9E8 *info,
-                              UnkProbeHitPart_8001E9E8 *otherInfo) {
+bool RangeCylinder::UnkSlot17(RangeBase *other, CollisionHitInfo *info,
+                              CollisionHitInfo *otherInfo) {
     switch (other->field_0x14) {
     case 0: {
         bool hit = false;
@@ -80,7 +81,7 @@ bool RangeCylinder::UnkSlot17(RangeBase *other, UnkProbeHitPart_8001E9E8 *info,
     return false;
 }
 
-bool RangeCylinder::UnkSlot10(const Line *segment, UnkProbeHitPart_8001E9E8 *info) {
+bool RangeCylinder::UnkSlot10(const Line *segment, CollisionHitInfo *info) {
     float reach = 0.001f + field_0x10;
     if (DistanceSquaredToSegment(&field_0x4, segment, NULL) > reach * reach) {
         return false;
@@ -88,7 +89,7 @@ bool RangeCylinder::UnkSlot10(const Line *segment, UnkProbeHitPart_8001E9E8 *inf
     return fn_800342C4(segment, info);
 }
 
-bool RangeCylinder::UnkSlot11(const Line *segment, UnkProbeHitPart_8001E9E8 *info) {
+bool RangeCylinder::UnkSlot11(const Line *segment, CollisionHitInfo *info) {
     float reach = 0.001f + field_0x10;
     if (fn_80028F64(&field_0x4, segment, reach * reach, NULL, NULL)) {
         return fn_800342C4(segment, info);
@@ -96,7 +97,7 @@ bool RangeCylinder::UnkSlot11(const Line *segment, UnkProbeHitPart_8001E9E8 *inf
     return false;
 }
 
-bool RangeCylinder::fn_800342C4(const Line *segment, UnkProbeHitPart_8001E9E8 *info) {
+bool RangeCylinder::fn_800342C4(const Line *segment, CollisionHitInfo *info) {
     /* The original computes the segment's direction too but does not use it. */
     Vector3 motion(segment->end - segment->start);
     Vector3 offset(segment->start - m_axis.start);
@@ -113,7 +114,7 @@ bool RangeCylinder::fn_800342C4(const Line *segment, UnkProbeHitPart_8001E9E8 *i
                     info->m_distance = Distance(segment->start, hit);
                     info->SetSeparation(info->GetDistance());
                     info->SetNormal(-m_direction);
-                    info->m_kind = PROBE_HIT_FACE;
+                    info->m_kind = COLLISION_HIT_FACE;
                 }
                 return true;
             }
@@ -131,7 +132,7 @@ bool RangeCylinder::fn_800342C4(const Line *segment, UnkProbeHitPart_8001E9E8 *i
                     info->m_distance = Distance(segment->start, hit);
                     info->SetSeparation(info->GetDistance());
                     info->SetNormal(m_direction);
-                    info->m_kind = PROBE_HIT_FACE;
+                    info->m_kind = COLLISION_HIT_FACE;
                 }
                 return true;
             }
@@ -142,7 +143,7 @@ bool RangeCylinder::fn_800342C4(const Line *segment, UnkProbeHitPart_8001E9E8 *i
     return fn_80033960(segment, info);
 }
 
-bool RangeCylinder::UnkSlot12(const UnkSphere_80021C04 &sphere, UnkProbeHitPart_8001E9E8 *info) {
+bool RangeCylinder::UnkSlot12(const UnkSphere_80021C04 &sphere, CollisionHitInfo *info) {
     float reach = 0.001f + (sphere.m_radius + field_0x10);
     if (DistanceSquared(field_0x4, sphere.m_center) > reach * reach) {
         return false;
@@ -163,7 +164,7 @@ bool RangeCylinder::UnkSlot12(const UnkSphere_80021C04 &sphere, UnkProbeHitPart_
                     info->SetPoint(closest);
                     info->m_distance = distance;
                     info->SetSeparation(distance - sphere.m_radius);
-                    info->m_kind = PROBE_HIT_FACE;
+                    info->m_kind = COLLISION_HIT_FACE;
                     info->SetNormal(-m_direction);
                 }
                 return true;
@@ -176,7 +177,7 @@ bool RangeCylinder::UnkSlot12(const UnkSphere_80021C04 &sphere, UnkProbeHitPart_
                         info->SetPoint(rim);
                         info->m_distance = std::sqrt(rimSquared);
                         info->SetSeparation(info->GetDistance() - sphere.m_radius);
-                        info->m_kind = PROBE_HIT_EDGE;
+                        info->m_kind = COLLISION_HIT_EDGE;
                         info->SetNormal((sphere.m_center - rim).Normalized());
                         if (distance < fromAxis) {
                             info->SetFaceNormal((closest - m_axis.start).Normalized());
@@ -204,7 +205,7 @@ bool RangeCylinder::UnkSlot12(const UnkSphere_80021C04 &sphere, UnkProbeHitPart_
                     info->SetPoint(closest);
                     info->m_distance = distance;
                     info->SetSeparation(distance - sphere.m_radius);
-                    info->m_kind = PROBE_HIT_FACE;
+                    info->m_kind = COLLISION_HIT_FACE;
                     info->SetNormal(m_direction);
                 }
                 return true;
@@ -217,7 +218,7 @@ bool RangeCylinder::UnkSlot12(const UnkSphere_80021C04 &sphere, UnkProbeHitPart_
                         info->SetPoint(rim);
                         info->m_distance = std::sqrt(rimSquared);
                         info->SetSeparation(info->GetDistance() - sphere.m_radius);
-                        info->m_kind = PROBE_HIT_EDGE;
+                        info->m_kind = COLLISION_HIT_EDGE;
                         info->SetNormal((sphere.m_center - rim).Normalized());
                         if (distance < fromAxis) {
                             info->SetFaceNormal((closest - m_axis.end).Normalized());
@@ -244,10 +245,10 @@ bool RangeCylinder::UnkSlot12(const UnkSphere_80021C04 &sphere, UnkProbeHitPart_
             info->m_distance = 0.0f;
             info->SetSeparation(-sphere.m_radius - (radius - std::sqrt(footSquared)));
             if (0.0f == footSquared) {
-                info->m_kind = PROBE_HIT_COINCIDENT;
+                info->m_kind = COLLISION_HIT_COINCIDENT;
                 info->SetNormal(g_defaultHitNormal);
             } else {
-                info->m_kind = PROBE_HIT_INSIDE;
+                info->m_kind = COLLISION_HIT_INSIDE;
                 info->SetNormal((sphere.m_center - foot).Normalized());
             }
         }
@@ -260,14 +261,14 @@ bool RangeCylinder::UnkSlot12(const UnkSphere_80021C04 &sphere, UnkProbeHitPart_
             info->SetNormal(normal);
             info->m_distance = std::sqrt(footSquared) - radius;
             info->SetSeparation(std::sqrt(footSquared) - radius - sphere.m_radius);
-            info->m_kind = PROBE_HIT_FACE;
+            info->m_kind = COLLISION_HIT_FACE;
         }
         return true;
     }
     return false;
 }
 
-bool RangeCylinder::fn_80033960(const Line *segment, UnkProbeHitPart_8001E9E8 *info) {
+bool RangeCylinder::fn_80033960(const Line *segment, CollisionHitInfo *info) {
     Vector3 worldDelta(segment->end - segment->start);
     Vector3 start(m_inverseWorld * segment->start);
     Vector3 delta(m_inverseWorld.TransformDirection(worldDelta));
@@ -282,7 +283,7 @@ bool RangeCylinder::fn_80033960(const Line *segment, UnkProbeHitPart_8001E9E8 *i
                 radial.Normalize();
                 Vector3 normal(radial.x, radial.y, 0.0f);
                 info->SetNormal(m_world.TransformDirection(normal).Normalized());
-                info->m_kind = PROBE_HIT_INSIDE;
+                info->m_kind = COLLISION_HIT_INSIDE;
             }
             return true;
         }
@@ -318,7 +319,7 @@ bool RangeCylinder::fn_80033960(const Line *segment, UnkProbeHitPart_8001E9E8 *i
                     radial.Normalize();
                     point.Set(radial.x, radial.y, 0.0f);
                     info->SetNormal(m_world.TransformDirection(point));
-                    info->m_kind = PROBE_HIT_FACE;
+                    info->m_kind = COLLISION_HIT_FACE;
                 }
                 return true;
             }
@@ -352,8 +353,8 @@ namespace System {
 namespace Range {
 
 bool RangeCylinder::fn_80033548(const UnkSphere_80021C04 *sphere, Vector3 *motion,
-                                const Vector3 *start, const Vector3 *delta,
-                                UnkProbeHitPart_8001E9E8 *info, float capZ) {
+                                const Vector3 *start, const Vector3 *delta, CollisionHitInfo *info,
+                                float capZ) {
     /* Turn about the axis until the move has no x component; the centre then moves in the y-z
      * plane, along y = slope * z + offset, and meets the torus of the rim where a quartic in z
      * has a root. */
@@ -412,8 +413,8 @@ bool RangeCylinder::fn_80033548(const UnkSphere_80021C04 *sphere, Vector3 *motio
                 info->SetNormal(m_world.TransformDirection((point - rim).Normalized()));
                 info->m_distance = sphere->m_radius;
                 info->SetSeparation(0.0f);
-                info->field_0x34 = 0;
-                info->m_kind = PROBE_HIT_FACE;
+                info->m_contact = COLLISION_CONTACT_TOUCHING;
+                info->m_kind = COLLISION_HIT_FACE;
             }
             return true;
         }
@@ -424,7 +425,7 @@ bool RangeCylinder::fn_80033548(const UnkSphere_80021C04 *sphere, Vector3 *motio
 
 bool RangeCylinder::fn_800333D8(const UnkSphere_80021C04 *sphere, Vector3 *motion,
                                 const Vector3 *start, const Vector3 *end, const Vector3 *delta,
-                                UnkProbeHitPart_8001E9E8 *info) {
+                                CollisionHitInfo *info) {
     float gap = m_cylinder.GetHalfLength() - (start->z - sphere->m_radius - 0.001f);
     if (gap < 0.0f && end->z - sphere->m_radius - 0.001f < m_cylinder.GetHalfLength()) {
         float t;
@@ -446,8 +447,8 @@ bool RangeCylinder::fn_800333D8(const UnkSphere_80021C04 *sphere, Vector3 *motio
             info->SetPoint(m_world * point);
             info->m_distance = sphere->m_radius;
             info->SetSeparation(0.0f);
-            info->field_0x34 = 0;
-            info->m_kind = PROBE_HIT_FACE;
+            info->m_contact = COLLISION_CONTACT_TOUCHING;
+            info->m_kind = COLLISION_HIT_FACE;
         }
         return true;
     }
@@ -456,7 +457,7 @@ bool RangeCylinder::fn_800333D8(const UnkSphere_80021C04 *sphere, Vector3 *motio
 
 bool RangeCylinder::fn_80033258(const UnkSphere_80021C04 *sphere, Vector3 *motion,
                                 const Vector3 *start, const Vector3 *end, const Vector3 *delta,
-                                UnkProbeHitPart_8001E9E8 *info) {
+                                CollisionHitInfo *info) {
     float gap = -m_cylinder.GetHalfLength() - (0.001f + (start->z + sphere->m_radius));
     if (gap > 0.0f && -m_cylinder.GetHalfLength() < 0.001f + (end->z + sphere->m_radius)) {
         float t;
@@ -478,8 +479,8 @@ bool RangeCylinder::fn_80033258(const UnkSphere_80021C04 *sphere, Vector3 *motio
             info->SetPoint(m_world * point);
             info->m_distance = sphere->m_radius;
             info->SetSeparation(0.0f);
-            info->field_0x34 = 0;
-            info->m_kind = PROBE_HIT_FACE;
+            info->m_contact = COLLISION_CONTACT_TOUCHING;
+            info->m_kind = COLLISION_HIT_FACE;
         }
         return true;
     }
@@ -487,7 +488,7 @@ bool RangeCylinder::fn_80033258(const UnkSphere_80021C04 *sphere, Vector3 *motio
 }
 
 bool RangeCylinder::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
-                              UnkProbeHitPart_8001E9E8 *info) {
+                              CollisionHitInfo *info) {
     float reach = 0.001f + (sphere->m_radius + field_0x10);
     Line sweep(sphere->m_center, sphere->m_center + *motion);
     if (DistanceSquaredToSegment(&field_0x4, &sweep, NULL) > reach * reach) {
@@ -567,8 +568,8 @@ bool RangeCylinder::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
                             info->m_distance = sphere->m_radius;
                             info->SetSeparation(0.0f);
                             info->SetNormal(m_world.TransformDirection(normal));
-                            info->field_0x34 = 0;
-                            info->m_kind = PROBE_HIT_FACE;
+                            info->m_contact = COLLISION_CONTACT_TOUCHING;
+                            info->m_kind = COLLISION_HIT_FACE;
                         }
                         return true;
                     }
@@ -585,7 +586,7 @@ bool RangeCylinder::UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
 
 bool RangeCylinder::fn_80032B54(const UnkSphere_80021C04 *sphere, Vector3 *motion,
                                 const Vector3 *start, const Vector3 *end, const Vector3 *delta,
-                                UnkProbeHitPart_8001E9E8 *info) {
+                                CollisionHitInfo *info) {
     if (m_cylinder.GetHalfLength() < 0.001f + (start->z + sphere->m_radius) &&
         end->z - sphere->m_radius - 0.001f < m_cylinder.GetHalfLength()) {
         if (m_cylinder.GetHalfLength() < start->z - sphere->m_radius - 0.001f && delta->z < 0.0f &&

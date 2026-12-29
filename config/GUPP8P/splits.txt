@@ -203,7 +203,7 @@ Game/CollisionResult.cpp:
 	.bss        start:0x80571D90 end:0x80571DB0
 	.sbss       start:0x805EF128 end:0x805EF130
 
-Game/UnkProbeHit_8001E9BC.cpp:
+Game/CollisionDetail.cpp:
 	.text       start:0x800266D4 end:0x800268B0
 
 Game/CollisionResultList.cpp:

@@ -14,7 +14,7 @@ struct _stMtnCallbackParam;
 namespace SonicteamUSA {
 namespace System {
 namespace Collision {
-struct CollisionResult;
+class CollisionResult;
 } // namespace Collision
 } // namespace System
 } // namespace SonicteamUSA
