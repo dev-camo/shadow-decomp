@@ -1,6 +1,7 @@
 #ifndef GAME_PLAYERPATH_H
 #define GAME_PLAYERPATH_H
 
+#include "Game/PathDirection.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
@@ -44,7 +45,7 @@ class Path {
     /* The path of pathCtrl, for the player that character is; empty when it is another character.
      * direction is the one that PathManager::FindNearestPath stored for pathCtrl. */
     Path(const boost::weak_ptr<CharInfo> &character, SonicteamUSA::System::PathCtrl *pathCtrl,
-         int direction);
+         PathDirection direction);
     /* Defined in the file, not here: it stands among the class's other functions (0x800ABC9C in USA
      * (GUPE8P)), although its first caller is earlier in the link. */
     ~Path();

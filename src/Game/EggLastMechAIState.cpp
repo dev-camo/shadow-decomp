@@ -294,7 +294,7 @@ void Idle::Exit(EggLastMech *mech) {}
 static void UpdateCornerMotion(EggLastMech *mech) {
     if (mech->GetArenaGrid()->IsBossInCorner()) {
         if (mech->GetMotionControl()->GetMotionId() == 10 && mech->m_velocity.Length() > 300.0f) {
-            if (mech->GetPathNavigator()->m_direction == 1) {
+            if (mech->GetPathNavigator()->m_direction == PATH_DIRECTION_BACKWARD) {
                 mech->GetMotionControl()->PlayMotion(15, 10.0f, ST_MTN_BLEND_TYPE_TRANS);
             } else {
                 mech->GetMotionControl()->PlayMotion(14, 10.0f, ST_MTN_BLEND_TYPE_TRANS);

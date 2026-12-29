@@ -69,19 +69,19 @@ using SonicteamUSA::System::Camera::CameraModeUser;
 /* One row of the table of stage settings (name inferred). The meaning of most members is not
  * known; the comments say where the code uses them. */
 struct CoasterStage {
-    /* 0x00 */ Stage::Id stage;  /* the stage that the row is for */
-    /* 0x04 */ float field_0x4;  /* the y of the position and of both ends of the follower path */
-    /* 0x08 */ u32 pathCount;    /* the number of paths */
-    /* 0x0C */ const s32 *paths; /* the path number of each path */
-    /* 0x10 */ u8 field_0x10;    /* when set, the matrix keeps only the y angle of its rotation */
-    /* 0x11 */ u8 field_0x11;    /* the last argument of the path move in STATE_EMPTY */
-    /* 0x12 */ u8 field_0x12;    /* gates calls of the model's functions */
-    /* 0x13 */ u8 field_0x13;    /* gates the roll that an AccelerateInputCommand adds */
-    /* 0x14 */ u8 field_0x14;    /* selects how a ride ends */
-    /* 0x18 */ float field_0x18; /* the y of an offset of the start of the path callback */
-    /* 0x1C */ float field_0x1C; /* the z of that offset */
-    /* 0x20 */ float field_0x20; /* added to the height of the end of the path callback */
-    /* 0x24 */ float field_0x24; /* the seconds of the camera adjustment */
+    /* 0x00 */ Stage::Id stage;    /* the stage that the row is for */
+    /* 0x04 */ float field_0x4;    /* the y of the position and of both ends of the follower path */
+    /* 0x08 */ u32 pathCount;      /* the number of paths */
+    /* 0x0C */ const s32 *paths;   /* the path number of each path */
+    /* 0x10 */ u8 field_0x10;      /* when set, the matrix keeps only the y angle of its rotation */
+    /* 0x11 */ bool blendRotation; /* AdvanceAlongPath gets it in STATE_EMPTY */
+    /* 0x12 */ u8 field_0x12;      /* gates calls of the model's functions */
+    /* 0x13 */ u8 field_0x13;      /* gates the roll that an AccelerateInputCommand adds */
+    /* 0x14 */ u8 field_0x14;      /* selects how a ride ends */
+    /* 0x18 */ float field_0x18;   /* the y of an offset of the start of the path callback */
+    /* 0x1C */ float field_0x1C;   /* the z of that offset */
+    /* 0x20 */ float field_0x20;   /* added to the height of the end of the path callback */
+    /* 0x24 */ float field_0x24;   /* the seconds of the camera adjustment */
     /* 0x28 */ const char *effectFile; /* a file for the effect at the end of a ride, or null */
 };
 CHECK_SIZEOF(CoasterStage, 0x2C);
@@ -159,7 +159,7 @@ class Coaster : public Gadget {
     /* 0x58 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
     /* 0x60 */ State m_state;
     /* 0x64 */ CoasterParams m_params;
-    /* 0x78 */ s32 m_reversed; /* 1 when the ride goes the other way (inferred) */
+    /* 0x78 */ PathDirection m_direction; /* of the ride */
     /* The rotation angles of the path, set from GetRotation and by the path move. */
     /* 0x7C */ Angle3 m_rotation;
     /* 0x88 */ Matrix34 m_matrix;
@@ -201,7 +201,7 @@ const char *Coaster::s_name = "Coaster";
  * command unit, model, probe and GadgetCharCollision. The three callbacks must not outlive this
  * object. */
 Coaster::Coaster(Task *parent, SetAdapter *owner)
-    : Gadget(parent, owner), m_state(STATE_AT_START), m_reversed(0) {
+    : Gadget(parent, owner), m_state(STATE_AT_START), m_direction(PATH_DIRECTION_FORWARD) {
     m_name = s_name;
     m_follower = CreateCameraModeUser(0, 0);
     m_follower->m_updateCallback =
@@ -304,15 +304,15 @@ void Coaster::UpdateBody(float dt) {
     case STATE_AT_END: {
         /* Waiting: stays at the path's current position. */
         m_charInfo->m_position = m_path->GetPosition();
-        m_rotation = m_path.get()->GetRotation(1, 0);
+        m_rotation = m_path.get()->GetRotation(true, PATH_DIRECTION_FORWARD);
         BuildMatrices();
         break;
     }
 
     case STATE_RIDDEN: {
         bool arrived = PathManager::Instance()->AdvanceAlongPath(
-            m_path.get(), m_params.moveSpeed * dt, m_reversed, &m_charInfo->m_position, &m_rotation,
-            1);
+            m_path.get(), m_params.moveSpeed * dt, m_direction, &m_charInfo->m_position,
+            &m_rotation, true);
 
         BuildMatrices();
         if (arrived) {
@@ -325,7 +325,7 @@ void Coaster::UpdateBody(float dt) {
             float pitch = m_params.launchAngle;
             float angle = m_rotation.y;
 
-            if (m_reversed == 1) {
+            if (m_direction == PATH_DIRECTION_BACKWARD) {
                 angle += DegreesToRadians(180.0f);
             }
 
@@ -356,7 +356,7 @@ void Coaster::UpdateBody(float dt) {
             m_sound.Stop();
 
             if (!s_stage->field_0x14) {
-                if (m_reversed == 0) {
+                if (m_direction == PATH_DIRECTION_FORWARD) {
                     m_state = STATE_AT_END;
                 } else {
                     m_state = STATE_AT_START;
@@ -395,8 +395,8 @@ void Coaster::UpdateBody(float dt) {
 
     case STATE_EMPTY: {
         bool arrived = PathManager::Instance()->AdvanceAlongPath(
-            m_path.get(), m_params.moveSpeed * dt, m_reversed, &m_charInfo->m_position, &m_rotation,
-            s_stage->field_0x11);
+            m_path.get(), m_params.moveSpeed * dt, m_direction, &m_charInfo->m_position,
+            &m_rotation, s_stage->blendRotation);
 
         BuildMatrices();
         if (arrived) {
@@ -420,7 +420,7 @@ void Coaster::UpdateBody(float dt) {
                 if (s_stage->field_0x12) {
                     m_model->ReleaseAllMotions();
                 }
-                if (m_reversed == 0) {
+                if (m_direction == PATH_DIRECTION_FORWARD) {
                     m_state = STATE_AT_END;
                 } else {
                     m_state = STATE_AT_START;
@@ -550,13 +550,13 @@ void Coaster::SetupPath() {
         m_path.reset();
     }
 
-    m_reversed = 0;
+    m_direction = PATH_DIRECTION_FORWARD;
     m_roll = 0.0f;
     if (m_path.get() != 0) {
         m_path->MoveToStart();
 
         m_charInfo->m_position = m_path->GetPosition();
-        m_rotation = m_path.get()->GetRotation(1, 0);
+        m_rotation = m_path.get()->GetRotation(true, PATH_DIRECTION_FORWARD);
     }
     if (s_stage->field_0x12) {
         m_model->ReleaseAllMotions();
@@ -576,7 +576,7 @@ void Coaster::BuildMatrices() {
     }
 
     m_matrix2 = m_matrix;
-    if (m_reversed == 1) {
+    if (m_direction == PATH_DIRECTION_BACKWARD) {
         m_matrix2.RotateY(DegreesToRadians(180.0f));
     }
 
@@ -619,7 +619,7 @@ void Coaster::OnPathCallback(CameraUpdateEventArgs &args) {
         matrix = g_identityMatrix;
         matrix.RotateY(angles.y);
     }
-    if (m_reversed == 1) {
+    if (m_direction == PATH_DIRECTION_BACKWARD) {
         matrix.RotateY(DegreesToRadians(180.0f));
     }
 
@@ -671,12 +671,12 @@ void Coaster::OnCommand(CharCommand &command) {
             }
 
             if (m_state == STATE_AT_START) {
-                m_reversed = 0;
+                m_direction = PATH_DIRECTION_FORWARD;
                 if (m_particleCtrl.get() != 0) {
                     m_particleCtrl->PlayRefExternal(1);
                 }
             } else {
-                m_reversed = 1;
+                m_direction = PATH_DIRECTION_BACKWARD;
                 if (m_particleCtrl.get() != 0) {
                     m_particleCtrl->PlayRefExternal(2);
                 }

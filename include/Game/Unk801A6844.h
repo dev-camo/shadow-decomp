@@ -19,7 +19,7 @@ class Unk801A6844 {
 
     /* 0x00 */ SonicteamUSA::System::PathCtrl m_path;
     /* 0x58 */ float field_0x58;
-    /* 0x5C */ int field_0x5C;
+    /* 0x5C */ PathDirection field_0x5C;
     /* 0x60 */ Vector3 field_0x60;
 };
 /* Measured size of the recovered prefix. */

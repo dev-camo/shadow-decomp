@@ -29,7 +29,7 @@ Vector3 PathCtrl::GetPosition() {
     return start * (1.0f - m_fraction) + end * m_fraction;
 }
 
-Angle3 PathCtrl::GetRotation(u8 blend, int unused) {
+Angle3 PathCtrl::GetRotation(bool blend, PathDirection unused) {
     PathData *data = GetData();
     if (data == 0) {
         return g_zeroRotation;
@@ -101,7 +101,7 @@ void PathCtrl::MoveToEnd() {
     }
 }
 
-bool PathCtrl::MoveToNearestPoint(const Vector3 *pos, const Vector3 *dir, int *outDir,
+bool PathCtrl::MoveToNearestPoint(const Vector3 *pos, const Vector3 *dir, PathDirection *outDir,
                                   float radius) {
     PathGroup *group = GetGroup();
     if (group != 0) {
@@ -186,14 +186,14 @@ PathGroup *PathCtrl::GetGroup() const {
     return m_data.expired() ? 0 : m_data.lock()->group;
 }
 
-boost::weak_ptr<PathData> PathCtrl::GetPrevPath(u8 *reversed) {
+boost::weak_ptr<PathData> PathCtrl::GetPrevPath(bool *reversed) {
     if (m_reversed) {
         return GetEndJointPath(reversed);
     }
     return GetStartJointPath(reversed);
 }
 
-boost::weak_ptr<PathData> PathCtrl::GetStartJointPath(u8 *reversed) {
+boost::weak_ptr<PathData> PathCtrl::GetStartJointPath(bool *reversed) {
     if (m_jointOwner != GetData()) {
         m_jointOwner = GetData();
         if (m_jointOwner->startJoints.size() > 1) {
@@ -233,7 +233,7 @@ boost::weak_ptr<PathData> PathCtrl::GetStartJointPath(u8 *reversed) {
     return m_startJoint.data;
 }
 
-boost::weak_ptr<PathData> PathCtrl::GetNextPath(u8 *reversed) {
+boost::weak_ptr<PathData> PathCtrl::GetNextPath(bool *reversed) {
     if (m_reversed) {
         return GetStartJointPath(reversed);
     }
@@ -241,7 +241,7 @@ boost::weak_ptr<PathData> PathCtrl::GetNextPath(u8 *reversed) {
 }
 
 PathData *PathCtrl::GetNextPathData() {
-    u8 reversed;
+    bool reversed;
     if (m_reversed) {
         boost::shared_ptr<PathData> next(GetStartJointPath(&reversed));
         return next.get();
@@ -250,7 +250,7 @@ PathData *PathCtrl::GetNextPathData() {
     return next.get();
 }
 
-boost::weak_ptr<PathData> PathCtrl::GetEndJointPath(u8 *reversed) {
+boost::weak_ptr<PathData> PathCtrl::GetEndJointPath(bool *reversed) {
     if (m_jointOwner != GetData()) {
         m_jointOwner = GetData();
         if (m_jointOwner->startJoints.size() > 1 || m_jointOwner->startJoints.size() == 0) {
@@ -290,14 +290,14 @@ boost::weak_ptr<PathData> PathCtrl::GetEndJointPath(u8 *reversed) {
     return m_endJoint.data;
 }
 
-int PathData::FromTravelPointIndex(int index, u8 reversed) {
+int PathData::FromTravelPointIndex(int index, bool reversed) {
     if (reversed) {
         return GetPointCount() - 1 - index;
     }
     return index;
 }
 
-int PathData::ToTravelPointIndex(int index, u8 reversed) {
+int PathData::ToTravelPointIndex(int index, bool reversed) {
     if (reversed) {
         return GetPointCount() - 1 - index;
     }
@@ -313,12 +313,12 @@ bool PathCtrl::StepForwardSegment() {
     if (index == GetData()->GetPointCount() - 2 || index == GetData()->GetPointCount() - 1) {
         if ((m_reversed && GetData()->startJoints.size() > 0) ||
             (!m_reversed && GetData()->endJoints.size() > 0)) {
-            u8 reversed;
+            bool reversed;
             m_data = GetNextPath(&reversed);
             if (m_data.expired()) {
                 return true;
             }
-            m_reversed = m_reversed ^ reversed;
+            m_reversed ^= reversed;
             m_fraction = m_reversed ? 1.0f : 0.0f;
             m_pointIndex = GetData()->FromTravelPointIndex(0, m_reversed);
             return false;
@@ -344,9 +344,9 @@ bool PathCtrl::StepBackSegment() {
     if (GetTravelSegmentIndex() == 0) {
         if ((!m_reversed && GetData()->startJoints.size() > 0) ||
             (m_reversed && GetData()->endJoints.size() > 0)) {
-            u8 reversed;
+            bool reversed;
             m_data = GetPrevPath(&reversed);
-            m_reversed = m_reversed ^ reversed;
+            m_reversed ^= reversed;
             m_fraction = m_reversed ? 0.0f : 1.0f;
             PathData *nextData = GetData();
             SetTravelSegmentIndex(nextData->GetPointCount() - 2, false);
@@ -365,7 +365,7 @@ bool PathCtrl::StepBackSegment() {
     return false;
 }
 
-int PathData::GetSegmentIndex(int index, u8 reversed) {
+int PathData::GetSegmentIndex(int index, bool reversed) {
     if (reversed) {
         return GetPointCount() - 2 - index;
     }
@@ -395,7 +395,8 @@ float PathCtrl::GetSegmentLength() {
     return data->pointList->points[next].segmentLength;
 }
 
-JointPathList *PathCtrl::CollectBranchJoints(float distance, int direction, Vector3 *out) {
+JointPathList *PathCtrl::CollectBranchJoints(float distance, PathDirection direction,
+                                             Vector3 *out) {
     PathData *data = GetData();
     if (data == 0) {
         return 0;
@@ -428,7 +429,7 @@ JointPathList *PathCtrl::CollectBranchJoints(float distance, int direction, Vect
     return result;
 }
 
-JointPathList *PathCtrl::FindJointsAhead(float distance, int direction, Vector3 *out) {
+JointPathList *PathCtrl::FindJointsAhead(float distance, PathDirection direction, Vector3 *out) {
     PathData *data = GetData();
     if (data == 0) {
         return 0;
@@ -449,7 +450,7 @@ JointPathList *PathCtrl::FindJointsAhead(float distance, int direction, Vector3 
     }
     float segment = GetSegmentLength();
     toEnd += segment * fraction;
-    bool flip = (direction == 1) ^ (distance < 0.0f);
+    bool flip = (direction == PATH_DIRECTION_BACKWARD) ^ (distance < 0.0f);
     bool towardsStart = flip ^ m_reversed;
     if (!towardsStart) {
         toEnd = data->pointList->length - toEnd;

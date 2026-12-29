@@ -113,7 +113,7 @@ void FootingMovable::UpdatePathStart(float dt) {
     if (PathManager::Instance()->SelectPathByNumber(&m_path, m_params.param0)) {
         m_path.MoveToStart();
         m_charInfo->m_position = m_path.GetPosition();
-        m_charInfo->m_rotation = m_path.GetRotation(0, 0);
+        m_charInfo->m_rotation = m_path.GetRotation(false, PATH_DIRECTION_FORWARD);
 
         /* The start phase from "spd" (see the class comment). */
         m_angle = ModuloRounded(g_gameState.clock.stageFrameCount, m_params.spd);
@@ -126,7 +126,7 @@ void FootingMovable::UpdateLoopPathStart(float dt) {
     if (PathManager::Instance()->SelectPathByNumber(&m_path, m_params.param0)) {
         m_path.MoveToStart();
         m_charInfo->m_position = m_path.GetPosition();
-        m_charInfo->m_rotation = m_path.GetRotation(0, 0);
+        m_charInfo->m_rotation = m_path.GetRotation(false, PATH_DIRECTION_FORWARD);
         m_angle = 0.0f;
         m_state = STATE_LOOP_PATH;
         m_charInfo->m_rotation.x = 0.0f;
@@ -160,8 +160,9 @@ void FootingMovable::UpdatePath(float dt) {
     float distance = halfLength - halfLength * std::cos(DegreesToRadians(m_angle));
 
     m_path.MoveToStart();
-    PathManager::Instance()->AdvanceAlongPath(&m_path, distance, 0, &m_charInfo->m_position,
-                                              &m_charInfo->m_rotation, 0);
+    PathManager::Instance()->AdvanceAlongPath(&m_path, distance, PATH_DIRECTION_FORWARD,
+                                              &m_charInfo->m_position, &m_charInfo->m_rotation,
+                                              false);
     m_charInfo->m_rotation.x = 0.0f;
     m_charInfo->m_rotation.z = 0.0f;
     UpdateModelMatrix();
@@ -170,8 +171,9 @@ void FootingMovable::UpdatePath(float dt) {
 void FootingMovable::UpdateLoopPath(float dt) {
     m_angle += m_params.acc * dt;
     m_path.MoveToStart();
-    if (PathManager::Instance()->AdvanceAlongPath(&m_path, m_angle, 0, &m_charInfo->m_position,
-                                                  &m_charInfo->m_rotation, 1)) {
+    if (PathManager::Instance()->AdvanceAlongPath(&m_path, m_angle, PATH_DIRECTION_FORWARD,
+                                                  &m_charInfo->m_position, &m_charInfo->m_rotation,
+                                                  true)) {
         m_angle -= m_path.GetLength();
     }
     m_charInfo->m_rotation.x = 0.0f;
@@ -210,7 +212,7 @@ void FootingMovable::UpdatePathSyncStart(float dt) {
     if (PathManager::Instance()->SelectPathByNumber(&m_path, m_params.param0)) {
         m_path.MoveToStart();
         m_charInfo->m_position = m_path.GetPosition();
-        m_charInfo->m_rotation = m_path.GetRotation(0, 0);
+        m_charInfo->m_rotation = m_path.GetRotation(false, PATH_DIRECTION_FORWARD);
         m_state = STATE_PATH_SYNC;
         UpdateModelMatrix();
     }
@@ -226,8 +228,9 @@ void FootingMovable::UpdatePathSync(float dt) {
     float distance = halfLength - halfLength * std::cos(DegreesToRadians(m_angle));
 
     m_path.MoveToStart();
-    PathManager::Instance()->AdvanceAlongPath(&m_path, distance, 0, &m_charInfo->m_position,
-                                              &m_charInfo->m_rotation, 0);
+    PathManager::Instance()->AdvanceAlongPath(&m_path, distance, PATH_DIRECTION_FORWARD,
+                                              &m_charInfo->m_position, &m_charInfo->m_rotation,
+                                              false);
     m_charInfo->m_rotation.x = 0.0f;
     m_charInfo->m_rotation.z = 0.0f;
     UpdateModelMatrix();

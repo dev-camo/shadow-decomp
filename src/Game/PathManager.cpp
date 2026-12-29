@@ -39,12 +39,12 @@ void PathManager::RemovePath(PathCtrl *path) {
 
 void PathManager::LoadPaths(PathPointList **resources) {
     for (PathPointList *points = *resources++; points != 0; points = *resources++) {
-        RegisterPath(points, 0, 0);
+        RegisterPath(points, 0, false);
     }
     GroupList::iterator it;
     for (it = m_groups.begin(); it != m_groups.end(); it++) {
         PathGroup *group = *it;
-        if (group->hasBranch == 0) {
+        if (!group->hasBranch) {
             group->UpdateStartDistances();
         }
         group->UpdateJointRotations();
@@ -183,7 +183,7 @@ void PathManager::LoadTransformedPath(const PathPointList *resource, const Vecto
     point->lowerFlags = 0;
     points->boxHigh = high;
     points->boxLow = low;
-    RegisterPath(points, path, 1);
+    RegisterPath(points, path, true);
 }
 
 void PathManager::LoadTransformedPaths(const PathPointList *const *resources,
@@ -201,14 +201,14 @@ void PathManager::LoadTransformedPaths(const PathPointList *const *resources,
     GroupList::iterator it;
     for (it = m_groups.begin(); it != m_groups.end(); it++) {
         PathGroup *group = *it;
-        if (group->hasBranch == 0) {
+        if (!group->hasBranch) {
             group->UpdateStartDistances();
         }
         group->UpdateJointRotations();
     }
 }
 
-PathGroup *PathManager::RegisterPath(PathPointList *points, PathCtrl *path, u8 ownsPoints) {
+PathGroup *PathManager::RegisterPath(PathPointList *points, PathCtrl *path, bool ownsPoints) {
     boost::shared_ptr<PathData> data;
     PathGroup *group = 0;
     if ((data = boost::shared_ptr<PathData>(new PathData(points, ownsPoints)))) {
@@ -245,7 +245,7 @@ PathGroup *PathManager::RegisterPath(PathPointList *points, PathCtrl *path, u8 o
 }
 
 bool PathManager::FindNearestPath(PathCtrl *path, const Vector3 *pos, float radius,
-                                  const Vector3 *dir, int *outDir,
+                                  const Vector3 *dir, PathDirection *outDir,
                                   bool (*filter)(const PathFilterRecord *record), int arg) {
     boost::shared_ptr<PathData> best;
     float bestFraction = 0.0f;
@@ -268,8 +268,8 @@ bool PathManager::FindNearestPath(PathCtrl *path, const Vector3 *pos, float radi
             for (std::list<boost::shared_ptr<PathData> >::iterator data = group->paths.begin();
                  data != group->paths.end(); data++) {
                 boost::shared_ptr<PathData> candidate = *data;
-                u32 pathId = candidate->flags;
-                PathFilterRecord record = {pathId, arg};
+                u32 flags = candidate->flags;
+                PathFilterRecord record = {flags, arg};
                 if (filter != 0 && !filter(&record)) {
                     continue;
                 }
@@ -363,7 +363,7 @@ bool PathManager::FindNearestPath(PathCtrl *path, const Vector3 *pos, float radi
         path->m_pointIndex = bestSegment;
         path->m_fraction = bestFraction;
         path->m_jointOwner = 0;
-        path->m_reversed = 0;
+        path->m_reversed = false;
         bool hasDirection =
             dir->x != g_zeroVector.x || dir->y != g_zeroVector.y || dir->z != g_zeroVector.z;
         if (hasDirection && outDir != 0) {
@@ -373,9 +373,9 @@ bool PathManager::FindNearestPath(PathCtrl *path, const Vector3 *pos, float radi
                             end->position.y - start->position.y,
                             end->position.z - start->position.z);
             if (Dot(segment, *dir) >= 0.0f) {
-                *outDir = 0;
+                *outDir = PATH_DIRECTION_FORWARD;
             } else {
-                *outDir = 1;
+                *outDir = PATH_DIRECTION_BACKWARD;
             }
         }
         return true;
@@ -383,8 +383,8 @@ bool PathManager::FindNearestPath(PathCtrl *path, const Vector3 *pos, float radi
     return false;
 }
 
-bool PathManager::AdvanceAlongPath(PathCtrl *path, float distance, int direction, Vector3 *position,
-                                   Angle3 *rotation, u8 blend) {
+bool PathManager::AdvanceAlongPath(PathCtrl *path, float distance, PathDirection direction,
+                                   Vector3 *position, Angle3 *rotation, bool blend) {
     if (path->LockData().get() == 0) {
         *position = g_zeroVector;
         *rotation = g_zeroRotation;
@@ -395,13 +395,13 @@ bool PathManager::AdvanceAlongPath(PathCtrl *path, float distance, int direction
     /* A negative distance moves the other way. */
     if (distance < 0.0f) {
         distance = -distance;
-        if (direction == 0) {
-            direction = 1;
+        if (direction == PATH_DIRECTION_FORWARD) {
+            direction = PATH_DIRECTION_BACKWARD;
         } else {
-            direction = 0;
+            direction = PATH_DIRECTION_FORWARD;
         }
     }
-    if (direction == 0) {
+    if (direction == PATH_DIRECTION_FORWARD) {
         do {
             PathData *data = moving.GetData();
             u32 index = moving.GetTravelSegmentIndex();
@@ -422,7 +422,7 @@ bool PathManager::AdvanceAlongPath(PathCtrl *path, float distance, int direction
             }
             /* Past the last point the position belongs to the next path. */
             if (index == data->GetPointCount() - 1 && fraction > 0.0f) {
-                u8 flip;
+                bool flip;
                 moving.m_data = moving.GetNextPath(&flip);
                 moving.m_reversed ^= flip;
                 moving.SetTravelSegmentIndex(0, false);

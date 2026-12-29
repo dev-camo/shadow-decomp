@@ -390,8 +390,8 @@ CHECK_SIZEOF(SlotManager, 0x6C);
 class PathNavigator {
   public:
     /* Sets up m_path for path number 1 (SelectPathByNumber, whose result is not checked).
-     * m_direction is left unset until SelectDirection writes it (0 in builds without
-     * SHADOW_MATCHING). */
+     * m_direction is left unset until SelectDirection writes it (PATH_DIRECTION_FORWARD in builds
+     * without SHADOW_MATCHING). */
     PathNavigator(EggLastMech *mech);
     ~PathNavigator();
     /* When MoveToNearestPoint (with the boss's position, the zero vector and a radius of 0) returns
@@ -399,7 +399,7 @@ class PathNavigator {
      * outPosition along m_path (AdvanceAlongPath, direction m_direction) by the distance from the
      * boss to the path's current point (GetPosition) plus the length of the boss's field_0x18 times
      * fn_8019FFE0's result, and, when outDirection is not null, sets outDirection to (0, 0, 1) when
-     * m_direction is 1, or to (0, 0, -1) otherwise, rotated by the rotation AdvanceAlongPath gives.
+     * it goes backward, or to (0, 0, -1) otherwise, rotated by the rotation AdvanceAlongPath gives.
      */
     void SampleNextPoint(Vector3 *outPosition, Vector3 *outDirection);
     /* Passes m_path, the boss's position, direction, the address of m_direction and a radius of 0
@@ -410,13 +410,13 @@ class PathNavigator {
     /* 0x00 */ EggLastMech *m_mech;
     /* 0x04 */ SonicteamUSA::System::PathCtrl m_path;
     /* The direction along m_path: SampleNextPoint passes it to AdvanceAlongPath, and
-     * SelectDirection lets MoveToNearestPoint write it (0 or 1), which happens only when the path
-     * is found and direction is not the zero vector (USA (GUPE8P) 0x8001A6C0-0x8001A7A8). The
-     * constructor does not set it in the original, so SampleNextPoint needs an earlier
-     * SelectDirection that wrote it: the boss's Flee and Pursuit states call SelectDirection on
-     * entry, but with a zero vector (no player) the value stays unset. UpdateCornerMotion in the AI
-     * state file picks motion 15 when it is 1 and motion 14 otherwise. */
-    /* 0x5C */ int m_direction;
+     * SelectDirection lets MoveToNearestPoint write it, which happens only when the path is found
+     * and direction is not the zero vector (USA (GUPE8P) 0x8001A6C0-0x8001A7A8). The constructor
+     * does not set it in the original, so SampleNextPoint needs an earlier SelectDirection that
+     * wrote it: the boss's Flee and Pursuit states call SelectDirection on entry, but with a zero
+     * vector (no player) the value stays unset. UpdateCornerMotion in the AI state file picks
+     * motion 15 when it is backward and motion 14 otherwise. */
+    /* 0x5C */ PathDirection m_direction;
 };
 CHECK_OFFSETOF(PathNavigator, m_path, 0x4);
 CHECK_OFFSETOF(PathNavigator, m_direction, 0x5C);

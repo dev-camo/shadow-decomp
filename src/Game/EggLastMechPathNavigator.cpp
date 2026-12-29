@@ -13,10 +13,10 @@ PathNavigator::PathNavigator(EggLastMech *mech) : m_mech(mech) {
     //! value to AdvanceAlongPath (USA (GUPE8P) 0x8032D5D4, Japan (GUPJ8P) 0x8032DB84, PAL (GUPP8P)
     //! 0x8032EB2C).
     /* Matching workaround: the original leaves m_direction unset. Builds without SHADOW_MATCHING
-     * start from 0; a later call that finds the path with a zero vector still keeps the value it
+     * start forward; a later call that finds the path with a zero vector still keeps the value it
      * has. Revisit if an earlier write is found. */
 #ifndef SHADOW_MATCHING
-    m_direction = 0;
+    m_direction = PATH_DIRECTION_FORWARD;
 #endif
     PathManager::Instance()->SelectPathByNumber(&m_path, 1);
 }
@@ -36,12 +36,13 @@ void PathNavigator::SampleNextPoint(Vector3 *outPosition, Vector3 *outDirection)
     Angle3 rotation;
     PathManager::Instance()->AdvanceAlongPath(
         &m_path, toPath + m_mech->m_velocity.Length() * m_mech->fn_8019FFE0(), m_direction,
-        outPosition, &rotation, 1);
+        outPosition, &rotation, true);
     if (outDirection != 0) {
         Matrix34 matrix;
         matrix.SetIdentity();
         RotateMatrix(&matrix, &rotation, ROTATE_ORDER_YXZ);
-        *outDirection = matrix * Vector3(0.0f, 0.0f, m_direction == 1 ? 1.0f : -1.0f);
+        *outDirection =
+            matrix * Vector3(0.0f, 0.0f, m_direction == PATH_DIRECTION_BACKWARD ? 1.0f : -1.0f);
     }
 }
 

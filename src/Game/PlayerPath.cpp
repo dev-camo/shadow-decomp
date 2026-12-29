@@ -44,7 +44,7 @@ class PathImpl {
     PathImpl(const boost::shared_ptr<PlayerBase> &player);
     ~PathImpl();
 
-    void SetPath(const SonicteamUSA::System::PathCtrl *path, int dir);
+    void SetPath(const SonicteamUSA::System::PathCtrl *path, PathDirection direction);
     void SetBranchCallback();
     bool SearchChaosControlPath();
     Path::Kind SearchAt(const Vector3 &pos, const Vector3 &dir, float radius, bool acceptAny);
@@ -81,9 +81,9 @@ class PathImpl {
     /* 0x14 */ Vector3 m_forward;
     /* 0x20 */ Vector3 m_up;
     /* 0x2C */ Path::Kind m_kind;
-    /* 0x30 */ u8 m_blendRotation; /* a u8 like the parameter of AdvanceAlongPath that takes it */
+    /* 0x30 */ bool m_blendRotation;
     /* 0x34 */ SonicteamUSA::System::PathCtrl m_path;
-    /* 0x8C */ int m_direction;
+    /* 0x8C */ PathDirection m_direction;
 };
 CHECK_SIZEOF(PathImpl, 0x90);
 
@@ -92,9 +92,9 @@ PathImpl::PathImpl(const boost::shared_ptr<PlayerBase> &player)
 
 PathImpl::~PathImpl() {}
 
-void PathImpl::SetPath(const SonicteamUSA::System::PathCtrl *path, int dir) {
+void PathImpl::SetPath(const SonicteamUSA::System::PathCtrl *path, PathDirection direction) {
     m_path = *path;
-    m_direction = dir;
+    m_direction = direction;
 }
 
 void PathImpl::SetBranchCallback() {
@@ -128,7 +128,7 @@ bool PathImpl::SearchChaosControlPath() {
             return false;
         }
         SonicteamUSA::System::JointPathList *joints =
-            m_path.CollectBranchJoints(s_jointSearchDistance, 1, 0);
+            m_path.CollectBranchJoints(s_jointSearchDistance, PATH_DIRECTION_BACKWARD, 0);
         if (joints != 0) {
             SonicteamUSA::System::JointPathData *chosen = SelectJointByMission(joints, true);
             if (chosen != 0) {
@@ -137,7 +137,7 @@ bool PathImpl::SearchChaosControlPath() {
             delete joints;
         }
         Move(0.0f);
-        m_direction = 0;
+        m_direction = PATH_DIRECTION_FORWARD;
         m_kind = Path::KIND_CHAOS_CONTROL;
         m_path.SetBranchCallback(boost::bind(&PathImpl::OnBranch, this, _1));
         return true;
@@ -160,7 +160,7 @@ Path::Kind PathImpl::SearchAtPlayer() {
 bool PathImpl::MoveToPlayer() {
     SearchParams params = MakeSearchParams(m_player);
     if (m_path.IsValid()) {
-        int dir;
+        PathDirection dir;
         if (m_path.MoveToNearestPoint(&params.pos, &params.dir, &dir, params.radius)) {
             Move(0.0f);
             return true;
@@ -211,7 +211,7 @@ void PathImpl::SetTransform(const Vector3 &pos, const Angle3 &rot) {
     m_up = RotateY(m_up, rot.y);
     m_up = RotateX(m_up, rot.x);
     m_up = RotateZ(m_up, rot.z);
-    m_forward = Vector3(0.0f, 0.0f, m_direction == 1 ? 1.0f : -1.0f);
+    m_forward = Vector3(0.0f, 0.0f, m_direction == PATH_DIRECTION_BACKWARD ? 1.0f : -1.0f);
     m_forward = RotateY(m_forward, rot.y);
     m_forward = RotateX(m_forward, rot.x);
     m_forward = RotateZ(m_forward, rot.z);
@@ -355,7 +355,7 @@ namespace Player {
 Path::Path() : m_impl() {}
 
 Path::Path(const boost::weak_ptr<CharInfo> &character, SonicteamUSA::System::PathCtrl *pathCtrl,
-           int direction)
+           PathDirection direction)
     : m_impl() {
     boost::shared_ptr<PlayerBase> player =
         boost::dynamic_pointer_cast<PlayerBase>(character.lock());

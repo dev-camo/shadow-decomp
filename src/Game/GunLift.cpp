@@ -316,8 +316,8 @@ void GunLift::Update(float dt) {
             m_speed = Clamp(m_speed, 0.0f, *m_speeds->cruiseSpeed);
         }
 
-        if (PathManager::Instance()->AdvanceAlongPath(&m_path, m_speed * dt, 0,
-                                                      &m_liftInfo->m_position, 0, 0)) {
+        if (PathManager::Instance()->AdvanceAlongPath(&m_path, m_speed * dt, PATH_DIRECTION_FORWARD,
+                                                      &m_liftInfo->m_position, 0, false)) {
             m_speed = 0.0f;
 
             if (m_liftFlags.Test(FLAG_MOVE_SOUND_PLAYING)) {
@@ -443,7 +443,7 @@ void GunLift::UpdateMatrices(float dt) {
         Vector3 previous(m_liftInfo->m_position);
 
         m_liftInfo->m_position = m_path.GetPosition();
-        m_liftInfo->m_rotation = m_path.GetRotation(1, 0);
+        m_liftInfo->m_rotation = m_path.GetRotation(true, PATH_DIRECTION_FORWARD);
 
         if (IsNearZero(dt)) {
             m_liftInfo->m_velocity.Clear();
