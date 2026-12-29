@@ -11,7 +11,7 @@
 #include "Game/CLIGHT.h"
 #include "Game/ResourceManager.h"
 #include "Game/CameraScreenManager.h"
-#include "Game/UnkVolumeShadowManager_80028AE8.h"
+#include "Game/VolumeShadowManager.h"
 #include "Game/Vector3.h"
 #include "Game/RpAtomicMCC.h"
 #include "rw/rpworld.h"
@@ -70,32 +70,31 @@ GeneralVolumeShadowCube::GeneralVolumeShadowCube() {}
 
 void GeneralVolumeShadowCube::Render() {}
 
-UnkVolumeShadowManager_80028AE8::UnkVolumeShadowManager_80028AE8(EffectManagerUSA *manager)
-    : m_manager(manager) {
+VolumeShadowManager::VolumeShadowManager(EffectManagerUSA *manager) : m_manager(manager) {
     m_model = new ResourceOneFile("common/VolumeShadowModel.one", false);
     m_modelKey = ResourceManager::Instance()->Register(m_model);
-    m_parameters.field_0x0 = 1;
+    m_parameters.m_enable = true;
 }
 
-UnkVolumeShadowManager_80028AE8::~UnkVolumeShadowManager_80028AE8() {
+VolumeShadowManager::~VolumeShadowManager() {
     m_shadows.Clear();
     if (m_model != 0) {
         ResourceManager::Instance()->Remove(m_modelKey);
     }
 }
 
-void UnkVolumeShadowManager_80028AE8::fn_80028B0C(const UnkRecord_8002893C &parameters) {
+void VolumeShadowManager::SetParam(const VolumeShadowParam &parameters) {
     m_parameters = parameters;
 }
 
-UnkRecord_8002893C UnkVolumeShadowManager_80028AE8::fn_80028AE8() {
+VolumeShadowParam VolumeShadowManager::GetParam() {
     return m_parameters;
 }
 
-void UnkVolumeShadowManager_80028AE8::Render() {
+void VolumeShadowManager::Render() {
     typedef UnkPtrList_80028B30<GeneralVolumeShadow>::Iterator Iterator;
 
-    if (!m_parameters.field_0x0) {
+    if (!m_parameters.m_enable) {
         return;
     }
     EffectSystemUSA *system =
@@ -109,8 +108,8 @@ void UnkVolumeShadowManager_80028AE8::Render() {
     }
 
     RwRGBA color;
-    if (m_parameters.field_0x4 > 1) {
-        unsigned char level = 0x100 / m_parameters.field_0x4;
+    if (m_parameters.m_overlapMax > 1) {
+        unsigned char level = 0x100 / m_parameters.m_overlapMax;
         color.red = level;
         color.green = level;
         color.blue = level;
@@ -164,12 +163,12 @@ void UnkVolumeShadowManager_80028AE8::Render() {
     if (world != 0) {
         RpWorldRemoveCamera(world, Camera::CameraScreenManager::Instance()->m_camera);
     }
-    m_manager->EndVolumeShadows(m_parameters.field_0x1, m_parameters.field_0x4,
-                                m_parameters.field_0x8);
+    m_manager->EndVolumeShadows(m_parameters.m_add, m_parameters.m_overlapMax,
+                                m_parameters.m_color);
 }
 
 void EffectManagerUSA::CreateVolumeShadows() {
-    m_volumeShadows = new UnkVolumeShadowManager_80028AE8(this);
+    m_volumeShadows = new VolumeShadowManager(this);
 }
 
 void EffectManagerUSA::DestroyVolumeShadows() {
@@ -185,17 +184,17 @@ void EffectManagerUSA::RenderVolumeShadows() {
     }
 }
 
-void EffectManagerUSA::fn_80028984(const UnkRecord_8002893C &parameters) {
+void EffectManagerUSA::SetVolumeShadowParam(const VolumeShadowParam &parameters) {
     if (m_volumeShadows != 0) {
-        m_volumeShadows->fn_80028B0C(parameters);
+        m_volumeShadows->SetParam(parameters);
     }
 }
 
-UnkRecord_8002893C EffectManagerUSA::fn_800288D8() {
+VolumeShadowParam EffectManagerUSA::GetVolumeShadowParam() {
     if (m_volumeShadows != 0) {
-        return m_volumeShadows->fn_80028AE8();
+        return m_volumeShadows->GetParam();
     }
-    UnkRecord_8002893C defaults;
+    VolumeShadowParam defaults;
     return defaults;
 }
 

@@ -9,9 +9,9 @@ namespace SonicteamUSA {
 namespace System {
 namespace Effect {
 
-/* Defined in Game/UnkRecord_8002893C.h. */
-struct UnkRecord_8002893C;
-class UnkVolumeShadowManager_80028AE8;
+/* Defined in Game/VolumeShadowParam.h. */
+struct VolumeShadowParam;
+class VolumeShadowManager;
 
 /* SonicteamUSA::System::Effect::EffectManagerUSA (class name and bases from RTTI): vtable
  * 0x8051CA58, whose destructor slot holds an out-of-line copy (0x80028C3C) of the inline destructor
@@ -33,9 +33,9 @@ class EffectManagerUSA : public ::Effect::RW3::EffectManagerRW3 {
                   ::Effect::System::EffectLaunchInfo *info);
     /* Returns the volume-shadow parameters, or a default-constructed record when there is no
      * volume-shadow manager. */
-    UnkRecord_8002893C fn_800288D8();
+    VolumeShadowParam GetVolumeShadowParam();
     /* Sets the volume-shadow parameters; does nothing when there is no volume-shadow manager. */
-    void fn_80028984(const UnkRecord_8002893C &parameters);
+    void SetVolumeShadowParam(const VolumeShadowParam &parameters);
     /* The volume-shadow manager's lifetime and drawing. Only the RC1 prototype keeps these three
      * (its 0x80028EA0, 0x80028ECC and 0x80028F10); the retail builds strip them. Names inferred. */
     void RenderVolumeShadows();
@@ -56,7 +56,7 @@ class EffectManagerUSA : public ::Effect::RW3::EffectManagerRW3 {
 
     /* Created by CreateVolumeShadows, deleted and cleared by DestroyVolumeShadows. The constructor
      * does not set it; what clears it before the first test is not recovered. */
-    /* 0x54 */ UnkVolumeShadowManager_80028AE8 *m_volumeShadows;
+    /* 0x54 */ VolumeShadowManager *m_volumeShadows;
 
   private:
     EffectManagerUSA(const EffectManagerUSA &);
