@@ -21,18 +21,18 @@ void FlyerCommonBase::CheckAppearance() {
 
 void FlyerCommonBase::fn_80193790(UnkFlyerSetData_801907A8 *setData) {
     if (fn_80183ACC()) {
-        field_0x268.fn_801A6688(&m_enemy->GetHomePosition(), m_enemy->GetHomeRotation(),
-                                setData->field_0x24, setData->pathMirror != 0, 0);
+        m_path.Load(&m_enemy->GetHomePosition(), m_enemy->GetHomeRotation(), setData->field_0x24,
+                    setData->pathMirror != 0, 0);
         field_0x2E0 = setData->moveSpeedRatio * m_enemy->m_parameter->GetMoveSpeed();
         field_0x2E4 = 0.0f;
         field_0x300.Clear();
-        field_0x268.fn_801A6588(0.0f, &m_enemy->GetPosition(), &m_enemy->GetRotation());
+        m_path.GetPose(0.0f, &m_enemy->GetPosition(), &m_enemy->GetRotation());
         if (fn_80183AC4()) {
-            field_0x2E8 = setData->attackStart * field_0x268.field_0x58;
-            field_0x2EC = setData->attackEnd * field_0x268.field_0x58;
+            field_0x2E8 = setData->attackStart * m_path.m_length;
+            field_0x2EC = setData->attackEnd * m_path.m_length;
             if (field_0x2E0 > 0.1f) {
                 float interval = setData->attackEnd - setData->attackStart;
-                field_0x2F0 = interval * field_0x268.field_0x58 / field_0x2E0;
+                field_0x2F0 = interval * m_path.m_length / field_0x2E0;
             } else {
                 field_0x2F0 = 1.0f;
             }
@@ -58,7 +58,7 @@ void FlyerCommonBase::fn_80193460(float dt) {
     Angle3 rotation;
     switch (field_0x2F4) {
     case 0:
-        if (!field_0x268.fn_801A6588(field_0x2E4, &position, &rotation)) {
+        if (!m_path.GetPose(field_0x2E4, &position, &rotation)) {
             field_0x300 = position - m_enemy->GetPosition();
             if (field_0x300.LengthSquared() > step * step) {
                 field_0x300 = field_0x300.Normalized() * step;
@@ -79,8 +79,8 @@ void FlyerCommonBase::fn_80193460(float dt) {
                 field_0x2F8 = 1.0f;
                 field_0x2FC = 1.0f;
             }
-            if (field_0x2E4 > field_0x268.field_0x58) {
-                field_0x2E4 -= field_0x268.field_0x58;
+            if (field_0x2E4 > m_path.m_length) {
+                field_0x2E4 -= m_path.m_length;
             }
             break;
         }
@@ -94,5 +94,5 @@ void FlyerCommonBase::fn_80193460(float dt) {
 }
 
 void FlyerCommonBase::fn_80193434(Vector3 *position) {
-    field_0x268.fn_801A6588(field_0x2EC, position, NULL);
+    m_path.GetPose(field_0x2EC, position, NULL);
 }

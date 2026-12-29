@@ -3,7 +3,7 @@
 
 #include "Game/EnemyFlyerCommon.h"
 #include "Game/EnemySetData.h"
-#include "Game/Unk801A6844.h"
+#include "Game/EnemyPath.h"
 #include "layout_check.h"
 
 /* Placement parameters of the flying enemies (placeholder type name): the common enemy block
@@ -101,8 +101,10 @@ class FlyerCommonBase : public EnemyFlyerCommon {
     }
 
     // Constructed and destroyed by the constructor (0x80190888) and destructor (0x801905B4).
-    /* 0x268 */ Unk801A6844 field_0x268;
-    // Unclassified storage: the end of Unk801A6844 is not established.
+    /* 0x268 */ EnemyPath m_path;
+    /* Nothing reads or writes it. It is a member of this class and not the end of EnemyPath: in the
+     * PS2 release (SLUS-21261), where the vector at the end of EnemyPath starts at a multiple of 16
+     * bytes, it lies behind the padded size of that class (at 0x390, with the path at 0x320). */
     /* 0x2D4 */ unsigned char field_0x2D4[0x2D8 - 0x2D4];
     /* fn_80193790 stores the placement parameters' field_0x24 and floatWidth in these two when
      * fn_80183ACC returns false. FlyerCommonAI's floating state switches on field_0x2D8 (0 to 3)
@@ -112,18 +114,17 @@ class FlyerCommonBase : public EnemyFlyerCommon {
     /* fn_80193790 scales GetMoveSpeed() by the placement's moveSpeedRatio.
      * fn_80193460 advances field_0x2E4 along the path by this speed times dt. */
     /* 0x2E0 */ float field_0x2E0;
-    /* The distance along the path (inferred: fn_80193460 passes it to field_0x268's fn_801A6588
-     * and takes field_0x268.field_0x58 off it once it is larger). */
+    /* The distance along the path (inferred: fn_80193460 passes it to m_path's GetPose and takes
+     * m_path.m_length off it once it is larger). */
     /* 0x2E4 */ float field_0x2E4;
-    /* When fn_80183ACC and fn_80183AC4 both return true, fn_80193790 sets these to attackStart
-     * and attackEnd times field_0x268.field_0x58, and field_0x2F0 to (attackEnd - attackStart)
-     * times field_0x268.field_0x58 divided by field_0x2E0 when field_0x2E0 is above 0.1, else
-     * to 1. */
+    /* When fn_80183ACC and fn_80183AC4 both return true, fn_80193790 sets these to attackStart and
+     * attackEnd times m_path.m_length, and field_0x2F0 to (attackEnd - attackStart) times
+     * m_path.m_length divided by field_0x2E0 when field_0x2E0 is above 0.1, else to 1. */
     /* 0x2E8 */ float field_0x2E8;
     /* 0x2EC */ float field_0x2EC;
     /* 0x2F0 */ float field_0x2F0;
-    /* fn_80193460's state: 0 while it moves the enemy towards the path, 1 after fn_801A6588
-     * returned true (meanings inferred); fn_80193790 sets it to 0. */
+    /* fn_80193460's state: 0 while it moves the enemy towards the path, 1 after GetPose returned
+     * true (meanings inferred); fn_80193790 sets it to 0. */
     /* 0x2F4 */ int field_0x2F4;
     /* fn_80193460 lowers field_0x2F8 by dt times field_0x2FC and, while it stays above 0, turns
      * the rotation it gets from the path towards the character info's rotation by field_0x2F8;
@@ -139,7 +140,7 @@ class FlyerCommonBase : public EnemyFlyerCommon {
      * exit. */
     /* 0x30C */ unsigned char field_0x30C;
 };
-CHECK_OFFSETOF(FlyerCommonBase, field_0x268, 0x268);
+CHECK_OFFSETOF(FlyerCommonBase, m_path, 0x268);
 CHECK_OFFSETOF(FlyerCommonBase, field_0x2D4, 0x2D4);
 CHECK_OFFSETOF(FlyerCommonBase, field_0x2D8, 0x2D8);
 CHECK_OFFSETOF(FlyerCommonBase, field_0x2DC, 0x2DC);
