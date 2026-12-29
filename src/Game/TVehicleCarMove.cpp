@@ -177,20 +177,6 @@ static bool SweepSphere(TVehicleBase *vehicle, u32 mask, Vector3 *position, Vect
                         float radius, bool bounces, boost::weak_ptr<CharInfo> *hitOwner,
                         int maxHits, BitSet32 *flags, Vector3 *ground, Vector3 *hitPoint);
 
-/* Matching workaround: stands for a class that this file includes. Which one is unknown. The
- * file's .bss also holds the stage action manager's static object and the record of its destructor,
- * and the record lies in front of the vectors below (USA (GUPE8P) 0x80581074), although no function
- * here calls the manager's accessor. A file gets both when a member function defined in a class
- * calls the accessor, even if that function is never used (UnkSoundManagerUser.h is the same case,
- * and Singleton.h says why the linker keeps these copies). The class and its method are inferred.
- * Revisit when the header is found. */
-class UnkStageActionManagerUser {
-  public:
-    static StageActionManager *GetStageActionManager() {
-        return StageActionManager::Instance();
-    }
-};
-
 /* The three vectors of each car type's parameter record (names inferred). */
 static Vector3 s_jeepField0x80(0.0f, 16.0f, 0.0f);
 static Vector3 s_jeepHalfExtents(6.0f, 5.0f, 15.0f);
@@ -1778,6 +1764,19 @@ static bool IsVehicleObstacle(const CollisionFilterRecord *record) {
         }
     }
     return (record->flags & mask) != 0;
+}
+
+/* Matching workaround: stands in for a call in a function that the linker removed, perhaps
+ * UnkDeadStripped_801BA558. The file's .bss (USA (GUPE8P) 0x80581068-0x805812D8) has two destructor
+ * records in front of the vectors at its start and four behind them (0x80581110). The two are those
+ * of the sound manager, which GameState.h brings (see LanguageSettings.h), and of the attack list's
+ * node pool; three of the four belong to GamePeripheral, CharaColliManager and CollisionManager,
+ * which functions here use. The fourth and 0x28 more bytes at the section's end fit the stage
+ * action manager's record and static object, but no function here calls its accessor (Singleton.h
+ * says why the linker keeps such copies). The place in the file is unknown. Revisit if a build that
+ * keeps the function turns up. */
+StageActionManager *UnkDeadStripped_801BA4F4() {
+    return StageActionManager::Instance();
 }
 
 /* How far each hit pushes the sphere out along the hit's normal (name inferred, as in

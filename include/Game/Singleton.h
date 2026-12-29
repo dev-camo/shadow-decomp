@@ -36,7 +36,10 @@ namespace System {
  * - A file that calls an accessor has its own copy of the object and of the 12-byte record that
  *   registers the destructor. The linker keeps only the first file's, except where a file's code
  *   addresses .bss through the section's start. In those files (Game/DebugDisp.cpp, for one) the
- *   copies of the accessors that they call account for the end of .bss.
+ *   copies of the accessors that they call account for the end of .bss. A member function that is
+ *   defined in its class and calls an accessor counts for every file that includes the class, also
+ *   where nothing calls it. The records of such accessors stand in front of the file's own statics
+ *   and the objects behind them.
  * - Every file in which the class is complete has a copy of the static pointer, also without a
  *   call, so the class derives from the template, as the effect manager does. The pointer of the
  *   land manager, for example, is in Game/CameraManager.cpp's .sbss (0x805EDFBC), and its first

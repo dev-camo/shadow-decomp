@@ -474,17 +474,6 @@ void TGameDefaultParam::HandleLanguage(TGameDefaultParam *param) {
     }
 }
 
-void LanguageSettings::SetVoiceLanguage(Language voice, bool noReload) {
-    if (!noReload) {
-        AudioManager::Instance()->StopAll();
-        AudioManager::Instance()->DestroyADXTask();
-        voiceLanguage = voice;
-        AudioManager::Instance()->CreateADXTask();
-    } else {
-        voiceLanguage = voice;
-    }
-}
-
 /* SPEECH: the voice language, JAPANESE or ENGLISH (SetVoiceLanguage with noReload true). */
 void TGameDefaultParam::HandleSpeech(TGameDefaultParam *param) {
     char text[0x20];

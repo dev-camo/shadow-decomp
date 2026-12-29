@@ -1,7 +1,6 @@
 /* BkWingLarge, the BK_WINGLARGE enemy (class names from RTTI); original filename unknown.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
-#include "Game/UnkEnemyBaseAIRecords.h"
 #include "Game/BkWingLarge.h"
 #include "Game/AttackKind.h"
 #include "Game/AttackObject.h"

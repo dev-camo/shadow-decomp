@@ -10,13 +10,13 @@
 #include <cmath>
 #include <cstring>
 #include "Game/CharaColliManager.h"
-/* Matching workaround: no function of this file uses the next four headers. The file's .sbss has
- * the static pointers of their singletons, in the reverse of this order (USA
- * 0x805EE014-0x805EE024), and the flag of the sound manager's static object (0x805EE010), whose
- * .bss copy is here as well (0x80570B74). Revisit if a header that brings them is found. */
+/* Matching workaround: no function of this file uses the next three headers. The file's .sbss has
+ * the static pointers of their singletons, in the reverse of this order (USA (GUPE8P) 0x805EE014,
+ * 0x805EE01C and 0x805EE020). The sound manager's pointer between the first two (0x805EE018), its
+ * flag (0x805EE010) and its static object (.bss 0x80570B74) come with SaveData.h, which includes
+ * LanguageSettings.h. Revisit if a header that brings the three is found. */
 #include "Game/StageStatus.h"
 #include "Game/StageInfoTable.h"
-#include "Game/UnkSoundManagerUser.h"
 #include "Game/SaveData.h"
 
 Plane g_zeroPlane(g_zeroVector, g_zeroVector);
