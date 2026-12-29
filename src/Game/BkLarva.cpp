@@ -398,7 +398,7 @@ static const EnemyModelPartDesc s_vacuumModelParts[1] = {
 };
 
 /* A VacuumCommand passes the model to CreateEnemyVacuumObject when creation succeeds. It reports
- * the death for the generator's owner, adding COUNT_BY_PLAYER when fn_8021C958 holds for the
+ * the death for the generator's owner, adding COUNT_BY_PLAYER when IsPlayerOrOption holds for the
  * attacker, lowers the remaining count and finishes the larva. Every command is then marked
  * received, so the original's fallback never runs. */
 void BkLarva::fn_8018A6D0(CharCommand &command) {
@@ -418,7 +418,7 @@ void BkLarva::fn_8018A6D0(CharCommand &command) {
         unsigned int flags = EnemyManager::COUNT_DEAD;
         if (boost::shared_ptr<CharInfo> attacker = vacuum.GetOwner().lock()) {
             AddScore(attacker, SCORE_BK_LARVA);
-            if (fn_8021C958(attacker)) {
+            if (IsPlayerOrOption(attacker)) {
                 flags |= EnemyManager::COUNT_BY_PLAYER;
             }
         }
@@ -478,7 +478,7 @@ void BkLarva::OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &pa
         boost::shared_ptr<CharInfo> attacker = attack->m_owner.lock();
         if (attacker.get() != 0) {
             AddScore(attacker, SCORE_BK_LARVA);
-            if (fn_8021C958(attacker)) {
+            if (IsPlayerOrOption(attacker)) {
                 flags |= EnemyManager::COUNT_BY_PLAYER;
             }
         }

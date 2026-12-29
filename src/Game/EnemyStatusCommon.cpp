@@ -451,7 +451,7 @@ void EnemyStatusCommon::OnDamage(AttackCallbackParam *param) {
         m_lethalDamage = true;
         if (attacker) {
             AddKillScore(attacker);
-            if (fn_8021C958(attacker)) {
+            if (IsPlayerOrOption(attacker)) {
                 m_statusFlags.Set(BIT_COUNT_BY_PLAYER);
             }
         }
