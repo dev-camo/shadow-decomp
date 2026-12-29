@@ -27,6 +27,7 @@
 #include "Game/EnemyRender.h"
 #include "Game/EnemyModel.h"
 #include "Game/EnemyMotion.h"
+#include "Game/EnemyMotionId.h"
 #include "Game/Geometry.h"
 #include "Game/TaskManager.h"
 #include <cmath>
@@ -46,166 +47,226 @@ static const char *s_stageNames[9] = {
     "ark00", "ark50", "citii", "densi", "iseki", "jungl", "kichi", "nazca", "ark00",
 };
 
-/* The motion sequences of the enemy. */
-const MotionSequenceEntry lbl_805F55A0[1] = {
-    {1, -1, -1, 30, 1},
+/* The motion sequences of the enemy, in the order of its MOTION_ constants (names inferred). */
+const MotionSequenceEntry s_waitMotions[1] = {
+    {SOLDIERGUN_ALERTA, -1, -1, 30, MOTION_LOOP},
 };
-const MotionSequenceEntry lbl_805F55A8[1] = {
-    {2, -1, -1, 30, 1},
+const MotionSequenceEntry s_waitGunMotions[1] = {
+    {SOLDIERGUN_ALERTB, -1, -1, 30, MOTION_LOOP},
 };
-const MotionSequenceEntry lbl_805F55B0[1] = {
-    {3, -1, -1, 30, 1},
+const MotionSequenceEntry s_waitShieldMotions[1] = {
+    {SOLDIERGUN_ALERTC, -1, -1, 30, MOTION_LOOP},
 };
-const MotionSequenceEntry lbl_804CA828[2] = {
-    {12, -1, -1, 30, 0},
-    {12, -1, -1, 0, 1},
+const MotionSequenceEntry s_moveMotions[2] = {
+    {SOLDIERGUN_RUNA, -1, -1, 30, MOTION_ONCE},
+    {SOLDIERGUN_RUNA, -1, -1, 0, MOTION_LOOP},
 };
-const MotionSequenceEntry lbl_804CA838[2] = {
-    {13, -1, -1, 30, 0},
-    {13, -1, -1, 0, 1},
+const MotionSequenceEntry s_moveGunMotions[2] = {
+    {SOLDIERGUN_RUNB, -1, -1, 30, MOTION_ONCE},
+    {SOLDIERGUN_RUNB, -1, -1, 0, MOTION_LOOP},
 };
-const MotionSequenceEntry lbl_804CA848[2] = {
-    {14, -1, -1, 30, 0},
-    {14, -1, -1, 0, 1},
+const MotionSequenceEntry s_moveShieldMotions[2] = {
+    {SOLDIERGUN_RUNC, -1, -1, 30, MOTION_ONCE},
+    {SOLDIERGUN_RUNC, -1, -1, 0, MOTION_LOOP},
 };
-const MotionSequenceEntry lbl_804CA858[2] = {
-    {28, -1, -1, 30, 0},
-    {28, -1, -1, 0, 1},
+const MotionSequenceEntry s_radioContactMotions[2] = {
+    {SOLDIERGUN_TALK, -1, -1, 30, MOTION_ONCE},
+    {SOLDIERGUN_TALK, -1, -1, 0, MOTION_LOOP},
 };
-const MotionSequenceEntry lbl_804CA868[4] = {
-    {4, -1, 14, 0, 0},
-    {4, 14, 15, 0, 2},
-    {4, 15, -1, 0, 0},
-    {31, -1, -1, 0, 0},
+const MotionSequenceEntry s_damageFrontMotions[4] = {
+    {SOLDIERGUN_DAMAGE0, -1, 14, 0, MOTION_ONCE},
+    {SOLDIERGUN_DAMAGE0, 14, 15, 0, MOTION_LOOP_IN_AIR},
+    {SOLDIERGUN_DAMAGE0, 15, -1, 0, MOTION_ONCE},
+    {SOLDIERGUN_RECHALLENGE0, -1, -1, 0, MOTION_ONCE},
 };
-const MotionSequenceEntry lbl_804CA888[4] = {
-    {5, -1, 14, 0, 0},
-    {5, 14, 15, 0, 2},
-    {5, 15, -1, 0, 0},
-    {32, -1, -1, 0, 0},
+const MotionSequenceEntry s_damageBackMotions[4] = {
+    {SOLDIERGUN_DAMAGE1, -1, 14, 0, MOTION_ONCE},
+    {SOLDIERGUN_DAMAGE1, 14, 15, 0, MOTION_LOOP_IN_AIR},
+    {SOLDIERGUN_DAMAGE1, 15, -1, 0, MOTION_ONCE},
+    {SOLDIERGUN_RECHALLENGE1, -1, -1, 0, MOTION_ONCE},
 };
-const MotionSequenceEntry lbl_804CA8A8[2] = {
-    {6, -1, -1, 30, 0},
-    {6, -1, -1, 0, 1},
+const MotionSequenceEntry s_hinshiFrontMotions[2] = {
+    {SOLDIERGUN_DEAD0, -1, -1, 30, MOTION_ONCE},
+    {SOLDIERGUN_DEAD0, -1, -1, 0, MOTION_LOOP},
 };
-const MotionSequenceEntry lbl_804CA8B8[2] = {
-    {7, -1, -1, 30, 0},
-    {7, -1, -1, 0, 1},
+const MotionSequenceEntry s_hinshiBackMotions[2] = {
+    {SOLDIERGUN_DEAD1, -1, -1, 30, MOTION_ONCE},
+    {SOLDIERGUN_DEAD1, -1, -1, 0, MOTION_LOOP},
 };
-const MotionSequenceEntry lbl_804CA8C8[3] = {
-    {4, -1, 14, 0, 0},
-    {4, 14, 15, 0, 2},
-    {4, 15, -1, 0, 0},
+const MotionSequenceEntry s_deadFrontMotions[3] = {
+    {SOLDIERGUN_DAMAGE0, -1, 14, 0, MOTION_ONCE},
+    {SOLDIERGUN_DAMAGE0, 14, 15, 0, MOTION_LOOP_IN_AIR},
+    {SOLDIERGUN_DAMAGE0, 15, -1, 0, MOTION_ONCE},
 };
-const MotionSequenceEntry lbl_804CA8E0[3] = {
-    {5, -1, 14, 0, 0},
-    {5, 14, 15, 0, 2},
-    {5, 15, -1, 0, 0},
+const MotionSequenceEntry s_deadBackMotions[3] = {
+    {SOLDIERGUN_DAMAGE1, -1, 14, 0, MOTION_ONCE},
+    {SOLDIERGUN_DAMAGE1, 14, 15, 0, MOTION_LOOP_IN_AIR},
+    {SOLDIERGUN_DAMAGE1, 15, -1, 0, MOTION_ONCE},
 };
-const MotionSequenceEntry lbl_805F55B8[1] = {
-    {11, -1, -1, 20, 0},
+const MotionSequenceEntry s_thanksMotions[1] = {
+    {SOLDIERGUN_RECOVER, -1, -1, 20, MOTION_ONCE},
 };
-const MotionSequenceEntry lbl_805F55C0[1] = {
-    {49, -1, -1, 10, 1},
+const MotionSequenceEntry s_thanksLoopMotions[1] = {
+    {SOLDIERGUN_RECOVERLOOP, -1, -1, 10, MOTION_LOOP},
 };
-const MotionSequenceEntry lbl_804CA8F8[2] = {
-    {8, -1, -1, 30, 2},
-    {10, -1, -1, 0, 0},
+const MotionSequenceEntry s_fallMotions[2] = {
+    {SOLDIERGUN_FALL, -1, -1, 30, MOTION_LOOP_IN_AIR},
+    {SOLDIERGUN_LANDING, -1, -1, 0, MOTION_ONCE},
 };
-const MotionSequenceEntry lbl_805F55C8[1] = {
-    {1, -1, -1, 30, 0},
+const MotionSequenceEntry s_unusedWaitMotions[1] = {
+    {SOLDIERGUN_ALERTA, -1, -1, 30, MOTION_ONCE},
 };
-const MotionSequenceEntry lbl_805F55D0[1] = {
-    {2, -1, -1, 30, 0},
+const MotionSequenceEntry s_unusedWaitGunMotions[1] = {
+    {SOLDIERGUN_ALERTB, -1, -1, 30, MOTION_ONCE},
 };
-const MotionSequenceEntry lbl_805F55D8[1] = {
-    {3, -1, -1, 30, 0},
+const MotionSequenceEntry s_unusedWaitShieldMotions[1] = {
+    {SOLDIERGUN_ALERTC, -1, -1, 30, MOTION_ONCE},
 };
-const MotionSequenceEntry lbl_805F55E0[1] = {
-    {29, -1, -1, 30, 0},
+const MotionSequenceEntry s_grappleAMotions[1] = {
+    {SOLDIERGUN_SHOTGRAPPLEA, -1, -1, 30, MOTION_ONCE},
 };
-const MotionSequenceEntry lbl_805F55E8[1] = {
-    {30, -1, -1, 30, 0},
+const MotionSequenceEntry s_grappleBMotions[1] = {
+    {SOLDIERGUN_SHOTGRAPPLEB, -1, -1, 30, MOTION_ONCE},
 };
-const MotionSequenceEntry lbl_805F55F0[1] = {
-    {26, -1, -1, 30, 0},
+const MotionSequenceEntry s_knifeAttackMotions[1] = {
+    {SOLDIERGUN_SHOTSWORD0, -1, -1, 30, MOTION_ONCE},
 };
-const MotionSequenceEntry lbl_804CA908[4] = {
-    {37, -1, -1, 10, 0},
-    {37, 10, -1, 30, 0},
-    {16, -1, -1, 0, 0},
-    {1, -1, -1, 30, 0},
+const MotionSequenceEntry s_handGunAttackAMotions[4] = {
+    {SOLDIERGUN_SHOTGUN0APRE, -1, -1, 10, MOTION_ONCE},
+    {SOLDIERGUN_SHOTGUN0APRE, 10, -1, 30, MOTION_ONCE},
+    {SOLDIERGUN_SHOTGUN0A, -1, -1, 0, MOTION_ONCE},
+    {SOLDIERGUN_ALERTA, -1, -1, 30, MOTION_ONCE},
 };
-const MotionSequenceEntry lbl_804CA928[4] = {
-    {38, -1, -1, 10, 0},
-    {38, 10, -1, 30, 0},
-    {17, -1, -1, 0, 0},
-    {2, -1, -1, 30, 0},
+const MotionSequenceEntry s_handGunAttackBMotions[4] = {
+    {SOLDIERGUN_SHOTGUN0BPRE, -1, -1, 10, MOTION_ONCE},
+    {SOLDIERGUN_SHOTGUN0BPRE, 10, -1, 30, MOTION_ONCE},
+    {SOLDIERGUN_SHOTGUN0B, -1, -1, 0, MOTION_ONCE},
+    {SOLDIERGUN_ALERTB, -1, -1, 30, MOTION_ONCE},
 };
-const MotionSequenceEntry lbl_804CA948[4] = {
-    {39, -1, -1, 10, 0},
-    {39, 10, -1, 30, 0},
-    {18, -1, -1, 0, 0},
-    {3, -1, -1, 30, 0},
+const MotionSequenceEntry s_handGunAttackShieldMotions[4] = {
+    {SOLDIERGUN_SHOTGUN0SHIELDPRE, -1, -1, 10, MOTION_ONCE},
+    {SOLDIERGUN_SHOTGUN0SHIELDPRE, 10, -1, 30, MOTION_ONCE},
+    {SOLDIERGUN_SHOTGUN0SHIELD, -1, -1, 0, MOTION_ONCE},
+    {SOLDIERGUN_ALERTC, -1, -1, 30, MOTION_ONCE},
 };
-const MotionSequenceEntry lbl_804CA968[6] = {
-    {40, -1, -1, 10, 0}, {40, 10, -1, 30, 0}, {19, -1, -1, 0, 0},
-    {19, -1, -1, 0, 0},  {19, -1, -1, 0, 0},  {19, -1, -1, 0, 0},
+const MotionSequenceEntry s_machineGunAttackAMotions[6] = {
+    {SOLDIERGUN_SHOTGUN1APRE, -1, -1, 10, MOTION_ONCE},
+    {SOLDIERGUN_SHOTGUN1APRE, 10, -1, 30, MOTION_ONCE},
+    {SOLDIERGUN_SHOTGUN1A, -1, -1, 0, MOTION_ONCE},
+    {SOLDIERGUN_SHOTGUN1A, -1, -1, 0, MOTION_ONCE},
+    {SOLDIERGUN_SHOTGUN1A, -1, -1, 0, MOTION_ONCE},
+    {SOLDIERGUN_SHOTGUN1A, -1, -1, 0, MOTION_ONCE},
 };
-const MotionSequenceEntry lbl_804CA998[6] = {
-    {41, -1, -1, 10, 0}, {41, 10, -1, 30, 0}, {20, -1, -1, 0, 0},
-    {20, -1, -1, 0, 0},  {20, -1, -1, 0, 0},  {20, -1, -1, 0, 0},
+const MotionSequenceEntry s_machineGunAttackBMotions[6] = {
+    {SOLDIERGUN_SHOTGUN1BPRE, -1, -1, 10, MOTION_ONCE},
+    {SOLDIERGUN_SHOTGUN1BPRE, 10, -1, 30, MOTION_ONCE},
+    {SOLDIERGUN_SHOTGUN1B, -1, -1, 0, MOTION_ONCE},
+    {SOLDIERGUN_SHOTGUN1B, -1, -1, 0, MOTION_ONCE},
+    {SOLDIERGUN_SHOTGUN1B, -1, -1, 0, MOTION_ONCE},
+    {SOLDIERGUN_SHOTGUN1B, -1, -1, 0, MOTION_ONCE},
 };
-const MotionSequenceEntry lbl_804CA9C8[6] = {
-    {42, -1, -1, 10, 0}, {42, 10, -1, 30, 0}, {21, -1, -1, 0, 0},
-    {21, -1, -1, 0, 0},  {21, -1, -1, 0, 0},  {21, -1, -1, 0, 0},
+const MotionSequenceEntry s_machineGunAttackShieldMotions[6] = {
+    {SOLDIERGUN_SHOTGUN1SHIELDPRE, -1, -1, 10, MOTION_ONCE},
+    {SOLDIERGUN_SHOTGUN1SHIELDPRE, 10, -1, 30, MOTION_ONCE},
+    {SOLDIERGUN_SHOTGUN1SHIELD, -1, -1, 0, MOTION_ONCE},
+    {SOLDIERGUN_SHOTGUN1SHIELD, -1, -1, 0, MOTION_ONCE},
+    {SOLDIERGUN_SHOTGUN1SHIELD, -1, -1, 0, MOTION_ONCE},
+    {SOLDIERGUN_SHOTGUN1SHIELD, -1, -1, 0, MOTION_ONCE},
 };
-const MotionSequenceEntry lbl_804CA9F8[10] = {
-    {43, -1, -1, 10, 0}, {43, 10, -1, 30, 0}, {22, -1, -1, 0, 0}, {22, -1, -1, 0, 0},
-    {22, -1, -1, 0, 0},  {22, -1, -1, 0, 0},  {22, -1, -1, 0, 0}, {22, -1, -1, 0, 0},
-    {22, -1, -1, 0, 0},  {22, -1, -1, 0, 0},
+const MotionSequenceEntry s_rifleAttackAMotions[10] = {
+    {SOLDIERGUN_SHOTGUN2APRE, -1, -1, 10, MOTION_ONCE},
+    {SOLDIERGUN_SHOTGUN2APRE, 10, -1, 30, MOTION_ONCE},
+    {SOLDIERGUN_SHOTGUN2A, -1, -1, 0, MOTION_ONCE},
+    {SOLDIERGUN_SHOTGUN2A, -1, -1, 0, MOTION_ONCE},
+    {SOLDIERGUN_SHOTGUN2A, -1, -1, 0, MOTION_ONCE},
+    {SOLDIERGUN_SHOTGUN2A, -1, -1, 0, MOTION_ONCE},
+    {SOLDIERGUN_SHOTGUN2A, -1, -1, 0, MOTION_ONCE},
+    {SOLDIERGUN_SHOTGUN2A, -1, -1, 0, MOTION_ONCE},
+    {SOLDIERGUN_SHOTGUN2A, -1, -1, 0, MOTION_ONCE},
+    {SOLDIERGUN_SHOTGUN2A, -1, -1, 0, MOTION_ONCE},
 };
-const MotionSequenceEntry lbl_804CAA48[10] = {
-    {44, -1, -1, 10, 0}, {44, 10, -1, 30, 0}, {23, -1, -1, 0, 0}, {23, -1, -1, 0, 0},
-    {23, -1, -1, 0, 0},  {23, -1, -1, 0, 0},  {23, -1, -1, 0, 0}, {23, -1, -1, 0, 0},
-    {23, -1, -1, 0, 0},  {23, -1, -1, 0, 0},
+const MotionSequenceEntry s_rifleAttackBMotions[10] = {
+    {SOLDIERGUN_SHOTGUN2BPRE, -1, -1, 10, MOTION_ONCE},
+    {SOLDIERGUN_SHOTGUN2BPRE, 10, -1, 30, MOTION_ONCE},
+    {SOLDIERGUN_SHOTGUN2B, -1, -1, 0, MOTION_ONCE},
+    {SOLDIERGUN_SHOTGUN2B, -1, -1, 0, MOTION_ONCE},
+    {SOLDIERGUN_SHOTGUN2B, -1, -1, 0, MOTION_ONCE},
+    {SOLDIERGUN_SHOTGUN2B, -1, -1, 0, MOTION_ONCE},
+    {SOLDIERGUN_SHOTGUN2B, -1, -1, 0, MOTION_ONCE},
+    {SOLDIERGUN_SHOTGUN2B, -1, -1, 0, MOTION_ONCE},
+    {SOLDIERGUN_SHOTGUN2B, -1, -1, 0, MOTION_ONCE},
+    {SOLDIERGUN_SHOTGUN2B, -1, -1, 0, MOTION_ONCE},
 };
-const MotionSequenceEntry lbl_804CAA98[11] = {
-    {46, -1, -1, 10, 0}, {46, 10, -1, 30, 0}, {24, -1, -1, 0, 0}, {24, -1, -1, 0, 0},
-    {24, -1, -1, 0, 0},  {24, -1, -1, 0, 0},  {24, -1, -1, 0, 0}, {24, -1, -1, 0, 0},
-    {24, -1, -1, 0, 0},  {24, -1, -1, 0, 0},  {24, -1, -1, 0, 0},
+const MotionSequenceEntry s_rifleAttackShieldMotions[11] = {
+    {SOLDIERGUN_SHOTGUN2SHIELDPRE, -1, -1, 10, MOTION_ONCE},
+    {SOLDIERGUN_SHOTGUN2SHIELDPRE, 10, -1, 30, MOTION_ONCE},
+    {SOLDIERGUN_SHOTGUN2SHIELD, -1, -1, 0, MOTION_ONCE},
+    {SOLDIERGUN_SHOTGUN2SHIELD, -1, -1, 0, MOTION_ONCE},
+    {SOLDIERGUN_SHOTGUN2SHIELD, -1, -1, 0, MOTION_ONCE},
+    {SOLDIERGUN_SHOTGUN2SHIELD, -1, -1, 0, MOTION_ONCE},
+    {SOLDIERGUN_SHOTGUN2SHIELD, -1, -1, 0, MOTION_ONCE},
+    {SOLDIERGUN_SHOTGUN2SHIELD, -1, -1, 0, MOTION_ONCE},
+    {SOLDIERGUN_SHOTGUN2SHIELD, -1, -1, 0, MOTION_ONCE},
+    {SOLDIERGUN_SHOTGUN2SHIELD, -1, -1, 0, MOTION_ONCE},
+    {SOLDIERGUN_SHOTGUN2SHIELD, -1, -1, 0, MOTION_ONCE},
 };
-const MotionSequenceEntry lbl_804CAAF0[4] = {
-    {33, -1, -1, 10, 0},
-    {33, 10, -1, 30, 0},
-    {15, -1, -1, 0, 0},
-    {1, -1, -1, 30, 0},
+const MotionSequenceEntry s_grenadeAttackMotions[4] = {
+    {SOLDIERGUN_SHOTCANNON0APRE, -1, -1, 10, MOTION_ONCE},
+    {SOLDIERGUN_SHOTCANNON0APRE, 10, -1, 30, MOTION_ONCE},
+    {SOLDIERGUN_SHOTCANNON0A, -1, -1, 0, MOTION_ONCE},
+    {SOLDIERGUN_ALERTA, -1, -1, 30, MOTION_ONCE},
 };
-const MotionSequenceEntry lbl_804CAB10[4] = {
-    {45, -1, -1, 10, 0},
-    {45, 10, -1, 30, 0},
-    {25, -1, -1, 0, 0},
-    {1, -1, -1, 30, 0},
+const MotionSequenceEntry s_missileAttackMotions[4] = {
+    {SOLDIERGUN_SHOTLOCKON0APRE, -1, -1, 10, MOTION_ONCE},
+    {SOLDIERGUN_SHOTLOCKON0APRE, 10, -1, 30, MOTION_ONCE},
+    {SOLDIERGUN_SHOTLOCKON0A, -1, -1, 0, MOTION_ONCE},
+    {SOLDIERGUN_ALERTA, -1, -1, 30, MOTION_ONCE},
 };
-const MotionSequenceEntry lbl_804CAB30[2] = {
-    {47, -1, -1, 10, 0},
-    {47, -1, -1, 0, 0},
+const MotionSequenceEntry s_guardMotions[2] = {
+    {SOLDIERGUN_GUARD, -1, -1, 10, MOTION_ONCE},
+    {SOLDIERGUN_GUARD, -1, -1, 0, MOTION_ONCE},
 };
-const MotionSequenceEntry lbl_805F55F8[1] = {
-    {9, -1, -1, 30, 0},
+const MotionSequenceEntry s_hideMotions[1] = {
+    {SOLDIERGUN_HIDEGUN0A, -1, -1, 30, MOTION_ONCE},
 };
-const MotionSequence lbl_804CAB40[35] = {
-    {lbl_805F55A0, 1, -3},  {lbl_805F55A8, 1, -3},  {lbl_805F55B0, 1, -3},  {lbl_804CA828, 2, -3},
-    {lbl_804CA838, 2, -3},  {lbl_804CA848, 2, -3},  {lbl_804CA858, 2, -3},  {lbl_804CA868, 4, -3},
-    {lbl_804CA888, 4, -3},  {lbl_804CA8A8, 2, -3},  {lbl_804CA8B8, 2, -3},  {lbl_804CA8C8, 3, -3},
-    {lbl_804CA8E0, 3, -3},  {lbl_805F55B8, 1, -3},  {lbl_805F55C0, 1, -3},  {lbl_804CA8F8, 2, -3},
-    {lbl_805F55C8, 1, -3},  {lbl_805F55D0, 1, -3},  {lbl_805F55D8, 1, -3},  {lbl_805F55E0, 1, -3},
-    {lbl_805F55E8, 1, -3},  {lbl_805F55F0, 1, -3},  {lbl_804CA908, 4, -3},  {lbl_804CA928, 4, -3},
-    {lbl_804CA948, 4, -3},  {lbl_804CA968, 6, -3},  {lbl_804CA998, 6, -3},  {lbl_804CA9C8, 6, -3},
-    {lbl_804CA9F8, 10, -3}, {lbl_804CAA48, 10, -3}, {lbl_804CAA98, 11, -3}, {lbl_804CAAF0, 4, -3},
-    {lbl_804CAB10, 4, -3},  {lbl_804CAB30, 2, -3},  {lbl_805F55F8, 1, -3},
+const MotionSequence s_motionSequences[35] = {
+    {s_waitMotions, 1, NEXT_SEQUENCE_DEFAULT},
+    {s_waitGunMotions, 1, NEXT_SEQUENCE_DEFAULT},
+    {s_waitShieldMotions, 1, NEXT_SEQUENCE_DEFAULT},
+    {s_moveMotions, 2, NEXT_SEQUENCE_DEFAULT},
+    {s_moveGunMotions, 2, NEXT_SEQUENCE_DEFAULT},
+    {s_moveShieldMotions, 2, NEXT_SEQUENCE_DEFAULT},
+    {s_radioContactMotions, 2, NEXT_SEQUENCE_DEFAULT},
+    {s_damageFrontMotions, 4, NEXT_SEQUENCE_DEFAULT},
+    {s_damageBackMotions, 4, NEXT_SEQUENCE_DEFAULT},
+    {s_hinshiFrontMotions, 2, NEXT_SEQUENCE_DEFAULT},
+    {s_hinshiBackMotions, 2, NEXT_SEQUENCE_DEFAULT},
+    {s_deadFrontMotions, 3, NEXT_SEQUENCE_DEFAULT},
+    {s_deadBackMotions, 3, NEXT_SEQUENCE_DEFAULT},
+    {s_thanksMotions, 1, NEXT_SEQUENCE_DEFAULT},
+    {s_thanksLoopMotions, 1, NEXT_SEQUENCE_DEFAULT},
+    {s_fallMotions, 2, NEXT_SEQUENCE_DEFAULT},
+    {s_unusedWaitMotions, 1, NEXT_SEQUENCE_DEFAULT},
+    {s_unusedWaitGunMotions, 1, NEXT_SEQUENCE_DEFAULT},
+    {s_unusedWaitShieldMotions, 1, NEXT_SEQUENCE_DEFAULT},
+    {s_grappleAMotions, 1, NEXT_SEQUENCE_DEFAULT},
+    {s_grappleBMotions, 1, NEXT_SEQUENCE_DEFAULT},
+    {s_knifeAttackMotions, 1, NEXT_SEQUENCE_DEFAULT},
+    {s_handGunAttackAMotions, 4, NEXT_SEQUENCE_DEFAULT},
+    {s_handGunAttackBMotions, 4, NEXT_SEQUENCE_DEFAULT},
+    {s_handGunAttackShieldMotions, 4, NEXT_SEQUENCE_DEFAULT},
+    {s_machineGunAttackAMotions, 6, NEXT_SEQUENCE_DEFAULT},
+    {s_machineGunAttackBMotions, 6, NEXT_SEQUENCE_DEFAULT},
+    {s_machineGunAttackShieldMotions, 6, NEXT_SEQUENCE_DEFAULT},
+    {s_rifleAttackAMotions, 10, NEXT_SEQUENCE_DEFAULT},
+    {s_rifleAttackBMotions, 10, NEXT_SEQUENCE_DEFAULT},
+    {s_rifleAttackShieldMotions, 11, NEXT_SEQUENCE_DEFAULT},
+    {s_grenadeAttackMotions, 4, NEXT_SEQUENCE_DEFAULT},
+    {s_missileAttackMotions, 4, NEXT_SEQUENCE_DEFAULT},
+    {s_guardMotions, 2, NEXT_SEQUENCE_DEFAULT},
+    {s_hideMotions, 1, NEXT_SEQUENCE_DEFAULT},
 };
-const MotionSequenceTable lbl_805F5600 = {lbl_804CAB40, 35};
+const MotionSequenceTable s_motionTable = {s_motionSequences, 35};
 
 /* The EnemyWeapon kind for each weapon type (0 has no weapon). */
 static const Weapon::Kind::Id s_weaponKinds[7] = {
@@ -215,10 +276,10 @@ static const Weapon::Kind::Id s_weaponKinds[7] = {
 
 GunSoldierBase::GunSoldierBase()
     : SoldierCommonBase(ENEMY_GUN_SOLDIER), m_weapon(0), m_targetInBoundary(false),
-      m_waitVoiceRequested(false), m_recovered(false), field_0x357(false), field_0x358(false) {
+      m_waitVoiceRequested(false), m_recovered(false), m_hitFromFront(false), field_0x358(false) {
     SetEnemy(this);
-    SetMotionTable(&lbl_805F5600);
-    field_0x344 = 0;
+    SetMotionTable(&s_motionTable);
+    m_attackVariant = 0;
 }
 
 /* Release the shield model before deleting the weapon. */
@@ -303,7 +364,7 @@ void GunSoldierBase::LoadSetData(SetAdapter *owner) {
         }
     }
     if (m_appearType == APPEAR_HINSHI) {
-        field_0x357 = m_hasShield ? 1 : 0;
+        m_hitFromFront = m_hasShield ? true : false;
         m_hasShield = false;
         m_weaponType = 0;
         m_parameters.weaponType = 0;
@@ -506,8 +567,8 @@ bool GunSoldierBase::OnDisplayEvent(EnemyDisplayEvent *event) {
     return true;
 }
 
-/* Weapon type 0 means no weapon. Types 1 to 6 index s_weaponKinds. The AI
- * records its attack choice in field_0x344. */
+/* Weapon type 0 means no weapon. Types 1 to 6 index s_weaponKinds. The AI records its attack choice
+ * in m_attackVariant. */
 float GunSoldierBase::GetMaxHp() const {
     return EnemyParamCommon::GetMaxHp();
 }
@@ -517,7 +578,7 @@ int GunSoldierBase::GetWaitMotion() const {
 }
 
 int GunSoldierBase::GetMoveMotion() {
-    int result = 3;
+    int result = MOTION_MOVE;
     switch (GetWeaponType()) {
     case 0:
     case 1:
@@ -528,9 +589,9 @@ int GunSoldierBase::GetMoveMotion() {
     case 5:
     case 6:
         if (m_hasShield) {
-            result = 5;
+            result = MOTION_MOVE_SHIELD;
         } else {
-            result = 4;
+            result = MOTION_MOVE_GUN;
         }
         break;
     }
@@ -538,11 +599,11 @@ int GunSoldierBase::GetMoveMotion() {
 }
 
 int GunSoldierBase::GetFallMotion() {
-    return 15;
+    return MOTION_FALL;
 }
 
 int GunSoldierBase::GetCautionMotion() const {
-    int result = 0;
+    int result = MOTION_WAIT;
     switch (GetWeaponType()) {
     case 0:
     case 1:
@@ -553,9 +614,9 @@ int GunSoldierBase::GetCautionMotion() const {
     case 5:
     case 6:
         if (m_hasShield) {
-            result = 2;
+            result = MOTION_WAIT_SHIELD;
         } else {
-            result = 1;
+            result = MOTION_WAIT_GUN;
         }
         break;
     }
@@ -566,75 +627,75 @@ int GunSoldierBase::GetAttackMotion() {
     int result = -1;
     switch (GetWeaponType()) {
     case 0:
-        if (field_0x344 == 0) {
-            result = 19;
+        if (m_attackVariant == 0) {
+            result = MOTION_GRAPPLE_A;
         } else {
-            result = 20;
+            result = MOTION_GRAPPLE_B;
         }
         break;
     case 1:
-        result = 21;
+        result = MOTION_KNIFE_ATTACK;
         break;
     case 2:
         if (m_hasShield) {
-            result = 24;
-        } else if (field_0x344 == 0) {
-            result = 22;
+            result = MOTION_HAND_GUN_ATTACK_SHIELD;
+        } else if (m_attackVariant == 0) {
+            result = MOTION_HAND_GUN_ATTACK_A;
         } else {
-            result = 23;
+            result = MOTION_HAND_GUN_ATTACK_B;
         }
         break;
     case 3:
         if (m_hasShield) {
-            result = 27;
-        } else if (field_0x344 == 0) {
-            result = 25;
+            result = MOTION_MACHINE_GUN_ATTACK_SHIELD;
+        } else if (m_attackVariant == 0) {
+            result = MOTION_MACHINE_GUN_ATTACK_A;
         } else {
-            result = 26;
+            result = MOTION_MACHINE_GUN_ATTACK_B;
         }
         break;
     case 4:
         if (m_hasShield) {
-            result = 30;
-        } else if (field_0x344 == 0) {
-            result = 28;
+            result = MOTION_RIFLE_ATTACK_SHIELD;
+        } else if (m_attackVariant == 0) {
+            result = MOTION_RIFLE_ATTACK_A;
         } else {
-            result = 29;
+            result = MOTION_RIFLE_ATTACK_B;
         }
         break;
     case 5:
-        result = 31;
+        result = MOTION_GRENADE_ATTACK;
         break;
     case 6:
-        result = 32;
+        result = MOTION_MISSILE_ATTACK;
         break;
     }
     return result;
 }
 
 int GunSoldierBase::GetDamageMotion() const {
-    return field_0x357 ? 7 : 8;
+    return m_hitFromFront ? MOTION_DAMAGE_FRONT : MOTION_DAMAGE_BACK;
 }
 
 int GunSoldierBase::GetDeadMotion() const {
-    return field_0x357 ? 11 : 12;
+    return m_hitFromFront ? MOTION_DEAD_FRONT : MOTION_DEAD_BACK;
 }
 
 int GunSoldierBase::GetGuardMotion() {
-    return 33;
+    return MOTION_GUARD;
 }
 
 int GunSoldierBase::GetWaitActMotion(WaitActPointIndex index) {
-    int result = 0;
+    int result = MOTION_WAIT;
     switch (m_waitPoints[index].waitType) {
     case WAIT_RADIO_CONTACT:
-        result = 6;
+        result = MOTION_RADIO_CONTACT;
         break;
     case WAIT_ATTACK:
         result = m_parameter->GetAttackMotion();
         break;
     case WAIT_HIDE:
-        result = 34;
+        result = MOTION_HIDE;
         break;
     case WAIT_KAMAE:
         result = GetWaitMotion();
@@ -665,9 +726,9 @@ WaitActMoveType GunSoldierBase::GetWaitActMoveType() {
 }
 
 /* Hit handling while the shield is held, skipped while defeated: a bullet from within a quarter
- * turn of the enemy's facing is blocked before the shield takes any damage. Other attacks
- * except dashes damage the shield. At zero HP it detaches. The last check records whether
- * to use the front damage motion (field_0x357). */
+ * turn of the enemy's facing is blocked before the shield takes any damage. Other attacks except
+ * dashes damage the shield. At zero HP it detaches. The last check records whether to use the front
+ * damage motion (m_hitFromFront). */
 void GunSoldierBase::OnDamage(AttackCallbackParam *param) {
     if (m_appearType == APPEAR_HINSHI) {
         return;
@@ -701,9 +762,9 @@ void GunSoldierBase::OnDamage(AttackCallbackParam *param) {
         EnemyStatusCommon::OnDamage(param);
     }
     if (m_status->GetDamageDirection() == DAMAGE_FRONT) {
-        field_0x357 = true;
+        m_hitFromFront = true;
     } else {
-        field_0x357 = false;
+        m_hitFromFront = false;
     }
 }
 

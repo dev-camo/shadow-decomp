@@ -78,6 +78,18 @@ class GunRobot : public EnemyWalker {
     // Inferred from the AppearType labels in GUN_ROBOT. The fourth label is "XXX".
     enum AppearType { APPEAR_WAIT_ACT = 0, APPEAR_OFFSET = 1, APPEAR_WARP = 2, APPEAR_XXX = 3 };
 
+    /* The motions of the enemy, for SetMotion: the indices of the sequences in its table (names
+     * inferred). They are int constants like those of the other enemies. The motions with GUN in
+     * their names are for the rifles, those with LAUNCHER for the bazooka and the rocket launchers.
+     * Nothing asks for number 6, the motion for hiding. */
+    static const int MOTION_MOVE = 0;
+    static const int MOTION_FALL = 1;
+    static const int MOTION_WAIT_GUN = 2;
+    static const int MOTION_WAIT_LAUNCHER = 3;
+    static const int MOTION_GUN_ATTACK = 4;
+    static const int MOTION_LAUNCHER_ATTACK = 5;
+    static const int MOTION_DAMAGE = 7;
+
     GunRobot();
     virtual ~GunRobot();
     virtual void UpdateDisplay(float dt);

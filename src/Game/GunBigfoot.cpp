@@ -24,6 +24,7 @@
 #include "Game/SoundId.h"
 #include "Game/VibrationRequest.h"
 #include "Game/EnemyModel.h"
+#include "Game/EnemyMotionId.h"
 #include "Game/ScatteringWeapon.h"
 #include "Game/Geometry.h"
 #include "Game/MotionControl.h"
@@ -39,48 +40,56 @@ const char *GetGunBigfootParamLabel(GadgetParamCursor *cursor);
 
 /* The motion sequences of the enemy, in the order of its MOTION_ constants (names inferred). */
 const MotionSequenceEntry s_waitMotions[1] = {
-    {9, -1, -1, 30, 1},
+    {BIGFOOTA_STAND, -1, -1, 30, MOTION_LOOP},
 };
 const MotionSequenceEntry s_waitCrouchingMotions[1] = {
-    {1, -1, 1, 0, 1},
+    {BIGFOOTA_ALERT, -1, 1, 0, MOTION_LOOP},
 };
 const MotionSequenceEntry s_moveMotions[1] = {
-    {7, -1, -1, 30, 1},
+    {BIGFOOTA_WALK, -1, -1, 30, MOTION_LOOP},
 };
 const MotionSequenceEntry s_fallMotions[2] = {
-    {3, -1, -1, 10, 2},
-    {2, -1, -1, 20, 0},
+    {BIGFOOTA_FALL, -1, -1, 10, MOTION_LOOP_IN_AIR},
+    {BIGFOOTA_LANDING, -1, -1, 20, MOTION_ONCE},
 };
 const MotionSequenceEntry s_waitHoveringMotions[1] = {
-    {4, -1, -1, 10, 1},
+    {BIGFOOTA_HOVER, -1, -1, 10, MOTION_LOOP},
 };
 const MotionSequenceEntry s_hoverEndMotions[1] = {
-    {1, -1, -1, 60, 0},
+    {BIGFOOTA_ALERT, -1, -1, 60, MOTION_ONCE},
 };
 const MotionSequenceEntry s_standUpMotions[1] = {
-    {1, -1, -1, 30, 0},
+    {BIGFOOTA_ALERT, -1, -1, 30, MOTION_ONCE},
 };
 const MotionSequenceEntry s_gunAttackMotions[2] = {
-    {5, -1, -1, 30, 0},
-    {5, -1, -1, 0, 0},
+    {BIGFOOTA_SHOT, -1, -1, 30, MOTION_ONCE},
+    {BIGFOOTA_SHOT, -1, -1, 0, MOTION_ONCE},
 };
 const MotionSequenceEntry s_hoverAttackMotions[1] = {
-    {6, -1, -1, 30, 0},
+    {BIGFOOTA_HOVER_SHOT, -1, -1, 30, MOTION_ONCE},
 };
 const MotionSequenceEntry s_damageMotions[1] = {
-    {8, -1, -1, 10, 0},
+    {BIGFOOTA_DAMAGE, -1, -1, 10, MOTION_ONCE},
 };
 const MotionSequenceEntry s_hoverDamageMotions[1] = {
-    {4, -1, -1, 10, 0},
+    {BIGFOOTA_HOVER, -1, -1, 10, MOTION_ONCE},
 };
 const MotionSequenceEntry s_deadMotions[1] = {
-    {8, -1, -1, 10, 0},
+    {BIGFOOTA_DAMAGE, -1, -1, 10, MOTION_ONCE},
 };
 const MotionSequence s_motionSequences[12] = {
-    {s_waitMotions, 1, -3},    {s_waitCrouchingMotions, 1, -3}, {s_moveMotions, 1, -3},
-    {s_fallMotions, 2, -3},    {s_waitHoveringMotions, 1, -3},  {s_hoverEndMotions, 1, -3},
-    {s_standUpMotions, 1, -3}, {s_gunAttackMotions, 2, -3},     {s_hoverAttackMotions, 1, -3},
-    {s_damageMotions, 1, -3},  {s_hoverDamageMotions, 1, -3},   {s_deadMotions, 1, -3},
+    {s_waitMotions, 1, NEXT_SEQUENCE_DEFAULT},
+    {s_waitCrouchingMotions, 1, NEXT_SEQUENCE_DEFAULT},
+    {s_moveMotions, 1, NEXT_SEQUENCE_DEFAULT},
+    {s_fallMotions, 2, NEXT_SEQUENCE_DEFAULT},
+    {s_waitHoveringMotions, 1, NEXT_SEQUENCE_DEFAULT},
+    {s_hoverEndMotions, 1, NEXT_SEQUENCE_DEFAULT},
+    {s_standUpMotions, 1, NEXT_SEQUENCE_DEFAULT},
+    {s_gunAttackMotions, 2, NEXT_SEQUENCE_DEFAULT},
+    {s_hoverAttackMotions, 1, NEXT_SEQUENCE_DEFAULT},
+    {s_damageMotions, 1, NEXT_SEQUENCE_DEFAULT},
+    {s_hoverDamageMotions, 1, NEXT_SEQUENCE_DEFAULT},
+    {s_deadMotions, 1, NEXT_SEQUENCE_DEFAULT},
 };
 const MotionSequenceTable s_motionTable = {s_motionSequences, 12};
 

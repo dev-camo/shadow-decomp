@@ -12,6 +12,7 @@
 #include "Game/ResourceOneFile.h"
 #include "Game/ResourceManager.h"
 #include "Game/EnemyModel.h"
+#include "Game/EnemyMotionId.h"
 #include "Game/fn_80209B58.h"
 #include "Game/AudioManager.h"
 #include "Game/SoundId.h"
@@ -28,23 +29,23 @@ static const Weapon::Kind::Id s_weaponKinds[5] = {Weapon::Kind::AutoRifle,
                                                   Weapon::Kind::RocketLauncher4, Weapon::Kind::None,
                                                   Weapon::Kind::SubMachineGun, Weapon::Kind::None};
 
-/* The motion sequences of the enemy. */
-const MotionSequenceEntry lbl_804C9CC0[2] = {
-    {2, -1, -1, 30, 0},
-    {2, -1, -1, 0, 1},
+/* The motion sequences of the enemy, in the order of its MOTION_ constants (names inferred). */
+const MotionSequenceEntry s_waitMotions[2] = {
+    {BEETLEBOMB_FLY, -1, -1, 30, MOTION_ONCE},
+    {BEETLEBOMB_FLY, -1, -1, 0, MOTION_LOOP},
 };
-const MotionSequenceEntry lbl_805F5460[1] = {
-    {2, -1, -1, 90, 0},
+const MotionSequenceEntry s_cautionMotions[1] = {
+    {BEETLEBOMB_FLY, -1, -1, 90, MOTION_ONCE},
 };
-const MotionSequenceEntry lbl_805F5468[1] = {
-    {1, -1, -1, 0, 0},
+const MotionSequenceEntry s_damageMotions[1] = {
+    {BEETLEBOMB_DAMAGE, -1, -1, 0, MOTION_ONCE},
 };
-const MotionSequence lbl_804C9CD0[3] = {
-    {lbl_804C9CC0, 2, -3},
-    {lbl_805F5460, 1, -3},
-    {lbl_805F5468, 1, -3},
+const MotionSequence s_motionSequences[3] = {
+    {s_waitMotions, 2, NEXT_SEQUENCE_DEFAULT},
+    {s_cautionMotions, 1, NEXT_SEQUENCE_DEFAULT},
+    {s_damageMotions, 1, NEXT_SEQUENCE_DEFAULT},
 };
-const MotionSequenceTable lbl_805F5470 = {lbl_804C9CD0, 3};
+const MotionSequenceTable s_motionTable = {s_motionSequences, 3};
 
 /* Display parts by BodyType (TYPE_A, TYPE_B). */
 const EnemyModelPartDesc s_beetleParts[2][2] = {
@@ -164,7 +165,7 @@ UnkGunBeetleSetData_801949C0::UnkGunBeetleSetData_801949C0()
 
 GunBeetleBase::GunBeetleBase() : FlyerCommonBase(ENEMY_GUN_BEETLE), m_weapon(0) {
     SetEnemy(this);
-    SetMotionTable(&lbl_805F5470);
+    SetMotionTable(&s_motionTable);
     m_status->SetPushOutEnabled(false);
     m_sparkState = 0;
     m_sparkTimer = 0.0f;
@@ -359,7 +360,7 @@ float GunBeetleBase::GetMaxHp() const {
 }
 
 int GunBeetleBase::GetWaitMotion() const {
-    return 0;
+    return MOTION_WAIT;
 }
 
 int GunBeetleBase::GetMoveMotion() {
@@ -371,7 +372,7 @@ int GunBeetleBase::GetFallMotion() {
 }
 
 int GunBeetleBase::GetCautionMotion() const {
-    return 1;
+    return MOTION_CAUTION;
 }
 
 int GunBeetleBase::GetAttackMotion() {
@@ -379,11 +380,11 @@ int GunBeetleBase::GetAttackMotion() {
 }
 
 int GunBeetleBase::GetDamageMotion() const {
-    return 2;
+    return MOTION_DAMAGE;
 }
 
 int GunBeetleBase::GetDeadMotion() const {
-    return 2;
+    return MOTION_DAMAGE;
 }
 
 /* Label callback of the table's AppearType to AttackEnd, WeaponType, SparkDischarge and SparkWait
