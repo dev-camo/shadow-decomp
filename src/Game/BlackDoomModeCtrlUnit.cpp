@@ -31,8 +31,8 @@ BlackDoomModeCtrlUnit_MOVETEST::~BlackDoomModeCtrlUnit_MOVETEST() {}
 bool BlackDoomModeCtrlUnit_MOVETEST::Update(float arg) {
     m_blackDoomParam->m_moveAcceleration = m_blackDoomParam->m_params.moveAcceleration;
     if (m_blackDoomParam->m_activeAlterEgoCount == 0 &&
-        m_blackDoomParam->m_alterEgos[0].m_state == UnkBlackDoomAlterEgoSlot::STATE_IDLE) {
-        m_blackDoomParam->m_alterEgos[0].m_state = UnkBlackDoomAlterEgoSlot::STATE_SPAWN;
+        m_blackDoomParam->m_alterEgos[0].m_state == BlackDoomAlterEgoSlot::STATE_IDLE) {
+        m_blackDoomParam->m_alterEgos[0].m_state = BlackDoomAlterEgoSlot::STATE_SPAWN;
         if (m_blackDoomParam->m_params.alterEgoCountOverride >= 0) {
             m_blackDoomParam->m_targetAlterEgoCount =
                 m_blackDoomParam->m_params.alterEgoCountOverride;
@@ -285,8 +285,8 @@ bool BlackDoomModeCtrlUnit_ATK_READY::Update(float arg) {
             break;
         }
         if (m_blackDoomParam->m_activeAlterEgoCount == 0 &&
-            m_blackDoomParam->m_alterEgos[0].m_state == UnkBlackDoomAlterEgoSlot::STATE_IDLE) {
-            m_blackDoomParam->m_alterEgos[0].m_state = UnkBlackDoomAlterEgoSlot::STATE_SPAWN;
+            m_blackDoomParam->m_alterEgos[0].m_state == BlackDoomAlterEgoSlot::STATE_IDLE) {
+            m_blackDoomParam->m_alterEgos[0].m_state = BlackDoomAlterEgoSlot::STATE_SPAWN;
             if (m_blackDoomParam->m_params.alterEgoCountOverride >= 0) {
                 m_blackDoomParam->m_targetAlterEgoCount =
                     m_blackDoomParam->m_params.alterEgoCountOverride;
@@ -372,26 +372,25 @@ bool BlackDoomModeCtrlUnit_ATK_READY::Update(float arg) {
                 }
             }
             if (m_blackDoomParam->m_targetAlterEgoCount != 0 &&
-                m_blackDoomParam->m_alterEgos[0].m_state ==
-                    UnkBlackDoomAlterEgoSlot::STATE_FOLLOW) {
+                m_blackDoomParam->m_alterEgos[0].m_state == BlackDoomAlterEgoSlot::STATE_FOLLOW) {
                 /* The count is assumed to be at most the 10 slots: it is capped at 6 only in the
                  * low-health case of STATE_WAIT_FADE_IN, and the choices below increment it
                  * unchecked. */
                 for (i = m_blackDoomParam->m_targetAlterEgoCount - 1; i >= 0; i--) {
                     if (m_blackDoomParam->m_alterEgos[i].m_state ==
-                        UnkBlackDoomAlterEgoSlot::STATE_FOLLOW) {
+                        BlackDoomAlterEgoSlot::STATE_FOLLOW) {
                         switch (mode) {
                         case BlackDoomCtrlUnit::MODE_ATK_DISK:
                             m_blackDoomParam->m_alterEgos[i].m_state =
-                                UnkBlackDoomAlterEgoSlot::STATE_ATK_DISK;
+                                BlackDoomAlterEgoSlot::STATE_ATK_DISK;
                             break;
                         case BlackDoomCtrlUnit::MODE_ATK_METEOR:
                             m_blackDoomParam->m_alterEgos[i].m_state =
-                                UnkBlackDoomAlterEgoSlot::STATE_ATK_METEOR;
+                                BlackDoomAlterEgoSlot::STATE_ATK_METEOR;
                             break;
                         case BlackDoomCtrlUnit::MODE_ATK_BOOMERANG:
                             m_blackDoomParam->m_alterEgos[i].m_state =
-                                UnkBlackDoomAlterEgoSlot::STATE_ATK_BOOMERANG;
+                                BlackDoomAlterEgoSlot::STATE_ATK_BOOMERANG;
                             break;
                         }
                         break;

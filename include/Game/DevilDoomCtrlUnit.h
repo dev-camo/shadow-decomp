@@ -363,7 +363,7 @@ CHECK_SIZEOF(DevilDoomCtrlUnit_PsychoObjectControl, 0x20);
  * with them; the regions marked unknown are not used by this file. */
 class DevilDoomCtrlUnit_PsychoObject : public DevilDoomCtrlUnit, public AttackCallbackContainer {
   public:
-    DevilDoomCtrlUnit_PsychoObject(DevilDoomVarParam *param, UnkPsychoObjectLink_80323BDC **list,
+    DevilDoomCtrlUnit_PsychoObject(DevilDoomVarParam *param, DevilDoomPsychoObjectLink **list,
                                    int kind);
     virtual ~DevilDoomCtrlUnit_PsychoObject();
     virtual bool Update(float arg);
@@ -376,7 +376,7 @@ class DevilDoomCtrlUnit_PsychoObject : public DevilDoomCtrlUnit, public AttackCa
     /* Adds gravity to the velocity (name inferred). */
     void Fall(float arg);
 
-    /* 0x10 */ UnkPsychoObjectLink_80323BDC m_link;
+    /* 0x10 */ DevilDoomPsychoObjectLink m_link;
     /* 0x24 */ u8 field_0x24[4]; /* unknown */
     /* 0x28 */ float m_health;
     /* 0x2C */ float m_height;

@@ -14,13 +14,13 @@ struct UnkMotionEventPayload_802A5A20;
 /* The constructors and destructors below are inline; the copies the linker keeps are those of the
  * DEVIL_DOOM unit. */
 
-/* The 0x118-byte block of settings at 0x74 of DevilDoomVarParam (struct name is a placeholder for
- * its weak constructor symbol at USA (GUPE8P) 0x8030C86C; member names and integer signedness are
- * inferred from their uses across the DEVIL_DOOM units). DevilDoomVarParam's constructor calls the
- * copy of this inline constructor at 0x8030C86C instead of expanding it. The constructor leaves
- * field_0xE8 uninitialised. */
-struct UnkDevilDoomParams_8030C86C {
-    UnkDevilDoomParams_8030C86C() {
+/* The 0x118-byte block of settings at 0x74 of DevilDoomVarParam (struct name, member names and
+ * integer signedness are inferred from their uses across the DEVIL_DOOM units; weak constructor
+ * symbol at USA (GUPE8P) 0x8030C86C). DevilDoomVarParam's constructor calls the copy of this
+ * inline constructor at 0x8030C86C instead of expanding it. The constructor leaves field_0xE8
+ * uninitialised. */
+struct DevilDoomParams {
+    DevilDoomParams() {
         turnSpeed = 30.0f;
         chaosControlRadius = 1000.0f;
         heroGaugePerDamage = 500;
@@ -204,15 +204,14 @@ struct UnkDevilDoomParams_8030C86C {
     /* 0x110 */ float wingHoldTime;
     /* 0x114 */ float wingCloseTime;
 };
-CHECK_SIZEOF(UnkDevilDoomParams_8030C86C, 0x118);
+CHECK_SIZEOF(DevilDoomParams, 0x118);
 
-/* The place of one bit of a bit group (placeholder name): DevilDoomCtrlUnit_Bit moves its bit to
- * m_position in its group's frame and turns it by m_rotation. The member names are inferred from
- * the bit and control units in DevilDoomCtrlUnit_Bit.cpp. Its constructor (0x8030C868) does
- * nothing, but the original passes it to __construct_array, so the type has a constructor of its
- * own. */
-struct UnkDevilDoomSubEntry_8030C868 {
-    UnkDevilDoomSubEntry_8030C868() {}
+/* The place of one bit of a bit group (struct and member names inferred from the bit and control
+ * units in DevilDoomCtrlUnit_Bit.cpp): DevilDoomCtrlUnit_Bit moves its bit to m_position in its
+ * group's frame and turns it by m_rotation. Its constructor (0x8030C868) does nothing, but the
+ * original passes it to __construct_array, so the type has a constructor of its own. */
+struct DevilDoomBitSlot {
+    DevilDoomBitSlot() {}
 
     /* 0x00 */ Vector3 m_position;
     /* Angles in radians about x, y and z. */
@@ -228,13 +227,13 @@ struct UnkDevilDoomSubEntry_8030C868 {
     /* Set to call the bit back from its attack. */
     /* 0x1F */ u8 m_recall;
 };
-CHECK_SIZEOF(UnkDevilDoomSubEntry_8030C868, 0x20);
+CHECK_SIZEOF(DevilDoomBitSlot, 0x20);
 
-/* A group of eight bits (placeholder name), one of the three at DevilDoomVarParam::m_bitGroups:
- * a frame that DevilDoomCtrlUnit_BitGroupControl turns and moves around the boss, and the places of
- * its bits. The member names are inferred like those above. Its constructor (0x8030C820) only
- * constructs the eight places. */
-struct UnkDevilDoomEntry_8030C820 {
+/* A group of eight bits (struct and member names inferred like those above), one of the three at
+ * DevilDoomVarParam::m_bitGroups: a frame that DevilDoomCtrlUnit_BitGroupControl turns and moves
+ * around the boss, and the places of its bits. Its constructor (0x8030C820) only constructs the
+ * eight places. */
+struct DevilDoomBitGroup {
     /* The frame's offset from the boss. */
     /* 0x00 */ Vector3 m_position;
     /* Angles in radians about x, y and z. */
@@ -245,18 +244,18 @@ struct UnkDevilDoomEntry_8030C820 {
     /* 0x54 */ float m_blend;
     /* Set while the group's bits must not fire. */
     /* 0x58 */ u8 m_hold;
-    /* 0x5C */ UnkDevilDoomSubEntry_8030C868 m_slots[8];
+    /* 0x5C */ DevilDoomBitSlot m_slots[8];
 };
-CHECK_SIZEOF(UnkDevilDoomEntry_8030C820, 0x15C);
+CHECK_SIZEOF(DevilDoomBitGroup, 0x15C);
 
-/* A link of one of DevilDoomVarParam's two lists of psycho objects (placeholder name), the member
- * at 0x10 of DevilDoomCtrlUnit_PsychoObject. The object's constructor appends the link to a list,
- * DevilDoomCtrlUnit_PsychoObjectControl's Update moves the links to the two lists in turns, and
- * the object unlinks itself when it is thrown and when it is destroyed. The member names are
- * inferred: DevilDoomCtrlUnit_PsychoObjectControl::ArrangeObjects spaces the objects of a list
+/* A link of one of DevilDoomVarParam's two lists of psycho objects (struct and member names
+ * inferred), the member at 0x10 of DevilDoomCtrlUnit_PsychoObject. The object's constructor
+ * appends the link to a list, DevilDoomCtrlUnit_PsychoObjectControl's Update moves the links to
+ * the two lists in turns, and the object unlinks itself when it is thrown and when it is
+ * destroyed. DevilDoomCtrlUnit_PsychoObjectControl::ArrangeObjects spaces the objects of a list
  * by m_angle, the size of each object's kind (m_kind) in degrees, and the object's Update
  * switches on m_state, which the control sets. */
-struct UnkPsychoObjectLink_80323BDC {
+struct DevilDoomPsychoObjectLink {
     /* Values of m_state (names inferred from DevilDoomCtrlUnit_PsychoObject and
      * DevilDoomCtrlUnit_PsychoObjectControl). An enum type: one byte in the PS2 release
      * (SLUS-21261: lbu at 0x62DB3C), four bytes on GameCube. */
@@ -273,10 +272,10 @@ struct UnkPsychoObjectLink_80323BDC {
     /* 0x00 */ float m_angle;
     /* 0x04 */ s32 m_kind;
     /* 0x08 */ State m_state;
-    /* 0x0C */ UnkPsychoObjectLink_80323BDC *m_next;
-    /* 0x10 */ UnkPsychoObjectLink_80323BDC *m_previous;
+    /* 0x0C */ DevilDoomPsychoObjectLink *m_next;
+    /* 0x10 */ DevilDoomPsychoObjectLink *m_previous;
 };
-CHECK_SIZEOF(UnkPsychoObjectLink_80323BDC, 0x14);
+CHECK_SIZEOF(DevilDoomPsychoObjectLink, 0x14);
 
 /* DevilDoomVarParam (class name from RTTI, with BossVarParam as its only base): the variables of
  * the DEVIL_DOOM boss. Member names other than placeholders are inferred from their uses across the
@@ -329,7 +328,7 @@ struct DevilDoomVarParam : public BossVarParam {
     }
     virtual ~DevilDoomVarParam() {}
 
-    /* 0x074 */ UnkDevilDoomParams_8030C86C m_params;
+    /* 0x074 */ DevilDoomParams m_params;
     /* Nonzero stops DevilDoomCtrlUnit_Move from turning the boss and zeroes m_turnSpeed. */
     /* 0x18C */ u8 m_turnStopped;
     /* Nonzero prevents GetStatus from copying player position into m_targetPosition (stays 0). */
@@ -400,9 +399,9 @@ struct DevilDoomVarParam : public BossVarParam {
     /* Closing angle of each eye in radians, 0 (open) to pi (closed). */
     /* 0x204 */ float m_eyeAngles[2];
     /* The heads of the two lists of psycho objects (name inferred). */
-    /* 0x20C */ UnkPsychoObjectLink_80323BDC *m_psychoObjects[2];
+    /* 0x20C */ DevilDoomPsychoObjectLink *m_psychoObjects[2];
     /* The three groups of bits (name inferred). */
-    /* 0x214 */ UnkDevilDoomEntry_8030C820 m_bitGroups[3];
+    /* 0x214 */ DevilDoomBitGroup m_bitGroups[3];
     /* Active bit attack pattern. */
     /* 0x628 */ BitPattern m_bitPattern;
     /* Cooldown timers (seconds) for bit appearance and ATK_FIRE, decremented in GetStatus. */

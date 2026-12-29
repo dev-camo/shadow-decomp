@@ -36,7 +36,7 @@ BlackDoomCtrlUnit_AlterEgo::BlackDoomCtrlUnit_AlterEgo(BlackDoomVarParam *param)
         return;
     }
     m_slot = m_blackDoomParam->m_alterEgoCount++;
-    m_blackDoomParam->m_alterEgos[m_slot].m_state = UnkBlackDoomAlterEgoSlot::STATE_IDLE;
+    m_blackDoomParam->m_alterEgos[m_slot].m_state = BlackDoomAlterEgoSlot::STATE_IDLE;
     m_blackDoomParam->m_alterEgos[m_slot].field_0x4 = 0;
     m_blackDoomParam->m_alterEgos[m_slot].m_position = m_blackDoomParam->m_charInfo->m_position;
     m_blackDoomParam->m_alterEgos[m_slot].m_yaw = m_blackDoomParam->m_charInfo->m_rotation.y;
@@ -111,13 +111,13 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
     }
     Vector3 offset;
     switch (m_blackDoomParam->m_alterEgos[m_slot].m_state) {
-    case UnkBlackDoomAlterEgoSlot::STATE_IDLE:
+    case BlackDoomAlterEgoSlot::STATE_IDLE:
         if (m_slot != 0 && m_blackDoomParam->m_alterEgos[m_slot - 1].m_state !=
-                               UnkBlackDoomAlterEgoSlot::STATE_IDLE) {
-            m_blackDoomParam->m_alterEgos[m_slot].m_state = UnkBlackDoomAlterEgoSlot::STATE_SPAWN;
+                               BlackDoomAlterEgoSlot::STATE_IDLE) {
+            m_blackDoomParam->m_alterEgos[m_slot].m_state = BlackDoomAlterEgoSlot::STATE_SPAWN;
         }
         break;
-    case UnkBlackDoomAlterEgoSlot::STATE_SPAWN:
+    case BlackDoomAlterEgoSlot::STATE_SPAWN:
         if (m_slot == 0) {
             m_blackDoomParam->m_alterEgos[m_slot].m_position =
                 m_blackDoomParam->m_charInfo->m_position;
@@ -129,11 +129,10 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
             m_blackDoomParam->m_alterEgos[m_slot].m_yaw =
                 m_blackDoomParam->m_alterEgos[m_slot - 1].m_yaw;
         }
-        m_blackDoomParam->m_alterEgos[m_slot].m_state =
-            UnkBlackDoomAlterEgoSlot::STATE_WAIT_SPACING;
-    case UnkBlackDoomAlterEgoSlot::STATE_WAIT_SPACING: {
+        m_blackDoomParam->m_alterEgos[m_slot].m_state = BlackDoomAlterEgoSlot::STATE_WAIT_SPACING;
+    case BlackDoomAlterEgoSlot::STATE_WAIT_SPACING: {
         if (m_slot >= m_blackDoomParam->m_targetAlterEgoCount) {
-            m_blackDoomParam->m_alterEgos[m_slot].m_state = UnkBlackDoomAlterEgoSlot::STATE_IDLE;
+            m_blackDoomParam->m_alterEgos[m_slot].m_state = BlackDoomAlterEgoSlot::STATE_IDLE;
             break;
         }
         if (m_slot == 0) {
@@ -146,7 +145,7 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
         if (offset.Length() < m_blackDoomParam->m_params.alterEgoSpacing) {
             break;
         }
-        m_blackDoomParam->m_alterEgos[m_slot].m_state = UnkBlackDoomAlterEgoSlot::STATE_FADE_IN;
+        m_blackDoomParam->m_alterEgos[m_slot].m_state = BlackDoomAlterEgoSlot::STATE_FADE_IN;
         if (RpClumpGetWorld(m_clump) == 0) {
             RpWorld *world = LandManager::Instance()->GetWorld(WORLD_GL);
             SetClumpWorld(world, m_clump);
@@ -154,18 +153,18 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
         stMtnRequestSingleMotion(m_playWork, m_blackDoomParam->m_motionIdBase + 7);
         m_fade = 0.0f;
     }
-    case UnkBlackDoomAlterEgoSlot::STATE_FADE_IN:
+    case BlackDoomAlterEgoSlot::STATE_FADE_IN:
         m_fade += arg * m_blackDoomParam->m_params.alterEgoMaxAlpha /
                   m_blackDoomParam->m_params.alterEgoFadeTime;
         if (m_fade > m_blackDoomParam->m_params.alterEgoMaxAlpha) {
             m_fade = m_blackDoomParam->m_params.alterEgoMaxAlpha;
-            m_blackDoomParam->m_alterEgos[m_slot].m_state = UnkBlackDoomAlterEgoSlot::STATE_FOLLOW;
+            m_blackDoomParam->m_alterEgos[m_slot].m_state = BlackDoomAlterEgoSlot::STATE_FOLLOW;
             m_blackDoomParam->m_activeAlterEgoCount++;
         }
         if (m_materialParam != 0) {
             m_materialParam->SetAlpha(m_fade);
         }
-    case UnkBlackDoomAlterEgoSlot::STATE_FOLLOW: {
+    case BlackDoomAlterEgoSlot::STATE_FOLLOW: {
         if (m_slot == 0) {
             offset = m_blackDoomParam->m_charInfo->m_position -
                      m_blackDoomParam->m_alterEgos[m_slot].m_position;
@@ -183,7 +182,7 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
         UpdateMotion(arg);
         break;
     }
-    case UnkBlackDoomAlterEgoSlot::STATE_ATK_DISK: {
+    case BlackDoomAlterEgoSlot::STATE_ATK_DISK: {
         if (!IsMotionPlaying(m_playWork, m_blackDoomParam->m_motionIdBase + 1)) {
             stMtnPrepareBlendWithTarget(m_playWork, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
             stMtnRequestSingleMotion(m_playWork, m_blackDoomParam->m_motionIdBase + 1);
@@ -251,12 +250,11 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
                     effect.reset();
                 }
             }
-            m_blackDoomParam->m_alterEgos[m_slot].m_state =
-                UnkBlackDoomAlterEgoSlot::STATE_FADE_OUT;
+            m_blackDoomParam->m_alterEgos[m_slot].m_state = BlackDoomAlterEgoSlot::STATE_FADE_OUT;
         }
         break;
     }
-    case UnkBlackDoomAlterEgoSlot::STATE_ATK_METEOR: {
+    case BlackDoomAlterEgoSlot::STATE_ATK_METEOR: {
         if (!IsMotionPlaying(m_playWork, m_blackDoomParam->m_motionIdBase + 3)) {
             stMtnPrepareBlendWithTarget(m_playWork, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
             stMtnRequestSingleMotion(m_playWork, m_blackDoomParam->m_motionIdBase + 3);
@@ -316,7 +314,7 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
                     }
                 }
                 m_blackDoomParam->m_alterEgos[m_slot].m_state =
-                    UnkBlackDoomAlterEgoSlot::STATE_FADE_OUT;
+                    BlackDoomAlterEgoSlot::STATE_FADE_OUT;
                 break;
             }
             Vector3 velocity(m_blackDoomParam->m_targetPosition - m_points[m_point]);
@@ -337,7 +335,7 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
         UpdateMotion(arg);
         break;
     }
-    case UnkBlackDoomAlterEgoSlot::STATE_ATK_BOOMERANG: {
+    case BlackDoomAlterEgoSlot::STATE_ATK_BOOMERANG: {
         if (!IsMotionPlaying(m_playWork, m_blackDoomParam->m_motionIdBase + 2)) {
             stMtnPrepareBlendWithTarget(m_playWork, ST_MTN_BLEND_TYPE_TRANS, -1, -1);
             stMtnRequestSingleMotion(m_playWork, m_blackDoomParam->m_motionIdBase + 2);
@@ -376,12 +374,11 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
         TurnTowardTarget(arg);
         UpdateMotion(arg);
         if (stMtnControlWorkFlag(m_playWork, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
-            m_blackDoomParam->m_alterEgos[m_slot].m_state =
-                UnkBlackDoomAlterEgoSlot::STATE_FADE_OUT;
+            m_blackDoomParam->m_alterEgos[m_slot].m_state = BlackDoomAlterEgoSlot::STATE_FADE_OUT;
         }
         break;
     }
-    case UnkBlackDoomAlterEgoSlot::STATE_FADE_OUT:
+    case BlackDoomAlterEgoSlot::STATE_FADE_OUT:
         m_fade -= arg * m_blackDoomParam->m_params.alterEgoMaxAlpha /
                   m_blackDoomParam->m_params.alterEgoFadeTime;
         if (m_fade < 0.0f) {
@@ -391,16 +388,16 @@ bool BlackDoomCtrlUnit_AlterEgo::Update(float arg) {
                 RpWorldRemoveClump(world, m_clump);
             }
             m_blackDoomParam->m_alterEgos[m_slot].m_state =
-                UnkBlackDoomAlterEgoSlot::STATE_WAIT_PREV_IDLE;
+                BlackDoomAlterEgoSlot::STATE_WAIT_PREV_IDLE;
         }
         if (m_materialParam != 0) {
             m_materialParam->SetAlpha(m_fade);
         }
         break;
-    case UnkBlackDoomAlterEgoSlot::STATE_WAIT_PREV_IDLE:
+    case BlackDoomAlterEgoSlot::STATE_WAIT_PREV_IDLE:
         if (m_slot == 0 || m_blackDoomParam->m_alterEgos[m_slot - 1].m_state ==
-                               UnkBlackDoomAlterEgoSlot::STATE_IDLE) {
-            m_blackDoomParam->m_alterEgos[m_slot].m_state = UnkBlackDoomAlterEgoSlot::STATE_IDLE;
+                               BlackDoomAlterEgoSlot::STATE_IDLE) {
+            m_blackDoomParam->m_alterEgos[m_slot].m_state = BlackDoomAlterEgoSlot::STATE_IDLE;
             m_blackDoomParam->m_activeAlterEgoCount--;
         }
         break;
