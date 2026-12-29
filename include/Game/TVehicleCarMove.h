@@ -198,16 +198,17 @@ class TVehicleCarMove {
     /* The segment is passed by value (inferred from the one caller): fn_801BB01C copy-constructs
      * the argument from its named segment (USA (GUPE8P) 0x801BB318). A pointer to a
      * copy-initialised local gives other stack slots for the temporary and the copy. Returns
-     * whether fn_80021E24 returned a node; *point and *kind are written only when the node has a
-     * hit (its pointer at 0x14), and the caller reads *kind whenever this returns true. With the
-     * flags 3 used here, every node fn_80021E24 can return has one: fn_80021678 (bit 0, 0x80021EE0)
-     * allocates the hit at 0x80021874 and the node constructor at 0x800218AC stores it at 0x14, and
-     * FindNearestHit (bit 1) is called with withHit set (0x80021F80), which selects the branch that
-     * allocates the hit (0x800C5C1C) before the node constructor stores it (0x800C53F0); nothing
-     * later writes 0x14 (what RunAttackCallbacks calls only reads it). The one exception is the
-     * hit's operator new (0x8001FC88) returning null when its fallback allocator fails; the
-     * original does not handle that case either, since operator new stores to the block's words at
-     * 0x0 and 0x4 even when the block is null. */
+     * whether FindNearestHit returned a node; *point and *kind are written only when the node has a
+     * hit (its pointer at 0x14), and the caller reads *kind whenever this returns true. Every node
+     * that FindNearestHit returns for COLLISION_QUERY_ALL has one. For the land,
+     * FindNearestHitInWorld (called at 0x80021EE0) allocates the hit at 0x80021874 and the node
+     * constructor at 0x800218AC stores it at 0x14. For the objects,
+     * CharaColliManager::FindNearestHit is called with withHit set (0x80021F80), which selects the
+     * branch that allocates the hit (0x800C5C1C) before the node constructor stores it
+     * (0x800C53F0). Nothing later writes 0x14 (what RunAttackCallbacks calls only reads it). The
+     * one exception is the hit's operator new (0x8001FC88) returning null when its fallback
+     * allocator fails; the original does not handle that case either, since operator new stores to
+     * the block's words at 0x0 and 0x4 even when the block is null. */
     bool fn_801B995C(Sonicteam::System::Geometry::Line segment, Vector3 *point, u32 *kind);
     bool fn_801B9B18(const UnkCarMoveBody_801BF70C *body, const UnkCarMoveWheel_801BF774 *wheel);
     bool fn_801B9BAC(Vector3 *hitPoint, Vector3 *ground, TVehicleBase *vehicle, Vector3 *position,

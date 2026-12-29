@@ -20,9 +20,9 @@ namespace SonicteamUSA {
 namespace System {
 namespace Range {
 
-/* RangeTriangle (class name from RTTI, with RangeBase as its base): the range that a hit on a
- * world triangle creates (Game/fn_8001E858.cpp's line query). Defined in RangeTriangle.cpp (USA
- * (GUPE8P) 0x80035D84-0x800361D8) except the inline allocator kept in fn_8001E858.cpp. The
+/* RangeTriangle (class name from RTTI, with RangeBase as its base): the range that a hit on a world
+ * triangle creates (Game/CollisionManager.cpp's line query). Defined in RangeTriangle.cpp (USA
+ * (GUPE8P) 0x80035D84-0x800361D8) except the inline allocator kept in CollisionManager.cpp. The
  * virtual functions are declared in the order of the vtable at 0x8051CD6C, with RangeBase's
  * placeholder names. The triangle has no position or rotation of its own and tests nothing: the
  * slots return the zero vector or rotation, false, or do nothing. */
@@ -85,8 +85,8 @@ CHECK_SIZEOF(RangeTriangle, 0x6C);
 } // namespace System
 } // namespace SonicteamUSA
 
-/* Instance() and Create() are kept in Game/fn_8001E858.cpp's object (USA (GUPE8P) 0x80020054 and
- * 0x80020088, the pool at 0x80570CAC). */
+/* Instance() and Create() are kept in Game/CollisionManager.cpp's object (USA (GUPE8P) 0x80020054
+ * and 0x80020088, the pool at 0x80570CAC). */
 typedef Sonicteam::System::Singleton<
     UnkPool_8001FD6C<SonicteamUSA::System::Range::RangeTriangle>,
     Sonicteam::System::CreateStatic<UnkPool_8001FD6C<SonicteamUSA::System::Range::RangeTriangle> > >

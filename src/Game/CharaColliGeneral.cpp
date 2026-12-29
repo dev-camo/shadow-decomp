@@ -8,6 +8,8 @@
 #include "Game/CollisionResultPool.h"
 
 using Sonicteam::System::Geometry::Line;
+using SonicteamUSA::System::Collision::CollisionFilter;
+using SonicteamUSA::System::Collision::CollisionFilterRecord;
 
 using namespace SonicteamUSA::System::CharaColli;
 using namespace SonicteamUSA::System::Range;
@@ -123,25 +125,25 @@ void CharaColliGeneral::UnkSlot33() {
 }
 
 RangeBase *CharaColliGeneral::UnkSlot22(const Line *segment, UnkProbeHitPart_8001E9E8 *info,
-                                        UnkProbePredicate predicate, std::intptr_t context) {
+                                        CollisionFilter filter, std::intptr_t context) {
     UnkSlot32();
     if (DistanceSquaredToSegment(GetPosition(), segment, 0) > field_0x8 * field_0x8) {
         return 0;
     }
 
     UnkSlot33();
-    /* Without a hit record, the first range that the predicate accepts and that reports a hit is
+    /* Without a hit record, the first range that the filter accepts and that reports a hit is
      * returned. With one, every range is tested and the nearest hit wins: each test that hits
      * writes into info, nearest keeps the hit with the smallest field_0xC (a later equal one
-     * replaces it) and hitRange its range, and info gets nearest back at the end when a farther
-     * hit overwrote it. UnkSlot23, UnkSlot24 and UnkSlot25 do the same with their own tests. */
+     * replaces it) and hitRange its range, and info gets nearest back at the end when a farther hit
+     * overwrote it. UnkSlot23, UnkSlot24 and UnkSlot25 do the same with their own tests. */
     if (info == 0) {
         std::list<RangeBase *>::iterator it;
         for (it = m_ranges.begin(); it != m_ranges.end(); it++) {
             RangeBase *range = *it;
-            if (predicate != 0) {
-                UnkProbeFilterRecord record = {0, range, this, range->flags, context};
-                if (!predicate(&record)) {
+            if (filter != 0) {
+                CollisionFilterRecord record = {0, range, this, range->flags, context};
+                if (!filter(&record)) {
                     continue;
                 }
             }
@@ -158,9 +160,9 @@ RangeBase *CharaColliGeneral::UnkSlot22(const Line *segment, UnkProbeHitPart_800
     std::list<RangeBase *>::iterator it;
     for (it = m_ranges.begin(); it != m_ranges.end(); it++) {
         RangeBase *range = *it;
-        if (predicate != 0) {
-            UnkProbeFilterRecord record = {0, range, this, range->flags, context};
-            if (!predicate(&record)) {
+        if (filter != 0) {
+            CollisionFilterRecord record = {0, range, this, range->flags, context};
+            if (!filter(&record)) {
                 continue;
             }
         }
@@ -181,7 +183,7 @@ RangeBase *CharaColliGeneral::UnkSlot22(const Line *segment, UnkProbeHitPart_800
 }
 
 RangeBase *CharaColliGeneral::UnkSlot23(const Line *segment, UnkProbeHitPart_8001E9E8 *info,
-                                        UnkProbePredicate predicate, std::intptr_t context) {
+                                        CollisionFilter filter, std::intptr_t context) {
     UnkSlot32();
     if (DistanceSquaredToSegment(GetPosition(), segment, 0) > field_0x8 * field_0x8) {
         return 0;
@@ -192,9 +194,9 @@ RangeBase *CharaColliGeneral::UnkSlot23(const Line *segment, UnkProbeHitPart_800
         std::list<RangeBase *>::iterator it;
         for (it = m_ranges.begin(); it != m_ranges.end(); it++) {
             RangeBase *range = *it;
-            if (predicate != 0) {
-                UnkProbeFilterRecord record = {0, range, this, range->flags, context};
-                if (!predicate(&record)) {
+            if (filter != 0) {
+                CollisionFilterRecord record = {0, range, this, range->flags, context};
+                if (!filter(&record)) {
                     continue;
                 }
             }
@@ -211,9 +213,9 @@ RangeBase *CharaColliGeneral::UnkSlot23(const Line *segment, UnkProbeHitPart_800
     std::list<RangeBase *>::iterator it;
     for (it = m_ranges.begin(); it != m_ranges.end(); it++) {
         RangeBase *range = *it;
-        if (predicate != 0) {
-            UnkProbeFilterRecord record = {0, range, this, range->flags, context};
-            if (!predicate(&record)) {
+        if (filter != 0) {
+            CollisionFilterRecord record = {0, range, this, range->flags, context};
+            if (!filter(&record)) {
                 continue;
             }
         }
@@ -234,7 +236,7 @@ RangeBase *CharaColliGeneral::UnkSlot23(const Line *segment, UnkProbeHitPart_800
 }
 
 RangeBase *CharaColliGeneral::UnkSlot24(const UnkSphere_80021C04 *sphere,
-                                        UnkProbeHitPart_8001E9E8 *info, UnkProbePredicate predicate,
+                                        UnkProbeHitPart_8001E9E8 *info, CollisionFilter filter,
                                         std::intptr_t context) {
     UnkSlot32();
     float radius = field_0x8 + sphere->m_radius;
@@ -247,9 +249,9 @@ RangeBase *CharaColliGeneral::UnkSlot24(const UnkSphere_80021C04 *sphere,
         std::list<RangeBase *>::iterator it;
         for (it = m_ranges.begin(); it != m_ranges.end(); it++) {
             RangeBase *range = *it;
-            if (predicate != 0) {
-                UnkProbeFilterRecord record = {0, range, this, range->flags, context};
-                if (!predicate(&record)) {
+            if (filter != 0) {
+                CollisionFilterRecord record = {0, range, this, range->flags, context};
+                if (!filter(&record)) {
                     continue;
                 }
             }
@@ -266,9 +268,9 @@ RangeBase *CharaColliGeneral::UnkSlot24(const UnkSphere_80021C04 *sphere,
     std::list<RangeBase *>::iterator it;
     for (it = m_ranges.begin(); it != m_ranges.end(); it++) {
         RangeBase *range = *it;
-        if (predicate != 0) {
-            UnkProbeFilterRecord record = {0, range, this, range->flags, context};
-            if (!predicate(&record)) {
+        if (filter != 0) {
+            CollisionFilterRecord record = {0, range, this, range->flags, context};
+            if (!filter(&record)) {
                 continue;
             }
         }
@@ -289,7 +291,7 @@ RangeBase *CharaColliGeneral::UnkSlot24(const UnkSphere_80021C04 *sphere,
 }
 
 RangeBase *CharaColliGeneral::UnkSlot25(const UnkSphere_80021C04 *sphere, Vector3 *motion,
-                                        UnkProbeHitPart_8001E9E8 *info, UnkProbePredicate predicate,
+                                        UnkProbeHitPart_8001E9E8 *info, CollisionFilter filter,
                                         std::intptr_t context) {
     UnkSlot32();
     float radius = field_0x8 + sphere->m_radius;
@@ -307,9 +309,9 @@ RangeBase *CharaColliGeneral::UnkSlot25(const UnkSphere_80021C04 *sphere, Vector
         std::list<RangeBase *>::iterator it;
         for (it = m_ranges.begin(); it != m_ranges.end(); it++) {
             RangeBase *range = *it;
-            if (predicate != 0) {
-                UnkProbeFilterRecord record = {0, range, this, range->flags, context};
-                if (!predicate(&record)) {
+            if (filter != 0) {
+                CollisionFilterRecord record = {0, range, this, range->flags, context};
+                if (!filter(&record)) {
                     continue;
                 }
             }
@@ -326,9 +328,9 @@ RangeBase *CharaColliGeneral::UnkSlot25(const UnkSphere_80021C04 *sphere, Vector
     std::list<RangeBase *>::iterator it;
     for (it = m_ranges.begin(); it != m_ranges.end(); it++) {
         RangeBase *range = *it;
-        if (predicate != 0) {
-            UnkProbeFilterRecord record = {0, range, this, range->flags, context};
-            if (!predicate(&record)) {
+        if (filter != 0) {
+            CollisionFilterRecord record = {0, range, this, range->flags, context};
+            if (!filter(&record)) {
                 continue;
             }
         }

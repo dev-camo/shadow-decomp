@@ -30,29 +30,30 @@ using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 using SonicteamUSA::System::CharaColli::CharaColliManager;
+using SonicteamUSA::System::Collision::CollisionFilterRecord;
+using SonicteamUSA::System::Collision::CollisionManager;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
 /* Nothing in this file reads this value. That it is a length is inferred: only 0.002 times 10 gives
  * its bits. */
 static const float s_unusedValue = MetersToUnits(0.002f);
 
-/* What SweepSphere passes to its predicate as the context (name inferred). */
-struct SweepFilter {
+/* What SweepSphere passes to IsSweepTarget (name inferred). */
+struct SweepFilterParam {
     /* 0x0 */ u32 m_flags;
     /* 0x4 */ boost::shared_ptr<CharaColliBase> m_ignored;
 };
-CHECK_SIZEOF(SweepFilter, 0xC);
+CHECK_SIZEOF(SweepFilterParam, 0xC);
 
-/* The probe predicate of SweepSphere (name inferred). Skips a record whose collision object is
- * the filter's m_ignored, when neither is null. Of the other records, one with zero flags is
- * tested, and one with flags only when they share a bit with the filter's. */
-static bool IsSweepTarget(const UnkProbeFilterRecord *record) {
-    const SweepFilter *filter = reinterpret_cast<const SweepFilter *>(record->context);
+/* The filter of SweepSphere (name inferred). It rejects the collision object m_ignored. Of the rest
+ * it accepts what has no flags at all and what has one of those in m_flags. */
+static bool IsSweepTarget(const CollisionFilterRecord *record) {
+    const SweepFilterParam *param = reinterpret_cast<const SweepFilterParam *>(record->context);
     /* Read before the tests, as in the original (USA (GUPE8P) 0x8027DCD0). */
-    u32 flags = filter->m_flags;
+    u32 flags = param->m_flags;
 
-    if (filter->m_ignored.get() != 0 && record->target != 0 &&
-        filter->m_ignored.get() == record->target) {
+    if (param->m_ignored.get() != 0 && record->target != 0 &&
+        param->m_ignored.get() == record->target) {
         return false;
     }
     if (record->flags != 0) {
@@ -61,29 +62,30 @@ static bool IsSweepTarget(const UnkProbeFilterRecord *record) {
     return true;
 }
 
-/* Sweeps a sphere of the given radius from position along a copy of move (fn_80021934 with the
- * flags 3, group and IsSweepTarget, which gets flags and ignored as its filter). Afterwards it adds
- * the copy to the sphere's centre and stores the centre in position. When the sweep returns a hit
- * list, it passes attack and the list to RunAttackCallbacks and deletes the list. Returns whether
- * there was a list (name inferred). */
+/* Sweeps a sphere of the given radius from position along a copy of move (FindHitsAlongMotion with
+ * group and IsSweepTarget, which gets flags and ignored). Afterwards it adds the copy to the
+ * sphere's centre and stores the centre in position. When the sweep returns a hit list, it passes
+ * attack and the list to RunAttackCallbacks and deletes the list. Returns whether there was a list
+ * (name inferred). */
 static bool SweepSphere(Vector3 *position, const Vector3 &move, u32 flags, int group,
                         const boost::shared_ptr<CharaColliBase> &ignored,
                         const boost::shared_ptr<CharaColliAttack> &attack, float radius) {
-    UnkWorld_80020D40 *world = ProbeWorldSingleton::Instance();
+    CollisionManager *collisionManager = CollisionManagerSingleton::Instance();
     UnkSphere_80021C04 sphere(position, radius);
     Vector3 motion = move;
-    SweepFilter filter;
+    SweepFilterParam filterParam;
 
-    filter.m_flags = flags;
-    filter.m_ignored = ignored;
+    filterParam.m_flags = flags;
+    filterParam.m_ignored = ignored;
 
     /* hits is declared before hit; declared after it, the two exchange their registers here. The
      * original declaration order is not known. */
     CollisionResultList *hits;
     bool hit = false;
 
-    hits = world->fn_80021934(&sphere, &motion, 3, group, 0, IsSweepTarget,
-                              reinterpret_cast<std::intptr_t>(&filter), false);
+    hits = collisionManager->FindHitsAlongMotion(
+        &sphere, &motion, COLLISION_QUERY_ALL, group, 0, IsSweepTarget,
+        reinterpret_cast<std::intptr_t>(&filterParam), false);
 
     sphere.m_center += motion;
 

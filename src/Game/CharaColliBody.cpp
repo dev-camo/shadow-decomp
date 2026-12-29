@@ -7,6 +7,8 @@
 #include "Game/CollisionResultPool.h"
 
 using Sonicteam::System::Geometry::Line;
+using SonicteamUSA::System::Collision::CollisionFilter;
+using SonicteamUSA::System::Collision::CollisionFilterRecord;
 
 using namespace SonicteamUSA::System::CharaColli;
 using namespace SonicteamUSA::System::Range;
@@ -49,14 +51,14 @@ void CharaColliBody::UnkSlot33() {
 }
 
 RangeBase *CharaColliBody::UnkSlot22(const Line *segment, UnkProbeHitPart_8001E9E8 *info,
-                                     UnkProbePredicate predicate, std::intptr_t context) {
+                                     CollisionFilter filter, std::intptr_t context) {
     UnkSlot32();
     RangeBase *range = UnkSlot8(0);
     float radius = field_0x8;
 
-    if (predicate != 0) {
-        UnkProbeFilterRecord record = {0, range, this, range->flags, context};
-        if (!predicate(&record)) {
+    if (filter != 0) {
+        CollisionFilterRecord record = {0, range, this, range->flags, context};
+        if (!filter(&record)) {
             return 0;
         }
     }
@@ -73,14 +75,14 @@ RangeBase *CharaColliBody::UnkSlot22(const Line *segment, UnkProbeHitPart_8001E9
 }
 
 RangeBase *CharaColliBody::UnkSlot23(const Line *segment, UnkProbeHitPart_8001E9E8 *info,
-                                     UnkProbePredicate predicate, std::intptr_t context) {
+                                     CollisionFilter filter, std::intptr_t context) {
     UnkSlot32();
     RangeBase *range = UnkSlot8(0);
     float radius = field_0x8;
 
-    if (predicate != 0) {
-        UnkProbeFilterRecord record = {0, range, this, range->flags, context};
-        if (!predicate(&record)) {
+    if (filter != 0) {
+        CollisionFilterRecord record = {0, range, this, range->flags, context};
+        if (!filter(&record)) {
             return 0;
         }
     }
@@ -97,15 +99,15 @@ RangeBase *CharaColliBody::UnkSlot23(const Line *segment, UnkProbeHitPart_8001E9
 }
 
 RangeBase *CharaColliBody::UnkSlot24(const UnkSphere_80021C04 *sphere,
-                                     UnkProbeHitPart_8001E9E8 *info, UnkProbePredicate predicate,
+                                     UnkProbeHitPart_8001E9E8 *info, CollisionFilter filter,
                                      std::intptr_t context) {
     UnkSlot32();
     RangeBase *range = UnkSlot8(0);
     float radius = field_0x8 + sphere->m_radius;
 
-    if (predicate != 0) {
-        UnkProbeFilterRecord record = {0, range, this, range->flags, context};
-        if (!predicate(&record)) {
+    if (filter != 0) {
+        CollisionFilterRecord record = {0, range, this, range->flags, context};
+        if (!filter(&record)) {
             return 0;
         }
     }
@@ -122,15 +124,15 @@ RangeBase *CharaColliBody::UnkSlot24(const UnkSphere_80021C04 *sphere,
 }
 
 RangeBase *CharaColliBody::UnkSlot25(const UnkSphere_80021C04 *sphere, Vector3 *motion,
-                                     UnkProbeHitPart_8001E9E8 *info, UnkProbePredicate predicate,
+                                     UnkProbeHitPart_8001E9E8 *info, CollisionFilter filter,
                                      std::intptr_t context) {
     UnkSlot32();
     RangeBase *range = UnkSlot8(0);
     float radius = field_0x8 + sphere->m_radius;
 
-    if (predicate != 0) {
-        UnkProbeFilterRecord record = {0, range, this, range->flags, context};
-        if (!predicate(&record)) {
+    if (filter != 0) {
+        CollisionFilterRecord record = {0, range, this, range->flags, context};
+        if (!filter(&record)) {
             return 0;
         }
     }

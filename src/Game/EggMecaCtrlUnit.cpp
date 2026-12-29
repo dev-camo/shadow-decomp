@@ -62,6 +62,8 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 using SonicteamUSA::System::CharaColli::CharaColliBaseCharInfo;
 using SonicteamUSA::System::CharaColli::CharaColliManager;
+using SonicteamUSA::System::Collision::CollisionFilterRecord;
+using SonicteamUSA::System::Collision::CollisionManager;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
 EggMecaCtrlUnit_GetStatus::EggMecaCtrlUnit_GetStatus(EggMecaVarParam *param)
@@ -599,7 +601,7 @@ EggMecaCtrlUnit_IronBall::~EggMecaCtrlUnit_IronBall() {
 /* The sweep filter of IronBall::Update (name inferred): accepts the colliders of players and NPCs,
  * and those of gadgets when slot 10 of the collider gives none of the bits 0x40004 (behaviour from
  * the body). */
-static bool IsIronBallTarget(const UnkProbeFilterRecord *record) {
+static bool IsIronBallTarget(const CollisionFilterRecord *record) {
     if (record->target != 0) {
         CharaColliBaseCharInfo *colli = dynamic_cast<CharaColliBaseCharInfo *>(record->target);
         if (colli != 0) {
@@ -795,11 +797,12 @@ bool EggMecaCtrlUnit_IronBall::Update(float arg) {
 
     float radius = m_eggMecaParam->m_rollingUpper ? m_eggMecaParam->m_params.ironBallRollRadius
                                                   : m_eggMecaParam->m_params.ironBallRadius;
-    UnkWorld_80020D40 *probeWorld = ProbeWorldSingleton::Instance();
+    CollisionManager *collisionManager = CollisionManagerSingleton::Instance();
     UnkSphere_80021C04 sphere(&m_previousPosition, radius);
     Vector3 motion(m_eggMecaParam->m_ironBallPosition - m_previousPosition);
-    CollisionResultList *hits = probeWorld->fn_80021934(
-        &sphere, &motion, 2, CULLING_GROUP_ENEMY_ATTACK, 0, IsIronBallTarget, 0, false);
+    CollisionResultList *hits = collisionManager->FindHitsAlongMotion(
+        &sphere, &motion, COLLISION_QUERY_OBJECTS, CULLING_GROUP_ENEMY_ATTACK, 0, IsIronBallTarget,
+        0, false);
     if (hits != 0) {
         boost::shared_ptr<CharaColliAttack> attack(new CharaColliAttack);
         attack->SetAttack(
@@ -933,7 +936,7 @@ void EggMecaCtrlUnit_Laser::UpdateHitEffect(boost::shared_ptr<EffectElement> eff
  * fn_800F8E88 accepts, dropping the hits behind it. When attack is set the remaining hits and
  * the hits of a sphere moved between the beam's last two ends are attacked. */
 void EggMecaCtrlUnit_Laser::UpdateBeam(bool attack) {
-    UnkWorld_80020D40 *world = ProbeWorldSingleton::Instance();
+    CollisionManager *collisionManager = CollisionManagerSingleton::Instance();
     Vector3 direction(0.0f, 0.0f, 1000.0f);
     Angle3 rotation = GetBeamRotation();
     direction = RotateX(direction, rotation.x);
@@ -944,7 +947,8 @@ void EggMecaCtrlUnit_Laser::UpdateBeam(bool attack) {
     m_previousEnd = m_end;
     m_end = end;
 
-    CollisionResultList *hits = world->fn_80021FE4(&segment, 3, CULLING_GROUP_ENEMY_ATTACK, 0, 0);
+    CollisionResultList *hits =
+        collisionManager->FindHits(&segment, COLLISION_QUERY_ALL, CULLING_GROUP_ENEMY_ATTACK, 0, 0);
     if (hits != 0) {
         UnkProbeIterator_80027374 it;
         UnkProbeIterator_80027374 next;
@@ -990,7 +994,8 @@ void EggMecaCtrlUnit_Laser::UpdateBeam(bool attack) {
         }
         UnkSphere_80021C04 sphere(&m_previousEnd, m_eggMecaParam->m_params.laserHitRadius);
         Vector3 motion(m_previousEnd - m_end);
-        hits = world->fn_80021934(&sphere, &motion, 2, CULLING_GROUP_ENEMY_ATTACK, 0, 0, 0, false);
+        hits = collisionManager->FindHitsAlongMotion(&sphere, &motion, COLLISION_QUERY_OBJECTS,
+                                                     CULLING_GROUP_ENEMY_ATTACK, 0, 0, 0, false);
         if (hits != 0) {
             boost::shared_ptr<CharaColliAttack> sweepAttack(new CharaColliAttack);
             sweepAttack->SetAttack(
@@ -1176,11 +1181,11 @@ bool EggMecaCtrlUnit_Bomb::Update(float arg) {
     }
 
     float radius = m_eggMecaParam->m_params.bombRadius;
-    UnkWorld_80020D40 *probeWorld = ProbeWorldSingleton::Instance();
+    CollisionManager *collisionManager = CollisionManagerSingleton::Instance();
     UnkSphere_80021C04 sphere(&m_previousPosition, radius);
     Vector3 motion(m_position - m_previousPosition);
-    CollisionResultList *hits =
-        probeWorld->fn_80021934(&sphere, &motion, 2, CULLING_GROUP_ENEMY_ATTACK, 0, 0, 0, false);
+    CollisionResultList *hits = collisionManager->FindHitsAlongMotion(
+        &sphere, &motion, COLLISION_QUERY_OBJECTS, CULLING_GROUP_ENEMY_ATTACK, 0, 0, 0, false);
     if (hits != 0) {
         boost::shared_ptr<CharaColliAttack> attack(new CharaColliAttack);
         attack->SetAttack(ATTACK_LEVEL_4, 1.0f, ATTACK_KIND_BODY,

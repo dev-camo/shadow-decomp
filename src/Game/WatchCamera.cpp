@@ -37,13 +37,14 @@ using SonicteamUSA::System::Camera::CameraScreenManager;
 using SonicteamUSA::System::Camera::CreateCameraModeUser;
 using SonicteamUSA::System::Camera::ReleaseCameraModeUser;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
+using SonicteamUSA::System::Collision::CollisionFilterRecord;
 using SonicteamUSA::System::Collision::CollisionResult;
 
 namespace WatchCamera {
 
-/* The probe filter of CanSeeTarget: accepts the objects without flag 0x80000 (name inferred; what
- * the flag marks is not known). */
-static bool IsSightBlocker(const UnkProbeFilterRecord *record) {
+/* The filter of CanSeeTarget: accepts what does not have flag 0x80000 (name inferred; what the flag
+ * marks is not known). */
+static bool IsSightBlocker(const CollisionFilterRecord *record) {
     return !(record->flags & 0x80000);
 }
 
@@ -325,8 +326,8 @@ bool SetWatchCamera::CanSeeTarget() {
         m_targetPosition = targetInfo->m_position;
 
         Line segment(start, end);
-        CollisionResult *node = ProbeWorldSingleton::Instance()->fn_80021E24(
-            &segment, 3, CULLING_GROUP_CAMERA, IsSightBlocker, 0);
+        CollisionResult *node = CollisionManagerSingleton::Instance()->FindNearestHit(
+            &segment, COLLISION_QUERY_ALL, CULLING_GROUP_CAMERA, IsSightBlocker, 0);
 
         if (node != 0) {
             if (node->GetHit() != 0) {

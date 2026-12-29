@@ -153,24 +153,28 @@ class CharaColliBase {
     virtual void UnkSlot21(int arg0, u32 selector) = 0;
     /* Tests against a segment (slots 22 and 23), a sphere (24) and a sphere moved along motion
      * (25). CharaColliBody's implementations (0x800C11B8, 0x800C1044, 0x800C0ECC, 0x800C0D20)
-     * return null when a non-null predicate rejects the filter record built for their range or when
+     * return null when a non-null filter rejects the filter record built for their range or when
      * the target lies farther away than their float at 0x8, plus the sphere's radius for slot 24
      * and twice that radius for slot 25; otherwise they return slot 8's range for index 0 if the
      * range's own test (its slot 10, 11, 12 or 13), which receives info, reports a hit, and null if
      * not. The queries of CharaColliManager (IsHit and the Find functions) pass as info a hit
      * record they constructed (0x8001FF00), a pointer they were given or null, and may pass null as
-     * predicate and context; none of them calls slot 23. */
+     * filter and context; none of them calls slot 23. */
     virtual Range::RangeBase *UnkSlot22(const Sonicteam::System::Geometry::Line *segment,
-                                        UnkProbeHitPart_8001E9E8 *info, UnkProbePredicate predicate,
+                                        UnkProbeHitPart_8001E9E8 *info,
+                                        Collision::CollisionFilter filter,
                                         std::intptr_t context) = 0;
     virtual Range::RangeBase *UnkSlot23(const Sonicteam::System::Geometry::Line *segment,
-                                        UnkProbeHitPart_8001E9E8 *info, UnkProbePredicate predicate,
+                                        UnkProbeHitPart_8001E9E8 *info,
+                                        Collision::CollisionFilter filter,
                                         std::intptr_t context) = 0;
     virtual Range::RangeBase *UnkSlot24(const UnkSphere_80021C04 *sphere,
-                                        UnkProbeHitPart_8001E9E8 *info, UnkProbePredicate predicate,
+                                        UnkProbeHitPart_8001E9E8 *info,
+                                        Collision::CollisionFilter filter,
                                         std::intptr_t context) = 0;
     virtual Range::RangeBase *UnkSlot25(const UnkSphere_80021C04 *sphere, Vector3 *motion,
-                                        UnkProbeHitPart_8001E9E8 *info, UnkProbePredicate predicate,
+                                        UnkProbeHitPart_8001E9E8 *info,
+                                        Collision::CollisionFilter filter,
                                         std::intptr_t context) = 0;
     /* Calls slot 29 and then DrawDebug of each range. The name is inferred from slot 27, which does
      * the same with the ranges' slot 15 and then draws the bounding sphere, and from the gadgets
@@ -239,7 +243,7 @@ class CharaColliBase {
         return m_group;
     }
 
-    /* The culling group (CullingGroup). Unsigned: the predicate of the Parachute task's probe reads
+    /* The culling group (CullingGroup). Unsigned: the filter of the Parachute task (IsGround) reads
      * it with a zero-extending load (USA (GUPE8P) 0x802937F0). */
     /* 0x04 */ u16 m_group;
     /* 0x06 */ u16 m_id;        /* the id that the creator passes; not read */

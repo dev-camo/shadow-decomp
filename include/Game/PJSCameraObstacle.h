@@ -21,8 +21,8 @@ namespace Collision {
 /* 0x801C7D20 and 0x801C7D04: filters for the queries of the collision world. An obstacle stops the
  * camera: everything whose flags have none of the bits 0x00100108. An occluder hides what is behind
  * it from the camera: everything whose flags have none of the bits 0x00050008. */
-bool IsObstacle(const UnkProbeFilterRecord *record);
-bool IsOccluder(const UnkProbeFilterRecord *record);
+bool IsObstacle(const SonicteamUSA::System::Collision::CollisionFilterRecord *record);
+bool IsOccluder(const SonicteamUSA::System::Collision::CollisionFilterRecord *record);
 
 /* 0x801C7C70: returns the obstacle nearest to from on the way to to, or null. Tests only the blocks
  * of the stage, no objects. The caller deletes the result. */

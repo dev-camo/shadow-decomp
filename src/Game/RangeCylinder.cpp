@@ -245,7 +245,7 @@ bool RangeCylinder::UnkSlot12(const UnkSphere_80021C04 &sphere, UnkProbeHitPart_
             info->SetSeparation(-sphere.m_radius - (radius - std::sqrt(footSquared)));
             if (0.0f == footSquared) {
                 info->m_kind = PROBE_HIT_COINCIDENT;
-                info->SetNormal(lbl_80570C00);
+                info->SetNormal(g_defaultHitNormal);
             } else {
                 info->m_kind = PROBE_HIT_INSIDE;
                 info->SetNormal((sphere.m_center - foot).Normalized());

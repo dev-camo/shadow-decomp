@@ -31,6 +31,7 @@
 
 using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
+using SonicteamUSA::System::Collision::CollisionFilterRecord;
 using SonicteamUSA::System::Collision::CollisionResult;
 
 namespace SetWeapon {
@@ -266,9 +267,8 @@ static const char *GetParamLabel(GadgetParamCursor *cursor) {
     return 0;
 }
 
-/* The probe filter of WeaponTask::CreateOnGround: accepts the records with bit 0 of the flags set
- * (name inferred). */
-static bool IsGroundProbeTarget(const UnkProbeFilterRecord *record) {
+/* The filter of WeaponTask::CreateOnGround: accepts what has flag 1 (name inferred). */
+static bool IsGround(const CollisionFilterRecord *record) {
     return record->flags & 1;
 }
 
@@ -282,8 +282,8 @@ void SetWeapon::WeaponTask::CreateOnGround(Weapon::Kind::Id kind, const Vector3 
     end.y -= 1000.0f;
 
     Line segment(start, end);
-    CollisionResult *hit = ProbeWorldSingleton::Instance()->fn_80021E24(
-        &segment, 3, CULLING_GROUP_8, IsGroundProbeTarget, 0);
+    CollisionResult *hit = CollisionManagerSingleton::Instance()->FindNearestHit(
+        &segment, COLLISION_QUERY_ALL, CULLING_GROUP_8, IsGround, 0);
 
     if (hit != 0) {
         if (hit->GetHit() != 0) {

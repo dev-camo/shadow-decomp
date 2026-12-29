@@ -152,7 +152,7 @@ extern "C" void CreateSingletons(void) {
     UnkLightColliManager_801EEA70::Instance();
     TTextureChangeManagerSingleton::Instance();
     RasterCacheGetCount();
-    ProbeWorldSingleton::Instance();
+    CollisionManagerSingleton::Instance();
     UnkProbeHitPool::Instance();
     SonicteamUSA::System::Collision::UnkResultPool::Instance();
     UnkResultListPool::Instance();

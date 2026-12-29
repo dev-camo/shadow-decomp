@@ -8,7 +8,7 @@
 /* What the sweeps of Game/fn_800221A8.cpp and Game/fn_8002483C.cpp share. */
 
 /* Solves for the triangle coordinates of point, which lies in the triangle's plane: point = edge1 *
- * u + edge2 * v (fn_80020F48 for RenderWare's vectors). */
+ * u + edge2 * v (GetBarycentricCoords for RenderWare's vectors). */
 extern "C" void fn_80024AA8(const RwV3d *edge1, const RwV3d *edge2, const RwV3d *point,
                             const RwV3d *normal, float *u, float *v);
 

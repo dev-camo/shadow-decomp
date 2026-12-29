@@ -14,21 +14,30 @@ class CharaColliBase;
 namespace Range {
 class RangeBase;
 } // namespace Range
-} // namespace System
-} // namespace SonicteamUSA
 
-/* The record supplied to probe predicates (names inferred from its producers). */
-struct UnkProbeFilterRecord {
+namespace Collision {
+
+/* What a collision query is about to test, a triangle of the land or a range of a collision object
+ * (name inferred; the members' names follow what the queries store). */
+struct CollisionFilterRecord {
+    /* The triangle's corners; 0 for a range. */
     /* 0x00 */ RwV3d **vertices;
-    /* The range about to be tested: CharaColliBody's tests store their range here before they
-     * call the predicate, while fn_8001EE0C, which supplies the vertices, leaves it null (its
-     * record template at 0x804AA848 is zero). */
-    /* 0x04 */ SonicteamUSA::System::Range::RangeBase *field_0x4;
-    /* 0x08 */ SonicteamUSA::System::CharaColli::CharaColliBase *target;
+    /* 0 for a triangle. */
+    /* 0x04 */ Range::RangeBase *range;
+    /* The object that the range belongs to; 0 for a triangle. */
+    /* 0x08 */ CharaColli::CharaColliBase *target;
+    /* The flags of the triangle or of the range. */
     /* 0x0C */ u32 flags;
+    /* The value that the caller of the query passed with the filter. */
     /* 0x10 */ std::intptr_t context;
 };
-CHECK_SIZEOF(UnkProbeFilterRecord, 0x14);
-typedef bool (*UnkProbePredicate)(const UnkProbeFilterRecord *record);
+CHECK_SIZEOF(CollisionFilterRecord, 0x14);
+
+/* Decides whether a query tests what record describes (name inferred). */
+typedef bool (*CollisionFilter)(const CollisionFilterRecord *record);
+
+} // namespace Collision
+} // namespace System
+} // namespace SonicteamUSA
 
 #endif

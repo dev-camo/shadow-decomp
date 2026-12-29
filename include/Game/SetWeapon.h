@@ -93,8 +93,8 @@ class WeaponTask : public Task {
      * ScatteringWeapon::PutDown passes the item it holds. */
     static void PutDown(const boost::shared_ptr<Weapon::Item> &item, const Vector3 *position,
                         const Vector3 *direction);
-    /* Creates an item of the kind on the ground below position (the nearest hit of a probe 1000
-     * units down, or position itself), with the given rotation; does nothing more when
+    /* Creates an item of the kind on the ground below position (the nearest hit within 1000 units
+     * straight down, or position itself), with the given rotation; does nothing more when
      * Weapon::CreateItem returns no item (behaviour inferred). A breaking active stone statue
      * passes Weapon::Kind::BlackSword, its position and its rotation; Stick::Stick::UpdateBody
      * calls it twice as well (USA (GUPE8P) 0x80122900 and 0x8012296C). rotation is passed on to

@@ -50,8 +50,8 @@ struct EffectCrash3DParams {
      * caller instead (measured). */
     EffectCrash3DParams &operator=(const EffectCrash3DParams &other);
 
-    /* Looks for the ground up to 1000 units below position (fn_80021FE4 with flags 1) and stores
-     * its height in groundY. Without a hit groundY stays as it is. */
+    /* Looks for the ground up to 1000 units below position (FindHits with COLLISION_QUERY_LAND) and
+     * stores its height in groundY. Without a hit groundY stays as it is. */
     void FindGround();
 
     /* 0x00 */ Task *parent;

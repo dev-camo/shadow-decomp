@@ -30,6 +30,7 @@
 
 using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
+using SonicteamUSA::System::Collision::CollisionFilterRecord;
 using SonicteamUSA::System::Collision::CollisionResult;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
@@ -240,8 +241,8 @@ void BkNinja::fn_8019B35C(SetAdapter *owner) {
     m_control->ResetCtrl();
 }
 
-/* The ground probe's predicate: accepts records with flag bit 0 or bit 6 set (name inferred). */
-static bool IsNinjaGroundProbeTarget(const UnkProbeFilterRecord *record) {
+/* The filter of FindPositionAround: accepts what has flag 1 or 0x40 (name inferred). */
+static bool IsGround(const CollisionFilterRecord *record) {
     return (record->flags & 0x41) != 0;
 }
 
@@ -263,8 +264,8 @@ Vector3 BkNinja::FindPositionAround(const Vector3 &center, float radius) {
         }
         Line segment(point + Vector3(0.0f, MetersToUnits(10.0f), 0.0f),
                      point + Vector3(0.0f, MetersToUnits(-100.0f), 0.0f));
-        CollisionResultList *hits = ProbeWorldSingleton::Instance()->fn_80021FE4(
-            &segment, 1, CULLING_GROUP_BOSS, IsNinjaGroundProbeTarget, 0);
+        CollisionResultList *hits = CollisionManagerSingleton::Instance()->FindHits(
+            &segment, COLLISION_QUERY_LAND, CULLING_GROUP_BOSS, IsGround, 0);
         if (hits != 0) {
             /* An empty list begins with its end marker, which has no hit. */
             CollisionResult *result = hits->Begin();

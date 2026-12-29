@@ -23,6 +23,7 @@
 
 using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
+using SonicteamUSA::System::Collision::CollisionFilterRecord;
 using SonicteamUSA::System::Collision::CollisionResult;
 
 namespace Parachute {
@@ -37,10 +38,10 @@ static const float s_groundDistance = MetersToUnits(2.0f);
 /* Two degrees in radians. No code reads it; the start-up function stores it (0x805F0330). */
 static const float s_unusedAngle = DegreesToRadians(2.0f);
 
-/* The predicate of UpdateMotion's probe (placeholder name): rejects the records whose target is in
- * the group of the players or vehicles, in group 1 or in the cameras' group, and accepts every
- * other record, including those without a target. */
-static bool fn_802937E4(const UnkProbeFilterRecord *record) {
+/* The filter of the query with which UpdateMotion looks for the ground (name inferred): rejects the
+ * collision objects in the group of the players or vehicles, in group 1 and in the cameras' group.
+ * All others count as ground, and so does the land. */
+static bool IsGround(const CollisionFilterRecord *record) {
     const CharaColliBase *target = record->target;
 
     if (target != 0) {
@@ -173,8 +174,8 @@ void Parachute::UpdateMotion(float dt) {
     end.y -= s_groundDistance;
 
     Line segment(start, end);
-    CollisionResult *hit =
-        ProbeWorldSingleton::Instance()->fn_80021E24(&segment, 3, CULLING_GROUP_8, fn_802937E4, 0);
+    CollisionResult *hit = CollisionManagerSingleton::Instance()->FindNearestHit(
+        &segment, COLLISION_QUERY_ALL, CULLING_GROUP_8, IsGround, 0);
 
     if (hit != 0) {
         if (hit->GetHit() != 0) {

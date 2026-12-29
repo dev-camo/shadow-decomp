@@ -58,6 +58,7 @@ using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 using SonicteamUSA::System::CharaColli::CharaColliBaseCharInfo;
+using SonicteamUSA::System::Collision::CollisionFilterRecord;
 using SonicteamUSA::System::Collision::CollisionResult;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
@@ -266,9 +267,9 @@ CHECK_SIZEOF(VacuumThrowBomb, 0x10);
 static void CreateVacuumThrowBomb(VacuumCommand *command,
                                   const boost::weak_ptr<ThrowBombImpl> &bomb);
 
-/* The predicate of the bomb's collision tests (name inferred): rejects the bomb's own collision
- * object (the context) and the records with flags 0x140000. */
-static bool IsBombTarget(const UnkProbeFilterRecord *record) {
+/* The filter of the bomb's collision tests (name inferred): rejects the bomb's own collision
+ * object, which is the context, and what has one of the flags 0x140000. */
+static bool IsBombTarget(const CollisionFilterRecord *record) {
     if (record->target != 0 &&
         record->target == reinterpret_cast<CharaColliBase *>(record->context)) {
         return false;
@@ -464,9 +465,9 @@ void ThrowBombImpl::UpdateContacts() {
 
     UnkSphere_80021C04 sphere(&m_charInfo->m_position, s_radius);
 
-    m_contacts = ProbeWorldSingleton::Instance()->fn_80021CA4(
-        &sphere, 2, CULLING_GROUP_1, IsBombTarget, reinterpret_cast<std::intptr_t>(m_colli.get()),
-        0);
+    m_contacts = CollisionManagerSingleton::Instance()->FindHits(
+        &sphere, COLLISION_QUERY_OBJECTS, CULLING_GROUP_1, IsBombTarget,
+        reinterpret_cast<std::intptr_t>(m_colli.get()), 0);
 }
 
 void ThrowBombImpl::Launch(const UnkParams_80145B58 *params) {
@@ -525,8 +526,8 @@ void ThrowBombImpl::Sweep(float dt) {
 
     for (int i = 0; i < s_maxSteps; i++) {
         Vector3 previousMotion = motion;
-        list = ProbeWorldSingleton::Instance()->fn_80021934(
-            &sphere, &motion, 3, CULLING_GROUP_1, m_contacts, IsBombTarget,
+        list = CollisionManagerSingleton::Instance()->FindHitsAlongMotion(
+            &sphere, &motion, COLLISION_QUERY_ALL, CULLING_GROUP_1, m_contacts, IsBombTarget,
             reinterpret_cast<std::intptr_t>(m_colli.get()), true);
 
         if (list == 0) {

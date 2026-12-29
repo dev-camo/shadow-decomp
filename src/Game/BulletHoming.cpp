@@ -35,6 +35,8 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 using SonicteamUSA::System::CharaColli::CharaColliBaseCharInfo;
 using SonicteamUSA::System::CharaColli::CharaColliManager;
+using SonicteamUSA::System::Collision::CollisionFilterRecord;
+using SonicteamUSA::System::Collision::CollisionManager;
 using SonicteamUSA::System::Collision::CollisionResult;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
@@ -76,8 +78,8 @@ static float s_airBoltSpeed = MetersToUnits(50.0f);
 static float s_airBoltRotateSpeed = 540.0f;
 static float s_airBoltRotateSpeedInc = 90.0f;
 
-/* Segment probe filter excluding flag bits 0x000C0018 (name inferred). */
-static bool HomingProbeFilter(const UnkProbeFilterRecord *record) {
+/* The filter of TestTargetHit: rejects what has one of the flags 0x000C0018 (name inferred). */
+static bool IsHomingBulletTarget(const CollisionFilterRecord *record) {
     return (record->flags & 0x000C0018) == 0;
 }
 
@@ -94,10 +96,10 @@ TestTargetHit(int cullingGroup, const boost::shared_ptr<Weapon::LockonTarget> &l
             boost::shared_ptr<CharInfo> targetOwner(target->m_info.lock());
             if (targetOwner.get() != 0) {
                 CharaColliManager *manager = CharaColliManagerSingleton::Instance();
-                UnkWorld_80020D40 *probeWorld = ProbeWorldSingleton::Instance();
+                CollisionManager *collisionManager = CollisionManagerSingleton::Instance();
                 Line seg(*start, *end);
-                CollisionResultList *hits =
-                    probeWorld->fn_80021FE4(&seg, 3, cullingGroup, HomingProbeFilter, 0);
+                CollisionResultList *hits = collisionManager->FindHits(
+                    &seg, COLLISION_QUERY_ALL, cullingGroup, IsHomingBulletTarget, 0);
                 if (hits != 0) {
                     Weapon::Bullet::BulletHit result(false);
                     for (UnkProbeIterator_80027374 it(hits->Begin()); it != hits->End(); it++) {

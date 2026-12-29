@@ -35,6 +35,7 @@ using Effect::System::EffectElement;
 using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
+using SonicteamUSA::System::Collision::CollisionFilterRecord;
 using SonicteamUSA::System::Collision::CollisionResult;
 
 static const char *s_modelFile = "SECURITYLASER.BIN";
@@ -46,9 +47,9 @@ static const float s_defaultLength = MetersToUnits(10.0f);
 static const float s_beamMargin = MetersToUnits(1.0f);
 static const float s_unusedValue = MetersToUnits(0.3f);
 
-/* The probe predicate of UpdateBeam: skips the gadget's own collision object, which the probe
- * passes as the context (name inferred). */
-static bool IsNotOwnColli(const UnkProbeFilterRecord *record) {
+/* The filter of UpdateBeam: rejects the gadget's own collision object, which is the context (name
+ * inferred). */
+static bool IsNotOwnColli(const CollisionFilterRecord *record) {
     if (record->target != 0 &&
         record->target == reinterpret_cast<CharaColliBase *>(record->context)) {
         return false;
@@ -302,8 +303,8 @@ void SetSecurityLaser::UpdateBeam() {
         boost::shared_ptr<CharaColliBase> colli(m_colli.lock());
 
         if (colli.get() != 0) {
-            CollisionResult *node = ProbeWorldSingleton::Instance()->fn_80021E24(
-                &segment, 3, CULLING_GROUP_8, IsNotOwnColli,
+            CollisionResult *node = CollisionManagerSingleton::Instance()->FindNearestHit(
+                &segment, COLLISION_QUERY_ALL, CULLING_GROUP_8, IsNotOwnColli,
                 reinterpret_cast<std::intptr_t>(colli.get()));
 
             if (node != 0) {

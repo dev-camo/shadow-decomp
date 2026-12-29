@@ -31,8 +31,8 @@ class CharaColliBase;
  * probe's attack object still exists: it sets m_damageEnabled to false, or to the record's canBeHit
  * when m_damageDisabled is zero, and m_attackEnabled to whether the variables' m_battleActive is
  * non-zero. It then moves the character info only when the table has a sphere at pushSphere and
- * fn_80021CA4 returns a list of what the sphere touches: it adds to the position the sum of the
- * push vectors of the list's non-null hits, scaled by the variables' m_pushRatioX, m_pushRatioY and
+ * FindHits returns a list of what the sphere touches: it adds to the position the sum of the push
+ * vectors of the list's non-null hits, scaled by the variables' m_pushRatioX, m_pushRatioY and
  * m_pushRatioZ (behaviour inferred). */
 class UnkBossCharaColliImpl_8017956C {
   public:

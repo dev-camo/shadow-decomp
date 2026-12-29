@@ -1,4 +1,4 @@
-/* Moves a sphere through the world's collision objects (behaviour inferred; the functions are
+/* Moves a sphere along the land and the collision objects (behaviour inferred; the functions are
  * described in Game/fn_8026EE9C.h). The original file name is unknown. Definitions are in reverse
  * address order (deferred inlining emits functions last-defined first). */
 #include "Game/fn_8026EE9C.h"
@@ -6,12 +6,14 @@
 #include "Game/CollisionManager.h"
 #include "Game/NearZero.h"
 
+using SonicteamUSA::System::Collision::CollisionFilter;
+using SonicteamUSA::System::Collision::CollisionManager;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
 bool SlideSphereThroughCollision(Vector3 *velocity, Vector3 *position, Vector3 *motion,
-                                 UnkProbePredicate predicate, std::intptr_t context, float radius) {
+                                 CollisionFilter filter, std::intptr_t context, float radius) {
     bool blocked = false;
-    UnkWorld_80020D40 *world = ProbeWorldSingleton::Instance();
+    CollisionManager *collisionManager = CollisionManagerSingleton::Instance();
     CollisionResultList *hits = 0;
     CollisionResultList *previousHits;
     UnkSphere_80021C04 sphere(position, radius);
@@ -30,8 +32,9 @@ bool SlideSphereThroughCollision(Vector3 *velocity, Vector3 *position, Vector3 *
         sphere.m_center = current;
 
         previousHits = hits;
-        hits = world->fn_80021934(&sphere, &step, 3, CULLING_GROUP_ENEMY, previousHits, predicate,
-                                  context, true);
+        hits = collisionManager->FindHitsAlongMotion(&sphere, &step, COLLISION_QUERY_ALL,
+                                                     CULLING_GROUP_ENEMY, previousHits, filter,
+                                                     context, true);
         if (previousHits != 0) {
             delete previousHits;
         }
@@ -109,11 +112,10 @@ Vector3 ComputeSphereCollisionPush(CollisionResultList *hits) {
 }
 
 bool MoveSphereThroughCollision(Vector3 *position, const Vector3 *start, Vector3 *velocity,
-                                UnkProbePredicate predicate, std::intptr_t context, float radius) {
+                                CollisionFilter filter, std::intptr_t context, float radius) {
     Vector3 current(*start);
     Vector3 motion = *position - *start;
-    bool result =
-        SlideSphereThroughCollision(velocity, &current, &motion, predicate, context, radius);
+    bool result = SlideSphereThroughCollision(velocity, &current, &motion, filter, context, radius);
 
     *position = current;
     return result;

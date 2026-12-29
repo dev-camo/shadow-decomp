@@ -113,8 +113,8 @@ void UnkBossCharaColliImpl_8017956C::Update(float arg) {
 
         Vector3 center = matrix * *sphereRecord->center;
         UnkSphere_80021C04 sphere(&center, sphereRecord->radius);
-        CollisionResultList *hits =
-            ProbeWorldSingleton::Instance()->fn_80021CA4(&sphere, 1, CULLING_GROUP_BOSS, 0, 0, 0);
+        CollisionResultList *hits = CollisionManagerSingleton::Instance()->FindHits(
+            &sphere, COLLISION_QUERY_LAND, CULLING_GROUP_BOSS, 0, 0, 0);
 
         if (hits != 0) {
             Vector3 push(g_zeroVector);

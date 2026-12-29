@@ -9,6 +9,8 @@
 #include "Game/NearZero.h"
 
 using Sonicteam::System::Geometry::Line;
+using SonicteamUSA::System::Collision::CollisionFilterRecord;
+using SonicteamUSA::System::Collision::CollisionManager;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
 namespace {
@@ -17,7 +19,7 @@ enum WallCheckRate { CHECK_EVERY_16_FRAMES, CHECK_EVERY_OTHER_FRAME, CHECK_EVERY
 
 } // namespace
 
-bool FilterEnemyGround(const UnkProbeFilterRecord *record) {
+bool FilterEnemyGround(const CollisionFilterRecord *record) {
     return (record->flags & 0x1AB3) != 0;
 }
 
@@ -26,8 +28,8 @@ unsigned int FindEnemyGround(const Vector3 *position, float *height, Vector3 *no
                              int group) {
     Vector3 end(position->x, position->y - 10000.0f, position->z);
     Line segment(*position, end);
-    CollisionResultList *hits =
-        ProbeWorldSingleton::Instance()->fn_80021FE4(&segment, flags, group, FilterEnemyGround, 0);
+    CollisionResultList *hits = CollisionManagerSingleton::Instance()->FindHits(
+        &segment, flags, group, FilterEnemyGround, 0);
     unsigned int result = 0;
     if (hits != 0 && hits->Size() > 0) {
         for (UnkProbeIterator_80027374 it(hits->Begin()); it != hits->End(); ++it) {
@@ -60,17 +62,18 @@ void EnemyWallProbe::Update(const Vector3 &nextPosition) {
         m_sphere.m_center = m_enemy->GetPosition();
         m_sphere.m_center.y += m_enemy->m_parameter->GetDimensions()->wallSphereOffsetY;
     }
-    UnkWorld_80020D40 *world = ProbeWorldSingleton::Instance();
-    CollisionResultList *hits = world->fn_80021CA4(&m_sphere, 1, CULLING_GROUP_ALL, 0, 0, 0);
+    CollisionManager *collisionManager = CollisionManagerSingleton::Instance();
+    CollisionResultList *hits =
+        collisionManager->FindHits(&m_sphere, COLLISION_QUERY_LAND, CULLING_GROUP_ALL, 0, 0, 0);
     if (hits != 0) {
-        fn_8001E9F8(hits);
+        RemoveSharedEdgeHits(hits);
         for (UnkProbeIterator_80027374 it(hits->Begin()); it != hits->End(); ++it) {
             UnkProbeHit_8001E9BC *hit = it.node->GetHit();
             if (hit != 0) {
                 Vector3 normal = hit->GetFaceNormal();
                 if (normal.y < 0.5f) {
-                    Vector3 displacement =
-                        world->fn_8001E858(hit, &m_sphere.m_center, m_sphere.m_radius);
+                    Vector3 displacement = collisionManager->GetPushOutVector(
+                        hit, &m_sphere.m_center, m_sphere.m_radius);
                     displacement.y = 0.0f;
                     m_displacement += displacement;
                     touched = true;
@@ -162,8 +165,8 @@ void EnemyMoveCommon::UpdateMovement(float deltaTime) {
     Vector3 position = probePosition;
     probePosition.y += 10.0f;
     m_groundHeight = -999999.0f;
-    unsigned int flags = FindEnemyGround(&probePosition, &m_groundHeight, &m_groundNormal, 3,
-                                         CULLING_GROUP_GROUND_SEARCH);
+    unsigned int flags = FindEnemyGround(&probePosition, &m_groundHeight, &m_groundNormal,
+                                         COLLISION_QUERY_ALL, CULLING_GROUP_GROUND_SEARCH);
     if (flags != 0) {
         float groundHeight = m_groundHeight;
         position.y = position.y > groundHeight ? position.y : groundHeight;
@@ -173,8 +176,8 @@ void EnemyMoveCommon::UpdateMovement(float deltaTime) {
         position.z = m_enemy->GetPosition().z;
         probePosition = position;
         m_groundHeight = -999999.0f;
-        flags = FindEnemyGround(&probePosition, &m_groundHeight, &m_groundNormal, 3,
-                                CULLING_GROUP_GROUND_SEARCH);
+        flags = FindEnemyGround(&probePosition, &m_groundHeight, &m_groundNormal,
+                                COLLISION_QUERY_ALL, CULLING_GROUP_GROUND_SEARCH);
         if (flags != 0) {
             float groundHeight = m_groundHeight;
             position.y = position.y > groundHeight ? position.y : groundHeight;

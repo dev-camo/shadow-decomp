@@ -34,6 +34,7 @@
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBaseCharInfo;
+using SonicteamUSA::System::Collision::CollisionFilterRecord;
 
 /* The most a chasing code turns its pitch and its yaw per update, in radians (inferred: the step is
  * passed to AdjustAngle without dt). */
@@ -214,12 +215,12 @@ bool ElecSecurityCode::Update(float dt) {
     return true;
 }
 
-/* The predicate that Move passes to MoveSphereThroughCollision with the character info as the
- * context (name inferred): collision objects that are not the character colliders of a living
- * character info are tested; a character collider is skipped when bit 0x100000 of the record's
- * flags is set, when its owner is a player, an NPC or a vehicle (by its category), or when its
- * owner is the code's own character info. */
-static bool IsObstacle(const UnkProbeFilterRecord *record) {
+/* The filter that Move passes to MoveSphereThroughCollision with the character info as the context
+ * (name inferred): collision objects that are not the character colliders of a living character
+ * info are tested; a character collider is skipped when the record has the flag 0x100000, when its
+ * owner is a player, an NPC or a vehicle (by its category), or when its owner is the code's own
+ * character info. */
+static bool IsObstacle(const CollisionFilterRecord *record) {
     CharInfo *owner = 0;
     CharaColliBaseCharInfo *collider = dynamic_cast<CharaColliBaseCharInfo *>(record->target);
 

@@ -16,89 +16,89 @@
 using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 using SonicteamUSA::System::CharaColli::CharaColliBaseCharInfo;
+using SonicteamUSA::System::Collision::CollisionFilterRecord;
+using SonicteamUSA::System::Collision::CollisionManager;
 using SonicteamUSA::System::Collision::CollisionResult;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
-/* The context that the sweep's tests pass to IsProbeTarget (placeholder name; the original type
- * is not identified): the flag mask that a hit must match and the two collision objects of the
- * vehicle, which the tests skip. Both shared pointers stay null when there is no vehicle. The
- * constructor and the destructor are the implicit ones (USA (GUPE8P) 0x801BFF9C and 0x801BFF40);
- * mask is left uninitialised until the caller stores it. */
-struct UnkProbeContext_801BFF9C {
+/* What the vehicles' queries pass to IsVehicleObstacle (name inferred): the flags of which an
+ * obstacle has at least one, and the two collision objects of the vehicle, which are none. Both
+ * shared pointers stay null when there is no vehicle. The constructor and the destructor are the
+ * implicit ones (USA (GUPE8P) 0x801BFF9C and 0x801BFF40); mask is left uninitialised until the
+ * caller stores it. */
+struct VehicleFilterParam {
     /* 0x00 */ u32 mask;
     /* 0x04 */ boost::shared_ptr<CharaColliBase> ignored1; /* TVehicleBase::fn_801B6350 */
     /* 0x0C */ boost::shared_ptr<CharaColliBase> ignored2; /* TVehicleBase::fn_801B6380 */
 };
-CHECK_SIZEOF(UnkProbeContext_801BFF9C, 0x14);
+CHECK_SIZEOF(VehicleFilterParam, 0x14);
 
 /* How far each hit pushes the sphere out along the hit's vector at 0x20 (name inferred). */
 static const float s_hitSeparation = MetersToUnits(0.002f);
 
-/* The predicate of both tests (name inferred): rejects the vehicle's own two collision objects and
- * accepts any other record whose flags share a bit with the context's mask. The context is always
- * an UnkProbeContext_801BFF9C here. The original loads the mask before the null test and compares
- * the object at 0xC before the one at 0x4. */
-static bool IsProbeTarget(const UnkProbeFilterRecord *record) {
-    const UnkProbeContext_801BFF9C *context =
-        reinterpret_cast<const UnkProbeContext_801BFF9C *>(record->context);
-    u32 mask = context->mask;
+/* The filter of both queries (name inferred): everything that has one of the flags in mask is an
+ * obstacle, except the vehicle's own two collision objects. The original loads the mask before the
+ * null test and compares the object at 0xC before the one at 0x4. */
+static bool IsVehicleObstacle(const CollisionFilterRecord *record) {
+    const VehicleFilterParam *param = reinterpret_cast<const VehicleFilterParam *>(record->context);
+    u32 mask = param->mask;
 
     if (record->target != 0) {
-        if (record->target == context->ignored2.get()) {
+        if (record->target == param->ignored2.get()) {
             return false;
         }
-        if (record->target == context->ignored1.get()) {
+        if (record->target == param->ignored1.get()) {
             return false;
         }
     }
     return (record->flags & mask) != 0;
 }
 
-/* Moves a sphere of the given radius from position along movement through the world's collision
- * objects (behaviour inferred). Each pass tests the remaining motion with fn_80021934, which may
- * shorten it, and moves the sphere by what it returns. For every hit of the pass it:
+/* Moves a sphere of the given radius from position along movement against the land and the
+ * collision objects (behaviour inferred). Each pass tests the remaining motion with
+ * FindHitsAlongMotion, which may shorten it, and moves the sphere by what it returns. For every hit
+ * of the pass it:
  * - removes from the motion still to do the part that points into the hit's vector at 0x20;
  * - when movement points into that vector, splits movement into its parts along and across the
- *   vector and passes the hit to the vehicle's fn_801B6348. It then zeroes movement when nothing
- *   is left across, adds -along * (1 + 0.5 * cos) when slide is set, where cos is the cosine
- *   between movement and along, or keeps only the part across;
+ *   vector and passes the hit to the vehicle's fn_801B6348. It then zeroes movement when nothing is
+ *   left across, adds -along * (1 + 0.5 * cos) when slide is set, where cos is the cosine between
+ *   movement and along, or keeps only the part across;
  * - pushes the sphere out by s_hitSeparation along the vector and, for a hit of kind 1
- *   (fn_80099080) whose point lies within the radius and not behind the vector, out of the hit
- *   by the missing depth;
+ *   (fn_80099080) whose point lies within the radius and not behind the vector, out of the hit by
+ *   the missing depth;
  * - counts one of maxHits and stores the hit object's owner in hitOwner.
- * When more than one hit pushed the sphere out by depth, the average of those pushes is taken
- * back off (the division is by that count, so it is at least 2). Another pass follows while
- * motion is left (squared length above 0.001) and maxHits stays positive. maxHits is tested only
- * there: a pass handles every hit in its list, so the count of hits handled can exceed maxHits.
- * It stores the sphere's final centre in position and returns whether any pass hit something.
+ * When more than one hit pushed the sphere out by depth, the average of those pushes is taken back
+ * off (the division is by that count, so it is at least 2). Another pass follows while motion is
+ * left (squared length above 0.001) and maxHits stays positive. maxHits is tested only there: a
+ * pass handles every hit in its list, so the count of hits handled can exceed maxHits. It stores
+ * the sphere's final centre in position and returns whether any pass hit something.
  *
  * vehicle and hitOwner may be null; position and movement must be valid. hitOwner is reset at the
- * start of every pass and then takes the owner of each hit in turn, so it ends up with the owner
- * of the last hit of the last pass, and empty when that last pass hit nothing (a pass that follows
- * a pass with hits may find none) or the last hit's object is gone or has no owner. The cast of a
+ * start of every pass and then takes the owner of each hit in turn, so it ends up with the owner of
+ * the last hit of the last pass, and empty when that last pass hit nothing (a pass that follows a
+ * pass with hits may find none) or the last hit's object is gone or has no owner. The cast of a
  * live hit object to CharaColliBaseCharInfo is not tested: the owner is read through the result
- * (GetOwner), so every collision object that the tests can return must be one. The nodes and
- * hits the vehicle sees belong to the pass's list, which is deleted before this function returns.
+ * (GetOwner), so every collision object that the tests can return must be one. The nodes and hits
+ * the vehicle sees belong to the pass's list, which is deleted before this function returns.
  *
  * The sweep tests the iterator against the end marker before using the result.
- * Matching workaround: the inline dereference is inferred. Reading iterator.node
- * directly in the loop or using a reference return and a reference local changes
- * 21 words. Assigning the node in the condition changes seven. Revisit when the
- * original iterator interface is known. */
+ * Matching workaround: the inline dereference is inferred. Reading iterator.node directly in the
+ * loop or using a reference return and a reference local changes 21 words. Assigning the node in
+ * the condition changes seven. Revisit when the original iterator interface is known. */
 static bool fn_801BFFD8(Vehicle::TVehicleBase *vehicle, u32 mask, Vector3 *position,
                         Vector3 *movement, bool slide, boost::weak_ptr<CharInfo> *hitOwner,
                         int maxHits, float radius) {
-    UnkWorld_80020D40 *world = ProbeWorldSingleton::Instance();
+    CollisionManager *collisionManager = CollisionManagerSingleton::Instance();
     CollisionResultList *hits;
     CollisionResultList *previousHits = 0;
     UnkSphere_80021C04 sphere(position, radius);
     Vector3 motion(*movement);
-    UnkProbeContext_801BFF9C context;
+    VehicleFilterParam filterParam;
 
-    context.mask = mask;
+    filterParam.mask = mask;
     if (vehicle != 0) {
-        context.ignored1 = vehicle->fn_801B6350();
-        context.ignored2 = vehicle->fn_801B6380();
+        filterParam.ignored1 = vehicle->fn_801B6350();
+        filterParam.ignored2 = vehicle->fn_801B6380();
     }
 
     bool hit = false;
@@ -108,8 +108,9 @@ static bool fn_801BFFD8(Vehicle::TVehicleBase *vehicle, u32 mask, Vector3 *posit
         Vector3 start(motion);
 
         /* The previous pass's list is passed on and deleted after the call. */
-        hits = world->fn_80021934(&sphere, &motion, 3, CULLING_GROUP_1, previousHits, IsProbeTarget,
-                                  reinterpret_cast<std::intptr_t>(&context), false);
+        hits = collisionManager->FindHitsAlongMotion(
+            &sphere, &motion, COLLISION_QUERY_ALL, CULLING_GROUP_1, previousHits, IsVehicleObstacle,
+            reinterpret_cast<std::intptr_t>(&filterParam), false);
         if (previousHits != 0) {
             delete previousHits;
             previousHits = 0;
@@ -219,25 +220,26 @@ static bool fn_801BFFD8(Vehicle::TVehicleBase *vehicle, u32 mask, Vector3 *posit
     return hit;
 }
 
-/* Tests the segment with fn_80021FE4 and returns the distance of the first hit, or -1.0f when there
- * is no hit or that distance is not positive (behaviour inferred). Only for a positive distance
- * does it store the hit's point and normal in hitPoint and hitNormal, each when not null. vehicle
- * may be null. The list's first node comes from GetFirst, which returns null when the first node
- * has NON_OWNING set. The original reads the node's hit without a null check, so a returned list
- * must contain a result. */
+/* Tests the segment with FindHits and returns the distance of the first hit, or -1.0f when there is
+ * no hit or that distance is not positive (behaviour inferred). Only for a positive distance does
+ * it store the hit's point and normal in hitPoint and hitNormal, each when not null. vehicle may be
+ * null. The list's first node comes from GetFirst, which returns null when the first node has
+ * NON_OWNING set. The original reads the node's hit without a null check, so a returned list must
+ * contain a result. */
 static float fn_801BFDD0(Vehicle::TVehicleBase *vehicle, Vector3 *hitPoint, Vector3 *hitNormal,
                          const Line *segment, u32 mask, int group) {
-    UnkWorld_80020D40 *world = ProbeWorldSingleton::Instance();
-    UnkProbeContext_801BFF9C context;
+    CollisionManager *collisionManager = CollisionManagerSingleton::Instance();
+    VehicleFilterParam filterParam;
 
-    context.mask = mask;
+    filterParam.mask = mask;
     if (vehicle != 0) {
-        context.ignored1 = vehicle->fn_801B6350();
-        context.ignored2 = vehicle->fn_801B6380();
+        filterParam.ignored1 = vehicle->fn_801B6350();
+        filterParam.ignored2 = vehicle->fn_801B6380();
     }
 
-    CollisionResultList *hits = world->fn_80021FE4(segment, 3, group, IsProbeTarget,
-                                                   reinterpret_cast<std::intptr_t>(&context));
+    CollisionResultList *hits =
+        collisionManager->FindHits(segment, COLLISION_QUERY_ALL, group, IsVehicleObstacle,
+                                   reinterpret_cast<std::intptr_t>(&filterParam));
     if (hits != 0) {
         UnkProbeHit_8001E9BC *hit = hits->GetFirst()->GetHit();
         float distance = hit->GetDistance();

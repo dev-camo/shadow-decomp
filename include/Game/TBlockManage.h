@@ -125,7 +125,7 @@ class TBlockManage : public Task, public HandleUser {
     /* Sets the handles of all slots to zero. */
     static void ClearHandles();
     /* The handle of the manager in slot. The function is inline: its only copy (USA (GUPE8P)
-     * 0x80021C80) stands in Game/fn_8001E858.cpp among those of other inline functions. */
+     * 0x80021C80) stands in Game/CollisionManager.cpp among those of other inline functions. */
     static UnkHandle_80039ED4 GetHandle(int slot) {
         return s_handles[slot];
     }

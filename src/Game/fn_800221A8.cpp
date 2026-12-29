@@ -11,6 +11,8 @@
 #include <algorithm>
 #include <cmath>
 
+using SonicteamUSA::System::Collision::CollisionPlaneList;
+
 /* The square root of x (placeholder name). The original calls an out-of-line copy of it at
  * 0x80024550, right after fn_80023B28, its only caller, which is consistent with an inline function.
  * Its body is that of std::sqrt(float), but it is a separate function: std::sqrt's kept copy is at
@@ -400,17 +402,17 @@ extern "C" bool fn_80023B28(const RwV3d *center, RwV3d *motion, const RwV3d *edg
     return false;
 }
 
-/* Moves the sphere along motion against the triangle with corners corners[0..2] (behaviour from
- * its body; see the declaration). It returns false early when the triangle lies outside the box
- * the moving sphere sweeps, behind a plane of list (or, without a list, a hit of previous; one
- * whose range has another word than -1 at 0x14 only with arg10), or when motion does not point
- * towards its front. A sphere that meets the face stops there (PROBE_HIT_FACE); otherwise the edges
- * and corners nearest the point where it meets the plane are swept with fn_80023B28, and the hit
- * with the shorter remaining motion is kept. */
+/* Moves the sphere along motion against the triangle with corners corners[0..2] (behaviour from its
+ * body; see the declaration). It returns false early when the triangle lies outside the box the
+ * moving sphere sweeps, when planes or previous leave it out, or when motion does not point towards
+ * its front. A sphere that meets the face stops there (PROBE_HIT_FACE); otherwise the edges and
+ * corners nearest the point where it meets the plane are swept with fn_80023B28, and the hit with
+ * the shorter remaining motion is kept. */
 bool fn_800221A8(const RwSphere *sphere, RwV3d *motion, RwV3d **corners, RwV3d *contact,
                  float *distance, UnkProbeHitKind_8001E9E8 *kind, int *index,
-                 UnkProbeList_80023AF0 *list, float radius,
-                 SonicteamUSA::System::Collision::CollisionResultList *previous, bool arg10) {
+                 CollisionPlaneList *planes, float radius,
+                 SonicteamUSA::System::Collision::CollisionResultList *previous,
+                 bool useObjectHits) {
     RwV3d rel;
     RwV3d edge1;
     RwV3d edge2;
@@ -552,8 +554,8 @@ checked:
     RwV3dSub(&edge2, corners[2], corners[0]);
     RwV3dCrossProduct(&normal, &edge1, &edge2);
 
-    if (list != 0) {
-        for (UnkProbeList_80023AF0::iterator it = list->begin(); it != list->end(); it++) {
+    if (planes != 0) {
+        for (CollisionPlaneList::iterator it = planes->begin(); it != planes->end(); it++) {
             if (PlaneDistance(corners[0], it->point, it->normal) < 0.0001f &&
                 PlaneDistance(corners[1], it->point, it->normal) < 0.0001f &&
                 PlaneDistance(corners[2], it->point, it->normal) < 0.0001f) {
@@ -577,7 +579,7 @@ checked:
                         return false;
                     }
                 }
-            } else if (arg10) {
+            } else if (useObjectHits) {
                 UnkProbeHit_8001E9BC *hit = node->hit;
                 if (hit != 0) {
                     const Vector3 *point = &hit->GetPoint();

@@ -63,8 +63,8 @@ class SetSecurityLaser : public Gadget {
     /* Advances the movement and the swing by dt (name inferred). */
     void UpdateMotion(float dt);
     /* Sets the beam's segment from the frame along the gadget's rotation and the swing angle, cuts
-     * it at the object that fn_80021E24 finds while FLAG_CHECK_COLLISION is set, passes it to the
-     * attack object (Weapon::Bullet::TestHit) and moves the effect to the beam's end (name
+     * it at the object that FindNearestHit finds while FLAG_CHECK_COLLISION is set, passes it to
+     * the attack object (Weapon::Bullet::TestHit) and moves the effect to the beam's end (name
      * inferred). */
     void UpdateBeam();
     /* Keeps the sound with the name of the base model and "_lp" behind it (name inferred). */

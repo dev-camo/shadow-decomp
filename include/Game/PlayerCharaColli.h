@@ -87,7 +87,7 @@ void MoveWithCollision(const boost::shared_ptr<Player::PlayerBase> &player,
  * in includeMask and none of those in excludeMask. The player's own collision and those in ignored
  * do not count, nor do the characters that the player passes through (see FilterCallback in
  * Game/PlayerCharaColli.cpp); player and ignored may be null. group selects the collisions of
- * characters and objects (see UnkWorld_80020D40::fn_80021E24).
+ * characters and objects (see CollisionManager::FindNearestHit).
  *
  * With a hit it stores the point, the normal, the collision, its attributes and its kind. outColli
  * becomes empty when the hit belongs to no character or object. Without a hit nothing is stored.

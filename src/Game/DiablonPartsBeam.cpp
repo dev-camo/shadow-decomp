@@ -16,6 +16,7 @@ using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliManager;
+using SonicteamUSA::System::Collision::CollisionManager;
 using SonicteamUSA::System::Collision::CollisionResult;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
@@ -186,8 +187,8 @@ void Beam::Aim() {
 
 bool Beam::Probe(Vector3 &position, Vector3 &hitVector) {
     Line segment(m_position, m_position + m_direction * m_length);
-    CollisionResultList *hits =
-        ProbeWorldSingleton::Instance()->fn_80021FE4(&segment, 1, CULLING_GROUP_ENEMY_ATTACK, 0, 0);
+    CollisionResultList *hits = CollisionManagerSingleton::Instance()->FindHits(
+        &segment, COLLISION_QUERY_LAND, CULLING_GROUP_ENEMY_ATTACK, 0, 0);
     if (hits != 0) {
         UnkProbeHit_8001E9BC *hit = hits->GetFirst()->GetHit();
         position = hit->GetPoint();
@@ -215,10 +216,10 @@ void Beam::CreateAttack() {
 void Beam::ApplyAttack() {
     if (m_attack.get() != 0) {
         Line segment(m_position, m_position + m_direction * m_length);
-        UnkWorld_80020D40 *probeWorld = ProbeWorldSingleton::Instance();
+        CollisionManager *collisionManager = CollisionManagerSingleton::Instance();
         CharaColliManager *manager = CharaColliManagerSingleton::Instance();
-        CollisionResultList *hits =
-            probeWorld->fn_80021FE4(&segment, 3, CULLING_GROUP_ENEMY_ATTACK, 0, 0);
+        CollisionResultList *hits = collisionManager->FindHits(&segment, COLLISION_QUERY_ALL,
+                                                               CULLING_GROUP_ENEMY_ATTACK, 0, 0);
         if (hits != 0) {
             UnkProbeIterator_80027374 iterator(hits->Begin());
             while (iterator != hits->End()) {

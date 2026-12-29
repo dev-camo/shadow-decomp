@@ -23,6 +23,8 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 using SonicteamUSA::System::CharaColli::CharaColliBaseCharInfo;
 using SonicteamUSA::System::CharaColli::CharaColliManager;
+using SonicteamUSA::System::Collision::CollisionFilterRecord;
+using SonicteamUSA::System::Collision::CollisionManager;
 using SonicteamUSA::System::Collision::CollisionResult;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
@@ -31,7 +33,7 @@ namespace Bullet {
 
 /* Unchecked contract: record->context is passed as an int * pointing to the CharInfo::m_userID of
  * the owners to ignore (or -1 to accept all owners). */
-static bool IsBulletTarget(const UnkProbeFilterRecord *record) {
+static bool IsBulletTarget(const CollisionFilterRecord *record) {
     int *userID = reinterpret_cast<int *>(record->context);
     if ((record->flags & 0xC0018) != 0) {
         return false;
@@ -66,11 +68,12 @@ BulletHit TestMuzzleHit(const BulletParam &params, int cullingGroup) {
 BulletHit TestHit(int cullingGroup, const Vector3 *start, const Vector3 *end, int userID) {
     Line segment(*start, *end);
     /* The original emits both stores (USA (GUPE8P) 0x8005B334); MWCC keeps the first store because
-     * &context is passed to fn_80021FE4. */
+     * &context is passed to FindHits. */
     int context = -1;
     context = userID;
-    CollisionResultList *hits = ProbeWorldSingleton::Instance()->fn_80021FE4(
-        &segment, 3, cullingGroup, IsBulletTarget, reinterpret_cast<std::intptr_t>(&context));
+    CollisionResultList *hits = CollisionManagerSingleton::Instance()->FindHits(
+        &segment, COLLISION_QUERY_ALL, cullingGroup, IsBulletTarget,
+        reinterpret_cast<std::intptr_t>(&context));
     if (hits != 0) {
         BulletHit result(false);
         for (UnkProbeIterator_80027374 it(hits->Begin()); it != hits->End(); it++) {
@@ -120,8 +123,9 @@ BulletHit TestHit(int cullingGroup, const Vector3 *start, const Vector3 *end,
     if (attack.get() != 0 && !attack->m_owner.expired()) {
         context = attack->m_owner.lock()->GetUserID();
     }
-    CollisionResultList *hits = ProbeWorldSingleton::Instance()->fn_80021FE4(
-        &segment, 3, cullingGroup, IsBulletTarget, reinterpret_cast<std::intptr_t>(&context));
+    CollisionResultList *hits = CollisionManagerSingleton::Instance()->FindHits(
+        &segment, COLLISION_QUERY_ALL, cullingGroup, IsBulletTarget,
+        reinterpret_cast<std::intptr_t>(&context));
     if (hits != 0) {
         BulletHit result(false);
         for (UnkProbeIterator_80027374 it(hits->Begin()); it != hits->End(); it++) {
@@ -158,10 +162,11 @@ BulletHit TestLaserHit(int cullingGroup, const Vector3 *start, const Vector3 *en
     if (attack.get() != 0 && !attack->m_owner.expired()) {
         context = attack->m_owner.lock()->GetUserID();
     }
-    UnkWorld_80020D40 *probeWorld = ProbeWorldSingleton::Instance();
+    CollisionManager *collisionManager = CollisionManagerSingleton::Instance();
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
-    CollisionResultList *hits = probeWorld->fn_80021FE4(&segment, 3, cullingGroup, IsBulletTarget,
-                                                        reinterpret_cast<std::intptr_t>(&context));
+    CollisionResultList *hits =
+        collisionManager->FindHits(&segment, COLLISION_QUERY_ALL, cullingGroup, IsBulletTarget,
+                                   reinterpret_cast<std::intptr_t>(&context));
     if (hits != 0) {
         BulletHit result(false);
         for (UnkProbeIterator_80027374 it(hits->Begin()); it != hits->End(); it++) {
