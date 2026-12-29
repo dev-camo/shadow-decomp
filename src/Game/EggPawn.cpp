@@ -142,8 +142,8 @@ EggPawnBase::EggPawnBase() : EnemyWalker(ENEMY_EGG_PAWN), m_weapon(0) {
     SetEnemy(this);
     fn_8019B4BC(&lbl_805F4F40);
     m_hasShield = false;
-    field_0x2EC = 0.0f;
-    field_0x2F0 = false;
+    m_appearDelay = 0.0f;
+    m_appearEffectPlayed = false;
     m_dashEffectRequested = false;
 }
 
@@ -168,7 +168,7 @@ ScoreId EggPawnBase::GetScoreId() {
 void EggPawnBase::LoadSetData(SetAdapter *owner) {
     TEnemySetBase::LoadSetData(owner);
     owner->GetParams(&m_setData, sizeof(m_setData));
-    if (m_setData.appearType != 0) {
+    if (m_setData.appearType != APPEAR_WAIT_ACT) {
         GetPosition().x += m_setData.offsetPosX;
         GetPosition().y += m_setData.offsetPosY;
         GetPosition().z += m_setData.offsetPosZ;
@@ -176,8 +176,8 @@ void EggPawnBase::LoadSetData(SetAdapter *owner) {
     if (m_setData.haveShield != 0) {
         m_hasShield = true;
     }
-    if (m_setData.appearType == 2) {
-        field_0x2EC = 1.0f;
+    if (m_setData.appearType == APPEAR_WARP) {
+        m_appearDelay = 1.0f;
     }
 }
 
@@ -276,8 +276,8 @@ void EggPawnBase::OnMotionEvent(EnemyMotionEventArg &event) {
     }
 }
 
-int EggPawnBase::fn_8017C8C4() {
-    return m_setData.appearType;
+EggPawnBase::AppearType EggPawnBase::GetAppearType() {
+    return static_cast<AppearType>(m_setData.appearType);
 }
 
 int EggPawnBase::fn_8017C8BC() {
@@ -359,15 +359,15 @@ void EggPawnBase::ResetFromSetData(SetAdapter *owner) {
 }
 
 float EggPawnBase::GetWaitActMoveSpeedRatio(WaitActPointIndex index) {
-    return WaitActParam<UnkEggPawnSetData_8017D620>::GetMoveSpeedRatio(m_setData, index);
+    return WaitActParam<EggPawnSetData>::GetMoveSpeedRatio(m_setData, index);
 }
 
 int EggPawnBase::GetWaitActType(WaitActPointIndex index) {
-    return WaitActParam<UnkEggPawnSetData_8017D620>::GetActionType(m_setData, index);
+    return WaitActParam<EggPawnSetData>::GetActionType(m_setData, index);
 }
 
 float EggPawnBase::GetWaitActTime(WaitActPointIndex index) {
-    return WaitActParam<UnkEggPawnSetData_8017D620>::GetActionTime(m_setData, index);
+    return WaitActParam<EggPawnSetData>::GetActionTime(m_setData, index);
 }
 
 Vector3 EggPawnBase::GetWaitActPosition(WaitActPointIndex index) const {
@@ -413,34 +413,35 @@ WaitActMoveType EggPawnBase::GetWaitActMoveType() {
     return static_cast<WaitActMoveType>(m_setData.waitActMoveType);
 }
 
-void EggPawnBase::fn_801A7FA0() {
-    if (m_setData.appearType != 0 || m_setData.appearType == 2) {
+void EggPawnBase::CheckAppearance() {
+    // The PS2 release (SLUS-21261, 0x48ECCC) also tests WARP separately.
+    if (m_setData.appearType != APPEAR_WAIT_ACT || m_setData.appearType == APPEAR_WARP) {
         if (!m_enemy->IsInBoundary(m_control->GetTargetPosition())) {
             if (m_weapon != 0) {
                 m_weapon->Hide();
             }
-            m_enemy->m_status->fn_8017B710(0);
-            m_enemy->m_status->fn_8017B718(1);
+            m_enemy->m_status->SetAppeared(false);
+            m_enemy->m_status->SetHidden(true);
             return;
         }
-        if ((field_0x2EC -= GetDeltaTime()) >= 0.0f) {
-            if (!field_0x2F0) {
-                field_0x2F0 = true;
+        if ((m_appearDelay -= GetDeltaTime()) >= 0.0f) {
+            if (!m_appearEffectPlayed) {
+                m_appearEffectPlayed = true;
                 PlayAppearEffect();
             }
             if (m_weapon != 0) {
                 m_weapon->Hide();
             }
-            m_enemy->m_status->fn_8017B710(0);
-            m_enemy->m_status->fn_8017B718(1);
+            m_enemy->m_status->SetAppeared(false);
+            m_enemy->m_status->SetHidden(true);
             return;
         }
     }
     if (m_weapon != 0) {
         m_weapon->Show();
     }
-    m_status->fn_8017B718(0);
-    m_status->fn_8017B710(1);
+    m_status->SetHidden(false);
+    m_status->SetAppeared(true);
 }
 
 void EggPawnBase::fn_801A8020(AttackCallbackParam *param) {
@@ -519,8 +520,8 @@ static char s_label[0x80];
  * WeaponType and AppearType values (recording the appear type), the entry names of the OffsetPos
  * entries unless the appear type is WAIT_ACT, and otherwise WaitActParam's label for the entry. */
 const char *GetEggPawnParamLabel(GadgetParamCursor *cursor) {
-    static int s_appearType = 0;
-    strcpy(s_label, WaitActParam<UnkEggPawnSetData_8017D620>::GetLabel(cursor, s_actionTypeLabels));
+    static int s_appearType = EggPawnBase::APPEAR_WAIT_ACT;
+    strcpy(s_label, WaitActParam<EggPawnSetData>::GetLabel(cursor, s_actionTypeLabels));
     switch (cursor->m_index) {
     case 9:
         s_appearType = cursor->m_value;
@@ -530,7 +531,7 @@ const char *GetEggPawnParamLabel(GadgetParamCursor *cursor) {
     case 10:
     case 11:
     case 12:
-        if (s_appearType != 0) {
+        if (s_appearType != EggPawnBase::APPEAR_WAIT_ACT) {
             return cursor->m_params[cursor->m_index].name;
         }
         break;

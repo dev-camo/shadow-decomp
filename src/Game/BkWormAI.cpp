@@ -209,7 +209,7 @@ void BkWormAI::ChooseMoveTarget(Vector3 *out) {
 
 void EnemyAIState_BkWormAI_WaitAppear::Enter() {
     BkWormAI *ai = m_ai;
-    ai->m_enemy->m_status->fn_8017B718(1);
+    ai->m_enemy->m_status->SetHidden(true);
     ai->m_enemy->m_status->fn_8017B7D8(false, false);
     ai->m_enemy->m_status->SetTargetsEnabled(false);
     m_ai->m_waitToAppear = true;
@@ -238,7 +238,7 @@ void EnemyAIState_BkWormAI_WaitAppear::Exit() {}
 
 void EnemyAIState_BkWormAI_Appear::Enter() {
     BkWormAI *ai = m_ai;
-    ai->m_enemy->m_status->fn_8017B718(0);
+    ai->m_enemy->m_status->SetHidden(false);
     ai->m_enemy->m_status->fn_8017B7D8(true, true);
     ai->m_enemy->m_status->SetTargetsEnabled(true);
     EnemyMotion *motion = m_ai->m_enemy->m_display->GetMotion();

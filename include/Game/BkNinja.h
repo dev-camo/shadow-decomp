@@ -105,7 +105,7 @@ class BkNinja : public EnemyWalkerCommon {
     BkNinja();
     virtual ~BkNinja();
     virtual void UpdateDisplay(float dt);
-    virtual void fn_801A7FA0();
+    virtual void CheckAppearance();
     virtual void fn_801A8020(SonicteamUSA::System::CharaColli::AttackCallbackParam *param);
     virtual ScoreId GetScoreId();
     virtual bool IsInAir();

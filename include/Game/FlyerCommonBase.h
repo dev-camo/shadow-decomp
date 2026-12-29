@@ -24,8 +24,8 @@ struct UnkFlyerSetData_801907A8 : public EnemySetData {
 };
 CHECK_SIZEOF(UnkFlyerSetData_801907A8, 0x38);
 
-/* Original RTTI name. Replaces EnemyStatusCommon slot 0x38 (fn_801A7FA0) and appends five virtual
- * functions; the int/bool/float returns follow the base bodies. */
+/* Original RTTI name. Overrides EnemyStatusCommon::CheckAppearance and adds five virtual
+ * functions. Their return types follow the base implementations. */
 class FlyerCommonBase : public EnemyFlyerCommon {
   public:
     /* Defined in the class: the original's copy (0x80190800, USA) is among the inline copies in
@@ -42,10 +42,10 @@ class FlyerCommonBase : public EnemyFlyerCommon {
         field_0x2FC = 0.0f;
     }
     /* Defined in the class: the original emits FlyerCommonBase's vtable and type records with
-     * fn_801A7FA0 in the file at 0x80193434, while the destructor's copy (0x8019055C) is among
+     * CheckAppearance in the file at 0x80193434, while the destructor's copy (0x8019055C) is among
      * the inline copies in Game/BkWingLarge.cpp. */
     virtual ~FlyerCommonBase() {}
-    virtual void fn_801A7FA0();
+    virtual void CheckAppearance();
     // The five in-class slots have copies in FlyerCommonAI (USA 0x80183A58, 0x80183AC4,
     // 0x80183ACC, 0x80183AD4 and 0x80183EB4), behind the functions there that call them.
     virtual bool fn_80183ACC() {

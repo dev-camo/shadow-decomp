@@ -17,11 +17,11 @@
 class Task;
 class SetAdapter;
 
-/* GunRobot's placement parameters (placeholder type name), in the order of the GUN_ROBOT table.
+/* GunRobot's placement parameters (name inferred), in the order of the GUN_ROBOT table.
  * Pos0 is the placement point itself, so it has no coordinates. GunRobot's constructor
  * (0x8019625C) stores every default itself (see EnemySetData). */
-struct UnkGunRobotSetData_8019625C : public EnemySetDataCommon {
-    UnkGunRobotSetData_8019625C() {
+struct GunRobotSetData : public EnemySetDataCommon {
+    GunRobotSetData() {
         moveRange = 200.0f;
         searchRange = 0.0f;
         searchAngle = 0.0f;
@@ -66,7 +66,7 @@ struct UnkGunRobotSetData_8019625C : public EnemySetDataCommon {
     /* 0x44 */ WaitActPoint pos1;
     /* 0x58 */ WaitActPoint pos2;
 };
-CHECK_SIZEOF(UnkGunRobotSetData_8019625C, 0x6C);
+CHECK_SIZEOF(GunRobotSetData, 0x6C);
 
 /* Original RTTI name; GunRobotAI's constructor casts the enemy's display component to it. The
  * overrides reached through secondary bases are declared in the order of their entries appended to
@@ -75,6 +75,9 @@ CHECK_SIZEOF(UnkGunRobotSetData_8019625C, 0x6C);
  * dash methods override EnemyWalker's slots. */
 class GunRobot : public EnemyWalker {
   public:
+    // Inferred from the AppearType labels in GUN_ROBOT. The fourth label is "XXX".
+    enum AppearType { APPEAR_WAIT_ACT = 0, APPEAR_OFFSET = 1, APPEAR_WARP = 2, APPEAR_XXX = 3 };
+
     GunRobot();
     virtual ~GunRobot();
     virtual void UpdateDisplay(float dt);
@@ -104,9 +107,9 @@ class GunRobot : public EnemyWalker {
     virtual int fn_80180C58() const;
     virtual void LoadSetData(SetAdapter *owner);
     virtual void ResetFromSetData(SetAdapter *owner);
-    virtual void fn_801A7FA0();
+    virtual void CheckAppearance();
 
-    int fn_801954DC(); // returns the word at 0x28C
+    AppearType GetAppearType();
     /* Matching workaround: this inline getter and its name are inferred. SetupDisplay loads
      * the weapon type at USA (GUPE8P) 0x80195AE0 before it builds the first EnemyWeapon
      * argument at 0x80195AEC. Reading the field directly moves the load after those calls,
@@ -119,10 +122,10 @@ class GunRobot : public EnemyWalker {
     // position is inside the enemy's boundary (name a placeholder).
     bool fn_8019531C();
 
-    /* 0x270 */ UnkGunRobotSetData_8019625C m_setData;
+    /* 0x270 */ GunRobotSetData m_setData;
     /* 0x2DC */ EnemyWeapon *m_weapon;
-    /* 0x2E0 */ float field_0x2E0;
-    /* 0x2E4 */ bool field_0x2E4;
+    /* 0x2E0 */ float m_appearDelay;
+    /* 0x2E4 */ bool m_appearEffectPlayed;
     /* 0x2E5 */ bool m_dashEffectRequested;
     /* 0x2E8 */ Angle2 field_0x2E8;
     /* 0x2F0 */ boost::weak_ptr<Effect::System::EffectElement> m_dashEffect;

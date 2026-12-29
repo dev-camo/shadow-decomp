@@ -39,10 +39,10 @@ class GunSoldierBase : public SoldierCommonBase {
     virtual void UpdateDisplay(float dt);
     virtual int GetWaitActMotion(WaitActPointIndex index);
     virtual WaitActMoveType GetWaitActMoveType();
-    virtual void fn_801A9138();
+    virtual void SetupStatus();
     virtual void BeginStatusUpdate(float dt);
-    virtual void fn_801A8CE8();
-    virtual void fn_801A7FA0();
+    virtual void OnAppear();
+    virtual void CheckAppearance();
     virtual void fn_801A8020(SonicteamUSA::System::CharaColli::AttackCallbackParam *param);
     virtual ScoreId GetScoreId();
     virtual void fn_801A84DC();

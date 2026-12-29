@@ -107,9 +107,8 @@ class EggShadowAndroid : public EnemyWalkerCommon {
      * model frame 1 offset by (0, 0.12 m, -0.16 m), and m_flightEffectMatrix 5 units ahead of
      * model frame 1 along the velocity and turned along it (RotateY, RotateX). */
     virtual void UpdateDisplay(float dt);
-    /* For APPEAR_OFFSET outside its boundary, passes 1 to status slot 0x3C and 0 to slot 0x30;
-     * otherwise 0 and 1. */
-    virtual void fn_801A7FA0();
+    /* In APPEAR_OFFSET mode, stay hidden until the target is inside the enemy's boundary. */
+    virtual void CheckAppearance();
     /* Passes the attack to the status handler, except that body blows, jumps and fire are blocked,
      * and homing attacks too while DAMAGE_NO_HOMING is set. A homing attack also sets
      * m_hitByHomingAttack. */

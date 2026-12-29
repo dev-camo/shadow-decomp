@@ -124,8 +124,8 @@ void fn_801963D0(_stMtnCallbackParam *data) {
 GunRobot::GunRobot() : EnemyWalker(ENEMY_GUN_ROBOT), m_weapon(0) {
     SetEnemy(this);
     fn_8019B4BC(&lbl_805F54C0);
-    field_0x2E0 = 0.0f;
-    field_0x2E4 = false;
+    m_appearDelay = 0.0f;
+    m_appearEffectPlayed = false;
     m_dashEffectRequested = false;
     field_0x2E8.Clear();
 }
@@ -154,13 +154,13 @@ ScoreId GunRobot::GetScoreId() {
 void GunRobot::LoadSetData(SetAdapter *owner) {
     TEnemySetBase::LoadSetData(owner);
     owner->GetParams(&m_setData, sizeof(m_setData));
-    if (m_setData.appearType != 0) {
+    if (m_setData.appearType != APPEAR_WAIT_ACT) {
         GetPosition().x += m_setData.offsetX;
         GetPosition().y += m_setData.offsetY;
         GetPosition().z += m_setData.offsetZ;
     }
-    if (m_setData.appearType == 2) {
-        field_0x2E0 = 1.0f;
+    if (m_setData.appearType == APPEAR_WARP) {
+        m_appearDelay = 1.0f;
     }
 }
 
@@ -382,54 +382,55 @@ int GunRobot::GetDashMotion() const {
     return 0;
 }
 
-/* Show the weapon immediately for AppearType 0. For other types, hide it outside
- * the boundary and count down field_0x2E0 while inside. The first countdown step
+/* Show the weapon immediately for APPEAR_WAIT_ACT. For other types, hide it outside
+ * the boundary and count down m_appearDelay while inside. The first countdown step
  * calls PlayAppearEffect if the timer is still nonnegative. Show the weapon once the
  * timer drops below zero and set the status flags to match. */
-void GunRobot::fn_801A7FA0() {
-    if (m_setData.appearType != 0 || m_setData.appearType == 2) {
+void GunRobot::CheckAppearance() {
+    // The PS2 release (SLUS-21261, 0x4800DC) also tests WARP separately.
+    if (m_setData.appearType != APPEAR_WAIT_ACT || m_setData.appearType == APPEAR_WARP) {
         if (!m_enemy->IsInBoundary(m_control->GetTargetPosition())) {
             if (m_weapon != 0) {
                 m_weapon->Hide();
             }
-            m_enemy->m_status->fn_8017B710(0);
-            m_enemy->m_status->fn_8017B718(1);
+            m_enemy->m_status->SetAppeared(false);
+            m_enemy->m_status->SetHidden(true);
             return;
         }
-        if ((field_0x2E0 -= GetDeltaTime()) >= 0.0f) {
-            if (!field_0x2E4) {
-                field_0x2E4 = true;
+        if ((m_appearDelay -= GetDeltaTime()) >= 0.0f) {
+            if (!m_appearEffectPlayed) {
+                m_appearEffectPlayed = true;
                 PlayAppearEffect();
             }
             if (m_weapon != 0) {
                 m_weapon->Hide();
             }
-            m_enemy->m_status->fn_8017B710(0);
-            m_enemy->m_status->fn_8017B718(1);
+            m_enemy->m_status->SetAppeared(false);
+            m_enemy->m_status->SetHidden(true);
             return;
         }
     }
     if (m_weapon != 0) {
         m_weapon->Show();
     }
-    m_status->fn_8017B718(0);
-    m_status->fn_8017B710(1);
+    m_status->SetHidden(false);
+    m_status->SetAppeared(true);
 }
 
-int GunRobot::fn_801954DC() {
-    return m_setData.appearType;
+GunRobot::AppearType GunRobot::GetAppearType() {
+    return static_cast<AppearType>(m_setData.appearType);
 }
 
 float GunRobot::GetWaitActMoveSpeedRatio(WaitActPointIndex index) {
-    return WaitActParam<UnkGunRobotSetData_8019625C>::GetMoveSpeedRatio(m_setData, index);
+    return WaitActParam<GunRobotSetData>::GetMoveSpeedRatio(m_setData, index);
 }
 
 int GunRobot::GetWaitActType(WaitActPointIndex index) {
-    return WaitActParam<UnkGunRobotSetData_8019625C>::GetActionType(m_setData, index);
+    return WaitActParam<GunRobotSetData>::GetActionType(m_setData, index);
 }
 
 float GunRobot::GetWaitActTime(WaitActPointIndex index) {
-    return WaitActParam<UnkGunRobotSetData_8019625C>::GetActionTime(m_setData, index);
+    return WaitActParam<GunRobotSetData>::GetActionTime(m_setData, index);
 }
 
 float GunRobot::GetRandomMoveRange() const {
@@ -510,9 +511,8 @@ static char s_label[0x80];
  * AppearType (recording it), WeaponType and BodyType values, the entry names of the OffsetPos
  * entries unless the appear type is WAIT_ACT, and otherwise the wait action label for the entry. */
 const char *GetGunRobotParamLabel(GadgetParamCursor *cursor) {
-    static int s_appearType = 0;
-    strcpy(s_label,
-           WaitActParam<UnkGunRobotSetData_8019625C>::GetLabel(cursor, s_actionTypeLabels));
+    static int s_appearType = GunRobot::APPEAR_WAIT_ACT;
+    strcpy(s_label, WaitActParam<GunRobotSetData>::GetLabel(cursor, s_actionTypeLabels));
     switch (cursor->m_index) {
     case 7:
         s_appearType = cursor->m_value;
@@ -524,7 +524,7 @@ const char *GetGunRobotParamLabel(GadgetParamCursor *cursor) {
     case 10:
     case 11:
     case 12:
-        if (s_appearType != 0) {
+        if (s_appearType != GunRobot::APPEAR_WAIT_ACT) {
             return cursor->m_params[cursor->m_index].name;
         }
         break;

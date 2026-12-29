@@ -51,7 +51,7 @@ class BkSoldierBase : public SoldierCommonBase {
     virtual ScoreId GetScoreId();
     /* EnemyStatusCommon's slots; the bodies are at 0x8018E0C4, 0x8018D468 and 0x8018CFEC (USA).
      * Overriding them adds entries to this class's primary vtable, after GetScoreId's. */
-    virtual void fn_801A7FA0();
+    virtual void CheckAppearance();
     virtual void fn_801A8020(SonicteamUSA::System::CharaColli::AttackCallbackParam *param);
     virtual void fn_801A84DC();
     /* EnemyStatusCommon's slot 0xC0; the body is at 0x8018CFAC (USA). */

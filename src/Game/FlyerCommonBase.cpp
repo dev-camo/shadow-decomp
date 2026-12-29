@@ -7,16 +7,16 @@
 #include "Game/EnemyParaFunc.h"
 #include "Game/EnemyStatFunc.h"
 
-void FlyerCommonBase::fn_801A7FA0() {
+void FlyerCommonBase::CheckAppearance() {
     if (fn_80183ACC()) {
         if (!m_enemy->IsInBoundary(m_enemy->m_control->GetTargetPosition())) {
-            m_enemy->m_status->fn_8017B710(0);
-            m_enemy->m_status->fn_8017B718(1);
+            m_enemy->m_status->SetAppeared(false);
+            m_enemy->m_status->SetHidden(true);
             return;
         }
     }
-    m_enemy->m_status->fn_8017B710(1);
-    m_enemy->m_status->fn_8017B718(0);
+    m_enemy->m_status->SetAppeared(true);
+    m_enemy->m_status->SetHidden(false);
 }
 
 void FlyerCommonBase::fn_80193790(UnkFlyerSetData_801907A8 *setData) {

@@ -249,7 +249,7 @@ inline void EnemyMotionSequenceModule::fn_801A9214() {
     fn_800C9528();
 }
 
-void EnemyStatusCommon::fn_801A9138() {
+void EnemyStatusCommon::SetupStatus() {
     //! @bug The first display update can read the hit direction before the end-of-frame reset.
     //! Portable builds start with the same value the reset uses.
 #ifndef SHADOW_MATCHING
@@ -258,13 +258,13 @@ void EnemyStatusCommon::fn_801A9138() {
     m_motionSequence.fn_801A9214();
     m_fullHp = m_hp = m_enemy->m_parameter->GetMaxHp();
     /* USA (GUPE8P) creates the target list here; Japan (GUPJ8P) and PAL (GUPP8P) create it in
-     * fn_801A8CE8. */
+     * OnAppear. */
 #if defined(VERSION_GUPE8P)
     m_targets = EnemyTarget::Create(m_enemy, m_enemy->m_parameter->GetTargetDescs());
 #endif
 }
 
-void EnemyStatusCommon::fn_801A8CE8() {
+void EnemyStatusCommon::OnAppear() {
 #if !defined(VERSION_GUPE8P)
     m_targets = EnemyTarget::Create(m_enemy, m_enemy->m_parameter->GetTargetDescs());
 #endif
@@ -294,7 +294,7 @@ void EnemyStatusCommon::BeginStatusUpdate(float dt) {
         m_knockedBackFlag.Set(false);
     }
 
-    if (m_enemy->m_movement->IsOnDeadlyGround() && m_enemy->m_status->fn_8017B720()) {
+    if (m_enemy->m_movement->IsOnDeadlyGround() && m_enemy->m_status->HasAppeared()) {
         m_hp = 0.0f;
     }
     if (m_hp > 0.0f) {
@@ -314,7 +314,7 @@ void EnemyStatusCommon::BeginStatusUpdate(float dt) {
             m_enemy->m_set->DeactivateAndKeepState();
             fn_801A89CC(false, false);
         }
-/* Japan (GUPJ8P) and PAL (GUPP8P) create the target list in fn_801A8CE8 and check it here. */
+/* Japan (GUPJ8P) and PAL (GUPP8P) create the target list in OnAppear and check it here. */
 #if defined(VERSION_GUPE8P)
         m_targets->Disable();
 #else
@@ -476,17 +476,17 @@ void EnemyStatusCommon::fn_801A8020(AttackCallbackParam *param) {
     }
 }
 
-void EnemyStatusCommon::fn_801A7FA0() {
+void EnemyStatusCommon::CheckAppearance() {
     /* USA (GUPE8P) only does this while the enemy is inside its boundary; Japan (GUPJ8P) and PAL
      * (GUPP8P) always do. */
 #if defined(VERSION_GUPE8P)
     if (m_enemy->IsInBoundary(m_enemy->GetPosition())) {
-        fn_8017B710(1);
-        fn_8017B718(0);
+        SetAppeared(true);
+        SetHidden(false);
     }
 #else
-    fn_8017B710(1);
-    fn_8017B718(0);
+    SetAppeared(true);
+    SetHidden(false);
 #endif
 }
 

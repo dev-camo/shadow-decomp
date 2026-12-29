@@ -24,8 +24,10 @@ class EnemyStatFunc {
      * names are inferred. */
     enum DamageDirection { DAMAGE_NONE = -1, DAMAGE_FRONT = 0, DAMAGE_BACK = 1 };
 
-    virtual void fn_801A9138() {} // 0x08
-    virtual void fn_801A8CE8() {} // 0x0C
+    // The SET task calls SetupStatus once after loading the placement data. It calls
+    // CheckAppearance until HasAppeared is true, then calls OnAppear before the first update.
+    virtual void SetupStatus() {} // 0x08
+    virtual void OnAppear() {}    // 0x0C
     // The active SET task calls BeginStatusUpdate before the AI and EndStatusUpdate
     // after movement and display. Frame and damage names inferred.
     virtual void BeginStatusUpdate(float) {
@@ -56,19 +58,21 @@ class EnemyStatFunc {
     virtual unsigned char fn_8017B700() { // 0x2C
         return 0;
     }
+    // Appearance and visibility are independent. A BkWorm can start updating while hidden,
+    // and a BkNinja can hide again later. The setters take only 0 and 1, suggesting bool.
     // 0x30, 0x3C and 0x74 are defined in the class like 0x20 and 0x2C: the DOL keeps the EggPawn
     // file's copies (0x8017C3C4, 0x8017C3C0 and 0x8017C758, USA), which follow their first callers
     // there.
-    virtual void fn_8017B710(unsigned char) {} // 0x30
+    virtual void SetAppeared(bool) {} // 0x30
     // 0x34; defined in the class like 0x28: the DOL keeps the BkSoldierAI file's copy (0x801801A4,
     // USA), which the copy of this class's vtable at 0x805316AC lists.
-    virtual unsigned char fn_8017B720() {
-        return 0;
+    virtual bool HasAppeared() {
+        return false;
     }
-    virtual void fn_801A7FA0() {}              // 0x38
-    virtual void fn_8017B718(unsigned char) {} // 0x3C
-    virtual unsigned char fn_8017B728() {
-        return 0;
+    virtual void CheckAppearance() {} // 0x38
+    virtual void SetHidden(bool) {}   // 0x3C
+    virtual bool IsHidden() {
+        return false;
     } // 0x40
     virtual bool IsDamageTimerActive() {
         return false;

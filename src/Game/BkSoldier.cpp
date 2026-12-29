@@ -398,11 +398,11 @@ void BkSoldierBase::LoadSetData(SetAdapter *owner) {
     }
 }
 
-void BkSoldierBase::fn_801A7FA0() {
+void BkSoldierBase::CheckAppearance() {
     if (m_appearType == APPEAR_OFFSET || m_appearType == APPEAR_WARP) {
         if (!m_enemy->IsInBoundary(m_control->GetTargetPosition())) {
-            m_enemy->m_status->fn_8017B710(0);
-            m_enemy->m_status->fn_8017B718(1);
+            m_enemy->m_status->SetAppeared(false);
+            m_enemy->m_status->SetHidden(true);
             if (m_weapon != 0) {
                 m_weapon->Hide();
             }
@@ -413,16 +413,16 @@ void BkSoldierBase::fn_801A7FA0() {
                 m_appearEffectPlayed = true;
                 PlayAppearEffect();
             }
-            m_enemy->m_status->fn_8017B710(0);
-            m_enemy->m_status->fn_8017B718(1);
+            m_enemy->m_status->SetAppeared(false);
+            m_enemy->m_status->SetHidden(true);
             return;
         }
     }
     if (m_weapon != 0) {
         m_weapon->Show();
     }
-    m_enemy->m_status->fn_8017B718(0);
-    m_enemy->m_status->fn_8017B710(1);
+    m_enemy->m_status->SetHidden(false);
+    m_enemy->m_status->SetAppeared(true);
 }
 
 void BkSoldierBase::CreateRender() {

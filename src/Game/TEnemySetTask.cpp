@@ -74,16 +74,16 @@ void TEnemySetBase::UpdateSet(float dt) {
         m_blockCheck.reset();
         m_enemy->m_set->LoadSetData(GetSetAdapter());
         m_enemy->m_display->SetupDisplay();
-        m_enemy->m_status->fn_801A9138();
+        m_enemy->m_status->SetupStatus();
         m_enemy->m_control->SetupCtrl();
         m_enemy->m_movement->SetupMovement();
         m_state = STATE_WAIT_APPEARANCE;
     }
     case STATE_WAIT_APPEARANCE:
-        m_enemy->m_status->fn_801A7FA0();
-        if (m_enemy->m_status->fn_8017B720()) {
+        m_enemy->m_status->CheckAppearance();
+        if (m_enemy->m_status->HasAppeared()) {
             m_enemy->m_appearanceFrame = g_gameState.clock.stageFrameCount;
-            m_enemy->m_status->fn_801A8CE8();
+            m_enemy->m_status->OnAppear();
             m_state = STATE_ACTIVE;
         }
         break;
@@ -159,7 +159,7 @@ void TEnemySetTask::Update(float dt) {
                 Finish();
                 return;
             }
-        } else if (m_enemy->m_status->fn_8017B728()) {
+        } else if (m_enemy->m_status->IsHidden()) {
             alpha -= 2.0f * step;
             if (alpha < 0.0f) {
                 alpha = 0.0f;

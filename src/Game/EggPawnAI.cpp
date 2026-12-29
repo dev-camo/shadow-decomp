@@ -88,19 +88,19 @@ EggPawnAI::EggPawnAI() {
 EggPawnAI::~EggPawnAI() {}
 
 void EggPawnAI::fn_8019D4D8() {
-    switch (m_pawn->fn_8017C8C4()) {
-    case 0:
+    switch (m_pawn->GetAppearType()) {
+    case EggPawnBase::APPEAR_WAIT_ACT:
         if (m_pawn->GetWaitActMoveType() == WAIT_ACT_MOVE_STAND) {
             m_stateMachine.ChangeState(EnemyAIState_EnemyWalkerAI_WaitAction_Standing::Instance());
         } else {
             m_stateMachine.ChangeState(EnemyAIState_EnemyWalkerAI_WaitAction_Moving::Instance());
         }
         break;
-    case 1:
-    case 2:
+    case EggPawnBase::APPEAR_OFFSET:
+    case EggPawnBase::APPEAR_WARP:
         m_stateMachine.ChangeState(EnemyAIState_EnemyWalkerAI_ReturnHome::Instance());
         break;
-    case 3:
+    case EggPawnBase::APPEAR_DASH:
         m_stateMachine.ChangeState(EnemyAIState_EnemyWalkerAI_ReturnHomeDash::Instance());
         break;
     default:
