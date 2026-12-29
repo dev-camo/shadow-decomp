@@ -65,7 +65,7 @@ class GravitySignBoard : public Gadget {
     /* 0x48 */ s32 m_gravityIndex; /* the gravity direction that the model is turned to */
     /* 0x4C */ AudioLoopHandle m_sound;
     /* 0x68 */ float m_timer;       /* seconds into the current turn */
-    /* 0x6C */ Matrix34 m_turn;     /* the turn from lbl_80584360 that the model shows */
+    /* 0x6C */ Matrix34 m_turn;     /* turn from g_defaultGravityDirection shown by the model */
     /* 0x9C */ Matrix34 m_turnFrom; /* the turn when the current turn started */
     /* 0xCC */ Matrix34 m_turnTo;   /* the turn to the new gravity direction */
     /* 0xFC */ u32 field_0xFC;      /* never accessed; Create allocates 0x100 bytes */
@@ -74,13 +74,14 @@ CHECK_SIZEOF(GravitySignBoard, 0x100);
 
 const char *GravitySignBoard::s_name = "GravitySignBoard";
 
-/* Builds the matrix that turns lbl_80584360 onto direction: the identity when they are the same,
- * otherwise the rotation about their cross product by the angle between them (behaviour inferred;
- * name inferred). */
+/* Builds the matrix that turns g_defaultGravityDirection onto direction: the identity when they
+ * are near-equal, otherwise AxisAngleToMatrix about their unnormalized cross product by
+ * AngleBetween (for -y the cross product is zero, so AxisAngleToMatrix returns -I, reflecting
+ * through the origin rather than rotating by 180 degrees; behaviour inferred; name inferred). */
 static void BuildTurnMatrix(Matrix34 *matrix, const Vector3 *direction) {
-    if (!IsNearEqual(*direction, lbl_80584360)) {
-        Vector3 axis = Cross(lbl_80584360, *direction);
-        *matrix = AxisAngleToMatrix(axis, AngleBetween(&lbl_80584360, direction));
+    if (!IsNearEqual(*direction, g_defaultGravityDirection)) {
+        Vector3 axis = Cross(g_defaultGravityDirection, *direction);
+        *matrix = AxisAngleToMatrix(axis, AngleBetween(&g_defaultGravityDirection, direction));
     } else {
         *matrix = g_identityMatrix;
     }

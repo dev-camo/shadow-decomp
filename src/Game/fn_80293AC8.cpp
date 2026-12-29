@@ -10,29 +10,26 @@
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
 
-class UnkGravityState_805F0340 {
+class StageGravityState {
   public:
-    UnkGravityState_805F0340() : index(0) {}
+    StageGravityState() : index(0) {}
     /* Nontrivial destruction is inferred from the native class-delete pattern. */
-    ~UnkGravityState_805F0340() {}
+    ~StageGravityState() {}
 
     /* 0x00 */ int index;
 };
-CHECK_SIZEOF(UnkGravityState_805F0340, 0x4);
+CHECK_SIZEOF(StageGravityState, 0x4);
 
-UnkGravityState_805F0340 *g_stageGravityState;
+StageGravityState *g_stageGravityState;
 
-Vector3 lbl_80584360(0.0f, 1.0f, 0.0f);
+Vector3 g_defaultGravityDirection(0.0f, 1.0f, 0.0f);
 
 /* The directions that an index selects (name inferred): +y, -y, +x, -x, +z and -z. The first is
- * a copy of lbl_80584360, as in the original's start-up function (USA (GUPE8P) 0x80293BA4). */
+ * a copy of g_defaultGravityDirection, as in the original's start-up function (USA (GUPE8P)
+ * 0x80293BA4). */
 static Vector3 s_directions[6] = {
-    lbl_80584360,
-    Vector3(0.0f, -1.0f, 0.0f),
-    Vector3(1.0f, 0.0f, 0.0f),
-    Vector3(-1.0f, 0.0f, 0.0f),
-    Vector3(0.0f, 0.0f, 1.0f),
-    Vector3(0.0f, 0.0f, -1.0f),
+    g_defaultGravityDirection,  Vector3(0.0f, -1.0f, 0.0f), Vector3(1.0f, 0.0f, 0.0f),
+    Vector3(-1.0f, 0.0f, 0.0f), Vector3(0.0f, 0.0f, 1.0f),  Vector3(0.0f, 0.0f, -1.0f),
 };
 
 namespace Gravity {
@@ -47,7 +44,7 @@ const Vector3 *GetVector(int direction) {
 
 void CreateStageGravityState(void) {
     if (g_stageGravityState == 0) {
-        g_stageGravityState = new UnkGravityState_805F0340;
+        g_stageGravityState = new StageGravityState;
     }
 }
 
