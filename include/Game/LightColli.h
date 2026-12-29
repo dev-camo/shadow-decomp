@@ -38,16 +38,15 @@ class LightColliMasterTask : public Task {
 };
 CHECK_SIZEOF(LightColliMasterTask, 0x28);
 
-/* The object shared by the LIGHT_COLI gadgets and their master task (placeholder name: the binary
- * does not name the class; the member and function names are inferred). The one instance is
- * reached through Singleton's accessor; its constructor is at USA (GUPE8P) 0x801EEA70. The header
- * has no inline function that calls the accessor: in the game-data file (Game/fn_801E5840.cpp),
- * which first expands the accessor for this class, its statics follow the order of the calls,
- * which such a function would change. */
-class UnkLightColliManager_801EEA70
-    : public Sonicteam::System::Singleton<UnkLightColliManager_801EEA70> {
+/* The object shared by the LIGHT_COLI gadgets and their master task (class, member and function
+ * names inferred; the class has no RTTI record). The one instance is reached through Singleton's
+ * accessor; its constructor is at USA (GUPE8P) 0x801EEA70. The header has no inline function that
+ * calls the accessor: in the game-data file (Game/fn_801E5840.cpp), which first expands the
+ * accessor for this class, its statics follow the order of the calls, which such a function would
+ * change. */
+class LightColliManager : public Sonicteam::System::Singleton<LightColliManager> {
   public:
-    UnkLightColliManager_801EEA70();
+    LightColliManager();
 
     /* The light number last recorded for the character, or -1 when none was recorded. */
     int GetCurrentLight(boost::weak_ptr<CharInfo> character);
@@ -70,7 +69,7 @@ class UnkLightColliManager_801EEA70
     /* 0x20 */ std::map<boost::weak_ptr<CharInfo>, int> m_currentLights;
     /* 0x30 */ std::map<boost::weak_ptr<CharInfo>, int> m_defaultLights;
 };
-CHECK_SIZEOF(UnkLightColliManager_801EEA70, 0x40);
+CHECK_SIZEOF(LightColliManager, 0x40);
 
 /* LightColli (class name from RTTI, with Gadget as its base; the type name is "LIGHT_COLI"): a box,
  * sphere or cylinder that changes the light number of the characters that touch it and can attach
