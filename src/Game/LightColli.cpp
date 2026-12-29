@@ -127,7 +127,7 @@ void LightColli::ResetFromOwner(SetAdapter *owner) {
             CreateCollision();
         }
 
-        m_charCollision->m_probe->SetSize(m_params.scaleX, -2, m_params.scaleY, m_params.scaleZ);
+        m_charCollision->m_probe->SetSize(m_params.scaleX, m_params.scaleY, m_params.scaleZ, -2);
     }
 }
 

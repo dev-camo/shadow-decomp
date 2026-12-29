@@ -95,7 +95,7 @@ class Barrier : public PartsBase {
      * FLAG_BARRIER_ACTIVE and Update then calls UpdateCollision). */
     void CreateCollision();
     /* When m_probe is not null, moves it to m_position and sets its size to m_scale * s_baseRadius
-     * (with -2, 0.0f and 0.0f). */
+     * (with 0.0f, 0.0f and -2). */
     void UpdateCollision();
     /* Sets m_matrix to translation m_position, rotates it by the pitch and yaw from
      * ForwardToAngles(m_hitDir) (Y then X), and scales it uniformly by m_scale. */

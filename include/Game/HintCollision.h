@@ -96,8 +96,8 @@ class SetHintCollision : public Gadget {
     virtual void UpdateDebug(float);
     /* Copies the owner's settings (CopyFromOwner) and moves the existing Target to the character
      * info's position; then creates the probe again when "form" changed and the Target when "flag"
-     * changed (a Target created here is not moved again on this path); then passes "X", -2, "Y" and
-     * "Z" to the probe's SetSize when m_charCollision is not null. */
+     * changed (a Target created here is not moved again on this path); then passes "X", "Y", "Z"
+     * and -2 to the probe's SetSize when m_charCollision is not null. */
     virtual void ResetFromOwner(SetAdapter *owner);
 
     /* Creates the gadget under the Gadget root. */
@@ -130,11 +130,11 @@ class SetHintCollision : public Gadget {
     void CopyFromOwner(SetAdapter *owner);
     /* Creates the probe of the parameter "form" (flags 0x40100, 10 after them), sets the id of the
      * character info to ID_NONE when there is one, wraps the probe in a new GadgetCharCollision,
-     * binds OnCollision to it and passes "X", -2, "Y" and "Z" to the probe's SetSize. Requires
+     * binds OnCollision to it and passes "X", "Y", "Z" and -2 to the probe's SetSize. Requires
      * "form" in FORM_SPHERE..FORM_CYLINDER (the descriptor's range; other values leave the probe
      * empty) and that both objects could be created, because they are used without checks. The
-     * callback holds this gadget as a raw pointer: m_charCollision, which the gadget owns, must
-     * not call it after the gadget is destroyed. */
+     * callback holds this gadget as a raw pointer: m_charCollision, which the gadget owns, must not
+     * call it after the gadget is destroyed. */
     void CreateCollision();
 
     static const char *s_name;

@@ -19,11 +19,13 @@ class CollisionResultList;
 
 /* The tests of a sphere against a triangle of the land, defined in Game/SweepSphereTriangle.cpp and
  * Game/TestSphereTriangle.cpp, and what they are made of. The names are inferred from the bodies.
+ * The place of radius among the parameters is from the North American Xbox release, which passes
+ * all of them on the stack (0x31B60-0x34CF0); the GameCube passes floats in registers of their own.
  * Pointers must be valid where nothing else is said (unchecked). */
 
-/* The two tests of CollisionManager's SweepSphereInWorld (signatures inferred from its calls and
- * from how the callees read their arguments). It calls SweepSphereTriangle while the sphere moves
- * and TestSphereTriangle, with the motion it started with, once the sphere rests. Both return
+/* The two tests of CollisionManager's SweepSphereInWorld (their types are inferred from its calls
+ * and from how the callees read their arguments). It calls SweepSphereTriangle while the sphere
+ * moves and TestSphereTriangle, with the motion it started with, once the sphere rests. Both return
  * whether the sphere meets the triangle with corners corners[0..2] and fill contactPoint, distance,
  * kind (an edge or a corner for the cases that SweepSphereInWorld builds a direction for) and index
  * (which SweepSphereInWorld sets to -1 first).
@@ -38,16 +40,16 @@ class CollisionResultList;
  * sphere points to const: both read the centre ahead of stores to their local vectors (USA (GUPE8P)
  * 0x80024B34-0x80024B48 before 0x80024B54), which the compiler does only for a parameter that
  * points to const. */
-bool SweepSphereTriangle(const RwSphere *sphere, RwV3d *motion, RwV3d **corners,
+bool SweepSphereTriangle(const RwSphere *sphere, float radius, RwV3d *motion, RwV3d **corners,
                          RwV3d *contactPoint, float *distance, CollisionHitKind *kind, int *index,
-                         SonicteamUSA::System::Collision::CollisionPlaneList *planes, float radius,
+                         SonicteamUSA::System::Collision::CollisionPlaneList *planes,
                          SonicteamUSA::System::Collision::CollisionResultList *previous,
                          bool useObjectHits);
-bool TestSphereTriangle(const RwSphere *sphere, RwV3d **corners, RwV3d *contactPoint,
+bool TestSphereTriangle(const RwSphere *sphere, float radius, RwV3d **corners, RwV3d *contactPoint,
                         float *distance, CollisionHitKind *kind, int *index,
                         SonicteamUSA::System::Collision::CollisionPlaneList *planes,
                         SonicteamUSA::System::Collision::CollisionResultList *previous,
-                        float radius, RwV3d *motion, bool useObjectHits, bool bothSides);
+                        RwV3d *motion, bool useObjectHits, bool bothSides);
 
 /* Moves a sphere of the given radius, whose centre is at offset from a point, along motion until it
  * touches the point. A sphere that touches it already (the squared length of offset is at most the
@@ -56,7 +58,7 @@ bool TestSphereTriangle(const RwSphere *sphere, RwV3d **corners, RwV3d *contactP
  * solves for where the surface meets the point (SolveQuadratic): when a solution lies in [0, 1] it
  * scales motion down to it, stores the radius in distance and returns true, else it returns false.
  * distance may be null. */
-bool SweepSpherePoint(const RwV3d *offset, RwV3d *motion, float *distance, float radius);
+bool SweepSpherePoint(const RwV3d *offset, float radius, RwV3d *motion, float *distance);
 
 /* Moves point along motion and returns whether it meets the segment from the origin to axis. result
  * may be null; otherwise it receives where, which is the first point of the segment it reaches when

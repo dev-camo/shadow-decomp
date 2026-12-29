@@ -150,7 +150,7 @@ void Bomb::Explode() {
 void Bomb::UpdateProbe() {
     if (m_probe.get() != 0) {
         m_probe->SetPosition(m_position);
-        m_probe->SetSize(m_radius, -2, 0.0f, 0.0f);
+        m_probe->SetSize(m_radius, 0.0f, 0.0f, -2);
     }
 }
 

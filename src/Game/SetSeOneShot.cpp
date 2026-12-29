@@ -84,7 +84,7 @@ void SetSeOneShot::ResetFromOwner(SetAdapter *owner) {
     if (m_params.rangeType != previous.rangeType) {
         CreateCollision();
     } else {
-        m_probe->SetSize(m_params.colliParam0, -2, m_params.colliParam1, m_params.colliParam2);
+        m_probe->SetSize(m_params.colliParam0, m_params.colliParam1, m_params.colliParam2, -2);
     }
     m_probe->DrawDebug();
 }
@@ -116,8 +116,8 @@ void SetSeOneShot::CreateCollision() {
     }
     case RANGE_CAPSULE:
         m_probe = CharaColliManagerSingleton::Instance()->CreateCapsule(
-            m_charInfo, 0x50100, CULLING_GROUP_SOUND, 0, g_zeroVector, g_zeroRotation,
-            ROTATE_ORDER_XYZ, m_params.colliParam2, m_params.colliParam0);
+            m_charInfo, m_params.colliParam2, m_params.colliParam0, 0x50100, CULLING_GROUP_SOUND, 0,
+            g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ);
         break;
     case RANGE_CYLINDER:
         m_probe = CharaColliManagerSingleton::Instance()->CreateCylinder(

@@ -141,8 +141,9 @@ class CollisionDetail {
      * CharaColliBody's calls). */
     CollisionDetail(Range::RangeBase *range, const CollisionHitInfo &info);
     /* The tests of a moving sphere pass the squared length of its motion up to the hit as sortKey
-     * (0x800267B0). range is not used. */
-    CollisionDetail(Range::RangeBase *range, const CollisionHitInfo &info, float sortKey);
+     * (0x800267B0). range is not used. The order of the parameters is from the North American Xbox
+     * release (0x35E00). */
+    CollisionDetail(Range::RangeBase *range, float sortKey, const CollisionHitInfo &info);
     /* A result's destructor destroys its detail with this destructor's deleting form (0x800266DC,
      * which does nothing else). */
     ~CollisionDetail();

@@ -264,7 +264,7 @@ bool RangeBox::TestSphere(const Sphere &sphere, CollisionHitInfo *info) {
         return false;
     }
     Vector3 center = m_inverseWorld * sphere.center;
-    bool hit = TestLocalSphere(&center, info, sphere.radius);
+    bool hit = TestLocalSphere(&center, sphere.radius, info);
     if (hit && info != NULL) {
         info->SetPoint(m_world * info->m_point);
         info->SetNormal(m_world.TransformDirection(info->m_normal));
@@ -296,7 +296,7 @@ bool RangeBox::SweepSphere(const Sphere *sphere, Vector3 *motion, CollisionHitIn
         return false;
     }
     Vector3 center = m_inverseWorld * sphere->center;
-    if (TestLocalSphere(&center, info, sphere->radius)) {
+    if (TestLocalSphere(&center, sphere->radius, info)) {
         /* Already touching: no motion. */
         motion->Clear();
         if (info != NULL) {
@@ -327,7 +327,7 @@ bool RangeBox::SweepSphere(const Sphere *sphere, Vector3 *motion, CollisionHitIn
             featureIndex = (z == SIDE_POSITIVE ? 4 : 0) + (y == SIDE_POSITIVE ? 2 : 0) +
                            (x == SIDE_POSITIVE ? 1 : 0);
             Vector3 point = GetCorner(featureIndex);
-            if (SweepSphereSphere(point, sphere, motion, info, 0.0f)) {
+            if (SweepSphereSphere(point, 0.0f, sphere, motion, info)) {
                 if (info != NULL) {
                     info->m_kind = COLLISION_HIT_CORNER;
                     info->m_index = featureIndex;
@@ -348,7 +348,7 @@ bool RangeBox::SweepSphere(const Sphere *sphere, Vector3 *motion, CollisionHitIn
             length = GetHalfSize().x;
         }
         Line edge = GetEdge(featureIndex);
-        if (SweepSphereCapsule(&edge, sphere, motion, info, 0.0f, length)) {
+        if (SweepSphereCapsule(&edge, 0.0f, length, sphere, motion, info)) {
             if (info != NULL) {
                 info->m_kind = COLLISION_HIT_EDGE;
                 info->m_index = featureIndex;
@@ -398,7 +398,7 @@ bool RangeBox::SweepSphere(const Sphere *sphere, Vector3 *motion, CollisionHitIn
                 std::fabs(hitPoint.z) <= halfSize.z) {
                 int index = (hitPoint.y > 0.0f ? 2 : 0) + (hitPoint.x > 0.0f ? 1 : 0);
                 edge = GetEdge(index);
-                if (SweepSphereCapsule(&edge, sphere, motion, info, 0.0f, halfSize.z)) {
+                if (SweepSphereCapsule(&edge, 0.0f, halfSize.z, sphere, motion, info)) {
                     if (info != NULL) {
                         info->m_kind = COLLISION_HIT_EDGE;
                         info->m_index = index;
@@ -413,7 +413,7 @@ bool RangeBox::SweepSphere(const Sphere *sphere, Vector3 *motion, CollisionHitIn
                 std::fabs(hitPoint.z) <= halfSize.z + sphere->radius) {
                 int index = 4 + (hitPoint.z > 0.0f ? 2 : 0) + (hitPoint.x > 0.0f ? 1 : 0);
                 edge = GetEdge(index);
-                if (SweepSphereCapsule(&edge, sphere, motion, info, 0.0f, halfSize.y)) {
+                if (SweepSphereCapsule(&edge, 0.0f, halfSize.y, sphere, motion, info)) {
                     if (info != NULL) {
                         info->m_kind = COLLISION_HIT_EDGE;
                         info->m_index = index;
@@ -433,7 +433,7 @@ bool RangeBox::SweepSphere(const Sphere *sphere, Vector3 *motion, CollisionHitIn
                 int corner = (hitPoint.x >= 0.0f ? 4 : 0) + (hitPoint.y >= 0.0f ? 2 : 0) +
                              (hitPoint.z >= 0.0f ? 1 : 0);
                 Vector3 point = GetCorner(corner);
-                if (SweepSphereSphere(point, sphere, motion, info, 0.0f)) {
+                if (SweepSphereSphere(point, 0.0f, sphere, motion, info)) {
                     if (info != NULL) {
                         info->m_kind = COLLISION_HIT_CORNER;
                         info->m_index = corner;
@@ -485,7 +485,7 @@ bool RangeBox::SweepSphere(const Sphere *sphere, Vector3 *motion, CollisionHitIn
                 std::fabs(hitPoint.z) <= halfSize.z) {
                 int index = (hitPoint.y > 0.0f ? 2 : 0) + (hitPoint.x > 0.0f ? 1 : 0);
                 edge = GetEdge(index);
-                if (SweepSphereCapsule(&edge, sphere, motion, info, 0.0f, halfSize.z)) {
+                if (SweepSphereCapsule(&edge, 0.0f, halfSize.z, sphere, motion, info)) {
                     if (info != NULL) {
                         info->m_kind = COLLISION_HIT_EDGE;
                         info->m_index = index;
@@ -500,7 +500,7 @@ bool RangeBox::SweepSphere(const Sphere *sphere, Vector3 *motion, CollisionHitIn
                 std::fabs(hitPoint.z) <= halfSize.z + sphere->radius) {
                 int index = 8 + (hitPoint.z > 0.0f ? 2 : 0) + (hitPoint.y > 0.0f ? 1 : 0);
                 edge = GetEdge(index);
-                if (SweepSphereCapsule(&edge, sphere, motion, info, 0.0f, halfSize.x)) {
+                if (SweepSphereCapsule(&edge, 0.0f, halfSize.x, sphere, motion, info)) {
                     if (info != NULL) {
                         info->m_kind = COLLISION_HIT_EDGE;
                         info->m_index = index;
@@ -518,7 +518,7 @@ bool RangeBox::SweepSphere(const Sphere *sphere, Vector3 *motion, CollisionHitIn
                 int corner = (hitPoint.x >= 0.0f ? 4 : 0) + (hitPoint.y >= 0.0f ? 2 : 0) +
                              (hitPoint.z >= 0.0f ? 1 : 0);
                 Vector3 point = GetCorner(corner);
-                if (SweepSphereSphere(point, sphere, motion, info, 0.0f)) {
+                if (SweepSphereSphere(point, 0.0f, sphere, motion, info)) {
                     if (info != NULL) {
                         info->m_kind = COLLISION_HIT_CORNER;
                         info->m_index = corner;
@@ -570,7 +570,7 @@ bool RangeBox::SweepSphere(const Sphere *sphere, Vector3 *motion, CollisionHitIn
                 std::fabs(hitPoint.y) <= halfSize.y) {
                 int index = 4 + (hitPoint.z > 0.0f ? 2 : 0) + (hitPoint.x > 0.0f ? 1 : 0);
                 edge = GetEdge(index);
-                if (SweepSphereCapsule(&edge, sphere, motion, info, 0.0f, halfSize.y)) {
+                if (SweepSphereCapsule(&edge, 0.0f, halfSize.y, sphere, motion, info)) {
                     if (info != NULL) {
                         info->m_kind = COLLISION_HIT_EDGE;
                         info->m_index = index;
@@ -585,7 +585,7 @@ bool RangeBox::SweepSphere(const Sphere *sphere, Vector3 *motion, CollisionHitIn
                 std::fabs(hitPoint.y) <= halfSize.y + sphere->radius) {
                 int index = 8 + (hitPoint.z > 0.0f ? 2 : 0) + (hitPoint.y > 0.0f ? 1 : 0);
                 edge = GetEdge(index);
-                if (SweepSphereCapsule(&edge, sphere, motion, info, 0.0f, halfSize.x)) {
+                if (SweepSphereCapsule(&edge, 0.0f, halfSize.x, sphere, motion, info)) {
                     if (info != NULL) {
                         info->m_kind = COLLISION_HIT_EDGE;
                         info->m_index = index;
@@ -603,7 +603,7 @@ bool RangeBox::SweepSphere(const Sphere *sphere, Vector3 *motion, CollisionHitIn
                 int corner = (hitPoint.x >= 0.0f ? 4 : 0) + (hitPoint.y >= 0.0f ? 2 : 0) +
                              (hitPoint.z >= 0.0f ? 1 : 0);
                 Vector3 point = GetCorner(corner);
-                if (SweepSphereSphere(point, sphere, motion, info, 0.0f)) {
+                if (SweepSphereSphere(point, 0.0f, sphere, motion, info)) {
                     if (info != NULL) {
                         info->m_kind = COLLISION_HIT_CORNER;
                         info->m_index = corner;
@@ -676,7 +676,7 @@ void RangeBox::SetSize(float x, float y, float z) {
     UpdateBoundingRadius();
 }
 
-bool RangeBox::TestLocalSphere(const Vector3 *center, CollisionHitInfo *info, float radius) {
+bool RangeBox::TestLocalSphere(const Vector3 *center, float radius, CollisionHitInfo *info) {
     Vector3 halfSize = GetHalfSize();
     int x;
     int y;
@@ -885,7 +885,7 @@ bool RangeBox::TestRangeSphere(RangeBase *range, RangeBase *other) {
     RangeSphere *sphere = static_cast<RangeSphere *>(other);
     if (box->TestBoundingSpheres(sphere)) {
         Vector3 center = box->m_inverseWorld * sphere->m_position;
-        return box->TestLocalSphere(&center, NULL, sphere->GetRadius());
+        return box->TestLocalSphere(&center, sphere->GetRadius(), NULL);
     }
     return false;
 }

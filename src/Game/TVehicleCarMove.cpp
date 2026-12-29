@@ -1209,7 +1209,7 @@ void TVehicleCarMove::fn_801BBFB0(Sphere *sphere, Vector3 *motion, const Sphere 
     Vector3 offset(sphere->center - other->center);
     RwV3d collisionMotion = ToRwV3d(*motion);
     RwV3d collisionOffset = ToRwV3d(offset);
-    SweepSpherePoint(&collisionOffset, &collisionMotion, 0, radius);
+    SweepSpherePoint(&collisionOffset, radius, &collisionMotion, 0);
     *motion = ToVector3(&collisionMotion);
     sphere->center += *motion;
 }

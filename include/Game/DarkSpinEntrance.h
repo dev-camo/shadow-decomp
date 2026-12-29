@@ -28,7 +28,7 @@ class DarkSpinEntrance : public Gadget {
     /* Copies the owner's position and rotation into the character info and reads the radius
      * parameter (name inferred). */
     void ReadOwner(SetAdapter *owner);
-    /* Passes the radius, -2, 0 and 2.5 to the probe's SetSize (name inferred). */
+    /* Passes the radius, 0, 2.5 and -2 to the probe's SetSize (name inferred). */
     void UpdateProbe();
     /* Calls m_charCollision's DrawDebug, then draws a debug capsule that is turned like the
      * character info, with its centre half the radius behind it. The capsule's half length is half

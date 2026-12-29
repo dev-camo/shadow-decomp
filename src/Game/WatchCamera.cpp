@@ -258,7 +258,7 @@ void SetWatchCamera::UpdateProbe() {
 
         m_charCollision->m_probe->SetPosition(position);
         m_charCollision->m_probe->SetRotation(rotation);
-        m_charCollision->m_probe->SetSize(m_params.width, -2, m_params.height, m_params.depth);
+        m_charCollision->m_probe->SetSize(m_params.width, m_params.height, m_params.depth, -2);
     }
 }
 

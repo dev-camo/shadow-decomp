@@ -116,7 +116,7 @@ void SetHintCollision::ResetFromOwner(SetAdapter *owner) {
     }
 
     if (m_charCollision.get() != 0) {
-        m_charCollision->m_probe->SetSize(m_params.x, -2, m_params.y, m_params.z);
+        m_charCollision->m_probe->SetSize(m_params.x, m_params.y, m_params.z, -2);
     }
 }
 
@@ -150,7 +150,7 @@ void SetHintCollision::CreateCollision() {
     m_charCollision = CreateGadgetCharCollision(probe);
     m_charCollision->m_collisionCallback =
         GadgetColliDetectCallback(boost::bind(&SetHintCollision::OnCollision, this, _1));
-    m_charCollision->m_probe->SetSize(m_params.x, -2, m_params.y, m_params.z);
+    m_charCollision->m_probe->SetSize(m_params.x, m_params.y, m_params.z, -2);
 }
 
 void SetHintCollision::CopyFromOwner(SetAdapter *owner) {

@@ -74,7 +74,7 @@ void MonsterControl::UpdateProbe() {
     if (m_charCollision.get() != 0) {
         m_charCollision->m_probe->SetPosition(m_position);
         m_charCollision->m_probe->SetRotation(m_rotation);
-        m_charCollision->m_probe->SetSize(m_params.xLength, -2, m_params.yLength, m_params.zLength);
+        m_charCollision->m_probe->SetSize(m_params.xLength, m_params.yLength, m_params.zLength, -2);
     }
 }
 

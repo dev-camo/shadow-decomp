@@ -124,7 +124,7 @@ void SetDefenseWall::ResetFromOwner(SetAdapter *owner) {
     if (m_charCollision.get() != 0) {
         m_charCollision->m_probe->SetPosition(m_probePosition);
         m_charCollision->m_probe->SetRotation(m_probeRotation);
-        m_charCollision->m_probe->SetSize(m_params.width, -2, m_params.height, m_params.depth);
+        m_charCollision->m_probe->SetSize(m_params.width, m_params.height, m_params.depth, -2);
         m_charCollision->DrawDebug();
     }
 }

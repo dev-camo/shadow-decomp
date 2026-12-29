@@ -125,7 +125,7 @@ void Barrier::UpdateMatrix() {
 void Barrier::UpdateCollision() {
     if (m_probe.get() != 0) {
         m_probe->SetPosition(m_position);
-        m_probe->SetSize(m_scale * s_baseRadius, -2, 0.0f, 0.0f);
+        m_probe->SetSize(m_scale * s_baseRadius, 0.0f, 0.0f, -2);
     }
 }
 

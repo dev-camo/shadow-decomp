@@ -80,7 +80,7 @@ int CharaColliBase::UnkSlot5(float *out0, float *out1, float *out2, u32 selector
     return range->m_type;
 }
 
-void CharaColliBase::SetSize(float x, u32 selector, float y, float z) {
+void CharaColliBase::SetSize(float x, float y, float z, u32 selector) {
     if (selector == -2) {
         UnkSlot8(0)->SetSize(x, y, z);
     } else {

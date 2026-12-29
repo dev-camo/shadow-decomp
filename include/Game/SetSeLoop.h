@@ -63,7 +63,7 @@ class SetSeLoop : public Gadget {
     virtual ~SetSeLoop();
     virtual void UpdateBody(float dt);
     /* Reads the owner again (ReadOwner); creates the probe again when "RangeType" changed,
-     * otherwise passes "ColliParam0", -2, "ColliParam1" and "ColliParam2" to the probe's SetSize;
+     * otherwise passes "ColliParam0", "ColliParam1", "ColliParam2" and -2 to the probe's SetSize;
      * then calls DrawRange. */
     virtual void ResetFromOwner(SetAdapter *owner);
 

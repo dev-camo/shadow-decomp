@@ -353,8 +353,9 @@ namespace SonicteamUSA {
 namespace System {
 namespace Range {
 
-bool RangeCylinder::SweepSphereRim(const Sphere *sphere, Vector3 *motion, const Vector3 *start,
-                                   const Vector3 *delta, CollisionHitInfo *info, float capZ) {
+bool RangeCylinder::SweepSphereRim(float capZ, const Sphere *sphere, Vector3 *motion,
+                                   const Vector3 *start, const Vector3 *delta,
+                                   CollisionHitInfo *info) {
     /* Turn about the axis until the move has no x component; the centre then moves in the y-z
      * plane, along y = slope * z + offset, and meets the torus of the rim where a quartic in z
      * has a root. */
@@ -529,11 +530,11 @@ bool RangeCylinder::SweepSphere(const Sphere *sphere, Vector3 *motion, Collision
     if (std::fabs(delta.x) < 0.0001f && std::fabs(delta.y) < 0.0001f) {
         /* Moving along the axis: only a rim can be hit. */
         if (start.z > 0.0f && delta.z < 0.0f) {
-            return SweepSphereRim(sphere, motion, &start, &delta, info, m_cylinder.GetHalfLength());
+            return SweepSphereRim(m_cylinder.GetHalfLength(), sphere, motion, &start, &delta, info);
         }
         if (start.z < 0.0f && delta.z > 0.0f) {
-            return SweepSphereRim(sphere, motion, &start, &delta, info,
-                                  -m_cylinder.GetHalfLength());
+            return SweepSphereRim(-m_cylinder.GetHalfLength(), sphere, motion, &start, &delta,
+                                  info);
         }
     } else {
         float outerSquared = 0.001f + (sphere->radius + m_cylinder.GetRadius());
@@ -593,7 +594,7 @@ bool RangeCylinder::SweepSphereCaps(const Sphere *sphere, Vector3 *motion, const
             SweepSphereEndCap(sphere, motion, start, end, delta, info)) {
             return true;
         }
-        return SweepSphereRim(sphere, motion, start, delta, info, m_cylinder.GetHalfLength());
+        return SweepSphereRim(m_cylinder.GetHalfLength(), sphere, motion, start, delta, info);
     }
     if (-m_cylinder.GetHalfLength() > start->z - sphere->radius - 0.001f &&
         -m_cylinder.GetHalfLength() < 0.001f + (end->z + sphere->radius)) {
@@ -601,7 +602,7 @@ bool RangeCylinder::SweepSphereCaps(const Sphere *sphere, Vector3 *motion, const
             SweepSphereStartCap(sphere, motion, start, end, delta, info)) {
             return true;
         }
-        return SweepSphereRim(sphere, motion, start, delta, info, -m_cylinder.GetHalfLength());
+        return SweepSphereRim(-m_cylinder.GetHalfLength(), sphere, motion, start, delta, info);
     }
     return false;
 }

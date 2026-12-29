@@ -179,7 +179,7 @@ void EnemyCharaColliModule::fn_801A95F8(bool arg0, bool arg1) {
 
 void EnemyCharaColliModule::fn_801A95B4(float size) {
     if (m_collision) {
-        m_collision->SetSize(size, -2, 0.0f, 0.0f);
+        m_collision->SetSize(size, 0.0f, 0.0f, -2);
     }
 }
 

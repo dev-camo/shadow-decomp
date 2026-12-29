@@ -247,7 +247,7 @@ void Torch::UpdateCollision() {
         Angle3 rotation = ZAxisToRotation(&step);
         m_colli->SetPosition((m_tip + m_lastTip) * 0.5f);
         m_colli->SetRotation(rotation);
-        m_colli->SetSize(s_flameRadius, static_cast<u32>(-2), halfLength, halfLength);
+        m_colli->SetSize(s_flameRadius, halfLength, halfLength, static_cast<u32>(-2));
 
         m_lastTip = m_tip;
     }
@@ -261,9 +261,9 @@ void Torch::SetupCollision() {
     }
 
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
-    m_colli = manager->CreateCapsule(g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ, 0x40000,
-                                     CULLING_GROUP_PLAYER_ATTACK, 0, g_noOwner, g_zeroVector,
-                                     g_zeroRotation, ROTATE_ORDER_XYZ, 0.0f, s_flameRadius);
+    m_colli = manager->CreateCapsule(g_zeroVector, 0.0f, s_flameRadius, g_zeroRotation,
+                                     ROTATE_ORDER_XYZ, 0x40000, CULLING_GROUP_PLAYER_ATTACK, 0,
+                                     g_noOwner, g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ);
     boost::weak_ptr<CharaColliAttack> attackRef = manager->CreateAttack(m_colli);
 
     boost::shared_ptr<CharaColliAttack> attack(attackRef.lock());

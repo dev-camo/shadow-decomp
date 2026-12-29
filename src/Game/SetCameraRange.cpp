@@ -32,13 +32,15 @@ boost::shared_ptr<CharaColliBase> CreateSetCameraColli(const SetCameraRange *ran
         break;
     case SetCameraRange::TYPE_CYLINDER:
         colli = CharaColliManagerSingleton::Instance()->CreateCylinder(
-            range->GetPos(), range->GetRot(), ROTATE_ORDER_YXZ, 0, CULLING_GROUP_AREA, 0, g_noOwner,
-            g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ, range->m_size.v[1], range->m_size.v[0]);
+            range->GetPos(), range->m_size.v[1], range->m_size.v[0], range->GetRot(),
+            ROTATE_ORDER_YXZ, 0, CULLING_GROUP_AREA, 0, g_noOwner, g_zeroVector, g_zeroRotation,
+            ROTATE_ORDER_XYZ);
         break;
     case SetCameraRange::TYPE_CAPSULE:
         colli = CharaColliManagerSingleton::Instance()->CreateCapsule(
-            range->GetPos(), range->GetRot(), ROTATE_ORDER_YXZ, 0, CULLING_GROUP_AREA, 0, g_noOwner,
-            g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ, range->m_size.v[1], range->m_size.v[0]);
+            range->GetPos(), range->m_size.v[1], range->m_size.v[0], range->GetRot(),
+            ROTATE_ORDER_YXZ, 0, CULLING_GROUP_AREA, 0, g_noOwner, g_zeroVector, g_zeroRotation,
+            ROTATE_ORDER_XYZ);
         break;
     case SetCameraRange::TYPE_PLANE:
         colli = CharaColliManagerSingleton::Instance()->CreateBox(

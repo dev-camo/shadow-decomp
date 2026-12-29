@@ -193,11 +193,11 @@ bool IntersectSegments(const Vector3 *point, const Vector3 *motion, const Vector
  * stores, each when not null, the nearest point of the triangle in contactPoint, that point's
  * distance from the centre in distance, and in kind and index where it lies: on the face (index 0),
  * on an edge (0 from corner 0 to 1, 1 from 0 to 2, 2 from 1 to 2) or at the corner index. */
-bool TestSphereTriangle(const RwSphere *sphere, RwV3d **corners, RwV3d *contactPoint,
+bool TestSphereTriangle(const RwSphere *sphere, float radius, RwV3d **corners, RwV3d *contactPoint,
                         float *distance, CollisionHitKind *kind, int *index,
                         CollisionPlaneList *planes,
                         SonicteamUSA::System::Collision::CollisionResultList *previous,
-                        float radius, RwV3d *motion, bool useObjectHits, bool bothSides) {
+                        RwV3d *motion, bool useObjectHits, bool bothSides) {
     RwV3d rel;
     RwV3d edge1;
     RwV3d edge2;

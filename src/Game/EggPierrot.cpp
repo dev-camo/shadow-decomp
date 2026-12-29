@@ -303,7 +303,7 @@ void PierrotBall::Update() {
     if (m_collision) {
         m_collision->SetPosition(center);
         m_collision->SetRotation(m_rotation);
-        m_collision->SetSize(m_radius, -2, 0.0f, 0.0f);
+        m_collision->SetSize(m_radius, 0.0f, 0.0f, -2);
     }
     if (m_target) {
         fn_800CCE38(m_target.get(), center);

@@ -77,7 +77,7 @@ CollisionResultList *CollisionManager::FindHits(const Line *segment, int flags, 
                 BlockPart *part = blockManager->GetPart(index);
                 if (part != 0 && part->collisionWorld != 0) {
                     CollisionResult *hit = FindNearestHitInWorld(part->collisionWorld, segment,
-                                                                 filter, context, 0, 0.0f);
+                                                                 0.0f, filter, context, 0);
                     if (hit != 0) {
                         if (hits == 0) {
                             hits = new CollisionResultList;
@@ -111,8 +111,8 @@ CollisionResult *CollisionManager::FindNearestHit(const Line *segment, int flags
                 BlockPart *part = blockManager->GetPart(index);
                 if (part != 0 && part->collisionWorld != 0) {
                     float fraction;
-                    CollisionResult *hit = FindNearestHitInWorld(part->collisionWorld, &line,
-                                                                 filter, context, &fraction, 0.0f);
+                    CollisionResult *hit = FindNearestHitInWorld(part->collisionWorld, &line, 0.0f,
+                                                                 filter, context, &fraction);
                     if (hit != 0) {
                         if (nearest != 0) {
                             delete nearest;
@@ -200,9 +200,8 @@ CollisionManager::FindHitsAlongMotion(const Sphere *sphere, Vector3 *motion, int
 }
 
 CollisionResult *CollisionManager::FindNearestHitInWorld(RpWorld *rpWorld, const Line *segment,
-                                                         CollisionFilter filter,
-                                                         std::intptr_t context, float *fraction,
-                                                         float length) {
+                                                         float length, CollisionFilter filter,
+                                                         std::intptr_t context, float *fraction) {
     RpIntersection intersection;
     RwLine line;
     RwV3d point;
@@ -275,8 +274,8 @@ CollisionResultList *CollisionManager::FindHitsAlongMotionInWorld(
     bounds.center = ToRwV3d(sphere->center);
     bounds.radius = sphere->radius;
     step = ToRwV3d(*motion);
-    hits = SweepSphereInWorld(rpWorld, &bounds, &step, 0, previous, filter, context, hits,
-                              useObjectHits, bounds.radius);
+    hits = SweepSphereInWorld(rpWorld, &bounds, bounds.radius, &step, 0, previous, filter, context,
+                              hits, useObjectHits);
     *motion = ToVector3(&step);
     return hits;
 }
@@ -638,11 +637,10 @@ static inline float SquaredLength(const RwV3d *vector) {
  * array (fn_80452C04 nonzero) must have a flag word for each triangle in array 0, and a non-null
  * hits passed in must have a first result if the sphere comes to rest, because the range of that
  * result is cast (all unchecked). */
-CollisionResultList *
-CollisionManager::SweepSphereInWorld(RpWorld *rpWorld, RwSphere *sphere, RwV3d *motion,
-                                     CollisionPlaneList *planes, CollisionResultList *previous,
-                                     CollisionFilter filter, std::intptr_t context,
-                                     CollisionResultList *hits, bool useObjectHits, float radius) {
+CollisionResultList *CollisionManager::SweepSphereInWorld(
+    RpWorld *rpWorld, RwSphere *sphere, float radius, RwV3d *motion, CollisionPlaneList *planes,
+    CollisionResultList *previous, CollisionFilter filter, std::intptr_t context,
+    CollisionResultList *hits, bool useObjectHits) {
     RwV3d startMotion = *motion;
     bool resting = false;
     RwBBox box;
@@ -697,13 +695,13 @@ CollisionManager::SweepSphereInWorld(RpWorld *rpWorld, RwSphere *sphere, RwV3d *
 
                 bool found;
                 if (resting) {
-                    found = TestSphereTriangle(sphere, corners, &contactPoint, &distance, &kind,
-                                               &index, planes, previous, radius, &startMotion,
+                    found = TestSphereTriangle(sphere, radius, corners, &contactPoint, &distance,
+                                               &kind, &index, planes, previous, &startMotion,
                                                useObjectHits, false);
                 } else {
-                    found =
-                        SweepSphereTriangle(sphere, motion, corners, &contactPoint, &distance,
-                                            &kind, &index, planes, radius, previous, useObjectHits);
+                    found = SweepSphereTriangle(sphere, radius, motion, corners, &contactPoint,
+                                                &distance, &kind, &index, planes, previous,
+                                                useObjectHits);
                 }
                 if (!found) {
                     continue;
@@ -768,12 +766,12 @@ CollisionManager::SweepSphereInWorld(RpWorld *rpWorld, RwSphere *sphere, RwV3d *
                     /* the direction from the hit to that centre */
                     CollisionHitInfo info(point, (end - point).Normalized(), kind, index, contact,
                                           ToVector3(&collTri.normal), distance, distance - radius);
-                    detail = new CollisionDetail(range, info, SquaredLength(motion));
+                    detail = new CollisionDetail(range, SquaredLength(motion), info);
                 } else {
                     CollisionHitInfo info(ToVector3(&contactPoint), ToVector3(&collTri.normal),
                                           kind, index, contact, Vector3(0.0f, 0.0f, 0.0f), distance,
                                           distance - radius);
-                    detail = new CollisionDetail(range, info, SquaredLength(motion));
+                    detail = new CollisionDetail(range, SquaredLength(motion), info);
                 }
                 CollisionResult *result = new CollisionResult(range, detail, 0);
                 if (hits == 0) {

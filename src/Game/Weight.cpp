@@ -333,7 +333,7 @@ void Weight::ApplyScale() {
         Vector3 size = s_pressSize;
         size.x *= m_params.scaleX;
         size.z *= m_params.scaleZ;
-        m_pressCollision->m_probe->SetSize(size.x, -2, size.y, size.z);
+        m_pressCollision->m_probe->SetSize(size.x, size.y, size.z, -2);
     }
 
     if (m_triggerCollision.get() != 0) {
@@ -341,7 +341,7 @@ void Weight::ApplyScale() {
         size.x *= m_params.scaleX;
         size.y = 0.5f * m_params.height;
         size.z *= m_params.scaleZ;
-        m_triggerCollision->m_probe->SetSize(size.x, -2, size.y, size.z);
+        m_triggerCollision->m_probe->SetSize(size.x, size.y, size.z, -2);
 
         Vector3 offset(0.0f, size.y, 0.0f);
 
