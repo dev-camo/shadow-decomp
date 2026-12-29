@@ -257,7 +257,7 @@ ManagerTask::~ManagerTask() {
         if (Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()
                 ->IsHidden()) {
 #else
-        if (fn_80342284() != 1) {
+        if (PjsError::PadStatusChecker::GetState() != 1) {
 #endif
             g_gameState.currentStage.SetStopped(false);
         }
