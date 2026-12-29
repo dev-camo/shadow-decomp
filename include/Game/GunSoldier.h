@@ -5,7 +5,7 @@
 #include "Game/EnemyShield.h"
 #include "Game/EnemyWeapon.h"
 #include "Game/GunSoldierStateData.h"
-#include "Game/fn_802FA9C0.h"
+#include "Game/GunSoldierVoice.h"
 #include "Game/GunSoldierAI.h"
 #include "Game/EnemyTemplate.h"
 #include <boost/weak_ptr.hpp>
@@ -21,7 +21,7 @@ class GunSoldierBase : public SoldierCommonBase {
     /* Out of line (0x80198638, USA; this class's vtable lists it at 0x08). Before
      * SoldierCommonBase's destructor it calls Release on a live shield and resets m_shield,
      * deletes m_weapon through its vtable pointer at 0x64 when present, clears m_weapon,
-     * and destroys the member at 0x35C and the weak pointer at 0x348. */
+     * and destroys m_voice and m_shield. */
     virtual ~GunSoldierBase();
     // Overrides, in the order of the class's vtable (slots 0x234-0x298 of USA 0x80539BEC); the
     // component each one replaces follows from its adjustor thunk (0x801988E4-0x801989BC).
@@ -67,8 +67,8 @@ class GunSoldierBase : public SoldierCommonBase {
     /* 0x344 */ int field_0x344;
     /* 0x348 */ boost::weak_ptr<EnemyShield> m_shield;
     /* 0x350 */ EnemyWeapon *m_weapon;
-    /* 0x354 */ bool field_0x354;
-    /* 0x355 */ bool field_0x355;
+    /* 0x354 */ bool m_targetInBoundary;
+    /* 0x355 */ bool m_waitVoiceRequested;
     // Set by GunSoldierAI's slot 0x60; while it is set, its slots 0x38 and 0x3C enter the Thanks
     // state. Its only stores write true or false (type and name inferred).
     /* 0x356 */ bool m_recovered;
@@ -77,7 +77,7 @@ class GunSoldierBase : public SoldierCommonBase {
     /* 0x357 */ unsigned char field_0x357;
     // The GunSoldierAI Attack state clears it in its Enter and Exit and when its attack ends.
     /* 0x358 */ unsigned char field_0x358;
-    /* 0x35C */ Unk802FA9C0 field_0x35C;
+    /* 0x35C */ Voice m_voice;
 
   private:
     // Reconstruction safeguard: only a partial view of the class is recovered, so it is not

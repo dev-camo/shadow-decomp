@@ -212,8 +212,8 @@ static const Weapon::Kind::Id s_weaponKinds[7] = {
     Weapon::Kind::AntiTankMissile};
 
 GunSoldierBase::GunSoldierBase()
-    : SoldierCommonBase(ENEMY_GUN_SOLDIER), m_weapon(0), field_0x354(false), field_0x355(false),
-      m_recovered(false), field_0x357(false), field_0x358(false) {
+    : SoldierCommonBase(ENEMY_GUN_SOLDIER), m_weapon(0), m_targetInBoundary(false),
+      m_waitVoiceRequested(false), m_recovered(false), field_0x357(false), field_0x358(false) {
     SetEnemy(this);
     fn_8019B4BC(&lbl_805F5600);
     field_0x344 = 0;
@@ -427,36 +427,37 @@ void GunSoldierBase::SetupDisplay() {
     }
 }
 
-/* Updates the walker, plays the voice for the state when the enemy is inside its boundary (once
- * per entry), otherwise the voice for the current record's type once within range, then moves the
- * weapon with the hand matrix and plays SE_EN013_GUNVOICE1 when the status asks for it. */
+/* When the target enters the boundary, try the slot for the soldier's current state.
+ * Outside the boundary, a soldier other than HINSHI gets one request for either wait
+ * type (radio contact or attack) while the target is closer than 30 m. Moving the weapon
+ * with the hand and playing the damage sound are independent of these requests. */
 void GunSoldierBase::UpdateDisplay(float dt) {
     EnemyWalkerCommon::UpdateDisplay(dt);
     if (IsInBoundary(m_control->GetTargetPosition())) {
-        if (!field_0x354) {
+        if (!m_targetInBoundary) {
             if (field_0x274 == 5) {
-                field_0x35C.RequestOnce(3);
+                m_voice.RequestOnce(Voice::SLOT_HINSHI);
             } else if (m_recovered) {
-                field_0x35C.RequestOnce(4);
+                m_voice.RequestOnce(Voice::SLOT_RECOVERED);
             } else {
-                field_0x35C.RequestOnce(2);
+                m_voice.RequestOnce(Voice::SLOT_TARGET_ENTERED);
             }
-            field_0x354 = true;
+            m_targetInBoundary = true;
         }
     } else {
-        if (!field_0x355 &&
+        if (!m_waitVoiceRequested &&
             GetDistanceSquared(m_control->GetTargetPosition()) < s_reactRangeSquared &&
             field_0x274 != 5) {
-            int type = field_0x288[field_0x280].field_0x14;
-            if (type == 0) {
-                field_0x355 = true;
-                field_0x35C.RequestOnce(0);
-            } else if (type == 1) {
-                field_0x355 = true;
-                field_0x35C.RequestOnce(1);
+            int waitType = field_0x288[field_0x280].field_0x14;
+            if (waitType == 0) {
+                m_waitVoiceRequested = true;
+                m_voice.RequestOnce(Voice::SLOT_RADIO_CONTACT);
+            } else if (waitType == 1) {
+                m_waitVoiceRequested = true;
+                m_voice.RequestOnce(Voice::SLOT_ATTACK);
             }
         }
-        field_0x354 = false;
+        m_targetInBoundary = false;
     }
     if (m_weapon != 0) {
         Matrix34 *matrix = m_display->GetMotion()->GetNodeMatrix(0x18);

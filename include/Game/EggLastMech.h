@@ -538,7 +538,7 @@ class EggLastMech : public EnemyCharInfo, public boost::enable_shared_from_this<
      * Stage::BossEggmanRobbo_0614 and 0x15D in Stage::BossEggmanRobbo_0615 (other stages pass
      * nothing), with Enable called before and Disable after while the messages are disabled. It
      * takes no object. That it is a static member of the boss is inferred, and so is its place in
-     * this file: it is the first function after the stage message file (Game/fn_802FA9C0.cpp), and
+     * this file: it is the first function after the voice file (Game/GunSoldierVoice.cpp), and
      * nothing in the code places it on one side of that boundary. */
     static void ShowMessage(MessageId id);
 
