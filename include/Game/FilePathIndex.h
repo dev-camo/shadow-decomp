@@ -1,22 +1,21 @@
-#ifndef GAME_UNKFILEINDEX_801E2878_H
-#define GAME_UNKFILEINDEX_801E2878_H
+#ifndef GAME_FILEPATHINDEX_H
+#define GAME_FILEPATHINDEX_H
 
 #include <cstring>
 #include "layout_check.h"
 
-/* The paths include files and directories. For each letter, fn_801E2718 searches from
- * g_firstPathByLetter[letter - 'A'] up to the next entry. The final entry is the path count.
- * The names and the grouping in FileList.cpp are inferred from the lookup and initialization. */
+/* The paths include files and directories. For each letter, FileExists searches from
+ * g_firstPathByLetter[letter - 'A'] up to the next entry. The final entry is the path count. The
+ * names and the grouping in FileList.cpp are inferred from the lookup and initialization. */
 extern const char *g_filePaths[];
 extern const int g_filePathCount;
 extern int g_firstPathByLetter[27];
 
-/* The index of the game's file names by first letter (placeholder name, after the function that
- * constructs the only one). Its constructor fills g_firstPathByLetter, so the object needs no
- * data members. */
-class UnkFileIndex_801E2878 {
+/* The index of the disc's paths by first letter (name inferred). Its constructor fills
+ * g_firstPathByLetter, so the object needs no data members. */
+class FilePathIndex {
   public:
-    UnkFileIndex_801E2878() {
+    FilePathIndex() {
         memset(g_firstPathByLetter, 0xFF, sizeof(g_firstPathByLetter));
 
         for (int i = g_filePathCount - 1; i >= 0; i--) {

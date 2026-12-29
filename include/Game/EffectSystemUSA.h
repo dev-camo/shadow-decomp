@@ -41,7 +41,7 @@ namespace Effect {
 namespace PJS {
 
 /* Effect::PJS::EffectSystemPJS (class and base names from RTTI): the effect system that
- * fn_801E2234 creates. It adds no members (it is allocated with 0x10 bytes) and overrides
+ * InitializeGame creates. It adds no members (it is allocated with 0x10 bytes) and overrides
  * nothing: every slot of its virtual table holds EffectSystemUSA's function. */
 class EffectSystemPJS : public SonicteamUSA::System::Effect::EffectSystemUSA {};
 CHECK_SIZEOF(EffectSystemPJS, 0x10);

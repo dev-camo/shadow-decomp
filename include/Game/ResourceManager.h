@@ -54,7 +54,7 @@ class ResourceManager : public Sonicteam::System::Singleton<ResourceManager> {
     /* 0x00 */ std::map<int, Resource *> m_resources;
     /* 0x10 */ int m_loadingCount;
     /* The first key that Register(Resource *) tries. The game sets it to RESOURCE_KEY_COUNT at
-     * start-up (fn_801E2234). */
+     * start-up (InitializeGame). */
     /* 0x14 */ int m_firstFreeKey;
 };
 CHECK_SIZEOF(ResourceManager, 0x18);

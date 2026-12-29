@@ -89,7 +89,7 @@ class TPauseManager : public Task, public HandleUser {
 
     /* The manager, or null until Create has made it (name inferred). It is an inline function: the
      * GameCube releases have its one copy behind folderPause's constructor (0x800BADE8 in USA
-     * (GUPE8P)), the PS2 release (SLUS-21261) behind fn_801E1EB8 of GameSystem.cpp (0x2CC9A0). */
+     * (GUPE8P)), the PS2 release (SLUS-21261) behind UpdateGame of GameSystem.cpp (0x2CC9A0). */
     static TPauseManager *Instance() {
         return s_instance;
     }

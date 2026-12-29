@@ -43,7 +43,7 @@
 #include "Game/Target.h"
 #include "Game/Task.h"
 #include "Game/CharCommandManager.h"
-#include "Game/UnkFileIndex_801E2878.h"
+#include "Game/FilePathIndex.h"
 #include "Game/FileManager.h"
 #include "Game/StageCameraSystem.h"
 #include "Game/UnkHandleTable_80045E58.h"
@@ -183,7 +183,7 @@ extern "C" void CreateSingletons(void) {
     UnkObject_801E68A4::Instance();
     UnkObject_801DDE9C::Instance();
     UnkRegistry_801DE414Singleton::Instance();
-    Singleton<UnkFileIndex_801E2878, CreateStatic<UnkFileIndex_801E2878> >::Instance();
+    Singleton<FilePathIndex, CreateStatic<FilePathIndex> >::Instance();
     TGameDefaultParam::Instance();
     GamePeripheralSingleton::Instance();
     Singleton<UnkObject_801E29CC, CreateStatic<UnkObject_801E29CC> >::Instance();

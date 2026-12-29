@@ -45,15 +45,15 @@ class UnkObject_801E59B8 : public Sonicteam::System::Singleton<UnkObject_801E59B
     Mode GetStartMode(int arg);
     /* Stores mode in m_nextMode as the next mode. */
     void SetNextMode(Mode mode);
-    /* Calls ChangeMode(m_nextMode). The frame loop (fn_801E1EB8) calls it after deleting the ended
+    /* Calls ChangeMode(m_nextMode). The frame loop (UpdateGame) calls it after deleting the ended
      * GameSystem and uses the new current one on the next frame without a null test, so m_nextMode
      * must hold MODE_WAITINIT, MODE_ADVERTISE or MODE_STAGESEQUENCE by then. */
     void ChangeToNextMode();
     /* Creates the GameSystem that mode selects and clears m_nextMode. Only MODE_WAITINIT
      * (WaitInitialize), MODE_ADVERTISE (Advertise) and MODE_STAGESEQUENCE (StageSequence::Manager)
      * construct anything; any other mode, and the value 13 that has a case of its own, creates
-     * nothing, and m_nextMode is cleared in every case. fn_801E2234 calls it with MODE_WAITINIT to
-     * create the first GameSystem. */
+     * nothing, and m_nextMode is cleared in every case. InitializeGame calls it with MODE_WAITINIT
+     * to create the first GameSystem. */
     void ChangeMode(Mode mode);
 
     /* 0x0 */ Mode m_nextMode; /* the next mode */
@@ -62,9 +62,9 @@ class UnkObject_801E59B8 : public Sonicteam::System::Singleton<UnkObject_801E59B
 CHECK_SIZEOF(UnkObject_801E59B8, 0x8);
 
 /* Calls 85 different singleton accessors and other start-up functions in a fixed order, 104 calls
- * in all (fn_801E2234 calls it at start-up). Nineteen are called twice, among them the LightColli
- * manager's accessor and GadgetMultiTrigerManagerSingleton::Instance. Each accessor creates its
- * object on first use, so a repeated call returns the object the first call created. */
+ * in all (InitializeGame calls it at start-up). Nineteen are called twice, among them the
+ * LightColli manager's accessor and GadgetMultiTrigerManagerSingleton::Instance. Each accessor
+ * creates its object on first use, so a repeated call returns the object the first call created. */
 extern "C" void CreateSingletons(void);
 
 #endif

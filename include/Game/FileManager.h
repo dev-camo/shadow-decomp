@@ -57,8 +57,8 @@ class FileManager : public Sonicteam::System::Singleton<FileManager> {
 
     /* 0x0 */ Task *m_parent; /* the parent of TBGReadManager and TFileControlAsycManager */
     /* The existence check that LoadAsync and the callers apply to a path before they read it:
-     * Exists, from the constructor, until fn_801E2234 replaces it with the check against the list
-     * of the files on the disc (fn_801E2718 in Game/GameSystem.cpp). */
+     * Exists, from the constructor, until InitializeGame replaces it with the check against the
+     * list of the files on the disc (FileExists in Game/GameSystem.cpp). */
     /* 0x4 */ bool (*m_exists)(const char *path);
 
   private:

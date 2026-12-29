@@ -17,7 +17,7 @@ Advertise::Advertise() {
 
 Advertise::~Advertise() {}
 
-bool Advertise::UnkSlot1() {
+bool Advertise::Initialize() {
     m_finished = 0;
     AudioManager::Instance()->SetStageSE(Stage::None, 0, 0);
     switch (g_gameState.buildSettings.rom) {
@@ -33,16 +33,16 @@ bool Advertise::UnkSlot1() {
     return true;
 }
 
-int Advertise::UnkSlot2() {
+int Advertise::Update() {
     return m_finished ? 1 : 0;
 }
 
 /* Lifecycle prerequisite (unresolved): the original loads m_task unconditionally at USA 0x801D3044
- * even though the constructor leaves m_task uninitialized and UnkSlot1 writes it only when the ROM
- * kind is ALPHA, BETA or FINAL. What guarantees a valid pointer or null before UnkSlot3 runs (e.g.
- * caller zero-initialization or restricting entry to those kinds) is unresolved; native behavior
- * is preserved. */
-bool Advertise::UnkSlot3() {
+ * even though the constructor leaves m_task uninitialized and Initialize writes it only when the
+ * ROM kind is ALPHA, BETA or FINAL. What guarantees a valid pointer or null before Finalize runs
+ * (e.g. caller zero-initialization or restricting entry to those kinds) is unresolved; native
+ * behavior is preserved. */
+bool Advertise::Finalize() {
     if (m_task != 0) {
         m_task->Finish();
     }
@@ -51,14 +51,14 @@ bool Advertise::UnkSlot3() {
     return true;
 }
 
-void Advertise::UnkSlot4() {
+void Advertise::RequestExit() {
     m_finished = 1;
 }
 
 bool FinishAdvertise() {
-    Advertise *adv = dynamic_cast<Advertise *>(g_unk805EF9A8);
+    Advertise *adv = dynamic_cast<Advertise *>(g_gameSystem);
     if (adv != 0) {
-        adv->UnkSlot4();
+        adv->RequestExit();
         return true;
     }
     return false;

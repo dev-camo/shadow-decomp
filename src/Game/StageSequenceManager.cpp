@@ -31,7 +31,7 @@ Manager::Mode Manager::GetCurrentMode() {
     return s_currentMode;
 }
 
-bool Manager::UnkSlot1() {
+bool Manager::Initialize() {
     switch (s_nextMode) {
     case MODE_NONE:
         m_phase.reset();
@@ -96,20 +96,20 @@ bool Manager::UnkSlot1() {
     return true;
 }
 
-int Manager::UnkSlot2() {
+int Manager::Update() {
     if (m_phase.get() != 0 && m_phase->Update()) {
         return 0;
     }
     return 1;
 }
 
-bool Manager::UnkSlot3() {
+bool Manager::Finalize() {
     s_nextMode = MODE_NONE;
     UnkObject_801E59B8::Instance()->SelectStartMode();
     return true;
 }
 
-void Manager::UnkSlot4() {
+void Manager::RequestExit() {
     if (m_phase.get() != 0) {
         m_phase->RequestExit();
     }

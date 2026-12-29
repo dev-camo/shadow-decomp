@@ -67,7 +67,7 @@ static RwBool Initialize3D(void *displayID) {
         return FALSE;
     }
 
-    if (!fn_801E2234()) {
+    if (!InitializeGame()) {
         return FALSE;
     }
 
@@ -76,7 +76,7 @@ static RwBool Initialize3D(void *displayID) {
 
 /* Shuts the game's systems down, destroys the debug charset and closes RenderWare. */
 static void Terminate3D(void) {
-    if (fn_801E21E4()) {
+    if (FinalizeGame()) {
         if (charSet_Debug != NULL) {
             RwRasterDestroy(charSet_Debug);
         }
@@ -137,7 +137,7 @@ RsEventResult AppEventHandler(RsEvent event, void *param) {
     case RS_EVENT_BEFORE_ENGINE_OPEN:
         return RS_EVENT_HANDLED;
     case RS_EVENT_FRAME:
-        if (!fn_801E1EB8()) {
+        if (!UpdateGame()) {
             RsGlobal.quit = TRUE;
         }
         return RS_EVENT_HANDLED;

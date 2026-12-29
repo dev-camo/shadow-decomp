@@ -4,7 +4,7 @@
 #include "Game/Task.h"
 #include "layout_check.h"
 
-/* The task that updates the pad input every frame (class name from RTTI). fn_801E2234 creates it
+/* The task that updates the pad input every frame (class name from RTTI). InitializeGame creates it
  * after GamePeripheral::Initialize has set up the peripheral managers. */
 class GamePeripheralTask : public Task {
   public:

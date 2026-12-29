@@ -1,6 +1,6 @@
-/* GameSystem (class name from RTTI; file name inferred from it): the base of the game's modes,
- * the set-up and shutdown of the game's systems (fn_801E2234 and fn_801E21E4) and the frame step
- * with its frame timing (fn_801E1EB8 and UpdateFrameTime). */
+/* GameSystem (class name from RTTI; file name inferred from it): the base of the game's modes, the
+ * set-up and shutdown of the game's systems (InitializeGame and FinalizeGame) and the frame step
+ * with its frame timing (UpdateGame and UpdateFrameTime). */
 #include "Game/GameSystem.h"
 #include <cstring>
 #include "Game/AudioLoopManagerTask.h"
@@ -25,7 +25,7 @@
 #include "Game/TPerfomance.h"
 #include "Game/Task.h"
 #include "Game/TextureUVAnimManagerTask.h"
-#include "Game/UnkFileIndex_801E2878.h"
+#include "Game/FilePathIndex.h"
 #include "Game/FileManager.h"
 #include "Game/TOneFile.h"
 #include "Game/GameState.h"
@@ -62,8 +62,8 @@
 
 using SonicteamUSA::System::Camera::CameraScreenManager;
 
-GameSystem *g_unk805EF9A8;
-/* Whether the current GameSystem's UnkSlot1 has returned true (name inferred). */
+GameSystem *g_gameSystem;
+/* Whether the current GameSystem's Initialize has returned true (name inferred). */
 static u8 l_started;
 /* The time of the last frame in seconds: a whole number of frame periods, or l_fixedFrameTime
  * when that is above 0, limited to the range from one period to maxFrameCount periods (name
@@ -78,21 +78,21 @@ static float l_fixedFrameTime;
 /* Definitions are in reverse address order for MWCC's -inline deferred emission. */
 
 GameSystem::GameSystem() {
-    g_unk805EF9A8 = this;
+    g_gameSystem = this;
     l_started = false;
     l_fixedFrameTime = 0.0f;
 }
 
 GameSystem::~GameSystem() {
-    g_unk805EF9A8 = 0;
+    g_gameSystem = 0;
     l_started = false;
 }
 
 /* Tests files and directories against the disc path list. The copy converts lower-case letters to
  * upper case and backslashes to slashes. A path of 0x80 characters or more leaves no room for the
  * terminator. A first character below 'A' selects the 'A' range. The upper bound 'Z' is unchecked.
- * fn_801E2234 makes this the file manager's m_exists. */
-extern "C" inline bool fn_801E2718(const char *path) {
+ * InitializeGame makes this the file manager's m_exists. */
+inline bool FileExists(const char *path) {
     char name[0x80];
     for (int i = 0; i < 0x80; i++) {
         if (path[i] >= 'a' && path[i] <= 'z') {
@@ -132,9 +132,9 @@ extern "C" inline bool fn_801E2718(const char *path) {
     return false;
 }
 
-/* Stores the current video mode's size, depth, refresh rate and flag bits in g_gameState (see
- * the members' comments); does nothing when there is no current mode. The helper and its name are
- * inferred: fn_801E2234 and fn_801E1EB8 both contain this code, and writing it out in each gives
+/* Stores the current video mode's size, depth, refresh rate and flag bits in g_gameState (see the
+ * members' comments); does nothing when there is no current mode. The helper and its name are
+ * inferred: InitializeGame and UpdateGame both contain this code, and writing it out in each gives
  * the same bytes. */
 static inline void UpdateVideoMode() {
     GameState *global = &g_gameState;
@@ -165,7 +165,7 @@ static inline void UpdateVideoMode() {
 }
 
 /* Sets up the game's systems, tasks and singletons once at start-up and returns true. */
-bool fn_801E2234(void) {
+bool InitializeGame() {
     UpdateVideoMode();
     Sonicteam::System::Singleton<UnkObject_80359424,
                                  Sonicteam::System::CreateStatic<UnkObject_80359424> >::Instance();
@@ -183,12 +183,12 @@ bool fn_801E2234(void) {
     TGameDefaultParam::Instance()->Reset();
     TGameDefaultParam::Instance()->LoadFile("nukkoro.inf");
     TGameDefaultParam::Instance()->LoadFile("nukkoro2.inf");
-    Sonicteam::System::Singleton<
-        UnkFileIndex_801E2878, Sonicteam::System::CreateStatic<UnkFileIndex_801E2878> >::Instance();
+    Sonicteam::System::Singleton<FilePathIndex,
+                                 Sonicteam::System::CreateStatic<FilePathIndex> >::Instance();
 
     FileManager *file_manager = FileManager::Instance();
 
-    file_manager->m_exists = fn_801E2718;
+    file_manager->m_exists = FileExists;
     g_gameState.Init();
     g_oneFileTaskParent = TaskManager::Instance()->GetTaskRoot(TaskRoot::System);
     GamePeripheralSingleton::Instance()->Initialize();
@@ -250,7 +250,7 @@ bool fn_801E2234(void) {
 }
 
 /* Shuts the game's systems down and returns true. */
-bool fn_801E21E4(void) {
+bool FinalizeGame() {
     Rt2dClose();
     FinalizeMovieSystem();
     FinalizeFade();
@@ -262,22 +262,22 @@ bool fn_801E21E4(void) {
     return true;
 }
 
-/* Runs one frame and returns true, or false while the current GameSystem's UnkSlot1 still returns
- * false. Until UnkSlot1 has returned true, a call only tries it again and, on success, updates
- * the tasks. Afterwards each call measures the frame time, updates the tasks and the pause
- * manager and asks UnkSlot2 whether the GameSystem has ended; when it has, the GameSystem is
- * deleted, the tasks are updated three more times and ChangeToNextMode creates the next one.
+/* Runs one frame and returns true, or false while the current GameSystem's Initialize still returns
+ * false. Until Initialize has returned true, a call only tries it again and, on success, updates
+ * the tasks. Afterwards each call measures the frame time, updates the tasks and the pause manager
+ * and asks Update whether the GameSystem has ended; when it has, the GameSystem is deleted, the
+ * tasks are updated three more times and ChangeToNextMode creates the next one.
  *
- * g_unk805EF9A8 is used without a null test, so a live current GameSystem must exist before the
- * first call (fn_801E2234 has ChangeMode create it).
+ * g_gameSystem is used without a null test, so a live current GameSystem must exist before the
+ * first call (InitializeGame has ChangeMode create it).
  *
- * Original behaviour: when UnkSlot3 returns false, the function loops forever. */
-bool fn_801E1EB8(void) {
+ * Original behaviour: when Finalize returns false, the function loops forever. */
+bool UpdateGame() {
     HandleResetButton(!g_gameState.canReset);
     g_gameState.canReset = true;
 
     if (!l_started) {
-        if (!g_unk805EF9A8->UnkSlot1()) {
+        if (!g_gameSystem->Initialize()) {
             return false;
         }
 
@@ -305,14 +305,14 @@ bool fn_801E1EB8(void) {
     TaskManager::Instance()->Update(l_frameTime);
     TPauseManager::Instance()->ApplyRequest();
 
-    if (g_unk805EF9A8->UnkSlot2()) {
-        if (!g_unk805EF9A8->UnkSlot3()) {
+    if (g_gameSystem->Update()) {
+        if (!g_gameSystem->Finalize()) {
             for (;;) {
             }
         }
 
-        delete g_unk805EF9A8;
-        g_unk805EF9A8 = 0;
+        delete g_gameSystem;
+        g_gameSystem = 0;
         TaskManager::Instance()->Update(l_frameTime);
         TaskManager::Instance()->Update(l_frameTime);
         TaskManager::Instance()->Update(l_frameTime);
@@ -343,7 +343,7 @@ static inline u64 RoundUpToPeriod(u64 time, int period) {
  * refreshRate must hold a valid rate before the first call (above 0 and small enough to give a
  * period of at least 1): the period is computed from 1 / refreshRate and then used as an integer
  * divisor, and UpdateVideoMode leaves refreshRate as it is when there is no current video mode. */
-void UpdateFrameTime(void) {
+void UpdateFrameTime() {
     /* Set until the first call has taken the current time as the previous frame's. */
     static bool first = true;
     static u64 last_time;
