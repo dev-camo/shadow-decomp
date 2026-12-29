@@ -297,34 +297,35 @@ bool SweepSphereSphere(const Vector3 &center, const Sphere *sphere, Vector3 *mot
         }
         return true;
     }
-    /* Bit 0: the first root lies in [0, 1]; bit 1: the second does. */
+    /* Which of the roots lie on the motion. */
+    enum { ROOT_0 = 1, ROOT_1 = 2 };
     int roots = 0;
     float along = Dot(offset, *motion);
     float motionSq = Dot(*motion, *motion);
     if (along >= 0.0f) {
         return false;
     }
-    float first;
-    float second;
-    if (SolveQuadratic(&first, &second, motionSq, 2.0f * along, distanceSq - reachSq)) {
-        if (0.0f <= first && first <= 1.0f) {
-            roots = 1;
+    float root0;
+    float root1;
+    if (SolveQuadratic(&root0, &root1, motionSq, 2.0f * along, distanceSq - reachSq)) {
+        if (0.0f <= root0 && root0 <= 1.0f) {
+            roots = ROOT_0;
         }
-        if (0.0f <= second && second <= 1.0f) {
-            roots |= 2;
+        if (0.0f <= root1 && root1 <= 1.0f) {
+            roots |= ROOT_1;
         }
         if (roots == 0) {
             return false;
         }
         switch (roots) {
-        case 1:
-            *motion *= first;
+        case ROOT_0:
+            *motion *= root0;
             break;
-        case 2:
-            *motion *= second;
+        case ROOT_1:
+            *motion *= root1;
             break;
-        case 3:
-            *motion *= first < second ? first : second;
+        case ROOT_0 | ROOT_1:
+            *motion *= root0 < root1 ? root0 : root1;
             break;
         }
         if (info != NULL) {

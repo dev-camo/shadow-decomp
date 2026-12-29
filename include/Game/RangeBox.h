@@ -23,6 +23,39 @@ struct RangeDesc;
  * GetCorner are its own. RangeBase describes the others. */
 class RangeBox : public RangeBase {
   public:
+    /* Where a point lies along one axis of the box. The names of these three enumerations are
+     * inferred. */
+    enum Side { SIDE_NEGATIVE = 0, SIDE_INSIDE = 1, SIDE_POSITIVE = 2 };
+    /* Where a point lies in relation to the whole box: x + 3 * y + 9 * z, with a Side for each
+     * axis. The corners have the numbers of GetCorner; the regions that are not listed lie beyond
+     * the edges. */
+    enum Region {
+        REGION_CORNER_0 = 0,
+        REGION_CORNER_1 = 2,
+        REGION_FACE_NEGATIVE_Z = 4,
+        REGION_CORNER_2 = 6,
+        REGION_CORNER_3 = 8,
+        REGION_FACE_NEGATIVE_Y = 10,
+        REGION_FACE_NEGATIVE_X = 12,
+        REGION_INSIDE = 13,
+        REGION_FACE_POSITIVE_X = 14,
+        REGION_FACE_POSITIVE_Y = 16,
+        REGION_CORNER_4 = 18,
+        REGION_CORNER_5 = 20,
+        REGION_FACE_POSITIVE_Z = 22,
+        REGION_CORNER_6 = 24,
+        REGION_CORNER_7 = 26
+    };
+    /* The numbers of the faces in the hits of SweepSphere. */
+    enum Face {
+        FACE_NEGATIVE_X = 0,
+        FACE_POSITIVE_X = 1,
+        FACE_NEGATIVE_Y = 2,
+        FACE_POSITIVE_Y = 3,
+        FACE_NEGATIVE_Z = 4,
+        FACE_POSITIVE_Z = 5
+    };
+
     /* desc.shape.data must point to a RangeBoxShape, unchecked. */
     RangeBox(const RangeDesc &desc, const Vector3 *position, const Angle3 *rotation,
              RotateOrder order, boost::weak_ptr<CharaColli::CharaColliBase> owner);
@@ -72,22 +105,21 @@ class RangeBox : public RangeBase {
     void SetHalfSize(const Vector3 *halfSize) {
         m_box.m_halfSize = ToRwV3d(*halfSize);
     }
-    /* Clamps value to -limit..limit and stores in region whether it lay below (0), inside (1) or
-     * above (2) that range. */
-    float ClampAxis(float value, float limit, int *region) {
+    /* Clamps value to -limit..limit and stores in side where it lay (Side). */
+    float ClampAxis(float value, float limit, int *side) {
         if (limit < value) {
-            *region = 2;
+            *side = SIDE_POSITIVE;
             return limit;
         }
         if (value < -limit) {
-            *region = 0;
+            *side = SIDE_NEGATIVE;
             return -limit;
         }
-        *region = 1;
+        *side = SIDE_INSIDE;
         return value;
     }
-    /* Tells for each axis whether point, in the box's own space, lies below (0), inside (1) or
-     * above (2) the box, and the region of all three: x + 3 * y + 9 * z. */
+    /* Tells where point, in the box's own space, lies along each axis (Side) and in relation to the
+     * whole box (Region). */
     void ClassifyPoint(const Vector3 *point, int *x, int *y, int *z, int *region);
     /* The tests of a sphere and of a line in the box's own space, for the functions without
      * "Local", which turn the hit back. info may be null (see TestLine). */

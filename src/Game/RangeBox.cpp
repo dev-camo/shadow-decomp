@@ -32,16 +32,18 @@ RangeBoxShape::RangeBoxShape(const Vector3 &center, const Vector3 &halfSize, con
 
 namespace {
 
-/* The axis (0 x, 1 y, 2 z) of the smallest of three values (name inferred). Matching workaround:
- * TestLocalSphere chooses an axis twice (USA (GUPE8P) 0x8002A88C and 0x8002A9B8) by setting a
- * register to 2, 0 or 1 and then switching on it; only this inline helper gives that code, while
- * the same choice written into a local variable in place schedules the comparisons differently. The
- * pattern appears nowhere else in the range code, so the helper stays in this file. */
-inline int SmallestAxis(float x, float y, float z) {
+enum Axis { AXIS_X, AXIS_Y, AXIS_Z };
+
+/* The axis of the smallest of three values (names inferred). Matching workaround: TestLocalSphere
+ * chooses an axis twice (USA (GUPE8P) 0x8002A88C and 0x8002A9B8) by setting a register to 2, 0 or 1
+ * and then switching on it; only this inline helper gives that code, while the same choice written
+ * into a local variable in place schedules the comparisons differently. The pattern appears nowhere
+ * else in the range code, so the helper stays in this file. */
+inline Axis SmallestAxis(float x, float y, float z) {
     if (x < y) {
-        return (z < x) ? 2 : 0;
+        return (z < x) ? AXIS_Z : AXIS_X;
     }
-    return (z < y) ? 2 : 1;
+    return (z < y) ? AXIS_Z : AXIS_Y;
 }
 
 /* The tests of the first DetectIntersectionByMyMethods, by the type of the other range. */
@@ -124,16 +126,16 @@ bool RangeBox::TestLocalLine(const Line *segment, CollisionHitInfo *info) {
     ClassifyPoint(&segment->end, &endX, &endY, &endZ, &endRegion);
 
     /* Both ends beyond the same face: no hit. */
-    if ((startX != 1 && startX == endX) || (startY != 1 && startY == endY) ||
-        (startZ != 1 && startZ == endZ)) {
+    if ((startX != SIDE_INSIDE && startX == endX) || (startY != SIDE_INSIDE && startY == endY) ||
+        (startZ != SIDE_INSIDE && startZ == endZ)) {
         return false;
     }
-    if (endRegion == 13 && info == NULL) {
+    if (endRegion == REGION_INSIDE && info == NULL) {
         return true;
     }
 
     Vector3 direction = segment->end - segment->start;
-    if (startRegion == 13) {
+    if (startRegion == REGION_INSIDE) {
         /* The segment starts inside the box. */
         if (info != NULL) {
             info->SetPoint(segment->start);
@@ -146,9 +148,12 @@ bool RangeBox::TestLocalLine(const Line *segment, CollisionHitInfo *info) {
     }
 
     Vector3 halfSize = GetHalfSize();
-    if ((startRegion == 12 && endRegion == 14) || (startRegion == 14 && endRegion == 12) ||
-        (startRegion == 10 && endRegion == 16) || (startRegion == 16 && endRegion == 10) ||
-        (startRegion == 4 && endRegion == 22) || (startRegion == 22 && endRegion == 4)) {
+    if ((startRegion == REGION_FACE_NEGATIVE_X && endRegion == REGION_FACE_POSITIVE_X) ||
+        (startRegion == REGION_FACE_POSITIVE_X && endRegion == REGION_FACE_NEGATIVE_X) ||
+        (startRegion == REGION_FACE_NEGATIVE_Y && endRegion == REGION_FACE_POSITIVE_Y) ||
+        (startRegion == REGION_FACE_POSITIVE_Y && endRegion == REGION_FACE_NEGATIVE_Y) ||
+        (startRegion == REGION_FACE_NEGATIVE_Z && endRegion == REGION_FACE_POSITIVE_Z) ||
+        (startRegion == REGION_FACE_POSITIVE_Z && endRegion == REGION_FACE_NEGATIVE_Z)) {
         /* The segment crosses the box from one face to the opposite face. */
         if (info != NULL) {
             float t;
@@ -156,28 +161,33 @@ bool RangeBox::TestLocalLine(const Line *segment, CollisionHitInfo *info) {
             /* One of the three branches always sets t, which the compiler cannot see. */
             t = 0.0f;
 #endif
-            if (startRegion == 12 || startRegion == 14) {
-                t = ((startX == 0 ? -halfSize.x : halfSize.x) - segment->start.x) / direction.x;
-                if (startRegion == 12) {
+            if (startRegion == REGION_FACE_NEGATIVE_X || startRegion == REGION_FACE_POSITIVE_X) {
+                t = ((startX == SIDE_NEGATIVE ? -halfSize.x : halfSize.x) - segment->start.x) /
+                    direction.x;
+                if (startRegion == REGION_FACE_NEGATIVE_X) {
                     info->SetNormal(Vector3(-1.0f, 0.0f, 0.0f));
                 }
-                if (startRegion == 14) {
+                if (startRegion == REGION_FACE_POSITIVE_X) {
                     info->SetNormal(Vector3(1.0f, 0.0f, 0.0f));
                 }
-            } else if (startRegion == 10 || startRegion == 16) {
-                t = ((startY == 0 ? -halfSize.y : halfSize.y) - segment->start.y) / direction.y;
-                if (startRegion == 10) {
+            } else if (startRegion == REGION_FACE_NEGATIVE_Y ||
+                       startRegion == REGION_FACE_POSITIVE_Y) {
+                t = ((startY == SIDE_NEGATIVE ? -halfSize.y : halfSize.y) - segment->start.y) /
+                    direction.y;
+                if (startRegion == REGION_FACE_NEGATIVE_Y) {
                     info->SetNormal(Vector3(0.0f, -1.0f, 0.0f));
                 }
-                if (startRegion == 16) {
+                if (startRegion == REGION_FACE_POSITIVE_Y) {
                     info->SetNormal(Vector3(0.0f, 1.0f, 0.0f));
                 }
-            } else if (startRegion == 4 || startRegion == 22) {
-                t = ((startZ == 0 ? -halfSize.z : halfSize.z) - segment->start.z) / direction.z;
-                if (startRegion == 4) {
+            } else if (startRegion == REGION_FACE_NEGATIVE_Z ||
+                       startRegion == REGION_FACE_POSITIVE_Z) {
+                t = ((startZ == SIDE_NEGATIVE ? -halfSize.z : halfSize.z) - segment->start.z) /
+                    direction.z;
+                if (startRegion == REGION_FACE_NEGATIVE_Z) {
                     info->SetNormal(Vector3(0.0f, 0.0f, -1.0f));
                 }
-                if (startRegion == 22) {
+                if (startRegion == REGION_FACE_POSITIVE_Z) {
                     info->SetNormal(Vector3(0.0f, 0.0f, 1.0f));
                 }
             }
@@ -191,52 +201,55 @@ bool RangeBox::TestLocalLine(const Line *segment, CollisionHitInfo *info) {
 
     /* Otherwise the segment can enter through a face on the start's side: test each such face's
      * plane. These tests store into info without a null test. */
-    if (startX == 0 || startX == 2) {
-        float t = ((startX == 0 ? -halfSize.x : halfSize.x) - segment->start.x) / direction.x;
+    if (startX == SIDE_NEGATIVE || startX == SIDE_POSITIVE) {
+        float t =
+            ((startX == SIDE_NEGATIVE ? -halfSize.x : halfSize.x) - segment->start.x) / direction.x;
         Vector3 hit = segment->start + direction * t;
         if (std::fabs(hit.y) < halfSize.y && std::fabs(hit.z) < halfSize.z) {
             info->SetPoint(hit);
             info->m_distance = t * direction.Length();
             info->SetSeparation(info->GetDistance());
             info->m_kind = COLLISION_HIT_FACE;
-            if (startX == 0) {
+            if (startX == SIDE_NEGATIVE) {
                 info->SetNormal(Vector3(-1.0f, 0.0f, 0.0f));
             }
-            if (startX == 2) {
+            if (startX == SIDE_POSITIVE) {
                 info->SetNormal(Vector3(1.0f, 0.0f, 0.0f));
             }
             return true;
         }
     }
-    if (startY == 0 || startY == 2) {
-        float t = ((startY == 0 ? -halfSize.y : halfSize.y) - segment->start.y) / direction.y;
+    if (startY == SIDE_NEGATIVE || startY == SIDE_POSITIVE) {
+        float t =
+            ((startY == SIDE_NEGATIVE ? -halfSize.y : halfSize.y) - segment->start.y) / direction.y;
         Vector3 hit = segment->start + direction * t;
         if (std::fabs(hit.x) < halfSize.x && std::fabs(hit.z) < halfSize.z) {
             info->SetPoint(hit);
             info->m_distance = t * direction.Length();
             info->SetSeparation(info->GetDistance());
             info->m_kind = COLLISION_HIT_FACE;
-            if (startY == 0) {
+            if (startY == SIDE_NEGATIVE) {
                 info->SetNormal(Vector3(0.0f, -1.0f, 0.0f));
             }
-            if (startY == 2) {
+            if (startY == SIDE_POSITIVE) {
                 info->SetNormal(Vector3(0.0f, 1.0f, 0.0f));
             }
             return true;
         }
     }
-    if (startZ == 0 || startZ == 2) {
-        float t = ((startZ == 0 ? -halfSize.z : halfSize.z) - segment->start.z) / direction.z;
+    if (startZ == SIDE_NEGATIVE || startZ == SIDE_POSITIVE) {
+        float t =
+            ((startZ == SIDE_NEGATIVE ? -halfSize.z : halfSize.z) - segment->start.z) / direction.z;
         Vector3 hit = segment->start + direction * t;
         if (std::fabs(hit.x) < halfSize.x && std::fabs(hit.y) < halfSize.y) {
             info->SetPoint(hit);
             info->m_distance = t * direction.Length();
             info->SetSeparation(info->GetDistance());
             info->m_kind = COLLISION_HIT_FACE;
-            if (startZ == 0) {
+            if (startZ == SIDE_NEGATIVE) {
                 info->SetNormal(Vector3(0.0f, 0.0f, -1.0f));
             }
-            if (startZ == 2) {
+            if (startZ == SIDE_POSITIVE) {
                 info->SetNormal(Vector3(0.0f, 0.0f, 1.0f));
             }
             return true;
@@ -301,16 +314,18 @@ bool RangeBox::SweepSphere(const Sphere *sphere, Vector3 *motion, CollisionHitIn
     Vector3 closest(ClampAxis(center.x, halfSize.x + sphere->radius, &x),
                     ClampAxis(center.y, halfSize.y + sphere->radius, &y),
                     ClampAxis(center.z, halfSize.z + sphere->radius, &z));
-    if (x == 1 && y == 1 && z == 1) {
+    if (x == SIDE_INSIDE && y == SIDE_INSIDE && z == SIDE_INSIDE) {
         /* The centre is within radius of the faces' planes but off the box: the nearest feature
          * is an edge or a corner. */
         closest = Vector3(ClampAxis(center.x, halfSize.x, &x), ClampAxis(center.y, halfSize.y, &y),
                           ClampAxis(center.z, halfSize.z, &z));
         int region = y * 3 + z * 9 + x;
         int featureIndex;
-        if (region == 0 || region == 2 || region == 6 || region == 8 || region == 18 ||
-            region == 20 || region == 24 || region == 26) {
-            featureIndex = (z == 2 ? 4 : 0) + (y == 2 ? 2 : 0) + (x == 2 ? 1 : 0);
+        if (region == REGION_CORNER_0 || region == REGION_CORNER_1 || region == REGION_CORNER_2 ||
+            region == REGION_CORNER_3 || region == REGION_CORNER_4 || region == REGION_CORNER_5 ||
+            region == REGION_CORNER_6 || region == REGION_CORNER_7) {
+            featureIndex = (z == SIDE_POSITIVE ? 4 : 0) + (y == SIDE_POSITIVE ? 2 : 0) +
+                           (x == SIDE_POSITIVE ? 1 : 0);
             Vector3 point = GetCorner(featureIndex);
             if (SweepSphereSphere(point, sphere, motion, info, 0.0f)) {
                 if (info != NULL) {
@@ -322,14 +337,14 @@ bool RangeBox::SweepSphere(const Sphere *sphere, Vector3 *motion, CollisionHitIn
             return false;
         }
         float length;
-        if (z == 1) {
-            featureIndex = (y == 2 ? 2 : 0) + (x == 2 ? 1 : 0);
+        if (z == SIDE_INSIDE) {
+            featureIndex = (y == SIDE_POSITIVE ? 2 : 0) + (x == SIDE_POSITIVE ? 1 : 0);
             length = GetHalfSize().z;
-        } else if (y == 1) {
-            featureIndex = 4 + (z == 2 ? 2 : 0) + (x == 2 ? 1 : 0);
+        } else if (y == SIDE_INSIDE) {
+            featureIndex = 4 + (z == SIDE_POSITIVE ? 2 : 0) + (x == SIDE_POSITIVE ? 1 : 0);
             length = GetHalfSize().y;
         } else {
-            featureIndex = 8 + (z == 2 ? 2 : 0) + (y == 2 ? 1 : 0);
+            featureIndex = 8 + (z == SIDE_POSITIVE ? 2 : 0) + (y == SIDE_POSITIVE ? 1 : 0);
             length = GetHalfSize().x;
         }
         Line edge = GetEdge(featureIndex);
@@ -349,21 +364,21 @@ bool RangeBox::SweepSphere(const Sphere *sphere, Vector3 *motion, CollisionHitIn
     Vector3 localMotion = m_inverseWorld.TransformDirection(*motion);
 
     /* Moving towards the x face: where the sphere reaches its plane. */
-    if (x == 0) {
+    if (x == SIDE_NEGATIVE) {
         towardX = localMotion.x > 0.0f;
-    } else if (x == 2) {
+    } else if (x == SIDE_POSITIVE) {
         towardX = localMotion.x < 0.0f;
     }
     if (towardX) {
         if (std::fabs(closest.x - center.x) <= std::fabs(localMotion.x)) {
             float t = (closest.x - center.x) / localMotion.x;
             hitPoint = center + localMotion * t;
-            hitPoint.x += (x == 0) ? sphere->radius : -sphere->radius;
+            hitPoint.x += (x == SIDE_NEGATIVE) ? sphere->radius : -sphere->radius;
             if (std::fabs(hitPoint.y) <= halfSize.y && std::fabs(hitPoint.z) <= halfSize.z) {
                 *motion *= t;
                 if (info != NULL) {
                     info->SetPoint(m_world * hitPoint);
-                    if (x == 0) {
+                    if (x == SIDE_NEGATIVE) {
                         info->SetNormal(Vector3(-m_world.values[0][0], -m_world.values[1][0],
                                                 -m_world.values[2][0]));
                     } else {
@@ -373,7 +388,7 @@ bool RangeBox::SweepSphere(const Sphere *sphere, Vector3 *motion, CollisionHitIn
                     info->m_distance = sphere->radius;
                     info->SetSeparation(0.0f);
                     info->m_kind = COLLISION_HIT_FACE;
-                    info->m_index = (x == 0) ? 0 : 1;
+                    info->m_index = (x == SIDE_NEGATIVE) ? FACE_NEGATIVE_X : FACE_POSITIVE_X;
                     info->m_contact = COLLISION_CONTACT_TOUCHING;
                 }
                 return true;
@@ -412,6 +427,9 @@ bool RangeBox::SweepSphere(const Sphere *sphere, Vector3 *motion, CollisionHitIn
             float yExcess = std::fabs(hitPoint.y) - halfSize.y;
             float zExcess = std::fabs(hitPoint.z) - halfSize.z;
             if (yExcess * yExcess + zExcess * zExcess <= sphere->radius * sphere->radius) {
+                //! @bug GetCorner takes the side along x from bit 0 and that along z from bit 2.
+                //! The sum has them the other way round, so where the two signs differ, the sphere
+                //! is tested against the wrong corner.
                 int corner = (hitPoint.x >= 0.0f ? 4 : 0) + (hitPoint.y >= 0.0f ? 2 : 0) +
                              (hitPoint.z >= 0.0f ? 1 : 0);
                 Vector3 point = GetCorner(corner);
@@ -429,21 +447,21 @@ bool RangeBox::SweepSphere(const Sphere *sphere, Vector3 *motion, CollisionHitIn
 
     /* Moving towards the y face: where the sphere reaches its plane. */
     bool towardY = false;
-    if (y == 0) {
+    if (y == SIDE_NEGATIVE) {
         towardY = localMotion.y > 0.0f;
-    } else if (y == 2) {
+    } else if (y == SIDE_POSITIVE) {
         towardY = localMotion.y < 0.0f;
     }
     if (towardY) {
         if (std::fabs(closest.y - center.y) <= std::fabs(localMotion.y)) {
             float t = (closest.y - center.y) / localMotion.y;
             hitPoint = center + localMotion * t;
-            hitPoint.y += (y == 0) ? sphere->radius : -sphere->radius;
+            hitPoint.y += (y == SIDE_NEGATIVE) ? sphere->radius : -sphere->radius;
             if (std::fabs(hitPoint.x) <= halfSize.x && std::fabs(hitPoint.z) <= halfSize.z) {
                 *motion *= t;
                 if (info != NULL) {
                     info->SetPoint(m_world * hitPoint);
-                    if (y == 0) {
+                    if (y == SIDE_NEGATIVE) {
                         info->SetNormal(Vector3(-m_world.values[0][1], -m_world.values[1][1],
                                                 -m_world.values[2][1]));
                     } else {
@@ -453,9 +471,9 @@ bool RangeBox::SweepSphere(const Sphere *sphere, Vector3 *motion, CollisionHitIn
                     info->m_distance = sphere->radius;
                     info->SetSeparation(0.0f);
                     info->m_kind = COLLISION_HIT_FACE;
-                    int face = 3;
-                    if (y == 0) {
-                        face = 2;
+                    int face = FACE_POSITIVE_Y;
+                    if (y == SIDE_NEGATIVE) {
+                        face = FACE_NEGATIVE_Y;
                     }
                     info->m_index = face;
                     info->m_contact = COLLISION_CONTACT_TOUCHING;
@@ -496,6 +514,7 @@ bool RangeBox::SweepSphere(const Sphere *sphere, Vector3 *motion, CollisionHitIn
             float xExcess = std::fabs(hitPoint.x) - halfSize.x;
             float zExcess = std::fabs(hitPoint.z) - halfSize.z;
             if (xExcess * xExcess + zExcess * zExcess <= sphere->radius * sphere->radius) {
+                //! @bug As for the x face, the sides along x and z are exchanged.
                 int corner = (hitPoint.x >= 0.0f ? 4 : 0) + (hitPoint.y >= 0.0f ? 2 : 0) +
                              (hitPoint.z >= 0.0f ? 1 : 0);
                 Vector3 point = GetCorner(corner);
@@ -513,21 +532,21 @@ bool RangeBox::SweepSphere(const Sphere *sphere, Vector3 *motion, CollisionHitIn
 
     /* Moving towards the z face: where the sphere reaches its plane. */
     bool towardZ = false;
-    if (z == 0) {
+    if (z == SIDE_NEGATIVE) {
         towardZ = localMotion.z > 0.0f;
-    } else if (z == 2) {
+    } else if (z == SIDE_POSITIVE) {
         towardZ = localMotion.z < 0.0f;
     }
     if (towardZ) {
         if (std::fabs(closest.z - center.z) <= std::fabs(localMotion.z)) {
             float t = (closest.z - center.z) / localMotion.z;
             hitPoint = center + localMotion * t;
-            hitPoint.z += (z == 0) ? sphere->radius : -sphere->radius;
+            hitPoint.z += (z == SIDE_NEGATIVE) ? sphere->radius : -sphere->radius;
             if (std::fabs(hitPoint.x) <= halfSize.x && std::fabs(hitPoint.y) <= halfSize.y) {
                 *motion *= t;
                 if (info != NULL) {
                     info->SetPoint(m_world * hitPoint);
-                    if (z == 0) {
+                    if (z == SIDE_NEGATIVE) {
                         info->SetNormal(Vector3(-m_world.values[0][2], -m_world.values[1][2],
                                                 -m_world.values[2][2]));
                     } else {
@@ -537,9 +556,9 @@ bool RangeBox::SweepSphere(const Sphere *sphere, Vector3 *motion, CollisionHitIn
                     info->m_distance = sphere->radius;
                     info->SetSeparation(0.0f);
                     info->m_kind = COLLISION_HIT_FACE;
-                    int face = 5;
-                    if (z == 0) {
-                        face = 4;
+                    int face = FACE_POSITIVE_Z;
+                    if (z == SIDE_NEGATIVE) {
+                        face = FACE_NEGATIVE_Z;
                     }
                     info->m_index = face;
                     info->m_contact = COLLISION_CONTACT_TOUCHING;
@@ -580,6 +599,7 @@ bool RangeBox::SweepSphere(const Sphere *sphere, Vector3 *motion, CollisionHitIn
             float xExcess = std::fabs(hitPoint.x) - halfSize.x;
             float yExcess = std::fabs(hitPoint.y) - halfSize.y;
             if (xExcess * xExcess + yExcess * yExcess <= sphere->radius * sphere->radius) {
+                //! @bug As for the x face, the sides along x and z are exchanged.
                 int corner = (hitPoint.x >= 0.0f ? 4 : 0) + (hitPoint.y >= 0.0f ? 2 : 0) +
                              (hitPoint.z >= 0.0f ? 1 : 0);
                 Vector3 point = GetCorner(corner);
@@ -673,7 +693,7 @@ bool RangeBox::TestLocalSphere(const Vector3 *center, CollisionHitInfo *info, fl
     }
 
     int region = y * 3 + z * 9 + x;
-    if (region == 13) {
+    if (region == REGION_INSIDE) {
         if (info != NULL) {
             info->SetPoint(*center);
             info->m_distance = 0.0f;
@@ -681,15 +701,15 @@ bool RangeBox::TestLocalSphere(const Vector3 *center, CollisionHitInfo *info, fl
             if (m_position == *center) {
                 info->m_kind = COLLISION_HIT_COINCIDENT;
                 switch (SmallestAxis(halfSize.x, halfSize.y, halfSize.z)) {
-                case 0:
+                case AXIS_X:
                     info->SetNormal(Vector3(1.0f, 0.0f, 0.0f));
                     info->SetSeparation(-halfSize.x - radius);
                     break;
-                case 1:
+                case AXIS_Y:
                     info->SetNormal(Vector3(0.0f, 1.0f, 0.0f));
                     info->SetSeparation(-halfSize.y - radius);
                     break;
-                case 2:
+                case AXIS_Z:
                     info->SetNormal(Vector3(0.0f, 0.0f, 1.0f));
                     info->SetSeparation(-halfSize.z - radius);
                     break;
@@ -700,15 +720,15 @@ bool RangeBox::TestLocalSphere(const Vector3 *center, CollisionHitInfo *info, fl
                 float dy = halfSize.y - std::fabs(center->y);
                 float dz = halfSize.z - std::fabs(center->z);
                 switch (SmallestAxis(dx, dy, dz)) {
-                case 0:
+                case AXIS_X:
                     info->SetNormal(Vector3(center->x < 0.0f ? -1.0f : 1.0f, 0.0f, 0.0f));
                     info->SetSeparation(-dx - radius);
                     break;
-                case 1:
+                case AXIS_Y:
                     info->SetNormal(Vector3(0.0f, center->y < 0.0f ? -1.0f : 1.0f, 0.0f));
                     info->SetSeparation(-dy - radius);
                     break;
-                case 2:
+                case AXIS_Z:
                     info->SetNormal(Vector3(0.0f, 0.0f, center->z < 0.0f ? -1.0f : 1.0f));
                     info->SetSeparation(-dz - radius);
                     break;
@@ -716,8 +736,8 @@ bool RangeBox::TestLocalSphere(const Vector3 *center, CollisionHitInfo *info, fl
             }
         }
         return true;
-    } else if (region == 4 || region == 22) {
-        float distance = center->z - (region == 4 ? -halfSize.z : halfSize.z);
+    } else if (region == REGION_FACE_NEGATIVE_Z || region == REGION_FACE_POSITIVE_Z) {
+        float distance = center->z - (region == REGION_FACE_NEGATIVE_Z ? -halfSize.z : halfSize.z);
         if (std::fabs(distance) < reach) {
             Vector3 offset(0.0f, 0.0f, distance);
             if (info != NULL) {
@@ -730,8 +750,8 @@ bool RangeBox::TestLocalSphere(const Vector3 *center, CollisionHitInfo *info, fl
             return true;
         }
         return false;
-    } else if (region == 10 || region == 16) {
-        float distance = center->y - (region == 10 ? -halfSize.y : halfSize.y);
+    } else if (region == REGION_FACE_NEGATIVE_Y || region == REGION_FACE_POSITIVE_Y) {
+        float distance = center->y - (region == REGION_FACE_NEGATIVE_Y ? -halfSize.y : halfSize.y);
         if (std::fabs(distance) < reach) {
             Vector3 offset(0.0f, distance, 0.0f);
             if (info != NULL) {
@@ -744,8 +764,8 @@ bool RangeBox::TestLocalSphere(const Vector3 *center, CollisionHitInfo *info, fl
             return true;
         }
         return false;
-    } else if (region == 12 || region == 14) {
-        float distance = center->x - (region == 12 ? -halfSize.x : halfSize.x);
+    } else if (region == REGION_FACE_NEGATIVE_X || region == REGION_FACE_POSITIVE_X) {
+        float distance = center->x - (region == REGION_FACE_NEGATIVE_X ? -halfSize.x : halfSize.x);
         if (std::fabs(distance) < reach) {
             Vector3 offset(distance, 0.0f, 0.0f);
             if (info != NULL) {
@@ -758,10 +778,13 @@ bool RangeBox::TestLocalSphere(const Vector3 *center, CollisionHitInfo *info, fl
             return true;
         }
         return false;
-    } else if (region == 0 || region == 2 || region == 6 || region == 8 || region == 18 ||
-               region == 20 || region == 24 || region == 26) {
-        Vector3 corner(x == 0 ? -halfSize.x : halfSize.x, y == 0 ? -halfSize.y : halfSize.y,
-                       z == 0 ? -halfSize.z : halfSize.z);
+    } else if (region == REGION_CORNER_0 || region == REGION_CORNER_1 ||
+               region == REGION_CORNER_2 || region == REGION_CORNER_3 ||
+               region == REGION_CORNER_4 || region == REGION_CORNER_5 ||
+               region == REGION_CORNER_6 || region == REGION_CORNER_7) {
+        Vector3 corner(x == SIDE_NEGATIVE ? -halfSize.x : halfSize.x,
+                       y == SIDE_NEGATIVE ? -halfSize.y : halfSize.y,
+                       z == SIDE_NEGATIVE ? -halfSize.z : halfSize.z);
         float distanceSq = DistanceSquared(corner, *center);
         float reach = 0.001f + radius;
         if (distanceSq < reach * reach) {
@@ -779,43 +802,43 @@ bool RangeBox::TestLocalSphere(const Vector3 *center, CollisionHitInfo *info, fl
     } else {
         Line edge;
         switch (x) {
-        case 0:
+        case SIDE_NEGATIVE:
             edge.start.x = -halfSize.x;
             edge.end.x = -halfSize.x;
             break;
-        case 1:
+        case SIDE_INSIDE:
             edge.end.x = halfSize.x;
             edge.start.x = -halfSize.x;
             break;
-        case 2:
+        case SIDE_POSITIVE:
             edge.start.x = halfSize.x;
             edge.end.x = halfSize.x;
             break;
         }
         switch (y) {
-        case 0:
+        case SIDE_NEGATIVE:
             edge.start.y = -halfSize.y;
             edge.end.y = -halfSize.y;
             break;
-        case 1:
+        case SIDE_INSIDE:
             edge.end.y = halfSize.y;
             edge.start.y = -halfSize.y;
             break;
-        case 2:
+        case SIDE_POSITIVE:
             edge.start.y = halfSize.y;
             edge.end.y = halfSize.y;
             break;
         }
         switch (z) {
-        case 0:
+        case SIDE_NEGATIVE:
             edge.start.z = -halfSize.z;
             edge.end.z = -halfSize.z;
             break;
-        case 1:
+        case SIDE_INSIDE:
             edge.end.z = halfSize.z;
             edge.start.z = -halfSize.z;
             break;
-        case 2:
+        case SIDE_POSITIVE:
             edge.start.z = halfSize.z;
             edge.end.z = halfSize.z;
             break;
@@ -833,13 +856,13 @@ bool RangeBox::TestLocalSphere(const Vector3 *center, CollisionHitInfo *info, fl
                 float dx = std::fabs(center->x) - halfSize.x;
                 float dy = std::fabs(center->y) - halfSize.y;
                 float dz = std::fabs(center->z) - halfSize.z;
-                if (x == 1) {
+                if (x == SIDE_INSIDE) {
                     if (dz < dy) {
                         info->SetFaceNormal(Vector3(0.0f, center->y < 0.0f ? -1.0f : 1.0f, 0.0f));
                     } else {
                         info->SetFaceNormal(Vector3(0.0f, 0.0f, center->z < 0.0f ? -1.0f : 1.0f));
                     }
-                } else if (y == 1) {
+                } else if (y == SIDE_INSIDE) {
                     if (dz < dx) {
                         info->SetFaceNormal(Vector3(center->x < 0.0f ? -1.0f : 1.0f, 0.0f, 0.0f));
                     } else {
@@ -983,27 +1006,27 @@ bool RangeBox::TestRangeBox(RangeBase *range, RangeBase *other) {
 void RangeBox::ClassifyPoint(const Vector3 *point, int *x, int *y, int *z, int *region) {
     const Vector3 &halfSize = GetHalfSize();
     if (point->x < -halfSize.x) {
-        *x = 0;
+        *x = SIDE_NEGATIVE;
     } else if (halfSize.x < point->x) {
-        *x = 2;
+        *x = SIDE_POSITIVE;
     } else {
-        *x = 1;
+        *x = SIDE_INSIDE;
     }
     *region = *x;
     if (point->y < -halfSize.y) {
-        *y = 0;
+        *y = SIDE_NEGATIVE;
     } else if (halfSize.y < point->y) {
-        *y = 2;
+        *y = SIDE_POSITIVE;
     } else {
-        *y = 1;
+        *y = SIDE_INSIDE;
     }
     *region += *y * 3;
     if (point->z < -halfSize.z) {
-        *z = 0;
+        *z = SIDE_NEGATIVE;
     } else if (halfSize.z < point->z) {
-        *z = 2;
+        *z = SIDE_POSITIVE;
     } else {
-        *z = 1;
+        *z = SIDE_INSIDE;
     }
     *region += *z * 9;
 }
