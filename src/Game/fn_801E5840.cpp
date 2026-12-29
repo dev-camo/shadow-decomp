@@ -144,7 +144,7 @@ extern "C" void CreateSingletons(void) {
     MessageManager::Instance();
     Singleton<ResultManager, CreateStatic<ResultManager> >::Instance();
     UnkObject_801E68A4::Instance();
-    UnkObject_80208D4C::Instance();
+    StageTitleManager::Instance();
     PjsEventScriptSingleton::Instance();
     FogData::Instance();
     Vehicle::CarDriverMotionsSingleton::Instance();
@@ -211,7 +211,7 @@ extern "C" void CreateSingletons(void) {
               CreateStatic<Effect::PJS::EffectManagerPJS> >::Instance();
     EnemyManager::Instance();
     Singleton<ResultManager, CreateStatic<ResultManager> >::Instance();
-    UnkObject_80208D4C::Instance();
+    StageTitleManager::Instance();
     UnkObject_800A26E0::Instance();
     SaveCycle::CardTaskOwner::Instance();
     Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance();

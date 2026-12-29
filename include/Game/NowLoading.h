@@ -10,11 +10,11 @@ struct RwRaster;
 
 /* The task that draws the loading screen while NowLoading shows it (class name from RTTI; task name
  * "NowLoadingThread"). It renders through a camera of its own into the raster it was given, at most
- * once every 16683 microseconds (one frame at 59.94 Hz): the stage title of UnkObject_80208D4C for
- * a stage number of 0 or more, otherwise LoadingCsdProject's project. */
+ * once every 16683 microseconds (one frame at 59.94 Hz): the stage title of StageTitleManager for a
+ * stage number of 0 or more, otherwise LoadingCsdProject's project. */
 class CNowLoadingThread : public Task {
   public:
-    /* For a stage number of 0 or more, UnkObject_80208D4C also loads that stage's title. The camera
+    /* For a stage number of 0 or more, StageTitleManager also loads that stage's title. The camera
      * that RwCameraCreate creates and its new frame are used without a null check, and every other
      * member function relies on m_camera being set. */
     CNowLoadingThread(RwRaster *raster, int stageNumber);
@@ -31,13 +31,13 @@ class CNowLoadingThread : public Task {
     void Stop();
 
     /* 0x28 */ RwCamera *m_camera;
-    /* The number of the stage whose UnkObject_80208D4C title is shown, or a negative value for
+    /* The number of the stage whose StageTitleManager title is shown, or a negative value for
      * LoadingCsdProject's project (name inferred). */
     /* 0x2C */ int m_stageNumber;
     /* Set to 1 by the constructor; nothing in this file reads it (meaning unknown). */
     /* 0x30 */ int field_0x30;
     /* Set to 0 by the constructor; for a stage number of 0 or more, the destructor closes the
-     * UnkObject_80208D4C title when it is 0 and destroys it otherwise (name inferred). The North
+     * StageTitleManager title when it is 0 and destroys it otherwise (name inferred). The North
      * American Xbox release also has a function that hides the screen at once (0x59890, called at
      * 0x258C6; the GameCube releases have no copy). It requests REQUEST_HIDE, sets this member (at
      * 0x28 there) to 1 and calls NowLoading::Update(0). */
@@ -64,8 +64,7 @@ class NowLoading : public Task {
     /* Hides the screen on REQUEST_HIDE: finishes the thread and suspends this task again. Otherwise
      * shows it on REQUEST_SHOW: suspends the Render root of TaskManager and creates the thread with
      * the raster at 0x10 of CameraScreenManager. Otherwise, while the screen is shown, switches the
-     * UnkObject_80208D4C title when m_stageNumber changed to 0 or more (behaviour from its
-     * body). */
+     * StageTitleManager title when m_stageNumber changed to 0 or more (behaviour from its body). */
     virtual void Update(float dt);
 
     /* Returns 1 while the NowLoading task exists and has a thread (the loading screen is shown),

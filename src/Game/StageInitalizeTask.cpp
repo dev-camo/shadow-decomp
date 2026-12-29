@@ -16,12 +16,12 @@
 #include "Game/StageManager.h"
 #include "Game/StageStatus.h"
 /* Matching workaround: nothing in this file uses the next two headers. The first copies of the
- * instance pointers of StageTriggerEvent and UnkObject_80208D4C (USA (GUPE8P) 0x805EF310 and
+ * instance pointers of StageTriggerEvent and StageTitleManager (USA (GUPE8P) 0x805EF310 and
  * 0x805EF314) stand between the .sbss of Game/StageAction.cpp and that of Game/StageManager.cpp.
  * This file and Game/StageInfoTable.cpp, the table of the stages, are linked there, so one of them
  * includes both classes (see Game/Singleton.h). That it is this one is inferred. Revisit if
  * something shows which file it is. The compiler emits these pointers in reverse order of the
- * classes' declarations, so StageTitleTask.h, which declares UnkObject_80208D4C, comes first. */
+ * classes' declarations, so StageTitleTask.h, which declares StageTitleManager, comes first. */
 #include "Game/StageTitleTask.h"
 #include "Game/StageTriggerEvent.h"
 #include "Game/TBGReadManager.h"
