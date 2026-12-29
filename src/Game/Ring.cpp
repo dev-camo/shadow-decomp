@@ -66,7 +66,7 @@ void RingElement::UpdateSuspension(float dt) {
 
         if (m_suspendTime <= 0.0f) {
             if (m_target.get() != 0) {
-                m_target->SetFlags(1);
+                m_target->SetFlags(Target::Status::Enabled);
             }
 
             if (m_probe.get() != 0) {
@@ -83,7 +83,7 @@ void RingElement::Suspend(float time) {
     m_suspendTime = time;
 
     if (m_target.get() != 0) {
-        m_target->ClearFlags(1);
+        m_target->ClearFlags(Target::Status::Enabled);
     }
 
     if (m_probe.get() != 0) {
@@ -259,9 +259,11 @@ void Ring::CreateRings(const RingParams &params) {
         for (int i = 0; i < m_count; i++) {
             if (m_rings[i].m_flags.Test(RingElement::FLAG_PRESENT)) {
                 if (m_rings[i].m_flags.Test(RingElement::FLAG_GHOST)) {
-                    m_rings[i].m_target = Target::Create(m_charInfo, 8);
+                    m_rings[i].m_target = Target::Create(m_charInfo, Target::Status::LightDash);
                 } else {
-                    m_rings[i].m_target = Target::Create(m_charInfo, 0x188);
+                    m_rings[i].m_target = Target::Create(m_charInfo, Target::Status::LightDash |
+                                                                         Target::Status::Vacuum |
+                                                                         Target::Status::Magnet);
                 }
 
                 m_rings[i].m_probe = CharaColliManagerSingleton::Instance()->CreateSphere(
@@ -415,7 +417,7 @@ void Ring::CollectTouchedRings() {
                     if (m_params.ghost == 1) {
                         m_rings[i].m_flags.Set(RingElement::FLAG_GHOST);
                         m_rings[i].Suspend(1.0f);
-                        m_rings[i].m_target->SetFlagWord(8);
+                        m_rings[i].m_target->SetFlagWord(Target::Status::LightDash);
                     } else {
                         CharaColliManagerSingleton::Instance()->Release(&m_rings[i].m_probe);
                         Target::Release(m_rings[i].m_target);
@@ -505,7 +507,7 @@ void Ring::OnCommand(CharCommand &command) {
                 if (m_params.ghost == 1) {
                     m_rings[i].m_flags.Set(RingElement::FLAG_GHOST);
                     m_rings[i].Suspend(1.0f);
-                    m_rings[i].m_target->SetFlagWord(8);
+                    m_rings[i].m_target->SetFlagWord(Target::Status::LightDash);
                 } else {
                     CharaColliManagerSingleton::Instance()->Release(&m_rings[i].m_probe);
                     Target::Release(m_rings[i].m_target);
@@ -536,7 +538,7 @@ void Ring::OnCommand(CharCommand &command) {
 
                     m_rings[i].m_flags.Set(RingElement::FLAG_GHOST);
                     m_rings[i].Suspend(1.0f);
-                    m_rings[i].m_target->SetFlagWord(8);
+                    m_rings[i].m_target->SetFlagWord(Target::Status::LightDash);
                 } else {
                     CharaColliManagerSingleton::Instance()->Release(&m_rings[i].m_probe);
                     Target::Release(m_rings[i].m_target);
@@ -560,7 +562,7 @@ void Ring::OnCommand(CharCommand &command) {
 void Ring::SetTargetFlags() {
     for (int i = 0; i < m_count; i++) {
         if (m_rings[i].m_flags.Test(RingElement::FLAG_PRESENT) && m_rings[i].m_target.get() != 0) {
-            m_rings[i].m_target->SetFlags(1);
+            m_rings[i].m_target->SetFlags(Target::Status::Enabled);
         }
     }
 }
@@ -568,7 +570,7 @@ void Ring::SetTargetFlags() {
 void Ring::ClearTargetFlags() {
     for (int i = 0; i < m_count; i++) {
         if (m_rings[i].m_flags.Test(RingElement::FLAG_PRESENT) && m_rings[i].m_target.get() != 0) {
-            m_rings[i].m_target->ClearFlags(1);
+            m_rings[i].m_target->ClearFlags(Target::Status::Enabled);
         }
     }
 }

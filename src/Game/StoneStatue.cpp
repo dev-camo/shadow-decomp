@@ -84,8 +84,9 @@ StoneStatue::StoneStatue(Task *parent, SetAdapter *owner)
         }
     }
 
-    m_object = Target::Create(boost::weak_ptr<CharInfo>(m_charInfo), 0x2400);
-    m_object->SetFlags(1);
+    m_object = Target::Create(boost::weak_ptr<CharInfo>(m_charInfo),
+                              Target::Status::Homing | Target::Status::LookAt);
+    m_object->SetFlags(Target::Status::Enabled);
     UpdateModelMatrix();
 
     m_particleCtrl = CreateGadgetParticleCtrl();

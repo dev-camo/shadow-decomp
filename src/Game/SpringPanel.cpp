@@ -139,7 +139,7 @@ SpringPanel::SpringPanel(Task *parent, SetAdapter *owner) : Gadget(parent, owner
         ColliDetectCallback(boost::bind(&SpringPanel::OnCollision, this, _1));
 
     m_position.Clear();
-    m_object = Target::Create(0x400);
+    m_object = Target::Create(Target::Status::Homing);
 
     ReadOwner(m_owner);
     UpdateModelMatrix();
@@ -247,14 +247,14 @@ void SpringPanel::OnCollision(ColliDetectArgs &args) {
 void SpringPanel::OnCommand(CharCommand &command) {
     switch (command.m_type) {
     case CharCommand::TYPE_BIND:
-        if (m_object->TestFlags(1)) {
-            m_object->ClearFlags(1);
+        if (m_object->TestFlags(Target::Status::Enabled)) {
+            m_object->ClearFlags(Target::Status::Enabled);
         }
         break;
 
     case CharCommand::TYPE_RELEASE:
-        if (!m_object->TestFlags(1)) {
-            m_object->SetFlags(1);
+        if (!m_object->TestFlags(Target::Status::Enabled)) {
+            m_object->SetFlags(Target::Status::Enabled);
         }
         break;
     }

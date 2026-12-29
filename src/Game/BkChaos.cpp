@@ -128,7 +128,9 @@ BkChibiChaos::BkChibiChaos(BkChaos *owner) : m_owner(owner), m_flags(0) {
                 ATTACK_LEVEL_1, AttackCallback(boost::bind(&BkChibiChaos::OnDamage, this, _1)));
         }
     }
-    m_target = Target::Create(boost::weak_ptr<CharInfo>(m_charInfo), 0x20C80);
+    m_target = Target::Create(boost::weak_ptr<CharInfo>(m_charInfo),
+                              Target::Status::Vacuum | Target::Status::Homing |
+                                  Target::Status::Weapon | Target::Status::GroupBk);
     m_owner->m_chibis.push_back(this);
     if (m_owner->m_setData.shapeType == BkChaos::SHAPE_CHIBI) {
         m_state = STATE_FLOAT;
@@ -137,12 +139,12 @@ BkChibiChaos::BkChibiChaos(BkChaos *owner) : m_owner(owner), m_flags(0) {
         m_destination = RotateY(m_destination, RandomRange(0.0f, 2.0f * g_pi));
         m_destination.y = RandomRange(m_owner->m_moveHeightMin, m_owner->m_moveHeightMax);
         m_colli->UnkSlot1(-1);
-        m_target->SetFlags(1);
+        m_target->SetFlags(Target::Status::Enabled);
         m_model->Show();
     } else {
         m_state = STATE_IN_BODY;
         m_colli->UnkSlot2(-1);
-        m_target->ClearFlags(1);
+        m_target->ClearFlags(Target::Status::Enabled);
         m_model->Hide();
         m_owner->m_combinedCount++;
     }
@@ -245,7 +247,7 @@ void BkChibiChaos::Update(float dt) {
         m_charInfo->m_rotation.y = LerpAngle(m_charInfo->m_rotation.y, angles.y, 0.1f);
         if (toOwner.Length() < dt * velocity.Length()) {
             m_colli->UnkSlot2(-1);
-            m_target->ClearFlags(1);
+            m_target->ClearFlags(Target::Status::Enabled);
             m_model->Hide();
             m_state = STATE_IN_BODY;
             m_owner->m_combinedCount++;
@@ -283,7 +285,7 @@ void BkChibiChaos::Update(float dt) {
         if (m_flags & FLAG_RELEASE) {
             m_flags &= ~FLAG_RELEASE;
             m_colli->UnkSlot1(-1);
-            m_target->SetFlags(1);
+            m_target->SetFlags(Target::Status::Enabled);
             m_model->Show();
             m_owner->m_combinedCount--;
             m_charInfo->m_position = m_owner->GetBodyPosition();

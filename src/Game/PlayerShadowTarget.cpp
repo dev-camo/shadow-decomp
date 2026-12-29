@@ -74,11 +74,10 @@ PlayerTarget::Impl::Impl() {
 
 PlayerTarget::Impl::~Impl() {}
 
-/* Gives the player's own Target the kind of the character (0x90000) and the flag by which a vacuum
- * weapon finds it (Target::Status::Vacuum). In the stages of the bosses and in those for two
- * players it is also a target of the homing attack (0x400), of weapons (0x800) and for looking at
- * (0x2000). The North American Xbox release prints "PlayerTarget : Boss Stage Setting" (0x44B908)
- * in the first case and "PlayerTarget : 2P Stage Setting" (0x44B8E8) in the second. */
+/* Gives the player's own Target its side and the flag by which a vacuum weapon finds it. In the
+ * stages of the bosses and in those for two players it is also a target of the homing attack and of
+ * weapons. The North American Xbox release prints "PlayerTarget : Boss Stage Setting" (0x44B908) in
+ * the first case and "PlayerTarget : 2P Stage Setting" (0x44B8E8) in the second. */
 void PlayerTarget::Impl::Init(PlayerTarget *parent, const boost::shared_ptr<PlayerBase> &owner) {
     m_parent = parent;
     m_owner = owner;
@@ -86,14 +85,14 @@ void PlayerTarget::Impl::Init(PlayerTarget *parent, const boost::shared_ptr<Play
     boost::shared_ptr<Target> target = m_parent->GetTarget().lock();
     if (target) {
         u32 flags = target->m_flags;
-        flags |= 0x90080;
+        flags |= Target::Status::Vacuum | Target::Status::GroupGun | Target::Status::GroupPlayer;
         const StageInfo *record =
             StageInfoTable::Instance()->FindRecord(g_gameState.currentStage.stageNumber);
         if ((record->flags & StageInfo::FLAG_BOSS) != 0) {
-            flags |= 0x2C00;
+            flags |= Target::Status::Homing | Target::Status::Weapon | Target::Status::LookAt;
         }
         if ((record->flags & StageInfo::FLAG_TWO_PLAYER) != 0) {
-            flags |= 0x2C00;
+            flags |= Target::Status::Homing | Target::Status::Weapon | Target::Status::LookAt;
         }
         target->SetFlagWord(flags);
     }
@@ -191,7 +190,7 @@ void PlayerTarget::Impl::SearchTargets() {
     /* The target to look at. */
     {
         TargetSearchList lookList(*searchList);
-        lookList.KeepFlags(0x2000);
+        lookList.KeepFlags(Target::Status::LookAt);
         boost::weak_ptr<Target> weakLook = lookList.FindNearest(m_owner->m_position);
         boost::shared_ptr<Target> lookTarget = weakLook.lock();
         if (lookTarget) {
@@ -207,7 +206,7 @@ void PlayerTarget::Impl::SearchTargets() {
             /* The target for the weapon: within 45 degrees of the direction ahead, which the stick
              * can turn to the side, and at most 20 degrees to the left or right of where the player
              * faces. */
-            searchList->KeepFlags(0x800);
+            searchList->KeepFlags(Target::Status::Weapon);
             searchList->KeepInCone(m_owner->m_position, forward, 0.7071f);
 
             Vector3 leftPlane = m_owner->TransformDirection(Vector3(0.9397f, 0.0f, -0.34202f));

@@ -139,8 +139,8 @@ class ContainerHard : public GadgetPickup::PickupBase {
     void OnSetGrabPosition(PickupCharInfo::SetGrabPositionArgs &args);
     /* m_charInfo's command handler; as ContainerNormal::OnCommand, except:
      * - PickupCommand, in STATE_WAITING with FLAG_PICKED clear: keeps the command's picker, clears
-     *   bit 0 of m_charInfo's target flags, calls the model's DisableCollision(0, -1) and releases
-     *   m_behavior; enters STATE_PICKED and sets FLAG_MOVING and FLAG_PICKED.
+     *   Status::Enabled of m_charInfo's target, calls the model's DisableCollision(0, -1) and
+     *   releases m_behavior; enters STATE_PICKED and sets FLAG_MOVING and FLAG_PICKED.
      * - ThrowCommand, in STATE_HELD: does not call the model's DisableAllCollisionSettings. */
     void OnCommand(CharCommand &command);
 

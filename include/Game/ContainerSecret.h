@@ -87,14 +87,15 @@ class ContainerSecret : public GadgetPickup::PickupBase {
     virtual void SetTransform(const Vector3 *position, const Angle3 *rotation);
     /* Clears m_flags and sets bit 1 of m_sweepFlags; builds m_charInfo (a PickupCharInfo with
      * ID_CONTAINER), installs OnCommand as its command unit's handler, creates its target
-     * (CreateTarget with 30 and 0x80), calls its SetName with "ContainerSecret", sets its category
-     * to CATEGORY_GADGET and installs OnSetGrabPosition as its grab position handler. Then it loads
-     * the model from CONTAINERSECRET.BIN (CreateGadgetModelInfo with RESOURCE_COMMON_GADGET), calls
-     * its CreateModel with MODEL_INDEX and 1 and its EnableCollisionSetting with 0 and m_charInfo
-     * and, when the attack object of the model's part 0 locks, switches its attack off
-     * (m_attackEnabled), opens it to attacks (m_damageEnabled) and installs OnDamage as its damage
-     * callback. Last it enters STATE_START and calls SetTransform with m_charInfo's position and
-     * rotation. It does not use owner, and it does not test the model or m_charInfo for null. */
+     * (CreateTarget with the range 30 and Vacuum), calls its SetName with "ContainerSecret", sets
+     * its category to CATEGORY_GADGET and installs OnSetGrabPosition as its grab position handler.
+     * Then it loads the model from CONTAINERSECRET.BIN (CreateGadgetModelInfo with
+     * RESOURCE_COMMON_GADGET), calls its CreateModel with MODEL_INDEX and 1 and its
+     * EnableCollisionSetting with 0 and m_charInfo and, when the attack object of the model's part
+     * 0 locks, switches its attack off (m_attackEnabled), opens it to attacks (m_damageEnabled) and
+     * installs OnDamage as its damage callback. Last it enters STATE_START and calls SetTransform
+     * with m_charInfo's position and rotation. It does not use owner, and it does not test the
+     * model or m_charInfo for null. */
     virtual void Initialize(SetAdapter *owner);
     /* As ContainerNormal::Update, except STATE_BROKEN: it calls the model's
      * DisableAllCollisionSettings (without testing the model pointer) and SpawnDebris, passes
@@ -136,8 +137,8 @@ class ContainerSecret : public GadgetPickup::PickupBase {
     /* m_charInfo's command handler; marks every command as received after handling it. The
      * CastCommand and SetTransparentCommand cases are ContainerNormal's. The others:
      * - PickupCommand, in STATE_WAITING with FLAG_PICKED clear: keeps the command's picker, clears
-     *   bit 0 of m_charInfo's target flags, calls the model's DisableCollision(0, -1) and releases
-     *   m_behavior; enters STATE_PICKED and sets FLAG_MOVING and FLAG_PICKED.
+     *   Status::Enabled of m_charInfo's target, calls the model's DisableCollision(0, -1) and
+     *   releases m_behavior; enters STATE_PICKED and sets FLAG_MOVING and FLAG_PICKED.
      * - ThrowCommand, in STATE_HELD: keeps the command's thrower as the breaker and copies its up
      *   direction to field_0xAC, sets field_0xA8 to -320 units, resets m_charInfo's acceleration
      *   with Vector3::Clear, raises its position by 10 units and sets its velocity to the grab

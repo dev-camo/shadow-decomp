@@ -19,14 +19,14 @@ struct BossSonicTarget::Impl {
     Impl();
     ~Impl();
 
-    /* Keeps parent and npc, and when the parent's own Target can be locked, sets its flag bits
-     * 0x90000 and 0x2C00 and assembles m_searchFlags: 0x78000 with 0x400000 or 0x200000 by the
-     * NPC's mission (behaviour from the body; the meaning of the bits is unknown). When the lock
-     * fails, m_searchFlags stays 0 and Update keeps no target. On the locked path npc must be
-     * live. */
+    /* Keeps parent and npc, and when the parent's own Target can be locked, gives it the player's
+     * side and makes it a target of homing attacks and weapons, and assembles m_searchFlags: all
+     * sides but the player's, and the places of the NPC's own mission (behaviour from the body).
+     * When the lock fails, m_searchFlags stays 0 and Update keeps no target. On the locked path npc
+     * must be live. */
     void Init(BossSonicTarget *parent, const boost::shared_ptr<Npc> &npc);
     /* Finds the target nearest to Boss Sonic (behaviour from the body): one filter keeps the
-     * targets whose flags share any bit with m_searchFlags, then the targets with bit 0x80000
+     * targets whose flags share any bit with m_searchFlags, then the targets on the player's side
      * and the parent's own Target are excluded. Keeps the result as a weak pointer, which can
      * expire after the search. */
     void Update();
@@ -50,13 +50,15 @@ void BossSonicTarget::Impl::Init(BossSonicTarget *parent, const boost::shared_pt
     boost::shared_ptr<Target> target = m_parent->GetTarget().lock();
     if (target.get() != 0) {
         u32 flags = target.get()->m_flags;
-        target->SetFlagWord(flags | 0x90000 | 0x2C00);
+        target->SetFlagWord(flags | Target::Status::GroupGun | Target::Status::GroupPlayer |
+                            Target::Status::Homing | Target::Status::Weapon |
+                            Target::Status::LookAt);
 
-        m_searchFlags = 0x78000;
+        m_searchFlags = Target::Status::GroupMask & ~Target::Status::GroupPlayer;
         if (m_npc.get()->GetMissionType() == Mission::Type::Dark) {
-            m_searchFlags |= 0x400000;
+            m_searchFlags |= Target::Status::DarkMission;
         } else {
-            m_searchFlags |= 0x200000;
+            m_searchFlags |= Target::Status::HeroMission;
         }
     }
 }
@@ -68,7 +70,7 @@ void BossSonicTarget::Impl::Update() {
     boost::shared_ptr<TargetSearchList> searchList;
     searchList.reset(TargetManager::Instance()->CreateSearchList());
     searchList->KeepFlags(m_searchFlags);
-    searchList->ExcludeFlags(0x80000);
+    searchList->ExcludeFlags(Target::Status::GroupPlayer);
     searchList->ExcludeTarget(m_parent->GetTarget());
     m_nearestTarget = searchList->FindNearest(m_npc.get()->m_position);
 }

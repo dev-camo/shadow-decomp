@@ -90,8 +90,9 @@ RollCircleObj::RollCircleObj(SetAdapter *owner, RollCircle *holder, u32 index)
         }
     }
 
-    m_target = Target::Create(boost::weak_ptr<CharInfo>(m_charInfo), 0x2800);
-    m_target->SetFlags(1);
+    m_target = Target::Create(boost::weak_ptr<CharInfo>(m_charInfo),
+                              Target::Status::Weapon | Target::Status::LookAt);
+    m_target->SetFlags(Target::Status::Enabled);
     UpdatePosition();
     UpdateModelMatrix();
 }

@@ -149,7 +149,7 @@ Cream::Cream(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_touched
     attack->SetDamageCallback(ATTACK_LEVEL_1,
                               AttackCallback(boost::bind(&Cream::OnDamage, this, _1)));
 
-    m_object = Target::Create(0x2000);
+    m_object = Target::Create(Target::Status::LookAt);
     m_model->SetupMotion(0);
     m_model->EnableMotionYMove();
 

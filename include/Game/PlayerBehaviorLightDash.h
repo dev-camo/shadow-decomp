@@ -44,9 +44,9 @@ class LightDash : public Behavior {
     static void OnFactoryCreate(const boost::shared_ptr<PlayerBase> &player);
 
   private:
-    /* Returns the nearest target with the flag 0x8 within 45 degrees of direction, if it is active
-     * and less than s_searchRange away, otherwise an empty pointer. The search starts a little
-     * ahead of position. */
+    /* Returns the nearest target with Status::LightDash within 45 degrees of direction, if it is
+     * active and less than s_searchRange away, otherwise an empty pointer. The search starts a
+     * little ahead of position. */
     boost::weak_ptr<Target> FindNextTarget(const Vector3 &position, const Vector3 &direction);
     /* Returns whether nothing solid is between the player and m_targetPos, apart from the bodies of
      * enemies and bosses (see IsPassableColli in the source file). */

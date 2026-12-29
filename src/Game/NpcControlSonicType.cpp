@@ -292,13 +292,12 @@ class NpcSonicType : public ControlBase {
      * NPC is active and its own pad is in use, changes to the control UserInput. */
     virtual void Update(float dt);
 
-    /* Decides of which kind the target nearest to the NPC is (the bits are those of
-     * Target::m_flags; their exact meanings are unknown).
-     * - TARGET_OBJECT: bit 0x8 or 0x10 is set and the target is within 50 units, or bit 0x200000 or
-     *   0x400000 is set and the target is within its own range.
-     * - TARGET_ENEMY: bit 0x10000, 0x20000 or 0x40000 is set and the target is within 100 units.
-     *   Maria attacks no enemies, and no NPC attacks while NpcManager::m_canAttack is clear or when
-     *   its mission has one enemy left (GetRemainingEnemyCount).
+    /* Decides of which kind the target nearest to the NPC is from its flags.
+     * - TARGET_OBJECT: a ring or an item box within 50 units, or a place of the Hero or Dark
+     *   mission within its own range.
+     * - TARGET_ENEMY: a target of one of the three groups of enemies within 100 units. Maria
+     *   attacks no enemies, and no NPC attacks while NpcManager::m_canAttack is clear or when its
+     *   mission has one enemy left (GetRemainingEnemyCount).
      *
      * The timer of this kind goes up and the others go down. After one second the target becomes
      * m_target. All timers go down while there is no nearest target and in STATE_RUN. */
@@ -404,19 +403,20 @@ void NpcSonicType::UpdateTarget(float dt) {
     if (target && m_state != STATE_RUN) {
         TargetKind kind = TARGET_NONE;
         u32 flags = target->m_flags;
-        if (flags & 0x18) {
+        if (flags & (Target::Status::LightDash | Target::Status::ItemBox)) {
             if (DistanceSquared(target->GetClosestPoint(&m_npc->m_position), m_npc->m_position) <
                 2500.0f) {
                 kind = TARGET_OBJECT;
             }
-        } else if (flags & 0x600000) {
+        } else if (flags & (Target::Status::HeroMission | Target::Status::DarkMission)) {
             float distSq =
                 DistanceSquared(target->GetClosestPoint(&m_npc->m_position), m_npc->m_position);
             float radius = target->m_range;
             if (distSq < radius * radius) {
                 kind = TARGET_OBJECT;
             }
-        } else if (flags & 0x70000) {
+        } else if (flags & (Target::Status::GroupGun | Target::Status::GroupBk |
+                            Target::Status::GroupEgg)) {
             if (m_npc->m_character != CHARACTER_MARIA && NpcManager::Instance()->m_canAttack &&
                 GetRemainingEnemyCount(m_npc->GetMissionType()) != 1) {
                 if (DistanceSquared(target->GetClosestPoint(&m_npc->m_position),

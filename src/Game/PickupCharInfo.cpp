@@ -22,7 +22,7 @@ void PickupCharInfo::SetGrabPosition(const Matrix34 *matrix) {
 }
 
 void PickupCharInfo::CreateTarget(const boost::weak_ptr<CharInfo> &owner, float range, int flags) {
-    m_target = Target::Create(owner, flags | 0x2020);
+    m_target = Target::Create(owner, flags | Target::Status::PickUp | Target::Status::LookAt);
     m_target->SetRange(range);
 }
 

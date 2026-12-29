@@ -60,7 +60,7 @@ SetSuperComputer::SetSuperComputer(Task *parent, SetAdapter *owner) : Gadget(par
 
     m_missionTarget = GiMissionTarget::Create(Mission::Type::Dark, 0);
     m_missionTarget->SetVisible(true);
-    m_target = Target::Create(0x800);
+    m_target = Target::Create(Target::Status::Weapon);
     UpdateModelMatrix();
 }
 

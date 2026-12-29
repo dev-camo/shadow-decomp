@@ -131,7 +131,7 @@ LongSpring::LongSpring(Task *parent, SetAdapter *owner) : Gadget(parent, owner) 
 
     for (int i = 0; i < 3; i++) {
         m_launchPoints[i].Clear();
-        m_targets[i] = Target::Create(0x400);
+        m_targets[i] = Target::Create(Target::Status::Homing);
     }
 
     ReadOwner(m_owner);

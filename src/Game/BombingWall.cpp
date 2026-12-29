@@ -36,7 +36,8 @@ BombingWall::BombingWall(Task *parent, SetAdapter *owner)
     m_charInfo = CreateGadgetCharInfo(CharInfo::ID_BOMBING_WALL, CharInfo::CATEGORY_GADGET);
     ReadOwner(owner);
     m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "BOMBINGWALL.BIN");
-    m_target = Target::Create(boost::weak_ptr<CharInfo>(m_charInfo), 0xA000);
+    m_target = Target::Create(boost::weak_ptr<CharInfo>(m_charInfo),
+                              Target::Status::LookAt | Target::Status::GroupNone);
     SetupModel();
     UpdateModelMatrix();
 }

@@ -23,6 +23,7 @@
 #include "Game/RangeSphereShape.h"
 #include "Game/Geometry.h"
 #include "Game/TaskManager.h"
+#include "Game/Target.h"
 #include "boost/shared_ptr.hpp"
 
 using SonicteamUSA::System::Range::RangeDesc;
@@ -73,7 +74,7 @@ static BossCollisionDesc s_records[] = {
 };
 
 static BossTargetDesc s_record2[] = {
-    {0x2C00, 4900, &s_vector0},
+    {Target::Status::Homing | Target::Status::Weapon | Target::Status::LookAt, 4900, &s_vector0},
     {0, 0, 0},
 };
 

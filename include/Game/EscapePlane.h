@@ -134,7 +134,7 @@ class SetEscapePlane : public PathObject {
      * is 1, 3 or 5. Every call, whatever the stage, sets FLAG_STAGE_SOUND. */
     void SetStage(Stage stage);
     /* Keeps the frames with the ids of s_frameIds of the first model (not tested for null) as
-     * m_frames and replaces each target with a new one (Target::Create(0x800)) whose range is
+     * m_frames and replaces each target with a new one (for weapons) whose range is
      * s_targetRange. */
     void FindFrames();
     /* Clears the frame pointers and releases each target whose pointer is not null

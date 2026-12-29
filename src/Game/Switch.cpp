@@ -56,7 +56,7 @@ Switch::Switch(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_type(
         attack->m_damageCallback = AttackCallback(boost::bind(&Switch::OnDamage, this, _1));
     }
 
-    m_target = Target::Create(0x800);
+    m_target = Target::Create(Target::Status::Weapon);
     m_comId = 0;
     ReadOwner(m_owner);
     UpdateModelMatrix();

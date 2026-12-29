@@ -104,11 +104,11 @@ class ContainerNormal : public GadgetPickup::PickupBase {
     /* Clears m_flags, sets bit 1 of m_sweepFlags and copies the owner's parameters into m_params
      * (SetAdapter::GetParams: only when the owner's parameter block is 0xC bytes); builds
      * m_charInfo (a PickupCharInfo with ID_CONTAINER), installs OnCommand as its command unit's
-     * handler, creates its target (CreateTarget with 30 and 0x80), calls its SetName with
-     * "ContainerNormal", sets its category to CATEGORY_GADGET and installs OnSetGrabPosition as its
-     * grab position handler; then loads the model of m_params.model (LoadModel), enters STATE_START
-     * and calls SetTransform with m_charInfo's position and rotation. None of the pointers is
-     * tested for null. */
+     * handler, creates its target (CreateTarget with the range 30 and Vacuum), calls its SetName
+     * with "ContainerNormal", sets its category to CATEGORY_GADGET and installs OnSetGrabPosition
+     * as its grab position handler; then loads the model of m_params.model (LoadModel), enters
+     * STATE_START and calls SetTransform with m_charInfo's position and rotation. None of the
+     * pointers is tested for null. */
     virtual void Initialize(SetAdapter *owner);
     /* Runs UpdateMotion first while FLAG_MOVING is set (its sweep test can enter STATE_BROKEN,
      * which the state switch below then handles in the same update), then advances the model when
@@ -205,7 +205,7 @@ class ContainerNormal : public GadgetPickup::PickupBase {
      *   command's up direction to field_0xAC, sets field_0xA8 to -320 units, copies the command's
      *   duration to field_0x110 and m_charInfo's position to field_0xC4, stores the point 10 units
      *   above the command's position, in that up direction, in field_0xD0, keeps the command's
-     *   picker, clears bit 0 of m_charInfo's target flags, calls the model's
+     *   picker, clears Status::Enabled of m_charInfo's target, calls the model's
      *   DisableCollision(0, -1) and releases m_behavior; enters STATE_PICKED and sets FLAG_PICKED
      *   and FLAG_MOVING.
      * - ThrowCommand, in STATE_HELD: keeps the command's thrower as the breaker and copies its up

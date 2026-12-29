@@ -230,7 +230,7 @@ Coaster::Coaster(Task *parent, SetAdapter *owner)
         m_charCollision->m_collisionCallback =
             GadgetColliDetectCallback(boost::bind(&Coaster::OnCollision, this, _1));
     }
-    m_object = Target::Create(boost::weak_ptr<CharInfo>(m_charInfo), 0x2000);
+    m_object = Target::Create(boost::weak_ptr<CharInfo>(m_charInfo), Target::Status::LookAt);
     UpdateModelMatrix();
 
     m_particleCtrl = CreateGadgetParticleCtrl();

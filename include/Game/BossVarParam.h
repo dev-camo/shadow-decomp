@@ -44,7 +44,7 @@ CHECK_SIZEOF(BossCollisionDesc, 0x24);
  * constructor of the BossTarget task's object (0x8017B218) walks the list in steps of 0xC bytes
  * and stops at a null list or at the entry whose flags word is 0. */
 struct BossTargetDesc {
-    /* 0x00 */ u32 flags;
+    /* 0x00 */ u32 flags; /* bits of Target::Status */
     /* 0x04 */ s32 nodeId;
     /* 0x08 */ Vector3 *offset;
 };
@@ -114,7 +114,8 @@ struct BossVarParam {
     /* 0x14 */ s32 m_nextMode;
     /* When it changes, BossCharaColli updates each probe's CharaColliAttack (m_damageEnabled is
      * cleared while non-zero and restored to record->canBeHit when zero; m_attackEnabled follows
-     * m_battleActive). BossTarget clears target flag 1 while non-zero and sets it when zero. */
+     * m_battleActive). BossTarget clears Status::Enabled of its targets while non-zero and sets it
+     * when zero. */
     /* 0x18 */ u8 m_damageDisabled;
     /* When non-zero, the damage callbacks that check this flag reply ATTACK_RESULT_BLOCKED without
      * taking HP; only the constructor writes it (0). */

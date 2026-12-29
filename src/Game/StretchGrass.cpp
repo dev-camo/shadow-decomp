@@ -204,7 +204,7 @@ SetStretchGrass::SetStretchGrass(Task *parent, SetAdapter *owner)
     objRpClumpForAllGeometrysToIgnoreLights(m_clumpOne);
     SetClumpDMorphAnimation(m_clump, m_animation);
 
-    m_target = Target::Create(0x400);
+    m_target = Target::Create(Target::Status::Homing);
 
     ReadOwner(m_owner);
     UpdateTarget();

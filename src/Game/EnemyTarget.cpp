@@ -28,13 +28,13 @@ EnemyTarget::EnemyTarget(Enemy *enemy, const EnemyTargetDesc *descs)
 
     switch (m_enemy->m_parameter->GetGroup()) {
     case ENEMY_GROUP_GUN:
-        flags |= 0x10000;
+        flags |= Target::Status::GroupGun;
         break;
     case ENEMY_GROUP_BK:
-        flags |= 0x20000;
+        flags |= Target::Status::GroupBk;
         break;
     case ENEMY_GROUP_EGG:
-        flags |= 0x40000;
+        flags |= Target::Status::GroupEgg;
         break;
     }
 
@@ -43,7 +43,7 @@ EnemyTarget::EnemyTarget(Enemy *enemy, const EnemyTargetDesc *descs)
         if (m_descs[i].nodeId >= 0) {
             m_targets[i] = Target::Create(boost::weak_ptr<CharInfo>(m_enemy->GetCharInfo()),
                                           flags | m_descs[i].flags);
-            m_targets[i]->SetFlags(1);
+            m_targets[i]->SetFlags(Target::Status::Enabled);
             m_count++;
         }
     }
@@ -66,7 +66,7 @@ void EnemyTarget::UpdatePositions() {
     for (int i = 0; i < m_count; i++) {
         boost::shared_ptr<Target> target = m_targets[i];
 
-        if (target.get() != 0 && target->TestFlags(1)) {
+        if (target.get() != 0 && target->TestFlags(Target::Status::Enabled)) {
             Matrix34 *matrix = m_enemy->m_display->GetNodeMatrix(m_descs[i].nodeId);
 
             if (matrix != 0) {
@@ -79,7 +79,7 @@ void EnemyTarget::UpdatePositions() {
 void EnemyTarget::Enable() {
     for (int i = 0; i < m_count; i++) {
         if (m_targets[i].get() != 0) {
-            m_targets[i]->SetFlags(1);
+            m_targets[i]->SetFlags(Target::Status::Enabled);
         }
     }
 }
@@ -87,7 +87,7 @@ void EnemyTarget::Enable() {
 void EnemyTarget::Disable() {
     for (int i = 0; i < m_count; i++) {
         if (m_targets[i].get() != 0) {
-            m_targets[i]->ClearFlags(1);
+            m_targets[i]->ClearFlags(Target::Status::Enabled);
         }
     }
 }

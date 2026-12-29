@@ -19,7 +19,7 @@ namespace {
 static const float s_vacuumRadius = MetersToUnits(4.0f);
 
 /* MagnetEffect (class name from RTTI): a 0x38-byte Task subclass that searches for the nearest
- * Target with flag 0x100 within s_vacuumRadius of m_player->m_position when m_cooldown <= 0.0f,
+ * Target with Status::Magnet within s_vacuumRadius of m_player->m_position when m_cooldown <= 0.0f,
  * sends its CharInfo a VacuumCommand if still alive, and resets m_cooldown to 0.0625f whenever a
  * non-expired Target is found (even if its CharInfo has expired). */
 class MagnetEffect : public Task {
@@ -40,7 +40,7 @@ class MagnetEffect : public Task {
     virtual void Update(float /*dt*/);
 
   private:
-    /* Searches for the nearest Target with flag 0x100 within s_vacuumRadius of
+    /* Searches for the nearest Target with Status::Magnet within s_vacuumRadius of
      * m_player->m_position (method name inferred). Registered targets must be live when
      * CreateSearchList() builds the list, and entries inspected by KeepInRange/KeepFlags/
      * FindNearest must remain live through filtering. */
@@ -82,7 +82,7 @@ boost::weak_ptr<Target> MagnetEffect::FindTarget() const {
     boost::shared_ptr<TargetSearchList> list;
     list.reset(TargetManager::Instance()->CreateSearchList());
     list->KeepInRange(m_player->m_position, s_vacuumRadius);
-    list->KeepFlags(0x100);
+    list->KeepFlags(Target::Status::Magnet);
     return list->FindNearest(m_player->m_position);
 }
 

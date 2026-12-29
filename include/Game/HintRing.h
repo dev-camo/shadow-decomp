@@ -83,9 +83,9 @@ class SetHintRing : public Gadget {
      * Target to that position (name inferred). */
     void UpdateModelMatrix();
     /* Releases the Target and sets FLAG_FOR_NPCS; then, by the "navi" value, creates a Target with
-     * the argument 0x200000 (values 0 and 4), 0x400000 (1 and 5) or 0x600000 (3 and 6). The value 2
-     * creates none and keeps the flag; any other value creates none and clears it. When a Target
-     * exists afterwards, its m_range is set to "range", converted from metres (name inferred). */
+     * HeroMission (values 0 and 4), DarkMission (1 and 5) or both (3 and 6). The value 2 creates
+     * none and keeps the flag; any other value creates none and clears it. When a Target exists
+     * afterwards, its m_range is set to "range", converted from metres (name inferred). */
     void CreateTarget();
     /* The model's collision callback (name inferred). Only while FLAG_ENABLED is set: the touch of
      * a player, or of an NPC while FLAG_FOR_NPCS is set, sets FLAG_TOUCHED; when FLAG_MESSAGE and

@@ -32,7 +32,8 @@ DefenseShield::DefenseShield(Task *parent, SetAdapter *owner)
     m_name = s_name;
     m_charInfo = CreateGadgetCharInfo(CharInfo::ID_DEFENSE_SHIELD, CharInfo::CATEGORY_GADGET);
     ReadOwner(owner);
-    m_target = Target::Create(0xA800);
+    m_target =
+        Target::Create(Target::Status::Weapon | Target::Status::LookAt | Target::Status::GroupNone);
     m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "DEFENSESHIELD.BIN");
 
     if (owner->m_adapterState == 0) {
@@ -44,7 +45,7 @@ DefenseShield::DefenseShield(Task *parent, SetAdapter *owner)
     if (SwitchManager::Instance()->GetState(m_comId) == 1 || m_setState->m_health < 0.0f ||
         IsNearZero(m_setState->m_health)) {
         ChangeState(m_state, STATE_BROKEN);
-        m_target->ClearFlags(1);
+        m_target->ClearFlags(Target::Status::Enabled);
     } else if (m_setState->m_health < 5.0f || IsNearEqual(m_setState->m_health, 5.0f)) {
         ChangeState(m_state, STATE_DAMAGED);
     } else {
@@ -183,7 +184,7 @@ void DefenseShield::ChangeState(State previousState, State state) {
         m_model->CreateModel(2, 0);
         UpdateModelMatrix();
         m_model->EnableCollisionSetting(1, m_charInfo);
-        m_target->ClearFlags(1);
+        m_target->ClearFlags(Target::Status::Enabled);
         break;
     }
 

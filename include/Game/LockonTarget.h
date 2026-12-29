@@ -23,7 +23,7 @@ class LockonTarget {
     LockonTarget();
     ~LockonTarget();
 
-    /* True while the target exists and bit 0 of its m_flags is set (Target::IsEnabled). */
+    /* True while the target exists and is enabled (Target::IsEnabled). */
     bool IsValid();
     /* Passes referencePos on to the mark (LockonMark::SetReferencePosition), or forgets a mark that
      * has finished. */

@@ -67,8 +67,8 @@ class GravityChangeSwitch : public Gadget {
     void UpdateState();
     /* Calls the model's DeleteAllModels; then, for STATE_ENABLED or STATE_DISABLED, passes 0 or 1
      * to the model's CreateModel, places the model, calls the model's EnableCollisionCallbacks or
-     * DisableCollisionCallbacks and sets or clears bit 0 of the target object's flags. Stores the
-     * state in every case (name inferred). */
+     * DisableCollisionCallbacks and sets or clears Status::Enabled of the target. Stores the state
+     * in every case (name inferred). */
     void SetState(State state);
     /* The model's collision callback: sets FLAG_TOUCHED in m_hitFlags when a player touches the
      * switch (name inferred). */

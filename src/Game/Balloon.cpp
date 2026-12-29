@@ -121,7 +121,8 @@ Balloon::Balloon(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
         attack->m_damageCallback = AttackCallback(boost::bind(&Balloon::OnDamage, this, _1));
     }
 
-    m_target = Target::Create(boost::weak_ptr<CharInfo>(m_charInfo), 0x880);
+    m_target = Target::Create(boost::weak_ptr<CharInfo>(m_charInfo),
+                              Target::Status::Vacuum | Target::Status::Weapon);
 
     ReadOwner(m_owner);
     UpdateModels();

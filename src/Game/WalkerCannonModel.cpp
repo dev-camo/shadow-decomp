@@ -149,7 +149,7 @@ static Vector3 FindAimDirection(Matrix34 *matrix) {
     Vector3 tilted = matrix->TransformDirection(Vector3(0.0f, 0.8660254f, 0.5f));
     searchList.get()->KeepInCone(position, tilted, 0.0f);
     searchList.get()->KeepFacing(position);
-    searchList.get()->KeepFlags(0x800);
+    searchList.get()->KeepFlags(Target::Status::Weapon);
     boost::weak_ptr<Target> nearest = searchList.get()->FindNearest(position);
     if (!nearest.expired()) {
         /* Locked after the expiry check and used without a null check. */

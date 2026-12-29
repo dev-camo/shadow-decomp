@@ -96,7 +96,7 @@ class PierrotBall {
     /* What Update does each frame. It is an enumeration: the PS2 release (SLUS-21261) keeps the
      * state in one byte (0x55B578). The names are inferred from Update. */
     enum State {
-        STATE_START, /* sets flag 1 of the target and goes on as in STATE_ROLL */
+        STATE_START, /* enables the target and goes on as in STATE_ROLL */
         STATE_ROLL   /* rolls with the enemy; no code of the enemy or its AI sets it */
     };
 

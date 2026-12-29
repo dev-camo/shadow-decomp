@@ -268,7 +268,7 @@ bool UserInput::CanLightDash(const Vector3 &moveDir) {
         return false;
     }
     boost::shared_ptr<Target> target = m_player->m_target->GetNearestTarget().lock();
-    if (target && target->TestFlags(8)) {
+    if (target && target->TestFlags(Target::Status::LightDash)) {
         Vector3 targetPos = target->GetClosestPoint(&m_player->m_position);
         float distSq = DistanceSquared(targetPos, m_player->m_position);
         if (distSq < s_lightDashDistance * s_lightDashDistance) {
@@ -402,13 +402,13 @@ void UserInput::SetupCommands(const PlayerInput *input, const Vector3 &moveDir,
                 Vector3 targetPos = target->GetClosestPoint(&m_player->m_position);
                 if (Dot(targetPos - bottom, upScaled) >= 0.0f &&
                     Dot(top - targetPos, upScaled) >= 0.0f) {
-                    if (target->TestFlags(0x20)) {
+                    if (target->TestFlags(Target::Status::PickUp)) {
                         if (cmdB->press != 0) {
                             delete cmdB->press;
                         }
                         cmdB->press = new ApproachControlCommand(
                             ApproachControlCommand::ACTION_PICKUP_OBJECT, weakTarget, 2);
-                    } else if (target->TestFlags(0x40)) {
+                    } else if (target->TestFlags(Target::Status::TurnOver)) {
                         if (cmdB->press != 0) {
                             delete cmdB->press;
                         }

@@ -207,7 +207,7 @@ ControlGun::ReflectToTarget(Weapon::Bullet::LaserReflectEventArgs &hit) {
     {
         boost::shared_ptr<TargetSearchList> searchList(
             TargetManager::Instance()->CreateSearchList());
-        searchList->KeepFlags(0x800);
+        searchList->KeepFlags(Target::Status::Weapon);
         searchList->KeepInCone(hit.hit.m_position, direction, 0.0f);
         searchList->ExcludeCharacter(hit.hit.m_charInfo);
         searchList->KeepInRange(hit.hit.m_position, s_aimRange);

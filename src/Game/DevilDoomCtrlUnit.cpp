@@ -1199,9 +1199,9 @@ bool DevilDoomCtrlUnit_AdjustTarget::Update(float arg) {
          target++, index++) {
         if (*target) {
             if (m_devilDoomParam->m_eyeOpen[index]) {
-                (*target)->SetFlags(1);
+                (*target)->SetFlags(Target::Status::Enabled);
             } else {
-                (*target)->ClearFlags(1);
+                (*target)->ClearFlags(Target::Status::Enabled);
             }
         }
     }

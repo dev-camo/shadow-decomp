@@ -152,8 +152,9 @@ EggCannonBullet::EggCannonBullet(Task *parent, const Vector3 &start, const Vecto
         }
     }
 
-    m_target = Target::Create(boost::weak_ptr<CharInfo>(m_charInfo), 0x2800);
-    m_target->SetFlags(1);
+    m_target = Target::Create(boost::weak_ptr<CharInfo>(m_charInfo),
+                              Target::Status::Weapon | Target::Status::LookAt);
+    m_target->SetFlags(Target::Status::Enabled);
     UpdateModelMatrix();
 
     m_particleCtrl = CreateGadgetParticleCtrl();
@@ -316,8 +317,9 @@ EggCannon::EggCannon(u32 index, EggFleet *fleet)
         }
     }
 
-    m_target = Target::Create(boost::weak_ptr<CharInfo>(m_baseInfo), 0x2800);
-    m_target->SetFlags(1);
+    m_target = Target::Create(boost::weak_ptr<CharInfo>(m_baseInfo),
+                              Target::Status::Weapon | Target::Status::LookAt);
+    m_target->SetFlags(Target::Status::Enabled);
 
     AttachBase();
     UpdateBaseModelMatrix();
@@ -516,8 +518,8 @@ EggFleet::EggFleet(FleetHolder *holder, SetAdapter *owner)
         }
     }
 
-    m_target = Target::Create(0x800);
-    m_target->SetFlags(1);
+    m_target = Target::Create(Target::Status::Weapon);
+    m_target->SetFlags(Target::Status::Enabled);
     m_missionTarget =
         GiMissionTarget::Create(Mission::Type::Dark, m_config->m_missionTargetUpsideDown);
     m_missionTarget->SetFarDistance(m_config->m_missionTargetFarDistance);

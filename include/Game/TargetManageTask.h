@@ -78,8 +78,8 @@ class TargetSearchList {
     void KeepFlags(u32 mask);
     /* Removes the targets with any bit of mask set in m_flags. */
     void ExcludeFlags(u32 mask);
-    /* Removes the targets that have bit 1 of m_flags set and fail the direction test at
-     * 0x801E9014; targets without bit 1 are kept. */
+    /* Removes the targets with Status::Directional that face away from position (IsNotFacing);
+     * targets without the bit are kept. */
     void KeepFacing(const Vector3 &position);
     /* Stores each kept target's squared distance to position in its m_distanceSquared, then removes
      * the targets whose squared distance is greater than range * range. */
@@ -116,14 +116,14 @@ class TargetManager : public Sonicteam::System::Singleton<TargetManager> {
      * manager + 8. Retail keeps the size helpers here and drops the getter. Name inferred. */
     int GetTargetCount() const;
 
-    /* Returns a new TargetSearchList of the registered targets whose bit 0 of m_flags is set. The
-     * new list is used without a null test, so the allocation must succeed, and every registered
-     * target must be live (the flag test locks each one without a null test). */
+    /* Returns a new TargetSearchList of the registered targets with Status::Enabled. The new list
+     * is used without a null test, so the allocation must succeed, and every registered target must
+     * be live (the flag test locks each one without a null test). */
     TargetSearchList *CreateSearchList();
 
-    /* Adds target to the list and marks it as added with the bit 0x800000 of its flags; does
-     * nothing when it has the mark. This and RemoveExpiredTargets are members in the North American
-     * Xbox release (0x61D00, 0x61450); the names are inferred. */
+    /* Adds target to the list and marks it with Status::Registered; does nothing when it has the
+     * mark. This and RemoveExpiredTargets are members in the North American Xbox release (0x61D00,
+     * 0x61450); the names are inferred. */
     void AddTarget(boost::shared_ptr<Target> target);
     /* Removes the targets that no longer exist from the list. */
     void RemoveExpiredTargets();
