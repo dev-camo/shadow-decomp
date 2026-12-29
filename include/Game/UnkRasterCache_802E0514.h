@@ -3,8 +3,8 @@
 
 #include <dolphin/types.h>
 
-/* The entry points of the texture raster cache (UnkRasterCache_802E0514, defined in its source
- * file; entry-point names inferred from the code). */
+/* The entry points of the texture raster cache (RasterCache, defined in
+ * Game/UnkRasterCache_802E0514.cpp; class and entry-point names inferred from the code). */
 struct RwTexDictionary;
 struct RwTexture;
 
