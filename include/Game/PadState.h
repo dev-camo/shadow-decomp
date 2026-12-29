@@ -87,8 +87,9 @@ struct PadState {
     PadState();
     /* Resets the state as its constructor does, storing each group in reverse order (name and
      * behaviour inferred; confirmed member function in the North American Xbox release at
-     * 0x310C50). PadManager::Update calls it for every sample status other than 0, 2, and 3, and
-     * GamePeripheral::Update calls it on the merged state when either selector is 2 or more. */
+     * 0x310C50). PadManager::Update calls it for every sample status other than PAD_STATUS_OK,
+     * PAD_STATUS_REUSE, and PAD_STATUS_ERROR, and GamePeripheral::Update calls it on the merged
+     * state when either selector is 2 or more. */
     void Reset();
 
     /* The buttons that are down, the others, and those that went down and up in the last update. */
@@ -104,15 +105,34 @@ CHECK_SIZEOF(PadState, 0x28);
 CHECK_OFFSETOF(PadState, substick, 0x1C);
 CHECK_OFFSETOF(PadState, stick, 0x10);
 
+/* Poll status of a pad sample or entry (type and enumerator names inferred from PadManager::Update
+ * and ManagerImpGc::Read). The GameCube builds access four bytes, the PS2 release (SLUS-21261) one
+ * (PadManager::Update: lbu at 0x66D180, lb at 0x66D18C, 0x66D1B8, 0x66D310 and 0x66D328, sb at
+ * 0x66D1C0, 0x66D30C, 0x66D314 and 0x66D32C; PadEntry::PadEntry: sb at 0x66D53C;
+ * PJSPeripheral::ManagerImpScePad2::Read: sb at 0x65DAAC, 0x65DBC0 and 0x65DBC8). */
+enum PadStatus {
+    /* Fresh sample read from a connected (or zeroed not-ready) controller. */
+    PAD_STATUS_OK = 0,
+    /* Controller disconnected (initial PadEntry status; PadManager::Update resets state). */
+    PAD_STATUS_DISCONNECTED = 1,
+    /* Reuse the previous PadState including edge masks and set entry.status to PAD_STATUS_OK
+     * (handled by PadManager::Update; not produced by ManagerImpGc::Read or the PS2 reader at
+     * 0x65DA20). */
+    PAD_STATUS_REUSE = 2,
+    /* The pad's state could not be read: keep button levels and clear both edge masks. */
+    PAD_STATUS_ERROR = 3
+};
+
 /* One 44-byte element of PadManager::m_entries (names and namespace inferred): the state and a
- * status word that PadEntry's constructor (0x8040DCB0) sets to 1 after PadState's constructor has
- * run. This is the previous status used by the poll to suppress initial edges. */
+ * status word that PadEntry's constructor (0x8040DCB0) sets to PAD_STATUS_DISCONNECTED after
+ * PadState's constructor has run. This is the previous status used by the poll to suppress initial
+ * edges. */
 struct PadEntry {
     PadEntry();
     ~PadEntry();
 
     /* 0x00 */ PadState state;
-    /* 0x28 */ int status;
+    /* 0x28 */ PadStatus status;
 };
 CHECK_SIZEOF(PadEntry, 0x2C);
 

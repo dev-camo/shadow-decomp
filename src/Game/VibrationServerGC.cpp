@@ -5,6 +5,7 @@
 #include "Game/GamePeripheral.h"
 #include <dolphin/pad.h>
 
+using Sonicteam::System::Peripheral::PAD_STATUS_OK;
 using Sonicteam::System::Peripheral::PadEntry;
 
 namespace Vibration {
@@ -50,7 +51,7 @@ void ServerGC::Update(float dt) {
     int pad = m_pad;
     GamePeripheral *input = GamePeripheralSingleton::Instance();
     PadEntry *entry = input->m_entries[pad];
-    if (entry != 0 && entry->status == 0) {
+    if (entry != 0 && entry->status == PAD_STATUS_OK) {
         if (m_flags.Test(FLAG_STOP_PENDING)) {
             if (m_flags.Test(FLAG_MOTOR_DRIVEN)) {
                 PADControlMotor(m_pad, PAD_MOTOR_STOP_HARD);
