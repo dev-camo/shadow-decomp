@@ -24,6 +24,7 @@
 #include "Game/TaskManager.h"
 
 using Sonicteam::System::Geometry::Sphere;
+using SonicteamUSA::System::Range::RangeDesc;
 
 /* Parameter groups passed to EnemyParamCommon's slot 0x40 (layout from its readers). */
 const UnkEnemyParaEntry_800C9178 lbl_804C9100[2] = {
@@ -57,9 +58,8 @@ const EnemyModelPartDesc s_wingModels[2] = {
 };
 
 class BkWingLargeAirCutter;
-/* Called on BK_WING_LARGE_AIR_CUTTER. Returns the blade thrown from position with
- * the enemy's rotation. */
-BkWingLargeAirCutter *fn_80190EC8(const Vector3 &position, const Angle3 &rotation);
+// The display event launches a blade with the enemy's position and rotation (name inferred).
+BkWingLargeAirCutter *CreateBkWingLargeAirCutter(const Vector3 &position, const Angle3 &rotation);
 
 /* BkWingLargeAirCutter (class name from RTTI): the blade the large wing enemy throws (behaviour
  * inferred). It flies as a FlyingObject and runs as a task. */
@@ -67,18 +67,15 @@ class BkWingLargeAirCutter : public FlyingObject, public Task {
   public:
     BkWingLargeAirCutter(const FlyingObjectParams &params, const AttackObjectParams &attack);
     virtual ~BkWingLargeAirCutter();
-    /* Tests a sphere of radius 5 in front of the blade; on a hit, calls fn_80198D58 and
-     * returns 1. */
-    virtual int fn_80198DD8();
-    /* Moves the blade, marks the task finished when fn_80190C04 is set and replays the flight
-     * sound every second. */
+    // The blade tests a sphere ahead of it instead of the segment it just travelled.
+    virtual bool CheckLandCollision();
     virtual void Update(float dt);
 
     /* The blade's trail effect. */
     /* 0xD0 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
     /* The angles passed to the effect: a copy of m_rotation, refreshed every frame. */
     /* 0xD8 */ Vector3 m_effectAngles;
-    /* Seconds until the flight sound plays again. */
+    // The flight sound plays when the timer drops below zero.
     /* 0xE4 */ float m_soundTimer;
 };
 CHECK_OFFSETOF(BkWingLargeAirCutter, m_effect, 0xD0);
@@ -86,38 +83,30 @@ CHECK_OFFSETOF(BkWingLargeAirCutter, m_effectAngles, 0xD8);
 CHECK_OFFSETOF(BkWingLargeAirCutter, m_soundTimer, 0xE4);
 CHECK_SIZEOF(BkWingLargeAirCutter, 0xE8);
 
-/* A record of the air cutter's collision data (resource 7 of BkWingLargeData.one; layout
- * inferred from fn_80190EC8, which walks the 0x10-byte records up to the first one whose
- * field_0x4 is null). */
-struct UnkCollisionRecord_80190EC8 {
-    /* 0x00 */ u32 field_0x0;
-    /* 0x04 */ void *field_0x4;
-    /* 0x08 */ u32 field_0x8;
-    /* 0x0C */ u32 field_0xC;
+// Flight and attack parameters for BK_WING_LARGE_AIR_CUTTER. Names inferred.
+FlyingObjectParams g_bkWingLargeAirCutterFlight = {
+    80.0f, {0}, 0.0f, FlyingObjectParams::CHECK_LAND, -1,
 };
-CHECK_SIZEOF(UnkCollisionRecord_80190EC8, 0x10);
+static Vector3 s_airCutterDefaultPosition(0.0f, 0.0f, 0.0f);
+static Angle3 s_airCutterDefaultRotation;
+static AttackObjectParams s_airCutterAttack(5.0f, 0, ROTATE_ORDER_ZXY, CULLING_GROUP_ENEMY_ATTACK,
+                                            1.0f, ATTACK_LEVEL_4, ATTACK_KIND_BULLET,
+                                            ATTACK_LEVEL_6, s_airCutterDefaultPosition,
+                                            s_airCutterDefaultRotation);
 
-/* The flight parameters and the launch parameters that fn_80190EC8 fills in. */
-FlyingObjectParams lbl_80532428 = {80.0f, {0}, 0.0f, 1, -1};
-static Vector3 lbl_80580C28(0.0f, 0.0f, 0.0f);
-static Angle3 lbl_80580C34;
-static AttackObjectParams lbl_80580C40(5.0f, 0, ROTATE_ORDER_ZXY, CULLING_GROUP_ENEMY_ATTACK, 1.0f,
-                                       ATTACK_LEVEL_4, ATTACK_KIND_BULLET, ATTACK_LEVEL_6,
-                                       lbl_80580C28, lbl_80580C34);
+BkWingLargeAirCutter *CreateBkWingLargeAirCutter(const Vector3 &position, const Angle3 &rotation) {
+    s_airCutterAttack.position = position;
+    s_airCutterAttack.rotation = rotation;
+    s_airCutterAttack.ranges =
+        static_cast<RangeDesc *>(ResourceManager::Instance()->GetData(RESOURCE_BK_WING_LARGE, 7));
 
-BkWingLargeAirCutter *fn_80190EC8(const Vector3 &position, const Angle3 &rotation) {
-    lbl_80580C40.field_0x20 = position;
-    lbl_80580C40.field_0x2C = rotation;
-    lbl_80580C40.field_0x4 = ResourceManager::Instance()->GetData(RESOURCE_BK_WING_LARGE, 7);
-
-    /* Sets 0x100000 in every record's flags (meaning unknown). */
-    UnkCollisionRecord_80190EC8 *record =
-        static_cast<UnkCollisionRecord_80190EC8 *>(lbl_80580C40.field_0x4);
-    for (; record->field_0x4 != 0; record++) {
-        record->field_0x8 = 0x100000;
+    // EFFWINGCUTTER_COL_DMG.CCL contains a cylinder and a terminator. The launch
+    // replaces the flags on the shared range itself, so later shots see the same change.
+    for (RangeDesc *range = s_airCutterAttack.ranges; range->shape.data != 0; range++) {
+        range->flags = 0x100000;
     }
 
-    return new BkWingLargeAirCutter(lbl_80532428, lbl_80580C40);
+    return new BkWingLargeAirCutter(g_bkWingLargeAirCutterFlight, s_airCutterAttack);
 }
 
 BkWingLargeAirCutter::BkWingLargeAirCutter(const FlyingObjectParams &params,
@@ -143,12 +132,12 @@ BkWingLargeAirCutter::~BkWingLargeAirCutter() {
 }
 
 void BkWingLargeAirCutter::Update(float dt) {
-    FlyingObject::fn_80198BE0(dt);
+    FlyingObject::Move(dt);
     m_effectAngles.x = m_rotation.x;
     m_effectAngles.y = m_rotation.y;
     m_effectAngles.z = m_rotation.z;
 
-    if (fn_80190C04()) {
+    if (IsFinished()) {
         Finish();
     } else if ((m_soundTimer -= dt) < 0.0f) {
         m_soundTimer = 1.0f;
@@ -156,8 +145,8 @@ void BkWingLargeAirCutter::Update(float dt) {
     }
 }
 
-int BkWingLargeAirCutter::fn_80198DD8() {
-    int hit = 0;
+bool BkWingLargeAirCutter::CheckLandCollision() {
+    bool hit = false;
 
     /* The sphere sits 35 units ahead of the blade along its rotation. */
     Vector3 offset(0.0f, 0.0f, -35.0f);
@@ -171,8 +160,8 @@ int BkWingLargeAirCutter::fn_80198DD8() {
         CollisionManagerSingleton::Instance()->FindHits(&sphere, COLLISION_QUERY_LAND,
                                                         CULLING_GROUP_ENEMY_ATTACK, 0, 0, 0);
     if (hits != 0) {
-        hit = 1;
-        fn_80198D58();
+        hit = true;
+        FinishAttack();
         delete hits;
     }
     return hit;
@@ -227,7 +216,7 @@ bool BkWingLargeBase::OnDisplayEvent(EnemyDisplayEvent *event) {
     }
     switch (event->id) {
     case EnemyDisplayEvent::BK_WING_LARGE_AIR_CUTTER:
-        fn_80190EC8(GetPosition(), GetRotation());
+        CreateBkWingLargeAirCutter(GetPosition(), GetRotation());
         break;
     case EnemyDisplayEvent::BK_WING_LARGE_FLAP:
         PlaySound(SE_WV86_AWFLYING);

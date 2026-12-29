@@ -27,21 +27,21 @@ using SonicteamUSA::System::Collision::CollisionManager;
 using SonicteamUSA::System::Collision::CollisionResult;
 
 AttackObject::AttackObject(const AttackObjectParams &params) : m_params(params) {
-    if (m_params.field_0x0 < 0.0f) {
-        m_params.field_0x0 = 1.0f / 60.0f;
+    if (m_params.lifetime < 0.0f) {
+        m_params.lifetime = 1.0f / 60.0f;
     }
-    field_0x6C = 0.0f;
-    field_0x70 = false;
-    m_position = field_0x10 = m_params.field_0x20;
-    m_rotation = field_0x28 = m_params.field_0x2C;
+    m_elapsedTime = 0.0f;
+    m_finished = false;
+    m_position = m_previousPosition = m_params.position;
+    m_rotation = field_0x28 = m_params.rotation;
     field_0x71 = 0;
     field_0x72 = 0;
     field_0x74 = 0;
 
-    if (m_params.field_0x4 != 0) {
+    if (m_params.ranges != 0) {
         m_probe = CharaColliManagerSingleton::Instance()->Create(
-            m_params.field_0x4, m_position, m_rotation, m_params.rotateOrder, m_params.cullingGroup,
-            0, g_noOwner);
+            m_params.ranges, m_position, m_rotation, m_params.rotateOrder, m_params.cullingGroup, 0,
+            g_noOwner);
 
         if (m_probe) {
             boost::weak_ptr<CharaColliAttack> attackWeak =
@@ -63,10 +63,10 @@ AttackObject::AttackObject(const AttackObjectParams &params) : m_params(params) 
 }
 
 AttackObject::~AttackObject() {
-    fn_80198F24();
+    ReleaseCollision();
 }
 
-void AttackObject::fn_80198F24() {
+void AttackObject::ReleaseCollision() {
     if (m_probe) {
         CharaColliManagerSingleton::Instance()->Release(&m_probe);
     }
@@ -74,20 +74,20 @@ void AttackObject::fn_80198F24() {
 
 void AttackObject::OnHitBefore(AttackCallbackParam &param) {
     param.m_direction = (param.m_point - m_position).Normalized();
-    fn_80190FA0(param);
+    OnHitTarget(param);
 }
 
 void AttackObject::OnHitAfter(AttackCallbackParam &param) {}
 
 void AttackObject::OnDamage(AttackCallbackParam &param) {
     param.m_result = ATTACK_RESULT_BLOCKED;
-    fn_80190FCC(param);
+    OnHitByAttack(param);
 }
 
-int AttackObject::fn_80198DD8() {
-    int result = 0;
+bool AttackObject::CheckLandCollision() {
+    bool hit = false;
     CollisionManager *collisionManager = CollisionManagerSingleton::Instance();
-    Line segment(field_0x10, m_position);
+    Line segment(m_previousPosition, m_position);
     CollisionResult *node = collisionManager->FindNearestHit(&segment, COLLISION_QUERY_LAND,
                                                              CULLING_GROUP_ENEMY_ATTACK, 0, 0);
 
@@ -96,41 +96,42 @@ int AttackObject::fn_80198DD8() {
          * 0x80198E30). */
         CollisionDetail *detail = node->GetDetail();
 
-        result = fn_80190FF8(detail, node->GetRangeFlags());
+        hit = OnHitLand(detail, node->GetRangeFlags());
         delete node;
     }
-    return result;
+    return hit;
 }
 
-void AttackObject::fn_80198D84() {
-    field_0x6C += g_gameState.frameTime.character.time;
-    if (field_0x6C > m_params.field_0x0) {
-        fn_80198D58();
+void AttackObject::UpdateLifetime() {
+    // Lifetime uses character time. The displacement uses the time step passed to Move.
+    m_elapsedTime += g_gameState.frameTime.character.time;
+    if (m_elapsedTime > m_params.lifetime) {
+        FinishAttack();
     }
 }
 
-void AttackObject::fn_80198D58() {
-    fn_80190F94();
+void AttackObject::FinishAttack() {
+    MarkFinished();
 }
 
-void FlyingObject::fn_80198BE0(float dt) {
-    fn_80198D84();
-    if (field_0x8C.field_0x14 >= 0) {
-        fn_80190F88();
+void FlyingObject::Move(float dt) {
+    UpdateLifetime();
+    if (m_flight.field_0x14 >= 0) {
+        BeforeMove();
     }
-    field_0x10 = m_position;
+    m_previousPosition = m_position;
 
-    Vector3 move(0.0f, 0.0f, dt * -fn_80190F8C());
+    Vector3 move(0.0f, 0.0f, dt * -GetSpeed());
     move = RotateZ(move, m_rotation.z);
     move = RotateX(move, m_rotation.x);
     move = RotateY(move, m_rotation.y);
     m_position += move;
 
-    if (field_0x8C.field_0xC != 0.0f) {
-        m_position.y -= field_0x8C.field_0xC * dt;
+    if (m_flight.fallSpeed != 0.0f) {
+        m_position.y -= m_flight.fallSpeed * dt;
     }
-    if (field_0x8C.field_0x10 & 1) {
-        fn_80198DD8();
+    if (m_flight.flags & FlyingObjectParams::CHECK_LAND) {
+        CheckLandCollision();
     }
     if (m_probe) {
         m_probe->SetPosition(m_position);
