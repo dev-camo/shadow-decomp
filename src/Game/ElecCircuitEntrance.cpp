@@ -29,7 +29,7 @@
 #include "Game/SwitchManager.h"
 #include "Game/CharaColliManager.h"
 #include "Game/Geometry.h"
-#include "Game/fn_801F8040.h"
+#include "Game/ScaledSinCos.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
@@ -114,7 +114,7 @@ static void OnHitChar(boost::shared_ptr<CharInfo> hit, void *arg) {
         PathDirection direction;
 
         Vector3 forward = g_zeroVector;
-        fn_801F8040(&forward.x, &forward.z, context->m_owner->m_charInfo->m_rotation.y, -1.0f);
+        ScaledSinCos(&forward.x, &forward.z, context->m_owner->m_charInfo->m_rotation.y, -1.0f);
 
         if (PathManager::Instance()->FindNearestPath(&pathCtrl,
                                                      &context->m_owner->m_charInfo->m_position,
@@ -171,7 +171,7 @@ void ElecCircuitEntrance::DrawDebug() {
         m_charCollision->DrawDebug();
 
         Vector3 position = g_zeroVector;
-        fn_801F8040(&position.x, &position.z, m_charInfo->m_rotation.y, -10.0f);
+        ScaledSinCos(&position.x, &position.z, m_charInfo->m_rotation.y, -10.0f);
         position += m_charInfo->m_position;
 
         DrawDebugCapsule(position, 10.0f, 3.75f, Angle3(0.0f, m_charInfo->m_rotation.y, 0.0f),
