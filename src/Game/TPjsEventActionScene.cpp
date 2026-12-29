@@ -14,7 +14,7 @@
 #include "Game/SetClumpWorld.h"
 #include "Game/GamePeripheral.h"
 #include "Game/TextureManager.h"
-#include "Game/UnkRasterCache_802E0514.h"
+#include "Game/RasterCache.h"
 #include "Game/TTextureChange.h"
 #include "Game/TTextureChangeManager.h"
 #include "Game/FileName.h"

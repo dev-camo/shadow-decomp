@@ -9,7 +9,7 @@
 #include "Game/Thread.h"
 #include "Game/AllocateMemory.h"
 #include "Game/FileManager.h"
-#include "Game/UnkRasterCache_802E0514.h"
+#include "Game/RasterCache.h"
 #include "Game/ByteOrder.h"
 #include "layout_check.h"
 #include "rw/rpdmorph.h"

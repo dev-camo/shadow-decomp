@@ -18,7 +18,7 @@
 #include "Game/GameState.h"
 #include "Game/ItemIcon.h"
 #include "Game/MissionManager.h"
-#include "Game/UnkRasterCache_802E0514.h"
+#include "Game/RasterCache.h"
 #include "Game/TextureManager.h"
 #include "Game/TaskManager.h"
 #include "boost/weak_ptr.hpp"

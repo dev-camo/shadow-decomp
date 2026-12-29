@@ -83,7 +83,7 @@
 #include "Game/SaveCycleCardTaskOwner.h"
 #include "Game/SetManager.h"
 #include "Game/SharedList.h"
-#include "Game/UnkRasterCache_802E0514.h"
+#include "Game/RasterCache.h"
 #include "Game/TextureUVAnimManager.h"
 #include "Game/DeltaMorphAnimManager.h"
 #include "Game/CLIGHT.h"

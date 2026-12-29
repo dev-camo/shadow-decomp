@@ -9,7 +9,7 @@
 #include "Game/RsFramework.h"
 #include "Game/TMovieManager.h"
 #include "Game/TextureManager.h"
-#include "Game/UnkRasterCache_802E0514.h"
+#include "Game/RasterCache.h"
 #include "Game/CameraScreenManager.h"
 #include "Game/PalSel.h"
 #include "rw/rt2d.h"

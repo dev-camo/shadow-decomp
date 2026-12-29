@@ -2,7 +2,7 @@
  * two functions that destroy a texture dictionary or a world at once. Definitions are in reverse
  * address order (deferred inlining emits the last definition first). */
 #include "Game/TDestroyManager.h"
-#include "Game/UnkRasterCache_802E0514.h"
+#include "Game/RasterCache.h"
 #include "rw/rpworld.h"
 
 TDestroyManager *TDestroyManager::s_instance;
