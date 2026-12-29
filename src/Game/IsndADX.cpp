@@ -179,7 +179,7 @@ TObjBGM *IsndADX::BGMTask[2] = {0, 0};
 void *IsndADX::BGMWork[2] = {0, 0};
 TObjSERIF *IsndADX::SerifTask[2] = {0, 0};
 void *IsndADX::SerifWork[2] = {0, 0};
-s32 IsndADX::local_speach = 6;
+Language IsndADX::local_speach = LANGUAGE_COUNT;
 static const char *s_voiceFileJ = "PRS_VOICE_J.afs";
 static const char *s_voiceFileE = "PRS_VOICE_E.afs";
 
@@ -201,7 +201,7 @@ void IsndADX::Initialize() {
     for (int i = 0; i < 2; i++) {
         SerifWork[i] = AllocateMemory(SERIF_WORK_SIZE, HEAP_ETC);
     }
-    local_speach = 6;
+    local_speach = LANGUAGE_COUNT;
 }
 
 void IsndADX::Finalize() {
@@ -217,7 +217,7 @@ void IsndADX::Finalize() {
             SerifWork[i] = 0;
         }
     }
-    local_speach = 6;
+    local_speach = LANGUAGE_COUNT;
     ADXT_Finish();
 }
 
@@ -242,7 +242,7 @@ void IsndADX::CreateTask() {
                 break;
             }
             if (stat == ADXF_STAT_ERROR) {
-                local_speach = 6;
+                local_speach = LANGUAGE_COUNT;
                 break;
             }
         }
@@ -516,13 +516,13 @@ void IsndADX::BGM_SetMainPlay_Cross() {
     }
 }
 
-void IsndADX::ChangeSoundMode(int mono) {
+void IsndADX::ChangeSoundMode(int mode) {
     TObjBGM *bgm = BGMTask[0];
     BGM_Stop();
     Jingle_Stop();
     Serif_AllStop();
-    switch (mono) {
-    case 1:
+    switch (mode) {
+    case SOUND_MODE_MONO:
         ADXT_SetOutputMono(1);
         break;
     default:
@@ -575,7 +575,7 @@ void IsndADX::BGM_SetVolume(int volume) {
 
 void IsndADX::BGM_ResetVolume() {
     int volume = -100;
-    if (g_gameState.soundMode.mode == 1) {
+    if (g_gameState.soundMode.mode == SOUND_MODE_MONO) {
         volume = -150;
     }
     if (BGMTask[0]) {
@@ -614,7 +614,7 @@ void TObjBGM::ResetParameter() {
     m_waitCount = 0;
     field_0x30 = 0;
     m_endTime = 0;
-    if (g_gameState.soundMode.mode == 1) {
+    if (g_gameState.soundMode.mode == SOUND_MODE_MONO) {
         m_targetVolume = -150;
         m_volume = -150;
     } else {

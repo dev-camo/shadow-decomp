@@ -108,12 +108,12 @@ void TGameDefaultParam::Reset() {
 }
 
 /* Reads the file at path with the file manager's Load and returns false when that returns null.
- * Otherwise it passes the lines to ParseLine until the next line is at or past the end of the
- * data, releases the data with FreeMemory and returns true; when the ROM kind is TGS it also sets
- * the text language to Japanese and passes 0 and false to SetVoiceLanguage. The data is not
- * terminated here, and the first line is scanned before the end is checked: a successful read must
- * return a nonempty, writable buffer whose last line ends within the data with a NUL, '\n' or '\r',
- * since ParseLine scans each line up to one of those and writes there. */
+ * Otherwise it passes the lines to ParseLine until the next line is at or past the end of the data,
+ * releases the data with FreeMemory and returns true; when the ROM kind is TGS it also sets the
+ * languages of the texts and the voices to Japanese (SetVoiceLanguage with noReload false). The
+ * data is not terminated here, and the first line is scanned before the end is checked: a
+ * successful read must return a nonempty, writable buffer whose last line ends within the data with
+ * a NUL, '\n' or '\r', since ParseLine scans each line up to one of those and writes there. */
 bool TGameDefaultParam::LoadFile(const char *path) {
     u32 size;
     char *data = (char *)FileManager::Instance()->Load(path, &size);
@@ -149,7 +149,7 @@ bool TGameDefaultParam::LoadFile(const char *path) {
     case ROM_TGS:
         g_textLanguage = LANGUAGE_JAPANESE;
         g_gameState.languageSettings.language = LANGUAGE_JAPANESE;
-        g_gameState.languageSettings.SetVoiceLanguage(0, false);
+        g_gameState.languageSettings.SetVoiceLanguage(LANGUAGE_JAPANESE, false);
         break;
     }
 
@@ -463,7 +463,7 @@ void TGameDefaultParam::HandleLanguage(TGameDefaultParam *param) {
     }
 }
 
-void LanguageSettings::SetVoiceLanguage(s32 voice, bool noReload) {
+void LanguageSettings::SetVoiceLanguage(Language voice, bool noReload) {
     if (!noReload) {
         AudioManager::Instance()->StopAll();
         AudioManager::Instance()->DestroyADXTask();
@@ -474,16 +474,15 @@ void LanguageSettings::SetVoiceLanguage(s32 voice, bool noReload) {
     }
 }
 
-/* SPEECH: the voice language, 0 for JAPANESE and 1 for ENGLISH (SetVoiceLanguage with noReload
- * true). */
+/* SPEECH: the voice language, JAPANESE or ENGLISH (SetVoiceLanguage with noReload true). */
 void TGameDefaultParam::HandleSpeech(TGameDefaultParam *param) {
     char text[0x20];
 
     if (ReadValue(field_0x2E04, text)) {
         if (strstr(text, "JAPANESE") != 0) {
-            g_gameState.languageSettings.SetVoiceLanguage(0, true);
+            g_gameState.languageSettings.SetVoiceLanguage(LANGUAGE_JAPANESE, true);
         } else if (strstr(text, "ENGLISH") != 0) {
-            g_gameState.languageSettings.SetVoiceLanguage(1, true);
+            g_gameState.languageSettings.SetVoiceLanguage(LANGUAGE_ENGLISH, true);
         }
     }
 }

@@ -49,7 +49,7 @@ class IsndCallSE {
      * that the flags ask for. When m_count reaches 0, SE_FLAG_RESTART starts the sound again, once,
      * with m_startCount as the new count, and otherwise SE_FLAG_STOP stops it. */
     void Exec();
-    /* Passes the pan on: m_rear in sound mode 2 when it is not 0, otherwise m_pan. */
+    /* Passes the pan on: m_rear in SOUND_MODE_SURROUND when it is not 0, otherwise m_pan. */
     void SetPan();
     /* Returns the pitch shift from the change of the distance to player 0 since the last call: 20
      * times the decrease, clamped to [-6144, 6144], and stores the new distance in m_distance (the
@@ -60,15 +60,15 @@ class IsndCallSE {
     /* Returns the pan, from -127 to 127, from the direction of the sound on the ground plane, seen
      * from the camera (the view of unit 0), scaled down within a distance of 50.
      *
-     * In sound mode 1 and while g_gameState.currentStage.isTwoPlayer is set it returns 0 at once.
-     * Otherwise the camera manager must have its unit 0, whose position is copied first (USA
-     * (GUPE8P) 0x801D9290). In sound mode 2 it then returns 0 too (the test at 0x801D92E0), after
-     * storing 0 through rear when rear is not null. */
+     * In SOUND_MODE_MONO and while g_gameState.currentStage.isTwoPlayer is set it returns 0 at
+     * once. Otherwise the camera manager must have its unit 0, whose position is copied first (USA
+     * (GUPE8P) 0x801D9290). In SOUND_MODE_SURROUND it then returns 0 too (the test at 0x801D92E0),
+     * after storing 0 through rear when rear is not null. */
     s8 GetOffsetPan(s8 *rear);
     /* Returns the volume for the distance from GetDistanceFromOffsetVolume: -127 at or beyond
-     * m_range; otherwise 0 within a distance of 60 and beyond it a fall from 0 (30 in sound mode
-     * 2), plus m_volume, clamped to at least -127 and at most m_maxVolume (m_maxVolume plus 30 and
-     * at most 127 in sound mode 2). */
+     * m_range; otherwise 0 within a distance of 60 and beyond it a fall from 0 (30 in
+     * SOUND_MODE_SURROUND), plus m_volume, clamped to at least -127 and at most m_maxVolume
+     * (m_maxVolume plus 30 and at most 127 in SOUND_MODE_SURROUND). */
     s8 GetOffsetVolume();
     /* Returns volume moved by the record's percentage of full volume (SE_TABLE::volume) and clamped
      * to [-127, 127], or volume itself when that is 0. The North American Xbox release has this

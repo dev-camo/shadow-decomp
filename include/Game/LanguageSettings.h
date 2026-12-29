@@ -4,18 +4,21 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-/* The text languages, in the order of the suffixes in g_languageSuffixes. The enumerators follow
- * the values of TGameDefaultParam's LANGUAGE key (type and enumerator names inferred). The original
- * has an enum here: Mission::Mission's OnFail and ResultTask::Init keep the language in a variable
- * before they index the suffixes, and GC/2.7 leaves such a variable alone for an enum, while it
- * replaces an int by the value it was set from. */
+/* The languages of the texts and of the voices, in the order of the suffixes in g_languageSuffixes.
+ * The enumerators follow the values of TGameDefaultParam's LANGUAGE key (type and enumerator names
+ * inferred). The original has an enum here: Mission::Mission's OnFail and ResultTask::Init keep the
+ * language in a variable before they index the suffixes, and GC/2.7 leaves such a variable alone
+ * for an enum, while it replaces an int by the value it was set from. The PS2 release (SLUS-21261)
+ * keeps the languages in single bytes (SaveData::Init copies the two of g_gameState at 0x2D1AF0 and
+ * 0x2D1B00). */
 enum Language {
     LANGUAGE_JAPANESE,
     LANGUAGE_ENGLISH,
     LANGUAGE_FRENCH,
     LANGUAGE_SPANISH,
     LANGUAGE_GERMAN,
-    LANGUAGE_ITALIAN
+    LANGUAGE_ITALIAN,
+    LANGUAGE_COUNT
 };
 
 /* The languages at 0x58 of g_gameState (name inferred): every call of SetVoiceLanguage (USA
@@ -28,22 +31,21 @@ struct LanguageSettings {
     /* Stores voice in voiceLanguage. When noReload is false, it first stops the sounds and deletes
      * the stream tasks (AudioManager::StopAll and DestroyADXTask) and afterwards creates the tasks
      * again (CreateADXTask). The names are inferred. */
-    void SetVoiceLanguage(s32 voice, bool noReload);
+    void SetVoiceLanguage(Language voice, bool noReload);
 
     /* The text language: TGameDefaultParam's LANGUAGE key and LoadFile set it, and the file
      * names of texts take their suffix by it (name inferred from those uses). */
     /* 0x0 */ Language language;
-    /* The language of the voices, 0 for Japanese and 1 for English (name inferred): the SPEECH key
-     * of TGameDefaultParam and the options menu set it. IsndADX::CreateTask loads the voice archive
-     * only when this differs from the value it last recorded (this word after a successful load; 6
-     * initially, after a failed load and after IsndADX::Initialize or IsndADX::Finalize). */
-    /* 0x4 */ s32 voiceLanguage;
+    /* The language of the voices, LANGUAGE_JAPANESE or LANGUAGE_ENGLISH (name inferred): the SPEECH
+     * key of TGameDefaultParam and the options menu set it. IsndADX::CreateTask loads the voice
+     * archive only when this differs from IsndADX::local_speach. */
+    /* 0x4 */ Language voiceLanguage;
 };
 CHECK_SIZEOF(LanguageSettings, 0x8);
 
 /* The text language, which the LANGUAGE key of the default parameters also stores in
  * languageSettings (name inferred). TMessageDisp uses this index to load fonts and messages. */
-extern s32 g_textLanguage;
+extern Language g_textLanguage;
 
 /* Suffixes of localized files, in Language order (name inferred). The table and index
  * belong to TMessageDisp.cpp by their position in all three releases. */

@@ -41,7 +41,7 @@ CHECK_SIZEOF(MessageDrawCache, 0x81C);
 
 /* The six suffixes immediately precede the display constants in each release. */
 const char *g_languageSuffixes[6] = {"_JP", "_EN", "_FR", "_SP", "_GE", "_IT"};
-s32 g_textLanguage;
+Language g_textLanguage;
 
 static MessageDrawCache s_drawCache;
 static u16 s_character[2] = {0, 0};

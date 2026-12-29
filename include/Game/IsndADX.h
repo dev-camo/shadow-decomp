@@ -2,6 +2,7 @@
 #define GAME_ISNDADX_H
 
 #include <dolphin/types.h>
+#include "Game/LanguageSettings.h"
 
 class TObjBGM;
 class TObjSERIF;
@@ -18,10 +19,10 @@ class TObjSERIF;
 class IsndADX {
   public:
     /* Initialises the ADX library, allocates the ADXT work areas of the four tasks with
-     * AllocateMemory and sets the loaded voice archive to none (6). */
+     * AllocateMemory and sets local_speach to LANGUAGE_COUNT. */
     static void Initialize();
-    /* Releases the work areas that Initialize allocated, sets the loaded voice archive to none (6)
-     * and calls ADXT_Finish. */
+    /* Releases the work areas that Initialize allocated, sets local_speach to LANGUAGE_COUNT and
+     * calls ADXT_Finish. */
     static void Finalize();
     /* Calls ADXM_ExecMain. */
     static void ExecMain();
@@ -76,9 +77,9 @@ class IsndADX {
     /* Only with special_mode 1: plays the main files of task now_current and of the other task and
      * mutes the other one. A task with an empty main file name keeps its current file. */
     static void BGM_SetMainPlay_Cross();
-    /* Stops all tasks, sets the ADX output to mono when mono is 1 (stereo otherwise) and creates
-     * the tasks again if task 0 existed. */
-    static void ChangeSoundMode(int mono);
+    /* Stops all tasks, sets the ADX output to mono when mode is SOUND_MODE_MONO (stereo otherwise)
+     * and creates the tasks again if task 0 existed. */
+    static void ChangeSoundMode(int mode);
     /* Plays the file name on task 1 like Jingle_Play, but leaves task 0 as it is unless
      * special_mode is 1 (name inferred). */
     static void SubBGM_Play(const char *name);
@@ -86,8 +87,8 @@ class IsndADX {
     static void SubBGM_Stop();
     /* Sets the volume of tasks 0 and 1 (name inferred). */
     static void BGM_SetVolume(int volume);
-    /* Sets the volume of tasks 0 and 1 to that of the sound mode: -150 when
-     * g_gameState.soundMode is 1, otherwise -100 (name inferred). */
+    /* Sets the volume of tasks 0 and 1 to that of the sound mode: -150 when g_gameState.soundMode
+     * is SOUND_MODE_MONO, otherwise -100 (name inferred). */
     static void BGM_ResetVolume();
 
     /* The tasks and their ADXT work areas. */
@@ -96,8 +97,9 @@ class IsndADX {
     static TObjSERIF *SerifTask[2];
     static void *SerifWork[2];
     /* The value of g_gameState.languageSettings.voiceLanguage at CreateTask's last successful load
-     * of the voice archive; 6 initially and after a failed load, Initialize or Finalize. */
-    static s32 local_speach;
+     * of the voice archive; LANGUAGE_COUNT initially and after a failed load, Initialize or
+     * Finalize. */
+    static Language local_speach;
     /* 1 while the two BGM tasks play together and change between each other. CreateTask sets both
      * to 0 and nothing else sets them, so the code for special_mode 1 never runs. */
     static s8 special_mode;
