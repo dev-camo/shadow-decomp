@@ -19,7 +19,7 @@
 #include "Game/PathCtrl.h"
 #include "Game/CharCommonCommand.h"
 #include "Game/GameState.h"
-#include "Game/UnkRailRoute_8054B8E0.h"
+#include "Game/RailRoute.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
 #include "Game/GadgetParticleCtrl.h"
@@ -40,7 +40,7 @@ static const char *s_name = "EscapePlane::Controller";
  * while switched is 1. A SwitchCommand toggles switched of the route it names, and the RAIL SWITCH
  * gadget reads it. */
 static const int ROUTE_COUNT = 11;
-UnkRailRoute_8054B8E0 lbl_8054B8E0[ROUTE_COUNT] = {
+RailRoute g_escapePlaneRoutes[ROUTE_COUNT] = {
     {1, 1, 0, 1, false},   {2, 2, 0, 1, false},   {4, 3, 0, 0, true},    {5, 5, 0, 1, true},
     {6, 6, 0, 1, false},   {7, 7, 0, 1, false},   {8, 9, 0, 0, true},    {10, 10, 0, 1, true},
     {11, 11, 0, 1, false}, {12, 12, 0, 1, false}, {13, 13, 0, 1, false},
@@ -50,14 +50,16 @@ UnkRailRoute_8054B8E0 lbl_8054B8E0[ROUTE_COUNT] = {
 static float s_yawOffset = DegreesToRadians(180.0f);
 /* Added to the character's position after each placement (meaning unknown). */
 static Vector3 s_offset(0.186f, -59.141f, 6.969f);
-/* The smallest yaw change that starts a turn (see UnkPathCtrl_8025FE00::Update). */
+/* The smallest yaw change that starts a turn (see EscapePlaneController::PathControl::Update). */
 static float s_turnThreshold = DegreesToRadians(5.0f);
 
-/* The 0x74-byte object that EscapePlaneController::Controller owns at 0x38 (placeholder name; the
- * original class is unknown): where the ESCAPE_PLANE object is on the paths of the route table.
- * The PathCtrl is a member, not a base class, as in BKTankController.cpp's path control. Member
- * and method names are inferred from the code that uses them. */
-class UnkPathCtrl_8025FE00 {
+namespace EscapePlaneController {
+
+/* The 0x74-byte path-control object that EscapePlaneController::Controller owns at 0x38 (class
+ * name inferred; no RTTI): where the ESCAPE_PLANE object is on the paths of the route table. The
+ * PathCtrl is a member, not a base class, as in BKTankController.cpp's path control. Member and
+ * method names are inferred from the code that uses them. */
+class PathControl {
   public:
     /* Bit indices in m_flags (names inferred from Update, NextRoute, and SetRoute). */
     enum Flag {
@@ -65,7 +67,7 @@ class UnkPathCtrl_8025FE00 {
         FLAG_PLACE_AT_DISTANCE = 2 /* place the character at m_distance on the next Update */
     };
 
-    explicit UnkPathCtrl_8025FE00(const boost::weak_ptr<CharInfo> &charInfo);
+    explicit PathControl(const boost::weak_ptr<CharInfo> &charInfo);
 
     /* Selects route if it is not before the current one, with fraction (from 0 to 1) of its path
      * as the distance, and sets FLAG_PLACE_AT_DISTANCE so that the next Update places the
@@ -92,7 +94,7 @@ class UnkPathCtrl_8025FE00 {
     /* 0x6C */ float m_targetYaw;
     /* 0x70 */ BitSet32 m_flags; /* Flag bits (FLAG_TURNING, FLAG_PLACE_AT_DISTANCE) */
 };
-CHECK_SIZEOF(UnkPathCtrl_8025FE00, 0x74);
+CHECK_SIZEOF(PathControl, 0x74);
 
 /* Switches every route back to its first path number.
  * Matching workaround: the function is inferred, name included; every release expands it in the
@@ -105,11 +107,11 @@ CHECK_SIZEOF(UnkPathCtrl_8025FE00, 0x74);
  * front of the loop. Revisit if a build with a copy turns up. */
 static inline void ResetRoutes() {
     for (int i = 0; i < ROUTE_COUNT; i++) {
-        lbl_8054B8E0[i].switched = 0;
+        g_escapePlaneRoutes[i].switched = 0;
     }
 }
 
-UnkPathCtrl_8025FE00::UnkPathCtrl_8025FE00(const boost::weak_ptr<CharInfo> &charInfo)
+PathControl::PathControl(const boost::weak_ptr<CharInfo> &charInfo)
     : m_route(0), m_distance(0.0f), m_speed(2.0f), m_targetSpeed(2.0f), field_0x68(0.0f),
       m_targetYaw(0.0f) {
     ResetRoutes();
@@ -122,11 +124,11 @@ UnkPathCtrl_8025FE00::UnkPathCtrl_8025FE00(const boost::weak_ptr<CharInfo> &char
     m_flags.Reset(FLAG_TURNING);
 }
 
-bool UnkPathCtrl_8025FE00::SetupPath() {
+bool PathControl::SetupPath() {
     m_targetSpeed = 2.0f;
     m_speed = 2.0f;
 
-    const UnkRailRoute_8054B8E0 &route = lbl_8054B8E0[m_route];
+    const RailRoute &route = g_escapePlaneRoutes[m_route];
     s32 pathNo = route.switched == 1 ? route.switchedPath : route.defaultPath;
 
     if (UnkPathManager_8001B494::Instance()->SelectPathByNumber(&m_path, pathNo)) {
@@ -142,7 +144,7 @@ bool UnkPathCtrl_8025FE00::SetupPath() {
     return false;
 }
 
-bool UnkPathCtrl_8025FE00::Update(const boost::weak_ptr<CharInfo> &charInfo) {
+bool PathControl::Update(const boost::weak_ptr<CharInfo> &charInfo) {
     if (boost::shared_ptr<CharInfo> info = charInfo.lock()) {
         if (m_flags.Test(FLAG_PLACE_AT_DISTANCE)) {
             m_path.MoveToLinkStart();
@@ -196,7 +198,7 @@ bool UnkPathCtrl_8025FE00::Update(const boost::weak_ptr<CharInfo> &charInfo) {
     return false;
 }
 
-bool UnkPathCtrl_8025FE00::NextRoute(const boost::weak_ptr<CharInfo> &charInfo) {
+bool PathControl::NextRoute(const boost::weak_ptr<CharInfo> &charInfo) {
     m_route++;
     if (m_route >= ROUTE_COUNT) {
         return false;
@@ -208,7 +210,7 @@ bool UnkPathCtrl_8025FE00::NextRoute(const boost::weak_ptr<CharInfo> &charInfo) 
     m_speed = speed;
     m_targetSpeed = targetSpeed;
 
-    if (lbl_8054B8E0[m_route].turnInPlace) {
+    if (g_escapePlaneRoutes[m_route].turnInPlace) {
         m_flags.Set(FLAG_TURNING);
     } else {
         m_flags.Reset(FLAG_TURNING);
@@ -221,7 +223,7 @@ bool UnkPathCtrl_8025FE00::NextRoute(const boost::weak_ptr<CharInfo> &charInfo) 
     return result;
 }
 
-void UnkPathCtrl_8025FE00::SetRoute(int route, float fraction) {
+void PathControl::SetRoute(int route, float fraction) {
     if (route < m_route) {
         return;
     }
@@ -232,8 +234,6 @@ void UnkPathCtrl_8025FE00::SetRoute(int route, float fraction) {
     }
     m_flags.Set(FLAG_PLACE_AT_DISTANCE);
 }
-
-namespace EscapePlaneController {
 
 Controller::Controller(Task *parent, boost::shared_ptr<PathObject> object) : Task(parent) {
     m_name = s_name;
@@ -287,7 +287,7 @@ void Controller::Update(float dt) {
 
             boost::weak_ptr<CharInfo> charInfo = m_object->GetCharInfo();
 
-            m_pathControl = new UnkPathCtrl_8025FE00(charInfo);
+            m_pathControl = new PathControl(charInfo);
             m_pathControl->Update(charInfo);
             if (boost::shared_ptr<CharInfo> info = charInfo.lock()) {
                 info->m_position += s_offset;
@@ -395,7 +395,8 @@ void Controller::OnCommand(CharCommand &command) {
             s32 route = switchCommand->m_userData;
 
             if (route >= 0 && route < ROUTE_COUNT) {
-                lbl_8054B8E0[route].switched = lbl_8054B8E0[route].switched == 1 ? 0 : 1;
+                g_escapePlaneRoutes[route].switched =
+                    g_escapePlaneRoutes[route].switched == 1 ? 0 : 1;
             }
         }
         break;

@@ -9,11 +9,12 @@
 
 class CharCommand;
 class GadgetCharInfo;
-/* The 0x6C-byte path control that EggBalloonController::Controller owns at 0x38 (placeholder
- * name; the original class is unknown). Defined in EggBalloonController.cpp. */
-class UnkPathCtrl_80274C84;
 
 namespace EggBalloonController {
+
+/* The 0x6C-byte path-control object that EggBalloonController::Controller owns at 0x38 (class name
+ * inferred; no RTTI). Defined in EggBalloonController.cpp. */
+class PathControl;
 
 /* EggBalloonController::Controller (class name from RTTI, with Task as its only base): the task
  * that EggBalloon.cpp creates under the Manager root for its SetEggBalloon. It moves the object
@@ -81,7 +82,7 @@ class Controller : public Task {
     /* 0x30 */ boost::shared_ptr<PathObject> m_object;
     /* Owned. Null after the constructor; Update creates it once the resources are loaded, and
      * the destructor destroys it. */
-    /* 0x38 */ UnkPathCtrl_80274C84 *m_pathControl;
+    /* 0x38 */ PathControl *m_pathControl;
     /* 0x3C */ State m_state;
     /* 0x40 */ float m_waitTime;
     /* 0x44 */ BitSet32 m_flags; /* Flag bits (FLAG_WAITING, FLAG_STOPPED) */

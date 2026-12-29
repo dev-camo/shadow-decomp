@@ -10,12 +10,13 @@
 
 class CharCommand;
 class GadgetCharInfo;
-/* The 0x70-byte object that BKTankController::Controller owns at 0x38 (placeholder name; the
- * original class is unknown), defined in BKTankController.cpp. Its constructor (0x80322450)
- * constructs a SonicteamUSA::System::PathCtrl at its start and sets the words at 0x58 to 0x6C. */
-class UnkPathControl_80322450;
 
 namespace BKTankController {
+
+/* The 0x70-byte path-control object that BKTankController::Controller owns at 0x38 (class name
+ * inferred; no RTTI), defined in BKTankController.cpp. Its constructor (0x80322450) constructs a
+ * SonicteamUSA::System::PathCtrl at its start and sets the words at 0x58 to 0x6C. */
+class PathControl;
 
 /* BKTankController::Controller (class name from RTTI, with Task as its only base): the task that
  * the BK_TANK file creates under the CharaColli root for its BKTank::SetBKTank (vtable 0x8055C920).
@@ -77,7 +78,7 @@ class Controller : public Task {
      * pointer, null when it failed (0x8032174C-0x80321768). When the pointer is not null, the
      * destructor calls PathCtrl's destructor (0x80018770) on it, frees it with operator delete and
      * clears the pointer (0x80321A84-0x80321AAC). */
-    /* 0x38 */ UnkPathControl_80322450 *m_pathControl;
+    /* 0x38 */ PathControl *m_pathControl;
     /* 0x3C */ State m_state;
     /* 0x40 */ float m_waitTime;
     /* 0x44 */ BitSet32 m_flags; /* FLAG_STOPPED: Update does not advance m_pathControl */
