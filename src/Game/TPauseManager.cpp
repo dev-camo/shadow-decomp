@@ -1,6 +1,6 @@
-/* Game/fn_801E2E30.cpp (placeholder file name): TPauseManager, the task that opens and runs the
- * pause menu. Definitions are in reverse address order (deferred inlining emits functions
- * last-defined first). */
+/* TPauseManager (class name from RTTI): the task that opens and runs the pause menu. File name
+ * inferred from the class. Definitions are in reverse address order (deferred inlining emits
+ * functions last-defined first). */
 #include "Game/TPauseManager.h"
 #include "Game/Mission.h"
 #include "Game/Singleton.h"
@@ -30,13 +30,13 @@ using Sonicteam::System::Peripheral::KeyboardEntry;
 using Sonicteam::System::Peripheral::PadState;
 using SonicteamUSA::System::Fade::FadeManager;
 
-/* The class name that the constructor stores in m_name (placeholder name). */
-const char *lbl_805E8D18 = "TPauseManager";
+/* The class name that the constructor stores in m_name (name inferred). */
+static const char *s_name = "TPauseManager";
 
-/* While it is set, PAUSE_STATE_DISABLED calls fn_801E2E88 and PAUSE_STATE_SUSPENDED calls
- * fn_801E2E30; Update clears it at the end of each frame it runs the state machine, and nothing in
- * this file sets it (placeholder name). */
-static bool lbl_805EF9F0;
+/* While it is set, PAUSE_STATE_DISABLED calls StartSuspension and PAUSE_STATE_SUSPENDED calls
+ * EndSuspension. Update clears it at the end of each frame it runs the state machine, and nothing
+ * sets it (name inferred). */
+static bool s_toggleSuspension;
 
 TPauseManager *TPauseManager::s_instance;
 
@@ -61,18 +61,11 @@ template <typename T> const T &Clamp(const T &value, const T &low, const T &high
 
 } // namespace
 
-TPauseManager::TPauseManager(Task *parent) : Task(parent) {
-    field_0x3C = 0;
-    field_0x3D = 1;
-    field_0x3E = 1;
-    field_0x40 = 0.0f;
-    field_0x44 = 0;
-    field_0x46 = -1;
-    m_request = REQUEST_NONE;
-    field_0x4C = 0;
-    field_0x4D = 1;
-    field_0x54 = -1;
-    m_name = lbl_805E8D18;
+TPauseManager::TPauseManager(Task *parent)
+    : Task(parent), m_isBlocked(false), m_canRestart(true), m_isOpenSoundPlayed(true),
+      m_openSoundTimer(0.0f), m_request(REQUEST_NONE), m_isMenuOpen(false), m_isInputEnabled(true),
+      m_requestedPad(-1) {
+    m_name = s_name;
     SetUpdateWhilePaused();
     Disable();
 }
@@ -81,13 +74,13 @@ TPauseManager::~TPauseManager() {}
 
 /* The parent is fetched only when the allocation succeeds; when it fails, the null result is
  * stored and the next call tries again. */
-void TPauseManager::fn_801E3F24() {
+void TPauseManager::Create() {
     if (s_instance == 0) {
         s_instance = new TPauseManager(TaskManager::Instance()->GetTaskRoot(TaskRoot::System));
     }
 }
 
-void TPauseManager::fn_801E3EC4() {
+void TPauseManager::ApplyRequest() {
     switch (m_request) {
     case REQUEST_PAUSE:
         TaskManager::Instance()->Pause();
@@ -100,85 +93,85 @@ void TPauseManager::fn_801E3EC4() {
 }
 
 void TPauseManager::Update(float dt) {
-    if (field_0x3E == 0) {
-        field_0x40 -= dt;
-        if (field_0x40 <= 0.0f) {
+    if (!m_isOpenSoundPlayed) {
+        m_openSoundTimer -= dt;
+        if (m_openSoundTimer <= 0.0f) {
             AudioManager::Instance()->Play(SE_SY00_WINOPEN, 0, 0);
-            field_0x3E = 1;
+            m_isOpenSoundPlayed = true;
         }
     }
 
-    if (field_0x3C != 0) {
+    if (m_isBlocked) {
         return;
     }
 
-    UnkPauseState state = m_status.state;
+    PauseState state = m_status.state;
     switch (state) {
     case PAUSE_STATE_READY: {
-        /* fn_801E3A28 returns 0 or 1 here, or field_0x54; the clamp keeps the state one of the
+        /* GetPausePad returns 0 or 1 here, or m_requestedPad; the clamp keeps the state one of the
          * menu's two. */
-        int pad = fn_801E3A28();
+        int pad = GetPausePad();
         if (pad >= 0) {
             pad = Clamp(pad, 0, 1);
-            fn_801E2F88();
-            m_status.state = static_cast<UnkPauseState>(PAUSE_STATE_MENU_PAD_1 + pad);
-            m_status.selections.field_0x0[1] = 0;
+            StartPause();
+            m_status.state = static_cast<PauseState>(PAUSE_STATE_MENU_PAD_1 + pad);
+            m_status.selections.entry = PAUSE_ENTRY_RESUME;
         }
         break;
     }
     case PAUSE_STATE_CLOSING:
-        if (!IsButtonSetHeld(BUTTON_SET_DECIDE, field_0x50)) {
-            fn_801E2EDC();
+        if (!IsButtonSetHeld(BUTTON_SET_DECIDE, m_menuPad)) {
+            EndPause();
             m_status.state = PAUSE_STATE_READY;
             StageActionManager::Instance()->ChangeEntry(StageAction::Play, true);
         }
         break;
     case PAUSE_STATE_DISABLED:
-        if (lbl_805EF9F0) {
-            fn_801E2E88();
+        if (s_toggleSuspension) {
+            StartSuspension();
         }
         break;
     case PAUSE_STATE_MENU_PAD_1:
     case PAUSE_STATE_MENU_PAD_2:
         if (state != PAUSE_STATE_MENU_PAD_1) {
-            field_0x50 = GamePeripheralSingleton::Instance()->m_userPads[1];
+            m_menuPad = GamePeripheralSingleton::Instance()->m_userPads[1];
         } else {
-            field_0x50 = GamePeripheralSingleton::Instance()->m_userPads[0];
+            m_menuPad = GamePeripheralSingleton::Instance()->m_userPads[0];
         }
-        switch (fn_801E3404()) {
-        case 1:
-            fn_801E2F28();
+        switch (UpdateMenu()) {
+        case MENU_RESULT_RESUME:
+            CloseMenu();
             m_status.state = PAUSE_STATE_CLOSING;
             break;
-        case 2:
+        case MENU_RESULT_STORY_ROUTE:
             m_status.state = PAUSE_STATE_STORY_ROUTE;
             break;
-        case 3:
-            fn_801E2F28();
-            fn_801E2EDC();
+        case MENU_RESULT_RESTART:
+            CloseMenu();
+            EndPause();
             StageActionManager::Instance()->ChangeEntry(StageAction::Restart, true);
             m_status.state = PAUSE_STATE_READY;
             break;
-        case 4:
-            /* Entry 2 of the pause text: fn_801E333C has already requested the action. */
+        case MENU_RESULT_QUIT:
+            /* ExecuteEntry has already requested the action. */
             break;
         }
         break;
     case PAUSE_STATE_STORY_ROUTE:
-        if (fn_801E3260()) {
+        if (UpdateStoryRoute()) {
             m_status.state = PAUSE_STATE_MENU_PAD_1;
         }
         break;
     case PAUSE_STATE_CONFIRM_RESTART:
-        switch (fn_801E31E8()) {
-        case 1:
-            fn_801E2F28();
-            fn_801E2EDC();
+        switch (ConfirmRestart()) {
+        case CONFIRM_RESULT_YES:
+            CloseMenu();
+            EndPause();
             m_status.state = PAUSE_STATE_READY;
             break;
-        case 2: {
-            GamePeripheral *object = GamePeripheralSingleton::Instance();
-            if (field_0x50 == object->m_userPads[1]) {
+        case CONFIRM_RESULT_NO: {
+            GamePeripheral *peripheral = GamePeripheralSingleton::Instance();
+            if (m_menuPad == peripheral->m_userPads[1]) {
                 m_status.state = PAUSE_STATE_MENU_PAD_2;
             } else {
                 m_status.state = PAUSE_STATE_MENU_PAD_1;
@@ -188,15 +181,15 @@ void TPauseManager::Update(float dt) {
         }
         break;
     case PAUSE_STATE_CONFIRM_QUIT:
-        switch (fn_801E3120()) {
-        case 1:
-            fn_801E2F28();
-            fn_801E2EDC();
+        switch (ConfirmQuit()) {
+        case CONFIRM_RESULT_YES:
+            CloseMenu();
+            EndPause();
             m_status.state = PAUSE_STATE_READY;
             break;
-        case 2: {
-            GamePeripheral *object = GamePeripheralSingleton::Instance();
-            if (field_0x50 == object->m_userPads[1]) {
+        case CONFIRM_RESULT_NO: {
+            GamePeripheral *peripheral = GamePeripheralSingleton::Instance();
+            if (m_menuPad == peripheral->m_userPads[1]) {
                 m_status.state = PAUSE_STATE_MENU_PAD_2;
             } else {
                 m_status.state = PAUSE_STATE_MENU_PAD_1;
@@ -206,10 +199,10 @@ void TPauseManager::Update(float dt) {
         }
         break;
     case PAUSE_STATE_SUSPENDED:
-        if (lbl_805EF9F0) {
-            fn_801E2E30();
+        if (s_toggleSuspension) {
+            EndSuspension();
         } else {
-            fn_801E30C4();
+            CheckStepKey();
         }
         break;
     case PAUSE_STATE_STEP:
@@ -218,19 +211,19 @@ void TPauseManager::Update(float dt) {
         break;
     }
 
-    lbl_805EF9F0 = false;
-    field_0x54 = -1;
+    s_toggleSuspension = false;
+    m_requestedPad = -1;
 }
 
-void TPauseManager::fn_801E3B40(u32 pad) {
+void TPauseManager::RequestPause(u32 pad) {
     if (StageActionManager::Instance()->m_actionId == StageAction::Play &&
         StageActionManager::Instance()->m_entry == StageAction::None &&
         GetFadeState() == FadeManager::STATE_CLEAR && m_status.state != PAUSE_STATE_DISABLED) {
-        field_0x54 = GamePeripheralSingleton::Instance()->m_userPads[1] == pad ? 1 : 0;
+        m_requestedPad = GamePeripheralSingleton::Instance()->m_userPads[1] == pad ? 1 : 0;
     }
 }
 
-int TPauseManager::fn_801E3A28() {
+int TPauseManager::GetPausePad() {
     if (StageActionManager::Instance()->m_actionId != StageAction::Play) {
         return -1;
     }
@@ -247,35 +240,35 @@ int TPauseManager::fn_801E3A28() {
     /* Both m_userPads words must be 0 to 5: they index m_states unchecked at 0x801E3AB4 and
      * 0x801E3B00 (USA). */
     u32 pad = GamePeripheralSingleton::Instance()->m_userPads[0];
-    if (field_0x4D) {
+    if (m_isInputEnabled) {
         if (GamePeripheralSingleton::Instance()->IsPressed(pad, PadState::BUTTON_START)) {
             return 0;
         }
     }
     if (g_gameState.currentStage.isTwoPlayer) {
         pad = GamePeripheralSingleton::Instance()->m_userPads[1];
-        if (field_0x4D) {
+        if (m_isInputEnabled) {
             if (GamePeripheralSingleton::Instance()->IsPressed(pad, PadState::BUTTON_START)) {
                 return 1;
             }
         }
     }
 
-    if (field_0x54 >= 0) {
-        return field_0x54;
+    if (m_requestedPad >= 0) {
+        return m_requestedPad;
     }
     return -1;
 }
 
-int TPauseManager::fn_801E3404() {
-    if (field_0x4D == 0 ||
+TPauseManager::MenuResult TPauseManager::UpdateMenu() {
+    if (!m_isInputEnabled ||
         !Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()->IsHidden() ||
         StageActionManager::Instance()->m_actionId == StageAction::Save) {
-        return 0;
+        return MENU_RESULT_NONE;
     }
 
-    /* Word 0 of m_status.selections must be 0 to 2: word 0 - 1 (raised to 0 only when negative) and
-     * word 0 + 1 (lowered to 2 only when above it) index the record's missions unchecked at
+    /* The selected mission must be 0 to 2: the one before it (raised to 0 only when negative) and
+     * the one after it (lowered to 2 only when above it) index the record's missions unchecked at
      * 0x801E36BC and 0x801E378C (USA). This record and those of the later FindRecord calls are used
      * without a null test (first at 0x801E36BC, 0x801E378C, 0x801E3944, 0x801E3814, 0x801E382C and
      * 0x801E38D4). GamePeripheral::m_userPads must be 0 to 5: it indexes m_states unchecked (first
@@ -289,64 +282,64 @@ int TPauseManager::fn_801E3404() {
     }
 
     if (GamePeripheralSingleton::Instance()->IsPressed(pad, PadState::DIRECTION_DOWN)) {
-        m_status.selections.field_0x0[1]++;
-        if (field_0x3D == 0 && m_status.selections.field_0x0[1] == 1) {
-            m_status.selections.field_0x0[1] = 2;
+        m_status.selections.entry++;
+        if (!m_canRestart && m_status.selections.entry == PAUSE_ENTRY_RESTART) {
+            m_status.selections.entry = PAUSE_ENTRY_QUIT;
             AudioManager::Instance()->Play(SE_SY02_CURSOL, 0, 0);
-        } else if (m_status.selections.field_0x0[1] >= 3) {
-            m_status.selections.field_0x0[1] = 2;
+        } else if (m_status.selections.entry >= PAUSE_ENTRY_COUNT) {
+            m_status.selections.entry = PAUSE_ENTRY_QUIT;
         } else {
             AudioManager::Instance()->Play(SE_SY02_CURSOL, 0, 0);
         }
     } else if (GamePeripheralSingleton::Instance()->IsPressed(pad, PadState::DIRECTION_UP)) {
-        m_status.selections.field_0x0[1]--;
-        if (field_0x3D == 0 && m_status.selections.field_0x0[1] == 1) {
-            m_status.selections.field_0x0[1] = 0;
+        m_status.selections.entry--;
+        if (!m_canRestart && m_status.selections.entry == PAUSE_ENTRY_RESTART) {
+            m_status.selections.entry = PAUSE_ENTRY_RESUME;
             AudioManager::Instance()->Play(SE_SY02_CURSOL, 0, 0);
-        } else if (m_status.selections.field_0x0[1] < 0) {
-            m_status.selections.field_0x0[1] = 0;
+        } else if (m_status.selections.entry < PAUSE_ENTRY_RESUME) {
+            m_status.selections.entry = PAUSE_ENTRY_RESUME;
         } else {
             AudioManager::Instance()->Play(SE_SY02_CURSOL, 0, 0);
         }
     } else if (GamePeripheralSingleton::Instance()->IsPressed(pad, PadState::DIRECTION_LEFT)) {
-        int selection = m_status.selections.field_0x0[0];
+        int selection = m_status.selections.mission;
         int next = selection - 1;
-        if (next < 0) {
-            next = 0;
+        if (next < Mission::Type::Dark) {
+            next = Mission::Type::Dark;
         }
         if (record->missions[next].missionId == -1) {
             next--;
-            if (next < 0) {
-                next = 0;
+            if (next < Mission::Type::Dark) {
+                next = Mission::Type::Dark;
             }
             if (record->missions[next].missionId == -1) {
                 next = selection;
             }
         }
         if (next != selection) {
-            m_status.selections.field_0x0[0] = next;
-            m_status.selections.field_0x0[1] = 0;
-            fn_801E32C4();
+            m_status.selections.mission = next;
+            m_status.selections.entry = PAUSE_ENTRY_RESUME;
+            ShowMissionMessage();
         }
     } else if (GamePeripheralSingleton::Instance()->IsPressed(pad, PadState::DIRECTION_RIGHT)) {
-        int selection = m_status.selections.field_0x0[0];
+        int selection = m_status.selections.mission;
         int next = selection + 1;
-        if (next >= 3) {
-            next = 2;
+        if (next >= Mission::Type::Count) {
+            next = Mission::Type::Hero;
         }
         if (record->missions[next].missionId == -1) {
             next++;
-            if (next >= 3) {
-                next = 2;
+            if (next >= Mission::Type::Count) {
+                next = Mission::Type::Hero;
             }
             if (record->missions[next].missionId == -1) {
                 next = selection;
             }
         }
         if (next != selection) {
-            m_status.selections.field_0x0[0] = next;
-            m_status.selections.field_0x0[1] = 0;
-            fn_801E32C4();
+            m_status.selections.mission = next;
+            m_status.selections.entry = PAUSE_ENTRY_RESUME;
+            ShowMissionMessage();
         }
     }
 
@@ -355,22 +348,26 @@ int TPauseManager::fn_801E3404() {
         (StageInfoTable::Instance()->FindRecord(-1)->flags & StageInfo::FLAG_LAST_STORY) == 0 &&
         (StageInfoTable::Instance()->FindRecord(-1)->flags & StageInfo::FLAG_TWO_PLAYER) == 0 &&
         GamePeripheralSingleton::Instance()->IsPressed(pad, PadState::BUTTON_Y)) {
-        if (g_gameState.buildSettings.rom >= ROM_ALPHA ||
-            g_gameState.buildSettings.rom < ROM_E3_MEDIA) {
-            return 2;
+        switch (g_gameState.buildSettings.rom) {
+        case ROM_E3_MEDIA:
+        case ROM_E3_TITLE:
+        case ROM_TGS:
+            break;
+        default:
+            return MENU_RESULT_STORY_ROUTE;
         }
     } else if (IsButtonSetPressed(BUTTON_SET_START, pad)) {
-        return fn_801E333C();
+        return ExecuteEntry();
     } else if (IsButtonSetPressed(BUTTON_SET_DECIDE, pad)) {
-        if (m_status.selections.field_0x0[1] == 0) {
+        if (m_status.selections.entry == PAUSE_ENTRY_RESUME) {
             if (g_gameState.currentStage.isBoss ||
                 (StageInfoTable::Instance()->FindRecord(-1)->flags & StageInfo::FLAG_LAST_STORY) !=
                     0) {
-                return fn_801E333C();
+                return ExecuteEntry();
             }
 
             Mission::Type::Id selection =
-                static_cast<Mission::Type::Id>(m_status.selections.field_0x0[0]);
+                static_cast<Mission::Type::Id>(m_status.selections.mission);
             boost::shared_ptr<Mission::Mission> mission =
                 MissionManager::Instance()->GetMission(selection).lock();
             if (selection == Mission::Type::Normal && record->missions[selection].missionId == -1) {
@@ -380,24 +377,24 @@ int TPauseManager::fn_801E3404() {
                 AudioManager::Instance()->Play(SE_SY05_CANT, 0, 0);
             } else {
                 MissionManager::Instance()->SelectMission(
-                    static_cast<Mission::Type::Id>(m_status.selections.field_0x0[0]));
+                    static_cast<Mission::Type::Id>(m_status.selections.mission));
                 AudioManager::Instance()->Play(SE_SY03_OK, 0, 0);
-                return fn_801E333C();
+                return ExecuteEntry();
             }
         } else {
-            return fn_801E333C();
+            return ExecuteEntry();
         }
     }
-    return 0;
+    return MENU_RESULT_NONE;
 }
 
-int TPauseManager::fn_801E333C() const {
-    switch (m_status.selections.field_0x0[1]) {
-    case 0:
-        return 1;
-    case 1:
-        return 3;
-    case 2: {
+TPauseManager::MenuResult TPauseManager::ExecuteEntry() const {
+    switch (m_status.selections.entry) {
+    case PAUSE_ENTRY_RESUME:
+        return MENU_RESULT_RESUME;
+    case PAUSE_ENTRY_RESTART:
+        return MENU_RESULT_RESTART;
+    case PAUSE_ENTRY_QUIT: {
         StageActionManager *stage = StageActionManager::Instance();
         stage->m_endMode = StageBase::EndMode::Exit;
         if (g_gameState.sequence.isHardMode) {
@@ -408,28 +405,28 @@ int TPauseManager::fn_801E333C() const {
         } else {
             StageActionManager::Instance()->ChangeEntry(StageAction::End, true);
         }
-        return 4;
+        return MENU_RESULT_QUIT;
     }
     }
-    return 1;
+    return MENU_RESULT_RESUME;
 }
 
-void TPauseManager::fn_801E32C4() {
+void TPauseManager::ShowMissionMessage() {
     if (!g_gameState.sequence.isHardMode) {
         /* The record is used without a null test (0x801E32FC, USA). */
         const StageInfo *record = StageInfoTable::Instance()->FindRecord(-1);
         if (record->missionMessage > 0) {
             MessageManager::Instance()->Clear();
             MessageManager::Instance()->EntryMessage(record->missionMessage,
-                                                     m_status.selections.field_0x0[0], 0, 0);
+                                                     m_status.selections.mission, 0, 0);
         }
     }
 }
 
-bool TPauseManager::fn_801E3260() {
+bool TPauseManager::UpdateStoryRoute() {
     /* m_userPads[0] must be 0 to 5: it indexes m_states unchecked at 0x801E3294 (USA). */
     u32 pad = GamePeripheralSingleton::Instance()->m_userPads[0];
-    if (field_0x4D) {
+    if (m_isInputEnabled) {
         if (GamePeripheralSingleton::Instance()->IsPressed(pad, PadState::BUTTON_Y)) {
             return true;
         }
@@ -437,23 +434,23 @@ bool TPauseManager::fn_801E3260() {
     return false;
 }
 
-int TPauseManager::fn_801E31E8() {
+TPauseManager::ConfirmResult TPauseManager::ConfirmRestart() {
     switch (
         Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()->PollMessage(
-            0x13, field_0x50, 0)) {
+            0x13, m_menuPad, 0)) {
     case ANSWER_2:
         StageActionManager::Instance()->ChangeEntry(StageAction::Restart, true);
-        return 1;
+        return CONFIRM_RESULT_YES;
     case ANSWER_1:
-        return 2;
+        return CONFIRM_RESULT_NO;
     }
-    return 0;
+    return CONFIRM_RESULT_NONE;
 }
 
-int TPauseManager::fn_801E3120() {
+TPauseManager::ConfirmResult TPauseManager::ConfirmQuit() {
     switch (
         Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()->PollMessage(
-            0x14, field_0x50, 0)) {
+            0x14, m_menuPad, 0)) {
     case ANSWER_2: {
         StageActionManager *stage = StageActionManager::Instance();
         stage->m_endMode = StageBase::EndMode::Exit;
@@ -465,15 +462,15 @@ int TPauseManager::fn_801E3120() {
         } else {
             StageActionManager::Instance()->ChangeEntry(StageAction::End, true);
         }
-        return 1;
+        return CONFIRM_RESULT_YES;
     }
     case ANSWER_1:
-        return 2;
+        return CONFIRM_RESULT_NO;
     }
-    return 0;
+    return CONFIRM_RESULT_NONE;
 }
 
-void TPauseManager::fn_801E30C4() {
+void TPauseManager::CheckStepKey() {
     KeyboardEntry *entry = GetKeyboardManager()->GetEntry(0);
     if (entry != 0) {
         switch (entry->m_pressedKey) {
@@ -485,31 +482,31 @@ void TPauseManager::fn_801E30C4() {
     }
 }
 
-void TPauseManager::fn_801E2F88() {
+void TPauseManager::StartPause() {
     if (!g_gameState.currentStage.isTwoPlayer &&
         StageStatus::Instance()->GetPlayer(0)->m_lives.Get() > 0) {
-        field_0x3D = 1;
+        m_canRestart = true;
     } else {
-        field_0x3D = 0;
+        m_canRestart = false;
     }
 
-    m_status.selections.field_0x0[1] = 0;
-    m_status.selections.field_0x0[0] = MissionManager::Instance()->m_selected;
+    m_status.selections.entry = PAUSE_ENTRY_RESUME;
+    m_status.selections.mission = MissionManager::Instance()->m_selected;
     MessageManager::Instance()->Clear();
 
     /* Moves the selection off the icon of a mission that the stage does not have. The record is
      * used without a null test, and the selection from MissionManager must be 0 to 2: it indexes
      * the record's missions unchecked at 0x801E3014 (USA). */
     const StageInfo *record = StageInfoTable::Instance()->FindRecord(-1);
-    int selection = m_status.selections.field_0x0[0];
+    int selection = m_status.selections.mission;
     if (record->missions[selection].missionId == -1) {
         switch (selection) {
-        case 0:
-        case 1:
-            m_status.selections.field_0x0[0] = selection + 1;
+        case Mission::Type::Dark:
+        case Mission::Type::Normal:
+            m_status.selections.mission = selection + 1;
             break;
         default:
-            m_status.selections.field_0x0[0]--;
+            m_status.selections.mission--;
             break;
         }
     }
@@ -518,31 +515,31 @@ void TPauseManager::fn_801E2F88() {
     g_gameState.isPaused = true;
     LandManager *landManager = LandManager::Instance();
     landManager->field_0x180A = true;
-    field_0x3E = 0;
-    field_0x40 = 0.2f;
+    m_isOpenSoundPlayed = false;
+    m_openSoundTimer = 0.2f;
     AudioManager::Instance()->PauseADX();
-    field_0x4C = 1;
+    m_isMenuOpen = true;
     StageActionManager::Instance()->ChangeEntry(StageAction::Pause, true);
     g_gameState.currentStage.isDeathDisabled = true;
 }
 
-void TPauseManager::fn_801E2F28() {
+void TPauseManager::CloseMenu() {
     LandManager *landManager = LandManager::Instance();
     landManager->field_0x180A = false;
-    if (field_0x4C) {
+    if (m_isMenuOpen) {
         AudioManager::Instance()->Play(SE_SY01_WINCLOSE, 0, 0);
-        field_0x4C = 0;
+        m_isMenuOpen = false;
     }
 }
 
-void TPauseManager::fn_801E2EDC() {
+void TPauseManager::EndPause() {
     m_request = REQUEST_RESUME;
     g_gameState.isPaused = false;
     AudioManager::Instance()->ReleaseADX();
     g_gameState.currentStage.isDeathDisabled = false;
 }
 
-void TPauseManager::fn_801E2E88() {
+void TPauseManager::StartSuspension() {
     g_gameState.isPaused = true;
     m_status.state = PAUSE_STATE_SUSPENDED;
     m_request = REQUEST_PAUSE;
@@ -550,7 +547,7 @@ void TPauseManager::fn_801E2E88() {
     StageActionManager::Instance()->ChangeEntry(StageAction::Pause, true);
 }
 
-void TPauseManager::fn_801E2E30() {
+void TPauseManager::EndSuspension() {
     g_gameState.isPaused = false;
     m_status.state = PAUSE_STATE_READY;
     m_request = REQUEST_RESUME;

@@ -9684,7 +9684,7 @@ rw/plugin/matfx/multiTexEffect.c:
 	.bss        start:0x805E3998 end:0x805E3A60
 	.sbss       start:0x805F1CE0 end:0x805F1CE4
 
-Game/fn_801E2E30.cpp:
+Game/TPauseManager.cpp:
 	.text       start:0x801E314C end:0x801E4458
 	.rodata     start:0x804D1858 end:0x804D1878
 	.data       start:0x8053DF28 end:0x8053DF88

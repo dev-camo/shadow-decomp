@@ -69,7 +69,7 @@ struct StageInfo {
      * branch of the message; -1 for none. */
     /* 0x44 */ s32 objectiveMessage;
     /* The message that is played when another mission is selected in the pause menu
-     * (TPauseManager::fn_801E32C4), with the same branches; -1 for none. */
+     * (TPauseManager::ShowMissionMessage), with the same branches; -1 for none. */
     /* 0x48 */ s32 missionMessage;
     /* The Chaos Emerald that the goal events of the stage show. */
     /* 0x4C */ ChaosEmerald::Id chaosEmerald;

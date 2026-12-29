@@ -37,8 +37,8 @@ class TGiPause : public Task {
      * returned null; otherwise false. */
     bool LoadTextures(const char *path);
     /* The draw layer's callback: when g_gameState.displayFlags.isShown[0] is set, draws the target
-     * window project and calls the folderTargetWindow's fn_800BBF9C, then draws the pause project
-     * and calls the folderPause's fn_800B9B2C. */
+     * window project and calls the folderTargetWindow's Draw, then draws the pause project and
+     * calls the folderPause's Draw. */
     void OnDraw(RednerDrawArgs &args);
 
     /* The struct's name and its nesting in TGiPause are inferred: the original has an out-of-line

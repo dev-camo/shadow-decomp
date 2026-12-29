@@ -119,7 +119,7 @@ struct GameState {
     /* 0x82 */ bool canReset;
     /* Nothing uses this byte. */
     /* 0x83 */ u8 field_0x83;
-    /* The pause menu is open, or TPauseManager's fn_801E2E88 has suspended the game. */
+    /* The pause menu is open, or TPauseManager::StartSuspension has suspended the game. */
     /* 0x84 */ bool isPaused;
     /* 0x88 */ GameClock clock;
     /* 0xA8 */ CurrentStage currentStage;

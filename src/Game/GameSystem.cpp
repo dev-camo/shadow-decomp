@@ -216,7 +216,7 @@ bool fn_801E2234(void) {
         ->Load();
     new NowLoading(TaskManager::Instance()->GetTaskRoot(TaskRoot::System));
     NowLoading::Show(-1);
-    TPauseManager::fn_801E3F24();
+    TPauseManager::Create();
     MotionSystem::Instance();
 
     ResourceManager *resourceManager = ResourceManager::Instance();
@@ -303,7 +303,7 @@ bool fn_801E1EB8(void) {
     stMtnSetSpeedFactor(60.0f / static_cast<float>(g_gameState.refreshRate) *
                         static_cast<float>(frames));
     TaskManager::Instance()->Update(l_frameTime);
-    TPauseManager::Instance()->fn_801E3EC4();
+    TPauseManager::Instance()->ApplyRequest();
 
     if (g_unk805EF9A8->UnkSlot2()) {
         if (!g_unk805EF9A8->UnkSlot3()) {

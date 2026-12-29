@@ -649,7 +649,7 @@ s32 ShowDiscErrorScreen(s32 arg0, s32 arg1) {
     g_discErrorActive = FALSE;
     UpdateFrameTime();
     if (!g_gameState.isPaused) {
-        TPauseManager::Instance()->fn_801E3B40(0);
+        TPauseManager::Instance()->RequestPause(0);
     }
     return 1;
 }

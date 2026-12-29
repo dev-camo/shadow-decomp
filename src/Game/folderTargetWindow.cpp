@@ -1,6 +1,6 @@
 /* folderTargetWindow (class name from RTTI): the part of the pause screen with the two target
- * windows. File name inferred from the class. Helper names are inferred. Deferred inlining
- * emits the out-of-line definitions in reverse order. */
+ * windows. File name inferred from the class. Deferred inlining emits the out-of-line definitions
+ * in reverse order. */
 #include "Game/folderTargetWindow.h"
 #include "Game/Mission.h"
 #include "Game/TGameInfomation.h"
@@ -67,7 +67,7 @@ static WindowData s_windowData[2] = {
     },
 };
 
-/* The factor that fn_800BC364 passes to fn_800BC004 for the horizontal digit scale when the
+/* The factor that DrawCount passes to SetHorizontalScale for the horizontal digit scale when the
  * mission's GetMaxCount returns 100 or more (name inferred). */
 static float s_narrowScale = 0.8f;
 
@@ -75,11 +75,10 @@ static float s_narrowScale = 0.8f;
 static Mission::Type::Id s_missionTypes[2] = {Mission::Type::Dark, Mission::Type::Hero};
 
 /* Matching workaround: both callers fetch the mission's type before calling
- * MissionManager::Instance.
- * An inline lookup in the call gives the same temporary in both. A subscript in the call reads
- * the table after Instance and makes each function one word shorter; a subscript kept in a local
- * changes two words in fn_800BC364 and six in fn_800BC0C0. Revisit if the original table
- * interface is recovered. */
+ * MissionManager::Instance. An inline lookup in the call gives the same temporary in both. A
+ * subscript in the call reads the table after Instance and makes each function one word shorter; a
+ * subscript kept in a local changes two words in DrawCount and six in Update. Revisit if the
+ * original table interface is recovered. */
 static inline Mission::Type::Id GetMissionType(int index) {
     return s_missionTypes[index];
 }
@@ -90,21 +89,21 @@ static inline Mission::Type::Id GetMissionType(int index) {
 inline void folderTargetWindow::ResetWindows() {
     for (int i = 0; i < 2; i++) {
         m_windows[i].scene.Stop();
-        m_windows[i].state = 0;
-        m_windows[i].field_0x4 = false;
-        //! @bug The original leaves field_0x5 unset in storage that operator new does not clear.
+        m_windows[i].state = Window::STATE_CLOSED;
+        m_windows[i].isSelected = false;
+        //! @bug The original leaves hasTarget unset in storage that operator new does not clear.
         /* Matching workaround: keep the original stores in matching builds. If the mission exists
-         * and is selected but has not been in progress yet, state 0 reads this flag before writing
-         * it (USA (GUPE8P) 0x800BC214). Start closed in portable builds. Revisit if an earlier
-         * write is found. */
+         * and is selected but has not been in progress yet, Update reads this flag of the closed
+         * window before writing it (USA (GUPE8P) 0x800BC214). Portable builds clear it. Revisit if
+         * an earlier write is found. */
 #ifndef SHADOW_MATCHING
-        m_windows[i].field_0x5 = false;
+        m_windows[i].hasTarget = false;
 #endif
     }
 }
 
 folderTargetWindow::folderTargetWindow(CProject *project) {
-    fn_800BC4D0(project);
+    CreateScenes(project);
     ResetWindows();
 }
 
@@ -116,7 +115,7 @@ folderTargetWindow::~folderTargetWindow() {}
  * for a 64 by 64 texture with 16 by 18 texel glyphs in rows of four, and applies the windows'
  * text settings. The results of fn_800BCEA8 and fn_800BCC54 are not tested: without a matching
  * texture the font has no raster and draws nothing. */
-void folderTargetWindow::fn_800BC4D0(CProject *project) {
+void folderTargetWindow::CreateScenes(CProject *project) {
     m_scenes = project->CreateScenes("Root/TargetWindow", NULL);
 
     if (m_scenes != RCPtr<CSceneList>(NULL)) {
@@ -128,15 +127,15 @@ void folderTargetWindow::fn_800BC4D0(CProject *project) {
     /* The font borrows the texture and raster from TGameInfomation. */
     m_font.fn_800BCEA8(lbl_805EE68C, "ad_hpasc1");
     m_font.fn_800BCC54(64, 64, 16, 18, 4);
-    fn_800BC040();
+    SetupFont();
 }
 
 /* Draws "count/total" for the window's mission, when it exists, at the window's text position: its
  * GetCount for Mission::Counter::Success and its GetMaxCount. Before drawing it passes
- * s_narrowScale to fn_800BC004 when GetMaxCount returns 100 or more, and 1 otherwise. index selects
- * the window and is not range-checked (fn_800BBF9C passes 0 or 1). sprintf writes into a 16-byte
+ * s_narrowScale to SetHorizontalScale when GetMaxCount returns 100 or more, and 1 otherwise. index
+ * selects the window and is not range-checked (Draw passes 0 or 1). sprintf writes into a 16-byte
  * buffer without a length limit, so the two numbers together must take at most 14 characters. */
-void folderTargetWindow::fn_800BC364(int index) {
+void folderTargetWindow::DrawCount(int index) {
     boost::shared_ptr<Mission::Mission> mission =
         MissionManager::Instance()->GetMission(GetMissionType(index)).lock();
 
@@ -147,9 +146,9 @@ void folderTargetWindow::fn_800BC364(int index) {
                 mission->GetMaxCount());
 
         if (mission->GetMaxCount() >= 100) {
-            fn_800BC004(s_narrowScale);
+            SetHorizontalScale(s_narrowScale);
         } else {
-            fn_800BC004(1.0f);
+            SetHorizontalScale(1.0f);
         }
 
         m_font.fn_800BC7BC(text, 0, s_windowData[index].text.x, s_windowData[index].text.y);
@@ -163,12 +162,12 @@ inline void folderTargetWindow::StartMotion(unsigned index, bool open) {
     const WindowData &data = s_windowData[index];
     m_windows[index].scene.AddMotion(open ? data.openMotion : data.closeMotion,
                                      TPjsSceneTour::REPEAT_ONCE);
-    m_windows[index].state = open ? 1 : 3;
+    m_windows[index].state = open ? Window::STATE_OPENING : Window::STATE_CLOSING;
 }
 
-/* Matching workaround: the last loop copies the count's zero to the counter. Moving this
- * loop into fn_800BC0C0 changes four words. Declaring i in the for statement changes seven.
- * Revisit if a direct loop matches both the copy and the register order. */
+/* Matching workaround: the last loop copies the count's zero to the counter. Moving this loop into
+ * Update changes four words. Declaring i in the for statement changes seven. Revisit if a direct
+ * loop matches both the copy and the register order. */
 inline bool folderTargetWindow::UpdateScenes() {
     int i;
     int count = 0;
@@ -180,17 +179,17 @@ inline bool folderTargetWindow::UpdateScenes() {
     return count != 0;
 }
 
-/* For each window: looks its mission up and updates field_0x5 from it, then, when the mission
- * exists, steps the window's state (a state other than 0 to 3 changes nothing):
- * - 0: updates field_0x4; when field_0x4 and field_0x5 are both set, queues the open motion and
- *   enters state 1;
- * - 1: enters state 2 once TPjsSceneTour::IsFinished returns true;
- * - 2: updates field_0x4; unless field_0x4 and field_0x5 are both set, queues the close motion and
- *   enters state 3;
- * - 3: enters state 0 once TPjsSceneTour::IsFinished returns true.
- * field_0x5 becomes true when the mission's number is from 1 to 32, 34 or 35 and false for any
+/* For each window: looks its mission up and updates hasTarget from it, then, when the mission
+ * exists, steps the window's state:
+ * - STATE_CLOSED: updates isSelected; when isSelected and hasTarget are both set, opens the window
+ *   (StartMotion);
+ * - STATE_OPENING: enters STATE_OPEN once TPjsSceneTour::IsFinished returns true;
+ * - STATE_OPEN: updates isSelected; unless isSelected and hasTarget are both set, closes the
+ *   window;
+ * - STATE_CLOSING: enters STATE_CLOSED once TPjsSceneTour::IsFinished returns true.
+ * hasTarget becomes true when the mission's number is from 1 to 32, 34 or 35 and false for any
  * other, but only while the mission is in progress; without a mission it becomes false. */
-bool folderTargetWindow::fn_800BC0C0() {
+bool folderTargetWindow::Update() {
     for (int i = 0; i < 2; i++) {
         Window *window = &m_windows[i];
         boost::shared_ptr<Mission::Mission> mission =
@@ -233,57 +232,57 @@ bool folderTargetWindow::fn_800BC0C0() {
                 case 32:
                 case 34:
                 case 35:
-                    window->field_0x5 = true;
+                    window->hasTarget = true;
                     break;
                 default:
-                    window->field_0x5 = false;
+                    window->hasTarget = false;
                     break;
                 }
             }
         } else {
-            window->field_0x5 = false;
+            window->hasTarget = false;
         }
 
         if (mission) {
             switch (window->state) {
-            case 0: {
+            case Window::STATE_CLOSED: {
                 const MissionManager *manager = MissionManager::Instance();
                 const Mission::Type::Id type = mission->m_type;
 
                 if (manager->m_selected == type) {
-                    window->field_0x4 = true;
+                    window->isSelected = true;
                 } else {
-                    window->field_0x4 = false;
+                    window->isSelected = false;
                 }
 
-                if (window->field_0x4 && window->field_0x5) {
+                if (window->isSelected && window->hasTarget) {
                     StartMotion(i, true);
                 }
                 break;
             }
-            case 1:
+            case Window::STATE_OPENING:
                 if (window->scene.IsFinished()) {
-                    window->state = 2;
+                    window->state = Window::STATE_OPEN;
                 }
                 break;
-            case 2: {
+            case Window::STATE_OPEN: {
                 const MissionManager *manager = MissionManager::Instance();
                 const Mission::Type::Id type = mission->m_type;
 
                 if (manager->m_selected != type) {
-                    window->field_0x4 = false;
+                    window->isSelected = false;
                 } else {
-                    window->field_0x4 = true;
+                    window->isSelected = true;
                 }
 
-                if (!window->field_0x4 || !window->field_0x5) {
+                if (!window->isSelected || !window->hasTarget) {
                     StartMotion(i, false);
                 }
                 break;
             }
-            case 3:
+            case Window::STATE_CLOSING:
                 if (window->scene.IsFinished()) {
-                    window->state = 0;
+                    window->state = Window::STATE_CLOSED;
                 }
                 break;
             }
@@ -295,7 +294,7 @@ bool folderTargetWindow::fn_800BC0C0() {
 
 /* Gives the font each window's colours, depth argument, scales and spacing in turn, so the
  * second window's settings are the ones that stay. */
-void folderTargetWindow::fn_800BC040() {
+void folderTargetWindow::SetupFont() {
     for (int i = 0; i < 2; i++) {
         const WindowText *text = &s_windowData[i].text;
 
@@ -308,7 +307,7 @@ void folderTargetWindow::fn_800BC040() {
 
 /* Sets the font's scales from each window's text settings in turn, the horizontal one multiplied
  * by scale, so the second window's values are the ones that stay. */
-void folderTargetWindow::fn_800BC004(float scale) {
+void folderTargetWindow::SetHorizontalScale(float scale) {
     for (int i = 0; i < 2; i++) {
         const WindowText *text = &s_windowData[i].text;
 
@@ -316,20 +315,18 @@ void folderTargetWindow::fn_800BC004(float scale) {
     }
 }
 
-/* Draws the counts of each window whose state is 2. The empty cases are kept: with case 2
- * alone the compiler emits a single comparison, where the original has the comparisons of a
- * switch over several states. */
-void folderTargetWindow::fn_800BBF9C() {
+/* Draws the counts of each open window. The two empty cases are the original's: the code changes
+ * without either of them, and the PS2 release (SLUS-21261) compares the state with these three
+ * values (0x478DE0, 0x478DEC and 0x478DF8). */
+void folderTargetWindow::Draw() {
     for (int i = 0; i < 2; i++) {
         switch (m_windows[i].state) {
-        case 0:
+        case Window::STATE_OPENING:
             break;
-        case 1:
+        case Window::STATE_OPEN:
+            DrawCount(i);
             break;
-        case 2:
-            fn_800BC364(i);
-            break;
-        case 3:
+        case Window::STATE_CLOSING:
             break;
         }
     }

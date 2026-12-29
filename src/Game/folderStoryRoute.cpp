@@ -1,6 +1,6 @@
 /* folderStoryRoute (class name from RTTI): the story route chart of the pause screen. File name
- * inferred from the class. Method names are placeholders. Definitions are in reverse address
- * order (deferred inlining emits functions last-defined first). */
+ * inferred from the class. Definitions are in reverse address order (deferred inlining emits
+ * functions last-defined first). */
 #include "Game/folderStoryRoute.h"
 #include <cstdio>
 #include "Game/GameState.h"
@@ -20,7 +20,7 @@ struct RouteIcon {
     /* 0x8 */ const char *node;
 };
 
-static const RouteIcon lbl_804B4738[0x20] = {
+static const RouteIcon s_routeIcons[] = {
     {Stage::City1, -1, "0100"},
     {Stage::Circuit, -1, "0200"},
     {Stage::Canyon1, -1, "0201"},
@@ -65,7 +65,7 @@ struct RouteLine {
     /* 0xC */ const char *node;
 };
 
-static const RouteLine lbl_804B4AE0[0x37] = {
+static const RouteLine s_routeLines[] = {
     {Stage::None, Mission::Type::None, 0, "hsline"},
     {Stage::None, Mission::Type::None, 1, "hsline2"},
     {Stage::None, Mission::Type::None, 2, "hsline3"},
@@ -123,35 +123,34 @@ static const RouteLine lbl_804B4AE0[0x37] = {
     {Stage::ARKPast2, Mission::Type::Hero, -1, "line504-604"},
 };
 
-/* The icon node and its shadow node of the "SRIcons" scene for the three entries of the current
- * record. */
+/* The icon node and its shadow node of the "SRIcons" scene for each Mission::Type. */
 struct RouteMarker {
     /* 0x0 */ const char *node;
     /* 0x4 */ const char *shadow;
 };
 
-static RouteMarker lbl_805224D8[3] = {
+static RouteMarker s_routeMarkers[Mission::Type::Count] = {
     {"dark", "dark_shadow"},
     {"normal", "normal_shadow"},
     {"hero", "hero_shadow"},
 };
 
 /* Constructs the members, copies the pause manager's status, takes the scenes from the project,
- * puts each of the three scenes at the end of its motion and starts in state 0. */
+ * puts each of the three scenes at the end of its motion and starts closed. */
 folderStoryRoute::folderStoryRoute(CProject *project) : m_storyCheck(0) {
     m_status = TPauseManager::Instance()->m_status;
-    fn_800BBA1C(project);
+    CreateScenes(project);
     m_storyRoute.Stop();
     m_iconsBG.Stop();
     m_icons.Stop();
-    m_state = 0;
+    m_state = STATE_CLOSED;
 }
 
 folderStoryRoute::~folderStoryRoute() {}
 
 /* Creates the "Root/StoryRoute" scenes and, when that gives a scene list, takes the three scenes
  * from it. */
-void folderStoryRoute::fn_800BBA1C(CProject *project) {
+void folderStoryRoute::CreateScenes(CProject *project) {
     m_scenes = project->CreateScenes("Root/StoryRoute", 0);
 
     if (m_scenes != RCPtr<CSceneList>(0)) {
@@ -165,14 +164,15 @@ void folderStoryRoute::fn_800BBA1C(CProject *project) {
  * on the way through the story (StoryProgress::route) gets pattern 1. Any other stage gets pattern
  * 0, and colour 0x828296FF on its four corners when none of its missions has been completed. A boss
  * gets pattern 0, and that colour when its bit is clear. */
-void folderStoryRoute::fn_800BB7A4() {
+void folderStoryRoute::SetupIcons() {
     /* A constant of the function (inferred): the original passes the address of one read-only
      * word, which .sdata2 holds among this function's constants. */
     static const u32 dimmed = 0x828296FF;
     SaveData *save = SaveData::Instance();
+    const int iconCount = sizeof(s_routeIcons) / sizeof(s_routeIcons[0]);
 
-    for (int i = 0; i < 0x20; i++) {
-        const RouteIcon *icon = &lbl_804B4738[i];
+    for (int i = 0; i < iconCount; i++) {
+        const RouteIcon *icon = &s_routeIcons[i];
         RCPtr<CNode> node = m_iconsBG.GetScene()->GetNode(icon->node);
 
         if (node != RCPtr<CNode>(0)) {
@@ -219,15 +219,16 @@ void folderStoryRoute::fn_800BB7A4() {
  * to Stage::DoomsCore, takes the stage's number (StageInfo::stageNumber) and, from the second one
  * on, colours the node "line%3d-%3d", named by the numbers of the previous stage and of this one,
  * 0xFFFFFFC0 when the scene has it. */
-void folderStoryRoute::fn_800BB3B4() {
-    /* Constants of the function (inferred, as in fn_800BB7A4). */
+void folderStoryRoute::SetupLines() {
+    /* Constants of the function (inferred, as in SetupIcons). */
     static const u32 lit = 0x5499DBC0;
     static const u32 unlit = 0x96969680;
     static const u32 passed = 0xFFFFFFC0;
     SaveData *save = SaveData::Instance();
+    const int lineCount = sizeof(s_routeLines) / sizeof(s_routeLines[0]);
 
-    for (int i = 0; i < 0x37; i++) {
-        const RouteLine *line = &lbl_804B4AE0[i];
+    for (int i = 0; i < lineCount; i++) {
+        const RouteLine *line = &s_routeLines[i];
         RCPtr<CNode> node = m_storyRoute.GetScene()->GetNode(line->node);
 
         if (node != RCPtr<CNode>(0)) {
@@ -302,7 +303,7 @@ void folderStoryRoute::fn_800BB3B4() {
  * Stage::BossEggMeka3, and Stage::End stands in the records of the others. Starting from one of the
  * former, both lookups stay within the table; for Stage::Practice to Stage::EVENT, whose numbers
  * are below 600 as well, the first one takes the record of Stage::End. */
-void folderStoryRoute::fn_800BAF94() {
+void folderStoryRoute::SetupMarkers() {
     Stage::Id current = g_gameState.currentStage.stage;
 
 #ifndef SHADOW_MATCHING
@@ -312,7 +313,7 @@ void folderStoryRoute::fn_800BAF94() {
 #endif
     const StageInfo *record = StageInfoTable::Instance()->GetRecord(current);
 
-    for (int i = 0; i < 3; i++) {
+    for (int i = 0; i < Mission::Type::Count; i++) {
         Stage::Id next = record->missions[i].nextStage;
 
         //! @bug The original takes the address of next's record before the >= 600 check, even when
@@ -325,9 +326,9 @@ void folderStoryRoute::fn_800BAF94() {
         if (g_gameState.currentStage.stageNumber >= 600) {
             RCPtr<CNode> node;
 
-            node = m_icons.GetScene()->GetNode(lbl_805224D8[i].node);
+            node = m_icons.GetScene()->GetNode(s_routeMarkers[i].node);
             node->SetHidden(1);
-            node = m_icons.GetScene()->GetNode(lbl_805224D8[i].shadow);
+            node = m_icons.GetScene()->GetNode(s_routeMarkers[i].shadow);
             node->SetHidden(1);
         } else {
 #ifdef SHADOW_MATCHING
@@ -358,9 +359,9 @@ void folderStoryRoute::fn_800BAF94() {
                 if (place != RCPtr<CNode>(0)) {
                     RCPtr<CNode> node;
 
-                    node = m_icons.GetScene()->GetNode(lbl_805224D8[i].node);
+                    node = m_icons.GetScene()->GetNode(s_routeMarkers[i].node);
                     node->SetTranslation(place->GetTranslation());
-                    node = m_icons.GetScene()->GetNode(lbl_805224D8[i].shadow);
+                    node = m_icons.GetScene()->GetNode(s_routeMarkers[i].shadow);
                     node->SetTranslation(2.0f + place->GetTranslation().x,
                                          2.0f + place->GetTranslation().y);
                 }
@@ -369,45 +370,44 @@ void folderStoryRoute::fn_800BAF94() {
     }
 }
 
-/* State 0 opens in the pause manager's PAUSE_STATE_STORY_ROUTE: it lets m_storyCheck analyze the
- * save data, queues the opening motions and sets up the icons, the lines and the markers. States 1
- * and 3 wait until the "StoryRoute" scene has nothing queued and its motion is over, then go to
- * state 2 and state 0. State 2 queues the closing motions and goes to state 3 when the pause
- * manager has left that state. Every call then updates the three scenes and returns whether any
- * update returned true. */
-bool folderStoryRoute::fn_800BADF0() {
+/* While closed, it opens in the pause manager's PAUSE_STATE_STORY_ROUTE: it lets m_storyCheck
+ * analyze the save data, queues the opening motions and sets up the icons, the lines and the
+ * markers. Opening and closing last until the "StoryRoute" scene has nothing queued and its motion
+ * is over. While open, it queues the closing motions when the pause manager has left that state.
+ * Every call then updates the three scenes and returns whether any update returned true. */
+bool folderStoryRoute::Update() {
     switch (m_state) {
-    case 0:
+    case STATE_CLOSED:
         if (TPauseManager::Instance()->m_status.state == PAUSE_STATE_STORY_ROUTE) {
             m_status.state = TPauseManager::Instance()->m_status.state;
             m_storyCheck.Analyze();
             m_storyRoute.AddMotion("Open", TPjsSceneTour::REPEAT_ONCE);
             m_iconsBG.AddMotion("SRIconsOpen", TPjsSceneTour::REPEAT_ONCE);
             m_icons.AddMotion("SRIconsOpen", TPjsSceneTour::REPEAT_ONCE);
-            fn_800BB7A4();
-            fn_800BB3B4();
-            fn_800BAF94();
-            m_state = 1;
+            SetupIcons();
+            SetupLines();
+            SetupMarkers();
+            m_state = STATE_OPENING;
         }
         break;
-    case 1:
+    case STATE_OPENING:
         if (m_storyRoute.IsFinished()) {
-            m_state = 2;
+            m_state = STATE_OPEN;
         }
         break;
-    case 2:
+    case STATE_OPEN:
         if (TPauseManager::Instance()->m_status.state != PAUSE_STATE_STORY_ROUTE) {
             m_status.state = TPauseManager::Instance()->m_status.state;
             m_storyRoute.AddMotion("Close", TPjsSceneTour::REPEAT_ONCE);
             m_iconsBG.AddMotion("SRIconsClose", TPjsSceneTour::REPEAT_ONCE);
             m_icons.AddMotion("SRIconsClose", TPjsSceneTour::REPEAT_ONCE);
-            m_state = 3;
+            m_state = STATE_CLOSING;
         }
         break;
-    case 3:
+    case STATE_CLOSING:
         if (m_storyRoute.IsFinished()) {
             m_status.state = TPauseManager::Instance()->m_status.state;
-            m_state = 0;
+            m_state = STATE_CLOSED;
         }
         break;
     }

@@ -10,8 +10,8 @@ namespace Mission {
  * has failed, and the North American Xbox release still has them (0x51B174). None, Count and the
  * name Type are inferred.
  *
- * An enumeration in the original: folderTargetWindow's fn_800BC0C0 and ResultTask::ShowRank keep
- * the value in a variable that GC/2.7 leaves alone only for an enum. The PS2 release (SLUS-21261)
+ * An enumeration in the original: folderTargetWindow's Update and ResultTask::ShowRank keep the
+ * value in a variable that GC/2.7 leaves alone only for an enum. The PS2 release (SLUS-21261)
  * stores a word (0x428200), although enums take one byte there when their values allow it, so the
  * original has an enumerator that needs more; it is unknown. */
 namespace Type {
