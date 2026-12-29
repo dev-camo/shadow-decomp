@@ -110,16 +110,6 @@ Weapon::Bullet::BulletPosition Cannon::InitMotion(const BulletParam &params, flo
                                           Angle3(ForwardToAngles(-params.m_direction), 0.0f));
 }
 
-} // namespace Bullet
-} // namespace Weapon
-
-Weapon::Bullet::BulletPosition::BulletPosition(const Vector3 &pos, const Vector3 &vel,
-                                               const Angle3 &rot)
-    : position(pos), velocity(vel), rotation(rot) {}
-
-namespace Weapon {
-namespace Bullet {
-
 Weapon::Bullet::BulletPosition Cannon::AdvanceMotion(const Weapon::Bullet::BulletPosition &motion,
                                                      float dt) {
     Vector3 gravity(0.0f, s_gravity, 0.0f);

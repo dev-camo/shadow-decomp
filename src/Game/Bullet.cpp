@@ -1,8 +1,8 @@
-/* The table of the bullets and the functions that create bullets from it, BulletHit's constructor
- * and two of BulletParam's. File name inferred from the alphabetical link order of the North
- * American Xbox release (see Game/Weapon.cpp), where the files of the bullets follow those of the
- * weapons and this one comes first (0x2746F0). Definitions are in reverse address order (deferred
- * inlining emits functions last-defined first). */
+/* The table of the bullets, the functions that create bullets from it and two of BulletParam's
+ * constructors. File name inferred from the alphabetical link order of the North American Xbox
+ * release (see Game/Weapon.cpp), where the files of the bullets follow those of the weapons and
+ * this one comes first (0x2746F0). Definitions are in reverse address order (deferred inlining
+ * emits functions last-defined first). */
 #include "Game/CharInfo.h"
 /* Nothing here uses TargetManageTask.h. The file's .sbss is the instance pointer of its manager
  * class (USA (GUPE8P) 0x805EE200), so the original file includes the class (see
@@ -128,15 +128,6 @@ void Create(Kind::Id kind, const BulletParam &params) {
     if (description != 0 && description->create != 0) {
         description->create(params);
     }
-}
-
-BulletHit::BulletHit(bool isHit)
-    : m_position(g_zeroVector), m_normal(g_zeroVector), m_movement(g_zeroVector), m_charInfo(),
-      m_rangeAttr(0), m_surfaceKind(0), m_isHit(isHit), m_isSurface(false) {
-    //! @bug The original leaves this word unset. Homing::Update copies it even on a miss.
-#ifndef SHADOW_MATCHING
-    m_attackResult = 0;
-#endif
 }
 
 BulletHit EstimateHit(Kind::Id kind, const BulletParam &params, float time) {
