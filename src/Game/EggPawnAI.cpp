@@ -133,11 +133,11 @@ EnemyAIState_EggPawnAI_WeaponAttack *EnemyAIState_EggPawnAI_WeaponAttack::Instan
 }
 
 void EggPawnAI::OnAttack() {
-    switch (m_pawn->fn_8017C8BC()) {
-    case 0:
+    switch (m_pawn->GetWeaponType()) {
+    case EggPawnBase::WEAPON_NONE:
         m_stateMachine.ChangeState(EnemyAIState_EggPawnAI_DashAttack::Instance());
         break;
-    case 3:
+    case EggPawnBase::WEAPON_LANCE:
         m_stateMachine.ChangeState(EnemyAIState_EggPawnAI_TukiAttack::Instance());
         break;
     default:

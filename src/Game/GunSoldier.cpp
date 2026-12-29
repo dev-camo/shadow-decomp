@@ -319,7 +319,7 @@ void GunSoldierBase::LoadSetData(SetAdapter *owner) {
     TEnemySetBase::LoadSetData(owner);
     owner->GetParams(&m_parameters, sizeof(m_parameters));
     Clamp(m_parameters.haveShield, 0, 1);
-    Clamp(m_parameters.weaponType, 0, 6);
+    Clamp<int>(m_parameters.weaponType, WEAPON_NONE, WEAPON_MISSILE);
     Clamp<int>(m_parameters.appearType, APPEAR_STAND, APPEAR_HINSHI);
     Clamp(m_parameters.pos0WaitSec, 0.0f, 65536.0f);
     Clamp(m_parameters.pos0MoveSpeedRatio, 0.0f, 65536.0f);
@@ -366,8 +366,8 @@ void GunSoldierBase::LoadSetData(SetAdapter *owner) {
     if (m_appearType == APPEAR_HINSHI) {
         m_hitFromFront = m_hasShield ? true : false;
         m_hasShield = false;
-        m_weaponType = 0;
-        m_parameters.weaponType = 0;
+        m_weaponType = WEAPON_NONE;
+        m_parameters.weaponType = WEAPON_NONE;
     }
     if (m_appearType == APPEAR_OFFSET) {
         GetPosition().x += m_parameters.pos1X;
@@ -445,7 +445,7 @@ void GunSoldierBase::OnDeath() {
         m_weapon->Drop(velocity);
         delete m_weapon;
         m_weapon = 0;
-        m_weaponType = 0;
+        m_weaponType = WEAPON_NONE;
     }
     if (m_appearType != APPEAR_HINSHI) {
         m_appearType = APPEAR_HINSHI;
@@ -481,7 +481,7 @@ void GunSoldierBase::SetupDisplay() {
     if (m_shield.expired() && m_hasShield) {
         m_shield = CreateShield();
     }
-    if (m_weapon == 0 && GetWeaponType() != 0) {
+    if (m_weapon == 0 && GetWeaponType() != WEAPON_NONE) {
         m_weapon = new EnemyWeapon(boost::weak_ptr<CharInfo>(GetCharInfo()),
                                    s_weaponKinds[GetWeaponType()]);
     }
@@ -567,8 +567,6 @@ bool GunSoldierBase::OnDisplayEvent(EnemyDisplayEvent *event) {
     return true;
 }
 
-/* Weapon type 0 means no weapon. Types 1 to 6 index s_weaponKinds. The AI records its attack choice
- * in m_attackVariant. */
 float GunSoldierBase::GetMaxHp() const {
     return EnemyParamCommon::GetMaxHp();
 }
@@ -580,14 +578,14 @@ int GunSoldierBase::GetWaitMotion() const {
 int GunSoldierBase::GetMoveMotion() {
     int result = MOTION_MOVE;
     switch (GetWeaponType()) {
-    case 0:
-    case 1:
-    case 2:
+    case WEAPON_NONE:
+    case WEAPON_KNIFE:
+    case WEAPON_GUN:
         break;
-    case 3:
-    case 4:
-    case 5:
-    case 6:
+    case WEAPON_MACHINEGUN:
+    case WEAPON_RIFLE:
+    case WEAPON_GRENADE:
+    case WEAPON_MISSILE:
         if (m_hasShield) {
             result = MOTION_MOVE_SHIELD;
         } else {
@@ -605,14 +603,14 @@ int GunSoldierBase::GetFallMotion() {
 int GunSoldierBase::GetCautionMotion() const {
     int result = MOTION_WAIT;
     switch (GetWeaponType()) {
-    case 0:
-    case 1:
-    case 2:
+    case WEAPON_NONE:
+    case WEAPON_KNIFE:
+    case WEAPON_GUN:
         break;
-    case 3:
-    case 4:
-    case 5:
-    case 6:
+    case WEAPON_MACHINEGUN:
+    case WEAPON_RIFLE:
+    case WEAPON_GRENADE:
+    case WEAPON_MISSILE:
         if (m_hasShield) {
             result = MOTION_WAIT_SHIELD;
         } else {
@@ -623,20 +621,22 @@ int GunSoldierBase::GetCautionMotion() const {
     return result;
 }
 
+/* For attacks with A and B motions, the AI picks one by storing the low bit of the frame counter
+ * in m_attackVariant. */
 int GunSoldierBase::GetAttackMotion() {
     int result = -1;
     switch (GetWeaponType()) {
-    case 0:
+    case WEAPON_NONE:
         if (m_attackVariant == 0) {
             result = MOTION_GRAPPLE_A;
         } else {
             result = MOTION_GRAPPLE_B;
         }
         break;
-    case 1:
+    case WEAPON_KNIFE:
         result = MOTION_KNIFE_ATTACK;
         break;
-    case 2:
+    case WEAPON_GUN:
         if (m_hasShield) {
             result = MOTION_HAND_GUN_ATTACK_SHIELD;
         } else if (m_attackVariant == 0) {
@@ -645,7 +645,7 @@ int GunSoldierBase::GetAttackMotion() {
             result = MOTION_HAND_GUN_ATTACK_B;
         }
         break;
-    case 3:
+    case WEAPON_MACHINEGUN:
         if (m_hasShield) {
             result = MOTION_MACHINE_GUN_ATTACK_SHIELD;
         } else if (m_attackVariant == 0) {
@@ -654,7 +654,7 @@ int GunSoldierBase::GetAttackMotion() {
             result = MOTION_MACHINE_GUN_ATTACK_B;
         }
         break;
-    case 4:
+    case WEAPON_RIFLE:
         if (m_hasShield) {
             result = MOTION_RIFLE_ATTACK_SHIELD;
         } else if (m_attackVariant == 0) {
@@ -663,10 +663,10 @@ int GunSoldierBase::GetAttackMotion() {
             result = MOTION_RIFLE_ATTACK_B;
         }
         break;
-    case 5:
+    case WEAPON_GRENADE:
         result = MOTION_GRENADE_ATTACK;
         break;
-    case 6:
+    case WEAPON_MISSILE:
         result = MOTION_MISSILE_ATTACK;
         break;
     }

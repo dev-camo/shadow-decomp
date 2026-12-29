@@ -17,7 +17,16 @@ namespace GunSoldier {
  * EnemyReferer virtual base at 0x360. */
 class GunSoldierBase : public SoldierCommonBase {
   public:
-    /* Inferred from the AppearType and WaitType labels in GUN_SOLDIER. */
+    /* Inferred from the WeaponType, AppearType and WaitType labels in GUN_SOLDIER. */
+    enum WeaponType {
+        WEAPON_NONE = 0,
+        WEAPON_KNIFE = 1,
+        WEAPON_GUN = 2,
+        WEAPON_MACHINEGUN = 3,
+        WEAPON_RIFLE = 4,
+        WEAPON_GRENADE = 5,
+        WEAPON_MISSILE = 6
+    };
     enum AppearType {
         APPEAR_STAND = 0,
         APPEAR_LINEAR_MOVE = 1,

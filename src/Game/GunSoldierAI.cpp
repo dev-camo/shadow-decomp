@@ -320,19 +320,19 @@ void GunSoldierAI::OnCaution() {
     m_stateMachine.ChangeState(EnemyAIState_GunSoldierAI_Caution::Instance());
 }
 
-void GunSoldierAI::fn_80187DEC() {
-    if (m_gunSoldier->GetWeaponType() == 0 || m_gunSoldier->GetWeaponType() == 1) {
+void GunSoldierAI::SelectAttackState() {
+    if (m_gunSoldier->GetWeaponType() == GunSoldierBase::WEAPON_NONE ||
+        m_gunSoldier->GetWeaponType() == GunSoldierBase::WEAPON_KNIFE) {
         m_stateMachine.ChangeState(EnemyAIState_GunSoldierAI_ChaseTarget::Instance());
     } else {
         m_stateMachine.ChangeState(EnemyAIState_GunSoldierAI_Attack::Instance());
     }
 }
 
-/* Unlike the other states' accessors, this one is defined out of the class. The original emits it
- * (0x80187D40, USA) and its destructor's copy between ToHinshi's Enter and fn_80187DEC, where a
- * definition at this place lands (the file's out-of-line functions are emitted in reverse
- * definition order); an accessor defined in the class is emitted after its first caller instead,
- * here its only caller OnStart (0x80188218). */
+/* The USA release (GUPE8P) keeps this accessor (0x80187D40) and a copy of the destructor between
+ * ToHinshi's Enter and SelectAttackState. Defining it here gives that order because the compiler
+ * emits out-of-line functions in reverse definition order. An in-class definition puts it after
+ * its only caller, OnStart (0x80188218). */
 EnemyAIState_GunSoldierAI_AppearHome *EnemyAIState_GunSoldierAI_AppearHome::Instance() {
     static EnemyAIState_GunSoldierAI_AppearHome instance;
     return &instance;
@@ -437,10 +437,11 @@ void EnemyAIState_GunSoldierAI_Caution::Enter() {
 
 void EnemyAIState_GunSoldierAI_Caution::Update() {
     m_ai->m_turnControl.TurnYawToDirection(m_ai->m_targetInfo.GetDirection());
-    if (m_ai->m_gunSoldier->GetWeaponType() == 0 || m_ai->m_gunSoldier->GetWeaponType() == 1) {
+    if (m_ai->m_gunSoldier->GetWeaponType() == GunSoldierBase::WEAPON_NONE ||
+        m_ai->m_gunSoldier->GetWeaponType() == GunSoldierBase::WEAPON_KNIFE) {
         m_ai->m_stateMachine.ChangeState(EnemyAIState_GunSoldierAI_ChaseTarget::Instance());
     } else if (m_ai->m_enemy->m_status->IsMotionEnd()) {
-        m_ai->fn_80187DEC();
+        m_ai->SelectAttackState();
     }
 }
 
@@ -561,7 +562,7 @@ void EnemyAIState_GunSoldierAI_AppearHome::Update() {
     m_ai->m_turnControl.TurnYawToDirection(direction);
     direction.y = 0.0f;
     if (direction.Length() < 10.0f) {
-        m_ai->fn_80187DEC();
+        m_ai->SelectAttackState();
     }
 }
 

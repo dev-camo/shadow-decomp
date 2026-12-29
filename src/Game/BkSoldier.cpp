@@ -306,11 +306,11 @@ void BkSoldierBase::LoadSetData(SetAdapter *owner) {
     if (m_setData.haveShield > 1) {
         m_setData.haveShield = 1;
     }
-    if (m_setData.weaponType < 0) {
-        m_setData.weaponType = 0;
+    if (m_setData.weaponType < WEAPON_NONE) {
+        m_setData.weaponType = WEAPON_NONE;
     }
-    if (m_setData.weaponType > 8) {
-        m_setData.weaponType = 8;
+    if (m_setData.weaponType > WEAPON_RING_SHOT) {
+        m_setData.weaponType = WEAPON_RING_SHOT;
     }
     if (m_setData.appearType < APPEAR_STAND) {
         m_setData.appearType = APPEAR_STAND;
@@ -457,7 +457,7 @@ void BkSoldierBase::SetupDisplay() {
     if (m_shield.expired() && m_hasShield) {
         m_shield = CreateShield();
     }
-    if (m_weapon == 0 && GetWeaponType() != 0) {
+    if (m_weapon == 0 && GetWeaponType() != WEAPON_NONE) {
         m_weapon = new EnemyWeapon(boost::weak_ptr<CharInfo>(GetCharInfo()),
                                    s_weaponKinds[GetWeaponType()]);
     }
@@ -560,8 +560,8 @@ int BkSoldierBase::GetMoveMotion() {
         return GetWaitMotion();
     }
     switch (GetWeaponType()) {
-    case 0:
-    case 1:
+    case WEAPON_NONE:
+    case WEAPON_BLACK_SWORD:
         return MOTION_MOVE;
     default:
         return m_hasShield ? MOTION_MOVE_SHIELD : MOTION_MOVE_GUN;
@@ -574,8 +574,8 @@ int BkSoldierBase::GetFallMotion() {
 
 int BkSoldierBase::GetCautionMotion() const {
     switch (GetWeaponType()) {
-    case 0:
-    case 1:
+    case WEAPON_NONE:
+    case WEAPON_BLACK_SWORD:
         return MOTION_WAIT;
     default:
         return m_hasShield ? MOTION_WAIT_SHIELD : MOTION_WAIT_GUN;
@@ -584,9 +584,9 @@ int BkSoldierBase::GetCautionMotion() const {
 
 int BkSoldierBase::GetAttackMotion() {
     switch (GetWeaponType()) {
-    case 0:
+    case WEAPON_NONE:
         return m_grapple == GRAPPLE_A ? MOTION_GRAPPLE_A : MOTION_GRAPPLE_B;
-    case 1:
+    case WEAPON_BLACK_SWORD:
         return MOTION_SWORD_ATTACK;
     default:
         return MOTION_GUN_ATTACK;
@@ -609,7 +609,7 @@ int BkSoldierBase::GetWaitActMotion(WaitActPointIndex index) {
     int result = MOTION_WAIT;
     switch (m_waitPoints[index].waitType) {
     case WAIT_ATTACK:
-        if (GetWeaponType() != 0) {
+        if (GetWeaponType() != WEAPON_NONE) {
             result = m_enemy->m_parameter->GetAttackMotion();
         } else {
             result = GetWaitMotion();
@@ -747,7 +747,7 @@ void BkSoldierBase::OnDeath() {
         m_weapon->Drop(velocity);
         delete m_weapon;
         m_weapon = 0;
-        m_setData.weaponType = 0;
+        m_setData.weaponType = WEAPON_NONE;
     }
 }
 

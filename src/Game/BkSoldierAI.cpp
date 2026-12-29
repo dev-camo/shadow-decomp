@@ -17,9 +17,10 @@
  * at 0x8045577C). For the first appearance, OnWait selects WarpAppear for type 5 there.
  * The retail AI selects AppearHome for both 4 and 5. These functions follow the prototype, which
  * calls PlayAppearEffect directly and passes one argument to SetMotion. The second argument here
- * follows the other states. Between Caution's Enter and fn_801801AC the retail builds keep inline
- * copies of two calls from Update and Enter, EnemyStatFunc::HasAppeared (USA (GUPE8P) 0x801801A4)
- * and, in the PS2 release (SLUS-21261) only, EnemyParaFunc::GetWaitMotion (0x374E80). */
+ * follows the other states. Between Caution's Enter and SelectAttackState the USA release
+ * (GUPE8P) keeps a copy of EnemyStatFunc::HasAppeared (0x801801A4), which WarpAppear's Update
+ * calls here. The PS2 release (SLUS-21261) also keeps a copy of EnemyParaFunc::GetWaitMotion
+ * (0x374E80), which WarpAppear's Enter calls here. */
 class EnemyAIState_BkSoldierAI_WarpAppear : public TEnemyAIState {
   public:
     EnemyAIState_BkSoldierAI_WarpAppear();
@@ -270,10 +271,11 @@ void BkSoldierAI::OnCaution() {
     m_stateMachine.ChangeState(EnemyAIState_BkSoldierAI_Caution::Instance());
 }
 
-void BkSoldierAI::fn_801801AC() {
-    if (m_bkSoldier->GetWeaponType() == 0 || m_bkSoldier->GetWeaponType() == 1) {
+void BkSoldierAI::SelectAttackState() {
+    if (m_bkSoldier->GetWeaponType() == BkSoldierBase::WEAPON_NONE ||
+        m_bkSoldier->GetWeaponType() == BkSoldierBase::WEAPON_BLACK_SWORD) {
         m_stateMachine.ChangeState(EnemyAIState_BkSoldierAI_ChaseTarget::Instance());
-    } else if (m_bkSoldier->GetWeaponType() == 6) {
+    } else if (m_bkSoldier->GetWeaponType() == BkSoldierBase::WEAPON_VACUUM_POD) {
         m_stateMachine.ChangeState(EnemyAIState_BkSoldierAI_AttackVacuum::Instance());
     } else {
         m_stateMachine.ChangeState(EnemyAIState_BkSoldierAI_Attack::Instance());
@@ -300,10 +302,11 @@ void EnemyAIState_BkSoldierAI_Caution::Enter() {
 
 void EnemyAIState_BkSoldierAI_Caution::Update() {
     m_ai->m_turnControl.TurnYawToDirection(m_ai->m_targetInfo.GetDirection());
-    if (m_ai->m_bkSoldier->GetWeaponType() == 0 || m_ai->m_bkSoldier->GetWeaponType() == 1) {
+    if (m_ai->m_bkSoldier->GetWeaponType() == BkSoldierBase::WEAPON_NONE ||
+        m_ai->m_bkSoldier->GetWeaponType() == BkSoldierBase::WEAPON_BLACK_SWORD) {
         m_ai->m_stateMachine.ChangeState(EnemyAIState_BkSoldierAI_ChaseTarget::Instance());
     } else if (m_ai->m_enemy->m_status->IsMotionEnd()) {
-        m_ai->fn_801801AC();
+        m_ai->SelectAttackState();
     }
 }
 
@@ -482,7 +485,7 @@ void EnemyAIState_BkSoldierAI_AppearHome::Update() {
     m_ai->m_turnControl.TurnYawToDirection(direction);
     direction.y = 0.0f;
     if (direction.Length() < 10.0f) {
-        m_ai->fn_801801AC();
+        m_ai->SelectAttackState();
     }
 }
 
