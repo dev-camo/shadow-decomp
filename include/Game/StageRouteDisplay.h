@@ -29,11 +29,11 @@ class StageRouteDisplay : public StageBase::Base {
      * CreateRender(RenderLevelManager::Instance()->GetLevel(RenderLevel_SpriteFront)) non-null),
      * loads "CsdFiles/RouteDisplay" into a new Chao::CSD::CProject (requires live CSD allocator and
      * scenes "IconsBG", "Pics", "Arrows" with their stage/line/cursor nodes), hides all 22 stage
-     * picture nodes, cursor, and 45 arrow nodes, then unhides visited stages and arrows along
-     * UnkObject_800BB74C::Instance()->field_0x0.field_0x30 (requires UnkObject_800BB74C::Instance()
-     * non-null, field_0x0 <= 0x17 and entries that are stages, which GetRecord does not check),
-     * positions the cursor on the latest visited stage, calls NowLoading::Hide(), and fades in
-     * (FadeIn). Leaves m_elapsedTime uninitialized in matching builds; portable builds zero it. */
+     * picture nodes, cursor, and 45 arrow nodes, then unhides visited stages and arrows along the
+     * story's route in the save data (StoryProgress; requires a clearedStageCount of at most 0x17
+     * and entries of route that are stages, which GetRecord does not check), positions the cursor
+     * on the latest visited stage, calls NowLoading::Hide(), and fades in (FadeIn). Leaves
+     * m_elapsedTime uninitialized in matching builds; portable builds zero it. */
     explicit StageRouteDisplay(s32 stageNumber);
     /* Deletes m_project if non-null and releases m_layer. The bound draw callback holds a raw
      * StageRouteDisplay * and must not outlive ~StageRouteDisplay(). */

@@ -14,7 +14,7 @@
 #include "Game/Fade.h"
 #include "Game/GamePeripheral.h"
 #include "Game/StageInfoTable.h"
-#include "Game/UnkObject_800BB74C.h"
+#include "Game/SaveData.h"
 #include "Game/UnkObject_801E59B8.h"
 #include "Game/CsdProjectCache.h"
 #include "Game/AdvModeManager.h"
@@ -550,18 +550,18 @@ void Phase::phaseImpl::SetupNewStory() {
 }
 
 /* Starts the library stage sequence (MODE_FLASHBACK) for the selected entry:
- * g_stageSequenceArgs.m_flashbackRouteId gets the index of entry m_entry of page m_page (0x146
- * when it is not found). */
+ * g_stageSequenceArgs.m_flashbackRouteId gets the index of entry m_entry of page m_page
+ * (SaveData::ROUTE_COUNT when it is not found). */
 void Phase::phaseImpl::SetupLibraryStory() {
     UnkObject_801E59B8::Instance()->SetNextMode(UnkObject_801E59B8::MODE_STAGESEQUENCE);
     StageSequence::Manager::SetNextMode(StageSequence::Manager::MODE_FLASHBACK);
     int count = 0;
     int page = 1;
     int row = 0;
-    UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
+    SaveData *save = SaveData::Instance();
     int i;
-    for (i = 0; i < 0x146; i++) {
-        if (save->field_0x0.field_0x30.field_0x16A0.Test(i)) {
+    for (i = 0; i < SaveData::ROUTE_COUNT; i++) {
+        if (save->m_current.game.clearedRoutes.Test(i)) {
             row++;
             count++;
             if (row > 8) {
@@ -587,21 +587,22 @@ void Phase::phaseImpl::SetupLastStory() {
     Fill<u8>(g_gameState.displayFlags.isShown, 1, 3);
 }
 
-/* Returns whether the save data has a story in progress (its first word is non-zero). */
+/* Returns whether a story is in progress in the save data (StoryProgress::clearedStageCount is not
+ * 0). */
 bool Phase::phaseImpl::HasStoryInProgress() {
-    return UnkObject_800BB74C::Instance()->field_0x0.field_0x30.progress.field_0x0 != 0;
+    return SaveData::Instance()->m_current.game.progress.clearedStageCount != 0;
 }
 
 /* Returns whether any library entry is unlocked. */
 bool Phase::phaseImpl::HasLibraryEntries() {
-    return UnkObject_800BB74C::Instance()->field_0x0.field_0x30.field_0x16A0.Any();
+    return SaveData::Instance()->m_current.game.clearedRoutes.Any();
 }
 
-/* Returns whether the last story is unlocked (field_0x1698 of the save data, set by
- * StageSequencePlayStory once ten endings have been reached); the story menu shows "laststory"
- * only when it is set. */
+/* Returns whether the last story is unlocked (GAME_DATA::isLastStoryUnlocked, set by
+ * StageSequencePlayStory once ten endings have been reached); the story menu shows "laststory" only
+ * when it is set. */
 bool Phase::phaseImpl::IsLastStoryUnlocked() {
-    return UnkObject_800BB74C::Instance()->field_0x0.field_0x30.field_0x1698;
+    return SaveData::Instance()->m_current.game.isLastStoryUnlocked;
 }
 
 /* The items of the story menu, in the scene "Window". */
@@ -688,7 +689,7 @@ void Phase::phaseImpl::ShowClearedRoutes() {
         }
         node->SetPattern(0);
     }
-    for (int ending = 0; ending < 10; ending++) {
+    for (int ending = 0; ending < SaveData::ENDING_COUNT; ending++) {
         sprintf(name, "%d", ending + 1);
         node = m_tours.GetTour(s_sceneNames[SCENE_SR_ICONS_BG])->fn_8003CBEC()->GetNode(name);
         for (int corner = 0; corner < 4; corner++) {
@@ -697,7 +698,7 @@ void Phase::phaseImpl::ShowClearedRoutes() {
         node->SetPattern(0);
     }
 
-    UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
+    SaveData *save = SaveData::Instance();
     /* The index in m_nodes of the line from the stage of step k (0 to 4) on branch a to the stage
      * of step k + 1 on branch b, or -1: lines[k][a][b]. */
     const int lines[5][5][5] = {
@@ -737,30 +738,29 @@ void Phase::phaseImpl::ShowClearedRoutes() {
             {-1, -1, -1, 53, 54},
         },
     };
-    for (int i = 0; i < 0x146; i++) {
-        if (save->field_0x0.field_0x30.field_0x16A0.Test(i)) {
-            s8 route[7];
-            fn_801E515C(UnkObject_800BB74C::Instance(), route, i);
+    for (int i = 0; i < SaveData::ROUTE_COUNT; i++) {
+        if (save->m_current.game.clearedRoutes.Test(i)) {
+            s8 branches[SaveData::ROUTE_STEP_COUNT];
+            SaveData::Instance()->GetRoute(branches, i);
             int corner;
             int step;
             for (step = 1; step < 6; step++) {
                 for (corner = 0; corner < 4; corner++) {
-                    m_nodes[lines[step - 1][route[step - 1]][route[step]]]->SetColor(
+                    m_nodes[lines[step - 1][branches[step - 1]][branches[step]]]->SetColor(
                         corner, s_routeLineColor);
                 }
             }
             for (corner = 0; corner < 4; corner++) {
-                m_nodes[9 - route[6]]->SetColor(corner, s_routeEndingColor);
+                m_nodes[9 - branches[SaveData::ROUTE_STEP_ENDING]]->SetColor(corner,
+                                                                             s_routeEndingColor);
             }
         }
     }
 
     for (stage = Stage::City1; stage < Stage::DoomsCore; stage++) {
-        if (save->field_0x0.field_0x30.field_0x78[stage].field_0x4[Mission::Type::Dark].field_0x0 ||
-            save->field_0x0.field_0x30.field_0x78[stage]
-                .field_0x4[Mission::Type::Normal]
-                .field_0x0 ||
-            save->field_0x0.field_0x30.field_0x78[stage].field_0x4[Mission::Type::Hero].field_0x0) {
+        if (save->m_current.game.stageRecords[stage].missions[Mission::Type::Dark].isCleared ||
+            save->m_current.game.stageRecords[stage].missions[Mission::Type::Normal].isCleared ||
+            save->m_current.game.stageRecords[stage].missions[Mission::Type::Hero].isCleared) {
             sprintf(
                 name, "%04d",
                 StageInfoTable::Instance()->GetRecord(static_cast<Stage::Id>(stage))->stageNumber);
@@ -771,8 +771,8 @@ void Phase::phaseImpl::ShowClearedRoutes() {
             node->SetPattern(0);
         }
     }
-    for (int ending = 0; ending < 10; ending++) {
-        if (save->field_0x0.field_0x30.field_0x16E0.Test(ending)) {
+    for (int ending = 0; ending < SaveData::ENDING_COUNT; ending++) {
+        if (save->m_current.game.reachedEndings.Test(ending)) {
             sprintf(name, "%d", ending + 1);
             node = m_tours.GetTour(s_sceneNames[SCENE_SR_ICONS_BG])->fn_8003CBEC()->GetNode(name);
             for (int corner = 0; corner < 4; corner++) {
@@ -797,10 +797,10 @@ void Phase::phaseImpl::ShowContinueRoute() {
     ShowClearedRoutes();
     Stage::Id stage;
     int index = 0;
-    UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
+    SaveData *save = SaveData::Instance();
     RCPtr<CNode> node;
-    while (index <= save->field_0x0.field_0x30.progress.field_0x0) {
-        stage = save->field_0x0.field_0x30.progress.field_0x4[index];
+    while (index <= save->m_current.game.progress.clearedStageCount) {
+        stage = save->m_current.game.progress.route[index];
         char name[8];
         sprintf(name, "%04d", StageInfoTable::Instance()->GetRecord(stage)->stageNumber);
         node = m_tours.GetTour(s_sceneNames[SCENE_SR_ICONS_BG])->fn_8003CBEC()->GetNode(name);
@@ -816,23 +816,23 @@ void Phase::phaseImpl::ShowContinueRoute() {
 void Phase::phaseImpl::ShowEntryRoute() {
     ShowClearedRoutes();
     int count = 0;
-    UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
-    for (int i = 0; i < 0x146; i++) {
-        if (save->field_0x0.field_0x30.field_0x16A0.Test(i)) {
+    SaveData *save = SaveData::Instance();
+    for (int i = 0; i < SaveData::ROUTE_COUNT; i++) {
+        if (save->m_current.game.clearedRoutes.Test(i)) {
             count++;
             if (count == m_entry) {
-                s8 route[7];
+                s8 branches[SaveData::ROUTE_STEP_COUNT];
                 char name[12];
-                fn_801E515C(UnkObject_800BB74C::Instance(), route, i);
+                SaveData::Instance()->GetRoute(branches, i);
                 RCPtr<CNode> node;
                 for (int step = 0; step < 6; step++) {
-                    sprintf(name, "%04d", (step + 1) * 100 + route[step]);
+                    sprintf(name, "%04d", (step + 1) * 100 + branches[step]);
                     node = m_tours.GetTour(s_sceneNames[SCENE_SR_ICONS_BG])
                                ->fn_8003CBEC()
                                ->GetNode(name);
                     node->SetPattern(1);
                 }
-                sprintf(name, "%d", route[6] + 1);
+                sprintf(name, "%d", branches[SaveData::ROUTE_STEP_ENDING] + 1);
                 node =
                     m_tours.GetTour(s_sceneNames[SCENE_SR_ICONS_BG])->fn_8003CBEC()->GetNode(name);
                 node->SetPattern(2);
@@ -844,10 +844,10 @@ void Phase::phaseImpl::ShowEntryRoute() {
 
 /* Counts the unlocked entries and pages and clamps the selection to them. */
 void Phase::phaseImpl::UpdatePageCount() {
-    UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
+    SaveData *save = SaveData::Instance();
     m_entryCount = 0;
-    for (int i = 0; i < 0x146; i++) {
-        if (save->field_0x0.field_0x30.field_0x16A0.Test(i)) {
+    for (int i = 0; i < SaveData::ROUTE_COUNT; i++) {
+        if (save->m_current.game.clearedRoutes.Test(i)) {
             m_entryCount++;
         }
     }
@@ -933,9 +933,9 @@ struct Position {
     float y;
 };
 
-/* Draws the titles of the unlocked entries (bits of the save data's field_0x16A0, text ids from
- * 0x138F) on page m_page, eight to a page, the selected entry (m_entry, counted from 1)
- * at full alpha and the others dimmed. */
+/* Draws the titles of the unlocked entries (bits of GAME_DATA::clearedRoutes, text ids from 0x138F)
+ * on page m_page, eight to a page, the selected entry (m_entry, counted from 1) at full alpha and
+ * the others dimmed. */
 void Phase::phaseImpl::DrawEntries() {
     Position positions[8] = {{100.0f, 110.0f}, {100.0f, 145.0f}, {100.0f, 180.0f},
                              {100.0f, 215.0f}, {100.0f, 250.0f}, {100.0f, 285.0f},
@@ -944,12 +944,12 @@ void Phase::phaseImpl::DrawEntries() {
      * 0x802BA184), which a named factor gives; a literal 1.0f is folded away. Name inferred.
      * Revisit if the factor turns out to be a setting or member that happens to hold 1.0. */
     float scale = 1.0f;
-    UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
+    SaveData *save = SaveData::Instance();
     int count = 0;
     int page = 1;
     int row = 0;
-    for (int i = 0; i < 0x146; i++) {
-        if (save->field_0x0.field_0x30.field_0x16A0.Test(i)) {
+    for (int i = 0; i < SaveData::ROUTE_COUNT; i++) {
+        if (save->m_current.game.clearedRoutes.Test(i)) {
             row++;
             count++;
             if (row > 8) {

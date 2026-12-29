@@ -18,11 +18,11 @@ class Phase : public StageSequenceBase {
     /* Allocates the 0x90-byte Impl (storing null on allocation failure). Impl::Impl sets
      * g_gameState.sequence.isFlashback and builds g_stageSequenceArgs.m_flashbackQueue from route
      * g_stageSequenceArgs.m_flashbackRouteId. Callers must ensure
-     * g_stageSequenceArgs.m_flashbackRouteId is a valid route ID in 0..325 (otherwise fn_801E515C
-     * leaves routeStages uninitialized), the route passes only stages that have a record (GetRecord
-     * does not check them), and the resulting sequence fits in FlashbackQueue's 64-entry capacity
-     * (pushed unchecked). Update() and RequestExit() dereference m_impl without null checks, so
-     * m_impl allocation must succeed before polling this phase. */
+     * g_stageSequenceArgs.m_flashbackRouteId is a valid route ID in 0..325 (otherwise
+     * SaveData::GetRoute leaves the branches uninitialized), the route passes only stages that have
+     * a record (GetRecord does not check them), and the resulting sequence fits in FlashbackQueue's
+     * 64-entry capacity (pushed unchecked). Update() and RequestExit() dereference m_impl without
+     * null checks, so m_impl allocation must succeed before polling this phase. */
     Phase();
     virtual ~Phase();
     /* Polls the active stage/movie session, handles the skip with BUTTON_SET_CANCEL on pad 4 while

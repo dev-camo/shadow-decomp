@@ -67,9 +67,10 @@ class phaseImpl {
      * cycle's success flag (SetCycleSucceeded(true)), and STATE_FAIL clears the latter; both end
      * the load. */
     bool Update();
-    /* Copies words of the loaded save data's first half (UnkObject_800BB74C) to g_gameState and
-     * the options it holds to their setters, passes the name of the BGM that is playing back to
-     * the audio manager, then copies the first half to the second. Does not read this. */
+    /* Passes the play time and the options of the loaded save data (SYSTEM_DATA), except for the
+     * voice language, on to g_gameState and g_textLanguage and the name of the BGM that is playing
+     * back to the audio manager, then copies SaveData::m_current to m_announced. Does not read
+     * this. */
     void ApplyLoadedOptions();
     /* Steps the nested cycle; when it has ended, moves to m_matchState if GetCheckResult returned
      * m_expectedResult, otherwise to m_mismatchState. Called only in STATE_WAIT_NESTED_CYCLE, which

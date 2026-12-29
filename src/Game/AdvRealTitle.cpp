@@ -15,7 +15,7 @@
 #include "Game/SaveMessageManager.h"
 #include "Game/MenuSettings.h"
 #include "Game/GamePeripheral.h"
-#include "Game/UnkObject_800BB74C.h"
+#include "Game/SaveData.h"
 #include "Game/UnkObject_801E59B8.h"
 #include "Game/CsdProjectCache.h"
 #include "Game/AdvModeManager.h"
@@ -600,17 +600,17 @@ void Phase::phaseImpl::StartScenes() {
     }
 }
 
-/* Clears m_stageStarted (name inferred). Shows "hardmode" in the one player menu when the save
- * data's field_0x1699 is set, otherwise hides it and moves a selection past "1P_Selct" back to the
- * first item. Shows "resume" in the hard mode menu and selects "Hard_Resume" when field_0x6C is
- * non-zero, otherwise hides it and selects "Hard_new" (the meanings of both fields are inferred:
- * hard mode unlocked, hard mode game saved). */
+/* Clears m_stageStarted (name inferred). Shows "hardmode" in the one player menu when hard mode is
+ * unlocked, otherwise hides it and moves a selection past "1P_Selct" back to the first item. Shows
+ * "resume" in the hard mode menu and selects "Hard_Resume" when a hard mode game has been saved
+ * (StoryProgress::hardModeClearedStageCount is not 0), otherwise hides it and selects
+ * "Hard_new". */
 void Phase::phaseImpl::RefreshHardModeNodes() {
     m_stageStarted = false;
-    UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
+    SaveData *save = SaveData::Instance();
     RCPtr<CNode> hardMode =
         m_tours.GetTour(s_sceneNames[SCENE_MENU])->fn_8003CBEC()->GetNode("hardmode");
-    if (save->field_0x0.field_0x30.field_0x1699) {
+    if (save->m_current.game.isHardModeUnlocked) {
         m_hardMode = true;
         hardMode->SetHidden(0);
     } else {
@@ -622,7 +622,7 @@ void Phase::phaseImpl::RefreshHardModeNodes() {
     }
     RCPtr<CNode> resume =
         m_tours.GetTour(s_sceneNames[SCENE_MENU])->fn_8003CBEC()->GetNode("resume");
-    if (save->field_0x0.field_0x30.progress.field_0x6C == 0) {
+    if (save->m_current.game.progress.hardModeClearedStageCount == 0) {
         resume->SetHidden(1);
         s_settings.Get().subMenu[kHard] = HARD_ITEM_NEW;
         m_hardResume = false;

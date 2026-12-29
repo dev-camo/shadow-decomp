@@ -7,7 +7,7 @@
 
 class TMemoryCardDrive;
 class TMemoryCardHeader;
-struct UnkObject_801E55E0;
+struct SAVEDATA;
 
 /* TMemoryCardCtrl (class name from the RTTI name of its vtable, USA (GUPE8P) 0x805528D8): the
  * memory-card task that SaveCycle::CardTaskOwner owns. It runs one save-file operation at a time on
@@ -67,7 +67,7 @@ class TMemoryCardCtrl : public Task {
      * 4-byte word in the PS2 release SLUS-21261 at 0x577610, 0x577848, 0x5778F4 and 0x577A54). */
     enum WritePhase { WRITE_PHASE_CHECK_READ = 0, WRITE_PHASE_WRITE = 1 };
 
-    /* Loads the banner and icon textures and caches UnkObject_800BB74C::Instance(). */
+    /* Loads the banner and icon textures and caches SaveData::Instance(). */
     static void Initialize();
     /* Frees the banner and icon textures and clears g_IsWrite and the cached save pointer. */
     static void Finalize();
@@ -142,7 +142,7 @@ class TMemoryCardCtrl : public Task {
     /* 0x0B0 */ u8 *m_fileBuffer;
     /* Extra slot buffers that ExecExistNum reads into when non-null (never set in this file). */
     /* 0x0B4 */ u8 *m_exWork;
-    /* 0x0B8 */ UnkObject_801E55E0 *m_saveData;
+    /* 0x0B8 */ SAVEDATA *m_saveData;
     /* The current operation, MC_MODE_NONE when none runs. */
     /* 0x0BC */ eMC_MODE m_mode;
     /* The step of the current operation. */
@@ -179,13 +179,12 @@ CHECK_SIZEOF(TMemoryCardCtrl, 0x280);
  * unstripped PS2 binary of Sonic Heroes, where they perform the same MD5 and DES steps over the
  * save-data record. */
 namespace nMemoryCardUtil {
-/* Check and write the MD5 digest that the first 16 bytes of the save data hold over the rest
- * (0x1F4C bytes). */
-bool CheckMD5(UnkObject_801E55E0 *save);
-void MakeMD5(UnkObject_801E55E0 *save);
+/* Check and write SAVEDATA::digest, the MD5 digest of the rest of the save data (0x1F4C bytes). */
+bool CheckMD5(SAVEDATA *save);
+void MakeMD5(SAVEDATA *save);
 /* Encrypts (encrypt 1) or decrypts (0) the save data in place in 8-byte blocks, leaving its last
  * 4 bytes; does nothing for a null save. */
-void Crypt(UnkObject_801E55E0 *save, int encrypt);
+void Crypt(SAVEDATA *save, int encrypt);
 } // namespace nMemoryCardUtil
 
 #endif

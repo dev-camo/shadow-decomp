@@ -5,7 +5,7 @@
 #include "Game/AllocateMemory.h"
 #include "Game/FileManager.h"
 #include "Game/GameState.h"
-#include "Game/UnkObject_800BB74C.h"
+#include "Game/SaveData.h"
 #include "Game/gcn.h"
 #include <cstdio>
 #include <cstring>
@@ -27,7 +27,7 @@ static void *s_icons[3];
 /* Set while a create, save or format operation runs (only written in this file; name from an
  * unstripped PS2 binary of Sonic Heroes). */
 static bool g_IsWrite;
-static UnkObject_800BB74C *s_saveObject;
+static SaveData *s_saveObject;
 
 void TMemoryCardCtrl::Initialize() {
     if (s_banner == 0) {
@@ -38,7 +38,7 @@ void TMemoryCardCtrl::Initialize() {
             s_icons[i] = FileManager::Instance()->Load(s_iconNames[i], 0);
         }
     }
-    s_saveObject = UnkObject_800BB74C::Instance();
+    s_saveObject = SaveData::Instance();
 }
 
 void TMemoryCardCtrl::Finalize() {
@@ -97,9 +97,9 @@ TMemoryCardCtrl::TMemoryCardCtrl(Task *parent) : Task(parent) {
     m_searchName = "SHADOWTHEHEDGEHOG";
     /* The header block takes whole 32-byte units and the file whole 0x2000-byte card blocks. */
     m_headerSize = (m_header->GetHeaderSize() + 0x1F) & ~0x1F;
-    m_fileSize = (m_headerSize + sizeof(UnkObject_801E55E0) + 0x1FFF) & ~0x1FFF;
+    m_fileSize = (m_headerSize + sizeof(SAVEDATA) + 0x1FFF) & ~0x1FFF;
     m_fileBuffer = (u8 *)AllocateClearedMemory(m_fileSize, 1, HEAP_ETC);
-    m_saveData = (UnkObject_801E55E0 *)(m_fileBuffer + m_headerSize);
+    m_saveData = (SAVEDATA *)(m_fileBuffer + m_headerSize);
     m_exWork = 0;
     m_readBuffer = 0;
     m_previousID = 0;
@@ -222,13 +222,13 @@ void TMemoryCardCtrl::ExecCreate(eMC_SUBMODE subMode) {
     switch (subMode) {
     case MC_SUBMODE_0: {
         /* The save object is fetched before psTimer is called. */
-        UnkObject_800BB74C *save = s_saveObject;
-        save->field_0x0.field_0x1774 = psTimer();
+        SaveData *save = s_saveObject;
+        save->m_current.id = psTimer();
     }
         memset(m_fileBuffer, 0, m_fileSize);
         CreateHeaderTitle();
         m_header->MakeHeader(m_fileBuffer);
-        memcpy(m_saveData, &s_saveObject->field_0x0, sizeof(UnkObject_801E55E0));
+        memcpy(m_saveData, &s_saveObject->m_current, sizeof(SAVEDATA));
         nMemoryCardUtil::MakeMD5(m_saveData);
         nMemoryCardUtil::Crypt(m_saveData, 1);
         m_drive->Req_Create(m_fileName, m_fileSize, m_fileBuffer, m_header);
@@ -284,7 +284,7 @@ void TMemoryCardCtrl::ExecExistNum(eMC_SUBMODE subMode) {
         break;
     case MC_SUBMODE_1:
         if (m_drive->GetStatus() == 0) {
-            UnkObject_801E55E0 *save = (UnkObject_801E55E0 *)(m_readBuffer + m_headerSize);
+            SAVEDATA *save = (SAVEDATA *)(m_readBuffer + m_headerSize);
 
             switch (m_drive->GetResult()) {
             case TMemoryCardDrive::RESULT_OK:
@@ -336,13 +336,13 @@ void TMemoryCardCtrl::ExecRead(eMC_SUBMODE subMode) {
         if (m_drive->GetStatus() == 0) {
             switch (m_drive->GetResult()) {
             case TMemoryCardDrive::RESULT_OK: {
-                UnkObject_801E55E0 *save = m_saveData;
+                SAVEDATA *save = m_saveData;
 
                 nMemoryCardUtil::Crypt(save, 0);
                 if (!nMemoryCardUtil::CheckMD5(save)) {
                     m_result = RESULT_CORRUPT;
                 } else {
-                    memcpy(&s_saveObject->field_0x0, save, sizeof(UnkObject_801E55E0));
+                    memcpy(&s_saveObject->m_current, save, sizeof(SAVEDATA));
                     m_result = RESULT_OK;
                 }
                 SetMode(MC_MODE_NONE, 0);
@@ -368,17 +368,17 @@ void TMemoryCardCtrl::ExecReadCheckID(eMC_SUBMODE subMode) {
         if (m_drive->GetStatus() == 0) {
             switch (m_drive->GetResult()) {
             case TMemoryCardDrive::RESULT_OK: {
-                UnkObject_801E55E0 *save = m_saveData;
+                SAVEDATA *save = m_saveData;
 
                 nMemoryCardUtil::Crypt(save, 0);
                 if (!nMemoryCardUtil::CheckMD5(save)) {
                     m_result = RESULT_CORRUPT;
-                } else if (save->field_0x1774 != s_saveObject->field_0x0.field_0x1774) {
+                } else if (save->id != s_saveObject->m_current.id) {
                     /* The operation ends here and again below. */
                     m_result = RESULT_ID_MISMATCH;
                     SetMode(MC_MODE_NONE, 0);
                 } else {
-                    memcpy(&s_saveObject->field_0x0, save, sizeof(UnkObject_801E55E0));
+                    memcpy(&s_saveObject->m_current, save, sizeof(SAVEDATA));
                     m_result = RESULT_OK;
                 }
                 SetMode(MC_MODE_NONE, 0);
@@ -407,14 +407,13 @@ void TMemoryCardCtrl::ExecWrite(eMC_SUBMODE subMode) {
             if (m_drive->GetStatus() == 0) {
                 switch (m_drive->GetResult()) {
                 case TMemoryCardDrive::RESULT_OK: {
-                    UnkObject_801E55E0 *save = m_saveData;
+                    SAVEDATA *save = m_saveData;
 
                     nMemoryCardUtil::Crypt(save, 0);
                     if (!nMemoryCardUtil::CheckMD5(save)) {
                         m_result = RESULT_CORRUPT;
                         SetMode(MC_MODE_NONE, 0);
-                    } else if (m_checkID &&
-                               save->field_0x1774 != s_saveObject->field_0x0.field_0x1774) {
+                    } else if (m_checkID && save->id != s_saveObject->m_current.id) {
                         m_result = RESULT_ID_MISMATCH;
                         SetMode(MC_MODE_NONE, 0);
                     } else {
@@ -435,16 +434,16 @@ void TMemoryCardCtrl::ExecWrite(eMC_SUBMODE subMode) {
     if (m_writePhase == WRITE_PHASE_WRITE) {
         switch (m_subMode) {
         case MC_SUBMODE_0:
-            m_previousID = s_saveObject->field_0x0.field_0x1774;
+            m_previousID = s_saveObject->m_current.id;
             {
                 /* The save object is fetched before psTimer is called. */
-                UnkObject_800BB74C *save = s_saveObject;
-                save->field_0x0.field_0x1774 = psTimer();
+                SaveData *save = s_saveObject;
+                save->m_current.id = psTimer();
             }
             memset(m_fileBuffer, 0, m_fileSize);
             CreateHeaderTitle();
             m_header->MakeHeader(m_fileBuffer);
-            memcpy(m_saveData, &s_saveObject->field_0x0, sizeof(UnkObject_801E55E0));
+            memcpy(m_saveData, &s_saveObject->m_current, sizeof(SAVEDATA));
             nMemoryCardUtil::MakeMD5(m_saveData);
             nMemoryCardUtil::Crypt(m_saveData, 1);
             m_drive->Req_Write(m_fileName, m_fileSize, m_fileBuffer, m_header);
@@ -458,7 +457,7 @@ void TMemoryCardCtrl::ExecWrite(eMC_SUBMODE subMode) {
                     SetMode(MC_MODE_NONE, 0);
                     break;
                 default:
-                    s_saveObject->field_0x0.field_0x1774 = m_previousID;
+                    s_saveObject->m_current.id = m_previousID;
                     m_result = m_drive->GetResult();
                     SetMode(MC_MODE_NONE, 0);
                     break;
@@ -494,13 +493,12 @@ void TMemoryCardCtrl::ExecCheckID(eMC_SUBMODE subMode) {
         if (m_drive->GetStatus() == 0) {
             switch (m_drive->GetResult()) {
             case TMemoryCardDrive::RESULT_OK: {
-                UnkObject_801E55E0 *save = m_saveData;
+                SAVEDATA *save = m_saveData;
 
                 nMemoryCardUtil::Crypt(save, 0);
                 if (!nMemoryCardUtil::CheckMD5(save)) {
                     m_result = RESULT_CORRUPT;
-                } else if (m_checkID &&
-                           save->field_0x1774 != s_saveObject->field_0x0.field_0x1774) {
+                } else if (m_checkID && save->id != s_saveObject->m_current.id) {
                     m_result = RESULT_ID_MISMATCH;
                 } else {
                     m_result = RESULT_OK;

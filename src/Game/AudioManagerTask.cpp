@@ -10,7 +10,7 @@
 #include "Game/IsndADX.h"
 #include "Game/IsndCallSE.h"
 #include "Game/SoundId.h"
-#include "Game/UnkObject_800BB74C.h"
+#include "Game/SaveData.h"
 
 /* The system sounds that play during a pause. The names of this table, the next one and ringPan
  * are those of Sonic Heroes' tables (see AudioManager). */
@@ -575,7 +575,7 @@ void AudioManager::GetOptionFromTable(IsndCallSE *sound, u16 *option) {
 
 void AudioManager::PlayBGM(const char *name) {
     IsndADX::BGM_Play(name);
-    fn_801E4F70(UnkObject_800BB74C::Instance(), name);
+    SaveData::Instance()->SetAudioFlag(name);
 }
 
 void AudioManager::StopBGM() {

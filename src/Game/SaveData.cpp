@@ -1,14 +1,16 @@
 #include <cstring>
 #include "Game/GameState.h"
-#include "Game/UnkObject_800BB74C.h"
+#include "Game/SaveData.h"
 
-/* The first part of the game-data code (USA 0x801E4F70 to 0x801E5840; the original file name is
- * unknown): the story progress object UnkObject_800BB74C with the classes of its members, the
- * tables of rows and of stages and those of the BGM and movie file names. Definitions are in
+/* The save data: the player's progress, results and options, with the tables of the routes through
+ * the story and of the sound list (USA (GUPE8P) 0x801E4F70 to 0x801E5840). File name inferred from
+ * the class: in the North American Xbox release, which links the files of a folder in alphabetical
+ * order, this one (0x5BC20) stands between RenderStatic.cpp and ScoreData.cpp. Definitions are in
  * reverse address order because MWCC with -inline deferred emits functions last-defined first. */
 
-/* The original's 326 rows (meaning unknown): entry i of a row is an index into l_routeStages[i]. */
-static const s8 l_rows[326][7] = {
+/* The routes through the story: for each step the branch that the route takes, an index into
+ * s_routeStages[step]. */
+static const s8 s_routes[SaveData::ROUTE_COUNT][SaveData::ROUTE_STEP_COUNT] = {
     {0, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 1}, {0, 0, 0, 0, 0, 1, 2}, {0, 0, 0, 0, 0, 1, 3},
     {0, 0, 0, 0, 1, 0, 0}, {0, 0, 0, 0, 1, 0, 1}, {0, 0, 0, 0, 1, 1, 2}, {0, 0, 0, 0, 1, 1, 3},
     {0, 0, 0, 0, 1, 2, 4}, {0, 0, 0, 0, 1, 2, 5}, {0, 0, 0, 1, 0, 0, 0}, {0, 0, 0, 1, 0, 0, 1},
@@ -93,8 +95,9 @@ static const s8 l_rows[326][7] = {
     {0, 2, 2, 4, 4, 4, 8}, {0, 2, 2, 4, 4, 4, 9},
 };
 
-/* Seven tables of up to ten stages, Stage::None where a table has fewer (name inferred). */
-static Stage::Id l_routeStages[7][10] = {
+/* The stages to which the branches of each step lead, Stage::None behind the last branch. The
+ * branches of the last step are the ten endings, each with its boss. */
+static Stage::Id s_routeStages[SaveData::ROUTE_STEP_COUNT][10] = {
     {Stage::City1, Stage::None, Stage::None, Stage::None, Stage::None, Stage::None, Stage::None,
      Stage::None, Stage::None, Stage::None},
     {Stage::Circuit, Stage::Canyon1, Stage::Highway, Stage::None, Stage::None, Stage::None,
@@ -113,8 +116,8 @@ static Stage::Id l_routeStages[7][10] = {
      Stage::BossBlack_0617},
 };
 
-/* The BGM file names by number (the original's strings). */
-static const char *l_bgmNames[55] = {
+/* The BGM file of each entry of the sound list. */
+static const char *s_audioNames[SaveData::AUDIO_COUNT] = {
     "sng_vox01.adx",      "sng_vox02.adx",          "sng_vox03.adx",     "sng_vox04.adx",
     "sng_vox05.adx",      "sng_vox06.adx",          "sng_stg0100.adx",   "sng_stg0200.adx",
     "sng_stg0201.adx",    "sng_stg0202.adx",        "sng_stg0210.adx",   "sng_stg0300.adx",
@@ -131,14 +134,13 @@ static const char *l_bgmNames[55] = {
     "sng_E8003.adx",      "sng_E8201.adx",          "sng_EV_music2.adx",
 };
 
-/* A BGM or movie file name with the number whose bit fn_801E4F70 sets for it. */
-struct UnkNameNumber_801E4F70 {
+/* A BGM or movie file and the entry of the sound list whose flag it sets (names inferred). */
+struct AudioFile {
     /* 0x0 */ const char *name;
-    /* 0x4 */ s32 number;
+    /* 0x4 */ s32 index;
 };
 
-/* The original's 78 pairs. */
-static const UnkNameNumber_801E4F70 l_nameNumbers[78] = {
+static const AudioFile s_audioFiles[] = {
     {"sng_vox01.adx", 0},
     {"Op.sfd", 0},
     {"sng_vox02.adx", 1},
@@ -219,10 +221,10 @@ static const UnkNameNumber_801E4F70 l_nameNumbers[78] = {
     {"sng_EV_music3.adx", 54},
 };
 
-int UnkRecord_801E5684::fn_801E5700() const {
+int StageRecord::GetSecretKeyCount() const {
     int count = 0;
     for (int i = 0; i < 5; i++) {
-        if (field_0x4C[i] != -1) {
+        if (secretKeys[i] != -1) {
             count++;
         }
     }
@@ -241,78 +243,76 @@ void UnkDeadStripped_801E5810(BitSet<u16> *flags, int bit, bool value) {
     }
 }
 
-UnkObject_800BB74C::UnkObject_800BB74C() {
-    fn_801E51E4(0);
+SaveData::SaveData() {
+    Init(0);
 }
 
-void UnkObject_800BB74C::fn_801E51E4(const UnkObject_801E55E0 *source) {
+void SaveData::Init(const SAVEDATA *source) {
     if (source != 0) {
-        memcpy(&field_0x0, source, sizeof(UnkObject_801E55E0));
+        memcpy(&m_current, source, sizeof(SAVEDATA));
     } else {
-        memset(&field_0x0, 0, sizeof(UnkObject_801E55E0));
-        field_0x0.field_0x30.progress.field_0x4[0] = Stage::City1;
-        field_0x0.field_0x18.language = g_gameState.languageSettings.language;
-        field_0x0.field_0x18.field_0x4 = g_gameState.languageSettings.voiceLanguage;
-        field_0x0.field_0x18.field_0x8 = g_gameState.soundMode.mode;
-        field_0x0.field_0x18.field_0xC = g_gameState.optionFlags.IsRumbleEnabled();
+        memset(&m_current, 0, sizeof(SAVEDATA));
+        m_current.game.progress.route[0] = Stage::City1;
+        m_current.system.language = g_gameState.languageSettings.language;
+        m_current.system.voiceLanguage = g_gameState.languageSettings.voiceLanguage;
+        m_current.system.soundMode = g_gameState.soundMode.mode;
+        m_current.system.isRumbleEnabled = g_gameState.optionFlags.IsRumbleEnabled();
     }
 
     for (int stage = 0; stage < Stage::Count; stage++) {
-        for (int part = 0; part < 3; part++) {
-            field_0x0.field_0x30.field_0x78[stage].field_0x4[part].rank = RANK_E;
-            field_0x0.field_0x30.field_0x78[stage].field_0x4[part].field_0x8 =
+        for (int mission = 0; mission < Mission::Type::Count; mission++) {
+            m_current.game.stageRecords[stage].missions[mission].rank = RANK_E;
+            m_current.game.stageRecords[stage].missions[mission].bestTime =
                 UnkGameTime_801E45A4(99, 59, 99);
         }
 
         for (int i = 0; i < 5; i++) {
-            field_0x0.field_0x30.field_0x78[stage].field_0x4C[i] = -1;
+            m_current.game.stageRecords[stage].secretKeys[i] = -1;
         }
     }
 
-    field_0x1F5C = field_0x0;
+    m_announced = m_current;
 }
 
-extern "C" {
-
-bool fn_801E515C(UnkObject_800BB74C *object, s8 *entries, int row) {
-    if (row < 0 || row >= 326) {
+bool SaveData::GetRoute(s8 *branches, int routeId) const {
+    if (routeId < 0 || routeId >= ROUTE_COUNT) {
         return false;
     }
 
     /* Seven separate byte copies in the original (0x801E5190 to 0x801E51C8); measured, a loop
      * stays a loop and a record assignment calls memcpy. */
-    entries[0] = l_rows[row][0];
-    entries[1] = l_rows[row][1];
-    entries[2] = l_rows[row][2];
-    entries[3] = l_rows[row][3];
-    entries[4] = l_rows[row][4];
-    entries[5] = l_rows[row][5];
-    entries[6] = l_rows[row][6];
-    return object->field_0x0.field_0x30.field_0x16A0.Test(row);
+    branches[0] = s_routes[routeId][0];
+    branches[1] = s_routes[routeId][1];
+    branches[2] = s_routes[routeId][2];
+    branches[3] = s_routes[routeId][3];
+    branches[4] = s_routes[routeId][4];
+    branches[5] = s_routes[routeId][5];
+    branches[6] = s_routes[routeId][6];
+    return m_current.game.clearedRoutes.Test(routeId);
 }
 
-Stage::Id fn_801E5140(int table, int index) {
-    return l_routeStages[table][index];
+Stage::Id SaveData::GetRouteStage(int step, int branch) {
+    return s_routeStages[step][branch];
 }
 
-int fn_801E5040(UnkObject_800BB74C *object) {
-    UnkProgress_801E5040 *progress = &object->field_0x0.field_0x30.progress;
+int SaveData::FindRoute() {
+    StoryProgress *progress = &m_current.game.progress;
 
-    for (int row = 0; row < 326; row++) {
-        for (int i = 0; i < 7; i++) {
-            /* Whether the stage that entry i selects is among the progress's. */
+    for (int routeId = 0; routeId < ROUTE_COUNT; routeId++) {
+        for (int step = 0; step < ROUTE_STEP_COUNT; step++) {
+            /* Whether progress->route has the stage of this step. */
             bool found = false;
 
-            for (int used = 0; used <= progress->field_0x0; used++) {
-                if (progress->field_0x4[used] == l_routeStages[i][l_rows[row][i]]) {
-                    if (progress->field_0x4[used] == Stage::BossEggmanRobbo_0614) {
+            for (int i = 0; i <= progress->clearedStageCount; i++) {
+                if (progress->route[i] == s_routeStages[step][s_routes[routeId][step]]) {
+                    if (progress->route[i] == Stage::BossEggmanRobbo_0614) {
                         if (progress->lastEndMode == StageBase::EndMode::Dark &&
-                            l_rows[row][i] == 4) {
+                            s_routes[routeId][step] == 4) {
                             found = true;
                             break;
                         }
                         if (progress->lastEndMode == StageBase::EndMode::Hero &&
-                            l_rows[row][i] == 5) {
+                            s_routes[routeId][step] == 5) {
                             found = true;
                             break;
                         }
@@ -323,38 +323,36 @@ int fn_801E5040(UnkObject_800BB74C *object) {
                 }
             }
 
-            /* The original leaves the entry loop for the next row from here and returns the row
-             * straight after the loop, without a second test (0x801E5104 and 0x801E511C in the USA
-             * release); measured, testing a flag or the entry count after the loop adds that
-             * test. */
+            /* The original leaves the loop over the steps for the next route from here and returns
+             * the route straight after that loop, without a second test (0x801E5104 and 0x801E511C
+             * in the USA release); measured, testing a flag or the number of the step after the
+             * loop adds that test. */
             if (!found) {
-                goto next_row;
+                goto next_route;
             }
         }
-        return row;
+        return routeId;
 
-    next_row:;
+    next_route:;
     }
     return -1;
 }
 
-int fn_801E5038(UnkObject_800BB74C * /* object, not read */) {
-    return 55;
+int SaveData::GetAudioCount() const {
+    return AUDIO_COUNT;
 }
 
-const char *fn_801E4FE0(UnkObject_800BB74C *object, u32 index) {
-    if (index < 55 && object->field_0x0.field_0x30.field_0x16E4.Test(index)) {
-        return l_bgmNames[index];
+const char *SaveData::GetAudioName(u32 index) const {
+    if (index < AUDIO_COUNT && m_current.game.audioFlags.Test(index)) {
+        return s_audioNames[index];
     }
     return 0;
 }
 
-void fn_801E4F70(UnkObject_800BB74C *object, const char *name) {
-    for (u32 i = 0; i < 78; i++) {
-        if (strcmp(name, l_nameNumbers[i].name) == 0) {
-            object->field_0x0.field_0x30.field_0x16E4.Set(l_nameNumbers[i].number);
+void SaveData::SetAudioFlag(const char *name) {
+    for (u32 i = 0; i < sizeof(s_audioFiles) / sizeof(s_audioFiles[0]); i++) {
+        if (strcmp(name, s_audioFiles[i].name) == 0) {
+            m_current.game.audioFlags.Set(s_audioFiles[i].index);
         }
     }
 }
-
-} // extern "C"

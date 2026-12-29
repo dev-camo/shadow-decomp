@@ -2,7 +2,7 @@
  * Game/AdvSelectStageTable.h). Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
 #include "Game/AdvSelectStageTable.h"
-#include "Game/UnkObject_800BB74C.h"
+#include "Game/SaveData.h"
 
 /* The stages of the story's six steps, which are the columns of the select menu, with up to five
  * stages each; Stage::None where a column has no stage in that row (name inferred). */
@@ -34,8 +34,8 @@ static const Stage::Id s_finalStages[10] = {
     Stage::BossBlack_0617};
 
 /* Returns the stage at column and row of the select menu's grid (s_routeStages), or Stage::None
- * when either is out of range. With cleared set, it returns Stage::None unless one of the three
- * parts of the stage's save record has field_0x0 set (behaviour from its body; name inferred). */
+ * when either is out of range. With cleared set, it returns Stage::None unless one of the stage's
+ * missions has been completed (behaviour from its body; name inferred). */
 Stage::Id GetRouteStage(int column, int row, bool cleared) {
     if (column < 0 || column >= 6) {
         return Stage::None;
@@ -43,7 +43,7 @@ Stage::Id GetRouteStage(int column, int row, bool cleared) {
     if (row < 0 || row >= 5) {
         return Stage::None;
     }
-    UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
+    SaveData *save = SaveData::Instance();
     if (!cleared) {
         return s_routeStages[column][row];
     }
@@ -54,9 +54,7 @@ Stage::Id GetRouteStage(int column, int row, bool cleared) {
     }
 #endif
     for (int i = 0; i < 3; i++) {
-        if (save->field_0x0.field_0x30.field_0x78[s_routeStages[column][row]]
-                .field_0x4[i]
-                .field_0x0 != 0) {
+        if (save->m_current.game.stageRecords[s_routeStages[column][row]].missions[i].isCleared) {
             return s_routeStages[column][row];
         }
     }
@@ -71,7 +69,7 @@ Stage::Id GetRouteBoss(int column, int row, bool cleared) {
     if (row < 0 || row >= 5) {
         return Stage::None;
     }
-    UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
+    SaveData *save = SaveData::Instance();
     if (!cleared) {
         return s_routeBosses[column][row];
     }
@@ -83,9 +81,7 @@ Stage::Id GetRouteBoss(int column, int row, bool cleared) {
     }
 #endif
     for (int i = 0; i < 3; i++) {
-        if (save->field_0x0.field_0x30.field_0x78[s_routeBosses[column][row]]
-                .field_0x4[i]
-                .field_0x0 != 0) {
+        if (save->m_current.game.stageRecords[s_routeBosses[column][row]].missions[i].isCleared) {
             return s_routeBosses[column][row];
         }
     }
@@ -93,8 +89,8 @@ Stage::Id GetRouteBoss(int column, int row, bool cleared) {
 }
 
 /* Returns the stage at index of the final slots (s_finalStages), or Stage::None when index is out
- * of range. With cleared set, it returns Stage::None unless one of the three parts of the stage's
- * save record has field_0x0 set (behaviour from its body; name inferred). */
+ * of range. With cleared set, it returns Stage::None unless one of the stage's missions has been
+ * completed (behaviour from its body; name inferred). */
 Stage::Id GetFinalStage(int index, bool cleared) {
     //! @bug The original allows slot 10, one past the end of s_finalStages.
 #ifdef SHADOW_MATCHING
@@ -104,13 +100,12 @@ Stage::Id GetFinalStage(int index, bool cleared) {
 #endif
         return Stage::None;
     }
-    UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
+    SaveData *save = SaveData::Instance();
     if (!cleared) {
         return s_finalStages[index];
     }
     for (int i = 0; i < 3; i++) {
-        if (save->field_0x0.field_0x30.field_0x78[s_finalStages[index]].field_0x4[i].field_0x0 !=
-            0) {
+        if (save->m_current.game.stageRecords[s_finalStages[index]].missions[i].isCleared) {
             return s_finalStages[index];
         }
     }

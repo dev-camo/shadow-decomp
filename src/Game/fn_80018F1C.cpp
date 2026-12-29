@@ -17,7 +17,7 @@
 #include "Game/StageStatus.h"
 #include "Game/StageInfoTable.h"
 #include "Game/UnkSoundManagerUser.h"
-#include "Game/UnkObject_800BB74C.h"
+#include "Game/SaveData.h"
 
 Plane lbl_80570B50(g_zeroVector, g_zeroVector);
 

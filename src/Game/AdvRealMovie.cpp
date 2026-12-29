@@ -4,7 +4,7 @@
 #include "Game/Singleton.h"
 #include "Game/TMovieManager.h"
 #include "Game/Fade.h"
-#include "Game/UnkObject_800BB74C.h"
+#include "Game/SaveData.h"
 #include "Game/CsdProjectCache.h"
 #include "Game/AdvModeManager.h"
 #include "Game/MenuInput.h"
@@ -55,11 +55,11 @@ bool Phase::phaseImpl::Draw() {
     case STATE_START:
         if (lbl_805EE0B0 != 0) {
             m_state = STATE_PLAYING;
-            fn_801E4F70(UnkObject_800BB74C::Instance(), "Op.sfd");
+            SaveData::Instance()->SetAudioFlag("Op.sfd");
             fn_80036244();
         } else if (fn_80036E78("Op.sfd", 0, 0, 0)) {
             m_state = STATE_PLAYING;
-            fn_801E4F70(UnkObject_800BB74C::Instance(), "Op.sfd");
+            SaveData::Instance()->SetAudioFlag("Op.sfd");
         } else {
             m_state = STATE_FINISHED;
         }

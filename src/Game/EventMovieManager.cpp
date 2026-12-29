@@ -10,7 +10,7 @@
 #include "Game/GameState.h"
 #include "Game/StageInfoTable.h"
 #include "Game/UnkCharacterId.h"
-#include "Game/UnkObject_800BB74C.h"
+#include "Game/SaveData.h"
 
 static const EventMovie s_eventMovieBit0 = {1001, 0};
 static const EventMovie s_eventMovieBit1 = {1101, 904};
@@ -129,9 +129,9 @@ static const EventMovie *s_eventMovies[86] = {
 /* The event movies of one stage transition (name inferred). */
 struct StageMovies {
     /* When the movies are shown: always, or only after the dark or the hero mission of the last
-     * stage without a boss (progress.lastEndMode of UnkObject_800BB74C). An enumeration in the
-     * original too, as it is a single byte in the PS2 release (SLUS-21261, table at 0x7CC820); the
-     * names are inferred. */
+     * stage without a boss (StoryProgress::lastEndMode). An enumeration in the original too, as it
+     * is a single byte in the PS2 release (SLUS-21261, table at 0x7CC820); the names are
+     * inferred. */
     enum Condition { CONDITION_NONE, CONDITION_DARK, CONDITION_HERO };
 
     /* 0x00 */ Stage::Id prevStage;
@@ -338,12 +338,12 @@ void EventMovieManager::QueueStageMovies(Stage::Id prevStage, Stage::Id nextStag
                 break;
             }
             if (s_stageMovies[index].condition == StageMovies::CONDITION_DARK &&
-                UnkObject_800BB74C::Instance()->field_0x0.field_0x30.progress.lastEndMode ==
+                SaveData::Instance()->m_current.game.progress.lastEndMode ==
                     StageBase::EndMode::Dark) {
                 break;
             }
             if (s_stageMovies[index].condition == StageMovies::CONDITION_HERO &&
-                UnkObject_800BB74C::Instance()->field_0x0.field_0x30.progress.lastEndMode ==
+                SaveData::Instance()->m_current.game.progress.lastEndMode ==
                     StageBase::EndMode::Hero) {
                 break;
             }

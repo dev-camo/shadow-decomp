@@ -7,7 +7,7 @@
 #include "Game/Fade.h"
 #include "Game/EventMovieManager.h"
 #include "Game/StageInfoTable.h"
-#include "Game/UnkObject_800BB74C.h"
+#include "Game/SaveData.h"
 #include "Game/AudioManager.h"
 #include "Game/SoundId.h"
 #include "Game/PadButtonSet.h"
@@ -82,10 +82,10 @@ void Phase::Impl::RequestExit() {
 
 bool Phase::Impl::BuildQueue() {
     StageBase::EndMode::Id endMode = StageBase::EndMode::None;
-    s32 routePos = 1;
-    s8 routeStages[8];
+    s32 step = 1;
+    s8 branches[SaveData::ROUTE_STEP_COUNT];
     s32 routeId = g_stageSequenceArgs.m_flashbackRouteId;
-    fn_801E515C(UnkObject_800BB74C::Instance(), routeStages, routeId);
+    SaveData::Instance()->GetRoute(branches, routeId);
     g_stageSequenceArgs.m_flashbackQueue.Clear();
 
     Stage::Id prevStage = Stage::None;
@@ -94,10 +94,10 @@ bool Phase::Impl::BuildQueue() {
     while (prevStage != Stage::End) {
         EventMovieManager::Instance()->Clear();
         StageBase::EndMode::Id savedEndMode =
-            UnkObject_800BB74C::Instance()->field_0x0.field_0x30.progress.lastEndMode;
-        UnkObject_800BB74C::Instance()->field_0x0.field_0x30.progress.lastEndMode = endMode;
+            SaveData::Instance()->m_current.game.progress.lastEndMode;
+        SaveData::Instance()->m_current.game.progress.lastEndMode = endMode;
         EventMovieManager::Instance()->QueueStageMovies(prevStage, curStage);
-        UnkObject_800BB74C::Instance()->field_0x0.field_0x30.progress.lastEndMode = savedEndMode;
+        SaveData::Instance()->m_current.game.progress.lastEndMode = savedEndMode;
 
         EventMovieEntry ev;
         while (EventMovieManager::Instance()->GetNext(&ev, EVENT_MOVIE_ANY, true)) {
@@ -108,10 +108,10 @@ bool Phase::Impl::BuildQueue() {
         }
 
         prevStage = curStage;
-        if (routePos >= 7) {
+        if (step >= SaveData::ROUTE_STEP_COUNT) {
             break;
         }
-        Stage::Id nextStage = fn_801E5140(routePos, routeStages[routePos]);
+        Stage::Id nextStage = SaveData::GetRouteStage(step, branches[step]);
         if (nextStage == Stage::End) {
             break;
         }
@@ -131,24 +131,24 @@ bool Phase::Impl::BuildQueue() {
                 break;
             }
             endMode = StageBase::EndMode::None;
-            routePos++;
+            step++;
         } else {
             if (nextStage == Stage::BossEggmanRobbo_0614) {
-                if (routeStages[6] == 4) {
+                if (branches[SaveData::ROUTE_STEP_ENDING] == 4) {
                     endMode = StageBase::EndMode::Dark;
-                } else if (routeStages[6] == 5) {
+                } else if (branches[SaveData::ROUTE_STEP_ENDING] == 5) {
                     endMode = StageBase::EndMode::Hero;
                 }
                 curStage = nextStage;
                 matched = true;
-                routePos++;
+                step++;
             } else {
                 for (int i = 0; i < 3; ++i) {
                     if (record->missions[i].missionId != -1 &&
                         record->missions[i].nextStage == nextStage) {
                         curStage = nextStage;
                         matched = true;
-                        routePos++;
+                        step++;
                     }
                 }
             }

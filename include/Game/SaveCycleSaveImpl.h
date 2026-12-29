@@ -78,12 +78,12 @@ class phaseImpl {
     /* Moves to state1, state2 or state3 when message id is answered with ANSWER_1, ANSWER_2 or
      * ANSWER_3. */
     void PollChoiceMessage(int id, State state1, State state2, State state3);
-    /* Compares unlock flags of the save data's first half (UnkObject_800BB74C) with its second half
-     * and, for the first that differs, shows its unlock notice (five two-level special weapons in
-     * messages 0x3A..0x43: Samurai Blade, Satellite Laser, Vacuum Egg, Omochao Gun and Heal Cannon;
-     * Shadow Rifle in 0x44; Last Story in 0x18; Expert Mode in 0x1A); when it is answered with
-     * ANSWER_2, marks the unlock in the second half. Returns true when a notice was shown, false
-     * when nothing differs. Does not read this. */
+    /* Compares the unlock flags of SaveData::m_current with those of m_announced and, for the first
+     * that differs, shows its unlock notice (five two-level special weapons in messages 0x3A..0x43:
+     * Samurai Blade, Satellite Laser, Vacuum Egg, Omochao Gun and Heal Cannon; Shadow Rifle in
+     * 0x44; Last Story in 0x18; Expert Mode in 0x1A); when it is answered with ANSWER_2, marks the
+     * unlock in m_announced. Returns true when a notice was shown, false when nothing differs. Does
+     * not read this. */
     bool PollUnlockNotices();
     /* The object's part of SaveCycle::Save::Phase::Draw (name inferred from that caller).
      * Matching workaround: the empty inline member is inferred, as for Check::phaseImpl::Draw:

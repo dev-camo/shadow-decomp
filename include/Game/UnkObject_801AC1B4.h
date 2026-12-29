@@ -7,7 +7,7 @@
 #include "Game/UnkString_8004F888.h"
 #include "layout_check.h"
 
-class UnkObject_800BB74C;
+class SaveData;
 
 /* The three words that follow the string in a node of SavedataAnalyzer::StoryCheck's tree
  * (placeholder name; meanings unknown). The copy of the string and value pair (0x801AC810 in the
@@ -31,16 +31,16 @@ namespace SavedataAnalyzer {
 class StoryCheck {
   public:
     /* Constructs the empty tree and stores value at 0x0 (folderStoryRoute passes 0; Initialize
-     * passes UnkObject_800BB74C::Instance()). */
-    StoryCheck(UnkObject_800BB74C *value);
+     * passes SaveData::Instance()). */
+    StoryCheck(SaveData *value);
 
-    /* Rebuilds field_0x4 and field_0x14 from field_0x0 (or UnkObject_800BB74C::Instance() when
-     * field_0x0 is null). Returns false when no save object is available, true otherwise (the bool
-     * return type is inferred from the 0/1 results in r3; all known callers ignore the return
-     * value). Unchecked: in the route at field_0x0.field_0x30 of the save object, the entries
-     * field_0x4[0] up to and including field_0x4[count] (where count is the route's field_0x0) must
-     * be stages. For a cleared mission that no stage follows (Stage::End), the number of the next
-     * stage is read from the bytes before the table of the stages. */
+    /* Rebuilds field_0x4 and field_0x14 from field_0x0 (or SaveData::Instance() when field_0x0 is
+     * null). Returns false when no save object is available, true otherwise (the bool return type
+     * is inferred from the 0/1 results in r3; all known callers ignore the return value).
+     * Unchecked: the entries of the story's route (StoryProgress::route) up to and including the
+     * one at clearedStageCount must be stages. For a cleared mission that no stage follows
+     * (Stage::End), the number of the next stage is read from the bytes before the table of the
+     * stages. */
     bool fn_801ABDB8();
 
     /* The word of stage in field_0x14; stage is not checked. The original's parameter is the
@@ -54,13 +54,13 @@ class StoryCheck {
     StoryCheck(const StoryCheck &);
     StoryCheck &operator=(const StoryCheck &);
 
-    /* 0x00 */ UnkObject_800BB74C *field_0x0;
+    /* 0x00 */ SaveData *field_0x0;
     /* Each node of the map holds the string and the three words. The search orders the strings with
      * std::less<std::string> (USA (GUPE8P) 0x801AC308). */
     /* 0x04 */ std::map<std::string, UnkValue_801AC810> field_0x4;
     /* One word for each stage (behaviour from fn_801ABDB8): bit 0 when the stage's save record
-     * counts a goal (UnkRecord_801E5684::field_0x0), bit 1 when the route has passed the stage, bit
-     * 2 when it is the one that the route has reached. That there is one for each stage is inferred
+     * counts a goal (StageRecord::clearCount), bit 1 when the route has passed the stage, bit 2
+     * when it is the one that the route has reached. That there is one for each stage is inferred
      * from the size. */
     /* 0x14 */ s32 field_0x14[Stage::Count];
 };

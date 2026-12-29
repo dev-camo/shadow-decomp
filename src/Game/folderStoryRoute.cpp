@@ -5,7 +5,7 @@
 #include <cstdio>
 #include "Game/GameState.h"
 #include "Game/StageInfoTable.h"
-#include "Game/UnkObject_800BB74C.h"
+#include "Game/SaveData.h"
 
 using Chao::CSD::CNode;
 using Chao::CSD::CProject;
@@ -13,7 +13,7 @@ using Chao::CSD::CSceneList;
 using Chao::CSD::RCPtr;
 
 /* A stage or boss node of the "SRIconsBG" scene. A stage has -1 for the bit; a boss has Stage::None
- * for the stage and the number of its bit in UnkObject_801E5614::field_0x16E0. */
+ * for the stage and the number of its bit in GAME_DATA::reachedEndings. */
 struct RouteIcon {
     /* 0x0 */ Stage::Id stage;
     /* 0x4 */ s32 bit;
@@ -55,72 +55,72 @@ static const RouteIcon lbl_804B4738[0x20] = {
     {Stage::None, 9, "10"},
 };
 
-/* A line node of the "StoryRoute" scene. A line to a boss has Stage::None for the stage, -1 for the
- * part and the number of the boss's bit; a line between stages has the first stage, the index of a
- * part of its save record and -1 for the bit. */
+/* A line node of the "StoryRoute" scene. A line to a boss has Stage::None for the stage,
+ * Mission::Type::None for the mission and the number of the boss's bit; a line between stages has
+ * the first stage, the mission that leads to the second one and -1 for the bit. */
 struct RouteLine {
     /* 0x0 */ Stage::Id stage;
-    /* 0x4 */ s32 part;
+    /* 0x4 */ s32 mission; /* Mission::Type */
     /* 0x8 */ s32 bit;
     /* 0xC */ const char *node;
 };
 
 static const RouteLine lbl_804B4AE0[0x37] = {
-    {Stage::None, -1, 0, "hsline"},
-    {Stage::None, -1, 1, "hsline2"},
-    {Stage::None, -1, 2, "hsline3"},
-    {Stage::None, -1, 3, "hsline4"},
-    {Stage::None, -1, 4, "hsline5"},
-    {Stage::None, -1, 5, "hsline6"},
-    {Stage::None, -1, 6, "hsline7"},
-    {Stage::None, -1, 7, "hsline8"},
-    {Stage::None, -1, 8, "hsline9"},
-    {Stage::None, -1, 9, "hsline10"},
-    {Stage::City1, 0, -1, "line100-200"},
-    {Stage::City1, 1, -1, "line100-201"},
-    {Stage::City1, 2, -1, "line100-202"},
-    {Stage::Circuit, 0, -1, "line200-300"},
-    {Stage::Circuit, 2, -1, "line200-301"},
-    {Stage::Canyon1, 0, -1, "line201-300"},
-    {Stage::Canyon1, 1, -1, "line201-301"},
-    {Stage::Canyon1, 2, -1, "line201-302"},
-    {Stage::Highway, 0, -1, "line202-301"},
-    {Stage::Highway, 2, -1, "line202-302"},
-    {Stage::HorrorCastle, 0, -1, "line300-400"},
-    {Stage::HorrorCastle, 1, -1, "line300-401"},
-    {Stage::HorrorCastle, 2, -1, "line300-402"},
-    {Stage::PrisonIsland, 0, -1, "line301-401"},
-    {Stage::PrisonIsland, 1, -1, "line301-402"},
-    {Stage::PrisonIsland, 2, -1, "line301-403"},
-    {Stage::Circus, 0, -1, "line302-402"},
-    {Stage::Circus, 1, -1, "line302-403"},
-    {Stage::Circus, 2, -1, "line302-404"},
-    {Stage::City2, 0, -1, "line400-500"},
-    {Stage::City2, 2, -1, "line400-501"},
-    {Stage::ARKPast1, 0, -1, "line401-500"},
-    {Stage::ARKPast1, 1, -1, "line401-501"},
-    {Stage::ARKPast1, 2, -1, "line401-502"},
-    {Stage::Canyon2, 0, -1, "line402-501"},
-    {Stage::Canyon2, 1, -1, "line402-502"},
-    {Stage::Canyon2, 2, -1, "line402-503"},
-    {Stage::EWorld, 0, -1, "line403-502"},
-    {Stage::EWorld, 1, -1, "line403-503"},
-    {Stage::EWorld, 2, -1, "line403-504"},
-    {Stage::Ruins, 0, -1, "line404-503"},
-    {Stage::Ruins, 2, -1, "line404-504"},
-    {Stage::ARKRuins1, 0, -1, "line500-600"},
-    {Stage::ARKRuins1, 1, -1, "line500-601"},
-    {Stage::Sky, 0, -1, "line501-600"},
-    {Stage::Sky, 1, -1, "line501-601"},
-    {Stage::Sky, 2, -1, "line501-602"},
-    {Stage::Jungle, 0, -1, "line502-601"},
-    {Stage::Jungle, 1, -1, "line502-602"},
-    {Stage::Jungle, 2, -1, "line502-603"},
-    {Stage::Space, 0, -1, "line503-602"},
-    {Stage::Space, 1, -1, "line503-603"},
-    {Stage::Space, 2, -1, "line503-604"},
-    {Stage::ARKPast2, 1, -1, "line504-603"},
-    {Stage::ARKPast2, 2, -1, "line504-604"},
+    {Stage::None, Mission::Type::None, 0, "hsline"},
+    {Stage::None, Mission::Type::None, 1, "hsline2"},
+    {Stage::None, Mission::Type::None, 2, "hsline3"},
+    {Stage::None, Mission::Type::None, 3, "hsline4"},
+    {Stage::None, Mission::Type::None, 4, "hsline5"},
+    {Stage::None, Mission::Type::None, 5, "hsline6"},
+    {Stage::None, Mission::Type::None, 6, "hsline7"},
+    {Stage::None, Mission::Type::None, 7, "hsline8"},
+    {Stage::None, Mission::Type::None, 8, "hsline9"},
+    {Stage::None, Mission::Type::None, 9, "hsline10"},
+    {Stage::City1, Mission::Type::Dark, -1, "line100-200"},
+    {Stage::City1, Mission::Type::Normal, -1, "line100-201"},
+    {Stage::City1, Mission::Type::Hero, -1, "line100-202"},
+    {Stage::Circuit, Mission::Type::Dark, -1, "line200-300"},
+    {Stage::Circuit, Mission::Type::Hero, -1, "line200-301"},
+    {Stage::Canyon1, Mission::Type::Dark, -1, "line201-300"},
+    {Stage::Canyon1, Mission::Type::Normal, -1, "line201-301"},
+    {Stage::Canyon1, Mission::Type::Hero, -1, "line201-302"},
+    {Stage::Highway, Mission::Type::Dark, -1, "line202-301"},
+    {Stage::Highway, Mission::Type::Hero, -1, "line202-302"},
+    {Stage::HorrorCastle, Mission::Type::Dark, -1, "line300-400"},
+    {Stage::HorrorCastle, Mission::Type::Normal, -1, "line300-401"},
+    {Stage::HorrorCastle, Mission::Type::Hero, -1, "line300-402"},
+    {Stage::PrisonIsland, Mission::Type::Dark, -1, "line301-401"},
+    {Stage::PrisonIsland, Mission::Type::Normal, -1, "line301-402"},
+    {Stage::PrisonIsland, Mission::Type::Hero, -1, "line301-403"},
+    {Stage::Circus, Mission::Type::Dark, -1, "line302-402"},
+    {Stage::Circus, Mission::Type::Normal, -1, "line302-403"},
+    {Stage::Circus, Mission::Type::Hero, -1, "line302-404"},
+    {Stage::City2, Mission::Type::Dark, -1, "line400-500"},
+    {Stage::City2, Mission::Type::Hero, -1, "line400-501"},
+    {Stage::ARKPast1, Mission::Type::Dark, -1, "line401-500"},
+    {Stage::ARKPast1, Mission::Type::Normal, -1, "line401-501"},
+    {Stage::ARKPast1, Mission::Type::Hero, -1, "line401-502"},
+    {Stage::Canyon2, Mission::Type::Dark, -1, "line402-501"},
+    {Stage::Canyon2, Mission::Type::Normal, -1, "line402-502"},
+    {Stage::Canyon2, Mission::Type::Hero, -1, "line402-503"},
+    {Stage::EWorld, Mission::Type::Dark, -1, "line403-502"},
+    {Stage::EWorld, Mission::Type::Normal, -1, "line403-503"},
+    {Stage::EWorld, Mission::Type::Hero, -1, "line403-504"},
+    {Stage::Ruins, Mission::Type::Dark, -1, "line404-503"},
+    {Stage::Ruins, Mission::Type::Hero, -1, "line404-504"},
+    {Stage::ARKRuins1, Mission::Type::Dark, -1, "line500-600"},
+    {Stage::ARKRuins1, Mission::Type::Normal, -1, "line500-601"},
+    {Stage::Sky, Mission::Type::Dark, -1, "line501-600"},
+    {Stage::Sky, Mission::Type::Normal, -1, "line501-601"},
+    {Stage::Sky, Mission::Type::Hero, -1, "line501-602"},
+    {Stage::Jungle, Mission::Type::Dark, -1, "line502-601"},
+    {Stage::Jungle, Mission::Type::Normal, -1, "line502-602"},
+    {Stage::Jungle, Mission::Type::Hero, -1, "line502-603"},
+    {Stage::Space, Mission::Type::Dark, -1, "line503-602"},
+    {Stage::Space, Mission::Type::Normal, -1, "line503-603"},
+    {Stage::Space, Mission::Type::Hero, -1, "line503-604"},
+    {Stage::ARKPast2, Mission::Type::Normal, -1, "line504-603"},
+    {Stage::ARKPast2, Mission::Type::Hero, -1, "line504-604"},
 };
 
 /* The icon node and its shadow node of the "SRIcons" scene for the three entries of the current
@@ -162,14 +162,14 @@ void folderStoryRoute::fn_800BBA1C(CProject *project) {
 }
 
 /* Sets the pattern and the colour of each icon node that the "SRIconsBG" scene has. A stage that is
- * on the way through the story (UnkProgress_801E5040::field_0x4) gets pattern 1. Any other stage
- * gets pattern 0, and colour 0x828296FF on its four corners when the byte at 0x0 of all three parts
- * of its save record is clear. A boss gets pattern 0, and that colour when its bit is clear. */
+ * on the way through the story (StoryProgress::route) gets pattern 1. Any other stage gets pattern
+ * 0, and colour 0x828296FF on its four corners when none of its missions has been completed. A boss
+ * gets pattern 0, and that colour when its bit is clear. */
 void folderStoryRoute::fn_800BB7A4() {
     /* A constant of the function (inferred): the original passes the address of one read-only
      * word, which .sdata2 holds among this function's constants. */
     static const u32 dimmed = 0x828296FF;
-    UnkObject_800BB74C *object = UnkObject_800BB74C::Instance();
+    SaveData *save = SaveData::Instance();
 
     for (int i = 0; i < 0x20; i++) {
         const RouteIcon *icon = &lbl_804B4738[i];
@@ -179,23 +179,22 @@ void folderStoryRoute::fn_800BB7A4() {
             if (icon->bit == -1) {
                 int index;
 
-                for (index = 0; index <= object->field_0x0.field_0x30.progress.field_0x0; index++) {
-                    if (object->field_0x0.field_0x30.progress.field_0x4[index] == icon->stage) {
+                for (index = 0; index <= save->m_current.game.progress.clearedStageCount; index++) {
+                    if (save->m_current.game.progress.route[index] == icon->stage) {
                         break;
                     }
                 }
 
-                if (index <= object->field_0x0.field_0x30.progress.field_0x0) {
+                if (index <= save->m_current.game.progress.clearedStageCount) {
                     node->SetPattern(1);
                 } else {
                     node->SetPattern(0);
 
-                    const UnkRecord_801E5684 *record =
-                        &object->field_0x0.field_0x30.field_0x78[icon->stage];
+                    const StageRecord *record = &save->m_current.game.stageRecords[icon->stage];
 
-                    if (!record->field_0x4[Mission::Type::Hero].field_0x0 &&
-                        !record->field_0x4[Mission::Type::Normal].field_0x0 &&
-                        !record->field_0x4[Mission::Type::Dark].field_0x0) {
+                    if (!record->missions[Mission::Type::Hero].isCleared &&
+                        !record->missions[Mission::Type::Normal].isCleared &&
+                        !record->missions[Mission::Type::Dark].isCleared) {
                         for (int corner = 0; corner < 4; corner++) {
                             node->SetColor(corner, dimmed);
                         }
@@ -204,7 +203,7 @@ void folderStoryRoute::fn_800BB7A4() {
             } else {
                 node->SetPattern(0);
 
-                if (!object->field_0x0.field_0x30.field_0x16E0.Test(icon->bit)) {
+                if (!save->m_current.game.reachedEndings.Test(icon->bit)) {
                     for (int corner = 0; corner < 4; corner++) {
                         node->SetColor(corner, dimmed);
                     }
@@ -215,17 +214,17 @@ void folderStoryRoute::fn_800BB7A4() {
 }
 
 /* Colours the line nodes that the "StoryRoute" scene has: 0x5499DBC0 on the four corners when the
- * byte at 0x0 of the line's part of its stage's save record is non-zero or, for a line to a boss,
- * when its bit is set, otherwise 0x96969680. Then, for the stages on the way through the story
- * (UnkProgress_801E5040::field_0x4) up to Stage::DoomsCore, takes the stage's number
- * (StageInfo::stageNumber) and, from the second one on, colours the node "line%3d-%3d", named by
- * the numbers of the previous stage and of this one, 0xFFFFFFC0 when the scene has it. */
+ * line's mission of its stage has been completed or, for a line to a boss, when its bit is set,
+ * otherwise 0x96969680. Then, for the stages on the way through the story (StoryProgress::route) up
+ * to Stage::DoomsCore, takes the stage's number (StageInfo::stageNumber) and, from the second one
+ * on, colours the node "line%3d-%3d", named by the numbers of the previous stage and of this one,
+ * 0xFFFFFFC0 when the scene has it. */
 void folderStoryRoute::fn_800BB3B4() {
     /* Constants of the function (inferred, as in fn_800BB7A4). */
     static const u32 lit = 0x5499DBC0;
     static const u32 unlit = 0x96969680;
     static const u32 passed = 0xFFFFFFC0;
-    UnkObject_800BB74C *object = UnkObject_800BB74C::Instance();
+    SaveData *save = SaveData::Instance();
 
     for (int i = 0; i < 0x37; i++) {
         const RouteLine *line = &lbl_804B4AE0[i];
@@ -233,9 +232,9 @@ void folderStoryRoute::fn_800BB3B4() {
 
         if (node != RCPtr<CNode>(0)) {
             if (line->bit == -1) {
-                if (object->field_0x0.field_0x30.field_0x78[line->stage]
-                        .field_0x4[line->part]
-                        .field_0x0) {
+                if (save->m_current.game.stageRecords[line->stage]
+                        .missions[line->mission]
+                        .isCleared) {
                     for (int corner = 0; corner < 4; corner++) {
                         node->SetColor(corner, lit);
                     }
@@ -245,7 +244,7 @@ void folderStoryRoute::fn_800BB3B4() {
                     }
                 }
             } else {
-                if (object->field_0x0.field_0x30.field_0x16E0.Test(line->bit)) {
+                if (save->m_current.game.reachedEndings.Test(line->bit)) {
                     for (int corner = 0; corner < 4; corner++) {
                         node->SetColor(corner, lit);
                     }
@@ -262,8 +261,8 @@ void folderStoryRoute::fn_800BB3B4() {
     Stage::Id stage;
     int previous = -1;
 
-    while (index <= object->field_0x0.field_0x30.progress.field_0x0) {
-        stage = object->field_0x0.field_0x30.progress.field_0x4[index];
+    while (index <= save->m_current.game.progress.clearedStageCount) {
+        stage = save->m_current.game.progress.route[index];
 
         if (stage > Stage::DoomsCore) {
             index++;

@@ -25,8 +25,8 @@ struct OptionFlags {
 
     /* The names of the members are inferred. */
 
-    /* bool inferred: UnkObject_800BB74C::fn_801E51E4 and the options screen copy it to the bool
-     * UnkRecord_801E51E4::field_0xC without normalising it. */
+    /* bool inferred: SaveData::Init and the options screen copy it to the bool
+     * SYSTEM_DATA::isRumbleEnabled without normalising it. */
     /* 0x0 */ bool isRumbleEnabled;
     /* The options menu saves only while this is set. AdvReal::MemoryCheck stores the result of its
      * check of the memory card in it, loading or saving the data sets it, and a save that fails

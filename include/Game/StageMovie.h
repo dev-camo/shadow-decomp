@@ -47,7 +47,7 @@ class StageMovie : public StageBase::Base {
      * becomes null; STATE_FAILED, STATE_FINISHED and any other value return EndMode::Movie):
      * - STATE_START: counts down m_startDelay to 0, then calls StartMovie() (which scans m_eventId
      *   from m_filename without checking sscanf; on fn_80036E78 success requires live save data
-     *   UnkObject_800BB74C::Instance(), a live render layer from
+     *   SaveData::Instance(), a live render layer from
      *   CreateRender(RenderLevelManager::Instance()->GetLevel(RenderLevel_SpriteBack)), and on the
      *   tracked-movie path EventMovieManager::GetMovieBit(m_eventId) != -1 requires 0 <= movieBit
      *   < 256 for unchecked 256-bit bitset indexing); on success enters STATE_PLAYING (fading in,

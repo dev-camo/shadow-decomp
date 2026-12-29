@@ -13,7 +13,7 @@
 #include "Game/TPjsSceneTour.h"
 #include "Game/GameState.h"
 #include "Game/Fade.h"
-#include "Game/UnkObject_800BB74C.h"
+#include "Game/SaveData.h"
 #include "Game/UnkObject_801E59B8.h"
 #include "Game/CsdProjectCache.h"
 #include "Game/AdvModeManager.h"
@@ -56,7 +56,7 @@ struct LineVoice {
 CHECK_SIZEOF(LineVoice, 0xC);
 
 /* The lines of each stage that the route can have reached (Stage::Circuit to Stage::BossLast, see
- * UnkProgress_801E5040::field_0x4): up to three text ids, 0 ending the list. */
+ * StoryProgress::route): up to three text ids, 0 ending the list. */
 static s16 s_routeLines[39][3] = {
     {6373, 6374, 6375}, /* Circuit */
     {6373, 6374, 6375}, /* Canyon1 */
@@ -677,15 +677,14 @@ void Phase::phaseImpl::UpdateBackground() {
     }
 }
 
-/* Builds the lines from the route in the save data (UnkProgress_801E5040 at 0x30 of
- * UnkObject_800BB74C, n = its field_0x0): the lines of the final stage field_0x4[n], then one line
- * for the stage field_0x4[n - 2] when n >= 2 and three for the stage field_0x4[n - 1] when n >= 1
- * (shorter routes have fewer previous stages). A stage that is not fixed takes its lines from the
- * entry that the following stages select (lastEndMode + 2 when the stage after it is the fixed
- * final stage). Then sets the scroll speed so that the lines take the sum of their durations (plus
- * 0.5 s each) to scroll their total spacing plus 280.
+/* Builds the lines from the route in the save data (StoryProgress, n = its clearedStageCount): the
+ * lines of the final stage route[n], then one line for the stage route[n - 2] when n >= 2 and three
+ * for the stage route[n - 1] when n >= 1 (shorter routes have fewer previous stages). A stage that
+ * is not fixed takes its lines from the entry that the following stages select (lastEndMode + 2
+ * when the stage after it is the fixed final stage). Then sets the scroll speed so that the lines
+ * take the sum of their durations (plus 0.5 s each) to scroll their total spacing plus 280.
  *
- * Unchecked contract: n must be 0 to 23 (field_0x4 has 24 entries), and field_0x4[n] must be one of
+ * Unchecked contract: n must be 0 to 23 (route has 24 entries), and route[n] must be one of
  * Stage::Circuit to Stage::BossSonic_0618 (it indexes both tables) but not Stage::DoomsCore: that
  * row has no lines, so no node is added before the spacing store for i == 0 writes through the null
  * m_tail (for every n, before the previous stages are read). The stages before it must be
@@ -693,14 +692,14 @@ void Phase::phaseImpl::UpdateBackground() {
  * indexes s_lineVoices far before its start); for the lastEndMode + 2 case this needs lastEndMode 0
  * to 5. */
 void Phase::phaseImpl::BuildLines() {
-    UnkObject_800BB74C *save = UnkObject_800BB74C::Instance();
+    SaveData *save = SaveData::Instance();
     int language = 0;
     if (g_gameState.languageSettings.voiceLanguage != 0) {
         language = 1;
     }
 
-    s32 finalStage = save->field_0x0.field_0x30.progress
-                         .field_0x4[save->field_0x0.field_0x30.progress.field_0x0];
+    s32 finalStage =
+        save->m_current.game.progress.route[save->m_current.game.progress.clearedStageCount];
     for (int i = 0; i < 3; ++i) {
         if (s_routeLines[finalStage - Stage::Circuit][i] != 0) {
             AppendNode();
@@ -718,29 +717,28 @@ void Phase::phaseImpl::BuildLines() {
      * a stage (USA 0x80341094); a for loop with continue shares one increment. Revisit if another
      * loop form gives the same code. */
     int i = 0;
-    while (i < save->field_0x0.field_0x30.progress.field_0x0) {
-        if (i < save->field_0x0.field_0x30.progress.field_0x0 - 2) {
+    while (i < save->m_current.game.progress.clearedStageCount) {
+        if (i < save->m_current.game.progress.clearedStageCount - 2) {
             ++i;
             continue;
         }
-        int index = save->field_0x0.field_0x30.progress.field_0x4[i] - Stage::City1;
-        int nextIndex = save->field_0x0.field_0x30.progress.field_0x4[i + 1] - Stage::City1;
+        int index = save->m_current.game.progress.route[i] - Stage::City1;
+        int nextIndex = save->m_current.game.progress.route[i + 1] - Stage::City1;
         int first;
         if (s_stageLines[index].fixed) {
             first = s_stageLines[index].lines[0];
         } else if (s_stageLines[nextIndex].fixed) {
-            if (i == save->field_0x0.field_0x30.progress.field_0x0 - 1) {
-                first =
-                    s_stageLines[index].lines[save->field_0x0.field_0x30.progress.lastEndMode + 2];
+            if (i == save->m_current.game.progress.clearedStageCount - 1) {
+                first = s_stageLines[index].lines[save->m_current.game.progress.lastEndMode + 2];
             } else {
-                int afterNext = save->field_0x0.field_0x30.progress.field_0x4[i + 2] - Stage::City1;
+                int afterNext = save->m_current.game.progress.route[i + 2] - Stage::City1;
                 first = s_stageLines[index].lines[s_stageLines[afterNext].branch];
             }
         } else {
             first = s_stageLines[index].lines[s_stageLines[nextIndex].branch];
         }
 
-        if (i == save->field_0x0.field_0x30.progress.field_0x0 - 1) {
+        if (i == save->m_current.game.progress.clearedStageCount - 1) {
             for (int j = 0; j < 3; ++j) {
                 AppendNode();
                 if (j == 0) {

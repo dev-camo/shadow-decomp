@@ -18,8 +18,8 @@ class Phase : public StageSequenceBase {
 
     /* Allocates the 0x18-byte Impl (storing null on allocation failure). Impl::Impl switches on
      * g_stageSequenceArgs.m_hardStart: HARD_NEW sets the position in the list of the 23 stages
-     * (field_0x6C of the save data's progress) to 0 and the lives to 3; HARD_RESUME sets both to 0
-     * when the saved position is < 0 or >= 23 (compared as u32); any other value leaves the
+     * (StoryProgress::hardModeClearedStageCount) to 0 and the lives to 3; HARD_RESUME sets both to
+     * 0 when the saved position is < 0 or >= 23 (compared as u32); any other value leaves the
      * position untouched and requires it to be in 0..22, as it indexes the list unchecked. Then
      * creates the initial StageManager. Update() and RequestExit() dereference m_impl (and its
      * owned stage session in STATE_PLAYING, STATE_STAFFROLL, and RequestExit) without null checks,

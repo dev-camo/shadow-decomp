@@ -1,12 +1,11 @@
-/* The second part of the game-data code (USA (GUPE8P) 0x801E5840 to 0x801E7094; the original
- * file name is unknown): UnkObject_801E59B8, which creates the next GameSystem, the start-up
- * function CreateSingletons that calls the game's singleton accessors, and the out-of-line copies
- * of the accessors, destructors and container functions that CreateSingletons is the first in the
- * link to use.
+/* USA (GUPE8P) 0x801E5840 to 0x801E7094 (the original file name is unknown): UnkObject_801E59B8,
+ * which creates the next GameSystem, the start-up function CreateSingletons that calls the game's
+ * singleton accessors, and the out-of-line copies of the accessors, destructors and container
+ * functions that CreateSingletons is the first in the link to use.
  *
- * Game/fn_801E4F70.cpp ends at 0x801E5840. Nothing in the bytes separates or joins the two: that
- * unit has .rodata, .data and .sdata2 only and this one .bss and .sbss only, and both follow the
- * same emission order. They are kept as two units until evidence decides.
+ * Game/SaveData.cpp ends at 0x801E5840. The two are separate files: the North American Xbox release
+ * links ScoreData.cpp (0x5C400) between SaveData.cpp (0x5BC20) and the members of
+ * UnkObject_801E59B8 (0x5C5D0).
  *
  * Definitions are in reverse address order because MWCC with -inline deferred emits functions
  * last-defined first. The out-of-line copies come after CreateSingletons in the reverse order of
@@ -72,7 +71,7 @@
 #include "Game/UnkObject_8001C5C8.h"
 #include "Game/GamePeripheral.h"
 #include "Game/StageInfoTable.h"
-#include "Game/UnkObject_800BB74C.h"
+#include "Game/SaveData.h"
 #include "Game/UnkObject_800C18AC.h"
 #include "Game/UnkObject_801E29CC.h"
 #include "Game/UnkObject_801E59B8.h"
@@ -190,7 +189,7 @@ extern "C" void CreateSingletons(void) {
     MessageManager::Instance();
     Singleton<UnkBuildDate_801E4700, CreateStatic<UnkBuildDate_801E4700> >::Instance();
     RenderLevelManager::Instance();
-    UnkObject_800BB74C::Instance();
+    SaveData::Instance();
     UnkObject_801E59B8::Instance();
     UnkTargetManager_80060058::Instance();
     TaskManager::Instance();

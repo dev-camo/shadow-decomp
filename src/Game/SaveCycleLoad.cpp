@@ -7,7 +7,7 @@
 #include "Game/TMemoryCardCtrl.h"
 #include "Game/GameState.h"
 #include "Game/SaveMessageManager.h"
-#include "Game/UnkObject_800BB74C.h"
+#include "Game/SaveData.h"
 #include "Game/SaveCycleCardTaskOwner.h"
 #include "Game/SaveCycleLoadImpl.h"
 #include "Game/AudioManager.h"
@@ -261,7 +261,7 @@ bool phaseImpl::Update() {
 }
 
 void phaseImpl::ApplyLoadedOptions() {
-    UnkObject_800BB74C *saveData = UnkObject_800BB74C::Instance();
+    SaveData *saveData = SaveData::Instance();
     if (saveData != 0) {
         char bgmName[0x100];
         const char *playing = AudioManager::Instance()->GetBGMFileName();
@@ -274,13 +274,13 @@ void phaseImpl::ApplyLoadedOptions() {
             std::strcpy(bgmName, playing);
         }
 
-        const UnkRecord_801E51E4 &options = saveData->field_0x0.field_0x18;
-        g_gameState.clock.playFrameCount = options.field_0x10;
+        const SYSTEM_DATA &options = saveData->m_current.system;
+        g_gameState.clock.playFrameCount = options.playFrameCount;
         g_gameState.languageSettings.language = options.language;
         g_textLanguage = options.language;
-        g_gameState.optionFlags.SetRumbleEnabled(options.field_0xC);
+        g_gameState.optionFlags.SetRumbleEnabled(options.isRumbleEnabled);
         if (OSGetSoundMode() == OS_SOUND_MODE_STEREO) {
-            if (options.field_0x8 == 2) {
+            if (options.soundMode == 2) {
                 g_gameState.soundMode.SetMode(2);
             } else {
                 g_gameState.soundMode.SetMode(0);
@@ -293,9 +293,9 @@ void phaseImpl::ApplyLoadedOptions() {
             AudioManager::Instance()->PlayBGM(bgmName);
         }
     }
-    /* Outside the null check in the original (USA 0x8035A6A0); UnkObject_800BB74C::Instance
-     * constructs the save data on first use and never returns null. */
-    UnkObject_800BB74C::Instance()->field_0x1F5C = saveData->field_0x0;
+    /* Outside the null check in the original (USA 0x8035A6A0); SaveData::Instance constructs the
+     * save data on first use and never returns null. */
+    SaveData::Instance()->m_announced = saveData->m_current;
 }
 
 Phase::Phase() : CycleBase(MODE_LOAD), m_impl(new phaseImpl) {}
