@@ -12,14 +12,14 @@
 #include "layout_check.h"
 #include <cmath>
 
-/* No retail release enters this state, so the linker removes the class there. The E3 2005
- * prototype (G9SJ8P) has it as the first state of this file (type information at 0x805B6910, vtable
- * at 0x8045577C): its fn_8019D428 enters it for the value 5, where the retail one enters AppearHome
- * for 4 and 5. These functions follow the prototype, which calls PlayAppearEffect directly
- * and passes one argument to fn_8017B61C. The second argument here follows the other states.
- * The retail builds keep inline copies of two calls from Update and Enter between Caution's
- * Enter and fn_801801AC, EnemyStatFunc::HasAppeared (USA (GUPE8P) 0x801801A4) and, in the PS2
- * release (SLUS-21261) only, EnemyParaFunc::fn_8017E14C (0x374E80). */
+/* No retail release enters this state, so the linker removes the class there. The E3 2005 prototype
+ * (G9SJ8P) has it as the first state of this file (type information at 0x805B6910, vtable at
+ * 0x8045577C): its fn_8019D428 enters it for the value 5, where the retail one enters AppearHome
+ * for 4 and 5. These functions follow the prototype, which calls PlayAppearEffect directly and
+ * passes one argument to SetMotion. The second argument here follows the other states. The retail
+ * builds keep inline copies of two calls from Update and Enter between Caution's Enter and
+ * fn_801801AC, EnemyStatFunc::HasAppeared (USA (GUPE8P) 0x801801A4) and, in the PS2 release
+ * (SLUS-21261) only, EnemyParaFunc::GetWaitMotion (0x374E80). */
 class EnemyAIState_BkSoldierAI_WarpAppear : public TEnemyAIState {
   public:
     EnemyAIState_BkSoldierAI_WarpAppear();
@@ -281,7 +281,7 @@ void BkSoldierAI::fn_801801AC() {
 }
 
 void EnemyAIState_BkSoldierAI_WarpAppear::Enter() {
-    m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017E14C(), true);
+    m_ai->m_enemy->m_status->SetMotion(m_ai->m_enemy->m_parameter->GetWaitMotion(), true);
 }
 
 void EnemyAIState_BkSoldierAI_WarpAppear::Update() {
@@ -295,14 +295,14 @@ void EnemyAIState_BkSoldierAI_WarpAppear::Update() {
 void EnemyAIState_BkSoldierAI_WarpAppear::Exit() {}
 
 void EnemyAIState_BkSoldierAI_Caution::Enter() {
-    m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8018019C(), true);
+    m_ai->m_enemy->m_status->SetMotion(m_ai->m_enemy->m_parameter->GetCautionMotion(), true);
 }
 
 void EnemyAIState_BkSoldierAI_Caution::Update() {
     m_ai->m_turnControl.TurnYawToDirection(m_ai->m_targetInfo.GetDirection());
     if (m_ai->m_bkSoldier->GetWeaponType() == 0 || m_ai->m_bkSoldier->GetWeaponType() == 1) {
         m_ai->m_stateMachine.ChangeState(EnemyAIState_BkSoldierAI_ChaseTarget::Instance());
-    } else if (m_ai->m_enemy->m_status->fn_8017B708()) {
+    } else if (m_ai->m_enemy->m_status->IsMotionEnd()) {
         m_ai->fn_801801AC();
     }
 }
@@ -310,7 +310,7 @@ void EnemyAIState_BkSoldierAI_Caution::Update() {
 void EnemyAIState_BkSoldierAI_Caution::Exit() {}
 
 void EnemyAIState_BkSoldierAI_ChaseTarget::Enter() {
-    m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017EE98(), true);
+    m_ai->m_enemy->m_status->SetMotion(m_ai->m_enemy->m_parameter->GetMoveMotion(), true);
 }
 
 void EnemyAIState_BkSoldierAI_ChaseTarget::Update() {
@@ -327,7 +327,7 @@ void EnemyAIState_BkSoldierAI_ChaseTarget::Exit() {}
 void EnemyAIState_BkSoldierAI_NearAttack::Enter() {
     m_ai->m_bkSoldier->m_grapple =
         static_cast<BkSoldierBase::Grapple>(g_gameState.clock.frameCount & 1);
-    m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017FA78(), true);
+    m_ai->m_enemy->m_status->SetMotion(m_ai->m_enemy->m_parameter->GetAttackMotion(), true);
 }
 
 void EnemyAIState_BkSoldierAI_NearAttack::Update() {
@@ -339,14 +339,14 @@ void EnemyAIState_BkSoldierAI_NearAttack::Update() {
     if (m_ai->field_0x7D) {
         m_ai->field_0x7D = false;
     }
-    if (m_ai->m_enemy->m_status->fn_8017B700()) {
+    if (m_ai->m_enemy->m_status->IsSequenceFinished()) {
         if (m_ai->m_targetInfo.GetDistanceXZ() > 30.0f) {
             m_ai->m_stateMachine.ChangeState(EnemyAIState_BkSoldierAI_ChaseTarget::Instance());
         } else {
             m_ai->field_0x7D = true;
             m_ai->m_bkSoldier->m_grapple =
                 static_cast<BkSoldierBase::Grapple>(g_gameState.clock.frameCount & 1);
-            m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017FA78(), true);
+            m_ai->m_enemy->m_status->SetMotion(m_ai->m_enemy->m_parameter->GetAttackMotion(), true);
         }
     }
 }
@@ -356,7 +356,7 @@ void EnemyAIState_BkSoldierAI_NearAttack::Exit() {
 }
 
 void EnemyAIState_BkSoldierAI_Attack::Enter() {
-    m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017EE98(), true);
+    m_ai->m_enemy->m_status->SetMotion(m_ai->m_enemy->m_parameter->GetMoveMotion(), true);
     m_ai->m_enemy->m_display->SetRootMotionEnabled(false);
     m_ai->m_bkSoldier->m_aimArm = 0;
     m_ai->m_timer.Set(1.0f);
@@ -371,7 +371,7 @@ void EnemyAIState_BkSoldierAI_Attack::Update() {
             m_ai->m_timer.IsExpired()) {
             m_ai->m_bkSoldier->m_grapple =
                 static_cast<BkSoldierBase::Grapple>(g_gameState.clock.frameCount & 1);
-            m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017FA78(), true);
+            m_ai->m_enemy->m_status->SetMotion(m_ai->m_enemy->m_parameter->GetAttackMotion(), true);
             m_ai->m_enemy->m_display->SetRootMotionEnabled(true);
             m_ai->m_enemy->SetDestination(m_ai->GetAimPosition(-1.0f));
             m_ai->m_bkSoldier->m_aimArm = 1;
@@ -382,17 +382,17 @@ void EnemyAIState_BkSoldierAI_Attack::Update() {
     case 1:
         m_ai->m_enemy->SetDestination(m_ai->GetAimPosition(-1.0f));
         if (m_ai->m_timer.IsExpired() ||
-            (m_ai->m_enemy->m_status->fn_8017B708() &&
+            (m_ai->m_enemy->m_status->IsMotionEnd() &&
              std::fabs(m_ai->m_targetInfo.GetYawError()) > DegreesToRadians(30.0f))) {
-            m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017EE98(), true);
+            m_ai->m_enemy->m_status->SetMotion(m_ai->m_enemy->m_parameter->GetMoveMotion(), true);
             m_ai->m_enemy->m_display->SetRootMotionEnabled(false);
             m_ai->m_bkSoldier->m_aimArm = 0;
             m_ai->m_timer.Set(1.0f);
             m_ai->m_step--;
             return;
         }
-        if (m_ai->m_enemy->m_status->fn_8017B700()) {
-            m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017FA78(), true);
+        if (m_ai->m_enemy->m_status->IsSequenceFinished()) {
+            m_ai->m_enemy->m_status->SetMotion(m_ai->m_enemy->m_parameter->GetAttackMotion(), true);
         }
         break;
     }
@@ -407,7 +407,7 @@ void EnemyAIState_BkSoldierAI_Attack::Exit() {
 }
 
 void EnemyAIState_BkSoldierAI_AttackVacuum::Enter() {
-    m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017EE98(), true);
+    m_ai->m_enemy->m_status->SetMotion(m_ai->m_enemy->m_parameter->GetMoveMotion(), true);
     m_ai->m_enemy->m_display->SetRootMotionEnabled(false);
     m_ai->m_timer.Set(1.0f);
     m_ai->m_step = 0;
@@ -419,7 +419,7 @@ void EnemyAIState_BkSoldierAI_AttackVacuum::Update() {
         m_ai->m_enemy->m_display->SetRootMotionEnabled(false);
         if (m_ai->m_turnControl.TurnYawToDirection(m_ai->m_targetInfo.GetDirection()) ||
             m_ai->m_timer.IsExpired()) {
-            m_ai->m_enemy->m_status->fn_8017B61C(13, true);
+            m_ai->m_enemy->m_status->SetMotion(13, true);
             m_ai->m_bkSoldier->StartWeaponAttack();
             m_ai->m_enemy->SetDestination(m_ai->GetAimPosition(-1.0f));
             m_ai->m_bkSoldier->m_aimArm = 1;
@@ -432,7 +432,7 @@ void EnemyAIState_BkSoldierAI_AttackVacuum::Update() {
         m_ai->m_enemy->SetDestination(m_ai->GetAimPosition(-1.0f));
         if (m_ai->m_timer.IsExpired() ||
             std::fabs(m_ai->m_targetInfo.GetYawError()) > DegreesToRadians(30.0f)) {
-            m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017EE98(), true);
+            m_ai->m_enemy->m_status->SetMotion(m_ai->m_enemy->m_parameter->GetMoveMotion(), true);
             m_ai->m_enemy->m_display->SetRootMotionEnabled(false);
             m_ai->m_bkSoldier->m_aimArm = 0;
             m_ai->m_timer.Set(1.0f);
@@ -453,7 +453,7 @@ void EnemyAIState_BkSoldierAI_AttackVacuum::Exit() {
 }
 
 void EnemyAIState_BkSoldierAI_GoHome::Enter() {
-    m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017EE98(), true);
+    m_ai->m_enemy->m_status->SetMotion(m_ai->m_enemy->m_parameter->GetMoveMotion(), true);
     m_ai->m_enemy->SetDestination(m_ai->m_enemy->GetHomePosition());
 }
 
@@ -473,7 +473,7 @@ void EnemyAIState_BkSoldierAI_GoHome::Update() {
 void EnemyAIState_BkSoldierAI_GoHome::Exit() {}
 
 void EnemyAIState_BkSoldierAI_AppearHome::Enter() {
-    m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017EE98(), true);
+    m_ai->m_enemy->m_status->SetMotion(m_ai->m_enemy->m_parameter->GetMoveMotion(), true);
     m_ai->m_enemy->SetDestination(m_ai->m_enemy->GetHomePosition());
 }
 
@@ -489,14 +489,14 @@ void EnemyAIState_BkSoldierAI_AppearHome::Update() {
 void EnemyAIState_BkSoldierAI_AppearHome::Exit() {}
 
 /* Matching workaround: stands in for a function that the linker removed. The copy of
- * EnemyParaFunc::fn_8017EE98 (slot 0x4C, USA (GUPE8P) 0x8017EE98) stands ahead of AppearHome's
+ * EnemyParaFunc::GetMoveMotion (slot 0x4C, USA (GUPE8P) 0x8017EE98) stands ahead of AppearHome's
  * Exit, which does not call it, and its first remaining caller, AppearHome's Enter, comes later.
  * The compiler puts the copy of an inline virtual function behind the first function that calls it,
  * and it generates a file's last function first, so a function defined here called it. The PS2
  * release (SLUS-21261) has the copy at the same place (0x373A20) and one of
- * EnemyStatFunc::fn_8017B61C (slot 0x20, 0x373A10) in front of it, the two calls that AppearHome's
+ * EnemyStatFunc::SetMotion (slot 0x20, 0x373A10) in front of it, the two calls that AppearHome's
  * Enter makes as well. The E3 2005 prototype (G9SJ8P) has the copy, too (0x801DA14C), and lacks the
  * function. What else it did is not known. Revisit if a build that keeps it turns up. */
 void UnkDeadStripped_8017EE98(Enemy *enemy) {
-    enemy->m_status->fn_8017B61C(enemy->m_parameter->fn_8017EE98(), true);
+    enemy->m_status->SetMotion(enemy->m_parameter->GetMoveMotion(), true);
 }

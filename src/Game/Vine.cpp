@@ -66,40 +66,41 @@ enum VineMotion {
 };
 enum SeedMotion { SEED_MOTION_CLOSE = 1, SEED_MOTION_OPEN = 2 };
 
-/* The motion sequence tables of the vine and the seed: one single-entry group per motion (see
- * MotionSequenceModule.h), in the order of Vine::VineGroup and Vine::SeedGroup. */
-static const UnkEnemyParaEntry_800C9178 s_vineWait[1] = {
-    {VINE_MOTION_WAIT, -1, -1, 30, 1},
+/* The motion sequences of the vine and the seed, one for each motion, in the order of
+ * Vine::VineSequence and Vine::SeedSequence. */
+static const MotionSequenceEntry s_vineWait[1] = {
+    {VINE_MOTION_WAIT, -1, -1, 30, MOTION_LOOP},
 };
-static const UnkEnemyParaEntry_800C9178 s_vineShot[1] = {
-    {VINE_MOTION_SHOT, -1, -1, 30, 0},
+static const MotionSequenceEntry s_vineShot[1] = {
+    {VINE_MOTION_SHOT, -1, -1, 30, MOTION_ONCE},
 };
-static const UnkEnemyParaEntry_800C9178 s_vineHit[1] = {
-    {VINE_MOTION_HIT, -1, -1, 30, 0},
+static const MotionSequenceEntry s_vineHit[1] = {
+    {VINE_MOTION_HIT, -1, -1, 30, MOTION_ONCE},
 };
-static const UnkEnemyParaEntry_800C9178 s_vineDie[1] = {
-    {VINE_MOTION_DIE, -1, -1, 30, 0},
+static const MotionSequenceEntry s_vineDie[1] = {
+    {VINE_MOTION_DIE, -1, -1, 30, MOTION_ONCE},
 };
-static const UnkEnemyParaEntry_800C9178 s_vineGrow[1] = {
-    {VINE_MOTION_GROW, -1, -1, 30, 0},
+static const MotionSequenceEntry s_vineGrow[1] = {
+    {VINE_MOTION_GROW, -1, -1, 30, MOTION_ONCE},
 };
-static const UnkEnemyParaGroup_800C961C s_vineGroups[5] = {
-    {s_vineWait, 1, -1}, {s_vineShot, 1, -1}, {s_vineHit, 1, -1},
-    {s_vineDie, 1, -1},  {s_vineGrow, 1, -1},
+static const MotionSequence s_vineSequences[5] = {
+    {s_vineWait, 1, NEXT_SEQUENCE_NONE}, {s_vineShot, 1, NEXT_SEQUENCE_NONE},
+    {s_vineHit, 1, NEXT_SEQUENCE_NONE},  {s_vineDie, 1, NEXT_SEQUENCE_NONE},
+    {s_vineGrow, 1, NEXT_SEQUENCE_NONE},
 };
-static const UnkEnemyParaData_8017B8E4 s_vineSequences = {s_vineGroups, 5};
+static const MotionSequenceTable s_vineMotionTable = {s_vineSequences, 5};
 
-static const UnkEnemyParaEntry_800C9178 s_seedClose[1] = {
-    {SEED_MOTION_CLOSE, -1, -1, 30, 0},
+static const MotionSequenceEntry s_seedClose[1] = {
+    {SEED_MOTION_CLOSE, -1, -1, 30, MOTION_ONCE},
 };
-static const UnkEnemyParaEntry_800C9178 s_seedOpen[1] = {
-    {SEED_MOTION_OPEN, -1, -1, 30, 0},
+static const MotionSequenceEntry s_seedOpen[1] = {
+    {SEED_MOTION_OPEN, -1, -1, 30, MOTION_ONCE},
 };
-static const UnkEnemyParaGroup_800C961C s_seedGroups[2] = {
-    {s_seedClose, 1, -1},
-    {s_seedOpen, 1, -1},
+static const MotionSequence s_seedSequences[2] = {
+    {s_seedClose, 1, NEXT_SEQUENCE_NONE},
+    {s_seedOpen, 1, NEXT_SEQUENCE_NONE},
 };
-static const UnkEnemyParaData_8017B8E4 s_seedSequences = {s_seedGroups, 2};
+static const MotionSequenceTable s_seedMotionTable = {s_seedSequences, 2};
 
 namespace Vine {
 
@@ -363,7 +364,7 @@ void Vine::UpdateStart(float dt) {
 void Vine::UpdateWait(float dt) {
     switch (m_step) {
     case STEP_ENTER:
-        SetSequenceGroup(MODEL_VINE, VINE_GROUP_WAIT);
+        SelectSequence(MODEL_VINE, VINE_SEQUENCE_WAIT);
         m_step = STEP_RUN;
         m_timer = m_params.attackSec;
         break;
@@ -385,7 +386,7 @@ void Vine::UpdateWait(float dt) {
 void Vine::UpdateAttack(float dt) {
     switch (m_step) {
     case STEP_ENTER:
-        SetSequenceGroup(MODEL_VINE, VINE_GROUP_SHOT);
+        SelectSequence(MODEL_VINE, VINE_SEQUENCE_SHOT);
         m_step = STEP_RUN;
         break;
     case STEP_RUN:
@@ -413,8 +414,8 @@ void Vine::UpdateDie(float dt) {
     case STEP_ENTER:
         m_models[MODEL_SEED]->Show();
         m_step = STEP_RUN;
-        SetSequenceGroup(MODEL_VINE, VINE_GROUP_DIE);
-        SetSequenceGroup(MODEL_SEED, SEED_GROUP_CLOSE);
+        SelectSequence(MODEL_VINE, VINE_SEQUENCE_DIE);
+        SelectSequence(MODEL_SEED, SEED_SEQUENCE_CLOSE);
         break;
     case STEP_RUN:
         if (IsSequenceFinished(MODEL_VINE)) {
@@ -441,8 +442,8 @@ void Vine::UpdateDead(float dt) {
             m_timer -= dt;
             if (m_timer <= 0.0f) {
                 SetState(STATE_REVIVE);
-                SetSequenceGroup(MODEL_VINE, VINE_GROUP_GROW);
-                SetSequenceGroup(MODEL_SEED, SEED_GROUP_OPEN);
+                SelectSequence(MODEL_VINE, VINE_SEQUENCE_GROW);
+                SelectSequence(MODEL_SEED, SEED_SEQUENCE_OPEN);
             }
         }
         break;
@@ -478,7 +479,7 @@ void Vine::UpdateRevive(float dt) {
 void Vine::UpdateDamage(float dt) {
     switch (m_step) {
     case STEP_ENTER:
-        SetSequenceGroup(MODEL_VINE, VINE_GROUP_HIT);
+        SelectSequence(MODEL_VINE, VINE_SEQUENCE_HIT);
         m_step = STEP_RUN;
         break;
     case STEP_RUN:
@@ -495,14 +496,14 @@ void Vine::SetupSequences() {
     m_motions[MODEL_VINE] = m_models[MODEL_VINE]->GetMotionPlayWork(s_vine);
     m_motionBases[MODEL_VINE] = m_models[MODEL_VINE]->GetMotionID(s_vine);
     m_sequences[MODEL_VINE] = new MotionSequenceModule;
-    m_sequences[MODEL_VINE]->SetData(&s_vineSequences);
-    m_sequences[MODEL_VINE]->fn_800C9484(VINE_GROUP_WAIT);
+    m_sequences[MODEL_VINE]->SetTable(&s_vineMotionTable);
+    m_sequences[MODEL_VINE]->SelectSequence(VINE_SEQUENCE_WAIT);
 
     m_motions[MODEL_SEED] = m_models[MODEL_SEED]->GetMotionPlayWork(s_seed);
     m_motionBases[MODEL_SEED] = m_models[MODEL_SEED]->GetMotionID(s_seed);
     m_sequences[MODEL_SEED] = new MotionSequenceModule;
-    m_sequences[MODEL_SEED]->SetData(&s_seedSequences);
-    m_sequences[MODEL_SEED]->fn_800C9484(SEED_GROUP_CLOSE);
+    m_sequences[MODEL_SEED]->SetTable(&s_seedMotionTable);
+    m_sequences[MODEL_SEED]->SelectSequence(SEED_SEQUENCE_CLOSE);
 }
 
 /* An ordinary member that only the destructor calls; the original expands it there. Its place in
@@ -521,16 +522,16 @@ void Vine::UpdateSequences(float dt) {
     for (int i = 0; i < MODEL_COUNT; i++) {
         if (m_sequences[i] != 0) {
             if (boost::shared_ptr<_stMtnPlayWork> motion = m_motions[i].lock()) {
-                m_sequences[i]->fn_800C9178(motion.get(), m_motionBases[i], dt);
-                m_sequences[i]->fn_800C9554(motion.get());
+                m_sequences[i]->Update(motion.get(), m_motionBases[i], dt);
+                m_sequences[i]->CheckMotionEnd(motion.get());
             }
         }
     }
 }
 
-void Vine::SetSequenceGroup(int model, int group) {
+void Vine::SelectSequence(int model, int sequence) {
     if (m_sequences[model] != 0) {
-        m_sequences[model]->fn_800C9484(group);
+        m_sequences[model]->SelectSequence(sequence);
     }
 }
 

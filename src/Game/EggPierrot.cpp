@@ -24,7 +24,7 @@
 #include "Game/ThrowBomb.h"
 #include "Game/ToRwMatrix.h"
 #include "Game/EnemyRender.h"
-#include "Game/UnkEnemyParaData_8017B8E4.h"
+#include "Game/MotionSequence.h"
 #include "Game/GameState.h"
 #include "Game/CameraManager.h"
 #include "Game/ResourceManager.h"
@@ -50,36 +50,35 @@ namespace EggPierrot {
 
 const char *GetEggPierrotParamLabel(GadgetParamCursor *cursor);
 
-/* Parameter groups passed to EnemyParamCommon's slot 0x40 (names inferred; layout from its
- * readers). */
-const UnkEnemyParaEntry_800C9178 s_waitMotions[1] = {
+/* The motion sequences of the enemy, in the order of its MOTION_ constants (names inferred). */
+const MotionSequenceEntry s_waitMotions[1] = {
     {1, -1, -1, 10, 1},
 };
-const UnkEnemyParaEntry_800C9178 s_moveMotions[1] = {
+const MotionSequenceEntry s_moveMotions[1] = {
     {6, -1, -1, 5, 1},
 };
-const UnkEnemyParaEntry_800C9178 s_dashAttackMotions[1] = {
+const MotionSequenceEntry s_dashAttackMotions[1] = {
     {2, -1, -1, 10, 1},
 };
-const UnkEnemyParaEntry_800C9178 s_fallMotions[2] = {
+const MotionSequenceEntry s_fallMotions[2] = {
     {3, -1, -1, 30, 2},
     {5, -1, -1, 10, 0},
 };
-const UnkEnemyParaEntry_800C9178 s_ottotoMotions[1] = {
+const MotionSequenceEntry s_ottotoMotions[1] = {
     {4, -1, -1, 10, 0},
 };
-const UnkEnemyParaEntry_800C9178 s_damageMotions[1] = {
+const MotionSequenceEntry s_damageMotions[1] = {
     {7, -1, -1, 10, 0},
 };
-const UnkEnemyParaEntry_800C9178 s_deadMotions[1] = {
+const MotionSequenceEntry s_deadMotions[1] = {
     {4, -1, -1, 0, 0},
 };
-const UnkEnemyParaGroup_800C961C s_motionGroups[7] = {
+const MotionSequence s_motionSequences[7] = {
     {s_waitMotions, 1, -3}, {s_moveMotions, 1, -3},   {s_dashAttackMotions, 1, -3},
     {s_fallMotions, 2, -3}, {s_ottotoMotions, 1, -3}, {s_damageMotions, 1, -3},
     {s_deadMotions, 1, -3},
 };
-const UnkEnemyParaData_8017B8E4 s_motionSequences = {s_motionGroups, 7};
+const MotionSequenceTable s_motionTable = {s_motionSequences, 7};
 
 /* The resource file variant EggPierrotTask::Initialize registered (-1 before the first
  * registration and after EggPierrotTask::Finalize): 0 pierro, 1 horror, 2 busou. It indexes the
@@ -433,7 +432,7 @@ void PierrotBall::ApplyMatrix(const Matrix34 &matrix) {
 
 EggPierrot::EggPierrot() : EnemyWalkerCommon(ENEMY_EGG_PIERROT) {
     SetEnemy(this);
-    fn_8019B4BC(&s_motionSequences);
+    SetMotionTable(&s_motionTable);
     m_isTargetInMoveRange = false;
     m_canThrowBomb = false;
 }
@@ -590,31 +589,31 @@ float EggPierrot::GetMaxHp() const {
     return 4.0f;
 }
 
-int EggPierrot::fn_8017E14C() const {
-    return fn_8018019C();
+int EggPierrot::GetWaitMotion() const {
+    return GetCautionMotion();
 }
 
-int EggPierrot::fn_8017EE98() {
+int EggPierrot::GetMoveMotion() {
     return MOTION_MOVE;
 }
 
-int EggPierrot::fn_8019B4C8() {
+int EggPierrot::GetFallMotion() {
     return MOTION_FALL;
 }
 
-int EggPierrot::fn_8018019C() const {
+int EggPierrot::GetCautionMotion() const {
     return IsBallWeak() ? MOTION_OTTOTO : MOTION_WAIT;
 }
 
-int EggPierrot::fn_8017FA78() {
+int EggPierrot::GetAttackMotion() {
     return m_isTargetInMoveRange ? MOTION_DASH_ATTACK : MOTION_WAIT;
 }
 
-int EggPierrot::fn_8019B4D0() const {
+int EggPierrot::GetDamageMotion() const {
     return MOTION_DAMAGE;
 }
 
-int EggPierrot::fn_80180C58() const {
+int EggPierrot::GetDeadMotion() const {
     return MOTION_DEAD;
 }
 

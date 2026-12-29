@@ -10,27 +10,27 @@
 #include "Game/EnemyModel.h"
 #include "Game/TaskManager.h"
 
-/* Parameter groups passed to EnemyParamCommon's slot 0x40 (layout from its readers). */
-const UnkEnemyParaEntry_800C9178 lbl_804C9480[2] = {
+/* The motion sequences of the enemy. */
+const MotionSequenceEntry lbl_804C9480[2] = {
     {1, -1, -1, 30, 0},
     {1, -1, -1, 0, 1},
 };
-const UnkEnemyParaEntry_800C9178 lbl_805F5368[1] = {
+const MotionSequenceEntry lbl_805F5368[1] = {
     {3, -1, -1, 30, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_805F5370[1] = {
+const MotionSequenceEntry lbl_805F5370[1] = {
     {4, -1, -1, 0, 1},
 };
-const UnkEnemyParaEntry_800C9178 lbl_805F5378[1] = {
+const MotionSequenceEntry lbl_805F5378[1] = {
     {2, -1, -1, 0, 0},
 };
-const UnkEnemyParaGroup_800C961C lbl_804C9490[4] = {
+const MotionSequence lbl_804C9490[4] = {
     {lbl_804C9480, 2, -3},
     {lbl_805F5368, 1, -3},
     {lbl_805F5370, 1, -3},
     {lbl_805F5378, 1, -3},
 };
-const UnkEnemyParaData_8017B8E4 lbl_805F5380 = {lbl_804C9490, 4};
+const MotionSequenceTable lbl_805F5380 = {lbl_804C9490, 4};
 
 const EnemyModelPartDesc s_smallWingParts[1] = {
     {3, -1},
@@ -38,7 +38,7 @@ const EnemyModelPartDesc s_smallWingParts[1] = {
 
 BkWingSmallBase::BkWingSmallBase() : FlyerCommonBase(ENEMY_BK_WING_SMALL) {
     SetEnemy(this);
-    fn_8019B4BC(&lbl_805F5380);
+    SetMotionTable(&lbl_805F5380);
     m_status->SetPushOutEnabled(false);
     field_0x348 = RandomRange(8.0f, 12.0f);
 }
@@ -104,31 +104,31 @@ bool BkWingSmallBase::OnDisplayEvent(EnemyDisplayEvent *event) {
     return true;
 }
 
-int BkWingSmallBase::fn_8017E14C() const {
+int BkWingSmallBase::GetWaitMotion() const {
     return 0;
 }
 
-int BkWingSmallBase::fn_8017EE98() {
-    return fn_8017E14C();
+int BkWingSmallBase::GetMoveMotion() {
+    return GetWaitMotion();
 }
 
-int BkWingSmallBase::fn_8019B4C8() {
-    return fn_8017E14C();
+int BkWingSmallBase::GetFallMotion() {
+    return GetWaitMotion();
 }
 
-int BkWingSmallBase::fn_8018019C() const {
+int BkWingSmallBase::GetCautionMotion() const {
     return 1;
 }
 
-int BkWingSmallBase::fn_8017FA78() {
+int BkWingSmallBase::GetAttackMotion() {
     return 2;
 }
 
-int BkWingSmallBase::fn_8019B4D0() const {
+int BkWingSmallBase::GetDamageMotion() const {
     return 3;
 }
 
-int BkWingSmallBase::fn_80180C58() const {
+int BkWingSmallBase::GetDeadMotion() const {
     return 3;
 }
 

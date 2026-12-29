@@ -66,14 +66,14 @@ class BkSoldierBase : public SoldierCommonBase {
     virtual void SetupDisplay();
     virtual void OnMotionEvent(EnemyMotionEventArg &event);
     virtual bool OnDisplayEvent(EnemyDisplayEvent *event);
-    virtual int fn_8017E14C() const; // body at 0x8018D8B4 (USA)
-    virtual int fn_8017EE98();       // body at 0x8018D848 (USA)
-    virtual int fn_8019B4C8();       // body at 0x8018D840 (USA)
-    virtual int fn_8018019C() const; // body at 0x8018D80C (USA)
-    virtual int fn_8017FA78();       // body at 0x8018D7CC (USA)
-    virtual int fn_8019B4D0() const; // body at 0x8018D7B8 (USA)
-    virtual int fn_80180C58() const; // body at 0x8018D7A4 (USA)
-    virtual int fn_8019B4D8();       // body at 0x8018D79C (USA)
+    virtual int GetWaitMotion() const;    // body at 0x8018D8B4 (USA)
+    virtual int GetMoveMotion();          // body at 0x8018D848 (USA)
+    virtual int GetFallMotion();          // body at 0x8018D840 (USA)
+    virtual int GetCautionMotion() const; // body at 0x8018D80C (USA)
+    virtual int GetAttackMotion();        // body at 0x8018D7CC (USA)
+    virtual int GetDamageMotion() const;  // body at 0x8018D7B8 (USA)
+    virtual int GetDeadMotion() const;    // body at 0x8018D7A4 (USA)
+    virtual int GetGuardMotion();         // body at 0x8018D79C (USA)
     virtual void UpdateMovement(float dt);
     virtual void ResetFromSetData(SetAdapter *owner);
     virtual void LoadSetData(SetAdapter *owner);

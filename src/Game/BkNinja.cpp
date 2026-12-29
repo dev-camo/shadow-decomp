@@ -36,63 +36,63 @@ using SonicteamUSA::System::Collision::CollisionResultList;
 
 namespace BkNinja {
 
-/* Parameter groups passed to EnemyParamCommon's slot 0x40 (names inferred). */
-const UnkEnemyParaEntry_800C9178 s_waitMotions[1] = {
+/* The motion sequences of the enemy, in the order of its MOTION_ constants (names inferred). */
+const MotionSequenceEntry s_waitMotions[1] = {
     {1, -1, -1, 30, 1},
 };
-const UnkEnemyParaEntry_800C9178 s_waitType0Motions[1] = {
+const MotionSequenceEntry s_waitType0Motions[1] = {
     {1, -1, -1, 0, 1},
 };
-const UnkEnemyParaEntry_800C9178 s_waitType1Motions[1] = {
+const MotionSequenceEntry s_waitType1Motions[1] = {
     {2, -1, -1, 0, 1},
 };
-const UnkEnemyParaEntry_800C9178 s_waitType2Motions[1] = {
+const MotionSequenceEntry s_waitType2Motions[1] = {
     {3, -1, -1, 0, 1},
 };
-const UnkEnemyParaEntry_800C9178 s_waitType3Motions[1] = {
+const MotionSequenceEntry s_waitType3Motions[1] = {
     {4, -1, -1, 0, 1},
 };
-const UnkEnemyParaEntry_800C9178 s_moveMotions[1] = {
+const MotionSequenceEntry s_moveMotions[1] = {
     {12, -1, -1, 30, 1},
 };
-const UnkEnemyParaEntry_800C9178 s_fallMotions[2] = {
+const MotionSequenceEntry s_fallMotions[2] = {
     {8, -1, -1, 30, 2},
     {9, -1, -1, 0, 0},
 };
-const UnkEnemyParaEntry_800C9178 s_attackMotions[3] = {
+const MotionSequenceEntry s_attackMotions[3] = {
     {14, 10, -1, 20, 0},
     {14, 10, -1, 30, 0},
     {13, -1, -1, 0, 0},
 };
-const UnkEnemyParaEntry_800C9178 s_damageFrontMotions[4] = {
+const MotionSequenceEntry s_damageFrontMotions[4] = {
     {6, -1, 14, 0, 0},
     {6, 14, 15, 0, 2},
     {6, 15, -1, 0, 0},
     {10, -1, -1, 0, 0},
 };
-const UnkEnemyParaEntry_800C9178 s_damageBackMotions[4] = {
+const MotionSequenceEntry s_damageBackMotions[4] = {
     {7, -1, 14, 0, 0},
     {7, 14, 15, 0, 2},
     {7, 15, -1, 0, 0},
     {11, -1, -1, 0, 0},
 };
-const UnkEnemyParaEntry_800C9178 s_deadFrontMotions[3] = {
+const MotionSequenceEntry s_deadFrontMotions[3] = {
     {6, -1, 14, 0, 0},
     {6, 14, 15, 0, 2},
     {6, 15, -1, 0, 0},
 };
-const UnkEnemyParaEntry_800C9178 s_deadBackMotions[3] = {
+const MotionSequenceEntry s_deadBackMotions[3] = {
     {7, -1, 14, 0, 0},
     {7, 14, 15, 0, 2},
     {7, 15, -1, 0, 0},
 };
-const UnkEnemyParaGroup_800C961C s_motionGroups[12] = {
+const MotionSequence s_motionSequences[12] = {
     {s_waitMotions, 1, -3},       {s_waitType0Motions, 1, -3}, {s_waitType1Motions, 1, -3},
     {s_waitType2Motions, 1, -3},  {s_waitType3Motions, 1, -3}, {s_moveMotions, 1, -3},
     {s_fallMotions, 2, -3},       {s_attackMotions, 3, -3},    {s_damageFrontMotions, 4, -3},
     {s_damageBackMotions, 4, -3}, {s_deadFrontMotions, 3, -3}, {s_deadBackMotions, 3, -3},
 };
-const UnkEnemyParaData_8017B8E4 s_motionSequences = {s_motionGroups, 12};
+const MotionSequenceTable s_motionTable = {s_motionSequences, 12};
 
 /* The model part and the model resource index (name inferred). */
 const EnemyModelPartDesc s_ninjaModelParts[1] = {
@@ -155,7 +155,7 @@ BkNinja::BkNinja() : EnemyWalkerCommon(ENEMY_BK_NINJA), m_weapon(0) {
     m_warpPos = POS_0;
     m_warping = false;
     SetEnemy(this);
-    fn_8019B4BC(&s_motionSequences);
+    SetMotionTable(&s_motionTable);
     m_disappearing = false;
     m_disappearMatrix.SetIdentity();
     m_disappearRatio = 0.0f;
@@ -460,31 +460,31 @@ float BkNinja::GetMaxHp() const {
     return 16.0f;
 }
 
-int BkNinja::fn_8017E14C() const {
+int BkNinja::GetWaitMotion() const {
     return MOTION_WAIT;
 }
 
-int BkNinja::fn_8017EE98() {
+int BkNinja::GetMoveMotion() {
     return m_vehicle.expired() ? MOTION_MOVE : MOTION_WAIT;
 }
 
-int BkNinja::fn_8019B4C8() {
+int BkNinja::GetFallMotion() {
     return MOTION_FALL;
 }
 
-int BkNinja::fn_8018019C() const {
-    return fn_8017E14C();
+int BkNinja::GetCautionMotion() const {
+    return GetWaitMotion();
 }
 
-int BkNinja::fn_8017FA78() {
+int BkNinja::GetAttackMotion() {
     return MOTION_ATTACK;
 }
 
-int BkNinja::fn_8019B4D0() const {
+int BkNinja::GetDamageMotion() const {
     return GetDamageDirection() == DAMAGE_FRONT ? MOTION_DAMAGE_FRONT : MOTION_DAMAGE_BACK;
 }
 
-int BkNinja::fn_80180C58() const {
+int BkNinja::GetDeadMotion() const {
     return GetDamageDirection() == DAMAGE_FRONT ? MOTION_DEAD_FRONT : MOTION_DEAD_BACK;
 }
 
@@ -596,7 +596,7 @@ void BkNinja::StartDisappear() {
 }
 
 bool BkNinja::IsAttackingTarget() {
-    if (fn_8017B6F8() == fn_8017FA78() && IsInBoundary(m_control->GetTargetPosition())) {
+    if (GetCurrentMotion() == GetAttackMotion() && IsInBoundary(m_control->GetTargetPosition())) {
         return true;
     }
     return false;

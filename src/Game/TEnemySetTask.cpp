@@ -89,9 +89,9 @@ void TEnemySetBase::UpdateSet(float dt) {
         break;
     case STATE_ACTIVE:
         m_enemy->m_status->BeginStatusUpdate(dt);
-        m_enemy->m_status->fn_801A8440(dt);
+        m_enemy->m_status->CheckMotionEnd(dt);
         m_enemy->m_control->UpdateCtrl(dt);
-        m_enemy->m_status->fn_801A83D8(dt);
+        m_enemy->m_status->UpdateMotionSequence(dt);
         m_enemy->m_display->UpdateMotion(dt);
         m_enemy->m_movement->UpdateMovement(dt);
         m_enemy->m_display->UpdateDisplay(dt);

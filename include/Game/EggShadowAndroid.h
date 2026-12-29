@@ -65,16 +65,16 @@ CHECK_SIZEOF(EggShadowAndroidSetData, 0x2C);
 
 /* EggShadowAndroid::EggShadowAndroid (class name from RTTI, with EnemyWalkerCommon as its only
  * base): the enemy part. Its RTTI base list (USA (GUPE8P) 0x80552E28) places the virtual
- * EnemyReferer at 0x330. Override names are the slot placeholders of the classes that introduce
- * them, declared in the order of their entries appended to the primary vtable. */
+ * EnemyReferer at 0x330. Override names are those of the classes that introduce them. They are
+ * declared in the order of their entries appended to the primary vtable. */
 class EggShadowAndroid : public EnemyWalkerCommon {
   public:
     /* Appear modes of EggShadowAndroidSetData::appearType (names inferred). */
     enum AppearType { APPEAR_STAND = 0, APPEAR_OFFSET = 1 };
 
-    /* Motion group indices returned by the motion getters and passed to EnemyStatFunc::fn_8017B61C
-     * (names inferred; int constants rather than an enum so the ternary returns in
-     * EggShadowAndroid stay branchless). Group 13 has no getter or state caller. */
+    /* The motions of the enemy, for SetMotion: the indices of the sequences in its table (names
+     * inferred). They are int constants and not an enum because the original has no branch in the
+     * functions that return one of two. Nothing asks for number 13. */
     static const int MOTION_WAIT = 0;
     static const int MOTION_WAIT_ACTION1 = 1;
     static const int MOTION_WAIT_ACTION2 = 2;
@@ -127,14 +127,14 @@ class EggShadowAndroid : public EnemyWalkerCommon {
     /* Counts m_waitMotionCount down; when it passes 0 it is reset to 2 plus RandomInt(5) (2 to 6,
      * or 7 in the rare case where the random float rounds up to 1.0f) and MOTION_WAIT_ACTION1 or
      * MOTION_WAIT_ACTION2 is returned at random, otherwise MOTION_WAIT. */
-    virtual int fn_8017E14C() const;
-    virtual int fn_8017EE98();
-    virtual int fn_8019B4C8();
-    virtual int fn_8018019C() const;
-    virtual int fn_8017FA78();
+    virtual int GetWaitMotion() const;
+    virtual int GetMoveMotion();
+    virtual int GetFallMotion();
+    virtual int GetCautionMotion() const;
+    virtual int GetAttackMotion();
     /* Selects MOTION_DAMAGE_FRONT for DAMAGE_FRONT and MOTION_DAMAGE_BACK otherwise. */
-    virtual int fn_8019B4D0() const;
-    virtual int fn_80180C58() const;
+    virtual int GetDamageMotion() const;
+    virtual int GetDeadMotion() const;
     /* 0 while m_noGravity is set, EnemyParamCommon's value otherwise. */
     virtual float GetGravity() const;
     virtual void ResetFromSetData(SetAdapter *owner);
@@ -170,7 +170,7 @@ class EggShadowAndroid : public EnemyWalkerCommon {
 
     /* 0x270 */ EggShadowAndroidSetData m_setData;
     /* 0x29C */ unsigned int m_muzzleIndex;
-    /* Matching workaround: mutable because the const override fn_8017E14C counts it down (the
+    /* Matching workaround: mutable because the const override GetWaitMotion counts it down (the
      * const of that slot is a placeholder choice shared by every enemy). */
     /* 0x2A0 */ mutable int m_waitMotionCount;
     /* The belt task (StartBelt, StopBelt). Belt::Update can finish the task by itself without

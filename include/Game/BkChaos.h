@@ -75,7 +75,7 @@ CHECK_SIZEOF(BkChaosSetData, 0x34);
 /* BkChaos::BkChaos (class name from RTTI, with EnemyFlyerCommon as its only base). It declares no
  * virtual functions of its own: the overrides reached through secondary bases are declared in the
  * order of their entries appended to the primary vtable (0x234-0x27C of the USA (GUPE8P) vtable
- * 0x80556F84). Method names are the slot placeholders of the classes that introduce them. */
+ * 0x80556F84). Method names are those of the classes that introduce them. */
 class BkChaos : public EnemyFlyerCommon {
   public:
     /* Starting shape modes of BkChaosSetData::shapeType (names inferred). */
@@ -84,9 +84,9 @@ class BkChaos : public EnemyFlyerCommon {
     /* Combine state values of m_combineState (names inferred). */
     enum CombineState { COMBINE_WAIT = 0, COMBINE_OFF = 1, COMBINE_ON = 2 };
 
-    /* Motion group indices returned by the motion getters and passed to EnemyStatFunc::fn_8017B61C
-     * (names inferred; int constants rather than an enum so the ternary return in fn_8017FA78
-     * stays branchless). */
+    /* The motions of the enemy, for SetMotion: the indices of the sequences in its table (names
+     * inferred). They are int constants and not an enum because the original has no branch in
+     * GetAttackMotion, which returns one of two. */
     static const int MOTION_WAIT = 0;
     static const int MOTION_DAMAGE = 1;
     static const int MOTION_ATTACK_ROLLING = 2;
@@ -106,11 +106,11 @@ class BkChaos : public EnemyFlyerCommon {
     virtual bool OnDisplayEvent(EnemyDisplayEvent *event);
     virtual void PlayDeathEffect();
     virtual float GetMaxHp() const;
-    virtual int fn_8017E14C() const;
-    virtual int fn_8017EE98();
-    virtual int fn_8018019C() const;
-    virtual int fn_8017FA78();
-    virtual int fn_8019B4D0() const;
+    virtual int GetWaitMotion() const;
+    virtual int GetMoveMotion();
+    virtual int GetCautionMotion() const;
+    virtual int GetAttackMotion();
+    virtual int GetDamageMotion() const;
     virtual void ResetFromSetData(SetAdapter *owner);
     virtual void LoadSetData(SetAdapter *owner);
 

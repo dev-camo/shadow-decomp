@@ -60,27 +60,26 @@ using SonicteamUSA::System::Range::RangeSphereShape;
 
 namespace BkChaos {
 
-/* Parameter groups passed to EnemyParamCommon's slot 0x40 (names inferred; layout from its
- * readers). */
-const UnkEnemyParaEntry_800C9178 s_waitMotions[1] = {
+/* The motion sequences of the enemy, in the order of its MOTION_ constants (names inferred). */
+const MotionSequenceEntry s_waitMotions[1] = {
     {3, -1, -1, 10, 1},
 };
-const UnkEnemyParaEntry_800C9178 s_damageMotions[1] = {
+const MotionSequenceEntry s_damageMotions[1] = {
     {3, -1, -1, 10, 0},
 };
-const UnkEnemyParaEntry_800C9178 s_attackRollingMotions[1] = {
+const MotionSequenceEntry s_attackRollingMotions[1] = {
     {2, -1, -1, 10, 0},
 };
-const UnkEnemyParaEntry_800C9178 s_attackStrechMotions[1] = {
+const MotionSequenceEntry s_attackStrechMotions[1] = {
     {1, -1, -1, 10, 0},
 };
-const UnkEnemyParaGroup_800C961C s_motionGroups[4] = {
+const MotionSequence s_motionSequences[4] = {
     {s_waitMotions, 1, -3},
     {s_damageMotions, 1, -3},
     {s_attackRollingMotions, 1, -3},
     {s_attackStrechMotions, 1, -3},
 };
-const UnkEnemyParaData_8017B8E4 s_motionSequences = {s_motionGroups, 4};
+const MotionSequenceTable s_motionTable = {s_motionSequences, 4};
 
 /* Scales m_bodyScale into the distance within which IsTargetInRollingRange picks AttackRolling
  * (name inferred). */
@@ -460,7 +459,7 @@ static void StretchChaosArm(_stMtnCallbackParam *data) {
 BkChaos::BkChaos()
     : EnemyFlyerCommon(ENEMY_BK_CHAOS), m_moveHeightMin(0.0f), m_moveHeightMax(0.0f) {
     SetEnemy(this);
-    fn_8019B4BC(&s_motionSequences);
+    SetMotionTable(&s_motionTable);
     m_combinedCount = 0;
     m_killedChibiCount = 0;
     m_combineStartTimer = 0.0f;
@@ -720,19 +719,19 @@ float BkChaos::GetMaxHp() const {
     return m_setData.maxLife;
 }
 
-int BkChaos::fn_8017E14C() const {
+int BkChaos::GetWaitMotion() const {
     return MOTION_WAIT;
 }
 
-int BkChaos::fn_8017EE98() {
-    return fn_8017E14C();
+int BkChaos::GetMoveMotion() {
+    return GetWaitMotion();
 }
 
-int BkChaos::fn_8018019C() const {
-    return fn_8017E14C();
+int BkChaos::GetCautionMotion() const {
+    return GetWaitMotion();
 }
 
-int BkChaos::fn_8019B4D0() const {
+int BkChaos::GetDamageMotion() const {
     return MOTION_DAMAGE;
 }
 
@@ -749,7 +748,7 @@ bool BkChaos::IsTargetInRollingRange() {
     return false;
 }
 
-int BkChaos::fn_8017FA78() {
+int BkChaos::GetAttackMotion() {
     return IsTargetInRollingRange() ? MOTION_ATTACK_ROLLING : MOTION_ATTACK_STRECH;
 }
 

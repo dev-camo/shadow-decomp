@@ -92,13 +92,13 @@ CHECK_OFFSETOF(EnemyCharaColliModule, m_enemy, 0x0);
 CHECK_SIZEOF(EnemyCharaColliModule, 0x18);
 
 /* Original RTTI name. Its RTTI base list (0x8053ACD0, USA) has EnemyReferer at 0x3C and
- * MotionSequenceModule at 0x0. EnemyStatusCommon's constructor stores the enemy in the
- * EnemyReferer pointer. Its vtable (0x8053ACE4, USA) replaces the destructor and both of
- * MotionSequenceModule's virtual functions. The copies of its constructor and destructor
- * (0x8018F3AC, 0x8018EAA4) follow EnemyStatusCommon's (0x8018F294, 0x8018EA30). The destructor
- * is defined in the class: the vtable is in EnemyStatusCommon's file, where fn_800C954C is
- * defined, and the destructor's copy is not. The constructor is defined in the class too: its
- * copy is in BkSoldier's file, behind its only caller. */
+ * MotionSequenceModule at 0x0. EnemyStatusCommon's constructor stores the enemy in the EnemyReferer
+ * pointer. Its vtable (0x8053ACE4, USA) replaces the destructor and both of MotionSequenceModule's
+ * virtual functions. The copies of its constructor and destructor (0x8018F3AC, 0x8018EAA4) follow
+ * EnemyStatusCommon's (0x8018F294, 0x8018EA30). The destructor is defined in the class: the vtable
+ * is in EnemyStatusCommon's file, where IsLoopFinished is defined, and the destructor's copy is
+ * not. The constructor is defined in the class too: its copy is in BkSoldier's file, behind its
+ * only caller. */
 class EnemyMotionSequenceModule : public MotionSequenceModule, public EnemyReferer {
   public:
     /* Clears the EnemyReferer pointer and field_0x40 (0x8018F3AC, USA). */
@@ -106,21 +106,20 @@ class EnemyMotionSequenceModule : public MotionSequenceModule, public EnemyRefer
         field_0x40 = false;
     }
     virtual ~EnemyMotionSequenceModule() {}
-    /* Slot 0x0C (USA (GUPE8P) 0x801A9314). With flag 0x2 set in the current entry's byte
-     * at 0x7, return !IsInAir(). Otherwise, with flag 0x4 set, return whether
-     * field_0x30 is greater than RandomInt(4) + 2. With neither flag set, return false. */
-    virtual bool fn_800C954C();
-    /* Slot 0x10 (0x801A9288, USA). Clears field_0x40 and selects the group whose index slot 0x48
-     * of the enemy's parameter interface returns, as fn_800C9484 does. */
-    virtual bool fn_800C9528();
+    /* Slot 0x0C (USA (GUPE8P) 0x801A9314). Ends a loop with MOTION_LOOP_IN_AIR when the enemy is
+     * not in the air. Any other with MOTION_LOOP_RANDOM ends when it has gone more than
+     * RandomInt(4) + 2 rounds, a new number in every frame. */
+    virtual bool IsLoopFinished();
+    /* Slot 0x10 (0x801A9288, USA). Clears field_0x40 and selects the enemy's wait motion as it is
+     * now, not m_defaultSequence. */
+    virtual bool SelectDefaultSequence();
 
-    /* Loads the motion data and the initial group index from the enemy's parameter interface
-     * (slots 0x44 and 0x48) and selects that group through slot 0x10 (behaviour from its body).
-     * Inline: the PS2 release (SLUS-21261) has it expanded in its only caller,
-     * EnemyStatusCommon::SetupStatus (0x3C4930), with calls to the two setters. It is defined in
-     * Game/EnemyStatusCommon.cpp, where Enemy is complete; its copy (0x801A9214, USA) stands behind
-     * that caller. */
-    void fn_801A9214();
+    /* Takes the table and the wait motion, the default sequence, from the enemy's parameters and
+     * selects the wait motion. Inline: the PS2 release (SLUS-21261) has it expanded in its only
+     * caller, EnemyStatusCommon::SetupStatus (0x3C4930), with calls to the two setters. It is
+     * defined in Game/EnemyStatusCommon.cpp, where Enemy is complete; its copy (0x801A9214, USA)
+     * stands behind that caller. */
+    void Initialize();
 
     /* 0x40 */ bool field_0x40;
 };
@@ -140,7 +139,7 @@ class EnemyStatusCommon : public virtual EnemyReferer, public EnemyStatFunc {
         m_motionSequence.SetEnemy(m_enemy);
         m_hasAppeared = false;
         m_isHidden = true;
-        field_0x70 = -1;
+        m_requestedMotion = -1;
         m_damageTaken = false;
         m_knockbackPending = false;
         m_lethalDamage = false;
@@ -168,40 +167,38 @@ class EnemyStatusCommon : public virtual EnemyReferer, public EnemyStatFunc {
     virtual void SetupStatus();
     virtual void OnAppear();
     virtual void BeginStatusUpdate(float);
-    virtual void fn_801A8440(float);
-    virtual void fn_801A83D8(float);
+    virtual void CheckMotionEnd(float);
+    virtual void UpdateMotionSequence(float);
     virtual void EndStatusUpdate(float);
     // The members defined in the class have no out-of-line definition: the DOL keeps the EggPawn
     // file's copies (0x8017B61C-0x8017B8D4, USA), among that file's copies for EggPawn's vtable,
     // in the order in which they are declared here (the order the compiler emits them in).
-    /* Records index in field_0x70. For a negative index returns the result of the motion
-     * sequence's slot 0x10, called through its vtable (MotionSequenceModule's fn_800C9528 selects
-     * the group field_0x24; EnemyMotionSequenceModule's override clears field_0x40 and selects the
-     * group index that the enemy's parameter interface returns). Otherwise clears
-     * m_motionSequence.field_0x40 and returns fn_800C9484's result for index, except that without
-     * flag an index that is already the current group only returns true. */
-    virtual bool fn_8017B61C(int index, bool flag) {
-        field_0x70 = index;
-        if (index < 0) {
-            return m_motionSequence.fn_800C9528();
+    /* Selects the sequence with the index motion in the enemy's table, or for any negative index
+     * the enemy's present wait motion, to play from the start, and returns SelectSequence's result.
+     * Only when restart is false and motion is the index that is selected already, it leaves the
+     * sequence as it is and returns true without looking at the table. */
+    virtual bool SetMotion(int motion, bool restart) {
+        m_requestedMotion = motion;
+        if (motion < 0) {
+            return m_motionSequence.SelectDefaultSequence();
         }
         m_motionSequence.field_0x40 = false;
-        if (flag) {
-            return m_motionSequence.fn_800C9484(index);
+        if (restart) {
+            return m_motionSequence.SelectSequence(motion);
         }
-        if (index != m_motionSequence.m_groupIndex) {
-            return m_motionSequence.fn_800C9484(index);
+        if (motion != m_motionSequence.m_sequenceIndex) {
+            return m_motionSequence.SelectSequence(motion);
         }
         return true;
     }
-    virtual int fn_8017B6F8() const {
-        return m_motionSequence.m_groupIndex;
+    virtual int GetCurrentMotion() const {
+        return m_motionSequence.m_sequenceIndex;
     }
-    virtual unsigned char fn_8017B700() {
+    virtual bool IsSequenceFinished() {
         return m_motionSequence.m_finished;
     }
-    virtual unsigned char fn_8017B708() {
-        return m_motionSequence.field_0x1B;
+    virtual bool IsMotionEnd() {
+        return m_motionSequence.m_motionEnded;
     }
     virtual void SetAppeared(bool appeared) {
         m_hasAppeared = appeared;
@@ -331,7 +328,7 @@ class EnemyStatusCommon : public virtual EnemyReferer, public EnemyStatFunc {
     /* 0x64 */ boost::shared_ptr<EnemyTarget> m_targets;
     /* 0x6C */ bool m_hasAppeared;
     /* 0x6D */ bool m_isHidden;
-    /* 0x70 */ int field_0x70; /* the constructor stores -1 */
+    /* 0x70 */ int m_requestedMotion; /* the last one given to SetMotion; nothing reads it */
     // EndStatusUpdate clears m_damageTaken and m_knockbackPending. Lethal damage blocks a
     // second kill score from the attack callback until revival. Field names inferred.
     /* 0x74 */ bool m_damageTaken;

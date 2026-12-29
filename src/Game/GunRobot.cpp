@@ -14,7 +14,7 @@
 #include "Game/ResourceOneFile.h"
 #include "Game/ResourceManager.h"
 #include "Game/SoundId.h"
-#include "Game/UnkEnemyParaData_8017B8E4.h"
+#include "Game/MotionSequence.h"
 #include "Game/EnemyMotion.h"
 #include "Game/EnemyModel.h"
 #include "Game/EnemyRender.h"
@@ -30,40 +30,40 @@
 
 using SonicteamUSA::System::Camera::CameraManager;
 
-/* Parameter groups passed to EnemyParamCommon's slot 0x40 (layout from its readers). */
-const UnkEnemyParaEntry_800C9178 lbl_805F54A0[1] = {
+/* The motion sequences of the enemy. */
+const MotionSequenceEntry lbl_805F54A0[1] = {
     {4, -1, -1, 30, 1},
 };
-const UnkEnemyParaEntry_800C9178 lbl_804CA0DC[2] = {
+const MotionSequenceEntry lbl_804CA0DC[2] = {
     {5, -1, -1, 30, 2},
     {6, -1, -1, 10, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_805F54A8[1] = {
+const MotionSequenceEntry lbl_805F54A8[1] = {
     {1, -1, -1, 30, 1},
 };
-const UnkEnemyParaEntry_800C9178 lbl_805F54B0[1] = {
+const MotionSequenceEntry lbl_805F54B0[1] = {
     {2, -1, -1, 30, 1},
 };
-const UnkEnemyParaEntry_800C9178 lbl_804CA0EC[5] = {
+const MotionSequenceEntry lbl_804CA0EC[5] = {
     {9, -1, -1, 10, 0}, {7, -1, -1, 0, 0}, {7, -1, -1, 0, 0}, {7, -1, -1, 0, 0}, {7, -1, -1, 0, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_804CA114[2] = {
+const MotionSequenceEntry lbl_804CA114[2] = {
     {10, -1, -1, 10, 0},
     {8, -1, -1, 0, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_805F54B8[1] = {
+const MotionSequenceEntry lbl_805F54B8[1] = {
     {11, -1, -1, 30, 1},
 };
-const UnkEnemyParaEntry_800C9178 lbl_804CA124[3] = {
+const MotionSequenceEntry lbl_804CA124[3] = {
     {3, -1, 14, 0, 0},
     {3, 14, 15, 0, 2},
     {3, 15, -1, 0, 0},
 };
-const UnkEnemyParaGroup_800C961C lbl_804CA13C[8] = {
+const MotionSequence lbl_804CA13C[8] = {
     {lbl_805F54A0, 1, -3}, {lbl_804CA0DC, 2, -3}, {lbl_805F54A8, 1, -3}, {lbl_805F54B0, 1, -3},
     {lbl_804CA0EC, 5, -3}, {lbl_804CA114, 2, -3}, {lbl_805F54B8, 1, -3}, {lbl_804CA124, 3, -1},
 };
-const UnkEnemyParaData_8017B8E4 lbl_805F54C0 = {lbl_804CA13C, 8};
+const MotionSequenceTable lbl_805F54C0 = {lbl_804CA13C, 8};
 
 /* EnemyWeapon kind by WeaponType. */
 static const Weapon::Kind::Id s_weaponKinds[6] = {
@@ -121,7 +121,7 @@ void AimRobotArm(_stMtnCallbackParam *data) {
 
 GunRobot::GunRobot() : EnemyWalker(ENEMY_GUN_ROBOT), m_weapon(0) {
     SetEnemy(this);
-    fn_8019B4BC(&lbl_805F54C0);
+    SetMotionTable(&lbl_805F54C0);
     m_appearDelay = 0.0f;
     m_appearEffectPlayed = false;
     m_dashEffectRequested = false;
@@ -318,7 +318,7 @@ float GunRobot::GetMaxHp() const {
     return 16.0f;
 }
 
-int GunRobot::fn_8017E14C() const {
+int GunRobot::GetWaitMotion() const {
     switch (GetWeaponType()) {
     case 0:
     case 1:
@@ -332,15 +332,15 @@ int GunRobot::fn_8017E14C() const {
     return 2;
 }
 
-int GunRobot::fn_8017EE98() {
+int GunRobot::GetMoveMotion() {
     return 0;
 }
 
-int GunRobot::fn_8019B4C8() {
+int GunRobot::GetFallMotion() {
     return 1;
 }
 
-int GunRobot::fn_8018019C() const {
+int GunRobot::GetCautionMotion() const {
     switch (GetWeaponType()) {
     case 0:
     case 1:
@@ -354,7 +354,7 @@ int GunRobot::fn_8018019C() const {
     return 2;
 }
 
-int GunRobot::fn_8017FA78() {
+int GunRobot::GetAttackMotion() {
     switch (GetWeaponType()) {
     case 0:
     case 1:
@@ -368,11 +368,11 @@ int GunRobot::fn_8017FA78() {
     return 2;
 }
 
-int GunRobot::fn_8019B4D0() const {
+int GunRobot::GetDamageMotion() const {
     return 7;
 }
 
-int GunRobot::fn_80180C58() const {
+int GunRobot::GetDeadMotion() const {
     return 7;
 }
 
@@ -438,13 +438,13 @@ float GunRobot::GetRandomMoveRange() const {
 int GunRobot::GetWaitActMotion(WaitActPointIndex index) {
     switch (GetWaitActType(index)) {
     case 0:
-        return fn_8017E14C();
+        return GetWaitMotion();
     case 1:
-        return fn_8017FA78();
+        return GetAttackMotion();
     case 2:
-        return fn_8017E14C();
+        return GetWaitMotion();
     }
-    return fn_8017E14C();
+    return GetWaitMotion();
 }
 
 WaitActMoveType GunRobot::GetWaitActMoveType() {
@@ -452,7 +452,7 @@ WaitActMoveType GunRobot::GetWaitActMoveType() {
 }
 
 bool GunRobot::IsAttackingTarget() {
-    if (fn_8017B6F8() == fn_8017FA78() && IsInBoundary(m_control->GetTargetPosition())) {
+    if (GetCurrentMotion() == GetAttackMotion() && IsInBoundary(m_control->GetTargetPosition())) {
         return true;
     }
     return false;

@@ -18,7 +18,7 @@
 #include "Game/PlayerCalc.h"
 #include "Game/ResourceOneFile.h"
 #include "Game/TestEffBelt.h"
-#include "Game/UnkEnemyParaData_8017B8E4.h"
+#include "Game/MotionSequence.h"
 #include "Game/GameState.h"
 #include "Game/CharacterResourceManager.h"
 #include "Game/Bullet.h"
@@ -39,68 +39,68 @@ namespace EggShadowAndroid {
 
 const char *GetEggShadowAndroidParamLabel(GadgetParamCursor *cursor);
 
-/* Parameter groups passed to EnemyParamCommon's slot 0x40 (names inferred; layout from its
- * readers). The two groups in .sdata are written: the constructor stores motion ids from the pack
- * in their first entries. Group 13 (lbl_805EB590) has no getter or state caller. */
-const UnkEnemyParaEntry_800C9178 s_waitMotions[1] = {
+/* The motion sequences of the enemy, in the order of its MOTION_ constants (names inferred). Two of
+ * them are not const: the constructor stores the numbers of their first motions. Nothing asks for
+ * the sequence 13 (lbl_805EB590). */
+const MotionSequenceEntry s_waitMotions[1] = {
     {103, -1, -1, 10, 0},
 };
-const UnkEnemyParaEntry_800C9178 s_waitAction1Motions[1] = {
+const MotionSequenceEntry s_waitAction1Motions[1] = {
     {106, -1, -1, 10, 0},
 };
-const UnkEnemyParaEntry_800C9178 s_waitAction2Motions[1] = {
+const MotionSequenceEntry s_waitAction2Motions[1] = {
     {104, -1, -1, 10, 0},
 };
-const UnkEnemyParaEntry_800C9178 s_moveMotions[1] = {
+const MotionSequenceEntry s_moveMotions[1] = {
     {136, -1, -1, 5, 1},
 };
-const UnkEnemyParaEntry_800C9178 s_fallMotions[2] = {
+const MotionSequenceEntry s_fallMotions[2] = {
     {108, -1, -1, 20, 2},
     {109, -1, -1, 10, 0},
 };
-const UnkEnemyParaEntry_800C9178 s_jumpStartMotions[2] = {
+const MotionSequenceEntry s_jumpStartMotions[2] = {
     {110, -1, -1, 10, 0},
     {111, -1, -1, 0, 0},
 };
-const UnkEnemyParaEntry_800C9178 s_jumpMotions[1] = {
+const MotionSequenceEntry s_jumpMotions[1] = {
     {113, -1, -1, 0, 1},
 };
-const UnkEnemyParaEntry_800C9178 s_homingJump1Motions[1] = {
+const MotionSequenceEntry s_homingJump1Motions[1] = {
     {127, -1, -1, 10, 0},
 };
-const UnkEnemyParaEntry_800C9178 s_homingJump2Motions[1] = {
+const MotionSequenceEntry s_homingJump2Motions[1] = {
     {128, -1, -1, 10, 0},
 };
-const UnkEnemyParaEntry_800C9178 s_homingJump3Motions[1] = {
+const MotionSequenceEntry s_homingJump3Motions[1] = {
     {129, -1, -1, 10, 0},
 };
-static UnkEnemyParaEntry_800C9178 s_attackMotions[1] = {
+static MotionSequenceEntry s_attackMotions[1] = {
     {3, -1, -1, 10, 0},
 };
-const UnkEnemyParaEntry_800C9178 s_damageFrontMotions[3] = {
+const MotionSequenceEntry s_damageFrontMotions[3] = {
     {67, -1, -1, 0, 0},
     {68, -1, -1, 0, 2},
     {69, -1, -1, 0, 0},
 };
-const UnkEnemyParaEntry_800C9178 s_damageBackMotions[3] = {
+const MotionSequenceEntry s_damageBackMotions[3] = {
     {70, -1, -1, 0, 0},
     {71, -1, -1, 0, 2},
     {72, -1, -1, 0, 0},
 };
-static UnkEnemyParaEntry_800C9178 lbl_805EB590[1] = {
+static MotionSequenceEntry lbl_805EB590[1] = {
     {2, -1, -1, 10, 0},
 };
-const UnkEnemyParaEntry_800C9178 s_deadMotions[1] = {
+const MotionSequenceEntry s_deadMotions[1] = {
     {130, -1, -1, 0, 0},
 };
-const UnkEnemyParaGroup_800C961C s_motionGroups[15] = {
+const MotionSequence s_motionSequences[15] = {
     {s_waitMotions, 1, -3},        {s_waitAction1Motions, 1, -3}, {s_waitAction2Motions, 1, -3},
     {s_moveMotions, 1, -3},        {s_fallMotions, 2, -3},        {s_jumpStartMotions, 2, -3},
     {s_jumpMotions, 1, -3},        {s_homingJump1Motions, 1, -3}, {s_homingJump2Motions, 1, -3},
     {s_homingJump3Motions, 1, -3}, {s_attackMotions, 1, -3},      {s_damageFrontMotions, 3, -3},
     {s_damageBackMotions, 3, -3},  {lbl_805EB590, 1, -3},         {s_deadMotions, 1, -3},
 };
-static UnkEnemyParaData_8017B8E4 s_motionSequences = {s_motionGroups, 15};
+static MotionSequenceTable s_motionTable = {s_motionSequences, 15};
 
 const char *EggShadowAndroidTask::s_name = "EggShadowAndroid";
 
@@ -203,9 +203,9 @@ EggShadowAndroid::EggShadowAndroid()
     m_muzzleIndex = 0;
     m_waitMotionCount = RandomInt(5) + 2;
     unsigned int motion = ResourceManager::Instance()->GetMotionId(RESOURCE_EGG_SHADOW_ANDROID, 7);
-    s_attackMotions[0].field_0x0 = motion + 2;
-    lbl_805EB590[0].field_0x0 = motion + 1;
-    fn_8019B4BC(&s_motionSequences);
+    s_attackMotions[0].motion = motion + 2;
+    lbl_805EB590[0].motion = motion + 1;
+    SetMotionTable(&s_motionTable);
     m_jumpEffectMatrix.SetIdentity();
     m_flightEffectMatrix.SetIdentity();
 }
@@ -256,9 +256,9 @@ void EggShadowAndroid::SetupDisplay() {
 
 void EggShadowAndroid::UpdateDisplay(float dt) {
     EnemyWalkerCommon::UpdateDisplay(dt);
-    if (fn_8017B6F8() == MOTION_JUMP_START || fn_8017B6F8() == MOTION_JUMP ||
-        fn_8017B6F8() == MOTION_HOMING_JUMP1 || fn_8017B6F8() == MOTION_HOMING_JUMP2 ||
-        fn_8017B6F8() == MOTION_HOMING_JUMP3) {
+    if (GetCurrentMotion() == MOTION_JUMP_START || GetCurrentMotion() == MOTION_JUMP ||
+        GetCurrentMotion() == MOTION_HOMING_JUMP1 || GetCurrentMotion() == MOTION_HOMING_JUMP2 ||
+        GetCurrentMotion() == MOTION_HOMING_JUMP3) {
         m_noGravity = true;
     } else {
         m_noGravity = false;
@@ -357,7 +357,7 @@ float EggShadowAndroid::GetMaxHp() const {
     return 8.0f;
 }
 
-int EggShadowAndroid::fn_8017E14C() const {
+int EggShadowAndroid::GetWaitMotion() const {
     if (--m_waitMotionCount < 0) {
         m_waitMotionCount = RandomInt(5) + 2;
         return (RandomInt(255) & 1) ? MOTION_WAIT_ACTION1 : MOTION_WAIT_ACTION2;
@@ -365,27 +365,27 @@ int EggShadowAndroid::fn_8017E14C() const {
     return MOTION_WAIT;
 }
 
-int EggShadowAndroid::fn_8017EE98() {
+int EggShadowAndroid::GetMoveMotion() {
     return MOTION_MOVE;
 }
 
-int EggShadowAndroid::fn_8019B4C8() {
+int EggShadowAndroid::GetFallMotion() {
     return MOTION_FALL;
 }
 
-int EggShadowAndroid::fn_8018019C() const {
+int EggShadowAndroid::GetCautionMotion() const {
     return MOTION_WAIT;
 }
 
-int EggShadowAndroid::fn_8017FA78() {
+int EggShadowAndroid::GetAttackMotion() {
     return MOTION_ATTACK;
 }
 
-int EggShadowAndroid::fn_8019B4D0() const {
+int EggShadowAndroid::GetDamageMotion() const {
     return GetDamageDirection() == DAMAGE_FRONT ? MOTION_DAMAGE_FRONT : MOTION_DAMAGE_BACK;
 }
 
-int EggShadowAndroid::fn_80180C58() const {
+int EggShadowAndroid::GetDeadMotion() const {
     return MOTION_DEAD;
 }
 

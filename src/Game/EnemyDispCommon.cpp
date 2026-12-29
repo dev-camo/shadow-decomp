@@ -169,8 +169,8 @@ void EnemyDispCommon::UpdateMotion(float dt) {
 void EnemyDispCommon::UpdateDisplay(float dt) {
     if (m_render) {
         Vector3 position(m_enemy->GetPosition());
-        if (m_enemy->m_status->fn_8017B6F8() != m_enemy->m_parameter->fn_8019B4D0() &&
-            m_enemy->m_status->fn_8017B6F8() != m_enemy->m_parameter->fn_80180C58()) {
+        if (m_enemy->m_status->GetCurrentMotion() != m_enemy->m_parameter->GetDamageMotion() &&
+            m_enemy->m_status->GetCurrentMotion() != m_enemy->m_parameter->GetDeadMotion()) {
             if (m_enemy->m_status->IsDamaged() && !m_enemy->m_status->WasDamaged()) {
                 m_shakeTimer = 0.5f;
             }

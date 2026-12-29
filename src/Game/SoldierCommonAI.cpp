@@ -41,7 +41,7 @@ Vector3 SoldierCommonAI::GetHomeDirection() {
 
 void EnemyAIState_SoldierCommonAI_WaitAction_Standing::Enter() {
     m_ai->m_soldier->m_waitPointIndex = WAIT_ACT_POS0;
-    m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017EE98(), true);
+    m_ai->m_enemy->m_status->SetMotion(m_ai->m_enemy->m_parameter->GetMoveMotion(), true);
     m_ai->m_enemy->SetDestination(m_ai->m_enemy->GetHomePosition());
     m_ai->m_step = 0;
 }
@@ -56,7 +56,7 @@ void EnemyAIState_SoldierCommonAI_WaitAction_Standing::Update() {
         break;
     case 1:
         if (m_ai->m_enemy->TurnToDesiredYaw()) {
-            m_ai->m_enemy->m_status->fn_8017B61C(
+            m_ai->m_enemy->m_status->SetMotion(
                 m_ai->m_soldier->GetWaitActMotion(m_ai->m_soldier->m_waitPointIndex), true);
             m_ai->m_timer.Set(5.0f);
             m_ai->m_step++;
@@ -64,15 +64,15 @@ void EnemyAIState_SoldierCommonAI_WaitAction_Standing::Update() {
         m_ai->m_enemy->m_display->SetRootMotionEnabled(false);
         break;
     case 2:
-        if (m_ai->m_timer.IsExpired() || m_ai->m_enemy->m_status->fn_8017B700()) {
-            m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017E14C(), true);
+        if (m_ai->m_timer.IsExpired() || m_ai->m_enemy->m_status->IsSequenceFinished()) {
+            m_ai->m_enemy->m_status->SetMotion(m_ai->m_enemy->m_parameter->GetWaitMotion(), true);
             m_ai->m_timer.Set(5.0f);
             m_ai->m_step++;
         }
         break;
     case 3:
-        if (m_ai->m_timer.IsExpired() || m_ai->m_enemy->m_status->fn_8017B700()) {
-            m_ai->m_enemy->m_status->fn_8017B61C(
+        if (m_ai->m_timer.IsExpired() || m_ai->m_enemy->m_status->IsSequenceFinished()) {
+            m_ai->m_enemy->m_status->SetMotion(
                 m_ai->m_soldier->GetWaitActMotion(m_ai->m_soldier->m_waitPointIndex), true);
             m_ai->m_timer.Set(5.0f);
             m_ai->m_step--;
@@ -88,7 +88,7 @@ void EnemyAIState_SoldierCommonAI_WaitAction_Standing::Exit() {}
 
 void EnemyAIState_SoldierCommonAI_WaitAction_Moving::Enter() {
     m_ai->m_step = 0;
-    m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017EE98(), true);
+    m_ai->m_enemy->m_status->SetMotion(m_ai->m_enemy->m_parameter->GetMoveMotion(), true);
     m_ai->m_enemy->m_display->SetRootMotionEnabled(false);
     switch (m_ai->m_soldier->GetWaitActMoveType()) {
     case WAIT_ACT_MOVE_RANDOM:
@@ -153,7 +153,7 @@ void EnemyAIState_SoldierCommonAI_WaitAction_Moving::Update() {
         const Vector3 &front = m_ai->GetHomeDirection();
         if (m_ai->m_turnControl.TurnYawToDirection(front)) {
             m_ai->m_step = 3;
-            m_ai->m_enemy->m_status->fn_8017B61C(
+            m_ai->m_enemy->m_status->SetMotion(
                 m_ai->m_soldier->GetWaitActMotion(m_ai->m_soldier->m_waitPointIndex), true);
             m_ai->m_timer.Set(
                 m_ai->m_soldier->GetWaitActTime(m_ai->m_soldier->GetWaitPointIndex()));
@@ -181,12 +181,12 @@ void EnemyAIState_SoldierCommonAI_WaitAction_Moving::Update() {
                 }
                 break;
             }
-            m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017EE98(), true);
+            m_ai->m_enemy->m_status->SetMotion(m_ai->m_enemy->m_parameter->GetMoveMotion(), true);
             m_ai->m_enemy->SetDestination(
                 m_ai->m_soldier->GetWaitActPosition(m_ai->m_soldier->GetWaitPointIndex()));
             m_ai->m_step = 0;
-        } else if (m_ai->m_enemy->m_status->fn_8017B700()) {
-            m_ai->m_enemy->m_status->fn_8017B61C(
+        } else if (m_ai->m_enemy->m_status->IsSequenceFinished()) {
+            m_ai->m_enemy->m_status->SetMotion(
                 m_ai->m_soldier->GetWaitActMotion(m_ai->m_soldier->m_waitPointIndex), true);
         }
         break;

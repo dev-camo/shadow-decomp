@@ -195,8 +195,8 @@ void EnemyAIState_EggPierrotAI_Wait::Update() {
     }
     switch (m_ai->m_step) {
     case -1:
-        if (m_ai->m_enemy->m_status->fn_8017B708()) {
-            m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017EE98(), false);
+        if (m_ai->m_enemy->m_status->IsMotionEnd()) {
+            m_ai->m_enemy->m_status->SetMotion(m_ai->m_enemy->m_parameter->GetMoveMotion(), false);
             m_ai->m_step++;
         }
         break;
@@ -207,14 +207,14 @@ void EnemyAIState_EggPierrotAI_Wait::Update() {
         }
         break;
     case 1:
-        if (m_ai->m_enemy->TurnToDesiredYaw() && m_ai->m_enemy->m_status->fn_8017B708()) {
-            m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017E14C(), false);
+        if (m_ai->m_enemy->TurnToDesiredYaw() && m_ai->m_enemy->m_status->IsMotionEnd()) {
+            m_ai->m_enemy->m_status->SetMotion(m_ai->m_enemy->m_parameter->GetWaitMotion(), false);
             m_ai->m_step++;
         }
         break;
     case 2:
-        if (m_ai->m_enemy->m_status->fn_8017B700()) {
-            m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017E14C(), false);
+        if (m_ai->m_enemy->m_status->IsSequenceFinished()) {
+            m_ai->m_enemy->m_status->SetMotion(m_ai->m_enemy->m_parameter->GetWaitMotion(), false);
         }
         break;
     }
@@ -223,7 +223,7 @@ void EnemyAIState_EggPierrotAI_Wait::Update() {
 void EnemyAIState_EggPierrotAI_Wait::Exit() {}
 
 void EnemyAIState_EggPierrotAI_GoHome::Enter() {
-    m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017EE98(), false);
+    m_ai->m_enemy->m_status->SetMotion(m_ai->m_enemy->m_parameter->GetMoveMotion(), false);
     m_ai->m_enemy->SetDestination(m_ai->m_enemy->GetHomePosition());
 }
 
@@ -236,7 +236,7 @@ void EnemyAIState_EggPierrotAI_GoHome::Update() {
 void EnemyAIState_EggPierrotAI_GoHome::Exit() {}
 
 void EnemyAIState_EggPierrotAI_Ottoto::Enter() {
-    m_ai->m_enemy->m_status->fn_8017B61C(EggPierrot::MOTION_OTTOTO, true);
+    m_ai->m_enemy->m_status->SetMotion(EggPierrot::MOTION_OTTOTO, true);
     m_ai->m_pierrot->StopBakudan();
     const Vector3 *home = &m_ai->m_enemy->GetHomePosition();
     const Vector3 *position = &m_ai->m_enemy->GetPosition();
@@ -278,7 +278,7 @@ void EnemyAIState_EggPierrotAI_Ottoto::Exit() {
 void EnemyAIState_EggPierrotAI_DashAttack::Enter() {
     m_ai->m_pierrot->StopBakudan();
     m_ai->m_enemy->SetDestination(m_ai->GetAimPosition(-1.0f));
-    m_ai->m_enemy->m_status->fn_8017B61C(EggPierrot::MOTION_DASH_ATTACK, true);
+    m_ai->m_enemy->m_status->SetMotion(EggPierrot::MOTION_DASH_ATTACK, true);
     m_ai->m_timer.Set(3.0f);
     m_ai->m_step = 0;
 }
@@ -288,7 +288,7 @@ void EnemyAIState_EggPierrotAI_DashAttack::Update() {
     case 0:
         if (m_ai->m_timer.IsExpired() || m_ai->m_pierrot->MoveToDestination()) {
             m_ai->m_timer.Set(1.0f);
-            m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017E14C(), false);
+            m_ai->m_enemy->m_status->SetMotion(m_ai->m_enemy->m_parameter->GetWaitMotion(), false);
             m_ai->m_step++;
         }
         break;
@@ -299,7 +299,7 @@ void EnemyAIState_EggPierrotAI_DashAttack::Update() {
             m_ai->fn_8019D1C8();
         } else if (m_ai->m_timer.IsExpired()) {
             m_ai->m_enemy->SetDestination(m_ai->GetAimPosition(-1.0f));
-            m_ai->m_enemy->m_status->fn_8017B61C(EggPierrot::MOTION_DASH_ATTACK, true);
+            m_ai->m_enemy->m_status->SetMotion(EggPierrot::MOTION_DASH_ATTACK, true);
             m_ai->m_timer.Set(3.0f);
             m_ai->m_step--;
         }
@@ -312,7 +312,7 @@ void EnemyAIState_EggPierrotAI_DashAttack::Exit() {
 }
 
 void EnemyAIState_EggPierrotAI_BakudanAttack::Enter() {
-    m_ai->m_enemy->m_status->fn_8017B61C(EggPierrot::MOTION_WAIT, false);
+    m_ai->m_enemy->m_status->SetMotion(EggPierrot::MOTION_WAIT, false);
     m_ai->m_pierrot->m_canThrowBomb = true;
 }
 

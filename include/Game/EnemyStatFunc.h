@@ -42,31 +42,38 @@ class EnemyStatFunc {
     // after movement and display. Frame and damage names inferred.
     virtual void BeginStatusUpdate(float) {
     } // 0x10; float supported by original single-precision arithmetic
-    virtual void fn_801A8440(float) {} // 0x14; float passed by TEnemySetBase::UpdateSet
-    virtual void fn_801A83D8(float) {
+    // TEnemySetBase::UpdateSet calls CheckMotionEnd before the AI, which reads IsMotionEnd and
+    // IsSequenceFinished, and UpdateMotionSequence after it.
+    virtual void CheckMotionEnd(float) {} // 0x14; float passed by TEnemySetBase::UpdateSet
+    virtual void UpdateMotionSequence(float) {
     } // 0x18; float supported by original single-precision arithmetic
     virtual void EndStatusUpdate(float) {} // 0x1C; float passed by TEnemySetBase::UpdateSet
+    // The motions of an enemy are the sequences of its table: the numbers that EnemyParaFunc's
+    // GetWaitMotion and the functions after it return.
     // 0x20; bool flag supported; exact original bool/byte spelling not unique. Slots 0x20 and 0x2C
     // are defined in the class: a unit that calls them through this class emits weak copies, and
     // the DOL keeps the EggPawnAI file's (0x8017DE34 and 0x8017DE3C, USA), which follow their
     // first caller there; this class's vtable lists them.
-    virtual bool fn_8017B61C(int, bool) {
+    virtual bool SetMotion(int motion, bool restart) {
         return false;
     }
     // 0x24; const inferred: EggPawnBase's const override of EnemyParaFunc's slot 0x20 calls it.
     // Defined in the class like 0x20 and 0x2C: the DOL keeps the BkWingLargeAI file's copy
     // (0x801811BC, USA), which follows its first caller there.
-    virtual int fn_8017B6F8() const {
+    virtual int GetCurrentMotion() const {
         return -1;
     }
     // 0x28; defined in the class like 0x20 and 0x2C: the DOL keeps the BkSoldierAI file's copy
     // (0x8017FA70, USA), which follows its first caller there; the copy of this class's vtable at
     // 0x805316AC lists it.
-    virtual unsigned char fn_8017B708() {
-        return 0;
+    // Whether the motion of the .MTP file that plays has reached its end. A loop reaches it on
+    // every round.
+    virtual bool IsMotionEnd() {
+        return false;
     }
-    virtual unsigned char fn_8017B700() { // 0x2C
-        return 0;
+    // Whether the last motion of the sequence has.
+    virtual bool IsSequenceFinished() { // 0x2C
+        return false;
     }
     // Appearance and visibility are independent. A BkWorm can start updating while hidden,
     // and a BkNinja can hide again later. The setters take only 0 and 1, suggesting bool.

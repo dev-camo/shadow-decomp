@@ -69,9 +69,9 @@ class GunBigfoot : public EnemyWalkerCommon {
     /* Weapon types of GunBigfootSetData::weaponType (names inferred). */
     enum WeaponType { WEAPON_VULCAN = 0, WEAPON_MISSILE = 1 };
 
-    /* Motion group indices returned by the motion getters and passed to EnemyStatFunc::fn_8017B61C
-     * (names inferred; int constants rather than an enum so the ternary returns stay
-     * branchless). */
+    /* The motions of the enemy, for SetMotion: the indices of the sequences in its table (names
+     * inferred). They are int constants and not an enum because the original has no branch in the
+     * functions that return one of two. */
     static const int MOTION_WAIT = 0;
     static const int MOTION_WAIT_CROUCHING = 1;
     static const int MOTION_MOVE = 2;
@@ -104,16 +104,16 @@ class GunBigfoot : public EnemyWalkerCommon {
     virtual void OnMotionEvent(EnemyMotionEventArg &event);                              // 0x25C
     virtual bool OnDisplayEvent(EnemyDisplayEvent *event);                               // 0x260
     virtual float GetMaxHp() const;                                                      // 0x264
-    virtual int fn_8017E14C() const;                                                     // 0x268
-    virtual int fn_8017EE98();                                                           // 0x26C
-    virtual int fn_8019B4C8();                                                           // 0x270
-    virtual int fn_8018019C() const;                                                     // 0x274
+    virtual int GetWaitMotion() const;                                                   // 0x268
+    virtual int GetMoveMotion();                                                         // 0x26C
+    virtual int GetFallMotion();                                                         // 0x270
+    virtual int GetCautionMotion() const;                                                // 0x274
     /* EnemyParaFunc slot 0x58; GunBigfoot's implementation (0x8028742C) returns MOTION_GUN_ATTACK.
      * The GunBigfootAI GunAttack and WaitActAttack states pass the result to EnemyStatFunc slot
      * 0x20. */
-    virtual int fn_8017FA78();                        // 0x278
-    virtual int fn_8019B4D0() const;                  // 0x27C
-    virtual int fn_80180C58() const;                  // 0x280
+    virtual int GetAttackMotion();                    // 0x278
+    virtual int GetDamageMotion() const;              // 0x27C
+    virtual int GetDeadMotion() const;                // 0x280
     virtual float GetGravity() const;                 // 0x284
     virtual void ResetFromSetData(SetAdapter *owner); // 0x288
     virtual void LoadSetData(SetAdapter *owner);      // 0x28C
@@ -161,9 +161,9 @@ class GunBigfoot : public EnemyWalkerCommon {
     /* GUN_BIGFOOT_HOVER requests SE_EN034_BFHOVERING for one frame. UpdateDisplay keeps
      * the loop playing while requested and clears the flag each frame (name inferred). */
     /* 0x2A1 */ bool m_hoverSoundActive;
-    /* Set by the HoverAttack state's Enter and by GunAttack's step -1 once the status
-     * component's fn_8017B708 returns true; cleared by both states' Exit. While set, the node
-     * callback AimGun turns the gun towards m_aimPosition (name inferred). */
+    /* Set by the HoverAttack state's Enter and by GunAttack's step -1 once the status component's
+     * IsMotionEnd returns true; cleared by both states' Exit. While set, the node callback AimGun
+     * turns the gun towards m_aimPosition (name inferred). */
     /* 0x2A2 */ bool m_aiming;
     /* The gun node's angles, eased towards the aim by AimGun (name inferred). */
     /* 0x2A4 */ Angle3 m_gunAngles;

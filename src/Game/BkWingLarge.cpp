@@ -26,30 +26,30 @@
 using Sonicteam::System::Geometry::Sphere;
 using SonicteamUSA::System::Range::RangeDesc;
 
-/* Parameter groups passed to EnemyParamCommon's slot 0x40 (layout from its readers). */
-const UnkEnemyParaEntry_800C9178 lbl_804C9100[2] = {
+/* The motion sequences of the enemy. */
+const MotionSequenceEntry lbl_804C9100[2] = {
     {1, -1, -1, 15, 0},
     {1, -1, -1, 0, 1},
 };
-const UnkEnemyParaEntry_800C9178 lbl_804C9110[3] = {
+const MotionSequenceEntry lbl_804C9110[3] = {
     {2, -1, -1, 10, 0},
     {4, -1, -1, 10, 2},
     {5, -1, -1, 10, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_805F52F8[1] = {
+const MotionSequenceEntry lbl_805F52F8[1] = {
     {1, -1, -1, 20, 1},
 };
-const UnkEnemyParaEntry_800C9178 lbl_805F5300[1] = {
+const MotionSequenceEntry lbl_805F5300[1] = {
     {3, -1, -1, 15, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_805F5308[1] = {
+const MotionSequenceEntry lbl_805F5308[1] = {
     {2, -1, -1, 10, 0},
 };
-const UnkEnemyParaGroup_800C961C lbl_804C9128[5] = {
+const MotionSequence lbl_804C9128[5] = {
     {lbl_804C9100, 2, -3}, {lbl_805F5300, 1, -3}, {lbl_805F5308, 1, -3},
     {lbl_805F52F8, 1, -3}, {lbl_804C9110, 3, -3},
 };
-const UnkEnemyParaData_8017B8E4 lbl_805F5310 = {lbl_804C9128, 5};
+const MotionSequenceTable lbl_805F5310 = {lbl_804C9128, 5};
 
 /* WINGBKLARGE.DFF and WINGBKABOLT.DFF in BkWingLargeData.one (array name inferred). */
 const EnemyModelPartDesc s_wingModels[2] = {
@@ -169,7 +169,7 @@ bool BkWingLargeAirCutter::CheckLandCollision() {
 
 BkWingLargeBase::BkWingLargeBase() : FlyerCommonBase(ENEMY_BK_WING_LARGE) {
     SetEnemy(this);
-    fn_8019B4BC(&lbl_805F5310);
+    SetMotionTable(&lbl_805F5310);
     m_status->SetPushOutEnabled(false);
 }
 
@@ -225,31 +225,31 @@ bool BkWingLargeBase::OnDisplayEvent(EnemyDisplayEvent *event) {
     return true;
 }
 
-int BkWingLargeBase::fn_8017E14C() const {
+int BkWingLargeBase::GetWaitMotion() const {
     return 0;
 }
 
-int BkWingLargeBase::fn_8017EE98() {
-    return fn_8017E14C();
+int BkWingLargeBase::GetMoveMotion() {
+    return GetWaitMotion();
 }
 
-int BkWingLargeBase::fn_8019B4C8() {
-    return fn_8017E14C();
+int BkWingLargeBase::GetFallMotion() {
+    return GetWaitMotion();
 }
 
-int BkWingLargeBase::fn_8018019C() const {
-    return fn_8017E14C();
+int BkWingLargeBase::GetCautionMotion() const {
+    return GetWaitMotion();
 }
 
-int BkWingLargeBase::fn_8017FA78() {
+int BkWingLargeBase::GetAttackMotion() {
     return 1;
 }
 
-int BkWingLargeBase::fn_8019B4D0() const {
+int BkWingLargeBase::GetDamageMotion() const {
     return 2;
 }
 
-int BkWingLargeBase::fn_80180C58() const {
+int BkWingLargeBase::GetDeadMotion() const {
     if (m_setData.type & 0xF) {
         return 4;
     }
@@ -257,11 +257,11 @@ int BkWingLargeBase::fn_80180C58() const {
 }
 
 void BkWingLargeBase::fn_80183AD4() {
-    m_status->fn_8017B61C(fn_8017FA78(), true);
+    m_status->SetMotion(GetAttackMotion(), true);
 }
 
 void BkWingLargeBase::fn_80183A58() {
-    m_status->fn_8017B61C(fn_8017E14C(), true);
+    m_status->SetMotion(GetWaitMotion(), true);
 }
 
 void BkWingLargeBase::UpdateDisplay(float dt) {

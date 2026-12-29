@@ -4,9 +4,7 @@
 #include "Game/EnemyGroup.h"
 #include "layout_check.h"
 
-/* Original type name unknown. The parameter setters retain a borrowed pointer to
- * an immutable per-enemy record; the record layout is not needed here. */
-struct UnkEnemyParaData_8017B8E4;
+struct MotionSequenceTable;
 
 /* One row per EnemyKind. The names and grouping are inferred from the parameter query
  * and its callers. */
@@ -90,36 +88,42 @@ class EnemyParaFunc {
     /* 0x3C */ virtual int GetCenterNodeId() const {
         return 0;
     }
-    /* 0x40 */ virtual void fn_8019B4BC(const UnkEnemyParaData_8017B8E4 *data) {}
-    /* 0x44 */ virtual const UnkEnemyParaData_8017B8E4 *fn_8019B4C0() {
+    /* The table is kept as a pointer. */
+    /* 0x40 */ virtual void SetMotionTable(const MotionSequenceTable *table) {}
+    /* 0x44 */ virtual const MotionSequenceTable *GetMotionTable() {
         return 0;
     }
+    /* What an enemy plays while it waits, moves and so on, for EnemyStatFunc::SetMotion: the index
+     * of a sequence of its table. The names are inferred from the motions that the enemies' tables
+     * have there and from the AI states that ask for them. An enemy without a motion of its own for
+     * one of them returns another. */
     // const is inferred: BkWormBase's override (0x80192B68) matches only with a const this (its
     // first load through this is scheduled above the link-register save).
-    /* 0x48 */ virtual int fn_8017E14C() const {
+    /* 0x48 */ virtual int GetWaitMotion() const {
         return -1;
     }
-    /* 0x4C */ virtual int fn_8017EE98() {
+    /* 0x4C */ virtual int GetMoveMotion() {
         return -1;
     }
-    /* 0x50 */ virtual int fn_8019B4C8() {
+    /* 0x50 */ virtual int GetFallMotion() {
         return -1;
     }
-    // const is inferred: BkGiant's override of slot 0x48 (0x80288CD4, USA), which is const,
-    // calls this slot through the vtable.
-    /* 0x54 */ virtual int fn_8018019C() const {
+    /* The AI states called Caution ask for it, and four enemies return it from GetWaitMotion.
+     * const is inferred: BkGiant's GetWaitMotion (0x80288CD4, USA), which is const, calls this
+     * function through the vtable. */
+    /* 0x54 */ virtual int GetCautionMotion() const {
         return -1;
     }
-    /* 0x58 */ virtual int fn_8017FA78() {
+    /* 0x58 */ virtual int GetAttackMotion() {
         return -1;
     }
-    /* 0x5C */ virtual int fn_8019B4D0() const {
+    /* 0x5C */ virtual int GetDamageMotion() const {
         return -1;
     }
-    /* 0x60 */ virtual int fn_80180C58() const {
+    /* 0x60 */ virtual int GetDeadMotion() const {
         return -1;
     }
-    /* 0x64 */ virtual int fn_8019B4D8() {
+    /* 0x64 */ virtual int GetGuardMotion() {
         return -1;
     }
     /* 0x68 */ virtual float GetGravity() const {

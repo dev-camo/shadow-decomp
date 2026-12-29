@@ -36,85 +36,85 @@
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
-/* Parameter groups passed to EnemyParamCommon's slot 0x40 (layout from its readers). */
-const UnkEnemyParaEntry_800C9178 lbl_805F4ED8[1] = {
+/* The motion sequences of the enemy. */
+const MotionSequenceEntry lbl_805F4ED8[1] = {
     {8, -1, -1, 30, 1},
 };
-const UnkEnemyParaEntry_800C9178 lbl_805F4EE0[1] = {
+const MotionSequenceEntry lbl_805F4EE0[1] = {
     {9, -1, -1, 30, 1},
 };
-const UnkEnemyParaEntry_800C9178 lbl_805F4EE8[1] = {
+const MotionSequenceEntry lbl_805F4EE8[1] = {
     {11, -1, -1, 30, 1},
 };
-const UnkEnemyParaEntry_800C9178 lbl_805F4EF0[1] = {
+const MotionSequenceEntry lbl_805F4EF0[1] = {
     {10, -1, -1, 30, 1},
 };
-const UnkEnemyParaEntry_800C9178 lbl_805F4EF8[1] = {
+const MotionSequenceEntry lbl_805F4EF8[1] = {
     {23, -1, -1, 10, 1},
 };
-const UnkEnemyParaEntry_800C9178 lbl_804C616C[2] = {
+const MotionSequenceEntry lbl_804C616C[2] = {
     {3, -1, -1, 30, 2},
     {13, -1, -1, 10, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_805F4F00[1] = {
+const MotionSequenceEntry lbl_805F4F00[1] = {
     {14, -1, -1, 30, 1},
 };
-const UnkEnemyParaEntry_800C9178 lbl_805F4F08[1] = {
+const MotionSequenceEntry lbl_805F4F08[1] = {
     {15, -1, -1, 30, 1},
 };
-const UnkEnemyParaEntry_800C9178 lbl_805F4F10[1] = {
+const MotionSequenceEntry lbl_805F4F10[1] = {
     {17, -1, -1, 30, 1},
 };
-const UnkEnemyParaEntry_800C9178 lbl_805F4F18[1] = {
+const MotionSequenceEntry lbl_805F4F18[1] = {
     {16, -1, -1, 30, 1},
 };
-const UnkEnemyParaEntry_800C9178 lbl_804C617C[2] = {
+const MotionSequenceEntry lbl_804C617C[2] = {
     {4, 60, 60, 10, 0},
     {4, -1, -1, 0, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_804C618C[2] = {
+const MotionSequenceEntry lbl_804C618C[2] = {
     {5, 60, 60, 10, 0},
     {5, -1, -1, 0, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_805F4F20[1] = {
+const MotionSequenceEntry lbl_805F4F20[1] = {
     {18, -1, -1, 10, 1},
 };
-const UnkEnemyParaEntry_800C9178 lbl_805F4F28[1] = {
+const MotionSequenceEntry lbl_805F4F28[1] = {
     {19, -1, -1, 10, 1},
 };
-const UnkEnemyParaEntry_800C9178 lbl_805F4F30[1] = {
+const MotionSequenceEntry lbl_805F4F30[1] = {
     {24, -1, -1, 10, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_804C619C[2] = {
+const MotionSequenceEntry lbl_804C619C[2] = {
     {21, -1, -1, 10, 0},
     {21, -1, -1, 0, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_805F4F38[1] = {
+const MotionSequenceEntry lbl_805F4F38[1] = {
     {14, -1, -1, 30, 1},
 };
-const UnkEnemyParaEntry_800C9178 lbl_804C61AC[4] = {
+const MotionSequenceEntry lbl_804C61AC[4] = {
     {1, -1, 14, 0, 0},
     {1, 14, 15, 0, 2},
     {1, 15, -1, 0, 0},
     {6, -1, -1, 0, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_804C61CC[4] = {
+const MotionSequenceEntry lbl_804C61CC[4] = {
     {2, -1, 14, 0, 0},
     {2, 14, 15, 0, 2},
     {2, 15, -1, 0, 0},
     {7, -1, -1, 0, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_804C61EC[3] = {
+const MotionSequenceEntry lbl_804C61EC[3] = {
     {1, -1, 14, 0, 0},
     {1, 14, 15, 0, 2},
     {1, 15, -1, 0, 0},
 };
-const UnkEnemyParaEntry_800C9178 lbl_804C6204[3] = {
+const MotionSequenceEntry lbl_804C6204[3] = {
     {2, -1, 14, 0, 0},
     {2, 14, 15, 0, 2},
     {2, 15, -1, 0, 0},
 };
-const UnkEnemyParaGroup_800C961C lbl_804C621C[21] = {
+const MotionSequence lbl_804C621C[21] = {
     {lbl_805F4ED8, 1, -3}, {lbl_805F4EE0, 1, -3}, {lbl_805F4EE8, 1, -3}, {lbl_805F4EF0, 1, -3},
     {lbl_805F4EF8, 1, -3}, {lbl_804C616C, 2, -3}, {lbl_805F4F00, 1, -3}, {lbl_805F4F08, 1, -3},
     {lbl_805F4F10, 1, -3}, {lbl_805F4F18, 1, -3}, {lbl_804C617C, 2, -3}, {lbl_804C618C, 2, -3},
@@ -122,7 +122,7 @@ const UnkEnemyParaGroup_800C961C lbl_804C621C[21] = {
     {lbl_805F4F38, 1, -3}, {lbl_804C61AC, 4, -3}, {lbl_804C61CC, 4, -3}, {lbl_804C61EC, 3, -3},
     {lbl_804C6204, 3, -3},
 };
-const UnkEnemyParaData_8017B8E4 lbl_805F4F40 = {lbl_804C621C, 21};
+const MotionSequenceTable lbl_805F4F40 = {lbl_804C621C, 21};
 
 /* The model part of the enemy (CreateRender) and of its shield (CreateShield). */
 const EnemyModelPartDesc s_pawnParts[1] = {
@@ -140,7 +140,7 @@ const char *EggPawn::s_name = "EggPawn";
 
 EggPawnBase::EggPawnBase() : EnemyWalker(ENEMY_EGG_PAWN), m_weapon(0) {
     SetEnemy(this);
-    fn_8019B4BC(&lbl_805F4F40);
+    SetMotionTable(&lbl_805F4F40);
     m_hasShield = false;
     m_appearDelay = 0.0f;
     m_appearEffectPlayed = false;
@@ -288,7 +288,7 @@ bool EggPawnBase::HasShield() const {
     return m_hasShield;
 }
 
-int EggPawnBase::fn_8017E14C() const {
+int EggPawnBase::GetWaitMotion() const {
     if (m_setData.weaponType == 1 || m_setData.weaponType == 2) {
         if (m_hasShield) {
             return 9;
@@ -298,7 +298,7 @@ int EggPawnBase::fn_8017E14C() const {
     return m_hasShield ? 8 : 6;
 }
 
-int EggPawnBase::fn_8017EE98() {
+int EggPawnBase::GetMoveMotion() {
     if (m_setData.weaponType == 1 || m_setData.weaponType == 2) {
         if (m_hasShield) {
             return 3;
@@ -308,15 +308,15 @@ int EggPawnBase::fn_8017EE98() {
     return m_hasShield ? 2 : 0;
 }
 
-int EggPawnBase::fn_8019B4C8() {
+int EggPawnBase::GetFallMotion() {
     return 5;
 }
 
-int EggPawnBase::fn_8018019C() const {
-    return fn_8017E14C();
+int EggPawnBase::GetCautionMotion() const {
+    return GetWaitMotion();
 }
 
-int EggPawnBase::fn_8017FA78() {
+int EggPawnBase::GetAttackMotion() {
     if (m_setData.weaponType == 1 || m_setData.weaponType == 2) {
         if (m_hasShield) {
             return 11;
@@ -329,15 +329,15 @@ int EggPawnBase::fn_8017FA78() {
     return 6;
 }
 
-int EggPawnBase::fn_8019B4D0() const {
+int EggPawnBase::GetDamageMotion() const {
     return m_status->GetDamageDirection() == DAMAGE_FRONT ? 17 : 18;
 }
 
-int EggPawnBase::fn_80180C58() const {
+int EggPawnBase::GetDeadMotion() const {
     return m_status->GetDamageDirection() == DAMAGE_FRONT ? 19 : 20;
 }
 
-int EggPawnBase::fn_8019B4D8() {
+int EggPawnBase::GetGuardMotion() {
     return 15;
 }
 
@@ -346,7 +346,7 @@ int EggPawnBase::GetDashMotion() const {
 }
 
 float EggPawnBase::GetMoveSpeed() const {
-    if (fn_8017B6F8() == GetDashMotion()) {
+    if (GetCurrentMotion() == GetDashMotion()) {
         return 2.0f * EnemyParamCommon::GetMoveSpeed();
     }
     return EnemyParamCommon::GetMoveSpeed();
@@ -400,13 +400,13 @@ float EggPawnBase::GetRandomMoveRange() const {
 int EggPawnBase::GetWaitActMotion(WaitActPointIndex index) {
     switch (GetWaitActType(index)) {
     case 0:
-        return fn_8017E14C();
+        return GetWaitMotion();
     case 1:
-        return fn_8017FA78();
+        return GetAttackMotion();
     case 2:
-        return fn_8017E14C();
+        return GetWaitMotion();
     }
-    return fn_8017E14C();
+    return GetWaitMotion();
 }
 
 WaitActMoveType EggPawnBase::GetWaitActMoveType() {
