@@ -203,8 +203,7 @@ void CProject::Draw() {
     }
 }
 
-RCPtr<CScene> CProject::CreateScene(const char *name, int motion,
-                                    UnkSceneCreator_8036C0C4 *creator) {
+RCPtr<CScene> CProject::CreateScene(const char *name, int motion, CSceneCreator *creator) {
     if (GetData() == NULL) {
         return RCPtr<CScene>(NULL);
     }
@@ -215,8 +214,7 @@ RCPtr<CScene> CProject::CreateScene(const char *name, int motion,
     return scene;
 }
 
-RCPtr<CScene> CProject::CreateScene(const char *name, const char *motion,
-                                    UnkSceneCreator_8036C0C4 *creator) {
+RCPtr<CScene> CProject::CreateScene(const char *name, const char *motion, CSceneCreator *creator) {
     if (GetData() == NULL) {
         return RCPtr<CScene>(NULL);
     }
@@ -256,7 +254,7 @@ RCPtr<CScene> CProject::GetScene(const char *name) {
     return RCPtr<CScene>(NULL);
 }
 
-RCPtr<CSceneList> CProject::CreateScenes(UnkSceneCreator_8036C0C4 *creator) {
+RCPtr<CSceneList> CProject::CreateScenes(CSceneCreator *creator) {
     if (GetData() == NULL) {
         return RCPtr<CSceneList>(NULL);
     }
@@ -265,7 +263,7 @@ RCPtr<CSceneList> CProject::CreateScenes(UnkSceneCreator_8036C0C4 *creator) {
     return scenes;
 }
 
-RCPtr<CSceneList> CProject::CreateScenes(const char *name, UnkSceneCreator_8036C0C4 *creator) {
+RCPtr<CSceneList> CProject::CreateScenes(const char *name, CSceneCreator *creator) {
     if (GetData() == NULL) {
         return RCPtr<CSceneList>(NULL);
     }
@@ -297,7 +295,7 @@ static void CProject_StrippedRemoveScenes(CProject *project, const RCPtr<CSceneL
 }
 
 void CProject::CreateFolderScenes(SceneFolder *folder, const RCPtr<CSceneList> &scenes,
-                                  UnkSceneCreator_8036C0C4 *creator) {
+                                  CSceneCreator *creator) {
     for (int i = 0; i < folder->sceneCount; ++i) {
         CreateFolderScene(folder->scenes[folder->sceneNames[i].index], folder->sceneNames[i].name,
                           scenes, creator);
@@ -308,7 +306,7 @@ void CProject::CreateFolderScenes(SceneFolder *folder, const RCPtr<CSceneList> &
 }
 
 void CProject::CreateFolderScene(Scene *data, const char *name, const RCPtr<CSceneList> &scenes,
-                                 UnkSceneCreator_8036C0C4 *creator) {
+                                 CSceneCreator *creator) {
     RCPtr<CScene> scene = CreateScene(data, name, scenes, creator);
     scene->SetMotion(0);
 }
@@ -460,7 +458,7 @@ void CProject::RemoveAllScenes() {
     }
 }
 
-RCPtr<CScene> CProject::CreateScene(const char *name, UnkSceneCreator_8036C0C4 *creator) {
+RCPtr<CScene> CProject::CreateScene(const char *name, CSceneCreator *creator) {
     if (GetData() == NULL) {
         return RCPtr<CScene>(NULL);
     }
@@ -486,7 +484,7 @@ RCPtr<CScene> CProject::CreateScene(const char *name, UnkSceneCreator_8036C0C4 *
 }
 
 RCPtr<CScene> CProject::CreateScene(Scene *data, const char *name, const RCPtr<CSceneList> &scenes,
-                                    UnkSceneCreator_8036C0C4 *creator) {
+                                    CSceneCreator *creator) {
     RCPtr<CScene> scene(NULL);
     if (creator != NULL) {
         scene.Reset(creator->Create());
