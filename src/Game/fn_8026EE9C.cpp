@@ -6,6 +6,7 @@
 #include "Game/CollisionManager.h"
 #include "Game/NearZero.h"
 
+using Sonicteam::System::Geometry::Sphere;
 using SonicteamUSA::System::Collision::CollisionDetail;
 using SonicteamUSA::System::Collision::CollisionFilter;
 using SonicteamUSA::System::Collision::CollisionHitInfo;
@@ -19,7 +20,7 @@ bool SlideSphereThroughCollision(Vector3 *velocity, Vector3 *position, Vector3 *
     CollisionManager *collisionManager = CollisionManagerSingleton::Instance();
     CollisionResultList *hits = 0;
     CollisionResultList *previousHits;
-    UnkSphere_80021C04 sphere(position, radius);
+    Sphere sphere(position, radius);
     Vector3 start(*position);
     Vector3 current(*position);
     Vector3 previous(current);
@@ -32,7 +33,7 @@ bool SlideSphereThroughCollision(Vector3 *velocity, Vector3 *position, Vector3 *
         Vector3 step(remaining);
 
         previous = current;
-        sphere.m_center = current;
+        sphere.center = current;
 
         previousHits = hits;
         hits = collisionManager->FindHitsAlongMotion(&sphere, &step, COLLISION_QUERY_ALL,

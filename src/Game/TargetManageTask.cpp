@@ -10,6 +10,8 @@
 #include "boost/bind.hpp"
 #include <algorithm>
 
+using Sonicteam::System::Geometry::Sphere;
+
 typedef const boost::weak_ptr<Target> *TargetEntry;
 
 /* Stores the squared distance from position to the target's point (its first virtual function,
@@ -211,10 +213,10 @@ TargetSearchList *UnkTargetManager_80060058::CreateSearchList() {
 TargetManageTask::~TargetManageTask() {}
 
 static void DrawTarget(boost::weak_ptr<Target> target) {
-    UnkSphere_80021C04 sphere;
+    Sphere sphere;
     ColorARGB color(0x80, 0xFF, 0xFF, 0xFF);
-    sphere.m_center = fn_801E7410(target.lock().get());
-    sphere.m_radius = 11.0f;
+    sphere.center = fn_801E7410(target.lock().get());
+    sphere.radius = 11.0f;
     DrawDebugSphere(sphere, color);
 }
 

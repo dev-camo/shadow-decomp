@@ -57,8 +57,9 @@ class RangeSphere : public RangeBase {
     virtual bool UnkSlot11(const Sonicteam::System::Geometry::Line *segment,
                            Collision::CollisionHitInfo *info);
     /* Sphere tests against the sphere around the vector at 0x4 (fn_80035010 and fn_80034C1C). */
-    virtual bool UnkSlot12(const UnkSphere_80021C04 &sphere, Collision::CollisionHitInfo *info);
-    virtual bool UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
+    virtual bool UnkSlot12(const Sonicteam::System::Geometry::Sphere &sphere,
+                           Collision::CollisionHitInfo *info);
+    virtual bool UnkSlot13(const Sonicteam::System::Geometry::Sphere *sphere, Vector3 *motion,
                            Collision::CollisionHitInfo *info);
     /* Empty in this class. */
     virtual void DrawDebug();

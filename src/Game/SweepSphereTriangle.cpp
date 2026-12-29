@@ -6,7 +6,7 @@
 #include "Game/RangeTriangle.h"
 #include "Game/CharaColliManager.h"
 #include "Game/CollisionManager.h"
-#include "Game/fn_8002483C.h"
+#include "Game/SphereTriangle.h"
 #include "rw/rwmath.h"
 #include <algorithm>
 #include <cmath>
@@ -15,20 +15,22 @@ using SonicteamUSA::System::Collision::CollisionDetail;
 using SonicteamUSA::System::Collision::CollisionPlaneList;
 using SonicteamUSA::System::Collision::CollisionResultIterator;
 
-/* The square root of x (placeholder name). The original calls an out-of-line copy of it at
- * 0x80024550, right after fn_80023B28, its only caller, which is consistent with an inline function.
- * Its body is that of std::sqrt(float), but it is a separate function: std::sqrt's kept copy is at
- * 0x8000FEE4, called from fn_80024570 and fn_800245C8. Its real name is unknown. */
-extern "C" inline float fn_80024550(float x) {
+/* The square root of x (name inferred). The original calls an out-of-line copy of it at 0x80024550,
+ * right after SweepSphereEdge, its only caller, which is consistent with an inline function. Its
+ * body is that of std::sqrt(float), but it is a separate function: std::sqrt's kept copy is at
+ * 0x8000FEE4, called from Distance and SweepSpherePoint. */
+inline float Sqrt(float x) {
     return sqrtf(x);
 }
 
-bool fn_800245C8(const RwV3d *offset, RwV3d *motion, float *distance, float radius) {
+bool SweepSpherePoint(const RwV3d *offset, RwV3d *motion, float *distance, float radius) {
     float along = offset->x * motion->x + offset->y * motion->y + offset->z * motion->z;
     float motionSq = motion->x * motion->x + motion->y * motion->y + motion->z * motion->z;
     float lengthSq = offset->x * offset->x + offset->y * offset->y + offset->z * offset->z;
     float radiusSq = radius * radius;
-    int hits = 0;
+    /* Which of the roots lie on the motion. */
+    enum { ROOT_0 = 1, ROOT_1 = 2 };
+    int roots = 0;
 
     if (lengthSq <= 0.001f + radiusSq) {
         motion->x = motion->y = motion->z = 0.0f;
@@ -37,7 +39,7 @@ bool fn_800245C8(const RwV3d *offset, RwV3d *motion, float *distance, float radi
         }
         return true;
     }
-    /* A motion that does not point towards the centre cannot reach the surface. */
+    /* A motion that does not lead towards the point cannot reach it. */
     if (along >= 0.0f) {
         return false;
     }
@@ -46,29 +48,29 @@ bool fn_800245C8(const RwV3d *offset, RwV3d *motion, float *distance, float radi
     float root1;
     if (SolveQuadratic(&root0, &root1, motionSq, 2.0f * along, lengthSq - radiusSq)) {
         if (0.0f <= root0 && root0 <= 1.0f) {
-            hits = 1;
+            roots = ROOT_0;
         }
         if (0.0f <= root1 && root1 <= 1.0f) {
-            hits |= 2;
+            roots |= ROOT_1;
         }
-        if (hits == 0) {
+        if (roots == 0) {
             return false;
         }
         if (distance != 0) {
             *distance = radius;
         }
-        switch (hits) {
-        case 1:
+        switch (roots) {
+        case ROOT_0:
             motion->x *= root0;
             motion->y *= root0;
             motion->z *= root0;
             return true;
-        case 2:
+        case ROOT_1:
             motion->x *= root1;
             motion->y *= root1;
             motion->z *= root1;
             return true;
-        case 3:
+        case ROOT_0 | ROOT_1:
             /* Both roots lie on the motion: stop at the nearer one. The original compares the
              * roots again for each component instead of keeping the nearer one in a local. */
             motion->x *= root0 < root1 ? root0 : root1;
@@ -80,15 +82,15 @@ bool fn_800245C8(const RwV3d *offset, RwV3d *motion, float *distance, float radi
     return false;
 }
 
-/* Moves a sphere of radius radius at center (relative to the start of the edge) along motion
- * against the edge from the origin to edge, the sphere counterpart of fn_800245C8 (behaviour from
- * its body). On a hit it returns true, shortens motion to the point of contact (or zeroes it when
- * the sphere already touches the edge) and stores, each when not null, the contact point, the
- * distance from the centre to it, a kind (COLLISION_HIT_EDGE, COLLISION_HIT_CORNER at an end or
- * COLLISION_HIT_COINCIDENT when the centre is on the edge) and the end it touched (1 for the start,
- * 0 for edge; left alone for a contact on the edge). */
-extern "C" bool fn_80023B28(const RwV3d *center, RwV3d *motion, const RwV3d *edge, RwV3d *contact,
-                            float *distance, CollisionHitKind *kind, int *end, float radius) {
+/* Moves a sphere of the given radius at center (relative to the start of the edge) along motion
+ * against the edge from the origin to edge (name inferred). On a hit it returns true, shortens
+ * motion to the point of contact (or zeroes it when the sphere already touches the edge) and
+ * stores, each when not null, the contact point, the distance from the centre to it, a kind
+ * (COLLISION_HIT_EDGE, COLLISION_HIT_CORNER at an end or COLLISION_HIT_COINCIDENT when the centre
+ * is on the edge) and in atStart which end it touched (1 for the start, 0 for the other one; left
+ * alone for a contact between the ends). */
+bool SweepSphereEdge(const RwV3d *center, RwV3d *motion, const RwV3d *edge, RwV3d *contactPoint,
+                     float *distance, CollisionHitKind *kind, int *atStart, float radius) {
     /* Declared together: the original gives the vectors stack slots in this order.
      *
      * Matching workaround: radiusSq is declared with them and assigned behind the test of the
@@ -109,15 +111,15 @@ extern "C" bool fn_80023B28(const RwV3d *center, RwV3d *motion, const RwV3d *edg
 
     if (edgeLengthSq < 0.001f) {
         /* A degenerate edge is a point. */
-        if (fn_800245C8(center, motion, distance, radius)) {
-            if (contact != 0) {
-                contact->x = contact->y = contact->z = 0.0f;
+        if (SweepSpherePoint(center, motion, distance, radius)) {
+            if (contactPoint != 0) {
+                contactPoint->x = contactPoint->y = contactPoint->z = 0.0f;
             }
             if (kind != 0) {
                 *kind = COLLISION_HIT_CORNER;
             }
-            if (end != 0) {
-                *end = 1;
+            if (atStart != 0) {
+                *atStart = 1;
             }
             return true;
         }
@@ -147,8 +149,8 @@ extern "C" bool fn_80023B28(const RwV3d *center, RwV3d *motion, const RwV3d *edg
         if (0.0f <= t && t <= 1.0f) {
             motion->x = motion->y = motion->z = 0.0f;
             if (offsetSq < 0.001f) {
-                if (contact != 0) {
-                    *contact = *center;
+                if (contactPoint != 0) {
+                    *contactPoint = *center;
                 }
                 if (distance != 0) {
                     *distance = 0.0f;
@@ -156,12 +158,12 @@ extern "C" bool fn_80023B28(const RwV3d *center, RwV3d *motion, const RwV3d *edg
                 if (kind != 0) {
                     *kind = COLLISION_HIT_COINCIDENT;
                 }
-                if (end != 0) {
-                    *end = 1;
+                if (atStart != 0) {
+                    *atStart = 1;
                 }
             } else {
-                if (contact != 0) {
-                    RwV3dSub(contact, center, &offset);
+                if (contactPoint != 0) {
+                    RwV3dSub(contactPoint, center, &offset);
                 }
                 if (distance != 0) {
                     *distance = RwV3dLength(&offset);
@@ -174,7 +176,7 @@ extern "C" bool fn_80023B28(const RwV3d *center, RwV3d *motion, const RwV3d *edg
         }
         if (t < 0.0f) {
             float hitDistance;
-            if (fn_800245C8(center, motion, &hitDistance, radius)) {
+            if (SweepSpherePoint(center, motion, &hitDistance, radius)) {
                 if (kind != 0) {
                     if (hitDistance < 0.001f) {
                         *kind = COLLISION_HIT_COINCIDENT;
@@ -185,11 +187,11 @@ extern "C" bool fn_80023B28(const RwV3d *center, RwV3d *motion, const RwV3d *edg
                 if (distance != 0) {
                     *distance = hitDistance;
                 }
-                if (contact != 0) {
-                    contact->x = contact->y = contact->z = 0.0f;
+                if (contactPoint != 0) {
+                    contactPoint->x = contactPoint->y = contactPoint->z = 0.0f;
                 }
-                if (end != 0) {
-                    *end = 1;
+                if (atStart != 0) {
+                    *atStart = 1;
                 }
                 return true;
             }
@@ -197,7 +199,7 @@ extern "C" bool fn_80023B28(const RwV3d *center, RwV3d *motion, const RwV3d *edg
         } else if (t > 0.0f) {
             RwV3dSub(&fromEnd, center, edge);
             float hitDistance;
-            if (fn_800245C8(&fromEnd, motion, &hitDistance, radius)) {
+            if (SweepSpherePoint(&fromEnd, motion, &hitDistance, radius)) {
                 if (kind != 0) {
                     if (hitDistance < 0.001f) {
                         *kind = COLLISION_HIT_COINCIDENT;
@@ -208,11 +210,11 @@ extern "C" bool fn_80023B28(const RwV3d *center, RwV3d *motion, const RwV3d *edg
                 if (distance != 0) {
                     *distance = hitDistance;
                 }
-                if (contact != 0) {
-                    *contact = *edge;
+                if (contactPoint != 0) {
+                    *contactPoint = *edge;
                 }
-                if (end != 0) {
-                    *end = 0;
+                if (atStart != 0) {
+                    *atStart = 0;
                 }
                 return true;
             }
@@ -230,12 +232,12 @@ extern "C" bool fn_80023B28(const RwV3d *center, RwV3d *motion, const RwV3d *edg
     inPlane.y = center->y - normal.y * s;
     inPlane.z = center->z - normal.z * s;
     if (planeDistanceSq == radiusSq) {
-        if (fn_80025E2C(&inPlane, motion, edge, &hit)) {
-            if (contact != 0) {
-                *contact = hit;
+        if (IntersectSegments(&inPlane, motion, edge, &hit)) {
+            if (contactPoint != 0) {
+                *contactPoint = hit;
             }
             if (distance != 0) {
-                *distance = fn_80024570(center, &hit);
+                *distance = Distance(center, &hit);
             }
             if (kind != 0) {
                 *kind = COLLISION_HIT_EDGE;
@@ -254,8 +256,8 @@ extern "C" bool fn_80023B28(const RwV3d *center, RwV3d *motion, const RwV3d *edg
     float toEdgeSq = RwV3dDotProduct(&toEdge, &toEdge);
     if (along <= 0.0f) {
         if (RwV3dDotProduct(&inPlane, &inPlane) <= 0.001f + remainingSq) {
-            if (contact != 0) {
-                contact->x = contact->y = contact->z = 0.0f;
+            if (contactPoint != 0) {
+                contactPoint->x = contactPoint->y = contactPoint->z = 0.0f;
             }
             float startDistance = RwV3dLength(center);
             if (distance != 0) {
@@ -268,8 +270,8 @@ extern "C" bool fn_80023B28(const RwV3d *center, RwV3d *motion, const RwV3d *edg
                     *kind = COLLISION_HIT_CORNER;
                 }
             }
-            if (end != 0) {
-                *end = 1;
+            if (atStart != 0) {
+                *atStart = 1;
             }
             motion->x = motion->y = motion->z = 0.0f;
             return true;
@@ -281,10 +283,10 @@ extern "C" bool fn_80023B28(const RwV3d *center, RwV3d *motion, const RwV3d *edg
         RwV3d toEnd;
         RwV3dSub(&toEnd, edge, &inPlane);
         if (RwV3dDotProduct(&toEnd, &toEnd) <= 0.001f + remainingSq) {
-            if (contact != 0) {
-                *contact = *edge;
+            if (contactPoint != 0) {
+                *contactPoint = *edge;
             }
-            float endDistance = fn_80024570(center, edge);
+            float endDistance = Distance(center, edge);
             if (distance != 0) {
                 *distance = endDistance;
             }
@@ -295,8 +297,8 @@ extern "C" bool fn_80023B28(const RwV3d *center, RwV3d *motion, const RwV3d *edg
                     *kind = COLLISION_HIT_CORNER;
                 }
             }
-            if (end != 0) {
-                *end = 0;
+            if (atStart != 0) {
+                *atStart = 0;
             }
             motion->x = motion->y = motion->z = 0.0f;
             return true;
@@ -306,10 +308,10 @@ extern "C" bool fn_80023B28(const RwV3d *center, RwV3d *motion, const RwV3d *edg
         }
     } else {
         if (0.001f + remainingSq >= toEdgeSq) {
-            if (contact != 0) {
-                *contact = nearest;
+            if (contactPoint != 0) {
+                *contactPoint = nearest;
             }
-            float edgeDistance = fn_80024570(center, &nearest);
+            float edgeDistance = Distance(center, &nearest);
             if (distance != 0) {
                 *distance = edgeDistance;
             }
@@ -332,17 +334,17 @@ extern "C" bool fn_80023B28(const RwV3d *center, RwV3d *motion, const RwV3d *edg
     if (remainingSq >= toEdgeSq) {
         inside = true;
     }
-    float scale = fn_80024550(remainingSq / toEdgeSq);
+    float scale = Sqrt(remainingSq / toEdgeSq);
     RwV3dScale(&toEdge, &toEdge, scale);
     RwV3dAdd(&touch, &inPlane, &toEdge);
-    if (!inside && fn_80025E2C(&touch, motion, edge, &hit)) {
-        if (contact != 0) {
-            *contact = hit;
+    if (!inside && IntersectSegments(&touch, motion, edge, &hit)) {
+        if (contactPoint != 0) {
+            *contactPoint = hit;
         }
         RwV3dSub(motion, &hit, &touch);
         if (distance != 0) {
             RwV3dAdd(&moved, center, motion);
-            *distance = fn_80024570(&moved, &hit);
+            *distance = Distance(&moved, &hit);
         }
         if (kind != 0) {
             *kind = COLLISION_HIT_EDGE;
@@ -358,9 +360,9 @@ extern "C" bool fn_80023B28(const RwV3d *center, RwV3d *motion, const RwV3d *edg
     RwV3d endMotion = *motion;
     float startDistance;
     float endDistance;
-    bool hitStart = fn_800245C8(center, &startMotion, &startDistance, radius);
+    bool hitStart = SweepSpherePoint(center, &startMotion, &startDistance, radius);
     RwV3dSub(&endOffset, center, edge);
-    bool hitEnd = fn_800245C8(&endOffset, &endMotion, &endDistance, radius);
+    bool hitEnd = SweepSpherePoint(&endOffset, &endMotion, &endDistance, radius);
     if (hitStart && hitEnd) {
         if (startDistance < endDistance) {
             hitEnd = false;
@@ -370,8 +372,8 @@ extern "C" bool fn_80023B28(const RwV3d *center, RwV3d *motion, const RwV3d *edg
     }
     if (hitStart) {
         *motion = startMotion;
-        if (contact != 0) {
-            contact->x = contact->y = contact->z = 0.0f;
+        if (contactPoint != 0) {
+            contactPoint->x = contactPoint->y = contactPoint->z = 0.0f;
         }
         if (distance != 0) {
             *distance = startDistance;
@@ -379,15 +381,15 @@ extern "C" bool fn_80023B28(const RwV3d *center, RwV3d *motion, const RwV3d *edg
         if (kind != 0) {
             *kind = COLLISION_HIT_CORNER;
         }
-        if (end != 0) {
-            *end = 1;
+        if (atStart != 0) {
+            *atStart = 1;
         }
         return true;
     }
     if (hitEnd) {
         *motion = endMotion;
-        if (contact != 0) {
-            *contact = *edge;
+        if (contactPoint != 0) {
+            *contactPoint = *edge;
         }
         if (distance != 0) {
             *distance = endDistance;
@@ -395,8 +397,8 @@ extern "C" bool fn_80023B28(const RwV3d *center, RwV3d *motion, const RwV3d *edg
         if (kind != 0) {
             *kind = COLLISION_HIT_CORNER;
         }
-        if (end != 0) {
-            *end = 0;
+        if (atStart != 0) {
+            *atStart = 0;
         }
         return true;
     }
@@ -407,12 +409,13 @@ extern "C" bool fn_80023B28(const RwV3d *center, RwV3d *motion, const RwV3d *edg
  * body; see the declaration). It returns false early when the triangle lies outside the box the
  * moving sphere sweeps, when planes or previous leave it out, or when motion does not point towards
  * its front. A sphere that meets the face stops there (COLLISION_HIT_FACE); otherwise the edges and
- * corners nearest the point where it meets the plane are swept with fn_80023B28, and the hit with
- * the shorter remaining motion is kept. */
-bool fn_800221A8(const RwSphere *sphere, RwV3d *motion, RwV3d **corners, RwV3d *contact,
-                 float *distance, CollisionHitKind *kind, int *index, CollisionPlaneList *planes,
-                 float radius, SonicteamUSA::System::Collision::CollisionResultList *previous,
-                 bool useObjectHits) {
+ * corners nearest the point where it meets the plane are swept with SweepSphereEdge, and the hit
+ * with the shorter remaining motion is kept. */
+bool SweepSphereTriangle(const RwSphere *sphere, RwV3d *motion, RwV3d **corners,
+                         RwV3d *contactPoint, float *distance, CollisionHitKind *kind, int *index,
+                         CollisionPlaneList *planes, float radius,
+                         SonicteamUSA::System::Collision::CollisionResultList *previous,
+                         bool useObjectHits) {
     RwV3d rel;
     RwV3d edge1;
     RwV3d edge2;
@@ -611,10 +614,10 @@ checked:
     if (absDistance <= 0.001f + radius) {
         /* The sphere already touches the plane. */
         RwV3dAdd(&onPlane, &rel, &toPlane);
-        fn_80024AA8(&edge1, &edge2, &onPlane, &normal, &u, &v);
+        GetBarycentricCoords(&edge1, &edge2, &onPlane, &normal, &u, &v);
         if (u >= 0.0f && v >= 0.0f && u + v <= 1.0f) {
-            if (contact != 0) {
-                RwV3dAdd(contact, corners[0], &onPlane);
+            if (contactPoint != 0) {
+                RwV3dAdd(contactPoint, corners[0], &onPlane);
             }
             if (distance != 0) {
                 *distance = RwV3dLength(&toPlane);
@@ -647,10 +650,10 @@ checked:
         touch.x = rel.x + moved.x + (toPlane.x - step.x);
         touch.y = rel.y + moved.y + (toPlane.y - step.y);
         touch.z = rel.z + moved.z + (toPlane.z - step.z);
-        fn_80024AA8(&edge1, &edge2, &touch, &normal, &u, &v);
+        GetBarycentricCoords(&edge1, &edge2, &touch, &normal, &u, &v);
         if (u >= 0.0f && v >= 0.0f && u + v <= 1.0f) {
-            if (contact != 0) {
-                RwV3dAdd(contact, corners[0], &touch);
+            if (contactPoint != 0) {
+                RwV3dAdd(contactPoint, corners[0], &touch);
             }
             if (distance != 0) {
                 *distance = radius;
@@ -673,19 +676,19 @@ checked:
         if (v < 0.0f) {
             /* Corner 0: its two edges. */
             RwV3d savedMotion = *motion;
-            RwV3d savedContact;
+            RwV3d savedContactPoint;
             float firstDistance;
             float secondDistance;
             CollisionHitKind savedKind;
-            bool hitFirst =
-                fn_80023B28(&rel, &savedMotion, &edge1, contact, &firstDistance, kind, 0, radius);
+            bool hitFirst = SweepSphereEdge(&rel, &savedMotion, &edge1, contactPoint,
+                                            &firstDistance, kind, 0, radius);
             if (hitFirst == true) {
                 if (index != 0) {
                     *index = 0;
                 }
                 if (firstDistance < radius - 0.001f) {
-                    if (contact != 0) {
-                        RwV3dAdd(contact, contact, corners[0]);
+                    if (contactPoint != 0) {
+                        RwV3dAdd(contactPoint, contactPoint, corners[0]);
                     }
                     if (distance != 0) {
                         *distance = firstDistance;
@@ -693,18 +696,18 @@ checked:
                     *motion = savedMotion;
                     return true;
                 }
-                if (contact != 0) {
-                    savedContact = *contact;
+                if (contactPoint != 0) {
+                    savedContactPoint = *contactPoint;
                 }
                 if (kind != 0) {
                     savedKind = *kind;
                 }
             }
-            bool hitSecond =
-                fn_80023B28(&rel, motion, &edge2, contact, &secondDistance, kind, 0, radius);
+            bool hitSecond = SweepSphereEdge(&rel, motion, &edge2, contactPoint, &secondDistance,
+                                             kind, 0, radius);
             if ((hitSecond && secondDistance < radius - 0.001f) || (!hitFirst && hitSecond)) {
-                if (contact != 0) {
-                    RwV3dAdd(contact, contact, corners[0]);
+                if (contactPoint != 0) {
+                    RwV3dAdd(contactPoint, contactPoint, corners[0]);
                 }
                 if (distance != 0) {
                     *distance = secondDistance;
@@ -718,8 +721,8 @@ checked:
                 return false;
             }
             if (hitFirst && !hitSecond) {
-                if (contact != 0) {
-                    RwV3dAdd(contact, contact, corners[0]);
+                if (contactPoint != 0) {
+                    RwV3dAdd(contactPoint, contactPoint, corners[0]);
                 }
                 if (distance != 0) {
                     *distance = firstDistance;
@@ -729,8 +732,8 @@ checked:
             }
             if (RwV3dDotProduct(&savedMotion, &savedMotion) <= RwV3dDotProduct(motion, motion)) {
                 *motion = savedMotion;
-                if (contact != 0) {
-                    RwV3dAdd(contact, &savedContact, corners[0]);
+                if (contactPoint != 0) {
+                    RwV3dAdd(contactPoint, &savedContactPoint, corners[0]);
                 }
                 if (distance != 0) {
                     *distance = firstDistance;
@@ -742,8 +745,8 @@ checked:
                 if (distance != 0) {
                     *distance = secondDistance;
                 }
-                if (contact != 0) {
-                    RwV3dAdd(contact, contact, corners[0]);
+                if (contactPoint != 0) {
+                    RwV3dAdd(contactPoint, contactPoint, corners[0]);
                 }
                 if (index != 0) {
                     *index = 1;
@@ -753,21 +756,21 @@ checked:
         } else if (u + v > 1.0f) {
             /* Corner 2: the edges to corners 1 and 0. */
             RwV3d savedMotion = *motion;
-            RwV3d savedContact;
+            RwV3d savedContactPoint;
             float firstDistance;
             float secondDistance;
             CollisionHitKind savedKind;
             RwV3dSub(&edge1, &edge1, &edge2);
             RwV3dSub(&rel, &rel, &edge2);
-            bool hitFirst =
-                fn_80023B28(&rel, &savedMotion, &edge1, contact, &firstDistance, kind, 0, radius);
+            bool hitFirst = SweepSphereEdge(&rel, &savedMotion, &edge1, contactPoint,
+                                            &firstDistance, kind, 0, radius);
             if (hitFirst == true) {
                 if (index != 0) {
                     *index = 2;
                 }
                 if (firstDistance < radius - 0.001f) {
-                    if (contact != 0) {
-                        RwV3dAdd(contact, contact, corners[2]);
+                    if (contactPoint != 0) {
+                        RwV3dAdd(contactPoint, contactPoint, corners[2]);
                     }
                     if (distance != 0) {
                         *distance = firstDistance;
@@ -775,19 +778,19 @@ checked:
                     *motion = savedMotion;
                     return true;
                 }
-                if (contact != 0) {
-                    savedContact = *contact;
+                if (contactPoint != 0) {
+                    savedContactPoint = *contactPoint;
                 }
                 if (kind != 0) {
                     savedKind = *kind;
                 }
             }
             RwV3dNegate(&edge2, &edge2);
-            bool hitSecond =
-                fn_80023B28(&rel, motion, &edge2, contact, &secondDistance, kind, 0, radius);
+            bool hitSecond = SweepSphereEdge(&rel, motion, &edge2, contactPoint, &secondDistance,
+                                             kind, 0, radius);
             if ((hitSecond && secondDistance < radius - 0.001f) || (!hitFirst && hitSecond)) {
-                if (contact != 0) {
-                    RwV3dAdd(contact, contact, corners[2]);
+                if (contactPoint != 0) {
+                    RwV3dAdd(contactPoint, contactPoint, corners[2]);
                 }
                 if (distance != 0) {
                     *distance = secondDistance;
@@ -801,8 +804,8 @@ checked:
                 return false;
             }
             if (hitFirst && !hitSecond) {
-                if (contact != 0) {
-                    RwV3dAdd(contact, contact, corners[2]);
+                if (contactPoint != 0) {
+                    RwV3dAdd(contactPoint, contactPoint, corners[2]);
                 }
                 if (distance != 0) {
                     *distance = firstDistance;
@@ -812,8 +815,8 @@ checked:
             }
             if (RwV3dDotProduct(&savedMotion, &savedMotion) <= RwV3dDotProduct(motion, motion)) {
                 *motion = savedMotion;
-                if (contact != 0) {
-                    RwV3dAdd(contact, &savedContact, corners[2]);
+                if (contactPoint != 0) {
+                    RwV3dAdd(contactPoint, &savedContactPoint, corners[2]);
                 }
                 if (distance != 0) {
                     *distance = firstDistance;
@@ -825,8 +828,8 @@ checked:
                 if (distance != 0) {
                     *distance = secondDistance;
                 }
-                if (contact != 0) {
-                    RwV3dAdd(contact, contact, corners[2]);
+                if (contactPoint != 0) {
+                    RwV3dAdd(contactPoint, contactPoint, corners[2]);
                 }
                 if (index != 0) {
                     *index = 1;
@@ -835,14 +838,15 @@ checked:
             return true;
         } else {
             /* The edge from corner 0 to corner 2. */
-            int end;
-            if (fn_80023B28(&rel, motion, &edge2, contact, distance, kind, &end, radius)) {
-                if (contact != 0) {
-                    RwV3dAdd(contact, contact, corners[0]);
+            int atStart;
+            if (SweepSphereEdge(&rel, motion, &edge2, contactPoint, distance, kind, &atStart,
+                                radius)) {
+                if (contactPoint != 0) {
+                    RwV3dAdd(contactPoint, contactPoint, corners[0]);
                 }
                 if (kind != 0 && index != 0) {
                     if (*kind == COLLISION_HIT_CORNER) {
-                        *index = end != 0 ? 0 : 2;
+                        *index = atStart != 0 ? 0 : 2;
                     } else {
                         *index = 1;
                     }
@@ -855,21 +859,21 @@ checked:
         if (u + v > 1.0f) {
             /* Corner 1: the edges to corners 2 and 0. */
             RwV3d savedMotion = *motion;
-            RwV3d savedContact;
+            RwV3d savedContactPoint;
             float firstDistance;
             float secondDistance;
             CollisionHitKind savedKind;
             RwV3dSub(&edge2, &edge2, &edge1);
             RwV3dSub(&rel, &rel, &edge1);
-            bool hitFirst =
-                fn_80023B28(&rel, &savedMotion, &edge2, contact, &firstDistance, kind, 0, radius);
+            bool hitFirst = SweepSphereEdge(&rel, &savedMotion, &edge2, contactPoint,
+                                            &firstDistance, kind, 0, radius);
             if (hitFirst == true) {
                 if (index != 0) {
                     *index = 1;
                 }
                 if (firstDistance < radius - 0.001f) {
-                    if (contact != 0) {
-                        RwV3dAdd(contact, contact, corners[1]);
+                    if (contactPoint != 0) {
+                        RwV3dAdd(contactPoint, contactPoint, corners[1]);
                     }
                     if (distance != 0) {
                         *distance = firstDistance;
@@ -877,19 +881,19 @@ checked:
                     *motion = savedMotion;
                     return true;
                 }
-                if (contact != 0) {
-                    savedContact = *contact;
+                if (contactPoint != 0) {
+                    savedContactPoint = *contactPoint;
                 }
                 if (kind != 0) {
                     savedKind = *kind;
                 }
             }
             RwV3dNegate(&edge1, &edge1);
-            bool hitSecond =
-                fn_80023B28(&rel, motion, &edge1, contact, &secondDistance, kind, 0, radius);
+            bool hitSecond = SweepSphereEdge(&rel, motion, &edge1, contactPoint, &secondDistance,
+                                             kind, 0, radius);
             if ((hitSecond && secondDistance < radius - 0.001f) || (!hitFirst && hitSecond)) {
-                if (contact != 0) {
-                    RwV3dAdd(contact, contact, corners[1]);
+                if (contactPoint != 0) {
+                    RwV3dAdd(contactPoint, contactPoint, corners[1]);
                 }
                 if (distance != 0) {
                     *distance = secondDistance;
@@ -903,8 +907,8 @@ checked:
                 return false;
             }
             if (hitFirst && !hitSecond) {
-                if (contact != 0) {
-                    RwV3dAdd(contact, contact, corners[1]);
+                if (contactPoint != 0) {
+                    RwV3dAdd(contactPoint, contactPoint, corners[1]);
                 }
                 if (distance != 0) {
                     *distance = firstDistance;
@@ -914,8 +918,8 @@ checked:
             }
             if (RwV3dDotProduct(&savedMotion, &savedMotion) <= RwV3dDotProduct(motion, motion)) {
                 *motion = savedMotion;
-                if (contact != 0) {
-                    RwV3dAdd(contact, &savedContact, corners[1]);
+                if (contactPoint != 0) {
+                    RwV3dAdd(contactPoint, &savedContactPoint, corners[1]);
                 }
                 if (distance != 0) {
                     *distance = firstDistance;
@@ -927,8 +931,8 @@ checked:
                 if (distance != 0) {
                     *distance = secondDistance;
                 }
-                if (contact != 0) {
-                    RwV3dAdd(contact, contact, corners[1]);
+                if (contactPoint != 0) {
+                    RwV3dAdd(contactPoint, contactPoint, corners[1]);
                 }
                 if (index != 0) {
                     *index = 0;
@@ -937,14 +941,15 @@ checked:
             return true;
         } else {
             /* The edge from corner 0 to corner 1. */
-            int end;
-            if (fn_80023B28(&rel, motion, &edge1, contact, distance, kind, &end, radius)) {
-                if (contact != 0) {
-                    RwV3dAdd(contact, contact, corners[0]);
+            int atStart;
+            if (SweepSphereEdge(&rel, motion, &edge1, contactPoint, distance, kind, &atStart,
+                                radius)) {
+                if (contactPoint != 0) {
+                    RwV3dAdd(contactPoint, contactPoint, corners[0]);
                 }
                 if (kind != 0 && index != 0) {
                     if (*kind == COLLISION_HIT_CORNER) {
-                        *index = end != 0 ? 0 : 1;
+                        *index = atStart != 0 ? 0 : 1;
                     } else {
                         *index = 0;
                     }
@@ -955,16 +960,16 @@ checked:
         }
     } else if (u + v > 1.0f) {
         /* The edge from corner 1 to corner 2. */
-        int end;
+        int atStart;
         RwV3dSub(&edge2, &edge2, &edge1);
         RwV3dSub(&rel, &rel, &edge1);
-        if (fn_80023B28(&rel, motion, &edge2, contact, distance, kind, &end, radius)) {
-            if (contact != 0) {
-                RwV3dAdd(contact, contact, corners[1]);
+        if (SweepSphereEdge(&rel, motion, &edge2, contactPoint, distance, kind, &atStart, radius)) {
+            if (contactPoint != 0) {
+                RwV3dAdd(contactPoint, contactPoint, corners[1]);
             }
             if (kind != 0 && index != 0) {
                 if (*kind == COLLISION_HIT_CORNER) {
-                    *index = end != 0 ? 1 : 2;
+                    *index = atStart != 0 ? 1 : 2;
                 } else {
                     *index = 2;
                 }

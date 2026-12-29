@@ -13,7 +13,6 @@ class CharCommand;
 class CollisionEffect;
 struct RpClump;
 struct RwFrame;
-struct UnkSphere_80021C04;
 
 namespace SonicteamUSA {
 namespace System {
@@ -263,7 +262,8 @@ class TVehicleCarMove {
                      const Vector3 *normal, float dt);
     int fn_801BB698() const;
     void fn_801BB750();
-    void fn_801BBFB0(UnkSphere_80021C04 *sphere, Vector3 *motion, const UnkSphere_80021C04 *other);
+    void fn_801BBFB0(Sonicteam::System::Geometry::Sphere *sphere, Vector3 *motion,
+                     const Sonicteam::System::Geometry::Sphere *other);
     void fn_801BC224(RpClump *clump);
     void fn_801BB3A8();
     void fn_801BB3F0(float dt);

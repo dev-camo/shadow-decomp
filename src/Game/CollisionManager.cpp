@@ -15,12 +15,14 @@
 #include "Game/CharaColliManager.h"
 #include "Game/LandManager.h"
 #include "Game/Geometry.h"
+#include "Game/SphereTriangle.h"
 #include "rw/rpcollis.h"
 #include "rw/rpusrdat.h"
 #include "rw/rpworld.h"
 #include <cmath>
 
 using Sonicteam::System::Geometry::Line;
+using Sonicteam::System::Geometry::Sphere;
 using SonicteamUSA::System::Collision::CollisionDetail;
 using SonicteamUSA::System::Collision::CollisionFilter;
 using SonicteamUSA::System::Collision::CollisionFilterRecord;
@@ -137,9 +139,8 @@ CollisionResult *CollisionManager::FindNearestHit(const Line *segment, int flags
 
 Line::Line(const Line &other) : start(other.start), end(other.end) {}
 
-CollisionResultList *CollisionManager::FindHits(const UnkSphere_80021C04 *sphere, int flags,
-                                                int group, CollisionFilter filter,
-                                                std::intptr_t context,
+CollisionResultList *CollisionManager::FindHits(const Sphere *sphere, int flags, int group,
+                                                CollisionFilter filter, std::intptr_t context,
                                                 CollisionResultList *negativeHits) {
     CollisionResultList *hits = 0;
     if (flags & 1) {
@@ -164,12 +165,10 @@ CollisionResultList *CollisionManager::FindHits(const UnkSphere_80021C04 *sphere
     return hits;
 }
 
-CollisionResultList *CollisionManager::FindHitsAlongMotion(const UnkSphere_80021C04 *sphere,
-                                                           Vector3 *motion, int flags, int group,
-                                                           CollisionResultList *previous,
-                                                           CollisionFilter filter,
-                                                           std::intptr_t context,
-                                                           bool skipHitObjects) {
+CollisionResultList *
+CollisionManager::FindHitsAlongMotion(const Sphere *sphere, Vector3 *motion, int flags, int group,
+                                      CollisionResultList *previous, CollisionFilter filter,
+                                      std::intptr_t context, bool skipHitObjects) {
     CollisionResultList *hits = 0;
     if (flags & 1) {
         UnkHandle_80039ED4 handle = TBlockManage::GetHandle(0);
@@ -188,7 +187,7 @@ CollisionResultList *CollisionManager::FindHitsAlongMotion(const UnkSphere_80021
         }
     }
     if (flags & 2) {
-        UnkSphere_80021C04 moved(&sphere->m_center, sphere->m_radius);
+        Sphere moved(&sphere->center, sphere->radius);
         if (skipHitObjects) {
             hits = CharaColliManagerSingleton::Instance()->FindHitsAlongMotion(
                 &moved, motion, group, true, hits, filter, context, g_noAttack, previous);
@@ -245,14 +244,15 @@ CollisionResult *CollisionManager::FindNearestHitInWorld(RpWorld *rpWorld, const
     return result;
 }
 
-CollisionResultList *
-CollisionManager::FindHitsInWorld(RpWorld *rpWorld, const UnkSphere_80021C04 *sphere,
-                                  CollisionFilter filter, std::intptr_t context,
-                                  CollisionResultList *hits, CollisionResultList *negativeHits) {
+CollisionResultList *CollisionManager::FindHitsInWorld(RpWorld *rpWorld, const Sphere *sphere,
+                                                       CollisionFilter filter,
+                                                       std::intptr_t context,
+                                                       CollisionResultList *hits,
+                                                       CollisionResultList *negativeHits) {
     RwSphere bounds;
     RpIntersection intersection;
-    bounds.center = ToRwV3d(sphere->m_center);
-    bounds.radius = sphere->m_radius;
+    bounds.center = ToRwV3d(sphere->center);
+    bounds.radius = sphere->radius;
     intersection.type = rpINTERSECTSPHERE;
     intersection.t.sphere = bounds;
     s_hits = hits;
@@ -263,19 +263,17 @@ CollisionManager::FindHitsInWorld(RpWorld *rpWorld, const UnkSphere_80021C04 *sp
     return s_hits;
 }
 
-CollisionResultList *
-CollisionManager::FindHitsAlongMotionInWorld(RpWorld *rpWorld, const UnkSphere_80021C04 *sphere,
-                                             Vector3 *motion, CollisionResultList *previous,
-                                             CollisionFilter filter, std::intptr_t context,
-                                             CollisionResultList *hits, bool useObjectHits) {
+CollisionResultList *CollisionManager::FindHitsAlongMotionInWorld(
+    RpWorld *rpWorld, const Sphere *sphere, Vector3 *motion, CollisionResultList *previous,
+    CollisionFilter filter, std::intptr_t context, CollisionResultList *hits, bool useObjectHits) {
     if (motion->LengthSquared() < 0.0001f * 0.0001f) {
         *motion = Vector3(0.0f, 0.0f, 0.0f);
         return FindHitsInWorld(rpWorld, sphere, filter, context, hits, 0);
     }
     RwSphere bounds;
     RwV3d step;
-    bounds.center = ToRwV3d(sphere->m_center);
-    bounds.radius = sphere->m_radius;
+    bounds.center = ToRwV3d(sphere->center);
+    bounds.radius = sphere->radius;
     step = ToRwV3d(*motion);
     hits = SweepSphereInWorld(rpWorld, &bounds, &step, 0, previous, filter, context, hits,
                               useObjectHits, bounds.radius);
@@ -628,12 +626,12 @@ static inline float SquaredLength(const RwV3d *vector) {
 
 /* Collects the land's triangles that the sphere meets while it moves by motion (name inferred). It
  * walks the world's sectors and the branches of their collision trees that the box swept by the
- * sphere meets, and passes each triangle that filter accepts to fn_800221A8. planes, previous and
- * useObjectHits limit what counts as a hit there (see its declaration). A hit shortens motion:
- * after a branch with a hit the box is rebuilt for the tree walks of later sectors, and after such
- * a sector the world walk's own copy of it is rebuilt too. When a hit leaves motion shorter than
- * 0.001 the sphere rests: hits is deleted and set to null, and the remaining triangles go to
- * fn_80024AC8 with the motion it started with. Each hit becomes a new RangeTriangle,
+ * sphere meets, and passes each triangle that filter accepts to SweepSphereTriangle. planes,
+ * previous and useObjectHits limit what counts as a hit there (see its declaration). A hit shortens
+ * motion: after a branch with a hit the box is rebuilt for the tree walks of later sectors, and
+ * after such a sector the world walk's own copy of it is rebuilt too. When a hit leaves motion
+ * shorter than 0.001 the sphere rests: hits is deleted and set to null, and the remaining triangles
+ * go to TestSphereTriangle with the motion it started with. Each hit becomes a new RangeTriangle,
  * CollisionDetail and CollisionResult, inserted into hits with InsertNearest while moving or
  * InsertBySortKey once resting; the first one creates the list. Returns hits. rpWorld, sphere and
  * motion must be valid and a new list is used without a null check. A sector with any user data
@@ -699,12 +697,13 @@ CollisionManager::SweepSphereInWorld(RpWorld *rpWorld, RwSphere *sphere, RwV3d *
 
                 bool found;
                 if (resting) {
-                    found =
-                        fn_80024AC8(sphere, corners, &contactPoint, &distance, &kind, &index,
-                                    planes, previous, radius, &startMotion, useObjectHits, false);
+                    found = TestSphereTriangle(sphere, corners, &contactPoint, &distance, &kind,
+                                               &index, planes, previous, radius, &startMotion,
+                                               useObjectHits, false);
                 } else {
-                    found = fn_800221A8(sphere, motion, corners, &contactPoint, &distance, &kind,
-                                        &index, planes, radius, previous, useObjectHits);
+                    found =
+                        SweepSphereTriangle(sphere, motion, corners, &contactPoint, &distance,
+                                            &kind, &index, planes, radius, previous, useObjectHits);
                 }
                 if (!found) {
                     continue;

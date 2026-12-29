@@ -23,11 +23,6 @@ Render::Render(Task *owner, void (*drawFunction)()) {
     m_drawFunction = drawFunction;
 }
 
-/* The game's linked copy of UnkSphere_80021C04::UnkSphere_80021C04() sits here at USA 0x8004E6CC
- * (kept here rather than inline in the header to avoid emitting extra weak copies in other
- * callers). */
-UnkSphere_80021C04::UnkSphere_80021C04() {}
-
 Render::Render(Task *parent, Task *owner, void (*drawFunction)()) {
     m_owner = owner;
     m_drawFunction = drawFunction;

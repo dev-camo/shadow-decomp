@@ -19,7 +19,7 @@ class EnemyWallProbe : public EnemyReferer {
     bool IsTouchingWall() const;
     const Vector3 &GetDisplacement() const;
 
-    /* 0x04 */ UnkSphere_80021C04 m_sphere;
+    /* 0x04 */ Sonicteam::System::Geometry::Sphere m_sphere;
     /* 0x14 */ Vector3 m_displacement;
     /* 0x20 */ FlagHistory m_contact;
 };

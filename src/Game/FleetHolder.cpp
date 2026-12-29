@@ -28,7 +28,7 @@
 #include "Game/Target.h"
 #include "Game/RangeBase.h"
 #include "Game/CommonBomb.h"
-#include "Game/UnkSphere_80021C04.h"
+#include "Game/Geometry.h"
 #include "Game/CollisionManager.h"
 #include "Game/AttackCallback.h"
 #include "boost/weak_ptr.hpp"
@@ -59,6 +59,7 @@
 #include <cmath>
 
 using Sonicteam::System::Geometry::Line;
+using Sonicteam::System::Geometry::Sphere;
 using SonicteamUSA::System::Camera::CameraManager;
 using SonicteamUSA::System::Collision::CollisionResultIterator;
 
@@ -218,7 +219,7 @@ void EggCannonBullet::Update(float dt) {
     boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> probe =
         m_model->GetCollision("CannonBulletColli").lock();
     if (probe) {
-        UnkSphere_80021C04 sphere(&m_charInfo->m_position, s_bulletRadius);
+        Sphere sphere(&m_charInfo->m_position, s_bulletRadius);
         Vector3 motion(m_charInfo->m_velocity);
         boost::shared_ptr<SonicteamUSA::System::Collision::CollisionResultList> hits(
             CollisionManagerSingleton::Instance()->FindHitsAlongMotion(

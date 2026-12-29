@@ -21,6 +21,7 @@
 #include <rw/rpworld.h>
 
 using Sonicteam::System::Geometry::Line;
+using Sonicteam::System::Geometry::Sphere;
 using SonicteamUSA::System::DebugDispBase;
 
 typedef std::list<DebugDispBase *> DebugDispList;
@@ -205,8 +206,8 @@ using SonicteamUSA::System::DebugDispCylinder;
 using SonicteamUSA::System::DebugDispLine;
 using SonicteamUSA::System::DebugDispSphere;
 
-void DrawDebugSphere(const UnkSphere_80021C04 &sphere, const ColorARGB &color) {
-    DrawDebugSphere(sphere.m_center, color, sphere.m_radius);
+void DrawDebugSphere(const Sphere &sphere, const ColorARGB &color) {
+    DrawDebugSphere(sphere.center, color, sphere.radius);
 }
 
 void DrawDebugSphere(const Vector3 &center, const ColorARGB &color, float radius) {

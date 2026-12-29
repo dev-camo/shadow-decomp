@@ -27,6 +27,7 @@
 #include "rw/rwcore.h"
 #include "layout_check.h"
 
+using Sonicteam::System::Geometry::Sphere;
 using SonicteamUSA::System::Camera::CameraManager;
 using SonicteamUSA::System::Camera::CameraScreenManager;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
@@ -114,7 +115,7 @@ void RainEffect::Create(SetAdapter *owner) {
 }
 
 void RainEffect::UpdateBody(float dt) {
-    UnkSphere_80021C04 sphere(&CameraManager::Instance()->GetEye(0), 0.0f);
+    Sphere sphere(&CameraManager::Instance()->GetEye(0), 0.0f);
 
     if (CharaColliManagerSingleton::Instance()->IsHit(&sphere, m_probe, 0)) {
         if (m_state == 0) {

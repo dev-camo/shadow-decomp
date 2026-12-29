@@ -14,6 +14,7 @@
 #include "Game/NearZero.h"
 
 using Sonicteam::System::Geometry::Line;
+using Sonicteam::System::Geometry::Sphere;
 
 namespace PJSCamera {
 
@@ -44,7 +45,7 @@ bool SetCameraTrigger::CheckHit(boost::shared_ptr<CharInfo> charInfo,
             return CharaColliManagerSingleton::Instance()->IsHit(&segment, m_colli, 0);
         }
     } else {
-        UnkSphere_80021C04 sphere(&charInfo->m_position, 0.0f);
+        Sphere sphere(&charInfo->m_position, 0.0f);
 
         return CharaColliManagerSingleton::Instance()->IsHit(&sphere, m_colli, 0);
     }

@@ -30,6 +30,7 @@
 using PJSCamera::CameraModeGeneral;
 using PJSCamera::GeneralImpl;
 using Sonicteam::System::Geometry::Line;
+using Sonicteam::System::Geometry::Sphere;
 using SonicteamUSA::System::Camera::CameraManager;
 using SonicteamUSA::System::Camera::CameraMode;
 using SonicteamUSA::System::Camera::CameraModeParam;
@@ -553,7 +554,7 @@ bool GeneralImpl::PlaceEye(const Vector3 &direction, const Vector3 &center, floa
     offset += m_target->m_worldUp * *m_maxHeight;
 
     Vector3 eye(center + offset);
-    UnkSphere_80021C04 sphere(&center, s_eyeRadius);
+    Sphere sphere(&center, s_eyeRadius);
     /* The query shortens motion to the part of the way that is free. */
     Vector3 motion(offset);
     boost::shared_ptr<CollisionResultList> list(

@@ -2,9 +2,9 @@
 #define GAME_RENDER_H
 
 #include "Game/Callback.h"
+#include "Game/Geometry.h"
 #include "Game/RenderLevel.h"
 #include "Game/Singleton.h"
-#include "Game/UnkSphere_80021C04.h"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
 #include <dolphin/types.h>
@@ -38,7 +38,7 @@ class Render {
     /* Marks the layer's task finished. */
     ~Render();
 
-    /* 0x00 */ UnkSphere_80021C04 m_sphere; /* not used */
+    /* 0x00 */ Sonicteam::System::Geometry::Sphere m_sphere; /* not used */
     /* Called when the layer is drawn, before m_drawCallback. The functions that DebugDisp passes
      * read no arguments and return no value, so the signature is inferred. */
     /* 0x10 */ void (*m_drawFunction)();

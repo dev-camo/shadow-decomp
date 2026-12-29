@@ -52,8 +52,8 @@ CHECK_SIZEOF(BossTargetDesc, 0xC);
 
 /* The optional record at BossParamTable::pushSphere (null-tested at 0x80179118; type and member
  * names inferred): a sphere's centre and radius. BossCharaColli transforms *center by the boss's
- * matrix (0x8017917C) and passes the result and radius (0x80179198) to the UnkSphere_80021C04
- * constructor; the HEAVY_DOG_0410 unit's record is an 8-byte object in .sdata. */
+ * matrix (0x8017917C) and passes the result and radius (0x80179198) to the Sphere constructor; the
+ * HEAVY_DOG_0410 unit's record is an 8-byte object in .sdata. */
 struct BossPushSphereDesc {
     /* 0x00 */ Vector3 *center;
     /* 0x04 */ float radius;

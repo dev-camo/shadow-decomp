@@ -7,6 +7,7 @@
 #include "Game/CollisionResultPool.h"
 
 using Sonicteam::System::Geometry::Line;
+using Sonicteam::System::Geometry::Sphere;
 using SonicteamUSA::System::Collision::CollisionDetail;
 using SonicteamUSA::System::Collision::CollisionFilter;
 using SonicteamUSA::System::Collision::CollisionFilterRecord;
@@ -100,11 +101,11 @@ RangeBase *CharaColliBody::UnkSlot23(const Line *segment, CollisionHitInfo *info
     return 0;
 }
 
-RangeBase *CharaColliBody::UnkSlot24(const UnkSphere_80021C04 *sphere, CollisionHitInfo *info,
+RangeBase *CharaColliBody::UnkSlot24(const Sphere *sphere, CollisionHitInfo *info,
                                      CollisionFilter filter, std::intptr_t context) {
     UnkSlot32();
     RangeBase *range = UnkSlot8(0);
-    float radius = field_0x8 + sphere->m_radius;
+    float radius = field_0x8 + sphere->radius;
 
     if (filter != 0) {
         CollisionFilterRecord record = {0, range, this, range->flags, context};
@@ -113,7 +114,7 @@ RangeBase *CharaColliBody::UnkSlot24(const UnkSphere_80021C04 *sphere, Collision
         }
     }
 
-    if (DistanceSquared(*GetPosition(), sphere->m_center) > radius * radius) {
+    if (DistanceSquared(*GetPosition(), sphere->center) > radius * radius) {
         return 0;
     }
 
@@ -124,12 +125,11 @@ RangeBase *CharaColliBody::UnkSlot24(const UnkSphere_80021C04 *sphere, Collision
     return 0;
 }
 
-RangeBase *CharaColliBody::UnkSlot25(const UnkSphere_80021C04 *sphere, Vector3 *motion,
-                                     CollisionHitInfo *info, CollisionFilter filter,
-                                     std::intptr_t context) {
+RangeBase *CharaColliBody::UnkSlot25(const Sphere *sphere, Vector3 *motion, CollisionHitInfo *info,
+                                     CollisionFilter filter, std::intptr_t context) {
     UnkSlot32();
     RangeBase *range = UnkSlot8(0);
-    float radius = field_0x8 + sphere->m_radius;
+    float radius = field_0x8 + sphere->radius;
 
     if (filter != 0) {
         CollisionFilterRecord record = {0, range, this, range->flags, context};
@@ -140,9 +140,9 @@ RangeBase *CharaColliBody::UnkSlot25(const UnkSphere_80021C04 *sphere, Vector3 *
 
     /* radius already includes the sphere's radius, which is added a second time here (as in the
      * original). */
-    Line path(sphere->m_center, sphere->m_center + *motion);
+    Line path(sphere->center, sphere->center + *motion);
     if (DistanceSquaredToSegment(GetPosition(), &path, 0) >
-        (radius + sphere->m_radius) * (radius + sphere->m_radius)) {
+        (radius + sphere->radius) * (radius + sphere->radius)) {
         return 0;
     }
 

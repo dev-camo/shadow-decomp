@@ -13,7 +13,6 @@
 
 struct RpCollisionTriangle;
 struct Angle3;
-struct UnkSphere_80021C04;
 
 namespace SonicteamUSA {
 namespace System {
@@ -55,8 +54,9 @@ class RangeTriangle : public RangeBase {
                            Collision::CollisionHitInfo *info);
     virtual bool UnkSlot11(const Sonicteam::System::Geometry::Line *segment,
                            Collision::CollisionHitInfo *info);
-    virtual bool UnkSlot12(const UnkSphere_80021C04 &sphere, Collision::CollisionHitInfo *info);
-    virtual bool UnkSlot13(const UnkSphere_80021C04 *sphere, Vector3 *motion,
+    virtual bool UnkSlot12(const Sonicteam::System::Geometry::Sphere &sphere,
+                           Collision::CollisionHitInfo *info);
+    virtual bool UnkSlot13(const Sonicteam::System::Geometry::Sphere *sphere, Vector3 *motion,
                            Collision::CollisionHitInfo *info);
     virtual bool UnkSlot16(RangeBase *other);
     virtual bool UnkSlot17(RangeBase *other, Collision::CollisionHitInfo *info,

@@ -10,7 +10,6 @@
 #include "Game/CollisionResultList.h"
 #include "Game/CullingGroup.h"
 #include "Game/RotateOrder.h"
-#include "Game/UnkSphere_80021C04.h"
 #include "Game/Geometry.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
@@ -196,27 +195,25 @@ class CharaColliManager {
                                                boost::weak_ptr<CharaColliAttack> attack);
     /* Whether sphere hits the object. False when it has expired or is not active; the rest is as
      * for a segment. */
-    bool IsHit(const UnkSphere_80021C04 *sphere, boost::weak_ptr<CharaColliBase> collision,
-               Collision::CollisionHitInfo *info);
+    bool IsHit(const Sonicteam::System::Geometry::Sphere *sphere,
+               boost::weak_ptr<CharaColliBase> collision, Collision::CollisionHitInfo *info);
     /* FindHits for a sphere. */
-    Collision::CollisionResultList *FindHits(const UnkSphere_80021C04 *sphere, u32 group,
-                                             bool withDetail, Collision::CollisionResultList *hits,
-                                             Collision::CollisionFilter filter,
-                                             std::intptr_t context,
-                                             boost::weak_ptr<CharaColliAttack> attack);
+    Collision::CollisionResultList *
+    FindHits(const Sonicteam::System::Geometry::Sphere *sphere, u32 group, bool withDetail,
+             Collision::CollisionResultList *hits, Collision::CollisionFilter filter,
+             std::intptr_t context, boost::weak_ptr<CharaColliAttack> attack);
     /* FindHits for a sphere that moves along motion, which the tests shorten to the way up to the
      * hit. The objects that previous holds are skipped (previous can be null). With withDetail set,
      * the results are ordered by the squared length of the way, and a new one drops those whose
      * value is more than 0.001 above its own (CollisionResultList::InsertNearest). When a hit
      * leaves no way at all, the results so far are dropped and the remaining objects are tested
      * with the sphere in place. */
-    Collision::CollisionResultList *FindHitsAlongMotion(const UnkSphere_80021C04 *sphere,
-                                                        Vector3 *motion, u32 group, bool withDetail,
-                                                        Collision::CollisionResultList *hits,
-                                                        Collision::CollisionFilter filter,
-                                                        std::intptr_t context,
-                                                        boost::weak_ptr<CharaColliAttack> attack,
-                                                        Collision::CollisionResultList *previous);
+    Collision::CollisionResultList *
+    FindHitsAlongMotion(const Sonicteam::System::Geometry::Sphere *sphere, Vector3 *motion,
+                        u32 group, bool withDetail, Collision::CollisionResultList *hits,
+                        Collision::CollisionFilter filter, std::intptr_t context,
+                        boost::weak_ptr<CharaColliAttack> attack,
+                        Collision::CollisionResultList *previous);
 
     /* Adds collision to the list of its group. Only this class's functions call it. */
     void Add(boost::shared_ptr<CharaColliBase> collision);
@@ -280,21 +277,6 @@ typedef Sonicteam::System::Singleton<
     SonicteamUSA::System::CharaColli::CharaColliManager,
     Sonicteam::System::CreateStatic<SonicteamUSA::System::CharaColli::CharaColliManager> >
     CharaColliManagerSingleton;
-
-extern "C" {
-/* Clips motion, the movement of a point at offset from the centre of a sphere of the given radius,
- * so that the point stops at the sphere's surface (behaviour inferred from its body). When offset
- * already lies within the radius (its squared length at most the squared radius plus 0.001) it
- * zeroes motion, stores the length of offset in distance when distance is not null and returns
- * true. When motion does not point towards the centre it returns false. Otherwise it solves for
- * where the point meets the surface (SolveQuadratic); when a solution lies in [0, 1] it stores the
- * radius in distance (when not null), scales motion down to it and returns true, else it returns
- * false. */
-bool fn_800245C8(const RwV3d *offset, RwV3d *motion, float *distance, float radius);
-/* Moves point along motion and stores in result where it meets the segment from the origin to axis,
- * returning whether it does (the RwV3d counterpart of fn_800259C0; behaviour from its body). */
-bool fn_80025E2C(const RwV3d *point, const RwV3d *motion, const RwV3d *axis, RwV3d *result);
-}
 
 /* Returns the vector as a Vector3 (name inferred). */
 inline Vector3 ToVector3(const RwV3d *vector) {

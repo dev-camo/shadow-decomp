@@ -26,6 +26,7 @@
 #include "layout_check.h"
 
 using Effect::System::EffectElement;
+using Sonicteam::System::Geometry::Sphere;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
@@ -71,7 +72,7 @@ static bool SweepSphere(Vector3 *position, const Vector3 &move, u32 flags, int g
                         const boost::shared_ptr<CharaColliBase> &ignored,
                         const boost::shared_ptr<CharaColliAttack> &attack, float radius) {
     CollisionManager *collisionManager = CollisionManagerSingleton::Instance();
-    UnkSphere_80021C04 sphere(position, radius);
+    Sphere sphere(position, radius);
     Vector3 motion = move;
     SweepFilterParam filterParam;
 
@@ -87,7 +88,7 @@ static bool SweepSphere(Vector3 *position, const Vector3 &move, u32 flags, int g
         &sphere, &motion, COLLISION_QUERY_ALL, group, 0, IsSweepTarget,
         reinterpret_cast<std::intptr_t>(&filterParam), false);
 
-    sphere.m_center += motion;
+    sphere.center += motion;
 
     if (hits != 0) {
         hit = true;
@@ -98,7 +99,7 @@ static bool SweepSphere(Vector3 *position, const Vector3 &move, u32 flags, int g
         delete hits;
     }
 
-    *position = sphere.m_center;
+    *position = sphere.center;
     return hit;
 }
 

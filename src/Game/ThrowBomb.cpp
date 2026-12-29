@@ -53,6 +53,7 @@
 #include "layout_check.h"
 
 using Effect::System::EffectElement;
+using Sonicteam::System::Geometry::Sphere;
 using SonicteamUSA::System::Camera::CameraManager;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
@@ -465,7 +466,7 @@ void ThrowBombImpl::UpdateContacts() {
         m_contacts = 0;
     }
 
-    UnkSphere_80021C04 sphere(&m_charInfo->m_position, s_radius);
+    Sphere sphere(&m_charInfo->m_position, s_radius);
 
     m_contacts = CollisionManagerSingleton::Instance()->FindHits(
         &sphere, COLLISION_QUERY_OBJECTS, CULLING_GROUP_1, IsBombTarget,
@@ -515,7 +516,7 @@ void ThrowBombImpl::Release(const Vector3 *velocity) {
 }
 
 void ThrowBombImpl::Sweep(float dt) {
-    UnkSphere_80021C04 sphere(&m_prevPosition, s_radius);
+    Sphere sphere(&m_prevPosition, s_radius);
     Vector3 motion = m_charInfo->m_position - m_prevPosition;
     int hits = 0;
     CollisionResultList *list;
@@ -544,7 +545,7 @@ void ThrowBombImpl::Sweep(float dt) {
             Vector3 normal = detail->GetFaceNormal();
             Vector3 point = detail->GetPoint();
 
-            sphere.m_center = point + normal * (0.001f + (0.001f + sphere.m_radius));
+            sphere.center = point + normal * (0.001f + (0.001f + sphere.radius));
 
             Vector3 travelled = previousMotion - motion;
             Vector3 normalVelocity;
@@ -607,7 +608,7 @@ void ThrowBombImpl::Sweep(float dt) {
             delete m_contacts;
             m_contacts = 0;
         }
-        m_charInfo->m_position = sphere.m_center + motion;
+        m_charInfo->m_position = sphere.center + motion;
         if (bounced) {
             AudioManager::Instance()->Play(SE_EN056_BOMBOUNCE, &m_charInfo->m_position, 0,
                                            SE_OPTION_POSITION);
