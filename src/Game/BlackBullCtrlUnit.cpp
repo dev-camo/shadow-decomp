@@ -15,7 +15,7 @@
 #include "Game/UnkBossCharaColliImpl_8017956C.h"
 #include "Game/GameState.h"
 #include "Game/StageStatus.h"
-#include "Game/UnkPtrList_80028B30.h"
+#include "Game/SharedList.h"
 #include "Game/SafeAcos.h"
 #include "Game/MotionControl.h"
 #include "Game/CollisionManager.h"
@@ -138,7 +138,7 @@ BlackBullCtrlUnit_AttackCallback::BlackBullCtrlUnit_AttackCallback(BlackBullVarP
     : BossCtrlUnit(param), BlackBullCtrlUnit(param) {
     m_phase = PHASE_PRE_MODE;
 
-    UnkPtrList_80028B30<CharaColliBase>::Iterator it;
+    SharedList<CharaColliBase>::Iterator it;
     int i;
     for (it = m_blackBullParam->m_charaColli->m_probes.Begin(), i = 0;
          it != m_blackBullParam->m_charaColli->m_probes.End(); it++, i++) {

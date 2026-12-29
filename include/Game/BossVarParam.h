@@ -18,7 +18,7 @@ class UnkBossTargetImpl_8017B218;
 struct RpClump;
 struct MaterialParam;
 struct _stMtnPlayWork;
-template <class T> class UnkPtrList_80028B30;
+template <class T> class SharedList;
 
 /* The parameter tables that a boss's Init stores in BossVarParam::m_paramTable (type and member
  * names are inferred from BossCharaColli, BossMotion, BossRender and BossTarget). */
@@ -159,7 +159,7 @@ struct BossVarParam {
     /* 0x64 */ UnkBossTargetImpl_8017B218 *m_bossTarget;
     /* The control unit list of BossCtrl's object, which stores its address here (0x8017A13C) and
      * clears it in its destructor (0x80179FE0). */
-    /* 0x68 */ UnkPtrList_80028B30<BossCtrlUnit> *m_ctrlUnits;
+    /* 0x68 */ SharedList<BossCtrlUnit> *m_ctrlUnits;
     /* The pointee type is inferred: boss code converts this pointer to a shared pointer to
      * EffectLaunchInfo for EffectManager::Create, and each boss's Init copies the shared launcher
      * (g_bossEffectLaunchInfo) into it. */

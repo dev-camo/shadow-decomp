@@ -72,8 +72,8 @@ class TTextureChange : public Task, public HandleUser {
     virtual void Update(float dt);
 
     /* Does not check the result of new. */
-    static UnkHandle_80039ED4 Create(UnkTextureAnimDesc_8004F22C *descs, int count,
-                                     const char *name, Task *parent);
+    static Handle Create(UnkTextureAnimDesc_8004F22C *descs, int count, const char *name,
+                         Task *parent);
 
     /* Clears the table and adds an entry for each of the count descriptors. Does not check count
      * against 32. */

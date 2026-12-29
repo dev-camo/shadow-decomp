@@ -68,8 +68,8 @@ CollisionResultList *CollisionManager::FindHits(const Line *segment, int flags, 
                                                 CollisionFilter filter, std::intptr_t context) {
     CollisionResultList *hits = 0;
     if (flags & 1) {
-        UnkHandle_80039ED4 handle = TBlockManage::GetHandle(0);
-        TBlockManage *blockManager = static_cast<TBlockManage *>(fn_80045A98(handle));
+        Handle handle = TBlockManage::GetSlotHandle(0);
+        TBlockManage *blockManager = static_cast<TBlockManage *>(FindHandleUser(handle));
         if (blockManager != 0) {
             const s16 *entry = blockManager->m_loadedBlocks;
             int index;
@@ -102,8 +102,8 @@ CollisionResult *CollisionManager::FindNearestHit(const Line *segment, int flags
     Line line(*segment);
     CollisionResult *nearest = 0;
     if (flags & 1) {
-        UnkHandle_80039ED4 handle = TBlockManage::GetHandle(0);
-        TBlockManage *blockManager = static_cast<TBlockManage *>(fn_80045A98(handle));
+        Handle handle = TBlockManage::GetSlotHandle(0);
+        TBlockManage *blockManager = static_cast<TBlockManage *>(FindHandleUser(handle));
         if (blockManager != 0) {
             const s16 *entry = blockManager->m_loadedBlocks;
             int index;
@@ -144,8 +144,8 @@ CollisionResultList *CollisionManager::FindHits(const Sphere *sphere, int flags,
                                                 CollisionResultList *negativeHits) {
     CollisionResultList *hits = 0;
     if (flags & 1) {
-        UnkHandle_80039ED4 handle = TBlockManage::GetHandle(0);
-        TBlockManage *blockManager = static_cast<TBlockManage *>(fn_80045A98(handle));
+        Handle handle = TBlockManage::GetSlotHandle(0);
+        TBlockManage *blockManager = static_cast<TBlockManage *>(FindHandleUser(handle));
         if (blockManager != 0) {
             for (int i = 0; i < TBlockManage::BLOCK_MAX; i++) {
                 if (blockManager->IsInside(i, TBlockManage::INSIDE_ANY_ROW)) {
@@ -171,8 +171,8 @@ CollisionManager::FindHitsAlongMotion(const Sphere *sphere, Vector3 *motion, int
                                       std::intptr_t context, bool skipHitObjects) {
     CollisionResultList *hits = 0;
     if (flags & 1) {
-        UnkHandle_80039ED4 handle = TBlockManage::GetHandle(0);
-        TBlockManage *blockManager = static_cast<TBlockManage *>(fn_80045A98(handle));
+        Handle handle = TBlockManage::GetSlotHandle(0);
+        TBlockManage *blockManager = static_cast<TBlockManage *>(FindHandleUser(handle));
         if (blockManager != 0) {
             for (int i = 0; i < TBlockManage::BLOCK_MAX; i++) {
                 if (blockManager->IsInside(i, TBlockManage::INSIDE_ANY_ROW)) {

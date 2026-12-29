@@ -92,7 +92,7 @@ VolumeShadowParam VolumeShadowManager::GetParam() {
 }
 
 void VolumeShadowManager::Render() {
-    typedef UnkPtrList_80028B30<GeneralVolumeShadow>::Iterator Iterator;
+    typedef SharedList<GeneralVolumeShadow>::Iterator Iterator;
 
     if (!m_parameters.m_enable) {
         return;

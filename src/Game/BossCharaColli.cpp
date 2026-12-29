@@ -8,7 +8,7 @@
 #include "Game/CharaColliBase.h"
 #include "Game/UnkBossCharaColliImpl_8017956C.h"
 #include "Game/GameState.h"
-#include "Game/UnkPtrList_80028B30.h"
+#include "Game/SharedList.h"
 #include "Game/ResourceManager.h"
 #include "Game/CollisionManager.h"
 #include "Game/CharaColliManager.h"
@@ -76,7 +76,7 @@ UnkBossCharaColliImpl_8017956C::~UnkBossCharaColliImpl_8017956C() {
 }
 
 void UnkBossCharaColliImpl_8017956C::Update(float arg) {
-    UnkPtrList_80028B30<CharaColliBase>::Iterator it;
+    SharedList<CharaColliBase>::Iterator it;
     const BossCollisionDesc *record = m_param->m_paramTable->collisions;
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
 

@@ -103,8 +103,8 @@ void TStageInitalizeTask::Update(float dt) {
  * gone. */
 bool TStageInitalizeTask::SetupPlayers(bool spawnPlayers) {
 #if defined(VERSION_GUPE8P)
-    UnkHandle_80039ED4 handle = TBlockManage::GetHandle(0);
-    TBlockManage *blockManager = dynamic_cast<TBlockManage *>(fn_80045A98(handle));
+    Handle handle = TBlockManage::GetSlotHandle(0);
+    TBlockManage *blockManager = dynamic_cast<TBlockManage *>(FindHandleUser(handle));
 #else
     TBlockManage *blockManager = TBlockManage::s_instances[0];
 #endif

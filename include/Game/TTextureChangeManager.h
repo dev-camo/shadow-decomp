@@ -67,17 +67,17 @@ class TTextureChangeManager {
      * CreateTextureChange creates for them under parent. Returns the invalid handle when no
      * material matches, or when checkSeen is set and world was seen before (behaviour from its
      * body). */
-    UnkHandle_80039ED4 CreateTextureChangeForWorld(RpWorld *world, UnkManagerNode_80013BC4 *node,
-                                                   const char *name, bool checkSeen, Task *parent);
+    Handle CreateTextureChangeForWorld(RpWorld *world, UnkManagerNode_80013BC4 *node,
+                                       const char *name, bool checkSeen, Task *parent);
     /* The same for the materials of a clump. */
-    UnkHandle_80039ED4 CreateTextureChangeForClump(RpClump *clump, UnkManagerNode_80013BC4 *node,
-                                                   const char *name, bool checkSeen, Task *parent);
+    Handle CreateTextureChangeForClump(RpClump *clump, UnkManagerNode_80013BC4 *node,
+                                       const char *name, bool checkSeen, Task *parent);
     /* Finishes the TTextureChange task that handle refers to, if it still exists. The handle must
      * refer to a TTextureChange: the cast's result is not checked (behaviour from its body). */
-    void FinishTextureChange(UnkHandle_80039ED4 handle);
+    void FinishTextureChange(Handle handle);
     /* Creates the TTextureChange task for the collected materials and returns its handle, or the
      * invalid handle when there are none (behaviour from its body). */
-    UnkHandle_80039ED4 CreateTextureChange(const char *name, Task *parent);
+    Handle CreateTextureChange(const char *name, Task *parent);
 
     /* 0x0 */ UnkManagerNode_80013BC4 *m_first;
     /* 0x4 */ std::vector<UnkSeenEntry_80013BC4> m_seen;

@@ -108,9 +108,9 @@ class CollisionResultList {
      * (USA (GUPE8P) 0x8002735C). The original does not test m_first for null. */
     CollisionResult *GetFirst();
     /* The result count (name and const inferred). The append at USA (GUPE8P) 0x80026B98 compares
-     * the stored count as unsigned. ComputeSphereCollisionPush tests it as signed at 0x8026EF58
-     * and calls the copy of Size at 0x8026F0B4 when averaging its offsets. UnkPtrList_80028B30
-     * also returns a signed size over an unsigned count. */
+     * the stored count as unsigned. ComputeSphereCollisionPush tests it as signed at 0x8026EF58 and
+     * calls the copy of Size at 0x8026F0B4 when averaging its offsets. SharedList also returns a
+     * signed size over an unsigned count. */
     s32 Size() const {
         return m_count;
     }

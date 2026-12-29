@@ -7,7 +7,7 @@
 #include "Game/MotionUtility.h"
 #include "Game/Target.h"
 #include "Game/GameState.h"
-#include "Game/UnkPtrList_80028B30.h"
+#include "Game/SharedList.h"
 #include "Game/MotionControl.h"
 #include "Game/Geometry.h"
 #include "boost/shared_ptr.hpp"
@@ -44,7 +44,7 @@ UnkBossTargetImpl_8017B218::~UnkBossTargetImpl_8017B218() {
 
 void UnkBossTargetImpl_8017B218::Update(float arg) {
     if (m_param->m_motion != 0) {
-        UnkPtrList_80028B30<Target>::Iterator it;
+        SharedList<Target>::Iterator it;
         const BossTargetDesc *record;
 
         for (it = m_targets.Begin(), record = m_param->m_paramTable->targets; it != m_targets.End();

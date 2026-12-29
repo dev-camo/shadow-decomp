@@ -3,7 +3,7 @@
 #include "Game/BossVarParam.h"
 #include "Game/Callback.h"
 #include "Game/MotionCallbackContainer.h"
-#include "Game/UnkPtrList_80028B30.h"
+#include "Game/SharedList.h"
 #include "Game/MotionControl.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"

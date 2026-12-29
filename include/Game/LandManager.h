@@ -24,7 +24,7 @@ struct BlockModel {
      * blocks share. It is the number behind "_TEX" in the name of the world's file. */
     /* 0x4 */ s32 texIndex;
     /* The handle that TTextureChangeManager::CreateTextureChangeForWorld returned for the world. */
-    /* 0x8 */ UnkHandle_80039ED4 handle;
+    /* 0x8 */ Handle handle;
 };
 CHECK_SIZEOF(BlockModel, 0xC);
 

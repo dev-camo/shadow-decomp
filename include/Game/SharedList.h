@@ -1,21 +1,21 @@
-#ifndef GAME_UNKPTRLIST_80028B30_H
-#define GAME_UNKPTRLIST_80028B30_H
+#ifndef GAME_SHAREDLIST_H
+#define GAME_SHAREDLIST_H
 
 #include "Game/Singleton.h"
 #include "boost/shared_ptr.hpp"
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-/* A doubly linked list of shared pointers whose nodes come from one shared pool (placeholder
- * names; the original names are unknown). The objects of the boss tasks BossCharaColli, BossCtrl
- * and BossTarget keep their elements in such lists, and each of their files has its own
- * out-of-line copies of the inline members below. Member names and the meanings in the comments are inferred from that
- * code. */
+/* A doubly linked list of shared pointers whose nodes come from one shared pool (names inferred;
+ * WeakListPool is the pool of the lists with weak pointers). The objects of the boss tasks
+ * BossCharaColli, BossCtrl and BossTarget keep their elements in such lists, and each of their
+ * files has its own out-of-line copies of the inline members below. Member names and the meanings
+ * in the comments are inferred from that code. */
 
 /* A node: the element, a copy of its pointer, the neighbouring nodes and whether the node was
  * allocated on the heap rather than taken from the pool. */
-template <class T> struct UnkPtrListNode_80028B30 {
-    UnkPtrListNode_80028B30() : m_ptr(0), m_prev(0), m_next(0), m_allocated(false) {}
+template <class T> struct SharedListNode {
+    SharedListNode() : m_ptr(0), m_prev(0), m_next(0), m_allocated(false) {}
 
     /* Returns a copy of the element. */
     boost::shared_ptr<T> GetValue() const {
@@ -24,44 +24,43 @@ template <class T> struct UnkPtrListNode_80028B30 {
 
     /* 0x00 */ boost::shared_ptr<T> m_value;
     /* 0x08 */ T *m_ptr;
-    /* 0x0C */ UnkPtrListNode_80028B30 *m_prev;
-    /* 0x10 */ UnkPtrListNode_80028B30 *m_next;
+    /* 0x0C */ SharedListNode *m_prev;
+    /* 0x10 */ SharedListNode *m_next;
     /* 0x14 */ bool m_allocated;
 
   private:
     /* Copying is disabled in this reconstructed interface because the copy contract is
      * unrecovered: a memberwise copy would take over the links of a node that a list or the pool
      * still holds. Declared and not defined. */
-    UnkPtrListNode_80028B30(const UnkPtrListNode_80028B30 &);
-    UnkPtrListNode_80028B30 &operator=(const UnkPtrListNode_80028B30 &);
+    SharedListNode(const SharedListNode &);
+    SharedListNode &operator=(const SharedListNode &);
 };
 
 /* The element type of the pool's own nodes is not known; the pool's constructor (USA (GUPE8P)
- * 0x8004E920) and destructor (0x8004E870) live in Game/UnkPtrListPool_80028B30.cpp. */
-class UnkPoolElement_80028B30;
-typedef UnkPtrListNode_80028B30<UnkPoolElement_80028B30> UnkPoolNode_80028B30;
-CHECK_SIZEOF(UnkPoolNode_80028B30, 0x18);
+ * 0x8004E920) and destructor (0x8004E870) live in Game/SharedListPool.cpp. */
+class SharedListPoolElement;
+typedef SharedListNode<SharedListPoolElement> SharedListPoolNode;
+CHECK_SIZEOF(SharedListPoolNode, 0x18);
 
-/* The pool that UnkPtrListPoolSingleton_80028B30::Instance() returns: an array of 0x200 nodes (the
+/* The pool that SharedListPoolSingleton::Instance() returns: an array of 0x200 nodes (the
  * constructor links them into the free list), the first free node, the number of nodes and the
- * number in use. Every
- * list takes its nodes from it, whatever its element type, so a list's nodes are pool nodes viewed
- * with the list's element type: the layout does not depend on it. */
-struct UnkPtrListPool_80028B30 {
+ * number in use. Every list takes its nodes from it, whatever its element type, so a list's nodes
+ * are pool nodes viewed with the list's element type: the layout does not depend on it. */
+struct SharedListPool {
     /* Allocates an array of capacity nodes and links them into the free list (USA (GUPE8P)
      * 0x8004E920). Contract: requires capacity >= 1; hangs in an infinite loop if allocation
      * fails. The default argument is inferred: the singleton's creating function constructs its
      * static pool with 0x200 nodes, and a function-local static object takes no arguments. */
-    UnkPtrListPool_80028B30(s32 capacity = 0x200);
+    SharedListPool(s32 capacity = 0x200);
     /* Destroys the node array (USA (GUPE8P) 0x8004E870). */
-    ~UnkPtrListPool_80028B30();
+    ~SharedListPool();
 
     /* Releases the node's element, puts the node back at the head of the free list, resets its
      * pointer again as a pool node and counts it as free. The second reset is
-     * shared_ptr<UnkPoolElement_80028B30>::reset (USA (GUPE8P) 0x80028A1C), whose out-of-line
-     * copy the linker keeps from Game/EffectManagerUSA.cpp. */
-    template <class T> void Free(UnkPtrListNode_80028B30<T> *node) {
-        UnkPoolNode_80028B30 *poolNode = reinterpret_cast<UnkPoolNode_80028B30 *>(node);
+     * shared_ptr<SharedListPoolElement>::reset (USA (GUPE8P) 0x80028A1C), whose out-of-line copy
+     * the linker keeps from Game/EffectManagerUSA.cpp. */
+    template <class T> void Free(SharedListNode<T> *node) {
+        SharedListPoolNode *poolNode = reinterpret_cast<SharedListPoolNode *>(node);
 
         node->m_value.reset();
         m_free->m_prev = poolNode;
@@ -72,8 +71,8 @@ struct UnkPtrListPool_80028B30 {
         m_used--;
     }
 
-    /* 0x0 */ UnkPoolNode_80028B30 *m_nodes;
-    /* 0x4 */ UnkPoolNode_80028B30 *m_free;
+    /* 0x0 */ SharedListPoolNode *m_nodes;
+    /* 0x4 */ SharedListPoolNode *m_free;
     /* 0x8 */ s32 m_capacity;
     /* 0xC */ s32 m_used;
 
@@ -81,27 +80,27 @@ struct UnkPtrListPool_80028B30 {
     /* Copying is disabled in this reconstructed interface because the copy contract is
      * unrecovered: the singleton creates the only pool, and a memberwise copy would share its node
      * array and free list. Declared and not defined. */
-    UnkPtrListPool_80028B30(const UnkPtrListPool_80028B30 &);
-    UnkPtrListPool_80028B30 &operator=(const UnkPtrListPool_80028B30 &);
+    SharedListPool(const SharedListPool &);
+    SharedListPool &operator=(const SharedListPool &);
 };
-CHECK_SIZEOF(UnkPtrListPool_80028B30, 0x10);
+CHECK_SIZEOF(SharedListPool, 0x10);
 
 /* The accessor constructs the pool on the first call. It and its creating function are expanded
  * into one out-of-line copy (USA (GUPE8P) 0x80028B30), as for the other classes with out-of-line
  * constructors in Game/Singleton.h; that the pool uses these templates is inferred from that
  * code. */
-typedef Sonicteam::System::Singleton<UnkPtrListPool_80028B30,
-                                     Sonicteam::System::CreateStatic<UnkPtrListPool_80028B30> >
-    UnkPtrListPoolSingleton_80028B30;
+typedef Sonicteam::System::Singleton<SharedListPool,
+                                     Sonicteam::System::CreateStatic<SharedListPool> >
+    SharedListPoolSingleton;
 
 /* An iterator over the nodes of a list. */
-template <class T> struct UnkPtrListIterator_80028B30 {
-    UnkPtrListIterator_80028B30() : m_node(0) {}
-    UnkPtrListIterator_80028B30(UnkPtrListNode_80028B30<T> *node) : m_node(node) {}
+template <class T> struct SharedListIterator {
+    SharedListIterator() : m_node(0) {}
+    SharedListIterator(SharedListNode<T> *node) : m_node(node) {}
 
     /* Moves to the next node and returns the previous position. */
-    UnkPtrListIterator_80028B30 operator++(int) {
-        UnkPtrListIterator_80028B30 previous(*this);
+    SharedListIterator operator++(int) {
+        SharedListIterator previous(*this);
 
         m_node = m_node != 0 ? m_node->m_next : 0;
         return previous;
@@ -116,32 +115,32 @@ template <class T> struct UnkPtrListIterator_80028B30 {
      * condition End stays a call; written as a plain comparison of the node pointers, End is
      * expanded there (measured: the update of BossTarget's object, 0x8017ADCC, is 0x1B4 bytes
      * against 0x1B8, with no copy of End). Revisit when the original list header is found. */
-    bool operator!=(const UnkPtrListNode_80028B30<T> *node) const {
+    bool operator!=(const SharedListNode<T> *node) const {
         return m_node != node;
     }
 
-    /* 0x0 */ UnkPtrListNode_80028B30<T> *m_node;
+    /* 0x0 */ SharedListNode<T> *m_node;
 };
-CHECK_SIZEOF(UnkPtrListIterator_80028B30<UnkPoolElement_80028B30>, 0x4);
+CHECK_SIZEOF(SharedListIterator<SharedListPoolElement>, 0x4);
 
 /* The list: the pool, the number of elements, the first node and the end node, an empty node that
  * follows the last element. */
-template <class T> class UnkPtrList_80028B30 {
+template <class T> class SharedList {
   public:
-    typedef UnkPtrListNode_80028B30<T> Node;
-    typedef UnkPtrListIterator_80028B30<T> Iterator;
+    typedef SharedListNode<T> Node;
+    typedef SharedListIterator<T> Iterator;
 
-    UnkPtrList_80028B30() {
+    SharedList() {
         Node *node;
 
-        m_pool = UnkPtrListPoolSingleton_80028B30::Instance();
+        m_pool = SharedListPoolSingleton::Instance();
         AllocateNode(node);
         node->m_value.reset();
         node->m_ptr = 0;
         m_first = m_end = node;
         m_count = 0;
     }
-    ~UnkPtrList_80028B30() {
+    ~SharedList() {
         Clear();
         if (!m_first->m_allocated) {
             m_pool->Free(m_first);
@@ -244,7 +243,7 @@ template <class T> class UnkPtrList_80028B30 {
      * in BossTarget's copy). */
     void AllocateNode(Node *&node) {
         Node *result;
-        UnkPtrListPool_80028B30 *pool = m_pool;
+        SharedListPool *pool = m_pool;
 
         result = reinterpret_cast<Node *>(pool->m_free);
         if (pool->m_used == pool->m_capacity - 1) {
@@ -252,7 +251,7 @@ template <class T> class UnkPtrList_80028B30 {
         } else {
             result->m_next->m_prev = 0;
             pool->m_used++;
-            pool->m_free = reinterpret_cast<UnkPoolNode_80028B30 *>(result->m_next);
+            pool->m_free = reinterpret_cast<SharedListPoolNode *>(result->m_next);
             result->m_next = 0;
         }
 
@@ -263,7 +262,7 @@ template <class T> class UnkPtrList_80028B30 {
         node = result;
     }
 
-    /* 0x0 */ UnkPtrListPool_80028B30 *m_pool;
+    /* 0x0 */ SharedListPool *m_pool;
     /* 0x4 */ u32 m_count;
     /* 0x8 */ Node *m_first;
     /* 0xC */ Node *m_end;
@@ -271,9 +270,9 @@ template <class T> class UnkPtrList_80028B30 {
     /* Copying is disabled in this reconstructed interface because the copy contract is
      * unrecovered: the list owns its nodes and the destructor releases them. Declared and not
      * defined. */
-    UnkPtrList_80028B30(const UnkPtrList_80028B30 &);
-    UnkPtrList_80028B30 &operator=(const UnkPtrList_80028B30 &);
+    SharedList(const SharedList &);
+    SharedList &operator=(const SharedList &);
 };
-CHECK_SIZEOF(UnkPtrList_80028B30<UnkPoolElement_80028B30>, 0x10);
+CHECK_SIZEOF(SharedList<SharedListPoolElement>, 0x10);
 
 #endif

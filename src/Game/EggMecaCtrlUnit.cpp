@@ -36,7 +36,7 @@
 #include "Game/CameraManager.h"
 #include "Game/PlayerManager.h"
 #include "Game/StageStatus.h"
-#include "Game/UnkPtrList_80028B30.h"
+#include "Game/SharedList.h"
 #include "Game/UnkRegistry_8010A458.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
@@ -128,7 +128,7 @@ EggMecaCtrlUnit_AttackCallback::EggMecaCtrlUnit_AttackCallback(EggMecaVarParam *
     : BossCtrlUnit(param), EggMecaCtrlUnit(param) {
     m_phase = PHASE_PRE_MODE;
 
-    UnkPtrList_80028B30<CharaColliBase>::Iterator it;
+    SharedList<CharaColliBase>::Iterator it;
     boost::weak_ptr<CharaColliAttack> attackWeak;
     boost::shared_ptr<CharaColliAttack> attack;
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();

@@ -2,7 +2,7 @@
 #define GAME_VOLUMESHADOWMANAGER_H
 
 #include "Game/GeneralVolumeShadow.h"
-#include "Game/UnkPtrList_80028B30.h"
+#include "Game/SharedList.h"
 #include "Game/VolumeShadowParam.h"
 #include "layout_check.h"
 
@@ -38,7 +38,7 @@ class VolumeShadowManager {
 
     /* 0x00 */ EffectManagerUSA *m_manager;
     /* 0x04 */ VolumeShadowParam m_parameters;
-    /* 0x10 */ UnkPtrList_80028B30<GeneralVolumeShadow> m_shadows;
+    /* 0x10 */ SharedList<GeneralVolumeShadow> m_shadows;
     /* The key that the resource manager returned for m_model. */
     /* 0x20 */ int m_modelKey;
     /* 0x24 */ ResourceOneFile *m_model;

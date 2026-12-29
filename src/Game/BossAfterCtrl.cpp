@@ -6,7 +6,7 @@
 #include "Game/BossCtrlUnit.h"
 #include "Game/BossVarParam.h"
 #include "Game/GameState.h"
-#include "Game/UnkPtrList_80028B30.h"
+#include "Game/SharedList.h"
 #include "boost/shared_ptr.hpp"
 
 /* Update walks the variables' control unit list and updates the units whose m_phase is
@@ -29,7 +29,7 @@ CHECK_SIZEOF(BossAfterCtrl::Impl, 0x4);
 BossAfterCtrl::Impl::Impl(BossVarParam *param) : m_param(param) {}
 
 void BossAfterCtrl::Impl::Update(float arg) {
-    UnkPtrList_80028B30<BossCtrlUnit>::Iterator it(m_param->m_ctrlUnits->Begin());
+    SharedList<BossCtrlUnit>::Iterator it(m_param->m_ctrlUnits->Begin());
 
     while (it != m_param->m_ctrlUnits->End()) {
         BossCtrlUnit::Phase unitPhase = (*it)->m_phase;

@@ -1,7 +1,7 @@
 #ifndef GAME_UNKBOSSCHARACOLLIIMPL_8017956C_H
 #define GAME_UNKBOSSCHARACOLLIIMPL_8017956C_H
 
-#include "Game/UnkPtrList_80028B30.h"
+#include "Game/SharedList.h"
 #include "layout_check.h"
 
 struct BossVarParam;
@@ -40,7 +40,7 @@ class UnkBossCharaColliImpl_8017956C {
     ~UnkBossCharaColliImpl_8017956C();
     void Update(float arg);
 
-    /* 0x00 */ UnkPtrList_80028B30<SonicteamUSA::System::CharaColli::CharaColliBase> m_probes;
+    /* 0x00 */ SharedList<SonicteamUSA::System::CharaColli::CharaColliBase> m_probes;
     /* 0x10 */ BossVarParam *m_param;
     /* The value of the variables' m_damageDisabled at the last update; 1 from the constructor. */
     /* 0x14 */ u8 field_0x14;

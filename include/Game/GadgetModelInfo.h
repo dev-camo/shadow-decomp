@@ -250,9 +250,9 @@ class GadgetModelInfo {
         inline void Release();
 
         /* 0x00 */ RpClump *clump;
-        /* 0x04 */ RwFrame *frame;         /* of the clump */
-        /* 0x08 */ const char *uvAnimFile; /* the file of its UV animation, or null */
-        /* 0x0C */ UnkHandle_80039ED4 textureChangeHandle; /* the task of its texture animation */
+        /* 0x04 */ RwFrame *frame;             /* of the clump */
+        /* 0x08 */ const char *uvAnimFile;     /* the file of its UV animation, or null */
+        /* 0x0C */ Handle textureChangeHandle; /* the task of its texture animation */
         /* 0x10 */ const GadgetBuilder::ModelPartInfo *partInfo;
         /* 0x14 */ RwMatrix *baseMatrix; /* the place of the part in the model */
         /* 0x18 */ u32 flags;

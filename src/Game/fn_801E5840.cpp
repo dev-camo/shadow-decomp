@@ -46,7 +46,7 @@
 #include "Game/FilePathIndex.h"
 #include "Game/FileManager.h"
 #include "Game/StageCameraSystem.h"
-#include "Game/UnkHandleTable_80045E58.h"
+#include "Game/HandleTable.h"
 #include "Game/ItemIcon.h"
 #include "Game/MotionSystem.h"
 #include "Game/WeakListPool.h"
@@ -82,7 +82,7 @@
 #include "Game/AdvMessageManager.h"
 #include "Game/SaveCycleCardTaskOwner.h"
 #include "Game/SetManager.h"
-#include "Game/UnkPtrList_80028B30.h"
+#include "Game/SharedList.h"
 #include "Game/UnkRasterCache_802E0514.h"
 #include "Game/UnkRegistry_8010A458.h"
 #include "Game/UnkRegistry_801DE414.h"
@@ -135,7 +135,7 @@ extern "C" void CreateSingletons(void) {
     MissionManager::Instance();
     SetManager::Instance();
     ResourceManager::Instance();
-    UnkPtrListPoolSingleton_80028B30::Instance();
+    SharedListPoolSingleton::Instance();
     WeakListPoolSingleton::Instance();
     CollisionDetailPoolSingleton::Instance();
     CollisionResultPoolSingleton::Instance();
@@ -163,8 +163,8 @@ extern "C" void CreateSingletons(void) {
     UnkObjectSingleton_80014534::Instance();
     FadeManagerSingleton::Instance();
     FileManager::Instance();
-    UnkHandleListPoolSingleton_80045AD0::Instance();
-    UnkHandleTableSingleton_80045A00::Instance();
+    HandleListPoolSingleton::Instance();
+    HandleTableSingleton::Instance();
     InitManagerSingleton::Instance();
     LandManager::Instance();
     TOneFileAsyncManagerSingleton::Instance();

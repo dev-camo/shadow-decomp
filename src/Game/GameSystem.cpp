@@ -29,7 +29,7 @@
 #include "Game/FileManager.h"
 #include "Game/TOneFile.h"
 #include "Game/GameState.h"
-#include "Game/UnkHandleTable_80045E58.h"
+#include "Game/HandleTable.h"
 #include "Game/Render.h"
 #include "Game/Fade.h"
 #include "Game/SaveMessageManager.h"
@@ -173,7 +173,7 @@ bool InitializeGame() {
     int size = 0x70000;
 
     InitializeTaskSystem(&size);
-    UnkHandleTableSingleton_80045A00::Instance();
+    HandleTableSingleton::Instance();
     TaskManager::Instance();
     RenderLevelManager::Instance();
     Sonicteam::System::Singleton<SaveMessageManager,

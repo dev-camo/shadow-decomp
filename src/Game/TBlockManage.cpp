@@ -19,7 +19,7 @@
 using SonicteamUSA::System::Camera::CameraManager;
 
 TBlockManage *TBlockManage::s_instances[4] = {NULL, NULL, NULL, NULL};
-UnkHandle_80039ED4 TBlockManage::s_handles[4];
+Handle TBlockManage::s_handles[4];
 
 const char *TBlockManage::s_name = "TBlockManage";
 
@@ -30,12 +30,12 @@ void TBlockManage::ClearHandles() {
 TBlockManage::TBlockManage(Task *parent, int slot, const char *path, const Vector3 *position)
     : Task(parent), m_waitFrames(0) {
     m_name = s_name;
-    fn_80045A64(*this);
+    RegisterHandleUser(*this);
     m_file = NULL;
     m_slot = slot;
     m_position = position;
     Load(path);
-    s_handles[slot] = *fn_80039ED4();
+    s_handles[slot] = *GetHandle();
     s_instances[slot] = this;
     memset(m_requests, 0, sizeof(m_requests));
     m_forceUpdate = false;
@@ -43,7 +43,7 @@ TBlockManage::TBlockManage(Task *parent, int slot, const char *path, const Vecto
 
 TBlockManage::~TBlockManage() {
     Unload();
-    fn_800459CC(*this);
+    UnregisterHandleUser(*this);
     s_instances[m_slot] = NULL;
 }
 

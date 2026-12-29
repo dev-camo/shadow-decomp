@@ -12,7 +12,7 @@
 #include "Game/BossTarget.h"
 #include "Game/BossVarParam.h"
 #include "Game/GameState.h"
-#include "Game/UnkPtrList_80028B30.h"
+#include "Game/SharedList.h"
 #include "boost/shared_ptr.hpp"
 
 /* The boss's control: the constructor creates the boss's other tasks under the boss task and
@@ -30,7 +30,7 @@ class UnkBossCtrlImpl_8017A108 {
     /* 0x00 */ BossCtrl *m_ctrl;
     /* 0x04 */ Task *m_parent; /* the boss task */
     /* 0x08 */ BossVarParam *m_param;
-    /* 0x0C */ UnkPtrList_80028B30<BossCtrlUnit> m_units;
+    /* 0x0C */ SharedList<BossCtrlUnit> m_units;
 };
 CHECK_SIZEOF(UnkBossCtrlImpl_8017A108, 0x1C);
 
@@ -54,7 +54,7 @@ UnkBossCtrlImpl_8017A108::~UnkBossCtrlImpl_8017A108() {
 void UnkBossCtrlImpl_8017A108::Update(float arg) {
     for (int phase = BossCtrlUnit::PHASE_PRE_MODE; phase < BossCtrlUnit::PHASE_AFTER_CTRL;
          phase++) {
-        UnkPtrList_80028B30<BossCtrlUnit>::Iterator it(m_units.Begin());
+        SharedList<BossCtrlUnit>::Iterator it(m_units.Begin());
 
         while (it != m_units.End()) {
             BossCtrlUnit::Phase unitPhase = (*it)->m_phase;
