@@ -13,7 +13,6 @@
 #include "Game/ResourceOneFile.h"
 #include "Game/GameState.h"
 #include "Game/ResourceManager.h"
-#include "Game/UnkSoundManagerUser.h"
 #include "Game/RangeSphereShape.h"
 #include "Game/Geometry.h"
 #include "Game/TaskManager.h"

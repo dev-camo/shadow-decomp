@@ -5,6 +5,13 @@
 #include "Game/GroundRecord.h"
 #include "Game/PlayerBase.h"
 #include "Game/Geometry.h"
+/* Matching workaround: nothing in this header uses the next one, but 14 of the 20 files of the
+ * control units use g_gameState. The files of five bosses (BlackBull0210, BlackBull0412, DevilDoom,
+ * HeavyDog0410 and HeavyDog0510) have the sound manager's static object in .bss and the record of
+ * its destructor in front of their own statics. Both come with GameState.h (see
+ * LanguageSettings.h), so a header that the five share includes it. That it is this one is
+ * inferred. Revisit if another header of the bosses turns out to need it. */
+#include "Game/GameState.h"
 #include "boost/weak_ptr.hpp"
 #include <dolphin/types.h>
 #include "layout_check.h"

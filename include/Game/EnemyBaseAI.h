@@ -1,6 +1,23 @@
 #ifndef GAME_ENEMYBASEAI_H
 #define GAME_ENEMYBASEAI_H
 
+/* Matching workaround: nothing in this header uses CharaColliAttack.h or GameState.h. They are here
+ * for the destructor records that they bring into .bss, as Enemy.h does (Singleton.h describes the
+ * records).
+ *
+ * The linker keeps all of .bss for three of the enemies' files, those whose code addresses the
+ * section through its start: EggPawnAI.cpp and GunRobotAI.cpp (OnStart) and BkWingLarge.cpp (its
+ * static initializer). GunRobotAI.cpp has the record of Caution's accessor, the seventh state
+ * below, at 0x6C, so three records stand in front of the states'. With the objects of three
+ * accessors the sections of all three files get their original sizes: the enemy manager's (0x64
+ * bytes), which Enemy's destructor calls, that of the attack list's node pool (0x10) and the sound
+ * manager's (0x1C, see LanguageSettings.h). The resource manager's (0x18) would fit in place of the
+ * last one, but the files of five bosses have the records of the node pool and the sound manager in
+ * front of their own statics, too. That this header includes the three is inferred. Revisit if
+ * another header of the enemies turns out to need them. */
+#include "Game/Enemy.h"
+#include "Game/CharaColliAttack.h"
+#include "Game/GameState.h"
 #include "Game/CountdownTimer.h"
 #include "Game/EnemyCtrlFunc.h"
 #include "Game/EnemyReferer.h"
@@ -10,8 +27,6 @@
 class CharCommand;
 class EnemyBaseAI;
 class TEnemyAIState;
-
-class Enemy;
 
 /* Each EnemyBaseAI has its own state machine. States can serve several enemies, so SetOwner selects
  * the AI before Enter, Update or Exit. Names and const qualifiers inferred. */
@@ -349,8 +364,11 @@ CHECK_SIZEOF(EnemyAIState_EnemyBaseAI_Caution, 0x8);
  *   linker removed a function between the two that did. The PS2 release (SLUS-21261) has the copy
  *   at the same place (0x3BA970).
  * - EggPawnAI.cpp, GunRobotAI.cpp and BkWingLarge.cpp hold in .bss, behind the destructor record of
- *   Caution's accessor, one record more than the states with known names give
- *   (UnkEnemyBaseAIRecords.h).
+ *   Caution's accessor, one record more than the states with known names give. BkWingLarge.cpp, for
+ *   example, has 18 records in front of its first own static (at 0xD8): the three of the includes
+ *   at the top of this header, those of the twelve states with known names, the two of
+ *   FlyerCommonAI.h and this one. The object that belongs to it is in .sbss, as the states' are,
+ *   and nothing in the DOL reads or writes the record.
  * That one state left both is inferred. So are its members, which are those of the other states,
  * and its place in this list, which follows that of the removed function. Only that function is
  * defined (EnemyBaseAI.cpp). Revisit if a build that uses the state is found. */

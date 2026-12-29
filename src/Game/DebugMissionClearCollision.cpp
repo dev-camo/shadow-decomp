@@ -19,7 +19,12 @@
 #include "Game/Geometry.h"
 #include "Game/MissionManager.h"
 #include "Game/PlayerManager.h"
-#include "Game/UnkSoundManagerUser.h"
+/* Matching workaround: nothing in this file uses the next header. It is here for the sound
+ * manager's static object and the record of its destructor in the file's .bss (see
+ * LanguageSettings.h): one record stands in front of the statics below, and with the object behind
+ * them the section has its original size. Revisit if another header of this file turns out to
+ * include it. */
+#include "Game/GameState.h"
 #include "Game/TaskManager.h"
 
 using Sonicteam::System::Geometry::Line;
