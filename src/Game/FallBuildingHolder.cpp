@@ -475,7 +475,7 @@ void FallBuildingHolder::CreateBuilding(SetAdapter *owner) {
     m_building = boost::shared_ptr<FallBuilding>(new FallBuilding(this, owner));
 }
 
-static GadgetParamInfo lbl_80524188[] = {
+static GadgetParamInfo s_paramInfo[] = {
     {PARAM_SINT32, "0:ANT15 1:ANT30 2:BLDG", 0, 0, 2, 0.0f, 0.0f, 0.0f, GetParamName, 0},
     {PARAM_END},
 };
@@ -491,5 +491,5 @@ GadgetTypeInfo g_fallBuildingHolderGadgetTypeInfo = {
     1,
     0,
     10,
-    lbl_80524188,
+    s_paramInfo,
 };

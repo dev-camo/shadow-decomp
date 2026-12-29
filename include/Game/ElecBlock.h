@@ -60,8 +60,8 @@ class ElecBlock : public Gadget {
                    float duration);
     /* True when the nearest character info is within the search range (name inferred). */
     bool IsCharInfoInRange();
-    /* Passes the "Scale" parameters, multiplied by three fixed factors, to the model, and the
-     * negated y product as a vertical offset (name inferred). */
+    /* Gives the model's collision box its size, the half extents at scale 1 times the "Scale"
+     * parameters, and moves it down by half its height (name inferred). */
     void ApplyScale();
 
     static const char *s_name;
