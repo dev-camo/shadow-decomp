@@ -51,13 +51,15 @@ const char *CityBombSmall::s_name = "CityBombSmall";
  * shared_ptr<VacuumObject> (when the allocation fails, the pointer is empty and the calls below are
  * still made through it), passes position and rotation to its virtual SetPosition and SetRotation
  * and creates a VacuumObjectTask for it, which is constructed only when the task's own allocation
- * succeeds (behaviour inferred; the original name is unknown). The signature is inferred: the bytes
+ * succeeds (behaviour and name inferred from the body; confirmed cdecl, free or static member
+ * function, in the North American Xbox release at 0x1D4710). The signature is inferred: the bytes
  * give six integer register arguments, but not the pointer or reference spellings or the const
  * qualifiers. */
-static void fn_802F46E4(VacuumCommand *command, const Vector3 *position, const Angle3 *rotation,
-                        const boost::shared_ptr<GadgetModelInfo> &model,
-                        const boost::shared_ptr<GiMissionTarget> &missionTarget,
-                        const boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> &particleCtrl);
+static void CreateVacuumCityBombSmall(
+    VacuumCommand *command, const Vector3 *position, const Angle3 *rotation,
+    const boost::shared_ptr<GadgetModelInfo> &model,
+    const boost::shared_ptr<GiMissionTarget> &missionTarget,
+    const boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> &particleCtrl);
 
 CityBombSmall::CityBombSmall(Task *parent, SetAdapter *owner)
     : Gadget(parent, owner), m_range(0.0f), m_state(STATE_WAITING) {
@@ -252,8 +254,9 @@ void CityBombSmall::OnCommand(CharCommand &command) {
     switch (command.m_type) {
     case CharCommand::TYPE_VACUUM:
         if (m_state == STATE_WAITING && !m_stateFlags.Test(FLAG_TRIGGERED)) {
-            fn_802F46E4(static_cast<VacuumCommand *>(&command), &m_charInfo->m_position,
-                        &m_charInfo->m_rotation, m_model, m_missionTarget, m_particleCtrl);
+            CreateVacuumCityBombSmall(static_cast<VacuumCommand *>(&command),
+                                      &m_charInfo->m_position, &m_charInfo->m_rotation, m_model,
+                                      m_missionTarget, m_particleCtrl);
             m_model.reset();
             m_particleCtrl.reset();
             m_missionTarget.reset();
@@ -344,10 +347,11 @@ void VacuumCityBombSmall::Update(float dt) {
 
 void VacuumCityBombSmall::OnArrived() {}
 
-static void fn_802F46E4(VacuumCommand *command, const Vector3 *position, const Angle3 *rotation,
-                        const boost::shared_ptr<GadgetModelInfo> &model,
-                        const boost::shared_ptr<GiMissionTarget> &missionTarget,
-                        const boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> &particleCtrl) {
+static void CreateVacuumCityBombSmall(
+    VacuumCommand *command, const Vector3 *position, const Angle3 *rotation,
+    const boost::shared_ptr<GadgetModelInfo> &model,
+    const boost::shared_ptr<GiMissionTarget> &missionTarget,
+    const boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> &particleCtrl) {
     boost::shared_ptr<VacuumObject> vacuumObject = boost::shared_ptr<VacuumObject>(
         new VacuumCityBombSmall(command, model, missionTarget, particleCtrl));
 

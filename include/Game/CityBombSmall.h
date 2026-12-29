@@ -77,11 +77,11 @@ class CityBombSmall : public Gadget {
     /* The character info's command handler. A VacuumCommand, only in STATE_WAITING with
      * FLAG_TRIGGERED clear: creates a VacuumCityBombSmall with the command, the model,
      * m_missionTarget and the particle control at the character info's position and rotation
-     * (fn_802F46E4; when the task's allocation fails, no task retains the vacuum object, and the
-     * creator releases it, with its references, before it returns), releases the gadget's own
-     * references to the model, the particle control and m_missionTarget and enters STATE_VACUUMED;
-     * adds one to the count of the hero mission if there is one; turns the switch of its com id on
-     * (SwitchManager::SetStateAndKeep); passes the character info that
+     * (CreateVacuumCityBombSmall; when the task's allocation fails, no task retains the vacuum
+     * object, and the creator releases it, with its references, before it returns), releases the
+     * gadget's own references to the model, the particle control and m_missionTarget and enters
+     * STATE_VACUUMED; adds one to the count of the hero mission if there is one; turns the switch
+     * of its com id on (SwitchManager::SetStateAndKeep); passes the character info that
      * PlayerManager::GetPlayerByUser returns for 0, when it locks to a non-null pointer, to
      * AddScore with SCORE_CITY_SMALL_BOMB_2; calls SetAdapter::DeactivateAndKeepState on its owner
      * and finishes the task. Every command is marked as received. */
