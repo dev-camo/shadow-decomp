@@ -204,7 +204,7 @@ void EnemyMoveCommon::UpdateMovement(float deltaTime) {
         m_groundKind = 15;
     }
     m_nextPosition = position;
-    if (!m_enemy->m_status->fn_8017B83C()->Test(10)) {
+    if (!m_enemy->m_status->GetStatusFlags()->Test(EnemyStatFunc::BIT_WARP_WAIT)) {
         m_enemy->GetPosition() = m_nextPosition;
     }
     m_enemy->m_display->SetRootMotionEnabled(true);

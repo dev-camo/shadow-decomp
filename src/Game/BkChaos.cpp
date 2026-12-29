@@ -179,7 +179,7 @@ void BkChibiChaos::PlaceAtRandomPosition() {
  * target are turned off, the owner counts it in m_combinedCount and it waits in STATE_IN_BODY. In
  * STATE_IN_BODY, FLAG_RELEASE (BkChaos::ReleaseChibis) releases it at frame 0x1773 towards a new
  * point (STATE_RELEASE), from which it moves on to STATE_COMBINE once within 5 units of that
- * point. STATE_DEAD (hit, or set by BkChaos::fn_801A8020 when the enemy dies) ends it with effect
+ * point. STATE_DEAD (hit, or set by BkChaos::OnDamage when the enemy dies) ends it with effect
  * 0x2D0. */
 void BkChibiChaos::Update(float dt) {
     if (m_flags & FLAG_VACUUMED) {
@@ -700,7 +700,7 @@ void BkChaos::OnChibiLost(boost::shared_ptr<CharInfo> attacker) {
         if (attacker) {
             AddKillScore(attacker);
             if (fn_8021C958(attacker)) {
-                field_0x80.Set(12);
+                m_statusFlags.Set(BIT_COUNT_BY_PLAYER);
             }
         }
     }
@@ -751,8 +751,8 @@ int BkChaos::fn_8017FA78() {
     return IsTargetInRollingRange() ? MOTION_ATTACK_ROLLING : MOTION_ATTACK_STRECH;
 }
 
-void BkChaos::fn_801A8020(SonicteamUSA::System::CharaColli::AttackCallbackParam *param) {
-    EnemyStatusCommon::fn_801A8020(param);
+void BkChaos::OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam *param) {
+    EnemyStatusCommon::OnDamage(param);
     if (m_lethalDamage) {
         for (std::list<BkChibiChaos *>::iterator it = m_chibis.begin(); it != m_chibis.end();
              ++it) {

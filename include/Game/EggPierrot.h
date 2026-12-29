@@ -224,28 +224,28 @@ class EggPierrot : public EnemyWalkerCommon {
 
     EggPierrot();
     virtual ~EggPierrot();
-    virtual void UpdateDisplay(float dt);                                                   // 0x234
-    virtual void CheckAppearance();                                                         // 0x238
-    virtual void BeginStatusUpdate(float dt);                                               // 0x23C
-    virtual void SetHidden(bool hidden);                                                    // 0x240
-    virtual void fn_801A8020(SonicteamUSA::System::CharaColli::AttackCallbackParam *param); // 0x244
-    virtual ScoreId GetScoreId();                                                           // 0x248
-    virtual void fn_801A84DC();                                                             // 0x24C
-    virtual void CreateRender();                                                            // 0x250
-    virtual void SetupDisplay();                                                            // 0x254
-    virtual void UpdateMotion(float dt);                                                    // 0x258
-    virtual void OnMotionEvent(EnemyMotionEventArg &event);                                 // 0x25C
-    virtual bool OnDisplayEvent(EnemyDisplayEvent *event);                                  // 0x260
-    virtual float GetMaxHp() const;                                                         // 0x264
-    virtual int fn_8017E14C() const;                                                        // 0x268
-    virtual int fn_8017EE98();                                                              // 0x26C
-    virtual int fn_8019B4C8();                                                              // 0x270
-    virtual int fn_8018019C() const;                                                        // 0x274
-    virtual int fn_8017FA78();                                                              // 0x278
-    virtual int fn_8019B4D0() const;                                                        // 0x27C
-    virtual int fn_80180C58() const;                                                        // 0x280
-    virtual void ResetFromSetData(SetAdapter *owner);                                       // 0x284
-    virtual void LoadSetData(SetAdapter *owner);                                            // 0x288
+    virtual void UpdateDisplay(float dt);                                                // 0x234
+    virtual void CheckAppearance();                                                      // 0x238
+    virtual void BeginStatusUpdate(float dt);                                            // 0x23C
+    virtual void SetHidden(bool hidden);                                                 // 0x240
+    virtual void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam *param); // 0x244
+    virtual ScoreId GetScoreId();                                                        // 0x248
+    virtual void OnDeath();                                                              // 0x24C
+    virtual void CreateRender();                                                         // 0x250
+    virtual void SetupDisplay();                                                         // 0x254
+    virtual void UpdateMotion(float dt);                                                 // 0x258
+    virtual void OnMotionEvent(EnemyMotionEventArg &event);                              // 0x25C
+    virtual bool OnDisplayEvent(EnemyDisplayEvent *event);                               // 0x260
+    virtual float GetMaxHp() const;                                                      // 0x264
+    virtual int fn_8017E14C() const;                                                     // 0x268
+    virtual int fn_8017EE98();                                                           // 0x26C
+    virtual int fn_8019B4C8();                                                           // 0x270
+    virtual int fn_8018019C() const;                                                     // 0x274
+    virtual int fn_8017FA78();                                                           // 0x278
+    virtual int fn_8019B4D0() const;                                                     // 0x27C
+    virtual int fn_80180C58() const;                                                     // 0x280
+    virtual void ResetFromSetData(SetAdapter *owner);                                    // 0x284
+    virtual void LoadSetData(SetAdapter *owner);                                         // 0x288
 
     /* True while m_ball exists and its m_hp is at most 2.0f (name inferred). */
     bool IsBallWeak() const;

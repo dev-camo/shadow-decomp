@@ -96,7 +96,7 @@ class BkChaos : public EnemyFlyerCommon {
     virtual ~BkChaos();
     virtual void BeginStatusUpdate(float dt);
     virtual void CheckAppearance();
-    virtual void fn_801A8020(SonicteamUSA::System::CharaColli::AttackCallbackParam *param);
+    virtual void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam *param);
     virtual ScoreId GetScoreId();
     virtual void AddKillScore(boost::shared_ptr<CharInfo> &attacker);
     virtual void CreateRender();
@@ -133,7 +133,7 @@ class BkChaos : public EnemyFlyerCommon {
      * MaxLife. Vacuum captures leave m_killedChibiCount unchanged. */
     float GetDamagePerChibi() const;
     /* Subtracts GetDamagePerChibi() from m_hp. At zero or below, sets m_lethalDamage, credits the
-     * attacker if present and sets flag 12 if fn_8021C958 accepts it. The chibis call it from
+     * attacker if present and sets BIT_COUNT_BY_PLAYER for players and their options. Called from
      * OnCommand and OnDamage, which pass a copy of the attacker (by-value parameter: both callers
      * copy the pointer into an argument temporary; name inferred). */
     void OnChibiLost(boost::shared_ptr<CharInfo> attacker);

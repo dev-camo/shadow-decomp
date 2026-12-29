@@ -43,10 +43,10 @@ class GunSoldierBase : public SoldierCommonBase {
     virtual void BeginStatusUpdate(float dt);
     virtual void OnAppear();
     virtual void CheckAppearance();
-    virtual void fn_801A8020(SonicteamUSA::System::CharaColli::AttackCallbackParam *param);
+    virtual void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam *param);
     virtual ScoreId GetScoreId();
-    virtual void fn_801A84DC();
-    virtual void fn_801A84D8();
+    virtual void OnDeath();
+    virtual void OnRevive();
     virtual void CreateRender();
     virtual void SetupDisplay();
     virtual void OnMotionEvent(EnemyMotionEventArg &event);

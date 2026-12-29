@@ -52,10 +52,10 @@ class BkSoldierBase : public SoldierCommonBase {
     /* EnemyStatusCommon's slots; the bodies are at 0x8018E0C4, 0x8018D468 and 0x8018CFEC (USA).
      * Overriding them adds entries to this class's primary vtable, after GetScoreId's. */
     virtual void CheckAppearance();
-    virtual void fn_801A8020(SonicteamUSA::System::CharaColli::AttackCallbackParam *param);
-    virtual void fn_801A84DC();
+    virtual void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam *param);
+    virtual void OnDeath();
     /* EnemyStatusCommon's slot 0xC0; the body is at 0x8018CFAC (USA). */
-    virtual void fn_801A84D4();
+    virtual void OnKnockback();
     /* EnemyDispCommon's slot; the body is at 0x8018E008 (USA). */
     virtual void CreateRender();
     virtual void SetupDisplay();

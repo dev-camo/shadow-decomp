@@ -90,8 +90,8 @@ class GunRobot : public EnemyWalker {
     virtual WaitActMoveType GetWaitActMoveType();
     virtual int GetDashMotion() const;
     virtual ScoreId GetScoreId();
-    virtual bool fn_801A84AC();
-    virtual void fn_801A84DC();
+    virtual bool ShouldTurnOnDamage();
+    virtual void OnDeath();
     virtual void CreateRender();
     virtual void SetupDisplay();
     virtual void PlayDeathEffect();

@@ -24,6 +24,16 @@ class EnemyStatFunc {
      * names are inferred. */
     enum DamageDirection { DAMAGE_NONE = -1, DAMAGE_FRONT = 0, DAMAGE_BACK = 1 };
 
+    // Bit numbers for GetStatusFlags(), inferred from the AI states and hit responses.
+    enum StatusBit {
+        BIT_WAIT_FINISH_DAMAGED = 2,
+        BIT_GUARD_REQUESTED = 5,
+        BIT_WARP_WAIT = 10,
+        BIT_COUNT_BY_PLAYER = 12, // Includes the player's two options.
+        BIT_RECOVERING = 13,      // Recover and the GUN soldier's Thanks state.
+        BIT_IGNORE_BIND = 14      // Both Bind and Release set this bit.
+    };
+
     // The SET task calls SetupStatus once after loading the placement data. It calls
     // CheckAppearance until HasAppeared is true, then calls OnAppear before the first update.
     virtual void SetupStatus() {} // 0x08
@@ -112,9 +122,9 @@ class EnemyStatFunc {
     virtual bool WasDead() {
         return false;
     } // 0x6C
-    // 0x70; the base (0x801A8020) locks m_attacker of its argument, stores ATTACK_RESULT_DAMAGED in
-    // m_result and reads m_damage (pointer rather than reference is inferred).
-    virtual void fn_801A8020(SonicteamUSA::System::CharaColli::AttackCallbackParam *) {}
+    // 0x70. EnemyCharaColliModule passes the damage callback argument here. A shield can
+    // block the hit before TakeDamage runs. Name and pointer type inferred.
+    virtual void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam *param) {}
     virtual DamageDirection GetDamageDirection() const { // 0x74
         return DAMAGE_FRONT;
     }
@@ -135,13 +145,15 @@ class EnemyStatFunc {
     virtual void UpdateEnemyCounts(int) {}                                // 0x94
     virtual void AddKillScore(boost::shared_ptr<CharInfo> &) {}           // 0x98
     virtual void AddRecoveryScore(const boost::shared_ptr<CharInfo> &) {} // 0x9C
-    virtual void fn_801A84DC() {}                                         // 0xA0
-    virtual void fn_801A84D8() {}                                         // 0xA4
-    // 0xA8; the base returns the address of a flags object of its own, constructed on first use.
+    // BeginStatusUpdate calls these when the dead flag changes. Vacuum capture also
+    // calls OnDeath before requesting removal. Names inferred.
+    virtual void OnDeath() {}  // 0xA0
+    virtual void OnRevive() {} // 0xA4
+    // 0xA8; the base returns a pointer to a shared bit set constructed on first use.
     // The DOL's copy of the function is at 0x801875B8 (USA); its guard and object are the first
     // of the enemy headers' function-local statics in the EggPawn file's .sbss (0x805EF340 and
     // 0x805EF344).
-    virtual BitSet32 *fn_8017B83C() {
+    virtual BitSet32 *GetStatusFlags() {
         static BitSet32 flags;
         return &flags;
     }

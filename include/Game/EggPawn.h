@@ -90,11 +90,11 @@ class EggPawnBase : public EnemyWalker {
     virtual WaitActMoveType GetWaitActMoveType();
     virtual int GetDashMotion() const;
     virtual ScoreId GetScoreId();
-    virtual void fn_801A84DC();
+    virtual void OnDeath();
     virtual void LoadSetData(SetAdapter *owner);
     virtual void ResetFromSetData(SetAdapter *owner);
     virtual void CheckAppearance();
-    virtual void fn_801A8020(SonicteamUSA::System::CharaColli::AttackCallbackParam *param);
+    virtual void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam *param);
     virtual int fn_8017E14C() const;
     virtual int fn_8017EE98();
     virtual int fn_8019B4C8();

@@ -91,23 +91,23 @@ class GunBigfoot : public EnemyWalkerCommon {
      * its GetPlayWork returns non-null, clears the node callback on frame 0xC9E via
      * stMtnSetNodeCallback; then it runs EnemyWalkerCommon's destructor. */
     virtual ~GunBigfoot();
-    virtual void UpdateDisplay(float dt);                                                   // 0x234
-    virtual void CheckAppearance();                                                         // 0x238
-    virtual void fn_801A8020(SonicteamUSA::System::CharaColli::AttackCallbackParam *param); // 0x23C
-    virtual ScoreId GetScoreId();                                                           // 0x240
-    virtual bool IsInAir();                                                                 // 0x244
-    virtual bool WasInAir();                                                                // 0x248
-    virtual bool fn_801A84AC();                                                             // 0x24C
-    virtual void fn_801A84DC();                                                             // 0x250
-    virtual void CreateRender();                                                            // 0x254
-    virtual void SetupDisplay();                                                            // 0x258
-    virtual void OnMotionEvent(EnemyMotionEventArg &event);                                 // 0x25C
-    virtual bool OnDisplayEvent(EnemyDisplayEvent *event);                                  // 0x260
-    virtual float GetMaxHp() const;                                                         // 0x264
-    virtual int fn_8017E14C() const;                                                        // 0x268
-    virtual int fn_8017EE98();                                                              // 0x26C
-    virtual int fn_8019B4C8();                                                              // 0x270
-    virtual int fn_8018019C() const;                                                        // 0x274
+    virtual void UpdateDisplay(float dt);                                                // 0x234
+    virtual void CheckAppearance();                                                      // 0x238
+    virtual void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam *param); // 0x23C
+    virtual ScoreId GetScoreId();                                                        // 0x240
+    virtual bool IsInAir();                                                              // 0x244
+    virtual bool WasInAir();                                                             // 0x248
+    virtual bool ShouldTurnOnDamage();                                                   // 0x24C
+    virtual void OnDeath();                                                              // 0x250
+    virtual void CreateRender();                                                         // 0x254
+    virtual void SetupDisplay();                                                         // 0x258
+    virtual void OnMotionEvent(EnemyMotionEventArg &event);                              // 0x25C
+    virtual bool OnDisplayEvent(EnemyDisplayEvent *event);                               // 0x260
+    virtual float GetMaxHp() const;                                                      // 0x264
+    virtual int fn_8017E14C() const;                                                     // 0x268
+    virtual int fn_8017EE98();                                                           // 0x26C
+    virtual int fn_8019B4C8();                                                           // 0x270
+    virtual int fn_8018019C() const;                                                     // 0x274
     /* EnemyParaFunc slot 0x58; GunBigfoot's implementation (0x8028742C) returns MOTION_GUN_ATTACK.
      * The GunBigfootAI GunAttack and WaitActAttack states pass the result to EnemyStatFunc slot
      * 0x20. */

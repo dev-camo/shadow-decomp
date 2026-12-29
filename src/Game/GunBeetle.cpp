@@ -189,14 +189,14 @@ GunBeetleBase::~GunBeetleBase() {
 
 /* While discharging, an attack whose attack object still exists and that is not a Chaos Blast has
  * no effect and gets no result. */
-void GunBeetleBase::fn_801A8020(SonicteamUSA::System::CharaColli::AttackCallbackParam *param) {
+void GunBeetleBase::OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam *param) {
     if (m_sparkState == 2 && !param->m_attacker.expired()) {
         u32 chaosBlast = param->m_attacker.lock()->m_kindFlags & ATTACK_KIND_CHAOS_BLAST;
         if (chaosBlast == 0) {
             return;
         }
     }
-    EnemyStatusCommon::fn_801A8020(param);
+    EnemyStatusCommon::OnDamage(param);
 }
 
 ScoreId GunBeetleBase::GetScoreId() {
@@ -205,8 +205,8 @@ ScoreId GunBeetleBase::GetScoreId() {
 
 /* Drops the weapon (with a push forward when the type has a weapon object) when the enemy is
  * destroyed. */
-void GunBeetleBase::fn_801A84DC() {
-    EnemyStatusCommon::fn_801A84DC();
+void GunBeetleBase::OnDeath() {
+    EnemyStatusCommon::OnDeath();
     if (m_weapon != 0) {
         if (s_weaponKinds[m_setData.weaponType] != Weapon::Kind::None) {
             Vector3 velocity = RotateY(Vector3(0.0f, 0.0f, 5.0f), GetRotation().y);

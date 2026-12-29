@@ -46,7 +46,7 @@ class BkWingLargeBase : public FlyerCommonBase {
     virtual void fn_80183A58();
     virtual ScoreId GetScoreId();
     /* 1 when the low four bits of the placement word are set, else 0 (meaning unknown). */
-    virtual bool fn_8017B8CC();
+    virtual bool ShouldDeferDeathCount();
     virtual void CreateRender();
     virtual void UpdateDisplay(float dt);
     virtual void PlayAppearEffect();

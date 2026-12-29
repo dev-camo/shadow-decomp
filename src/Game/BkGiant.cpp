@@ -192,8 +192,8 @@ void BkGiant::SetupDisplay() {
     }
 }
 
-void BkGiant::fn_801A84DC() {
-    EnemyStatusCommon::fn_801A84DC();
+void BkGiant::OnDeath() {
+    EnemyStatusCommon::OnDeath();
     PlayVoice(SE_EN053_BIGVOICE4);
     if (m_weapon != NULL) {
         float yaw = GetRotation().y;
@@ -318,13 +318,13 @@ int BkGiant::fn_8019B4D8() {
 /* With the guard set, a bullet that comes from within 135 degrees of the front turns the enemy
  * towards the attacker and is blocked. Otherwise a homing attack restarts the hit counter's timer
  * and counts. */
-void BkGiant::fn_801A8020(AttackCallbackParam *param) {
+void BkGiant::OnDamage(AttackCallbackParam *param) {
     boost::shared_ptr<CharaColliAttack> attack(param->m_attacker);
     if (attack) {
         if (m_setData.guard != 0 && (attack->m_kindFlags & ATTACK_KIND_BULLET) &&
             std::fabs(m_enemy->GetYawDifference(param->m_direction)) < 0.75f * g_pi) {
             GetRotation().y = GetDirectionYaw(param->m_direction);
-            fn_8017B83C()->Set(5);
+            GetStatusFlags()->Set(BIT_GUARD_REQUESTED);
             PlaySound(SE_EN047_BIGGUARD);
             param->m_result = ATTACK_RESULT_BLOCKED;
             return;
@@ -334,7 +334,7 @@ void BkGiant::fn_801A8020(AttackCallbackParam *param) {
             m_hitCount++;
         }
     }
-    EnemyStatusCommon::fn_801A8020(param);
+    EnemyStatusCommon::OnDamage(param);
 }
 
 ScoreId BkGiant::GetScoreId() {
@@ -401,7 +401,7 @@ void BkGiantTask::Create(SetAdapter *owner) {
     new BkGiantTask(TaskManager::Instance()->GetTaskRoot(TaskRoot::Enemy), owner);
 }
 
-bool BkGiant::fn_801A84AC() {
+bool BkGiant::ShouldTurnOnDamage() {
     return false;
 }
 

@@ -388,7 +388,7 @@ void EnemyAIState_GunSoldierAI_Hinshi::Exit() {
 }
 
 void EnemyAIState_GunSoldierAI_Thanks::Enter() {
-    m_ai->m_enemy->m_status->fn_8017B83C()->Set(13);
+    m_ai->m_enemy->m_status->GetStatusFlags()->Set(EnemyStatFunc::BIT_RECOVERING);
     m_ai->m_enemy->m_status->SetAttackAndDamageEnabled(false, true);
     m_ai->m_stateMachine.Lock();
     m_ai->m_enemy->m_status->fn_8017B61C(13, true);
@@ -427,7 +427,7 @@ void EnemyAIState_GunSoldierAI_Thanks::Update() {
 
 void EnemyAIState_GunSoldierAI_Thanks::Exit() {
     m_ai->m_stateMachine.Unlock();
-    m_ai->m_enemy->m_status->fn_8017B83C()->Reset(13);
+    m_ai->m_enemy->m_status->GetStatusFlags()->Reset(EnemyStatFunc::BIT_RECOVERING);
     m_ai->m_enemy->m_status->SetAttackAndDamageEnabled(true, true);
 }
 

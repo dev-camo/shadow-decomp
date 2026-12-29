@@ -215,7 +215,7 @@ void EnemyCharaColliModule::OnHitBefore(AttackCallbackParam &param) {
 
 void EnemyCharaColliModule::OnDamage(AttackCallbackParam &param) {
     param.m_result = ATTACK_RESULT_BLOCKED;
-    m_enemy->m_status->fn_801A8020(&param);
+    m_enemy->m_status->OnDamage(&param);
 }
 
 bool EnemyMotionSequenceModule::fn_800C954C() {
@@ -287,7 +287,7 @@ void EnemyStatusCommon::BeginStatusUpdate(float dt) {
     m_damagedFlag.Set(m_damageTaken);
 
     if (m_knockbackPending) {
-        fn_801A84D4();
+        OnKnockback();
         m_enemy->m_movement->StartKnockback();
         m_knockedBackFlag.Set(true);
     } else {
@@ -304,10 +304,10 @@ void EnemyStatusCommon::BeginStatusUpdate(float dt) {
     }
 
     if (IsDead() && !WasDead()) {
-        if (!fn_8017B8CC()) {
+        if (!ShouldDeferDeathCount()) {
             UpdateEnemyCounts(EnemyManager::COUNT_DEAD);
         }
-        fn_801A84DC();
+        OnDeath();
         if (m_enemy->GetKind() == ENEMY_GUN_SOLDIER) {
             SetLifeStateAttackFlags(false, true);
         } else {
@@ -325,8 +325,8 @@ void EnemyStatusCommon::BeginStatusUpdate(float dt) {
     } else if (!IsDead() && WasDead()) {
         UpdateEnemyCounts(EnemyManager::COUNT_REVIVED);
         m_lethalDamage = false;
-        field_0x80.Reset(0xC);
-        fn_801A84D8();
+        m_statusFlags.Reset(BIT_COUNT_BY_PLAYER);
+        OnRevive();
         SetLifeStateAttackFlags(true, true);
 #if defined(VERSION_GUPE8P)
         m_targets->Enable();
@@ -340,7 +340,7 @@ void EnemyStatusCommon::BeginStatusUpdate(float dt) {
 
 void EnemyStatusCommon::UpdateEnemyCounts(int change) {
     unsigned int flags = change;
-    if (flags == EnemyManager::COUNT_DEAD && field_0x80.Test(0xC)) {
+    if (flags == EnemyManager::COUNT_DEAD && m_statusFlags.Test(BIT_COUNT_BY_PLAYER)) {
         flags |= EnemyManager::COUNT_BY_PLAYER;
     }
     SetAdapter *owner = m_enemy->m_set->GetSetAdapter();
@@ -373,15 +373,15 @@ void EnemyStatusCommon::AddRecoveryScore(const boost::shared_ptr<CharInfo> &char
     }
 }
 
-void EnemyStatusCommon::fn_801A84DC() {
+void EnemyStatusCommon::OnDeath() {
     m_charaColli.SetRangeFlags(0x100000);
 }
 
-void EnemyStatusCommon::fn_801A84D8() {}
+void EnemyStatusCommon::OnRevive() {}
 
-void EnemyStatusCommon::fn_801A84D4() {}
+void EnemyStatusCommon::OnKnockback() {}
 
-bool EnemyStatusCommon::fn_801A84AC() {
+bool EnemyStatusCommon::ShouldTurnOnDamage() {
     if (m_knockbackPending || m_lethalDamage) {
         return true;
     }
@@ -442,7 +442,7 @@ void EnemyStatusCommon::OnColliDetect(EnemyColliDetectArgs &args) {
     }
 }
 
-void EnemyStatusCommon::fn_801A8020(AttackCallbackParam *param) {
+void EnemyStatusCommon::OnDamage(AttackCallbackParam *param) {
     param->m_result = ATTACK_RESULT_DAMAGED;
     boost::shared_ptr<CharInfo> attacker = param->m_attacker.lock()->m_owner.lock();
 
@@ -452,12 +452,12 @@ void EnemyStatusCommon::fn_801A8020(AttackCallbackParam *param) {
         if (attacker) {
             AddKillScore(attacker);
             if (fn_8021C958(attacker)) {
-                field_0x80.Set(0xC);
+                m_statusFlags.Set(BIT_COUNT_BY_PLAYER);
             }
         }
         m_knockbackPending = true;
     }
-    float threshold = fn_8017B8D4();
+    float threshold = GetKnockbackThreshold();
     if (before > threshold && m_hp <= threshold) {
         m_knockbackPending = true;
     }
@@ -467,12 +467,12 @@ void EnemyStatusCommon::fn_801A8020(AttackCallbackParam *param) {
     }
     if (std::fabs(m_enemy->GetYawDifference(param->m_direction)) < 0.75f * g_pi) {
         m_damageDirection = DAMAGE_FRONT;
-        if (fn_801A84AC()) {
+        if (ShouldTurnOnDamage()) {
             m_enemy->GetRotation().y = m_enemy->GetDirectionYaw(param->m_direction);
         }
     } else {
         m_damageDirection = DAMAGE_BACK;
-        if (fn_801A84AC()) {
+        if (ShouldTurnOnDamage()) {
             m_enemy->GetRotation().y = m_enemy->GetDirectionYaw(-param->m_direction);
         }
     }

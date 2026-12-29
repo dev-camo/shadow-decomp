@@ -126,9 +126,8 @@ class EnemyMotionSequenceModule : public MotionSequenceModule, public EnemyRefer
 };
 CHECK_SIZEOF(EnemyMotionSequenceModule, 0x44);
 
-/* Original RTTI name. Its vtable replaces all 44 EnemyStatFunc slots, then adds a pure slot (0xB8,
- * named after the first known implementation, BkWingSmallBase's), the virtual destructor (0xBC)
- * and five slots; the parameter lists of 0xC0-0xCC are not recovered. */
+/* Original RTTI name. Its vtable replaces all 44 EnemyStatFunc slots, then adds GetScoreId
+ * (pure at 0xB8), the virtual destructor (0xBC), four damage hooks and OnColliDetect. */
 class EnemyStatusCommon : public virtual EnemyReferer, public EnemyStatFunc {
   public:
     /* Constructs and initialises the members. Defined in the class: the DOL keeps the BkSoldier
@@ -248,7 +247,7 @@ class EnemyStatusCommon : public virtual EnemyReferer, public EnemyStatFunc {
     virtual bool WasDead() {
         return m_deadFlag.GetPrevious();
     }
-    virtual void fn_801A8020(SonicteamUSA::System::CharaColli::AttackCallbackParam *);
+    virtual void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam *param);
     virtual DamageDirection GetDamageDirection() const {
         return m_damageDirection;
     }
@@ -283,10 +282,10 @@ class EnemyStatusCommon : public virtual EnemyReferer, public EnemyStatFunc {
     // Gives the character the points for healing the enemy, those of the "Recovery" row for its
     // category (name inferred).
     virtual void AddRecoveryScore(const boost::shared_ptr<CharInfo> &);
-    virtual void fn_801A84DC();
-    virtual void fn_801A84D8();
-    virtual BitSet32 *fn_8017B83C() {
-        return &field_0x80;
+    virtual void OnDeath();
+    virtual void OnRevive();
+    virtual BitSet32 *GetStatusFlags() {
+        return &m_statusFlags;
     }
     virtual float GetHp() const {
         return m_hp;
@@ -300,13 +299,19 @@ class EnemyStatusCommon : public virtual EnemyReferer, public EnemyStatFunc {
             m_hp = GetFullHp();
         }
     }
-    virtual void fn_801A84D4();
-    /* bool: BkWingLarge's destructor tests its override's result as a byte. */
-    virtual bool fn_8017B8CC() {
-        return 0;
+    // 0xC0. BkNinja and BkSoldier leave their vehicles before StartKnockback.
+    // Names and signatures of these four slots are inferred.
+    virtual void OnKnockback();
+    // 0xC4. BkWingLarge can postpone the count until destruction. Its destructor
+    // tests the result of the override as a byte and also checks IsDead().
+    virtual bool ShouldDeferDeathCount() {
+        return false;
     }
-    virtual bool fn_801A84AC();
-    virtual float fn_8017B8D4() {
+    // 0xC8. Turn on knockback or lethal damage. Some enemies keep their heading.
+    virtual bool ShouldTurnOnDamage();
+    // 0xCC. OnDamage requests knockback when HP drops from above this threshold to
+    // the threshold or below.
+    virtual float GetKnockbackThreshold() {
         return 0.5f * m_fullHp;
     }
     // Adds the horizontal part of the separation to the enemy's movement when push-out
@@ -336,7 +341,7 @@ class EnemyStatusCommon : public virtual EnemyReferer, public EnemyStatFunc {
     /* 0x77 */ bool m_pushOutEnabled;
     /* 0x78 */ float m_fullHp;
     /* 0x7C */ float m_hp;
-    /* 0x80 */ BitSet32 field_0x80;
+    /* 0x80 */ BitSet32 m_statusFlags;
     // EndStatusUpdate resets the direction to DAMAGE_NONE after the display update.
     /* 0x84 */ DamageDirection m_damageDirection;
     // Five current/previous flag pairs. The constructor gives both bytes of each pair the same

@@ -195,8 +195,8 @@ boost::weak_ptr<EnemyShield> EggPawnBase::CreateShield() {
     return shield;
 }
 
-void EggPawnBase::fn_801A84DC() {
-    EnemyStatusCommon::fn_801A84DC();
+void EggPawnBase::OnDeath() {
+    EnemyStatusCommon::OnDeath();
     if (!m_shield.expired()) {
         m_shield.lock()->Detach();
         m_shield.reset();
@@ -444,13 +444,13 @@ void EggPawnBase::CheckAppearance() {
     m_status->SetAppeared(true);
 }
 
-void EggPawnBase::fn_801A8020(AttackCallbackParam *param) {
+void EggPawnBase::OnDamage(AttackCallbackParam *param) {
     boost::shared_ptr<CharaColliAttack> attack(param->m_attacker);
     if (!m_shield.expired() && attack) {
         if (attack->m_kindFlags & ATTACK_KIND_BULLET) {
             if (std::fabs(m_enemy->GetYawDifference(param->m_direction)) < 0.5f * g_pi) {
                 param->m_result = ATTACK_RESULT_BLOCKED;
-                fn_8017B83C()->Set(5);
+                GetStatusFlags()->Set(BIT_GUARD_REQUESTED);
                 PlaySound(SE_EN116_GUNSHIELD1);
                 return;
             }
@@ -465,11 +465,11 @@ void EggPawnBase::fn_801A8020(AttackCallbackParam *param) {
                 m_hasShield = false;
             } else {
                 PlaySound(SE_EN116_GUNSHIELD1);
-                fn_8017B83C()->Set(5);
+                GetStatusFlags()->Set(BIT_GUARD_REQUESTED);
             }
         }
     }
-    EnemyStatusCommon::fn_801A8020(param);
+    EnemyStatusCommon::OnDamage(param);
 }
 
 EggPawn::EggPawn(Task *parent, SetAdapter *owner)

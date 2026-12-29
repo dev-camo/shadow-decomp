@@ -190,7 +190,8 @@ BkWingLargeBase::~BkWingLargeBase() {
     }
 }
 
-bool BkWingLargeBase::fn_8017B8CC() {
+// Only the low four bits of the placement type delay the death count.
+bool BkWingLargeBase::ShouldDeferDeathCount() {
     return m_setData.type & 0xF;
 }
 
@@ -302,7 +303,7 @@ BkWingLarge::BkWingLarge(Task *parent, SetAdapter *owner)
 }
 
 BkWingLarge::~BkWingLarge() {
-    if (IsDead() && fn_8017B8CC()) {
+    if (IsDead() && ShouldDeferDeathCount()) {
         UpdateEnemyCounts(EnemyManager::COUNT_DEAD);
     }
 }

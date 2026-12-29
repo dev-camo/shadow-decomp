@@ -39,7 +39,7 @@ struct BkGiantSetData : public EnemySetDataCommon {
     /* 0x20 */ int weaponType;
     /* Added to the start height for APPEAR_DROP (1). */
     /* 0x24 */ float offsetY;
-    /* The "Gurad : ON" entry (spelled so in the table): when set, fn_801A8020 blocks some attacks
+    /* The "Gurad : ON" entry (spelled so in the table): when set, OnDamage blocks some attacks
      * from the front. */
     /* 0x28 */ int guard;
 };
@@ -72,29 +72,29 @@ class BkGiant : public EnemyWalkerCommon {
 
     BkGiant();
     virtual ~BkGiant();
-    virtual void UpdateDisplay(float dt);                                                   // 0x234
-    virtual void CheckAppearance();                                                         // 0x238
-    virtual void fn_801A8020(SonicteamUSA::System::CharaColli::AttackCallbackParam *param); // 0x23C
-    virtual ScoreId GetScoreId();                                                           // 0x240
-    virtual bool fn_801A84AC();                                                             // 0x244
-    virtual void CreateRender();                                                            // 0x248
-    virtual void SetupDisplay();                                                            // 0x24C
-    virtual void OnMotionEvent(EnemyMotionEventArg &event);                                 // 0x250
-    virtual bool OnDisplayEvent(EnemyDisplayEvent *event);                                  // 0x254
-    virtual void PlayDeathEffect();                                                         // 0x258
-    virtual void PlayAppearEffect();                                                        // 0x25C
-    virtual float GetMaxHp() const;                                                         // 0x260
-    virtual int fn_8017E14C() const;                                                        // 0x264
-    virtual int fn_8017EE98();                                                              // 0x268
-    virtual int fn_8019B4C8();                                                              // 0x26C
-    virtual int fn_8018019C() const;                                                        // 0x270
-    virtual int fn_8017FA78();                                                              // 0x274
-    virtual int fn_8019B4D0() const;                                                        // 0x278
-    virtual int fn_80180C58() const;                                                        // 0x27C
-    virtual int fn_8019B4D8();                                                              // 0x280
-    virtual void ResetFromSetData(SetAdapter *owner);                                       // 0x284
-    virtual void LoadSetData(SetAdapter *owner);                                            // 0x288
-    virtual void fn_801A84DC();                                                             // 0x28C
+    virtual void UpdateDisplay(float dt);                                                // 0x234
+    virtual void CheckAppearance();                                                      // 0x238
+    virtual void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam *param); // 0x23C
+    virtual ScoreId GetScoreId();                                                        // 0x240
+    virtual bool ShouldTurnOnDamage();                                                   // 0x244
+    virtual void CreateRender();                                                         // 0x248
+    virtual void SetupDisplay();                                                         // 0x24C
+    virtual void OnMotionEvent(EnemyMotionEventArg &event);                              // 0x250
+    virtual bool OnDisplayEvent(EnemyDisplayEvent *event);                               // 0x254
+    virtual void PlayDeathEffect();                                                      // 0x258
+    virtual void PlayAppearEffect();                                                     // 0x25C
+    virtual float GetMaxHp() const;                                                      // 0x260
+    virtual int fn_8017E14C() const;                                                     // 0x264
+    virtual int fn_8017EE98();                                                           // 0x268
+    virtual int fn_8019B4C8();                                                           // 0x26C
+    virtual int fn_8018019C() const;                                                     // 0x270
+    virtual int fn_8017FA78();                                                           // 0x274
+    virtual int fn_8019B4D0() const;                                                     // 0x278
+    virtual int fn_80180C58() const;                                                     // 0x27C
+    virtual int fn_8019B4D8();                                                           // 0x280
+    virtual void ResetFromSetData(SetAdapter *owner);                                    // 0x284
+    virtual void LoadSetData(SetAdapter *owner);                                         // 0x288
+    virtual void OnDeath();                                                              // 0x28C
 
     /* Matching workaround: this inline getter and its name are inferred. SetupDisplay loads
      * the weapon type at USA (GUPE8P) 0x80289138 before it builds the first EnemyWeapon
@@ -105,13 +105,13 @@ class BkGiant : public EnemyWalkerCommon {
     }
 
     /* 0x270 */ BkGiantSetData m_setData;
-    /* SetupDisplay selects the weapon kind from m_setData.weaponType. fn_801A84DC drops
+    /* SetupDisplay selects the weapon kind from m_setData.weaponType. OnDeath drops
      * the weapon with a velocity based on the enemy's yaw, then deletes the holder. */
     /* 0x29C */ EnemyWeapon *m_weapon;
-    /* fn_801A8020 counts homing attacks that hit. UpdateDisplay clears the count once
+    /* OnDamage counts homing attacks that hit. UpdateDisplay clears the count once
      * m_hitTimer exceeds 10 (name inferred). */
     /* 0x2A0 */ int m_hitCount;
-    /* UpdateDisplay tracks the time since the last hit recorded by fn_801A8020 (name
+    /* UpdateDisplay tracks the time since the last hit recorded by OnDamage (name
      * inferred). */
     /* 0x2A4 */ float m_hitTimer;
     /* UpdateDisplay counts down to the next idle sound and resets the timer to a random

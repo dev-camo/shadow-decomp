@@ -266,8 +266,8 @@ void GunBigfoot::CheckAppearance() {
     }
 }
 
-void GunBigfoot::fn_801A84DC() {
-    EnemyStatusCommon::fn_801A84DC();
+void GunBigfoot::OnDeath() {
+    EnemyStatusCommon::OnDeath();
     Vector3 velocity(0.0f, 40.0f, 0.0f);
     int weaponType = m_setData.weaponType;
     SpawnScatteringWeapon(GetPosition() + Vector3(0.0f, 30.0f, 0.0f), GetRotation(), velocity,
@@ -439,8 +439,8 @@ int GunBigfoot::fn_80180C58() const {
     return m_hovering ? MOTION_HOVER_DAMAGE : MOTION_DEAD;
 }
 
-void GunBigfoot::fn_801A8020(AttackCallbackParam *param) {
-    EnemyStatusCommon::fn_801A8020(param);
+void GunBigfoot::OnDamage(AttackCallbackParam *param) {
+    EnemyStatusCommon::OnDamage(param);
 }
 
 ScoreId GunBigfoot::GetScoreId() {
@@ -494,7 +494,7 @@ void GunBigfootTask::Create(SetAdapter *owner) {
     new GunBigfootTask(TaskManager::Instance()->GetTaskRoot(TaskRoot::Enemy), owner);
 }
 
-bool GunBigfoot::fn_801A84AC() {
+bool GunBigfoot::ShouldTurnOnDamage() {
     return false;
 }
 

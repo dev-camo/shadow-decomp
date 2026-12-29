@@ -422,11 +422,12 @@ void BkNinja::UpdateDisplay(float dt) {
     }
 }
 
-float BkNinja::fn_8017B8D4() {
+// The saucer placement skips the half-HP reaction. A lethal hit still requests knockback.
+float BkNinja::GetKnockbackThreshold() {
     if (m_setData.appearType == APPEAR_AIR_SAUCER) {
         return -1.0f;
     }
-    return EnemyStatusCommon::fn_8017B8D4();
+    return EnemyStatusCommon::GetKnockbackThreshold();
 }
 
 void BkNinja::OnMotionEvent(EnemyMotionEventArg &event) {
@@ -498,8 +499,8 @@ int BkNinja::GetWarpWaitMotion() {
     return s_waitTypeMotions[waitType];
 }
 
-void BkNinja::fn_801A8020(AttackCallbackParam *param) {
-    EnemyStatusCommon::fn_801A8020(param);
+void BkNinja::OnDamage(AttackCallbackParam *param) {
+    EnemyStatusCommon::OnDamage(param);
 }
 
 void BkNinja::PlayAppearEffect() {
@@ -537,8 +538,8 @@ void BkNinja::LeaveVehicle() {
     }
 }
 
-void BkNinja::fn_801A84DC() {
-    EnemyStatusCommon::fn_801A84DC();
+void BkNinja::OnDeath() {
+    EnemyStatusCommon::OnDeath();
     PlayVoice(SE_EN108_NJVOICE4);
     if (m_weapon != 0) {
         float yaw = GetRotation().y;
@@ -552,7 +553,7 @@ void BkNinja::fn_801A84DC() {
     }
 }
 
-void BkNinja::fn_801A84D4() {
+void BkNinja::OnKnockback() {
     if (!m_vehicle.expired()) {
         LeaveVehicle();
     }
