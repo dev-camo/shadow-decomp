@@ -20,7 +20,7 @@ class folderStoryRoute {
     ~folderStoryRoute();
 
     /* TGiPause's update calls it every frame. Returns whether any of the three scenes' updates
-     * (fn_8003D914) returned true. */
+     * (TPjsSceneTour::Update) returned true. */
     bool fn_800BADF0();
 
   private:

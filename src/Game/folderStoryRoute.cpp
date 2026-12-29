@@ -141,9 +141,9 @@ static RouteMarker lbl_805224D8[3] = {
 folderStoryRoute::folderStoryRoute(CProject *project) : m_storyCheck(0) {
     m_status = TPauseManager::Instance()->m_status;
     fn_800BBA1C(project);
-    m_storyRoute.fn_8003D9B0();
-    m_iconsBG.fn_8003D9B0();
-    m_icons.fn_8003D9B0();
+    m_storyRoute.Stop();
+    m_iconsBG.Stop();
+    m_icons.Stop();
     m_state = 0;
 }
 
@@ -155,9 +155,9 @@ void folderStoryRoute::fn_800BBA1C(CProject *project) {
     m_scenes = project->CreateScenes("Root/StoryRoute", 0);
 
     if (m_scenes != RCPtr<CSceneList>(0)) {
-        m_storyRoute.fn_800BAC10(m_scenes->GetScene("StoryRoute"));
-        m_iconsBG.fn_800BAC10(m_scenes->GetScene("SRIconsBG"));
-        m_icons.fn_800BAC10(m_scenes->GetScene("SRIcons"));
+        m_storyRoute.SetScene(m_scenes->GetScene("StoryRoute"));
+        m_iconsBG.SetScene(m_scenes->GetScene("SRIconsBG"));
+        m_icons.SetScene(m_scenes->GetScene("SRIcons"));
     }
 }
 
@@ -173,7 +173,7 @@ void folderStoryRoute::fn_800BB7A4() {
 
     for (int i = 0; i < 0x20; i++) {
         const RouteIcon *icon = &lbl_804B4738[i];
-        RCPtr<CNode> node = m_iconsBG.fn_8003CBEC()->GetNode(icon->node);
+        RCPtr<CNode> node = m_iconsBG.GetScene()->GetNode(icon->node);
 
         if (node != RCPtr<CNode>(0)) {
             if (icon->bit == -1) {
@@ -228,7 +228,7 @@ void folderStoryRoute::fn_800BB3B4() {
 
     for (int i = 0; i < 0x37; i++) {
         const RouteLine *line = &lbl_804B4AE0[i];
-        RCPtr<CNode> node = m_storyRoute.fn_8003CBEC()->GetNode(line->node);
+        RCPtr<CNode> node = m_storyRoute.GetScene()->GetNode(line->node);
 
         if (node != RCPtr<CNode>(0)) {
             if (line->bit == -1) {
@@ -276,7 +276,7 @@ void folderStoryRoute::fn_800BB3B4() {
 
             sprintf(name, "line%3d-%3d", previous, stageNumber);
 
-            RCPtr<CNode> node = m_storyRoute.fn_8003CBEC()->GetNode(name);
+            RCPtr<CNode> node = m_storyRoute.GetScene()->GetNode(name);
 
             if (node != RCPtr<CNode>(0)) {
                 for (int corner = 0; corner < 4; corner++) {
@@ -325,9 +325,9 @@ void folderStoryRoute::fn_800BAF94() {
         if (g_gameState.currentStage.stageNumber >= 600) {
             RCPtr<CNode> node;
 
-            node = m_icons.fn_8003CBEC()->GetNode(lbl_805224D8[i].node);
+            node = m_icons.GetScene()->GetNode(lbl_805224D8[i].node);
             node->SetHidden(1);
-            node = m_icons.fn_8003CBEC()->GetNode(lbl_805224D8[i].shadow);
+            node = m_icons.GetScene()->GetNode(lbl_805224D8[i].shadow);
             node->SetHidden(1);
         } else {
 #ifdef SHADOW_MATCHING
@@ -353,14 +353,14 @@ void folderStoryRoute::fn_800BAF94() {
 
                 sprintf(name, "%04d", static_cast<int>(target->stageNumber));
 
-                RCPtr<CNode> place = m_icons.fn_8003CBEC()->GetNode(name);
+                RCPtr<CNode> place = m_icons.GetScene()->GetNode(name);
 
                 if (place != RCPtr<CNode>(0)) {
                     RCPtr<CNode> node;
 
-                    node = m_icons.fn_8003CBEC()->GetNode(lbl_805224D8[i].node);
+                    node = m_icons.GetScene()->GetNode(lbl_805224D8[i].node);
                     node->SetTranslation(place->GetTranslation());
-                    node = m_icons.fn_8003CBEC()->GetNode(lbl_805224D8[i].shadow);
+                    node = m_icons.GetScene()->GetNode(lbl_805224D8[i].shadow);
                     node->SetTranslation(2.0f + place->GetTranslation().x,
                                          2.0f + place->GetTranslation().y);
                 }
@@ -381,9 +381,9 @@ bool folderStoryRoute::fn_800BADF0() {
         if (TPauseManager::Instance()->m_status.state == PAUSE_STATE_STORY_ROUTE) {
             m_status.state = TPauseManager::Instance()->m_status.state;
             m_storyCheck.Analyze();
-            m_storyRoute.fn_8003DA58("Open", 1);
-            m_iconsBG.fn_8003DA58("SRIconsOpen", 1);
-            m_icons.fn_8003DA58("SRIconsOpen", 1);
+            m_storyRoute.AddMotion("Open", TPjsSceneTour::REPEAT_ONCE);
+            m_iconsBG.AddMotion("SRIconsOpen", TPjsSceneTour::REPEAT_ONCE);
+            m_icons.AddMotion("SRIconsOpen", TPjsSceneTour::REPEAT_ONCE);
             fn_800BB7A4();
             fn_800BB3B4();
             fn_800BAF94();
@@ -391,30 +391,30 @@ bool folderStoryRoute::fn_800BADF0() {
         }
         break;
     case 1:
-        if (m_storyRoute.fn_8003DBB0()) {
+        if (m_storyRoute.IsFinished()) {
             m_state = 2;
         }
         break;
     case 2:
         if (TPauseManager::Instance()->m_status.state != PAUSE_STATE_STORY_ROUTE) {
             m_status.state = TPauseManager::Instance()->m_status.state;
-            m_storyRoute.fn_8003DA58("Close", 1);
-            m_iconsBG.fn_8003DA58("SRIconsClose", 1);
-            m_icons.fn_8003DA58("SRIconsClose", 1);
+            m_storyRoute.AddMotion("Close", TPjsSceneTour::REPEAT_ONCE);
+            m_iconsBG.AddMotion("SRIconsClose", TPjsSceneTour::REPEAT_ONCE);
+            m_icons.AddMotion("SRIconsClose", TPjsSceneTour::REPEAT_ONCE);
             m_state = 3;
         }
         break;
     case 3:
-        if (m_storyRoute.fn_8003DBB0()) {
+        if (m_storyRoute.IsFinished()) {
             m_status.state = TPauseManager::Instance()->m_status.state;
             m_state = 0;
         }
         break;
     }
 
-    int count = m_storyRoute.fn_8003D914(false);
+    int count = m_storyRoute.Update(false);
 
-    count += m_iconsBG.fn_8003D914(false);
-    count += m_icons.fn_8003D914(false);
+    count += m_iconsBG.Update(false);
+    count += m_icons.Update(false);
     return count != 0;
 }

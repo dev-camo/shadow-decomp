@@ -124,7 +124,7 @@ TGiScoreDisplayImpl::TGiScoreDisplayImpl() {
 
     if (g_gameState.currentStage.isTwoPlayer) {
         m_project = new CProject;
-        m_project->LoadFile(TCsdSystem::Instance()->fn_800423B8("CsdFiles/2P_Star", 0));
+        m_project->LoadFile(TCsdSystem::Instance()->GetProjectFileName("CsdFiles/2P_Star", false));
         m_project->CreateScenes(0);
 
         RCPtr<CScene> scene;

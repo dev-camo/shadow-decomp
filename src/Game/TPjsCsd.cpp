@@ -29,7 +29,7 @@ using Chao::CSD::CSceneList;
 using Chao::CSD::CTexList;
 using Chao::CSD::RCPtr;
 
-u8 lbl_805E3780 = 1;
+bool g_isCsdDrawEnabled = true;
 
 /* --- TPjsCsd --- */
 
@@ -38,59 +38,59 @@ TPjsCsd::TPjsCsd() {
 }
 
 TPjsCsd::~TPjsCsd() {
-    fn_8003E490();
+    Unload();
 }
 
-bool TPjsCsd::fn_8003FE2C() {
+bool TPjsCsd::Update() {
     if (m_project != NULL) {
         m_project->Update();
-        RCPtr<CScene> scene(fn_8003FAC4());
-        if (scene == lbl_805EE118) {
-            field_0x50 = false;
+        RCPtr<CScene> scene(GetScene());
+        if (scene == g_nullScene) {
+            m_isPlaying = false;
             return false;
         }
         if (scene->GetLastFrame() >= scene->GetMotionEnd()) {
-            if (field_0x0 != NULL) {
-                fn_8003FB10();
-                field_0x50 = true;
+            if (m_firstMotion != NULL) {
+                StartNextMotion();
+                m_isPlaying = true;
             } else {
-                field_0x50 = false;
+                m_isPlaying = false;
             }
         } else {
-            field_0x50 = true;
+            m_isPlaying = true;
         }
         return true;
     }
     return false;
 }
 
-void TPjsCsd::fn_8003FDF4() {
-    if (lbl_805E3780 && m_project != NULL) {
+void TPjsCsd::Draw() {
+    if (g_isCsdDrawEnabled && m_project != NULL) {
         m_project->Draw();
     }
 }
 
-bool TPjsCsd::fn_8003FB10() {
-    if (field_0x0 == NULL) {
+bool TPjsCsd::StartNextMotion() {
+    if (m_firstMotion == NULL) {
         return false;
     }
-    RCPtr<CScene> scene(fn_8003FAC4());
-    UnkMotionRequest_8003E388 *request = field_0x0;
+    RCPtr<CScene> scene(GetScene());
+    MotionRequest *request = m_firstMotion;
     if (request->index >= 0) {
-        if (scene != lbl_805EE118) {
+        if (scene != g_nullScene) {
             scene->SetMotion(request->index);
         } else {
             scene = m_project->CreateScene(m_sceneName, request->index, NULL);
         }
     } else {
-        if (scene != lbl_805EE118) {
+        if (scene != g_nullScene) {
             scene->SetMotion(request->name);
         } else {
             scene = m_project->CreateScene(m_sceneName, request->name, NULL);
         }
     }
-    if (scene != lbl_805EE118) {
-        if (field_0x0->flag) {
+    if (scene != g_nullScene) {
+        if (m_firstMotion->isOnce) {
             if (scene->GetEndRepeatType() != Chao::CSD::MOTION_REPEAT_ONCE) {
                 scene->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
             }
@@ -101,102 +101,102 @@ bool TPjsCsd::fn_8003FB10() {
         }
         scene->SetFrame(0.0f);
         scene->Resume();
-        if (field_0x0 != NULL) {
-            UnkMotionRequest_8003E388 *next = field_0x0->next;
-            FreeMemory(field_0x0);
-            field_0x0 = next;
+        if (m_firstMotion != NULL) {
+            MotionRequest *next = m_firstMotion->next;
+            FreeMemory(m_firstMotion);
+            m_firstMotion = next;
         }
     }
     return true;
 }
 
-RCPtr<CScene> TPjsCsd::fn_8003FAC4() const {
+RCPtr<CScene> TPjsCsd::GetScene() const {
     if (m_project != NULL) {
         return m_project->GetScene(m_sceneName);
     }
-    return lbl_805EE118;
+    return g_nullScene;
 }
 
-bool TPjsCsd::fn_8003FA08(const char *name) {
+bool TPjsCsd::LoadFile(const char *name) {
     if (m_project != NULL) {
         return false;
     }
     m_project = new CProject();
-    if (m_project->LoadFile(TCsdSystem::Instance()->fn_800423B8(name, 0)) == 0) {
-        fn_8003E490();
+    if (m_project->LoadFile(TCsdSystem::Instance()->GetProjectFileName(name, false)) == 0) {
+        Unload();
         return false;
     }
-    field_0x50 = false;
-    field_0x0 = NULL;
+    m_isPlaying = false;
+    m_firstMotion = NULL;
     return true;
 }
 
-bool TPjsCsd::fn_8003F938(const char *name, const char *textures) {
+bool TPjsCsd::LoadFile(const char *name, const char *textures) {
     if (m_project != NULL) {
         return false;
     }
     m_project = new CProject();
-    if (m_project->LoadFile(TCsdSystem::Instance()->fn_800423B8(name, 0)) == 0) {
-        fn_8003E490();
+    if (m_project->LoadFile(TCsdSystem::Instance()->GetProjectFileName(name, false)) == 0) {
+        Unload();
         return false;
     }
-    TCsdSystem::Instance()->fn_800422A8(m_project, textures);
-    field_0x50 = false;
-    field_0x0 = NULL;
+    TCsdSystem::Instance()->LoadTexDictionary(m_project, textures);
+    m_isPlaying = false;
+    m_firstMotion = NULL;
     return true;
 }
 
 /* Matching workaround: stand-in for a stripped function (see the file comment). The copy of
- * TCsdSystem's Instance (0x8003F8D4) stands between fn_8003E750 and fn_8003F938, so a function
- * defined here called it first. fn_8003FA08 and fn_8003F938 load a project by name without and with
- * textures, and only the first of the two forms of loading from memory, fn_8003E750, is in the
- * game. Revisit if the real body is found. */
+ * TCsdSystem's Instance (0x8003F8D4) stands between Load and the first LoadFile, so a function
+ * defined here called it first. The two LoadFile functions load a project by name with and without
+ * textures, but only the form without them, Load, is in the game for loading from memory. Revisit
+ * if the real body is found. */
 static bool TPjsCsd_StrippedLoad(TPjsCsd *csd, void *data, u32 size, const char *textures) {
-    if (!csd->fn_8003E750(data, size)) {
+    if (!csd->Load(data, size)) {
         return false;
     }
-    TCsdSystem::Instance()->fn_800422A8(csd->m_project, textures);
+    TCsdSystem::Instance()->LoadTexDictionary(csd->m_project, textures);
     return true;
 }
 
-bool TPjsCsd::fn_8003E750(void *data, u32 size) {
+bool TPjsCsd::Load(void *data, u32 size) {
     if (m_project != NULL) {
         return false;
     }
     m_project = new CProject();
     if (m_project->Load(data, size, NULL) == 0) {
-        fn_8003E490();
+        Unload();
         return false;
     }
-    field_0x50 = false;
-    field_0x0 = NULL;
+    m_isPlaying = false;
+    m_firstMotion = NULL;
     return true;
 }
 
-void TPjsCsd::fn_8003E490() {
+void TPjsCsd::Unload() {
     if (m_project == NULL) {
         return;
     }
-    while (field_0x0 != NULL) {
-        UnkMotionRequest_8003E388 *next = field_0x0->next;
-        FreeMemory(field_0x0);
-        field_0x0 = next;
+    while (m_firstMotion != NULL) {
+        MotionRequest *next = m_firstMotion->next;
+        FreeMemory(m_firstMotion);
+        m_firstMotion = next;
     }
-    m_texList = lbl_805EE110;
+    m_texList = g_nullTexList;
     delete m_project;
     m_project = NULL;
 }
 
-void TPjsCsd::fn_8003E414(s32 index, bool flag) {
-    UnkMotionRequest_8003E388 *request = static_cast<UnkMotionRequest_8003E388 *>(
-        AllocateMemory(sizeof(UnkMotionRequest_8003E388), HEAP_ETC));
+void TPjsCsd::AddMotionByIndex(s32 index, bool isOnce) {
+    MotionRequest *request =
+        static_cast<MotionRequest *>(AllocateMemory(sizeof(MotionRequest), HEAP_ETC));
     request->next = NULL;
     request->index = index;
-    request->flag = flag;
+    request->isOnce = isOnce;
     request->name[0] = '\0';
-    UnkMotionRequest_8003E388 *last = field_0x0;
+    MotionRequest *last = m_firstMotion;
     if (last == NULL) {
-        field_0x0 = request;
+        m_firstMotion = request;
         return;
     }
     while (last->next != NULL) {
@@ -205,16 +205,16 @@ void TPjsCsd::fn_8003E414(s32 index, bool flag) {
     last->next = request;
 }
 
-void TPjsCsd::fn_8003E388(const char *motion, bool flag) {
-    UnkMotionRequest_8003E388 *request = static_cast<UnkMotionRequest_8003E388 *>(
-        AllocateMemory(sizeof(UnkMotionRequest_8003E388), HEAP_ETC));
+void TPjsCsd::AddMotion(const char *motion, bool isOnce) {
+    MotionRequest *request =
+        static_cast<MotionRequest *>(AllocateMemory(sizeof(MotionRequest), HEAP_ETC));
     request->next = NULL;
     request->index = -1;
-    request->flag = flag;
+    request->isOnce = isOnce;
     strcpy(request->name, motion);
-    UnkMotionRequest_8003E388 *last = field_0x0;
+    MotionRequest *last = m_firstMotion;
     if (last == NULL) {
-        field_0x0 = request;
+        m_firstMotion = request;
         return;
     }
     while (last->next != NULL) {
@@ -223,15 +223,15 @@ void TPjsCsd::fn_8003E388(const char *motion, bool flag) {
     last->next = request;
 }
 
-/* The loop tests a bool in both builds. fn_8003FB10 ends with the same removal, so it was probably
- * a function of its own, which the compiler expanded in both places. */
+/* The loop tests a bool in both builds. StartNextMotion ends with the same removal, so it was
+ * probably a function of its own, which the compiler expanded in both places. */
 void TPjsCsd::ClearMotions() {
     bool removed;
     do {
-        if (field_0x0 != NULL) {
-            UnkMotionRequest_8003E388 *next = field_0x0->next;
-            FreeMemory(field_0x0);
-            field_0x0 = next;
+        if (m_firstMotion != NULL) {
+            MotionRequest *next = m_firstMotion->next;
+            FreeMemory(m_firstMotion);
+            m_firstMotion = next;
             removed = true;
         } else {
             removed = false;
@@ -244,7 +244,7 @@ void TPjsCsd::ClearMotions() {
  * what they call (0x8003DFB0-0x8003E388). The E3 2005 prototype (G9SJ8P) has the two destructors
  * among them here, too (0x80054F70 and 0x80054FCC). Revisit if the real body is found. */
 static RCPtr<CNode> TPjsCsd_StrippedGetNode(const TPjsCsd *csd, const char *name) {
-    RCPtr<CNode> node(csd->fn_8003FAC4()->GetNode(name));
+    RCPtr<CNode> node(csd->GetScene()->GetNode(name));
 
     return node;
 }
@@ -253,74 +253,74 @@ static RCPtr<CNode> TPjsCsd_StrippedGetNode(const TPjsCsd *csd, const char *name
 
 TPjsSceneTour::TPjsSceneTour() {}
 
-TPjsSceneTour::TPjsSceneTour(RCPtr<CScene> scene) : field_0xC(scene) {
-    field_0x10 = true;
+TPjsSceneTour::TPjsSceneTour(RCPtr<CScene> scene) : m_scene(scene) {
+    m_isStopped = true;
 }
 
-bool TPjsSceneTour::fn_8003DBB0() {
-    if (m_queue.empty() && fn_8003D7D8()) {
+bool TPjsSceneTour::IsFinished() {
+    if (m_queue.empty() && IsMotionFinished()) {
         return true;
     }
     return false;
 }
 
-void TPjsSceneTour::fn_8003DA58(const char *motion, int mode) {
-    UnkMotionRequest_8003DA58 request;
+void TPjsSceneTour::AddMotion(const char *motion, Repeat repeat) {
+    MotionRequest request;
     request.motion = motion;
-    request.mode = mode;
+    request.repeat = repeat;
     m_queue.push_back(request);
 }
 
-void TPjsSceneTour::fn_8003D9B0() {
+void TPjsSceneTour::Stop() {
     m_queue.clear();
-    field_0xC->SetFrame(field_0xC->GetMotionEnd());
-    field_0xC->Pause();
-    field_0x10 = true;
+    m_scene->SetFrame(m_scene->GetMotionEnd());
+    m_scene->Pause();
+    m_isStopped = true;
 }
 
-bool TPjsSceneTour::fn_8003D914(bool updateWhenIdle) {
-    if (fn_8003D7D8()) {
+bool TPjsSceneTour::Update(bool updateWhenIdle) {
+    if (IsMotionFinished()) {
         if (m_queue.empty()) {
             if (updateWhenIdle) {
-                field_0xC->Update();
+                m_scene->Update();
             }
             return false;
         }
-        fn_8003D870();
+        StartNextMotion();
     }
-    field_0xC->Update();
+    m_scene->Update();
     return true;
 }
 
-bool TPjsSceneTour::fn_8003D870() {
+bool TPjsSceneTour::StartNextMotion() {
     if (m_queue.empty()) {
         return false;
     }
-    std::vector<UnkMotionRequest_8003DA58>::iterator request = m_queue.begin();
-    fn_8003D6E8(request->motion.c_str(), request->mode);
+    std::vector<MotionRequest>::iterator request = m_queue.begin();
+    StartMotion(request->motion.c_str(), request->repeat);
     m_queue.erase(request);
     return true;
 }
 
-bool TPjsSceneTour::fn_8003D7D8() {
-    if (field_0x10) {
+bool TPjsSceneTour::IsMotionFinished() {
+    if (m_isStopped) {
         return true;
     }
-    return field_0xC->GetLastFrame() >= field_0xC->GetMotionEnd() - 0.001f;
+    return m_scene->GetLastFrame() >= m_scene->GetMotionEnd() - 0.001f;
 }
 
-void TPjsSceneTour::fn_8003D6E8(const char *motion, int mode) {
-    field_0xC->SetMotion(motion);
-    field_0xC->SetFrame(0.0f);
-    field_0xC->Resume();
-    switch (mode) {
-    case 1:
-        field_0xC->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
-        field_0x10 = false;
+void TPjsSceneTour::StartMotion(const char *motion, Repeat repeat) {
+    m_scene->SetMotion(motion);
+    m_scene->SetFrame(0.0f);
+    m_scene->Resume();
+    switch (repeat) {
+    case REPEAT_ONCE:
+        m_scene->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_ONCE);
+        m_isStopped = false;
         break;
-    case 2:
-        field_0xC->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_LOOP);
-        field_0x10 = false;
+    case REPEAT_LOOP:
+        m_scene->SetEndRepeatType(Chao::CSD::MOTION_REPEAT_LOOP);
+        m_isStopped = false;
         break;
     }
 }
@@ -328,18 +328,18 @@ void TPjsSceneTour::fn_8003D6E8(const char *motion, int mode) {
 /* --- TPjsSceneTourList --- */
 
 TPjsSceneTourList::TPjsSceneTourList() {
-    fn_8003D514();
+    Initialize();
 }
 
 TPjsSceneTourList::~TPjsSceneTourList() {
-    fn_8003D4D4();
+    Finalize();
 }
 
-void TPjsSceneTourList::fn_8003D514() {
+void TPjsSceneTourList::Initialize() {
     m_entries.clear();
 }
 
-void TPjsSceneTourList::fn_8003D4D4() {
+void TPjsSceneTourList::Finalize() {
     m_entries.clear();
 }
 
@@ -347,10 +347,10 @@ bool TPjsSceneTourList::Add(TPjsSceneTour *tour, const char *name) {
     if (tour == 0) {
         return false;
     }
-    UnkSceneTourEntry_8003D080 entry;
+    Entry entry;
     entry.tour = boost::shared_ptr<TPjsSceneTour>(tour);
     entry.name = name;
-    entry.enabled = false;
+    entry.isVisible = false;
     m_entries.push_back(entry);
     return true;
 }
@@ -359,7 +359,7 @@ bool TPjsSceneTourList::Add(TPjsSceneTour *tour, const char *name) {
  * erase from m_entries uses first (0x800409C0-0x80040A34) stand before the vector's insert, and no
  * remaining function erases a tour. Revisit if the real body is found. */
 bool TPjsSceneTourList::Remove(const char *name) {
-    std::vector<UnkSceneTourEntry_8003D080>::iterator entry = fn_8003C79C(name);
+    std::vector<Entry>::iterator entry = Find(name);
 
     if (entry == m_entries.end()) {
         return false;
@@ -368,15 +368,15 @@ bool TPjsSceneTourList::Remove(const char *name) {
     return true;
 }
 
-bool TPjsSceneTourList::fn_8003CEF8(RCPtr<CSceneList> scenes, const char *const *names, int count) {
-    if (scenes == lbl_805EE114) {
+bool TPjsSceneTourList::AddScenes(RCPtr<CSceneList> scenes, const char *const *names, int count) {
+    if (scenes == g_nullSceneList) {
         return false;
     }
     int i;
     bool result = true;
     for (i = 0; i < count; ++i) {
         TPjsSceneTour *tour = new TPjsSceneTour(scenes->GetScene(names[i]));
-        if (tour->fn_8003CBEC() != lbl_805EE118) {
+        if (tour->GetScene() != g_nullScene) {
             result &= Add(tour, names[i]);
         } else {
             result = false;
@@ -386,54 +386,54 @@ bool TPjsSceneTourList::fn_8003CEF8(RCPtr<CSceneList> scenes, const char *const 
 }
 
 TPjsSceneTour *TPjsSceneTourList::GetTour(const char *name) {
-    std::vector<UnkSceneTourEntry_8003D080>::iterator entry = fn_8003C79C(name);
+    std::vector<Entry>::iterator entry = Find(name);
     if (entry != m_entries.end()) {
         return entry->tour.get();
     }
     return 0;
 }
 
-void TPjsSceneTourList::fn_8003CE5C() {
-    for (std::vector<UnkSceneTourEntry_8003D080>::iterator entry = m_entries.begin();
-         entry != m_entries.end(); ++entry) {
-        entry->tour->fn_8003D9B0();
+void TPjsSceneTourList::Stop() {
+    for (std::vector<Entry>::iterator entry = m_entries.begin(); entry != m_entries.end();
+         ++entry) {
+        entry->tour->Stop();
     }
 }
 
-bool TPjsSceneTourList::fn_8003CDF4() {
+bool TPjsSceneTourList::Update() {
     int running = 0;
-    for (std::vector<UnkSceneTourEntry_8003D080>::iterator entry = m_entries.begin();
-         entry != m_entries.end(); ++entry) {
-        running += entry->tour->fn_8003D914(true);
+    for (std::vector<Entry>::iterator entry = m_entries.begin(); entry != m_entries.end();
+         ++entry) {
+        running += entry->tour->Update(true);
     }
     return running != 0;
 }
 
-RCPtr<CScene> TPjsSceneTour::fn_8003CBEC() {
-    return field_0xC;
+RCPtr<CScene> TPjsSceneTour::GetScene() {
+    return m_scene;
 }
 
-bool TPjsSceneTourList::fn_8003C92C(const RCPtr<CTexList> &textures) {
-    for (std::vector<UnkSceneTourEntry_8003D080>::iterator entry = m_entries.begin();
-         entry != m_entries.end(); ++entry) {
-        if (entry->enabled) {
-            entry->tour->fn_8003CBEC()->Draw(textures);
+bool TPjsSceneTourList::Draw(const RCPtr<CTexList> &textures) {
+    for (std::vector<Entry>::iterator entry = m_entries.begin(); entry != m_entries.end();
+         ++entry) {
+        if (entry->isVisible) {
+            entry->tour->GetScene()->Draw(textures);
         }
     }
     return true;
 }
 
-bool TPjsSceneTourList::fn_8003C8D8(const char *name, bool enabled) {
-    std::vector<UnkSceneTourEntry_8003D080>::iterator entry = fn_8003C79C(name);
+bool TPjsSceneTourList::SetVisible(const char *name, bool isVisible) {
+    std::vector<Entry>::iterator entry = Find(name);
     if (entry != m_entries.end()) {
-        entry->enabled = enabled;
+        entry->isVisible = isVisible;
         return true;
     }
     return false;
 }
 
-std::vector<UnkSceneTourEntry_8003D080>::iterator TPjsSceneTourList::fn_8003C79C(const char *name) {
-    std::vector<UnkSceneTourEntry_8003D080>::iterator entry;
+std::vector<TPjsSceneTourList::Entry>::iterator TPjsSceneTourList::Find(const char *name) {
+    std::vector<Entry>::iterator entry;
     for (entry = m_entries.begin(); entry != m_entries.end(); ++entry) {
         if (entry->name == name) {
             return entry;

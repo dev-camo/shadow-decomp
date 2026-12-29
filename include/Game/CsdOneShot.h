@@ -6,7 +6,7 @@
  * src/Game/CsdOneShot.cpp; callers only construct instances through CreateCsdOneShot. */
 class CsdOneShot;
 
-/* Resolves file via TCsdSystem::Instance()->fn_800423B8(file, 0) and checks
+/* Resolves file via TCsdSystem::Instance()->GetProjectFileName(file, false) and checks
  * FileManager::Instance()->m_exists(path); if present, allocates and constructs a 0x138-byte
  * CsdOneShot under the Scene root and returns it (null on allocation failure or when the file check
  * fails). Name inferred; confirmed cdecl (free or static member function) in the North American

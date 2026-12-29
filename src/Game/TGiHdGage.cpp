@@ -73,7 +73,7 @@ void TGiHdGage::Update(float dt) {
     for (i = 0; i < 2; i++) {
         RCPtr<CScene> scene = m_gauges[i].project->GetScene(s_gaugeFiles[i].scene);
 
-        if (scene != lbl_805EE118) {
+        if (scene != g_nullScene) {
             int end = scene->GetMotionEnd();
 
             if (gauges->m_states[i].value > m_gauges[i].value) {
@@ -96,7 +96,7 @@ void TGiHdGage::LoadProjects() {
     for (int i = 0; i < 2; i++) {
         m_gauges[i].project = new CProject;
         m_gauges[i].project->LoadFile(
-            TCsdSystem::Instance()->fn_800423B8(s_gaugeFiles[i].project, 0));
+            TCsdSystem::Instance()->GetProjectFileName(s_gaugeFiles[i].project, false));
         m_gauges[i].project->CreateScene(s_gaugeFiles[i].scene, 0, 0);
     }
 }

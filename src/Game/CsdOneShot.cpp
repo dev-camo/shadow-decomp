@@ -47,17 +47,17 @@ class CsdOneShot : public Task {
      * StartLoad() finishes (otherwise STATE_LOADING and InitManager::Register would overwrite the
      * callback's state and unregister), and the task must remain live until OnLoadComplete returns.
      * If LoadAsync rejects the request, StartLoad() still sets m_state to STATE_LOADING and
-     * attempts registration (unlike a delivered buffer that fails TPjsCsd::fn_8003E750, which
-     * enters STATE_LOAD_FAILED, frees request->data, and unregisters). */
+     * attempts registration (unlike a delivered buffer that fails TPjsCsd::Load, which enters
+     * STATE_LOAD_FAILED, frees request->data, and unregisters). */
     CsdOneShot(Task *parent, const char *fileName, const char *sceneName, const char *motionName);
     virtual ~CsdOneShot();
 
-    /* STATE_PLAYING: finishes the task when m_stop is true or m_csd.field_0x50 is false; otherwise
-     * advances m_csd via fn_8003FE2C(). Other states (including STATE_LOADING and
+    /* STATE_PLAYING: finishes the task when m_stop is true or m_csd.m_isPlaying is false; otherwise
+     * advances m_csd via TPjsCsd::Update(). Other states (including STATE_LOADING and
      * STATE_LOAD_FAILED) are no-ops. */
     virtual void Update(f32 deltaTime);
 
-    /* Draws m_csd via fn_8003FDF4() while m_state == STATE_PLAYING. */
+    /* Draws m_csd while m_state == STATE_PLAYING. */
     void OnDraw(RednerDrawArgs &args);
 
     /* Queues the async load of m_fileName into the file-scope request struct, sets m_state to
@@ -86,7 +86,7 @@ CHECK_SIZEOF(CsdOneShot, 0x138);
 static FileRequest s_fileRequest; /* name inferred; USA 0x80585898 */
 
 CsdOneShot *CreateCsdOneShot(const char *file, const char *scene, const char *motion) {
-    const char *path = TCsdSystem::Instance()->fn_800423B8(file, 0);
+    const char *path = TCsdSystem::Instance()->GetProjectFileName(file, false);
     FileManager *mgr = FileManager::Instance();
     if (mgr->m_exists(path)) {
         return new CsdOneShot(TaskManager::Instance()->GetTaskRoot(TaskRoot::Scene), file, scene,
@@ -115,10 +115,10 @@ void CsdOneShot::Update(f32) {
     case STATE_LOADING:
         break;
     case STATE_PLAYING:
-        if (m_stop || !m_csd.field_0x50) {
+        if (m_stop || !m_csd.m_isPlaying) {
             Finish();
         } else {
-            m_csd.fn_8003FE2C();
+            m_csd.Update();
         }
         break;
     case STATE_LOAD_FAILED:
@@ -128,12 +128,12 @@ void CsdOneShot::Update(f32) {
 
 void CsdOneShot::OnDraw(RednerDrawArgs &) {
     if (m_state == STATE_PLAYING) {
-        m_csd.fn_8003FDF4();
+        m_csd.Draw();
     }
 }
 
 void CsdOneShot::StartLoad() {
-    s_fileRequest.path = TCsdSystem::Instance()->fn_800423B8(m_fileName, 0);
+    s_fileRequest.path = TCsdSystem::Instance()->GetProjectFileName(m_fileName, false);
     s_fileRequest.data = 0;
     s_fileRequest.size = 0;
     s_fileRequest.userData = this;
@@ -145,11 +145,11 @@ void CsdOneShot::StartLoad() {
 
 void CsdOneShot::OnLoadComplete(FileRequest *request) {
     CsdOneShot *self = static_cast<CsdOneShot *>(request->userData);
-    if (self->m_csd.fn_8003E750(request->data, request->size)) {
+    if (self->m_csd.Load(request->data, request->size)) {
         self->m_csd.SetSceneName(self->m_sceneName);
-        self->m_csd.fn_8003E388(self->m_motionName, true);
-        self->m_csd.fn_8003FB10();
-        self->m_csd.fn_8003FE2C();
+        self->m_csd.AddMotion(self->m_motionName, true);
+        self->m_csd.StartNextMotion();
+        self->m_csd.Update();
         self->m_state = STATE_PLAYING;
     } else {
         self->m_state = STATE_LOAD_FAILED;

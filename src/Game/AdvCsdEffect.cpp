@@ -19,7 +19,7 @@ AdvCsdEffect::~AdvCsdEffect() {
 
 void AdvCsdEffect::Update() {
     for (int i = 0; i < 2; i++) {
-        if (m_scenes[i] != lbl_805EE118) {
+        if (m_scenes[i] != g_nullScene) {
             m_scenes[i]->Update();
         }
     }
@@ -27,7 +27,7 @@ void AdvCsdEffect::Update() {
 
 void AdvCsdEffect::Draw(const Chao::CSD::RCPtr<Chao::CSD::CTexList> &texList) {
     for (int i = 0; i < 2; i++) {
-        if (m_scenes[i] != lbl_805EE118) {
+        if (m_scenes[i] != g_nullScene) {
             m_scenes[i]->Draw(texList);
         }
     }
@@ -37,7 +37,7 @@ bool AdvCsdEffect::Load(Chao::CSD::RCPtr<Chao::CSD::CSceneList> sceneList) {
     bool found = false;
     for (int i = 0; i < 2; i++) {
         m_scenes[i] = sceneList->GetScene(s_sceneNames[i]);
-        if (m_scenes[i] != lbl_805EE118) {
+        if (m_scenes[i] != g_nullScene) {
             m_scenes[i]->SetMotion(s_motionName);
             m_scenes[i]->Resume();
             found = true;
@@ -48,9 +48,9 @@ bool AdvCsdEffect::Load(Chao::CSD::RCPtr<Chao::CSD::CSceneList> sceneList) {
 
 void AdvCsdEffect::Clear() {
     for (int i = 0; i < 2; i++) {
-        if (m_scenes[i] != lbl_805EE118) {
+        if (m_scenes[i] != g_nullScene) {
             m_scenes[i]->Pause();
-            m_scenes[i] = lbl_805EE118;
+            m_scenes[i] = g_nullScene;
         }
     }
 }

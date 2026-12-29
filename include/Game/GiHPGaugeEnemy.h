@@ -58,7 +58,7 @@ extern "C" {
 /* Deletes the project that every gauge copies, when there is one, and clears its pointer. */
 void fn_800BECB0(void);
 /* Creates the project that every gauge copies and loads the project file CsdFiles/HPBar into it
- * (the file name goes through fn_800423B8). */
+ * (the file name goes through TCsdSystem::GetProjectFileName). */
 void fn_800BECF8(void);
 /* Returns a new gauge. */
 boost::shared_ptr<GiHPGaugeEnemy> fn_800BED6C(void);

@@ -14,9 +14,9 @@ struct RwTexDictionary;
 
 /* TGiPause (class name from RTTI): the task of the in-game display that shows the pause screen. It
  * loads the CSD projects of the pause screen and of the target window, attempts to read a texture
- * dictionary for both, and drives the folderPause, folderStoryRoute and folderTargetWindow objects that work
- * on them; a draw layer draws the projects and two of the folders. TGameInfomation's constructor
- * creates it. Member and method names are inferred. */
+ * dictionary for both, and drives the folderPause, folderStoryRoute and folderTargetWindow objects
+ * that work on them; a draw layer draws the projects and two of the folders. TGameInfomation's
+ * constructor creates it. Member and method names are inferred. */
 class TGiPause : public Task {
   public:
     TGiPause(Task *parent);
@@ -24,11 +24,11 @@ class TGiPause : public Task {
     virtual void Update(float dt);
 
     /* Loads the two project files. When both load, it loads the pause screen's texture dictionary
-     * with LoadTextures and, only when that returns true, passes m_texDict to fn_800421BC for each
-     * project, which attaches it only when the project and the dictionary are both non-null.
-     * Returns whether both project files loaded. */
+     * with LoadTextures and, only when that returns true, passes m_texDict to
+     * TCsdSystem::SetTexDictionary for each project, which attaches it only when the project and
+     * the dictionary are both non-null. Returns whether both project files loaded. */
     bool LoadProjects();
-    /* Returns the project file name of the pause screen (through fn_800423B8). */
+    /* Returns the project file name of the pause screen (TCsdSystem::GetProjectFileName). */
     const char *GetPauseProjectPath();
     /* When the file manager's check accepts the copy of path that RsPathnameCreate makes, reads the
      * file at path, opens a memory stream on it and, when RwStreamFindChunk finds the texture

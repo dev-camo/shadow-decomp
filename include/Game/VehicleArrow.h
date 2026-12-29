@@ -24,9 +24,9 @@ class VehicleArrow {
      * (called by PlayerShadow's destructor; static member name inferred). */
     static void Finalize();
     /* Creates the project that every arrow copies, unless it exists, and loads the project file
-     * CsdFiles/VHArrow into it (the file name goes through fn_800423B8; called by PlayerShadow's
-     * constructor; static member name inferred). Unchecked contract: the allocation succeeds; the
-     * load is called on its result without a check. */
+     * CsdFiles/VHArrow into it (TCsdSystem::GetProjectFileName adds the extension; called by
+     * PlayerShadow's constructor; static member name inferred). Unchecked contract: the allocation
+     * succeeds; the load is called on its result without a check. */
     static void Initialize();
     /* Returns a new arrow, or an empty pointer when the shared project is not loaded (static
      * member name inferred). */

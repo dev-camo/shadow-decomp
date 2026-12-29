@@ -280,7 +280,7 @@ extern "C" boost::shared_ptr<GiHPGaugeEnemy> fn_800BED6C(void) {
 
 extern "C" void fn_800BECF8(void) {
     s_project = new CProject;
-    s_project->LoadFile(TCsdSystem::Instance()->fn_800423B8("CsdFiles/HPBar", 0));
+    s_project->LoadFile(TCsdSystem::Instance()->GetProjectFileName("CsdFiles/HPBar", false));
 }
 
 extern "C" void fn_800BECB0(void) {

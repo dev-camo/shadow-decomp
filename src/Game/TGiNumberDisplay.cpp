@@ -121,7 +121,7 @@ void TGiNumberDisplay::fn_800BCB2C(float z) {
 }
 
 bool TGiNumberDisplay::fn_800BC7BC(const char *text, int align, float x, float y) {
-    if (!lbl_805E3780) {
+    if (!g_isCsdDrawEnabled) {
         return true;
     }
 

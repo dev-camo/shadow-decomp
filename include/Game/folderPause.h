@@ -19,7 +19,7 @@ class folderPause {
     ~folderPause();
 
     /* TGiPause's update calls it every frame. Returns whether any of the nine scenes' updates
-     * (fn_8003D914) returned true. */
+     * (TPjsSceneTour::Update) returned true. */
     bool fn_800B9D04();
     /* TGiPause's draw callback calls it after the pause project's Draw. */
     void fn_800B9B2C();
@@ -41,8 +41,8 @@ class folderPause {
     /* Whether opening and closing queue the "SROpen" and "SRClose" motions of m_srText
      * (fn_800BA734 decides it). Whatever its value, m_srText takes the "SRText" scene from the
      * scene list (when there is one), the constructor resets it once, and fn_800B9D04 calls its
-     * fn_8003D914(false), which updates the scene while the current motion is running even when
-     * nothing is queued. */
+     * Update(false), which updates the scene while the current motion is running even when nothing
+     * is queued. */
     /* 0x04 */ bool field_0x4;
     /* 0x08 */ Chao::CSD::RCPtr<Chao::CSD::CSceneList> m_scenes; /* "Root/Pause" */
     /* 0x0C */ TPjsSceneTour m_mission;                          /* "Mission" */

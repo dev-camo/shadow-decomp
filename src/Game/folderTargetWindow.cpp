@@ -89,7 +89,7 @@ static inline Mission::Type::Id GetMissionType(int index) {
  * and changes four words. Revisit if a direct form reproduces the copy. */
 inline void folderTargetWindow::ResetWindows() {
     for (int i = 0; i < 2; i++) {
-        m_windows[i].scene.fn_8003D9B0();
+        m_windows[i].scene.Stop();
         m_windows[i].state = 0;
         m_windows[i].field_0x4 = false;
         //! @bug The original leaves field_0x5 unset in storage that operator new does not clear.
@@ -121,7 +121,7 @@ void folderTargetWindow::fn_800BC4D0(CProject *project) {
 
     if (m_scenes != RCPtr<CSceneList>(NULL)) {
         for (int i = 0; i < 2; i++) {
-            m_windows[i].scene.fn_800BAC10(m_scenes->GetScene(s_windowData[i].scene));
+            m_windows[i].scene.SetScene(m_scenes->GetScene(s_windowData[i].scene));
         }
     }
 
@@ -161,7 +161,8 @@ void folderTargetWindow::fn_800BC364(int index) {
  * drops three words. Revisit when the original motion interface is known. */
 inline void folderTargetWindow::StartMotion(unsigned index, bool open) {
     const WindowData &data = s_windowData[index];
-    m_windows[index].scene.fn_8003DA58(open ? data.openMotion : data.closeMotion, 1);
+    m_windows[index].scene.AddMotion(open ? data.openMotion : data.closeMotion,
+                                     TPjsSceneTour::REPEAT_ONCE);
     m_windows[index].state = open ? 1 : 3;
 }
 
@@ -173,7 +174,7 @@ inline bool folderTargetWindow::UpdateScenes() {
     int count = 0;
 
     for (i = 0; i < 2; i++) {
-        count += m_windows[i].scene.fn_8003D914(false);
+        count += m_windows[i].scene.Update(false);
     }
 
     return count != 0;
@@ -183,10 +184,10 @@ inline bool folderTargetWindow::UpdateScenes() {
  * exists, steps the window's state (a state other than 0 to 3 changes nothing):
  * - 0: updates field_0x4; when field_0x4 and field_0x5 are both set, queues the open motion and
  *   enters state 1;
- * - 1: enters state 2 once fn_8003DBB0 returns true;
+ * - 1: enters state 2 once TPjsSceneTour::IsFinished returns true;
  * - 2: updates field_0x4; unless field_0x4 and field_0x5 are both set, queues the close motion and
  *   enters state 3;
- * - 3: enters state 0 once fn_8003DBB0 returns true.
+ * - 3: enters state 0 once TPjsSceneTour::IsFinished returns true.
  * field_0x5 becomes true when the mission's number is from 1 to 32, 34 or 35 and false for any
  * other, but only while the mission is in progress; without a mission it becomes false. */
 bool folderTargetWindow::fn_800BC0C0() {
@@ -261,7 +262,7 @@ bool folderTargetWindow::fn_800BC0C0() {
                 break;
             }
             case 1:
-                if (window->scene.fn_8003DBB0()) {
+                if (window->scene.IsFinished()) {
                     window->state = 2;
                 }
                 break;
@@ -281,7 +282,7 @@ bool folderTargetWindow::fn_800BC0C0() {
                 break;
             }
             case 3:
-                if (window->scene.fn_8003DBB0()) {
+                if (window->scene.IsFinished()) {
                     window->state = 0;
                 }
                 break;

@@ -343,8 +343,9 @@ GongCSD::GongCSD(Task *parent, Motion motion) : Task(parent) {
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&GongCSD::OnDraw, this, _1));
 
     ResourceManager *resources = ResourceManager::Instance();
-    const CProject *resource = static_cast<const CProject *>(resources->GetData(
-        RESOURCE_STAGE_GADGET, TCsdSystem::Instance()->fn_8004237C("PR0302RINGANM", 1)));
+    const CProject *resource = static_cast<const CProject *>(
+        resources->GetData(RESOURCE_STAGE_GADGET,
+                           TCsdSystem::Instance()->GetProjectResourceName("PR0302RINGANM", true)));
 
     m_project = new CProject(*resource);
     m_project->CreateScene("Scene_0000", motion, 0);
@@ -408,7 +409,8 @@ void Gong::CSD::GongCSD::Create(Motion motion) {
 
 void Gong::Gong::Initialize() {
     RequestResource("GONG.BIN", REQUEST_BIN);
-    RequestResource(TCsdSystem::Instance()->fn_8004237C("PR0302RINGANM", 1), REQUEST_FILE);
+    RequestResource(TCsdSystem::Instance()->GetProjectResourceName("PR0302RINGANM", true),
+                    REQUEST_FILE);
 }
 
 void Gong::Gong::Finalize() {}

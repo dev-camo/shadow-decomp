@@ -44,7 +44,7 @@ class AdvMessageManager {
      * g_gameState.screenHeight except in PAL 50 Hz mode, which uses 528 lines.
      * The text is centered or left aligned. Returns 1 if a display exists, otherwise 0. */
     int Draw(int id, int branch, float x, float y, bool center);
-    /* Draws text id like Draw at the translation of node; returns 0 when node equals lbl_805EE11C
+    /* Draws text id like Draw at the translation of node; returns 0 when node equals g_nullNode
      * (RCPtr's operator==) or when there is no object, otherwise 1 (behaviour from its body).
      * Otherwise node must hold a node (its translation is read unchecked). */
     int DrawAtNode(int id, int branch, Chao::CSD::RCPtr<Chao::CSD::CNode> node, bool center);

@@ -83,10 +83,10 @@ class TGiNumberDisplay {
     void fn_800BCB2C(float z);
     /* Draws text with its top left corner at (x, y) for align 0 (or any value other than 1 and
      * 2), its top centre there for 1 and its top right corner there for 2. Returns true without
-     * drawing when lbl_805E3780 is 0, false when m_raster is null, and true without drawing for
-     * an empty string. ':' draws glyph 10, '/' glyph 11, a space draws nothing, and any other
-     * character draws glyph (character - '0') when that is not negative; the index has no
-     * upper bound check. */
+     * drawing when g_isCsdDrawEnabled is false, false when m_raster is null, and true without
+     * drawing for an empty string. ':' draws glyph 10, '/' glyph 11, a space draws nothing, and
+     * any other character draws glyph (character - '0') when that is not negative; the index has
+     * no upper bound check. */
     bool fn_800BC7BC(const char *text, int align, float x, float y);
     /* Sets the two scales (name inferred).
      * Matching workaround: an inline member, because the callers store the scales after calling

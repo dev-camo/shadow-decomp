@@ -46,7 +46,7 @@ TGiHPGaugeBossImpl::TGiHPGaugeBossImpl() {
     m_layer->m_drawCallback =
         RenderDrawCallback(boost::bind(&TGiHPGaugeBossImpl::OnDraw, this, _1));
     m_project = new CProject;
-    m_project->LoadFile(TCsdSystem::Instance()->fn_800423B8("CsdFiles/BossGauge", 0));
+    m_project->LoadFile(TCsdSystem::Instance()->GetProjectFileName("CsdFiles/BossGauge", false));
     m_project->CreateScenes(0);
 }
 

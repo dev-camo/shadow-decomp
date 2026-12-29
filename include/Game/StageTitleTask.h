@@ -40,24 +40,24 @@ class UnkObject_80208D4C : public Sonicteam::System::Singleton<UnkObject_80208D4
      * the language suffix, and when FileManager::Instance() has that file loads the project with
      * those textures, queues the motions 1 ("Loop") and 2 ("Close") on the "StageTitle" scene,
      * starts motion 1 and enters STATE_OPEN. Returns true when the project loaded, whether or not
-     * attaching the textures succeeded (fn_8003F938 ignores that result); false otherwise, and at
-     * once in any other state. A failed attempt stays in STATE_OPENING, so the title cannot open
-     * again until Destroy. FileManager::Instance() must return a live file manager with a non-null
-     * m_exists. */
+     * attaching the textures succeeded (TPjsCsd::LoadFile ignores that result); false otherwise,
+     * and at once in any other state. A failed attempt stays in STATE_OPENING, so the title cannot
+     * open again until Destroy. FileManager::Instance() must return a live file manager with a
+     * non-null m_exists. */
     bool Open(int stageNumber);
     /* Outside STATE_IDLE: enters STATE_CLOSE and creates the StageTitleTask in RenderLevel_OnFade
      * when there is none (an allocation failure leaves none), which needs a live
      * RenderLevelManager::Instance(). It does not check that Open succeeded: after a failed Open
-     * (STATE_OPENING) the next Update calls fn_8003FB10 without a project, so callers close the
-     * title only after Open returned true. */
+     * (STATE_OPENING) the next Update calls TPjsCsd::StartNextMotion without a project, so callers
+     * close the title only after Open returned true. */
     void Close();
     /* STATE_OPEN: advances and draws the project. STATE_CLOSE: asks the project to start the next
      * queued motion, which is motion 2 unless a STATE_OPEN advance already started it at the end of
      * motion 1 (then nothing is queued and nothing starts), and enters STATE_CLOSING either way,
      * then continues as in STATE_CLOSING. STATE_CLOSING: calls Destroy once the project's
-     * field_0x50 is clear (its motion ended with nothing queued, as of the last advance), otherwise
-     * advances and draws the project. STATE_OPENING does nothing. Returns false in STATE_IDLE, true
-     * otherwise. */
+     * m_isPlaying is clear (its motion ended with nothing queued, as of the last advance),
+     * otherwise advances and draws the project. STATE_OPENING does nothing. Returns false in
+     * STATE_IDLE, true otherwise. */
     bool Update();
     /* Releases the project, enters STATE_IDLE, and marks the task finished and forgets it. */
     void Destroy();

@@ -42,13 +42,13 @@ bool UnkObject_80208D4C::Open(int stageNumber) {
     if (!files->m_exists(textures)) {
         return false;
     }
-    if (m_csd.fn_8003F938("csdFiles/stageTitle/StageTitle", textures)) {
+    if (m_csd.LoadFile("csdFiles/stageTitle/StageTitle", textures)) {
         m_csd.SetSceneName("StageTitle");
-        m_csd.fn_8003E414(1, true);
-        m_csd.fn_8003E414(2, false);
-        m_csd.fn_8003FB10();
+        m_csd.AddMotionByIndex(1, true);
+        m_csd.AddMotionByIndex(2, false);
+        m_csd.StartNextMotion();
         m_state = STATE_OPEN;
-        m_csd.fn_8003FE2C();
+        m_csd.Update();
         return true;
     }
     return false;
@@ -59,19 +59,19 @@ bool UnkObject_80208D4C::Update() {
     case STATE_IDLE:
         return false;
     case STATE_OPEN:
-        m_csd.fn_8003FE2C();
-        m_csd.fn_8003FDF4();
+        m_csd.Update();
+        m_csd.Draw();
         break;
     case STATE_CLOSE:
-        m_csd.fn_8003FB10();
+        m_csd.StartNextMotion();
         m_state = STATE_CLOSING;
         /* fall through */
     case STATE_CLOSING:
-        if (!m_csd.field_0x50) {
+        if (!m_csd.m_isPlaying) {
             Destroy();
         } else {
-            m_csd.fn_8003FE2C();
-            m_csd.fn_8003FDF4();
+            m_csd.Update();
+            m_csd.Draw();
         }
         break;
     case STATE_OPENING:
@@ -91,7 +91,7 @@ void UnkObject_80208D4C::Close() {
 }
 
 void UnkObject_80208D4C::Destroy() {
-    m_csd.fn_8003E490();
+    m_csd.Unload();
     m_state = STATE_IDLE;
     if (m_task != 0) {
         m_task->Finish();

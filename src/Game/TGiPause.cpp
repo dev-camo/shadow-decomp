@@ -84,7 +84,7 @@ const char *TGiPause::GetPauseProjectPath() {
         sprintf(path, "CsdFiles/pause/pause");
     }
 
-    return TCsdSystem::Instance()->fn_800423B8(path, 0);
+    return TCsdSystem::Instance()->GetProjectFileName(path, false);
 }
 
 /* The texture dictionary is "CsdFiles/pause/pauseBoss" under the same conditions as the project
@@ -95,7 +95,7 @@ bool TGiPause::LoadProjects() {
 
     if (m_projects.pause.LoadFile(GetPauseProjectPath()) &&
         m_projects.targetWindow.LoadFile(
-            TCsdSystem::Instance()->fn_800423B8("CsdFiles/TWindow", 0))) {
+            TCsdSystem::Instance()->GetProjectFileName("CsdFiles/TWindow", false))) {
         loaded = true;
     }
 
@@ -114,8 +114,8 @@ bool TGiPause::LoadProjects() {
         }
 
         if (LoadTextures(fn_800C02CC(name))) {
-            TCsdSystem::Instance()->fn_800421BC(&m_projects.pause, m_texDict);
-            TCsdSystem::Instance()->fn_800421BC(&m_projects.targetWindow, m_texDict);
+            TCsdSystem::Instance()->SetTexDictionary(&m_projects.pause, m_texDict);
+            TCsdSystem::Instance()->SetTexDictionary(&m_projects.targetWindow, m_texDict);
         }
     }
 

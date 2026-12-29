@@ -70,8 +70,8 @@ GiGameOver::GiGameOver(Task *parent) : Task(parent) {
 
     m_project = new CProject;
     if (m_project != 0) {
-        TCsdSystem::Instance()->fn_800422A8(m_project, fn_800C02CC(s_projectName));
-        m_project->LoadFile(TCsdSystem::Instance()->fn_800423B8(s_projectName, 0));
+        TCsdSystem::Instance()->LoadTexDictionary(m_project, fn_800C02CC(s_projectName));
+        m_project->LoadFile(TCsdSystem::Instance()->GetProjectFileName(s_projectName, false));
         m_project->CreateScenes(0);
 
         RCPtr<CScene> scene = m_project->GetScene("GameOver");
