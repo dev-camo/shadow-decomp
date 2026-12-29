@@ -394,7 +394,7 @@ class PathNavigator {
      * SHADOW_MATCHING). */
     PathNavigator(EggLastMech *mech);
     ~PathNavigator();
-    /* When FindNearestOnLink (with the boss's position, the zero vector and a radius of 0) returns
+    /* When MoveToNearestPoint (with the boss's position, the zero vector and a radius of 0) returns
      * false, returns before writing either vector (USA (GUPE8P) 0x8032D568). Otherwise moves
      * outPosition along m_path (AdvanceAlongPath, direction m_direction) by the distance from the
      * boss to the path's current point (GetPosition) plus the length of the boss's field_0x18 times
@@ -403,15 +403,15 @@ class PathNavigator {
      */
     void SampleNextPoint(Vector3 *outPosition, Vector3 *outDirection);
     /* Passes m_path, the boss's position, direction, the address of m_direction and a radius of 0
-     * to FindNearestOnLink (the boss's states ignore the result). Pursuit passes the vector from
+     * to MoveToNearestPoint (the boss's states ignore the result). Pursuit passes the vector from
      * the boss to the player and Flee its negation. */
     void SelectDirection(const Vector3 &direction);
 
     /* 0x00 */ EggLastMech *m_mech;
     /* 0x04 */ SonicteamUSA::System::PathCtrl m_path;
     /* The direction along m_path: SampleNextPoint passes it to AdvanceAlongPath, and
-     * SelectDirection lets FindNearestOnLink write it (0 or 1), which happens only when the path is
-     * found and direction is not the zero vector (USA (GUPE8P) 0x8001A6C0-0x8001A7A8). The
+     * SelectDirection lets MoveToNearestPoint write it (0 or 1), which happens only when the path
+     * is found and direction is not the zero vector (USA (GUPE8P) 0x8001A6C0-0x8001A7A8). The
      * constructor does not set it in the original, so SampleNextPoint needs an earlier
      * SelectDirection that wrote it: the boss's Flee and Pursuit states call SelectDirection on
      * entry, but with a zero vector (no player) the value stays unset. UpdateCornerMotion in the AI

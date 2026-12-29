@@ -310,7 +310,7 @@ void Coaster::UpdateBody(float dt) {
     }
 
     case STATE_RIDDEN: {
-        bool arrived = UnkPathManager_8001B494::Instance()->AdvanceAlongPath(
+        bool arrived = PathManager::Instance()->AdvanceAlongPath(
             m_path.get(), m_params.moveSpeed * dt, m_reversed, &m_charInfo->m_position, &m_rotation,
             1);
 
@@ -394,7 +394,7 @@ void Coaster::UpdateBody(float dt) {
     }
 
     case STATE_EMPTY: {
-        bool arrived = UnkPathManager_8001B494::Instance()->AdvanceAlongPath(
+        bool arrived = PathManager::Instance()->AdvanceAlongPath(
             m_path.get(), m_params.moveSpeed * dt, m_reversed, &m_charInfo->m_position, &m_rotation,
             s_stage->field_0x11);
 
@@ -545,15 +545,15 @@ void Coaster::ReadOwner(SetAdapter *owner) {
 void Coaster::SetupPath() {
     m_path.reset();
     m_path = boost::shared_ptr<SonicteamUSA::System::PathCtrl>(new SonicteamUSA::System::PathCtrl);
-    if (!UnkPathManager_8001B494::Instance()->SelectPathByNumber(m_path.get(),
-                                                                 s_stage->paths[m_params.pathNo])) {
+    if (!PathManager::Instance()->SelectPathByNumber(m_path.get(),
+                                                     s_stage->paths[m_params.pathNo])) {
         m_path.reset();
     }
 
     m_reversed = 0;
     m_roll = 0.0f;
     if (m_path.get() != 0) {
-        m_path->MoveToLinkStart();
+        m_path->MoveToStart();
 
         m_charInfo->m_position = m_path->GetPosition();
         m_rotation = m_path.get()->GetRotation(1, 0);

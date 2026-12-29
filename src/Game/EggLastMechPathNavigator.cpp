@@ -8,7 +8,7 @@
 namespace EggLastMech {
 
 PathNavigator::PathNavigator(EggLastMech *mech) : m_mech(mech) {
-    //! @bug m_direction is not set here, and SelectDirection sets it only when FindNearestOnLink
+    //! @bug m_direction is not set here, and SelectDirection sets it only when MoveToNearestPoint
     //! finds the path and the vector it gets is not zero. SampleNextPoint then passes the unset
     //! value to AdvanceAlongPath (USA (GUPE8P) 0x8032D5D4, Japan (GUPJ8P) 0x8032DB84, PAL (GUPP8P)
     //! 0x8032EB2C).
@@ -18,23 +18,23 @@ PathNavigator::PathNavigator(EggLastMech *mech) : m_mech(mech) {
 #ifndef SHADOW_MATCHING
     m_direction = 0;
 #endif
-    UnkPathManager_8001B494::Instance()->SelectPathByNumber(&m_path, 1);
+    PathManager::Instance()->SelectPathByNumber(&m_path, 1);
 }
 
 PathNavigator::~PathNavigator() {}
 
 void PathNavigator::SelectDirection(const Vector3 &direction) {
-    m_path.FindNearestOnLink(&m_mech->m_position, &direction, &m_direction, 0.0f);
+    m_path.MoveToNearestPoint(&m_mech->m_position, &direction, &m_direction, 0.0f);
 }
 
 void PathNavigator::SampleNextPoint(Vector3 *outPosition, Vector3 *outDirection) {
-    if (!m_path.FindNearestOnLink(&m_mech->m_position, &g_zeroVector, 0, 0.0f)) {
+    if (!m_path.MoveToNearestPoint(&m_mech->m_position, &g_zeroVector, 0, 0.0f)) {
         return;
     }
     Vector3 pathPosition = m_path.GetPosition();
     float toPath = (pathPosition - m_mech->m_position).Length();
     Angle3 rotation;
-    UnkPathManager_8001B494::Instance()->AdvanceAlongPath(
+    PathManager::Instance()->AdvanceAlongPath(
         &m_path, toPath + m_mech->m_velocity.Length() * m_mech->fn_8019FFE0(), m_direction,
         outPosition, &rotation, 1);
     if (outDirection != 0) {

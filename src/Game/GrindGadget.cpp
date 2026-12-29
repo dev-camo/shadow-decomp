@@ -77,7 +77,7 @@ GrindGadget::GrindGadget(Task *parent, SetAdapter *owner)
 
 GrindGadget::~GrindGadget() {
     if (m_path.IsValid()) {
-        UnkPathManager_8001B494::Instance()->RemovePath(&m_path);
+        PathManager::Instance()->RemovePath(&m_path);
     }
 }
 
@@ -98,15 +98,15 @@ void GrindGadget::Create(SetAdapter *owner) {
 void GrindGadget::UpdateBody(float dt) {
     if (m_flags.Test(FLAG_REQUEST_PATH)) {
         if (m_path.IsValid()) {
-            UnkPathManager_8001B494::Instance()->RemovePath(&m_path);
+            PathManager::Instance()->RemovePath(&m_path);
         }
 
-        SonicteamUSA::System::UnkPathPoints_80016AAC *resource =
-            static_cast<SonicteamUSA::System::UnkPathPoints_80016AAC *>(
+        SonicteamUSA::System::PathPointList *resource =
+            static_cast<SonicteamUSA::System::PathPointList *>(
                 ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, *s_file));
-        UnkPathManager_8001B494::Instance()->LoadTransformedPath(
+        PathManager::Instance()->LoadTransformedPath(
             resource, &m_charInfo->m_position, m_charInfo->m_rotation, m_charInfo->m_rotateOrder,
-            &m_path, lbl_80570B50);
+            &m_path, g_zeroPlane);
         m_flags.Reset(FLAG_REQUEST_PATH);
     }
     m_model->Update(dt);

@@ -11,7 +11,7 @@ class Unk801A6844 {
     ~Unk801A6844();
 
     /* Const qualification inferred from the read-only query; the this pointer is not read. */
-    SonicteamUSA::System::UnkPathPoints_80016AAC *fn_801A6790(int index) const;
+    SonicteamUSA::System::PathPointList *fn_801A6790(int index) const;
     void fn_801A6688(const Vector3 *position, const Angle3 &rotation, int resourceIndex,
                      bool selectLocalRecord, int reversed);
     void fn_801A6648();

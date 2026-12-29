@@ -406,25 +406,24 @@ void ReleaseStageMessageDisp() {
     }
 }
 
-/* Whether the path is one of those that stage 403 has a second time, mirrored: flag 0x400000 of the
- * path (name inferred from this use). */
-static bool IsMirroredPath(const UnkPathFilterRecord_8001CDA0 *record) {
-    return (record->field_0x0 >> 22) & 1;
+/* Whether the path is one of those that stage 403 has a second time, mirrored (name inferred). */
+static bool IsMirroredPath(const PathFilterRecord *record) {
+    return (record->flags & PATH_FLAG_USER_1) != 0;
 }
 
 /* Called when the stage's PATH.PTP has been read: makes the table over the data and gives the paths
  * to the path manager. Stage 403 gets the paths that IsMirroredPath accepts a second time, mirrored
  * in the plane x = 0 (name inferred). */
 static void PathDataCallback(int size, void *arg) {
-    SonicteamUSA::System::UnkPathPoints_80016AAC **paths;
+    SonicteamUSA::System::PathPointList **paths;
 
     s_pathTable = new UnkTable_8040E61C(s_pathData);
-    paths = static_cast<SonicteamUSA::System::UnkPathPoints_80016AAC **>(s_pathTable->field_0x14);
-    UnkPathManager_8001B494::Instance()->LoadPaths(paths);
+    paths = static_cast<SonicteamUSA::System::PathPointList **>(s_pathTable->field_0x14);
+    PathManager::Instance()->LoadPaths(paths);
     if (g_gameState.currentStage.GetStageNumber() == 403) {
         Plane mirror(g_zeroVector, Vector3(1.0f, 0.0f, 0.0f));
 
-        UnkPathManager_8001B494::Instance()->LoadTransformedPaths(
+        PathManager::Instance()->LoadTransformedPaths(
             paths, &g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ, 0, mirror, IsMirroredPath, 0);
     }
 }
@@ -506,7 +505,7 @@ void StageManager::ReleaseStageData() {
 
 /* Removes the stage's paths from the path manager and frees their data. */
 void StageManager::ReleasePathData() {
-    UnkPathManager_8001B494::Instance()->Clear();
+    PathManager::Instance()->Clear();
     if (s_pathTable != 0) {
         delete s_pathTable;
         s_pathTable = 0;
