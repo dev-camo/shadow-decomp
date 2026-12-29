@@ -24,6 +24,14 @@ class ActStageController : public Task {
     virtual ~ActStageController();
     virtual void Update(float dt);
 
+    /* The bits of s_flags (names inferred). */
+    enum Flag {
+        /* Set by RestartStageBGM and cleared when Update starts the song. */
+        FLAG_RESTART = 0,
+        /* Set by DisableStageBGM: Update does not start the song. */
+        FLAG_DISABLED = 1
+    };
+
     static const char *s_name;
 };
 CHECK_SIZEOF(ActStageController, 0x28);
@@ -63,9 +71,7 @@ const char *ActStageController::s_name = "ActStageController";
 static int s_stageNumber;
 /* Set once Update has started the song (name inferred). */
 static bool s_songStarted;
-/* Bit 0 is set by fn_801D3950 and cleared when Update starts the song (Update tests it only to pick
- * between two identical calls); bit 1, set by fn_801D3928, keeps Update from starting the song. The
- * constructor and the destructor clear both (placeholder name). */
+/* ActStageController::Flag bits; the constructor and the destructor clear them (name inferred). */
 static BitSet32 s_flags;
 /* The song's file name; "" before the first construction, when the file check failed, and after
  * destruction (name inferred). */
@@ -107,14 +113,14 @@ ActStageController::~ActStageController() {
     s_flags.Clear();
 }
 
-/* Starts the song once: only when g_gameState.currentStage.isStartEventPending is 0, flag 1 is
- * clear, the song has not started, the file name is not "" and the stage is ready to be played
+/* Starts the song once: only when g_gameState.currentStage.isStartEventPending is 0, FLAG_DISABLED
+ * is clear, the song has not started, the file name is not "" and the stage is ready to be played
  * (IsStageInitialized). */
 void ActStageController::Update(float) {
     if (g_gameState.currentStage.isStartEventPending) {
         return;
     }
-    if (s_flags.Test(1)) {
+    if (s_flags.Test(FLAG_DISABLED)) {
         return;
     }
     if (s_songStarted) {
@@ -127,28 +133,25 @@ void ActStageController::Update(float) {
         return;
     }
 
-    /* Original behaviour: whether flag 0 is set or not, both branches make the same call. */
-    if (s_flags.Test(0)) {
+    /* Original behaviour: both branches make the same call. */
+    if (s_flags.Test(FLAG_RESTART)) {
         AudioManager::Instance()->PlayBGM(s_songFile);
     } else {
         AudioManager::Instance()->PlayBGM(s_songFile);
     }
     s_songStarted = true;
-    s_flags.Reset(0);
+    s_flags.Reset(FLAG_RESTART);
 }
 
-extern "C" {
-
-void fn_801D3980(Task *parent, int stageNumber) {
+void CreateActStageController(Task *parent, int stageNumber) {
     new ActStageController(parent, stageNumber);
 }
 
-void fn_801D3950(void) {
+void RestartStageBGM() {
     s_songStarted = false;
-    s_flags.Set(0);
+    s_flags.Set(ActStageController::FLAG_RESTART);
 }
 
-void fn_801D3928(void) {
-    s_flags.Set(1);
-}
+void DisableStageBGM() {
+    s_flags.Set(ActStageController::FLAG_DISABLED);
 }

@@ -50,9 +50,10 @@ class ChaosControl : public Behavior {
      * one, and while the status bit NoChaosPower is set, plays the player's sound 0x1B and returns
      * false. */
     virtual bool CanInitialize(Type::Id previousId, const InitializeArgs &args);
-    /* Stops the player and plays STATE_CHAOS_CONTROL (blend 0.0f), the jingle 1, or 2 with
-     * FLAG_SLOW_TIME, and the camera work CAMERA_DEMO_CHAOS_CONTROL. Until Finalize the player is
-     * invincible, and its own camera never makes it transparent (SetIgnoreCameraTranparent). */
+    /* Stops the player and plays STATE_CHAOS_CONTROL (blend 0.0f), PLAYER_JINGLE_CHAOS_CONTROL, or
+     * PLAYER_JINGLE_CHAOS_CONTROL_SLOW with FLAG_SLOW_TIME, and the camera work
+     * CAMERA_DEMO_CHAOS_CONTROL. Until Finalize the player is invincible, and its own camera never
+     * makes it transparent (SetIgnoreCameraTranparent). */
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     virtual void Finalize(Type::Id nextId);
     /* Calls IgnoreCommandDuringChaosPower. StartActionCommand sets FLAG_CANCEL. */

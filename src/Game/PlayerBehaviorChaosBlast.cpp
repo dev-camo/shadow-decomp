@@ -5,7 +5,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/PlayerBehaviorChaosControl.h"
 #include "Game/PlayerCharaColli.h"
-#include "Game/fn_801D3838.h"
+#include "Game/PlayerJingle.h"
 #include "Game/EffectElement.h"
 #include "Game/Player.h"
 #include "Game/PlayerAttack.h"
@@ -57,7 +57,7 @@ void ChaosBlast::Initialize(Type::Id, const InitializeArgs &) {
     m_player->m_velocity.Clear();
     m_mode = MODE_START;
     m_flags.Clear();
-    fn_801D3888(0);
+    PlayPlayerJingle(PLAYER_JINGLE_CHAOS_BLAST);
     fn_8034DE74(7, 3.0f, m_player->GetUserID());
     m_player->SetIgnoreCameraTranparent(m_player->GetUserID(), true);
 }
@@ -69,7 +69,7 @@ void ChaosBlast::Finalize(Type::Id) {
     m_player->m_attack->End();
     m_player->m_motionEventHandler.Clear();
     CameraManager::Instance()->StopShake(0);
-    fn_801D3838(0);
+    StopPlayerJingle(PLAYER_JINGLE_CHAOS_BLAST);
     m_player->SetIgnoreCameraTranparent(m_player->GetUserID(), false);
 }
 

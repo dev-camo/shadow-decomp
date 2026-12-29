@@ -26,14 +26,11 @@ class EffectTask : public Task {
 };
 CHECK_SIZEOF(EffectTask, 0x30);
 
+/* Creates the task that draws the shimmer of the full screen under parent and returns it, or 0 when
+ * the allocation fails (name inferred). */
+EffectDrawFullScreenShimmerTask *CreateEffectDrawFullScreenShimmerTask(Task *parent);
+
 } // namespace PJS
 } // namespace Effect
-
-extern "C" {
-/* Allocates and returns a new Effect::PJS::EffectDrawFullScreenShimmerTask under parent, or returns
- * 0 on allocation failure (the original tests the 0x30-byte allocation at USA (GUPE8P) 0x801D1E80
- * and skips the constructor at 0x801D1E8C when null; behaviour from its body). */
-Effect::PJS::EffectDrawFullScreenShimmerTask *fn_801D1E64(Task *parent);
-}
 
 #endif

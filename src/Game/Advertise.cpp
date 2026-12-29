@@ -55,9 +55,7 @@ void Advertise::UnkSlot4() {
     m_finished = 1;
 }
 
-/* If the active GameSystem is an Advertise instance, invokes its slot 4 and returns true
- * (behaviour from its body; name unknown). */
-extern "C" bool fn_801D2FD4(void) {
+bool FinishAdvertise() {
     Advertise *adv = dynamic_cast<Advertise *>(g_unk805EF9A8);
     if (adv != 0) {
         adv->UnkSlot4();

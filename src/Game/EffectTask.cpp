@@ -283,7 +283,7 @@ EffectDrawFullScreenShimmerTask::EffectDrawFullScreenShimmerTask(Task *parent) :
     m_subTask = new EffectDrawFullScreenShimmerSubTask();
 }
 
-extern "C" EffectDrawFullScreenShimmerTask *fn_801D1E64(Task *parent) {
+EffectDrawFullScreenShimmerTask *CreateEffectDrawFullScreenShimmerTask(Task *parent) {
     return new EffectDrawFullScreenShimmerTask(parent);
 }
 

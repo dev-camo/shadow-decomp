@@ -32,7 +32,7 @@ void AdvFolder::Update(float dt) {
     if (Singleton<AdvModeManager, CreateStatic<AdvModeManager> >::Instance()->Update()) {
         Singleton<AdvModeManager, CreateStatic<AdvModeManager> >::Instance()->Draw();
     } else {
-        fn_801D2FD4();
+        FinishAdvertise();
     }
 }
 

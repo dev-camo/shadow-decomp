@@ -172,7 +172,7 @@ class GoalAction : public IAction {
     /* Freezes players, stops the play (CurrentStage::SetStopped), locks stage action requests,
      * stops sound (requires live sound manager), runs InitGoal(), saves/clears
      * g_gameState.sequence.canSkipEvent, sets g_gameState.currentStage.isDeathDisabled, and calls
-     * fn_801D3928(). */
+     * DisableStageBGM(). */
     GoalAction();
     /* Shows the players, restores g_gameState.sequence.canSkipEvent, calls LandManager::FreeAll,
      * sets LandManager::m_loadingStopped, clears g_gameState.currentStage.isDeathDisabled, enables

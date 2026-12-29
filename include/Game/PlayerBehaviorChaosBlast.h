@@ -29,9 +29,9 @@ class ChaosBlast : public Behavior {
     virtual ~ChaosBlast();
     /* False while the status bit NoChaosPower is set. The player's sound 0x1B plays then. */
     virtual bool CanInitialize(Type::Id previousId, const InitializeArgs &args);
-    /* Stops the player and plays STATE_CHAOS_BLAST (blend 0.0f), the jingle 0 and the camera work
-     * CAMERA_DEMO_CHAOS_BLAST. Until Finalize the player is invincible, and its own camera never
-     * makes it transparent (SetIgnoreCameraTranparent). */
+    /* Stops the player and plays STATE_CHAOS_BLAST (blend 0.0f), PLAYER_JINGLE_CHAOS_BLAST and the
+     * camera work CAMERA_DEMO_CHAOS_BLAST. Until Finalize the player is invincible, and its own
+     * camera never makes it transparent (SetIgnoreCameraTranparent). */
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     virtual void Finalize(Type::Id nextId);
     /* Only calls IgnoreCommandDuringChaosPower. */

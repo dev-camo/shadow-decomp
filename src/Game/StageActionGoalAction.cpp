@@ -71,7 +71,7 @@ GoalAction::GoalAction() {
     m_savedCanSkipEvent = g_gameState.sequence.canSkipEvent;
     g_gameState.sequence.canSkipEvent = false;
     g_gameState.currentStage.isDeathDisabled = true;
-    fn_801D3928();
+    DisableStageBGM();
 }
 
 GoalAction::~GoalAction() {

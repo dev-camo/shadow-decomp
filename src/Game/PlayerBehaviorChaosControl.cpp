@@ -4,7 +4,7 @@
 #include "Game/PlayerBehaviorChaosControl.h"
 #include "Game/PlayerCalc.h"
 #include "Game/PlayerCharaColli.h"
-#include "Game/fn_801D3838.h"
+#include "Game/PlayerJingle.h"
 #include "Game/CharCommand.h"
 #include "Game/MetersToUnits.h"
 #include "Game/Player.h"
@@ -98,11 +98,11 @@ void ChaosControl::Initialize(Type::Id, const InitializeArgs &) {
     m_time = 0.0f;
     if (m_flags.Test(FLAG_SLOW_TIME)) {
         m_mode = MODE_SLOW_TIME;
-        fn_801D3888(2);
+        PlayPlayerJingle(PLAYER_JINGLE_CHAOS_CONTROL_SLOW);
     } else {
         m_path.SetRotationBlend(true);
         m_mode = MODE_START;
-        fn_801D3888(1);
+        PlayPlayerJingle(PLAYER_JINGLE_CHAOS_CONTROL);
     }
     m_player->m_effect->StartCameraDemo(Effect::CAMERA_DEMO_CHAOS_CONTROL);
     m_player->SetIgnoreCameraTranparent(m_player->GetUserID(), true);
