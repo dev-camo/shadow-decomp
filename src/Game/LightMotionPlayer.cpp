@@ -60,7 +60,7 @@ LightMotionPlayer::LightMotionPlayer(const KeyFrameMotion *motion, int kind, s8 
         }
         m_light->SetFromEntry(CLIGHT::Instance()->GetRegTable(m_index));
     } else {
-        s8 lightTypes[3] = {UNK_LIGHT_DIRECTIONAL, UNK_LIGHT_DIRECTIONAL, UNK_LIGHT_POINT};
+        s8 lightTypes[3] = {LIGHT_TYPE_DIRECTIONAL, LIGHT_TYPE_DIRECTIONAL, LIGHT_TYPE_POINT};
 
         if (m_index < 0) {
             RP_LightInfo info;

@@ -62,7 +62,7 @@
 #include "Game/StageActionManager.h"
 #include "Game/SaveMessageManager.h"
 #include "Game/StageStatus.h"
-#include "Game/UnkManager_80117578.h"
+#include "Game/ResultManager.h"
 #include "Game/PjsEventScript.h"
 #include "Game/EventMovieManager.h"
 #include "Game/TMessageDisp.h"
@@ -142,7 +142,7 @@ extern "C" void CreateSingletons(void) {
     CollisionResultListPoolSingleton::Instance();
     RangeTrianglePoolSingleton::Instance();
     MessageManager::Instance();
-    Singleton<UnkManager_80117578, CreateStatic<UnkManager_80117578> >::Instance();
+    Singleton<ResultManager, CreateStatic<ResultManager> >::Instance();
     UnkObject_801E68A4::Instance();
     UnkObject_80208D4C::Instance();
     PjsEventScriptSingleton::Instance();
@@ -210,7 +210,7 @@ extern "C" void CreateSingletons(void) {
     Singleton<Effect::PJS::EffectManagerPJS,
               CreateStatic<Effect::PJS::EffectManagerPJS> >::Instance();
     EnemyManager::Instance();
-    Singleton<UnkManager_80117578, CreateStatic<UnkManager_80117578> >::Instance();
+    Singleton<ResultManager, CreateStatic<ResultManager> >::Instance();
     UnkObject_80208D4C::Instance();
     UnkObject_800A26E0::Instance();
     SaveCycle::CardTaskOwner::Instance();

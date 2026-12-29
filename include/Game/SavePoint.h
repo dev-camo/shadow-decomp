@@ -91,8 +91,8 @@ class SavePoint : public Gadget {
      * else happens (name inferred). */
     void OnCommand(CharCommand &command);
     /* Whether a save may start: false while g_gameState.isPaused is set, when
-     * UnkManager_80117578::IsFinished is false for the singleton, or when the running stage action
-     * is StageAction::Goal; otherwise whether SaveMessageManager::IsHidden is true, tested in that
+     * ResultManager::IsFinished is false for the singleton, or when the running stage action is
+     * StageAction::Goal; otherwise whether SaveMessageManager::IsHidden is true, tested in that
      * order (name inferred). */
     bool CanSave();
 
