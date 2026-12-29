@@ -63,9 +63,9 @@ class AirBolt : public BirdBase {
      * set; WEAPON_LOCKING waits for FLAG_FIRE to clear, calls DisableLockon(), records StartFire()
      * into m_cooldown and enters WEAPON_FIRING; WEAPON_FIRING transitions to WEAPON_DONE once
      * m_weapon->GetTargetCount() <= 0; WEAPON_DONE returns to WEAPON_IDLE. When
-     * m_weapon->GetFiredCount() > 0 and GetDriver() has not expired, calls fn_8034DF48(2,
-     * owner->GetUserID()); the owner must remain live from that expiry check through the unchecked
-     * lock(). Then refreshes m_weaponMatrices via UpdateWeaponMatrices() and calls
+     * m_weapon->GetFiredCount() > 0 and GetDriver() has not expired, makes the pad of
+     * owner->GetUserID() vibrate; the owner must remain live from that expiry check through the
+     * unchecked lock(). Then refreshes m_weaponMatrices via UpdateWeaponMatrices() and calls
      * m_weapon->Update(dt). Requires m_model (and its underlying model/frames) and m_weapon's
      * lock-on helper to be non-null when m_weapon is non-null. */
     void UpdateWeapon(float dt);

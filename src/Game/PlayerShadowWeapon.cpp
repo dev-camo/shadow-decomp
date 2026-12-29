@@ -24,7 +24,7 @@
 #include "Game/WeaponModel.h"
 #include "Game/Weapon.h"
 #include "Game/ScatteringWeapon.h"
-#include "Game/fn_80169BB0.h"
+#include "Game/VibrationRequest.h"
 #include "Game/SoundId.h"
 
 /* The largest recoil offset of the held weapon, along the player's facing direction (name
@@ -67,7 +67,7 @@ void ShadowWeapon::Update(float) {
 
         int vibration = Weapon::GetVibrationKind(GetKind());
         if (vibration != -1 && m_owner->GetUserID() != -1) {
-            fn_8034DF48(vibration, m_owner->GetUserID());
+            Vibration::Start(vibration, m_owner->GetUserID());
         }
 
         float maxLength = s_maxRecoil.LengthSquared();

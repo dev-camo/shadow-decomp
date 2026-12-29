@@ -11,7 +11,7 @@
 #include "Game/SharedConstants.h"
 #include "Game/GameState.h"
 #include "Game/StageActionManager.h"
-#include "Game/fn_80169BB0.h"
+#include "Game/VibrationRequest.h"
 #include "Game/AudioManager.h"
 #include "Game/SoundId.h"
 #include "Game/Geometry.h"
@@ -176,7 +176,7 @@ bool DevilDoomModeCtrlUnit_ATK_PSYCHO_PREPARE::Update(float arg) {
                 new DevilDoomCtrlUnit_PsychoObjectControl(m_devilDoomParam));
             m_devilDoomParam->m_motionAttribute = 0;
             MessageManager::Instance()->EntryMessage(426, 0, 0, 0);
-            fn_8034DE74(8, 3.0f, -2);
+            Vibration::StartTimed(8, 3.0f, Vibration::PAD_ALL);
         }
         if (stMtnControlWorkFlag(m_devilDoomParam->m_motion, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {
             stMtnRequestSingleMotion(m_devilDoomParam->m_motion,

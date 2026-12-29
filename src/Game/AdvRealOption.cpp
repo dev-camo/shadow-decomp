@@ -22,7 +22,7 @@
 #include "Game/AdvMessageManager.h"
 #include "Game/AudioManager.h"
 #include "Game/SoundId.h"
-#include "Game/fn_80169BB0.h"
+#include "Game/VibrationRequest.h"
 #include "Game/MenuInput.h"
 #include "Game/fn_802C8308.h"
 #include "boost/shared_ptr.hpp"
@@ -698,7 +698,7 @@ void Phase::phaseImpl::ApplySettings() {
     }
     if (current.value[kRowVibe] != committed.value[kRowVibe]) {
         g_gameState.optionFlags.SetRumbleEnabled(current.value[kRowVibe] == 0);
-        fn_8034DF48(4, -2);
+        Vibration::Start(4, Vibration::PAD_ALL);
     }
     if (current.value[kRowSubtitle] != committed.value[kRowSubtitle]) {
         if (m_languageOffset) {

@@ -9,7 +9,7 @@
 #include "Game/CharInfo.h"
 #include "Game/DiablonEffect.h"
 #include "Game/MetersToUnits.h"
-#include "Game/fn_80169BB0.h"
+#include "Game/VibrationRequest.h"
 #include "Game/MinMax.h"
 #include "Game/AudioManager.h"
 #include "Game/SoundId.h"
@@ -144,7 +144,7 @@ void Bomb::Explode() {
     m_sound.Stop();
     AudioManager::Instance()->Play(SE_ZE052_ELECEXPL, &m_diablon->m_position, 0,
                                    SE_OPTION_POSITION);
-    fn_8034DE08(7, &m_diablon->m_position, -2);
+    Vibration::StartWithPos(7, &m_diablon->m_position, Vibration::PAD_ALL);
 }
 
 void Bomb::UpdateProbe() {

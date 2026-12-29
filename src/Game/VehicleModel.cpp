@@ -12,7 +12,7 @@
 #include "Game/ToRwMatrix.h"
 #include "Game/BitSet.h"
 #include "Game/GameState.h"
-#include "Game/fn_80169BB0.h"
+#include "Game/VibrationRequest.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
 #include "Game/MotionBinding.h"
@@ -371,8 +371,8 @@ void VehicleModel::Impl::HandleEvents(_stMtnPlayWork *control) {
                                                &m_owner->m_position, 0, SE_OPTION_POSITION);
             }
             if (s_eventFeedback[*index].vibrationKind != -1 && !m_owner->GetDriver().expired()) {
-                fn_8034DF48(s_eventFeedback[*index].vibrationKind,
-                            m_owner->GetDriver().lock()->GetUserID());
+                Vibration::Start(s_eventFeedback[*index].vibrationKind,
+                                 m_owner->GetDriver().lock()->GetUserID());
             }
             break;
         }

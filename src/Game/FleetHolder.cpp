@@ -43,7 +43,7 @@
 #include "Game/SetAdapter.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/GiMissionTarget.h"
-#include "Game/fn_80169BB0.h"
+#include "Game/VibrationRequest.h"
 #include "Game/GadgetParticleCtrl.h"
 #include "Game/ResourceManager.h"
 #include "Game/GadgetTypeInfo.h"
@@ -453,7 +453,7 @@ void EggCannon::Destroy() {
         if (m_fleet->m_particleCtrl) {
             m_fleet->m_particleCtrl->PlayRefExternal(m_fleet->m_config->m_cannonEmitters[m_index]);
         }
-        fn_8034DF48(8, -2);
+        Vibration::Start(8, Vibration::PAD_ALL);
     }
 
     EffectCrash3DRParams baseEffect(m_baseInfo, 0);
@@ -759,7 +759,7 @@ void EggFleet::Destroy() {
     m_cannons.clear();
 
     CameraManager::Instance()->StartShake(2.0f, 1.0f, 20.0f, 0);
-    fn_8034DE74(7, 2.0f, -2);
+    Vibration::StartTimed(7, 2.0f, Vibration::PAD_ALL);
     m_owner->DeactivateAndKeepState();
 
     {

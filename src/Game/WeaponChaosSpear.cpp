@@ -6,7 +6,7 @@
 #include "Game/BulletChaosSpear.h"
 #include "Game/CharInfo.h"
 #include "Game/EffectLauncher.h"
-#include "Game/fn_80169BB0.h"
+#include "Game/VibrationRequest.h"
 #include "Game/MinMax.h"
 #include "Game/Bullet.h"
 #include "Game/AudioManager.h"
@@ -91,33 +91,29 @@ float ChaosSpear::ShootCharged(const Vector3 &shooterVelocity) {
         m_launcher);
     m_sound.Stop();
 
-    /* A full charge passes 0x10 to AudioManager::PlaySerif, requests SE_ZH048_CHAOSSPEAR3, passes
-     * 3 to fn_8034DF48 and requests effect 0xF at the scale 1; a shorter one requests
-     * SE_ZH046_CHAOSSPEAR1, passes 0 and requests effect 0 at the scale 1 + charge. fn_8034DF48 is
-     * called only when the owner locks again; AudioManager::Play plays the sound only when it
-     * obtains a sound object, and Launcher::LaunchAtMatrix applies the matrix only when the effect
-     * locks. */
+    /* A full charge has a vibration, a sound and an effect of its own and plays the voice 0x10. The
+     * effect of a shorter one grows with the charge. */
     float scale;
-    int object;
+    int vibration;
     int sound;
     int effect;
     if (charge >= 1.0f) {
         scale = 1.0f;
         sound = SE_ZH048_CHAOSSPEAR3;
         effect = 0xF;
-        object = 3;
+        vibration = 3;
         AudioManager::Instance()->PlaySerif(0x10, -1, -1);
     } else {
         scale = 1.0f + charge;
         sound = SE_ZH046_CHAOSSPEAR1;
         effect = 0;
-        object = 0;
+        vibration = 0;
     }
 
     {
         boost::shared_ptr<CharInfo> owner(GetOwner().lock());
         if (owner.get() != 0) {
-            fn_8034DF48(object, owner->GetUserID());
+            Vibration::Start(vibration, owner->GetUserID());
         }
     }
 

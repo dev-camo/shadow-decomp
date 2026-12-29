@@ -18,7 +18,7 @@
 #include "Game/LandManager.h"
 #include "Game/ClumpAttribute.h"
 #include "Game/PlayerUtility.h"
-#include "Game/fn_80169BB0.h"
+#include "Game/VibrationRequest.h"
 #include "Game/Geometry.h"
 #include "Game/MotionControl.h"
 #include "Game/PlayerManage.h"
@@ -582,7 +582,7 @@ BlackDoomCtrlUnit_Meteor::BlackDoomCtrlUnit_Meteor(BlackDoomVarParam *param,
     if (m_target) {
         m_target->SetPosition(m_position);
     }
-    fn_8034DE08(2, &m_position, -2);
+    Vibration::StartWithPos(2, &m_position, Vibration::PAD_ALL);
 }
 
 BlackDoomCtrlUnit_Meteor::~BlackDoomCtrlUnit_Meteor() {

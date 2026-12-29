@@ -30,7 +30,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/Target.h"
 #include "Game/GadgetCharCollision.h"
-#include "Game/fn_80169BB0.h"
+#include "Game/VibrationRequest.h"
 #include "Game/ResourceManager.h"
 #include "Game/GadgetData.h"
 #include "Game/AudioManager.h"
@@ -484,7 +484,7 @@ void SetBKTank::SetStage(Stage stage) {
                     ATTACK_LEVEL_1, AttackCallback(boost::bind(&SetBKTank::OnDamage, this, _1)));
             }
         }
-        fn_8034DE08(8, &m_charInfo->m_position, -2);
+        Vibration::StartWithPos(8, &m_charInfo->m_position, Vibration::PAD_ALL);
         break;
     }
 
@@ -510,7 +510,7 @@ void SetBKTank::SetStage(Stage stage) {
             effect->ClearFlags(Effect::System::ELEMENT_ACTIVE);
             effect.reset();
         }
-        fn_8034DE08(8, &m_charInfo->m_position, -2);
+        Vibration::StartWithPos(8, &m_charInfo->m_position, Vibration::PAD_ALL);
         break;
     }
     }

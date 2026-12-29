@@ -11,7 +11,7 @@
 #include "Game/SharedConstants.h"
 #include "Game/GameState.h"
 #include "Game/StageActionManager.h"
-#include "Game/fn_80169BB0.h"
+#include "Game/VibrationRequest.h"
 #include "Game/Geometry.h"
 #include "Game/MotionControl.h"
 #include "Game/MotionRange.h"
@@ -301,7 +301,7 @@ class HeavyDog0510ModeCtrlUnit_BELOW_HALF : public HeavyDog0510CtrlUnit {
             new BossCtrlUnit_PlayCameraMotion(m_heavyDog0510Param, 8, 0.0f, 0.0f));
         m_heavyDog0510Param->m_battleActive = 0;
         MessageManager::Instance()->EntryMessage(0xEE, 0, 0, 0);
-        fn_8034DF48(12, -2);
+        Vibration::Start(12, Vibration::PAD_ALL);
     }
 
     virtual ~HeavyDog0510ModeCtrlUnit_BELOW_HALF() {
@@ -339,7 +339,7 @@ class HeavyDog0510ModeCtrlUnit_DESTROY : public HeavyDog0510CtrlUnit {
         m_heavyDog0510Param->m_battleActive = 0;
         MessageManager::Instance()->EntryMessage(0xEF, 0, 0, 0);
         m_heavyDog0510Param->AddCtrlUnit(new HeavyDogCtrlUnit_DestroyEffect(m_heavyDog0510Param));
-        fn_8034DF48(7, -2);
+        Vibration::Start(7, Vibration::PAD_ALL);
     }
 
     virtual ~HeavyDog0510ModeCtrlUnit_DESTROY() {}

@@ -15,7 +15,7 @@
 #include "Game/SoundBase.h"
 #include "Game/CameraManager.h"
 #include "Game/StageStatus.h"
-#include "Game/fn_80169BB0.h"
+#include "Game/VibrationRequest.h"
 #include "boost/bind.hpp"
 #include <cmath>
 
@@ -58,7 +58,7 @@ void ChaosBlast::Initialize(Type::Id, const InitializeArgs &) {
     m_mode = MODE_START;
     m_flags.Clear();
     PlayPlayerJingle(PLAYER_JINGLE_CHAOS_BLAST);
-    fn_8034DE74(7, 3.0f, m_player->GetUserID());
+    Vibration::StartTimed(7, 3.0f, m_player->GetUserID());
     m_player->SetIgnoreCameraTranparent(m_player->GetUserID(), true);
 }
 

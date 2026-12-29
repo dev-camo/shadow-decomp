@@ -20,7 +20,7 @@
 #include "Game/CharaColliAttack.h"
 #include "Game/SharedConstants.h"
 #include "Game/EnemyManager.h"
-#include "Game/fn_80169BB0.h"
+#include "Game/VibrationRequest.h"
 #include "Game/ResourceOneFile.h"
 #include "Game/ResourceManager.h"
 #include "Game/SoundId.h"
@@ -499,7 +499,7 @@ bool GunSoldierBase::OnDisplayEvent(EnemyDisplayEvent *event) {
         PlayFootstepEffect();
         break;
     case EnemyDisplayEvent::GUN_SOLDIER_LANDING:
-        fn_8034DE08(10, &GetPosition(), -2);
+        Vibration::StartWithPos(10, &GetPosition(), Vibration::PAD_ALL);
         PlaySound(SE_EN012_GUNLANDING);
         break;
     }

@@ -48,7 +48,7 @@ BlackBull0210ModeCtrlUnit_START::~BlackBull0210ModeCtrlUnit_START() {
  * motion ends. */
 bool BlackBull0210ModeCtrlUnit_START::Update(float arg) {
     if (m_blackBull0210Param->m_motionAttribute) {
-        fn_8034DF48(12, -2);
+        Vibration::Start(12, Vibration::PAD_ALL);
         m_blackBull0210Param->m_motionAttribute = 0;
     }
     if (stMtnControlWorkFlag(m_blackBull0210Param->m_motion, 0, 3, ST_MTN_FLAG_CTRL_READ) != 0) {

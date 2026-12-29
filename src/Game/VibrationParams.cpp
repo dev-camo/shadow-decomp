@@ -11,7 +11,7 @@ inline float FramesToSeconds(float frames) {
     return frames / 60.0f;
 }
 
-/* The vibration patterns, by preset kind (name inferred). */
+/* The vibration patterns, by preset type (name inferred). */
 static Params s_presets[13] = {
     {0.4f, 0.04f, 0.0f, 0.0f, FramesToSeconds(10.0f)},
     {0.5f, 0.08f, 0.0f, 0.0f, FramesToSeconds(5.0f)},
@@ -28,8 +28,8 @@ static Params s_presets[13] = {
     {0.3f, 0.005f, 0.0f, 0.0f, FramesToSeconds(60.0f)},
 };
 
-const Params &GetPreset(int kind) {
-    return s_presets[kind];
+const Params &GetPreset(int presetType) {
+    return s_presets[presetType];
 }
 
 } // namespace Vibration

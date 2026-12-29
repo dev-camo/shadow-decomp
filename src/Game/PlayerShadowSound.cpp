@@ -6,7 +6,7 @@
 #include "Game/PlayerBase.h"
 #include "Game/PlayerWeaponBase.h"
 #include "Game/GameState.h"
-#include "Game/fn_80169BB0.h"
+#include "Game/VibrationRequest.h"
 #include "Game/AudioManager.h"
 #include "Game/WeaponStickBase.h"
 #include "Game/SoundId.h"
@@ -76,11 +76,11 @@ void Sound::PlayMotionSound(int index, int idOffset) {
             stick->PlaySound(idOffset);
             switch (stick->GetKind()) {
             case Weapon::Kind::DarkHammer:
-                fn_8034DF48(11, m_player->GetUserID());
+                Vibration::Start(11, m_player->GetUserID());
                 break;
             case Weapon::Kind::Katana01:
             case Weapon::Kind::Katana02:
-                fn_8034DF48(0, m_player->GetUserID());
+                Vibration::Start(0, m_player->GetUserID());
                 break;
             }
         }

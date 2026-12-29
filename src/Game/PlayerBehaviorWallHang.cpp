@@ -12,7 +12,7 @@
 #include "Game/PlayerMotion.h"
 #include "Game/SharedConstants.h"
 #include "Game/SoundBase.h"
-#include "Game/fn_80169BB0.h"
+#include "Game/VibrationRequest.h"
 #include "Game/CollisionResult.h"
 #include "Game/CharaColliMoveRecord.h"
 #include "Game/Geometry.h"
@@ -68,7 +68,7 @@ void WallHang::Initialize(Type::Id, const InitializeArgs &args) {
         m_player->m_status.Set(PlayerStatus::OwnMoveRecord);
     }
     m_player->m_sound->PlaySound(0x13);
-    fn_8034DF48(10, m_player->GetUserID());
+    Vibration::Start(10, m_player->GetUserID());
 }
 
 void WallHang::Finalize(Type::Id) {

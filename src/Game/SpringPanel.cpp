@@ -22,7 +22,7 @@
 #include "Game/GameState.h"
 #include "Game/GadgetCharCollision.h"
 #include "Game/MaterialState.h"
-#include "Game/fn_80169BB0.h"
+#include "Game/VibrationRequest.h"
 #include "Game/AudioManager.h"
 #include "Game/ResourceRequest.h"
 #include "Game/Geometry.h"
@@ -111,11 +111,9 @@ static void LaunchChar(boost::shared_ptr<CharInfo> hit, void *arg) {
     hit->ReceiveCommand(new SetVelocityCommand(direction, 4));
     hit->ReceiveCommand(new Player::LaunchCommand(0, 4));
 
-    /* Passes SE_Z2056_PANEL_SPRING and the position the character was placed at to
-     * AudioManager::Play, and kind 5 to fn_8034DF48, discarding its result (behaviour inferred). */
     AudioManager::Instance()->Play(SE_Z2056_PANEL_SPRING, context->m_position, 0,
                                    SE_OPTION_POSITION);
-    fn_8034DF48(5, -2);
+    Vibration::Start(5, Vibration::PAD_ALL);
     context->m_hit = true;
 }
 

@@ -21,7 +21,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/BitSet.h"
 #include "Game/StageActionManager.h"
-#include "Game/fn_80169BB0.h"
+#include "Game/VibrationRequest.h"
 #include "Game/ResourceManager.h"
 #include "Game/PlayerUtility.h"
 #include "Game/Geometry.h"
@@ -81,9 +81,9 @@ class Event : public BehaviorBase {
     void StartCamera();
     /* The messages at the end of EVENT_TO_UNDER and the end signal of EVENT_DEFEAT. */
     void EndEvent();
-    /* The start of each event: EVENT_INTRO shows the CSD file and its message, EVENT_TO_UNDER
-     * sends ToUnderCommand to m_diablon->m_partner and EVENT_DEFEAT plays its messages, sends the
-     * parts TYPE_DEFEAT_START and creates the object of fn_8034DF48(7, -2). */
+    /* The start of each event: EVENT_INTRO shows the CSD file and its message, EVENT_TO_UNDER sends
+     * ToUnderCommand to m_diablon->m_partner and EVENT_DEFEAT plays its messages, sends the parts
+     * TYPE_DEFEAT_START and makes the pads vibrate. */
     void StartEvent();
     /* True while m_diablon->m_partner still exists. */
     bool HasPartner();
@@ -253,7 +253,7 @@ void Event::StartEvent() {
             manager->Disable();
         }
         m_diablon->m_executer->SendAction(Parts::Action(Parts::Action::TYPE_DEFEAT_START));
-        fn_8034DF48(7, -2);
+        Vibration::Start(7, Vibration::PAD_ALL);
         break;
     }
 }

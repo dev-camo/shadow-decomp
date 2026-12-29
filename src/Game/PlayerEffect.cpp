@@ -32,7 +32,7 @@
 #include "Game/EffectScreenParamsRW3.h"
 #include "Game/GameState.h"
 #include "Game/CharacterResourceManager.h"
-#include "Game/fn_80169BB0.h"
+#include "Game/VibrationRequest.h"
 #include "Game/StageStatus.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioLoopHandle.h"
@@ -819,7 +819,7 @@ void Grind::Play() {
             m_sound = m_player->m_sound->PlayLoopSound(0xB, this);
             break;
         }
-        fn_8034DF48(0xA, m_player->GetUserID());
+        Vibration::Start(0xA, m_player->GetUserID());
         m_playing = true;
     }
 }
@@ -873,7 +873,7 @@ Awake::Awake(Task *parent, const boost::shared_ptr<PlayerBase> &player, Awake **
     m_player->m_sound->PlaySound(params->startSound);
     PlayPlayerJingle(params->jingle);
     StageStatus::Instance()->m_gauges.Lock(params->lockedGauge);
-    fn_8034DE74(8, 2.0f, m_player->GetUserID());
+    Vibration::StartTimed(8, 2.0f, m_player->GetUserID());
     m_state = STATE_START;
 }
 

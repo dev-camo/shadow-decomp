@@ -11,7 +11,7 @@
 #include "Game/PlayerMotion.h"
 #include "Game/SoundBase.h"
 #include "Game/Target.h"
-#include "Game/fn_80169BB0.h"
+#include "Game/VibrationRequest.h"
 #include "boost/bind.hpp"
 
 namespace Player {
@@ -97,7 +97,7 @@ void PickupObject::Update(float) {
             break;
         case MODE_WAIT_READY:
             if (m_flags.Test(FLAG_PICKED_UP)) {
-                fn_8034DF48(6, m_player->GetUserID());
+                Vibration::Start(6, m_player->GetUserID());
                 m_mode++;
             }
             break;

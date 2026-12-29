@@ -19,7 +19,7 @@
 #include "Game/CameraManager.h"
 #include "Game/ResourceManager.h"
 #include "Game/SoundId.h"
-#include "Game/fn_80169BB0.h"
+#include "Game/VibrationRequest.h"
 #include "Game/EnemyModel.h"
 #include "Game/EnemyMotion.h"
 #include "Game/Geometry.h"
@@ -254,7 +254,7 @@ bool BkGiant::OnDisplayEvent(EnemyDisplayEvent *event) {
     case EnemyDisplayEvent::BK_GIANT_LANDING:
         CameraManager::Instance()->StartShake(0.5f, SonicteamUSA::System::Camera::CAMERA_SHAKE_WEAK,
                                               0);
-        fn_8034DE08(8, &GetPosition(), -2);
+        Vibration::StartWithPos(8, &GetPosition(), Vibration::PAD_ALL);
         PlaySound(SE_EN044_BIGLANDING);
         break;
     case EnemyDisplayEvent::BK_GIANT_FOOTSTEP:

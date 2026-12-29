@@ -34,10 +34,6 @@
 
 using SonicteamUSA::System::Camera::CameraManager;
 
-extern "C" {
-boost::weak_ptr<Vibration::RequestHandle> fn_8034DD9C(int kind, const Vector3 *position, int arg2);
-}
-
 struct UnkFrameLtmSearch_80169EF0 {
     /* 0x00 */ Matrix34 *matrix;
     /* 0x04 */ int partId;
@@ -172,28 +168,28 @@ extern "C" bool fn_80169BE4(const Vector3 *position, float squaredDistance) {
 extern "C" boost::weak_ptr<Vibration::RequestHandle>
 fn_80169BB0(const boost::weak_ptr<CharInfo> &target, int kind) {
     (void)target;
-    return fn_8034DF48(kind, 0);
+    return Vibration::Start(kind, 0);
 }
 
 extern "C" boost::weak_ptr<Vibration::RequestHandle> fn_80169B80(int kind,
                                                                  const Vector3 *position) {
-    return fn_8034DE08(kind, position, -2);
+    return Vibration::StartWithPos(kind, position, Vibration::PAD_ALL);
 }
 
 extern "C" boost::weak_ptr<Vibration::RequestHandle>
 fn_80169B4C(const boost::weak_ptr<CharInfo> &target, int kind) {
     (void)target;
-    return fn_8034DEE4(kind, 0);
+    return Vibration::StartLoop(kind, 0);
 }
 
 extern "C" boost::weak_ptr<Vibration::RequestHandle> fn_80169B1C(int kind,
                                                                  const Vector3 *position) {
-    return fn_8034DD9C(kind, position, -2);
+    return Vibration::StartLoopWithPos(kind, position, Vibration::PAD_ALL);
 }
 
 extern "C" boost::weak_ptr<Vibration::RequestHandle> fn_80169AEC(int kind, float arg1,
                                                                  const Vector3 *position) {
-    return fn_8034DD24(kind, arg1, position, -2);
+    return Vibration::StartTimedWithPos(kind, arg1, position, Vibration::PAD_ALL);
 }
 
 namespace GadgetUtility {

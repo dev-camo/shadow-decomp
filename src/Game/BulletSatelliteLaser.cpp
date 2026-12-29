@@ -6,7 +6,7 @@
 #include "Game/LockonTarget.h"
 #include "Game/MetersToUnits.h"
 #include "Game/Target.h"
-#include "Game/fn_80169BB0.h"
+#include "Game/VibrationRequest.h"
 #include "Game/AudioManager.h"
 #include "Game/SoundId.h"
 #include "Game/WeaponEffect.h"
@@ -88,7 +88,7 @@ void SatelliteLaser::Explode() {
 
     fn_801DD040(m_owner, &m_position, type, mask, value);
     AudioManager::Instance()->Play(SE_SY40_HUGELASER2, &m_position, 0, SE_OPTION_POSITION);
-    fn_8034DF48(7, -2);
+    Vibration::Start(7, Vibration::PAD_ALL);
 }
 
 static void CreateSatelliteLaser01Bullet(const Weapon::Bullet::BulletParam &params) {

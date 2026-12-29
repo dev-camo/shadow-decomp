@@ -8,7 +8,7 @@
 #include "Game/GameState.h"
 #include "Game/AudioManager.h"
 #include "Game/SoundId.h"
-#include "Game/fn_80169BB0.h"
+#include "Game/VibrationRequest.h"
 #include "Game/Geometry.h"
 #include "Game/MotionControl.h"
 #include "Game/Random.h"
@@ -404,7 +404,7 @@ class BlackDoomModeCtrlUnit_BELOW_HALF : public BlackDoomCtrlUnit {
             MessageManager::Instance()->EntryMessage(385, 0, 0, 0);
             break;
         }
-        fn_8034DF48(12, -2);
+        Vibration::Start(12, Vibration::PAD_ALL);
     }
     virtual ~BlackDoomModeCtrlUnit_BELOW_HALF();
     virtual bool Update(float arg);
@@ -434,7 +434,7 @@ class BlackDoomModeCtrlUnit_DEATH : public BlackDoomCtrlUnit {
             MessageManager::Instance()->EntryMessage(386, 0, 0, 0);
             break;
         }
-        fn_8034DF48(7, -2);
+        Vibration::Start(7, Vibration::PAD_ALL);
     }
     virtual ~BlackDoomModeCtrlUnit_DEATH();
     virtual bool Update(float arg);

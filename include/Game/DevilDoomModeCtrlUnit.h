@@ -6,7 +6,7 @@
 #include "Game/DevilDoomCtrlUnit.h"
 #include "Game/DevilDoomVarParam.h"
 #include "Game/SharedConstants.h"
-#include "Game/fn_80169BB0.h"
+#include "Game/VibrationRequest.h"
 #include "Game/AudioManager.h"
 #include "Game/SoundId.h"
 #include "Game/Geometry.h"
@@ -157,7 +157,7 @@ class DevilDoomModeCtrlUnit_CHAOS_CONTROL : public DevilDoomCtrlUnit {
         }
         MessageManager::Instance()->EntryMessage(429, 0, 0, 0);
         AudioManager::Instance()->Play(SE_ZH052_BDMOVE1, 0, 0);
-        fn_8034DF48(8, -2);
+        Vibration::Start(8, Vibration::PAD_ALL);
     }
     virtual ~DevilDoomModeCtrlUnit_CHAOS_CONTROL();
     virtual bool Update(float arg);
@@ -391,7 +391,7 @@ class DevilDoomModeCtrlUnit_BELOW_HALF : public DevilDoomCtrlUnit {
         m_devilDoomParam->m_attackPhase = DevilDoomVarParam::ATTACK_PHASE_NONE;
         MessageManager::Instance()->EntryMessage(424, 0, 0, 0);
         AudioManager::Instance()->Play(SE_ZH068_BDDAMAGE3, 0, 0);
-        fn_8034DF48(12, -2);
+        Vibration::Start(12, Vibration::PAD_ALL);
     }
     virtual ~DevilDoomModeCtrlUnit_BELOW_HALF();
     virtual bool Update(float arg);
@@ -432,7 +432,7 @@ class DevilDoomModeCtrlUnit_DEATH : public DevilDoomCtrlUnit {
         m_devilDoomParam->m_wingsEnabled = 0;
         MessageManager::Instance()->EntryMessage(425, 0, 0, 0);
         AudioManager::Instance()->Play(SE_ZH069_THEEND, 0, 0);
-        fn_8034DF48(7, -2);
+        Vibration::Start(7, Vibration::PAD_ALL);
     }
     virtual ~DevilDoomModeCtrlUnit_DEATH();
     virtual bool Update(float arg);

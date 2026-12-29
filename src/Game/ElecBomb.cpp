@@ -3,9 +3,9 @@
  * parts of the model; on the next frame it explodes: it passes -1 to its particle control's Play,
  * adds one to the count of the dark mission if there is one, releases its mission target, stores
  * STATE_EXPLODED in the owner's ElecBombData, calls SetAdapter::KeepState, shakes the camera and
- * calls fn_8034DE74 (behaviour inferred). File name inferred from the class. Method names marked
- * "(name inferred)" are not original. Definitions are in reverse address order (deferred inlining
- * emits functions last-defined first). */
+ * makes the pads vibrate for 2 seconds (behaviour inferred). File name inferred from the class.
+ * Method names marked "(name inferred)" are not original. Definitions are in reverse address order
+ * (deferred inlining emits functions last-defined first). */
 #include "Game/ElecBomb.h"
 #include "Game/DebugDisp.h"
 #include "Game/GadgetTypeInfo.h"
@@ -15,7 +15,7 @@
 #include "Game/SoundId.h"
 #include "Game/ClumpUtility.h"
 #include "Game/ResourceRequest.h"
-#include "Game/fn_80169BB0.h"
+#include "Game/VibrationRequest.h"
 #include "Game/Geometry.h"
 #include "Game/MissionManager.h"
 #include "Game/PlayerManager.h"
@@ -114,7 +114,7 @@ void ElecBomb::UpdateBody(float dt) {
         data->m_state = STATE_EXPLODED;
         m_owner->KeepState();
         CameraManager::Instance()->StartShake(0.35f, 2.2f, 10.0f, 0);
-        fn_8034DE74(8, 2.0f, -2);
+        Vibration::StartTimed(8, 2.0f, Vibration::PAD_ALL);
         break;
     }
     case STATE_EXPLODED:

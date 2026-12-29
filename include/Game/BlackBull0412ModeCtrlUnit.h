@@ -12,7 +12,7 @@
 #include "Game/MotionCallbackContainer.h"
 #include "Game/SharedConstants.h"
 #include "Game/SetControl.h"
-#include "Game/fn_80169BB0.h"
+#include "Game/VibrationRequest.h"
 #include "Game/Geometry.h"
 #include "Game/MotionControl.h"
 #include "Game/MessageManager.h"
@@ -156,7 +156,7 @@ class BlackBull0412ModeCtrlUnit_BELOW_HALF : public BlackBull0412CtrlUnit {
         m_blackBull0412Param->AddCtrlUnit(
             new BossCtrlUnit_PlayCameraMotion(m_blackBull0412Param, 7, 0.0f, 0.0f));
         m_blackBull0412Param->m_battleActive = 0;
-        fn_8034DF48(12, -2);
+        Vibration::Start(12, Vibration::PAD_ALL);
     }
     virtual ~BlackBull0412ModeCtrlUnit_BELOW_HALF();
     virtual bool Update(float arg);
@@ -180,7 +180,7 @@ class BlackBull0412ModeCtrlUnit_DEATH : public BlackBull0412CtrlUnit {
         m_blackBull0412Param->m_battleActive = 0;
         m_blackBull0412Param->m_motionAttribute = 0;
         MessageManager::Instance()->EntryMessage(179, 2, 0, 0);
-        fn_8034DF48(7, -2);
+        Vibration::Start(7, Vibration::PAD_ALL);
     }
     virtual ~BlackBull0412ModeCtrlUnit_DEATH();
     virtual bool Update(float arg);

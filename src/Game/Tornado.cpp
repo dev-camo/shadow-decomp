@@ -100,7 +100,7 @@ TornadoTowing::TornadoTowing(Task *parent, Tornado *tornado, boost::shared_ptr<C
     CameraManager::Instance()->StartShake(-1.0f, 12.0f, 10.0f, 0);
 
     if (charInfo->IsPlayerCharacter()) {
-        m_effect = fn_8034DEE4(7, -2);
+        m_vibration = Vibration::StartLoop(7, Vibration::PAD_ALL);
     }
 
     m_state = STATE_MOVING;
@@ -118,7 +118,7 @@ TornadoTowing::~TornadoTowing() {
     }
 
     CameraManager::Instance()->StopShake(0);
-    fn_8034DB60(m_effect);
+    Vibration::Stop(m_vibration);
     m_tornado->RemoveTowing(this);
 }
 

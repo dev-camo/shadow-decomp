@@ -21,7 +21,6 @@
 #include "Game/AdvMessageManager.h"
 #include "Game/AudioManager.h"
 #include "Game/SoundId.h"
-#include "Game/fn_80169BB0.h"
 
 #include "Game/MenuInput.h"
 #include "Game/fn_802C8308.h"

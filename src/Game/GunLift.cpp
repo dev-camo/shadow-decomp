@@ -300,7 +300,7 @@ void GunLift::StopDriving() {
     m_liftFlags.Reset(FLAG_MOVE_SOUND_PLAYING);
     m_moveSound.Stop();
     m_accelerateSound.Stop();
-    fn_8034DB60(m_shotObject);
+    Vibration::Stop(m_shotVibration);
 }
 
 void GunLift::Update(float dt) {
@@ -408,8 +408,8 @@ void GunLift::Update(float dt) {
                 AudioManager::Instance()->Play(SE_WV11_ANTIAIRCRAFT, &muzzle, 0,
                                                SE_OPTION_POSITION);
                 m_shotTimer = 0.0625f;
-                fn_8034DB60(m_shotObject);
-                m_shotObject = fn_8034DF48(2, -2);
+                Vibration::Stop(m_shotVibration);
+                m_shotVibration = Vibration::Start(2, Vibration::PAD_ALL);
             }
         }
     }
@@ -514,7 +514,7 @@ void GunLift::OnCommand(CharCommand *command) {
             break;
         case ControlVehicleCommand::CONTROL_ATTACK_RELEASED:
             m_liftFlags.Reset(FLAG_FIRING);
-            fn_8034DB60(m_shotObject);
+            Vibration::Stop(m_shotVibration);
             command->m_flags |= CharCommand::FLAG_RECEIVED;
             break;
         case ControlVehicleCommand::CONTROL_ACTION_PRESSED:

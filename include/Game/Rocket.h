@@ -67,7 +67,7 @@ class Rocket {
      * places the model (UpdateModelMatrix). It does not set the start, the velocity or the
      * distance: RocketBase::UpdateModelMatrix does. */
     Rocket(boost::weak_ptr<CharInfo> owner);
-    /* Passes field_0x68 to fn_8034DB60 before the members are destroyed. */
+    /* Ends m_vibration. */
     ~Rocket();
 
     /* Clears FLAG_TOUCHED, advances the model and the particle control when their pointers are
@@ -77,13 +77,12 @@ class Rocket {
      *   never is), calls the model's DisableAllCollisionSettings (without testing the model
      *   pointer), enters STATE_FLYING, creates the particle control (CreateGadgetParticleCtrl),
      *   hands it to the model's parts (AddPartToParticleCtrl) and calls its PlayRefExternal(-1),
-     *   passes field_0x68 to fn_8034DB60 unless it has expired, stores fn_80169B4C(m_rider, 11) in
-     *   field_0x68 and plays SE_CN10_ROCKET (AudioManager::Play).
-     * - STATE_FLYING: when Move returns true, passes field_0x68 to fn_8034DB60, enters
-     *   STATE_ARRIVED with the timer at 5, places the model, calls CreateParachute with the rider
-     *   and the hang position and angles (it creates a Parachute task when its allocation succeeds)
-     *   and sends the base's character info, when it still exists, a ReadyCommand. Otherwise it
-     *   sends the rider, when it still exists, a TouchHangCommand.
+     *   starts m_vibration anew (fn_80169B4C) and plays SE_CN10_ROCKET (AudioManager::Play).
+     * - STATE_FLYING: when Move returns true, ends m_vibration, enters STATE_ARRIVED with the timer
+     *   at 5, places the model, calls CreateParachute with the rider and the hang position and
+     *   angles (it creates a Parachute task when its allocation succeeds) and sends the base's
+     *   character info, when it still exists, a ReadyCommand. Otherwise it sends the rider, when it
+     *   still exists, a TouchHangCommand.
      * - STATE_ARRIVED: moves the rocket (Move, result unused) and counts the timer down by dt; once
      *   it is < 0, enters STATE_FINISHED.
      * - STATE_FINISHED: sets FLAG_FINISHED.
@@ -147,7 +146,7 @@ class Rocket {
     /* 0x5C */ float m_timer;      /* seconds left in STATE_IGNITION and STATE_ARRIVED */
     /* 0x60 */ s32 m_state;        /* a State */
     /* 0x64 */ BitSet32 m_flags;   /* Flag bits */
-    /* 0x68 */ boost::weak_ptr<Vibration::RequestHandle> field_0x68; /* from fn_80169B4C */
+    /* 0x68 */ boost::weak_ptr<Vibration::RequestHandle> m_vibration; /* while it flies */
 };
 CHECK_SIZEOF(Rocket, 0x70);
 

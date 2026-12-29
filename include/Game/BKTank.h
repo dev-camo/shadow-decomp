@@ -153,8 +153,8 @@ class SetBKTank : public PathObject {
      * attack object that still exists, installs OnDamage there (SetDamageCallback(1)).
      * STAGE_DESTROYED calls StartCrashEffect and the model's ReleaseAllMotions and DeleteAllModels
      * (the model pointer is not tested) and clears ELEMENT_ACTIVE of the effects 7, 9 and 0 when
-     * they still exist. Both pass 8, the character info's position and -2 to fn_8034DE08 and
-     * discard the result; other values do nothing. */
+     * they still exist. Both make the pads vibrate (Vibration::StartWithPos); other values do
+     * nothing. */
     void SetStage(Stage stage);
     /* The matrix of node 10 of the model's motion 0 (stMtnGetNodeTransform, converted with
      * MotionMatrixToMatrix34), or g_identityMatrix when that motion has expired. The model pointer

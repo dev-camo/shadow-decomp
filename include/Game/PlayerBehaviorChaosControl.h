@@ -6,7 +6,7 @@
 #include "Game/PlayerMotionEventArgs.h"
 #include "Game/BitSet.h"
 #include "Game/PlayerPath.h"
-#include "Game/fn_80169BB0.h"
+#include "Game/VibrationRequest.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"

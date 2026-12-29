@@ -11,7 +11,7 @@
 #include "Game/PlayerMotion.h"
 #include "Game/PlayerUtility.h"
 #include "Game/SoundBase.h"
-#include "Game/fn_80169BB0.h"
+#include "Game/VibrationRequest.h"
 #include "Game/Geometry.h"
 
 namespace Player {
@@ -57,7 +57,7 @@ void Damage::Initialize(Type::Id, const InitializeArgs &args) {
     }
 
     m_player->m_sound->PlaySound(0xF);
-    fn_8034DF48(4, m_player->GetUserID());
+    Vibration::Start(4, m_player->GetUserID());
     m_mode = MODE_START;
     m_step = 0;
     m_timer = 0.0f;

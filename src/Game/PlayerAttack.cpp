@@ -15,7 +15,7 @@
 #include "Game/PlayerMotion.h"
 #include "Game/PlayerOption.h"
 #include "Game/Task.h"
-#include "Game/fn_80169BB0.h"
+#include "Game/VibrationRequest.h"
 #include "Game/CharaColliManager.h"
 #include "Game/Geometry.h"
 #include "boost/bind.hpp"
@@ -167,7 +167,7 @@ void AttackImpl::OnHitAfter(AttackCallbackParam &param) {
             attack->AddHit(param.m_defender);
         }
         if (s_attackParams[m_kind].optionIndex == PlayerOptions::OPTION_INTERNAL) {
-            fn_8034DF48(1, m_player->GetUserID());
+            Vibration::Start(1, m_player->GetUserID());
         }
     }
     if (m_callback) {

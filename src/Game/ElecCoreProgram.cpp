@@ -20,7 +20,7 @@
 #include "Game/SharedConstants.h"
 #include "Game/MaterialState.h"
 #include "Game/PartFrameSearch.h"
-#include "Game/fn_80169BB0.h"
+#include "Game/VibrationRequest.h"
 #include "Game/AudioManager.h"
 #include "Game/SoundId.h"
 #include "Game/ResourceRequest.h"
@@ -132,7 +132,7 @@ void ElecCoreProgram::UpdateBody(float dt) {
                 mission->Complete();
             }
 
-            fn_8034DE08(9, &m_charInfo->m_position, -2);
+            Vibration::StartWithPos(9, &m_charInfo->m_position, Vibration::PAD_ALL);
             Deactivate();
             Finish();
         } else {

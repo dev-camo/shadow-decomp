@@ -9,7 +9,7 @@
 #include "Game/PlayerMotion.h"
 #include "Game/PlayerUtility.h"
 #include "Game/NearZero.h"
-#include "Game/fn_80169BB0.h"
+#include "Game/VibrationRequest.h"
 
 namespace Player {
 namespace Behavior {
@@ -49,7 +49,7 @@ void HomingJump::Initialize(Type::Id, const InitializeArgs &args) {
     m_player->m_attack->Start(Attack::KIND_JUMP);
     m_player->m_motion->SetMotion(PlayerMotion::STATE_HOMING_JUMP, 2.0f);
     m_mode = MODE_ACCELERATE;
-    fn_8034DF48(1, m_player->GetUserID());
+    Vibration::Start(1, m_player->GetUserID());
 }
 
 void HomingJump::Finalize(Type::Id) {

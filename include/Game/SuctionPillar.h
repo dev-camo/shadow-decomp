@@ -18,10 +18,9 @@ namespace SuctionPillar {
 
 /* SuctionPillar::SuctionPillar (class name from RTTI; the gadget's descriptor is "SUCTION PILLAR"):
  * a pillar that, once its character info receives a VacuumCommand, turns the switch of its com id
- * on (if it has one), creates an object of kind 8 at its position (fn_80169B1C) and rises along its
- * local z axis to a fixed height, playing a sound while it moves and another when it stops
- * (behaviour inferred). Method names marked "(name inferred)" are not original; all member names
- * are inferred. */
+ * on (if it has one), makes the pads vibrate (fn_80169B1C) and rises along its local z axis to a
+ * fixed height, playing a sound while it moves and another when it stops (behaviour inferred).
+ * Method names marked "(name inferred)" are not original; all member names are inferred. */
 class SuctionPillar : public Gadget {
   public:
     /* m_state values (names inferred from UpdateBody and ReadOwner). */
@@ -73,7 +72,7 @@ class SuctionPillar : public Gadget {
     /* 0x68 */ BitSet32 m_flags;       /* Flag bits */
     /* 0x6C */ float m_rise;           /* the distance risen so far */
     /* 0x70 */ s32 m_comId;            /* the owner's com id (SetAdapter::GetComId) */
-    /* 0x74 */ boost::weak_ptr<Vibration::RequestHandle> m_commandObject; /* fn_80169B1C's object */
+    /* 0x74 */ boost::weak_ptr<Vibration::RequestHandle> m_vibration; /* while it rises */
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */
 CHECK_SIZEOF(SuctionPillar, 0x80);

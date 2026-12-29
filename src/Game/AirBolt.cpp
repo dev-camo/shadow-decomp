@@ -7,7 +7,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/CharCommonCommand.h"
-#include "Game/fn_80169BB0.h"
+#include "Game/VibrationRequest.h"
 #include "Game/ResourceManager.h"
 #include "Game/VehicleEffect.h"
 #include "Game/Vehicle.h"
@@ -164,7 +164,7 @@ void AirBolt::UpdateWeapon(float dt) {
             break;
         }
         if (m_weapon->GetFiredCount() > 0 && !GetDriver().expired()) {
-            fn_8034DF48(2, GetDriver().lock()->GetUserID());
+            Vibration::Start(2, GetDriver().lock()->GetUserID());
         }
         UpdateWeaponMatrices();
         m_weapon->Update(dt);

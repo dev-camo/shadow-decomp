@@ -15,7 +15,7 @@
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"
 #include "Game/SoundBase.h"
-#include "Game/fn_80169BB0.h"
+#include "Game/VibrationRequest.h"
 #include "Game/Geometry.h"
 
 namespace Player {
@@ -179,7 +179,7 @@ void SpinDash::UpdateCharge(float dt) {
         m_rollingRest = 2.0f * charge;
         m_player->m_velocity = m_player->GetForward() * (850.0f * charge + 150.0f);
         m_player->m_sound->PlaySound(0xD);
-        fn_8034DF48(1, m_player->GetUserID());
+        Vibration::Start(1, m_player->GetUserID());
         m_player->m_status.Reset(PlayerStatus::UpFollowsGround);
         m_mode = MODE_DASH;
     }

@@ -17,7 +17,7 @@
 #include "Game/TVehicleBase.h"
 #include "Game/StageStatus.h"
 #include "Game/WeaponBase.h"
-#include "Game/fn_80169BB0.h"
+#include "Game/VibrationRequest.h"
 #include "Game/fn_802285A0.h"
 #include "Game/Geometry.h"
 
@@ -289,7 +289,7 @@ void DriveVehicle::UpdateBoarding() {
         UpdateSeat();
         m_player->m_motion->SetMotion(PlayerMotion::STATE_IDLE, 5.0f);
         StartDriving();
-        fn_8034DF48(6, m_player->GetUserID());
+        Vibration::Start(6, m_player->GetUserID());
         m_mode = MODE_DRIVING;
     } else {
         float t = m_passedTime / 0.5f;
