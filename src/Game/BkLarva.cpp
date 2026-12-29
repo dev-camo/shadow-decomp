@@ -397,10 +397,10 @@ static const EnemyModelPartDesc s_vacuumModelParts[1] = {
     {3, -1},
 };
 
-/* A VacuumCommand passes the model to fn_8028CFC4 when creation succeeds. It reports the death for
- * the generator's owner, adding COUNT_BY_PLAYER when fn_8021C958 holds for the attacker, lowers the
- * remaining count and finishes the larva. Every command is then marked received, so the original's
- * fallback never runs. */
+/* A VacuumCommand passes the model to CreateEnemyVacuumObject when creation succeeds. It reports
+ * the death for the generator's owner, adding COUNT_BY_PLAYER when fn_8021C958 holds for the
+ * attacker, lowers the remaining count and finishes the larva. Every command is then marked
+ * received, so the original's fallback never runs. */
 void BkLarva::fn_8018A6D0(CharCommand &command) {
     switch (command.m_type) {
     case CharCommand::TYPE_VACUUM: {
@@ -412,7 +412,8 @@ void BkLarva::fn_8018A6D0(CharCommand &command) {
             RESOURCE_BK_LARVA, EnemyModelDesc(s_vacuumModelParts, 1), boneId, motionId);
         if (model) {
             model->PlayMotion(1, 30.0f);
-            fn_8028CFC4(&vacuum, model, &m_charInfo->m_position, &m_charInfo->m_rotation, true);
+            CreateEnemyVacuumObject(&vacuum, model, &m_charInfo->m_position,
+                                    &m_charInfo->m_rotation, true);
         }
         unsigned int flags = EnemyManager::COUNT_DEAD;
         if (boost::shared_ptr<CharInfo> attacker = vacuum.GetOwner().lock()) {
