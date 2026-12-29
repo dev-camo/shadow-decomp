@@ -2,8 +2,10 @@
 #define GAME_UNKOBJECT_801695B8_H
 
 #include "Game/CharInfo.h"
+#include "boost/scoped_ptr.hpp"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
+#include "layout_check.h"
 
 /* GadgetUtility::Watcher (class name from RTTI: "boost::checked_deleter<GadgetUtility::Watcher>"):
  * the object that fn_801695B8 creates and returns in a shared pointer (UnkObject_801695B8 is kept
@@ -12,18 +14,32 @@
  * is currently on cooldown (or start a cooldown if a slot is free) and release it in their
  * destructors (behaviour inferred from the calls and implementation). */
 namespace GadgetUtility {
-class Watcher;
-}
+
+class WatcherImpl;
+
+class Watcher {
+  public:
+    Watcher();
+    ~Watcher();
+
+    /* Counts the cooldown timers down by dt seconds. This and Check are members in the North
+     * American Xbox release (0x181E80, 0x1823F0); the names are inferred. */
+    void Update(float dt);
+    /* Returns true when the character info is on cooldown or every slot is in use. Otherwise starts
+     * its cooldown and returns false. */
+    bool Check(const boost::weak_ptr<CharInfo> &target);
+
+    /* 0x0 */ boost::scoped_ptr<WatcherImpl> m_impl;
+};
+CHECK_SIZEOF(Watcher, 0x4);
+
+} // namespace GadgetUtility
 typedef GadgetUtility::Watcher UnkObject_801695B8;
 
 extern "C" {
-/* Creates and operates on a GadgetUtility::Watcher (placeholder names; behaviour inferred):
- * fn_801695B8 allocates Watcher and its owned implementation without null checks; fn_801697F0
- * advances its cooldown timers by dt seconds and fn_801697CC checks/records target (both require
- * object and its owned implementation to be non-null); fn_8016952C resets the shared pointer. */
+/* Creates a Watcher and its implementation, neither with a null check, and resets a pointer to one
+ * (placeholder names; behaviour inferred). */
 boost::shared_ptr<UnkObject_801695B8> fn_801695B8(void);
-void fn_801697F0(UnkObject_801695B8 *object, float dt);
-bool fn_801697CC(UnkObject_801695B8 *object, const boost::weak_ptr<CharInfo> &target);
 void fn_8016952C(boost::shared_ptr<UnkObject_801695B8> &object);
 }
 

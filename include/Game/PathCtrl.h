@@ -93,13 +93,13 @@ CHECK_SIZEOF(UnkPathLink_80017E2C, 0x54);
  * branch list passed to the branch callback. Layout from the code in USA (GUPE8P), Japan (GUPJ8P)
  * and PAL (GUPP8P), whose addresses agree: the constructor at 0x800192D0 clears the three floats,
  * constructs the weak pointer at 0xC and clears the bytes at 0x14 and 0x15; the assignment at
- * 0x800179BC copies the floats, assigns the weak pointer and copies the two bytes.
- * AttachPathToJoint assigns the weak pointer to a temporary PathCtrl's m_data (0x80018F48), and the
- * flags query at 0x80019320 locks it and reads the first word, as PathCtrl::GetFlags does.
- * UnkJointPathList_80019910::AddJoint stores its two flags in the two bytes; AttachPathToJoint
- * reads the first to choose the endpoint and direction, and SelectJoint compares the second with
- * its flag. Their meanings are not established, so they stay u8. The element destructor
- * (0x800187E8) releases the weak pointer through its destructor at 0x80017404. */
+ * 0x800179BC copies the floats, assigns the weak pointer and copies the two bytes. AttachPath
+ * assigns the weak pointer to a temporary PathCtrl's m_data (0x80018F48), and the flags query at
+ * 0x80019320 locks it and reads the first word, as PathCtrl::GetFlags does.
+ * UnkJointPathList_80019910::AddJoint stores its two flags in the two bytes; AttachPath reads the
+ * first to choose the endpoint and direction, and SelectJoint compares the second with its flag.
+ * Their meanings are not established, so they stay u8. The element destructor (0x800187E8) releases
+ * the weak pointer through its destructor at 0x80017404. */
 struct JointPathData {
     /* 0x00 */ Angle3 rot;
     /* 0x0C */ boost::weak_ptr<PathData> m_data;
@@ -110,6 +110,13 @@ struct JointPathData {
 
     /* The flags word of the joint's path, 0 when it has expired (name inferred). */
     u32 GetFlags() const;
+
+    /* Puts path on the joint's path. When field_0x14 is set, assigns m_data (even if expired),
+     * resets the index to 0 and writes *outDir = 0. When field_0x14 is clear, returns without
+     * modifying path or outDir if m_data has expired; otherwise moves to the last point and writes
+     * *outDir = 1 (behaviour from its body; name inferred). A member in the North American Xbox
+     * release (0x45F50). */
+    void AttachPath(PathCtrl *path, int *outDir);
 };
 
 CHECK_SIZEOF(JointPathData, 0x18);
@@ -211,7 +218,7 @@ struct PathData {
     }
 
     /* The number of points (name inferred). The PS2 release (SLUS-21261) keeps a copy of it
-     * (0x2A4750), which its versions of AttachPathToJoint and ComputeJointRotation call. */
+     * (0x2A4750), which its versions of JointPathData::AttachPath and ComputeJointRotation call. */
     int GetPointCount() const {
         return field_0x24->count;
     }
@@ -503,14 +510,6 @@ extern "C" {
 /* A plane with a zero point and a zero normal (Game/fn_80018F1C.cpp), for callers of
  * LoadTransformedPath whose path is not mirrored. */
 extern Plane lbl_80570B50;
-
-/* Additional PathCtrl / branch helpers used by Game/PlayerPath.cpp. */
-/* Puts path on the joint's path. When joint->field_0x14 is set, assigns joint->m_data (even if
- * expired), resets the index to 0 and writes *outDir = 0. When joint->field_0x14 is clear,
- * returns without modifying path or outDir if joint->m_data has expired; otherwise moves to
- * the last point and writes *outDir = 1 (behaviour from its body; name inferred). */
-void AttachPathToJoint(SonicteamUSA::System::JointPathData *joint,
-                       SonicteamUSA::System::PathCtrl *path, int *outDir);
 }
 
 #endif

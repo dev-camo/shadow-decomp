@@ -159,7 +159,7 @@ bool NpcRestartFollow::FindRestartPosition(const boost::shared_ptr<PlayerBase> &
     for (int i = 0; i < 4; i++) {
         Vector3 candidate = GetRestartPosition(m_player->m_self, i);
         GroundRecord ground;
-        FindGround(&ground, candidate, m_npc->m_worldUp * -50.0f, NULL);
+        ground.Find(candidate, m_npc->m_worldUp * -50.0f, NULL);
         if (ground.isFound != 0) {
             Line line(target->m_position, candidate);
             CollisionResult *hit = CollisionManagerSingleton::Instance()->FindNearestHit(

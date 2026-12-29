@@ -16,7 +16,7 @@ bool AdvDigitFontLoader::Finalize() {
 }
 
 bool AdvDigitFontLoader::Load() {
-    m_txd = fn_80039650(UnkObjectSingleton_80014534::Instance(), "number.txd");
+    m_txd = UnkObjectSingleton_80014534::Instance()->LoadTexDictionary("number.txd");
     if (m_txd == 0) {
         return false;
     }

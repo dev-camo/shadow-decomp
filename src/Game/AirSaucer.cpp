@@ -374,7 +374,7 @@ void AirSaucer::Update(float dt) {
 
         ignored.push_back(fn_801B6380());
         ignored.push_back(fn_801B6350());
-        FindGround(&m_ground, m_position, Vector3(0.0f, -1.0f, 0.0f) * 100.0f, &ignored);
+        m_ground.Find(m_position, Vector3(0.0f, -1.0f, 0.0f) * 100.0f, &ignored);
         m_moveFlags.Reset(FLAG_POSITION_SET);
     }
     fn_803563D0(&m_ground, 6.0f);

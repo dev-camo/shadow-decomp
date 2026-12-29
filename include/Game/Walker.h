@@ -147,7 +147,7 @@ class Walker : public TVehicleBase {
     /* 0x0A0 */ WalkerModel *m_model;
     /* 0x0A4 */ Attack m_vehicleAttack;
     /* 0x0A8 */ VehicleCharaColli *m_charaColli;
-    /* The ground probe (FindGround) that Update makes each frame. */
+    /* The ground probe (GroundRecord::Find) that Update makes each frame. */
     /* 0x0AC */ GroundRecord field_0xAC;
     /* 0x0D4 */ int m_state;
     /* The step within the state. */

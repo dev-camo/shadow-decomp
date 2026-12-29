@@ -126,7 +126,7 @@ void PlayerBase::SetUserID(int userID) {
 
 void PlayerBase::UpdateGround() {
     Vector3 pos((m_position - m_smoothNormal * m_radius) + m_worldUp);
-    FindGround(m_ground, pos, m_worldUp * -300.0f, NULL);
+    m_ground->Find(pos, m_worldUp * -300.0f, NULL);
 }
 
 bool PlayerBase::IsDamageFatal() {

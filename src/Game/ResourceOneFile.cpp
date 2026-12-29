@@ -253,7 +253,7 @@ bool ResourceOneFile::LoadFiles(TOneFile *file) {
             RwTexDictionary *textures = file->OneFileLoadTextureDictionay(index, NULL, NULL);
             if (textures != NULL) {
                 RwTexDictionarySetCurrent(textures);
-                fn_80039618(UnkObjectSingleton_80014534::Instance(), textures, 6);
+                UnkObjectSingleton_80014534::Instance()->SetFilterMode(textures, 6);
                 m_records[i].data = textures;
                 m_records[i].type = Record::TYPE_TXD;
                 m_records[i].size = entry->size;

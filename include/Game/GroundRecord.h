@@ -1,16 +1,22 @@
 #ifndef GAME_GROUNDRECORD_H
 #define GAME_GROUNDRECORD_H
 
+#include "Game/CharaColliList.h"
 #include "Game/Geometry.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-/* What FindGround finds when it looks for the ground below a point, 0x28 bytes (the names of the
- * class and its members are inferred). The players, the NPCs, Vehicle::AirSaucer, Vehicle::Walker
- * and BossCtrlUnit_Shadow keep one for the shadow that they draw on the ground (fn_803563D0). */
+/* The result of a search for the ground below a point, 0x28 bytes (the names of the class and its
+ * members are inferred). The players, the NPCs, Vehicle::AirSaucer, Vehicle::Walker and
+ * BossCtrlUnit_Shadow keep one for the shadow that they draw on the ground (fn_803563D0). */
 struct GroundRecord {
     /* Sets a record without a hit: the normal is (0, 1, 0) and the distance 10000000.0f. */
     GroundRecord();
+
+    /* Looks for the ground on the line from start to start + direction and stores what it finds.
+     * The collisions in ignored do not count; it may be null. When there is no ground, only isFound
+     * and distance change. A member in the North American Xbox release (0x80290; name inferred). */
+    void Find(const Vector3 &start, const Vector3 &direction, const CharaColliList *ignored);
 
     /* 0x00 */ Vector3 position;
     /* 0x0C */ Vector3 normal;

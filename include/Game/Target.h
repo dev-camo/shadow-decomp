@@ -35,6 +35,16 @@ class Target {
     virtual Vector3 fn_801E73EC(const Vector3 *point);
     virtual ~Target();
 
+    /* Returns a copy of m_position (name inferred). This and SetDirection are members in the North
+     * American Xbox release (0x5F610, 0x5F650). */
+    Vector3 GetPosition() const;
+    /* Stores direction and sets bit 1 of m_flags, which turns the facing test on (name inferred).
+     * The reference is inferred (the bytes pass an address). Observed:
+     * DevilDoomCtrlUnit_AdjustEye's motion callback (0x8030A04C-0x8030A07C) builds the vector after
+     * reading the target from its list, as for a temporary passed by reference; a named vector
+     * built before the call reads them the other way round. */
+    void SetDirection(const Vector3 &direction);
+
     /* Matching workaround: these inline members stand for an unknown original accessor. Called as
      * a statement, an inline member leaves the smart pointer's operator-> out of line, as the
      * original does (its copy is at 0x8006092C; most of its callers read the word at 0x30 through
@@ -86,7 +96,7 @@ class Target {
      * and m_range are inferred from these labels. */
     /* 0x04 */ float field_0x4;     /* Squared distance (see TargetSearchList) */
     /* 0x08 */ Vector3 m_position;  /* fn_800CCE38 sets it (name inferred) */
-    /* 0x14 */ Vector3 m_direction; /* (0, 0, -1) from ctors; set by fn_801E73B0 */
+    /* 0x14 */ Vector3 m_direction; /* (0, 0, -1) from ctors; set by SetDirection */
     /* The distance within which the player can use the target; no limit when it is negative. */
     /* 0x20 */ float m_range;                    /* -1.0f from the constructors */
     /* 0x24 */ float m_facingLimit;              /* Minimum dot product when bit 1 is set */
@@ -102,18 +112,11 @@ CHECK_OFFSETOF(Target, m_facingLimit, 0x24);
 CHECK_OFFSETOF(Target, m_info, 0x28);
 CHECK_OFFSETOF(Target, m_flags, 0x30);
 
-/* Target-manager registration and cleanup helpers (USA 0x801E7AF4 and 0x801E7A20; C++ linkage
- * avoids regional placeholder-name collisions in GUPJ8P/GUPP8P). */
-void fn_801E7AF4(UnkTargetManager_80060058 *manager, boost::shared_ptr<Target> target);
-void fn_801E7A20(UnkTargetManager_80060058 *manager);
-
 extern "C" {
 /* True when weak is not expired and bit 0 of the locked target's m_flags is set (behaviour from
  * its body). Requires a non-expired weak pointer to lock to a non-null Target (the live path
  * dereferences weak.lock() unconditionally). */
 bool fn_801E7094(const boost::weak_ptr<Target> &weak);
-/* Returns a copy of target->m_position (requires non-null target). */
-Vector3 fn_801E7410(const Target *target);
 /* Creates the object (the meaning of the argument is unknown; the Chao and Cream gadgets pass
  * 0x2000, CircusBall and Spring 0x400 and PowerDeviceNaked 0x2800). */
 boost::shared_ptr<Target> fn_801E72DC(int arg0);
@@ -129,13 +132,6 @@ void fn_801E7108(boost::shared_ptr<Target> &object);
 /* Creates an object for the character info (the number is not understood; Coaster passes 0x2000,
  * ArkCannon 0xA400 and 0x8800, and BombingWall 0xA000). */
 boost::shared_ptr<Target> fn_801E7128(const boost::weak_ptr<CharInfo> &info, int arg1);
-/* Copies vector to the object's 0x14 (with the vector's assignment operator, 0x800091D0) and sets
- * bit 1 of m_flags to enable the facing test. The reference is inferred (the bytes pass
- * an address). Observed: DevilDoomCtrlUnit_AdjustEye's motion callback
- * (0x8030A04C-0x8030A07C) builds the vector after reading the target from its list, as for a
- * temporary passed by reference; a named vector built before the call reads them the other
- * way round. */
-void fn_801E73B0(Target *object, const Vector3 &vector);
 }
 
 #endif

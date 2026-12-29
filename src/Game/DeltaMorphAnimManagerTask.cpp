@@ -21,44 +21,40 @@ UnkRegistry_801DE414::~UnkRegistry_801DE414() {
     m_clumps.clear();
 }
 
-extern "C" {
-
-void fn_801DE1F0(UnkRegistry_801DE414 *registry, float dt) {
+void UnkRegistry_801DE414::Update(float dt) {
     std::map<std::string, UnkClumpEntry_801DE0EC>::iterator it;
-    for (it = registry->m_clumps.begin(); it != registry->m_clumps.end(); ++it) {
+    for (it = m_clumps.begin(); it != m_clumps.end(); ++it) {
         AddClumpDMorphTime(it->second.m_clump, dt);
     }
 }
 
-bool fn_801DE0EC(UnkRegistry_801DE414 *registry, const std::string &name, RpClump *clump) {
-    std::map<std::string, UnkClumpEntry_801DE0EC>::iterator it = registry->m_clumps.find(name);
-    if (it != registry->m_clumps.end()) {
+bool UnkRegistry_801DE414::Register(std::string name, RpClump *clump) {
+    std::map<std::string, UnkClumpEntry_801DE0EC>::iterator it = m_clumps.find(name);
+    if (it != m_clumps.end()) {
         it->second.m_count++;
         return false;
     }
     UnkClumpEntry_801DE0EC entry;
     entry.m_clump = clump;
     entry.m_count = 1;
-    registry->m_clumps.insert(
-        std::map<std::string, UnkClumpEntry_801DE0EC>::value_type(name, entry));
+    m_clumps.insert(std::map<std::string, UnkClumpEntry_801DE0EC>::value_type(name, entry));
     return true;
 }
 
-void fn_801DDFDC(UnkRegistry_801DE414 *registry, const std::string &name) {
-    std::map<std::string, UnkClumpEntry_801DE0EC>::iterator it = registry->m_clumps.find(name);
-    if (it != registry->m_clumps.end()) {
+void UnkRegistry_801DE414::Release(std::string name) {
+    std::map<std::string, UnkClumpEntry_801DE0EC>::iterator it = m_clumps.find(name);
+    if (it != m_clumps.end()) {
         it->second.m_count--;
         if (it->second.m_count <= 0) {
-            registry->m_clumps.erase(name);
+            m_clumps.erase(name);
         }
     }
-}
 }
 
 DeltaMorphAnimManagerTask::~DeltaMorphAnimManagerTask() {}
 
 void DeltaMorphAnimManagerTask::Update(float dt) {
-    fn_801DE1F0(UnkRegistry_801DE414Singleton::Instance(), dt);
+    UnkRegistry_801DE414Singleton::Instance()->Update(dt);
 }
 
 extern "C" void fn_801DDEF0(void) {

@@ -44,7 +44,7 @@ TGameInfomation::TGameInfomation(Task *parent) : Task(parent) {
     if (!g_gameState.currentStage.isEvent) {
         if (g_numberTexDictionary == 0) {
             g_numberTexDictionary =
-                fn_80039650(UnkObjectSingleton_80014534::Instance(), "number.txd");
+                UnkObjectSingleton_80014534::Instance()->LoadTexDictionary("number.txd");
         }
 
         if (!g_gameState.currentStage.isTwoPlayer) {

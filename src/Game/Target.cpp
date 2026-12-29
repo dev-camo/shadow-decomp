@@ -33,41 +33,41 @@ Target::Target(const boost::weak_ptr<CharInfo> &info, int flags)
 
 Target::~Target() {}
 
-extern "C" Vector3 fn_801E7410(const Target *target) {
-    return target->m_position;
+Vector3 Target::GetPosition() const {
+    return m_position;
 }
 
 Vector3 Target::fn_801E73EC(const Vector3 *point) {
     return m_position;
 }
 
-extern "C" void fn_801E73B0(Target *object, const Vector3 &vector) {
-    object->m_direction = vector;
-    object->m_flags |= 2;
+void Target::SetDirection(const Vector3 &direction) {
+    m_direction = direction;
+    m_flags |= 2;
 }
 
 /* Custom shared_ptr deleter for Target (USA 0x801E7370): deletes target and notifies the target
  * manager. */
 extern "C" void fn_801E7370(Target *target) {
     delete target;
-    fn_801E7A20(UnkTargetManager_80060058::Instance());
+    UnkTargetManager_80060058::Instance()->RemoveExpiredTargets();
 }
 
 /* Allocates a Target, wraps it in a shared_ptr with fn_801E7370 as deleter, registers it with
- * UnkTargetManager_80060058's manager via fn_801E7AF4 and returns it. Allocation failure
- * passes a null Target to fn_801E7AF4, which dereferences it without a null check. */
+ * UnkTargetManager_80060058's manager via AddTarget and returns it. Allocation failure passes a
+ * null Target to AddTarget, which dereferences it without a null check. */
 extern "C" boost::shared_ptr<Target> fn_801E72DC(int arg0) {
     boost::shared_ptr<Target> target(new Target(arg0), fn_801E7370);
-    fn_801E7AF4(UnkTargetManager_80060058::Instance(), target);
+    UnkTargetManager_80060058::Instance()->AddTarget(target);
     return target;
 }
 
 /* Allocates a Target for info, wraps it in a shared_ptr with fn_801E7370 as deleter, registers it
- * with UnkTargetManager_80060058's manager via fn_801E7AF4 and returns it. Allocation
- * failure passes a null Target to fn_801E7AF4, which dereferences it without a null check. */
+ * with UnkTargetManager_80060058's manager via AddTarget and returns it. Allocation failure passes
+ * a null Target to AddTarget, which dereferences it without a null check. */
 extern "C" boost::shared_ptr<Target> fn_801E7128(const boost::weak_ptr<CharInfo> &info, int arg1) {
     boost::shared_ptr<Target> target(new Target(info, arg1), fn_801E7370);
-    fn_801E7AF4(UnkTargetManager_80060058::Instance(), target);
+    UnkTargetManager_80060058::Instance()->AddTarget(target);
     return target;
 }
 
