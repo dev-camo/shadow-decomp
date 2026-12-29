@@ -147,7 +147,7 @@ void EggPawnAI::fn_8019D1C8() {
 }
 
 void EnemyAIState_EggPawnAI_DashAttack::Enter() {
-    if (m_ai->m_pawn->fn_8017C8B4()) {
+    if (m_ai->m_pawn->HasShield()) {
         m_ai->m_enemy->m_status->fn_8017B61C(13, true);
     } else {
         m_ai->m_enemy->m_status->fn_8017B61C(12, true);
@@ -172,7 +172,7 @@ void EnemyAIState_EggPawnAI_DashAttack::Update() {
         } else if (m_ai->m_timer.IsExpired()) {
             m_ai->m_timer.Set(3.0f);
             m_ai->m_enemy->SetDestination(m_ai->GetAimPosition(-1.0f));
-            if (m_ai->m_pawn->fn_8017C8B4()) {
+            if (m_ai->m_pawn->HasShield()) {
                 m_ai->m_enemy->m_status->fn_8017B61C(13, true);
             } else {
                 m_ai->m_enemy->m_status->fn_8017B61C(12, true);
@@ -186,7 +186,7 @@ void EnemyAIState_EggPawnAI_DashAttack::Update() {
 void EnemyAIState_EggPawnAI_DashAttack::Exit() {}
 
 void EnemyAIState_EggPawnAI_TukiAttack::Enter() {
-    if (m_ai->m_pawn->fn_8017C8B4()) {
+    if (m_ai->m_pawn->HasShield()) {
         m_ai->m_enemy->m_status->fn_8017B61C(13, true);
     } else {
         m_ai->m_enemy->m_status->fn_8017B61C(12, true);
@@ -218,7 +218,7 @@ void EnemyAIState_EggPawnAI_TukiAttack::Update() {
         } else if (m_ai->m_timer.IsExpired()) {
             m_ai->m_timer.Set(3.0f);
             m_ai->m_enemy->SetDestination(m_ai->GetAimPosition(-1.0f));
-            if (m_ai->m_pawn->fn_8017C8B4()) {
+            if (m_ai->m_pawn->HasShield()) {
                 m_ai->m_enemy->m_status->fn_8017B61C(13, true);
             } else {
                 m_ai->m_enemy->m_status->fn_8017B61C(12, true);

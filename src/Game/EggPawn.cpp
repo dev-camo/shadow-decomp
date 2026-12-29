@@ -124,7 +124,7 @@ const UnkEnemyParaGroup_800C961C lbl_804C621C[21] = {
 };
 const UnkEnemyParaData_8017B8E4 lbl_805F4F40 = {lbl_804C621C, 21};
 
-/* The model part of the enemy (fn_801919C0) and of its shield (fn_8017D22C). */
+/* The model part of the enemy (fn_801919C0) and of its shield (CreateShield). */
 const EnemyModelPartDesc s_pawnParts[1] = {
     {4, -1},
 };
@@ -141,16 +141,16 @@ const char *EggPawn::s_name = "EggPawn";
 EggPawnBase::EggPawnBase() : EnemyWalker(ENEMY_EGG_PAWN), field_0x2E0(0) {
     SetEnemy(this);
     fn_8019B4BC(&lbl_805F4F40);
-    field_0x270 = false;
+    m_hasShield = false;
     field_0x2EC = 0.0f;
     field_0x2F0 = false;
     field_0x2F1 = false;
 }
 
 EggPawnBase::~EggPawnBase() {
-    if (!field_0x2E4.expired()) {
-        field_0x2E4.lock()->fn_801A7478();
-        field_0x2E4.reset();
+    if (!m_shield.expired()) {
+        m_shield.lock()->Release();
+        m_shield.reset();
     }
     if (field_0x2E0 != 0) {
         delete field_0x2E0;
@@ -174,7 +174,7 @@ void EggPawnBase::fn_8019B360(SetAdapter *owner) {
         GetPosition().z += m_setData.offsetPosZ;
     }
     if (m_setData.haveShield != 0) {
-        field_0x270 = true;
+        m_hasShield = true;
     }
     if (m_setData.appearType == 2) {
         field_0x2EC = 1.0f;
@@ -189,17 +189,17 @@ void EggPawnBase::fn_801919C0() {
     m_render = EnemyRender::Create(key, EnemyModelDesc(s_pawnParts, 1), boneId, motionId);
 }
 
-boost::weak_ptr<EnemyShield> EggPawnBase::fn_8017D22C() {
+boost::weak_ptr<EnemyShield> EggPawnBase::CreateShield() {
     boost::weak_ptr<EnemyShield> shield =
-        fn_801A752C(this, EnemyModelDesc(s_pawnShieldParts, 1), 0xD4A);
+        EnemyShield::Create(this, EnemyModelDesc(s_pawnShieldParts, 1), 0xD4A);
     return shield;
 }
 
 void EggPawnBase::fn_801A84DC() {
     EnemyStatusCommon::fn_801A84DC();
-    if (!field_0x2E4.expired()) {
-        field_0x2E4.lock()->fn_801A74C4();
-        field_0x2E4.reset();
+    if (!m_shield.expired()) {
+        m_shield.lock()->Detach();
+        m_shield.reset();
     }
     if (field_0x2E0 != 0) {
         float yaw = GetRotation().y;
@@ -216,8 +216,8 @@ void EggPawnBase::fn_801A84DC() {
 
 void EggPawnBase::fn_8019B3A0() {
     EnemyDispCommon::fn_8019B3A0();
-    if (field_0x2E4.expired() && field_0x270) {
-        field_0x2E4 = fn_8017D22C();
+    if (m_shield.expired() && m_hasShield) {
+        m_shield = CreateShield();
     }
     if (field_0x2E0 == 0 && fn_8017C8BC() != 0) {
         field_0x2E0 =
@@ -282,28 +282,28 @@ int EggPawnBase::fn_8017C8BC() {
     return m_setData.weaponType;
 }
 
-bool EggPawnBase::fn_8017C8B4() {
-    return field_0x270;
+bool EggPawnBase::HasShield() const {
+    return m_hasShield;
 }
 
 int EggPawnBase::fn_8017E14C() const {
     if (m_setData.weaponType == 1 || m_setData.weaponType == 2) {
-        if (field_0x270) {
+        if (m_hasShield) {
             return 9;
         }
         return 7;
     }
-    return field_0x270 ? 8 : 6;
+    return m_hasShield ? 8 : 6;
 }
 
 int EggPawnBase::fn_8017EE98() {
     if (m_setData.weaponType == 1 || m_setData.weaponType == 2) {
-        if (field_0x270) {
+        if (m_hasShield) {
             return 3;
         }
         return 1;
     }
-    return field_0x270 ? 2 : 0;
+    return m_hasShield ? 2 : 0;
 }
 
 int EggPawnBase::fn_8019B4C8() {
@@ -316,13 +316,13 @@ int EggPawnBase::fn_8018019C() const {
 
 int EggPawnBase::fn_8017FA78() {
     if (m_setData.weaponType == 1 || m_setData.weaponType == 2) {
-        if (field_0x270) {
+        if (m_hasShield) {
             return 11;
         }
         return 10;
     }
     if (m_setData.weaponType == 3) {
-        return field_0x270 ? 13 : 12;
+        return m_hasShield ? 13 : 12;
     }
     return 6;
 }
@@ -443,7 +443,7 @@ void EggPawnBase::fn_801A7FA0() {
 
 void EggPawnBase::fn_801A8020(AttackCallbackParam *param) {
     boost::shared_ptr<CharaColliAttack> attack(param->m_attacker);
-    if (!field_0x2E4.expired() && attack) {
+    if (!m_shield.expired() && attack) {
         if (attack->m_kindFlags & ATTACK_KIND_BULLET) {
             if (std::fabs(m_enemy->GetYawDifference(param->m_direction)) < 0.5f * g_pi) {
                 param->m_result = ATTACK_RESULT_BLOCKED;
@@ -453,13 +453,13 @@ void EggPawnBase::fn_801A8020(AttackCallbackParam *param) {
             }
         }
         if (!(attack->m_kindFlags & ATTACK_KIND_DASH)) {
-            field_0x2E4.lock()->fn_801A7508(param);
+            m_shield.lock()->AbsorbDamage(param);
             param->m_result = ATTACK_RESULT_DAMAGED;
-            if (field_0x2E4.lock()->fn_801A74E8()) {
+            if (m_shield.lock()->IsDetached()) {
                 PlaySound(SE_EN117_GUNSHIELD2);
                 m_knockbackPending = true;
-                field_0x2E4.reset();
-                field_0x270 = false;
+                m_shield.reset();
+                m_hasShield = false;
             } else {
                 PlaySound(SE_EN116_GUNSHIELD1);
                 fn_8017B83C()->Set(5);

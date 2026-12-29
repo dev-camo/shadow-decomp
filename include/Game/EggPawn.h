@@ -106,19 +106,17 @@ class EggPawnBase : public EnemyWalker {
     virtual bool fn_8019B40C(UnkEnemyDispEvent_8019B40C *event);
     virtual void fn_8019B408(EnemyMotionEventArg &event);
 
-    bool fn_8017C8B4(); // returns the byte at 0x270
-    int fn_8017C8BC();  // returns the word at 0x294
-    int fn_8017C8C4();  // returns the word at 0x298
-    /* Creates the shield (fn_801A752C with model part 3 and the id 0xD4A) and returns a weak
-     * pointer to it. */
-    boost::weak_ptr<EnemyShield> fn_8017D22C();
+    bool HasShield() const;
+    int fn_8017C8BC(); // returns the word at 0x294
+    int fn_8017C8C4(); // returns the word at 0x298
+    /* The shield uses clump 3 and attaches to frame 0xD4A on the pawn. */
+    boost::weak_ptr<EnemyShield> CreateShield();
 
-    /* Set while the enemy has its shield: the parameters' HaveShield sets it, and losing the
-     * shield to an attack clears it (meaning inferred). */
-    /* 0x270 */ bool field_0x270;
+    /* Set from HaveShield before the model is built. A hit that breaks the shield clears it. */
+    /* 0x270 */ bool m_hasShield;
     /* 0x274 */ UnkEggPawnSetData_8017D620 m_setData;
     /* 0x2E0 */ EnemyWeapon *field_0x2E0; /* created for a weapon type other than NONE */
-    /* 0x2E4 */ boost::weak_ptr<EnemyShield> field_0x2E4; /* created while field_0x270 is set */
+    /* 0x2E4 */ boost::weak_ptr<EnemyShield> m_shield;
     /* Set to 1 for appear type WARP; slot 0x38 subtracts the enemy's time step. */
     /* 0x2EC */ float field_0x2EC;
     /* Set, with a call of display slot 0x50, the first time slot 0x38's subtraction leaves the

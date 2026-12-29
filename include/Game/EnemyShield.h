@@ -16,49 +16,36 @@ class AttackCallbackParam;
 } // namespace System
 } // namespace SonicteamUSA
 
-/* The 0x3C-byte state owned by EnemyShield (placeholder name; internal to EnemyShield.cpp). */
-struct UnkEnemyShieldState_801A7478;
-
-/* Original RTTI name (from the RTTI of its counted block, sp_counted_base_impl<EnemyShield *,
- * checked_deleter<EnemyShield>>): a 4-byte object whose methods work on the state its scoped_ptr
- * holds. The methods below are the ones the EggPawn file calls; their names are placeholders. */
+/* The counted block's RTTI names EnemyShield. The nested type and method names are inferred.
+ * The task holds a shared pointer to the shield. The enemy keeps the weak pointer that
+ * Create returns. */
 class EnemyShield {
   public:
-    /* Calls EnemyModel::Release on the model at offset 4, then stores 2 in the state's word
-     * at 0xC and clears its word at 0x0 (0x801A7478, USA). All four methods below dereference
-     * m_impl unchecked (requiring successful state allocation in the constructor); fn_801A7508 also
-     * dereferences param unchecked. */
-    void fn_801A7478();
-    void fn_801A74C4();
-    /* True when the word at 0xC of the state is 1 or more (0x801A74E8, USA). */
-    bool fn_801A74E8();
-    void fn_801A7508(SonicteamUSA::System::CharaColli::AttackCallbackParam *param);
+    class Impl;
 
-    /* Creates the state with new, passing it owner, and stores it at 0x0 (0x801A7890, USA;
-     * fn_801A752C passes its owner). The state stores owner as a borrowed raw pointer while
-     * EnemyShieldTask holds a shared_ptr to the shield; while that pointer is retained, owner must
-     * remain live (attached updates call owner->GetAlpha() and detachment reads
-     * owner->GetRotation()), or the shield must be detached (fn_801A74C4) or cleared (fn_801A7478)
-     * before owner teardown. */
+    /* Look up frameId in the owner's model and attach the shield if the frame exists.
+     * A non-null owner must have a display. Shield operations assume a live Impl. */
+    static boost::weak_ptr<EnemyShield> Create(Enemy *owner, const EnemyModelDesc &parts,
+                                               int frameId);
+
     explicit EnemyShield(Enemy *owner);
-    /* Destroys the scoped_ptr at 0x0 (0x801A77B0, USA). */
     ~EnemyShield();
 
-    /* 0x0 */ boost::scoped_ptr<UnkEnemyShieldState_801A7478> m_impl;
+    /* Release drops the model immediately. Detach lets it fall and fade first. Both
+     * clear the borrowed owner pointer, which must stay valid until then. */
+    void Release();
+    void Detach();
+    /* Includes a shield that has already finished or been released. */
+    bool IsDetached() const;
+    /* Pass a live attack record. The damage left over goes back in param->m_damage. */
+    void AbsorbDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam *param);
+
+    /* 0x00 */ boost::scoped_ptr<Impl> m_impl;
 
   private:
-    // Not copyable: boost::scoped_ptr is non-copyable (declared only, as in C++03).
     EnemyShield(const EnemyShield &);
     EnemyShield &operator=(const EnemyShield &);
 };
 CHECK_SIZEOF(EnemyShield, 0x4);
-
-/* Creates an EnemyShield for owner with the model parts and the id given and the task that runs
- * it, and returns a weak pointer to it (0x801A752C, USA; behaviour inferred from its body). parts
- * must refer to a live descriptor even when the allocation fails (all three direct callers pass
- * one at sp+0x10). When EnemyShield allocation succeeds, requires non-null m_impl (plus non-null
- * owner->m_display when owner is non-null). */
-extern "C" boost::weak_ptr<EnemyShield> fn_801A752C(Enemy *owner, const EnemyModelDesc &parts,
-                                                    int id);
 
 #endif

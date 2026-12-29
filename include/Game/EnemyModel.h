@@ -138,7 +138,7 @@ CHECK_SIZEOF(EnemyModelPartDesc, 0x4);
  * 0x80195C94. The constructor is at USA 0x80195CE8, Japan (GUPJ8P) 0x80196060 and PAL
  * (GUPP8P) 0x8019609C. The type name is inferred.
  *
- * Matching workaround: build a temporary in the call. In EggPawnBase::fn_8017D22C (USA
+ * Matching workaround: build a temporary in the call. In EggPawnBase::CreateShield (USA
  * 0x8017D22C) and the EggLastMech::SlotSwitch constructor (0x8032F704), MWCC places the
  * temporary below the named locals. A named descriptor goes above them. The model and
  * shield creators take a const reference (inferred), which can bind to the temporary.

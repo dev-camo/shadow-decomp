@@ -25,19 +25,13 @@ struct UnkBkSoldierSetData_8018E264 : public SoldierSetData {
 CHECK_SIZEOF(UnkBkSoldierSetData_8018E264, 0x60);
 
 /* Original RTTI name. Its RTTI base list (0x8052DB18, USA) follows SoldierCommonBase and puts the
- * EnemyReferer virtual base at 0x37C. Only the members that the BkSoldierAI file uses are
- * declared. */
+ * EnemyReferer virtual base at 0x37C. */
 class BkSoldierBase : public SoldierCommonBase {
   public:
-    /* Out of line (0x8018E658, USA; this class's vtable lists it at 0x08). Before
-     * SoldierCommonBase's destructor it calls fn_8018D2D0 unless a virtual call on an object
-     * reached through the pointer at 0x100 returns true, passes the EnemyShield that the weak
-     * pointer at 0x34C observes to fn_801A7478 when the pointer has not expired and resets it,
-     * deletes the object at 0x354 through the vtable pointer at its offset 0x64 when there is one
-     * and clears the pointer, passes 21 to stMtnSetNodeCallback with the GetPlayWork result of the
-     * EnemyRender at 0x1BC when both are set, and destroys the weak pointer to a
-     * Vehicle::TVehicleBase at 0x368 and the one at 0x34C. */
     BkSoldierBase();
+    /* Release a live shield before the owner goes away. The destructor also deletes the
+     * weapon and removes the motion callback on node 21 if the motion exists.
+     * In USA (GUPE8P), vtable slot 0x08 points to 0x8018E658. */
     virtual ~BkSoldierBase();
     virtual int fn_8018D6E4(int index);
     /* Returns 0 to 3 by field_0x274 (0x8018D694, USA). */
@@ -76,7 +70,7 @@ class BkSoldierBase : public SoldierCommonBase {
     void fn_8018D178();
     void fn_8018D2D0();
     bool fn_8018D120();
-    boost::weak_ptr<EnemyShield> fn_8018DF90();
+    boost::weak_ptr<EnemyShield> CreateShield();
     void fn_8018D3B0();
 
     // Unclassified storage; no accesses are identified here.
@@ -84,7 +78,7 @@ class BkSoldierBase : public SoldierCommonBase {
     // The BkSoldierAI NearAttack and Attack states store bit 0 of
     // g_gameState.clock.frameCount here.
     /* 0x348 */ int field_0x348;
-    /* 0x34C */ boost::weak_ptr<EnemyShield> field_0x34C;
+    /* 0x34C */ boost::weak_ptr<EnemyShield> m_shield;
     // fn_8018D34C and fn_8018D3B0 pass it on; the motion-event handler resets it on event 0x5000.
     /* 0x354 */ EnemyWeapon *field_0x354;
     // Selects between two motion numbers in fn_80180C58 and fn_8019B4D0.

@@ -36,7 +36,7 @@ class SoldierCommonBase : public EnemyWalkerCommon {
      * which the vtables' offset words still stand, at the same distances as in BkSoldier's (from
      * 0x805316AC on). */
     SoldierCommonBase(EnemyKind kind) : EnemyWalkerCommon(kind) {
-        field_0x270 = false;
+        m_hasShield = false;
         field_0x274 = 0;
         field_0x278 = 0;
         field_0x27C = 0;
@@ -75,7 +75,8 @@ class SoldierCommonBase : public EnemyWalkerCommon {
         return field_0x278;
     }
 
-    /* 0x270 */ bool field_0x270;
+    /* Set from HaveShield before the model is built. A hit that breaks the shield clears it. */
+    /* 0x270 */ bool m_hasShield;
     /* 0x274 */ int field_0x274;
     /* 0x278 */ int field_0x278;
     /* 0x27C */ int field_0x27C;
