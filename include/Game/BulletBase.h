@@ -24,7 +24,11 @@ class BulletPosition {
     /* An inline function: the PS2 release (SLUS-21261) expands it in the call operator of the laser
      * bullet's callback (0x4E8470). */
     BulletPosition() {}
-    BulletPosition(const Vector3 &pos, const Vector3 &vel, const Angle3 &rot);
+    /* Inline in the original too: the copy stands behind Cannon::AdvanceMotion, the first function
+     * that calls it, and the North American Xbox release expands it in other files, in
+     * Ring::AdvanceMotion (0x27AEA0) and InitMotion (0x27BD60). */
+    BulletPosition(const Vector3 &pos, const Vector3 &vel, const Angle3 &rot)
+        : position(pos), velocity(vel), rotation(rot) {}
     /* Copy constructor (USA (GUPE8P) 0x80052914) and operator= (0x8005246C) are implicit. */
 
     /* 0x00 */ Vector3 position;

@@ -23,9 +23,20 @@ namespace Bullet {
 class BulletHit {
   public:
     /* Without anything hit: the vectors and the two words are 0, there is no m_charInfo and no
-     * surface. m_attackResult keeps what was in its place (see Game/Bullet.cpp). */
-    BulletHit(bool isHit);
-    /* With these three vectors in place of 0 (inferred from USA (GUPE8P) 0x80057428). */
+     * surface. Inline in the original too: the copy (USA (GUPE8P) 0x80051B58) stands behind
+     * EstimateHit in Game/Bullet.cpp, the first function in the link that calls it, that of the
+     * North American Xbox release (0x261BE0) among the functions of Game/EmbeddedWeapons.cpp. */
+    BulletHit(bool isHit)
+        : m_position(g_zeroVector), m_normal(g_zeroVector), m_movement(g_zeroVector), m_charInfo(),
+          m_rangeAttr(0), m_surfaceKind(0), m_isHit(isHit), m_isSurface(false) {
+        //! @bug The original leaves this word unset. Homing::Update copies it even on a miss.
+#ifndef SHADOW_MATCHING
+        m_attackResult = 0;
+#endif
+    }
+    /* With these three vectors in place of 0 (inferred from USA (GUPE8P) 0x80057428).
+     * m_attackResult stays unset here as well, but Homing::OnHit, which gets the only hit that is
+     * made this way, does not read it. */
     BulletHit(bool isHit, const Vector3 &position, const Vector3 &normal, const Vector3 &movement)
         : m_position(position), m_normal(normal), m_movement(movement), m_rangeAttr(0),
           m_surfaceKind(0), m_isHit(isHit), m_isSurface(false) {}

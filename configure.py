@@ -320,9 +320,9 @@ cflags_library = [
 # Mecha canopy, Eggman, iron ball, shock wave and save-cycle check, load, save and memory-card
 # units, the boss control units, DiablonPartsBarrier, the gadget model info, the box range, Tails'
 # motion, CharaColliManager, CharInfo, Enemy, EnemyBaseAI, EnemyStatusCommon, EnemyWalkerAI,
-# EnemyWeapon, IsndADX, TVehicleCar, TVehicleCarMove, StageSequencePlayStory, StageRouteDisplay and
-# TGiCommandWindow use defined alternatives in portable builds. Revisit if a common form reproduces
-# the original behaviour and bytes.
+# EnemyWeapon, IsndADX, TVehicleCar, TVehicleCarMove, StageSequencePlayStory, StageRouteDisplay,
+# TGiCommandWindow and the units that include BulletHit.h use defined alternatives in portable
+# builds. Revisit if a common form reproduces the original behaviour and bytes.
 cflags_guarded = (
     cflags_game_cpp if config.non_matching else [*cflags_game_cpp, "-DSHADOW_MATCHING"]
 )
@@ -1024,7 +1024,7 @@ config.libs = [
             Object(Matching, "Game/WeaponBlackBarrel.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WeaponFlashShot.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WeaponBlackSword.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/WeaponCannonBase.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/WeaponCannonBase.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/WeaponData.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WeaponEffect.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WeaponGrenade.cpp", cflags=cflags_game_cpp),
@@ -1175,7 +1175,7 @@ config.libs = [
             Object(Matching, "Game/GadgetCommonData.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/GadgetCrash3D.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/GadgetList.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/SecurityLaser.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/SecurityLaser.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/BreakWall.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Catapult.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DamageBlock.cpp", cflags=cflags_game_cpp),
@@ -1207,8 +1207,8 @@ config.libs = [
             Object(Matching, "Game/BAMine.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BAShield.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Balloon.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/BatteryArmy.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/BatteryBlackKiller.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/BatteryArmy.cpp", cflags=cflags_guarded),
+            Object(Matching, "Game/BatteryBlackKiller.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/Walker.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ThrowBomb.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/WaitInitialize.cpp", cflags=cflags_game_cpp),
@@ -1285,7 +1285,7 @@ config.libs = [
             Object(Matching, "Game/Meteors.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ElecRollHexa.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/WatchCamera.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/BulletLaser.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/BulletLaser.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/WeaponLaserRifle.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/ScatteringWeapon.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/DefenseShield.cpp", cflags=cflags_game_cpp),
@@ -1421,7 +1421,7 @@ config.libs = [
             # three of those vtables were, and its .rodata and .sbss end with 1 and 3 bytes of
             # alignment padding. .sdata2 is writable (WA) here and allocatable only (A) in the
             # original.
-            Object(Matching, "Game/BulletChaosSpear.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/BulletChaosSpear.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/FallRoad.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/BreakRoad.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/GunBuilding.cpp", cflags=cflags_game_cpp),
@@ -1529,7 +1529,7 @@ config.libs = [
             Object(Matching, "Game/VibrationServerGC.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/VehicleEffect.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerShadowMotionSub.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/EmbeddedWeapons.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/EmbeddedWeapons.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/PlayerBarrier.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBarrierHeatEffect.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerBarrierMagnetEffect.cpp", cflags=cflags_game_cpp),
@@ -1602,7 +1602,7 @@ config.libs = [
             Object(Matching, "Game/EggLastMechSlotManager.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/BombingWall.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BombServer.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/GunLift.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/GunLift.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/Researcher.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EnemyTarget.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/LamborghiniCamera.cpp", cflags=cflags_game_cpp),
@@ -1713,12 +1713,12 @@ config.libs = [
             Object(Matching, "Game/CatchStick.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BulletManagerTask.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BulletModel.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/BulletRing.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/BulletUtility.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/BulletRing.cpp", cflags=cflags_guarded),
+            Object(Matching, "Game/BulletUtility.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/BulletBase.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BulletCannonBomb.cpp", cflags=cflags_guarded),
-            Object(Matching, "Game/BulletGun.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/BulletHoming.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/BulletGun.cpp", cflags=cflags_guarded),
+            Object(Matching, "Game/BulletHoming.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/PlayerCharaColli.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/TGiHPGaugeBoss.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TGiHdGage.cpp", cflags=cflags_guarded),
@@ -1741,7 +1741,7 @@ config.libs = [
             Object(Matching, "Game/RsFramework.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/HeapAlignment.c", cflags=cflags_game),
             Object(Matching, "Game/Bullet.cpp", cflags=cflags_guarded),
-            Object(Matching, "Game/BulletCannon.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/BulletCannon.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/EffectCommandExec.cpp", cflags=cflags_effect),
             # Matching workaround: extab_padding writes the original's two padding bytes of the
             # exception action record of shared_count's constructor (extab+0x16E, 02 55 in all three
@@ -1844,7 +1844,7 @@ config.libs = [
             Object(Matching, "Game/ThrowContainer.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/Magma.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/SetGenerator.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/ThrowObject.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/ThrowObject.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/SplitScreen.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BossRootTask.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerShadowSuper.cpp", cflags=cflags_guarded),
@@ -1861,7 +1861,7 @@ config.libs = [
             Object(Matching, "Game/EnemyVacuumObject.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerShadowWeapon.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerShadowWeaponCannon.cpp", cflags=cflags_guarded),
-            Object(Matching, "Game/PlayerShadowWeaponGun.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/PlayerShadowWeaponGun.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/PlayerShadowWeaponLockon.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerShadowWeaponStick.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/PlayerShadowWeaponVacuum.cpp", cflags=cflags_guarded),
@@ -1889,7 +1889,7 @@ config.libs = [
             Object(Matching, "Game/BkNinjaAI.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BkChaos.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/BkChaosAI.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/BulletMark.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/BulletMark.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/GiMissionTarget.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/AdvBase.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CsdProjectCache.cpp", cflags=cflags_guarded),

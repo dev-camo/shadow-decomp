@@ -59,17 +59,23 @@ class BulletParam {
     BulletParam(const boost::weak_ptr<CharInfo> &owner,
                 const boost::shared_ptr<LockonTarget> &target, Side::Id side,
                 const Matrix34 *matrix, const Vector3 *shooterVelocity);
-    /* Without a target (USA (GUPE8P) 0x800693AC). */
+    /* Without a target. This constructor and the last one are inline in the original too: their
+     * copies (USA (GUPE8P) 0x800693AC and 0x80069218) stand in Game/WeaponUtility.cpp behind the
+     * first function that calls each, those of the North American Xbox release (0x148B30 and
+     * 0x10E930) among the functions of Game/GunBigfoot.cpp and Game/EggLastMech.cpp. */
     BulletParam(const boost::weak_ptr<CharInfo> &owner, Side::Id side, const Vector3 &position,
-                const Vector3 &direction, const Vector3 &shooterVelocity);
+                const Vector3 &direction, const Vector3 &shooterVelocity)
+        : m_owner(owner), m_target(), m_position(position), m_direction(direction),
+          m_shooterVelocity(shooterVelocity), m_side(side) {}
     /* Without a target. The shooter's velocity comes from the owner, and is 0 when that is gone
      * (USA (GUPE8P) 0x80051FC8). */
     BulletParam(const boost::weak_ptr<CharInfo> &owner, Side::Id side, const Vector3 &position,
                 const Vector3 &direction);
-    /* USA (GUPE8P) 0x80069218. */
     BulletParam(const boost::weak_ptr<CharInfo> &owner,
                 const boost::shared_ptr<LockonTarget> &target, Side::Id side,
-                const Vector3 &position, const Vector3 &direction, const Vector3 &shooterVelocity);
+                const Vector3 &position, const Vector3 &direction, const Vector3 &shooterVelocity)
+        : m_owner(owner), m_target(target), m_position(position), m_direction(direction),
+          m_shooterVelocity(shooterVelocity), m_side(side) {}
     /* The copy constructor and destructor are implicit: the copy constructor's out-of-line copy
      * (USA (GUPE8P) 0x80221790) follows its first caller, the laser rifle's shot at a target
      * (0x802216F0), and the destructor's first kept copy is in Game/WeaponAntiAircraftRifle.cpp

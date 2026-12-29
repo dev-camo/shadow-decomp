@@ -1,9 +1,8 @@
-/* The parameters of the bullets that the weapons fire: two constructors of BulletParam and the
- * functions that build one from a weapon. File name inferred from the alphabetical link order of
- * the North American Xbox release (see Game/Weapon.cpp), where the file stands between
- * WeaponTorch.cpp and WeaponVacuumBase.cpp (0x2722F0), and from the namespace GadgetUtility of the
- * RTTI strings. Definitions are in reverse address order (deferred inlining emits functions
- * last-defined first). */
+/* The parameters of the bullets that the weapons fire: the functions that build a BulletParam from
+ * a weapon. File name inferred from the alphabetical link order of the North American Xbox release
+ * (see Game/Weapon.cpp), where the file stands between WeaponTorch.cpp and WeaponVacuumBase.cpp
+ * (0x2722F0), and from the namespace GadgetUtility of the RTTI strings. Definitions are in reverse
+ * address order (deferred inlining emits functions last-defined first). */
 #include "Game/WeaponUtility.h"
 
 #include "Game/CharInfo.h"
@@ -39,12 +38,6 @@ Bullet::BulletParam MakeBulletParam(const WeaponBase *weapon, const Matrix34 *ma
     return Bullet::BulletParam(weapon->GetOwner(), side, pos, dir, shooterVelocity);
 }
 
-Bullet::BulletParam::BulletParam(const boost::weak_ptr<CharInfo> &owner, Side::Id side,
-                                 const Vector3 &position, const Vector3 &direction,
-                                 const Vector3 &shooterVelocity)
-    : m_owner(owner), m_target(), m_position(position), m_direction(direction),
-      m_shooterVelocity(shooterVelocity), m_side(side) {}
-
 Bullet::BulletParam MakeBulletParam(const WeaponBase *weapon, const Matrix34 *matrix,
                                     const Vector3 &shooterVelocity, const Vector3 &target) {
     Vector3 pos(GetTranslation(matrix));
@@ -58,13 +51,6 @@ Bullet::BulletParam MakeBulletParam(const WeaponBase *weapon, const Matrix34 *ma
     }
     return Bullet::BulletParam(weapon->GetOwner(), side, pos, dir, shooterVelocity);
 }
-
-Bullet::BulletParam::BulletParam(const boost::weak_ptr<CharInfo> &owner,
-                                 const boost::shared_ptr<LockonTarget> &target, Side::Id side,
-                                 const Vector3 &position, const Vector3 &direction,
-                                 const Vector3 &shooterVelocity)
-    : m_owner(owner), m_target(target), m_position(position), m_direction(direction),
-      m_shooterVelocity(shooterVelocity), m_side(side) {}
 
 Bullet::BulletParam MakeBulletParam(const WeaponBase *weapon, const Matrix34 *matrix,
                                     const boost::shared_ptr<LockonTarget> &target) {
