@@ -472,7 +472,8 @@ void EnemyBaseAI::fn_8019DC9C(CharCommand &command) {
                     RwFrameUpdateObjects(frame);
                 }
             }
-            fn_8028CFC4(&vacuum, model, &m_enemy->GetPosition(), &m_enemy->GetRotation(), false);
+            CreateEnemyVacuumObject(&vacuum, model, &m_enemy->GetPosition(),
+                                    &m_enemy->GetRotation(), false);
             if (boost::shared_ptr<CharInfo> owner = vacuum.GetOwner().lock()) {
                 m_enemy->m_status->AddKillScore(owner);
                 if (fn_8021C958(owner)) {

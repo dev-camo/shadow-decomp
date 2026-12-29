@@ -28,9 +28,9 @@ class TEnemyVacuumBullet : public ThrowObject {
                        const Vector3 &velocity, const Angle3 *angles);
     virtual ~TEnemyVacuumBullet();
     /* ThrowObject's update; then, while the model's alpha is below 1, raises it by
-     * 2 * dt, capped at 1. Adds dt * fn_8028CFBC() to m_rotation.x and dt * g_vacuumSpinRate to
-     * m_rotation.z, each wrapped by NormalizeAngle, and places and updates the model. The model is
-     * not tested for null. */
+     * 2 * dt, capped at 1. Adds dt * GetEnemyVacuumTurnRateX() to m_rotation.x and
+     * dt * g_vacuumSpinRate to m_rotation.z, each wrapped by NormalizeAngle, and places and
+     * updates the model. The model is not tested for null. */
     virtual void Update(float dt);
     /* Starts effect 0x2D4 at the position. */
     virtual void OnHit();
@@ -68,7 +68,7 @@ void TEnemyVacuumBullet::Update(float dt) {
         m_model->SetAlpha(alpha);
     }
 
-    m_rotation.x = NormalizeAngle(m_rotation.x + dt * fn_8028CFBC());
+    m_rotation.x = NormalizeAngle(m_rotation.x + dt * GetEnemyVacuumTurnRateX());
     m_rotation.z = NormalizeAngle(m_rotation.z + dt * g_vacuumSpinRate);
 
     m_model->SetPose(GetPosition(), m_rotation);

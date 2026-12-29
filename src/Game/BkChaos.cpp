@@ -340,7 +340,8 @@ void BkChibiChaos::OnCommand(CharCommand &command) {
     case CharCommand::TYPE_VACUUM: {
         VacuumCommand &vacuum = static_cast<VacuumCommand &>(command);
         if (m_model.get() != 0) {
-            fn_8028CFC4(&vacuum, m_model, &m_charInfo->m_position, &m_charInfo->m_rotation, true);
+            CreateEnemyVacuumObject(&vacuum, m_model, &m_charInfo->m_position,
+                                    &m_charInfo->m_rotation, true);
             boost::shared_ptr<CharInfo> attacker = vacuum.GetOwner().lock();
             m_owner->OnChibiLost(attacker);
             m_owner->StartCombine();

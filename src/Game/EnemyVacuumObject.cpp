@@ -14,17 +14,17 @@
 #include "layout_check.h"
 
 /* The rate per second at which the x angle of a pulled-in or thrown model turns (-18; name
- * inferred). fn_8028CFBC returns it to EnemyVacuumBullet.cpp. */
+ * inferred). GetEnemyVacuumTurnRateX returns it to EnemyVacuumBullet.cpp. */
 static const float s_turnRateX = -18.0f;
 
 namespace {
 
 class CEnemyVacuumObject : public VacuumObject {
   public:
-    /* The VacuumObject argument is KIND_ABSORB when flag is set, otherwise
+    /* The VacuumObject argument is KIND_ABSORB when absorbOnly is true, otherwise
      * SelectHoldableVacuumKind(command). */
     CEnemyVacuumObject(VacuumCommand *command, const boost::shared_ptr<EnemyRender> &model,
-                       bool flag);
+                       bool absorbOnly);
     virtual ~CEnemyVacuumObject();
     /* Passes the rotation to VacuumObject's version and keeps it in m_rotation. Requires rotation
      * non-null. */
@@ -62,10 +62,10 @@ CHECK_SIZEOF(CEnemyVacuumObject, 0x3C);
 
 /* Creates a CEnemyVacuumObject, gives it position and rotation and effect 0x252 and starts a
  * VacuumObjectTask for it (behaviour from its body; name inferred). */
-void fn_8028D520(VacuumCommand *command, const boost::shared_ptr<EnemyRender> &model,
-                 const Vector3 *position, const Angle3 *rotation, bool flag) {
+void StartEnemyVacuumObject(VacuumCommand *command, const boost::shared_ptr<EnemyRender> &model,
+                            const Vector3 *position, const Angle3 *rotation, bool absorbOnly) {
     boost::shared_ptr<VacuumObject> object =
-        boost::shared_ptr<VacuumObject>(new CEnemyVacuumObject(command, model, flag));
+        boost::shared_ptr<VacuumObject>(new CEnemyVacuumObject(command, model, absorbOnly));
 
     object->SetPosition(position);
     object->SetRotation(rotation);
@@ -74,8 +74,8 @@ void fn_8028D520(VacuumCommand *command, const boost::shared_ptr<EnemyRender> &m
 }
 
 CEnemyVacuumObject::CEnemyVacuumObject(VacuumCommand *command,
-                                       const boost::shared_ptr<EnemyRender> &model, bool flag)
-    : VacuumObject(flag ? KIND_ABSORB : SelectHoldableVacuumKind(command), command),
+                                       const boost::shared_ptr<EnemyRender> &model, bool absorbOnly)
+    : VacuumObject(absorbOnly ? KIND_ABSORB : SelectHoldableVacuumKind(command), command),
       m_forward(0.0f, 0.0f, -1.0f), m_up(0.0f, -1.0f, 0.0f) {
     m_model = model;
     m_spinX = 0.0f;
@@ -164,11 +164,11 @@ void CEnemyVacuumObject::UpdateModelMatrix() {
 
 } // namespace
 
-void fn_8028CFC4(VacuumCommand *command, const boost::shared_ptr<EnemyRender> &model,
-                 const Vector3 *position, const Angle3 *rotation, bool flag) {
-    fn_8028D520(command, model, position, rotation, flag);
+void CreateEnemyVacuumObject(VacuumCommand *command, const boost::shared_ptr<EnemyRender> &model,
+                             const Vector3 *position, const Angle3 *rotation, bool absorbOnly) {
+    StartEnemyVacuumObject(command, model, position, rotation, absorbOnly);
 }
 
-float fn_8028CFBC() {
+float GetEnemyVacuumTurnRateX() {
     return s_turnRateX;
 }

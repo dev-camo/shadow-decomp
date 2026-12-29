@@ -7,17 +7,15 @@
 class EnemyRender;
 class VacuumCommand;
 
-/* The function of EnemyVacuumObject.cpp (file name from the RTTI of its local class
- * @unnamed@EnemyVacuumObject_cpp@::CEnemyVacuumObject) that the enemies call when a VacuumCommand
- * pulls them in: it passes its arguments on to fn_8028D520, which creates a CEnemyVacuumObject
- * from the command, the model and flag, passes it position and rotation and starts a
- * VacuumObjectTask for it (behaviour from the bodies; name and parameter spellings inferred). */
-extern "C" void fn_8028CFC4(VacuumCommand *command, const boost::shared_ptr<EnemyRender> &model,
-                            const Vector3 *position, const Angle3 *rotation, bool flag);
+/* Creates a CEnemyVacuumObject from command, model and absorbOnly (using VacuumObject::KIND_ABSORB
+ * when absorbOnly is true, or SelectHoldableVacuumKind(command) otherwise), sets position,
+ * rotation and effect 0x252, and starts a VacuumObjectTask for it (forwards to
+ * StartEnemyVacuumObject in Game/EnemyVacuumObject.cpp; name and parameter spellings inferred). */
+void CreateEnemyVacuumObject(VacuumCommand *command, const boost::shared_ptr<EnemyRender> &model,
+                             const Vector3 *position, const Angle3 *rotation, bool absorbOnly);
 
-/* Returns -18, the rate per second at which EnemyVacuumBullet.cpp turns a thrown model's x angle
- * (behaviour from its body, which loads one constant; the angle is then wrapped by NormalizeAngle,
- * whose radian range is itself inferred). Name unknown. */
-extern "C" float fn_8028CFBC();
+/* Returns s_turnRateX (-18.0f), the x-axis spin rate per second that EnemyVacuumBullet.cpp
+ * multiplies by dt for a thrown enemy model (wrapped by NormalizeAngle; name inferred). */
+float GetEnemyVacuumTurnRateX();
 
 #endif
