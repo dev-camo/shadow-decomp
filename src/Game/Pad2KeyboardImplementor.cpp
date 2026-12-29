@@ -35,19 +35,19 @@ void Implementor::SetDefaults() {
 } // namespace System
 } // namespace Sonicteam
 
-Fn8040E310Object::Fn8040E310Object() {
+Pad2KeyboardBinding::Pad2KeyboardBinding() {
     Clear();
 }
 
-Fn8040E310Object::~Fn8040E310Object() {}
+Pad2KeyboardBinding::~Pad2KeyboardBinding() {}
 
-void Fn8040E310Object::SetKey(unsigned short value) {
+void Pad2KeyboardBinding::SetKey(unsigned short value) {
     Clear();
     key = value;
     mode = 1;
 }
 
-void Fn8040E310Object::SetMask(unsigned int value) {
+void Pad2KeyboardBinding::SetMask(unsigned int value) {
     Clear();
     mask = value;
     mode = 2;

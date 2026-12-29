@@ -1,12 +1,14 @@
-#ifndef GAME_FN_8040E310_H
-#define GAME_FN_8040E310_H
+#ifndef GAME_PAD2KEYBOARDBINDING_H
+#define GAME_PAD2KEYBOARDBINDING_H
 
 #include "layout_check.h"
 
-/* Inferred pad binding. Mode 0 is unused, 1 emits a key and 2 contributes a mask. */
-struct Fn8040E310Object {
-    Fn8040E310Object();
-    ~Fn8040E310Object();
+/* Pad-to-keyboard button binding used by Sonicteam::System::Peripheral::Pad2Keyboard::Implementor
+ * (struct, file, method and member names inferred; the struct has no RTTI record). Mode 0 is
+ * unused, 1 emits key and 2 contributes mask. */
+struct Pad2KeyboardBinding {
+    Pad2KeyboardBinding();
+    ~Pad2KeyboardBinding();
     /* Removes the binding, as the constructor, SetKey and SetMask do first with the same three
      * statements. Matching workaround: an inferred inline member (name inferred), of which no copy
      * is known. SetKey and SetMask stay calls in the implementor's functions of the same names (USA
@@ -25,6 +27,6 @@ struct Fn8040E310Object {
     /* 0x04 */ unsigned int mask;
     /* 0x08 */ int mode;
 };
-CHECK_SIZEOF(Fn8040E310Object, 0xC);
+CHECK_SIZEOF(Pad2KeyboardBinding, 0xC);
 
 #endif

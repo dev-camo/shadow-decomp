@@ -2,7 +2,7 @@
 #define GAME_PERIPHERALMANAGERIMP_H
 
 #include "Game/PadState.h"
-#include "Game/fn_8040E310.h"
+#include "Game/Pad2KeyboardBinding.h"
 #include "layout_check.h"
 
 /* The peripheral manager interfaces and the implementations that GamePeripheral::Initialize
@@ -116,7 +116,7 @@ class Implementor : public IKeyboardManagerImp {
 
     /* 0x04 */ int m_pad;
     /* The key for each button of a pad, by the number of the button's bit in PadState::Button. */
-    /* 0x08 */ Fn8040E310Object m_keys[18];
+    /* 0x08 */ Pad2KeyboardBinding m_keys[18];
     /* 0xE0 */ KeyboardSample m_sample;
 };
 CHECK_OFFSETOF(Implementor, m_sample, 0xE0);
