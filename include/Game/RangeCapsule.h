@@ -57,10 +57,16 @@ class RangeCapsule : public RangeBase {
     /* The test of a capsule, range, against a box. RangePlane uses it, too, so it is not local to
      * the file. The types of the two ranges are not checked. */
     static bool TestRangeBox(RangeBase *range, RangeBase *other);
-    /* Only RangeCylinder's test against a capsule calls it (const inferred), and it is defined
-     * behind that test, in Game/RangeCylinder.cpp. */
-    const Matrix34 *GetWorldMatrix() const;
-    float GetHalfLength();
+    /* These two are inline in the original too. The copy of GetWorldMatrix (USA (GUPE8P)
+     * 0x80031EE4) stands in Game/RangeCylinder.cpp, behind the only function that calls it, the
+     * test of a cylinder against a capsule (const is inferred from there). That of GetHalfLength
+     * (0x8002F2C0) stands behind TestRangeBox, the first function that calls it. */
+    const Matrix34 *GetWorldMatrix() const {
+        return &m_world;
+    }
+    float GetHalfLength() {
+        return m_capsule.GetHalfLength();
+    }
     /* Sets m_axis and m_direction from the world matrix and the half length. */
     void UpdateAxis();
     /* The parts of the line tests: one end of the capsule, for TestLine and for TestVerticalLine,

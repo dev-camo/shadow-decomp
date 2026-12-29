@@ -141,10 +141,6 @@ void CameraView::SetViewAngle(float angle) {
     m_viewAngles = HorizontalToViewAngles(angle);
 }
 
-Vector3 CameraView::GetDirection() const {
-    return m_look - m_eye;
-}
-
 void CameraView::SetAngles(const Angle3 &angles) {
     float distance = GetDirection().Length();
     Vector3 direction(0.0f, 0.0f, -1.0f);

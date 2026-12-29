@@ -35,10 +35,10 @@ extern Vector3 g_defaultUp;
  * (GetDirection, Move and GetRollMatrix are expanded there).
  *
  * The functions defined here are inline in the original too. Their copies stand behind the first
- * function that calls each: the game has those of SetLook (USA (GUPE8P) 0x8000A4E0), SetUp
- * (0x8000ACE4), SetViewAngles (0x8000AF60) and GetViewAngles (0x801C2508), the PS2 release
- * (SLUS-21261) those of GetEye (0x2B2530), GetLook (0x2D84C0), GetRoll (0x2B29C0) and GetUp
- * (0x31AFA0).
+ * function that calls each: the game has those of GetDirection (USA (GUPE8P) 0x8000A3BC), SetLook
+ * (0x8000A4E0), SetUp (0x8000ACE4), SetViewAngles (0x8000AF60) and GetViewAngles (0x801C2508), the
+ * PS2 release (SLUS-21261) those of GetEye (0x2B2530), GetLook (0x2D84C0), GetRoll (0x2B29C0) and
+ * GetUp (0x31AFA0).
  *
  * Matching workaround: SetEye and SetRoll are inferred inline functions, of which no copy is known.
  * CameraMode's SetRoll (USA 0x8000DAB0) is a single store and nevertheless stays a call, so it
@@ -89,7 +89,9 @@ class CameraView {
     void SetAngles(const Angle3 &angles);
 
     /* The look point minus the eye. */
-    Vector3 GetDirection() const;
+    Vector3 GetDirection() const {
+        return m_look - m_eye;
+    }
     /* The angles of the direction and the roll. */
     Angle3 GetAngles() const;
 

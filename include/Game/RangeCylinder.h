@@ -55,9 +55,15 @@ class RangeCylinder : public RangeBase {
     /* The test of a cylinder, range, against a box. RangePlane uses it, too, so it is not local to
      * the file. The types of the two ranges are not checked. */
     static bool TestRangeBox(const RangeBase *range, const RangeBase *other);
-    /* const is inferred: the test of two cylinders only reads the other one. */
-    const Matrix34 *GetWorldMatrix() const;
-    float GetHalfLength();
+    /* Inline like those of RangeCapsule: the copies (USA (GUPE8P) 0x800314FC and 0x80032914) stand
+     * behind the only function that calls each, the test of two cylinders and UpdateAxis. const is
+     * inferred: the former only reads the other cylinder. */
+    const Matrix34 *GetWorldMatrix() const {
+        return &m_world;
+    }
+    float GetHalfLength() {
+        return m_cylinder.GetHalfLength();
+    }
     /* Sets m_axis and m_direction from the world matrix and the half length. */
     void UpdateAxis();
     /* The part of TestLine and TestVerticalLine behind their tests of the bounding sphere: first

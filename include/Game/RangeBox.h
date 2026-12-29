@@ -98,10 +98,16 @@ class RangeBox : public RangeBase {
      * too, so they are not local to the file. The types of the two ranges are not checked. */
     static bool TestRangeSphere(RangeBase *range, RangeBase *other);
     static bool TestRangeBox(RangeBase *range, RangeBase *other);
-    /* const is inferred here and for GetHalfSize: RangeCylinder::TestRangeBox only reads its
-     * box. */
-    const Matrix34 *GetWorldMatrix() const;
-    Vector3 GetHalfSize() const;
+    /* These two are inline in the original too: their copies (USA (GUPE8P) 0x8002A674 and
+     * 0x8002988C) stand behind the first function that calls each, and the North American Xbox
+     * release expands both in other files, in RangeCapsule::TestRangeBox (0x3B8B0) and
+     * RangeCylinder::TestRangeBox (0x403C0). const is inferred: the latter only reads its box. */
+    const Matrix34 *GetWorldMatrix() const {
+        return &m_world;
+    }
+    Vector3 GetHalfSize() const {
+        return ToVector3(&m_box.m_halfSize);
+    }
     void SetHalfSize(const Vector3 *halfSize) {
         m_box.m_halfSize = ToRwV3d(*halfSize);
     }

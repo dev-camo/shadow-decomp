@@ -507,10 +507,6 @@ bool TestRangeSphere(RangeBase *range, RangeBase *other) {
 
 } // namespace
 
-float RangeCapsule::GetHalfLength() {
-    return m_capsule.GetHalfLength();
-}
-
 bool RangeCapsule::TestRangeBox(RangeBase *range, RangeBase *other) {
     RangeCapsule *capsule = static_cast<RangeCapsule *>(range);
     if (capsule->GetHalfLength() < 0.0001f) {

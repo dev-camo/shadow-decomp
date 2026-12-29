@@ -631,10 +631,6 @@ void RangeCylinder::SetTransform(const Matrix34 *matrix) {
     UpdateAxis();
 }
 
-float RangeCylinder::GetHalfLength() {
-    return m_cylinder.GetHalfLength();
-}
-
 void RangeCylinder::UpdateAxis() {
     Vector3 axis(0.0f, 0.0f, GetHalfLength());
     axis = m_world.TransformDirection(axis);
@@ -799,10 +795,6 @@ bool RangeCylinder::TestRangeBox(const RangeBase *range, const RangeBase *other)
                            halfSize.x * std::fabs(axisY.z) + halfSize.y * std::fabs(axisX.z)));
     }
     return false;
-}
-
-const Matrix34 *RangeCapsule::GetWorldMatrix() const {
-    return &m_world;
 }
 
 namespace {
@@ -976,10 +968,6 @@ void GetDirectionSineCosine(float *sine, float *cosine, float y, float x) {
 namespace SonicteamUSA {
 namespace System {
 namespace Range {
-
-const Matrix34 *RangeCylinder::GetWorldMatrix() const {
-    return &m_world;
-}
 
 namespace {
 
