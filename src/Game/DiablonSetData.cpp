@@ -34,9 +34,9 @@
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
 
-/* The gadget type's name, which the boss character also gets (placeholder name). The descriptor
+/* The gadget type's name, which the boss character also gets (name inferred). The descriptor
  * copies it in a static initializer. */
-const char *lbl_805EC460 = "Diablon";
+const char *g_diablonName = "Diablon";
 
 namespace {
 
@@ -158,7 +158,7 @@ void DiablonSet::CreateDiablon() {
          * the factory's result to it, which initializing it with the result does not do. */
         boost::shared_ptr<Boss::Diablon::Diablon> diablon;
         diablon = Boss::Diablon::Diablon::Create(this, RESOURCE_BOSS, params);
-        diablon->SetName(lbl_805EC460);
+        diablon->SetName(g_diablonName);
         m_diablon = diablon;
 
         if (m_owner != 0) {
@@ -205,7 +205,7 @@ void DiablonSet::Create(SetAdapter *owner) {
 void DiablonSet::fn_802D8BAC() {}
 
 GadgetTypeInfo g_diablonGadgetTypeInfo = {
-    lbl_805EC460,
+    g_diablonName,
     DiablonSet::Initialize,
     DiablonSet::Finalize,
     DiablonSet::Create,

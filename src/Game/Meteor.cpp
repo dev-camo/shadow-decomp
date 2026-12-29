@@ -50,8 +50,8 @@ static const s32 s_partIds[3] = {1, 2, 3};
 static ColorARGB s_startColor(0xFF, 0x4B, 0x1B, 0x1B);
 static ColorARGB s_endColor(0xFF, 0xFF, 0x73, 0x00);
 
-/* The fragments' move speed (meaning inferred from Meteors' use of the setting). */
-static const float lbl_805EFD5C = MetersToUnits(10.0f);
+/* The fragments' move speed (name and meaning inferred from Meteors' use of the setting). */
+static const float s_fragmentMoveSpeed = MetersToUnits(10.0f);
 
 const char *Meteor::s_name = "Meteor";
 
@@ -183,7 +183,7 @@ void Meteor::UpdateBody(float dt) {
 
                 Angle3 rotateSpeed(m_params.rotateSpeedX, m_params.rotateSpeedY,
                                    m_params.rotateSpeedZ);
-                MeteorsParams params(0.0f, lbl_805EFD5C, direction, rotateSpeed, 3.0f);
+                MeteorsParams params(0.0f, s_fragmentMoveSpeed, direction, rotateSpeed, 3.0f);
                 new MeteorsTask(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), position,
                                 angles, params, Meteors::STATE_MOVING);
             }

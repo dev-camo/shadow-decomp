@@ -47,9 +47,9 @@ static GadgetModelPart *FindPartFrame(GadgetModelPart *part, void *userData) {
 
 const char *ElecFireWall::s_name = "ElecFireWall";
 
-/* Three factors that ApplyScale multiplies by the "Scale" parameters before passing them to the
- * model (placeholder name; their meaning is unknown). */
-static Vector3 lbl_80583B68(86.5f, 195.0f, 86.5f);
+/* Base collision size whose components ApplyScale multiplies by the "Scale" parameters before
+ * passing them to m_model->SetCollisionSize (name inferred). */
+static Vector3 s_baseCollisionSize(86.5f, 195.0f, 86.5f);
 
 ElecFireWall::ElecFireWall(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
@@ -187,10 +187,10 @@ void ElecFireWall::ResetFromOwner(SetAdapter *owner) {
 }
 
 void ElecFireWall::ApplyScale() {
-    float scaledY = lbl_80583B68.y * m_params.scaleY;
+    float scaledY = s_baseCollisionSize.y * m_params.scaleY;
 
-    m_model->SetCollisionSize(0, lbl_80583B68.x * m_params.scaleX, scaledY,
-                              lbl_80583B68.z * m_params.scaleZ, -2);
+    m_model->SetCollisionSize(0, s_baseCollisionSize.x * m_params.scaleX, scaledY,
+                              s_baseCollisionSize.z * m_params.scaleZ, -2);
 
     Vector3 offset(0.0f, scaledY + m_height, 0.0f);
 
