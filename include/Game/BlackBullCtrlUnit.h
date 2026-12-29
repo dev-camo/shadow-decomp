@@ -206,9 +206,13 @@ class BlackBullCtrlUnit_Move : public BlackBullCtrlUnit {
 };
 CHECK_SIZEOF(BlackBullCtrlUnit_Move, 0x1C);
 
-/* Turns matrix so that it faces target, by at most maxAngle (defined with the BlackBull control
- * units; behaviour from its body). */
-void fn_80242F0C(Matrix34 *matrix, const Vector3 &target, float maxAngle);
+/* Turns matrix toward target in local space using fabs(z) as depth (so targets behind matrix are
+ * treated like those in front), limiting the local x/y slope vector length to tan(maxAngle), then
+ * applying separate X and Y rotations atan(y) and atan(-x) (returns without rotating when fabs(z)
+ * and the x/y length are both under 0.0001). Single-axis turns stay within maxAngle, while
+ * diagonal turns can exceed it (defined with the BlackBull control units; behaviour from its body;
+ * name inferred). */
+void TurnMatrixTowardTarget(Matrix34 *matrix, const Vector3 &target, float maxAngle);
 
 /* BlackBullCtrlUnit_AdjustNeck (class name from RTTI): turns motion node 0x1392 (the neck, inferred
  * from the class name) toward m_targetPosition, at most pi / 6 and less when the target is far,
