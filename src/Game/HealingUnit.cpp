@@ -16,7 +16,7 @@
 #include "Game/Target.h"
 #include "Game/CharaColliManager.h"
 #include "Game/fn_801BFC28.h"
-#include "Game/fn_8033F0F8.h"
+#include "Game/VacuumBomb.h"
 #include "Game/ResourceRequest.h"
 #include "Game/Geometry.h"
 #include "Game/TaskManager.h"
@@ -219,7 +219,7 @@ void HealingUnit::OnCommand(CharCommand &command) {
     case CharCommand::TYPE_VACUUM:
         if (m_state == STATE_WAITING) {
             m_model->DisableAllCollisionSettings();
-            fn_8033F0F8(&command, m_model, 1, &m_position, &m_rotation);
+            CreateVacuumBomb(&command, m_model, 1, &m_position, &m_rotation);
             m_model.reset();
             m_state = STATE_VACUUMED;
         }

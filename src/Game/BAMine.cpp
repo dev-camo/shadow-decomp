@@ -20,7 +20,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/AudioManager.h"
 #include "Game/ResourceRequest.h"
-#include "Game/fn_8033F0F8.h"
+#include "Game/VacuumBomb.h"
 #include "Game/Geometry.h"
 #include "Game/TaskManager.h"
 #include "Game/SoundId.h"
@@ -205,7 +205,8 @@ void BAMine::OnCommand(CharCommand &command) {
     case CharCommand::TYPE_VACUUM:
         if (m_state == STATE_RUN) {
             m_model->DisableAllCollisionSettings();
-            fn_8033F0F8(&command, m_model, 0, &m_charInfo->m_position, &m_charInfo->m_rotation);
+            CreateVacuumBomb(&command, m_model, 0, &m_charInfo->m_position,
+                             &m_charInfo->m_rotation);
             m_model.reset();
             m_state = STATE_FINISH;
         }

@@ -1,8 +1,8 @@
 /* ThrowVacuumBomb::Bomb (class name from RTTI at USA 0x80510B68, with ThrowObject as its only
  * direct base): the bomb/mine/healing-unit object after it is thrown from a VacuumBomb::Bomb, and
- * fn_8033ED10, which creates it. File name inferred from the class's namespace. Method and member
- * names are inferred. Definitions are in reverse address order (deferred inlining emits functions
- * last-defined first). */
+ * CreateThrowVacuumBomb, which creates it. File name inferred from the class's namespace. Method
+ * and member names are inferred. Definitions are in reverse address order (deferred inlining emits
+ * functions last-defined first). */
 #include "Game/ThrowVacuumBomb.h"
 #include "Game/Bomb.h"
 #include "Game/CharInfo.h"
@@ -14,11 +14,11 @@
 
 using HealingUnit::HealingBlast;
 
-/* The radius of the bomb's swept sphere, and the range of a bomb that fn_8033ED10 creates (names
- * inferred from what the code does with them). */
+/* The radius of the bomb's swept sphere, and the range of a bomb that CreateThrowVacuumBomb
+ * creates (names inferred from what the code does with them). */
 static const float s_radius = MetersToUnits(0.5f);
 static const float s_vacuumedRange = MetersToUnits(60.0f);
-/* The acceleration of a bomb that fn_8033ED10 creates. */
+/* The acceleration of a bomb that CreateThrowVacuumBomb creates. */
 static const Vector3 s_noAcceleration(0.0f, 0.0f, 0.0f);
 
 namespace ThrowVacuumBomb {
@@ -116,9 +116,10 @@ void Bomb::UpdateModel() {
 
 } // namespace ThrowVacuumBomb
 
-void fn_8033ED10(const boost::weak_ptr<CharInfo> &owner,
-                 const boost::shared_ptr<GadgetModelInfo> &model, int kind, const Vector3 &position,
-                 const Angle3 *angles, const Vector3 *velocity, float spin, float scale) {
+void CreateThrowVacuumBomb(const boost::weak_ptr<CharInfo> &owner,
+                           const boost::shared_ptr<GadgetModelInfo> &model, int kind,
+                           const Vector3 &position, const Angle3 *angles, const Vector3 *velocity,
+                           float spin, float scale) {
     ThrowVacuumBomb::Bomb *bomb =
         new ThrowVacuumBomb::Bomb(owner, model, kind, position, angles, velocity, s_noAcceleration,
                                   spin, scale, s_vacuumedRange);

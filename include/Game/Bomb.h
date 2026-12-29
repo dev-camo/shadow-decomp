@@ -92,8 +92,8 @@ CHECK_SIZEOF(BombBlast, 0x48);
  * - Each update in STATE_BURST creates a BombBlast at its position (only when the allocation
  *   succeeds), passes the breaker to AddScore with SCORE_BOMB when the breaker's weak pointer
  *   locks, and sets FLAG_DONE.
- * - In STATE_WAITING a VacuumCommand hands the model to fn_8033F0F8 and enters STATE_VACUUMED,
- *   where each update does the same as STATE_BURST without the BombBlast.
+ * - In STATE_WAITING a VacuumCommand hands the model to CreateVacuumBomb and enters
+ *   STATE_VACUUMED, where each update does the same as STATE_BURST without the BombBlast.
  * GadgetPickup::PickupBaseTask's update calls Update and then TestFlags with TEST_DONE, which
  * reports FLAG_DONE, and finishes the task when it is true. Method, member and constant names are
  * inferred, and so are the parameters' pointer, reference and const spellings. */
@@ -239,8 +239,8 @@ class Bomb : public GadgetPickup::PickupBase {
      *   before the velocity. Both enter STATE_FLYING and set FLAG_ACCELERATE, FLAG_MOVING and
      *   FLAG_SWEEP.
      * - VacuumCommand, in STATE_WAITING: calls the model's DisableAllCollisionSettings, passes the
-     *   command, the model, 0 and the bomb's own position and rotation to fn_8033F0F8, releases the
-     *   model and enters STATE_VACUUMED.
+     *   command, the model, 0 and the bomb's own position and rotation to CreateVacuumBomb,
+     *   releases the model and enters STATE_VACUUMED.
      * Other commands, and these ones in other states, only get the flag bit. */
     void OnCommand(CharCommand &command);
 

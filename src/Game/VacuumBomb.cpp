@@ -1,8 +1,8 @@
 /* VacuumBomb::Bomb, the bomb/mine/healing-unit model while a character pulls it in (class name
- * from RTTI at USA 0x80510B90, with VacuumObject as its base), and fn_8033F0F8, which creates it.
- * File name inferred from the class's namespace. Definitions are in reverse address order
+ * from RTTI at USA 0x80510B90, with VacuumObject as its base), and CreateVacuumBomb, which creates
+ * it. File name inferred from the class's namespace. Definitions are in reverse address order
  * (deferred inlining emits functions last-defined first). */
-#include "Game/fn_8033F0F8.h"
+#include "Game/VacuumBomb.h"
 #include "Game/CharInfo.h"
 #include "Game/GadgetModelInfo.h"
 #include "Game/MinMax.h"
@@ -39,7 +39,7 @@ class Bomb : public VacuumObject {
     virtual void Update(float dt);
     /* Sets FLAG_SHOT of the flags returned by GetFlags and hands owner, m_model, m_kind, position,
      * current rotation angles, velocity (required non-null initial velocity vector), lbl_805EFEE8,
-     * and s_scale to fn_8033ED10. */
+     * and s_scale to CreateThrowVacuumBomb. */
     virtual void Shoot(const Vector3 *velocity);
     /* Returns VacuumObject's matrix (GetDefaultTargetMatrix) translated by (0, 0, 5) in its local
      * frame. */
@@ -120,8 +120,8 @@ void Bomb::Shoot(const Vector3 *velocity) {
 
     GetRotZXY(&angles, &matrix);
 
-    fn_8033ED10(GetOwner(), m_model, m_kind, GetPosition(), &angles, velocity, lbl_805EFEE8,
-                s_scale);
+    CreateThrowVacuumBomb(GetOwner(), m_model, m_kind, GetPosition(), &angles, velocity,
+                          lbl_805EFEE8, s_scale);
 }
 
 Matrix34 Bomb::GetTargetMatrix() {
@@ -185,10 +185,10 @@ void Bomb::UpdateModelMatrix() {
 
 } // namespace VacuumBomb
 
-void fn_8033F0F8(CharCommand *command, const boost::shared_ptr<GadgetModelInfo> &model, int arg2,
-                 const Vector3 *position, const Angle3 *rotation) {
+void CreateVacuumBomb(CharCommand *command, const boost::shared_ptr<GadgetModelInfo> &model,
+                      int kind, const Vector3 *position, const Angle3 *rotation) {
     VacuumBomb::Bomb *bomb =
-        new VacuumBomb::Bomb(static_cast<VacuumCommand *>(command), model, arg2);
+        new VacuumBomb::Bomb(static_cast<VacuumCommand *>(command), model, kind);
     boost::shared_ptr<VacuumObject> object = boost::shared_ptr<VacuumObject>(bomb);
 
     object->SetPosition(position);
