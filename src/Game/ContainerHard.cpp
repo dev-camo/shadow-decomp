@@ -21,7 +21,7 @@
 #include "Game/Weapon.h"
 #include "Game/fn_801BFC28.h"
 #include "Game/ThrowContainer.h"
-#include "Game/fn_8033E644.h"
+#include "Game/ContainerSpawn.h"
 #include "Game/ResourceRequest.h"
 #include "Game/Geometry.h"
 #include "Game/TaskManager.h"
@@ -288,7 +288,7 @@ void ContainerHard::UpdateHeldPosition() {
 }
 
 void ContainerHard::SpawnDebris() {
-    fn_8033E644(m_model, m_params.model, &m_charInfo->m_position, &m_charInfo->m_rotation);
+    SpawnContainerDebris(m_model, m_params.model, &m_charInfo->m_position, &m_charInfo->m_rotation);
 }
 
 void ContainerHard::OnDamage(AttackCallbackParam &param) {
@@ -333,8 +333,8 @@ void ContainerHard::UpdateMotion(float dt) {
 }
 
 void ContainerHard::SpawnContents() {
-    fn_8033E828(static_cast<Select>(m_params.select), m_params.value, &m_charInfo->m_position,
-                &m_charInfo->m_rotation);
+    SpawnContainerContents(static_cast<Select>(m_params.select), m_params.value,
+                           &m_charInfo->m_position, &m_charInfo->m_rotation);
 }
 
 void ContainerHard::LoadModel(int index) {

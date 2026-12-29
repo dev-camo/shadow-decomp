@@ -114,7 +114,7 @@ struct GAME_DATA {
     /* 0x16A0 */ BitArray<512> clearedRoutes;
     /* One bit for each of the ten endings, which are the branches of a route's last step, and one
      * for the last story (SaveData::ENDING_LAST_STORY). Each of them also unlocks a special weapon
-     * or its second level (fn_8033E9A0). */
+     * or its second level (SpawnSecretWeapons). */
     /* 0x16E0 */ BitSet<u16> reachedEndings;
     /* One bit for each entry of the sound list (SaveData::AUDIO_COUNT) that has been played. */
     /* 0x16E4 */ BitArray<512> audioFlags;

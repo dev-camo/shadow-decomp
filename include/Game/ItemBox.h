@@ -200,9 +200,9 @@ class ItemBoxTask : public Task {
 
     /* Places an item box of the type at position with the given rotation, kept by an ItemBoxTask
      * under the Gadget root; the box waits delay seconds before it sets its callbacks. Does nothing
-     * when type is below 0 or not below TYPE_COUNT. fn_8033E828, which creates the contents of the
-     * containers, is the only caller. rotation is passed on to ItemBox::SetTransform (not const,
-     * inferred from that function's load order). */
+     * when type is below 0 or not below TYPE_COUNT. SpawnContainerContents, which creates the
+     * contents of the containers, is the only caller. rotation is passed on to
+     * ItemBox::SetTransform (not const, inferred from that function's load order). */
     static void Create(ItemBox::Type type, const Vector3 *position, Angle3 *rotation, float delay);
 
     static const char *s_name;

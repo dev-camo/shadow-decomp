@@ -27,7 +27,7 @@
 #include "Game/Weapon.h"
 #include "Game/fn_801BFC28.h"
 #include "Game/ThrowContainer.h"
-#include "Game/fn_8033E644.h"
+#include "Game/ContainerSpawn.h"
 #include "Game/ResourceRequest.h"
 #include "Game/Geometry.h"
 #include "Game/TaskManager.h"
@@ -137,7 +137,8 @@ void ContainerSecret::Update(float dt) {
     case STATE_BROKEN:
         m_model->DisableAllCollisionSettings();
         SpawnDebris();
-        fn_8033E828(SELECT_SECRET, m_weapon, &m_charInfo->m_position, &m_charInfo->m_rotation);
+        SpawnContainerContents(SELECT_SECRET, m_weapon, &m_charInfo->m_position,
+                               &m_charInfo->m_rotation);
         if (boost::shared_ptr<CharInfo> breaker = m_breaker.lock()) {
             AddScore(breaker, SCORE_CONTAINER_WEAPON_SPECIAL);
         }
@@ -298,7 +299,7 @@ void ContainerSecret::UpdateHeldPosition() {
 }
 
 void ContainerSecret::SpawnDebris() {
-    fn_8033E644(m_model, MODEL_INDEX, &m_charInfo->m_position, &m_charInfo->m_rotation);
+    SpawnContainerDebris(m_model, MODEL_INDEX, &m_charInfo->m_position, &m_charInfo->m_rotation);
 }
 
 void ContainerSecret::OnDamage(AttackCallbackParam &param) {

@@ -8,7 +8,7 @@
 #include "Game/GadgetModelInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/ThrowObject.h"
-#include "Game/fn_8033E644.h"
+#include "Game/ContainerSpawn.h"
 #include "Game/ScoreData.h"
 #include "layout_check.h"
 
@@ -37,8 +37,9 @@ class Container : public ThrowObject {
     virtual void Update(float dt);
     /* When the owner still exists, passes it and m_scoreId to AddScore. */
     virtual void OnRangeOver();
-    /* Passes the model and m_modelIndex to fn_8033E644 and m_select and m_value to fn_8033E828,
-     * both with the position and the angles of m_rotation; then does what OnRangeOver does. */
+    /* Passes the model and m_modelIndex to SpawnContainerDebris and m_select and m_value to
+     * SpawnContainerContents, both with the position and the angles of m_rotation; then does what
+     * OnRangeOver does. */
     virtual void OnHit();
 
     /* When there is a model, passes it the product of the translation to the position and
@@ -108,8 +109,8 @@ void Container::OnHit() {
 
     GetRotZXY(&angles, &m_rotation);
 
-    fn_8033E644(m_model, m_modelIndex, &position, &angles);
-    fn_8033E828(m_select, m_value, &position, &angles);
+    SpawnContainerDebris(m_model, m_modelIndex, &position, &angles);
+    SpawnContainerContents(m_select, m_value, &position, &angles);
 
     if (boost::shared_ptr<CharInfo> owner = GetOwner().lock()) {
         AddScore(owner, m_scoreId);

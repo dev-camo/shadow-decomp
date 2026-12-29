@@ -1,16 +1,18 @@
-/* Container reward-spawn helpers fn_8033E828 and fn_8033E9A0 (USA (GUPE8P) 0x8033E828..0x8033ED10):
- * fn_8033E828 creates what select says a container holds; fn_8033E9A0 checks save flags and invokes
+/* Container reward-spawn helpers SpawnContainerContents and SpawnSecretWeapons (USA (GUPE8P)
+ * 0x8033E828..0x8033ED10; names inferred; SpawnSecretWeapons is confirmed cdecl, free or static
+ * member function, in the North American Xbox release at 0x1917B0): SpawnContainerContents creates
+ * what select says a container holds; SpawnSecretWeapons checks save flags and invokes
  * SpawnScatteringWeapon for each unlocked special weapon (incrementing the dispatch count after
  * each call even if task allocation or item creation inside SpawnScatteringWeapon fails), falling
  * back to a single SpawnScatteringWeapon call with fallbackWeapon only when no unlocked-item calls
  * to SpawnScatteringWeapon were made (save == 0 or no unlock flag group matched). Definitions are
  * in reverse address order (deferred inlining emits functions last-defined first).
  *
- * Preconditions (unchecked in the bytes): in fn_8033E828, position must be non-null for every value
- * but SELECT_NONE and rotation for every value but SELECT_NONE and SELECT_RING; in fn_8033E9A0,
- * position and rotation must be non-null, and velocity must be non-null when no unlocked-item calls
- * to SpawnScatteringWeapon are made. */
-#include "Game/fn_8033E644.h"
+ * Preconditions (unchecked in the bytes): in SpawnContainerContents, position must be non-null for
+ * every value but SELECT_NONE and rotation for every value but SELECT_NONE and SELECT_RING; in
+ * SpawnSecretWeapons, position and rotation must be non-null, and velocity must be non-null when no
+ * unlocked-item calls to SpawnScatteringWeapon are made. */
+#include "Game/ContainerSpawn.h"
 #include "Game/EnergyCore.h"
 #include "Game/HealingUnit.h"
 #include "Game/ItemBox.h"
@@ -28,10 +30,8 @@ static Weapon::Kind::Id s_specialWeaponIds[11] = {
     Weapon::Kind::OmochaoGun01,     Weapon::Kind::OmochaoGun02, Weapon::Kind::HealCannon01,
     Weapon::Kind::HealCannon02,     Weapon::Kind::ShadowRifle};
 
-extern "C" {
-
-void fn_8033E9A0(const Vector3 *position, const Angle3 *rotation, const Vector3 *velocity,
-                 Weapon::Kind::Id fallbackWeapon) {
+void SpawnSecretWeapons(const Vector3 *position, const Angle3 *rotation, const Vector3 *velocity,
+                        Weapon::Kind::Id fallbackWeapon) {
     static const float s_height = MetersToUnits(1.0f);
 
     int spawned = 0;
@@ -137,8 +137,8 @@ void fn_8033E9A0(const Vector3 *position, const Angle3 *rotation, const Vector3 
     }
 }
 
-void fn_8033E828(Container::Select select, int value, const Vector3 *position,
-                 const Angle3 *rotation) {
+void SpawnContainerContents(Container::Select select, int value, const Vector3 *position,
+                            const Angle3 *rotation) {
     switch (select) {
     case Container::SELECT_NONE:
         break;
@@ -175,10 +175,8 @@ void fn_8033E828(Container::Select select, int value, const Vector3 *position,
     }
     case Container::SELECT_SECRET: {
         Vector3 vel(0.0f, 1.0f, 0.0f);
-        fn_8033E9A0(position, rotation, &vel, static_cast<Weapon::Kind::Id>(value));
+        SpawnSecretWeapons(position, rotation, &vel, static_cast<Weapon::Kind::Id>(value));
         break;
     }
     }
 }
-
-} // extern "C"

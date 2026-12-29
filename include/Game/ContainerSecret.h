@@ -27,10 +27,11 @@ namespace Container {
  * - Its model comes from the file CONTAINERSECRET.BIN and Initialize loads it once; it has no model
  *   parameter, so Reset never reloads the model.
  * - Its one parameter is "weapon" (m_weapon). It passes MODEL_INDEX where ContainerNormal passes
- *   its "model" parameter (fn_8027B338, fn_80254384 and fn_8033E644), SELECT_SECRET (see
- *   Game/fn_8033E644.h) and m_weapon where ContainerNormal passes its "select" and "value"
- *   parameters (fn_8027B338, fn_80254384 and fn_8033E828), and SCORE_CONTAINER_WEAPON_SPECIAL where
- *   ContainerNormal passes GetScoreId() (fn_8027B338, fn_80254384 and AddScore).
+ *   its "model" parameter (fn_8027B338, fn_80254384 and SpawnContainerDebris), SELECT_SECRET (see
+ *   Game/ContainerSpawn.h) and m_weapon where ContainerNormal passes its "select" and "value"
+ *   parameters (fn_8027B338, fn_80254384 and SpawnContainerContents), and
+ *   SCORE_CONTAINER_WEAPON_SPECIAL where ContainerNormal passes GetScoreId() (fn_8027B338,
+ *   fn_80254384 and AddScore).
  * - A PickupCommand only keeps the picker; it does not record the command's other values.
  * - A ThrowCommand does not call the model's DisableAllCollisionSettings before it hands the model
  *   to fn_8027B338; the update in STATE_BROKEN calls it before SpawnDebris.
@@ -97,9 +98,9 @@ class ContainerSecret : public GadgetPickup::PickupBase {
     virtual void Initialize(SetAdapter *owner);
     /* As ContainerNormal::Update, except STATE_BROKEN: it calls the model's
      * DisableAllCollisionSettings (without testing the model pointer) and SpawnDebris, passes
-     * SELECT_SECRET, m_weapon and m_charInfo's position and rotation to fn_8033E828 and the
-     * breaker, when its weak pointer locks, to AddScore with SCORE_CONTAINER_WEAPON_SPECIAL, then
-     * sets FLAG_DONE. It stays in this state. */
+     * SELECT_SECRET, m_weapon and m_charInfo's position and rotation to SpawnContainerContents and
+     * the breaker, when its weak pointer locks, to AddScore with SCORE_CONTAINER_WEAPON_SPECIAL,
+     * then sets FLAG_DONE. It stays in this state. */
     virtual void Update(float dt);
     /* When m_charInfo is not null, copies the owner's position (SetAdapter::GetPosition) and its
      * rotation converted to radians (SetAdapter::GetRotation) to it, copies the owner's parameter
@@ -122,7 +123,7 @@ class ContainerSecret : public GadgetPickup::PickupBase {
     /* The model's damage callback; as ContainerNormal::OnDamage. */
     void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Passes a copy of the model pointer, MODEL_INDEX and m_charInfo's position and rotation to
-     * fn_8033E644. */
+     * SpawnContainerDebris. */
     void SpawnDebris();
     /* As ContainerNormal::UpdateHeldPosition. */
     void UpdateHeldPosition();
