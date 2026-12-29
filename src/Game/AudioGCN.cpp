@@ -236,9 +236,11 @@ void AudioGCN::PlayVoice(s8 bank, s8 song, u8 priority, s8 player, s8 channel, f
     }
 }
 
-void AudioGCN::fn_801F2668() {}
+void AudioGCN::PlayVoice(s8 bank, s8 song, s8 player, s8 channel, const RwV3d *position,
+                         float range) {}
 
-void AudioGCN::fn_801F2664() {}
+void AudioGCN::ContinueVoice(s8 bank, s8 song, s8 player, s8 channel, const RwV3d *position,
+                             float range) {}
 
 /* Stops a sound: the sequence of players 3 to 7, the note of channel on players 0 to 2. */
 void AudioGCN::StopVoice(s8 player, s8 channel) {
@@ -387,7 +389,7 @@ void AudioGCN::PauseVoice(s8 player, s8 channel) {
     }
 }
 
-void AudioGCN::fn_801F20F0() {}
+void AudioGCN::PauseAll() {}
 
 /* Resumes a paused sound: the sequence of players 3 to 7; on players 0 to 2 it sets the volume
  * again. */
@@ -399,7 +401,7 @@ void AudioGCN::ResumeVoice(s8 volume, s8 player, s8 channel) {
     }
 }
 
-void AudioGCN::fn_801F20A0() {}
+void AudioGCN::ResumeAll() {}
 
 /* Resets all channels of all players in the library, then, for every channel of every player,
  * centres it (ResetVoicePan) and queues a message on the player that the library ignores. */

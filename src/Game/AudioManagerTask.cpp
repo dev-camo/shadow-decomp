@@ -217,7 +217,7 @@ void AudioManager::Exec() {
     }
 
     if (m_audio != 0) {
-        m_audio->fn_801D6090();
+        m_audio->Exec();
     }
 }
 
