@@ -27,9 +27,10 @@ class TGiHPGaugeBossImpl {
     TGiHPGaugeBossImpl();
     ~TGiHPGaugeBossImpl();
 
-    /* While the gauge is enabled and the project has the scene "Scene_0000": sets the scene's
-     * frame from the value and updates the project by the default step. */
-    void Update();
+    /* While the gauge is enabled and the project has the scene "Scene_0000": sets the scene's frame
+     * from the value and updates the project by the default step. dt is not read; the North
+     * American Xbox release passes it all the same (0x285230). */
+    void Update(float dt);
     /* The draw layer's callback: draws the project while g_gameState.displayFlags.isShown[0] is set
      * and the gauge is enabled. */
     void OnDraw(RednerDrawArgs &args) const;
@@ -56,7 +57,7 @@ TGiHPGaugeBossImpl::~TGiHPGaugeBossImpl() {
     }
 }
 
-void TGiHPGaugeBossImpl::Update() {
+void TGiHPGaugeBossImpl::Update(float) {
     if (m_project != 0 && s_enabled) {
         RCPtr<CScene> scene = m_project->GetScene("Scene_0000");
 
@@ -84,7 +85,7 @@ TGiHPGaugeBoss::TGiHPGaugeBoss(Task *parent) : Task(parent), m_impl(new TGiHPGau
 TGiHPGaugeBoss::~TGiHPGaugeBoss() {}
 
 void TGiHPGaugeBoss::Update(float dt) {
-    m_impl->Update();
+    m_impl->Update(dt);
 }
 
 bool TGiHPGaugeBoss::SetEnabled(bool enabled) {

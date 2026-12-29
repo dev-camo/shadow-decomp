@@ -120,7 +120,7 @@ void ControlAI::Finalize(Player::Control::Type::Id) {}
 
 void ControlAI::Update(float dt) {
     if (!g_gameState.currentStage.IsStopped()) {
-        m_work->UpdateTarget();
+        m_work->UpdateTarget(dt);
         if (!m_work->m_target.expired() && !m_work->m_partner.expired()) {
             UpdateDesires(dt);
             if (m_work->m_state.HasPending()) {

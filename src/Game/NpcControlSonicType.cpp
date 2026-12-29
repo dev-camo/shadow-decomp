@@ -328,7 +328,7 @@ class NpcSonicType : public ControlBase {
     /* Moves on towards m_point unless an AttackJump is running. */
     void UpdateAttack(float dt);
     /* Steers the NPC to m_point, more slowly when it is less than 40 units away. */
-    void MoveToPoint(float dt);
+    void MoveToPoint();
     /* While the player is ahead, the NPC gets the acceleration of the player when both are on the
      * ground, else the input of the player. On the ground, but not in a loop, it is also pulled to
      * m_point. */
@@ -684,7 +684,7 @@ void NpcSonicType::SendCommands(float dt) {
         UpdateAttack(dt);
         break;
     case STATE_MOVE:
-        MoveToPoint(dt);
+        MoveToPoint();
         break;
     case STATE_RUN:
         RunWithPlayer(dt);
@@ -694,11 +694,11 @@ void NpcSonicType::SendCommands(float dt) {
 
 void NpcSonicType::UpdateAttack(float dt) {
     if (m_npc && m_attackJump == NULL) {
-        MoveToPoint(dt);
+        MoveToPoint();
     }
 }
 
-void NpcSonicType::MoveToPoint(float) {
+void NpcSonicType::MoveToPoint() {
     if (!m_npc) {
         return;
     }

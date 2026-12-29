@@ -86,7 +86,7 @@ void BossSonicExecuter::Update(float) {
  * come there (USA (GUPE8P) 0x80339110-0x8033915C). */
 void BossSonicExecuter::OnCommand(CharCommand &command) {
     if (command.m_type != CharCommand::TYPE_ACCELERATE_INPUT) {
-        m_player->AddHistoryCommand();
+        m_player->AddHistoryCommand(command);
     }
     if (m_behavior.get() != 0) {
         m_behavior->OnCommand(&command);

@@ -87,7 +87,7 @@ void Damage::Update(float dt) {
         }
         break;
     case MODE_RECOVER:
-        UpdateRecovery();
+        UpdateRecovery(dt);
         break;
     }
 
@@ -95,7 +95,7 @@ void Damage::Update(float dt) {
     MoveWithCollision(m_player, 0);
 }
 
-void Damage::UpdateRecovery() {
+void Damage::UpdateRecovery(float) {
     if (m_player->m_status.Test(PlayerStatus::SuperFlight)) {
         m_player->m_executer->ChangeBehavior(InitializeArgs(Type::Super));
     } else {

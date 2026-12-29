@@ -50,7 +50,7 @@ void SonicTypeExecuter::Update(float) {
 void SonicTypeExecuter::OnCommand(CharCommand &command) {
     if (command.m_type != CharCommand::TYPE_ACCELERATE_INPUT &&
         command.m_type != CharCommand::TYPE_ACCELERATE) {
-        m_player->AddHistoryCommand();
+        m_player->AddHistoryCommand(command);
     }
     switch (command.m_type) {
     case PlayerCommand::TYPE_GET_ITEM:

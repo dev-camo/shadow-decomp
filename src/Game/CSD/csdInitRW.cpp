@@ -22,7 +22,7 @@ class CPlatformRWDerived : public CPlatformRW {
 class CMemoryAllocRW : public CMemoryAlloc {
   public:
     virtual ~CMemoryAllocRW() {}
-    virtual void *Alloc(size_t size) {
+    virtual void *Alloc(size_t size, const char *, int) {
         return RwMalloc(size, rwMEMHINTDUR_EVENT);
     }
     virtual void Free(void *ptr) {

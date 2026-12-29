@@ -373,8 +373,8 @@ void PlayerBase::AddHistoryRecord() {
     m_history->AddRecord();
 }
 
-void PlayerBase::AddHistoryCommand() {
-    m_history->AddCommand();
+void PlayerBase::AddHistoryCommand(const CharCommand &command) {
+    m_history->AddCommand(command);
 }
 
 PlayerHistoryRecord *PlayerBase::GetHistoryRecord(int pos) {

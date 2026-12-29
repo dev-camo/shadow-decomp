@@ -102,11 +102,11 @@ struct BossSonicWork {
     explicit BossSonicWork(const boost::weak_ptr<Npc> &npc);
     ~BossSonicWork();
 
-    /* Sets m_target to the listed character nearest to Boss Sonic (name and behaviour inferred
-     * from body; USA 0x8033A5D4). Defined in Game/BossSonicWork.cpp with the constructor and
-     * destructor. ControlAI::Update calls it unless play is stopped, then tests whether m_target
-     * has expired. */
-    void UpdateTarget();
+    /* Sets m_target to the listed character nearest to Boss Sonic (name and behaviour inferred from
+     * body; USA 0x8033A5D4). Defined in Game/BossSonicWork.cpp with the constructor and destructor.
+     * ControlAI::Update calls it unless play is stopped, then tests whether m_target has expired.
+     * dt is not read; the North American Xbox release passes it all the same (0xBEDA0). */
+    void UpdateTarget(float dt);
 
     /* Bit indices of m_flags (names inferred from BossSonicExecuter::OnCommand and desires). */
     enum Flag {

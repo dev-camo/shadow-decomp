@@ -43,7 +43,8 @@ class LockonMarkImpl {
     void AnnounceStart();
     void AnnounceEnd();
     bool UpdateFadeIn(float dt);
-    bool UpdateHold();
+    /* dt is not read; the North American Xbox release passes it all the same (0x269900). */
+    bool UpdateHold(float dt);
     bool UpdateFadeOut(float dt);
     void BuildQuad(RwIm2DVertex *vertices, const Vector3 &pos, float halfSize, float alpha);
     void OnDraw(RednerDrawArgs &args);
@@ -88,7 +89,7 @@ bool LockonMarkImpl::Update(float dt) {
         active = UpdateFadeIn(dt);
         break;
     case STATE_HOLD:
-        active = UpdateHold();
+        active = UpdateHold(dt);
         break;
     case STATE_FADE_OUT:
         active = UpdateFadeOut(dt);
@@ -132,7 +133,7 @@ bool LockonMarkImpl::UpdateFadeIn(float dt) {
     return true;
 }
 
-bool LockonMarkImpl::UpdateHold() {
+bool LockonMarkImpl::UpdateHold(float) {
     if (m_target.expired()) {
         m_state = STATE_FADE_OUT;
         return true;

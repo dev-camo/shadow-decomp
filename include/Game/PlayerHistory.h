@@ -7,6 +7,8 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
+class CharCommand;
+
 namespace Player {
 
 class PlayerBase;
@@ -47,10 +49,10 @@ class PlayerHistory {
     ~PlayerHistory();
     /* Stores the player's state in place of the oldest record. */
     void AddRecord();
-    /* Empty (its lack of parameters is inferred). In the E3 2005 prototype (G9SJ8P) the function in
-     * its place keeps the names of the last 64 commands and the frames in which they came
-     * (0x800C6B58). */
-    void AddCommand();
+    /* Empty. The North American Xbox release passes the command to it (0x254160); the const
+     * reference is inferred. In the E3 2005 prototype (G9SJ8P) the function in its place keeps the
+     * names of the last 64 commands and the frames in which they came (0x800C6B58). */
+    void AddCommand(const CharCommand &command);
     /* Returns the record that is pos updates older than the newest one. pos must be 0 to 119
      * (unchecked). */
     PlayerHistoryRecord *GetRecord(int pos);
