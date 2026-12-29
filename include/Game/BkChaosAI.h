@@ -14,7 +14,7 @@ class BkChaos;
 class BkChaosAI : public EnemyBaseAI {
   public:
     virtual ~BkChaosAI();
-    virtual void fn_8019DC9C(CharCommand &command);
+    virtual void OnCommand(CharCommand &command);
     virtual void fn_8019D4D8();
     virtual void fn_8019D428();
     virtual void fn_8019D278();

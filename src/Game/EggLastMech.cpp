@@ -317,7 +317,7 @@ void EggLastMech::OnCommand(CharCommand &command) {
 }
 
 void EggLastMech::InitCommandHandler() {
-    fn_8019FD64(CharCommandHandler(boost::bind(&EggLastMech::OnCommand, this, _1)));
+    SetCommandHandler(CharCommandHandler(boost::bind(&EggLastMech::OnCommand, this, _1)));
 }
 
 /* Clump index and parent frame ID for each part. The seven other parts attach to frame

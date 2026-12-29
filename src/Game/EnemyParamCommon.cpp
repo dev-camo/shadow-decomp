@@ -139,7 +139,9 @@ const EnemyTargetDesc s_eggShadowAndroidTargets[] = {
     {-1, 0x0},
 };
 
-const unsigned short lbl_804CC7D0[15] = {
+/* Each nonzero entry matches the motion ending in "_bullet" in that enemy's MTP file.
+ * The lookup bypasses the last entry for the Shadow Android (table name inferred). */
+const unsigned short s_vacuumBulletMotionIds[15] = {
     48, 3, 0, 12, 0, 22, 6, 5, 8, 0, 0, 5, 22, 8, 1,
 };
 
@@ -231,9 +233,9 @@ const EnemyTargetDesc *EnemyParamCommon::GetTargetDescs() const {
     return g_enemyTargetDescs[m_enemy->GetKind()];
 }
 
-unsigned short fn_801A61E4(EnemyKind kind) {
+unsigned short GetEnemyVacuumBulletMotionId(EnemyKind kind) {
     if (kind == ENEMY_EGG_SHADOW_ANDROID) {
         return ResourceManager::Instance()->GetMotionId(RESOURCE_EGG_SHADOW_ANDROID, 7);
     }
-    return lbl_804CC7D0[kind];
+    return s_vacuumBulletMotionIds[kind];
 }

@@ -20,9 +20,9 @@ class CharCommandUnit {
     CharCommandUnit();
     virtual ~CharCommandUnit();
 
-    /* The command manager's Update calls it with each command that is sent to the unit. Gadgets and
-     * other object tasks, EnemyCharInfo::fn_8019FD64 and the ShadowExecuter constructor store their
-     * command handlers in it (name inferred). */
+    /* CharCommandManager::Update calls the handler if the unit is still alive. EnemyCharInfo
+     * also calls it directly for Bind. Gadgets and other tasks, EnemyCharInfo::SetCommandHandler
+     * and the ShadowExecuter constructor store their handlers here (name inferred). */
     /* 0x04 */ CallbackSlot<void, CharCommand &> m_handler;
 };
 CHECK_SIZEOF(CharCommandUnit, 0x10);

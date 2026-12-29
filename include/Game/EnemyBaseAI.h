@@ -111,11 +111,9 @@ CHECK_OFFSETOF(EnemyTurnControl, m_ai, 0x4);
 CHECK_OFFSETOF(EnemyTurnControl, m_turnSpeed, 0x8);
 CHECK_SIZEOF(EnemyTurnControl, 0xC);
 
-/* Original RTTI name. Replaces all seven EnemyCtrlFunc slots, then adds the virtual destructor
- * (0x24) and fifteen slots. Method placeholders name the implementations in its original vtable.
- * The constructor binds slot 0x28 as the command handler of the enemy's character info (a
- * boost::function1<void, CharCommand &>); the commands of CommandType call slots 0x34 to 0x60, each
- * of which makes a state current (slot 0x38 through slot 0x3C) except the empty slot 0x5C. */
+/* Original RTTI name. EnemyBaseAI overrides the seven EnemyCtrlFunc slots, then adds the
+ * virtual destructor at 0x24 and fifteen more slots. The constructor binds OnCommand (0x28)
+ * to the enemy's character info when available. The handler name is inferred. */
 class EnemyBaseAI : public virtual EnemyReferer, public EnemyCtrlFunc {
   public:
     /* The types of the enemies' own commands. No release has a class for one of them, and nothing
@@ -155,7 +153,7 @@ class EnemyBaseAI : public virtual EnemyReferer, public EnemyCtrlFunc {
         fn_8019D4D8();
     }
     virtual ~EnemyBaseAI() {}
-    virtual void fn_8019DC9C(CharCommand &command);
+    virtual void OnCommand(CharCommand &command);
     virtual void PreUpdate();
     virtual void PostUpdate();
     virtual void fn_8019D504();

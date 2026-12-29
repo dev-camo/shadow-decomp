@@ -126,7 +126,7 @@ BkWingLargeAI::BkWingLargeAI() {
     m_wing = dynamic_cast<BkWingLargeBase *>(m_enemy->m_display);
 }
 
-void BkWingLargeAI::fn_8019DC9C(CharCommand &command) {
+void BkWingLargeAI::OnCommand(CharCommand &command) {
     switch (command.m_type) {
     case CharCommand::TYPE_VACUUM:
         if (!m_wing->fn_80183ACC()) {
@@ -136,7 +136,7 @@ void BkWingLargeAI::fn_8019DC9C(CharCommand &command) {
         }
         break;
     }
-    FlyerCommonAI::fn_8019DC9C(command);
+    FlyerCommonAI::OnCommand(command);
 }
 
 void BkWingLargeAI::fn_8019D428() {

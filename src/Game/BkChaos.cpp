@@ -103,7 +103,8 @@ const EnemyModelPartDesc s_chibiModelParts[3] = {
  * off). */
 BkChibiChaos::BkChibiChaos(BkChaos *owner) : m_owner(owner), m_flags(0) {
     m_charInfo = CreateEnemyCharInfo(CharInfo::ID_BK_CHAOS);
-    m_charInfo->fn_8019FD64(CharCommandHandler(boost::bind(&BkChibiChaos::OnCommand, this, _1)));
+    m_charInfo->SetCommandHandler(
+        CharCommandHandler(boost::bind(&BkChibiChaos::OnCommand, this, _1)));
     m_charInfo->m_position = m_owner->GetHomePosition();
     m_model = EnemyRender::Create(RESOURCE_BK_CHAOS, EnemyModelDesc(s_chibiModelParts, 3));
     if (m_model) {
