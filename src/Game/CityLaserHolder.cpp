@@ -447,7 +447,7 @@ void CityLaserHolder::CopyFromOwner(SetAdapter *owner) {
     m_params.rangeLength = MetersToUnits(m_params.rangeLength);
 }
 
-static GadgetParamInfo lbl_80524000[] = {
+static GadgetParamInfo s_paramInfo[] = {
     {PARAM_SINT32, "0:NORMAL 1:RENDITION", 0, 0, 1, 0.0f, 0.0f, 0.0f, GetParamName, 0},
     {PARAM_SINGLE, "RANGE_LENGTH (m)", 0, 0, 0, 20.0f, 0.1f, 200.0f, GetParamName, 0},
     {PARAM_SINGLE, "TIMER (sec)", 0, 0, 0, 2.0f, 0.0f, 20.0f, GetParamName, 0},
@@ -465,5 +465,5 @@ GadgetTypeInfo g_cityLaserHolderGadgetTypeInfo = {
     1,
     0,
     10,
-    lbl_80524000,
+    s_paramInfo,
 };

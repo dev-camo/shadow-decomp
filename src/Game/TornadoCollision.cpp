@@ -161,7 +161,7 @@ bool TornadoCollision::AddToTornado(boost::shared_ptr<CharInfo> charInfo) {
     return false;
 }
 
-static GadgetParamInfo lbl_80523F00[] = {
+static GadgetParamInfo s_paramInfo[] = {
     {PARAM_SINGLE, "Radius", 0, 0, 0, 50.0f, 0.0f, 65536.0f, GetParamName, 0},
     {PARAM_END},
 };
@@ -177,5 +177,5 @@ GadgetTypeInfo g_tornadoCollisionGadgetTypeInfo = {
     1,
     0,
     20,
-    lbl_80523F00,
+    s_paramInfo,
 };
