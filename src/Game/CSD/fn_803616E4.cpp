@@ -10,7 +10,7 @@ int GetBlendMode(const Node *element) {
     return element->packed & 0xFF;
 }
 
-int fn_80361720(const Node *element) {
+int GetVertexAlphaMode(const Node *element) {
     return (element->packed >> 8) & 3;
 }
 
