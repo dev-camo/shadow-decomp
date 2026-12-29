@@ -31,7 +31,7 @@
 #include "Game/MotionUtility.h"
 #include "Game/CharCommonCommand.h"
 #include "Game/ResourceOneFile.h"
-#include "Game/UnkRegistry_8010A458.h"
+#include "Game/TextureUVAnimManager.h"
 #include "Game/ResourceManager.h"
 #include "Game/EnemyRender.h"
 #include "Game/AudioManager.h"
@@ -465,9 +465,9 @@ BkChaos::BkChaos()
     m_combineStartTimer = 0.0f;
     ResourceManager *resources = ResourceManager::Instance();
     void *bodyAnimation = resources->GetData(m_resourceKey, 4);
-    UnkRegistry_8010A458::Instance()->Register("CHAOSBODY_UVA", bodyAnimation);
+    TextureUVAnimManager::Instance()->Register("CHAOSBODY_UVA", bodyAnimation);
     void *dropAnimation = resources->GetData(m_resourceKey, 6);
-    UnkRegistry_8010A458::Instance()->Register("CHIBIDROP_UVA", dropAnimation);
+    TextureUVAnimManager::Instance()->Register("CHIBIDROP_UVA", dropAnimation);
     m_armRotations[0].Clear();
     m_armRotations[1].Clear();
     m_armScales[0] = 1.0f;
@@ -496,8 +496,8 @@ BkChaos::~BkChaos() {
             stMtnSetNodeCallback(motion, 0x1774, 0, 0);
         }
     }
-    UnkRegistry_8010A458::Instance()->Unregister("CHIBIDROP_UVA");
-    UnkRegistry_8010A458::Instance()->Unregister("CHAOSBODY_UVA");
+    TextureUVAnimManager::Instance()->Unregister("CHIBIDROP_UVA");
+    TextureUVAnimManager::Instance()->Unregister("CHAOSBODY_UVA");
 }
 
 void BkChaos::ResetFromSetData(SetAdapter *owner) {

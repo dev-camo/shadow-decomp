@@ -20,7 +20,7 @@
 #include "Game/GadgetModelInfo.h"
 #include "Game/GadgetTypeInfo.h"
 #include "rw/rpworld.h"
-#include "Game/UnkRegistry_801DE414.h"
+#include "Game/DeltaMorphAnimManager.h"
 #include "Game/ResourceManager.h"
 #include "Game/RpAtomicMCC.h"
 #include "Game/Render.h"
@@ -85,7 +85,7 @@ CircusPole::CircusPole(Task *parent, SetAdapter *owner) : Gadget(parent, owner) 
     m_clump = static_cast<RpClump *>(
         ResourceManager::Instance()->GetData(RESOURCE_STAGE_GADGET, "PR0302CIRCUSPOLETOP.DFF"));
     SetClumpDMorphAnimation(m_clump, animation);
-    UnkRegistry_801DE414Singleton::Instance()->Register(std::string("CircusPole"), m_clump);
+    DeltaMorphAnimManagerSingleton::Instance()->Register(std::string("CircusPole"), m_clump);
     m_layer =
         CreateNamedRender(RenderLevelManager::Instance()->GetLevel(RenderLevel_Opeq), "CircusPole");
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&CircusPole::OnDraw, this, _1));
@@ -93,7 +93,7 @@ CircusPole::CircusPole(Task *parent, SetAdapter *owner) : Gadget(parent, owner) 
 }
 
 CircusPole::~CircusPole() {
-    UnkRegistry_801DE414Singleton::Instance()->Release(std::string("CircusPole"));
+    DeltaMorphAnimManagerSingleton::Instance()->Unregister(std::string("CircusPole"));
 }
 
 void CircusPole::UpdateBody(float dt) {

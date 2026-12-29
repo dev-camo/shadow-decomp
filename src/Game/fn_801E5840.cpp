@@ -84,8 +84,8 @@
 #include "Game/SetManager.h"
 #include "Game/SharedList.h"
 #include "Game/UnkRasterCache_802E0514.h"
-#include "Game/UnkRegistry_8010A458.h"
-#include "Game/UnkRegistry_801DE414.h"
+#include "Game/TextureUVAnimManager.h"
+#include "Game/DeltaMorphAnimManager.h"
 #include "Game/CLIGHT.h"
 #include "Game/ResourceManager.h"
 #include "Game/CameraScreenManager.h"
@@ -182,7 +182,7 @@ extern "C" void CreateSingletons(void) {
     CharInfoTableSingleton::Instance();
     UnkObject_801E68A4::Instance();
     UnkObject_801DDE9C::Instance();
-    UnkRegistry_801DE414Singleton::Instance();
+    DeltaMorphAnimManagerSingleton::Instance();
     Singleton<FilePathIndex, CreateStatic<FilePathIndex> >::Instance();
     TGameDefaultParam::Instance();
     GamePeripheralSingleton::Instance();
@@ -194,7 +194,7 @@ extern "C" void CreateSingletons(void) {
     UnkObject_801E59B8::Instance();
     TargetManager::Instance();
     TaskManager::Instance();
-    UnkRegistry_8010A458::Instance();
+    TextureUVAnimManager::Instance();
     Singleton<CsdProjectCache, CreateStatic<CsdProjectCache> >::Instance();
     Singleton<AdvModeManager, CreateStatic<AdvModeManager> >::Instance();
     Singleton<AdvMessageManager, CreateStatic<AdvMessageManager> >::Instance();

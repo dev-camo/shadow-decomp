@@ -7,8 +7,8 @@
 #include "layout_check.h"
 
 /* DeltaMorphAnimManagerTask (class name from RTTI, base Task): the task whose Update passes the
- * frame time to the registered clumps through UnkRegistry_801DE414::Update. fn_801DDEF0 creates
- * it. */
+ * frame time to the registered clumps through DeltaMorphAnimManager::Update.
+ * CreateDeltaMorphAnimManagerTask creates it. */
 class DeltaMorphAnimManagerTask : public Task {
   public:
     DeltaMorphAnimManagerTask(Task *parent) : Task(parent) {
@@ -29,10 +29,8 @@ class UnkObject_801DDE9C : public Sonicteam::System::Singleton<UnkObject_801DDE9
     UnkObject_801DDE9C();
 };
 
-extern "C" {
-/* Creates DeltaMorphAnimManagerTask under the System root (behaviour from its body; InitializeGame
- * calls it). */
-void fn_801DDEF0(void);
-}
+/* Creates DeltaMorphAnimManagerTask under the System root; InitializeGame calls it (name
+ * inferred). */
+void CreateDeltaMorphAnimManagerTask();
 
 #endif

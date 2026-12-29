@@ -37,7 +37,7 @@
 #include "Game/PlayerManager.h"
 #include "Game/StageStatus.h"
 #include "Game/SharedList.h"
-#include "Game/UnkRegistry_8010A458.h"
+#include "Game/TextureUVAnimManager.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
 #include "Game/SoundId.h"
@@ -538,7 +538,7 @@ EggMecaCtrlUnit_IronBall::EggMecaCtrlUnit_IronBall(EggMecaVarParam *param)
 
     if (g_gameState.currentStage.stageNumber == 411) {
         source = static_cast<RpClump *>(ResourceManager::Instance()->GetData(RESOURCE_BOSS, 15));
-        UnkRegistry_8010A458::Instance()->Register("IronBall", source);
+        TextureUVAnimManager::Instance()->Register("IronBall", source);
         if (source != 0) {
             m_auraClump = RpClumpClone(source);
         }
@@ -563,7 +563,7 @@ EggMecaCtrlUnit_IronBall::EggMecaCtrlUnit_IronBall(EggMecaVarParam *param)
 }
 
 EggMecaCtrlUnit_IronBall::~EggMecaCtrlUnit_IronBall() {
-    UnkRegistry_8010A458::Instance()->Unregister("IronBall");
+    TextureUVAnimManager::Instance()->Unregister("IronBall");
     if (m_clump != 0) {
         RpWorld *world = RpClumpGetWorld(m_clump);
         if (world != 0) {
@@ -1410,7 +1410,7 @@ EggMecaCtrlUnit_DispAura::EggMecaCtrlUnit_DispAura(EggMecaVarParam *param)
     m_phase = PHASE_AFTER_CTRL;
     RpClump *source =
         static_cast<RpClump *>(ResourceManager::Instance()->GetData(RESOURCE_BOSS, 7));
-    UnkRegistry_8010A458::Instance()->Register("Aura", source);
+    TextureUVAnimManager::Instance()->Register("Aura", source);
     if (source != 0) {
         m_clump = RpClumpClone(source);
     }
@@ -1432,7 +1432,7 @@ EggMecaCtrlUnit_DispAura::EggMecaCtrlUnit_DispAura(EggMecaVarParam *param)
 }
 
 EggMecaCtrlUnit_DispAura::~EggMecaCtrlUnit_DispAura() {
-    UnkRegistry_8010A458::Instance()->Unregister("Aura");
+    TextureUVAnimManager::Instance()->Unregister("Aura");
     if (m_motionBinding != 0) {
         delete m_motionBinding;
         m_motionBinding = 0;

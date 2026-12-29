@@ -39,7 +39,7 @@
 #include "Game/SharedList.h"
 #include "Game/BulletHit.h"
 #include "Game/Weapon.h"
-#include "Game/UnkRegistry_8010A458.h"
+#include "Game/TextureUVAnimManager.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
 #include "Game/SoundId.h"

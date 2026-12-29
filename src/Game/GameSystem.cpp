@@ -39,8 +39,8 @@
 #include "Game/UnkObject_801E59B8.h"
 #include "Game/LoadingCsdProject.h"
 #include "Game/UnkObject_80359424.h"
-#include "Game/UnkRegistry_8010A458.h"
-#include "Game/UnkRegistry_801DE414.h"
+#include "Game/TextureUVAnimManager.h"
+#include "Game/DeltaMorphAnimManager.h"
 #include "Game/ResourceManager.h"
 #include "Game/CameraScreenManager.h"
 #include "Game/AudioManager.h"
@@ -227,10 +227,10 @@ bool InitializeGame() {
     LandManager::Instance();
     InitializeFade(TaskManager::Instance()->GetTaskRoot(TaskRoot::System),
                    RenderLevelManager::Instance()->GetLevel(RenderLevel_OnFade));
-    UnkRegistry_8010A458::Instance();
+    TextureUVAnimManager::Instance();
     new TextureUVAnimManagerTask(TaskManager::Instance()->GetTaskRoot(TaskRoot::System));
-    UnkRegistry_801DE414Singleton::Instance();
-    fn_801DDEF0();
+    DeltaMorphAnimManagerSingleton::Instance();
+    CreateDeltaMorphAnimManagerTask();
     Player::Shadow::AddRefResources(CHARACTER_SHADOW);
     LoadEffectLauncher(EFFECT_LAUNCHER_COMMON);
     Effect::System::EffectSystem::SetInstance(new Effect::PJS::EffectSystemPJS);

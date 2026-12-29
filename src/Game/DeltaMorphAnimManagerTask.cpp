@@ -1,9 +1,9 @@
-/* DeltaMorphAnimManagerTask and the registry of named clumps it updates (UnkRegistry_801DE414).
- * File name inferred from the class. Definitions are in reverse address order (deferred inlining
- * emits functions last-defined first); the registry's std::map functions come from <map>. */
+/* DeltaMorphAnimManagerTask and the manager that it updates. File name inferred from the class.
+ * Definitions are in reverse address order (deferred inlining emits functions last-defined first);
+ * the manager's std::map functions come from <map>. */
 #include "Game/DeltaMorphAnimManagerTask.h"
 #include "Game/Task.h"
-#include "Game/UnkRegistry_801DE414.h"
+#include "Game/DeltaMorphAnimManager.h"
 #include "Game/UnkString_8004F888.h"
 #include "Game/RpAtomicMCC.h"
 #include "Game/TaskManager.h"
@@ -13,36 +13,36 @@
  * else in the game reads or writes them, so their layout is not known). */
 static s32 lbl_80583860[13];
 
-UnkRegistry_801DE414::UnkRegistry_801DE414() {
+DeltaMorphAnimManager::DeltaMorphAnimManager() {
     m_clumps.clear();
 }
 
-UnkRegistry_801DE414::~UnkRegistry_801DE414() {
+DeltaMorphAnimManager::~DeltaMorphAnimManager() {
     m_clumps.clear();
 }
 
-void UnkRegistry_801DE414::Update(float dt) {
-    std::map<std::string, UnkClumpEntry_801DE0EC>::iterator it;
+void DeltaMorphAnimManager::Update(float dt) {
+    std::map<std::string, DeltaMorphAnimEntry>::iterator it;
     for (it = m_clumps.begin(); it != m_clumps.end(); ++it) {
         AddClumpDMorphTime(it->second.m_clump, dt);
     }
 }
 
-bool UnkRegistry_801DE414::Register(std::string name, RpClump *clump) {
-    std::map<std::string, UnkClumpEntry_801DE0EC>::iterator it = m_clumps.find(name);
+bool DeltaMorphAnimManager::Register(std::string name, RpClump *clump) {
+    std::map<std::string, DeltaMorphAnimEntry>::iterator it = m_clumps.find(name);
     if (it != m_clumps.end()) {
         it->second.m_count++;
         return false;
     }
-    UnkClumpEntry_801DE0EC entry;
+    DeltaMorphAnimEntry entry;
     entry.m_clump = clump;
     entry.m_count = 1;
-    m_clumps.insert(std::map<std::string, UnkClumpEntry_801DE0EC>::value_type(name, entry));
+    m_clumps.insert(std::map<std::string, DeltaMorphAnimEntry>::value_type(name, entry));
     return true;
 }
 
-void UnkRegistry_801DE414::Release(std::string name) {
-    std::map<std::string, UnkClumpEntry_801DE0EC>::iterator it = m_clumps.find(name);
+void DeltaMorphAnimManager::Unregister(std::string name) {
+    std::map<std::string, DeltaMorphAnimEntry>::iterator it = m_clumps.find(name);
     if (it != m_clumps.end()) {
         it->second.m_count--;
         if (it->second.m_count <= 0) {
@@ -54,10 +54,10 @@ void UnkRegistry_801DE414::Release(std::string name) {
 DeltaMorphAnimManagerTask::~DeltaMorphAnimManagerTask() {}
 
 void DeltaMorphAnimManagerTask::Update(float dt) {
-    UnkRegistry_801DE414Singleton::Instance()->Update(dt);
+    DeltaMorphAnimManagerSingleton::Instance()->Update(dt);
 }
 
-extern "C" void fn_801DDEF0(void) {
+void CreateDeltaMorphAnimManagerTask() {
     new DeltaMorphAnimManagerTask(TaskManager::Instance()->GetTaskRoot(TaskRoot::System));
 }
 
