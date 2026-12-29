@@ -44,6 +44,10 @@ RangeCapsule::~RangeCapsule() {}
 
 namespace {
 
+/* Where an end of a segment lies along the axis: before its start, beside it or beyond its end
+ * (names inferred). */
+enum Region { REGION_START_CAP, REGION_SIDE, REGION_END_CAP };
+
 bool TestRangeSphere(RangeBase *range, RangeBase *other);
 bool TestRangeCapsule(RangeBase *range, RangeBase *other);
 
@@ -87,8 +91,7 @@ bool RangeCapsule::TestLine(const Line *segment, CollisionHitInfo *info) {
     Vector3 toStart = segment->start - m_axis.start;
     float startAlong = Dot(axis, toStart);
     float radius = m_capsule.GetRadius();
-    /* Where the segment's start lies along the axis: before its start (0), beside it (1) or
-     * beyond its end (2). A start inside either cap is a hit. */
+    /* A segment that starts inside either cap is a hit. */
     int startRegion;
     if (startAlong < 0.0f) {
         if (DistanceSquared(m_axis.start, segment->start) < radius * radius) {
@@ -97,43 +100,44 @@ bool RangeCapsule::TestLine(const Line *segment, CollisionHitInfo *info) {
                 info->m_distance = 0.0f;
                 info->SetSeparation(0.0f);
                 info->SetNormal((segment->start - m_axis.start).Normalized());
+                //! @bug Unlike the other cap, this one does not set m_kind to COLLISION_HIT_INSIDE.
             }
             return true;
         }
-        startRegion = 0;
+        startRegion = REGION_START_CAP;
     } else if (startAlong > Dot(axis, axis)) {
         if (DistanceSquared(m_axis.end, segment->start) < radius * radius) {
             if (info != NULL) {
                 info->SetPoint(segment->start);
                 info->m_distance = 0.0f;
                 info->SetSeparation(0.0f);
-                /* The original takes this normal from the axis's start to the segment's end,
-                 * where the other cap uses the segment's start minus that cap's centre. */
+                //! @bug This normal runs from the axis's start to the segment's end. That of the
+                //! other cap runs from the cap's centre to the segment's start.
                 info->SetNormal((segment->end - m_axis.start).Normalized());
                 info->m_kind = COLLISION_HIT_INSIDE;
             }
             return true;
         }
-        startRegion = 2;
+        startRegion = REGION_END_CAP;
     } else {
-        startRegion = 1;
+        startRegion = REGION_SIDE;
     }
     Vector3 toEnd = segment->end - m_axis.start;
     float endAlong = Dot(axis, toEnd);
     int endRegion;
     if (endAlong < 0.0f) {
-        endRegion = 0;
+        endRegion = REGION_START_CAP;
     } else if (endAlong > Dot(axis, axis)) {
-        endRegion = 2;
+        endRegion = REGION_END_CAP;
     } else {
-        endRegion = 1;
+        endRegion = REGION_SIDE;
     }
     bool inside = false;
-    if (startRegion == 0) {
+    if (startRegion == REGION_START_CAP) {
         if (TestLineCap(m_axis.start, -m_direction, segment, info)) {
             return true;
         }
-        if (endRegion == 0) {
+        if (endRegion == REGION_START_CAP) {
             return false;
         }
         if (TestLineSide(segment, &inside, info)) {
@@ -142,16 +146,16 @@ bool RangeCapsule::TestLine(const Line *segment, CollisionHitInfo *info) {
         if (inside) {
             return false;
         }
-        if (endRegion == 1) {
+        if (endRegion == REGION_SIDE) {
             return false;
         }
         return TestLineCap(m_axis.end, m_direction, segment, info);
     }
-    if (startRegion == 2) {
+    if (startRegion == REGION_END_CAP) {
         if (TestLineCap(m_axis.end, m_direction, segment, info)) {
             return true;
         }
-        if (endRegion == 2) {
+        if (endRegion == REGION_END_CAP) {
             return false;
         }
         if (TestLineSide(segment, &inside, info)) {
@@ -160,7 +164,7 @@ bool RangeCapsule::TestLine(const Line *segment, CollisionHitInfo *info) {
         if (inside) {
             return false;
         }
-        if (endRegion == 1) {
+        if (endRegion == REGION_SIDE) {
             return false;
         }
         return TestLineCap(m_axis.start, -m_direction, segment, info);
@@ -171,10 +175,10 @@ bool RangeCapsule::TestLine(const Line *segment, CollisionHitInfo *info) {
     if (inside) {
         return false;
     }
-    if (endRegion == 0) {
+    if (endRegion == REGION_START_CAP) {
         return TestLineCap(m_axis.start, -m_direction, segment, info);
     }
-    if (endRegion == 2) {
+    if (endRegion == REGION_END_CAP) {
         return TestLineCap(m_axis.end, m_direction, segment, info);
     }
     return false;
@@ -274,8 +278,7 @@ bool RangeCapsule::TestVerticalLine(const Line *segment, CollisionHitInfo *info)
     Vector3 toStart = segment->start - m_axis.start;
     float startAlong = Dot(axis, toStart);
     float radius = m_capsule.GetRadius();
-    /* Where the segment's start lies along the axis: before its start (0), beside it (1) or
-     * beyond its end (2). A start inside either cap is a hit. */
+    /* A segment that starts inside either cap is a hit. */
     int startRegion;
     if (startAlong < 0.0f) {
         if (DistanceSquared(m_axis.start, segment->start) < radius * radius) {
@@ -284,43 +287,44 @@ bool RangeCapsule::TestVerticalLine(const Line *segment, CollisionHitInfo *info)
                 info->m_distance = 0.0f;
                 info->SetSeparation(0.0f);
                 info->SetNormal((segment->start - m_axis.start).Normalized());
+                //! @bug Unlike the other cap, this one does not set m_kind to COLLISION_HIT_INSIDE.
             }
             return true;
         }
-        startRegion = 0;
+        startRegion = REGION_START_CAP;
     } else if (startAlong > Dot(axis, axis)) {
         if (DistanceSquared(m_axis.end, segment->start) < radius * radius) {
             if (info != NULL) {
                 info->SetPoint(segment->start);
                 info->m_distance = 0.0f;
                 info->SetSeparation(0.0f);
-                /* The original takes this normal from the axis's start to the segment's end,
-                 * where the other cap uses the segment's start minus that cap's centre. */
+                //! @bug This normal runs from the axis's start to the segment's end. That of the
+                //! other cap runs from the cap's centre to the segment's start.
                 info->SetNormal((segment->end - m_axis.start).Normalized());
                 info->m_kind = COLLISION_HIT_INSIDE;
             }
             return true;
         }
-        startRegion = 2;
+        startRegion = REGION_END_CAP;
     } else {
-        startRegion = 1;
+        startRegion = REGION_SIDE;
     }
     Vector3 toEnd = segment->end - m_axis.start;
     float endAlong = Dot(axis, toEnd);
     int endRegion;
     if (endAlong < 0.0f) {
-        endRegion = 0;
+        endRegion = REGION_START_CAP;
     } else if (endAlong > Dot(axis, axis)) {
-        endRegion = 2;
+        endRegion = REGION_END_CAP;
     } else {
-        endRegion = 1;
+        endRegion = REGION_SIDE;
     }
     bool inside = false;
-    if (startRegion == 0) {
+    if (startRegion == REGION_START_CAP) {
         if (TestVerticalLineCap(m_axis.start, -m_direction, segment, info)) {
             return true;
         }
-        if (endRegion == 0) {
+        if (endRegion == REGION_START_CAP) {
             return false;
         }
         if (TestLineSide(segment, &inside, info)) {
@@ -329,16 +333,16 @@ bool RangeCapsule::TestVerticalLine(const Line *segment, CollisionHitInfo *info)
         if (inside) {
             return false;
         }
-        if (endRegion == 1) {
+        if (endRegion == REGION_SIDE) {
             return false;
         }
         return TestVerticalLineCap(m_axis.end, m_direction, segment, info);
     }
-    if (startRegion == 2) {
+    if (startRegion == REGION_END_CAP) {
         if (TestVerticalLineCap(m_axis.end, m_direction, segment, info)) {
             return true;
         }
-        if (endRegion == 2) {
+        if (endRegion == REGION_END_CAP) {
             return false;
         }
         if (TestLineSide(segment, &inside, info)) {
@@ -347,7 +351,7 @@ bool RangeCapsule::TestVerticalLine(const Line *segment, CollisionHitInfo *info)
         if (inside) {
             return false;
         }
-        if (endRegion == 1) {
+        if (endRegion == REGION_SIDE) {
             return false;
         }
         return TestVerticalLineCap(m_axis.start, -m_direction, segment, info);
@@ -358,10 +362,10 @@ bool RangeCapsule::TestVerticalLine(const Line *segment, CollisionHitInfo *info)
     if (inside) {
         return false;
     }
-    if (endRegion == 0) {
+    if (endRegion == REGION_START_CAP) {
         return TestVerticalLineCap(m_axis.start, -m_direction, segment, info);
     }
-    if (endRegion == 2) {
+    if (endRegion == REGION_END_CAP) {
         return TestVerticalLineCap(m_axis.end, m_direction, segment, info);
     }
     return false;
