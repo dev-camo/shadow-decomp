@@ -34,14 +34,14 @@ class Container : public VacuumObject {
      * t <= 0; then the rotation that ForwardUpToRotationZXY builds from m_forward and m_up turned
      * by the matrix of GetMatrix (Matrix34::TransformDirection) when t >= 1, otherwise the
      * interpolation from m_rotation to that rotation by t (SlerpRotation, ROTATE_ORDER_ZXY). Turns
-     * m_spin further by dt times lbl_805EFEE8 times the result of GetProgress(), clamped to 0 to 1,
-     * and wraps it with NormalizeAnglePositive. Last it places the model (UpdateModelMatrix) and,
-     * when the model is not null, advances it by dt. */
+     * m_spin further by dt times g_vacuumSpinRate times the result of GetProgress(), clamped to
+     * 0 to 1, and wraps it with NormalizeAnglePositive. Last it places the model
+     * (UpdateModelMatrix) and, when the model is not null, advances it by dt. */
     virtual void Update(float dt);
     /* Sets FLAG_SHOT of the flags that GetFlags returns and passes GetOwner's character info, the
-     * model, the parameters, lbl_805EFEE8, s_scale, the object's position (GetPosition), the angles
-     * of its rotation (ApplyRotation applied to the identity matrix, read back with GetRotZXY),
-     * velocity and m_scoreId to CreateThrowVacuumContainer (behaviour inferred). */
+     * model, the parameters, g_vacuumSpinRate, s_scale, the object's position (GetPosition), the
+     * angles of its rotation (ApplyRotation applied to the identity matrix, read back with
+     * GetRotZXY), velocity and m_scoreId to CreateThrowVacuumContainer (behaviour inferred). */
     virtual void Shoot(const Vector3 *velocity);
     /* Returns VacuumObject's matrix (GetDefaultTargetMatrix) moved by (0, 0, 5) in the matrix's
      * own frame: Matrix34::Translate turns the offset by the matrix's rotation before adding it to

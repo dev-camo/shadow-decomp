@@ -150,17 +150,20 @@ int SelectAbsorbVacuumKind(VacuumCommand *command);
  * does not distinguish a free function from a static member function. */
 int SelectHoldableVacuumKind(VacuumCommand *command);
 
-/* The float 3.5 at the start of the .sdata2 of VacuumObject's file (purpose unknown). The BALLOON
- * gadget divides it by 15 for the scale its VacuumBalloon shrinks to; the static initialisers at
- * 0x80254E64, 0x802F6320 and 0x8033FB8C (.ctors entries) read it too. */
-extern const float lbl_805F72B0;
-/* -1080 degrees in radians (-1080 * (pi / 180), that is -6 pi: three turns backwards), set at
- * startup by the static initialiser of VacuumObject's file (0x80238A4C). VacuumContainer::Container
- * uses it as the spin rate of its model (m_spin advances by dt times it times a factor in [0, 1];
- * use inferred) and passes it to CreateThrowVacuumContainer. It is a const float set by a static
- * initialiser, the same kind of object as s_scale and s_yaw in the container's file. The const
- * also shows in the code: Container's Shoot loads it ahead of the store of its stack argument,
- * which this compiler does for a const object only. */
-extern const float lbl_805EFEE8;
+/* Target shrunk size (3.5) for vacuumed models, at the start of VacuumObject.cpp's .sdata2 (name
+ * and role inferred from its four static-initialiser readers: Balloon divides it by 15 for the
+ * end scale its VacuumBalloon shrinks to, VacuumContainer and VacuumBomb divide it by 10 for
+ * their model scale, and CityBombSmall computes the same divide by 10 into s_unusedValue, which
+ * nothing in that file reads). */
+extern const float g_vacuumTargetSize;
+/* Spin rate in radians per second (-1080 degrees = -6 pi: three turns per second backwards), set
+ * at startup by VacuumObject.cpp's static initialiser (name and role inferred from its readers:
+ * VacuumContainer::Container and VacuumBomb::Bomb advance m_spin by dt times this rate times
+ * GetProgress() clamped to [0, 1] and pass it to CreateThrowVacuumContainer /
+ * CreateThrowVacuumBomb; CEnemyVacuumObject adds GetProgress() * dt times this rate to its z
+ * spin, while TEnemyVacuumBullet adds dt times this rate to its z rotation). It is a const float
+ * set by a static initialiser; VacuumContainer::Container::Shoot loads it ahead of storing its
+ * stack argument, which this compiler does for a const object only. */
+extern const float g_vacuumSpinRate;
 
 #endif
