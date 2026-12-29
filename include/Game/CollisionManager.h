@@ -33,7 +33,8 @@ namespace Collision {
  * constructor the compiler expands the creating function into the accessor, while the original
  * keeps it as a function of its own. The functions are members: the North American Xbox release
  * passes the manager in ecx to each of them, and they remove only their other arguments from the
- * stack. */
+ * stack. That stack also shows where the float parameters stand among the others; the GameCube
+ * passes them in registers of their own. */
 class CollisionManager {
   public:
     CollisionManager() {}
@@ -76,8 +77,8 @@ class CollisionManager {
      * the end. length is the length of segment, or 0 to have it computed. */
     CollisionResult *FindNearestHitInWorld(RpWorld *rpWorld,
                                            const Sonicteam::System::Geometry::Line *segment,
-                                           CollisionFilter filter, std::intptr_t context,
-                                           float *fraction, float length);
+                                           float length, CollisionFilter filter,
+                                           std::intptr_t context, float *fraction);
     CollisionResultList *FindHitsInWorld(RpWorld *rpWorld,
                                          const Sonicteam::System::Geometry::Sphere *sphere,
                                          CollisionFilter filter, std::intptr_t context,
@@ -89,11 +90,11 @@ class CollisionManager {
                                Vector3 *motion, CollisionResultList *previous,
                                CollisionFilter filter, std::intptr_t context,
                                CollisionResultList *hits, bool useObjectHits);
-    CollisionResultList *SweepSphereInWorld(RpWorld *rpWorld, RwSphere *sphere, RwV3d *motion,
-                                            CollisionPlaneList *planes,
+    CollisionResultList *SweepSphereInWorld(RpWorld *rpWorld, RwSphere *sphere, float radius,
+                                            RwV3d *motion, CollisionPlaneList *planes,
                                             CollisionResultList *previous, CollisionFilter filter,
                                             std::intptr_t context, CollisionResultList *hits,
-                                            bool useObjectHits, float radius);
+                                            bool useObjectHits);
     /* Called by the triangle callback of FindHitsInWorld. */
     void AddTriangleHit(RpIntersection *intersection, RpWorldSector *sector,
                         RpCollisionTriangle *triangle, float distance);

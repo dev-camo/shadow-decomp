@@ -23,7 +23,7 @@ inline float Sqrt(float x) {
     return sqrtf(x);
 }
 
-bool SweepSpherePoint(const RwV3d *offset, RwV3d *motion, float *distance, float radius) {
+bool SweepSpherePoint(const RwV3d *offset, float radius, RwV3d *motion, float *distance) {
     float along = offset->x * motion->x + offset->y * motion->y + offset->z * motion->z;
     float motionSq = motion->x * motion->x + motion->y * motion->y + motion->z * motion->z;
     float lengthSq = offset->x * offset->x + offset->y * offset->y + offset->z * offset->z;
@@ -89,8 +89,8 @@ bool SweepSpherePoint(const RwV3d *offset, RwV3d *motion, float *distance, float
  * (COLLISION_HIT_EDGE, COLLISION_HIT_CORNER at an end or COLLISION_HIT_COINCIDENT when the centre
  * is on the edge) and in atStart which end it touched (1 for the start, 0 for the other one; left
  * alone for a contact between the ends). */
-bool SweepSphereEdge(const RwV3d *center, RwV3d *motion, const RwV3d *edge, RwV3d *contactPoint,
-                     float *distance, CollisionHitKind *kind, int *atStart, float radius) {
+bool SweepSphereEdge(const RwV3d *center, float radius, RwV3d *motion, const RwV3d *edge,
+                     RwV3d *contactPoint, float *distance, CollisionHitKind *kind, int *atStart) {
     /* Declared together: the original gives the vectors stack slots in this order.
      *
      * Matching workaround: radiusSq is declared with them and assigned behind the test of the
@@ -111,7 +111,7 @@ bool SweepSphereEdge(const RwV3d *center, RwV3d *motion, const RwV3d *edge, RwV3
 
     if (edgeLengthSq < 0.001f) {
         /* A degenerate edge is a point. */
-        if (SweepSpherePoint(center, motion, distance, radius)) {
+        if (SweepSpherePoint(center, radius, motion, distance)) {
             if (contactPoint != 0) {
                 contactPoint->x = contactPoint->y = contactPoint->z = 0.0f;
             }
@@ -176,7 +176,7 @@ bool SweepSphereEdge(const RwV3d *center, RwV3d *motion, const RwV3d *edge, RwV3
         }
         if (t < 0.0f) {
             float hitDistance;
-            if (SweepSpherePoint(center, motion, &hitDistance, radius)) {
+            if (SweepSpherePoint(center, radius, motion, &hitDistance)) {
                 if (kind != 0) {
                     if (hitDistance < 0.001f) {
                         *kind = COLLISION_HIT_COINCIDENT;
@@ -199,7 +199,7 @@ bool SweepSphereEdge(const RwV3d *center, RwV3d *motion, const RwV3d *edge, RwV3
         } else if (t > 0.0f) {
             RwV3dSub(&fromEnd, center, edge);
             float hitDistance;
-            if (SweepSpherePoint(&fromEnd, motion, &hitDistance, radius)) {
+            if (SweepSpherePoint(&fromEnd, radius, motion, &hitDistance)) {
                 if (kind != 0) {
                     if (hitDistance < 0.001f) {
                         *kind = COLLISION_HIT_COINCIDENT;
@@ -360,9 +360,9 @@ bool SweepSphereEdge(const RwV3d *center, RwV3d *motion, const RwV3d *edge, RwV3
     RwV3d endMotion = *motion;
     float startDistance;
     float endDistance;
-    bool hitStart = SweepSpherePoint(center, &startMotion, &startDistance, radius);
+    bool hitStart = SweepSpherePoint(center, radius, &startMotion, &startDistance);
     RwV3dSub(&endOffset, center, edge);
-    bool hitEnd = SweepSpherePoint(&endOffset, &endMotion, &endDistance, radius);
+    bool hitEnd = SweepSpherePoint(&endOffset, radius, &endMotion, &endDistance);
     if (hitStart && hitEnd) {
         if (startDistance < endDistance) {
             hitEnd = false;
@@ -411,9 +411,9 @@ bool SweepSphereEdge(const RwV3d *center, RwV3d *motion, const RwV3d *edge, RwV3
  * its front. A sphere that meets the face stops there (COLLISION_HIT_FACE); otherwise the edges and
  * corners nearest the point where it meets the plane are swept with SweepSphereEdge, and the hit
  * with the shorter remaining motion is kept. */
-bool SweepSphereTriangle(const RwSphere *sphere, RwV3d *motion, RwV3d **corners,
+bool SweepSphereTriangle(const RwSphere *sphere, float radius, RwV3d *motion, RwV3d **corners,
                          RwV3d *contactPoint, float *distance, CollisionHitKind *kind, int *index,
-                         CollisionPlaneList *planes, float radius,
+                         CollisionPlaneList *planes,
                          SonicteamUSA::System::Collision::CollisionResultList *previous,
                          bool useObjectHits) {
     RwV3d rel;
@@ -680,8 +680,8 @@ checked:
             float firstDistance;
             float secondDistance;
             CollisionHitKind savedKind;
-            bool hitFirst = SweepSphereEdge(&rel, &savedMotion, &edge1, contactPoint,
-                                            &firstDistance, kind, 0, radius);
+            bool hitFirst = SweepSphereEdge(&rel, radius, &savedMotion, &edge1, contactPoint,
+                                            &firstDistance, kind, 0);
             if (hitFirst == true) {
                 if (index != 0) {
                     *index = 0;
@@ -703,8 +703,8 @@ checked:
                     savedKind = *kind;
                 }
             }
-            bool hitSecond = SweepSphereEdge(&rel, motion, &edge2, contactPoint, &secondDistance,
-                                             kind, 0, radius);
+            bool hitSecond = SweepSphereEdge(&rel, radius, motion, &edge2, contactPoint,
+                                             &secondDistance, kind, 0);
             if ((hitSecond && secondDistance < radius - 0.001f) || (!hitFirst && hitSecond)) {
                 if (contactPoint != 0) {
                     RwV3dAdd(contactPoint, contactPoint, corners[0]);
@@ -762,8 +762,8 @@ checked:
             CollisionHitKind savedKind;
             RwV3dSub(&edge1, &edge1, &edge2);
             RwV3dSub(&rel, &rel, &edge2);
-            bool hitFirst = SweepSphereEdge(&rel, &savedMotion, &edge1, contactPoint,
-                                            &firstDistance, kind, 0, radius);
+            bool hitFirst = SweepSphereEdge(&rel, radius, &savedMotion, &edge1, contactPoint,
+                                            &firstDistance, kind, 0);
             if (hitFirst == true) {
                 if (index != 0) {
                     *index = 2;
@@ -786,8 +786,8 @@ checked:
                 }
             }
             RwV3dNegate(&edge2, &edge2);
-            bool hitSecond = SweepSphereEdge(&rel, motion, &edge2, contactPoint, &secondDistance,
-                                             kind, 0, radius);
+            bool hitSecond = SweepSphereEdge(&rel, radius, motion, &edge2, contactPoint,
+                                             &secondDistance, kind, 0);
             if ((hitSecond && secondDistance < radius - 0.001f) || (!hitFirst && hitSecond)) {
                 if (contactPoint != 0) {
                     RwV3dAdd(contactPoint, contactPoint, corners[2]);
@@ -839,8 +839,8 @@ checked:
         } else {
             /* The edge from corner 0 to corner 2. */
             int atStart;
-            if (SweepSphereEdge(&rel, motion, &edge2, contactPoint, distance, kind, &atStart,
-                                radius)) {
+            if (SweepSphereEdge(&rel, radius, motion, &edge2, contactPoint, distance, kind,
+                                &atStart)) {
                 if (contactPoint != 0) {
                     RwV3dAdd(contactPoint, contactPoint, corners[0]);
                 }
@@ -865,8 +865,8 @@ checked:
             CollisionHitKind savedKind;
             RwV3dSub(&edge2, &edge2, &edge1);
             RwV3dSub(&rel, &rel, &edge1);
-            bool hitFirst = SweepSphereEdge(&rel, &savedMotion, &edge2, contactPoint,
-                                            &firstDistance, kind, 0, radius);
+            bool hitFirst = SweepSphereEdge(&rel, radius, &savedMotion, &edge2, contactPoint,
+                                            &firstDistance, kind, 0);
             if (hitFirst == true) {
                 if (index != 0) {
                     *index = 1;
@@ -889,8 +889,8 @@ checked:
                 }
             }
             RwV3dNegate(&edge1, &edge1);
-            bool hitSecond = SweepSphereEdge(&rel, motion, &edge1, contactPoint, &secondDistance,
-                                             kind, 0, radius);
+            bool hitSecond = SweepSphereEdge(&rel, radius, motion, &edge1, contactPoint,
+                                             &secondDistance, kind, 0);
             if ((hitSecond && secondDistance < radius - 0.001f) || (!hitFirst && hitSecond)) {
                 if (contactPoint != 0) {
                     RwV3dAdd(contactPoint, contactPoint, corners[1]);
@@ -942,8 +942,8 @@ checked:
         } else {
             /* The edge from corner 0 to corner 1. */
             int atStart;
-            if (SweepSphereEdge(&rel, motion, &edge1, contactPoint, distance, kind, &atStart,
-                                radius)) {
+            if (SweepSphereEdge(&rel, radius, motion, &edge1, contactPoint, distance, kind,
+                                &atStart)) {
                 if (contactPoint != 0) {
                     RwV3dAdd(contactPoint, contactPoint, corners[0]);
                 }
@@ -963,7 +963,7 @@ checked:
         int atStart;
         RwV3dSub(&edge2, &edge2, &edge1);
         RwV3dSub(&rel, &rel, &edge1);
-        if (SweepSphereEdge(&rel, motion, &edge2, contactPoint, distance, kind, &atStart, radius)) {
+        if (SweepSphereEdge(&rel, radius, motion, &edge2, contactPoint, distance, kind, &atStart)) {
             if (contactPoint != 0) {
                 RwV3dAdd(contactPoint, contactPoint, corners[1]);
             }

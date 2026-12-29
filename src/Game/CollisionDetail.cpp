@@ -13,7 +13,7 @@ using SonicteamUSA::System::Range::RangeBase;
 CollisionDetail::CollisionDetail(RangeBase *range, const CollisionHitInfo &info)
     : m_info(info), m_sortKey(info.m_distance) {}
 
-CollisionDetail::CollisionDetail(RangeBase *range, const CollisionHitInfo &info, float sortKey)
+CollisionDetail::CollisionDetail(RangeBase *range, float sortKey, const CollisionHitInfo &info)
     : m_info(info), m_sortKey(sortKey) {}
 
 void CollisionDetail::operator delete(void *pointer) {

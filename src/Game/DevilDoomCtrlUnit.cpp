@@ -538,9 +538,9 @@ DevilDoomCtrlUnit_FireBreath::DevilDoomCtrlUnit_FireBreath(DevilDoomVarParam *pa
     }
 
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
-    m_probe = manager->CreateCapsule(m_position, g_zeroRotation, ROTATE_ORDER_XYZ, 0,
+    m_probe = manager->CreateCapsule(m_position, 0.0f, 20.0f, g_zeroRotation, ROTATE_ORDER_XYZ, 0,
                                      CULLING_GROUP_BOSS, 0, g_noOwner, g_zeroVector, g_zeroRotation,
-                                     ROTATE_ORDER_XYZ, 0.0f, 20.0f);
+                                     ROTATE_ORDER_XYZ);
     if (m_probe) {
         m_probe->SetField0x2C(1);
         boost::weak_ptr<CharaColliAttack> attackWeak(manager->CreateAttack(m_probe));
@@ -671,7 +671,7 @@ bool DevilDoomCtrlUnit_FireBreath::Update(float arg) {
     Angle3 angles;
     GetRotXYZ(&angles, &m_matrix);
     m_probe->SetRotation(angles);
-    m_probe->SetSize(18.0f, -2, 0.0f, 0.5f * length);
+    m_probe->SetSize(18.0f, 0.0f, 0.5f * length, -2);
     return false;
 }
 

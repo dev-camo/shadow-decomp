@@ -80,8 +80,8 @@ class Bomb : public Task {
     /* Resets m_probe when it is not null. */
     void ReleaseProbe();
     /* When m_probe is not null, passes m_time * radius / duration of the type to the probe's
-     * SetSize (with -2, 0 and 0). The duration is not tested for zero (the division at USA
-     * (GUPE8P) 0x801DD3E0); every entry of s_types has 0.5. */
+     * SetSize (with 0, 0 and -2). The duration is not tested for zero (the division at USA (GUPE8P)
+     * 0x801DD3E0); every entry of s_types has 0.5. */
     void UpdateProbeSize();
     /* The attack's callback before a hit (see CreateProbe). When param.m_defender and that attack's
      * m_owner still exist, stores the owner's position minus m_position in m_direction and 100 in
@@ -166,8 +166,8 @@ void Bomb::ReleaseProbe() {
 
 void Bomb::UpdateProbeSize() {
     if (m_probe.get() != 0) {
-        m_probe->SetSize(m_time * s_types[m_type].radius / s_types[m_type].duration, -2, 0.0f,
-                         0.0f);
+        m_probe->SetSize(m_time * s_types[m_type].radius / s_types[m_type].duration, 0.0f, 0.0f,
+                         -2);
     }
 }
 

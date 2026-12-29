@@ -185,7 +185,7 @@ void SetDoor::ResetFromOwner(SetAdapter *owner) {
         Vector3 center(m_params.x, m_params.y + m_params.height, m_params.z);
 
         m_probe->UnkSlot17(&center, -2);
-        m_probe->SetSize(m_params.width, -2, m_params.height, m_params.depth);
+        m_probe->SetSize(m_params.width, m_params.height, m_params.depth, -2);
         m_probe->DrawDebug();
     }
 }

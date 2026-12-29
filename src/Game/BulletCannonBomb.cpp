@@ -109,8 +109,8 @@ void CannonBomb::ClearCollision() {
 void CannonBomb::UpdateCollision() {
     if (m_colli.get() != 0) {
         m_colli->SetPosition(m_motion.position);
-        m_colli->SetSize(m_maxRadius * m_timer / s_cannonBombParams[m_kind].duration, -2, 0.0f,
-                         0.0f);
+        m_colli->SetSize(m_maxRadius * m_timer / s_cannonBombParams[m_kind].duration, 0.0f, 0.0f,
+                         -2);
     }
 }
 

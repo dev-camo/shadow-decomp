@@ -80,7 +80,7 @@ bool RangeCapsule::DetectIntersectionByMyMethods(RangeBase *other, CollisionHitI
 
 bool RangeCapsule::TestLine(const Line *segment, CollisionHitInfo *info) {
     if (GetHalfLength() < 0.0001f) {
-        return TestLineSphere(m_position, segment, info, m_capsule.GetRadius());
+        return TestLineSphere(m_position, m_capsule.GetRadius(), segment, info);
     }
     float reach = 0.001f + m_boundingRadius;
     if (DistanceSquaredToSegment(&m_position, segment, NULL) > reach * reach) {
@@ -267,7 +267,7 @@ bool RangeCapsule::TestLineSide(const Line *segment, bool *inside, CollisionHitI
 
 bool RangeCapsule::TestVerticalLine(const Line *segment, CollisionHitInfo *info) {
     if (GetHalfLength() < 0.0001f) {
-        return TestVerticalLineSphere(m_position, segment, info, m_capsule.GetRadius());
+        return TestVerticalLineSphere(m_position, m_capsule.GetRadius(), segment, info);
     }
     float reach = 0.001f + m_boundingRadius;
     if (!IsNearVerticalLine(&m_position, segment, reach * reach, NULL, NULL)) {
@@ -396,8 +396,8 @@ bool RangeCapsule::TestVerticalLineCap(const Vector3 &center, const Vector3 &dir
 }
 
 bool RangeCapsule::TestSphere(const Sphere &sphere, CollisionHitInfo *info) {
-    return TestSphereCapsule(&m_axis, &sphere, info, m_capsule.GetRadius(),
-                             m_capsule.GetHalfLength());
+    return TestSphereCapsule(&m_axis, m_capsule.GetRadius(), m_capsule.GetHalfLength(), &sphere,
+                             info);
 }
 
 bool RangeCapsule::SweepSphere(const Sphere *sphere, Vector3 *motion, CollisionHitInfo *info) {
@@ -406,8 +406,8 @@ bool RangeCapsule::SweepSphere(const Sphere *sphere, Vector3 *motion, CollisionH
     if (DistanceSquaredToSegment(&m_position, &sweep, NULL) > reach * reach) {
         return false;
     }
-    return SweepSphereCapsule(&m_axis, sphere, motion, info, m_capsule.GetRadius(),
-                              m_capsule.GetHalfLength());
+    return SweepSphereCapsule(&m_axis, m_capsule.GetRadius(), m_capsule.GetHalfLength(), sphere,
+                              motion, info);
 }
 
 void RangeCapsule::SetTransform(const Vector3 *position, const Angle3 *rotation,
@@ -493,8 +493,8 @@ bool TestRangeSphere(RangeBase *range, RangeBase *other) {
     if ((capsule->m_capsule.GetHalfLength() < 0.0001f) == 0.0f) {
         float radius = capsule->m_capsule.GetRadius();
         float otherRadius = sphere->GetRadius();
-        return TestSphereSphere(capsule->m_position, Sphere(&sphere->m_position, otherRadius), NULL,
-                                radius);
+        return TestSphereSphere(capsule->m_position, radius,
+                                Sphere(&sphere->m_position, otherRadius), NULL);
     }
     if (capsule->TestBoundingSpheres(sphere)) {
         float radius = capsule->m_capsule.GetRadius();
@@ -656,10 +656,10 @@ bool TestRangeCapsule(RangeBase *range, RangeBase *other) {
 } // namespace System
 } // namespace SonicteamUSA
 
-bool TestSphereCapsule(const Line *segment, const Sphere *sphere, CollisionHitInfo *info,
-                       float radius, float halfLength) {
+bool TestSphereCapsule(const Line *segment, float radius, float halfLength, const Sphere *sphere,
+                       CollisionHitInfo *info) {
     if (halfLength < 0.0001f) {
-        return TestSphereSphere((segment->start + segment->end) * 0.5f, *sphere, info, radius);
+        return TestSphereSphere((segment->start + segment->end) * 0.5f, radius, *sphere, info);
     }
     float reach = 0.001f + (sphere->radius + (halfLength + radius));
     if (DistanceSquaredToSegment(&sphere->center, segment, NULL) > reach * reach) {
@@ -762,13 +762,13 @@ bool TestSphereCapsule(const Line *segment, const Sphere *sphere, CollisionHitIn
     return false;
 }
 
-bool SweepSphereCapsule(const Line *segment, const Sphere *sphere, Vector3 *motion,
-                        CollisionHitInfo *info, float radius, float halfLength) {
+bool SweepSphereCapsule(const Line *segment, float radius, float halfLength, const Sphere *sphere,
+                        Vector3 *motion, CollisionHitInfo *info) {
     if (halfLength < 0.0001f) {
-        return SweepSphereSphere((segment->start + segment->end) * 0.5f, sphere, motion, info,
-                                 radius);
+        return SweepSphereSphere((segment->start + segment->end) * 0.5f, radius, sphere, motion,
+                                 info);
     }
-    if (TestSphereCapsule(segment, sphere, info, radius, halfLength)) {
+    if (TestSphereCapsule(segment, radius, halfLength, sphere, info)) {
         motion->Clear();
         return true;
     }
@@ -791,10 +791,10 @@ bool SweepSphereCapsule(const Line *segment, const Sphere *sphere, Vector3 *moti
             return false;
         }
         if (along < 0.0f) {
-            return SweepSphereSphere(segment->start, sphere, motion, info, radius);
+            return SweepSphereSphere(segment->start, radius, sphere, motion, info);
         }
         if (along > 0.0f) {
-            return SweepSphereSphere(segment->end, sphere, motion, info, radius);
+            return SweepSphereSphere(segment->end, radius, sphere, motion, info);
         }
     }
     float distanceSq = distance * (distance / normalSq);
@@ -840,8 +840,8 @@ bool SweepSphereCapsule(const Line *segment, const Sphere *sphere, Vector3 *moti
         }
         return true;
     }
-    bool hitStart = SweepSphereSphere(segment->start, sphere, motion, info, radius);
-    bool hitEnd = SweepSphereSphere(segment->end, sphere, motion, info, radius);
+    bool hitStart = SweepSphereSphere(segment->start, radius, sphere, motion, info);
+    bool hitEnd = SweepSphereSphere(segment->end, radius, sphere, motion, info);
     return hitStart || hitEnd;
 }
 

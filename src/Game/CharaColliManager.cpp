@@ -165,10 +165,11 @@ CharaColliManager::CreateBox(boost::weak_ptr<CharInfo> owner, const Vector3 &hal
     return CharaColliManagerSingleton::Instance()->Create(owner, descs, group, id);
 }
 
-boost::shared_ptr<CharaColliBase> CharaColliManager::CreateCylinder(
-    const Vector3 &position, const Angle3 &rotation, RotateOrder order, int flags, int group,
-    u16 id, boost::weak_ptr<CharInfo> owner, const Vector3 &center, const Angle3 &shapeRotation,
-    RotateOrder shapeOrder, float halfLength, float radius) {
+boost::shared_ptr<CharaColliBase>
+CharaColliManager::CreateCylinder(const Vector3 &position, float halfLength, float radius,
+                                  const Angle3 &rotation, RotateOrder order, int flags, int group,
+                                  u16 id, boost::weak_ptr<CharInfo> owner, const Vector3 &center,
+                                  const Angle3 &shapeRotation, RotateOrder shapeOrder) {
     RangeCylinderShape cylinder(center, shapeRotation, shapeOrder, halfLength, radius);
     RangeDesc descs[2] = {{{RANGE_CYLINDER, 0}, 0, 0}};
     descs[0].shape.data = &cylinder;
@@ -191,10 +192,10 @@ CharaColliManager::CreateCylinder(boost::weak_ptr<CharInfo> owner, float halfLen
 }
 
 boost::shared_ptr<CharaColliBase>
-CharaColliManager::CreateCapsule(const Vector3 &position, const Angle3 &rotation, RotateOrder order,
-                                 int flags, int group, u16 id, boost::weak_ptr<CharInfo> owner,
-                                 const Vector3 &center, const Angle3 &shapeRotation,
-                                 RotateOrder shapeOrder, float halfLength, float radius) {
+CharaColliManager::CreateCapsule(const Vector3 &position, float halfLength, float radius,
+                                 const Angle3 &rotation, RotateOrder order, int flags, int group,
+                                 u16 id, boost::weak_ptr<CharInfo> owner, const Vector3 &center,
+                                 const Angle3 &shapeRotation, RotateOrder shapeOrder) {
     RangeCapsuleShape capsule(center, shapeRotation, shapeOrder, halfLength, radius);
     RangeDesc descs[2] = {{{RANGE_CAPSULE, 0}, 0, 0}};
     descs[0].shape.data = &capsule;
@@ -205,9 +206,9 @@ CharaColliManager::CreateCapsule(const Vector3 &position, const Angle3 &rotation
 }
 
 boost::shared_ptr<CharaColliBase>
-CharaColliManager::CreateCapsule(boost::weak_ptr<CharInfo> owner, int flags, int group, u16 id,
-                                 const Vector3 &center, const Angle3 &shapeRotation,
-                                 RotateOrder shapeOrder, float halfLength, float radius) {
+CharaColliManager::CreateCapsule(boost::weak_ptr<CharInfo> owner, float halfLength, float radius,
+                                 int flags, int group, u16 id, const Vector3 &center,
+                                 const Angle3 &shapeRotation, RotateOrder shapeOrder) {
     RangeCapsuleShape capsule(center, shapeRotation, shapeOrder, halfLength, radius);
     /* One capsule shape and the end of the list. */
     RangeDesc descs[2] = {{{RANGE_CAPSULE, 0}, 0, 0}};
@@ -893,7 +894,7 @@ CollisionResultList *CharaColliManager::FindHitsAlongMotion(
                         }
                     }
                     CollisionDetail *detail =
-                        new CollisionDetail(range, info, motion->LengthSquared());
+                        new CollisionDetail(range, motion->LengthSquared(), info);
                     CollisionResult *result = new CollisionResult(target, range, detail, 0);
                     if (hits == 0) {
                         hits = new CollisionResultList();

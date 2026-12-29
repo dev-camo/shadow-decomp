@@ -1395,7 +1395,7 @@ bool EggMecaCtrlUnit_ShockWave::Update(float arg) {
         float length = radius / std::cos(0.45f * g_pi);
         position.y -= length * std::sin(0.45f * g_pi);
         m_probe->SetPosition(position);
-        m_probe->SetSize(length, -2, 0.0f, 0.0f);
+        m_probe->SetSize(length, 0.0f, 0.0f, -2);
     }
     return finished;
 }

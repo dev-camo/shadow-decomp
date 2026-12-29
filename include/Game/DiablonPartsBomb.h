@@ -69,7 +69,7 @@ class Bomb : public PartsBase {
      * too short to normalise), and 1 in m_speed and m_damage. */
     void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* When the probe pointer is not null, moves the probe to m_position and passes m_radius to its
-     * SetSize (with -2, 0 and 0). */
+     * SetSize (with 0, 0 and -2). */
     void UpdateProbe();
     /* Creates a probe sphere at the zero vector with a radius of 0 for the diablon (CreateSphere
      * with 0x40000, CULLING_GROUP_ENEMY_ATTACK and 0) and stores it in m_probe; UpdateProbe moves

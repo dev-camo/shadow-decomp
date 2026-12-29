@@ -58,7 +58,7 @@ Arms::Arms(const boost::shared_ptr<Weapon::Item> &item, u32 flag) {
         boost::weak_ptr<CharaColliBase> probe = m_model->GetCollision(0);
 
         if (boost::shared_ptr<CharaColliBase> collision = probe.lock()) {
-            collision->SetSize(size.x, -2, 0.0f, size.y);
+            collision->SetSize(size.x, 0.0f, size.y, -2);
             collision->UnkSlot17(&offset, -2);
         }
 

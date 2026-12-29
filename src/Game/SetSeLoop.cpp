@@ -105,7 +105,7 @@ void SetSeLoop::ResetFromOwner(SetAdapter *owner) {
     if (m_params.rangeType != previous.rangeType) {
         CreateCollision();
     } else {
-        m_probe->SetSize(m_params.colliParam0, -2, m_params.colliParam1, m_params.colliParam2);
+        m_probe->SetSize(m_params.colliParam0, m_params.colliParam1, m_params.colliParam2, -2);
     }
     DrawRange();
 }

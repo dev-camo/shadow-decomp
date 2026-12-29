@@ -122,8 +122,9 @@ class RangeBox : public RangeBase {
      * whole box (Region). */
     void ClassifyPoint(const Vector3 *point, int *x, int *y, int *z, int *region);
     /* The tests of a sphere and of a line in the box's own space, for the functions without
-     * "Local", which turn the hit back. info may be null (see TestLine). */
-    bool TestLocalSphere(const Vector3 *center, Collision::CollisionHitInfo *info, float radius);
+     * "Local", which turn the hit back. info may be null (see TestLine). radius comes second in the
+     * North American Xbox release (0x37C00). */
+    bool TestLocalSphere(const Vector3 *center, float radius, Collision::CollisionHitInfo *info);
     /* The unit normal of a face of the box with the half sizes halfSize, both in the box's own
      * space: the face that point lies farthest in front of, or the nearest one to a point inside
      * the box. */

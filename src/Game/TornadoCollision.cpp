@@ -88,7 +88,7 @@ void TornadoCollision::Update(float dt) {
             m_owner->GetComId(&m_comId);
             if (m_target.get() != 0) {
                 m_target->SetPosition(m_position);
-                m_target->SetSize(m_radius, -2, 0.0f, 0.0f);
+                m_target->SetSize(m_radius, 0.0f, 0.0f, -2);
             }
             m_owner->ClearChanged();
         }

@@ -895,9 +895,9 @@ void DevilDoomCtrlUnit_BitLaser::Init() {
     }
 
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
-    m_probe = manager->CreateCapsule(m_start, g_zeroRotation, ROTATE_ORDER_XYZ, 0,
-                                     CULLING_GROUP_BOSS, 0, g_noOwner, g_zeroVector, g_zeroRotation,
-                                     ROTATE_ORDER_XYZ, 0.5f * m_length, m_width);
+    m_probe = manager->CreateCapsule(m_start, 0.5f * m_length, m_width, g_zeroRotation,
+                                     ROTATE_ORDER_XYZ, 0, CULLING_GROUP_BOSS, 0, g_noOwner,
+                                     g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ);
     if (m_probe) {
         m_probe->SetField0x2C(1);
 
@@ -1001,7 +1001,7 @@ bool DevilDoomCtrlUnit_BitLaser::Update(float arg) {
     /* The original does not test the probe here; Init must have created it. */
     m_probe->SetPosition(position);
     m_probe->SetRotation(angles);
-    m_probe->SetSize(m_width, -2, 0.0f, 0.5f * length);
+    m_probe->SetSize(m_width, 0.0f, 0.5f * length, -2);
     if (m_startSource != 0) {
         m_soundPosition = position;
         m_soundPosition.y = 0.0f;

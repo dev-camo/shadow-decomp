@@ -117,10 +117,10 @@ class CharaColliBase {
      * vector (RangeBase::Scale), then call slot 31 and set the byte at 0x29. CityGadget passes its
      * scale parameters (the pointer spelling and const are inferred). */
     virtual void UnkSlot15(const Vector3 *vector) = 0;
-    /* Sets the probe's size (name inferred): TornadoCollision passes its radius as x and 0.0f as
-     * y and z, GravityChangeCollision the three half extents of its box. Both pass -2 as the
-     * selector (0x800374D0). */
-    virtual void SetSize(float x, u32 selector, float y, float z);
+    /* Sets the probe's size (name inferred): TornadoCollision passes its radius as x and 0.0f as y
+     * and z, GravityChangeCollision the three half extents of its box. Both pass -2 as the selector
+     * (0x800374D0), which is the last parameter in the North American Xbox release (0x366C0). */
+    virtual void SetSize(float x, float y, float z, u32 selector);
     /* The base implementation (0x80037360) passes vector to SetCenter of the range that slot 8 (for
      * a selector of -2) or slot 9 returns, then calls slot 31 and sets the byte at 0x29 to 1. */
     virtual void UnkSlot17(const Vector3 *vector, u32 selector);

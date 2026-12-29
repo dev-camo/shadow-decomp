@@ -24,7 +24,7 @@ class CatchStick : public Gadget {
     /* Updates m_charCollision with dt; there is no null test. */
     virtual void UpdateBody(float dt);
     /* Re-reads the owner and places the line; when m_charCollision is not null, also passes the
-     * probe's SetSize 2, -2, 0 and half of m_length, calls m_charCollision's DrawDebug and draws
+     * probe's SetSize 2, 0, half of m_length and -2, calls m_charCollision's DrawDebug and draws
      * the line as a debug line. */
     virtual void ResetFromOwner(SetAdapter *owner);
 

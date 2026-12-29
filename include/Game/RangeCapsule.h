@@ -94,18 +94,17 @@ CHECK_SIZEOF(RangeCapsule, 0xD4);
 } // namespace System
 } // namespace SonicteamUSA
 
-/* The tests of a sphere against the capsule around segment with the given radius (names inferred).
- * halfLength is half the length of segment; a capsule of almost no length is taken for a sphere.
- * RangeBox uses the second one for its edges, with the radius 0. Both return whether there is a hit
- * and store it in info, which may be null. */
-bool TestSphereCapsule(const Sonicteam::System::Geometry::Line *segment,
-                       const Sonicteam::System::Geometry::Sphere *sphere,
-                       SonicteamUSA::System::Collision::CollisionHitInfo *info, float radius,
-                       float halfLength);
+/* The tests of a sphere against the capsule around segment with the given radius (names inferred;
+ * the place of radius and halfLength among the parameters is from the North American Xbox release,
+ * 0x3BFB0 and 0x3C530). halfLength is half the length of segment; a capsule of almost no length is
+ * taken for a sphere. RangeBox uses the second one for its edges, with the radius 0. Both return
+ * whether there is a hit and store it in info, which may be null. */
+bool TestSphereCapsule(const Sonicteam::System::Geometry::Line *segment, float radius,
+                       float halfLength, const Sonicteam::System::Geometry::Sphere *sphere,
+                       SonicteamUSA::System::Collision::CollisionHitInfo *info);
 /* sphere moves by motion, which is shortened to the way up to the hit. */
-bool SweepSphereCapsule(const Sonicteam::System::Geometry::Line *segment,
-                        const Sonicteam::System::Geometry::Sphere *sphere, Vector3 *motion,
-                        SonicteamUSA::System::Collision::CollisionHitInfo *info, float radius,
-                        float halfLength);
+bool SweepSphereCapsule(const Sonicteam::System::Geometry::Line *segment, float radius,
+                        float halfLength, const Sonicteam::System::Geometry::Sphere *sphere,
+                        Vector3 *motion, SonicteamUSA::System::Collision::CollisionHitInfo *info);
 
 #endif

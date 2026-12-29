@@ -56,7 +56,7 @@ void DarkSpinEntrance::UpdateDebug(float) {
 }
 
 void DarkSpinEntrance::UpdateProbe() {
-    m_charCollision->m_probe->SetSize(m_radius, -2, 0.0f, 2.5f);
+    m_charCollision->m_probe->SetSize(m_radius, 0.0f, 2.5f, -2);
 }
 
 void DarkSpinEntrance::DrawDebug() {

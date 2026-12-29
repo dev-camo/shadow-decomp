@@ -69,7 +69,7 @@ class ArkLaser : public Gadget {
     virtual ~ArkLaser();
     virtual void UpdateBody(float dt);
     /* Reads the owner again (CopyFromOwner), sets STATE_RESET, places the model
-     * (UpdateModelMatrix), calls the probe's SetSize(s_radius, -2, 0.0f, half the length), the
+     * (UpdateModelMatrix), calls the probe's SetSize(s_radius, 0.0f, half the length, -2), the
      * model's UpdateMotion and the probe's DrawDebug. */
     virtual void ResetFromOwner(SetAdapter *owner);
 

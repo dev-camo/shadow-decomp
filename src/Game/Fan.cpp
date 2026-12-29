@@ -229,7 +229,7 @@ void Fan::ResetFromOwner(SetAdapter *owner) {
     }
 
     if (m_charCollision.get() != 0) {
-        m_charCollision->m_probe->SetSize(m_params.x, -2, m_params.y, m_params.z);
+        m_charCollision->m_probe->SetSize(m_params.x, m_params.y, m_params.z, -2);
 
         switch (m_params.form) {
         case 1: {
@@ -357,7 +357,7 @@ void Fan::CreateProbe() {
     m_charCollision->m_collisionCallback =
         GadgetColliDetectCallback(boost::bind(&Fan::OnCollision, this, _1));
 
-    m_charCollision->m_probe->SetSize(m_params.x, -2, m_params.y, m_params.z);
+    m_charCollision->m_probe->SetSize(m_params.x, m_params.y, m_params.z, -2);
 
     switch (m_params.form) {
     case 1: {

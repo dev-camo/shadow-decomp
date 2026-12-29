@@ -166,7 +166,7 @@ void RainEffect::ReadOwner(SetAdapter *owner) {
 void RainEffect::UpdateProbe() {
     m_probe->SetPosition(m_position);
     m_probe->SetRotation(m_rotation);
-    m_probe->SetSize(m_params.width, -2, m_params.height, m_params.depth);
+    m_probe->SetSize(m_params.width, m_params.height, m_params.depth, -2);
 }
 
 void RainEffect::UpdateModelMatrix() {

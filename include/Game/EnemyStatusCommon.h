@@ -57,8 +57,8 @@ class EnemyCharaColliModule : public EnemyReferer {
     void fn_801A95F8(bool arg0, bool arg1);
     void fn_801A9508(int arg0);
     void fn_801A9540(int arg0);
-    /* Passes -2, arg0 and a constant twice to slot 0x48 of the object at 0x4 when it is not null
-     * (behaviour from its body). */
+    /* Passes arg0, 0 twice and -2 to the collision object's SetSize when there is one (behaviour
+     * from its body). */
     void fn_801A95B4(float arg0);
     /* Set the levels on the collision object's attack, if it exists (names inferred). */
     void SetDefense(AttackLevel defense);

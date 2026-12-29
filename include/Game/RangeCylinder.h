@@ -69,9 +69,9 @@ class RangeCylinder : public RangeBase {
     /* The parts of SweepSphere for the two caps; it tests the side itself. start, end and delta are
      * the sphere's centre before and after the move and the move, in the cylinder's own space.
      * SweepSphereStartCap and SweepSphereEndCap test the flat part of the cap at minus and plus the
-     * half length when the sphere moves towards it, SweepSphereRim the edge of the cap at z = capZ.
-     * Like SweepSphere they return whether there is a hit, shorten motion and fill in info, which
-     * may be null. */
+     * half length when the sphere moves towards it, SweepSphereRim the edge of the cap at z = capZ
+     * (its first parameter in the North American Xbox release, 0x3E700). Like SweepSphere they
+     * return whether there is a hit, shorten motion and fill in info, which may be null. */
     bool SweepSphereCaps(const Sonicteam::System::Geometry::Sphere *sphere, Vector3 *motion,
                          const Vector3 *start, const Vector3 *end, const Vector3 *delta,
                          Collision::CollisionHitInfo *info);
@@ -81,9 +81,9 @@ class RangeCylinder : public RangeBase {
     bool SweepSphereEndCap(const Sonicteam::System::Geometry::Sphere *sphere, Vector3 *motion,
                            const Vector3 *start, const Vector3 *end, const Vector3 *delta,
                            Collision::CollisionHitInfo *info);
-    bool SweepSphereRim(const Sonicteam::System::Geometry::Sphere *sphere, Vector3 *motion,
-                        const Vector3 *start, const Vector3 *delta,
-                        Collision::CollisionHitInfo *info, float capZ);
+    bool SweepSphereRim(float capZ, const Sonicteam::System::Geometry::Sphere *sphere,
+                        Vector3 *motion, const Vector3 *start, const Vector3 *delta,
+                        Collision::CollisionHitInfo *info);
 
     /* 0x2C */ RangeCylinderShape m_cylinder;
     /* 0x50 */ Matrix34 m_world;

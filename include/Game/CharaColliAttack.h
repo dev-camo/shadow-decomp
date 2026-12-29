@@ -125,9 +125,8 @@ class CharaColliAttack {
         return false;
     }
 
-    /* Lets the attack hit others. The place of damage in the parameter list is inferred: the body
-     * stores the three values in this order, and AttackObject's constructor loads the float between
-     * the two words (USA (GUPE8P) 0x8019954C). */
+    /* Lets the attack hit others. The place of damage in the parameter list is from the North
+     * American Xbox release (0x534C0), which passes all parameters on the stack. */
     void SetAttack(AttackLevel strength, float damage, int kindFlags,
                    AttackCallback hitBeforeCallback, AttackCallback hitAfterCallback) {
         m_attackEnabled = true;

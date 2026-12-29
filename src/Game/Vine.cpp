@@ -745,7 +745,7 @@ void FireBallBlast::Update(float dt) {
                     attack->m_hitBeforeCallback =
                         AttackCallback(boost::bind(&FireBallBlast::OnHitBefore, this, _1));
                 }
-                m_charCollision->m_probe->SetSize(m_radius, -2, 0.0f, 0.0f);
+                m_charCollision->m_probe->SetSize(m_radius, 0.0f, 0.0f, -2);
             }
         }
         break;
@@ -761,7 +761,7 @@ void FireBallBlast::Update(float dt) {
             m_radius = 15.0f;
         }
         if (m_charCollision.get() != 0) {
-            m_charCollision->m_probe->SetSize(m_radius, -2, 0.0f, 0.0f);
+            m_charCollision->m_probe->SetSize(m_radius, 0.0f, 0.0f, -2);
         }
         break;
     case STATE_FINISHED:

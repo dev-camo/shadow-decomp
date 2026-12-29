@@ -295,7 +295,7 @@ void BAGunShip::ResetFromOwner(SetAdapter *owner) {
     }
 
     if (m_charCollision.get() != 0) {
-        m_charCollision->m_probe->SetSize(m_params.radius, -2, 0.0f, m_params.height);
+        m_charCollision->m_probe->SetSize(m_params.radius, 0.0f, m_params.height, -2);
         m_charCollision->DrawDebug();
     }
 }

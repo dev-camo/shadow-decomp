@@ -96,7 +96,7 @@ void BlockChange::Update(float dt) {
             m_owner->GetPosition(&m_position);
             ReadOwner(m_owner);
             m_probe->SetPosition(m_position);
-            m_probe->SetSize(m_params.radius, -2, 0.0f, 0.0f);
+            m_probe->SetSize(m_params.radius, 0.0f, 0.0f, -2);
             m_owner->ClearChanged();
         }
 

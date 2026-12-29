@@ -85,7 +85,7 @@ class SetCollision : public Gadget {
     /* Calls m_charCollision's DrawDebug when m_charCollision is not null. */
     virtual void UpdateDebug(float);
     /* Copies the owner's settings (CopyFromOwner) and, when "form" or "kind" changed, releases
-     * m_charCollision and creates the probe again; then passes "X", -2, "Y" and "Z" to the probe's
+     * m_charCollision and creates the probe again; then passes "X", "Y", "Z" and -2 to the probe's
      * SetSize when m_charCollision is not null. */
     virtual void ResetFromOwner(SetAdapter *owner);
 
@@ -100,7 +100,7 @@ class SetCollision : public Gadget {
      * character info, when there is one, to that of "kind" (CharInfo::ID_CHAOS_CONTROL_CANCEL_ON to
      * ID_NO_INPUT for the kinds of the same names, ID_NONE for the others), wraps the probe in a
      * new GadgetCharCollision, binds the callback of "kind" when it has one of those below and
-     * passes "X", -2, "Y" and "Z" to the probe's SetSize (name inferred). */
+     * passes "X", "Y", "Z" and -2 to the probe's SetSize (name inferred). */
     void CreateCollision();
     /* The collision callback of KIND_NOT_AVAILABLE; it does nothing (name inferred). */
     void OnCollisionNotAvailable(ColliDetectArgs &args);

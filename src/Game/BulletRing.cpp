@@ -92,9 +92,9 @@ void Ring::SetupCollision(Side::Id side, boost::weak_ptr<CharInfo> owner, float 
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
     Angle2 angles = ForwardToAngles(m_motion.velocity);
 
-    m_colli = manager->CreateCylinder(g_zeroVector, Angle3(angles, 0.0f), ROTATE_ORDER_XYZ, 0x40000,
-                                      m_cullingGroup, 0, owner, g_zeroVector, g_zeroRotation,
-                                      ROTATE_ORDER_XYZ, 0.0f, s_radius);
+    m_colli = manager->CreateCylinder(g_zeroVector, 0.0f, s_radius, Angle3(angles, 0.0f),
+                                      ROTATE_ORDER_XYZ, 0x40000, m_cullingGroup, 0, owner,
+                                      g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ);
     m_attack = manager->CreateAttack(m_colli);
 
     boost::shared_ptr<CharaColliAttack> attack(m_attack.lock());
@@ -112,7 +112,7 @@ void Ring::UpdateCollision(const Vector3 &from, const Vector3 &to) {
         Vector3 mid((from + to) * 0.5f);
         float len = Distance(from, to);
         m_colli->SetPosition(mid);
-        m_colli->SetSize(s_radius, static_cast<u32>(-2), 0.0f, 0.5f * len);
+        m_colli->SetSize(s_radius, 0.0f, 0.5f * len, static_cast<u32>(-2));
     }
 }
 

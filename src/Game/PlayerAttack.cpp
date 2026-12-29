@@ -143,7 +143,7 @@ void AttackImpl::End() {
 
 void AttackImpl::SetRadius(float radius) {
     if (m_colli) {
-        m_colli->SetSize(radius, -2, 0.0f, 0.0f);
+        m_colli->SetSize(radius, 0.0f, 0.0f, -2);
     }
 }
 

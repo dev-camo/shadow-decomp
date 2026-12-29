@@ -73,11 +73,11 @@ bool RangeSphere::DetectIntersectionByMyMethods(RangeBase *other, CollisionHitIn
 }
 
 bool RangeSphere::TestLine(const Line *segment, CollisionHitInfo *info) {
-    return TestLineSphere(m_position, segment, info, GetRadius());
+    return TestLineSphere(m_position, GetRadius(), segment, info);
 }
 
 bool RangeSphere::TestVerticalLine(const Line *segment, CollisionHitInfo *info) {
-    return TestVerticalLineSphere(m_position, segment, info, GetRadius());
+    return TestVerticalLineSphere(m_position, GetRadius(), segment, info);
 }
 
 } // namespace Range
@@ -87,8 +87,8 @@ bool RangeSphere::TestVerticalLine(const Line *segment, CollisionHitInfo *info) 
 /* A hit when the segment starts inside the sphere (the normal then points straight up or down,
  * against the segment) or passes within radius of the centre (the hit point is where it enters the
  * sphere). A segment whose ends are at the same height divides by zero, unchecked. */
-bool TestVerticalLineSphere(const Vector3 &center, const Line *segment, CollisionHitInfo *info,
-                            float radius) {
+bool TestVerticalLineSphere(const Vector3 &center, float radius, const Line *segment,
+                            CollisionHitInfo *info) {
     float radiusSq = radius * radius;
     Vector3 closest;
     float distanceSq;
@@ -123,8 +123,8 @@ bool TestVerticalLineSphere(const Vector3 &center, const Line *segment, Collisio
 /* A hit when the segment starts inside the sphere (the normal then points back along the segment)
  * or passes within radius of the centre (the hit point is where its line enters the sphere). A
  * segment of zero length divides by zero, unchecked. */
-bool TestLineSphere(const Vector3 &center, const Line *segment, CollisionHitInfo *info,
-                    float radius) {
+bool TestLineSphere(const Vector3 &center, float radius, const Line *segment,
+                    CollisionHitInfo *info) {
     float radiusSq = radius * radius;
     Vector3 closest;
     float distanceSq = DistanceSquaredToSegment(&center, segment, &closest);
@@ -158,11 +158,11 @@ namespace System {
 namespace Range {
 
 bool RangeSphere::TestSphere(const Sphere &sphere, CollisionHitInfo *info) {
-    return TestSphereSphere(m_position, sphere, info, GetRadius());
+    return TestSphereSphere(m_position, GetRadius(), sphere, info);
 }
 
 bool RangeSphere::SweepSphere(const Sphere *sphere, Vector3 *motion, CollisionHitInfo *info) {
-    return SweepSphereSphere(m_position, sphere, motion, info, GetRadius());
+    return SweepSphereSphere(m_position, GetRadius(), sphere, motion, info);
 }
 
 void RangeSphere::SetTransform(const Vector3 *position, const Angle3 *rotation, RotateOrder order) {
@@ -225,8 +225,8 @@ bool TestRangeSphere(RangeBase *range, RangeBase *other) {
 /* When sphere's centre lies inside the other sphere, it is the hit point, and the normal points
  * away from center or, if the two are the same, is the default one. Otherwise the hit point is on
  * the other sphere's surface, on the side of sphere's centre. */
-bool TestSphereSphere(const Vector3 &center, const Sphere &sphere, CollisionHitInfo *info,
-                      float radius) {
+bool TestSphereSphere(const Vector3 &center, float radius, const Sphere &sphere,
+                      CollisionHitInfo *info) {
     float distanceSq = DistanceSquared(center, sphere.center);
     if (distanceSq < radius * radius) {
         if (info != NULL) {
@@ -261,8 +261,8 @@ bool TestSphereSphere(const Vector3 &center, const Sphere &sphere, CollisionHitI
  * TestSphereSphere, except that a centre exactly on the other sphere's surface counts as inside. A
  * gap in which the squared distance is less than 0.001f greater than the squared sum of the radii
  * counts as an overlap, too. */
-bool SweepSphereSphere(const Vector3 &center, const Sphere *sphere, Vector3 *motion,
-                       CollisionHitInfo *info, float radius) {
+bool SweepSphereSphere(const Vector3 &center, float radius, const Sphere *sphere, Vector3 *motion,
+                       CollisionHitInfo *info) {
     Vector3 offset = sphere->center - center;
     float distanceSq = Dot(offset, offset);
     float reach = radius + sphere->radius;

@@ -67,21 +67,25 @@ CHECK_SIZEOF(RangeSphere, 0x3C);
 } // namespace System
 } // namespace SonicteamUSA
 
-/* The tests against the sphere around center with the given radius (names inferred). RangeCapsule
- * uses them, too, for a capsule of almost no length and for the ends of others, and RangeBox uses
- * the last one for its corners, with the radius 0. Each returns whether there is a hit and stores
- * it in info, which may be null. */
-bool TestLineSphere(const Vector3 &center, const Sonicteam::System::Geometry::Line *segment,
-                    SonicteamUSA::System::Collision::CollisionHitInfo *info, float radius);
+/* The tests against the sphere around center with the given radius (names inferred; the place of
+ * radius among the parameters is from the North American Xbox release, 0x41B50-0x42410).
+ * RangeCapsule uses them, too, for a capsule of almost no length and for the ends of others, and
+ * RangeBox uses the last one for its corners, with the radius 0. Each returns whether there is a
+ * hit and stores it in info, which may be null. */
+bool TestLineSphere(const Vector3 &center, float radius,
+                    const Sonicteam::System::Geometry::Line *segment,
+                    SonicteamUSA::System::Collision::CollisionHitInfo *info);
 /* segment has to be vertical. */
-bool TestVerticalLineSphere(const Vector3 &center, const Sonicteam::System::Geometry::Line *segment,
-                            SonicteamUSA::System::Collision::CollisionHitInfo *info, float radius);
-bool TestSphereSphere(const Vector3 &center, const Sonicteam::System::Geometry::Sphere &sphere,
-                      SonicteamUSA::System::Collision::CollisionHitInfo *info, float radius);
+bool TestVerticalLineSphere(const Vector3 &center, float radius,
+                            const Sonicteam::System::Geometry::Line *segment,
+                            SonicteamUSA::System::Collision::CollisionHitInfo *info);
+bool TestSphereSphere(const Vector3 &center, float radius,
+                      const Sonicteam::System::Geometry::Sphere &sphere,
+                      SonicteamUSA::System::Collision::CollisionHitInfo *info);
 /* sphere moves by motion, which is shortened to the way up to the hit. */
-bool SweepSphereSphere(const Vector3 &center, const Sonicteam::System::Geometry::Sphere *sphere,
-                       Vector3 *motion, SonicteamUSA::System::Collision::CollisionHitInfo *info,
-                       float radius);
+bool SweepSphereSphere(const Vector3 &center, float radius,
+                       const Sonicteam::System::Geometry::Sphere *sphere, Vector3 *motion,
+                       SonicteamUSA::System::Collision::CollisionHitInfo *info);
 
 /* An empty shared pointer (USA (GUPE8P) 0x805EE0A0; name inferred). CharaColliBase::CreateRange and
  * RangeTriangle's constructors make the weak owner of their ranges from it, so those ranges have no

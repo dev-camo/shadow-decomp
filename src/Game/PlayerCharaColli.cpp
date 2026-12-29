@@ -770,9 +770,9 @@ PlayerCharaColliImpl::PlayerCharaColliImpl(const boost::shared_ptr<PlayerBase> &
     : m_player(player), m_attackCount(0) {
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
     m_collision =
-        manager->CreateCapsule(Vector3(0.0f, 0.0f, 0.0f), g_zeroRotation, ROTATE_ORDER_XYZ, 0x302,
-                               CULLING_GROUP_PLAYER, 0, m_player, g_zeroVector, g_zeroRotation,
-                               ROTATE_ORDER_XYZ, 10.0f, 1.1f * m_player->GetRadius());
+        manager->CreateCapsule(Vector3(0.0f, 0.0f, 0.0f), 10.0f, 1.1f * m_player->GetRadius(),
+                               g_zeroRotation, ROTATE_ORDER_XYZ, 0x302, CULLING_GROUP_PLAYER, 0,
+                               m_player, g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ);
     m_attack = manager->CreateAttack(m_collision);
     boost::shared_ptr<CharaColliAttack> attack = m_attack.lock();
     if (attack) {
@@ -889,7 +889,7 @@ void PlayerCharaColliImpl::Update() {
     m_collision->SetPosition(midPos);
     m_collision->SetRotation(rot);
     radius = m_player->m_radius;
-    m_collision->SetSize(1.1f * radius, -2, 0.0f, delta.Length() / 2.0f);
+    m_collision->SetSize(1.1f * radius, 0.0f, delta.Length() / 2.0f, -2);
 }
 
 void PlayerCharaColliImpl::SetTouchFilter(const boost::weak_ptr<CharInfo> &info) {

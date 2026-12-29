@@ -891,7 +891,7 @@ void GadgetModelInfo::SetCollisionSize(int id, int selector, float x, float y, f
     for (std::list<CollisionEntry>::iterator it = m_collisions.begin(); it != m_collisions.end();
          ++it) {
         if (id == it->setting->id) {
-            it->collision->SetSize(x, selector, y, z);
+            it->collision->SetSize(x, y, z, selector);
         }
     }
 }

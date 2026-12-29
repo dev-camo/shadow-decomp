@@ -33,7 +33,7 @@ CommandCollision::CommandCollision(Task *parent, SetAdapter *owner, int group)
         m_charCollision = CreateGadgetCharCollision(probe);
         m_charCollision->m_collisionCallback =
             GadgetColliDetectCallback(boost::bind(&CommandCollision::OnColliDetect, this, _1));
-        m_charCollision->m_probe->SetSize(m_params.m_x, -2, m_params.m_y, m_params.m_z);
+        m_charCollision->m_probe->SetSize(m_params.m_x, m_params.m_y, m_params.m_z, -2);
     }
 
     ReadOwner(owner);
@@ -75,7 +75,7 @@ void CommandCollision::UpdateDebug(float dt) {
 void CommandCollision::ResetFromOwner(SetAdapter *owner) {
     ReadOwner(owner);
     if (m_charCollision.get() != 0) {
-        m_charCollision->m_probe->SetSize(m_params.m_x, -2, m_params.m_y, m_params.m_z);
+        m_charCollision->m_probe->SetSize(m_params.m_x, m_params.m_y, m_params.m_z, -2);
         m_charCollision->DrawDebug();
     }
 }

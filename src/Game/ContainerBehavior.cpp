@@ -95,7 +95,7 @@ void ContainerBehavior::Update() {
         /* Half the height above the ground. */
         float halfHeight = 0.5f * (m_state.m_position.y - m_state.field_0x1C);
         if (halfHeight > 0.0f) {
-            m_charCollision->m_probe->SetSize(10.0f, -2, halfHeight, 10.0f);
+            m_charCollision->m_probe->SetSize(10.0f, halfHeight, 10.0f, -2);
         }
 
         Vector3 offset(0.0f, -halfHeight, 0.0f);
