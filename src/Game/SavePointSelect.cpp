@@ -19,7 +19,7 @@
 #include "Game/StageActionManager.h"
 #include "Game/SaveMessageManager.h"
 #include "Game/StageStatus.h"
-#include "Game/UnkManager_80117578.h"
+#include "Game/ResultManager.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
 #include "Game/SoundId.h"
@@ -438,8 +438,7 @@ void SavePointSelectImpl::OnDraw(RednerDrawArgs &args) {
 
 /* Whether saving cannot go on: the opposite of SavePoint::CanSave without its first test. */
 bool SavePointSelectImpl::IsSaveBlocked() {
-    if (!Singleton<UnkManager_80117578, CreateStatic<UnkManager_80117578> >::Instance()
-             ->IsFinished()) {
+    if (!Singleton<ResultManager, CreateStatic<ResultManager> >::Instance()->IsFinished()) {
         return true;
     }
     if (StageActionManager::Instance()->m_actionId == StageAction::Goal) {

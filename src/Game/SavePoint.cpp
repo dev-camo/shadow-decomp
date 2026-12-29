@@ -30,7 +30,7 @@
 #include "Game/StageStatus.h"
 #include "Game/SwitchManager.h"
 #include "Game/SaveMessageManager.h"
-#include "Game/UnkManager_80117578.h"
+#include "Game/ResultManager.h"
 #include "Game/TPauseManager.h"
 #include "Game/Singleton.h"
 #include "Game/AudioManager.h"
@@ -331,8 +331,7 @@ bool SavePoint::CanSave() {
         return false;
     }
 
-    if (!Singleton<UnkManager_80117578, CreateStatic<UnkManager_80117578> >::Instance()
-             ->IsFinished()) {
+    if (!Singleton<ResultManager, CreateStatic<ResultManager> >::Instance()->IsFinished()) {
         return false;
     }
 

@@ -51,7 +51,7 @@ class RP_Light {
     /* Sets the flags (RpLightFlag) of the RenderWare light; false without a light. */
     bool SetFlag(RwUInt32 flag);
 
-    /* UnkLightType_80047D10; -1 before a light is created and after DestroyLight. */
+    /* LightType; -1 before a light is created and after DestroyLight. */
     /* 0x00 */ s8 m_type;
     /* 0x01 */ s8 m_index;
     /* The flags (RpLightFlag) that SetFlag gave the RenderWare light last. Both constructors set
@@ -80,9 +80,9 @@ static REGLIGHT_STRUCT NormalLight = {
 static REGLIGHT_STRUCT IgnoreLight = {
     {1.0f, 1.0f, 1.0f, 1.0f}, {0.0f, 0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 1.0f}, {0, 0}};
 
-/* The RenderWare light type of each UnkLightType_80047D10, sign-extended when it is passed on:
- * RpLightCreate keeps only the low byte. */
-static s8 RPLightType[UNK_LIGHT_TYPE_COUNT] = {
+/* The RenderWare light type of each LightType, sign-extended when it is passed on: RpLightCreate
+ * keeps only the low byte. */
+static s8 RPLightType[LIGHT_TYPE_COUNT] = {
     rpLIGHTAMBIENT, rpLIGHTDIRECTIONAL, static_cast<s8>(rpLIGHTPOINT), static_cast<s8>(rpLIGHTSPOT),
     static_cast<s8>(rpLIGHTSPOTSOFT)};
 
@@ -106,7 +106,7 @@ inline bool RP_Light::SetPosition(RwV3d *position) {
     if (m_light == NULL) {
         return false;
     }
-    if (m_type == UNK_LIGHT_AMBIENT || m_type == UNK_LIGHT_DIRECTIONAL) {
+    if (m_type == LIGHT_TYPE_AMBIENT || m_type == LIGHT_TYPE_DIRECTIONAL) {
         return false;
     }
     /* Copied member by member: a struct assignment calls RwV3d's implicit operator=, and at
@@ -117,7 +117,7 @@ inline bool RP_Light::SetPosition(RwV3d *position) {
     pos->y = position->y;
     pos->z = position->z;
     RwFrame *frame = RpLightGetFrame(m_light);
-    if (m_type == UNK_LIGHT_POINT) {
+    if (m_type == LIGHT_TYPE_POINT) {
         RwFrameTranslate(frame, pos, rwCOMBINEREPLACE);
     } else {
         RwFrameRotate(frame, &Xaxis, m_angleX, rwCOMBINEREPLACE);
@@ -131,7 +131,7 @@ inline bool RP_Light::SetAngle(f32 angleX, f32 angleY) {
     if (m_light == NULL) {
         return false;
     }
-    if (m_type == UNK_LIGHT_AMBIENT || m_type == UNK_LIGHT_POINT) {
+    if (m_type == LIGHT_TYPE_AMBIENT || m_type == LIGHT_TYPE_POINT) {
         return false;
     }
     m_angleX = angleX;
@@ -139,7 +139,7 @@ inline bool RP_Light::SetAngle(f32 angleX, f32 angleY) {
     RwFrame *frame = RpLightGetFrame(m_light);
     RwFrameRotate(frame, &Xaxis, angleX, rwCOMBINEREPLACE);
     RwFrameRotate(frame, &Yaxis, angleY, rwCOMBINEPOSTCONCAT);
-    if (m_type != UNK_LIGHT_DIRECTIONAL) {
+    if (m_type != LIGHT_TYPE_DIRECTIONAL) {
         RwFrameTranslate(frame, &m_position, rwCOMBINEPOSTCONCAT);
     }
     return true;
@@ -149,7 +149,7 @@ inline bool RP_Light::SetRadius(f32 radius) {
     if (m_light == NULL) {
         return false;
     }
-    if (m_type == UNK_LIGHT_AMBIENT || m_type == UNK_LIGHT_DIRECTIONAL) {
+    if (m_type == LIGHT_TYPE_AMBIENT || m_type == LIGHT_TYPE_DIRECTIONAL) {
         return false;
     }
     m_radius = radius;
@@ -161,7 +161,7 @@ inline bool RP_Light::SetConeAngle(f32 angle) {
     if (m_light == NULL) {
         return false;
     }
-    if (m_type == UNK_LIGHT_SPOT || m_type == UNK_LIGHT_SOFT_SPOT) {
+    if (m_type == LIGHT_TYPE_SPOT || m_type == LIGHT_TYPE_SOFT_SPOT) {
         m_coneAngle = angle;
         RpLightSetConeAngle(m_light, m_coneAngle);
         return true;
@@ -252,14 +252,14 @@ inline void CLIGHT::AssignData(REGLIGHT_STRUCT *data) {
 }
 
 bool CLIGHT::CreateRegularLight() {
-    RP_Light *light = new RP_Light(UNK_LIGHT_AMBIENT);
+    RP_Light *light = new RP_Light(LIGHT_TYPE_AMBIENT);
     if (light != NULL) {
         m_lights[0] = light;
     } else {
         return false;
     }
 
-    light = new RP_Light(UNK_LIGHT_DIRECTIONAL);
+    light = new RP_Light(LIGHT_TYPE_DIRECTIONAL);
     if (light != NULL) {
         m_lights[1] = light;
     } else {
@@ -419,10 +419,10 @@ RP_Light::RP_Light(s8 index) {
     m_index = index;
     m_type = -1;
     m_light = NULL;
-    if (m_index == UNK_LIGHT_AMBIENT) {
-        CreateLight(UNK_LIGHT_AMBIENT);
-    } else if (m_index == UNK_LIGHT_DIRECTIONAL) {
-        CreateLight(UNK_LIGHT_DIRECTIONAL);
+    if (m_index == LIGHT_TYPE_AMBIENT) {
+        CreateLight(LIGHT_TYPE_AMBIENT);
+    } else if (m_index == LIGHT_TYPE_DIRECTIONAL) {
+        CreateLight(LIGHT_TYPE_DIRECTIONAL);
     }
     m_flag = rpLIGHTLIGHTATOMICS | rpLIGHTLIGHTWORLD;
 }
@@ -442,7 +442,7 @@ RP_Light::~RP_Light() {
 }
 
 RpLight *RP_Light::CreateLight(s8 type) {
-    if (type >= UNK_LIGHT_TYPE_COUNT || type < 0) {
+    if (type >= LIGHT_TYPE_COUNT || type < 0) {
         return NULL;
     }
     if (m_light != NULL) {
@@ -450,7 +450,7 @@ RpLight *RP_Light::CreateLight(s8 type) {
     }
     m_light = RpLightCreate(RPLightType[type]);
     if (m_light != NULL) {
-        if (type != UNK_LIGHT_AMBIENT) {
+        if (type != LIGHT_TYPE_AMBIENT) {
             RwFrame *frame = RwFrameCreate();
             if (frame == NULL) {
                 //! @bug DestroyLight leaves m_light pointing to the destroyed light, and the caller
@@ -473,7 +473,7 @@ RpLight *RP_Light::CreateLightFromTable(RP_LightInfo *info) {
     }
     m_light = RpLightCreate(RPLightType[info->type]);
     if (m_light != NULL) {
-        if (info->type != UNK_LIGHT_AMBIENT) {
+        if (info->type != LIGHT_TYPE_AMBIENT) {
             RwFrame *frame = RwFrameCreate();
             if (frame == NULL) {
                 //! @bug DestroyLight leaves m_light pointing to the destroyed light, and the caller

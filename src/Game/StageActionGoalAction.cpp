@@ -21,7 +21,7 @@
 #include "Game/CharacterResourceManager.h"
 #include "Game/StageStatus.h"
 #include "Game/MessageManager.h"
-#include "Game/UnkManager_80117578.h"
+#include "Game/ResultManager.h"
 #include "Game/EventMovieManager.h"
 #include "Game/TMessageDisp.h"
 #include "Game/TBlockManage.h"
@@ -206,27 +206,23 @@ void GoalAction::Update() {
             } else if (!g_gameState.currentStage.isTwoPlayer) {
                 if (g_gameState.currentStage.isBoss) {
                     Sonicteam::System::Singleton<
-                        UnkManager_80117578,
-                        Sonicteam::System::CreateStatic<UnkManager_80117578> >::Instance()
+                        ResultManager, Sonicteam::System::CreateStatic<ResultManager> >::Instance()
                         ->Open(ResultTask::TYPE_BOSS);
                 } else {
                     switch (m_missionType) {
                     case Mission::Type::Dark:
-                        Sonicteam::System::Singleton<
-                            UnkManager_80117578,
-                            Sonicteam::System::CreateStatic<UnkManager_80117578> >::Instance()
+                        Sonicteam::System::Singleton<ResultManager, Sonicteam::System::CreateStatic<
+                                                                        ResultManager> >::Instance()
                             ->Open(ResultTask::TYPE_DARK);
                         break;
                     case Mission::Type::Hero:
-                        Sonicteam::System::Singleton<
-                            UnkManager_80117578,
-                            Sonicteam::System::CreateStatic<UnkManager_80117578> >::Instance()
+                        Sonicteam::System::Singleton<ResultManager, Sonicteam::System::CreateStatic<
+                                                                        ResultManager> >::Instance()
                             ->Open(ResultTask::TYPE_HERO);
                         break;
                     case Mission::Type::Normal:
-                        Sonicteam::System::Singleton<
-                            UnkManager_80117578,
-                            Sonicteam::System::CreateStatic<UnkManager_80117578> >::Instance()
+                        Sonicteam::System::Singleton<ResultManager, Sonicteam::System::CreateStatic<
+                                                                        ResultManager> >::Instance()
                             ->Open(ResultTask::TYPE_NORMAL);
                         break;
                     }
@@ -254,8 +250,8 @@ void GoalAction::Update() {
         }
         break;
     case STATE_WAIT_RESULT:
-        if (Sonicteam::System::Singleton<UnkManager_80117578, Sonicteam::System::CreateStatic<
-                                                                  UnkManager_80117578> >::Instance()
+        if (Sonicteam::System::Singleton<
+                ResultManager, Sonicteam::System::CreateStatic<ResultManager> >::Instance()
                 ->IsFinished()) {
             static const RwRGBA s_black = {0, 0, 0, 0};
             SetFadeColor(&s_black);
@@ -287,8 +283,7 @@ void GoalAction::Update() {
                 g_gameState.sequence.canSkipEvent = true;
                 EventControl::Instance()->RequestSkip();
                 Sonicteam::System::Singleton<
-                    UnkManager_80117578,
-                    Sonicteam::System::CreateStatic<UnkManager_80117578> >::Instance()
+                    ResultManager, Sonicteam::System::CreateStatic<ResultManager> >::Instance()
                     ->Close();
             } else if (m_timer > 3 && EventControl::Instance()->m_manager == 0) {
                 if (StageTriggerEvent::Instance()->StartEvent(EVENT_MOVIE_POST_STAGE)) {

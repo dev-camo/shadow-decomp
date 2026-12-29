@@ -59,7 +59,7 @@
 #include "Game/UnkObject_801E59B8.h"
 #include "Game/Vibration.h"
 #include "Game/Singleton.h"
-#include "Game/UnkManager_80117578.h"
+#include "Game/ResultManager.h"
 #include "Game/TTextureChangeManager.h"
 #include "Game/StageActionManager.h"
 #include "Game/MessageManager.h"
@@ -280,7 +280,7 @@ bool StageManager::stageFinalize() {
         record->finish();
     }
     ResetStageCollisionEffect();
-    Singleton<UnkManager_80117578, CreateStatic<UnkManager_80117578> >::Instance()->Close();
+    Singleton<ResultManager, CreateStatic<ResultManager> >::Instance()->Close();
     Singleton<SaveMessageManager, CreateStatic<SaveMessageManager> >::Instance()
         ->ClearMessageDisp();
     MessageManager::Instance()->Close();

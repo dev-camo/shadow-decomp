@@ -11,19 +11,19 @@ class RP_Light;
 
 /* The light types of RP_LightInfo::type (names inferred from the RenderWare light type that each
  * one creates, through the table RPLightType in Game/CLIGHT.cpp). */
-enum UnkLightType_80047D10 {
-    UNK_LIGHT_AMBIENT = 0,
-    UNK_LIGHT_DIRECTIONAL = 1,
-    UNK_LIGHT_POINT = 2,
-    UNK_LIGHT_SPOT = 3,
-    UNK_LIGHT_SOFT_SPOT = 4,
-    UNK_LIGHT_TYPE_COUNT = 5
+enum LightType {
+    LIGHT_TYPE_AMBIENT = 0,
+    LIGHT_TYPE_DIRECTIONAL = 1,
+    LIGHT_TYPE_POINT = 2,
+    LIGHT_TYPE_SPOT = 3,
+    LIGHT_TYPE_SOFT_SPOT = 4,
+    LIGHT_TYPE_COUNT = 5
 };
 
 /* The description of a light that CLIGHT::CreateSpecialLight creates (member names inferred from
  * the light members they set). The angles are in degrees, for RwFrameRotate. */
 struct RP_LightInfo {
-    /* 0x00 */ s8 type; /* UnkLightType_80047D10 */
+    /* 0x00 */ s8 type; /* LightType */
     /* 0x04 */ RwRGBAReal color;
     /* 0x14 */ f32 angleX;
     /* 0x18 */ f32 angleY;

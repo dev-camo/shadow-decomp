@@ -11,7 +11,7 @@
 #include "Game/GameState.h"
 #include "Game/Render.h"
 #include "Game/StageStatus.h"
-#include "Game/UnkManager_80117578.h"
+#include "Game/ResultManager.h"
 #include "Game/TCsdSystem.h"
 #include "Game/AudioManager.h"
 #include "Game/SoundId.h"
@@ -842,13 +842,13 @@ void ResultTask::ComputeTotal() {
     }
 }
 
-bool UnkManager_80117578::Open(int type) {
+bool ResultManager::Open(int type) {
     Close();
     m_task = new ResultTask(RenderLevelManager::Instance()->GetLevel(RenderLevel_Sprite), type);
     return true;
 }
 
-bool UnkManager_80117578::IsFinished() {
+bool ResultManager::IsFinished() {
     if (m_task != 0) {
         ResultTask *task = dynamic_cast<ResultTask *>(m_task);
         if (task != 0) {

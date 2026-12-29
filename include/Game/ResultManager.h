@@ -1,19 +1,16 @@
-#ifndef GAME_UNKMANAGER_80117578_H
-#define GAME_UNKMANAGER_80117578_H
+#ifndef GAME_RESULTMANAGER_H
+#define GAME_RESULTMANAGER_H
 
 #include "Game/Task.h"
 #include "layout_check.h"
 
-/* The object that the singleton accessor Sonicteam::System::Singleton<UnkManager_80117578, ...>::
- * Instance (USA (GUPE8P) 0x80117578, kept in Game/SavePoint.cpp with its creating function at
- * 0x801175AC and called from other units) returns (placeholder name after that address; the
- * original class is unknown; method and member names inferred). Only the task pointer at 0x0 is
- * known. Open, IsFinished and Close are confirmed as member functions (receiving this in ecx) in
- * the North American Xbox release (0x286FF0, 0x286210 and 0x16FB30, with Close also expanded in
- * Open at 0x287009). */
-class UnkManager_80117578 {
+/* Opens and closes the result screen (names inferred). The accessor of its singleton is at USA
+ * (GUPE8P) 0x80117578, in Game/SavePoint.cpp. Open, IsFinished and Close are confirmed as member
+ * functions (receiving this in ecx) in the North American Xbox release (0x286FF0, 0x286210 and
+ * 0x16FB30, with Close also expanded in Open at 0x287009). */
+class ResultManager {
   public:
-    UnkManager_80117578() : m_task(0) {}
+    ResultManager() : m_task(0) {}
 
     /* Finishes m_task when set and clears it (USA 0x80177FA4; name inferred). */
     void Close() {
@@ -34,6 +31,6 @@ class UnkManager_80117578 {
 
     /* 0x0 */ Task *m_task;
 };
-CHECK_SIZEOF(UnkManager_80117578, 0x4);
+CHECK_SIZEOF(ResultManager, 0x4);
 
 #endif
