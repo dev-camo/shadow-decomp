@@ -252,9 +252,9 @@ class BossCtrlUnit_PlayCameraMotion : public BossCtrlUnit {
 CHECK_SIZEOF(BossCtrlUnit_PlayCameraMotion, 0x54);
 
 /* BossCtrlUnit_DamageEff: constructor at 0x80292528. It sets m_phase to PHASE_POST_MODE and passes
- * the variables' m_render and m_materialParam with four float constants to fn_80336888. The Egg
- * Mecha's damage callback creates one for each hit (0x802A63CC). The region from 0xC is not set by
- * the constructor and not mapped. */
+ * the variables' m_render and m_materialParam with four float constants to CreateMaterialBlink.
+ * The Egg Mecha's damage callback creates one for each unblocked hit (0x802A63CC). The region
+ * from 0xC is not set by the constructor and not mapped. */
 class BossCtrlUnit_DamageEff : public BossCtrlUnit {
   public:
     BossCtrlUnit_DamageEff(BossVarParam *param);

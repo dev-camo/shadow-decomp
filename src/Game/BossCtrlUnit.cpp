@@ -92,10 +92,10 @@ bool BossModeCtrlUnit::Update(float arg) {
     return false;
 }
 
-/* Starts a one-second red blink of the boss model (fn_80336888) under its render task. */
+/* Starts a one-second red blink of the boss model (CreateMaterialBlink) under its render task. */
 BossCtrlUnit_DamageEff::BossCtrlUnit_DamageEff(BossVarParam *param) : BossCtrlUnit(param) {
     m_phase = PHASE_POST_MODE;
-    fn_80336888(m_param->m_render, m_param->m_materialParam, 1.0f, 0.0f, 0.0f, 1.0f);
+    CreateMaterialBlink(m_param->m_render, m_param->m_materialParam, 1.0f, 0.0f, 0.0f, 1.0f);
 }
 
 BossCtrlUnit_DamageEff::~BossCtrlUnit_DamageEff() {}

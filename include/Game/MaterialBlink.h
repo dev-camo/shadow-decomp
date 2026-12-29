@@ -4,14 +4,15 @@
 class Task;
 struct MaterialParam;
 
-extern "C" {
 /* Creates a MaterialBlinkTask under parent that blinks parameters' colour in (red, green, blue)
  * for time seconds and returns it, or null when the allocation fails (behaviour from its body;
- * placeholder name). parameters must stay alive until the task is destroyed: its destructor
- * resets the colour. The EggLastMech boss passes the parameters of its model's part 0 and
- * DiablonPartsBody its Diablon's m_materialParam, both with (1, 0, 0) for 1 second. */
-Task *fn_80336888(Task *parent, MaterialParam *parameters, float red, float green, float blue,
-                  float time);
-}
+ * name inferred; confirmed cdecl, free or static member function, in the North American Xbox
+ * release at 0x58640). parameters must stay alive until the task is destroyed: its destructor
+ * resets the colour. BossCtrlUnit_DamageEff passes m_param->m_render and m_param->m_materialParam,
+ * Diablon::Parts::Body passes m_diablon->m_controller and &m_diablon->m_materialParam, and
+ * EggLastMech passes m_task and its model's part 0 material parameters, all with (1, 0, 0) for 1
+ * second. */
+Task *CreateMaterialBlink(Task *parent, MaterialParam *parameters, float red, float green,
+                          float blue, float time);
 
 #endif
