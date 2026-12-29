@@ -27,14 +27,14 @@ namespace Container {
  * - Its model comes from the file CONTAINERSECRET.BIN and Initialize loads it once; it has no model
  *   parameter, so Reset never reloads the model.
  * - Its one parameter is "weapon" (m_weapon). It passes MODEL_INDEX where ContainerNormal passes
- *   its "model" parameter (fn_8027B338, fn_80254384 and SpawnContainerDebris), SELECT_SECRET (see
- *   Game/ContainerSpawn.h) and m_weapon where ContainerNormal passes its "select" and "value"
- *   parameters (fn_8027B338, fn_80254384 and SpawnContainerContents), and
- *   SCORE_CONTAINER_WEAPON_SPECIAL where ContainerNormal passes GetScoreId() (fn_8027B338,
- *   fn_80254384 and AddScore).
+ *   its "model" parameter (CreateThrowContainer, CreateVacuumContainer and SpawnContainerDebris),
+ *   SELECT_SECRET (see Game/ContainerSpawn.h) and m_weapon where ContainerNormal passes its
+ *   "select" and "value" parameters (CreateThrowContainer, CreateVacuumContainer and
+ *   SpawnContainerContents), and SCORE_CONTAINER_WEAPON_SPECIAL where ContainerNormal passes
+ *   GetScoreId() (CreateThrowContainer, CreateVacuumContainer and AddScore).
  * - A PickupCommand only keeps the picker; it does not record the command's other values.
  * - A ThrowCommand does not call the model's DisableAllCollisionSettings before it hands the model
- *   to fn_8027B338; the update in STATE_BROKEN calls it before SpawnDebris.
+ *   to CreateThrowContainer; the update in STATE_BROKEN calls it before SpawnDebris.
  * The methods that Container.h describes for ContainerNormal do the same here unless their comments
  * below say otherwise. Method, member and constant names are inferred, and so are the parameters'
  * pointer, reference and const spellings. */
@@ -140,11 +140,12 @@ class ContainerSecret : public GadgetPickup::PickupBase {
      *   matrix's rotation applied to (0, 100, -150); takes the grab matrix's angles (GetRotZXY) and
      *   passes the thrower, the model, MODEL_INDEX, SELECT_SECRET, m_weapon, m_charInfo's position,
      *   the angles, m_charInfo's velocity, field_0xAC * field_0xA8, SCORE_CONTAINER_WEAPON_SPECIAL
-     *   and 0, 1 and 600 units to fn_8027B338; then releases the model and enters STATE_THROWN.
+     *   and 0, 1 and 600 units to CreateThrowContainer; then releases the model and enters
+     *   STATE_THROWN.
      * - VacuumCommand, in STATE_WAITING: calls the model's DisableAllCollisionSettings, passes the
      *   command, the model, MODEL_INDEX, SELECT_SECRET, m_weapon, the container's own position and
-     *   rotation and SCORE_CONTAINER_WEAPON_SPECIAL to fn_80254384, releases the model and enters
-     *   STATE_VACUUMED.
+     *   rotation and SCORE_CONTAINER_WEAPON_SPECIAL to CreateVacuumContainer, releases the model
+     *   and enters STATE_VACUUMED.
      * Other commands, and these ones in other states, only get the flag bit. */
     void OnCommand(CharCommand &command);
 

@@ -65,11 +65,11 @@ class VacuumObject {
     virtual void Update(float dt);
     /* VacuumObject's two following implementations are empty. In the North American Xbox release
      * the first one (0x669F0) says that Shoot has to be implemented. VacuumContainer::Container's
-     * override of it passes its argument on as a pointer to a vector (see fn_8027B3E8), so the
-     * parameter type is inferred from that. OnArrived (name inferred) is called by
-     * VacuumObjectTask::Update when FLAG_ARRIVED is set for KIND_ABSORB_UNTRACKED and
-     * KIND_ABSORB, right before Finish(); subclasses override it to deliver their effect on
-     * arrival (VacuumCityBombSmall's override is empty). */
+     * override of it passes its argument on as a pointer to a vector (see
+     * CreateThrowVacuumContainer), so the parameter type is inferred from that. OnArrived (name
+     * inferred) is called by VacuumObjectTask::Update when FLAG_ARRIVED is set for
+     * KIND_ABSORB_UNTRACKED and KIND_ABSORB, right before Finish(); subclasses override it to
+     * deliver their effect on arrival (VacuumCityBombSmall's override is empty). */
     virtual void Shoot(const Vector3 *velocity);
     virtual void OnArrived();
     /* Returns whether the pull source is still live (name inferred): true while m_impl->m_weapon
@@ -151,10 +151,10 @@ extern const float lbl_805F72B0;
 /* -1080 degrees in radians (-1080 * (pi / 180), that is -6 pi: three turns backwards), set at
  * startup by the static initialiser of VacuumObject's file (0x80238A4C). VacuumContainer::Container
  * uses it as the spin rate of its model (m_spin advances by dt times it times a factor in [0, 1];
- * use inferred) and passes it to fn_8027B3E8. It is a const float set by a static initialiser, the
- * same kind of object as s_scale and s_yaw in the container's file. The const also shows in the
- * code: Container's Shoot loads it ahead of the store of its stack argument, which this
- * compiler does for a const object only. */
+ * use inferred) and passes it to CreateThrowVacuumContainer. It is a const float set by a static
+ * initialiser, the same kind of object as s_scale and s_yaw in the container's file. The const
+ * also shows in the code: Container's Shoot loads it ahead of the store of its stack argument,
+ * which this compiler does for a const object only. */
 extern const float lbl_805EFEE8;
 
 #endif

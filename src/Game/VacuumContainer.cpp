@@ -1,7 +1,7 @@
 /* VacuumContainer::Container, the CONTAINER gadget's model while a character pulls it in (class
- * described in Game/VacuumContainer.h), and fn_80254384, which creates it. File name inferred from
- * the class's namespace. Definitions are in reverse address order (deferred inlining emits
- * functions last-defined first). */
+ * described in Game/VacuumContainer.h), and CreateVacuumContainer, which creates it. File name
+ * inferred from the class's namespace. Definitions are in reverse address order (deferred inlining
+ * emits functions last-defined first). */
 #include "Game/VacuumContainer.h"
 #include "Game/AngleConversion.h"
 #include "Game/GadgetModelInfo.h"
@@ -80,8 +80,8 @@ void Container::Shoot(const Vector3 *velocity) {
 
     GetRotZXY(&angles, &matrix);
 
-    fn_8027B3E8(GetOwner(), m_model, m_modelIndex, m_select, m_value, GetPosition(), &angles,
-                velocity, m_scoreId, lbl_805EFEE8, s_scale);
+    CreateThrowVacuumContainer(GetOwner(), m_model, m_modelIndex, m_select, m_value, GetPosition(),
+                               &angles, velocity, m_scoreId, lbl_805EFEE8, s_scale);
 }
 
 Matrix34 Container::GetTargetMatrix() {
@@ -146,9 +146,9 @@ void Container::UpdateModelMatrix() {
 
 } // namespace VacuumContainer
 
-void fn_80254384(VacuumCommand *command, const boost::shared_ptr<GadgetModelInfo> &model,
-                 int modelIndex, Select select, int value, const Vector3 *position,
-                 const Angle3 *rotation, ScoreId scoreId) {
+void CreateVacuumContainer(VacuumCommand *command, const boost::shared_ptr<GadgetModelInfo> &model,
+                           int modelIndex, Select select, int value, const Vector3 *position,
+                           const Angle3 *rotation, ScoreId scoreId) {
     VacuumContainer::Container *container =
         new VacuumContainer::Container(command, model, modelIndex, select, value, scoreId);
     boost::shared_ptr<VacuumObject> object = boost::shared_ptr<VacuumObject>(container);

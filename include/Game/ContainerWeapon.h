@@ -39,15 +39,16 @@ CHECK_SIZEOF(ContainerWeaponParams, 0x8);
  * gadget's Container::ContainerNormal (see Game/Container.h), whose states, flags and commands it
  * shares, with these differences (behaviour inferred from the code):
  * - Its model comes from CONTAINERWEAPON.BIN, and its model index is its "kind" parameter.
- * - Where ContainerNormal passes its "select" and "value" parameters (fn_8027B338, fn_80254384 and
- *   SpawnContainerContents) it passes SELECT_WEAPON (see Game/ContainerSpawn.h) and its "weapon"
- *   parameter, and where ContainerNormal passes GetScoreId() (fn_8027B338, fn_80254384 and
- *   AddScore) it passes SCORE_CONTAINER_WEAPON.
+ * - Where ContainerNormal passes its "select" and "value" parameters (CreateThrowContainer,
+ *   CreateVacuumContainer and SpawnContainerContents) it passes SELECT_WEAPON (see
+ *   Game/ContainerSpawn.h) and its "weapon" parameter, and where ContainerNormal passes
+ *   GetScoreId() (CreateThrowContainer, CreateVacuumContainer and AddScore) it passes
+ *   SCORE_CONTAINER_WEAPON.
  * - Initialize does not copy the owner's parameters; only Reset does.
  * - Of a PickupCommand's data it keeps only the picker; it does not record the command's other
  *   values.
  * - A ThrowCommand does not call the model's DisableAllCollisionSettings before it hands the model
- *   to fn_8027B338.
+ *   to CreateThrowContainer.
  * - ReleaseModel calls the model's DisableAllCollisionSettings and DeleteAllModels without testing
  *   the model pointer.
  * The methods that Container.h describes for ContainerNormal do the same here unless their comments
@@ -145,11 +146,11 @@ class ContainerWeapon : public GadgetPickup::PickupBase {
      *   m_behavior; enters STATE_PICKED and sets FLAG_MOVING and FLAG_PICKED.
      * - ThrowCommand, in STATE_HELD: as ContainerNormal's, but without the call of the model's
      *   DisableAllCollisionSettings, and with m_params.kind, SELECT_WEAPON, m_params.weapon and
-     *   SCORE_CONTAINER_WEAPON for fn_8027B338.
+     *   SCORE_CONTAINER_WEAPON for CreateThrowContainer.
      * - VacuumCommand, in STATE_WAITING: calls the model's DisableAllCollisionSettings, passes the
      *   command, the model, m_params.kind, SELECT_WEAPON, m_params.weapon, the container's own
-     *   position and rotation and SCORE_CONTAINER_WEAPON to fn_80254384, releases the model and
-     *   enters STATE_VACUUMED.
+     *   position and rotation and SCORE_CONTAINER_WEAPON to CreateVacuumContainer, releases the
+     *   model and enters STATE_VACUUMED.
      * Other commands, and these ones in other states, only get the flag bit. */
     void OnCommand(CharCommand &command);
 

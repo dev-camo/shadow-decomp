@@ -223,10 +223,10 @@ void ContainerNormal::OnCommand(CharCommand &command) {
             GetRotZXY(&angles, &m_grabMatrix);
 
             Vector3 acceleration = field_0xAC * field_0xA8;
-            fn_8027B338(thrown.m_thrower, m_model, m_params.model,
-                        static_cast<Select>(m_params.select), m_params.value,
-                        &m_charInfo->m_position, &angles, &m_charInfo->m_velocity, acceleration,
-                        GetScoreId(), 0.0f, 1.0f, MetersToUnits(60.0f));
+            CreateThrowContainer(thrown.m_thrower, m_model, m_params.model,
+                                 static_cast<Select>(m_params.select), m_params.value,
+                                 &m_charInfo->m_position, &angles, &m_charInfo->m_velocity,
+                                 acceleration, GetScoreId(), 0.0f, 1.0f, MetersToUnits(60.0f));
             m_model.reset();
             m_state = STATE_THROWN;
         }
@@ -254,8 +254,9 @@ void ContainerNormal::OnCommand(CharCommand &command) {
             VacuumCommand &vacuum = static_cast<VacuumCommand &>(command);
 
             m_model->DisableAllCollisionSettings();
-            fn_80254384(&vacuum, m_model, m_params.model, static_cast<Select>(m_params.select),
-                        m_params.value, &m_position, &m_rotation, GetScoreId());
+            CreateVacuumContainer(&vacuum, m_model, m_params.model,
+                                  static_cast<Select>(m_params.select), m_params.value, &m_position,
+                                  &m_rotation, GetScoreId());
             m_model.reset();
             m_state = STATE_VACUUMED;
         }
