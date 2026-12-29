@@ -1,12 +1,12 @@
-/* EggMeca511 (class name from RTTI; the gadget's descriptor is "EGG_MECA_0511"): the boss task of an
- * Egg Mecha battle. Its Init sets up the variables and hands seventeen control units to them (those
- * of EggMeca411 without EggMecaCtrlUnit_DispAura, plus two EggMecaCtrlUnit_Laser units). The
+/* EggMeca511 (class name from RTTI; the gadget's descriptor is "EGG_MECA_0511"): the boss task of
+ * an Egg Mecha battle. Its Init sets up the variables and hands seventeen control units to them
+ * (those of EggMeca411 without EggMecaCtrlUnit_DispAura, plus two EggMecaCtrlUnit_Laser units). The
  * descriptor's first hook registers the boss resource file "enemy/boss/EggMecaOne.one" under key
- * 0x16 and fetches the launcher, the second releases both (behaviour inferred). This file also
- * defines the EggMecaVarParam destructor, so EggMecaVarParam's vtable and RTTI are emitted here.
- * File name inferred from the class. Method names marked "(name inferred)" are not original.
- * Definitions are in reverse address order (deferred inlining emits functions last-defined
- * first). */
+ * 0x16 and fetches the launcher, the second releases both (behaviour inferred). Of the three Egg
+ * Mecha tasks' files this one is linked first, so it keeps the copies of EggMecaVarParam's inline
+ * functions and vtable. File name inferred from the class. Method names marked "(name inferred)"
+ * are not original. Definitions are in reverse address order (deferred inlining emits functions
+ * last-defined first). */
 #include "Game/BossCtrl.h"
 #include "Game/AttackKind.h"
 #include "Game/BossCtrlUnit.h"
@@ -116,8 +116,6 @@ void EggMeca511::Init() {
     m_varParam.m_params.belowHalfCameraMotion = 22;
     m_varParam.m_params.belowHalfMotion = EggMecaModeCtrlUnit::MOTION_BELOW_HALF;
 }
-
-EggMecaVarParam::~EggMecaVarParam() {}
 
 EggMeca511::~EggMeca511() {}
 

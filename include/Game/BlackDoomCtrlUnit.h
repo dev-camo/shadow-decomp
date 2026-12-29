@@ -24,9 +24,11 @@ class MotionBinding;
  * 0x8027F1B4; the parameter types are inferred from the boss task, which passes its
  * BlackDoomVarParam. */
 
-/* The base of the boss's units. The constructor (0x8027F56C) keeps param at 0x8. When it
- * constructs the virtual base itself, it passes the word at 0x8 before storing param there; every
- * unit the boss creates constructs the virtual base itself, so that path is never taken. */
+/* The base of the boss's units. The constructor and the destructor are inline, as in the base units
+ * of the other bosses: their copies (0x8027F56C and 0x8027F340) follow the constructor and the
+ * destructor of BlackDoomCtrlUnit_DispAura, the first functions that call them, and the North
+ * American Xbox release expands the constructor in the unit of Game/BlackDoom.cpp (0xED3B0 and
+ * 0xED460). */
 class BlackDoomCtrlUnit : public virtual BossCtrlUnit {
   public:
     /* Mode numbers stored in BossVarParam::m_mode and m_nextMode (names inferred from the
@@ -47,8 +49,16 @@ class BlackDoomCtrlUnit : public virtual BossCtrlUnit {
         MODE_MOVETEST = 12
     };
 
-    BlackDoomCtrlUnit(BlackDoomVarParam *param);
-    virtual ~BlackDoomCtrlUnit();
+    //! @bug The virtual base is given m_blackDoomParam before it is set. The read never happens:
+    //! BlackDoomCtrlUnit is abstract, so the most derived unit always constructs BossCtrlUnit
+    //! itself.
+#ifdef SHADOW_MATCHING
+    BlackDoomCtrlUnit(BlackDoomVarParam *param)
+        : BossCtrlUnit(m_blackDoomParam), m_blackDoomParam(param) {}
+#else
+    BlackDoomCtrlUnit(BlackDoomVarParam *param) : BossCtrlUnit(param), m_blackDoomParam(param) {}
+#endif
+    virtual ~BlackDoomCtrlUnit() {}
 
     /* 0x08 */ BlackDoomVarParam *m_blackDoomParam;
 };
