@@ -37,7 +37,8 @@ class CEnemyVacuumObject : public VacuumObject {
      * alpha is raised by 2 * dt towards 1 and it is updated with dt. */
     virtual void Update(float dt);
     /* Sets FLAG_SHOT in the flags returned by GetFlags() and throws the model out from the
-     * position, with the rotation and velocity (fn_8028CD0C). Requires velocity non-null. */
+     * position, with the rotation and velocity (CreateEnemyVacuumBullet). Requires velocity
+     * non-null. */
     virtual void Shoot(const Vector3 *velocity);
     /* The matrix returned by GetDefaultTargetMatrix(), translated by (0, 0, 5); as in Container,
      * the matrix may be one that GetDefaultTargetMatrix() left unwritten. */
@@ -136,7 +137,7 @@ void CEnemyVacuumObject::Shoot(const Vector3 *velocity) {
     Vector3 position = GetPosition();
     Angle3 rotation = GetRotation();
 
-    fn_8028CD0C(GetOwner(), m_model, position, *velocity, &rotation);
+    CreateEnemyVacuumBullet(GetOwner(), m_model, position, *velocity, &rotation);
 }
 
 Matrix34 CEnemyVacuumObject::GetTargetMatrix() {

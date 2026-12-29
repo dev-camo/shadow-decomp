@@ -1,8 +1,8 @@
 /* @unnamed@EnemyVacuumBullet_cpp@::TEnemyVacuumBullet (class name from RTTI, with ThrowObject as
- * its only direct base): a vacuumed enemy's model after it is thrown back out, and fn_8028CD0C,
- * which creates it. File name from the class's RTTI name. Method and member names are inferred.
- * Definitions are in reverse address order (deferred inlining emits functions last-defined
- * first). */
+ * its only direct base): a vacuumed enemy's model after it is thrown back out, and
+ * CreateEnemyVacuumBullet, which creates it. File name from the class's RTTI name. Function,
+ * method and member names are inferred. Definitions are in reverse address order (deferred
+ * inlining emits functions last-defined first). */
 #include "Game/EnemyVacuumBullet.h"
 #include "Game/EffectLauncher.h"
 #include "Game/EnemyVacuumObject.h"
@@ -80,8 +80,8 @@ void TEnemyVacuumBullet::OnHit() {
     LaunchEffectAtDirection(EFFECT_LAUNCHER_COMMON, GetPosition(), &g_zeroVector, 0x2D4, 0);
 }
 
-void fn_8028CD0C(const boost::weak_ptr<CharInfo> &owner,
-                 const boost::shared_ptr<EnemyRender> &model, const Vector3 &position,
-                 const Vector3 &velocity, const Angle3 *angles) {
+void CreateEnemyVacuumBullet(const boost::weak_ptr<CharInfo> &owner,
+                             const boost::shared_ptr<EnemyRender> &model, const Vector3 &position,
+                             const Vector3 &velocity, const Angle3 *angles) {
     new TEnemyVacuumBullet(owner, model, position, velocity, angles);
 }
