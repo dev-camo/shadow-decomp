@@ -18211,11 +18211,11 @@ __size__Q23std369__tree<Q25boost19weak_ptr<8CharInfo>,Q23std50pair<CQ25boost19we
 __sinit_LightColli_cpp = .text:0x801F1E8C; // type:function size:0x34 scope:local
 Update__13BossAfterCtrlFf = .text:0x801F1EC0; // type:function size:0x30
 __dt__13BossAfterCtrlFv = .text:0x801F1EF0; // type:function size:0x68
-__dt__Q25boost43scoped_ptr<29UnkBossAfterCtrlImpl_801F1E1C>Fv = .text:0x801F1F58; // type:function size:0x4C scope:weak
-checked_delete<29UnkBossAfterCtrlImpl_801F1E1C>__5boostFP29UnkBossAfterCtrlImpl_801F1E1C = .text:0x801F1FA4; // type:function size:0x28 scope:local
+__dt__Q25boost34scoped_ptr<Q213BossAfterCtrl4Impl>Fv = .text:0x801F1F58; // type:function size:0x4C scope:weak
+checked_delete<Q213BossAfterCtrl4Impl>__5boostFPQ213BossAfterCtrl4Impl = .text:0x801F1FA4; // type:function size:0x28 scope:local
 __ct__13BossAfterCtrlFP4TaskP12BossVarParam = .text:0x801F1FCC; // type:function size:0x6C
-Update__29UnkBossAfterCtrlImpl_801F1E1CFf = .text:0x801F2038; // type:function size:0x100
-__ct__29UnkBossAfterCtrlImpl_801F1E1CFP12BossVarParam = .text:0x801F2138; // type:function size:0x8
+Update__Q213BossAfterCtrl4ImplFf = .text:0x801F2038; // type:function size:0x100
+__ct__Q213BossAfterCtrl4ImplFP12BossVarParam = .text:0x801F2138; // type:function size:0x8
 TurnOn__14AudioGCNReverbFv = .text:0x801F2140; // type:function size:0x64
 Reset__14AudioGCNReverbFv = .text:0x801F21A4; // type:function size:0x14
 ChangeSoundMode__8AudioGCNFi = .text:0x801F21B8; // type:function size:0xC4
