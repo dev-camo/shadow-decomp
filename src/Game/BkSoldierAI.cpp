@@ -236,27 +236,27 @@ void EnemyAIState_BkSoldierAI_AppearHome::SetOwner(EnemyBaseAI *ai) {
     }
 }
 
-BkSoldierAI::BkSoldierAI() : field_0x7C(false), field_0x7D(false) {
-    field_0x80 = dynamic_cast<BkSoldierBase *>(m_enemy->m_display);
+BkSoldierAI::BkSoldierAI() : m_appearanceStarted(false), field_0x7D(false) {
+    m_bkSoldier = dynamic_cast<BkSoldierBase *>(m_enemy->m_display);
 }
 
 void BkSoldierAI::fn_8019D428() {
-    switch (field_0x80->field_0x274) {
-    case 0:
+    switch (m_bkSoldier->m_appearType) {
+    case BkSoldierBase::APPEAR_STAND:
         m_stateMachine.ChangeState(EnemyAIState_SoldierCommonAI_WaitAction_Standing::Instance());
         break;
-    case 1:
-    case 2:
-    case 3:
+    case BkSoldierBase::APPEAR_LINEAR_MOVE:
+    case BkSoldierBase::APPEAR_TRIANGLE_MOVE:
+    case BkSoldierBase::APPEAR_RANDOM_MOVE:
         m_stateMachine.ChangeState(EnemyAIState_SoldierCommonAI_WaitAction_Moving::Instance());
         break;
-    case 4:
-    case 5:
-        if (field_0x7C) {
+    case BkSoldierBase::APPEAR_OFFSET:
+    case BkSoldierBase::APPEAR_WARP:
+        if (m_appearanceStarted) {
             m_stateMachine.ChangeState(
                 EnemyAIState_SoldierCommonAI_WaitAction_Standing::Instance());
         } else {
-            field_0x7C = true;
+            m_appearanceStarted = true;
             m_stateMachine.ChangeState(EnemyAIState_BkSoldierAI_AppearHome::Instance());
         }
         break;
@@ -271,9 +271,9 @@ void BkSoldierAI::fn_8019D278() {
 }
 
 void BkSoldierAI::fn_801801AC() {
-    if (field_0x80->GetWeaponType() == 0 || field_0x80->GetWeaponType() == 1) {
+    if (m_bkSoldier->GetWeaponType() == 0 || m_bkSoldier->GetWeaponType() == 1) {
         m_stateMachine.ChangeState(EnemyAIState_BkSoldierAI_ChaseTarget::Instance());
-    } else if (field_0x80->GetWeaponType() == 6) {
+    } else if (m_bkSoldier->GetWeaponType() == 6) {
         m_stateMachine.ChangeState(EnemyAIState_BkSoldierAI_AttackVacuum::Instance());
     } else {
         m_stateMachine.ChangeState(EnemyAIState_BkSoldierAI_Attack::Instance());
@@ -285,11 +285,11 @@ void EnemyAIState_BkSoldierAI_WarpAppear::Enter() {
 }
 
 void EnemyAIState_BkSoldierAI_WarpAppear::Update() {
-    if (m_ai->field_0x7C && m_ai->m_enemy->m_status->fn_8017B720()) {
-        m_ai->field_0x80->PlayAppearEffect();
+    if (m_ai->m_appearanceStarted && m_ai->m_enemy->m_status->fn_8017B720()) {
+        m_ai->m_bkSoldier->PlayAppearEffect();
         m_ai->fn_8019D428();
     }
-    m_ai->field_0x7C = true;
+    m_ai->m_appearanceStarted = true;
 }
 
 void EnemyAIState_BkSoldierAI_WarpAppear::Exit() {}
@@ -300,7 +300,7 @@ void EnemyAIState_BkSoldierAI_Caution::Enter() {
 
 void EnemyAIState_BkSoldierAI_Caution::Update() {
     m_ai->m_turnControl.TurnYawToDirection(m_ai->m_targetInfo.GetDirection());
-    if (m_ai->field_0x80->GetWeaponType() == 0 || m_ai->field_0x80->GetWeaponType() == 1) {
+    if (m_ai->m_bkSoldier->GetWeaponType() == 0 || m_ai->m_bkSoldier->GetWeaponType() == 1) {
         m_ai->m_stateMachine.ChangeState(EnemyAIState_BkSoldierAI_ChaseTarget::Instance());
     } else if (m_ai->m_enemy->m_status->fn_8017B708()) {
         m_ai->fn_801801AC();
@@ -325,7 +325,7 @@ void EnemyAIState_BkSoldierAI_ChaseTarget::Update() {
 void EnemyAIState_BkSoldierAI_ChaseTarget::Exit() {}
 
 void EnemyAIState_BkSoldierAI_NearAttack::Enter() {
-    m_ai->field_0x80->field_0x348 = g_gameState.clock.frameCount & 1;
+    m_ai->m_bkSoldier->field_0x348 = g_gameState.clock.frameCount & 1;
     m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017FA78(), true);
 }
 
@@ -343,7 +343,7 @@ void EnemyAIState_BkSoldierAI_NearAttack::Update() {
             m_ai->m_stateMachine.ChangeState(EnemyAIState_BkSoldierAI_ChaseTarget::Instance());
         } else {
             m_ai->field_0x7D = true;
-            m_ai->field_0x80->field_0x348 = g_gameState.clock.frameCount & 1;
+            m_ai->m_bkSoldier->field_0x348 = g_gameState.clock.frameCount & 1;
             m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017FA78(), true);
         }
     }
@@ -356,7 +356,7 @@ void EnemyAIState_BkSoldierAI_NearAttack::Exit() {
 void EnemyAIState_BkSoldierAI_Attack::Enter() {
     m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017EE98(), true);
     m_ai->m_enemy->m_display->SetRootMotionEnabled(false);
-    m_ai->field_0x80->m_aimArm = 0;
+    m_ai->m_bkSoldier->m_aimArm = 0;
     m_ai->m_timer.Set(1.0f);
     m_ai->m_step = 0;
 }
@@ -367,11 +367,11 @@ void EnemyAIState_BkSoldierAI_Attack::Update() {
         m_ai->m_enemy->m_display->SetRootMotionEnabled(false);
         if (m_ai->m_turnControl.TurnYawToDirection(m_ai->m_targetInfo.GetDirection()) ||
             m_ai->m_timer.IsExpired()) {
-            m_ai->field_0x80->field_0x348 = g_gameState.clock.frameCount & 1;
+            m_ai->m_bkSoldier->field_0x348 = g_gameState.clock.frameCount & 1;
             m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017FA78(), true);
             m_ai->m_enemy->m_display->SetRootMotionEnabled(true);
             m_ai->m_enemy->SetDestination(m_ai->GetAimPosition(-1.0f));
-            m_ai->field_0x80->m_aimArm = 1;
+            m_ai->m_bkSoldier->m_aimArm = 1;
             m_ai->m_timer.Set(3.0f);
             m_ai->m_step++;
         }
@@ -383,7 +383,7 @@ void EnemyAIState_BkSoldierAI_Attack::Update() {
              std::fabs(m_ai->m_targetInfo.GetYawError()) > DegreesToRadians(30.0f))) {
             m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017EE98(), true);
             m_ai->m_enemy->m_display->SetRootMotionEnabled(false);
-            m_ai->field_0x80->m_aimArm = 0;
+            m_ai->m_bkSoldier->m_aimArm = 0;
             m_ai->m_timer.Set(1.0f);
             m_ai->m_step--;
             return;
@@ -399,7 +399,7 @@ void EnemyAIState_BkSoldierAI_Attack::Update() {
 }
 
 void EnemyAIState_BkSoldierAI_Attack::Exit() {
-    m_ai->field_0x80->m_aimArm = 0;
+    m_ai->m_bkSoldier->m_aimArm = 0;
     m_ai->m_enemy->m_display->SetRootMotionEnabled(true);
 }
 
@@ -417,9 +417,9 @@ void EnemyAIState_BkSoldierAI_AttackVacuum::Update() {
         if (m_ai->m_turnControl.TurnYawToDirection(m_ai->m_targetInfo.GetDirection()) ||
             m_ai->m_timer.IsExpired()) {
             m_ai->m_enemy->m_status->fn_8017B61C(13, true);
-            m_ai->field_0x80->StartWeaponAttack();
+            m_ai->m_bkSoldier->StartWeaponAttack();
             m_ai->m_enemy->SetDestination(m_ai->GetAimPosition(-1.0f));
-            m_ai->field_0x80->m_aimArm = 1;
+            m_ai->m_bkSoldier->m_aimArm = 1;
             m_ai->m_enemy->m_display->SetRootMotionEnabled(true);
             m_ai->m_timer.Set(3.0f);
             m_ai->m_step++;
@@ -431,9 +431,9 @@ void EnemyAIState_BkSoldierAI_AttackVacuum::Update() {
             std::fabs(m_ai->m_targetInfo.GetYawError()) > DegreesToRadians(30.0f)) {
             m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017EE98(), true);
             m_ai->m_enemy->m_display->SetRootMotionEnabled(false);
-            m_ai->field_0x80->m_aimArm = 0;
+            m_ai->m_bkSoldier->m_aimArm = 0;
             m_ai->m_timer.Set(1.0f);
-            m_ai->field_0x80->EndWeaponAttack();
+            m_ai->m_bkSoldier->EndWeaponAttack();
             m_ai->m_step--;
             return;
         }
@@ -445,7 +445,7 @@ void EnemyAIState_BkSoldierAI_AttackVacuum::Update() {
 }
 
 void EnemyAIState_BkSoldierAI_AttackVacuum::Exit() {
-    m_ai->field_0x80->EndWeaponAttack();
+    m_ai->m_bkSoldier->EndWeaponAttack();
     m_ai->m_enemy->m_display->SetRootMotionEnabled(true);
 }
 

@@ -17,6 +17,17 @@ namespace GunSoldier {
  * EnemyReferer virtual base at 0x360. */
 class GunSoldierBase : public SoldierCommonBase {
   public:
+    /* Inferred from the AppearType and WaitType labels in GUN_SOLDIER. */
+    enum AppearType {
+        APPEAR_STAND = 0,
+        APPEAR_LINEAR_MOVE = 1,
+        APPEAR_TRIANGLE_MOVE = 2,
+        APPEAR_RANDOM_MOVE = 3,
+        APPEAR_OFFSET = 4,
+        APPEAR_HINSHI = 5
+    };
+    enum WaitType { WAIT_RADIO_CONTACT = 0, WAIT_ATTACK = 1, WAIT_HIDE = 2, WAIT_KAMAE = 3 };
+
     GunSoldierBase();
     /* Out of line (0x80198638, USA; this class's vtable lists it at 0x08). Before
      * SoldierCommonBase's destructor it calls Release on a live shield and resets m_shield,
@@ -26,8 +37,8 @@ class GunSoldierBase : public SoldierCommonBase {
     // Overrides, in the order of the class's vtable (slots 0x234-0x298 of USA 0x80539BEC); the
     // component each one replaces follows from its adjustor thunk (0x801988E4-0x801989BC).
     virtual void UpdateDisplay(float dt);
-    virtual int fn_8018D6E4(int index);
-    virtual int fn_8018D694();
+    virtual int GetWaitActMotion(WaitActPointIndex index);
+    virtual WaitActMoveType GetWaitActMoveType();
     virtual void fn_801A9138();
     virtual void BeginStatusUpdate(float dt);
     virtual void fn_801A8CE8();

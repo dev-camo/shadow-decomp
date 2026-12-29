@@ -139,7 +139,7 @@ const EnemyModelPartDesc s_soldierShieldParts[2] = {
     {4, 0x2345},
 };
 
-/* EnemyWeapon kinds by field_0x278 (0x804C8A68, USA). */
+/* EnemyWeapon kinds by m_weaponType (0x804C8A68, USA). */
 const Weapon::Kind::Id lbl_804C8A68[9] = {
     Weapon::Kind::None,      Weapon::Kind::BlackSword,  Weapon::Kind::LightShot,
     Weapon::Kind::FlashShot, Weapon::Kind::BlackBarrel, Weapon::Kind::Splitter,
@@ -233,8 +233,8 @@ BkSoldierBase::BkSoldierBase()
     field_0x358 = false;
     m_aimArm = 0;
 #endif
-    field_0x360 = 0.0f;
-    field_0x364 = false;
+    m_appearDelay = 0.0f;
+    m_appearEffectPlayed = false;
     m_stickAttackRequested = false;
     m_armAngles.Clear();
 }
@@ -303,11 +303,11 @@ void BkSoldierBase::fn_8019B360(SetAdapter *owner) {
     if (m_setData.weaponType > 8) {
         m_setData.weaponType = 8;
     }
-    if (m_setData.appearType < 0) {
-        m_setData.appearType = 0;
+    if (m_setData.appearType < APPEAR_STAND) {
+        m_setData.appearType = APPEAR_STAND;
     }
-    if (m_setData.appearType > 5) {
-        m_setData.appearType = 5;
+    if (m_setData.appearType > APPEAR_WARP) {
+        m_setData.appearType = APPEAR_WARP;
     }
     if (m_setData.pos0WaitSec < 0.0f) {
         m_setData.pos0WaitSec = 0.0f;
@@ -321,11 +321,11 @@ void BkSoldierBase::fn_8019B360(SetAdapter *owner) {
     if (m_setData.pos0MoveSpeedRatio > 65536.0f) {
         m_setData.pos0MoveSpeedRatio = 65536.0f;
     }
-    if (m_setData.pos0WaitType < 0) {
-        m_setData.pos0WaitType = 0;
+    if (m_setData.pos0WaitType < WAIT_ATTACK) {
+        m_setData.pos0WaitType = WAIT_ATTACK;
     }
-    if (m_setData.pos0WaitType > 2) {
-        m_setData.pos0WaitType = 2;
+    if (m_setData.pos0WaitType > WAIT_KAMAE) {
+        m_setData.pos0WaitType = WAIT_KAMAE;
     }
     if (m_setData.pos1X < -65536.0f) {
         m_setData.pos1X = -65536.0f;
@@ -351,11 +351,11 @@ void BkSoldierBase::fn_8019B360(SetAdapter *owner) {
     if (m_setData.pos1MoveSpeedRatio > 65536.0f) {
         m_setData.pos1MoveSpeedRatio = 65536.0f;
     }
-    if (m_setData.pos1WaitType < 0) {
-        m_setData.pos1WaitType = 0;
+    if (m_setData.pos1WaitType < WAIT_ATTACK) {
+        m_setData.pos1WaitType = WAIT_ATTACK;
     }
-    if (m_setData.pos1WaitType > 2) {
-        m_setData.pos1WaitType = 2;
+    if (m_setData.pos1WaitType > WAIT_KAMAE) {
+        m_setData.pos1WaitType = WAIT_KAMAE;
     }
     if (m_setData.pos2X < -65536.0f) {
         m_setData.pos2X = -65536.0f;
@@ -381,25 +381,25 @@ void BkSoldierBase::fn_8019B360(SetAdapter *owner) {
     if (m_setData.pos2MoveSpeedRatio > 65536.0f) {
         m_setData.pos2MoveSpeedRatio = 65536.0f;
     }
-    if (m_setData.pos2WaitType < 0) {
-        m_setData.pos2WaitType = 0;
+    if (m_setData.pos2WaitType < WAIT_ATTACK) {
+        m_setData.pos2WaitType = WAIT_ATTACK;
     }
-    if (m_setData.pos2WaitType > 2) {
-        m_setData.pos2WaitType = 2;
+    if (m_setData.pos2WaitType > WAIT_KAMAE) {
+        m_setData.pos2WaitType = WAIT_KAMAE;
     }
-    fn_801989D4(m_setData, m_enemy->GetHomePosition());
-    if (field_0x274 == 4 || field_0x274 == 5) {
+    SetupWaitPoints(m_setData, m_enemy->GetHomePosition());
+    if (m_appearType == APPEAR_OFFSET || m_appearType == APPEAR_WARP) {
         GetPosition().x += m_setData.pos1X;
         GetPosition().y += m_setData.pos1WaitSec;
         GetPosition().z += m_setData.pos1Z;
     }
-    if (field_0x274 == 5) {
-        field_0x360 = 1.0f;
+    if (m_appearType == APPEAR_WARP) {
+        m_appearDelay = 1.0f;
     }
 }
 
 void BkSoldierBase::fn_801A7FA0() {
-    if (field_0x274 == 4 || field_0x274 == 5) {
+    if (m_appearType == APPEAR_OFFSET || m_appearType == APPEAR_WARP) {
         if (!m_enemy->IsInBoundary(m_control->GetTargetPosition())) {
             m_enemy->m_status->fn_8017B710(0);
             m_enemy->m_status->fn_8017B718(1);
@@ -408,9 +408,9 @@ void BkSoldierBase::fn_801A7FA0() {
             }
             return;
         }
-        if ((field_0x360 -= GetDeltaTime()) >= 0.0f) {
-            if (!field_0x364) {
-                field_0x364 = true;
+        if ((m_appearDelay -= GetDeltaTime()) >= 0.0f) {
+            if (!m_appearEffectPlayed) {
+                m_appearEffectPlayed = true;
                 PlayAppearEffect();
             }
             m_enemy->m_status->fn_8017B710(0);
@@ -596,42 +596,42 @@ int BkSoldierBase::fn_8019B4D8() {
     return 14;
 }
 
-int BkSoldierBase::fn_8018D6E4(int index) {
+int BkSoldierBase::GetWaitActMotion(WaitActPointIndex index) {
     int result = 0;
-    switch (field_0x288[index].field_0x14) {
-    case 0:
+    switch (m_waitPoints[index].waitType) {
+    case WAIT_ATTACK:
         if (GetWeaponType() != 0) {
             result = m_enemy->m_parameter->fn_8017FA78();
         } else {
             result = fn_8017E14C();
         }
         break;
-    case 1:
+    case WAIT_HIDE:
         result = 15;
         break;
-    case 2:
+    case WAIT_KAMAE:
         result = fn_8017E14C();
         break;
     }
     return result;
 }
 
-int BkSoldierBase::fn_8018D694() {
-    int result = 0;
-    switch (field_0x274) {
-    case 0:
+WaitActMoveType BkSoldierBase::GetWaitActMoveType() {
+    WaitActMoveType result = WAIT_ACT_MOVE_STAND;
+    switch (m_appearType) {
+    case APPEAR_STAND:
         break;
-    case 1:
-        result = 1;
+    case APPEAR_LINEAR_MOVE:
+        result = WAIT_ACT_MOVE_LINEAR;
         break;
-    case 2:
-        result = 2;
+    case APPEAR_TRIANGLE_MOVE:
+        result = WAIT_ACT_MOVE_TRIANGLE;
         break;
-    case 3:
-        result = 3;
+    case APPEAR_RANDOM_MOVE:
+        result = WAIT_ACT_MOVE_RANDOM;
         break;
-    case 4:
-    case 5:
+    case APPEAR_OFFSET:
+    case APPEAR_WARP:
         break;
     }
     return result;
@@ -767,7 +767,7 @@ void BkSoldierBase::UpdateMovement(float dt) {
  * RandomMoveRange. OFFSETPOS and WARP label Pos1_WaitSec as Pos1_Y, the vertical offset.
  * Entries the mode does not use get an empty label. */
 const char *GetBkSoldierParamLabel(GadgetParamCursor *cursor) {
-    static int s_appearType = 0;
+    static int s_appearType = BkSoldierBase::APPEAR_STAND;
 
     //! @bug The original passes an integer to %f. Portable builds use the float field for these
     //! PARAM_SINGLE entries. Bind a reference so other entries never read the speed ratio.
@@ -784,54 +784,65 @@ const char *GetBkSoldierParamLabel(GadgetParamCursor *cursor) {
         s_appearType = cursor->m_value;
         return s_appearTypeLabels[cursor->m_value];
     case 10:
-        if (s_appearType == 3) {
+        if (s_appearType == BkSoldierBase::APPEAR_RANDOM_MOVE) {
             sprintf(s_label, "Rand_%s", s_waitTypeLabels[cursor->m_value]);
-        } else if (s_appearType == 1 || s_appearType == 2) {
+        } else if (s_appearType == BkSoldierBase::APPEAR_LINEAR_MOVE ||
+                   s_appearType == BkSoldierBase::APPEAR_TRIANGLE_MOVE) {
             sprintf(s_label, "Pos0_%s", s_waitTypeLabels[cursor->m_value]);
         } else {
             sprintf(s_label, "Stnd_%s", s_waitTypeLabels[cursor->m_value]);
         }
         return s_label;
     case 11:
-        if (s_appearType == 1 || s_appearType == 2 || s_appearType == 3) {
+        if (s_appearType == BkSoldierBase::APPEAR_LINEAR_MOVE ||
+            s_appearType == BkSoldierBase::APPEAR_TRIANGLE_MOVE ||
+            s_appearType == BkSoldierBase::APPEAR_RANDOM_MOVE) {
             return cursor->m_params[cursor->m_index].name;
         }
         break;
     case 12:
-        if (s_appearType == 3) {
+        if (s_appearType == BkSoldierBase::APPEAR_RANDOM_MOVE) {
             sprintf(s_label, "Rand_MoveSpeedRatio %f", moveSpeedRatio);
             return s_label;
         }
-        if (s_appearType == 1 || s_appearType == 2) {
+        if (s_appearType == BkSoldierBase::APPEAR_LINEAR_MOVE ||
+            s_appearType == BkSoldierBase::APPEAR_TRIANGLE_MOVE) {
             sprintf(s_label, "Pos0_MoveSpeedRatio %f", moveSpeedRatio);
             return s_label;
         }
         break;
     case 13:
     case 14:
-        if (s_appearType == 1 || s_appearType == 2 || s_appearType == 4 || s_appearType == 5) {
+        if (s_appearType == BkSoldierBase::APPEAR_LINEAR_MOVE ||
+            s_appearType == BkSoldierBase::APPEAR_TRIANGLE_MOVE ||
+            s_appearType == BkSoldierBase::APPEAR_OFFSET ||
+            s_appearType == BkSoldierBase::APPEAR_WARP) {
             return cursor->m_params[cursor->m_index].name;
         }
         break;
     case 15:
-        if (s_appearType == 1 || s_appearType == 2) {
+        if (s_appearType == BkSoldierBase::APPEAR_LINEAR_MOVE ||
+            s_appearType == BkSoldierBase::APPEAR_TRIANGLE_MOVE) {
             sprintf(s_label, "Pos1_%s", s_waitTypeLabels[cursor->m_value]);
             return s_label;
         }
         break;
     case 16:
-        if (s_appearType == 3) {
+        if (s_appearType == BkSoldierBase::APPEAR_RANDOM_MOVE) {
             return "RandomMoveRange";
         }
-        if (s_appearType == 4 || s_appearType == 5) {
+        if (s_appearType == BkSoldierBase::APPEAR_OFFSET ||
+            s_appearType == BkSoldierBase::APPEAR_WARP) {
             return "Pos1_Y";
         }
-        if (s_appearType == 1 || s_appearType == 2) {
+        if (s_appearType == BkSoldierBase::APPEAR_LINEAR_MOVE ||
+            s_appearType == BkSoldierBase::APPEAR_TRIANGLE_MOVE) {
             return cursor->m_params[cursor->m_index].name;
         }
         break;
     case 17:
-        if (s_appearType == 1 || s_appearType == 2) {
+        if (s_appearType == BkSoldierBase::APPEAR_LINEAR_MOVE ||
+            s_appearType == BkSoldierBase::APPEAR_TRIANGLE_MOVE) {
             sprintf(s_label, "Pos1_MoveSpeedRatio %f", moveSpeedRatio);
             return s_label;
         }
@@ -839,18 +850,18 @@ const char *GetBkSoldierParamLabel(GadgetParamCursor *cursor) {
     case 18:
     case 19:
     case 21:
-        if (s_appearType == 2) {
+        if (s_appearType == BkSoldierBase::APPEAR_TRIANGLE_MOVE) {
             return cursor->m_params[cursor->m_index].name;
         }
         break;
     case 22:
-        if (s_appearType == 2) {
+        if (s_appearType == BkSoldierBase::APPEAR_TRIANGLE_MOVE) {
             sprintf(s_label, "Pos2_MoveSpeedRatio %f", moveSpeedRatio);
             return s_label;
         }
         break;
     case 20:
-        if (s_appearType == 2) {
+        if (s_appearType == BkSoldierBase::APPEAR_TRIANGLE_MOVE) {
             sprintf(s_label, "Pos2_%s", s_waitTypeLabels[cursor->m_value]);
             return s_label;
         }

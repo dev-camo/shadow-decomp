@@ -15,27 +15,37 @@ namespace Vehicle {
 class TVehicleBase;
 } // namespace Vehicle
 
-/* BK_SOLDIER's placement record (placeholder name): the shared soldier parameters followed by
+/* BK_SOLDIER's placement record (name inferred) extends SoldierSetData with
  * RideAirSaucer, the last entry of the enemy's parameter table (USA string table 0x804C8A8C on). */
-struct UnkBkSoldierSetData_8018E264 : public SoldierSetData {
-    UnkBkSoldierSetData_8018E264() : rideAirSaucer(0) {}
+struct BkSoldierSetData : public SoldierSetData {
+    BkSoldierSetData() : rideAirSaucer(0) {}
 
     /* 0x5C */ int rideAirSaucer;
 };
-CHECK_SIZEOF(UnkBkSoldierSetData_8018E264, 0x60);
+CHECK_SIZEOF(BkSoldierSetData, 0x60);
 
 /* Original RTTI name. Its RTTI base list (0x8052DB18, USA) follows SoldierCommonBase and puts the
  * EnemyReferer virtual base at 0x37C. */
 class BkSoldierBase : public SoldierCommonBase {
   public:
+    /* Inferred from the AppearType and WaitType labels in BK_SOLDIER. */
+    enum AppearType {
+        APPEAR_STAND = 0,
+        APPEAR_LINEAR_MOVE = 1,
+        APPEAR_TRIANGLE_MOVE = 2,
+        APPEAR_RANDOM_MOVE = 3,
+        APPEAR_OFFSET = 4,
+        APPEAR_WARP = 5
+    };
+    enum WaitType { WAIT_ATTACK = 0, WAIT_HIDE = 1, WAIT_KAMAE = 2 };
+
     BkSoldierBase();
     /* Release a live shield before the owner goes away. The destructor also deletes the
      * weapon and removes the motion callback on node 21 if the motion exists.
      * In USA (GUPE8P), vtable slot 0x08 points to 0x8018E658. */
     virtual ~BkSoldierBase();
-    virtual int fn_8018D6E4(int index);
-    /* Returns 0 to 3 by field_0x274 (0x8018D694, USA). */
-    virtual int fn_8018D694();
+    virtual int GetWaitActMotion(WaitActPointIndex index);
+    virtual WaitActMoveType GetWaitActMoveType();
     virtual void UpdateDisplay(float dt);
     /* EnemyStatusCommon's slot; the body is at 0x8018E640 (USA). */
     virtual ScoreId GetScoreId();
@@ -71,8 +81,7 @@ class BkSoldierBase : public SoldierCommonBase {
     bool fn_8018D120();
     boost::weak_ptr<EnemyShield> CreateShield();
 
-    // Unclassified storage; no accesses are identified here.
-    /* 0x2E8 */ UnkBkSoldierSetData_8018E264 m_setData;
+    /* 0x2E8 */ BkSoldierSetData m_setData;
     // The BkSoldierAI NearAttack and Attack states store bit 0 of
     // g_gameState.clock.frameCount here.
     /* 0x348 */ int field_0x348;
@@ -87,10 +96,10 @@ class BkSoldierBase : public SoldierCommonBase {
     /* 0x35A */ unsigned char field_0x35A[0x2];
     // Counts down while the target is inside the boundary; restarts at 8 to 12 when it runs out.
     /* 0x35C */ float field_0x35C;
-    // Counts down by GetDeltaTime in fn_801A7FA0 while the soldier waits at its post.
-    /* 0x360 */ float field_0x360;
-    // Set once fn_801A7FA0 has called PlayAppearEffect.
-    /* 0x364 */ bool field_0x364;
+    // WARP starts at one second. The delay counts down while the target is inside
+    // the boundary. The effect can play once, while the remaining time is nonnegative.
+    /* 0x360 */ float m_appearDelay;
+    /* 0x364 */ bool m_appearEffectPlayed;
     /* With a weapon equipped, motion event 0xD000 requests a stick attack if its
      * second argument is zero. Each display update consumes the request. The first
      * update without a new request ends an active stick attack. */
