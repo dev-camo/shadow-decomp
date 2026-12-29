@@ -33,6 +33,7 @@
 #include "Game/AudioManager.h"
 #include "Game/SoundId.h"
 #include "Game/CharaColliManager.h"
+#include "Game/CollisionManager.h"
 #include "Game/MotionControl.h"
 #include "Game/MessageManager.h"
 #include "Game/ScoreData.h"

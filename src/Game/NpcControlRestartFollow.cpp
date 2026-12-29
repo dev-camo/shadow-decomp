@@ -10,7 +10,7 @@
 #include "Game/PlayerCalc.h"
 #include "Game/PlayerController.h"
 #include "Game/MissionManager.h"
-#include "Game/UnkWorldProbe_80021FE4.h"
+#include "Game/CollisionManager.h"
 #include "Game/PlayerUtility.h"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"

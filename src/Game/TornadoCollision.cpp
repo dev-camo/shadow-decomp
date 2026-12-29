@@ -11,7 +11,7 @@
 #include "Game/Player.h"
 #include "Game/TaskManager.h"
 #include "Game/CharaColliManager.h"
-#include "Game/UnkWorldProbe_80021FE4.h"
+#include "Game/CollisionResultList.h"
 #include "layout_check.h"
 
 using SonicteamUSA::System::CharaColli::CharaColliBase;

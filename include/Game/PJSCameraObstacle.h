@@ -1,7 +1,8 @@
 #ifndef GAME_PJSCAMERAOBSTACLE_H
 #define GAME_PJSCAMERAOBSTACLE_H
 
-#include "Game/UnkWorldProbe_80021FE4.h"
+#include "Game/CollisionFilter.h"
+#include "Game/CollisionResult.h"
 #include "Game/Geometry.h"
 
 namespace SonicteamUSA {

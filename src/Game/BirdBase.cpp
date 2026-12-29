@@ -16,7 +16,7 @@
 #include "Game/MinMax.h"
 #include "Game/AudioManager.h"
 #include "Game/NearZero.h"
-#include "Game/UnkWorldProbe_80021FE4.h"
+#include "Game/CollisionResultList.h"
 #include "Game/CharaColliManager.h"
 #include "Game/VehicleEffect.h"
 #include "Game/VehicleResource.h"

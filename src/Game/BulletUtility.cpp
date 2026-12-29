@@ -14,7 +14,7 @@
 #include "Game/AttackWeakList.h"
 #include "Game/Bullet.h"
 #include "Game/BulletHit.h"
-#include "Game/UnkWorldProbe_80021FE4.h"
+#include "Game/CollisionManager.h"
 #include "Game/CharaColliManager.h"
 #include "Game/Geometry.h"
 

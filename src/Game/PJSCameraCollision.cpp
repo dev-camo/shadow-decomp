@@ -3,8 +3,8 @@
  * order (deferred inlining emits functions last-defined first). */
 #include "Game/PJSCameraCollision.h"
 #include "Game/CameraMode.h"
+#include "Game/CollisionResult.h"
 #include "Game/MetersToUnits.h"
-#include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/PJSCameraObstacle.h"
 #include "Game/Geometry.h"
 #include "boost/shared_ptr.hpp"

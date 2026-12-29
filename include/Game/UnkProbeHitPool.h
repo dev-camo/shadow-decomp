@@ -1,8 +1,8 @@
 #ifndef GAME_UNKPROBEHITPOOL_H
 #define GAME_UNKPROBEHITPOOL_H
 
-#include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/AllocateMemory.h"
+#include "Game/CollisionDetail.h"
 
 /* The allocation of the probe hits. It is separate from Game/CollisionResultPool.h because
  * Game/UnkObject_8001C5C8.cpp has the pointer to this pool in its .sbss (USA (GUPE8P) 0x805EE034),

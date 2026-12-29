@@ -6,9 +6,10 @@
 #include "Game/BitTable.h"
 #include "Game/CharaColliBase.h"
 #include "Game/CharInfo.h"
+#include "Game/CollisionFilter.h"
+#include "Game/CollisionResultList.h"
 #include "Game/CullingGroup.h"
 #include "Game/RotateOrder.h"
-#include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/UnkSphere_80021C04.h"
 #include "Game/Geometry.h"
 #include <dolphin/types.h>

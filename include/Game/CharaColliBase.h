@@ -1,8 +1,9 @@
 #ifndef GAME_CHARACOLLIBASE_H
 #define GAME_CHARACOLLIBASE_H
 
+#include "Game/CollisionFilter.h"
+#include "Game/CollisionResultList.h"
 #include "Game/RotateOrder.h"
-#include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/Geometry.h"
 #include <dolphin/types.h>
 #include "layout_check.h"

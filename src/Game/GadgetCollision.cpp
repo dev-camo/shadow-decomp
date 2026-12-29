@@ -5,6 +5,7 @@
 #include "Game/GadgetCollision.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/CharaColliManager.h"
+#include "Game/CollisionManager.h"
 
 using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;

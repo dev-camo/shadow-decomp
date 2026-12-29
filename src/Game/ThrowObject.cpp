@@ -19,7 +19,7 @@
 #include "Game/PlayerUtility.h"
 #include "Game/TaskManager.h"
 #include "Game/CharaColliManager.h"
-#include "Game/UnkWorldProbe_80021FE4.h"
+#include "Game/CollisionManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"

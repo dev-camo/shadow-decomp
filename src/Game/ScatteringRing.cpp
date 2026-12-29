@@ -25,7 +25,7 @@
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
 #include "Game/Random.h"
-#include "Game/UnkWorldProbe_80021FE4.h"
+#include "Game/CollisionManager.h"
 #include "Game/CharaColliManager.h"
 #include "Game/VacuumRing.h"
 #include "Game/Geometry.h"

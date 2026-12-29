@@ -32,7 +32,7 @@
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
 #include "Game/CharaColliManager.h"
-#include "Game/UnkWorldProbe_80021FE4.h"
+#include "Game/CollisionResultList.h"
 #include "Game/ClumpUtility.h"
 #include "Game/RpAtomicMCC.h"
 #include "Game/ResourceRequest.h"

@@ -29,7 +29,7 @@
 #include "Game/RangeBase.h"
 #include "Game/CommonBomb.h"
 #include "Game/UnkSphere_80021C04.h"
-#include "Game/UnkWorldProbe_80021FE4.h"
+#include "Game/CollisionManager.h"
 #include "Game/AttackCallback.h"
 #include "boost/weak_ptr.hpp"
 #include "boost/function.hpp"

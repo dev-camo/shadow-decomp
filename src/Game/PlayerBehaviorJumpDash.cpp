@@ -2,6 +2,7 @@
  * inferred from the class. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
 #include "Game/PlayerBehaviorJumpDash.h"
+#include "Game/CollisionResult.h"
 #include "Game/Player.h"
 #include "Game/PlayerAttack.h"
 #include "Game/PlayerBehaviorWallHang.h"
@@ -11,7 +12,6 @@
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"
 #include "Game/SoundBase.h"
-#include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/fn_802285A0.h"
 #include "boost/bind.hpp"
 

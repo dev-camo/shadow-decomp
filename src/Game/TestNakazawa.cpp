@@ -3,11 +3,11 @@
  * from the class. Method names marked "(name inferred)" are not original. Definitions are in reverse
  * address order (deferred inlining emits functions last-defined first). */
 #include "Game/CharInfo.h"
+#include "Game/CollisionManager.h"
 #include "Game/DebugDisp.h"
 #include "Game/Gadget.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/TaskManager.h"
-#include "Game/UnkWorldProbe_80021FE4.h"
 #include "layout_check.h"
 
 using Sonicteam::System::Geometry::Line;

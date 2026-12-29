@@ -8,7 +8,7 @@
 #include "Game/GadgetCharCollision.h"
 #include "Game/TBlockManage.h"
 #include "Game/AudioManager.h"
-#include "Game/UnkWorldProbe_80021FE4.h"
+#include "Game/CollisionManager.h"
 #include "Game/CharaColliManager.h"
 #include "Game/Geometry.h"
 #include "Game/SoundId.h"

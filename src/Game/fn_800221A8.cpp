@@ -5,6 +5,7 @@
  * file's functions use the one at 0x42B500, the next file's the one at 0x42B530. */
 #include "Game/RangeTriangle.h"
 #include "Game/CharaColliManager.h"
+#include "Game/CollisionManager.h"
 #include "Game/fn_8002483C.h"
 #include "rw/rwmath.h"
 #include <algorithm>

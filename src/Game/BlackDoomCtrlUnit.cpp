@@ -32,6 +32,7 @@
 #include "Game/SoundId.h"
 #include "Game/Random.h"
 #include "Game/CharaColliManager.h"
+#include "Game/CollisionManager.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "rw/rpworld.h"

@@ -10,7 +10,7 @@
 #include "Game/MetersToUnits.h"
 #include "Game/AudioManager.h"
 #include "Game/CharaColliManager.h"
-#include "Game/UnkWorldProbe_80021FE4.h"
+#include "Game/CollisionResultList.h"
 #include "Game/ResourceRequest.h"
 #include "Game/Bomb.h"
 #include "Game/HealingUnit.h"

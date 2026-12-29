@@ -1,5 +1,6 @@
 /* EnemyMoveCommon is the original RTTI name. The file and helper names are inferred. */
 #include "Game/EnemyMoveCommon.h"
+#include "Game/CollisionManager.h"
 #include "Game/Enemy.h"
 #include "Game/EnemyParaFunc.h"
 #include "Game/EnemyStatFunc.h"

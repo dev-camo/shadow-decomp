@@ -16,7 +16,7 @@
 #include "Game/AudioManager.h"
 #include "Game/NearZero.h"
 #include "Game/CharaColliManager.h"
-#include "Game/UnkWorldProbe_80021FE4.h"
+#include "Game/CollisionResultList.h"
 #include "Game/Geometry.h"
 #include "Game/TaskManager.h"
 #include "boost/weak_ptr.hpp"

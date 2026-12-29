@@ -2,7 +2,7 @@
 #define GAME_COLLISIONRESULTPOOL_H
 
 #include "Game/UnkProbeHitPool.h"
-#include "Game/UnkWorldProbe_80021FE4.h"
+#include "Game/CollisionResultList.h"
 #include "Game/AllocateMemory.h"
 
 namespace SonicteamUSA {

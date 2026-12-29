@@ -46,7 +46,6 @@
 #include "Game/AudioManager.h"
 #include "Game/GadgetParticleCtrl.h"
 #include "Game/NearZero.h"
-#include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/ResourceRequest.h"
 #include "Game/Geometry.h"
 #include "Game/PlayerManager.h"

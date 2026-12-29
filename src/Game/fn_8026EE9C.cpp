@@ -3,6 +3,7 @@
  * address order (deferred inlining emits functions last-defined first). */
 #include "Game/fn_8026EE9C.h"
 #include "Game/CharaColliManager.h"
+#include "Game/CollisionManager.h"
 #include "Game/NearZero.h"
 
 using SonicteamUSA::System::Collision::CollisionResultList;

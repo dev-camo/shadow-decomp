@@ -2,6 +2,7 @@
  * inferred from the class. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
 #include "Game/PlayerBehaviorWallJump.h"
+#include "Game/CollisionResult.h"
 #include "Game/Player.h"
 #include "Game/PlayerBehaviorWallHang.h"
 #include "Game/PlayerCalc.h"
@@ -10,7 +11,6 @@
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"
 #include "Game/SoundBase.h"
-#include "Game/UnkWorldProbe_80021FE4.h"
 #include "boost/bind.hpp"
 
 using Sonicteam::System::Geometry::Line;
