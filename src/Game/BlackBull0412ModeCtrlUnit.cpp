@@ -130,7 +130,7 @@ bool BlackBull0412ModeCtrlUnit_ATK_CHARGE::Update(float arg) {
                                           m_blackBull0412Param->m_stageParams.chargeProbeRadius, 0,
                                           CULLING_GROUP_BOSS, 0, g_noOwner, g_zeroVector);
                 if (m_probes[i]) {
-                    m_probes[i]->SetField0x2C(1);
+                    m_probes[i]->SetWantsHitInfo(true);
                     boost::weak_ptr<CharaColliAttack> attackWeak(
                         manager->CreateAttack(m_probes[i]));
                     boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();

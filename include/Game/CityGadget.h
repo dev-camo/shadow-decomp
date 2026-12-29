@@ -109,7 +109,7 @@ class CityGadget : public Gadget {
     void UpdateModelMatrix();
     /* When the collision object that GadgetModelInfo::GetCollision returns for the type's model
      * (STATE_INTACT) or its broken model (any other state) can be locked, passes the three scale
-     * parameters to its UnkSlot15. */
+     * parameters to its Scale. */
     void ApplyScale();
     /* The damage callback. In STATE_INTACT, an attack of a kind in the type's attackMask, whose
      * attack object still exists, takes its damage from the health (ATTACK_RESULT_DAMAGED), and the

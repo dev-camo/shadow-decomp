@@ -106,7 +106,7 @@ class Weight : public Gadget {
      * and the two probes exist: all three axes for the model's collision 0 (SetCollisionSize, then
      * SetCollisionOffset with (0, the scaled height, 0)); x and z for the probes' SetSize, the
      * press probe keeping its unscaled height and the trigger probe taking half of "height", which
-     * it also passes to UnkSlot17 as (0, that height, 0). */
+     * it also passes to SetRangeCenter as (0, that height, 0). */
     void ApplyScale();
     /* The model attack object's callback (behaviour in the class comment). */
     void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);

@@ -14,7 +14,7 @@ namespace CharaColli {
 /* CharaColliGeneralCharInfo (class name from RTTI, with CharaColliGeneral, CharaColliBaseCharInfo
  * and CharaColliBase as bases): a CharaColliGeneral that follows its owner, as
  * CharaColliBodyCharInfo does for CharaColliBody. The constructor (0x800C3E04) takes the position,
- * the rotation and the rotate order from the owner, and UnkSlot32 copies the ones that changed;
+ * the rotation and the rotate order from the owner, and FollowOwner copies the ones that changed;
  * SetPosition and SetRotation do nothing. CharaColliManager::Create allocates 0x6C bytes for it
  * (0x800C82FC). */
 class CharaColliGeneralCharInfo : public CharaColliGeneral {
@@ -34,7 +34,7 @@ class CharaColliGeneralCharInfo : public CharaColliGeneral {
      * CharaColliGeneralBone's file, which comes first in the link. */
     virtual void SetPosition(const Vector3 &position) {}
     virtual void SetRotation(const Angle3 &rotation) {}
-    virtual void UnkSlot32();
+    virtual void FollowOwner();
 };
 CHECK_SIZEOF(CharaColliGeneralCharInfo, 0x6C);
 

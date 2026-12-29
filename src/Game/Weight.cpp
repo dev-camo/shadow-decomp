@@ -182,7 +182,7 @@ void Weight::UpdateBody(float dt) {
         if (m_timer <= 0.0f) {
             m_state = STATE_RISE;
             if (m_pressCollision.get() != 0) {
-                m_pressCollision->m_probe->UnkSlot2(-1);
+                m_pressCollision->m_probe->Disable(-1);
             }
         }
         break;
@@ -206,7 +206,7 @@ void Weight::UpdateBody(float dt) {
             }
 
             if (m_pressCollision.get() != 0) {
-                m_pressCollision->m_probe->UnkSlot1(-1);
+                m_pressCollision->m_probe->Enable(-1);
             }
         }
         break;
@@ -345,7 +345,7 @@ void Weight::ApplyScale() {
 
         Vector3 offset(0.0f, size.y, 0.0f);
 
-        m_triggerCollision->m_probe->UnkSlot17(&offset, -2);
+        m_triggerCollision->m_probe->SetRangeCenter(&offset, -2);
     }
 }
 

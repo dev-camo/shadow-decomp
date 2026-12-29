@@ -509,7 +509,7 @@ void ThrowBombImpl::Release(const Vector3 *velocity) {
     m_charInfo->m_velocity = *velocity;
     m_spin = RandomSpin();
     m_explodeOnTouch = true;
-    m_colli->UnkSlot1(-1);
+    m_colli->Enable(-1);
     m_charInfo->m_target->SetFlags(Target::Status::Enabled);
     UpdateContacts();
     m_state = STATE_FLYING;
@@ -649,7 +649,7 @@ void ThrowBombImpl::OnCommand(CharCommand &command) {
             m_pickTarget = pickup.m_position + pickup.m_up * s_radius;
             m_owner = pickup.m_picker;
             m_charInfo->m_target->ClearFlags(Target::Status::Enabled);
-            m_colli->UnkSlot2(-1);
+            m_colli->Disable(-1);
             m_state = STATE_PICKED;
         }
         break;
@@ -663,7 +663,7 @@ void ThrowBombImpl::OnCommand(CharCommand &command) {
 
             m_charInfo->m_velocity = m_grabMatrix.TransformDirection(velocity);
             m_spin = RandomSpin();
-            m_colli->UnkSlot1(-1);
+            m_colli->Enable(-1);
             m_explodeOnTouch = true;
             UpdateContacts();
             m_state = STATE_FLYING;
@@ -680,7 +680,7 @@ void ThrowBombImpl::OnCommand(CharCommand &command) {
 
             m_charInfo->m_velocity = m_grabMatrix.TransformDirection(velocity);
             m_spin = RandomSpin();
-            m_colli->UnkSlot1(-1);
+            m_colli->Enable(-1);
             m_charInfo->m_target->SetFlags(Target::Status::Enabled);
             UpdateContacts();
             m_state = STATE_FLYING;
@@ -692,7 +692,7 @@ void ThrowBombImpl::OnCommand(CharCommand &command) {
             CreateVacuumThrowBomb(static_cast<VacuumCommand *>(&command),
                                   boost::weak_ptr<ThrowBombImpl>(shared_from_this()));
             m_charInfo->m_target->ClearFlags(Target::Status::Enabled);
-            m_colli->UnkSlot2(-1);
+            m_colli->Disable(-1);
             m_state = STATE_VACUUMED;
         }
         break;

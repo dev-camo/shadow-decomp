@@ -31,7 +31,7 @@ class ElecCircuitColli : public Gadget {
      * (name inferred). */
     void OnCollision(ColliDetectArgs &args);
     /* The callback of m_charCollision for the end of a collision: passes 0x40000 and -1 to the
-     * probe's UnkSlot20 (name inferred). */
+     * probe's SetRangeFlags (name inferred). */
     void OnCollisionEnd(ColliDetectArgs &args);
 
     static const char *s_name;

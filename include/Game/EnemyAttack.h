@@ -80,10 +80,10 @@ class EnemyAttack {
      * placed at g_zeroVector with the rotation g_zeroRotation until SetPosition moves it, and, when
      * its attack object exists, gives that object the two callbacks below (name inferred). Requires
      * a supported params.shape.type with readable data of that type, and allocations that succeed:
-     * CharaColliManager::Create uses its new object (0x800C8768), CharaColliBody::UnkSlot31 reads
-     * the range made for it, and CreateAttack receives the new probe without a null test and uses
-     * its own allocation (0x800C43E0). The later m_attack test cannot recover from those
-     * failures. */
+     * CharaColliManager::Create uses its new object (0x800C8768),
+     * CharaColliBody::UpdateBoundingRadius reads the range made for it, and CreateAttack receives
+     * the new probe without a null test and uses its own allocation (0x800C43E0). The later
+     * m_attack test cannot recover from those failures. */
     void CreateCollision(const EnemyAttackParams &params);
     /* Resets m_colli through CharaColliManager::Release when it holds a probe; other holders can
      * keep the probe and its attack object alive (name inferred). */

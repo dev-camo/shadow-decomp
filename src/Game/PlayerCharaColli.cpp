@@ -789,11 +789,11 @@ PlayerCharaColliImpl::~PlayerCharaColliImpl() {
 }
 
 void PlayerCharaColliImpl::Enable() {
-    m_collision->UnkSlot1(-1);
+    m_collision->Enable(-1);
 }
 
 void PlayerCharaColliImpl::Disable() {
-    m_collision->UnkSlot2(-1);
+    m_collision->Disable(-1);
 }
 
 void PlayerCharaColliImpl::SetAttacking(bool attacking) {

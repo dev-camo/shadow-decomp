@@ -53,7 +53,7 @@ GravityChangeZone::GravityChangeZone(Task *parent, SetAdapter *owner)
         boost::shared_ptr<CharaColliBase> probe(m_zoneModel->GetCollision(0).lock());
 
         if (probe.get() != 0) {
-            probe->UnkSlot20(0x140100, -1);
+            probe->SetRangeFlags(0x140100, -1);
         }
     }
 

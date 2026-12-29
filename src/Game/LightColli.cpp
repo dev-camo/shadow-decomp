@@ -133,7 +133,7 @@ void LightColli::ResetFromOwner(SetAdapter *owner) {
 
 void LightColli::UpdateDebug(float) {
     if (m_charCollision.get() != 0) {
-        m_charCollision->m_probe->UnkSlot18(s_debugColor);
+        m_charCollision->m_probe->SetDebugColor(s_debugColor);
         m_charCollision->DrawDebug();
     }
 }

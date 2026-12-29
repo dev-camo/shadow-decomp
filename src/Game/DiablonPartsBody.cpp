@@ -329,7 +329,7 @@ void Body::CreateColliders() {
         m_colliders[i] = manager->CreateSphere(g_zeroVector, s_colliders[i].radius, 0x202,
                                                CULLING_GROUP_BOSS, 0, m_diablon, g_zeroVector);
         if (m_colliders[i].get() != 0) {
-            m_colliders[i]->SetField0x2C(1);
+            m_colliders[i]->SetWantsHitInfo(true);
             m_attacks[i] = CreateAttack(m_colliders[i], s_colliders[i]);
         }
     }
@@ -348,7 +348,7 @@ void Body::ReplaceColliders() {
                 ROTATE_ORDER_XYZ, 0x202, CULLING_GROUP_BOSS, 0, m_diablon,
                 Vector3(0.0f, 0.0f, 80.0f), g_zeroRotation, ROTATE_ORDER_XYZ);
             if (m_colliders[i].get() != 0) {
-                m_colliders[i]->SetField0x2C(1);
+                m_colliders[i]->SetWantsHitInfo(true);
                 m_attacks[i] = CreateAttack(m_colliders[i], s_colliders[i]);
             }
         }

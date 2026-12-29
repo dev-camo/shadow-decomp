@@ -23,21 +23,22 @@ namespace System {
 namespace CharaColli {
 
 CharaColliBase::CharaColliBase(u16 group, u16 id)
-    : m_group(group), m_id(id), field_0x28(1), field_0x29(1), field_0x2A(1), field_0x2C(0) {}
+    : m_group(group), m_id(id), m_transformChanged(true), m_rangesChanged(true), m_enabled(true),
+      m_wantsHitInfo(false) {}
 
 CharaColliBase::~CharaColliBase() {}
 
-void CharaColliBase::UnkSlot1(u32 selector) {
-    if (field_0x2A == 0) {
-        field_0x2B = 0;
-        field_0x2A = 1;
-        field_0x28 = 1;
+void CharaColliBase::Enable(u32 selector) {
+    if (!m_enabled) {
+        m_wasEnabled = false;
+        m_enabled = true;
+        m_transformChanged = true;
     }
 }
 
-void CharaColliBase::UnkSlot2(u32 selector) {
-    field_0x2B = field_0x2A;
-    field_0x2A = 0;
+void CharaColliBase::Disable(u32 selector) {
+    m_wasEnabled = m_enabled;
+    m_enabled = false;
 }
 
 /* The new range gets no owner yet (an empty weak pointer made from g_emptyOwner). An allocation
@@ -60,19 +61,19 @@ Range::RangeBase *CharaColliBase::CreateRange(const Range::RangeDesc *desc, cons
     }
 }
 
-/* In this function and in SetSize, UnkSlot6 and UnkSlot17, a selector of -2 stands for the first
- * range: slot 8's result is used without a null check, so the probe must hold a range then
- * (unchecked). For another selector with no range, this function returns -1, UnkSlot6 the zero
- * vector, and SetSize and UnkSlot17 do nothing. */
-int CharaColliBase::UnkSlot5(float *out0, float *out1, float *out2, u32 selector) {
+/* In this function and in SetSize, GetRangeCenter and SetRangeCenter, a selector of -2 stands for
+ * the first range: GetRange's result is used without a null check, so the probe must hold a range
+ * then (unchecked). For another selector with no range, this function returns -1, GetRangeCenter
+ * the zero vector, and SetSize and SetRangeCenter do nothing. */
+int CharaColliBase::GetSize(float *x, float *y, float *z, u32 selector) {
     Range::RangeBase *range;
     if (selector == -2) {
-        range = UnkSlot8(0);
-        range->GetSize(out0, out1, out2);
+        range = GetRange(0);
+        range->GetSize(x, y, z);
     } else {
-        range = UnkSlot9(selector);
+        range = GetRangeById(selector);
         if (range != NULL) {
-            range->GetSize(out0, out1, out2);
+            range->GetSize(x, y, z);
         } else {
             return -1;
         }
@@ -82,49 +83,49 @@ int CharaColliBase::UnkSlot5(float *out0, float *out1, float *out2, u32 selector
 
 void CharaColliBase::SetSize(float x, float y, float z, u32 selector) {
     if (selector == -2) {
-        UnkSlot8(0)->SetSize(x, y, z);
+        GetRange(0)->SetSize(x, y, z);
     } else {
-        Range::RangeBase *range = UnkSlot9(selector);
+        Range::RangeBase *range = GetRangeById(selector);
         if (range != NULL) {
             range->SetSize(x, y, z);
         } else {
             return;
         }
     }
-    UnkSlot31();
-    field_0x29 = 1;
+    UpdateBoundingRadius();
+    m_rangesChanged = true;
 }
 
-Vector3 CharaColliBase::UnkSlot6(u32 selector) {
+Vector3 CharaColliBase::GetRangeCenter(u32 selector) {
     Range::RangeBase *range;
     if (selector == -2) {
-        range = UnkSlot8(0);
+        range = GetRange(0);
         return range->GetCenter();
     }
-    range = UnkSlot9(selector);
+    range = GetRangeById(selector);
     if (range != NULL) {
         return range->GetCenter();
     }
     return g_zeroVector;
 }
 
-void CharaColliBase::UnkSlot17(const Vector3 *vector, u32 selector) {
+void CharaColliBase::SetRangeCenter(const Vector3 *center, u32 selector) {
     if (selector == -2) {
-        UnkSlot8(0)->SetCenter(vector);
+        GetRange(0)->SetCenter(center);
     } else {
-        Range::RangeBase *range = UnkSlot9(selector);
+        Range::RangeBase *range = GetRangeById(selector);
         if (range != NULL) {
-            range->SetCenter(vector);
+            range->SetCenter(center);
         } else {
             return;
         }
     }
-    UnkSlot31();
-    field_0x29 = 1;
+    UpdateBoundingRadius();
+    m_rangesChanged = true;
 }
 
-float CharaColliBase::UnkSlot12() {
-    return field_0x8;
+float CharaColliBase::GetBoundingRadius() {
+    return m_boundingRadius;
 }
 
 } // namespace CharaColli

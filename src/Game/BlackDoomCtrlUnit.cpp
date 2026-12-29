@@ -498,7 +498,7 @@ bool BlackDoomCtrlUnit_Disk::Update(float arg) {
         m_probe = manager->CreateSphere(m_blackDoomParam->m_playerPosition, 10.0f, 0,
                                         CULLING_GROUP_BOSS, 0, g_noOwner, g_zeroVector);
         if (m_probe) {
-            m_probe->SetField0x2C(1);
+            m_probe->SetWantsHitInfo(true);
             boost::weak_ptr<CharaColliAttack> attackWeak(manager->CreateAttack(m_probe));
             boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
             if (attack) {
@@ -561,7 +561,7 @@ BlackDoomCtrlUnit_Meteor::BlackDoomCtrlUnit_Meteor(BlackDoomVarParam *param,
     m_probe =
         manager->CreateSphere(m_position, 8.0f, 0, CULLING_GROUP_BOSS, 0, g_noOwner, g_zeroVector);
     if (m_probe) {
-        m_probe->SetField0x2C(1);
+        m_probe->SetWantsHitInfo(true);
         m_probe->SetPosition(m_position);
         boost::weak_ptr<CharaColliAttack> attackWeak(manager->CreateAttack(m_probe));
         boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
@@ -757,7 +757,7 @@ bool BlackDoomCtrlUnit_Boomerang::Update(float arg) {
         m_probe = manager->CreateSphere(m_blackDoomParam->m_playerPosition, 10.0f, 0,
                                         CULLING_GROUP_BOSS, 0, g_noOwner, g_zeroVector);
         if (m_probe) {
-            m_probe->SetField0x2C(1);
+            m_probe->SetWantsHitInfo(true);
             boost::weak_ptr<CharaColliAttack> attackWeak(manager->CreateAttack(m_probe));
             boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
             if (attack) {

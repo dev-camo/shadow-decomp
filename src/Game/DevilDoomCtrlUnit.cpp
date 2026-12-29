@@ -542,7 +542,7 @@ DevilDoomCtrlUnit_FireBreath::DevilDoomCtrlUnit_FireBreath(DevilDoomVarParam *pa
                                      CULLING_GROUP_BOSS, 0, g_noOwner, g_zeroVector, g_zeroRotation,
                                      ROTATE_ORDER_XYZ);
     if (m_probe) {
-        m_probe->SetField0x2C(1);
+        m_probe->SetWantsHitInfo(true);
         boost::weak_ptr<CharaColliAttack> attackWeak(manager->CreateAttack(m_probe));
         boost::shared_ptr<CharaColliAttack> attack(attackWeak.lock());
         if (attack) {
@@ -725,7 +725,7 @@ DevilDoomCtrlUnit_WingControl::DevilDoomCtrlUnit_WingControl(DevilDoomVarParam *
         m_devilDoomParam->m_charInfo->m_position + Vector3(0.0f, 35.0f, 0.0f),
         m_devilDoomParam->m_params.wingRadius, 0, CULLING_GROUP_BOSS, 0, g_noOwner, g_zeroVector);
     if (m_probe) {
-        m_probe->SetField0x2C(1);
+        m_probe->SetWantsHitInfo(true);
         boost::weak_ptr<CharaColliAttack> attackWeak(manager->CreateAttack(m_probe));
         boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
         if (attack) {

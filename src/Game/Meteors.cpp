@@ -132,7 +132,7 @@ Meteors::Meteors(Task *task, const Vector3 &position, const Angle3 &rotation,
     {
         boost::shared_ptr<CharaColliBase> probe(m_model->GetCollision(0).lock());
         if (probe.get() != 0) {
-            probe->UnkSlot20(0x100100, -1);
+            probe->SetRangeFlags(0x100100, -1);
         }
     }
     m_model->DisableCollision(0, -1);

@@ -58,7 +58,7 @@ TurnOverTask::TurnOverTask(Task *parent, SetAdapter *owner, ResourceKey modelKey
     CreateProbe();
 
     if (m_charCollision.get() != 0) {
-        m_charCollision->m_probe->UnkSlot2(-1);
+        m_charCollision->m_probe->Disable(-1);
     }
 
     m_lineTarget =
@@ -143,7 +143,7 @@ void TurnOverTask::UpdateBody(float dt) {
             m_state = STATE_WAITING;
 
             if (m_charCollision.get() != 0) {
-                m_charCollision->m_probe->UnkSlot2(-1);
+                m_charCollision->m_probe->Disable(-1);
             }
 
             fn_80169AEC(8, 2.0f, &m_charInfo->m_position);
@@ -154,7 +154,7 @@ void TurnOverTask::UpdateBody(float dt) {
                 m_state = STATE_WAITING;
 
                 if (m_charCollision.get() != 0) {
-                    m_charCollision->m_probe->UnkSlot2(-1);
+                    m_charCollision->m_probe->Disable(-1);
                 }
             }
 
@@ -330,7 +330,7 @@ void TurnOverTask::OnCommand(CharCommand &command) {
             }
 
             if (m_charCollision.get() != 0) {
-                m_charCollision->m_probe->UnkSlot1(-1);
+                m_charCollision->m_probe->Enable(-1);
             }
         }
         break;

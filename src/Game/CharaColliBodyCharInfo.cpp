@@ -17,7 +17,7 @@ CharaColliBodyCharInfo::CharaColliBodyCharInfo(boost::weak_ptr<CharInfo> owner,
 /* Borrows the owner's raw pointer: the temporary shared pointer from lock() is destroyed
  * (0x800C16F0) before the null test and the first read of the owner's fields (0x800C170C), so
  * the update relies on another strong owner keeping the owner alive. */
-void CharaColliBodyCharInfo::UnkSlot32() {
+void CharaColliBodyCharInfo::FollowOwner() {
     /* One condition: with the owner fetched in a statement of its own, the null test compiles to
      * a different branch layout. */
     CharInfo *charInfo;
@@ -32,18 +32,18 @@ void CharaColliBodyCharInfo::UnkSlot32() {
                            charInfo->m_position.z != m_position.z;
     if (positionChanged) {
         m_position = charInfo->m_position;
-        field_0x28 = 1;
+        m_transformChanged = true;
     }
 
     if (charInfo->m_rotation.x != m_rotation.x || charInfo->m_rotation.y != m_rotation.y ||
         charInfo->m_rotation.z != m_rotation.z) {
         m_rotation = charInfo->m_rotation;
-        field_0x28 = 1;
+        m_transformChanged = true;
     }
 
     if (charInfo->m_rotateOrder != m_rotateOrder) {
         m_rotateOrder = charInfo->m_rotateOrder;
-        field_0x28 = 1;
+        m_transformChanged = true;
     }
 }
 

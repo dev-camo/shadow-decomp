@@ -45,11 +45,11 @@ ElecBarrier::ElecBarrier(Task *parent, SetAdapter *owner) : Gadget(parent, owner
         switch (m_modelType) {
         case 0:
         case 1:
-            target->UnkSlot20(0x30302, -1);
+            target->SetRangeFlags(0x30302, -1);
             break;
         case 2:
         default:
-            target->UnkSlot20(0x30301, -1);
+            target->SetRangeFlags(0x30301, -1);
             break;
         }
     }

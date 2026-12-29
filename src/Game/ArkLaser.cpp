@@ -81,7 +81,7 @@ ArkLaser::ArkLaser(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_s
                           AttackCallback(boost::bind(&ArkLaser::OnHitBefore, this, _1)),
                           AttackCallback(boost::bind(&ArkLaser::OnHitAfter, this, _1)));
         attack->m_attackEnabled = false;
-        m_probe->UnkSlot2(-1);
+        m_probe->Disable(-1);
     }
 
     SetState(STATE_CHARGE);
@@ -180,7 +180,7 @@ void ArkLaser::SetState(State state) {
             CharaColliManagerSingleton::Instance()->GetAttack(m_probe).lock();
 
         attack->m_attackEnabled = false;
-        m_probe->UnkSlot2(-1);
+        m_probe->Disable(-1);
         m_sound.Stop();
         break;
     }
@@ -200,7 +200,7 @@ void ArkLaser::SetState(State state) {
             CharaColliManagerSingleton::Instance()->GetAttack(m_probe).lock();
 
         attack->m_attackEnabled = true;
-        m_probe->UnkSlot1(-1);
+        m_probe->Enable(-1);
         m_sound = PlayLoopAt(SE_Z7056_ENERGYBEAM2_LP, &m_charInfo->m_position, this);
         break;
     }

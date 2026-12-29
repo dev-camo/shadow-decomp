@@ -74,13 +74,13 @@ CharaColliManager::Create(const void *descs, const Vector3 &position, const Angl
     if (static_cast<const RangeDesc *>(descs)[1].shape.data == 0) {
         boost::shared_ptr<CharaColliBase> collision(new CharaColliBody(
             static_cast<const RangeDesc *>(descs), position, rotation, order, group, id, owner));
-        collision->UnkSlot19(collision);
+        collision->SetRangeOwner(collision);
         Add(collision);
         return collision;
     } else {
         boost::shared_ptr<CharaColliBase> collision(new CharaColliGeneral(
             static_cast<const RangeDesc *>(descs), position, rotation, order, group, id, owner));
-        collision->UnkSlot19(collision);
+        collision->SetRangeOwner(collision);
         Add(collision);
         return collision;
     }
@@ -93,13 +93,13 @@ boost::shared_ptr<CharaColliBase> CharaColliManager::Create(boost::weak_ptr<Char
     if (static_cast<const RangeDesc *>(descs)[1].shape.data == 0) {
         boost::shared_ptr<CharaColliBase> collision(
             new CharaColliBodyCharInfo(owner, static_cast<const RangeDesc *>(descs), group, id));
-        collision->UnkSlot19(collision);
+        collision->SetRangeOwner(collision);
         Add(collision);
         return collision;
     } else {
         boost::shared_ptr<CharaColliBase> collision(
             new CharaColliGeneralCharInfo(owner, static_cast<const RangeDesc *>(descs), group, id));
-        collision->UnkSlot19(collision);
+        collision->SetRangeOwner(collision);
         Add(collision);
         return collision;
     }
@@ -110,7 +110,7 @@ CharaColliManager::CreateGeneralBone(boost::weak_ptr<CharInfo> owner, const void
                                      _stMtnPlayWork *motion, int group, u16 id) {
     boost::shared_ptr<CharaColliBase> collision(
         new CharaColliGeneralBone(owner, static_cast<const RangeDesc *>(descs), motion, group, id));
-    collision->UnkSlot19(collision);
+    collision->SetRangeOwner(collision);
     Add(collision);
     return collision;
 }
@@ -303,7 +303,7 @@ void CharaColliManager::Update() {
             }
             CharaColliBase *collision = target.lock().get();
             it++;
-            if (!collision->field_0x2A && !collision->field_0x2B) {
+            if (!collision->m_enabled && !collision->m_wasEnabled) {
                 continue;
             }
 
@@ -335,14 +335,14 @@ void CharaColliManager::Update() {
                     }
                     CharaColliBase *other = otherTarget.lock().get();
                     otherIt++;
-                    if (!other->field_0x2A && !other->field_0x2B) {
+                    if (!other->m_enabled && !other->m_wasEnabled) {
                         continue;
                     }
                     if (!updated) {
-                        collision->UnkSlot29();
+                        collision->UpdateTransform();
                         updated = true;
                     }
-                    other->UnkSlot29();
+                    other->UpdateTransform();
 
                     /* Find the result that the object already has for the other one, dropping
                      * results whose object no longer exists. */
@@ -358,8 +358,8 @@ void CharaColliManager::Update() {
                         }
                         if (holder.get() == other) {
                             held = true;
-                            if (!collision->field_0x29 && !other->field_0x29 &&
-                                collision->field_0x2A && other->field_0x2A) {
+                            if (!collision->m_rangesChanged && !other->m_rangesChanged &&
+                                collision->m_enabled && other->m_enabled) {
                                 RunAttackCallbacks(collision, other, result, 0, 0);
                             }
                             break;
@@ -367,15 +367,15 @@ void CharaColliManager::Update() {
                     }
 
                     CollisionResultList *otherHits = other->GetHits();
-                    if ((!collision->field_0x2A && collision->field_0x2B) ||
-                        (!other->field_0x2A && other->field_0x2B)) {
+                    if ((!collision->m_enabled && collision->m_wasEnabled) ||
+                        (!other->m_enabled && other->m_wasEnabled)) {
                         if (held) {
                             hits->Erase(resultIt);
                             RemoveResult(otherHits, collision);
                         }
                         continue;
                     }
-                    if (!collision->field_0x29 && !other->field_0x29) {
+                    if (!collision->m_rangesChanged && !other->m_rangesChanged) {
                         continue;
                     }
 
@@ -391,7 +391,8 @@ void CharaColliManager::Update() {
                     Range::RangeBase *otherRange = 0;
                     CollisionDetail *detail = 0;
                     CollisionDetail *otherDetail = 0;
-                    if (collision->UnkSlot30(other, &range, &otherRange, &detail, &otherDetail)) {
+                    if (collision->DetectIntersection(other, &range, &otherRange, &detail,
+                                                      &otherDetail)) {
                         CollisionResult *result =
                             new CollisionResult(otherTarget, otherRange, detail, range);
                         CollisionResult *otherResult =
@@ -410,8 +411,8 @@ void CharaColliManager::Update() {
                     }
                 }
             }
-            collision->field_0x29 = 0;
-            collision->field_0x2B = collision->field_0x2A;
+            collision->m_rangesChanged = false;
+            collision->m_wasEnabled = collision->m_enabled;
         }
     }
 }
@@ -440,7 +441,7 @@ Vector3 CharaColliManager::GetHitNormal(const CollisionResult *result) {
 }
 
 CollisionResult *CharaColliManager::FindResult(CharaColliBase *collision, CharaColliBase *other) {
-    CollisionResultList &hits = collision->hits;
+    CollisionResultList &hits = collision->m_hits;
     CollisionResultIterator it;
     it = hits.Begin();
     for (; it != hits.End(); it++) {
@@ -609,8 +610,8 @@ bool CharaColliManager::IsHit(const Line *segment, boost::weak_ptr<CharaColliBas
     if (collision.expired() || (object = collision.lock().get()) == 0) {
         return false;
     }
-    object->UnkSlot29();
-    return object->UnkSlot22(segment, info, 0, 0) != 0;
+    object->UpdateTransform();
+    return object->TestLine(segment, info, 0, 0) != 0;
 }
 
 CollisionResultList *CharaColliManager::FindHits(const Line *segment, u32 group, bool withDetail,
@@ -634,12 +635,12 @@ CollisionResultList *CharaColliManager::FindHits(const Line *segment, u32 group,
             }
             CharaColliBase *collision = target.lock().get();
             it++;
-            if (!collision->field_0x2A) {
+            if (!collision->m_enabled) {
                 continue;
             }
             if (withDetail) {
                 CollisionHitInfo info;
-                Range::RangeBase *range = collision->UnkSlot22(segment, &info, filter, context);
+                Range::RangeBase *range = collision->TestLine(segment, &info, filter, context);
                 if (range != 0) {
                     CollisionDetail *detail = new CollisionDetail(range, info);
                     CollisionResult *result = new CollisionResult(target, range, detail, 0);
@@ -655,7 +656,7 @@ CollisionResultList *CharaColliManager::FindHits(const Line *segment, u32 group,
                     hits->InsertByDistance(result);
                 }
             } else {
-                Range::RangeBase *range = collision->UnkSlot22(segment, 0, 0, 0);
+                Range::RangeBase *range = collision->TestLine(segment, 0, 0, 0);
                 if (range != 0) {
                     CollisionResult *result = new CollisionResult(target, range, 0, 0);
                     if (hits == 0) {
@@ -703,12 +704,12 @@ CollisionResult *CharaColliManager::FindNearestHit(const Line *segment, u32 grou
             }
             CharaColliBase *collision = target.lock().get();
             it++;
-            if (!collision->field_0x2A) {
+            if (!collision->m_enabled) {
                 continue;
             }
             if (withDetail) {
                 CollisionHitInfo info;
-                Range::RangeBase *range = collision->UnkSlot22(&ray, &info, filter, context);
+                Range::RangeBase *range = collision->TestLine(&ray, &info, filter, context);
                 if (range != 0) {
                     nearestRange = range;
                     nearest = target.lock();
@@ -720,7 +721,7 @@ CollisionResult *CharaColliManager::FindNearestHit(const Line *segment, u32 grou
                     }
                 }
             } else {
-                Range::RangeBase *range = collision->UnkSlot22(&ray, 0, 0, 0);
+                Range::RangeBase *range = collision->TestLine(&ray, 0, 0, 0);
                 if (range != 0) {
                     nearestRange = range;
                     nearest = target.lock();
@@ -752,11 +753,11 @@ bool CharaColliManager::IsHit(const Sphere *sphere, boost::weak_ptr<CharaColliBa
     if (collision.expired() || (object = collision.lock().get()) == 0) {
         return false;
     }
-    if (!object->field_0x2A) {
+    if (!object->m_enabled) {
         return false;
     }
-    object->UnkSlot29();
-    return object->UnkSlot24(sphere, info, 0, 0) != 0;
+    object->UpdateTransform();
+    return object->TestSphere(sphere, info, 0, 0) != 0;
 }
 
 CollisionResultList *CharaColliManager::FindHits(const Sphere *sphere, u32 group, bool withDetail,
@@ -780,12 +781,12 @@ CollisionResultList *CharaColliManager::FindHits(const Sphere *sphere, u32 group
             }
             CharaColliBase *collision = target.lock().get();
             it++;
-            if (!collision->field_0x2A) {
+            if (!collision->m_enabled) {
                 continue;
             }
             if (withDetail) {
                 CollisionHitInfo info;
-                Range::RangeBase *range = collision->UnkSlot24(sphere, &info, filter, context);
+                Range::RangeBase *range = collision->TestSphere(sphere, &info, filter, context);
                 if (range != 0) {
                     CollisionDetail *detail = new CollisionDetail(range, info);
                     CollisionResult *result = new CollisionResult(target, range, detail, 0);
@@ -801,7 +802,7 @@ CollisionResultList *CharaColliManager::FindHits(const Sphere *sphere, u32 group
                     hits->InsertByDistance(result);
                 }
             } else {
-                Range::RangeBase *range = collision->UnkSlot24(sphere, 0, 0, 0);
+                Range::RangeBase *range = collision->TestSphere(sphere, 0, 0, 0);
                 if (range != 0) {
                     CollisionResult *result = new CollisionResult(target, range, 0, 0);
                     if (hits == 0) {
@@ -853,7 +854,7 @@ CollisionResultList *CharaColliManager::FindHitsAlongMotion(
             }
             CharaColliBase *collision = target.lock().get();
             it++;
-            if (!collision->field_0x2A) {
+            if (!collision->m_enabled) {
                 continue;
             }
 
@@ -881,9 +882,9 @@ CollisionResultList *CharaColliManager::FindHitsAlongMotion(
                 CollisionHitInfo info;
                 Range::RangeBase *range;
                 if (stationary) {
-                    range = collision->UnkSlot24(sphere, &info, filter, context);
+                    range = collision->TestSphere(sphere, &info, filter, context);
                 } else {
-                    range = collision->UnkSlot25(sphere, motion, &info, filter, context);
+                    range = collision->SweepSphere(sphere, motion, &info, filter, context);
                 }
                 if (range != 0) {
                     if (!stationary && motion->LengthSquared() == 0.0f) {
@@ -910,9 +911,9 @@ CollisionResultList *CharaColliManager::FindHitsAlongMotion(
             } else {
                 Range::RangeBase *range;
                 if (stationary) {
-                    range = collision->UnkSlot24(sphere, 0, 0, 0);
+                    range = collision->TestSphere(sphere, 0, 0, 0);
                 } else {
-                    range = collision->UnkSlot25(sphere, motion, 0, 0, 0);
+                    range = collision->SweepSphere(sphere, motion, 0, 0, 0);
                 }
                 if (range != 0) {
                     if (!stationary && motion->LengthSquared() == 0.0f) {
@@ -980,7 +981,7 @@ void CharaColliManager::Remove(CharaColliBase *collision) {
                 continue;
             }
             if (other != 0) {
-                CollisionResultList *hits = &other->hits;
+                CollisionResultList *hits = &other->m_hits;
                 for (hit = hits->Begin(); hit != hits->End(); hit = nextHit) {
                     nextHit = hit;
                     nextHit++;
@@ -1021,7 +1022,7 @@ CharaColliManager::CreateAttack(boost::shared_ptr<CharaColliBase> collision) {
     CharaColliBaseCharInfo *colli = dynamic_cast<CharaColliBaseCharInfo *>(collision.get());
     if (colli != 0) {
         boost::shared_ptr<CharaColliAttack> attack(new CharaColliAttack());
-        colli->field_0x38 = attack;
+        colli->m_attack = attack;
         attack->m_collision = collision;
         attack->m_owner = colli->m_owner;
         return attack;
@@ -1033,7 +1034,7 @@ boost::weak_ptr<CharaColliAttack>
 CharaColliManager::GetAttack(boost::shared_ptr<CharaColliBase> collision) {
     CharaColliBaseCharInfo *colli = dynamic_cast<CharaColliBaseCharInfo *>(collision.get());
     if (colli != 0) {
-        return colli->field_0x38;
+        return colli->m_attack;
     }
     return g_noAttack;
 }
@@ -1098,7 +1099,7 @@ bool CharaColliManager::HasDamageCallback(CollisionResult *result) {
  * linker removed that function because nothing calls it. Revisit if a build that still contains it
  * is found. */
 bool CharaColliManager::DoSpheresOverlap(CharaColliBase *collision, CharaColliBase *other) {
-    float reach = collision->UnkSlot12() + other->UnkSlot12() + 0.0001f;
+    float reach = collision->GetBoundingRadius() + other->GetBoundingRadius() + 0.0001f;
     return DistanceSquared(*collision->GetPosition(), *other->GetPosition()) <= reach * reach;
 }
 

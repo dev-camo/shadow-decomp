@@ -37,9 +37,9 @@ static const float s_radius = MetersToUnits(2.0f);
 class HeatEffect : public Task {
   public:
     /* Requires player and player->m_options to be non-null; CreateSphere must return a non-null
-     * probe (m_collision->SetField0x2C(1) dereferences it immediately without a null check). When
-     * m_attack.lock() is non-null, also requires player->m_charaColli to be non-null. Binds raw
-     * `this` pointers into CharaColliAttack's callbacks, so attack dispatch must stop before
+     * probe (m_collision->SetWantsHitInfo(true) dereferences it immediately without a null check).
+     * When m_attack.lock() is non-null, also requires player->m_charaColli to be non-null. Binds
+     * raw `this` pointers into CharaColliAttack's callbacks, so attack dispatch must stop before
      * teardown starts (resetting m_collision leaves any externally retained attack alive while
      * ~HeatEffect() destroys m_hitList and this task). */
     HeatEffect(Task *parent, const boost::shared_ptr<Player::PlayerBase> &player);
@@ -109,7 +109,7 @@ void HeatEffect::CreateCollision() {
     m_collision = manager->CreateSphere(
         g_zeroVector, s_radius, 0x40000, CULLING_GROUP_PLAYER_ATTACK, 0,
         m_player->m_options->GetOption(Player::PlayerOptions::OPTION_EXTERNAL), g_zeroVector);
-    m_collision->SetField0x2C(1);
+    m_collision->SetWantsHitInfo(true);
     m_attack = manager->CreateAttack(m_collision).lock();
     boost::shared_ptr<CharaColliAttack> attack = m_attack.lock();
     if (attack.get() != 0) {

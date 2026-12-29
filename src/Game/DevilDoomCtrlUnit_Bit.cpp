@@ -697,7 +697,7 @@ bool DevilDoomCtrlUnit_Bit::Appear() {
     m_probe = manager->CreateSphere(GetTranslation(&m_matrix), 15.0f, 0x80, CULLING_GROUP_BOSS, 0,
                                     g_noOwner, g_zeroVector);
     if (m_probe) {
-        m_probe->SetField0x2C(1);
+        m_probe->SetWantsHitInfo(true);
 
         boost::weak_ptr<CharaColliAttack> attackWeak(manager->CreateAttack(m_probe));
         boost::shared_ptr<CharaColliAttack> attack(attackWeak.lock());
@@ -899,7 +899,7 @@ void DevilDoomCtrlUnit_BitLaser::Init() {
                                      ROTATE_ORDER_XYZ, 0, CULLING_GROUP_BOSS, 0, g_noOwner,
                                      g_zeroVector, g_zeroRotation, ROTATE_ORDER_XYZ);
     if (m_probe) {
-        m_probe->SetField0x2C(1);
+        m_probe->SetWantsHitInfo(true);
 
         boost::weak_ptr<CharaColliAttack> attackWeak(manager->CreateAttack(m_probe));
         boost::shared_ptr<CharaColliAttack> attack(attackWeak.lock());

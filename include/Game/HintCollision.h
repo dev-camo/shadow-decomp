@@ -68,13 +68,13 @@ CHECK_SIZEOF(SetHintCollisionParams, 0x28);
  *
  * Each update first updates m_charCollision, when it is not null, which can call OnCollision and so
  * set STATE_FINISHED before the same update's switch runs; then: STATE_START becomes STATE_ACTIVE
- * for DISAPPEAR_ON_SWITCH and STATE_WAIT_APPEAR for any other value; in STATE_WAIT_APPEAR, once
- * the switch of m_comId is on (SwitchManager), it becomes STATE_ACTIVE, calls the probe's
- * UnkSlot1(-1) when m_charCollision is not null and sets bit 0 of the Target's flags when there
- * is a Target; in STATE_ACTIVE with DISAPPEAR_ON_SWITCH it becomes STATE_FINISHED once that
- * switch is on; in STATE_FINISHED it calls Gadget::Deactivate and finishes the task. Only with
- * APPEAR_ON_SWITCH does the constructor call the probe's UnkSlot2(-1) when m_charCollision is not
- * null and clear bit 0 of the Target's flags when there is a Target. */
+ * for DISAPPEAR_ON_SWITCH and STATE_WAIT_APPEAR for any other value; in STATE_WAIT_APPEAR, once the
+ * switch of m_comId is on (SwitchManager), it becomes STATE_ACTIVE, calls the probe's Enable(-1)
+ * when m_charCollision is not null and sets bit 0 of the Target's flags when there is a Target; in
+ * STATE_ACTIVE with DISAPPEAR_ON_SWITCH it becomes STATE_FINISHED once that switch is on; in
+ * STATE_FINISHED it calls Gadget::Deactivate and finishes the task. Only with APPEAR_ON_SWITCH does
+ * the constructor call the probe's Disable(-1) when m_charCollision is not null and clear bit 0 of
+ * the Target's flags when there is a Target. */
 class SetHintCollision : public Gadget {
   public:
     /* Gadget states (names inferred from UpdateBody, CopyFromOwner, and OnCollision; four-byte

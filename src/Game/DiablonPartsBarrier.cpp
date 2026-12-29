@@ -60,7 +60,7 @@ void Barrier::Update(float dt) {
     switch (m_state) {
     case STATE_DISABLE:
         m_diablon->m_flags.Reset(Diablon::FLAG_BARRIER_ACTIVE);
-        m_probe->UnkSlot2(-1);
+        m_probe->Disable(-1);
         m_scale = 0.0f;
         m_state++;
         break;
@@ -78,7 +78,7 @@ void Barrier::Update(float dt) {
         break;
     case STATE_ENABLE:
         m_diablon->m_flags.Set(Diablon::FLAG_BARRIER_ACTIVE);
-        m_probe->UnkSlot1(-1);
+        m_probe->Enable(-1);
         m_scale = 0.01f;
         m_state++;
         break;
@@ -144,7 +144,7 @@ void Barrier::CreateCollision() {
 #endif
     m_probe = manager->CreateSphere(pos, s_baseRadius, 0x202, CULLING_GROUP_BOSS, 0, m_diablon,
                                     g_zeroVector);
-    m_probe->SetField0x2C(1);
+    m_probe->SetWantsHitInfo(true);
 
     m_attack = manager->CreateAttack(m_probe);
     boost::shared_ptr<CharaColliAttack> attack(m_attack.lock());

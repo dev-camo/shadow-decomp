@@ -22,7 +22,7 @@ CharaColliGeneralBone::CharaColliGeneralBone(boost::weak_ptr<CharInfo> owner,
     for (it = m_ranges.begin(); it != m_ranges.end(); it++, transform++) {
         *transform = stMtnGetNodeTransform(motion, (*it)->m_id);
     }
-    UnkSlot34();
+    UpdateBoneTransforms();
 }
 
 CharaColliGeneralBone::~CharaColliGeneralBone() {
@@ -31,7 +31,7 @@ CharaColliGeneralBone::~CharaColliGeneralBone() {
     }
 }
 
-void CharaColliGeneralBone::UnkSlot34() {
+void CharaColliGeneralBone::UpdateBoneTransforms() {
     MotionTransform **transform = m_transforms;
     std::list<RangeBase *>::iterator it;
     for (it = m_ranges.begin(); it != m_ranges.end(); it++, transform++) {
@@ -39,28 +39,28 @@ void CharaColliGeneralBone::UnkSlot34() {
             (*it)->SetTransform(&(*transform)->matrix);
         }
     }
-    field_0x29 = 1;
+    m_rangesChanged = true;
 }
 
-void CharaColliGeneralBone::UnkSlot29() {
-    UnkSlot32();
+void CharaColliGeneralBone::UpdateTransform() {
+    FollowOwner();
 }
 
-void CharaColliGeneralBone::UnkSlot32() {
-    CharaColliGeneralCharInfo::UnkSlot32();
-    UnkSlot33();
-    UnkSlot34();
-    UnkSlot31();
+void CharaColliGeneralBone::FollowOwner() {
+    CharaColliGeneralCharInfo::FollowOwner();
+    UpdateRangeTransforms();
+    UpdateBoneTransforms();
+    UpdateBoundingRadius();
 }
 
-/* As CharaColliGeneral's UnkSlot31, but the distance is that of the range's position from this
- * object's position. The list must not be empty (the first range is read unchecked).
+/* As CharaColliGeneral's UpdateBoundingRadius, but the distance is that of the range's position
+ * from this object's position. The list must not be empty (the first range is read unchecked).
  * Matching workaround: the differences are bound to const references. The original passes each
  * temporary to Vector3::Length in place and reads the range's bounding radius between the
  * subtraction and that call (USA (GUPE8P) 0x800C38BC-0x800C38C8); the difference written inside the
  * call reads the radius after it, and a named copy adds a copy. Revisit if another form gives the
  * same order. */
-void CharaColliGeneralBone::UnkSlot31() {
+void CharaColliGeneralBone::UpdateBoundingRadius() {
     std::list<RangeBase *>::iterator it = m_ranges.begin();
     RangeBase *range = *it;
     const Vector3 &offset = range->m_position - *GetPosition();
@@ -78,5 +78,5 @@ void CharaColliGeneralBone::UnkSlot31() {
             }
         }
     }
-    field_0x8 = radius;
+    m_boundingRadius = radius;
 }

@@ -59,7 +59,7 @@ Arms::Arms(const boost::shared_ptr<Weapon::Item> &item, u32 flag) {
 
         if (boost::shared_ptr<CharaColliBase> collision = probe.lock()) {
             collision->SetSize(size.x, 0.0f, size.y, -2);
-            collision->UnkSlot17(&offset, -2);
+            collision->SetRangeCenter(&offset, -2);
         }
 
         m_charInfo->m_weaponKind = m_item->m_kind;

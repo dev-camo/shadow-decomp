@@ -99,7 +99,7 @@ void ContainerBehavior::Update() {
         }
 
         Vector3 offset(0.0f, -halfHeight, 0.0f);
-        m_charCollision->m_probe->UnkSlot17(&offset, -2);
+        m_charCollision->m_probe->SetRangeCenter(&offset, -2);
     }
 }
 

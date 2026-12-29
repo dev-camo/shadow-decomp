@@ -237,9 +237,9 @@ void Torch::StopEffect() {
  * collision is switched off it is switched on first, and starts at the tip. */
 void Torch::UpdateCollision() {
     if (m_colli.get() != 0) {
-        if (!m_colli->GetField0x2A()) {
+        if (!m_colli->IsEnabled()) {
             m_lastTip = m_tip;
-            m_colli->UnkSlot1(static_cast<u32>(-1));
+            m_colli->Enable(static_cast<u32>(-1));
         }
 
         Vector3 step = m_tip - m_lastTip;
@@ -254,7 +254,7 @@ void Torch::UpdateCollision() {
 }
 
 /* Creates the flame's collision, in place of an earlier one, and the attack object that belongs to
- * it. The collision is switched off (UnkSlot2) until the first UpdateCollision. */
+ * it. The collision is switched off (Disable) until the first UpdateCollision. */
 void Torch::SetupCollision() {
     if (m_colli.get() != 0) {
         ResetCollision();
@@ -273,7 +273,7 @@ void Torch::SetupCollision() {
                           AttackCallback(boost::bind(&Torch::OnHitAfter, this, _1)));
         attack->m_owner = GetOwner();
     }
-    m_colli->UnkSlot2(static_cast<u32>(-1));
+    m_colli->Disable(static_cast<u32>(-1));
 }
 
 void Torch::ResetCollision() {

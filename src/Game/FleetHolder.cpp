@@ -142,7 +142,7 @@ EggCannonBullet::EggCannonBullet(Task *parent, const Vector3 &start, const Vecto
         boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> probe =
             m_model->GetCollision("CannonBulletColli").lock();
         if (probe) {
-            probe->UnkSlot20(0x100100, -1);
+            probe->SetRangeFlags(0x100100, -1);
         }
         boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> attack =
             m_model->CreateAttack("CannonBulletColli").lock();

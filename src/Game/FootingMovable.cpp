@@ -538,17 +538,17 @@ void FootingMovable::OnCommand(CharCommand &command) {
                     m_model->GetCollision(m_modelIndex).lock();
 
                 if (probe.get() != 0) {
-                    int count = probe->UnkSlot0();
+                    int count = probe->GetRangeCount();
 
                     if (count > 16) {
                         count = 16;
                     }
                     for (int i = 0; i < count; i++) {
-                        int flags = probe->UnkSlot10(i);
+                        int flags = probe->GetRangeFlags(i);
 
                         m_probeFlags[i] = flags;
                         flags |= s_transparentFlag;
-                        probe->UnkSlot20(flags, i);
+                        probe->SetRangeFlags(flags, i);
                     }
                 }
             }
@@ -558,13 +558,13 @@ void FootingMovable::OnCommand(CharCommand &command) {
             boost::shared_ptr<CharaColliBase> probe = m_model->GetCollision(m_modelIndex).lock();
 
             if (probe.get() != 0) {
-                int count = probe->UnkSlot0();
+                int count = probe->GetRangeCount();
 
                 if (count > 16) {
                     count = 16;
                 }
                 for (int i = 0; i < count; i++) {
-                    probe->UnkSlot20(m_probeFlags[i], i);
+                    probe->SetRangeFlags(m_probeFlags[i], i);
                 }
             }
         }

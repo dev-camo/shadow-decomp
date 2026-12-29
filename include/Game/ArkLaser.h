@@ -62,7 +62,7 @@ class ArkLaser : public Gadget {
      * g_zeroVector, a rotation of 90 degrees about x and 0. It then creates the probe's attack
      * object (CreateAttack), makes it a laser with the strength 4, the damage 1 and the two
      * callbacks (SetAttack), switches its attack off (m_attackEnabled), calls the probe's
-     * UnkSlot2(-1) and sets STATE_CHARGE. The locked attack pointer is used without a null test. */
+     * Disable(-1) and sets STATE_CHARGE. The locked attack pointer is used without a null test. */
     ArkLaser(Task *parent, SetAdapter *owner);
     /* When m_effect has not expired: clears ELEMENT_ACTIVE of the effect if it locks, and resets
      * m_effect. Then stops m_sound. */
@@ -94,11 +94,11 @@ class ArkLaser : public Gadget {
     void OnHitAfter(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Changes the state (name inferred). When the current state is STATE_SHOT, it first switches
      * off the attack of the probe's attack object (m_attackEnabled, from
-     * CharaColliManager::GetAttack), calls the probe's UnkSlot2(-1) and stops m_sound. Then, for
-     * the new STATE_CHARGE, it clears the timer and requests SE_Z7055_ENERGYBEAM1 at the character
+     * CharaColliManager::GetAttack), calls the probe's Disable(-1) and stops m_sound. Then, for the
+     * new STATE_CHARGE, it clears the timer and requests SE_Z7055_ENERGYBEAM1 at the character
      * info's position (AudioManager::Play returns without it when its sound setup returns null);
      * for STATE_WAIT, it clears the timer; for STATE_SHOT, it switches the attack on, calls the
-     * probe's UnkSlot1(-1) and starts SE_Z7056_ENERGYBEAM2_LP at the character info's position in
+     * probe's Enable(-1) and starts SE_Z7056_ENERGYBEAM2_LP at the character info's position in
      * m_sound. Last it calls OnStateChange and stores the state. Both locked attack pointers are
      * used without a null test. The timer is not cleared for STATE_SHOT, so STATE_SHOT goes on
      * counting from the value that STATE_CHARGE left. */

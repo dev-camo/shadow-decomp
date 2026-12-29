@@ -14,9 +14,9 @@ CharaColliGeneralCharInfo::CharaColliGeneralCharInfo(boost::weak_ptr<CharInfo> o
     : CharaColliGeneral(descs, owner.lock()->m_position, owner.lock()->m_rotation,
                         owner.lock()->m_rotateOrder, group, id, owner) {}
 
-/* The same update as CharaColliBodyCharInfo's UnkSlot32, whose comments cover the owner's
+/* The same update as CharaColliBodyCharInfo's FollowOwner, whose comments cover the owner's
  * lifetime and the source forms. */
-void CharaColliGeneralCharInfo::UnkSlot32() {
+void CharaColliGeneralCharInfo::FollowOwner() {
     CharInfo *charInfo;
     if (this->GetOwner().expired() || (charInfo = this->GetOwner().lock().get()) == 0) {
         return;
@@ -27,17 +27,17 @@ void CharaColliGeneralCharInfo::UnkSlot32() {
                            charInfo->m_position.z != m_position.z;
     if (positionChanged) {
         m_position = charInfo->m_position;
-        field_0x28 = 1;
+        m_transformChanged = true;
     }
 
     if (charInfo->m_rotation.x != m_rotation.x || charInfo->m_rotation.y != m_rotation.y ||
         charInfo->m_rotation.z != m_rotation.z) {
         m_rotation = charInfo->m_rotation;
-        field_0x28 = 1;
+        m_transformChanged = true;
     }
 
     if (charInfo->m_rotateOrder != m_rotateOrder) {
         m_rotateOrder = charInfo->m_rotateOrder;
-        field_0x28 = 1;
+        m_transformChanged = true;
     }
 }

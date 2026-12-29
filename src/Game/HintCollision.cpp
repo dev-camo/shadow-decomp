@@ -44,7 +44,7 @@ SetHintCollision::SetHintCollision(Task *parent, SetAdapter *owner) : Gadget(par
 
     if (m_params.appear == APPEAR_ON_SWITCH) {
         if (m_charCollision.get() != 0) {
-            m_charCollision->m_probe->UnkSlot2(-1);
+            m_charCollision->m_probe->Disable(-1);
         }
         if (m_target.get() != 0) {
             m_target->ClearFlags(Target::Status::Enabled);
@@ -73,7 +73,7 @@ void SetHintCollision::UpdateBody(float dt) {
         if (SwitchManager::Instance()->GetState(m_comId) == 1) {
             m_state = STATE_ACTIVE;
             if (m_charCollision.get() != 0) {
-                m_charCollision->m_probe->UnkSlot1(-1);
+                m_charCollision->m_probe->Enable(-1);
             }
             if (m_target.get() != 0) {
                 m_target->SetFlags(Target::Status::Enabled);

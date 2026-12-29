@@ -657,7 +657,7 @@ void RangeCylinder::Scale(const Vector3 *scale) {
     SetCenter(&center);
     if (m_owner.lock()) {
         CharaColli::CharaColliBase *owner = m_owner.lock().get();
-        SetTransform(owner->GetPosition(), owner->UnkSlot4(), owner->GetRotateOrder());
+        SetTransform(owner->GetPosition(), owner->GetRotation(), owner->GetRotateOrder());
     } else {
         UpdateAxis();
     }
@@ -1097,7 +1097,7 @@ void RangeCylinder::SetRotation(const Angle3 *rotation) {
     UpdateTransformFlags();
     if (m_owner.lock()) {
         CharaColli::CharaColliBase *owner = m_owner.lock().get();
-        SetTransform(owner->GetPosition(), owner->UnkSlot4(), owner->GetRotateOrder());
+        SetTransform(owner->GetPosition(), owner->GetRotation(), owner->GetRotateOrder());
     }
 }
 
@@ -1106,7 +1106,7 @@ void RangeCylinder::SetCenter(const Vector3 *center) {
     UpdateTransformFlags();
     if (m_owner.lock()) {
         CharaColli::CharaColliBase *owner = m_owner.lock().get();
-        SetTransform(owner->GetPosition(), owner->UnkSlot4(), owner->GetRotateOrder());
+        SetTransform(owner->GetPosition(), owner->GetRotation(), owner->GetRotateOrder());
     }
 }
 
@@ -1125,7 +1125,7 @@ Vector3 RangeCylinder::GetCenter() {
 Angle3 RangeCylinder::GetWorldRotation() {
     if (!m_owner.expired()) {
         boost::shared_ptr<CharaColli::CharaColliBase> owner(m_owner);
-        owner->UnkSlot29();
+        owner->UpdateTransform();
         return MatrixToRotation(&m_world, owner->GetRotateOrder());
     }
     return MatrixToRotation(&m_world, m_cylinder.m_order);

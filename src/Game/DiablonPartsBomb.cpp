@@ -128,7 +128,7 @@ void Bomb::Explode() {
                                     m_diablon, g_zeroVector);
 
     if (m_probe.get() != 0) {
-        m_probe->SetField0x2C(1);
+        m_probe->SetWantsHitInfo(true);
         m_attack = manager->CreateAttack(m_probe);
 
         boost::shared_ptr<CharaColliAttack> attack(m_attack.lock());

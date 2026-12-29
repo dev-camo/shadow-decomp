@@ -51,8 +51,8 @@ class BombServer : public Gadget {
     void ReadOwner(SetAdapter *owner);
     /* Calls CreateModel with the type (the entry of the model's second table whose id is the type),
      * places the model, creates the particle control that it hands to the model's parts and the
-     * probe sphere, and calls the probe's UnkSlot2 unless m_state is STATE_WAIT_CLEAR (the method
-     * name and the reading of UnkSlot2 as switching the probe off are inferred). */
+     * probe sphere, and switches the probe off unless m_state is STATE_WAIT_CLEAR (method name
+     * inferred). */
     void SetupModel();
     /* Places the model at the character info's position, turned about the y axis by its rotation
      * (name inferred). */

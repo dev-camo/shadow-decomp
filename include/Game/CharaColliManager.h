@@ -168,7 +168,7 @@ class CharaColliManager {
                             Collision::CollisionResult *result, void *payload);
 
     /* Whether segment hits the object, which can have expired. info, when not null, receives the
-     * hit. The object is updated first (UnkSlot29); whether it is active is not tested. */
+     * hit. The object is updated first (UpdateTransform); whether it is active is not tested. */
     bool IsHit(const Sonicteam::System::Geometry::Line *segment,
                boost::weak_ptr<CharaColliBase> collision, Collision::CollisionHitInfo *info);
     /* Tests segment against every active object of the groups that collide with group and adds a
@@ -235,7 +235,7 @@ class CharaColliManager {
     /* Creates the attack of an object and returns it, or an empty pointer when the object is not a
      * CharaColliBaseCharInfo. */
     boost::weak_ptr<CharaColliAttack> CreateAttack(boost::shared_ptr<CharaColliBase> collision);
-    /* The attack of an object (CharaColliBaseCharInfo::field_0x38), or an empty pointer when the
+    /* The attack of an object (CharaColliBaseCharInfo::m_attack), or an empty pointer when the
      * object is not a CharaColliBaseCharInfo. */
     boost::weak_ptr<CharaColliAttack> GetAttack(boost::shared_ptr<CharaColliBase> collision);
     /* When attack still exists, opens its object to attacks with a strength above defense, for

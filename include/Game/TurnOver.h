@@ -71,8 +71,8 @@ class TurnOverTask : public Gadget {
 
     /* modelKey goes to ResourceManager::GetData and CreateGadgetModelInfo together with fileName:
      * the common gadget file for "TANK", the stage's for "TURNOVER". After building the probe
-     * (CreateProbe), the constructor passes -1 to the probe's UnkSlot2 when m_charCollision is not
-     * null; the UseCommand later passes -1 to its UnkSlot1. */
+     * (CreateProbe), the constructor passes -1 to the probe's Disable when m_charCollision is not
+     * null; the UseCommand later passes -1 to its Enable. */
     TurnOverTask(Task *parent, SetAdapter *owner, ResourceKey modelKey, const char *fileName);
     virtual ~TurnOverTask();
     /* Advances the model (unchecked), and the particle control and m_charCollision when they exist,
@@ -90,9 +90,9 @@ class TurnOverTask : public Gadget {
      *   character info's position to fn_80169B80 and SOUND_CANCEL to PlaySound, whose lookup can
      *   fail as well.
      * - STATE_TURNING: when m_motion has expired, enters STATE_WAITING, passes -1 to the probe's
-     *   UnkSlot2 when m_charCollision is not null and passes 8, 2.0 and the character info's
+     *   Disable when m_charCollision is not null and passes 8, 2.0 and the character info's
      *   position to fn_80169AEC. Otherwise, when stMtnControlWorkFlag(motion, 0, 3,
-     *   ST_MTN_FLAG_CTRL_READ) is nonzero, it enters STATE_WAITING and calls UnkSlot2(-1) the same
+     *   ST_MTN_FLAG_CTRL_READ) is nonzero, it enters STATE_WAITING and calls Disable(-1) the same
      *   way (without the fn_80169AEC call); in either case of that test it then passes the sound id
      *   of the motion's event 0x5001 and the character info's position to AudioManager::Play (which
      *   returns without playing for the id 0xFFFF) and passes the value of event 0x5000 to the
@@ -140,7 +140,7 @@ class TurnOverTask : public Gadget {
      *   and passes 1 to the particle control's Play when there is one.
      * - UseCommand, only in STATE_LIFTING: sets m_timer to 2, keeps the motion control of the entry
      *   (GadgetModelInfo::GetMotionPlayWork) in m_motion, passes 2 to the particle control's Play
-     *   when there is one and -1 to the probe's UnkSlot1 when m_charCollision is not null.
+     *   when there is one and -1 to the probe's Enable when m_charCollision is not null.
      * - CancelCommand, only in STATE_LIFTING: clears m_user.
      * - ScoreCommand, in any state: while m_user still locks, passes it a new ScoreCommand with the
      *   received one's numbers (a null pointer when the allocation fails). */

@@ -342,13 +342,13 @@ float PierrotBall::GetRadius() const {
 void PierrotBall::Hide() {
     m_model.Hide();
     m_target->ClearFlags(Target::Status::Enabled);
-    m_collision->UnkSlot2(-1);
+    m_collision->Disable(-1);
 }
 
 void PierrotBall::Show() {
     m_model.Show();
     m_target->SetFlags(Target::Status::Enabled);
-    m_collision->UnkSlot1(-1);
+    m_collision->Enable(-1);
 }
 
 void PierrotBall::UpdateRadius() {
