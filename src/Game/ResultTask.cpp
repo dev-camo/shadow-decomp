@@ -36,7 +36,7 @@ static ResultItem s_heroItems[8] = {
        {{255, 255, 255, 255}, {128, 128, 128, 255}, {64, 64, 64, 255}, {255, 255, 255, 255}},
        0.0f,
        -2.7f,
-       0},
+       TGiNumberDisplay::ALIGN_LEFT},
       {252,
        158,
        1.0f,
@@ -44,7 +44,7 @@ static ResultItem s_heroItems[8] = {
        {{255, 255, 255, 255}, {128, 128, 128, 255}, {64, 64, 64, 255}, {255, 255, 255, 255}},
        0.0f,
        -2.7f,
-       0}}},
+       TGiNumberDisplay::ALIGN_LEFT}}},
     {ResultItem::TYPE_DARK_SCORE,
      20,
      "Dark Score",
@@ -55,7 +55,7 @@ static ResultItem s_heroItems[8] = {
        {{255, 255, 255, 255}, {128, 128, 128, 255}, {64, 64, 64, 255}, {255, 255, 255, 255}},
        0.0f,
        -2.7f,
-       0},
+       TGiNumberDisplay::ALIGN_LEFT},
       {252,
        192,
        1.0f,
@@ -63,7 +63,7 @@ static ResultItem s_heroItems[8] = {
        {{255, 255, 255, 255}, {128, 128, 128, 255}, {64, 64, 64, 255}, {255, 255, 255, 255}},
        0.0f,
        -2.7f,
-       0}}},
+       TGiNumberDisplay::ALIGN_LEFT}}},
     {ResultItem::TYPE_NORMAL_SCORE,
      20,
      "Normal Score",
@@ -74,7 +74,7 @@ static ResultItem s_heroItems[8] = {
        {{255, 255, 255, 255}, {128, 128, 128, 255}, {64, 64, 64, 255}, {255, 255, 255, 255}},
        0.0f,
        -2.7f,
-       0},
+       TGiNumberDisplay::ALIGN_LEFT},
       {252,
        226,
        1.0f,
@@ -82,7 +82,7 @@ static ResultItem s_heroItems[8] = {
        {{255, 255, 255, 255}, {128, 128, 128, 255}, {64, 64, 64, 255}, {255, 255, 255, 255}},
        0.0f,
        -2.7f,
-       0}}},
+       TGiNumberDisplay::ALIGN_LEFT}}},
     {ResultItem::TYPE_TIME,
      20,
      "Time",
@@ -93,7 +93,7 @@ static ResultItem s_heroItems[8] = {
        {{255, 255, 255, 255}, {128, 128, 128, 255}, {64, 64, 64, 255}, {255, 255, 255, 255}},
        0.0f,
        -2.7f,
-       0},
+       TGiNumberDisplay::ALIGN_LEFT},
       {252,
        273,
        1.0f,
@@ -101,7 +101,7 @@ static ResultItem s_heroItems[8] = {
        {{255, 255, 255, 255}, {128, 128, 128, 255}, {64, 64, 64, 255}, {255, 255, 255, 255}},
        0.0f,
        -2.7f,
-       0}}},
+       TGiNumberDisplay::ALIGN_LEFT}}},
     {ResultItem::TYPE_RING,
      20,
      "Ring",
@@ -112,7 +112,7 @@ static ResultItem s_heroItems[8] = {
        {{255, 255, 255, 255}, {128, 128, 128, 255}, {64, 64, 64, 255}, {255, 255, 255, 255}},
        0.0f,
        -2.7f,
-       0},
+       TGiNumberDisplay::ALIGN_LEFT},
       {318,
        294,
        1.0f,
@@ -120,7 +120,7 @@ static ResultItem s_heroItems[8] = {
        {{255, 255, 255, 255}, {128, 128, 128, 255}, {64, 64, 64, 255}, {255, 255, 255, 255}},
        0.0f,
        -2.7f,
-       0}}},
+       TGiNumberDisplay::ALIGN_LEFT}}},
     {ResultItem::TYPE_TIME_BONUS,
      20,
      "TimeBonus",
@@ -131,7 +131,7 @@ static ResultItem s_heroItems[8] = {
        {{255, 255, 255, 255}, {128, 128, 128, 255}, {64, 64, 64, 255}, {255, 255, 255, 255}},
        0.0f,
        -2.7f,
-       0},
+       TGiNumberDisplay::ALIGN_LEFT},
       {252,
        316,
        1.0f,
@@ -139,7 +139,7 @@ static ResultItem s_heroItems[8] = {
        {{255, 255, 255, 255}, {128, 128, 128, 255}, {64, 64, 64, 255}, {255, 255, 255, 255}},
        0.0f,
        -2.7f,
-       0}}},
+       TGiNumberDisplay::ALIGN_LEFT}}},
     {ResultItem::TYPE_TOTAL,
      20,
      "Total",
@@ -150,7 +150,7 @@ static ResultItem s_heroItems[8] = {
        {{255, 255, 255, 255}, {128, 128, 128, 255}, {64, 64, 64, 255}, {255, 255, 255, 255}},
        0.0f,
        -2.7f,
-       0},
+       TGiNumberDisplay::ALIGN_LEFT},
       {252,
        365,
        1.0f,
@@ -158,7 +158,7 @@ static ResultItem s_heroItems[8] = {
        {{255, 255, 255, 255}, {128, 128, 128, 255}, {64, 64, 64, 255}, {255, 255, 255, 255}},
        0.0f,
        -2.7f,
-       0}}},
+       TGiNumberDisplay::ALIGN_LEFT}}},
     {ResultItem::TYPE_END,
      120,
      "lol",
@@ -169,7 +169,7 @@ static ResultItem s_heroItems[8] = {
        {{255, 255, 255, 255}, {128, 128, 128, 255}, {64, 64, 64, 255}, {255, 255, 255, 255}},
        0.0f,
        -2.7f,
-       0},
+       TGiNumberDisplay::ALIGN_LEFT},
       {82,
        413,
        1.0f,
@@ -177,7 +177,7 @@ static ResultItem s_heroItems[8] = {
        {{255, 255, 255, 255}, {128, 128, 128, 255}, {64, 64, 64, 255}, {255, 255, 255, 255}},
        0.0f,
        -2.7f,
-       0}}},
+       TGiNumberDisplay::ALIGN_LEFT}}},
 };
 
 static ResultItem s_darkItems[8] = {
@@ -191,7 +191,7 @@ static ResultItem s_darkItems[8] = {
        {{255, 255, 255, 255}, {128, 128, 128, 255}, {64, 64, 64, 255}, {255, 255, 255, 255}},
        0.0f,
        -2.7f,
-       0},
+       TGiNumberDisplay::ALIGN_LEFT},
       {252,
        158,
        1.0f,
@@ -199,7 +199,7 @@ static ResultItem s_darkItems[8] = {
        {{255, 255, 255, 255}, {128, 128, 128, 255}, {64, 64, 64, 255}, {255, 255, 255, 255}},
        0.0f,
        -2.7f,
-       0}}},
+       TGiNumberDisplay::ALIGN_LEFT}}},
     {ResultItem::TYPE_HERO_SCORE,
      20,
      "Hero Score",
@@ -210,7 +210,7 @@ static ResultItem s_darkItems[8] = {
        {{255, 255, 255, 255}, {128, 128, 128, 255}, {64, 64, 64, 255}, {255, 255, 255, 255}},
        0.0f,
        -2.7f,
-       0},
+       TGiNumberDisplay::ALIGN_LEFT},
       {252,
        192,
        1.0f,
@@ -218,7 +218,7 @@ static ResultItem s_darkItems[8] = {
        {{255, 255, 255, 255}, {128, 128, 128, 255}, {64, 64, 64, 255}, {255, 255, 255, 255}},
        0.0f,
        -2.7f,
-       0}}},
+       TGiNumberDisplay::ALIGN_LEFT}}},
     {ResultItem::TYPE_NORMAL_SCORE,
      20,
      "Normal Score",
@@ -229,7 +229,7 @@ static ResultItem s_darkItems[8] = {
        {{255, 255, 255, 255}, {128, 128, 128, 255}, {64, 64, 64, 255}, {255, 255, 255, 255}},
        0.0f,
        -2.7f,
-       0},
+       TGiNumberDisplay::ALIGN_LEFT},
       {252,
        226,
        1.0f,
@@ -237,7 +237,7 @@ static ResultItem s_darkItems[8] = {
        {{255, 255, 255, 255}, {128, 128, 128, 255}, {64, 64, 64, 255}, {255, 255, 255, 255}},
        0.0f,
        -2.7f,
-       0}}},
+       TGiNumberDisplay::ALIGN_LEFT}}},
     {ResultItem::TYPE_TIME,
      20,
      "Time",
@@ -248,7 +248,7 @@ static ResultItem s_darkItems[8] = {
        {{255, 255, 255, 255}, {128, 128, 128, 255}, {64, 64, 64, 255}, {255, 255, 255, 255}},
        0.0f,
        -2.7f,
-       0},
+       TGiNumberDisplay::ALIGN_LEFT},
       {252,
        273,
        1.0f,
@@ -256,7 +256,7 @@ static ResultItem s_darkItems[8] = {
        {{255, 255, 255, 255}, {128, 128, 128, 255}, {64, 64, 64, 255}, {255, 255, 255, 255}},
        0.0f,
        -2.7f,
-       0}}},
+       TGiNumberDisplay::ALIGN_LEFT}}},
     {ResultItem::TYPE_RING,
      20,
      "Ring",
@@ -267,7 +267,7 @@ static ResultItem s_darkItems[8] = {
        {{255, 255, 255, 255}, {128, 128, 128, 255}, {64, 64, 64, 255}, {255, 255, 255, 255}},
        0.0f,
        -2.7f,
-       0},
+       TGiNumberDisplay::ALIGN_LEFT},
       {318,
        294,
        1.0f,
@@ -275,7 +275,7 @@ static ResultItem s_darkItems[8] = {
        {{255, 255, 255, 255}, {128, 128, 128, 255}, {64, 64, 64, 255}, {255, 255, 255, 255}},
        0.0f,
        -2.7f,
-       0}}},
+       TGiNumberDisplay::ALIGN_LEFT}}},
     {ResultItem::TYPE_TIME_BONUS,
      20,
      "TimeBonus",
@@ -286,7 +286,7 @@ static ResultItem s_darkItems[8] = {
        {{255, 255, 255, 255}, {128, 128, 128, 255}, {64, 64, 64, 255}, {255, 255, 255, 255}},
        0.0f,
        -2.7f,
-       0},
+       TGiNumberDisplay::ALIGN_LEFT},
       {252,
        316,
        1.0f,
@@ -294,7 +294,7 @@ static ResultItem s_darkItems[8] = {
        {{255, 255, 255, 255}, {128, 128, 128, 255}, {64, 64, 64, 255}, {255, 255, 255, 255}},
        0.0f,
        -2.7f,
-       0}}},
+       TGiNumberDisplay::ALIGN_LEFT}}},
     {ResultItem::TYPE_TOTAL,
      20,
      "Total",
@@ -305,7 +305,7 @@ static ResultItem s_darkItems[8] = {
        {{255, 255, 255, 255}, {128, 128, 128, 255}, {64, 64, 64, 255}, {255, 255, 255, 255}},
        0.0f,
        -2.7f,
-       0},
+       TGiNumberDisplay::ALIGN_LEFT},
       {252,
        365,
        1.0f,
@@ -313,7 +313,7 @@ static ResultItem s_darkItems[8] = {
        {{255, 255, 255, 255}, {128, 128, 128, 255}, {64, 64, 64, 255}, {255, 255, 255, 255}},
        0.0f,
        -2.7f,
-       0}}},
+       TGiNumberDisplay::ALIGN_LEFT}}},
     {ResultItem::TYPE_END,
      120,
      "lol",
@@ -324,7 +324,7 @@ static ResultItem s_darkItems[8] = {
        {{255, 255, 255, 255}, {128, 128, 128, 255}, {64, 64, 64, 255}, {255, 255, 255, 255}},
        0.0f,
        -2.7f,
-       0},
+       TGiNumberDisplay::ALIGN_LEFT},
       {82,
        413,
        1.0f,
@@ -332,7 +332,7 @@ static ResultItem s_darkItems[8] = {
        {{255, 255, 255, 255}, {128, 128, 128, 255}, {64, 64, 64, 255}, {255, 255, 255, 255}},
        0.0f,
        -2.7f,
-       0}}},
+       TGiNumberDisplay::ALIGN_LEFT}}},
 };
 
 static ResultItem s_normalItems[6] = {
@@ -346,7 +346,7 @@ static ResultItem s_normalItems[6] = {
        {{255, 255, 255, 255}, {128, 128, 128, 255}, {64, 64, 64, 255}, {255, 255, 255, 255}},
        0.0f,
        -2.7f,
-       0},
+       TGiNumberDisplay::ALIGN_LEFT},
       {252,
        158,
        1.0f,
@@ -354,7 +354,7 @@ static ResultItem s_normalItems[6] = {
        {{255, 255, 255, 255}, {128, 128, 128, 255}, {64, 64, 64, 255}, {255, 255, 255, 255}},
        0.0f,
        -2.7f,
-       0}}},
+       TGiNumberDisplay::ALIGN_LEFT}}},
     {ResultItem::TYPE_TIME,
      20,
      "Time",
@@ -365,7 +365,7 @@ static ResultItem s_normalItems[6] = {
        {{255, 255, 255, 255}, {128, 128, 128, 255}, {64, 64, 64, 255}, {255, 255, 255, 255}},
        0.0f,
        -2.7f,
-       0},
+       TGiNumberDisplay::ALIGN_LEFT},
       {252,
        273,
        1.0f,
@@ -373,7 +373,7 @@ static ResultItem s_normalItems[6] = {
        {{255, 255, 255, 255}, {128, 128, 128, 255}, {64, 64, 64, 255}, {255, 255, 255, 255}},
        0.0f,
        -2.7f,
-       0}}},
+       TGiNumberDisplay::ALIGN_LEFT}}},
     {ResultItem::TYPE_RING,
      20,
      "Ring",
@@ -384,7 +384,7 @@ static ResultItem s_normalItems[6] = {
        {{255, 255, 255, 255}, {128, 128, 128, 255}, {64, 64, 64, 255}, {255, 255, 255, 255}},
        0.0f,
        -2.7f,
-       0},
+       TGiNumberDisplay::ALIGN_LEFT},
       {318,
        294,
        1.0f,
@@ -392,7 +392,7 @@ static ResultItem s_normalItems[6] = {
        {{255, 255, 255, 255}, {128, 128, 128, 255}, {64, 64, 64, 255}, {255, 255, 255, 255}},
        0.0f,
        -2.7f,
-       0}}},
+       TGiNumberDisplay::ALIGN_LEFT}}},
     {ResultItem::TYPE_TIME_BONUS,
      20,
      "TimeBonus",
@@ -403,7 +403,7 @@ static ResultItem s_normalItems[6] = {
        {{255, 255, 255, 255}, {128, 128, 128, 255}, {64, 64, 64, 255}, {255, 255, 255, 255}},
        0.0f,
        -2.7f,
-       0},
+       TGiNumberDisplay::ALIGN_LEFT},
       {252,
        316,
        1.0f,
@@ -411,7 +411,7 @@ static ResultItem s_normalItems[6] = {
        {{255, 255, 255, 255}, {128, 128, 128, 255}, {64, 64, 64, 255}, {255, 255, 255, 255}},
        0.0f,
        -2.7f,
-       0}}},
+       TGiNumberDisplay::ALIGN_LEFT}}},
     {ResultItem::TYPE_TOTAL,
      20,
      "Total",
@@ -422,7 +422,7 @@ static ResultItem s_normalItems[6] = {
        {{255, 255, 255, 255}, {128, 128, 128, 255}, {64, 64, 64, 255}, {255, 255, 255, 255}},
        0.0f,
        -2.7f,
-       0},
+       TGiNumberDisplay::ALIGN_LEFT},
       {252,
        365,
        1.0f,
@@ -430,7 +430,7 @@ static ResultItem s_normalItems[6] = {
        {{255, 255, 255, 255}, {128, 128, 128, 255}, {64, 64, 64, 255}, {255, 255, 255, 255}},
        0.0f,
        -2.7f,
-       0}}},
+       TGiNumberDisplay::ALIGN_LEFT}}},
     {ResultItem::TYPE_END,
      120,
      "lol",
@@ -441,7 +441,7 @@ static ResultItem s_normalItems[6] = {
        {{255, 255, 255, 255}, {128, 128, 128, 255}, {64, 64, 64, 255}, {255, 255, 255, 255}},
        0.0f,
        -2.7f,
-       0},
+       TGiNumberDisplay::ALIGN_LEFT},
       {82,
        413,
        1.0f,
@@ -449,7 +449,7 @@ static ResultItem s_normalItems[6] = {
        {{255, 255, 255, 255}, {128, 128, 128, 255}, {64, 64, 64, 255}, {255, 255, 255, 255}},
        0.0f,
        -2.7f,
-       0}}},
+       TGiNumberDisplay::ALIGN_LEFT}}},
 };
 
 static ResultItem s_bossItems[2] = {
@@ -463,7 +463,7 @@ static ResultItem s_bossItems[2] = {
        {{255, 255, 255, 255}, {128, 128, 128, 255}, {64, 64, 64, 255}, {255, 255, 255, 255}},
        0.0f,
        -2.7f,
-       0},
+       TGiNumberDisplay::ALIGN_LEFT},
       {252,
        192,
        1.0f,
@@ -471,7 +471,7 @@ static ResultItem s_bossItems[2] = {
        {{255, 255, 255, 255}, {128, 128, 128, 255}, {64, 64, 64, 255}, {255, 255, 255, 255}},
        0.0f,
        -2.7f,
-       0}}},
+       TGiNumberDisplay::ALIGN_LEFT}}},
     {ResultItem::TYPE_END,
      120,
      "lol",
@@ -482,7 +482,7 @@ static ResultItem s_bossItems[2] = {
        {{255, 255, 255, 255}, {128, 128, 128, 255}, {64, 64, 64, 255}, {255, 255, 255, 255}},
        0.0f,
        -2.7f,
-       0},
+       TGiNumberDisplay::ALIGN_LEFT},
       {82,
        413,
        1.0f,
@@ -490,7 +490,7 @@ static ResultItem s_bossItems[2] = {
        {{255, 255, 255, 255}, {128, 128, 128, 255}, {64, 64, 64, 255}, {255, 255, 255, 255}},
        0.0f,
        -2.7f,
-       0}}},
+       TGiNumberDisplay::ALIGN_LEFT}}},
 };
 
 static ResultItem *s_items[4] = {s_heroItems, s_darkItems, s_normalItems, s_bossItems};
@@ -515,8 +515,8 @@ static FileRequest s_request;
  *   g_gameState.displayFlags.isShown[1] is set, and uses the number display created by Init without
  *   a check.
  * - The lines come from the table for m_type, which must be TYPE_HERO to TYPE_BOSS; the table must
- *   end with a line of ResultItem::TYPE_END before RevealNext passes its end. The style index
- *   g_gameInfomationUnk_805EE690 must be 0 or 1 (it is not checked).
+ *   end with a line of ResultItem::TYPE_END before RevealNext passes its end. The layout index
+ *   g_resultLayoutIndex must be 0 or 1 (it is not checked).
  * - ShowRank reads the current stage's record of the static TGameDefaultParam object
  *   (g_gameState.currentStage.stage is not checked); TYPE_BOSS must reach ShowRank with
  *   g_gameState.currentStage.isBoss set. The stage time g_gameState.clock.stageTime must be finite
@@ -614,8 +614,8 @@ bool ResultTask::Init() {
     FileManager::Instance()->LoadAsync(&s_request, READ_PRIORITY_NORMAL);
 
     m_numbers = boost::shared_ptr<TGiNumberDisplay>(new TGiNumberDisplay);
-    m_numbers->fn_800BCEA8(lbl_805EE68C, "ad_hpasc1");
-    m_numbers->fn_800BCC54(64, 64, 16, 18, 4);
+    m_numbers->FindTexture(g_numberTexDictionary, "ad_hpasc1");
+    m_numbers->SetupGlyphs(64, 64, 16, 18, 4);
     m_state = STATE_LOADING;
     return true;
 }
@@ -655,37 +655,37 @@ void ResultTask::DrawItems() {
 
     for (int i = 0; i < m_count; i++) {
         ResultItem *item = &m_items[i];
-        ResultItemStyle *style = &item->styles[g_gameInfomationUnk_805EE690];
+        TGiNumberDisplay::Layout *layout = &item->layouts[g_resultLayoutIndex];
         switch (item->type) {
         case ResultItem::TYPE_HERO_SCORE:
-            m_numbers->fn_800BCB7C(style->colors);
-            m_numbers->fn_800BCB2C(style->z);
-            m_numbers->SetScale(style->scaleX, style->scaleY);
-            m_numbers->SetSpacing(style->spacing);
+            m_numbers->SetColors(layout->colors);
+            m_numbers->SetDepth(layout->depth);
+            m_numbers->SetScale(layout->scaleX, layout->scaleY);
+            m_numbers->SetSpacing(layout->spacing);
             sprintf(text, "%8d", StageStatus::Instance()->GetPlayer(0)->m_scores.m_heroScore);
-            m_numbers->fn_800BC7BC(text, style->align, style->x, style->y);
+            m_numbers->Draw(text, layout->align, layout->x, layout->y);
             break;
         case ResultItem::TYPE_DARK_SCORE:
-            m_numbers->fn_800BCB7C(style->colors);
-            m_numbers->fn_800BCB2C(style->z);
-            m_numbers->SetScale(style->scaleX, style->scaleY);
-            m_numbers->SetSpacing(style->spacing);
+            m_numbers->SetColors(layout->colors);
+            m_numbers->SetDepth(layout->depth);
+            m_numbers->SetScale(layout->scaleX, layout->scaleY);
+            m_numbers->SetSpacing(layout->spacing);
             sprintf(text, "%8d", StageStatus::Instance()->GetPlayer(0)->m_scores.m_darkScore);
-            m_numbers->fn_800BC7BC(text, style->align, style->x, style->y);
+            m_numbers->Draw(text, layout->align, layout->x, layout->y);
             break;
         case ResultItem::TYPE_NORMAL_SCORE:
-            m_numbers->fn_800BCB7C(style->colors);
-            m_numbers->fn_800BCB2C(style->z);
-            m_numbers->SetScale(style->scaleX, style->scaleY);
-            m_numbers->SetSpacing(style->spacing);
+            m_numbers->SetColors(layout->colors);
+            m_numbers->SetDepth(layout->depth);
+            m_numbers->SetScale(layout->scaleX, layout->scaleY);
+            m_numbers->SetSpacing(layout->spacing);
             sprintf(text, "%8d", StageStatus::Instance()->GetPlayer(0)->m_scores.m_normalScore);
-            m_numbers->fn_800BC7BC(text, style->align, style->x, style->y);
+            m_numbers->Draw(text, layout->align, layout->x, layout->y);
             break;
         case ResultItem::TYPE_TIME: {
-            m_numbers->fn_800BCB7C(style->colors);
-            m_numbers->fn_800BCB2C(style->z);
-            m_numbers->SetScale(style->scaleX, style->scaleY);
-            m_numbers->SetSpacing(style->spacing);
+            m_numbers->SetColors(layout->colors);
+            m_numbers->SetDepth(layout->depth);
+            m_numbers->SetScale(layout->scaleX, layout->scaleY);
+            m_numbers->SetSpacing(layout->spacing);
             PlayTime time(g_gameState.clock.stageTime);
             if (time.m_minutes >= 100) {
                 sprintf(text, "99:59:99");
@@ -693,32 +693,32 @@ void ResultTask::DrawItems() {
                 sprintf(text, "%02d:%02d:%02d", time.m_minutes, time.m_seconds,
                         time.m_centiseconds);
             }
-            m_numbers->fn_800BC7BC(text, style->align, style->x, style->y);
+            m_numbers->Draw(text, layout->align, layout->x, layout->y);
             break;
         }
         case ResultItem::TYPE_RING:
-            m_numbers->fn_800BCB7C(style->colors);
-            m_numbers->fn_800BCB2C(style->z);
-            m_numbers->SetScale(style->scaleX, style->scaleY);
-            m_numbers->SetSpacing(style->spacing);
+            m_numbers->SetColors(layout->colors);
+            m_numbers->SetDepth(layout->depth);
+            m_numbers->SetScale(layout->scaleX, layout->scaleY);
+            m_numbers->SetSpacing(layout->spacing);
             sprintf(text, "%3d", StageStatus::Instance()->GetPlayer(0)->m_rings.Get());
-            m_numbers->fn_800BC7BC(text, style->align, style->x, style->y);
+            m_numbers->Draw(text, layout->align, layout->x, layout->y);
             break;
         case ResultItem::TYPE_TIME_BONUS:
-            m_numbers->fn_800BCB7C(style->colors);
-            m_numbers->fn_800BCB2C(style->z);
-            m_numbers->SetScale(style->scaleX, style->scaleY);
-            m_numbers->SetSpacing(style->spacing);
+            m_numbers->SetColors(layout->colors);
+            m_numbers->SetDepth(layout->depth);
+            m_numbers->SetScale(layout->scaleX, layout->scaleY);
+            m_numbers->SetSpacing(layout->spacing);
             sprintf(text, "%8d", m_timeBonus);
-            m_numbers->fn_800BC7BC(text, style->align, style->x, style->y);
+            m_numbers->Draw(text, layout->align, layout->x, layout->y);
             break;
         case ResultItem::TYPE_TOTAL:
-            m_numbers->fn_800BCB7C(style->colors);
-            m_numbers->fn_800BCB2C(style->z);
-            m_numbers->SetScale(style->scaleX, style->scaleY);
-            m_numbers->SetSpacing(style->spacing);
+            m_numbers->SetColors(layout->colors);
+            m_numbers->SetDepth(layout->depth);
+            m_numbers->SetScale(layout->scaleX, layout->scaleY);
+            m_numbers->SetSpacing(layout->spacing);
             sprintf(text, "%8d", g_gameState.currentStage.score);
-            m_numbers->fn_800BC7BC(text, style->align, style->x, style->y);
+            m_numbers->Draw(text, layout->align, layout->x, layout->y);
             break;
         }
     }

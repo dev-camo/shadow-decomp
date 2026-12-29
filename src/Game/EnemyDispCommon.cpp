@@ -64,7 +64,7 @@ void EnemyDispCommon::fn_8019B3A0() {
         m_render->SetMotionEventCallback(boost::function1<void, EnemyMotionEventArg &>(
             boost::bind(&EnemyDispCommon::fn_8019B408, this, _1)));
     }
-    field_0x24 = fn_800BED6C();
+    field_0x24 = GiHPGaugeEnemy::Create();
     if (field_0x24) {
         field_0x24->SetEnabled(false);
     }

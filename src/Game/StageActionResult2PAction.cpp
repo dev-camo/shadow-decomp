@@ -44,7 +44,7 @@ Result2PAction::Result2PAction() {
     m_project = 0;
 
     FileRequest req;
-    req.path = fn_800C02CC("csdFiles/2P_Result");
+    req.path = GetLocalizedTxdFileName("csdFiles/2P_Result");
     req.data = 0;
     req.size = 0;
     req.userData = this;

@@ -11,25 +11,9 @@
 
 struct FileRequest;
 
-/* How one of the result screen's numbers is drawn (placeholder name; member names inferred from
- * how the draw function passes them to the digit display). */
-struct ResultItemStyle {
-    /* 0x00 */ s32 x;
-    /* 0x04 */ s32 y;
-    /* 0x08 */ float scaleX;
-    /* 0x0C */ float scaleY;
-    /* 0x10 */ TGiNumberDisplay::Color colors[4];
-    /* Passed to TGiNumberDisplay::fn_800BCB2C, which does not read it. */
-    /* 0x50 */ float z;
-    /* 0x54 */ float spacing;
-    /* 0x58 */ s32 align;
-};
-CHECK_SIZEOF(ResultItemStyle, 0x5C);
-
-/* One line of the result screen (placeholder name). The draw function selects the value by type;
+/* One line of the result screen (name inferred). The draw function selects the value by type;
  * TYPE_END (-1) ends the list. delay is the number of frames (at 60 a second) before the next line
- * appears. name is not read by any code of the file. styles[g_gameInfomationUnk_805EE690] is
- * used. */
+ * appears. name is not read by any code of the file. layouts[g_resultLayoutIndex] is used. */
 struct ResultItem {
     /* Line kinds of the result screen (names inferred from the table's strings; four-byte
      * enumeration in the GameCube builds, single-byte signed enumeration in the PS2 release
@@ -48,7 +32,7 @@ struct ResultItem {
     /* 0x00 */ Type type;
     /* 0x04 */ s32 delay;
     /* 0x08 */ const char *name;
-    /* 0x0C */ ResultItemStyle styles[2];
+    /* 0x0C */ TGiNumberDisplay::Layout layouts[2];
 };
 CHECK_SIZEOF(ResultItem, 0xC4);
 

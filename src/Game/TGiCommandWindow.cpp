@@ -33,8 +33,8 @@ using Chao::CSD::RCPtr;
  *   objects, a non-null draw layer from CreateRender, and the projects' scenes "Window", "Weapon",
  *   "Car_BCom" and "CarMeter": InitScenes uses each lookup without a null check, and the
  *   constructor uses the new projects and number displays without one (operator new is assumed to
- *   succeed). lbl_805EE68C (the "number.txd" dictionary that TGameInfomation loads) is passed to
- *   the number displays as it is.
+ *   succeed). g_numberTexDictionary (the "number.txd" dictionary that TGameInfomation loads) is
+ *   passed to the number displays as it is.
  * - The draw callback holds the raw `this`: the layer must not draw after the object is destroyed,
  *   so nothing else may keep the layer drawing once m_layer is released.
  * - In matching builds, the constructor leaves the windows' field_0x14 unset, as the original does:
@@ -145,8 +145,8 @@ TGiCommandWindowImpl::TGiCommandWindowImpl() {
     m_projects[1] = 0;
     if (g_gameState.currentStage.isTwoPlayer) {
         m_projects[1] = new CProject;
-        TCsdSystem::Instance()->LoadTexDictionary(m_projects[0],
-                                                  fn_800C02CC("CsdFiles/2P_CommnandWindow"));
+        TCsdSystem::Instance()->LoadTexDictionary(
+            m_projects[0], GetLocalizedTxdFileName("CsdFiles/2P_CommnandWindow"));
         m_projects[1]->LoadFile(
             TCsdSystem::Instance()->GetProjectFileName("CsdFiles/2P_CommandWindow", false));
         m_projects[1]->CreateScenes(0);
@@ -157,10 +157,10 @@ TGiCommandWindowImpl::TGiCommandWindowImpl() {
         {255, 255, 255, 255}, {128, 128, 128, 255}, {64, 64, 64, 255}, {255, 255, 255, 255}};
     for (int i = 0; i < 2; i++) {
         m_numbers[i] = boost::shared_ptr<TGiNumberDisplay>(new TGiNumberDisplay);
-        m_numbers[i]->fn_800BCEA8(lbl_805EE68C, "ad_hpasc1");
-        m_numbers[i]->fn_800BCC54(64, 64, 16, 18, 4);
-        m_numbers[i]->fn_800BCB7C(colors);
-        m_numbers[i]->fn_800BCB2C(-2.7f);
+        m_numbers[i]->FindTexture(g_numberTexDictionary, "ad_hpasc1");
+        m_numbers[i]->SetupGlyphs(64, 64, 16, 18, 4);
+        m_numbers[i]->SetColors(colors);
+        m_numbers[i]->SetDepth(-2.7f);
     }
 }
 
@@ -237,18 +237,18 @@ void TGiCommandWindowImpl::OnDraw(RednerDrawArgs &args) {
             scene = m_projects[1]->GetScene("Weapon");
             if (scene != NULL && scene->IsPaused() && scene->GetSpeed() > 0.0f) {
                 sprintf(text, "%03d", StageStatus::Instance()->GetPlayer(0)->m_bullets.m_count);
-                m_numbers[0]->fn_800BC7BC(text, 1, 120.0f, 397.0f);
+                m_numbers[0]->Draw(text, TGiNumberDisplay::ALIGN_CENTER, 120.0f, 397.0f);
             }
             scene = m_projects[0]->GetScene("Weapon");
             if (scene != NULL && scene->IsPaused() && scene->GetSpeed() > 0.0f) {
                 sprintf(text, "%03d", StageStatus::Instance()->GetPlayer(1)->m_bullets.m_count);
-                m_numbers[1]->fn_800BC7BC(text, 1, 520.0f, 397.0f);
+                m_numbers[1]->Draw(text, TGiNumberDisplay::ALIGN_CENTER, 520.0f, 397.0f);
             }
         } else {
             scene = m_projects[0]->GetScene("Weapon");
             if (scene != NULL && scene->IsPaused() && scene->GetSpeed() > 0.0f) {
                 sprintf(text, "%03d", StageStatus::Instance()->GetPlayer(0)->m_bullets.m_count);
-                m_numbers[0]->fn_800BC7BC(text, 1, 520.0f, 397.0f);
+                m_numbers[0]->Draw(text, TGiNumberDisplay::ALIGN_CENTER, 520.0f, 397.0f);
             }
         }
     }

@@ -156,7 +156,7 @@ void GoalAction::Update() {
             EventControl::Instance()->StartEvent(eventId);
             AudioManager::Instance()->SetMute();
             g_gameState.displayFlags.isShown[0] = 0;
-            fn_800C0358();
+            TGameInfomation::ClosePause();
         }
         break;
     case STATE_WAIT_EVENT_START: {

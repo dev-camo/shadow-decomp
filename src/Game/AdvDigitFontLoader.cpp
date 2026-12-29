@@ -21,8 +21,8 @@ bool AdvDigitFontLoader::Load() {
         return false;
     }
     m_font = boost::shared_ptr<TGiNumberDisplay>(new TGiNumberDisplay());
-    m_font->fn_800BCEA8(m_txd, "ad_hpasc1");
-    m_font->fn_800BCC54(64, 64, 16, 18, 4);
+    m_font->FindTexture(m_txd, "ad_hpasc1");
+    m_font->SetupGlyphs(64, 64, 16, 18, 4);
     return true;
 }
 

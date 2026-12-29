@@ -1,5 +1,6 @@
-/* TGameInfomation (class name from RTTI, with Task as its only base). Definitions are in reverse
- * address order (deferred inlining emits functions last-defined first). */
+/* TGameInfomation (class name from RTTI, with Task as its only base): the parent of the in-game
+ * display's tasks. File name inferred from the class. Definitions are in reverse address order
+ * (deferred inlining emits functions last-defined first). */
 #include "Game/TGameInfomation.h"
 
 #include "Game/GiHPGaugeEnemy.h"
@@ -25,27 +26,25 @@
 #include <cstring>
 #include <dolphin/types.h>
 
-extern "C" {
-/* Singleton TGameInfomation task pointer (name inferred; USA 0x805EE688). */
-TGameInfomation *g_gameInfomation;
-/* Shared "number.txd" texture dictionary loaded by TGameInfomation (USA 0x805EE68C). */
-RwTexDictionary *lbl_805EE68C;
-/* Read at 0x80202BDC, by ResultTask (purpose unknown; placeholder name; USA 0x805EE690). */
-u32 g_gameInfomationUnk_805EE690;
-/* Active TGiPause child task pointer (name inferred; USA 0x805EE694). */
-TGiPause *g_giPause;
-}
+/* The task that Create made (name inferred). */
+static TGameInfomation *s_gameInfomation;
+RwTexDictionary *g_numberTexDictionary;
+u32 g_resultLayoutIndex;
+/* The pause screen's task (name inferred). */
+static TGiPause *s_giPause;
 
-static char lbl_8057A810[0x40];
+/* The buffer of GetLocalizedTxdFileName (name inferred). */
+static char s_txdFileName[0x40];
 
 TGameInfomation::TGameInfomation(Task *parent) : Task(parent) {
     m_name = "TGameInfomation";
     SetUpdateWhilePaused();
-    g_giPause = 0;
+    s_giPause = 0;
 
     if (!g_gameState.currentStage.isEvent) {
-        if (lbl_805EE68C == 0) {
-            lbl_805EE68C = fn_80039650(UnkObjectSingleton_80014534::Instance(), "number.txd");
+        if (g_numberTexDictionary == 0) {
+            g_numberTexDictionary =
+                fn_80039650(UnkObjectSingleton_80014534::Instance(), "number.txd");
         }
 
         if (!g_gameState.currentStage.isTwoPlayer) {
@@ -70,50 +69,50 @@ TGameInfomation::TGameInfomation(Task *parent) : Task(parent) {
 
         new TGiCommandWindow(this);
         new TGiScoreDisplay(this);
-        fn_800BECF8();
+        GiHPGaugeEnemy::LoadProject();
         ItemIcon::ManagerSingleton::Instance()->Initialize();
-        g_giPause = new TGiPause(this);
+        s_giPause = new TGiPause(this);
         new TGiRingChallenge(this);
     }
 }
 
 TGameInfomation::~TGameInfomation() {
     GiMissionTarget::UnloadModels();
-    fn_800BECB0();
-    if (lbl_805EE68C != 0) {
-        RasterCacheDestroyTexDictionary(lbl_805EE68C);
-        lbl_805EE68C = 0;
+    GiHPGaugeEnemy::ReleaseProject();
+    if (g_numberTexDictionary != 0) {
+        RasterCacheDestroyTexDictionary(g_numberTexDictionary);
+        g_numberTexDictionary = 0;
     }
 }
 
-extern "C" void fn_800C03AC(void) {
-    if (g_gameInfomation == 0) {
-        g_gameInfomation =
+void TGameInfomation::Create() {
+    if (s_gameInfomation == 0) {
+        s_gameInfomation =
             new TGameInfomation(TaskManager::Instance()->GetTaskRoot(TaskRoot::Scene));
     }
 }
 
-extern "C" void fn_800C0388(void) {
-    if (g_gameInfomation != 0) {
-        g_gameInfomation->Finish();
-        g_gameInfomation = 0;
+void TGameInfomation::Close() {
+    if (s_gameInfomation != 0) {
+        s_gameInfomation->Finish();
+        s_gameInfomation = 0;
     }
 }
 
-extern "C" bool fn_800C0358(void) {
-    if (g_giPause != 0) {
-        g_giPause->Finish();
-        g_giPause = 0;
+bool TGameInfomation::ClosePause() {
+    if (s_giPause != 0) {
+        s_giPause->Finish();
+        s_giPause = 0;
         return true;
     }
     return false;
 }
 
-extern "C" const char *fn_800C02CC(const char *name) {
-    std::sprintf(lbl_8057A810, "%s%s.txd", name,
+const char *GetLocalizedTxdFileName(const char *name) {
+    std::sprintf(s_txdFileName, "%s%s.txd", name,
                  g_languageSuffixes[g_gameState.languageSettings.language]);
-    char *copy = RsPathnameCreate(lbl_8057A810);
-    std::strcpy(lbl_8057A810, copy);
+    char *copy = RsPathnameCreate(s_txdFileName);
+    std::strcpy(s_txdFileName, copy);
     RsPathnameDestroy(copy);
-    return lbl_8057A810;
+    return s_txdFileName;
 }

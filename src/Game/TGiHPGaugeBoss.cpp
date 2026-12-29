@@ -17,7 +17,7 @@ using Chao::CSD::CProject;
 using Chao::CSD::CScene;
 using Chao::CSD::RCPtr;
 
-/* The gauge's settings, which fn_800BE2EC and fn_800BE2DC change. */
+/* The gauge's settings, which SetEnabled and SetValue change. */
 static bool s_enabled;
 static float s_value;
 
@@ -87,14 +87,14 @@ void TGiHPGaugeBoss::Update(float dt) {
     m_impl->Update();
 }
 
-extern "C" bool fn_800BE2EC(bool value) {
+bool TGiHPGaugeBoss::SetEnabled(bool enabled) {
     bool previous = s_enabled;
 
-    s_enabled = value;
+    s_enabled = enabled;
     return previous;
 }
 
-extern "C" float fn_800BE2DC(float value) {
+float TGiHPGaugeBoss::SetValue(float value) {
     float previous = s_value;
 
     s_value = value;

@@ -6,7 +6,7 @@
 #include "Game/TPjsCsd.h"
 #include <cstring>
 
-/* Where fn_800BCEA8's callback stores what it finds (names inferred). */
+/* Where FindTexture's callback stores what it finds (names inferred). */
 static RwRaster **s_foundRaster;
 static RwTexture **s_foundTexture;
 
@@ -20,7 +20,7 @@ TGiNumberDisplay::TGiNumberDisplay() {
 
 TGiNumberDisplay::~TGiNumberDisplay() {}
 
-bool TGiNumberDisplay::fn_800BCEA8(RwTexDictionary *dict, const char *name) {
+bool TGiNumberDisplay::FindTexture(RwTexDictionary *dict, const char *name) {
     if (dict != NULL) {
         m_raster = NULL;
         s_foundRaster = &m_raster;
@@ -32,7 +32,7 @@ bool TGiNumberDisplay::fn_800BCEA8(RwTexDictionary *dict, const char *name) {
     return false;
 }
 
-/* The callback of fn_800BCEA8's pass over the dictionary's textures (name inferred): data is the
+/* The callback of FindTexture's pass over the dictionary's textures (name inferred): data is the
  * name to look for. */
 static RwTexture *FindTextureCallback(RwTexture *texture, void *data) {
     if (strstr(texture->name, (const char *)data) != NULL) {
@@ -43,15 +43,15 @@ static RwTexture *FindTextureCallback(RwTexture *texture, void *data) {
     return texture;
 }
 
-bool TGiNumberDisplay::fn_800BCC54(int textureWidth, int textureHeight, int charWidth,
+bool TGiNumberDisplay::SetupGlyphs(int textureWidth, int textureHeight, int charWidth,
                                    int charHeight, int columns) {
     if (m_raster == NULL) {
         return false;
     }
 
-    /* The original expands fn_800BCB2C here. It does not read its argument, so the value that the
-     * original passes leaves no trace in the code; 0 is what folderTargetWindow's table passes. */
-    fn_800BCB2C(0.0f);
+    /* The original expands SetDepth here. It does not read its argument, so the value that the
+     * original passes leaves no trace in the code; 0 is what the callers' tables hold. */
+    SetDepth(0.0f);
 
     m_style.scaleX = 1.0f;
     m_style.scaleY = 1.0f;
@@ -78,11 +78,11 @@ bool TGiNumberDisplay::fn_800BCC54(int textureWidth, int textureHeight, int char
         vertices[3].v = v1;
     }
 
-    fn_800BCB7C(NULL);
+    SetColors(NULL);
     return true;
 }
 
-void TGiNumberDisplay::fn_800BCB7C(const Color *colors) {
+void TGiNumberDisplay::SetColors(const Color *colors) {
     if (colors != NULL) {
         for (int i = 0; i < 4; i++) {
             m_style.colors[i].red = colors[i].red;
@@ -109,9 +109,9 @@ void TGiNumberDisplay::fn_800BCB7C(const Color *colors) {
     }
 }
 
-void TGiNumberDisplay::fn_800BCB2C(float z) {
+void TGiNumberDisplay::SetDepth(float depth) {
     float nearZ = RwIm2DGetNearScreenZ();
-    m_style.field_0x8 = 1.0f / nearZ;
+    m_style.recipZ = 1.0f / nearZ;
 
     for (int i = 0; i < 12; i++) {
         for (int j = 0; j < 4; j++) {
@@ -120,7 +120,7 @@ void TGiNumberDisplay::fn_800BCB2C(float z) {
     }
 }
 
-bool TGiNumberDisplay::fn_800BC7BC(const char *text, int align, float x, float y) {
+bool TGiNumberDisplay::Draw(const char *text, Align align, float x, float y) {
     if (!g_isCsdDrawEnabled) {
         return true;
     }
@@ -136,18 +136,19 @@ bool TGiNumberDisplay::fn_800BC7BC(const char *text, int align, float x, float y
     }
 
     float width = m_charWidth * m_style.scaleX;
-    /* The original multiplies the scaled height by a value that is always 1 and that the compiler
-     * does not fold, as it would a literal factor; the name of this local is inferred. */
+    /* Always 1 here, but the original multiplies by it: the compiler does not fold it, as it would
+     * a literal factor. In the PS2 release (SLUS-21261) it is 8/7 when the refresh rate is 50, and
+     * y is multiplied by it too (0x3D04C0-0x3D04E4). The name is inferred. */
     float heightFactor = 1.0f;
     float height = heightFactor * (m_charHeight * m_style.scaleY);
     float total = width * length + m_style.spacing * (length - 1);
     float offset;
 
     switch (align) {
-    case 1:
+    case ALIGN_CENTER:
         offset = -total / 2.0f;
         break;
-    case 2:
+    case ALIGN_RIGHT:
         offset = -total;
         break;
     default:

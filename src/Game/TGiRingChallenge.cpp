@@ -110,10 +110,10 @@ TGiRingChallengeImpl::TGiRingChallengeImpl() {
         {255, 255, 255, 255}, {128, 128, 128, 255}, {64, 64, 64, 255}, {255, 255, 255, 255}};
     for (int i = 0; i < 3; i++) {
         m_numbers[i] = boost::shared_ptr<TGiNumberDisplay>(new TGiNumberDisplay);
-        m_numbers[i]->fn_800BCEA8(lbl_805EE68C, "ad_hpasc1");
-        m_numbers[i]->fn_800BCC54(64, 64, 16, 18, 4);
-        m_numbers[i]->fn_800BCB7C(colors);
-        m_numbers[i]->fn_800BCB2C(-2.7f);
+        m_numbers[i]->FindTexture(g_numberTexDictionary, "ad_hpasc1");
+        m_numbers[i]->SetupGlyphs(64, 64, 16, 18, 4);
+        m_numbers[i]->SetColors(colors);
+        m_numbers[i]->SetDepth(-2.7f);
     }
 }
 
@@ -148,13 +148,13 @@ void TGiRingChallengeImpl::OnDraw(RednerDrawArgs &args) {
         if (scene != NULL && (playerStatus = StageStatus::Instance()->GetPlayer(0)) != 0 &&
             scene->IsPaused()) {
             sprintf(text, "%03d", playerStatus->m_rings.Get());
-            m_numbers[0]->fn_800BC7BC(text, 1, 84.0f, 68.0f);
+            m_numbers[0]->Draw(text, TGiNumberDisplay::ALIGN_CENTER, 84.0f, 68.0f);
         }
         scene = m_project->GetScene("Ring2P");
         if (scene != NULL && (playerStatus = StageStatus::Instance()->GetPlayer(1)) != 0 &&
             scene->IsPaused()) {
             sprintf(text, "%03d", playerStatus->m_rings.Get());
-            m_numbers[1]->fn_800BC7BC(text, 1, 560.0f, 68.0f);
+            m_numbers[1]->Draw(text, TGiNumberDisplay::ALIGN_CENTER, 560.0f, 68.0f);
         }
     } else {
         playerStatus = StageStatus::Instance()->GetPlayer(0);
@@ -167,16 +167,16 @@ void TGiRingChallengeImpl::OnDraw(RednerDrawArgs &args) {
         scene = m_project->GetScene("Ring");
         if (scene != NULL && scene->IsPaused() && scene->GetSpeed() > 0.0f) {
             sprintf(text, "%03d", playerStatus->m_rings.Get());
-            m_numbers[0]->fn_800BC7BC(text, 1, 78.0f, 395.0f);
+            m_numbers[0]->Draw(text, TGiNumberDisplay::ALIGN_CENTER, 78.0f, 395.0f);
         }
 
         scene = m_project->GetScene("Zanki");
         if (scene != NULL && scene->IsPaused()) {
             if (scene->GetSpeed() > 0.0f) {
                 sprintf(text, "%d", playerStatus->m_lives.Get());
-                m_numbers[1]->fn_800BC7BC(text, 1, 78.0f, 332.0f);
+                m_numbers[1]->Draw(text, TGiNumberDisplay::ALIGN_CENTER, 78.0f, 332.0f);
                 sprintf(text, "%d", StageStatus::Instance()->m_keys.Get());
-                m_numbers[2]->fn_800BC7BC(text, 1, 78.0f, 266.0f);
+                m_numbers[2]->Draw(text, TGiNumberDisplay::ALIGN_CENTER, 78.0f, 266.0f);
             }
 
             /* Once the Zanki scene has stopped, the numbers above are drawn first (while it stands

@@ -89,7 +89,7 @@ const char *TGiPause::GetPauseProjectPath() {
 
 /* The texture dictionary is "CsdFiles/pause/pauseBoss" under the same conditions as the project
  * (GetPauseProjectPath), otherwise "CsdFiles/pause/pause" followed by the stage's number in four
- * digits, with the language suffix and ".txd" that fn_800C02CC adds. */
+ * digits, with the language suffix and ".txd" that GetLocalizedTxdFileName adds. */
 bool TGiPause::LoadProjects() {
     bool loaded = false;
 
@@ -113,7 +113,7 @@ bool TGiPause::LoadProjects() {
                     static_cast<int>(g_gameState.currentStage.stageNumber));
         }
 
-        if (LoadTextures(fn_800C02CC(name))) {
+        if (LoadTextures(GetLocalizedTxdFileName(name))) {
             TCsdSystem::Instance()->SetTexDictionary(&m_projects.pause, m_texDict);
             TCsdSystem::Instance()->SetTexDictionary(&m_projects.targetWindow, m_texDict);
         }

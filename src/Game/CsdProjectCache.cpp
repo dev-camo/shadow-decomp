@@ -51,7 +51,7 @@ void CsdProjectCache::ReloadTexList(CProject *keep, const char *name) {
             entry++;
         }
     }
-    TCsdSystem::LoadTexDictionary(keep, fn_800C02CC(name));
+    TCsdSystem::LoadTexDictionary(keep, GetLocalizedTxdFileName(name));
 }
 
 CProject *CsdProjectCache::Load(const char *name) {
@@ -75,15 +75,15 @@ CProject *CsdProjectCache::Load(const char *name) {
 
     if (entry.project->GetTexList() == g_nullTexList) {
         RCPtr<CTexList> texList = Chao::CSD::CreateTexList('.RWT');
-        /* Matching workaround: comma expression sequences fn_800C02CC(name) ahead of
+        /* Matching workaround: comma expression sequences GetLocalizedTxdFileName(name) ahead of
          * texList->LoadFile on each iteration of the bottom-tested while loop. Writing
-         * while (!texList->LoadFile(fn_800C02CC(name))) directly makes GC/2.7 expand
-         * RCPtr::operator->() (keeping CTexList* in r29) before calling fn_800C02CC (USA
-         * 0x802B56B0, control: 556 B / 94.75%, +1 mr r3, r29), and a separate path local in a
-         * while (true) body drops the entry branch (548 B). Revisit if the original loop or
-         * helper form is recovered. */
+         * while (!texList->LoadFile(GetLocalizedTxdFileName(name))) directly makes GC/2.7 expand
+         * RCPtr::operator->() (keeping CTexList* in r29) before that call (USA 0x802B56B0,
+         * control: 556 B / 94.75%, +1 mr r3, r29), and a separate path local in a while (true)
+         * body drops the entry branch (548 B). Revisit if the original loop or helper form is
+         * recovered. */
         const char *txdPath;
-        while ((txdPath = fn_800C02CC(name)), !texList->LoadFile(txdPath)) {
+        while ((txdPath = GetLocalizedTxdFileName(name)), !texList->LoadFile(txdPath)) {
             if (!Release(0)) {
                 return 0;
             }
