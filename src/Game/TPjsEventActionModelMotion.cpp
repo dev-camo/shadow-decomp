@@ -162,8 +162,8 @@ void TPjsEventActionModelMotion::OnClumpLoaded(void *data, void *user) {
     Relate(actor);
     scene = actor->m_scene;
     if (scene->m_textureChange != 0) {
-        TTextureChangeManagerSingleton::Instance()->fn_8004F9E8(clump, scene->m_textureChange,
-                                                                "Event", false, scene);
+        TTextureChangeManagerSingleton::Instance()->CreateTextureChangeForClump(
+            clump, scene->m_textureChange, "Event", false, scene);
     }
     /* The world WORLD_AL draws the clump with the actor's opacity (0 to 1) as its alpha. */
     switch (actor->m_worldIndex) {

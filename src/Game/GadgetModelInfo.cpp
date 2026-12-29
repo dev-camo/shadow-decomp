@@ -498,8 +498,9 @@ bool GadgetModelInfo::CreateModelSub(int index, bool canFade) {
             RwTexDictionarySetCurrent(textures);
             UnkManagerNode_80013BC4 *node = static_cast<UnkManagerNode_80013BC4 *>(
                 resources->GetData(m_resourceKey, part.partInfo->textureAnimFile));
-            part.textureChangeHandle = TTextureChangeManagerSingleton::Instance()->fn_8004F9E8(
-                part.clump, node, part.partInfo->textureAnimFile, true, 0);
+            part.textureChangeHandle =
+                TTextureChangeManagerSingleton::Instance()->CreateTextureChangeForClump(
+                    part.clump, node, part.partInfo->textureAnimFile, true, 0);
         }
         part.clump = RpClumpClone(part.clump);
         part.frame = static_cast<RwFrame *>(part.clump->object.parent);

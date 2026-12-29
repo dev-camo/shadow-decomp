@@ -284,7 +284,7 @@ bool StageManager::stageFinalize() {
         ->ClearMessageDisp();
     MessageManager::Instance()->Close();
     Singleton<TTextureChangeManager, CreateStatic<TTextureChangeManager> >::Instance()
-        ->fn_8004FF84();
+        ->ReleaseAll();
     TGameInfomation::Close();
     EventControl::Instance()->Finalize();
     AudioManager::Instance()->EndStageSE(g_gameState.sequence.keepBgm);

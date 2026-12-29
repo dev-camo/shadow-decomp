@@ -66,7 +66,7 @@ void UserInput::Update(float dt) {
         if (HideDistantNpc(m_player->m_self, m_player->m_position)) {
             return;
         }
-        if (!fn_800A191C()) {
+        if (!CheckIdleTime()) {
             return;
         }
     }
@@ -86,11 +86,11 @@ void UserInput::Update(float dt) {
             m_player->ReceiveCommand(
                 new ControlVehicleCommand(ControlVehicleCommand::CONTROL_ATTACK_RELEASED, 2));
         }
-        fn_8009FA44();
+        ClearCommandY();
         return;
     }
 
-    if (fn_800A18B0(input)) {
+    if (IsParallelMovePressed(input)) {
         if (!m_player->m_status.Test(PlayerStatus::ParallelMove)) {
             m_player->ReceiveCommand(new StartParallelMoveCommand(1));
         }
@@ -130,7 +130,7 @@ void UserInput::Update(float dt) {
         m_player->ReceiveCommand(new EndActionCommand(2));
     }
 
-    Vector3 moveDir = fn_800A13C4(input);
+    Vector3 moveDir = GetMoveDirection(input);
     if (!m_player->m_status.Test(PlayerStatus::IgnoreAccel) && !IsNearZero(moveDir)) {
         m_player->ReceiveCommand(new AccelerateInputCommand(moveDir, 1));
     }
@@ -141,8 +141,8 @@ void UserInput::Update(float dt) {
     CommandPair cmdY = {0, 0};
     boost::shared_ptr<CharInfo> targetA(m_player);
     boost::shared_ptr<CharInfo> targetB(m_player);
-    fn_8009FD64(input, moveDir, targetA, targetB, &cmdX, &cmdA, &cmdB, &cmdY);
-    fn_8009FA8C(&cmdX, &cmdA, &cmdB, &cmdY);
+    SetupCommands(input, moveDir, targetA, targetB, &cmdX, &cmdA, &cmdB, &cmdY);
+    UpdateActionButtons(&cmdX, &cmdA, &cmdB, &cmdY);
 
     bool consumed = false;
     if (cmdB.press != 0) {
@@ -216,7 +216,7 @@ void UserInput::Update(float dt) {
     }
 }
 
-bool UserInput::fn_800A191C() {
+bool UserInput::CheckIdleTime() {
     if (m_player->GetInput()->GetIdleTime() >= 10.0f) {
         m_player->m_controller->ChangeControl(InitializeArgs(Type::Npc));
         return false;
@@ -224,7 +224,7 @@ bool UserInput::fn_800A191C() {
     return true;
 }
 
-bool UserInput::fn_800A18B0(const PlayerInput *input) {
+bool UserInput::IsParallelMovePressed(const PlayerInput *input) {
     if (m_player->GetCategory() == CharInfo::CATEGORY_NPC) {
         return false;
     }
@@ -235,7 +235,7 @@ bool UserInput::fn_800A18B0(const PlayerInput *input) {
     return false;
 }
 
-bool UserInput::fn_800A1664(const boost::weak_ptr<Target> &weakTarget) {
+bool UserInput::IsPathClear(const boost::weak_ptr<Target> &weakTarget) {
     if (weakTarget.expired()) {
         return false;
     }
@@ -262,7 +262,7 @@ bool UserInput::fn_800A1664(const boost::weak_ptr<Target> &weakTarget) {
     return false;
 }
 
-bool UserInput::fn_800A14E4(const Vector3 &moveDir) {
+bool UserInput::CanLightDash(const Vector3 &moveDir) {
     (void)moveDir;
     if (!m_player->m_abilities.Test(PlayerAbility::LightDash)) {
         return false;
@@ -284,7 +284,7 @@ bool UserInput::fn_800A14E4(const Vector3 &moveDir) {
     return false;
 }
 
-Vector3 UserInput::fn_800A13C4(const PlayerInput *input) {
+Vector3 UserInput::GetMoveDirection(const PlayerInput *input) {
     Vector3 dir;
     dir.Clear();
     if (!IsNearZero(input->m_stick.x) || !IsNearZero(input->m_stick.y)) {
@@ -305,10 +305,10 @@ Vector3 UserInput::fn_800A13C4(const PlayerInput *input) {
     return dir;
 }
 
-void UserInput::fn_8009FD64(const PlayerInput *input, const Vector3 &moveDir,
-                            boost::shared_ptr<CharInfo> &targetA,
-                            boost::shared_ptr<CharInfo> &targetB, CommandPair *cmdX,
-                            CommandPair *cmdA, CommandPair *cmdB, CommandPair *cmdY) {
+void UserInput::SetupCommands(const PlayerInput *input, const Vector3 &moveDir,
+                              boost::shared_ptr<CharInfo> &targetA,
+                              boost::shared_ptr<CharInfo> &targetB, CommandPair *cmdX,
+                              CommandPair *cmdA, CommandPair *cmdB, CommandPair *cmdY) {
     (void)input;
 
     if (m_player->m_status.Test(PlayerStatus::ChaosBlast) ||
@@ -349,7 +349,7 @@ void UserInput::fn_8009FD64(const PlayerInput *input, const Vector3 &moveDir,
         cmdB->press = new ThrowCommand(boost::weak_ptr<PickupCharInfo>(), 2);
     } else if (m_player->m_controller->GetPath()->GetKind() == Path::KIND_DARK_SPIN) {
         cmdB->press = new DarkSpinCommand(*m_player->m_controller->GetPath(), 2);
-    } else if (fn_800A14E4(moveDir)) {
+    } else if (CanLightDash(moveDir)) {
         cmdB->press = new LightDashCommand(2);
     } else if (m_player->m_abilities.Test(PlayerAbility::Sliding) &&
                m_player->GetCategory() == CharInfo::CATEGORY_PLAYER) {
@@ -375,7 +375,7 @@ void UserInput::fn_8009FD64(const PlayerInput *input, const Vector3 &moveDir,
         if (g_characterTable[m_player->GetCharacter()].hasHomingAttack) {
             target = m_player->m_target->FindHomingTarget(moveDir);
         }
-        if (fn_800A1664(target)) {
+        if (IsPathClear(target)) {
             cmdA->press = new HomingAttackCommand(target, 2);
         } else {
             cmdA->press = new JumpDashCommand(2);
@@ -551,8 +551,8 @@ void UserInput::fn_8009FD64(const PlayerInput *input, const Vector3 &moveDir,
     }
 }
 
-void UserInput::fn_8009FA8C(const CommandPair *cmdX, const CommandPair *cmdA,
-                            const CommandPair *cmdB, const CommandPair *cmdY) {
+void UserInput::UpdateActionButtons(const CommandPair *cmdX, const CommandPair *cmdA,
+                                    const CommandPair *cmdB, const CommandPair *cmdY) {
     (void)cmdA;
     PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(m_player->GetUserID());
     ActionButtons::CommandX commandX = ActionButtons::COMMAND_X_NONE;
@@ -659,7 +659,7 @@ void UserInput::fn_8009FA8C(const CommandPair *cmdX, const CommandPair *cmdA,
     }
 }
 
-void UserInput::fn_8009FA44() {
+void UserInput::ClearCommandY() {
     PlayerStageStatus *playerStatus = StageStatus::Instance()->GetPlayer(m_player->GetUserID());
     if (playerStatus != 0) {
         playerStatus->m_buttons.SetCommandY(ActionButtons::COMMAND_Y_NONE);

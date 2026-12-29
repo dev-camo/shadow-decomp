@@ -23,7 +23,7 @@ struct BlockModel {
     /* The cached texture dictionary that the world uses, or 0 when it uses the textures that all
      * blocks share. It is the number behind "_TEX" in the name of the world's file. */
     /* 0x4 */ s32 texIndex;
-    /* What TTextureChangeManager's fn_8004FB78 returned for the world. */
+    /* The handle that TTextureChangeManager::CreateTextureChangeForWorld returned for the world. */
     /* 0x8 */ UnkHandle_80039ED4 handle;
 };
 CHECK_SIZEOF(BlockModel, 0xC);

@@ -75,7 +75,7 @@ TPjsEventActionScene::~TPjsEventActionScene() {
     m_object.Release();
     m_asobi.Release();
     UnloadResources();
-    fn_8005001C();
+    ResetTextureChangeTime();
 }
 
 bool TPjsEventActionScene::StartLoadArchive() {

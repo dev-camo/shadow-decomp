@@ -122,7 +122,7 @@ void LandManager::FreePart(BlockPart *part) {
         for (int i = 0; i < WORLD_COUNT; i++) {
             BlockModel *model = &part->models[i];
             if (fn_80045A98(model->handle) != NULL) {
-                TTextureChangeManagerSingleton::Instance()->fn_8004F99C(model->handle);
+                TTextureChangeManagerSingleton::Instance()->FinishTextureChange(model->handle);
             }
             if (model->world != NULL) {
                 fn_80043A64(model->world, __FILE__, 300);
@@ -525,7 +525,7 @@ static void OnModelLoaded(void *result, void *user) {
     BlockModel *model = &request->part->models[request->index];
     model->world = static_cast<RpWorld *>(result);
     if (model->world != NULL) {
-        model->handle = TTextureChangeManagerSingleton::Instance()->fn_8004FB78(
+        model->handle = TTextureChangeManagerSingleton::Instance()->CreateTextureChangeForWorld(
             model->world, NULL, request->task->m_path, false, NULL);
         ReduceWorldEnvMapCoefficients(model->world);
     }
