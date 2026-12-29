@@ -35,7 +35,7 @@ void PathNavigator::SampleNextPoint(Vector3 *outPosition, Vector3 *outDirection)
     float toPath = (pathPosition - m_mech->m_position).Length();
     Angle3 rotation;
     PathManager::Instance()->AdvanceAlongPath(
-        &m_path, toPath + m_mech->m_velocity.Length() * m_mech->fn_8019FFE0(), m_direction,
+        &m_path, toPath + m_mech->m_velocity.Length() * m_mech->GetDeltaTime(), m_direction,
         outPosition, &rotation, true);
     if (outDirection != 0) {
         Matrix34 matrix;

@@ -15,7 +15,8 @@ EnemyCharInfo::EnemyCharInfo(Id id)
     : CharInfo(id), m_previousPosition(m_position), field_0x78(0.0f), field_0x7C(0.0f),
       field_0x80(-1.0f), field_0x84(0.0f), field_0x88(1.0f), field_0x8C(0.0f), field_0x90(1.0f),
       field_0x94(1.0f), field_0x98(1.0f), m_movementDelta(g_zeroVector), field_0xA8(10.0f),
-      field_0xAC(50.0f), field_0xB0(50.0f), field_0xB4(6.0f), field_0xB8(DegreesToRadians(30.0f)) {
+      m_moveSpeed(50.0f), field_0xB0(50.0f), m_turnSpeed(6.0f),
+      m_maxPitch(DegreesToRadians(30.0f)) {
     m_category = CATEGORY_ENEMY;
     m_rotateOrder = ROTATE_ORDER_ZXY;
 }
@@ -27,7 +28,7 @@ boost::shared_ptr<EnemyCharInfo> CreateEnemyCharInfo(CharInfo::Id id) {
     return info;
 }
 
-float EnemyCharInfo::fn_8019FFE0() {
+float EnemyCharInfo::GetDeltaTime() {
     if (g_gameState.currentStage.IsCameraDemoActive()) {
         return 0.0f;
     }

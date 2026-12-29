@@ -98,7 +98,7 @@ SlotSwitch::~SlotSwitch() {
 
 void SlotSwitch::Update() {
     int previous = static_cast<int>(m_reelPos / (1.0f / 6.0f));
-    m_reelPos += (1.0f + (0.03f * m_index + 0.03f)) * m_mech->fn_8019FFE0();
+    m_reelPos += (1.0f + (0.03f * m_index + 0.03f)) * m_mech->GetDeltaTime();
     if (m_reelPos > 5.0f / 6.0f) {
         m_reelPos -= 5.0f / 6.0f;
     }
@@ -118,7 +118,7 @@ void SlotSwitch::Update() {
         }
         break;
     case STATE_SETTLE:
-        if ((m_settleTimer -= m_mech->fn_8019FFE0()) < 0.0f) {
+        if ((m_settleTimer -= m_mech->GetDeltaTime()) < 0.0f) {
             m_settleTimer = 0.0f;
             m_state = STATE_DONE;
         }
@@ -136,7 +136,7 @@ void SlotSwitch::Update() {
 
     UpdateClumpUVAnim(m_reelClump, 0.0f, m_reelPos);
     m_model->SetMatrix(*GetNodeMatrix());
-    m_model->UpdateMotion(m_mech->fn_8019FFE0());
+    m_model->UpdateMotion(m_mech->GetDeltaTime());
     m_model->UpdateModel();
 
     Matrix34 *matrix = m_model->GetNodeMatrix(0x4B0);

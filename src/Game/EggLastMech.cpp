@@ -85,8 +85,8 @@ boost::shared_ptr<EggLastMech> EggLastMech::Create(Task *task) {
 EggLastMech::EggLastMech(Task *task)
     : EnemyCharInfo(ID_EGG_LAST_MECH), m_stateMachine(0), m_slotManager(0), m_pathNavigator(0),
       m_camera(0), m_arenaGrid(0), m_effectController(0), m_task(task) {
-    field_0xAC = 700.0f;
-    field_0xB4 = 2.0f;
+    m_moveSpeed = 700.0f;
+    m_turnSpeed = 2.0f;
     m_health = 150.0f;
     m_currentEvent = EVENT_START;
     m_player = PlayerManager::Instance()->GetPlayer(g_player1Id);
@@ -184,7 +184,7 @@ void EggLastMech::Update(float dt) {
     if (BossForceClear::IsTriggered()) {
         m_health = 0.0f;
     }
-    m_timer.Update(fn_8019FFE0());
+    m_timer.Update(GetDeltaTime());
     /* Compared in the assignment: as a separate statement the field is loaded again for the test
      * (one more instruction than the original). */
     if ((field_0x114 -= dt) < 0.0f) {
@@ -217,7 +217,7 @@ void EggLastMech::Update(float dt) {
     } else {
         speed = 1.0f;
     }
-    IntegrateMotion(&m_position, &m_velocity, &m_acceleration, speed, fn_8019FFE0());
+    IntegrateMotion(&m_position, &m_velocity, &m_acceleration, speed, GetDeltaTime());
     m_acceleration.Clear();
 
     m_model->SetPose(m_position, m_rotation);

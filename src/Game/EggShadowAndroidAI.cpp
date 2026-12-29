@@ -224,7 +224,8 @@ void EnemyAIState_EggShadowAndroidAI_Jump::Update() {
      * before the expired() test below, without a null test: it relies on the target that
      * OnCommand stored before switching to this state still being alive. An expired target
      * would dereference an empty shared_ptr here. */
-    m_ai->m_enemy->GetCharInfo().lock()->fn_8029EB5C(m_ai->m_target.lock()->m_position, 10.0f);
+    m_ai->m_enemy->GetCharInfo().lock()->TurnYawToPosition(m_ai->m_target.lock()->m_position,
+                                                           10.0f);
     if (!m_ai->m_timer.IsExpired()) {
         m_ai->m_enemy->GetAcceleration() += Vector3(0.0f, 270.0f, 0.0f);
     }
@@ -291,7 +292,7 @@ void EnemyAIState_EggShadowAndroidAI_RejectHoming::Update() {
         m_ai->m_stateMachine.ChangeState(EnemyAIState_EggShadowAndroidAI_Falling::Instance());
         return;
     }
-    m_ai->m_enemy->GetCharInfo().lock()->fn_8029E488(m_ai->m_target.lock()->m_position, 10.0f);
+    m_ai->m_enemy->GetCharInfo().lock()->TurnToPosition(m_ai->m_target.lock()->m_position, 10.0f);
     Vector3 forward = RotateY(Vector3(0.0f, 0.0f, -1.0f), m_ai->m_enemy->GetRotation().y);
     forward = RotateX(forward, m_ai->m_enemy->GetRotation().x);
     forward = RotateZ(forward, m_ai->m_enemy->GetRotation().z);
