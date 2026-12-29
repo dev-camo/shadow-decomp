@@ -443,17 +443,17 @@ Game/TBGReadManager.cpp:
 	.sbss       start:0x805EE138 end:0x805EE140
 	.sdata2     start:0x805F1BA0 end:0x805F1BB0
 
-Game/fn_800459CC.cpp:
+Game/HandleUser.cpp:
 	.text       start:0x800459CC end:0x80045AD0
 	.bss        start:0x805731F0 end:0x80573200
 	.sbss       start:0x805EE140 end:0x805EE150
 
-Game/fn_80045AD0.cpp:
+Game/HandleListPool.cpp:
 	.text       start:0x80045AD0 end:0x80045C7C
 	.bss        start:0x80573200 end:0x80573220
 	.sbss       start:0x805EE150 end:0x805EE158
 
-Game/UnkHandleTable_80045E58.cpp:
+Game/HandleTable.cpp:
 	.text       start:0x80045C7C end:0x80045F9C
 	.ctors      start:0x804A9C20 end:0x804A9C24
 	.sbss       start:0x805EE158 end:0x805EE168
@@ -548,7 +548,7 @@ Game/Render.cpp:
 Game/TRofsVolume.cpp:
 	.text       start:0x8004E85C end:0x8004E870
 
-Game/UnkPtrListPool_80028B30.cpp:
+Game/SharedListPool.cpp:
 	.text       start:0x8004E870 end:0x8004EA3C
 
 Game/Task.cpp:

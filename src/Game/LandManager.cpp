@@ -83,7 +83,7 @@ static const char *s_loadName = "LandALoadMananger";
 LandManager::CachedTexDict LandManager::s_texDicts[TEX_DICT_MAX];
 
 /* The handles of the LandDispManager tasks, by world table entry (variable name inferred). */
-static UnkHandle_80039ED4 s_dispHandles[WORLD_COUNT];
+static Handle s_dispHandles[WORLD_COUNT];
 
 /* What LoadModels passes to OnModelLoaded for each model it starts loading (name and member
  * names inferred). */
@@ -121,7 +121,7 @@ void LandManager::FreePart(BlockPart *part) {
     if (part->state == BLOCK_PART_LOADED) {
         for (int i = 0; i < WORLD_COUNT; i++) {
             BlockModel *model = &part->models[i];
-            if (fn_80045A98(model->handle) != NULL) {
+            if (FindHandleUser(model->handle) != NULL) {
                 TTextureChangeManagerSingleton::Instance()->FinishTextureChange(model->handle);
             }
             if (model->world != NULL) {
@@ -579,7 +579,7 @@ BlockPart *LandManager::CreatePart(BlockFile *file, s32 block) {
 
 LandDispManager::LandDispManager(Task *parent, WorldIndex index) : Task(parent) {
     m_name = LandManager::s_worldTable[index].taskName;
-    fn_80045A64(*this);
+    RegisterHandleUser(*this);
     LandManager::s_worldTable[index].disp = this;
     SetUpdateWhilePaused();
     m_index = index;
@@ -610,7 +610,7 @@ void LandDispManager::CreateAll() {
             *(new LandDispManager(RenderLevelManager::Instance()->GetLevel(
                                       LandManager::Instance()->s_worldTable[i].level),
                                   static_cast<WorldIndex>(i)))
-                 ->fn_80039ED4();
+                 ->GetHandle();
     }
     manager = LandManager::Instance();
     manager->m_fogEnabled = false;
@@ -618,7 +618,7 @@ void LandDispManager::CreateAll() {
 
 void LandDispManager::FinishAll() {
     for (int i = 0; i < WORLD_COUNT; i++) {
-        LandDispManager *disp = dynamic_cast<LandDispManager *>(fn_80045A98(s_dispHandles[i]));
+        LandDispManager *disp = dynamic_cast<LandDispManager *>(FindHandleUser(s_dispHandles[i]));
         if (disp != NULL) {
             disp->Finish();
         }

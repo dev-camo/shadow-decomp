@@ -10,14 +10,14 @@
 #include <cstdio>
 #include <cstring>
 
-UnkHandle_80039ED4 TTextureChange::Create(UnkTextureAnimDesc_8004F22C *descs, int count,
-                                          const char *name, Task *parent) {
+Handle TTextureChange::Create(UnkTextureAnimDesc_8004F22C *descs, int count, const char *name,
+                              Task *parent) {
     if (parent != NULL) {
-        return *(new TTextureChange(parent, descs, count, name))->fn_80039ED4();
+        return *(new TTextureChange(parent, descs, count, name))->GetHandle();
     }
     return *(new TTextureChange(TaskManager::Instance()->GetTaskRoot(TaskRoot::Scene), descs, count,
                                 name))
-                ->fn_80039ED4();
+                ->GetHandle();
 }
 
 TTextureChange::TTextureChange(Task *parent, UnkTextureAnimDesc_8004F22C *descs, int count,
@@ -26,13 +26,13 @@ TTextureChange::TTextureChange(Task *parent, UnkTextureAnimDesc_8004F22C *descs,
     m_taskName = std::string("Texture Change : ") + name + std::string(" : ") +
                  descs->holder->data->originalTextureName;
     m_name = m_taskName.c_str();
-    fn_80045A64(*this);
+    RegisterHandleUser(*this);
     Setup(descs, count);
 }
 
 TTextureChange::~TTextureChange() {
     ReleaseEntries();
-    fn_800459CC(*this);
+    UnregisterHandleUser(*this);
 }
 
 void TTextureChange::Update(float dt) {

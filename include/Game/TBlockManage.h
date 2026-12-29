@@ -126,14 +126,14 @@ class TBlockManage : public Task, public HandleUser {
     static void ClearHandles();
     /* The handle of the manager in slot. The function is inline: its only copy (USA (GUPE8P)
      * 0x80021C80) stands in Game/CollisionManager.cpp among those of other inline functions. */
-    static UnkHandle_80039ED4 GetHandle(int slot) {
+    static Handle GetSlotHandle(int slot) {
         return s_handles[slot];
     }
 
     static const char *s_name;
     /* The managers by slot, or null, and their handles. The game creates one only for slot 0. */
     static TBlockManage *s_instances[4];
-    static UnkHandle_80039ED4 s_handles[4];
+    static Handle s_handles[4];
 
     /* 0x030 */ s32 m_slot;
     /* 0x034 */ BlockFile *m_file;

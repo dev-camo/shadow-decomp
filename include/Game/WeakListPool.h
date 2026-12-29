@@ -14,7 +14,7 @@ class CharaColliAttack;
 } // namespace System
 } // namespace SonicteamUSA
 
-/* A node of AttackWeakList (name inferred). UnkPtrListNode_80028B30, the node of a list with shared
+/* A node of AttackWeakList (name inferred). SharedListNode, the node of a list with shared
  * pointers, has the same members. Constructor at USA (GUPE8P) 0x80053644. */
 class AttackWeakListNode {
   public:

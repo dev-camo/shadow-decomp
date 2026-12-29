@@ -126,12 +126,13 @@ static RpMaterial *AddMaterialStocks(RpMaterial *material, void *data) {
     return material;
 }
 
-UnkHandle_80039ED4
-TTextureChangeManager::CreateTextureChangeForWorld(RpWorld *world, UnkManagerNode_80013BC4 *node,
-                                                   const char *name, bool checkSeen, Task *parent) {
+Handle TTextureChangeManager::CreateTextureChangeForWorld(RpWorld *world,
+                                                          UnkManagerNode_80013BC4 *node,
+                                                          const char *name, bool checkSeen,
+                                                          Task *parent) {
     s_pendingDescCount = 0;
     if (checkSeen && MarkSeen(world)) {
-        return UnkHandle_80039ED4();
+        return Handle();
     }
     if (node != NULL) {
         RpWorldForAllMaterials(world, AddMaterialStocks, node);
@@ -169,11 +170,12 @@ static RpAtomic *AddAtomicStocks(RpAtomic *atomic, void *data) {
     return atomic;
 }
 
-UnkHandle_80039ED4
-TTextureChangeManager::CreateTextureChangeForClump(RpClump *clump, UnkManagerNode_80013BC4 *node,
-                                                   const char *name, bool checkSeen, Task *parent) {
+Handle TTextureChangeManager::CreateTextureChangeForClump(RpClump *clump,
+                                                          UnkManagerNode_80013BC4 *node,
+                                                          const char *name, bool checkSeen,
+                                                          Task *parent) {
     if (checkSeen && MarkSeen(clump)) {
-        return UnkHandle_80039ED4();
+        return Handle();
     }
     s_pendingDescCount = 0;
     if (node != NULL) {
@@ -184,17 +186,17 @@ TTextureChangeManager::CreateTextureChangeForClump(RpClump *clump, UnkManagerNod
     return CreateTextureChange(name, parent);
 }
 
-void TTextureChangeManager::FinishTextureChange(UnkHandle_80039ED4 handle) {
-    HandleUser *user = fn_80045A98(handle);
+void TTextureChangeManager::FinishTextureChange(Handle handle) {
+    HandleUser *user = FindHandleUser(handle);
     if (user != NULL) {
         dynamic_cast<TTextureChange *>(user)->Finish();
     }
 }
 
-UnkHandle_80039ED4 TTextureChangeManager::CreateTextureChange(const char *name, Task *parent) {
+Handle TTextureChangeManager::CreateTextureChange(const char *name, Task *parent) {
     if (s_pendingDescCount != 0) {
         return TTextureChange::Create(s_pendingDescs, s_pendingDescCount, name, parent);
     }
-    UnkHandle_80039ED4 empty;
+    Handle empty;
     return empty;
 }

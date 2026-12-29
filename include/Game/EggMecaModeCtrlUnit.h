@@ -11,7 +11,7 @@
 #include "Game/StageActionManager.h"
 #include "Game/AudioManager.h"
 #include "Game/SoundId.h"
-#include "Game/UnkPtrList_80028B30.h"
+#include "Game/SharedList.h"
 #include "Game/CharaColliManager.h"
 #include "Game/CollisionManager.h"
 #include "Game/MotionUtility.h"

@@ -1,10 +1,10 @@
-/* Pool of 0x18-byte shared_ptr list nodes (placeholder file name; USA (GUPE8P) .text
- * 0x8004E870..0x8004EA3C). Definitions are in reverse address order (deferred inlining emits
- * functions last-defined first). */
-#include "Game/UnkPtrList_80028B30.h"
+/* The pool of the nodes of all lists with shared pointers (file name inferred from the class; USA
+ * (GUPE8P) .text 0x8004E870..0x8004EA3C). Definitions are in reverse address order (deferred
+ * inlining emits functions last-defined first). */
+#include "Game/SharedList.h"
 
-UnkPtrListPool_80028B30::UnkPtrListPool_80028B30(s32 capacity) {
-    if ((m_nodes = new UnkPoolNode_80028B30[capacity]) == 0) {
+SharedListPool::SharedListPool(s32 capacity) {
+    if ((m_nodes = new SharedListPoolNode[capacity]) == 0) {
         while (true) {
         }
     }
@@ -12,7 +12,7 @@ UnkPtrListPool_80028B30::UnkPtrListPool_80028B30(s32 capacity) {
     m_used = 0;
     m_free = m_nodes;
 
-    UnkPoolNode_80028B30 *node = m_free;
+    SharedListPoolNode *node = m_free;
     for (s32 i = 0; i < capacity; i++, node++) {
         /* Original resets each freshly default-constructed node's shared_ptr. */
         node->m_value.reset();
@@ -29,7 +29,7 @@ UnkPtrListPool_80028B30::UnkPtrListPool_80028B30(s32 capacity) {
     }
 }
 
-UnkPtrListPool_80028B30::~UnkPtrListPool_80028B30() {
+SharedListPool::~SharedListPool() {
     if (m_nodes != 0) {
         delete[] m_nodes;
         m_nodes = 0;

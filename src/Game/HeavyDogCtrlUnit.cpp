@@ -36,7 +36,7 @@
 #include "Game/Target.h"
 #include "Game/PlayerManager.h"
 #include "Game/Bullet.h"
-#include "Game/UnkPtrList_80028B30.h"
+#include "Game/SharedList.h"
 #include "Game/BulletHit.h"
 #include "Game/Weapon.h"
 #include "Game/UnkRegistry_8010A458.h"
@@ -160,7 +160,7 @@ HeavyDogCtrlUnit_AttackCallback::HeavyDogCtrlUnit_AttackCallback(HeavyDogVarPara
     : BossCtrlUnit(param), HeavyDogCtrlUnit(param) {
     m_phase = PHASE_PRE_MODE;
 
-    UnkPtrList_80028B30<CharaColliBase>::Iterator it;
+    SharedList<CharaColliBase>::Iterator it;
     int index;
     for (it = m_heavyDogParam->m_charaColli->m_probes.Begin(), index = 0;
          it != m_heavyDogParam->m_charaColli->m_probes.End(); it++, index++) {

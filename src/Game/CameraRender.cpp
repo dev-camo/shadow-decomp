@@ -25,7 +25,7 @@ const char *RenderStop::s_name = "RenderStop";
 CameraRender::CameraRender(Task *parent, u32 flags) : Task(parent) {
     m_name = s_name;
     SetUpdateWhilePaused();
-    fn_80045A64(*this);
+    RegisterHandleUser(*this);
     m_renderFlags = flags;
 }
 
@@ -56,7 +56,7 @@ void CameraRender::Update(float dt) {
 CameraRenderClose::CameraRenderClose(Task *parent) : Task(parent) {
     m_name = s_name;
     SetUpdateWhilePaused();
-    fn_80045A64(*this);
+    RegisterHandleUser(*this);
 }
 
 /* Requires CameraScreenManager to hold a live camera (used without a null check). Ends the camera's

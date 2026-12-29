@@ -3,7 +3,7 @@
 
 #include "Game/Target.h"
 #include "Game/Task.h"
-#include "Game/UnkPtrList_80028B30.h"
+#include "Game/SharedList.h"
 #include "boost/scoped_ptr.hpp"
 #include "layout_check.h"
 
@@ -16,7 +16,7 @@ class UnkBossTargetImpl_8017B218 {
     ~UnkBossTargetImpl_8017B218();
     void Update(float arg);
 
-    /* 0x00 */ UnkPtrList_80028B30<Target> m_targets;
+    /* 0x00 */ SharedList<Target> m_targets;
     /* 0x10 */ BossVarParam *m_param;
 };
 CHECK_SIZEOF(UnkBossTargetImpl_8017B218, 0x14);

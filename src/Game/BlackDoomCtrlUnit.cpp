@@ -27,7 +27,7 @@
 #include "Game/GameState.h"
 #include "Game/PlayerManager.h"
 #include "Game/StageStatus.h"
-#include "Game/UnkPtrList_80028B30.h"
+#include "Game/SharedList.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
 #include "Game/SoundId.h"
@@ -130,7 +130,7 @@ BlackDoomCtrlUnit_AttackCallback::BlackDoomCtrlUnit_AttackCallback(BlackDoomVarP
     : BossCtrlUnit(param), BlackDoomCtrlUnit(param) {
     m_phase = PHASE_PRE_MODE;
 
-    UnkPtrList_80028B30<CharaColliBase>::Iterator it;
+    SharedList<CharaColliBase>::Iterator it;
     int index;
     for (it = m_blackDoomParam->m_charaColli->m_probes.Begin(), index = 0;
          it != m_blackDoomParam->m_charaColli->m_probes.End(); it++, index++) {

@@ -15,7 +15,7 @@
 #include "Game/BossVarParam.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/UnkBossCharaColliImpl_8017956C.h"
-#include "Game/UnkPtrList_80028B30.h"
+#include "Game/SharedList.h"
 #include "Game/CharaColliManager.h"
 #include "Game/SetClumpWorld.h"
 #include "Game/GameState.h"
@@ -174,7 +174,7 @@ DevilDoomCtrlUnit_AttackCallback::DevilDoomCtrlUnit_AttackCallback(DevilDoomVarP
     : BossCtrlUnit(param), DevilDoomCtrlUnit(param) {
     m_phase = PHASE_PRE_MODE;
 
-    UnkPtrList_80028B30<CharaColliBase>::Iterator it;
+    SharedList<CharaColliBase>::Iterator it;
     int i;
     for (it = m_devilDoomParam->m_charaColli->m_probes.Begin(), i = 0;
          it != m_devilDoomParam->m_charaColli->m_probes.End(); it++, i++) {
@@ -394,7 +394,7 @@ void DevilDoomCtrlUnit_AdjustEye::OnMotionCallback(_stMtnCallbackParam &param) {
         m_effectMatrix = matrix;
     }
 
-    UnkPtrList_80028B30<Target>::Iterator target;
+    SharedList<Target>::Iterator target;
     target = m_devilDoomParam->m_bossTarget->m_targets.Begin();
     for (int i = 0; target != m_devilDoomParam->m_bossTarget->m_targets.End(); target++, i++) {
         if (i == index) {
@@ -1174,7 +1174,7 @@ bool DevilDoomCtrlUnit_AdjustTarget::Update(float arg) {
         return false;
     }
 
-    UnkPtrList_80028B30<CharaColliBase>::Iterator probe;
+    SharedList<CharaColliBase>::Iterator probe;
     int index = 0;
     for (probe = m_devilDoomParam->m_charaColli->m_probes.Begin();
          probe != m_devilDoomParam->m_charaColli->m_probes.End() && index < 2; probe++, index++) {
@@ -1192,7 +1192,7 @@ bool DevilDoomCtrlUnit_AdjustTarget::Update(float arg) {
         }
     }
 
-    UnkPtrList_80028B30<Target>::Iterator target;
+    SharedList<Target>::Iterator target;
     index = 0;
     for (target = m_devilDoomParam->m_bossTarget->m_targets.Begin();
          target != m_devilDoomParam->m_bossTarget->m_targets.End() && index < 2;

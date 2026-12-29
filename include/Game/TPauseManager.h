@@ -197,7 +197,7 @@ class TPauseManager : public Task, public HandleUser {
      * m_isOpenSoundPlayed is clear. */
     /* 0x40 */ float m_openSoundTimer;
     /* Nothing reads it. */
-    /* 0x44 */ UnkHandle_80039ED4 m_handle;
+    /* 0x44 */ Handle m_handle;
     /* 0x48 */ Request m_request;
     /* StartPause sets it; CloseMenu plays SE_SY01_WINCLOSE when it is set and clears it. */
     /* 0x4C */ bool m_isMenuOpen;
