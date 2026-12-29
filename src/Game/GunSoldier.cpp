@@ -25,7 +25,7 @@
 #include "Game/ResourceManager.h"
 #include "Game/SoundId.h"
 #include "Game/EnemyRender.h"
-#include "Game/fn_801A35AC.h"
+#include "Game/EnemyModel.h"
 #include "Game/EnemyMotion.h"
 #include "Game/Geometry.h"
 #include "Game/TaskManager.h"
@@ -335,12 +335,12 @@ void GunSoldierBase::fn_801A7FA0() {
 
 /* Builds the display model from parts 4 and 3 (3 under frame 30) of this enemy's pack. */
 void GunSoldierBase::fn_801919C0() {
-    Unk801A35ACEntry parts[2] = {{4, -1}, {3, 30}};
+    EnemyModelPartDesc parts[2] = {{4, -1}, {3, 30}};
     ResourceManager *resources = ResourceManager::Instance();
     int key = m_resourceKey;
     unsigned int boneId = resources->GetBoneId(key, 7);
     u32 motionId = resources->GetMotionId(key, 8);
-    m_render = EnemyRender::Create(key, Unk801A35ACDescriptor(parts, 2), boneId, motionId);
+    m_render = EnemyRender::Create(key, EnemyModelDesc(parts, 2), boneId, motionId);
 }
 
 void GunSoldierBase::fn_801A9138() {
@@ -712,12 +712,11 @@ void GunSoldierBase::fn_801A8020(AttackCallbackParam *param) {
 }
 
 /* The model part of the shield. */
-static const Unk801A35ACEntry s_shieldParts[1] = {{2, -1}};
+static const EnemyModelPartDesc s_shieldParts[1] = {{2, -1}};
 
 /* Creates the shield from s_shieldParts with the id 0x1C and returns a weak pointer to it. */
 boost::weak_ptr<EnemyShield> GunSoldierBase::fn_801972D4() {
-    boost::weak_ptr<EnemyShield> shield =
-        fn_801A752C(this, Unk801A35ACDescriptor(s_shieldParts, 1), 0x1C);
+    boost::weak_ptr<EnemyShield> shield = fn_801A752C(this, EnemyModelDesc(s_shieldParts, 1), 0x1C);
     return shield;
 }
 

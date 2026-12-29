@@ -11,7 +11,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/ResourceOneFile.h"
 #include "Game/ResourceManager.h"
-#include "Game/fn_801A35AC.h"
+#include "Game/EnemyModel.h"
 #include "Game/fn_80209B58.h"
 #include "Game/AudioManager.h"
 #include "Game/SoundId.h"
@@ -47,7 +47,7 @@ const UnkEnemyParaGroup_800C961C lbl_804C9CD0[3] = {
 const UnkEnemyParaData_8017B8E4 lbl_805F5470 = {lbl_804C9CD0, 3};
 
 /* Display parts by BodyType (TYPE_A, TYPE_B). */
-const Unk801A35ACEntry lbl_804C9CE8[2][2] = {
+const EnemyModelPartDesc s_beetleParts[2][2] = {
     {{3, -1}, {4, 2000}},
     {{5, -1}, {6, 2000}},
 };
@@ -224,7 +224,7 @@ void GunBeetleBase::fn_801919C0() {
     int key = m_resourceKey;
     unsigned int boneId = resources->GetBoneId(key, 9);
     u32 motionId = resources->GetMotionId(key, 12);
-    m_render = EnemyRender::Create(key, Unk801A35ACDescriptor(lbl_804C9CE8[m_setData.bodyType], 2),
+    m_render = EnemyRender::Create(key, EnemyModelDesc(s_beetleParts[m_setData.bodyType], 2),
                                    boneId, motionId);
 }
 

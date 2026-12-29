@@ -222,7 +222,7 @@ EnemyMotion *EnemyDispCommon::GetMotion() {
     return m_render->GetMotion();
 }
 
-Unk801A35AC *EnemyDispCommon::GetModel() {
+EnemyModel *EnemyDispCommon::GetModel() {
     return m_render->GetModel();
 }
 

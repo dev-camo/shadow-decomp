@@ -27,7 +27,7 @@
 #include "Game/Random.h"
 #include "Game/SoundId.h"
 #include "Game/CameraManager.h"
-#include "Game/fn_801A35AC.h"
+#include "Game/EnemyModel.h"
 #include "Game/EnemyMotion.h"
 #include "Game/Geometry.h"
 #include "Game/PlayerManager.h"
@@ -461,12 +461,12 @@ void EnemyBaseAI::fn_8019DC9C(CharCommand &command) {
         boost::shared_ptr<EnemyRender> model = m_enemy->m_display->GetRender();
         if (model.get() != 0) {
             model->ClearMotionEventCallback();
-            model->GetModel()->fn_801A3A44();
+            model->GetModel()->HideSecondaryParts();
             if (fn_801A61E4(m_enemy->GetKind()) != 0) {
                 model->PlayMotion(fn_801A61E4(m_enemy->GetKind()), 30.0f);
                 model->GetMotion()->SetLoop(true);
                 model->Show();
-                RwFrame *frame = model->GetModel()->fn_801A3750();
+                RwFrame *frame = model->GetModel()->GetFrame();
                 if (frame != 0) {
                     RwFrameUpdateObjects(frame);
                 }

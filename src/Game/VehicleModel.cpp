@@ -22,7 +22,7 @@
 #include "Game/ClumpUtility.h"
 #include "Game/UpdateClumpUVAnim.h"
 #include "Game/ClumpAttribute.h"
-#include "Game/fn_801A35AC.h"
+#include "Game/EnemyModel.h"
 #include "Game/fn_80411714_resource_groups.h"
 #include "Game/MotionControl.h"
 #include "Game/MotionRange.h"

@@ -33,7 +33,7 @@ class EnemyDispCommon : public virtual EnemyReferer, public EnemyDispFunc {
         return 0;
     }
     /* GetModel and GetMotion require a live render object. */
-    virtual Unk801A35AC *GetModel();
+    virtual EnemyModel *GetModel();
     virtual EnemyMotion *GetMotion();
     virtual boost::shared_ptr<EnemyRender> GetRender() {
         return m_render;

@@ -4,7 +4,7 @@
 #include "Game/EnemyRender.h"
 
 #include "Game/GameState.h"
-#include "Game/fn_801A35AC.h"
+#include "Game/EnemyModel.h"
 #include "Game/EnemyMotion.h"
 #include "layout_check.h"
 
@@ -13,7 +13,7 @@ class EnemyRender::Impl {
     Impl() : m_alpha(0.0f), m_speedScale(1.0f) {}
     ~Impl() {
         m_motion.DestroyPlayWork();
-        m_model.fn_801A3B58();
+        m_model.Release();
     }
 
     /* A member function of the original (USA 0x802CDE74, name inferred). GetMotion expands it,
@@ -21,13 +21,13 @@ class EnemyRender::Impl {
     EnemyMotion *GetMotion();
     void SetPosition(const Vector3 &position);
     void UpdateMotion(float dt);
-    void InitModel(int key, const Unk801A35ACDescriptor &parts, _stMtnPlayWork *control);
+    void InitModel(int key, const EnemyModelDesc &parts, _stMtnPlayWork *control);
 
     /* Matching workaround: inferred inline functions (names inferred). Calling these through
      * boost::shared_ptr<Impl>::operator->() leaves operator->() out of line at -inline level=1
      * (USA 0x802CD448), as in the original's calls from EnemyRender. Revisit if the original Impl
      * method names or definitions are recovered. */
-    Unk801A35AC *GetModel() {
+    EnemyModel *GetModel() {
         return &m_model;
     }
 
@@ -52,17 +52,17 @@ class EnemyRender::Impl {
     }
 
     void SetModelPose(const Vector3 &position, const Angle3 &rotation) {
-        m_model.fn_801A367C(position, rotation);
+        m_model.SetPose(position, rotation);
     }
 
     void UpdateModel(const Matrix34 *transform) {
-        m_model.fn_801A39E0(m_alpha);
-        m_model.fn_801A386C(transform);
+        m_model.SetAlpha(m_alpha);
+        m_model.UpdateFrames(transform);
     }
 
     void UpdateModel() {
-        m_model.fn_801A39E0(m_alpha);
-        m_model.fn_801A38E8();
+        m_model.SetAlpha(m_alpha);
+        m_model.UpdateFrames();
     }
 
     void InitMotion(unsigned int boneId, unsigned int firstMotionId) {
@@ -71,7 +71,7 @@ class EnemyRender::Impl {
         }
     }
 
-    /* 0x00 */ Unk801A35AC m_model;
+    /* 0x00 */ EnemyModel m_model;
     /* 0x08 */ EnemyMotion m_motion;
     /* 0x34 */ float m_alpha;
     /* 0x38 */ float m_speedScale;
@@ -80,9 +80,8 @@ CHECK_SIZEOF(EnemyRender::Impl, 0x3C);
 
 /* Setting m_alpha to its own value changes nothing. The PS2 release (SLUS-21261) has the load and
  * the store (0x5B4B84); on the GameCube only the object pointer saved for them is left. */
-void EnemyRender::Impl::InitModel(int key, const Unk801A35ACDescriptor &parts,
-                                  _stMtnPlayWork *control) {
-    m_model.fn_801A3CE4(key, parts, control);
+void EnemyRender::Impl::InitModel(int key, const EnemyModelDesc &parts, _stMtnPlayWork *control) {
+    m_model.Create(key, parts, control);
     SetAlpha(m_alpha);
 }
 
@@ -107,7 +106,7 @@ EnemyRender::EnemyRender() : m_impl(new Impl()) {}
 
 EnemyRender::~EnemyRender() {}
 
-boost::shared_ptr<EnemyRender> EnemyRender::Create(int key, const Unk801A35ACDescriptor &parts,
+boost::shared_ptr<EnemyRender> EnemyRender::Create(int key, const EnemyModelDesc &parts,
                                                    unsigned int boneId,
                                                    unsigned int firstMotionId) {
     boost::shared_ptr<EnemyRender> render = boost::shared_ptr<EnemyRender>(new EnemyRender());
@@ -118,7 +117,7 @@ boost::shared_ptr<EnemyRender> EnemyRender::Create(int key, const Unk801A35ACDes
     return boost::shared_ptr<EnemyRender>();
 }
 
-boost::shared_ptr<EnemyRender> EnemyRender::Create(int key, const Unk801A35ACDescriptor &parts) {
+boost::shared_ptr<EnemyRender> EnemyRender::Create(int key, const EnemyModelDesc &parts) {
     boost::shared_ptr<EnemyRender> render = boost::shared_ptr<EnemyRender>(new EnemyRender());
     if (render.get() != NULL) {
         render->Init(key, parts);
@@ -127,7 +126,7 @@ boost::shared_ptr<EnemyRender> EnemyRender::Create(int key, const Unk801A35ACDes
     return boost::shared_ptr<EnemyRender>();
 }
 
-void EnemyRender::Init(int key, const Unk801A35ACDescriptor &parts, unsigned int boneId,
+void EnemyRender::Init(int key, const EnemyModelDesc &parts, unsigned int boneId,
                        unsigned int firstMotionId) {
     m_impl->InitMotion(boneId, firstMotionId);
     /* The original tests the motion against NULL here (USA 0x802CD8B8). */
@@ -137,7 +136,7 @@ void EnemyRender::Init(int key, const Unk801A35ACDescriptor &parts, unsigned int
     }
 }
 
-void EnemyRender::Init(int key, const Unk801A35ACDescriptor &parts) {
+void EnemyRender::Init(int key, const EnemyModelDesc &parts) {
     m_impl->InitModel(key, parts, NULL);
 }
 
@@ -186,14 +185,14 @@ float EnemyRender::GetAlpha() {
 }
 
 void EnemyRender::Show() const {
-    m_impl->m_model.fn_801A3AFC();
+    m_impl->m_model.Show();
 }
 
 void EnemyRender::Hide() const {
-    m_impl->m_model.fn_801A3AA0();
+    m_impl->m_model.Hide();
 }
 
-Unk801A35AC *EnemyRender::GetModel() {
+EnemyModel *EnemyRender::GetModel() {
     return m_impl->GetModel();
 }
 

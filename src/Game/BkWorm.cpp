@@ -21,7 +21,7 @@
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
 #include "Game/SoundId.h"
-#include "Game/fn_801A35AC.h"
+#include "Game/EnemyModel.h"
 #include "Game/ScatteringWeapon.h"
 #include "Game/RangeBase.h"
 #include "Game/PlayerManager.h"
@@ -70,13 +70,13 @@ const UnkEnemyParaData_8017B8E4 lbl_805F53F0 = {lbl_804C97E4, 6};
 
 const char *BkWormBase::s_name = "BkWormBase";
 
-/* The model part and the model resource index of each weapon type. */
-const Unk801A35ACEntry lbl_804C9820[3] = {
+/* Each weapon type pairs a clump with its bone file in BkWormData.one. */
+const EnemyModelPartDesc s_wormModels[3] = {
     {3, -1},
     {4, -1},
     {5, -1},
 };
-const int lbl_804C982C[3] = {6, 7, 8};
+const int s_wormBoneIndices[3] = {6, 7, 8};
 
 /* All three hole effects pass this upward vector to LaunchAtDirection. The angle conversion sets
  * its length. Events 5 and 10 use "WormHole_0601" (0x293) on stage 601 and "WormHole" (0x85)
@@ -133,10 +133,10 @@ void BkWormBase::fn_801A8020(AttackCallbackParam *param) {
 void BkWormBase::fn_801919C0() {
     ResourceManager *resources = ResourceManager::Instance();
     int key = m_resourceKey;
-    unsigned int boneId = resources->GetBoneId(key, lbl_804C982C[m_setData.weaponType]);
+    unsigned int boneId = resources->GetBoneId(key, s_wormBoneIndices[m_setData.weaponType]);
     u32 motionId = resources->GetMotionId(key, 10);
-    m_render = EnemyRender::Create(
-        key, Unk801A35ACDescriptor(&lbl_804C9820[m_setData.weaponType], 1), boneId, motionId);
+    m_render = EnemyRender::Create(key, EnemyModelDesc(&s_wormModels[m_setData.weaponType], 1),
+                                   boneId, motionId);
 }
 
 void BkWormBase::fn_801A84DC() {

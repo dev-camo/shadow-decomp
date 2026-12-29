@@ -6,7 +6,7 @@
 #include "layout_check.h"
 
 class Enemy;
-struct Unk801A35ACDescriptor;
+struct EnemyModelDesc;
 
 namespace SonicteamUSA {
 namespace System {
@@ -24,7 +24,7 @@ struct UnkEnemyShieldState_801A7478;
  * holds. The methods below are the ones the EggPawn file calls; their names are placeholders. */
 class EnemyShield {
   public:
-    /* Calls fn_801A3B58 on the Unk801A35AC at 0x4 of the state, then stores 2 in the state's word
+    /* Calls EnemyModel::Release on the model at offset 4, then stores 2 in the state's word
      * at 0xC and clears its word at 0x0 (0x801A7478, USA). All four methods below dereference
      * m_impl unchecked (requiring successful state allocation in the constructor); fn_801A7508 also
      * dereferences param unchecked. */
@@ -58,7 +58,7 @@ CHECK_SIZEOF(EnemyShield, 0x4);
  * must refer to a live descriptor even when the allocation fails (all three direct callers pass
  * one at sp+0x10). When EnemyShield allocation succeeds, requires non-null m_impl (plus non-null
  * owner->m_display when owner is non-null). */
-extern "C" boost::weak_ptr<EnemyShield> fn_801A752C(Enemy *owner,
-                                                    const Unk801A35ACDescriptor &parts, int id);
+extern "C" boost::weak_ptr<EnemyShield> fn_801A752C(Enemy *owner, const EnemyModelDesc &parts,
+                                                    int id);
 
 #endif

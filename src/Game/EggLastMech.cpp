@@ -42,7 +42,7 @@
 #include "Game/AudioManager.h"
 #include "Game/SoundId.h"
 #include "Game/CharaColliManager.h"
-#include "Game/fn_801A35AC.h"
+#include "Game/EnemyModel.h"
 #include "Game/EnemyMotion.h"
 #include "Game/fn_80209B58.h"
 #include "Game/Geometry.h"
@@ -223,8 +223,8 @@ void EggLastMech::Update(float dt) {
     m_model->UpdateMotion(dt);
     m_position = m_model->GetPosition();
     m_model->UpdateModel();
-    MaterialParam *parameters = m_model->GetModel()->fn_801A3634(0);
-    m_model->GetModel()->fn_801A35AC(*parameters, -1);
+    MaterialParam *parameters = m_model->GetModel()->GetMaterialParam(0);
+    m_model->GetModel()->SetMaterialParam(*parameters, -1);
     m_slotManager->Update();
     fn_800CCE38(m_target.get(), m_model->GetNodePosition(kTargetFrame));
     TGiHPGaugeBoss::SetValue(m_health / 150.0f);
@@ -319,8 +319,9 @@ void EggLastMech::InitCommandHandler() {
     fn_8019FD64(CharCommandHandler(boost::bind(&EggLastMech::OnCommand, this, _1)));
 }
 
-/* The model's parts: the part index and its parent frame id (-1 for none). */
-static const Unk801A35ACEntry s_parts[8] = {
+/* Clump index and parent frame ID for each part. The seven other parts attach to frame
+ * 5001 on the first. */
+static const EnemyModelPartDesc s_parts[8] = {
     {9, -1}, {10, 5001}, {11, 5001}, {14, 5001}, {12, 5001}, {4, 5001}, {6, 5001}, {8, 5001},
 };
 
@@ -329,8 +330,7 @@ static const Unk801A35ACEntry s_parts[8] = {
 void EggLastMech::InitModel() {
     unsigned int boneId = ResourceManager::Instance()->GetBoneId(RESOURCE_BOSS, 0xF);
     u32 motionId = ResourceManager::Instance()->GetMotionId(RESOURCE_BOSS, 0x19);
-    m_model =
-        EnemyRender::Create(RESOURCE_BOSS, Unk801A35ACDescriptor(s_parts, 8), boneId, motionId);
+    m_model = EnemyRender::Create(RESOURCE_BOSS, EnemyModelDesc(s_parts, 8), boneId, motionId);
     if (m_model) {
         m_model->SetAlpha(1.0f);
         m_model->SetPose(m_position, m_rotation);
@@ -440,7 +440,7 @@ void EggLastMech::ApplyDamage(AttackCallbackParam &param) {
         fn_8034DE08(12, &m_position, -2);
         ChangeState(AIState::Event::Instance(), EVENT_HALF_HEALTH);
     } else {
-        fn_80336888(m_task, m_model->GetModel()->fn_801A3634(0), 1.0f, 0.0f, 0.0f, 1.0f);
+        fn_80336888(m_task, m_model->GetModel()->GetMaterialParam(0), 1.0f, 0.0f, 0.0f, 1.0f);
     }
 }
 

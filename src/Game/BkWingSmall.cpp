@@ -7,7 +7,7 @@
 #include "Game/ResourceOneFile.h"
 #include "Game/ResourceManager.h"
 #include "Game/SoundId.h"
-#include "Game/fn_801A35AC.h"
+#include "Game/EnemyModel.h"
 #include "Game/TaskManager.h"
 
 /* Parameter groups passed to EnemyParamCommon's slot 0x40 (layout from its readers). */
@@ -32,7 +32,7 @@ const UnkEnemyParaGroup_800C961C lbl_804C9490[4] = {
 };
 const UnkEnemyParaData_8017B8E4 lbl_805F5380 = {lbl_804C9490, 4};
 
-const Unk801A35ACEntry lbl_805F5388[1] = {
+const EnemyModelPartDesc s_smallWingParts[1] = {
     {3, -1},
 };
 
@@ -54,7 +54,7 @@ void BkWingSmallBase::fn_801919C0() {
     int key = m_resourceKey;
     unsigned int boneId = resources->GetBoneId(key, 4);
     u32 motionId = resources->GetMotionId(key, 6);
-    m_render = EnemyRender::Create(key, Unk801A35ACDescriptor(lbl_805F5388, 1), boneId, motionId);
+    m_render = EnemyRender::Create(key, EnemyModelDesc(s_smallWingParts, 1), boneId, motionId);
 }
 
 void BkWingSmallBase::fn_8019B3A8(float dt) {

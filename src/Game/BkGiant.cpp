@@ -20,7 +20,7 @@
 #include "Game/ResourceManager.h"
 #include "Game/SoundId.h"
 #include "Game/fn_80169BB0.h"
-#include "Game/fn_801A35AC.h"
+#include "Game/EnemyModel.h"
 #include "Game/EnemyMotion.h"
 #include "Game/Geometry.h"
 #include "Game/TaskManager.h"
@@ -83,7 +83,7 @@ static const Weapon::Kind::Id s_weaponKinds[3] = {
     Weapon::Kind::BlackSword, Weapon::Kind::DarkHammer, Weapon::Kind::BigBarrel};
 
 /* The display model's single part. */
-static const Unk801A35ACEntry s_modelParts[1] = {
+static const EnemyModelPartDesc s_modelParts[1] = {
     {3, -1},
 };
 
@@ -181,7 +181,7 @@ void BkGiant::fn_801919C0() {
     int key = m_resourceKey;
     unsigned int boneId = resources->GetBoneId(key, 4);
     unsigned int motionId = resources->GetMotionId(key, 6);
-    m_render = EnemyRender::Create(key, Unk801A35ACDescriptor(s_modelParts, 1), boneId, motionId);
+    m_render = EnemyRender::Create(key, EnemyModelDesc(s_modelParts, 1), boneId, motionId);
 }
 
 void BkGiant::fn_8019B3A0() {

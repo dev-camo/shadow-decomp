@@ -20,7 +20,7 @@
 #include "Game/ResourceManager.h"
 #include "Game/CharaColliManager.h"
 #include "Game/UpdateClumpUVAnim.h"
-#include "Game/fn_801A35AC.h"
+#include "Game/EnemyModel.h"
 #include "Game/EnemyMotion.h"
 #include "Game/Geometry.h"
 #include "Game/SoundId.h"
@@ -35,8 +35,8 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
 namespace EggLastMech {
 
-/* The parts of a switch's model: frame 13, without a parent frame. */
-static const Unk801A35ACEntry s_parts[1] = {{13, -1}};
+/* The switch model has a single part at clump index 13 in RESOURCE_BOSS. */
+static const EnemyModelPartDesc s_parts[1] = {{13, -1}};
 
 /* The model data of each switch, by index (files of resource 0x16). */
 static const int s_modelFiles[3] = {6, 4, 8};
@@ -64,8 +64,7 @@ SlotSwitch::SlotSwitch(EggLastMech *mech, int index)
     ResourceManager *resources = ResourceManager::Instance();
     unsigned int boneId = resources->GetBoneId(RESOURCE_BOSS, 0x10);
     unsigned int motionId = resources->GetMotionId(RESOURCE_BOSS, 0x19);
-    m_model =
-        EnemyRender::Create(RESOURCE_BOSS, Unk801A35ACDescriptor(s_parts, 1), boneId, motionId);
+    m_model = EnemyRender::Create(RESOURCE_BOSS, EnemyModelDesc(s_parts, 1), boneId, motionId);
     m_model->SetAlpha(1.0f);
     m_reelClump = static_cast<RpClump *>(resources->GetData(RESOURCE_BOSS, s_modelFiles[m_index]));
 

@@ -25,7 +25,7 @@
 #include "Game/ResourceManager.h"
 #include "Game/SoundId.h"
 #include "Game/EnemyManager.h"
-#include "Game/fn_801A35AC.h"
+#include "Game/EnemyModel.h"
 #include "Game/Geometry.h"
 #include "Game/PlayerManager.h"
 #include "Game/Random.h"
@@ -143,7 +143,7 @@ GadgetTypeInfo g_eggShadowAndroidGadgetTypeInfo = {
 };
 
 /* The model part and the model resource index of the display model (name inferred). */
-const Unk801A35ACEntry s_androidModelParts[1] = {
+const EnemyModelPartDesc s_androidModelParts[1] = {
     {3, -1},
 };
 
@@ -247,7 +247,7 @@ void EggShadowAndroid::fn_801919C0() {
         CharacterResourceManager::KIND_SHADOW);
     unsigned int motionId = resources->GetMotionId(shadowKey, "SHADOW.MTP");
     m_render = EnemyRender::Create(m_enemy->GetResourceKey(),
-                                   Unk801A35ACDescriptor(s_androidModelParts, 1), boneId, motionId);
+                                   EnemyModelDesc(s_androidModelParts, 1), boneId, motionId);
 }
 
 void EggShadowAndroid::fn_8019B3A0() {

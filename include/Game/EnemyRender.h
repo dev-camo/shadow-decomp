@@ -7,8 +7,8 @@
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 
-class Unk801A35AC;
-struct Unk801A35ACDescriptor;
+class EnemyModel;
+struct EnemyModelDesc;
 class EnemyMotion;
 struct _stMtnPlayWork;
 
@@ -27,9 +27,9 @@ class EnemyRender {
     ~EnemyRender();
 
     /* Creates an EnemyRender from resource key and parts without motion control (name inferred). */
-    static boost::shared_ptr<EnemyRender> Create(int key, const Unk801A35ACDescriptor &parts);
+    static boost::shared_ptr<EnemyRender> Create(int key, const EnemyModelDesc &parts);
     /* Creates an EnemyRender from resource key, parts and motion ids (name inferred). */
-    static boost::shared_ptr<EnemyRender> Create(int key, const Unk801A35ACDescriptor &parts,
+    static boost::shared_ptr<EnemyRender> Create(int key, const EnemyModelDesc &parts,
                                                  unsigned int boneId, unsigned int firstMotionId);
 
     /* Stores value in Impl::m_speedScale (0x38). */
@@ -49,12 +49,12 @@ class EnemyRender {
     /* Returns the node's matrix from the motion object, or null if the node is missing. */
     Matrix34 *GetNodeMatrix(int nodeId);
     EnemyMotion *GetMotion();
-    Unk801A35AC *GetModel();
-    /* Hides all model items via Unk801A35AC::fn_801A3AA0. Declared const from scheduling alone:
+    EnemyModel *GetModel();
+    /* Hides all model parts via EnemyModel::Hide. Declared const from scheduling alone:
      * the original loads m_impl before saving the link register (USA 0x802CD5D4), which MWCC does
      * here only for a const method. */
     void Hide() const;
-    /* Shows all model items via Unk801A35AC::fn_801A3AFC. Declared const from scheduling alone
+    /* Shows all model parts via EnemyModel::Show. Declared const from scheduling alone
      * (USA 0x802CD5F8), as for Hide. */
     void Show() const;
     /* Returns Impl::m_alpha (0x34). */
@@ -68,19 +68,19 @@ class EnemyRender {
     void SetRotation(const Angle3 &rotation);
     void SetMatrix(const Matrix34 &matrix);
     void SetPose(const Vector3 &position, const Angle3 &rotation);
-    /* Places the model via Unk801A35AC::fn_801A367C(position, rotation). */
+    /* Places the model via EnemyModel::SetPose(position, rotation). */
     void SetModelPose(const Vector3 &position, const Angle3 &rotation);
-    /* Applies m_alpha and updates item frames with transform via Unk801A35AC::fn_801A386C. */
+    /* Applies m_alpha and updates part frames with transform via EnemyModel::UpdateFrames. */
     void UpdateModel(const Matrix34 *transform);
-    /* Applies m_alpha and updates item frames via Unk801A35AC::fn_801A38E8. */
+    /* Applies m_alpha and updates part frames via EnemyModel::UpdateFrames. */
     void UpdateModel();
     /* Advances the model's motion (dt is passed to Impl::UpdateMotion, which uses
      * g_gameState.frameTime.character.scale * m_speedScale). */
     void UpdateMotion(float dt);
     /* Initializes the model without motion control. */
-    void Init(int key, const Unk801A35ACDescriptor &parts);
+    void Init(int key, const EnemyModelDesc &parts);
     /* Initializes the model and, when boneId is non-zero, its motion control. */
-    void Init(int key, const Unk801A35ACDescriptor &parts, unsigned int boneId,
+    void Init(int key, const EnemyModelDesc &parts, unsigned int boneId,
               unsigned int firstMotionId);
 
     /* 0x00 */ boost::shared_ptr<Impl> m_impl;

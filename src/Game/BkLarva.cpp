@@ -115,7 +115,7 @@ BkLarva::BkLarva(BkLarvaGenerator *generator, int index) : Task(generator), m_ge
             m_missionTarget->SetVisible(true);
         }
     }
-    field_0x44.fn_801A3CA4(RESOURCE_BK_LARVA, 3, 0);
+    m_model.Create(RESOURCE_BK_LARVA, 3, 0);
     MotionTransform *transform =
         stMtnGetNodeTransform(BkLarvaGenerator::s_motions[m_motionIndex], 10);
     MotionMatrixToRwMatrix(&field_0x4C, &transform->matrix);
@@ -137,7 +137,7 @@ BkLarva::BkLarva(BkLarvaGenerator *generator, int index) : Task(generator), m_ge
         attack->m_damageCallback = AttackCallback(boost::bind(&BkLarva::OnDamage, this, _1));
     }
     if (m_generator->m_setData.appearType == 1) {
-        objRpClumpForAllAtomicsToHide(field_0x44.fn_801A378C());
+        objRpClumpForAllAtomicsToHide(m_model.GetClump());
         if (m_missionTarget) {
             m_missionTarget->SetVisible(false);
         }
@@ -196,7 +196,7 @@ void BkLarva::fn_8018B12C(float dt) {
     MotionTransform *transform =
         stMtnGetNodeTransform(BkLarvaGenerator::s_motions[m_motionIndex], 10);
     MotionMatrixToRwMatrix(&field_0x4C, &transform->matrix);
-    RwMatrix *modelling = &field_0x44.fn_801A3750()->modelling;
+    RwMatrix *modelling = &m_model.GetFrame()->modelling;
     *modelling = field_0x4C;
     RwV3d lower;
     lower.x = 0.0f;
@@ -210,7 +210,7 @@ void BkLarva::fn_8018B12C(float dt) {
     RwMatrixRotate(modelling, &s_yAxis, RadiansToDegrees(m_charInfo->m_rotation.y),
                    rwCOMBINEPOSTCONCAT);
     RwMatrixTranslate(modelling, &position, rwCOMBINEPOSTCONCAT);
-    RwFrameUpdateObjects(field_0x44.fn_801A3750());
+    RwFrameUpdateObjects(m_model.GetFrame());
     RwV3d top;
     top.x = 0.0f;
     top.y = 5.0f;
@@ -232,7 +232,7 @@ void BkLarva::Update(float dt) {
             return;
         }
         if (m_timer < 0.0f) {
-            objRpClumpForAllAtomicsToRender(field_0x44.fn_801A378C());
+            objRpClumpForAllAtomicsToRender(m_model.GetClump());
             if (m_missionTarget) {
                 m_missionTarget->SetVisible(true);
             }
@@ -310,7 +310,7 @@ void BkLarva::Update(float dt) {
         break;
     case STATE_SPIN:
         if (m_timer < 0.0f) {
-            RwMatrix *modelling = &field_0x44.fn_801A3750()->modelling;
+            RwMatrix *modelling = &m_model.GetFrame()->modelling;
             if (modelling != 0) {
                 Matrix34 matrix = ToMatrix34(modelling);
                 AudioManager::Instance()->Play(SE_EN009_BKEXPLOSION, &m_charInfo->m_position, 0,
@@ -323,9 +323,9 @@ void BkLarva::Update(float dt) {
         m_charInfo->m_rotation.x += m_spinX * dt;
         m_charInfo->m_rotation.z += m_spinZ * dt;
         if (g_gameState.clock.stageFrameCount & 1) {
-            objRpClumpForAllAtomicsToHide(field_0x44.fn_801A378C());
+            objRpClumpForAllAtomicsToHide(m_model.GetClump());
         } else {
-            objRpClumpForAllAtomicsToRender(field_0x44.fn_801A378C());
+            objRpClumpForAllAtomicsToRender(m_model.GetClump());
         }
         break;
     }
@@ -388,7 +388,7 @@ void BkLarva::fn_8018A92C() {
 }
 
 /* The model a vacuumed larva leaves behind: its single part. */
-static const Unk801A35ACEntry s_vacuumModelParts[1] = {
+static const EnemyModelPartDesc s_vacuumModelParts[1] = {
     {3, -1},
 };
 
@@ -404,7 +404,7 @@ void BkLarva::fn_8018A6D0(CharCommand &command) {
         unsigned int boneId = resources->GetBoneId(RESOURCE_BK_LARVA, 4);
         u32 motionId = resources->GetMotionId(RESOURCE_BK_LARVA, 5);
         boost::shared_ptr<EnemyRender> model = EnemyRender::Create(
-            RESOURCE_BK_LARVA, Unk801A35ACDescriptor(s_vacuumModelParts, 1), boneId, motionId);
+            RESOURCE_BK_LARVA, EnemyModelDesc(s_vacuumModelParts, 1), boneId, motionId);
         if (model) {
             model->PlayMotion(1, 30.0f);
             fn_8028CFC4(&vacuum, model, &m_charInfo->m_position, &m_charInfo->m_rotation, true);

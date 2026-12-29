@@ -8,7 +8,7 @@
 #include "Game/SharedConstants.h"
 #include "Game/Task.h"
 #include "Game/GameState.h"
-#include "Game/fn_801A35AC.h"
+#include "Game/EnemyModel.h"
 #include "Game/TaskManager.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
@@ -17,10 +17,10 @@
 struct UnkEnemyShieldState_801A7478 {
     explicit UnkEnemyShieldState_801A7478(Enemy *owner);
     ~UnkEnemyShieldState_801A7478() {
-        m_model.fn_801A3B58();
+        m_model.Release();
     }
 
-    void fn_801A7D90(const Unk801A35ACDescriptor &parts, int id);
+    void fn_801A7D90(const EnemyModelDesc &parts, int id);
     void fn_801A7CD8(float dt);
     void fn_801A7C4C(SonicteamUSA::System::CharaColli::AttackCallbackParam *param);
     void fn_801A7C04();
@@ -29,7 +29,7 @@ struct UnkEnemyShieldState_801A7478 {
     float fn_801A79F0();
 
     void fn_801A7478_inline() {
-        m_model.fn_801A3B58();
+        m_model.Release();
         m_state = 2;
         m_owner = 0;
     }
@@ -39,7 +39,7 @@ struct UnkEnemyShieldState_801A7478 {
      * or the shield must be detached (fn_801A7C04) or cleared (fn_801A7478_inline) before owner
      * teardown. */
     /* 0x00 */ Enemy *m_owner;
-    /* 0x04 */ Unk801A35AC m_model;
+    /* 0x04 */ EnemyModel m_model;
     /* 0x0C */ s32 m_state;
     /* 0x10 */ float m_hp;
     /* 0x14 */ float m_timer;
@@ -71,14 +71,14 @@ UnkEnemyShieldState_801A7478::UnkEnemyShieldState_801A7478(Enemy *owner)
 
 /* Loads the shield model and attaches it to the owner's frame id (requires non-null
  * m_owner->m_display when m_owner is non-null). */
-void UnkEnemyShieldState_801A7478::fn_801A7D90(const Unk801A35ACDescriptor &parts, int id) {
+void UnkEnemyShieldState_801A7478::fn_801A7D90(const EnemyModelDesc &parts, int id) {
     if (m_owner != 0) {
-        m_model.fn_801A3CE4(m_owner->GetResourceKey(), parts, 0);
-        Unk801A35AC *dispModel = m_owner->m_display->GetModel();
+        m_model.Create(m_owner->GetResourceKey(), parts, 0);
+        EnemyModel *dispModel = m_owner->m_display->GetModel();
         if (dispModel != 0) {
-            RwFrame *frame = dispModel->fn_801A3704(id);
+            RwFrame *frame = dispModel->FindFrame(id);
             if (frame != 0) {
-                m_model.fn_801A3814(frame);
+                m_model.AttachTo(frame);
             }
         }
     }
@@ -90,9 +90,9 @@ void UnkEnemyShieldState_801A7478::fn_801A7CD8(float dt) {
         break;
     case 1:
         if ((g_gameState.clock.stageFrameCount & 1) != 0) {
-            m_model.fn_801A3AFC();
+            m_model.Show();
         } else {
-            m_model.fn_801A3AA0();
+            m_model.Hide();
         }
         if (fn_801A7A5C(dt)) {
             m_state = 2;
@@ -101,8 +101,8 @@ void UnkEnemyShieldState_801A7478::fn_801A7CD8(float dt) {
     case 2:
         return;
     }
-    m_model.fn_801A39E0(fn_801A79F0());
-    m_model.fn_801A38E8();
+    m_model.SetAlpha(fn_801A79F0());
+    m_model.UpdateFrames();
 }
 
 /* Absorbs damage from param->m_damage into m_hp and detaches when m_hp <= 0 (requires non-null
@@ -129,7 +129,7 @@ void UnkEnemyShieldState_801A7478::fn_801A7C04() {
 }
 
 void UnkEnemyShieldState_801A7478::fn_801A7B40() {
-    RwFrame *frame = m_model.fn_801A3750();
+    RwFrame *frame = m_model.GetFrame();
     if (frame != 0) {
         Matrix34 mtx = fn_802C8068(frame);
         m_pos = GetTranslation(&mtx);
@@ -138,7 +138,7 @@ void UnkEnemyShieldState_801A7478::fn_801A7B40() {
     if (m_owner != 0) {
         m_vel = RotateY(Vector3(0.0f, 50.0f, 5.0f), m_owner->GetRotation().y);
     }
-    m_model.fn_801A37C8();
+    m_model.Detach();
 }
 
 bool UnkEnemyShieldState_801A7478::fn_801A7A5C(float dt) {
@@ -149,7 +149,7 @@ bool UnkEnemyShieldState_801A7478::fn_801A7A5C(float dt) {
     IntegrateMotion(&m_pos, &m_vel, &accel, 0.0f, dt);
     m_rot.y = NormalizeAngle(m_rot.y + dt * (100.0f * (g_pi / 180.0f)));
     m_rot.z = NormalizeAngle(m_rot.z + dt * (30.0f * (g_pi / 180.0f)));
-    m_model.fn_801A367C(m_pos, m_rot);
+    m_model.SetPose(m_pos, m_rot);
     if ((m_timer -= dt) < 0.0f) {
         m_timer = 0.0f;
         return true;
@@ -188,7 +188,7 @@ EnemyShield::EnemyShield(Enemy *owner) : m_impl(new UnkEnemyShieldState_801A7478
 
 EnemyShield::~EnemyShield() {}
 
-boost::weak_ptr<EnemyShield> fn_801A752C(Enemy *owner, const Unk801A35ACDescriptor &parts, int id) {
+boost::weak_ptr<EnemyShield> fn_801A752C(Enemy *owner, const EnemyModelDesc &parts, int id) {
     boost::shared_ptr<EnemyShield> shield = boost::shared_ptr<EnemyShield>(new EnemyShield(owner));
     if (shield) {
         shield->m_impl->fn_801A7D90(parts, id);

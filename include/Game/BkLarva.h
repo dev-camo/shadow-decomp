@@ -10,7 +10,7 @@
 #include "Game/AttackCallback.h"
 #include "Game/CharaColliBase.h"
 #include "Game/AudioLoopHandle.h"
-#include "Game/fn_801A35AC.h"
+#include "Game/EnemyModel.h"
 #include "layout_check.h"
 
 #include "Game/CharCommand.h"
@@ -124,7 +124,7 @@ class BkLarva : public Task {
     /* 0x30 */ BkLarvaGenerator *m_generator;
     /* 0x34 */ boost::shared_ptr<EnemyCharInfo> m_charInfo;
     /* 0x3C */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_collision;
-    /* 0x44 */ Unk801A35AC field_0x44;
+    /* 0x44 */ EnemyModel m_model;
     /* Set from the larva's shared motion (the constructor, through MotionMatrixToRwMatrix). */
     /* 0x4C */ RwMatrix field_0x4C;
     /* Seconds until the next decision of the current state. */
