@@ -198,12 +198,12 @@ void ElecCube::ApplyScale() {
     m_model->SetCollisionSize(0, 70.0f * m_scale, 1.0f, 1.0f, -2);
 }
 
-static GadgetParamInfo lbl_805458F0[] = {
+static GadgetParamInfo s_paramInfo[] = {
     {PARAM_SINGLE, "Scale", 0, 0, 0, 1.0f, 0.0f, 65536.0f, GetParamName, 0},
     {PARAM_END},
 };
 
 GadgetTypeInfo g_elecCubeGadgetTypeInfo = {
     "ELEC_CUBE", ElecCube::Initialize, ElecCube::Finalize, ElecCube::Create, 0, 0, 0x7E2, 1, 0,
-    10,          lbl_805458F0,
+    10,          s_paramInfo,
 };

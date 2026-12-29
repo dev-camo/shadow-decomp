@@ -193,7 +193,7 @@ void GravityChangeZone::OnCollision(ColliDetectArgs &args) {
     }
 }
 
-static GadgetParamInfo lbl_80548AA4[] = {
+static GadgetParamInfo s_paramInfo[] = {
     {PARAM_SINT32, "GRAVITY", 0, 0, 5, 0.0f, 0.0f, 0.0f, GetParamName, 0},
     {PARAM_END},
 };
@@ -209,5 +209,5 @@ GadgetTypeInfo g_gravityChangeZoneGadgetTypeInfo = {
     1,
     0,
     10,
-    lbl_80548AA4,
+    s_paramInfo,
 };
