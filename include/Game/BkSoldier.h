@@ -36,7 +36,7 @@ class BkSoldierBase : public SoldierCommonBase {
     virtual int fn_8018D6E4(int index);
     /* Returns 0 to 3 by field_0x274 (0x8018D694, USA). */
     virtual int fn_8018D694();
-    virtual void fn_8019B3A8(float dt);
+    virtual void UpdateDisplay(float dt);
     /* EnemyStatusCommon's slot; the body is at 0x8018E640 (USA). */
     virtual ScoreId GetScoreId();
     /* EnemyStatusCommon's slots; the bodies are at 0x8018E0C4, 0x8018D468 and 0x8018CFEC (USA).
@@ -47,8 +47,8 @@ class BkSoldierBase : public SoldierCommonBase {
     /* EnemyStatusCommon's slot 0xC0; the body is at 0x8018CFAC (USA). */
     virtual void fn_801A84D4();
     /* EnemyDispCommon's slot; the body is at 0x8018E008 (USA). */
-    virtual void fn_801919C0();
-    virtual void fn_8019B3A0();
+    virtual void CreateRender();
+    virtual void SetupDisplay();
     virtual void fn_8019B408(EnemyMotionEventArg &event);
     virtual bool fn_8019B40C(UnkEnemyDispEvent_8019B40C *event);
     virtual int fn_8017E14C() const; // body at 0x8018D8B4 (USA)

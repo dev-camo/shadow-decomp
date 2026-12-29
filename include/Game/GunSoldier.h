@@ -25,7 +25,7 @@ class GunSoldierBase : public SoldierCommonBase {
     virtual ~GunSoldierBase();
     // Overrides, in the order of the class's vtable (slots 0x234-0x298 of USA 0x80539BEC); the
     // component each one replaces follows from its adjustor thunk (0x801988E4-0x801989BC).
-    virtual void fn_8019B3A8(float dt);
+    virtual void UpdateDisplay(float dt);
     virtual int fn_8018D6E4(int index);
     virtual int fn_8018D694();
     virtual void fn_801A9138();
@@ -36,8 +36,8 @@ class GunSoldierBase : public SoldierCommonBase {
     virtual ScoreId GetScoreId();
     virtual void fn_801A84DC();
     virtual void fn_801A84D8();
-    virtual void fn_801919C0();
-    virtual void fn_8019B3A0();
+    virtual void CreateRender();
+    virtual void SetupDisplay();
     virtual void fn_8019B408(EnemyMotionEventArg &event);
     virtual bool fn_8019B40C(UnkEnemyDispEvent_8019B40C *event);
     virtual float GetMaxHp() const;

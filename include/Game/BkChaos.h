@@ -99,9 +99,9 @@ class BkChaos : public EnemyFlyerCommon {
     virtual void fn_801A8020(SonicteamUSA::System::CharaColli::AttackCallbackParam *param);
     virtual ScoreId GetScoreId();
     virtual void AddKillScore(boost::shared_ptr<CharInfo> &attacker);
-    virtual void fn_801919C0();
-    virtual void fn_8019B3A0();
-    virtual void fn_8019B3A8(float dt);
+    virtual void CreateRender();
+    virtual void SetupDisplay();
+    virtual void UpdateDisplay(float dt);
     virtual void fn_8019B408(EnemyMotionEventArg &event);
     virtual bool fn_8019B40C(UnkEnemyDispEvent_8019B40C *event);
     virtual void fn_801834D4();

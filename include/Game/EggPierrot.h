@@ -224,16 +224,16 @@ class EggPierrot : public EnemyWalkerCommon {
 
     EggPierrot();
     virtual ~EggPierrot();
-    virtual void fn_8019B3A8(float dt);                                                     // 0x234
+    virtual void UpdateDisplay(float dt);                                                   // 0x234
     virtual void fn_801A7FA0();                                                             // 0x238
     virtual void BeginStatusUpdate(float dt);                                               // 0x23C
     virtual void fn_8017B718(unsigned char value);                                          // 0x240
     virtual void fn_801A8020(SonicteamUSA::System::CharaColli::AttackCallbackParam *param); // 0x244
     virtual ScoreId GetScoreId();                                                           // 0x248
     virtual void fn_801A84DC();                                                             // 0x24C
-    virtual void fn_801919C0();                                                             // 0x250
-    virtual void fn_8019B3A0();                                                             // 0x254
-    virtual void fn_8019B3A4(float dt);                                                     // 0x258
+    virtual void CreateRender();                                                            // 0x250
+    virtual void SetupDisplay();                                                            // 0x254
+    virtual void UpdateMotion(float dt);                                                    // 0x258
     virtual void fn_8019B408(EnemyMotionEventArg &event);                                   // 0x25C
     virtual bool fn_8019B40C(UnkEnemyDispEvent_8019B40C *event);                            // 0x260
     virtual float GetMaxHp() const;                                                         // 0x264

@@ -133,7 +133,7 @@ struct EnemyModelPartDesc {
 };
 CHECK_SIZEOF(EnemyModelPartDesc, 0x4);
 
-/* GunRobot::fn_801919C0 (USA 0x80195BC0) calls this constructor twice with three parts
+/* GunRobot::CreateRender (USA 0x80195BC0) calls this constructor twice with three parts
  * each to fill the two descriptors at 0x80580DD8. It passes one to EnemyRender::Create at
  * 0x80195C94. The constructor is at USA 0x80195CE8, Japan (GUPJ8P) 0x80196060 and PAL
  * (GUPP8P) 0x8019609C. The type name is inferred.

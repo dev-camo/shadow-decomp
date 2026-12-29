@@ -61,7 +61,7 @@ void EnemyAIState_SoldierCommonAI_WaitAction_Standing::Update() {
             m_ai->m_timer.Set(5.0f);
             m_ai->m_step++;
         }
-        m_ai->m_enemy->m_display->fn_8017F234(false);
+        m_ai->m_enemy->m_display->SetRootMotionEnabled(false);
         break;
     case 2:
         if (m_ai->m_timer.IsExpired() || m_ai->m_enemy->m_status->fn_8017B700()) {
@@ -89,7 +89,7 @@ void EnemyAIState_SoldierCommonAI_WaitAction_Standing::Exit() {}
 void EnemyAIState_SoldierCommonAI_WaitAction_Moving::Enter() {
     m_ai->m_step = 0;
     m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017EE98(), true);
-    m_ai->m_enemy->m_display->fn_8017F234(false);
+    m_ai->m_enemy->m_display->SetRootMotionEnabled(false);
     switch (m_ai->field_0x78->fn_8018D694()) {
     case 3:
         m_ai->field_0x78->field_0x280 = 3;
@@ -127,18 +127,18 @@ void EnemyAIState_SoldierCommonAI_WaitAction_Moving::Update() {
     switch (m_ai->m_step) {
     case 0:
         if (direction.LengthSquared() < 100.0f) {
-            m_ai->m_enemy->m_display->fn_8017F234(false);
+            m_ai->m_enemy->m_display->SetRootMotionEnabled(false);
         } else {
             float speed = Dot(direction.Normalized(),
                               RotateY(Vector3(0.0f, 0.0f, -1.0f), m_ai->m_enemy->GetRotation().y));
             if (speed < 0.0f) {
                 speed = 0.2f;
             }
-            m_ai->m_enemy->m_display->fn_80188E0C(speed);
+            m_ai->m_enemy->m_display->SetRootMotionScale(speed);
         }
         if (m_ai->m_turnControl.TurnYawToDirection(direction)) {
             m_ai->m_step = 1;
-            m_ai->m_enemy->m_display->fn_8017F234(true);
+            m_ai->m_enemy->m_display->SetRootMotionEnabled(true);
             float time = 3.0f + direction.Length() / m_ai->m_enemy->m_parameter->GetMoveSpeed();
             m_ai->m_timer.Set(time);
         }
@@ -147,27 +147,27 @@ void EnemyAIState_SoldierCommonAI_WaitAction_Moving::Update() {
         m_ai->m_turnControl.TurnYawToDirection(direction);
         if (m_ai->m_timer.IsExpired() || direction.Length() < 10.0f) {
             m_ai->m_step = 2;
-            m_ai->m_enemy->m_display->fn_80188E0C(0.2f);
+            m_ai->m_enemy->m_display->SetRootMotionScale(0.2f);
         } else {
             if (direction.Length() < m_ai->m_enemy->m_parameter->GetMoveSpeed()) {
                 if (IsNearZero(m_ai->m_enemy->GetDeltaTime())) {
-                    m_ai->m_enemy->m_display->fn_80188E0C(0.0f);
+                    m_ai->m_enemy->m_display->SetRootMotionScale(0.0f);
                 } else {
-                    m_ai->m_enemy->m_display->fn_80188E0C(
+                    m_ai->m_enemy->m_display->SetRootMotionScale(
                         direction.Length() / m_ai->m_enemy->m_parameter->GetMoveSpeed());
                 }
             }
         }
         break;
     case 2: {
-        m_ai->m_enemy->m_display->fn_80188E0C(0.2f);
+        m_ai->m_enemy->m_display->SetRootMotionScale(0.2f);
         const Vector3 &front = m_ai->fn_801892E0();
         if (m_ai->m_turnControl.TurnYawToDirection(front)) {
             m_ai->m_step = 3;
             m_ai->m_enemy->m_status->fn_8017B61C(
                 m_ai->field_0x78->fn_8018D6E4(m_ai->field_0x78->field_0x280), true);
             m_ai->m_timer.Set(m_ai->field_0x78->fn_80188DF4(m_ai->field_0x78->fn_80188E04()));
-            m_ai->m_enemy->m_display->fn_8017F234(true);
+            m_ai->m_enemy->m_display->SetRootMotionEnabled(true);
         }
         break;
     }
@@ -209,5 +209,5 @@ void EnemyAIState_SoldierCommonAI_WaitAction_Moving::Update() {
 }
 
 void EnemyAIState_SoldierCommonAI_WaitAction_Moving::Exit() {
-    m_ai->m_enemy->m_display->fn_8017F234(true);
+    m_ai->m_enemy->m_display->SetRootMotionEnabled(true);
 }

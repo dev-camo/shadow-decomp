@@ -113,7 +113,7 @@ const int s_waitTypeMotions[4] = {
  * moved 30 or 50 units sideways when the enemy is off screen in the player's view, or the enemy's
  * own position when there is no player or view (a negative radius adds no random offset). */
 static void AimNinjaArm(_stMtnCallbackParam *data) {
-    /* fn_801919C0 registers this callback with the ninja as its argument. */
+    /* CreateRender registers this callback with the ninja as its argument. */
     BkNinja *ninja = static_cast<BkNinja *>(data->argument);
     Matrix34 node;
     MotionMatrixToMatrix34(&node, data->matrix);
@@ -236,7 +236,7 @@ bool BkNinja::WasInAir() {
 
 void BkNinja::fn_8019B35C(SetAdapter *owner) {
     fn_8019B360(owner);
-    fn_8019B404(GetPosition(), GetRotation());
+    SetDisplayPose(GetPosition(), GetRotation());
     m_control->ResetCtrl();
 }
 
@@ -311,7 +311,7 @@ void BkNinja::fn_801A7FA0() {
     }
 }
 
-void BkNinja::fn_801919C0() {
+void BkNinja::CreateRender() {
     ResourceManager *resources = ResourceManager::Instance();
     int key = m_resourceKey;
     unsigned int boneId = resources->GetBoneId(key, 4);
@@ -323,8 +323,8 @@ void BkNinja::fn_801919C0() {
     }
 }
 
-void BkNinja::fn_8019B3A0() {
-    EnemyDispCommon::fn_8019B3A0();
+void BkNinja::SetupDisplay() {
+    EnemyDispCommon::SetupDisplay();
     if (m_weapon != 0) {
         delete m_weapon;
         m_weapon = 0;
@@ -346,7 +346,7 @@ void BkNinja::fn_8019B3A0() {
 }
 
 /* Moves current towards target by step without passing it.
- * Matching workaround: the function and its name are inferred; no release has a copy. fn_8019B3A8
+ * Matching workaround: the function and its name are inferred; no release has a copy. UpdateDisplay
  * contains this clamp twice. The North American Xbox release computes the step once in front of the
  * branches (0x139A64), so the source has one expression for it. This compiler divides in each
  * branch (USA (GUPE8P) 0x802ACC20 and 0x802ACC40), as it does for the argument of an expanded
@@ -378,7 +378,7 @@ const Matrix34 *BkNinja::GetExtraTransform() {
     return &m_disappearMatrix;
 }
 
-void BkNinja::fn_8019B3A8(float dt) {
+void BkNinja::UpdateDisplay(float dt) {
     if (m_disappearing) {
         m_disappearRatio = Approach(m_disappearRatio, 1.0f, dt / 0.1f);
         if (m_disappearRatio >= 1.0f && !fn_8017B728()) {
@@ -401,7 +401,7 @@ void BkNinja::fn_8019B3A8(float dt) {
                                 1.5f * m_disappearRatio + 1.0f);
         m_disappearMatrix.Translate(-position);
     }
-    EnemyWalkerCommon::fn_8019B3A8(dt);
+    EnemyWalkerCommon::UpdateDisplay(dt);
     if (IsDamaged() && !WasDamaged()) {
         PlayVoice(SE_EN107_NJVOICE3);
     }

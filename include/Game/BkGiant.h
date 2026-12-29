@@ -72,13 +72,13 @@ class BkGiant : public EnemyWalkerCommon {
 
     BkGiant();
     virtual ~BkGiant();
-    virtual void fn_8019B3A8(float dt);                                                     // 0x234
+    virtual void UpdateDisplay(float dt);                                                   // 0x234
     virtual void fn_801A7FA0();                                                             // 0x238
     virtual void fn_801A8020(SonicteamUSA::System::CharaColli::AttackCallbackParam *param); // 0x23C
     virtual ScoreId GetScoreId();                                                           // 0x240
     virtual bool fn_801A84AC();                                                             // 0x244
-    virtual void fn_801919C0();                                                             // 0x248
-    virtual void fn_8019B3A0();                                                             // 0x24C
+    virtual void CreateRender();                                                            // 0x248
+    virtual void SetupDisplay();                                                            // 0x24C
     virtual void fn_8019B408(EnemyMotionEventArg &event);                                   // 0x250
     virtual bool fn_8019B40C(UnkEnemyDispEvent_8019B40C *event);                            // 0x254
     virtual void fn_801834D4();                                                             // 0x258
@@ -96,28 +96,26 @@ class BkGiant : public EnemyWalkerCommon {
     virtual void fn_8019B360(SetAdapter *owner);                                            // 0x288
     virtual void fn_801A84DC();                                                             // 0x28C
 
-    /* Returns the weapon type of the placement parameters. Matching workaround: an inferred inline
-     * member (name inferred); no release has a copy. fn_8019B3A0 loads the type before it builds
-     * the weapon's first constructor argument (USA (GUPE8P) 0x80289138 against 0x80289144), where
-     * the compiler reads an inline function's result. In the plain form the second argument names
-     * the member, which is then read after the calls of the first. Revisit when a release with a
-     * copy turns up. */
+    /* Matching workaround: this inline getter and its name are inferred. SetupDisplay loads
+     * the weapon type at USA (GUPE8P) 0x80289138 before it builds the first EnemyWeapon
+     * argument at 0x80289144. Reading the field directly moves the load after those calls.
+     * Revisit if a build retains the getter. */
     int GetWeaponType() const {
         return m_setData.weaponType;
     }
 
     /* 0x270 */ BkGiantSetData m_setData;
-    /* Created by fn_8019B3A0 with the kind of m_setData.weaponType; fn_801A84DC drops it (after
-     * placing it at an offset from the enemy) and the destructor deletes it. */
+    /* SetupDisplay selects the weapon kind from m_setData.weaponType. fn_801A84DC drops
+     * the weapon with a velocity based on the enemy's yaw, then deletes the holder. */
     /* 0x29C */ EnemyWeapon *m_weapon;
-    /* Counts the homing attacks that hit (fn_801A8020); fn_8019B3A8 clears it once m_hitTimer
-     * passes 10 (name inferred). */
+    /* fn_801A8020 counts homing attacks that hit. UpdateDisplay clears the count once
+     * m_hitTimer exceeds 10 (name inferred). */
     /* 0x2A0 */ int m_hitCount;
-    /* Time since the last such hit: fn_801A8020 clears it and fn_8019B3A8 advances it (name
+    /* UpdateDisplay tracks the time since the last hit recorded by fn_801A8020 (name
      * inferred). */
     /* 0x2A4 */ float m_hitTimer;
-    /* Time to the next idle sound: fn_8019B3A8 counts it down and restarts it at 8 to 12 (name
-     * inferred). */
+    /* UpdateDisplay counts down to the next idle sound and resets the timer to a random
+     * value between 8 and 12 (name inferred). */
     /* 0x2A8 */ float m_voiceTimer;
 };
 CHECK_SIZEOF(BkGiant, 0x2B0);

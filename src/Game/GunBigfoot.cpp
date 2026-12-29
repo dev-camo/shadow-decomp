@@ -142,11 +142,11 @@ GadgetTypeInfo g_gunBigfootGadgetTypeInfo = {
     s_paramInfo,
 };
 
-/* Node callback of the gun frame 0xC9E (registered by fn_801919C0 with the enemy as its argument;
- * name inferred): while m_aiming is set, turns the node towards m_aimPosition, by at most 45
- * degrees about the first angle and 0 to -40 degrees about the second; the first stays 0 unless
- * the enemy hovers (m_hovering). The stored angles m_gunAngles ease towards these at the enemy's
- * rate (GetDeltaTime), and the third back to 0. */
+/* CreateRender registers this callback on gun frame 0xC9E with the enemy as its argument
+ * (name inferred). While m_aiming is set, the gun turns towards m_aimPosition. The target
+ * yaw is limited to 45 degrees either way and stays zero unless the enemy hovers. The target
+ * pitch ranges from -40 to 0 degrees. The stored angles ease towards these targets and
+ * zero on the third axis at the rate given by GetDeltaTime. */
 static void AimGun(_stMtnCallbackParam *data) {
     float angleX = 0.0f;
     float angleY = angleX;
@@ -178,7 +178,7 @@ static void AimGun(_stMtnCallbackParam *data) {
             angleX = lower;
         }
     }
-    // The enemy is not tested again here: fn_801919C0 registers the callback with it.
+    // CreateRender supplies the enemy, so this call assumes a valid pointer.
     float rate = bigfoot->GetDeltaTime();
     bigfoot->m_gunAngles.y = AdjustAngle(angleY, bigfoot->m_gunAngles.y, rate);
     bigfoot->m_gunAngles.x = AdjustAngle(angleX, bigfoot->m_gunAngles.x, rate);
@@ -217,7 +217,7 @@ GunBigfoot::~GunBigfoot() {
 
 void GunBigfoot::fn_8019B35C(SetAdapter *owner) {
     fn_8019B360(owner);
-    fn_8019B404(GetPosition(), GetRotation());
+    SetDisplayPose(GetPosition(), GetRotation());
     m_control->ResetCtrl();
 }
 
@@ -274,7 +274,7 @@ void GunBigfoot::fn_801A84DC() {
                           s_weaponKinds[weaponType], -1);
 }
 
-void GunBigfoot::fn_801919C0() {
+void GunBigfoot::CreateRender() {
     ResourceManager *resources = ResourceManager::Instance();
     int key = m_resourceKey;
     unsigned int boneId = resources->GetBoneId(
@@ -290,12 +290,12 @@ void GunBigfoot::fn_801919C0() {
     }
 }
 
-void GunBigfoot::fn_8019B3A0() {
-    EnemyDispCommon::fn_8019B3A0();
+void GunBigfoot::SetupDisplay() {
+    EnemyDispCommon::SetupDisplay();
 }
 
-void GunBigfoot::fn_8019B3A8(float dt) {
-    EnemyWalkerCommon::fn_8019B3A8(dt);
+void GunBigfoot::UpdateDisplay(float dt) {
+    EnemyWalkerCommon::UpdateDisplay(dt);
     if (m_hoverSoundActive) {
         if (m_hoverSound.m_owner == NULL) {
             m_hoverSound = PlayLoopSound(SE_EN034_BFHOVERING);

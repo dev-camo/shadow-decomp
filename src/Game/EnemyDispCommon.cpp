@@ -27,21 +27,21 @@
 /* MWCC emits this file's functions in reverse order of definition (deferred inlining), so they
  * are defined here from the last address to the first. */
 EnemyDispCommon::EnemyDispCommon() {
-    field_0x1C = 0.0f;
-    field_0x20 = true;
-    field_0x21 = true;
-    field_0x22 = true;
-    field_0x3C = 1.0f;
+    m_shakeTimer = 0.0f;
+    m_modelHidden = true;
+    m_rootMotionEnabled = true;
+    m_showMissionTarget = true;
+    m_rootMotionScale = 1.0f;
     m_shadowWidth = 10.0f;
     // The original stores 10.0f then 1.0f in m_shadowRatio (USA 0x801A1D38 and 0x801A1D3C).
-    // fn_8019B3A0 sets both shadow floats again before they are used.
+    // SetupDisplay sets both shadow floats again before they are used.
     m_shadowRatio = 10.0f;
     m_shadowRatio = 1.0f;
 }
 
 EnemyDispCommon::~EnemyDispCommon() {}
 
-void EnemyDispCommon::fn_8019B404(const Vector3 &position, Angle3 rotation) {
+void EnemyDispCommon::SetDisplayPose(const Vector3 &position, Angle3 rotation) {
     if (m_render) {
         m_render->SetPose(position, rotation);
         m_render->UpdateMotion(1.0f);
@@ -49,13 +49,12 @@ void EnemyDispCommon::fn_8019B404(const Vector3 &position, Angle3 rotation) {
     }
 }
 
-/* Builds the model (slot 0x64), places it hidden, installs fn_8019B408 as its motion event
- * callback and creates the HP gauge and, for GUN and Black Arms in missions that ask for them, the
- * mission target marker. Converts the shadow length to a ratio of length to width. */
-void EnemyDispCommon::fn_8019B3A0() {
+/* Start with the model hidden. Add a marker for GUN if the Dark mission counts enemies,
+ * or for Black Arms if the Hero mission counts enemies. */
+void EnemyDispCommon::SetupDisplay() {
     // The original gets the resource manager and does not use it (USA 0x801A1720).
     ResourceManager::Instance();
-    fn_801919C0();
+    CreateRender();
     if (m_render) {
         m_render->SetPose(m_enemy->GetPosition(), m_enemy->GetRotation());
         m_render->UpdateMotion(0.0f);
@@ -64,23 +63,24 @@ void EnemyDispCommon::fn_8019B3A0() {
         m_render->SetMotionEventCallback(boost::function1<void, EnemyMotionEventArg &>(
             boost::bind(&EnemyDispCommon::fn_8019B408, this, _1)));
     }
-    field_0x24 = GiHPGaugeEnemy::Create();
-    if (field_0x24) {
-        field_0x24->SetEnabled(false);
+    m_hpGauge = GiHPGaugeEnemy::Create();
+    if (m_hpGauge) {
+        m_hpGauge->SetEnabled(false);
     }
     if (m_enemy->m_parameter->GetGroup() == ENEMY_GROUP_GUN) {
         if (GetEnemyMissionMask() & (1 << Mission::Type::Dark)) {
-            field_0x2C = GiMissionTarget::Create(Mission::Type::Dark, 0);
+            m_missionTarget = GiMissionTarget::Create(Mission::Type::Dark, 0);
         }
     } else if (m_enemy->m_parameter->GetGroup() == ENEMY_GROUP_BK) {
         if (GetEnemyMissionMask() & (1 << Mission::Type::Hero)) {
-            field_0x2C = GiMissionTarget::Create(Mission::Type::Hero, 0);
+            m_missionTarget = GiMissionTarget::Create(Mission::Type::Hero, 0);
         }
     }
-    if (field_0x2C) {
-        field_0x24->SetEnabled(false);
+    if (m_missionTarget) {
+        // The original disables the gauge again and assumes it exists if the marker does.
+        m_hpGauge->SetEnabled(false);
     }
-    fn_801A102C();
+    UpdateHpGauge();
     m_shadowWidth = m_enemy->m_parameter->GetDimensions()->shadowWidth;
     m_shadowRatio = m_enemy->m_parameter->GetDimensions()->shadowLength;
     if (!IsNearZero(m_shadowRatio)) {
@@ -90,7 +90,7 @@ void EnemyDispCommon::fn_8019B3A0() {
 
 /* Queues a shadow under the center node, or under the enemy's position if the node is
  * missing. The shadow follows the enemy's yaw. */
-void EnemyDispCommon::fn_801A128C() {
+void EnemyDispCommon::QueueShadow() {
     if (m_enemy->m_status->fn_8017B728()) {
         return;
     }
@@ -114,16 +114,16 @@ void EnemyDispCommon::fn_801A128C() {
 /* Put the HP gauge half the enemy's height above the center node. If the node is missing,
  * use the enemy's position instead. The mission target marker sits 5 units above the gauge.
  * Status slot 0x40 hides both. */
-void EnemyDispCommon::fn_801A102C() {
-    if (field_0x24) {
+void EnemyDispCommon::UpdateHpGauge() {
+    if (m_hpGauge) {
         if (!m_enemy->m_status->fn_8017B728()) {
             float value = 0.0f;
             float maximum = m_enemy->m_status->GetFullHp();
             if (!IsNearZero(maximum)) {
                 value = m_enemy->m_status->GetHp() / maximum;
-                field_0x24->SetWidth(maximum);
+                m_hpGauge->SetWidth(maximum);
             }
-            field_0x24->SetValue(value);
+            m_hpGauge->SetValue(value);
 
             Matrix34 *frame = GetNodeMatrix(m_enemy->m_parameter->GetCenterNodeId());
             Vector3 position(m_enemy->GetPosition());
@@ -131,62 +131,59 @@ void EnemyDispCommon::fn_801A102C() {
                 GetTranslation(&position, frame);
                 position.y += 0.5f * m_enemy->m_parameter->GetDimensions()->height;
             }
-            field_0x24->SetPosition(position);
-            if (!field_0x24->IsEnabled()) {
-                field_0x24->SetEnabled(true);
+            m_hpGauge->SetPosition(position);
+            if (!m_hpGauge->IsEnabled()) {
+                m_hpGauge->SetEnabled(true);
             }
 
-            if (field_0x2C) {
-                if (field_0x22) {
+            if (m_missionTarget) {
+                if (m_showMissionTarget) {
                     const Vector3 &markerPosition = position + Vector3(0.0f, 5.0f, 0.0f);
-                    field_0x2C->SetPosition(markerPosition);
-                    if (!field_0x2C->IsVisible()) {
-                        field_0x2C->SetVisible(true);
+                    m_missionTarget->SetPosition(markerPosition);
+                    if (!m_missionTarget->IsVisible()) {
+                        m_missionTarget->SetVisible(true);
                     }
-                } else if (field_0x2C->IsVisible()) {
-                    field_0x2C->SetVisible(false);
+                } else if (m_missionTarget->IsVisible()) {
+                    m_missionTarget->SetVisible(false);
                 }
             }
         } else {
-            if (field_0x24->IsEnabled()) {
-                field_0x24->SetEnabled(false);
+            if (m_hpGauge->IsEnabled()) {
+                m_hpGauge->SetEnabled(false);
             }
-            if (field_0x2C && field_0x2C->IsVisible()) {
-                field_0x2C->SetVisible(false);
+            if (m_missionTarget && m_missionTarget->IsVisible()) {
+                m_missionTarget->SetVisible(false);
             }
         }
     }
 }
 
-void EnemyDispCommon::fn_8019B3A4(float dt) {
+void EnemyDispCommon::UpdateMotion(float dt) {
     if (m_render) {
         m_render->SetPose(m_enemy->GetPosition(), m_enemy->GetRotation());
         m_render->UpdateMotion(dt);
     }
 }
 
-/* Moves the model to the enemy, shaking it for half a second after it is hit (behaviour inferred
- * from the status slots it reads), hides or shows it, then updates the HP gauge and the shadow.
- * The timer field_0x1C counts down by dt. */
-void EnemyDispCommon::fn_8019B3A8(float dt) {
+/* Apply the shake to the model after movement, leaving the enemy's position unchanged. */
+void EnemyDispCommon::UpdateDisplay(float dt) {
     if (m_render) {
-        Vector3 offset(m_enemy->GetPosition());
+        Vector3 position(m_enemy->GetPosition());
         if (m_enemy->m_status->fn_8017B6F8() != m_enemy->m_parameter->fn_8019B4D0() &&
             m_enemy->m_status->fn_8017B6F8() != m_enemy->m_parameter->fn_80180C58()) {
             if (m_enemy->m_status->IsDamaged() && !m_enemy->m_status->WasDamaged()) {
-                field_0x1C = 0.5f;
+                m_shakeTimer = 0.5f;
             }
-            if ((field_0x1C -= dt) > 0.0f) {
-                offset.x += RandomRange(-1.5f, 1.5f);
-                offset.z += RandomRange(-1.5f, 1.5f);
+            if ((m_shakeTimer -= dt) > 0.0f) {
+                position.x += RandomRange(-1.5f, 1.5f);
+                position.z += RandomRange(-1.5f, 1.5f);
             }
         } else {
-            field_0x1C = 0.0f;
+            m_shakeTimer = 0.0f;
         }
         m_render->SetAlpha(m_enemy->GetAlpha());
 
-        // Hide clears rpATOMICRENDER on the model's atomics and Show sets it
-        // again; field_0x20 records that the model is hidden.
+        // Change rpATOMICRENDER only when the model switches between hidden and visible.
         bool hidden = false;
         if (m_enemy->m_status->fn_8017B728()) {
             hidden = true;
@@ -195,16 +192,16 @@ void EnemyDispCommon::fn_8019B3A8(float dt) {
             hidden = true;
         }
         if (hidden) {
-            if (!field_0x20) {
-                field_0x20 = true;
+            if (!m_modelHidden) {
+                m_modelHidden = true;
                 m_render->Hide();
             }
-        } else if (field_0x20) {
-            field_0x20 = false;
+        } else if (m_modelHidden) {
+            m_modelHidden = false;
             m_render->Show();
         }
 
-        m_render->SetPosition(offset);
+        m_render->SetPosition(position);
         m_render->SetRotation(m_enemy->GetRotation());
         const Matrix34 *transform = GetExtraTransform();
         if (transform) {
@@ -212,10 +209,10 @@ void EnemyDispCommon::fn_8019B3A8(float dt) {
         } else {
             m_render->UpdateModel();
         }
-        fn_801A102C();
-        fn_801A128C();
+        UpdateHpGauge();
+        QueueShadow();
     }
-    field_0x3C = 1.0f;
+    m_rootMotionScale = 1.0f;
 }
 
 EnemyMotion *EnemyDispCommon::GetMotion() {
@@ -233,26 +230,26 @@ Matrix34 *EnemyDispCommon::GetNodeMatrix(unsigned int nodeId) {
     return 0;
 }
 
-/* fn_8019B3BC and fn_8019B3DC assign the model's vector to a local (Vector3::operator=)
- * and return a copy of it, as the original does. */
-Vector3 EnemyDispCommon::fn_8019B3BC() {
-    if (field_0x21 && m_render) {
+/* Both vector queries call Vector3::operator= before copying the result. Initializing
+ * the local directly would call the copy constructor twice. */
+Vector3 EnemyDispCommon::GetRootMotionDelta() {
+    if (m_rootMotionEnabled && m_render) {
         Vector3 result;
-        result = m_render->GetMovement() * field_0x3C;
+        result = m_render->GetMovement() * m_rootMotionScale;
         return result;
     }
     return g_zeroVector;
 }
 
-void EnemyDispCommon::fn_80188E0C(float value) {
-    field_0x3C = value;
+void EnemyDispCommon::SetRootMotionScale(float scale) {
+    m_rootMotionScale = scale;
 }
 
-float EnemyDispCommon::fn_8019B3FC() {
-    return field_0x3C;
+float EnemyDispCommon::GetRootMotionScale() {
+    return m_rootMotionScale;
 }
 
-Vector3 EnemyDispCommon::fn_8019B3DC() {
+Vector3 EnemyDispCommon::GetModelPosition() {
     if (m_render) {
         Vector3 result;
         result = m_render->GetPosition();
@@ -261,15 +258,15 @@ Vector3 EnemyDispCommon::fn_8019B3DC() {
     return g_zeroVector;
 }
 
-void EnemyDispCommon::fn_8017F234(bool flag) {
-    field_0x21 = flag;
+void EnemyDispCommon::SetRootMotionEnabled(bool enabled) {
+    m_rootMotionEnabled = enabled;
     if (m_render) {
-        m_render->GetMotion()->SetRootMotionDisabled(!flag);
+        m_render->GetMotion()->SetRootMotionDisabled(!enabled);
     }
 }
 
-/* The model's motion event callback (installed by fn_8019B3A0): events 0x5003 and 0xD004 with a
- * payload are passed on to slot 0x44 (behaviour from the body). */
+/* SetupDisplay installs this motion callback. Forward events 0x5003 and 0xD004 to
+ * slot 0x44 when they have a payload. */
 void EnemyDispCommon::fn_8019B408(EnemyMotionEventArg &event) {
     if ((event.eventId == 0x5003 || event.eventId == 0xD004) && event.payload != 0) {
         fn_8019B40C(static_cast<UnkEnemyDispEvent_8019B40C *>(event.payload));

@@ -124,7 +124,7 @@ const UnkEnemyParaGroup_800C961C lbl_804C621C[21] = {
 };
 const UnkEnemyParaData_8017B8E4 lbl_805F4F40 = {lbl_804C621C, 21};
 
-/* The model part of the enemy (fn_801919C0) and of its shield (CreateShield). */
+/* The model part of the enemy (CreateRender) and of its shield (CreateShield). */
 const EnemyModelPartDesc s_pawnParts[1] = {
     {4, -1},
 };
@@ -181,7 +181,7 @@ void EggPawnBase::fn_8019B360(SetAdapter *owner) {
     }
 }
 
-void EggPawnBase::fn_801919C0() {
+void EggPawnBase::CreateRender() {
     ResourceManager *resources = ResourceManager::Instance();
     int key = m_resourceKey;
     unsigned int boneId = resources->GetBoneId(key, 5);
@@ -214,8 +214,8 @@ void EggPawnBase::fn_801A84DC() {
     }
 }
 
-void EggPawnBase::fn_8019B3A0() {
-    EnemyDispCommon::fn_8019B3A0();
+void EggPawnBase::SetupDisplay() {
+    EnemyDispCommon::SetupDisplay();
     if (m_shield.expired() && m_hasShield) {
         m_shield = CreateShield();
     }
@@ -226,8 +226,8 @@ void EggPawnBase::fn_8019B3A0() {
     m_control->ResetCtrl();
 }
 
-void EggPawnBase::fn_8019B3A8(float dt) {
-    EnemyWalkerCommon::fn_8019B3A8(dt);
+void EggPawnBase::UpdateDisplay(float dt) {
+    EnemyWalkerCommon::UpdateDisplay(dt);
     if (m_weapon != 0) {
         m_weapon->SetInvertedMountPose(m_enemy->m_display->GetMotion()->GetNodeMatrix(0xD49));
         m_weapon->SetAlpha(GetAlpha());
@@ -352,7 +352,7 @@ float EggPawnBase::GetMoveSpeed() const {
 
 void EggPawnBase::fn_8019B35C(SetAdapter *owner) {
     fn_8019B360(owner);
-    fn_8019B404(GetPosition(), GetRotation());
+    SetDisplayPose(GetPosition(), GetRotation());
     m_control->ResetCtrl();
 }
 

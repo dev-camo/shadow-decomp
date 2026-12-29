@@ -678,7 +678,7 @@ void EnemyAIState_EnemyBaseAI_CaptureWait::Enter() {
 }
 
 void EnemyAIState_EnemyBaseAI_CaptureWait::Update() {
-    m_ai->m_enemy->m_display->fn_8017F234(false);
+    m_ai->m_enemy->m_display->SetRootMotionEnabled(false);
     if (m_ai->m_enemy->m_status->fn_8017B700()) {
         m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017E14C(), true);
     }
@@ -730,7 +730,7 @@ void EnemyAIState_EnemyBaseAI_Caution::Enter() {
 void EnemyAIState_EnemyBaseAI_Caution::Update() {
     switch (m_ai->m_step) {
     case 0:
-        m_ai->m_enemy->m_display->fn_80188E0C(0.2f);
+        m_ai->m_enemy->m_display->SetRootMotionScale(0.2f);
         if (m_ai->m_enemy->TurnToDesiredYaw() || m_ai->m_timer.IsExpired()) {
             m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8018019C(), false);
             m_ai->m_timer.Set(1.0f);
@@ -794,7 +794,7 @@ void EnemyAIState_EnemyBaseAI_Wait::Update() {
         }
         break;
     case 1:
-        m_ai->m_enemy->m_display->fn_80188E0C(0.2f);
+        m_ai->m_enemy->m_display->SetRootMotionScale(0.2f);
         if (m_ai->m_enemy->TurnToDesiredYaw()) {
             m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017E14C(), false);
             m_ai->m_step++;

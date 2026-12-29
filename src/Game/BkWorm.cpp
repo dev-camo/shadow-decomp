@@ -130,7 +130,7 @@ void BkWormBase::fn_801A8020(AttackCallbackParam *param) {
     param->m_result = ATTACK_RESULT_BLOCKED;
 }
 
-void BkWormBase::fn_801919C0() {
+void BkWormBase::CreateRender() {
     ResourceManager *resources = ResourceManager::Instance();
     int key = m_resourceKey;
     unsigned int boneId = resources->GetBoneId(key, s_wormBoneIndices[m_setData.weaponType]);
@@ -152,8 +152,8 @@ void BkWormBase::fn_801A84DC() {
                           lbl_804C97C0[weaponType].kind, -1);
 }
 
-void BkWormBase::fn_8019B3A8(float dt) {
-    EnemyWalkerCommon::fn_8019B3A8(dt);
+void BkWormBase::UpdateDisplay(float dt) {
+    EnemyWalkerCommon::UpdateDisplay(dt);
     if (!IsDead() && IsDamaged() && !WasDamaged()) {
         AudioManager::Instance()->Play(SE_EN042_BKWORMVOICE2, &m_enemy->GetPosition(), 0,
                                        SE_OPTION_POSITION);
@@ -332,10 +332,10 @@ BkWorm::~BkWorm() {}
 void BkWorm::fn_8019B35C(SetAdapter *owner) {
     int weaponType = m_setData.weaponType;
     fn_8019B360(owner);
-    fn_8019B404(m_enemy->GetPosition(), m_enemy->GetRotation());
+    SetDisplayPose(m_enemy->GetPosition(), m_enemy->GetRotation());
     m_control->ResetCtrl();
     if (weaponType != m_setData.weaponType) {
-        fn_801919C0();
+        CreateRender();
     }
 }
 
@@ -377,6 +377,6 @@ GadgetTypeInfo lbl_80534AE4 = {
 
 const char *BkWorm::s_name = "BkWorm";
 
-void BkWormBase::fn_801A128C() {}
+void BkWormBase::QueueShadow() {}
 
 void BkWormBase::fn_8019B418() {}

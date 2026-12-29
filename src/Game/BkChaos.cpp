@@ -353,8 +353,8 @@ void BkChibiChaos::OnCommand(CharCommand &command) {
     }
 }
 
-/* Motion callback of model frame 0x1773 (registered by fn_801919C0 with &m_bodyScale; name
- * inferred): scales the current matrix by the size factor. */
+/* CreateRender registers this callback on frame 0x1773 with &m_bodyScale. It scales
+ * the current matrix by the size factor (name inferred). */
 static void ScaleChaosBody(_stMtnCallbackParam *data) {
     float size = *static_cast<float *>(data->argument);
     Vector3 scale(size, size, size);
@@ -495,7 +495,7 @@ BkChaos::~BkChaos() {
 
 void BkChaos::fn_8019B35C(SetAdapter *owner) {
     fn_8019B360(owner);
-    fn_8019B404(GetPosition(), GetRotation());
+    SetDisplayPose(GetPosition(), GetRotation());
     m_control->ResetCtrl();
 }
 
@@ -549,7 +549,7 @@ const EnemyModelPartDesc s_chaosModelParts[3] = {
 
 /* Creates the model and registers the motion callbacks: the body scale (0x1773), the frame that
  * follows frame 0xBB8 (0xFA0) and the two arms (0x1776 and 0x1774). */
-void BkChaos::fn_801919C0() {
+void BkChaos::CreateRender() {
     ResourceManager *resources = ResourceManager::Instance();
     int key = m_resourceKey;
     unsigned int boneId = resources->GetBoneId(key, 11);
@@ -592,8 +592,8 @@ void BkChaos::BeginStatusUpdate(float dt) {
 }
 
 /* Creates ChibiNum chibis; each one adds itself to m_chibis. */
-void BkChaos::fn_8019B3A0() {
-    EnemyDispCommon::fn_8019B3A0();
+void BkChaos::SetupDisplay() {
+    EnemyDispCommon::SetupDisplay();
     for (int i = 0; i < GetChibiNum(); i++) {
         new BkChibiChaos(this);
     }
@@ -601,9 +601,9 @@ void BkChaos::fn_8019B3A0() {
 
 /* The chibis are updated through a copy of the iterator, so a chibi may leave the list during its
  * own update. */
-void BkChaos::fn_8019B3A8(float dt) {
+void BkChaos::UpdateDisplay(float dt) {
     UpdateBodyScale();
-    EnemyDispCommon::fn_8019B3A8(dt);
+    EnemyDispCommon::UpdateDisplay(dt);
     if (m_bodyScale > 0.2f) {
         if (m_bodyEffect.expired()) {
             m_bodyEffect = LaunchEnemyEffectFollowingMatrix(GetNodeMatrix(0x1F40), 0x2AB);

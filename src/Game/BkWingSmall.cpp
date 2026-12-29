@@ -49,7 +49,7 @@ ScoreId BkWingSmallBase::GetScoreId() {
     return SCORE_BK_WING_SMALL;
 }
 
-void BkWingSmallBase::fn_801919C0() {
+void BkWingSmallBase::CreateRender() {
     ResourceManager *resources = ResourceManager::Instance();
     int key = m_resourceKey;
     unsigned int boneId = resources->GetBoneId(key, 4);
@@ -57,8 +57,8 @@ void BkWingSmallBase::fn_801919C0() {
     m_render = EnemyRender::Create(key, EnemyModelDesc(s_smallWingParts, 1), boneId, motionId);
 }
 
-void BkWingSmallBase::fn_8019B3A8(float dt) {
-    EnemyDispCommon::fn_8019B3A8(dt);
+void BkWingSmallBase::UpdateDisplay(float dt) {
+    EnemyDispCommon::UpdateDisplay(dt);
     if (IsDead() && !WasDead()) {
         PlayVoice(SE_EN065_BKFVOICE4);
     }
@@ -82,7 +82,7 @@ void BkWingSmallBase::fn_8019B414(const Vector3 &position, const Vector3 &direct
 
 void BkWingSmallBase::fn_8019B35C(SetAdapter *owner) {
     fn_8019B360(owner);
-    fn_8019B404(GetPosition(), GetRotation());
+    SetDisplayPose(GetPosition(), GetRotation());
     m_control->ResetCtrl();
 }
 

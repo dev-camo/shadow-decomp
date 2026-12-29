@@ -219,7 +219,7 @@ void GunBeetleBase::fn_801A84DC() {
     }
 }
 
-void GunBeetleBase::fn_801919C0() {
+void GunBeetleBase::CreateRender() {
     ResourceManager *resources = ResourceManager::Instance();
     int key = m_resourceKey;
     unsigned int boneId = resources->GetBoneId(key, 9);
@@ -231,8 +231,8 @@ void GunBeetleBase::fn_801919C0() {
 /* Creates the weapon record as the reset does, for every WeaponType except 4. For the spark type
  * (2), Create's result is dereferenced without a null check, here and in the reset, as in the
  * original (an allocation failure would crash in both places). */
-void GunBeetleBase::fn_8019B3A0() {
-    EnemyDispCommon::fn_8019B3A0();
+void GunBeetleBase::SetupDisplay() {
+    EnemyDispCommon::SetupDisplay();
     if (m_setData.weaponType != 4) {
         m_weapon = UnkGunBeetleWeapon_80194C84::Create(boost::weak_ptr<CharInfo>(GetCharInfo()),
                                                        m_setData.weaponType);
@@ -245,8 +245,8 @@ void GunBeetleBase::fn_8019B3A0() {
 /* Aims and runs the weapon, keeps the flying sound playing and, for ActionType 1, alternates
  * between waiting SparkWait seconds and discharging (effect 0x7E at frame 1000, SE_EN058_KUMISPARK)
  * for SparkDischarge seconds. */
-void GunBeetleBase::fn_8019B3A8(float dt) {
-    EnemyDispCommon::fn_8019B3A8(dt);
+void GunBeetleBase::UpdateDisplay(float dt) {
+    EnemyDispCommon::UpdateDisplay(dt);
     if (m_weapon != 0) {
         m_weapon->m_frame = m_enemy->m_display->GetNodeMatrix(0xBB8);
         m_weapon->SetAlpha(GetAlpha());
@@ -302,7 +302,7 @@ void GunBeetleBase::fn_8019B3A8(float dt) {
 void GunBeetleBase::fn_8019B35C(SetAdapter *owner) {
     int previousBodyType = m_setData.bodyType;
     fn_8019B360(owner);
-    fn_8019B404(GetPosition(), GetRotation());
+    SetDisplayPose(GetPosition(), GetRotation());
     m_control->ResetCtrl();
     if (m_weapon != 0) {
         delete m_weapon;
@@ -316,7 +316,7 @@ void GunBeetleBase::fn_8019B35C(SetAdapter *owner) {
         }
     }
     if (m_setData.bodyType != previousBodyType) {
-        fn_801919C0();
+        CreateRender();
     }
 }
 

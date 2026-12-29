@@ -355,7 +355,7 @@ void EnemyAIState_BkSoldierAI_NearAttack::Exit() {
 
 void EnemyAIState_BkSoldierAI_Attack::Enter() {
     m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017EE98(), true);
-    m_ai->m_enemy->m_display->fn_8017F234(false);
+    m_ai->m_enemy->m_display->SetRootMotionEnabled(false);
     m_ai->field_0x80->m_aimArm = 0;
     m_ai->m_timer.Set(1.0f);
     m_ai->m_step = 0;
@@ -364,12 +364,12 @@ void EnemyAIState_BkSoldierAI_Attack::Enter() {
 void EnemyAIState_BkSoldierAI_Attack::Update() {
     switch (m_ai->m_step) {
     case 0:
-        m_ai->m_enemy->m_display->fn_8017F234(false);
+        m_ai->m_enemy->m_display->SetRootMotionEnabled(false);
         if (m_ai->m_turnControl.TurnYawToDirection(m_ai->m_targetInfo.GetDirection()) ||
             m_ai->m_timer.IsExpired()) {
             m_ai->field_0x80->field_0x348 = g_gameState.clock.frameCount & 1;
             m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017FA78(), true);
-            m_ai->m_enemy->m_display->fn_8017F234(true);
+            m_ai->m_enemy->m_display->SetRootMotionEnabled(true);
             m_ai->m_enemy->SetDestination(m_ai->GetAimPosition(-1.0f));
             m_ai->field_0x80->m_aimArm = 1;
             m_ai->m_timer.Set(3.0f);
@@ -382,7 +382,7 @@ void EnemyAIState_BkSoldierAI_Attack::Update() {
             (m_ai->m_enemy->m_status->fn_8017B708() &&
              std::fabs(m_ai->m_targetInfo.GetYawError()) > DegreesToRadians(30.0f))) {
             m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017EE98(), true);
-            m_ai->m_enemy->m_display->fn_8017F234(false);
+            m_ai->m_enemy->m_display->SetRootMotionEnabled(false);
             m_ai->field_0x80->m_aimArm = 0;
             m_ai->m_timer.Set(1.0f);
             m_ai->m_step--;
@@ -400,12 +400,12 @@ void EnemyAIState_BkSoldierAI_Attack::Update() {
 
 void EnemyAIState_BkSoldierAI_Attack::Exit() {
     m_ai->field_0x80->m_aimArm = 0;
-    m_ai->m_enemy->m_display->fn_8017F234(true);
+    m_ai->m_enemy->m_display->SetRootMotionEnabled(true);
 }
 
 void EnemyAIState_BkSoldierAI_AttackVacuum::Enter() {
     m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017EE98(), true);
-    m_ai->m_enemy->m_display->fn_8017F234(false);
+    m_ai->m_enemy->m_display->SetRootMotionEnabled(false);
     m_ai->m_timer.Set(1.0f);
     m_ai->m_step = 0;
 }
@@ -413,14 +413,14 @@ void EnemyAIState_BkSoldierAI_AttackVacuum::Enter() {
 void EnemyAIState_BkSoldierAI_AttackVacuum::Update() {
     switch (m_ai->m_step) {
     case 0:
-        m_ai->m_enemy->m_display->fn_8017F234(false);
+        m_ai->m_enemy->m_display->SetRootMotionEnabled(false);
         if (m_ai->m_turnControl.TurnYawToDirection(m_ai->m_targetInfo.GetDirection()) ||
             m_ai->m_timer.IsExpired()) {
             m_ai->m_enemy->m_status->fn_8017B61C(13, true);
             m_ai->field_0x80->StartWeaponAttack();
             m_ai->m_enemy->SetDestination(m_ai->GetAimPosition(-1.0f));
             m_ai->field_0x80->m_aimArm = 1;
-            m_ai->m_enemy->m_display->fn_8017F234(true);
+            m_ai->m_enemy->m_display->SetRootMotionEnabled(true);
             m_ai->m_timer.Set(3.0f);
             m_ai->m_step++;
         }
@@ -430,7 +430,7 @@ void EnemyAIState_BkSoldierAI_AttackVacuum::Update() {
         if (m_ai->m_timer.IsExpired() ||
             std::fabs(m_ai->m_targetInfo.GetYawError()) > DegreesToRadians(30.0f)) {
             m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017EE98(), true);
-            m_ai->m_enemy->m_display->fn_8017F234(false);
+            m_ai->m_enemy->m_display->SetRootMotionEnabled(false);
             m_ai->field_0x80->m_aimArm = 0;
             m_ai->m_timer.Set(1.0f);
             m_ai->field_0x80->EndWeaponAttack();
@@ -446,7 +446,7 @@ void EnemyAIState_BkSoldierAI_AttackVacuum::Update() {
 
 void EnemyAIState_BkSoldierAI_AttackVacuum::Exit() {
     m_ai->field_0x80->EndWeaponAttack();
-    m_ai->m_enemy->m_display->fn_8017F234(true);
+    m_ai->m_enemy->m_display->SetRootMotionEnabled(true);
 }
 
 void EnemyAIState_BkSoldierAI_GoHome::Enter() {
