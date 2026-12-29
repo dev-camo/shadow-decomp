@@ -29,7 +29,6 @@
 #include "Game/TextureUVAnimManager.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
-#include "Game/UnkString_8004F888.h"
 #include "Game/ResourceRequest.h"
 #include "Game/Geometry.h"
 #include "Game/TaskManager.h"

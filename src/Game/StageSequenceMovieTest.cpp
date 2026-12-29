@@ -8,7 +8,6 @@
 #include "Game/FileManager.h"
 #include "Game/Render.h"
 #include "Game/GamePeripheral.h"
-#include "Game/UnkString_8004F888.h"
 #include "boost/bind.hpp"
 #include "boost/shared_ptr.hpp"
 #include "Game/StageMovie.h"
@@ -17,6 +16,7 @@
 #include <cstdio>
 #include <cstring>
 #include <dolphin/types.h>
+#include <string>
 #include "layout_check.h"
 
 using Sonicteam::System::Peripheral::PadState;

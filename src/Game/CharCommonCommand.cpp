@@ -22,12 +22,12 @@
 #include "Game/AngleConversion.h"
 #include "Game/CharInfo.h"
 #include "Game/CharCommonCommand.h"
-#include "Game/UnkString_8004F888.h"
 #include "Game/WeaponVacuumBase.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include <cstdio>
 #include <cstring>
+#include <string>
 
 AccelerateInputCommand::AccelerateInputCommand(const Vector3 &input, int priority)
     : CharCommand(TYPE_ACCELERATE_INPUT, priority), m_input(input) {}

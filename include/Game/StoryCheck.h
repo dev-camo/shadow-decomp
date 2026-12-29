@@ -3,8 +3,8 @@
 
 #include <dolphin/types.h>
 #include <map>
+#include <string>
 #include "Game/StageId.h"
-#include "Game/UnkString_8004F888.h"
 #include "layout_check.h"
 
 class SaveData;

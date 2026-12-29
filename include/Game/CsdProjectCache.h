@@ -1,8 +1,8 @@
 #ifndef GAME_CSDPROJECTCACHE_H
 #define GAME_CSDPROJECTCACHE_H
 
-#include "Game/UnkString_8004F888.h"
 #include <dolphin/types.h>
+#include <string>
 #include <vector>
 #include "layout_check.h"
 
