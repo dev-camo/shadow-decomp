@@ -112,7 +112,7 @@ class EggShadowAndroid : public EnemyWalkerCommon {
     /* Passes the attack to the status handler, except that body blows, jumps and fire are blocked,
      * and homing attacks too while DAMAGE_NO_HOMING is set. A homing attack also sets
      * m_hitByHomingAttack. */
-    virtual void fn_801A8020(SonicteamUSA::System::CharaColli::AttackCallbackParam *param);
+    virtual void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam *param);
     virtual ScoreId GetScoreId();
     /* Builds the display model from the pack's SHADOW.MTP motion. */
     virtual void CreateRender();

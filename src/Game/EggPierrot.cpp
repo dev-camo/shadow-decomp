@@ -618,16 +618,16 @@ int EggPierrot::fn_80180C58() const {
     return MOTION_DEAD;
 }
 
-void EggPierrot::fn_801A8020(AttackCallbackParam *param) {
-    EnemyStatusCommon::fn_801A8020(param);
+void EggPierrot::OnDamage(AttackCallbackParam *param) {
+    EnemyStatusCommon::OnDamage(param);
 }
 
 ScoreId EggPierrot::GetScoreId() {
     return IsEggSpecificStage() ? SCORE_EGG_PIERROT_BODY_SPECIFIC : SCORE_EGG_PIERROT_BODY;
 }
 
-void EggPierrot::fn_801A84DC() {
-    EnemyStatusCommon::fn_801A84DC();
+void EggPierrot::OnDeath() {
+    EnemyStatusCommon::OnDeath();
     StopBakudan();
     if (m_ball.get() != 0) {
         m_ball->Explode();

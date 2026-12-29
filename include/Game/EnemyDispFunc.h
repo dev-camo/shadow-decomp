@@ -69,7 +69,7 @@ class EnemyDispFunc {
     virtual bool OnDisplayEvent(EnemyDisplayEvent *event) {   // 0x44
         return false;
     }
-    // EnemyStatusCommon::fn_801A8020 passes the point and direction at offsets 0x18 and 0x34
+    // EnemyStatusCommon::OnDamage passes the point and direction at offsets 0x18 and 0x34
     // in AttackCallbackParam. EnemyDispCommon passes the direction to GetAngleXY.
     virtual void PlayDamageEffect(const Vector3 &position, const Vector3 &direction) {} // 0x48
     virtual void PlayDeathEffect() {}                                                   // 0x4C

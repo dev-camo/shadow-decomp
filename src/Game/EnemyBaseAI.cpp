@@ -319,8 +319,8 @@ void EnemyBaseAI::PreUpdate() {
         }
     } else if (g_gameState.currentStage.IsStopped()) {
         m_stateMachine.ChangeState(EnemyAIState_EnemyBaseAI_Idle::Instance());
-    } else if (m_enemy->m_status->fn_8017B83C()->Test(5)) {
-        m_enemy->m_status->fn_8017B83C()->Reset(5);
+    } else if (m_enemy->m_status->GetStatusFlags()->Test(EnemyStatFunc::BIT_GUARD_REQUESTED)) {
+        m_enemy->m_status->GetStatusFlags()->Reset(EnemyStatFunc::BIT_GUARD_REQUESTED);
         fn_8019CF6C();
     } else if (m_enemy->m_status->IsKnockedBack()) {
         m_stateMachine.Unlock();
@@ -411,18 +411,18 @@ void EnemyBaseAI::fn_8019DC9C(CharCommand &command) {
         break;
     case CharCommand::TYPE_BIND:
         if (g_gameState.clock.stageFrameCount - m_enemy->m_appearanceFrame < 10 &&
-            !m_enemy->m_status->fn_8017B83C()->Test(0xE) && !m_enemy->m_status->IsDead()) {
-            m_enemy->m_status->fn_8017B83C()->Set(0xE);
+            !m_enemy->m_status->GetStatusFlags()->Test(EnemyStatFunc::BIT_IGNORE_BIND) &&
+            !m_enemy->m_status->IsDead()) {
+            m_enemy->m_status->GetStatusFlags()->Set(EnemyStatFunc::BIT_IGNORE_BIND);
             m_stateMachine.Unlock();
             m_stateMachine.ChangeState(EnemyAIState_EnemyBaseAI_CaptureWait::Instance());
         }
         command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case CharCommand::TYPE_RELEASE:
-        // The original calls Set(0xE) here and tests the flags word through the returned object
-        // (0x8019E07C), which is never zero after the Set; case 0x1A tests the same bit with Test
-        // before setting it.
-        if (m_enemy->m_status->fn_8017B83C()->Set(0xE).m_bits != 0 &&
+        // Release sets BIT_IGNORE_BIND even without a preceding Bind. The original then
+        // tests the whole word, which is always nonzero after Set (USA 0x8019E07C).
+        if (m_enemy->m_status->GetStatusFlags()->Set(EnemyStatFunc::BIT_IGNORE_BIND).m_bits != 0 &&
             !m_enemy->m_status->IsDead()) {
             m_stateMachine.Unlock();
             fn_8019D428();
@@ -438,7 +438,8 @@ void EnemyBaseAI::fn_8019DC9C(CharCommand &command) {
             LaunchEnemyEffectAtMatrix(matrix, 0x2AA);
             m_enemy->PlaySound(SE_SY47_HEALCANNON3);
         }
-        if (!m_enemy->m_status->fn_8017B83C()->Test(0xD) && !recover.m_sender.expired()) {
+        if (!m_enemy->m_status->GetStatusFlags()->Test(EnemyStatFunc::BIT_RECOVERING) &&
+            !recover.m_sender.expired()) {
             SetAdapter *owner = m_enemy->m_set->GetSetAdapter();
             if (owner != 0 && !owner->TestFlags(SetAdapter::FLAG_RECOVERY_SCORED)) {
                 owner->SetFlags(SetAdapter::FLAG_RECOVERY_SCORED);
@@ -475,11 +476,11 @@ void EnemyBaseAI::fn_8019DC9C(CharCommand &command) {
             if (boost::shared_ptr<CharInfo> owner = vacuum.GetOwner().lock()) {
                 m_enemy->m_status->AddKillScore(owner);
                 if (fn_8021C958(owner)) {
-                    m_enemy->m_status->fn_8017B83C()->Set(0xC);
+                    m_enemy->m_status->GetStatusFlags()->Set(EnemyStatFunc::BIT_COUNT_BY_PLAYER);
                 }
             }
             m_enemy->m_status->UpdateEnemyCounts(EnemyManager::COUNT_DEAD);
-            m_enemy->m_status->fn_801A84DC();
+            m_enemy->m_status->OnDeath();
             if (m_enemy->GetKind() == ENEMY_GUN_SOLDIER) {
                 m_enemy->m_set->DeactivateUntilOutOfRange();
             } else {
@@ -698,7 +699,7 @@ void EnemyAIState_EnemyBaseAI_WarpWait::Enter() {
     m_ai->m_enemy->m_display->PlayWarpEffect();
     m_ai->m_enemy->m_status->SetAttackAndDamageEnabled(false, false);
     m_ai->m_enemy->m_status->SetTargetsEnabled(false);
-    m_ai->m_enemy->m_status->fn_8017B83C()->Set(0xA);
+    m_ai->m_enemy->m_status->GetStatusFlags()->Set(EnemyStatFunc::BIT_WARP_WAIT);
     m_ai->m_enemy->SetAlpha(0.0f);
     m_ai->m_timer.Set(0.5f);
     m_ai->m_stateMachine.Lock();
@@ -717,7 +718,7 @@ void EnemyAIState_EnemyBaseAI_WarpWait::Exit() {
     m_ai->m_stateMachine.Unlock();
     m_ai->m_enemy->m_status->SetTargetsEnabled(true);
     m_ai->m_enemy->m_status->SetAttackAndDamageEnabled(true, true);
-    m_ai->m_enemy->m_status->fn_8017B83C()->Reset(0xA);
+    m_ai->m_enemy->m_status->GetStatusFlags()->Reset(EnemyStatFunc::BIT_WARP_WAIT);
 }
 
 void EnemyAIState_EnemyBaseAI_Caution::Enter() {
@@ -833,7 +834,7 @@ void EnemyAIState_EnemyBaseAI_GoHome::Exit() {}
 
 void EnemyAIState_EnemyBaseAI_WaitFinishDamaged::Enter() {
     m_ai->m_stateMachine.Lock();
-    m_ai->m_enemy->m_status->fn_8017B83C()->Set(2);
+    m_ai->m_enemy->m_status->GetStatusFlags()->Set(EnemyStatFunc::BIT_WAIT_FINISH_DAMAGED);
     m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8019B4D0(), true);
 }
 
@@ -845,7 +846,7 @@ void EnemyAIState_EnemyBaseAI_WaitFinishDamaged::Update() {
 }
 
 void EnemyAIState_EnemyBaseAI_WaitFinishDamaged::Exit() {
-    m_ai->m_enemy->m_status->fn_8017B83C()->Reset(2);
+    m_ai->m_enemy->m_status->GetStatusFlags()->Reset(EnemyStatFunc::BIT_WAIT_FINISH_DAMAGED);
     m_ai->m_stateMachine.Unlock();
 }
 
@@ -891,7 +892,7 @@ void EnemyAIState_EnemyBaseAI_Dead::Exit() {
 }
 
 void EnemyAIState_EnemyBaseAI_Recover::Enter() {
-    m_ai->m_enemy->m_status->fn_8017B83C()->Set(0xD);
+    m_ai->m_enemy->m_status->GetStatusFlags()->Set(EnemyStatFunc::BIT_RECOVERING);
     if (m_ai->m_enemy->m_status->fn_8017B6F8() != m_ai->m_enemy->m_parameter->fn_8017E14C()) {
         m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017E14C(), true);
     }
@@ -909,5 +910,5 @@ void EnemyAIState_EnemyBaseAI_Recover::Update() {
 
 void EnemyAIState_EnemyBaseAI_Recover::Exit() {
     m_ai->m_enemy->m_status->SetAttackAndDamageEnabled(true, true);
-    m_ai->m_enemy->m_status->fn_8017B83C()->Reset(0xD);
+    m_ai->m_enemy->m_status->GetStatusFlags()->Reset(EnemyStatFunc::BIT_RECOVERING);
 }

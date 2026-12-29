@@ -70,8 +70,8 @@ class BkWormBase : public EnemyWalkerCommon {
     virtual void UpdateDisplay(float dt);
     virtual ScoreId GetScoreId();
     virtual void CheckAppearance();
-    virtual void fn_801A8020(SonicteamUSA::System::CharaColli::AttackCallbackParam *param);
-    virtual void fn_801A84DC();
+    virtual void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam *param);
+    virtual void OnDeath();
     virtual void CreateRender();
     virtual void PlayDeathEffect();
     virtual bool OnDisplayEvent(EnemyDisplayEvent *event);

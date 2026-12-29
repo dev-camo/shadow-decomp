@@ -637,13 +637,13 @@ WaitActMoveType BkSoldierBase::GetWaitActMoveType() {
     return result;
 }
 
-void BkSoldierBase::fn_801A8020(AttackCallbackParam *param) {
+void BkSoldierBase::OnDamage(AttackCallbackParam *param) {
     boost::shared_ptr<CharaColliAttack> attack(param->m_attacker);
     if (!m_shield.expired() && attack) {
         if (attack->m_kindFlags & ATTACK_KIND_BULLET) {
             if (std::fabs(m_enemy->GetYawDifference(param->m_direction)) < 0.5f * g_pi) {
                 param->m_result = ATTACK_RESULT_BLOCKED;
-                fn_8017B83C()->Set(5);
+                GetStatusFlags()->Set(BIT_GUARD_REQUESTED);
                 PlaySound(SE_EN118_BKSHIELD1);
                 return;
             }
@@ -658,12 +658,12 @@ void BkSoldierBase::fn_801A8020(AttackCallbackParam *param) {
                 m_hasShield = false;
             } else {
                 PlaySound(SE_EN118_BKSHIELD1);
-                fn_8017B83C()->Set(5);
+                GetStatusFlags()->Set(BIT_GUARD_REQUESTED);
             }
         }
-        EnemyStatusCommon::fn_801A8020(param);
+        EnemyStatusCommon::OnDamage(param);
     } else {
-        EnemyStatusCommon::fn_801A8020(param);
+        EnemyStatusCommon::OnDamage(param);
     }
     if (m_enemy->m_status->GetDamageDirection() == DAMAGE_FRONT) {
         field_0x358 = true;
@@ -722,8 +722,8 @@ bool BkSoldierBase::fn_8018D120() {
     return false;
 }
 
-void BkSoldierBase::fn_801A84DC() {
-    EnemyStatusCommon::fn_801A84DC();
+void BkSoldierBase::OnDeath() {
+    EnemyStatusCommon::OnDeath();
     PlayVoice(SE_EN022_BKVOICE4);
     if (!m_shield.expired()) {
         m_shield.lock()->Detach();
@@ -742,7 +742,7 @@ void BkSoldierBase::fn_801A84DC() {
     }
 }
 
-void BkSoldierBase::fn_801A84D4() {
+void BkSoldierBase::OnKnockback() {
     if (!field_0x368.expired()) {
         fn_8018D178();
     }

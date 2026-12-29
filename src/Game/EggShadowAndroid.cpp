@@ -396,7 +396,7 @@ float EggShadowAndroid::GetGravity() const {
     return EnemyParamCommon::GetGravity();
 }
 
-void EggShadowAndroid::fn_801A8020(AttackCallbackParam *param) {
+void EggShadowAndroid::OnDamage(AttackCallbackParam *param) {
     boost::shared_ptr<CharaColliAttack> attack(param->m_attacker);
     if (attack->m_kindFlags & ATTACK_KIND_HOMING_ATTACK) {
         m_hitByHomingAttack = true;
@@ -408,7 +408,7 @@ void EggShadowAndroid::fn_801A8020(AttackCallbackParam *param) {
         mask |= ATTACK_KIND_HOMING_ATTACK;
     }
     if (mask & attack->m_kindFlags) {
-        EnemyStatusCommon::fn_801A8020(param);
+        EnemyStatusCommon::OnDamage(param);
         return;
     }
     param->m_result = ATTACK_RESULT_BLOCKED;

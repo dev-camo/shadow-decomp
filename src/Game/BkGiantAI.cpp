@@ -150,7 +150,7 @@ void BkGiantAI::fn_8019D1C8() {
 }
 
 void BkGiantAI::fn_8019CF6C() {
-    if (m_enemy->m_status->fn_8017B83C()->Test(2)) {
+    if (m_enemy->m_status->GetStatusFlags()->Test(EnemyStatFunc::BIT_WAIT_FINISH_DAMAGED)) {
         m_stateMachine.Unlock();
     }
     EnemyBaseAI::fn_8019CF6C();

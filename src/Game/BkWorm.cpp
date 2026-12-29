@@ -114,15 +114,15 @@ void BkWormBase::CheckAppearance() {
     }
 }
 
-void BkWormBase::fn_801A8020(AttackCallbackParam *param) {
+void BkWormBase::OnDamage(AttackCallbackParam *param) {
     if (param->m_defenderRange != 0 && param->m_defenderRange->m_id == 0xBBF) {
-        EnemyStatusCommon::fn_801A8020(param);
+        EnemyStatusCommon::OnDamage(param);
         return;
     }
     if (!param->m_attacker.expired()) {
         if (param->m_attacker.lock()->m_kindFlags & (ATTACK_KIND_CHAOS_BLAST | ATTACK_KIND_VEHICLE |
                                                      ATTACK_KIND_STICK | ATTACK_KIND_EXPLOSION)) {
-            EnemyStatusCommon::fn_801A8020(param);
+            EnemyStatusCommon::OnDamage(param);
             return;
         }
     }
@@ -139,13 +139,13 @@ void BkWormBase::CreateRender() {
                                    boneId, motionId);
 }
 
-void BkWormBase::fn_801A84DC() {
+void BkWormBase::OnDeath() {
     // Declared ahead of their first use as the original compile needs: initialising them at their
     // declarations (same statement order) swaps their registers, r29 and r30, in four words.
     int weaponType;
     Matrix34 *frame;
 
-    EnemyStatusCommon::fn_801A84DC();
+    EnemyStatusCommon::OnDeath();
     frame = GetNodeMatrix(0xBBF);
     weaponType = m_setData.weaponType;
     SpawnScatteringWeapon(GetMatrixTranslation(*frame), GetRotation(), Vector3(0.0f, 40.0f, 0.0f),

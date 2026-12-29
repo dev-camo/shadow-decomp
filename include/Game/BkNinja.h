@@ -106,11 +106,11 @@ class BkNinja : public EnemyWalkerCommon {
     virtual ~BkNinja();
     virtual void UpdateDisplay(float dt);
     virtual void CheckAppearance();
-    virtual void fn_801A8020(SonicteamUSA::System::CharaColli::AttackCallbackParam *param);
+    virtual void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam *param);
     virtual ScoreId GetScoreId();
     virtual bool IsInAir();
     virtual bool WasInAir();
-    virtual float fn_8017B8D4();
+    virtual float GetKnockbackThreshold();
     virtual void CreateRender();
     virtual void SetupDisplay();
     virtual void OnMotionEvent(EnemyMotionEventArg &event);
@@ -128,8 +128,8 @@ class BkNinja : public EnemyWalkerCommon {
     virtual float GetGravity() const;
     virtual void ResetFromSetData(SetAdapter *owner);
     virtual void LoadSetData(SetAdapter *owner);
-    virtual void fn_801A84D4();
-    virtual void fn_801A84DC();
+    virtual void OnKnockback();
+    virtual void OnDeath();
     virtual void UpdateMovement(float deltaTime);
 
     /* Non-virtual methods and members below have behaviour-inferred names. */

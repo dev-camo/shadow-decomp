@@ -369,8 +369,8 @@ ScoreId GunSoldierBase::GetScoreId() {
 /* Defeat: detaches the shield, drops the weapon (pushed forward and up, turned with the enemy and
  * mirrored when the status says so), clears the weapon type, then enters AI state 5 with
  * SE_EN014_GUNVOICE2 unless already there. */
-void GunSoldierBase::fn_801A84DC() {
-    EnemyStatusCommon::fn_801A84DC();
+void GunSoldierBase::OnDeath() {
+    EnemyStatusCommon::OnDeath();
     if (!m_shield.expired()) {
         m_shield.lock()->Detach();
         m_shield.reset();
@@ -393,7 +393,7 @@ void GunSoldierBase::fn_801A84DC() {
     SetMissionTargetVisible(false);
 }
 
-void GunSoldierBase::fn_801A84D8() {
+void GunSoldierBase::OnRevive() {
     m_recovered = true;
     m_appearType = APPEAR_STAND;
     SetMissionTargetVisible(true);
@@ -668,7 +668,7 @@ WaitActMoveType GunSoldierBase::GetWaitActMoveType() {
  * turn of the enemy's facing is blocked before the shield takes any damage. Other attacks
  * except dashes damage the shield. At zero HP it detaches. The last check records whether
  * to use the front damage motion (field_0x357). */
-void GunSoldierBase::fn_801A8020(AttackCallbackParam *param) {
+void GunSoldierBase::OnDamage(AttackCallbackParam *param) {
     if (m_appearType == APPEAR_HINSHI) {
         return;
     }
@@ -678,7 +678,7 @@ void GunSoldierBase::fn_801A8020(AttackCallbackParam *param) {
         if (attack->m_kindFlags & ATTACK_KIND_BULLET) {
             if (std::fabs(m_enemy->GetYawDifference(param->m_direction)) < 0.5f * g_pi) {
                 param->m_result = ATTACK_RESULT_BLOCKED;
-                fn_8017B83C()->Set(5);
+                GetStatusFlags()->Set(BIT_GUARD_REQUESTED);
                 PlaySound(SE_EN116_GUNSHIELD1);
                 return;
             }
@@ -693,12 +693,12 @@ void GunSoldierBase::fn_801A8020(AttackCallbackParam *param) {
                 m_hasShield = false;
             } else {
                 PlaySound(SE_EN116_GUNSHIELD1);
-                fn_8017B83C()->Set(5);
+                GetStatusFlags()->Set(BIT_GUARD_REQUESTED);
             }
         }
-        EnemyStatusCommon::fn_801A8020(param);
+        EnemyStatusCommon::OnDamage(param);
     } else {
-        EnemyStatusCommon::fn_801A8020(param);
+        EnemyStatusCommon::OnDamage(param);
     }
     if (m_status->GetDamageDirection() == DAMAGE_FRONT) {
         field_0x357 = true;

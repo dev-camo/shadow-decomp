@@ -210,8 +210,8 @@ Vector3 GunRobot::GetWaitActPosition(WaitActPointIndex index) const {
 }
 
 /* On destruction, throw the weapon up and forward. A hit from behind reverses the yaw. */
-void GunRobot::fn_801A84DC() {
-    EnemyStatusCommon::fn_801A84DC();
+void GunRobot::OnDeath() {
+    EnemyStatusCommon::OnDeath();
     if (m_weapon != 0) {
         float angle = GetRotation().y;
         if (m_enemy->m_status->GetDamageDirection() == DAMAGE_BACK) {
@@ -567,6 +567,6 @@ GadgetTypeInfo lbl_805373A4 = {
     "GUN_ROBOT", fn_80194FC4, fn_80194F9C, GunRobotTask::Create, 0, 0, 0x68, 2, 0, 5, lbl_80536F44,
 };
 
-bool GunRobot::fn_801A84AC() {
+bool GunRobot::ShouldTurnOnDamage() {
     return false;
 }
