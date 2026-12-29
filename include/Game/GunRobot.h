@@ -118,16 +118,17 @@ class GunRobot : public EnemyWalker {
     int GetWeaponType() const {
         return m_setData.weaponType;
     }
-    // True while the status reports the attack kind of fn_8017FA78 and the control's target
-    // position is inside the enemy's boundary (name a placeholder).
-    bool fn_8019531C();
+    // True when the current motion group matches the attack group and the control's
+    // target position lies inside the search cylinder (name inferred).
+    bool IsAttackingTarget();
 
     /* 0x270 */ GunRobotSetData m_setData;
     /* 0x2DC */ EnemyWeapon *m_weapon;
     /* 0x2E0 */ float m_appearDelay;
     /* 0x2E4 */ bool m_appearEffectPlayed;
     /* 0x2E5 */ bool m_dashEffectRequested;
-    /* 0x2E8 */ Angle2 field_0x2E8;
+    // Left arm pitch (x) and yaw (y) in AimRobotArm (name inferred).
+    /* 0x2E8 */ Angle2 m_armAngles;
     /* 0x2F0 */ boost::weak_ptr<Effect::System::EffectElement> m_dashEffect;
     // The shared EnemyReferer base follows at 0x2F8 (type record base list 0x8052FB68, USA).
 };

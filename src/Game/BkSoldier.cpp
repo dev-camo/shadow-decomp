@@ -26,6 +26,7 @@
 #include "Game/CharCommonCommand.h"
 #include "Game/ResourceOneFile.h"
 #include "Game/GameState.h"
+#include "Game/Geometry.h"
 #include "Game/EnemyManager.h"
 #include "Game/TVehicleBase.h"
 #include "Game/Vehicle.h"
@@ -145,12 +146,6 @@ const Weapon::Kind::Id s_weaponKinds[9] = {
     Weapon::Kind::FlashShot, Weapon::Kind::BlackBarrel, Weapon::Kind::Splitter,
     Weapon::Kind::VacuumPod, Weapon::Kind::HeavyShot,   Weapon::Kind::RingShot};
 
-Matrix34 fn_8018F870(const Angle3 *rotation, RotateOrder order) {
-    Matrix34 matrix;
-    SetRotationMatrix(&matrix, rotation, order);
-    return matrix;
-}
-
 inline Enemy::Enemy(EnemyKind kind)
     : EnemyParamObjBase(&lbl_805EF6E8), EnemyStatusObjBase(&lbl_805EF6EC),
       EnemyDispObjBase(&lbl_80580F78), EnemyMoveObjBase(&lbl_805EF6F0),
@@ -175,19 +170,19 @@ inline Enemy::Enemy(EnemyKind kind)
     m_lastVoiceFrame = 0;
 }
 
-/* Node 21 is armRu, the right upper arm in SOLDIERBK.BON. The search cylinder
- * tests the nearest player's position, or the soldier's own if there is no player.
+/* Node 21 is armRu, the right upper arm in SOLDIERBK.BON (callback name inferred).
+ * The search cylinder tests the nearest player's position, or the soldier's own
+ * if there is no player.
  * While aiming and in range, turn towards the destination with pitch and yaw
  * limited to 30 and 10 degrees. Otherwise ease both angles back to zero. */
-static void fn_8018F630(_stMtnCallbackParam *data) {
+static void AimSoldierArm(_stMtnCallbackParam *data) {
     BkSoldierBase *soldier = static_cast<BkSoldierBase *>(data->argument);
     Matrix34 node;
     MotionMatrixToMatrix34(&node, data->matrix);
     Vector3 position(GetTranslation(&node));
     Angle2 angles;
-    Matrix34 body;
-    body = fn_8018F870(&soldier->GetRotation(), ROTATE_ORDER_XYZ);
-    if (soldier->m_aimArm && soldier->fn_8018D120()) {
+    Matrix34 body = GetRotationMatrix(&soldier->GetRotation(), ROTATE_ORDER_XYZ);
+    if (soldier->m_aimArm && soldier->IsTargetInBoundary()) {
         SetTranslation(&body, position);
         Vector3 local(body.Inverse() * soldier->GetDestination());
         Vector3 direction(local.Normalized());
@@ -433,7 +428,7 @@ void BkSoldierBase::CreateRender() {
     m_render = EnemyRender::Create(key, EnemyModelDesc(s_soldierParts, 1), boneId, motionId);
     _stMtnPlayWork *motion = m_render->GetPlayWork();
     if (motion != 0) {
-        stMtnSetNodeCallback(motion, 21, fn_8018F630, this);
+        stMtnSetNodeCallback(motion, 21, AimSoldierArm, this);
     }
 }
 
@@ -715,7 +710,7 @@ void BkSoldierBase::LeaveVehicle() {
     }
 }
 
-bool BkSoldierBase::fn_8018D120() {
+bool BkSoldierBase::IsTargetInBoundary() {
     if (IsInBoundary(m_control->GetTargetPosition())) {
         return true;
     }

@@ -76,22 +76,20 @@ const EnemyModelPartDesc s_robotBParts[3] = {{6, -1}, {7, 30}, {8, 10}};
 
 const char *GunRobotTask::s_name = "GunRobot";
 
-/* CreateRender registers this callback for node 25 with the robot as its argument.
- * While fn_8019531C holds, it turns the node towards GetAimPosition(-1.0f).
- * ForwardToAngles gives the direction's pitch in x and yaw in y. The pitch is applied about x
- * (Matrix34::RotateX) and limited to 30 degrees, but the original tests its upper limit with 20
- * (USA (GUPE8P) 0x801964F4), so a pitch between 20 and 30 becomes 30. The yaw is limited to 10
- * degrees and applied about y with the body's yaw (Matrix34::RotateY). Both stored angles ease with
- * 0.2 of the frame time. BkNinja's node callback is the same except for that test. */
-void fn_801963D0(_stMtnCallbackParam *data) {
+/* CreateRender registers this callback (name inferred) for the left upper arm,
+ * node 25 (armLu) in GUNROBOA.BON and GUNROBOB.BON. While IsAttackingTarget holds,
+ * the robot aims at GetAimPosition(-1.0f). Otherwise both angles ease back to zero.
+ * As in AimNinjaArm, the pitch and yaw targets are limited to 30 and 10 degrees.
+ * The robot tests for pitch above 20 degrees (USA (GUPE8P) 0x801964F4),
+ * so even a pitch between 20 and 30 degrees becomes 30. */
+void AimRobotArm(_stMtnCallbackParam *data) {
     GunRobot *robot = static_cast<GunRobot *>(data->argument);
     Matrix34 node;
     MotionMatrixToMatrix34(&node, data->matrix);
     Vector3 position(GetTranslation(&node));
     Angle2 angles;
-    Matrix34 body;
-    body = fn_8018F870(&robot->GetRotation(), ROTATE_ORDER_XYZ);
-    if (robot->fn_8019531C()) {
+    Matrix34 body = GetRotationMatrix(&robot->GetRotation(), ROTATE_ORDER_XYZ);
+    if (robot->IsAttackingTarget()) {
         Vector3 target(robot->m_control->GetAimPosition(-1.0f));
         SetTranslation(&body, position);
         Vector3 local(body.Inverse() * target);
@@ -109,12 +107,12 @@ void fn_801963D0(_stMtnCallbackParam *data) {
             angles.y = -(10.0f * toRadians);
         }
     }
-    robot->field_0x2E8.x = LerpAngle(robot->field_0x2E8.x, angles.x, 0.2f * robot->GetTimeScale());
-    robot->field_0x2E8.y = LerpAngle(robot->field_0x2E8.y, angles.y, 0.2f * robot->GetTimeScale());
+    robot->m_armAngles.x = LerpAngle(robot->m_armAngles.x, angles.x, 0.2f * robot->GetTimeScale());
+    robot->m_armAngles.y = LerpAngle(robot->m_armAngles.y, angles.y, 0.2f * robot->GetTimeScale());
     Matrix34 turn;
     turn.SetIdentity();
-    turn.RotateY(robot->field_0x2E8.y + robot->GetRotation().y);
-    turn.RotateX(robot->field_0x2E8.x);
+    turn.RotateY(robot->m_armAngles.y + robot->GetRotation().y);
+    turn.RotateX(robot->m_armAngles.x);
     turn *= body.Inverse();
     node = turn * node;
     SetTranslation(&node, position);
@@ -127,7 +125,7 @@ GunRobot::GunRobot() : EnemyWalker(ENEMY_GUN_ROBOT), m_weapon(0) {
     m_appearDelay = 0.0f;
     m_appearEffectPlayed = false;
     m_dashEffectRequested = false;
-    field_0x2E8.Clear();
+    m_armAngles.Clear();
 }
 
 GunRobot::~GunRobot() {
@@ -237,7 +235,7 @@ void GunRobot::CreateRender() {
     m_render = EnemyRender::Create(key, s_parts[m_setData.bodyType], boneId, motionId);
     _stMtnPlayWork *motion = m_render->GetPlayWork();
     if (motion != 0) {
-        stMtnSetNodeCallback(motion, 25, fn_801963D0, this);
+        stMtnSetNodeCallback(motion, 25, AimRobotArm, this);
     }
 }
 
@@ -453,7 +451,7 @@ WaitActMoveType GunRobot::GetWaitActMoveType() {
     return static_cast<WaitActMoveType>(m_setData.waitActMoveType);
 }
 
-bool GunRobot::fn_8019531C() {
+bool GunRobot::IsAttackingTarget() {
     if (fn_8017B6F8() == fn_8017FA78() && IsInBoundary(m_control->GetTargetPosition())) {
         return true;
     }

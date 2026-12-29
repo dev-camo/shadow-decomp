@@ -86,7 +86,8 @@ class BkSoldierBase : public SoldierCommonBase {
     void LeaveVehicle();
     // The destructor asks the saucer's task to finish unless the enemy is already finishing.
     void DestroyVehicle();
-    bool fn_8018D120();
+    // Tests the control's target position against the search cylinder (name inferred).
+    bool IsTargetInBoundary();
     boost::weak_ptr<EnemyShield> CreateShield();
 
     /* 0x2E8 */ BkSoldierSetData m_setData;
@@ -114,7 +115,7 @@ class BkSoldierBase : public SoldierCommonBase {
     /* 0x365 */ bool m_stickAttackRequested;
     /* 0x366 */ unsigned char field_0x366[0x2];
     /* 0x368 */ boost::weak_ptr<Vehicle::TVehicleBase> m_vehicle;
-    // Right arm pitch (x) and yaw (y) in fn_8018F630. The member name is inferred.
+    // Right arm pitch (x) and yaw (y) in AimSoldierArm. The member name is inferred.
     /* 0x370 */ Angle3 m_armAngles;
 
   private:

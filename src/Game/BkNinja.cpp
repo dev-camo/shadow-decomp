@@ -120,8 +120,7 @@ static void AimNinjaArm(_stMtnCallbackParam *data) {
     MotionMatrixToMatrix34(&node, data->matrix);
     Vector3 position(GetTranslation(&node));
     Angle2 angles;
-    Matrix34 body;
-    body = fn_8018F870(&ninja->GetRotation(), ROTATE_ORDER_XYZ);
+    Matrix34 body = GetRotationMatrix(&ninja->GetRotation(), ROTATE_ORDER_XYZ);
     if (ninja->IsAttackingTarget()) {
         Vector3 target(ninja->m_control->GetAimPosition(-1.0f));
         SetTranslation(&body, position);
