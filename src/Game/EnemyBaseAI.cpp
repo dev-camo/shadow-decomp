@@ -671,9 +671,9 @@ void EnemyAIState_EnemyBaseAI_CaptureWait::Enter() {
     if (m_ai->m_enemy->m_status->fn_8017B6F8() != m_ai->m_enemy->m_parameter->fn_8017E14C()) {
         m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017E14C(), true);
     }
-    m_ai->m_enemy->m_status->fn_8017B7D8(false, false);
+    m_ai->m_enemy->m_status->SetAttackAndDamageEnabled(false, false);
     m_ai->m_enemy->m_status->SetTargetsEnabled(false);
-    m_ai->m_enemy->m_status->fn_8017B788(0);
+    m_ai->m_enemy->m_status->SetPushOutEnabled(false);
     m_ai->m_stateMachine.Lock();
 }
 
@@ -687,8 +687,8 @@ void EnemyAIState_EnemyBaseAI_CaptureWait::Update() {
 void EnemyAIState_EnemyBaseAI_CaptureWait::Exit() {
     m_ai->m_stateMachine.Unlock();
     m_ai->m_enemy->m_status->SetTargetsEnabled(true);
-    m_ai->m_enemy->m_status->fn_8017B7D8(true, true);
-    m_ai->m_enemy->m_status->fn_8017B788(1);
+    m_ai->m_enemy->m_status->SetAttackAndDamageEnabled(true, true);
+    m_ai->m_enemy->m_status->SetPushOutEnabled(true);
 }
 
 void EnemyAIState_EnemyBaseAI_WarpWait::Enter() {
@@ -696,7 +696,7 @@ void EnemyAIState_EnemyBaseAI_WarpWait::Enter() {
         m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017E14C(), true);
     }
     m_ai->m_enemy->m_display->PlayWarpEffect();
-    m_ai->m_enemy->m_status->fn_8017B7D8(false, false);
+    m_ai->m_enemy->m_status->SetAttackAndDamageEnabled(false, false);
     m_ai->m_enemy->m_status->SetTargetsEnabled(false);
     m_ai->m_enemy->m_status->fn_8017B83C()->Set(0xA);
     m_ai->m_enemy->SetAlpha(0.0f);
@@ -716,7 +716,7 @@ void EnemyAIState_EnemyBaseAI_WarpWait::Update() {
 void EnemyAIState_EnemyBaseAI_WarpWait::Exit() {
     m_ai->m_stateMachine.Unlock();
     m_ai->m_enemy->m_status->SetTargetsEnabled(true);
-    m_ai->m_enemy->m_status->fn_8017B7D8(true, true);
+    m_ai->m_enemy->m_status->SetAttackAndDamageEnabled(true, true);
     m_ai->m_enemy->m_status->fn_8017B83C()->Reset(0xA);
 }
 
@@ -895,7 +895,7 @@ void EnemyAIState_EnemyBaseAI_Recover::Enter() {
     if (m_ai->m_enemy->m_status->fn_8017B6F8() != m_ai->m_enemy->m_parameter->fn_8017E14C()) {
         m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017E14C(), true);
     }
-    m_ai->m_enemy->m_status->fn_8017B7D8(false, true);
+    m_ai->m_enemy->m_status->SetAttackAndDamageEnabled(false, true);
     m_ai->m_timer.Set(60.0f);
 }
 
@@ -908,6 +908,6 @@ void EnemyAIState_EnemyBaseAI_Recover::Update() {
 }
 
 void EnemyAIState_EnemyBaseAI_Recover::Exit() {
-    m_ai->m_enemy->m_status->fn_8017B7D8(true, true);
+    m_ai->m_enemy->m_status->SetAttackAndDamageEnabled(true, true);
     m_ai->m_enemy->m_status->fn_8017B83C()->Reset(0xD);
 }

@@ -36,16 +36,16 @@ using SonicteamUSA::System::Range::RangeSphereShape;
 EnemyCharaColliModule::EnemyCharaColliModule() {}
 
 EnemyCharaColliModule::~EnemyCharaColliModule() {
-    fn_801AA344();
+    Release();
 }
 
-void EnemyCharaColliModule::fn_801AA344() {
+void EnemyCharaColliModule::Release() {
     if (m_collision) {
         CharaColliManagerSingleton::Instance()->Release(&m_collision);
     }
 }
 
-void EnemyCharaColliModule::fn_801A9C70() {
+void EnemyCharaColliModule::Create() {
     boost::shared_ptr<CharaColliBase> collision;
     bool isFlyer = m_enemy->m_movement->IsFlyer();
     CullingGroup group = CULLING_GROUP_ENEMY;
@@ -95,14 +95,14 @@ void EnemyCharaColliModule::fn_801A9C70() {
             attack->m_attackEnabled = true;
             attack->m_damageEnabled = true;
             attack->m_hitBeforeCallback =
-                AttackCallback(boost::bind(&EnemyCharaColliModule::fn_801A93EC, this, _1));
+                AttackCallback(boost::bind(&EnemyCharaColliModule::OnHitBefore, this, _1));
             attack->m_damageCallback =
-                AttackCallback(boost::bind(&EnemyCharaColliModule::fn_801A93B0, this, _1));
+                AttackCallback(boost::bind(&EnemyCharaColliModule::OnDamage, this, _1));
         }
     }
 }
 
-void EnemyCharaColliModule::fn_801A9910() {
+void EnemyCharaColliModule::DispatchHits() {
     SonicteamUSA::System::CharaColli::CharaColliBase *collision = m_collision.get();
     if (collision) {
         SonicteamUSA::System::Collision::CollisionResultList *hits = &collision->m_hits;
@@ -115,7 +115,7 @@ void EnemyCharaColliModule::fn_801A9910() {
     }
 }
 
-void EnemyCharaColliModule::fn_801A9844(bool arg0, bool arg1) {
+void EnemyCharaColliModule::SetLifeStateAttackFlags(bool attackEnabled, bool damageEnabled) {
     if (m_collision) {
         CharaColliBaseCharInfo *info = dynamic_cast<CharaColliBaseCharInfo *>(m_collision.get());
 
@@ -124,8 +124,8 @@ void EnemyCharaColliModule::fn_801A9844(bool arg0, bool arg1) {
             boost::shared_ptr<CharaColliAttack> attack(attackRef.lock());
 
             if (attack) {
-                attack->m_attackEnabled = arg0;
-                attack->m_damageEnabled = arg1;
+                attack->m_attackEnabled = attackEnabled;
+                attack->m_damageEnabled = damageEnabled;
             }
         }
     }
@@ -161,7 +161,7 @@ void EnemyCharaColliModule::SetDefense(AttackLevel defense) {
     }
 }
 
-void EnemyCharaColliModule::fn_801A95F8(bool arg0, bool arg1) {
+void EnemyCharaColliModule::SetAttackAndDamageEnabled(bool attackEnabled, bool damageEnabled) {
     if (m_collision) {
         CharaColliBaseCharInfo *info = dynamic_cast<CharaColliBaseCharInfo *>(m_collision.get());
 
@@ -170,38 +170,38 @@ void EnemyCharaColliModule::fn_801A95F8(bool arg0, bool arg1) {
             boost::shared_ptr<CharaColliAttack> attack(attackRef.lock());
 
             if (attack) {
-                attack->m_attackEnabled = arg0;
-                attack->m_damageEnabled = arg1;
+                attack->m_attackEnabled = attackEnabled;
+                attack->m_damageEnabled = damageEnabled;
             }
         }
     }
 }
 
-void EnemyCharaColliModule::fn_801A95B4(float size) {
+void EnemyCharaColliModule::SetRadius(float radius) {
     if (m_collision) {
-        m_collision->SetSize(size, 0.0f, 0.0f, -2);
+        m_collision->SetSize(radius, 0.0f, 0.0f, -2);
     }
 }
 
-void EnemyCharaColliModule::fn_801A9578(unsigned int flags) {
+void EnemyCharaColliModule::SetRangeFlags(int flags) {
     if (m_collision) {
         m_collision->SetRangeFlags(flags, -1);
     }
 }
 
-void EnemyCharaColliModule::fn_801A9540(int selector) {
+void EnemyCharaColliModule::Enable(u32 selector) {
     if (m_collision) {
         m_collision->Enable(selector);
     }
 }
 
-void EnemyCharaColliModule::fn_801A9508(int selector) {
+void EnemyCharaColliModule::Disable(u32 selector) {
     if (m_collision) {
         m_collision->Disable(selector);
     }
 }
 
-void EnemyCharaColliModule::fn_801A93EC(AttackCallbackParam &param) {
+void EnemyCharaColliModule::OnHitBefore(AttackCallbackParam &param) {
     boost::shared_ptr<CharInfo> attacker = param.m_attacker.lock()->m_owner.lock();
     param.m_direction = param.m_point - attacker->m_position;
 
@@ -213,7 +213,7 @@ void EnemyCharaColliModule::fn_801A93EC(AttackCallbackParam &param) {
     }
 }
 
-void EnemyCharaColliModule::fn_801A93B0(AttackCallbackParam &param) {
+void EnemyCharaColliModule::OnDamage(AttackCallbackParam &param) {
     param.m_result = ATTACK_RESULT_BLOCKED;
     m_enemy->m_status->fn_801A8020(&param);
 }
@@ -268,9 +268,9 @@ void EnemyStatusCommon::OnAppear() {
 #if !defined(VERSION_GUPE8P)
     m_targets = EnemyTarget::Create(m_enemy, m_enemy->m_parameter->GetTargetDescs());
 #endif
-    field_0x8.fn_801A9C70();
-    field_0x8.m_detectCallback = boost::function1<void, EnemyColliDetectArgs &>(
-        boost::bind(&EnemyStatusCommon::fn_801A8258, this, _1));
+    m_charaColli.Create();
+    m_charaColli.m_detectCallback = boost::function1<void, EnemyColliDetectArgs &>(
+        boost::bind(&EnemyStatusCommon::OnColliDetect, this, _1));
 }
 
 void EnemyStatusCommon::BeginStatusUpdate(float dt) {
@@ -281,7 +281,7 @@ void EnemyStatusCommon::BeginStatusUpdate(float dt) {
         m_damageTimer = 0.0f;
     }
 
-    field_0x8.fn_801A9910();
+    m_charaColli.DispatchHits();
 
     m_inAirFlag.Set(!m_enemy->m_movement->IsOnGround());
     m_damagedFlag.Set(m_damageTaken);
@@ -309,10 +309,10 @@ void EnemyStatusCommon::BeginStatusUpdate(float dt) {
         }
         fn_801A84DC();
         if (m_enemy->GetKind() == ENEMY_GUN_SOLDIER) {
-            fn_801A89CC(false, true);
+            SetLifeStateAttackFlags(false, true);
         } else {
             m_enemy->m_set->DeactivateAndKeepState();
-            fn_801A89CC(false, false);
+            SetLifeStateAttackFlags(false, false);
         }
 /* Japan (GUPJ8P) and PAL (GUPP8P) create the target list in OnAppear and check it here. */
 #if defined(VERSION_GUPE8P)
@@ -327,7 +327,7 @@ void EnemyStatusCommon::BeginStatusUpdate(float dt) {
         m_lethalDamage = false;
         field_0x80.Reset(0xC);
         fn_801A84D8();
-        fn_801A89CC(true, true);
+        SetLifeStateAttackFlags(true, true);
 #if defined(VERSION_GUPE8P)
         m_targets->Enable();
 #else
@@ -374,7 +374,7 @@ void EnemyStatusCommon::AddRecoveryScore(const boost::shared_ptr<CharInfo> &char
 }
 
 void EnemyStatusCommon::fn_801A84DC() {
-    field_0x8.fn_801A9578(0x100000);
+    m_charaColli.SetRangeFlags(0x100000);
 }
 
 void EnemyStatusCommon::fn_801A84D8() {}
@@ -422,12 +422,14 @@ void EnemyStatusCommon::EndStatusUpdate(float) {
     m_damageDirection = DAMAGE_NONE;
 }
 
-void EnemyStatusCommon::fn_801A8258(EnemyColliDetectArgs &args) {
-    if (field_0x77) {
+void EnemyStatusCommon::OnColliDetect(EnemyColliDetectArgs &args) {
+    if (m_pushOutEnabled) {
         CollisionResultList *hits = args.m_hits;
         for (CollisionResultIterator iterator = hits->Begin(); iterator != hits->End();
              ++iterator) {
             CollisionDetail *detail = (*iterator)->GetDetail();
+            // EnemyAttack sets 0x40000 on its range. Enemies set 0x100000 on death.
+            // Neither kind of contact pushes this enemy away.
             if (detail != 0 && (*iterator)->GetRangeFlags() != 0 &&
                 !((*iterator)->GetRangeFlags() & 0x40000) &&
                 !((*iterator)->GetRangeFlags() & 0x100000)) {

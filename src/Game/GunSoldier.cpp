@@ -36,6 +36,8 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
 namespace GunSoldier {
 
+static const int HINSHI_COLLISION_FLAGS = 0x200201;
+
 // Outside the search boundary, the target must be within this range for messages 0 and 1.
 static const float s_reactRangeSquared = MetersToUnits(30.0f) * MetersToUnits(30.0f);
 
@@ -397,8 +399,7 @@ void GunSoldierBase::fn_801A84D8() {
     SetMissionTargetVisible(true);
 }
 
-/* A soldier in state 5 starts with zero HP. Give it collision flags 0x200201
- * and allow it to take damage without attacking. */
+/* A soldier that appears in Hinshi starts with zero HP. It can take damage without attacking. */
 void GunSoldierBase::OnAppear() {
     EnemyStatusCommon::OnAppear();
     if (m_appearType == APPEAR_HINSHI) {
@@ -407,8 +408,8 @@ void GunSoldierBase::OnAppear() {
             m_targets->Disable();
         }
 #endif
-        EnemyStatusCommon::field_0x8.fn_801A9578(0x200201);
-        EnemyStatusCommon::field_0x8.fn_801A9844(false, true);
+        SetHinshiCollisionFlags();
+        SetLifeStateAttackFlags(false, true);
     }
 }
 
@@ -716,12 +717,12 @@ boost::weak_ptr<EnemyShield> GunSoldierBase::CreateShield() {
     return shield;
 }
 
-void GunSoldierBase::fn_801972A8() {
-    EnemyStatusCommon::field_0x8.fn_801A9578(0x200201);
+void GunSoldierBase::SetHinshiCollisionFlags() {
+    EnemyStatusCommon::m_charaColli.SetRangeFlags(HINSHI_COLLISION_FLAGS);
 }
 
-void GunSoldierBase::fn_80197280() {
-    EnemyStatusCommon::field_0x8.fn_801A9578(g_enemyCollisionFlags[0]);
+void GunSoldierBase::ResetCollisionFlags() {
+    EnemyStatusCommon::m_charaColli.SetRangeFlags(g_enemyCollisionFlags[0]);
 }
 
 /* Saves the soldier's condition in the owner for the next call to LoadSetData. */

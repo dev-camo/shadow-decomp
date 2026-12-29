@@ -39,7 +39,7 @@ const EnemyModelPartDesc s_smallWingParts[1] = {
 BkWingSmallBase::BkWingSmallBase() : FlyerCommonBase(ENEMY_BK_WING_SMALL) {
     SetEnemy(this);
     fn_8019B4BC(&lbl_805F5380);
-    m_status->fn_8017B788(0);
+    m_status->SetPushOutEnabled(false);
     field_0x348 = RandomRange(8.0f, 12.0f);
 }
 

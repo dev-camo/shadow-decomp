@@ -181,7 +181,7 @@ int BkWingLargeAirCutter::fn_80198DD8() {
 BkWingLargeBase::BkWingLargeBase() : FlyerCommonBase(ENEMY_BK_WING_LARGE) {
     SetEnemy(this);
     fn_8019B4BC(&lbl_805F5310);
-    m_status->fn_8017B788(0);
+    m_status->SetPushOutEnabled(false);
 }
 
 BkWingLargeBase::~BkWingLargeBase() {

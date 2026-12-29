@@ -573,10 +573,11 @@ void BkChaos::CreateRender() {
 void BkChaos::BeginStatusUpdate(float dt) {
     EnemyStatusCommon::BeginStatusUpdate(dt);
     if (m_bodyScale > 0.0f) {
-        EnemyStatusCommon::field_0x8.fn_801A9540(0x1F40);
-        EnemyStatusCommon::field_0x8.fn_801A95B4(15.0f * m_bodyScale);
+        // The first range of BKCHAOS.CCL is the body sphere, with id 0x1F40 and radius 15.
+        EnemyStatusCommon::m_charaColli.Enable(0x1F40);
+        EnemyStatusCommon::m_charaColli.SetRadius(15.0f * m_bodyScale);
     } else {
-        EnemyStatusCommon::field_0x8.fn_801A9508(0x1F40);
+        EnemyStatusCommon::m_charaColli.Disable(0x1F40);
     }
     switch (m_combineState) {
     case COMBINE_WAIT:

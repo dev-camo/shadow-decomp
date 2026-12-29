@@ -577,7 +577,7 @@ void BkNinja::StartAppear() {
     m_disappearing = false;
     SetHidden(false);
     SetAlpha(1.0f);
-    fn_8017B7FC(true);
+    SetCollisionEnabled(true);
     SetTargetsEnabled(true);
     if (m_weapon != 0) {
         m_weapon->Show();
@@ -590,7 +590,7 @@ void BkNinja::StartAppear() {
 
 void BkNinja::StartDisappear() {
     m_disappearing = true;
-    fn_8017B7FC(false);
+    SetCollisionEnabled(false);
     SetTargetsEnabled(false);
     PlaySound(SE_EN104_NJDISAPPEAR);
 }

@@ -67,10 +67,10 @@ class GunSoldierBase : public SoldierCommonBase {
     virtual void SaveState() = 0;
     virtual void fn_801971FC() = 0;
     boost::weak_ptr<EnemyShield> CreateShield();
-    /* Both pass a constant to fn_801A9578 with the object at 0x118: fn_80197280 the word at USA
-     * 0x805F56D0, fn_801972A8 0x200201 (behaviour from their bodies). */
-    void fn_80197280();
-    void fn_801972A8();
+    // The Hinshi state changes the flags on entry and restores the default (0x202)
+    // on exit. Both names are inferred.
+    void ResetCollisionFlags();
+    void SetHinshiCollisionFlags();
 
     /* 0x2E8 */ SoldierSetData m_parameters;
     // The GunSoldierAI NearAttack and Attack states store bit 0 of
