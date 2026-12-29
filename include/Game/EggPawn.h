@@ -88,8 +88,8 @@ class EggPawnBase : public EnemyWalker {
     virtual int GetDashMotion() const;
     virtual ScoreId GetScoreId();
     virtual void fn_801A84DC();
-    virtual void fn_8019B360(SetAdapter *owner);
-    virtual void fn_8019B35C(SetAdapter *owner);
+    virtual void LoadSetData(SetAdapter *owner);
+    virtual void ResetFromSetData(SetAdapter *owner);
     virtual void fn_801A7FA0();
     virtual void fn_801A8020(SonicteamUSA::System::CharaColli::AttackCallbackParam *param);
     virtual int fn_8017E14C() const;

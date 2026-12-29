@@ -311,7 +311,7 @@ void EnemyStatusCommon::BeginStatusUpdate(float dt) {
         if (m_enemy->GetKind() == ENEMY_GUN_SOLDIER) {
             fn_801A89CC(false, true);
         } else {
-            m_enemy->m_set->fn_8019B358();
+            m_enemy->m_set->DeactivateAndKeepState();
             fn_801A89CC(false, false);
         }
 /* Japan (GUPJ8P) and PAL (GUPP8P) create the target list in fn_801A8CE8 and check it here. */
@@ -343,7 +343,7 @@ void EnemyStatusCommon::UpdateEnemyCounts(int change) {
     if (flags == EnemyManager::COUNT_DEAD && field_0x80.Test(0xC)) {
         flags |= EnemyManager::COUNT_BY_PLAYER;
     }
-    SetAdapter *owner = m_enemy->m_set->fn_8017D788();
+    SetAdapter *owner = m_enemy->m_set->GetSetAdapter();
     EnemyGroup group = m_enemy->m_parameter->GetGroup();
     EnemyManager::Instance()->UpdateCounts(owner, group, flags);
 }

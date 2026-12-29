@@ -410,7 +410,7 @@ void EnemyBaseAI::fn_8019DC9C(CharCommand &command) {
         command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case CharCommand::TYPE_BIND:
-        if (g_gameState.clock.stageFrameCount - m_enemy->field_0xF8 < 10 &&
+        if (g_gameState.clock.stageFrameCount - m_enemy->m_appearanceFrame < 10 &&
             !m_enemy->m_status->fn_8017B83C()->Test(0xE) && !m_enemy->m_status->IsDead()) {
             m_enemy->m_status->fn_8017B83C()->Set(0xE);
             m_stateMachine.Unlock();
@@ -439,7 +439,7 @@ void EnemyBaseAI::fn_8019DC9C(CharCommand &command) {
             m_enemy->PlaySound(SE_SY47_HEALCANNON3);
         }
         if (!m_enemy->m_status->fn_8017B83C()->Test(0xD) && !recover.m_sender.expired()) {
-            SetAdapter *owner = m_enemy->m_set->fn_8017D788();
+            SetAdapter *owner = m_enemy->m_set->GetSetAdapter();
             if (owner != 0 && !owner->TestFlags(SetAdapter::FLAG_RECOVERY_SCORED)) {
                 owner->SetFlags(SetAdapter::FLAG_RECOVERY_SCORED);
                 boost::shared_ptr<CharInfo> sender = recover.m_sender.lock();
@@ -481,11 +481,11 @@ void EnemyBaseAI::fn_8019DC9C(CharCommand &command) {
             m_enemy->m_status->UpdateEnemyCounts(EnemyManager::COUNT_DEAD);
             m_enemy->m_status->fn_801A84DC();
             if (m_enemy->GetKind() == ENEMY_GUN_SOLDIER) {
-                m_enemy->m_set->fn_80187CB8();
+                m_enemy->m_set->DeactivateUntilOutOfRange();
             } else {
-                m_enemy->m_set->fn_8019B358();
+                m_enemy->m_set->DeactivateAndKeepState();
             }
-            m_enemy->m_set->fn_80180BE4();
+            m_enemy->m_set->RequestFinish();
         }
         command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
@@ -877,7 +877,7 @@ void EnemyAIState_EnemyBaseAI_Dead::Update() {
     case 0:
         if (m_ai->m_timer.IsExpired() || m_ai->m_enemy->m_status->fn_8017B700()) {
             m_ai->m_enemy->m_display->PlayDeathEffect();
-            m_ai->m_enemy->m_set->fn_80180BE4();
+            m_ai->m_enemy->m_set->RequestFinish();
             m_ai->m_step = 1;
         }
         break;

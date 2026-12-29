@@ -111,8 +111,8 @@ class BkChaos : public EnemyFlyerCommon {
     virtual int fn_8018019C() const;
     virtual int fn_8017FA78();
     virtual int fn_8019B4D0() const;
-    virtual void fn_8019B35C(SetAdapter *owner);
-    virtual void fn_8019B360(SetAdapter *owner);
+    virtual void ResetFromSetData(SetAdapter *owner);
+    virtual void LoadSetData(SetAdapter *owner);
 
     /* Non-virtual methods and members below have behaviour-inferred names. */
     /* Eases m_bodyScale towards a fifth of m_combinedCount: up by 3, down by 4 per unit of frame

@@ -102,15 +102,15 @@ class GunRobot : public EnemyWalker {
     virtual int fn_8017FA78();
     virtual int fn_8019B4D0() const;
     virtual int fn_80180C58() const;
-    virtual void fn_8019B360(SetAdapter *owner);
-    virtual void fn_8019B35C(SetAdapter *owner);
+    virtual void LoadSetData(SetAdapter *owner);
+    virtual void ResetFromSetData(SetAdapter *owner);
     virtual void fn_801A7FA0();
 
     int fn_801954DC(); // returns the word at 0x28C
     /* Matching workaround: this inline getter and its name are inferred. SetupDisplay loads
      * the weapon type at USA (GUPE8P) 0x80195AE0 before it builds the first EnemyWeapon
      * argument at 0x80195AEC. Reading the field directly moves the load after those calls,
-     * as in fn_8019B35C (0x80196018).
+     * as in ResetFromSetData (0x80196018).
      * Revisit if a build retains the getter. */
     int GetWeaponType() const {
         return m_setData.weaponType;

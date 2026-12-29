@@ -111,12 +111,12 @@ class GunBigfoot : public EnemyWalkerCommon {
     /* EnemyParaFunc slot 0x58; GunBigfoot's implementation (0x8028742C) returns MOTION_GUN_ATTACK.
      * The GunBigfootAI GunAttack and WaitActAttack states pass the result to EnemyStatFunc slot
      * 0x20. */
-    virtual int fn_8017FA78();                   // 0x278
-    virtual int fn_8019B4D0() const;             // 0x27C
-    virtual int fn_80180C58() const;             // 0x280
-    virtual float GetGravity() const;            // 0x284
-    virtual void fn_8019B35C(SetAdapter *owner); // 0x288
-    virtual void fn_8019B360(SetAdapter *owner); // 0x28C
+    virtual int fn_8017FA78();                        // 0x278
+    virtual int fn_8019B4D0() const;                  // 0x27C
+    virtual int fn_80180C58() const;                  // 0x280
+    virtual float GetGravity() const;                 // 0x284
+    virtual void ResetFromSetData(SetAdapter *owner); // 0x288
+    virtual void LoadSetData(SetAdapter *owner);      // 0x28C
 
     /* Keeps only bit 2 of m_missileIndex, rewinding to the start of its four-launcher group (name
      * inferred; membership inferred from its body and callers). */
@@ -154,7 +154,7 @@ class GunBigfoot : public EnemyWalkerCommon {
      * wrap-around; ResetMissileSlot rewinds it to the first launcher of its group of four (name
      * inferred). */
     /* 0x29C */ unsigned int m_missileIndex;
-    /* Set by fn_8019B360 for APPEAR_HOVERING and APPEAR_ZUTTO_HOVERING. GunBigfootAI's fn_8019D428
+    /* Set by LoadSetData for APPEAR_HOVERING and APPEAR_ZUTTO_HOVERING. GunBigfootAI's fn_8019D428
      * and fn_8019D1C8 choose their state by it; WaitHovering clears it when the enemy's
      * IsInBoundary accepts the target and appearType is APPEAR_HOVERING (name inferred). */
     /* 0x2A0 */ bool m_hovering;

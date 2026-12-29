@@ -5,39 +5,37 @@
 
 class SetAdapter;
 
-/* Original RTTI name. Ten virtual slots (all defined inline with trivial defaults matching the
- * base vtable at 0x8053A450, USA) and no virtual destructor. Method placeholders name the base
- * implementations; bool returns for slots 0x08/0x0C/0x28 follow callers (clrlwi. r0, r3, 24) and
- * TEnemySetBase's overrides. */
+/* Placement interface. The class name comes from RTTI. Method names are inferred from the
+ * overrides and callers. The base vtable at 0x8053A450 (USA) has ten methods and no destructor.
+ * TEnemySetTask tests the low byte returned by IsFinishRequested and IsDeactivated. */
 class EnemySetFunc {
   public:
-    /* 0x08 */ virtual bool fn_8018EBA0() {
+    /* 0x08 */ virtual bool IsFinishRequested() {
         return false;
     }
-    /* 0x0C */ virtual bool fn_8019B350() {
+    /* 0x0C */ virtual bool IsDeactivated() {
         return false;
     }
     // Defined in the class: the DOL keeps the BkWingLargeAI file's copy (0x80180BE4, USA), which
     // follows its first caller there; this class's vtable lists it.
-    /* 0x10 */ virtual void fn_80180BE4() {}
-    /* 0x14 */ virtual void fn_8019B358() {}
+    /* 0x10 */ virtual void RequestFinish() {}
+    /* 0x14 */ virtual void DeactivateAndKeepState() {}
     /* Defined in the class like slot 0x2C: the DOL keeps the GunSoldierAI file's copy
      * (0x80187CB8, USA), which follows its first caller there; this class's vtable (0x8053A450,
      * USA) lists it. */
-    /* 0x18 */ virtual void fn_80187CB8() {}
-    /* 0x1C */ virtual void fn_8019B35C(SetAdapter *) {}
-    /* 0x20 */ virtual void fn_8019B360(SetAdapter *) {}
-    /* 0x24 */ virtual void fn_8019B364(float) {}
+    /* 0x18 */ virtual void DeactivateUntilOutOfRange() {}
+    /* The enemy overrides reload the placement, set the pose and reset the controls. */
+    /* 0x1C */ virtual void ResetFromSetData(SetAdapter *) {}
+    /* 0x20 */ virtual void LoadSetData(SetAdapter *) {}
+    /* 0x24 */ virtual void UpdateSet(float) {}
     /* bool inferred: TEnemySetBase's override (0x8017B554, USA) returns a comparison without the
      * clrlwi this compiler adds when it converts a bool result to int. */
-    /* 0x28 */ virtual bool fn_8019B368() {
+    /* 0x28 */ virtual bool IsSetupComplete() {
         return false;
     }
-    /* Returns null in the base; EnemyTemplate's override returns TEnemySetTask's field_0x2C, its
-     * SetAdapter (the pointer return is inferred from that member's type). Defined in the class:
-     * the DOL keeps the EggPawn file's copy (0x8017D788, USA), after EggPawnBase's constructor,
-     * and the vtables of the bases that do not replace it list it. */
-    /* 0x2C */ virtual SetAdapter *fn_8017D788() {
+    /* EnemyTemplate returns the owner held by TEnemySetTask. The DOL keeps the base definition
+     * from EggPawn (0x8017D788, USA), just after EggPawnBase's constructor. */
+    /* 0x2C */ virtual SetAdapter *GetSetAdapter() {
         return 0;
     }
 };

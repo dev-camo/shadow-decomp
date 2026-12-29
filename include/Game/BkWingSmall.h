@@ -33,8 +33,8 @@ class BkWingSmallBase : public FlyerCommonBase {
     virtual void fn_80183AD4();
     virtual void fn_80183A58();
     virtual bool OnDisplayEvent(EnemyDisplayEvent *event);
-    virtual void fn_8019B35C(SetAdapter *owner);
-    virtual void fn_8019B360(SetAdapter *owner);
+    virtual void ResetFromSetData(SetAdapter *owner);
+    virtual void LoadSetData(SetAdapter *owner);
     virtual ScoreId GetScoreId();
     virtual void CreateRender();
     virtual void UpdateDisplay(float dt);

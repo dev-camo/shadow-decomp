@@ -215,8 +215,8 @@ GunBigfoot::~GunBigfoot() {
     }
 }
 
-void GunBigfoot::fn_8019B35C(SetAdapter *owner) {
-    fn_8019B360(owner);
+void GunBigfoot::ResetFromSetData(SetAdapter *owner) {
+    LoadSetData(owner);
     SetDisplayPose(GetPosition(), GetRotation());
     m_control->ResetCtrl();
 }
@@ -242,8 +242,8 @@ float GunBigfoot::GetGravity() const {
     return EnemyParamCommon::GetGravity();
 }
 
-void GunBigfoot::fn_8019B360(SetAdapter *owner) {
-    TEnemySetBase::fn_8019B360(owner);
+void GunBigfoot::LoadSetData(SetAdapter *owner) {
+    TEnemySetBase::LoadSetData(owner);
     owner->GetParams(&m_setData, sizeof(m_setData));
     switch (m_setData.appearType) {
     case APPEAR_DROP:

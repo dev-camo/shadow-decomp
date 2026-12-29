@@ -92,8 +92,8 @@ class BkGiant : public EnemyWalkerCommon {
     virtual int fn_8019B4D0() const;                                                        // 0x278
     virtual int fn_80180C58() const;                                                        // 0x27C
     virtual int fn_8019B4D8();                                                              // 0x280
-    virtual void fn_8019B35C(SetAdapter *owner);                                            // 0x284
-    virtual void fn_8019B360(SetAdapter *owner);                                            // 0x288
+    virtual void ResetFromSetData(SetAdapter *owner);                                       // 0x284
+    virtual void LoadSetData(SetAdapter *owner);                                            // 0x288
     virtual void fn_801A84DC();                                                             // 0x28C
 
     /* Matching workaround: this inline getter and its name are inferred. SetupDisplay loads

@@ -165,7 +165,7 @@ BkNinja::BkNinja() : EnemyWalkerCommon(ENEMY_BK_NINJA), m_weapon(0) {
 }
 
 BkNinja::~BkNinja() {
-    if (!m_enemy->m_set->fn_8018EBA0()) {
+    if (!m_enemy->m_set->IsFinishRequested()) {
         DestroyVehicle();
     }
     if (m_weapon != 0) {
@@ -235,8 +235,8 @@ bool BkNinja::WasInAir() {
     return EnemyStatusCommon::WasInAir();
 }
 
-void BkNinja::fn_8019B35C(SetAdapter *owner) {
-    fn_8019B360(owner);
+void BkNinja::ResetFromSetData(SetAdapter *owner) {
+    LoadSetData(owner);
     SetDisplayPose(GetPosition(), GetRotation());
     m_control->ResetCtrl();
 }
@@ -280,8 +280,8 @@ Vector3 BkNinja::FindPositionAround(const Vector3 &center, float radius) {
     return GetHomePosition();
 }
 
-void BkNinja::fn_8019B360(SetAdapter *owner) {
-    TEnemySetBase::fn_8019B360(owner);
+void BkNinja::LoadSetData(SetAdapter *owner) {
+    TEnemySetBase::LoadSetData(owner);
     owner->GetParams(&m_setData, sizeof(m_setData));
     if (m_setData.appearType != APPEAR_STAND) {
         GetPosition().x += m_setData.pos0X;
@@ -335,7 +335,7 @@ void BkNinja::SetupDisplay() {
         Vehicle::IsAvailable(Vehicle::Kind::AirSaucer)) {
         Vehicle::VehicleTask *task = Vehicle::CreateVehicle(Vehicle::Kind::AirSaucer);
         if (task != 0) {
-            task->fn_801B5D1C(m_set->fn_8017D788()->GetRangeWithMargin());
+            task->fn_801B5D1C(m_set->GetSetAdapter()->GetRangeWithMargin());
             task->fn_801B5D24(&GetPosition(), &GetRotation());
             m_vehicle = task->fn_8018DF2C();
             boost::shared_ptr<Vehicle::TVehicleBase> vehicle = m_vehicle.lock();

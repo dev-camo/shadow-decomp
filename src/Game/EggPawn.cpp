@@ -165,8 +165,8 @@ ScoreId EggPawnBase::GetScoreId() {
     return m_setData.haveShield != 0 ? SCORE_EGG_PAWN_SHIELD : SCORE_EGG_PAWN;
 }
 
-void EggPawnBase::fn_8019B360(SetAdapter *owner) {
-    TEnemySetBase::fn_8019B360(owner);
+void EggPawnBase::LoadSetData(SetAdapter *owner) {
+    TEnemySetBase::LoadSetData(owner);
     owner->GetParams(&m_setData, sizeof(m_setData));
     if (m_setData.appearType != 0) {
         GetPosition().x += m_setData.offsetPosX;
@@ -352,8 +352,8 @@ float EggPawnBase::GetMoveSpeed() const {
     return EnemyParamCommon::GetMoveSpeed();
 }
 
-void EggPawnBase::fn_8019B35C(SetAdapter *owner) {
-    fn_8019B360(owner);
+void EggPawnBase::ResetFromSetData(SetAdapter *owner) {
+    LoadSetData(owner);
     SetDisplayPose(GetPosition(), GetRotation());
     m_control->ResetCtrl();
 }

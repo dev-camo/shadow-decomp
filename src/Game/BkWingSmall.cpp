@@ -80,14 +80,14 @@ void BkWingSmallBase::PlayDamageEffect(const Vector3 &position, const Vector3 &d
     PlaySound(SE_EN064_BKFVOICE3);
 }
 
-void BkWingSmallBase::fn_8019B35C(SetAdapter *owner) {
-    fn_8019B360(owner);
+void BkWingSmallBase::ResetFromSetData(SetAdapter *owner) {
+    LoadSetData(owner);
     SetDisplayPose(GetPosition(), GetRotation());
     m_control->ResetCtrl();
 }
 
-void BkWingSmallBase::fn_8019B360(SetAdapter *owner) {
-    TEnemySetBase::fn_8019B360(owner);
+void BkWingSmallBase::LoadSetData(SetAdapter *owner) {
+    TEnemySetBase::LoadSetData(owner);
     owner->GetParams(&m_setData, sizeof(m_setData));
     fn_80193790(&m_setData);
 }

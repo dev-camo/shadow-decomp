@@ -171,7 +171,7 @@ inline Enemy::Enemy(EnemyKind kind)
     m_alpha = 0.0f;
     m_cameraTransparency = 1.0f;
     m_cameraTransparencyMask = 0;
-    field_0xF8 = 0;
+    m_appearanceFrame = 0;
     m_lastVoiceFrame = 0;
 }
 
@@ -240,7 +240,7 @@ BkSoldierBase::BkSoldierBase()
 }
 
 BkSoldierBase::~BkSoldierBase() {
-    if (!m_enemy->m_set->fn_8018EBA0()) {
+    if (!m_enemy->m_set->IsFinishRequested()) {
         fn_8018D2D0();
     }
     if (!m_shield.expired()) {
@@ -281,14 +281,14 @@ ScoreId BkSoldierBase::GetScoreId() {
     return m_setData.haveShield != 0 ? SCORE_BK_SOLDIER_SHIELD : SCORE_BK_SOLDIER;
 }
 
-void BkSoldierBase::fn_8019B35C(SetAdapter *owner) {
-    fn_8019B360(owner);
+void BkSoldierBase::ResetFromSetData(SetAdapter *owner) {
+    LoadSetData(owner);
     SetDisplayPose(GetPosition(), GetRotation());
     m_control->ResetCtrl();
 }
 
-void BkSoldierBase::fn_8019B360(SetAdapter *owner) {
-    TEnemySetBase::fn_8019B360(owner);
+void BkSoldierBase::LoadSetData(SetAdapter *owner) {
+    TEnemySetBase::LoadSetData(owner);
     owner->GetParams(&m_setData, sizeof(m_setData));
     // Keep each parameter inside its table range.
     if (m_setData.haveShield < 0) {
@@ -456,7 +456,7 @@ void BkSoldierBase::SetupDisplay() {
         Vehicle::IsAvailable(Vehicle::Kind::AirSaucer)) {
         Vehicle::VehicleTask *task = Vehicle::CreateVehicle(Vehicle::Kind::AirSaucer);
         if (task != 0) {
-            task->fn_801B5D1C(m_enemy->m_set->fn_8017D788()->GetRangeWithMargin());
+            task->fn_801B5D1C(m_enemy->m_set->GetSetAdapter()->GetRangeWithMargin());
             task->fn_801B5D24(&m_enemy->GetPosition(), &m_enemy->GetRotation());
             field_0x368 = task->fn_8018DF2C();
             boost::shared_ptr<Vehicle::TVehicleBase> vehicle = field_0x368.lock();

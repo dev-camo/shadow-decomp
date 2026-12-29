@@ -170,7 +170,7 @@ void BkWingLargeAI::CreateVehicle() {
     if (task != 0) {
         task->fn_801B5D24(&m_enemy->GetPosition(), &m_enemy->GetRotation());
         task->fn_801B5CE8();
-        SetAdapter *owner = m_enemy->m_set->fn_8017D788();
+        SetAdapter *owner = m_enemy->m_set->GetSetAdapter();
         if (owner != 0) {
             task->fn_801B5D1C(owner->GetRangeWithMargin());
         } else {
@@ -248,7 +248,7 @@ void EnemyAIState_BkWingLargeAI_DeadToAirWing::Update() {
     m_ai->m_enemy->GetRotation().z = LerpAngle(m_ai->m_enemy->GetRotation().z, 0.0f, 0.5f);
     if (m_ai->m_enemy->m_status->fn_8017B700()) {
         m_ai->CreateVehicle();
-        m_ai->m_enemy->m_set->fn_80180BE4();
+        m_ai->m_enemy->m_set->RequestFinish();
     }
 }
 

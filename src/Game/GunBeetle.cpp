@@ -299,9 +299,9 @@ void GunBeetleBase::UpdateDisplay(float dt) {
 
 /* Rereads the placement, then recreates the weapon for the WeaponType and the display parts when
  * the BodyType changed. */
-void GunBeetleBase::fn_8019B35C(SetAdapter *owner) {
+void GunBeetleBase::ResetFromSetData(SetAdapter *owner) {
     int previousBodyType = m_setData.bodyType;
-    fn_8019B360(owner);
+    LoadSetData(owner);
     SetDisplayPose(GetPosition(), GetRotation());
     m_control->ResetCtrl();
     if (m_weapon != 0) {
@@ -320,8 +320,8 @@ void GunBeetleBase::fn_8019B35C(SetAdapter *owner) {
     }
 }
 
-void GunBeetleBase::fn_8019B360(SetAdapter *owner) {
-    TEnemySetBase::fn_8019B360(owner);
+void GunBeetleBase::LoadSetData(SetAdapter *owner) {
+    TEnemySetBase::LoadSetData(owner);
     owner->GetParams(&m_setData, sizeof(m_setData));
     fn_80193790(&m_setData);
 }
