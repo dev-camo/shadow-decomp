@@ -3,7 +3,7 @@
  * first). */
 #include "Game/BossForceClear.h"
 
-BossForceClear::BossForceClear(Task *parent) : Task(parent), field_0x28(parent) {
+BossForceClear::BossForceClear(Task *parent) : Task(parent), m_bossTask(parent) {
     m_name = "ForceClear";
 }
 
@@ -12,6 +12,6 @@ BossForceClear::~BossForceClear() {}
 /* Does nothing. */
 void BossForceClear::Update(float dt) {}
 
-extern "C" bool fn_802DFA00(void) {
+bool BossForceClear::IsTriggered() {
     return false;
 }

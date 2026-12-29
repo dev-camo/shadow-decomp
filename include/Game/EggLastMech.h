@@ -647,7 +647,7 @@ class EggLastMech : public EnemyCharInfo, public boost::enable_shared_from_this<
     /* Set by SlotManager::SelectSlot and cleared on every update. */
     /* 0x105 */ bool m_slotSelectedThisFrame;
     /* Starts at 150; ApplyDamage subtracts the attack's damage and sets it to 0 when the result is
-     * below 0; Update sets it to 0 when fn_802DFA00 returns true. */
+     * below 0; Update sets it to 0 when BossForceClear::IsTriggered returns true. */
     /* 0x108 */ float m_health;
     /* Current event index (0 to 7), set by AIState::BeginEvent. */
     /* 0x10C */ EventId m_currentEvent;
