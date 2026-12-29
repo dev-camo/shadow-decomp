@@ -2,7 +2,7 @@
  * and file names inferred). Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
 #include "Game/AdvDigitFontLoader.h"
-#include "Game/UnkObject_80014534.h"
+#include "Game/TextureManager.h"
 #include "Game/UnkRasterCache_802E0514.h"
 
 AdvDigitFontLoader::AdvDigitFontLoader() : m_font(), m_txd(0) {}
@@ -16,7 +16,7 @@ bool AdvDigitFontLoader::Finalize() {
 }
 
 bool AdvDigitFontLoader::Load() {
-    m_txd = UnkObjectSingleton_80014534::Instance()->LoadTexDictionary("number.txd");
+    m_txd = TextureManagerSingleton::Instance()->LoadTexDictionaryFile("number.txd");
     if (m_txd == 0) {
         return false;
     }

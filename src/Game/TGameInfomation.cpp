@@ -19,7 +19,7 @@
 #include "Game/ItemIcon.h"
 #include "Game/MissionManager.h"
 #include "Game/UnkRasterCache_802E0514.h"
-#include "Game/UnkObject_80014534.h"
+#include "Game/TextureManager.h"
 #include "Game/TaskManager.h"
 #include "boost/weak_ptr.hpp"
 #include <cstdio>
@@ -44,7 +44,7 @@ TGameInfomation::TGameInfomation(Task *parent) : Task(parent) {
     if (!g_gameState.currentStage.isEvent) {
         if (g_numberTexDictionary == 0) {
             g_numberTexDictionary =
-                UnkObjectSingleton_80014534::Instance()->LoadTexDictionary("number.txd");
+                TextureManagerSingleton::Instance()->LoadTexDictionaryFile("number.txd");
         }
 
         if (!g_gameState.currentStage.isTwoPlayer) {

@@ -345,7 +345,7 @@ Game/ClumpUtility.cpp:
 	.sbss       start:0x805EF170 end:0x805EF188
 	.sdata2     start:0x805F2B28 end:0x805F2B58
 
-Game/fn_80039528.cpp:
+Game/TextureManager.cpp:
 	.text       start:0x80039550 end:0x800396F8
 	.sbss       start:0x805EF188 end:0x805EF190
 
@@ -5821,7 +5821,7 @@ Game/DebugDispSphere.cpp:
 	.sdata2     start:0x805FA1A8 end:0x805FA1B0
 	.sbss2      start:0x805FC5C0 end:0x805FC5C8
 
-Game/UnkVertexFormats_800144C8.cpp:
+Game/VertexFormats.cpp:
 	.text       start:0x802E2F84 end:0x802E30F0
 
 Game/GiGameOver.cpp:

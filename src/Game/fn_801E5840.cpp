@@ -50,7 +50,7 @@
 #include "Game/ItemIcon.h"
 #include "Game/MotionSystem.h"
 #include "Game/WeakListPool.h"
-#include "Game/UnkObject_80014534.h"
+#include "Game/TextureManager.h"
 #include "Game/EventPackList.h"
 #include "Game/PlayTime.h"
 #include "Game/Render.h"
@@ -93,7 +93,7 @@
 #include "Game/AudioManager.h"
 #include "Game/UnkString_8004F888.h"
 #include "Game/GadgetMultiTrigerManager.h"
-#include "Game/UnkVertexFormats_800144C8.h"
+#include "Game/VertexFormats.h"
 #include "Game/CollisionResultPool.h"
 #include "Game/CharaColliManager.h"
 #include "Game/CollisionManager.h"
@@ -160,7 +160,7 @@ extern "C" void CreateSingletons(void) {
     PathManager::Instance();
     RangeTrianglePoolSingleton::Instance();
     UnkLockSingleton::Instance();
-    UnkObjectSingleton_80014534::Instance();
+    TextureManagerSingleton::Instance();
     FadeManagerSingleton::Instance();
     FileManager::Instance();
     HandleListPoolSingleton::Instance();
@@ -171,7 +171,7 @@ extern "C" void CreateSingletons(void) {
     UnkObject_801E6488::Instance();
     CameraManager::Instance();
     CameraScreenManager::Instance();
-    UnkVertexFormatsSingleton_800144C8::Instance();
+    VertexFormatsSingleton::Instance();
     MotionSystem::Instance();
     TCsdSystem::Instance();
     EventPackListSingleton::Instance();

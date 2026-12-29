@@ -13,7 +13,7 @@
 #include "Game/PjsEventActionEffect.h"
 #include "Game/SetClumpWorld.h"
 #include "Game/GamePeripheral.h"
-#include "Game/UnkObject_80014534.h"
+#include "Game/TextureManager.h"
 #include "Game/UnkRasterCache_802E0514.h"
 #include "Game/TTextureChange.h"
 #include "Game/TTextureChangeManager.h"
@@ -173,8 +173,8 @@ void TPjsEventActionScene::OnTexturesLoaded(void *data, void *user) {
     scene->m_txd = dictionary;
     scene->m_loadState = LOAD_STATE_LOAD_TXD_FINISH;
     if (dictionary != 0) {
-        Singleton<UnkObject_80014534, CreateStatic<UnkObject_80014534> >::Instance()->SetFilterMode(
-            dictionary, 6);
+        TextureManagerSingleton::Instance()->ChangeTextureFilterMode(dictionary,
+                                                                     rwFILTERLINEARMIPLINEAR);
     }
 }
 
