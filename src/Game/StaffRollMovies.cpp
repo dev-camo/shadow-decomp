@@ -38,14 +38,14 @@ StaffRollMovies::StaffRollMovies(const StaffRollState *roll) {
     } else {
         BuildRoute4List(roll);
     }
-    fn_80036E78(s_movieFiles[m_current->movie], 0, NULL, NULL);
-    m_volume = fn_80036464(0.0f);
+    PlayMovie(s_movieFiles[m_current->movie], 0, NULL, NULL);
+    m_volume = SetMovieVolume(0.0f);
 }
 
 StaffRollMovies::~StaffRollMovies() {
     TMovieManager *player;
     StaffRollMovie *movie = m_head;
-    player = lbl_805EE0B0;
+    player = g_movieManager;
     if (movie != NULL) {
         while (movie != NULL) {
             StaffRollMovie *dead = movie;
@@ -65,8 +65,8 @@ void StaffRollMovies::Update(const StaffRollState *roll) {
 
 void StaffRollMovies::Draw(const StaffRollState *roll) {
     const s32 *position = s_moviePositions[roll->layout];
-    if (lbl_805EE0B0 != NULL) {
-        fn_80036570(position[0], position[1], 0.425f, 0.425f);
+    if (g_movieManager != NULL) {
+        DrawMovie(position[0], position[1], 0.425f, 0.425f);
     }
     DrawBorder(position[0], position[1], 0.425f);
     if (m_alpha < 1.0f) {
@@ -81,21 +81,21 @@ void StaffRollMovies::Draw(const StaffRollState *roll) {
 void StaffRollMovies::UpdatePlayback(const StaffRollState *roll) {
     if (m_current != NULL) {
         if (roll->page > m_current->lastPage) {
-            if (lbl_805EE0B0 != NULL) {
-                lbl_805EE0B0->Finish();
+            if (g_movieManager != NULL) {
+                g_movieManager->Finish();
             } else {
                 StaffRollMovie *next = m_current->next;
                 if (next == NULL) {
                     next = m_head;
                 }
-                if (fn_80036E78(s_movieFiles[next->movie], 0, NULL, NULL)) {
+                if (PlayMovie(s_movieFiles[next->movie], 0, NULL, NULL)) {
                     m_current = next;
                     m_volume = -1.0f;
                 }
             }
         }
         if (m_volume < 0.0f) {
-            m_volume = fn_80036464(0.0f);
+            m_volume = SetMovieVolume(0.0f);
         }
         float time = roll->pageElapsed;
         float fadeIn = roll->fadeInTime;

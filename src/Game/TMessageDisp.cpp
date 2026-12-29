@@ -398,7 +398,7 @@ bool TMessageDisp::DrawText(float x, float y, const u16 *text) {
     const u16 *p = text;
 
     /* Skip the shadow pass while the movie manager is active. */
-    if (lbl_805EE0B0 == NULL) {
+    if (g_movieManager == NULL) {
         s_drawCache.cursor = 0;
         RwRenderStateSet(rwRENDERSTATESRCBLEND, reinterpret_cast<void *>(rwBLENDZERO));
         RwRenderStateSet(rwRENDERSTATEDESTBLEND, reinterpret_cast<void *>(rwBLENDINVSRCCOLOR));

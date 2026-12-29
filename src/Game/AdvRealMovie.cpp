@@ -53,11 +53,11 @@ bool Phase::phaseImpl::Update() {
 bool Phase::phaseImpl::Draw() {
     switch (m_state) {
     case STATE_START:
-        if (lbl_805EE0B0 != 0) {
+        if (g_movieManager != 0) {
             m_state = STATE_PLAYING;
             SaveData::Instance()->SetAudioFlag("Op.sfd");
-            fn_80036244();
-        } else if (fn_80036E78("Op.sfd", 0, 0, 0)) {
+            ResumeMovie();
+        } else if (PlayMovie("Op.sfd", 0, 0, 0)) {
             m_state = STATE_PLAYING;
             SaveData::Instance()->SetAudioFlag("Op.sfd");
         } else {
@@ -66,13 +66,13 @@ bool Phase::phaseImpl::Draw() {
         break;
 
     case STATE_PLAYING: {
-        TMovieManager *mgr = lbl_805EE0B0;
+        TMovieManager *mgr = g_movieManager;
         if (mgr != 0) {
             if (IsMenuButtonPressed(MENU_BUTTON_START, 4)) {
                 mgr->Finish();
                 m_state = STATE_FINISHED;
             } else {
-                fn_80036570(0, 0, 1.0f, 1.0f);
+                DrawMovie(0, 0, 1.0f, 1.0f);
             }
         } else {
             m_state = STATE_FINISHED;

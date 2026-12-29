@@ -85,7 +85,7 @@ StageMovie::StageMovie(const char *path)
 }
 
 StageMovie::~StageMovie() {
-    if (lbl_805EE0B0 != 0) {
+    if (g_movieManager != 0) {
         GetMovieManager()->Finish();
     }
     MessageManager *manager = MessageManager::Instance();
@@ -94,7 +94,7 @@ StageMovie::~StageMovie() {
 
 /* Name inferred; original 8-byte helper at USA 0x802D2D38 called by ~StageMovie and Update. */
 static TMovieManager *GetMovieManager() {
-    return lbl_805EE0B0;
+    return g_movieManager;
 }
 
 StageBase::EndMode::Id StageMovie::Update() {
@@ -121,7 +121,7 @@ StageBase::EndMode::Id StageMovie::Update() {
         return StageBase::EndMode::Running;
 
     case STATE_PLAYING:
-        if (lbl_805EE0B0 != 0) {
+        if (g_movieManager != 0) {
             if ((!m_unskippable &&
                  GamePeripheralSingleton::Instance()->IsPressed(4, PadState::BUTTON_START)) ||
                 m_forceStop) {
@@ -153,10 +153,10 @@ void StageMovie::RequestExit() {
 }
 
 void StageMovie::Draw(RednerDrawArgs & /* args */) {
-    if (lbl_805EE0B0 != 0) {
-        fn_80036570(0, 0, 1.0f, 1.0f);
-        if (lbl_805EE0B0 != 0) {
-            m_curFrame = lbl_805EE0B0->m_frame.frmid;
+    if (g_movieManager != 0) {
+        DrawMovie(0, 0, 1.0f, 1.0f);
+        if (g_movieManager != 0) {
+            m_curFrame = g_movieManager->m_frame.frmid;
             m_subtitles->Update(m_prevFrame, m_curFrame);
             m_prevFrame = m_curFrame;
         }
@@ -165,7 +165,7 @@ void StageMovie::Draw(RednerDrawArgs & /* args */) {
 
 bool StageMovie::StartMovie() {
     std::sscanf(m_filename, "E%04d.sfd", &m_eventId);
-    if (fn_80036E78(m_filename, 0, 0, 0)) {
+    if (PlayMovie(m_filename, 0, 0, 0)) {
         SaveData::Instance()->SetAudioFlag(m_filename);
     } else {
         return false;

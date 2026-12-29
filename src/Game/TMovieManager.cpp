@@ -24,8 +24,8 @@
 
 using SonicteamUSA::System::Camera::CameraScreenManager;
 
-/* The player and the parameters it was created with (placeholder name; one static instance). */
-struct UnkMovieWork_80571188 {
+/* The player and the parameters it was created with (name inferred; one static instance). */
+struct MovieWork {
     /* 0x000 */ MWPLY ply;
     /* 0x004 */ MwsfdInitPrm initParam;
     /* 0x024 */ MwsfdCrePrm createParam;
@@ -33,16 +33,20 @@ struct UnkMovieWork_80571188 {
     /* 0x058 */ MwsfdFrmObj frame; /* a copy of the last frame, like TMovieManager::m_frame */
     /* 0x0E8 */ void *work;        /* the player's work area, allocated with AllocateMemory */
     /* 0x0EC */ char path[0x20];
-    /* 0x10C */ s32 field_0x10C;   /* cleared by fn_8003727C, otherwise unused here */
-    /* 0x110 */ s32 field_0x110;   /* set to 1 by fn_8003727C, otherwise unused here */
-    /* 0x114 */ void *field_0x114; /* released with FreeMemory by the task's destructor */
+    /* 0x10C */ s32 field_0x10C; /* cleared by InitializeMovieSystem, otherwise unused here */
+    /* 0x110 */ s32 field_0x110; /* set to 1 by InitializeMovieSystem, otherwise unused here */
+    /* The work area for Dolby Digital sound, always null here. The PS2 release (SLUS-21261)
+     * allocates it when s_usesDolbyDigital is set and hands it to the player (0x2AF408-0x2AF454).
+     * An unstripped PS2 binary of Sonic Heroes has the names of the functions that it calls:
+     * mwPlyGetDolbyDigitalWorkSize, mwPlyAttachDolbyDigital and mwPlySetDolbyDigitalCh. */
+    /* 0x114 */ void *dolbyDigitalWork;
     /* 0x118 */ u8 field_0x118[0x120 - 0x118];
 };
-CHECK_SIZEOF(UnkMovieWork_80571188, 0x120);
+CHECK_SIZEOF(MovieWork, 0x120);
 
-/* What each size mode asks of the player (placeholder name; member names inferred). The first
- * seven words are copied into the player's creation parameters. */
-struct UnkMovieSizeMode_804AB138 {
+/* What each size mode asks of the player (names inferred). The first seven words are copied into
+ * the player's creation parameters. */
+struct MovieSizeMode {
     /* 0x00 */ Sint32 compoMode;
     /* 0x04 */ Sint32 ftype;
     /* 0x08 */ Sint32 maxBps;
@@ -52,9 +56,9 @@ struct UnkMovieSizeMode_804AB138 {
     /* 0x18 */ Sint32 maxStm;
     /* 0x1C */ Sint32 rasterCount; /* how many textures of TMovieManager::m_rasters are used */
 };
-CHECK_SIZEOF(UnkMovieSizeMode_804AB138, 0x20);
+CHECK_SIZEOF(MovieSizeMode, 0x20);
 
-static const UnkMovieSizeMode_804AB138 s_sizeModes[3] = {
+static const MovieSizeMode s_sizeModes[3] = {
     {MWSFD_COMPO_OPAQ, MWSFD_FTYPE_SFD, 3500000, 640, 480, 2, 2, 1},
     {MWSFD_COMPO_OPAQ, MWSFD_FTYPE_SFD, 3000000, 256, 256, 2, 1, 1},
     {MWSFD_COMPO_OPAQ, MWSFD_FTYPE_SFD, 2000000, 128, 128, 2, 1, 1},
@@ -64,18 +68,19 @@ static const char *s_name = "TMovieManager";
 
 static RwRaster *s_currentRaster; /* the texture with the newest frame, null before the first */
 static Task *s_parentTask;
-TMovieManager *lbl_805EE0B0;
+TMovieManager *g_movieManager;
 static int s_sizeMode;
 static bool s_initialized;
 static int s_refreshMode;
-static float s_savedVolume; /* the volume fn_8003636C saved, -1.0f if the movie had ended */
-static bool lbl_805EE0C4;   /* fn_80036E78 clears field_0x114 of the work when this is false */
-static UnkMovieWork_80571188 s_work;
+static float s_savedVolume; /* the volume PauseMovie saved, -1.0f if the movie had ended */
+/* Set by PlayMovie while the sound mode is surround, but not for the movies of the staff roll. */
+static bool s_usesDolbyDigital;
+static MovieWork s_work;
 
 inline TMovieManager::TMovieManager(Task *parent, TMovieManagerCallback callback, void *callbackArg)
     : Task(parent), m_finishAtEnd(true) {
     m_name = s_name;
-    lbl_805EE0B0 = this;
+    g_movieManager = this;
     s_currentRaster = NULL;
     memset(m_rasters, 0, sizeof(m_rasters));
     m_rasterIndex = 0;
@@ -88,7 +93,7 @@ inline TMovieManager::TMovieManager(Task *parent, TMovieManagerCallback callback
 #endif
 }
 
-bool fn_8003727C(Task *parent, int refreshMode) {
+bool InitializeMovieSystem(Task *parent, int refreshMode) {
     memset(&s_work, 0, sizeof(s_work));
     s_work.ply = NULL;
     s_work.field_0x110 = 1;
@@ -110,43 +115,42 @@ bool fn_8003727C(Task *parent, int refreshMode) {
     initParam->dec_svr = MWSFD_DEC_SVR_IDLE;
     mwPlyInitSfdFx(initParam);
     s_parentTask = parent;
-    lbl_805EE0B0 = NULL;
-    s_work.field_0x114 = NULL;
+    g_movieManager = NULL;
+    s_work.dolbyDigitalWork = NULL;
     s_initialized = true;
     return true;
 }
 
-void fn_8003723C(void) {
-    if (lbl_805EE0B0 != NULL) {
-        lbl_805EE0B0->Finish();
+void FinalizeMovieSystem(void) {
+    if (g_movieManager != NULL) {
+        g_movieManager->Finish();
     }
     mwPlyFinishSfdFx();
     s_initialized = false;
 }
 
-bool fn_80036E78(const char *path, int sizeMode, TMovieManagerCallback callback,
-                 void *callbackArg) {
+bool PlayMovie(const char *path, int sizeMode, TMovieManagerCallback callback, void *callbackArg) {
     FileManager *fileManager = FileManager::Instance();
     if (!fileManager->m_exists(path)) {
         return false;
     }
     /* Task::Finish only marks a running movie task, so its destructor runs later, after the new
-     * player is in s_work: it then destroys the new player and clears lbl_805EE0B0. Callers must
-     * not start a movie while one plays (unchecked; AdvRealMovie checks lbl_805EE0B0 first). */
+     * player is in s_work: it then destroys the new player and clears g_movieManager. Callers must
+     * not start a movie while one plays (unchecked; AdvRealMovie checks g_movieManager first). */
     if (s_initialized == true) {
-        fn_8003723C();
+        FinalizeMovieSystem();
         if (IsPal50Hz()) {
-            fn_8003727C(s_parentTask, 1);
+            InitializeMovieSystem(s_parentTask, 1);
         } else {
-            fn_8003727C(s_parentTask, 0);
+            InitializeMovieSystem(s_parentTask, 0);
         }
     }
     if (AdvReal::StaffRoll::StaffRollTask::IsFinished() == 0) {
-        lbl_805EE0C4 = false;
+        s_usesDolbyDigital = false;
     } else if (g_gameState.soundMode.mode == SOUND_MODE_SURROUND) {
-        lbl_805EE0C4 = true;
+        s_usesDolbyDigital = true;
     } else {
-        lbl_805EE0C4 = false;
+        s_usesDolbyDigital = false;
     }
 
     s_sizeMode = sizeMode;
@@ -173,8 +177,8 @@ bool fn_80036E78(const char *path, int sizeMode, TMovieManagerCallback callback,
     }
     s_work.ply = ply;
     strcpy(s_work.path, path);
-    if (!lbl_805EE0C4) {
-        s_work.field_0x114 = NULL;
+    if (!s_usesDolbyDigital) {
+        s_work.dolbyDigitalWork = NULL;
     }
     mwPlyStartFname(ply, s_work.path);
     new TMovieManager(s_parentTask, callback, callbackArg);
@@ -194,14 +198,14 @@ TMovieManager::~TMovieManager() {
         }
     }
     s_currentRaster = NULL;
-    if (s_work.field_0x114 != NULL) {
-        FreeMemory(s_work.field_0x114);
-        s_work.field_0x114 = NULL;
+    if (s_work.dolbyDigitalWork != NULL) {
+        FreeMemory(s_work.dolbyDigitalWork);
+        s_work.dolbyDigitalWork = NULL;
     }
 #if !defined(VERSION_GUPE8P)
     g_gameState.frameTime.noFrameWait = m_savedNoFrameWait;
 #endif
-    lbl_805EE0B0 = NULL;
+    g_movieManager = NULL;
 }
 
 void TMovieManager::Update(float dt) {
@@ -292,8 +296,8 @@ void TMovieManager::UploadFrame(MwsfdFrmObj *frame) {
     }
 }
 
-bool fn_80036570(int x, int y, float scaleX, float scaleY) {
-    if (lbl_805EE0B0 != NULL) {
+bool DrawMovie(int x, int y, float scaleX, float scaleY) {
+    if (g_movieManager != NULL) {
         RwRaster *const raster = s_currentRaster;
         /* The current camera must be set (unchecked). */
         RwRaster *frameBuffer = RwEngineInstance->curCamera->frameBuffer;
@@ -301,7 +305,7 @@ bool fn_80036570(int x, int y, float scaleX, float scaleY) {
             float width = frameBuffer->width;
             float height = frameBuffer->height;
             RwIm2DVertex vertices[4];
-            memcpy(vertices, lbl_805EE0B0->m_vertices, sizeof(vertices));
+            memcpy(vertices, g_movieManager->m_vertices, sizeof(vertices));
             width *= scaleX;
             height *= scaleY;
             vertices[0].x = x;
@@ -326,7 +330,7 @@ bool fn_80036570(int x, int y, float scaleX, float scaleY) {
 }
 
 /* The player's output volume runs from -960 (silent) to 0 (full) in steps of 0.1 dB. */
-float fn_80036464(float volume) {
+float SetMovieVolume(float volume) {
     MwsfdStat stat = mwPlyGetStat(s_work.ply);
     if (stat != MWSFD_STAT_PLAYEND && stat != MWSFD_STAT_ERROR) {
         Sint32 previous = mwPlyGetOutVol(s_work.ply);
@@ -344,30 +348,30 @@ float fn_80036464(float volume) {
     return -1.0f;
 }
 
-void fn_8003636C(void) {
-    if (lbl_805EE0B0 != NULL) {
+void PauseMovie(void) {
+    if (g_movieManager != NULL) {
         MwsfdStat stat = mwPlyGetStat(s_work.ply);
         if (stat != MWSFD_STAT_PLAYEND && stat != MWSFD_STAT_ERROR &&
             mwPlyIsPause(s_work.ply) == FALSE) {
             mwPlyPause(s_work.ply, 1);
-            s_savedVolume = fn_80036464(0.0f);
+            s_savedVolume = SetMovieVolume(0.0f);
         }
     }
 }
 
-void fn_80036244(void) {
-    if (lbl_805EE0B0 != NULL) {
+void ResumeMovie(void) {
+    if (g_movieManager != NULL) {
         MwsfdStat stat = mwPlyGetStat(s_work.ply);
         if (stat != MWSFD_STAT_PLAYEND && stat != MWSFD_STAT_ERROR &&
             mwPlyIsPause(s_work.ply) != FALSE) {
             mwPlyPause(s_work.ply, 0);
-            fn_80036464(s_savedVolume);
+            SetMovieVolume(s_savedVolume);
         }
     }
 }
 
-BOOL fn_800361D8(void) {
-    if (lbl_805EE0B0 != NULL) {
+BOOL IsMoviePaused(void) {
+    if (g_movieManager != NULL) {
         MwsfdStat stat = mwPlyGetStat(s_work.ply);
         if (stat != MWSFD_STAT_PLAYEND && stat != MWSFD_STAT_ERROR &&
             mwPlyIsPause(s_work.ply) != FALSE) {

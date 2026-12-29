@@ -7,17 +7,17 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-/* Called by the TMovieManager destructor with the argument given to fn_80036E78 (type inferred:
- * the destructor passes the stored argument as the only argument). */
+/* Called by the TMovieManager destructor with the argument given to PlayMovie (type inferred: the
+ * destructor passes the stored argument as the only argument). */
 typedef void (*TMovieManagerCallback)(void *arg);
 
 /* TMovieManager (class name from RTTI; vtable at USA (GUPE8P) 0x8051CDDC), the task that shows a
- * Sofdec movie: fn_80036E78 creates the player and this task, Update decodes the current frame
- * into a ring of textures, and fn_80036570 draws the newest texture as a screen quad. There is one
- * instance at a time (lbl_805EE0B0). */
+ * Sofdec movie: PlayMovie creates the player and this task, Update decodes the current frame into a
+ * ring of textures, and DrawMovie draws the newest texture as a screen quad. There is one instance
+ * at a time (g_movieManager). */
 class TMovieManager : public Task {
   public:
-    /* Inline (expanded in fn_80036E78, no out-of-line copy). Japan (GUPJ8P) and PAL (GUPP8P) also
+    /* Inline (expanded in PlayMovie, no out-of-line copy). Japan (GUPJ8P) and PAL (GUPP8P) also
      * save g_gameState.frameTime.noFrameWait and set it, so that the game does not wait for its
      * frame period while the movie plays (meaning of the flag from UpdateFrameTime); the destructor
      * restores it. */
@@ -44,7 +44,7 @@ class TMovieManager : public Task {
     /* the last frame shown (name inferred) */
     /* 0x0A0 (USA) / 0x0A8 (JP/PAL) */ MwsfdFrmObj m_frame;
 };
-/* The size fn_80036E78 allocates (0x8003714C in USA). */
+/* The size PlayMovie allocates (0x8003714C in USA). */
 #if defined(VERSION_GUPE8P)
 CHECK_SIZEOF(TMovieManager, 0x130);
 #else
@@ -52,37 +52,36 @@ CHECK_SIZEOF(TMovieManager, 0x138);
 #endif
 
 /* The TMovieManager instance, or null when no movie plays (defined in TMovieManager.cpp). */
-extern TMovieManager *lbl_805EE0B0;
+extern TMovieManager *g_movieManager;
 
-/* The functions below keep placeholder names; the behaviour comes from their bodies. fn_80036E78,
- * fn_80036570, fn_8003636C, fn_80036244 and fn_80036464 use the player that fn_8003727C prepared
- * and fn_80036E78 created, so fn_8003727C must have run first (unchecked). */
-extern "C" {
+/* The names of the functions below are inferred from their bodies. PlayMovie needs the library that
+ * InitializeMovieSystem prepared, and SetMovieVolume the player that PlayMovie created (both
+ * unchecked). DrawMovie, PauseMovie, ResumeMovie and IsMoviePaused do nothing while no movie
+ * plays. */
 /* Prepares the Sofdec library for a display refresh rate of 50 Hz (refreshMode 1) or 59.94 Hz
  * (any other value) and makes parent the parent of later movie tasks. Returns true. */
-bool fn_8003727C(Task *parent, int refreshMode);
+bool InitializeMovieSystem(Task *parent, int refreshMode);
 /* Finishes the movie task, if any, and shuts the Sofdec library down. */
-void fn_8003723C(void);
+void FinalizeMovieSystem(void);
 /* Starts playing the SFD file path (NUL-terminated, at most 31 characters) with size mode
  * sizeMode (0 to 2: up to 640x480, 256x256 or 128x128 pixels) and creates the movie task, which
  * calls callback with callbackArg when it is destroyed (callback may be null). Returns false when
  * the file does not exist or the player cannot be created. It must not be called while a movie
  * plays: the old task is only marked finished, and when it is destroyed it destroys the new
  * player (unchecked). */
-bool fn_80036E78(const char *path, int sizeMode, TMovieManagerCallback callback, void *callbackArg);
+bool PlayMovie(const char *path, int sizeMode, TMovieManagerCallback callback, void *callbackArg);
 /* Draws the newest movie frame scaled by scaleX and scaleY with its top left corner at (x, y).
  * Returns false when there is no movie or no frame yet. */
-bool fn_80036570(int x, int y, float scaleX, float scaleY);
+bool DrawMovie(int x, int y, float scaleX, float scaleY);
 /* Sets the movie's volume (0.0f silent to 1.0f full, unchecked) and returns the previous one in the same
  * scale, or returns -1.0f when the movie has ended or failed. */
-float fn_80036464(float volume);
-/* Pauses a playing movie and silences it, saving its volume for fn_80036244. */
-void fn_8003636C(void);
-/* Resumes a paused movie with the volume fn_8003636C saved. */
-void fn_80036244(void);
+float SetMovieVolume(float volume);
+/* Pauses a playing movie and silences it, saving its volume for ResumeMovie. */
+void PauseMovie(void);
+/* Resumes a paused movie with the volume PauseMovie saved. */
+void ResumeMovie(void);
 /* Returns whether a movie is paused (and has neither ended nor failed). Its one caller tests the
  * whole result word, so it returns BOOL. */
-BOOL fn_800361D8(void);
-}
+BOOL IsMoviePaused(void);
 
 #endif

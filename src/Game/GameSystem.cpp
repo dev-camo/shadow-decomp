@@ -204,9 +204,9 @@ bool fn_801E2234(void) {
     AudioManager::Instance()->CreateADXTask();
 
     if (g_gameState.refreshRate == 50) {
-        fn_8003727C(TaskManager::Instance()->GetTaskRoot(TaskRoot::Scene), 1);
+        InitializeMovieSystem(TaskManager::Instance()->GetTaskRoot(TaskRoot::Scene), 1);
     } else {
-        fn_8003727C(TaskManager::Instance()->GetTaskRoot(TaskRoot::Scene), 0);
+        InitializeMovieSystem(TaskManager::Instance()->GetTaskRoot(TaskRoot::Scene), 0);
     }
 
     UnkObject_801E59B8::Instance()->ChangeMode(UnkObject_801E59B8::MODE_WAITINIT);
@@ -252,7 +252,7 @@ bool fn_801E2234(void) {
 /* Shuts the game's systems down and returns true. */
 bool fn_801E21E4(void) {
     Rt2dClose();
-    fn_8003723C();
+    FinalizeMovieSystem();
     FinalizeFade();
     AudioManager::Instance()->DestroyADXTask();
     AudioManager::Instance()->ReleaseCommonSE();
@@ -363,7 +363,7 @@ void UpdateFrameTime(void) {
     now = RsMicroTimer();
     u64 elapsed = RoundUpToPeriod(now, period) - start;
 
-    if (lbl_805EE0B0 != 0) {
+    if (g_movieManager != 0) {
         mwPlySwitchToIdle();
     }
 

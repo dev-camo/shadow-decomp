@@ -28,13 +28,13 @@ class Phase : public AdvBase {
      * true. */
     virtual bool Update();
     /* Advances opening-movie ("Op.sfd") playback (always returns 1; requires m_impl non-null):
-     * - STATE_START: if lbl_805EE0B0 is already live, enters STATE_PLAYING, records "Op.sfd" in the
-     *   save data (SaveData::SetAudioFlag), and calls fn_80036244(); otherwise launches "Op.sfd"
-     *   via fn_80036E78("Op.sfd", 0, 0, 0) and enters STATE_PLAYING (recording "Op.sfd" there too)
-     *   on success or STATE_FINISHED on failure.
-     * - STATE_PLAYING: while lbl_805EE0B0 is live, finishes it and enters STATE_FINISHED if
+     * - STATE_START: if g_movieManager is already live, enters STATE_PLAYING, records "Op.sfd" in
+     *   the save data (SaveData::SetAudioFlag), and calls ResumeMovie(); otherwise launches
+     *   "Op.sfd" via PlayMovie("Op.sfd", 0, 0, 0) and enters STATE_PLAYING (recording "Op.sfd"
+     *   there too) on success or STATE_FINISHED on failure.
+     * - STATE_PLAYING: while g_movieManager is live, finishes it and enters STATE_FINISHED if
      *   IsMenuButtonPressed(MENU_BUTTON_START, 4) returns true, otherwise renders the frame via
-     *   fn_80036570(0, 0, 1.0f, 1.0f); once lbl_805EE0B0 is null, enters STATE_FINISHED.
+     *   DrawMovie(0, 0, 1.0f, 1.0f); once g_movieManager is null, enters STATE_FINISHED.
      * - STATE_FINISHED: no-op. */
     virtual bool Draw();
 

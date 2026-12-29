@@ -109,8 +109,8 @@ void phaseImpl::Draw(RednerDrawArgs & /* args */) {
         break;
 
     case STATE_PLAYING:
-        if (lbl_805EE0B0 != 0) {
-            TMovieManager *mgr = lbl_805EE0B0;
+        if (g_movieManager != 0) {
+            TMovieManager *mgr = g_movieManager;
             DrawMovieStat("frmid", mgr->m_frame.frmid, -13);
             DrawMovieStat("width", mgr->m_frame.width, -12);
             DrawMovieStat("height", mgr->m_frame.height, -11);
