@@ -68,7 +68,7 @@ SlotSwitch::SlotSwitch(EggLastMech *mech, int index)
     m_model->SetAlpha(1.0f);
     m_reelClump = static_cast<RpClump *>(resources->GetData(RESOURCE_BOSS, s_modelFiles[m_index]));
 
-    m_target = fn_801E72DC(0x400);
+    m_target = Target::Create(0x400);
     m_target->SetFacingLimit(std::cos(ToRadians(80.0f)));
     m_target->SetFlags(1);
 

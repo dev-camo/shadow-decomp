@@ -208,7 +208,7 @@ bool StageManager::stageInitialize() {
         LandManager::Instance()->s_worldTable[0].disp);
 
     Task *stageParent = TaskManager::Instance()->GetTaskRoot(TaskRoot::PostManager);
-    fn_801E769C(stageParent);
+    TargetManageTask::Create(stageParent);
     Weapon::Bullet::CreateBulletManagerTask(stageParent);
     MissionManager::Instance()->Initialize(stageParent, g_gameState.currentStage.GetStage());
     CreatePlayerPostManager(stageParent);

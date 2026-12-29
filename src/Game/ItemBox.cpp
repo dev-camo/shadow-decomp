@@ -131,7 +131,7 @@ ItemBox::ItemBox(Type type, float delay) {
 
     LoadIcon();
 
-    m_target = fn_801E7128(boost::weak_ptr<CharInfo>(m_charInfo), 0xC90);
+    m_target = Target::Create(boost::weak_ptr<CharInfo>(m_charInfo), 0xC90);
     m_target->SetRange(MetersToUnits(5.0f));
 
     m_state = STATE_START;
@@ -141,7 +141,7 @@ ItemBox::ItemBox(Type type, float delay) {
 }
 
 ItemBox::~ItemBox() {
-    fn_801E7108(m_target);
+    Target::Release(m_target);
 }
 
 void ItemBox::Update(float dt) {

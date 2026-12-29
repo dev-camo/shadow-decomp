@@ -41,7 +41,7 @@ void Approach::Finalize(Type::Id) {
 /* Ends, by changing back to the control UserInput, when the target or its character info no longer
  * exists, when the status bit OnGround is clear or when m_time, after adding dt, has reached 1.
  * Otherwise it takes the vector from the player's position to the point that the target gives for
- * that position (fn_801E73EC), clears its y, normalises it (Vector3::Normalize) and sends the
+ * that position (GetClosestPoint), clears its y, normalises it (Vector3::Normalize) and sends the
  * player an AccelerateInputCommand with half of it (the command is null when its allocation fails).
  * When the dot product of the normalised vector and the player's vector from PlayerBase::GetForward
  * is at least 0.966 and the character info that the player touches
@@ -63,7 +63,7 @@ void Approach::Update(float dt) {
     boost::shared_ptr<Target> target = m_target.lock();
     boost::shared_ptr<CharInfo> targetInfo = m_targetInfo.lock();
 
-    Vector3 direction = target->fn_801E73EC(&m_player->m_position) - m_player->m_position;
+    Vector3 direction = target->GetClosestPoint(&m_player->m_position) - m_player->m_position;
     direction.y = 0.0f;
     direction.Normalize();
     float dot = Dot(direction, m_player->GetForward());

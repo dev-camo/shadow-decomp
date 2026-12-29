@@ -53,7 +53,7 @@ SetHintCollision::SetHintCollision(Task *parent, SetAdapter *owner) : Gadget(par
 }
 
 SetHintCollision::~SetHintCollision() {
-    fn_801E7108(m_target);
+    Target::Release(m_target);
 }
 
 void SetHintCollision::UpdateBody(float dt) {
@@ -177,24 +177,24 @@ void SetHintCollision::CreateTarget() {
 
     switch (m_params.flag) {
     case TARGET_FLAG_H:
-        m_target = fn_801E72DC(0x200000);
+        m_target = Target::Create(0x200000);
         break;
     case TARGET_FLAG_D:
-        m_target = fn_801E72DC(0x400000);
+        m_target = Target::Create(0x400000);
         break;
     case TARGET_FLAG_E:
         break;
     case TARGET_FLAG_HD:
-        m_target = fn_801E72DC(0x600000);
+        m_target = Target::Create(0x600000);
         break;
     case TARGET_FLAG_HE:
-        m_target = fn_801E72DC(0x200000);
+        m_target = Target::Create(0x200000);
         break;
     case TARGET_FLAG_DE:
-        m_target = fn_801E72DC(0x400000);
+        m_target = Target::Create(0x400000);
         break;
     case TARGET_FLAG_HDE:
-        m_target = fn_801E72DC(0x600000);
+        m_target = Target::Create(0x600000);
         break;
     case TARGET_FLAG_NONE:
     default:

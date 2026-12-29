@@ -41,7 +41,8 @@ SuctionPillar::SuctionPillar(Task *parent, SetAdapter *owner) : Gadget(parent, o
     m_model->EnableCollisionSetting(0, m_charInfo);
 
     for (int i = 0; i < 2; i++) {
-        m_targets[i] = fn_801E7128(boost::weak_ptr<CharInfo>(m_charInfo), Target::Status::Vacuum);
+        m_targets[i] =
+            Target::Create(boost::weak_ptr<CharInfo>(m_charInfo), Target::Status::Vacuum);
         m_targets[i]->SetRange(s_objectRange);
     }
 
@@ -60,7 +61,7 @@ SuctionPillar::SuctionPillar(Task *parent, SetAdapter *owner) : Gadget(parent, o
 
 SuctionPillar::~SuctionPillar() {
     for (int i = 0; i < 2; i++) {
-        fn_801E7108(m_targets[i]);
+        Target::Release(m_targets[i]);
     }
     fn_8034DB60(m_commandObject);
 }

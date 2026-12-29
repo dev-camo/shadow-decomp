@@ -708,7 +708,7 @@ bool DevilDoomCtrlUnit_Bit::Appear() {
             attack->m_damageCallback = GetDamageCallback();
         }
     }
-    m_target = fn_801E72DC(0x800);
+    m_target = Target::Create(0x800);
 
     /* Starts at the nearest of the three points of the boss's model, with an effect at each. */
     MotionTransform *transform;

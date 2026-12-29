@@ -74,9 +74,9 @@ Helicopter::Helicopter(Task *parent, SetAdapter *owner) : Gadget(parent, owner),
         CharCommandHandler(boost::bind(&Helicopter::OnCommand, this, _1));
     ReadOwner(owner);
 
-    m_target = fn_801E7128(boost::weak_ptr<CharInfo>(m_charInfo), 0xA800);
-    m_barTargetA = fn_801E7128(boost::weak_ptr<CharInfo>(m_charInfo), 0x8400);
-    m_barTargetB = fn_801E7128(boost::weak_ptr<CharInfo>(m_charInfo), 0x8400);
+    m_target = Target::Create(boost::weak_ptr<CharInfo>(m_charInfo), 0xA800);
+    m_barTargetA = Target::Create(boost::weak_ptr<CharInfo>(m_charInfo), 0x8400);
+    m_barTargetB = Target::Create(boost::weak_ptr<CharInfo>(m_charInfo), 0x8400);
 
     m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "HELICOPTER.BIN");
     m_model->CreateModel(0, 0);

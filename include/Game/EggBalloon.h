@@ -165,9 +165,9 @@ class SetEggBalloon : public PathObject {
      * flag, moves every angle towards 0 by at most half a degree. Update calls it only when
      * fn_80169CD0 returned false; otherwise the angles keep their values. */
     void Aim();
-    /* Keeps the frames 0x1E and 0x14 of the model as m_dropFrames, the frames 10 of the shot
-     * parts of the given set as m_shotFrames and the frames 1-6 as m_sightFrames, and replaces
-     * each target with a new one (fn_801E72DC(0x2800)). The model pointer is not tested. */
+    /* Keeps the frames 0x1E and 0x14 of the model as m_dropFrames, the frames 10 of the shot parts
+     * of the given set as m_shotFrames and the frames 1-6 as m_sightFrames, and replaces each
+     * target with a new one (Target::Create(0x2800)). The model pointer is not tested. */
     void FindFrames(int set);
     /* STAGE_DAMAGE_25 releases the frames, the targets and both particle controls, switches the
      * model (not tested for null) to its second set, finds the frames of set 1 and, when there is a
@@ -179,7 +179,7 @@ class SetEggBalloon : public PathObject {
      * one's modelling matrix to m_aimMatrices; the found frames are not tested. */
     void FindMatrixFrames(int set);
 
-    /* Clears the drop and shot frame pointers and releases the six targets (fn_801E7108). */
+    /* Clears the drop and shot frame pointers and releases the six targets (Target::Release). */
     void ReleaseFrames() {
         for (int i = 0; i < 2; i++) {
             m_dropFrames[i] = 0;
@@ -188,7 +188,7 @@ class SetEggBalloon : public PathObject {
             m_shotFrames[i] = 0;
         }
         for (int i = 0; i < 6; i++) {
-            fn_801E7108(m_targets[i]);
+            Target::Release(m_targets[i]);
         }
     }
 

@@ -139,7 +139,7 @@ HeavyDog0410CtrlUnit_Mine::HeavyDog0410CtrlUnit_Mine(HeavyDog0410VarParam *param
         }
     }
 
-    m_target = fn_801E7128(boost::weak_ptr<CharInfo>(m_charInfo), 0x2C00);
+    m_target = Target::Create(boost::weak_ptr<CharInfo>(m_charInfo), 0x2C00);
 }
 
 /* Takes each clone out of its world and destroys it, and releases the Target, the probe and the

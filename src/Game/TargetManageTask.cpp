@@ -1,9 +1,9 @@
-/* TargetManageTask, TargetList and TargetSearchList (class names from RTTI) and the target manager
- * that fn_80060058 returns, with the std::list, std::vector and boost::bind copies they use. The
- * file name is inferred from the task class. Definitions are in reverse address order (deferred
- * inlining emits functions last-defined first). The predicates below are the functions that the
- * TargetSearchList filters bind; std::remove_if removes the entries for which they return true.
- * Their names are inferred from what they do. */
+/* TargetManageTask, TargetList and TargetSearchList (class names from RTTI) and TargetManager, with
+ * the std::list, std::vector and boost::bind copies they use. The file name is inferred from the
+ * task class. Definitions are in reverse address order (deferred inlining emits functions
+ * last-defined first). The predicates below are the functions that the TargetSearchList filters
+ * bind; std::remove_if removes the entries for which they return true. Their names are inferred
+ * from what they do. */
 #include "Game/TargetManageTask.h"
 #include "Game/DebugDisp.h"
 #include "Game/CharaColliManager.h"
@@ -14,10 +14,11 @@ using Sonicteam::System::Geometry::Sphere;
 
 typedef const boost::weak_ptr<Target> *TargetEntry;
 
-/* Stores the squared distance from position to the target's point (its first virtual function,
- * see Target) in field_0x4. */
+/* Stores the squared distance from position to the target's point (its first virtual function, see
+ * Target) in m_distanceSquared. */
 static void StoreDistance(TargetEntry entry, const Vector3 &position) {
-    entry->lock()->field_0x4 = (entry->lock()->fn_801E73EC(&position) - position).LengthSquared();
+    entry->lock()->m_distanceSquared =
+        (entry->lock()->GetClosestPoint(&position) - position).LengthSquared();
 }
 
 static bool IsInactive(TargetEntry entry) {
@@ -25,7 +26,7 @@ static bool IsInactive(TargetEntry entry) {
 }
 
 static bool IsOutOfRange(TargetEntry entry, float rangeSquared) {
-    return entry->lock()->field_0x4 > rangeSquared;
+    return entry->lock()->m_distanceSquared > rangeSquared;
 }
 
 /* Targets with bit 1 clear pass from any direction. Otherwise, compare the direction from
@@ -35,7 +36,7 @@ static bool IsNotFacing(TargetEntry entry, const Vector3 &position) {
     if (!target->TestFlags(2)) {
         return false;
     }
-    Vector3 direction = (position - target->fn_801E73EC(&position)).Normalized();
+    Vector3 direction = (position - target->GetClosestPoint(&position)).Normalized();
     float dot = Dot(direction, target->m_direction);
     return dot < target->GetFacingLimit();
 }
@@ -62,7 +63,7 @@ static bool IsOtherCategory(TargetEntry entry, CharInfo::Category category) {
  * target's point is greater than limit. */
 static bool IsOutsideCone(TargetEntry entry, const Vector3 &position, const Vector3 &direction,
                           float limit) {
-    Vector3 offset = entry->lock()->fn_801E73EC(&position) - position;
+    Vector3 offset = entry->lock()->GetClosestPoint(&position) - position;
     return !(Dot(direction, offset.Normalized()) > limit);
 }
 
@@ -124,13 +125,13 @@ boost::weak_ptr<Target> TargetSearchList::FindNearest(const Vector3 &position) {
     if (!target) {
         nearestDistance = 999999.9f;
     } else {
-        nearestDistance = (target->fn_801E73EC(&position) - position).LengthSquared();
+        nearestDistance = (target->GetClosestPoint(&position) - position).LengthSquared();
     }
 
     for (++it; it != m_end; ++it) {
         target = (*it)->lock();
         if (target) {
-            float distance = (target->fn_801E73EC(&position) - position).LengthSquared();
+            float distance = (target->GetClosestPoint(&position) - position).LengthSquared();
             if (nearestDistance > distance) {
                 nearestDistance = distance;
                 nearest = *it;
@@ -177,22 +178,22 @@ void TargetSearchList::ExcludeCharacter(const boost::weak_ptr<CharInfo> &info) {
     }
 }
 
-UnkTargetManager_80060058::UnkTargetManager_80060058() : m_debugDraw(false) {}
+TargetManager::TargetManager() : m_debugDraw(false) {}
 
-UnkTargetManager_80060058::~UnkTargetManager_80060058() {}
+TargetManager::~TargetManager() {}
 
-int UnkTargetManager_80060058::GetTargetCount() const {
+int TargetManager::GetTargetCount() const {
     return static_cast<int>(m_list.m_targets.size());
 }
 
-void UnkTargetManager_80060058::AddTarget(boost::shared_ptr<Target> target) {
+void TargetManager::AddTarget(boost::shared_ptr<Target> target) {
     if (!(target->m_flags & 0x800000)) {
         target->m_flags |= 0x800000;
         m_list.m_targets.push_back(boost::weak_ptr<Target>(target));
     }
 }
 
-void UnkTargetManager_80060058::RemoveExpiredTargets() {
+void TargetManager::RemoveExpiredTargets() {
     typedef std::list<boost::weak_ptr<Target> >::iterator iterator;
     iterator it = m_list.m_targets.begin();
     while (it != m_list.m_targets.end()) {
@@ -204,7 +205,7 @@ void UnkTargetManager_80060058::RemoveExpiredTargets() {
     }
 }
 
-TargetSearchList *UnkTargetManager_80060058::CreateSearchList() {
+TargetSearchList *TargetManager::CreateSearchList() {
     TargetSearchList *list = new TargetSearchList(m_list);
     list->m_end = std::remove_if(list->m_entries.begin(), list->m_entries.end(), IsInactive);
     return list;
@@ -221,13 +222,13 @@ static void DrawTarget(boost::weak_ptr<Target> target) {
 }
 
 void TargetManageTask::Update(float dt) {
-    UnkTargetManager_80060058 *manager = UnkTargetManager_80060058::Instance();
+    TargetManager *manager = TargetManager::Instance();
     if (manager->m_debugDraw) {
         std::for_each(manager->m_list.m_targets.begin(), manager->m_list.m_targets.end(),
                       DrawTarget);
     }
 }
 
-extern "C" TargetManageTask *fn_801E769C(Task *parent) {
+TargetManageTask *TargetManageTask::Create(Task *parent) {
     return new TargetManageTask(parent);
 }

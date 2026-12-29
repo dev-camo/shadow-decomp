@@ -78,10 +78,10 @@ DefenseSystem::DefenseSystem(Task *parent, SetAdapter *owner)
     m_charInfo = CreateGadgetCharInfo(CharInfo::ID_DEFENSE_SYSTEM, CharInfo::CATEGORY_GADGET);
     ReadOwner(owner);
 
-    m_target = fn_801E7128(m_charInfo, 0xA400);
+    m_target = Target::Create(m_charInfo, 0xA400);
     m_targets.reserve(kTargetCount);
     for (u32 i = 0; i < kTargetCount; i++) {
-        m_targets.push_back(fn_801E7128(m_charInfo, 0x8800));
+        m_targets.push_back(Target::Create(m_charInfo, 0x8800));
     }
 
     m_missionTarget = GiMissionTarget::Create(Mission::Type::Dark, 0);

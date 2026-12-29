@@ -19,8 +19,8 @@ class Npc;
  * kinds it looks for. Holds a Pimpl object (Impl, name inferred) at 0x18 (0x18 bytes) allocated in
  * the constructor. Preconditions: npc passed to the constructor must be non-null, and the impl
  * allocation must succeed (its Init is called without a null check). Update needs a live target
- * manager from UnkTargetManager_80060058::Instance() and a successful TargetSearchList allocation
- * from CreateSearchList(). */
+ * manager from TargetManager::Instance() and a successful TargetSearchList allocation from
+ * CreateSearchList(). */
 class NpcTarget : public PlayerTargetBase {
   public:
     class Impl;

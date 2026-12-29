@@ -190,14 +190,14 @@ CircusBall::CircusBall(Task *parent, SetAdapter *owner) : Gadget(parent, owner) 
 
 CircusBall::~CircusBall() {
     fn_8016952C(m_handle);
-    fn_801E7108(m_object);
+    Target::Release(m_object);
 }
 
 void CircusBall::StartCollision() {
     m_model->EnableCollisionSetting("ball", boost::weak_ptr<CharInfo>(m_charInfo));
     m_model->m_collisionCallback =
         ColliDetectCallback(boost::bind(&CircusBall::OnCollision, this, _1));
-    m_object = fn_801E72DC(0x400);
+    m_object = Target::Create(0x400);
 }
 
 void CircusBall::UpdateBody(float dt) {

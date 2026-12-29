@@ -84,7 +84,7 @@ StoneStatue::StoneStatue(Task *parent, SetAdapter *owner)
         }
     }
 
-    m_object = fn_801E7128(boost::weak_ptr<CharInfo>(m_charInfo), 0x2400);
+    m_object = Target::Create(boost::weak_ptr<CharInfo>(m_charInfo), 0x2400);
     m_object->SetFlags(1);
     UpdateModelMatrix();
 

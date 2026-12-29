@@ -192,7 +192,7 @@ extern "C" void CreateSingletons(void) {
     RenderLevelManager::Instance();
     SaveData::Instance();
     UnkObject_801E59B8::Instance();
-    UnkTargetManager_80060058::Instance();
+    TargetManager::Instance();
     TaskManager::Instance();
     UnkRegistry_8010A458::Instance();
     Singleton<CsdProjectCache, CreateStatic<CsdProjectCache> >::Instance();

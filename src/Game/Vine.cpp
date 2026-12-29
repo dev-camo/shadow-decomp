@@ -141,12 +141,12 @@ Vine::Vine(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_models[MODEL_VINE]->ForAllParts(fn_80169E8C, &search);
     m_launchFrame = search.frame;
 
-    m_target = fn_801E72DC(0x800);
+    m_target = Target::Create(0x800);
     UpdateModelMatrix();
 }
 
 Vine::~Vine() {
-    fn_801E7108(m_target);
+    Target::Release(m_target);
     DeleteSequences();
 }
 

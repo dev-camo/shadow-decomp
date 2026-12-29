@@ -129,7 +129,7 @@ LockonTarget::~LockonTarget() {
 }
 
 bool LockonTarget::IsValid() {
-    return fn_801E7094(m_target);
+    return Target::IsEnabled(m_target);
 }
 
 void LockonTarget::UpdateMarkReference(const Vector3 &referencePos) {
@@ -361,7 +361,7 @@ void LockonBaseImpl::SetDebugColor(const ColorARGB &color) {
 
 void LockonBaseImpl::DefaultSearch() {
     boost::shared_ptr<TargetSearchList> searchList;
-    searchList.reset(UnkTargetManager_80060058::Instance()->CreateSearchList());
+    searchList.reset(TargetManager::Instance()->CreateSearchList());
     Vector3 dir = (m_ray.end - m_ray.start).Normalized();
     searchList->KeepFlags(0x1800);
     /* cos(20 degrees): keep targets within a 20-degree cone about the search ray. */

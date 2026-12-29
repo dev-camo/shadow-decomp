@@ -16,6 +16,9 @@
  * stores "TargetManager" in m_name. */
 class TargetManageTask : public Task {
   public:
+    /* Creates the task under parent (name inferred). */
+    static TargetManageTask *Create(Task *parent);
+
     TargetManageTask(Task *parent) : Task(parent) {
         m_name = "TargetManager";
     }
@@ -66,8 +69,8 @@ class TargetSearchList {
     void ExcludeCharacter(const boost::weak_ptr<CharInfo> &info);
     /* Removes the entries that lock to the same Target as target. */
     void ExcludeTarget(const boost::weak_ptr<Target> &target);
-    /* Removes the targets for which the dot product of the normalised direction from position
-     * to the target's point (see fn_801E8DE0) with direction is not greater than limit. */
+    /* Removes the targets for which the dot product of the normalised direction from position to
+     * the target's closest point with direction is not greater than limit. */
     void KeepInCone(const Vector3 &position, const Vector3 &direction, float limit);
     /* Removes the targets whose character info has expired or is of another category. */
     void KeepCategory(CharInfo::Category category);
@@ -78,8 +81,8 @@ class TargetSearchList {
     /* Removes the targets that have bit 1 of m_flags set and fail the direction test at
      * 0x801E9014; targets without bit 1 are kept. */
     void KeepFacing(const Vector3 &position);
-    /* Stores each kept target's squared distance to position in its field_0x4, then removes the
-     * targets with field_0x4 greater than range * range. */
+    /* Stores each kept target's squared distance to position in its m_distanceSquared, then removes
+     * the targets whose squared distance is greater than range * range. */
     void KeepInRange(const Vector3 &position, float range);
     /* Returns the kept target nearest to position (an empty weak pointer when none is kept). When
      * the first kept entry has expired it starts from the squared distance 999999.9f and replaces
@@ -101,12 +104,12 @@ class TargetSearchList {
 };
 CHECK_SIZEOF(TargetSearchList, 0x14);
 
-/* The target manager (placeholder class name: it has no RTTI), whose one instance Instance()
- * constructs on the first call. */
-class UnkTargetManager_80060058 : public Sonicteam::System::Singleton<UnkTargetManager_80060058> {
+/* The target manager (class name inferred from the name "TargetManager" of its task; it has no
+ * RTTI). */
+class TargetManager : public Sonicteam::System::Singleton<TargetManager> {
   public:
-    UnkTargetManager_80060058();
-    ~UnkTargetManager_80060058();
+    TargetManager();
+    ~TargetManager();
 
     /* The E3 2005 prototype (G9SJ8P) calls this from the target debug screen for the
      * registration count and the selector. Its body at 0x8024E3E0 reads the list size at
@@ -129,14 +132,9 @@ class UnkTargetManager_80060058 : public Sonicteam::System::Singleton<UnkTargetM
     /* 0x04 */ TargetList m_list;
 
   private:
-    UnkTargetManager_80060058(const UnkTargetManager_80060058 &);
-    UnkTargetManager_80060058 &operator=(const UnkTargetManager_80060058 &);
+    TargetManager(const TargetManager &);
+    TargetManager &operator=(const TargetManager &);
 };
-CHECK_SIZEOF(UnkTargetManager_80060058, 0x14);
-
-extern "C" {
-/* Creates the task under parent (behaviour from its body). */
-TargetManageTask *fn_801E769C(Task *parent);
-}
+CHECK_SIZEOF(TargetManager, 0x14);
 
 #endif

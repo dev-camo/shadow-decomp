@@ -56,7 +56,7 @@ Switch::Switch(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_type(
         attack->m_damageCallback = AttackCallback(boost::bind(&Switch::OnDamage, this, _1));
     }
 
-    m_target = fn_801E72DC(0x800);
+    m_target = Target::Create(0x800);
     m_comId = 0;
     ReadOwner(m_owner);
     UpdateModelMatrix();
@@ -64,7 +64,7 @@ Switch::Switch(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_type(
 }
 
 Switch::~Switch() {
-    fn_801E7108(m_target);
+    Target::Release(m_target);
 }
 
 void Switch::UpdateBody(float dt) {

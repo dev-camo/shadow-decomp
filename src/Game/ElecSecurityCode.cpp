@@ -82,7 +82,7 @@ ElecSecurityCode::ElecSecurityCode(s32 type, const Vector3 &position,
     m_model = new GadgetModelInfo(RESOURCE_STAGE_GADGET, "SECURITY.BIN");
     m_model->CreateModel(m_type, 0);
     m_model->EnableCollisionSetting(m_type, boost::weak_ptr<CharInfo>(m_charInfo));
-    m_target = fn_801E7128(boost::weak_ptr<CharInfo>(m_charInfo), 0x10C00);
+    m_target = Target::Create(boost::weak_ptr<CharInfo>(m_charInfo), 0x10C00);
     m_attack = m_model->CreateAttack(m_type);
 
     if (boost::shared_ptr<CharaColliAttack> attack = m_attack.lock()) {
@@ -110,7 +110,7 @@ ElecSecurityCode::~ElecSecurityCode() {
         m_model = 0;
     }
 
-    fn_801E7108(m_target);
+    Target::Release(m_target);
 }
 
 bool ElecSecurityCode::Update(float dt) {

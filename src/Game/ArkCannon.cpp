@@ -49,10 +49,10 @@ ArkCannon::ArkCannon(Task *parent, SetAdapter *owner)
     m_name = s_name;
     m_charInfo = CreateGadgetCharInfo(CharInfo::ID_ARK_CANNON, CharInfo::CATEGORY_GADGET);
     InitFromOwner(owner);
-    m_object = fn_801E7128(boost::weak_ptr<CharInfo>(m_charInfo), 0xA400);
+    m_object = Target::Create(boost::weak_ptr<CharInfo>(m_charInfo), 0xA400);
     m_objects.reserve(kObjectCount);
     for (u32 i = 0; i < kObjectCount; i++) {
-        m_objects.push_back(fn_801E7128(boost::weak_ptr<CharInfo>(m_charInfo), 0x8800));
+        m_objects.push_back(Target::Create(boost::weak_ptr<CharInfo>(m_charInfo), 0x8800));
     }
     m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "ARKCANNON.BIN");
     SetupModel();

@@ -83,7 +83,7 @@ CityBombSmall::CityBombSmall(Task *parent, SetAdapter *owner)
         }
     }
 
-    m_target = fn_801E7128(m_charInfo, 0xA480);
+    m_target = Target::Create(m_charInfo, 0xA480);
     if (g_gameState.currentStage.stage == Stage::City2) {
         m_missionTarget = GiMissionTarget::Create(Mission::Type::Hero, 0);
         m_missionTarget->SetFarDistance(s_object2FarDistance);

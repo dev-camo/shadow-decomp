@@ -61,12 +61,12 @@ BAMine::BAMine(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
         attack->m_damageCallback = AttackCallback(boost::bind(&BAMine::OnDamage, this, _1));
     }
 
-    m_target = fn_801E7128(m_charInfo, 0x880);
+    m_target = Target::Create(m_charInfo, 0x880);
     UpdateModelMatrix();
 }
 
 BAMine::~BAMine() {
-    fn_801E7108(m_target);
+    Target::Release(m_target);
 }
 
 void BAMine::UpdateBody(float dt) {

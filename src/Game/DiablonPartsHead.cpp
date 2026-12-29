@@ -23,7 +23,7 @@ Head::Head(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon, Matrix3
     m_headEffect = diablon->m_effect->RequestEffect(rootMatrix, 0xC);
     m_chargeEffectId = 0x1E;
     m_chargeEffect = diablon->m_effect->RequestEffect(rootMatrix, m_chargeEffectId);
-    m_target = fn_801E7128(boost::weak_ptr<CharInfo>(diablon), 0x12C00);
+    m_target = Target::Create(boost::weak_ptr<CharInfo>(diablon), 0x12C00);
 }
 
 /* Deactivates both effects while they have not expired (their locked pointers are trusted to be

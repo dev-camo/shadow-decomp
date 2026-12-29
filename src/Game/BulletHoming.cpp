@@ -229,7 +229,7 @@ Weapon::Bullet::BulletPosition Homing::AdvanceMotion(const Weapon::Bullet::Bulle
     if (m_target.get() != 0 && m_target->IsValid()) {
         boost::shared_ptr<Target> target(m_target->GetTarget().lock());
         if (target.get() != 0) {
-            Vector3 targetPos(target->fn_801E73EC(&motion.position));
+            Vector3 targetPos(target->GetClosestPoint(&motion.position));
             next.velocity =
                 SteerDirection(motion.velocity, targetPos - motion.position, m_rotateSpeed * dt);
             next.velocity.Normalize();

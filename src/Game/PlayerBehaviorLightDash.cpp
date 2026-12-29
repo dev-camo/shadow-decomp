@@ -71,7 +71,7 @@ void LightDash::Initialize(Type::Id, const InitializeArgs &) {
     m_player->m_status.Set(PlayerStatus::BehaviorAttack);
     m_player->m_attack->Start(Attack::KIND_DASH);
     m_target = m_player->m_target->GetNearestTarget();
-    m_targetPos = m_target.lock()->fn_801E73EC(&m_player->m_position);
+    m_targetPos = m_target.lock()->GetClosestPoint(&m_player->m_position);
     m_dir = (m_targetPos - m_player->m_position).Normalized();
     m_lastDistance = 0.0f;
 #if !defined(VERSION_GUPE8P)
@@ -99,7 +99,7 @@ void LightDash::Update(float dt) {
         target.reset();
     }
     if (target.get() != 0) {
-        m_targetPos = target->fn_801E73EC(&m_player->m_position);
+        m_targetPos = target->GetClosestPoint(&m_player->m_position);
     }
 
     Vector3 toTarget = (m_targetPos - m_player->m_position).Normalized();
@@ -133,7 +133,7 @@ void LightDash::Update(float dt) {
                 break;
             }
             target = m_target.lock();
-            Vector3 nextPos = target->fn_801E73EC(&pos);
+            Vector3 nextPos = target->GetClosestPoint(&pos);
             dir = m_dir = (nextPos - pos).Normalized();
             m_lastDistance = Distance(nextPos, pos);
             m_targetPos = nextPos;
@@ -172,7 +172,7 @@ boost::weak_ptr<Target> LightDash::FindNextTarget(const Vector3 &position,
         m_player->m_target->FindTargetInCone(origin, direction, coneLimit, 8);
     boost::shared_ptr<Target> target = found.lock();
     if (target.get() != 0 && target->TestFlags(1)) {
-        Vector3 targetPos = target->fn_801E73EC(&origin);
+        Vector3 targetPos = target->GetClosestPoint(&origin);
         if (Distance(targetPos, origin) < s_searchRange) {
             return target;
         }

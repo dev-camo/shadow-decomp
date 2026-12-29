@@ -108,7 +108,7 @@ Meteors::Meteors(Task *task, const Vector3 &position, const Angle3 &rotation,
     m_charInfo = CreateGadgetCharInfo(CharInfo::ID_METEORS, CharInfo::CATEGORY_GADGET);
     m_charInfo->m_position = position;
     m_charInfo->m_rotation = rotation;
-    m_target = fn_801E72DC(0xA800);
+    m_target = Target::Create(0xA800);
     m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "METEORS.BIN");
     m_model->CreateModel(0, 0);
     m_model->EnableMaterialSetting(0);

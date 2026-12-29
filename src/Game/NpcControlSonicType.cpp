@@ -211,7 +211,7 @@ AttackJump::~AttackJump() {
 }
 
 void AttackJump::Update(float dt) {
-    if (!fn_801E7094(m_target)) {
+    if (!Target::IsEnabled(m_target)) {
         Finish();
         return;
     }
@@ -405,13 +405,13 @@ void NpcSonicType::UpdateTarget(float dt) {
         TargetKind kind = TARGET_NONE;
         u32 flags = target->m_flags;
         if (flags & 0x18) {
-            if (DistanceSquared(target->fn_801E73EC(&m_npc->m_position), m_npc->m_position) <
+            if (DistanceSquared(target->GetClosestPoint(&m_npc->m_position), m_npc->m_position) <
                 2500.0f) {
                 kind = TARGET_OBJECT;
             }
         } else if (flags & 0x600000) {
             float distSq =
-                DistanceSquared(target->fn_801E73EC(&m_npc->m_position), m_npc->m_position);
+                DistanceSquared(target->GetClosestPoint(&m_npc->m_position), m_npc->m_position);
             float radius = target->m_range;
             if (distSq < radius * radius) {
                 kind = TARGET_OBJECT;
@@ -419,8 +419,8 @@ void NpcSonicType::UpdateTarget(float dt) {
         } else if (flags & 0x70000) {
             if (m_npc->m_character != CHARACTER_MARIA && NpcManager::Instance()->m_canAttack &&
                 GetRemainingEnemyCount(m_npc->GetMissionType()) != 1) {
-                if (DistanceSquared(target->fn_801E73EC(&m_npc->m_position), m_npc->m_position) <
-                    10000.0f) {
+                if (DistanceSquared(target->GetClosestPoint(&m_npc->m_position),
+                                    m_npc->m_position) < 10000.0f) {
                     kind = TARGET_ENEMY;
                     m_flags.Set(FLAG_ENEMY_NEAR);
                 }
@@ -474,15 +474,15 @@ void NpcSonicType::WatchPlayer(float) {
                 new WatchJump(m_npc, player, delay);
             }
         }
-        if (!fn_801E7094(m_target) && player->m_status.Test(Player::PlayerStatus::FastRun)) {
+        if (!Target::IsEnabled(m_target) && player->m_status.Test(Player::PlayerStatus::FastRun)) {
             m_state = STATE_RUN;
         }
     }
 }
 
 void NpcSonicType::UpdateTargetPoint() {
-    if (fn_801E7094(m_target)) {
-        m_point = m_target.lock()->fn_801E73EC(&m_npc->m_position);
+    if (Target::IsEnabled(m_target)) {
+        m_point = m_target.lock()->GetClosestPoint(&m_npc->m_position);
         return;
     }
     if (m_npc->IsActive()) {
@@ -524,7 +524,7 @@ void NpcSonicType::UpdateTargetPoint() {
 }
 
 void NpcSonicType::UpdateState(float dt) {
-    if (fn_801E7094(m_target)) {
+    if (Target::IsEnabled(m_target)) {
         UpdateStateWithTarget(dt);
     } else if (m_npc->IsActive()) {
         UpdateStateActive(dt);
@@ -713,7 +713,7 @@ void NpcSonicType::MoveToPoint() {
     if (m_npc->m_status.Test(Player::PlayerStatus::OnGround)) {
         if (m_flags.Test(FLAG_ENEMY_NEAR)) {
             minLength = 1.0f;
-        } else if (fn_801E7094(m_target)) {
+        } else if (Target::IsEnabled(m_target)) {
             minLength = 0.85f;
         }
     }

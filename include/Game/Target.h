@@ -8,12 +8,12 @@
 #include "layout_check.h"
 
 class CharInfo;
-class UnkTargetManager_80060058;
+class TargetManager;
 
 /* Target (class name from the RTTI record at 0x805E8D78, with no bases): the 0x38-byte object that
- * fn_801E72DC creates. Gadgets keep it in a shared_ptr and move it with their position. Its
- * constructors (0x801E7490, 0x801E752C) set the vtable at 0x8053DBA8 and initialise the position,
- * m_direction, m_range, m_facingLimit, the character pointer and the flag word. */
+ * Create makes. Gadgets keep it in a shared_ptr and move it with their position. Its constructors
+ * (0x801E7490, 0x801E752C) set the vtable at 0x8053DBA8 and initialise the position, m_direction,
+ * m_range, m_facingLimit, the character pointer and the flag word. */
 class Target {
   public:
     /* Bits of m_flags. A vacuum weapon finds its targets by this one (USA (GUPE8P) 0x80239604), and
@@ -24,15 +24,30 @@ class Target {
         enum { Vacuum = 0x80 };
     };
 
+    /* Creates a target with these flags, enters it in the target manager and returns it. The second
+     * form keeps the character info in m_info. The names of Create, Release and IsEnabled are
+     * inferred; the North American Xbox release calls them without an object (0x5F920, 0x5F9F0,
+     * 0x182400, 0x5FAD0). */
+    static boost::shared_ptr<Target> Create(int flags);
+    static boost::shared_ptr<Target> Create(const boost::weak_ptr<CharInfo> &info, int flags);
+    /* Resets the shared pointer; many gadgets call it from their destructors. */
+    static void Release(boost::shared_ptr<Target> &target);
+    /* Whether the target exists and bit 0 of its flags is set. An existing target is used without a
+     * null test. */
+    static bool IsEnabled(const boost::weak_ptr<Target> &target);
+    /* The deleter of the shared pointers that Create returns: deletes the target and removes it
+     * from the target manager (name inferred). */
+    static void Delete(Target *target);
+
     Target(int flags);
     Target(const boost::weak_ptr<CharInfo> &info, int flags);
     /* The vtable slots in their original order: 0x801E73EC, then the destructor 0x801E7434.
-     * fn_801E73EC returns a copy of the position (behaviour inferred from its body; name unknown).
-     * Target's body does not use the point; LineTarget's override (0x801E2C4C) passes it on to
-     * GetClosestPointOnSegment as the point to compare with its segment, and fn_8005751C forwards
-     * the bullet's motion position to this slot (0x800575A0). The pointer form and the const are
-     * inferred. */
-    virtual Vector3 fn_801E73EC(const Vector3 *point);
+     * GetClosestPoint returns the point of the target that is closest to the given one (name
+     * inferred). A Target is a point, so its body returns a copy of the position and does not use
+     * the argument; LineTarget's override (0x801E2C4C) passes it on to GetClosestPointOnSegment.
+     * The callers pass their own position, as fn_8005751C does with the bullet's (0x800575A0). The
+     * pointer form and the const are inferred. */
+    virtual Vector3 GetClosestPoint(const Vector3 *point);
     virtual ~Target();
 
     /* Returns a copy of m_position (name inferred). This and SetDirection are members in the North
@@ -101,7 +116,7 @@ class Target {
     /* The target monitor of the E3 2005 prototype (G9SJ8P, 0x80242744) prints the members from 0x08
      * to 0x24 as "Pos", "Dir", "Range" and "DirRang" and m_flags as "Status"; the names m_direction
      * and m_range are inferred from these labels. */
-    /* 0x04 */ float field_0x4; /* Squared distance (see TargetSearchList) */
+    /* 0x04 */ float m_distanceSquared; /* set by TargetSearchList::KeepInRange */
     /* 0x08 */ Vector3 m_position;
     /* 0x14 */ Vector3 m_direction; /* (0, 0, -1) from ctors; set by SetDirection */
     /* The distance within which the player can use the target; no limit when it is negative. */
@@ -118,21 +133,5 @@ CHECK_OFFSETOF(Target, m_range, 0x20);
 CHECK_OFFSETOF(Target, m_facingLimit, 0x24);
 CHECK_OFFSETOF(Target, m_info, 0x28);
 CHECK_OFFSETOF(Target, m_flags, 0x30);
-
-extern "C" {
-/* True when weak is not expired and bit 0 of the locked target's m_flags is set (behaviour from
- * its body). Requires a non-expired weak pointer to lock to a non-null Target (the live path
- * dereferences weak.lock() unconditionally). */
-bool fn_801E7094(const boost::weak_ptr<Target> &weak);
-/* Creates the object (the meaning of the argument is unknown; the Chao and Cream gadgets pass
- * 0x2000, CircusBall and Spring 0x400 and PowerDeviceNaked 0x2800). */
-boost::shared_ptr<Target> fn_801E72DC(int arg0);
-/* Resets the shared pointer (its body only calls shared_ptr<Target>::reset; CircusBall and Spring
- * call it from their destructors). */
-void fn_801E7108(boost::shared_ptr<Target> &object);
-/* Creates an object for the character info (the number is not understood; Coaster passes 0x2000,
- * ArkCannon 0xA400 and 0x8800, and BombingWall 0xA000). */
-boost::shared_ptr<Target> fn_801E7128(const boost::weak_ptr<CharInfo> &info, int arg1);
-}
 
 #endif

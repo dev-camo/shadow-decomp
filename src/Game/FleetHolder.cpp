@@ -152,7 +152,7 @@ EggCannonBullet::EggCannonBullet(Task *parent, const Vector3 &start, const Vecto
         }
     }
 
-    m_target = fn_801E7128(boost::weak_ptr<CharInfo>(m_charInfo), 0x2800);
+    m_target = Target::Create(boost::weak_ptr<CharInfo>(m_charInfo), 0x2800);
     m_target->SetFlags(1);
     UpdateModelMatrix();
 
@@ -316,7 +316,7 @@ EggCannon::EggCannon(u32 index, EggFleet *fleet)
         }
     }
 
-    m_target = fn_801E7128(boost::weak_ptr<CharInfo>(m_baseInfo), 0x2800);
+    m_target = Target::Create(boost::weak_ptr<CharInfo>(m_baseInfo), 0x2800);
     m_target->SetFlags(1);
 
     AttachBase();
@@ -516,7 +516,7 @@ EggFleet::EggFleet(FleetHolder *holder, SetAdapter *owner)
         }
     }
 
-    m_target = fn_801E72DC(0x800);
+    m_target = Target::Create(0x800);
     m_target->SetFlags(1);
     m_missionTarget =
         GiMissionTarget::Create(Mission::Type::Dark, m_config->m_missionTargetUpsideDown);

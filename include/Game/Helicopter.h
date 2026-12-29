@@ -81,7 +81,7 @@ class Helicopter : public Gadget {
     };
 
     /* Builds the character info (id 0x53) with its command handler (OnCommand), reads the owner
-     * (ReadOwner), creates three Targets for the character info (fn_801E7128 with 0xA800, 0x8400
+     * (ReadOwner), creates three Targets for the character info (Target::Create with 0xA800, 0x8400
      * and 0x8400; UpdateModelMatrix places them), loads the model and calls its CreateModel,
      * SetupMotion, EnableMotionLoop, EnableMotionYMove, RequestMotion and EnableCollisionSetting,
      * and, when the attack object that the model's CreateAttack(0) returns still exists, installs

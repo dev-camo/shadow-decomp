@@ -61,7 +61,7 @@ TurnOverTask::TurnOverTask(Task *parent, SetAdapter *owner, ResourceKey modelKey
         m_charCollision->m_probe->UnkSlot2(-1);
     }
 
-    m_lineTarget = fn_801E29D8(boost::weak_ptr<CharInfo>(m_charInfo), 0x40);
+    m_lineTarget = LineTarget::Create(boost::weak_ptr<CharInfo>(m_charInfo), 0x40);
 
     /* ResetFromOwner repeats the model calls above and this search after it changes the model
      * entry; the original has the code in place in both functions, and an inline helper for the
@@ -282,7 +282,7 @@ void TurnOverTask::UpdatePositions() {
 
     Line segment(start, end);
 
-    fn_801E2C9C(m_lineTarget.get(), segment);
+    m_lineTarget->SetSegment(segment);
 }
 
 void TurnOverTask::UpdateLineTarget() {

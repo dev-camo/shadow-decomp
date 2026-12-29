@@ -31,11 +31,11 @@ class MagnetEffect : public Task {
 
     /* Ignores the Task::Update dt parameter and steps m_cooldown by the time of the player's
      * m_frameTime. Requires m_player and m_player->m_frameTime to be non-null; when m_cooldown <=
-     * 0.0f, also requires fn_80060058() and its CreateSearchList() result to be non-null, requires
-     * registered targets to be live when CreateSearchList() builds the list and entries inspected
-     * by KeepInRange/KeepFlags/FindNearest to stay live through filtering, and assumes any
-     * non-expired Target returned by FindTarget() locks to a non-null pointer. Passes the new
-     * VacuumCommand (or null if CharCommand::operator new fails) directly to
+     * 0.0f, also requires TargetManager::Instance() and its CreateSearchList() result to be
+     * non-null, requires registered targets to be live when CreateSearchList() builds the list and
+     * entries inspected by KeepInRange/KeepFlags/FindNearest to stay live through filtering, and
+     * assumes any non-expired Target returned by FindTarget() locks to a non-null pointer. Passes
+     * the new VacuumCommand (or null if CharCommand::operator new fails) directly to
      * info->ReceiveCommand. */
     virtual void Update(float /*dt*/);
 
@@ -80,7 +80,7 @@ void MagnetEffect::Update(float /*dt*/) {
 
 boost::weak_ptr<Target> MagnetEffect::FindTarget() const {
     boost::shared_ptr<TargetSearchList> list;
-    list.reset(UnkTargetManager_80060058::Instance()->CreateSearchList());
+    list.reset(TargetManager::Instance()->CreateSearchList());
     list->KeepInRange(m_player->m_position, s_vacuumRadius);
     list->KeepFlags(0x100);
     return list->FindNearest(m_player->m_position);

@@ -38,7 +38,7 @@ GravityChangeSwitch::GravityChangeSwitch(Task *parent, SetAdapter *owner)
         CreateGadgetCharInfo(CharInfo::ID_GRAVITY_CHANGE_SWITCH, CharInfo::CATEGORY_GADGET);
     CopyFromOwner(owner);
 
-    m_target = fn_801E7128(boost::weak_ptr<CharInfo>(m_charInfo), 0xA400);
+    m_target = Target::Create(boost::weak_ptr<CharInfo>(m_charInfo), 0xA400);
 
     m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "GRAVITYCHANGESWITCH.BIN");
     m_model->EnableCollisionSetting(0, boost::weak_ptr<CharInfo>(m_charInfo));

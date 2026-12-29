@@ -60,12 +60,12 @@ SetSuperComputer::SetSuperComputer(Task *parent, SetAdapter *owner) : Gadget(par
 
     m_missionTarget = GiMissionTarget::Create(Mission::Type::Dark, 0);
     m_missionTarget->SetVisible(true);
-    m_target = fn_801E72DC(0x800);
+    m_target = Target::Create(0x800);
     UpdateModelMatrix();
 }
 
 SetSuperComputer::~SetSuperComputer() {
-    fn_801E7108(m_target);
+    Target::Release(m_target);
 }
 
 void SetSuperComputer::UpdateBody(float dt) {
@@ -134,7 +134,7 @@ void SetSuperComputer::UpdateBody(float dt) {
         m_state = STATE_FINISHED;
         m_flags.Reset(FLAG_DAMAGED_SOUND);
         m_flags.Set(FLAG_DESTROYED);
-        fn_801E7108(m_target);
+        Target::Release(m_target);
         break;
     }
     case STATE_FINISHED:

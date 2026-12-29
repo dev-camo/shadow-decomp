@@ -22,7 +22,7 @@ namespace SuperComputer {
  * starts the crash effect (StartCrashEffect) and switches to the wreck model. On the next update it
  * adds one to the count of the dark mission if there is one, turns the switch of the owner's com id
  * on (SwitchManager::SetStateAndKeep), passes its owner on through Gadget::DeactivateAndKeepState
- * and hands the Target to fn_801E7108 (behaviour inferred). Method and member names are
+ * and hands the Target to Target::Release (behaviour inferred). Method and member names are
  * inferred. */
 class SetSuperComputer : public Gadget {
   public:

@@ -451,7 +451,7 @@ void SetEggBalloon::FindFrames(int set) {
     }
 
     for (int i = 0; i < 6; i++) {
-        m_targets[i] = fn_801E72DC(0x2800);
+        m_targets[i] = Target::Create(0x2800);
     }
 }
 

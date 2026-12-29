@@ -32,7 +32,7 @@ DefenseShield::DefenseShield(Task *parent, SetAdapter *owner)
     m_name = s_name;
     m_charInfo = CreateGadgetCharInfo(CharInfo::ID_DEFENSE_SHIELD, CharInfo::CATEGORY_GADGET);
     ReadOwner(owner);
-    m_target = fn_801E72DC(0xA800);
+    m_target = Target::Create(0xA800);
     m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "DEFENSESHIELD.BIN");
 
     if (owner->m_adapterState == 0) {

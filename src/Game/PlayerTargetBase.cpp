@@ -21,7 +21,7 @@ static const float s_sideAngleRate = DegreesToRadians(200.0f);
 namespace Player {
 
 PlayerTargetBase::PlayerTargetBase(const boost::shared_ptr<PlayerBase> &owner) : m_owner(owner) {
-    m_target = fn_801E7128(m_owner, 0x80000);
+    m_target = Target::Create(m_owner, 0x80000);
     m_sideAngle = 0.0f;
 }
 
@@ -105,7 +105,7 @@ float PlayerTargetBase::GetSideAngle() {
 
 boost::weak_ptr<Target> PlayerTargetBase::FindHomingTarget(const Vector3 &direction) {
     boost::shared_ptr<TargetSearchList> list;
-    list.reset(UnkTargetManager_80060058::Instance()->CreateSearchList());
+    list.reset(TargetManager::Instance()->CreateSearchList());
     list->KeepFlags(0x400);
     list->ExcludeTarget(m_target);
     if (!m_owner->m_status.Test(PlayerStatus::SuperFlight)) {
@@ -138,7 +138,7 @@ boost::weak_ptr<Target> PlayerTargetBase::FindTargetInCone(const Vector3 &positi
                                                            const Vector3 &direction,
                                                            float coneLimit, u32 mask) {
     boost::shared_ptr<TargetSearchList> list;
-    list.reset(UnkTargetManager_80060058::Instance()->CreateSearchList());
+    list.reset(TargetManager::Instance()->CreateSearchList());
     list->KeepFlags(mask);
     list->ExcludeTarget(m_target);
     list->KeepInCone(position, direction, coneLimit);

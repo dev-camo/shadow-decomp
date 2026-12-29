@@ -18,12 +18,12 @@ namespace Parts {
 /* Boss::Diablon::Parts::Head (class name from RTTI, with ModelBase as its only base): the boss's
  * head, which Body creates at its frame 0 with its frame 6 as the target matrix. The constructor
  * starts effect 0xC and effect 0x1E at the matrix its model follows and creates a Target (with
- * fn_801E7128 and 0x12C00) for the diablon. Update selects effect 0x30 while the charge level
+ * Target::Create and 0x12C00) for the diablon. Update selects effect 0x30 while the charge level
  * (the diablon's m_chargeLevel) is 5 and effect 0x1E below that; when the selection differs from
- * m_chargeEffectId, the id of the last request, it stops the second effect, caches the new id
- * and requests that effect in its place. Update also moves the Target to the translation of the
- * target matrix. Method and member names are inferred, as are the pointer, reference and const
- * spellings. The factory allocates 0x48 bytes. */
+ * m_chargeEffectId, the id of the last request, it stops the second effect, caches the new id and
+ * requests that effect in its place. Update also moves the Target to the translation of the target
+ * matrix. Method and member names are inferred, as are the pointer, reference and const spellings.
+ * The factory allocates 0x48 bytes. */
 class Head : public ModelBase {
   public:
     /* Body passes a non-null matrix, so ModelBase's constructor also needs its 0x38-byte model
