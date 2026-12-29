@@ -56,10 +56,10 @@ class VacuumObjectImpl {
 };
 CHECK_SIZEOF(VacuumObjectImpl, 0x84);
 
-/* The float 3.5 that the header describes. */
-const float lbl_805F72B0 = 3.5f;
-/* -1080 degrees in radians (see the header). */
-const float lbl_805EFEE8 = DegreesToRadians(-1080.0f);
+/* Target shrunk size (3.5) and spin rate (-1080 deg/s in radians) for vacuumed models (see
+ * Game/VacuumObject.h; names inferred). */
+const float g_vacuumTargetSize = 3.5f;
+const float g_vacuumSpinRate = DegreesToRadians(-1080.0f);
 /* The magnitudes of the pull towards the origin in VacuumObjectImpl::Update while m_charInfo is
  * live and after it has expired (names and purpose inferred). */
 static const float s_pullAccelWithCharInfo = MetersToUnits(150.0f);

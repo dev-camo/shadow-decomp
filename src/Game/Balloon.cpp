@@ -48,7 +48,7 @@ static const ItemKind s_itemKinds[] = {ITEM_RING,     ITEM_RING,         ITEM_RI
 
 /* The scale the VacuumBalloon's model shrinks to (name inferred), set at startup by this file's
  * static initialiser. */
-static const float s_endScale = lbl_805F72B0 / 15.0f;
+static const float s_endScale = g_vacuumTargetSize / 15.0f;
 
 namespace Balloon {
 

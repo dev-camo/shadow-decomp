@@ -33,9 +33,9 @@ class CEnemyVacuumObject : public VacuumObject {
      * on t, the result of GetProgress(), as in VacuumContainer's Container: m_rotation when t <= 0,
      * the rotation that ForwardUpToRotationZXY makes from m_forward and m_up turned by the matrix
      * when t >= 1, and SlerpRotation's blend of the two otherwise. m_spinX and m_spinZ advance by
-     * t * dt times s_turnRateX and lbl_805EFEE8 (each wrapped by NormalizeAngle) and are added to
-     * the x and z angles. Then the model is placed (UpdateModelMatrix) and, when there is one, its
-     * alpha is raised by 2 * dt towards 1 and it is updated with dt. */
+     * t * dt times s_turnRateX and g_vacuumSpinRate (each wrapped by NormalizeAngle) and are added
+     * to the x and z angles. Then the model is placed (UpdateModelMatrix) and, when there is one,
+     * its alpha is raised by 2 * dt towards 1 and it is updated with dt. */
     virtual void Update(float dt);
     /* Sets FLAG_SHOT in the flags returned by GetFlags() and throws the model out from the
      * position, with the rotation and velocity (CreateEnemyVacuumBullet). Requires velocity
@@ -112,7 +112,7 @@ void CEnemyVacuumObject::Update(float dt) {
     float turn = progress * dt;
 
     m_spinX = NormalizeAngle(m_spinX + s_turnRateX * turn);
-    m_spinZ = NormalizeAngle(m_spinZ + lbl_805EFEE8 * turn);
+    m_spinZ = NormalizeAngle(m_spinZ + g_vacuumSpinRate * turn);
     rotation.x += m_spinX;
     rotation.z += m_spinZ;
     VacuumObject::SetRotation(&rotation);

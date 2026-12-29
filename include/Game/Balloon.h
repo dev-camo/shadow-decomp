@@ -145,7 +145,7 @@ class VacuumBalloon : public VacuumObject {
     virtual ~VacuumBalloon();
     /* Advances the base object; then, when the model is not null, places the model at the
      * object's position (GetPosition) turned by its rotation (GetRotation: y, then x, then z) and
-     * scaled on all three axes by 1 - (1 - e) * t, where e is lbl_805F72B0 / 15 (computed at
+     * scaled on all three axes by 1 - (1 - e) * t, where e is g_vacuumTargetSize / 15 (computed at
      * startup) and t is GetProgress clamped to [0, 1], and advances the model by
      * dt. */
     virtual void Update(float dt);

@@ -15,7 +15,7 @@
 using Container::Select;
 
 /* The scale of the model (name inferred), set at startup by this file's static initialiser. */
-static const float s_scale = lbl_805F72B0 / 10.0f;
+static const float s_scale = g_vacuumTargetSize / 10.0f;
 /* The last rotation about the y axis that ApplyRotation applies (name inferred). */
 static const float s_yaw = DegreesToRadians(45.0f);
 
@@ -59,7 +59,7 @@ void Container::Update(float dt) {
     float speed = GetProgress();
 
     speed = Clamp(speed, 0.0f, 1.0f);
-    m_spin += dt * (lbl_805EFEE8 * speed);
+    m_spin += dt * (g_vacuumSpinRate * speed);
     m_spin = NormalizeAnglePositive(m_spin);
 
     UpdateModelMatrix();
@@ -80,8 +80,9 @@ void Container::Shoot(const Vector3 *velocity) {
 
     GetRotZXY(&angles, &matrix);
 
-    CreateThrowVacuumContainer(GetOwner(), m_model, m_modelIndex, m_select, m_value, lbl_805EFEE8,
-                               s_scale, GetPosition(), &angles, velocity, m_scoreId);
+    CreateThrowVacuumContainer(GetOwner(), m_model, m_modelIndex, m_select, m_value,
+                               g_vacuumSpinRate, s_scale, GetPosition(), &angles, velocity,
+                               m_scoreId);
 }
 
 Matrix34 Container::GetTargetMatrix() {

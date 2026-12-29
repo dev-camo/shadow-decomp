@@ -37,9 +37,9 @@
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
-/* Set at startup to lbl_805F72B0 / 10 (the expression VacuumContainer.cpp uses for its model
+/* Set at startup to g_vacuumTargetSize / 10 (the expression VacuumContainer.cpp uses for its model
  * scale); nothing in this file reads it. */
-static const float s_unusedValue = lbl_805F72B0 / 10.0f;
+static const float s_unusedValue = g_vacuumTargetSize / 10.0f;
 /* The height of the mission target above the position it follows and the depth beyond which it is
  * not drawn (names inferred from their uses). */
 static const float s_object2Height = MetersToUnits(1.6f);

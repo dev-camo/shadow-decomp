@@ -19,7 +19,7 @@
 #include <cmath>
 
 /* The scale of the model (name inferred), set at startup by this file's static initializer. */
-static const float s_scale = lbl_805F72B0 / 10.0f;
+static const float s_scale = g_vacuumTargetSize / 10.0f;
 
 namespace VacuumBomb {
 
@@ -38,7 +38,7 @@ class Bomb : public VacuumObject {
      * non-null. */
     virtual void Update(float dt);
     /* Sets FLAG_SHOT of the flags returned by GetFlags and hands owner, m_model, m_kind,
-     * lbl_805EFEE8, s_scale, position, current rotation angles and velocity (required non-null
+     * g_vacuumSpinRate, s_scale, position, current rotation angles and velocity (required non-null
      * initial velocity vector) to CreateThrowVacuumBomb. */
     virtual void Shoot(const Vector3 *velocity);
     /* Returns VacuumObject's matrix (GetDefaultTargetMatrix) translated by (0, 0, 5) in its local
@@ -99,7 +99,7 @@ void Bomb::Update(float dt) {
     float speed = GetProgress();
 
     speed = Clamp(speed, 0.0f, 1.0f);
-    m_spin += dt * (lbl_805EFEE8 * speed);
+    m_spin += dt * (g_vacuumSpinRate * speed);
     m_spin = NormalizeAnglePositive(m_spin);
 
     UpdateModelMatrix();
@@ -120,7 +120,7 @@ void Bomb::Shoot(const Vector3 *velocity) {
 
     GetRotZXY(&angles, &matrix);
 
-    CreateThrowVacuumBomb(GetOwner(), m_model, m_kind, lbl_805EFEE8, s_scale, GetPosition(),
+    CreateThrowVacuumBomb(GetOwner(), m_model, m_kind, g_vacuumSpinRate, s_scale, GetPosition(),
                           &angles, velocity);
 }
 
