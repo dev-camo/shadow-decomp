@@ -15,6 +15,7 @@
 #include "Game/ResourceRequest.h"
 #include "Game/WeaponUtility.h"
 #include "Game/Geometry.h"
+#include "Game/SoundId.h"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
 
@@ -107,7 +108,7 @@ void FlashShot::PlayShotEffects() {
     Matrix34 *matrix = m_model->GetFrameMatrix(0);
     Vector3 position = GetTranslation(matrix);
 
-    AudioManager::Instance()->Play(0x2010, &position, 0, SE_OPTION_POSITION, 0, 0);
+    AudioManager::Instance()->Play(SE_WV16_FLASHSHOT, &position, 0, SE_OPTION_POSITION, 0, 0);
     PlayEffect(m_model->GetFrameMatrix(0), 0x162, m_owner);
 }
 
@@ -161,7 +162,7 @@ Weapon::Description g_flashShotDescription = {
     MetersToUnits(0.5f),
     20,
     3,
-    0x2003,
+    SE_WV03_GETWEAPON4,
     0.0f,
     0.2f,
     0.0f,

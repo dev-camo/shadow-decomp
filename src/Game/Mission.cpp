@@ -7,6 +7,7 @@
 #include "Game/StageActionManager.h"
 #include "Game/MissionManager.h"
 #include "Game/AudioManager.h"
+#include "Game/SoundId.h"
 #include <cstdio>
 #include <cstring>
 
@@ -120,7 +121,7 @@ void Mission::OnFail() {
         } else if (m_type == Type::Dark) {
             CreateCsdOneShot(file, "mf", "Dark");
         }
-        AudioManager::Instance()->Play(0x1028, 0, 0);
+        AudioManager::Instance()->Play(SE_CN40_FAILED, 0, 0);
     }
 
     manager->CheckAllFailed();

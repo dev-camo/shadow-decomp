@@ -21,6 +21,7 @@
 #include "Game/AudioManager.h"
 #include "Game/ResourceRequest.h"
 #include "Game/TaskManager.h"
+#include "Game/SoundId.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include <cstdio>
@@ -111,13 +112,18 @@ void Balloon::Update(float dt) {
         PlayStageEffect(&position, &up, s_effects[m_param.m_kind]);
 
         if (m_param.m_kind == Kind::B || m_param.m_kind == Kind::N) {
-            AudioManager::Instance()->Play(0x7433, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(SE_Z4051_BRKBALLOON, &m_charInfo->m_position, 0,
+                                           SE_OPTION_POSITION);
         } else if (m_param.m_kind == Kind::E) {
-            AudioManager::Instance()->Play(0x7433, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
-            AudioManager::Instance()->Play(0xE005, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(SE_Z4051_BRKBALLOON, &m_charInfo->m_position, 0,
+                                           SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(SE_SY05_CANT, &m_charInfo->m_position, 0,
+                                           SE_OPTION_POSITION);
         } else {
-            AudioManager::Instance()->Play(0x7434, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
-            AudioManager::Instance()->Play(0x7435, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(SE_Z4052_GHOST1, &m_charInfo->m_position, 0,
+                                           SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(SE_Z4053_GHOST2, &m_charInfo->m_position, 0,
+                                           SE_OPTION_POSITION);
         }
 
         m_state = STATE_FINISHED;

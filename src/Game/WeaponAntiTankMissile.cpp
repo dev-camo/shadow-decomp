@@ -15,6 +15,7 @@
 #include "Game/ResourceRequest.h"
 #include "Game/WeaponUtility.h"
 #include "Game/Geometry.h"
+#include "Game/SoundId.h"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
 
@@ -113,14 +114,14 @@ float AntiTankMissile::OnFire(const boost::shared_ptr<LockonTarget> &target, int
 }
 
 void AntiTankMissile::OnLockon() {
-    AudioManager::Instance()->Play(0x201D, 0, 0);
+    AudioManager::Instance()->Play(SE_WV29_GUNLOCKON, 0, 0);
 }
 
 void AntiTankMissile::PlayShotEffects() {
     Matrix34 *matrix = m_model->GetFrameMatrix(0);
     Vector3 position = GetTranslation(matrix);
 
-    AudioManager::Instance()->Play(0x201E, &position, 0, SE_OPTION_POSITION, 0, 0);
+    AudioManager::Instance()->Play(SE_WV30_GUNLOFIRE, &position, 0, SE_OPTION_POSITION, 0, 0);
     PlayEffect(m_model->GetFrameMatrix(2), 0x166, m_owner);
     PlayEffect(m_model->GetFrameMatrix(0), 0x169, m_owner);
 }
@@ -163,7 +164,7 @@ Weapon::Description g_antiTankMissileDescription = {
     MetersToUnits(0.5f),
     6,
     1,
-    0x2002,
+    SE_WV02_GETWEAPON3,
     1.0f,
     1.0f,
     1.0f,

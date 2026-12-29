@@ -20,6 +20,7 @@
 #include "Game/KeyboardManager.h"
 #include "Game/MessageManager.h"
 #include "Game/TaskManager.h"
+#include "Game/SoundId.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 
@@ -102,7 +103,7 @@ void TPauseManager::Update(float dt) {
     if (field_0x3E == 0) {
         field_0x40 -= dt;
         if (field_0x40 <= 0.0f) {
-            AudioManager::Instance()->Play(0xE000, 0, 0);
+            AudioManager::Instance()->Play(SE_SY00_WINOPEN, 0, 0);
             field_0x3E = 1;
         }
     }
@@ -291,21 +292,21 @@ int TPauseManager::fn_801E3404() {
         m_status.selections.field_0x0[1]++;
         if (field_0x3D == 0 && m_status.selections.field_0x0[1] == 1) {
             m_status.selections.field_0x0[1] = 2;
-            AudioManager::Instance()->Play(0xE002, 0, 0);
+            AudioManager::Instance()->Play(SE_SY02_CURSOL, 0, 0);
         } else if (m_status.selections.field_0x0[1] >= 3) {
             m_status.selections.field_0x0[1] = 2;
         } else {
-            AudioManager::Instance()->Play(0xE002, 0, 0);
+            AudioManager::Instance()->Play(SE_SY02_CURSOL, 0, 0);
         }
     } else if (GamePeripheralSingleton::Instance()->IsPressed(pad, PadState::DIRECTION_UP)) {
         m_status.selections.field_0x0[1]--;
         if (field_0x3D == 0 && m_status.selections.field_0x0[1] == 1) {
             m_status.selections.field_0x0[1] = 0;
-            AudioManager::Instance()->Play(0xE002, 0, 0);
+            AudioManager::Instance()->Play(SE_SY02_CURSOL, 0, 0);
         } else if (m_status.selections.field_0x0[1] < 0) {
             m_status.selections.field_0x0[1] = 0;
         } else {
-            AudioManager::Instance()->Play(0xE002, 0, 0);
+            AudioManager::Instance()->Play(SE_SY02_CURSOL, 0, 0);
         }
     } else if (GamePeripheralSingleton::Instance()->IsPressed(pad, PadState::DIRECTION_LEFT)) {
         int selection = m_status.selections.field_0x0[0];
@@ -373,14 +374,14 @@ int TPauseManager::fn_801E3404() {
             boost::shared_ptr<Mission::Mission> mission =
                 MissionManager::Instance()->GetMission(selection).lock();
             if (selection == Mission::Type::Normal && record->missions[selection].missionId == -1) {
-                AudioManager::Instance()->Play(0xE005, 0, 0);
+                AudioManager::Instance()->Play(SE_SY05_CANT, 0, 0);
             } else if (selection != Mission::Type::Normal && mission.get() != 0 &&
                        !mission->IsInProgress()) {
-                AudioManager::Instance()->Play(0xE005, 0, 0);
+                AudioManager::Instance()->Play(SE_SY05_CANT, 0, 0);
             } else {
                 MissionManager::Instance()->SelectMission(
                     static_cast<Mission::Type::Id>(m_status.selections.field_0x0[0]));
-                AudioManager::Instance()->Play(0xE003, 0, 0);
+                AudioManager::Instance()->Play(SE_SY03_OK, 0, 0);
                 return fn_801E333C();
             }
         } else {
@@ -529,7 +530,7 @@ void TPauseManager::fn_801E2F28() {
     LandManager *landManager = LandManager::Instance();
     landManager->field_0x180A = false;
     if (field_0x4C) {
-        AudioManager::Instance()->Play(0xE001, 0, 0);
+        AudioManager::Instance()->Play(SE_SY01_WINCLOSE, 0, 0);
         field_0x4C = 0;
     }
 }

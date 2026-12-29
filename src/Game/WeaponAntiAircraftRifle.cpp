@@ -16,6 +16,7 @@
 #include "Game/ResourceRequest.h"
 #include "Game/WeaponUtility.h"
 #include "Game/Geometry.h"
+#include "Game/SoundId.h"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
 
@@ -106,7 +107,7 @@ float AntiAircraftRifle::Shoot(const Vector3 &shooterVelocity, const Vector3 &ta
 void AntiAircraftRifle::PlayShotEffects(const Matrix34 *matrix,
                                         const boost::weak_ptr<CharInfo> &owner) {
     Vector3 position = GetTranslation(matrix);
-    AudioManager::Instance()->Play(0x200B, &position, 0, SE_OPTION_POSITION, 0, 0);
+    AudioManager::Instance()->Play(SE_WV11_ANTIAIRCRAFT, &position, 0, SE_OPTION_POSITION, 0, 0);
     PlayEffect(matrix, 0x158, owner);
 }
 
@@ -160,7 +161,7 @@ Weapon::Description g_antiAircraftRifleDescription = {
     MetersToUnits(0.5f),
     30,
     1,
-    0x2002,
+    SE_WV02_GETWEAPON3,
     0.66666f,
     0.5f,
     0.0f,

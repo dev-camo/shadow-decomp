@@ -17,6 +17,7 @@
 #include "Game/CharaColliManager.h"
 #include "Game/fn_801BFC28.h"
 #include "Game/TaskManager.h"
+#include "Game/SoundId.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
@@ -88,7 +89,7 @@ Parachute::Parachute(Task *parent, const boost::weak_ptr<CharInfo> &rider, const
     m_stateFlags.Clear();
     m_stateFlags.Set(FLAG_MOVING);
     m_sweepFlags.Set(1);
-    AudioManager::Instance()->Play(0x100C, 0, 0);
+    AudioManager::Instance()->Play(SE_CN12_PARACHUTE, 0, 0);
 }
 
 Parachute::~Parachute() {}
@@ -197,7 +198,7 @@ void Parachute::UpdateMotion(float dt) {
     m_charInfo->m_position.x = m_anchor.x + drift.x;
     m_charInfo->m_position.z = m_anchor.z + drift.z;
 
-    AudioManager::Instance()->Play(0x100D, 0, this, SE_OPTION_RENEW, 0, 2);
+    AudioManager::Instance()->Play(SE_CN13_GOINGDOWN, 0, this, SE_OPTION_RENEW, 0, 2);
 }
 
 void Parachute::OnCommand(CharCommand &command) {

@@ -19,6 +19,7 @@
 #include "Game/WeaponStickBase.h"
 #include "Game/ResourceRequest.h"
 #include "Game/Geometry.h"
+#include "Game/SoundId.h"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
 #include <cstdio>
@@ -169,7 +170,7 @@ void Stick::UpdateLine() {
         MetersToUnits(0.5f),                                                                       \
         Ammo,                                                                                      \
         HandPair,                                                                                  \
-        0x2001,                                                                                    \
+        SE_WV01_GETWEAPON2,                                                                        \
         0.0f,                                                                                      \
         0.0f,                                                                                      \
         0.0f,                                                                                      \

@@ -85,8 +85,8 @@ class TargetSwitch : public Gadget {
     /* The damage callback. It blocks jumps and, in STATE_DESTROYED, every attack. Any other attack
      * takes its damage from the hit points. When they are then <= 0, the result is
      * ATTACK_RESULT_DESTROYED, the state becomes STATE_DESTROYED (which the next update handles)
-     * and it tries to play sound 0x100F; otherwise (a NaN included) the result is
-     * ATTACK_RESULT_DAMAGED and it tries to play sound 0x100E. Then it calls the model's
+     * and it tries to play SE_CN15_TARGETTURN; otherwise (a NaN included) the result is
+     * ATTACK_RESULT_DAMAGED and it tries to play SE_CN14_TARGETSW. Then it calls the model's
      * RequestMotion(0) when the model pointer is non-null and recolours the model (SetColor). */
     void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* When the model pointer is non-null, calls the model's DisableAllMaterialSettings and passes

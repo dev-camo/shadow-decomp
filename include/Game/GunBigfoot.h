@@ -137,11 +137,11 @@ class GunBigfoot : public EnemyWalkerCommon {
 
     /* Fires the weapon of m_setData.weaponType: FireVulcan or FireMissile (names inferred). */
     void FireWeapon();
-    /* Fires a vulcan shot from model frame 0xC9F along its -z axis with sound 0x200C (name
+    /* Fires a vulcan shot from model frame 0xC9F along its -z axis with SE_WV12_VULCAN (name
      * inferred). */
     void FireVulcan();
     /* Fires a homing missile from model frame 0xCD0 + m_missileIndex at the targeted player's
-     * target, with sound 0x201D when there is one, then advances m_missileIndex (name
+     * target, with SE_WV29_GUNLOCKON when there is one, then advances m_missileIndex (name
      * inferred). */
     void FireMissile();
 
@@ -158,8 +158,8 @@ class GunBigfoot : public EnemyWalkerCommon {
      * and fn_8019D1C8 choose their state by it; WaitHovering clears it when the enemy's
      * IsInBoundary accepts the target and appearType is APPEAR_HOVERING (name inferred). */
     /* 0x2A0 */ bool m_hovering;
-    /* Set by display event 0x1A; fn_8019B3A8 keeps the hover sound 0x6022 playing while it is set
-     * and clears it every frame (name inferred). */
+    /* Set by display event 0x1A; fn_8019B3A8 keeps SE_EN034_BFHOVERING playing while it is set and
+     * clears it every frame (name inferred). */
     /* 0x2A1 */ bool m_hoverSoundActive;
     /* Set by the HoverAttack state's Enter and by GunAttack's step -1 once the status
      * component's fn_8017B708 returns true; cleared by both states' Exit. While set, the node

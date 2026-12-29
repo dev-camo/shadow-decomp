@@ -33,6 +33,7 @@
 #include "Game/ResourceRequest.h"
 #include "Game/Geometry.h"
 #include "Game/TaskManager.h"
+#include "Game/SoundId.h"
 #include "rw/rpworld.h"
 #include "rw/rwcore.h"
 #include "boost/bind.hpp"
@@ -249,7 +250,7 @@ void HintRing::SetHintRing::OnCollision(ColliDetectArgs &args) {
                 }
 
                 if (m_messageId != -1) {
-                    AudioManager::Instance()->Play(0xE01B, 0, 0);
+                    AudioManager::Instance()->Play(SE_SY27_HINTRING, 0, 0);
                     m_flags.Set(FLAG_MESSAGE);
                     m_state = STATE_MESSAGE;
                 }

@@ -135,7 +135,7 @@ struct UnkCarMoveSub_801BF708 {
     /* 0x04 */ float field_0x4;
     /* fn_801BC90C copies the body's velocity here. */
     /* 0x08 */ Vector3 field_0x8;
-    /* fn_801BDA84 plays sound 0x2030 while it is set and clears it. */
+    /* fn_801BDA84 plays SE_WV48_CARBOUNCING while it is set and clears it. */
     /* 0x14 */ u8 field_0x14;
     /* 0x15 */ u8 field_0x15[0x18 - 0x15];
     /* OnHitBefore stores fn_801BB698's result here and passes it on as the attack's damage. */

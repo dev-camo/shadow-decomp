@@ -58,7 +58,7 @@ class GoalRing : public Gadget {
     /* 0x44 */ s32 m_color;                                             /* the parameter "color" */
     /* 0x48 */ boost::weak_ptr<Effect::System::EffectElement> m_effect; /* the common effect 0x8E */
     /* 0x50 */ boost::weak_ptr<Effect::System::EffectElement> m_colorEffect;
-    /* 0x58 */ AudioLoopHandle m_sound; /* sound 0xE00D */
+    /* 0x58 */ AudioLoopHandle m_sound; /* SE_SY13_GOALRING */
 };
 /* This layout uses 4 bytes of tail padding from Task's 8-byte alignment. */
 CHECK_SIZEOF(GoalRing, 0x78);

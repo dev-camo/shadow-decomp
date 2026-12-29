@@ -85,7 +85,7 @@ class Mission {
      * in progress, and its messages for EVENT_FAILED appear (BasicMessageManage::OnEvent). Unless
      * all missions of the stage have a time limit (MissionManager::m_allHaveTimeLimit), the scene
      * "mf" of the language's CsdFiles/MissionFailed plays its motion "Hero" for a hero mission or
-     * "Dark" for a dark one (CreateCsdOneShot), and sound 0x1028 is played. Last,
+     * "Dark" for a dark one (CreateCsdOneShot), and SE_CN40_FAILED is played. Last,
      * MissionManager::CheckAllFailed ends the stage when no mission is left. The E3 2005 prototype
      * (G9SJ8P) also prints "Mission Failed... MissionId:[%d]" (0x801B54F4). */
     void OnFail();

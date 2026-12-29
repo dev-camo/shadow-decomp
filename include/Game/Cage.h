@@ -37,10 +37,10 @@ namespace Cage {
  * info (EnableCollisionSetting, whose result is ignored), and passes its id with s_openSizes'
  * factors for the loaded entry times the scale parameters to the model's SetCollisionSize and with
  * the y product as an offset to its SetCollisionOffset (both do nothing when there is no such
- * collision); then requests sound 0x1002 for "model" 0 or 0x1001 for "model" 1 (any other value
- * requests none; AudioManager::Play plays nothing when its sound setup returns null), whether or
- * not there is a model. Every update ends by placing the model when there is one. CopyFromOwner
- * sets STATE_CLOSED; nothing else stores a state, so STATE_OPEN lasts until the next
+ * collision); then requests SE_CN02_BKCAGE for "model" 0 or SE_CN01_GUNCAGE for "model" 1 (any
+ * other value requests none; AudioManager::Play plays nothing when its sound setup returns null),
+ * whether or not there is a model. Every update ends by placing the model when there is one.
+ * CopyFromOwner sets STATE_CLOSED; nothing else stores a state, so STATE_OPEN lasts until the next
  * ResetFromOwner. */
 class Cage : public Gadget {
   public:

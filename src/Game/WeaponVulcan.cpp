@@ -15,6 +15,7 @@
 #include "Game/ResourceRequest.h"
 #include "Game/WeaponUtility.h"
 #include "Game/Geometry.h"
+#include "Game/SoundId.h"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
 
@@ -104,7 +105,7 @@ void Vulcan::PlayShotEffects() {
     Matrix34 *matrix = m_model->GetFrameMatrix(0);
     Vector3 position = GetTranslation(matrix);
 
-    AudioManager::Instance()->Play(0x200C, &position, 0, SE_OPTION_POSITION, 0, 0);
+    AudioManager::Instance()->Play(SE_WV12_VULCAN, &position, 0, SE_OPTION_POSITION, 0, 0);
     PlayEffect(m_model->GetFrameMatrix(0), 0x17E, m_owner);
     PlayEffect(m_model->GetFrameMatrix(1), 0xDE, m_owner);
 }
@@ -157,7 +158,7 @@ Weapon::Description g_vulcanDescription = {
     MetersToUnits(0.5f),
     40,
     3,
-    0x2002,
+    SE_WV02_GETWEAPON3,
     0.5f,
     0.3f,
     0.0f,

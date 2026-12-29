@@ -59,10 +59,10 @@ class BatteryArmy : public TVehicleBase {
     virtual void fn_801B634C();
     /* An AccelerateInputCommand changes m_angles.x by 20 times g_gameState.frameTime.character.time
      * times its z in radians and m_angles.y by minus that factor times twice its x in radians,
-     * keeps m_angles.x between -20 and 60 degrees and passes sound 0x1013 to AudioManager::Play. A
-     * ControlVehicleCommand with CONTROL_ATTACK_PRESSED sets FLAG_SHOOTING and clears m_shotTimer,
-     * CONTROL_ATTACK_RELEASED clears that flag, and CONTROL_GET_OFF and CONTROL_ACTION_PRESSED call
-     * SendStartJump. These commands are marked as received. */
+     * keeps m_angles.x between -20 and 60 degrees and passes SE_CN19_GUNROTATE to
+     * AudioManager::Play. A ControlVehicleCommand with CONTROL_ATTACK_PRESSED sets FLAG_SHOOTING
+     * and clears m_shotTimer, CONTROL_ATTACK_RELEASED clears that flag, and CONTROL_GET_OFF and
+     * CONTROL_ACTION_PRESSED call SendStartJump. These commands are marked as received. */
     virtual void OnCommand(CharCommand *command);
     /* Counts m_damageTimer down to 0 while it is above 0, advances the model by dt (when there is
      * one), runs the update of m_state and calls UpdateModel. */

@@ -15,6 +15,7 @@
 #include "Game/CameraManager.h"
 #include "Game/ResourceRequest.h"
 #include "Game/TaskManager.h"
+#include "Game/SoundId.h"
 #include <algorithm>
 #include <cmath>
 
@@ -271,7 +272,7 @@ Tornado::Tornado(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_model->RequestMotion("TornadoMtn");
     UpdateModelMatrix();
 
-    m_sound = PlayLoopAt(0x732E, &m_charInfo->m_position, this);
+    m_sound = PlayLoopAt(SE_Z3046_TORNADO1, &m_charInfo->m_position, this);
 }
 
 Tornado::~Tornado() {

@@ -33,6 +33,7 @@
 #include "Game/MissionManager.h"
 #include "Game/TaskManager.h"
 #include "Game/ScoreData.h"
+#include "Game/SoundId.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
@@ -212,7 +213,8 @@ void PowerDeviceNaked::UpdateBody(float dt) {
     switch (m_state) {
     case STATE_INTACT:
         if (m_flags.Test(FLAG_BREAK)) {
-            AudioManager::Instance()->Play(0x733B, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(SE_Z3059_POWERCORE, &m_charInfo->m_position, 0,
+                                           SE_OPTION_POSITION);
 
             EffectCrash3DRParams effect(m_charInfo, 0);
 
@@ -323,7 +325,7 @@ void PowerDeviceNaked::EnterState(State state) {
         m_object2->SetFarDistance(s_object2FarDistance);
         m_object2->SetVisible(true);
         UpdateModelMatrix();
-        m_sound = PlayLoopAt(0x7339, &m_charInfo->m_position, this);
+        m_sound = PlayLoopAt(SE_Z3057_POWERENERGY, &m_charInfo->m_position, this);
         m_particleCtrl = CreateGadgetParticleCtrl();
 
         {

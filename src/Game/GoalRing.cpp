@@ -15,6 +15,7 @@
 #include "Game/ResourceRequest.h"
 #include "Game/Geometry.h"
 #include "Game/TaskManager.h"
+#include "Game/SoundId.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
@@ -58,7 +59,7 @@ GoalRing::GoalRing(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_c
                                    &m_charInfo->m_rotation, s_colorEffectIds[m_shownColor], 0);
     }
 
-    m_sound = PlayLoopFollowing(0xE00D, &m_charInfo->m_position, this);
+    m_sound = PlayLoopFollowing(SE_SY13_GOALRING, &m_charInfo->m_position, this);
     SetColorEffect(m_shownColor);
     UpdatePositions();
 }

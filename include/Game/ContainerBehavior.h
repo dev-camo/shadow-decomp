@@ -84,7 +84,7 @@ class ContainerBehavior {
      * to field_0x1C when y is below it, and for 2 it first sets bit 0 of m_flags when y -
      * field_0x1C < 5 (which also holds when y is below field_0x1C, before that raise) and
      * afterwards clears field_0x40. While field_0x40 is clear, it raises y to field_0x1C when y is
-     * below it and, if bit 0 of m_flags is clear, sets it and requests sound 0x1003 at the
+     * below it and, if bit 0 of m_flags is clear, sets it and requests SE_CN03_CONTAINER at the
      * position. Then, when m_charCollision is set, it moves that probe to the position and
      * rotation, passes it half the height above field_0x1C as its y size when that is greater than
      * 0, and passes (0, -half that height, 0) to its UnkSlot17. Each of these comparisons is false

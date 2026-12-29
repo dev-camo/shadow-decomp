@@ -11,6 +11,7 @@
 #include "Game/CharaColliManager.h"
 #include "Game/WeaponEffect.h"
 #include "Game/Geometry.h"
+#include "Game/SoundId.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
@@ -29,15 +30,15 @@ struct CannonBombParams {
 CHECK_SIZEOF(CannonBombParams, 0x14);
 
 static const CannonBombParams s_cannonBombParams[Weapon::Bullet::CannonKind::Count] = {
-    {4.0f, MetersToUnits(3.0f), 0x2014, 0x100, 0.5f},
-    {8.0f, MetersToUnits(5.0f), 0x2016, 0x106, 0.5f},
-    {14.0f, MetersToUnits(10.0f), 0x2018, 0x135, 0.5f},
-    {4.0f, MetersToUnits(4.0f), 0x201A, 0x106, 0.5f},
-    {8.0f, MetersToUnits(7.0f), 0x201C, 0x106, 0.5f},
-    {8.0f, MetersToUnits(5.0f), 0x2016, 0x106, 0.5f},
-    {4.0f, MetersToUnits(4.0f), 0x201A, 0x106, 0.5f},
-    {0.0f, MetersToUnits(0.0f), 0x201A, 0x106, 0.5f},
-    {0.0f, MetersToUnits(0.0f), 0x201A, 0x106, 0.5f},
+    {4.0f, MetersToUnits(3.0f), SE_WV20_EXPLOSION02, 0x100, 0.5f},
+    {8.0f, MetersToUnits(5.0f), SE_WV22_EXPLOSION03, 0x106, 0.5f},
+    {14.0f, MetersToUnits(10.0f), SE_WV24_EXPLOSION04, 0x135, 0.5f},
+    {4.0f, MetersToUnits(4.0f), SE_WV26_EXPLOSION02, 0x106, 0.5f},
+    {8.0f, MetersToUnits(7.0f), SE_WV28_EXPLOSION03, 0x106, 0.5f},
+    {8.0f, MetersToUnits(5.0f), SE_WV22_EXPLOSION03, 0x106, 0.5f},
+    {4.0f, MetersToUnits(4.0f), SE_WV26_EXPLOSION02, 0x106, 0.5f},
+    {0.0f, MetersToUnits(0.0f), SE_WV26_EXPLOSION02, 0x106, 0.5f},
+    {0.0f, MetersToUnits(0.0f), SE_WV26_EXPLOSION02, 0x106, 0.5f},
 };
 
 namespace Weapon {

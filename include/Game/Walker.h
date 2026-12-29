@@ -49,8 +49,8 @@ class Walker : public TVehicleBase {
     virtual void fn_801B6348(UnkHitArgs_801B6348 &args);
     virtual void Update(float dt);
     /* After TVehicleBase's: enters state 0, creates the collision object of the attack and passes
-     * it to m_vehicleAttack with OnHitBefore, OnHitAfter and OnDamage as the callbacks, plays sound
-     * 0x204A, sets flag 0 of the cannon when there is one and creates the probe sphere
+     * it to m_vehicleAttack with OnHitBefore, OnHitAfter and OnDamage as the callbacks, plays
+     * SE_WV74_JVENGINE, sets flag 0 of the cannon when there is one and creates the probe sphere
      * (fn_801ADB50). */
     virtual void fn_801B62C4(const boost::weak_ptr<CharInfo> &character);
     /* After TVehicleBase's: clears bits 2 and 3 of field_0x104, clears the damage callback and the
@@ -101,7 +101,7 @@ class Walker : public TVehicleBase {
     void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Damage of 1 or more creates effect 0x17 at position and, when field_0x108 is not above 0,
      * enters state 4, subtracts it from the float of the object at 0x98, sets field_0x108 to 2,
-     * plays sound 0x2052 and gives the rider, when there is one, vibration 4 (fn_8034DF48). */
+     * plays SE_WV82_JVDAMAGE and gives the rider, when there is one, vibration 4 (fn_8034DF48). */
     void fn_801AD7DC(float damage, const Vector3 *position, const Vector3 *direction);
     /* The CharaColliMove callback: moves and turns the walker (args.m_owner, the vehicle itself,
      * which must be live: it is not tested) with the surface it rides and moves the walker from

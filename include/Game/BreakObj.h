@@ -82,10 +82,10 @@ class BreakObj : public Gadget {
      * (GadgetModelInfo::GetPartInfo). Otherwise breaks the clump that ResourceManager::GetData
      * returns for the file the entry names (not checked) into pieces at the character info's place,
      * with a speed of 1.3 (SetEffectCrash3D_R). When that file name is BRKOBJGUNCRSH.DFF it then
-     * passes sound 0x101C and the character info's position to AudioManager::Play; for any other
-     * name sound 0x101D, and then it plays the common effect 0xB9 at the character info's position
-     * raised by 10 on the y axis (PlayCommonEffect; the returned weak pointer is discarded) (name
-     * inferred). */
+     * passes SE_CN28_BREAKGUN and the character info's position to AudioManager::Play; for any
+     * other name SE_CN29_BREAKBK, and then it plays the common effect 0xB9 at the character info's
+     * position raised by 10 on the y axis (PlayCommonEffect; the returned weak pointer is
+     * discarded) (name inferred). */
     void StartBreakEffect();
 
     static const char *s_name;

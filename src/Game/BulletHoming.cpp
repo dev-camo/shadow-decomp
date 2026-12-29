@@ -23,6 +23,7 @@
 #include "Game/WeaponEffect.h"
 #include "Game/ResourceRequest.h"
 #include "Game/Geometry.h"
+#include "Game/SoundId.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include <dolphin/types.h>
@@ -51,14 +52,14 @@ struct HomingParams {
 CHECK_SIZEOF(HomingParams, 0x1C);
 
 static const HomingParams s_homingParams[Weapon::Bullet::HomingKind::Count] = {
-    {RESOURCE_WEAPON, 0x2E, EFFECT_LAUNCHER_COMMON, 0x1F0, 8.0f, 0x201F, 1},
-    {RESOURCE_WEAPON, 0x2F, EFFECT_LAUNCHER_COMMON, 0x1F0, 8.0f, 0x201F, 1},
-    {RESOURCE_WEAPON, -1, EFFECT_LAUNCHER_COMMON, 0x1C8, 8.0f, 0x2022, 0},
-    {RESOURCE_WEAPON, -1, EFFECT_LAUNCHER_COMMON, 0x1CC, 16.0f, 0x2023, 0},
-    {RESOURCE_WEAPON, -1, EFFECT_LAUNCHER_COMMON, 0x1C8, 4.0f, 0x2022, 0},
-    {RESOURCE_EGG_SHADOW_ANDROID, 0x4, EFFECT_LAUNCHER_COMMON, 0x10D, 4.0f, 0x201F, 1},
-    {RESOURCE_GUN_BIGFOOT, 0x6, EFFECT_LAUNCHER_COMMON, 0x1F0, 4.0f, 0x2022, 1},
-    {-1, -1, EFFECT_LAUNCHER_BOSS, 0, 4.0f, 0x201F, 1},
+    {RESOURCE_WEAPON, 0x2E, EFFECT_LAUNCHER_COMMON, 0x1F0, 8.0f, SE_WV31_EXPLOSION05, 1},
+    {RESOURCE_WEAPON, 0x2F, EFFECT_LAUNCHER_COMMON, 0x1F0, 8.0f, SE_WV31_EXPLOSION05, 1},
+    {RESOURCE_WEAPON, -1, EFFECT_LAUNCHER_COMMON, 0x1C8, 8.0f, SE_WV34_EXPLOSION05, 0},
+    {RESOURCE_WEAPON, -1, EFFECT_LAUNCHER_COMMON, 0x1CC, 16.0f, SE_WV35_EXPLOSION06, 0},
+    {RESOURCE_WEAPON, -1, EFFECT_LAUNCHER_COMMON, 0x1C8, 4.0f, SE_WV34_EXPLOSION05, 0},
+    {RESOURCE_EGG_SHADOW_ANDROID, 0x4, EFFECT_LAUNCHER_COMMON, 0x10D, 4.0f, SE_WV31_EXPLOSION05, 1},
+    {RESOURCE_GUN_BIGFOOT, 0x6, EFFECT_LAUNCHER_COMMON, 0x1F0, 4.0f, SE_WV34_EXPLOSION05, 1},
+    {-1, -1, EFFECT_LAUNCHER_BOSS, 0, 4.0f, SE_WV31_EXPLOSION05, 1},
 };
 
 /* The speed of a bullet, how fast it turns towards its target (in degrees per second) and how fast

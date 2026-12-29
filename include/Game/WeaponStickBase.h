@@ -24,7 +24,7 @@ class WeaponStickBase : public WeaponBase {
     virtual void StartAttack();
     /* Releases the attack object if the stick is attacking (name inferred). */
     virtual void EndAttack();
-    /* Plays sound 0x2005 + index at the weapon's position (name inferred). */
+    /* Plays SE_WV05_SWISH1 + index at the weapon's position (name inferred). */
     virtual void PlaySound(int index);
 
     /* Sets the line the stick strikes along and keeps the previous one (name inferred). */

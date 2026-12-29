@@ -368,7 +368,7 @@ ScoreId GunSoldierBase::GetScoreId() {
 
 /* Defeat: stops the shield, drops the weapon (pushed forward and up, turned with the enemy and
  * mirrored when the status says so), clears the weapon type, then enters AI state 5 with
- * sound 0x600E unless already there. */
+ * SE_EN014_GUNVOICE2 unless already there. */
 void GunSoldierBase::fn_801A84DC() {
     EnemyStatusCommon::fn_801A84DC();
     if (!m_shield.expired()) {
@@ -429,7 +429,7 @@ void GunSoldierBase::fn_8019B3A0() {
 
 /* Updates the walker, plays the voice for the state when the enemy is inside its boundary (once
  * per entry), otherwise the voice for the current record's type once within range, then moves the
- * weapon with the hand matrix and plays sound 0x600D when the status asks for it. */
+ * weapon with the hand matrix and plays SE_EN013_GUNVOICE1 when the status asks for it. */
 void GunSoldierBase::fn_8019B3A8(float dt) {
     EnemyWalkerCommon::fn_8019B3A8(dt);
     if (IsInBoundary(m_control->GetTargetPosition())) {
@@ -482,8 +482,9 @@ void GunSoldierBase::fn_8019B408(EnemyMotionEventArg &event) {
     }
 }
 
-/* Motion events: event 0 plays sound 0x6006 when defeated, 1 sound 0x600B and fn_8017CA2C, 2 a
- * vibration (10) at the enemy and sound 0x600C; every event counts as handled. */
+/* Motion events: event 0 plays SE_EN006_GSTUMBLEDOWN when defeated, 1 plays SE_EN011_GUNFOOTSTEP
+ * and calls fn_8017CA2C, 2 requests a vibration (10) at the enemy and plays SE_EN012_GUNLANDING;
+ * every event counts as handled. */
 bool GunSoldierBase::fn_8019B40C(UnkEnemyDispEvent_8019B40C *event) {
     if (EnemyDispCommon::fn_8019B40C(event)) {
         return true;

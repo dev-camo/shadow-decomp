@@ -28,6 +28,7 @@
 #include "Game/Geometry.h"
 #include "Game/TaskManager.h"
 #include "Game/ScoreData.h"
+#include "Game/SoundId.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
@@ -202,8 +203,9 @@ void CandleStick::UpdateBody(float dt) {
 
         const Vector3 &effectPosition = m_charInfo->m_position + s_effectOffset;
         m_effect = PlayStageEffect(&effectPosition, &s_effectArgument, 0x19);
-        AudioManager::Instance()->Play(0x7431, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
-        m_sound = PlayLoopAt(0x7430, &m_charInfo->m_position, this);
+        AudioManager::Instance()->Play(SE_Z4049_IGNITE, &m_charInfo->m_position, 0,
+                                       SE_OPTION_POSITION);
+        m_sound = PlayLoopAt(SE_Z4048_TORCHFIRE, &m_charInfo->m_position, this);
         GadgetMultiTrigerManagerSingleton::Instance()->AddCount(m_comId, 1);
         m_data->m_flags.Set(CandleStickSetState::FLAG_LIT);
         m_flags.Reset(FLAG_REQUEST_LIGHT);
@@ -261,7 +263,7 @@ void CandleStick::ApplyState() {
 
         const Vector3 &effectPosition = m_charInfo->m_position + s_effectOffset;
         m_effect = PlayStageEffect(&effectPosition, &s_effectArgument, 0x19);
-        m_sound = PlayLoopFollowing(0x7430, &m_charInfo->m_position, this);
+        m_sound = PlayLoopFollowing(SE_Z4048_TORCHFIRE, &m_charInfo->m_position, this);
     }
 
     m_model->EnableCollisionSetting(COLLISION_OFF, m_charInfo);

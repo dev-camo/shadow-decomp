@@ -37,7 +37,7 @@ CHECK_SIZEOF(WeightParams, 0x24);
  * a character info that rests "height" above the owner's position and drops to it (behaviour
  * inferred). It falls 2.5 units and rises 1 unit per update, until its height is <= the bottom or
  * >= the top. Its timed waits subtract dt from their timer each update and end only when the result
- * is <= 0 (a NaN timer never ends). At the bottom it tries to play sound 0x1019, waits "intv
+ * is <= 0 (a NaN timer never ends). At the bottom it tries to play SE_CN25_WEIGHT, waits "intv
  * lower(sec)" and then rises. Back at the top it loads "intv upper(sec)" into the timer: a "Piston"
  * weight (type 0) counts that wait down and drops when it ends, and a "Fall" weight (type 1), whose
  * wait at the top is not counted down, drops when a player touches its trigger probe while it waits

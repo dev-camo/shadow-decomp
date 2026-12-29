@@ -79,12 +79,12 @@ class GameTable {
         return false;
     }
 
-    /* Adds delta to the entry's count and plays sound 0x743C when delta is not positive (name
+    /* Adds delta to the entry's count and plays SE_Z4060_RINGMINUS when delta is not positive (name
      * inferred). */
     void AddCount(int id, int delta);
     /* Returns the entry's count, or 0 (name inferred). */
     s32 GetCount(int id) const;
-    /* Clears the count and the flags, enters STATE_STARTED and plays sound 0x7436 (name
+    /* Clears the count and the flags, enters STATE_STARTED and plays SE_Z4054_FANFARE1 (name
      * inferred). */
     void Start(int id);
     /* Enters STATE_FINISHED. Unless FLAG_FINISHED is set, sets it and, when player still exists,

@@ -13,6 +13,7 @@
 #include "Game/PlayerUtility.h"
 #include "Game/fn_80169BB0.h"
 #include "Game/AudioManager.h"
+#include "Game/SoundId.h"
 
 namespace {
 
@@ -90,13 +91,13 @@ void ElectricCircuit::Update(float dt) {
     switch (m_mode) {
     case MODE_START:
         m_mode = MODE_MOVE;
-        AudioManager::Instance()->Play(0x722F, 0, 0);
+        AudioManager::Instance()->Play(SE_Z2047_DASH, 0, 0);
         break;
     case MODE_MOVE:
         if (!MoveAlongPath(dt)) {
             m_mode = MODE_END;
         } else {
-            AudioManager::Instance()->Play(0x7230, 0, this, SE_OPTION_RENEW, 0, 5);
+            AudioManager::Instance()->Play(SE_Z2048_LIGHTSPEED_LP, 0, this, SE_OPTION_RENEW, 0, 5);
         }
         break;
     case MODE_END: {

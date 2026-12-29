@@ -31,6 +31,7 @@
 #include "Game/PlayerManager.h"
 #include "Game/TaskManager.h"
 #include "Game/ScoreData.h"
+#include "Game/SoundId.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include <cmath>
@@ -180,7 +181,8 @@ void FallingStoneHard::Break() {
     }
 
     SetEffectCrash3D_R(&breakEffect);
-    AudioManager::Instance()->Play(0x7332, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+    AudioManager::Instance()->Play(SE_Z3050_PILLARCRASH, &m_charInfo->m_position, 0,
+                                   SE_OPTION_POSITION);
 }
 
 void FallingStoneHard::OnFallStart() {
@@ -197,7 +199,7 @@ void FallingStoneHard::OnFallStart() {
 
 void FallingStoneHard::OnFallEnd() {
     if (m_pole->m_holder->GetParams()->type == 1) {
-        m_sound = PlayLoopFollowing(0x7334, &m_charInfo->m_position, this);
+        m_sound = PlayLoopFollowing(SE_Z3052_PIECEROLLING, &m_charInfo->m_position, this);
     }
 }
 
@@ -403,7 +405,7 @@ void StonePole::Update(float dt) {
                     }
                 }
 
-                AudioManager::Instance()->Play(0x7331, &m_charInfo->m_position, 0,
+                AudioManager::Instance()->Play(SE_Z3049_PILLARFALL, &m_charInfo->m_position, 0,
                                                SE_OPTION_POSITION);
                 m_softStonesBroken = true;
             }
@@ -535,7 +537,8 @@ void StonePole::Fall() {
     }
 
     UnkSlot7();
-    AudioManager::Instance()->Play(0x7335, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+    AudioManager::Instance()->Play(SE_Z3053_STATUECRASH, &m_charInfo->m_position, 0,
+                                   SE_OPTION_POSITION);
     stMtnRequestFrameSpeed(m_motion.lock().get(), 0, 1.0f);
     m_model->ResumeMotion(m_holder->GetParams()->type);
     m_motionPaused = false;
@@ -627,7 +630,8 @@ void StonePoleFlat::UpdateSound(float dt) {
         stMtnGetRange(m_motion.lock().get(), 0, &range);
 
         if (range.currentFrame > 65.0f) {
-            AudioManager::Instance()->Play(0x7333, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(SE_Z3051_PIECELANDING, &m_charInfo->m_position, 0,
+                                           SE_OPTION_POSITION);
             m_soundPlayed = true;
         }
     }
@@ -663,7 +667,8 @@ void StonePoleSlope::UpdateSound(float dt) {
         stMtnGetRange(m_motion.lock().get(), 0, &range);
 
         if (range.currentFrame > 80.0f) {
-            AudioManager::Instance()->Play(0x7333, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(SE_Z3051_PIECELANDING, &m_charInfo->m_position, 0,
+                                           SE_OPTION_POSITION);
             m_soundPlayed = true;
         }
     }

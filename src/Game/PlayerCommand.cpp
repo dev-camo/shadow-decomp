@@ -46,6 +46,7 @@
 #include "Game/NearZero.h"
 #include "Game/UnkString_8004F888.h"
 #include "Game/WeaponBase.h"
+#include "Game/SoundId.h"
 #include "layout_check.h"
 #include <cstdio>
 
@@ -388,14 +389,14 @@ void GetItemCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
             case ITEM_RECOVER:
                 if (!player->m_vehicle.expired()) {
                     player->m_vehicle.lock()->fn_801B64E8();
-                    AudioManager::Instance()->Play(0xE020, 0, 0);
+                    AudioManager::Instance()->Play(SE_SY32_REGAIN, 0, 0);
                 }
                 break;
             case ITEM_1UP:
                 playerStatus->m_lives.Add(1);
                 break;
             case ITEM_BLANK:
-                AudioManager::Instance()->Play(0xE01F, 0, 0);
+                AudioManager::Instance()->Play(SE_SY31_EMPTY, 0, 0);
                 break;
             }
             if (m_showIcon) {

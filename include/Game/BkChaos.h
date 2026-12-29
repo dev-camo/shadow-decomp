@@ -121,7 +121,7 @@ class BkChaos : public EnemyFlyerCommon {
     /* The position of model frame 0x1773, or the zero vector when the model has no such frame
      * (name inferred). */
     Vector3 GetBodyPosition();
-    /* Sets FLAG_RELEASE on every chibi in STATE_IN_BODY, then plays sound 0x606D (name
+    /* Sets FLAG_RELEASE on every chibi in STATE_IN_BODY, then plays SE_EN109_CHAOS1 (name
      * inferred). */
     void ReleaseChibis();
     /* Sets m_combineState to COMBINE_ON and FLAG_COMBINE on every chibi (name inferred). */

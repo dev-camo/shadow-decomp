@@ -101,7 +101,7 @@ class ScatteringRing : public Task {
     virtual ~ScatteringRing();
     /* In order, within one update:
      * - Once FLAG_COLLECTABLE is set: when the probe exists and has hits (a list whose count at 0x4
-     *   is > 0) and IsTouched returns true, tries to play sound 0xE00B (AudioManager::PlayRing),
+     *   is > 0) and IsTouched returns true, tries to play SE_SY11_GETRING (AudioManager::PlayRing),
      *   plays the common effect 0x8A at the position (PlayCommonEffect; the returned weak pointer
      *   is discarded), finishes the task and returns.
      * - Toggles FLAG_HIDDEN when FLAG_BLINKING is set; otherwise sets FLAG_BLINKING when
@@ -123,7 +123,7 @@ class ScatteringRing : public Task {
      * position. They share the clump of RING.DFF; ring i moves off with the velocity
      * (0, 5.109375, 1.15625) turned about the y axis by a random angle plus (i + 1) times 360
      * degrees divided by the count. Each gets time 5, floor 6, field_0x24 0 and arg1 as field_0x34;
-     * a ring is constructed only when its allocation succeeds. Then requests sound 0xE00C
+     * a ring is constructed only when its allocation succeeds. Then requests SE_SY12_LOSTRINGS
      * (AudioManager::Play with 0 and 0), whose result is not used (behaviour inferred). The name,
      * the reference spelling of record, the bool type of arg1 (stored as a byte) and the void
      * return (neither caller uses r3) are inferred: the callers pass the address of a local record

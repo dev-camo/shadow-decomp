@@ -47,7 +47,7 @@ class RollCircleObj {
     /* Places the object again after the holder has re-read its owner (name inferred). */
     void Reset();
     void Update(float dt);
-    /* Shows the break effect of the model's file and plays the sound 0x7330 (name inferred). */
+    /* Shows the break effect of the model's file and plays SE_Z3048_ROCKCRASH (name inferred). */
     void Break();
     /* The damage callback (behaviour inferred): the attack's damage comes off the object's health.
      * Once the health is below 0.0001, an object not yet queued passes the attacker's character

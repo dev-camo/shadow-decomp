@@ -15,6 +15,7 @@
 #include "Game/ResourceRequest.h"
 #include "Game/Geometry.h"
 #include "Game/TaskManager.h"
+#include "Game/SoundId.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -187,10 +188,12 @@ void TargetSwitch::OnDamage(AttackCallbackParam &param) {
         if (m_hitpoints <= 0.0f) {
             param.m_result = ATTACK_RESULT_DESTROYED;
             m_state = STATE_DESTROYED;
-            AudioManager::Instance()->Play(0x100F, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(SE_CN15_TARGETTURN, &m_charInfo->m_position, 0,
+                                           SE_OPTION_POSITION);
         } else {
             param.m_result = ATTACK_RESULT_DAMAGED;
-            AudioManager::Instance()->Play(0x100E, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(SE_CN14_TARGETSW, &m_charInfo->m_position, 0,
+                                           SE_OPTION_POSITION);
         }
 
         if (m_model.get() != 0) {

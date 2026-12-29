@@ -26,6 +26,7 @@
 #include "Game/Geometry.h"
 #include "Game/PlayerManager.h"
 #include "Game/TaskManager.h"
+#include "Game/SoundId.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"
@@ -329,8 +330,10 @@ void CityLaser::SetState(State state) {
             m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
             m_particleCtrl->PlayRefExternal(-1);
         }
-        AudioManager::Instance()->Play(0x7131, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
-        AudioManager::Instance()->Play(0x7132, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+        AudioManager::Instance()->Play(SE_Z1049_LASER1, &m_charInfo->m_position, 0,
+                                       SE_OPTION_POSITION);
+        AudioManager::Instance()->Play(SE_Z1050_LASER2, &m_charInfo->m_position, 0,
+                                       SE_OPTION_POSITION);
         break;
     case STATE_FIRING: {
         m_model->CreateModel(1, 0);
@@ -356,8 +359,10 @@ void CityLaser::SetState(State state) {
             m_particleCtrl->PlayRefExternal(-1);
         }
         CameraManager::Instance()->StartShake(0.3f, 1.24f, 10.0f, 0);
-        AudioManager::Instance()->Play(0x7133, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
-        AudioManager::Instance()->Play(0x7134, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+        AudioManager::Instance()->Play(SE_Z1051_LASER3, &m_charInfo->m_position, 0,
+                                       SE_OPTION_POSITION);
+        AudioManager::Instance()->Play(SE_Z1052_LASER4, &m_charInfo->m_position, 0,
+                                       SE_OPTION_POSITION);
         break;
     }
     }

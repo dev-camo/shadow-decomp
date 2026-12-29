@@ -38,6 +38,7 @@
 #include "Game/Vehicle.h"
 #include "Game/ScatteringWeapon.h"
 #include "Game/ResourceRequest.h"
+#include "Game/SoundId.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
@@ -277,7 +278,7 @@ void Walker::Update(float dt) {
     field_0x104.Reset(6);
 
     if (fn_801B64F8() <= 0.0f) {
-        AudioManager::Instance()->Play(0x2053, 0, 0);
+        AudioManager::Instance()->Play(SE_WV83_JVBROKEN, 0, 0);
         if (field_0x74 != 0) {
             /* The vehicle's field_0x74 always holds its Vehicle::Effect task (see
              * TVehicleBase). */
@@ -314,7 +315,7 @@ void Walker::fn_801B62C4(const boost::weak_ptr<CharInfo> &character) {
         m_vehicleAttack.SetDamageCallback(boost::bind(&Walker::OnDamage, this, _1));
     }
 
-    AudioManager::Instance()->Play(0x204A, 0, 0);
+    AudioManager::Instance()->Play(SE_WV74_JVENGINE, 0, 0);
     if (m_cannon != 0) {
         m_cannon->StartAim();
     }
@@ -445,7 +446,7 @@ void Walker::fn_801AD7DC(float damage, const Vector3 *position, const Vector3 *d
             ChangeState(4);
             fn_801B6510(-damage);
             field_0x108 = 2.0f;
-            AudioManager::Instance()->Play(0x2052, 0, 0);
+            AudioManager::Instance()->Play(SE_WV82_JVDAMAGE, 0, 0);
             if (!fn_801B67C4().expired()) {
                 fn_8034DF48(4, fn_801B67C4().lock()->GetUserID());
             }

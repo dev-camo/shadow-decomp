@@ -339,7 +339,7 @@ void GunBigfoot::FireVulcan() {
                                            Weapon::Bullet::Side::Enemy, position, direction,
                                            g_zeroVector);
         Weapon::Bullet::Create(s_weaponKinds[m_setData.weaponType], params);
-        AudioManager::Instance()->Play(0x200C, &position, 0, SE_OPTION_POSITION);
+        AudioManager::Instance()->Play(SE_WV12_VULCAN, &position, 0, SE_OPTION_POSITION);
     }
 }
 
@@ -362,7 +362,7 @@ void GunBigfoot::FireMissile() {
                 if (player && player->m_target != 0) {
                     target->SetTarget(player->m_target->GetTarget());
                     target->CreateMark();
-                    AudioManager::Instance()->Play(0x201D, 0, NULL);
+                    AudioManager::Instance()->Play(SE_WV29_GUNLOCKON, 0, NULL);
                 }
             }
             Weapon::Bullet::BulletParam params(boost::weak_ptr<CharInfo>(m_enemy->GetCharInfo()),

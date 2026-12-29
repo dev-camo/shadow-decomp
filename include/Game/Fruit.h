@@ -16,7 +16,7 @@ namespace Fruit {
  * object still exists, the constructor installs two callbacks on that attack object. While the
  * gadget waits (STATE_WAITING), OnHitBefore, or OnDamage for an accepted attack, switches it to
  * STATE_HIT. At the next update UpdateBody tries the break effect of the model's entry 1000 with
- * sound 0x1022 (only when the model and that entry exist). When the model has an entry 2000, it
+ * SE_CN34_BKFRUITS (only when the model and that entry exist). When the model has an entry 2000, it
  * then sets up part 2000 (SetupPart2000) and stays in STATE_PART_2000; otherwise it passes the
  * owner, when there is one, to SetAdapter::Deactivate and finishes the task. Behaviour inferred;
  * method names marked "(name inferred)" are not original, and the parameters' pointer, reference
@@ -50,7 +50,7 @@ class FruitTask : public Gadget {
      * attack is blocked. */
     void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Breaks the clump of the file that the model's entry 1000 names into pieces
-     * (SetEffectCrash3D_R), then passes sound 0x1022 and the character info's position to
+     * (SetEffectCrash3D_R), then passes SE_CN34_BKFRUITS and the character info's position to
      * AudioManager::Play to play it; nothing happens without a model or that entry (name
      * inferred). */
     void StartBreakEffect();

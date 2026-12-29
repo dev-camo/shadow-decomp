@@ -254,8 +254,8 @@ void GunRobot::fn_8019B3A0() {
 }
 
 /* Aims and runs the weapon. While field_0x2E5 is clear, stops the effect at 0x2F0; when it is set
- * and no effect runs, starts effect 0x88 at the position with sound 0x601E. Clears the flag each
- * frame (names of the flag and effect inferred). */
+ * and no effect runs, starts effect 0x88 at the position with SE_EN030_GRBODASH. Clears the flag
+ * each frame (names of the flag and effect inferred). */
 void GunRobot::fn_8019B3A8(float dt) {
     EnemyWalkerCommon::fn_8019B3A8(dt);
     if (m_weapon != 0) {

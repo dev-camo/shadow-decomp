@@ -27,6 +27,7 @@
 #include "Game/CharaColliManager.h"
 #include "Game/ResourceRequest.h"
 #include "Game/TaskManager.h"
+#include "Game/SoundId.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include <cmath>
@@ -258,7 +259,8 @@ void ElecBarSub::Update(float dt) {
 
     if (m_time < m_parent->m_fadeTime) {
         if (m_state == 2) {
-            AudioManager::Instance()->Play(0x7239, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(SE_Z2057_ELECBAR, &m_charInfo->m_position, 0,
+                                           SE_OPTION_POSITION);
         }
         m_state = 0;
 

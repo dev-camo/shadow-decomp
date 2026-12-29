@@ -1,9 +1,9 @@
 /* RainEffect (class name from RTTI): a gadget with a box probe whose size the parameters
  * COLLI_WIDTH m, COLLI_HEIGHT m and COLLI_DEPTH m give. The probe is tested against a sphere of
  * radius 0 at the camera's position (the eye of camera unit 0's view). On contact the gadget starts
- * the model RAINEFFECT.BIN and sound 0x733E. During contact it places the model in front of the
+ * the model RAINEFFECT.BIN and SE_Z3062_WIND1. During contact it places the model in front of the
  * camera and chooses another sound when a timer set to 3 to 6 seconds drops below zero. When
- * contact ends it stops the model and sound 0x733E (behaviour inferred).
+ * contact ends it stops the model and SE_Z3062_WIND1 (behaviour inferred).
  * File name inferred from the class. Method names marked "(name inferred)" are provisional.
  * Deferred inlining emits the functions in reverse definition order. */
 #include "Game/CharInfo.h"
@@ -21,6 +21,7 @@
 #include "Game/Random.h"
 #include "Game/ResourceRequest.h"
 #include "Game/Geometry.h"
+#include "Game/SoundId.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "rw/rwcore.h"
@@ -31,7 +32,7 @@ using SonicteamUSA::System::Camera::CameraScreenManager;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 
 /* The sounds that the gadget plays at random while the probe touches the camera's position. */
-static const u16 s_sounds[2] = {0x7340, 0x7341};
+static const u16 s_sounds[2] = {SE_Z3064_THUNDER1, SE_Z3065_THUNDER2};
 
 /* The gadget parameters in the order of the descriptor's table below. ReadOwner converts the three
  * sizes from metres to the game's units and halves them after reading them, so from then on they
@@ -118,7 +119,7 @@ void RainEffect::UpdateBody(float dt) {
     if (CharaColliManagerSingleton::Instance()->IsHit(&sphere, m_probe, 0)) {
         if (m_state == 0) {
             m_model->Show();
-            m_sound = PlayLoop(0x733E, this);
+            m_sound = PlayLoop(SE_Z3062_WIND1, this);
             m_timer = RandomRange(3.0f, 6.0f);
             m_state = 1;
         } else {

@@ -23,6 +23,7 @@
 #include "Game/Geometry.h"
 #include "Game/TaskManager.h"
 #include "Game/ScoreData.h"
+#include "Game/SoundId.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
@@ -174,7 +175,8 @@ void FruitTask::StartBreakEffect() {
             parameters.playsEffects = 1;
             parameters.time = 150;
             SetEffectCrash3D_R(&parameters);
-            AudioManager::Instance()->Play(0x1022, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(SE_CN34_BKFRUITS, &m_charInfo->m_position, 0,
+                                           SE_OPTION_POSITION);
         }
     }
 }

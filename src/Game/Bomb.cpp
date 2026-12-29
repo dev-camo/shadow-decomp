@@ -28,6 +28,7 @@
 #include "Game/Geometry.h"
 #include "Game/TaskManager.h"
 #include "Game/ScoreData.h"
+#include "Game/SoundId.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
@@ -353,7 +354,7 @@ void BombBlast::Update(float dt) {
         m_timer = 0.0f;
         m_state = STATE_WAITING;
         m_radius = 5.0f;
-        AudioManager::Instance()->Play(0x1008, &m_position, 0, SE_OPTION_POSITION);
+        AudioManager::Instance()->Play(SE_CN08_BOMB, &m_position, 0, SE_OPTION_POSITION);
         break;
     case STATE_WAITING:
         m_timer += dt;

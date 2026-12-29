@@ -31,6 +31,7 @@
 #include "Game/Geometry.h"
 #include "Game/TaskManager.h"
 #include "Game/ScoreData.h"
+#include "Game/SoundId.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -90,7 +91,7 @@ void ScatteringRing::Create(UnkScatterRecord_800B7E40 &record, bool arg1) {
         new ScatteringRing(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), param);
     }
 
-    AudioManager::Instance()->Play(0xE00C, 0, 0);
+    AudioManager::Instance()->Play(SE_SY12_LOSTRINGS, 0, 0);
 }
 
 /* Gives the ring to a player or NPC that touches it and takes items (name inferred), once per call

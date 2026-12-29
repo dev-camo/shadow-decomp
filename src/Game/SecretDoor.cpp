@@ -12,6 +12,7 @@
 #include "Game/Geometry.h"
 #include "Game/PlayerManager.h"
 #include "Game/TaskManager.h"
+#include "Game/SoundId.h"
 #include "rw/rpworld.h"
 #include "rw/rwcore.h"
 
@@ -46,7 +47,7 @@ CHECK_SIZEOF(RemoveLocksContext, 0x8);
  * to 0 (or when the parts run out). Otherwise, for a part whose word at 0x8 is nonzero and whose
  * clump is in a world, it removes the clump from that world and lowers the count; with showEffect
  * and when the clump has a frame, it also starts effect 0x296 at the frame's world matrix and plays
- * sound 0xE018 in between. It returns the part to go on with the walk. */
+ * SE_SY24_UNLOCK in between. It returns the part to go on with the walk. */
 static GadgetModelPart *RemoveLockPart(GadgetModelPart *part, void *userData) {
     RemoveLocksContext *context = static_cast<RemoveLocksContext *>(userData);
 
@@ -78,7 +79,7 @@ static GadgetModelPart *RemoveLockPart(GadgetModelPart *part, void *userData) {
                         matrix.values[2][3] = ltm->pos.z;
 
                         PlayCommonEffect(&matrix, 0x296);
-                        AudioManager::Instance()->Play(0xE018, 0, 0);
+                        AudioManager::Instance()->Play(SE_SY24_UNLOCK, 0, 0);
                     }
                 }
 
@@ -108,9 +109,9 @@ SecretDoor::SecretDoor(Task *parent, SetAdapter *owner) : Gadget(parent, owner) 
 
 SecretDoor::~SecretDoor() {}
 
-/* Advances the model when it exists, plays sound 0xE019 (no position, keyed to the gadget) while
- * FLAG_OPENING is set, works on m_state and finally places the model (UpdateModelMatrix). m_model
- * is checked only before its Update; the model calls of STATE_START, of the opening, of
+/* Advances the model when it exists, plays SE_SY25_IRONDOOR (no position, keyed to the gadget)
+ * while FLAG_OPENING is set, works on m_state and finally places the model (UpdateModelMatrix).
+ * m_model is checked only before its Update; the model calls of STATE_START, of the opening, of
  * STATE_OPENING and of RemoveLocks do not check it. */
 void SecretDoor::UpdateBody(float dt) {
     if (m_model.get() != 0) {
@@ -118,7 +119,7 @@ void SecretDoor::UpdateBody(float dt) {
     }
 
     if (m_flags.Test(FLAG_OPENING)) {
-        AudioManager::Instance()->Play(0xE019, 0, this, SE_OPTION_RENEW, 0, 2);
+        AudioManager::Instance()->Play(SE_SY25_IRONDOOR, 0, this, SE_OPTION_RENEW, 0, 2);
     }
 
     switch (m_state) {

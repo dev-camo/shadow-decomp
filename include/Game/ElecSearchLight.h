@@ -93,7 +93,8 @@ class ElecSearchLight : public Gadget {
     /* Pulls m_target 20 units towards the light; within 50 units it lets the target go with a jump
      * and enters STATE_RELEASED. */
     void PullTarget();
-    /* Starts the break effect of model entry 4, when there is one, and plays sound 0x7231. */
+    /* Starts the break effect of model entry 4, when there is one, and plays
+     * SE_Z2049_SEARCHLIGHT. */
     void StartBreakEffect();
     /* Fades the beam's materials back in over 1.5 seconds and returns to STATE_SEARCHING. The parts
      * are shown when the timer crosses 0.666667 (part 0) or 1.0 (parts 1 and 2, and part 3 hidden),

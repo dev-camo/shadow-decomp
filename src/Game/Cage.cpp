@@ -14,6 +14,7 @@
 #include "Game/ResourceRequest.h"
 #include "Game/Geometry.h"
 #include "Game/TaskManager.h"
+#include "Game/SoundId.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -133,11 +134,11 @@ void Cage::UpdateBody(float dt) {
 
             switch (m_params.model) {
             case 0:
-                AudioManager::Instance()->Play(0x1002, &m_charInfo->m_position, 0,
+                AudioManager::Instance()->Play(SE_CN02_BKCAGE, &m_charInfo->m_position, 0,
                                                SE_OPTION_POSITION);
                 break;
             case 1:
-                AudioManager::Instance()->Play(0x1001, &m_charInfo->m_position, 0,
+                AudioManager::Instance()->Play(SE_CN01_GUNCAGE, &m_charInfo->m_position, 0,
                                                SE_OPTION_POSITION);
                 break;
             }

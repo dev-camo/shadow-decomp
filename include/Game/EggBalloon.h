@@ -133,10 +133,10 @@ class SetEggBalloon : public PathObject {
 
     /* The damage callback (name inferred). While m_hitTimer is not above 0, a Chaos Blast, a
      * bullet, a stick, a laser or an explosion takes its damage from m_health and sets m_hitTimer
-     * to 0.5. While m_health stays above 0 the result is ATTACK_RESULT_DAMAGED and the sound 0x754F
-     * (FLAG_HIT_SOUND set, which it clears) or 0x754E (FLAG_HIT_SOUND clear, which it sets) is
-     * played at the character info's position; otherwise the result is ATTACK_RESULT_DESTROYED.
-     * Every other attack is blocked. */
+     * to 0.5. While m_health stays above 0 the result is ATTACK_RESULT_DAMAGED and SE_Z5079_BESHOT2
+     * (FLAG_HIT_SOUND set, which it clears) or SE_Z5078_BESHOT1 (FLAG_HIT_SOUND clear, which it
+     * sets) is played at the character info's position; otherwise the result is
+     * ATTACK_RESULT_DESTROYED. Every other attack is blocked. */
     void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* For the shot frames 3-5 (FLAG_FIRE_RIGHT_GUN) or else 0-2 (FLAG_FIRE_LEFT_GUN), shoots a
      * bullet of Weapon::Kind::EggBazooka (Weapon::Bullet::Create) from each frame whose pointer is
@@ -173,7 +173,7 @@ class SetEggBalloon : public PathObject {
      * model (not tested for null) to its second set, finds the frames of set 1 and, when there is a
      * model, creates m_damageParticleCtrl and m_particleCtrl again. Each stage then passes its
      * values to m_damageParticleCtrl (Play, PlayRefExternal) when it is not null and plays the
-     * sound 0x7550 at the character info's position. */
+     * SE_Z5080_EBEXPLOSION at the character info's position. */
     void SetStage(Stage stage);
     /* Keeps the frames 0xC9 of the aim parts of the given set as m_aimFrames and copies each
      * one's modelling matrix to m_aimMatrices; the found frames are not tested. */

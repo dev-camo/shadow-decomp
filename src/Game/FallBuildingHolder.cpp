@@ -33,6 +33,7 @@
 #include "Game/ResourceRequest.h"
 #include "Game/Geometry.h"
 #include "Game/TaskManager.h"
+#include "Game/SoundId.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/shared_ptr.hpp"
@@ -73,9 +74,9 @@ struct FallBuildingConfig {
 CHECK_SIZEOF(FallBuildingConfig, 0x34);
 
 static const FallBuildingConfig s_configs[3] = {
-    {0, 3, 0, 0, 1, 5, 1, 0, 0x7137, -1, 0.3f, 1.24f, 10.0f, 1000},
-    {1, 4, 1, 2, 3, 5, 1, 0, 0x7137, -1, 0.3f, 1.24f, 10.0f, 1000},
-    {2, -1, 2, 4, -1, -1, 0, 1, 0x712F, 0x7130, 5.0f, 1.0f, 10.0f, -1},
+    {0, 3, 0, 0, 1, 5, 1, 0, SE_Z1055_BRKCRANE, -1, 0.3f, 1.24f, 10.0f, 1000},
+    {1, 4, 1, 2, 3, 5, 1, 0, SE_Z1055_BRKCRANE, -1, 0.3f, 1.24f, 10.0f, 1000},
+    {2, -1, 2, 4, -1, -1, 0, 1, SE_Z1047_BLDGDOWN1, SE_Z1048_BLDGDOWN2, 5.0f, 1.0f, 10.0f, -1},
 };
 
 /* The state that the owner remembers between the creations of a FallBuilding (class name from

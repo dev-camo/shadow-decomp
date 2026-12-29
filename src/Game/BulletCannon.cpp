@@ -24,6 +24,7 @@
 #include "Game/AudioManager.h"
 #include "Game/WeaponEffect.h"
 #include "Game/Geometry.h"
+#include "Game/SoundId.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include <dolphin/types.h>
@@ -165,11 +166,11 @@ void Cannon::OnHit(const BulletHit &hit) {
     }
     switch (m_kind) {
     case CannonKind::HealCannon01:
-        AudioManager::Instance()->Play(0xE02E, &hit.m_position, 0, SE_OPTION_POSITION);
+        AudioManager::Instance()->Play(SE_SY46_HEALCANNON2, &hit.m_position, 0, SE_OPTION_POSITION);
         HealingBlast::Create(m_owner, &hit.m_position, HealingBlast::TYPE_LEVEL1);
         break;
     case CannonKind::HealCannon02:
-        AudioManager::Instance()->Play(0xE02E, &hit.m_position, 0, SE_OPTION_POSITION);
+        AudioManager::Instance()->Play(SE_SY46_HEALCANNON2, &hit.m_position, 0, SE_OPTION_POSITION);
         HealingBlast::Create(m_owner, &hit.m_position, HealingBlast::TYPE_LEVEL2);
         break;
     default:

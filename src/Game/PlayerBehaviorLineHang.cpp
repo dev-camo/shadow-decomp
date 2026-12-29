@@ -19,6 +19,7 @@
 #include "Game/NearZero.h"
 #include "Game/fn_802285A0.h"
 #include "Game/Geometry.h"
+#include "Game/SoundId.h"
 #include <cmath>
 
 using Sonicteam::System::Geometry::Line;
@@ -253,7 +254,7 @@ void LineHang::UpdateVerticalHang(float dt) {
                 m_player->m_motion->SetMotionParameter(-1.0f);
                 m_flags.Reset(FLAG_CAN_LET_GO);
                 if (!m_flags.Test(FLAG_AT_LOWER_END)) {
-                    AudioManager::Instance()->Play(0x3007, 0, this, SE_OPTION_RENEW, 0, 5);
+                    AudioManager::Instance()->Play(SE_SD07_SLIPOFF, 0, this, SE_OPTION_RENEW, 0, 5);
                 }
             }
         }

@@ -21,6 +21,7 @@
 #include "Game/ResourceRequest.h"
 #include "Game/Geometry.h"
 #include "Game/TaskManager.h"
+#include "Game/SoundId.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 
@@ -108,7 +109,7 @@ void FireRing::UpdateBody(float dt) {
 
     m_charCollisionA->Update(dt);
     m_charCollisionB->Update(dt);
-    AudioManager::Instance()->Play(0x7444, &m_charInfo->m_position, this,
+    AudioManager::Instance()->Play(SE_Z4068_FIRERING, &m_charInfo->m_position, this,
                                    SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 2);
 
     switch (m_state) {

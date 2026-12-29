@@ -32,6 +32,7 @@
 #include "Game/Geometry.h"
 #include "Game/MissionManager.h"
 #include "Game/TaskManager.h"
+#include "Game/SoundId.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -201,12 +202,12 @@ void PowerDeviceCage::EnterState(State state) {
             m_particleCtrl->PlayRefExternal(0);
         }
 
-        m_activeSound = PlayLoopAt(0x733A, &m_charInfo->m_position, this);
+        m_activeSound = PlayLoopAt(SE_Z3058_POWEROTATE, &m_charInfo->m_position, this);
         m_object.reset();
         break;
 
     case STATE_IDLE: {
-        m_idleSound = PlayLoopAt(0x7338, &m_charInfo->m_position, this);
+        m_idleSound = PlayLoopAt(SE_Z3056_POWERIDLE, &m_charInfo->m_position, this);
         m_object = GiMissionTarget::Create(Mission::Type::Dark, 0);
         m_object->SetFarDistance(s_objectFarDistance);
         m_object->SetVisible(true);
@@ -249,7 +250,8 @@ void PowerDeviceCage::OnDamage(AttackCallbackParam &param) {
         boost::shared_ptr<CharaColliAttack> attack = param.m_attacker.lock();
 
         if (attack.get() != 0 && !(attack->m_kindFlags & ATTACK_KIND_JUMP)) {
-            AudioManager::Instance()->Play(0x733C, &m_charInfo->m_position, 0, SE_OPTION_POSITION);
+            AudioManager::Instance()->Play(SE_Z3060_POWERBARRIER, &m_charInfo->m_position, 0,
+                                           SE_OPTION_POSITION);
         }
     }
 

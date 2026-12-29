@@ -113,8 +113,8 @@ class TPauseManager : public Task, public HandleUser {
     /* Asks for the tasks to resume, clears g_gameState.isPaused, lets the streams go on
      * (AudioManager::ReleaseADX) and clears g_gameState.currentStage.isDeathDisabled. */
     void fn_801E2EDC();
-    /* Clears the LandManager's field_0x180A and, when field_0x4C is set, plays sound 0xE001 through
-     * AudioManager::Play and clears field_0x4C. */
+    /* Clears the LandManager's field_0x180A and, when field_0x4C is set, plays SE_SY01_WINCLOSE
+     * through AudioManager::Play and clears field_0x4C. */
     void fn_801E2F28();
     /* Opens the pause menu: sets or clears field_0x3D, sets the two selections, clears the messages
      * (MessageManager::Clear), sets the task system's flag, g_gameState.isPaused,
@@ -172,8 +172,8 @@ class TPauseManager : public Task, public HandleUser {
      * text, and folderPause hides the "restart" node of the pause text and places the "resume" and
      * "quit" nodes for two entries. */
     /* 0x3D */ u8 field_0x3D;
-    /* fn_801E2F88 clears it; Update plays sound 0xE000 and sets it once field_0x40 has counted down
-     * to 0 or less. */
+    /* fn_801E2F88 clears it; Update plays SE_SY00_WINOPEN and sets it once field_0x40 has counted
+     * down to 0 or less. */
     /* 0x3E */ u8 field_0x3E;
     /* The time left before that sound: fn_801E2F88 stores 0.2 and Update subtracts dt while
      * field_0x3E is clear. */
@@ -182,7 +182,7 @@ class TPauseManager : public Task, public HandleUser {
     /* 0x44 */ u16 field_0x44;
     /* 0x46 */ s16 field_0x46;
     /* 0x48 */ Request m_request;
-    /* fn_801E2F88 sets it; fn_801E2F28 plays sound 0xE001 when it is set and clears it. */
+    /* fn_801E2F88 sets it; fn_801E2F28 plays SE_SY01_WINCLOSE when it is set and clears it. */
     /* 0x4C */ u8 field_0x4C;
     /* The constructor sets it. When its projects are loaded and the object exists, TGiPause's
      * update sets it to 0 when the update of its folderPause or its folderStoryRoute returns true,

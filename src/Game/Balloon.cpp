@@ -30,6 +30,7 @@
 #include "Game/ResourceRequest.h"
 #include "Game/Geometry.h"
 #include "Game/TaskManager.h"
+#include "Game/SoundId.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "boost/weak_ptr.hpp"
@@ -73,7 +74,7 @@ CHECK_SIZEOF(BalloonHitContext, 0x14);
  * with the vacuum (VacuumBalloon::OnArrived). Unless the context's done is set, sends the character
  * a Player::GetItemCommand with the item's s_itemKinds entry and a count (5, 10 or 20 for
  * ITEM_RING5, ITEM_RING10 and ITEM_RING20, 1 for the others), starts the effect 0xA9 at the
- * context's position, plays sound 0xE01D and sets done. */
+ * context's position, plays SE_SY29_BALLOON and sets done. */
 static void GiveItem(boost::shared_ptr<CharInfo> hit, void *context) {
     BalloonHitContext *give = static_cast<BalloonHitContext *>(context);
 
@@ -90,7 +91,7 @@ static void GiveItem(boost::shared_ptr<CharInfo> hit, void *context) {
 
         SendGetItemCommand(hit, s_itemKinds[give->item], count, true);
         PlayCommonEffect(&give->position, 0xA9);
-        AudioManager::Instance()->Play(0xE01D, 0, 0);
+        AudioManager::Instance()->Play(SE_SY29_BALLOON, 0, 0);
 
         give->done = true;
     }
