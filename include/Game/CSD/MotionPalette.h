@@ -119,8 +119,8 @@ CHECK_SIZEOF(Chao::CSD::Node, 0x50);
  * Node::packed; SetElementState maps NODE_BLEND_NORMAL to BLEND_MODE_ALPHA and NODE_BLEND_ADD to
  * BLEND_MODE_ADD, leaving the render state's blend mode unchanged for other values
  * (CPlatform::SetBlendMode and RenderState number them the other way round: BLEND_MODE_ADD = 0,
- * BLEND_MODE_ALPHA = 1). fn_80361720 chooses the argument of SetField0x24. They are functions and
- * not members: the North American Xbox release passes the element on the stack. */
+ * BLEND_MODE_ALPHA = 1). fn_80361720 chooses the argument of SetVertexAlpha. They are functions
+ * and not members: the North American Xbox release passes the element on the stack. */
 int GetAddressV(const Node *element);
 int GetAddressU(const Node *element);
 int GetFlipV(const Node *element);

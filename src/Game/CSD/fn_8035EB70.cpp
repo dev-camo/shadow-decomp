@@ -9,7 +9,7 @@ namespace CSD {
 
 RenderState::RenderState()
     : m_enterCount(0), m_applied(0), m_changed(0), m_texture(0), m_addressU(-1), m_addressV(-1),
-      m_filter(-1), m_blendMode(-1), m_field_0x24(-1), m_textured(0), m_appliedTextured(0) {
+      m_filter(-1), m_blendMode(-1), m_vertexAlpha(-1), m_textured(0), m_appliedTextured(0) {
     for (int i = 0; i < 3; i++) {
         m_appliedField0x30[i] = 0;
         m_field_0x30[i] = 0;
@@ -56,11 +56,11 @@ void RenderState::SetBlendMode(int mode) {
     MarkChanged();
 }
 
-void RenderState::SetField0x24(int value) {
-    if (m_field_0x24 == value) {
+void RenderState::SetVertexAlpha(int enabled) {
+    if (m_vertexAlpha == enabled) {
         return;
     }
-    m_field_0x24 = value;
+    m_vertexAlpha = enabled;
     MarkChanged();
 }
 
@@ -85,9 +85,9 @@ void RenderState::Apply() {
     }
     GetPlatform()->SetBlendMode(m_blendMode, m_field_0x30, 3);
     if (m_textured) {
-        GetPlatform()->BeginDrawPrimitive2D(m_field_0x24, m_field_0x30, 3);
+        GetPlatform()->BeginDrawPrimitive2D(m_vertexAlpha, m_field_0x30, 3);
     } else {
-        GetPlatform()->BeginDrawPlainPrimitive2D(m_field_0x24, m_field_0x30, 3);
+        GetPlatform()->BeginDrawPlainPrimitive2D(m_vertexAlpha, m_field_0x30, 3);
     }
 
     for (int i = 0; i < 3; i++) {

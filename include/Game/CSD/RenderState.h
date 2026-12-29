@@ -29,7 +29,9 @@ class RenderState {
     void SetAddressing(int addressU, int addressV);
     void SetFilter(int filter);
     void SetBlendMode(int mode);
-    void SetField0x24(int value);
+    /* Caches the value passed to CPlatform::BeginDrawPrimitive2D and BeginDrawPlainPrimitive2D in
+     * Apply, where CPlatformRW enables vertex alpha when it is 1 (name inferred). */
+    void SetVertexAlpha(int enabled);
     void SetTextured(int textured);
     void SetField0x30(const std::int32_t *values);
 
@@ -56,7 +58,7 @@ class RenderState {
     /* 0x18 */ int m_addressV;
     /* 0x1C */ int m_filter;
     /* 0x20 */ int m_blendMode;
-    /* 0x24 */ int m_field_0x24;
+    /* 0x24 */ int m_vertexAlpha;
     /* 0x28 */ int m_textured;
     /* 0x2C */ int m_appliedTextured;
     /* 0x30 */ std::int32_t m_field_0x30[3];

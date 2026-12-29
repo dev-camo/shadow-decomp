@@ -44,7 +44,7 @@ static inline void SetElementState(const Node *element, const MotionPattern *ent
         value = 1;
         break;
     }
-    GetRenderState().SetField0x24(value);
+    GetRenderState().SetVertexAlpha(value);
 }
 
 void DrawScene(const Scene *scene, const RCPtr<CTexList> &texList, const FontCollection *fonts,
