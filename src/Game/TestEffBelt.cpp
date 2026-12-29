@@ -8,9 +8,9 @@
 #include "rw/rwcore.h"
 
 /* Only its place at the end of this file's code ties it to the file; the parameter types are
- * those of fn_803563D0's declaration. */
+ * those of AddShadow's GroundRecord overload. */
 void fn_802DE99C(GroundRecord *object, float value) {
-    fn_803563D0(object, value);
+    AddShadow(object, value);
 }
 
 namespace Test {

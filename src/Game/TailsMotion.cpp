@@ -235,7 +235,7 @@ void MotionImpl::UpdateMotion(float dt) {
 
     m_npcOwner->UpdateGround();
     if (!m_npcOwner->IsHidden()) {
-        fn_803563D0(m_npcOwner->m_ground, 4.0f);
+        AddShadow(m_npcOwner->m_ground, 4.0f);
     }
 }
 

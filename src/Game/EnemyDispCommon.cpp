@@ -105,10 +105,10 @@ void EnemyDispCommon::QueueShadow() {
     } else {
         position = m_enemy->GetPosition();
     }
-    fn_80356544(Vector3(position.x, m_enemy->m_movement->GetGroundHeight(), position.z),
-                *m_enemy->m_movement->GetGroundNormal(),
-                RotateY(Vector3(0.0f, 0.0f, -1.0f), m_enemy->GetRotation().y), m_shadowRatio,
-                m_shadowWidth);
+    AddShadow(Vector3(position.x, m_enemy->m_movement->GetGroundHeight(), position.z),
+              *m_enemy->m_movement->GetGroundNormal(),
+              RotateY(Vector3(0.0f, 0.0f, -1.0f), m_enemy->GetRotation().y), m_shadowRatio,
+              m_shadowWidth);
 }
 
 /* Put the HP gauge half the enemy's height above the center node. If the node is missing,

@@ -34,7 +34,7 @@ namespace Parts {
  * the beam and bomb parts. While FLAG_TURN_BLEND is set in m_flags, Update moves the motion blend
  * toward the angle to the target. It then moves the colliders to their frames and handles the
  * motion events, and probes the segment at the boss's x and z between the fixed world heights 10
- * and -10: when the probe hits, it calls fn_80356400 at (boss x, 0.2, boss z), whatever the hit
+ * and -10: when the probe hits, it calls AddShadow at (boss x, 0.2, boss z), whatever the hit
  * position or the boss's height. The attack callbacks are bound to the raw Body pointer, so an
  * attack that can still invoke them needs the Body to be alive. Method and member names are
  * inferred, as are the pointer, reference and const spellings. The factory allocates 0xF4 bytes. */

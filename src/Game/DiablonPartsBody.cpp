@@ -140,7 +140,7 @@ void Body::Update(float dt) {
     if (hit != 0) {
         Vector3 position(m_diablon->m_position.x, 0.2f, m_diablon->m_position.z);
         Vector3 up(0.0f, 1.0f, 0.0f);
-        fn_80356400(position, up, 10.0f);
+        AddShadow(position, up, 10.0f);
         delete hit;
     }
 }

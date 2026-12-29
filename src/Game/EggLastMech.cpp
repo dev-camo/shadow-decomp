@@ -233,7 +233,7 @@ void EggLastMech::Update(float dt) {
 
     Vector3 position(m_position);
     position.y = 0.1f;
-    fn_80356400(position, Vector3(0.0f, 1.0f, 0.0f), 25.0f);
+    AddShadow(position, Vector3(0.0f, 1.0f, 0.0f), 25.0f);
 }
 
 void EggLastMech::ChangeState(EggLastMechAIStateBase *state, std::intptr_t arg) {

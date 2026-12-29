@@ -39,8 +39,10 @@ struct KageEntry {
 };
 CHECK_SIZEOF(KageEntry, 0x30);
 
-/* The shadow task (class name from RTTI). It exists between fn_803566D4 and fn_803566B0, and s_task
- * points to it. Add and Draw are inferred names. */
+/* The shadow task (class name from RTTI). s_task points to the active instance between
+ * CreateShadowTask and FinishShadowTask (or ~KageTask); FinishShadowTask marks the task finished
+ * and clears s_task, while the task object itself stays alive until the task tree deletes it on
+ * an unpaused update. Add and Draw are inferred names. */
 class KageTask : public Task {
   public:
     KageTask();
@@ -111,14 +113,14 @@ void KageTask::Draw(RednerDrawArgs &) {
 
 } // namespace
 
-void fn_803566D4(void) {
+void CreateShadowTask() {
     if (!s_task) {
         s_task = new KageTask;
     }
 }
 
 /* Finishes the task and forgets it. */
-void fn_803566B0(void) {
+void FinishShadowTask() {
     if (s_task) {
         s_task->Finish();
         s_task = 0;
@@ -129,8 +131,8 @@ void fn_803566B0(void) {
  * (Vector3::Normalized) cross product of their cross product and up. The model is raised 0.02
  * metres along up, turned to the frame of up and direction, and scaled by size across and
  * size * ratio along. */
-void fn_80356544(const Vector3 &position, const Vector3 &up, const Vector3 &direction, float ratio,
-                 float size) {
+void AddShadow(const Vector3 &position, const Vector3 &up, const Vector3 &direction, float ratio,
+               float size) {
     if (s_task) {
         Matrix34 matrix = Matrix34::Translation(position + up * MetersToUnits(0.02f));
         Vector3 side(Cross(up, direction));
@@ -144,19 +146,19 @@ void fn_80356544(const Vector3 &position, const Vector3 &up, const Vector3 &dire
     }
 }
 
-/* direction (the ground normal) must be a unit vector: its dot product with the y axis is used
+/* normal (the ground normal) must be a unit vector: its dot product with the y axis is used
  * as the cosine of the tilt angle. Within about 1.8 degrees of vertical the model is not
  * tilted. */
-void fn_80356400(const Vector3 &position, const Vector3 &direction, float size) {
+void AddShadow(const Vector3 &position, const Vector3 &normal, float size) {
     if (s_task) {
-        Matrix34 matrix = Matrix34::Translation(position + direction * MetersToUnits(0.02f));
+        Matrix34 matrix = Matrix34::Translation(position + normal * MetersToUnits(0.02f));
         Vector3 up(0.0f, 1.0f, 0.0f);
-        float cosine = Dot(up, direction);
+        float cosine = Dot(up, normal);
         if (cosine < 0.9995f) {
             /* Assigned after a separate declaration: the original calls the vector's assignment
              * operator here, not its copy constructor. */
             Vector3 axis;
-            axis = Cross(up, direction);
+            axis = Cross(up, normal);
             float angle = SafeAcos(cosine);
             matrix *= AxisAngleToMatrix(axis.Normalized(), angle);
         }
@@ -165,9 +167,9 @@ void fn_80356400(const Vector3 &position, const Vector3 &direction, float size) 
     }
 }
 
-/* object must be non-null. */
-void fn_803563D0(GroundRecord *object, float value) {
-    if (object->isFound) {
-        fn_80356400(object->position, object->normal, value);
+/* ground must be non-null. */
+void AddShadow(GroundRecord *ground, float size) {
+    if (ground->isFound) {
+        AddShadow(ground->position, ground->normal, size);
     }
 }

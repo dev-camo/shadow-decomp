@@ -13,7 +13,7 @@ class PlayerBase;
 }
 struct GroundRecord;
 
-/* Passes object and value on to fn_803563D0, which queues the shadow that object describes
+/* Passes object and value on to AddShadow, which queues the shadow that object describes
  * (behaviour from its body). BossCtrlUnit_Shadow::Update calls it. */
 extern "C" void fn_802DE99C(GroundRecord *object, float value);
 

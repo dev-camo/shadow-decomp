@@ -262,7 +262,7 @@ void Walker::Update(float dt) {
         m_ground.Find(m_position, Vector3(0.0f, -1.0f, 0.0f) * 200.0f, &ignored);
         m_moveFlags.Reset(FLAG_POSITION_SET);
     }
-    fn_803563D0(&m_ground, 8.0f);
+    AddShadow(&m_ground, 8.0f);
 
     PickUpWeapons(this, m_vehicleAttack.GetCollision());
     m_hitList.Decrement(1);
