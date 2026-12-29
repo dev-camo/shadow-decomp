@@ -52,7 +52,7 @@ class PlayerTargetBase {
     /* Finds the target nearest to position that has one of the flags in mask and lies in the cone
      * around direction. coneLimit is the cosine of the cone's half angle. */
     boost::weak_ptr<Target> FindTargetInCone(const Vector3 &position, const Vector3 &direction,
-                                             u32 mask, float coneLimit);
+                                             float coneLimit, u32 mask);
     /* Returns the player's own Target. */
     boost::weak_ptr<Target> GetTarget();
 

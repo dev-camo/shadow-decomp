@@ -329,7 +329,7 @@ void SetGenerator::UpdateBody(float dt) {
 
 /* Precondition: m_charInfo must be non-null. */
 void SetGenerator::UpdateDebug(float dt) {
-    DrawDebugSphere(m_charInfo->m_position, g_colorGreen, s_debugRadius);
+    DrawDebugSphere(m_charInfo->m_position, s_debugRadius, g_colorGreen);
 }
 
 void SetGenerator::ResetFromOwner(SetAdapter *owner) {

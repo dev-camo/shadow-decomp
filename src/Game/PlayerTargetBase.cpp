@@ -135,8 +135,8 @@ boost::weak_ptr<Target> PlayerTargetBase::FindHomingTarget(const Vector3 &direct
 }
 
 boost::weak_ptr<Target> PlayerTargetBase::FindTargetInCone(const Vector3 &position,
-                                                           const Vector3 &direction, u32 mask,
-                                                           float coneLimit) {
+                                                           const Vector3 &direction,
+                                                           float coneLimit, u32 mask) {
     boost::shared_ptr<TargetSearchList> list;
     list.reset(UnkTargetManager_80060058::Instance()->CreateSearchList());
     list->KeepFlags(mask);

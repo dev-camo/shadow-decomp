@@ -159,7 +159,7 @@ void Parachute::UpdateMotion(float dt) {
 
     /* The original fetches the manager here and does not use it (see fn_801BFC28.h). */
     CharaColliManagerSingleton::Instance();
-    if (fn_801BFC28(0, &position, &movement, &m_sweepFlags, 0, 10.0f)) {
+    if (fn_801BFC28(0, &position, &movement, &m_sweepFlags, 10.0f, 0)) {
         m_charInfo->m_position = position;
         m_charInfo->m_velocity = movement * (1.0f / dt);
         m_charInfo->m_velocity.y = 0.0f;

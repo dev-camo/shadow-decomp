@@ -187,13 +187,13 @@ void TGiScoreDisplayImpl::OnDraw(RednerDrawArgs &args) {
             if (g_gameState.displayFlags.isShown[2]) {
                 drawn = true;
                 FormatTime(text, time);
-                m_numbers[4]->Draw(text, TGiNumberDisplay::ALIGN_CENTER, 320.0f, 41.0f);
+                m_numbers[4]->Draw(320.0f, 41.0f, text, TGiNumberDisplay::ALIGN_CENTER);
             }
         }
         if (!drawn) {
             time = PlayTime(g_gameState.clock.stageTime);
             FormatTime(text, time);
-            m_numbers[0]->Draw(text, TGiNumberDisplay::ALIGN_CENTER, 320.0f, 41.0f);
+            m_numbers[0]->Draw(320.0f, 41.0f, text, TGiNumberDisplay::ALIGN_CENTER);
         }
 
         /* Each player's two stars show the rounds that player has won. */
@@ -239,21 +239,21 @@ void TGiScoreDisplayImpl::OnDraw(RednerDrawArgs &args) {
 
         time = PlayTime(g_gameState.clock.stageTime);
         FormatTime(text, time);
-        m_numbers[0]->Draw(text, TGiNumberDisplay::ALIGN_CENTER, 320.0f, 41.0f);
+        m_numbers[0]->Draw(320.0f, 41.0f, text, TGiNumberDisplay::ALIGN_CENTER);
 
         sprintf(text, "%08d", playerStatus->m_scores.m_normalScore);
-        m_numbers[1]->Draw(text, TGiNumberDisplay::ALIGN_CENTER, 320.0f, 61.0f);
+        m_numbers[1]->Draw(320.0f, 61.0f, text, TGiNumberDisplay::ALIGN_CENTER);
         sprintf(text, "%07d", playerStatus->m_scores.m_heroScore);
-        m_numbers[2]->Draw(text, TGiNumberDisplay::ALIGN_LEFT, 477.0f, 61.0f);
+        m_numbers[2]->Draw(477.0f, 61.0f, text, TGiNumberDisplay::ALIGN_LEFT);
         sprintf(text, "%07d", playerStatus->m_scores.m_darkScore);
-        m_numbers[3]->Draw(text, TGiNumberDisplay::ALIGN_LEFT, 54.0f, 61.0f);
+        m_numbers[3]->Draw(54.0f, 61.0f, text, TGiNumberDisplay::ALIGN_LEFT);
 
         if (g_gameState.clock.timeLimit > 0.0f) {
             time = PlayTime(g_gameState.clock.remainingTime);
             UpdateRemainingTime(m_numbers[4], time);
             if (g_gameState.displayFlags.isShown[2]) {
                 FormatTime(text, time);
-                m_numbers[4]->Draw(text, TGiNumberDisplay::ALIGN_CENTER, 320.0f, 100.0f);
+                m_numbers[4]->Draw(320.0f, 100.0f, text, TGiNumberDisplay::ALIGN_CENTER);
             }
         }
     }

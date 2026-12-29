@@ -169,7 +169,7 @@ void EnemyRender::SetRotation(const Angle3 &rotation) {
 }
 
 void EnemyRender::PlayMotion(unsigned short motionId, float blendFrames) {
-    m_impl->GetMotion()->PlayMotion(motionId, ST_MTN_BLEND_TYPE_TRANS, blendFrames);
+    m_impl->GetMotion()->PlayMotion(motionId, blendFrames, ST_MTN_BLEND_TYPE_TRANS);
 }
 
 void EnemyRender::SetPosition(const Vector3 &position) {

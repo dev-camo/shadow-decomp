@@ -264,7 +264,7 @@ class HeavyDog0510ModeCtrlUnit_START : public HeavyDog0510CtrlUnit {
         m_heavyDog0510Param->m_moveStopped = 1;
         m_heavyDog0510Param->m_turnStopped = 1;
         m_heavyDog0510Param->AddCtrlUnit(new BossCtrlUnit_PlayCameraMotion(
-            m_heavyDog0510Param, 10, &g_zeroVector, &g_zeroRotation, 0.0f, 0.0f));
+            m_heavyDog0510Param, 10, 0.0f, 0.0f, &g_zeroVector, &g_zeroRotation));
         m_heavyDog0510Param->m_battleActive = 0;
         MessageManager::Instance()->EntryMessage(0xEC, 0, 0, 0);
         CreateCsdOneShot("CsdFiles/BChara_BFalcon", "bchara", "open");
@@ -335,7 +335,7 @@ class HeavyDog0510ModeCtrlUnit_DESTROY : public HeavyDog0510CtrlUnit {
         m_heavyDog0510Param->m_moveStopped = 1;
         m_heavyDog0510Param->m_turnStopped = 1;
         m_heavyDog0510Param->AddCtrlUnit(new BossCtrlUnit_PlayCameraMotion(
-            m_heavyDog0510Param, 9, &g_zeroVector, &g_zeroRotation, 0.0f, 0.0f));
+            m_heavyDog0510Param, 9, 0.0f, 0.0f, &g_zeroVector, &g_zeroRotation));
         m_heavyDog0510Param->m_battleActive = 0;
         MessageManager::Instance()->EntryMessage(0xEF, 0, 0, 0);
         m_heavyDog0510Param->AddCtrlUnit(new HeavyDogCtrlUnit_DestroyEffect(m_heavyDog0510Param));

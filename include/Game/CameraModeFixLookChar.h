@@ -29,7 +29,7 @@ class CameraModeFixLookChar : public PJSCameraMode {
     virtual int GetId();
     /* 0x801FA7F8: does nothing without m_target. Without the player it only moves the look
      * point. */
-    virtual void OnUpdate(SonicteamUSA::System::Camera::CameraRequest *request, float dt);
+    virtual void OnUpdate(float dt, SonicteamUSA::System::Camera::CameraRequest *request);
     /* 0x801FA76C. */
     virtual void OnSwitchOn(SonicteamUSA::System::Camera::CameraRequest *request);
     /* Does nothing (0x801FA768). */

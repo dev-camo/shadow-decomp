@@ -107,8 +107,8 @@ static float AimMatrixAt(Matrix34 *out, const Vector3 *target, const Matrix34 *f
     return dist;
 }
 
-float SolveThreeJointIK(Matrix34 *first, Matrix34 *second, Matrix34 *third, const Vector3 *target,
-                        const Matrix34 *frame, float length0, float length1, float length2,
+float SolveThreeJointIK(Matrix34 *first, Matrix34 *second, Matrix34 *third, float length0,
+                        float length1, float length2, const Vector3 *target, const Matrix34 *frame,
                         bool bendPositive) {
     float dist = AimMatrixAt(first, target, frame, false);
     if (dist < 0.0001f) {
@@ -161,15 +161,15 @@ float SolveTwoJointIK(Matrix34 *first, Matrix34 *second, float length0, float le
     return dist;
 }
 
-float SolveThreeJointIKNegative(Matrix34 *first, Matrix34 *second, Matrix34 *third,
-                                const Vector3 *target, const Matrix34 *frame, float length0,
-                                float length1, float length2) {
-    return SolveThreeJointIK(first, second, third, target, frame, length0, length1, length2, false);
+float SolveThreeJointIKNegative(Matrix34 *first, Matrix34 *second, Matrix34 *third, float length0,
+                                float length1, float length2, const Vector3 *target,
+                                const Matrix34 *frame) {
+    return SolveThreeJointIK(first, second, third, length0, length1, length2, target, frame, false);
 }
 
-float SolveThreeJointIKReversed(Matrix34 *first, Matrix34 *second, Matrix34 *third,
-                                const Vector3 *target, const Matrix34 *frame, float length0,
-                                float length1, float length2) {
+float SolveThreeJointIKReversed(Matrix34 *first, Matrix34 *second, Matrix34 *third, float length0,
+                                float length1, float length2, const Vector3 *target,
+                                const Matrix34 *frame) {
     float dist = AimMatrixAt(first, target, frame, true);
     if (dist < 0.0001f) {
         return 0.0f;

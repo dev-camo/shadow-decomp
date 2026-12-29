@@ -14,8 +14,8 @@ using SonicteamUSA::System::Collision::CollisionManager;
 using SonicteamUSA::System::Collision::CollisionResultIterator;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
-bool SlideSphereThroughCollision(Vector3 *velocity, Vector3 *position, Vector3 *motion,
-                                 CollisionFilter filter, std::intptr_t context, float radius) {
+bool SlideSphereThroughCollision(Vector3 *velocity, float radius, Vector3 *position,
+                                 Vector3 *motion, CollisionFilter filter, std::intptr_t context) {
     bool blocked = false;
     CollisionManager *collisionManager = CollisionManagerSingleton::Instance();
     CollisionResultList *hits = 0;
@@ -115,11 +115,11 @@ Vector3 ComputeSphereCollisionPush(CollisionResultList *hits) {
     return push + offset;
 }
 
-bool MoveSphereThroughCollision(Vector3 *position, const Vector3 *start, Vector3 *velocity,
-                                CollisionFilter filter, std::intptr_t context, float radius) {
+bool MoveSphereThroughCollision(Vector3 *position, const Vector3 *start, float radius,
+                                Vector3 *velocity, CollisionFilter filter, std::intptr_t context) {
     Vector3 current(*start);
     Vector3 motion = *position - *start;
-    bool result = SlideSphereThroughCollision(velocity, &current, &motion, filter, context, radius);
+    bool result = SlideSphereThroughCollision(velocity, radius, &current, &motion, filter, context);
 
     *position = current;
     return result;

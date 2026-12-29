@@ -47,7 +47,7 @@ class HealingBlast : public Task {
      * callback, starts the effect at the position with the direction (0, 1, 0), stores amount,
      * enters STATE_START with the timer at 1 and copies owner. */
     HealingBlast(Task *parent, const boost::weak_ptr<CharInfo> &owner, const Vector3 *position,
-                 Type type, float amount);
+                 float amount, Type type);
     /* Clears the effect's active flag while the effect exists, before the members are
      * destroyed. */
     virtual ~HealingBlast();
@@ -143,7 +143,7 @@ class HealingUnit : public GadgetPickup::PickupBase {
     virtual void SetTransform(const Vector3 *position, const Angle3 *rotation);
     /* owner is not used. Clears m_flags and sets bit 1 of m_sweepFlags; builds m_charInfo (a
      * PickupCharInfo with ID_HEALING_UNIT), installs OnCommand as its command unit's handler,
-     * creates its target (CreateTarget with 0x80 and 30), calls its SetName with "HealingUnit" and
+     * creates its target (CreateTarget with 30 and 0x80), calls its SetName with "HealingUnit" and
      * installs OnSetGrabPosition as its grab position handler; loads the model from HEALINGUNIT.BIN
      * and calls its CreateModel(0, 0) and EnableCollisionSetting(0, m_charInfo). None of the
      * pointers is tested for null. */
@@ -187,8 +187,8 @@ class HealingUnit : public GadgetPickup::PickupBase {
      * squared and, only when that is > 0 (a NaN skips it), also finishes when no camera is closer
      * to the unit than radius (fn_80169BE4; behaviour inferred). The BombServer gadget calls the
      * first one, for a unit with an owner, and SpawnContainerContents the second one. */
-    static void Create(const Vector3 *position, const Angle3 *rotation,
-                       const boost::weak_ptr<CharInfo> &owner, float radius);
+    static void Create(const Vector3 *position, const Angle3 *rotation, float radius,
+                       const boost::weak_ptr<CharInfo> &owner);
     static void Create(const Vector3 *position, const Angle3 *rotation, float radius);
 
     /* While FLAG_ACCELERATE is set, adds field_0x90 * field_0x8C to m_charInfo's acceleration.

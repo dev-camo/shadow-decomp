@@ -356,7 +356,7 @@ class PathCtrl {
      * null when the end is not reached or a joint has no further path. A list with several joints
      * stops the walk; out, when not null, then receives that end point's position. A single joint
      * continues the walk on its path (behaviour from its body; name inferred). */
-    UnkJointPathList_80019910 *FindJointsAhead(int direction, Vector3 *out, float distance);
+    UnkJointPathList_80019910 *FindJointsAhead(float distance, int direction, Vector3 *out);
     /* Runs the joint search (FindJointsAhead) and returns a new list, owned by the caller, of the
      * joints it found followed by the joints at the connected end of the first joint's path
      * (field_0x34 when first->field_0x14 is set, field_0x40 when clear) that lead back to this

@@ -333,12 +333,12 @@ void EggCannon::fn_800CECCC(float dt) {
 
     fn_800CEBE8();
     if (player) {
-        fn_800CEB20(player, dt);
+        fn_800CEB20(dt, player);
     }
     fn_800CEA8C();
     fn_800CE9E8();
     if (player) {
-        fn_800CE900(player, dt);
+        fn_800CE900(dt, player);
     }
     fn_800CE858();
     m_baseModel->Update(dt);
@@ -389,7 +389,7 @@ void EggCannon::fn_800CEBE8() {
     }
 }
 
-void EggCannon::fn_800CEB20(boost::shared_ptr<CharInfo> player, float dt) {
+void EggCannon::fn_800CEB20(float dt, boost::shared_ptr<CharInfo> player) {
     Matrix34 inverse(m_baseMatrix.Inverse());
     Vector3 direction(inverse * player->m_position);
     Vector3 forward(0.0f, 0.0f, 1.0f);
@@ -419,7 +419,7 @@ void EggCannon::fn_800CE9E8() {
     }
 }
 
-void EggCannon::fn_800CE900(boost::shared_ptr<CharInfo> player, float dt) {
+void EggCannon::fn_800CE900(float dt, boost::shared_ptr<CharInfo> player) {
     Matrix34 inverse(m_barrelMatrix.Inverse());
     Vector3 direction(inverse * player->m_position);
     Vector3 up(0.0f, 1.0f, 0.0f);
@@ -759,7 +759,7 @@ void EggFleet::fn_800CC814() {
     field_0x48.clear();
 
     CameraManager::Instance()->StartShake(2.0f, 1.0f, 20.0f, 0);
-    fn_8034DE74(7, -2, 2.0f);
+    fn_8034DE74(7, 2.0f, -2);
     field_0x8->DeactivateAndKeepState();
 
     {
@@ -830,8 +830,8 @@ void EggFleet::fn_800CC130() {
     Angle3 rotation;
     field_0x8->GetPosition(&position);
     field_0x8->GetRotation(&rotation);
-    DrawDebugCylinder(position, Angle3(0.5f * g_pi, 0.0f, 0.0f), ROTATE_ORDER_XYZ,
-                      field_0x4->m_params.rangeHeight, field_0x4->m_params.rangeR);
+    DrawDebugCylinder(position, field_0x4->m_params.rangeHeight, field_0x4->m_params.rangeR,
+                      Angle3(0.5f * g_pi, 0.0f, 0.0f), ROTATE_ORDER_XYZ);
 
     Vector3 direction(0.0f, 0.0f, 1.0f);
     direction = RotateZ(direction, rotation.z);
@@ -839,7 +839,7 @@ void EggFleet::fn_800CC130() {
     direction = RotateY(direction, rotation.y);
     direction *= field_0x4->m_params.moveLength;
     Line line(position, position + direction);
-    DrawDebugLine(line, g_defaultDebugColor, 5.0f);
+    DrawDebugLine(line, 5.0f, g_defaultDebugColor);
 }
 
 const char *FleetHolder::s_name = "FleetHolder";

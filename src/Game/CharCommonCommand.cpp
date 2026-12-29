@@ -223,7 +223,7 @@ const char *RecoverCommand::GetName() const {
 }
 
 PickupCommand::PickupCommand(const boost::weak_ptr<CharInfo> &picker, const Vector3 &position,
-                             float duration, const Vector3 &up)
+                             const Vector3 &up, float duration)
     : CharCommand(TYPE_PICKUP, 4), m_position(position), m_duration(duration), m_picker(picker),
       m_up(up) {}
 

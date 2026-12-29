@@ -93,7 +93,7 @@ bool IsPathBlocked(const Vector3 &from, const Vector3 &to, float radius) {
     return false;
 }
 
-bool SlideAlongObstacles(const Vector3 &from, const Vector3 &to, Vector3 *result, float radius) {
+bool SlideAlongObstacles(const Vector3 &from, const Vector3 &to, float radius, Vector3 *result) {
     bool pointsDiffer = from.x != to.x || from.y != to.y || from.z != to.z;
 
     if (pointsDiffer) {

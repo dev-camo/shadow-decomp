@@ -29,8 +29,8 @@ namespace ChaosSpear {
 class ChaosSpear : public BulletBase {
   public:
     /* Clamps charge: from 0.9995 on, it becomes 1 and the charge counts as full. */
-    ChaosSpear(const BulletParam &params, const boost::shared_ptr<Effect::PJS::Launcher> &launcher,
-               float charge);
+    ChaosSpear(const BulletParam &params, float charge,
+               const boost::shared_ptr<Effect::PJS::Launcher> &launcher);
     virtual ~ChaosSpear();
     /* Moves the motion's position by velocity * dt, adds the step's length to m_distance and tests
      * the attack along the step with TestHit. At a hit it plays the hit effect and moves the
@@ -78,10 +78,10 @@ CHECK_SIZEOF(Weapon::Bullet::ChaosSpear::ChaosSpear, 0x64);
 /* Functions of the same file that Weapon::ChaosSpear::ChaosSpear calls (names, parameter names
  * and const reference spellings inferred). */
 /* Allocates 0x64 bytes and, when that succeeds, constructs a Weapon::Bullet::ChaosSpear::ChaosSpear
- * there with params, launcher and charge. The void return is inferred: the body leaves the
+ * there with params, charge and launcher. The void return is inferred: the body leaves the
  * allocation or constructor result in r3, and the only caller discards it. */
-void Create(const BulletParam &params, const boost::shared_ptr<Effect::PJS::Launcher> &launcher,
-            float charge);
+void Create(const BulletParam &params, float charge,
+            const boost::shared_ptr<Effect::PJS::Launcher> &launcher);
 /* Returns the distance after which the spear destroys itself (40 metres). */
 float GetRange();
 

@@ -39,9 +39,9 @@ class Container : public VacuumObject {
      * when the model is not null, advances it by dt. */
     virtual void Update(float dt);
     /* Sets FLAG_SHOT of the flags that GetFlags returns and passes GetOwner's character info, the
-     * model, the parameters, the object's position (GetPosition), the angles of its rotation
-     * (ApplyRotation applied to the identity matrix, read back with GetRotZXY), velocity,
-     * lbl_805EFEE8, s_scale and m_scoreId to CreateThrowVacuumContainer (behaviour inferred). */
+     * model, the parameters, lbl_805EFEE8, s_scale, the object's position (GetPosition), the angles
+     * of its rotation (ApplyRotation applied to the identity matrix, read back with GetRotZXY),
+     * velocity and m_scoreId to CreateThrowVacuumContainer (behaviour inferred). */
     virtual void Shoot(const Vector3 *velocity);
     /* Returns VacuumObject's matrix (GetDefaultTargetMatrix) moved by (0, 0, 5) in the matrix's
      * own frame: Matrix34::Translate turns the offset by the matrix's rotation before adding it to

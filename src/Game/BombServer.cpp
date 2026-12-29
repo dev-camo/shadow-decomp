@@ -104,14 +104,14 @@ void BombServer::UpdateBody(float dt) {
             m_probe->UnkSlot2(-1);
             if (m_params.type == TYPE_BOMB) {
                 Bomb::Bomb::Create(&m_charInfo->m_position, &m_charInfo->m_rotation,
-                                   boost::weak_ptr<CharInfo>(m_charInfo),
-                                   m_owner->GetRangeWithMargin());
+                                   m_owner->GetRangeWithMargin(),
+                                   boost::weak_ptr<CharInfo>(m_charInfo));
                 AudioManager::Instance()->Play(SE_Z6050_BOMBSERVER, &m_charInfo->m_position, 0,
                                                SE_OPTION_POSITION);
             } else {
                 HealingUnit::HealingUnit::Create(&m_charInfo->m_position, &m_charInfo->m_rotation,
-                                                 boost::weak_ptr<CharInfo>(m_charInfo),
-                                                 m_owner->GetRangeWithMargin());
+                                                 m_owner->GetRangeWithMargin(),
+                                                 boost::weak_ptr<CharInfo>(m_charInfo));
                 AudioManager::Instance()->Play(SE_Z6051_HEELSERVER, &m_charInfo->m_position, 0,
                                                SE_OPTION_POSITION);
             }

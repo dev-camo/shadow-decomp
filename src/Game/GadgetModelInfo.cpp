@@ -887,7 +887,7 @@ void GadgetModelInfo::DisableAllCollisionSettings() {
     m_collisions.clear();
 }
 
-void GadgetModelInfo::SetCollisionSize(int id, int selector, float x, float y, float z) {
+void GadgetModelInfo::SetCollisionSize(int id, float x, float y, float z, int selector) {
     for (std::list<CollisionEntry>::iterator it = m_collisions.begin(); it != m_collisions.end();
          ++it) {
         if (id == it->setting->id) {

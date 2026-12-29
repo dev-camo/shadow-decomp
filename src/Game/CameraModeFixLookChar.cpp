@@ -28,7 +28,7 @@ CameraModeFixLookChar::~CameraModeFixLookChar() {}
 
 /* The eye is on the line from the look point through the point above the player, behind that point.
  * The scale divides by the distance between the two points without a test for 0. */
-void CameraModeFixLookChar::OnUpdate(CameraRequest *, float) {
+void CameraModeFixLookChar::OnUpdate(float, CameraRequest *) {
     boost::shared_ptr<CharInfo> target(m_target.lock());
 
     if (target) {

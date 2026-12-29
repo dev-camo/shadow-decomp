@@ -30,16 +30,17 @@ class EffBeltImpl;
  * ring of points, which keeps at most pointCount - 1 of them, and width is the tube's radius (the
  * length of each cross section's offset, unless the section collapses: see AddPoint in
  * Game/TestEffBelt.cpp). Adding points needs a positive pointCount and a successful allocation;
- * neither is checked. The belt of Game/PlayerEffect.cpp passes 0x3C, a colour from the player's
- * character table and its own float. */
+ * neither is checked. The belt of Game/PlayerEffect.cpp passes 0x3C, its own float and a colour
+ * from the player's character table. */
 class EffBelt : public Task {
   public:
     /* A belt without a player (signature inferred: the code at USA (GUPE8P) 0x8029DA08 passes an
-     * int, a colour and a float). */
-    EffBelt(int pointCount, const ColorARGB &color, float width);
+     * int, a float and a colour; their order, here and in the other constructor, is from the North
+     * American Xbox release, 0x260980 and 0x2608D0). */
+    EffBelt(int pointCount, float width, const ColorARGB &color);
     /* A belt that is hidden while player's IsHidden returns true. */
-    EffBelt(const boost::weak_ptr<Player::PlayerBase> &player, int pointCount,
-            const ColorARGB &color, float width);
+    EffBelt(const boost::weak_ptr<Player::PlayerBase> &player, int pointCount, float width,
+            const ColorARGB &color);
     virtual ~EffBelt();
     /* Fades the belt out after Stop and marks the task finished once its colour's alpha reaches 0
      * (unless the tasks are paused), then draws it. */

@@ -107,28 +107,28 @@ bool BossCtrlUnit_DamageEff::Update(float arg) {
 }
 
 BossCtrlUnit_PlayCameraMotion::BossCtrlUnit_PlayCameraMotion(BossVarParam *param, int motionId,
-                                                             float arg4, float arg5)
+                                                             float unused0, float unused1)
     : BossCtrlUnit(param) {
     m_matrix = Matrix34::Translation(m_param->m_charInfo->m_position);
     m_matrix.RotateY(m_param->m_charInfo->m_rotation.y);
     m_matrix.RotateX(m_param->m_charInfo->m_rotation.x);
     m_matrix.RotateZ(m_param->m_charInfo->m_rotation.z);
-    Init(motionId, arg4, arg5);
+    Init(motionId, unused0, unused1);
 }
 
 BossCtrlUnit_PlayCameraMotion::BossCtrlUnit_PlayCameraMotion(BossVarParam *param, int motionId,
+                                                             float unused0, float unused1,
                                                              const Vector3 *position,
-                                                             const Angle3 *rotation, float arg4,
-                                                             float arg5)
+                                                             const Angle3 *rotation)
     : BossCtrlUnit(param) {
     m_matrix = Matrix34::Translation(*position);
     m_matrix.RotateY(rotation->y);
     m_matrix.RotateX(rotation->x);
     m_matrix.RotateZ(rotation->z);
-    Init(motionId, arg4, arg5);
+    Init(motionId, unused0, unused1);
 }
 
-void BossCtrlUnit_PlayCameraMotion::Init(int motionId, float arg4, float arg5) {
+void BossCtrlUnit_PlayCameraMotion::Init(int motionId, float unused0, float unused1) {
     m_phase = PHASE_AFTER_CTRL;
     //! @bug m_motion is set only when the resource has data, and m_frame only when the motion
     //! exists, but Update and ApplyMotion read them.
@@ -182,7 +182,7 @@ bool BossCtrlUnit_PlayCameraMotion::Update(float arg) {
 
 void BossCtrlUnit_PlayCameraMotion::ApplyMotion() {
     if (m_motion != 0) {
-        ApplyCameraMotionToMode(m_cameraMode, m_motion, &m_matrix, m_frame);
+        ApplyCameraMotionToMode(m_cameraMode, m_motion, m_frame, &m_matrix);
     }
 }
 

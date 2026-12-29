@@ -45,7 +45,7 @@ CameraModeFixLook2::~CameraModeFixLook2() {}
 /* The camera stands on the line from the look point through the point above the target, behind that
  * point. When the two points are less than 1e-6 apart, Normalize gives the zero vector, and the
  * camera is at the point above the target. A rate that is not a number passes both limits. */
-void CameraModeFixLook2::OnUpdate(CameraRequest *, float) {
+void CameraModeFixLook2::OnUpdate(float, CameraRequest *) {
     const CameraTargetInfo *target = CameraManager::Instance()->GetTargetInfo(m_unitIndex);
     const Vector3 &eye1 = m_params.m_viewParam.GetEye();
     const Vector3 &look1 = m_params.m_viewParam.GetLook();

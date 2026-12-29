@@ -201,18 +201,18 @@ class BossCtrlUnit_Shadow : public BossCtrlUnit {
 };
 CHECK_SIZEOF(BossCtrlUnit_Shadow, 0x38);
 
-/* BossCtrlUnit_PlayCameraMotion: plays a camera motion of the boss resources (behaviour
- * inferred). The constructor at 0x802922E0 builds the motion's matrix from position and the three
- * angles at rotation; the one at 0x802923C4 takes them from the character info of param. Both then
- * call Init. The parameter names are inferred, and the meanings of arg4 and arg5 are unknown: Init
- * receives them and does not read them. */
+/* BossCtrlUnit_PlayCameraMotion: plays a camera motion of the boss resources (behaviour inferred).
+ * The constructor at 0x802922E0 builds the motion's matrix from position and the three angles at
+ * rotation; the one at 0x802923C4 takes them from the character info of param. Both then call Init.
+ * The parameter names are inferred. Init receives unused0 and unused1 and does not read them, here
+ * and in the North American Xbox release (0xD3AA0). */
 class BossCtrlUnit_PlayCameraMotion : public BossCtrlUnit {
   public:
     /* position and rotation must not be null. The second constructor needs a live character
      * info in param. */
-    BossCtrlUnit_PlayCameraMotion(BossVarParam *param, int motionId, const Vector3 *position,
-                                  const Angle3 *rotation, float arg4, float arg5);
-    BossCtrlUnit_PlayCameraMotion(BossVarParam *param, int motionId, float arg4, float arg5);
+    BossCtrlUnit_PlayCameraMotion(BossVarParam *param, int motionId, float unused0, float unused1,
+                                  const Vector3 *position, const Angle3 *rotation);
+    BossCtrlUnit_PlayCameraMotion(BossVarParam *param, int motionId, float unused0, float unused1);
     /* Releases the camera request. */
     virtual ~BossCtrlUnit_PlayCameraMotion();
     /* Moves the motion on by arg, converted to frames (AdvanceMotionFrame); returns true when it
@@ -227,7 +227,7 @@ class BossCtrlUnit_PlayCameraMotion : public BossCtrlUnit {
      * builds, when the resource has no data, both keep whatever the allocation held, and Update
      * and ApplyMotion read them (other builds clear them; see Init). The callbacks keep this, so
      * the mode must not outlive the unit; the destructor only releases the request. */
-    void Init(int motionId, float arg4, float arg5);
+    void Init(int motionId, float unused0, float unused1);
     /* Applies the motion at m_frame, transformed by m_matrix, to the camera mode when there is a
      * motion (ApplyCameraMotionToMode; name inferred). */
     void ApplyMotion();

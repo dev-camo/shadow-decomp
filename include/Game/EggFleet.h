@@ -200,11 +200,11 @@ class EggCannon {
     /* Turns the base towards the player (behaviour inferred): m_yaw becomes the signed angle
      * between the base's forward axis and the player's direction on the base's ground plane. The
      * time step is not used. */
-    void fn_800CEB20(boost::shared_ptr<CharInfo> player, float dt);
+    void fn_800CEB20(float dt, boost::shared_ptr<CharInfo> player);
     /* Tilts the barrel towards the player (behaviour inferred): m_pitch becomes the angle
      * between the barrel's up axis and the player's direction in the barrel's vertical plane,
      * limited to 0..60 degrees. The time step is not used. */
-    void fn_800CE900(boost::shared_ptr<CharInfo> player, float dt);
+    void fn_800CE900(float dt, boost::shared_ptr<CharInfo> player);
     /* Updates both matrices and both models (behaviour inferred). */
     void fn_800CEC68();
     /* The cannon's update (behaviour inferred): aims the base and the barrel at the nearest

@@ -610,7 +610,8 @@ CHECK_SIZEOF(IgnoreInputCommand, 0x20);
 
 /* Lets the player play a motion (PlayerMotion::SetMotion). StretchGrass and ElecSearchLight send
  * it, and the control Bukuu. The PS2 release (SLUS-21261) reads the state as one byte (0x3A04C0).
- * The place of blendFrames among the parameters is inferred (it arrives in f1). */
+ * The place of blendFrames among the parameters is inferred from SetExternalMotionCommand: the
+ * North American Xbox release expands this constructor at its uses. */
 class SetMotionCommand : public PlayerCommand {
   public:
     /* 0x8009E880 */
@@ -624,8 +625,8 @@ class SetMotionCommand : public PlayerCommand {
 CHECK_SIZEOF(SetMotionCommand, 0x1C);
 
 /* Lets the player play a motion that belongs to its vehicle (PlayerMotion::SetExternalMotion).
- * TVehicleCarMove and VehicleModel send it to the driver. The place of blendFrames is inferred, as
- * in SetMotionCommand. */
+ * TVehicleCarMove and VehicleModel send it to the driver. The place of blendFrames among the
+ * parameters is from the North American Xbox release (0x241F00). */
 class SetExternalMotionCommand : public PlayerCommand {
   public:
     /* 0x801BC8A0 */
@@ -743,7 +744,7 @@ CHECK_SIZEOF(SetLookAtPositionCommand, 0x24);
  * DashPanel and JumpBoard send it with the value of their parameter "nocontrol time (sec)". */
 class ActingAccelerateCommand : public PlayerCommand {
   public:
-    ActingAccelerateCommand(const Vector3 &direction, float seconds); /* 0x80099BFC */
+    ActingAccelerateCommand(float seconds, const Vector3 &direction); /* 0x80099BFC */
     virtual void Execute(boost::weak_ptr<CharInfo> receiver);         /* 0x80099B18 */
 
     /* 0x14 */ float m_seconds;

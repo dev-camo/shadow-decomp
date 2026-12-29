@@ -12,14 +12,14 @@ namespace System {
 class DebugDispSphere : public DebugDispBase {
   public:
     /* center and color are copied (the sphere geometry and the base keep their own copies). */
-    DebugDispSphere(const Vector3 &center, const ColorARGB &color, float radius);
+    DebugDispSphere(const Vector3 &center, float radius, const ColorARGB &color);
     virtual void Draw();
 
   private:
     /* Draws the sphere model at center, scaled by twice the radius on all three axes, in color
      * (name inferred). The model must be loaded and have a live, writable parent frame: Render
      * writes the matrix into that frame without checking either. */
-    void Render(const Vector3 &center, const ColorARGB &color, float radius);
+    void Render(const Vector3 &center, float radius, const ColorARGB &color);
 
     /* 0x08 */ Range::RangeSphereShape m_sphere;
 };

@@ -182,15 +182,15 @@ void ElecFireWall::ResetFromOwner(SetAdapter *owner) {
         m_model->UpdateMotion();
         ApplyScale();
         m_model->DrawDebug();
-        DrawDebugSphere(m_charInfo->m_position, g_defaultDebugColor, m_params.searchRange);
+        DrawDebugSphere(m_charInfo->m_position, m_params.searchRange, g_defaultDebugColor);
     }
 }
 
 void ElecFireWall::ApplyScale() {
     float scaledY = lbl_80583B68.y * m_params.scaleY;
 
-    m_model->SetCollisionSize(0, -2, lbl_80583B68.x * m_params.scaleX, scaledY,
-                              lbl_80583B68.z * m_params.scaleZ);
+    m_model->SetCollisionSize(0, lbl_80583B68.x * m_params.scaleX, scaledY,
+                              lbl_80583B68.z * m_params.scaleZ, -2);
 
     Vector3 offset(0.0f, scaledY + m_height, 0.0f);
 

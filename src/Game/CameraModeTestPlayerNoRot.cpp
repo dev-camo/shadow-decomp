@@ -32,7 +32,7 @@ CameraModeTestPlayerNoRot::~CameraModeTestPlayerNoRot() {}
  * one: that of g_player1Id (0x801C6594-0x801C659C store its result). The original also copies the
  * identity matrix (0x801C668C) and computes the horizontal distance (0x801C67A4), and uses
  * neither. */
-void CameraModeTestPlayerNoRot::OnUpdate(CameraRequest *, float) {
+void CameraModeTestPlayerNoRot::OnUpdate(float, CameraRequest *) {
     boost::shared_ptr<CharInfo> character;
 
     character = PlayerManager::Instance()->GetPlayerByUser(m_unitIndex).lock();

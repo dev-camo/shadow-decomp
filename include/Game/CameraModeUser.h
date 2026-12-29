@@ -35,7 +35,7 @@ class CameraModeUser : public CameraMode {
 
     virtual int GetId();
     /* The three functions call the callback of their kind unless it is empty. */
-    virtual void OnUpdate(CameraRequest *request, float dt);
+    virtual void OnUpdate(float dt, CameraRequest *request);
     virtual void OnSwitchOn(CameraRequest *request);
     virtual void OnSwitchOff(CameraRequest *request);
     virtual ~CameraModeUser();

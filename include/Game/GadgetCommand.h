@@ -21,8 +21,9 @@
  * calls the inline constructor of the base class. The comment at a function gives its address in
  * USA (GUPE8P), for a constructor the address of the copy.
  *
- * The names of the parameters and the members are inferred, and so is the place of the floats among
- * the parameters: the code does not show it. */
+ * The names of the parameters and the members are inferred. The place of the floats among the
+ * parameters is from the North American Xbox release (0x1D1740, 0x1D1780, 0x1DF580 and
+ * 0x1DF5D0). */
 namespace GadgetCommand {
 
 /* GadgetCommand::GadgetCommand (class name from RTTI, with CharCommand as its only base). The

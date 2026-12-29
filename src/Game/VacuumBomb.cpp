@@ -37,9 +37,9 @@ class Bomb : public VacuumObject {
      * from m_forward and m_up, advances m_spin, updates the model matrix, and ticks m_model when
      * non-null. */
     virtual void Update(float dt);
-    /* Sets FLAG_SHOT of the flags returned by GetFlags and hands owner, m_model, m_kind, position,
-     * current rotation angles, velocity (required non-null initial velocity vector), lbl_805EFEE8,
-     * and s_scale to CreateThrowVacuumBomb. */
+    /* Sets FLAG_SHOT of the flags returned by GetFlags and hands owner, m_model, m_kind,
+     * lbl_805EFEE8, s_scale, position, current rotation angles and velocity (required non-null
+     * initial velocity vector) to CreateThrowVacuumBomb. */
     virtual void Shoot(const Vector3 *velocity);
     /* Returns VacuumObject's matrix (GetDefaultTargetMatrix) translated by (0, 0, 5) in its local
      * frame. */
@@ -120,8 +120,8 @@ void Bomb::Shoot(const Vector3 *velocity) {
 
     GetRotZXY(&angles, &matrix);
 
-    CreateThrowVacuumBomb(GetOwner(), m_model, m_kind, GetPosition(), &angles, velocity,
-                          lbl_805EFEE8, s_scale);
+    CreateThrowVacuumBomb(GetOwner(), m_model, m_kind, lbl_805EFEE8, s_scale, GetPosition(),
+                          &angles, velocity);
 }
 
 Matrix34 Bomb::GetTargetMatrix() {

@@ -23,7 +23,7 @@ class CameraModeFree : public PJSCameraMode {
     /* Returns Mode::Free (0x801C1884). */
     virtual int GetId();
     /* 0x801C1A68. */
-    virtual void OnUpdate(SonicteamUSA::System::Camera::CameraRequest *request, float dt);
+    virtual void OnUpdate(float dt, SonicteamUSA::System::Camera::CameraRequest *request);
     /* 0x801C1998. */
     virtual void OnSwitchOn(SonicteamUSA::System::Camera::CameraRequest *request);
     /* 0x801C18EC. */

@@ -335,7 +335,7 @@ void EggLastMech::InitModel() {
     if (m_model) {
         m_model->SetAlpha(1.0f);
         m_model->SetPose(m_position, m_rotation);
-        m_model->GetMotion()->PlayMotion(12, ST_MTN_BLEND_TYPE_TRANS, 0.0f);
+        m_model->GetMotion()->PlayMotion(12, 0.0f, ST_MTN_BLEND_TYPE_TRANS);
         m_model->UpdateMotion(0.0f);
         m_model->UpdateModel();
         m_model->SetMotionEventCallback(boost::function1<void, EnemyMotionEventArg &>(

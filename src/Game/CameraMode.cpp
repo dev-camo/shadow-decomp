@@ -21,8 +21,8 @@ CameraMode::CameraMode(const CameraModeParam *params, int unitIndex) {
 
 CameraMode::~CameraMode() {}
 
-void CameraMode::Update(CameraRequest *request, float dt) {
-    OnUpdate(request, dt);
+void CameraMode::Update(float dt, CameraRequest *request) {
+    OnUpdate(dt, request);
 }
 
 void CameraMode::SwitchOn(CameraRequest *request) {

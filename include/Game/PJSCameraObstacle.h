@@ -54,7 +54,7 @@ bool PullEyeBeforeObstacle(SonicteamUSA::System::Camera::CameraMode *mode, const
 bool IsPathBlocked(const Vector3 &from, const Vector3 &to, float radius);
 /* 0x801C72B8: moves a sphere towards to and stores in *result where it stops. It slides along what
  * it meets for the rest of the way. Returns whether it met anything. */
-bool SlideAlongObstacles(const Vector3 &from, const Vector3 &to, Vector3 *result, float radius);
+bool SlideAlongObstacles(const Vector3 &from, const Vector3 &to, float radius, Vector3 *result);
 
 } // namespace Collision
 } // namespace PJSCamera

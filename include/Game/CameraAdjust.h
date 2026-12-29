@@ -36,7 +36,7 @@ class CameraAdjust {
     void Start(const CameraView *view, CameraMode *mode);
     /* Goes on by dt and returns the view to use: the one in between, or the mode's own when no
      * adjustment is running. A part is done when the time since the start exceeds its own. */
-    CameraView *Update(CameraMode *mode, float dt);
+    CameraView *Update(float dt, CameraMode *mode);
     /* Sets the view angles between those of the start and those of the mode, by m_aovRate. */
     void UpdateViewAngles(CameraMode *mode);
     /* Turns the up direction from that of the start towards that of the mode, by m_positionRate.

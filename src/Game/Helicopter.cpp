@@ -222,7 +222,7 @@ void Helicopter::ResetFromOwner(SetAdapter *owner) {
                   m_charInfo->m_position +
                       Vector3(m_params.moveParam0, m_params.moveParam1, m_params.moveParam2));
 
-        DrawDebugLine(line, g_defaultDebugColor, 5.0f);
+        DrawDebugLine(line, 5.0f, g_defaultDebugColor);
         break;
     }
     case MOVE_CIRCLE: {
@@ -230,8 +230,8 @@ void Helicopter::ResetFromOwner(SetAdapter *owner) {
 
         owner->GetPosition(&center);
 
-        DrawDebugCylinder(center, Angle3(0.5f * g_pi, 0.0f, 0.0f), ROTATE_ORDER_XYZ, 2.5f,
-                          m_params.moveParam0);
+        DrawDebugCylinder(center, 2.5f, m_params.moveParam0, Angle3(0.5f * g_pi, 0.0f, 0.0f),
+                          ROTATE_ORDER_XYZ);
         break;
     }
     }

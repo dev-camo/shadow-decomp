@@ -61,23 +61,23 @@ void CameraManagerUnit::Update(float dt) {
 
         boost::shared_ptr<CameraMode> mode = current->m_mode;
         CameraView view;
-        mode->Update(current.get(), dt);
+        mode->Update(dt, current.get());
         for (it++; it != m_requests.end(); it++) {
             boost::shared_ptr<CameraRequest> other = it->lock();
             if (other && (other->m_flags & CameraRequest::FLAG_KEEP_RUNNING)) {
                 boost::shared_ptr<CameraMode> otherMode = other->m_mode;
-                otherMode->OnUpdate(other.get(), dt);
+                otherMode->OnUpdate(dt, other.get());
             }
         }
 
         if (current->m_adjust != NULL) {
-            view = *current->m_adjust->Update(current->m_mode.get(), dt);
+            view = *current->m_adjust->Update(dt, current->m_mode.get());
         } else {
             view = mode->m_view;
         }
 
         if (m_shake) {
-            m_shake->Apply(&view, dt);
+            m_shake->Apply(dt, &view);
             if (m_shake->IsFinished()) {
                 CameraShake::Destroy(m_shake);
             }

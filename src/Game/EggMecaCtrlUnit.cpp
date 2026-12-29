@@ -835,7 +835,7 @@ bool EggMecaCtrlUnit_IronBall::CalcThrowVelocity(const Vector3 *start, const Vec
     float root0;
     float root1;
     float time;
-    if (SolveQuadratic(&root0, &root1, 0.5f * -gravity, velocity->y, -(target->y - start->y))) {
+    if (SolveQuadratic(0.5f * -gravity, velocity->y, -(target->y - start->y), &root0, &root1)) {
         time = root0 > root1 ? root0 : root1;
     } else {
         return false;

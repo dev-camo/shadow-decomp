@@ -88,7 +88,7 @@ struct GeneralImpl {
     bool PlaceEye(const Vector3 &direction, const Vector3 &center, float minDistance);
     /* 0x801C36FC: moves *eye by the sub stick: up and down change the distance and the height, left
      * and right turn it around the target. */
-    void MoveEyeByStick(Vector3 *eye, float dt);
+    void MoveEyeByStick(float dt, Vector3 *eye);
     /* 0x801C3994: moves the eye by the sub stick, if it stays within its limits. */
     void MoveByStick(float dt);
     /* 0x801C3AFC: stores in *result where the eye of view should go to follow the target. direction
@@ -220,7 +220,7 @@ class CameraModeGeneral : public PJSCameraMode {
     /* Returns Mode::General (0x801C1D98). */
     virtual int GetId();
     /* 0x801C1E88. Does nothing without a player. */
-    virtual void OnUpdate(SonicteamUSA::System::Camera::CameraRequest *request, float dt);
+    virtual void OnUpdate(float dt, SonicteamUSA::System::Camera::CameraRequest *request);
     /* 0x801C1E48. */
     virtual void OnSwitchOn(SonicteamUSA::System::Camera::CameraRequest *request);
     /* 0x801C1E24. Nothing happens. */

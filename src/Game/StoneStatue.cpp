@@ -296,7 +296,7 @@ void StoneStatue::DrawRange() {
 
     Angle3 rotation(0.5f * g_pi, 0.0f, 0.0f);
 
-    DrawDebugCylinder(center, rotation, ROTATE_ORDER_XYZ, halfHeight, m_params.rangeRadius);
+    DrawDebugCylinder(center, halfHeight, m_params.rangeRadius, rotation, ROTATE_ORDER_XYZ);
 }
 
 static GadgetParamInfo s_paramInfo[] = {

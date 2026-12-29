@@ -110,5 +110,5 @@ void MissionClearCollision::CopyFromOwner(SetAdapter *owner) {
 }
 
 void MissionClearCollision::DrawDebugRange() {
-    DrawDebugSphere(m_charInfo->m_position, *s_sphereColors[m_params.type], m_params.radius);
+    DrawDebugSphere(m_charInfo->m_position, m_params.radius, *s_sphereColors[m_params.type]);
 }

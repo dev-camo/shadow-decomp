@@ -213,7 +213,7 @@ void ElecCristalWall::UpdateDebug(float) {
     direction = RotateY(direction, DegreesToRadians(m_params.appearAngleY));
     Line line(m_charInfo->m_position, m_charInfo->m_position + direction);
 
-    DrawDebugLine(line, g_defaultDebugColor, 3.0f);
+    DrawDebugLine(line, 3.0f, g_defaultDebugColor);
     if (m_model != 0) {
         m_model->DrawDebug();
     }

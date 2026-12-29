@@ -28,7 +28,7 @@ CameraModeTestPlayer::~CameraModeTestPlayer() {}
  * metres. The look point is the character's position, up to rounding.
  *
  * A distance below 1.5 metres is scaled up without a test for 0. */
-void CameraModeTestPlayer::OnUpdate(CameraRequest *, float) {
+void CameraModeTestPlayer::OnUpdate(float, CameraRequest *) {
     boost::shared_ptr<CharInfo> character;
 
     character = PlayerManager::Instance()->GetPlayerByUser(m_unitIndex).lock();

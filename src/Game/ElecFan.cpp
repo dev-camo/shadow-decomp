@@ -111,8 +111,8 @@ void ElecFan::ResetFromOwner(SetAdapter *owner) {
 
 void ElecFan::UpdateDebug(float) {
     DrawDebugCylinder(m_charInfo->m_position + Vector3(0.0f, 0.5f * m_params.height, 0.0f),
-                      Angle3(0.5f * g_pi, 0.0f, 0.0f), ROTATE_ORDER_XYZ, 0.5f * m_params.height,
-                      m_params.radius);
+                      0.5f * m_params.height, m_params.radius, Angle3(0.5f * g_pi, 0.0f, 0.0f),
+                      ROTATE_ORDER_XYZ);
 }
 
 void ElecFan::CopyFromOwner(SetAdapter *owner) {

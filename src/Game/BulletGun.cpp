@@ -29,8 +29,8 @@ static const float s_estimateSpeed = MetersToUnits(30.0f);
 namespace Weapon {
 namespace Bullet {
 
-BulletGun::BulletGun(const BulletParam &params, float damage, float range, float speed,
-                     int effectId, HitKind::Id hitKind)
+BulletGun::BulletGun(const BulletParam &params, int effectId, float damage, float range,
+                     float speed, HitKind::Id hitKind)
     : BulletBase(params), m_range(range), m_speed(speed), m_hitKind(hitKind) {
     m_motion = InitMotion(params, m_speed);
     m_attack = CreateAttack(params.m_side, params.m_owner,
@@ -188,64 +188,64 @@ void BulletGun::UpdateEffect() {
 }
 
 static void CreateHandGunBullet(const BulletParam &params) {
-    new BulletGun(params, 2.0f, g_handGunBulletDescription.range, s_speed, 0xE2, HitKind::Gun);
+    new BulletGun(params, 0xE2, 2.0f, g_handGunBulletDescription.range, s_speed, HitKind::Gun);
 }
 
 static void CreateSubMachineGunBullet(const BulletParam &params) {
-    new BulletGun(params, 2.0f, g_subMachineGunBulletDescription.range, s_speed, 0x1C3,
+    new BulletGun(params, 0x1C3, 2.0f, g_subMachineGunBulletDescription.range, s_speed,
                   HitKind::Gun);
 }
 
 static void CreateAutoRifleBullet(const BulletParam &params) {
-    new BulletGun(params, 4.0f, g_autoRifleBulletDescription.range, s_speed, 0xE6, HitKind::Gun);
+    new BulletGun(params, 0xE6, 4.0f, g_autoRifleBulletDescription.range, s_speed, HitKind::Gun);
 }
 
 static void CreateAntiAircraftRifleBullet(const BulletParam &params) {
-    new BulletGun(params, 6.0f, g_antiAircraftRifleBulletDescription.range, s_speed, 0xE6,
+    new BulletGun(params, 0xE6, 6.0f, g_antiAircraftRifleBulletDescription.range, s_speed,
                   HitKind::Gun);
 }
 
 static void CreateEggGunBullet(const BulletParam &params) {
-    new BulletGun(params, 2.0f, g_eggGunBulletDescription.range, s_speed, 0x185, HitKind::Gun);
+    new BulletGun(params, 0x185, 2.0f, g_eggGunBulletDescription.range, s_speed, HitKind::Gun);
 }
 
 static void CreateLightShotBullet(const BulletParam &params) {
-    new BulletGun(params, 2.0f, g_lightShotBulletDescription.range, s_speed, 0xEA,
+    new BulletGun(params, 0xEA, 2.0f, g_lightShotBulletDescription.range, s_speed,
                   HitKind::LightShot);
 }
 
 static void CreateFlashShotBullet(const BulletParam &params) {
-    new BulletGun(params, 2.0f, g_flashShotBulletDescription.range, s_speed, 0xEA,
+    new BulletGun(params, 0xEA, 2.0f, g_flashShotBulletDescription.range, s_speed,
                   HitKind::LightShot);
 }
 
 static void CreateHeavyShotBullet(const BulletParam &params) {
-    new BulletGun(params, 5.0f, g_heavyShotBulletDescription.range, s_speed, 0x282,
+    new BulletGun(params, 0x282, 5.0f, g_heavyShotBulletDescription.range, s_speed,
                   HitKind::LightShot);
 }
 
 static void CreateGunBatteryBullet(const BulletParam &params) {
-    new BulletGun(params, 6.0f, g_gunBatteryBulletDescription.range, s_speed, 0xE6,
+    new BulletGun(params, 0xE6, 6.0f, g_gunBatteryBulletDescription.range, s_speed,
                   HitKind::GunBattery);
 }
 
 static void CreateBKBatteryBullet(const BulletParam &params) {
-    new BulletGun(params, 8.0f, g_bkBatteryBulletDescription.range, s_speed, 0x130,
+    new BulletGun(params, 0x130, 8.0f, g_bkBatteryBulletDescription.range, s_speed,
                   HitKind::BKBattery);
 }
 
 static void CreateKatana01Bullet(const BulletParam &params) {
-    new BulletGun(params, 4.0f, g_katana01BulletDescription.range, s_speed, 0x1FA,
+    new BulletGun(params, 0x1FA, 4.0f, g_katana01BulletDescription.range, s_speed,
                   HitKind::Katana01);
 }
 
 static void CreateKatana02Bullet(const BulletParam &params) {
-    new BulletGun(params, 8.0f, g_katana02BulletDescription.range, s_speed, 0x2FA,
+    new BulletGun(params, 0x2FA, 8.0f, g_katana02BulletDescription.range, s_speed,
                   HitKind::Katana02);
 }
 
 static void CreateShadowRifleBullet(const BulletParam &params) {
-    new BulletGun(params, 32.0f, g_shadowRifleBulletDescription.range, s_speed, 0x277,
+    new BulletGun(params, 0x277, 32.0f, g_shadowRifleBulletDescription.range, s_speed,
                   HitKind::ShadowRifle);
 }
 

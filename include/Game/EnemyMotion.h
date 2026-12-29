@@ -37,7 +37,7 @@ class EnemyMotion {
      * before the next advance. */
     bool HasReachedMotionEnd();
     void SetSpeed(float speed);
-    void PlayMotion(unsigned short motionId, MotionBlendType type, float blendFrames);
+    void PlayMotion(unsigned short motionId, float blendFrames, MotionBlendType type);
     void Update();
     void DestroyPlayWork();
     void Init(unsigned int boneId, unsigned int firstMotionId, int playerCount);

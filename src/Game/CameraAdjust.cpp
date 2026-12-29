@@ -35,7 +35,7 @@ void CameraAdjust::Start(const CameraView *view, CameraMode *mode) {
     OnStart(view, mode);
 }
 
-CameraView *CameraAdjust::Update(CameraMode *mode, float dt) {
+CameraView *CameraAdjust::Update(float dt, CameraMode *mode) {
     if (m_status != STATUS_RUNNING) {
         return &mode->m_view;
     }

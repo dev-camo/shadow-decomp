@@ -20,7 +20,7 @@ CameraModeFixEye::CameraModeFixEye(const CameraModeParam *params, int unitIndex)
 
 CameraModeFixEye::~CameraModeFixEye() {}
 
-void CameraModeFixEye::OnUpdate(CameraRequest *, float) {
+void CameraModeFixEye::OnUpdate(float, CameraRequest *) {
     const SonicteamUSA::System::Camera::CameraTargetInfo *target =
         CameraManager::Instance()->GetTargetInfo(m_unitIndex);
 

@@ -169,7 +169,7 @@ boost::weak_ptr<Target> LightDash::FindNextTarget(const Vector3 &position,
     Vector3 origin;
     origin = position + direction * MetersToUnits(0.1f);
     boost::weak_ptr<Target> found =
-        m_player->m_target->FindTargetInCone(origin, direction, 8, coneLimit);
+        m_player->m_target->FindTargetInCone(origin, direction, coneLimit, 8);
     boost::shared_ptr<Target> target = found.lock();
     if (target.get() != 0 && target->TestFlags(1)) {
         Vector3 targetPos = target->fn_801E73EC(&origin);

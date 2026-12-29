@@ -663,7 +663,7 @@ void ResultTask::DrawItems() {
             m_numbers->SetScale(layout->scaleX, layout->scaleY);
             m_numbers->SetSpacing(layout->spacing);
             sprintf(text, "%8d", StageStatus::Instance()->GetPlayer(0)->m_scores.m_heroScore);
-            m_numbers->Draw(text, layout->align, layout->x, layout->y);
+            m_numbers->Draw(layout->x, layout->y, text, layout->align);
             break;
         case ResultItem::TYPE_DARK_SCORE:
             m_numbers->SetColors(layout->colors);
@@ -671,7 +671,7 @@ void ResultTask::DrawItems() {
             m_numbers->SetScale(layout->scaleX, layout->scaleY);
             m_numbers->SetSpacing(layout->spacing);
             sprintf(text, "%8d", StageStatus::Instance()->GetPlayer(0)->m_scores.m_darkScore);
-            m_numbers->Draw(text, layout->align, layout->x, layout->y);
+            m_numbers->Draw(layout->x, layout->y, text, layout->align);
             break;
         case ResultItem::TYPE_NORMAL_SCORE:
             m_numbers->SetColors(layout->colors);
@@ -679,7 +679,7 @@ void ResultTask::DrawItems() {
             m_numbers->SetScale(layout->scaleX, layout->scaleY);
             m_numbers->SetSpacing(layout->spacing);
             sprintf(text, "%8d", StageStatus::Instance()->GetPlayer(0)->m_scores.m_normalScore);
-            m_numbers->Draw(text, layout->align, layout->x, layout->y);
+            m_numbers->Draw(layout->x, layout->y, text, layout->align);
             break;
         case ResultItem::TYPE_TIME: {
             m_numbers->SetColors(layout->colors);
@@ -693,7 +693,7 @@ void ResultTask::DrawItems() {
                 sprintf(text, "%02d:%02d:%02d", time.m_minutes, time.m_seconds,
                         time.m_centiseconds);
             }
-            m_numbers->Draw(text, layout->align, layout->x, layout->y);
+            m_numbers->Draw(layout->x, layout->y, text, layout->align);
             break;
         }
         case ResultItem::TYPE_RING:
@@ -702,7 +702,7 @@ void ResultTask::DrawItems() {
             m_numbers->SetScale(layout->scaleX, layout->scaleY);
             m_numbers->SetSpacing(layout->spacing);
             sprintf(text, "%3d", StageStatus::Instance()->GetPlayer(0)->m_rings.Get());
-            m_numbers->Draw(text, layout->align, layout->x, layout->y);
+            m_numbers->Draw(layout->x, layout->y, text, layout->align);
             break;
         case ResultItem::TYPE_TIME_BONUS:
             m_numbers->SetColors(layout->colors);
@@ -710,7 +710,7 @@ void ResultTask::DrawItems() {
             m_numbers->SetScale(layout->scaleX, layout->scaleY);
             m_numbers->SetSpacing(layout->spacing);
             sprintf(text, "%8d", m_timeBonus);
-            m_numbers->Draw(text, layout->align, layout->x, layout->y);
+            m_numbers->Draw(layout->x, layout->y, text, layout->align);
             break;
         case ResultItem::TYPE_TOTAL:
             m_numbers->SetColors(layout->colors);
@@ -718,7 +718,7 @@ void ResultTask::DrawItems() {
             m_numbers->SetScale(layout->scaleX, layout->scaleY);
             m_numbers->SetSpacing(layout->spacing);
             sprintf(text, "%8d", g_gameState.currentStage.score);
-            m_numbers->Draw(text, layout->align, layout->x, layout->y);
+            m_numbers->Draw(layout->x, layout->y, text, layout->align);
             break;
         }
     }

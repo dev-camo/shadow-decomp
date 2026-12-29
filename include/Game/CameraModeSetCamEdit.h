@@ -24,7 +24,7 @@ class CameraModeSetCamEdit : public PJSCameraMode {
     /* Returns Mode::SetCamEdit (0x801C55D4). */
     virtual int GetId();
     /* 0x801C5C48. */
-    virtual void OnUpdate(SonicteamUSA::System::Camera::CameraRequest *request, float dt);
+    virtual void OnUpdate(float dt, SonicteamUSA::System::Camera::CameraRequest *request);
     /* Do nothing (0x801C5C44, 0x801C5C40). */
     virtual void OnSwitchOn(SonicteamUSA::System::Camera::CameraRequest *request);
     virtual void OnSwitchOff(SonicteamUSA::System::Camera::CameraRequest *request);

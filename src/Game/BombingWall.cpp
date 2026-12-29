@@ -121,7 +121,7 @@ void BombingWall::ResetFromOwner(SetAdapter *owner) {
     UpdateModelMatrix();
     m_model->UpdateMotion();
     m_model->DrawDebug();
-    DrawDebugSphere(m_charInfo->m_position, g_defaultDebugColor, m_params.range);
+    DrawDebugSphere(m_charInfo->m_position, m_params.range, g_defaultDebugColor);
 }
 
 void BombingWall::ReadOwner(SetAdapter *owner) {

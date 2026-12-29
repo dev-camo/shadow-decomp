@@ -12,7 +12,7 @@ CameraModeUser::CameraModeUser(const CameraModeParam *params, int unitIndex)
 
 CameraModeUser::~CameraModeUser() {}
 
-void CameraModeUser::OnUpdate(CameraRequest *request, float dt) {
+void CameraModeUser::OnUpdate(float dt, CameraRequest *request) {
     if (!m_updateCallback.IsEmpty()) {
         UpdateEventArgs args;
         args.m_dt = dt;

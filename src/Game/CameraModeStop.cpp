@@ -12,7 +12,7 @@ using SonicteamUSA::System::Camera::CameraRequest;
 
 CameraModeStop::~CameraModeStop() {}
 
-void CameraModeStop::OnUpdate(CameraRequest *, float) {}
+void CameraModeStop::OnUpdate(float, CameraRequest *) {}
 
 void CameraModeStop::OnSwitchOn(CameraRequest *) {
     m_view.SetPoints(CameraManager::Instance()->GetView(0));

@@ -65,7 +65,7 @@ class BulletGun : public BulletBase {
         STATE_END
     };
 
-    BulletGun(const BulletParam &params, float damage, float range, float speed, int effectId,
+    BulletGun(const BulletParam &params, int effectId, float damage, float range, float speed,
               HitKind::Id hitKind);
     virtual ~BulletGun();
     virtual void Update(float dt);

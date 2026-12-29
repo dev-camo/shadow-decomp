@@ -293,8 +293,8 @@ bool RangeCylinder::TestLineSide(const Line *segment, CollisionHitInfo *info) {
     }
     float root0;
     float root1;
-    if (SolveQuadratic(&root0, &root1, delta.x * delta.x + delta.y * delta.y, 2.0f * b,
-                       start.x * start.x + start.y * start.y - radius * radius)) {
+    if (SolveQuadratic(delta.x * delta.x + delta.y * delta.y, 2.0f * b,
+                       start.x * start.x + start.y * start.y - radius * radius, &root0, &root1)) {
         if (root0 > 0.0f || root1 > 0.0f) {
             float t;
             if (root0 > 0.0f && root1 > 0.0f) {
@@ -543,9 +543,10 @@ bool RangeCylinder::SweepSphere(const Sphere *sphere, Vector3 *motion, Collision
         if (startOutside.LengthSquared() >= outerSquared) {
             float root0;
             float root1;
-            if (SolveQuadratic(&root0, &root1, delta.x * delta.x + delta.y * delta.y,
+            if (SolveQuadratic(delta.x * delta.x + delta.y * delta.y,
                                2.0f * (start.x * delta.x + start.y * delta.y),
-                               start.x * start.x + start.y * start.y - outerSquared)) {
+                               start.x * start.x + start.y * start.y - outerSquared, &root0,
+                               &root1)) {
                 if (root0 > 0.0f || root1 > 0.0f) {
                     float t;
                     if (root0 > 0.0f && root1 > 0.0f) {

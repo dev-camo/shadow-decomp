@@ -44,7 +44,7 @@ class CameraMode {
 
     /* The id under which the class is registered in the camera factory. */
     virtual int GetId() = 0;
-    virtual void OnUpdate(CameraRequest *request, float dt) = 0;
+    virtual void OnUpdate(float dt, CameraRequest *request) = 0;
     virtual void OnSwitchOn(CameraRequest *request) = 0;
     virtual void OnSwitchOff(CameraRequest *request) = 0;
     /* The stage camera calls this while the player moves the sub stick or has the status
@@ -57,7 +57,7 @@ class CameraMode {
      * last SwitchOff calls OnSwitchOff. */
     void SwitchOff(CameraRequest *request);
     void SwitchOn(CameraRequest *request);
-    void Update(CameraRequest *request, float dt);
+    void Update(float dt, CameraRequest *request);
 
     /* Set parts of the view through the function of the same name of m_view (names inferred).
      * SetEye, SetLook, SetRoll and SetViewAngles call an inline function of the view, so this

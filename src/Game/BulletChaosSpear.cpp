@@ -33,8 +33,8 @@ namespace Weapon {
 namespace Bullet {
 namespace ChaosSpear {
 
-ChaosSpear::ChaosSpear(const BulletParam &params,
-                       const boost::shared_ptr<Effect::PJS::Launcher> &launcher, float charge)
+ChaosSpear::ChaosSpear(const BulletParam &params, float charge,
+                       const boost::shared_ptr<Effect::PJS::Launcher> &launcher)
     : BulletBase(params), m_launcher(launcher), m_charge(charge) {
     m_motion = InitMotion(params, s_speed);
 
@@ -174,9 +174,9 @@ float GetRange() {
     return s_range;
 }
 
-void Create(const BulletParam &params, const boost::shared_ptr<Effect::PJS::Launcher> &launcher,
-            float charge) {
-    new ChaosSpear(params, launcher, charge);
+void Create(const BulletParam &params, float charge,
+            const boost::shared_ptr<Effect::PJS::Launcher> &launcher) {
+    new ChaosSpear(params, charge, launcher);
 }
 
 } // namespace ChaosSpear

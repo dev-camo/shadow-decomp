@@ -89,8 +89,8 @@ void PickupObject::Update(float) {
             if (m_flags.Test(FLAG_GRAB)) {
                 object->ReceiveCommand(new PickupCommand(
                     m_player->m_self,
-                    m_player->m_position + m_player->TransformDirection(s_grabOffset), 0.4f,
-                    m_player->m_worldUp));
+                    m_player->m_position + m_player->TransformDirection(s_grabOffset),
+                    m_player->m_worldUp, 0.4f));
                 m_player->m_sound->PlaySound(0x16);
                 m_mode++;
             }

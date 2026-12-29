@@ -23,7 +23,7 @@ class CameraModeFixLook : public PJSCameraMode {
     /* Returns Mode::FixLook (0x801C0FE0). */
     virtual int GetId();
     /* 0x801C1134. */
-    virtual void OnUpdate(SonicteamUSA::System::Camera::CameraRequest *request, float dt);
+    virtual void OnUpdate(float dt, SonicteamUSA::System::Camera::CameraRequest *request);
     /* 0x801C103C. */
     virtual void OnSwitchOn(SonicteamUSA::System::Camera::CameraRequest *request);
     /* Does nothing (0x801C1038). */

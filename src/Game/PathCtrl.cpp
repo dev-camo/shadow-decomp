@@ -401,7 +401,7 @@ UnkJointPathList_80019910 *PathCtrl::CollectBranchJoints(float distance, int dir
     if (data == 0) {
         return 0;
     }
-    UnkJointPathList_80019910 *joints = FindJointsAhead(direction, out, distance);
+    UnkJointPathList_80019910 *joints = FindJointsAhead(distance, direction, out);
     if (joints == 0) {
         return 0;
     }
@@ -429,7 +429,7 @@ UnkJointPathList_80019910 *PathCtrl::CollectBranchJoints(float distance, int dir
     return result;
 }
 
-UnkJointPathList_80019910 *PathCtrl::FindJointsAhead(int direction, Vector3 *out, float distance) {
+UnkJointPathList_80019910 *PathCtrl::FindJointsAhead(float distance, int direction, Vector3 *out) {
     PathData *data = GetData();
     if (data == 0) {
         return 0;

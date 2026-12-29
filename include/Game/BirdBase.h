@@ -193,7 +193,7 @@ class BirdBase : public TVehicleBase {
      * ATTACK_RESULT_DAMAGED. */
     void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Computes self-damage from speed into normal scaled by scale and passes it to ApplyDamage. */
-    void ApplyImpactDamage(float scale, const Vector3 *position, const Vector3 *normal);
+    void ApplyImpactDamage(const Vector3 *position, const Vector3 *normal, float scale);
     /* The callback after a hit of the sweep's attack: calls ApplyImpactDamage when the payload has
      * the hit's normal, with the scale impactDamageScale for ATTACK_RESULT_DAMAGED and 1 for any
      * other result. */

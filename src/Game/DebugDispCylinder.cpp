@@ -10,9 +10,9 @@
 namespace SonicteamUSA {
 namespace System {
 
-DebugDispCylinder::DebugDispCylinder(const Vector3 &center, const Angle3 &rotation,
-                                     const ColorARGB &color, RotateOrder order, float halfLength,
-                                     float radius)
+DebugDispCylinder::DebugDispCylinder(const Vector3 &center, float halfLength, float radius,
+                                     const Angle3 &rotation, const ColorARGB &color,
+                                     RotateOrder order)
     : DebugDispBase(color), m_cylinder(center, rotation, ROTATE_ORDER_XYZ, halfLength, radius),
       m_order(order) {}
 

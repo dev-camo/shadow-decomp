@@ -32,7 +32,7 @@ namespace Bullet {
  * reaches m_range. Member names and non-virtual method names are inferred from the bodies. */
 class Ring : public BulletBase {
   public:
-    Ring(const BulletParam &params, float damage, float range, int effectId);
+    Ring(const BulletParam &params, int effectId, float damage, float range);
     virtual ~Ring();
     virtual void Update(float dt);
 

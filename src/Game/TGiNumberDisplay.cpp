@@ -120,7 +120,7 @@ void TGiNumberDisplay::SetDepth(float depth) {
     }
 }
 
-bool TGiNumberDisplay::Draw(const char *text, Align align, float x, float y) {
+bool TGiNumberDisplay::Draw(float x, float y, const char *text, Align align) {
     if (!g_isCsdDrawEnabled) {
         return true;
     }

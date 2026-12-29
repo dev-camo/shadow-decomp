@@ -87,8 +87,8 @@ float ChaosSpear::ShootCharged(const Vector3 &shooterVelocity) {
 
     float charge = m_charge / kMaxCharge;
     Weapon::Bullet::ChaosSpear::Create(
-        Bullet::BulletParam(charInfo, side, position, direction, shooterVelocity), m_launcher,
-        charge);
+        Bullet::BulletParam(charInfo, side, position, direction, shooterVelocity), charge,
+        m_launcher);
     m_sound.Stop();
 
     /* A full charge passes 0x10 to AudioManager::PlaySerif, requests SE_ZH048_CHAOSSPEAR3, passes

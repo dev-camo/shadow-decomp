@@ -130,8 +130,8 @@ CHECK_SIZEOF(AccelerateCommand, 0x20);
 
 /* Hurts the receiver. Only the vehicles AirSaucer, BirdBase and Walker read m_damage. Players and
  * NPCs start Player::Behavior::Damage with the direction of the hit; the constructor without one
- * leaves it zero. A float arrives in a register of its own, so the place of damage among the
- * parameters is inferred. */
+ * leaves it zero. The place of damage among the parameters is from the North American Xbox release
+ * (0x506D0 and 0x50730). */
 class DamageCommand : public CharCommand {
   public:
     DamageCommand(float damage, int priority);                           /* 0x801DB864 */
@@ -270,12 +270,13 @@ CHECK_SIZEOF(RecoverCommand, 0x20);
  * player, 0.4 seconds and the player's up vector. Only a ThrowBomb uses these three: in that time
  * it flies to the place that is its own radius above the point. ContainerNormal just stores them;
  * the other containers, Bomb and HealingUnit read only the picker. Each receiver answers with a
- * ReadyCommand. The place of duration among the parameters is inferred. */
+ * ReadyCommand. The place of duration among the parameters is from the North American Xbox release
+ * (0x50D40). */
 class PickupCommand : public CharCommand {
   public:
-    PickupCommand(const boost::weak_ptr<CharInfo> &picker, const Vector3 &position, float duration,
-                  const Vector3 &up);    /* 0x801DB26C */
-    virtual const char *GetName() const; /* 0x801DB264 */
+    PickupCommand(const boost::weak_ptr<CharInfo> &picker, const Vector3 &position,
+                  const Vector3 &up, float duration); /* 0x801DB26C */
+    virtual const char *GetName() const;              /* 0x801DB264 */
 
     /* 0x14 */ Vector3 m_position;
     /* 0x20 */ float m_duration;

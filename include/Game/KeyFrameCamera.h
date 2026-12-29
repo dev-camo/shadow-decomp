@@ -93,7 +93,7 @@ void SampleCameraMotion(CameraMotionSample *sample, const KeyFrameMotion *motion
  * An eye coordinate without a track is that of (0, 0, -1), one of the look point 0, both before the
  * matrix is applied. (The mode by value and the const parameters are inferred.) */
 void ApplyCameraMotionToMode(boost::shared_ptr<SonicteamUSA::System::Camera::CameraMode> mode,
-                             const KeyFrameMotion *motion, const Matrix34 *matrix, float frame);
+                             const KeyFrameMotion *motion, float frame, const Matrix34 *matrix);
 /* The same for the view of camera unit 0, whose points are moved by offset, which can be null. A
  * coordinate without a track is not moved: the z of the eye stays -1 then. */
 void ApplyCameraMotion(const KeyFrameMotion *motion, float frame, const Vector3 *offset);

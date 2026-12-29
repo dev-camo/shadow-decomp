@@ -689,7 +689,7 @@ void SetLookAtPositionCommand::Execute(boost::weak_ptr<CharInfo> receiver) {
     }
 }
 
-ActingAccelerateCommand::ActingAccelerateCommand(const Vector3 &direction, float seconds)
+ActingAccelerateCommand::ActingAccelerateCommand(float seconds, const Vector3 &direction)
     : PlayerCommand(TYPE_ACTING_ACCELERATE, 4), m_seconds(seconds), m_direction(direction) {}
 
 void ActingAccelerateCommand::Execute(boost::weak_ptr<CharInfo> receiver) {

@@ -90,8 +90,8 @@ Cage::Cage(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     /* The same steps as in ResetFromOwner. */
     float scaledY = s_size.y * m_params.scaleY;
 
-    m_model->SetCollisionSize(m_loadedModel, -2, s_size.x * m_params.scaleX, scaledY,
-                              s_size.z * m_params.scaleZ);
+    m_model->SetCollisionSize(m_loadedModel, s_size.x * m_params.scaleX, scaledY,
+                              s_size.z * m_params.scaleZ, -2);
 
     Vector3 offset(0.0f, scaledY, 0.0f);
 
@@ -123,9 +123,9 @@ void Cage::UpdateBody(float dt) {
 
                 float scaledY = m_params.scaleY * s_openSizes[m_loadedModel].y;
 
-                m_model->SetCollisionSize(openCollisionId, -2,
+                m_model->SetCollisionSize(openCollisionId,
                                           m_params.scaleX * s_openSizes[m_loadedModel].x, scaledY,
-                                          m_params.scaleZ * s_openSizes[m_loadedModel].z);
+                                          m_params.scaleZ * s_openSizes[m_loadedModel].z, -2);
 
                 Vector3 offset(0.0f, scaledY, 0.0f);
 
@@ -176,8 +176,8 @@ void Cage::ResetFromOwner(SetAdapter *owner) {
         /* The constructor's size block (see the note there). */
         float scaledY = s_size.y * m_params.scaleY;
 
-        m_model->SetCollisionSize(m_loadedModel, -2, s_size.x * m_params.scaleX, scaledY,
-                                  s_size.z * m_params.scaleZ);
+        m_model->SetCollisionSize(m_loadedModel, s_size.x * m_params.scaleX, scaledY,
+                                  s_size.z * m_params.scaleZ, -2);
 
         Vector3 offset(0.0f, scaledY, 0.0f);
 

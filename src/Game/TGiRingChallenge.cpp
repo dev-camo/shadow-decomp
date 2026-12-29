@@ -148,13 +148,13 @@ void TGiRingChallengeImpl::OnDraw(RednerDrawArgs &args) {
         if (scene != NULL && (playerStatus = StageStatus::Instance()->GetPlayer(0)) != 0 &&
             scene->IsPaused()) {
             sprintf(text, "%03d", playerStatus->m_rings.Get());
-            m_numbers[0]->Draw(text, TGiNumberDisplay::ALIGN_CENTER, 84.0f, 68.0f);
+            m_numbers[0]->Draw(84.0f, 68.0f, text, TGiNumberDisplay::ALIGN_CENTER);
         }
         scene = m_project->GetScene("Ring2P");
         if (scene != NULL && (playerStatus = StageStatus::Instance()->GetPlayer(1)) != 0 &&
             scene->IsPaused()) {
             sprintf(text, "%03d", playerStatus->m_rings.Get());
-            m_numbers[1]->Draw(text, TGiNumberDisplay::ALIGN_CENTER, 560.0f, 68.0f);
+            m_numbers[1]->Draw(560.0f, 68.0f, text, TGiNumberDisplay::ALIGN_CENTER);
         }
     } else {
         playerStatus = StageStatus::Instance()->GetPlayer(0);
@@ -167,16 +167,16 @@ void TGiRingChallengeImpl::OnDraw(RednerDrawArgs &args) {
         scene = m_project->GetScene("Ring");
         if (scene != NULL && scene->IsPaused() && scene->GetSpeed() > 0.0f) {
             sprintf(text, "%03d", playerStatus->m_rings.Get());
-            m_numbers[0]->Draw(text, TGiNumberDisplay::ALIGN_CENTER, 78.0f, 395.0f);
+            m_numbers[0]->Draw(78.0f, 395.0f, text, TGiNumberDisplay::ALIGN_CENTER);
         }
 
         scene = m_project->GetScene("Zanki");
         if (scene != NULL && scene->IsPaused()) {
             if (scene->GetSpeed() > 0.0f) {
                 sprintf(text, "%d", playerStatus->m_lives.Get());
-                m_numbers[1]->Draw(text, TGiNumberDisplay::ALIGN_CENTER, 78.0f, 332.0f);
+                m_numbers[1]->Draw(78.0f, 332.0f, text, TGiNumberDisplay::ALIGN_CENTER);
                 sprintf(text, "%d", StageStatus::Instance()->m_keys.Get());
-                m_numbers[2]->Draw(text, TGiNumberDisplay::ALIGN_CENTER, 78.0f, 266.0f);
+                m_numbers[2]->Draw(78.0f, 266.0f, text, TGiNumberDisplay::ALIGN_CENTER);
             }
 
             /* Once the Zanki scene has stopped, the numbers above are drawn first (while it stands

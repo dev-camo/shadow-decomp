@@ -30,7 +30,7 @@ CameraModeFixEye2::~CameraModeFixEye2() {}
 
 /* When the two eyes are less than 0.01 apart, GetClosestPointOnSegment gives the rate 1, and the
  * camera is at m_eye2. */
-void CameraModeFixEye2::OnUpdate(CameraRequest *, float) {
+void CameraModeFixEye2::OnUpdate(float, CameraRequest *) {
     const CameraTargetInfo *target = CameraManager::Instance()->GetTargetInfo(m_unitIndex);
     Line line(m_impl->m_eye1, m_impl->m_eye2);
     float rate;

@@ -176,8 +176,8 @@ void SetSeLoop::DrawRange() {
         color.alpha = 0x80;
         switch (m_params.rangeType) {
         case RANGE_SPHERE:
-            DrawDebugSphere(m_charInfo->m_position, color,
-                            m_params.colliParam0 * m_params.dampingRate);
+            DrawDebugSphere(m_charInfo->m_position, m_params.colliParam0 * m_params.dampingRate,
+                            color);
             break;
         case RANGE_BOX: {
             Vector3 halfSize(m_params.colliParam0, m_params.colliParam1,
@@ -188,9 +188,9 @@ void SetSeLoop::DrawRange() {
             break;
         }
         case RANGE_CYLINDER:
-            DrawDebugCylinder(m_charInfo->m_position, m_charInfo->m_rotation, color,
-                              ROTATE_ORDER_ZXY, m_params.colliParam2 * m_params.dampingRate,
-                              m_params.colliParam0);
+            DrawDebugCylinder(m_charInfo->m_position, m_params.colliParam2 * m_params.dampingRate,
+                              m_params.colliParam0, m_charInfo->m_rotation, color,
+                              ROTATE_ORDER_ZXY);
             break;
         }
     }

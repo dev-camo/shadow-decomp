@@ -329,7 +329,7 @@ void GetAngleXZ(const Vector3 *direction, float *pitch, float *roll) {
 
 /* The monic case repeats SolveMonicQuadratic's body instead of calling it: the original has that
  * code here a second time (a call of the static solver gives different code). */
-bool SolveQuadratic(float *root0, float *root1, float a, float b, float c) {
+bool SolveQuadratic(float a, float b, float c, float *root0, float *root1) {
     if (std::fabs(a) > 0.0f) {
         c /= a;
         b /= a;

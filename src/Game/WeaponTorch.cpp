@@ -49,8 +49,8 @@ const int kFlameEffect = 0x19;
  * Weapon::Stick. */
 class Torch : public Weapon::WeaponStickBase {
   public:
-    Torch(const boost::weak_ptr<CharInfo> &owner, Weapon::Kind::Id kind, int resourceKey,
-          const WeaponModelDesc *desc, float damage);
+    Torch(const boost::weak_ptr<CharInfo> &owner, Weapon::Kind::Id kind, float damage,
+          int resourceKey, const WeaponModelDesc *desc);
     virtual ~Torch();
     virtual void SetTransform(const Vector3 *position, const Angle3 *rotation);
     virtual void Update(float dt);
@@ -102,8 +102,8 @@ class TorchItem : public Weapon::Item {
 CHECK_OFFSETOF(TorchItem, m_flamePosition, 0x10);
 CHECK_SIZEOF(TorchItem, 0x24);
 
-Torch::Torch(const boost::weak_ptr<CharInfo> &owner, Weapon::Kind::Id kind, int resourceKey,
-             const WeaponModelDesc *desc, float damage)
+Torch::Torch(const boost::weak_ptr<CharInfo> &owner, Weapon::Kind::Id kind, float damage,
+             int resourceKey, const WeaponModelDesc *desc)
     : WeaponStickBase(owner, kind, damage) {
     m_hidden = false;
     m_model = new WeaponModel(m_owner, resourceKey, desc);
@@ -369,7 +369,7 @@ void Finalize() {
 }
 
 Weapon::WeaponBase *Create(const boost::weak_ptr<CharInfo> &owner) {
-    return new Torch(owner, Weapon::Kind::Torch0300, RESOURCE_STAGE_GADGET, &s_weaponModel, 1.0f);
+    return new Torch(owner, Weapon::Kind::Torch0300, 1.0f, RESOURCE_STAGE_GADGET, &s_weaponModel);
 }
 
 Weapon::Item *CreateItem() {

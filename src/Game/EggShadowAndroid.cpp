@@ -152,7 +152,7 @@ static ColorARGB s_beltColor = ColorARGB(0x7F, 0x40, 0);
 
 Belt::Belt(Task *parent, EggShadowAndroid *owner, float width) : Task(parent), m_owner(owner) {
     m_name = "Android Belt";
-    m_belt = new Test::EffBelt(60, s_beltColor, width);
+    m_belt = new Test::EffBelt(60, width, s_beltColor);
     if (m_owner != NULL) {
         m_owner->StartFlightEffect();
     }

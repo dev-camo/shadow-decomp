@@ -12,8 +12,8 @@ namespace System {
 /* DebugDispCapsule (class name from RTTI): a debug capsule, created by DrawDebugCapsule. */
 class DebugDispCapsule : public DebugDispBase {
   public:
-    DebugDispCapsule(const Vector3 &center, const Angle3 &rotation, const ColorARGB &color,
-                     RotateOrder order, float halfLength, float radius);
+    DebugDispCapsule(const Vector3 &center, float halfLength, float radius, const Angle3 &rotation,
+                     const ColorARGB &color, RotateOrder order);
     virtual void Draw();
 
   private:

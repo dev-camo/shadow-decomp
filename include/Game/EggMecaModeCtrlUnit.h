@@ -762,10 +762,9 @@ class EggMecaModeCtrlUnit_ATK_JUMP : public EggMecaCtrlUnit {
         if (current == (u16)(param->m_motionIdBase + EggMecaModeCtrlUnit::MOTION_JUMP_START)) {
             if (stMtnControlWorkFlag(param->m_motion, 0, 3, ST_MTN_FLAG_CTRL_READ)) {
                 param = m_eggMecaParam;
-                if (CalcJumpVelocity(&param->m_charInfo->m_velocity,
-                                     param->m_targetDistance - param->m_params.landingDistance,
+                if (CalcJumpVelocity(param->m_targetDistance - param->m_params.landingDistance,
                                      param->m_params.jumpHeight, param->m_charInfo->m_rotation.y,
-                                     param->m_params.gravity)) {
+                                     param->m_params.gravity, &param->m_charInfo->m_velocity)) {
                     stMtnPrepareBlendWithTarget(m_eggMecaParam->m_motion, ST_MTN_BLEND_TYPE_TRANS,
                                                 -1, -1);
                     stMtnRequestSingleMotion(m_eggMecaParam->m_motion,
@@ -822,13 +821,13 @@ class EggMecaModeCtrlUnit_ATK_JUMP : public EggMecaCtrlUnit {
      * gravity: the upward speed reaches height, and the horizontal speed is distance over the
      * later time the jump returns to the ground. Returns false without a positive flight time
      * (behaviour from the body). */
-    bool CalcJumpVelocity(Vector3 *velocity, float distance, float height, float angle,
-                          float gravity) {
+    bool CalcJumpVelocity(float distance, float height, float angle, float gravity,
+                          Vector3 *velocity) {
         velocity->y = std::sqrt(2.0f * gravity * height);
         float root0;
         float root1;
         float time;
-        if (SolveQuadratic(&root0, &root1, 0.5f * -gravity, velocity->y, 0.0f)) {
+        if (SolveQuadratic(0.5f * -gravity, velocity->y, 0.0f, &root0, &root1)) {
             time = root0 > root1 ? root0 : root1;
         } else {
             return false;

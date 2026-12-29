@@ -116,7 +116,7 @@ void ArkCannon::UpdateBody(float dt) {
         boost::shared_ptr<CharInfo> target = m_target.lock();
 
         if (target.get() != 0) {
-            if (TurnToTarget(target, dt)) {
+            if (TurnToTarget(dt, target)) {
                 SetState(STATE_FIRE);
             }
         } else {
@@ -176,7 +176,7 @@ void ArkCannon::ResetFromOwner(SetAdapter *owner) {
     UpdateModelMatrix();
     m_model->UpdateMotion();
     m_model->DrawDebug();
-    DrawDebugSphere(m_charInfo->m_position, g_defaultDebugColor, m_params.range);
+    DrawDebugSphere(m_charInfo->m_position, m_params.range, g_defaultDebugColor);
 }
 
 void ArkCannon::InitFromOwner(SetAdapter *owner) {
@@ -241,7 +241,7 @@ bool ArkCannon::IsTargetInRange() {
     return false;
 }
 
-bool ArkCannon::TurnToTarget(boost::shared_ptr<CharInfo> target, float dt) {
+bool ArkCannon::TurnToTarget(float dt, boost::shared_ptr<CharInfo> target) {
     Vector3 up(0.0f, 1.0f, 0.0f);
     Vector3 forward(0.0f, 0.0f, -1.0f);
     bool facing = false;

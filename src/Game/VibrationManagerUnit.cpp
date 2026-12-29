@@ -48,7 +48,7 @@ class ManagerUnit::Impl {
     /* Updates every request, adds up their strengths and starts or stops the motor (name
      * inferred). state is the manager's state; position requests are weighted by distance only
      * while it is Manager::STATE_RUNNING. */
-    void Update(int state, float dt);
+    void Update(float dt, int state);
 
     /* 0x00 */ int m_pad;
     /* The character whose distance weights position requests; -1 for none (name inferred). */
@@ -92,7 +92,7 @@ void ManagerUnit::Impl::Stop() {
     }
 }
 
-void ManagerUnit::Impl::Update(int state, float dt) {
+void ManagerUnit::Impl::Update(float dt, int state) {
     float left = 0.0f;
     float right = left;
     bool vibrating = false;
@@ -144,8 +144,8 @@ void ManagerUnit::Init() {
     m_impl->Init();
 }
 
-void ManagerUnit::Update(int state, float dt) {
-    m_impl->Update(state, dt);
+void ManagerUnit::Update(float dt, int state) {
+    m_impl->Update(dt, state);
 }
 
 void ManagerUnit::SetCharacter(int character) {

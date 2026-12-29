@@ -27,7 +27,7 @@ CameraModeFixLook::~CameraModeFixLook() {}
 /* The eye is on the line from the look point through the point above the target, behind that point.
  * When the two points are less than 1e-6 apart, Normalize gives the zero vector, and the eye is at
  * the point above the target. */
-void CameraModeFixLook::OnUpdate(CameraRequest *, float) {
+void CameraModeFixLook::OnUpdate(float, CameraRequest *) {
     SetPoints(m_view.m_eye, m_params.m_viewParam.GetLook());
 
     const SonicteamUSA::System::Camera::CameraTargetInfo *target =
