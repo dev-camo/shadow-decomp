@@ -3,6 +3,7 @@
 
 #include "Game/BitSet.h"
 #include "Game/AttackHitList.h"
+#include "Game/CarTypes.h"
 #include "Game/VehicleKind.h"
 #include "Game/Geometry.h"
 #include "boost/shared_ptr.hpp"
@@ -86,8 +87,8 @@ struct UnkCarMoveBlock_54 {
     /* 0x05 */ u8 field_0x5;
     /* 0x06 */ u8 field_0x6;
     /* 0x07 */ u8 field_0x7;
-    /* fn_801BC224 and fn_801BDFA8 pass it to fn_801BA618. */
-    /* 0x08 */ u8 field_0x8;
+    /* fn_801BC224 and fn_801BDFA8 pass it to SetBrakeLights. */
+    /* 0x08 */ bool field_0x8;
     /* 0x09 */ u8 field_0x9[0xC - 0x9];
     /* fn_801BD2F4 scales its pushes by these. */
     /* 0x0C */ float field_0xC;
@@ -109,8 +110,7 @@ struct UnkCarMoveBody_801BF70C {
     /* 0x01C */ Vector3 field_0x1C;
     /* 0x028 */ Vector3 field_0x28;
     /* 0x034 */ float field_0x34;
-    /* The row of the car's parts in use (fn_801BA6D4). */
-    /* 0x038 */ int field_0x38;
+    /* 0x038 */ CarDamageLevel m_damageLevel;
     /* 0x03C */ float field_0x3C;
     /* Bit 0 is tested by fn_801BC224. */
     /* 0x040 */ int field_0x40;
@@ -166,12 +166,11 @@ CHECK_SIZEOF(Vehicle::UnkCarMoveSub_801BF6F0, 0x1C);
  * offsets or their functions' addresses unless noted. */
 class TVehicleCarMove {
   public:
-    /* Keeps car at 0x264 and the index from GetCarIndex at 0x25C. */
-    TVehicleCarMove(TVehicleCar *car, int index);
+    TVehicleCarMove(TVehicleCar *car, CarType type);
     ~TVehicleCarMove();
 
-    /* Maps the four car kinds to indices 0 through 3. Other kinds give 0 (name inferred). */
-    static int GetCarIndex(Kind::Id kind);
+    /* CAR_TYPE_JEEP for any other kind. */
+    static CarType GetCarType(Kind::Id kind);
     /* Empty; the car kinds' first hooks call it with their kind. */
     static void fn_801BF7C0(Kind::Id kind);
 
@@ -233,26 +232,27 @@ class TVehicleCarMove {
      * negative about the x axis), by 0x78 of the car kind's record per unit of dt: down to 0 and up
      * to the record's 0x74.
      * Matching workaround: two inferred inline members (names inferred), of which no copy is known.
-     * fn_801BD55C has them expanded: at each of the three places it loads m_index and forms the
+     * fn_801BD55C has them expanded: at each of the three places it loads m_carType and forms the
      * record's address again although it has that address in a register (USA (GUPE8P) 0x801BD5F4,
      * 0x801BD6B8 and 0x801BD770). The PS2 release (SLUS-21261, 0x40A180, 0x40A00C and 0x40A0D4) and
      * the North American Xbox release (0x243ED6, and 0x243F7B for the other two) do so too. Written
-     * out with param, fn_801BD55C has 154 words instead of 169, and with s_params[m_index] it has
+     * out with param, fn_801BD55C has 154 words instead of 169, and with s_params[m_carType] it has
      * 172. With a second pointer to the record at each place 12 words differ. The code is the same
-     * only when each place reads the body as m_bodies[0] as well, although body points to it: the
-     * start of a function of its own, written out three times. Revisit when a release with
-     * copies turns up. */
+     *      only when each place reads the body as m_bodies[0] as well, although body points to it:
+     *      the start of a function of its own, written out three times. Revisit when a release with
+     *      copies turns up. */
     void LowerTilt(float dt);
     void RaiseTilt(float dt);
     void fn_801BB01C();
-    void fn_801BA618(u8 arg) const;
-    RwFrame *fn_801BA6D4(int part) const;
-    /* The clump of the model that part belongs to: a body model or a model of the row in use, by
-     * the car kind's part table (name inferred). In the North American Xbox release it is a
-     * function of its own (0x241770), which fn_801BA618 and fn_801BA6D4 call. Here both have it
-     * expanded. fn_801BA6D4 stays a call in fn_801BA618 (USA (GUPE8P) 0x801BA690), because it
+    /* Shows or hides the brake lights of the model in use. */
+    void SetBrakeLights(bool on) const;
+    /* The part's frame in its model, or null. */
+    RwFrame *GetPartFrame(CarPart part) const;
+    /* The clump of the model that the part belongs to. In the North American Xbox release it is a
+     * function of its own (0x241770), which SetBrakeLights and GetPartFrame call. Here both have it
+     * expanded. GetPartFrame stays a call in SetBrakeLights (USA (GUPE8P) 0x801BA690), because it
      * contains a call that could be expanded as well. */
-    RpClump *GetPartClump(int part) const;
+    RpClump *GetPartClump(CarPart part) const;
     float fn_801BCE58();
     Vector3 fn_801BD2F4(UnkCarMoveWheel_801BF774 *wheel, const Matrix34 *matrix);
     void fn_801BD55C(float dt);
@@ -285,8 +285,8 @@ class TVehicleCarMove {
     /* 0x000 */ int field_0x0;
     /* 0x004 */ UnkCarMoveBody_801BF70C m_bodies[2];
     /* 0x23C */ UnkCarMoveSub_801BF708 field_0x23C;
-    /* The car kind's index into the parameter records (constructor argument). */
-    /* 0x25C */ int m_index;
+    /* The index of the parameter record, too. */
+    /* 0x25C */ CarType m_carType;
     /* The pad of the user that fn_801BEE58's arg selects (GamePeripheral::m_userPads). */
     /* 0x260 */ u32 field_0x260;
     /* 0x264 */ TVehicleCar *m_car;

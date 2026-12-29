@@ -41,17 +41,17 @@ const VehicleCarKindData g_vehicleCarKindData[4] = {
              {37, WORLD_G, -1, -1, true, false},
              {41, WORLD_K, -1, -1, true, false}},
         },
-        {{true, 1, 2},
-         {true, 1, 1},
-         {true, 1, 4},
-         {true, 1, 3},
-         {true, 1, 12},
-         {true, 1, 11},
-         {true, 1, 14},
-         {true, 1, 13},
-         {true, 0, 15},
-         {true, 0, 10},
-         {false, 1, 20},
+        {{true, CAR_COMMON_MODEL_TIRES, 2},
+         {true, CAR_COMMON_MODEL_TIRES, 1},
+         {true, CAR_COMMON_MODEL_TIRES, 4},
+         {true, CAR_COMMON_MODEL_TIRES, 3},
+         {true, CAR_COMMON_MODEL_TIRES, 12},
+         {true, CAR_COMMON_MODEL_TIRES, 11},
+         {true, CAR_COMMON_MODEL_TIRES, 14},
+         {true, CAR_COMMON_MODEL_TIRES, 13},
+         {true, CAR_COMMON_MODEL_HANDLE, 15},
+         {true, CAR_COMMON_MODEL_HANDLE, 10},
+         {false, CAR_DAMAGE_MODEL_LIGHTS, 20},
          {true, -1, -1}},
     },
     {
@@ -71,17 +71,17 @@ const VehicleCarKindData g_vehicleCarKindData[4] = {
              {54, WORLD_G, -1, -1, true, false},
              {58, WORLD_K, -1, -1, true, false}},
         },
-        {{true, 1, 2},
-         {true, 1, 1},
-         {true, 1, 4},
-         {true, 1, 3},
-         {true, 1, 12},
-         {true, 1, 11},
-         {true, 1, 14},
-         {true, 1, 13},
-         {true, 0, 15},
-         {true, 0, 10},
-         {false, 1, 20},
+        {{true, CAR_COMMON_MODEL_TIRES, 2},
+         {true, CAR_COMMON_MODEL_TIRES, 1},
+         {true, CAR_COMMON_MODEL_TIRES, 4},
+         {true, CAR_COMMON_MODEL_TIRES, 3},
+         {true, CAR_COMMON_MODEL_TIRES, 12},
+         {true, CAR_COMMON_MODEL_TIRES, 11},
+         {true, CAR_COMMON_MODEL_TIRES, 14},
+         {true, CAR_COMMON_MODEL_TIRES, 13},
+         {true, CAR_COMMON_MODEL_HANDLE, 15},
+         {true, CAR_COMMON_MODEL_HANDLE, 10},
+         {false, CAR_DAMAGE_MODEL_LIGHTS, 20},
          {true, -1, -1}},
     },
     {
@@ -101,17 +101,17 @@ const VehicleCarKindData g_vehicleCarKindData[4] = {
              {74, WORLD_G, -1, -1, true, false},
              {-1, WORLD_K, -1, -1, true, false}},
         },
-        {{true, 1, 2},
-         {true, 1, 1},
-         {true, 1, 4},
-         {true, 1, 3},
-         {true, 1, 12},
-         {true, 1, 11},
-         {true, 1, 14},
-         {true, 1, 13},
-         {true, 0, 15},
-         {true, 0, 10},
-         {false, 1, 20},
+        {{true, CAR_COMMON_MODEL_TIRES, 2},
+         {true, CAR_COMMON_MODEL_TIRES, 1},
+         {true, CAR_COMMON_MODEL_TIRES, 4},
+         {true, CAR_COMMON_MODEL_TIRES, 3},
+         {true, CAR_COMMON_MODEL_TIRES, 12},
+         {true, CAR_COMMON_MODEL_TIRES, 11},
+         {true, CAR_COMMON_MODEL_TIRES, 14},
+         {true, CAR_COMMON_MODEL_TIRES, 13},
+         {true, CAR_COMMON_MODEL_HANDLE, 15},
+         {true, CAR_COMMON_MODEL_HANDLE, 10},
+         {false, CAR_DAMAGE_MODEL_LIGHTS, 20},
          {true, -1, -1}},
     },
     {
@@ -131,18 +131,18 @@ const VehicleCarKindData g_vehicleCarKindData[4] = {
              {79, WORLD_G, -1, -1, true, false},
              {78, WORLD_K, -1, -1, true, false}},
         },
-        {{true, 1, 2},
-         {true, 1, 1},
-         {true, 1, 4},
-         {true, 1, 3},
-         {true, 1, 12},
-         {true, 1, 11},
-         {true, 1, 14},
-         {true, 1, 13},
-         {true, 0, 15},
-         {true, 0, 10},
-         {false, 1, 20},
-         {true, 0, 7}},
+        {{true, CAR_COMMON_MODEL_TIRES, 2},
+         {true, CAR_COMMON_MODEL_TIRES, 1},
+         {true, CAR_COMMON_MODEL_TIRES, 4},
+         {true, CAR_COMMON_MODEL_TIRES, 3},
+         {true, CAR_COMMON_MODEL_TIRES, 12},
+         {true, CAR_COMMON_MODEL_TIRES, 11},
+         {true, CAR_COMMON_MODEL_TIRES, 14},
+         {true, CAR_COMMON_MODEL_TIRES, 13},
+         {true, CAR_COMMON_MODEL_HANDLE, 15},
+         {true, CAR_COMMON_MODEL_HANDLE, 10},
+         {false, CAR_DAMAGE_MODEL_LIGHTS, 20},
+         {true, CAR_COMMON_MODEL_HANDLE, 7}},
     },
 };
 
@@ -182,14 +182,14 @@ namespace Vehicle {
 
 TVehicleCar::TVehicleCar(Kind::Id kind) : TVehicleBase(kind), m_started(0) {
     memset(&m_models, 0, sizeof(m_models));
-    fn_801B91A4();
+    SetupModels();
     m_move = boost::shared_ptr<TVehicleCarMove>(
-        new TVehicleCarMove(this, TVehicleCarMove::GetCarIndex(kind)));
+        new TVehicleCarMove(this, TVehicleCarMove::GetCarType(kind)));
     m_rotateOrder = ROTATE_ORDER_YXZ;
 }
 
 TVehicleCar::~TVehicleCar() {
-    fn_801B9184();
+    CleanupModels();
 }
 
 void TVehicleCar::OnCommand(CharCommand *command) {
@@ -239,18 +239,18 @@ void TVehicleCar::StopDriving() {
     m_move->fn_801BEE58(1, 0);
 }
 
-void TVehicleCar::fn_801B91A4() {
-    fn_801B9184();
+void TVehicleCar::SetupModels() {
+    CleanupModels();
     field_0x170 = RandomInt(5);
-    fn_801B90FC();
-    fn_801B90C0(0);
+    SetupMotionIds();
+    LoadModels(CAR_DAMAGE_0);
 }
 
-void TVehicleCar::fn_801B9184() {
-    fn_801B9078();
+void TVehicleCar::CleanupModels() {
+    ReleaseModels();
 }
 
-void TVehicleCar::fn_801B90FC() {
+void TVehicleCar::SetupMotionIds() {
     ResourceManager *resources = ResourceManager::Instance();
     const VehicleCarKindData &data = g_vehicleCarKindData[GetKind() - Kind::NormalCar];
 
@@ -262,155 +262,158 @@ void TVehicleCar::fn_801B90FC() {
     }
 }
 
-void TVehicleCar::fn_801B90C0(int row) {
-    fn_801B8E90();
-    fn_801B8C68(row);
+void TVehicleCar::LoadModels(CarDamageLevel level) {
+    LoadCommonModels();
+    LoadDamageModels(level);
 }
 
-void TVehicleCar::fn_801B9078() {
-    fn_801B8BB4();
-    for (int row = 0; row < 3; row++) {
-        fn_801B8AFC(row);
+void TVehicleCar::ReleaseModels() {
+    ReleaseCommonModels();
+    for (int level = 0; level < CAR_DAMAGE_LEVEL_COUNT; level++) {
+        ReleaseDamageModels(static_cast<CarDamageLevel>(level));
     }
 }
 
-void TVehicleCar::fn_801B8F04(int index) {
+void TVehicleCar::LoadCommonModel(CarCommonModel model) {
     ResourceManager *resources = ResourceManager::Instance();
     const VehicleCarKindData &data = g_vehicleCarKindData[GetKind() - Kind::NormalCar];
 
-    if (m_models.m_body[index].m_clump == 0) {
-        if (data.m_body[index].m_model >= 0) {
+    if (m_models.m_commonModels[model].m_clump == 0) {
+        if (data.m_commonModels[model].m_model >= 0) {
             RpClump *clump = static_cast<RpClump *>(
-                resources->GetData(RESOURCE_VEHICLE, data.m_body[index].m_model));
+                resources->GetData(RESOURCE_VEHICLE, data.m_commonModels[model].m_model));
             if (clump != 0) {
-                m_models.m_body[index].m_clump = RpClumpClone(clump);
-                m_models.m_body[index].m_world =
-                    LandManager::Instance()->GetWorld(data.m_body[index].m_world);
-                SetClumpWorld(m_models.m_body[index].m_world, m_models.m_body[index].m_clump);
+                m_models.m_commonModels[model].m_clump = RpClumpClone(clump);
+                m_models.m_commonModels[model].m_world =
+                    LandManager::Instance()->GetWorld(data.m_commonModels[model].m_world);
+                SetClumpWorld(m_models.m_commonModels[model].m_world,
+                              m_models.m_commonModels[model].m_clump);
 
-                if (data.m_body[index].m_motion >= 0) {
-                    u32 motion = m_models.m_motionBase + data.m_body[index].m_motion;
-                    /* Original bug: the bank is indexed with the model's index (see
+                if (data.m_commonModels[model].m_motion >= 0) {
+                    u32 motion = m_models.m_motionBase + data.m_commonModels[model].m_motion;
+                    /* Original bug: the bank is indexed with the model's number (see
                      * VehicleCarModels). */
-                    m_models.m_body[index].m_motion =
-                        stMtnCreatePlayWork(m_models.m_boneIds[index], 1);
-                    stMtnRequestSingleMotion(m_models.m_body[index].m_motion, motion);
-                    m_models.m_body[index].m_motionBinding = new MotionBinding(
-                        m_models.m_body[index].m_clump, m_models.m_body[index].m_motion);
+                    m_models.m_commonModels[model].m_motion =
+                        stMtnCreatePlayWork(m_models.m_boneIds[model], 1);
+                    stMtnRequestSingleMotion(m_models.m_commonModels[model].m_motion, motion);
+                    m_models.m_commonModels[model].m_motionBinding =
+                        new MotionBinding(m_models.m_commonModels[model].m_clump,
+                                          m_models.m_commonModels[model].m_motion);
                 } else {
-                    m_models.m_body[index].m_motionBinding = 0;
-                    m_models.m_body[index].m_motion = 0;
+                    m_models.m_commonModels[model].m_motionBinding = 0;
+                    m_models.m_commonModels[model].m_motion = 0;
                 }
             }
         }
     }
 }
 
-void TVehicleCar::fn_801B8E90() {
+void TVehicleCar::LoadCommonModels() {
     const VehicleCarKindData &data = g_vehicleCarKindData[GetKind() - Kind::NormalCar];
 
-    for (int index = 0; index < 3; index++) {
-        if (data.m_body[index].m_enabled) {
-            fn_801B8F04(index);
+    for (int model = 0; model < CAR_COMMON_MODEL_COUNT; model++) {
+        if (data.m_commonModels[model].m_enabled) {
+            LoadCommonModel(static_cast<CarCommonModel>(model));
         }
     }
 }
 
-void TVehicleCar::fn_801B8CEC(int row, int index) {
+void TVehicleCar::LoadDamageModel(CarDamageLevel level, CarDamageModel model) {
     ResourceManager *resources = ResourceManager::Instance();
     const VehicleCarKindData &data = g_vehicleCarKindData[GetKind() - Kind::NormalCar];
 
-    if (m_models.m_parts[row][index].m_clump == 0) {
-        if (data.m_parts[row][index].m_model >= 0) {
+    if (m_models.m_damageModels[level][model].m_clump == 0) {
+        if (data.m_damageModels[level][model].m_model >= 0) {
             RpClump *clump = static_cast<RpClump *>(
-                resources->GetData(RESOURCE_VEHICLE, data.m_parts[row][index].m_model));
+                resources->GetData(RESOURCE_VEHICLE, data.m_damageModels[level][model].m_model));
             if (clump != 0) {
-                m_models.m_parts[row][index].m_clump = RpClumpClone(clump);
-                m_models.m_parts[row][index].m_world =
-                    LandManager::Instance()->GetWorld(data.m_parts[row][index].m_world);
-                SetClumpWorld(m_models.m_parts[row][index].m_world,
-                              m_models.m_parts[row][index].m_clump);
+                m_models.m_damageModels[level][model].m_clump = RpClumpClone(clump);
+                m_models.m_damageModels[level][model].m_world =
+                    LandManager::Instance()->GetWorld(data.m_damageModels[level][model].m_world);
+                SetClumpWorld(m_models.m_damageModels[level][model].m_world,
+                              m_models.m_damageModels[level][model].m_clump);
 
-                if (data.m_parts[row][index].m_motion >= 0) {
-                    u32 motion = m_models.m_motionBase + data.m_parts[row][index].m_motion;
-                    /* Original bug: the bank is indexed with the model's index (see
+                if (data.m_damageModels[level][model].m_motion >= 0) {
+                    u32 motion = m_models.m_motionBase + data.m_damageModels[level][model].m_motion;
+                    /* Original bug: the bank is indexed with the model's number (see
                      * VehicleCarModels). */
-                    m_models.m_parts[row][index].m_motion =
-                        stMtnCreatePlayWork(m_models.m_boneIds[index], 1);
-                    stMtnRequestSingleMotion(m_models.m_parts[row][index].m_motion, motion);
-                    m_models.m_parts[row][index].m_motionBinding =
-                        new MotionBinding(m_models.m_parts[row][index].m_clump,
-                                          m_models.m_parts[row][index].m_motion);
+                    m_models.m_damageModels[level][model].m_motion =
+                        stMtnCreatePlayWork(m_models.m_boneIds[model], 1);
+                    stMtnRequestSingleMotion(m_models.m_damageModels[level][model].m_motion,
+                                             motion);
+                    m_models.m_damageModels[level][model].m_motionBinding =
+                        new MotionBinding(m_models.m_damageModels[level][model].m_clump,
+                                          m_models.m_damageModels[level][model].m_motion);
                 } else {
-                    m_models.m_parts[row][index].m_motionBinding = 0;
-                    m_models.m_parts[row][index].m_motion = 0;
+                    m_models.m_damageModels[level][model].m_motionBinding = 0;
+                    m_models.m_damageModels[level][model].m_motion = 0;
                 }
             }
         }
     }
 }
 
-void TVehicleCar::fn_801B8C68(int row) {
+void TVehicleCar::LoadDamageModels(CarDamageLevel level) {
     const VehicleCarKindData &data = g_vehicleCarKindData[GetKind() - Kind::NormalCar];
 
-    for (int index = 0; index < 3; index++) {
-        if (data.m_parts[row][index].m_enabled) {
-            fn_801B8CEC(row, index);
+    for (int model = 0; model < CAR_DAMAGE_MODEL_COUNT; model++) {
+        if (data.m_damageModels[level][model].m_enabled) {
+            LoadDamageModel(level, static_cast<CarDamageModel>(model));
         }
     }
 }
 
-inline void TVehicleCar::ReleaseBodyModel(int index) {
-    if (m_models.m_body[index].m_clump != 0) {
-        if (m_models.m_body[index].m_motionBinding != 0) {
-            delete m_models.m_body[index].m_motionBinding;
-            m_models.m_body[index].m_motionBinding = 0;
+inline void TVehicleCar::ReleaseCommonModel(CarCommonModel model) {
+    if (m_models.m_commonModels[model].m_clump != 0) {
+        if (m_models.m_commonModels[model].m_motionBinding != 0) {
+            delete m_models.m_commonModels[model].m_motionBinding;
+            m_models.m_commonModels[model].m_motionBinding = 0;
         }
-        if (m_models.m_body[index].m_motion != 0) {
-            stMtnDestroyPlayWork(m_models.m_body[index].m_motion);
-            m_models.m_body[index].m_motion = 0;
+        if (m_models.m_commonModels[model].m_motion != 0) {
+            stMtnDestroyPlayWork(m_models.m_commonModels[model].m_motion);
+            m_models.m_commonModels[model].m_motion = 0;
         }
-        m_models.m_body[index].m_world = 0;
+        m_models.m_commonModels[model].m_world = 0;
 
-        RpWorld *world = RpClumpGetWorld(m_models.m_body[index].m_clump);
+        RpWorld *world = RpClumpGetWorld(m_models.m_commonModels[model].m_clump);
         if (world != 0) {
-            RpWorldRemoveClump(world, m_models.m_body[index].m_clump);
+            RpWorldRemoveClump(world, m_models.m_commonModels[model].m_clump);
         }
-        RpClumpDestroy(m_models.m_body[index].m_clump);
-        m_models.m_body[index].m_clump = 0;
+        RpClumpDestroy(m_models.m_commonModels[model].m_clump);
+        m_models.m_commonModels[model].m_clump = 0;
     }
 }
 
-void TVehicleCar::fn_801B8BB4() {
-    for (int index = 0; index < 3; index++) {
-        ReleaseBodyModel(index);
+void TVehicleCar::ReleaseCommonModels() {
+    for (int model = 0; model < CAR_COMMON_MODEL_COUNT; model++) {
+        ReleaseCommonModel(static_cast<CarCommonModel>(model));
     }
 }
 
-inline void TVehicleCar::ReleasePartModel(int row, int index) {
-    if (m_models.m_parts[row][index].m_clump != 0) {
-        if (m_models.m_parts[row][index].m_motionBinding != 0) {
-            delete m_models.m_parts[row][index].m_motionBinding;
-            m_models.m_parts[row][index].m_motionBinding = 0;
+inline void TVehicleCar::ReleaseDamageModel(CarDamageLevel level, CarDamageModel model) {
+    if (m_models.m_damageModels[level][model].m_clump != 0) {
+        if (m_models.m_damageModels[level][model].m_motionBinding != 0) {
+            delete m_models.m_damageModels[level][model].m_motionBinding;
+            m_models.m_damageModels[level][model].m_motionBinding = 0;
         }
-        if (m_models.m_parts[row][index].m_motion != 0) {
-            stMtnDestroyPlayWork(m_models.m_parts[row][index].m_motion);
-            m_models.m_parts[row][index].m_motion = 0;
+        if (m_models.m_damageModels[level][model].m_motion != 0) {
+            stMtnDestroyPlayWork(m_models.m_damageModels[level][model].m_motion);
+            m_models.m_damageModels[level][model].m_motion = 0;
         }
-        m_models.m_parts[row][index].m_world = 0;
+        m_models.m_damageModels[level][model].m_world = 0;
 
-        RpWorld *world = RpClumpGetWorld(m_models.m_parts[row][index].m_clump);
+        RpWorld *world = RpClumpGetWorld(m_models.m_damageModels[level][model].m_clump);
         if (world != 0) {
-            RpWorldRemoveClump(world, m_models.m_parts[row][index].m_clump);
+            RpWorldRemoveClump(world, m_models.m_damageModels[level][model].m_clump);
         }
-        RpClumpDestroy(m_models.m_parts[row][index].m_clump);
-        m_models.m_parts[row][index].m_clump = 0;
+        RpClumpDestroy(m_models.m_damageModels[level][model].m_clump);
+        m_models.m_damageModels[level][model].m_clump = 0;
     }
 }
 
-void TVehicleCar::fn_801B8AFC(int row) {
-    for (int index = 0; index < 3; index++) {
-        ReleasePartModel(row, index);
+void TVehicleCar::ReleaseDamageModels(CarDamageLevel level) {
+    for (int model = 0; model < CAR_DAMAGE_MODEL_COUNT; model++) {
+        ReleaseDamageModel(level, static_cast<CarDamageModel>(model));
     }
 }
 
@@ -437,12 +440,12 @@ static void InitializeBike() {
 
 void TVehicleCar::Initialize(Kind::Id kind) {
     int i;
-    int index;
-    int row;
+    int model;
+    int level;
 
     printf("%s::Initialize\n", g_vehicleCarKindInfo[kind - Kind::NormalCar].m_gadget.name);
     SetAvailable(kind);
-    UnkCarResources::Instance()->fn_801B98F0();
+    CarDriverMotionsSingleton::Instance()->Request();
 
     //! @bug The original reads two words past the only bone index. Use the fields
     //! that follow it to keep the same requests in the same order.
@@ -457,8 +460,8 @@ void TVehicleCar::Initialize(Kind::Id kind) {
     const VehicleCarKindData &data = g_vehicleCarKindData[kind - Kind::NormalCar];
     s32 files[3];
     files[0] = data.m_boneData[0];
-    files[1] = data.m_body[0].m_model;
-    files[2] = data.m_body[0].m_world;
+    files[1] = data.m_commonModels[0].m_model;
+    files[2] = data.m_commonModels[0].m_world;
     for (i = 0; i < 3; i++) {
         if (files[i] >= 0) {
             RequestResourceByIndex(files[i], REQUEST_FILE);
@@ -469,24 +472,26 @@ void TVehicleCar::Initialize(Kind::Id kind) {
 
     /* Unlike the loaders, the original reads each s32 field once here (into a register), so these
      * copy it to a local (see VehicleCarModelData). */
-    for (row = 0; row < 3; row++) {
-        for (index = 0; index < 3; index++) {
-            s32 model = g_vehicleCarKindData[kind - Kind::NormalCar].m_parts[row][index].m_model;
-            if (model >= 0) {
-                RequestResourceByIndex(model, REQUEST_FILE);
+    for (level = 0; level < CAR_DAMAGE_LEVEL_COUNT; level++) {
+        for (model = 0; model < CAR_DAMAGE_MODEL_COUNT; model++) {
+            s32 modelData =
+                g_vehicleCarKindData[kind - Kind::NormalCar].m_damageModels[level][model].m_model;
+            if (modelData >= 0) {
+                RequestResourceByIndex(modelData, REQUEST_FILE);
             }
-            s32 motionResource =
-                g_vehicleCarKindData[kind - Kind::NormalCar].m_parts[row][index].m_motionResource;
-            if (motionResource >= 0) {
-                RequestResourceByIndex(motionResource, REQUEST_FILE);
+            s32 boneData = g_vehicleCarKindData[kind - Kind::NormalCar]
+                               .m_damageModels[level][model]
+                               .m_boneData;
+            if (boneData >= 0) {
+                RequestResourceByIndex(boneData, REQUEST_FILE);
             }
         }
     }
 
-    for (index = 0; index < 3; index++) {
-        s32 model = g_vehicleCarKindData[kind - Kind::NormalCar].m_body[index].m_model;
-        if (model >= 0) {
-            RequestResourceByIndex(model, REQUEST_FILE);
+    for (model = 0; model < CAR_COMMON_MODEL_COUNT; model++) {
+        s32 modelData = g_vehicleCarKindData[kind - Kind::NormalCar].m_commonModels[model].m_model;
+        if (modelData >= 0) {
+            RequestResourceByIndex(modelData, REQUEST_FILE);
         }
     }
 }
@@ -509,7 +514,7 @@ static void FinalizeBike() {
 }
 
 void TVehicleCar::Finalize(Kind::Id kind) {
-    UnkCarResources::Instance()->fn_801B98E4();
+    CarDriverMotionsSingleton::Instance()->ClearRequest();
     printf("%s::Finalize\n", g_vehicleCarKindInfo[kind - Kind::NormalCar].m_gadget.name);
 }
 

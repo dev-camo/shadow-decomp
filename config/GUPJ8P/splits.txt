@@ -3263,7 +3263,7 @@ Game/TVehicleCar.cpp:
 	.sbss       start:0x805EFE40 end:0x805EFE50
 	.sdata2     start:0x805F6080 end:0x805F6088
 
-Game/fn_801B982C.cpp:
+Game/CarDriverMotions.cpp:
 	.text       start:0x801B9B90 end:0x801B9CC0
 	.rodata     start:0x804CE8E8 end:0x804CEA08
 	.bss        start:0x805816D8 end:0x805816E8
