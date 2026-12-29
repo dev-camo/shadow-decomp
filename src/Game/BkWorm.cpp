@@ -85,7 +85,7 @@ static Vector3 s_holeDirection(0.0f, ToRadians(90.0f), 0.0f);
 
 BkWormBase::BkWormBase() : EnemyWalkerCommon(ENEMY_BK_WORM) {
     SetEnemy(this);
-    fn_8017B788(0);
+    SetPushOutEnabled(false);
     m_wallCheckEnabled = false;
     field_0x2B0 = RandomRange(8.0f, 12.0f);
 }

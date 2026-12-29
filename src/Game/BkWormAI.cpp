@@ -210,7 +210,7 @@ void BkWormAI::ChooseMoveTarget(Vector3 *out) {
 void EnemyAIState_BkWormAI_WaitAppear::Enter() {
     BkWormAI *ai = m_ai;
     ai->m_enemy->m_status->SetHidden(true);
-    ai->m_enemy->m_status->fn_8017B7D8(false, false);
+    ai->m_enemy->m_status->SetAttackAndDamageEnabled(false, false);
     ai->m_enemy->m_status->SetTargetsEnabled(false);
     m_ai->m_waitToAppear = true;
     m_ai->m_timer.Set(m_ai->m_worm->GetIntervalSec());
@@ -239,7 +239,7 @@ void EnemyAIState_BkWormAI_WaitAppear::Exit() {}
 void EnemyAIState_BkWormAI_Appear::Enter() {
     BkWormAI *ai = m_ai;
     ai->m_enemy->m_status->SetHidden(false);
-    ai->m_enemy->m_status->fn_8017B7D8(true, true);
+    ai->m_enemy->m_status->SetAttackAndDamageEnabled(true, true);
     ai->m_enemy->m_status->SetTargetsEnabled(true);
     EnemyMotion *motion = m_ai->m_enemy->m_display->GetMotion();
     motion->m_enabled = true;
@@ -324,7 +324,7 @@ void EnemyAIState_BkWormAI_Move::Update() {
         if (m_ai->m_turnControl.TurnYawToDirection(direction)) {
             m_ai->m_enemy->m_status->fn_8017B61C(5, true);
             m_ai->m_worm->PlayHoleEffect(m_ai->m_enemy->GetDestination(), 0);
-            m_ai->m_enemy->m_status->fn_8017B7D8(true, false);
+            m_ai->m_enemy->m_status->SetAttackAndDamageEnabled(true, false);
             m_ai->m_enemy->m_status->SetTargetsEnabled(false);
             m_ai->m_waitToAppear = true;
             m_ai->m_step++;

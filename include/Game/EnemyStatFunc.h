@@ -122,13 +122,15 @@ class EnemyStatFunc {
     virtual bool TakeDamage(float) {
         return false;
     } // 0x78
+    // An enemy can take damage without attacking. It can also ignore the push from a hit
+    // while its collision object stays enabled. Collision names inferred.
     // 0x7C and 0x90 are defined in the class: the DOL keeps the BkWormAI file's copies
     // (0x80182840 and 0x8018283C, USA), which follow their first caller there.
-    virtual void fn_8017B7D8(bool, bool) {}                               // 0x7C
-    virtual void fn_8017B788(unsigned char) {}                            // 0x80
+    virtual void SetAttackAndDamageEnabled(bool, bool) {}                 // 0x7C
+    virtual void SetPushOutEnabled(bool) {}                               // 0x80
     virtual void SetAttackStrength(AttackLevel) {}                        // 0x84
     virtual void SetDefense(AttackLevel) {}                               // 0x88
-    virtual void fn_8017B7FC(bool) {}                                     // 0x8C; boolean choice
+    virtual void SetCollisionEnabled(bool) {}                             // 0x8C
     virtual void SetTargetsEnabled(bool) {}                               // 0x90
     virtual void UpdateEnemyCounts(int) {}                                // 0x94
     virtual void AddKillScore(boost::shared_ptr<CharInfo> &) {}           // 0x98

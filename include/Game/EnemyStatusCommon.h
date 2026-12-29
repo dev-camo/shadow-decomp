@@ -9,6 +9,7 @@
 #include "Game/MotionSequenceModule.h"
 #include "Game/ScoreData.h"
 #include "boost/shared_ptr.hpp"
+#include <dolphin/types.h>
 #include "layout_check.h"
 
 class Enemy;
@@ -32,7 +33,7 @@ class CollisionResultList;
 
 /* Original name, from the type name of the boost::bind expression in EnemyStatusCommon::OnAppear
  * (.rodata 0x804CCA90, USA), which binds slot 0xD0 with an EnemyColliDetectArgs & argument.
- * EnemyCharaColliModule::fn_801A9910 builds one on its stack from its collision object's hit list
+ * EnemyCharaColliModule::DispatchHits builds one on its stack from its collision object's hit list
  * and the collision object itself. */
 struct EnemyColliDetectArgs {
     /* 0x0 */ SonicteamUSA::System::Collision::CollisionResultList *m_hits;
@@ -40,50 +41,46 @@ struct EnemyColliDetectArgs {
 };
 CHECK_SIZEOF(EnemyColliDetectArgs, 0x8);
 
-/* Original class name, from the type name of the boost::bind expression in this class's fn_801A9C70
+/* Original class name, from the type name of the boost::bind expression in this class's Create
  * (.rodata 0x804CC9C0, USA (GUPE8P)), which binds one of its members to itself with an
  * AttackCallbackParam & argument. EnemyStatusCommon holds one at 0x08. Its constructor sets the
  * enemy pointer here and in m_motionSequence (0x8018F314 and 0x8018F320, USA). */
 class EnemyCharaColliModule : public EnemyReferer {
   public:
     EnemyCharaColliModule();
-    /* Calls 0x801AA344 (USA) and destroys the members at 0xC and 0x4 (0x801AA384, USA). */
     ~EnemyCharaColliModule();
 
-    /* Passes m_collision to CharaColliManager::Release when it is set (0x801AA344, USA; behaviour
-     * from its body). */
-    void fn_801AA344();
+    // Create falls back to a sphere if the enemy has no collision data or the manager
+    // cannot create the object from it. It binds OnHitBefore and OnDamage if it can lock
+    // the new object's attack. Method names inferred.
+    void Create();
+    void Release();
 
-    void fn_801A95F8(bool arg0, bool arg1);
-    void fn_801A9508(int arg0);
-    void fn_801A9540(int arg0);
-    /* Passes arg0, 0 twice and -2 to the collision object's SetSize when there is one (behaviour
-     * from its body). */
-    void fn_801A95B4(float arg0);
-    /* Set the levels on the collision object's attack, if it exists (names inferred). */
-    void SetDefense(AttackLevel defense);
+    // A selector of -1 switches the object itself. BkChaos also switches a range by its id.
+    void Enable(u32 selector);
+    void Disable(u32 selector);
+    // Applies the same flags to every range.
+    void SetRangeFlags(int flags);
+    // SetSize with -2 changes the first range. BkChaos, the only caller, has a sphere there.
+    void SetRadius(float radius);
+
     void SetAttackStrength(AttackLevel strength);
-    /* Stores arg0 in m_attackEnabled and arg1 in m_damageEnabled of the collision object's attack
-     * while it exists, as fn_801A95F8 does. */
-    void fn_801A9844(bool arg0, bool arg1);
-    /* Calls m_detectCallback with the hits of m_collision when there are any. */
-    void fn_801A9910();
-    /* fn_801A9C70 installs the first as the damage callback of the attack object and the second as
-     * its callback before a hit. The first sets param.m_result to ATTACK_RESULT_BLOCKED and passes
-     * the parameter to the status's fn_801A8020, which can change it. The second stores the hit
-     * position relative to the attacker in param.m_direction. If IsDamageTimerActive returns true
-     * and the defender belongs to a player (CATEGORY_PLAYER), it sets param.m_isCancelled. */
-    void fn_801A93B0(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    void fn_801A93EC(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* Creates the collision object (from the enemy's collision data when it has an entry, else a
-     * sphere) and, when that succeeds, stores it in m_collision. Only when the object's attack
-     * collider also locks are fn_801A93EC and fn_801A93B0 bound as its callbacks. */
-    void fn_801A9C70();
-    /* Passes flags and -1 to slot 0x58 of m_collision when it is not null. */
-    void fn_801A9578(unsigned int flags);
+    void SetDefense(AttackLevel defense);
+    // Both set the same two flags. AI states call the first through EnemyStatFunc.
+    // Death, revival and a GunSoldier starting in Hinshi use the second. The PS2 release
+    // (SLUS-21261) also has both bodies at 0x3C4D80 and 0x3C4FA0.
+    void SetAttackAndDamageEnabled(bool attackEnabled, bool damageEnabled);
+    void SetLifeStateAttackFlags(bool attackEnabled, bool damageEnabled);
+
+    // The enemy's status can change the initial result of ATTACK_RESULT_BLOCKED.
+    void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    // Stores the offset from the attacker to the hit point. While the enemy's damage
+    // timer runs, it cancels hits on players.
+    void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    void DispatchHits();
 
     /* 0x04 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_collision;
-    /* OnAppear binds EnemyStatusCommon::fn_801A8258 (slot 0xD0) here. */
+    /* OnAppear binds EnemyStatusCommon::OnColliDetect (slot 0xD0) here. */
     /* 0x0C */ CallbackSlot<void, EnemyColliDetectArgs &> m_detectCallback;
 
   private:
@@ -140,7 +137,7 @@ class EnemyStatusCommon : public virtual EnemyReferer, public EnemyStatFunc {
      * them come with this constructor and the movement component's: EnemyStatFunc's (0xB8 bytes)
      * and EnemyMoveFlyer's or EnemyMoveWalker's (0x38). */
     EnemyStatusCommon() {
-        field_0x8.SetEnemy(m_enemy);
+        m_charaColli.SetEnemy(m_enemy);
         m_motionSequence.SetEnemy(m_enemy);
         m_hasAppeared = false;
         m_isHidden = true;
@@ -148,7 +145,7 @@ class EnemyStatusCommon : public virtual EnemyReferer, public EnemyStatFunc {
         m_damageTaken = false;
         m_knockbackPending = false;
         m_lethalDamage = false;
-        field_0x77 = 1;
+        m_pushOutEnabled = true;
         m_fullHp = 0.0f;
         m_hp = 0.0f;
         field_0x88.Reset(false);
@@ -256,23 +253,23 @@ class EnemyStatusCommon : public virtual EnemyReferer, public EnemyStatFunc {
         return m_damageDirection;
     }
     virtual bool TakeDamage(float);
-    virtual void fn_8017B788(unsigned char value) {
-        field_0x77 = value;
+    virtual void SetPushOutEnabled(bool enabled) {
+        m_pushOutEnabled = enabled;
     }
     virtual void SetAttackStrength(AttackLevel strength) {
-        field_0x8.SetAttackStrength(strength);
+        m_charaColli.SetAttackStrength(strength);
     }
     virtual void SetDefense(AttackLevel defense) {
-        field_0x8.SetDefense(defense);
+        m_charaColli.SetDefense(defense);
     }
-    virtual void fn_8017B7D8(bool arg0, bool arg1) {
-        field_0x8.fn_801A95F8(arg0, arg1);
+    virtual void SetAttackAndDamageEnabled(bool attackEnabled, bool damageEnabled) {
+        m_charaColli.SetAttackAndDamageEnabled(attackEnabled, damageEnabled);
     }
-    virtual void fn_8017B7FC(bool flag) {
-        if (flag) {
-            field_0x8.fn_801A9540(-1);
+    virtual void SetCollisionEnabled(bool enabled) {
+        if (enabled) {
+            m_charaColli.Enable(-1);
         } else {
-            field_0x8.fn_801A9508(-1);
+            m_charaColli.Disable(-1);
         }
     }
     virtual void SetTargetsEnabled(bool enable);
@@ -312,16 +309,17 @@ class EnemyStatusCommon : public virtual EnemyReferer, public EnemyStatFunc {
     virtual float fn_8017B8D4() {
         return 0.5f * m_fullHp;
     }
-    virtual void fn_801A8258(EnemyColliDetectArgs &);
+    // Adds the horizontal part of the separation to the enemy's movement when push-out
+    // is enabled (slot 0xD0, name inferred).
+    virtual void OnColliDetect(EnemyColliDetectArgs &args);
 
-    /* Passes both flags to field_0x8.fn_801A9844. Its copy (0x801A89CC, USA) follows
-     * BeginStatusUpdate among that function's other inline helpers. The PS2 release
-     * (SLUS-21261) has no separate function for it. */
-    void fn_801A89CC(bool arg0, bool arg1) {
-        field_0x8.fn_801A9844(arg0, arg1);
+    // The copy at 0x801A89CC (USA) follows BeginStatusUpdate among its inline helpers.
+    // The PS2 release (SLUS-21261) calls the module directly there.
+    void SetLifeStateAttackFlags(bool attackEnabled, bool damageEnabled) {
+        m_charaColli.SetLifeStateAttackFlags(attackEnabled, damageEnabled);
     }
 
-    /* 0x08 */ EnemyCharaColliModule field_0x8;
+    /* 0x08 */ EnemyCharaColliModule m_charaColli;
     /* 0x20 */ EnemyMotionSequenceModule m_motionSequence; /* name from its type */
     // Created in SetupStatus in USA (GUPE8P) and OnAppear in Japan (GUPJ8P)
     // and PAL (GUPP8P).
@@ -334,7 +332,8 @@ class EnemyStatusCommon : public virtual EnemyReferer, public EnemyStatFunc {
     /* 0x74 */ bool m_damageTaken;
     /* 0x75 */ bool m_knockbackPending;
     /* 0x76 */ bool m_lethalDamage;
-    /* 0x77 */ unsigned char field_0x77;
+    // The setter only receives false and true. An unsigned byte gives the same code.
+    /* 0x77 */ bool m_pushOutEnabled;
     /* 0x78 */ float m_fullHp;
     /* 0x7C */ float m_hp;
     /* 0x80 */ BitSet32 field_0x80;

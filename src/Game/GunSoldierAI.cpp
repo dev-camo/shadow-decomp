@@ -359,9 +359,9 @@ void EnemyAIState_GunSoldierAI_ToHinshi::Exit() {
 
 void EnemyAIState_GunSoldierAI_Hinshi::Enter() {
     m_ai->m_stateMachine.Lock();
-    m_ai->m_gunSoldier->fn_801972A8();
-    m_ai->m_enemy->m_status->fn_8017B788(0);
-    m_ai->m_enemy->m_status->fn_8017B7D8(false, true);
+    m_ai->m_gunSoldier->SetHinshiCollisionFlags();
+    m_ai->m_enemy->m_status->SetPushOutEnabled(false);
+    m_ai->m_enemy->m_status->SetAttackAndDamageEnabled(false, true);
     if (m_ai->m_gunSoldier->field_0x357) {
         m_ai->m_enemy->m_status->fn_8017B61C(9, true);
     } else {
@@ -372,7 +372,7 @@ void EnemyAIState_GunSoldierAI_Hinshi::Enter() {
 }
 
 void EnemyAIState_GunSoldierAI_Hinshi::Update() {
-    m_ai->m_enemy->m_status->fn_8017B7D8(false, true);
+    m_ai->m_enemy->m_status->SetAttackAndDamageEnabled(false, true);
     if (m_ai->m_timer.IsExpired()) {
         float time = RandomRange(30.0f, 60.0f);
         m_ai->m_timer.Set(time);
@@ -382,21 +382,21 @@ void EnemyAIState_GunSoldierAI_Hinshi::Update() {
 
 void EnemyAIState_GunSoldierAI_Hinshi::Exit() {
     m_ai->m_stateMachine.Unlock();
-    m_ai->m_enemy->m_status->fn_8017B7D8(true, true);
-    m_ai->m_enemy->m_status->fn_8017B788(1);
-    m_ai->m_gunSoldier->fn_80197280();
+    m_ai->m_enemy->m_status->SetAttackAndDamageEnabled(true, true);
+    m_ai->m_enemy->m_status->SetPushOutEnabled(true);
+    m_ai->m_gunSoldier->ResetCollisionFlags();
 }
 
 void EnemyAIState_GunSoldierAI_Thanks::Enter() {
     m_ai->m_enemy->m_status->fn_8017B83C()->Set(13);
-    m_ai->m_enemy->m_status->fn_8017B7D8(false, true);
+    m_ai->m_enemy->m_status->SetAttackAndDamageEnabled(false, true);
     m_ai->m_stateMachine.Lock();
     m_ai->m_enemy->m_status->fn_8017B61C(13, true);
     m_ai->m_step = 0;
 }
 
 void EnemyAIState_GunSoldierAI_Thanks::Update() {
-    m_ai->m_enemy->m_status->fn_8017B7D8(false, true);
+    m_ai->m_enemy->m_status->SetAttackAndDamageEnabled(false, true);
     m_ai->m_turnControl.TurnYawToDirection(m_ai->m_targetInfo.GetDirection());
     switch (m_ai->m_step) {
     case 0:
@@ -428,7 +428,7 @@ void EnemyAIState_GunSoldierAI_Thanks::Update() {
 void EnemyAIState_GunSoldierAI_Thanks::Exit() {
     m_ai->m_stateMachine.Unlock();
     m_ai->m_enemy->m_status->fn_8017B83C()->Reset(13);
-    m_ai->m_enemy->m_status->fn_8017B7D8(true, true);
+    m_ai->m_enemy->m_status->SetAttackAndDamageEnabled(true, true);
 }
 
 void EnemyAIState_GunSoldierAI_Caution::Enter() {

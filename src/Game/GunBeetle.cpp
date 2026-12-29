@@ -165,7 +165,7 @@ UnkGunBeetleSetData_801949C0::UnkGunBeetleSetData_801949C0()
 GunBeetleBase::GunBeetleBase() : FlyerCommonBase(ENEMY_GUN_BEETLE), m_weapon(0) {
     SetEnemy(this);
     fn_8019B4BC(&lbl_805F5470);
-    m_status->fn_8017B788(0);
+    m_status->SetPushOutEnabled(false);
     m_sparkState = 0;
     m_sparkTimer = 0.0f;
 }
