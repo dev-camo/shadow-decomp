@@ -46,7 +46,7 @@ UnkBossCharaColliImpl_8017956C::UnkBossCharaColliImpl_8017956C(BossVarParam *par
                                                        m_param->m_motion, record->cullingGroup, 0);
                 }
                 if (probe.get() != 0) {
-                    probe->SetField0x2C(1);
+                    probe->SetWantsHitInfo(true);
                     m_probes.PushBack(probe);
 
                     boost::weak_ptr<CharaColliAttack> attackWeak = manager->CreateAttack(probe);

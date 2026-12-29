@@ -234,12 +234,12 @@ void Fan::ResetFromOwner(SetAdapter *owner) {
         switch (m_params.form) {
         case 1: {
             Vector3 offset(0.0f, m_params.y, 0.0f);
-            m_charCollision->m_probe->UnkSlot17(&offset, -2);
+            m_charCollision->m_probe->SetRangeCenter(&offset, -2);
             break;
         }
         case 0: {
             Vector3 offset(0.0f, m_params.z, 0.0f);
-            m_charCollision->m_probe->UnkSlot17(&offset, -2);
+            m_charCollision->m_probe->SetRangeCenter(&offset, -2);
             break;
         }
         }
@@ -362,12 +362,12 @@ void Fan::CreateProbe() {
     switch (m_params.form) {
     case 1: {
         Vector3 offset(0.0f, m_params.y, 0.0f);
-        m_charCollision->m_probe->UnkSlot17(&offset, -2);
+        m_charCollision->m_probe->SetRangeCenter(&offset, -2);
         break;
     }
     case 0: {
         Vector3 offset(0.0f, m_params.z, 0.0f);
-        m_charCollision->m_probe->UnkSlot17(&offset, -2);
+        m_charCollision->m_probe->SetRangeCenter(&offset, -2);
         break;
     }
     }

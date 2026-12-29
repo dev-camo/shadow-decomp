@@ -106,7 +106,7 @@ RotateOrder RangeBase::GetOwnerRotateOrder() {
 void RangeBase::UpdateOwnerTransform() {
     boost::shared_ptr<CharaColli::CharaColliBase> owner = m_owner.lock();
     if (owner) {
-        owner->UnkSlot29();
+        owner->UpdateTransform();
         /* The original destroys owner on this path before its own exit, as this return does. */
         return;
     }

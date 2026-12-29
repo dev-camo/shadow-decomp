@@ -70,7 +70,7 @@ void RingElement::UpdateSuspension(float dt) {
             }
 
             if (m_probe.get() != 0) {
-                m_probe->UnkSlot1(-1);
+                m_probe->Enable(-1);
             }
 
             m_flags.Reset(FLAG_SUSPENDED);
@@ -87,7 +87,7 @@ void RingElement::Suspend(float time) {
     }
 
     if (m_probe.get() != 0) {
-        m_probe->UnkSlot2(-1);
+        m_probe->Disable(-1);
     }
 }
 

@@ -40,7 +40,7 @@ SetCollision::SetCollision(Task *parent, SetAdapter *owner) : Gadget(parent, own
     CopyFromOwner(owner);
 
     if (m_params.appear == APPEAR_ON_SWITCH && m_charCollision.get() != 0) {
-        m_charCollision->m_probe->UnkSlot2(-1);
+        m_charCollision->m_probe->Disable(-1);
     }
 }
 
@@ -63,7 +63,7 @@ void SetCollision::UpdateBody(float dt) {
         if (SwitchManager::Instance()->GetState(m_params.id) == 1) {
             m_state = STATE_ACTIVE;
             if (m_charCollision.get() != 0) {
-                m_charCollision->m_probe->UnkSlot1(-1);
+                m_charCollision->m_probe->Enable(-1);
             }
         }
         break;

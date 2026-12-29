@@ -184,7 +184,7 @@ void SetDoor::ResetFromOwner(SetAdapter *owner) {
     if (m_probe.get() != 0) {
         Vector3 center(m_params.x, m_params.y + m_params.height, m_params.z);
 
-        m_probe->UnkSlot17(&center, -2);
+        m_probe->SetRangeCenter(&center, -2);
         m_probe->SetSize(m_params.width, m_params.height, m_params.depth, -2);
         m_probe->DrawDebug();
     }
@@ -236,10 +236,10 @@ void SetDoor::OnCommand(CharCommand &command) {
                     m_model->GetCollision(m_modelIndex).lock();
 
                 if (probe.get() != 0) {
-                    int flags = probe->UnkSlot10(0);
+                    int flags = probe->GetRangeFlags(0);
 
                     flags |= s_transparentFlag;
-                    probe->UnkSlot20(flags, -1);
+                    probe->SetRangeFlags(flags, -1);
                 }
             }
         } else if (m_model.get() != 0) {
@@ -248,9 +248,9 @@ void SetDoor::OnCommand(CharCommand &command) {
             boost::shared_ptr<CharaColliBase> probe = m_model->GetCollision(m_modelIndex).lock();
 
             if (probe.get() != 0) {
-                int flags = probe->UnkSlot10(0);
+                int flags = probe->GetRangeFlags(0);
 
-                probe->UnkSlot20(flags & ~s_transparentFlag, -1);
+                probe->SetRangeFlags(flags & ~s_transparentFlag, -1);
             }
         }
         break;

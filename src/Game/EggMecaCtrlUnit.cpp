@@ -122,7 +122,7 @@ bool EggMecaCtrlUnit_GetStatus::Update(float arg) {
 }
 
 /* Installs OnDamage as the damage callback of the first probe's attack object, and OnHitBefore as
- * the callback before a hit of the second probe's, whose UnkSlot20 also gets 0x40004 and -1. The
+ * the callback before a hit of the second probe's, whose ranges all get the flags 0x40004. The
  * attack objects are not checked for null, and the variables must have at least the probes used. */
 EggMecaCtrlUnit_AttackCallback::EggMecaCtrlUnit_AttackCallback(EggMecaVarParam *param)
     : BossCtrlUnit(param), EggMecaCtrlUnit(param) {
@@ -143,7 +143,7 @@ EggMecaCtrlUnit_AttackCallback::EggMecaCtrlUnit_AttackCallback(EggMecaVarParam *
                 AttackCallback(boost::bind(&EggMecaCtrlUnit_AttackCallback::OnDamage, this, _1));
             break;
         case 1:
-            (*it)->UnkSlot20(0x40004, -1);
+            (*it)->SetRangeFlags(0x40004, -1);
             attack->m_hitBeforeCallback =
                 AttackCallback(boost::bind(&EggMecaCtrlUnit_AttackCallback::OnHitBefore, this, _1));
             break;
@@ -612,7 +612,8 @@ static bool IsIronBallTarget(const CollisionFilterRecord *record) {
             if (owner != 0) {
                 CharInfo::Category category = owner->GetCategory();
                 if (category == CharInfo::CATEGORY_PLAYER || category == CharInfo::CATEGORY_NPC ||
-                    (category == CharInfo::CATEGORY_GADGET && !(colli->UnkSlot10(0) & 0x40004))) {
+                    (category == CharInfo::CATEGORY_GADGET &&
+                     !(colli->GetRangeFlags(0) & 0x40004))) {
                     return true;
                 }
             }
@@ -1356,7 +1357,7 @@ EggMecaCtrlUnit_ShockWave::EggMecaCtrlUnit_ShockWave(EggMecaVarParam *param, int
     m_probe = CharaColliManagerSingleton::Instance()->CreateSphere(
         position, m_eggMecaParam->m_params.ironBallRadius, 0x40000, CULLING_GROUP_ENEMY_ATTACK, 0,
         g_noOwner, g_zeroVector);
-    m_probe->SetField0x2C(1);
+    m_probe->SetWantsHitInfo(true);
     m_position = position;
     m_half = effectIndex == 7;
 

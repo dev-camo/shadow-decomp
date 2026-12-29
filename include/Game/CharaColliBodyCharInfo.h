@@ -13,7 +13,7 @@ namespace CharaColli {
 
 /* CharaColliBodyCharInfo (class name from RTTI, with CharaColliBody, CharaColliBaseCharInfo and
  * CharaColliBase as bases): a CharaColliBody that follows its owner. The constructor (0x800C17DC)
- * takes the position, the rotation and the rotate order from the owner, and UnkSlot32 copies the
+ * takes the position, the rotation and the rotate order from the owner, and FollowOwner copies the
  * ones that changed; SetPosition and SetRotation do nothing. */
 class CharaColliBodyCharInfo : public CharaColliBody {
   public:
@@ -28,7 +28,7 @@ class CharaColliBodyCharInfo : public CharaColliBody {
 
     virtual void SetPosition(const Vector3 &position);
     virtual void SetRotation(const Angle3 &rotation);
-    virtual void UnkSlot32();
+    virtual void FollowOwner();
 };
 CHECK_SIZEOF(CharaColliBodyCharInfo, 0x64);
 

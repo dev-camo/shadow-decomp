@@ -898,7 +898,7 @@ void GadgetModelInfo::SetCollisionOffset(int id, const Vector3 *offset, int sele
     for (std::list<CollisionEntry>::iterator it = m_collisions.begin(); it != m_collisions.end();
          ++it) {
         if (id == it->setting->id) {
-            it->collision->UnkSlot17(offset, selector);
+            it->collision->SetRangeCenter(offset, selector);
         }
     }
 }
@@ -982,7 +982,7 @@ void GadgetModelInfo::DisableCollision(int id, int selector) {
     for (std::list<CollisionEntry>::iterator it = m_collisions.begin(); it != m_collisions.end();
          ++it) {
         if (id == it->setting->id) {
-            it->collision->UnkSlot2(selector);
+            it->collision->Disable(selector);
         }
     }
 }
@@ -991,7 +991,7 @@ void GadgetModelInfo::DisableCollision(const char *name, int selector) {
     for (std::list<CollisionEntry>::iterator it = m_collisions.begin(); it != m_collisions.end();
          ++it) {
         if (strcmp(it->name, name) == 0) {
-            it->collision->UnkSlot2(selector);
+            it->collision->Disable(selector);
         }
     }
 }
@@ -1000,7 +1000,7 @@ void GadgetModelInfo::EnableCollision(int id, int selector) {
     for (std::list<CollisionEntry>::iterator it = m_collisions.begin(); it != m_collisions.end();
          ++it) {
         if (id == it->setting->id) {
-            it->collision->UnkSlot1(selector);
+            it->collision->Enable(selector);
         }
     }
 }
@@ -1009,7 +1009,7 @@ void GadgetModelInfo::EnableCollision(const char *name, int selector) {
     for (std::list<CollisionEntry>::iterator it = m_collisions.begin(); it != m_collisions.end();
          ++it) {
         if (strcmp(it->name, name) == 0) {
-            it->collision->UnkSlot1(selector);
+            it->collision->Enable(selector);
         }
     }
 }

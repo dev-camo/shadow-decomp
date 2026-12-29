@@ -188,7 +188,7 @@ void CityGadget::ApplyScale() {
     if (collision.get() != 0) {
         Vector3 scale(m_params.scaleX, m_params.scaleY, m_params.scaleZ);
 
-        collision->UnkSlot15(&scale);
+        collision->Scale(&scale);
     }
 }
 

@@ -156,7 +156,7 @@ void SlotSwitch::StopAt(SlotMark mark) {
     m_hittable = false;
     m_targetMark = mark;
     m_target->ClearFlags(Target::Status::Enabled);
-    m_probe->UnkSlot2(-1);
+    m_probe->Disable(-1);
     m_state = STATE_STOP;
 
     if (boost::shared_ptr<Effect::System::EffectElement> effect = m_effect.lock()) {
@@ -180,7 +180,7 @@ void SlotSwitch::Reset() {
     }
 
     m_target->SetFlags(Target::Status::Enabled);
-    m_probe->UnkSlot1(-1);
+    m_probe->Enable(-1);
     m_state = STATE_START;
 }
 

@@ -27,12 +27,15 @@ class CharaColliBaseCharInfo : public CharaColliBase {
      * constructor, whose comment covers their types. */
     CharaColliBaseCharInfo(u16 group, u16 id, boost::weak_ptr<CharInfo> owner);
     virtual ~CharaColliBaseCharInfo();
-    /* Slots 32 and 33 are null in this class's vtable (0x80522694) and implemented by
-     * CharaColliBody (0x800C08B4, 0x800C132C) and CharaColliGeneral (0x800C1938, 0x800C30F0).
-     * 0x800C13B8-0x800C13D4 and 0x800C31C4-0x800C31E0 call them one after the other without
-     * arguments and use no result; the implementations return no value on every path. */
-    virtual void UnkSlot32() = 0;
-    virtual void UnkSlot33() = 0;
+    /* FollowOwner takes over the position, the rotation and the rotate order of the owner in the
+     * classes that have one and does nothing in the others. UpdateRangeTransforms places the ranges
+     * there when m_transformChanged is set. The names are inferred from that. Both are null in this
+     * class's vtable (0x80522694) and implemented by CharaColliBody (0x800C08B4, 0x800C132C) and
+     * CharaColliGeneral (0x800C1938, 0x800C30F0). 0x800C13B8-0x800C13D4 and 0x800C31C4-0x800C31E0
+     * call them one after the other without arguments and use no result; the implementations return
+     * no value on every path. */
+    virtual void FollowOwner() = 0;
+    virtual void UpdateRangeTransforms() = 0;
 
     /* A copy of m_owner (0x800586EC; name inferred). */
     boost::weak_ptr<CharInfo> GetOwner() const {
@@ -40,14 +43,14 @@ class CharaColliBaseCharInfo : public CharaColliBase {
     }
     /* A weak pointer to the attack object (0x8005AFC0; name inferred). */
     boost::weak_ptr<CharaColliAttack> GetAttack() const {
-        return boost::weak_ptr<CharaColliAttack>(field_0x38);
+        return boost::weak_ptr<CharaColliAttack>(m_attack);
     }
 
     /* 0x30 */ boost::weak_ptr<CharInfo> m_owner; /* name inferred from the constructor argument */
-    /* 0x38 */ boost::shared_ptr<CharaColliAttack> field_0x38;
+    /* 0x38 */ boost::shared_ptr<CharaColliAttack> m_attack;
 };
 CHECK_OFFSETOF(CharaColliBaseCharInfo, m_owner, 0x30);
-CHECK_OFFSETOF(CharaColliBaseCharInfo, field_0x38, 0x38);
+CHECK_OFFSETOF(CharaColliBaseCharInfo, m_attack, 0x38);
 CHECK_SIZEOF(CharaColliBaseCharInfo, 0x40);
 
 /* Matching workaround: as in TNumEdit.h, this never-called inline function stands in for the

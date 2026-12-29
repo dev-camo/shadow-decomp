@@ -82,7 +82,7 @@ void EnemyCharaColliModule::fn_801A9C70() {
     }
 
     if (collision) {
-        collision->SetField0x2C(1);
+        collision->SetWantsHitInfo(true);
         m_collision = collision;
 
         boost::weak_ptr<CharaColliAttack> attackRef =
@@ -105,7 +105,7 @@ void EnemyCharaColliModule::fn_801A9C70() {
 void EnemyCharaColliModule::fn_801A9910() {
     SonicteamUSA::System::CharaColli::CharaColliBase *collision = m_collision.get();
     if (collision) {
-        SonicteamUSA::System::Collision::CollisionResultList *hits = &collision->hits;
+        SonicteamUSA::System::Collision::CollisionResultList *hits = &collision->m_hits;
         if (hits && hits->Size() > 0) {
             EnemyColliDetectArgs args;
             args.m_hits = hits;
@@ -185,19 +185,19 @@ void EnemyCharaColliModule::fn_801A95B4(float size) {
 
 void EnemyCharaColliModule::fn_801A9578(unsigned int flags) {
     if (m_collision) {
-        m_collision->UnkSlot20(flags, -1);
+        m_collision->SetRangeFlags(flags, -1);
     }
 }
 
 void EnemyCharaColliModule::fn_801A9540(int selector) {
     if (m_collision) {
-        m_collision->UnkSlot1(selector);
+        m_collision->Enable(selector);
     }
 }
 
 void EnemyCharaColliModule::fn_801A9508(int selector) {
     if (m_collision) {
-        m_collision->UnkSlot2(selector);
+        m_collision->Disable(selector);
     }
 }
 

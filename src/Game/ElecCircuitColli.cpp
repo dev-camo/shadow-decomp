@@ -1,9 +1,9 @@
 /* ElecCircuitColli (class name from RTTI; the gadget's descriptor is "ELEC_CIRCUITCOLLI"): a gadget
  * that creates a box probe with the flags 0x40000 around its character info and, while a character
- * touches the box, passes 0x202 and -1 to the probe's UnkSlot20 unless IsPlayerInElectricCircuit is
- * true for that character; once nothing touches it, it passes 0x40000 and -1 (behaviour inferred).
- * File name inferred from the class. Method names marked "(name inferred)" are not original.
- * Definitions are in reverse address order (deferred inlining emits functions last-defined first).
+ * touches the box, gives it the flags 0x202 unless IsPlayerInElectricCircuit is true for that
+ * character; once nothing touches it, it gets the flags 0x40000 back (behaviour inferred). File
+ * name inferred from the class. Method names marked "(name inferred)" are not original. Definitions
+ * are in reverse address order (deferred inlining emits functions last-defined first).
  *
  * The callbacks it hands to m_charCollision are boost::function objects built with
  * boost::bind(&ElecCircuitColli::method, this, _1); their manager, invoker and copy functions come
@@ -41,13 +41,13 @@ const char *ElecCircuitColli::s_name = "ElecCircuitColli";
 static Vector3 lbl_80585778(100.0f, 100.0f, 45.0f);
 
 /* The touch of a player: when the player is not in an electric circuit (IsPlayerInElectricCircuit),
- * passes 0x202 and -1 to the probe's UnkSlot20 (name inferred). */
+ * gives the box the flags 0x202 (name inferred). */
 static void OnHitChar(boost::shared_ptr<CharInfo> hit, void *arg) {
     ElecCircuitColliHitContext *context = static_cast<ElecCircuitColliHitContext *>(arg);
 
     if (hit.get() != 0 && context != 0) {
         if (!IsPlayerInElectricCircuit(hit)) {
-            context->m_owner->m_charCollision->m_probe->UnkSlot20(0x202, -1);
+            context->m_owner->m_charCollision->m_probe->SetRangeFlags(0x202, -1);
         }
     }
 }
@@ -105,7 +105,7 @@ void ElecCircuitColli::OnCollision(ColliDetectArgs &args) {
 }
 
 void ElecCircuitColli::OnCollisionEnd(ColliDetectArgs &args) {
-    m_charCollision->m_probe->UnkSlot20(0x40000, -1);
+    m_charCollision->m_probe->SetRangeFlags(0x40000, -1);
 }
 
 void ElecCircuitColli::Initialize() {}

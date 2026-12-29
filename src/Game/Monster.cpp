@@ -89,7 +89,7 @@ Monster::Monster(Task *parent, SetAdapter *owner)
             attack->m_damageEnabled = false;
         }
 
-        m_probe->UnkSlot2(-1);
+        m_probe->Disable(-1);
     }
 
     ReadOwner(owner);
@@ -131,7 +131,7 @@ void Monster::UpdateBody(float dt) {
              * here as the end of the start motion (inferred). */
             if (stMtnControlWorkFlag(m_model->GetMotionPlayWork(0).lock().get(), 0, 3,
                                      ST_MTN_FLAG_CTRL_READ)) {
-                m_probe->UnkSlot1(-1);
+                m_probe->Enable(-1);
 
                 boost::shared_ptr<CharaColliAttack> attack =
                     CharaColliManagerSingleton::Instance()->GetAttack(m_probe).lock();

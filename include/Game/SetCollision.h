@@ -66,9 +66,9 @@ CHECK_SIZEOF(SetCollisionParams, 0x1C);
  *
  * Each update first updates m_charCollision, when it is not null, whose callback can move the
  * gadget from STATE_ACTIVE to STATE_FINISHED before the state is read. STATE_WAIT_APPEAR ends once
- * the switch of "Id" is on (SwitchManager); the gadget then calls the probe's UnkSlot1(-1) when
+ * the switch of "Id" is on (SwitchManager); the gadget then calls the probe's Enable(-1) when
  * m_charCollision is not null. With APPEAR_ON_SWITCH the constructor has called the probe's
- * UnkSlot2(-1). Behaviour inferred; method names marked "(name inferred)" are not original. */
+ * Disable(-1). Behaviour inferred; method names marked "(name inferred)" are not original. */
 class SetCollision : public Gadget {
   public:
     /* The values of m_state (names inferred). */

@@ -468,7 +468,7 @@ BlackBullCtrlUnit_FireBall::BlackBullCtrlUnit_FireBall(BlackBullVarParam *param,
     m_probe = manager->CreateSphere(m_position, m_radius, 0, CULLING_GROUP_BOSS, 0, g_noOwner,
                                     g_zeroVector);
     if (m_probe) {
-        m_probe->SetField0x2C(1);
+        m_probe->SetWantsHitInfo(true);
         boost::weak_ptr<CharaColliAttack> attackWeak(manager->CreateAttack(m_probe));
         boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
         if (attack) {
@@ -605,7 +605,7 @@ bool BlackBullCtrlUnit_FireExplosion::Update(float arg) {
         m_probe = manager->CreateSphere(m_blackBullParam->m_playerPosition, 10.0f, 0,
                                         CULLING_GROUP_BOSS, 0, g_noOwner, g_zeroVector);
         if (m_probe) {
-            m_probe->SetField0x2C(1);
+            m_probe->SetWantsHitInfo(true);
             boost::weak_ptr<CharaColliAttack> attackWeak(manager->CreateAttack(m_probe));
             boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
             if (attack) {
@@ -687,7 +687,7 @@ bool BlackBullCtrlUnit_WaveRingFire::Update(float arg) {
         m_probe = manager->CreateSphere(m_blackBullParam->m_playerPosition, 10.0f, 0,
                                         CULLING_GROUP_BOSS, 0, g_noOwner, g_zeroVector);
         if (m_probe) {
-            m_probe->SetField0x2C(1);
+            m_probe->SetWantsHitInfo(true);
             boost::weak_ptr<CharaColliAttack> attackWeak(manager->CreateAttack(m_probe));
             boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
             if (attack) {
@@ -796,7 +796,7 @@ bool BlackBullCtrlUnit_WallFire::Update(float arg) {
             AudioManager::Instance()->Play(SE_ZB057_FIRE3, &m_blackBullParam->m_playerPosition, 0,
                                            SE_OPTION_POSITION);
             if (m_probe) {
-                m_probe->SetField0x2C(1);
+                m_probe->SetWantsHitInfo(true);
                 boost::weak_ptr<CharaColliAttack> attackWeak(manager->CreateAttack(m_probe));
                 boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
                 if (attack) {

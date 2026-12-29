@@ -343,7 +343,7 @@ HeavyDogCtrlUnit_RocketLauncher::HeavyDogCtrlUnit_RocketLauncher(HeavyDogVarPara
             m_probe = manager->CreateGeneralBone(m_heavyDogParam->m_charInfo, ranges,
                                                  m_heavyDogParam->m_motion, CULLING_GROUP_BOSS, 0);
             if (m_probe) {
-                m_probe->SetField0x2C(1);
+                m_probe->SetWantsHitInfo(true);
                 boost::weak_ptr<CharaColliAttack> attackWeak(manager->CreateAttack(m_probe));
                 boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
                 if (attack) {
@@ -834,7 +834,7 @@ bool HeavyDogCtrlUnit_Barrier::Update(float arg) {
         m_probe = manager->CreateSphere(m_heavyDogParam->m_playerPosition, 10.0f, 0,
                                         CULLING_GROUP_BOSS, 0, g_noOwner, g_zeroVector);
         if (m_probe) {
-            m_probe->SetField0x2C(1);
+            m_probe->SetWantsHitInfo(true);
             boost::weak_ptr<CharaColliAttack> attackWeak(manager->CreateAttack(m_probe));
             boost::shared_ptr<CharaColliAttack> attack = attackWeak.lock();
             if (attack) {

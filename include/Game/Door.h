@@ -105,8 +105,8 @@ class SetDoor : public Gadget {
     bool IsTouched();
     /* The character info's command handler: a SetTransparentCommand passes its alpha to the model's
      * SetOpacity when it is below 1 and calls the model's ResetOpacity otherwise, and sets or
-     * clears bit 0x100 of the word of the selected model entry's probe that UnkSlot10 returns (name
-     * inferred). */
+     * clears bit 0x100 of the word of the selected model entry's probe that GetRangeFlags returns
+     * (name inferred). */
     void OnCommand(CharCommand &command);
 
     static const char *s_name;

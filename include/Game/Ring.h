@@ -56,11 +56,11 @@ struct RingElement {
     RingElement();
 
     /* Sets FLAG_SUSPENDED and the time, clears Status::Enabled of the target when there is a target
-     * and calls the probe's UnkSlot2 with -1 when there is a probe (name inferred). */
+     * and calls the probe's Disable with -1 when there is a probe (name inferred). */
     void Suspend(float time);
     /* While FLAG_SUSPENDED is set, subtracts dt from the time; when the time is then <= 0 (a NaN
      * time is not), sets Status::Enabled of the target when there is a target, calls the probe's
-     * UnkSlot1 with -1 when there is a probe and clears the flag (name inferred). */
+     * Enable with -1 when there is a probe and clears the flag (name inferred). */
     void UpdateSuspension(float dt);
 
     /* Clears FLAG_PRESENT. Matching workaround: an inferred inline member (name inferred), of which

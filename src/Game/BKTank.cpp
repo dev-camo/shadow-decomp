@@ -81,7 +81,7 @@ void SetBKTank::Initialize() {
     if (!colliRef.expired()) {
         boost::shared_ptr<CharaColliBase> colli = colliRef.lock();
 
-        colli->UnkSlot20(0x100000, -1);
+        colli->SetRangeFlags(0x100000, -1);
     }
 
     boost::weak_ptr<CharaColliAttack> attackRef = m_model->CreateAttack(0);

@@ -195,7 +195,7 @@ void AttackImpl::CreateCollision() {
     m_colli =
         manager->CreateSphere(g_zeroVector, param.radius, 0x40000, CULLING_GROUP_PLAYER_ATTACK, 0,
                               m_player->m_options->GetOption(param.optionIndex), g_zeroVector);
-    m_colli->SetField0x2C(1);
+    m_colli->SetWantsHitInfo(true);
     m_attack = manager->CreateAttack(m_colli);
     boost::shared_ptr<CharaColliAttack> attack = m_attack.lock();
     if (attack) {

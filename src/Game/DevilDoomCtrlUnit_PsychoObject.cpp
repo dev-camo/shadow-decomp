@@ -510,7 +510,7 @@ bool DevilDoomCtrlUnit_PsychoObject::Update(float arg) {
             m_probe = manager->Create(collision, m_position, m_rotation, ROTATE_ORDER_XYZ,
                                       CULLING_GROUP_BOSS, 0, g_noOwner);
             if (m_probe) {
-                m_probe->SetField0x2C(1);
+                m_probe->SetWantsHitInfo(true);
 
                 boost::weak_ptr<CharaColliAttack> attackWeak(manager->CreateAttack(m_probe));
                 boost::shared_ptr<CharaColliAttack> attack(attackWeak.lock());

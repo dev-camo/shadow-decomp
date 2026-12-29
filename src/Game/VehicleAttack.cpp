@@ -194,13 +194,13 @@ void Attack::ClearDamageCallback() {
 
 void Attack::EnableCollision() {
     if (GetImpl()->m_collision) {
-        m_impl->m_collision->UnkSlot1(-1);
+        m_impl->m_collision->Enable(-1);
     }
 }
 
 void Attack::DisableCollision() {
     if (GetImpl()->m_collision) {
-        m_impl->m_collision->UnkSlot2(-1);
+        m_impl->m_collision->Disable(-1);
     }
 }
 

@@ -364,7 +364,7 @@ void ElecBarSub::UpdateModelMatrix() {
         m_model->SetMatrix(&matrix);
     }
 
-    m_charCollision->m_probe->UnkSlot17(&offset, -2);
+    m_charCollision->m_probe->SetRangeCenter(&offset, -2);
 }
 
 /* The time since the start of the current cycle.

@@ -115,7 +115,7 @@ BkChibiChaos::BkChibiChaos(BkChaos *owner) : m_owner(owner), m_flags(0) {
     if (m_model && m_charInfo && ranges != 0) {
         m_colli = CharaColliManagerSingleton::Instance()->Create(m_charInfo, ranges,
                                                                  CULLING_GROUP_ENEMY, 0);
-        m_colli->SetField0x2C(1);
+        m_colli->SetWantsHitInfo(true);
 
         boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> attackWeak =
             CharaColliManagerSingleton::Instance()->CreateAttack(m_colli);
@@ -138,12 +138,12 @@ BkChibiChaos::BkChibiChaos(BkChaos *owner) : m_owner(owner), m_flags(0) {
         m_destination = Vector3(RandomRange(10.0f, m_owner->GetMoveRange()), 0.0f, 0.0f);
         m_destination = RotateY(m_destination, RandomRange(0.0f, 2.0f * g_pi));
         m_destination.y = RandomRange(m_owner->m_moveHeightMin, m_owner->m_moveHeightMax);
-        m_colli->UnkSlot1(-1);
+        m_colli->Enable(-1);
         m_target->SetFlags(Target::Status::Enabled);
         m_model->Show();
     } else {
         m_state = STATE_IN_BODY;
-        m_colli->UnkSlot2(-1);
+        m_colli->Disable(-1);
         m_target->ClearFlags(Target::Status::Enabled);
         m_model->Hide();
         m_owner->m_combinedCount++;
@@ -246,7 +246,7 @@ void BkChibiChaos::Update(float dt) {
         m_charInfo->m_rotation.x = LerpAngle(m_charInfo->m_rotation.x, angles.x, 0.1f);
         m_charInfo->m_rotation.y = LerpAngle(m_charInfo->m_rotation.y, angles.y, 0.1f);
         if (toOwner.Length() < dt * velocity.Length()) {
-            m_colli->UnkSlot2(-1);
+            m_colli->Disable(-1);
             m_target->ClearFlags(Target::Status::Enabled);
             m_model->Hide();
             m_state = STATE_IN_BODY;
@@ -284,7 +284,7 @@ void BkChibiChaos::Update(float dt) {
     case STATE_IN_BODY:
         if (m_flags & FLAG_RELEASE) {
             m_flags &= ~FLAG_RELEASE;
-            m_colli->UnkSlot1(-1);
+            m_colli->Enable(-1);
             m_target->SetFlags(Target::Status::Enabled);
             m_model->Show();
             m_owner->m_combinedCount--;

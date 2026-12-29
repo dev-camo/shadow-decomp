@@ -87,8 +87,8 @@ class ContainerBehavior {
      * below it and, if bit 0 of m_flags is clear, sets it and requests SE_CN03_CONTAINER at the
      * position. Then, when m_charCollision is set, it moves that probe to the position and
      * rotation, passes it half the height above field_0x1C as its y size when that is greater than
-     * 0, and passes (0, -half that height, 0) to its UnkSlot17. Each of these comparisons is false
-     * for a NaN (0x800F9000; it takes no dt). */
+     * 0, and passes (0, -half that height, 0) to its SetRangeCenter. Each of these comparisons is
+     * false for a NaN (0x800F9000; it takes no dt). */
     void Update();
     /* Asks FindNearestHit (with COLLISION_QUERY_ALL and CULLING_GROUP_8) for the hit along the
      * segment from start to end, skipping the collision object that the model's GetCollision(0)

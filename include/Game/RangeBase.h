@@ -129,11 +129,11 @@ class RangeBase {
                                    Vector3 *closest, float *distanceSq);
 
     /* Matching workaround: an inferred inline member. The original has one copy of this code, at
-     * USA (GUPE8P) 0x800C14A4, directly after CharaColliBody's UnkSlot19, the first function in the
-     * link that calls it, and CharaColliGeneral's UnkSlot19 calls that copy too (0x800C3558), which
-     * is how this compiler places the out-of-line copy of an inline function that is not expanded:
-     * its body calls the weak pointer's assignment, itself called out of line. Revisit when the
-     * original declaration is found. */
+     * USA (GUPE8P) 0x800C14A4, directly after CharaColliBody's SetRangeOwner, the first function in
+     * the link that calls it, and CharaColliGeneral's SetRangeOwner calls that copy too
+     * (0x800C3558), which is how this compiler places the out-of-line copy of an inline function
+     * that is not expanded: its body calls the weak pointer's assignment, itself called out of
+     * line. Revisit when the original declaration is found. */
     void SetOwner(boost::weak_ptr<CharaColli::CharaColliBase> owner) {
         m_owner = owner;
     }

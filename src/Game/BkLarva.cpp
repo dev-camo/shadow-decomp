@@ -127,7 +127,7 @@ BkLarva::BkLarva(BkLarvaGenerator *generator, int index) : Task(generator), m_ge
     fn_8018B3F0();
     m_collision = CharaColliManagerSingleton::Instance()->CreateSphere(
         m_charInfo, 6.0f, 0, CULLING_GROUP_ENEMY, 0, Vector3(0.0f, 6.0f, 0.0f));
-    m_collision->SetField0x2C(1);
+    m_collision->SetWantsHitInfo(true);
     boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> attackWeak =
         CharaColliManagerSingleton::Instance()->CreateAttack(m_collision);
     if (boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> attack =
@@ -304,7 +304,7 @@ void BkLarva::Update(float dt) {
         m_timer = 0.5f;
         field_0x98 = true;
         m_target->ClearFlags(Target::Status::Enabled);
-        m_collision->UnkSlot2(-1);
+        m_collision->Disable(-1);
         if (m_missionTarget) {
             m_missionTarget->SetVisible(false);
         }

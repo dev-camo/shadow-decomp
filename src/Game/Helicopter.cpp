@@ -104,7 +104,7 @@ Helicopter::Helicopter(Task *parent, SetAdapter *owner) : Gadget(parent, owner),
                 m_charInfo, s_barHalfLength, 1.0f, 0x10000002, CULLING_GROUP_GADGET, 0,
                 s_barCenterA, g_zeroRotation, ROTATE_ORDER_XYZ);
 
-        probeA->SetField0x2C(1);
+        probeA->SetWantsHitInfo(true);
         m_barCollisionA = CreateGadgetCharCollision(probeA);
         m_barCollisionA->m_collisionCallback =
             GadgetColliDetectCallback(boost::bind(&Helicopter::OnCollisionBarA, this, _1));
@@ -114,7 +114,7 @@ Helicopter::Helicopter(Task *parent, SetAdapter *owner) : Gadget(parent, owner),
                 m_charInfo, s_barHalfLength, 1.0f, 0x10000002, CULLING_GROUP_GADGET, 0,
                 s_barCenterB, g_zeroRotation, ROTATE_ORDER_XYZ);
 
-        probeB->SetField0x2C(1);
+        probeB->SetWantsHitInfo(true);
         m_barCollisionB = CreateGadgetCharCollision(probeB);
         m_barCollisionB->m_collisionCallback =
             GadgetColliDetectCallback(boost::bind(&Helicopter::OnCollisionBarB, this, _1));

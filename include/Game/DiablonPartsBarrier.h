@@ -52,14 +52,14 @@ class Barrier : public PartsBase {
      * read m_matrix after this Barrier's storage is destroyed). */
     virtual ~Barrier();
     /* Updates m_position from *m_matrixSrc plus s_yOffset on Y, advances m_state:
-     * - STATE_DISABLE: clears FLAG_BARRIER_ACTIVE, disables m_probe (UnkSlot2(-1)), sets m_scale
-     *   to 0.0f and increments m_state to STATE_IDLE.
+     * - STATE_DISABLE: clears FLAG_BARRIER_ACTIVE, disables m_probe (Disable(-1)), sets m_scale to
+     *   0.0f and increments m_state to STATE_IDLE.
      * - STATE_IDLE: when FLAG_BARRIER_REQUESTED is set, enters STATE_DELAY and loads m_delayTimer
      *   from m_diablon->m_params->barrierDelay.
      * - STATE_DELAY: counts m_delayTimer down by dt and increments m_state to STATE_ENABLE when
      *   m_delayTimer <= 0.0f.
-     * - STATE_ENABLE: sets FLAG_BARRIER_ACTIVE, enables m_probe (UnkSlot1(-1)), sets m_scale to
-     *   0.01f and increments m_state to STATE_GROWING.
+     * - STATE_ENABLE: sets FLAG_BARRIER_ACTIVE, enables m_probe (Enable(-1)), sets m_scale to 0.01f
+     *   and increments m_state to STATE_GROWING.
      * - STATE_GROWING: adds dt / 0.5f to m_scale; when m_scale >= 1.0f, clamps it to 1.0f and
      *   increments m_state to STATE_ACTIVE; falls through to STATE_ACTIVE.
      * - STATE_ACTIVE: when FLAG_BARRIER_REQUESTED is clear, resets m_state to STATE_DISABLE.

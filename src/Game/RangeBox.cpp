@@ -651,7 +651,7 @@ void RangeBox::Scale(const Vector3 *scale) {
     SetCenter(&center);
     if (m_owner.lock()) {
         CharaColli::CharaColliBase *owner = m_owner.lock().get();
-        SetTransform(owner->GetPosition(), owner->UnkSlot4(), owner->GetRotateOrder());
+        SetTransform(owner->GetPosition(), owner->GetRotation(), owner->GetRotateOrder());
     }
     Vector3 halfSize = GetHalfSize();
     SetSize(halfSize.x * scale->x, halfSize.y * scale->y, halfSize.z * scale->z);
@@ -1094,7 +1094,7 @@ void RangeBox::SetRotation(const Angle3 *rotation) {
     UpdateTransformFlags();
     if (!m_owner.expired()) {
         CharaColli::CharaColliBase *owner = m_owner.lock().get();
-        SetTransform(owner->GetPosition(), owner->UnkSlot4(), owner->GetRotateOrder());
+        SetTransform(owner->GetPosition(), owner->GetRotation(), owner->GetRotateOrder());
     }
 }
 
@@ -1103,7 +1103,7 @@ void RangeBox::SetCenter(const Vector3 *center) {
     UpdateTransformFlags();
     if (!m_owner.expired()) {
         CharaColli::CharaColliBase *owner = m_owner.lock().get();
-        SetTransform(owner->GetPosition(), owner->UnkSlot4(), owner->GetRotateOrder());
+        SetTransform(owner->GetPosition(), owner->GetRotation(), owner->GetRotateOrder());
     }
 }
 
@@ -1122,7 +1122,7 @@ Vector3 RangeBox::GetCenter() {
 Angle3 RangeBox::GetWorldRotation() {
     if (!m_owner.expired()) {
         boost::shared_ptr<CharaColli::CharaColliBase> owner(m_owner);
-        owner->UnkSlot29();
+        owner->UpdateTransform();
         return MatrixToRotation(&m_world, owner->GetRotateOrder());
     }
     return MatrixToRotation(&m_world, m_box.m_order);

@@ -37,8 +37,8 @@ class Attack {
     Attack();
     ~Attack();
 
-    /* Switch the collision object off (CharaColliBase::UnkSlot2 with -1) and on (UnkSlot1), when
-     * there is one. */
+    /* Switch the collision object off (CharaColliBase::Disable with -1) and on (Enable), when there
+     * is one. */
     void DisableCollision();
     void EnableCollision();
     void ClearDamageCallback();
