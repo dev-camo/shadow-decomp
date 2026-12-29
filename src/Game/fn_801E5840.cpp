@@ -149,7 +149,7 @@ extern "C" void CreateSingletons(void) {
     FogData::Instance();
     Vehicle::CarDriverMotionsSingleton::Instance();
     CLIGHT::Instance();
-    UnkLightColliManager_801EEA70::Instance();
+    LightColliManager::Instance();
     TTextureChangeManagerSingleton::Instance();
     RasterCacheGetCount();
     CollisionManagerSingleton::Instance();
@@ -228,7 +228,7 @@ extern "C" void CreateSingletons(void) {
     ItemIcon::ManagerSingleton::Instance();
     FogData::Instance();
     GadgetMultiTrigerManagerSingleton::Instance();
-    UnkLightColliManager_801EEA70::Instance();
+    LightColliManager::Instance();
     Singleton<ElecPanelManager, CreateStatic<ElecPanelManager> >::Instance();
     MissionManager::Instance();
     Singleton<LoadingCsdProject, CreateStatic<LoadingCsdProject> >::Instance();
