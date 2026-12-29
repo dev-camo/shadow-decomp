@@ -10,6 +10,7 @@
 #include "Game/EffectElement.h"
 #include "Game/EffectLauncher.h"
 #include "Game/EffectManagerPJS.h"
+#include "Game/EnemyMotionEventArg.h"
 #include "Game/HeavyDogCtrlUnit.h"
 #include "Game/HeavyDogVarParam.h"
 #include "Game/EnemyEffect.h"
@@ -873,10 +874,10 @@ bool HeavyDogCtrlUnit_CheckLauncherNum::Update(float arg) {
 
 void HeavyDogCtrlUnit_CheckMotionAttribute::OnMotionEvent(u16 id, void *payload) {
     switch (id) {
-    case 0x5001:
+    case EnemyMotionEventArg::SOUND_FRAME:
         break;
-    case 0x5000:
-        m_heavyDogParam->m_motionAttribute = static_cast<UnkMotionEventPayload_802A5A20 *>(payload);
+    case EnemyMotionEventArg::MOTION_ATTRIBUTE:
+        m_heavyDogParam->m_motionAttribute = static_cast<const EnemyMotionAttribute *>(payload);
         break;
     }
 }

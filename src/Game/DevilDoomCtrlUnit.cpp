@@ -22,7 +22,7 @@
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
 #include "Game/SoundId.h"
-#include "Game/UnkMotionEventPayload_802A5A20.h"
+#include "Game/EnemyMotionEventArg.h"
 #include "Game/EnemyEffect.h"
 #include "Game/Player.h"
 #include "Game/PlayerManage.h"
@@ -1152,11 +1152,10 @@ bool DevilDoomCtrlUnit_Cloud::Update(float arg) {
 /* Keeps the payload of motion event 0x5000 for the mode units. */
 void DevilDoomCtrlUnit_CheckMotionAttribute::OnMotionEvent(u16 id, void *payload) {
     switch (id) {
-    case 0x5001:
+    case EnemyMotionEventArg::SOUND_FRAME:
         break;
-    case 0x5000:
-        m_devilDoomParam->m_motionAttribute =
-            static_cast<UnkMotionEventPayload_802A5A20 *>(payload);
+    case EnemyMotionEventArg::MOTION_ATTRIBUTE:
+        m_devilDoomParam->m_motionAttribute = static_cast<const EnemyMotionAttribute *>(payload);
         break;
     }
 }

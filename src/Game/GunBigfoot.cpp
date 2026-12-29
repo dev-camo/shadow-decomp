@@ -310,8 +310,10 @@ void GunBigfoot::OnMotionEvent(EnemyMotionEventArg &event) {
     EnemyDispCommon::OnMotionEvent(event);
     if (event.eventId == EnemyMotionEventArg::MOTION_ATTRIBUTE) {
         // As in EggShadowAndroid, the model's 0x5000 events are assumed to carry a payload.
-        const int *data = static_cast<const int *>(event.payload);
-        if (data[0] == 2 && data[1] == m_setData.weaponType) {
+        const EnemyMotionAttribute *attribute =
+            static_cast<const EnemyMotionAttribute *>(event.payload);
+        if (attribute->kind == EnemyMotionAttribute::ATTACK &&
+            attribute->parameter == m_setData.weaponType) {
             FireWeapon();
         }
     }

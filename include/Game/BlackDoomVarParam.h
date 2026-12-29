@@ -8,7 +8,7 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-struct UnkMotionEventPayload_802A5A20;
+struct EnemyMotionAttribute;
 
 /* The constructor and destructor of BlackDoomVarParam are inline; the linker keeps the copies in
  * the BLACK_DOOM unit (constructor 0x802835B8, destructor 0x80282E24). */
@@ -280,7 +280,7 @@ struct BlackDoomVarParam : public BossVarParam {
     /* 0x194 */ BlackDoomAlterEgoSlot m_alterEgos[kAlterEgoLimit];
     /* Payload of motion event 0x5000 stored by BlackDoomCtrlUnit_CheckMotionAttribute (matches
      * EggMecaVarParam::m_motionAttribute). */
-    /* 0x284 */ UnkMotionEventPayload_802A5A20 *m_motionAttribute;
+    /* 0x284 */ const EnemyMotionAttribute *m_motionAttribute;
 };
 CHECK_SIZEOF(BlackDoomVarParam, 0x288);
 

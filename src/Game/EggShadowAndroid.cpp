@@ -288,14 +288,15 @@ void EggShadowAndroid::OnMotionEvent(EnemyMotionEventArg &event) {
     if (event.eventId == EnemyMotionEventArg::MOTION_ATTRIBUTE) {
         // Unlike EggLastMech's handler, this one does not test the payload for null: it assumes
         // that the model's 0x5000 events carry one.
-        const int *data = static_cast<const int *>(event.payload);
-        if (data[0] == 2) {
-            if (data[1] == ATTACK_EVENT_LOCKON) {
+        const EnemyMotionAttribute *attribute =
+            static_cast<const EnemyMotionAttribute *>(event.payload);
+        if (attribute->kind == EnemyMotionAttribute::ATTACK) {
+            if (attribute->parameter == ATTACK_EVENT_LOCKON) {
                 CreateLockonTarget();
                 if (++m_muzzleIndex > 7) {
                     m_muzzleIndex = 0;
                 }
-            } else if (data[1] == ATTACK_EVENT_SHOOT) {
+            } else if (attribute->parameter == ATTACK_EVENT_SHOOT) {
                 ShootMissile();
             }
         }

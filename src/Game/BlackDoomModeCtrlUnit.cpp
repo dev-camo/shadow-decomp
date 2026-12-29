@@ -11,7 +11,7 @@
 #include "Game/EffectManagerPJS.h"
 #include "Game/GameState.h"
 #include "Game/StageActionManager.h"
-#include "Game/UnkMotionEventPayload_802A5A20.h"
+#include "Game/EnemyMotionEventArg.h"
 #include "Game/AudioManager.h"
 #include "Game/SoundId.h"
 #include "Game/Random.h"
@@ -164,11 +164,11 @@ bool BlackDoomModeCtrlUnit_ATK_METEOR::Update(float arg) {
                                        SE_OPTION_POSITION | SE_OPTION_RENEW, 0, 3);
     }
     if (!m_dropping) {
-        UnkMotionEventPayload_802A5A20 *event = m_blackDoomParam->m_motionAttribute;
+        const EnemyMotionAttribute *event = m_blackDoomParam->m_motionAttribute;
         if (event) {
-            if (event->field_0x0 == 1) {
+            if (event->kind == 1) {
                 /* The event's point index is used unchecked: the motion data must give 0 to 4. */
-                int point = event->field_0x4;
+                int point = event->parameter;
                 boost::shared_ptr<EffectElement> effect;
                 m_effects[point] = Effect::PJS::EffectManagerPJS::Instance()->Create(
                     boost::shared_ptr<EffectLaunchInfo>(m_blackDoomParam->m_effectLaunchInfo), 6);
@@ -178,7 +178,7 @@ bool BlackDoomModeCtrlUnit_ATK_METEOR::Update(float arg) {
                     effect->SetTimeScaleSource(&g_gameState.frameTime.character.scale);
                 }
                 m_charging = true;
-            } else if (event->field_0x0 == 2) {
+            } else if (event->kind == EnemyMotionAttribute::ATTACK) {
                 m_dropping = true;
                 m_blackDoomParam->m_damageDisabled = 0;
             }

@@ -554,7 +554,9 @@ void EggPierrot::UpdateDisplay(float dt) {
 void EggPierrot::OnMotionEvent(EnemyMotionEventArg &event) {
     EnemyDispCommon::OnMotionEvent(event);
     if (event.eventId == EnemyMotionEventArg::MOTION_ATTRIBUTE &&
-        static_cast<const int *>(event.payload)[0] == 2 && m_canThrowBomb) {
+        static_cast<const EnemyMotionAttribute *>(event.payload)->kind ==
+            EnemyMotionAttribute::ATTACK &&
+        m_canThrowBomb) {
         m_bakudan->SetState(BakudanManager::STATE_THROW);
     }
 }

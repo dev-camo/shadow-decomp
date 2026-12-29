@@ -239,7 +239,8 @@ void BkGiant::OnMotionEvent(EnemyMotionEventArg &event) {
     EnemyDispCommon::OnMotionEvent(event);
     EnemyWeapon *weapon = m_weapon;
     if (weapon != NULL && event.eventId == EnemyMotionEventArg::MOTION_ATTRIBUTE &&
-        static_cast<const int *>(event.payload)[0] == 2) {
+        static_cast<const EnemyMotionAttribute *>(event.payload)->kind ==
+            EnemyMotionAttribute::ATTACK) {
         weapon->field_0x0 = 0;
         weapon->Shoot();
     }

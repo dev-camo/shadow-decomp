@@ -14,6 +14,7 @@
 #include "Game/EggMecaCtrlUnit.h"
 #include "Game/EggMecaVarParam.h"
 #include "Game/EnemyEffect.h"
+#include "Game/EnemyMotionEventArg.h"
 #include "Game/ExternalCameraRequest.h"
 #include "Game/MotionUtility.h"
 #include "Game/MotionBinding.h"
@@ -344,8 +345,8 @@ bool EggMecaCtrlUnit_FixLookCharCamera::UpdateCondition() {
  * the body). */
 void EggMecaCtrlUnit_CheckMotionAttribute::OnMotionEvent(u16 id, void *payload) {
     switch (id) {
-    case 0x5001:
-        switch (*static_cast<s32 *>(payload)) {
+    case EnemyMotionEventArg::SOUND_FRAME:
+        switch (static_cast<const EnemySoundEvent *>(payload)->number) {
         case 0x2E:
             AudioManager::Instance()->Play(
                 SE_ZC046_FOOTSTEP, &m_eggMecaParam->m_charInfo->m_position, 0, SE_OPTION_POSITION);
@@ -355,8 +356,8 @@ void EggMecaCtrlUnit_CheckMotionAttribute::OnMotionEvent(u16 id, void *payload) 
             return;
         }
         break;
-    case 0x5000:
-        m_eggMecaParam->m_motionAttribute = static_cast<UnkMotionEventPayload_802A5A20 *>(payload);
+    case EnemyMotionEventArg::MOTION_ATTRIBUTE:
+        m_eggMecaParam->m_motionAttribute = static_cast<const EnemyMotionAttribute *>(payload);
         break;
     }
 }

@@ -7,6 +7,7 @@
 #include "Game/EffectElement.h"
 #include "Game/EffectManagerPJS.h"
 #include "Game/EnemyEffect.h"
+#include "Game/EnemyMotionEventArg.h"
 #include "Game/MotionUtility.h"
 #include "Game/PlayerManage.h"
 #include "Game/BossCtrlUnit.h"
@@ -841,8 +842,8 @@ bool BlackBullCtrlUnit_Dizzy::Update(float arg) {
  * boss's position. Event 0x5000's payload is kept in the variables (behaviour inferred). */
 void BlackBullCtrlUnit_CheckMotionAttribute::OnMotionEvent(u16 id, void *payload) {
     switch (id) {
-    case 0x5001:
-        switch (*static_cast<s32 *>(payload)) {
+    case EnemyMotionEventArg::SOUND_FRAME:
+        switch (static_cast<const EnemySoundEvent *>(payload)->number) {
         case 0x2E:
             AudioManager::Instance()->Play(
                 SE_ZB046_VOICE1, &m_blackBullParam->m_charInfo->m_position, 0, SE_OPTION_POSITION);
@@ -881,8 +882,8 @@ void BlackBullCtrlUnit_CheckMotionAttribute::OnMotionEvent(u16 id, void *payload
             break;
         }
         break;
-    case 0x5000:
-        m_blackBullParam->m_motionAttribute = payload;
+    case EnemyMotionEventArg::MOTION_ATTRIBUTE:
+        m_blackBullParam->m_motionAttribute = static_cast<const EnemyMotionAttribute *>(payload);
         break;
     }
 }
