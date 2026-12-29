@@ -33,15 +33,15 @@ using Effect::System::EffectElement;
 using SonicteamUSA::System::Camera::CameraManager;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 
-/* The model frames (name inferred) each weapon type fires from. */
-const int lbl_805F53B0[2] = {0xBCE, 0xBCC};
-const int lbl_804C97A8[6] = {0xBCE, 0xBCC, 0xBCD, 0xBD8, 0xBD6, 0xBD7};
-const int lbl_805F53B8[2] = {0xBCE, 0xBCD};
+/* The nodes of the model that each WeaponType shoots from. */
+const int s_normalNodeIds[2] = {0xBCE, 0xBCC};
+const int s_wideNodeIds[6] = {0xBCE, 0xBCC, 0xBCD, 0xBD8, 0xBD6, 0xBD7};
+const int s_bigNodeIds[2] = {0xBCE, 0xBCD};
 
-const UnkBkWormWeapon_804C97C0 lbl_804C97C0[3] = {
-    {lbl_805F53B0, 2, Weapon::Kind::WormShooter},
-    {lbl_804C97A8, 6, Weapon::Kind::WideWormShooter},
-    {lbl_805F53B8, 2, Weapon::Kind::BigWormShooter},
+const BkWormWeaponParam s_weaponParams[3] = {
+    {s_normalNodeIds, 2, Weapon::Kind::WormShooter},
+    {s_wideNodeIds, 6, Weapon::Kind::WideWormShooter},
+    {s_bigNodeIds, 2, Weapon::Kind::BigWormShooter},
 };
 
 /* The motion sequences of the enemy, in the order of its MOTION_ constants (names inferred). */
@@ -89,7 +89,7 @@ BkWormBase::BkWormBase() : EnemyWalkerCommon(ENEMY_BK_WORM) {
     SetEnemy(this);
     SetPushOutEnabled(false);
     m_wallCheckEnabled = false;
-    field_0x2B0 = RandomRange(8.0f, 12.0f);
+    m_voiceTimer = RandomRange(8.0f, 12.0f);
 }
 
 BkWormBase::~BkWormBase() {
@@ -102,7 +102,7 @@ BkWormBase::~BkWormBase() {
         StopHoleEffect(i);
     }
     for (int i = 0; i < 6; i++) {
-        field_0x2B4[i].reset();
+        m_lockonTargets[i].reset();
     }
 }
 
@@ -151,7 +151,7 @@ void BkWormBase::OnDeath() {
     frame = GetNodeMatrix(0xBBF);
     weaponType = m_setData.weaponType;
     SpawnScatteringWeapon(GetMatrixTranslation(*frame), GetRotation(), Vector3(0.0f, 40.0f, 0.0f),
-                          lbl_804C97C0[weaponType].kind, -1);
+                          s_weaponParams[weaponType].kind, -1);
 }
 
 void BkWormBase::UpdateDisplay(float dt) {
@@ -161,8 +161,8 @@ void BkWormBase::UpdateDisplay(float dt) {
                                        SE_OPTION_POSITION);
     } else {
         if (m_enemy->IsInBoundary(m_enemy->m_control->GetTargetPosition())) {
-            if ((field_0x2B0 -= dt) < 0.0f) {
-                field_0x2B0 = RandomRange(8.0f, 12.0f);
+            if ((m_voiceTimer -= dt) < 0.0f) {
+                m_voiceTimer = RandomRange(8.0f, 12.0f);
                 PlayVoice(SE_EN041_BKWORMVOICE1);
             }
         }
@@ -218,10 +218,10 @@ bool BkWormBase::OnDisplayEvent(EnemyDisplayEvent *event) {
         break;
     case EnemyDisplayEvent::BK_WORM_LOCKON:
         PlaySound(SE_EN038_BKWORMLOCKON);
-        fn_80192394();
+        LockOn();
         break;
     case EnemyDisplayEvent::BK_WORM_SHOOT:
-        fn_80192268();
+        Shoot();
         break;
     case EnemyDisplayEvent::BK_WORM_MOVE:
         CameraManager::Instance()->StartShake(0.5f, SonicteamUSA::System::Camera::CAMERA_SHAKE_WEAK,
@@ -252,7 +252,7 @@ void BkWormBase::StopHoleEffect(int index) {
     }
 }
 
-void BkWormBase::fn_80192608(Matrix34 *frame, const boost::shared_ptr<Weapon::LockonTarget> &target,
+void BkWormBase::ShootBullet(Matrix34 *frame, const boost::shared_ptr<Weapon::LockonTarget> &target,
                              Weapon::Kind::Id kind) {
     if (frame) {
         Vector3 position;
@@ -266,30 +266,30 @@ void BkWormBase::fn_80192608(Matrix34 *frame, const boost::shared_ptr<Weapon::Lo
     }
 }
 
-void BkWormBase::fn_80192394() {
-    const UnkBkWormWeapon_804C97C0 &weapon = lbl_804C97C0[m_setData.weaponType];
-    for (int i = 0; i < weapon.count; i++) {
-        field_0x2B4[i] = boost::shared_ptr<Weapon::LockonTarget>(new Weapon::LockonTarget());
+void BkWormBase::LockOn() {
+    const BkWormWeaponParam &weapon = s_weaponParams[m_setData.weaponType];
+    for (int i = 0; i < weapon.nodeCount; i++) {
+        m_lockonTargets[i] = boost::shared_ptr<Weapon::LockonTarget>(new Weapon::LockonTarget());
         boost::weak_ptr<CharInfo> target = PlayerManager::Instance()->GetPlayer(g_player1Id);
         boost::shared_ptr<CharInfo> character = target.lock();
         if (character) {
             boost::shared_ptr<Player::PlayerBase> player =
                 boost::dynamic_pointer_cast<Player::PlayerBase>(character);
             if (player && player->m_target != 0) {
-                field_0x2B4[i]->SetTarget(player->m_target->GetTarget());
-                field_0x2B4[i]->CreateMark();
+                m_lockonTargets[i]->SetTarget(player->m_target->GetTarget());
+                m_lockonTargets[i]->CreateMark();
             }
         }
     }
 }
 
-void BkWormBase::fn_80192268() {
-    const UnkBkWormWeapon_804C97C0 &weapon = lbl_804C97C0[m_setData.weaponType];
-    for (int i = 0; i < weapon.count; i++) {
-        Matrix34 *frame = GetNodeMatrix(weapon.frames[i]);
+void BkWormBase::Shoot() {
+    const BkWormWeaponParam &weapon = s_weaponParams[m_setData.weaponType];
+    for (int i = 0; i < weapon.nodeCount; i++) {
+        Matrix34 *frame = GetNodeMatrix(weapon.nodeIds[i]);
         if (frame) {
-            fn_80192608(frame, field_0x2B4[i], weapon.kind);
-            field_0x2B4[i].reset();
+            ShootBullet(frame, m_lockonTargets[i], weapon.kind);
+            m_lockonTargets[i].reset();
             if (i & 1) {
                 PlaySound(SE_EN040_BKWORMSHOOTER);
             }

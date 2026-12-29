@@ -18,10 +18,10 @@
 #include "Game/SoundId.h"
 #include "Game/TaskManager.h"
 
-/* Weapon mounts and firing intervals, and the EnemyWeapon kind, by WeaponType (0-4).
- * Weapon::Kind::None means no weapon object. Type 2 is the spark type: its record holds the spark
- * time. Type 4 gets no weapon record at all (setup and reset skip it). */
-static const UnkGunBeetleWeaponType_804C9C70 s_weaponTypes[5] = {
+/* The parameters and the weapon kinds of the weapon types, by GunBeetleWeapon::Type. TYPE_BOMB has
+ * no weapon kind because its bombs are ThrowBombs. The entries of TYPE_NONE are not used: setup and
+ * reset create no weapon for it. */
+static const GunBeetleWeaponParam s_weaponParams[5] = {
     {0.0f, -3.0f, 0.15f}, {0.6f, -2.3f, 1.5f}, {0.0f, 0.0f, 5.0f},
     {0.0f, 0.0f, 0.15f},  {0.0f, 0.0f, 0.0f},
 };
@@ -47,7 +47,7 @@ const MotionSequence s_motionSequences[3] = {
 };
 const MotionSequenceTable s_motionTable = {s_motionSequences, 3};
 
-/* Display parts by BodyType (TYPE_A, TYPE_B). */
+/* The parts of the model, by BodyType. */
 const EnemyModelPartDesc s_beetleParts[2][2] = {
     {{3, -1}, {4, 2000}},
     {{5, -1}, {6, 2000}},
@@ -94,31 +94,29 @@ GadgetTypeInfo g_gunBeetleGadgetTypeInfo = {
 
 const char *GunBeetle::s_name = "GunBeetle";
 
-inline UnkGunBeetleWeapon_80194C84::UnkGunBeetleWeapon_80194C84(
-    const boost::weak_ptr<CharInfo> &owner, int weaponType) {
-    m_type = &s_weaponTypes[weaponType];
-    m_state = 0;
-    if (s_weaponKinds[weaponType] != Weapon::Kind::None) {
-        m_weapon = new EnemyWeapon(owner, s_weaponKinds[weaponType]);
+inline GunBeetleWeapon::GunBeetleWeapon(const boost::weak_ptr<CharInfo> &owner, Type type) {
+    m_param = &s_weaponParams[type];
+    m_state = STATE_IDLE;
+    if (s_weaponKinds[type] != Weapon::Kind::None) {
+        m_weapon = new EnemyWeapon(owner, s_weaponKinds[type]);
     } else {
         m_weapon = 0;
     }
     m_frame = 0;
     m_firing = false;
     m_timer = 0.0f;
-    m_sparkTime = 0.0f;
+    m_fuseTime = 0.0f;
 }
 
-UnkGunBeetleWeapon_80194C84 *
-UnkGunBeetleWeapon_80194C84::Create(const boost::weak_ptr<CharInfo> &owner, int weaponType) {
-    return new UnkGunBeetleWeapon_80194C84(owner, weaponType);
+GunBeetleWeapon *GunBeetleWeapon::Create(const boost::weak_ptr<CharInfo> &owner, Type type) {
+    return new GunBeetleWeapon(owner, type);
 }
 
-void UnkGunBeetleWeapon_80194C84::Update(float dt) {
+void GunBeetleWeapon::Update(float dt) {
     static Matrix34 s_matrix;
     if (m_frame != 0) {
         s_matrix.SetIdentity();
-        s_matrix.Translate(m_type->offsetX, m_type->offsetY, 0.0f);
+        s_matrix.Translate(m_param->offsetX, m_param->offsetY, 0.0f);
         s_matrix *= *m_frame;
         if (m_weapon != 0) {
             m_weapon->SetPoseFromMatrix(&s_matrix);
@@ -126,33 +124,33 @@ void UnkGunBeetleWeapon_80194C84::Update(float dt) {
         }
     }
     switch (m_state) {
-    case 0:
+    case STATE_IDLE:
         if (m_firing) {
             m_timer = 0.5f;
-            m_state = 1;
+            m_state = STATE_DELAY;
         }
         break;
-    case 1:
+    case STATE_DELAY:
         if (!m_firing) {
-            m_state = 0;
+            m_state = STATE_IDLE;
         }
         if ((m_timer -= dt) < 0.0f) {
             m_timer = 0.0f;
-            m_state = 2;
+            m_state = STATE_FIRE;
         }
         break;
-    case 2:
+    case STATE_FIRE:
         if (!m_firing) {
-            m_state = 0;
+            m_state = STATE_IDLE;
         }
         if ((m_timer -= dt) < 0.0f) {
-            m_timer = m_type->interval;
+            m_timer = m_param->interval;
             EnemyWeapon *weapon = m_weapon;
             if (weapon != 0) {
                 weapon->field_0x0 = 0;
                 weapon->Shoot();
             } else {
-                ThrowBombParam params(GetMatrixTranslation(s_matrix), g_zeroVector, m_sparkTime,
+                ThrowBombParam params(GetMatrixTranslation(s_matrix), g_zeroVector, m_fuseTime,
                                       false);
                 params.position = GetMatrixTranslation(s_matrix);
                 SpawnThrowBomb(TaskManager::Instance()->GetTaskRoot(TaskRoot::Enemy), 0, &params);
@@ -233,16 +231,17 @@ void GunBeetleBase::CreateRender() {
                                    boneId, motionId);
 }
 
-/* Creates the weapon record as the reset does, for every WeaponType except 4. For the spark type
- * (2), Create's result is dereferenced without a null check, here and in the reset, as in the
- * original (an allocation failure would crash in both places). */
+/* Creates the weapon as the reset does, for every WeaponType except TYPE_NONE. For TYPE_BOMB,
+ * Create's result is dereferenced without a null check, here and in the reset, as in the original
+ * (an allocation failure would crash in both places). */
 void GunBeetleBase::SetupDisplay() {
     EnemyDispCommon::SetupDisplay();
-    if (m_setData.weaponType != 4) {
-        m_weapon = UnkGunBeetleWeapon_80194C84::Create(boost::weak_ptr<CharInfo>(GetCharInfo()),
-                                                       m_setData.weaponType);
-        if (m_setData.weaponType == 2) {
-            m_weapon->m_sparkTime = m_setData.sparkDischarge;
+    if (m_setData.weaponType != GunBeetleWeapon::TYPE_NONE) {
+        m_weapon =
+            GunBeetleWeapon::Create(boost::weak_ptr<CharInfo>(GetCharInfo()),
+                                    static_cast<GunBeetleWeapon::Type>(m_setData.weaponType));
+        if (m_setData.weaponType == GunBeetleWeapon::TYPE_BOMB) {
+            m_weapon->m_fuseTime = m_setData.sparkDischarge;
         }
     }
 }
@@ -313,11 +312,12 @@ void GunBeetleBase::ResetFromSetData(SetAdapter *owner) {
         delete m_weapon;
         m_weapon = 0;
     }
-    if (m_setData.weaponType != 4) {
-        m_weapon = UnkGunBeetleWeapon_80194C84::Create(boost::weak_ptr<CharInfo>(GetCharInfo()),
-                                                       m_setData.weaponType);
-        if (m_setData.weaponType == 2) {
-            m_weapon->m_sparkTime = m_setData.sparkDischarge;
+    if (m_setData.weaponType != GunBeetleWeapon::TYPE_NONE) {
+        m_weapon =
+            GunBeetleWeapon::Create(boost::weak_ptr<CharInfo>(GetCharInfo()),
+                                    static_cast<GunBeetleWeapon::Type>(m_setData.weaponType));
+        if (m_setData.weaponType == GunBeetleWeapon::TYPE_BOMB) {
+            m_weapon->m_fuseTime = m_setData.sparkDischarge;
         }
     }
     if (m_setData.bodyType != previousBodyType) {
