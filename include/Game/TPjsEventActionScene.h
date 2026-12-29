@@ -52,7 +52,7 @@ class TPjsEventActionScene : public TPjsEventActionData, public Task {
     /* Scene number sceneId of the running event (0 is scene A) under parent. */
     TPjsEventActionScene(Task *parent, int sceneId);
     /* Releases the parts and the resources of the scene, and gives the texture changes their own
-     * time again (fn_8005001C). */
+     * time again (ResetTextureChangeTime). */
     virtual ~TPjsEventActionScene();
 
     static const char *s_name;

@@ -95,32 +95,32 @@ class TTextureChange : public Task, public HandleUser {
 };
 CHECK_SIZEOF(TTextureChange, 0x2C8);
 
-/* When >= 0.0f, overrides m_time in CalcFrameIndex (placeholder name; defined in the following
- * unit's .sdata at USA 0x805E39A0). */
-extern float lbl_805E39A0;
+/* When >= 0.0f, overrides m_time in CalcFrameIndex (name inferred; defined in the following unit's
+ * .sdata at USA 0x805E39A0). */
+extern float g_textureChangeTime;
 
-/* Returns lbl_805E39A0, as the counterpart of SetTextureChangeTime. Matching workaround: an
+/* Returns g_textureChangeTime, as the counterpart of SetTextureChangeTime. Matching workaround: an
  * inferred inline function (name inferred). CalcFrameIndex, which reads the value, stays a call in
  * ApplyEntry (USA (GUPE8P) 0x8004F18C), which the compiler does only to a function that contains a
  * call that could be expanded as well. Revisit when a release with a copy turns up. */
 inline float GetTextureChangeTime() {
-    return lbl_805E39A0;
+    return g_textureChangeTime;
 }
 
-/* Sets lbl_805E39A0.
- * Matching workaround: an inline function inferred from fn_8005001C's place (name inferred). The
- * game keeps that function out of line and emits it (USA (GUPE8P) 0x8005001C) right after
- * fn_8004FF84 and before vector::clear, although fn_8004FF84 calls clear first: MWCC emits a
+/* Sets g_textureChangeTime.
+ * Matching workaround: an inline function inferred from ResetTextureChangeTime's place (name
+ * inferred). The game keeps that function out of line and emits it (USA (GUPE8P) 0x8005001C) right
+ * after ReleaseAll and before vector::clear, although ReleaseAll calls clear first: MWCC emits a
  * function's inline callees last to first. At level-1 inlining an inline function stays out of line
- * when it calls another one; with the assignment written in fn_8005001C it is expanded in its
- * callers. TPjsEventActionScene::Update stores to lbl_805E39A0 directly, as an expanded call of
- * this function does. Revisit when the original function is identified. */
+ * when it calls another one; with the assignment written in ResetTextureChangeTime it is expanded
+ * in its callers. TPjsEventActionScene::Update stores to g_textureChangeTime directly, as an
+ * expanded call of this function does. Revisit when the original function is identified. */
 inline void SetTextureChangeTime(float time) {
-    lbl_805E39A0 = time;
+    g_textureChangeTime = time;
 }
 
-/* Sets lbl_805E39A0 to -1.0f, so that each TTextureChange uses its own time again. */
-extern "C" inline void fn_8005001C(void) {
+/* Sets g_textureChangeTime to -1.0f, so that each TTextureChange uses its own time again. */
+inline void ResetTextureChangeTime() {
     SetTextureChangeTime(-1.0f);
 }
 

@@ -18,7 +18,7 @@ namespace Control {
 /* Player::Control::UserInput (class name from RTTI): the control of the user, 0x1C bytes. It reads
  * the user's input, builds commands from it (and the icons that show what the buttons do) and sends
  * them to the player or to what the player can use nearby. The names of the members and helpers
- * (including s_name) other than Update and Create are inferred or placeholders. */
+ * (including s_name) other than Update and Create are inferred. */
 class UserInput : public ControlBase {
   public:
     struct CommandPair {
@@ -47,30 +47,30 @@ class UserInput : public ControlBase {
   private:
     /* Clears the command of Y in the player's ActionButtons when StageStatus::GetPlayer does not
      * return null. */
-    void fn_8009FA44();
+    void ClearCommandY();
     /* Stores what cmdX, cmdB, and cmdY do as the commands of the player's ActionButtons (and the
      * vehicle's kind when cmdB holds a GetOnVehicleCommand). cmdA is unused and the command of A is
      * always COMMAND_A_NONE. */
-    void fn_8009FA8C(const CommandPair *cmdX, const CommandPair *cmdA, const CommandPair *cmdB,
-                     const CommandPair *cmdY);
+    void UpdateActionButtons(const CommandPair *cmdX, const CommandPair *cmdA,
+                             const CommandPair *cmdB, const CommandPair *cmdY);
     /* Populates cmdX/cmdA/cmdB/cmdY and targetA/targetB based on player state, nearby targets,
      * interactables, vehicles, and rails. */
-    void fn_8009FD64(const PlayerInput *input, const Vector3 &moveDir,
-                     boost::shared_ptr<CharInfo> &targetA, boost::shared_ptr<CharInfo> &targetB,
-                     CommandPair *cmdX, CommandPair *cmdA, CommandPair *cmdB, CommandPair *cmdY);
+    void SetupCommands(const PlayerInput *input, const Vector3 &moveDir,
+                       boost::shared_ptr<CharInfo> &targetA, boost::shared_ptr<CharInfo> &targetB,
+                       CommandPair *cmdX, CommandPair *cmdA, CommandPair *cmdB, CommandPair *cmdY);
     /* Converts stick input into a world-space movement vector using camera/ground basis. */
-    Vector3 fn_800A13C4(const PlayerInput *input);
+    Vector3 GetMoveDirection(const PlayerInput *input);
     /* Returns true when the ability LightDash is set and a valid unobstructed target with flag 0x8
      * is within s_lightDashDistance. */
-    bool fn_800A14E4(const Vector3 &moveDir);
+    bool CanLightDash(const Vector3 &moveDir);
     /* Returns true when target is non-expired and either unobstructed or the collision hit belongs
      * to target's own CharInfo. */
-    bool fn_800A1664(const boost::weak_ptr<Target> &target);
+    bool IsPathClear(const boost::weak_ptr<Target> &target);
     /* Returns true when parallel-move input (button bit 0x100) is held and allowed. */
-    bool fn_800A18B0(const PlayerInput *input);
+    bool IsParallelMovePressed(const PlayerInput *input);
     /* Returns false and requests the control Npc when the idle time (input->m_idleTime) is >=
      * 10.0f; otherwise returns true. */
-    bool fn_800A191C();
+    bool CheckIdleTime();
 
   public:
     /* The arrow shown over a vehicle or character the player can use. Empty when the arrow's
