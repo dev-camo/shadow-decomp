@@ -325,7 +325,8 @@ void EnemyAIState_BkSoldierAI_ChaseTarget::Update() {
 void EnemyAIState_BkSoldierAI_ChaseTarget::Exit() {}
 
 void EnemyAIState_BkSoldierAI_NearAttack::Enter() {
-    m_ai->m_bkSoldier->field_0x348 = g_gameState.clock.frameCount & 1;
+    m_ai->m_bkSoldier->m_grapple =
+        static_cast<BkSoldierBase::Grapple>(g_gameState.clock.frameCount & 1);
     m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017FA78(), true);
 }
 
@@ -343,7 +344,8 @@ void EnemyAIState_BkSoldierAI_NearAttack::Update() {
             m_ai->m_stateMachine.ChangeState(EnemyAIState_BkSoldierAI_ChaseTarget::Instance());
         } else {
             m_ai->field_0x7D = true;
-            m_ai->m_bkSoldier->field_0x348 = g_gameState.clock.frameCount & 1;
+            m_ai->m_bkSoldier->m_grapple =
+                static_cast<BkSoldierBase::Grapple>(g_gameState.clock.frameCount & 1);
             m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017FA78(), true);
         }
     }
@@ -367,7 +369,8 @@ void EnemyAIState_BkSoldierAI_Attack::Update() {
         m_ai->m_enemy->m_display->SetRootMotionEnabled(false);
         if (m_ai->m_turnControl.TurnYawToDirection(m_ai->m_targetInfo.GetDirection()) ||
             m_ai->m_timer.IsExpired()) {
-            m_ai->m_bkSoldier->field_0x348 = g_gameState.clock.frameCount & 1;
+            m_ai->m_bkSoldier->m_grapple =
+                static_cast<BkSoldierBase::Grapple>(g_gameState.clock.frameCount & 1);
             m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017FA78(), true);
             m_ai->m_enemy->m_display->SetRootMotionEnabled(true);
             m_ai->m_enemy->SetDestination(m_ai->GetAimPosition(-1.0f));
