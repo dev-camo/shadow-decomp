@@ -29,11 +29,11 @@ class Ring : public VacuumObject {
   public:
     /* Takes the clump of RING.DFF, which must already be loaded: OnDraw uses it without a null
      * test. */
-    Ring(VacuumCommand *command, bool flag);
+    Ring(VacuumCommand *command, bool givesScore);
     virtual ~Ring();
     /* Called by VacuumObjectTask when the ring reaches its target: when the collector's character
      * info is still alive, gives it one ring (SendGetItemCommand), plays the sound of
-     * AudioManager::PlayRing and, when field_0x14 is set, passes it to AddScore with SCORE_RING
+     * AudioManager::PlayRing and, when m_givesScore is set, passes it to AddScore with SCORE_RING
      * (behaviour from its body). */
     virtual void OnArrived();
 
@@ -43,30 +43,29 @@ class Ring : public VacuumObject {
 
     /* 0x08 */ boost::shared_ptr<Render> m_layer;
     /* 0x10 */ RpClump *m_clump;
-    /* Passed by CreateVacuumRing's caller; OnArrived passes the collector to AddScore when it is
-     * set (meaning inferred). */
-    /* 0x14 */ bool field_0x14;
+    /* Whether the ring gives the collector points besides the ring (name inferred). */
+    /* 0x14 */ bool m_givesScore;
 };
 CHECK_SIZEOF(Ring, 0x18);
 
 /* Creates a Ring for command at position and rotation, and the VacuumObjectTask that keeps it
  * (name inferred, behaviour from its body). */
 void CreateRing(VacuumCommand *command, const Vector3 *position, const Angle3 *rotation,
-                bool flag) {
+                bool givesScore) {
     boost::shared_ptr<VacuumObject> object =
-        boost::shared_ptr<VacuumObject>(new Ring(command, flag));
+        boost::shared_ptr<VacuumObject>(new Ring(command, givesScore));
     object->SetPosition(position);
     object->SetRotation(rotation);
     new VacuumObjectTask(object);
 }
 
-Ring::Ring(VacuumCommand *command, bool flag) : VacuumObject(KIND_ABSORB_UNTRACKED, command) {
+Ring::Ring(VacuumCommand *command, bool givesScore) : VacuumObject(KIND_ABSORB_UNTRACKED, command) {
     m_clump = static_cast<RpClump *>(
         ResourceManager::Instance()->GetData(RESOURCE_COMMON_GADGET, CommonGadgetFile::RING_DFF));
     m_layer =
         CreateNamedRender(RenderLevelManager::Instance()->GetLevel(RenderLevel_Opeq), "VacuumRing");
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&Ring::OnDraw, this, _1));
-    field_0x14 = flag;
+    m_givesScore = givesScore;
 }
 
 Ring::~Ring() {}
@@ -76,7 +75,7 @@ void Ring::OnArrived() {
     if (collector) {
         SendGetItemCommand(collector, ITEM_RING, 1, false);
         AudioManager::Instance()->PlayRing();
-        if (field_0x14) {
+        if (m_givesScore) {
             AddScore(collector, SCORE_RING);
         }
     }
@@ -110,6 +109,6 @@ void Ring::OnDraw(RednerDrawArgs &args) {
 
 /* The callers pass a VacuumCommand, so the downcast is unchecked. */
 void CreateVacuumRing(CharCommand *command, const Vector3 *position, const Angle3 *rotation,
-                      bool arg3) {
-    CreateRing(static_cast<VacuumCommand *>(command), position, rotation, arg3);
+                      bool givesScore) {
+    CreateRing(static_cast<VacuumCommand *>(command), position, rotation, givesScore);
 }

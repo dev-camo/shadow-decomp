@@ -154,10 +154,10 @@ void SpawnContainerContents(Container::Select select, int value, const Vector3 *
         break;
     }
     case Container::SELECT_RING: {
-        ScatteringRing::UnkScatterRecord_800B7E40 record;
-        record.position = *position;
-        record.num = value;
-        ScatteringRing::ScatteringRing::Create(record, true);
+        ScatteringRing::ScatteringRingParams params;
+        params.position = *position;
+        params.ringCount = value;
+        ScatteringRing::ScatteringRing::Create(params, true);
         break;
     }
     case Container::SELECT_HEAL_UNIT: {

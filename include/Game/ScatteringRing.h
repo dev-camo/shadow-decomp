@@ -15,37 +15,33 @@
 class CharCommand;
 class ColliDetectArgs;
 
-/* The five constants at the start of ScatteringRing.cpp's .sdata2 (placeholder names). Code
- * elsewhere reads them by address, for example: the constructor at 0x80357B24 stores lbl_805F3CA8
- * (10) in place of a record count that is not positive; 0x80357BF4 stores lbl_805F3CB0 (5) to its
- * stack frame before the same draw calls as ScatteringRing::OnDraw, where OnDraw stores its sphere
- * radius; 0x80357D04 sets its FLAG_BLINKING when its float at 0x68 is <= lbl_805F3CB8 (1.5), and
- * adds lbl_805F3CAC (1.5) times lbl_805F3CB4 (60) times its float argument, converted from degrees
- * to radians, to its float at 0x5C. This file uses lbl_805F3CA8, lbl_805F3CB0 and lbl_805F3CB8 in
- * the same positions (Create's count, OnDraw's radius, Update's test for FLAG_BLINKING). */
-extern const s32 lbl_805F3CA8;
-extern const float lbl_805F3CAC;
-extern const float lbl_805F3CB0;
-extern const float lbl_805F3CB4;
-extern const float lbl_805F3CB8;
+/* Constants of ScatteringRing.cpp that EggLastMechFeverRing.cpp reads as well (names inferred): the
+ * number of rings when the caller gives none, the turn of a ring in degrees per frame, its radius,
+ * the frames per second (the other file turns its rings by dt times the product of the two) and the
+ * time that is left when a ring starts to blink. */
+extern const s32 g_defaultRingCount;
+extern const float g_ringTurnPerFrame;
+extern const float g_ringRadius;
+extern const float g_framesPerSecond;
+extern const float g_ringBlinkTime;
 
 namespace ScatteringRing {
 
-/* What ScatteringRing::Create scatters the rings from (placeholder name; the record has an empty
- * out-of-line constructor at 0x800B7E40, which the callers at 0x800B7E1C and 0x8033E8F0 call
- * before they store the position and the count). Only the members Create reads are declared; the
- * full size of the record is not known. */
-struct UnkScatterRecord_800B7E40 {
+/* The parameters of ScatteringRing::Create (name inferred, after EggLastMechFeverRingParams, which
+ * has the same two members). The callers at 0x800B7E1C and 0x8033E8F0 call its empty constructor at
+ * 0x800B7E40 before they store the position and the count. Only the members that Create reads are
+ * declared; the full size of the record is not known. */
+struct ScatteringRingParams {
     /* 0x00 */ Vector3 position;
-    /* 0x0C */ s32 num; /* the number of rings; 10 when it is not positive */
+    /* 0x0C */ s32 ringCount; /* g_defaultRingCount rings when it is not positive */
 };
 /* The size of the mapped view only; the full record may be larger. */
-CHECK_SIZEOF(UnkScatterRecord_800B7E40, 0x10);
+CHECK_SIZEOF(ScatteringRingParams, 0x10);
 
-/* The state of one scattered ring, which Create fills in and the constructor copies (placeholder
- * name; the copies of its implicit constructor and assignment are at 0x8011B170 and 0x8011B0F0,
- * USA (GUPE8P)). */
-struct UnkRingParams_8011B170 {
+/* The state of one scattered ring, which Create fills in and the constructor copies (name inferred;
+ * the copies of its implicit constructor and assignment are at 0x8011B170 and 0x8011B0F0, USA
+ * (GUPE8P)). */
+struct ScatteringRingState {
     /* 0x00 */ Vector3 position;
     /* Added to the position in each update that gets past the hit and time checks (see Update). */
     /* 0x0C */ Vector3 velocity;
@@ -60,11 +56,11 @@ struct UnkRingParams_8011B170 {
      * qualifying hit and GetGroundHeight returns 0 (Create stores 6). */
     /* 0x2C */ float floor;
     /* 0x30 */ RpClump *clump; /* the clump of RING.DFF, drawn at the ring's position */
-    /* Passed to CreateVacuumRing as its last argument by OnCommand, and GiveRing passes the
-     * character info to AddScore only when it is true. */
-    /* 0x34 */ bool field_0x34;
+    /* Whether the ring gives points as well: true for the rings from a container, false for the
+     * rings that a player lost. */
+    /* 0x34 */ bool givesScore;
 };
-CHECK_SIZEOF(UnkRingParams_8011B170, 0x38);
+CHECK_SIZEOF(ScatteringRingState, 0x38);
 
 /* ScatteringRing::ScatteringRing (class name from RTTI): a ring that Create throws out with others
  * in a circle, which falls, bounces on the ground under it, can be collected and finishes after a
@@ -95,7 +91,7 @@ class ScatteringRing : public Task {
      * of radius 5 at the ring's position (CreateSphere with 0x40000, CULLING_GROUP_TRIGGER, 0, an
      * empty owner and g_zeroVector) and a Target for the character info (Vacuum and Magnet), clears
      * the flags and sets m_time to 10. The reference spelling of param is inferred. */
-    ScatteringRing(Task *parent, const UnkRingParams_8011B170 &param);
+    ScatteringRing(Task *parent, const ScatteringRingState &param);
     /* Releases the Target (Target::Release) and, when there is one, the probe
      * (CharaColliManager::Release). */
     virtual ~ScatteringRing();
@@ -119,18 +115,18 @@ class ScatteringRing : public Task {
      *   (SetPosition) and the Target (Target::SetPosition) to the position when they exist. */
     virtual void Update(float dt);
 
-    /* Creates record.num rings (10 when it is not positive) under the Gadget root, at the record's
-     * position. They share the clump of RING.DFF; ring i moves off with the velocity
-     * (0, 5.109375, 1.15625) turned about the y axis by a random angle plus (i + 1) times 360
-     * degrees divided by the count. Each gets time 5, floor 6, field_0x24 0 and arg1 as field_0x34;
-     * a ring is constructed only when its allocation succeeds. Then requests SE_SY12_LOSTRINGS
+    /* Creates params.ringCount rings (g_defaultRingCount when it is not positive) under the Gadget
+     * root, at params.position. They share the clump of RING.DFF; ring i moves off with the
+     * velocity (0, 5.109375, 1.15625) turned about the y axis by a random angle plus (i + 1) times
+     * 360 degrees divided by the count. Each gets time 5, floor 6, field_0x24 0 and givesScore; a
+     * ring is constructed only when its allocation succeeds. Then requests SE_SY12_LOSTRINGS
      * (AudioManager::Play with 0 and 0), whose result is not used (behaviour inferred). The name,
-     * the reference spelling of record, the bool type of arg1 (stored as a byte) and the void
-     * return (neither caller uses r3) are inferred: the callers pass the address of a local record
-     * and 0 or 1, and non-const record keeps the load of record.num after the stores that
-     * initialize the local speed vector (USA (GUPE8P) 0x8011B26C-0x8011B284; a const reference
-     * hoists record.num ahead of those stores). */
-    static void Create(UnkScatterRecord_800B7E40 &record, bool arg1);
+     * the reference spelling of params, the bool type of givesScore (stored as a byte) and the void
+     * return (neither caller uses r3) are inferred: the callers pass the address of a local
+     * ScatteringRingParams and 0 or 1, and non-const params keeps the load of ringCount after the
+     * stores that initialize the local speed vector (USA (GUPE8P) 0x8011B26C-0x8011B284; a const
+     * reference hoists ringCount ahead of those stores). */
+    static void Create(ScatteringRingParams &params, bool givesScore);
 
     /* Tests a segment from the position 10000 units straight down against the land (FindHits with
      * COLLISION_QUERY_LAND) and returns the y of the hit point of the first result in the returned
@@ -142,7 +138,7 @@ class ScatteringRing : public Task {
      * whether there was one (name inferred). */
     bool IsTouched(ColliDetectArgs &args);
     /* The character info's command handler: for a VacuumCommand it passes the command, the
-     * position, a copy of the rotation and field_0x34 to CreateVacuumRing, finishes the task and
+     * position, a copy of the rotation and givesScore to CreateVacuumRing, finishes the task and
      * marks the command as received; other commands are ignored (name inferred). */
     void OnCommand(CharCommand &command);
     /* The draw layer's callback: unless FLAG_HIDDEN is set, draws the clump at the position, turned
@@ -157,7 +153,7 @@ class ScatteringRing : public Task {
     /* 0x30 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
     /* 0x38 */ boost::shared_ptr<Target> m_target;
     /* 0x40 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
-    /* 0x48 */ UnkRingParams_8011B170 m_param;
+    /* 0x48 */ ScatteringRingState m_param;
     /* 0x80 */ float m_time;     /* the time left before the ring finishes in any case */
     /* 0x84 */ BitSet32 m_flags; /* Flag bits (hides Task::m_flags) */
 };

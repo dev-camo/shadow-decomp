@@ -678,9 +678,9 @@ CHECK_SIZEOF(EggLastMech, 0x128);
 
 /* Parameters passed to EggLastMechFeverRing::CreateFeverRingGenerator (struct and member names
  * inferred). The generator's constructor (USA (GUPE8P) 0x80357B24) copies them to its 0x28 and
- * replaces a ringCount that is not positive with lbl_805F3CA8, the default ring count of
- * ScatteringRing::Create, whose record (ScatteringRing::UnkScatterRecord_800B7E40) has the same
- * two members. It is another type: the boss's FeverRing reaction calls this file's own copy of the
+ * replaces a ringCount that is not positive with g_defaultRingCount, the default ring count of
+ * ScatteringRing::Create, whose record (ScatteringRing::ScatteringRingParams) has the same two
+ * members. It is another type: the boss's FeverRing reaction calls this file's own copy of the
  * compiler-generated constructor (0x803125FC), not the record's (0x800B7E40), and then stores
  * EggLastMech::GetArenaCenter() and 30. */
 struct EggLastMechFeverRingParams {
