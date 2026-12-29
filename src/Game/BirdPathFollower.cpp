@@ -45,7 +45,8 @@ bool BirdPathFollower::Impl::Advance(float distance) {
     Angle3 rot;
     bool finished = false;
     if (m_path.IsValid()) {
-        finished = !pathManager->AdvanceAlongPath(&m_path, distance, 0, &m_position, &rot, 1);
+        finished = !pathManager->AdvanceAlongPath(&m_path, distance, PATH_DIRECTION_FORWARD,
+                                                  &m_position, &rot, true);
         if (!finished && m_path.IsAtStart()) {
             finished = true;
         }

@@ -24,9 +24,9 @@ class AirSaucerPathFollower::Impl {
     /* 0x0C */ Vector3 m_forward;
     /* 0x18 */ Vector3 m_up;
     /* 0x24 */ SonicteamUSA::System::PathCtrl m_path;
-    /* The direction that FindNearestPath reports when attaching; AdvanceAlongPath gets it, and 1
-     * turns the forward vector from -Z to +Z. */
-    /* 0x7C */ int m_direction;
+    /* The direction that FindNearestPath reports when attaching; AdvanceAlongPath gets it, and the
+     * backward one turns the forward vector from -Z to +Z. */
+    /* 0x7C */ PathDirection m_direction;
 };
 CHECK_SIZEOF(AirSaucerPathFollower::Impl, 0x80);
 
@@ -51,7 +51,7 @@ bool AirSaucerPathFollower::Impl::Advance(float distance) {
         PathManager *pathManager = PathManager::Instance();
         Angle3 rot;
         onPath =
-            !pathManager->AdvanceAlongPath(&m_path, distance, m_direction, &m_position, &rot, 1);
+            !pathManager->AdvanceAlongPath(&m_path, distance, m_direction, &m_position, &rot, true);
         UpdateBasis(rot);
     }
     return onPath;
@@ -77,7 +77,7 @@ void AirSaucerPathFollower::Impl::UpdateBasis(const Angle3 &rot) {
     m_up = RotateX(m_up, rot.x);
     m_up = RotateZ(m_up, rot.z);
 
-    m_forward = Vector3(0.0f, 0.0f, m_direction == 1 ? 1.0f : -1.0f);
+    m_forward = Vector3(0.0f, 0.0f, m_direction == PATH_DIRECTION_BACKWARD ? 1.0f : -1.0f);
     m_forward = RotateY(m_forward, rot.y);
     m_forward = RotateX(m_forward, rot.x);
     m_forward = RotateZ(m_forward, rot.z);

@@ -6,6 +6,7 @@
 #include <list>
 #include <vector>
 #include "Game/Callback.h"
+#include "Game/PathDirection.h"
 #include "Game/Plane.h"
 #include "Game/RotateOrder.h"
 #include "Game/Singleton.h"
@@ -58,7 +59,7 @@ struct PathGroup {
     /* 0x1C */ boost::weak_ptr<PathData> startPath; /* the path that the group begins with */
     /* 0x24 */ boost::weak_ptr<PathData> endPath;   /* the path that it ends with */
     /* 0x2C */ std::list<boost::shared_ptr<PathData> > paths;
-    /* 0x38 */ u8 hasBranch;               /* an end of a path has more than one joint */
+    /* 0x38 */ bool hasBranch;             /* an end of a path has more than one joint */
     /* 0x39 */ char name[0x14];            /* the first path's name, cut to 19 characters */
     /* 0x4D */ u8 field_0x4D[0x54 - 0x4D]; /* unknown: RegisterPath allocates 0x54 bytes */
 
@@ -76,10 +77,11 @@ struct PathGroup {
     /* Puts path on the point of the group's paths that is nearest to pos and returns whether there
      * is one within radius (at any distance when radius is 0). path must be on this group already:
      * the group's box is read through it. dir may be zero but not null. When it is not zero and
-     * outDir is not null, outDir becomes 0 if the path runs in the direction of dir there or across
-     * it, and 1 if it runs against it. */
-    bool FindNearestPoint(PathCtrl *path, const Vector3 *pos, const Vector3 *dir, int *outDir,
-                          float radius);
+     * outDir is not null, outDir becomes PATH_DIRECTION_BACKWARD if the path, from its first point
+     * to its last, runs against dir there, else PATH_DIRECTION_FORWARD. Unlike FindNearestPath it
+     * leaves the m_reversed of path as it is. */
+    bool FindNearestPoint(PathCtrl *path, const Vector3 *pos, const Vector3 *dir,
+                          PathDirection *outDir, float radius);
     /* Sets joint's rotation to the turn from the direction of data, at its start (atStart) or its
      * end, to the direction of the joined path where the two meet. */
     void ComputeJointRotation(boost::shared_ptr<PathData> data, JointPathData &joint, bool atStart);
@@ -106,20 +108,20 @@ CHECK_SIZEOF(PathGroup, 0x54);
 struct JointPathData {
     /* 0x00 */ Angle3 rotation;                /* the turn onto the joined path */
     /* 0x0C */ boost::weak_ptr<PathData> data; /* the joined path */
-    /* 0x14 */ u8 atStart;                     /* it joins with its start, not with its end */
-    /* 0x15 */ u8 reversed; /* two starts or two ends meet: the direction of travel turns round */
+    /* 0x14 */ bool atStart;                   /* it joins with its start, not with its end */
+    /* 0x15 */ bool reversed; /* two starts or two ends meet: the direction of travel turns round */
 
-    JointPathData() : atStart(0), reversed(0) {}
+    JointPathData() : atStart(false), reversed(false) {}
 
     /* The flags of the joined path, 0 when it does not exist any more. */
     u32 GetFlags() const;
 
     /* Puts path on the end of the joined path that is at the joint and sets outDir to the direction
-     * that leads away from there: 0 from its start, 1 from its end. path becomes a new PathCtrl,
-     * without a branch callback. When the joint is at the joined path's end and that path does not
-     * exist any more, nothing changes. A member function in the North American Xbox release
-     * (0x45F50). */
-    void AttachPath(PathCtrl *path, int *outDir);
+     * that leads away from there: forward from its start, backward from its end. path becomes a new
+     * PathCtrl, without a branch callback. When the joint is at the joined path's end and that path
+     * does not exist any more, nothing changes. A member function in the North American Xbox
+     * release (0x45F50). */
+    void AttachPath(PathCtrl *path, PathDirection *outDir);
 };
 CHECK_SIZEOF(JointPathData, 0x18);
 CHECK_OFFSETOF(JointPathData, data, 0xC);
@@ -198,14 +200,14 @@ struct PathData {
     /* 0x34 */ JointPathList startJoints;
     /* 0x40 */ JointPathList endJoints;
     /* 0x4C */ PathGroup *group;
-    /* 0x50 */ u8 ownsPoints;   /* the destructor frees pointList */
-    /* 0x51 */ u8 noStartJoint; /* TryJoinPath joins nothing to its start; never set */
-    /* 0x52 */ u8 noEndJoint;   /* TryJoinPath joins nothing to its end; never set */
+    /* 0x50 */ bool ownsPoints;   /* the destructor frees pointList */
+    /* 0x51 */ bool noStartJoint; /* TryJoinPath joins nothing to its start; never set */
+    /* 0x52 */ bool noEndJoint;   /* TryJoinPath joins nothing to its end; never set */
 
     /* Takes the flags, the id and the box from points (USA 0x8001995C). With owned the destructor
      * frees points with FreeMemory. startDistance is only set by PathGroup::UpdateStartDistances,
      * which the path manager calls for groups without a branch. */
-    PathData(const PathPointList *points, u8 owned);
+    PathData(const PathPointList *points, bool owned);
     ~PathData();
     /* Path data come from AllocateMemory (USA 0x80019394); the deleting destructor (USA 0x8001977C)
      * frees them with FreeMemory. */
@@ -223,13 +225,13 @@ struct PathData {
     PathPoint *GetPoint(int index);
     /* The segment index counted from the start of the travel direction: index, or the index from
      * the last segment when reversed. */
-    int GetSegmentIndex(int index, u8 reversed);
+    int GetSegmentIndex(int index, bool reversed);
     /* Fills pointDistances. */
     void BuildCumulativeDistances();
     /* Point index in travel order and back: count - 1 - index when reversed. The two bodies are
      * identical; which one converts which way is inferred from their use in StepForwardSegment. */
-    int ToTravelPointIndex(int index, u8 reversed);
-    int FromTravelPointIndex(int index, u8 reversed);
+    int ToTravelPointIndex(int index, bool reversed);
+    int FromTravelPointIndex(int index, bool reversed);
 };
 CHECK_SIZEOF(PathData, 0x54);
 
@@ -251,7 +253,7 @@ class PathCtrl {
 
     PathCtrl()
         : m_pointIndex(0), m_fraction(0.0f), m_jointOwner(0), m_branchCallbackArg(0),
-          m_reversed(0) {}
+          m_reversed(false) {}
     ~PathCtrl();
 
     void SetBranchCallback(const BranchCallback &cb) {
@@ -283,10 +285,11 @@ class PathCtrl {
     /* The rotation at the point where it stands; between two points that of the first one, or with
      * blend the one in between. Travelling backwards turns the y angle by pi, wrapped back into
      * range. unused is not read; AdvanceAlongPath passes its direction. */
-    Angle3 GetRotation(u8 blend, int unused);
+    Angle3 GetRotation(bool blend, PathDirection unused);
     /* Goes to the point of the group that is nearest to pos (PathGroup::FindNearestPoint). Returns
      * false when there is none within radius and when there is no group. */
-    bool MoveToNearestPoint(const Vector3 *pos, const Vector3 *dir, int *outDir, float radius);
+    bool MoveToNearestPoint(const Vector3 *pos, const Vector3 *dir, PathDirection *outDir,
+                            float radius);
     /* The path, null when it does not exist any more. The pointer stays valid only while its group
      * keeps the path. */
     PathData *GetData() const {
@@ -327,12 +330,12 @@ class PathCtrl {
      *
      * The path must exist and have a joint at its end, which the callers test. Without a callback
      * the paths of the joints there must exist, too. */
-    boost::weak_ptr<PathData> GetEndJointPath(u8 *reversed);
+    boost::weak_ptr<PathData> GetEndJointPath(bool *reversed);
     /* The same for the path before the start of this one, which must have a joint there. */
-    boost::weak_ptr<PathData> GetStartJointPath(u8 *reversed);
+    boost::weak_ptr<PathData> GetStartJointPath(bool *reversed);
     /* The paths that come before and after this one in the direction of travel. */
-    boost::weak_ptr<PathData> GetPrevPath(u8 *reversed);
-    boost::weak_ptr<PathData> GetNextPath(u8 *reversed);
+    boost::weak_ptr<PathData> GetPrevPath(bool *reversed);
+    boost::weak_ptr<PathData> GetNextPath(bool *reversed);
     /* Goes back to the end of the previous segment, from the first one onto the previous path.
      * Returns true when there is none; it then goes to the first point. With m_reversed set the
      * original makes m_fraction 1 there too, which is beyond the last point of the list. */
@@ -341,17 +344,17 @@ class PathCtrl {
      * when there is none; it then goes to the last point. With m_reversed set the original makes
      * m_fraction 1 there too, which is the point before the last one. */
     bool StepForwardSegment();
-    /* Walks distance along the path (backwards when it is negative, and the other way round with
-     * direction 1) and returns the joints of the first end that has several; out, when not null,
-     * receives the place. A single joint leads the walk on to its path. Null when there is no such
-     * end within distance, and when the walk stops before at an end without a joint or at a joint
-     * whose path is gone. */
-    JointPathList *FindJointsAhead(float distance, int direction, Vector3 *out);
+    /* Walks distance along the path (against the direction of travel when it is negative, and the
+     * other way round with PATH_DIRECTION_BACKWARD) and returns the joints of the first end that
+     * has several; out, when not null, receives the place. A single joint leads the walk on to its
+     * path. Null when there is no such end within distance, and when the walk stops before at an
+     * end without a joint or at a joint whose path is gone. */
+    JointPathList *FindJointsAhead(float distance, PathDirection direction, Vector3 *out);
     /* Returns a new list, which the caller deletes: the joints of FindJointsAhead, followed by the
      * joints of the first joined path that lead back to this one. Null without a path or joints.
      * When the first joined path is gone, the result is null too, and as in the original the new
      * list is lost. */
-    JointPathList *CollectBranchJoints(float distance, int direction, Vector3 *out);
+    JointPathList *CollectBranchJoints(float distance, PathDirection direction, Vector3 *out);
     /* Goes to a segment, counted in the direction of travel. Past the last one it changes to the
      * next path unless stayOnPath is set. As in the original only backward travel (m_reversed) does
      * so, and it looks for a joint at the end of the path although the next path then comes from
@@ -363,9 +366,9 @@ class PathCtrl {
         }
         if (m_reversed && index == data->GetPointCount() - 1) {
             if (data->endJoints.size() > 0 && !stayOnPath) {
-                u8 reversed;
+                bool reversed;
                 m_data = GetNextPath(&reversed);
-                m_reversed = m_reversed ^ reversed;
+                m_reversed ^= reversed;
                 SetTravelSegmentIndex(0, false);
                 return;
             }
@@ -394,7 +397,7 @@ class PathCtrl {
     /* 0x2C */ JointPathData m_endJoint;
     /* 0x44 */ CallbackHolder<JointPathData *, BranchCallBackParam &> m_branchCallback;
     /* 0x50 */ int m_branchCallbackArg; /* always 0 */
-    /* 0x54 */ u8 m_reversed;           /* travels from the last point towards the first */
+    /* 0x54 */ bool m_reversed;         /* travels from the last point towards the first */
 };
 CHECK_SIZEOF(PathCtrl, 0x58);
 
@@ -426,21 +429,20 @@ class PathManager
      * path stays as it is. id is unsigned: the function compares it with cmplw, and FootingMovable
      * converts its float "path id" for it with __cvt_fp2unsigned. */
     bool SelectPathByNumber(SonicteamUSA::System::PathCtrl *path, u32 id);
-    /* Moves path by distance in its direction of travel, or against it when direction is 1; a
-     * negative distance turns that round. The new place is stored in position and, when it is not
-     * null, in rotation, which is blended between the points when blend is set. Returns true when
-     * the path ended before the distance was used up (reaching an end exactly returns false), and
-     * when path has no path: position and rotation then become zero, and neither may be null.
-     *
-     * The byte type of blend is inferred: it goes to GetRotation unchanged, which tests only its
-     * low byte (clrlwi.), and the callers pass 0, 1 or a loaded byte. */
-    bool AdvanceAlongPath(SonicteamUSA::System::PathCtrl *path, float distance, int direction,
-                          Vector3 *position, Angle3 *rotation, u8 blend);
+    /* Moves path by distance in its direction of travel, or against it with
+     * PATH_DIRECTION_BACKWARD; a negative distance turns that round. The new place is stored in
+     * position and, when it is not null, in rotation, which is blended between the points when
+     * blend is set. Returns true when the path ended before the distance was used up (reaching an
+     * end exactly returns false), and when path has no path: position and rotation then become
+     * zero, and neither may be null. */
+    bool AdvanceAlongPath(SonicteamUSA::System::PathCtrl *path, float distance,
+                          PathDirection direction, Vector3 *position, Angle3 *rotation, bool blend);
     /* Puts path on the point of all paths that is nearest to pos and returns whether there is one
      * within radius (at any distance when radius is 0). A path counts only when filter is null or
-     * returns true for its flags and arg. outDir is set as by PathGroup::FindNearestPoint. */
+     * returns true for its flags and arg. outDir is set as by PathGroup::FindNearestPoint, and path
+     * then travels from the first point towards the last (m_reversed is cleared). */
     bool FindNearestPath(SonicteamUSA::System::PathCtrl *path, const Vector3 *pos, float radius,
-                         const Vector3 *dir, int *outDir,
+                         const Vector3 *dir, PathDirection *outDir,
                          bool (*filter)(const PathFilterRecord *record), int arg);
     /* Creates a path from points; the path's destructor frees them when ownsPoints is set. A path
      * with PATH_FLAG_JOINT is joined to the groups whose paths it meets. When it meets none it gets
@@ -448,7 +450,7 @@ class PathManager
      * on the start of the group's first path. Returns the group. */
     SonicteamUSA::System::PathGroup *RegisterPath(SonicteamUSA::System::PathPointList *points,
                                                   SonicteamUSA::System::PathCtrl *path,
-                                                  u8 ownsPoints);
+                                                  bool ownsPoints);
     /* Calls LoadTransformedPath for each path of the null-terminated list resources that filter
      * accepts (all when filter is null), then updates the start distances of the groups without a
      * branch and the joint rotations of all groups. */

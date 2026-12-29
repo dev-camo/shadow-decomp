@@ -117,8 +117,8 @@ PathControl::PathControl(const boost::weak_ptr<CharInfo> &charInfo)
     ResetRoutes();
     SetupPath();
     if (boost::shared_ptr<CharInfo> info = charInfo.lock()) {
-        PathManager::Instance()->AdvanceAlongPath(&m_path, 0.0f, 0, &info->m_position,
-                                                  &info->m_rotation, 0);
+        PathManager::Instance()->AdvanceAlongPath(&m_path, 0.0f, PATH_DIRECTION_FORWARD,
+                                                  &info->m_position, &info->m_rotation, false);
         info->m_rotation.y += s_yawOffset;
     }
     m_flags.Reset(FLAG_TURNING);
@@ -136,7 +136,8 @@ bool PathControl::SetupPath() {
         m_path.MoveToStart();
         Vector3 position;
         Angle3 rotation;
-        PathManager::Instance()->AdvanceAlongPath(&m_path, m_distance, 0, &position, &rotation, 0);
+        PathManager::Instance()->AdvanceAlongPath(&m_path, m_distance, PATH_DIRECTION_FORWARD,
+                                                  &position, &rotation, false);
         m_targetYaw = rotation.y + s_yawOffset;
         return true;
     }
@@ -147,8 +148,8 @@ bool PathControl::Update(const boost::weak_ptr<CharInfo> &charInfo) {
     if (boost::shared_ptr<CharInfo> info = charInfo.lock()) {
         if (m_flags.Test(FLAG_PLACE_AT_DISTANCE)) {
             m_path.MoveToStart();
-            PathManager::Instance()->AdvanceAlongPath(&m_path, m_distance, 0, &info->m_position,
-                                                      &info->m_rotation, 0);
+            PathManager::Instance()->AdvanceAlongPath(&m_path, m_distance, PATH_DIRECTION_FORWARD,
+                                                      &info->m_position, &info->m_rotation, false);
             info->m_rotation.y += s_yawOffset;
             m_targetYaw = info->m_rotation.y;
             m_flags.Reset(FLAG_PLACE_AT_DISTANCE);
@@ -159,8 +160,8 @@ bool PathControl::Update(const boost::weak_ptr<CharInfo> &charInfo) {
                 m_flags.Reset(FLAG_TURNING);
             }
             Angle3 rotation;
-            return PathManager::Instance()->AdvanceAlongPath(&m_path, 0.0f, 0, &info->m_position,
-                                                             &rotation, 0);
+            return PathManager::Instance()->AdvanceAlongPath(&m_path, 0.0f, PATH_DIRECTION_FORWARD,
+                                                             &info->m_position, &rotation, false);
         } else {
             if (!fn_80169CD0()) {
                 if (m_targetSpeed > m_speed) {
@@ -178,8 +179,8 @@ bool PathControl::Update(const boost::weak_ptr<CharInfo> &charInfo) {
             }
             m_path.MoveToStart();
             Angle3 rotation;
-            bool ended = PathManager::Instance()->AdvanceAlongPath(&m_path, m_distance, 0,
-                                                                   &info->m_position, &rotation, 0);
+            bool ended = PathManager::Instance()->AdvanceAlongPath(
+                &m_path, m_distance, PATH_DIRECTION_FORWARD, &info->m_position, &rotation, false);
             rotation.y += s_yawOffset;
             if (std::fabs(rotation.y - info->m_rotation.y) >= s_turnThreshold) {
                 m_flags.Set(FLAG_TURNING);
@@ -214,8 +215,8 @@ bool PathControl::NextRoute(const boost::weak_ptr<CharInfo> &charInfo) {
     } else {
         m_flags.Reset(FLAG_TURNING);
         if (boost::shared_ptr<CharInfo> info = charInfo.lock()) {
-            PathManager::Instance()->AdvanceAlongPath(&m_path, 0.0f, 0, &info->m_position,
-                                                      &info->m_rotation, 0);
+            PathManager::Instance()->AdvanceAlongPath(&m_path, 0.0f, PATH_DIRECTION_FORWARD,
+                                                      &info->m_position, &info->m_rotation, false);
             info->m_rotation.y += s_yawOffset;
         }
     }

@@ -125,8 +125,9 @@ bool PathControl::Update(float dt, boost::weak_ptr<CharInfo> charInfo) {
         }
         m_distance += step;
         m_path.MoveToStart();
-        return PathManager::Instance()->AdvanceAlongPath(&m_path, m_distance, 0, &info->m_position,
-                                                         &info->m_rotation, 1);
+        return PathManager::Instance()->AdvanceAlongPath(&m_path, m_distance,
+                                                         PATH_DIRECTION_FORWARD, &info->m_position,
+                                                         &info->m_rotation, true);
     }
     return false;
 }

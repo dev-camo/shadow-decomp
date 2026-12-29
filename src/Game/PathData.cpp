@@ -24,7 +24,7 @@ Plane g_zeroPlane(g_zeroVector, g_zeroVector);
 SonicteamUSA::System::PathGroup::PathGroup(boost::shared_ptr<PathData> path)
     : length(path->pointList->length), boxHigh(path->boxHigh), boxLow(path->boxLow),
       startPath(path), endPath(path) {
-    hasBranch = 0;
+    hasBranch = false;
     path->group = this;
     paths.push_back(path);
     if (path->pointList->name != 0) {
@@ -92,7 +92,7 @@ void SonicteamUSA::System::PathGroup::JoinPaths(boost::shared_ptr<PathData> from
                                                 bool reversed) {
     if (fromStart) {
         if (from->startJoints.size() > 0) {
-            hasBranch = 1;
+            hasBranch = true;
         }
         bool toIsJoined = to->startJoints.size() > 0 || to->endJoints.size() > 0;
         if (reversed) {
@@ -128,7 +128,7 @@ void SonicteamUSA::System::PathGroup::JoinPaths(boost::shared_ptr<PathData> from
         }
     } else {
         if (from->endJoints.size() > 0) {
-            hasBranch = 1;
+            hasBranch = true;
         }
         bool toIsJoined = to->startJoints.size() > 0 || to->endJoints.size() > 0;
         if (reversed) {
@@ -184,7 +184,7 @@ void SonicteamUSA::System::PathGroup::JoinPaths(boost::shared_ptr<PathData> from
 }
 
 bool SonicteamUSA::System::PathGroup::FindNearestPoint(PathCtrl *path, const Vector3 *pos,
-                                                       const Vector3 *dir, int *outDir,
+                                                       const Vector3 *dir, PathDirection *outDir,
                                                        float radius) {
     boost::shared_ptr<PathData> best;
     float bestFraction = 0.0f;
@@ -307,9 +307,9 @@ bool SonicteamUSA::System::PathGroup::FindNearestPoint(PathCtrl *path, const Vec
                                 end->position.y - start->position.y,
                                 end->position.z - start->position.z);
                 if (Dot(segment, *dir) >= 0.0f) {
-                    *outDir = 0;
+                    *outDir = PATH_DIRECTION_FORWARD;
                 } else {
-                    *outDir = 1;
+                    *outDir = PATH_DIRECTION_BACKWARD;
                 }
             }
             return true;
@@ -352,7 +352,7 @@ void SonicteamUSA::System::PathGroup::ComputeJointRotation(boost::shared_ptr<Pat
     } else {
         path.SetTravelSegmentIndex(data->GetPointCount() - 1, true);
     }
-    Angle3 from = path.GetRotation(0, 0);
+    Angle3 from = path.GetRotation(false, PATH_DIRECTION_FORWARD);
     if (!atStart) {
         /* Seen from the path's end the heading is turned round, kept within -pi to pi. */
         from.y += g_pi;
@@ -362,14 +362,14 @@ void SonicteamUSA::System::PathGroup::ComputeJointRotation(boost::shared_ptr<Pat
     }
     path.m_data = joint.data;
     path.m_fraction = 0.0f;
-    u8 reversed = !atStart;
-    if (reversed ^ joint.reversed) {
+    bool fromEnd = !atStart;
+    if (fromEnd ^ joint.reversed) {
         path.SetTravelSegmentIndex(0, true);
     } else {
         path.SetTravelSegmentIndex(path.m_data.lock()->GetPointCount() - 1, true);
     }
-    Angle3 to = path.GetRotation(0, 0);
-    if (reversed ^ joint.reversed) {
+    Angle3 to = path.GetRotation(false, PATH_DIRECTION_FORWARD);
+    if (fromEnd ^ joint.reversed) {
         to.y += g_pi;
         if (to.y > g_pi) {
             to.y -= 2.0f * g_pi;
@@ -390,10 +390,10 @@ void *SonicteamUSA::System::PathGroup::operator new(size_t size) {
     return AllocateMemory(size, HEAP_ETC);
 }
 
-SonicteamUSA::System::PathData::PathData(const PathPointList *points, u8 owned)
+SonicteamUSA::System::PathData::PathData(const PathPointList *points, bool owned)
     : flags(points->flags), id(points->id), boxHigh(ToVector3(&points->boxHigh)),
       boxLow(ToVector3(&points->boxLow)), pointList(points), group(0), ownsPoints(owned),
-      noStartJoint(0), noEndJoint(0) {}
+      noStartJoint(false), noEndJoint(false) {}
 
 SonicteamUSA::System::PathData::~PathData() {
     if (ownsPoints) {
@@ -504,18 +504,18 @@ u32 SonicteamUSA::System::JointPathData::GetFlags() const {
     return data.expired() ? 0 : data.lock()->flags;
 }
 
-void SonicteamUSA::System::JointPathData::AttachPath(PathCtrl *path, int *outDir) {
+void SonicteamUSA::System::JointPathData::AttachPath(PathCtrl *path, PathDirection *outDir) {
     PathCtrl target;
     target.m_data = data;
     if (atStart) {
         target.SetTravelSegmentIndex(0, true);
-        *outDir = 0;
+        *outDir = PATH_DIRECTION_FORWARD;
     } else {
         if (data.expired()) {
             return;
         }
         target.SetTravelSegmentIndex(data.lock()->GetPointCount() - 1, true);
-        *outDir = 1;
+        *outDir = PATH_DIRECTION_BACKWARD;
     }
     *path = target;
 }

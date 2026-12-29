@@ -111,7 +111,7 @@ static void OnHitChar(boost::shared_ptr<CharInfo> hit, void *arg) {
         }
 
         SonicteamUSA::System::PathCtrl pathCtrl;
-        int direction;
+        PathDirection direction;
 
         Vector3 forward = g_zeroVector;
         fn_801F8040(&forward.x, &forward.z, context->m_owner->m_charInfo->m_rotation.y, -1.0f);

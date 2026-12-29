@@ -37,9 +37,9 @@ void Unk801A6844::fn_801A6688(const Vector3 *position, const Angle3 &rotation, i
     m_path.MoveToStart();
     field_0x58 = m_path.GetLength();
     if (reversed == 0) {
-        field_0x5C = 0;
+        field_0x5C = PATH_DIRECTION_FORWARD;
     } else {
-        field_0x5C = 1;
+        field_0x5C = PATH_DIRECTION_BACKWARD;
     }
     field_0x60.Clear();
 }
@@ -54,13 +54,13 @@ void Unk801A6844::fn_801A6648() {
 bool Unk801A6844::fn_801A6588(float distance, Vector3 *position, Angle3 *rotation) {
     bool result = false;
     if (m_path.IsValid()) {
-        if (field_0x5C == 0) {
+        if (field_0x5C == PATH_DIRECTION_FORWARD) {
             m_path.MoveToStart();
         } else {
             m_path.MoveToEnd();
         }
         result = PathManager::Instance()->AdvanceAlongPath(&m_path, distance, field_0x5C, position,
-                                                           rotation, 1);
+                                                           rotation, true);
         if (rotation != 0) {
             Matrix34 matrix;
             matrix.SetIdentity();
