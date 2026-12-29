@@ -415,7 +415,7 @@ BlackDoomCtrlUnit_Disk::BlackDoomCtrlUnit_Disk(BlackDoomVarParam *param, const V
     m_effectOffset.y = -25.0f;
     m_velocity.y = -speed;
     AudioManager::Instance()->Play(SE_ZG050_FIREBALL1, &m_position, 0, SE_OPTION_POSITION);
-    fn_80280B68();
+    UpdateMatrices();
     m_radius = 25.0f;
     m_landed = 0;
 
@@ -463,7 +463,7 @@ bool BlackDoomCtrlUnit_Disk::Update(float arg) {
         m_velocity.y = 0.0f;
     }
     m_previousPosition = m_position;
-    fn_80280B68();
+    UpdateMatrices();
 
     Line segment(previous, m_position);
     CollisionResultList *hits = CollisionManagerSingleton::Instance()->FindHits(
@@ -513,7 +513,7 @@ bool BlackDoomCtrlUnit_Disk::Update(float arg) {
     return false;
 }
 
-void BlackDoomCtrlUnit_Disk::fn_80280B68() {
+void BlackDoomCtrlUnit_Disk::UpdateMatrices() {
     float heading = std::atan2(-m_velocity.x, -m_velocity.z);
     m_matrix = g_identityMatrix;
     m_matrix.Translate(m_position);
