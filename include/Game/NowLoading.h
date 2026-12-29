@@ -48,7 +48,7 @@ class CNowLoadingThread : public Task {
 CHECK_SIZEOF(CNowLoadingThread, 0x40);
 
 /* The task that shows and hides the loading screen (class name from RTTI; task name
- * "NowLoadingTask"). fn_801E2234 creates the only one; the constructor stores it in a static
+ * "NowLoadingTask"). InitializeGame creates the only one; the constructor stores it in a static
  * pointer that IsShown, Hide and Show read. Show requests the screen and Hide hides it; Update acts
  * on the requests, which keeps the task suspended (FLAG_SUSPENDED) while there is nothing to do.
  * Show, Hide and IsShown use cdecl in the North American Xbox release (0x597F0, 0x59840 and

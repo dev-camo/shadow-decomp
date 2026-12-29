@@ -10,11 +10,11 @@ WaitInitialize::WaitInitialize() {
 
 WaitInitialize::~WaitInitialize() {}
 
-bool WaitInitialize::UnkSlot1() {
+bool WaitInitialize::Initialize() {
     return true;
 }
 
-int WaitInitialize::UnkSlot2() {
+int WaitInitialize::Update() {
     m_frameCount++;
     if (m_frameCount > 30) {
         UnkObject_801E59B8::Mode mode = UnkObject_801E59B8::Instance()->GetStartMode(0);
@@ -25,8 +25,8 @@ int WaitInitialize::UnkSlot2() {
     return 0;
 }
 
-bool WaitInitialize::UnkSlot3() {
+bool WaitInitialize::Finalize() {
     return true;
 }
 
-void WaitInitialize::UnkSlot4() {}
+void WaitInitialize::RequestExit() {}

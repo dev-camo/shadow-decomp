@@ -5,7 +5,7 @@
 #include "layout_check.h"
 
 /* AudioManagerTask (class name from RTTI, base Task): the task whose Update passes the frame time
- * to the audio manager (AudioManager::Update). fn_801E2234 creates it. */
+ * to the audio manager (AudioManager::Update). InitializeGame creates it. */
 class AudioManagerTask : public Task {
   public:
     AudioManagerTask(Task *parent);

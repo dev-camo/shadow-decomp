@@ -117,18 +117,18 @@ class Manager : public GameSystem {
      * leaves m_currentMode and s_currentMode unchanged. For the modes MODE_ONCE to MODE_FLASHBACK,
      * clears m_phase, records m_currentMode / s_currentMode / g_gameState.sequence, and replaces
      * m_phase with a newly allocated StageSequence::*::Phase; if that allocation fails, m_phase
-     * remains empty even though the mode was recorded and this slot returns true, causing UnkSlot2
-     * to return 1 and end this GameSystem on the frame-loop path. Any other s_nextMode value leaves
+     * remains empty even though the mode was recorded and this slot returns true, causing Update to
+     * return 1 and end this GameSystem on the frame-loop path. Any other s_nextMode value leaves
      * m_phase and the recorded modes unchanged. */
-    virtual bool UnkSlot1();
+    virtual bool Initialize();
     /* Returns 0 when m_phase is non-null and m_phase->Update() returns true; otherwise returns
      * 1. */
-    virtual int UnkSlot2();
+    virtual int Update();
     /* Resets s_nextMode to MODE_NONE, requests MODE_ADVERTISE via
      * UnkObject_801E59B8::Instance()->SelectStartMode(), and returns true. */
-    virtual bool UnkSlot3();
+    virtual bool Finalize();
     /* Calls m_phase->RequestExit() when m_phase is non-null. */
-    virtual void UnkSlot4();
+    virtual void RequestExit();
 
     /* Sets s_nextMode (USA 0x802CF1DC; name inferred). */
     static void SetNextMode(Mode mode);
