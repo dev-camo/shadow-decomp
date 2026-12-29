@@ -2,8 +2,8 @@
 #define GAME_DEBUGDISPBOX_H
 
 #include "Game/DebugDispBase.h"
+#include "Game/RangeBoxShape.h"
 #include "Game/RotateOrder.h"
-#include "Game/UnkBox_8002DBC8.h"
 #include "layout_check.h"
 
 namespace SonicteamUSA {
@@ -23,7 +23,7 @@ class DebugDispBox : public DebugDispBase {
     void Render(const Vector3 &center, const Vector3 &halfSize, const Angle3 &rotation,
                 const ColorARGB &color, RotateOrder order);
 
-    /* 0x08 */ UnkBox_8002DBC8 m_box;
+    /* 0x08 */ Range::RangeBoxShape m_box;
     /* 0x30 */ RotateOrder m_order;
 };
 CHECK_SIZEOF(DebugDispBox, 0x34);

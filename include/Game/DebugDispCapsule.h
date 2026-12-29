@@ -2,8 +2,8 @@
 #define GAME_DEBUGDISPCAPSULE_H
 
 #include "Game/DebugDispBase.h"
+#include "Game/RangeCapsuleShape.h"
 #include "Game/RotateOrder.h"
-#include "Game/UnkCapsule_80030A5C.h"
 #include "layout_check.h"
 
 namespace SonicteamUSA {
@@ -27,7 +27,7 @@ class DebugDispCapsule : public DebugDispBase {
     void Render(const Vector3 &center, float halfLength, float radius, const Angle3 &rotation,
                 const ColorARGB &color, RotateOrder order);
 
-    /* 0x08 */ UnkCapsule_80030A5C m_capsule;
+    /* 0x08 */ Range::RangeCapsuleShape m_capsule;
     /* 0x2C */ RotateOrder m_order;
 };
 CHECK_SIZEOF(DebugDispCapsule, 0x30);

@@ -11,11 +11,11 @@
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/CharaColliBodyCharInfo.h"
 #include "Game/CharaColliGeneralCharInfo.h"
-#include "Game/UnkBox_8002DBC8.h"
-#include "Game/UnkCapsule_80030A5C.h"
-#include "Game/UnkCylinder_80034854.h"
-#include "Game/UnkSphere_80035CEC.h"
-#include "Game/UnkRangeDesc_80037668.h"
+#include "Game/RangeBoxShape.h"
+#include "Game/RangeCapsuleShape.h"
+#include "Game/RangeCylinderShape.h"
+#include "Game/RangeSphereShape.h"
+#include "Game/RangeDesc.h"
 #include "Game/CharaColliGeneralBone.h"
 #include "Game/CharInfo.h"
 #include "Game/RangeBase.h"
@@ -28,6 +28,11 @@ using SonicteamUSA::System::Collision::CollisionDetail;
 using SonicteamUSA::System::Collision::CollisionFilter;
 using SonicteamUSA::System::Collision::CollisionHitInfo;
 using SonicteamUSA::System::Collision::CollisionResultIterator;
+using SonicteamUSA::System::Range::RangeBoxShape;
+using SonicteamUSA::System::Range::RangeCapsuleShape;
+using SonicteamUSA::System::Range::RangeCylinderShape;
+using SonicteamUSA::System::Range::RangeDesc;
+using SonicteamUSA::System::Range::RangeSphereShape;
 
 namespace SonicteamUSA {
 namespace System {
@@ -66,17 +71,15 @@ CharaColliManager::Create(const void *descs, const Vector3 &position, const Angl
                           RotateOrder order, int group, u16 id, boost::weak_ptr<CharInfo> owner) {
     /* Without shape data in its second entry the list has one range. The cast is repeated because a
      * local pointer changes the order of the argument registers. */
-    if (static_cast<const UnkRangeDesc_80037668 *>(descs)[1].shape.data == 0) {
-        boost::shared_ptr<CharaColliBase> collision(
-            new CharaColliBody(static_cast<const UnkRangeDesc_80037668 *>(descs), position,
-                               rotation, order, group, id, owner));
+    if (static_cast<const RangeDesc *>(descs)[1].shape.data == 0) {
+        boost::shared_ptr<CharaColliBase> collision(new CharaColliBody(
+            static_cast<const RangeDesc *>(descs), position, rotation, order, group, id, owner));
         collision->UnkSlot19(collision);
         Add(collision);
         return collision;
     } else {
-        boost::shared_ptr<CharaColliBase> collision(
-            new CharaColliGeneral(static_cast<const UnkRangeDesc_80037668 *>(descs), position,
-                                  rotation, order, group, id, owner));
+        boost::shared_ptr<CharaColliBase> collision(new CharaColliGeneral(
+            static_cast<const RangeDesc *>(descs), position, rotation, order, group, id, owner));
         collision->UnkSlot19(collision);
         Add(collision);
         return collision;
@@ -87,15 +90,15 @@ boost::shared_ptr<CharaColliBase> CharaColliManager::Create(boost::weak_ptr<Char
                                                             const void *descs, int group, u16 id) {
     /* Without shape data in its second entry the list has one range. The cast is repeated because a
      * local pointer changes the order of the argument registers. */
-    if (static_cast<const UnkRangeDesc_80037668 *>(descs)[1].shape.data == 0) {
-        boost::shared_ptr<CharaColliBase> collision(new CharaColliBodyCharInfo(
-            owner, static_cast<const UnkRangeDesc_80037668 *>(descs), group, id));
+    if (static_cast<const RangeDesc *>(descs)[1].shape.data == 0) {
+        boost::shared_ptr<CharaColliBase> collision(
+            new CharaColliBodyCharInfo(owner, static_cast<const RangeDesc *>(descs), group, id));
         collision->UnkSlot19(collision);
         Add(collision);
         return collision;
     } else {
-        boost::shared_ptr<CharaColliBase> collision(new CharaColliGeneralCharInfo(
-            owner, static_cast<const UnkRangeDesc_80037668 *>(descs), group, id));
+        boost::shared_ptr<CharaColliBase> collision(
+            new CharaColliGeneralCharInfo(owner, static_cast<const RangeDesc *>(descs), group, id));
         collision->UnkSlot19(collision);
         Add(collision);
         return collision;
@@ -105,8 +108,8 @@ boost::shared_ptr<CharaColliBase> CharaColliManager::Create(boost::weak_ptr<Char
 boost::shared_ptr<CharaColliBase>
 CharaColliManager::CreateGeneralBone(boost::weak_ptr<CharInfo> owner, const void *descs,
                                      _stMtnPlayWork *motion, int group, u16 id) {
-    boost::shared_ptr<CharaColliBase> collision(new CharaColliGeneralBone(
-        owner, static_cast<const UnkRangeDesc_80037668 *>(descs), motion, group, id));
+    boost::shared_ptr<CharaColliBase> collision(
+        new CharaColliGeneralBone(owner, static_cast<const RangeDesc *>(descs), motion, group, id));
     collision->UnkSlot19(collision);
     Add(collision);
     return collision;
@@ -115,11 +118,11 @@ CharaColliManager::CreateGeneralBone(boost::weak_ptr<CharInfo> owner, const void
 boost::shared_ptr<CharaColliBase>
 CharaColliManager::CreateSphere(const Vector3 &position, float radius, int flags, int group, u16 id,
                                 boost::weak_ptr<CharInfo> owner, const Vector3 &center) {
-    UnkSphere_80035CEC sphere(center, radius);
-    UnkRangeDesc_80037668 descs[2] = {{{0, 0}, 0, 0}};
+    RangeSphereShape sphere(center, radius);
+    RangeDesc descs[2] = {{{RANGE_SPHERE, 0}, 0, 0}};
     descs[0].shape.data = &sphere;
-    descs[0].field_0x8 = flags;
-    descs[0].field_0xC = id;
+    descs[0].flags = flags;
+    descs[0].id = id;
     return CharaColliManagerSingleton::Instance()->Create(descs, position, g_zeroRotation,
                                                           ROTATE_ORDER_XYZ, group, id, owner);
 }
@@ -128,11 +131,11 @@ boost::shared_ptr<CharaColliBase> CharaColliManager::CreateSphere(boost::weak_pt
                                                                   float radius, int flags,
                                                                   int group, u16 id,
                                                                   const Vector3 &center) {
-    UnkSphere_80035CEC sphere(center, radius);
-    UnkRangeDesc_80037668 descs[2] = {{{0, 0}, 0, 0}};
+    RangeSphereShape sphere(center, radius);
+    RangeDesc descs[2] = {{{RANGE_SPHERE, 0}, 0, 0}};
     descs[0].shape.data = &sphere;
-    descs[0].field_0x8 = flags;
-    descs[0].field_0xC = id;
+    descs[0].flags = flags;
+    descs[0].id = id;
     return CharaColliManagerSingleton::Instance()->Create(owner, descs, group, id);
 }
 
@@ -141,11 +144,11 @@ CharaColliManager::CreateBox(const Vector3 &position, const Vector3 &halfExtents
                              const Angle3 &rotation, RotateOrder order, int flags, int group,
                              u16 id, boost::weak_ptr<CharInfo> owner, const Vector3 &center,
                              const Angle3 &shapeRotation, RotateOrder shapeOrder) {
-    UnkBox_8002DBC8 box(center, halfExtents, shapeRotation, shapeOrder);
-    UnkRangeDesc_80037668 descs[2] = {{{1, 0}, 0, 0}};
+    RangeBoxShape box(center, halfExtents, shapeRotation, shapeOrder);
+    RangeDesc descs[2] = {{{RANGE_BOX, 0}, 0, 0}};
     descs[0].shape.data = &box;
-    descs[0].field_0x8 = flags;
-    descs[0].field_0xC = id;
+    descs[0].flags = flags;
+    descs[0].id = id;
     return CharaColliManagerSingleton::Instance()->Create(descs, position, rotation, order, group,
                                                           id, owner);
 }
@@ -154,11 +157,11 @@ boost::shared_ptr<CharaColliBase>
 CharaColliManager::CreateBox(boost::weak_ptr<CharInfo> owner, const Vector3 &halfExtents, int flags,
                              int group, u16 id, const Vector3 &center, const Angle3 &shapeRotation,
                              RotateOrder shapeOrder) {
-    UnkBox_8002DBC8 box(center, halfExtents, shapeRotation, shapeOrder);
-    UnkRangeDesc_80037668 descs[2] = {{{1, 0}, 0, 0}};
+    RangeBoxShape box(center, halfExtents, shapeRotation, shapeOrder);
+    RangeDesc descs[2] = {{{RANGE_BOX, 0}, 0, 0}};
     descs[0].shape.data = &box;
-    descs[0].field_0x8 = flags;
-    descs[0].field_0xC = id;
+    descs[0].flags = flags;
+    descs[0].id = id;
     return CharaColliManagerSingleton::Instance()->Create(owner, descs, group, id);
 }
 
@@ -166,11 +169,11 @@ boost::shared_ptr<CharaColliBase> CharaColliManager::CreateCylinder(
     const Vector3 &position, const Angle3 &rotation, RotateOrder order, int flags, int group,
     u16 id, boost::weak_ptr<CharInfo> owner, const Vector3 &center, const Angle3 &shapeRotation,
     RotateOrder shapeOrder, float halfLength, float radius) {
-    UnkCylinder_80034854 cylinder(center, shapeRotation, shapeOrder, halfLength, radius);
-    UnkRangeDesc_80037668 descs[2] = {{{3, 0}, 0, 0}};
+    RangeCylinderShape cylinder(center, shapeRotation, shapeOrder, halfLength, radius);
+    RangeDesc descs[2] = {{{RANGE_CYLINDER, 0}, 0, 0}};
     descs[0].shape.data = &cylinder;
-    descs[0].field_0x8 = flags;
-    descs[0].field_0xC = id;
+    descs[0].flags = flags;
+    descs[0].id = id;
     return CharaColliManagerSingleton::Instance()->Create(descs, position, rotation, order, group,
                                                           id, owner);
 }
@@ -179,11 +182,11 @@ boost::shared_ptr<CharaColliBase>
 CharaColliManager::CreateCylinder(boost::weak_ptr<CharInfo> owner, float halfLength, float radius,
                                   int flags, int group, u16 id, const Vector3 &center,
                                   const Angle3 &shapeRotation, RotateOrder shapeOrder) {
-    UnkCylinder_80034854 cylinder(center, shapeRotation, shapeOrder, halfLength, radius);
-    UnkRangeDesc_80037668 descs[2] = {{{3, 0}, 0, 0}};
+    RangeCylinderShape cylinder(center, shapeRotation, shapeOrder, halfLength, radius);
+    RangeDesc descs[2] = {{{RANGE_CYLINDER, 0}, 0, 0}};
     descs[0].shape.data = &cylinder;
-    descs[0].field_0x8 = flags;
-    descs[0].field_0xC = id;
+    descs[0].flags = flags;
+    descs[0].id = id;
     return CharaColliManagerSingleton::Instance()->Create(owner, descs, group, id);
 }
 
@@ -192,11 +195,11 @@ CharaColliManager::CreateCapsule(const Vector3 &position, const Angle3 &rotation
                                  int flags, int group, u16 id, boost::weak_ptr<CharInfo> owner,
                                  const Vector3 &center, const Angle3 &shapeRotation,
                                  RotateOrder shapeOrder, float halfLength, float radius) {
-    UnkCapsule_80030A5C capsule(center, shapeRotation, shapeOrder, halfLength, radius);
-    UnkRangeDesc_80037668 descs[2] = {{{2, 0}, 0, 0}};
+    RangeCapsuleShape capsule(center, shapeRotation, shapeOrder, halfLength, radius);
+    RangeDesc descs[2] = {{{RANGE_CAPSULE, 0}, 0, 0}};
     descs[0].shape.data = &capsule;
-    descs[0].field_0x8 = flags;
-    descs[0].field_0xC = id;
+    descs[0].flags = flags;
+    descs[0].id = id;
     return CharaColliManagerSingleton::Instance()->Create(descs, position, rotation, order, group,
                                                           id, owner);
 }
@@ -205,12 +208,12 @@ boost::shared_ptr<CharaColliBase>
 CharaColliManager::CreateCapsule(boost::weak_ptr<CharInfo> owner, int flags, int group, u16 id,
                                  const Vector3 &center, const Angle3 &shapeRotation,
                                  RotateOrder shapeOrder, float halfLength, float radius) {
-    UnkCapsule_80030A5C capsule(center, shapeRotation, shapeOrder, halfLength, radius);
+    RangeCapsuleShape capsule(center, shapeRotation, shapeOrder, halfLength, radius);
     /* One capsule shape and the end of the list. */
-    UnkRangeDesc_80037668 descs[2] = {{{2, 0}, 0, 0}};
+    RangeDesc descs[2] = {{{RANGE_CAPSULE, 0}, 0, 0}};
     descs[0].shape.data = &capsule;
-    descs[0].field_0x8 = flags;
-    descs[0].field_0xC = id;
+    descs[0].flags = flags;
+    descs[0].id = id;
     return CharaColliManagerSingleton::Instance()->Create(owner, descs, group, id);
 }
 
@@ -420,7 +423,7 @@ Vector3 CharaColliManager::GetHitPoint(const CollisionResult *result) {
         return result->GetDetail()->GetPoint();
     }
     if (result->m_range != 0) {
-        return result->m_range->field_0x4;
+        return result->m_range->m_position;
     }
     return g_zeroVector;
 }

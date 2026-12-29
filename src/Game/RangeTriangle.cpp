@@ -19,22 +19,21 @@ namespace SonicteamUSA {
 namespace System {
 namespace Range {
 
-/* The pool's blocks: a triangle with no owner at the zero vector, unlinked and not yet
- * computed. */
+/* A block of the pool: a triangle without an owner and without a normal, in no list. */
 RangeTriangle::RangeTriangle()
-    : RangeBase(-1, g_zeroVector, 0, 0, g_emptyOwner), m_poolPrev(0), m_poolNext(0), field_0x68(0) {
-}
+    : RangeBase(RANGE_TRIANGLE, g_zeroVector, 0, 0, g_emptyOwner), m_poolPrev(0), m_poolNext(0),
+      m_hasNormal(false) {}
 
 /* The range has no owner. The constructor reads triangle and the three vertices it points
  * to without checking for null. */
 RangeTriangle::RangeTriangle(const RpCollisionTriangle *triangle, u32 flags)
-    : RangeBase(-1, ToVector3(&triangle->point), flags, 0, g_emptyOwner),
-      field_0x5C(ToVector3(&triangle->normal)), field_0x68(1) {
+    : RangeBase(RANGE_TRIANGLE, ToVector3(&triangle->point), flags, 0, g_emptyOwner),
+      m_normal(ToVector3(&triangle->normal)), m_hasNormal(true) {
     for (int i = 0; i < 3; i++) {
         /* Matching workaround: this local lets MWCC share the address for the three stores.
          * Direct indexing adds two instructions and moving the pointer above the loop adds
          * one. Revisit if a direct copy keeps the stores at offsets 0x38, 0x3C and 0x40. */
-        RwV3d *vertices = field_0x38;
+        RwV3d *vertices = m_vertices;
         vertices[i] = *triangle->vertices[i];
     }
 }
@@ -58,74 +57,73 @@ void RangeTriangle::operator delete(void *pointer) {
 
 RangeTriangle::~RangeTriangle() {}
 
-Vector3 RangeTriangle::fn_80035F0C(int index) {
-    return ToVector3(&field_0x38[index]);
+Vector3 RangeTriangle::GetVertex(int index) {
+    return ToVector3(&m_vertices[index]);
 }
 
-/* The triangle's unit normal, computed from its vertices on first use when the constructor did
- * not copy one (the cross product of the edges from vertex 0 to vertices 1 and 2). */
-const Vector3 *RangeTriangle::fn_80035E2C() {
-    if (!field_0x68) {
-        Vector3 edge1 = fn_80035F0C(1) - fn_80035F0C(0);
-        Vector3 edge2 = fn_80035F0C(2) - fn_80035F0C(0);
-        field_0x5C = Cross(edge1, edge2).Normalized();
-        field_0x68 = 1;
+const Vector3 *RangeTriangle::GetNormal() {
+    if (!m_hasNormal) {
+        Vector3 edge1 = GetVertex(1) - GetVertex(0);
+        Vector3 edge2 = GetVertex(2) - GetVertex(0);
+        m_normal = Cross(edge1, edge2).Normalized();
+        m_hasNormal = true;
     }
-    return &field_0x5C;
+    return &m_normal;
 }
 
-bool RangeTriangle::UnkSlot13(const Sphere *sphere, Vector3 *motion, CollisionHitInfo *info) {
+bool RangeTriangle::SweepSphere(const Sphere *sphere, Vector3 *motion, CollisionHitInfo *info) {
     return false;
 }
 
-bool RangeTriangle::UnkSlot12(const Sphere &sphere, CollisionHitInfo *info) {
+bool RangeTriangle::TestSphere(const Sphere &sphere, CollisionHitInfo *info) {
     return false;
 }
 
-bool RangeTriangle::UnkSlot11(const Line *segment, CollisionHitInfo *info) {
+bool RangeTriangle::TestVerticalLine(const Line *segment, CollisionHitInfo *info) {
     return false;
 }
 
-bool RangeTriangle::UnkSlot10(const Line *segment, CollisionHitInfo *info) {
+bool RangeTriangle::TestLine(const Line *segment, CollisionHitInfo *info) {
     return false;
 }
 
 void RangeTriangle::UnkSlot22() {}
 
-bool RangeTriangle::UnkSlot17(RangeBase *other, CollisionHitInfo *info,
-                              CollisionHitInfo *otherInfo) {
+bool RangeTriangle::DetectIntersectionByMyMethods(RangeBase *other, CollisionHitInfo *info,
+                                                  CollisionHitInfo *otherInfo) {
     return false;
 }
 
-bool RangeTriangle::UnkSlot16(RangeBase *other) {
+bool RangeTriangle::DetectIntersectionByMyMethods(RangeBase *other) {
     return false;
 }
 
-void RangeTriangle::UnkSlot20() {}
+void RangeTriangle::UpdateBoundingRadius() {}
 
-void RangeTriangle::UnkSlot18(const Vector3 *position, const Angle3 *rotation, RotateOrder order) {}
+void RangeTriangle::SetTransform(const Vector3 *position, const Angle3 *rotation,
+                                 RotateOrder order) {}
 
-void RangeTriangle::UnkSlot19(const Matrix34 *matrix) {}
+void RangeTriangle::SetTransform(const Matrix34 *matrix) {}
 
-void RangeTriangle::UnkSlot8(float x, float y, float z) {}
+void RangeTriangle::SetSize(float x, float y, float z) {}
 
-void RangeTriangle::UnkSlot7(const Vector3 *vector) {}
+void RangeTriangle::Scale(const Vector3 *scale) {}
 
-void RangeTriangle::UnkSlot6(const Angle3 *rotation) {}
+void RangeTriangle::SetRotation(const Angle3 *rotation) {}
 
-void RangeTriangle::UnkSlot5(const Vector3 *center) {}
+void RangeTriangle::SetCenter(const Vector3 *center) {}
 
-void RangeTriangle::UnkSlot4(float *out0, float *out1, float *out2) {}
+void RangeTriangle::GetSize(float *x, float *y, float *z) {}
 
-const Angle3 *RangeTriangle::UnkSlot2() {
+const Angle3 *RangeTriangle::GetRotation() {
     return &g_zeroRotation;
 }
 
-Vector3 RangeTriangle::UnkSlot1() {
+Vector3 RangeTriangle::GetCenter() {
     return g_zeroVector;
 }
 
-Angle3 RangeTriangle::UnkSlot0() {
+Angle3 RangeTriangle::GetWorldRotation() {
     return g_zeroRotation;
 }
 

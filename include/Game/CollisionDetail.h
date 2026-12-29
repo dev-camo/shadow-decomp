@@ -11,7 +11,7 @@
 
 /* What part of a shape was hit (names inferred from what the tests store). An enumeration: the PS2
  * release (SLUS-21261) keeps it in one byte, the size of a small enumeration there (stored at
- * 0x29DEA0 by RangeCylinder::fn_80033960 and at 0x2BF1F4 by TestSphereTriangle, for example). */
+ * 0x29DEA0 by RangeCylinder::TestLineSide and at 0x2BF1F4 by TestSphereTriangle, for example). */
 enum CollisionHitKind {
     COLLISION_HIT_FACE = 0,
     COLLISION_HIT_EDGE = 1,

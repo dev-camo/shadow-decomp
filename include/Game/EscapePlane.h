@@ -120,8 +120,8 @@ class SetEscapePlane : public PathObject {
 
     /* The damage callback (name inferred). While m_hitTimer is not above 0, a Chaos Blast, a
      * bullet, a stick, a laser or an explosion takes its damage from m_health, sets m_hitTimer to
-     * 0.5 and keeps the id of the range that it hit in m_hitRangeId (field_0x20 of m_defenderRange,
-     * or 0 without a range). While m_health stays above 0 the result is ATTACK_RESULT_DAMAGED and
+     * 0.5 and keeps the id of the range that it hit in m_hitRangeId (m_id of m_defenderRange, or 0
+     * without a range). While m_health stays above 0 the result is ATTACK_RESULT_DAMAGED and
      * SE_Z8048_PLANEDAMAGE is played at the character info's position; otherwise the result is
      * ATTACK_RESULT_DESTROYED. Every other attack is blocked. */
     void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);

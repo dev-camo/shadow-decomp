@@ -2,7 +2,7 @@
 #define GAME_DEBUGDISPSPHERE_H
 
 #include "Game/DebugDispBase.h"
-#include "Game/UnkSphere_80035CEC.h"
+#include "Game/RangeSphereShape.h"
 #include "layout_check.h"
 
 namespace SonicteamUSA {
@@ -21,7 +21,7 @@ class DebugDispSphere : public DebugDispBase {
      * writes the matrix into that frame without checking either. */
     void Render(const Vector3 &center, const ColorARGB &color, float radius);
 
-    /* 0x08 */ UnkSphere_80035CEC m_sphere;
+    /* 0x08 */ Range::RangeSphereShape m_sphere;
 };
 CHECK_SIZEOF(DebugDispSphere, 0x18);
 

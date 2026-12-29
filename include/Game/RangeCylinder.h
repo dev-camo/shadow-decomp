@@ -3,137 +3,92 @@
 
 #include "Game/RangeBase.h"
 #include "Game/RotateOrder.h"
-#include "Game/UnkCylinder_80034854.h"
+#include "Game/RangeCylinderShape.h"
 #include "Game/CollisionDetail.h"
 #include "Game/CharaColliManager.h"
 #include "Game/Geometry.h"
 #include "layout_check.h"
 
-struct UnkRangeDesc_80037668;
-
 namespace SonicteamUSA {
 namespace System {
 namespace Range {
 
-/* RangeCylinder (class name from RTTI, with RangeBase as its base): the cylinder range that
- * CharaColliBase's factory creates for kind 3 (USA (GUPE8P) 0x800377D4, 0xD4 bytes). It keeps a
- * copy of its description's cylinder, the cylinder's world matrix and that matrix's inverse, and
- * its axis in world space as a segment and a direction. The virtual functions are declared in the
- * order of the vtable at 0x8051CBE4, with RangeBase's placeholder names. */
+struct RangeDesc;
+
+/* RangeCylinder (class name from RTTI, with RangeBase as its base): the range that
+ * CharaColliBase::CreateRange makes for RANGE_CYLINDER. It keeps a copy of its description's shape,
+ * the shape's world matrix and that matrix's inverse, and its axis in the world. The virtual
+ * functions are declared in the order of the vtable (USA (GUPE8P) 0x8051CBE4); RangeBase describes
+ * them. */
 class RangeCylinder : public RangeBase {
   public:
-    /* Passes 3 (the cylinder kind), position, the description's two words and owner to RangeBase,
-     * copies the cylinder that desc.shape.data points to, then calls UnkSlot21, UnkSlot18
-     * (position, rotation, order) and UnkSlot20 (0x80034730; parameter names inferred).
-     * desc.shape.data must point to a UnkCylinder_80034854, unchecked. */
-    RangeCylinder(const UnkRangeDesc_80037668 &desc, const Vector3 *position,
-                  const Angle3 *rotation, RotateOrder order,
-                  boost::weak_ptr<CharaColli::CharaColliBase> owner);
+    /* desc.shape.data must point to a RangeCylinderShape, unchecked. */
+    RangeCylinder(const RangeDesc &desc, const Vector3 *position, const Angle3 *rotation,
+                  RotateOrder order, boost::weak_ptr<CharaColli::CharaColliBase> owner);
 
-    /* The world matrix's rotation angles, in the owner's rotate order after calling the owner's
-     * UnkSlot29, or in the cylinder's own order when the owner no longer exists. */
-    virtual Angle3 UnkSlot0();
-    /* The cylinder's centre as a vector. */
-    virtual Vector3 UnkSlot1();
-    /* The cylinder's rotation. */
-    virtual const Angle3 *UnkSlot2();
-    /* The cylinder's rotate order (name inferred). */
+    virtual Angle3 GetWorldRotation();
+    virtual Vector3 GetCenter();
+    virtual const Angle3 *GetRotation();
     virtual RotateOrder GetRotateOrder();
-    /* Stores the radius through out0 and the half length through out2, each when not null; out1
-     * is not used. */
-    virtual void UnkSlot4(float *out0, float *out1, float *out2);
-    /* Converts center into the cylinder, calls UnkSlot21 and, when the owner still exists,
-     * UnkSlot18 with the owner's position, rotation and order. center must be non-null,
-     * unchecked. */
-    virtual void UnkSlot5(const Vector3 *center);
-    /* Copies rotation into the cylinder, calls UnkSlot21 and, when the owner still exists,
-     * UnkSlot18 with the owner's position, rotation and order. rotation must be non-null,
-     * unchecked. */
-    virtual void UnkSlot6(const Angle3 *rotation);
-    /* Multiplies the centre by vector component by component (through UnkSlot5), updates the
-     * world placement, then scales the radius by vector's x and the half length by its z
-     * (through UnkSlot8). vector must be non-null, unchecked. */
-    virtual void UnkSlot7(const Vector3 *vector);
-    /* Sets the radius to x and the half length to z (y is not used), then calls UnkSlot20. */
-    virtual void UnkSlot8(float x, float y, float z);
+    virtual void GetSize(float *x, float *y, float *z);
+    virtual void SetCenter(const Vector3 *center);
+    virtual void SetRotation(const Angle3 *rotation);
+    virtual void Scale(const Vector3 *scale);
+    virtual void SetSize(float x, float y, float z);
     virtual ~RangeCylinder();
-    virtual bool UnkSlot10(const Sonicteam::System::Geometry::Line *segment,
-                           Collision::CollisionHitInfo *info);
-    virtual bool UnkSlot11(const Sonicteam::System::Geometry::Line *segment,
-                           Collision::CollisionHitInfo *info);
-    virtual bool UnkSlot12(const Sonicteam::System::Geometry::Sphere &sphere,
-                           Collision::CollisionHitInfo *info);
-    virtual bool UnkSlot13(const Sonicteam::System::Geometry::Sphere *sphere, Vector3 *motion,
-                           Collision::CollisionHitInfo *info);
-    /* Empty in this class. */
+    virtual bool TestLine(const Sonicteam::System::Geometry::Line *segment,
+                          Collision::CollisionHitInfo *info);
+    virtual bool TestVerticalLine(const Sonicteam::System::Geometry::Line *segment,
+                                  Collision::CollisionHitInfo *info);
+    virtual bool TestSphere(const Sonicteam::System::Geometry::Sphere &sphere,
+                            Collision::CollisionHitInfo *info);
+    virtual bool SweepSphere(const Sonicteam::System::Geometry::Sphere *sphere, Vector3 *motion,
+                             Collision::CollisionHitInfo *info);
     virtual void DrawDebug();
-    /* Runs the test for other's kind (RangeBase's word at 0x14) from the table at 0x8051CBC8:
-     * sphere (0), box (1), capsule (2) or cylinder (3). other must be one of those kinds,
-     * unchecked. */
-    virtual bool UnkSlot16(RangeBase *other);
-    /* For a sphere (kind 0) and a non-null otherInfo, tests the sphere of other's centre and
-     * radius (its UnkSlot4) against the cylinder through UnkSlot12, storing the hit in otherInfo;
-     * false for the other kinds. info is not used. */
-    virtual bool UnkSlot17(RangeBase *other, Collision::CollisionHitInfo *info,
-                           Collision::CollisionHitInfo *otherInfo);
-    /* Rebuilds the world matrix from the cylinder's centre and rotation placed at position and
-     * rotation in the given order, stores its translation in RangeBase's vector at 0x4 and its
-     * inverse at 0x80, then updates the axis (fn_8003286C). */
-    virtual void UnkSlot18(const Vector3 *position, const Angle3 *rotation, RotateOrder order);
-    /* As UnkSlot18, with matrix in place of the position and rotation. matrix must be non-null,
-     * unchecked. */
-    virtual void UnkSlot19(const Matrix34 *matrix);
-    /* Sets RangeBase's float at 0x10 to the length of the vector of the half length and the
-     * radius (the radius of the cylinder's bounding sphere). */
-    virtual void UnkSlot20();
+    virtual bool DetectIntersectionByMyMethods(RangeBase *other);
+    virtual bool DetectIntersectionByMyMethods(RangeBase *other, Collision::CollisionHitInfo *info,
+                                               Collision::CollisionHitInfo *otherInfo);
+    virtual void SetTransform(const Vector3 *position, const Angle3 *rotation, RotateOrder order);
+    virtual void SetTransform(const Matrix34 *matrix);
+    virtual void UpdateBoundingRadius();
 
-    /* Tests range, a cylinder, against other, a box (0x80031EEC; placeholder name, from the
-     * kinds it tests). Both inputs are read-only (const inferred). The cylinder's table uses it for
-     * kind 1. RangePlane's test against a cylinder also calls it (0x8003490C). Both inputs
-     * must be non-null and of the stated kinds, unchecked. */
-    static bool TestBox(const RangeBase *range, const RangeBase *other);
-    /* The world matrix (0x800314FC; placeholder name, const inferred). The cylinder test
-     * calls it for the other cylinder. */
-    const Matrix34 *fn_800314FC() const;
-    /* The half length (0x80032914; placeholder name). */
-    float fn_80032914();
-    /* Stores the axis in world space: the segment from the centre minus to the centre plus the
-     * half length along the world matrix's third axis, and that axis's direction (0x8003286C;
-     * placeholder name). */
-    void fn_8003286C();
-    /* Tests segment against the cylinder, for UnkSlot10 and UnkSlot11 after their bounding tests
-     * (0x800342C4; placeholder name). info may be null. */
-    bool fn_800342C4(const Sonicteam::System::Geometry::Line *segment,
-                     Collision::CollisionHitInfo *info);
-    /* Tests segment against the cylinder's side (0x80033960; placeholder name). info may be
-     * null. */
-    bool fn_80033960(const Sonicteam::System::Geometry::Line *segment,
-                     Collision::CollisionHitInfo *info);
-    /* The parts of UnkSlot13, the test of a sphere at sphere moving by motion. start, end and delta
-     * are the sphere's centre before and after the move and the move itself, in the cylinder's
-     * space. Each returns whether the sphere hits; on a hit it scales motion to the move up to the
-     * contact and, when info is not null, stores the contact in it. The sphere is not tested
-     * against the side, which UnkSlot13 does itself. fn_80032B54 tests the caps and their rims
-     * (0x80032B54), fn_80033258 and fn_800333D8 the flat part of the cap at minus and plus the half
-     * length when the sphere moves towards it (0x80033258 and 0x800333D8), and fn_80033548 the rim
-     * of the cap at capZ (0x80033548). All placeholder names. The pointers other than info must be
-     * non-null, unchecked. */
-    bool fn_80032B54(const Sonicteam::System::Geometry::Sphere *sphere, Vector3 *motion,
-                     const Vector3 *start, const Vector3 *end, const Vector3 *delta,
-                     Collision::CollisionHitInfo *info);
-    bool fn_80033258(const Sonicteam::System::Geometry::Sphere *sphere, Vector3 *motion,
-                     const Vector3 *start, const Vector3 *end, const Vector3 *delta,
-                     Collision::CollisionHitInfo *info);
-    bool fn_800333D8(const Sonicteam::System::Geometry::Sphere *sphere, Vector3 *motion,
-                     const Vector3 *start, const Vector3 *end, const Vector3 *delta,
-                     Collision::CollisionHitInfo *info);
-    bool fn_80033548(const Sonicteam::System::Geometry::Sphere *sphere, Vector3 *motion,
-                     const Vector3 *start, const Vector3 *delta, Collision::CollisionHitInfo *info,
-                     float capZ);
+    /* The test of a cylinder, range, against a box. RangePlane uses it, too, so it is not local to
+     * the file. The types of the two ranges are not checked. */
+    static bool TestRangeBox(const RangeBase *range, const RangeBase *other);
+    /* const is inferred: the test of two cylinders only reads the other one. */
+    const Matrix34 *GetWorldMatrix() const;
+    float GetHalfLength();
+    /* Sets m_axis and m_direction from the world matrix and the half length. */
+    void UpdateAxis();
+    /* The part of TestLine and TestVerticalLine behind their tests of the bounding sphere: first
+     * the cap that the line starts in front of, if any, then the side. info may be null. */
+    bool TestLineCapsAndSide(const Sonicteam::System::Geometry::Line *segment,
+                             Collision::CollisionHitInfo *info);
+    bool TestLineSide(const Sonicteam::System::Geometry::Line *segment,
+                      Collision::CollisionHitInfo *info);
+    /* The parts of SweepSphere for the two caps; it tests the side itself. start, end and delta are
+     * the sphere's centre before and after the move and the move, in the cylinder's own space.
+     * SweepSphereStartCap and SweepSphereEndCap test the flat part of the cap at minus and plus the
+     * half length when the sphere moves towards it, SweepSphereRim the edge of the cap at z = capZ.
+     * Like SweepSphere they return whether there is a hit, shorten motion and fill in info, which
+     * may be null. */
+    bool SweepSphereCaps(const Sonicteam::System::Geometry::Sphere *sphere, Vector3 *motion,
+                         const Vector3 *start, const Vector3 *end, const Vector3 *delta,
+                         Collision::CollisionHitInfo *info);
+    bool SweepSphereStartCap(const Sonicteam::System::Geometry::Sphere *sphere, Vector3 *motion,
+                             const Vector3 *start, const Vector3 *end, const Vector3 *delta,
+                             Collision::CollisionHitInfo *info);
+    bool SweepSphereEndCap(const Sonicteam::System::Geometry::Sphere *sphere, Vector3 *motion,
+                           const Vector3 *start, const Vector3 *end, const Vector3 *delta,
+                           Collision::CollisionHitInfo *info);
+    bool SweepSphereRim(const Sonicteam::System::Geometry::Sphere *sphere, Vector3 *motion,
+                        const Vector3 *start, const Vector3 *delta,
+                        Collision::CollisionHitInfo *info, float capZ);
 
-    /* 0x2C */ UnkCylinder_80034854 m_cylinder;
+    /* 0x2C */ RangeCylinderShape m_cylinder;
     /* 0x50 */ Matrix34 m_world;
     /* 0x80 */ Matrix34 m_inverseWorld;
+    /* The axis in the world, from the middle of one cap to that of the other, and its direction. */
     /* 0xB0 */ Sonicteam::System::Geometry::Line m_axis;
     /* 0xC8 */ Vector3 m_direction;
 };
@@ -151,9 +106,5 @@ CHECK_SIZEOF(RangeCylinder, 0xD4);
 /* Stores the sine and cosine of the vector (x, y)'s angle from the x axis through sine and cosine
  * (USA (GUPE8P) 0x80031504; name inferred). sine and cosine must be non-null, unchecked. */
 void GetDirectionSineCosine(float *sine, float *cosine, float y, float x);
-/* The squared distance from the origin to the nearest point of the segment from point to point plus
- * direction (USA (GUPE8P) 0x80033840; placeholder name and C linkage).
- * Both must be non-null, unchecked. */
-extern "C" float fn_80033840(const Vector2 *point, const Vector2 *direction);
 
 #endif

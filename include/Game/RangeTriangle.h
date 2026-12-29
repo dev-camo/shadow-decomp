@@ -18,12 +18,12 @@ namespace SonicteamUSA {
 namespace System {
 namespace Range {
 
-/* RangeTriangle (class name from RTTI, with RangeBase as its base): the range that a hit on a world
- * triangle creates (Game/CollisionManager.cpp's line query). Defined in RangeTriangle.cpp (USA
- * (GUPE8P) 0x80035D84-0x800361D8) except the inline allocator kept in CollisionManager.cpp. The
- * virtual functions are declared in the order of the vtable at 0x8051CD6C, with RangeBase's
- * placeholder names. The triangle has no position or rotation of its own and tests nothing: the
- * slots return the zero vector or rotation, false, or do nothing. */
+/* RangeTriangle (class name from RTTI, with RangeBase as its base): a triangle of the land. The
+ * queries make one for each triangle that they hit, as the range of the hit (Game/
+ * CollisionManager.cpp, whose object also keeps the inline allocator). It belongs to no collision
+ * object and has no place of its own. Its virtual functions return the zero vector, the zero
+ * rotation or false, or do nothing. They are declared in the order of the vtable (USA (GUPE8P)
+ * 0x8051CD6C); RangeBase describes them. */
 class RangeTriangle : public RangeBase {
   public:
     /* Takes a block from RangeTrianglePoolSingleton's pool, or from AllocateMemory when the pool
@@ -33,37 +33,36 @@ class RangeTriangle : public RangeBase {
      * RangeTrianglePoolSingleton's free list, or frees a heap block with FreeMemory
      * (0x80035FA0). */
     static void operator delete(void *block);
-    /* The pool's blocks (0x80036158). */
+    /* For the blocks of the pool. */
     RangeTriangle();
-    /* Copies the triangle's vertices (through its vertex pointers) and normal (0x80036038). */
+    /* Copies the vertices and the normal of triangle. */
     RangeTriangle(const RpCollisionTriangle *triangle, u32 flags);
-    const Vector3 *fn_80035E2C();
-    /* Vertex index (0 to 2) converted with ToVector3 (0x80035F0C; behaviour from its body). */
-    Vector3 fn_80035F0C(int index);
+    const Vector3 *GetNormal();
+    Vector3 GetVertex(int index);
 
-    virtual Angle3 UnkSlot0();
-    virtual Vector3 UnkSlot1();
-    virtual const Angle3 *UnkSlot2();
-    virtual void UnkSlot4(float *out0, float *out1, float *out2);
-    virtual void UnkSlot5(const Vector3 *center);
-    virtual void UnkSlot6(const Angle3 *rotation);
-    virtual void UnkSlot7(const Vector3 *vector);
-    virtual void UnkSlot8(float x, float y, float z);
+    virtual Angle3 GetWorldRotation();
+    virtual Vector3 GetCenter();
+    virtual const Angle3 *GetRotation();
+    virtual void GetSize(float *x, float *y, float *z);
+    virtual void SetCenter(const Vector3 *center);
+    virtual void SetRotation(const Angle3 *rotation);
+    virtual void Scale(const Vector3 *scale);
+    virtual void SetSize(float x, float y, float z);
     virtual ~RangeTriangle();
-    virtual bool UnkSlot10(const Sonicteam::System::Geometry::Line *segment,
-                           Collision::CollisionHitInfo *info);
-    virtual bool UnkSlot11(const Sonicteam::System::Geometry::Line *segment,
-                           Collision::CollisionHitInfo *info);
-    virtual bool UnkSlot12(const Sonicteam::System::Geometry::Sphere &sphere,
-                           Collision::CollisionHitInfo *info);
-    virtual bool UnkSlot13(const Sonicteam::System::Geometry::Sphere *sphere, Vector3 *motion,
-                           Collision::CollisionHitInfo *info);
-    virtual bool UnkSlot16(RangeBase *other);
-    virtual bool UnkSlot17(RangeBase *other, Collision::CollisionHitInfo *info,
-                           Collision::CollisionHitInfo *otherInfo);
-    virtual void UnkSlot18(const Vector3 *position, const Angle3 *rotation, RotateOrder order);
-    virtual void UnkSlot19(const Matrix34 *matrix);
-    virtual void UnkSlot20();
+    virtual bool TestLine(const Sonicteam::System::Geometry::Line *segment,
+                          Collision::CollisionHitInfo *info);
+    virtual bool TestVerticalLine(const Sonicteam::System::Geometry::Line *segment,
+                                  Collision::CollisionHitInfo *info);
+    virtual bool TestSphere(const Sonicteam::System::Geometry::Sphere &sphere,
+                            Collision::CollisionHitInfo *info);
+    virtual bool SweepSphere(const Sonicteam::System::Geometry::Sphere *sphere, Vector3 *motion,
+                             Collision::CollisionHitInfo *info);
+    virtual bool DetectIntersectionByMyMethods(RangeBase *other);
+    virtual bool DetectIntersectionByMyMethods(RangeBase *other, Collision::CollisionHitInfo *info,
+                                               Collision::CollisionHitInfo *otherInfo);
+    virtual void SetTransform(const Vector3 *position, const Angle3 *rotation, RotateOrder order);
+    virtual void SetTransform(const Matrix34 *matrix);
+    virtual void UpdateBoundingRadius();
     /* A slot of the triangle's own after RangeBase's 22; its body is empty, so the parameters
      * and return type are unknown (none assumed). */
     virtual void UnkSlot22();
@@ -73,13 +72,12 @@ class RangeTriangle : public RangeBase {
     /* 0x2C */ RangeTriangle *m_poolPrev;
     /* 0x30 */ RangeTriangle *m_poolNext;
     /* 0x34 */ bool m_poolHeap;
-    /* The triangle's vertices, copied by the triangle constructor. */
-    /* 0x38 */ RwV3d field_0x38[3];
-    /* 0x5C */ Vector3 field_0x5C;
-    /* Set to 1 by the triangle constructor and to 0 by the default one. */
-    /* 0x68 */ u8 field_0x68;
+    /* 0x38 */ RwV3d m_vertices[3];
+    /* The unit normal. GetNormal makes it from the vertices if there is none yet. */
+    /* 0x5C */ Vector3 m_normal;
+    /* 0x68 */ bool m_hasNormal;
 };
-CHECK_OFFSETOF(RangeTriangle, field_0x38, 0x38);
+CHECK_OFFSETOF(RangeTriangle, m_vertices, 0x38);
 CHECK_SIZEOF(RangeTriangle, 0x6C);
 } // namespace Range
 } // namespace System

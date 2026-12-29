@@ -3,7 +3,7 @@
  * first). */
 #include "Game/CharaColliGeneral.h"
 #include "Game/DebugDisp.h"
-#include "Game/UnkRangeDesc_80037668.h"
+#include "Game/RangeDesc.h"
 #include "Game/CharaColliManager.h"
 #include "Game/CollisionResultPool.h"
 
@@ -13,21 +13,22 @@ using SonicteamUSA::System::Collision::CollisionDetail;
 using SonicteamUSA::System::Collision::CollisionFilter;
 using SonicteamUSA::System::Collision::CollisionFilterRecord;
 using SonicteamUSA::System::Collision::CollisionHitInfo;
+using SonicteamUSA::System::Range::RangeDesc;
 
 using namespace SonicteamUSA::System::CharaColli;
 using namespace SonicteamUSA::System::Range;
 
-CharaColliGeneral::CharaColliGeneral(const UnkRangeDesc_80037668 *descs, const Vector3 &position,
+CharaColliGeneral::CharaColliGeneral(const RangeDesc *descs, const Vector3 &position,
                                      const Angle3 &rotation, RotateOrder order, u16 group, u16 id,
                                      boost::weak_ptr<CharInfo> owner)
     : CharaColliBaseCharInfo(group, id, owner), m_position(position), m_rotation(rotation),
       m_rotateOrder(order), m_rangeCount(0) {
-    /* descs must end with an entry whose shape.data is null, and must not start with it:
-     * UnkSlot31 below reads the first range. fn_80037668 returns null for an unknown shape kind;
-     * that null would be stored and counted like a range, and UnkSlot31, called at the end of this
+    /* descs must end with an entry whose shape.data is null, and must not start with it: UnkSlot31
+     * below reads the first range. CreateRange returns null for an unknown shape type; that null
+     * would be stored and counted like a range, and UnkSlot31, called at the end of this
      * constructor, reads every range unchecked. */
     for (; descs->shape.data != 0; descs++) {
-        m_ranges.push_back(fn_80037668(descs, position, rotation, order));
+        m_ranges.push_back(CreateRange(descs, position, rotation, order));
         m_rangeCount++;
     }
     UnkSlot29();
@@ -52,12 +53,12 @@ void CharaColliGeneral::UnkSlot20(int arg0, int arg1) {
     std::list<RangeBase *>::iterator it;
     if (arg1 == -1) {
         for (it = m_ranges.begin(); it != m_ranges.end(); it++) {
-            (*it)->flags = arg0;
+            (*it)->m_flags = arg0;
         }
     } else {
         RangeBase *range = UnkSlot8(arg1);
         if (range != 0) {
-            range->flags = arg0;
+            range->m_flags = arg0;
         }
     }
 }
@@ -65,12 +66,12 @@ void CharaColliGeneral::UnkSlot20(int arg0, int arg1) {
 void CharaColliGeneral::UnkSlot21(int arg0, u32 selector) {
     RangeBase *range = UnkSlot9(selector);
     if (range != 0) {
-        range->flags = arg0;
+        range->m_flags = arg0;
     }
 }
 
-/* In UnkSlot1 and UnkSlot2, the selector test on the range always holds: this class's UnkSlot9
- * only returns a range whose field_0x20 equals selector. */
+/* In UnkSlot1 and UnkSlot2, the selector test on the range always holds: this class's UnkSlot9 only
+ * returns a range whose id equals selector. */
 void CharaColliGeneral::UnkSlot1(u32 selector) {
     if (selector == -1) {
         if (field_0x2A == 0) {
@@ -80,9 +81,9 @@ void CharaColliGeneral::UnkSlot1(u32 selector) {
         }
     } else {
         RangeBase *range = UnkSlot9(selector);
-        if (range != 0 && selector == range->field_0x20 && range->field_0x19 == 0) {
+        if (range != 0 && selector == range->m_id && !range->m_enabled) {
             field_0x2B = 0;
-            range->field_0x19 = 1;
+            range->m_enabled = true;
             UnkSlot31();
         }
     }
@@ -94,9 +95,9 @@ void CharaColliGeneral::UnkSlot2(u32 selector) {
         field_0x2A = 0;
     } else {
         RangeBase *range = UnkSlot9(selector);
-        if (range != 0 && selector == range->field_0x20 && range->field_0x19 != 0) {
+        if (range != 0 && selector == range->m_id && range->m_enabled) {
             field_0x2B = 0;
-            range->field_0x19 = 0;
+            range->m_enabled = false;
             UnkSlot31();
         }
     }
@@ -105,7 +106,7 @@ void CharaColliGeneral::UnkSlot2(u32 selector) {
 void CharaColliGeneral::UnkSlot15(const Vector3 *vector) {
     std::list<RangeBase *>::iterator it;
     for (it = m_ranges.begin(); it != m_ranges.end(); it++) {
-        (*it)->UnkSlot7(vector);
+        (*it)->Scale(vector);
     }
     UnkSlot31();
     field_0x29 = 1;
@@ -120,7 +121,7 @@ void CharaColliGeneral::UnkSlot33() {
     if (field_0x28 != 0) {
         std::list<RangeBase *>::iterator it;
         for (it = m_ranges.begin(); it != m_ranges.end(); it++) {
-            (*it)->UnkSlot18(&m_position, &m_rotation, m_rotateOrder);
+            (*it)->SetTransform(&m_position, &m_rotation, m_rotateOrder);
         }
         field_0x29 = 1;
         field_0x28 = 0;
@@ -145,12 +146,12 @@ RangeBase *CharaColliGeneral::UnkSlot22(const Line *segment, CollisionHitInfo *i
         for (it = m_ranges.begin(); it != m_ranges.end(); it++) {
             RangeBase *range = *it;
             if (filter != 0) {
-                CollisionFilterRecord record = {0, range, this, range->flags, context};
+                CollisionFilterRecord record = {0, range, this, range->m_flags, context};
                 if (!filter(&record)) {
                     continue;
                 }
             }
-            if (range->UnkSlot10(segment, info)) {
+            if (range->TestLine(segment, info)) {
                 return range;
             }
         }
@@ -164,12 +165,12 @@ RangeBase *CharaColliGeneral::UnkSlot22(const Line *segment, CollisionHitInfo *i
     for (it = m_ranges.begin(); it != m_ranges.end(); it++) {
         RangeBase *range = *it;
         if (filter != 0) {
-            CollisionFilterRecord record = {0, range, this, range->flags, context};
+            CollisionFilterRecord record = {0, range, this, range->m_flags, context};
             if (!filter(&record)) {
                 continue;
             }
         }
-        if (range->UnkSlot10(segment, info)) {
+        if (range->TestLine(segment, info)) {
             if (hitRange != 0 && info->m_distance > nearest.m_distance) {
                 restore = true;
             }
@@ -198,12 +199,12 @@ RangeBase *CharaColliGeneral::UnkSlot23(const Line *segment, CollisionHitInfo *i
         for (it = m_ranges.begin(); it != m_ranges.end(); it++) {
             RangeBase *range = *it;
             if (filter != 0) {
-                CollisionFilterRecord record = {0, range, this, range->flags, context};
+                CollisionFilterRecord record = {0, range, this, range->m_flags, context};
                 if (!filter(&record)) {
                     continue;
                 }
             }
-            if (range->UnkSlot11(segment, info)) {
+            if (range->TestVerticalLine(segment, info)) {
                 return range;
             }
         }
@@ -217,12 +218,12 @@ RangeBase *CharaColliGeneral::UnkSlot23(const Line *segment, CollisionHitInfo *i
     for (it = m_ranges.begin(); it != m_ranges.end(); it++) {
         RangeBase *range = *it;
         if (filter != 0) {
-            CollisionFilterRecord record = {0, range, this, range->flags, context};
+            CollisionFilterRecord record = {0, range, this, range->m_flags, context};
             if (!filter(&record)) {
                 continue;
             }
         }
-        if (range->UnkSlot11(segment, info)) {
+        if (range->TestVerticalLine(segment, info)) {
             if (hitRange != 0 && info->m_distance > nearest.m_distance) {
                 restore = true;
             }
@@ -252,12 +253,12 @@ RangeBase *CharaColliGeneral::UnkSlot24(const Sphere *sphere, CollisionHitInfo *
         for (it = m_ranges.begin(); it != m_ranges.end(); it++) {
             RangeBase *range = *it;
             if (filter != 0) {
-                CollisionFilterRecord record = {0, range, this, range->flags, context};
+                CollisionFilterRecord record = {0, range, this, range->m_flags, context};
                 if (!filter(&record)) {
                     continue;
                 }
             }
-            if (range->UnkSlot12(*sphere, info)) {
+            if (range->TestSphere(*sphere, info)) {
                 return range;
             }
         }
@@ -271,12 +272,12 @@ RangeBase *CharaColliGeneral::UnkSlot24(const Sphere *sphere, CollisionHitInfo *
     for (it = m_ranges.begin(); it != m_ranges.end(); it++) {
         RangeBase *range = *it;
         if (filter != 0) {
-            CollisionFilterRecord record = {0, range, this, range->flags, context};
+            CollisionFilterRecord record = {0, range, this, range->m_flags, context};
             if (!filter(&record)) {
                 continue;
             }
         }
-        if (range->UnkSlot12(*sphere, info)) {
+        if (range->TestSphere(*sphere, info)) {
             if (hitRange != 0 && info->m_distance > nearest.m_distance) {
                 restore = true;
             }
@@ -312,12 +313,12 @@ RangeBase *CharaColliGeneral::UnkSlot25(const Sphere *sphere, Vector3 *motion,
         for (it = m_ranges.begin(); it != m_ranges.end(); it++) {
             RangeBase *range = *it;
             if (filter != 0) {
-                CollisionFilterRecord record = {0, range, this, range->flags, context};
+                CollisionFilterRecord record = {0, range, this, range->m_flags, context};
                 if (!filter(&record)) {
                     continue;
                 }
             }
-            if (range->UnkSlot13(sphere, motion, info)) {
+            if (range->SweepSphere(sphere, motion, info)) {
                 return range;
             }
         }
@@ -331,12 +332,12 @@ RangeBase *CharaColliGeneral::UnkSlot25(const Sphere *sphere, Vector3 *motion,
     for (it = m_ranges.begin(); it != m_ranges.end(); it++) {
         RangeBase *range = *it;
         if (filter != 0) {
-            CollisionFilterRecord record = {0, range, this, range->flags, context};
+            CollisionFilterRecord record = {0, range, this, range->m_flags, context};
             if (!filter(&record)) {
                 continue;
             }
         }
-        if (range->UnkSlot13(sphere, motion, info)) {
+        if (range->SweepSphere(sphere, motion, info)) {
             if (hitRange != 0 && info->m_distance > nearest.m_distance) {
                 restore = true;
             }
@@ -353,19 +354,19 @@ RangeBase *CharaColliGeneral::UnkSlot25(const Sphere *sphere, Vector3 *motion,
 }
 
 /* The contract is CharaColliBase's (see UnkSlot30 there). Both sides are walked by index through
- * slot 8, from 0 to their slot 0 count; ranges whose byte at 0x19 is 0 are skipped, and every
- * range is read unchecked, so neither list may hold a null range. */
+ * slot 8, from 0 to their slot 0 count; disabled ranges are skipped, and every range is read
+ * unchecked, so neither list may hold a null range. */
 bool CharaColliGeneral::UnkSlot30(CharaColliBase *other, RangeBase **range, RangeBase **otherRange,
                                   CollisionDetail **detail, CollisionDetail **otherDetail) {
     for (int i = 0; i < UnkSlot0(); i++) {
         RangeBase *mine = UnkSlot8(i);
-        if (mine->field_0x19 == 0) {
+        if (!mine->m_enabled) {
             continue;
         }
 
         for (int j = 0; j < other->UnkSlot0(); j++) {
             RangeBase *theirs = other->UnkSlot8(j);
-            if (theirs->field_0x19 == 0) {
+            if (!theirs->m_enabled) {
                 continue;
             }
 
@@ -374,19 +375,19 @@ bool CharaColliGeneral::UnkSlot30(CharaColliBase *other, RangeBase **range, Rang
             bool wantHit;
             bool wantOtherHit;
 
-            int value = mine->field_0x14;
-            int otherValue = theirs->field_0x14;
+            int type = mine->m_type;
+            int otherType = theirs->m_type;
 
-            if (value >= otherValue) {
+            if (type >= otherType) {
                 first = mine;
                 second = theirs;
-                wantHit = field_0x2C != 0 && value == 0;
-                wantOtherHit = other->field_0x2C != 0 && otherValue == 0;
+                wantHit = field_0x2C != 0 && type == RANGE_SPHERE;
+                wantOtherHit = other->field_0x2C != 0 && otherType == RANGE_SPHERE;
             } else {
                 first = theirs;
                 second = mine;
-                wantHit = other->field_0x2C != 0 && otherValue == 0;
-                wantOtherHit = field_0x2C != 0 && value == 0;
+                wantHit = other->field_0x2C != 0 && otherType == RANGE_SPHERE;
+                wantOtherHit = field_0x2C != 0 && type == RANGE_SPHERE;
             }
 
             if (wantHit || wantOtherHit) {
@@ -401,18 +402,18 @@ bool CharaColliGeneral::UnkSlot30(CharaColliBase *other, RangeBase **range, Rang
                 if (wantOtherHit) {
                     otherInfoOut = &otherInfo;
                 }
-                if (first->UnkSlot17(second, infoOut, otherInfoOut)) {
+                if (first->DetectIntersectionByMyMethods(second, infoOut, otherInfoOut)) {
                     *range = mine;
                     *otherRange = theirs;
                     if (wantHit) {
-                        if (mine->field_0x14 >= theirs->field_0x14) {
+                        if (mine->m_type >= theirs->m_type) {
                             *detail = new CollisionDetail(theirs, info);
                         } else {
                             *otherDetail = new CollisionDetail(mine, info);
                         }
                     }
                     if (wantOtherHit) {
-                        if (mine->field_0x14 >= theirs->field_0x14) {
+                        if (mine->m_type >= theirs->m_type) {
                             *otherDetail = new CollisionDetail(mine, otherInfo);
                         } else {
                             *detail = new CollisionDetail(theirs, otherInfo);
@@ -420,7 +421,7 @@ bool CharaColliGeneral::UnkSlot30(CharaColliBase *other, RangeBase **range, Rang
                     }
                     return true;
                 }
-            } else if (first->UnkSlot16(second)) {
+            } else if (first->DetectIntersectionByMyMethods(second)) {
                 *range = mine;
                 *otherRange = theirs;
                 if (detail != 0) {
@@ -455,7 +456,7 @@ RangeBase *CharaColliGeneral::UnkSlot8(int index) const {
 RangeBase *CharaColliGeneral::UnkSlot9(u32 selector) const {
     std::list<RangeBase *>::const_iterator it;
     for (it = m_ranges.begin(); it != m_ranges.end(); it++) {
-        if (selector == (*it)->field_0x20) {
+        if (selector == (*it)->m_id) {
             return *it;
         }
     }
@@ -467,7 +468,7 @@ int CharaColliGeneral::UnkSlot10(int arg0) const {
     u32 i = 0;
     for (it = m_ranges.begin(); it != m_ranges.end(); it++) {
         if (i == arg0) {
-            return (*it)->flags;
+            return (*it)->m_flags;
         }
         i++;
     }
@@ -477,8 +478,8 @@ int CharaColliGeneral::UnkSlot10(int arg0) const {
 int CharaColliGeneral::UnkSlot11(u32 selector) const {
     std::list<RangeBase *>::const_iterator it;
     for (it = m_ranges.begin(); it != m_ranges.end(); it++) {
-        if (selector == (*it)->field_0x20) {
-            return (*it)->flags;
+        if (selector == (*it)->m_id) {
+            return (*it)->m_flags;
         }
     }
     return 0;
@@ -514,20 +515,20 @@ void CharaColliGeneral::UnkSlot27() {
     DrawDebugSphere(*GetPosition(), g_defaultDebugColor, field_0x8);
 }
 
-/* Sets field_0x8 to the largest extent of the ranges: the length of a range's slot 1 vector plus
- * its float at 0x10. The first range always counts, whether or not its byte at 0x19 is set, and
- * the loop visits it again. The list must not be empty (the first range is read unchecked). */
+/* Sets field_0x8 to the largest extent of the ranges: the distance of a range's centre from this
+ * object plus its bounding radius. The first range always counts, even when it is disabled, and the
+ * loop visits it again. The list must not be empty (the first range is read unchecked). */
 void CharaColliGeneral::UnkSlot31() {
     std::list<RangeBase *>::iterator it = m_ranges.begin();
     RangeBase *range = *it;
-    float rangeRadius = range->field_0x10;
-    float length = range->UnkSlot1().Length();
+    float rangeRadius = range->m_boundingRadius;
+    float length = range->GetCenter().Length();
     float radius = length + rangeRadius;
     for (; it != m_ranges.end(); it++) {
         range = *it;
-        if (range->field_0x19 != 0) {
-            rangeRadius = range->field_0x10;
-            length = range->UnkSlot1().Length();
+        if (range->m_enabled) {
+            rangeRadius = range->m_boundingRadius;
+            length = range->GetCenter().Length();
             if (radius < length + rangeRadius) {
                 radius = length + rangeRadius;
             }

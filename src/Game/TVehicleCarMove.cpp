@@ -1733,8 +1733,7 @@ static const float s_hitSeparation = MetersToUnits(0.002f);
 /* The car's version of the vehicles' sphere sweep fn_801BFFD8 (Game/fn_801BFB70.cpp; behaviour
  * inferred, as there): it moves a sphere of the given radius from position along movement, pass
  * after pass, and handles each hit of a pass as that function does, with these differences:
- * - a hit whose range's word at 0x14 is 1 (the test first calls IsLandHit, which compares the same
- *   word with -1) and whose object is a CharaColliBaseCharInfo of a live WEIGHT gadget (ID_WEIGHT)
+ * - a hit on a box whose object is a CharaColliBaseCharInfo of a live WEIGHT gadget (ID_WEIGHT)
  *   with an attack collider (GetAttack) is skipped, after vehicle->fn_801B6504(0.0f);
  * - when ground is not null, a hit whose normal has dot products of at least 0.5 with (0, 1, 0) and
  *   with *ground (within 60 degrees of both, for unit vectors) adds that normal to a sum and stores
@@ -1794,7 +1793,7 @@ static bool fn_801B9CA8(TVehicleBase *vehicle, u32 mask, Vector3 *position, Vect
                 CollisionResult *result = *iterator;
                 CollisionDetail *detail = result->GetDetail();
 
-                if (!result->IsLandHit() && result->m_range->field_0x14 == 1) {
+                if (!result->IsLandHit() && result->m_range->m_type == RANGE_BOX) {
                     boost::weak_ptr<CharaColliBase> target(result->GetTarget());
                     boost::shared_ptr<CharaColliBase> colli(target.lock());
 
@@ -1970,7 +1969,7 @@ bool TVehicleCarMove::fn_801B995C(Line segment, Vector3 *point, u32 *kind) {
     if (result != 0) {
         if (result->GetDetail() != 0) {
             *point = result->GetDetail()->GetPoint();
-            *kind = result->m_range->flags >> 28;
+            *kind = result->m_range->m_flags >> 28;
         }
         delete result;
         return true;

@@ -30,7 +30,7 @@
 #include "Game/Random.h"
 #include "Game/Geometry.h"
 #include "Game/NearZero.h"
-#include "Game/UnkRangeDesc_80037668.h"
+#include "Game/RangeDesc.h"
 
 static const u32 DEFAULT_COLLISION_FLAGS = 0x202;
 const u32 g_enemyCollisionFlags[2] = {DEFAULT_COLLISION_FLAGS, 0};
@@ -43,6 +43,8 @@ static const char *s_enemyNames[16] = {
 
 #include "Game/PlayerManager.h"
 #include <cmath>
+
+using SonicteamUSA::System::Range::RangeDesc;
 
 float Enemy::GetHorizontalDistance(const Vector3 &target) {
     Vector3 diff(GetPosition());
@@ -236,12 +238,11 @@ const char *GetEnemyKindName(EnemyKind kind) {
     return s_enemyNames[kind];
 }
 
-const UnkRangeDesc_80037668 *GetEnemyCollisionData(int key, int index) {
-    UnkRangeDesc_80037668 *ranges =
-        static_cast<UnkRangeDesc_80037668 *>(ResourceManager::Instance()->GetData(key, index));
+const RangeDesc *GetEnemyCollisionData(int key, int index) {
+    RangeDesc *ranges = static_cast<RangeDesc *>(ResourceManager::Instance()->GetData(key, index));
     if (ranges != 0) {
-        for (UnkRangeDesc_80037668 *range = ranges; range->shape.data != 0; ++range) {
-            range->field_0x8 = DEFAULT_COLLISION_FLAGS;
+        for (RangeDesc *range = ranges; range->shape.data != 0; ++range) {
+            range->flags = DEFAULT_COLLISION_FLAGS;
         }
     }
     return ranges;

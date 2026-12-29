@@ -20,7 +20,14 @@ class EnemyDispFunc;
 class EnemyMoveFunc;
 class EnemyCtrlFunc;
 class EnemySetFunc;
-struct UnkRangeDesc_80037668;
+
+namespace SonicteamUSA {
+namespace System {
+namespace Range {
+struct RangeDesc;
+} // namespace Range
+} // namespace System
+} // namespace SonicteamUSA
 
 /* Original RTTI names. These nonpolymorphic bases each hold the corresponding
  * borrowed interface pointer; Enemy's own vptr follows the six bases. */
@@ -316,7 +323,7 @@ const char *GetEnemyKindName(EnemyKind kind);
 
 /* Sets the flags in the shared .CCL data up to the first null shape pointer. Returns the
  * range list or null if the resource is missing (function name and return type inferred). */
-const UnkRangeDesc_80037668 *GetEnemyCollisionData(int key, int index);
+const SonicteamUSA::System::Range::RangeDesc *GetEnemyCollisionData(int key, int index);
 
 /* The default components Enemy's constructor points each interface at until the derived class
  * installs its own (defined in Game/Enemy.cpp). */

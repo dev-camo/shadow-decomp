@@ -4,11 +4,13 @@
 #include "Game/CharaColliBodyCharInfo.h"
 #include "Game/CharInfo.h"
 
+using SonicteamUSA::System::Range::RangeDesc;
+
 using namespace SonicteamUSA::System::CharaColli;
 
 /* Requires a live owner: the lock() results are used without a null check (see the header). */
 CharaColliBodyCharInfo::CharaColliBodyCharInfo(boost::weak_ptr<CharInfo> owner,
-                                               const UnkRangeDesc_80037668 *desc, u16 group, u16 id)
+                                               const RangeDesc *desc, u16 group, u16 id)
     : CharaColliBody(desc, owner.lock()->m_position, owner.lock()->m_rotation,
                      owner.lock()->m_rotateOrder, group, id, owner) {}
 

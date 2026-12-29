@@ -49,6 +49,9 @@
 #include "rw/rpworld.h"
 #include "rw/rwcore.h"
 #include <string>
+#include "Game/RangeDesc.h"
+#include "Game/RangeSphereShape.h"
+#include <cmath>
 
 using Effect::System::EffectElement;
 using Effect::System::EffectLaunchInfo;
@@ -57,10 +60,8 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 using SonicteamUSA::System::CharaColli::CharaColliBaseCharInfo;
 using SonicteamUSA::System::CharaColli::CharaColliManager;
-
-#include "Game/UnkRangeDesc_80037668.h"
-#include "Game/UnkSphere_80035CEC.h"
-#include <cmath>
+using SonicteamUSA::System::Range::RangeDesc;
+using SonicteamUSA::System::Range::RangeSphereShape;
 
 /* Copies the player's position to m_playerPosition and m_targetPosition, then moves
  * m_previousTargetPosition towards m_targetPosition by at most m_params.targetFollowSpeed per unit
@@ -335,9 +336,9 @@ HeavyDogCtrlUnit_RocketLauncher::HeavyDogCtrlUnit_RocketLauncher(HeavyDogVarPara
     if (m_heavyDogParam->m_charInfo && m_heavyDogParam->m_motion != 0) {
         if (m_heavyDogParam->m_launcherCount != lbl_805F7558) {
             CharaColliManager *manager = CharaColliManagerSingleton::Instance();
-            UnkSphere_80035CEC sphere(Vector3(0.0f, 0.0f, 0.0f), 10.0f);
+            RangeSphereShape sphere(Vector3(0.0f, 0.0f, 0.0f), 10.0f);
             /* One range and the terminating entry. */
-            UnkRangeDesc_80037668 ranges[2] = {{{0, &sphere}, 0x100000, m_node}};
+            RangeDesc ranges[2] = {{{RANGE_SPHERE, &sphere}, 0x100000, m_node}};
             m_probe = manager->CreateGeneralBone(m_heavyDogParam->m_charInfo, ranges,
                                                  m_heavyDogParam->m_motion, CULLING_GROUP_BOSS, 0);
             if (m_probe) {

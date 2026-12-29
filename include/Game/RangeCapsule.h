@@ -3,132 +3,83 @@
 
 #include "Game/RangeBase.h"
 #include "Game/RotateOrder.h"
-#include "Game/UnkCapsule_80030A5C.h"
+#include "Game/RangeCapsuleShape.h"
 #include "Game/CollisionDetail.h"
 #include "Game/CharaColliManager.h"
 #include "Game/Geometry.h"
 #include "layout_check.h"
 
-struct UnkRangeDesc_80037668;
-
 namespace SonicteamUSA {
 namespace System {
 namespace Range {
 
-/* RangeCapsule (class name from RTTI, with RangeBase as its base): the capsule range that
- * CharaColliBase's factory creates for kind 2 (USA (GUPE8P) 0x80037770, 0xD4 bytes). It keeps a
- * copy of its description's capsule, the capsule's world matrix and that matrix's inverse, and its
- * axis in world space as a segment and a direction. The virtual functions are declared in the
- * order of the vtable at 0x8051CB68, with RangeBase's placeholder names. */
+struct RangeDesc;
+
+/* RangeCapsule (class name from RTTI, with RangeBase as its base): the range that
+ * CharaColliBase::CreateRange makes for RANGE_CAPSULE. It keeps a copy of its description's shape,
+ * the shape's world matrix and that matrix's inverse, and its axis in the world. The virtual
+ * functions are declared in the order of the vtable (USA (GUPE8P) 0x8051CB68); RangeBase describes
+ * them. */
 class RangeCapsule : public RangeBase {
   public:
-    /* Passes 2 (the capsule kind), position, the description's two words and owner to RangeBase,
-     * copies the capsule that desc.shape.data points to, then calls UnkSlot21, UnkSlot18
-     * (position, rotation, order) and UnkSlot20 (0x80030938; parameter names inferred).
-     * desc.shape.data must point to a UnkCapsule_80030A5C, unchecked. */
-    RangeCapsule(const UnkRangeDesc_80037668 &desc, const Vector3 *position, const Angle3 *rotation,
+    /* desc.shape.data must point to a RangeCapsuleShape, unchecked. */
+    RangeCapsule(const RangeDesc &desc, const Vector3 *position, const Angle3 *rotation,
                  RotateOrder order, boost::weak_ptr<CharaColli::CharaColliBase> owner);
 
-    /* The world matrix's rotation angles, in the owner's rotate order after calling the owner's
-     * UnkSlot29, or in the capsule's own order when the owner no longer exists. */
-    virtual Angle3 UnkSlot0();
-    /* The capsule's centre as a vector. */
-    virtual Vector3 UnkSlot1();
-    /* The capsule's rotation. */
-    virtual const Angle3 *UnkSlot2();
-    /* The capsule's rotate order (name inferred). */
+    virtual Angle3 GetWorldRotation();
+    virtual Vector3 GetCenter();
+    virtual const Angle3 *GetRotation();
     virtual RotateOrder GetRotateOrder();
-    /* Stores the radius through out0 and the half length through out2, each when not null; out1
-     * is not used. */
-    virtual void UnkSlot4(float *out0, float *out1, float *out2);
-    /* Converts center into the capsule, calls UnkSlot21 and, when the owner still exists,
-     * UnkSlot18 with the owner's position, rotation and order. center must be non-null,
-     * unchecked. */
-    virtual void UnkSlot5(const Vector3 *center);
-    /* Copies rotation into the capsule, calls UnkSlot21 and, when the owner still exists,
-     * UnkSlot18 with the owner's position, rotation and order. rotation must be non-null,
-     * unchecked. */
-    virtual void UnkSlot6(const Angle3 *rotation);
-    /* Multiplies the centre by vector component by component (through UnkSlot5), updates the
-     * world placement, then scales the radius by vector's x and the half length by its z
-     * (through UnkSlot8). vector must be non-null, unchecked. */
-    virtual void UnkSlot7(const Vector3 *vector);
-    /* Sets the radius to x and the half length to z (y is not used), then calls UnkSlot20. */
-    virtual void UnkSlot8(float x, float y, float z);
+    virtual void GetSize(float *x, float *y, float *z);
+    virtual void SetCenter(const Vector3 *center);
+    virtual void SetRotation(const Angle3 *rotation);
+    virtual void Scale(const Vector3 *scale);
+    virtual void SetSize(float x, float y, float z);
     virtual ~RangeCapsule();
-    /* Tests segment against the capsule: a sphere test (fn_800356A4) when the half length is
-     * below 1e-4, false when the segment passes beyond the bounding sphere, true when it starts
-     * inside a cap, else the caps (fn_8003022C) and the cylinder (fn_8002FF34) in the order
-     * that the segment's ends lie along the axis. info may be null. */
-    virtual bool UnkSlot10(const Sonicteam::System::Geometry::Line *segment,
-                           Collision::CollisionHitInfo *info);
-    /* As UnkSlot10, with RangeBase::fn_80028F64 for the bounding test, fn_80035840 for the
-     * sphere test and fn_8002F97C for the caps. info may be null. */
-    virtual bool UnkSlot11(const Sonicteam::System::Geometry::Line *segment,
-                           Collision::CollisionHitInfo *info);
-    /* Tests sphere against the capsule (through fn_8002E4F4). info may be null. */
-    virtual bool UnkSlot12(const Sonicteam::System::Geometry::Sphere &sphere,
-                           Collision::CollisionHitInfo *info);
-    /* Tests the sphere moving by motion against the capsule: false when the swept sphere stays
-     * beyond the capsule's bounding sphere, else the result of fn_8002DFB4. */
-    virtual bool UnkSlot13(const Sonicteam::System::Geometry::Sphere *sphere, Vector3 *motion,
-                           Collision::CollisionHitInfo *info);
-    /* Empty in this class. */
+    /* The line tests take a capsule of almost no length for a sphere. Otherwise they test the ends
+     * and the side in the order in which the line reaches them. */
+    virtual bool TestLine(const Sonicteam::System::Geometry::Line *segment,
+                          Collision::CollisionHitInfo *info);
+    virtual bool TestVerticalLine(const Sonicteam::System::Geometry::Line *segment,
+                                  Collision::CollisionHitInfo *info);
+    virtual bool TestSphere(const Sonicteam::System::Geometry::Sphere &sphere,
+                            Collision::CollisionHitInfo *info);
+    virtual bool SweepSphere(const Sonicteam::System::Geometry::Sphere *sphere, Vector3 *motion,
+                             Collision::CollisionHitInfo *info);
     virtual void DrawDebug();
-    /* Runs the test for other's kind (RangeBase's word at 0x14) from the table at 0x8051CB50:
-     * sphere (0), box (1) or capsule (2). other must be one of those kinds, unchecked. */
-    virtual bool UnkSlot16(RangeBase *other);
-    /* For a sphere (kind 0) and a non-null otherInfo, tests the sphere of other's centre and
-     * radius (its UnkSlot4) against the capsule through UnkSlot12, storing the hit in otherInfo;
-     * false for the other kinds. info is not used. */
-    virtual bool UnkSlot17(RangeBase *other, Collision::CollisionHitInfo *info,
-                           Collision::CollisionHitInfo *otherInfo);
-    /* Rebuilds the world matrix from the capsule's centre and rotation placed at position and
-     * rotation in the given order, stores its translation in RangeBase's vector at 0x4 and its
-     * inverse at 0x80, then updates the axis (fn_8002F5BC). */
-    virtual void UnkSlot18(const Vector3 *position, const Angle3 *rotation, RotateOrder order);
-    /* As UnkSlot18, with matrix in place of the position and rotation. matrix must be non-null,
-     * unchecked. */
-    virtual void UnkSlot19(const Matrix34 *matrix);
-    /* Sets RangeBase's float at 0x10 to the half length plus the radius (the radius of the
-     * capsule's bounding sphere). */
-    virtual void UnkSlot20();
+    virtual bool DetectIntersectionByMyMethods(RangeBase *other);
+    virtual bool DetectIntersectionByMyMethods(RangeBase *other, Collision::CollisionHitInfo *info,
+                                               Collision::CollisionHitInfo *otherInfo);
+    virtual void SetTransform(const Vector3 *position, const Angle3 *rotation, RotateOrder order);
+    virtual void SetTransform(const Matrix34 *matrix);
+    virtual void UpdateBoundingRadius();
 
-    /* Tests range, a capsule, against other, a box (0x8002EC10; placeholder name, from the kinds
-     * it tests). The capsule's table uses it for kind 1, and RangePlane's test against a capsule
-     * calls it too (0x80034938), so it is not local to this file. Both must be non-null and of
-     * those kinds, unchecked. */
-    static bool TestBox(RangeBase *range, RangeBase *other);
-    /* The world matrix (0x80031EE4; placeholder name, const inferred). Only the cylinder's
-     * test against a capsule calls it. It follows that test in Game/RangeCylinder.cpp. */
-    const Matrix34 *fn_80031EE4() const;
-    /* The half length (0x8002F2C0; placeholder name). */
-    float fn_8002F2C0();
-    /* Stores the axis in world space: the segment from the centre minus to the centre plus the
-     * half length along the world matrix's third axis, and that axis's direction (0x8002F5BC;
-     * placeholder name). */
-    void fn_8002F5BC();
-    /* Tests segment against the cap of centre center facing direction (only the half where
-     * the hit point lies at or beyond the centre along direction counts), for UnkSlot10
-     * (0x8003022C; placeholder name). info may be null. */
-    bool fn_8003022C(const Vector3 &center, const Vector3 &direction,
+    /* The test of a capsule, range, against a box. RangePlane uses it, too, so it is not local to
+     * the file. The types of the two ranges are not checked. */
+    static bool TestRangeBox(RangeBase *range, RangeBase *other);
+    /* Only RangeCylinder's test against a capsule calls it (const inferred), and it is defined
+     * behind that test, in Game/RangeCylinder.cpp. */
+    const Matrix34 *GetWorldMatrix() const;
+    float GetHalfLength();
+    /* Sets m_axis and m_direction from the world matrix and the half length. */
+    void UpdateAxis();
+    /* The parts of the line tests: one end of the capsule, for TestLine and for TestVerticalLine,
+     * and its side. Of the sphere around center only the half that lies towards direction counts.
+     * inside is set when the line starts inside the infinite cylinder of the side but beyond its
+     * ends. info may be null. */
+    bool TestLineCap(const Vector3 &center, const Vector3 &direction,
                      const Sonicteam::System::Geometry::Line *segment,
                      Collision::CollisionHitInfo *info);
-    /* Tests segment against the cylinder between the caps, in the capsule's own space; sets
-     * *inside when the segment starts within the cylinder's radius but beyond its length
-     * (0x8002FF34; placeholder name). info may be null. */
-    bool fn_8002FF34(const Sonicteam::System::Geometry::Line *segment, bool *inside,
-                     Collision::CollisionHitInfo *info);
-    /* As fn_8003022C for UnkSlot11, but with RangeBase::fn_80028F64's nearest point and squared
-     * distance, and backing off from the nearest point along y only (0x8002F97C; placeholder
-     * name). info may be null. */
-    bool fn_8002F97C(const Vector3 &center, const Vector3 &direction,
-                     const Sonicteam::System::Geometry::Line *segment,
-                     Collision::CollisionHitInfo *info);
+    bool TestLineSide(const Sonicteam::System::Geometry::Line *segment, bool *inside,
+                      Collision::CollisionHitInfo *info);
+    bool TestVerticalLineCap(const Vector3 &center, const Vector3 &direction,
+                             const Sonicteam::System::Geometry::Line *segment,
+                             Collision::CollisionHitInfo *info);
 
-    /* 0x2C */ UnkCapsule_80030A5C m_capsule;
+    /* 0x2C */ RangeCapsuleShape m_capsule;
     /* 0x50 */ Matrix34 m_world;
     /* 0x80 */ Matrix34 m_inverseWorld;
+    /* The axis of the straight part in the world, and its direction from start to end. */
     /* 0xB0 */ Sonicteam::System::Geometry::Line m_axis;
     /* 0xC8 */ Vector3 m_direction;
 };
@@ -143,13 +94,18 @@ CHECK_SIZEOF(RangeCapsule, 0xD4);
 } // namespace System
 } // namespace SonicteamUSA
 
-/* Tests sphere against the capsule of axis segment, radius and half length: a sphere test around
- * the segment's midpoint when the half length is below 1e-4, else against the point of the
- * segment nearest the sphere's centre (0x8002E4F4; placeholder name and C linkage). info may be
- * null. */
-extern "C" bool fn_8002E4F4(const Sonicteam::System::Geometry::Line *segment,
-                            const Sonicteam::System::Geometry::Sphere *sphere,
-                            SonicteamUSA::System::Collision::CollisionHitInfo *info, float radius,
-                            float halfLength);
+/* The tests of a sphere against the capsule around segment with the given radius (names inferred).
+ * halfLength is half the length of segment; a capsule of almost no length is taken for a sphere.
+ * RangeBox uses the second one for its edges, with the radius 0. Both return whether there is a hit
+ * and store it in info, which may be null. */
+bool TestSphereCapsule(const Sonicteam::System::Geometry::Line *segment,
+                       const Sonicteam::System::Geometry::Sphere *sphere,
+                       SonicteamUSA::System::Collision::CollisionHitInfo *info, float radius,
+                       float halfLength);
+/* sphere moves by motion, which is shortened to the way up to the hit. */
+bool SweepSphereCapsule(const Sonicteam::System::Geometry::Line *segment,
+                        const Sonicteam::System::Geometry::Sphere *sphere, Vector3 *motion,
+                        SonicteamUSA::System::Collision::CollisionHitInfo *info, float radius,
+                        float halfLength);
 
 #endif

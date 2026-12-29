@@ -8,15 +8,14 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-/* The 0x10-byte description of one range that CharaColliBase's factory reads (placeholder name;
- * the factory selects the range class by the word at 0x0, and RangeSphere's constructor reads the
- * words at 0x4, 0x8 and 0xC). CharaColliGeneral's constructor passes each entry of an array that
- * ends with an entry whose word at 0x4 is null. */
-struct UnkRangeDesc_80037668;
 struct ColorARGB;
 
 namespace SonicteamUSA {
 namespace System {
+namespace Range {
+struct RangeDesc;
+} // namespace Range
+
 namespace CharaColli {
 
 /* CharaColliBase (class name from RTTI, with no bases): the collision object that CharaColliManager
@@ -31,12 +30,12 @@ namespace CharaColli {
  * of slots 8 and 9 follow their base or derived implementations and callers; the other pure slots'
  * signatures are not known unless a comment gives them.
  *
- * A selector picks a range by its field_0x20 (u32); -2 stands for the first range and -1 for all of
- * them. The selector type u32 is inferred: this class compares selectors with -2 as unsigned words
- * (addis and cmplwi, for example at USA (GUPE8P) 0x8003736C) and CharaColliGeneral compares them
- * with -1 the same way (0x800C3360), while CharaColliGeneral's UnkSlot20 compares its int arg1 with
- * -1 as a signed word (cmpwi, 0x800C3468). An int compared with an unsigned constant would also
- * give the unsigned compare. */
+ * A selector picks a range by its id (u32); -2 stands for the first range and -1 for all of them.
+ * The selector type u32 is inferred: this class compares selectors with -2 as unsigned words (addis
+ * and cmplwi, for example at USA (GUPE8P) 0x8003736C) and CharaColliGeneral compares them with -1
+ * the same way (0x800C3360), while CharaColliGeneral's UnkSlot20 compares its int arg1 with -1 as a
+ * signed word (cmpwi, 0x800C3468). An int compared with an unsigned constant would also give the
+ * unsigned compare. */
 class CharaColliBase {
   public:
     /* group (CullingGroup) is unsigned: the creator functions zero-extend it (clrlwi) right before
@@ -55,27 +54,25 @@ class CharaColliBase {
     /* When the byte at 0x2A is clear, sets it and the byte at 0x28 and clears the byte at 0x2B
      * (0x800378FC, which ignores selector). CharaColliGeneral's implementation (0x800C334C) does
      * the same for a selector of -1. For another selector it takes the range that slot 9 returns;
-     * when that range's word at 0x20 equals selector and its byte at 0x19 is clear, it clears the
-     * byte at 0x2B, sets the range's byte at 0x19 and calls slot 31. */
+     * when that range's id equals selector and the range is disabled, it clears the byte at 0x2B,
+     * enables the range and calls slot 31. */
     virtual void UnkSlot1(u32 selector);
     /* Copies the byte at 0x2A to 0x2B and clears 0x2A (0x800378E8, which ignores selector).
      * CharaColliGeneral's implementation (0x800C32B0) does the same for a selector of -1. For
-     * another selector it takes the range that slot 9 returns; when that range's word at 0x20
-     * equals selector and its byte at 0x19 is set, it clears the byte at 0x2B and the range's byte
-     * at 0x19 and calls slot 31. */
+     * another selector it takes the range that slot 9 returns; when that range's id equals selector
+     * and the range is enabled, it clears the byte at 0x2B, disables the range and calls slot
+     * 31. */
     virtual void UnkSlot2(u32 selector);
     /* A pointer to the probe's position (name and behaviour inferred from the CityLaser gadget,
      * which subtracts the nearest point of a segment from the vector it points to). */
     virtual const Vector3 *GetPosition() = 0;
     /* CharaColliBody returns its rotation, the vector that its SetRotation stores (0x800C07D8). */
     virtual const Angle3 *UnkSlot4() = 0;
-    /* Passes out0, out1 and out2 unchanged to the range that slot 8 (for a selector of -2) or
-     * slot 9 returns (its vtable offset 0x18) and returns the range's word at 0x14, or -1 when
-     * there is no such range (0x800375AC). The ranges store a float through each non-null pointer
-     * (RangeBox at 0x8002B394; RangeSphere at 0x800352D8 through the first). */
+    /* Passes out0, out1 and out2 to GetSize of the range that slot 8 (for a selector of -2) or slot
+     * 9 returns and returns the range's type, or -1 when there is no such range (0x800375AC). */
     virtual int UnkSlot5(float *out0, float *out1, float *out2, u32 selector);
-    /* Returns the vector that the selected range's function at vtable offset 0xC returns, or the
-     * vector at 0x805E07A0 when there is no such range (0x80037418). */
+    /* Returns the selected range's GetCenter, or the zero vector when there is no such range
+     * (0x80037418). */
     virtual Vector3 UnkSlot6(u32 selector);
     /* The order of slot 4's rotation (name inferred); ROTATE_ORDER_XYZ in this class and in
      * CharaColliBaseCharInfo. Defined in the class: its kept copy (0x80028F5C) follows
@@ -100,8 +97,8 @@ class CharaColliBase {
      * index below slot 0's count (at most 16) and hands the result back with bit 0x100 set. The
      * signature is inferred from those calls. */
     virtual int UnkSlot10(int arg0) const = 0;
-    /* CharaColliBody returns its range's flags when the range's word at 0x20 equals selector,
-     * otherwise 0 (0x800C0814). */
+    /* CharaColliBody returns its range's flags when the range's id equals selector, otherwise 0
+     * (0x800C0814). */
     virtual int UnkSlot11(u32 selector) const = 0;
     /* Returns the float at 0x8 (0x80037358). */
     virtual float UnkSlot12();
@@ -116,19 +113,16 @@ class CharaColliBase {
      * pointer from a reference, and the reference spelling is inferred because it reproduces both
      * callers (named-local pointer forms differ by 8-9 words in ResetFromOwner). */
     virtual void SetRotation(const Angle3 &rotation) = 0;
-    /* CharaColliBody (0x800C13EC) and CharaColliGeneral (0x800C31F8) pass vector to their
-     * range or ranges (vtable offset 0x24), then call slot 31 and set the byte at 0x29.
-     * CityGadget passes its scale parameters (meaning inferred; the pointer spelling and const
-     * are inferred). */
+    /* CharaColliBody (0x800C13EC) and CharaColliGeneral (0x800C31F8) scale their range or ranges by
+     * vector (RangeBase::Scale), then call slot 31 and set the byte at 0x29. CityGadget passes its
+     * scale parameters (the pointer spelling and const are inferred). */
     virtual void UnkSlot15(const Vector3 *vector) = 0;
     /* Sets the probe's size (name inferred): TornadoCollision passes its radius as x and 0.0f as
      * y and z, GravityChangeCollision the three half extents of its box. Both pass -2 as the
      * selector (0x800374D0). */
     virtual void SetSize(float x, u32 selector, float y, float z);
-    /* The base implementation (0x80037360) passes vector to the object that slot 8 (for a
-     * selector of -2) or slot 9 (otherwise, given the selector) returns, then calls slot 31 and
-     * sets the byte at 0x29 to 1 (behaviour inferred; the meaning of vector and selector is not
-     * understood). */
+    /* The base implementation (0x80037360) passes vector to SetCenter of the range that slot 8 (for
+     * a selector of -2) or slot 9 returns, then calls slot 31 and sets the byte at 0x29 to 1. */
     virtual void UnkSlot17(const Vector3 *vector, u32 selector);
     /* Returns no value (return type inferred): CharaColliGeneral's implementation (0x800C1CB8)
      * reads each of its ranges, uses none of them and sets no return value, and LightColli, which
@@ -148,18 +142,18 @@ class CharaColliBase {
      * arg0, the word that UnkSlot10 returned for that index, first with bit 0x100 set and later
      * unchanged. */
     virtual void UnkSlot20(int arg0, int arg1) = 0;
-    /* CharaColliBody stores arg0 as its range's flags when the range's word at 0x20 equals
-     * selector (0x800C089C). */
+    /* CharaColliBody stores arg0 as its range's flags when the range's id equals selector
+     * (0x800C089C). */
     virtual void UnkSlot21(int arg0, u32 selector) = 0;
     /* Tests against a segment (slots 22 and 23), a sphere (24) and a sphere moved along motion
      * (25). CharaColliBody's implementations (0x800C11B8, 0x800C1044, 0x800C0ECC, 0x800C0D20)
      * return null when a non-null filter rejects the filter record built for their range or when
      * the target lies farther away than their float at 0x8, plus the sphere's radius for slot 24
      * and twice that radius for slot 25; otherwise they return slot 8's range for index 0 if the
-     * range's own test (its slot 10, 11, 12 or 13), which receives info, reports a hit, and null if
-     * not. The queries of CharaColliManager (IsHit and the Find functions) pass as info the address
-     * of one that they constructed (0x8001FF00), a pointer they were given or null, and may pass
-     * null as filter and context; none of them calls slot 23. */
+     * range's own test (TestLine, TestVerticalLine, TestSphere or SweepSphere), which receives
+     * info, reports a hit, and null if not. The queries of CharaColliManager (IsHit and the Find
+     * functions) pass as info the address of one that they constructed (0x8001FF00), a pointer they
+     * were given or null, and may pass null as filter and context; none of them calls slot 23. */
     virtual Range::RangeBase *UnkSlot22(const Sonicteam::System::Geometry::Line *segment,
                                         Collision::CollisionHitInfo *info,
                                         Collision::CollisionFilter filter,
@@ -185,16 +179,16 @@ class CharaColliBase {
     virtual ~CharaColliBase();
     virtual void UnkSlot29() = 0;
     /* Tests the probe's range against each of other's ranges (CharaColliBody, 0x800C0A50). For each
-     * pair it compares the two ranges' signed words at 0x14 (0x800C0AB4-0x800C0AC8): the range with
-     * the higher value receives the virtual test, this probe's range when they are equal. On the
-     * first hit it stores this probe's range through range and other's through otherRange,
-     * whichever range received the test, and returns true. A side asks for the detail when its byte
-     * at 0x2C is set and its range's word at 0x14 is 0: detail then receives a new CollisionDetail
-     * made from the info filled for this probe if it asked, and otherDetail one for other if it
-     * asked; each receives null when its allocation fails (0x800C0BE0-0x800C0BFC and the three like
-     * it). The slot of a side that did not ask is not written. When neither side asked, each of
-     * detail and otherDetail that is not null receives null. CharaColliManager::Update passes four
-     * zeroed slots. */
+     * pair it compares the two ranges' types (0x800C0AB4-0x800C0AC8): the range with the higher
+     * type receives the test (DetectIntersectionByMyMethods), this probe's range when they are
+     * equal. On the first hit it stores this probe's range through range and other's through
+     * otherRange, whichever range received the test, and returns true. A side asks for the detail
+     * when its byte at 0x2C is set and its range is a sphere: detail then receives a new
+     * CollisionDetail made from the info filled for this probe if it asked, and otherDetail one for
+     * other if it asked; each receives null when its allocation fails (0x800C0BE0-0x800C0BFC and
+     * the three like it). The slot of a side that did not ask is not written. When neither side
+     * asked, each of detail and otherDetail that is not null receives null.
+     * CharaColliManager::Update passes four zeroed slots. */
     virtual bool UnkSlot30(CharaColliBase *other, Range::RangeBase **range,
                            Range::RangeBase **otherRange, Collision::CollisionDetail **detail,
                            Collision::CollisionDetail **otherDetail) = 0;
@@ -207,7 +201,7 @@ class CharaColliBase {
      * sphere, the same test for the other four). This object is passed but not used. CharaColliBody
      * passes ROTATE_ORDER_XYZ and CharaColliGeneral the order that its constructor gets. The bytes
      * do not distinguish pointer from reference parameters. */
-    Range::RangeBase *fn_80037668(const UnkRangeDesc_80037668 *desc, const Vector3 &position,
+    Range::RangeBase *CreateRange(const Range::RangeDesc *desc, const Vector3 &position,
                                   const Angle3 &rotation, RotateOrder order);
 
     /* The list of the objects the probe touched (name inferred). */

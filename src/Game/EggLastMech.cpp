@@ -57,6 +57,7 @@
 
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
+using SonicteamUSA::System::Range::RangeDesc;
 
 namespace EggLastMech {
 
@@ -345,7 +346,7 @@ void EggLastMech::InitModel() {
 /* Set the flags in EGGLASTBOSS.CCL even if the model is missing. Only the probe needs
  * the model's motion control. */
 void EggLastMech::InitCollision() {
-    const UnkRangeDesc_80037668 *ranges = GetEnemyCollisionData(RESOURCE_BOSS, 0x11);
+    const RangeDesc *ranges = GetEnemyCollisionData(RESOURCE_BOSS, 0x11);
     if (m_model && ranges != 0) {
         m_probe = CharaColliManagerSingleton::Instance()->CreateGeneralBone(
             GetWeakSelf(), ranges, m_model->GetPlayWork(), CULLING_GROUP_ENEMY, 0);
@@ -383,8 +384,8 @@ void EggLastMech::OnHitAfter(AttackCallbackParam &param) {}
 
 /* Halves m_velocity. For a Chaos Blast, an explosion or a homing bullet whose attack object still
  * exists, sets param.m_result to ATTACK_RESULT_DAMAGED and passes SE_EN002_MECHDAMAGE1
- * (RandomInt(2) nonzero) or SE_EN003_MECHDAMAGE2 to m_effectController->PlaySoundAtMech;
- * otherwise, when param.m_defenderRange is not null and its field_0x20 is kTargetFrame, sets it to
+ * (RandomInt(2) nonzero) or SE_EN003_MECHDAMAGE2 to m_effectController->PlaySoundAtMech; otherwise,
+ * when param.m_defenderRange is not null and its id is kTargetFrame, sets it to
  * ATTACK_RESULT_DAMAGED too and passes SE_ZF054_DAMAGE1. Then, when that is the result (also when
  * it is only left from the mech's own attack on the same object, see
  * AttackCallbackParam::m_result), it takes the damage (ApplyDamage) and passes 0x225, param.m_point
@@ -403,7 +404,7 @@ void EggLastMech::OnDamage(AttackCallbackParam &param) {
         } else {
             m_effectController->PlaySoundAtMech(SE_EN003_MECHDAMAGE2);
         }
-    } else if (part != 0 && part->field_0x20 == kTargetFrame) {
+    } else if (part != 0 && part->m_id == kTargetFrame) {
         param.m_result = ATTACK_RESULT_DAMAGED;
         m_effectController->PlaySoundAtMech(SE_ZF054_DAMAGE1);
     }

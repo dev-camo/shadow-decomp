@@ -10,18 +10,18 @@
 #include <dolphin/types.h>
 #include "layout_check.h"
 
-/* The range of a requested attack (name inferred): the range kind and the shape data of that kind,
- * the two values that start a UnkRangeDesc_80037668.
+/* The range of a requested attack (name inferred): the range's type and the shape data of that
+ * type, the two values that start a RangeDesc.
  * Matching workaround: the constructor is an inferred inline member, of which no copy is known. The
  * range lists, which are copied from static templates, have none. BkChaos::fn_8019B408 builds a
  * range inside each request, after the owner's pointer (USA (GUPE8P) 0x802B0060 to 0x802B0078), and
  * passes it by value. The plain form, a local variable whose two members are set before the
- * request, stores them before the owner's pointer is made. Revisit when a release with a
- * copy turns up. */
+ * request, stores them before the owner's pointer is made. Revisit when a release with a copy turns
+ * up. */
 struct EnemyAttackShape {
-    EnemyAttackShape(s32 kind, const void *data) : kind(kind), data(data) {}
+    EnemyAttackShape(s32 type, const void *data) : type(type), data(data) {}
 
-    /* 0x0 */ s32 kind;
+    /* 0x0 */ s32 type;
     /* 0x4 */ const void *data;
 };
 CHECK_SIZEOF(EnemyAttackShape, 0x8);
@@ -79,7 +79,7 @@ class EnemyAttack {
     /* Drops any probe reference, creates a probe whose range is params.shape for params.owner,
      * placed at g_zeroVector with the rotation g_zeroRotation until SetPosition moves it, and, when
      * its attack object exists, gives that object the two callbacks below (name inferred). Requires
-     * a supported params.shape.kind with readable data of that kind, and allocations that succeed:
+     * a supported params.shape.type with readable data of that type, and allocations that succeed:
      * CharaColliManager::Create uses its new object (0x800C8768), CharaColliBody::UnkSlot31 reads
      * the range made for it, and CreateAttack receives the new probe without a null test and uses
      * its own allocation (0x800C43E0). The later m_attack test cannot recover from those

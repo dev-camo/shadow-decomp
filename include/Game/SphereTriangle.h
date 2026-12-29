@@ -86,13 +86,13 @@ inline float Distance(const RwV3d *a, const RwV3d *b) {
 
 /* The distance of corner from the plane through point, times the length of the plane's normal.
  * Matching workaround: the function is inferred; no release has a copy. The original calls
- * RangeTriangle::fn_80035E2C once for each corner and uses all three components of the normal that
- * it returns (USA (GUPE8P) 0x80022644, 0x80022698 and 0x800226EC in SweepSphereTriangle,
- * 0x80024D68, 0x80024DBC and 0x80024E10 in TestSphereTriangle), as for the argument of an expanded
- * function; written out, the expression calls it three times for each corner. The PS2 (SLUS-21261)
- * and Xbox releases also call it once for each corner. That the function returns the distance and
- * not the result of the comparison is taken from the size of SweepSphereTriangle, which is 29
- * instructions longer with the latter. Revisit if a copy or the original's name is found. */
+ * RangeTriangle::GetNormal once for each corner and uses all three components of the normal that it
+ * returns (USA (GUPE8P) 0x80022644, 0x80022698 and 0x800226EC in SweepSphereTriangle, 0x80024D68,
+ * 0x80024DBC and 0x80024E10 in TestSphereTriangle), as for the argument of an expanded function;
+ * written out, the expression calls it three times for each corner. The PS2 (SLUS-21261) and Xbox
+ * releases also call it once for each corner. That the function returns the distance and not the
+ * result of the comparison is taken from the size of SweepSphereTriangle, which is 29 instructions
+ * longer with the latter. Revisit if a copy or the original's name is found. */
 static inline float PlaneDistance(const RwV3d *corner, const Vector3 &point,
                                   const Vector3 &normal) {
     return normal.x * (corner->x - point.x) + normal.y * (corner->y - point.y) +

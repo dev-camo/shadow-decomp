@@ -6,7 +6,7 @@
 #include "Game/CullingGroup.h"
 #include "Game/EffectLaunchInfoUSA.h"
 #include "Game/Geometry.h"
-#include "Game/UnkRangeDesc_80037668.h"
+#include "Game/RangeDesc.h"
 #include "boost/shared_ptr.hpp"
 #include <dolphin/types.h>
 #include "layout_check.h"
@@ -28,7 +28,7 @@ template <class T> class UnkPtrList_80028B30;
  * list of records ends with one that has neither (ranges == 0 && collisionDataIndex == -1). The
  * members from damage on go to its CharaColliAttack. */
 struct BossCollisionDesc {
-    /* 0x00 */ const UnkRangeDesc_80037668 *ranges;
+    /* 0x00 */ const SonicteamUSA::System::Range::RangeDesc *ranges;
     /* 0x04 */ s32 collisionDataIndex;
     /* 0x08 */ s32 cullingGroup;
     /* 0x0C */ float damage;

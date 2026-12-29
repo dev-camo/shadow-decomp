@@ -288,7 +288,7 @@ void Meteors::OnCollision(ColliDetectArgs &args) {
     if (m_state != STATE_BROKEN && args.m_hits != 0) {
         for (CollisionResultIterator iterator(args.m_hits->Begin()); iterator != args.m_hits->End();
              iterator++) {
-            if (((*iterator)->m_range->flags & s_ignoredFlags) == 0) {
+            if (((*iterator)->m_range->m_flags & s_ignoredFlags) == 0) {
                 m_flags.Set(FLAG_REQUEST_BROKEN);
                 return;
             }

@@ -15,56 +15,54 @@ namespace Range {
 
 namespace {
 
-bool TestSphere(RangeBase *range, RangeBase *other);
-bool TestBox(RangeBase *range, RangeBase *other);
-bool TestCapsule(RangeBase *range, RangeBase *other);
-bool TestCylinder(RangeBase *range, RangeBase *other);
-bool TestPlane(RangeBase *range, RangeBase *other);
+bool TestRangeSphere(RangeBase *range, RangeBase *other);
+bool TestRangeBox(RangeBase *range, RangeBase *other);
+bool TestRangeCapsule(RangeBase *range, RangeBase *other);
+bool TestRangeCylinder(RangeBase *range, RangeBase *other);
+bool TestRangePlane(RangeBase *range, RangeBase *other);
 
-/* The tests of UnkSlot16, by the other range's kind (RangeBase's word at 0x14). The names are
- * placeholders, inferred from the kinds they test against. */
-bool (*s_tests[])(RangeBase *range, RangeBase *other) = {TestSphere, TestBox, TestCapsule,
-                                                         TestCylinder, TestPlane};
+/* The tests of DetectIntersectionByMyMethods, by the type of the other range (names inferred). */
+bool (*s_tests[])(RangeBase *range, RangeBase *other) = {
+    TestRangeSphere, TestRangeBox, TestRangeCapsule, TestRangeCylinder, TestRangePlane};
 
 } // namespace
 
-RangePlane::RangePlane(const UnkRangeDesc_80037668 &desc, const Vector3 *position,
-                       const Angle3 *rotation, RotateOrder order,
-                       boost::weak_ptr<CharaColli::CharaColliBase> owner)
+RangePlane::RangePlane(const RangeDesc &desc, const Vector3 *position, const Angle3 *rotation,
+                       RotateOrder order, boost::weak_ptr<CharaColli::CharaColliBase> owner)
     : RangeBox(desc, position, rotation, order, owner) {
-    field_0x14 = 4;
-    UnkSlot18(position, rotation, order);
-    UnkSlot20();
+    m_type = RANGE_PLANE;
+    SetTransform(position, rotation, order);
+    UpdateBoundingRadius();
 }
 
 RangePlane::~RangePlane() {}
 
-bool RangePlane::UnkSlot16(RangeBase *other) {
-    return s_tests[other->field_0x14](this, other);
+bool RangePlane::DetectIntersectionByMyMethods(RangeBase *other) {
+    return s_tests[other->m_type](this, other);
 }
 
 namespace {
 
 /* The plane is tested with the box's tests, and the capsule's and the cylinder's tests against a
  * box with the plane as their other range. */
-bool TestSphere(RangeBase *range, RangeBase *other) {
-    return RangeBox::TestSphere(range, other);
+bool TestRangeSphere(RangeBase *range, RangeBase *other) {
+    return RangeBox::TestRangeSphere(range, other);
 }
 
-bool TestBox(RangeBase *range, RangeBase *other) {
-    return RangeBox::TestBox(range, other);
+bool TestRangeBox(RangeBase *range, RangeBase *other) {
+    return RangeBox::TestRangeBox(range, other);
 }
 
-bool TestCapsule(RangeBase *range, RangeBase *other) {
-    return RangeCapsule::TestBox(other, range);
+bool TestRangeCapsule(RangeBase *range, RangeBase *other) {
+    return RangeCapsule::TestRangeBox(other, range);
 }
 
-bool TestCylinder(RangeBase *range, RangeBase *other) {
-    return RangeCylinder::TestBox(other, range);
+bool TestRangeCylinder(RangeBase *range, RangeBase *other) {
+    return RangeCylinder::TestRangeBox(other, range);
 }
 
-bool TestPlane(RangeBase *range, RangeBase *other) {
-    return RangeBox::TestBox(range, other);
+bool TestRangePlane(RangeBase *range, RangeBase *other) {
+    return RangeBox::TestRangeBox(range, other);
 }
 
 } // namespace

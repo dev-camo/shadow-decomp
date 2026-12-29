@@ -73,9 +73,9 @@ bool operator!=(const CharaColliMoveRecord &left, const CharaColliMoveRecord &ri
 void CharaColliMovePose::Sample(const CharaColliMoveRecord &record) {
     if (record.m_useRange) {
         if (!record.m_colli.expired()) {
-            record.m_range->fn_80028CA4();
-            m_position = record.m_range->field_0x4;
-            m_rotation = record.m_range->UnkSlot0();
+            record.m_range->UpdateOwnerTransform();
+            m_position = record.m_range->m_position;
+            m_rotation = record.m_range->GetWorldRotation();
             m_rotateOrder = record.m_range->GetOwnerRotateOrder();
         }
     } else if (!record.m_charInfo.expired()) {

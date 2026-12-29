@@ -14,10 +14,13 @@
 #include "Game/GameState.h"
 #include "Game/ResourceManager.h"
 #include "Game/UnkSoundManagerUser.h"
-#include "Game/UnkSphere_80035CEC.h"
+#include "Game/RangeSphereShape.h"
 #include "Game/Geometry.h"
 #include "Game/TaskManager.h"
 #include "boost/shared_ptr.hpp"
+
+using SonicteamUSA::System::Range::RangeDesc;
+using SonicteamUSA::System::Range::RangeSphereShape;
 
 void BlackBull0210::Initialize() {
     ResourceManager::Instance()->Register(
@@ -39,26 +42,26 @@ extern "C" void fn_80232CA8(void) {}
 /* In the original's .bss, the records for the destructors of the resource manager's and the task
  * manager's static objects come before the spheres. A file gets a record where it first calls the
  * manager's accessor, so these objects are defined after the hooks and Create. */
-static UnkSphere_80035CEC s_sphere0(Vector3(0.0f, -10.0f, 0.0f), 45.0f);
-static UnkSphere_80035CEC s_sphere1(Vector3(0.0f, 0.0f, 0.0f), 25.0f);
-static UnkSphere_80035CEC s_sphere2(Vector3(0.0f, 0.0f, 0.0f), 15.0f);
+static RangeSphereShape s_sphere0(Vector3(0.0f, -10.0f, 0.0f), 45.0f);
+static RangeSphereShape s_sphere1(Vector3(0.0f, 0.0f, 0.0f), 25.0f);
+static RangeSphereShape s_sphere2(Vector3(0.0f, 0.0f, 0.0f), 15.0f);
 static Vector3 s_vector0(0.0f, 0.0f, 0.0f);
 static Vector3 s_vector1(0.0f, 0.0f, 0.0f);
 
 /* The boss parameter tables that Init hands to the variables (see BossVarParam.h). */
-static const UnkRangeDesc_80037668 s_recordData0[] = {
-    {{0, &s_sphere0}, 0x80, 5100},
+static const RangeDesc s_recordData0[] = {
+    {{RANGE_SPHERE, &s_sphere0}, 0x80, 5100},
     {{0, 0}, 0, 0},
 };
 
-static const UnkRangeDesc_80037668 s_recordData1[] = {
-    {{0, &s_sphere1}, 0x80, 5011},
+static const RangeDesc s_recordData1[] = {
+    {{RANGE_SPHERE, &s_sphere1}, 0x80, 5011},
     {{0, 0}, 0, 0},
 };
 
-static const UnkRangeDesc_80037668 s_recordData2[] = {
-    {{0, &s_sphere2}, 0, 5042},
-    {{0, &s_sphere2}, 0, 5045},
+static const RangeDesc s_recordData2[] = {
+    {{RANGE_SPHERE, &s_sphere2}, 0, 5042},
+    {{RANGE_SPHERE, &s_sphere2}, 0, 5045},
     {{0, 0}, 0, 0},
 };
 

@@ -22,8 +22,8 @@ class CharaColliBodyCharInfo : public CharaColliBody {
      * three lock() calls without a null check (it reads the rotate order at 0x800C1844;
      * CharaColliBody's constructor reads the position and rotation). group and id are passed on
      * unchanged to CharaColliBody's constructor, whose comment covers their types. */
-    CharaColliBodyCharInfo(boost::weak_ptr<CharInfo> owner, const UnkRangeDesc_80037668 *desc,
-                           u16 group, u16 id);
+    CharaColliBodyCharInfo(boost::weak_ptr<CharInfo> owner, const Range::RangeDesc *desc, u16 group,
+                           u16 id);
     virtual ~CharaColliBodyCharInfo();
 
     virtual void SetPosition(const Vector3 &position);

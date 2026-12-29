@@ -212,7 +212,7 @@ static const char *s_dampingRateLabels[SetSeLoop::TYPE_COUNT] = {"FlatDampingRat
  * only the table's limits (TYPE_PAN_CTRL and RANGE_PARAM_CYLINDER) keep them in range. */
 static const char *GetParamLabel(GadgetParamCursor *cursor) {
     static s32 s_type = SetSeLoop::TYPE_FLAT_DAMPING;
-    static s32 s_rangeType = SetSeLoop::RANGE_SPHERE;
+    static s32 s_rangeType = RANGE_SPHERE;
 
     if (cursor->m_index == 0) {
         return "SEID";
@@ -239,8 +239,8 @@ static GadgetParamInfo s_paramInfo[] = {
     {PARAM_HEX, "SEID", 0, 0, 0xFFFFF, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
     {PARAM_SINT32, "TYPE", SetSeLoop::TYPE_FLAT_DAMPING, SetSeLoop::TYPE_FLAT_DAMPING,
      SetSeLoop::TYPE_PAN_CTRL, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
-    {PARAM_SINT32, "RangeType", SetSeLoop::RANGE_SPHERE, SetSeLoop::RANGE_SPHERE,
-     SetSeLoop::RANGE_PARAM_CYLINDER, 0.0f, 0.0f, 0.0f, GetParamLabel, 0},
+    {PARAM_SINT32, "RangeType", RANGE_SPHERE, RANGE_SPHERE, SetSeLoop::RANGE_PARAM_CYLINDER, 0.0f,
+     0.0f, 0.0f, GetParamLabel, 0},
     {PARAM_SINGLE, "ColliParam0", 0, 0, 0, 100.0f, 0.0f, 65536.0f, GetParamLabel, 0},
     {PARAM_SINGLE, "ColliParam1", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetParamLabel, 0},
     {PARAM_SINGLE, "ColliParam2", 0, 0, 0, 0.0f, 0.0f, 65536.0f, GetParamLabel, 0},

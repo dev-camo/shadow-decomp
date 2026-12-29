@@ -54,16 +54,16 @@ class CharaColliManager {
      * from it, and the object follows it; the owner must be alive (unchecked).
      *
      * The object keeps id, but nothing reads it there. The functions for a single shape, which have
-     * flags, pass id on to their range, where a selector finds it (RangeBase::field_0x20). In the
-     * lists that the others take, each range has flags and an id of its own, and callers outside
-     * this class pass 0 for id. center, shapeRotation and shapeOrder place the shape relative to
-     * the object. */
+     * flags, pass id on to their range, where a selector finds it (RangeBase::m_id). In the lists
+     * that the others take, each range has flags and an id of its own, and callers outside this
+     * class pass 0 for id. center, shapeRotation and shapeOrder place the shape relative to the
+     * object. */
 
-    /* With the ranges that descs describes (UnkRangeDesc_80037668), a list that ends with an entry
-     * without shape data: a CharaColliBody for one range or a CharaColliGeneral for more. Each
-     * range has the flags and the id of its entry. group is a full word: AttackObject's constructor
-     * passes a word member unchanged (USA (GUPE8P) 0x801993B0), and this function truncates it to
-     * 16 bits itself (0x800C8720). */
+    /* With the ranges that descs describes (RangeDesc), a list that ends with an entry without
+     * shape data: a CharaColliBody for one range or a CharaColliGeneral for more. Each range has
+     * the flags and the id of its entry. group is a full word: AttackObject's constructor passes a
+     * word member unchanged (USA (GUPE8P) 0x801993B0), and this function truncates it to 16 bits
+     * itself (0x800C8720). */
     boost::shared_ptr<CharaColliBase> Create(const void *descs, const Vector3 &position,
                                              const Angle3 &rotation, RotateOrder order, int group,
                                              u16 id, boost::weak_ptr<CharInfo> owner);

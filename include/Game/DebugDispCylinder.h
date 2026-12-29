@@ -2,8 +2,8 @@
 #define GAME_DEBUGDISPCYLINDER_H
 
 #include "Game/DebugDispBase.h"
+#include "Game/RangeCylinderShape.h"
 #include "Game/RotateOrder.h"
-#include "Game/UnkCylinder_80034854.h"
 #include "layout_check.h"
 
 namespace SonicteamUSA {
@@ -24,7 +24,7 @@ class DebugDispCylinder : public DebugDispBase {
     void Render(const Vector3 &center, float halfLength, float radius, const Angle3 &rotation,
                 const ColorARGB &color, RotateOrder order);
 
-    /* 0x08 */ UnkCylinder_80034854 m_cylinder;
+    /* 0x08 */ Range::RangeCylinderShape m_cylinder;
     /* 0x2C */ RotateOrder m_order;
 };
 CHECK_SIZEOF(DebugDispCylinder, 0x30);

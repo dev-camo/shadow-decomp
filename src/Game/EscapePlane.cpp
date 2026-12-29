@@ -262,7 +262,7 @@ void SetEscapePlane::OnDamage(AttackCallbackParam &param) {
         m_hitTimer = 0.5f;
 
         if (param.m_defenderRange != 0) {
-            m_hitRangeId = param.m_defenderRange->field_0x20;
+            m_hitRangeId = param.m_defenderRange->m_id;
         } else {
             m_hitRangeId = 0;
         }
