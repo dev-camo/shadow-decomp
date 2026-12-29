@@ -8,7 +8,7 @@
 #include "Game/PlayerBase.h"
 #include "Game/PlayerHistory.h"
 #include "Game/SetCameraData.h"
-#include "Game/UnkGravity_80293928.h"
+#include "Game/StageGravity.h"
 #include "Game/SwitchManager.h"
 #include "Game/CharaColliManager.h"
 #include "Game/NearZero.h"

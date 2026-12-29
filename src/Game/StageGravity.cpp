@@ -1,7 +1,7 @@
 /* The stage's gravity direction: its table of directions, the state object that holds the current
  * index and the function that changes it (the original file name is unknown). Definitions are in
  * reverse address order (deferred inlining emits functions last-defined first). */
-#include "Game/UnkGravity_80293928.h"
+#include "Game/StageGravity.h"
 #include "Game/CharInfo.h"
 #include "Game/NpcManage.h"
 #include "Game/PlayerCommand.h"

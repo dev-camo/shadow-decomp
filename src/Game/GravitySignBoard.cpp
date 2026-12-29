@@ -10,7 +10,7 @@
 #include "Game/GadgetModelInfo.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/BitSet.h"
-#include "Game/UnkGravity_80293928.h"
+#include "Game/StageGravity.h"
 #include "Game/AudioLoopHandle.h"
 #include "Game/SoundId.h"
 #include "Game/NearZero.h"

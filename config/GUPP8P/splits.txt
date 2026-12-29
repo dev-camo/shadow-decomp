@@ -5085,7 +5085,7 @@ Game/Parachute.cpp:
 	.sbss       start:0x805F13D0 end:0x805F13E8
 	.sdata2     start:0x805F95E8 end:0x805F9618
 
-Game/fn_80293AC8.cpp:
+Game/StageGravity.cpp:
 	.text       start:0x80293D1C end:0x80294074
 	.ctors      start:0x804AAFC4 end:0x804AAFC8
 	.bss        start:0x805853C8 end:0x80585420
