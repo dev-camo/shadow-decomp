@@ -2325,7 +2325,7 @@ Game/CommandCollision.cpp:
 	.sbss       start:0x805F0668 end:0x805F0678
 	.sdata2     start:0x805F8140 end:0x805F8168
 
-Game/UnkOwnerSet_80260E48.cpp:
+Game/OwnerSet.cpp:
 	.text       start:0x80261018 end:0x80261288
 
 Game/ElecSecurityCode.cpp:
