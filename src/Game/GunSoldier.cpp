@@ -219,10 +219,10 @@ GunSoldierBase::GunSoldierBase()
     field_0x344 = 0;
 }
 
-/* Stops the shield and deletes the weapon. */
+/* Release the shield model before deleting the weapon. */
 GunSoldierBase::~GunSoldierBase() {
     if (!m_shield.expired()) {
-        m_shield.lock()->fn_801A7478();
+        m_shield.lock()->Release();
         m_shield.reset();
     }
     if (m_weapon != 0) {
@@ -303,8 +303,8 @@ void GunSoldierBase::fn_8019B360(SetAdapter *owner) {
         }
     }
     if (field_0x274 == 5) {
-        field_0x357 = field_0x270 != false;
-        field_0x270 = false;
+        field_0x357 = m_hasShield ? 1 : 0;
+        m_hasShield = false;
         field_0x278 = 0;
         m_parameters.weaponType = 0;
     }
@@ -366,13 +366,13 @@ ScoreId GunSoldierBase::GetScoreId() {
     return m_parameters.haveShield != 0 ? SCORE_GUN_SOLDIER_SHIELD : SCORE_GUN_SOLDIER;
 }
 
-/* Defeat: stops the shield, drops the weapon (pushed forward and up, turned with the enemy and
+/* Defeat: detaches the shield, drops the weapon (pushed forward and up, turned with the enemy and
  * mirrored when the status says so), clears the weapon type, then enters AI state 5 with
  * SE_EN014_GUNVOICE2 unless already there. */
 void GunSoldierBase::fn_801A84DC() {
     EnemyStatusCommon::fn_801A84DC();
     if (!m_shield.expired()) {
-        m_shield.lock()->fn_801A74C4();
+        m_shield.lock()->Detach();
         m_shield.reset();
     }
     if (m_weapon != 0) {
@@ -414,12 +414,12 @@ void GunSoldierBase::fn_801A8CE8() {
     }
 }
 
-/* Rebuilds the display, then the shield (while the parameters give one) and the weapon (for a
+/* Rebuilds the display, then the shield (while m_hasShield is set) and the weapon (for a
  * non-zero weapon type) when they are missing. */
 void GunSoldierBase::fn_8019B3A0() {
     EnemyDispCommon::fn_8019B3A0();
-    if (m_shield.expired() && field_0x270) {
-        m_shield = fn_801972D4();
+    if (m_shield.expired() && m_hasShield) {
+        m_shield = CreateShield();
     }
     if (m_weapon == 0 && GetWeaponType() != 0) {
         m_weapon = new EnemyWeapon(boost::weak_ptr<CharInfo>(GetCharInfo()),
@@ -508,7 +508,7 @@ bool GunSoldierBase::fn_8019B40C(UnkEnemyDispEvent_8019B40C *event) {
 
 /* The remaining EnemyParaFunc overrides (behaviour from their bodies; names are the slots'
  * placeholders). field_0x278 is the weapon type (0 none, 1-6 index s_weaponKinds; see
- * SoldierCommonBase::fn_801989D4), field_0x270 the HaveShield flag (placement with an offset is
+ * SoldierCommonBase::fn_801989D4), m_hasShield the HaveShield flag (placement with an offset is
  * AppearType 4, field_0x274 == 4) and field_0x344 the attack choice the AI records. */
 float GunSoldierBase::GetMaxHp() const {
     return EnemyParamCommon::GetMaxHp();
@@ -529,7 +529,7 @@ int GunSoldierBase::fn_8017EE98() {
     case 4:
     case 5:
     case 6:
-        if (field_0x270) {
+        if (m_hasShield) {
             result = 5;
         } else {
             result = 4;
@@ -554,7 +554,7 @@ int GunSoldierBase::fn_8018019C() const {
     case 4:
     case 5:
     case 6:
-        if (field_0x270) {
+        if (m_hasShield) {
             result = 2;
         } else {
             result = 1;
@@ -578,7 +578,7 @@ int GunSoldierBase::fn_8017FA78() {
         result = 21;
         break;
     case 2:
-        if (field_0x270) {
+        if (m_hasShield) {
             result = 24;
         } else if (field_0x344 == 0) {
             result = 22;
@@ -587,7 +587,7 @@ int GunSoldierBase::fn_8017FA78() {
         }
         break;
     case 3:
-        if (field_0x270) {
+        if (m_hasShield) {
             result = 27;
         } else if (field_0x344 == 0) {
             result = 25;
@@ -596,7 +596,7 @@ int GunSoldierBase::fn_8017FA78() {
         }
         break;
     case 4:
-        if (field_0x270) {
+        if (m_hasShield) {
             result = 30;
         } else if (field_0x344 == 0) {
             result = 28;
@@ -669,9 +669,9 @@ int GunSoldierBase::fn_8018D694() {
 }
 
 /* Hit handling while the shield is held, skipped while defeated: a bullet from within a quarter
- * turn of the enemy's facing is blocked before the shield takes any damage; every other attack but
- * a dash damages the shield, which detaches when its hit points reach zero (fn_801A74E8 then
- * reports it detached). Then records whether to use the front damage motion (field_0x357). */
+ * turn of the enemy's facing is blocked before the shield takes any damage. Other attacks
+ * except dashes damage the shield. At zero HP it detaches. The last check records whether
+ * to use the front damage motion (field_0x357). */
 void GunSoldierBase::fn_801A8020(AttackCallbackParam *param) {
     if (field_0x274 == 5) {
         return;
@@ -688,13 +688,13 @@ void GunSoldierBase::fn_801A8020(AttackCallbackParam *param) {
             }
         }
         if (!(attack->m_kindFlags & ATTACK_KIND_DASH)) {
-            m_shield.lock()->fn_801A7508(param);
+            m_shield.lock()->AbsorbDamage(param);
             param->m_result = ATTACK_RESULT_DAMAGED;
-            if (m_shield.lock()->fn_801A74E8()) {
+            if (m_shield.lock()->IsDetached()) {
                 PlaySound(SE_EN117_GUNSHIELD2);
                 m_knockbackPending = true;
                 m_shield.reset();
-                field_0x270 = false;
+                m_hasShield = false;
             } else {
                 PlaySound(SE_EN116_GUNSHIELD1);
                 fn_8017B83C()->Set(5);
@@ -714,9 +714,10 @@ void GunSoldierBase::fn_801A8020(AttackCallbackParam *param) {
 /* The model part of the shield. */
 static const EnemyModelPartDesc s_shieldParts[1] = {{2, -1}};
 
-/* Creates the shield from s_shieldParts with the id 0x1C and returns a weak pointer to it. */
-boost::weak_ptr<EnemyShield> GunSoldierBase::fn_801972D4() {
-    boost::weak_ptr<EnemyShield> shield = fn_801A752C(this, EnemyModelDesc(s_shieldParts, 1), 0x1C);
+/* Attach the shield to frame 0x1C on the soldier. */
+boost::weak_ptr<EnemyShield> GunSoldierBase::CreateShield() {
+    boost::weak_ptr<EnemyShield> shield =
+        EnemyShield::Create(this, EnemyModelDesc(s_shieldParts, 1), 0x1C);
     return shield;
 }
 

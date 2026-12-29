@@ -19,9 +19,8 @@ class GunSoldierBase : public SoldierCommonBase {
   public:
     GunSoldierBase();
     /* Out of line (0x80198638, USA; this class's vtable lists it at 0x08). Before
-     * SoldierCommonBase's destructor it passes the EnemyShield that the weak pointer at 0x348
-     * observes to fn_801A7478 when the pointer has not expired and resets it, deletes the object at
-     * 0x350 through the vtable pointer at its offset 0x64 when there is one and clears the pointer,
+     * SoldierCommonBase's destructor it calls Release on a live shield and resets m_shield,
+     * deletes m_weapon through its vtable pointer at 0x64 when present, clears m_weapon,
      * and destroys the member at 0x35C and the weak pointer at 0x348. */
     virtual ~GunSoldierBase();
     // Overrides, in the order of the class's vtable (slots 0x234-0x298 of USA 0x80539BEC); the
@@ -56,8 +55,7 @@ class GunSoldierBase : public SoldierCommonBase {
      * implements them with its owner (0x80197228 and 0x801971FC, USA). SaveState is inferred. */
     virtual void SaveState() = 0;
     virtual void fn_801971FC() = 0;
-    /* Creates the shield and returns a weak pointer to it (name from the address). */
-    boost::weak_ptr<EnemyShield> fn_801972D4();
+    boost::weak_ptr<EnemyShield> CreateShield();
     /* Both pass a constant to fn_801A9578 with the object at 0x118: fn_80197280 the word at USA
      * 0x805F56D0, fn_801972A8 0x200201 (behaviour from their bodies). */
     void fn_80197280();

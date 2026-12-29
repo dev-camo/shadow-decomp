@@ -1,7 +1,8 @@
-/* EnemyShield and EnemyShieldTask (class names from RTTI): detachable enemy shield and its update
- * task. File name inferred from EnemyShield. Definitions are in reverse address order (deferred
- * inlining emits functions last-defined first). */
+/* EnemyShieldTask and EnemyShield are named by RTTI. The state names are inferred from
+ * the owner's calls and the task's update. The file name is inferred. MWCC emits the
+ * out-of-line bodies in reverse definition order here. */
 #include "Game/EnemyShield.h"
+#include "Game/AngleConversion.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/Enemy.h"
 #include "Game/EnemyDispFunc.h"
@@ -14,42 +15,46 @@
 #include "layout_check.h"
 #include <cmath>
 
-struct UnkEnemyShieldState_801A7478 {
-    explicit UnkEnemyShieldState_801A7478(Enemy *owner);
-    ~UnkEnemyShieldState_801A7478() {
+class EnemyShield::Impl {
+  public:
+    /* The PS2 release (SLUS-21261) stores the state in one byte at 0xC.
+     * See 0x3C35BC, 0x3C339C and 0x3C34D4. The GameCube and Xbox builds use a word. */
+    enum State { ATTACHED = 0, DETACHED = 1, FINISHED = 2 };
+
+    explicit Impl(Enemy *owner);
+    ~Impl() {
         m_model.Release();
     }
 
-    void fn_801A7D90(const EnemyModelDesc &parts, int id);
-    void fn_801A7CD8(float dt);
-    void fn_801A7C4C(SonicteamUSA::System::CharaColli::AttackCallbackParam *param);
-    void fn_801A7C04();
-    void fn_801A7B40();
-    bool fn_801A7A5C(float dt);
-    float fn_801A79F0();
+    void CreateModel(const EnemyModelDesc &parts, int frameId);
+    void Update(float dt);
+    void AbsorbDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam *param);
+    void Detach();
+    void Launch();
+    bool UpdateFlight(float dt);
+    float GetAlpha() const;
 
-    void fn_801A7478_inline() {
+    /* Matching workaround: the inline boundary is inferred. In USA (GUPE8P) at 0x801A7478
+     * and on PS2 (SLUS-21261) at 0x3C2C10, EnemyShield::Release calls operator-> once before
+     * releasing the model. Direct member access drops that call. Revisit if a copy of the
+     * original method turns up. */
+    void Release() {
         m_model.Release();
-        m_state = 2;
+        m_state = FINISHED;
         m_owner = 0;
     }
 
-    /* Borrowed raw owner pointer; while retained, owner must remain live (fn_801A79F0 reads
-     * the owner's alpha in state 0 and fn_801A7B40 reads m_owner->GetRotation() on detachment),
-     * or the shield must be detached (fn_801A7C04) or cleared (fn_801A7478_inline) before owner
-     * teardown. */
     /* 0x00 */ Enemy *m_owner;
     /* 0x04 */ EnemyModel m_model;
-    /* 0x0C */ s32 m_state;
+    /* 0x0C */ State m_state;
     /* 0x10 */ float m_hp;
-    /* 0x14 */ float m_timer;
-    /* 0x18 */ Vector3 m_pos;
-    /* 0x24 */ Vector3 m_vel;
-    /* 0x30 */ Angle3 m_rot;
+    /* 0x14 */ float m_timeLeft;
+    /* 0x18 */ Vector3 m_position;
+    /* 0x24 */ Vector3 m_velocity;
+    /* 0x30 */ Angle3 m_rotation;
 };
-CHECK_SIZEOF(UnkEnemyShieldState_801A7478, 0x3C);
+CHECK_SIZEOF(EnemyShield::Impl, 0x3C);
 
-/* Original RTTI name. Steps an EnemyShield's state until destroyed or state >= 2. */
 class EnemyShieldTask : public Task {
   public:
     EnemyShieldTask(Task *parent, const boost::shared_ptr<EnemyShield> &shield);
@@ -60,106 +65,99 @@ class EnemyShieldTask : public Task {
 };
 CHECK_SIZEOF(EnemyShieldTask, 0x30);
 
-UnkEnemyShieldState_801A7478::UnkEnemyShieldState_801A7478(Enemy *owner)
-    : m_owner(owner), m_model(), m_state(0) {
+EnemyShield::Impl::Impl(Enemy *owner) : m_owner(owner), m_model(), m_state(ATTACHED) {
     m_hp = 4.0f;
-    m_timer = 1.5f;
-    m_pos.Clear();
-    m_vel.Clear();
-    m_rot.Clear();
+    m_timeLeft = 1.5f;
+    m_position.Clear();
+    m_velocity.Clear();
+    m_rotation.Clear();
 }
 
-/* Loads the shield model and attaches it to the owner's frame id (requires non-null
- * m_owner->m_display when m_owner is non-null). */
-void UnkEnemyShieldState_801A7478::fn_801A7D90(const EnemyModelDesc &parts, int id) {
-    if (m_owner != 0) {
-        m_model.Create(m_owner->GetResourceKey(), parts, 0);
-        EnemyModel *dispModel = m_owner->m_display->GetModel();
-        if (dispModel != 0) {
-            RwFrame *frame = dispModel->FindFrame(id);
-            if (frame != 0) {
-                m_model.AttachTo(frame);
-            }
+void EnemyShield::Impl::CreateModel(const EnemyModelDesc &parts, int frameId) {
+    if (m_owner == 0) {
+        return;
+    }
+
+    m_model.Create(m_owner->GetResourceKey(), parts, 0);
+    EnemyModel *ownerModel = m_owner->m_display->GetModel();
+    if (ownerModel != 0) {
+        RwFrame *frame = ownerModel->FindFrame(frameId);
+        if (frame != 0) {
+            m_model.AttachTo(frame);
         }
     }
 }
 
-void UnkEnemyShieldState_801A7478::fn_801A7CD8(float dt) {
+void EnemyShield::Impl::Update(float dt) {
     switch (m_state) {
-    case 0:
+    case ATTACHED:
         break;
-    case 1:
+    case DETACHED:
         if ((g_gameState.clock.stageFrameCount & 1) != 0) {
             m_model.Show();
         } else {
             m_model.Hide();
         }
-        if (fn_801A7A5C(dt)) {
-            m_state = 2;
+        if (UpdateFlight(dt)) {
+            m_state = FINISHED;
         }
         break;
-    case 2:
+    case FINISHED:
         return;
     }
-    m_model.SetAlpha(fn_801A79F0());
+    m_model.SetAlpha(GetAlpha());
     m_model.UpdateFrames();
 }
 
-/* Absorbs damage from param->m_damage into m_hp and detaches when m_hp <= 0 (requires non-null
- * param). */
-void UnkEnemyShieldState_801A7478::fn_801A7C4C(
-    SonicteamUSA::System::CharaColli::AttackCallbackParam *param) {
-    float prevHp = m_hp;
+void EnemyShield::Impl::AbsorbDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam *param) {
+    const float previousHp = m_hp;
     if ((m_hp -= param->m_damage) <= 0.0f) {
         m_hp = 0.0f;
-        fn_801A7C04();
+        Detach();
     }
-    param->m_damage -= prevHp - m_hp;
+    param->m_damage -= previousHp - m_hp;
     if (param->m_damage < 0.0f) {
         param->m_damage = 0.0f;
     }
 }
 
-void UnkEnemyShieldState_801A7478::fn_801A7C04() {
-    if (m_state < 1) {
-        fn_801A7B40();
-        m_state = 1;
+void EnemyShield::Impl::Detach() {
+    if (m_state < DETACHED) {
+        Launch();
+        m_state = DETACHED;
         m_owner = 0;
     }
 }
 
-void UnkEnemyShieldState_801A7478::fn_801A7B40() {
+void EnemyShield::Impl::Launch() {
     RwFrame *frame = m_model.GetFrame();
     if (frame != 0) {
-        Matrix34 mtx = fn_802C8068(frame);
-        m_pos = GetTranslation(&mtx);
-        GetRotZXY(&m_rot, &mtx);
+        Matrix34 transform = fn_802C8068(frame);
+        m_position = GetTranslation(&transform);
+        GetRotZXY(&m_rotation, &transform);
     }
     if (m_owner != 0) {
-        m_vel = RotateY(Vector3(0.0f, 50.0f, 5.0f), m_owner->GetRotation().y);
+        m_velocity = RotateY(Vector3(0.0f, 50.0f, 5.0f), m_owner->GetRotation().y);
     }
     m_model.Detach();
 }
 
-bool UnkEnemyShieldState_801A7478::fn_801A7A5C(float dt) {
-    Vector3 accel;
-    accel.x = 0.0f;
-    accel.y = -60.0f;
-    accel.z = 0.0f;
-    IntegrateMotion(&m_pos, &m_vel, &accel, 0.0f, dt);
-    m_rot.y = NormalizeAngle(m_rot.y + dt * (100.0f * (g_pi / 180.0f)));
-    m_rot.z = NormalizeAngle(m_rot.z + dt * (30.0f * (g_pi / 180.0f)));
-    m_model.SetPose(m_pos, m_rot);
-    if ((m_timer -= dt) < 0.0f) {
-        m_timer = 0.0f;
+bool EnemyShield::Impl::UpdateFlight(float dt) {
+    const Vector3 acceleration(0.0f, -60.0f, 0.0f);
+    IntegrateMotion(&m_position, &m_velocity, &acceleration, 0.0f, dt);
+    m_rotation.y = NormalizeAngle(m_rotation.y + dt * DegreesToRadians(100.0f));
+    m_rotation.z = NormalizeAngle(m_rotation.z + dt * DegreesToRadians(30.0f));
+    m_model.SetPose(m_position, m_rotation);
+    if ((m_timeLeft -= dt) < 0.0f) {
+        m_timeLeft = 0.0f;
         return true;
     }
     return false;
 }
 
-float UnkEnemyShieldState_801A7478::fn_801A79F0() {
-    if (m_state >= 1) {
-        return std::cos(0.5f * ((1.0f - m_timer / 1.5f) * g_pi));
+float EnemyShield::Impl::GetAlpha() const {
+    if (m_state >= DETACHED) {
+        return std::cos(0.5f * ((1.0f - m_timeLeft / 1.5f) * g_pi));
     }
     if (m_owner != 0) {
         return m_owner->GetAlpha();
@@ -174,41 +172,42 @@ EnemyShieldTask::EnemyShieldTask(Task *parent, const boost::shared_ptr<EnemyShie
 
 EnemyShieldTask::~EnemyShieldTask() {}
 
-/* Steps m_shield's state or marks this task finished (requires non-null m_shield->m_impl when
- * m_shield is non-null). */
+/* The final update still applies the fade and updates the frames. The task notices
+ * FINISHED on the next tick. */
 void EnemyShieldTask::Update(float dt) {
-    if (!m_shield || m_shield->m_impl->m_state >= 2) {
+    if (!m_shield || m_shield->m_impl->m_state >= EnemyShield::Impl::FINISHED) {
         Finish();
     } else {
-        m_shield->m_impl->fn_801A7CD8(dt);
+        m_shield->m_impl->Update(dt);
     }
 }
 
-EnemyShield::EnemyShield(Enemy *owner) : m_impl(new UnkEnemyShieldState_801A7478(owner)) {}
+EnemyShield::EnemyShield(Enemy *owner) : m_impl(new Impl(owner)) {}
 
 EnemyShield::~EnemyShield() {}
 
-boost::weak_ptr<EnemyShield> fn_801A752C(Enemy *owner, const EnemyModelDesc &parts, int id) {
+boost::weak_ptr<EnemyShield> EnemyShield::Create(Enemy *owner, const EnemyModelDesc &parts,
+                                                 int frameId) {
     boost::shared_ptr<EnemyShield> shield = boost::shared_ptr<EnemyShield>(new EnemyShield(owner));
     if (shield) {
-        shield->m_impl->fn_801A7D90(parts, id);
+        shield->m_impl->CreateModel(parts, frameId);
     }
     new EnemyShieldTask(TaskManager::Instance()->GetTaskRoot(TaskRoot::Enemy), shield);
     return shield;
 }
 
-void EnemyShield::fn_801A7508(SonicteamUSA::System::CharaColli::AttackCallbackParam *param) {
-    m_impl->fn_801A7C4C(param);
+void EnemyShield::AbsorbDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam *param) {
+    m_impl->AbsorbDamage(param);
 }
 
-bool EnemyShield::fn_801A74E8() {
-    return m_impl->m_state >= 1;
+bool EnemyShield::IsDetached() const {
+    return m_impl->m_state >= Impl::DETACHED;
 }
 
-void EnemyShield::fn_801A74C4() {
-    m_impl->fn_801A7C04();
+void EnemyShield::Detach() {
+    m_impl->Detach();
 }
 
-void EnemyShield::fn_801A7478() {
-    m_impl->fn_801A7478_inline();
+void EnemyShield::Release() {
+    m_impl->Release();
 }

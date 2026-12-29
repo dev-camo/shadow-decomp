@@ -250,13 +250,13 @@ class Enemy : public EnemyParamObjBase,
     }
 
     /* Returns the key of the kind's data file. Matching workaround: an inferred inline member (name
-     * inferred), of which no copy is known. The shield's fn_801A7D90 stays a call in fn_801A752C
-     * (USA (GUPE8P) 0x801A75A0), which the compiler does only to a function that contains a call
-     * that could be expanded as well, and it moves the key through a second register (0x801A7DC4).
+     * inferred), of which no copy is known. EnemyShield::Create calls Impl::CreateModel at
+     * 0x801A75A0 in USA (GUPE8P). The getter keeps CreateModel out of line and moves the key
+     * through a second register (0x801A7DC4).
      * EggShadowAndroid::fn_801919C0 (0x8029D378) has the original's registers only when both of its
      * reads are the result of a function that returns the enum. The PS2 release (SLUS-21261,
-     * 0x3C3510) and the North American Xbox release (0xCC46D) read the member in fn_801A7D90
-     * themselves. Revisit when a release with a copy turns up. */
+     * 0x3C3510) and the North American Xbox release (0xCC46D) read the member directly in
+     * CreateModel. Revisit when a release with a copy turns up. */
     ResourceKey GetResourceKey() const {
         return m_resourceKey;
     }

@@ -243,9 +243,9 @@ BkSoldierBase::~BkSoldierBase() {
     if (!m_enemy->m_set->fn_8018EBA0()) {
         fn_8018D2D0();
     }
-    if (!field_0x34C.expired()) {
-        field_0x34C.lock()->fn_801A7478();
-        field_0x34C.reset();
+    if (!m_shield.expired()) {
+        m_shield.lock()->Release();
+        m_shield.reset();
     }
     if (field_0x354 != 0) {
         delete field_0x354;
@@ -437,16 +437,16 @@ void BkSoldierBase::fn_801919C0() {
     }
 }
 
-boost::weak_ptr<EnemyShield> BkSoldierBase::fn_8018DF90() {
+boost::weak_ptr<EnemyShield> BkSoldierBase::CreateShield() {
     boost::weak_ptr<EnemyShield> shield =
-        fn_801A752C(this, EnemyModelDesc(s_soldierShieldParts, 2), 0x1C);
+        EnemyShield::Create(this, EnemyModelDesc(s_soldierShieldParts, 2), 0x1C);
     return shield;
 }
 
 void BkSoldierBase::fn_8019B3A0() {
     EnemyDispCommon::fn_8019B3A0();
-    if (field_0x34C.expired() && field_0x270) {
-        field_0x34C = fn_8018DF90();
+    if (m_shield.expired() && m_hasShield) {
+        m_shield = CreateShield();
     }
     if (field_0x354 == 0 && GetWeaponType() != 0) {
         field_0x354 = new EnemyWeapon(boost::weak_ptr<CharInfo>(GetCharInfo()),
@@ -469,10 +469,10 @@ void BkSoldierBase::fn_8019B3A0() {
 
 void BkSoldierBase::fn_8019B3A8(float dt) {
     EnemyWalkerCommon::fn_8019B3A8(dt);
-    if (!field_0x34C.expired()) {
-        if (field_0x34C.lock()->fn_801A74E8()) {
-            field_0x34C.reset();
-            field_0x270 = false;
+    if (!m_shield.expired()) {
+        if (m_shield.lock()->IsDetached()) {
+            m_shield.reset();
+            m_hasShield = false;
         }
     } else if (IsDamaged() && !WasDamaged()) {
         PlayVoice(SE_EN021_BKVOICE3);
@@ -554,7 +554,7 @@ int BkSoldierBase::fn_8017EE98() {
     case 1:
         return 3;
     default:
-        return field_0x270 ? 5 : 4;
+        return m_hasShield ? 5 : 4;
     }
 }
 
@@ -568,7 +568,7 @@ int BkSoldierBase::fn_8018019C() const {
     case 1:
         return 0;
     default:
-        return field_0x270 ? 2 : 1;
+        return m_hasShield ? 2 : 1;
     }
 }
 
@@ -638,7 +638,7 @@ int BkSoldierBase::fn_8018D694() {
 
 void BkSoldierBase::fn_801A8020(AttackCallbackParam *param) {
     boost::shared_ptr<CharaColliAttack> attack(param->m_attacker);
-    if (!field_0x34C.expired() && attack) {
+    if (!m_shield.expired() && attack) {
         if (attack->m_kindFlags & ATTACK_KIND_BULLET) {
             if (std::fabs(m_enemy->GetYawDifference(param->m_direction)) < 0.5f * g_pi) {
                 param->m_result = ATTACK_RESULT_BLOCKED;
@@ -648,13 +648,13 @@ void BkSoldierBase::fn_801A8020(AttackCallbackParam *param) {
             }
         }
         if (!(attack->m_kindFlags & ATTACK_KIND_DASH)) {
-            field_0x34C.lock()->fn_801A7508(param);
+            m_shield.lock()->AbsorbDamage(param);
             param->m_result = ATTACK_RESULT_DAMAGED;
-            if (field_0x34C.lock()->fn_801A74E8()) {
+            if (m_shield.lock()->IsDetached()) {
                 PlaySound(SE_EN119_BKSHILED2);
                 m_knockbackPending = true;
-                field_0x34C.reset();
-                field_0x270 = false;
+                m_shield.reset();
+                m_hasShield = false;
             } else {
                 PlaySound(SE_EN118_BKSHIELD1);
                 fn_8017B83C()->Set(5);
@@ -724,9 +724,9 @@ bool BkSoldierBase::fn_8018D120() {
 void BkSoldierBase::fn_801A84DC() {
     EnemyStatusCommon::fn_801A84DC();
     PlayVoice(SE_EN022_BKVOICE4);
-    if (!field_0x34C.expired()) {
-        field_0x34C.lock()->fn_801A74C4();
-        field_0x34C.reset();
+    if (!m_shield.expired()) {
+        m_shield.lock()->Detach();
+        m_shield.reset();
     }
     if (field_0x354 != 0) {
         float yaw = GetRotation().y;

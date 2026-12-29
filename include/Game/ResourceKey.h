@@ -5,8 +5,8 @@
  * and enumerator names inferred; no use of 4 or 5 is known). The manager also gives out keys of its
  * own, so its functions take an int. The original has an enum here: the PS2 release (SLUS-21261),
  * whose enums take one byte, stores the key of an enemy and of a gadget model in a byte, and
- * EnemyShield's fn_801A7D90 keeps an enemy's key in a variable that GC/2.7 leaves alone only for an
- * enum. */
+ * EnemyShield::Impl::CreateModel (USA 0x801A7D90) gets the original register for the key
+ * with an enum return from Enemy::GetResourceKey. */
 enum ResourceKey {
     RESOURCE_COMMON_GADGET = 0, /* stg_cmn_gdt.one */
     RESOURCE_STAGE_GADGET,      /* the stage's own gadget file */
