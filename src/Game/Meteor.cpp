@@ -182,7 +182,7 @@ void Meteor::UpdateBody(float dt) {
 
                 Angle3 rotateSpeed(m_params.rotateSpeedX, m_params.rotateSpeedY,
                                    m_params.rotateSpeedZ);
-                UnkMeteorsParams_8021FCE4 params(0.0f, lbl_805EFD5C, direction, rotateSpeed, 3.0f);
+                MeteorsParams params(0.0f, lbl_805EFD5C, direction, rotateSpeed, 3.0f);
                 new MeteorsTask(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), position,
                                 angles, params, Meteors::STATE_MOVING);
             }
