@@ -30,45 +30,51 @@ class GadgetParticleCtrl;
 }
 class Target;
 class GiMissionTarget;
-/* One of the two fleet configurations (lbl_80522CC8, one per FleetHolder kind, 0x34 bytes each).
- * The static initialiser copies them from s_battleFleetConfig and s_motherShipConfig. */
-struct UnkFleetConfig_80522CC8 {
-    /* 0x00 */ const float *m_health; /* starting health of the fleet (name inferred) */
-    /* 0x04 */ float field_0x4;   /* subtracted from z for the lock-on target and sound position */
-    /* 0x08 */ u32 m_cannonCount; /* name inferred */
+/* One of the two fleet configurations (g_eggFleetConfigs, one per kind; names inferred). The static
+ * initialiser copies them from s_battleFleetConfig and s_motherShipConfig. */
+struct EggFleetConfig {
+    /* 0x00 */ const float *m_health; /* starting health of the fleet */
+    /* Taken from the fleet's z for the place of the lock-on target and of the destruction's
+     * sound. */
+    /* 0x04 */ float m_targetOffsetZ;
+    /* 0x08 */ u32 m_cannonCount;
     /* 0x0C */ const int *m_baseFrames; /* frame id of each cannon in the fleet's model */
-    /* The number of the emitter that starts when the cannon is destroyed (name inferred). */
+    /* The number of the emitter that starts when the cannon is destroyed. */
     /* 0x10 */ const int *m_cannonEmitters;
-    /* 0x14 */ u8 field_0x14;     /* 1 for the battle fleet, 0 for the mother ship */
-    /* 0x18 */ int field_0x18;    /* 5 for the battle fleet, -2 for the mother ship */
-    /* 0x1C */ ScoreId m_scoreId; /* passed to AddScore when the fleet is destroyed (inferred) */
-    /* 0x20 */ u16 m_soundId;     /* the fleet's sound, started when it activates (name inferred) */
-    /* 0x22 */ u16 m_fireSoundId; /* played when a cannon fires (name inferred) */
-    /* 0x24 */ u16 m_destroySoundId;      /* played when the fleet is destroyed (name inferred) */
-    /* 0x28 */ const Vector3 *field_0x28; /* mission target offset in the model's space */
-    /* Far distance of the mission target (GiMissionTarget::SetFarDistance):
-     * 1000 plus |field_0x28->z|. */
-    /* 0x2C */ float m_targetFarDistance;
-    /* 0x30 */ int m_targetUpsideDown; /* passed to GiMissionTarget::Create */
+    /* 0x14 */ bool m_playsEmitter; /* the constructor starts m_emitter (only the battle fleet) */
+    /* 0x18 */ int m_emitter;
+    /* 0x1C */ ScoreId m_scoreId;    /* passed to AddScore when the fleet is destroyed */
+    /* 0x20 */ u16 m_soundId;        /* the fleet's sound, started when it activates */
+    /* 0x22 */ u16 m_fireSoundId;    /* played when a cannon fires */
+    /* 0x24 */ u16 m_destroySoundId; /* played when the fleet is destroyed */
+
+    /* The mission target's place in the model's space. */
+    /* 0x28 */ const Vector3 *m_missionTargetOffset;
+    /* Far distance of the mission target (GiMissionTarget::SetFarDistance): 1000 plus
+     * |m_missionTargetOffset->z|. */
+    /* 0x2C */ float m_missionTargetFarDistance;
+    /* 0x30 */ int m_missionTargetUpsideDown; /* passed to GiMissionTarget::Create */
 };
-CHECK_SIZEOF(UnkFleetConfig_80522CC8, 0x34);
+CHECK_SIZEOF(EggFleetConfig, 0x34);
 
 /* The cannon's shell (class name from the task name "EggCannonBullet" in the file's .sdata). It
  * flies from the barrel towards the target position (behaviour inferred). */
 class EggCannonBullet : public Task {
   public:
+    enum State { STATE_HOMING, STATE_STRAIGHT, STATE_HIT };
+
     EggCannonBullet(Task *parent, const Vector3 &start, const Vector3 &direction,
                     const Vector3 &target);
     virtual ~EggCannonBullet();
-    /* State 0 turns the shell towards the target position by up to 150 degrees a second until it
-     * is within s_bulletHomingRange of it on the ground plane (state 1: straight on). Both move it
-     * by its direction times s_bulletSpeed a second. They enter state 2 when the distance flown
+    /* STATE_HOMING turns the shell towards the target position by up to 150 degrees a second until
+     * it is within s_bulletHomingRange of it on the ground plane (STATE_STRAIGHT). Both move it by
+     * its direction times s_bulletSpeed a second. They enter STATE_HIT when the distance flown
      * exceeds s_bulletMaxDistance, or on a hit that is neither the shell's own probe nor a
-     * collision with any bit of 0x40018 in its flags. State 2, on the next update, removes the
+     * collision with any bit of 0x40018 in its flags. STATE_HIT, on the next update, removes the
      * collision, makes an explosion (fn_801DD0BC) and finishes the task (behaviour inferred). */
     virtual void Update(float dt);
 
-    /* Collision callback of the shell's model: marks it hit (state 2). */
+    /* Collision callback of the shell's model: enters STATE_HIT. */
     void OnCollision(ColliDetectArgs &args);
     /* The damage callback of the shell's collision: the result is ATTACK_RESULT_DESTROYED, and the
      * shell is marked as hit. */
@@ -83,7 +89,7 @@ class EggCannonBullet : public Task {
     /* 0x30 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x38 */ boost::shared_ptr<Target> m_target;
     /* 0x40 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
-    /* 0x48 */ s32 m_state; /* 2 once the shell has hit something */
+    /* 0x48 */ State m_state;
     /* 0x4C */ Vector3 m_targetPosition;
     /* 0x58 */ Vector3 m_direction;
     /* 0x64 */ float m_distance; /* distance flown; the shell explodes past s_bulletMaxDistance */
@@ -102,127 +108,146 @@ class EggFleetData : public SetAdapterState {
 };
 CHECK_SIZEOF(EggFleetData, 0x28);
 
-/* Class name from the original smart-pointer RTTI; member names are unknown. */
+/* Class name from the original smart-pointer RTTI; the other names are inferred. A battle fleet or
+ * a mother ship with its cannons. */
 class EggFleet {
   public:
+    enum State {
+        STATE_WAIT,   /* until a player comes in range */
+        STATE_ACTIVE, /* moves forward and fires */
+        STATE_DESTROYED
+    };
+
+    enum Flag {
+        FLAG_ACTIVATE,  /* the next update enters STATE_ACTIVE */
+        FLAG_DESTROYED, /* the health is used up; the next update destroys the fleet */
+        /* The model was replaced: the next update makes a particle control for it. */
+        FLAG_RESTART_PARTICLES,
+        FLAG_BLINK,    /* the models blink after a hit until m_blinkTime is over */
+        FLAG_BLINK_END /* set by the update that ends the blinking; the cannons show again */
+    };
+
     EggFleet(FleetHolder *holder, SetAdapter *owner);
     ~EggFleet();
-    /* Rereads the owner's placement, moves the model and targets there, updates the model and
-     * every cannon, and draws the debug view (behaviour inferred). */
-    void fn_800CCEB4();
-    /* Debug view of the placement (behaviour inferred): a cylinder of the holder's RANGE_R and
-     * RANGE_HEIGHT around the owner's position and a line of MOVE_LENGHT along the owner's
-     * rotation. */
-    void fn_800CC130();
-    /* Removes the cannon with the given index, running its destruction (fn_800CE6BC) first. */
-    void fn_800CC260(u32 index);
-    /* Sets the fleet up for its FleetHolder kind: the battle fleet (kind 0) drops its particle
-     * control and runs fn_800CCCF8; the mother ship gets a new one for its model and drops
-     * field_0x24. Both play the kind's motion on the model. */
-    void fn_800CC4C4();
-    /* Moves the model, the lock-on target, the mission target and the sound to the character
-     * info's position and rotation. */
-    void fn_800CCCF8();
+    /* Rereads the owner's placement, moves the model and targets there, updates the model and every
+     * cannon, and draws the debug view. */
+    void ResetFromOwner();
+    /* Debug view of the placement: a cylinder of the holder's RANGE_R and RANGE_HEIGHT around the
+     * owner's position and a line of MOVE_LENGHT along the owner's rotation. */
+    void DrawDebug();
+    /* Destroys the cannon with the given index and removes it. */
+    void RemoveCannon(u32 index);
+    /* Replaces the fleet by its destruction. The battle fleet's model becomes model 5 with its
+     * motion, and FLAG_RESTART_PARTICLES is set; the mother ship is hidden and a new particle
+     * control plays emitter 9. Both lose their collision and the lock-on target. */
+    void ShowDestruction();
+    /* Puts the model and both targets where the character info's position and rotation say: the
+     * lock-on target at the position less m_targetOffsetZ on the z axis, the mission target at
+     * m_missionTargetOffset in the model's space. It also stores the lock-on target's position in
+     * m_sound. That changes only this handle: the running sound was started without a position
+     * (see AudioLoopHandle::SetPosition). */
+    void UpdateModelMatrix();
     /* Whether the nearest player is within the holder's RANGE_R on the ground plane and at most
      * RANGE_HEIGHT above the fleet. */
-    bool fn_800CCBBC();
-    /* Takes damage from the attacker's hit: unless the fleet is already destroyed (flag 1) or in
-     * state 2, lowers the owner's stored health; below 0.0001 it sets flag 1, clears flag 3 and
-     * passes the configuration's m_scoreId to AddScore for the attacker, otherwise it sets flag 3
-     * and field_0x44 to 0.5. The North American Xbox release prints the function's name with both
-     * numbers, and passes attacker by value (0x1C26F0). */
+    bool IsPlayerInRange();
+    /* Takes damage from the attacker's hit: unless FLAG_DESTROYED is set or the fleet is in
+     * STATE_DESTROYED, lowers the owner's stored health; below 0.0001 it sets FLAG_DESTROYED,
+     * clears FLAG_BLINK and passes the configuration's m_scoreId to AddScore for the attacker,
+     * otherwise it sets FLAG_BLINK and m_blinkTime to 0.5. The North American Xbox release prints
+     * the function's name with both numbers, and passes attacker by value (0x1C26F0). */
     void DamageCallback(float damage, boost::shared_ptr<CharInfo> attacker);
     /* The damage callback of the fleet's collision: applies the hit's damage. */
     void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Reads the owner's position and rotation into the character info and resets the state. */
-    void fn_800CCE5C(SetAdapter *owner);
-    /* The fleet's update for state field_0x34 (behaviour inferred): 0 waits for the player to come
-     * in range and then starts the sound; 1 moves the fleet forward by the holder's MOVE_SPEED up
-     * to MOVE_LENGTH and makes a random cannon fire every FIRE_TIMING seconds; 2 waits for the
-     * battle fleet's motion to end and then marks the holder finished. Then it updates the model,
-     * the hit flash (flags 3 and 4) and every cannon. */
-    void fn_800CCF30(float dt);
-    /* Destroys the fleet (behaviour inferred): stops its sound, plays the destruction sound at
-     * the fleet, destroys every cannon, shakes the camera and the pad, marks the owner, reports
-     * to the mission, drops the mission target and sets state 2. */
-    void fn_800CC814();
-    /* Records an index in field_0x54. */
-    void fn_800CC330(u32 index);
-    /* Whether field_0x54 holds the index. */
-    bool fn_800CC39C(u32 index);
+    void ReadOwner(SetAdapter *owner);
+    /* STATE_WAIT waits for the player to come in range and then starts the sound; STATE_ACTIVE
+     * moves the fleet forward by the holder's MOVE_SPEED up to MOVE_LENGHT and makes a random
+     * cannon fire every FIRE_TIMING seconds; STATE_DESTROYED waits for the battle fleet's motion to
+     * end and then finishes the holder. Then it updates the model, the blinking and every
+     * cannon. */
+    void Update(float dt);
+    /* Destroys the fleet: stops its sound, plays the destruction sound at the fleet, destroys every
+     * cannon, shakes the camera and the pads, deactivates the owner (which keeps its state), counts
+     * one success for the Dark mission, drops the mission target and enters STATE_DESTROYED. */
+    void Destroy();
+    /* Adds a cannon's index to m_destroyedCannons; the next update removes the cannon. */
+    void AddDestroyedCannon(u32 index);
+    bool IsCannonDestroyed(u32 index);
 
-    /* 0x00 */ UnkFleetConfig_80522CC8 *field_0x0;
-    /* 0x04 */ FleetHolder *field_0x4;
-    /* 0x08 */ SetAdapter *field_0x8;
-    /* 0x0C */ boost::shared_ptr<GadgetCharInfo> field_0xC;
-    /* 0x14 */ boost::shared_ptr<GadgetModelInfo> field_0x14;
+    /* 0x00 */ EggFleetConfig *m_config;
+    /* 0x04 */ FleetHolder *m_holder;
+    /* 0x08 */ SetAdapter *m_owner;
+    /* 0x0C */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
+    /* 0x14 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x1C */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
-    /* 0x24 */ boost::shared_ptr<Target> field_0x24;
-    /* 0x2C */ boost::shared_ptr<GiMissionTarget> field_0x2C;
-    /* 0x34 */ s32 field_0x34;
-    /* 0x38 */ BitSet32 field_0x38;
-    /* 0x3C */ float field_0x3C;
-    /* 0x40 */ float field_0x40;
-    /* 0x44 */ float field_0x44;
-    /* 0x48 */ std::vector<boost::shared_ptr<EggCannon> > field_0x48;
-    /* Cannon indices (inferred). The game's code shows only that they are four-byte values in the
-     * shared vector (see <vector>); that they are unsigned is inferred. */
-    /* 0x54 */ std::vector<u32> field_0x54;
-    /* 0x60 */ AudioLoopHandle field_0x60;
+    /* 0x24 */ boost::shared_ptr<Target> m_target;
+    /* 0x2C */ boost::shared_ptr<GiMissionTarget> m_missionTarget;
+    /* 0x34 */ State m_state;
+    /* 0x38 */ BitSet32 m_flags;      /* numbered by Flag */
+    /* 0x3C */ float m_movedDistance; /* up to the holder's moveLength */
+    /* 0x40 */ float m_fireTimer;     /* time until the next shot */
+    /* 0x44 */ float m_blinkTime;
+    /* 0x48 */ std::vector<boost::shared_ptr<EggCannon> > m_cannons;
+    /* The indices of the cannons destroyed since the last update. The game's code shows only that
+     * they are four-byte values in the shared vector (see <vector>); that they are unsigned is
+     * inferred. */
+    /* 0x54 */ std::vector<u32> m_destroyedCannons;
+    /* 0x60 */ AudioLoopHandle m_sound;
 };
 CHECK_SIZEOF(EggFleet, 0x7C);
 
-/* Class name from the original smart-pointer RTTI; member and method names are inferred. One gun
- * of the fleet: a base that turns about its vertical axis and a barrel that pitches, each with its
- * own character info and model. EggFleet's constructor creates them (0x800CF2D0, USA). */
+/* Class name from the original smart-pointer RTTI; the other names are inferred. One gun of the
+ * fleet: a base that turns about its vertical axis and a barrel that pitches, each with its own
+ * character info and model. EggFleet's constructor creates them (0x800CF2D0, USA). */
 class EggCannon {
   public:
+    enum Flag { FLAG_FIRE /* the next update fires a shell */ };
+
     EggCannon(u32 index, EggFleet *fleet);
     ~EggCannon();
     /* Places the base at its frame of the fleet's model (the frame id is the cannon's entry in the
-     * fleet configuration's table at 0xC). */
-    void fn_800CEBE8();
+     * fleet configuration's m_baseFrames). */
+    void AttachBase();
     /* Turns the base matrix by m_yaw and moves the base's character info and model with it. */
-    void fn_800CEA8C();
+    void UpdateBaseModelMatrix();
     /* Places the barrel at frame 0xFDF60 of part 2 of the base's model. */
-    void fn_800CE9E8();
+    void AttachBarrel();
     /* Pitches the barrel matrix by m_pitch, moves the barrel's character info and model with it
      * and puts the lock-on target at the barrel. */
-    void fn_800CE858();
-    /* Destruction (behaviour inferred): clears the fleet's target entry for this cannon unless
-     * flag 1 of the fleet is set, vibrates the controller and plays an effect at each part. */
-    void fn_800CE6BC();
+    void UpdateBarrelModelMatrix();
+    /* Destroys the cannon: starts the crash effects of the base and the barrel. Unless the whole
+     * fleet is destroyed (its FLAG_DESTROYED), it also starts the cannon's emitter in the fleet's
+     * particle control and lets the pads vibrate. */
+    void Destroy();
     /* The damage callback of the base's and the barrel's collision: lowers the cannon's stored
      * health; at below 0.0001 a cannon not yet in the fleet's destroyed list deals 12.0 damage to
      * the fleet from the attacker and is added to the list. The North American Xbox release prints
      * the function's name with the damage and the health (0x1C4AA0). */
     void DamageCallback(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* Turns the base towards the player (behaviour inferred): m_yaw becomes the signed angle
-     * between the base's forward axis and the player's direction on the base's ground plane. The
-     * time step is not used. */
-    void fn_800CEB20(float dt, boost::shared_ptr<CharInfo> player);
-    /* Tilts the barrel towards the player (behaviour inferred): m_pitch becomes the angle
-     * between the barrel's up axis and the player's direction in the barrel's vertical plane,
-     * limited to 0..60 degrees. The time step is not used. */
-    void fn_800CE900(float dt, boost::shared_ptr<CharInfo> player);
-    /* Updates both matrices and both models (behaviour inferred). */
-    void fn_800CEC68();
-    /* The cannon's update (behaviour inferred): aims the base and the barrel at the nearest
-     * player, updates the models, shows the fleet's hit flash, and fires a shell when flag 0 is
-     * set (the fleet sets it on the cannon it picks). */
-    void fn_800CECCC(float dt);
+    /* Turns the base towards the player: m_yaw becomes the signed angle between the base's forward
+     * axis and the player's direction on the base's ground plane. The time step is not used. */
+    void AimBase(float dt, boost::shared_ptr<CharInfo> player);
+    /* Tilts the barrel towards the player: m_pitch becomes the angle between the barrel's up axis
+     * and the player's direction in the barrel's vertical plane, limited to 0..60 degrees. The time
+     * step is not used. */
+    void AimBarrel(float dt, boost::shared_ptr<CharInfo> player);
+    /* Places both models and updates their motions and debug views, without aiming. */
+    void UpdateModels();
+    /* Aims the base and the barrel at the nearest player, updates the models, blinks with the fleet
+     * and fires a shell when FLAG_FIRE is set (the fleet sets it on the cannon it picks). */
+    void Update(float dt);
     /* Has the next update fire a shell.
      * Matching workaround: this inline member stands for an unknown original one (name inferred).
-     * EggFleet::fn_800CCF30 calls the smart pointer's operator-> out of line for it (USA (GUPE8P)
+     * EggFleet::Update calls the smart pointer's operator-> out of line for it (USA (GUPE8P)
      * 0x800CD244), which it does not do when it sets the flag itself. Revisit when a copy of the
      * original function is found. */
     void Fire() {
-        field_0x8.Set(0);
+        m_flags.Set(FLAG_FIRE);
     }
 
     /* 0x00 */ u32 m_index;
     /* 0x04 */ EggFleet *m_fleet;
-    /* 0x08 */ BitSet32 field_0x8;
+    /* 0x08 */ BitSet32 m_flags; /* numbered by Flag */
     /* 0x0C */ boost::shared_ptr<GadgetCharInfo> m_baseInfo;
     /* 0x14 */ boost::shared_ptr<GadgetCharInfo> m_barrelInfo;
     /* 0x1C */ boost::shared_ptr<GadgetModelInfo> m_baseModel;

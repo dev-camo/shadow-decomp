@@ -9,7 +9,10 @@ class EggFleet;
 
 /* Owner parameter block; member names inferred from its original descriptor labels. */
 struct FleetHolderParams {
-    /* 0x00 */ u32 kind;
+    /* Names from the label "0:BATTLE 1:MOTHER". */
+    enum Kind { KIND_BATTLE, KIND_MOTHER };
+
+    /* 0x00 */ u32 kind; /* one of Kind */
     /* 0x04 */ float rangeR;
     /* 0x08 */ float rangeHeight;
     /* 0x0C */ float moveLength;
@@ -25,8 +28,9 @@ class FleetHolder : public Gadget {
     virtual ~FleetHolder();
     virtual void UpdateBody(float dt);
     virtual void ResetFromOwner(SetAdapter *owner);
-    void fn_800CBD58(SetAdapter *owner);
-    void fn_800CBC38(SetAdapter *owner);
+    void CreateFleet(SetAdapter *owner);
+    /* Copies the owner's parameters and turns the lengths into game units. */
+    void ReadOwner(SetAdapter *owner);
     static void Create(SetAdapter *owner);
     /* Requests EGGFLEET.BIN (name inferred). */
     static void Initialize();
@@ -34,7 +38,7 @@ class FleetHolder : public Gadget {
     static void Finalize();
     static const char *s_name;
 
-    /* 0x30 */ boost::shared_ptr<EggFleet> field_0x30;
+    /* 0x30 */ boost::shared_ptr<EggFleet> m_fleet;
     /* 0x38 */ FleetHolderParams m_params;
 };
 CHECK_SIZEOF(FleetHolder, 0x50);

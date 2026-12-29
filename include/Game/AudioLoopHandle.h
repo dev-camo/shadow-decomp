@@ -44,9 +44,9 @@ class AudioLoopHandle {
     /* Ends the sound: removes the stored copy, unless the handle has no owner, and clears the
      * handle. */
     void Stop();
-    /* Has no effect on the stored copy, which AudioLoopManager plays: only this handle changes.
-     * The one copy of this function is weak and stands behind its first caller in the game
-     * (EggFleet::fn_800CCCF8). */
+    /* Has no effect on the stored copy, which AudioLoopManager plays: only this handle changes. The
+     * one copy of this function is weak and stands behind its first caller in the game
+     * (EggFleet::UpdateModelMatrix). */
     void SetPosition(const Vector3 *position) {
         m_position = *position;
     }
