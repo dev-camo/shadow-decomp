@@ -1880,7 +1880,7 @@ Instance__Q39Sonicteam6System163Singleton<56ObjectPool<Q412SonicteamUSA6System5R
 Create__Q39Sonicteam6System72CreateStatic<56ObjectPool<Q412SonicteamUSA6System5Range13RangeTriangle>>Fv = .text:0x80020088; // type:function size:0xE8 scope:weak
 __dt__56ObjectPool<Q412SonicteamUSA6System5Range13RangeTriangle>Fv = .text:0x80020170; // type:function size:0x64 scope:weak
 AddTriangleHit__Q412SonicteamUSA6System9Collision16CollisionManagerFP14RpIntersectionP13RpWorldSectorP19RpCollisionTrianglef = .text:0x800201D4; // type:function size:0x84C
-__ct__Q49Sonicteam6System8Geometry4LineFRC7Vector3RC7Vector3 = .text:0x80020A20; // type:function size:0x40
+__ct__Q49Sonicteam6System8Geometry4LineFRC7Vector3RC7Vector3 = .text:0x80020A20; // type:function size:0x40 scope:weak
 FindNearestPointOnEdge__FPC7Vector35RwV3d5RwV3dP7Vector3iiiP16CollisionHitKindPi = .text:0x80020A60; // type:function size:0x1C4 scope:local
 OnSphereTriangle__FP14RpIntersectionP13RpWorldSectorP19RpCollisionTrianglefPv = .text:0x80020C24; // type:function size:0x11C scope:local
 Instance__Q39Sonicteam6System149Singleton<Q412SonicteamUSA6System9Collision16CollisionManager,Q39Sonicteam6System65CreateStatic<Q412SonicteamUSA6System9Collision16CollisionManager>>Fv = .text:0x80020D40; // type:function size:0x34 scope:weak
@@ -3912,7 +3912,7 @@ __ct__11WeaponModelFRCQ25boost19weak_ptr<8CharInfo>iPC15WeaponModelDesc = .text:
 __ct__11WeaponModelFRCQ25boost19weak_ptr<8CharInfo>PC15WeaponModelDesc = .text:0x80063514; // type:function size:0x5C
 __ct__11WeaponModelFiPC15WeaponModelDesc = .text:0x80063570; // type:function size:0x84
 UpdateMotionNodeCallback__Q211WeaponModel4ImplFP19_stMtnCallbackParam = .text:0x800635F4; // type:function size:0x9C
-ToMatrix34__FPC11RwMatrixTag = .text:0x80063690; // type:function size:0x84
+ToMatrix34__FPC11RwMatrixTag = .text:0x80063690; // type:function size:0x84 scope:weak
 UpdateFrames__Q211WeaponModel4ImplFv = .text:0x80063714; // type:function size:0x74
 __vc__Q25boost40scoped_array<Q311WeaponModel4Impl5Frame>CFl = .text:0x80063788; // type:function size:0x10 scope:weak
 initialize_frame__Q211WeaponModel4ImplFPC15WeaponModelDesc = .text:0x80063798; // type:function size:0xB0

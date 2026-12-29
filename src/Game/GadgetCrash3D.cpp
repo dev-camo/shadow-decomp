@@ -13,6 +13,7 @@
 #include "Game/RandomGenerator.h"
 #include "Game/ClumpAttribute.h"
 #include "Game/TaskManager.h"
+#include "Game/ToRwMatrix.h"
 #include "rw/rphanim.h"
 #include "rw/rpworld.h"
 #include <cmath>

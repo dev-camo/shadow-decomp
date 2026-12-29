@@ -425,8 +425,6 @@ static float FindNearestPointOnEdge(const Vector3 *point, RwV3d start, RwV3d end
     return toPoint.LengthSquared();
 }
 
-Line::Line(const Vector3 &start, const Vector3 &end) : start(start), end(end) {}
-
 /* Records the hit of the query's sphere on one triangle of the land (name inferred). distance is
  * the one that RenderWare passes to the callback of a sphere's test: that of the centre from the
  * triangle's plane, divided by the radius and negative behind the triangle.

@@ -54,4 +54,20 @@ inline RwMatrix ToRwMatrix(const Matrix34 &matrix) {
     return result;
 }
 
+/* The reverse: the RenderWare matrix as a Matrix34 whose columns are its right, up, at and pos
+ * vectors (inline function; the name is inferred). The only copy in the GameCube releases (USA
+ * (GUPE8P) 0x800635A4) follows the first function in the link that calls it, in
+ * Game/WeaponModel.cpp. The PS2 release (SLUS-21261) has no copy: it expands the function in other
+ * files, for example in Game/GadgetCrash3D.cpp (0x2DF66C), and only the calls of Matrix34's
+ * constructor (0x2DF8C0) are left. The result by value is supported by the copy in the North
+ * American Xbox release (0x27340), which returns the hidden result pointer in eax while callers
+ * pass the result slot and matrix pointer on the stack (cdecl); in USA (GUPE8P) every caller passes
+ * a stack slot, except ToMatrix34(RwFrame *), which forwards its own result pointer. */
+inline Matrix34 ToMatrix34(const RwMatrix *matrix) {
+    Matrix34 dst(matrix->right.x, matrix->up.x, matrix->at.x, matrix->pos.x, matrix->right.y,
+                 matrix->up.y, matrix->at.y, matrix->pos.y, matrix->right.z, matrix->up.z,
+                 matrix->at.z, matrix->pos.z);
+    return dst;
+}
+
 #endif

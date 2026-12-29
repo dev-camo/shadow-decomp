@@ -9,6 +9,7 @@
 #include "Game/GadgetCharCollision.h"
 #include "Game/Geometry.h"
 #include "Game/TaskManager.h"
+#include "Game/ToRwMatrix.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include "rw/rwcore.h"

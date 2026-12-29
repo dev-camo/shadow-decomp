@@ -23,11 +23,16 @@ namespace Geometry {
  * constructor and the assignment copy them one after the other with the vector's copy constructor
  * and assignment; all three are called out of line (their copies at 0x80029DA4, 0x80021DE4 and
  * 0x8002CCF0), as the weapon stick does for its array of lines and the debug marker of
- * DebugMissionClearCollision for the lines it copies. The default constructor and the assignment
- * are inline: their kept copies sit in the RangeBox unit next to their first callers. */
+ * DebugMissionClearCollision for the lines it copies.
+ *
+ * All but the copy constructor are inline: each kept copy follows the first function in the link
+ * that calls it, that of the constructor from two points in Game/CollisionManager.cpp and the other
+ * two in Game/RangeBox.cpp. The North American Xbox release and the PS2 release (SLUS-21261) expand
+ * the constructor from two points in other files, for example in ContainerBehavior::ProbeGround
+ * (0x18FCF0 and 0x33A670). */
 struct Line {
     Line() {}
-    Line(const Vector3 &start, const Vector3 &end);
+    Line(const Vector3 &start, const Vector3 &end) : start(start), end(end) {}
     Line(const Line &other);
     Line &operator=(const Line &other) {
         start = other.start;
@@ -264,17 +269,10 @@ Matrix34 AxisAngleToMatrix(const Vector3 &axis, float angle);
 Matrix34 GetAxisAngleMatrix(const Vector3 &axis, float angle);
 void SetAxisAngleMatrix(Matrix34 *matrix, const Vector3 &axis, float angle);
 
-typedef struct RwMatrixTag RwMatrix;
 typedef struct RwFrame RwFrame;
-/* Returns the RenderWare matrix as a Matrix34 whose columns are its right, up, at and pos vectors,
- * the reverse of ToRwMatrix (name inferred). The result by value is supported by the North
- * American Xbox release (0x27340), which returns the hidden result pointer in eax while callers
- * pass the result slot and matrix pointer on the stack (cdecl); in USA (GUPE8P) every caller
- * passes a stack slot, except ToMatrix34(RwFrame *), which forwards its own result pointer. */
-Matrix34 ToMatrix34(const RwMatrix *matrix);
 /* Returns the frame's local-to-world matrix (RwFrameGetLTM) as a Matrix34 (name inferred alongside
- * ToMatrix34(const RwMatrix *); frame and its root must be non-null). The North American Xbox
- * release places it right after ToMatrix34(const RwMatrix *) at 0x273F0 with the same cdecl
+ * ToMatrix34(const RwMatrix *) of Game/ToRwMatrix.h; frame and its root must be non-null). The
+ * North American Xbox release places it right after that function at 0x273F0 with the same cdecl
  * return-by-value convention (ret; callers clean the stack). */
 Matrix34 ToMatrix34(RwFrame *frame);
 
