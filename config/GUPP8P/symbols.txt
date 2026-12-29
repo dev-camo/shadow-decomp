@@ -1828,7 +1828,7 @@ LoadTransformedPath__11PathManagerFPCQ312SonicteamUSA6System13PathPointListPC7Ve
 __as__5RwV3dFRC5RwV3d = .text:0x8001DFCC; // type:function size:0x1C scope:weak
 ToRwV3d__FRC7Vector3 = .text:0x8001DFE8; // type:function size:0x5C scope:weak
 __ml__FRC8Matrix34RC8Matrix34 = .text:0x8001E044; // type:function size:0x2C scope:weak
-RotateMatrix__FP8Matrix34PC6Angle311RotateOrder = .text:0x8001E070; // type:function size:0x19C
+RotateMatrix__FP8Matrix34PC6Angle311RotateOrder = .text:0x8001E070; // type:function size:0x19C scope:weak
 LoadPaths__11PathManagerFPPQ312SonicteamUSA6System13PathPointList = .text:0x8001E20C; // type:function size:0xD0
 RemovePath__11PathManagerFPQ312SonicteamUSA6System8PathCtrl = .text:0x8001E2DC; // type:function size:0x7C
 Clear__11PathManagerFv = .text:0x8001E358; // type:function size:0xAC
@@ -68117,7 +68117,7 @@ lbl_805F68A0 = .sdata2:0x805F68A0; // type:object size:0x4 align:4 data:float sc
 s_defaultMotion = .sdata2:0x805F68A8; // type:object size:0x8 scope:local
 s_defaultMotionSequence = .sdata2:0x805F68B0; // type:object size:0x8 scope:local
 s_defaultMotionTable = .sdata2:0x805F68B8; // type:object size:0x8 scope:local
-zero__23@unnamed@EnemyPath_cpp@ = .sdata2:0x805F68C0; // type:object size:0x4 scope:local align:4 data:float
+@378 = .sdata2:0x805F68C0; // type:object size:0x4 scope:local align:4 data:float
 @356 = .sdata2:0x805F68C4; // type:object size:0x4 scope:local align:4 data:float
 lbl_805F68C8 = .sdata2:0x805F68C8; // type:object size:0x4 scope:local align:4 data:float
 lbl_805F68CC = .sdata2:0x805F68CC; // type:object size:0x4 scope:local align:4 data:float
