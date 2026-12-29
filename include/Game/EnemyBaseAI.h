@@ -116,10 +116,9 @@ CHECK_SIZEOF(EnemyTurnControl, 0xC);
  * to the enemy's character info when available. The handler name is inferred. */
 class EnemyBaseAI : public virtual EnemyReferer, public EnemyCtrlFunc {
   public:
-    /* The types of the enemies' own commands. No release has a class for one of them, and nothing
-     * sends them. The names are inferred from the states that slots 0x34 to 0x60, in the same
-     * order, make current here and in the enemies' own classes. Slots 0x40 and 0x4C make Wait
-     * current, slot 0x5C does nothing, and no enemy has its own version of these three. */
+    /* OnCommand calls OnIdle through OnRecover in this order. The releases have no command
+     * classes or known senders for these numbers. The names are inferred from the states and
+     * the other callers. No enemy overrides the three handlers whose purpose is still unknown. */
     enum CommandType {
         COMMAND_IDLE = 0x201,
         COMMAND_START,
@@ -136,7 +135,7 @@ class EnemyBaseAI : public virtual EnemyReferer, public EnemyCtrlFunc {
     };
 
     // TEnemySetBase calls SetupCtrl before the first update. SetupCtrl and ResetCtrl both call
-    // slot 0x38 to choose the starting state.
+    // OnStart to choose the starting state.
     virtual void SetupCtrl();
     // UpdateCtrl calls PreUpdate and PostUpdate even without a current state (names inferred).
     // A state can serve several enemies. UpdateCtrl sets its owner before calling Update.
@@ -150,24 +149,32 @@ class EnemyBaseAI : public virtual EnemyReferer, public EnemyCtrlFunc {
     /* Defined in the class: the DOL keeps the EggPawn file's copy (USA 0x8017B50C), among
      * that file's copies for EggPawn's vtable. */
     virtual void ResetCtrl() {
-        fn_8019D4D8();
+        OnStart();
     }
     virtual ~EnemyBaseAI() {}
     virtual void OnCommand(CharCommand &command);
     virtual void PreUpdate();
     virtual void PostUpdate();
-    virtual void fn_8019D504();
-    virtual void fn_8019D4D8();
-    virtual void fn_8019D428();
-    virtual void fn_8019D378();
-    virtual void fn_8019D278();
-    virtual void fn_8019D1C8();
-    virtual void fn_8019D0C8();
-    virtual void fn_8019CF6C();
-    virtual void fn_8019CE10();
-    virtual void fn_8019CCB4();
-    virtual void fn_8019CCB0();
-    virtual void fn_8019CB4C();
+
+    /* Slots 0x34 through 0x60. OnStart calls OnWait by default. Several enemies choose an
+     * appearance state on start and a different state when they return to waiting. */
+    virtual void OnIdle();
+    virtual void OnStart();
+    virtual void OnWait();
+    // Both 0x204 and 0x207 request the base Wait state directly, bypassing OnWait.
+    virtual void OnCommand0x204();
+    virtual void OnCaution();
+    // The base implementation requests Wait directly.
+    virtual void OnAttack();
+    virtual void OnCommand0x207();
+    virtual void OnGuard();
+    // Requests WaitFinishDamaged when PreUpdate handles knockback.
+    virtual void OnDamaged();
+    // An AI can handle defeat without entering Dead. GunSoldierAI requests ToHinshi,
+    // while FlyerCommonAI plays the death effect and requests removal.
+    virtual void OnDefeat();
+    virtual void OnCommand0x20B(); // Does nothing.
+    virtual void OnRecover();
 
   protected:
     /* The constructor passes the enemy to EnemyTargetInfo::Initialize, EnemyTurnControl::Initialize

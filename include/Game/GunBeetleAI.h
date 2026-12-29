@@ -6,13 +6,12 @@
 
 class GunBeetleBase;
 
-/* Original RTTI name. Replaces EnemyBaseAI slots 0x3C and 0x44, which FlyerCommonAI inherits, and
- * the destructor. */
+/* Original RTTI name. The beetle shares the flyer's waiting states and has its own Caution. */
 class GunBeetleAI : public FlyerCommonAI {
   public:
     virtual ~GunBeetleAI() {}
-    virtual void fn_8019D428();
-    virtual void fn_8019D278();
+    virtual void OnWait();
+    virtual void OnCaution();
 
   protected:
     /* Requires the enemy to be bound already: constructed as the most-derived class it zeroes the

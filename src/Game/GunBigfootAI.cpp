@@ -150,7 +150,7 @@ GunBigfootAI::GunBigfootAI() {
 
 GunBigfootAI::~GunBigfootAI() {}
 
-void GunBigfootAI::fn_8019D4D8() {
+void GunBigfootAI::OnStart() {
     switch (m_bigfoot->m_setData.appearType) {
     case GunBigfoot::APPEAR_WAIT_CROUCH:
         m_stateMachine.ChangeState(EnemyAIState_GunBigfootAI_WaitCrouching::Instance());
@@ -168,7 +168,7 @@ void GunBigfootAI::fn_8019D4D8() {
     }
 }
 
-void GunBigfootAI::fn_8019D428() {
+void GunBigfootAI::OnWait() {
     if (m_bigfoot->m_hovering) {
         m_stateMachine.ChangeState(EnemyAIState_GunBigfootAI_WaitHovering::Instance());
     } else {
@@ -176,7 +176,7 @@ void GunBigfootAI::fn_8019D428() {
     }
 }
 
-void GunBigfootAI::fn_8019D1C8() {
+void GunBigfootAI::OnAttack() {
     if (m_bigfoot->m_hovering) {
         m_stateMachine.ChangeState(EnemyAIState_GunBigfootAI_HoverAttack::Instance());
     } else {
@@ -199,7 +199,7 @@ void EnemyAIState_GunBigfootAI_WaitCrouching::Update() {
         break;
     case 1:
         if (m_ai->m_enemy->m_status->IsSequenceFinished()) {
-            m_ai->fn_8019D1C8();
+            m_ai->OnAttack();
         }
         break;
     }
@@ -248,14 +248,14 @@ void EnemyAIState_GunBigfootAI_WaitHovering::Update() {
                 m_ai->m_bigfoot->m_hovering = false;
                 m_ai->m_step++;
             } else {
-                m_ai->fn_8019D1C8();
+                m_ai->OnAttack();
             }
         }
         break;
     }
     case 1:
         if (m_ai->m_enemy->m_status->IsSequenceFinished()) {
-            m_ai->fn_8019D1C8();
+            m_ai->OnAttack();
         }
         break;
     }
@@ -270,7 +270,7 @@ void EnemyAIState_GunBigfootAI_WaitActAttack::Enter() {
 
 void EnemyAIState_GunBigfootAI_WaitActAttack::Update() {
     if (m_ai->m_enemy->IsInBoundary(m_ai->GetTargetPosition())) {
-        m_ai->fn_8019D1C8();
+        m_ai->OnAttack();
         return;
     }
     switch (m_ai->m_step) {
@@ -324,7 +324,7 @@ void EnemyAIState_GunBigfootAI_GunAttack::Update() {
         break;
     case 1:
         if (!m_ai->m_enemy->IsInBoundary(m_ai->GetTargetPosition())) {
-            m_ai->fn_8019D428();
+            m_ai->OnWait();
         } else if (m_ai->m_timer.IsExpired()) {
             m_ai->m_enemy->SetDesiredDirection(m_ai->m_targetInfo.GetDirection());
             m_ai->m_step++;
@@ -351,7 +351,7 @@ void EnemyAIState_GunBigfootAI_HoverAttack::Enter() {
 
 void EnemyAIState_GunBigfootAI_HoverAttack::Update() {
     if (!m_ai->m_enemy->IsInBoundary(m_ai->GetTargetPosition())) {
-        m_ai->fn_8019D428();
+        m_ai->OnWait();
         return;
     }
     switch (m_ai->m_step) {

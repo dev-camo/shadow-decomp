@@ -31,15 +31,15 @@ namespace EggPierrot {
 
 class EggPierrot;
 
-/* Original RTTI name, defined in Game/EggPierrotAI.cpp. The vtable (0x805522CC, USA (GUPE8P))
- * replaces the destructor and EnemyBaseAI slots 0x2C, 0x38, 0x3C and 0x48. */
+/* Original RTTI name, defined in Game/EggPierrotAI.cpp. The vtable at 0x805522CC in USA
+ * (GUPE8P) overrides the destructor, PreUpdate, OnStart, OnWait and OnAttack. */
 class EggPierrotAI : public EnemyBaseAI {
   public:
     virtual ~EggPierrotAI();
     virtual void PreUpdate();
-    virtual void fn_8019D4D8();
-    virtual void fn_8019D428();
-    virtual void fn_8019D1C8();
+    virtual void OnStart();
+    virtual void OnWait();
+    virtual void OnAttack();
 
   protected:
     // Fills m_pierrot from the virtual EnemyReferer's enemy, as BkGiantAI does.

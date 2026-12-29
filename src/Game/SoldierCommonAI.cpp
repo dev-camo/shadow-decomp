@@ -80,7 +80,7 @@ void EnemyAIState_SoldierCommonAI_WaitAction_Standing::Update() {
         break;
     }
     if (m_ai->m_enemy->IsInBoundary(m_ai->GetTargetPosition())) {
-        m_ai->fn_8019D278();
+        m_ai->OnCaution();
     }
 }
 
@@ -108,7 +108,7 @@ void EnemyAIState_SoldierCommonAI_WaitAction_Moving::Enter() {
 
 void EnemyAIState_SoldierCommonAI_WaitAction_Moving::Update() {
     if (m_ai->m_enemy->IsInBoundary(m_ai->GetTargetPosition())) {
-        m_ai->fn_8019D278();
+        m_ai->OnCaution();
         return;
     }
     Vector3 direction = m_ai->m_enemy->GetDestination() - m_ai->m_enemy->GetPosition();

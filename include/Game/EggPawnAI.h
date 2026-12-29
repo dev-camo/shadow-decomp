@@ -6,13 +6,14 @@
 
 class EggPawnBase;
 
-/* Original RTTI name. Replaces EnemyBaseAI slots 0x38, 0x3C and 0x48 and the destructor. */
+/* Original RTTI name. The pawn dashes when unarmed and uses TukiAttack with the spear.
+ * The gun and bazooka share WeaponAttack. */
 class EggPawnAI : public EnemyWalkerAI {
   public:
     virtual ~EggPawnAI();
-    virtual void fn_8019D4D8();
-    virtual void fn_8019D428();
-    virtual void fn_8019D1C8();
+    virtual void OnStart();
+    virtual void OnWait();
+    virtual void OnAttack();
 
   protected:
     /* Requires the enemy to be bound already, like EnemyWalkerAI's: constructed as the most-derived

@@ -307,7 +307,7 @@ EnemyBaseAI::EnemyBaseAI() {
 }
 
 void EnemyBaseAI::SetupCtrl() {
-    fn_8019D4D8();
+    OnStart();
 }
 
 void EnemyBaseAI::PreUpdate() {
@@ -316,16 +316,16 @@ void EnemyBaseAI::PreUpdate() {
     if (m_enemy->m_status->IsDead()) {
         if (!m_enemy->m_status->WasDead()) {
             m_stateMachine.Unlock();
-            fn_8019CCB4();
+            OnDefeat();
         }
     } else if (g_gameState.currentStage.IsStopped()) {
         m_stateMachine.ChangeState(EnemyAIState_EnemyBaseAI_Idle::Instance());
     } else if (m_enemy->m_status->GetStatusFlags()->Test(EnemyStatFunc::BIT_GUARD_REQUESTED)) {
         m_enemy->m_status->GetStatusFlags()->Reset(EnemyStatFunc::BIT_GUARD_REQUESTED);
-        fn_8019CF6C();
+        OnGuard();
     } else if (m_enemy->m_status->IsKnockedBack()) {
         m_stateMachine.Unlock();
-        fn_8019CE10();
+        OnDamaged();
     } else if (!m_enemy->m_movement->IsFlyer()) {
         if (m_enemy->m_status->IsInAir()) {
             m_stateMachine.ChangeState(EnemyAIState_EnemyBaseAI_WaitFinishFalling::Instance());
@@ -351,51 +351,51 @@ void EnemyBaseAI::UpdateCtrl(float dt) {
 void EnemyBaseAI::OnCommand(CharCommand &command) {
     switch (command.m_type) {
     case COMMAND_IDLE:
-        fn_8019D504();
+        OnIdle();
         command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case COMMAND_START:
-        fn_8019D4D8();
+        OnStart();
         command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case COMMAND_WAIT:
-        fn_8019D428();
+        OnWait();
         command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case COMMAND_UNKNOWN_204:
-        fn_8019D378();
+        OnCommand0x204();
         command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case COMMAND_CAUTION:
-        fn_8019D278();
+        OnCaution();
         command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case COMMAND_ATTACK:
-        fn_8019D1C8();
+        OnAttack();
         command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case COMMAND_UNKNOWN_207:
-        fn_8019D0C8();
+        OnCommand0x207();
         command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case COMMAND_GUARD:
-        fn_8019CF6C();
+        OnGuard();
         command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case COMMAND_DAMAGED:
-        fn_8019CE10();
+        OnDamaged();
         command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case COMMAND_DEAD:
-        fn_8019CCB4();
+        OnDefeat();
         command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case COMMAND_UNKNOWN_20B:
-        fn_8019CCB0();
+        OnCommand0x20B();
         command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     case COMMAND_RECOVER:
-        fn_8019CB4C();
+        OnRecover();
         command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     }
@@ -424,7 +424,7 @@ void EnemyBaseAI::OnCommand(CharCommand &command) {
         if (m_enemy->m_status->GetStatusFlags()->Set(EnemyStatFunc::BIT_IGNORE_BIND).m_bits != 0 &&
             !m_enemy->m_status->IsDead()) {
             m_stateMachine.Unlock();
-            fn_8019D428();
+            OnWait();
         }
         command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
@@ -446,7 +446,7 @@ void EnemyBaseAI::OnCommand(CharCommand &command) {
                 m_enemy->m_status->AddRecoveryScore(sender);
             }
         }
-        fn_8019CB4C();
+        OnRecover();
         command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
     }
@@ -595,49 +595,49 @@ Vector3 EnemyBaseAI::GetAimPosition(float radius) {
     return m_enemy->GetPosition();
 }
 
-void EnemyBaseAI::fn_8019D504() {
+void EnemyBaseAI::OnIdle() {
     m_stateMachine.ChangeState(EnemyAIState_EnemyBaseAI_Idle::Instance());
 }
 
-void EnemyBaseAI::fn_8019D4D8() {
-    fn_8019D428();
+void EnemyBaseAI::OnStart() {
+    OnWait();
 }
 
-void EnemyBaseAI::fn_8019D428() {
+void EnemyBaseAI::OnWait() {
     m_stateMachine.ChangeState(EnemyAIState_EnemyBaseAI_Wait::Instance());
 }
 
-void EnemyBaseAI::fn_8019D378() {
+void EnemyBaseAI::OnCommand0x204() {
     m_stateMachine.ChangeState(EnemyAIState_EnemyBaseAI_Wait::Instance());
 }
 
-void EnemyBaseAI::fn_8019D278() {
+void EnemyBaseAI::OnCaution() {
     m_stateMachine.ChangeState(EnemyAIState_EnemyBaseAI_Caution::Instance());
 }
 
-void EnemyBaseAI::fn_8019D1C8() {
+void EnemyBaseAI::OnAttack() {
     m_stateMachine.ChangeState(EnemyAIState_EnemyBaseAI_Wait::Instance());
 }
 
-void EnemyBaseAI::fn_8019D0C8() {
+void EnemyBaseAI::OnCommand0x207() {
     m_stateMachine.ChangeState(EnemyAIState_EnemyBaseAI_Wait::Instance());
 }
 
-void EnemyBaseAI::fn_8019CF6C() {
+void EnemyBaseAI::OnGuard() {
     m_stateMachine.ChangeState(EnemyAIState_EnemyBaseAI_Guard::Instance());
 }
 
-void EnemyBaseAI::fn_8019CE10() {
+void EnemyBaseAI::OnDamaged() {
     m_stateMachine.ChangeState(EnemyAIState_EnemyBaseAI_WaitFinishDamaged::Instance());
 }
 
-void EnemyBaseAI::fn_8019CCB4() {
+void EnemyBaseAI::OnDefeat() {
     m_stateMachine.ChangeState(EnemyAIState_EnemyBaseAI_Dead::Instance());
 }
 
-void EnemyBaseAI::fn_8019CCB0() {}
+void EnemyBaseAI::OnCommand0x20B() {}
 
-void EnemyBaseAI::fn_8019CB4C() {
+void EnemyBaseAI::OnRecover() {
     m_stateMachine.Unlock();
     m_stateMachine.ChangeState(EnemyAIState_EnemyBaseAI_Recover::Instance());
 }
@@ -711,7 +711,7 @@ void EnemyAIState_EnemyBaseAI_WarpWait::Enter() {
 void EnemyAIState_EnemyBaseAI_WarpWait::Update() {
     if (m_ai->m_timer.IsExpired()) {
         m_ai->m_stateMachine.Unlock();
-        m_ai->fn_8019D4D8();
+        m_ai->OnStart();
     } else {
         m_ai->m_enemy->SetAlpha(0.0f);
     }
@@ -744,7 +744,7 @@ void EnemyAIState_EnemyBaseAI_Caution::Update() {
         break;
     case 1:
         if (m_ai->m_enemy->m_status->IsSequenceFinished() || m_ai->m_timer.IsExpired()) {
-            m_ai->fn_8019D1C8();
+            m_ai->OnAttack();
             return;
         }
         break;
@@ -767,7 +767,7 @@ void EnemyAIState_EnemyBaseAI_Guard::Enter() {
 void EnemyAIState_EnemyBaseAI_Guard::Update() {
     m_ai->m_turnControl.TurnYawToDirection(m_ai->m_targetInfo.GetDirection());
     if (m_ai->m_enemy->m_status->IsSequenceFinished() || m_ai->m_timer.IsExpired()) {
-        m_ai->fn_8019D428();
+        m_ai->OnWait();
     }
 }
 
@@ -789,7 +789,7 @@ void EnemyAIState_EnemyBaseAI_Wait::Enter() {
 
 void EnemyAIState_EnemyBaseAI_Wait::Update() {
     if (m_ai->m_enemy->CheckNearestPlayer()) {
-        m_ai->fn_8019D278();
+        m_ai->OnCaution();
         return;
     }
     switch (m_ai->m_step) {
@@ -831,7 +831,7 @@ void EnemyAIState_EnemyBaseAI_GoHome::Enter() {
 
 void EnemyAIState_EnemyBaseAI_GoHome::Update() {
     if (m_ai->m_enemy->MoveToDestination()) {
-        m_ai->fn_8019D428();
+        m_ai->OnWait();
     }
 }
 
@@ -846,7 +846,7 @@ void EnemyAIState_EnemyBaseAI_WaitFinishDamaged::Enter() {
 void EnemyAIState_EnemyBaseAI_WaitFinishDamaged::Update() {
     if (m_ai->m_enemy->m_status->IsSequenceFinished()) {
         m_ai->m_stateMachine.Unlock();
-        m_ai->fn_8019D428();
+        m_ai->OnWait();
     }
 }
 
@@ -908,7 +908,7 @@ void EnemyAIState_EnemyBaseAI_Recover::Enter() {
 
 void EnemyAIState_EnemyBaseAI_Recover::Update() {
     if (m_ai->m_timer.IsExpired() || m_ai->m_enemy->m_status->IsDamaged()) {
-        m_ai->fn_8019D428();
+        m_ai->OnWait();
     } else if (m_ai->m_enemy->m_status->IsSequenceFinished()) {
         m_ai->m_enemy->m_status->SetMotion(m_ai->m_enemy->m_parameter->GetWaitMotion(), true);
     }

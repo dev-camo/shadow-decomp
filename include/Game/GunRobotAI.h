@@ -6,16 +6,16 @@
 
 class GunRobot;
 
-/* Original RTTI name. Replaces EnemyBaseAI slots 0x38, 0x3C, 0x44, 0x48 and 0x58 and the
- * destructor. */
+/* Original RTTI name. The robot shares the walker's waiting states but has its own
+ * WeaponAttack and requests removal on defeat. */
 class GunRobotAI : public EnemyWalkerAI {
   public:
     virtual ~GunRobotAI();
-    virtual void fn_8019D4D8();
-    virtual void fn_8019D428();
-    virtual void fn_8019D278();
-    virtual void fn_8019D1C8();
-    virtual void fn_8019CCB4();
+    virtual void OnStart();
+    virtual void OnWait();
+    virtual void OnCaution();
+    virtual void OnAttack();
+    virtual void OnDefeat();
 
   protected:
     /* Requires the enemy to be bound already, like EnemyWalkerAI's: constructed as the most-derived

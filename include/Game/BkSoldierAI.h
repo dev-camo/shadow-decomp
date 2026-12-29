@@ -6,12 +6,13 @@
 
 class BkSoldierBase;
 
-/* Original RTTI name. Replaces EnemyBaseAI slots 0x3C and 0x44 and the destructor. */
+/* Original RTTI name. EnemyBaseAI::OnStart calls this soldier's OnWait, which handles
+ * the first appearance as well as the later waiting states. */
 class BkSoldierAI : public SoldierCommonAI {
   public:
     virtual ~BkSoldierAI() {}
-    virtual void fn_8019D428();
-    virtual void fn_8019D278();
+    virtual void OnWait();
+    virtual void OnCaution();
 
     /* Weapon types 0 and 1 select ChaseTarget, 6 selects AttackVacuum and the
      * others select Attack. */

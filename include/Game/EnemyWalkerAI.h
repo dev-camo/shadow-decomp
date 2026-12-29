@@ -8,11 +8,12 @@
 
 class EnemyWalker;
 
-/* Original RTTI name. Replaces EnemyBaseAI slot 0x44 and the destructor. */
+/* Original RTTI name. EggPawnAI inherits the walker's Caution state. GunRobotAI
+ * selects the base enemy's Caution state instead. */
 class EnemyWalkerAI : public EnemyBaseAI {
   public:
     virtual ~EnemyWalkerAI();
-    virtual void fn_8019D278();
+    virtual void OnCaution();
 
   protected:
     /* The original (0x8019A5E0) stores at 0x74 a dynamic_cast of the enemy's display component

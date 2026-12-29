@@ -8,11 +8,11 @@
 
 class FlyerCommonBase;
 
-/* Original RTTI name. Replaces EnemyBaseAI slot 0x58 and the destructor. */
+/* Original RTTI name. OnDefeat plays the death effect and requests removal directly. */
 class FlyerCommonAI : public EnemyBaseAI {
   public:
     virtual ~FlyerCommonAI() {}
-    virtual void fn_8019CCB4();
+    virtual void OnDefeat();
 
   protected:
     /* Requires the enemy to be bound already: constructed as the most-derived class it zeroes the

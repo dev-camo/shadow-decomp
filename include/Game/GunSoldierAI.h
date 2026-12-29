@@ -8,16 +8,16 @@ namespace GunSoldier {
 
 class GunSoldierBase;
 
-/* Original RTTI name. Replaces EnemyBaseAI's slots 0x38, 0x3C, 0x44, 0x58 and 0x60 and the
- * destructor. */
+/* Original RTTI name. Defeat leads to ToHinshi. Once the soldier has recovered, both
+ * OnStart and OnWait request Thanks. */
 class GunSoldierAI : public SoldierCommonAI {
   public:
     virtual ~GunSoldierAI() {}
-    virtual void fn_8019D4D8();
-    virtual void fn_8019D428();
-    virtual void fn_8019D278();
-    virtual void fn_8019CCB4();
-    virtual void fn_8019CB4C();
+    virtual void OnStart();
+    virtual void OnWait();
+    virtual void OnCaution();
+    virtual void OnDefeat();
+    virtual void OnRecover();
 
     /* Weapon types 0 and 1 select ChaseTarget. The others select Attack. */
     void fn_80187DEC();

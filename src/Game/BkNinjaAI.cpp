@@ -129,7 +129,7 @@ BkNinjaAI::BkNinjaAI() {
 
 BkNinjaAI::~BkNinjaAI() {}
 
-void BkNinjaAI::fn_8019D4D8() {
+void BkNinjaAI::OnStart() {
     switch (m_ninja->m_setData.appearType) {
     case BkNinja::APPEAR_OFFSET:
         m_stateMachine.ChangeState(EnemyAIState_EnemyBaseAI_GoHome::Instance());
@@ -147,7 +147,7 @@ void BkNinjaAI::fn_8019D4D8() {
     }
 }
 
-void BkNinjaAI::fn_8019D428() {
+void BkNinjaAI::OnWait() {
     switch (m_ninja->m_setData.appearType) {
     case BkNinja::APPEAR_OFFSET:
         m_stateMachine.ChangeState(EnemyAIState_EnemyBaseAI_Wait::Instance());
@@ -165,7 +165,7 @@ void BkNinjaAI::fn_8019D428() {
     }
 }
 
-void BkNinjaAI::fn_8019D1C8() {
+void BkNinjaAI::OnAttack() {
     m_stateMachine.ChangeState(EnemyAIState_BkNinjaAI_GunAttack::Instance());
 }
 
@@ -263,7 +263,7 @@ void EnemyAIState_BkNinjaAI_MoveDisappear::Update() {
         m_ai->m_step++;
     case 2:
         if (m_ai->m_timer.IsExpired()) {
-            m_ai->fn_8019D1C8();
+            m_ai->OnAttack();
         }
         break;
     }
@@ -306,9 +306,9 @@ void EnemyAIState_BkNinjaAI_AppearHome::Update() {
     case 2:
         if (m_ai->m_enemy->m_status->IsMotionEnd()) {
             if (!m_ai->m_enemy->IsInBoundary(m_ai->GetTargetPosition())) {
-                m_ai->fn_8019D428();
+                m_ai->OnWait();
             } else {
-                m_ai->fn_8019D1C8();
+                m_ai->OnAttack();
             }
         }
         break;
@@ -343,7 +343,7 @@ void EnemyAIState_BkNinjaAI_GunAttack::Update() {
     case 1:
         if (m_ai->m_enemy->m_status->IsSequenceFinished()) {
             if (!m_ai->m_enemy->IsInBoundary(m_ai->GetTargetPosition())) {
-                m_ai->fn_8019D428();
+                m_ai->OnWait();
                 break;
             }
 

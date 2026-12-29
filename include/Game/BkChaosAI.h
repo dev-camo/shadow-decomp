@@ -15,11 +15,11 @@ class BkChaosAI : public EnemyBaseAI {
   public:
     virtual ~BkChaosAI();
     virtual void OnCommand(CharCommand &command);
-    virtual void fn_8019D4D8();
-    virtual void fn_8019D428();
-    virtual void fn_8019D278();
-    virtual void fn_8019D1C8();
-    virtual void fn_8019CCB4();
+    virtual void OnStart();
+    virtual void OnWait();
+    virtual void OnCaution();
+    virtual void OnAttack();
+    virtual void OnDefeat();
 
   protected:
     /* Requires the enemy to be bound already, like BkNinjaAI's: the composite constructs its enemy

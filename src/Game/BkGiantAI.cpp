@@ -132,16 +132,16 @@ void BkGiantAI::PreUpdate() {
     }
 }
 
-void BkGiantAI::fn_8019D4D8() {
+void BkGiantAI::OnStart() {
     m_stateMachine.ChangeState(EnemyAIState_EnemyBaseAI_GoHome::Instance());
 }
 
-void BkGiantAI::fn_8019D428() {
+void BkGiantAI::OnWait() {
     m_stateMachine.ChangeState(EnemyAIState_EnemyBaseAI_Wait::Instance());
 }
 
 /* The BIG_BARREL weapon shoots; the others close in first. */
-void BkGiantAI::fn_8019D1C8() {
+void BkGiantAI::OnAttack() {
     if (m_giant->m_setData.weaponType == BkGiant::WEAPON_BIG_BARREL) {
         m_stateMachine.ChangeState(EnemyAIState_BkGiantAI_GunAttack::Instance());
     } else {
@@ -149,11 +149,11 @@ void BkGiantAI::fn_8019D1C8() {
     }
 }
 
-void BkGiantAI::fn_8019CF6C() {
+void BkGiantAI::OnGuard() {
     if (m_enemy->m_status->GetStatusFlags()->Test(EnemyStatFunc::BIT_WAIT_FINISH_DAMAGED)) {
         m_stateMachine.Unlock();
     }
-    EnemyBaseAI::fn_8019CF6C();
+    EnemyBaseAI::OnGuard();
 }
 
 void EnemyAIState_BkGiantAI_ChaseTarget::Enter() {
@@ -170,7 +170,7 @@ void EnemyAIState_BkGiantAI_ChaseTarget::Update() {
     } else if (m_ai->m_targetInfo.GetDistanceXZ() < 30.0f) {
         m_ai->m_stateMachine.ChangeState(EnemyAIState_BkGiantAI_StickAttack::Instance());
     } else if (m_ai->m_timer.IsExpired()) {
-        m_ai->fn_8019D428();
+        m_ai->OnWait();
     }
 }
 
@@ -185,7 +185,7 @@ void EnemyAIState_BkGiantAI_StickAttack::Enter() {
 
 void EnemyAIState_BkGiantAI_StickAttack::Update() {
     if (!m_ai->m_enemy->IsInBoundary(m_ai->GetTargetPosition())) {
-        m_ai->fn_8019D428();
+        m_ai->OnWait();
     } else if (m_ai->m_enemy->m_status->IsSequenceFinished()) {
         if (m_ai->m_targetInfo.GetDistanceXZ() > 30.0f) {
             m_ai->m_stateMachine.ChangeState(EnemyAIState_BkGiantAI_ChaseTarget::Instance());

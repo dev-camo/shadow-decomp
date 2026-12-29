@@ -42,7 +42,7 @@ GunRobotAI::GunRobotAI() {
 
 GunRobotAI::~GunRobotAI() {}
 
-void GunRobotAI::fn_8019D4D8() {
+void GunRobotAI::OnStart() {
     switch (m_robot->GetAppearType()) {
     case GunRobot::APPEAR_WAIT_ACT:
         if (m_robot->GetWaitActMoveType() == WAIT_ACT_MOVE_STAND) {
@@ -62,7 +62,7 @@ void GunRobotAI::fn_8019D4D8() {
     }
 }
 
-void GunRobotAI::fn_8019D428() {
+void GunRobotAI::OnWait() {
     if (m_robot->GetWaitActMoveType() == WAIT_ACT_MOVE_STAND) {
         m_stateMachine.ChangeState(EnemyAIState_EnemyWalkerAI_WaitAction_Standing::Instance());
     } else {
@@ -70,7 +70,7 @@ void GunRobotAI::fn_8019D428() {
     }
 }
 
-void GunRobotAI::fn_8019D278() {
+void GunRobotAI::OnCaution() {
     m_stateMachine.ChangeState(EnemyAIState_EnemyBaseAI_Caution::Instance());
 }
 
@@ -79,11 +79,11 @@ EnemyAIState_GunRobotAI_WeaponAttack *EnemyAIState_GunRobotAI_WeaponAttack::Inst
     return &instance;
 }
 
-void GunRobotAI::fn_8019D1C8() {
+void GunRobotAI::OnAttack() {
     m_stateMachine.ChangeState(EnemyAIState_GunRobotAI_WeaponAttack::Instance());
 }
 
-void GunRobotAI::fn_8019CCB4() {
+void GunRobotAI::OnDefeat() {
     m_enemy->m_display->PlayDeathEffect();
     m_enemy->m_set->RequestFinish();
 }
@@ -105,7 +105,7 @@ void EnemyAIState_GunRobotAI_WeaponAttack::Update() {
         break;
     case 1:
         if (!m_ai->m_enemy->IsInBoundary(m_ai->GetTargetPosition())) {
-            m_ai->fn_8019D428();
+            m_ai->OnWait();
         } else if (m_ai->m_robot->MoveToDestination()) {
             m_ai->m_enemy->SetDesiredDirection(m_ai->m_targetInfo.GetDirection());
             m_ai->m_step++;

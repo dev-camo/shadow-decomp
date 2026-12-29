@@ -11,8 +11,8 @@ namespace EggShadowAndroid {
 
 class EggShadowAndroid;
 
-/* EggShadowAndroid::EggShadowAndroidAI (class name from RTTI): the AI of the boss. Replaces the
- * destructor and EnemyBaseAI's OnCommand, fn_8019D4D8, fn_8019D428 and fn_8019D1C8 slots. */
+/* EggShadowAndroid::EggShadowAndroidAI (class name from RTTI). OnStart selects Wait
+ * for APPEAR_STAND and GoHome otherwise. OnWait always selects Wait. */
 class EggShadowAndroidAI : public EnemyBaseAI {
   public:
     virtual ~EggShadowAndroidAI();
@@ -21,11 +21,11 @@ class EggShadowAndroidAI : public EnemyBaseAI {
     virtual void OnCommand(CharCommand &command);
     /* Starts EnemyBaseAI's Wait state when the enemy's appearType is APPEAR_STAND, its GoHome
      * state otherwise. */
-    virtual void fn_8019D4D8();
+    virtual void OnStart();
     /* Starts EnemyBaseAI's Wait state. */
-    virtual void fn_8019D428();
+    virtual void OnWait();
     /* Starts the MissileAttack state. */
-    virtual void fn_8019D1C8();
+    virtual void OnAttack();
 
   protected:
     /* Requires the enemy to be bound already, as BkWormAI's constructor does: it reads the

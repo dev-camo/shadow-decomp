@@ -65,7 +65,7 @@ EnemyWalkerAI::EnemyWalkerAI() {
 
 EnemyWalkerAI::~EnemyWalkerAI() {}
 
-void EnemyWalkerAI::fn_8019D278() {
+void EnemyWalkerAI::OnCaution() {
     m_stateMachine.ChangeState(EnemyAIState_EnemyWalkerAI_Caution::Instance());
 }
 
@@ -76,7 +76,7 @@ void EnemyAIState_EnemyWalkerAI_ReturnHome::Enter() {
 
 void EnemyAIState_EnemyWalkerAI_ReturnHome::Update() {
     if (m_ai->m_walker->MoveToDestination()) {
-        m_ai->fn_8019D428();
+        m_ai->OnWait();
     }
 }
 
@@ -89,7 +89,7 @@ void EnemyAIState_EnemyWalkerAI_ReturnHomeDash::Enter() {
 
 void EnemyAIState_EnemyWalkerAI_ReturnHomeDash::Update() {
     if (m_ai->m_walker->MoveToDestination()) {
-        m_ai->fn_8019D428();
+        m_ai->OnWait();
     }
 }
 
@@ -106,7 +106,7 @@ void EnemyAIState_EnemyWalkerAI_WaitAction_Standing::Enter() {
  * enemy's index. Only 1 and 2 select settings other than point 0's. */
 void EnemyAIState_EnemyWalkerAI_WaitAction_Standing::Update() {
     if (m_ai->m_walker->CheckNearestPlayer()) {
-        m_ai->fn_8019D278();
+        m_ai->OnCaution();
         return;
     }
     switch (m_ai->m_step) {
@@ -164,7 +164,7 @@ void EnemyAIState_EnemyWalkerAI_WaitAction_Moving::Enter() {
 
 void EnemyAIState_EnemyWalkerAI_WaitAction_Moving::Update() {
     if (m_ai->m_walker->CheckNearestPlayer()) {
-        m_ai->fn_8019D278();
+        m_ai->OnCaution();
         return;
     }
     switch (m_ai->m_step) {
@@ -236,9 +236,9 @@ void EnemyAIState_EnemyWalkerAI_Caution::Update() {
     m_ai->m_enemy->SetDesiredDirection(m_ai->m_targetInfo.GetDirection());
     m_ai->m_enemy->TurnToDesiredYaw();
     if (!m_ai->m_enemy->IsInBoundary(m_ai->GetTargetPosition())) {
-        m_ai->fn_8019D428();
+        m_ai->OnWait();
     } else if (m_ai->m_timer.IsExpired()) {
-        m_ai->fn_8019D1C8();
+        m_ai->OnAttack();
     }
 }
 

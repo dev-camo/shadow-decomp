@@ -175,7 +175,7 @@ void EggShadowAndroidAI::OnCommand(CharCommand &command) {
     }
 }
 
-void EggShadowAndroidAI::fn_8019D4D8() {
+void EggShadowAndroidAI::OnStart() {
     if (m_android->m_setData.appearType == EggShadowAndroid::APPEAR_STAND) {
         m_stateMachine.ChangeState(EnemyAIState_EnemyBaseAI_Wait::Instance());
     } else {
@@ -183,11 +183,11 @@ void EggShadowAndroidAI::fn_8019D4D8() {
     }
 }
 
-void EggShadowAndroidAI::fn_8019D428() {
+void EggShadowAndroidAI::OnWait() {
     m_stateMachine.ChangeState(EnemyAIState_EnemyBaseAI_Wait::Instance());
 }
 
-void EggShadowAndroidAI::fn_8019D1C8() {
+void EggShadowAndroidAI::OnAttack() {
     m_stateMachine.ChangeState(EnemyAIState_EggShadowAndroidAI_MissileAttack::Instance());
 }
 
@@ -201,7 +201,7 @@ void EnemyAIState_EggShadowAndroidAI_MissileAttack::Update() {
             std::fabs(m_ai->m_targetInfo.GetYawError()) < DegreesToRadians(5.0f)) {
             m_ai->m_enemy->m_status->SetMotion(m_ai->m_enemy->m_parameter->GetAttackMotion(), true);
         } else {
-            m_ai->fn_8019D428();
+            m_ai->OnWait();
         }
     }
 }
@@ -389,7 +389,7 @@ void EnemyAIState_EggShadowAndroidAI_Falling::Update() {
         m_ai->m_stateMachine.Unlock();
         m_ai->m_enemy->GetRotation().x = 0.0f;
         m_ai->m_enemy->GetRotation().z = 0.0f;
-        m_ai->fn_8019D428();
+        m_ai->OnWait();
     }
 }
 
