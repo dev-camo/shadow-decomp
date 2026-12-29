@@ -81,10 +81,10 @@ void ScatterRings(const boost::shared_ptr<Player::PlayerBase> &player, s32 count
         count = playerStatus->m_rings.Get();
     }
     if (count > 0) {
-        ScatteringRing::UnkScatterRecord_800B7E40 record;
-        record.position = player->m_position;
-        record.num = count;
-        ScatteringRing::ScatteringRing::Create(record, false);
+        ScatteringRing::ScatteringRingParams params;
+        params.position = player->m_position;
+        params.ringCount = count;
+        ScatteringRing::ScatteringRing::Create(params, false);
     }
     playerStatus->AddRings(-count);
 }

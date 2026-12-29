@@ -71,7 +71,7 @@ EggLastMechFeverRing::EggLastMechFeverRing(Task *parent, const FeverRingState &p
     m_layer->m_drawCallback =
         RenderDrawCallback(boost::bind(&EggLastMechFeverRing::OnDraw, this, _1));
     m_probe = CharaColliManagerSingleton::Instance()->CreateSphere(
-        m_param.position, lbl_805F3CB0, 0x40000, CULLING_GROUP_TRIGGER, 0, g_noOwner, g_zeroVector);
+        m_param.position, g_ringRadius, 0x40000, CULLING_GROUP_TRIGGER, 0, g_noOwner, g_zeroVector);
     m_flags.Set(FLAG_COLLECTABLE);
 }
 
@@ -106,7 +106,7 @@ void EggLastMechFeverRing::Update(float dt) {
         } else {
             m_flags.Set(FLAG_HIDDEN);
         }
-    } else if (m_param.time <= lbl_805F3CB8) {
+    } else if (m_param.time <= g_ringBlinkTime) {
         m_flags.Set(FLAG_BLINKING);
     }
 
@@ -141,7 +141,7 @@ void EggLastMechFeverRing::Update(float dt) {
         m_param.velocity.z *= damping;
     }
 
-    m_param.rotation.y += DegreesToRadians(dt * (lbl_805F3CAC * lbl_805F3CB4));
+    m_param.rotation.y += DegreesToRadians(dt * (g_ringTurnPerFrame * g_framesPerSecond));
 
     if (m_probe.get() != 0) {
         m_probe->SetPosition(m_param.position);
@@ -162,7 +162,7 @@ void EggLastMechFeverRing::OnDraw(RednerDrawArgs &args) {
 
     RwSphere sphere;
 
-    sphere.radius = lbl_805F3CB0;
+    sphere.radius = g_ringRadius;
     CLIGHT::Instance()->SetCurrentNum(5);
     CLIGHT::Instance()->SetLightCurrent();
 
@@ -189,7 +189,7 @@ EggLastMechFeverRingGenerator::EggLastMechFeverRingGenerator(
     m_name = "EggLastMechFeverRingGenerator";
 
     if (params.ringCount <= 0) {
-        m_params.ringCount = lbl_805F3CA8;
+        m_params.ringCount = g_defaultRingCount;
     }
 
     m_ringsLeft = m_params.ringCount;
@@ -225,7 +225,7 @@ void EggLastMechFeverRingGenerator::ThrowRing() {
     param.rotation.Clear();
     param.field_0x24 = 0.0f;
     param.time = 9.0f;
-    param.floor = lbl_805F3CB0;
+    param.floor = g_ringRadius;
 
     if (g_gameState.currentStage.stage == Stage::BossEggmanRobbo_0615) {
         param.floor += 20.0f;

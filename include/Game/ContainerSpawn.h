@@ -62,8 +62,8 @@ void SpawnContainerDebris(boost::shared_ptr<GadgetModelInfo> model, int modelInd
  *   0.5f.
  * - SELECT_WEAPON: SpawnScatteringWeapon with position, rotation, the vector (0, 1, 0), value and
  *   -1.
- * - SELECT_RING: ScatteringRing::ScatteringRing::Create with a local UnkScatterRecord_800B7E40
- *   holding position and value as the ring count, and true (reads only position, not rotation).
+ * - SELECT_RING: ScatteringRing::ScatteringRing::Create with a local ScatteringRingParams holding
+ *   position and value as the ring count, and true (reads only position, not rotation).
  * - SELECT_HEAL_UNIT: HealingUnit::HealingUnit::Create with a copy of position whose Y is lowered
  *   by 10.0f, rotation and 500.0f (value is unused).
  * - SELECT_ENERGY_CORE: EnergyCore::EnergyCoreTask::Create with value, copies of position and

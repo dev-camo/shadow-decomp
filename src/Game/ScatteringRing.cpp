@@ -43,29 +43,29 @@ using SonicteamUSA::System::Collision::CollisionResultIterator;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
 /* Declared in ScatteringRing.h. */
-const s32 lbl_805F3CA8 = 10;
-const float lbl_805F3CAC = 1.5f;
-const float lbl_805F3CB0 = 5.0f;
-const float lbl_805F3CB4 = 60.0f;
-const float lbl_805F3CB8 = 1.5f;
+const s32 g_defaultRingCount = 10;
+const float g_ringTurnPerFrame = 1.5f;
+const float g_ringRadius = 5.0f;
+const float g_framesPerSecond = 60.0f;
+const float g_ringBlinkTime = 1.5f;
 
 namespace ScatteringRing {
 
-/* What GiveRing needs (name inferred): whether the ring has been given to a character, and the
- * ring's field_0x34. */
+/* What GiveRing needs (name inferred): whether the ring has been given to a character, and whether
+ * it gives points. */
 struct HitContext {
-    HitContext() : hit(false), field_0x1(false) {}
+    HitContext() : hit(false), givesScore(false) {}
 
     /* 0x0 */ bool hit;
-    /* 0x1 */ bool field_0x1;
+    /* 0x1 */ bool givesScore;
 };
 CHECK_SIZEOF(HitContext, 0x2);
 
-void ScatteringRing::Create(UnkScatterRecord_800B7E40 &record, bool arg1) {
-    UnkRingParams_8011B170 param;
+void ScatteringRing::Create(ScatteringRingParams &params, bool givesScore) {
+    ScatteringRingState state;
     Vector3 velocity;
     Vector3 speed(0.0f, 5.109375f, 1.15625f);
-    int num = record.num > 0 ? record.num : lbl_805F3CA8;
+    int num = params.ringCount > 0 ? params.ringCount : g_defaultRingCount;
 
     float angleStep = DegreesToRadians(360.0f / num);
     Matrix34 matrix;
@@ -81,15 +81,15 @@ void ScatteringRing::Create(UnkScatterRecord_800B7E40 &record, bool arg1) {
     for (int i = 0; i < num; i++) {
         matrix.RotateY(angleStep);
         velocity = matrix * speed;
-        param.position = record.position;
-        param.velocity = velocity;
-        param.rotation.Clear();
-        param.field_0x24 = 0.0f;
-        param.time = 5.0f;
-        param.floor = 6.0f;
-        param.clump = clump;
-        param.field_0x34 = arg1;
-        new ScatteringRing(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), param);
+        state.position = params.position;
+        state.velocity = velocity;
+        state.rotation.Clear();
+        state.field_0x24 = 0.0f;
+        state.time = 5.0f;
+        state.floor = 6.0f;
+        state.clump = clump;
+        state.givesScore = givesScore;
+        new ScatteringRing(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), state);
     }
 
     AudioManager::Instance()->Play(SE_SY12_LOSTRINGS, 0, 0);
@@ -97,14 +97,14 @@ void ScatteringRing::Create(UnkScatterRecord_800B7E40 &record, bool arg1) {
 
 /* Gives the ring to a player or NPC that touches it and takes items (name inferred), once per call
  * of IsTouched: gives the character one ring (SendGetItemCommand), passes the character to AddScore
- * with SCORE_RING when field_0x1 is set, and sets the hit flag. */
+ * with SCORE_RING when givesScore is set, and sets the hit flag. */
 static void GiveRing(boost::shared_ptr<CharInfo> hit, void *arg) {
     HitContext *context = static_cast<HitContext *>(arg);
 
     if (hit->CanGetItem() && context != 0 && !context->hit) {
         SendGetItemCommand(hit, ITEM_RING, 1, false);
 
-        if (context->field_0x1) {
+        if (context->givesScore) {
             AddScore(hit, SCORE_RING);
         }
 
@@ -114,7 +114,7 @@ static void GiveRing(boost::shared_ptr<CharInfo> hit, void *arg) {
 
 const char *ScatteringRing::s_name = "ScatteringRing";
 
-ScatteringRing::ScatteringRing(Task *parent, const UnkRingParams_8011B170 &param) : Task(parent) {
+ScatteringRing::ScatteringRing(Task *parent, const ScatteringRingState &param) : Task(parent) {
     m_name = s_name;
     m_param = param;
     m_charInfo = CreateGadgetCharInfo(CharInfo::ID_RING, CharInfo::CATEGORY_GADGET);
@@ -125,7 +125,7 @@ ScatteringRing::ScatteringRing(Task *parent, const UnkRingParams_8011B170 &param
                                 "ScatteringRing");
     m_layer->m_drawCallback = RenderDrawCallback(boost::bind(&ScatteringRing::OnDraw, this, _1));
     m_probe = CharaColliManagerSingleton::Instance()->CreateSphere(
-        m_param.position, 5.0f, 0x40000, CULLING_GROUP_TRIGGER, 0, g_noOwner, g_zeroVector);
+        m_param.position, g_ringRadius, 0x40000, CULLING_GROUP_TRIGGER, 0, g_noOwner, g_zeroVector);
     m_target = Target::Create(m_charInfo, Target::Status::Vacuum | Target::Status::Magnet);
     m_flags.Clear();
     m_time = 10.0f;
@@ -164,7 +164,7 @@ void ScatteringRing::Update(float dt) {
         } else {
             m_flags.Set(FLAG_HIDDEN);
         }
-    } else if (m_param.time <= lbl_805F3CB8) {
+    } else if (m_param.time <= g_ringBlinkTime) {
         m_flags.Set(FLAG_BLINKING);
     }
 
@@ -184,7 +184,7 @@ void ScatteringRing::Update(float dt) {
         return;
     }
 
-    m_param.floor = 5.0f + GetGroundHeight(m_param.position);
+    m_param.floor = g_ringRadius + GetGroundHeight(m_param.position);
     /* The original negates each component (fneg) before multiplying it by its damping factor
      * (0x8011A278-0x8011A2A0). Written as x -= k * x (and z), the compiler emits one fnmsubs
      * without the fneg, and y -= k * y + c also loses its fneg. */
@@ -201,7 +201,7 @@ void ScatteringRing::Update(float dt) {
         m_flags.Set(FLAG_COLLECTABLE);
     }
 
-    m_param.rotation.y += DegreesToRadians(1.5f);
+    m_param.rotation.y += DegreesToRadians(g_ringTurnPerFrame);
 
     if (m_probe.get() != 0) {
         m_probe->SetPosition(m_param.position);
@@ -215,7 +215,7 @@ void ScatteringRing::Update(float dt) {
 bool ScatteringRing::IsTouched(ColliDetectArgs &args) {
     HitContext context;
 
-    context.field_0x1 = m_param.field_0x34;
+    context.givesScore = m_param.givesScore;
     ForEachPlayerOrNpcHit(args, GiveRing, &context);
     return context.hit;
 }
@@ -254,7 +254,7 @@ void ScatteringRing::OnDraw(RednerDrawArgs &args) {
 
     RwSphere sphere;
 
-    sphere.radius = lbl_805F3CB0;
+    sphere.radius = g_ringRadius;
     CLIGHT::Instance()->SetCurrentNum(5);
     CLIGHT::Instance()->SetLightCurrent();
 
@@ -283,7 +283,7 @@ void ScatteringRing::OnCommand(CharCommand &command) {
          * component at a time. */
         Angle3 rotation(m_param.rotation.x, m_param.rotation.y, m_param.rotation.z);
 
-        CreateVacuumRing(&command, &m_param.position, &rotation, m_param.field_0x34);
+        CreateVacuumRing(&command, &m_param.position, &rotation, m_param.givesScore);
         Finish();
         command.m_flags |= CharCommand::FLAG_RECEIVED;
         break;
