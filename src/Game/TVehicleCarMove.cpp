@@ -59,6 +59,8 @@ using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 using SonicteamUSA::System::CharaColli::CharaColliBaseCharInfo;
+using SonicteamUSA::System::Collision::CollisionFilterRecord;
+using SonicteamUSA::System::Collision::CollisionManager;
 using SonicteamUSA::System::Collision::CollisionResult;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
@@ -116,21 +118,22 @@ struct UnkCarMoveParam_8053BAF0 {
 };
 CHECK_SIZEOF(UnkCarMoveParam_8053BAF0, 0xAC);
 
-/* The probe context that fn_801B995C passes to IsProbeTarget (placeholder name, as
- * UnkProbeContext_801BFF9C in Game/fn_801BFB70.cpp): the flag mask that a hit must match and the
- * car's two collision objects, which the test skips. The constructor and the destructor are the
- * implicit ones (USA (GUPE8P) 0x801B9ADC and 0x801B9A80). */
-struct UnkProbeContext_801B9ADC {
+/* What the car's queries pass to IsVehicleObstacle (name inferred): VehicleFilterParam of
+ * Game/fn_801BFB70.cpp with the vehicle added. The constructor and the destructor are the implicit
+ * ones (USA (GUPE8P) 0x801B9ADC and 0x801B9A80). */
+struct CarFilterParam {
     /* 0x00 */ u32 mask;
     /* 0x04 */ boost::shared_ptr<CharaColliBase> ignored1; /* TVehicleBase::fn_801B6350 */
     /* 0x0C */ boost::shared_ptr<CharaColliBase> ignored2; /* TVehicleBase::fn_801B6380 */
     /* The vehicle that tests (name inferred): fn_801B9CA8 stores its vehicle argument here and
-     * fn_801B995C stores 0. IsProbeTarget does not read it. */
+     * fn_801B995C stores 0. IsVehicleObstacle does not read it. */
     /* 0x14 */ TVehicleBase *vehicle;
 };
-CHECK_SIZEOF(UnkProbeContext_801B9ADC, 0x18);
+CHECK_SIZEOF(CarFilterParam, 0x18);
 
-static bool IsProbeTarget(const UnkProbeFilterRecord *record);
+/* The filter of the car's queries (name inferred): everything that has one of the flags in mask is
+ * an obstacle, except the car's own two collision objects. */
+static bool IsVehicleObstacle(const CollisionFilterRecord *record);
 static bool fn_801B9CA8(TVehicleBase *vehicle, u32 mask, Vector3 *position, Vector3 *movement,
                         bool slide, boost::weak_ptr<CharInfo> *hitOwner, int maxHits,
                         BitSet32 *flags, float radius, Vector3 *ground, Vector3 *hitPoint);
@@ -1702,16 +1705,15 @@ void UnkDeadStripped_801BA558(Sonicteam::Gindows::Utility::VariableEditor::Varia
     group->Add(new VariableBasic<float>(name, value, minimum, maximum, 0.1f));
 }
 
-static bool IsProbeTarget(const UnkProbeFilterRecord *record) {
-    const UnkProbeContext_801B9ADC *context =
-        reinterpret_cast<const UnkProbeContext_801B9ADC *>(record->context);
-    u32 mask = context->mask;
+static bool IsVehicleObstacle(const CollisionFilterRecord *record) {
+    const CarFilterParam *param = reinterpret_cast<const CarFilterParam *>(record->context);
+    u32 mask = param->mask;
 
     if (record->target != 0) {
-        if (record->target == context->ignored2.get()) {
+        if (record->target == param->ignored2.get()) {
             return false;
         }
-        if (record->target == context->ignored1.get()) {
+        if (record->target == param->ignored1.get()) {
             return false;
         }
         if (record->flags & 0x200000) {
@@ -1749,7 +1751,7 @@ static const float s_hitSeparation = MetersToUnits(0.002f);
 static bool fn_801B9CA8(TVehicleBase *vehicle, u32 mask, Vector3 *position, Vector3 *movement,
                         bool slide, boost::weak_ptr<CharInfo> *hitOwner, int maxHits,
                         BitSet32 *flags, float radius, Vector3 *ground, Vector3 *hitPoint) {
-    UnkWorld_80020D40 *world = ProbeWorldSingleton::Instance();
+    CollisionManager *collisionManager = CollisionManagerSingleton::Instance();
     CollisionResultList *hits;
     CollisionResultList *previousHits = 0;
     UnkSphere_80021C04 sphere(position, radius);
@@ -1757,13 +1759,13 @@ static bool fn_801B9CA8(TVehicleBase *vehicle, u32 mask, Vector3 *position, Vect
     Vector3 groundSum(g_zeroVector);
     bool groundFound = false;
     bool steep = false;
-    UnkProbeContext_801B9ADC context;
+    CarFilterParam filterParam;
 
-    context.mask = mask;
-    context.vehicle = vehicle;
+    filterParam.mask = mask;
+    filterParam.vehicle = vehicle;
     if (vehicle != 0) {
-        context.ignored1 = vehicle->fn_801B6350();
-        context.ignored2 = vehicle->fn_801B6380();
+        filterParam.ignored1 = vehicle->fn_801B6350();
+        filterParam.ignored2 = vehicle->fn_801B6380();
     }
 
     bool hit = false;
@@ -1772,8 +1774,9 @@ static bool fn_801B9CA8(TVehicleBase *vehicle, u32 mask, Vector3 *position, Vect
         again = false;
         Vector3 start(motion);
 
-        hits = world->fn_80021934(&sphere, &motion, 3, CULLING_GROUP_1, previousHits, IsProbeTarget,
-                                  reinterpret_cast<std::intptr_t>(&context), false);
+        hits = collisionManager->FindHitsAlongMotion(
+            &sphere, &motion, COLLISION_QUERY_ALL, CULLING_GROUP_1, previousHits, IsVehicleObstacle,
+            reinterpret_cast<std::intptr_t>(&filterParam), false);
         sphere.m_center += motion;
         if (hitOwner != 0) {
             hitOwner->reset();
@@ -1952,16 +1955,17 @@ bool TVehicleCarMove::fn_801B9B18(const UnkCarMoveBody_801BF70C *body,
 }
 
 bool TVehicleCarMove::fn_801B995C(Line segment, Vector3 *point, u32 *kind) {
-    UnkWorld_80020D40 *world = ProbeWorldSingleton::Instance();
-    UnkProbeContext_801B9ADC context;
+    CollisionManager *collisionManager = CollisionManagerSingleton::Instance();
+    CarFilterParam filterParam;
 
-    context.mask = 0x1A93;
-    context.ignored1 = m_car->fn_801B6350();
-    context.ignored2 = m_car->fn_801B6380();
-    context.vehicle = 0;
+    filterParam.mask = 0x1A93;
+    filterParam.ignored1 = m_car->fn_801B6350();
+    filterParam.ignored2 = m_car->fn_801B6380();
+    filterParam.vehicle = 0;
 
-    CollisionResult *node = world->fn_80021E24(&segment, 3, CULLING_GROUP_1, IsProbeTarget,
-                                               reinterpret_cast<std::intptr_t>(&context));
+    CollisionResult *node = collisionManager->FindNearestHit(
+        &segment, COLLISION_QUERY_ALL, CULLING_GROUP_1, IsVehicleObstacle,
+        reinterpret_cast<std::intptr_t>(&filterParam));
     if (node != 0) {
         if (node->GetHit() != 0) {
             *point = node->GetHit()->GetPoint();

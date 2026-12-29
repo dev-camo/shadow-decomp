@@ -45,6 +45,7 @@ using SonicteamUSA::System::Camera::CameraRequest;
 using SonicteamUSA::System::Camera::CameraScreenManager;
 using SonicteamUSA::System::Camera::CreateCameraMode;
 using SonicteamUSA::System::Camera::CreateCameraModeUser;
+using SonicteamUSA::System::Collision::CollisionManager;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
 /* The functions are defined in the reverse of their order in the file's code, because the
@@ -461,7 +462,7 @@ bool BossCtrlUnit_StageObject::Update(float arg) {
     }
 
     CollisionResultList *hits;
-    UnkWorld_80020D40 *world = ProbeWorldSingleton::Instance();
+    CollisionManager *collisionManager = CollisionManagerSingleton::Instance();
     //! @bug playerPosition is left unset when there is no player, and both probes then use
     //! whatever the stack holds there.
     /* Matching workaround: the original probes unconditionally (USA (GUPE8P) 0x80290624).
@@ -472,7 +473,8 @@ bool BossCtrlUnit_StageObject::Update(float arg) {
 #endif
     {
         Line toPlayer(camera, playerPosition);
-        hits = world->fn_80021FE4(&toPlayer, 1, CULLING_GROUP_ENEMY_ATTACK, 0, 0);
+        hits = collisionManager->FindHits(&toPlayer, COLLISION_QUERY_LAND,
+                                          CULLING_GROUP_ENEMY_ATTACK, 0, 0);
         if (hits != 0) {
             Vector3 hitPosition(hits->GetFirst()->GetHit()->GetPoint());
             if ((hitPosition - m_position).Length() < m_radius) {
@@ -481,7 +483,8 @@ bool BossCtrlUnit_StageObject::Update(float arg) {
             delete hits;
         } else {
             Line toCamera(playerPosition, camera);
-            hits = world->fn_80021FE4(&toCamera, 1, CULLING_GROUP_ENEMY_ATTACK, 0, 0);
+            hits = collisionManager->FindHits(&toCamera, COLLISION_QUERY_LAND,
+                                              CULLING_GROUP_ENEMY_ATTACK, 0, 0);
             if (hits != 0) {
                 Vector3 hitPosition(hits->GetFirst()->GetHit()->GetPoint());
                 if ((hitPosition - m_position).Length() < m_radius) {
@@ -526,8 +529,8 @@ bool BossCtrlUnit_Shadow::Update(float arg) {
     m_groundRecord.isFound = !m_param->m_fadeOut;
     Line segment(m_param->m_charInfo->m_position,
                  m_param->m_charInfo->m_position + Vector3(0.0f, -1000.0f, 0.0f));
-    CollisionResultList *hits = ProbeWorldSingleton::Instance()->fn_80021FE4(
-        &segment, 1, CULLING_GROUP_GROUND_SEARCH, 0, 0);
+    CollisionResultList *hits = CollisionManagerSingleton::Instance()->FindHits(
+        &segment, COLLISION_QUERY_LAND, CULLING_GROUP_GROUND_SEARCH, 0, 0);
     if (hits != 0) {
         UnkProbeHit_8001E9BC *hit = hits->GetFirst()->GetHit();
         m_groundRecord.position = hit->GetPoint();

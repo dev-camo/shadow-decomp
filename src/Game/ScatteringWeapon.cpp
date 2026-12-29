@@ -21,6 +21,7 @@
 #include "layout_check.h"
 
 using Sonicteam::System::Geometry::Line;
+using SonicteamUSA::System::Collision::CollisionFilterRecord;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
 namespace {
@@ -150,25 +151,23 @@ void Impl::PutDown() {
     }
 }
 
-/* The probe's predicate: true for records whose flags have none of the bits 0x18 and 0xC0000
- * (that true keeps the record is inferred). */
-bool IsScatterTarget(const UnkProbeFilterRecord *record) {
+/* The filter of ClipToSurface: rejects what has one of the flags 0xC0018 (name inferred). */
+bool IsScatterTarget(const CollisionFilterRecord *record) {
     return (record->flags & 0xC0018) == 0;
 }
 
-/* Probes the segment that starts at origin and ends 0.2 metres beyond position. When the probe
- * returns a list, moves position to the list's first hit, lifted 0.1 metres along the hit's vector
- * at 0x20 (taken as the surface normal), and reflects velocity on that normal when it points into
- * the surface. Requires a live world from ProbeWorldSingleton::Instance(), and a returned list
- * whose first node holds a hit (neither is checked). Leaves both vectors unchanged when no list is
- * returned. */
+/* Tests the segment that starts at origin and ends 0.2 metres beyond position against the land.
+ * When there is a hit, moves position to the first one, lifted 0.1 metres along the hit's vector at
+ * 0x20 (taken as the surface normal), and reflects velocity on that normal when it points into the
+ * surface. Without a hit it leaves both vectors unchanged. That the first result of the list holds
+ * a hit is not checked. */
 void ClipToSurface(Vector3 *position, Vector3 *velocity, const Vector3 &origin) {
     Line segment;
     segment.start = origin;
     segment.end = *position + (*position - origin).Normalized() * MetersToUnits(0.2f);
 
-    CollisionResultList *hits = ProbeWorldSingleton::Instance()->fn_80021FE4(
-        &segment, 1, CULLING_GROUP_1, IsScatterTarget, 0);
+    CollisionResultList *hits = CollisionManagerSingleton::Instance()->FindHits(
+        &segment, COLLISION_QUERY_LAND, CULLING_GROUP_1, IsScatterTarget, 0);
     if (hits != 0) {
         UnkProbeHit_8001E9BC *hit = hits->GetFirst()->GetHit();
         *position = hit->GetPoint();

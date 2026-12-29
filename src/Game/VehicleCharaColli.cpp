@@ -23,6 +23,8 @@
 #include <cmath>
 
 using Sonicteam::System::Geometry::Line;
+using SonicteamUSA::System::Collision::CollisionFilterRecord;
+using SonicteamUSA::System::Collision::CollisionManager;
 
 namespace {
 
@@ -32,23 +34,24 @@ using SonicteamUSA::System::Collision::CollisionResult;
 using SonicteamUSA::System::Collision::CollisionResultList;
 using SonicteamUSA::System::Range::RangeBase;
 
-/* The filter parameter that the probes pass to FilterCallback (name inferred; constructor at USA
- * (GUPE8P) 0x80333AE4, destructor 0x80333A88). */
-struct ProbeFilterParam {
+/* What the queries pass to FilterCallback (name inferred; constructor at USA (GUPE8P) 0x80333AE4,
+ * destructor 0x80333A88). */
+struct CollisionFilterParam {
     /* 0x00 */ boost::weak_ptr<CharInfo> rider;
     /* 0x08 */ u32 mask;
     /* 0x0C */ CharaColliList ignored;
 };
-CHECK_SIZEOF(ProbeFilterParam, 0x18);
+CHECK_SIZEOF(CollisionFilterParam, 0x18);
 
 /* How far a hit pushes the sphere out, and the sphere's radius (names inferred). */
 static const float s_depeneMargin = MetersToUnits(0.002f);
 static const float s_sphereRadius = MetersToUnits(0.7f);
 
-/* Accepts a collision object when its flags meet the filter's mask, unless it belongs to the
- * vehicle's rider or is in the filter's ignore list. */
-static bool FilterCallback(const UnkProbeFilterRecord *record) {
-    const ProbeFilterParam *param = reinterpret_cast<const ProbeFilterParam *>(record->context);
+/* Accepts what has one of the flags in mask, unless it belongs to the vehicle's rider or is one of
+ * the ignored objects. */
+static bool FilterCallback(const CollisionFilterRecord *record) {
+    const CollisionFilterParam *param =
+        reinterpret_cast<const CollisionFilterParam *>(record->context);
     if (record->target != NULL) {
         if (!param->rider.expired()) {
             CharaColliBaseCharInfo *colliInfo =
@@ -80,7 +83,7 @@ static bool SweepSphere(Vector3 *outNormal, Vehicle::TVehicleBase *vehicle, Vect
                         Vector3 *motion, CollisionEffect *effect,
                         CharaColliMoveRecord *outMoveRecord, const CharaColliList *ignored,
                         int maxSteps) {
-    UnkWorld_80020D40 *world = ProbeWorldSingleton::Instance();
+    CollisionManager *collisionManager = CollisionManagerSingleton::Instance();
     CollisionResultList *hits;
     CollisionResultList *prevHits = NULL;
     UnkSphere_80021C04 sphere(position, s_sphereRadius);
@@ -88,22 +91,22 @@ static bool SweepSphere(Vector3 *outNormal, Vehicle::TVehicleBase *vehicle, Vect
     int group = CULLING_GROUP_1;
     u32 groundAttr = 0;
     u32 groundKind = 0;
-    ProbeFilterParam filter;
-    filter.mask = 0x3A93;
+    CollisionFilterParam filterParam;
+    filterParam.mask = 0x3A93;
     if (vehicle != NULL) {
         boost::shared_ptr<CharaColliBase> colli;
         colli = vehicle->fn_801B6350();
         if (colli) {
-            filter.ignored.push_back(colli);
+            filterParam.ignored.push_back(colli);
         }
         colli = vehicle->fn_801B6380();
         if (colli) {
-            filter.ignored.push_back(colli);
+            filterParam.ignored.push_back(colli);
         }
         if (ignored != NULL) {
-            filter.ignored.insert(filter.ignored.end(), ignored->begin(), ignored->end());
+            filterParam.ignored.insert(filterParam.ignored.end(), ignored->begin(), ignored->end());
         }
-        filter.rider = vehicle->fn_801B67C4();
+        filterParam.rider = vehicle->fn_801B67C4();
         if (vehicle->field_0x70.Test(0)) {
             group = CULLING_GROUP_PLAYER;
         }
@@ -116,8 +119,9 @@ static bool SweepSphere(Vector3 *outNormal, Vehicle::TVehicleBase *vehicle, Vect
     do {
         keepGoing = false;
         Vector3 stepMotion(curMotion);
-        hits = world->fn_80021934(&sphere, &curMotion, 3, group, prevHits, FilterCallback,
-                                  reinterpret_cast<std::intptr_t>(&filter), 0);
+        hits = collisionManager->FindHitsAlongMotion(
+            &sphere, &curMotion, COLLISION_QUERY_ALL, group, prevHits, FilterCallback,
+            reinterpret_cast<std::intptr_t>(&filterParam), false);
         if (prevHits != NULL) {
             delete prevHits;
             prevHits = NULL;
@@ -241,9 +245,9 @@ static bool SweepSphere(Vector3 *outNormal, Vehicle::TVehicleBase *vehicle, Vect
 /* Returns position moved out of the surfaces that a sphere of the given radius overlaps, in up to
  * three passes, as the player's version does. up is not read. */
 static Vector3 ResolveOverlap(const Vector3 *position, const Vector3 &up, float radius) {
-    UnkWorld_80020D40 *world = ProbeWorldSingleton::Instance();
-    ProbeFilterParam filter;
-    filter.mask = 0x3A93;
+    CollisionManager *collisionManager = CollisionManagerSingleton::Instance();
+    CollisionFilterParam filterParam;
+    filterParam.mask = 0x3A93;
 
     Vector3 pos(*position);
     float probeRadius = radius;
@@ -252,9 +256,9 @@ static Vector3 ResolveOverlap(const Vector3 *position, const Vector3 &up, float 
     for (int i = 3; i > 0; i--) {
         CollisionResultList extraHits;
         UnkSphere_80021C04 sphere(&pos, probeRadius);
-        CollisionResultList *hits =
-            world->fn_80021CA4(&sphere, 1, CULLING_GROUP_PLAYER, FilterCallback,
-                               reinterpret_cast<std::intptr_t>(&filter), &extraHits);
+        CollisionResultList *hits = collisionManager->FindHits(
+            &sphere, COLLISION_QUERY_LAND, CULLING_GROUP_PLAYER, FilterCallback,
+            reinterpret_cast<std::intptr_t>(&filterParam), &extraHits);
         if (hits != NULL) {
             UnkProbeHit_8001E9BC *hit = hits->GetFirst()->GetHit();
             if (hit->GetDistance() < radius) {
@@ -271,8 +275,9 @@ static Vector3 ResolveOverlap(const Vector3 *position, const Vector3 &up, float 
             Line seg;
             seg.start = pos;
             seg.end = hit->GetPoint();
-            CollisionResult *ray = world->fn_80021E24(&seg, 1, CULLING_GROUP_PLAYER, FilterCallback,
-                                                      reinterpret_cast<std::intptr_t>(&filter));
+            CollisionResult *ray = collisionManager->FindNearestHit(
+                &seg, COLLISION_QUERY_LAND, CULLING_GROUP_PLAYER, FilterCallback,
+                reinterpret_cast<std::intptr_t>(&filterParam));
             if (ray != NULL) {
                 delete ray;
             } else {

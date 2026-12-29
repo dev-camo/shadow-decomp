@@ -89,9 +89,9 @@ class AttackObject {
     virtual void OnHitAfter(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* The damage callback: blocks the attack and calls fn_80190FCC. */
     virtual void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* Tests the segment from field_0x10 to m_position (fn_80021E24 with 1 and
-     * CULLING_GROUP_ENEMY_ATTACK). When it meets something, returns fn_80190FF8 for the nearest hit
-     * and its node's range flags and deletes the node; otherwise returns 0. The int result is
+    /* Tests the segment from field_0x10 to m_position against the land (FindNearestHit with
+     * COLLISION_QUERY_LAND). When it meets something, returns fn_80190FF8 for the nearest hit and
+     * its node's range flags and deletes the node; otherwise returns 0. The int result is
      * inferred. */
     virtual int fn_80198DD8();
     /* Adds g_gameState.frameTime.character.time to the timer and calls fn_80198D58 once the timer

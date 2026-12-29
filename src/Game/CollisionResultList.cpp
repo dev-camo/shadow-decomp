@@ -199,7 +199,7 @@ void CollisionResultList::PushFront(CollisionResult *node) {
     node->next = first;
     //! @bug On a nonempty list this makes the old head's successor point back to the
     //! new head. Unlinking that successor can then skip the old head. The three calls
-    //! in fn_8001E858.cpp use fresh lists, but the call at 0x800C539C can reuse one.
+    //! in CollisionManager.cpp use fresh lists, but the call at 0x800C539C can reuse one.
     if (first->next != 0) {
         first->next->prev = node;
     }

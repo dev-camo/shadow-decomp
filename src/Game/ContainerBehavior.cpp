@@ -17,6 +17,7 @@
 
 using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
+using SonicteamUSA::System::Collision::CollisionFilterRecord;
 using SonicteamUSA::System::Collision::CollisionResult;
 
 /* The half extents of the box probe that the constructor creates (name inferred from that call). */
@@ -107,10 +108,10 @@ void ContainerBehavior::Reset(const Vector3 *position, const Angle3 *rotation) {
     m_flags = 0;
 }
 
-/* The probe predicate of ProbeGround: skips the collision object that the probe passes as the
- * context, the model's (name inferred). It has no null test, so a null target is skipped too
- * when the context is null. */
-static bool IsNotModelColli(const UnkProbeFilterRecord *record) {
+/* The filter of ProbeGround: rejects the model's collision object, which is the context (name
+ * inferred). It has no null test, so when the context is null it rejects the land, whose target is
+ * null too. */
+static bool IsNotModelColli(const CollisionFilterRecord *record) {
     return record->target != reinterpret_cast<CharaColliBase *>(record->context);
 }
 
@@ -119,8 +120,8 @@ int ContainerBehavior::ProbeGround(const Vector3 &start, const Vector3 &end, flo
 
     if (model.get() != 0) {
         Line segment(start, end);
-        CollisionResult *node = ProbeWorldSingleton::Instance()->fn_80021E24(
-            &segment, 3, CULLING_GROUP_8, IsNotModelColli,
+        CollisionResult *node = CollisionManagerSingleton::Instance()->FindNearestHit(
+            &segment, COLLISION_QUERY_ALL, CULLING_GROUP_8, IsNotModelColli,
             reinterpret_cast<std::intptr_t>(model->GetCollision(0).lock().get()));
 
         if (node != 0) {

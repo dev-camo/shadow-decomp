@@ -10,6 +10,8 @@
 #include <algorithm>
 #include <cmath>
 
+using SonicteamUSA::System::Collision::CollisionPlaneList;
+
 /* Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first), so these are used before they are defined. */
 extern "C" bool fn_8002483C(const Vector3 *point, const Vector3 *direction, const Vector3 *origin,
@@ -184,19 +186,16 @@ bool fn_800259C0(const Vector3 *point, const Vector3 *motion, const Vector3 *axi
 }
 
 /* Tests the sphere, resting with the motion it started with, against the triangle with corners
- * corners[0..2] (behaviour from its body; see the declaration). It returns false when the
- * triangle lies behind a plane of list (or, without a list, a hit of previous), when motion does
- * not point towards its front, when the centre lies behind it, or when the sphere does not reach
- * it. With arg10 the centre may lie behind it, and a plane excludes the triangle only when the
- * triangle lies in it (fn_8002483C). A hit of previous whose range has another word than -1 at 0x14
- * is tested only with arg9 or arg10. Otherwise it stores, each when not null, the nearest point of
- * the triangle in contact, that point's distance from the centre in distance, and in kind and
- * index where it lies: on the face (index 0), on an edge (0 from corner 0 to 1, 1 from 0 to 2, 2
- * from 1 to 2) or at the corner index. */
+ * corners[0..2] (behaviour from its body; see the declaration). It returns false when planes or
+ * previous leave the triangle out, when motion does not point towards its front, when the centre
+ * lies behind it (unless bothSides is set), or when the sphere does not reach it. Otherwise it
+ * stores, each when not null, the nearest point of the triangle in contact, that point's distance
+ * from the centre in distance, and in kind and index where it lies: on the face (index 0), on an
+ * edge (0 from corner 0 to 1, 1 from 0 to 2, 2 from 1 to 2) or at the corner index. */
 bool fn_80024AC8(const RwSphere *sphere, RwV3d **corners, RwV3d *contact, float *distance,
-                 UnkProbeHitKind_8001E9E8 *kind, int *index, UnkProbeList_80023AF0 *list,
+                 UnkProbeHitKind_8001E9E8 *kind, int *index, CollisionPlaneList *planes,
                  SonicteamUSA::System::Collision::CollisionResultList *previous, float radius,
-                 RwV3d *motion, bool arg9, bool arg10) {
+                 RwV3d *motion, bool useObjectHits, bool bothSides) {
     RwV3d rel;
     RwV3d edge1;
     RwV3d edge2;
@@ -210,9 +209,9 @@ bool fn_80024AC8(const RwSphere *sphere, RwV3d **corners, RwV3d *contact, float 
     RwV3dSub(&rel, &sphere->center, corners[0]);
     RwV3dCrossProduct(&normal, &edge1, &edge2);
 
-    if (list != 0) {
-        for (UnkProbeList_80023AF0::iterator it = list->begin(); it != list->end(); it++) {
-            if (!arg10) {
+    if (planes != 0) {
+        for (CollisionPlaneList::iterator it = planes->begin(); it != planes->end(); it++) {
+            if (!bothSides) {
                 if (PlaneDistance(corners[0], it->point, it->normal) < 0.0001f &&
                     PlaneDistance(corners[1], it->point, it->normal) < 0.0001f &&
                     PlaneDistance(corners[2], it->point, it->normal) < 0.0001f) {
@@ -230,7 +229,7 @@ bool fn_80024AC8(const RwSphere *sphere, RwV3d **corners, RwV3d *contact, float 
             SonicteamUSA::System::Collision::CollisionResult *node = it.node;
             SonicteamUSA::System::Range::RangeBase *range = node->field_0xC;
             if (range->field_0x14 == -1) {
-                if (!arg10) {
+                if (!bothSides) {
                     UnkProbeHit_8001E9BC *hit = node->hit;
                     if (hit != 0) {
                         const Vector3 *point = &hit->GetPoint();
@@ -253,8 +252,8 @@ bool fn_80024AC8(const RwSphere *sphere, RwV3d **corners, RwV3d *contact, float 
                         }
                     }
                 }
-            } else if (!arg10) {
-                if (arg9) {
+            } else if (!bothSides) {
+                if (useObjectHits) {
                     UnkProbeHit_8001E9BC *hit = node->hit;
                     if (hit != 0) {
                         const Vector3 *point = &hit->GetPoint();
@@ -284,7 +283,7 @@ bool fn_80024AC8(const RwSphere *sphere, RwV3d **corners, RwV3d *contact, float 
         return false;
     }
     float centerAlong = RwV3dDotProduct(&rel, &normal);
-    if (!arg10 && centerAlong < 0.0f) {
+    if (!bothSides && centerAlong < 0.0f) {
         return false;
     }
 
@@ -311,10 +310,10 @@ bool fn_80024AC8(const RwSphere *sphere, RwV3d **corners, RwV3d *contact, float 
      * 1, from 0 to 2 and from 1 to 2, 0x10, 0x20 and 0x40 the corners. */
     float u;
     float v;
-    fn_80020F48(reinterpret_cast<const Vector3 *>(&edge1),
-                reinterpret_cast<const Vector3 *>(&edge2),
-                reinterpret_cast<const Vector3 *>(&inPlane),
-                reinterpret_cast<const Vector3 *>(&normal), &u, &v);
+    GetBarycentricCoords(reinterpret_cast<const Vector3 *>(&edge1),
+                         reinterpret_cast<const Vector3 *>(&edge2),
+                         reinterpret_cast<const Vector3 *>(&inPlane),
+                         reinterpret_cast<const Vector3 *>(&normal), &u, &v);
     int region;
     if (u < 0.0f) {
         if (v < 0.0f) {
@@ -487,12 +486,12 @@ bool fn_80024AC8(const RwSphere *sphere, RwV3d **corners, RwV3d *contact, float 
 }
 
 /* Solves for the triangle coordinates of point: takes RenderWare vectors and passes them to
- * fn_80020F48. */
+ * GetBarycentricCoords. */
 extern "C" void fn_80024AA8(const RwV3d *edge1, const RwV3d *edge2, const RwV3d *point,
                             const RwV3d *normal, float *u, float *v) {
-    fn_80020F48(reinterpret_cast<const Vector3 *>(edge1), reinterpret_cast<const Vector3 *>(edge2),
-                reinterpret_cast<const Vector3 *>(point), reinterpret_cast<const Vector3 *>(normal),
-                u, v);
+    GetBarycentricCoords(
+        reinterpret_cast<const Vector3 *>(edge1), reinterpret_cast<const Vector3 *>(edge2),
+        reinterpret_cast<const Vector3 *>(point), reinterpret_cast<const Vector3 *>(normal), u, v);
 }
 
 /* Returns the squared distance from point to the segment from the origin to end (name inferred).

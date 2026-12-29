@@ -23,6 +23,7 @@
 #include "Game/CharaColliWeakList.h"
 
 using Sonicteam::System::Geometry::Line;
+using SonicteamUSA::System::Collision::CollisionFilter;
 
 namespace SonicteamUSA {
 namespace System {
@@ -605,8 +606,8 @@ bool CharaColliManager::IsHit(const Line *segment, boost::weak_ptr<CharaColliBas
 }
 
 CollisionResultList *CharaColliManager::FindHits(const Line *segment, u32 group, bool withHit,
-                                                 CollisionResultList *hits,
-                                                 UnkProbePredicate predicate, std::intptr_t context,
+                                                 CollisionResultList *hits, CollisionFilter filter,
+                                                 std::intptr_t context,
                                                  boost::weak_ptr<CharaColliAttack> attack) {
     for (int i = 0; i < m_groupCount; i++) {
         if (m_groups[i].m_count == 0 || !m_groupTable.Test(group, i)) {
@@ -630,7 +631,7 @@ CollisionResultList *CharaColliManager::FindHits(const Line *segment, u32 group,
             }
             if (withHit) {
                 UnkProbeHitPart_8001E9E8 info;
-                Range::RangeBase *range = collision->UnkSlot22(segment, &info, predicate, context);
+                Range::RangeBase *range = collision->UnkSlot22(segment, &info, filter, context);
                 if (range != 0) {
                     UnkProbeHit_8001E9BC *hit = new UnkProbeHit_8001E9BC(range, info);
                     CollisionResult *result = new CollisionResult(target, range, hit, 0);
@@ -667,8 +668,7 @@ CollisionResultList *CharaColliManager::FindHits(const Line *segment, u32 group,
 }
 
 CollisionResult *CharaColliManager::FindNearestHit(const Line *segment, u32 group, bool withHit,
-                                                   UnkProbePredicate predicate,
-                                                   std::intptr_t context,
+                                                   CollisionFilter filter, std::intptr_t context,
                                                    boost::weak_ptr<CharaColliAttack> attack) {
     CollisionResult *result = 0;
     boost::shared_ptr<CharaColliBase> nearest;
@@ -700,7 +700,7 @@ CollisionResult *CharaColliManager::FindNearestHit(const Line *segment, u32 grou
             }
             if (withHit) {
                 UnkProbeHitPart_8001E9E8 info;
-                Range::RangeBase *range = collision->UnkSlot22(&ray, &info, predicate, context);
+                Range::RangeBase *range = collision->UnkSlot22(&ray, &info, filter, context);
                 if (range != 0) {
                     nearestRange = range;
                     nearest = target.lock();
@@ -754,7 +754,7 @@ bool CharaColliManager::IsHit(const UnkSphere_80021C04 *sphere,
 
 CollisionResultList *CharaColliManager::FindHits(const UnkSphere_80021C04 *sphere, u32 group,
                                                  bool withHit, CollisionResultList *hits,
-                                                 UnkProbePredicate predicate, std::intptr_t context,
+                                                 CollisionFilter filter, std::intptr_t context,
                                                  boost::weak_ptr<CharaColliAttack> attack) {
     for (int i = 0; i < m_groupCount; i++) {
         if (m_groups[i].m_count == 0 || !m_groupTable.Test(group, i)) {
@@ -778,7 +778,7 @@ CollisionResultList *CharaColliManager::FindHits(const UnkSphere_80021C04 *spher
             }
             if (withHit) {
                 UnkProbeHitPart_8001E9E8 info;
-                Range::RangeBase *range = collision->UnkSlot24(sphere, &info, predicate, context);
+                Range::RangeBase *range = collision->UnkSlot24(sphere, &info, filter, context);
                 if (range != 0) {
                     UnkProbeHit_8001E9BC *hit = new UnkProbeHit_8001E9BC(range, info);
                     CollisionResult *result = new CollisionResult(target, range, hit, 0);
@@ -816,7 +816,7 @@ CollisionResultList *CharaColliManager::FindHits(const UnkSphere_80021C04 *spher
 
 CollisionResultList *CharaColliManager::FindHitsAlongMotion(
     const UnkSphere_80021C04 *sphere, Vector3 *motion, u32 group, bool withHit,
-    CollisionResultList *hits, UnkProbePredicate predicate, std::intptr_t context,
+    CollisionResultList *hits, CollisionFilter filter, std::intptr_t context,
     boost::weak_ptr<CharaColliAttack> attack, CollisionResultList *previous) {
     /* Once the sphere does not move, the objects are tested in place. That is so from the start
      * when the first of the given results has 1 in its field_0x34: the sphere already overlaps
@@ -875,9 +875,9 @@ CollisionResultList *CharaColliManager::FindHitsAlongMotion(
                 UnkProbeHitPart_8001E9E8 info;
                 Range::RangeBase *range;
                 if (stationary) {
-                    range = collision->UnkSlot24(sphere, &info, predicate, context);
+                    range = collision->UnkSlot24(sphere, &info, filter, context);
                 } else {
-                    range = collision->UnkSlot25(sphere, motion, &info, predicate, context);
+                    range = collision->UnkSlot25(sphere, motion, &info, filter, context);
                 }
                 if (range != 0) {
                     if (!stationary && motion->LengthSquared() == 0.0f) {

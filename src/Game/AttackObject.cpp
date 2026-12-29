@@ -22,6 +22,7 @@
 using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
+using SonicteamUSA::System::Collision::CollisionManager;
 using SonicteamUSA::System::Collision::CollisionResult;
 
 AttackObject::AttackObject(const AttackObjectParams &params) : m_params(params) {
@@ -84,9 +85,10 @@ void AttackObject::OnDamage(AttackCallbackParam &param) {
 
 int AttackObject::fn_80198DD8() {
     int result = 0;
-    UnkWorld_80020D40 *world = ProbeWorldSingleton::Instance();
+    CollisionManager *collisionManager = CollisionManagerSingleton::Instance();
     Line segment(field_0x10, m_position);
-    CollisionResult *node = world->fn_80021E24(&segment, 1, CULLING_GROUP_ENEMY_ATTACK, 0, 0);
+    CollisionResult *node = collisionManager->FindNearestHit(&segment, COLLISION_QUERY_LAND,
+                                                             CULLING_GROUP_ENEMY_ATTACK, 0, 0);
 
     if (node != 0) {
         /* The hit is read before GetRangeFlags is called, as in the original (USA (GUPE8P)

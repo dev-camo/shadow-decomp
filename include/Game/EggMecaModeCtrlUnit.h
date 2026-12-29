@@ -175,7 +175,8 @@ class EggMecaModeCtrlUnit_WAIT : public EggMecaCtrlUnit {
         midpoint *= 0.5f;
         Sonicteam::System::Geometry::Line segment(midpoint, m_eggMecaParam->m_targetPosition);
         SonicteamUSA::System::Collision::CollisionResult *hit =
-            ProbeWorldSingleton::Instance()->fn_80021E24(&segment, 1, CULLING_GROUP_ALL, 0, 0);
+            CollisionManagerSingleton::Instance()->FindNearestHit(&segment, COLLISION_QUERY_LAND,
+                                                                  CULLING_GROUP_ALL, 0, 0);
         if (hit == 0) {
             return true;
         }

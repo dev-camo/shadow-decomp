@@ -554,8 +554,10 @@ bool GeneralImpl::PlaceEye(const Vector3 &direction, const Vector3 &center, floa
     UnkSphere_80021C04 sphere(&center, s_eyeRadius);
     /* The query shortens motion to the part of the way that is free. */
     Vector3 motion(offset);
-    boost::shared_ptr<CollisionResultList> list(ProbeWorldSingleton::Instance()->fn_80021934(
-        &sphere, &motion, 3, CULLING_GROUP_CAMERA, 0, Collision::IsObstacle, 0, 0));
+    boost::shared_ptr<CollisionResultList> list(
+        CollisionManagerSingleton::Instance()->FindHitsAlongMotion(
+            &sphere, &motion, COLLISION_QUERY_ALL, CULLING_GROUP_CAMERA, 0, Collision::IsObstacle,
+            0, false));
 
     if (list.get() != NULL) {
         /* The original makes this iterator, too, and does not use it. */
@@ -636,8 +638,8 @@ void GeneralImpl::TurnAwayFromOccluder(float dt) {
     PJSCamera::PJSCameraTargetInfo *target = m_target;
     Vector3 eyeOffset(view->m_eye - target->m_cameraTargetPos);
     Line line(view->m_eye, target->m_cameraTargetPos);
-    boost::shared_ptr<CollisionResultList> list(ProbeWorldSingleton::Instance()->fn_80021FE4(
-        &line, 1, CULLING_GROUP_CAMERA, Collision::IsOccluder, 0));
+    boost::shared_ptr<CollisionResultList> list(CollisionManagerSingleton::Instance()->FindHits(
+        &line, COLLISION_QUERY_LAND, CULLING_GROUP_CAMERA, Collision::IsOccluder, 0));
 
     /* Only the list is tested: a non-null list must have a first node with a valid hit record. */
     if (list.get() != NULL) {

@@ -177,21 +177,21 @@ class CharaColliManager {
      * when it is null. Expired objects are erased from the lists on the way.
      *
      * With withHit set, each result has a hit record, the results are ordered by distance, and
-     * predicate, when not null, can reject ranges; it gets context in its record. Otherwise the
-     * results have no hit record, each one is put at the front, and predicate is not used.
+     * filter, when not null, can reject ranges; it gets context in its record. Otherwise the
+     * results have no hit record, each one is put at the front, and filter is not used.
      *
      * When attack still exists, RunAttackCallbacks is called with it for each object that is hit,
      * without a payload. */
-    Collision::CollisionResultList *FindHits(const Sonicteam::System::Geometry::Line *segment,
-                                             u32 group, bool withHit,
-                                             Collision::CollisionResultList *hits,
-                                             UnkProbePredicate predicate, std::intptr_t context,
-                                             boost::weak_ptr<CharaColliAttack> attack);
+    Collision::CollisionResultList *
+    FindHits(const Sonicteam::System::Geometry::Line *segment, u32 group, bool withHit,
+             Collision::CollisionResultList *hits, Collision::CollisionFilter filter,
+             std::intptr_t context, boost::weak_ptr<CharaColliAttack> attack);
     /* The same for the nearest object alone: returns a new result for it, or null when segment hits
      * nothing. Each hit shortens a copy of segment to its point. Without withHit nothing is
      * shortened, and the result is for the last object that is hit. */
     Collision::CollisionResult *FindNearestHit(const Sonicteam::System::Geometry::Line *segment,
-                                               u32 group, bool withHit, UnkProbePredicate predicate,
+                                               u32 group, bool withHit,
+                                               Collision::CollisionFilter filter,
                                                std::intptr_t context,
                                                boost::weak_ptr<CharaColliAttack> attack);
     /* Whether sphere hits the object. False when it has expired or is not active; the rest is as
@@ -201,7 +201,8 @@ class CharaColliManager {
     /* FindHits for a sphere. */
     Collision::CollisionResultList *FindHits(const UnkSphere_80021C04 *sphere, u32 group,
                                              bool withHit, Collision::CollisionResultList *hits,
-                                             UnkProbePredicate predicate, std::intptr_t context,
+                                             Collision::CollisionFilter filter,
+                                             std::intptr_t context,
                                              boost::weak_ptr<CharaColliAttack> attack);
     /* FindHits for a sphere that moves along motion, which the tests shorten to the way up to the
      * hit. The objects that previous holds are skipped (previous can be null). With withHit set,
@@ -211,7 +212,7 @@ class CharaColliManager {
      * sphere in place. */
     Collision::CollisionResultList *
     FindHitsAlongMotion(const UnkSphere_80021C04 *sphere, Vector3 *motion, u32 group, bool withHit,
-                        Collision::CollisionResultList *hits, UnkProbePredicate predicate,
+                        Collision::CollisionResultList *hits, Collision::CollisionFilter filter,
                         std::intptr_t context, boost::weak_ptr<CharaColliAttack> attack,
                         Collision::CollisionResultList *previous);
 
@@ -268,11 +269,11 @@ CHECK_SIZEOF(CharaColliManager, 0x1C);
 } // namespace System
 } // namespace SonicteamUSA
 
-/* Instance() is kept in Game/fn_8001E858.cpp's object (USA (GUPE8P) 0x80021B08), the first file in
- * the link that calls it, with Create() expanded in it because the constructor is out of line. The
- * copies the other callers compile are discarded by the linker. PoleHolder's pooled .bss keeps its
- * 0xC-byte destructor record (0x8057D8A0) and, after the attack list pool's slot, its 0x1C-byte
- * instance slot. Nothing references that copy. */
+/* Instance() is kept in Game/CollisionManager.cpp's object (USA (GUPE8P) 0x80021B08), the first
+ * file in the link that calls it, with Create() expanded in it because the constructor is out of
+ * line. The copies the other callers compile are discarded by the linker. PoleHolder's pooled .bss
+ * keeps its 0xC-byte destructor record (0x8057D8A0) and, after the attack list pool's slot, its
+ * 0x1C-byte instance slot. Nothing references that copy. */
 typedef Sonicteam::System::Singleton<
     SonicteamUSA::System::CharaColli::CharaColliManager,
     Sonicteam::System::CreateStatic<SonicteamUSA::System::CharaColli::CharaColliManager> >

@@ -67,11 +67,11 @@ class Parachute : public Task {
      * IntegrateMotion and lowers the position by 66 * dt. Sweeps the movement since the previous
      * position (fn_801BFC28, radius 10): on a hit, takes the position that the call leaves and the
      * movement that it leaves, divided by dt, as the velocity, with its y zeroed. Stores the
-     * previous position and zeroes the acceleration. Probes the segment from the position to
-     * s_groundDistance below it, ignoring what fn_802937E4 rejects: a hit with a non-null hit
-     * record sets FLAG_RELEASED, clears FLAG_MOVING and starts STATE_RELEASE. Then keeps the
-     * position within s_driftRadius of the anchor in the x-z plane and plays SE_CN13_GOINGDOWN at
-     * no position with this task as the owner key. */
+     * previous position and zeroes the acceleration. Looks for the ground from the position to
+     * s_groundDistance below it (with IsGround as the filter): a result with a non-null hit sets
+     * FLAG_RELEASED, clears FLAG_MOVING and starts STATE_RELEASE. Then keeps the position within
+     * s_driftRadius of the anchor in the x-z plane and plays SE_CN13_GOINGDOWN at no position with
+     * this task as the owner key. */
     void UpdateMotion(float dt);
     /* The character info's command handler. A LeaveCommand sets FLAG_RELEASED and starts
      * STATE_RELEASE. An AccelerateInputCommand makes its direction times 80, with y zeroed, the

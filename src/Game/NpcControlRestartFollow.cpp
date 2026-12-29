@@ -22,13 +22,14 @@ using Player::Npc::Npc;
 using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 using SonicteamUSA::System::CharaColli::CharaColliBaseCharInfo;
+using SonicteamUSA::System::Collision::CollisionFilterRecord;
 using SonicteamUSA::System::Collision::CollisionResult;
 
 namespace {
 
 /* The filter for what may stand between a player and the position beside it: true for everything
  * solid except the players and the NPCs themselves. */
-bool IsObstacle(const UnkProbeFilterRecord *record) {
+bool IsObstacle(const CollisionFilterRecord *record) {
     if (record->flags & 0x40000) {
         return false;
     }
@@ -161,8 +162,8 @@ bool NpcRestartFollow::FindRestartPosition(const boost::shared_ptr<PlayerBase> &
         FindGround(&ground, candidate, m_npc->m_worldUp * -50.0f, NULL);
         if (ground.isFound != 0) {
             Line line(target->m_position, candidate);
-            CollisionResult *hit = ProbeWorldSingleton::Instance()->fn_80021E24(
-                &line, 3, CULLING_GROUP_PLAYER, IsObstacle, 0);
+            CollisionResult *hit = CollisionManagerSingleton::Instance()->FindNearestHit(
+                &line, COLLISION_QUERY_ALL, CULLING_GROUP_PLAYER, IsObstacle, 0);
             if (hit != NULL) {
                 delete hit;
             } else {

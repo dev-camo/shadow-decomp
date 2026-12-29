@@ -464,8 +464,8 @@ bool BlackDoomCtrlUnit_Disk::Update(float arg) {
     fn_80280B68();
 
     Line segment(previous, m_position);
-    CollisionResultList *hits =
-        ProbeWorldSingleton::Instance()->fn_80021FE4(&segment, 1, CULLING_GROUP_ENEMY_ATTACK, 0, 0);
+    CollisionResultList *hits = CollisionManagerSingleton::Instance()->FindHits(
+        &segment, COLLISION_QUERY_LAND, CULLING_GROUP_ENEMY_ATTACK, 0, 0);
     if (hits != 0) {
         UnkProbeHit_8001E9BC *hit = hits->GetFirst()->GetHit();
         boost::shared_ptr<EffectElement> effect =
@@ -618,8 +618,8 @@ bool BlackDoomCtrlUnit_Meteor::Update(float arg) {
     Vector3 previous(m_position);
     m_position += m_velocity * arg;
     Line segment(previous, m_position);
-    CollisionResultList *hits =
-        ProbeWorldSingleton::Instance()->fn_80021FE4(&segment, 1, CULLING_GROUP_ENEMY_ATTACK, 0, 0);
+    CollisionResultList *hits = CollisionManagerSingleton::Instance()->FindHits(
+        &segment, COLLISION_QUERY_LAND, CULLING_GROUP_ENEMY_ATTACK, 0, 0);
     if (hits != 0) {
         m_position = hits->GetFirst()->GetHit()->GetPoint();
         delete hits;
@@ -719,8 +719,8 @@ bool BlackDoomCtrlUnit_Boomerang::Update(float arg) {
     m_position += m_velocity * arg;
     m_lastPosition = m_position;
     Line segment(previous, m_position);
-    CollisionResultList *hits =
-        ProbeWorldSingleton::Instance()->fn_80021FE4(&segment, 1, CULLING_GROUP_ENEMY_ATTACK, 0, 0);
+    CollisionResultList *hits = CollisionManagerSingleton::Instance()->FindHits(
+        &segment, COLLISION_QUERY_LAND, CULLING_GROUP_ENEMY_ATTACK, 0, 0);
     if (hits != 0) {
         UnkProbeHit_8001E9BC *hit = hits->GetFirst()->GetHit();
         m_position = hit->GetPoint();

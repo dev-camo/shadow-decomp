@@ -80,8 +80,8 @@ void TestNakazawa::Update(float dt) {
         Vector3 lineEnd = start;
 
         Line probe(start, end);
-        CollisionResultList *hits =
-            ProbeWorldSingleton::Instance()->fn_80021FE4(&probe, 1, CULLING_GROUP_ALL, 0, 0);
+        CollisionResultList *hits = CollisionManagerSingleton::Instance()->FindHits(
+            &probe, COLLISION_QUERY_LAND, CULLING_GROUP_ALL, 0, 0);
         if (hits != 0) {
             UnkProbeIterator_80027374 iterator(hits->Begin());
 

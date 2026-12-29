@@ -48,17 +48,17 @@ class CharaColliGeneral : public CharaColliBaseCharInfo {
     virtual void UnkSlot20(int arg0, int arg1);
     virtual void UnkSlot21(int arg0, u32 selector);
     virtual Range::RangeBase *UnkSlot22(const Sonicteam::System::Geometry::Line *segment,
-                                        UnkProbeHitPart_8001E9E8 *info, UnkProbePredicate predicate,
-                                        std::intptr_t context);
+                                        UnkProbeHitPart_8001E9E8 *info,
+                                        Collision::CollisionFilter filter, std::intptr_t context);
     virtual Range::RangeBase *UnkSlot23(const Sonicteam::System::Geometry::Line *segment,
-                                        UnkProbeHitPart_8001E9E8 *info, UnkProbePredicate predicate,
-                                        std::intptr_t context);
+                                        UnkProbeHitPart_8001E9E8 *info,
+                                        Collision::CollisionFilter filter, std::intptr_t context);
     virtual Range::RangeBase *UnkSlot24(const UnkSphere_80021C04 *sphere,
-                                        UnkProbeHitPart_8001E9E8 *info, UnkProbePredicate predicate,
-                                        std::intptr_t context);
+                                        UnkProbeHitPart_8001E9E8 *info,
+                                        Collision::CollisionFilter filter, std::intptr_t context);
     virtual Range::RangeBase *UnkSlot25(const UnkSphere_80021C04 *sphere, Vector3 *motion,
-                                        UnkProbeHitPart_8001E9E8 *info, UnkProbePredicate predicate,
-                                        std::intptr_t context);
+                                        UnkProbeHitPart_8001E9E8 *info,
+                                        Collision::CollisionFilter filter, std::intptr_t context);
     virtual void DrawDebug();
     virtual void UnkSlot27();
     virtual void UnkSlot29();

@@ -166,8 +166,8 @@ int BkWingLargeAirCutter::fn_80198DD8() {
 
     UnkSphere_80021C04 sphere(&center, 5.0f);
     SonicteamUSA::System::Collision::CollisionResultList *hits =
-        ProbeWorldSingleton::Instance()->fn_80021CA4(&sphere, 1, CULLING_GROUP_ENEMY_ATTACK, 0, 0,
-                                                     0);
+        CollisionManagerSingleton::Instance()->FindHits(&sphere, COLLISION_QUERY_LAND,
+                                                        CULLING_GROUP_ENEMY_ATTACK, 0, 0, 0);
     if (hits != 0) {
         hit = 1;
         fn_80198D58();

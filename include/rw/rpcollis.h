@@ -126,9 +126,9 @@ typedef struct RpCollSectorBBoxIt {
 } RpCollSectorBBoxIt;
 CHECK_SIZEOF(RpCollSectorBBoxIt, 0x148);
 
-/* Matching workaround: the two starts are macros. As inline functions their RwBBox copies cost
- * too much for MWCC's C++ inliner (the implicit assignment operator counts at the inline depth
- * limit), so fn_8001EE0C would call them, while the original inlines both; revisit if a C++ form
+/* Matching workaround: the two starts are macros. As inline functions their RwBBox copies cost too
+ * much for MWCC's C++ inliner (the implicit assignment operator counts at the inline depth limit),
+ * so SweepSphereInWorld would call them, while the original inlines both; revisit if a C++ form
  * that inlines is found. They evaluate their arguments more than once: pass plain pointers. */
 #define CollWorldBoxItStartMacro(it, world, searchBox)                                             \
     do {                                                                                           \

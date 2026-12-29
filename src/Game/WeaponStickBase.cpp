@@ -202,7 +202,7 @@ void WeaponStickBaseImpl::SweepAttack() {
         segment.end = (end - start).Normalized() * segmentLength + start;
 
         CollisionResultList *hits = CharaColliManagerSingleton::Instance()->FindHits(
-            &segment, m_cullingGroup, 1, 0, 0, 0, m_attack);
+            &segment, m_cullingGroup, true, 0, 0, 0, m_attack);
 
         /* The list is deleted without being read. */
         if (hits != 0) {

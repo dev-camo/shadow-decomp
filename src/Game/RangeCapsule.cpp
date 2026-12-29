@@ -668,7 +668,7 @@ extern "C" bool fn_8002E4F4(const Line *segment, const UnkSphere_80021C04 *spher
                 info->SetSeparation(-sphere->m_radius - (radius - std::sqrt(distanceSq)));
                 if (0.0f == distanceSq) {
                     info->m_kind = PROBE_HIT_COINCIDENT;
-                    info->SetNormal(lbl_80570C00);
+                    info->SetNormal(g_defaultHitNormal);
                 } else {
                     info->m_kind = PROBE_HIT_INSIDE;
                     info->SetNormal((sphere->m_center - segment->start).Normalized());
@@ -699,7 +699,7 @@ extern "C" bool fn_8002E4F4(const Line *segment, const UnkSphere_80021C04 *spher
                 info->SetSeparation(-sphere->m_radius - (radius - std::sqrt(distanceSq)));
                 if (0.0f == distanceSq) {
                     info->m_kind = PROBE_HIT_COINCIDENT;
-                    info->SetNormal(lbl_80570C00);
+                    info->SetNormal(g_defaultHitNormal);
                 } else {
                     info->m_kind = PROBE_HIT_INSIDE;
                     info->SetNormal((sphere->m_center - segment->end).Normalized());
@@ -730,7 +730,7 @@ extern "C" bool fn_8002E4F4(const Line *segment, const UnkSphere_80021C04 *spher
             info->SetSeparation(-sphere->m_radius - (radius - std::sqrt(distanceSq)));
             if (0.0f == distanceSq) {
                 info->m_kind = PROBE_HIT_COINCIDENT;
-                info->SetNormal(lbl_80570C00);
+                info->SetNormal(g_defaultHitNormal);
             } else {
                 info->m_kind = PROBE_HIT_INSIDE;
                 info->SetNormal((sphere->m_center - nearest).Normalized());

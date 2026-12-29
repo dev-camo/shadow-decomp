@@ -48,8 +48,8 @@ struct BlockPart {
     /* 0x00 */ BlockPartState state;
     /* By world table entry. */
     /* 0x04 */ BlockModel models[WORLD_COUNT];
-    /* What the collision queries of Game/fn_8001E858.cpp use, from the file whose name contains
-     * "_COLI". */
+    /* What the collision queries of Game/CollisionManager.cpp use, from the file whose name
+     * contains "_COLI". */
     /* 0xB8 */ RpWorld *collisionWorld;
     /* The number of the block. */
     /* 0xBC */ s32 block;

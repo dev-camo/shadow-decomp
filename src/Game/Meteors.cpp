@@ -47,6 +47,7 @@ using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
+using SonicteamUSA::System::Collision::CollisionFilterRecord;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
 /* The radius of the sphere that a moving meteor sweeps along its velocity (name inferred). */
@@ -57,15 +58,14 @@ static const float s_sweepRadius = MetersToUnits(2.5f);
 static ColorARGB s_startColor(0xFF, 0x4B, 0x1B, 0x1B);
 static ColorARGB s_endColor(0xFF, 0xFF, 0x73, 0x00);
 
-/* The flag bits of the objects that do not break the meteor up: the sweep's predicate skips the
- * records whose flags have any of them and the collision callback skips the objects whose flags
- * word at 0x1C has any of them (name inferred). */
+/* The flags of the objects that do not break the meteor up: the sweep's filter rejects what has any
+ * of them, and the collision callback skips the objects whose flags word at 0x1C has any of them
+ * (name inferred). */
 static const u32 s_ignoredFlags = 0x40018;
 
-/* The probe predicate of the sweep in Meteors::Update (placeholder name; behaviour inferred):
- * skips the meteor's own collision object, which the sweep passes as the context, and the records
- * with any of s_ignoredFlags. */
-static bool fn_8021FE5C(const UnkProbeFilterRecord *record) {
+/* The filter of the sweep in Meteors::Update (name inferred): rejects the meteor's own collision
+ * object, which is the context, and what has any of s_ignoredFlags. */
+static bool IsMeteorObstacle(const CollisionFilterRecord *record) {
     if (record->target != 0 &&
         record->target == reinterpret_cast<CharaColliBase *>(record->context)) {
         return false;
@@ -197,9 +197,9 @@ void Meteors::Update(float dt) {
 
                 Vector3 motion = m_charInfo->m_velocity;
                 boost::shared_ptr<CollisionResultList> hits(
-                    ProbeWorldSingleton::Instance()->fn_80021934(
-                        &sphere, &motion, 3, CULLING_GROUP_EXPLOSION, 0, fn_8021FE5C,
-                        reinterpret_cast<std::intptr_t>(probe.get()), false));
+                    CollisionManagerSingleton::Instance()->FindHitsAlongMotion(
+                        &sphere, &motion, COLLISION_QUERY_ALL, CULLING_GROUP_EXPLOSION, 0,
+                        IsMeteorObstacle, reinterpret_cast<std::intptr_t>(probe.get()), false));
                 if (hits.get() != 0) {
                     m_flags.Set(FLAG_REQUEST_BROKEN);
                 }

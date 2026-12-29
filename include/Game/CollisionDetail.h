@@ -99,9 +99,9 @@ CHECK_OFFSETOF(UnkProbeHitPart_8001E9E8, m_separation, 0x10);
 CHECK_OFFSETOF(UnkProbeHitPart_8001E9E8, m_kind, 0x2C);
 CHECK_SIZEOF(UnkProbeHitPart_8001E9E8, 0x38);
 
-/* The unit vector along y (USA (GUPE8P) 0x80570C00), defined in Game/fn_8001E858.cpp. The range
- * tests store it as the hit's vector at 0x14 when the two centres coincide. */
-extern Vector3 lbl_80570C00;
+/* The unit vector along y (USA (GUPE8P) 0x80570C00), defined in Game/CollisionManager.cpp. The
+ * range tests store it as the hit's vector at 0x14 when the two centres coincide. */
+extern Vector3 g_defaultHitNormal;
 
 /* What a node's pointer at 0x14 refers to: one hit of a collision test (placeholder name; the
  * class is not identified). CharaColliBody's UnkSlot30 creates hits of 0x48 bytes. */
@@ -116,8 +116,8 @@ struct UnkProbeHit_8001E9BC {
      * type comes from CharaColliBody's calls). */
     UnkProbeHit_8001E9BC(SonicteamUSA::System::Range::RangeBase *range,
                          const UnkProbeHitPart_8001E9E8 &info);
-    /* Copies info into 0xC and stores value at 0x44 (0x800267B0); range is not used. fn_8001EE0C
-     * passes the squared length of the sphere's motion as value. */
+    /* Copies info into 0xC and stores value at 0x44 (0x800267B0); range is not used.
+     * SweepSphereInWorld passes the squared length of the sphere's motion as value. */
     UnkProbeHit_8001E9BC(SonicteamUSA::System::Range::RangeBase *range,
                          const UnkProbeHitPart_8001E9E8 &info, float value);
     /* The probe node's destructor destroys its hit with this destructor's deleting form
@@ -131,8 +131,8 @@ struct UnkProbeHit_8001E9BC {
     /* Accessors of the record (names inferred). The original calls all of them out of line, also
      * where a plain getter would be expanded; the reason is that each calls one of the record's
      * getters. Their copies follow the first function in link order that uses them (USA (GUPE8P)
-     * 0x8001E9BC, 0x8001E9C4, 0x8001E9F0 and 0x8001EDF4 in Game/fn_8001E858.cpp; 0x80097D0C and
-     * 0x80099080 in Game/PlayerCharaColli.cpp). GetNormal is defined in
+     * 0x8001E9BC, 0x8001E9C4, 0x8001E9F0 and 0x8001EDF4 in Game/CollisionManager.cpp; 0x80097D0C
+     * and 0x80099080 in Game/PlayerCharaColli.cpp). GetNormal is defined in
      * Game/UnkProbeHit_8001E9BC.cpp (0x800266D4). */
     const Vector3 &GetPoint() const {
         return m_info.GetPoint();
@@ -173,8 +173,8 @@ CHECK_OFFSETOF(UnkProbeHit_8001E9BC, m_info, 0xC);
 CHECK_OFFSETOF(UnkProbeHit_8001E9BC, field_0x44, 0x44);
 CHECK_SIZEOF(UnkProbeHit_8001E9BC, 0x48);
 
-/* Instance() and Create() are kept in Game/fn_8001E858.cpp's object (USA (GUPE8P) 0x8001FD38 and
- * 0x8001FD6C, the pool at 0x80570CBC). */
+/* Instance() and Create() are kept in Game/CollisionManager.cpp's object (USA (GUPE8P) 0x8001FD38
+ * and 0x8001FD6C, the pool at 0x80570CBC). */
 typedef Sonicteam::System::Singleton<
     UnkPool_8001FD6C<UnkProbeHit_8001E9BC>,
     Sonicteam::System::CreateStatic<UnkPool_8001FD6C<UnkProbeHit_8001E9BC> > >

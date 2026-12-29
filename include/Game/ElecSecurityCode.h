@@ -64,7 +64,7 @@ class ElecSecurityCode {
     void UpdateModelMatrix();
     /* Advances the character info's position and velocity (IntegrateMotion), then moves a sphere of
      * the type's radius from the old position to the new one through MoveSphereThroughCollision,
-     * with IsObstacle as the predicate (name inferred). */
+     * with IsObstacle as the filter (name inferred). */
     void Move(float dt);
     /* STATE_GROWING of a code created by a split: sets the heading 0.85 pi to the right or left
      * (m_splitSide) of the direction of the nearest character info, copies that character info's

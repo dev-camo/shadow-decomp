@@ -46,6 +46,7 @@ using SonicteamUSA::System::CharaColli::AttackCallbackParam;
 using SonicteamUSA::System::CharaColli::CharaColliAttack;
 using SonicteamUSA::System::CharaColli::CharaColliBase;
 using SonicteamUSA::System::CharaColli::CharaColliManager;
+using SonicteamUSA::System::Collision::CollisionManager;
 using SonicteamUSA::System::Collision::CollisionResult;
 
 /* Nothing in this file reads this value; that it is a length is inferred. */
@@ -129,11 +130,12 @@ void Body::Update(float dt) {
     UpdateColliders();
     HandleMotionEvents();
 
-    UnkWorld_80020D40 *probeWorld = ProbeWorldSingleton::Instance();
+    CollisionManager *collisionManager = CollisionManagerSingleton::Instance();
     Line segment;
     segment.start = Vector3(m_diablon->m_position.x, 10.0f, m_diablon->m_position.z);
     segment.end = Vector3(m_diablon->m_position.x, -10.0f, m_diablon->m_position.z);
-    CollisionResult *hit = probeWorld->fn_80021E24(&segment, 1, CULLING_GROUP_GROUND_SEARCH, 0, 0);
+    CollisionResult *hit = collisionManager->FindNearestHit(&segment, COLLISION_QUERY_LAND,
+                                                            CULLING_GROUP_GROUND_SEARCH, 0, 0);
     if (hit != 0) {
         Vector3 position(m_diablon->m_position.x, 0.2f, m_diablon->m_position.z);
         Vector3 up(0.0f, 1.0f, 0.0f);

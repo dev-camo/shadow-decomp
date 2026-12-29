@@ -11,17 +11,18 @@
 
 using Sonicteam::System::Geometry::Line;
 using SonicteamUSA::System::Camera::CameraMode;
+using SonicteamUSA::System::Collision::CollisionFilterRecord;
 using SonicteamUSA::System::Collision::CollisionResult;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
 namespace PJSCamera {
 namespace Collision {
 
-bool IsObstacle(const UnkProbeFilterRecord *record) {
+bool IsObstacle(const CollisionFilterRecord *record) {
     return (record->flags & 0x00100108) == 0;
 }
 
-bool IsOccluder(const UnkProbeFilterRecord *record) {
+bool IsOccluder(const CollisionFilterRecord *record) {
     return (record->flags & 0x00050008) == 0;
 }
 
@@ -32,8 +33,8 @@ CollisionResult *FindObstacle(const Vector3 &from, const Vector3 &to) {
 
     if (pointsDiffer) {
         Line segment(from, to);
-        return ProbeWorldSingleton::Instance()->fn_80021E24(&segment, 1, CULLING_GROUP_CAMERA,
-                                                            IsObstacle, 0);
+        return CollisionManagerSingleton::Instance()->FindNearestHit(
+            &segment, COLLISION_QUERY_LAND, CULLING_GROUP_CAMERA, IsObstacle, 0);
     }
     return 0;
 }
@@ -78,8 +79,10 @@ bool IsPathBlocked(const Vector3 &from, const Vector3 &to, float radius) {
     if (pointsDiffer) {
         UnkSphere_80021C04 sphere(&from, radius);
         Vector3 motion = to - from;
-        boost::shared_ptr<CollisionResultList> list(ProbeWorldSingleton::Instance()->fn_80021934(
-            &sphere, &motion, 3, CULLING_GROUP_CAMERA, 0, IsObstacle, 0, 0));
+        boost::shared_ptr<CollisionResultList> list(
+            CollisionManagerSingleton::Instance()->FindHitsAlongMotion(
+                &sphere, &motion, COLLISION_QUERY_ALL, CULLING_GROUP_CAMERA, 0, IsObstacle, 0,
+                false));
         if (list.get() != 0) {
             return true;
         }
@@ -94,8 +97,10 @@ bool SlideAlongObstacles(const Vector3 &from, const Vector3 &to, Vector3 *result
         UnkSphere_80021C04 sphere(&from, radius);
         Vector3 motion = to - from;
         /* The query shortens motion to the part of the way that is free. */
-        boost::shared_ptr<CollisionResultList> list(ProbeWorldSingleton::Instance()->fn_80021934(
-            &sphere, &motion, 3, CULLING_GROUP_CAMERA, 0, IsObstacle, 0, 0));
+        boost::shared_ptr<CollisionResultList> list(
+            CollisionManagerSingleton::Instance()->FindHitsAlongMotion(
+                &sphere, &motion, COLLISION_QUERY_ALL, CULLING_GROUP_CAMERA, 0, IsObstacle, 0,
+                false));
         if (list) {
             UnkProbeIterator_80027374 firstIt(list->Begin());
             UnkProbeHit_8001E9BC *firstHit = firstIt.node->GetHit();
@@ -138,8 +143,8 @@ bool SlideAlongObstacles(const Vector3 &from, const Vector3 &to, Vector3 *result
             Vector3 dest = pos + slideDir * (wayLength - motion.Length());
             Line seg(pos, dest + slideDir * sphere.m_radius);
             boost::shared_ptr<CollisionResult> slideHit(
-                ProbeWorldSingleton::Instance()->fn_80021E24(&seg, 3, CULLING_GROUP_CAMERA,
-                                                             IsObstacle, 0));
+                CollisionManagerSingleton::Instance()->FindNearestHit(
+                    &seg, COLLISION_QUERY_ALL, CULLING_GROUP_CAMERA, IsObstacle, 0));
             if (slideHit.get() != 0) {
                 UnkProbeHit_8001E9BC *hit = slideHit.get()->GetHit();
                 *result = hit->GetPoint() - slideDir * sphere.m_radius;

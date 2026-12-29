@@ -220,8 +220,8 @@ void EggCannonBullet::Update(float dt) {
         UnkSphere_80021C04 sphere(&m_charInfo->m_position, s_bulletRadius);
         Vector3 motion(m_charInfo->m_velocity);
         boost::shared_ptr<SonicteamUSA::System::Collision::CollisionResultList> hits(
-            ProbeWorldSingleton::Instance()->fn_80021934(&sphere, &motion, 3, probe->GetGroup(), 0,
-                                                         0, 0, 0));
+            CollisionManagerSingleton::Instance()->FindHitsAlongMotion(
+                &sphere, &motion, COLLISION_QUERY_ALL, probe->GetGroup(), 0, 0, 0, false));
         if (hits) {
             for (UnkProbeIterator_80027374 iterator = hits->Begin(); iterator != hits->End();
                  iterator++) {

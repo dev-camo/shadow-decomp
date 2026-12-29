@@ -239,7 +239,7 @@ extern "C" bool fn_80035010(const Vector3 &center, const UnkSphere_80021C04 &sph
             info->SetSeparation(-sphere.m_radius - (radius - std::sqrt(distanceSq)));
             if (center == sphere.m_center) {
                 info->m_kind = PROBE_HIT_COINCIDENT;
-                info->SetNormal(lbl_80570C00);
+                info->SetNormal(g_defaultHitNormal);
             } else {
                 info->m_kind = PROBE_HIT_INSIDE;
                 info->SetNormal((sphere.m_center - center).Normalized());
@@ -280,7 +280,7 @@ extern "C" bool fn_80034C1C(const Vector3 &point, const UnkSphere_80021C04 *sphe
             info->field_0x34 = 1;
             if (point == sphere->m_center) {
                 info->m_kind = PROBE_HIT_COINCIDENT;
-                info->SetNormal(lbl_80570C00);
+                info->SetNormal(g_defaultHitNormal);
             } else {
                 info->m_kind = PROBE_HIT_INSIDE;
                 info->SetNormal((sphere->m_center - point).Normalized());

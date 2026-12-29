@@ -35,6 +35,8 @@
 #include "layout_check.h"
 
 using Sonicteam::System::Geometry::Line;
+using SonicteamUSA::System::Collision::CollisionFilterRecord;
+using SonicteamUSA::System::Collision::CollisionManager;
 
 namespace {
 
@@ -45,15 +47,15 @@ using SonicteamUSA::System::CharaColli::CharaColliManager;
 using SonicteamUSA::System::Collision::CollisionResult;
 using SonicteamUSA::System::Collision::CollisionResultList;
 
-/* What the queries of the collision world pass to FilterCallback (name inferred; constructor at USA
- * (GUPE8P) 0x80097E74, destructor 0x80097E18). */
-struct ProbeFilterParam {
+/* What the queries pass to FilterCallback (name inferred; constructor at USA (GUPE8P) 0x80097E74,
+ * destructor 0x80097E18). */
+struct CollisionFilterParam {
     /* 0x00 */ u32 includeMask;
     /* 0x04 */ u32 excludeMask;
     /* 0x08 */ CharaColliList ignored;
     /* 0x14 */ boost::shared_ptr<Player::PlayerBase> player;
 };
-CHECK_SIZEOF(ProbeFilterParam, 0x1C);
+CHECK_SIZEOF(CollisionFilterParam, 0x1C);
 
 /* How far a hit pushes the sphere out, and how deep it has to go down at a cliff (names
  * inferred). */
@@ -63,8 +65,9 @@ static const float s_edgeCliffThreshold = MetersToUnits(6.0f);
 /* Decides whether a collision counts: it has an attribute of includeMask and none of excludeMask,
  * and it is not in the list of those to ignore. A player passes through partners and a partner
  * through players; during a grind either passes through both. */
-static bool FilterCallback(const UnkProbeFilterRecord *record) {
-    const ProbeFilterParam *param = reinterpret_cast<const ProbeFilterParam *>(record->context);
+static bool FilterCallback(const CollisionFilterRecord *record) {
+    const CollisionFilterParam *param =
+        reinterpret_cast<const CollisionFilterParam *>(record->context);
     if ((record->flags & param->excludeMask) != 0) {
         return false;
     }
@@ -114,20 +117,20 @@ static bool SweepSphere(Vector3 *outNormal, u32 normalMask, u32 includeMask, u32
                         const boost::shared_ptr<Player::PlayerBase> &player, Vector3 *position,
                         const Vector3 &motion, const CharaColliList *ignored,
                         Vector3 *outLastMotion, CharaColliMoveRecord *outMoveRecord, int maxSteps) {
-    UnkWorld_80020D40 *world = ProbeWorldSingleton::Instance();
+    CollisionManager *collisionManager = CollisionManagerSingleton::Instance();
     CollisionResultList *hits = NULL;
     CollisionResultList *prevHits = NULL;
     UnkSphere_80021C04 sphere(position, player->GetRadius());
     Vector3 curMotion(motion);
-    ProbeFilterParam filter;
-    filter.includeMask = includeMask;
-    filter.excludeMask = excludeMask;
-    filter.player = player;
+    CollisionFilterParam filterParam;
+    filterParam.includeMask = includeMask;
+    filterParam.excludeMask = excludeMask;
+    filterParam.player = player;
     if (player && player->m_charaColli != NULL) {
-        filter.ignored.push_back(player->m_charaColli->GetCollision());
+        filterParam.ignored.push_back(player->m_charaColli->GetCollision());
     }
     if (ignored != NULL) {
-        filter.ignored.insert(filter.ignored.end(), ignored->begin(), ignored->end());
+        filterParam.ignored.insert(filterParam.ignored.end(), ignored->begin(), ignored->end());
     }
 
     float normalCount = 0.0f;
@@ -146,8 +149,9 @@ static bool SweepSphere(Vector3 *outNormal, u32 normalMask, u32 includeMask, u32
             *outLastMotion = curMotion;
         }
         Vector3 stepMotion(curMotion);
-        hits = world->fn_80021934(&sphere, &curMotion, 3, CULLING_GROUP_PLAYER, prevHits,
-                                  FilterCallback, reinterpret_cast<std::intptr_t>(&filter), 0);
+        hits = collisionManager->FindHitsAlongMotion(
+            &sphere, &curMotion, COLLISION_QUERY_ALL, CULLING_GROUP_PLAYER, prevHits,
+            FilterCallback, reinterpret_cast<std::intptr_t>(&filterParam), false);
         if (prevHits != NULL) {
             delete prevHits;
             prevHits = NULL;
@@ -323,11 +327,11 @@ static void CheckGroundEffect(const boost::shared_ptr<Player::PlayerBase> &playe
  * one, in front of a surface that it is behind of, if no block of the stage is in between. */
 static Vector3 ResolveOverlap(const boost::shared_ptr<Player::PlayerBase> &player,
                               const Vector3 &position) {
-    UnkWorld_80020D40 *world = ProbeWorldSingleton::Instance();
-    ProbeFilterParam filter;
-    filter.includeMask = 0x1A93;
-    filter.excludeMask = 0x40000;
-    filter.player = player;
+    CollisionManager *collisionManager = CollisionManagerSingleton::Instance();
+    CollisionFilterParam filterParam;
+    filterParam.includeMask = 0x1A93;
+    filterParam.excludeMask = 0x40000;
+    filterParam.player = player;
 
     Vector3 pos(position);
     float radius = player->m_radius;
@@ -337,9 +341,9 @@ static Vector3 ResolveOverlap(const boost::shared_ptr<Player::PlayerBase> &playe
     for (int i = 3; i > 0; i--) {
         CollisionResultList extraHits;
         UnkSphere_80021C04 sphere(&pos, probeRadius);
-        CollisionResultList *hits =
-            world->fn_80021CA4(&sphere, 1, CULLING_GROUP_PLAYER, FilterCallback,
-                               reinterpret_cast<std::intptr_t>(&filter), &extraHits);
+        CollisionResultList *hits = collisionManager->FindHits(
+            &sphere, COLLISION_QUERY_LAND, CULLING_GROUP_PLAYER, FilterCallback,
+            reinterpret_cast<std::intptr_t>(&filterParam), &extraHits);
         if (hits != NULL) {
             UnkProbeHit_8001E9BC *hit = hits->GetFirst()->GetHit();
             if (hit->GetDistance() < radius) {
@@ -356,8 +360,9 @@ static Vector3 ResolveOverlap(const boost::shared_ptr<Player::PlayerBase> &playe
             Line seg;
             seg.start = pos;
             seg.end = hit->GetPoint();
-            CollisionResult *ray = world->fn_80021E24(&seg, 1, CULLING_GROUP_PLAYER, FilterCallback,
-                                                      reinterpret_cast<std::intptr_t>(&filter));
+            CollisionResult *ray = collisionManager->FindNearestHit(
+                &seg, COLLISION_QUERY_LAND, CULLING_GROUP_PLAYER, FilterCallback,
+                reinterpret_cast<std::intptr_t>(&filterParam));
             if (ray != NULL) {
                 delete ray;
             } else {
@@ -434,18 +439,19 @@ float FindLineHit(const boost::shared_ptr<Player::PlayerBase> &player, Vector3 *
                   Vector3 *outNormal, boost::weak_ptr<CharaColliBaseCharInfo> *outColli,
                   u32 *outAttribute, u32 *outKind, const Line &segment,
                   const CharaColliList *ignored, u32 includeMask, u32 excludeMask, int group) {
-    ProbeFilterParam filter;
-    filter.includeMask = includeMask;
-    filter.excludeMask = excludeMask;
-    filter.player = player;
+    CollisionFilterParam filterParam;
+    filterParam.includeMask = includeMask;
+    filterParam.excludeMask = excludeMask;
+    filterParam.player = player;
     if (player && player->m_charaColli != NULL) {
-        filter.ignored.push_back(player->m_charaColli->GetCollision());
+        filterParam.ignored.push_back(player->m_charaColli->GetCollision());
     }
     if (ignored != NULL) {
-        filter.ignored.insert(filter.ignored.end(), ignored->begin(), ignored->end());
+        filterParam.ignored.insert(filterParam.ignored.end(), ignored->begin(), ignored->end());
     }
-    CollisionResult *result = ProbeWorldSingleton::Instance()->fn_80021E24(
-        &segment, 3, group, FilterCallback, reinterpret_cast<std::intptr_t>(&filter));
+    CollisionResult *result = CollisionManagerSingleton::Instance()->FindNearestHit(
+        &segment, COLLISION_QUERY_ALL, group, FilterCallback,
+        reinterpret_cast<std::intptr_t>(&filterParam));
     if (result != NULL) {
         UnkProbeHit_8001E9BC *hit = result->GetHit();
         float dist = hit->GetDistance();
@@ -628,14 +634,14 @@ void MoveWithCollision(const boost::shared_ptr<Player::PlayerBase> &player,
 }
 
 bool CanStartChaosControl(const Vector3 &position) {
-    UnkWorld_80020D40 *probeWorld = ProbeWorldSingleton::Instance();
+    CollisionManager *collisionManager = CollisionManagerSingleton::Instance();
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
     BitSet32 touchFlags;
     touchFlags.Clear();
 
     UnkSphere_80021C04 sphere(&position, MetersToUnits(1.5f));
-    CollisionResultList *hits =
-        probeWorld->fn_80021CA4(&sphere, 2, CULLING_GROUP_ALL, NULL, 0, NULL);
+    CollisionResultList *hits = collisionManager->FindHits(&sphere, COLLISION_QUERY_OBJECTS,
+                                                           CULLING_GROUP_ALL, NULL, 0, NULL);
     if (hits != NULL) {
         for (UnkProbeIterator_80027374 it(hits->Begin()); it != hits->End(); it++) {
             boost::shared_ptr<CharaColliBase> base = it.node->GetTarget().lock();

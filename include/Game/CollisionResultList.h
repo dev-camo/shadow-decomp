@@ -56,13 +56,13 @@ typedef Sonicteam::System::Singleton<UnkResultPool_80027284,
                                      Sonicteam::System::CreateStatic<UnkResultPool_80027284> >
     UnkResultPool;
 
-/* The list returned by fn_80021FE4. Its class name comes from the type name
+/* The list returned by FindHits. Its class name comes from the type name
  * boost::detail::sp_counted_base_impl<SonicteamUSA::System::Collision::CollisionResultList *,
- * boost::checked_deleter<SonicteamUSA::System::Collision::CollisionResultList>> (0x804B6C90),
- * which the type info at 0x805E4E20 references. That type info heads the vtable at 0x80522F00,
- * which the count constructor at 0x800CFF5C installs; the counter's dispose function (0x800D1150)
- * deletes the list through 0x800CFF34, which calls this class's destructor (0x80026FB4). The names
- * of its functions are inferred from their bodies. */
+ * boost::checked_deleter<SonicteamUSA::System::Collision::CollisionResultList>> (0x804B6C90), which
+ * the type info at 0x805E4E20 references. That type info heads the vtable at 0x80522F00, which the
+ * count constructor at 0x800CFF5C installs; the counter's dispose function (0x800D1150) deletes the
+ * list through 0x800CFF34, which calls this class's destructor (0x80026FB4). The names of its
+ * functions are inferred from their bodies. */
 class CollisionResultList {
   public:
     /* Takes a block from UnkResultListPool's pool, or from AllocateMemory when the pool has none
@@ -83,16 +83,16 @@ class CollisionResultList {
     /* Inserts before a node with no hit or one with an equal or greater distance (the float
      * at byte 0x18 of the hit, 0x80026D8C). The new node must have a hit for the comparison. */
     void InsertByDistance(CollisionResult *node);
-    /* Two more insertions, which fn_8001EE0C uses for its later hits (behaviour from their
-     * bodies). Both keep the nodes ordered by their hit's field_0x44: the new node goes before
-     * the first node whose hit has a value at least as large (fn_80026EA0 also stops at a node
-     * with no hit), or before the end marker, linking through the nodes' words at 0x18 and 0x1C,
-     * becoming first when nothing precedes it and adding 1 to the count at 0x4 (USA (GUPE8P)
+    /* Two more insertions, which SweepSphereInWorld uses for its later hits (behaviour from their
+     * bodies). Both keep the nodes ordered by their hit's field_0x44: the new node goes before the
+     * first node whose hit has a value at least as large (fn_80026EA0 also stops at a node with no
+     * hit), or before the end marker, linking through the nodes' words at 0x18 and 0x1C, becoming
+     * first when nothing precedes it and adding 1 to the count at 0x4 (USA (GUPE8P)
      * 0x80026C4C-0x80026C8C, 0x80026F00-0x80026F38). When it goes before an existing node,
      * fn_80026BF4 (used while the sphere moves) then removes, from that node on, every node whose
-     * value is more than 0.001 above the new one; fn_80026EA0 (used once it rests) removes
-     * nothing. The new node's hit must not be null, and fn_80026BF4 reads every
-     * node's hit the same way (unchecked). */
+     * value is more than 0.001 above the new one; fn_80026EA0 (used once it rests) removes nothing.
+     * The new node's hit must not be null, and fn_80026BF4 reads every node's hit the same way
+     * (unchecked). */
     void fn_80026BF4(SonicteamUSA::System::Collision::CollisionResult *node);
     void fn_80026EA0(SonicteamUSA::System::Collision::CollisionResult *node);
     /* Destroys the nodes (behaviour inferred); delete also frees the list. */
@@ -142,7 +142,7 @@ CHECK_SIZEOF(CollisionResultList, 0x1C);
 
 class UnkResultListPool_80026964;
 
-/* Instance() is kept in Game/fn_8001E858.cpp's object (USA (GUPE8P) 0x8001FB68, the pool at
+/* Instance() is kept in Game/CollisionManager.cpp's object (USA (GUPE8P) 0x8001FB68, the pool at
  * 0x80570C80). */
 typedef Sonicteam::System::Singleton<UnkResultListPool_80026964,
                                      Sonicteam::System::CreateStatic<UnkResultListPool_80026964> >
