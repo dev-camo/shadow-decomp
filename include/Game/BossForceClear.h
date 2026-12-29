@@ -6,15 +6,23 @@
 
 /* BossForceClear (class name from RTTI, with Task as its only base; task name "ForceClear"): a
  * task that BossCtrl's object creates for a boss with the boss task as its parent (0x8017A1E8).
- * Its constructor (0x802DFA64) also keeps the parent at 0x28, and its Update does nothing. Defined
- * in Game/BossForceClear.cpp. */
+ * Its constructor (0x802DFA64) keeps the parent in m_bossTask; Update does nothing in retail
+ * builds, whereas in the Xbox beta (0xCE4D0) it tests the same debug controller combination as
+ * IsTriggered and, when triggered, requests StageAction::Goal and finishes m_bossTask. Defined in
+ * Game/BossForceClear.cpp; member and static-method names are inferred. */
 class BossForceClear : public Task {
   public:
     BossForceClear(Task *parent);
     virtual ~BossForceClear();
     virtual void Update(float dt);
 
-    /* 0x28 */ Task *field_0x28;
+    /* Returns false in retail builds (USA (GUPE8P) 0x802DFA00, Japan (GUPJ8P) 0x802DFF64, PAL
+     * (GUPP8P) 0x802DFF58; name and static-member placement inferred: in the Xbox beta at 0xCE490,
+     * it takes no arguments, reads no object, and tests a debug controller combination).
+     * EggLastMech::Update, its only caller, sets the boss's health to 0 when it returns true. */
+    static bool IsTriggered();
+
+    /* 0x28 */ Task *m_bossTask;
 
   private:
     /* Copying is disabled in this reconstructed interface because the copy contract is
@@ -24,10 +32,5 @@ class BossForceClear : public Task {
     BossForceClear &operator=(const BossForceClear &);
 };
 CHECK_SIZEOF(BossForceClear, 0x30);
-
-/* Returns false (placeholder name, defined just before BossForceClear's code; the bool return
- * type is inferred from EggLastMech::Update, its only known caller, which tests the low byte of
- * the result and sets the boss's health to 0 when it is true). */
-extern "C" bool fn_802DFA00(void);
 
 #endif

@@ -181,7 +181,7 @@ void EggLastMech::CheckDefeated() {
 }
 
 void EggLastMech::Update(float dt) {
-    if (fn_802DFA00()) {
+    if (BossForceClear::IsTriggered()) {
         m_health = 0.0f;
     }
     m_timer.Update(fn_8019FFE0());
