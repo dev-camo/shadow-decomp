@@ -62,8 +62,48 @@ CHECK_SIZEOF(Sonicteam::System::Geometry::Sphere, 0x10);
  * opposite order. Pointers must be non-null (unchecked). The names are inferred, except those of
  * the three GetRot functions. */
 
-/* Multiplies the matrix by the rotation. */
-void RotateMatrix(Matrix34 *matrix, const Angle3 *rotation, RotateOrder order);
+/* Multiplies the matrix by the rotation. An inline function of the original: the only copy in the
+ * GameCube releases (USA (GUPE8P) 0x8001E070) stands behind PathManager::LoadTransformedPath, the
+ * first function in the link that calls it, and that of the North American Xbox release (0x37330)
+ * among the functions of Game/RangeBox.cpp. */
+inline void RotateMatrix(Matrix34 *matrix, const Angle3 *rotation, RotateOrder order) {
+    switch (order) {
+    case ROTATE_ORDER_XYZ:
+        if (rotation->z != 0.0f) {
+            *matrix *= Matrix34::RotationZ(rotation->z);
+        }
+        if (rotation->y != 0.0f) {
+            *matrix *= Matrix34::RotationY(rotation->y);
+        }
+        if (rotation->x != 0.0f) {
+            *matrix *= Matrix34::RotationX(rotation->x);
+        }
+        break;
+    case ROTATE_ORDER_YXZ:
+        if (rotation->z != 0.0f) {
+            *matrix *= Matrix34::RotationZ(rotation->z);
+        }
+        if (rotation->x != 0.0f) {
+            *matrix *= Matrix34::RotationX(rotation->x);
+        }
+        if (rotation->y != 0.0f) {
+            *matrix *= Matrix34::RotationY(rotation->y);
+        }
+        break;
+    case ROTATE_ORDER_ZXY:
+        if (rotation->y != 0.0f) {
+            *matrix *= Matrix34::RotationY(rotation->y);
+        }
+        if (rotation->x != 0.0f) {
+            *matrix *= Matrix34::RotationX(rotation->x);
+        }
+        if (rotation->z != 0.0f) {
+            *matrix *= Matrix34::RotationZ(rotation->z);
+        }
+        break;
+    }
+}
+
 /* Sets the matrix to the rotation, with a zero translation. */
 void SetRotationMatrix(Matrix34 *matrix, const Angle3 *rotation, RotateOrder order);
 /* All three arm callbacks copy the result by value. In USA (GUPE8P), AimSoldierArm

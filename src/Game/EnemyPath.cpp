@@ -3,14 +3,7 @@
 #include "Game/EnemyPath.h"
 #include "Game/ResourceManager.h"
 
-namespace {
-/* Matching workaround: the constructor and the unit vector both load this zero. Defining it after
- * the uses keeps it first in .sdata2, before 1.0f. With literals alone the order reverses. Revisit
- * with the original vector initialization. */
-extern const float zero;
-} // namespace
-
-EnemyPath::EnemyPath() : m_length(zero) {}
+EnemyPath::EnemyPath() : m_length(0.0f) {}
 
 EnemyPath::~EnemyPath() {
     Unload();
@@ -22,17 +15,13 @@ SonicteamUSA::System::PathPointList *EnemyPath::GetPointList(int index) const {
         ResourceManager::Instance()->GetData(RESOURCE_ENEMY_PATH, fileIndices[index]));
 }
 
-/* Matching workaround: common subexpression elimination introduces a temporary for the two reads of
- * zero in the unit vector. This swaps f0 and f1 in five instructions. Revisit if the original
- * vector initialization is recovered. */
-#pragma opt_common_subs off
 void EnemyPath::Load(const Vector3 *position, const Angle3 &rotation, int index, bool mirrored,
                      int reversed) {
     Unload();
     PathManager *pathManager = PathManager::Instance();
     SonicteamUSA::System::PathPointList *points = GetPointList(index);
     pathManager->LoadTransformedPath(points, position, rotation, ROTATE_ORDER_ZXY, &m_path,
-                                     mirrored ? Plane(g_zeroVector, Vector3(1.0f, zero, zero))
+                                     mirrored ? Plane(g_zeroVector, Vector3(1.0f, 0.0f, 0.0f))
                                               : g_zeroPlane);
     m_path.MoveToStart();
     m_length = m_path.GetLength();
@@ -43,7 +32,6 @@ void EnemyPath::Load(const Vector3 *position, const Angle3 &rotation, int index,
     }
     field_0x60.Clear();
 }
-#pragma opt_common_subs reset
 
 void EnemyPath::Unload() {
     if (m_path.IsValid()) {
@@ -70,7 +58,3 @@ bool EnemyPath::GetPose(float distance, Vector3 *position, Angle3 *rotation) {
     }
     return finished;
 }
-
-namespace {
-const float zero = 0.0f;
-} // namespace

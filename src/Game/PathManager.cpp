@@ -51,44 +51,6 @@ void PathManager::LoadPaths(PathPointList **resources) {
     }
 }
 
-void RotateMatrix(Matrix34 *matrix, const Angle3 *rotation, RotateOrder order) {
-    switch (order) {
-    case ROTATE_ORDER_XYZ:
-        if (rotation->z != 0.0f) {
-            *matrix *= Matrix34::RotationZ(rotation->z);
-        }
-        if (rotation->y != 0.0f) {
-            *matrix *= Matrix34::RotationY(rotation->y);
-        }
-        if (rotation->x != 0.0f) {
-            *matrix *= Matrix34::RotationX(rotation->x);
-        }
-        break;
-    case ROTATE_ORDER_YXZ:
-        if (rotation->z != 0.0f) {
-            *matrix *= Matrix34::RotationZ(rotation->z);
-        }
-        if (rotation->x != 0.0f) {
-            *matrix *= Matrix34::RotationX(rotation->x);
-        }
-        if (rotation->y != 0.0f) {
-            *matrix *= Matrix34::RotationY(rotation->y);
-        }
-        break;
-    case ROTATE_ORDER_ZXY:
-        if (rotation->y != 0.0f) {
-            *matrix *= Matrix34::RotationY(rotation->y);
-        }
-        if (rotation->x != 0.0f) {
-            *matrix *= Matrix34::RotationX(rotation->x);
-        }
-        if (rotation->z != 0.0f) {
-            *matrix *= Matrix34::RotationZ(rotation->z);
-        }
-        break;
-    }
-}
-
 void PathManager::LoadTransformedPath(const PathPointList *resource, const Vector3 *position,
                                       Angle3 rotation, RotateOrder rotateOrder, PathCtrl *path,
                                       const Plane &mirror) {
