@@ -19,7 +19,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/CharCommonCommand.h"
 #include "Game/PlayerCommand.h"
-#include "Game/UnkWorldProbe_80021FE4.h"
+#include "Game/CollisionManager.h"
 #include "Game/Weapon.h"
 #include "Game/ResourceRequest.h"
 #include "Game/fn_80169BE4.h"

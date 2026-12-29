@@ -30,7 +30,7 @@
 #include "Game/MessageManager.h"
 #include "Game/ResourceManager.h"
 #include "Game/CameraScreenManager.h"
-#include "Game/UnkWorldProbe_80021FE4.h"
+#include "Game/CollisionManager.h"
 #include "boost/bind.hpp"
 #include "rw/rpworld.h"
 #include "rw/rwcore.h"

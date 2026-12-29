@@ -18,7 +18,7 @@
 #include "Game/EnemyRender.h"
 #include "Game/ResourceManager.h"
 #include "Game/SoundId.h"
-#include "Game/UnkWorldProbe_80021FE4.h"
+#include "Game/CollisionManager.h"
 #include "Game/Vehicle.h"
 #include "Game/VehicleTask.h"
 #include "Game/EnemyModel.h"

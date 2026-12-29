@@ -14,7 +14,7 @@
 #include "Game/CharaColliMoveRecord.h"
 #include "Game/NearZero.h"
 #include "Game/RangeBase.h"
-#include "Game/UnkWorldProbe_80021FE4.h"
+#include "Game/CollisionManager.h"
 #include "Game/CharaColliManager.h"
 #include "Game/fn_801BFC28.h"
 #include "boost/shared_ptr.hpp"

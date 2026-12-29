@@ -29,7 +29,6 @@
 #include "Game/fn_80169BB0.h"
 #include "Game/ResourceManager.h"
 #include "Game/AudioManager.h"
-#include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/CharaColliManager.h"
 #include "Game/CharaColliMoveRecord.h"
 #include "Game/NearZero.h"

@@ -10,7 +10,7 @@
 #include "Game/GameState.h"
 #include "Game/UnkPtrList_80028B30.h"
 #include "Game/ResourceManager.h"
-#include "Game/UnkWorldProbe_80021FE4.h"
+#include "Game/CollisionManager.h"
 #include "Game/CharaColliManager.h"
 #include "Game/Geometry.h"
 #include "boost/shared_ptr.hpp"

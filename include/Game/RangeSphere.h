@@ -4,7 +4,7 @@
 #include "Game/RangeBase.h"
 #include "Game/RotateOrder.h"
 #include "Game/UnkSphere_80035CEC.h"
-#include "Game/UnkWorldProbe_80021FE4.h"
+#include "Game/CollisionDetail.h"
 #include "Game/CharaColliManager.h"
 #include "Game/Geometry.h"
 #include "boost/shared_ptr.hpp"

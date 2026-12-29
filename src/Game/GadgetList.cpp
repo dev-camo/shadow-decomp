@@ -15,7 +15,6 @@
 #include "Game/LightColli.h"
 #include "Game/PlayerCommand.h"
 #include "Game/TVehicleCar.h"
-#include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/VehicleResource.h"
 
 using Sonicteam::System::Geometry::Line;

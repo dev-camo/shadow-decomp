@@ -96,6 +96,7 @@
 #include "Game/UnkVertexFormats_800144C8.h"
 #include "Game/CollisionResultPool.h"
 #include "Game/CharaColliManager.h"
+#include "Game/CollisionManager.h"
 #include "Game/WaitInitialize.h"
 #include "Game/LandManager.h"
 #include "Game/EnemyManager.h"

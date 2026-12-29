@@ -4,6 +4,7 @@
 #include "Game/RangeCapsule.h"
 #include "Game/RangeTriangle.h"
 #include "Game/CharaColliManager.h"
+#include "Game/CollisionManager.h"
 #include "Game/fn_8002483C.h"
 #include "rw/rwmath.h"
 #include <algorithm>

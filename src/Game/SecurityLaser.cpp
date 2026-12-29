@@ -21,7 +21,7 @@
 #include "Game/GadgetData.h"
 #include "Game/BulletUtility.h"
 #include "Game/AudioManager.h"
-#include "Game/UnkWorldProbe_80021FE4.h"
+#include "Game/CollisionManager.h"
 #include "Game/ResourceRequest.h"
 #include "Game/Geometry.h"
 #include "Game/TaskManager.h"

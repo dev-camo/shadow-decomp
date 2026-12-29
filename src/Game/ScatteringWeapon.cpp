@@ -11,7 +11,7 @@
 #include "Game/Task.h"
 #include "Game/SetWeapon.h"
 #include "Game/BitSet.h"
-#include "Game/UnkWorldProbe_80021FE4.h"
+#include "Game/CollisionManager.h"
 #include "Game/Weapon.h"
 #include "Game/WeaponItem.h"
 #include "Game/fn_801BFC28.h"

@@ -3,6 +3,7 @@
 /* Sorting these includes changes the order of five s_instance pointers in .sbss. */
 #include "Game/RangeTriangle.h"
 #include "Game/UnkLock_800379E4.h"
+#include "Game/CollisionManager.h"
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/HandleUser.h"
 #include "Game/Singleton.h"

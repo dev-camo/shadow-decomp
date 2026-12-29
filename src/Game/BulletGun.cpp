@@ -11,7 +11,6 @@
 #include "Game/CharaColliBaseCharInfo.h"
 #include "Game/EffectElement.h"
 #include "Game/MetersToUnits.h"
-#include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/WeaponEffect.h"
 #include "Game/Geometry.h"
 #include "boost/bind.hpp"

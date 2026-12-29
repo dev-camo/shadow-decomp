@@ -7,6 +7,7 @@
 #include "Game/AudioManager.h"
 #include "Game/SoundId.h"
 #include "Game/CharaColliManager.h"
+#include "Game/CollisionManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include <cmath>

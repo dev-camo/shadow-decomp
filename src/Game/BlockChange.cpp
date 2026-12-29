@@ -8,7 +8,7 @@
 #include "Game/TBlockManage.h"
 #include "Game/TaskManager.h"
 #include "Game/CharaColliManager.h"
-#include "Game/UnkWorldProbe_80021FE4.h"
+#include "Game/CollisionResultList.h"
 #include "boost/weak_ptr.hpp"
 
 using SonicteamUSA::System::CharaColli::CharaColliBase;

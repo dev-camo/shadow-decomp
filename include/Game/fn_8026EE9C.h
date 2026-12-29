@@ -1,7 +1,8 @@
 #ifndef GAME_FN_8026EE9C_H
 #define GAME_FN_8026EE9C_H
 
-#include "Game/UnkWorldProbe_80021FE4.h"
+#include "Game/CollisionFilter.h"
+#include "Game/CollisionResultList.h"
 #include "Game/Geometry.h"
 
 extern "C" {

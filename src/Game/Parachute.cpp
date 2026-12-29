@@ -13,7 +13,7 @@
 #include "Game/CharCommonCommand.h"
 #include "Game/PlayerCommand.h"
 #include "Game/AudioManager.h"
-#include "Game/UnkWorldProbe_80021FE4.h"
+#include "Game/CollisionManager.h"
 #include "Game/CharaColliManager.h"
 #include "Game/fn_801BFC28.h"
 #include "Game/TaskManager.h"

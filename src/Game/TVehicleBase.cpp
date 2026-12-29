@@ -15,7 +15,6 @@
 #include "Game/BitSet.h"
 #include "Game/GameState.h"
 #include "Game/CameraManager.h"
-#include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/CharaColliManager.h"
 #include "Game/VehicleCharaColliMove.h"
 #include "Game/VehicleEffect.h"
