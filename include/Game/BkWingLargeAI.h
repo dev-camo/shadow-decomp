@@ -31,8 +31,7 @@ class BkWingLargeAI : public FlyerCommonAI {
     BkWingLargeAI();
 
   public:
-    /* The display component holds the wing's placement data (member name inferred). */
-    /* 0x8C */ BkWingLargeBase *m_wing;
+    /* 0x8C */ BkWingLargeBase *m_wing; /* the enemy's display component (name inferred) */
 
   private:
     // Copying is disabled for the same reason as in EnemyBaseAI.

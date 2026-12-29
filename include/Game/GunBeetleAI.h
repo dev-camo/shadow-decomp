@@ -21,9 +21,7 @@ class GunBeetleAI : public FlyerCommonAI {
     GunBeetleAI();
 
   public:
-    // The constructor stores a dynamic_cast of the enemy's display component to GunBeetleBase
-    // here.
-    /* 0x8C */ GunBeetleBase *field_0x8C;
+    /* 0x8C */ GunBeetleBase *m_beetle; /* the enemy's display component (name inferred) */
 
   private:
     // Copying is disabled for the same reason as in EnemyBaseAI.

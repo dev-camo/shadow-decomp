@@ -1451,8 +1451,8 @@ config.libs = [
             Object(Matching, "Game/BkWingLarge.cpp", cflags=cflags_game_cpp),
             # Matches once the definitions that the linker discards are set aside: weak function
             # copies (among them the destructors of EnemyFlyerCommon, TEnemyCommonBase,
-            # EnemyRefBase, FlyerCommonAI and BkWingSmallAI, UnkFlyerSetData_801907A8's constructor
-            # and boost's shared pointer and count members), the weak vtables of EnemyFlyerCommon,
+            # EnemyRefBase, FlyerCommonAI and BkWingSmallAI, FlyerSetData's constructor and boost's
+            # shared pointer and count members), the weak vtables of EnemyFlyerCommon,
             # TEnemyCommonBase, EnemyRefBase, MotionSequenceModule and
             # boost::detail::sp_counted_base with the last two's type records and names, weak
             # statics in .sbss and .bss with their destructor records, and .sdata2 literals that

@@ -41,7 +41,7 @@ BkWingSmallBase::BkWingSmallBase() : FlyerCommonBase(ENEMY_BK_WING_SMALL) {
     SetEnemy(this);
     SetMotionTable(&s_motionTable);
     m_status->SetPushOutEnabled(false);
-    field_0x348 = RandomRange(8.0f, 12.0f);
+    m_voiceTimer = RandomRange(8.0f, 12.0f);
 }
 
 BkWingSmallBase::~BkWingSmallBase() {}
@@ -64,8 +64,8 @@ void BkWingSmallBase::UpdateDisplay(float dt) {
         PlayVoice(SE_EN065_BKFVOICE4);
     }
     if (m_enemy->IsInBoundary(m_enemy->m_control->GetTargetPosition())) {
-        if ((field_0x348 -= dt) < 0.0f) {
-            field_0x348 = RandomRange(8.0f, 12.0f);
+        if ((m_voiceTimer -= dt) < 0.0f) {
+            m_voiceTimer = RandomRange(8.0f, 12.0f);
             PlayVoice(SE_EN062_BKFVOICE1);
         }
     }
@@ -90,7 +90,7 @@ void BkWingSmallBase::ResetFromSetData(SetAdapter *owner) {
 void BkWingSmallBase::LoadSetData(SetAdapter *owner) {
     TEnemySetBase::LoadSetData(owner);
     owner->GetParams(&m_setData, sizeof(m_setData));
-    fn_80193790(&m_setData);
+    ApplySetData(&m_setData);
 }
 
 bool BkWingSmallBase::OnDisplayEvent(EnemyDisplayEvent *event) {
@@ -133,11 +133,11 @@ int BkWingSmallBase::GetDeadMotion() const {
     return MOTION_DAMAGE;
 }
 
-void BkWingSmallBase::fn_80183AD4() {}
+void BkWingSmallBase::StartAttack() {}
 
-void BkWingSmallBase::fn_80183A58() {}
+void BkWingSmallBase::StopAttack() {}
 
-float BkWingSmallBase::fn_8019166C() {
+float BkWingSmallBase::GetAttackSpeed() {
     return 120.0f;
 }
 

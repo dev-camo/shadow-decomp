@@ -129,7 +129,7 @@ BkWingLargeAI::BkWingLargeAI() {
 void BkWingLargeAI::OnCommand(CharCommand &command) {
     switch (command.m_type) {
     case CharCommand::TYPE_VACUUM:
-        if (!m_wing->fn_80183ACC()) {
+        if (!m_wing->FollowsPath()) {
             m_stateMachine.ChangeState(EnemyAIState_BkWingLargeAI_ResistVacuum::Instance());
             command.m_flags |= CharCommand::FLAG_RECEIVED;
             return;
@@ -140,7 +140,7 @@ void BkWingLargeAI::OnCommand(CharCommand &command) {
 }
 
 void BkWingLargeAI::OnWait() {
-    if (m_wing->fn_80183ACC()) {
+    if (m_wing->FollowsPath()) {
         m_stateMachine.ChangeState(EnemyAIState_FlyerCommonAI_MoveOnPath::Instance());
     } else {
         m_stateMachine.ChangeState(EnemyAIState_FlyerCommonAI_WaitFloating::Instance());
@@ -148,7 +148,7 @@ void BkWingLargeAI::OnWait() {
 }
 
 void BkWingLargeAI::OnCaution() {
-    if (m_wing->fn_80183AC4()) {
+    if (m_wing->CanAttack()) {
         m_stateMachine.ChangeState(EnemyAIState_BkWingLargeAI_Caution::Instance());
     }
 }
@@ -218,7 +218,7 @@ void EnemyAIState_BkWingLargeAI_Caution::Update() {
 void EnemyAIState_BkWingLargeAI_Caution::Exit() {}
 
 void EnemyAIState_BkWingLargeAI_Attack::Enter() {
-    m_ai->m_wing->fn_80183AD4();
+    m_ai->m_wing->StartAttack();
     m_ai->m_enemy->PlaySound(SE_EN068_AIRBOLT3);
 }
 
@@ -236,7 +236,7 @@ void EnemyAIState_BkWingLargeAI_Attack::Update() {
 }
 
 void EnemyAIState_BkWingLargeAI_Attack::Exit() {
-    m_ai->m_wing->fn_80183A58();
+    m_ai->m_wing->StopAttack();
 }
 
 void EnemyAIState_BkWingLargeAI_DeadToAirWing::Enter() {

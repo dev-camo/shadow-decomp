@@ -22,8 +22,7 @@ class BkWingSmallAI : public FlyerCommonAI {
     BkWingSmallAI();
 
   public:
-    // The constructor stores a dynamic_cast to BkWingSmallBase here.
-    /* 0x8C */ BkWingSmallBase *field_0x8C;
+    /* 0x8C */ BkWingSmallBase *m_wing; /* the enemy's display component (name inferred) */
     // Vector to the dive target or return point before normalization.
     /* 0x90 */ Vector3 m_toDestination;
 };

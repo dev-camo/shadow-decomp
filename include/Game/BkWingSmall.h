@@ -9,10 +9,10 @@
 class Task;
 class SetAdapter;
 
-/* BkWingSmallBase's placement parameters (placeholder type name): the shared flyer layout with no
+/* BkWingSmallBase's placement parameters (type name inferred): the shared flyer layout with no
  * additions; its own constructor only runs the shared one. */
-struct UnkBkWingSmallSetData_80191BD0 : public UnkFlyerSetData_801907A8 {};
-CHECK_SIZEOF(UnkBkWingSmallSetData_80191BD0, 0x38);
+struct BkWingSmallSetData : public FlyerSetData {};
+CHECK_SIZEOF(BkWingSmallSetData, 0x38);
 
 /* Original RTTI name. Method names are those of the classes that introduce them; the declaration
  * order of the overrides reached through secondary bases is the order of their entries appended to
@@ -26,19 +26,23 @@ class BkWingSmallBase : public FlyerCommonBase {
     static const int MOTION_ATTACK = 2;
     static const int MOTION_DAMAGE = 3;
 
+    /* The values of FlyerSetData::actionType, named after the labels of the E3 2005 prototype
+     * (G9SJ8P), "ActionType : NONE" and "ActionType : ATTACK" (0x804285BC and 0x804285D0). */
+    enum ActionType { ACTION_NONE = 0, ACTION_ATTACK = 1 };
+
     BkWingSmallBase();
     virtual ~BkWingSmallBase();
     // Defined in the class: the DOL keeps the BkWingSmallAI file's copy (0x80181F30, USA), which
     // follows the Attack state's Update, its first caller there in output order, and the other
     // copies emitted after it (both callers there go through the vtable).
-    virtual bool fn_80183ACC() {
-        return m_setData.appearType == 1;
+    virtual bool FollowsPath() {
+        return m_setData.appearType == APPEAR_PATH;
     }
-    virtual bool fn_80183AC4() {
-        return m_setData.actionType == 1;
+    virtual bool CanAttack() {
+        return m_setData.actionType == ACTION_ATTACK;
     }
-    virtual void fn_80183AD4();
-    virtual void fn_80183A58();
+    virtual void StartAttack();
+    virtual void StopAttack();
     virtual bool OnDisplayEvent(EnemyDisplayEvent *event);
     virtual void ResetFromSetData(SetAdapter *owner);
     virtual void LoadSetData(SetAdapter *owner);
@@ -55,11 +59,13 @@ class BkWingSmallBase : public FlyerCommonBase {
     virtual int GetDamageMotion() const;
     virtual int GetDeadMotion() const;
 
-    /* Returns a constant 120.0f; its caller (0x80181CF4) is in the enemy AI code. */
-    float fn_8019166C();
+    /* The speed of the dive in the state Attack (name inferred). */
+    float GetAttackSpeed();
 
-    /* 0x310 */ UnkBkWingSmallSetData_80191BD0 m_setData;
-    /* 0x348 */ float field_0x348; // counts down by dt; reset to a random 8-12 when it expires
+    /* 0x310 */ BkWingSmallSetData m_setData;
+    /* The time to the next SE_EN062_BKFVOICE1, 8 to 12 seconds. It runs while the target is inside
+     * the enemy's boundary (name inferred). */
+    /* 0x348 */ float m_voiceTimer;
 };
 CHECK_SIZEOF(BkWingSmallBase, 0x350);
 

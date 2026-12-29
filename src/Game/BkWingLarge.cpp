@@ -209,7 +209,7 @@ void BkWingLargeBase::ResetFromSetData(SetAdapter *owner) {
 void BkWingLargeBase::LoadSetData(SetAdapter *owner) {
     TEnemySetBase::LoadSetData(owner);
     owner->GetParams(&m_setData, sizeof(m_setData));
-    fn_80193790(&m_setData);
+    ApplySetData(&m_setData);
 }
 
 bool BkWingLargeBase::OnDisplayEvent(EnemyDisplayEvent *event) {
@@ -258,17 +258,17 @@ int BkWingLargeBase::GetDeadMotion() const {
     return MOTION_DAMAGE;
 }
 
-void BkWingLargeBase::fn_80183AD4() {
+void BkWingLargeBase::StartAttack() {
     m_status->SetMotion(GetAttackMotion(), true);
 }
 
-void BkWingLargeBase::fn_80183A58() {
+void BkWingLargeBase::StopAttack() {
     m_status->SetMotion(GetWaitMotion(), true);
 }
 
 void BkWingLargeBase::UpdateDisplay(float dt) {
     EnemyDispCommon::UpdateDisplay(dt);
-    if (field_0x30C != 0) {
+    if (m_movingOnPath) {
         if (m_wingSound.m_owner == 0) {
             m_wingSound = PlayLoopSound(SE_EN067_AIRBOLT2);
         }

@@ -164,14 +164,14 @@ void UnkGunBeetleWeapon_80194C84::Update(float dt) {
     }
 }
 
-UnkGunBeetleSetData_801949C0::UnkGunBeetleSetData_801949C0()
+GunBeetleSetData::GunBeetleSetData()
     : bodyType(0), weaponType(0), sparkDischarge(2.0f), sparkWait(2.0f) {}
 
 GunBeetleBase::GunBeetleBase() : FlyerCommonBase(ENEMY_GUN_BEETLE), m_weapon(0) {
     SetEnemy(this);
     SetMotionTable(&s_motionTable);
     m_status->SetPushOutEnabled(false);
-    m_sparkState = 0;
+    m_sparkState = SPARK_STATE_START;
     m_sparkTimer = 0.0f;
 }
 
@@ -195,7 +195,7 @@ GunBeetleBase::~GunBeetleBase() {
 /* While discharging, an attack whose attack object still exists and that is not a Chaos Blast has
  * no effect and gets no result. */
 void GunBeetleBase::OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam *param) {
-    if (m_sparkState == 2 && !param->m_attacker.expired()) {
+    if (m_sparkState == SPARK_STATE_DISCHARGE && !param->m_attacker.expired()) {
         u32 chaosBlast = param->m_attacker.lock()->m_kindFlags & ATTACK_KIND_CHAOS_BLAST;
         if (chaosBlast == 0) {
             return;
@@ -247,7 +247,7 @@ void GunBeetleBase::SetupDisplay() {
     }
 }
 
-/* Aims and runs the weapon, keeps the flying sound playing and, for ActionType 1, alternates
+/* Aims and runs the weapon, keeps the flying sound playing and, for ACTION_SPARK, alternates
  * between waiting SparkWait seconds and discharging (effect 0x7E at frame 1000, SE_EN058_KUMISPARK)
  * for SparkDischarge seconds. */
 void GunBeetleBase::UpdateDisplay(float dt) {
@@ -260,17 +260,17 @@ void GunBeetleBase::UpdateDisplay(float dt) {
     if (m_flySound.m_owner == 0) {
         m_flySound = PlayLoopSound(SE_EN054_KUMIFLYING);
     }
-    if (m_setData.actionType != 1) {
+    if (m_setData.actionType != ACTION_SPARK) {
         return;
     }
     switch (m_sparkState) {
-    case 0:
+    case SPARK_STATE_START:
         m_sparkTimer = m_setData.sparkWait;
-        m_sparkState = 1;
+        m_sparkState = SPARK_STATE_WAIT;
         // fall through: the first wait starts counting in the same frame
-    case 1:
+    case SPARK_STATE_WAIT:
         if ((m_sparkTimer -= dt) < 0.0f) {
-            m_sparkState = 2;
+            m_sparkState = SPARK_STATE_DISCHARGE;
             m_sparkTimer = m_setData.sparkDischarge;
             m_enemy->m_status->SetAttackStrength(ATTACK_LEVEL_4);
             Matrix34 *frame = GetNodeMatrix(1000);
@@ -283,9 +283,9 @@ void GunBeetleBase::UpdateDisplay(float dt) {
             }
         }
         break;
-    case 2:
+    case SPARK_STATE_DISCHARGE:
         if ((m_sparkTimer -= dt) < 0.0f) {
-            m_sparkState = 1;
+            m_sparkState = SPARK_STATE_WAIT;
             m_sparkTimer = m_setData.sparkWait;
             m_enemy->m_status->SetAttackStrength(ATTACK_LEVEL_1);
             // The original clears the matrix source before RequestStop clears it again.
@@ -328,7 +328,7 @@ void GunBeetleBase::ResetFromSetData(SetAdapter *owner) {
 void GunBeetleBase::LoadSetData(SetAdapter *owner) {
     TEnemySetBase::LoadSetData(owner);
     owner->GetParams(&m_setData, sizeof(m_setData));
-    fn_80193790(&m_setData);
+    ApplySetData(&m_setData);
 }
 
 void GunBeetleBase::CheckAppearance() {
@@ -344,13 +344,13 @@ void GunBeetleBase::CheckAppearance() {
     }
 }
 
-void GunBeetleBase::fn_80183AD4() {
+void GunBeetleBase::StartAttack() {
     if (m_weapon != 0) {
         m_weapon->m_firing = true;
     }
 }
 
-void GunBeetleBase::fn_80183A58() {
+void GunBeetleBase::StopAttack() {
     if (m_weapon != 0) {
         m_weapon->m_firing = false;
     }
@@ -418,6 +418,6 @@ void GunBeetle::Create(SetAdapter *owner) {
     new GunBeetle(TaskManager::Instance()->GetTaskRoot(TaskRoot::Enemy), owner);
 }
 
-bool GunBeetleBase::fn_80183AC4() {
-    return m_setData.actionType == 2;
+bool GunBeetleBase::CanAttack() {
+    return m_setData.actionType == ACTION_ATTACK;
 }
