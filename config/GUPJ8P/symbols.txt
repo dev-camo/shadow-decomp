@@ -30315,7 +30315,7 @@ Clear__Q34Chao3CSD41CResourceBase<Q34Chao3CSD13MotionPattern>Fv = .text:0x803669
 Reset__Q34Chao3CSD24RCPtr<Q34Chao3CSD5CNode>FPQ34Chao3CSD5CNode = .text:0x8036695C; // type:function size:0x34 scope:weak
 HasRootMatrix__Q34Chao3CSD6CSceneCFv = .text:0x80366990; // type:function size:0x64
 SetParent__Q34Chao3CSD6CSceneFRCQ34Chao3CSD24RCPtr<Q34Chao3CSD5CNode> = .text:0x803669F4; // type:function size:0xA8
-GetNode__Q34Chao3CSD6CSceneFPCQ34Chao3CSD21UnkNodeEntry_80366640 = .text:0x80366A9C; // type:function size:0x174
+GetNode__Q34Chao3CSD6CSceneFPCQ34Chao3CSD9NodeEntry = .text:0x80366A9C; // type:function size:0x174
 __ct<Q44Chao3CSD24RCPtr<Q34Chao3CSD5CNode>13DeleteRelease>__Q34Chao3CSD24RCPtr<Q34Chao3CSD5CNode>FPQ34Chao3CSD5CNodeQ44Chao3CSD24RCPtr<Q34Chao3CSD5CNode>13DeleteRelease = .text:0x80366C10; // type:function size:0x38 scope:local
 find__Q23std206map<Q34Chao3CSD12SceneNodeKey,Q34Chao3CSD24RCPtr<Q34Chao3CSD5CNode>,Q23std31less<Q34Chao3CSD12SceneNodeKey>,Q23std89allocator<Q23std70pair<CQ34Chao3CSD12SceneNodeKey,Q34Chao3CSD24RCPtr<Q34Chao3CSD5CNode>>>>FRCQ34Chao3CSD12SceneNodeKey = .text:0x80366C48; // type:function size:0x2C scope:weak
 FindNodeEntry__Q34Chao3CSD6CSceneFPCc = .text:0x80366C74; // type:function size:0x74
@@ -30406,7 +30406,7 @@ __size__Q23std441__tree<Q34Chao3CSD12SceneNodeKey,Q23std70pair<CQ34Chao3CSD12Sce
 @12@__dt__Q34Chao3CSD6CSceneFv = .text:0x80368D50; // type:function size:0x8 scope:weak
 @12@GetSubject__Q34Chao3CSD6CSceneFv = .text:0x80368D58; // type:function size:0x8 scope:weak
 Rebuild__Q34Chao3CSD14CMotionPaletteFRCQ34Chao3CSD32CResourceBase<Q34Chao3CSD5Scene>RCQ34Chao3CSD42CResourceBase<Q34Chao3CSD14FontCollection> = .text:0x80368D60; // type:function size:0x94
-GetPattern__Q34Chao3CSD14CMotionPaletteFPvRCQ34Chao3CSD21UnkNodeEntry_80366640 = .text:0x80368DF4; // type:function size:0x64
+GetPattern__Q34Chao3CSD14CMotionPaletteFPvRCQ34Chao3CSD9NodeEntry = .text:0x80368DF4; // type:function size:0x64
 __ct__Q34Chao3CSD14CMotionPatternFPQ34Chao3CSD13MotionPatternRCQ34Chao3CSD9RCPtr<Uc> = .text:0x80368E58; // type:function size:0x5C scope:weak
 Attach__Q34Chao3CSD41CResourceBase<Q34Chao3CSD13MotionPattern>FPQ34Chao3CSD13MotionPatternRCQ34Chao3CSD9RCPtr<Uc> = .text:0x80368EB4; // type:function size:0x44 scope:weak
 __ct__Q34Chao3CSD14CMotionPaletteFPCQ34Chao3CSD5ScenePCQ34Chao3CSD14FontCollection = .text:0x80368EF8; // type:function size:0x8C
@@ -30508,7 +30508,7 @@ __dt__Q23std124__list_imp<Q34Chao3CSD33RCPtr<Q34Chao3CSD13CNodeCallback>,Q23std5
 __dt__Q23std206map<Q34Chao3CSD12EntryChannel,Q34Chao3CSD24RCPtr<Q34Chao3CSD5CNode>,Q23std31less<Q34Chao3CSD12EntryChannel>,Q23std89allocator<Q23std70pair<CQ34Chao3CSD12EntryChannel,Q34Chao3CSD24RCPtr<Q34Chao3CSD5CNode>>>>Fv = .text:0x8036B7DC; // type:function size:0x4C scope:weak
 __dt__Q23std441__tree<Q34Chao3CSD12EntryChannel,Q23std70pair<CQ34Chao3CSD12EntryChannel,Q34Chao3CSD24RCPtr<Q34Chao3CSD5CNode>>,Q33std206map<Q34Chao3CSD12EntryChannel,Q34Chao3CSD24RCPtr<Q34Chao3CSD5CNode>,Q23std31less<Q34Chao3CSD12EntryChannel>,Q23std89allocator<Q23std70pair<CQ34Chao3CSD12EntryChannel,Q34Chao3CSD24RCPtr<Q34Chao3CSD5CNode>>>>13value_compare,Q23std89allocator<Q23std70pair<CQ34Chao3CSD12EntryChannel,Q34Chao3CSD24RCPtr<Q34Chao3CSD5CNode>>>>Fv = .text:0x8036B828; // type:function size:0x6C scope:weak
 root__Q23std441__tree<Q34Chao3CSD12EntryChannel,Q23std70pair<CQ34Chao3CSD12EntryChannel,Q34Chao3CSD24RCPtr<Q34Chao3CSD5CNode>>,Q33std206map<Q34Chao3CSD12EntryChannel,Q34Chao3CSD24RCPtr<Q34Chao3CSD5CNode>,Q23std31less<Q34Chao3CSD12EntryChannel>,Q23std89allocator<Q23std70pair<CQ34Chao3CSD12EntryChannel,Q34Chao3CSD24RCPtr<Q34Chao3CSD5CNode>>>>13value_compare,Q23std89allocator<Q23std70pair<CQ34Chao3CSD12EntryChannel,Q34Chao3CSD24RCPtr<Q34Chao3CSD5CNode>>>>Fv = .text:0x8036B894; // type:function size:0x20 scope:weak
-__ct__Q34Chao3CSD5CNodeFPQ34Chao3CSD4NodeRCQ34Chao3CSD9RCPtr<Uc>PQ34Chao3CSD14CMotionPaletteRCQ34Chao3CSD21UnkNodeEntry_80366640PQ34Chao3CSD6CScenePCQ34Chao3CSD15CFontCollection = .text:0x8036B8B4; // type:function size:0x10C
+__ct__Q34Chao3CSD5CNodeFPQ34Chao3CSD4NodeRCQ34Chao3CSD9RCPtr<Uc>PQ34Chao3CSD14CMotionPaletteRCQ34Chao3CSD9NodeEntryPQ34Chao3CSD6CScenePCQ34Chao3CSD15CFontCollection = .text:0x8036B8B4; // type:function size:0x10C
 Attach__Q34Chao3CSD31CResourceBase<Q34Chao3CSD4Node>FPQ34Chao3CSD4NodeRCQ34Chao3CSD9RCPtr<Uc> = .text:0x8036B9C0; // type:function size:0x44 scope:weak
 Clear__Q34Chao3CSD31CResourceBase<Q34Chao3CSD4Node>Fv = .text:0x8036BA04; // type:function size:0x3C scope:weak
 __ct__Q23std206map<Q34Chao3CSD12EntryChannel,Q34Chao3CSD24RCPtr<Q34Chao3CSD5CNode>,Q23std31less<Q34Chao3CSD12EntryChannel>,Q23std89allocator<Q23std70pair<CQ34Chao3CSD12EntryChannel,Q34Chao3CSD24RCPtr<Q34Chao3CSD5CNode>>>>Fv = .text:0x8036BA40; // type:function size:0x38 scope:weak

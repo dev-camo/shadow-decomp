@@ -23,7 +23,7 @@ CMotionPalette::CMotionPalette(const Scene *scene, const FontCollection *fonts) 
     InitPalette(m_data, scene, fonts);
 }
 
-CMotionPattern *CMotionPalette::GetPattern(void *memory, const UnkNodeEntry_80366640 &element) {
+CMotionPattern *CMotionPalette::GetPattern(void *memory, const NodeEntry &element) {
     MotionPattern *entry = &m_data->layers[element.layer].entries[element.element];
 
     return ::new (memory) CMotionPattern(entry, m_ref);

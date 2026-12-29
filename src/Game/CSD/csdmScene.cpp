@@ -350,7 +350,7 @@ f32 CScene::GetMotionEnd() const {
 }
 
 RCPtr<CNode> CScene::GetNode(const char *name) {
-    UnkNodeEntry_80366640 element = FindNodeEntry(name);
+    NodeEntry element = FindNodeEntry(name);
 
     if (element.name != NULL) {
         return GetNode(&element);
@@ -358,19 +358,19 @@ RCPtr<CNode> CScene::GetNode(const char *name) {
     return RCPtr<CNode>(NULL);
 }
 
-UnkNodeEntry_80366640 CScene::FindNodeEntry(const char *name) {
-    const UnkNodeEntry_80366640 *node = FindNode(name, GetData());
+NodeEntry CScene::FindNodeEntry(const char *name) {
+    const NodeEntry *node = FindNode(name, GetData());
 
     if (node != NULL) {
         return *node;
     }
     /* The original only clears the name; failed lookups leave both indices unspecified. */
-    UnkNodeEntry_80366640 result;
+    NodeEntry result;
     result.name = NULL;
     return result;
 }
 
-RCPtr<CNode> CScene::GetNode(const UnkNodeEntry_80366640 *elementRef) {
+RCPtr<CNode> CScene::GetNode(const NodeEntry *elementRef) {
     if (elementRef != NULL) {
         SceneNodeKey key(elementRef->layer, elementRef->element);
         NodeMap::iterator found = m_nodes.find(key);

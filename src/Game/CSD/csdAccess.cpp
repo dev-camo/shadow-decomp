@@ -108,8 +108,7 @@ ChannelValue GetChannelValue(int channel, u32 channelMask, const ChannelValue *v
 }
 
 static int CompareNodeNames(const void *a, const void *b) {
-    return strcmp(static_cast<const UnkNodeEntry_80366640 *>(a)->name,
-                  static_cast<const UnkNodeEntry_80366640 *>(b)->name);
+    return strcmp(static_cast<const NodeEntry *>(a)->name, static_cast<const NodeEntry *>(b)->name);
 }
 
 int CompareNames(const void *a, const void *b) {
@@ -160,13 +159,13 @@ static Scene *FindScene(const char *name, const SceneFolder *folder, const char 
     return NULL;
 }
 
-const UnkNodeEntry_80366640 *FindNode(const char *name, const Scene *scene) {
-    UnkNodeEntry_80366640 key;
+const NodeEntry *FindNode(const char *name, const Scene *scene) {
+    NodeEntry key;
     key.name = name;
     key.layer = -1;
     key.element = -1;
-    const UnkNodeEntry_80366640 *entry = static_cast<const UnkNodeEntry_80366640 *>(bsearch(
-        &key, scene->nodes, scene->nodeCount, sizeof(UnkNodeEntry_80366640), CompareNodeNames));
+    const NodeEntry *entry = static_cast<const NodeEntry *>(
+        bsearch(&key, scene->nodes, scene->nodeCount, sizeof(NodeEntry), CompareNodeNames));
     /* The test changes nothing, but the original has it: a bare return is 0x10 bytes shorter. */
     if (entry != NULL) {
         return entry;

@@ -12,7 +12,7 @@ namespace Chao {
 namespace CSD {
 
 CNode::CNode(Node *element, const RCPtr<unsigned char> &ref, CMotionPalette *palette,
-             const UnkNodeEntry_80366640 &elementRef, CScene *scene, const CFontCollection *fonts)
+             const NodeEntry &elementRef, CScene *scene, const CFontCollection *fonts)
     : m_fonts(NULL) {
     Attach(element, ref);
     m_objects = static_cast<NodeObjects *>(Alloc(sizeof(NodeObjects), __FILE__, 51));

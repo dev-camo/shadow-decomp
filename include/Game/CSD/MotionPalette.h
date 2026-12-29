@@ -176,15 +176,16 @@ struct TextureSize {
 };
 CHECK_SIZEOF(Chao::CSD::TextureSize, 0x8);
 
-/* The record used by a scene's name-sorted node table and node lookups (shared type inferred).
- * The indices select a layer and its element. A failed lookup clears the name and leaves both
- * indices unspecified. */
-struct UnkNodeEntry_80366640 {
+/* The record used by a scene's name-sorted node table and node lookups (name and shared type
+ * inferred, parallel to NameEntry). The indices select a layer and its element. On a miss,
+ * CScene::FindNodeEntry returns a null name and leaves both indices unspecified, while FindNode
+ * returns a null pointer. */
+struct NodeEntry {
     /* 0x00 */ const char *name;
     /* 0x04 */ s32 layer;
     /* 0x08 */ s32 element;
 };
-CHECK_SIZEOF(Chao::CSD::UnkNodeEntry_80366640, 0xC);
+CHECK_SIZEOF(Chao::CSD::NodeEntry, 0xC);
 
 struct Motion;
 
@@ -215,7 +216,7 @@ struct Scene {
     /* 0x24 */ s32 layerCount;
     /* 0x28 */ LayerData *layers;
     /* 0x2C */ s32 nodeCount;
-    /* 0x30 */ UnkNodeEntry_80366640 *nodes;
+    /* 0x30 */ NodeEntry *nodes;
     /* 0x34 */ s32 nameCount; /* also the number of motions */
     /* 0x38 */ Motion *motions;
     /* 0x3C */ NameEntry *names;

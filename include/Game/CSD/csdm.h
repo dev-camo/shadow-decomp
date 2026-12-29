@@ -53,7 +53,7 @@ class CNode : public CResourceBase<Node>, public SubjectBase<CNodeObserver, CNod
 
     /* Argument types are inferred from the scene's native node construction. */
     CNode(Node *element, const RCPtr<unsigned char> &ref, CMotionPalette *palette,
-          const UnkNodeEntry_80366640 &elementRef, CScene *scene, const CFontCollection *fonts);
+          const NodeEntry &elementRef, CScene *scene, const CFontCollection *fonts);
     virtual ~CNode();
     virtual CNode *GetSubject() {
         return this;
@@ -189,7 +189,7 @@ class CMotionPalette : public CResourceBase<MotionPalette>, public CBase {
 
     /* Constructs the entry of an element as a CMotionPattern in memory and returns it (name
      * inferred). */
-    CMotionPattern *GetPattern(void *memory, const UnkNodeEntry_80366640 &element);
+    CMotionPattern *GetPattern(void *memory, const NodeEntry &element);
 };
 CHECK_SIZEOF(Chao::CSD::CMotionPalette, 0xC);
 
