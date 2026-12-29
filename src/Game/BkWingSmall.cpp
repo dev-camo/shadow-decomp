@@ -70,13 +70,13 @@ void BkWingSmallBase::UpdateDisplay(float dt) {
     }
 }
 
-void BkWingSmallBase::fn_801812C8() {
-    EnemyDispCommon::fn_801812C8();
+void BkWingSmallBase::PlayAppearEffect() {
+    EnemyDispCommon::PlayAppearEffect();
     PlaySound(SE_EN059_BKFWARP);
 }
 
-void BkWingSmallBase::fn_8019B414(const Vector3 &position, const Vector3 &direction) {
-    EnemyDispCommon::fn_8019B414(position, direction);
+void BkWingSmallBase::PlayDamageEffect(const Vector3 &position, const Vector3 &direction) {
+    EnemyDispCommon::PlayDamageEffect(position, direction);
     PlaySound(SE_EN064_BKFVOICE3);
 }
 
@@ -92,12 +92,12 @@ void BkWingSmallBase::fn_8019B360(SetAdapter *owner) {
     fn_80193790(&m_setData);
 }
 
-bool BkWingSmallBase::fn_8019B40C(UnkEnemyDispEvent_8019B40C *event) {
-    if (EnemyDispCommon::fn_8019B40C(event)) {
+bool BkWingSmallBase::OnDisplayEvent(EnemyDisplayEvent *event) {
+    if (EnemyDispCommon::OnDisplayEvent(event)) {
         return true;
     }
-    switch (event->field_0x0) {
-    case 6:
+    switch (event->id) {
+    case EnemyDisplayEvent::BK_WING_SMALL_FLAP:
         PlayLimitedSound(SE_EN060_BKFLYING);
         break;
     }

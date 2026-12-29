@@ -411,7 +411,7 @@ void BkSoldierBase::fn_801A7FA0() {
         if ((field_0x360 -= GetDeltaTime()) >= 0.0f) {
             if (!field_0x364) {
                 field_0x364 = true;
-                fn_801812C8();
+                PlayAppearEffect();
             }
             m_enemy->m_status->fn_8017B710(0);
             m_enemy->m_status->fn_8017B718(1);
@@ -506,35 +506,35 @@ void BkSoldierBase::UpdateDisplay(float dt) {
     }
 }
 
-void BkSoldierBase::fn_8019B408(EnemyMotionEventArg &event) {
-    EnemyDispCommon::fn_8019B408(event);
+void BkSoldierBase::OnMotionEvent(EnemyMotionEventArg &event) {
+    EnemyDispCommon::OnMotionEvent(event);
     EnemyWeapon *weapon = m_weapon;
-    if (weapon != 0 && event.eventId == 0x5000) {
+    if (weapon != 0 && event.eventId == EnemyMotionEventArg::MOTION_ATTRIBUTE) {
         if (static_cast<const int *>(event.payload)[0] == 2) {
             weapon->field_0x0 = 0;
             weapon->Shoot();
         }
-    } else if (weapon != 0 && event.eventId == 0xD000) {
+    } else if (weapon != 0 && event.eventId == EnemyMotionEventArg::ATTACK_WINDOW) {
         if (static_cast<const int *>(event.payload)[1] == 0) {
             m_stickAttackRequested = true;
         }
     }
 }
 
-bool BkSoldierBase::fn_8019B40C(UnkEnemyDispEvent_8019B40C *event) {
-    if (EnemyDispCommon::fn_8019B40C(event)) {
+bool BkSoldierBase::OnDisplayEvent(EnemyDisplayEvent *event) {
+    if (EnemyDispCommon::OnDisplayEvent(event)) {
         return true;
     }
-    switch (event->field_0x0) {
-    case 3:
+    switch (event->id) {
+    case EnemyDisplayEvent::BK_FOOTSTEP:
         PlaySound(SE_EN017_BKFOOTSTEP);
-        fn_8017CA2C();
+        PlayFootstepEffect();
         break;
-    case 4:
+    case EnemyDisplayEvent::BK_LANDING:
         fn_8034DE08(10, &GetPosition(), -2);
         PlaySound(SE_EN016_BKLANDING);
         break;
-    case 7:
+    case EnemyDisplayEvent::BK_SWORD_SWISH:
         PlaySound(SE_WV05_SWISH1);
         break;
     }
@@ -671,8 +671,8 @@ void BkSoldierBase::fn_801A8020(AttackCallbackParam *param) {
     }
 }
 
-void BkSoldierBase::fn_801812C8() {
-    EnemyDispCommon::fn_801812C8();
+void BkSoldierBase::PlayAppearEffect() {
+    EnemyDispCommon::PlayAppearEffect();
     AudioManager::Instance()->Play(SE_EN018_BKWARP, &GetPosition(), 0, SE_OPTION_POSITION);
 }
 

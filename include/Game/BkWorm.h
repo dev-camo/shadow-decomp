@@ -73,10 +73,10 @@ class BkWormBase : public EnemyWalkerCommon {
     virtual void fn_801A8020(SonicteamUSA::System::CharaColli::AttackCallbackParam *param);
     virtual void fn_801A84DC();
     virtual void CreateRender();
-    virtual void fn_801834D4();
-    virtual bool fn_8019B40C(UnkEnemyDispEvent_8019B40C *event);
+    virtual void PlayDeathEffect();
+    virtual bool OnDisplayEvent(EnemyDisplayEvent *event);
     virtual void QueueShadow();
-    virtual void fn_8019B418();
+    virtual void PlayWarpEffect();
     virtual int fn_8017E14C() const;
     virtual int fn_8019B4D0() const;
 

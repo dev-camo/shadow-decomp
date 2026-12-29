@@ -91,9 +91,9 @@ class GunRobot : public EnemyWalker {
     virtual void fn_801A84DC();
     virtual void CreateRender();
     virtual void SetupDisplay();
-    virtual void fn_801834D4();
-    virtual void fn_8019B408(EnemyMotionEventArg &event);
-    virtual bool fn_8019B40C(UnkEnemyDispEvent_8019B40C *event);
+    virtual void PlayDeathEffect();
+    virtual void OnMotionEvent(EnemyMotionEventArg &event);
+    virtual bool OnDisplayEvent(EnemyDisplayEvent *event);
     virtual float GetMaxHp() const;
     virtual int fn_8017E14C() const;
     virtual int fn_8017EE98();
@@ -123,9 +123,9 @@ class GunRobot : public EnemyWalker {
     /* 0x2DC */ EnemyWeapon *m_weapon;
     /* 0x2E0 */ float field_0x2E0;
     /* 0x2E4 */ bool field_0x2E4;
-    /* 0x2E5 */ bool field_0x2E5;
+    /* 0x2E5 */ bool m_dashEffectRequested;
     /* 0x2E8 */ Angle2 field_0x2E8;
-    /* 0x2F0 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
+    /* 0x2F0 */ boost::weak_ptr<Effect::System::EffectElement> m_dashEffect;
     // The shared EnemyReferer base follows at 0x2F8 (type record base list 0x8052FB68, USA).
 };
 CHECK_SIZEOF(GunRobot, 0x2FC);

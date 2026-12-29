@@ -695,7 +695,7 @@ void EnemyAIState_EnemyBaseAI_WarpWait::Enter() {
     if (m_ai->m_enemy->m_status->fn_8017B6F8() != m_ai->m_enemy->m_parameter->fn_8017E14C()) {
         m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017E14C(), true);
     }
-    m_ai->m_enemy->m_display->fn_8019B418();
+    m_ai->m_enemy->m_display->PlayWarpEffect();
     m_ai->m_enemy->m_status->fn_8017B7D8(false, false);
     m_ai->m_enemy->m_status->SetTargetsEnabled(false);
     m_ai->m_enemy->m_status->fn_8017B83C()->Set(0xA);
@@ -876,7 +876,7 @@ void EnemyAIState_EnemyBaseAI_Dead::Update() {
     switch (m_ai->m_step) {
     case 0:
         if (m_ai->m_timer.IsExpired() || m_ai->m_enemy->m_status->fn_8017B700()) {
-            m_ai->m_enemy->m_display->fn_801834D4();
+            m_ai->m_enemy->m_display->PlayDeathEffect();
             m_ai->m_enemy->m_set->fn_80180BE4();
             m_ai->m_step = 1;
         }

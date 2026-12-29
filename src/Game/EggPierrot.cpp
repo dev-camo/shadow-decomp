@@ -551,20 +551,20 @@ void EggPierrot::UpdateDisplay(float dt) {
     }
 }
 
-void EggPierrot::fn_8019B408(EnemyMotionEventArg &event) {
-    EnemyDispCommon::fn_8019B408(event);
-    if (event.eventId == 0x5000 && static_cast<const int *>(event.payload)[0] == 2 &&
-        m_canThrowBomb) {
+void EggPierrot::OnMotionEvent(EnemyMotionEventArg &event) {
+    EnemyDispCommon::OnMotionEvent(event);
+    if (event.eventId == EnemyMotionEventArg::MOTION_ATTRIBUTE &&
+        static_cast<const int *>(event.payload)[0] == 2 && m_canThrowBomb) {
         m_bakudan->SetState(BakudanManager::STATE_THROW);
     }
 }
 
-bool EggPierrot::fn_8019B40C(UnkEnemyDispEvent_8019B40C *event) {
-    if (EnemyDispCommon::fn_8019B40C(event)) {
+bool EggPierrot::OnDisplayEvent(EnemyDisplayEvent *event) {
+    if (EnemyDispCommon::OnDisplayEvent(event)) {
         return true;
     }
-    switch (event->field_0x0) {
-    case 0xC:
+    switch (event->id) {
+    case EnemyDisplayEvent::EGG_LANDING:
         fn_8034DE08(10, &GetPosition(), -2);
         if (s_variant != -1) {
             static const unsigned short s_attackSounds[3] = {SE_EN086_PIERROT16, SE_EN087_PIERROT17,
@@ -572,10 +572,10 @@ bool EggPierrot::fn_8019B40C(UnkEnemyDispEvent_8019B40C *event) {
             PlaySound(s_attackSounds[s_variant]);
         }
         return true;
-    case 0xB:
+    case EnemyDisplayEvent::EGG_FOOTSTEP:
         if (!m_ball) {
             PlaySound(SE_EN092_PIERROT);
-            fn_8017CA2C();
+            PlayFootstepEffect();
         }
         return true;
     }

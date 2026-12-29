@@ -57,8 +57,8 @@ const EnemyModelPartDesc s_wingModels[2] = {
 };
 
 class BkWingLargeAirCutter;
-/* Throws an air cutter from position with rotation (the enemy's attack event, case 8) and
- * returns it (defined with the air cutter below). */
+/* Called on BK_WING_LARGE_AIR_CUTTER. Returns the blade thrown from position with
+ * the enemy's rotation. */
 BkWingLargeAirCutter *fn_80190EC8(const Vector3 &position, const Angle3 &rotation);
 
 /* BkWingLargeAirCutter (class name from RTTI): the blade the large wing enemy throws (behaviour
@@ -220,15 +220,15 @@ void BkWingLargeBase::fn_8019B360(SetAdapter *owner) {
     fn_80193790(&m_setData);
 }
 
-bool BkWingLargeBase::fn_8019B40C(UnkEnemyDispEvent_8019B40C *event) {
-    if (EnemyDispCommon::fn_8019B40C(event)) {
+bool BkWingLargeBase::OnDisplayEvent(EnemyDisplayEvent *event) {
+    if (EnemyDispCommon::OnDisplayEvent(event)) {
         return true;
     }
-    switch (event->field_0x0) {
-    case 8:
+    switch (event->id) {
+    case EnemyDisplayEvent::BK_WING_LARGE_AIR_CUTTER:
         fn_80190EC8(GetPosition(), GetRotation());
         break;
-    case 0xF:
+    case EnemyDisplayEvent::BK_WING_LARGE_FLAP:
         PlaySound(SE_WV86_AWFLYING);
         break;
     }
@@ -285,8 +285,8 @@ void BkWingLargeBase::UpdateDisplay(float dt) {
     }
 }
 
-void BkWingLargeBase::fn_801812C8() {
-    EnemyDispCommon::fn_801812C8();
+void BkWingLargeBase::PlayAppearEffect() {
+    EnemyDispCommon::PlayAppearEffect();
     PlaySound(SE_EN066_AIRBOLT1);
 }
 

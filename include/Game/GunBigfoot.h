@@ -101,8 +101,8 @@ class GunBigfoot : public EnemyWalkerCommon {
     virtual void fn_801A84DC();                                                             // 0x250
     virtual void CreateRender();                                                            // 0x254
     virtual void SetupDisplay();                                                            // 0x258
-    virtual void fn_8019B408(EnemyMotionEventArg &event);                                   // 0x25C
-    virtual bool fn_8019B40C(UnkEnemyDispEvent_8019B40C *event);                            // 0x260
+    virtual void OnMotionEvent(EnemyMotionEventArg &event);                                 // 0x25C
+    virtual bool OnDisplayEvent(EnemyDisplayEvent *event);                                  // 0x260
     virtual float GetMaxHp() const;                                                         // 0x264
     virtual int fn_8017E14C() const;                                                        // 0x268
     virtual int fn_8017EE98();                                                              // 0x26C
@@ -158,7 +158,7 @@ class GunBigfoot : public EnemyWalkerCommon {
      * and fn_8019D1C8 choose their state by it; WaitHovering clears it when the enemy's
      * IsInBoundary accepts the target and appearType is APPEAR_HOVERING (name inferred). */
     /* 0x2A0 */ bool m_hovering;
-    /* Display event 0x1A requests SE_EN034_BFHOVERING for one frame. UpdateDisplay keeps
+    /* GUN_BIGFOOT_HOVER requests SE_EN034_BFHOVERING for one frame. UpdateDisplay keeps
      * the loop playing while requested and clears the flag each frame (name inferred). */
     /* 0x2A1 */ bool m_hoverSoundActive;
     /* Set by the HoverAttack state's Enter and by GunAttack's step -1 once the status

@@ -184,7 +184,7 @@ int BkWormBase::fn_8019B4D0() const {
     return 4;
 }
 
-void BkWormBase::fn_801834D4() {
+void BkWormBase::PlayDeathEffect() {
     Matrix34 *frame = GetNodeMatrix(m_enemy->m_parameter->GetCenterNodeId());
     if (frame) {
         AudioManager::Instance()->Play(SE_EN009_BKEXPLOSION, &m_enemy->GetPosition(), 0,
@@ -195,12 +195,12 @@ void BkWormBase::fn_801834D4() {
     }
 }
 
-bool BkWormBase::fn_8019B40C(UnkEnemyDispEvent_8019B40C *event) {
-    if (EnemyDispCommon::fn_8019B40C(event)) {
+bool BkWormBase::OnDisplayEvent(EnemyDisplayEvent *event) {
+    if (EnemyDispCommon::OnDisplayEvent(event)) {
         return true;
     }
-    switch (event->field_0x0) {
-    case 5:
+    switch (event->id) {
+    case EnemyDisplayEvent::BK_WORM_APPEAR:
         CameraManager::Instance()->StartShake(0.5f, SonicteamUSA::System::Camera::CAMERA_SHAKE_WEAK,
                                               0);
         fn_8034DE08(8, &GetPosition(), -2);
@@ -211,17 +211,17 @@ bool BkWormBase::fn_8019B40C(UnkEnemyDispEvent_8019B40C *event) {
             LaunchEnemyEffectAtDirection(m_enemy->GetPosition(), &s_holeDirection, 0x85);
         }
         break;
-    case 19:
+    case EnemyDisplayEvent::BK_WORM_CHARGE:
         PlaySound(SE_EN039_BKWORMCHARGE);
         break;
-    case 20:
+    case EnemyDisplayEvent::BK_WORM_LOCKON:
         PlaySound(SE_EN038_BKWORMLOCKON);
         fn_80192394();
         break;
-    case 9:
+    case EnemyDisplayEvent::BK_WORM_SHOOT:
         fn_80192268();
         break;
-    case 10:
+    case EnemyDisplayEvent::BK_WORM_MOVE:
         CameraManager::Instance()->StartShake(0.5f, SonicteamUSA::System::Camera::CAMERA_SHAKE_WEAK,
                                               0);
         fn_8034DE08(8, &GetPosition(), -2);
@@ -379,4 +379,4 @@ const char *BkWorm::s_name = "BkWorm";
 
 void BkWormBase::QueueShadow() {}
 
-void BkWormBase::fn_8019B418() {}
+void BkWormBase::PlayWarpEffect() {}

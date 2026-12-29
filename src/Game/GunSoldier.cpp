@@ -471,34 +471,34 @@ void GunSoldierBase::UpdateDisplay(float dt) {
 
 /* Fires the weapon on motion event 0x5000 with argument 2, passing the attack flag
  * (field_0x358) and clearing it. */
-void GunSoldierBase::fn_8019B408(EnemyMotionEventArg &event) {
-    EnemyDispCommon::fn_8019B408(event);
+void GunSoldierBase::OnMotionEvent(EnemyMotionEventArg &event) {
+    EnemyDispCommon::OnMotionEvent(event);
     EnemyWeapon *weapon = m_weapon;
-    if (weapon != 0 && event.eventId == 0x5000 && static_cast<const int *>(event.payload)[0] == 2) {
+    if (weapon != 0 && event.eventId == EnemyMotionEventArg::MOTION_ATTRIBUTE &&
+        static_cast<const int *>(event.payload)[0] == 2) {
         weapon->field_0x0 = field_0x358;
         weapon->Shoot();
         field_0x358 = false;
     }
 }
 
-/* Motion events: event 0 plays SE_EN006_GSTUMBLEDOWN when defeated, 1 plays SE_EN011_GUNFOOTSTEP
- * and calls fn_8017CA2C, 2 requests a vibration (10) at the enemy and plays SE_EN012_GUNLANDING;
- * every event counts as handled. */
-bool GunSoldierBase::fn_8019B40C(UnkEnemyDispEvent_8019B40C *event) {
-    if (EnemyDispCommon::fn_8019B40C(event)) {
+/* Only the HINSHI appear type plays the stumble sound. The handler reports every
+ * display event as handled, including unrecognized ones. */
+bool GunSoldierBase::OnDisplayEvent(EnemyDisplayEvent *event) {
+    if (EnemyDispCommon::OnDisplayEvent(event)) {
         return true;
     }
-    switch (event->field_0x0) {
-    case 0:
+    switch (event->id) {
+    case EnemyDisplayEvent::GUN_SOLDIER_STUMBLE:
         if (field_0x274 == 5) {
             PlaySound(SE_EN006_GSTUMBLEDOWN);
         }
         break;
-    case 1:
+    case EnemyDisplayEvent::GUN_SOLDIER_FOOTSTEP:
         PlaySound(SE_EN011_GUNFOOTSTEP);
-        fn_8017CA2C();
+        PlayFootstepEffect();
         break;
-    case 2:
+    case EnemyDisplayEvent::GUN_SOLDIER_LANDING:
         fn_8034DE08(10, &GetPosition(), -2);
         PlaySound(SE_EN012_GUNLANDING);
         break;

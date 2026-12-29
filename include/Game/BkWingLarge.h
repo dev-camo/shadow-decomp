@@ -49,7 +49,7 @@ class BkWingLargeBase : public FlyerCommonBase {
     virtual bool fn_8017B8CC();
     virtual void CreateRender();
     virtual void UpdateDisplay(float dt);
-    virtual void fn_801812C8();
+    virtual void PlayAppearEffect();
     virtual int fn_8017E14C() const;
     virtual int fn_8017EE98();
     virtual int fn_8019B4C8();
@@ -59,7 +59,7 @@ class BkWingLargeBase : public FlyerCommonBase {
     virtual int fn_80180C58() const;
     virtual void fn_8019B35C(SetAdapter *owner);
     virtual void fn_8019B360(SetAdapter *owner);
-    virtual bool fn_8019B40C(UnkEnemyDispEvent_8019B40C *event);
+    virtual bool OnDisplayEvent(EnemyDisplayEvent *event);
     virtual float GetGravity() const;
 
     /* 0x310 */ BkWingLargeSetData m_setData;

@@ -306,9 +306,9 @@ void GunBigfoot::UpdateDisplay(float dt) {
     m_hoverSoundActive = false;
 }
 
-void GunBigfoot::fn_8019B408(EnemyMotionEventArg &event) {
-    EnemyDispCommon::fn_8019B408(event);
-    if (event.eventId == 0x5000) {
+void GunBigfoot::OnMotionEvent(EnemyMotionEventArg &event) {
+    EnemyDispCommon::OnMotionEvent(event);
+    if (event.eventId == EnemyMotionEventArg::MOTION_ATTRIBUTE) {
         // As in EggShadowAndroid, the model's 0x5000 events are assumed to carry a payload.
         const int *data = static_cast<const int *>(event.payload);
         if (data[0] == 2 && data[1] == m_setData.weaponType) {
@@ -380,25 +380,25 @@ void GunBigfoot::ResetMissileSlot() {
     m_missileIndex &= 4;
 }
 
-bool GunBigfoot::fn_8019B40C(UnkEnemyDispEvent_8019B40C *event) {
-    if (EnemyDispCommon::fn_8019B40C(event)) {
+bool GunBigfoot::OnDisplayEvent(EnemyDisplayEvent *event) {
+    if (EnemyDispCommon::OnDisplayEvent(event)) {
         return true;
     }
-    switch (event->field_0x0) {
-    case 0x12:
+    switch (event->id) {
+    case EnemyDisplayEvent::GUN_BIGFOOT_LANDING:
         CameraManager::Instance()->StartShake(0.5f, SonicteamUSA::System::Camera::CAMERA_SHAKE_WEAK,
                                               0);
         fn_8034DE08(8, &GetPosition(), -2);
         PlaySound(SE_EN031_BFLANDING);
         return true;
-    case 0x11:
+    case EnemyDisplayEvent::GUN_BIGFOOT_FOOTSTEP:
         PlaySound(SE_EN032_BFFOOTSTEP);
-        fn_8017CA2C();
+        PlayFootstepEffect();
         return true;
-    case 0x10:
+    case EnemyDisplayEvent::GUN_BIGFOOT_STARTUP:
         PlaySound(SE_EN033_BFSTARTUP);
         return true;
-    case 0x1A:
+    case EnemyDisplayEvent::GUN_BIGFOOT_HOVER:
         m_hoverSoundActive = true;
         return true;
     }

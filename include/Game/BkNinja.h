@@ -113,9 +113,9 @@ class BkNinja : public EnemyWalkerCommon {
     virtual float fn_8017B8D4();
     virtual void CreateRender();
     virtual void SetupDisplay();
-    virtual void fn_8019B408(EnemyMotionEventArg &event);
-    virtual bool fn_8019B40C(UnkEnemyDispEvent_8019B40C *event);
-    virtual void fn_801812C8();
+    virtual void OnMotionEvent(EnemyMotionEventArg &event);
+    virtual bool OnDisplayEvent(EnemyDisplayEvent *event);
+    virtual void PlayAppearEffect();
     virtual const Matrix34 *GetExtraTransform();
     virtual float GetMaxHp() const;
     virtual int fn_8017E14C() const;

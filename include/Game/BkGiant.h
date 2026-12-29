@@ -79,10 +79,10 @@ class BkGiant : public EnemyWalkerCommon {
     virtual bool fn_801A84AC();                                                             // 0x244
     virtual void CreateRender();                                                            // 0x248
     virtual void SetupDisplay();                                                            // 0x24C
-    virtual void fn_8019B408(EnemyMotionEventArg &event);                                   // 0x250
-    virtual bool fn_8019B40C(UnkEnemyDispEvent_8019B40C *event);                            // 0x254
-    virtual void fn_801834D4();                                                             // 0x258
-    virtual void fn_801812C8();                                                             // 0x25C
+    virtual void OnMotionEvent(EnemyMotionEventArg &event);                                 // 0x250
+    virtual bool OnDisplayEvent(EnemyDisplayEvent *event);                                  // 0x254
+    virtual void PlayDeathEffect();                                                         // 0x258
+    virtual void PlayAppearEffect();                                                        // 0x25C
     virtual float GetMaxHp() const;                                                         // 0x260
     virtual int fn_8017E14C() const;                                                        // 0x264
     virtual int fn_8017EE98();                                                              // 0x268

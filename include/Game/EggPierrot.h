@@ -234,8 +234,8 @@ class EggPierrot : public EnemyWalkerCommon {
     virtual void CreateRender();                                                            // 0x250
     virtual void SetupDisplay();                                                            // 0x254
     virtual void UpdateMotion(float dt);                                                    // 0x258
-    virtual void fn_8019B408(EnemyMotionEventArg &event);                                   // 0x25C
-    virtual bool fn_8019B40C(UnkEnemyDispEvent_8019B40C *event);                            // 0x260
+    virtual void OnMotionEvent(EnemyMotionEventArg &event);                                 // 0x25C
+    virtual bool OnDisplayEvent(EnemyDisplayEvent *event);                                  // 0x260
     virtual float GetMaxHp() const;                                                         // 0x264
     virtual int fn_8017E14C() const;                                                        // 0x268
     virtual int fn_8017EE98();                                                              // 0x26C

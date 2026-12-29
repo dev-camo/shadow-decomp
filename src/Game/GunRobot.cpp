@@ -126,7 +126,7 @@ GunRobot::GunRobot() : EnemyWalker(ENEMY_GUN_ROBOT), m_weapon(0) {
     fn_8019B4BC(&lbl_805F54C0);
     field_0x2E0 = 0.0f;
     field_0x2E4 = false;
-    field_0x2E5 = false;
+    m_dashEffectRequested = false;
     field_0x2E8.Clear();
 }
 
@@ -135,8 +135,8 @@ GunRobot::~GunRobot() {
         delete m_weapon;
         m_weapon = 0;
     }
-    if (!m_effect.expired()) {
-        m_effect.lock()->RequestStop();
+    if (!m_dashEffect.expired()) {
+        m_dashEffect.lock()->RequestStop();
     }
 }
 
@@ -253,9 +253,8 @@ void GunRobot::SetupDisplay() {
         new EnemyWeapon(boost::weak_ptr<CharInfo>(GetCharInfo()), s_weaponKinds[GetWeaponType()]);
 }
 
-/* Aims and runs the weapon. While field_0x2E5 is clear, stops the effect at 0x2F0; when it is set
- * and no effect runs, starts effect 0x88 at the position with SE_EN030_GRBODASH. Clears the flag
- * each frame (names of the flag and effect inferred). */
+/* A dash request lasts one update. Keep the effect running while the motion
+ * renews the request and play the sound when launching a new effect. */
 void GunRobot::UpdateDisplay(float dt) {
     EnemyWalkerCommon::UpdateDisplay(dt);
     if (m_weapon != 0) {
@@ -264,50 +263,50 @@ void GunRobot::UpdateDisplay(float dt) {
         m_weapon->SetAlpha(GetAlpha());
         m_weapon->Update(dt);
     }
-    if (!field_0x2E5) {
-        if (!m_effect.expired()) {
-            m_effect.lock()->RequestStop();
+    if (!m_dashEffectRequested) {
+        if (!m_dashEffect.expired()) {
+            m_dashEffect.lock()->RequestStop();
         }
-    } else if (m_effect.expired()) {
-        m_effect = LaunchEnemyEffectFollowingTransform(&GetPosition(), &g_zeroVector, 0x88);
+    } else if (m_dashEffect.expired()) {
+        m_dashEffect = LaunchEnemyEffectFollowingTransform(&GetPosition(), &g_zeroVector, 0x88);
         PlaySound(SE_EN030_GRBODASH);
     }
-    field_0x2E5 = false;
+    m_dashEffectRequested = false;
 }
 
-void GunRobot::fn_801834D4() {
-    EnemyDispCommon::fn_801834D4();
+void GunRobot::PlayDeathEffect() {
+    EnemyDispCommon::PlayDeathEffect();
 }
 
 /* Fires the weapon on motion event 0x5000 with argument 2. */
-void GunRobot::fn_8019B408(EnemyMotionEventArg &event) {
-    EnemyDispCommon::fn_8019B408(event);
+void GunRobot::OnMotionEvent(EnemyMotionEventArg &event) {
+    EnemyDispCommon::OnMotionEvent(event);
     EnemyWeapon *weapon = m_weapon;
-    if (weapon != 0 && event.eventId == 0x5000 && static_cast<const int *>(event.payload)[0] == 2) {
+    if (weapon != 0 && event.eventId == EnemyMotionEventArg::MOTION_ATTRIBUTE &&
+        static_cast<const int *>(event.payload)[0] == 2) {
         weapon->field_0x0 = 0;
         weapon->Shoot();
     }
 }
 
-/* Event 14 shakes the camera, vibrates the pad and plays the landing sound. Event 13
- * plays the footstep sound. Event 25 sets field_0x2E5 when the robot is on the ground. */
-bool GunRobot::fn_8019B40C(UnkEnemyDispEvent_8019B40C *event) {
-    if (EnemyDispCommon::fn_8019B40C(event)) {
+/* The dash window requests the effect only while the robot is on the ground. */
+bool GunRobot::OnDisplayEvent(EnemyDisplayEvent *event) {
+    if (EnemyDispCommon::OnDisplayEvent(event)) {
         return true;
     }
-    switch (event->field_0x0) {
-    case 14:
+    switch (event->id) {
+    case EnemyDisplayEvent::GUN_ROBOT_LANDING:
         CameraManager::Instance()->StartShake(0.5f, SonicteamUSA::System::Camera::CAMERA_SHAKE_WEAK,
                                               0);
         fn_8034DE08(8, &GetPosition(), -2);
         PlaySound(SE_EN028_GRLANDING);
         return true;
-    case 13:
+    case EnemyDisplayEvent::GUN_ROBOT_FOOTSTEP:
         PlaySound(SE_EN029_GRFOOTSTEP);
         return true;
-    case 25:
+    case EnemyDisplayEvent::GUN_ROBOT_DASH:
         if (m_enemy->m_movement->IsOnGround()) {
-            field_0x2E5 = true;
+            m_dashEffectRequested = true;
         }
         return true;
     }
@@ -385,7 +384,7 @@ int GunRobot::GetDashMotion() const {
 
 /* Show the weapon immediately for AppearType 0. For other types, hide it outside
  * the boundary and count down field_0x2E0 while inside. The first countdown step
- * calls fn_801812C8 if the timer is still nonnegative. Show the weapon once the
+ * calls PlayAppearEffect if the timer is still nonnegative. Show the weapon once the
  * timer drops below zero and set the status flags to match. */
 void GunRobot::fn_801A7FA0() {
     if (m_setData.appearType != 0 || m_setData.appearType == 2) {
@@ -400,7 +399,7 @@ void GunRobot::fn_801A7FA0() {
         if ((field_0x2E0 -= GetDeltaTime()) >= 0.0f) {
             if (!field_0x2E4) {
                 field_0x2E4 = true;
-                fn_801812C8();
+                PlayAppearEffect();
             }
             if (m_weapon != 0) {
                 m_weapon->Hide();

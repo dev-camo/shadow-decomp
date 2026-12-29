@@ -283,9 +283,9 @@ void EggShadowAndroid::EndStatusUpdate(float dt) {
     m_hitByHomingAttack = false;
 }
 
-void EggShadowAndroid::fn_8019B408(EnemyMotionEventArg &event) {
-    EnemyDispCommon::fn_8019B408(event);
-    if (event.eventId == 0x5000) {
+void EggShadowAndroid::OnMotionEvent(EnemyMotionEventArg &event) {
+    EnemyDispCommon::OnMotionEvent(event);
+    if (event.eventId == EnemyMotionEventArg::MOTION_ATTRIBUTE) {
         // Unlike EggLastMech's handler, this one does not test the payload for null: it assumes
         // that the model's 0x5000 events carry one.
         const int *data = static_cast<const int *>(event.payload);
@@ -303,8 +303,8 @@ void EggShadowAndroid::fn_8019B408(EnemyMotionEventArg &event) {
 }
 
 /* Both paths return true, as in the original. */
-bool EggShadowAndroid::fn_8019B40C(UnkEnemyDispEvent_8019B40C *event) {
-    if (EnemyDispCommon::fn_8019B40C(event)) {
+bool EggShadowAndroid::OnDisplayEvent(EnemyDisplayEvent *event) {
+    if (EnemyDispCommon::OnDisplayEvent(event)) {
         return true;
     }
     return true;

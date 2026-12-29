@@ -190,7 +190,7 @@ void EnemyAIState_BkNinjaAI_WaitWarp::Update() {
     m_ai->m_enemy->m_display->SetRootMotionEnabled(false);
     switch (m_ai->m_step) {
     case 0:
-        m_ai->m_enemy->m_display->fn_801812C8();
+        m_ai->m_enemy->m_display->PlayAppearEffect();
         m_ai->m_step++;
     case 1:
         if (m_ai->m_timer.IsExpired()) {
@@ -259,7 +259,7 @@ void EnemyAIState_BkNinjaAI_MoveDisappear::Update() {
         }
         break;
     case 1:
-        m_ai->m_enemy->m_display->fn_801812C8();
+        m_ai->m_enemy->m_display->PlayAppearEffect();
         m_ai->m_step++;
     case 2:
         if (m_ai->m_timer.IsExpired()) {
@@ -294,7 +294,7 @@ void EnemyAIState_BkNinjaAI_AppearHome::Update() {
     m_ai->m_enemy->m_display->SetRootMotionEnabled(false);
     switch (m_ai->m_step) {
     case 0:
-        m_ai->m_enemy->m_display->fn_801812C8();
+        m_ai->m_enemy->m_display->PlayAppearEffect();
         m_ai->m_step++;
     case 1:
         if (m_ai->m_timer.IsExpired()) {
