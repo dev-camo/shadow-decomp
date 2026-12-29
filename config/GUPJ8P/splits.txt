@@ -2876,7 +2876,7 @@ Game/GunSoldier.cpp:
 	.sbss       start:0x805EFCD0 end:0x805EFCE0
 	.sdata2     start:0x805F5B88 end:0x805F5CD0
 
-Game/fn_801989D4.cpp:
+Game/SoldierCommonBase.cpp:
 	.text       start:0x80198D54 end:0x80198F60
 	.sdata2     start:0x805F5CD0 end:0x805F5CD8
 

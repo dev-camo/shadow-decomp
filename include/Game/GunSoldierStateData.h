@@ -42,6 +42,8 @@ struct SoldierSetData : public EnemySetData {
 
     /* 0x1C */ int haveShield;
     /* 0x20 */ int weaponType;
+    // The placement tables use signed words. Each soldier has its own AppearType
+    // and WaitType labels, including different meanings for wait type 0.
     /* 0x24 */ int appearType;
     /* 0x28 */ int pos0WaitType;
     /* 0x2C */ float pos0WaitSec;

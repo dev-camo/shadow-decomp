@@ -30,17 +30,17 @@ void EnemyAIState_SoldierCommonAI_WaitAction_Moving::SetOwner(EnemyBaseAI *ai) {
 }
 
 SoldierCommonAI::SoldierCommonAI() {
-    field_0x78 = dynamic_cast<SoldierCommonBase *>(m_enemy->m_display);
+    m_soldier = dynamic_cast<SoldierCommonBase *>(m_enemy->m_display);
 }
 
-Vector3 SoldierCommonAI::fn_801892E0() {
+Vector3 SoldierCommonAI::GetHomeDirection() {
     Vector3 forward(0.0f, 0.0f, -1.0f);
     forward = RotateY(forward, m_enemy->GetHomeRotation().y);
     return forward;
 }
 
 void EnemyAIState_SoldierCommonAI_WaitAction_Standing::Enter() {
-    m_ai->field_0x78->field_0x280 = 0;
+    m_ai->m_soldier->m_waitPointIndex = WAIT_ACT_POS0;
     m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017EE98(), true);
     m_ai->m_enemy->SetDestination(m_ai->m_enemy->GetHomePosition());
     m_ai->m_step = 0;
@@ -57,7 +57,7 @@ void EnemyAIState_SoldierCommonAI_WaitAction_Standing::Update() {
     case 1:
         if (m_ai->m_enemy->TurnToDesiredYaw()) {
             m_ai->m_enemy->m_status->fn_8017B61C(
-                m_ai->field_0x78->fn_8018D6E4(m_ai->field_0x78->field_0x280), true);
+                m_ai->m_soldier->GetWaitActMotion(m_ai->m_soldier->m_waitPointIndex), true);
             m_ai->m_timer.Set(5.0f);
             m_ai->m_step++;
         }
@@ -73,7 +73,7 @@ void EnemyAIState_SoldierCommonAI_WaitAction_Standing::Update() {
     case 3:
         if (m_ai->m_timer.IsExpired() || m_ai->m_enemy->m_status->fn_8017B700()) {
             m_ai->m_enemy->m_status->fn_8017B61C(
-                m_ai->field_0x78->fn_8018D6E4(m_ai->field_0x78->field_0x280), true);
+                m_ai->m_soldier->GetWaitActMotion(m_ai->m_soldier->m_waitPointIndex), true);
             m_ai->m_timer.Set(5.0f);
             m_ai->m_step--;
         }
@@ -90,31 +90,20 @@ void EnemyAIState_SoldierCommonAI_WaitAction_Moving::Enter() {
     m_ai->m_step = 0;
     m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017EE98(), true);
     m_ai->m_enemy->m_display->SetRootMotionEnabled(false);
-    switch (m_ai->field_0x78->fn_8018D694()) {
-    case 3:
-        m_ai->field_0x78->field_0x280 = 3;
+    switch (m_ai->m_soldier->GetWaitActMoveType()) {
+    case WAIT_ACT_MOVE_RANDOM:
+        m_ai->m_soldier->m_waitPointIndex = WAIT_ACT_RANDOM_POS;
         break;
-    case 1:
-    case 2:
-        m_ai->field_0x78->field_0x280 = 1;
+    case WAIT_ACT_MOVE_LINEAR:
+    case WAIT_ACT_MOVE_TRIANGLE:
+        m_ai->m_soldier->m_waitPointIndex = WAIT_ACT_POS1;
         break;
     default:
-        m_ai->field_0x78->field_0x280 = 0;
+        m_ai->m_soldier->m_waitPointIndex = WAIT_ACT_POS0;
         break;
     }
-    // Matching workaround: index is declared before base and assigned after base is loaded. With
-    // `SoldierCommonBase *base = m_ai->field_0x78; int index = base->field_0x280;` the two locals
-    // swap registers (base in r30 and index in r29, where the original has r29 and r30): 6 words
-    // differ in this function (0x80188E10, USA) and 6 in the same tail of Update (0x801887E4),
-    // register colouring only, in USA, Japan and PAL. Revisit if another form of this tail is
-    // found.
-    int index;
-    SoldierCommonBase *base = m_ai->field_0x78;
-    index = base->field_0x280;
-    if (index == 3) {
-        base->fn_80198B5C();
-    }
-    m_ai->m_enemy->SetDestination(base->field_0x288[index].field_0x0);
+    m_ai->m_enemy->SetDestination(
+        m_ai->m_soldier->GetWaitActPosition(m_ai->m_soldier->GetWaitPointIndex()));
 }
 
 void EnemyAIState_SoldierCommonAI_WaitAction_Moving::Update() {
@@ -161,48 +150,44 @@ void EnemyAIState_SoldierCommonAI_WaitAction_Moving::Update() {
         break;
     case 2: {
         m_ai->m_enemy->m_display->SetRootMotionScale(0.2f);
-        const Vector3 &front = m_ai->fn_801892E0();
+        const Vector3 &front = m_ai->GetHomeDirection();
         if (m_ai->m_turnControl.TurnYawToDirection(front)) {
             m_ai->m_step = 3;
             m_ai->m_enemy->m_status->fn_8017B61C(
-                m_ai->field_0x78->fn_8018D6E4(m_ai->field_0x78->field_0x280), true);
-            m_ai->m_timer.Set(m_ai->field_0x78->fn_80188DF4(m_ai->field_0x78->fn_80188E04()));
+                m_ai->m_soldier->GetWaitActMotion(m_ai->m_soldier->m_waitPointIndex), true);
+            m_ai->m_timer.Set(
+                m_ai->m_soldier->GetWaitActTime(m_ai->m_soldier->GetWaitPointIndex()));
             m_ai->m_enemy->m_display->SetRootMotionEnabled(true);
         }
         break;
     }
     case 3:
         if (m_ai->m_timer.IsExpired()) {
-            switch (m_ai->field_0x78->fn_8018D694()) {
-            case 1:
-                if (m_ai->field_0x78->field_0x280 == 1) {
-                    m_ai->field_0x78->field_0x280 = 0;
+            switch (m_ai->m_soldier->GetWaitActMoveType()) {
+            case WAIT_ACT_MOVE_LINEAR:
+                if (m_ai->m_soldier->m_waitPointIndex == WAIT_ACT_POS1) {
+                    m_ai->m_soldier->m_waitPointIndex = WAIT_ACT_POS0;
                 } else {
-                    m_ai->field_0x78->field_0x280 = 1;
+                    m_ai->m_soldier->m_waitPointIndex = WAIT_ACT_POS1;
                 }
                 break;
-            case 2:
-                if (m_ai->field_0x78->field_0x280 == 1) {
-                    m_ai->field_0x78->field_0x280 = 2;
-                } else if (m_ai->field_0x78->field_0x280 == 2) {
-                    m_ai->field_0x78->field_0x280 = 0;
+            case WAIT_ACT_MOVE_TRIANGLE:
+                if (m_ai->m_soldier->m_waitPointIndex == WAIT_ACT_POS1) {
+                    m_ai->m_soldier->m_waitPointIndex = WAIT_ACT_POS2;
+                } else if (m_ai->m_soldier->m_waitPointIndex == WAIT_ACT_POS2) {
+                    m_ai->m_soldier->m_waitPointIndex = WAIT_ACT_POS0;
                 } else {
-                    m_ai->field_0x78->field_0x280 = 1;
+                    m_ai->m_soldier->m_waitPointIndex = WAIT_ACT_POS1;
                 }
                 break;
             }
             m_ai->m_enemy->m_status->fn_8017B61C(m_ai->m_enemy->m_parameter->fn_8017EE98(), true);
-            int index;
-            SoldierCommonBase *base = m_ai->field_0x78;
-            index = base->field_0x280;
-            if (index == 3) {
-                base->fn_80198B5C();
-            }
-            m_ai->m_enemy->SetDestination(base->field_0x288[index].field_0x0);
+            m_ai->m_enemy->SetDestination(
+                m_ai->m_soldier->GetWaitActPosition(m_ai->m_soldier->GetWaitPointIndex()));
             m_ai->m_step = 0;
         } else if (m_ai->m_enemy->m_status->fn_8017B700()) {
             m_ai->m_enemy->m_status->fn_8017B61C(
-                m_ai->field_0x78->fn_8018D6E4(m_ai->field_0x78->field_0x280), true);
+                m_ai->m_soldier->GetWaitActMotion(m_ai->m_soldier->m_waitPointIndex), true);
         }
         break;
     }

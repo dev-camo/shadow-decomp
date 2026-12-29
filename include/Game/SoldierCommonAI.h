@@ -15,9 +15,8 @@ class SoldierCommonAI : public EnemyBaseAI {
   public:
     virtual ~SoldierCommonAI() {}
 
-    /* Returns the vector (0, 0, -1) turned about the y axis by the enemy's home yaw (behaviour from
-     * its body). */
-    Vector3 fn_801892E0();
+    // Forward (-Z) rotated by the home yaw, used when turning at a wait point.
+    Vector3 GetHomeDirection();
 
   protected:
     /* Requires the enemy to be bound already: constructed as the most-derived class it zeroes the
@@ -31,7 +30,7 @@ class SoldierCommonAI : public EnemyBaseAI {
     /* 0x74 */ unsigned char field_0x74[0x4];
     // The constructor (0x80189350) stores a dynamic_cast of the enemy's display component to
     // SoldierCommonBase here.
-    /* 0x78 */ SoldierCommonBase *field_0x78;
+    /* 0x78 */ SoldierCommonBase *m_soldier;
 
   private:
     // Copying is disabled for the same reason as in EnemyBaseAI.

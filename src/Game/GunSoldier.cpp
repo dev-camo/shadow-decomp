@@ -249,46 +249,44 @@ template <class T> inline void Clamp(T &value, T minimum, T maximum) {
     }
 }
 
-/* Reads the placement parameters and clamps them to their table ranges from HaveShield on.
- * After setting up the records, restores the condition saved with the owner. HINSHI forces
- * appear type 5. NORMAL and RECOVERED turn type 5 into 0, and RECOVERED sets m_recovered.
- * On first use the condition comes from the placement. A defeated soldier loses its shield
- * and weapon. Appear type 4 adds the offset to the position. */
+/* A saved condition decides whether the soldier starts down, regardless of the
+ * placement. If down, HaveShield selects the motion direction and the soldier
+ * carries neither a shield nor a weapon. OFFSETPOS adds the position 1 offset. */
 void GunSoldierBase::fn_8019B360(SetAdapter *owner) {
     TEnemySetBase::fn_8019B360(owner);
     owner->GetParams(&m_parameters, sizeof(m_parameters));
     Clamp(m_parameters.haveShield, 0, 1);
     Clamp(m_parameters.weaponType, 0, 6);
-    Clamp(m_parameters.appearType, 0, 5);
+    Clamp<int>(m_parameters.appearType, APPEAR_STAND, APPEAR_HINSHI);
     Clamp(m_parameters.pos0WaitSec, 0.0f, 65536.0f);
     Clamp(m_parameters.pos0MoveSpeedRatio, 0.0f, 65536.0f);
-    Clamp(m_parameters.pos0WaitType, 0, 3);
+    Clamp<int>(m_parameters.pos0WaitType, WAIT_RADIO_CONTACT, WAIT_KAMAE);
     Clamp(m_parameters.pos1X, -65536.0f, 65536.0f);
     Clamp(m_parameters.pos1Z, -65536.0f, 65536.0f);
     Clamp(m_parameters.pos1WaitSec, 0.0f, 65536.0f);
     Clamp(m_parameters.pos1MoveSpeedRatio, 0.0f, 65536.0f);
-    Clamp(m_parameters.pos1WaitType, 0, 3);
+    Clamp<int>(m_parameters.pos1WaitType, WAIT_RADIO_CONTACT, WAIT_KAMAE);
     Clamp(m_parameters.pos2X, -65536.0f, 65536.0f);
     Clamp(m_parameters.pos2Z, -65536.0f, 65536.0f);
     Clamp(m_parameters.pos2WaitSec, 0.0f, 65536.0f);
     Clamp(m_parameters.pos2MoveSpeedRatio, 0.0f, 65536.0f);
-    Clamp(m_parameters.pos2WaitType, 0, 3);
-    fn_801989D4(m_parameters, GetHomePosition());
+    Clamp<int>(m_parameters.pos2WaitType, WAIT_RADIO_CONTACT, WAIT_KAMAE);
+    SetupWaitPoints(m_parameters, GetHomePosition());
 
     if (owner->m_adapterState != 0) {
         STemporaryData *data = static_cast<STemporaryData *>(owner->m_adapterState);
         if (data != 0) {
             if (data->state == STemporaryData::NORMAL) {
-                if (field_0x274 == 5) {
-                    field_0x274 = 0;
+                if (m_appearType == APPEAR_HINSHI) {
+                    m_appearType = APPEAR_STAND;
                 }
             } else if (data->state == STemporaryData::HINSHI) {
-                if (field_0x274 != 5) {
-                    field_0x274 = 5;
+                if (m_appearType != APPEAR_HINSHI) {
+                    m_appearType = APPEAR_HINSHI;
                 }
             } else if (data->state == STemporaryData::RECOVERED) {
-                if (field_0x274 == 5) {
-                    field_0x274 = 0;
+                if (m_appearType == APPEAR_HINSHI) {
+                    m_appearType = APPEAR_STAND;
                 }
                 m_recovered = true;
             }
@@ -296,19 +294,19 @@ void GunSoldierBase::fn_8019B360(SetAdapter *owner) {
     } else {
         STemporaryData *data = new STemporaryData();
         if (data != 0) {
-            if (field_0x274 == 5) {
+            if (m_appearType == APPEAR_HINSHI) {
                 data->state = STemporaryData::HINSHI;
             }
             owner->SetState(data);
         }
     }
-    if (field_0x274 == 5) {
+    if (m_appearType == APPEAR_HINSHI) {
         field_0x357 = m_hasShield ? 1 : 0;
         m_hasShield = false;
-        field_0x278 = 0;
+        m_weaponType = 0;
         m_parameters.weaponType = 0;
     }
-    if (field_0x274 == 4) {
+    if (m_appearType == APPEAR_OFFSET) {
         GetPosition().x += m_parameters.pos1X;
         GetPosition().y += m_parameters.pos1WaitSec;
         GetPosition().z += m_parameters.pos1Z;
@@ -318,7 +316,7 @@ void GunSoldierBase::fn_8019B360(SetAdapter *owner) {
 /* Outside the boundary in appear type OFFSETPOS (4) the weapon is put away and the enemy turns
  * inactive; otherwise the weapon is readied and the enemy turns active (as in BkGiant). */
 void GunSoldierBase::fn_801A7FA0() {
-    if (field_0x274 == 4 && !IsInBoundary(m_control->GetTargetPosition())) {
+    if (m_appearType == APPEAR_OFFSET && !IsInBoundary(m_control->GetTargetPosition())) {
         if (m_weapon != 0) {
             m_weapon->Hide();
         }
@@ -345,7 +343,7 @@ void GunSoldierBase::CreateRender() {
 
 void GunSoldierBase::fn_801A9138() {
     EnemyStatusCommon::fn_801A9138();
-    if (field_0x274 == 5) {
+    if (m_appearType == APPEAR_HINSHI) {
         m_hp = 0.0f;
         m_deadFlag.Reset(true);
         /* In USA (GUPE8P) the base call above creates the targets. Japan (GUPJ8P)
@@ -384,10 +382,10 @@ void GunSoldierBase::fn_801A84DC() {
         m_weapon->Drop(velocity);
         delete m_weapon;
         m_weapon = 0;
-        field_0x278 = 0;
+        m_weaponType = 0;
     }
-    if (field_0x274 != 5) {
-        field_0x274 = 5;
+    if (m_appearType != APPEAR_HINSHI) {
+        m_appearType = APPEAR_HINSHI;
         PlayVoice(SE_EN014_GUNVOICE2);
     }
     SetMissionTargetVisible(false);
@@ -395,7 +393,7 @@ void GunSoldierBase::fn_801A84DC() {
 
 void GunSoldierBase::fn_801A84D8() {
     m_recovered = true;
-    field_0x274 = 0;
+    m_appearType = APPEAR_STAND;
     SetMissionTargetVisible(true);
 }
 
@@ -403,7 +401,7 @@ void GunSoldierBase::fn_801A84D8() {
  * and allow it to take damage without attacking. */
 void GunSoldierBase::fn_801A8CE8() {
     EnemyStatusCommon::fn_801A8CE8();
-    if (field_0x274 == 5) {
+    if (m_appearType == APPEAR_HINSHI) {
 #if !defined(VERSION_GUPE8P)
         if (m_targets) {
             m_targets->Disable();
@@ -435,7 +433,7 @@ void GunSoldierBase::UpdateDisplay(float dt) {
     EnemyWalkerCommon::UpdateDisplay(dt);
     if (IsInBoundary(m_control->GetTargetPosition())) {
         if (!m_targetInBoundary) {
-            if (field_0x274 == 5) {
+            if (m_appearType == APPEAR_HINSHI) {
                 m_voice.RequestOnce(Voice::SLOT_HINSHI);
             } else if (m_recovered) {
                 m_voice.RequestOnce(Voice::SLOT_RECOVERED);
@@ -447,12 +445,12 @@ void GunSoldierBase::UpdateDisplay(float dt) {
     } else {
         if (!m_waitVoiceRequested &&
             GetDistanceSquared(m_control->GetTargetPosition()) < s_reactRangeSquared &&
-            field_0x274 != 5) {
-            int waitType = field_0x288[field_0x280].field_0x14;
-            if (waitType == 0) {
+            m_appearType != APPEAR_HINSHI) {
+            int waitType = m_waitPoints[m_waitPointIndex].waitType;
+            if (waitType == WAIT_RADIO_CONTACT) {
                 m_waitVoiceRequested = true;
                 m_voice.RequestOnce(Voice::SLOT_RADIO_CONTACT);
-            } else if (waitType == 1) {
+            } else if (waitType == WAIT_ATTACK) {
                 m_waitVoiceRequested = true;
                 m_voice.RequestOnce(Voice::SLOT_ATTACK);
             }
@@ -491,7 +489,7 @@ bool GunSoldierBase::OnDisplayEvent(EnemyDisplayEvent *event) {
     }
     switch (event->id) {
     case EnemyDisplayEvent::GUN_SOLDIER_STUMBLE:
-        if (field_0x274 == 5) {
+        if (m_appearType == APPEAR_HINSHI) {
             PlaySound(SE_EN006_GSTUMBLEDOWN);
         }
         break;
@@ -507,10 +505,8 @@ bool GunSoldierBase::OnDisplayEvent(EnemyDisplayEvent *event) {
     return true;
 }
 
-/* The remaining EnemyParaFunc overrides (behaviour from their bodies; names are the slots'
- * placeholders). field_0x278 is the weapon type (0 none, 1-6 index s_weaponKinds; see
- * SoldierCommonBase::fn_801989D4), m_hasShield the HaveShield flag (placement with an offset is
- * AppearType 4, field_0x274 == 4) and field_0x344 the attack choice the AI records. */
+/* Weapon type 0 means no weapon. Types 1 to 6 index s_weaponKinds. The AI
+ * records its attack choice in field_0x344. */
 float GunSoldierBase::GetMaxHp() const {
     return EnemyParamCommon::GetMaxHp();
 }
@@ -627,43 +623,41 @@ int GunSoldierBase::fn_8019B4D8() {
     return 33;
 }
 
-/* The value for record field_0x288[index] by its field_0x14 (behaviour from the body). */
-int GunSoldierBase::fn_8018D6E4(int index) {
+int GunSoldierBase::GetWaitActMotion(WaitActPointIndex index) {
     int result = 0;
-    switch (field_0x288[index].field_0x14) {
-    case 0:
+    switch (m_waitPoints[index].waitType) {
+    case WAIT_RADIO_CONTACT:
         result = 6;
         break;
-    case 1:
+    case WAIT_ATTACK:
         result = m_parameter->fn_8017FA78();
         break;
-    case 2:
+    case WAIT_HIDE:
         result = 34;
         break;
-    case 3:
+    case WAIT_KAMAE:
         result = fn_8017E14C();
         break;
     }
     return result;
 }
 
-/* AI states 1 to 3 give 1 to 3; states 0, 4 and 5 (defeated) give 0. */
-int GunSoldierBase::fn_8018D694() {
-    int result = 0;
-    switch (field_0x274) {
-    case 0:
+WaitActMoveType GunSoldierBase::GetWaitActMoveType() {
+    WaitActMoveType result = WAIT_ACT_MOVE_STAND;
+    switch (m_appearType) {
+    case APPEAR_STAND:
         break;
-    case 1:
-        result = 1;
+    case APPEAR_LINEAR_MOVE:
+        result = WAIT_ACT_MOVE_LINEAR;
         break;
-    case 2:
-        result = 2;
+    case APPEAR_TRIANGLE_MOVE:
+        result = WAIT_ACT_MOVE_TRIANGLE;
         break;
-    case 3:
-        result = 3;
+    case APPEAR_RANDOM_MOVE:
+        result = WAIT_ACT_MOVE_RANDOM;
         break;
-    case 4:
-    case 5:
+    case APPEAR_OFFSET:
+    case APPEAR_HINSHI:
         break;
     }
     return result;
@@ -674,7 +668,7 @@ int GunSoldierBase::fn_8018D694() {
  * except dashes damage the shield. At zero HP it detaches. The last check records whether
  * to use the front damage motion (field_0x357). */
 void GunSoldierBase::fn_801A8020(AttackCallbackParam *param) {
-    if (field_0x274 == 5) {
+    if (m_appearType == APPEAR_HINSHI) {
         return;
     }
     m_recovered = false;
@@ -743,7 +737,7 @@ void GunSoldier::SaveState() {
     if (data == 0) {
         return;
     }
-    if (field_0x274 == 5) {
+    if (m_appearType == APPEAR_HINSHI) {
         data->state = STemporaryData::HINSHI;
     } else if (m_recovered) {
         data->state = STemporaryData::RECOVERED;
@@ -786,16 +780,16 @@ static char s_label[0x80];
  * (position 2's only for TRIANGLE_MOVE), STAND names position 0's wait type Stnd_..., and the
  * entries an appear type does not use get an empty label. */
 const char *GetGunSoldierParamLabel(GadgetParamCursor *cursor) {
-    static int s_appearType = 0;
+    static int s_appearType = GunSoldierBase::APPEAR_STAND;
     switch (cursor->m_index) {
     case 7:
-        if (s_appearType != 5) {
+        if (s_appearType != GunSoldierBase::APPEAR_HINSHI) {
             return cursor->m_params[cursor->m_index].name;
         }
         sprintf(s_label, "MotDir : %s", cursor->m_value != 0 ? "Lower" : "Upper");
         return s_label;
     case 8:
-        if (s_appearType == 5) {
+        if (s_appearType == GunSoldierBase::APPEAR_HINSHI) {
             break;
         }
         return s_weaponLabels[cursor->m_value];
@@ -803,69 +797,78 @@ const char *GetGunSoldierParamLabel(GadgetParamCursor *cursor) {
         s_appearType = cursor->m_value;
         return s_appearTypeLabels[cursor->m_value];
     case 10:
-        if (s_appearType == 3) {
+        if (s_appearType == GunSoldierBase::APPEAR_RANDOM_MOVE) {
             sprintf(s_label, "Rand_%s", s_waitTypeLabels[cursor->m_value]);
-        } else if (s_appearType == 1 || s_appearType == 2) {
+        } else if (s_appearType == GunSoldierBase::APPEAR_LINEAR_MOVE ||
+                   s_appearType == GunSoldierBase::APPEAR_TRIANGLE_MOVE) {
             sprintf(s_label, "Pos0_%s", s_waitTypeLabels[cursor->m_value]);
         } else {
             sprintf(s_label, "Stnd_%s", s_waitTypeLabels[cursor->m_value]);
         }
         return s_label;
     case 11:
-        if (s_appearType == 1 || s_appearType == 2 || s_appearType == 3) {
+        if (s_appearType == GunSoldierBase::APPEAR_LINEAR_MOVE ||
+            s_appearType == GunSoldierBase::APPEAR_TRIANGLE_MOVE ||
+            s_appearType == GunSoldierBase::APPEAR_RANDOM_MOVE) {
             return cursor->m_params[cursor->m_index].name;
         }
         break;
     case 12:
-        if (s_appearType == 3) {
+        if (s_appearType == GunSoldierBase::APPEAR_RANDOM_MOVE) {
             return "Rand_MoveSpeedRatio";
         }
-        if (s_appearType == 1 || s_appearType == 2) {
+        if (s_appearType == GunSoldierBase::APPEAR_LINEAR_MOVE ||
+            s_appearType == GunSoldierBase::APPEAR_TRIANGLE_MOVE) {
             return "Pos0_MoveSpeedRatio";
         }
         break;
     case 13:
     case 14:
-        if (s_appearType == 1 || s_appearType == 2 || s_appearType == 4) {
+        if (s_appearType == GunSoldierBase::APPEAR_LINEAR_MOVE ||
+            s_appearType == GunSoldierBase::APPEAR_TRIANGLE_MOVE ||
+            s_appearType == GunSoldierBase::APPEAR_OFFSET) {
             return cursor->m_params[cursor->m_index].name;
         }
         break;
     case 15:
-        if (s_appearType == 1 || s_appearType == 2) {
+        if (s_appearType == GunSoldierBase::APPEAR_LINEAR_MOVE ||
+            s_appearType == GunSoldierBase::APPEAR_TRIANGLE_MOVE) {
             sprintf(s_label, "Pos1_%s", s_waitTypeLabels[cursor->m_value]);
             return s_label;
         }
         break;
     case 16:
-        if (s_appearType == 3) {
+        if (s_appearType == GunSoldierBase::APPEAR_RANDOM_MOVE) {
             return "RandomMoveRange";
         }
-        if (s_appearType == 4) {
+        if (s_appearType == GunSoldierBase::APPEAR_OFFSET) {
             return "Pos1_Y";
         }
-        if (s_appearType == 1 || s_appearType == 2) {
+        if (s_appearType == GunSoldierBase::APPEAR_LINEAR_MOVE ||
+            s_appearType == GunSoldierBase::APPEAR_TRIANGLE_MOVE) {
             return cursor->m_params[cursor->m_index].name;
         }
         break;
     case 17:
-        if (s_appearType == 1 || s_appearType == 2) {
+        if (s_appearType == GunSoldierBase::APPEAR_LINEAR_MOVE ||
+            s_appearType == GunSoldierBase::APPEAR_TRIANGLE_MOVE) {
             return cursor->m_params[cursor->m_index].name;
         }
         break;
     case 18:
     case 19:
     case 21:
-        if (s_appearType == 2) {
+        if (s_appearType == GunSoldierBase::APPEAR_TRIANGLE_MOVE) {
             return cursor->m_params[cursor->m_index].name;
         }
         break;
     case 22:
-        if (s_appearType == 2) {
+        if (s_appearType == GunSoldierBase::APPEAR_TRIANGLE_MOVE) {
             return cursor->m_params[cursor->m_index].name;
         }
         break;
     case 20:
-        if (s_appearType == 2) {
+        if (s_appearType == GunSoldierBase::APPEAR_TRIANGLE_MOVE) {
             sprintf(s_label, "Pos2_%s", s_waitTypeLabels[cursor->m_value]);
             return s_label;
         }

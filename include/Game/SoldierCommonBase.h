@@ -2,28 +2,29 @@
 #define GAME_SOLDIERCOMMONBASE_H
 
 #include "Game/EnemyWalkerCommon.h"
+#include "Game/WaitActTypes.h"
 #include "Game/Geometry.h"
 #include "layout_check.h"
 
 struct SoldierSetData;
 
-/* One of the four records at SoldierCommonBase::field_0x288 (placeholder name; the original type
- * name is unknown). */
-struct UnkSoldierEntry_8018EE4C {
+/* Point 0 is home. Points 1 and 2 use placement offsets. The random point has
+ * its own position but copies point 0's wait settings. Names are inferred. */
+struct SoldierWaitPoint {
     /* The DOL keeps the BkSoldier file's copy (USA (GUPE8P) 0x8018EE4C). */
-    UnkSoldierEntry_8018EE4C() {
-        field_0x0.Clear();
-        field_0xC = 0.0f;
-        field_0x10 = 0.0f;
-        field_0x14 = 0;
+    SoldierWaitPoint() {
+        position.Clear();
+        waitSec = 0.0f;
+        moveSpeedRatio = 0.0f;
+        waitType = 0;
     }
 
-    /* 0x00 */ Vector3 field_0x0;
-    /* 0x0C */ float field_0xC;
-    /* 0x10 */ float field_0x10;
-    /* 0x14 */ int field_0x14;
+    /* 0x00 */ Vector3 position;
+    /* 0x0C */ float waitSec;
+    /* 0x10 */ float moveSpeedRatio;
+    /* 0x14 */ int waitType;
 };
-CHECK_SIZEOF(UnkSoldierEntry_8018EE4C, 0x18);
+CHECK_SIZEOF(SoldierWaitPoint, 0x18);
 
 /* Original RTTI name; BkSoldierBase and GunSoldier::GunSoldierBase derive from it. Its members
  * follow EnemyWalkerCommon's and its constructor (0x8018ED74) initialises them. Its vtable
@@ -37,52 +38,63 @@ class SoldierCommonBase : public EnemyWalkerCommon {
      * 0x805316AC on). */
     SoldierCommonBase(EnemyKind kind) : EnemyWalkerCommon(kind) {
         m_hasShield = false;
-        field_0x274 = 0;
-        field_0x278 = 0;
-        field_0x27C = 0;
-        field_0x280 = 0;
-        field_0x284 = 0.0f;
+        m_appearType = 0;
+        m_weaponType = 0;
+        m_waitActMoveType = WAIT_ACT_MOVE_STAND;
+        m_waitPointIndex = WAIT_ACT_POS0;
+        m_randomMoveRange = 0.0f;
     }
     virtual ~SoldierCommonBase() {}
-    /* Returns an int for the record field_0x288[index] (the BkSoldierBase and GunSoldierBase
-     * implementations switch on the record's field_0x14). This slot and the next one are named
-     * after BkSoldierBase's implementations. */
-    virtual int fn_8018D6E4(int index) = 0;
-    /* Returns 0 to 3, derived from field_0x274 in both implementations; fn_801989D4 stores it in
-     * field_0x27C and selects by it the records it sets up. */
-    virtual int fn_8018D694() = 0;
+    /* The two slots parallel EnemyWalker. In PS2 SLUS-21261 the motion functions
+     * mask the index to a byte at 0x379AF4 and 0x37DBA4. SetupWaitPoints stores the
+     * move type as a byte at 0x405A88 and Moving::Enter stores the index at
+     * 0x3FF96C. GameCube uses a word for each. */
+    virtual int GetWaitActMotion(WaitActPointIndex index) = 0;
+    virtual WaitActMoveType GetWaitActMoveType() = 0;
 
-    void fn_801989D4(const SoldierSetData &parameters, const Vector3 &position);
-    void fn_80198B5C();
-    /* WaitAction_Moving::Update nests these calls in SetTimer. The compiler emits
-     * both bodies immediately after Update (USA 0x80188DF4 and 0x80188E04), before the empty
-     * EnemyDispFunc slot at 0x80188E0C. The index is unchecked. The constructor initializes
-     * field_0x280 at 0x8018EE30 and the waiting states keep it in the range 0 to 3. */
-    float fn_80188DF4(int index) {
-        return field_0x288[index].field_0xC;
+    void SetupWaitPoints(const SoldierSetData &parameters, const Vector3 &position);
+    void SetRandomWaitPosition();
+
+    /* PS2 SLUS-21261 keeps this helper at 0x3FF800. Moving::Enter and Update pass
+     * the current index and use the returned address as the source of the destination
+     * vector. GameCube inlines both calls. The name and reference type are inferred. */
+    const Vector3 &GetWaitActPosition(WaitActPointIndex index) {
+        if (index == WAIT_ACT_RANDOM_POS) {
+            SetRandomWaitPosition();
+        }
+        return m_waitPoints[index].position;
     }
-    int fn_80188E04() {
-        return field_0x280;
+
+    /* Moving::Update sets its timer from the current point. The time and index
+     * getters follow Update in USA (GUPE8P) at 0x80188DF4 and 0x80188E04.
+     * In PS2 SLUS-21261 they are at 0x3FF860 and 0x3FF880. Only the calls to
+     * GetWaitActTime and GetWaitActPosition use the index getter there. */
+    float GetWaitActTime(WaitActPointIndex index) {
+        return m_waitPoints[index].waitSec;
     }
-    /* fn_801989D4 copies the weapon type from the placement parameters.
+    WaitActPointIndex GetWaitPointIndex() {
+        return m_waitPointIndex;
+    }
+    /* SetupWaitPoints copies the weapon type from the placement parameters.
      * Matching workaround: this inline getter and its name are inferred. In SetupDisplay,
      * BkSoldierBase and GunSoldierBase load the type before building the first EnemyWeapon
      * argument (USA (GUPE8P) 0x8018DD7C before 0x8018DD88 and 0x80197C3C before 0x80197C48).
      * Reading the field directly moves the load after those calls. Revisit if a build retains
      * the getter. */
     int GetWeaponType() const {
-        return field_0x278;
+        return m_weaponType;
     }
 
-    /* Set from HaveShield before the model is built. A hit that breaks the shield clears it. */
+    /* Copied from HaveShield. GUN's HINSHI uses that setting for the motion direction
+     * and clears the flag. Breaking a shield also clears it. */
     /* 0x270 */ bool m_hasShield;
-    /* 0x274 */ int field_0x274;
-    /* 0x278 */ int field_0x278;
-    /* 0x27C */ int field_0x27C;
-    // Index into field_0x288, set by the SoldierCommonAI WaitAction states.
-    /* 0x280 */ int field_0x280;
-    /* 0x284 */ float field_0x284;
-    /* 0x288 */ UnkSoldierEntry_8018EE4C field_0x288[4];
+    // The tables disagree on appear type 5 (WARP or HINSHI) and on weapon types.
+    /* 0x274 */ int m_appearType;
+    /* 0x278 */ int m_weaponType;
+    /* 0x27C */ WaitActMoveType m_waitActMoveType;
+    /* 0x280 */ WaitActPointIndex m_waitPointIndex;
+    /* 0x284 */ float m_randomMoveRange;
+    /* 0x288 */ SoldierWaitPoint m_waitPoints[4];
 };
 CHECK_SIZEOF(SoldierCommonBase, 0x2EC);
 

@@ -19,8 +19,7 @@ class GunSoldierAI : public SoldierCommonAI {
     virtual void fn_8019CCB4();
     virtual void fn_8019CB4C();
 
-    /* Enters the ChaseTarget state when field_0x7C->field_0x278 is 0 or 1 and the Attack state
-     * otherwise. */
+    /* Weapon types 0 and 1 select ChaseTarget. The others select Attack. */
     void fn_80187DEC();
 
   protected:
@@ -33,7 +32,7 @@ class GunSoldierAI : public SoldierCommonAI {
   public:
     // The constructor stores a dynamic_cast of the enemy's display component to GunSoldierBase
     // here.
-    /* 0x7C */ GunSoldierBase *field_0x7C;
+    /* 0x7C */ GunSoldierBase *m_gunSoldier;
 };
 CHECK_SIZEOF(GunSoldierAI, 0x84);
 

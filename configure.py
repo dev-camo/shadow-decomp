@@ -1468,7 +1468,7 @@ config.libs = [
             # vtables that both compile and leaves the space of the others empty here (0x730 bytes
             # at USA (GUPE8P) 0x805390D4).
             Object(Matching, "Game/GunSoldier.cpp", cflags=cflags_game_cpp),
-            Object(Matching, "Game/fn_801989D4.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/SoldierCommonBase.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/AttackObject.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/EnemyWalkerAI.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/Enemy.cpp", cflags=cflags_guarded),

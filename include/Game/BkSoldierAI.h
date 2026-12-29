@@ -13,8 +13,8 @@ class BkSoldierAI : public SoldierCommonAI {
     virtual void fn_8019D428();
     virtual void fn_8019D278();
 
-    /* Enters the ChaseTarget state when field_0x80->field_0x278 is 0 or 1, the AttackVacuum
-     * state when it is 6 and the Attack state otherwise. */
+    /* Weapon types 0 and 1 select ChaseTarget, 6 selects AttackVacuum and the
+     * others select Attack. */
     void fn_801801AC();
 
   protected:
@@ -25,14 +25,13 @@ class BkSoldierAI : public SoldierCommonAI {
     BkSoldierAI();
 
   public:
-    // Set when fn_8019D428 first enters the AppearHome state (field_0x80->field_0x274 4 or 5), and
-    // by the Update of the WarpAppear state, which no code enters.
-    /* 0x7C */ bool field_0x7C;
+    // OFFSETPOS and WARP enter AppearHome only once. WarpAppear also sets this flag.
+    /* 0x7C */ bool m_appearanceStarted;
     // Set by the NearAttack state's Update when it repeats the attack; cleared by the next Update
     // and by Exit.
     /* 0x7D */ bool field_0x7D;
     // The constructor stores a dynamic_cast of the enemy's display component to BkSoldierBase here.
-    /* 0x80 */ BkSoldierBase *field_0x80;
+    /* 0x80 */ BkSoldierBase *m_bkSoldier;
 };
 CHECK_SIZEOF(BkSoldierAI, 0x88);
 
