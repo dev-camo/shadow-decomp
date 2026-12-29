@@ -217,11 +217,18 @@ Matrix34 GetAxisAngleMatrix(const Vector3 &axis, float angle);
 void SetAxisAngleMatrix(Matrix34 *matrix, const Vector3 &axis, float angle);
 
 typedef struct RwMatrixTag RwMatrix;
+typedef struct RwFrame RwFrame;
 /* Returns the RenderWare matrix as a Matrix34 whose columns are its right, up, at and pos vectors,
- * the reverse of ToRwMatrix (name inferred). The result by value is inferred: every caller in USA
- * (GUPE8P) passes the address of a stack slot as the first argument, except fn_802C8068, which
- * passes on the address it was given and so has the same code with either spelling. */
+ * the reverse of ToRwMatrix (name inferred). The result by value is supported by the North
+ * American Xbox release (0x27340), which returns the hidden result pointer in eax while callers
+ * pass the result slot and matrix pointer on the stack (cdecl); in USA (GUPE8P) every caller
+ * passes a stack slot, except ToMatrix34(RwFrame *), which forwards its own result pointer. */
 Matrix34 ToMatrix34(const RwMatrix *matrix);
+/* Returns the frame's local-to-world matrix (RwFrameGetLTM) as a Matrix34 (name inferred alongside
+ * ToMatrix34(const RwMatrix *); frame and its root must be non-null). The North American Xbox
+ * release places it right after ToMatrix34(const RwMatrix *) at 0x273F0 with the same cdecl
+ * return-by-value convention (ret; callers clean the stack). */
+Matrix34 ToMatrix34(RwFrame *frame);
 
 /* Splits vector into its part along onto (parallel) and the remainder (perpendicular); either
  * output may be null (name inferred). onto is assumed to be of unit length; it is not normalised.

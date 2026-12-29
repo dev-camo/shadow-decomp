@@ -393,7 +393,7 @@ void WeaponModel::Impl::initialize_frame(const WeaponModelDesc *desc) {
 
 void WeaponModel::Impl::UpdateFrames() {
     for (int i = 0; i < m_frameCount; ++i) {
-        m_frames[i].matrix = fn_802C8068(m_frames[i].frame);
+        m_frames[i].matrix = ToMatrix34(m_frames[i].frame);
     }
 }
 

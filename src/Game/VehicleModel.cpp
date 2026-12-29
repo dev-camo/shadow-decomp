@@ -490,7 +490,7 @@ void VehicleModel::Impl::CreateFrames(const VehicleModelDesc *desc) {
 void VehicleModel::Impl::UpdateFrames() {
     for (int i = 0; i < m_frameCount; i++) {
         if (m_frames[i].frame != 0) {
-            m_frames[i].matrix = fn_802C8068(m_frames[i].frame);
+            m_frames[i].matrix = ToMatrix34(m_frames[i].frame);
         }
     }
 }

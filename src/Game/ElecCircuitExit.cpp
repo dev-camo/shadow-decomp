@@ -14,8 +14,8 @@
 #include "rw/rwcore.h"
 #include "layout_check.h"
 
-/* fn_802C8068 precedes the gadget in this unit; its owning class and real (C++) link name are
- * unknown, so it keeps its placeholder name through C linkage. */
+/* ToMatrix34(RwFrame *) precedes ElecCircuitExit in this unit (USA (GUPE8P) 0x802C8068); the
+ * original file boundary at that function is not certain. */
 
 class ElecCircuitExit : public Gadget {
   public:
@@ -105,10 +105,9 @@ GadgetTypeInfo g_elecCircuitExitGadgetTypeInfo = {
     0,
 };
 
-/* Returns the frame's world matrix as a Matrix34. The return by value is inferred: its five
- * callers in USA (GUPE8P), in code that is not recovered yet, pass the address of a stack slot as
- * the first argument. */
-extern "C" Matrix34 fn_802C8068(RwFrame *frame) {
+/* Returns the frame's local-to-world matrix as a Matrix34 (behaviour from the body; name inferred
+ * alongside ToMatrix34(const RwMatrix *); frame and its root must be non-null). */
+Matrix34 ToMatrix34(RwFrame *frame) {
     RwMatrix *ltm = RwFrameGetLTM(frame);
     return ToMatrix34(ltm);
 }
