@@ -34,8 +34,8 @@ using Chao::CSD::CSceneList;
 using Chao::CSD::RCPtr;
 using Sonicteam::System::CreateStatic;
 using Sonicteam::System::Singleton;
-using Sonicteam::System::Peripheral::PAD_STATUS_DISCONNECTED;
 using Sonicteam::System::Peripheral::PadEntry;
+using Sonicteam::System::Peripheral::SAMPLE_STATUS_DISCONNECTED;
 using SonicteamUSA::System::Fade::FadeManager;
 
 namespace AdvReal {
@@ -645,12 +645,12 @@ void Phase::phaseImpl::RefreshHardModeNodes() {
 }
 
 /* Returns whether both pad entries of m_entries of GamePeripheral are set and their status is not
- * PAD_STATUS_DISCONNECTED (name inferred). */
+ * SAMPLE_STATUS_DISCONNECTED (name inferred). */
 bool Phase::phaseImpl::HasTwoPads() {
     unsigned int count = 0;
     for (unsigned int i = 0; i < 2; i++) {
         PadEntry *entry = GamePeripheralSingleton::Instance()->m_entries[i];
-        if (entry != NULL && entry->status != PAD_STATUS_DISCONNECTED) {
+        if (entry != NULL && entry->status != SAMPLE_STATUS_DISCONNECTED) {
             count++;
         }
     }

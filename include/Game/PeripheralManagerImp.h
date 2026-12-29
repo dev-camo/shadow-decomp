@@ -15,9 +15,9 @@ namespace System {
 namespace Peripheral {
 
 /* Inferred from the 16-byte stride in PadManager::Update and the stores in ManagerImpGc::Read.
- * Only PAD_STATUS_OK supplies a fresh sample. */
+ * Only SAMPLE_STATUS_OK supplies a fresh sample. */
 struct PadSample {
-    PadStatus status;
+    SampleStatus status;
     unsigned int buttons;
     short stick[2];
     short substick[2];
@@ -64,9 +64,11 @@ class IMouseManagerImp {
 };
 CHECK_SIZEOF(IMouseManagerImp, 0x4);
 
-/* Names inferred from the pad adapter. Toggle bits persist across successful reads. */
+/* Names inferred from the pad adapter. Toggle bits persist across successful reads. Only
+ * SAMPLE_STATUS_OK supplies a fresh sample (PS2 SLUS-21261 KeyboardManager::Update reads status
+ * with lbu at 0x66C770 and clears the entry on any nonzero value at 0x66C938). */
 struct KeyboardSample {
-    int status;
+    SampleStatus status;
     unsigned int toggles;
     unsigned int mask;
     unsigned short keys[8];
