@@ -139,8 +139,8 @@ const EnemyModelPartDesc s_soldierShieldParts[2] = {
     {4, 0x2345},
 };
 
-/* EnemyWeapon kinds by m_weaponType (0x804C8A68, USA). */
-const Weapon::Kind::Id lbl_804C8A68[9] = {
+/* Indexed by the placement's weapon type (USA 0x804C8A68). */
+const Weapon::Kind::Id s_weaponKinds[9] = {
     Weapon::Kind::None,      Weapon::Kind::BlackSword,  Weapon::Kind::LightShot,
     Weapon::Kind::FlashShot, Weapon::Kind::BlackBarrel, Weapon::Kind::Splitter,
     Weapon::Kind::VacuumPod, Weapon::Kind::HeavyShot,   Weapon::Kind::RingShot};
@@ -222,15 +222,15 @@ static void fn_8018F630(_stMtnCallbackParam *data) {
 #include "Game/TaskManager.h"
 
 BkSoldierBase::BkSoldierBase()
-    : SoldierCommonBase(ENEMY_BK_SOLDIER), m_weapon(0), field_0x35C(RandomRange(8.0f, 12.0f)) {
+    : SoldierCommonBase(ENEMY_BK_SOLDIER), m_weapon(0), m_voiceTimer(RandomRange(8.0f, 12.0f)) {
     SetEnemy(this);
     fn_8019B4BC(&lbl_805F5248);
-    field_0x348 = 0;
+    m_grapple = GRAPPLE_A;
     //! @bug Display can test the damage and death motions before the first hit sets their
     //! direction. The arm callback can run before either attack state sets the aiming flag.
     //! Portable builds start with both flags clear.
 #ifndef SHADOW_MATCHING
-    field_0x358 = false;
+    m_hitFromFront = false;
     m_aimArm = 0;
 #endif
     m_appearDelay = 0.0f;
@@ -241,7 +241,7 @@ BkSoldierBase::BkSoldierBase()
 
 BkSoldierBase::~BkSoldierBase() {
     if (!m_enemy->m_set->IsFinishRequested()) {
-        fn_8018D2D0();
+        DestroyVehicle();
     }
     if (!m_shield.expired()) {
         m_shield.lock()->Release();
@@ -450,16 +450,16 @@ void BkSoldierBase::SetupDisplay() {
     }
     if (m_weapon == 0 && GetWeaponType() != 0) {
         m_weapon = new EnemyWeapon(boost::weak_ptr<CharInfo>(GetCharInfo()),
-                                   lbl_804C8A68[GetWeaponType()]);
+                                   s_weaponKinds[GetWeaponType()]);
     }
-    if (field_0x368.expired() && m_setData.rideAirSaucer != 0 &&
+    if (m_vehicle.expired() && m_setData.rideAirSaucer != 0 &&
         Vehicle::IsAvailable(Vehicle::Kind::AirSaucer)) {
         Vehicle::VehicleTask *task = Vehicle::CreateVehicle(Vehicle::Kind::AirSaucer);
         if (task != 0) {
             task->SetRemovalRange(m_enemy->m_set->GetSetAdapter()->GetRangeWithMargin());
             task->SetTransform(&m_enemy->GetPosition(), &m_enemy->GetRotation());
-            field_0x368 = task->GetVehicle();
-            boost::shared_ptr<Vehicle::TVehicleBase> vehicle = field_0x368.lock();
+            m_vehicle = task->GetVehicle();
+            boost::shared_ptr<Vehicle::TVehicleBase> vehicle = m_vehicle.lock();
             if (vehicle) {
                 vehicle->SetDriver(boost::weak_ptr<CharInfo>(GetCharInfo()));
             }
@@ -494,10 +494,10 @@ void BkSoldierBase::UpdateDisplay(float dt) {
         m_weapon->Update(dt);
     }
     if (m_enemy->IsInBoundary(m_enemy->m_control->GetTargetPosition())) {
-        float timer = field_0x35C - dt;
-        field_0x35C = timer;
+        float timer = m_voiceTimer - dt;
+        m_voiceTimer = timer;
         if (timer < 0.0f) {
-            field_0x35C = RandomRange(8.0f, 12.0f);
+            m_voiceTimer = RandomRange(8.0f, 12.0f);
             static bool alternate = false;
             alternate ^= true;
             PlayVoice(alternate ? static_cast<u16>(SE_EN019_BKVOICE1)
@@ -576,7 +576,7 @@ int BkSoldierBase::fn_8018019C() const {
 int BkSoldierBase::fn_8017FA78() {
     switch (GetWeaponType()) {
     case 0:
-        return field_0x348 == 0 ? 9 : 10;
+        return m_grapple == GRAPPLE_A ? 9 : 10;
     case 1:
         return 11;
     default:
@@ -585,11 +585,11 @@ int BkSoldierBase::fn_8017FA78() {
 }
 
 int BkSoldierBase::fn_8019B4D0() const {
-    return field_0x358 ? 6 : 7;
+    return m_hitFromFront ? 6 : 7;
 }
 
 int BkSoldierBase::fn_80180C58() const {
-    return field_0x358 ? 16 : 17;
+    return m_hitFromFront ? 16 : 17;
 }
 
 int BkSoldierBase::fn_8019B4D8() {
@@ -666,9 +666,9 @@ void BkSoldierBase::OnDamage(AttackCallbackParam *param) {
         EnemyStatusCommon::OnDamage(param);
     }
     if (m_enemy->m_status->GetDamageDirection() == DAMAGE_FRONT) {
-        field_0x358 = true;
+        m_hitFromFront = true;
     } else {
-        field_0x358 = false;
+        m_hitFromFront = false;
     }
 }
 
@@ -697,19 +697,19 @@ void BkSoldierBase::EndWeaponAttack() {
     }
 }
 
-void BkSoldierBase::fn_8018D2D0() {
-    if (boost::shared_ptr<Vehicle::TVehicleBase> vehicle = field_0x368.lock()) {
+void BkSoldierBase::DestroyVehicle() {
+    if (boost::shared_ptr<Vehicle::TVehicleBase> vehicle = m_vehicle.lock()) {
         vehicle->Finish();
-        field_0x368.reset();
+        m_vehicle.reset();
     }
 }
 
-void BkSoldierBase::fn_8018D178() {
+void BkSoldierBase::LeaveVehicle() {
     m_setData.rideAirSaucer = 0;
-    if (boost::shared_ptr<Vehicle::TVehicleBase> vehicle = field_0x368.lock()) {
+    if (boost::shared_ptr<Vehicle::TVehicleBase> vehicle = m_vehicle.lock()) {
         vehicle->StopDriving();
         vehicle->ReleaseDriver(boost::weak_ptr<CharInfo>(GetCharInfo()));
-        field_0x368.reset();
+        m_vehicle.reset();
         GetRotation().x = 0.0f;
         GetRotation().z = 0.0f;
     }
@@ -743,14 +743,14 @@ void BkSoldierBase::OnDeath() {
 }
 
 void BkSoldierBase::OnKnockback() {
-    if (!field_0x368.expired()) {
-        fn_8018D178();
+    if (!m_vehicle.expired()) {
+        LeaveVehicle();
     }
 }
 
 void BkSoldierBase::UpdateMovement(float dt) {
     if (m_setData.rideAirSaucer != 0) {
-        if (boost::shared_ptr<Vehicle::TVehicleBase> vehicle = field_0x368.lock()) {
+        if (boost::shared_ptr<Vehicle::TVehicleBase> vehicle = m_vehicle.lock()) {
             Vector3 toTarget = GetDestination() - GetPosition();
             vehicle->m_rotation.y = GetRotation().y;
             vehicle->ReceiveCommand(new AccelerateInputCommand(toTarget.Normalized(), 4));

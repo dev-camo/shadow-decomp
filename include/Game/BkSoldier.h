@@ -39,6 +39,11 @@ class BkSoldierBase : public SoldierCommonBase {
     };
     enum WaitType { WAIT_ATTACK = 0, WAIT_HIDE = 1, WAIT_KAMAE = 2 };
 
+    /* BKSOLDIER.MTP calls the unarmed attacks shotgrapplea and shotgrappleb. The enum
+     * is inferred. PS2 (SLUS-21261, 0x379BF4) reads a byte where USA (0x8018D7E8)
+     * and the North American Xbox release (0x13AC7A) read a word. */
+    enum Grapple { GRAPPLE_A, GRAPPLE_B };
+
     BkSoldierBase();
     /* Release a live shield before the owner goes away. The destructor also deletes the
      * weapon and removes the motion callback on node 21 if the motion exists.
@@ -76,26 +81,29 @@ class BkSoldierBase : public SoldierCommonBase {
     /* These attacks use either the stick or the vacuum. */
     void StartWeaponAttack();
     void EndWeaponAttack();
-    void fn_8018D178();
-    void fn_8018D2D0();
+    /* On knockback the soldier leaves a live Air Saucer and clears the ride setting so
+     * SetupDisplay won't create another one. The vehicle method names follow BkNinja. */
+    void LeaveVehicle();
+    // The destructor asks the saucer's task to finish unless the enemy is already finishing.
+    void DestroyVehicle();
     bool fn_8018D120();
     boost::weak_ptr<EnemyShield> CreateShield();
 
     /* 0x2E8 */ BkSoldierSetData m_setData;
-    // The BkSoldierAI NearAttack and Attack states store bit 0 of
-    // g_gameState.clock.frameCount here.
-    /* 0x348 */ int field_0x348;
+    // NearAttack and Attack use frame parity to choose group 9 or 10 when unarmed.
+    /* 0x348 */ Grapple m_grapple;
     /* 0x34C */ boost::weak_ptr<EnemyShield> m_shield;
     /* 0x354 */ EnemyWeapon *m_weapon;
-    // Selects between two motion numbers in fn_80180C58 and fn_8019B4D0.
-    /* 0x358 */ bool field_0x358;
+    // A frontal hit selects damage group 6 and death group 16. A blocked bullet leaves
+    // the previous choice in place.
+    /* 0x358 */ bool m_hitFromFront;
     // Attack and AttackVacuum enable arm aiming during the attack. Attack also clears the
     // flag on entry and exit. The member name is inferred.
     /* 0x359 */ unsigned char m_aimArm;
     // Unclassified storage; no accesses are identified here.
     /* 0x35A */ unsigned char field_0x35A[0x2];
-    // Counts down while the target is inside the boundary; restarts at 8 to 12 when it runs out.
-    /* 0x35C */ float field_0x35C;
+    // Counts down while the target is in bounds. The two voices alternate across BK soldiers.
+    /* 0x35C */ float m_voiceTimer;
     // WARP starts at one second. The delay counts down while the target is inside
     // the boundary. The effect can play once, while the remaining time is nonnegative.
     /* 0x360 */ float m_appearDelay;
@@ -105,7 +113,7 @@ class BkSoldierBase : public SoldierCommonBase {
      * update without a new request ends an active stick attack. */
     /* 0x365 */ bool m_stickAttackRequested;
     /* 0x366 */ unsigned char field_0x366[0x2];
-    /* 0x368 */ boost::weak_ptr<Vehicle::TVehicleBase> field_0x368;
+    /* 0x368 */ boost::weak_ptr<Vehicle::TVehicleBase> m_vehicle;
     // Right arm pitch (x) and yaw (y) in fn_8018F630. The member name is inferred.
     /* 0x370 */ Angle3 m_armAngles;
 
