@@ -40,9 +40,9 @@ CHECK_SIZEOF(ContainerWeaponParams, 0x8);
  * shares, with these differences (behaviour inferred from the code):
  * - Its model comes from CONTAINERWEAPON.BIN, and its model index is its "kind" parameter.
  * - Where ContainerNormal passes its "select" and "value" parameters (fn_8027B338, fn_80254384 and
- *   fn_8033E828) it passes SELECT_WEAPON (see Game/fn_8033E644.h) and its "weapon" parameter, and
- *   where ContainerNormal passes GetScoreId() (fn_8027B338, fn_80254384 and AddScore) it passes
- *   SCORE_CONTAINER_WEAPON.
+ *   SpawnContainerContents) it passes SELECT_WEAPON (see Game/ContainerSpawn.h) and its "weapon"
+ *   parameter, and where ContainerNormal passes GetScoreId() (fn_8027B338, fn_80254384 and
+ *   AddScore) it passes SCORE_CONTAINER_WEAPON.
  * - Initialize does not copy the owner's parameters; only Reset does.
  * - Of a PickupCommand's data it keeps only the picker; it does not record the command's other
  *   values.
@@ -101,9 +101,9 @@ class ContainerWeapon : public GadgetPickup::PickupBase {
      * when Create calls it, right after the constructor). It does not use owner. */
     virtual void Initialize(SetAdapter *owner);
     /* As ContainerNormal::Update, except STATE_BROKEN: it calls SpawnDebris, passes SELECT_WEAPON,
-     * m_params.weapon and m_charInfo's position and rotation to fn_8033E828 and the breaker, when
-     * its weak pointer locks, to AddScore with SCORE_CONTAINER_WEAPON, then sets FLAG_DONE. It
-     * stays in this state. */
+     * m_params.weapon and m_charInfo's position and rotation to SpawnContainerContents and the
+     * breaker, when its weak pointer locks, to AddScore with SCORE_CONTAINER_WEAPON, then sets
+     * FLAG_DONE. It stays in this state. */
     virtual void Update(float dt);
     /* As ContainerNormal::Reset, with m_params (copied by SetAdapter::GetParams only when the
      * owner's parameter block is 8 bytes) in place of ContainerNormal's parameters: the model is
@@ -132,7 +132,7 @@ class ContainerWeapon : public GadgetPickup::PickupBase {
     /* The model's damage callback; as ContainerNormal::OnDamage. */
     void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Passes a copy of the model pointer, m_params.kind and m_charInfo's position and rotation to
-     * fn_8033E644. */
+     * SpawnContainerDebris. */
     void SpawnDebris();
     /* As ContainerNormal::UpdateHeldPosition. */
     void UpdateHeldPosition();

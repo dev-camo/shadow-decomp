@@ -1,15 +1,15 @@
-/* Container break-effect helper fn_8033E644 (USA (GUPE8P) 0x8033E644..0x8033E828): looks up up to
- * three debris clumps from model (modelIndex + 1000, +2000, +3000) via GadgetModelInfo::GetPartInfo
- * and ResourceManager::GetData, throws clones of them with SetEffectCrash3D when at least one is
- * found, plays the sound with the id modelIndex in the model's data when there is one, and plays
- * the common effect 0xB6 (PlayCommonEffect).
+/* Container break-effect helper SpawnContainerDebris (USA (GUPE8P) 0x8033E644..0x8033E828; name
+ * inferred): looks up up to three debris clumps from model (modelIndex + 1000, +2000, +3000) via
+ * GadgetModelInfo::GetPartInfo and ResourceManager::GetData, throws clones of them with
+ * SetEffectCrash3D when at least one is found, plays the sound with the id modelIndex in the
+ * model's data when there is one, and plays the common effect 0xB6 (PlayCommonEffect).
  *
  * Preconditions (unchecked in the bytes): position and rotation must be non-null; model must be
  * non-null before the sound lookup (model->m_gadgetData is read without a null check even though
  * the earlier clump lookup checks model.get() != 0); ResourceManager::Instance() must be live when
  * there is a debris part; AudioManager::Instance() must return a live sound manager when there is a
  * sound. */
-#include "Game/fn_8033E644.h"
+#include "Game/ContainerSpawn.h"
 #include "Game/GadgetCommand.h"
 #include "Game/GadgetCrash3D.h"
 #include "Game/GadgetModelInfo.h"
@@ -26,8 +26,8 @@ static Crash3DObjs s_crashObjs[3] = {
     {"", 2},
 };
 
-extern "C" void fn_8033E644(boost::shared_ptr<GadgetModelInfo> model, int modelIndex,
-                            const Vector3 *position, const Angle3 *rotation) {
+void SpawnContainerDebris(boost::shared_ptr<GadgetModelInfo> model, int modelIndex,
+                          const Vector3 *position, const Angle3 *rotation) {
     RpClump *clumps[3] = {0, 0, 0};
 
     if (model.get() != 0) {

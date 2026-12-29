@@ -10,7 +10,7 @@
 #include "Game/ScoreData.h"
 #include "Game/BitSet.h"
 #include "Game/Geometry.h"
-#include "Game/fn_8033E644.h"
+#include "Game/ContainerSpawn.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 #include <dolphin/types.h>
@@ -48,9 +48,10 @@ CHECK_SIZEOF(ContainerParams, 0xC);
  *   model and enters STATE_THROWN; a CastCommand starts STATE_FLYING, where UpdateMotion moves it
  *   and its sweep test, when fn_801BFC28 reports true, enters STATE_BROKEN.
  * - In STATE_WAITING an attack that is not a jump enters STATE_BROKEN (see OnDamage); the update in
- *   STATE_BROKEN calls SpawnDebris (fn_8033E644, which uses the model's entries only when the model
- *   is not null) and SpawnContents (fn_8033E828, which creates nothing for SELECT_NONE and lowers
- *   the position by 10 for SELECT_HEAL_UNIT), then sets FLAG_DONE (see Update).
+ *   STATE_BROKEN calls SpawnDebris (SpawnContainerDebris, which uses the model's entries only when
+ *   the model is not null) and SpawnContents (SpawnContainerContents, which creates nothing for
+ *   SELECT_NONE and lowers the position by 10 for SELECT_HEAL_UNIT), then sets FLAG_DONE (see
+ *   Update).
  * - In STATE_WAITING a VacuumCommand hands the model to fn_80254384 and enters STATE_VACUUMED.
  * GadgetPickup::PickupBaseTask's update calls Update and then TestFlags with TEST_DONE, which
  * reports FLAG_DONE, and finishes the task when it is true. Method, member and constant names are
@@ -172,7 +173,7 @@ class ContainerNormal : public GadgetPickup::PickupBase {
      * (m_damageEnabled) and installs OnDamage as its damage callback. */
     void LoadModel(int index);
     /* Passes m_params.select, m_params.value and m_charInfo's position and rotation to
-     * fn_8033E828. */
+     * SpawnContainerContents. */
     void SpawnContents();
     /* While FLAG_ACCELERATE is set, adds field_0xAC * field_0xA8 to m_charInfo's acceleration.
      * Advances m_charInfo's position and velocity by IntegrateMotion with that acceleration, a drag
@@ -187,7 +188,7 @@ class ContainerNormal : public GadgetPickup::PickupBase {
      * ATTACK_RESULT_DESTROYED. Every other attack is blocked. */
     void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Passes a copy of the model pointer, m_params.model and m_charInfo's position and rotation to
-     * fn_8033E644. */
+     * SpawnContainerDebris. */
     void SpawnDebris();
     /* Moves m_charInfo to the grab matrix's translation, copies its position and rotation to the
      * container's own character info (PickupBase::SetTransform) and places the model (without

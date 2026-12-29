@@ -4,7 +4,7 @@
 #include "Game/ScoreData.h"
 #include "Game/VacuumObject.h"
 #include "Game/Geometry.h"
-#include "Game/fn_8033E644.h"
+#include "Game/ContainerSpawn.h"
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 

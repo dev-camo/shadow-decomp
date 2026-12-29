@@ -1,13 +1,13 @@
-#ifndef GAME_FN_8033E644_H
-#define GAME_FN_8033E644_H
+#ifndef GAME_CONTAINERSPAWN_H
+#define GAME_CONTAINERSPAWN_H
 
 #include "Game/Geometry.h"
 #include "boost/shared_ptr.hpp"
 
 class GadgetModelInfo;
 
-/* This header declares fn_8033E644 and fn_8033E828, the container break-effect and reward-spawn
- * helpers, and the enumeration that tells the second one what a container holds. */
+/* Container break-effect and reward-spawn helpers (header and function names inferred) and the
+ * enumeration that tells SpawnContainerContents what a container holds. */
 
 namespace Container {
 
@@ -30,8 +30,8 @@ enum Select {
 
 } // namespace Container
 
-extern "C" {
-/* Container break-effect helper (USA (GUPE8P) 0x8033E644; original name unknown):
+/* Container break-effect helper (USA (GUPE8P) 0x8033E644; name and signature inferred; confirmed
+ * cdecl, free or static member function, in the North American Xbox release at 0x190080):
  * - When model is non-null, looks up the parts modelIndex + 1000, +2000 and +3000 via
  *   GadgetModelInfo::GetPartInfo and gets the clump of each one that exists via
  *   ResourceManager::Instance()->GetData(RESOURCE_COMMON_GADGET, clumpFile).
@@ -50,11 +50,13 @@ extern "C" {
  *
  * - Callers: CONTAINER, HRD_CONTAINER, SECRET CONTAINER (Game/ContainerSecret.h, modelIndex = 0),
  *   WEAPON_CONTAINER (Game/ContainerWeapon.h, modelIndex = kind) and ThrowContainer::Container,
- *   with what those four passed to it. The signature is inferred. */
-void fn_8033E644(boost::shared_ptr<GadgetModelInfo> model, int modelIndex, const Vector3 *position,
-                 const Angle3 *rotation);
-/* Dispatches container rewards by select through a jump table (USA (GUPE8P) 0x8033E828; original
- * name unknown):
+ *   with what those four passed to it. */
+void SpawnContainerDebris(boost::shared_ptr<GadgetModelInfo> model, int modelIndex,
+                          const Vector3 *position, const Angle3 *rotation);
+
+/* Dispatches container rewards by select through a jump table (USA (GUPE8P) 0x8033E828; name and
+ * signature inferred; confirmed cdecl, free or static member function, in the North American Xbox
+ * release at 0x191A40):
  * - SELECT_NONE, or any value outside the enumeration (unsigned compare): returns without a call.
  * - SELECT_ITEM: SetItem::ItemBoxTask::Create with value, copies of position and rotation, and
  *   0.5f.
@@ -66,18 +68,18 @@ void fn_8033E644(boost::shared_ptr<GadgetModelInfo> model, int modelIndex, const
  *   by 10.0f, rotation and 500.0f (value is unused).
  * - SELECT_ENERGY_CORE: EnergyCore::EnergyCoreTask::Create with value, copies of position and
  *   rotation, and 500.0f.
- * - SELECT_SECRET: fn_8033E9A0 with position, rotation, the vector (0, 1, 0) and value (spawns
- *   unlocked special weapons from save flags via SpawnScatteringWeapon, or falls back to value via
- *   SpawnScatteringWeapon when no unlocked-item calls to SpawnScatteringWeapon were made).
+ * - SELECT_SECRET: SpawnSecretWeapons with position, rotation, the vector (0, 1, 0) and value
+ *   (spawns unlocked special weapons from save flags via SpawnScatteringWeapon, or falls back to
+ *   value via SpawnScatteringWeapon when no unlocked-item calls to SpawnScatteringWeapon were
+ *   made).
  *
  * Preconditions (unchecked in the bytes): position must be non-null for every value but
  * SELECT_NONE; rotation must be non-null for every value but SELECT_NONE and SELECT_RING.
  *
  * Callers: CONTAINER, HRD_CONTAINER, SECRET CONTAINER (SELECT_SECRET, value = weapon),
  * WEAPON_CONTAINER (SELECT_WEAPON, value = weapon) and ThrowContainer::Container, with what those
- * four passed to it. The signature is inferred. */
-void fn_8033E828(Container::Select select, int value, const Vector3 *position,
-                 const Angle3 *rotation);
-}
+ * four passed to it. */
+void SpawnContainerContents(Container::Select select, int value, const Vector3 *position,
+                            const Angle3 *rotation);
 
 #endif
