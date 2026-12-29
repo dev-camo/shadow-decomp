@@ -63,18 +63,18 @@ using Sonicteam::System::Geometry::Sphere;
 using SonicteamUSA::System::Camera::CameraManager;
 using SonicteamUSA::System::Collision::CollisionResultIterator;
 
-/* The fleet configurations, one per FleetHolder kind (0: BATTLE, 1: MOTHER), and the tuning values
- * they and the cannons use (names inferred from their use). */
+/* The fleet configurations, one per kind, and the tuning values they and the cannons use (names
+ * inferred from their use). */
 static const float s_battleFleetHealth = 80.0f;
 static const float s_motherShipHealth = 120.0f;
-static const float s_battleFleetHeight = MetersToUnits(50.0f);
-static const float s_motherShipHeight = MetersToUnits(125.0f);
-static Vector3 s_battleFleetTargetOffset(0.0f, 200.0f, -600.0f);
-static Vector3 s_motherShipTargetOffset(0.0f, -200.0f, -1400.0f);
-static const float s_battleFleetDistance =
-    MetersToUnits(100.0f) + std::fabs(s_battleFleetTargetOffset.z);
-static const float s_motherShipDistance =
-    MetersToUnits(100.0f) + std::fabs(s_motherShipTargetOffset.z);
+static const float s_battleFleetTargetOffsetZ = MetersToUnits(50.0f);
+static const float s_motherShipTargetOffsetZ = MetersToUnits(125.0f);
+static Vector3 s_battleFleetMissionTargetOffset(0.0f, 200.0f, -600.0f);
+static Vector3 s_motherShipMissionTargetOffset(0.0f, -200.0f, -1400.0f);
+static const float s_battleFleetMissionTargetFarDistance =
+    MetersToUnits(100.0f) + std::fabs(s_battleFleetMissionTargetOffset.z);
+static const float s_motherShipMissionTargetFarDistance =
+    MetersToUnits(100.0f) + std::fabs(s_motherShipMissionTargetOffset.z);
 static const float s_muzzleDistance = MetersToUnits(10.0f);
 static const float s_bulletRadius = MetersToUnits(1.5f);
 static const float s_bulletSpeed = MetersToUnits(25.0f);
@@ -87,46 +87,46 @@ static const int s_motherShipBaseFrames[] = {0xFDF62, 0xFDF63, 0xFDF64, 0xFDF65,
                                              0xFDF66, 0xFDF67, 0xFDF68, 0xFDF69};
 static const int s_motherShipCannonEmitters[] = {1, 2, 3, 4, 5, 6, 7, 8};
 
-static UnkFleetConfig_80522CC8 s_battleFleetConfig = {
+static EggFleetConfig s_battleFleetConfig = {
     &s_battleFleetHealth,
-    s_battleFleetHeight,
+    s_battleFleetTargetOffsetZ,
     3,
     s_battleFleetBaseFrames,
     s_battleFleetCannonEmitters,
-    1,
+    true,
     5,
     SCORE_CANYON_EGG_BATTLE_FLEET,
     SE_Z3070_EGSHIPCRUISE,
     SE_Z3071_EGSHIPFIRE,
     SE_Z3072_EGSHIPEXPLOSION,
-    &s_battleFleetTargetOffset,
-    s_battleFleetDistance,
+    &s_battleFleetMissionTargetOffset,
+    s_battleFleetMissionTargetFarDistance,
     0,
 };
-static UnkFleetConfig_80522CC8 s_motherShipConfig = {
+static EggFleetConfig s_motherShipConfig = {
     &s_motherShipHealth,
-    s_motherShipHeight,
+    s_motherShipTargetOffsetZ,
     8,
     s_motherShipBaseFrames,
     s_motherShipCannonEmitters,
-    0,
+    false,
     -2,
     SCORE_CANYON_EGG_MOTHER_FLEET,
     SE_Z3070_EGSHIPCRUISE,
     SE_Z3071_EGSHIPFIRE,
     SE_Z3072_EGSHIPEXPLOSION,
-    &s_motherShipTargetOffset,
-    s_motherShipDistance,
+    &s_motherShipMissionTargetOffset,
+    s_motherShipMissionTargetFarDistance,
     1,
 };
-UnkFleetConfig_80522CC8 lbl_80522CC8[] = {s_battleFleetConfig, s_motherShipConfig};
+EggFleetConfig g_eggFleetConfigs[] = {s_battleFleetConfig, s_motherShipConfig};
 
 const char *EggCannonBullet::s_name = "EggCannonBullet";
 
 EggCannonBullet::EggCannonBullet(Task *parent, const Vector3 &start, const Vector3 &direction,
                                  const Vector3 &target)
-    : Task(parent), m_state(0), m_targetPosition(target), m_direction(direction), m_distance(0.0f),
-      m_spin(0.0f) {
+    : Task(parent), m_state(STATE_HOMING), m_targetPosition(target), m_direction(direction),
+      m_distance(0.0f), m_spin(0.0f) {
     m_name = s_name;
     m_direction.Normalize();
     m_charInfo = CreateGadgetCharInfo(CharInfo::ID_EGG_CANNON, CharInfo::CATEGORY_GADGET);
@@ -170,7 +170,7 @@ EggCannonBullet::~EggCannonBullet() {}
 
 void EggCannonBullet::Update(float dt) {
     switch (m_state) {
-    case 0: {
+    case STATE_HOMING: {
         Vector3 direction(m_direction);
         Vector3 toTarget(m_targetPosition - m_charInfo->m_position);
         toTarget.Normalize();
@@ -185,16 +185,16 @@ void EggCannonBullet::Update(float dt) {
         Vector3 distance(m_targetPosition - m_charInfo->m_position);
         distance.y = 0.0f;
         if (distance.Length() < s_bulletHomingRange) {
-            m_state = 1;
+            m_state = STATE_STRAIGHT;
         }
         m_spin += dt * DegreesToRadians(720.0f);
         break;
     }
-    case 1:
+    case STATE_STRAIGHT:
         m_charInfo->m_velocity = m_direction * (s_bulletSpeed * dt);
         m_spin += dt * DegreesToRadians(720.0f);
         break;
-    case 2:
+    case STATE_HIT:
         m_model->DisableCollisionSetting("CannonBulletColli");
         fn_801DD0BC(&m_charInfo->m_position, 1, 7, 3.0f);
         m_particleCtrl->Stop();
@@ -212,7 +212,7 @@ void EggCannonBullet::Update(float dt) {
         m_particleCtrl->Update(dt);
     }
     if (m_distance > s_bulletMaxDistance) {
-        m_state = 2;
+        m_state = STATE_HIT;
         return;
     }
 
@@ -235,7 +235,7 @@ void EggCannonBullet::Update(float dt) {
                 if (target && target == probe) {
                     continue;
                 }
-                m_state = 2;
+                m_state = STATE_HIT;
                 return;
             }
         }
@@ -257,26 +257,26 @@ void EggCannonBullet::UpdateModelMatrix() {
 }
 
 void EggCannonBullet::OnCollision(ColliDetectArgs &args) {
-    if (m_state != 2) {
-        m_state = 2;
+    if (m_state != STATE_HIT) {
+        m_state = STATE_HIT;
     }
 }
 
 void EggCannonBullet::OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
     param.m_result = ATTACK_RESULT_DESTROYED;
-    if (m_state != 2) {
-        m_state = 2;
+    if (m_state != STATE_HIT) {
+        m_state = STATE_HIT;
     }
 }
 
 /* Matching workaround: stands in for a function that the linker removed. The compiler creates a
  * function's constants when it generates the function, and it generates a file's last function
- * first. 100.0f (USA (GUPE8P) 0x805F3140) stands between the 180.0f of EggCannon::fn_800CE900 and
- * the 150.0f of EggCannonBullet::Update, but the only code left that reads it is the static
- * initialiser (s_muzzleDistance), which is generated last. So a function between those two used it.
- * The E3 2005 prototype (G9SJ8P) has the constant at the same place (0x805BD490) and lacks the
- * function as well. Whose function it was and what it did is not known. Revisit if a build that
- * keeps it turns up. */
+ * first. 100.0f (USA (GUPE8P) 0x805F3140) stands between the 180.0f of EggCannon::AimBarrel and the
+ * 150.0f of EggCannonBullet::Update, but the only code left that reads it is the static initialiser
+ * (s_muzzleDistance), which is generated last. So a function between those two used it. The E3 2005
+ * prototype (G9SJ8P) has the constant at the same place (0x805BD490) and lacks the function as
+ * well. Whose function it was and what it did is not known. Revisit if a build that keeps it turns
+ * up. */
 float UnkDeadStripped_800CF83C() {
     return 100.0f;
 }
@@ -319,32 +319,32 @@ EggCannon::EggCannon(u32 index, EggFleet *fleet)
     m_target = fn_801E7128(boost::weak_ptr<CharInfo>(m_baseInfo), 0x2800);
     m_target->SetFlags(1);
 
-    fn_800CEBE8();
-    fn_800CEA8C();
-    fn_800CE9E8();
-    fn_800CE858();
+    AttachBase();
+    UpdateBaseModelMatrix();
+    AttachBarrel();
+    UpdateBarrelModelMatrix();
 }
 
 EggCannon::~EggCannon() {}
 
-void EggCannon::fn_800CECCC(float dt) {
+void EggCannon::Update(float dt) {
     boost::shared_ptr<CharInfo> player =
         PlayerManager::Instance()->GetNearestPlayer(&m_baseInfo->m_position).lock();
 
-    fn_800CEBE8();
+    AttachBase();
     if (player) {
-        fn_800CEB20(dt, player);
+        AimBase(dt, player);
     }
-    fn_800CEA8C();
-    fn_800CE9E8();
+    UpdateBaseModelMatrix();
+    AttachBarrel();
     if (player) {
-        fn_800CE900(dt, player);
+        AimBarrel(dt, player);
     }
-    fn_800CE858();
+    UpdateBarrelModelMatrix();
     m_baseModel->Update(dt);
     m_barrelModel->Update(dt);
 
-    if (m_fleet->field_0x38.Test(3)) {
+    if (m_fleet->m_flags.Test(EggFleet::FLAG_BLINK)) {
         if (g_gameState.clock.stageFrameCount & 2) {
             m_baseModel->Hide();
             m_barrelModel->Hide();
@@ -352,12 +352,12 @@ void EggCannon::fn_800CECCC(float dt) {
             m_baseModel->Show();
             m_barrelModel->Show();
         }
-    } else if (m_fleet->field_0x38.Test(4)) {
+    } else if (m_fleet->m_flags.Test(EggFleet::FLAG_BLINK_END)) {
         m_baseModel->Show();
         m_barrelModel->Show();
     }
 
-    if (field_0x8.Test(0)) {
+    if (m_flags.Test(FLAG_FIRE)) {
         Vector3 direction(0.0f, 1.0f, 0.0f);
         direction = m_barrelMatrix * direction;
         direction = direction - m_barrelInfo->m_position;
@@ -365,31 +365,31 @@ void EggCannon::fn_800CECCC(float dt) {
         Vector3 start(m_barrelInfo->m_position + direction * s_muzzleDistance);
         new EggCannonBullet(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), start,
                             direction, player->m_position);
-        AudioManager::Instance()->Play(m_fleet->field_0x0->m_fireSoundId, &m_barrelInfo->m_position,
+        AudioManager::Instance()->Play(m_fleet->m_config->m_fireSoundId, &m_barrelInfo->m_position,
                                        0, SE_OPTION_POSITION);
-        field_0x8.Reset(0);
+        m_flags.Reset(FLAG_FIRE);
     }
 }
 
-void EggCannon::fn_800CEC68() {
-    fn_800CEBE8();
-    fn_800CEA8C();
-    fn_800CE9E8();
-    fn_800CE858();
+void EggCannon::UpdateModels() {
+    AttachBase();
+    UpdateBaseModelMatrix();
+    AttachBarrel();
+    UpdateBarrelModelMatrix();
     m_baseModel->UpdateMotion();
     m_baseModel->DrawDebug();
     m_barrelModel->UpdateMotion();
     m_barrelModel->DrawDebug();
 }
 
-void EggCannon::fn_800CEBE8() {
+void EggCannon::AttachBase() {
     if (m_baseModel) {
-        int frame = m_fleet->field_0x0->m_baseFrames[m_index];
-        fn_80169EF0(&m_baseMatrix, m_fleet->field_0x14, m_fleet->field_0x4->m_params.kind, frame);
+        int frame = m_fleet->m_config->m_baseFrames[m_index];
+        fn_80169EF0(&m_baseMatrix, m_fleet->m_model, m_fleet->m_holder->m_params.kind, frame);
     }
 }
 
-void EggCannon::fn_800CEB20(float dt, boost::shared_ptr<CharInfo> player) {
+void EggCannon::AimBase(float dt, boost::shared_ptr<CharInfo> player) {
     Matrix34 inverse(m_baseMatrix.Inverse());
     Vector3 direction(inverse * player->m_position);
     Vector3 forward(0.0f, 0.0f, 1.0f);
@@ -402,7 +402,7 @@ void EggCannon::fn_800CEB20(float dt, boost::shared_ptr<CharInfo> player) {
     }
 }
 
-void EggCannon::fn_800CEA8C() {
+void EggCannon::UpdateBaseModelMatrix() {
     if (m_baseModel) {
         Matrix34 yaw(g_identityMatrix);
         yaw.RotateY(m_yaw);
@@ -413,26 +413,26 @@ void EggCannon::fn_800CEA8C() {
     }
 }
 
-void EggCannon::fn_800CE9E8() {
+void EggCannon::AttachBarrel() {
     if (m_barrelModel) {
         fn_80169EF0(&m_barrelMatrix, m_baseModel, 2, 0xFDF60);
     }
 }
 
-void EggCannon::fn_800CE900(float dt, boost::shared_ptr<CharInfo> player) {
+void EggCannon::AimBarrel(float dt, boost::shared_ptr<CharInfo> player) {
     Matrix34 inverse(m_barrelMatrix.Inverse());
     Vector3 direction(inverse * player->m_position);
     Vector3 up(0.0f, 1.0f, 0.0f);
     direction.x = 0.0f;
     direction.Normalize();
-    /* Unused: the original computes this cross product too (USA (GUPE8P) 0x800CE978) but the
-     * pitch is not signed, unlike the yaw in fn_800CEB20. */
+    /* Unused: the original computes this cross product too (USA (GUPE8P) 0x800CE978) but the pitch
+     * is not signed, unlike the yaw in AimBase. */
     Vector3 side(Cross(up, direction));
     m_pitch = AngleBetween(&up, &direction);
     m_pitch = Clamp(m_pitch, DegreesToRadians(0.0f), DegreesToRadians(60.0f));
 }
 
-void EggCannon::fn_800CE858() {
+void EggCannon::UpdateBarrelModelMatrix() {
     if (m_barrelModel) {
         Matrix34 pitch(g_identityMatrix);
         pitch.RotateX(m_pitch);
@@ -446,10 +446,10 @@ void EggCannon::fn_800CE858() {
     }
 }
 
-void EggCannon::fn_800CE6BC() {
-    if (!m_fleet->field_0x38.Test(1)) {
+void EggCannon::Destroy() {
+    if (!m_fleet->m_flags.Test(EggFleet::FLAG_DESTROYED)) {
         if (m_fleet->m_particleCtrl) {
-            m_fleet->m_particleCtrl->PlayRefExternal(m_fleet->field_0x0->m_cannonEmitters[m_index]);
+            m_fleet->m_particleCtrl->PlayRefExternal(m_fleet->m_config->m_cannonEmitters[m_index]);
         }
         fn_8034DF48(8, -2);
     }
@@ -475,40 +475,40 @@ void EggCannon::fn_800CE6BC() {
 }
 
 void EggCannon::DamageCallback(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
-    EggFleetData *data = dynamic_cast<EggFleetData *>(m_fleet->field_0x8->m_adapterState);
+    EggFleetData *data = dynamic_cast<EggFleetData *>(m_fleet->m_owner->m_adapterState);
     data->m_cannonHealth[m_index] -= param.m_damage;
     param.m_result = ATTACK_RESULT_DAMAGED;
     if (data->m_cannonHealth[m_index] < 0.0001f) {
-        if (!m_fleet->fn_800CC39C(m_index)) {
+        if (!m_fleet->IsCannonDestroyed(m_index)) {
             m_fleet->DamageCallback(12.0f, GetAttacker(param));
-            m_fleet->fn_800CC330(m_index);
+            m_fleet->AddDestroyedCannon(m_index);
         }
         param.m_result = ATTACK_RESULT_DESTROYED;
     }
 }
 
 EggFleet::EggFleet(FleetHolder *holder, SetAdapter *owner)
-    : field_0x4(holder), field_0x8(owner), field_0x34(0), field_0x3C(0.0f), field_0x44(0.0f) {
-    field_0x0 = &lbl_80522CC8[field_0x4->m_params.kind];
-    field_0xC = CreateGadgetCharInfo(CharInfo::ID_EGG_FLEET, CharInfo::CATEGORY_GADGET);
-    field_0xC->m_rotateOrder = ROTATE_ORDER_YXZ;
-    fn_800CCE5C(owner);
+    : m_holder(holder), m_owner(owner), m_state(STATE_WAIT), m_movedDistance(0.0f),
+      m_blinkTime(0.0f) {
+    m_config = &g_eggFleetConfigs[m_holder->m_params.kind];
+    m_charInfo = CreateGadgetCharInfo(CharInfo::ID_EGG_FLEET, CharInfo::CATEGORY_GADGET);
+    m_charInfo->m_rotateOrder = ROTATE_ORDER_YXZ;
+    ReadOwner(owner);
     if (owner->m_adapterState == 0) {
         EggFleetData *data = new EggFleetData;
         owner->SetState(data);
-        data->m_health = *field_0x0->m_health;
-        for (u32 i = 0; i < field_0x0->m_cannonCount; i++) {
+        data->m_health = *m_config->m_health;
+        for (u32 i = 0; i < m_config->m_cannonCount; i++) {
             data->m_cannonHealth[i] = 4.0f;
         }
     }
 
-    field_0x14 = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "EGGFLEET.BIN");
-    field_0x14->CreateModel(field_0x4->m_params.kind, 0);
-    field_0x14->EnableCollisionSetting(field_0x4->m_params.kind,
-                                       boost::weak_ptr<CharInfo>(field_0xC));
+    m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "EGGFLEET.BIN");
+    m_model->CreateModel(m_holder->m_params.kind, 0);
+    m_model->EnableCollisionSetting(m_holder->m_params.kind, boost::weak_ptr<CharInfo>(m_charInfo));
     {
         boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> attack =
-            field_0x14->CreateAttack(field_0x4->m_params.kind).lock();
+            m_model->CreateAttack(m_holder->m_params.kind).lock();
         if (attack) {
             attack->m_attackEnabled = false;
             attack->m_damageEnabled = true;
@@ -516,205 +516,207 @@ EggFleet::EggFleet(FleetHolder *holder, SetAdapter *owner)
         }
     }
 
-    field_0x24 = fn_801E72DC(0x800);
-    field_0x24->SetFlags(1);
-    field_0x2C = GiMissionTarget::Create(Mission::Type::Dark, field_0x0->m_targetUpsideDown);
-    field_0x2C->SetFarDistance(field_0x0->m_targetFarDistance);
-    field_0x2C->SetVisible(true);
-    fn_800CCCF8();
+    m_target = fn_801E72DC(0x800);
+    m_target->SetFlags(1);
+    m_missionTarget =
+        GiMissionTarget::Create(Mission::Type::Dark, m_config->m_missionTargetUpsideDown);
+    m_missionTarget->SetFarDistance(m_config->m_missionTargetFarDistance);
+    m_missionTarget->SetVisible(true);
+    UpdateModelMatrix();
 
     m_particleCtrl = CreateGadgetParticleCtrl();
     {
         WeakGadgetParticleCtrl weakParticleCtrl;
         weakParticleCtrl.ptr = m_particleCtrl;
-        field_0x14->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
-        if (field_0x0->field_0x14) {
-            m_particleCtrl->PlayRefExternal(field_0x0->field_0x18);
+        m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
+        if (m_config->m_playsEmitter) {
+            m_particleCtrl->PlayRefExternal(m_config->m_emitter);
         }
     }
 
-    field_0x48.clear();
-    field_0x54.clear();
-    field_0x48.reserve(field_0x0->m_cannonCount);
-    field_0x54.reserve(field_0x0->m_cannonCount);
-    for (u32 i = 0; i < field_0x0->m_cannonCount; i++) {
-        field_0x48.push_back(boost::shared_ptr<EggCannon>(new EggCannon(i, this)));
+    m_cannons.clear();
+    m_destroyedCannons.clear();
+    m_cannons.reserve(m_config->m_cannonCount);
+    m_destroyedCannons.reserve(m_config->m_cannonCount);
+    for (u32 i = 0; i < m_config->m_cannonCount; i++) {
+        m_cannons.push_back(boost::shared_ptr<EggCannon>(new EggCannon(i, this)));
     }
 }
 
 EggFleet::~EggFleet() {
-    field_0x60.Stop();
+    m_sound.Stop();
 }
 
-void EggFleet::fn_800CCF30(float dt) {
-    if (!field_0x54.empty()) {
-        for (std::vector<u32>::iterator it = field_0x54.begin(); it != field_0x54.end(); ++it) {
-            fn_800CC260(*it);
+void EggFleet::Update(float dt) {
+    if (!m_destroyedCannons.empty()) {
+        for (std::vector<u32>::iterator it = m_destroyedCannons.begin();
+             it != m_destroyedCannons.end(); ++it) {
+            RemoveCannon(*it);
         }
-        field_0x54.clear();
+        m_destroyedCannons.clear();
     }
 
-    switch (field_0x34) {
-    case 0:
-        if (field_0x38.Test(0)) {
-            field_0x60 = PlayLoop(field_0x0->m_soundId, this);
-            field_0x40 = field_0x4->m_params.fireTiming;
-            field_0x34 = 1;
-            field_0x38.Reset(0);
+    switch (m_state) {
+    case STATE_WAIT:
+        if (m_flags.Test(FLAG_ACTIVATE)) {
+            m_sound = PlayLoop(m_config->m_soundId, this);
+            m_fireTimer = m_holder->m_params.fireTiming;
+            m_state = STATE_ACTIVE;
+            m_flags.Reset(FLAG_ACTIVATE);
         }
         break;
-    case 1:
-        if (field_0x38.Test(1)) {
-            fn_800CC814();
-            fn_800CC4C4();
-            field_0x38.Reset(1);
+    case STATE_ACTIVE:
+        if (m_flags.Test(FLAG_DESTROYED)) {
+            Destroy();
+            ShowDestruction();
+            m_flags.Reset(FLAG_DESTROYED);
         }
         break;
-    case 2:
-        if (field_0x38.Test(2)) {
+    case STATE_DESTROYED:
+        if (m_flags.Test(FLAG_RESTART_PARTICLES)) {
             m_particleCtrl = CreateGadgetParticleCtrl();
 
             WeakGadgetParticleCtrl weakParticleCtrl;
             weakParticleCtrl.ptr = m_particleCtrl;
-            field_0x14->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
+            m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
             m_particleCtrl->Play(-1);
             m_particleCtrl->PlayRefExternal(-1);
-            field_0x38.Reset(2);
+            m_flags.Reset(FLAG_RESTART_PARTICLES);
         }
         break;
     }
 
-    switch (field_0x34) {
-    case 0:
-        if (fn_800CCBBC()) {
-            field_0x38.Set(0);
+    switch (m_state) {
+    case STATE_WAIT:
+        if (IsPlayerInRange()) {
+            m_flags.Set(FLAG_ACTIVATE);
         }
         break;
-    case 1:
-        if (field_0x3C < field_0x4->m_params.moveLength) {
+    case STATE_ACTIVE:
+        if (m_movedDistance < m_holder->m_params.moveLength) {
             Vector3 direction(0.0f, 0.0f, 1.0f);
-            float step = dt * field_0x4->m_params.moveSpeed;
-            field_0x3C += step;
-            float excess = field_0x3C;
-            if (excess > field_0x4->m_params.moveLength) {
-                excess -= field_0x4->m_params.moveLength;
+            float step = dt * m_holder->m_params.moveSpeed;
+            m_movedDistance += step;
+            float excess = m_movedDistance;
+            if (excess > m_holder->m_params.moveLength) {
+                excess -= m_holder->m_params.moveLength;
                 step -= excess;
-                field_0x3C = field_0x4->m_params.moveLength;
+                m_movedDistance = m_holder->m_params.moveLength;
             }
-            direction = RotateZ(direction, field_0xC->m_rotation.z);
-            direction = RotateX(direction, field_0xC->m_rotation.x);
-            direction = RotateY(direction, field_0xC->m_rotation.y);
+            direction = RotateZ(direction, m_charInfo->m_rotation.z);
+            direction = RotateX(direction, m_charInfo->m_rotation.x);
+            direction = RotateY(direction, m_charInfo->m_rotation.y);
             direction *= step;
-            field_0xC->m_position += direction;
+            m_charInfo->m_position += direction;
         }
-        if (!field_0x48.empty()) {
-            field_0x40 -= dt;
-            if (field_0x40 < 0.0f) {
-                u32 index = RandomInt(field_0x48.size());
-                field_0x48.at(index)->Fire();
-                field_0x40 = field_0x4->m_params.fireTiming;
+        if (!m_cannons.empty()) {
+            m_fireTimer -= dt;
+            if (m_fireTimer < 0.0f) {
+                u32 index = RandomInt(m_cannons.size());
+                m_cannons.at(index)->Fire();
+                m_fireTimer = m_holder->m_params.fireTiming;
             }
         }
         break;
-    case 2:
-        if (field_0x4->m_params.kind == 0) {
-            boost::shared_ptr<_stMtnPlayWork> work = field_0x14->GetMotionPlayWork(0).lock();
+    case STATE_DESTROYED:
+        if (m_holder->m_params.kind == FleetHolderParams::KIND_BATTLE) {
+            boost::shared_ptr<_stMtnPlayWork> work = m_model->GetMotionPlayWork(0).lock();
             if (work && stMtnControlWorkFlag(work.get(), 0, 3, ST_MTN_FLAG_CTRL_READ)) {
-                field_0x4->Finish();
+                m_holder->Finish();
             }
         }
         break;
     }
 
-    fn_800CCCF8();
-    field_0x14->Update(dt);
+    UpdateModelMatrix();
+    m_model->Update(dt);
     if (m_particleCtrl) {
         m_particleCtrl->Update(dt);
     }
-    if (field_0x38.Test(3)) {
-        field_0x44 -= dt;
-        if (field_0x44 < 0.0f) {
-            field_0x14->Show();
-            field_0x38.Set(4);
-            field_0x38.Reset(3);
+    if (m_flags.Test(FLAG_BLINK)) {
+        m_blinkTime -= dt;
+        if (m_blinkTime < 0.0f) {
+            m_model->Show();
+            m_flags.Set(FLAG_BLINK_END);
+            m_flags.Reset(FLAG_BLINK);
         } else if (g_gameState.clock.stageFrameCount & 2) {
-            field_0x14->Hide();
+            m_model->Hide();
         } else {
-            field_0x14->Show();
+            m_model->Show();
         }
     } else {
-        field_0x38.Reset(4);
+        m_flags.Reset(FLAG_BLINK_END);
     }
-    for (std::vector<boost::shared_ptr<EggCannon> >::iterator it = field_0x48.begin();
-         it != field_0x48.end(); ++it) {
-        (*it)->fn_800CECCC(dt);
-    }
-}
-
-void EggFleet::fn_800CCEB4() {
-    fn_800CCE5C(field_0x8);
-    fn_800CCCF8();
-    field_0x14->UpdateMotion();
-    field_0x14->DrawDebug();
-    fn_800CC130();
-    for (std::vector<boost::shared_ptr<EggCannon> >::iterator it = field_0x48.begin();
-         it != field_0x48.end(); ++it) {
-        (*it)->fn_800CEC68();
+    for (std::vector<boost::shared_ptr<EggCannon> >::iterator it = m_cannons.begin();
+         it != m_cannons.end(); ++it) {
+        (*it)->Update(dt);
     }
 }
 
-void EggFleet::fn_800CCE5C(SetAdapter *owner) {
-    owner->GetPosition(&field_0xC->m_position);
-    owner->GetRotation(&field_0xC->m_rotation);
-    field_0x34 = 0;
-    field_0x3C = 0.0f;
+void EggFleet::ResetFromOwner() {
+    ReadOwner(m_owner);
+    UpdateModelMatrix();
+    m_model->UpdateMotion();
+    m_model->DrawDebug();
+    DrawDebug();
+    for (std::vector<boost::shared_ptr<EggCannon> >::iterator it = m_cannons.begin();
+         it != m_cannons.end(); ++it) {
+        (*it)->UpdateModels();
+    }
+}
+
+void EggFleet::ReadOwner(SetAdapter *owner) {
+    owner->GetPosition(&m_charInfo->m_position);
+    owner->GetRotation(&m_charInfo->m_rotation);
+    m_state = STATE_WAIT;
+    m_movedDistance = 0.0f;
 }
 
 void fn_800CCE38(Target *object, const Vector3 &position) {
     object->m_position = position;
 }
 
-void EggFleet::fn_800CCCF8() {
-    Vector3 position = field_0xC->m_position;
-    position.z -= field_0x0->field_0x4;
+void EggFleet::UpdateModelMatrix() {
+    Vector3 position = m_charInfo->m_position;
+    position.z -= m_config->m_targetOffsetZ;
 
     Matrix34 matrix(g_identityMatrix);
-    matrix.Translate(field_0xC->m_position);
-    matrix.RotateZ(field_0xC->m_rotation.z);
-    matrix.RotateX(field_0xC->m_rotation.x);
-    matrix.RotateY(field_0xC->m_rotation.y);
-    if (field_0x14) {
-        field_0x14->SetMatrix(&matrix);
+    matrix.Translate(m_charInfo->m_position);
+    matrix.RotateZ(m_charInfo->m_rotation.z);
+    matrix.RotateX(m_charInfo->m_rotation.x);
+    matrix.RotateY(m_charInfo->m_rotation.y);
+    if (m_model) {
+        m_model->SetMatrix(&matrix);
     }
-    if (field_0x24) {
-        fn_800CCE38(field_0x24.get(), position);
+    if (m_target) {
+        fn_800CCE38(m_target.get(), position);
     }
-    if (field_0x2C) {
-        Vector3 offset = matrix.TransformDirection(*field_0x0->field_0x28);
-        const Vector3 &targetPosition = offset + field_0xC->m_position;
-        field_0x2C->SetPosition(targetPosition);
+    if (m_missionTarget) {
+        Vector3 offset = matrix.TransformDirection(*m_config->m_missionTargetOffset);
+        const Vector3 &targetPosition = offset + m_charInfo->m_position;
+        m_missionTarget->SetPosition(targetPosition);
     }
-    if (field_0x60.m_owner) {
-        field_0x60.SetPosition(&position);
+    if (m_sound.m_owner) {
+        m_sound.SetPosition(&position);
     }
 }
 
-bool EggFleet::fn_800CCBBC() {
+bool EggFleet::IsPlayerInRange() {
     boost::shared_ptr<CharInfo> player =
-        PlayerManager::Instance()->GetNearestPlayer(&field_0xC->m_position).lock();
+        PlayerManager::Instance()->GetNearestPlayer(&m_charInfo->m_position).lock();
     if (!player) {
         return false;
     }
 
-    Vector3 center = field_0xC->m_position;
+    Vector3 center = m_charInfo->m_position;
     Vector3 playerPosition = player->m_position;
     center.y = 0.0f;
     playerPosition.y = 0.0f;
     Vector3 distance = playerPosition - center;
-    if (distance.Length() > field_0x4->m_params.rangeR) {
+    if (distance.Length() > m_holder->m_params.rangeR) {
         return false;
     }
-    if (player->m_position.y - field_0xC->m_position.y > field_0x4->m_params.rangeHeight) {
+    if (player->m_position.y - m_charInfo->m_position.y > m_holder->m_params.rangeHeight) {
         return false;
     }
     return true;
@@ -723,44 +725,44 @@ bool EggFleet::fn_800CCBBC() {
 void EggFleet::OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
     param.m_result = ATTACK_RESULT_DAMAGED;
     DamageCallback(param.m_damage, GetAttacker(param));
-    if (field_0x38.Test(1)) {
+    if (m_flags.Test(FLAG_DESTROYED)) {
         param.m_result = ATTACK_RESULT_DESTROYED;
     }
 }
 
 void EggFleet::DamageCallback(float damage, boost::shared_ptr<CharInfo> attacker) {
-    if (!field_0x38.Test(1) && field_0x34 != 2) {
-        EggFleetData *data = dynamic_cast<EggFleetData *>(field_0x8->m_adapterState);
+    if (!m_flags.Test(FLAG_DESTROYED) && m_state != STATE_DESTROYED) {
+        EggFleetData *data = dynamic_cast<EggFleetData *>(m_owner->m_adapterState);
         data->m_health -= damage;
         if (data->m_health < 0.0001f) {
-            field_0x38.Set(1);
-            field_0x38.Reset(3);
+            m_flags.Set(FLAG_DESTROYED);
+            m_flags.Reset(FLAG_BLINK);
             if (attacker) {
-                AddScore(attacker, field_0x0->m_scoreId);
+                AddScore(attacker, m_config->m_scoreId);
             }
         } else {
-            field_0x38.Set(3);
-            field_0x44 = 0.5f;
+            m_flags.Set(FLAG_BLINK);
+            m_blinkTime = 0.5f;
         }
     }
 }
 
-void EggFleet::fn_800CC814() {
-    field_0x60.Stop();
+void EggFleet::Destroy() {
+    m_sound.Stop();
 
-    Vector3 position = field_0xC->m_position;
-    position.z -= field_0x0->field_0x4;
-    AudioManager::Instance()->Play(field_0x0->m_destroySoundId, &position, 0, SE_OPTION_POSITION);
+    Vector3 position = m_charInfo->m_position;
+    position.z -= m_config->m_targetOffsetZ;
+    AudioManager::Instance()->Play(m_config->m_destroySoundId, &position, 0, SE_OPTION_POSITION);
 
-    for (std::vector<boost::shared_ptr<EggCannon> >::iterator it = field_0x48.begin();
-         it != field_0x48.end(); ++it) {
-        (*it)->fn_800CE6BC();
+    for (std::vector<boost::shared_ptr<EggCannon> >::iterator it = m_cannons.begin();
+         it != m_cannons.end(); ++it) {
+        (*it)->Destroy();
     }
-    field_0x48.clear();
+    m_cannons.clear();
 
     CameraManager::Instance()->StartShake(2.0f, 1.0f, 20.0f, 0);
     fn_8034DE74(7, 2.0f, -2);
-    field_0x8->DeactivateAndKeepState();
+    m_owner->DeactivateAndKeepState();
 
     {
         boost::shared_ptr<Mission::Mission> mission =
@@ -769,39 +771,40 @@ void EggFleet::fn_800CC814() {
             mission->AddCount(1, Mission::Counter::Success);
         }
     }
-    field_0x2C.reset();
-    field_0x34 = 2;
+    m_missionTarget.reset();
+    m_state = STATE_DESTROYED;
 }
 
-void EggFleet::fn_800CC4C4() {
-    if (field_0x4->m_params.kind == 0) {
+void EggFleet::ShowDestruction() {
+    if (m_holder->m_params.kind == FleetHolderParams::KIND_BATTLE) {
         m_particleCtrl.reset();
-        field_0x14->DeleteAllModels();
-        field_0x14->CreateModel(5, 0);
-        field_0x14->SetupMotion(0);
-        field_0x14->RequestMotion(0);
-        fn_800CCCF8();
-        field_0x38.Set(2);
-        field_0x14->DisableCollision(field_0x4->m_params.kind, -1);
+        m_model->DeleteAllModels();
+        m_model->CreateModel(5, 0);
+        m_model->SetupMotion(0);
+        m_model->RequestMotion(0);
+        UpdateModelMatrix();
+        m_flags.Set(FLAG_RESTART_PARTICLES);
+        m_model->DisableCollision(m_holder->m_params.kind, -1);
     } else {
-        field_0x14->Hide();
-        field_0x14->DisableCollision(field_0x4->m_params.kind, -1);
+        m_model->Hide();
+        m_model->DisableCollision(m_holder->m_params.kind, -1);
         m_particleCtrl.reset();
         m_particleCtrl = CreateGadgetParticleCtrl();
 
         {
             WeakGadgetParticleCtrl weakParticleCtrl;
             weakParticleCtrl.ptr = m_particleCtrl;
-            field_0x14->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
+            m_model->ForAllParts(AddPartToParticleCtrl, &weakParticleCtrl);
         }
         m_particleCtrl->Play(9);
     }
-    field_0x24.reset();
+    m_target.reset();
 }
 
-bool EggFleet::fn_800CC39C(u32 index) {
-    if (!field_0x54.empty()) {
-        for (std::vector<u32>::iterator it = field_0x54.begin(); it != field_0x54.end(); ++it) {
+bool EggFleet::IsCannonDestroyed(u32 index) {
+    if (!m_destroyedCannons.empty()) {
+        for (std::vector<u32>::iterator it = m_destroyedCannons.begin();
+             it != m_destroyedCannons.end(); ++it) {
             if (*it == index) {
                 return true;
             }
@@ -810,34 +813,34 @@ bool EggFleet::fn_800CC39C(u32 index) {
     return false;
 }
 
-void EggFleet::fn_800CC330(u32 index) {
-    field_0x54.push_back(index);
+void EggFleet::AddDestroyedCannon(u32 index) {
+    m_destroyedCannons.push_back(index);
 }
 
-void EggFleet::fn_800CC260(u32 index) {
-    for (std::vector<boost::shared_ptr<EggCannon> >::iterator it = field_0x48.begin();
-         it != field_0x48.end(); ++it) {
+void EggFleet::RemoveCannon(u32 index) {
+    for (std::vector<boost::shared_ptr<EggCannon> >::iterator it = m_cannons.begin();
+         it != m_cannons.end(); ++it) {
         if (index == (*it)->m_index) {
-            (*it)->fn_800CE6BC();
-            field_0x48.erase(it);
+            (*it)->Destroy();
+            m_cannons.erase(it);
             break;
         }
     }
 }
 
-void EggFleet::fn_800CC130() {
+void EggFleet::DrawDebug() {
     Vector3 position;
     Angle3 rotation;
-    field_0x8->GetPosition(&position);
-    field_0x8->GetRotation(&rotation);
-    DrawDebugCylinder(position, field_0x4->m_params.rangeHeight, field_0x4->m_params.rangeR,
+    m_owner->GetPosition(&position);
+    m_owner->GetRotation(&rotation);
+    DrawDebugCylinder(position, m_holder->m_params.rangeHeight, m_holder->m_params.rangeR,
                       Angle3(0.5f * g_pi, 0.0f, 0.0f), ROTATE_ORDER_XYZ);
 
     Vector3 direction(0.0f, 0.0f, 1.0f);
     direction = RotateZ(direction, rotation.z);
     direction = RotateX(direction, rotation.x);
     direction = RotateY(direction, rotation.y);
-    direction *= field_0x4->m_params.moveLength;
+    direction *= m_holder->m_params.moveLength;
     Line line(position, position + direction);
     DrawDebugLine(line, 5.0f, g_defaultDebugColor);
 }
@@ -846,7 +849,7 @@ const char *FleetHolder::s_name = "FleetHolder";
 
 FleetHolder::FleetHolder(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_name = s_name;
-    fn_800CBC38(owner);
+    ReadOwner(owner);
 }
 
 FleetHolder::~FleetHolder() {}
@@ -860,29 +863,29 @@ void FleetHolder::Finalize() {}
 void FleetHolder::Create(SetAdapter *owner) {
     FleetHolder *holder =
         new FleetHolder(TaskManager::Instance()->GetTaskRoot(TaskRoot::Gadget), owner);
-    holder->fn_800CBD58(owner);
+    holder->CreateFleet(owner);
 }
 
-void FleetHolder::fn_800CBD58(SetAdapter *owner) {
-    field_0x30 = boost::shared_ptr<EggFleet>(new EggFleet(this, owner));
+void FleetHolder::CreateFleet(SetAdapter *owner) {
+    m_fleet = boost::shared_ptr<EggFleet>(new EggFleet(this, owner));
 }
 
 void FleetHolder::UpdateBody(float dt) {
-    if (field_0x30.get() != 0) {
-        field_0x30->fn_800CCF30(dt);
+    if (m_fleet.get() != 0) {
+        m_fleet->Update(dt);
     }
 }
 
 void FleetHolder::ResetFromOwner(SetAdapter *owner) {
     FleetHolderParams previous = m_params;
-    fn_800CBC38(owner);
+    ReadOwner(owner);
     if (previous.kind != m_params.kind) {
-        fn_800CBD58(owner);
+        CreateFleet(owner);
     }
-    field_0x30->fn_800CCEB4();
+    m_fleet->ResetFromOwner();
 }
 
-void FleetHolder::fn_800CBC38(SetAdapter *owner) {
+void FleetHolder::ReadOwner(SetAdapter *owner) {
     owner->GetParams(&m_params, sizeof(m_params));
     m_params.rangeR = MetersToUnits(m_params.rangeR);
     m_params.rangeHeight = 0.5f * MetersToUnits(m_params.rangeHeight);
