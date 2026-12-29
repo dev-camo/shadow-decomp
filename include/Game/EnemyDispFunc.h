@@ -6,7 +6,7 @@
 #include "boost/shared_ptr.hpp"
 #include "layout_check.h"
 
-class Unk801A35AC;
+class EnemyModel;
 class EnemyMotion;
 /* Enemy model wrapper (class name from RTTI); its 8-byte view and members (including
  * EnemyRender::Create) are in Game/EnemyRender.h. */
@@ -39,7 +39,7 @@ class EnemyDispFunc {
     virtual const Matrix34 *GetExtraTransform() { // 0x14
         return 0;
     }
-    virtual Unk801A35AC *GetModel() { // 0x18
+    virtual EnemyModel *GetModel() { // 0x18
         return 0;
     }
     virtual EnemyMotion *GetMotion() { // 0x1C

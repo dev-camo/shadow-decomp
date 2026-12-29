@@ -16,7 +16,7 @@
 #include "Game/SoundId.h"
 #include "Game/UnkEnemyParaData_8017B8E4.h"
 #include "Game/EnemyMotion.h"
-#include "Game/fn_801A35AC.h"
+#include "Game/EnemyModel.h"
 #include "Game/EnemyRender.h"
 #include "Game/EnemyEffect.h"
 #include "Game/SharedConstants.h"
@@ -71,8 +71,8 @@ static const Weapon::Kind::Id s_weaponKinds[6] = {
     Weapon::Kind::RocketLauncher4, Weapon::Kind::RocketLauncher8,   Weapon::Kind::LaserRifle};
 
 /* Display parts by BodyType. */
-const Unk801A35ACEntry lbl_804CA194[3] = {{3, -1}, {4, 30}, {5, 10}};
-const Unk801A35ACEntry lbl_804CA1A0[3] = {{6, -1}, {7, 30}, {8, 10}};
+const EnemyModelPartDesc s_robotAParts[3] = {{3, -1}, {4, 30}, {5, 10}};
+const EnemyModelPartDesc s_robotBParts[3] = {{6, -1}, {7, 30}, {8, 10}};
 
 const char *GunRobotTask::s_name = "GunRobot";
 
@@ -226,9 +226,9 @@ void GunRobot::fn_801A84DC() {
 
 /* Builds the display for the BodyType and registers the aiming callback for motion node 25. */
 void GunRobot::fn_801919C0() {
-    static Unk801A35ACDescriptor s_parts[2] = {
-        Unk801A35ACDescriptor(lbl_804CA194, 3),
-        Unk801A35ACDescriptor(lbl_804CA1A0, 3),
+    static EnemyModelDesc s_parts[2] = {
+        EnemyModelDesc(s_robotAParts, 3),
+        EnemyModelDesc(s_robotBParts, 3),
     };
     ResourceManager *resources = ResourceManager::Instance();
     int key = m_resourceKey;

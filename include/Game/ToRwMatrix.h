@@ -9,9 +9,9 @@
  * types are inferred). The GameCube releases have it expanded at the eight places that do this. The
  * PS2 release (SLUS-21261) calls it there: its copy, 0x2E6090, stands behind the first caller and
  * returns its first argument, which no caller uses. It only copies, since the transforms of that
- * release have the layout of RenderWare's. In fn_801A35AC.cpp it also explains why fn_801A41D8
- * stays a call in fn_801A367C (USA (GUPE8P) 0x801A36EC): with it, fn_801A41D8 contains a call that
- * could be expanded as well. */
+ * release have the layout of RenderWare's. This helper also explains why EnemyModel::SetPose
+ * calls EnemyModelPart::SetMatrix (USA (GUPE8P) 0x801A36EC). SetMatrix itself contains a call
+ * that can be expanded. */
 inline RwMatrix *ToRwMatrix(RwMatrix *out, const Matrix34 &matrix) {
     out->right.x = matrix.values[0][0];
     out->right.y = matrix.values[1][0];

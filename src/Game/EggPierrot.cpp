@@ -244,7 +244,7 @@ PierrotBall::PierrotBall(EggPierrot *owner)
                 ATTACK_LEVEL_1, AttackCallback(boost::bind(&PierrotBall::OnDamage, this, _1)));
         }
     }
-    m_model.fn_801A3CA4(m_owner->GetResourceKey(), 2, 0);
+    m_model.Create(m_owner->GetResourceKey(), 2, 0);
     SetTransform(m_owner->GetPosition(), m_owner->GetRotation());
     m_target = fn_801E7128(boost::weak_ptr<CharInfo>(m_owner->GetCharInfo()), 0x40800);
 }
@@ -308,7 +308,7 @@ void PierrotBall::Update() {
     if (m_target) {
         fn_800CCE38(m_target.get(), center);
     }
-    m_model.fn_801A39E0(m_owner->GetRender()->GetAlpha());
+    m_model.SetAlpha(m_owner->GetRender()->GetAlpha());
 }
 
 void PierrotBall::Explode() {
@@ -339,13 +339,13 @@ float PierrotBall::GetRadius() const {
 }
 
 void PierrotBall::Hide() {
-    m_model.fn_801A3AA0();
+    m_model.Hide();
     m_target->ClearFlags(1);
     m_collision->UnkSlot2(-1);
 }
 
 void PierrotBall::Show() {
-    m_model.fn_801A3AFC();
+    m_model.Show();
     m_target->SetFlags(1);
     m_collision->UnkSlot1(-1);
 }
@@ -417,7 +417,7 @@ void PierrotBall::SetTransform(const Vector3 &position, const Angle3 &rotation) 
 }
 
 void PierrotBall::ApplyMatrix(const Matrix34 &matrix) {
-    RwFrame *frame = m_model.fn_801A3704(3000);
+    RwFrame *frame = m_model.FindFrame(3000);
     if (frame != 0) {
         RwMatrix transform;
         ToRwMatrix(&transform, matrix);
@@ -493,10 +493,10 @@ void EggPierrot::fn_801919C0() {
     int key = m_resourceKey;
     unsigned int boneId = resources->GetBoneId(key, 7);
     unsigned int motionId = resources->GetMotionId(key, 8);
-    static const Unk801A35ACEntry s_modelParts[1] = {
+    static const EnemyModelPartDesc s_modelParts[1] = {
         {4, -1},
     };
-    m_render = EnemyRender::Create(key, Unk801A35ACDescriptor(s_modelParts, 1), boneId, motionId);
+    m_render = EnemyRender::Create(key, EnemyModelDesc(s_modelParts, 1), boneId, motionId);
 }
 
 void EggPierrot::fn_8019B3A0() {

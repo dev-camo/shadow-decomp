@@ -40,7 +40,7 @@
 #include "Game/UnkCylinder_80034854.h"
 #include "Game/UnkSphere_80035CEC.h"
 #include "Game/CharaColliManager.h"
-#include "Game/fn_801A35AC.h"
+#include "Game/EnemyModel.h"
 #include "Game/EnemyMotion.h"
 #include "Game/fn_8041116C_matrix_stack.h"
 #include "Game/MotionControl.h"
@@ -82,8 +82,9 @@ const UnkEnemyParaData_8017B8E4 s_motionSequences = {s_motionGroups, 4};
  * (name inferred). */
 static const float s_rollingRange = MetersToUnits(5.0f);
 
-/* The chibi's model parts: the part index and its parent frame id (-1 for none; name inferred). */
-const Unk801A35ACEntry s_chibiModelParts[3] = {
+/* Clump index and parent frame ID for each part of the chibi. The last two parts attach
+ * to frame 2000 on the first. */
+const EnemyModelPartDesc s_chibiModelParts[3] = {
     {9, -1},
     {10, 2000},
     {6, 2000},
@@ -100,7 +101,7 @@ BkChibiChaos::BkChibiChaos(BkChaos *owner) : m_owner(owner), m_flags(0) {
     m_charInfo = CreateEnemyCharInfo(CharInfo::ID_BK_CHAOS);
     m_charInfo->fn_8019FD64(CharCommandHandler(boost::bind(&BkChibiChaos::OnCommand, this, _1)));
     m_charInfo->m_position = m_owner->GetHomePosition();
-    m_model = EnemyRender::Create(RESOURCE_BK_CHAOS, Unk801A35ACDescriptor(s_chibiModelParts, 3));
+    m_model = EnemyRender::Create(RESOURCE_BK_CHAOS, EnemyModelDesc(s_chibiModelParts, 3));
     if (m_model) {
         m_model->SetModelPose(m_charInfo->m_position, m_charInfo->m_rotation);
         m_model->UpdateModel();
@@ -540,7 +541,7 @@ void BkChaos::fn_801A7FA0() {
 }
 
 /* The model parts and the model resource indices (name inferred). */
-const Unk801A35ACEntry s_chaosModelParts[3] = {
+const EnemyModelPartDesc s_chaosModelParts[3] = {
     {8, -1},
     {4, -1},
     {7, 0x1388},
@@ -553,8 +554,7 @@ void BkChaos::fn_801919C0() {
     int key = m_resourceKey;
     unsigned int boneId = resources->GetBoneId(key, 11);
     u32 motionId = resources->GetMotionId(key, 14);
-    m_render =
-        EnemyRender::Create(key, Unk801A35ACDescriptor(s_chaosModelParts, 3), boneId, motionId);
+    m_render = EnemyRender::Create(key, EnemyModelDesc(s_chaosModelParts, 3), boneId, motionId);
     _stMtnPlayWork *motion = m_render->GetPlayWork();
     if (motion != 0) {
         stMtnSetNodeCallback(motion, 0x1773, ScaleChaosBody, &m_bodyScale);

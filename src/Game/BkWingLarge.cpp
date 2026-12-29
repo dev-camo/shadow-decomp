@@ -20,7 +20,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/ResourceOneFile.h"
 #include "Game/ResourceManager.h"
-#include "Game/fn_801A35AC.h"
+#include "Game/EnemyModel.h"
 #include "Game/TaskManager.h"
 
 /* Parameter groups passed to EnemyParamCommon's slot 0x40 (layout from its readers). */
@@ -49,7 +49,7 @@ const UnkEnemyParaGroup_800C961C lbl_804C9128[5] = {
 const UnkEnemyParaData_8017B8E4 lbl_805F5310 = {lbl_804C9128, 5};
 
 /* WINGBKLARGE.DFF and WINGBKABOLT.DFF in BkWingLargeData.one (array name inferred). */
-const Unk801A35ACEntry s_wingModels[2] = {
+const EnemyModelPartDesc s_wingModels[2] = {
     {4, -1},
     {3, -1},
 };
@@ -202,8 +202,8 @@ void BkWingLargeBase::fn_801919C0() {
     unsigned int boneId = resources->GetBoneId(key, 5);
     u32 motionId = resources->GetMotionId(key, 8);
     int alternate = ((m_setData.type >> 4) & 0xF) ? 1 : 0;
-    m_render = EnemyRender::Create(key, Unk801A35ACDescriptor(&s_wingModels[alternate], 1), boneId,
-                                   motionId);
+    m_render =
+        EnemyRender::Create(key, EnemyModelDesc(&s_wingModels[alternate], 1), boneId, motionId);
 }
 
 void BkWingLargeBase::fn_8019B35C(SetAdapter *owner) {

@@ -25,7 +25,7 @@
 #include "Game/ResourceManager.h"
 #include "Game/SoundId.h"
 #include "Game/EnemyManager.h"
-#include "Game/fn_801A35AC.h"
+#include "Game/EnemyModel.h"
 #include "Game/EnemyMotion.h"
 #include "Game/Geometry.h"
 #include "Game/TaskManager.h"
@@ -125,10 +125,10 @@ const UnkEnemyParaGroup_800C961C lbl_804C621C[21] = {
 const UnkEnemyParaData_8017B8E4 lbl_805F4F40 = {lbl_804C621C, 21};
 
 /* The model part of the enemy (fn_801919C0) and of its shield (fn_8017D22C). */
-const Unk801A35ACEntry lbl_805F4F48[1] = {
+const EnemyModelPartDesc s_pawnParts[1] = {
     {4, -1},
 };
-const Unk801A35ACEntry lbl_805F4F4C[1] = {
+const EnemyModelPartDesc s_pawnShieldParts[1] = {
     {3, -1},
 };
 
@@ -186,12 +186,12 @@ void EggPawnBase::fn_801919C0() {
     int key = m_resourceKey;
     unsigned int boneId = resources->GetBoneId(key, 5);
     u32 motionId = resources->GetMotionId(key, 7);
-    m_render = EnemyRender::Create(key, Unk801A35ACDescriptor(lbl_805F4F48, 1), boneId, motionId);
+    m_render = EnemyRender::Create(key, EnemyModelDesc(s_pawnParts, 1), boneId, motionId);
 }
 
 boost::weak_ptr<EnemyShield> EggPawnBase::fn_8017D22C() {
     boost::weak_ptr<EnemyShield> shield =
-        fn_801A752C(this, Unk801A35ACDescriptor(lbl_805F4F4C, 1), 0xD4A);
+        fn_801A752C(this, EnemyModelDesc(s_pawnShieldParts, 1), 0xD4A);
     return shield;
 }
 

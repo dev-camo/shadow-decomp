@@ -21,7 +21,7 @@
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/Vehicle.h"
 #include "Game/VehicleTask.h"
-#include "Game/fn_801A35AC.h"
+#include "Game/EnemyModel.h"
 #include "Game/EnemyMotion.h"
 #include "Game/MotionControl.h"
 #include "Game/Random.h"
@@ -94,7 +94,7 @@ const UnkEnemyParaGroup_800C961C s_motionGroups[12] = {
 const UnkEnemyParaData_8017B8E4 s_motionSequences = {s_motionGroups, 12};
 
 /* The model part and the model resource index (name inferred). */
-const Unk801A35ACEntry s_ninjaModelParts[1] = {
+const EnemyModelPartDesc s_ninjaModelParts[1] = {
     {3, -1},
 };
 
@@ -316,8 +316,7 @@ void BkNinja::fn_801919C0() {
     int key = m_resourceKey;
     unsigned int boneId = resources->GetBoneId(key, 4);
     u32 motionId = resources->GetMotionId(key, 6);
-    m_render =
-        EnemyRender::Create(key, Unk801A35ACDescriptor(s_ninjaModelParts, 1), boneId, motionId);
+    m_render = EnemyRender::Create(key, EnemyModelDesc(s_ninjaModelParts, 1), boneId, motionId);
     _stMtnPlayWork *motion = m_render->GetPlayWork();
     if (motion != 0) {
         stMtnSetNodeCallback(motion, 21, AimNinjaArm, this);

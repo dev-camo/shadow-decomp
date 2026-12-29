@@ -23,7 +23,7 @@
 #include "Game/AudioManager.h"
 #include "Game/SoundId.h"
 #include "Game/fn_80169BB0.h"
-#include "Game/fn_801A35AC.h"
+#include "Game/EnemyModel.h"
 #include "Game/ScatteringWeapon.h"
 #include "Game/Geometry.h"
 #include "Game/MotionControl.h"
@@ -91,7 +91,7 @@ static const Weapon::Kind::Id s_weaponKinds[2] = {Weapon::Kind::Vulcan,
                                                   Weapon::Kind::RocketLauncher8};
 
 /* The display model's parts for each weapon type: the body and the gun on the frame 0xC81. */
-static const Unk801A35ACEntry s_modelParts[2][2] = {
+static const EnemyModelPartDesc s_modelParts[2][2] = {
     {{3, -1}, {5, 0xC81}},
     {{4, -1}, {5, 0xC81}},
 };
@@ -280,8 +280,8 @@ void GunBigfoot::fn_801919C0() {
     unsigned int boneId = resources->GetBoneId(
         key, m_setData.weaponType != WEAPON_VULCAN ? PACK_MISSILE : PACK_VULCAN);
     unsigned int motionId = resources->GetMotionId(key, 10);
-    m_render = EnemyRender::Create(
-        key, Unk801A35ACDescriptor(s_modelParts[m_setData.weaponType], 2), boneId, motionId);
+    m_render = EnemyRender::Create(key, EnemyModelDesc(s_modelParts[m_setData.weaponType], 2),
+                                   boneId, motionId);
     if (m_render) {
         _stMtnPlayWork *motion = m_render->GetPlayWork();
         if (motion != 0) {

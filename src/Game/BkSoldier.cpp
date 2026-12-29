@@ -33,7 +33,7 @@
 #include "Game/AudioManager.h"
 #include "Game/SoundId.h"
 #include "Game/EnemyRender.h"
-#include "Game/fn_801A35AC.h"
+#include "Game/EnemyModel.h"
 #include "Game/MotionControl.h"
 #include "Game/MotionUtility.h"
 #include "Game/fn_80169BB0.h"
@@ -129,12 +129,12 @@ const UnkEnemyParaGroup_800C961C lbl_804C89D8[18] = {
 const UnkEnemyParaData_8017B8E4 lbl_805F5248 = {lbl_804C89D8, 18};
 
 /* The model entry (0x805F5250, USA). */
-const Unk801A35ACEntry lbl_805F5250[1] = {
+const EnemyModelPartDesc s_soldierParts[1] = {
     {5, -1},
 };
 
 /* The shield's model entries (0x805F5254, USA). */
-const Unk801A35ACEntry lbl_805F5254[2] = {
+const EnemyModelPartDesc s_soldierShieldParts[2] = {
     {3, -1},
     {4, 0x2345},
 };
@@ -430,7 +430,7 @@ void BkSoldierBase::fn_801919C0() {
     int key = m_resourceKey;
     unsigned int boneId = resources->GetBoneId(key, 6);
     u32 motionId = resources->GetMotionId(key, 8);
-    m_render = EnemyRender::Create(key, Unk801A35ACDescriptor(lbl_805F5250, 1), boneId, motionId);
+    m_render = EnemyRender::Create(key, EnemyModelDesc(s_soldierParts, 1), boneId, motionId);
     _stMtnPlayWork *motion = m_render->GetPlayWork();
     if (motion != 0) {
         stMtnSetNodeCallback(motion, 21, fn_8018F630, this);
@@ -439,7 +439,7 @@ void BkSoldierBase::fn_801919C0() {
 
 boost::weak_ptr<EnemyShield> BkSoldierBase::fn_8018DF90() {
     boost::weak_ptr<EnemyShield> shield =
-        fn_801A752C(this, Unk801A35ACDescriptor(lbl_805F5254, 2), 0x1C);
+        fn_801A752C(this, EnemyModelDesc(s_soldierShieldParts, 2), 0x1C);
     return shield;
 }
 

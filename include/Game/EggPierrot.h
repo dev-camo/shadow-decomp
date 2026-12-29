@@ -7,7 +7,7 @@
 #include "Game/BitSet.h"
 #include "Game/EnemySetData.h"
 #include "Game/AudioLoopHandle.h"
-#include "Game/fn_801A35AC.h"
+#include "Game/EnemyModel.h"
 #include "Game/Geometry.h"
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
@@ -141,7 +141,7 @@ class PierrotBall {
     /* 0x04 */ Angle3 m_rotation;
     /* 0x10 */ boost::shared_ptr<Target> m_target;
     /* 0x18 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_collision;
-    /* 0x20 */ Unk801A35AC m_model;
+    /* 0x20 */ EnemyModel m_model;
     /* Starts at 6.0f; OnDamage subtracts incoming damage and clamps at 0.0f. */
     /* 0x28 */ float m_hp;
     /* Starts at 12.0f; UpdateRadius moves it towards the target radius for m_hp. */

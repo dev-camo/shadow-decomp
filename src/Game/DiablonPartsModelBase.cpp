@@ -14,7 +14,7 @@
 #include "Game/LandManager.h"
 #include "Game/ClumpUtility.h"
 #include "Game/ClumpAttribute.h"
-#include "Game/fn_801A35AC.h"
+#include "Game/EnemyModel.h"
 #include "Game/MotionControl.h"
 #include "Game/Geometry.h"
 #include "boost/scoped_array.hpp"

@@ -41,7 +41,7 @@
 #include "Game/CharaColliManager.h"
 #include "Game/UnkWorldProbe_80021FE4.h"
 #include "Game/VacuumObject.h"
-#include "Game/fn_801A35AC.h"
+#include "Game/EnemyModel.h"
 #include "Game/Geometry.h"
 #include "boost/bind.hpp"
 #include "boost/enable_shared_from_this.hpp"
@@ -74,7 +74,7 @@ struct ThrowBombEffect {
 static const ThrowBombEffect s_effects[3] = {{0x20D, 2000}, {0x20A, 3000}, {4, -1}};
 
 /* The parts of kind 0's model (resource 8; names inferred). */
-static const Unk801A35ACEntry s_parts[2] = {{7, -1}, {8, 2000}};
+static const EnemyModelPartDesc s_parts[2] = {{7, -1}, {8, 2000}};
 
 /* The radius of the bomb's collision sphere and its gravity (names inferred). */
 static const float s_radius = MetersToUnits(0.32f);
@@ -207,7 +207,7 @@ class ThrowBombImpl : public ThrowBomb, public boost::enable_shared_from_this<Th
     /* 0x10 */ State m_state;
     /* 0x14 */ BitSet32 field_0x14;     /* cleared by the constructor only */
     /* 0x18 */ BitSet32 m_contactFlags; /* ContactFlag bits */
-    /* 0x1C */ Unk801A35AC m_model;
+    /* 0x1C */ EnemyModel m_model;
     /* 0x24 */ boost::shared_ptr<PickupCharInfo> m_charInfo;
     /* 0x2C */ boost::shared_ptr<CharaColliBase> m_colli;
     /* 0x34 */ boost::weak_ptr<CharInfo> m_owner; /* the picker or the thrower */
@@ -366,26 +366,26 @@ void ThrowBombImpl::Update(float dt) {
 
 void ThrowBombImpl::UpdateColor() {
     if (m_timer > 5.0f || m_state == STATE_IDLE) {
-        m_model.fn_801A395C(1.0f, 1.0f, 1.0f, m_alpha);
+        m_model.SetColor(1.0f, 1.0f, 1.0f, m_alpha);
     } else if (m_timer < 1.0f) {
         if (g_gameState.clock.stageFrameCount & 1) {
-            m_model.fn_801A395C(s_flashColor.red, s_flashColor.green, s_flashColor.blue,
-                                s_flashColor.alpha * m_alpha);
+            m_model.SetColor(s_flashColor.red, s_flashColor.green, s_flashColor.blue,
+                             s_flashColor.alpha * m_alpha);
         } else {
-            m_model.fn_801A395C(s_flashColor.red, s_flashColor.green, s_flashColor.blue, m_alpha);
+            m_model.SetColor(s_flashColor.red, s_flashColor.green, s_flashColor.blue, m_alpha);
         }
     } else if (m_timer < 3.0f) {
         float wave = std::cos(2.0f * (3.0f - m_timer) * g_pi);
         float alpha = 0.8f * (wave * wave) + 0.2f;
 
         alpha *= m_alpha;
-        m_model.fn_801A395C(s_flashColor.red, s_flashColor.green, s_flashColor.blue, alpha);
+        m_model.SetColor(s_flashColor.red, s_flashColor.green, s_flashColor.blue, alpha);
     } else {
         float wave = std::cos((5.0f - m_timer) * g_pi);
         float alpha = 0.8f * (wave * wave) + 0.2f;
 
         alpha *= m_alpha;
-        m_model.fn_801A395C(s_flashColor.red, s_flashColor.green, s_flashColor.blue, alpha);
+        m_model.SetColor(s_flashColor.red, s_flashColor.green, s_flashColor.blue, alpha);
     }
 }
 
@@ -410,7 +410,7 @@ void ThrowBombImpl::SetTransform(const Vector3 &position, const Angle3 &rotation
 
 void ThrowBombImpl::SetMatrix(const Matrix34 *matrix) {
     if (m_model.m_count > 0) {
-        RwFrame *frame = m_model.fn_801A3750();
+        RwFrame *frame = m_model.GetFrame();
 
         if (frame != 0) {
             RwMatrix transform;
@@ -425,7 +425,7 @@ void ThrowBombImpl::SetMatrix(const Matrix34 *matrix) {
     if (GetStageGroup() != -1) {
         if (boost::shared_ptr<EffectElement> effect = m_effect.lock()) {
             if (s_effects[GetStageGroup()].node >= 0) {
-                RwFrame *nodeFrame = m_model.fn_801A3704(s_effects[GetStageGroup()].node);
+                RwFrame *nodeFrame = m_model.FindFrame(s_effects[GetStageGroup()].node);
 
                 if (nodeFrame != 0) {
                     RwMatrix *nodeMatrix = &nodeFrame->modelling;
@@ -727,11 +727,11 @@ bool ThrowBombImpl::UpdateTimer(float dt) {
 void ThrowBombImpl::SetupModel(int kind) {
     switch (kind) {
     case 0:
-        m_model.fn_801A3CE4(RESOURCE_GUN_BEETLE, Unk801A35ACDescriptor(s_parts, 2), 0);
+        m_model.Create(RESOURCE_GUN_BEETLE, EnemyModelDesc(s_parts, 2), 0);
         break;
 
     case 1:
-        m_model.fn_801A3CA4(RESOURCE_EGG_PIERROT, 3, 0);
+        m_model.Create(RESOURCE_EGG_PIERROT, 3, 0);
         if (GetStageGroup() != -1) {
             m_effect = LaunchEffect(EFFECT_LAUNCHER_COMMON, s_effects[GetStageGroup()].id, 0);
         }
