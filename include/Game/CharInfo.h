@@ -346,10 +346,9 @@ extern boost::shared_ptr<CharInfo> g_noOwner;
  * CharInfo.cpp): */
 extern boost::shared_ptr<CharInfo> g_noCharInfo;
 
-extern "C" {
-/* True for a player (CharInfo::CATEGORY_PLAYER) and for the two options of a player (defined in
- * Meteor.cpp; behaviour from its body). */
-bool fn_8021C958(const boost::shared_ptr<CharInfo> &info);
-}
+/* True when info has category CharInfo::CATEGORY_PLAYER and id ID_PLAYER, ID_INTERNAL_OPTION or
+ * ID_EXTERNAL_OPTION (defined in Game/Meteor.cpp; name and behaviour inferred; requires non-null
+ * info). */
+bool IsPlayerOrOption(const boost::shared_ptr<CharInfo> &info);
 
 #endif

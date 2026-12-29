@@ -476,7 +476,7 @@ void EnemyBaseAI::fn_8019DC9C(CharCommand &command) {
                                     &m_enemy->GetRotation(), false);
             if (boost::shared_ptr<CharInfo> owner = vacuum.GetOwner().lock()) {
                 m_enemy->m_status->AddKillScore(owner);
-                if (fn_8021C958(owner)) {
+                if (IsPlayerOrOption(owner)) {
                     m_enemy->m_status->GetStatusFlags()->Set(EnemyStatFunc::BIT_COUNT_BY_PLAYER);
                 }
             }

@@ -296,11 +296,12 @@ void Meteor::OnDamage(AttackCallbackParam &param) {
     }
 }
 
-/* True for a player and for the two options of a player (behaviour inferred). Meteor does not call
+/* True when info has category CATEGORY_PLAYER and id ID_PLAYER, ID_INTERNAL_OPTION or
+ * ID_EXTERNAL_OPTION (name and behaviour inferred; requires non-null info). Meteor does not call
  * it; other files do. It lies between the end of ElecPillar.cpp's code and Meteor's own functions
  * and has no data of its own, so it is placed here as the last definition of this file (the
  * original file boundary at this function is not certain). */
-extern "C" bool fn_8021C958(const boost::shared_ptr<CharInfo> &info) {
+bool IsPlayerOrOption(const boost::shared_ptr<CharInfo> &info) {
     if (info->GetCategory() == CharInfo::CATEGORY_PLAYER &&
         (info->GetId() == CharInfo::ID_PLAYER || info->GetId() == CharInfo::ID_INTERNAL_OPTION ||
          info->GetId() == CharInfo::ID_EXTERNAL_OPTION)) {
