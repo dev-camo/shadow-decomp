@@ -6,6 +6,7 @@
 #include "Game/CullingGroup.h"
 #include "Game/EffectLaunchInfoUSA.h"
 #include "Game/Geometry.h"
+#include "Game/UnkRangeDesc_80037668.h"
 #include "boost/shared_ptr.hpp"
 #include <dolphin/types.h>
 #include "layout_check.h"
@@ -14,34 +15,20 @@ class BossCtrlUnit;
 class BossRender;
 class UnkBossCharaColliImpl_8017956C;
 class UnkBossTargetImpl_8017B218;
-class UnkSphere_80035CEC;
 struct RpClump;
 struct MaterialParam;
 struct _stMtnPlayWork;
 template <class T> class UnkPtrList_80028B30;
 
-/* The parameter tables that a boss's Init stores in BossVarParam::m_paramTable (type names are
- * placeholders; member names are inferred from BossCharaColli, BossMotion, BossRender and
- * BossTarget). */
+/* The parameter tables that a boss's Init stores in BossVarParam::m_paramTable (type and member
+ * names are inferred from BossCharaColli, BossMotion, BossRender and BossTarget). */
 
-/* An entry of the shape list that a record points to. The reader at 0x800C3778 walks the list in
- * steps of 0x10 bytes and stops at the entry whose word at 0x4 is null. It passes each entry to
- * CharaColliBase::fn_80037668 (0x800C378C), so the entry has the layout of UnkRangeDesc_80037668
- * (Game/UnkRangeDesc_80037668.h); the two types are not merged yet. */
-struct UnkBossParamRecordData {
-    /* 0x00 */ u32 field_0x0;
-    /* 0x04 */ UnkSphere_80035CEC *field_0x4;
-    /* 0x08 */ s32 field_0x8;
-    /* 0x0C */ s32 field_0xC;
-};
-CHECK_SIZEOF(UnkBossParamRecordData, 0x10);
-
-/* A collision object of a boss (placeholder name; the members' names are inferred). Its shape is
- * the list ranges or the entry collisionDataIndex of the boss's archive; the list of records ends
- * with one that has neither (ranges == 0 && collisionDataIndex == -1). The members from damage on
- * go to its CharaColliAttack. */
-struct UnkBossParamRecord {
-    /* 0x00 */ const UnkBossParamRecordData *ranges;
+/* A collision object of a boss (type and member names inferred). Its shape is the list ranges
+ * (ending with a null shape.data entry) or the entry collisionDataIndex of the boss's archive; the
+ * list of records ends with one that has neither (ranges == 0 && collisionDataIndex == -1). The
+ * members from damage on go to its CharaColliAttack. */
+struct BossCollisionDesc {
+    /* 0x00 */ const UnkRangeDesc_80037668 *ranges;
     /* 0x04 */ s32 collisionDataIndex;
     /* 0x08 */ s32 cullingGroup;
     /* 0x0C */ float damage;
@@ -51,43 +38,42 @@ struct UnkBossParamRecord {
     /* 0x1C */ AttackLevel defense;
     /* 0x20 */ bool canBeHit;
 };
-CHECK_SIZEOF(UnkBossParamRecord, 0x24);
+CHECK_SIZEOF(BossCollisionDesc, 0x24);
 
-/* An entry of the list at UnkBossParamTable::targets (placeholder type name; member names
- * inferred). The constructor of the BossTarget task's object (0x8017B218) walks the list in steps
- * of 0xC bytes and stops at a null list or at the entry whose flags word is 0. */
-struct UnkBossParamRecord2 {
+/* An entry of the list at BossParamTable::targets (type and member names inferred). The
+ * constructor of the BossTarget task's object (0x8017B218) walks the list in steps of 0xC bytes
+ * and stops at a null list or at the entry whose flags word is 0. */
+struct BossTargetDesc {
     /* 0x00 */ u32 flags;
     /* 0x04 */ s32 nodeId;
     /* 0x08 */ Vector3 *offset;
 };
-CHECK_SIZEOF(UnkBossParamRecord2, 0xC);
+CHECK_SIZEOF(BossTargetDesc, 0xC);
 
-/* The optional record at UnkBossParamTable::pushSphere (null-tested at 0x80179118; placeholder
- * type name, member names inferred): a sphere's centre and radius. BossCharaColli transforms
- * *center by the boss's matrix (0x8017917C) and passes the result and radius (0x80179198) to the
- * UnkSphere_80021C04 constructor; the HEAVY_DOG_0410 unit's record is an 8-byte object in
- * .sdata. */
-struct UnkBossParamRecord3 {
+/* The optional record at BossParamTable::pushSphere (null-tested at 0x80179118; type and member
+ * names inferred): a sphere's centre and radius. BossCharaColli transforms *center by the boss's
+ * matrix (0x8017917C) and passes the result and radius (0x80179198) to the UnkSphere_80021C04
+ * constructor; the HEAVY_DOG_0410 unit's record is an 8-byte object in .sdata. */
+struct BossPushSphereDesc {
     /* 0x00 */ Vector3 *center;
     /* 0x04 */ float radius;
 };
-CHECK_SIZEOF(UnkBossParamRecord3, 0x8);
+CHECK_SIZEOF(BossPushSphereDesc, 0x8);
 
-/* Resource indices and collision/target tables for a boss (placeholder type name; member names
- * inferred from BossRender, BossMotion, BossCharaColli and BossTarget). */
-struct UnkBossParamTable {
+/* Resource indices and collision/target tables for a boss (type and member names inferred from
+ * BossRender, BossMotion, BossCharaColli and BossTarget). */
+struct BossParamTable {
     /* 0x00 */ s32 modelIndex;
     /* 0x04 */ s32 boneIndex;
     /* 0x08 */ s32 motionIndex;
     /* 0x0C */ s32 firstMotionNumber;
     /* 0x10 */ s32 playerCount;
-    /* 0x14 */ UnkBossParamRecord *collisions;
-    /* 0x18 */ UnkBossParamRecord2 *targets;
+    /* 0x14 */ BossCollisionDesc *collisions;
+    /* 0x18 */ BossTargetDesc *targets;
     /* Optional (null-tested at 0x80179118). */
-    /* 0x1C */ UnkBossParamRecord3 *pushSphere;
+    /* 0x1C */ BossPushSphereDesc *pushSphere;
 };
-CHECK_SIZEOF(UnkBossParamTable, 0x20);
+CHECK_SIZEOF(BossParamTable, 0x20);
 
 /* BossVarParam (class name from RTTI): the state that a boss task (BossRootTask) shares with its
  * control units. The layout comes from its constructor (0x802332D4); member names are inferred
@@ -110,7 +96,7 @@ struct BossVarParam {
      * and name inferred). */
     void AddCtrlUnit(BossCtrlUnit *unit);
 
-    /* 0x04 */ UnkBossParamTable *m_paramTable; /* not set by the constructor */
+    /* 0x04 */ BossParamTable *m_paramTable; /* not set by the constructor */
     /* 0x08 */ float m_fullHp;
     /* The next three words are used by BossModeCtrlUnit::Update (0x802925A0) as the current,
      * previous and requested mode (the word "mode" is inferred from the class names). When Update

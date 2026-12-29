@@ -24,14 +24,13 @@
 static UnkSphere_80035CEC s_sphere(Vector3(0.0f, 0.0f, 0.0f), 25.0f);
 static Vector3 s_unitY(0.0f, 1.0f, 0.0f);
 
-/* The boss parameter tables that Init hands to the variables (placeholder types, see
- * BossVarParam.h). */
-static const UnkBossParamRecordData s_recordData[] = {
-    {0, &s_sphere, 0x80, 30},
-    {0, 0, 0, 0},
+/* The boss parameter tables that Init hands to the variables (see BossVarParam.h). */
+static const UnkRangeDesc_80037668 s_recordData[] = {
+    {{0, &s_sphere}, 0x80, 30},
+    {{0, 0}, 0, 0},
 };
 
-static UnkBossParamRecord s_records[] = {
+static BossCollisionDesc s_records[] = {
     {s_recordData, -1, CULLING_GROUP_BOSS, 1.0f, ATTACK_LEVEL_1, ATTACK_KIND_BODY, false,
      ATTACK_LEVEL_1, true},
     {0, 20, CULLING_GROUP_BOSS, 1.0f, ATTACK_LEVEL_1, ATTACK_KIND_BODY, true, ATTACK_LEVEL_1,
@@ -39,12 +38,12 @@ static UnkBossParamRecord s_records[] = {
     {0, -1, 0, 1.0f, ATTACK_LEVEL_6, 0, false, ATTACK_LEVEL_6, false},
 };
 
-static UnkBossParamRecord2 s_record2[] = {
+static BossTargetDesc s_record2[] = {
     {0x2C00, 30, &s_unitY},
     {0, 0, 0},
 };
 
-static UnkBossParamTable s_paramTable = {6, 0x10, 0x13, 1, 2, s_records, s_record2, 0};
+static BossParamTable s_paramTable = {6, 0x10, 0x13, 1, 2, s_records, s_record2, 0};
 
 static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},

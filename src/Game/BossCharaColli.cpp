@@ -28,7 +28,7 @@ UnkBossCharaColliImpl_8017956C::UnkBossCharaColliImpl_8017956C(BossVarParam *par
     if (m_param->m_charInfo.get() != 0 && m_param->m_motion != 0) {
         boost::shared_ptr<CharaColliBase> probe;
         CharaColliManager *manager = CharaColliManagerSingleton::Instance();
-        const UnkBossParamRecord *record = m_param->m_paramTable->collisions;
+        const BossCollisionDesc *record = m_param->m_paramTable->collisions;
 
         if (record != 0) {
             while (record->ranges != 0 || record->collisionDataIndex != -1) {
@@ -74,7 +74,7 @@ UnkBossCharaColliImpl_8017956C::~UnkBossCharaColliImpl_8017956C() {
 
 void UnkBossCharaColliImpl_8017956C::Update(float arg) {
     UnkPtrList_80028B30<CharaColliBase>::Iterator it;
-    const UnkBossParamRecord *record = m_param->m_paramTable->collisions;
+    const BossCollisionDesc *record = m_param->m_paramTable->collisions;
     CharaColliManager *manager = CharaColliManagerSingleton::Instance();
 
     for (it = m_probes.Begin(); it != m_probes.End(); it++) {
@@ -101,7 +101,7 @@ void UnkBossCharaColliImpl_8017956C::Update(float arg) {
     }
     field_0x14 = m_param->m_damageDisabled;
 
-    const UnkBossParamRecord3 *sphereRecord = m_param->m_paramTable->pushSphere;
+    const BossPushSphereDesc *sphereRecord = m_param->m_paramTable->pushSphere;
     if (sphereRecord != 0) {
         Matrix34 matrix;
 

@@ -13,7 +13,7 @@
 #include "boost/shared_ptr.hpp"
 #include "boost/weak_ptr.hpp"
 
-/* The boss's targets: one Target for each entry of the list at UnkBossParamTable::targets, created
+/* The boss's targets: one Target for each entry of the list at BossParamTable::targets, created
  * for the boss's character info with the entry's first word. While the boss has a motion, Update
  * moves each target to the entry's offset transformed by the matrix of the entry's motion node, and
  * clears flag 0x1 of every target while the variables' m_damageDisabled is non-zero and sets it
@@ -24,7 +24,7 @@
  * entry holds a target and that the records still run in step with the targets, each with a motion
  * node that stMtnGetNodeTransform finds and a valid offset pointer. */
 UnkBossTargetImpl_8017B218::UnkBossTargetImpl_8017B218(BossVarParam *param) : m_param(param) {
-    const UnkBossParamRecord2 *record = m_param->m_paramTable->targets;
+    const BossTargetDesc *record = m_param->m_paramTable->targets;
     /* Never used, but the original constructs and destroys it, too. */
     boost::shared_ptr<Target> target;
 
@@ -45,7 +45,7 @@ UnkBossTargetImpl_8017B218::~UnkBossTargetImpl_8017B218() {
 void UnkBossTargetImpl_8017B218::Update(float arg) {
     if (m_param->m_motion != 0) {
         UnkPtrList_80028B30<Target>::Iterator it;
-        const UnkBossParamRecord2 *record;
+        const BossTargetDesc *record;
 
         for (it = m_targets.Begin(), record = m_param->m_paramTable->targets; it != m_targets.End();
              it++, record++) {
