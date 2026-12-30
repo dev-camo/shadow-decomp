@@ -754,7 +754,7 @@ config.libs = [
             # Inferred boundary. The three save-data helpers use no task statics. In all regions
             # the key starts an eight-byte aligned .sdata2 block after the five padding bytes
             # following the task's "%s" string.
-            Object(Matching, "Game/fn_8029A078.cpp", cflags=cflags_game_cpp),
+            Object(Matching, "Game/MemoryCardUtil.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/TMemoryCardDrive.cpp", cflags=cflags_guarded),
             Object(Matching, "Game/TMemoryCardHeader.cpp", cflags=cflags_game_cpp),
             # The split covers the whole original file: USA (GUPE8P) .text 0x8029C1F4-0x8029DBAC

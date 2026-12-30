@@ -5195,7 +5195,7 @@ Game/TMemoryCardCtrl.cpp:
 	.sbss       start:0x805F0990 end:0x805F09A0
 	.sdata2     start:0x805F8C00 end:0x805F8C48
 
-Game/fn_8029A078.cpp:
+Game/MemoryCardUtil.cpp:
 	.text       start:0x8029A478 end:0x8029A628
 	.sdata2     start:0x805F8C48 end:0x805F8C50
 
