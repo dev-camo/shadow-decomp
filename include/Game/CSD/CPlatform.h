@@ -35,23 +35,24 @@ class CPlatform : public CBase {
      * (0x335880) returns 0. */
     virtual int IsBigEndian() = 0;
     /* Slots called by RenderState and the drawing functions of Draw.h (names inferred, except
-     * DrawPrimitive2D from CPlatformRW's assert text); the parameters are inferred from those
-     * calls (the array is RenderState's three words at 0x30, passed with their count). All seven
+     * DrawPrimitive2D from CPlatformRW's assert text); the parameters are inferred from those calls
+     * (the array is RenderState's three words at 0x30, passed with their count). All seven
      * implementations ignore values and valueCount. SetBlendMode sets the two blend factors for
      * additive (BLEND_MODE_ADD) or normal alpha blending (BLEND_MODE_ALPHA). BeginDrawPrimitive2D
      * and BeginDrawPlainPrimitive2D set the vertex-alpha render state to whether mode is 1;
      * EndDrawPrimitive2D and EndDrawPlainPrimitive2D leave the corresponding state (empty in
      * CPlatformRW). DrawPrimitive2D and DrawPlainPrimitive2D each draw one triangle strip of
      * vertexCount textured (Vertex) or untextured (PlainVertex) vertices; DrawQuadElement and
-     * DrawTextElement pass the four vertices of a quad. */
+     * DrawTextElement pass the four vertices of a quad. The type of vertexCount is inferred from
+     * CPlatformRW::DrawPlainPrimitive2D, which keeps a copy of it in RenderWare's integer type. */
     virtual void SetBlendMode(int blendMode, const std::int32_t *values, int valueCount) = 0;
     virtual void BeginDrawPrimitive2D(int mode, const std::int32_t *values, int valueCount) = 0;
-    virtual void DrawPrimitive2D(const Vertex *vertices, int vertexCount,
+    virtual void DrawPrimitive2D(const Vertex *vertices, std::int32_t vertexCount,
                                  const std::int32_t *values, int valueCount) = 0;
     virtual void EndDrawPrimitive2D(const std::int32_t *values, int valueCount) = 0;
     virtual void BeginDrawPlainPrimitive2D(int mode, const std::int32_t *values,
                                            int valueCount) = 0;
-    virtual void DrawPlainPrimitive2D(const PlainVertex *vertices, int vertexCount,
+    virtual void DrawPlainPrimitive2D(const PlainVertex *vertices, std::int32_t vertexCount,
                                       const std::int32_t *values, int valueCount) = 0;
     virtual void EndDrawPlainPrimitive2D(const std::int32_t *values, int valueCount) = 0;
     /* Called by the outermost Begin and End; the RenderWare implementation saves and restores

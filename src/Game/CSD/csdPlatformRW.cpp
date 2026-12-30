@@ -1,5 +1,6 @@
 /* RenderWare drawing for Chao::CSD (file name inferred from the platform assertion). */
 #include "Game/CSD/CPlatformRW.h"
+#include <cstdint>
 #include "Game/CSD/MotionPalette.h"
 #include "Game/CSD/Screen.h"
 #include "Game/CSD/csdBase.h"
@@ -28,15 +29,16 @@ void CPlatformRW::SetBlendMode(int blendMode, const std::int32_t *values, int va
         destBlend = rwBLENDINVSRCALPHA;
         break;
     }
-    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)srcBlend);
-    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)destBlend);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, reinterpret_cast<void *>(std::uintptr_t(srcBlend)));
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, reinterpret_cast<void *>(std::uintptr_t(destBlend)));
 }
 
 void CPlatformRW::BeginDrawPrimitive2D(int mode, const std::int32_t *values, int valueCount) {
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)(mode == 1 ? 1 : 0));
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE,
+                     reinterpret_cast<void *>(std::uintptr_t(mode == 1 ? TRUE : FALSE)));
 }
 
-void CPlatformRW::DrawPrimitive2D(const Vertex *vertices, int vertexCount,
+void CPlatformRW::DrawPrimitive2D(const Vertex *vertices, std::int32_t vertexCount,
                                   const std::int32_t *values, int valueCount) {
     if (vertexCount > VERTEX_BUFFER_SIZE) {
         PrintError("libcsd_rw ASSERT: CPlatformRW::DrawPrimitive2D VERTEX_BUFFER_SIZE over\n");
@@ -58,20 +60,19 @@ void CPlatformRW::DrawPrimitive2D(const Vertex *vertices, int vertexCount,
 }
 
 void CPlatformRW::BeginDrawPlainPrimitive2D(int mode, const std::int32_t *values, int valueCount) {
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)(mode == 1 ? 1 : 0));
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE,
+                     reinterpret_cast<void *>(std::uintptr_t(mode == 1 ? TRUE : FALSE)));
 }
 
-void CPlatformRW::DrawPlainPrimitive2D(const PlainVertex *vertices, int vertexCount,
+void CPlatformRW::DrawPlainPrimitive2D(const PlainVertex *vertices, std::int32_t vertexCount,
                                        const std::int32_t *values, int valueCount) {
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
     if (vertexCount > VERTEX_BUFFER_SIZE) {
         return;
     }
-    /* Matching workaround: use the validated RenderWare count for the loop and draw call.
-     * With vertexCount directly or a mutable count, DrawPlainPrimitive2D moves the count to r5
-     * after the loop instead of before it (27 words differ). Revisit if the draw signature
-     * changes. */
-    const RwInt32 count = vertexCount;
+    /* The original converts the count to RenderWare's integer type once, before the loop (USA
+     * (GUPE8P) 0x80363134). */
+    RwInt32 count = vertexCount;
     for (int i = 0; i < count; i++) {
         RwIm2DVertex &out = m_vertices[i];
         const PlainVertex &in = vertices[i];
@@ -93,21 +94,30 @@ void CPlatformRW::OnBegin() {
     RwRenderStateGet(rwRENDERSTATEZTESTENABLE, &m_savedZTest);
     RwRenderStateGet(rwRENDERSTATECULLMODE, &m_savedCullMode);
     m_savedDictionary = RwTexDictionaryGetCurrent();
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)0);
-    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)0);
-    RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLNONE);
-    /* The original keeps an empty counted loop of four whose body compiled to nothing. */
-    for (int i = 0; i < 4; i++) {
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, reinterpret_cast<void *>(std::uintptr_t(FALSE)));
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, reinterpret_cast<void *>(std::uintptr_t(FALSE)));
+    RwRenderStateSet(rwRENDERSTATECULLMODE,
+                     reinterpret_cast<void *>(std::uintptr_t(rwCULLMODECULLNONE)));
+    /* On the GameCube the macro is empty, but the loop stays. The North American Xbox release
+     * (0x2B2940) and the PS2 release (SLUS-21261, 0x162540) store 1.0 in each vertex here. */
+    for (int i = 0; i < VERTEX_BUFFER_SIZE; i++) {
+        RwIm2DVertexSetRecipCameraZ(&m_vertices[i], 1.0f);
     }
 }
 
 void CPlatformRW::OnEnd() {
-    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)m_savedSrcBlend);
-    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)m_savedDestBlend);
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)m_savedVertexAlpha);
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)m_savedZWrite);
-    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)m_savedZTest);
-    RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)m_savedCullMode);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND,
+                     reinterpret_cast<void *>(std::uintptr_t(m_savedSrcBlend)));
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND,
+                     reinterpret_cast<void *>(std::uintptr_t(m_savedDestBlend)));
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE,
+                     reinterpret_cast<void *>(std::uintptr_t(m_savedVertexAlpha)));
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE,
+                     reinterpret_cast<void *>(std::uintptr_t(m_savedZWrite)));
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE,
+                     reinterpret_cast<void *>(std::uintptr_t(m_savedZTest)));
+    RwRenderStateSet(rwRENDERSTATECULLMODE,
+                     reinterpret_cast<void *>(std::uintptr_t(m_savedCullMode)));
     RwTexDictionarySetCurrent(m_savedDictionary);
 }
 
