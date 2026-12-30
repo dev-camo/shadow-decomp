@@ -237,7 +237,7 @@ void EnemyAIState_BkSoldierAI_AppearHome::SetOwner(EnemyBaseAI *ai) {
     }
 }
 
-BkSoldierAI::BkSoldierAI() : m_appearanceStarted(false), field_0x7D(false) {
+BkSoldierAI::BkSoldierAI() : m_appearanceStarted(false), m_nearAttackRestarted(false) {
     m_bkSoldier = dynamic_cast<BkSoldierBase *>(m_enemy->m_display);
 }
 
@@ -339,14 +339,14 @@ void EnemyAIState_BkSoldierAI_NearAttack::Update() {
         m_ai->m_stateMachine.ChangeState(EnemyAIState_EnemyBaseAI_GoHome::Instance());
         return;
     }
-    if (m_ai->field_0x7D) {
-        m_ai->field_0x7D = false;
+    if (m_ai->m_nearAttackRestarted) {
+        m_ai->m_nearAttackRestarted = false;
     }
     if (m_ai->m_enemy->m_status->IsSequenceFinished()) {
         if (m_ai->m_targetInfo.GetDistanceXZ() > 30.0f) {
             m_ai->m_stateMachine.ChangeState(EnemyAIState_BkSoldierAI_ChaseTarget::Instance());
         } else {
-            m_ai->field_0x7D = true;
+            m_ai->m_nearAttackRestarted = true;
             m_ai->m_bkSoldier->m_grapple =
                 static_cast<BkSoldierBase::Grapple>(g_gameState.clock.frameCount & 1);
             m_ai->m_enemy->m_status->SetMotion(m_ai->m_enemy->m_parameter->GetAttackMotion(), true);
@@ -355,7 +355,7 @@ void EnemyAIState_BkSoldierAI_NearAttack::Update() {
 }
 
 void EnemyAIState_BkSoldierAI_NearAttack::Exit() {
-    m_ai->field_0x7D = false;
+    m_ai->m_nearAttackRestarted = false;
 }
 
 void EnemyAIState_BkSoldierAI_Attack::Enter() {
