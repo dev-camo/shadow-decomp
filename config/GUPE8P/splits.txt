@@ -3526,7 +3526,7 @@ Game/IsndCallSE.cpp:
 	.text       start:0x801D88EC end:0x801D9964
 	.sdata2     start:0x805F5E08 end:0x805F5E50
 
-Game/fn_801D9964.cpp:
+Game/SoundEffectRange.cpp:
 	.text       start:0x801D9964 end:0x801D9C0C
 	.sdata2     start:0x805F5E50 end:0x805F5E68
 

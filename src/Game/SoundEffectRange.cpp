@@ -1,11 +1,10 @@
-/* Game/fn_801D9964.cpp (placeholder file name): the distance from a sound to the players and
- * the distance up to which a sound record is heard. Definitions are in reverse address order
- * (deferred inlining emits functions last-defined first). */
+/* Distance and range for positional sound effects. The compiler emits the definitions in
+ * reverse order with deferred inlining. */
 #include "Game/CharInfo.h"
 #include "Game/PlayerManage.h"
 #include "Game/GameState.h"
 #include "Game/AudioTableUnit.h"
-#include "Game/IsndCallSE.h"
+#include "Game/SoundEffectRange.h"
 #include "Game/Geometry.h"
 #include "Game/PlayerManager.h"
 #include "boost/shared_ptr.hpp"

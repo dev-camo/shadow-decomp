@@ -51,11 +51,10 @@ class IsndCallSE {
     void Exec();
     /* Passes the pan on: m_rear in SOUND_MODE_SURROUND when it is not 0, otherwise m_pan. */
     void SetPan();
-    /* Returns the pitch shift from the change of the distance to player 0 since the last call: 20
-     * times the decrease, clamped to [-6144, 6144], and stores the new distance in m_distance (the
-     * distance is measured from the origin while player 0 is not there). It returns 0 for the
-     * first distance (m_distance was 0) and m_pitch unchanged when the last distance was more than
-     * 800. */
+    /* Measures the distance to the player with g_player1Id, or to the origin if the player is
+     * missing, and stores it in m_distance. The pitch shift is 20 times the decrease since the
+     * last call, clamped to [-6144, 6144]. A previous distance of zero gives a shift of zero.
+     * A previous distance over 800 leaves the pitch unchanged. */
     s16 GetOffsetPitch();
     /* Returns the pan, from -127 to 127, from the direction of the sound on the ground plane, seen
      * from the camera (the view of unit 0), scaled down within a distance of 50.
@@ -142,8 +141,8 @@ class IsndCallSE {
      * find the sound that a caller already has. */
     /* 0x18 */ const void *m_owner;
     /* 0x1C */ Vector3 m_position;
-    /* 0x28 */ float m_range;    /* SE_TABLE's GetRange */
-    /* 0x2C */ float m_distance; /* the last distance to player 0 (GetOffsetPitch) */
+    /* 0x28 */ float m_range;    /* GetRange(m_entry) in SetParameterForNew */
+    /* 0x2C */ float m_distance; /* the last distance measured by GetOffsetPitch */
     /* The record, or null while the slot is free. It is borrowed from its group of the audio
      * tables and valid while the group stays loaded (see AudioTableUnit::ReleaseTable). Of this
      * class's functions only HasEntryFlag and IsOutOfRange test it for null; the other readers need
@@ -154,16 +153,5 @@ class IsndCallSE {
     /* 0x30 */ SE_TABLE *m_entry;
 };
 CHECK_SIZEOF(IsndCallSE, 0x34);
-
-/* Returns the distance from position to player 0, or to the nearer of players 0 and 1 while
- * g_gameState.currentStage.isTwoPlayer is set (9999999 for a player that is not there); 0 when
- * player 0 is not there while that byte is clear. position must be valid whenever a player is
- * there: the subtraction for each player found reads it without a null test (the calls at USA
- * 0x801D9A14, 0x801D9AAC and 0x801D9B5C). Sonic Heroes has this function and GetRange as static
- * functions of its class IsndSE, whose other functions are here in the audio manager. */
-float GetDistanceFromOffsetVolume(const Vector3 *position);
-/* Returns the distance up to which the sound of a record is heard: 100 times its range, or 400 when
- * that is 0. */
-float GetRange(const SE_TABLE *entry);
 
 #endif

@@ -9,6 +9,7 @@
 #include "Game/IAudio.h"
 #include "Game/IsndADX.h"
 #include "Game/IsndCallSE.h"
+#include "Game/SoundEffectRange.h"
 #include "Game/SoundId.h"
 #include "Game/SaveData.h"
 
