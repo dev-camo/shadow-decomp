@@ -41,8 +41,8 @@ class GiantLantern : public Gadget {
     /* Copies the owner's position, rotation and com id into the gadget (name inferred). */
     void CopyFromOwner(SetAdapter *owner);
     /* Passes the character info's position to the effect's base transform (SetBasePosition) when
-     * the weak effect reference has not expired and locks to a non-null effect, and, while there
-     * is a mission target, places it s_objectHeight above that position (name inferred). */
+     * the weak effect reference has not expired and locks to a non-null effect, and, while there is
+     * a mission target, places it s_missionTargetHeight above that position (name inferred). */
     void UpdatePositions();
     /* The damage callback (behaviour inferred): a player or NPC (IsAttackedByPlayerOrNpc) who
      * attacks with fire lights the lantern while it is unlit and gets ATTACK_RESULT_DAMAGED. Every

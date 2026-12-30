@@ -124,9 +124,9 @@ FallingStoneHard::FallingStoneHard(SetAdapter *owner, StonePole *pole, u32 index
     m_model->CreateModel("StoneHard", 0);
     m_model->EnableCollisionSetting("StoneColli", boost::weak_ptr<CharInfo>(m_charInfo));
 
-    m_object = Target::Create(boost::weak_ptr<CharInfo>(m_charInfo),
+    m_target = Target::Create(boost::weak_ptr<CharInfo>(m_charInfo),
                               Target::Status::Weapon | Target::Status::LookAt);
-    m_object->ClearFlags(Target::Status::Enabled);
+    m_target->ClearFlags(Target::Status::Enabled);
 
     m_attack = m_model->CreateAttack("StoneColli");
 
@@ -153,8 +153,8 @@ FallingStoneHard::~FallingStoneHard() {
 }
 
 void FallingStoneHard::UpdateAttachments() {
-    if (m_object.get() != 0) {
-        m_object->SetPosition(m_charInfo->m_position);
+    if (m_target.get() != 0) {
+        m_target->SetPosition(m_charInfo->m_position);
     }
 
     if (m_pole->m_holder->GetParams()->type == 1 && m_sound.m_owner != 0) {
@@ -189,8 +189,8 @@ void FallingStoneHard::OnFallStart() {
         attack->m_attackEnabled = true;
     }
 
-    if (m_object.get() != 0) {
-        m_object->SetFlags(Target::Status::Enabled);
+    if (m_target.get() != 0) {
+        m_target->SetFlags(Target::Status::Enabled);
     }
 }
 

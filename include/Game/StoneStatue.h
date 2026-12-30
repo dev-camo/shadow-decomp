@@ -62,7 +62,7 @@ class StoneStatue : public Gadget {
     /* Reads the position, the rotation and the parameters from the owner, clears m_tracking and
      * restores the remembered health to 2 (name inferred). */
     void ReadOwner(SetAdapter *owner);
-    /* Puts the model and the object at 0x80 where the character info is (name inferred). */
+    /* Puts the model and the target where the character info is (name inferred). */
     void UpdateModelMatrix();
     /* Whether the character nearest to the statue is inside the range cylinder: within
      * rangeRadius horizontally, and from s_rangeDepth below the statue's position (m_charInfo) up
@@ -92,7 +92,7 @@ class StoneStatue : public Gadget {
     /* The sound that plays while the statue turns. */
     /* 0x5C */ AudioLoopHandle m_sound;
     /* 0x78 */ boost::weak_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> m_attack;
-    /* 0x80 */ boost::shared_ptr<Target> m_object;
+    /* 0x80 */ boost::shared_ptr<Target> m_target;
 };
 CHECK_SIZEOF(StoneStatue, 0x88);
 

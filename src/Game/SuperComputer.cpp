@@ -31,8 +31,8 @@ static const char *s_modelFile = "SUPERCOMPUTER.BIN";
 
 /* The heights of the mission target and of the Target above the character info's position (names
  * inferred). */
-static const float s_object2Height = MetersToUnits(10.0f);
-static const float s_objectHeight = MetersToUnits(5.0f);
+static const float s_missionTargetHeight = MetersToUnits(10.0f);
+static const float s_targetHeight = MetersToUnits(5.0f);
 
 namespace SuperComputer {
 
@@ -169,12 +169,12 @@ void SetSuperComputer::UpdateModelMatrix() {
     }
     if (m_missionTarget.get() != 0) {
         Vector3 missionTargetPosition = m_charInfo->m_position;
-        missionTargetPosition.y += s_object2Height;
+        missionTargetPosition.y += s_missionTargetHeight;
         m_missionTarget->SetPosition(missionTargetPosition);
     }
     if (m_target.get() != 0) {
         Vector3 targetPosition = m_charInfo->m_position;
-        targetPosition.y += s_objectHeight;
+        targetPosition.y += s_targetHeight;
         m_target->SetPosition(targetPosition);
     }
 }

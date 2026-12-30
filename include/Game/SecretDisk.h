@@ -41,7 +41,7 @@ class SecretDisk : public Gadget {
      * (name inferred). */
     void CopyFromOwner(SetAdapter *owner);
     /* Places the model at the character info and, while there is one, the mission target
-     * s_objectHeight above the character info's position (name inferred). */
+     * s_missionTargetHeight above the character info's position (name inferred). */
     void UpdateModelMatrix();
     /* The model's collision callback: in STATE_WAITING, the touch of a player moves the gadget to
      * STATE_COLLECTED (name inferred). */

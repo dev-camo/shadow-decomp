@@ -59,8 +59,8 @@ class ArkCannon : public Gadget {
     /* Selects the model of the type and registers OnDamage with its attack object (name
      * inferred). */
     void SetupModel();
-    /* Places the model and the objects at the character info's position and rotation (name
-     * inferred). */
+    /* Places the model at the character info's position and rotation, m_target at the position and
+     * m_targets around it (name inferred). */
     void UpdateModelMatrix();
     /* True when the nearest character is closer than the range (name inferred). */
     bool IsTargetInRange();
@@ -80,9 +80,9 @@ class ArkCannon : public Gadget {
     /* 0x30 */ ArkCannonParams m_params;
     /* 0x38 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x40 */ boost::shared_ptr<GadgetModelInfo> m_model;
-    /* 0x48 */ boost::shared_ptr<Target> m_object;
-    /* 0x50 */ std::vector<boost::shared_ptr<Target> > m_objects;
-    /* 0x5C */ boost::weak_ptr<CharInfo> m_target; /* the character being aimed at */
+    /* 0x48 */ boost::shared_ptr<Target> m_target;
+    /* 0x50 */ std::vector<boost::shared_ptr<Target> > m_targets;
+    /* 0x5C */ boost::weak_ptr<CharInfo> m_targetInfo; /* the character being aimed at */
     /* 0x64 */ State m_state;
     /* 0x68 */ BitSet32 m_attackFlags; /* AttackFlag bits */
     /* 0x6C */ float m_health;

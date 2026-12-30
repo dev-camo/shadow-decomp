@@ -102,21 +102,21 @@ class FallingStoneSoft : public FallingStone {
 CHECK_SIZEOF(FallingStoneSoft, 0x2C);
 
 /* FallingStoneHard (class name from RTTI, derived from FallingStone): a stone (model entry
- * "StoneHard") with an object and an attack object, turned on when the pole starts to fall; attacks
+ * "StoneHard") with a target and an attack object, turned on when the pole starts to fall; attacks
  * take their damage off its health, and it breaks when the health is used up (behaviour
  * inferred). */
 class FallingStoneHard : public FallingStone {
   public:
     FallingStoneHard(SetAdapter *owner, StonePole *pole, u32 index);
     virtual ~FallingStoneHard();
-    /* Turns the attack object and bit 0 of the object's flags on (name inferred). */
+    /* Turns the attack object and the target (Target::Status::Enabled) on (name inferred). */
     virtual void OnFallStart();
     /* On a slope pole, starts the rolling sound (name inferred). */
     virtual void OnFallEnd();
     /* Turns the attack object off (name inferred). */
     virtual void OnStop();
     virtual void Break();
-    /* Moves the object and the rolling sound to the character info's position (name inferred). */
+    /* Moves the target and the rolling sound to the character info's position (name inferred). */
     virtual void UpdateAttachments();
 
     /* The attack object's callbacks (behaviour inferred). OnDamage takes the attack's damage off
@@ -128,7 +128,7 @@ class FallingStoneHard : public FallingStone {
     void OnHitAfter(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     void OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
 
-    /* 0x2C */ boost::shared_ptr<Target> m_object;
+    /* 0x2C */ boost::shared_ptr<Target> m_target;
     /* 0x34 */ float m_health;
     /* 0x38 */ AudioLoopHandle m_sound;
 };

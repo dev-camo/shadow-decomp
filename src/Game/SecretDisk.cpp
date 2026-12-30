@@ -24,7 +24,7 @@
 static const char *s_modelFile = "SECRETDISK.BIN";
 
 /* The height of the mission target above the character info's position (name inferred). */
-static const float s_objectHeight = MetersToUnits(1.0f);
+static const float s_missionTargetHeight = MetersToUnits(1.0f);
 
 namespace SecretDisk {
 
@@ -114,7 +114,7 @@ void SecretDisk::UpdateModelMatrix() {
     }
     if (m_missionTarget.get() != 0) {
         Vector3 missionTargetPosition = m_charInfo->m_position;
-        missionTargetPosition.y += s_objectHeight;
+        missionTargetPosition.y += s_missionTargetHeight;
         m_missionTarget->SetPosition(missionTargetPosition);
     }
 }

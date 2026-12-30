@@ -145,11 +145,11 @@ class CircusBall : public Gadget {
 
     /* Reads position, rotation, parameters and com id from the owner (name inferred). */
     void ReadOwner(SetAdapter *owner);
-    /* Places the model at the character info and the object at 0x48 at the model's origin (name
+    /* Places the model at the character info and the target at the model's origin (name
      * inferred). */
     void UpdateModelMatrix();
     /* Attaches the character info to the model's "ball" node, installs the collision callback and
-     * creates the object at 0x48 (name inferred). */
+     * creates the target (name inferred). */
     void StartCollision();
     /* The model's collision callback (name inferred). */
     void OnCollision(ColliDetectArgs &args);
@@ -159,7 +159,7 @@ class CircusBall : public Gadget {
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x40 */ boost::shared_ptr<GadgetUtility::Watcher> m_watcher;
-    /* 0x48 */ boost::shared_ptr<Target> m_object;
+    /* 0x48 */ boost::shared_ptr<Target> m_target;
     /* 0x50 */ GadgetBuilder::GadgetData *m_gadgetData;
     /* 0x54 */ CircusBallParams m_params;
     /* 0x64 */ Vector3 m_position;
@@ -188,14 +188,14 @@ CircusBall::CircusBall(Task *parent, SetAdapter *owner) : Gadget(parent, owner) 
 
 CircusBall::~CircusBall() {
     GadgetUtility::ReleaseWatcher(m_watcher);
-    Target::Release(m_object);
+    Target::Release(m_target);
 }
 
 void CircusBall::StartCollision() {
     m_model->EnableCollisionSetting("ball", boost::weak_ptr<CharInfo>(m_charInfo));
     m_model->m_collisionCallback =
         ColliDetectCallback(boost::bind(&CircusBall::OnCollision, this, _1));
-    m_object = Target::Create(Target::Status::Homing);
+    m_target = Target::Create(Target::Status::Homing);
 }
 
 void CircusBall::UpdateBody(float dt) {
@@ -288,8 +288,8 @@ void CircusBall::UpdateModelMatrix() {
 
         m_position = matrix * origin;
 
-        if (m_object.get() != 0) {
-            m_object->SetPosition(m_position);
+        if (m_target.get() != 0) {
+            m_target->SetPosition(m_position);
         }
     }
 }

@@ -107,7 +107,7 @@ class SetEscapePlane : public PathObject {
      * the same matrix without the offset. For each frame pointer that is not null, moves the
      * matching target (the target pointer is not tested) to the position of the frame's
      * local-to-world matrix. Moves m_missionTarget, when the pointer is not null, to the character
-     * info's position with s_objectHeight added to y. */
+     * info's position with s_missionTargetHeight added to y. */
     virtual void UpdateModelMatrix();
     /* Whether FLAG_FINISHED is set. */
     virtual bool IsFinished();

@@ -30,8 +30,8 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
 static const char *s_modelFile = "BASWITCH.BIN";
 
 /* The heights of m_target and m_missionTarget above the character info (names inferred). */
-static const float s_objectHeight = MetersToUnits(1.0f);
-static const float s_object2Height = MetersToUnits(5.0f);
+static const float s_targetHeight = MetersToUnits(1.0f);
+static const float s_missionTargetHeight = MetersToUnits(5.0f);
 
 /* The table of switch records (name inferred). */
 static BASwitch::SwitchRecord s_switchRecords[4];
@@ -137,13 +137,13 @@ void BASwitch::UpdateModelMatrix() {
 
     if (m_missionTarget.get() != 0) {
         Vector3 position = m_charInfo->m_position;
-        position.y += s_object2Height;
+        position.y += s_missionTargetHeight;
         m_missionTarget->SetPosition(position);
     }
 
     if (m_target.get() != 0) {
         Vector3 position = m_charInfo->m_position;
-        position.y += s_objectHeight;
+        position.y += s_targetHeight;
         m_target->SetPosition(position);
     }
 }

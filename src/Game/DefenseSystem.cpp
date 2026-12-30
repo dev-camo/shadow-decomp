@@ -55,9 +55,9 @@ const char *DefenseSystem::s_name = "DefenseSystem";
 
 /* The distance of the Targets from the gadget, the height of the mission target above it and the
  * depth beyond which it is not drawn (names inferred from their uses). */
-static const float s_objectDistance = MetersToUnits(1.5f);
-static const float s_object2Height = MetersToUnits(6.0f);
-static const float s_object2FarDistance = MetersToUnits(80.0f);
+static const float s_targetDistance = MetersToUnits(1.5f);
+static const float s_missionTargetHeight = MetersToUnits(6.0f);
+static const float s_missionTargetFarDistance = MetersToUnits(80.0f);
 
 DefenseSystemSetState::DefenseSystemSetState() {
     Reset();
@@ -78,10 +78,10 @@ DefenseSystem::DefenseSystem(Task *parent, SetAdapter *owner)
     }
 
     m_missionTarget = GiMissionTarget::Create(Mission::Type::Dark, 0);
-    m_missionTarget->SetFarDistance(s_object2FarDistance);
+    m_missionTarget->SetFarDistance(s_missionTargetFarDistance);
     m_missionTarget->SetVisible(true);
 
-    Vector3 above(0.0f, s_object2Height, 0.0f);
+    Vector3 above(0.0f, s_missionTargetHeight, 0.0f);
 
     const Vector3 &missionTargetPosition = above + m_charInfo->m_position;
     m_missionTarget->SetPosition(missionTargetPosition);
@@ -210,7 +210,7 @@ void DefenseSystem::UpdateModelMatrix() {
     const float step = DegreesToRadians(360.0f) / kTargetCount;
 
     for (u32 i = 0; it != m_targets.end(); ++i, ++it) {
-        Vector3 offset(0.0f, s_objectDistance, 0.0f);
+        Vector3 offset(0.0f, s_targetDistance, 0.0f);
 
         offset = RotateZ(offset, step * i);
         offset = matrix * offset;

@@ -39,8 +39,8 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
 /* The height of m_missionTarget above the character info's position and the depth beyond which it
  * is not drawn (names inferred from their uses). */
-static const float s_objectHeight = MetersToUnits(3.4f);
-static const float s_objectFarDistance = MetersToUnits(120.0f);
+static const float s_missionTargetHeight = MetersToUnits(3.4f);
+static const float s_missionTargetFarDistance = MetersToUnits(120.0f);
 
 const char *CityBombBig::s_name = "CityBombBig";
 
@@ -68,7 +68,7 @@ CityBombBig::CityBombBig(Task *parent, SetAdapter *owner) : Gadget(parent, owner
     m_target = Target::Create(m_charInfo, Target::Status::Homing | Target::Status::Weapon |
                                               Target::Status::LookAt | Target::Status::GroupNone);
     m_missionTarget = GiMissionTarget::Create(Mission::Type::Dark, 0);
-    m_missionTarget->SetFarDistance(s_objectFarDistance);
+    m_missionTarget->SetFarDistance(s_missionTargetFarDistance);
     m_missionTarget->SetVisible(true);
     UpdateModelMatrix();
 
@@ -203,7 +203,7 @@ void CityBombBig::UpdateModelMatrix() {
     m_target->SetPosition(m_charInfo->m_position);
 
     if (m_missionTarget.get() != 0) {
-        Vector3 above(0.0f, s_objectHeight, 0.0f);
+        Vector3 above(0.0f, s_missionTargetHeight, 0.0f);
 
         const Vector3 &position = above + m_charInfo->m_position;
         m_missionTarget->SetPosition(position);

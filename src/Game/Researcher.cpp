@@ -29,8 +29,8 @@
 
 /* The height of the mission target above the character info and the depth beyond which it is not
  * drawn (names inferred). */
-static const float s_object2Height = MetersToUnits(1.0f);
-static const float s_object2FarDistance = MetersToUnits(20.0f);
+static const float s_missionTargetHeight = MetersToUnits(1.0f);
+static const float s_missionTargetFarDistance = MetersToUnits(20.0f);
 
 const char *Researcher::s_name = "Researcher";
 
@@ -58,10 +58,10 @@ Researcher::Researcher(Task *parent, SetAdapter *owner)
                               Target::Status::LookAt | Target::Status::GroupNone);
 
     m_missionTarget = GiMissionTarget::Create(Mission::Type::Hero, 0);
-    m_missionTarget->SetFarDistance(s_object2FarDistance);
+    m_missionTarget->SetFarDistance(s_missionTargetFarDistance);
     m_missionTarget->SetVisible(true);
 
-    Vector3 above(0.0f, s_object2Height, 0.0f);
+    Vector3 above(0.0f, s_missionTargetHeight, 0.0f);
     const Vector3 &position = m_charInfo->m_position + above;
 
     m_missionTarget->SetPosition(position);

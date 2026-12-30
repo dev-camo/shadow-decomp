@@ -144,7 +144,7 @@ Spring::Spring(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
     m_model->EnableMotionYMove();
 
     m_position.Clear();
-    m_object = Target::Create(Target::Status::Homing);
+    m_target = Target::Create(Target::Status::Homing);
 
     ReadOwner(m_owner);
     UpdateModelMatrix();
@@ -153,7 +153,7 @@ Spring::Spring(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
 
 Spring::~Spring() {
     GadgetUtility::ReleaseWatcher(m_watcher);
-    Target::Release(m_object);
+    Target::Release(m_target);
 }
 
 void Spring::UpdateBody(float dt) {
@@ -214,8 +214,8 @@ void Spring::UpdateModelMatrix() {
 
         m_position = matrix * top;
 
-        if (m_object.get() != 0) {
-            m_object->SetPosition(m_position);
+        if (m_target.get() != 0) {
+            m_target->SetPosition(m_position);
         }
     }
 }
@@ -240,15 +240,15 @@ void Spring::OnCommand(CharCommand &command) {
     switch (command.m_type) {
     case CharCommand::TYPE_BIND:
         m_flags.Reset(FLAG_ENABLED);
-        if (m_object->TestFlags(Target::Status::Enabled)) {
-            m_object->ClearFlags(Target::Status::Enabled);
+        if (m_target->TestFlags(Target::Status::Enabled)) {
+            m_target->ClearFlags(Target::Status::Enabled);
         }
         break;
 
     case CharCommand::TYPE_RELEASE:
         m_flags.Set(FLAG_ENABLED);
-        if (!m_object->TestFlags(Target::Status::Enabled)) {
-            m_object->SetFlags(Target::Status::Enabled);
+        if (!m_target->TestFlags(Target::Status::Enabled)) {
+            m_target->SetFlags(Target::Status::Enabled);
         }
         break;
     }
