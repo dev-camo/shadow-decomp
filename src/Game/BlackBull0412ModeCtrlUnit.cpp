@@ -362,7 +362,7 @@ BlackBull0412ModeCtrlUnit_GET_ATK::~BlackBull0412ModeCtrlUnit_GET_ATK() {
  * requests GET_COMBO; near its end it slows the motion down. */
 bool BlackBull0412ModeCtrlUnit_GET_ATK::Update(float arg) {
     if (m_blackBull0412Param->m_damageDisabled) {
-        m_time += g_gameState.frameTime.field_0x1C;
+        m_time += g_gameState.frameTime.playFrameTime;
         if (m_time > m_blackBull0412Param->m_params.hitInvincibleTime &&
             m_blackBull0412Param->m_comboHits < m_blackBull0412Param->m_params.maxComboHits) {
             m_blackBull0412Param->m_damageDisabled = 0;

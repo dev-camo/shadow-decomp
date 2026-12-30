@@ -29,8 +29,8 @@ CHECK_SIZEOF(EffectParticleUSA, 0x14C);
 
 /* SonicteamUSA::System::Effect::EffectParticle3DUSA (class name and base from RTTI). Its
  * constructor (USA (GUPE8P) 0x80028034) subtracts the base contribution of 0x17C from m_size and
- * adds 0x188, and zeroes m_materialParams and field_0x184; its destructor (0x80027FA0) deletes both
- * arrays with operator delete[]. */
+ * adds 0x188, and zeroes m_materialParams and m_materialParamSet; its destructor (0x80027FA0)
+ * deletes both arrays with operator delete[]. */
 class EffectParticle3DUSA : public ::Effect::RW3::EffectParticle3DRW3 {
   public:
     EffectParticle3DUSA(::Effect::System::EffectParticle3DDefinition *definition,
@@ -45,8 +45,10 @@ class EffectParticle3DUSA : public ::Effect::RW3::EffectParticle3DRW3 {
     /* Per-particle parameter array constructed with MaterialParam (0x80028230-0x80028254)
      * and passed to SetClumpMaterialParam in Update (0x80027F0C). */
     /* 0x180 */ MaterialParam *m_materialParams;
-    /* Per-particle byte array read with sign extension in Update (0x80027EF0-0x80027EF4). */
-    /* 0x184 */ s8 *field_0x184;
+    /* One flag per particle: 1 once Update has passed the particle's entry of m_materialParams to
+     * SetClumpMaterialParam (name inferred). Update reads the bytes with sign extension
+     * (0x80027EF0-0x80027EF4). */
+    /* 0x184 */ s8 *m_materialParamSet;
 };
 CHECK_SIZEOF(EffectParticle3DUSA, 0x188);
 

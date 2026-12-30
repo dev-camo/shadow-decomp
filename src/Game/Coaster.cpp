@@ -726,7 +726,7 @@ void Coaster::OnCommand(CharCommand &command) {
             /* Apply the scaled frame time before calling the vector length function. */
             float strength = 540.0f;
 
-            strength *= g_gameState.frameTime.field_0x1C;
+            strength *= g_gameState.frameTime.playFrameTime;
             strength *= accelerate->m_input.Length();
 
             Matrix34 matrix = g_identityMatrix;

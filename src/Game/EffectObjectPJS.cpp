@@ -49,8 +49,8 @@ EffectObjectPJS::EffectObjectPJS(System::EffectObjectDefinition *definition,
         std::strcpy(buf, definition->model->name);
         std::strcat(buf, ".uva");
         fn_803B1F68(buf);
-        field_0x128 = infoUSA->m_resource->GetData(buf);
-        if (field_0x128 != 0 && m_clump != 0) {
+        m_uvAnimFile = infoUSA->m_resource->GetData(buf);
+        if (m_uvAnimFile != 0 && m_clump != 0) {
             /* MSL lacks PRIxPTR. The registry key must include the full clump address. */
 #ifdef __MWERKS__
             std::sprintf(buf, "%x", reinterpret_cast<unsigned int>(m_clump));
@@ -70,7 +70,7 @@ EffectObjectPJS::~EffectObjectPJS() {
             RpWorldRemoveClump(world, m_clump);
         }
     }
-    if (field_0x128 != 0) {
+    if (m_uvAnimFile != 0) {
         TextureUVAnimManager::Instance()->Unregister(m_key);
     }
 }

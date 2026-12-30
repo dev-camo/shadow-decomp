@@ -8,7 +8,7 @@ namespace RW3 {
 
 EffectObjectRW3::EffectObjectRW3(System::EffectObjectDefinition *definition,
                                  System::EffectLaunchInfo *info, System::EffectManager *manager)
-    : System::EffectObject(definition, info, manager), m_clump(0), field_0x128(0), m_world(0),
+    : System::EffectObject(definition, info, manager), m_clump(0), m_uvAnimFile(0), m_world(0),
       m_inWorld(0) {
     m_size -= sizeof(System::EffectObject);
     m_size += sizeof(EffectObjectRW3);

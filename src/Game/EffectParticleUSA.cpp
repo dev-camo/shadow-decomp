@@ -109,7 +109,7 @@ EffectParticle3DUSA::EffectParticle3DUSA(::Effect::System::EffectParticle3DDefin
                                          ::Effect::System::EffectLaunchInfo *info,
                                          ::Effect::System::EffectManager *manager)
     : ::Effect::RW3::EffectParticle3DRW3(definition, info, manager), m_materialParams(0),
-      field_0x184(0) {
+      m_materialParamSet(0) {
     m_size -= sizeof(::Effect::RW3::EffectParticle3DRW3);
     m_size += sizeof(EffectParticle3DUSA);
     if ((m_flags & ::Effect::System::ELEMENT_ACTIVE) == 0) {
@@ -164,10 +164,10 @@ EffectParticle3DUSA::EffectParticle3DUSA(::Effect::System::EffectParticle3DDefin
         }
     }
     m_materialParams = new MaterialParam[m_maxCount];
-    field_0x184 = new s8[m_maxCount];
-    if (field_0x184 != 0) {
+    m_materialParamSet = new s8[m_maxCount];
+    if (m_materialParamSet != 0) {
         for (int i = 0; i < m_maxCount; i++) {
-            field_0x184[i] = 0;
+            m_materialParamSet[i] = 0;
         }
     }
 }
@@ -176,8 +176,8 @@ EffectParticle3DUSA::~EffectParticle3DUSA() {
     if (m_materialParams != 0) {
         delete[] m_materialParams;
     }
-    if (field_0x184 != 0) {
-        delete[] field_0x184;
+    if (m_materialParamSet != 0) {
+        delete[] m_materialParamSet;
     }
 }
 
@@ -197,7 +197,7 @@ void EffectParticle3DUSA::Update(float deltaTime) {
                 if (unit == 0) {
                     break;
                 }
-                if (m_particles[i].clump != 0 && m_materialParams != 0 && field_0x184 != 0) {
+                if (m_particles[i].clump != 0 && m_materialParams != 0 && m_materialParamSet != 0) {
                     RwRGBA color;
                     color.red =
                         (unit->m_color[0] >> ::Effect::System::MATERIAL_FRACTION_BITS) & 0xFF;
@@ -212,9 +212,9 @@ void EffectParticle3DUSA::Update(float deltaTime) {
                                                  color.blue * scale);
                     m_materialParams[i].SetAlpha(color.alpha * scale);
                     m_materialParams[i].lightNum = 4;
-                    if (field_0x184[i] == 0) {
+                    if (m_materialParamSet[i] == 0) {
                         SetClumpMaterialParam(m_particles[i].clump, &m_materialParams[i]);
-                        field_0x184[i] = 1;
+                        m_materialParamSet[i] = 1;
                     }
                 }
                 unit = unit->m_next;
