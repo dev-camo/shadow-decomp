@@ -1,6 +1,7 @@
 /* csdTexListRW.cpp (file name from the texture array allocation, which passes the original's line
  * number, see csdBase.h). */
 #include "Game/CSD/CTexListRW.h"
+#include <cstdint>
 #include "Game/CSD/csdBase.h"
 #include "rw/rwcore.h"
 
@@ -110,8 +111,8 @@ void CTexListRW::SetAddressing(int addressU, int addressV, const std::int32_t *v
         v = rwTEXTUREADDRESSCLAMP;
         break;
     }
-    RwRenderStateSet(rwRENDERSTATETEXTUREADDRESSU, (void *)u);
-    RwRenderStateSet(rwRENDERSTATETEXTUREADDRESSV, (void *)v);
+    RwRenderStateSet(rwRENDERSTATETEXTUREADDRESSU, reinterpret_cast<void *>(std::uintptr_t(u)));
+    RwRenderStateSet(rwRENDERSTATETEXTUREADDRESSV, reinterpret_cast<void *>(std::uintptr_t(v)));
 }
 
 void CTexListRW::SetFilter(int texture, int filter, const std::int32_t *values, int valueCount) {
@@ -125,7 +126,8 @@ void CTexListRW::SetFilter(int texture, int filter, const std::int32_t *values, 
         rwFilter = rwFILTERLINEAR;
         break;
     }
-    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFilter);
+    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER,
+                     reinterpret_cast<void *>(std::uintptr_t(rwFilter)));
 }
 
 } // namespace CSD
