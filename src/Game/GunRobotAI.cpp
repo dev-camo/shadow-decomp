@@ -21,7 +21,10 @@ class EnemyAIState_GunRobotAI_WeaponAttack : public TEnemyAIState {
     virtual void Update();
     virtual void Exit();
 
-    static EnemyAIState_GunRobotAI_WeaponAttack *Instance();
+    static EnemyAIState_GunRobotAI_WeaponAttack *Instance() {
+        static EnemyAIState_GunRobotAI_WeaponAttack instance;
+        return &instance;
+    }
 
     /* 0x4 */ GunRobotAI *m_ai;
 };
@@ -72,11 +75,6 @@ void GunRobotAI::OnWait() {
 
 void GunRobotAI::OnCaution() {
     m_stateMachine.ChangeState(EnemyAIState_EnemyBaseAI_Caution::Instance());
-}
-
-EnemyAIState_GunRobotAI_WeaponAttack *EnemyAIState_GunRobotAI_WeaponAttack::Instance() {
-    static EnemyAIState_GunRobotAI_WeaponAttack instance;
-    return &instance;
 }
 
 void GunRobotAI::OnAttack() {

@@ -20,7 +20,10 @@ class EnemyAIState_EggPawnAI_DashAttack : public TEnemyAIState {
     virtual void Update();
     virtual void Exit();
 
-    static EnemyAIState_EggPawnAI_DashAttack *Instance();
+    static EnemyAIState_EggPawnAI_DashAttack *Instance() {
+        static EnemyAIState_EggPawnAI_DashAttack instance;
+        return &instance;
+    }
 
     /* 0x4 */ EggPawnAI *m_ai;
 };
@@ -43,7 +46,10 @@ class EnemyAIState_EggPawnAI_TukiAttack : public TEnemyAIState {
     virtual void Update();
     virtual void Exit();
 
-    static EnemyAIState_EggPawnAI_TukiAttack *Instance();
+    static EnemyAIState_EggPawnAI_TukiAttack *Instance() {
+        static EnemyAIState_EggPawnAI_TukiAttack instance;
+        return &instance;
+    }
 
     /* 0x4 */ EggPawnAI *m_ai;
 };
@@ -66,7 +72,10 @@ class EnemyAIState_EggPawnAI_WeaponAttack : public TEnemyAIState {
     virtual void Update();
     virtual void Exit();
 
-    static EnemyAIState_EggPawnAI_WeaponAttack *Instance();
+    static EnemyAIState_EggPawnAI_WeaponAttack *Instance() {
+        static EnemyAIState_EggPawnAI_WeaponAttack instance;
+        return &instance;
+    }
 
     /* 0x4 */ EggPawnAI *m_ai;
 };
@@ -115,21 +124,6 @@ void EggPawnAI::OnWait() {
     } else {
         m_stateMachine.ChangeState(EnemyAIState_EnemyWalkerAI_WaitAction_Moving::Instance());
     }
-}
-
-EnemyAIState_EggPawnAI_DashAttack *EnemyAIState_EggPawnAI_DashAttack::Instance() {
-    static EnemyAIState_EggPawnAI_DashAttack instance;
-    return &instance;
-}
-
-EnemyAIState_EggPawnAI_TukiAttack *EnemyAIState_EggPawnAI_TukiAttack::Instance() {
-    static EnemyAIState_EggPawnAI_TukiAttack instance;
-    return &instance;
-}
-
-EnemyAIState_EggPawnAI_WeaponAttack *EnemyAIState_EggPawnAI_WeaponAttack::Instance() {
-    static EnemyAIState_EggPawnAI_WeaponAttack instance;
-    return &instance;
 }
 
 void EggPawnAI::OnAttack() {
