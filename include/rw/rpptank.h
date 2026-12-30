@@ -173,6 +173,28 @@ extern RxPipeline *_rxPTankGameCubeRenderPipeline;
 
 #define PTANKEXT(atomic) (*RWPLUGINOFFSET(RpPTankAtomicExtPrv *, atomic, _rpPTankAtomicDataOffset))
 
+/* The setters of a tank. Their names and parameters are those of the functions in the debug build
+ * that rwcore.h names; here their code stands in the callers, so they are macros (inferred). */
+#define RpPTankAtomicSetActiveParticlesCount(atomic, count)                                        \
+    do {                                                                                           \
+        PTANKEXT(atomic)->instFlags |= rpPTANKIFLAGACTPCOUNT;                                      \
+        PTANKEXT(atomic)->actPCount = (count);                                                     \
+    } while (0)
+#define RpPTankAtomicSetTexture(atomic, texture)                                                   \
+    do {                                                                                           \
+        RpMaterialSetTexture((atomic)->geometry->matList.materials[0], (texture));                 \
+    } while (0)
+#define RpPTankAtomicSetBlendModes(atomic, srcBlendMode, dstBlendMode)                             \
+    do {                                                                                           \
+        PTANKEXT(atomic)->publicData.srcBlend = (srcBlendMode);                                    \
+        PTANKEXT(atomic)->publicData.dstBlend = (dstBlendMode);                                    \
+        PTANKEXT(atomic)->instFlags |= rpPTANKIFLAGBLENDSTATE;                                     \
+    } while (0)
+#define RpPTankAtomicSetVertexAlpha(atomic, vtxAlphaState)                                         \
+    do {                                                                                           \
+        PTANKEXT(atomic)->publicData.vertexAlphaBlend = (vtxAlphaState);                           \
+    } while (0)
+
 /* the plugin and tank atomics */
 RwBool RpPTankPluginAttach(void);
 RpAtomic *RpPTankAtomicCreate(RwInt32 maxParticleNum, RwUInt32 dataFlags, RwUInt32 platFlags);

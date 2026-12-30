@@ -13,7 +13,7 @@ EffectGlobalParamRW3::EffectGlobalParamRW3(System::EffectGlobalParamDefinition *
     : System::EffectGlobalParam(definition, info, manager) {
     m_size -= sizeof(System::EffectGlobalParam);
     m_size += sizeof(EffectGlobalParamRW3);
-    if ((m_flags & System::ELEMENT_ACTIVE) == 0) {
+    if (!IsActive()) {
         return;
     }
     EffectManagerRW3 *rwManager = dynamic_cast<EffectManagerRW3 *>(m_manager);
@@ -151,10 +151,10 @@ EffectGlobalParamRW3::~EffectGlobalParamRW3() {
 
 void EffectGlobalParamRW3::Update(float deltaTime) {
     System::EffectGlobalParam::Update(deltaTime);
-    if ((m_flags & System::ELEMENT_ACTIVE) == 0) {
+    if (!IsActive()) {
         return;
     }
-    if ((m_flags & System::ELEMENT_PAUSED) != 0) {
+    if (IsPaused()) {
         return;
     }
     EffectManagerRW3 *manager = dynamic_cast<EffectManagerRW3 *>(m_manager);
@@ -164,53 +164,48 @@ void EffectGlobalParamRW3::Update(float deltaTime) {
     switch (m_paramData->type) {
     case System::EFFECT_GLOBAL_PARAM_GLARE: {
         GlareParam result = m_targetGlare;
+        const GlareParam &initial = m_initialGlare;
         if (m_progress < 0.9999f) {
-            if (result.m_enable || m_initialGlare.m_enable) {
+            if (result.m_enable || initial.m_enable) {
                 result.m_enable = true;
             } else {
                 result.m_enable = false;
             }
-            if (result.m_enable2 || m_initialGlare.m_enable2) {
+            if (result.m_enable2 || initial.m_enable2) {
                 result.m_enable2 = true;
             } else {
                 result.m_enable2 = false;
             }
-            if (result.m_enable4 || m_initialGlare.m_enable4) {
+            if (result.m_enable4 || initial.m_enable4) {
                 result.m_enable4 = true;
             } else {
                 result.m_enable4 = false;
             }
-            if (result.m_alpha2 != m_initialGlare.m_alpha2) {
+            if (result.m_alpha2 != initial.m_alpha2) {
                 result.m_alpha2 = static_cast<int>(result.m_alpha2 * m_progress +
-                                                   m_initialGlare.m_alpha2 * (1.0f - m_progress));
+                                                   initial.m_alpha2 * (1.0f - m_progress));
             }
-            if (result.m_alpha4 != m_initialGlare.m_alpha4) {
+            if (result.m_alpha4 != initial.m_alpha4) {
                 result.m_alpha4 = static_cast<int>(result.m_alpha4 * m_progress +
-                                                   m_initialGlare.m_alpha4 * (1.0f - m_progress));
+                                                   initial.m_alpha4 * (1.0f - m_progress));
             }
-            result.m_shift2 =
-                result.m_shift2 * m_progress + m_initialGlare.m_shift2 * (1.0f - m_progress);
-            result.m_shift4 =
-                result.m_shift4 * m_progress + m_initialGlare.m_shift4 * (1.0f - m_progress);
-            if (result.m_xRepeat2 != m_initialGlare.m_xRepeat2) {
-                result.m_xRepeat2 =
-                    static_cast<int>(result.m_xRepeat2 * m_progress +
-                                     m_initialGlare.m_xRepeat2 * (1.0f - m_progress));
+            result.m_shift2 = result.m_shift2 * m_progress + initial.m_shift2 * (1.0f - m_progress);
+            result.m_shift4 = result.m_shift4 * m_progress + initial.m_shift4 * (1.0f - m_progress);
+            if (result.m_xRepeat2 != initial.m_xRepeat2) {
+                result.m_xRepeat2 = static_cast<int>(result.m_xRepeat2 * m_progress +
+                                                     initial.m_xRepeat2 * (1.0f - m_progress));
             }
-            if (result.m_yRepeat2 != m_initialGlare.m_yRepeat2) {
-                result.m_yRepeat2 =
-                    static_cast<int>(result.m_yRepeat2 * m_progress +
-                                     m_initialGlare.m_yRepeat2 * (1.0f - m_progress));
+            if (result.m_yRepeat2 != initial.m_yRepeat2) {
+                result.m_yRepeat2 = static_cast<int>(result.m_yRepeat2 * m_progress +
+                                                     initial.m_yRepeat2 * (1.0f - m_progress));
             }
-            if (result.m_xRepeat4 != m_initialGlare.m_xRepeat4) {
-                result.m_xRepeat4 =
-                    static_cast<int>(result.m_xRepeat4 * m_progress +
-                                     m_initialGlare.m_xRepeat4 * (1.0f - m_progress));
+            if (result.m_xRepeat4 != initial.m_xRepeat4) {
+                result.m_xRepeat4 = static_cast<int>(result.m_xRepeat4 * m_progress +
+                                                     initial.m_xRepeat4 * (1.0f - m_progress));
             }
-            if (result.m_yRepeat4 != m_initialGlare.m_yRepeat4) {
-                result.m_yRepeat4 =
-                    static_cast<int>(result.m_yRepeat4 * m_progress +
-                                     m_initialGlare.m_yRepeat4 * (1.0f - m_progress));
+            if (result.m_yRepeat4 != initial.m_yRepeat4) {
+                result.m_yRepeat4 = static_cast<int>(result.m_yRepeat4 * m_progress +
+                                                     initial.m_yRepeat4 * (1.0f - m_progress));
             }
         }
         manager->SetGlareParam(result);
@@ -218,73 +213,74 @@ void EffectGlobalParamRW3::Update(float deltaTime) {
     }
     case System::EFFECT_GLOBAL_PARAM_BLUR: {
         BlurParam result = m_targetBlur;
+        const BlurParam &initial = m_initialBlur;
         if (m_progress < 0.9999f) {
-            if (result.m_enable || m_initialBlur.m_enable) {
+            if (result.m_enable || initial.m_enable) {
                 result.m_enable = true;
             } else {
                 result.m_enable = false;
             }
-            if (result.m_alpha != m_initialBlur.m_alpha) {
+            if (result.m_alpha != initial.m_alpha) {
                 result.m_alpha = static_cast<int>(result.m_alpha * m_progress +
-                                                  m_initialBlur.m_alpha * (1.0f - m_progress));
+                                                  initial.m_alpha * (1.0f - m_progress));
             }
-            result.m_scale =
-                result.m_scale * m_progress + m_initialBlur.m_scale * (1.0f - m_progress);
+            result.m_scale = result.m_scale * m_progress + initial.m_scale * (1.0f - m_progress);
             result.field_0x8[0] =
-                result.field_0x8[0] * m_progress + m_initialBlur.field_0x8[0] * (1.0f - m_progress);
+                result.field_0x8[0] * m_progress + initial.field_0x8[0] * (1.0f - m_progress);
             result.field_0x8[1] =
-                result.field_0x8[1] * m_progress + m_initialBlur.field_0x8[1] * (1.0f - m_progress);
+                result.field_0x8[1] * m_progress + initial.field_0x8[1] * (1.0f - m_progress);
         }
         manager->SetBlurParam(result);
         break;
     }
     case System::EFFECT_GLOBAL_PARAM_SCREEN_COLOR: {
         ScreenColorParam result = m_targetScreenColor;
+        const ScreenColorParam &initial = m_initialScreenColor;
         if (m_progress < 0.9999f) {
-            if (result.m_enable || m_initialScreenColor.m_enable) {
+            if (result.m_enable || initial.m_enable) {
                 result.m_enable = true;
             } else {
                 result.m_enable = false;
             }
-            if (result.m_vertexColor.red != m_initialScreenColor.m_vertexColor.red) {
+            if (result.m_vertexColor.red != initial.m_vertexColor.red) {
                 result.m_vertexColor.red =
                     static_cast<int>(result.m_vertexColor.red * m_progress +
-                                     m_initialScreenColor.m_vertexColor.red * (1.0f - m_progress));
+                                     initial.m_vertexColor.red * (1.0f - m_progress));
             }
-            if (result.m_vertexColor.green != m_initialScreenColor.m_vertexColor.green) {
-                result.m_vertexColor.green = static_cast<int>(
-                    result.m_vertexColor.green * m_progress +
-                    m_initialScreenColor.m_vertexColor.green * (1.0f - m_progress));
+            if (result.m_vertexColor.green != initial.m_vertexColor.green) {
+                result.m_vertexColor.green =
+                    static_cast<int>(result.m_vertexColor.green * m_progress +
+                                     initial.m_vertexColor.green * (1.0f - m_progress));
             }
-            if (result.m_vertexColor.blue != m_initialScreenColor.m_vertexColor.blue) {
+            if (result.m_vertexColor.blue != initial.m_vertexColor.blue) {
                 result.m_vertexColor.blue =
                     static_cast<int>(result.m_vertexColor.blue * m_progress +
-                                     m_initialScreenColor.m_vertexColor.blue * (1.0f - m_progress));
+                                     initial.m_vertexColor.blue * (1.0f - m_progress));
             }
-            if (result.m_vertexColor.alpha != m_initialScreenColor.m_vertexColor.alpha) {
-                result.m_vertexColor.alpha = static_cast<int>(
-                    result.m_vertexColor.alpha * m_progress +
-                    m_initialScreenColor.m_vertexColor.alpha * (1.0f - m_progress));
+            if (result.m_vertexColor.alpha != initial.m_vertexColor.alpha) {
+                result.m_vertexColor.alpha =
+                    static_cast<int>(result.m_vertexColor.alpha * m_progress +
+                                     initial.m_vertexColor.alpha * (1.0f - m_progress));
             }
-            if (result.m_bgColor.red != m_initialScreenColor.m_bgColor.red) {
+            if (result.m_bgColor.red != initial.m_bgColor.red) {
                 result.m_bgColor.red =
                     static_cast<int>(result.m_bgColor.red * m_progress +
-                                     m_initialScreenColor.m_bgColor.red * (1.0f - m_progress));
+                                     initial.m_bgColor.red * (1.0f - m_progress));
             }
-            if (result.m_bgColor.green != m_initialScreenColor.m_bgColor.green) {
+            if (result.m_bgColor.green != initial.m_bgColor.green) {
                 result.m_bgColor.green =
                     static_cast<int>(result.m_bgColor.green * m_progress +
-                                     m_initialScreenColor.m_bgColor.green * (1.0f - m_progress));
+                                     initial.m_bgColor.green * (1.0f - m_progress));
             }
-            if (result.m_bgColor.blue != m_initialScreenColor.m_bgColor.blue) {
+            if (result.m_bgColor.blue != initial.m_bgColor.blue) {
                 result.m_bgColor.blue =
                     static_cast<int>(result.m_bgColor.blue * m_progress +
-                                     m_initialScreenColor.m_bgColor.blue * (1.0f - m_progress));
+                                     initial.m_bgColor.blue * (1.0f - m_progress));
             }
-            if (result.m_bgColor.alpha != m_initialScreenColor.m_bgColor.alpha) {
+            if (result.m_bgColor.alpha != initial.m_bgColor.alpha) {
                 result.m_bgColor.alpha =
                     static_cast<int>(result.m_bgColor.alpha * m_progress +
-                                     m_initialScreenColor.m_bgColor.alpha * (1.0f - m_progress));
+                                     initial.m_bgColor.alpha * (1.0f - m_progress));
             }
         }
         manager->SetScreenColorParam(result);
@@ -292,35 +288,33 @@ void EffectGlobalParamRW3::Update(float deltaTime) {
     }
     case System::EFFECT_GLOBAL_PARAM_FULL_SCREEN_SHIMMER: {
         FullScreenShimmerParam result = m_targetShimmer;
+        const FullScreenShimmerParam &initial = m_initialShimmer;
         if (m_progress < 0.9999f) {
-            if (result.m_enable || m_initialShimmer.m_enable) {
+            if (result.m_enable || initial.m_enable) {
                 result.m_enable = true;
             } else {
                 result.m_enable = false;
             }
             result.m_width.m_amplitude = result.m_width.m_amplitude * m_progress +
-                                         m_initialShimmer.m_width.m_amplitude * (1.0f - m_progress);
-            result.m_width.m_cycle = result.m_width.m_cycle * m_progress +
-                                     m_initialShimmer.m_width.m_cycle * (1.0f - m_progress);
-            result.m_width.m_waveLength =
-                result.m_width.m_waveLength * m_progress +
-                m_initialShimmer.m_width.m_waveLength * (1.0f - m_progress);
+                                         initial.m_width.m_amplitude * (1.0f - m_progress);
+            result.m_width.m_cycle =
+                result.m_width.m_cycle * m_progress + initial.m_width.m_cycle * (1.0f - m_progress);
+            result.m_width.m_waveLength = result.m_width.m_waveLength * m_progress +
+                                          initial.m_width.m_waveLength * (1.0f - m_progress);
             result.m_width.m_rangeMin = result.m_width.m_rangeMin * m_progress +
-                                        m_initialShimmer.m_width.m_rangeMin * (1.0f - m_progress);
+                                        initial.m_width.m_rangeMin * (1.0f - m_progress);
             result.m_width.m_rangeMax = result.m_width.m_rangeMax * m_progress +
-                                        m_initialShimmer.m_width.m_rangeMax * (1.0f - m_progress);
-            result.m_height.m_amplitude =
-                result.m_height.m_amplitude * m_progress +
-                m_initialShimmer.m_height.m_amplitude * (1.0f - m_progress);
+                                        initial.m_width.m_rangeMax * (1.0f - m_progress);
+            result.m_height.m_amplitude = result.m_height.m_amplitude * m_progress +
+                                          initial.m_height.m_amplitude * (1.0f - m_progress);
             result.m_height.m_cycle = result.m_height.m_cycle * m_progress +
-                                      m_initialShimmer.m_height.m_cycle * (1.0f - m_progress);
-            result.m_height.m_waveLength =
-                result.m_height.m_waveLength * m_progress +
-                m_initialShimmer.m_height.m_waveLength * (1.0f - m_progress);
+                                      initial.m_height.m_cycle * (1.0f - m_progress);
+            result.m_height.m_waveLength = result.m_height.m_waveLength * m_progress +
+                                           initial.m_height.m_waveLength * (1.0f - m_progress);
             result.m_height.m_rangeMin = result.m_height.m_rangeMin * m_progress +
-                                         m_initialShimmer.m_height.m_rangeMin * (1.0f - m_progress);
+                                         initial.m_height.m_rangeMin * (1.0f - m_progress);
             result.m_height.m_rangeMax = result.m_height.m_rangeMax * m_progress +
-                                         m_initialShimmer.m_height.m_rangeMax * (1.0f - m_progress);
+                                         initial.m_height.m_rangeMax * (1.0f - m_progress);
         }
         manager->SetFullScreenShimmerParam(result);
         break;

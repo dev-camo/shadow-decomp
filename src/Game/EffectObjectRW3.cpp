@@ -12,7 +12,7 @@ EffectObjectRW3::EffectObjectRW3(System::EffectObjectDefinition *definition,
       m_inWorld(0) {
     m_size -= sizeof(System::EffectObject);
     m_size += sizeof(EffectObjectRW3);
-    if ((m_flags & System::ELEMENT_ACTIVE) == 0) {
+    if (!IsActive()) {
         return;
     }
     EffectLaunchInfoRW3 *rwInfo = dynamic_cast<EffectLaunchInfoRW3 *>(info);
@@ -21,7 +21,7 @@ EffectObjectRW3::EffectObjectRW3(System::EffectObjectDefinition *definition,
             m_clump = RpClumpClone(rwInfo->m_clump);
         }
         if (m_clump == 0) {
-            m_flags &= ~System::ELEMENT_ACTIVE;
+            Deactivate();
             return;
         }
     }
@@ -40,37 +40,41 @@ EffectObjectRW3::~EffectObjectRW3() {
 
 void EffectObjectRW3::Update(float deltaTime) {
     System::EffectObject::Update(deltaTime);
-    if ((m_flags & System::ELEMENT_ACTIVE) != 0 && (m_flags & System::ELEMENT_PAUSED) == 0) {
-        if (m_clump == 0) {
-            m_flags &= ~System::ELEMENT_ACTIVE;
-            return;
-        }
-        RwFrame *frame = static_cast<RwFrame *>(m_clump->object.parent);
-        if (frame != 0) {
-            RwMatrix *matrix = &frame->modelling;
-            /* The original also tests this member address after checking the frame. */
-            if (matrix != 0) {
-                matrix->right.x = m_transform.values[0][0];
-                matrix->right.y = m_transform.values[1][0];
-                matrix->right.z = m_transform.values[2][0];
-                matrix->up.x = m_transform.values[0][1];
-                matrix->up.y = m_transform.values[1][1];
-                matrix->up.z = m_transform.values[2][1];
-                matrix->at.x = m_transform.values[0][2];
-                matrix->at.y = m_transform.values[1][2];
-                matrix->at.z = m_transform.values[2][2];
-                matrix->pos.x = m_transform.values[0][3];
-                matrix->pos.y = m_transform.values[1][3];
-                matrix->pos.z = m_transform.values[2][3];
-                matrix->flags &= ~(rwMATRIXTYPEORTHONORMAL | rwMATRIXINTERNALIDENTITY);
-                RwFrameUpdateObjects(frame);
-            }
+    if (!IsActive()) {
+        return;
+    }
+    if (IsPaused()) {
+        return;
+    }
+    if (m_clump == 0) {
+        Deactivate();
+        return;
+    }
+    RwFrame *frame = RpClumpGetFrame(m_clump);
+    if (frame != 0) {
+        RwMatrix *matrix = &frame->modelling;
+        /* The original also tests this member address after checking the frame. */
+        if (matrix != 0) {
+            matrix->right.x = m_transform.values[0][0];
+            matrix->right.y = m_transform.values[1][0];
+            matrix->right.z = m_transform.values[2][0];
+            matrix->up.x = m_transform.values[0][1];
+            matrix->up.y = m_transform.values[1][1];
+            matrix->up.z = m_transform.values[2][1];
+            matrix->at.x = m_transform.values[0][2];
+            matrix->at.y = m_transform.values[1][2];
+            matrix->at.z = m_transform.values[2][2];
+            matrix->pos.x = m_transform.values[0][3];
+            matrix->pos.y = m_transform.values[1][3];
+            matrix->pos.z = m_transform.values[2][3];
+            matrix->flags &= ~(rwMATRIXTYPEORTHONORMAL | rwMATRIXINTERNALIDENTITY);
+            RwFrameUpdateObjects(frame);
         }
     }
 }
 
 void EffectObjectRW3::Render() {
-    if ((m_flags & System::ELEMENT_ACTIVE) == 0 || (m_flags & System::ELEMENT_HIDDEN) != 0) {
+    if (!IsActive() || IsHidden()) {
         if (m_inWorld != 0) {
             RpWorld *world = RpClumpGetWorld(m_clump);
             if (world != 0) {
@@ -78,14 +82,14 @@ void EffectObjectRW3::Render() {
             }
             m_inWorld = 0;
         }
-    } else {
-        if (m_world != 0 && m_inWorld == 0) {
-            RpWorldAddClump(m_world, m_clump);
-            m_inWorld = 1;
-        }
-        if (m_inWorld == 0 && m_clump != 0) {
-            RpClumpRender(m_clump);
-        }
+        return;
+    }
+    if (m_world != 0 && m_inWorld == 0) {
+        RpWorldAddClump(m_world, m_clump);
+        m_inWorld = 1;
+    }
+    if (m_inWorld == 0 && m_clump != 0) {
+        RpClumpRender(m_clump);
     }
 }
 

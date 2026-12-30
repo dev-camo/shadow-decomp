@@ -19,8 +19,13 @@ struct ScreenColorParam;
 struct FullScreenShimmerParam;
 struct GlobalLensFlareParam;
 struct GlobalLensFlareItem;
-/* PTank cache list node (inferred name; original type name unknown). */
+/* PTank cache list node (inferred name; original type name unknown). The North American Xbox
+ * release calls an operator delete of the class (0x3125B0) for its nodes. */
 struct PTankCacheNode {
+    static void operator delete(void *block) {
+        System::EffectSystem::GetInstance()->Free(block);
+    }
+
     /* 0x00 */ PTankCacheNode *next;
     /* 0x04 */ int ttl;
     /* 0x08 */ RpAtomic *atomic;

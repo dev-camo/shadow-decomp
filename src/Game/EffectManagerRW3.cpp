@@ -61,24 +61,24 @@ System::EffectElement *EffectManagerRW3::CreateElement(System::EffectElementDefi
 
 void EffectManagerRW3::CreateScreenRasters() {
     EffectSystemRW3 *system = dynamic_cast<EffectSystemRW3 *>(System::EffectSystem::GetInstance());
-    if (system != 0) {
-        RwCamera *camera = system->GetCamera();
-        if (camera != 0) {
-            int width = camera->frameBuffer->width;
-            int height = camera->frameBuffer->height;
-            RwRect rect = {0, 0, width, height};
-            m_screenRaster = RwRasterCreate(0, 0, 0, rwRASTERTYPECAMERATEXTURE);
-            RwRasterSubRaster(
-                m_screenRaster,
-                RwRasterCreate(width, height, 0, rwRASTERTYPECAMERATEXTURE | rwRASTERFORMAT8888),
-                &rect);
-            m_auxRaster = RwRasterCreate(0, 0, 0, rwRASTERTYPECAMERATEXTURE);
-            RwRasterSubRaster(
-                m_auxRaster,
-                RwRasterCreate(width, height, 0, rwRASTERTYPECAMERATEXTURE | rwRASTERFORMAT8888),
-                &rect);
-        }
+    if (system == 0) {
+        return;
     }
+    RwCamera *camera = system->GetCamera();
+    if (camera == 0) {
+        return;
+    }
+    int width = camera->frameBuffer->width;
+    int height = camera->frameBuffer->height;
+    RwRect rect = {0, 0, width, height};
+    m_screenRaster = RwRasterCreate(0, 0, 0, rwRASTERTYPECAMERATEXTURE);
+    RwRasterSubRaster(
+        m_screenRaster,
+        RwRasterCreate(width, height, 0, rwRASTERTYPECAMERATEXTURE | rwRASTERFORMAT8888), &rect);
+    m_auxRaster = RwRasterCreate(0, 0, 0, rwRASTERTYPECAMERATEXTURE);
+    RwRasterSubRaster(
+        m_auxRaster,
+        RwRasterCreate(width, height, 0, rwRASTERTYPECAMERATEXTURE | rwRASTERFORMAT8888), &rect);
 }
 
 void EffectManagerRW3::DestroyScreenRasters() {
@@ -108,7 +108,7 @@ RpAtomic *EffectManagerRW3::AcquirePTank(int count) {
             } else {
                 m_ptankCache = node->next;
             }
-            System::EffectSystem::GetInstance()->Free(node);
+            delete node;
             --m_ptankCacheCount;
             return atomic;
         }
@@ -126,7 +126,7 @@ void EffectManagerRW3::UpdatePTankCache() {
     PTankCacheNode *node = m_ptankCache;
     PTankCacheNode *next;
     PTankCacheNode *previous = 0;
-    for (; node != 0; node = next) {
+    while (node != 0) {
         next = node->next;
         if (node->ttl == 0) {
             if (node->atomic != 0) {
@@ -138,11 +138,12 @@ void EffectManagerRW3::UpdatePTankCache() {
                 m_ptankCache = next;
             }
             --m_ptankCacheCount;
-            System::EffectSystem::GetInstance()->Free(node);
+            delete node;
         } else {
             --node->ttl;
             previous = node;
         }
+        node = next;
     }
 }
 
@@ -154,7 +155,7 @@ void EffectManagerRW3::ClearPTankCache() {
             RpPTankAtomicDestroy(node->atomic);
         }
         --m_ptankCacheCount;
-        System::EffectSystem::GetInstance()->Free(node);
+        delete node;
         node = next;
     }
     m_ptankCache = 0;

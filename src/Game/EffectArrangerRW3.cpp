@@ -16,7 +16,7 @@ EffectArrangerRW3::EffectArrangerRW3(System::EffectArrangerDefinition *definitio
     : System::EffectArranger(definition, info, manager) {
     m_size -= sizeof(System::EffectArranger);
     m_size += sizeof(EffectArrangerRW3);
-    if ((m_flags & System::ELEMENT_ACTIVE) == 0) {
+    if (!IsActive()) {
         return;
     }
     EffectLaunchInfoRW3 *rwInfo = dynamic_cast<EffectLaunchInfoRW3 *>(info);
