@@ -177,13 +177,13 @@ class ContainerNormal : public GadgetPickup::PickupBase {
     /* Passes m_params.select, m_params.value and m_charInfo's position and rotation to
      * SpawnContainerContents. */
     void SpawnContents();
-    /* While FLAG_ACCELERATE is set, adds field_0xAC * field_0xA8 to m_charInfo's acceleration.
-     * Advances m_charInfo's position and velocity by IntegrateMotion with that acceleration, a drag
-     * of 1 and dt. While FLAG_SWEEP is set, moves a sphere of radius 10 from m_previousPosition to
-     * the new position (MoveSphereWithCollision); when it hits something, puts m_charInfo where the
-     * sphere has come, with the movement that is left divided by dt as its velocity, and enters
-     * STATE_BROKEN. Then stores m_charInfo's position in m_previousPosition and resets its
-     * acceleration with Vector3::Clear. */
+    /* While FLAG_ACCELERATE is set, adds the gravity (m_gravityDirection * m_gravity) to
+     * m_charInfo's acceleration. Advances m_charInfo's position and velocity by IntegrateMotion
+     * with that acceleration, a drag of 1 and dt. While FLAG_SWEEP is set, moves a sphere of radius
+     * 10 from m_previousPosition to the new position (MoveSphereWithCollision); when it hits
+     * something, puts m_charInfo where the sphere has come, with the movement that is left divided
+     * by dt as its velocity, and enters STATE_BROKEN. Then stores m_charInfo's position in
+     * m_previousPosition and resets its acceleration with Vector3::Clear. */
     void UpdateMotion(float dt);
     /* The damage callback of the model. In STATE_WAITING, an attack that is not a jump and whose
      * attack object still exists makes its owner the breaker, enters STATE_BROKEN and gets
@@ -201,25 +201,20 @@ class ContainerNormal : public GadgetPickup::PickupBase {
      * calls UpdateHeldPosition. */
     void OnSetGrabPosition(PickupCharInfo::SetGrabPositionArgs &args);
     /* m_charInfo's command handler; marks every command as received after handling it.
-     * - PickupCommand, in STATE_WAITING with FLAG_PICKED clear: clears field_0x10C, copies the
-     *   command's up direction to field_0xAC, sets field_0xA8 to -320 units, copies the command's
-     *   duration to field_0x110 and m_charInfo's position to field_0xC4, stores the point 10 units
-     *   above the command's position, in that up direction, in field_0xD0, keeps the command's
-     *   picker, clears Status::Enabled of m_charInfo's target, calls the model's
-     *   DisableCollision(0, -1) and releases m_behavior; enters STATE_PICKED and sets FLAG_PICKED
-     *   and FLAG_MOVING.
-     * - ThrowCommand, in STATE_HELD: keeps the command's thrower as the breaker and copies its up
-     *   direction to field_0xAC, sets field_0xA8 to -320 units, resets m_charInfo's acceleration
-     *   with Vector3::Clear, raises its position by 10 units and sets its velocity to the grab
-     *   matrix's rotation applied to (0, 100, -150); calls the model's DisableAllCollisionSettings,
-     *   takes the grab matrix's angles (GetRotZXY) and passes the thrower, the model, the
-     *   parameters, m_charInfo's position, the angles, m_charInfo's velocity, field_0xAC *
-     *   field_0xA8 and GetScoreId() to CreateThrowContainer; then releases the model and enters
-     *   STATE_THROWN.
-     * - CastCommand, in STATE_HELD: copies the command's up direction to field_0xAC, sets
-     *   field_0xA8 to -320 units, resets m_charInfo's acceleration, raises its position by 10 units
-     *   and sets its velocity to the grab matrix's rotation applied to (0, 100, 0); enters
-     *   STATE_FLYING and sets FLAG_ACCELERATE, FLAG_MOVING and FLAG_SWEEP.
+     * - PickupCommand, in STATE_WAITING with FLAG_PICKED clear: sets the gravity (see m_gravity)
+     *   and the four values that begin with m_pick, keeps the command's picker, clears
+     *   Status::Enabled of m_charInfo's target, calls the model's DisableCollision(0, -1) and
+     *   releases m_behavior; enters STATE_PICKED and sets FLAG_PICKED and FLAG_MOVING.
+     * - ThrowCommand, in STATE_HELD: keeps the command's thrower as the breaker, sets the gravity,
+     *   resets m_charInfo's acceleration with Vector3::Clear, raises its position by 10 units and
+     *   sets its velocity to the grab matrix's rotation applied to (0, 100, -150); calls the
+     *   model's DisableAllCollisionSettings, takes the grab matrix's angles (GetRotZXY) and passes
+     *   the thrower, the model, the parameters, m_charInfo's position, the angles, m_charInfo's
+     *   velocity, the vector of the gravity and GetScoreId() to CreateThrowContainer; then releases
+     *   the model and enters STATE_THROWN.
+     * - CastCommand, in STATE_HELD: sets the gravity, resets m_charInfo's acceleration, raises its
+     *   position by 10 units and sets its velocity to the grab matrix's rotation applied to
+     *   (0, 100, 0); enters STATE_FLYING and sets FLAG_ACCELERATE, FLAG_MOVING and FLAG_SWEEP.
      * - VacuumCommand, in STATE_WAITING: calls the model's DisableAllCollisionSettings, passes the
      *   command, the model, the parameters, the container's own position and rotation and
      *   GetScoreId() to CreateVacuumContainer, releases the model and enters STATE_VACUUMED.
@@ -236,14 +231,20 @@ class ContainerNormal : public GadgetPickup::PickupBase {
     /* 0x8C */ ContainerParams m_params;
     /* 0x98 */ boost::weak_ptr<CharInfo> m_breaker; /* from OnDamage or a ThrowCommand */
     /* 0xA0 */ boost::weak_ptr<CharInfo> m_picker;  /* from the PickupCommand */
-    /* 0xA8 */ float field_0xA8;   /* -320 after a pickup, throw or cast; scales field_0xAC */
-    /* 0xAC */ Vector3 field_0xAC; /* the up direction of the last of those commands */
+    /* The gravity after a pickup, throw or cast: -320 units per second squared along the command's
+     * up direction (names inferred, as in Game/ThrowBomb.cpp). */
+    /* 0xA8 */ float m_gravity;
+    /* 0xAC */ Vector3 m_gravityDirection;
     /* 0xB8 */ Vector3 m_previousPosition;
-    /* 0xC4 */ Vector3 field_0xC4;     /* set by a PickupCommand; nothing here reads it */
-    /* 0xD0 */ Vector3 field_0xD0;     /* set by a PickupCommand; nothing here reads it */
+    /* The container's way to the player when it is picked up, from its own position to the point 10
+     * units above the command's, with m_pickTime and m_pickDuration. A PickupCommand sets the four,
+     * and nothing here reads them; a ThrowBomb stores the same ones and flies along a parabola with
+     * them (names inferred from it). */
+    /* 0xC4 */ Vector3 m_pickStart;
+    /* 0xD0 */ Vector3 m_pickTarget;
     /* 0xDC */ Matrix34 m_grabMatrix;  /* the last matrix of the grab position handler */
-    /* 0x10C */ float field_0x10C;     /* set by a PickupCommand; nothing here reads it */
-    /* 0x110 */ float field_0x110;     /* set by a PickupCommand; nothing here reads it */
+    /* 0x10C */ float m_pickTime;      /* begins at 0 */
+    /* 0x110 */ float m_pickDuration;  /* the command's */
     /* 0x114 */ BitSet32 m_flags;      /* Flag bits */
     /* 0x118 */ BitSet32 m_sweepFlags; /* SweepFlag bits */
     /* 0x11C */ s32 m_state;           /* a State */

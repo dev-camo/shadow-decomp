@@ -207,13 +207,13 @@ class Bomb : public GadgetPickup::PickupBase {
     static void Create(const Vector3 *position, const Angle3 *rotation, float radius,
                        const boost::weak_ptr<CharInfo> &owner);
 
-    /* While FLAG_ACCELERATE is set, adds field_0xA4 * field_0xA0 to m_charInfo's acceleration.
-     * Advances m_charInfo's position and velocity by IntegrateMotion with that acceleration, a drag
-     * of 1 and dt. While FLAG_SWEEP is set, moves a sphere of radius 10 from m_previousPosition to
-     * the new position (MoveSphereWithCollision); when it hits something, puts m_charInfo where the
-     * sphere has come, with the movement that is left divided by dt as its velocity, and enters
-     * STATE_BURST. Then stores m_charInfo's position in m_previousPosition and resets its
-     * acceleration with Vector3::Clear. */
+    /* While FLAG_ACCELERATE is set, adds the gravity (m_gravityDirection * m_gravity) to
+     * m_charInfo's acceleration. Advances m_charInfo's position and velocity by IntegrateMotion
+     * with that acceleration, a drag of 1 and dt. While FLAG_SWEEP is set, moves a sphere of radius
+     * 10 from m_previousPosition to the new position (MoveSphereWithCollision); when it hits
+     * something, puts m_charInfo where the sphere has come, with the movement that is left divided
+     * by dt as its velocity, and enters STATE_BURST. Then stores m_charInfo's position in
+     * m_previousPosition and resets its acceleration with Vector3::Clear. */
     void UpdateMotion(float dt);
     /* The damage callback of the model. In STATE_WAITING, an attack that is not a jump and whose
      * attack object still exists makes its owner the breaker, enters STATE_BURST and gets
@@ -231,13 +231,12 @@ class Bomb : public GadgetPickup::PickupBase {
      * - PickupCommand, in STATE_WAITING with FLAG_PICKED clear: keeps the command's picker, clears
      *   Status::Enabled of m_charInfo's target, calls the model's DisableCollision(0, -1) and
      *   releases m_behavior; enters STATE_PICKED and sets FLAG_PICKED and FLAG_MOVING.
-     * - ThrowCommand and CastCommand, in STATE_HELD: copy the command's up direction to field_0xA4,
-     *   set field_0xA0 to -320 units, reset m_charInfo's acceleration with Vector3::Clear, raise
-     *   its position by 10 units and set its velocity to the grab matrix's rotation applied to
-     *   (0, 100, -150) for a throw or (0, 100, 0) for a cast; a throw first keeps the command's
-     *   thrower as the breaker, and sets m_charInfo's rotation from the grab matrix (GetRotZXY)
-     *   before the velocity. Both enter STATE_FLYING and set FLAG_ACCELERATE, FLAG_MOVING and
-     *   FLAG_SWEEP.
+     * - ThrowCommand and CastCommand, in STATE_HELD: set the gravity (see m_gravity), reset
+     *   m_charInfo's acceleration with Vector3::Clear, raise its position by 10 units and set its
+     *   velocity to the grab matrix's rotation applied to (0, 100, -150) for a throw or (0, 100, 0)
+     *   for a cast; a throw first keeps the command's thrower as the breaker, and sets m_charInfo's
+     *   rotation from the grab matrix (GetRotZXY) before the velocity. Both enter STATE_FLYING and
+     *   set FLAG_ACCELERATE, FLAG_MOVING and FLAG_SWEEP.
      * - VacuumCommand, in STATE_WAITING: calls the model's DisableAllCollisionSettings, passes the
      *   command, the model, 0 and the bomb's own position and rotation to CreateVacuumBomb,
      *   releases the model and enters STATE_VACUUMED.
@@ -251,8 +250,10 @@ class Bomb : public GadgetPickup::PickupBase {
     /* 0x8C */ s32 m_comId;                         /* the owner's com id (SetAdapter::GetComId) */
     /* 0x90 */ boost::weak_ptr<CharInfo> m_picker;  /* from the PickupCommand */
     /* 0x98 */ boost::weak_ptr<CharInfo> m_breaker; /* from OnDamage or a ThrowCommand */
-    /* 0xA0 */ float field_0xA0;   /* -320 after a throw or cast; scales field_0xA4 */
-    /* 0xA4 */ Vector3 field_0xA4; /* the up direction of the ThrowCommand or CastCommand */
+    /* The gravity after a throw or cast: -320 units per second squared along the command's up
+     * direction (names inferred, as in Game/ThrowBomb.cpp). */
+    /* 0xA0 */ float m_gravity;
+    /* 0xA4 */ Vector3 m_gravityDirection;
     /* 0xB0 */ Vector3 m_previousPosition;
     /* 0xBC */ Matrix34 m_grabMatrix;             /* the last matrix of the grab position handler */
     /* 0xEC */ boost::weak_ptr<CharInfo> m_owner; /* from the second constructor */

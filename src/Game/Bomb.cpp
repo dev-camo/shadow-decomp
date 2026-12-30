@@ -219,8 +219,8 @@ void Bomb::OnCommand(CharCommand &command) {
             ThrowCommand &thrown = static_cast<ThrowCommand &>(command);
 
             m_breaker = thrown.m_thrower;
-            field_0xA4 = thrown.m_up;
-            field_0xA0 = MetersToUnits(-32.0f);
+            m_gravityDirection = thrown.m_up;
+            m_gravity = MetersToUnits(-32.0f);
             m_charInfo->m_acceleration.Clear();
             m_charInfo->m_position.y += MetersToUnits(1.0f);
             GetRotZXY(&m_charInfo->m_rotation, &m_grabMatrix);
@@ -236,8 +236,8 @@ void Bomb::OnCommand(CharCommand &command) {
 
     case CharCommand::TYPE_CAST:
         if (m_state == STATE_HELD) {
-            field_0xA4 = static_cast<CastCommand &>(command).m_up;
-            field_0xA0 = MetersToUnits(-32.0f);
+            m_gravityDirection = static_cast<CastCommand &>(command).m_up;
+            m_gravity = MetersToUnits(-32.0f);
             m_charInfo->m_acceleration.Clear();
             m_charInfo->m_position.y += MetersToUnits(1.0f);
 
@@ -301,7 +301,7 @@ void Bomb::OnDamage(AttackCallbackParam &param) {
 
 void Bomb::UpdateMotion(float dt) {
     if (m_flags.Test(FLAG_ACCELERATE)) {
-        m_charInfo->m_acceleration += field_0xA4 * field_0xA0;
+        m_charInfo->m_acceleration += m_gravityDirection * m_gravity;
     }
     IntegrateMotion(&m_charInfo->m_position, &m_charInfo->m_velocity, &m_charInfo->m_acceleration,
                     1.0f, dt);

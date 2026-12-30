@@ -192,13 +192,13 @@ class HealingUnit : public GadgetPickup::PickupBase {
                        const boost::weak_ptr<CharInfo> &owner);
     static void Create(const Vector3 *position, const Angle3 *rotation, float radius);
 
-    /* While FLAG_ACCELERATE is set, adds field_0x90 * field_0x8C to m_charInfo's acceleration.
-     * Advances m_charInfo's position and velocity by IntegrateMotion with that acceleration, a drag
-     * of 1 and dt. While FLAG_SWEEP is set, moves a sphere of radius 10 from m_previousPosition to
-     * the new position (MoveSphereWithCollision); when it hits something, puts m_charInfo where the
-     * sphere has come, with the movement that is left divided by dt as its velocity, and enters
-     * STATE_BURST. Then stores m_charInfo's position in m_previousPosition and resets its
-     * acceleration with Vector3::Clear. */
+    /* While FLAG_ACCELERATE is set, adds the gravity (m_gravityDirection * m_gravity) to
+     * m_charInfo's acceleration. Advances m_charInfo's position and velocity by IntegrateMotion
+     * with that acceleration, a drag of 1 and dt. While FLAG_SWEEP is set, moves a sphere of radius
+     * 10 from m_previousPosition to the new position (MoveSphereWithCollision); when it hits
+     * something, puts m_charInfo where the sphere has come, with the movement that is left divided
+     * by dt as its velocity, and enters STATE_BURST. Then stores m_charInfo's position in
+     * m_previousPosition and resets its acceleration with Vector3::Clear. */
     void UpdateMotion(float dt);
     /* Moves m_charInfo to the grab matrix's translation, places the model with the grab matrix
      * (without testing the model pointer) and copies m_charInfo's position and rotation to the
@@ -211,12 +211,11 @@ class HealingUnit : public GadgetPickup::PickupBase {
      * - PickupCommand, in STATE_WAITING with FLAG_PICKED clear: keeps the command's picker, clears
      *   Status::Enabled of m_charInfo's target, calls the model's DisableCollision(0, -1), enters
      *   STATE_PICKED and sets FLAG_PICKED and FLAG_MOVING.
-     * - ThrowCommand and CastCommand, in STATE_HELD: copy the command's up direction to field_0x90,
-     *   set field_0x8C to -320 units, reset m_charInfo's acceleration with Vector3::Clear and set
-     *   its velocity to the grab matrix's rotation applied to (0, 100, -80) for a throw or
-     *   (0, 100, 0) for a cast; a throw also sets m_charInfo's rotation from the grab matrix
-     *   (GetRotZXY) before the velocity. Both enter STATE_FLYING and set FLAG_ACCELERATE,
-     *   FLAG_MOVING and FLAG_SWEEP.
+     * - ThrowCommand and CastCommand, in STATE_HELD: set the gravity (see m_gravity), reset
+     *   m_charInfo's acceleration with Vector3::Clear and set its velocity to the grab matrix's
+     *   rotation applied to (0, 100, -80) for a throw or (0, 100, 0) for a cast; a throw also sets
+     *   m_charInfo's rotation from the grab matrix (GetRotZXY) before the velocity. Both enter
+     *   STATE_FLYING and set FLAG_ACCELERATE, FLAG_MOVING and FLAG_SWEEP.
      * - VacuumCommand, in STATE_WAITING: calls the model's DisableAllCollisionSettings, passes the
      *   command, the model, 1 and the unit's own position and rotation to CreateVacuumBomb,
      *   releases the model and enters STATE_VACUUMED.
@@ -227,8 +226,10 @@ class HealingUnit : public GadgetPickup::PickupBase {
     /* 0x74 */ boost::shared_ptr<PickupCharInfo> m_charInfo;
     /* 0x7C */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* 0x84 */ boost::weak_ptr<CharInfo> m_picker; /* from the PickupCommand */
-    /* 0x8C */ float field_0x8C;   /* -320 after a throw or cast; scales field_0x90 */
-    /* 0x90 */ Vector3 field_0x90; /* the up direction of the ThrowCommand or CastCommand */
+    /* The gravity after a throw or cast: -320 units per second squared along the command's up
+     * direction (names inferred, as in Game/ThrowBomb.cpp). */
+    /* 0x8C */ float m_gravity;
+    /* 0x90 */ Vector3 m_gravityDirection;
     /* 0x9C */ Vector3 m_previousPosition;
     /* 0xA8 */ Matrix34 m_grabMatrix;             /* the last matrix of the grab position handler */
     /* 0xD8 */ boost::weak_ptr<CharInfo> m_owner; /* from the second constructor */

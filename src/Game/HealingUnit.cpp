@@ -187,8 +187,8 @@ void HealingUnit::OnCommand(CharCommand &command) {
 
     case CharCommand::TYPE_THROW:
         if (m_state == STATE_HELD) {
-            field_0x90 = static_cast<ThrowCommand &>(command).m_up;
-            field_0x8C = MetersToUnits(-32.0f);
+            m_gravityDirection = static_cast<ThrowCommand &>(command).m_up;
+            m_gravity = MetersToUnits(-32.0f);
             m_charInfo->m_acceleration.Clear();
             GetRotZXY(&m_charInfo->m_rotation, &m_grabMatrix);
 
@@ -203,8 +203,8 @@ void HealingUnit::OnCommand(CharCommand &command) {
 
     case CharCommand::TYPE_CAST:
         if (m_state == STATE_HELD) {
-            field_0x90 = static_cast<CastCommand &>(command).m_up;
-            field_0x8C = MetersToUnits(-32.0f);
+            m_gravityDirection = static_cast<CastCommand &>(command).m_up;
+            m_gravity = MetersToUnits(-32.0f);
             m_charInfo->m_acceleration.Clear();
 
             m_charInfo->m_velocity = m_grabMatrix.TransformDirection(
@@ -245,7 +245,7 @@ void HealingUnit::UpdateHeldPosition() {
 
 void HealingUnit::UpdateMotion(float dt) {
     if (m_flags.Test(FLAG_ACCELERATE)) {
-        m_charInfo->m_acceleration += field_0x90 * field_0x8C;
+        m_charInfo->m_acceleration += m_gravityDirection * m_gravity;
     }
     IntegrateMotion(&m_charInfo->m_position, &m_charInfo->m_velocity, &m_charInfo->m_acceleration,
                     1.0f, dt);

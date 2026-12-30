@@ -189,12 +189,12 @@ void ContainerNormal::OnCommand(CharCommand &command) {
         if (m_state == STATE_WAITING && !m_flags.Test(FLAG_PICKED)) {
             PickupCommand &pickup = static_cast<PickupCommand &>(command);
 
-            field_0x10C = 0.0f;
-            field_0xAC = pickup.m_up;
-            field_0xA8 = MetersToUnits(-32.0f);
-            field_0x110 = pickup.m_duration;
-            field_0xC4 = m_charInfo->m_position;
-            field_0xD0 = pickup.m_position + pickup.m_up * MetersToUnits(1.0f);
+            m_pickTime = 0.0f;
+            m_gravityDirection = pickup.m_up;
+            m_gravity = MetersToUnits(-32.0f);
+            m_pickDuration = pickup.m_duration;
+            m_pickStart = m_charInfo->m_position;
+            m_pickTarget = pickup.m_position + pickup.m_up * MetersToUnits(1.0f);
             m_picker = pickup.m_picker;
             m_charInfo->m_target->ClearFlags(Target::Status::Enabled);
             m_model->DisableCollision(0, -1);
@@ -210,8 +210,8 @@ void ContainerNormal::OnCommand(CharCommand &command) {
             ThrowCommand &thrown = static_cast<ThrowCommand &>(command);
 
             m_breaker = thrown.m_thrower;
-            field_0xAC = thrown.m_up;
-            field_0xA8 = MetersToUnits(-32.0f);
+            m_gravityDirection = thrown.m_up;
+            m_gravity = MetersToUnits(-32.0f);
             m_charInfo->m_acceleration.Clear();
             m_charInfo->m_position.y += MetersToUnits(1.0f);
             m_charInfo->m_velocity = m_grabMatrix.TransformDirection(
@@ -221,7 +221,7 @@ void ContainerNormal::OnCommand(CharCommand &command) {
             Angle3 angles;
             GetRotZXY(&angles, &m_grabMatrix);
 
-            Vector3 acceleration = field_0xAC * field_0xA8;
+            Vector3 acceleration = m_gravityDirection * m_gravity;
             CreateThrowContainer(thrown.m_thrower, m_model, m_params.model,
                                  static_cast<Select>(m_params.select), m_params.value, 0.0f, 1.0f,
                                  &m_charInfo->m_position, &angles, &m_charInfo->m_velocity,
@@ -235,8 +235,8 @@ void ContainerNormal::OnCommand(CharCommand &command) {
         if (m_state == STATE_HELD) {
             CastCommand &cast = static_cast<CastCommand &>(command);
 
-            field_0xAC = cast.m_up;
-            field_0xA8 = MetersToUnits(-32.0f);
+            m_gravityDirection = cast.m_up;
+            m_gravity = MetersToUnits(-32.0f);
             m_charInfo->m_acceleration.Clear();
             m_charInfo->m_position.y += MetersToUnits(1.0f);
             m_charInfo->m_velocity = m_grabMatrix.TransformDirection(
@@ -322,7 +322,7 @@ void ContainerNormal::OnDamage(AttackCallbackParam &param) {
 
 void ContainerNormal::UpdateMotion(float dt) {
     if (m_flags.Test(FLAG_ACCELERATE)) {
-        m_charInfo->m_acceleration += field_0xAC * field_0xA8;
+        m_charInfo->m_acceleration += m_gravityDirection * m_gravity;
     }
     IntegrateMotion(&m_charInfo->m_position, &m_charInfo->m_velocity, &m_charInfo->m_acceleration,
                     1.0f, dt);
