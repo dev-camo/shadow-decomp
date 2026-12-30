@@ -9,19 +9,20 @@ namespace Boss {
 namespace Diablon {
 namespace Parts {
 
-/* The effect ids of meter 0 and meter 1 for each charge level. */
-static const s32 s_effectIds0[6] = {
+/* The effect ids of the left and the right meter for each charge level. */
+static const s32 s_leftEffectIds[6] = {
     DIABLON_EFFECT_EFGUNLBPANEL_L000, DIABLON_EFFECT_EFGUNLBPANEL_L020,
     DIABLON_EFFECT_EFGUNLBPANEL_L040, DIABLON_EFFECT_EFGUNLBPANEL_L060,
     DIABLON_EFFECT_EFGUNLBPANEL_L080, DIABLON_EFFECT_EFGUNLBPANEL_L100};
-static const s32 s_effectIds1[6] = {
+static const s32 s_rightEffectIds[6] = {
     DIABLON_EFFECT_EFGUNLBPANEL_R000, DIABLON_EFFECT_EFGUNLBPANEL_R020,
     DIABLON_EFFECT_EFGUNLBPANEL_R040, DIABLON_EFFECT_EFGUNLBPANEL_R060,
     DIABLON_EFFECT_EFGUNLBPANEL_R080, DIABLON_EFFECT_EFGUNLBPANEL_R100};
 
-/* The models of meter 0 and meter 1: no motion player (boneResourceId is -1), motions or frames. */
-static const ModelDesc s_modelDesc0 = {5, -1, 0, 0, 0, 0};
-static const ModelDesc s_modelDesc1 = {6, -1, 0, 0, 0, 0};
+/* The models of the left and the right meter, GUNLASTBOSSPL.DFF and GUNLASTBOSSPR.DFF: no motion
+ * player (boneResourceId is -1), motions or frames. */
+static const ModelDesc s_leftModelDesc = {5, -1, 0, 0, 0, 0};
+static const ModelDesc s_rightModelDesc = {6, -1, 0, 0, 0, 0};
 
 /* What the meter index selects (type and member names inferred). */
 struct ChargeMeterDesc {
@@ -32,8 +33,8 @@ CHECK_SIZEOF(Boss::Diablon::Parts::ChargeMeterDesc, 0x8);
 
 /* Indexed by the meter index. The original keeps the table in .data, so it is not const. */
 static ChargeMeterDesc s_meters[2] = {
-    {&s_modelDesc0, s_effectIds0},
-    {&s_modelDesc1, s_effectIds1},
+    {&s_leftModelDesc, s_leftEffectIds},
+    {&s_rightModelDesc, s_rightEffectIds},
 };
 
 ChargeMeter::ChargeMeter(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon, int index,
@@ -71,13 +72,13 @@ void ChargeMeter::Update(float dt) {
     }
 }
 
-PartsBase *CreateChargeMeter0(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon,
-                              Matrix34 *matrix) {
+PartsBase *CreateLeftChargeMeter(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon,
+                                 Matrix34 *matrix) {
     return new ChargeMeter(parent, diablon, 0, matrix);
 }
 
-PartsBase *CreateChargeMeter1(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon,
-                              Matrix34 *matrix) {
+PartsBase *CreateRightChargeMeter(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon,
+                                  Matrix34 *matrix) {
     return new ChargeMeter(parent, diablon, 1, matrix);
 }
 
