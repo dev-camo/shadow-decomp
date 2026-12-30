@@ -66,8 +66,18 @@ using SonicteamUSA::System::Collision::CollisionResultList;
  * alpha; name inferred). */
 static const RwRGBAReal s_flashColor = {1.0f, 0.0f, 0.0f, 0.2f};
 
-/* The effect that each stage group (see GetStageGroup) attaches to kinds 1 and 2, and the model
- * node it follows (-1: the bomb's matrix). Names inferred. */
+/* The stage group that selects an entry of s_effects for KIND_EGG_PIERROT and KIND_EGG_LAST_MECH
+ * (type and enumerator names inferred; returned as a signed byte in the PS2 release (SLUS-21261)
+ * at 0x4CB740, 0x4CB7C4, 0x4CB890, 0x4CB914, 0x4CC93C and 0x4CCA2C). */
+enum StageEffectGroup {
+    STAGE_EFFECT_NONE = -1,
+    STAGE_EFFECT_HORROR = 0, /* stages 300 and 301 (EggPierrotData_horror.one) */
+    STAGE_EFFECT_BUSOU = 1,  /* stages 501 and 602 (EggPierrotData_busou.one) */
+    STAGE_EFFECT_BOSS = 2    /* stages 612, 614 and 615 (EggLastMech boss stages) */
+};
+
+/* The effect that each StageEffectGroup (see GetStageGroup) attaches to KIND_EGG_PIERROT and
+ * KIND_EGG_LAST_MECH, and the model node it follows (-1: the bomb's matrix). Names inferred. */
 struct ThrowBombEffect {
     /* 0x0 */ int id;
     /* 0x4 */ int node;
@@ -76,30 +86,32 @@ static const ThrowBombEffect s_effects[3] = {{COMMON_EFFECT_EGG_FIRE, 2000},
                                              {COMMON_EFFECT_EGG_BOMB, 3000},
                                              {EGG_LAST_MECH_EFFECT_EGGBOMB, -1}};
 
-/* The parts of kind 0's model (resource 8; names inferred). */
+/* The parts of KIND_STANDARD's model (RESOURCE_GUN_BEETLE; names inferred). */
 static const EnemyModelPartDesc s_parts[2] = {{7, -1}, {8, 2000}};
 
 /* The radius of the bomb's collision sphere and its gravity (names inferred). */
 static const float s_radius = MetersToUnits(0.32f);
 static const float s_gravity = MetersToUnits(-32.0f);
 
-/* The group of the current stage (g_gameState.currentStage.stageNumber) for the effects above: 0
- * for stages 300 and 301, 1 for 501 and 602, 2 for 612, 614 and 615, and -1 for the others (the
- * meaning of the groups is unknown; name inferred). */
-static inline int GetStageGroup() {
+/* The stage group of the current stage (g_gameState.currentStage.stageNumber) for s_effects:
+ * STAGE_EFFECT_HORROR for stages 300 and 301 (matching EggPierrotData_horror.one),
+ * STAGE_EFFECT_BUSOU for 501 and 602 (matching EggPierrotData_busou.one), STAGE_EFFECT_BOSS for
+ * 612, 614 and 615 (EggLastMech boss stages), and STAGE_EFFECT_NONE for the others (name
+ * inferred). */
+static inline StageEffectGroup GetStageGroup() {
     switch (g_gameState.currentStage.stageNumber) {
     case 300:
     case 301:
-        return 0;
+        return STAGE_EFFECT_HORROR;
     case 501:
     case 602:
-        return 1;
+        return STAGE_EFFECT_BUSOU;
     case 612:
     case 614:
     case 615:
-        return 2;
+        return STAGE_EFFECT_BOSS;
     default:
-        return -1;
+        return STAGE_EFFECT_NONE;
     }
 }
 
@@ -134,10 +146,11 @@ class ThrowBombImpl : public ThrowBomb, public boost::enable_shared_from_this<Th
         FLAG_HIT = 0
     };
 
-    /* Kind 2 explodes with explosion type 3, the other kinds with type 0. Kind 0 loads the parts
-     * of s_parts, kind 1 the model of resource 0x14, index 3; kinds 1 and 2 attach their stage
-     * group's effect (SetupModel). */
-    ThrowBombImpl(int kind);
+    /* KIND_EGG_LAST_MECH explodes with COMMON_BOMB_SUPER, the other kinds with COMMON_BOMB_SMALL.
+     * KIND_STANDARD loads the parts of s_parts, KIND_EGG_PIERROT the model of RESOURCE_EGG_PIERROT
+     * index 3; KIND_EGG_PIERROT and KIND_EGG_LAST_MECH attach their stage group's effect
+     * (SetupModel). */
+    ThrowBombImpl(ThrowBomb::Kind kind);
     /* Stops the effect, releases the collision object (CharaColliManager::Release) and deletes the
      * contact list. */
     virtual ~ThrowBombImpl();
@@ -176,7 +189,7 @@ class ThrowBombImpl : public ThrowBomb, public boost::enable_shared_from_this<Th
 
     void CreateCharInfo();
     void CreateCollision();
-    void SetupModel(int kind);
+    void SetupModel(ThrowBomb::Kind kind);
     /* Counts the fuse down by dt (not while play is stopped) once the bomb has started; returns
      * whether it has run out. */
     bool UpdateTimer(float dt);
@@ -280,7 +293,7 @@ static bool IsBombTarget(const CollisionFilterRecord *record) {
     return true;
 }
 
-ThrowBombImpl::ThrowBombImpl(int kind)
+ThrowBombImpl::ThrowBombImpl(ThrowBomb::Kind kind)
     : m_task(0), m_contacts(0), m_exploded(false), m_explodeOnTouch(false) {
     m_spin.Clear();
     m_state = STATE_IDLE;
@@ -293,7 +306,7 @@ ThrowBombImpl::ThrowBombImpl(int kind)
     m_gravityDirection.Clear();
     m_gravityDirection.y = 1.0f;
     m_gravity = s_gravity;
-    if (kind == 2) {
+    if (kind == KIND_EGG_LAST_MECH) {
         m_explosionType = COMMON_BOMB_SUPER;
     } else {
         m_explosionType = COMMON_BOMB_SMALL;
@@ -423,7 +436,7 @@ void ThrowBombImpl::SetMatrix(const Matrix34 *matrix) {
         }
     }
 
-    if (GetStageGroup() != -1) {
+    if (GetStageGroup() != STAGE_EFFECT_NONE) {
         if (boost::shared_ptr<EffectElement> effect = m_effect.lock()) {
             if (s_effects[GetStageGroup()].node >= 0) {
                 RwFrame *nodeFrame = m_model.FindFrame(s_effects[GetStageGroup()].node);
@@ -725,21 +738,21 @@ bool ThrowBombImpl::UpdateTimer(float dt) {
     return false;
 }
 
-void ThrowBombImpl::SetupModel(int kind) {
+void ThrowBombImpl::SetupModel(ThrowBomb::Kind kind) {
     switch (kind) {
-    case 0:
+    case KIND_STANDARD:
         m_model.Create(RESOURCE_GUN_BEETLE, EnemyModelDesc(s_parts, 2), 0);
         break;
 
-    case 1:
+    case KIND_EGG_PIERROT:
         m_model.Create(RESOURCE_EGG_PIERROT, 3, 0);
-        if (GetStageGroup() != -1) {
+        if (GetStageGroup() != STAGE_EFFECT_NONE) {
             m_effect = LaunchEffect(EFFECT_LAUNCHER_COMMON, s_effects[GetStageGroup()].id, 0);
         }
         break;
 
-    case 2:
-        if (GetStageGroup() != -1) {
+    case KIND_EGG_LAST_MECH:
+        if (GetStageGroup() != STAGE_EFFECT_NONE) {
             m_effect = LaunchEffect(EFFECT_LAUNCHER_BOSS, s_effects[GetStageGroup()].id, 0);
         }
         break;
@@ -840,7 +853,7 @@ void ThrowBombTask::Update(float dt) {
     m_bomb.get()->Update(dt);
 }
 
-void SpawnThrowBomb(Task *parent, int kind, const ThrowBombParam *params) {
+void SpawnThrowBomb(Task *parent, ThrowBomb::Kind kind, const ThrowBombParam *params) {
     boost::shared_ptr<ThrowBombImpl> bomb =
         boost::shared_ptr<ThrowBombImpl>(new ThrowBombImpl(kind));
 
@@ -848,7 +861,7 @@ void SpawnThrowBomb(Task *parent, int kind, const ThrowBombParam *params) {
     new ThrowBombTask(parent, bomb);
 }
 
-boost::weak_ptr<ThrowBomb> CreateThrowBomb(Task *parent, int kind) {
+boost::weak_ptr<ThrowBomb> CreateThrowBomb(Task *parent, ThrowBomb::Kind kind) {
     boost::shared_ptr<ThrowBombImpl> bomb =
         boost::shared_ptr<ThrowBombImpl>(new ThrowBombImpl(kind));
 

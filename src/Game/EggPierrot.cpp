@@ -144,7 +144,8 @@ void BakudanManager::SpawnAll() {
     for (int i = 0; i < 3; i++) {
         boost::weak_ptr<ThrowBomb> &slot = m_bombs[i];
         if (slot.expired()) {
-            slot = CreateThrowBomb(TaskManager::Instance()->GetTaskRoot(TaskRoot::Enemy), 1);
+            slot = CreateThrowBomb(TaskManager::Instance()->GetTaskRoot(TaskRoot::Enemy),
+                                   ThrowBomb::KIND_EGG_PIERROT);
             if (boost::shared_ptr<ThrowBomb> bomb = slot.lock()) {
                 bomb->SetAlpha(0.0f);
             }
@@ -174,7 +175,8 @@ void BakudanManager::Refill() {
             }
             bomb->SetAlpha(alpha);
         } else {
-            m_bombs[i] = CreateThrowBomb(TaskManager::Instance()->GetTaskRoot(TaskRoot::Enemy), 1);
+            m_bombs[i] = CreateThrowBomb(TaskManager::Instance()->GetTaskRoot(TaskRoot::Enemy),
+                                         ThrowBomb::KIND_EGG_PIERROT);
             if (boost::shared_ptr<ThrowBomb> created = m_bombs[i].lock()) {
                 created->SetAlpha(0.0f);
             }

@@ -153,7 +153,8 @@ void GunBeetleWeapon::Update(float dt) {
                 ThrowBombParam params(GetMatrixTranslation(s_matrix), g_zeroVector, m_fuseTime,
                                       false);
                 params.position = GetMatrixTranslation(s_matrix);
-                SpawnThrowBomb(TaskManager::Instance()->GetTaskRoot(TaskRoot::Enemy), 0, &params);
+                SpawnThrowBomb(TaskManager::Instance()->GetTaskRoot(TaskRoot::Enemy),
+                               ThrowBomb::KIND_STANDARD, &params);
                 AudioManager::Instance()->Play(SE_EN055_KUMIBOMB, &params.position, 0,
                                                SE_OPTION_POSITION);
             }
