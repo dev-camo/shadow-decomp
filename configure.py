@@ -362,8 +362,8 @@ cflags_effect = [
     "-sym on",
 ]
 
-# Keep the original copy of the default shape's velocity, and the two floats that BlurParam leaves
-# unset, in matching builds.
+# Keep the original copy of the default shape's velocity, the two floats that BlurParam leaves
+# unset, the wave-shimmer offset request, and the lens-flare item reset in matching builds.
 cflags_effect_guarded = (
     cflags_effect if config.non_matching else [*cflags_effect, "-DSHADOW_MATCHING"]
 )
@@ -1762,12 +1762,12 @@ config.libs = [
             Object(Matching, "Game/EffectRayRW3.cpp", cflags=cflags_effect),
             Object(Matching, "Game/EffectGlareRW3.cpp", cflags=cflags_effect),
             Object(Matching, "Game/EffectBlurRW3.cpp", cflags=cflags_effect_guarded),
-            Object(Matching, "Game/EffectGlobalLensFlareRW3.cpp", cflags=cflags_effect),
+            Object(Matching, "Game/EffectGlobalLensFlareRW3.cpp", cflags=cflags_effect_guarded),
             Object(Matching, "Game/EffectManagerRW3.cpp", cflags=cflags_effect),
             Object(Matching, "Game/EffectObjectRW3.cpp", cflags=cflags_effect),
             Object(Matching, "Game/EffectParticleRW3.cpp", cflags=cflags_effect),
             Object(Matching, "Game/EffectArrangerRW3.cpp", cflags=cflags_effect),
-            Object(Matching, "Game/EffectFullScreenShimmerRW3.cpp", cflags=cflags_effect),
+            Object(Matching, "Game/EffectFullScreenShimmerRW3.cpp", cflags=cflags_effect_guarded),
             Object(Matching, "Game/EffectVolumeShadowRW3.cpp", cflags=cflags_effect),
             Object(Matching, "Game/EffectScreenColorRW3.cpp", cflags=cflags_effect),
             Object(Matching, "Game/EffectGlobalParamRW3.cpp", cflags=cflags_effect_guarded),
