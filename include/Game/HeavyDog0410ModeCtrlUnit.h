@@ -2,6 +2,7 @@
 #define GAME_HEAVYDOG0410MODECTRLUNIT_H
 
 #include "Game/BossCtrlUnit.h"
+#include "Game/BossFile.h"
 #include "Game/CsdOneShot.h"
 #include "Game/EffectElement.h"
 #include "Game/HeavyDog0410CtrlUnit.h"
@@ -107,7 +108,8 @@ class HeavyDog0410ModeCtrlUnit_START : public HeavyDog0410CtrlUnit {
         m_heavyDog0410Param->m_moveStopped = 1;
         m_heavyDog0410Param->m_turnStopped = 1;
         m_heavyDog0410Param->AddCtrlUnit(new BossCtrlUnit_PlayCameraMotion(
-            m_heavyDog0410Param, 14, 0.0f, 0.0f, &g_zeroVector, &g_zeroRotation));
+            m_heavyDog0410Param, HeavyDog0410File::CAM_HEAVYDOG_START_CAMERA1_SNB, 0.0f, 0.0f,
+            &g_zeroVector, &g_zeroRotation));
         m_heavyDog0410Param->m_battleActive = 0;
         MessageManager::Instance()->EntryMessage(223, 0, 0, 0);
         CreateCsdOneShot("CsdFiles/BChara_HDog", "bchara", "open");
@@ -126,8 +128,9 @@ class HeavyDog0410ModeCtrlUnit_BELOW_HALF : public HeavyDog0410CtrlUnit {
         m_heavyDog0410Param->m_damageDisabled = 1;
         m_heavyDog0410Param->m_moveStopped = 1;
         m_heavyDog0410Param->m_turnStopped = 1;
-        m_heavyDog0410Param->AddCtrlUnit(
-            new BossCtrlUnit_PlayCameraMotion(m_heavyDog0410Param, 12, 0.0f, 0.0f));
+        m_heavyDog0410Param->AddCtrlUnit(new BossCtrlUnit_PlayCameraMotion(
+            m_heavyDog0410Param, HeavyDog0410File::CAM_HEAVYDOG0410_DAMAGE_CAMERA1_SNB, 0.0f,
+            0.0f));
         m_heavyDog0410Param->m_battleActive = 0;
         MessageManager::Instance()->EntryMessage(225, 0, 0, 0);
         Vibration::Start(12, Vibration::PAD_ALL);
@@ -150,7 +153,8 @@ class HeavyDog0410ModeCtrlUnit_DESTROY : public HeavyDog0410CtrlUnit {
         m_heavyDog0410Param->m_moveStopped = 1;
         m_heavyDog0410Param->m_turnStopped = 1;
         m_heavyDog0410Param->AddCtrlUnit(new BossCtrlUnit_PlayCameraMotion(
-            m_heavyDog0410Param, 13, 0.0f, 0.0f, &m_heavyDog0410Param->m_charInfo->m_position,
+            m_heavyDog0410Param, HeavyDog0410File::CAM_HEAVYDOG_END_CAMERA1_SNB, 0.0f, 0.0f,
+            &m_heavyDog0410Param->m_charInfo->m_position,
             &m_heavyDog0410Param->m_charInfo->m_rotation));
         m_heavyDog0410Param->m_battleActive = 0;
         MessageManager::Instance()->EntryMessage(226, 0, 0, 0);

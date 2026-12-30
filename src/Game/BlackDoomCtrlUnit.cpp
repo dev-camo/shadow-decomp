@@ -4,6 +4,7 @@
 #include "Game/BlackDoomVarParam.h"
 #include "Game/BossCtrlUnit.h"
 #include "Game/BossEffectId.h"
+#include "Game/BossFile.h"
 #include "Game/CameraModeFixLookChar.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/CharaColliBase.h"
@@ -806,8 +807,8 @@ void BlackDoomCtrlUnit_CheckMotionAttribute::OnMotionEvent(u16 id, void *payload
 BlackDoomCtrlUnit_DispEye::BlackDoomCtrlUnit_DispEye(BlackDoomVarParam *param)
     : BossCtrlUnit(param), BlackDoomCtrlUnit(param), m_clump(0), m_frame(0), m_materialParam(0) {
     m_phase = PHASE_AFTER_CTRL;
-    RpClump *source =
-        static_cast<RpClump *>(ResourceManager::Instance()->GetData(RESOURCE_BOSS, 6));
+    RpClump *source = static_cast<RpClump *>(
+        ResourceManager::Instance()->GetData(RESOURCE_BOSS, BlackDoomFile::BLACKDOOMEYE_DFF));
     if (source != 0) {
         m_clump = RpClumpClone(source);
     }
@@ -864,8 +865,8 @@ BlackDoomCtrlUnit_DispAura::BlackDoomCtrlUnit_DispAura(BlackDoomVarParam *param)
     : BossCtrlUnit(param), BlackDoomCtrlUnit(param), m_clump(0), m_motionBinding(0),
       m_materialParam(0) {
     m_phase = PHASE_AFTER_CTRL;
-    RpClump *source =
-        static_cast<RpClump *>(ResourceManager::Instance()->GetData(RESOURCE_BOSS, 7));
+    RpClump *source = static_cast<RpClump *>(
+        ResourceManager::Instance()->GetData(RESOURCE_BOSS, BlackDoomFile::BLACKDOOMGLARE_DFF));
     if (source != 0) {
         m_clump = RpClumpClone(source);
     }

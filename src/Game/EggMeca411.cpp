@@ -7,6 +7,7 @@
 #include "Game/BossCtrl.h"
 #include "Game/AttackKind.h"
 #include "Game/BossCtrlUnit.h"
+#include "Game/BossFile.h"
 #include "Game/EffectLauncher.h"
 #include "Game/EggMeca411.h"
 #include "Game/EggMecaCtrlUnit.h"
@@ -37,8 +38,8 @@ static const RangeDesc s_recordData[] = {
 static BossCollisionDesc s_records[] = {
     {s_recordData, -1, CULLING_GROUP_BOSS, 1.0f, ATTACK_LEVEL_1, ATTACK_KIND_BODY, false,
      ATTACK_LEVEL_1, true},
-    {0, 20, CULLING_GROUP_BOSS, 1.0f, ATTACK_LEVEL_1, ATTACK_KIND_BODY, true, ATTACK_LEVEL_1,
-     false},
+    {0, EggMecaFile::EGGBOSS_CCL, CULLING_GROUP_BOSS, 1.0f, ATTACK_LEVEL_1, ATTACK_KIND_BODY, true,
+     ATTACK_LEVEL_1, false},
     {0, -1, 0, 1.0f, ATTACK_LEVEL_6, 0, false, ATTACK_LEVEL_6, false},
 };
 
@@ -47,7 +48,14 @@ static BossTargetDesc s_record2[] = {
     {0, 0, 0},
 };
 
-static BossParamTable s_paramTable = {6, 0x10, 0x13, 1, 2, s_records, s_record2, 0};
+static BossParamTable s_paramTable = {EggMecaFile::EGGBOSS_DFF,
+                                      EggMecaFile::EGGBOSS_BON,
+                                      EggMecaFile::EGGMECAMTN_MTP,
+                                      1,
+                                      2,
+                                      s_records,
+                                      s_record2,
+                                      0};
 
 static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
@@ -94,8 +102,10 @@ void EggMeca411::Init() {
     m_varParam.AddCtrlUnit(new BossCtrlUnit_CheckEvent(&m_varParam));
     m_varParam.AddCtrlUnit(new EggMecaCtrlUnit_FixLookCharCamera(&m_varParam));
     m_varParam.AddCtrlUnit(new BossCtrlUnit_CheckFirstDamage(&m_varParam, 200, 0));
-    m_varParam.AddCtrlUnit(new EggMecaCtrlUnit_DispCanopy(&m_varParam, 13));
-    m_varParam.AddCtrlUnit(new EggMecaCtrlUnit_DispEggman(&m_varParam, 10));
+    m_varParam.AddCtrlUnit(
+        new EggMecaCtrlUnit_DispCanopy(&m_varParam, EggMecaFile::EGGBOSSWSHIELD_DFF));
+    m_varParam.AddCtrlUnit(
+        new EggMecaCtrlUnit_DispEggman(&m_varParam, EggMecaFile::EGGBOSSEGGMAN_DFF));
     m_varParam.AddCtrlUnit(new EggMecaCtrlUnit_DispEye(&m_varParam));
     m_varParam.AddCtrlUnit(new EggMecaCtrlUnit_IronBall(&m_varParam));
     m_varParam.AddCtrlUnit(new EggMecaCtrlUnit_RollUpper(&m_varParam));

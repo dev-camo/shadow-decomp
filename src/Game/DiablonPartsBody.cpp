@@ -7,6 +7,7 @@
  * boost headers. */
 #include "Game/DiablonPartsBody.h"
 #include "Game/BossEffectId.h"
+#include "Game/BossFile.h"
 #include "Game/CommonEffectId.h"
 #include "Game/DiablonExecuter.h"
 #include "Game/AngleConversion.h"
@@ -76,7 +77,7 @@ static const s32 s_frameIds[21] = {
 };
 
 static const ModelDesc s_modelDesc = {
-    2, 10, s_motions, 23, s_frameIds, 21,
+    DiablonFile::GUNLASTBOSS_DFF, DiablonFile::GUNLASTBOSS_BON, s_motions, 23, s_frameIds, 21,
 };
 
 /* Creates the other parts at the matrices of the model's frames (indices into s_frameIds), then

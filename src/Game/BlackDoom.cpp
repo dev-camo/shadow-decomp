@@ -14,6 +14,7 @@
 #include "Game/BlackDoomVarParam.h"
 #include "Game/BossCtrl.h"
 #include "Game/BossCtrlUnit.h"
+#include "Game/BossFile.h"
 #include "Game/EffectLauncher.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/PJSLauncher.h"
@@ -49,7 +50,14 @@ static BossTargetDesc s_record2[] = {
     {0, 0, 0},
 };
 
-static BossParamTable s_paramTable = {3, 4, 5, 1, 2, s_records, s_record2, 0};
+static BossParamTable s_paramTable = {BlackDoomFile::BLACKDOOM_DFF,
+                                      BlackDoomFile::BLACKDOOM_BON,
+                                      BlackDoomFile::BLACKDOOMMTN_MTP,
+                                      1,
+                                      2,
+                                      s_records,
+                                      s_record2,
+                                      0};
 
 static GadgetParamInfo s_paramInfo[] = {
     {PARAM_END},
@@ -110,21 +118,24 @@ void BlackDoom::Init() {
         m_varParam.AddCtrlUnit(new BossCtrlUnit_CheckFirstDamage(&m_varParam, 252, 0));
         for (int i = 0; i < 4; i++) {
             m_varParam.AddCtrlUnit(new BossCtrlUnit_StageObject(
-                &m_varParam, &positions[i], &g_zeroVector, 70.0f, 8, -1, "S0610_ZN036.ADB"));
+                &m_varParam, &positions[i], &g_zeroVector, 70.0f, BlackDoomFile::STG0610_STEP_DFF,
+                -1, "S0610_ZN036.ADB"));
         }
         break;
     case 616:
         m_varParam.AddCtrlUnit(new BossCtrlUnit_CheckFirstDamage(&m_varParam, 370, 0));
         for (int i = 0; i < 4; i++) {
-            m_varParam.AddCtrlUnit(new BossCtrlUnit_StageObject(&m_varParam, &positions[i],
-                                                                &g_zeroVector, 70.0f, 9, 10, 0));
+            m_varParam.AddCtrlUnit(new BossCtrlUnit_StageObject(
+                &m_varParam, &positions[i], &g_zeroVector, 70.0f,
+                BlackDoomFile::STG0616_01_STEP_DFF, BlackDoomFile::STG0616_STEP_A_DFF, 0));
         }
         break;
     case 617:
         m_varParam.AddCtrlUnit(new BossCtrlUnit_CheckFirstDamage(&m_varParam, 384, 0));
         for (int i = 0; i < 4; i++) {
             m_varParam.AddCtrlUnit(new BossCtrlUnit_StageObject(
-                &m_varParam, &positions[i], &g_zeroVector, 70.0f, 11, -1, "S0617_ZN061.ADB"));
+                &m_varParam, &positions[i], &g_zeroVector, 70.0f, BlackDoomFile::STG0617_STEP_DFF,
+                -1, "S0617_ZN061.ADB"));
         }
         break;
     }

@@ -3,6 +3,7 @@
 
 #include "Game/BossCtrlUnit.h"
 #include "Game/BossEffectId.h"
+#include "Game/BossFile.h"
 #include "Game/CharInfo.h"
 #include "Game/CommonEffectId.h"
 #include "Game/CsdOneShot.h"
@@ -847,7 +848,7 @@ CHECK_SIZEOF(EggMecaModeCtrlUnit_ATK_JUMP, 0x1C);
 
 class EggMecaModeCtrlUnit_START : public EggMecaCtrlUnit {
   public:
-    /* Plays MOTION_START with camera motion 25, clears BossVarParam::m_battleActive, sets
+    /* Plays MOTION_START with its camera motion, clears BossVarParam::m_battleActive, sets
      * m_auraVisible and passes the boss's CSD file with "bchara" and "open" to CreateCsdOneShot;
      * the destructor restores the three flags. */
     EggMecaModeCtrlUnit_START(EggMecaVarParam *param)
@@ -857,8 +858,8 @@ class EggMecaModeCtrlUnit_START : public EggMecaCtrlUnit {
         m_eggMecaParam->m_damageDisabled = 1;
         m_eggMecaParam->m_moveStopped = 1;
         m_eggMecaParam->m_turnStopped = 1;
-        m_eggMecaParam->AddCtrlUnit(
-            new BossCtrlUnit_PlayCameraMotion(m_eggMecaParam, 25, 0.5f, 0.5f));
+        m_eggMecaParam->AddCtrlUnit(new BossCtrlUnit_PlayCameraMotion(
+            m_eggMecaParam, EggMecaFile::CAM_EGGBOSS_START_CAMERA1_SNB, 0.5f, 0.5f));
         m_eggMecaParam->m_battleActive = 0;
         m_eggMecaParam->m_auraVisible = 1;
         CreateCsdOneShot("CsdFiles/BChara_EBreaker", "bchara", "open");
@@ -945,7 +946,7 @@ class EggMecaModeCtrlUnit_BELOW_HALF : public EggMecaCtrlUnit {
 };
 CHECK_SIZEOF(EggMecaModeCtrlUnit_BELOW_HALF, 0x1C);
 
-/* The defeat: MOTION_DEATH with camera motion 24. */
+/* The defeat: MOTION_DEATH with its camera motion. */
 class EggMecaModeCtrlUnit_DEATH : public EggMecaCtrlUnit {
   public:
     EggMecaModeCtrlUnit_DEATH(EggMecaVarParam *param)
@@ -957,8 +958,8 @@ class EggMecaModeCtrlUnit_DEATH : public EggMecaCtrlUnit {
         m_eggMecaParam->m_damageDisabled = 1;
         m_eggMecaParam->m_moveStopped = 1;
         m_eggMecaParam->m_turnStopped = 1;
-        m_eggMecaParam->AddCtrlUnit(
-            new BossCtrlUnit_PlayCameraMotion(m_eggMecaParam, 24, 1.0f, 1.0f));
+        m_eggMecaParam->AddCtrlUnit(new BossCtrlUnit_PlayCameraMotion(
+            m_eggMecaParam, EggMecaFile::CAM_EGGBOSS_DEAD_CAMERA1_SNB, 1.0f, 1.0f));
         m_eggMecaParam->m_battleActive = 0;
         m_eggMecaParam->m_auraVisible = 1;
         m_eggMecaParam->m_attacksCanceled = 1;

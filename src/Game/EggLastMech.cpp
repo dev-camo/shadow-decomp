@@ -7,6 +7,7 @@
  * boost::function objects built with boost::bind(&EggLastMech::method, this, _1); their manager,
  * invoker and copy functions come from the boost headers. */
 #include "Game/EggLastMech.h"
+#include "Game/BossFile.h"
 #include "Game/CommonEffectId.h"
 #include "Game/MaterialBlink.h"
 #include "Game/EggLastMechAIState.h"
@@ -310,17 +311,22 @@ void EggLastMech::InitCommandHandler() {
     SetCommandHandler(CharCommandHandler(boost::bind(&EggLastMech::OnCommand, this, _1)));
 }
 
-/* Clump index and parent frame ID for each part. The seven other parts attach to frame
- * 5001 on the first. */
+/* The model and the parent frame of each part. The seven other parts attach to frame 5001 on the
+ * first. */
 static const EnemyModelPartDesc s_parts[8] = {
-    {9, -1}, {10, 5001}, {11, 5001}, {14, 5001}, {12, 5001}, {4, 5001}, {6, 5001}, {8, 5001},
+    {EggLastMechFile::EGGLASTBOSS_DFF, -1},       {EggLastMechFile::EGGLBBODYU_DFF, 5001},
+    {EggLastMechFile::EGGLBMONITOR_DFF, 5001},    {EggLastMechFile::EGGLBWSHIELD_DFF, 5001},
+    {EggLastMechFile::EGGLBSLOTCOVER_DFF, 5001},  {EggLastMechFile::EGGLBSLOTPANELM_DFF, 5001},
+    {EggLastMechFile::EGGLBSLOTPANELR_DFF, 5001}, {EggLastMechFile::EGGLBSLOTPANELRL_DFF, 5001},
 };
 
 /* Creates the model from RESOURCE_BOSS. On success, sets its pose, requests
  * motion 12, updates the motion and model, then installs OnMotionEvent. */
 void EggLastMech::InitModel() {
-    unsigned int boneId = ResourceManager::Instance()->GetBoneId(RESOURCE_BOSS, 0xF);
-    u32 motionId = ResourceManager::Instance()->GetMotionId(RESOURCE_BOSS, 0x19);
+    unsigned int boneId =
+        ResourceManager::Instance()->GetBoneId(RESOURCE_BOSS, EggLastMechFile::EGGLASTBOSS_BON);
+    u32 motionId =
+        ResourceManager::Instance()->GetMotionId(RESOURCE_BOSS, EggLastMechFile::EGGLASTMECH_MTP);
     m_model = EnemyRender::Create(RESOURCE_BOSS, EnemyModelDesc(s_parts, 8), boneId, motionId);
     if (m_model) {
         m_model->SetAlpha(1.0f);
@@ -336,7 +342,8 @@ void EggLastMech::InitModel() {
 /* Set the flags in EGGLASTBOSS.CCL even if the model is missing. Only the probe needs
  * the model's motion control. */
 void EggLastMech::InitCollision() {
-    const RangeDesc *ranges = GetEnemyCollisionData(RESOURCE_BOSS, 0x11);
+    const RangeDesc *ranges =
+        GetEnemyCollisionData(RESOURCE_BOSS, EggLastMechFile::EGGLASTBOSS_CCL);
     if (m_model && ranges != 0) {
         m_probe = CharaColliManagerSingleton::Instance()->CreateGeneralBone(
             GetWeakSelf(), ranges, m_model->GetPlayWork(), CULLING_GROUP_ENEMY, 0);

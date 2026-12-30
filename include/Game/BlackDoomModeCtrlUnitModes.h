@@ -3,6 +3,7 @@
 
 #include "Game/BlackDoomModeCtrlUnit.h"
 #include "Game/BossEffectId.h"
+#include "Game/BossFile.h"
 #include "Game/CsdOneShot.h"
 #include "Game/EffectElement.h"
 #include "Game/EffectManagerPJS.h"
@@ -360,8 +361,8 @@ class BlackDoomModeCtrlUnit_START : public BlackDoomCtrlUnit {
         m_blackDoomParam->m_damageDisabled = 1;
         m_blackDoomParam->m_moveStopped = 1;
         m_blackDoomParam->m_turnStopped = 1;
-        m_blackDoomParam->AddCtrlUnit(
-            new BossCtrlUnit_PlayCameraMotion(m_blackDoomParam, 16, 0.0f, 0.0f));
+        m_blackDoomParam->AddCtrlUnit(new BossCtrlUnit_PlayCameraMotion(
+            m_blackDoomParam, BlackDoomFile::BKLASTBOSS_START_CAMERA1_SNB, 0.0f, 0.0f));
         m_blackDoomParam->m_battleActive = 0;
         switch (g_gameState.currentStage.stageNumber) {
         case 610:
@@ -391,8 +392,8 @@ class BlackDoomModeCtrlUnit_BELOW_HALF : public BlackDoomCtrlUnit {
         m_blackDoomParam->m_damageDisabled = 1;
         m_blackDoomParam->m_moveStopped = 1;
         m_blackDoomParam->m_turnStopped = 1;
-        m_blackDoomParam->AddCtrlUnit(
-            new BossCtrlUnit_PlayCameraMotion(m_blackDoomParam, 14, 0.0f, 0.0f));
+        m_blackDoomParam->AddCtrlUnit(new BossCtrlUnit_PlayCameraMotion(
+            m_blackDoomParam, BlackDoomFile::BKLASTBOSS_DAMAGE_CAMERA1_SNB, 0.0f, 0.0f));
         m_blackDoomParam->m_battleActive = 0;
         switch (g_gameState.currentStage.stageNumber) {
         case 610:
@@ -421,8 +422,8 @@ class BlackDoomModeCtrlUnit_DEATH : public BlackDoomCtrlUnit {
         m_blackDoomParam->m_damageDisabled = 1;
         m_blackDoomParam->m_moveStopped = 1;
         m_blackDoomParam->m_turnStopped = 1;
-        m_blackDoomParam->AddCtrlUnit(
-            new BossCtrlUnit_PlayCameraMotion(m_blackDoomParam, 15, 0.0f, 0.0f));
+        m_blackDoomParam->AddCtrlUnit(new BossCtrlUnit_PlayCameraMotion(
+            m_blackDoomParam, BlackDoomFile::BKLASTBOSS_END_CAMERA1_SNB, 0.0f, 0.0f));
         m_blackDoomParam->m_battleActive = 0;
         switch (g_gameState.currentStage.stageNumber) {
         case 610:

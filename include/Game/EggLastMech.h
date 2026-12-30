@@ -223,7 +223,7 @@ class SlotSwitch {
     /* 0x38 */ float m_reelPos;
     /* Set while the switch can be hit (Reset), cleared by StopAt. */
     /* 0x3C */ bool m_hittable;
-    /* The reel's model data (resource 0x16, file 6, 4 or 8 by index). */
+    /* The reel's model (s_modelFiles in EggLastMechSlotSwitch.cpp, by m_index). */
     /* 0x40 */ RpClump *m_reelClump;
 };
 CHECK_OFFSETOF(SlotSwitch, m_model, 0x18);

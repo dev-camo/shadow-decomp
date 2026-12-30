@@ -3,6 +3,7 @@
  * last-defined first). */
 #include "Game/DiablonPartsChargeMeter.h"
 #include "Game/BossEffectId.h"
+#include "Game/BossFile.h"
 #include "Game/DiablonEffect.h"
 
 namespace Boss {
@@ -21,8 +22,8 @@ static const s32 s_rightEffectIds[6] = {
 
 /* The models of the left and the right meter, GUNLASTBOSSPL.DFF and GUNLASTBOSSPR.DFF: no motion
  * player (boneResourceId is -1), motions or frames. */
-static const ModelDesc s_leftModelDesc = {5, -1, 0, 0, 0, 0};
-static const ModelDesc s_rightModelDesc = {6, -1, 0, 0, 0, 0};
+static const ModelDesc s_leftModelDesc = {DiablonFile::GUNLASTBOSSPL_DFF, -1, 0, 0, 0, 0};
+static const ModelDesc s_rightModelDesc = {DiablonFile::GUNLASTBOSSPR_DFF, -1, 0, 0, 0, 0};
 
 /* What the meter index selects (type and member names inferred). */
 struct ChargeMeterDesc {

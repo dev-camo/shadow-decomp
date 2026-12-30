@@ -1,5 +1,6 @@
 #include "Game/BossCtrlUnit.h"
 #include "Game/BossCharInfo.h"
+#include "Game/BossFile.h"
 #include "Game/BossRender.h"
 #include "Game/BossVarParam.h"
 #include "Game/CameraModeFixLookChar.h"
@@ -391,7 +392,7 @@ BossCtrlUnit_StageObject::BossCtrlUnit_StageObject(BossVarParam *param, const Ve
         RwFrameUpdateObjects(frame);
         if (animation != 0) {
             RwTexDictionary *textures = static_cast<RwTexDictionary *>(
-                ResourceManager::Instance()->GetData(RESOURCE_BOSS, 2));
+                ResourceManager::Instance()->GetData(RESOURCE_BOSS, BossFile::TEXTURES_TXD));
             if (textures != 0) {
                 RwTexDictionarySetCurrent(textures);
                 TextureChangeNode *node = static_cast<TextureChangeNode *>(

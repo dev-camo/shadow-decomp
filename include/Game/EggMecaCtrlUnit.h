@@ -389,7 +389,7 @@ class EggMecaCtrlUnit_RollUpper : public EggMecaCtrlUnit {
 };
 CHECK_SIZEOF(EggMecaCtrlUnit_RollUpper, 0x3C);
 
-/* The aura model (resource 7 of group 0x16, registered as "Aura"), shown while
+/* The aura model (EGGBOSSGLARE.DFF, registered as "Aura"), shown while
  * EggMecaVarParam::m_auraVisible is set (behaviour from the bodies; member names inferred). */
 class EggMecaCtrlUnit_DispAura : public EggMecaCtrlUnit {
   public:

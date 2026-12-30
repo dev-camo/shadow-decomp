@@ -3,6 +3,7 @@
  * file name and the remaining method and member names are inferred. Definitions are in reverse
  * address order (deferred inlining emits functions last-defined first). */
 #include "Game/DiablonPartsModelBase.h"
+#include "Game/BossFile.h"
 
 #include "Game/Diablon.h"
 #include "Game/MotionUtility.h"
@@ -273,7 +274,7 @@ void Model::UpdateTransform() {
  * checked. */
 void Model::CreateMotion(const ModelDesc *desc) {
     ResourceManager *resources = ResourceManager::Instance();
-    m_motionBase = resources->GetMotionId(m_diablon->m_resourceKey, 0xC) - 1;
+    m_motionBase = resources->GetMotionId(m_diablon->m_resourceKey, DiablonFile::DIABLON_MTP) - 1;
     m_motionCount = desc->motionCount;
     m_motions = desc->motions;
     if (desc->boneResourceId >= 0) {

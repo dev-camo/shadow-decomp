@@ -5,6 +5,7 @@
  * The callback it hands to the probe's attack object is a boost::function built with
  * boost::bind(&SlotSwitch::OnDamage, this, _1); its manager, invoker and copy functions come from
  * the boost headers. */
+#include "Game/BossFile.h"
 #include "Game/EggLastMech.h"
 #include "Game/AngleConversion.h"
 #include "Game/BossEffectId.h"
@@ -36,11 +37,13 @@ using SonicteamUSA::System::CharaColli::CharaColliAttack;
 
 namespace EggLastMech {
 
-/* The switch model has a single part at clump index 13 in RESOURCE_BOSS. */
-static const EnemyModelPartDesc s_parts[1] = {{13, -1}};
+/* The model of the switch has a single part. */
+static const EnemyModelPartDesc s_parts[1] = {{EggLastMechFile::EGGLBSWA_DFF, -1}};
 
-/* The model data of each switch, by index (files of resource 0x16). */
-static const int s_modelFiles[3] = {6, 4, 8};
+/* The model of each switch's reel, by m_index. */
+static const int s_modelFiles[3] = {EggLastMechFile::EGGLBSLOTPANELR_DFF,
+                                    EggLastMechFile::EGGLBSLOTPANELM_DFF,
+                                    EggLastMechFile::EGGLBSLOTPANELRL_DFF};
 
 /* How fast the reel wobbles while it settles (radians a second; name inferred). */
 static const float s_wobbleSpeed = 200.0f * g_pi;
@@ -63,8 +66,8 @@ SlotSwitch::SlotSwitch(EggLastMech *mech, SlotId index)
     m_state = STATE_START;
 
     ResourceManager *resources = ResourceManager::Instance();
-    unsigned int boneId = resources->GetBoneId(RESOURCE_BOSS, 0x10);
-    unsigned int motionId = resources->GetMotionId(RESOURCE_BOSS, 0x19);
+    unsigned int boneId = resources->GetBoneId(RESOURCE_BOSS, EggLastMechFile::EGGLBSWA_BON);
+    unsigned int motionId = resources->GetMotionId(RESOURCE_BOSS, EggLastMechFile::EGGLASTMECH_MTP);
     m_model = EnemyRender::Create(RESOURCE_BOSS, EnemyModelDesc(s_parts, 1), boneId, motionId);
     m_model->SetAlpha(1.0f);
     m_reelClump = static_cast<RpClump *>(resources->GetData(RESOURCE_BOSS, s_modelFiles[m_index]));

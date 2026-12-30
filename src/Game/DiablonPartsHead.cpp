@@ -3,6 +3,7 @@
  * last-defined first). */
 #include "Game/DiablonPartsHead.h"
 #include "Game/BossEffectId.h"
+#include "Game/BossFile.h"
 #include "Game/CharInfo.h"
 #include "Game/DiablonEffect.h"
 
@@ -11,7 +12,7 @@ namespace Diablon {
 namespace Parts {
 
 /* The head's model: no motion player (boneResourceId is -1), motions or frames. */
-static const ModelDesc s_modelDesc = {3, -1, 0, 0, 0, 0};
+static const ModelDesc s_modelDesc = {DiablonFile::GUNLASTBOSSEYE_DFF, -1, 0, 0, 0, 0};
 
 /* diablon and its m_effect must be live. Both effect requests go through Effect::RequestEffect,
  * which uses the scale of the diablon's m_frameTime as the time-scale source, so that scale must

@@ -333,7 +333,8 @@ struct DevilDoomVarParam : public BossVarParam {
     /* 0x18C */ u8 m_turnStopped;
     /* Nonzero prevents GetStatus from copying player position into m_targetPosition (stays 0). */
     /* 0x18D */ u8 m_targetFixed;
-    /* Set by the first GET_ATK after starting camera motion 16 so later GET_ATK skips it. */
+    /* Set by the first GET_ATK after starting the camera motion
+     * DevilDoomFile::CAM_DEVILDOOM_HIT_CAMERA1_SNB, so later GET_ATK skips it. */
     /* 0x18E */ u8 m_firstHitCameraPlayed;
     /* The mode units toggle the next two with !, whose result the original stores without masking
      * it to a byte (cntlzw and srwi), as for a bool. m_motionMirrored controls ST_MTN_FLG_MIRROR

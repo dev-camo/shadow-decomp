@@ -3,6 +3,7 @@
  * last-defined first). */
 #include "Game/DiablonPartsShoulder.h"
 #include "Game/BossEffectId.h"
+#include "Game/BossFile.h"
 #include "Game/DiablonEffect.h"
 #include "Game/AudioManager.h"
 #include "Game/SoundId.h"
@@ -19,7 +20,7 @@ static const ModelMotion s_motions[2] = {
 };
 static const s32 s_frameIds[1] = {0x100E};
 static const ModelDesc s_modelDesc = {
-    4, 0xB, s_motions, 2, s_frameIds, 1,
+    DiablonFile::GUNLASTBOSSPADR_DFF, DiablonFile::GUNLASTBOSSPADR_BON, s_motions, 2, s_frameIds, 1,
 };
 
 /* diablon and its m_effect must be live. The effect request goes through Effect::RequestEffect,
