@@ -46,12 +46,15 @@ class IManagerImp {
 };
 CHECK_SIZEOF(IManagerImp, 0x4);
 
-/* Inferred from the four word stores in Pad2MouseImplementor::Read. The third
- * amount comes from the second stick's Y axis. */
+/* Inferred from the four word stores in Pad2MouseImplementor::Read and the E3 2005 prototype
+ * (G9SJ8P) MouseManager::Update at 0x8034B814, which reads wheel from +0x8 at 0x8034B8F4, loads
+ * MouseEntry::m_wheelScale at 0x8034B8F8, multiplies at 0x8034B90C, truncates toward zero at
+ * 0x8034B910, and stores MouseEntry::m_wheel at 0x8034B91C. Retail keeps the writes in
+ * Pad2MouseImplementor::Read (substick Y scaled by 4); no retail reader is known. */
 struct MouseSample {
     /* 0x0 */ int x;
     /* 0x4 */ int y;
-    /* 0x8 */ int field_0x8;
+    /* 0x8 */ int wheel;
     /* 0xC */ unsigned int buttons;
 };
 CHECK_SIZEOF(MouseSample, 0x10);

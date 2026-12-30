@@ -12,7 +12,7 @@ bool Pad2MouseImplementor::Read(MouseSample *sample) {
     if (entry) {
         sample->x = static_cast<int>(4.0f * entry->state.stick.x);
         sample->y = static_cast<int>(4.0f * entry->state.stick.y);
-        sample->field_0x8 = static_cast<int>(4.0f * entry->state.substick.y);
+        sample->wheel = static_cast<int>(4.0f * entry->state.substick.y);
         sample->buttons = 0;
         unsigned int flags = entry->state.held;
         if (flags & PadState::BUTTON_A) {
@@ -24,7 +24,7 @@ bool Pad2MouseImplementor::Read(MouseSample *sample) {
     } else {
         sample->x = 0;
         sample->y = 0;
-        sample->field_0x8 = 0;
+        sample->wheel = 0;
         sample->buttons = 0;
     }
     return true;
