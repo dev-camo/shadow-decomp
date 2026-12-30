@@ -190,17 +190,19 @@ void SampleCameraMotion(CameraMotionSample *sample, const KeyFrameMotion *motion
 
 void SwapKeyFrameCamera(KeyFrameCamera *camera) {
     SwapWord(&camera->type);
-    if (camera->type != 0xFF) {
+    if (camera->type != KeyFrameCamera::TYPE_TARGET_ROLL) {
         return;
     }
 
-    KeyFrameCameraRecord *record = camera->record;
-    SwapWord(&record->field_0x0);
-    SwapWord(&record->field_0x4);
-    SwapWord(&record->field_0x8);
-    SwapWord(&record->field_0xC);
-    SwapWord(&record->field_0x10);
-    SwapWord(&record->field_0x14);
-    SwapWord(&record->field_0x20);
-    SwapWord(&record->field_0x2C);
+    TargetRollCameraRecord *record = camera->record;
+    SwapWord(&record->user);
+    SwapWord(&record->viewAngle);
+    SwapWord(&record->aspectRatio);
+    SwapWord(&record->nearPlane);
+    SwapWord(&record->farPlane);
+    //! @bug Of the position and the target only the x is converted. The y and the z keep the byte
+    //! order of the file.
+    SwapWord(&record->position.x);
+    SwapWord(&record->target.x);
+    SwapWord(&record->roll);
 }

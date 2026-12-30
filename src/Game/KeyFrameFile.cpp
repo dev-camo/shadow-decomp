@@ -50,13 +50,13 @@ int ConvertKeyFrameFile(KeyFrameFile *file) {
     SwapWord(&file->dataSize);
     SwapWord(&file->relocationOffset);
     SwapWord(&file->relocationSize);
-    SwapWord(&file->field_0x1C);
+    SwapWord(&file->version);
 
     KeyFrameFileRelocations *relocations = reinterpret_cast<KeyFrameFileRelocations *>(
         reinterpret_cast<u8 *>(file) + file->relocationOffset);
     SwapWord(&relocations->size);
     SwapWord(&relocations->count);
-    SwapWord(&relocations->field_0xC);
+    SwapWord(&relocations->padding);
     u8 *data = reinterpret_cast<u8 *>(file) + file->dataOffset;
     u32 *offset = relocations->offsets;
     for (u32 i = 0; i < relocations->count; i++) {
@@ -72,7 +72,7 @@ int ConvertKeyFrameFile(KeyFrameFile *file) {
     while (strncmp(name, "END", 3) != 0 && strncmp(name, "OF0", 3) != 0) {
         SwapWord(&chunk->size);
         SwapWord(&chunk->dataOffset);
-        SwapWord(&chunk->field_0xC);
+        SwapWord(&chunk->version);
         if (chunk->tag[1] == 'S') {
             void *record = reinterpret_cast<u8 *>(chunk) + chunk->dataOffset;
             switch (chunk->tag[2]) {

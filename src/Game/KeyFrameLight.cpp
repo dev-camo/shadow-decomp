@@ -10,8 +10,8 @@
 #include "Game/KeyFrameSwap.h"
 
 /* Stores the values of a point light in its record. The North American Xbox release has it as a
- * function of its own (0x24190); here and in the PS2 release (SLUS-21261) the compiler expands it.
- * The value of FLAG_FIELD_0x30 replaces that of FLAG_FIELD_0x2C, as in the original. */
+ * function of its own (0x24190); here and in the PS2 release (SLUS-21261) the compiler expands
+ * it. */
 static void ApplyToPointLight(KeyFrameLight *light, const LightMotionSample &sample) {
     PointLightRecord *record = static_cast<PointLightRecord *>(light->m_record);
     if (sample.m_flags & LightMotionSample::FLAG_POSITION_X) {
@@ -23,11 +23,13 @@ static void ApplyToPointLight(KeyFrameLight *light, const LightMotionSample &sam
     if (sample.m_flags & LightMotionSample::FLAG_POSITION_Z) {
         record->position.z = sample.m_position.z;
     }
-    if (sample.m_flags & LightMotionSample::FLAG_FIELD_0x2C) {
-        record->field_0x24 = sample.field_0x2C;
+    if (sample.m_flags & LightMotionSample::FLAG_FALLOFF_START) {
+        record->falloffStart = sample.m_falloffStart;
     }
-    if (sample.m_flags & LightMotionSample::FLAG_FIELD_0x30) {
-        record->field_0x24 = sample.field_0x30;
+    //! @bug The end of the falloff is stored as its start. The PS2 and the North American Xbox
+    //! release have this mistake as well.
+    if (sample.m_flags & LightMotionSample::FLAG_FALLOFF_END) {
+        record->falloffStart = sample.m_falloffEnd;
     }
 }
 
@@ -54,8 +56,8 @@ void ApplyLightMotion(KeyFrameLight *light, const KeyFrameMotion *motion, float 
     if (sample.m_flags & LightMotionSample::FLAG_BLUE) {
         record->color.blue = sample.m_blue;
     }
-    if (sample.m_flags & LightMotionSample::FLAG_FIELD_0x10) {
-        record->field_0x14 = sample.field_0x10;
+    if (sample.m_flags & LightMotionSample::FLAG_INTENSITY) {
+        record->intensity = sample.m_intensity;
     }
     switch (light->m_type & 0xFF) {
     case KeyFrameLight::TYPE_DIRECTIONAL: {
@@ -111,9 +113,9 @@ void SampleLightMotion(LightMotionSample *sample, const KeyFrameMotion *motion, 
                 sample->m_flags |= LightMotionSample::FLAG_BLUE;
             }
             break;
-        case LightMotionSample::TRACK_FIELD_0x10:
-            if (SampleFloatTrack(&sample->field_0x10, track, frame)) {
-                sample->m_flags |= LightMotionSample::FLAG_FIELD_0x10;
+        case LightMotionSample::TRACK_INTENSITY:
+            if (SampleFloatTrack(&sample->m_intensity, track, frame)) {
+                sample->m_flags |= LightMotionSample::FLAG_INTENSITY;
             }
             break;
         case LightMotionSample::TRACK_ANGLE_X:
@@ -131,14 +133,14 @@ void SampleLightMotion(LightMotionSample *sample, const KeyFrameMotion *motion, 
                 sample->m_flags |= LightMotionSample::FLAG_ANGLE_Z;
             }
             break;
-        case LightMotionSample::TRACK_FIELD_0x2C:
-            if (SampleFloatTrack(&sample->field_0x2C, track, frame)) {
-                sample->m_flags |= LightMotionSample::FLAG_FIELD_0x2C;
+        case LightMotionSample::TRACK_FALLOFF_START:
+            if (SampleFloatTrack(&sample->m_falloffStart, track, frame)) {
+                sample->m_flags |= LightMotionSample::FLAG_FALLOFF_START;
             }
             break;
-        case LightMotionSample::TRACK_FIELD_0x30:
-            if (SampleFloatTrack(&sample->field_0x30, track, frame)) {
-                sample->m_flags |= LightMotionSample::FLAG_FIELD_0x30;
+        case LightMotionSample::TRACK_FALLOFF_END:
+            if (SampleFloatTrack(&sample->m_falloffEnd, track, frame)) {
+                sample->m_flags |= LightMotionSample::FLAG_FALLOFF_END;
             }
             break;
         }
@@ -152,7 +154,7 @@ void SwapKeyFrameLight(KeyFrameLight *light) {
     SwapWord(&light->m_record->color.green);
     SwapWord(&light->m_record->color.blue);
     SwapWord(&light->m_record->color.alpha);
-    SwapWord(&light->m_record->field_0x14);
+    SwapWord(&light->m_record->intensity);
     switch (light->m_type) {
     case KeyFrameLight::TYPE_DIRECTIONAL: {
         DirectionalLightRecord *record = static_cast<DirectionalLightRecord *>(light->m_record);
@@ -166,46 +168,46 @@ void SwapKeyFrameLight(KeyFrameLight *light) {
         SwapWord(&record->position.x);
         SwapWord(&record->position.y);
         SwapWord(&record->position.z);
-        SwapWord(&record->field_0x24);
-        SwapWord(&record->field_0x28);
+        SwapWord(&record->falloffStart);
+        SwapWord(&record->falloffEnd);
         break;
     }
-    case 4: {
-        LightRecord4 *record = static_cast<LightRecord4 *>(light->m_record);
-        SwapWord(&record->field_0x18[0]);
-        SwapWord(&record->field_0x18[1]);
-        SwapWord(&record->field_0x18[2]);
-        SwapWord(&record->field_0x18[3]);
-        SwapWord(&record->field_0x18[4]);
-        SwapWord(&record->field_0x18[5]);
-        SwapWord(&record->field_0x18[6]);
-        SwapWord(&record->field_0x18[7]);
-        SwapWord(&record->field_0x18[8]);
-        SwapWord(&record->field_0x18[9]);
+    case KeyFrameLight::TYPE_TARGET_SPOT: {
+        TargetSpotLightRecord *record = static_cast<TargetSpotLightRecord *>(light->m_record);
+        SwapWord(&record->position.x);
+        SwapWord(&record->position.y);
+        SwapWord(&record->position.z);
+        SwapWord(&record->target.x);
+        SwapWord(&record->target.y);
+        SwapWord(&record->target.z);
+        SwapWord(&record->innerAngle);
+        SwapWord(&record->outerAngle);
+        SwapWord(&record->falloffStart);
+        SwapWord(&record->falloffEnd);
         break;
     }
-    case 8: {
-        LightRecord8 *record = static_cast<LightRecord8 *>(light->m_record);
-        SwapWord(&record->field_0x18[0]);
-        SwapWord(&record->field_0x18[1]);
-        SwapWord(&record->field_0x18[2]);
-        SwapWord(&record->field_0x18[3]);
-        SwapWord(&record->field_0x18[4]);
-        SwapWord(&record->field_0x18[5]);
-        SwapWord(&record->field_0x18[6]);
-        SwapWord(&record->field_0x18[7]);
-        SwapWord(&record->field_0x18[8]);
-        SwapWord(&record->field_0x18[9]);
-        SwapWord(&record->field_0x18[10]);
+    case KeyFrameLight::TYPE_ROTATION_SPOT: {
+        RotationSpotLightRecord *record = static_cast<RotationSpotLightRecord *>(light->m_record);
+        SwapWord(&record->position.x);
+        SwapWord(&record->position.y);
+        SwapWord(&record->position.z);
+        SwapWord(&record->rotationType);
+        SwapWord(&record->rotation[0]);
+        SwapWord(&record->rotation[1]);
+        SwapWord(&record->rotation[2]);
+        SwapWord(&record->innerAngle);
+        SwapWord(&record->outerAngle);
+        SwapWord(&record->falloffStart);
+        SwapWord(&record->falloffEnd);
         break;
     }
-    case 16: {
-        LightRecord16 *record = static_cast<LightRecord16 *>(light->m_record);
-        //! @bug The word at 0x14 is reversed a second time, so it has the byte order of the file
-        //! again.
-        SwapWord(&record->field_0x14);
-        SwapWord(&record->field_0x18[0]);
-        SwapWord(&record->field_0x18[1]);
+    case KeyFrameLight::TYPE_SPECULAR: {
+        SpecularLightRecord *record = static_cast<SpecularLightRecord *>(light->m_record);
+        //! @bug The x of the direction is the word that has been reversed above as the intensity.
+        //! Reversed a second time, it has the byte order of the file again.
+        SwapWord(&record->intensity);
+        SwapWord(&record->directionY);
+        SwapWord(&record->directionZ);
         break;
     }
     }

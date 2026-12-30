@@ -7,9 +7,10 @@
 struct KeyFrameFile;
 
 /* The motions of cameras and lights in the key frame files (Game/KeyFrameFile.h): a motion has a
- * track for each value that it changes, and a track has the value at its key frames. All names are
- * inferred. The numbers of motions and tracks below are those of the 222 .SNB files on a disc of
- * the GameCube releases, which are the same in the three regions. */
+ * track for each value that it changes, and a track has the value at its key frames. In the NN
+ * library they are NNS_MOTION and NNS_SUBMOTION. The numbers of motions and tracks below are those
+ * of the 222 .SNB files on a disc of the GameCube releases, which are the same in the three
+ * regions. */
 
 /* What a motion does at its ends and a track outside its range: bits 16 to 23 of
  * KeyFrameMotion::type and KeyFrameTrack::interpolation. All motions have None, all tracks have
@@ -27,17 +28,18 @@ enum Id {
 
 /* A track: one value of a motion at its key frames. */
 struct KeyFrameTrack {
-    /* The low byte of type: how the keys hold their frames and values. The game tests the whole
-     * byte when it reverses the keys' byte order, and KEY_ANGLE16 when it reads an angle. */
+    /* The low byte of type: how the keys hold their frames, one of two bits, and their values when
+     * these are angles; without such a bit the values are floats. The game tests the whole byte
+     * when it reverses the keys' byte order, and KEY_ANGLE16 when it reads an angle. */
     enum KeyType {
-        /* A float at a float frame (1,332 tracks). */
-        KEY_FLOAT = 0x1,
-        /* With KEY_ANGLE16: the frame is a 16-bit integer as well. That the bit means this is
-         * inferred, as no file has KEY_ANGLE16 alone and the game treats both forms alike. */
+        /* The frame is a float (1,332 tracks, all with float values). */
+        KEY_FRAME_FLOAT = 0x1,
+        /* The frame is a 16-bit integer. */
         KEY_FRAME16 = 0x2,
-        /* A 32-bit angle at a float frame (no track). */
+        /* The value is a 32-bit angle (no track). SwapKeyFrameMotion expects this bit alone,
+         * although the frame needs one as well. */
         KEY_ANGLE32 = 0x8,
-        /* A 16-bit angle (59 tracks, all of them with KEY_FRAME16). */
+        /* The value is a 16-bit angle (59 tracks, all of them with KEY_FRAME16). */
         KEY_ANGLE16 = 0x10,
         KEY_MASK = 0xFF
     };
@@ -56,8 +58,9 @@ struct KeyFrameTrack {
     /* 0x00 */ s32 type;
     /* An Interpolation and a KeyFrameRepeat. */
     /* 0x04 */ u32 interpolation;
-    /* 0 in every file. The game does not read this word and the next two. */
-    /* 0x08 */ u32 field_0x8;
+    /* What the track belongs to when a motion has several nodes or materials: 0 in every file. The
+     * game does not read this word and the next two. */
+    /* 0x08 */ s32 id;
     /* The range of the motion. */
     /* 0x0C */ float motionStartFrame;
     /* 0x10 */ float motionEndFrame;
@@ -77,8 +80,8 @@ struct KeyFrameMotion {
     /* What the motion moves: the low half of type. */
     enum Type { TYPE_CAMERA = 2, TYPE_LIGHT = 4, TYPE_MASK = 0xFFFF };
 
-    /* A Type and a KeyFrameRepeat. Every file also has the bit 0x10000000, which the game does not
-     * read. */
+    /* A Type and a KeyFrameRepeat. Every file also has the bit 0x10000000, the mark of the format's
+     * second version, which the game does not read. */
     /* 0x00 */ u32 type;
     /* 0x04 */ float startFrame;
     /* 0x08 */ float endFrame;
@@ -88,7 +91,7 @@ struct KeyFrameMotion {
      * converts it, so it keeps the byte order of the file. */
     /* 0x14 */ float frameRate;
     /* 0 in every file. */
-    /* 0x18 */ u32 field_0x18[2];
+    /* 0x18 */ u32 reserved[2];
 };
 CHECK_SIZEOF(KeyFrameMotion, 0x20);
 

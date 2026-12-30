@@ -90,6 +90,7 @@ Every reconstructed file is still verified against this game's own executable.
 | Project | Used for |
 | --- | --- |
 | An unstripped PS2 binary of Sonic Heroes | Names of classes, functions and variables that the two games share: the sound module (`AudioManager`, `AudioTableUnit`, `IsndADX`, `IsndCallSE`), the light manager (`CLIGHT`), the atomic plugin (`RpAtomicMCC`), the clump functions (`ClumpUtility`), the framework (`RsFramework`, `gcn.c`, `main` and `MemoryFunctions`), and the memory card code (`TMemoryCardCtrl`, `TMemoryCardDrive`, `TMemoryCardHeader`, `TDes` and `TMD5`) |
+| [Sega NN Binary Chunk File Specification](https://gist.github.com/Radfordhound/5650ef12209da2709a6bf9b705bdd79c), [Marathon](https://github.com/hyperbx/Marathon) (Sonic the Hedgehog, 2006), [Sonic4Episode1](https://github.com/WanKerr/Sonic4Episode1) (Windows Phone) and [SR2](https://github.com/KidWizardOfTheWeb/SR2) (Sonic Riders: Zero Gravity, PS2) | The format of SEGA's NN library, which the game's camera and light motion files have: what the members and the type values of `KeyFrameFile`, `KeyFrameMotion`, `KeyFrameCamera` and `KeyFrameLight` mean |
 
 ## Tools
 
