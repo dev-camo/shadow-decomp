@@ -1,8 +1,8 @@
-/* Mission queries (placeholder file name; see Game/fn_8020D1E8.h). The bytes do not show where
- * this file starts: it is split from Game/WaitInitialize.cpp only because the two have nothing in
- * common. Definitions are in reverse address order (deferred inlining emits functions
- * last-defined first). */
-#include "Game/fn_8020D1E8.h"
+/* The file name and boundary are inferred. On GameCube the queries lie between WaitInitialize
+ * and the Knuckles NPC's motion code. In the North American Xbox release they lie between
+ * MissionManager::CompleteGoalMission (0x230540) and the RingMission constructor (0x230AA0).
+ * With deferred inlining the compiler emits the last definition first. */
+#include "Game/EnemyMissionQuery.h"
 #include "Game/Mission.h"
 #include "Game/MissionManager.h"
 #include "boost/shared_ptr.hpp"

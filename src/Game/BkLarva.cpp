@@ -48,7 +48,7 @@
 #include "Game/ClumpUtility.h"
 #include "rw/rwcore.h"
 #include "Game/StageManager.h"
-#include "Game/fn_8020D1E8.h"
+#include "Game/EnemyMissionQuery.h"
 #include "Game/PlayerManager.h"
 #include "Game/Random.h"
 #include "Game/TaskManager.h"

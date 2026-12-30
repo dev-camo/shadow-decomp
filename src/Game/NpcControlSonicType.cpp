@@ -28,7 +28,7 @@
 #include "Game/GameState.h"
 #include "Game/HideDistantNpc.h"
 #include "Game/Random.h"
-#include "Game/fn_8020D1E8.h"
+#include "Game/EnemyMissionQuery.h"
 #include "Game/CharacterTable.h"
 #include "Game/Geometry.h"
 #include "layout_check.h"

@@ -20,7 +20,7 @@
 #include "Game/NearZero.h"
 #include "Game/Random.h"
 #include "Game/EnemyMotion.h"
-#include "Game/fn_8020D1E8.h"
+#include "Game/EnemyMissionQuery.h"
 #include "Game/Geometry.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"

@@ -9788,7 +9788,7 @@ Game/WaitInitialize.cpp:
 	.data       start:0x80544958 end:0x80544980
 	.sdata      start:0x805E99D0 end:0x805E99E0
 
-Game/fn_8020D1E8.cpp:
+Game/EnemyMissionQuery.cpp:
 	.text       start:0x8020D578 end:0x8020D724
 
 Game/StageActionFlashbackAction.cpp:
