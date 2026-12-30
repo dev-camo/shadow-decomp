@@ -77,6 +77,10 @@ class BASwitch : public Gadget {
      * active, STATE_END never set here (present in the original dispatch). */
     enum State { STATE_START, STATE_RUN, STATE_END };
 
+    /* The numbers of the motions of DM0604BASWITCHCORECASEBAR.MTP (names inferred from the states
+     * of the switch that play them; in the file they end in "_b" and "_r"). */
+    enum Motion { MOTION_OFF = 1, MOTION_ON = 2 };
+
     /* m_flags bits (names inferred). */
     enum Flag {
         FLAG_RECOVERING,      /* the recovery time is running */
@@ -113,9 +117,9 @@ class BASwitch : public Gadget {
      * blocked. */
     void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
     /* Turns the switch of the com id over (name inferred). A switch whose state in the manager is 1
-     * is set to 0: the base model gets motion 1 (GadgetModelInfo::RequestMotion),
+     * is set to 0: the base model gets MOTION_OFF (GadgetModelInfo::RequestMotion),
      * ShowState(DISPLAY_OFF) runs, the dark mission's count goes down by one and the switch is
-     * marked off in the table of switch records. Any other state is set to 1: motion 2,
+     * marked off in the table of switch records. Any other state is set to 1: MOTION_ON,
      * ShowState(DISPLAY_ON), the count goes up by one, FLAG_PENDING_ON_SOUND is set and the switch
      * is marked on. The count changes only when the stage has a dark mission, and the table is
      * written only when the id has a record or a free record is left (SetSwitchRecordOff,

@@ -56,11 +56,11 @@ BASwitch::BASwitch(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
 
     if (IsSwitchRecordOn(m_comId)) {
         SwitchManager::Instance()->SetState(m_comId, 1);
-        m_models[0]->RequestMotionAtEnd(0, 2);
+        m_models[0]->RequestMotionAtEnd(0, MOTION_ON);
         ShowState(DISPLAY_ON);
     } else {
         SwitchManager::Instance()->SetState(m_comId, 0);
-        m_models[0]->RequestMotionAtEnd(0, 1);
+        m_models[0]->RequestMotionAtEnd(0, MOTION_OFF);
         ShowState(DISPLAY_OFF);
     }
 
@@ -174,7 +174,7 @@ void BASwitch::OnDamage(AttackCallbackParam &param) {
 void BASwitch::Toggle() {
     if (SwitchManager::Instance()->GetState(m_comId) == 1) {
         SwitchManager::Instance()->SetState(m_comId, 0);
-        m_models[0]->RequestMotion(0, 1);
+        m_models[0]->RequestMotion(0, MOTION_OFF);
         ShowState(DISPLAY_OFF);
 
         boost::shared_ptr<Mission::Mission> mission =
@@ -186,7 +186,7 @@ void BASwitch::Toggle() {
         SetSwitchRecordOff(m_comId);
     } else {
         SwitchManager::Instance()->SetState(m_comId, 1);
-        m_models[0]->RequestMotion(0, 2);
+        m_models[0]->RequestMotion(0, MOTION_ON);
         ShowState(DISPLAY_ON);
 
         boost::shared_ptr<Mission::Mission> mission =

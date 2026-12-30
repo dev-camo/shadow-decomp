@@ -183,7 +183,7 @@ void BAGunShip::UpdateBody(float dt) {
                         m_state = STATE_STAY_TIMED;
                     }
 
-                    m_model->RequestMotion(0, 2);
+                    m_model->RequestMotion(0, MOTION_STAY);
 
                     if (m_generatorManager.get() != 0) {
                         m_generatorManager->Enable();
@@ -200,7 +200,7 @@ void BAGunShip::UpdateBody(float dt) {
         m_timer -= dt;
 
         if (m_timer <= 0.0f) {
-            m_model->RequestMotion(0, 3);
+            m_model->RequestMotion(0, MOTION_UP);
             m_state = STATE_ASCENDING;
 
             if (m_generatorManager.get() != 0) {
@@ -335,7 +335,7 @@ void BAGunShip::OnHit(ColliDetectArgs &args) {
     if (m_state == STATE_WAIT_TRIGGER && IsTouchedByPlayer(args)) {
         m_timer = 1.0f;
         m_state = STATE_DESCENDING;
-        m_model->RequestMotion(0, 1);
+        m_model->RequestMotion(0, MOTION_DOWN);
         UpdateModelMatrix();
     }
 }

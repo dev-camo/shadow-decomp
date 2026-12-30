@@ -33,6 +33,10 @@ class SetMagmaGuard : public Gadget {
         STATE_UNUSED_4    /* nothing stores it, and the update has nothing to do in it */
     };
 
+    /* The numbers of the motions of BS0602LAVASWITCHTOP.MTP and BS0802LAVESWITCHTOP.MTP. Their
+     * names in those files end in "_spin" and "_shk". */
+    enum Motion { MOTION_SPIN = 1, MOTION_SHAKE = 2 };
+
     /* m_flags bits (names inferred). */
     enum Flag {
         FLAG_DAMAGE_1, /* particle effect 1 started (health at or below 90%, 10.8) */

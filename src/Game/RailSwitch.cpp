@@ -60,7 +60,7 @@ SetRailSwitch::SetRailSwitch(Task *parent, SetAdapter *owner) : Gadget(parent, o
     m_material = m_model->GetMaterialState("mat");
 
     if (g_escapePlaneRoutes[m_params.route].switched == 1) {
-        m_model->RequestMotion(0, 2);
+        m_model->RequestMotion(0, MOTION_ON);
         m_material->SetColor(s_colors[1]);
         m_flags.Set(FLAG_ON_SOUND);
         m_state = STATE_ON;
@@ -148,11 +148,11 @@ void SetRailSwitch::OnDamage(AttackCallbackParam &param) {
 
         m_state = m_state != STATE_OFF ? STATE_OFF : STATE_ON;
         if (m_state == STATE_ON) {
-            m_model->RequestMotion(0, 2);
+            m_model->RequestMotion(0, MOTION_ON);
             m_material->SetColor(s_colors[1]);
             m_flags.Set(FLAG_ON_SOUND);
         } else {
-            m_model->RequestMotion(0, 1);
+            m_model->RequestMotion(0, MOTION_OFF);
             m_material->SetColor(s_colors[0]);
             m_flags.Reset(FLAG_ON_SOUND);
         }

@@ -45,6 +45,10 @@ class SetRailSwitch : public Gadget {
     /* m_state values (names inferred from the constructor and OnDamage). */
     enum State { STATE_OFF = 0, STATE_ON = 1 };
 
+    /* The numbers of the motions of BS0501PLANESWITCH.MTP (names inferred from the states that play
+     * them; in the file they end in "_anim" and "_anim2"). */
+    enum Motion { MOTION_OFF = 1, MOTION_ON = 2 };
+
     /* m_flags bits (names inferred from the constructor, UpdateBody and OnDamage). */
     enum Flag {
         /* Set by OnDamage; m_soundTime then counts down, and UpdateBody plays SE_Z8054_JUNCTION at

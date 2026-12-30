@@ -153,7 +153,7 @@ void Researcher::SetupModel() {
     m_model->SetupMotion(m_params.type);
     m_model->EnableMotionYMove();
     m_model->EnableCollisionSetting(0, boost::weak_ptr<CharInfo>(m_charInfo), m_params.type);
-    m_model->RequestMotion(m_params.type, 1);
+    m_model->RequestMotion(m_params.type, MOTION_LIE);
     UpdateModelMatrix();
 
     m_particleCtrl = CreateGadgetParticleCtrl();
@@ -202,7 +202,7 @@ void Researcher::OnCommand(CharCommand &command) {
                 }
             }
 
-            m_model->RequestMotion(m_params.type, 2);
+            m_model->RequestMotion(m_params.type, MOTION_RECOVER);
             m_particleCtrl->Play(-1);
             AudioManager::Instance()->Play(SE_Z6052_GOODJOB, &m_charInfo->m_position, 0,
                                            SE_OPTION_POSITION);

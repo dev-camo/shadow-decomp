@@ -47,13 +47,17 @@ class ArkLaser : public Gadget {
     enum State {
         STATE_INIT,   /* initial value before SetState(STATE_CHARGE) */
         STATE_CHARGE, /* plays SE_Z7055_ENERGYBEAM1 and the effect for one second */
-        STATE_OPEN,   /* creates the model and plays motion 1 ("a10503arklaser_shot") */
+        STATE_OPEN,   /* creates the model and plays MOTION_SHOT */
         /* Enables the laser attack and SE_Z7056_ENERGYBEAM2_LP until timer reaches shotSeconds. */
         STATE_SHOT,
-        STATE_CLOSE, /* plays motion 2 ("a10503arklaser_close"), then removes the model */
+        STATE_CLOSE, /* plays MOTION_CLOSE, then removes the model */
         STATE_WAIT,  /* waits waitSeconds before starting the next cycle */
         STATE_RESET  /* set by ResetFromOwner; clears the model and enters STATE_CHARGE */
     };
+
+    /* The numbers of the motions of A10503ARKLASER.MTP and A10603ARKLASER.MTP, with their names in
+     * those files. */
+    enum Motion { MOTION_SHOT = 1, MOTION_CLOSE = 2 };
 
     /* Initialises m_state to STATE_INIT, stores the class name, resets m_effect, creates the
      * character info (CreateGadgetCharInfo with ID_ARK_LASER), reads the owner (CopyFromOwner),
@@ -110,9 +114,9 @@ class ArkLaser : public Gadget {
      * STAGE_EFFECT_CITY_LASER_PRE (PlayStageEffect) at the character info's position with the
      * direction (0, 0, -1) and, if the new effect locks, passes it the beam's matrix
      * (SetBaseMatrix); for STATE_OPEN, it calls the model's CreateModel(0, 0), SetupMotion(0) and
-     * RequestMotion(0, 1) and places the model (UpdateModelMatrix); for STATE_CLOSE, it calls the
-     * model's RequestMotion(0, 2); for STATE_RESET, it calls the model's ReleaseAllMotions and
-     * DeleteAllModels. */
+     * RequestMotion(0, MOTION_SHOT) and places the model (UpdateModelMatrix); for STATE_CLOSE, it
+     * calls the model's RequestMotion(0, MOTION_CLOSE); for STATE_RESET, it calls the model's
+     * ReleaseAllMotions and DeleteAllModels. */
     void OnStateChange(State previous, State next);
     /* Passes the beam's matrix (see MakeBeamMatrix in ArkLaser.cpp) to the model's SetMatrix (name
      * inferred). */
