@@ -125,8 +125,8 @@ BkLarva::BkLarva(BkLarvaGenerator *generator, int index) : Task(generator), m_ge
     m_model.Create(RESOURCE_BK_LARVA, 3, 0);
     MotionTransform *transform =
         stMtnGetNodeTransform(BkLarvaGenerator::s_motions[m_motionIndex], 10);
-    MotionMatrixToRwMatrix(&field_0x4C, &transform->matrix);
-    fn_8018B3F0();
+    MotionMatrixToRwMatrix(&m_motionMatrix, &transform->matrix);
+    SetSpawnPose();
     m_collision = CharaColliManagerSingleton::Instance()->CreateSphere(
         m_charInfo, 6.0f, 0, CULLING_GROUP_ENEMY, 0, Vector3(0.0f, 6.0f, 0.0f));
     m_collision->SetWantsHitInfo(true);
@@ -143,54 +143,54 @@ BkLarva::BkLarva(BkLarvaGenerator *generator, int index) : Task(generator), m_ge
         attack->m_damageEnabled = true;
         attack->m_damageCallback = AttackCallback(boost::bind(&BkLarva::OnDamage, this, _1));
     }
-    if (m_generator->m_setData.appearType == 1) {
+    if (m_generator->m_setData.appearType == BkLarvaSetData::APPEAR_DROP) {
         objRpClumpForAllAtomicsToHide(m_model.GetClump());
         if (m_missionTarget) {
             m_missionTarget->SetVisible(false);
         }
-        field_0x98 = true;
-        field_0xCC = 0;
+        m_useGravity = true;
+        m_state = STATE_HIDDEN;
     } else {
-        field_0x98 = false;
-        field_0xCC = 2;
+        m_useGravity = false;
+        m_state = STATE_WAIT;
     }
 }
 
 /* Stops the movement sound if it still plays, releasing its place in the generator's count. */
 BkLarva::~BkLarva() {
-    if (field_0xA8.m_owner != 0) {
+    if (m_moveSound.m_owner != 0) {
         m_generator->m_soundCount--;
-        field_0xA8.Stop();
+        m_moveSound.Stop();
     }
 }
 
 /* Places the larva at a random point of the generator's disc: up to AppearRange from its centre
  * in a random direction, raised by Offset_Y for DROP, turned by the generator's rotation; the
  * larva takes the generator's rotation and starts at rest (behaviour inferred). */
-void BkLarva::fn_8018B3F0() {
+void BkLarva::SetSpawnPose() {
     float range = m_generator->m_setData.appearRange;
     float distance = range * RandomFloat();
     float height = 0.0f;
-    if (m_generator->m_setData.appearType == 1) {
+    if (m_generator->m_setData.appearType == BkLarvaSetData::APPEAR_DROP) {
         height = m_generator->m_setData.offsetY;
     }
     Vector3 offset(distance, height, 0.0f);
     offset = RotateY(offset, RandomRange(0.0f, 2.0f * g_pi));
-    offset = m_generator->m_matrix * offset;
+    offset = m_generator->m_rotationMatrix * offset;
     m_charInfo->m_position = m_generator->m_position + offset;
     m_charInfo->m_rotation = m_generator->m_rotation;
     m_charInfo->m_velocity.Clear();
 }
 
-/* Moves the larva by its velocity and push, lets a shown larva fall, keeps it inside the
- * generator's boundary, then places its model: the shared motion's frame 10, lowered by 2, turned
- * by the character info's rotation and moved to its position; the target goes 5 above it. */
-void BkLarva::fn_8018B12C(float dt) {
+/* Consume the movement delta once. Reaching or crossing the movement radius restores the
+ * previous position but keeps the new velocity. The model follows node 10 of the shared motion,
+ * shifted down by 2 before rotation. The target is at (0, 5, 0) in the model's frame. */
+void BkLarva::UpdateMovement(float dt) {
     Vector3 previous(m_charInfo->m_position);
     m_charInfo->m_position += m_charInfo->m_velocity * dt;
     m_charInfo->m_position += m_charInfo->m_movementDelta;
     m_charInfo->m_movementDelta.Clear();
-    if (field_0x98) {
+    if (m_useGravity) {
         m_charInfo->m_velocity.y -= g_enemyMoveParams[ENEMY_BK_LARVA].gravity * dt;
     }
     if (!m_generator->m_boundary.IsInMoveSphere(m_charInfo->m_position)) {
@@ -202,9 +202,9 @@ void BkLarva::fn_8018B12C(float dt) {
     position.z = m_charInfo->m_position.z;
     MotionTransform *transform =
         stMtnGetNodeTransform(BkLarvaGenerator::s_motions[m_motionIndex], 10);
-    MotionMatrixToRwMatrix(&field_0x4C, &transform->matrix);
+    MotionMatrixToRwMatrix(&m_motionMatrix, &transform->matrix);
     RwMatrix *modelling = &m_model.GetFrame()->modelling;
-    *modelling = field_0x4C;
+    *modelling = m_motionMatrix;
     RwV3d lower;
     lower.x = 0.0f;
     lower.y = -2.0f;
@@ -227,13 +227,13 @@ void BkLarva::fn_8018B12C(float dt) {
     m_target->SetPosition(targetPosition);
 }
 
-/* The larva's update. Hidden larvae wait for the player to enter the generator's boundary; a
- * shown larva falls to the generator's height, then alternates between waiting and moving (towards
- * the player while the player is inside the boundary, otherwise in a random direction), with at
- * most three movement sounds at a time. A hit larva (state 4) spins and, when its timer runs out,
- * ends with SE_EN009_BKEXPLOSION and effect 0x78. */
+/* While hidden, a DROP larva counts down and falls only when the player is in search range.
+ * Once visible it lands at the generator's height and starts the same wait and move cycle as
+ * a NORMAL larva. It heads towards the player when in range and picks a random direction
+ * otherwise. Up to three larvae per generator play their movement sounds at once. A hit makes
+ * the larva spin until its timer expires, then it explodes (effect 0x78). */
 void BkLarva::Update(float dt) {
-    switch (field_0xCC) {
+    switch (m_state) {
     case STATE_HIDDEN:
         if (!m_generator->m_playerInSearchRange) {
             return;
@@ -243,21 +243,21 @@ void BkLarva::Update(float dt) {
             if (m_missionTarget) {
                 m_missionTarget->SetVisible(true);
             }
-            field_0xCC = STATE_FALL;
+            m_state = STATE_FALL;
         }
         break;
     case STATE_FALL:
-        fn_8018A92C();
+        AccumulateCollisionPush();
         if (m_charInfo->m_position.y < m_generator->m_position.y) {
             m_charInfo->m_position.y = m_generator->m_position.y;
             m_charInfo->m_velocity.y = 0.0f;
             m_timer = RandomRange(1.0f, 2.0f);
-            field_0x98 = false;
-            field_0xCC = STATE_WAIT;
+            m_useGravity = false;
+            m_state = STATE_WAIT;
         }
         break;
     case STATE_WAIT:
-        fn_8018A92C();
+        AccumulateCollisionPush();
         if (m_timer < 0.0f) {
             m_timer = RandomRange(1.0f, 2.0f);
             if (m_generator->m_playerInSearchRange) {
@@ -268,43 +268,43 @@ void BkLarva::Update(float dt) {
                 if (character) {
                     direction = character->m_position - m_charInfo->m_position;
                 }
-                direction = m_generator->field_0xFC * direction;
+                direction = m_generator->m_inverseRotation * direction;
                 direction.y = 0.0f;
                 direction.Normalize();
-                float minSpeed = m_generator->fn_80189600();
-                direction = direction * RandomRange(minSpeed, m_generator->fn_8018B114());
+                float minSpeed = m_generator->GetMinMoveSpeed();
+                direction = direction * RandomRange(minSpeed, m_generator->GetMaxMoveSpeed());
                 direction = RotateY(direction,
                                     RandomRange(-10.0f * (g_pi / 180.0f), 10.0f * (g_pi / 180.0f)));
-                m_charInfo->m_velocity = m_generator->m_matrix * direction;
+                m_charInfo->m_velocity = m_generator->m_rotationMatrix * direction;
             } else {
-                float maxSpeed = m_generator->fn_8018B114();
-                Vector3 velocity(RandomRange(m_generator->fn_80189600(), maxSpeed), 0.0f, 0.0f);
+                float maxSpeed = m_generator->GetMaxMoveSpeed();
+                Vector3 velocity(RandomRange(m_generator->GetMinMoveSpeed(), maxSpeed), 0.0f, 0.0f);
                 velocity = RotateY(velocity, g_pi * (2.0f * RandomFloat()));
-                m_charInfo->m_velocity = m_generator->m_matrix * velocity;
+                m_charInfo->m_velocity = m_generator->m_rotationMatrix * velocity;
             }
             if (m_generator->m_soundCount < 3) {
                 m_generator->m_soundCount++;
-                field_0xA8 =
+                m_moveSound =
                     PlayLoopFollowingByTable(SE_EN036_BKLARVA, &m_charInfo->m_position, this);
             }
-            field_0xCC = STATE_MOVE;
+            m_state = STATE_MOVE;
         }
         break;
     case STATE_MOVE:
-        fn_8018A92C();
+        AccumulateCollisionPush();
         if (m_timer < 0.0f) {
             m_timer = RandomRange(0.5f, 1.0f);
             m_charInfo->m_velocity.Clear();
-            if (field_0xA8.m_owner != 0) {
+            if (m_moveSound.m_owner != 0) {
                 m_generator->m_soundCount--;
-                field_0xA8.Stop();
+                m_moveSound.Stop();
             }
-            field_0xCC = STATE_WAIT;
+            m_state = STATE_WAIT;
         }
         break;
     case STATE_HIT:
         m_timer = 0.5f;
-        field_0x98 = true;
+        m_useGravity = true;
         m_target->ClearFlags(Target::Status::Enabled);
         m_collision->Disable(-1);
         if (m_missionTarget) {
@@ -313,7 +313,7 @@ void BkLarva::Update(float dt) {
         m_spinX = g_pi * (2.0f * (1.0f + RandomFloat()));
         m_spinZ = g_pi * (0.2f * (RandomFloat() - 0.5f));
         m_generator->m_larvaCount--;
-        field_0xCC = STATE_SPIN;
+        m_state = STATE_SPIN;
         break;
     case STATE_SPIN:
         if (m_timer < 0.0f) {
@@ -336,7 +336,7 @@ void BkLarva::Update(float dt) {
         }
         break;
     }
-    fn_8018B12C(dt);
+    UpdateMovement(dt);
     if (m_missionTarget && m_missionTarget->IsVisible()) {
         const Vector3 &position = m_charInfo->m_position + Vector3(0.0f, 10.0f, 0.0f);
         m_missionTarget->SetPosition(position);
@@ -344,7 +344,7 @@ void BkLarva::Update(float dt) {
     m_timer -= dt;
 }
 
-/* One collision push of fn_8018A92C: the hit's depth and its push direction. */
+/* The push direction includes the depth of the overlap. */
 struct BkLarvaPush {
     BkLarvaPush() {}
 
@@ -352,10 +352,10 @@ struct BkLarvaPush {
     Vector3 direction;
 };
 
-/* Pushes the larva out of what its collision sphere touches: each hit's normal is flattened in
- * the generator's frame and scaled by the hit's depth (at most 16 hits), and the character info's
- * movement delta gets half of the depth-weighted sum (behaviour inferred). */
-void BkLarva::fn_8018A92C() {
+/* Remove the component along the generator's up axis and weight each push by its share of
+ * the total depth. Add half the sum to the movement delta. Only the first 15 accepted hits
+ * contribute pushes. Later hits overwrite slot 15 and still add to the total (USA 0x8018A92C). */
+void BkLarva::AccumulateCollisionPush() {
     if (m_collision.get() == 0) {
         return;
     }
@@ -373,11 +373,11 @@ void BkLarva::fn_8018A92C() {
                 continue;
             }
             Vector3 direction = detail->GetFaceNormal();
-            direction = m_generator->field_0xFC * direction;
+            direction = m_generator->m_inverseRotation * direction;
             direction.y = 0.0f;
             float depth = detail->m_info.GetSeparation();
             direction *= -depth;
-            direction = m_generator->m_matrix * direction;
+            direction = m_generator->m_rotationMatrix * direction;
             total += depth;
             s_pushes[s_count].depth = depth;
             s_pushes[s_count].direction = direction;
@@ -449,7 +449,7 @@ void BkLarva::OnHitBefore(SonicteamUSA::System::CharaColli::AttackCallbackParam 
 /* The larva is hit: it is knocked away (away from the hit and up when the generator's up direction
  * points mostly up, along that up direction otherwise unless it points below -0.001), faces the
  * hit, plays one of two sounds and effect 0x6C, reports the kill as the VacuumCommand does and
- * moves to state 4. Parameter row 9 of the enemy tables is the larva's. */
+ * enters STATE_HIT. Parameter row 9 of the enemy tables is the larva's. */
 void BkLarva::OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param) {
     param.m_result = ATTACK_RESULT_DAMAGED;
     Vector3 velocity(0.0f, 0.0f, 0.0f);
@@ -486,20 +486,20 @@ void BkLarva::OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &pa
         }
     }
     EnemyManager::Instance()->UpdateCounts(m_generator->m_owner, ENEMY_GROUP_BK, flags);
-    field_0xCC = 4;
+    m_state = STATE_HIT;
 }
 
 const char *BkLarvaGenerator::s_name = "BkLarvaGenerator";
 
 BkLarvaGenerator::BkLarvaGenerator(Task *parent, SetAdapter *owner)
-    : SetEnemyBase(parent, owner), field_0x13C(20.0f), m_spawnCount(0), m_soundCount(0) {
+    : SetEnemyBase(parent, owner), m_moveSpeedRange(20.0f), m_spawnCount(0), m_soundCount(0) {
     m_name = s_name;
     m_charInfo = CreateEnemyCharInfo(CharInfo::ID_BK_LARVA);
     m_owner->SetCharInfo(m_charInfo);
     m_owner->KeepState();
     m_charInfo->SetCommandHandler(
         CharCommandHandler(boost::bind(&BkLarvaGenerator::OnCommand, this, _1)));
-    field_0x84 = 0;
+    m_state = STATE_WAIT_RESOURCES;
     m_playerInSearchRange = false;
     if (s_count == 0) {
         ResourceManager *resources = ResourceManager::Instance();
@@ -556,7 +556,7 @@ void BkLarvaGenerator::UpdateBody(float dt) {
     int index;
 
     SaveState();
-    switch (field_0x84) {
+    switch (m_state) {
     case STATE_WAIT_RESOURCES:
         if (ResourceManager::Instance()->GetLoadState(RESOURCE_BK_LARVA) ==
                 Resource::LOAD_FINISHED &&
@@ -564,7 +564,7 @@ void BkLarvaGenerator::UpdateBody(float dt) {
             Vector3 position;
             m_owner->GetPosition(&position);
             m_blockCount = TBlockManage::s_instances[0]->FindBlocks(&m_blocks, &position);
-            field_0x84 = STATE_WAIT_BLOCKS;
+            m_state = STATE_WAIT_BLOCKS;
         }
         break;
     case STATE_WAIT_BLOCKS: {
@@ -582,14 +582,15 @@ void BkLarvaGenerator::UpdateBody(float dt) {
             FreeMemory(m_blocks);
             m_blocks = 0;
         }
-        field_0x84 = STATE_SPAWN;
+        m_state = STATE_SPAWN;
     }
+    // Fall through and spawn the first larva in the same update.
     case STATE_SPAWN:
         index = m_spawnCount;
         m_spawnCount++;
         new BkLarva(this, index);
         if (m_spawnCount >= m_setData.num) {
-            field_0x84 = STATE_WATCH;
+            m_state = STATE_WATCH;
         }
         break;
     case STATE_WATCH: {
@@ -622,7 +623,7 @@ void BkLarvaGenerator::ResetFromOwner(SetAdapter *owner) {
     FinishDescendants();
     ReadOwner(owner);
     m_spawnCount = 0;
-    field_0x84 = 0;
+    m_state = STATE_WAIT_RESOURCES;
 }
 
 void BkLarvaGenerator::ReadOwner(SetAdapter *owner) {
@@ -639,12 +640,12 @@ void BkLarvaGenerator::ReadOwner(SetAdapter *owner) {
         }
     }
     m_larvaCount = m_setData.num;
-    m_matrix.SetIdentity();
-    m_matrix.RotateZ(m_rotation.z);
-    m_matrix.RotateX(m_rotation.x);
-    m_matrix.RotateY(m_rotation.y);
-    m_up = m_matrix * Vector3(0.0f, 1.0f, 0.0f);
-    field_0xFC = m_matrix.Inverse();
+    m_rotationMatrix.SetIdentity();
+    m_rotationMatrix.RotateZ(m_rotation.z);
+    m_rotationMatrix.RotateX(m_rotation.x);
+    m_rotationMatrix.RotateY(m_rotation.y);
+    m_up = m_rotationMatrix * Vector3(0.0f, 1.0f, 0.0f);
+    m_inverseRotation = m_rotationMatrix.Inverse();
 }
 
 void BkLarvaGenerator::OnCommand(CharCommand &command) {
@@ -653,7 +654,7 @@ void BkLarvaGenerator::OnCommand(CharCommand &command) {
     }
 }
 
-float BkLarvaGenerator::fn_80189600() const {
+float BkLarvaGenerator::GetMinMoveSpeed() const {
     return 12.5f * m_setData.moveSpeedRatio;
 }
 
@@ -666,13 +667,13 @@ static const char *s_appearTypeLabels[2] = {
  * label records its value, and Offset_Y is labelled only for DROP (1); other entries get an empty
  * label. */
 const char *GetBkLarvaParamLabel(GadgetParamCursor *cursor) {
-    static int s_appearType = 0;
+    static int s_appearType = BkLarvaSetData::APPEAR_NORMAL;
     switch (cursor->m_index) {
     case 9:
         s_appearType = cursor->m_value;
         return s_appearTypeLabels[cursor->m_value];
     case 10:
-        if (s_appearType == 1) {
+        if (s_appearType == BkLarvaSetData::APPEAR_DROP) {
             return "Offset_Y";
         }
         break;
