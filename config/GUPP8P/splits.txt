@@ -8748,7 +8748,7 @@ Game/MotionMemory.cpp:
 	.text       start:0x8041213C end:0x804121BC
 	.sbss       start:0x805F2440 end:0x805F2450
 
-Game/fn_8041116C.cpp:
+Game/MotionMatrix.cpp:
 	extab       start:0x80005C5C end:0x80005C8C
 	extabindex  start:0x80007C40 end:0x80007C88
 	.text       start:0x804121BC end:0x80412764

@@ -37,7 +37,7 @@
 #include "Game/EnemyModel.h"
 #include "Game/EnemyMotion.h"
 #include "Game/EnemyMotionId.h"
-#include "Game/fn_8041116C_matrix_stack.h"
+#include "Game/MotionMatrix.h"
 #include "Game/MotionControl.h"
 #include "Game/NearZero.h"
 #include "Game/Random.h"

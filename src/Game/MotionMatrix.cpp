@@ -1,12 +1,10 @@
-/* Transform helpers over the current matrix stack (the original file name is unknown; every name
- * here is inferred from the code). For optional matrix arguments, a null pointer selects the top
- * of the stack (MotionMatrixCopyUpper3x3's source and MotionMatrixMultiply's other are required
- * inputs): most helpers work on a copy of the top matrix and, when it is the destination, store
- * the copy back (MotionMatrixMultiply works on it in place).
+/* The matrices of the motion library (the original file name is unknown; the names are inferred).
+ * For a matrix that may be null, null stands for the top of the current stack: most functions work
+ * on a copy of it and, when it is the destination, store the copy back (MotionMatrixMultiply works
+ * on it in place).
  *
- * The definitions are in the order of the Xbox version, whose file has about 25 functions (0x3674A0
- * to 0x369AF0 in the North American release). Deferred inlining emits them in reverse; the linker
- * dropped those that nothing calls. */
+ * The functions stand in the order of the Xbox version, whose file has 30 of them (0x3674A0 to
+ * 0x369AF0 in the North American release). The linker drops those that nothing calls. */
 #include <cmath>
 #include <float.h>
 
@@ -18,7 +16,7 @@
 #ifdef SHADOW_MATCHING
 #define MATRIX_STACK_GET_TOP_INLINE
 #endif
-#include "Game/fn_8041116C_matrix_stack.h"
+#include "Game/MotionMatrix.h"
 
 extern "C" {
 

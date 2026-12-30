@@ -16,7 +16,7 @@
 #include "Game/AudioManager.h"
 #include "Game/SoundId.h"
 #include "Game/Geometry.h"
-#include "Game/fn_8041116C_matrix_stack.h"
+#include "Game/MotionMatrix.h"
 #include "Game/MotionControl.h"
 #include "Game/MotionRange.h"
 #include "Game/Random.h"
