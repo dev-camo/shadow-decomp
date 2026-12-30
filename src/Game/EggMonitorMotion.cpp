@@ -5,6 +5,7 @@
 #include "Game/CharacterFile.h"
 
 #include "Game/NpcMotion.h"
+#include "Game/NpcMotionId.h"
 #include "Game/Player.h"
 #include "Game/PlayerBase.h"
 #include "Game/ResourceManager.h"
@@ -71,7 +72,7 @@ struct StateFunctions {
 };
 CHECK_SIZEOF(StateFunctions, 0x18);
 
-/* What belongs to a state. The motions are numbered from 1, and -1 stands for none. */
+/* What belongs to a state. The motions are those of EggMonitorMotionId, and -1 stands for none. */
 struct MotionState {
     /* 0x00 */ PlayerMotion::State state;
     /* 0x04 */ int motion;
@@ -96,9 +97,9 @@ static const int s_nodeIds[PlayerMotion::NODE_MAX] = {
 };
 
 static const MotionState s_motionStates[4] = {
-    {PlayerMotion::STATE_IDLE, 1, -1, 0, &s_defaultFunctions},
-    {PlayerMotion::STATE_RUN, 1, -1, 0, &s_defaultFunctions},
-    {PlayerMotion::STATE_FIRST_MEET, 2, -1, 0, &s_defaultFunctions},
+    {PlayerMotion::STATE_IDLE, EGGMONITOR_FLY, -1, 0, &s_defaultFunctions},
+    {PlayerMotion::STATE_RUN, EGGMONITOR_FLY, -1, 0, &s_defaultFunctions},
+    {PlayerMotion::STATE_FIRST_MEET, EGGMONITOR_MEET, -1, 0, &s_defaultFunctions},
     {PlayerMotion::STATE_MAX, 0, 0, 0, 0},
 };
 

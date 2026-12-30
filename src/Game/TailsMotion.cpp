@@ -6,6 +6,7 @@
 #include "Game/CharacterFile.h"
 
 #include "Game/NpcMotion.h"
+#include "Game/NpcMotionId.h"
 #include "Game/NpcHand.h"
 #include "Game/Player.h"
 #include "Game/PlayerBase.h"
@@ -65,13 +66,13 @@ struct StateFunctions {
 };
 CHECK_SIZEOF(StateFunctions, 0x18);
 
-/* What belongs to a state. The motions are numbered from 1, and -1 stands for none. */
+/* What belongs to a state. The motions are those of TailsMotionId, and -1 stands for none. */
 struct MotionState {
     /* 0x00 */ PlayerMotion::State state;
     /* 0x04 */ int motion;
     /* 0x08 */ int nextMotion; /* once motion has ended */
     /* 0x0C */ int handPair;
-    /* 0x10 */ int tailMotion;
+    /* 0x10 */ int tailMotion; /* a Tail::Motion */
     /* 0x14 */ const StateFunctions *functions;
 };
 CHECK_SIZEOF(MotionState, 0x18);
@@ -93,26 +94,33 @@ static const int s_nodeIds[PlayerMotion::NODE_MAX] = {
 };
 
 static const MotionState s_motionStates[14] = {
-    {PlayerMotion::STATE_IDLE, 10, -1, 0, 0, &s_defaultFunctions},
-    {PlayerMotion::STATE_RUN, -1, -1, 0, 16, &s_speedBlendFunctions},
-    {PlayerMotion::STATE_BRAKE, 2, 3, 0, 2, &s_defaultFunctions},
-    {PlayerMotion::STATE_JUMP, 12, -1, 1, 10, &s_defaultFunctions},
-    {PlayerMotion::STATE_JUMP_DASH, 9, -1, 0, 9, &s_defaultFunctions},
-    {PlayerMotion::STATE_SPIN, 13, -1, 0, 11, &s_spinFunctions},
-    {PlayerMotion::STATE_FALL, 15, -1, 0, 13, &s_defaultFunctions},
-    {PlayerMotion::STATE_LANDING, 16, -1, 0, 14, &s_defaultFunctions},
-    {PlayerMotion::STATE_LAUNCH, 9, -1, 1, 9, &s_defaultFunctions},
-    {PlayerMotion::STATE_OTTOTTO, 8, -1, 1, 8, &s_defaultFunctions},
-    {PlayerMotion::STATE_DAMAGE, 5, -1, 1, 5, &s_damageFunctions},
-    {PlayerMotion::STATE_GROUND_ATTACK, 1, -1, 0, 1, &s_defaultFunctions},
-    {PlayerMotion::STATE_FIRST_MEET, 17, -1, 0, 15, &s_defaultFunctions},
+    {PlayerMotion::STATE_IDLE, TAILS_IDLE, -1, 0, Tail::MOTION_IDLE, &s_defaultFunctions},
+    {PlayerMotion::STATE_RUN, -1, -1, 0, Tail::MOTION_WALK, &s_speedBlendFunctions},
+    {PlayerMotion::STATE_BRAKE, TAILS_BREAK_A, TAILS_BREAK_B, 0, Tail::MOTION_BREAK_A,
+     &s_defaultFunctions},
+    {PlayerMotion::STATE_JUMP, TAILS_JUMP_A, -1, 1, Tail::MOTION_JUMP_A, &s_defaultFunctions},
+    {PlayerMotion::STATE_JUMP_DASH, TAILS_FW_JUMP, -1, 0, Tail::MOTION_FW_JUMP,
+     &s_defaultFunctions},
+    {PlayerMotion::STATE_SPIN, TAILS_JUMP_B, -1, 0, Tail::MOTION_JUMP_B, &s_spinFunctions},
+    {PlayerMotion::STATE_FALL, TAILS_JUMP_D, -1, 0, Tail::MOTION_JUMP_D, &s_defaultFunctions},
+    {PlayerMotion::STATE_LANDING, TAILS_JUMP_E, -1, 0, Tail::MOTION_JUMP_E, &s_defaultFunctions},
+    {PlayerMotion::STATE_LAUNCH, TAILS_FW_JUMP, -1, 1, Tail::MOTION_FW_JUMP, &s_defaultFunctions},
+    {PlayerMotion::STATE_OTTOTTO, TAILS_EDGE_OTTO, -1, 1, Tail::MOTION_EDGE_OTTO,
+     &s_defaultFunctions},
+    {PlayerMotion::STATE_DAMAGE, TAILS_DAM_M_A, -1, 1, Tail::MOTION_DAM_M_A, &s_damageFunctions},
+    {PlayerMotion::STATE_GROUND_ATTACK, TAILS_ATC, -1, 0, Tail::MOTION_ATC, &s_defaultFunctions},
+    {PlayerMotion::STATE_FIRST_MEET, TAILS_MEET, -1, 0, Tail::MOTION_MEET, &s_defaultFunctions},
     {PlayerMotion::STATE_MAX, 0, 0, 0, 0, 0},
 };
 
 /* The two motions that PreUpdateSpeedBlend blends for a motion parameter below 1, below 2, below 3
  * and above, and what the tails do then. */
-static const int s_speedBlendMotions[4][2] = {{10, 22}, {22, 19}, {19, 18}, {18, 20}};
-static const int s_speedBlendTailMotions[4] = {16, 17, 18, 19};
+static const int s_speedBlendMotions[4][2] = {{TAILS_IDLE, TAILS_WALK},
+                                              {TAILS_WALK, TAILS_SLOW_RUN},
+                                              {TAILS_SLOW_RUN, TAILS_MID_RUN},
+                                              {TAILS_MID_RUN, TAILS_TOP_RUN}};
+static const int s_speedBlendTailMotions[4] = {Tail::MOTION_WALK, Tail::MOTION_SLOW_RUN,
+                                               Tail::MOTION_MID_RUN, Tail::MOTION_TOP_RUN};
 
 /* Returns the entry of state, or that of STATE_IDLE if there is none. */
 static inline const MotionState *FindMotionState(PlayerMotion::State state) {
@@ -352,14 +360,14 @@ void MotionImpl::PreUpdateSpeedBlend() {
     }
 }
 
-/* Goes on with motion 14 when the first one has ended. */
+/* Goes on with TAILS_JUMP_C when the first one has ended. */
 void MotionImpl::PostUpdateSpin() {
     switch (m_phase) {
     case 0:
         if (m_currentMotions[0] == m_requestedMotions[0]) {
             if (IsMotionEnd(m_npcOwner)) {
                 m_npcOwner->m_motionWorkFlags.Reset(3);
-                m_requestedMotions[0] = 14 + (m_firstMotionId - 1);
+                m_requestedMotions[0] = TAILS_JUMP_C + (m_firstMotionId - 1);
                 m_requestedMotions[1] = -1;
                 m_blendFrames = 0.0f;
                 m_speedFactor = 1.0f;
@@ -370,21 +378,21 @@ void MotionImpl::PostUpdateSpin() {
     }
 }
 
-/* Goes on with motion 6 when the first one has ended, and with motion 7 once the character is on
- * the ground. */
+/* Goes on with TAILS_DAM_M_B when the first one has ended, and with TAILS_DAM_M_C once the
+ * character is on the ground. */
 void MotionImpl::PostUpdateDamage() {
     switch (m_phase) {
     case 0:
         if (IsMotionEnd(m_npcOwner)) {
             m_npcOwner->m_motionWorkFlags.Reset(3);
-            m_requestedMotions[0] = 6 + (m_firstMotionId - 1);
+            m_requestedMotions[0] = TAILS_DAM_M_B + (m_firstMotionId - 1);
             m_phase++;
         }
         break;
     case 1:
         m_npcOwner->m_motionWorkFlags.Reset(3);
         if (m_npcOwner->m_status.Test(PlayerStatus::OnGround)) {
-            m_requestedMotions[0] = 7 + (m_firstMotionId - 1);
+            m_requestedMotions[0] = TAILS_DAM_M_C + (m_firstMotionId - 1);
             m_phase++;
         }
         break;

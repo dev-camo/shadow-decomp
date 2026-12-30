@@ -5,6 +5,7 @@
 #include "Game/CharacterFile.h"
 
 #include "Game/NpcMotion.h"
+#include "Game/NpcMotionId.h"
 #include "Game/NpcHand.h"
 #include "Game/Player.h"
 #include "Game/PlayerBase.h"
@@ -61,7 +62,7 @@ struct StateFunctions {
 };
 CHECK_SIZEOF(StateFunctions, 0x18);
 
-/* What belongs to a state. The motions are numbered from 1, and -1 stands for none. */
+/* What belongs to a state. The motions are those of AmyMotionId, and -1 stands for none. */
 struct MotionState {
     /* 0x00 */ PlayerMotion::State state;
     /* 0x04 */ int motion;
@@ -88,25 +89,28 @@ static const int s_nodeIds[PlayerMotion::NODE_MAX] = {
 };
 
 static const MotionState s_motionStates[14] = {
-    {PlayerMotion::STATE_IDLE, 12, -1, 0, &s_defaultFunctions},
+    {PlayerMotion::STATE_IDLE, AMY_IDLE, -1, 0, &s_defaultFunctions},
     {PlayerMotion::STATE_RUN, -1, -1, 0, &s_speedBlendFunctions},
-    {PlayerMotion::STATE_BRAKE, 2, 3, 0, &s_defaultFunctions},
-    {PlayerMotion::STATE_JUMP, 15, -1, 0, &s_defaultFunctions},
-    {PlayerMotion::STATE_JUMP_DASH, 11, -1, 0, &s_defaultFunctions},
-    {PlayerMotion::STATE_SPIN, 16, -1, 0, &s_spinFunctions},
-    {PlayerMotion::STATE_FALL, 18, -1, 0, &s_defaultFunctions},
-    {PlayerMotion::STATE_LANDING, 19, -1, 0, &s_defaultFunctions},
-    {PlayerMotion::STATE_LAUNCH, 11, -1, 1, &s_defaultFunctions},
-    {PlayerMotion::STATE_OTTOTTO, 10, -1, 1, &s_defaultFunctions},
-    {PlayerMotion::STATE_DAMAGE, 7, -1, 1, &s_damageFunctions},
-    {PlayerMotion::STATE_GROUND_ATTACK, 1, -1, 0, &s_defaultFunctions},
-    {PlayerMotion::STATE_FIRST_MEET, 20, -1, 1, &s_defaultFunctions},
+    {PlayerMotion::STATE_BRAKE, AMY_BREAK_A, AMY_BREAK_B, 0, &s_defaultFunctions},
+    {PlayerMotion::STATE_JUMP, AMY_JUMP_A, -1, 0, &s_defaultFunctions},
+    {PlayerMotion::STATE_JUMP_DASH, AMY_FW_JUMP, -1, 0, &s_defaultFunctions},
+    {PlayerMotion::STATE_SPIN, AMY_JUMP_B, -1, 0, &s_spinFunctions},
+    {PlayerMotion::STATE_FALL, AMY_JUMP_D, -1, 0, &s_defaultFunctions},
+    {PlayerMotion::STATE_LANDING, AMY_JUMP_E, -1, 0, &s_defaultFunctions},
+    {PlayerMotion::STATE_LAUNCH, AMY_FW_JUMP, -1, 1, &s_defaultFunctions},
+    {PlayerMotion::STATE_OTTOTTO, AMY_EDGE_OTTO, -1, 1, &s_defaultFunctions},
+    {PlayerMotion::STATE_DAMAGE, AMY_DAM_M_A, -1, 1, &s_damageFunctions},
+    {PlayerMotion::STATE_GROUND_ATTACK, AMY_ATC, -1, 0, &s_defaultFunctions},
+    {PlayerMotion::STATE_FIRST_MEET, AMY_MEET, -1, 1, &s_defaultFunctions},
     {PlayerMotion::STATE_MAX, 0, 0, 0, 0},
 };
 
 /* The two motions that PreUpdateSpeedBlend blends for a motion parameter below 1, below 2, below 3
  * and above. */
-static const int s_speedBlendMotions[4][2] = {{12, 27}, {27, 22}, {22, 21}, {21, 23}};
+static const int s_speedBlendMotions[4][2] = {{AMY_IDLE, AMY_WALK},
+                                              {AMY_WALK, AMY_SLOW_RUN},
+                                              {AMY_SLOW_RUN, AMY_MID_RUN},
+                                              {AMY_MID_RUN, AMY_TOP_RUN}};
 
 /* Returns the entry of state, or that of STATE_IDLE if there is none. */
 static inline const MotionState *FindMotionState(PlayerMotion::State state) {
@@ -302,14 +306,14 @@ void MotionImpl::PreUpdateSpeedBlend() {
     }
 }
 
-/* Goes on with motion 17 when the first one has ended. */
+/* Goes on with AMY_JUMP_C when the first one has ended. */
 void MotionImpl::PostUpdateSpin() {
     switch (m_phase) {
     case 0:
         if (m_currentMotions[0] == m_requestedMotions[0]) {
             if (IsMotionEnd(m_npcOwner)) {
                 m_npcOwner->m_motionWorkFlags.Reset(3);
-                m_requestedMotions[0] = 17 + (m_firstMotionId - 1);
+                m_requestedMotions[0] = AMY_JUMP_C + (m_firstMotionId - 1);
                 m_requestedMotions[1] = -1;
                 m_blendFrames = 0.0f;
                 m_speedFactor = 1.0f;
@@ -320,21 +324,21 @@ void MotionImpl::PostUpdateSpin() {
     }
 }
 
-/* Goes on with motion 8 when the first one has ended, and with motion 9 once the character is on
- * the ground. */
+/* Goes on with AMY_DAM_M_B when the first one has ended, and with AMY_DAM_M_C once the character is
+ * on the ground. */
 void MotionImpl::PostUpdateDamage() {
     switch (m_phase) {
     case 0:
         if (IsMotionEnd(m_npcOwner)) {
             m_npcOwner->m_motionWorkFlags.Reset(3);
-            m_requestedMotions[0] = 8 + (m_firstMotionId - 1);
+            m_requestedMotions[0] = AMY_DAM_M_B + (m_firstMotionId - 1);
             m_phase++;
         }
         break;
     case 1:
         m_npcOwner->m_motionWorkFlags.Reset(3);
         if (m_npcOwner->m_status.Test(PlayerStatus::OnGround)) {
-            m_requestedMotions[0] = 9 + (m_firstMotionId - 1);
+            m_requestedMotions[0] = AMY_DAM_M_C + (m_firstMotionId - 1);
             m_phase++;
         }
         break;

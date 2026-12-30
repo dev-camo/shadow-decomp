@@ -28,6 +28,33 @@ class TailImpl;
  * use it). */
 class Tail : public Task {
   public:
+    /* The motions of the model, named after those of the file TAILS.MTP (TAILSTAIL_IDLE and so on);
+     * that they are an enumeration is inferred. */
+    enum Motion {
+        MOTION_IDLE = 0,
+        MOTION_ATC,
+        MOTION_BREAK_A,
+        MOTION_BREAK_B,
+        MOTION_BREAK_C,
+        MOTION_DAM_M_A,
+        MOTION_DAM_M_B,
+        MOTION_DAM_M_C,
+        MOTION_EDGE_OTTO,
+        MOTION_FW_JUMP,
+        MOTION_JUMP_A,
+        MOTION_JUMP_B,
+        MOTION_JUMP_C,
+        MOTION_JUMP_D,
+        MOTION_JUMP_E,
+        MOTION_MEET,
+        MOTION_WALK,
+        MOTION_SLOW_RUN,
+        MOTION_MID_RUN,
+        MOTION_TOP_RUN,
+        MOTION_TRAP_JUMP,
+        MOTION_COUNT
+    };
+
     /* Stores the task name "Tail" and creates the object at 0x28 for owner, which loads the model
      * with parameters (0x8032CED8). Requirements of that object: see TailImpl in TailsTail.cpp. */
     Tail(Task *parent, const boost::shared_ptr<Npc> &owner, const MaterialParam *parameters);
@@ -39,8 +66,8 @@ class Tail : public Task {
      * call them. */
     void Hide();
     void Show();
-    /* Starts motion and makes it loop, when the model was created. The Tails motion passes a word
-     * of its motion-state table here (name inferred). */
+    /* Starts motion, a Motion, and makes it loop, when the model was created. The Tails motion
+     * passes a word of its motion-state table here (name inferred). */
     void SetMotion(int motion);
     /* Does nothing. The Tails motion passes its list of objects here, as other motion files pass
      * theirs to the hand task; the parameter type and name follow that call (name inferred). */

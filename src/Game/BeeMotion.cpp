@@ -8,6 +8,7 @@
 #include "Game/CharacterFile.h"
 #include "Game/NpcHand.h"
 #include "Game/NpcMotion.h"
+#include "Game/NpcMotionId.h"
 #include "Game/Player.h"
 #include "Game/PlayerBase.h"
 #include "Game/ResourceManager.h"
@@ -61,7 +62,7 @@ struct StateFunctions {
 };
 CHECK_SIZEOF(StateFunctions, 0x18);
 
-/* What belongs to a state. The motions are numbered from 1, and -1 stands for none. */
+/* What belongs to a state. The motions are those of BeeMotionId, and -1 stands for none. */
 struct MotionState {
     /* 0x00 */ PlayerMotion::State state;
     /* 0x04 */ int motion;
@@ -87,13 +88,14 @@ static const int s_nodeIds[PlayerMotion::NODE_MAX] = {
 
 static const MotionState s_motionStates[3] = {
     {PlayerMotion::STATE_IDLE, -1, -1, 0, &s_speedBlendFunctions},
-    {PlayerMotion::STATE_FIRST_MEET, 10, -1, 0, &s_defaultFunctions},
+    {PlayerMotion::STATE_FIRST_MEET, BEE_MEET, -1, 0, &s_defaultFunctions},
     {PlayerMotion::STATE_MAX, 0, 0, 0, 0},
 };
 
 /* The two motions that PreUpdateSpeedBlend blends for a motion parameter below 1, below 2 and
  * above. The fourth pair is zero and never used. */
-static const int s_speedBlendMotions[4][2] = {{8, 12}, {12, 11}, {11, 13}};
+static const int s_speedBlendMotions[4][2] = {
+    {BEE_IDLE, BEE_SLOW_RUN}, {BEE_SLOW_RUN, BEE_MID_RUN}, {BEE_MID_RUN, BEE_TOP_RUN}};
 
 /* Returns the entry of state, or that of STATE_IDLE if there is none. */
 static inline const MotionState *FindMotionState(PlayerMotion::State state) {

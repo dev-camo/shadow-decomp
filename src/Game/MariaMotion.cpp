@@ -5,6 +5,7 @@
 #include "Game/CharacterFile.h"
 
 #include "Game/NpcMotion.h"
+#include "Game/NpcMotionId.h"
 #include "Game/NpcHand.h"
 #include "Game/Player.h"
 #include "Game/PlayerBase.h"
@@ -61,7 +62,7 @@ struct StateFunctions {
 };
 CHECK_SIZEOF(StateFunctions, 0x18);
 
-/* What belongs to a state. The motions are numbered from 1, and -1 stands for none. */
+/* What belongs to a state. The motions are those of MariaMotionId, and -1 stands for none. */
 struct MotionState {
     /* 0x00 */ PlayerMotion::State state;
     /* 0x04 */ int motion;
@@ -92,25 +93,26 @@ static const int s_nodeIds[PlayerMotion::NODE_MAX] = {
 };
 
 static const MotionState s_motionStates[13] = {
-    {PlayerMotion::STATE_IDLE, 10, -1, 0, &s_defaultFunctions},
+    {PlayerMotion::STATE_IDLE, MARIA_IDLE, -1, 0, &s_defaultFunctions},
     {PlayerMotion::STATE_RUN, -1, -1, 0, &s_speedBlendFunctions},
-    {PlayerMotion::STATE_BRAKE, 2, 3, 2, &s_defaultFunctions},
-    {PlayerMotion::STATE_JUMP, 13, -1, 0, &s_defaultFunctions},
-    {PlayerMotion::STATE_JUMP_DASH, 9, -1, 3, &s_defaultFunctions},
-    {PlayerMotion::STATE_FALL, 16, -1, 0, &s_defaultFunctions},
-    {PlayerMotion::STATE_LANDING, 18, -1, 0, &s_defaultFunctions},
-    {PlayerMotion::STATE_LAUNCH, 9, -1, 3, &s_defaultFunctions},
-    {PlayerMotion::STATE_OTTOTTO, 8, -1, 1, &s_defaultFunctions},
-    {PlayerMotion::STATE_DAMAGE, 5, -1, 1, &s_damageFunctions},
-    {PlayerMotion::STATE_GROUND_ATTACK, 1, -1, 2, &s_defaultFunctions},
-    {PlayerMotion::STATE_FIRST_MEET, 21, -1, 0, &s_defaultFunctions},
+    {PlayerMotion::STATE_BRAKE, MARIA_BREAK_A, MARIA_BREAK_B, 2, &s_defaultFunctions},
+    {PlayerMotion::STATE_JUMP, MARIA_JUMP_A, -1, 0, &s_defaultFunctions},
+    {PlayerMotion::STATE_JUMP_DASH, MARIA_FW_JUMP, -1, 3, &s_defaultFunctions},
+    {PlayerMotion::STATE_FALL, MARIA_JUMP_D, -1, 0, &s_defaultFunctions},
+    {PlayerMotion::STATE_LANDING, MARIA_JUMP_E, -1, 0, &s_defaultFunctions},
+    {PlayerMotion::STATE_LAUNCH, MARIA_FW_JUMP, -1, 3, &s_defaultFunctions},
+    {PlayerMotion::STATE_OTTOTTO, MARIA_EDGE_OTTO, -1, 1, &s_defaultFunctions},
+    {PlayerMotion::STATE_DAMAGE, MARIA_DAM_A, -1, 1, &s_damageFunctions},
+    {PlayerMotion::STATE_GROUND_ATTACK, MARIA_ATC, -1, 2, &s_defaultFunctions},
+    {PlayerMotion::STATE_FIRST_MEET, MARIA_MEET, -1, 0, &s_defaultFunctions},
     {PlayerMotion::STATE_MAX, 0, 0, 0, 0},
 };
 
 /* The two motions that PreUpdateSpeedBlend blends for a motion parameter below 1, below 2 and
  * above. The fourth pair is zero and never used (the array has 0x20 bytes, USA (GUPE8P)
  * 0x804EEDD8). */
-static const int s_speedBlendMotions[4][2] = {{10, 25}, {25, 22}, {22, 23}};
+static const int s_speedBlendMotions[4][2] = {
+    {MARIA_IDLE, MARIA_WALK}, {MARIA_WALK, MARIA_SLOW_RUN}, {MARIA_SLOW_RUN, MARIA_TOP_RUN}};
 
 /* Returns the entry of state, or that of STATE_IDLE if there is none. */
 static inline const MotionState *FindMotionState(PlayerMotion::State state) {
@@ -300,14 +302,14 @@ void MotionImpl::PreUpdateSpeedBlend() {
     }
 }
 
-/* Goes on with motion 15 when the first one has ended. */
+/* Goes on with MARIA_JUMP_C when the first one has ended. */
 void MotionImpl::PostUpdateSpin() {
     switch (m_phase) {
     case 0:
         if (m_currentMotions[0] == m_requestedMotions[0]) {
             if (IsMotionEnd(m_npcOwner)) {
                 m_npcOwner->m_motionWorkFlags.Reset(3);
-                m_requestedMotions[0] = 15 + (m_firstMotionId - 1);
+                m_requestedMotions[0] = MARIA_JUMP_C + (m_firstMotionId - 1);
                 m_requestedMotions[1] = -1;
                 m_blendFrames = 0.0f;
                 m_speedFactor = 1.0f;
@@ -318,21 +320,21 @@ void MotionImpl::PostUpdateSpin() {
     }
 }
 
-/* Goes on with motion 6 when the first one has ended, and with motion 7 once the character is on
- * the ground. */
+/* Goes on with MARIA_DAM_B when the first one has ended, and with MARIA_DAM_C once the character is
+ * on the ground. */
 void MotionImpl::PostUpdateDamage() {
     switch (m_phase) {
     case 0:
         if (IsMotionEnd(m_npcOwner)) {
             m_npcOwner->m_motionWorkFlags.Reset(3);
-            m_requestedMotions[0] = 6 + (m_firstMotionId - 1);
+            m_requestedMotions[0] = MARIA_DAM_B + (m_firstMotionId - 1);
             m_phase++;
         }
         break;
     case 1:
         m_npcOwner->m_motionWorkFlags.Reset(3);
         if (m_npcOwner->m_status.Test(PlayerStatus::OnGround)) {
-            m_requestedMotions[0] = 7 + (m_firstMotionId - 1);
+            m_requestedMotions[0] = MARIA_DAM_C + (m_firstMotionId - 1);
             m_phase++;
         }
         break;

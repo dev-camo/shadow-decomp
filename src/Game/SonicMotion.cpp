@@ -3,6 +3,7 @@
  * are in reverse address order (deferred inlining emits functions last-defined first). */
 #include "Game/CharacterFile.h"
 #include "Game/NpcMotion.h"
+#include "Game/NpcMotionId.h"
 #include "Game/NpcHand.h"
 #include "Game/Player.h"
 #include "Game/PlayerBase.h"
@@ -71,7 +72,7 @@ struct StateFunctions {
 };
 CHECK_SIZEOF(StateFunctions, 0x18);
 
-/* What belongs to a state. The motions are numbered from 1, and -1 stands for none. */
+/* What belongs to a state. The motions are those of SonicMotionId, and -1 stands for none. */
 struct MotionState {
     /* 0x00 */ PlayerMotion::State state;
     /* 0x04 */ int motion;
@@ -99,28 +100,31 @@ static const int s_nodeIds[PlayerMotion::NODE_MAX] = {
 };
 
 static const MotionState s_motionStates[17] = {
-    {PlayerMotion::STATE_IDLE, 17, -1, 0, &s_defaultFunctions},
+    {PlayerMotion::STATE_IDLE, SN_IDLE, -1, 0, &s_defaultFunctions},
     {PlayerMotion::STATE_RUN, -1, -1, 0, &s_speedBlendFunctions},
-    {PlayerMotion::STATE_BRAKE, 3, 4, 1, &s_defaultFunctions},
-    {PlayerMotion::STATE_JUMP, 19, -1, 1, &s_defaultFunctions},
-    {PlayerMotion::STATE_JUMP_DASH, 13, -1, 0, &s_defaultFunctions},
+    {PlayerMotion::STATE_BRAKE, SN_BREAK_A, SN_BREAK_B, 1, &s_defaultFunctions},
+    {PlayerMotion::STATE_JUMP, SN_JUMP_A, -1, 1, &s_defaultFunctions},
+    {PlayerMotion::STATE_JUMP_DASH, SN_FW_JUMP, -1, 0, &s_defaultFunctions},
     {PlayerMotion::STATE_DIRECTIONAL_JUMP, -1, -1, 0, &s_directionalJumpFunctions},
-    {PlayerMotion::STATE_SPIN, 20, -1, 0, &s_spinFunctions},
-    {PlayerMotion::STATE_FALL, 23, -1, 0, &s_defaultFunctions},
-    {PlayerMotion::STATE_LANDING, 24, -1, 0, &s_defaultFunctions},
-    {PlayerMotion::STATE_LAUNCH, 13, -1, 0, &s_defaultFunctions},
-    {PlayerMotion::STATE_OTTOTTO, 11, -1, 1, &s_defaultFunctions},
-    {PlayerMotion::STATE_DAMAGE, 8, -1, 0, &s_damageFunctions},
-    {PlayerMotion::STATE_HOMING_JUMP, 25, -1, 0, &s_defaultFunctions},
-    {PlayerMotion::STATE_GROUND_ATTACK, 1, -1, 0, &s_defaultFunctions},
-    {PlayerMotion::STATE_SLIDING, 2, -1, 0, &s_defaultFunctions},
-    {PlayerMotion::STATE_FIRST_MEET, 26, -1, 0, &s_defaultFunctions},
+    {PlayerMotion::STATE_SPIN, SN_JUMP_B, -1, 0, &s_spinFunctions},
+    {PlayerMotion::STATE_FALL, SN_JUMP_D, -1, 0, &s_defaultFunctions},
+    {PlayerMotion::STATE_LANDING, SN_JUMP_E, -1, 0, &s_defaultFunctions},
+    {PlayerMotion::STATE_LAUNCH, SN_FW_JUMP, -1, 0, &s_defaultFunctions},
+    {PlayerMotion::STATE_OTTOTTO, SN_EDGE_OTTO, -1, 1, &s_defaultFunctions},
+    {PlayerMotion::STATE_DAMAGE, SN_DAM_M_A, -1, 0, &s_damageFunctions},
+    {PlayerMotion::STATE_HOMING_JUMP, SN_JUMP_TRICKA, -1, 0, &s_defaultFunctions},
+    {PlayerMotion::STATE_GROUND_ATTACK, SN_ATC, -1, 0, &s_defaultFunctions},
+    {PlayerMotion::STATE_SLIDING, SN_ATC_DASH, -1, 0, &s_defaultFunctions},
+    {PlayerMotion::STATE_FIRST_MEET, SN_MEET, -1, 0, &s_defaultFunctions},
     {PlayerMotion::STATE_MAX, 0, 0, 0, 0},
 };
 
 /* The two motions that PreUpdateSpeedBlend blends for a motion parameter below 1, below 2, below 3
  * and above. */
-static const int s_speedBlendMotions[4][2] = {{17, 35}, {35, 30}, {30, 27}, {27, 31}};
+static const int s_speedBlendMotions[4][2] = {{SN_IDLE, SN_WALK},
+                                              {SN_WALK, SN_SLOW_RUN},
+                                              {SN_SLOW_RUN, SN_MID_RUN},
+                                              {SN_MID_RUN, SN_TOP_RUN}};
 
 /* Returns the entry of state, or that of STATE_IDLE if there is none. */
 static inline const MotionState *FindMotionState(PlayerMotion::State state) {
@@ -316,8 +320,9 @@ void MotionImpl::PreUpdateSpeedBlend() {
     }
 }
 
-/* Chooses the motion by the direction of the jump as the character sees it: 21 for forward and
- * back, 29 for right and 28 for left. Goes on with motion 23 when that has ended. */
+/* Chooses the motion by the direction of the jump as the character sees it: SN_JUMP_BACK for
+ * forward and back, SN_RUN_R_JUMP for right and SN_RUN_L_JUMP for left. Goes on with SN_JUMP_D when
+ * that has ended. */
 void MotionImpl::PreUpdateDirectionalJump() {
     switch (m_phase) {
     case 0: {
@@ -327,13 +332,13 @@ void MotionImpl::PreUpdateDirectionalJump() {
         switch (GetRelativeDirection(m_owner, direction)) {
         case DIRECTION_FRONT:
         case DIRECTION_BACK:
-            m_requestedMotions[0] = 21 + (m_firstMotionId - 1);
+            m_requestedMotions[0] = SN_JUMP_BACK + (m_firstMotionId - 1);
             break;
         case DIRECTION_RIGHT:
-            m_requestedMotions[0] = 29 + (m_firstMotionId - 1);
+            m_requestedMotions[0] = SN_RUN_R_JUMP + (m_firstMotionId - 1);
             break;
         case DIRECTION_LEFT:
-            m_requestedMotions[0] = 28 + (m_firstMotionId - 1);
+            m_requestedMotions[0] = SN_RUN_L_JUMP + (m_firstMotionId - 1);
             break;
         }
         m_requestedMotions[1] = -1;
@@ -342,7 +347,7 @@ void MotionImpl::PreUpdateDirectionalJump() {
     }
     case 1:
         if (IsMotionEnd(m_owner)) {
-            m_requestedMotions[0] = 23 + (m_firstMotionId - 1);
+            m_requestedMotions[0] = SN_JUMP_D + (m_firstMotionId - 1);
             m_blendFrames = 10.0f;
             m_phase++;
         }
@@ -350,14 +355,14 @@ void MotionImpl::PreUpdateDirectionalJump() {
     }
 }
 
-/* Goes on with motion 22 when the first one has ended. */
+/* Goes on with SN_JUMP_C when the first one has ended. */
 void MotionImpl::PostUpdateSpin() {
     switch (m_phase) {
     case 0:
         if (m_currentMotions[0] == m_requestedMotions[0]) {
             if (IsMotionEnd(m_npcOwner)) {
                 m_npcOwner->m_motionWorkFlags.Reset(3);
-                m_requestedMotions[0] = 22 + (m_firstMotionId - 1);
+                m_requestedMotions[0] = SN_JUMP_C + (m_firstMotionId - 1);
                 m_requestedMotions[1] = -1;
                 m_blendFrames = 0.0f;
                 m_speedFactor = 1.0f;
@@ -368,21 +373,21 @@ void MotionImpl::PostUpdateSpin() {
     }
 }
 
-/* Goes on with motion 9 when the first one has ended, and with motion 10 once the character is on
- * the ground. */
+/* Goes on with SN_DAM_M_B when the first one has ended, and with SN_DAM_M_C once the character is
+ * on the ground. */
 void MotionImpl::PostUpdateDamage() {
     switch (m_phase) {
     case 0:
         if (IsMotionEnd(m_npcOwner)) {
             m_npcOwner->m_motionWorkFlags.Reset(3);
-            m_requestedMotions[0] = 9 + (m_firstMotionId - 1);
+            m_requestedMotions[0] = SN_DAM_M_B + (m_firstMotionId - 1);
             m_phase++;
         }
         break;
     case 1:
         m_npcOwner->m_motionWorkFlags.Reset(3);
         if (m_npcOwner->m_status.Test(PlayerStatus::OnGround)) {
-            m_requestedMotions[0] = 10 + (m_firstMotionId - 1);
+            m_requestedMotions[0] = SN_DAM_M_C + (m_firstMotionId - 1);
             m_phase++;
         }
         break;
