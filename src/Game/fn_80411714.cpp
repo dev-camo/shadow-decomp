@@ -127,7 +127,7 @@ static inline void ReleaseInstance(unsigned short id) {
 
 /* Convert data written in the opposite byte order. Versions below 3 are left untouched. */
 static inline int FixDataHeader(ResourceData *data) {
-    ResourceBlock *block;
+    MotionCurve *block;
 
     if (data->version >= 3) {
         if (NEEDS_BYTE_SWAP(data->byteOrderFlag)) {
@@ -141,17 +141,17 @@ static inline int FixDataHeader(ResourceData *data) {
                 int elementBytes;
 
                 MotionSwapBytes32(&block->size, &block->size, 1);
-                MotionSwapBytes16(&block->count, &block->count, 1);
+                MotionSwapBytes16(&block->keyCount, &block->keyCount, 1);
                 /* An int, so that the division is signed. */
-                elementBytes = block->size - sizeof(ResourceBlock);
+                elementBytes = block->size - sizeof(MotionCurve);
                 if (data->flags & 1) {
                     MotionSwapBytes16(block + 1, block + 1, elementBytes / 2);
                 } else {
                     MotionSwapBytes32(block + 1, block + 1, elementBytes / 4);
                 }
                 if (block->hasNext) {
-                    block = reinterpret_cast<ResourceBlock *>(reinterpret_cast<char *>(block) +
-                                                              block->size);
+                    block = reinterpret_cast<MotionCurve *>(reinterpret_cast<char *>(block) +
+                                                            block->size);
                 } else {
                     block = 0;
                 }
@@ -872,8 +872,8 @@ int MotionResourceGetRange(MotionRange *range, unsigned short id) {
 
 /* Steps through the blocks of an item's data: with an id it returns the first block, with 0 the one
  * that follows the block returned last. Returns 0 at the end. */
-ResourceBlock *MotionResourceNextBlock(unsigned short id) {
-    static ResourceBlock *currentBlock = 0;
+MotionCurve *MotionResourceNextBlock(unsigned short id) {
+    static MotionCurve *currentBlock = 0;
 
     if (id != 0) {
         ResourceItem *item = FindItem(id);
@@ -885,8 +885,8 @@ ResourceBlock *MotionResourceNextBlock(unsigned short id) {
         }
     } else if (currentBlock != 0) {
         if (currentBlock->hasNext) {
-            currentBlock = reinterpret_cast<ResourceBlock *>(
-                reinterpret_cast<char *>(currentBlock) + currentBlock->size);
+            currentBlock = reinterpret_cast<MotionCurve *>(reinterpret_cast<char *>(currentBlock) +
+                                                           currentBlock->size);
         } else {
             currentBlock = 0;
         }

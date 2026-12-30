@@ -1,6 +1,7 @@
 #ifndef GAME_FN_80411714_RESOURCE_GROUPS_H
 #define GAME_FN_80411714_RESOURCE_GROUPS_H
 
+#include "Game/MotionCurve.h"
 #include "layout_check.h"
 
 /* Groups of numbered resources (the unit at 0x80411714; every name here is inferred from the code).
@@ -19,17 +20,7 @@ typedef struct ResourceRecord {
 } ResourceRecord;
 CHECK_SIZEOF(ResourceRecord, 0x4);
 
-/* The header of a block of an item's data. Elements follow it (16-bit elements when flag 1 of the
- * data is set, otherwise 32-bit), and the size is the distance to the next block. */
-typedef struct ResourceBlock {
-    /* 0x00 */ int size;
-    /* 0x04 */ unsigned short count;      /* number of entries; curve keys in MotionKeyCursorInit */
-    /* 0x06 */ signed char trailingBytes; /* unused trailing bytes (MotionKeyCursorRewind) */
-    /* 0x07 */ signed char hasNext;
-} ResourceBlock;
-CHECK_SIZEOF(ResourceBlock, 0x8);
-
-/* The data of an item: a header followed by a chain of blocks (version 3 and later). */
+/* The data of an item: a header followed by a chain of curves (version 3 and later). */
 typedef struct ResourceData {
     /* 0x00 */ unsigned char version;
     /* 0x01 */ unsigned char byteOrderFlag;
@@ -41,7 +32,7 @@ typedef struct ResourceData {
     /* 0x10 */ unsigned short unknown10;
     /* 0x12 */ unsigned short unknown12;
     /* 0x14 */ char name[32];
-    /* 0x34 */ ResourceBlock firstBlock;
+    /* 0x34 */ MotionCurve firstBlock;
 } ResourceData;
 CHECK_SIZEOF(ResourceData, 0x3C);
 
@@ -98,7 +89,7 @@ struct MotionRange;
 
 void MotionResourceReleaseAllInstances(void);
 unsigned int MotionResourceGetEntryId(unsigned short id);
-ResourceBlock *MotionResourceNextBlock(unsigned short id);
+MotionCurve *MotionResourceNextBlock(unsigned short id);
 int MotionResourceGetRange(struct MotionRange *range, unsigned short id);
 unsigned short MotionResourceFindIdByName(const char *name);
 const char *MotionResourceGetName(unsigned short id);

@@ -17,6 +17,7 @@
 #include "Game/EventPackList.h"
 #include "Game/PjsEventActionEffect.h"
 #include "Game/SetClumpWorld.h"
+#include "Game/fn_80411714_resource_groups.h"
 #include "Game/MotionSystem.h"
 #include "Game/GamePeripheral.h"
 #include "Game/TTextureChange.h"
