@@ -110,10 +110,10 @@ class GunSoldierBase : public SoldierCommonBase {
     virtual int GetGuardMotion();
     virtual void ResetFromSetData(SetAdapter *owner);
     virtual void LoadSetData(SetAdapter *owner);
-    /* New pure virtuals (0x29C and 0x2A0, zero in this class's vtable); GunSoldier::GunSoldier
-     * implements them with its owner (0x80197228 and 0x801971FC, USA). SaveState is inferred. */
+    /* Slots 0x29C and 0x2A0 are null in this vtable. GunSoldier implements both
+     * (USA 0x80197228 and 0x801971FC). Both names are inferred. */
     virtual void SaveState() = 0;
-    virtual void fn_801971FC() = 0;
+    virtual void KeepState() = 0;
     boost::weak_ptr<EnemyShield> CreateShield();
     // The Hinshi state changes the flags on entry and restores the default (0x202)
     // on exit. Both names are inferred.
@@ -128,8 +128,8 @@ class GunSoldierBase : public SoldierCommonBase {
     /* 0x350 */ EnemyWeapon *m_weapon;
     /* 0x354 */ bool m_targetInBoundary;
     /* 0x355 */ bool m_waitVoiceRequested;
-    // Set by GunSoldierAI's slot 0x60; while it is set, its slots 0x38 and 0x3C enter the Thanks
-    // state. Its only stores write true or false (type and name inferred).
+    // GunSoldierAI::OnRecover sets this flag, as does LoadSetData for a RECOVERED soldier.
+    // OnStart and OnWait request the Thanks state while it is set (type and name inferred).
     /* 0x356 */ bool m_recovered;
     // Selects the motions with FRONT in their names (name inferred).
     /* 0x357 */ bool m_hitFromFront;
@@ -150,10 +150,12 @@ class GunSoldier : public EnemyTemplate<GunSoldierBase, GunSoldierAI> {
   public:
     GunSoldier(Task *parent, SetAdapter *owner);
     virtual ~GunSoldier();
-    /* Saves HINSHI for a defeated soldier, RECOVERED after healing and NORMAL otherwise. */
+    /* BeginStatusUpdate and the destructor save the soldier's condition in the owner's
+     * temporary data. APPEAR_HINSHI takes precedence over m_recovered. */
     virtual void SaveState();
-    /* Calls SetAdapter::KeepState on the owner (behaviour from the body). */
-    virtual void fn_801971FC();
+    /* The constructor marks the owner's record for the next save. Once the record has
+     * FLAG_SAVED, Continue leaves the record and its state intact. */
+    virtual void KeepState();
     /* Registers and removes the stage's data file of the enemy with the resource manager (names
      * inferred). */
     static void Initialize();

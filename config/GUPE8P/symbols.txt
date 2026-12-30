@@ -14808,7 +14808,7 @@ __dt__74EnemyTemplate<Q210GunSoldier14GunSoldierBase,Q210GunSoldier12GunSoldierA
 __ct__Q210GunSoldier10GunSoldierFP4TaskP10SetAdapter = .text:0x80196CD8; // type:function size:0xD8 scope:global
 __ct__74EnemyTemplate<Q210GunSoldier14GunSoldierBase,Q210GunSoldier12GunSoldierAI>FP4TaskP10SetAdapter = .text:0x80196DB0; // type:function size:0xF8 scope:weak
 GetGunSoldierParamLabel__10GunSoldierFP17GadgetParamCursor = .text:0x80196EA8; // type:function size:0x354
-fn_801971FC__Q210GunSoldier10GunSoldierFv = .text:0x801971FC; // type:function size:0x2C scope:global
+KeepState__Q210GunSoldier10GunSoldierFv = .text:0x801971FC; // type:function size:0x2C scope:global
 SaveState__Q210GunSoldier10GunSoldierFv = .text:0x80197228; // type:function size:0x58 scope:global
 ResetCollisionFlags__Q210GunSoldier14GunSoldierBaseFv = .text:0x80197280; // type:function size:0x28
 SetHinshiCollisionFlags__Q210GunSoldier14GunSoldierBaseFv = .text:0x801972A8; // type:function size:0x2C
