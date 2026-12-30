@@ -26,6 +26,13 @@ EffectLocusRW3::EffectLocusRW3(System::EffectElementDefinition *definition,
         return;
     }
     m_size += sizeof(RwIm3DVertex) * m_capacity * m_pointCount * 2;
+    //! @bug BuildVertices sets only the position and the color of a vertex but copies whole
+    //! vertices, so the original also copies the unset normal and texture coordinates (for example
+    //! at USA (GUPE8P) 0x8043A2A4). Render does not use them. Portable builds clear the vertices.
+#ifndef SHADOW_MATCHING
+    System::EffectSystem::GetInstance()->Fill(m_vertices, 0,
+                                              m_capacity * m_pointCount * 2 * sizeof(RwIm3DVertex));
+#endif
 }
 
 EffectLocusRW3::~EffectLocusRW3() {

@@ -365,7 +365,8 @@ cflags_effect = [
 ]
 
 # Keep the original copy of the default shape's velocity, the two floats that BlurParam leaves
-# unset, the wave-shimmer offset request, and the lens-flare item reset in matching builds.
+# unset, the unset values in the vertices that the blur and the trails copy, the wave-shimmer offset
+# request, and the lens-flare item reset in matching builds.
 cflags_effect_guarded = (
     cflags_effect if config.non_matching else [*cflags_effect, "-DSHADOW_MATCHING"]
 )
@@ -1774,7 +1775,7 @@ config.libs = [
             Object(Matching, "Game/EffectVolumeShadowRW3.cpp", cflags=cflags_effect),
             Object(Matching, "Game/EffectScreenColorRW3.cpp", cflags=cflags_effect),
             Object(Matching, "Game/EffectGlobalParamRW3.cpp", cflags=cflags_effect_guarded),
-            Object(Matching, "Game/EffectLocusRW3.cpp", cflags=cflags_effect),
+            Object(Matching, "Game/EffectLocusRW3.cpp", cflags=cflags_effect_guarded),
             Object(Matching, "Game/CameraModeMtnViewer.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CameraModeStop.cpp", cflags=cflags_game_cpp),
             Object(Matching, "Game/CameraModeUser.cpp", cflags=cflags_game_cpp),

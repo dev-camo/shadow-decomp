@@ -123,7 +123,17 @@ Blur::Blur(EffectManagerRW3 *manager, const BlurParam *parameters) : m_manager(m
     float u[2] = {0.5f / width, (0.5f + rect.w) / width};
     float v[2] = {0.5f / height, (0.5f + rect.h) / height};
 
-    // Only the depth and the color of m_quad are set yet; its other values are replaced below.
+    //! @bug The original copies the four vertices of m_quad before their x, y, u and v are set (the
+    //! first of these reads is at USA (GUPE8P) 0x8042DBD4). The copies get their own values below.
+    //! Portable builds clear the four values first.
+#ifndef SHADOW_MATCHING
+    for (int i = 0; i < 4; i++) {
+        m_quad[i].x = 0.0f;
+        m_quad[i].y = 0.0f;
+        m_quad[i].u = 0.0f;
+        m_quad[i].v = 0.0f;
+    }
+#endif
     m_fullQuad[0] = m_quad[0];
     m_fullQuad[1] = m_quad[1];
     m_fullQuad[2] = m_quad[2];
