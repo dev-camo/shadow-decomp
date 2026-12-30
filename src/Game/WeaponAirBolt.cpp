@@ -26,7 +26,7 @@ AirBolt::AirBolt(const boost::weak_ptr<CharInfo> &owner, Matrix34 *matrices)
 
 AirBolt::~AirBolt() {
     if (!m_lockonEffect.expired()) {
-        m_lockonEffect.lock()->ClearFlags(Effect::System::ELEMENT_ACTIVE);
+        m_lockonEffect.lock()->Deactivate();
     }
 }
 
@@ -41,7 +41,7 @@ void AirBolt::Update(float dt) {
                                                          COMMON_EFFECT_AIRBOLT_CURSOL, 0);
         }
     } else if (!m_lockonEffect.expired()) {
-        m_lockonEffect.lock()->SetFlags(Effect::System::ELEMENT_STOP_REQUESTED);
+        m_lockonEffect.lock()->SetStopRequested();
         m_lockonEffect.reset();
     }
 }

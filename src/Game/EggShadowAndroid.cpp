@@ -466,7 +466,7 @@ void EggShadowAndroid::StartJumpEffect() {
 
 void EggShadowAndroid::StopJumpEffect() {
     if (!m_jumpEffect.expired()) {
-        m_jumpEffect.lock()->SetFlags(Effect::System::ELEMENT_STOP_REQUESTED);
+        m_jumpEffect.lock()->SetStopRequested();
         m_jumpEffect.reset();
     }
 }
@@ -481,7 +481,7 @@ void EggShadowAndroid::StartFlightEffect() {
 
 void EggShadowAndroid::StopFlightEffect() {
     if (!m_flightEffect.expired()) {
-        m_flightEffect.lock()->SetFlags(Effect::System::ELEMENT_STOP_REQUESTED);
+        m_flightEffect.lock()->SetStopRequested();
         m_flightEffect.reset();
     }
 }

@@ -29,10 +29,10 @@ Charge::Charge(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon, Mat
  * non-null then) and stops the charging sound. */
 Charge::~Charge() {
     if (!m_riseEffect.expired()) {
-        m_riseEffect.lock()->ClearFlags(::Effect::System::ELEMENT_ACTIVE);
+        m_riseEffect.lock()->Deactivate();
     }
     if (!m_levelEffect.expired()) {
-        m_levelEffect.lock()->ClearFlags(::Effect::System::ELEMENT_ACTIVE);
+        m_levelEffect.lock()->Deactivate();
     }
     m_sound.Stop();
 }
@@ -105,7 +105,7 @@ void Charge::OnAction(const Action &action) {
  * trusted to be non-null while it has not expired. */
 void Charge::StopLevelEffect() {
     if (!m_levelEffect.expired()) {
-        m_levelEffect.lock()->SetFlags(::Effect::System::ELEMENT_STOP_REQUESTED);
+        m_levelEffect.lock()->SetStopRequested();
         m_levelEffect.reset();
     }
 }

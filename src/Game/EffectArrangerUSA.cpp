@@ -17,7 +17,7 @@ EffectArrangerUSA::EffectArrangerUSA(::Effect::System::EffectElementDefinition *
     : ::Effect::RW3::EffectArrangerRW3(definition, info, manager) {
     m_size -= sizeof(::Effect::RW3::EffectArrangerRW3);
     m_size += sizeof(EffectArrangerUSA);
-    if ((m_flags & ::Effect::System::ELEMENT_ACTIVE) == 0) {
+    if (!IsActive()) {
         return;
     }
     EffectLaunchInfoUSA *infoUSA = dynamic_cast<EffectLaunchInfoUSA *>(info);

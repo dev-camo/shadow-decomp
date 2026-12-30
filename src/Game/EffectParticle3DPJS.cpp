@@ -14,7 +14,7 @@ EffectParticle3DPJS::EffectParticle3DPJS(System::EffectElementDefinition *defini
                                          System::EffectLaunchInfo *info,
                                          System::EffectManager *manager)
     : EffectParticle3DUSA(definition, info, manager) {
-    if ((m_flags & System::ELEMENT_ACTIVE) == 0) {
+    if (!IsActive()) {
         return;
     }
     if (m_clump != 0) {

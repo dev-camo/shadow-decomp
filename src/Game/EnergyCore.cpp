@@ -150,7 +150,7 @@ void EnergyCore::StopEffect() {
     if (!m_effect.expired()) {
         boost::shared_ptr<Effect::System::EffectElement> effect(m_effect.lock());
 
-        effect->ClearFlags(Effect::System::ELEMENT_ACTIVE);
+        effect->Deactivate();
     }
 
     m_effect.reset();

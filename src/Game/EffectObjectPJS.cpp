@@ -25,7 +25,7 @@ EffectObjectPJS::EffectObjectPJS(System::EffectElementDefinition *definition,
     : EffectObjectUSA(definition, info, manager), m_key() {
     m_size -= sizeof(EffectObjectUSA);
     m_size += sizeof(EffectObjectPJS);
-    if ((m_flags & System::ELEMENT_ACTIVE) == 0) {
+    if (!IsActive()) {
         return;
     }
     const System::EffectObjectDefinition *data =

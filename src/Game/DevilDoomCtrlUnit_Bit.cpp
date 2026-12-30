@@ -778,7 +778,7 @@ void DevilDoomCtrlUnit_Bit::StartCharge() {
 void DevilDoomCtrlUnit_Bit::StopCharge() {
     boost::shared_ptr<EffectElement> effect(m_chargeEffect.lock());
     if (effect) {
-        effect->SetFlags(Effect::System::ELEMENT_STOP_REQUESTED);
+        effect->SetStopRequested();
     }
     m_laserStopped = 1;
 }
@@ -786,11 +786,11 @@ void DevilDoomCtrlUnit_Bit::StopCharge() {
 void DevilDoomCtrlUnit_Bit::Break() {
     boost::shared_ptr<EffectElement> effect(m_bodyEffect.lock());
     if (effect) {
-        effect->ClearFlags(Effect::System::ELEMENT_ACTIVE);
+        effect->Deactivate();
     }
     effect = m_chargeEffect.lock();
     if (effect) {
-        effect->ClearFlags(Effect::System::ELEMENT_ACTIVE);
+        effect->Deactivate();
     }
     m_laserStopped = 1;
     if (m_probe) {
@@ -863,7 +863,7 @@ DevilDoomCtrlUnit_BitLaser::DevilDoomCtrlUnit_BitLaser(DevilDoomVarParam *param,
 DevilDoomCtrlUnit_BitLaser::~DevilDoomCtrlUnit_BitLaser() {
     boost::shared_ptr<EffectElement> effect(m_beamEffect.lock());
     if (effect) {
-        effect->ClearFlags(Effect::System::ELEMENT_ACTIVE);
+        effect->Deactivate();
     }
     effect = m_startEffect.lock();
     if (effect) {

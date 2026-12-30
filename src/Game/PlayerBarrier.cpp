@@ -118,9 +118,9 @@ void BarrierImpl::Update(float dt) {
             m_player->m_motion->m_effects[PlayerMotion::EFFECT_SLOT_BARRIER];
         if (!effect.expired()) {
             if (m_player->IsHidden()) {
-                effect.lock()->SetFlags(::Effect::System::ELEMENT_HIDDEN);
+                effect.lock()->Hide();
             } else {
-                effect.lock()->ClearFlags(::Effect::System::ELEMENT_HIDDEN);
+                effect.lock()->Show();
             }
         }
     }
@@ -170,7 +170,7 @@ void BarrierImpl::SetBarrierKind(Task *parent, Kind kind) {
                 boost::weak_ptr< ::Effect::System::EffectElement> &effect =
                     m_player->m_motion->m_effects[PlayerMotion::EFFECT_SLOT_BARRIER];
                 if (!effect.expired()) {
-                    effect.lock()->ClearFlags(::Effect::System::ELEMENT_ACTIVE);
+                    effect.lock()->Deactivate();
                 }
                 effect = m_player->m_effect->LaunchEffectFollowingNode(
                     PlayerMotion::NODE_PLAYER, s_barrierEntries[m_barrierKind].effectId);
@@ -190,7 +190,7 @@ void BarrierImpl::EndBarrier() {
         boost::weak_ptr< ::Effect::System::EffectElement> &effect =
             m_player->m_motion->m_effects[PlayerMotion::EFFECT_SLOT_BARRIER];
         if (!effect.expired()) {
-            effect.lock()->SetFlags(::Effect::System::ELEMENT_STOP_REQUESTED);
+            effect.lock()->SetStopRequested();
         }
     }
 
@@ -208,7 +208,7 @@ void BarrierImpl::EndBarrierImmediate() {
         boost::weak_ptr< ::Effect::System::EffectElement> &effect =
             m_player->m_motion->m_effects[PlayerMotion::EFFECT_SLOT_BARRIER];
         if (!effect.expired()) {
-            effect.lock()->ClearFlags(::Effect::System::ELEMENT_ACTIVE);
+            effect.lock()->Deactivate();
         }
     }
     EndBarrier();
@@ -221,8 +221,9 @@ void BarrierImpl::StartInvincibility() {
         m_player->SetUnlimitedBullet(true);
 
         if (!m_player->m_motion->m_effects[PlayerMotion::EFFECT_SLOT_INVINCIBLE].expired()) {
-            m_player->m_motion->m_effects[PlayerMotion::EFFECT_SLOT_INVINCIBLE].lock()->ClearFlags(
-                ::Effect::System::ELEMENT_ACTIVE);
+            m_player->m_motion->m_effects[PlayerMotion::EFFECT_SLOT_INVINCIBLE]
+                .lock()
+                ->Deactivate();
         }
         m_player->m_motion->m_effects[PlayerMotion::EFFECT_SLOT_INVINCIBLE] =
             m_player->m_effect->LaunchEffectFollowingNode(PlayerMotion::NODE_PLAYER,
@@ -240,8 +241,9 @@ void BarrierImpl::StartInvincibility() {
 void BarrierImpl::EndInvincibility() {
     if (m_player->m_motion != 0 &&
         !m_player->m_motion->m_effects[PlayerMotion::EFFECT_SLOT_INVINCIBLE].expired()) {
-        m_player->m_motion->m_effects[PlayerMotion::EFFECT_SLOT_INVINCIBLE].lock()->SetFlags(
-            ::Effect::System::ELEMENT_STOP_REQUESTED);
+        m_player->m_motion->m_effects[PlayerMotion::EFFECT_SLOT_INVINCIBLE]
+            .lock()
+            ->SetStopRequested();
     }
 
     if (m_flags.Test(0)) {

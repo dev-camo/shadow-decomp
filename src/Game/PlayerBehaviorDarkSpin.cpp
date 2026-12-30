@@ -98,9 +98,9 @@ void DarkSpin::Update(float dt) {
 
     if (!m_effect.expired()) {
         if (m_player->IsHidden()) {
-            m_effect.lock()->SetFlags(::Effect::System::ELEMENT_HIDDEN);
+            m_effect.lock()->Hide();
         } else {
-            m_effect.lock()->ClearFlags(::Effect::System::ELEMENT_HIDDEN);
+            m_effect.lock()->Show();
         }
     }
 }

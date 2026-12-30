@@ -179,7 +179,7 @@ void CollisionEffectImpl::PlayOneShot(const Vector3 *position, const Vector3 *di
             GetAngleXY(-*direction, &rotation.x, &rotation.y);
             effect->SetBasePosition(*position);
             effect->SetBaseRotation(rotation);
-            effect->ClearFlags(Effect::System::ELEMENT_PAUSED);
+            effect->Resume();
         }
     }
     m_active = false;
@@ -230,7 +230,7 @@ void CollisionEffectImpl::PlayContinuous(const Vector3 *position, const Vector3 
         GetAngleXY(-*direction, &rotation.x, &rotation.y);
         effect->SetBasePosition(*position);
         effect->SetBaseRotation(rotation);
-        effect->ClearFlags(Effect::System::ELEMENT_PAUSED);
+        effect->Resume();
     }
     m_active = true;
     m_requested = true;

@@ -100,7 +100,7 @@ bool Electric::Impl::FadeOut(float dt) {
 
 void Electric::Impl::StartEffect() {
     if (!m_effect.expired()) {
-        m_effect.lock()->ClearFlags(::Effect::System::ELEMENT_ACTIVE);
+        m_effect.lock()->Deactivate();
     }
     m_effect = m_player->m_effect->LaunchEffect(COMMON_EFFECT_ECHARABALL);
 }

@@ -83,7 +83,7 @@ OmochaoGun::OmochaoGun(const boost::weak_ptr<CharInfo> &owner, Weapon::Kind::Id 
 
 OmochaoGun::~OmochaoGun() {
     if (!m_effect.expired()) {
-        m_effect.lock()->ClearFlags(Effect::System::ELEMENT_ACTIVE);
+        m_effect.lock()->Deactivate();
     }
     if (m_model != 0) {
         delete m_model;
@@ -107,9 +107,9 @@ void OmochaoGun::Update(float dt) {
     }
     if (!m_effect.expired()) {
         if (m_hidden) {
-            m_effect.lock()->SetFlags(Effect::System::ELEMENT_HIDDEN);
+            m_effect.lock()->Hide();
         } else {
-            m_effect.lock()->ClearFlags(Effect::System::ELEMENT_HIDDEN);
+            m_effect.lock()->Show();
         }
     }
 }
@@ -144,7 +144,7 @@ float OmochaoGun::Shoot(const Vector3 &shooterVelocity, const Vector3 &target) {
 
 void OmochaoGun::RefreshEffect() {
     if (!m_effect.expired()) {
-        m_effect.lock()->ClearFlags(Effect::System::ELEMENT_ACTIVE);
+        m_effect.lock()->Deactivate();
     }
     m_effect = Weapon::PlayEffectFollowing(m_model->GetFrameMatrix(0), COMMON_EFFECT_SPCL_BL_CHAO2,
                                            m_owner);

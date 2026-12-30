@@ -23,7 +23,7 @@ boost::weak_ptr<EffectElement> Launcher::LaunchFollowingMatrix(const Matrix34 *m
 
     if (effect.get() != 0) {
         effect->SetMatrixSource(matrix);
-        effect->ClearFlags(Effect::System::ELEMENT_PAUSED);
+        effect->Resume();
 
         if (timeScale != 0) {
             effect->SetTimeScaleSource(timeScale);
@@ -45,7 +45,7 @@ boost::weak_ptr<EffectElement> Launcher::LaunchFollowingTransform(const Vector3 
     if (effect.get() != 0) {
         effect->SetTranslationSource(translation);
         effect->SetRotationSource(rotation);
-        effect->ClearFlags(Effect::System::ELEMENT_PAUSED);
+        effect->Resume();
 
         if (timeScale != 0) {
             effect->SetTimeScaleSource(timeScale);
@@ -63,7 +63,7 @@ boost::weak_ptr<EffectElement> Launcher::Launch(int id, const float *timeScale) 
     boost::shared_ptr<EffectElement> effect(result.lock());
 
     if (effect.get() != 0) {
-        effect->ClearFlags(Effect::System::ELEMENT_PAUSED);
+        effect->Resume();
 
         if (timeScale != 0) {
             effect->SetTimeScaleSource(timeScale);
@@ -83,7 +83,7 @@ boost::weak_ptr<EffectElement> Launcher::LaunchAtMatrix(const Matrix34 *matrix, 
 
     if (effect.get() != 0) {
         effect->SetBaseMatrix(*matrix);
-        effect->ClearFlags(Effect::System::ELEMENT_PAUSED);
+        effect->Resume();
 
         if (timeScale != 0) {
             effect->SetTimeScaleSource(timeScale);
@@ -105,7 +105,7 @@ boost::weak_ptr<EffectElement> Launcher::LaunchAtRotation(const Vector3 *positio
     if (effect.get() != 0) {
         effect->SetBasePosition(*position);
         effect->SetBaseRotation(Vector3(rotation->x, rotation->y, 0.0f));
-        effect->ClearFlags(Effect::System::ELEMENT_PAUSED);
+        effect->Resume();
 
         if (timeScale != 0) {
             effect->SetTimeScaleSource(timeScale);
@@ -129,7 +129,7 @@ boost::weak_ptr<EffectElement> Launcher::LaunchAtDirection(const Vector3 *positi
 
         effect->SetBasePosition(*position);
         effect->SetBaseRotation(Vector3(angles.x, angles.y, 0.0f));
-        effect->ClearFlags(Effect::System::ELEMENT_PAUSED);
+        effect->Resume();
 
         if (timeScale != 0) {
             effect->SetTimeScaleSource(timeScale);

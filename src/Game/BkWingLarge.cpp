@@ -128,7 +128,7 @@ BkWingLargeAirCutter::BkWingLargeAirCutter(const FlyingObjectParams &params,
 BkWingLargeAirCutter::~BkWingLargeAirCutter() {
     boost::shared_ptr<Effect::System::EffectElement> effect = m_effect.lock();
     if (effect) {
-        effect->ClearFlags(Effect::System::ELEMENT_ACTIVE);
+        effect->Deactivate();
         // The trail follows these angles. The last effect uses them as a direction.
         LaunchEnemyEffectAtDirection(m_position, &m_effectAngles, COMMON_EFFECT_BKWINGCUTTER_B);
     }

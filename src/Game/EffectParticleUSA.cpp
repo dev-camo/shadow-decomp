@@ -28,7 +28,7 @@ EffectParticleUSA::EffectParticleUSA(::Effect::System::EffectElementDefinition *
     : ::Effect::RW3::EffectParticleRW3(definition, info, manager) {
     m_size -= sizeof(::Effect::RW3::EffectParticleRW3);
     m_size += sizeof(EffectParticleUSA);
-    if ((m_flags & ::Effect::System::ELEMENT_ACTIVE) == 0) {
+    if (!IsActive()) {
         return;
     }
     const ::Effect::System::EffectParticleDefinition *data =
@@ -84,8 +84,7 @@ EffectParticleUSA::~EffectParticleUSA() {}
  * clears COMMAND_GLARE_CHANGED. When inactive or paused, COMMAND_GLARE_CHANGED stays pending. */
 void EffectParticleUSA::Update(float dt) {
     ::Effect::RW3::EffectParticleRW3::Update(dt);
-    if ((m_flags & ::Effect::System::ELEMENT_ACTIVE) != 0 &&
-        (m_flags & ::Effect::System::ELEMENT_PAUSED) == 0) {
+    if (IsActive() && !IsPaused()) {
         if ((m_commandFlags & ::Effect::System::COMMAND_GLARE_CHANGED) != 0) {
             if ((m_commandFlags & ::Effect::System::COMMAND_GLARE_ENABLED) != 0) {
                 if (m_renderGroup != ::Effect::System::RENDER_GROUP_GLARE) {
@@ -113,7 +112,7 @@ EffectParticle3DUSA::EffectParticle3DUSA(::Effect::System::EffectElementDefiniti
       m_materialParamSet(0) {
     m_size -= sizeof(::Effect::RW3::EffectParticle3DRW3);
     m_size += sizeof(EffectParticle3DUSA);
-    if ((m_flags & ::Effect::System::ELEMENT_ACTIVE) == 0) {
+    if (!IsActive()) {
         return;
     }
     const ::Effect::System::EffectParticle3DDefinition *data =
@@ -190,8 +189,7 @@ EffectParticle3DUSA::~EffectParticle3DUSA() {
  * particles of the exec-unit list. */
 void EffectParticle3DUSA::Update(float deltaTime) {
     ::Effect::RW3::EffectParticle3DRW3::Update(deltaTime);
-    if ((m_flags & ::Effect::System::ELEMENT_ACTIVE) != 0 &&
-        (m_flags & ::Effect::System::ELEMENT_PAUSED) == 0) {
+    if (IsActive() && !IsPaused()) {
         if (m_clump != 0) {
             ::Effect::System::EffectParticleExecUnit *unit = m_head;
             for (int i = 0; i < m_maxCount; i++) {

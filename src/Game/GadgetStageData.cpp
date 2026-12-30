@@ -96,7 +96,7 @@ boost::weak_ptr<EffectElement> PlayStageEffect(const Vector3 *position, const Ve
         rotation.z = 0.0f;
         effect->SetBasePosition(*position);
         effect->SetBaseRotation(rotation);
-        effect->ClearFlags(Effect::System::ELEMENT_PAUSED);
+        effect->Resume();
     }
 
     return result;
@@ -113,7 +113,7 @@ boost::weak_ptr<EffectElement> PlayStageEffect(const Vector3 *position, const An
     if (effect.get() != 0) {
         effect->SetBasePosition(*position);
         effect->SetBaseRotation(Vector3(rotation->x, rotation->y, rotation->z));
-        effect->ClearFlags(Effect::System::ELEMENT_PAUSED);
+        effect->Resume();
     }
 
     return result;
@@ -128,7 +128,7 @@ boost::weak_ptr<EffectElement> PlayStageEffect(const Matrix34 &matrix, int id) {
 
     if (effect.get() != 0) {
         effect->SetBaseMatrix(matrix);
-        effect->ClearFlags(Effect::System::ELEMENT_PAUSED);
+        effect->Resume();
     }
 
     return result;

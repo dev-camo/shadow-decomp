@@ -107,9 +107,9 @@ void Fall::Update(float dt) {
 
     if (!m_effect.expired()) {
         if (m_player->IsHidden()) {
-            m_effect.lock()->SetFlags(::Effect::System::ELEMENT_HIDDEN);
+            m_effect.lock()->Hide();
         } else {
-            m_effect.lock()->ClearFlags(::Effect::System::ELEMENT_HIDDEN);
+            m_effect.lock()->Show();
         }
     }
 
@@ -147,7 +147,7 @@ void Fall::StopAttack() {
         m_player->m_status.Reset(PlayerStatus::BehaviorAttack);
         m_player->m_attack->End();
         if (!m_effect.expired()) {
-            m_effect.lock()->ClearFlags(::Effect::System::ELEMENT_ACTIVE);
+            m_effect.lock()->Deactivate();
             m_effect.reset();
         }
     }

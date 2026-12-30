@@ -476,21 +476,21 @@ Sight::Sight(const Vector3 *position) {
 
 Sight::~Sight() {
     if (boost::shared_ptr<EffectElement> effect = m_effect.lock()) {
-        effect->ClearFlags(Effect::System::ELEMENT_ACTIVE);
+        effect->Deactivate();
     }
     m_effect.reset();
 }
 
 void Sight::Hide() {
     if (boost::shared_ptr<EffectElement> effect = m_effect.lock()) {
-        effect->SetFlags(Effect::System::ELEMENT_HIDDEN);
+        effect->Hide();
     }
     m_flags.Set(FLAG_HIDDEN);
 }
 
 void Sight::Show() {
     if (boost::shared_ptr<EffectElement> effect = m_effect.lock()) {
-        effect->ClearFlags(Effect::System::ELEMENT_HIDDEN);
+        effect->Show();
     }
     m_flags.Reset(FLAG_HIDDEN);
 }
@@ -511,7 +511,7 @@ void Sight::SetSearchEffect() {
 
 void Sight::SetEffect(int id) {
     if (boost::shared_ptr<EffectElement> effect = m_effect.lock()) {
-        effect->ClearFlags(Effect::System::ELEMENT_ACTIVE);
+        effect->Deactivate();
     }
     m_effect.reset();
 

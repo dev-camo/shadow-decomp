@@ -271,7 +271,7 @@ void Laser::UpdateEffect() {
     boost::shared_ptr<EffectElement> effect(m_effect.lock());
 
     if (effect.get() != 0) {
-        if (!effect->HasFlags(Effect::System::ELEMENT_ACTIVE)) {
+        if (!effect->IsActive()) {
             m_effect.reset();
         } else {
             effect->SetBasePosition(m_motion.position);

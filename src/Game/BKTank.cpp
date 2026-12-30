@@ -130,7 +130,7 @@ void SetBKTank::Finalize() {
     for (int i = 0; i < EFFECT_COUNT; i++) {
         effect = m_effects[i].lock();
         if (effect.get() != 0) {
-            effect->ClearFlags(Effect::System::ELEMENT_ACTIVE);
+            effect->Deactivate();
             effect.reset();
         }
     }
@@ -265,12 +265,12 @@ void SetBKTank::Update(float dt) {
 
         stopped = m_effects[EFFECT_ALWAYS].lock();
         if (stopped.get() != 0) {
-            stopped->ClearFlags(Effect::System::ELEMENT_ACTIVE);
+            stopped->Deactivate();
             stopped.reset();
         }
         stopped = m_effects[EFFECT_MOVING].lock();
         if (stopped.get() != 0) {
-            stopped->ClearFlags(Effect::System::ELEMENT_ACTIVE);
+            stopped->Deactivate();
             stopped.reset();
         }
     } else if (m_speedExceeded) {
@@ -297,7 +297,7 @@ void SetBKTank::Update(float dt) {
 
             stopped = m_effects[EFFECT_ALWAYS].lock();
             if (stopped.get() != 0) {
-                stopped->ClearFlags(Effect::System::ELEMENT_ACTIVE);
+                stopped->Deactivate();
                 stopped.reset();
             }
         }
@@ -313,7 +313,7 @@ void SetBKTank::Update(float dt) {
             boost::shared_ptr<EffectElement> stopped = m_effects[EFFECT_HOVER].lock();
 
             if (stopped.get() != 0) {
-                stopped->ClearFlags(Effect::System::ELEMENT_ACTIVE);
+                stopped->Deactivate();
                 stopped.reset();
             }
             AudioManager::Instance()->Play(SE_Z1090_WARPHOLE, &m_charInfo->m_position, 0,
@@ -329,7 +329,7 @@ void SetBKTank::Update(float dt) {
         boost::shared_ptr<EffectElement> stopped = m_effects[EFFECT_MOVING].lock();
 
         if (stopped.get() != 0) {
-            stopped->ClearFlags(Effect::System::ELEMENT_ACTIVE);
+            stopped->Deactivate();
             stopped.reset();
         }
     }
@@ -502,17 +502,17 @@ void SetBKTank::SetStage(Stage stage) {
 
         effect = m_effects[EFFECT_MOVING].lock();
         if (effect.get() != 0) {
-            effect->ClearFlags(Effect::System::ELEMENT_ACTIVE);
+            effect->Deactivate();
             effect.reset();
         }
         effect = m_effects[EFFECT_HOVER].lock();
         if (effect.get() != 0) {
-            effect->ClearFlags(Effect::System::ELEMENT_ACTIVE);
+            effect->Deactivate();
             effect.reset();
         }
         effect = m_effects[EFFECT_ALWAYS].lock();
         if (effect.get() != 0) {
-            effect->ClearFlags(Effect::System::ELEMENT_ACTIVE);
+            effect->Deactivate();
             effect.reset();
         }
         Vibration::StartWithPos(8, &m_charInfo->m_position, Vibration::PAD_ALL);

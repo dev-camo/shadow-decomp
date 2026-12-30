@@ -34,10 +34,10 @@ Head::Head(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon, Matrix3
  * non-null then). */
 Head::~Head() {
     if (!m_headEffect.expired()) {
-        m_headEffect.lock()->ClearFlags(::Effect::System::ELEMENT_ACTIVE);
+        m_headEffect.lock()->Deactivate();
     }
     if (!m_chargeEffect.expired()) {
-        m_chargeEffect.lock()->ClearFlags(::Effect::System::ELEMENT_ACTIVE);
+        m_chargeEffect.lock()->Deactivate();
     }
 }
 

@@ -86,7 +86,7 @@ GunLift::~GunLift() {
         boost::shared_ptr<EffectElement> effect = m_effect.lock();
 
         if (effect) {
-            effect->ClearFlags(Effect::System::ELEMENT_ACTIVE);
+            effect->Deactivate();
         }
     }
     m_effect.reset();
@@ -259,7 +259,7 @@ void GunLift::StopDriving() {
         boost::shared_ptr<EffectElement> effect = m_effect.lock();
 
         if (effect) {
-            effect->ClearFlags(Effect::System::ELEMENT_ACTIVE);
+            effect->Deactivate();
         }
     }
     m_effect.reset();
@@ -390,14 +390,14 @@ void GunLift::Update(float dt) {
                 Matrix34 matrix(m_gunMatrix);
 
                 SetTranslation(&matrix, result.m_position);
-                effect->ClearFlags(Effect::System::ELEMENT_HIDDEN);
+                effect->Show();
                 effect->SetBaseMatrix(matrix);
             }
         } else {
             boost::shared_ptr<EffectElement> effect = m_effect.lock();
 
             if (effect) {
-                effect->SetFlags(Effect::System::ELEMENT_HIDDEN);
+                effect->Hide();
             }
         }
 
