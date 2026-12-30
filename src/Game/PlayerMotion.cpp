@@ -12,7 +12,7 @@
 #include "Game/PlayerWeaponBase.h"
 #include "Game/SoundBase.h"
 #include "Game/WeaponBase.h"
-#include "Game/fn_80411714_resource_groups.h"
+#include "Game/MotionPack.h"
 #include "Game/MotionControl.h"
 #include <cstring>
 
@@ -316,11 +316,11 @@ void PlayerMotion::SetMotionProgress(float progress) {
     MotionRange range;
     if (m_currentMotions[1] >= 0) {
         for (int i = 0; i < 2; ++i) {
-            MotionResourceGetRange(&range, static_cast<unsigned short>(m_currentMotions[1 - i]));
+            MotionGetRange(&range, static_cast<unsigned short>(m_currentMotions[1 - i]));
             stMtnRequestCurrentFrame(
                 m_playWork, i, progress * (range.endFrame - range.startFrame) + range.startFrame);
         }
-    } else if (MotionResourceGetRange(&range, static_cast<unsigned short>(m_currentMotions[0]))) {
+    } else if (MotionGetRange(&range, static_cast<unsigned short>(m_currentMotions[0]))) {
         stMtnRequestCurrentFrame(m_playWork, 0,
                                  progress * (range.endFrame - range.startFrame) + range.startFrame);
     }
@@ -334,8 +334,8 @@ float PlayerMotion::CalcFrameSpeed() {
         /* A failed lookup leaves its range untouched; both original calls are unchecked. */
         MotionRange range0;
         MotionRange range1;
-        MotionResourceGetRange(&range1, static_cast<unsigned short>(m_currentMotions[1]));
-        MotionResourceGetRange(&range0, static_cast<unsigned short>(m_currentMotions[0]));
+        MotionGetRange(&range1, static_cast<unsigned short>(m_currentMotions[1]));
+        MotionGetRange(&range0, static_cast<unsigned short>(m_currentMotions[0]));
         float length0 = range0.endFrame - range0.startFrame;
         float length1 = range1.endFrame - range1.startFrame;
         float ratio = length0 / length1;

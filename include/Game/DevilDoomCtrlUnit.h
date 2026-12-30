@@ -316,7 +316,7 @@ class DevilDoomCtrlUnit_DoomsEye : public DevilDoomCtrlUnit {
     /* 0x0C */ _stMtnPlayWork *m_motion;
     /* 0x10 */ RpClump *m_clump;
     /* 0x14 */ MotionBinding *m_motionBinding;
-    /* Start frame of the motion (MotionResourceGetRange). */
+    /* Start frame of the motion (MotionGetRange). */
     /* 0x18 */ float m_startFrame;
 };
 CHECK_SIZEOF(DevilDoomCtrlUnit_DoomsEye, 0x2C);

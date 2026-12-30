@@ -17,7 +17,7 @@
 #include "Game/EventPackList.h"
 #include "Game/PjsEventActionEffect.h"
 #include "Game/SetClumpWorld.h"
-#include "Game/fn_80411714_resource_groups.h"
+#include "Game/MotionPack.h"
 #include "Game/MotionSystem.h"
 #include "Game/GamePeripheral.h"
 #include "Game/TTextureChange.h"
@@ -79,7 +79,7 @@ void TPjsEventActionModelMotion::ReleaseClones() {
             }
         }
         if (m_clones[i].currentCut >= 0) {
-            MotionResourceUnloadGroup(m_clones[i].motionId);
+            MotionUnload(m_clones[i].motionId);
             m_clones[i].currentCut = -1;
         }
         for (int j = 0; j < CUT_MAX; j++) {
@@ -115,7 +115,7 @@ void TPjsEventActionModelMotion::ReleaseMotion() {
         }
     }
     if (m_motion.currentCut >= 0) {
-        MotionResourceUnloadGroup(m_motion.motionId);
+        MotionUnload(m_motion.motionId);
         m_motion.currentCut = -1;
     }
     for (int i = 0; i < CUT_MAX; i++) {
@@ -359,10 +359,10 @@ bool TPjsEventActionModelMotion::IsLoading() {
 void TPjsEventActionModelMotion::SwitchMotions() {
     if (m_motion.playWork != 0 && m_motion.currentCut != TPjsEventActionData::s_cut) {
         if (m_motion.motionData[TPjsEventActionData::s_cut] != 0) {
-            s32 motionId = MotionResourceLoadItem(m_motion.motionData[TPjsEventActionData::s_cut],
-                                                  m_name, FreeMemory, 0);
+            s32 motionId = MotionLoadData(m_motion.motionData[TPjsEventActionData::s_cut], m_name,
+                                          FreeMemory, 0);
             if (m_motion.currentCut >= 0) {
-                MotionResourceUnloadGroup(m_motion.motionId);
+                MotionUnload(m_motion.motionId);
                 m_motion.currentCut = -1;
             }
             m_motion.motionId = motionId;
@@ -376,12 +376,12 @@ void TPjsEventActionModelMotion::SwitchMotions() {
         if (m_clones[i].clump != 0 && m_clones[i].playWork != 0 &&
             m_clones[i].currentCut != TPjsEventActionData::s_cut) {
             if (m_clones[i].motionId >= 0) {
-                MotionResourceUnloadGroup(m_clones[i].motionId);
+                MotionUnload(m_clones[i].motionId);
                 m_clones[i].motionId = -1;
             }
             m_clones[i].motionId =
-                MotionResourceLoadItem(m_clones[i].motionData[TPjsEventActionData::s_cut],
-                                       m_clones[i].motionName, FreeMemory, 0);
+                MotionLoadData(m_clones[i].motionData[TPjsEventActionData::s_cut],
+                               m_clones[i].motionName, FreeMemory, 0);
             m_clones[i].motionData[TPjsEventActionData::s_cut] = 0;
             m_clones[i].currentCut = TPjsEventActionData::s_cut;
             stMtnSetPositionAndRotation(m_clones[i].playWork, &TPjsEventActionData::s_totalCenter,

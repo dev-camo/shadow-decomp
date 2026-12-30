@@ -15,7 +15,7 @@
 #include "Game/ClumpUtility.h"
 #include "Game/ResourceRequest.h"
 #include "Game/Bone.h"
-#include "Game/fn_80411714_resource_groups.h"
+#include "Game/MotionPack.h"
 #include "rw/rpdmorph.h"
 #include "rw/rpmatfx.h"
 #include "rw/rpuvanim.h"
@@ -394,12 +394,12 @@ bool ResourceOneFileReq::LoadFiles(TOneFile *file) {
             m_records[i].data = file->OneFileLoadData(index, NULL, NULL);
             m_records[i].type = Record::TYPE_MTN_MTP;
             m_records[i].motionId =
-                MotionResourceLoadItem(m_records[i].data, m_records[i].name, FreeMotionData, 1);
+                MotionLoadData(m_records[i].data, m_records[i].name, FreeMotionData, 1);
             m_records[i].size = entry->size;
         } else if (nFileName::CheckFileExt(entry->name, ".MTP")) {
             m_records[i].data = file->OneFileLoadData(index, NULL, NULL);
             m_records[i].type = Record::TYPE_MTN_MTP;
-            m_records[i].motionId = MotionResourceLoadGroup(m_records[i].data, FreeMotionData, 1);
+            m_records[i].motionId = MotionLoadPack(m_records[i].data, FreeMotionData, 1);
             m_records[i].size = entry->size;
         } else if (nFileName::CheckFileExt(entry->name, ".UVA")) {
             RtDict *uvAnimations = file->OneFileLoadUVAnim(index, NULL, NULL);
@@ -497,7 +497,7 @@ bool ResourceOneFileReq::UnloadFiles() {
             BoneUnload(m_records[i].boneId);
             break;
         case Record::TYPE_MTN_MTP:
-            MotionResourceUnloadGroup(m_records[i].motionId);
+            MotionUnload(m_records[i].motionId);
             break;
         case Record::TYPE_DFF: {
             RpWorld *world = RpClumpGetWorld(static_cast<RpClump *>(m_records[i].data));
