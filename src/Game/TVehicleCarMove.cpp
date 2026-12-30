@@ -6,14 +6,6 @@
  * starts with the type names of TNumEdit.h, which the first one includes through GadgetTypeInfo.h,
  * the axes (USA (GUPE8P) 0x804CE3C4) and the zero templates of ToRwV3d.h (0x804CE3E8), and the type
  * names of CharaColliBase.h follow them. */
-/* Not matching, in the data: the original's .rodata, .data and .sdata end with the type names, type
- * records and tables of Sonicteam::Gindows::Utility::VariableEditor::VariableBasic<float>,
- * Sonicteam::Gindows::Object, Sonicteam::Gindows::Utility::VariableEditor::Variable and
- * boost::bad_function_call (USA (GUPE8P) .rodata 0x804CE738-0x804CE840, .data
- * 0x8053BE84-0x8053BF10, .sdata 0x805E85F0-0x805E8610), whose code is not in the game: this file
- * does not produce them. The tables of the shared-pointer counters and exceptions before them hold
- * zeros in the game where this build has the entries, as for other files' copies the linker did not
- * keep. */
 #include "Game/TVehicleCarMove.h"
 #include "Game/TVehicleCar.h"
 #include "Game/FrameRotationAxes.h"

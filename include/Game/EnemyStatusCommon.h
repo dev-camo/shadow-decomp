@@ -84,7 +84,9 @@ class EnemyCharaColliModule : public EnemyReferer {
     /* 0x0C */ CallbackSlot<void, EnemyColliDetectArgs &> m_detectCallback;
 
   private:
-    // Declared only, as in C++03: the class is not copied.
+    // This also prevents copying the enclosing EnemyStatusCommon. A memberwise copy
+    // would leave the attack callbacks bound to the old module and m_detectCallback
+    // bound to the old status object. The original declarations are unknown.
     EnemyCharaColliModule(const EnemyCharaColliModule &);
     EnemyCharaColliModule &operator=(const EnemyCharaColliModule &);
 };
@@ -351,12 +353,6 @@ class EnemyStatusCommon : public virtual EnemyReferer, public EnemyStatFunc {
     /* 0x90 */ FlagHistory m_deadFlag;
     // TakeDamage adds one second per positive hit. BeginStatusUpdate counts down to zero.
     /* 0x94 */ float m_damageTimer;
-
-  private:
-    // Not copyable while the shared owner at 0x64 is stored as bytes (declared only, as in
-    // C++03).
-    EnemyStatusCommon(const EnemyStatusCommon &);
-    EnemyStatusCommon &operator=(const EnemyStatusCommon &);
 };
 CHECK_SIZEOF(EnemyStatusCommon, 0x9C);
 
