@@ -48,6 +48,10 @@ class EffectShimmer : public EffectElement {
     /* 0x14C */ EffectCommandExec *m_commandHead;
     /* 0x150 */ EffectCommandExec *m_commandTail;
     /* 0x154 */ EffectPool *m_commandPool;
+
+  private:
+    /* Member function in the North American Xbox release (0x38ED10); name inferred. */
+    void UpdateCommands(float deltaTime);
 };
 CHECK_SIZEOF(EffectShimmer, 0x158);
 

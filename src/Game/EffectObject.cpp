@@ -13,18 +13,16 @@ EffectObject::EffectObject(EffectObjectDefinition *definition, EffectLaunchInfo 
       m_command(0), m_commandHead(0), m_commandTail(0), m_pool(0) {
     m_size -= sizeof(EffectElement);
     m_size += sizeof(EffectObject);
-    if (!(m_flags & ELEMENT_ACTIVE)) {
+    if (!IsActive()) {
         return;
     }
     m_definitionFlags = definition->flags;
     m_pool = new EffectPool(sizeof(EffCmdVector3Exec), definition->commandCount);
-    if (m_pool == 0 || (definition->commandCount != 0 &&
-                        m_pool->m_blockStride * (m_pool->m_usedCount + m_pool->m_freeCount) == 0)) {
-        m_flags &= ~ELEMENT_ACTIVE;
+    if (m_pool == 0 || (definition->commandCount != 0 && m_pool->GetBufferSize() == 0)) {
+        Deactivate();
         return;
     }
-    m_size +=
-        m_pool->m_blockStride * (m_pool->m_usedCount + m_pool->m_freeCount) + sizeof(EffectPool);
+    m_size += m_pool->GetTotalSize();
     m_color[0] = (definition->color[0] & 0xFF) << MATERIAL_FRACTION_BITS;
     m_color[1] = (definition->color[1] & 0xFF) << MATERIAL_FRACTION_BITS;
     m_color[2] = (definition->color[2] & 0xFF) << MATERIAL_FRACTION_BITS;
@@ -45,13 +43,38 @@ EffectObject::~EffectObject() {
     }
 }
 
+void EffectObject::UpdateCommands(float deltaTime) {
+    EffectCommandExec *command = m_commandHead;
+    while (command != 0) {
+        if (!command->Update(deltaTime)) {
+            if (command->m_prev != 0) {
+                command->m_prev->m_next = command->m_next;
+            }
+            if (command->m_next != 0) {
+                command->m_next->m_prev = command->m_prev;
+            }
+            if (command == m_commandHead) {
+                m_commandHead = command->m_next;
+            }
+            if (command == m_commandTail) {
+                m_commandTail = command->m_prev;
+            }
+            EffectCommandExec *next = command->m_next;
+            delete command;
+            command = next;
+        } else {
+            command = command->m_next;
+        }
+    }
+}
+
 void EffectObject::ParseCommands() {
     while (m_command != 0) {
         if (m_commandTail != 0 && dynamic_cast<EffCmdWaitExec *>(m_commandTail) != 0) {
             return;
         }
-        EffectCommandExec *command;
-        unsigned int stride;
+        EffectCommandExec *command = 0;
+        unsigned int stride = 0;
         switch (m_command->type) {
         case COMMAND_GLARE_SWITCH:
             command = new EffCmdGlareSWExec(m_command, &m_commandFlags);
@@ -89,13 +112,13 @@ void EffectObject::ParseCommands() {
             command = new EffCmdLoopStartExec(m_command, &m_commandFlags);
             stride = sizeof(EffectLoopStartData);
             ++m_loopDepth;
-            if (m_stoppedLoopDepth != 0 || (m_flags & ELEMENT_STOP_REQUESTED)) {
+            if (m_stoppedLoopDepth != 0 || IsStopRequested()) {
                 ++m_stoppedLoopDepth;
             }
             break;
         case COMMAND_LOOP_END: {
             const EffectCommandData *restart = 0;
-            if (m_stoppedLoopDepth != 0 || (m_flags & ELEMENT_STOP_REQUESTED)) {
+            if (m_stoppedLoopDepth != 0 || IsStopRequested()) {
                 command = new EffCmdLoopEndExec(m_command, &m_commandFlags, m_commandTail, 0);
                 if (m_stoppedLoopDepth != 0) {
                     --m_stoppedLoopDepth;
@@ -146,15 +169,15 @@ void EffectObject::ParseCommands() {
 }
 
 void EffectObject::Update(float deltaTime) {
-    if (!(m_flags & ELEMENT_ACTIVE)) {
+    if (!IsActive()) {
         return;
     }
-    if (m_flags & ELEMENT_PAUSED) {
+    if (IsPaused()) {
         return;
     }
-    if ((m_flags & ELEMENT_STOP_REQUESTED) &&
+    if (IsStopRequested() &&
         (!(m_definitionFlags & EFFECT_DEF_FINISH_COMMANDS) || m_commandHead == 0)) {
-        m_flags &= ~ELEMENT_ACTIVE;
+        Deactivate();
         return;
     }
     const EffectObjectDefinition *definition =
@@ -163,36 +186,14 @@ void EffectObject::Update(float deltaTime) {
         m_elapsed += deltaTime;
     }
     if (!(m_definitionFlags & EFFECT_DEF_INFINITE_DURATION) &&
-        m_elapsed > 0.0001f + definition->duration) {
-        m_flags &= ~ELEMENT_ACTIVE;
+        m_elapsed > definition->duration + 0.0001f) {
+        Deactivate();
         return;
     }
     EffectSystem::GetInstance()->SetPool(m_pool);
     ParseCommands();
     if (!(m_commandFlags & COMMAND_STOP_REQUESTED)) {
-        EffectCommandExec *next;
-        EffectCommandExec *command = m_commandHead;
-        while (command != 0) {
-            if (!command->Update(deltaTime)) {
-                if (command->m_prev != 0) {
-                    command->m_prev->m_next = command->m_next;
-                }
-                if (command->m_next != 0) {
-                    command->m_next->m_prev = command->m_prev;
-                }
-                if (command == m_commandHead) {
-                    m_commandHead = command->m_next;
-                }
-                if (command == m_commandTail) {
-                    m_commandTail = command->m_prev;
-                }
-                next = command->m_next;
-                delete command;
-                command = next;
-            } else {
-                command = command->m_next;
-            }
-        }
+        UpdateCommands(deltaTime);
     }
     if (m_commandFlags & COMMAND_STOP_REQUESTED) {
         m_flags &= ~ELEMENT_ACTIVE;

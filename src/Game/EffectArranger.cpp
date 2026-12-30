@@ -7,17 +7,6 @@
 namespace Effect {
 namespace System {
 
-/* Inferred predicate: whether a command list still contains a launch. */
-static inline bool HasLaunchCommand(EffectCommandExec *command) {
-    for (; command != 0; command = command->m_next) {
-        if (command->m_command->type == COMMAND_LAUNCH ||
-            command->m_command->type == COMMAND_TIMED_LAUNCH) {
-            return true;
-        }
-    }
-    return false;
-}
-
 EffectArranger::EffectArranger(EffectArrangerDefinition *definition, EffectLaunchInfo *info,
                                EffectManager *manager)
     : EffectElement(definition, info, manager), m_commandFlags(0), m_definitionFlags(0),
@@ -25,33 +14,24 @@ EffectArranger::EffectArranger(EffectArrangerDefinition *definition, EffectLaunc
       m_launchPool(0) {
     m_size -= sizeof(EffectElement);
     m_size += sizeof(EffectArranger);
-    if ((m_flags & ELEMENT_ACTIVE) == 0) {
+    if (!IsActive()) {
         return;
     }
     m_definitionFlags = definition->flags;
     m_commandPool = new EffectPool(0x30, definition->commandCount);
     if (m_commandPool == 0 ||
-        (definition->commandCount != 0 &&
-         m_commandPool->m_blockStride * (m_commandPool->m_usedCount + m_commandPool->m_freeCount) ==
-             0)) {
-        m_flags &= ~ELEMENT_ACTIVE;
+        (definition->commandCount != 0 && m_commandPool->GetBufferSize() == 0)) {
+        Deactivate();
         return;
     }
-    m_size +=
-        m_commandPool->m_blockStride * (m_commandPool->m_usedCount + m_commandPool->m_freeCount) +
-        sizeof(EffectPool);
+    m_size += m_commandPool->GetTotalSize();
     m_launchPool = new EffectPool(0x80, definition->launchCount);
-    if (m_launchPool == 0 ||
-        (definition->launchCount != 0 &&
-         m_launchPool->m_blockStride * (m_launchPool->m_usedCount + m_launchPool->m_freeCount) ==
-             0)) {
-        m_flags &= ~ELEMENT_ACTIVE;
+    if (m_launchPool == 0 || (definition->launchCount != 0 && m_launchPool->GetBufferSize() == 0)) {
+        Deactivate();
         return;
     }
     /* The original accounts for the command pool again here. */
-    m_size +=
-        m_commandPool->m_blockStride * (m_commandPool->m_usedCount + m_commandPool->m_freeCount) +
-        sizeof(EffectPool);
+    m_size += m_commandPool->GetTotalSize();
     m_command = definition->command;
 }
 
@@ -77,6 +57,68 @@ EffectArranger::~EffectArranger() {
     }
 }
 
+void EffectArranger::UpdateCommands(float deltaTime) {
+    EffectSystem::GetInstance()->SetPool(m_commandPool);
+    EffectCommandExec *command = m_commandHead;
+    while (command != 0) {
+        if (command->m_command->type == COMMAND_LAUNCH ||
+            command->m_command->type == COMMAND_TIMED_LAUNCH) {
+            command = command->m_next;
+            continue;
+        }
+        if (!command->Update(deltaTime)) {
+            if (command->m_prev != 0) {
+                command->m_prev->m_next = command->m_next;
+            }
+            if (command->m_next != 0) {
+                command->m_next->m_prev = command->m_prev;
+            }
+            if (command == m_commandHead) {
+                m_commandHead = command->m_next;
+            }
+            if (command == m_commandTail) {
+                m_commandTail = command->m_prev;
+            }
+            EffectCommandExec *next = command->m_next;
+            delete command;
+            command = next;
+        } else {
+            command = command->m_next;
+        }
+    }
+}
+
+void EffectArranger::UpdateLaunchCommands(float deltaTime) {
+    EffectSystem::GetInstance()->SetPool(m_launchPool);
+    EffectCommandExec *command = m_commandHead;
+    while (command != 0) {
+        if (command->m_command->type != COMMAND_LAUNCH &&
+            command->m_command->type != COMMAND_TIMED_LAUNCH) {
+            command = command->m_next;
+            continue;
+        }
+        if (!command->Update(deltaTime)) {
+            if (command->m_prev != 0) {
+                command->m_prev->m_next = command->m_next;
+            }
+            if (command->m_next != 0) {
+                command->m_next->m_prev = command->m_prev;
+            }
+            if (command == m_commandHead) {
+                m_commandHead = command->m_next;
+            }
+            if (command == m_commandTail) {
+                m_commandTail = command->m_prev;
+            }
+            EffectCommandExec *next = command->m_next;
+            delete command;
+            command = next;
+        } else {
+            command = command->m_next;
+        }
+    }
+}
+
 void EffectArranger::ParseCommands() {
     EffectSystem::GetInstance()->SetPool(m_commandPool);
     while (m_command != 0) {
@@ -84,7 +126,7 @@ void EffectArranger::ParseCommands() {
             return;
         }
         EffectCommandExec *command = 0;
-        unsigned int stride;
+        unsigned int stride = 0;
         switch (m_command->type) {
         case COMMAND_3D_POSITION:
             command = new EffCmd3DPosExec(m_command, &m_commandFlags, &m_translation);
@@ -110,13 +152,13 @@ void EffectArranger::ParseCommands() {
             command = new EffCmdLoopStartExec(m_command, &m_commandFlags);
             stride = sizeof(EffectLoopStartData);
             ++m_loopDepth;
-            if (m_stoppedLoopDepth != 0 || (m_flags & ELEMENT_STOP_REQUESTED) != 0) {
+            if (m_stoppedLoopDepth != 0 || IsStopRequested()) {
                 ++m_stoppedLoopDepth;
             }
             break;
         case COMMAND_LOOP_END: {
             const EffectCommandData *restart = 0;
-            if (m_stoppedLoopDepth != 0 || (m_flags & ELEMENT_STOP_REQUESTED) != 0) {
+            if (m_stoppedLoopDepth != 0 || IsStopRequested()) {
                 command = new EffCmdLoopEndExec(m_command, &m_commandFlags, m_commandTail, 0);
                 if (m_stoppedLoopDepth != 0) {
                     --m_stoppedLoopDepth;
@@ -139,8 +181,7 @@ void EffectArranger::ParseCommands() {
             stride = COMMAND_CALLBACK_STRIDE;
             break;
         case COMMAND_LAUNCH:
-            if ((m_flags & ELEMENT_STOP_REQUESTED) == 0 ||
-                (m_definitionFlags & EFFECT_DEF_FINISH_COMMANDS) != 0) {
+            if (!IsStopRequested() || (m_definitionFlags & EFFECT_DEF_FINISH_COMMANDS) != 0) {
                 EffectSystem::GetInstance()->SetPool(m_launchPool);
                 command =
                     new EffCmdLaunchExec(m_command, &m_commandFlags, m_manager, m_launchInfo, this);
@@ -149,8 +190,7 @@ void EffectArranger::ParseCommands() {
             stride = sizeof(EffectLaunchData);
             break;
         case COMMAND_TIMED_LAUNCH:
-            if ((m_flags & ELEMENT_STOP_REQUESTED) == 0 ||
-                (m_definitionFlags & EFFECT_DEF_FINISH_COMMANDS) != 0) {
+            if (!IsStopRequested() || (m_definitionFlags & EFFECT_DEF_FINISH_COMMANDS) != 0) {
                 EffectSystem::GetInstance()->SetPool(m_launchPool);
                 command =
                     new EffCmdLaunchExec(m_command, &m_commandFlags, m_manager, m_launchInfo, this);
@@ -186,40 +226,24 @@ void EffectArranger::ParseCommands() {
     }
 }
 
+bool EffectArranger::HasLaunchCommand() const {
+    EffectCommandExec *command = m_commandHead;
+    while (command != 0) {
+        if (command->m_command->type == COMMAND_LAUNCH ||
+            command->m_command->type == COMMAND_TIMED_LAUNCH) {
+            return true;
+        }
+        command = command->m_next;
+    }
+    return false;
+}
+
 void EffectArranger::Update(float deltaTime) {
-    if ((m_flags & ELEMENT_ACTIVE) == 0) {
+    if (!IsActive()) {
         return;
     }
-    if ((m_flags & ELEMENT_PAUSED) != 0) {
-        EffectSystem::GetInstance()->SetPool(m_launchPool);
-        EffectCommandExec *next;
-        EffectCommandExec *command = m_commandHead;
-        while (command != 0) {
-            if (command->m_command->type != COMMAND_LAUNCH &&
-                command->m_command->type != COMMAND_TIMED_LAUNCH) {
-                command = command->m_next;
-                continue;
-            }
-            if (!command->Update(deltaTime)) {
-                if (command->m_prev != 0) {
-                    command->m_prev->m_next = command->m_next;
-                }
-                if (command->m_next != 0) {
-                    command->m_next->m_prev = command->m_prev;
-                }
-                if (command == m_commandHead) {
-                    m_commandHead = command->m_next;
-                }
-                if (command == m_commandTail) {
-                    m_commandTail = command->m_prev;
-                }
-                next = command->m_next;
-                delete command;
-                command = next;
-            } else {
-                command = command->m_next;
-            }
-        }
+    if (IsPaused()) {
+        UpdateLaunchCommands(deltaTime);
         return;
     }
     const EffectArrangerDefinition *definition =
@@ -229,80 +253,23 @@ void EffectArranger::Update(float deltaTime) {
     }
     if ((m_definitionFlags & EFFECT_DEF_INFINITE_DURATION) == 0 &&
         m_elapsed > 0.0001f + definition->duration) {
-        m_flags &= ~ELEMENT_ACTIVE;
+        Deactivate();
         return;
     }
     ParseCommands();
     if ((m_commandFlags & COMMAND_STOP_REQUESTED) == 0) {
-        EffectSystem::GetInstance()->SetPool(m_commandPool);
-        EffectCommandExec *next;
-        EffectCommandExec *command = m_commandHead;
-        while (command != 0) {
-            if (command->m_command->type == COMMAND_LAUNCH ||
-                command->m_command->type == COMMAND_TIMED_LAUNCH) {
-                command = command->m_next;
-                continue;
-            }
-            if (!command->Update(deltaTime)) {
-                if (command->m_prev != 0) {
-                    command->m_prev->m_next = command->m_next;
-                }
-                if (command->m_next != 0) {
-                    command->m_next->m_prev = command->m_prev;
-                }
-                if (command == m_commandHead) {
-                    m_commandHead = command->m_next;
-                }
-                if (command == m_commandTail) {
-                    m_commandTail = command->m_prev;
-                }
-                next = command->m_next;
-                delete command;
-                command = next;
-            } else {
-                command = command->m_next;
-            }
-        }
+        UpdateCommands(deltaTime);
     }
     if ((m_commandFlags & COMMAND_STOP_REQUESTED) != 0) {
-        m_flags &= ~ELEMENT_ACTIVE;
+        Deactivate();
         return;
     }
     UpdateTransform(deltaTime);
-    EffectSystem::GetInstance()->SetPool(m_launchPool);
-    EffectCommandExec *next;
-    EffectCommandExec *command = m_commandHead;
-    while (command != 0) {
-        if (command->m_command->type != COMMAND_LAUNCH &&
-            command->m_command->type != COMMAND_TIMED_LAUNCH) {
-            command = command->m_next;
-            continue;
-        }
-        if (!command->Update(deltaTime)) {
-            if (command->m_prev != 0) {
-                command->m_prev->m_next = command->m_next;
-            }
-            if (command->m_next != 0) {
-                command->m_next->m_prev = command->m_prev;
-            }
-            if (command == m_commandHead) {
-                m_commandHead = command->m_next;
-            }
-            if (command == m_commandTail) {
-                m_commandTail = command->m_prev;
-            }
-            next = command->m_next;
-            delete command;
-            command = next;
-        } else {
-            command = command->m_next;
-        }
-    }
-    if ((m_flags & ELEMENT_STOP_REQUESTED) != 0) {
-        bool hasLaunchCommand = HasLaunchCommand(m_commandHead);
-        if (!hasLaunchCommand &&
+    UpdateLaunchCommands(deltaTime);
+    if (IsStopRequested()) {
+        if (!HasLaunchCommand() &&
             ((m_definitionFlags & EFFECT_DEF_FINISH_COMMANDS) == 0 || m_commandHead == 0)) {
-            m_flags &= ~ELEMENT_ACTIVE;
+            Deactivate();
         }
     }
 }
