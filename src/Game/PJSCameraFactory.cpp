@@ -1,14 +1,6 @@
 /* PJSCamera::PJSCameraFactory (described in Game/PJSCameraFactory.h), USA (GUPE8P)
  * 0x801D03FC-0x801D06D8. File name inferred from the class. Definitions are in reverse address
  * order (deferred inlining emits functions last-defined first). */
-/* The constructor addresses the unit's .rodata from its start (USA 0x804CF480), so the whole
- * section stays in the executable: the zero templates of ToRwV3d.h, which
- * CharaColliBaseCharInfo.h includes through RangeBase.h, the type names that
- * CharaColliBaseCharInfo.h produces, the class names of this file and the mode and adjuster names.
- * Matching workaround: nothing here uses CharaColliBaseCharInfo.h's declarations; its stand-in
- * inline function (see that header) emits the two type names. Revisit when the original inline
- * function or a real caller is recovered. */
-#include "Game/CharaColliBaseCharInfo.h"
 #include "Game/PJSCameraFactory.h"
 #include "Game/AdjustCosRot.h"
 #include "Game/AdjustLinerLocal.h"

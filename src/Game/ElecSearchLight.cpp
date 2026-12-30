@@ -6,12 +6,6 @@
  * _1) and its siblings; their managers, invokers and copy functions come from the boost headers. */
 #include <cmath>
 #include <cstdint>
-/* TNumEdit.h and CharaColliBaseCharInfo.h are included only for the RTTI records that their
- * never-called stand-in functions emit (see the Matching workaround notes there); no code in this
- * file uses them. TNumEdit.h comes first, in the order their names appear in the unit's .rodata
- * (alphabetical order would reverse them). */
-#include "Game/TNumEdit.h"
-#include "Game/CharaColliBaseCharInfo.h"
 #include "Game/ElecSearchLight.h"
 #include "Game/AdjustAngle.h"
 #include "Game/AngleConversion.h"

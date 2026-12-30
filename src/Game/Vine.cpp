@@ -6,19 +6,14 @@
  * The vine model's damage callback, the fire ball's collision callback and the blast's callback
  * before a hit are boost::function objects built with boost::bind(&Class::Method, this, _1); their
  * managers, invokers and copy functions come from the boost headers. */
-/* The unit's .rodata starts with what these headers produce, in this order: the type names of
- * TNumEdit.h at USA (GUPE8P) 0x804C1588, the axes of FrameRotationAxes.h at 0x804C15BC, the zero
- * templates of ToRwV3d.h at 0x804C15E0 (CharaColliBaseCharInfo.h includes it through RangeBase.h),
- * the type names of CharaColliBaseCharInfo.h at 0x804C15FC and the zero template of
- * EffectLauncher.h, which GadgetStageData.h includes, at 0x804C166C.
+/* The unit's .rodata starts with the data of these headers, in this order: the type names of
+ * TNumEdit.h (USA (GUPE8P) 0x804C1588), which GadgetTypeInfo.h includes, the axes of
+ * FrameRotationAxes.h (0x804C15BC), and the zero templates of ToRwV3d.h (0x804C15E0) and the type
+ * names of CharaColliBase.h (0x804C15FC), which come with Vine.h.
  * Matching workaround: FrameRotationAxes.h is included only for its axes; nothing here calls its
- * functions. The stand-in inline functions of TNumEdit.h and CharaColliBaseCharInfo.h (see
- * TNumEdit.h) emit the names; revisit when the original inline functions or their real callers are
- * recovered. They also emit four RTTI base lists at the start of this object's .data (+0x00,
- * +0x0C, +0x18, +0x24), which the linker drops. */
-#include "Game/TNumEdit.h"
+ * functions. Revisit when the header from which the original has them is found. */
+#include "Game/GadgetTypeInfo.h"
 #include "Game/FrameRotationAxes.h"
-#include "Game/CharaColliBaseCharInfo.h"
 #include "Game/GadgetCollision.h"
 #include "Game/Vine.h"
 #include "Game/AdjustAngle.h"
@@ -26,7 +21,6 @@
 #include "Game/CharInfo.h"
 #include "Game/DebugDisp.h"
 #include "Game/GadgetStageData.h"
-#include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/MotionSequenceModule.h"
 #include "Game/GadgetUtility.h"

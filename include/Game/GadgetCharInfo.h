@@ -1,7 +1,11 @@
 #ifndef GAME_GADGETCHARINFO_H
 #define GAME_GADGETCHARINFO_H
 
+/* Nothing in this header uses GadgetTypeInfo.h. The include is inferred: ScatteringRing.cpp has no
+ * gadget, but its .data has the RTTI records of GadgetTypeInfo.h, after those of CharaColliBase.h,
+ * and ScatteringRing.h includes CharaColliBase.h and then this header. */
 #include "Game/CharInfo.h"
+#include "Game/GadgetTypeInfo.h"
 #include "Game/ItemKind.h"
 #include "boost/shared_ptr.hpp"
 #include <dolphin/types.h>

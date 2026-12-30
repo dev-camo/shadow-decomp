@@ -8,7 +8,6 @@
 #include "Game/PlayerCharaColli.h"
 #include "Game/AttackWeakList.h"
 #include "Game/CharaColliBase.h"
-#include "Game/CharaColliBaseCharInfo.h"
 #include "Game/CharInfo.h"
 #include "Game/EffectElement.h"
 #include "Game/PlayerBase.h"

@@ -1,13 +1,12 @@
 #ifndef GAME_SETCAMERADATAMANAGER_H
 #define GAME_SETCAMERADATAMANAGER_H
 
+#include "Game/SetCameraData.h"
 #include <dolphin/types.h>
 #include <vector>
 #include "layout_check.h"
 
 namespace PJSCamera {
-
-struct SetCameraData;
 
 /* Loads the set cameras of a stage and keeps them. The names of the class and of RequestFileLoad
  * stand in a text of the game (USA (GUPE8P) 0x804CF0C0). The namespace is inferred from the classes

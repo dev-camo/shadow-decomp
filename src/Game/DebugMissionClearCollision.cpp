@@ -12,9 +12,6 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/MissionClearCollision.h"
-/* The unit's .data, .sdata and .rodata start with the TNumEdit RTTI data that TNumEdit.h
- * reproduces. */
-#include "Game/TNumEdit.h"
 #include "Game/StageActionManager.h"
 #include "Game/Geometry.h"
 #include "Game/MissionManager.h"

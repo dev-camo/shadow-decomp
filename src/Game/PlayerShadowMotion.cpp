@@ -3,12 +3,6 @@
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
 #include "Game/PlayerShadowMotion.h"
-/* Matching workaround: CharaColliBaseCharInfo.h is included for the CharaColliBase RTTI data that
- * its never-called stand-in function emits; the original unit's .rodata, .data and .sdata start
- * with that name, base list and ikTarget (0x804B37C8, 0x80521EB0, 0x805E4B00 in USA (GUPE8P)), and
- * without the include all three are missing. This file does not use CharaColliBase directly.
- * Revisit when the original inline function behind that RTTI data is found. */
-#include "Game/CharaColliBaseCharInfo.h"
 #include "Game/GroundRecord.h"
 #include "Game/MetersToUnits.h"
 #include "Game/MinMax.h"

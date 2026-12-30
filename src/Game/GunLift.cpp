@@ -5,17 +5,13 @@
  * built with boost::bind(&GunLift::method, this, _1); their manager, invoker and copy functions
  * come from the boost headers. The blocks around locked pointers end where the original destroys
  * them. */
-/* The RTTI data of TNumEdit.h comes before that of CharaColliBaseCharInfo.h at the start of the
- * unit's .data, .sdata and .rodata, so TNumEdit.h is included before CharaColliBaseCharInfo.h.
- * Matching workaround: the headers' stand-in inline functions (see TNumEdit.h) emit that RTTI
- * data; revisit when the original inline functions or their real callers are recovered. */
-#include "Game/TNumEdit.h"
-#include "Game/CharaColliBaseCharInfo.h"
+/* GadgetTypeInfo.h comes before GunLift.h: the RTTI data of TNumEdit.h, which it includes, stands
+ * before that of CharaColliBase.h at the start of the unit's .data. */
+#include "Game/GadgetTypeInfo.h"
 #include "Game/GadgetCommand.h"
 #include "Game/GunLift.h"
 #include "Game/AngleConversion.h"
 #include "Game/CharInfo.h"
-#include "Game/GadgetTypeInfo.h"
 #include "Game/GadgetUtility.h"
 #include "Game/MinMax.h"
 #include "Game/CharCommonCommand.h"

@@ -1,10 +1,3 @@
-/* Matching workaround: CharaColliBaseCharInfo.h is included for the CharaColliBase RTTI data that
- * its never-called stand-in function emits at the start of .rodata, .data and .sdata (0x804CD340,
- * 0x8053B728, 0x805E8490 in USA (GUPE8P)), matching the original TU layout where AirWingCameraImpl's
- * constructor indexes .data+0xC off the .data base pointer (0x8053B728); this file does not use
- * CharaColliBase directly (same pattern as Meteor.cpp). Revisit when the original inline function
- * behind that RTTI data is found. */
-#include "Game/CharaColliBaseCharInfo.h"
 #include "Game/AirWingCamera.h"
 
 #include "Game/CameraModeUser.h"

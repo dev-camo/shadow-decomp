@@ -2,11 +2,6 @@
  * the 23 melee stick weapon variants (SurvivalKnife, EggSpear, Stick0100..Stick0700; USA (GUPE8P)
  * 0x800651D8..0x80067870, Japan (GUPJ8P) 0x800652C4..0x8006795C, PAL (GUPP8P)
  * 0x80065300..0x80067998). Definitions are in reverse address order (-inline deferred). */
-/* Matching workaround: TNumEdit.h is included only for the RTTI data that its never-called
- * stand-in functions emit at the start of this file's .data, .sdata, and .rodata (USA 0x8051EFA0,
- * 0x805E3D48, 0x804ADB68; see TNumEdit.h). This file does not use TNumEdit. Revisit when the
- * header that originally emitted those records is identified. */
-#include "Game/TNumEdit.h"
 #include "Game/ColorARGB.h"
 #include "Game/EffLocusMultiVtx.h"
 #include "Game/GadgetTypeInfo.h"

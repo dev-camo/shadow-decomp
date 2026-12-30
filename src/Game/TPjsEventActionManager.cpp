@@ -3,14 +3,12 @@
  * order (deferred inlining emits functions last-defined first). Method names are inferred from the
  * implementations and callers.
  *
- * Matching workaround: EffectLauncher.h, FrameRotationAxes.h and TNumEdit.h come first, for data
- * that no code here reads: .rodata starts with the zero templates of ToRwV3d.h and of
- * EffectLauncher.h, which includes it (0x28 bytes at USA 0x804C3C90), the axes and the class names
- * of TNumEdit.h. The linker drops the other RTTI data of TNumEdit.h, as in the original. Revisit
- * when the source of this data is known. */
+ * Matching workaround: EffectLauncher.h and FrameRotationAxes.h come first, for data that no code
+ * here reads: .rodata starts with the zero templates of ToRwV3d.h and of EffectLauncher.h, which
+ * includes it (0x28 bytes at USA 0x804C3C90), and the axes. The type names of TNumEdit.h, which
+ * come with SetManager.h, follow them. Revisit when the source of this data is known. */
 #include "Game/EffectLauncher.h"
 #include "Game/FrameRotationAxes.h"
-#include "Game/TNumEdit.h"
 #include "Game/TPjsEventActionManager.h"
 #include "Game/EventControl.h"
 #include "Game/TPjsEventActionScene.h"

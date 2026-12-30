@@ -1,6 +1,7 @@
 #ifndef GAME_BKLARVA_H
 #define GAME_BKLARVA_H
 
+#include "Game/CharaColliBase.h"
 #include "Game/SBkLarvaStateData.h"
 #include "Game/SetEnemyBase.h"
 #include "Game/EnemyBoundary.h"
@@ -8,7 +9,6 @@
 #include "Game/Geometry.h"
 #include "boost/shared_ptr.hpp"
 #include "Game/AttackCallback.h"
-#include "Game/CharaColliBase.h"
 #include "Game/AudioLoopHandle.h"
 #include "Game/EnemyModel.h"
 #include "layout_check.h"

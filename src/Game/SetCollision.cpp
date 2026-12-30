@@ -4,12 +4,6 @@
  * The callbacks it hands to m_charCollision are boost::function objects built with
  * boost::bind(&SetCollision::method, this, _1); their manager, invoker and copy functions come from
  * the boost headers. */
-/* The RTTI data of TNumEdit.h comes before that of CharaColliBaseCharInfo.h at the start of the
- * unit's .data, .sdata and .rodata, so TNumEdit.h is included before CharaColliBaseCharInfo.h.
- * Matching workaround: the headers' stand-in inline functions (see TNumEdit.h) emit that RTTI
- * data; revisit when the original inline functions or their real callers are recovered. */
-#include "Game/TNumEdit.h"
-#include "Game/CharaColliBaseCharInfo.h"
 #include "Game/GadgetCollision.h"
 #include "Game/SetCollision.h"
 #include "Game/CharInfo.h"

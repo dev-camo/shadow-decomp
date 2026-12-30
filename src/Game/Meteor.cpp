@@ -5,12 +5,6 @@
  * up its health (behaviour inferred). File name inferred from the class. Method names marked
  * "(name inferred)" are not original. Definitions are in reverse address order (deferred inlining
  * emits functions last-defined first). */
-/* Matching workaround: TNumEdit.h and CharaColliBaseCharInfo.h are included for the RTTI data that
- * their never-called stand-in functions emit (see TNumEdit.h); this file uses neither class.
- * TNumEdit.h comes first, in the order their names appear in the unit's .rodata (alphabetical order
- * would reverse them). Revisit when the original inline functions behind that data are found. */
-#include "Game/TNumEdit.h"
-#include "Game/CharaColliBaseCharInfo.h"
 #include "Game/AngleConversion.h"
 #include "Game/CharInfo.h"
 #include "Game/DebugDisp.h"

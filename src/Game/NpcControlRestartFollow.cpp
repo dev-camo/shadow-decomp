@@ -2,7 +2,7 @@
  * "@unnamed@NpcControlRestartFollow_cpp@::NpcRestartFollow"). The control Restart of the NPCs. The
  * names of the functions are inferred. */
 #include "Game/NpcControlRestartFollow.h"
-#include "Game/CharaColliBaseCharInfo.h"
+#include "Game/CharaColliBase.h"
 #include "Game/CharInfo.h"
 #include "Game/GroundRecord.h"
 #include "Game/Npc.h"

@@ -4,10 +4,6 @@
  * The attack object's two callbacks are boost::function objects built with
  * boost::bind(&SetSecurityLaser::OnHitBefore, this, _1) and the same for OnHitAfter; their manager,
  * invoker and copy functions come from the boost headers. */
-/* TNumEdit.h comes before CharaColliBaseCharInfo.h, in the order their names appear in the unit's
- * .rodata (alphabetical order would reverse them). */
-#include "Game/TNumEdit.h"
-#include "Game/CharaColliBaseCharInfo.h"
 #include "Game/GadgetStageData.h"
 #include "Game/SecurityLaser.h"
 #include "Game/AngleConversion.h"

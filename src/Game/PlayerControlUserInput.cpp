@@ -1,6 +1,6 @@
 #include "Game/PlayerControlUserInput.h"
 
-#include "Game/CharaColliBaseCharInfo.h"
+#include "Game/CharaColliBase.h"
 #include "Game/CharCommand.h"
 #include "Game/CharInfo.h"
 #include "Game/MetersToUnits.h"

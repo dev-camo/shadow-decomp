@@ -1,6 +1,11 @@
 #ifndef GAME_GADGET_H
 #define GAME_GADGET_H
 
+/* Nothing in this header uses GadgetTypeInfo.h. The include is inferred: SavePointSelect.cpp and
+ * StageManager.cpp have no gadget type, but their .rodata has the type names of the RTTI records
+ * that GadgetTypeInfo.h makes. In 60 of the 66 gadgets' files that show the order, these records
+ * stand before those of CharaColliBase.h, so the include comes first here. */
+#include "Game/GadgetTypeInfo.h"
 #include "Game/SetAdapter.h"
 #include "Game/Task.h"
 #include "Game/Geometry.h"

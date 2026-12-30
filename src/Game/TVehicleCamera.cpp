@@ -1,9 +1,3 @@
-/* Matching workaround: CharaColliBaseCharInfo.h is included for the CharaColliBase RTTI data that
- * its never-called stand-in function emits at the start of .rodata, .data and .sdata (0x804CD8F0,
- * 0x8053B900, 0x805E8510 in USA (GUPE8P)), as in AirWingCamera.cpp; this file does not use
- * CharaColliBase directly. Revisit when the original inline function behind that RTTI data is
- * found. */
-#include "Game/CharaColliBaseCharInfo.h"
 #include "Game/TVehicleCamera.h"
 
 #include "Game/CameraModeUser.h"

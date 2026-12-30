@@ -10,7 +10,6 @@
 
 #include "Game/CharInfo.h"
 #include "Game/CharaColliBase.h"
-#include "Game/CharaColliBaseCharInfo.h"
 #include "Game/CharaColliMoveRecord.h"
 #include "Game/NearZero.h"
 #include "Game/RangeBase.h"

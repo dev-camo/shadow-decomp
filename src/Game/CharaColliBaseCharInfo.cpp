@@ -1,7 +1,6 @@
-/* CharaColliBaseCharInfo (class described in Game/CharaColliBaseCharInfo.h). File name inferred
- * from the class. Definitions are in reverse address order (deferred inlining emits functions
- * last-defined first). */
-#include "Game/CharaColliBaseCharInfo.h"
+/* CharaColliBaseCharInfo (class described in Game/CharaColliBase.h). File name inferred from the
+ * class. Definitions are in reverse address order (deferred inlining emits functions last-defined
+ * first). */
 #include "Game/CharInfo.h"
 #include "Game/CharaColliManager.h"
 

@@ -2,7 +2,7 @@
  * name inferred from the class. Definitions are in reverse address order (deferred inlining emits
  * functions last-defined first). */
 #include "Game/PlayerBehaviorLightDash.h"
-#include "Game/CharaColliBaseCharInfo.h"
+#include "Game/CharaColliBase.h"
 #include "Game/CharCommonCommand.h"
 #include "Game/MetersToUnits.h"
 #include "Game/Player.h"

@@ -5,15 +5,10 @@
  * The three callbacks of the model's attack object are boost::function objects built with
  * boost::bind(&ElecSecurityCode::..., this, _1); their manager, invoker and copy functions come
  * from the boost headers. */
-/* Matching workaround: TNumEdit.h is included only for the RTTI records that its never-called
- * stand-in functions emit (see the note there), and it comes before CharaColliBaseCharInfo.h, in
- * the order their names appear in the unit's .rodata (alphabetical order would reverse them).
- * Revisit with the TNumEdit stand-ins. */
-#include "Game/TNumEdit.h"
-#include "Game/CharaColliBaseCharInfo.h"
 #include "Game/ElecSecurityCode.h"
 #include "Game/AdjustAngle.h"
 #include "Game/CharInfo.h"
+#include "Game/CharaColliBase.h"
 #include "Game/ElecSecurityCodeGenerator.h"
 #include "Game/FrameRotationAxes.h"
 #include "Game/GadgetCrash3D.h"

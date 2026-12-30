@@ -7,13 +7,6 @@
  * The character info's command handler, the model's collision callback and the attack object's
  * callback are boost::function objects built with boost::bind(&Balloon::method, this, _1); their
  * managers, invokers and copy functions come from the boost headers. */
-/* Matching workaround: TNumEdit.h and CharaColliBaseCharInfo.h are included only for the RTTI
- * records that their never-called stand-in functions emit (see the notes there); no code in this
- * file uses them. TNumEdit.h comes first, in the order their names appear in the unit's .rodata
- * (alphabetical order would reverse them). Revisit when the original inline functions or their
- * real callers are recovered. */
-#include "Game/TNumEdit.h"
-#include "Game/CharaColliBaseCharInfo.h"
 #include "Game/Balloon.h"
 #include "Game/AngleConversion.h"
 #include "Game/CharCommandUnit.h"

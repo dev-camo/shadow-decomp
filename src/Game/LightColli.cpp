@@ -5,16 +5,9 @@
  * The gadget's command handler is a boost::function object built with
  * boost::bind(&LightColli::OnCommand, this, _1); its manager, invoker and copy functions come from
  * the boost headers, and the list, set and map functions from the library headers. */
-/* The RTTI data of TNumEdit.h comes before that of CharaColliBaseCharInfo.h at the start of the
- * unit's .data, .sdata and .rodata, so TNumEdit.h is included before CharaColliBaseCharInfo.h.
- * Matching workaround: the headers' stand-in inline functions (see TNumEdit.h) emit that RTTI
- * data; revisit when the original inline functions or their real callers are recovered.
- *
- * boost/bind.hpp comes before LightColli.h because the original's copy of bind (USA (GUPE8P)
+/* boost/bind.hpp comes before LightColli.h because the original's copy of bind (USA (GUPE8P)
  * 0x801F00A8) stands before those of the map functions (0x801F0188): this compiler writes such
  * copies at the end of the file in the order of the templates' definitions. */
-#include "Game/TNumEdit.h"
-#include "Game/CharaColliBaseCharInfo.h"
 #include "boost/bind.hpp"
 #include "Game/GadgetStageData.h"
 #include "Game/LightColli.h"

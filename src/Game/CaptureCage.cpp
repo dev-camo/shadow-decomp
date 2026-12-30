@@ -4,13 +4,6 @@
  * The attack object's callback and the model's collision callback are boost::function objects
  * built with boost::bind(&CaptureCage::method, this, _1); their managers, invokers and copy
  * functions come from the boost headers. */
-/* Matching workaround: TNumEdit.h and CharaColliBaseCharInfo.h are included only for the RTTI
- * records that their never-called stand-in functions emit (see the notes there); no code in this
- * file uses them. TNumEdit.h comes first, in the order their names appear in the unit's .rodata
- * (alphabetical order would reverse them). Revisit when the original inline functions or their
- * real callers are recovered. */
-#include "Game/TNumEdit.h"
-#include "Game/CharaColliBaseCharInfo.h"
 #include "Game/CaptureCage.h"
 #include "Game/CharInfo.h"
 #include "Game/GadgetCallback.h"

@@ -5,13 +5,6 @@
  * File name inferred from the class. Method names marked "(name inferred)" are not original.
  * Definitions are in reverse address order (deferred inlining emits functions last-defined
  * first). */
-/* Matching workaround: the unit's .data holds the base lists of the type records of TNumEdit's
- * and CharaColliBase's derived classes, which these two headers emit through their stand-in
- * inline functions (see TNumEdit.h). TNumEdit.h comes before CharaColliBaseCharInfo.h, in the
- * order their names appear in the unit's .rodata. Revisit when the original inline functions or
- * their real callers are recovered. */
-#include "Game/TNumEdit.h"
-#include "Game/CharaColliBaseCharInfo.h"
 #include "Game/GadgetCallback.h"
 #include "Game/Spring.h"
 #include "Game/AngleConversion.h"

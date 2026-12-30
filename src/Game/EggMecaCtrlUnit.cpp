@@ -7,7 +7,6 @@
 #include "Game/CameraModeFixLookChar.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/CharaColliBase.h"
-#include "Game/CharaColliBaseCharInfo.h"
 #include "Game/CharInfo.h"
 #include "Game/EffectElement.h"
 #include "Game/EffectManagerPJS.h"

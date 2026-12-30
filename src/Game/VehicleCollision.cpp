@@ -4,7 +4,6 @@
 #include "Game/MetersToUnits.h"
 #include "Game/PlayerCharaColli.h"
 #include "Game/VehicleCollision.h"
-#include "Game/CharaColliBaseCharInfo.h"
 #include "Game/CharInfo.h"
 #include "Game/TVehicleBase.h"
 #include "Game/CollisionManager.h"

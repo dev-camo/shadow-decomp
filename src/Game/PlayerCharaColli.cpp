@@ -13,7 +13,6 @@
 #include "Game/CharInfo.h"
 #include "Game/CharaColliAttack.h"
 #include "Game/CharaColliBase.h"
-#include "Game/CharaColliBaseCharInfo.h"
 #include "Game/GroundRecord.h"
 #include "Game/MetersToUnits.h"
 #include "Game/Player.h"

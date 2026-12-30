@@ -1,13 +1,6 @@
 /* EggPierrot, the EGG_PIERROT enemy: the enemy part, its ball, its bombs and its gadget task
  * (class names from RTTI); original filename unknown. Functions are defined in reverse address
  * order (deferred inlining emits functions last-defined first). */
-/* The unit's .rodata starts with what these headers produce, in this order: the zero templates of
- * ToRwV3d.h (USA (GUPE8P) 0x804F8DB0), which CharaColliBaseCharInfo.h includes through
- * RangeBase.h, and the type names of CharaColliBaseCharInfo.h and TNumEdit.h.
- * Matching workaround: the headers' stand-in inline functions (see TNumEdit.h) emit that RTTI
- * data; revisit when the original inline functions or their real callers are recovered. */
-#include "Game/CharaColliBaseCharInfo.h"
-#include "Game/TNumEdit.h"
 #include "Game/EggPierrot.h"
 #include "Game/AngleConversion.h"
 #include "Game/CharInfo.h"

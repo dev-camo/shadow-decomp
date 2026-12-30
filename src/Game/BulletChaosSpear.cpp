@@ -6,7 +6,6 @@
  * The attack object's two callbacks are boost::function objects built with
  * boost::bind(&ChaosSpear::OnHitBefore, this, _1) and the same for OnHitAfter; their manager,
  * invoker and copy functions come from the boost headers. */
-#include "Game/CharaColliBaseCharInfo.h"
 #include "Game/BulletChaosSpear.h"
 #include "Game/BulletUtility.h"
 #include "Game/CharaColliAttack.h"

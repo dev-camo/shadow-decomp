@@ -4,13 +4,6 @@
  * The command handler and the model attack object's callback are boost::function objects built with
  * boost::bind(&ElecCoreProgram::OnCommand, this, _1) and boost::bind(&ElecCoreProgram::OnDamage,
  * this, _1); their manager, invoker and copy functions come from the boost headers. */
-/* Matching workaround: the unit's .data holds the base lists of the type records of TNumEdit's
- * and CharaColliBase's derived classes, which these two headers emit through their stand-in
- * inline functions (see TNumEdit.h). TNumEdit.h comes before CharaColliBaseCharInfo.h, in the
- * order their names appear in the unit's .rodata. Revisit when the original inline functions or
- * their real callers are recovered. */
-#include "Game/TNumEdit.h"
-#include "Game/CharaColliBaseCharInfo.h"
 #include "Game/ElecCoreProgram.h"
 #include "Game/CharCommandUnit.h"
 #include "Game/CharInfo.h"

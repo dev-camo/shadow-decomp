@@ -4,13 +4,6 @@
  * The chibis' command handler and the callbacks of their attack objects are boost::function objects
  * built with boost::bind(&BkChibiChaos::method, this, _1); their managers, invokers and copy
  * functions come from the boost headers. */
-/* Matching workaround: CharaColliBaseCharInfo.h and TNumEdit.h are included only for the RTTI
- * records that their never-called stand-in functions emit (see the notes there); no code in this
- * file uses them. CharaColliBaseCharInfo.h comes first, in the order their names appear in the
- * unit's .rodata (USA (GUPE8P) 0x804FD518: CharaColliBase, then TNumEdit). Revisit when the
- * original inline functions or their real callers are recovered. */
-#include "Game/CharaColliBaseCharInfo.h"
-#include "Game/TNumEdit.h"
 #include "Game/BkChaos.h"
 #include "Game/AdjustAngle.h"
 #include "Game/CharCommandUnit.h"

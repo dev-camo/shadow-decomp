@@ -6,11 +6,6 @@
  * File name inferred from the gadget class. Method names marked "(name inferred)" in the header
  * are not original. Definitions are in reverse address order (deferred inlining emits functions
  * last-defined first). */
-/* Matching workaround: TNumEdit.h comes before CharaColliBaseCharInfo.h, in the order their names
- * appear in the unit's .rodata (alphabetical order would reverse them). Revisit when the original
- * inline functions behind that data are found (see TNumEdit.h). */
-#include "Game/TNumEdit.h"
-#include "Game/CharaColliBaseCharInfo.h"
 #include "Game/GadgetCollision.h"
 #include "Game/PoleHolder.h"
 #include "Game/CharInfo.h"

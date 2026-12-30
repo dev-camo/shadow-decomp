@@ -7,17 +7,11 @@
  * (0x800D1068-0x800D11C4) and the type names of their deleters (0x804B6E50-0x804B6EE8), not behind
  * them. Revisit when the original's include order is known. */
 #include <vector>
-/* Matching workaround: CharaColliBaseCharInfo.h and TNumEdit.h are included for the RTTI data that
- * their never-called stand-in functions emit (see TNumEdit.h). CharaColliBaseCharInfo.h comes
- * before TNumEdit.h, as the names do at the start of the unit's .rodata (USA (GUPE8P) 0x804B6744
- * SonicteamUSA::System::CharaColli::CharaColliBaseCharInfo, then CharaColliBase, then the TNumEdit
- * names at 0x804B67B4). The zero bytes in front of the names and behind them (0x804B6728 and
- * 0x804B67E8) are the templates of ToRwV3d.h, which CharaColliBaseCharInfo.h includes through
- * RangeBase.h, and of EffectLauncher.h, which GadgetCrash3D.h includes. Revisit when the original
- * inline functions behind that data are found. */
-#include "Game/CharaColliBaseCharInfo.h"
+/* CharaColliBase.h comes before FleetHolder.h: the unit's .rodata starts with the zero templates of
+ * ToRwV3d.h and the type names of CharaColliBase.h (USA (GUPE8P) 0x804B6728 and 0x804B6744), and
+ * those of TNumEdit.h (0x804B67B4), which come with FleetHolder.h, follow them. */
+#include "Game/CharaColliBase.h"
 #include "Game/GadgetCollision.h"
-#include "Game/TNumEdit.h"
 #include "Game/FleetHolder.h"
 #include "Game/EggFleet.h"
 #include "Game/GadgetCrash3D.h"

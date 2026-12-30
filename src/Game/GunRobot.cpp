@@ -1,12 +1,5 @@
 /* GunRobot, the GUN_ROBOT enemy, and its task GunRobotTask (class names from RTTI); original
- * filename unknown. TNumEdit.h comes first: the unit's .rodata starts with its type names (USA
- * (GUPE8P) 0x804CA010), followed by the zero templates of ToRwV3d.h, the type names of
- * CharaColliBaseCharInfo.h, which includes it through RangeBase.h, and the zero template of
- * EffectLauncher.h (0x804CA0D0), which GunRobot.h includes. Matching workaround: as in EggPawn.cpp,
- * nothing else here uses the first two headers; their stand-in inline functions emit that data.
- * Revisit with EggPawn's. */
-#include "Game/TNumEdit.h"
-#include "Game/CharaColliBaseCharInfo.h"
+ * filename unknown. */
 #include "Game/GunRobot.h"
 #include "Game/Gadget.h"
 #include "Game/GadgetTypeInfo.h"

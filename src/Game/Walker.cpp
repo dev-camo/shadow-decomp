@@ -5,21 +5,16 @@
  * The callbacks it hands to m_vehicleAttack and to the CharaColliMove task are boost::function
  * objects built with boost::bind(&Walker::method, this, _1); their manager, invoker and copy
  * functions come from the boost headers. */
-/* Matching workaround: TNumEdit.h and CharaColliBaseCharInfo.h are included only for the RTTI
- * records that their never-called stand-in functions emit (see the notes there); no code in this
- * file uses them. TNumEdit.h comes first, in the order their names appear in the unit's .rodata
- * and .sdata (USA (GUPE8P) 0x804CCE48 and 0x804CCE54). Revisit when the original inline functions
- * or their real callers are recovered. */
-#include "Game/TNumEdit.h"
-#include "Game/CharaColliBaseCharInfo.h"
+/* GadgetTypeInfo.h comes before Walker.h: the RTTI data of TNumEdit.h, which it includes, stands
+ * before that of CharaColliBase.h at the start of the unit's .data. */
 #include <cmath>
 #include <cstdio>
+#include "Game/GadgetTypeInfo.h"
 #include "Game/Walker.h"
 #include "Game/AngleConversion.h"
 #include "Game/BirdBase.h"
 #include "Game/CharInfo.h"
 #include "Game/EffectLauncher.h"
-#include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
 #include "Game/MinMax.h"
 #include "Game/PlayerCalc.h"

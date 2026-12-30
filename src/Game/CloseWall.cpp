@@ -6,11 +6,7 @@
  * until they are s_closedOffset away from it (behaviour inferred). File name inferred from the
  * class. Method names marked "(name inferred)" are not original. Definitions are in reverse address
  * order (deferred inlining emits functions last-defined first). */
-/* TNumEdit.h comes before CharaColliBaseCharInfo.h, in the order their names appear in the unit's
- * .rodata (alphabetical order would reverse them). */
-#include "Game/TNumEdit.h"
 #include "Game/CharCommand.h"
-#include "Game/CharaColliBaseCharInfo.h"
 #include "Game/CloseWall.h"
 #include "Game/CharCommandUnit.h"
 #include "Game/CharInfo.h"

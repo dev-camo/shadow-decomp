@@ -6,7 +6,6 @@
 #include "Game/BulletUtility.h"
 #include "Game/CharInfo.h"
 #include "Game/CharaColliAttack.h"
-#include "Game/CharaColliBaseCharInfo.h"
 #include "Game/ColorARGB.h"
 #include "Game/EffectElement.h"
 #include "Game/LockonTarget.h"
