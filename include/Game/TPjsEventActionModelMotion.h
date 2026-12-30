@@ -14,7 +14,7 @@ struct RpDMorphAnimation;
 class MotionBinding;
 class TOneFile;
 class TPjsEventActionScene;
-struct PackEntry;
+struct BoneData;
 
 /* An actor of an event scene: a player or an object with its model, its skeleton, its morph
  * animation and a motion for each cut of the scene. It can have clones, copies of the model with
@@ -71,7 +71,7 @@ class TPjsEventActionModelMotion {
         /* 0x0C */ RpClump *clump;
         /* The skeleton's file, and the id under which the list of packs keeps it. The play works of
          * the actor and of its clones are created from that id. */
-        /* 0x10 */ PackEntry *boneData;
+        /* 0x10 */ BoneData *boneData;
         /* 0x14 */ u32 boneId;
         /* 0x18 */ LoadState boneState;
         /* The motion of each cut, until SwitchMotions registers it, and how far it has loaded. */

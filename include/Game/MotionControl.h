@@ -178,7 +178,7 @@ typedef struct MotionNodeEntry {
 } MotionNodeEntry;
 CHECK_SIZEOF(MotionNodeEntry, 0x20);
 
-/* The node callback receives the current matrix, its registered argument, and the pack node ID
+/* The node callback receives the current matrix, its registered argument, and the id of the node
  * (field names inferred from the call in MotionEvaluateNodes). The struct's name comes from the
  * DOL's RTTI string for MotionCallbackContainer's binding (boost::_mfi::mf1<void,
  * MotionCallbackContainer, _stMtnCallbackParam &>): DispatchMotionCallback passes its data to the
@@ -194,17 +194,15 @@ typedef void (*MotionNodeCallback)(_stMtnCallbackParam *data);
 
 /* A node of the tree of a control: the functions that search or walk the tree go to the first child
  * of a node, which stands on the matrix of the node, and then to its next sibling, which stands on
- * the matrix of the same parent. Its definition is the node of the pack that the tree is built from
- * (MotionCreatePlayWorkFromPack starts at the root node of the pack entry and MotionInitNodes
- * stores each pack node here while it follows the links of the pack nodes); the functions here read
- * its id, and stMtnTranslate compares values[0] with 1 and tests the low three bits of values[1]
- * (MOTION_NODE_SCALED_TRACK). The flags of the node select its steps (see MotionNodeStep), with the
- * bits of values[1] that select the tracks. */
+ * the matrix of the same parent. Its definition is the node of the bones that the tree is built
+ * from (MotionCreatePlayWorkFromBones starts at the root and MotionInitNodes follows the links).
+ * The flags of the node select its steps (see MotionNodeStep), with the bits of BoneNode.curveFlags
+ * that select the tracks. */
 typedef struct MotionNode {
     /* 0x00 */ unsigned int flags;
     /* 0x04 */ unsigned char field_0x04[4];
     /* 0x08 */ struct MotionNodeStep *steps;
-    /* 0x0C */ PackNode *definition;
+    /* 0x0C */ BoneNode *definition;
     /* 0x10 */ MotionTransform *transform;
     /* 0x14 */ struct MotionBlend *blends;
     /* 0x18 */ MotionNodeEntry *entries;
@@ -241,7 +239,7 @@ typedef enum MotionBlendType {
     ST_MTN_BLEND_TYPE_NONE = 3
 } MotionBlendType;
 
-/* The values of a blend that a player keeps. MotionCreatePlayWorkFromPack allocates 0x2C bytes for
+/* The values of a blend that a player keeps. MotionCreatePlayWorkFromBones allocates 0x2C bytes for
  * each player. */
 typedef struct MotionBlend {
     /* 0x00 */ unsigned int flags;
@@ -318,11 +316,11 @@ CHECK_SIZEOF(MotionPlayerList, 0x10);
 /* The control. The original names it _stMtnPlayWork: the code at 0x80160DA4 wraps the result of
  * stMtnCreatePlayWork in a shared_ptr with the deleter stMtnDestroyPlayWork, and the RTTI of that
  * shared_ptr's count names "boost::detail::sp_counted_base_impl<_stMtnPlayWork *, void
- * (*)(_stMtnPlayWork *)>"; MotionCreatePlayWorkFromPack reports "Cannot get PlayWork.\n". */
+ * (*)(_stMtnPlayWork *)>"; MotionCreatePlayWorkFromBones reports "Cannot get PlayWork.\n". */
 typedef struct _stMtnPlayWork {
     /* 0x00 */ int transformCount;
     /* 0x04 */ MotionTransform *transforms;
-    /* 0x08 */ PackEntryInfo *info;
+    /* 0x08 */ BoneInfo *info;
     /* 0x0C */ MotionNode *rootNode;
     /* 0x10 */ MotionPlayer *players;
     /* 0x14 */ unsigned int flags;
@@ -383,9 +381,9 @@ typedef struct MotionVectorTrack {
 } MotionVectorTrack;
 CHECK_SIZEOF(MotionVectorTrack, 0xD0);
 
-/* The options of a vector track are a node of the pack (see MotionNode). Bits 0x1, 0x2 and 0x4 of
- * its values[3] negate the x, y and z of the vector; bits 0x8, 0x10 and 0x20 reflect them about
- * rows[1][0], rows[1][1] and rows[1][2]. */
+/* The options of a vector track are a node of the bones (see MotionNode). Bits 0x1, 0x2 and 0x4 of
+ * its mirrorFlags negate the x, y and z of the vector; bits 0x8, 0x10 and 0x20 reflect them about
+ * the values of its rotation. */
 #define MOTION_AXIS_NEGATE_X 0x1
 #define MOTION_AXIS_NEGATE_Y 0x2
 #define MOTION_AXIS_NEGATE_Z 0x4
@@ -394,10 +392,10 @@ CHECK_SIZEOF(MotionVectorTrack, 0xD0);
 #define MOTION_AXIS_REFLECT_Z 0x20
 
 /* Three tracks keep the options, at 0x10 or 0x14; two of them have curves that use them. The track
- * creator MotionInitTracks stores there the pack node whose values[1] selects the tracks it
+ * creator MotionInitTracks stores there the bone node whose curveFlags select the tracks it
  * creates, and steps 0xF0 bytes past either curve track node (the node and 0xE0 bytes of data). */
 
-/* The bits of values[1] for which MotionInitTracks creates the track of
+/* The bits of BoneNode.curveFlags for which MotionInitTracks creates the track of
  * MotionEvalScaledVectorTrack and MotionMirrorScaledVectorTrack (MotionScaledVectorTrack) and the
  * track of MotionEvalReflectedVectorTrack and MotionMirrorReflectedVectorTrack
  * (MotionReflectedVectorTrack). Bit 0x40 (MOTION_NODE_TRACK_40) takes precedence over the
@@ -410,11 +408,11 @@ CHECK_SIZEOF(MotionVectorTrack, 0xD0);
 #define MOTION_NODE_TRACK_380 0x380
 #define MOTION_NODE_TRACK_400 0x400
 
-/* The mirror of a node (names inferred): for a node with bit 0x8000 of values[3],
+/* The mirror of a node (names inferred): for a node with bit 0x8000 of mirrorFlags,
  * MotionLinkMirrorTracks copies the name of the node, replaces the "l" of its first "_l" with "r"
  * and looks up the node of that name. In the node's scaled track, and in its reflected track unless
- * either node has bit 0x40 of values[1], it stores the mirror node (mirrorOptions) and the mirror's
- * corresponding track node (mirrorTrackNode, whose data follows it), installs
+ * either node has bit 0x40 of curveFlags, it stores the mirror node (mirrorOptions) and the
+ * mirror's corresponding track node (mirrorTrackNode, whose data follows it), installs
  * MotionSwapMirrorScaledVectorTrack (scaled) or MotionSwapMirrorReflectedVectorTrack (reflected) as
  * the mirror callback of the track and clears that of the mirror's track node. Those callbacks use
  * the mirror's track only when the mirror node has a track of the same kind. */
@@ -426,8 +424,8 @@ typedef struct MotionScaledVectorTrack {
     /* 0x00 */ Vector3 value;
     /* 0x0C */ float field_0x0C;
     /* 0x10 */ float scale;
-    /* 0x14 */ PackNode *options;
-    /* 0x18 */ PackNode *mirrorOptions;
+    /* 0x14 */ BoneNode *options;
+    /* 0x18 */ BoneNode *mirrorOptions;
     /* 0x1C */ MotionTrackNode *mirrorTrackNode;
     /* 0x20 */ MotionKeyCursor curves[3];
 } MotionScaledVectorTrack;
@@ -441,8 +439,8 @@ CHECK_SIZEOF(MotionScaledVectorTrack, 0xE0);
 typedef struct MotionReflectedVectorTrack {
     /* 0x00 */ Vector3 value;
     /* 0x0C */ float field_0x0C;
-    /* 0x10 */ PackNode *options;
-    /* 0x14 */ PackNode *mirrorOptions;
+    /* 0x10 */ BoneNode *options;
+    /* 0x14 */ BoneNode *mirrorOptions;
     /* 0x18 */ MotionTrackNode *mirrorTrackNode;
     /* 0x1C */ unsigned char field_0x1C[4];
     /* 0x20 */ MotionKeyCursor curves[3];
@@ -500,8 +498,9 @@ CHECK_OFFSETOF(MotionNodeStep, data, 0x08);
 /* A view with one track: a step has one track for each player. */
 CHECK_SIZEOF(MotionNodeStep, 0x18);
 
-/* The two-word header is shared by fixed and per-player steps. Fixed steps store one pack-row
- * pointer; dynamic steps store the player list, the state of the node, and one track per player. */
+/* The two-word header is shared by fixed and per-player steps. Fixed steps store a pointer to one
+ * vector of the bone node; dynamic steps store the player list, the state of the node, and one
+ * track per player. */
 typedef struct MotionStaticStep {
     /* 0x00 */ void (*apply)(void *data);
     /* 0x04 */ MotionNodeStep *next;
@@ -509,8 +508,8 @@ typedef struct MotionStaticStep {
 } MotionStaticStep;
 CHECK_SIZEOF(MotionStaticStep, 0xC);
 
-/* Only the translation step of a type-4 pack node has this trailer, after its player tracks: the
- * translations of the node's child and, when that is of type 4 too, of the child's own child.
+/* Only the translation step of a bone node of the type 4 has this trailer, after its player tracks:
+ * the translations of the node's child and, when that is of type 4 too, of the child's own child.
  * Nothing in the game reads it. */
 typedef struct MotionStepExtra {
     /* 0x00 */ MotionTransform *transform;
@@ -558,14 +557,14 @@ void MotionCaptureNodeStates(_stMtnPlayWork *control, MotionNode *node);
 void MotionSyncBlendRequest(_stMtnPlayWork *control, int index);
 void MotionResetNodeCurves(MotionNode *node, int playerIndex);
 void MotionResetPlayerTracks(MotionNode *node, int playerIndex);
-_stMtnPlayWork *MotionCreatePlayWorkFromPack(PackEntryInfo *info, int playerCount);
+_stMtnPlayWork *MotionCreatePlayWorkFromBones(BoneInfo *info, int playerCount);
 void MotionInitNodes(_stMtnPlayWork *control, MotionNode **nextNode, MotionBlend *blends,
                      MotionNodeEntry **nextEntries, MotionTransform **nextTransform,
-                     MotionTrackNode **tracks, PackNode *definition);
-void MotionLinkMirrorTracks(PackNode *node, PackNode *root, MotionTrackNode **track,
+                     MotionTrackNode **tracks, BoneNode *definition);
+void MotionLinkMirrorTracks(BoneNode *node, BoneNode *root, MotionTrackNode **track,
                             MotionTrackNode *firstTrack);
-PackNode *MotionFindPackNodeAndTrack(PackNode *node, MotionTrackNode **track, unsigned int id);
-void MotionInitTracks(MotionTrackNode **next, MotionTrackNode **last, PackNode *node);
+BoneNode *MotionFindBoneNodeAndTrack(BoneNode *node, MotionTrackNode **track, unsigned int id);
+void MotionInitTracks(MotionTrackNode **next, MotionTrackNode **last, BoneNode *node);
 int MotionRequestNodeBlendRatio(const MotionNode *node, int playerIndex, unsigned int nodeId,
                                 float factor, float offset);
 int MotionSetNodeCallback(MotionNode *node, unsigned int nodeId, MotionNodeCallback callback,
@@ -624,12 +623,12 @@ int MotionApplyRangeRequest(MotionRange *range, MotionRange *request, float firs
 void MotionResetPlayerCurves(_stMtnPlayWork *control, int playerIndex);
 void MotionResetTreeCurves(MotionNode *node, int playerIndex);
 int MotionBindMotion(_stMtnPlayWork *control, int playerIndex, unsigned short motionId);
-void MotionBindMotionCurves(_stMtnPlayWork *control, PackNode *definition, int playerIndex,
+void MotionBindMotionCurves(_stMtnPlayWork *control, BoneNode *definition, int playerIndex,
                             unsigned short motionId, float scale);
 void stMtnDestroyPlayWork(_stMtnPlayWork *control);
 _stMtnPlayWork *stMtnCreatePlayWork(unsigned int id, int playerCount);
 void MotionCalcTreeSizes(int *trackBytes, int *nodeBytes, int *transformCount, int playerCount,
-                         PackNode *node);
+                         BoneNode *node);
 /* MotionResetNodeBlendRatios, MotionResetRequestedNodeBlendRatios and MotionApplyNodeBlendRatios
  * walk the tree below (and including) a node and change only the entries of its nodes, not the
  * nodes. MotionFindNode returns the node of an id in that tree, or null. */
@@ -661,8 +660,8 @@ void MotionStepSingleStaticScale(void *data);
 void MotionStepSingleStaticRotate(void *data);
 void MotionStepSingleStaticTranslate(void *data);
 /* The empty callbacks ignore their data: MotionStepEmpty is the callback of a step without tracks
- * (MotionInitNodes installs it in place of MotionStepSingleStaticRotate for a node whose values[4]
- * is 6); MotionMirrorEmptyTrack and MotionEvalEmptyTrack sit in track slots. */
+ * (MotionInitNodes installs it in place of MotionStepSingleStaticRotate for a node whose
+ * rotationType is 6); MotionMirrorEmptyTrack and MotionEvalEmptyTrack sit in track slots. */
 void MotionStepEmpty(void *data);
 void MotionMirrorEmptyTrack(void *data);
 void MotionSwapMirrorReflectedVectorTrack(void *data);

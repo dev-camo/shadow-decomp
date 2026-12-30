@@ -25,16 +25,16 @@ void EventPackList::ReleaseAll() {
 
     while (it != m_entries.end()) {
         if (it->id != 0) {
-            PackUnload(it->id);
+            BoneUnload(it->id);
         }
         it = m_entries.erase(it);
     }
 }
 
-int EventPackList::Add(PackEntry *entry) {
+int EventPackList::Add(BoneData *bones) {
     EventPackListEntry item;
 
-    item.id = PackLoadEntry(entry, FreeMemory);
+    item.id = BoneLoadData(bones, FreeMemory);
     m_entries.push_back(item);
     return item.id;
 }

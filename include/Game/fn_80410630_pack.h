@@ -4,90 +4,105 @@
 #include "Game/fn_8042_name_registry.h"
 #include "layout_check.h"
 
-/* Packs of named nodes loaded from files: the layouts come from the loader in fn_80410630.c and
- * every name is inferred. The files are written in either byte order and the loader reverses the
- * values of the opposite one in place. */
+/* The bones of a model: a tree of named nodes. A .BON file has the bones of one model, a .BOP file
+ * those of several (the discs have no .BOP file). The messages of MotionControl.cpp call the data
+ * "bone data" and its kind "bonetype"; every other name here is inferred, from the loader in
+ * fn_80410630.c, from the motion control and from the files. The files are written in either byte
+ * order, and the loader reverses the values of the opposite one in place. */
 
-struct PackNode;
+struct BoneNode;
 
-/* A link between nodes. The file stores the offset of the target from the start of its entry; the
- * loader replaces it by the address. */
-typedef union PackNodeLink {
+/* A link between nodes. The file stores the offset of the target from the start of its BoneData;
+ * the loader replaces it by the address. */
+typedef union BoneNodeLink {
     unsigned int offset;
-    struct PackNode *node;
-} PackNodeLink;
-CHECK_SIZEOF(PackNodeLink, 0x4);
+    struct BoneNode *node;
+} BoneNodeLink;
+CHECK_SIZEOF(BoneNodeLink, 0x4);
 
-typedef struct PackNode {
+/* A node. The root of a tree has the type 1, and all other nodes of the files on the discs the type
+ * 0. The bits of curveFlags say which curves a motion for these bones has for the node, and those
+ * of mirrorFlags what a mirrored motion does with it (see MotionControl.h). The three vectors are
+ * its values without a motion, relative to its parent; their fourth values are 0 in the files. */
+typedef struct BoneNode {
     /* 0x00 */ unsigned int id;
-    /* 0x04 */ unsigned short values[5];
-    /* 0x10 */ float rows[3][4];
-    /* 0x40 */ unsigned char unknown40[8];
-    /* 0x48 */ PackNodeLink first;
-    /* 0x4C */ PackNodeLink second;
+    /* 0x04 */ unsigned short type;
+    /* 0x06 */ unsigned short curveFlags;
+    /* 0x08 */ unsigned short field_0x08; /* 0 in the files; bit 0x4 gives it a MotionTransform */
+    /* 0x0A */ unsigned short mirrorFlags;
+    /* 0x0C */ unsigned short rotationType; /* 0 in the files; 6: no step for a fixed rotation */
+    /* 0x10 */ float translation[4];
+    /* 0x20 */ float rotation[4]; /* angles in radians */
+    /* 0x30 */ float scale[4];
+    /* 0x40 */ unsigned char field_0x40[8]; /* 0 in the files */
+    /* 0x48 */ BoneNodeLink child;
+    /* 0x4C */ BoneNodeLink sibling;
     /* 0x50 */ char name[32];
-} PackNode;
-CHECK_SIZEOF(PackNode, 0x70);
+} BoneNode;
+CHECK_SIZEOF(BoneNode, 0x70);
 
-/* The part of an entry that PackFindEntryInfo returns for an id. Its callers read value04 as a
- * 16-bit value, value08 as a float and find the entry's root node at 0x2C. */
-typedef struct PackEntryInfo {
+/* The part of the bone data that BoneFindInfo returns; the root node follows it. All files have the
+ * bone type 0xFF, the only one that stMtnCreatePlayWork takes. The reference length is that of the
+ * first translation in the file that is not close to 0, for a character usually the height of its
+ * root above the ground; the files skip lengths up to 0.0004 and store 0 when none is longer. The
+ * translations of a motion that was made for other bones are scaled by the ratio of the two
+ * lengths, unless one is close to 0 (MotionBindMotion). */
+typedef struct BoneInfo {
     /* 0x00 */ unsigned int id;
-    /* 0x04 */ unsigned short value04;
+    /* 0x04 */ unsigned short boneType;
     /* 0x06 */ unsigned short nodeCount;
-    /* 0x08 */ float value08;
+    /* 0x08 */ float referenceLength;
     /* 0x0C */ char name[32];
-} PackEntryInfo;
-CHECK_SIZEOF(PackEntryInfo, 0x2C);
+} BoneInfo;
+CHECK_SIZEOF(BoneInfo, 0x2C);
 
-/* An entry of a pack, followed by its nodes; the first node at 0x30 is the root of a tree. */
-typedef struct PackEntry {
-    /* 0x00 */ unsigned char version;
+/* The bones of a model, a .BON file: this header and its nodes, with the root first. */
+typedef struct BoneData {
+    /* 0x00 */ unsigned char version; /* 4 in the files, the lowest that the loader takes */
     /* 0x01 */ unsigned char byteOrderFlag;
-    /* 0x04 */ PackEntryInfo info;
-} PackEntry;
-CHECK_SIZEOF(PackEntry, 0x30);
+    /* 0x04 */ BoneInfo info;
+} BoneData;
+CHECK_SIZEOF(BoneData, 0x30);
 
-/* The entries of a pack: the file stores their offset from the start of the pack and the loader
+/* The bones in a pack: the file stores their offset from the start of the pack, and the loader
  * replaces it by the address. */
-typedef union PackEntriesLink {
+typedef union BoneDataLink {
     unsigned int offset;
-    PackEntry *entries;
-} PackEntriesLink;
-CHECK_SIZEOF(PackEntriesLink, 0x4);
+    BoneData *data;
+} BoneDataLink;
+CHECK_SIZEOF(BoneDataLink, 0x4);
 
-/* The header of a pack: the loader links it into a list of the loaded packs. For a single entry
- * without a pack header, PackLoadEntry allocates the header; a pack that PackLoadFile loads from a
- * file has its header at the start of the file. */
-typedef struct PackFile {
-    /* 0x00 */ int entryCount;
-    /* 0x04 */ unsigned int id;
+/* The header of a .BOP file, which the loader links into the list of the loaded packs. The loader
+ * allocates one for a .BON file. */
+typedef struct BonePack {
+    /* 0x00 */ int count;
+    /* 0x04 */ unsigned int id; /* that of its last bones */
     /* 0x08 */ unsigned char ownsHeader;
     /* 0x09 */ unsigned char byteOrderFlag;
     /* 0x0C */ void (*release)(void *);
-    /* 0x10 */ PackEntriesLink entries;
-    /* 0x14 */ struct PackFile *next;
-    /* 0x18 */ unsigned char unknown18[8];
-} PackFile;
-CHECK_SIZEOF(PackFile, 0x20);
+    /* 0x10 */ BoneDataLink bones;
+    /* 0x14 */ struct BonePack *next;
+    /* 0x18 */ unsigned char field_0x18[8];
+} BonePack;
+CHECK_SIZEOF(BonePack, 0x20);
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-unsigned int PackFindEntryIdByPath(const char *path);
-unsigned int PackFindNodeIdByName(const char *name);
-unsigned int PackFindEntryIdByName(const char *name);
-PackEntryInfo *PackFindEntryInfo(unsigned int id);
-void PackShutdown(void);
-void PackInit(int arg0, int arg1, int arg2, int arg3);
-void PackUnload(unsigned int id);
-unsigned int PackLoadFile(void *file, void (*release)(void *));
-unsigned int PackLoadEntry(PackEntry *entry, void (*release)(void *));
-int PackRegisterFile(PackFile *pack);
-int PackExtractBaseName(char *name, const char *path);
-void PackUnregisterNodeTree(PackEntry *entry, PackNode *node);
-void PackRelocateNodeTree(PackEntry *entry, PackNode *node);
+unsigned int BoneFindIdByPath(const char *path);
+unsigned int BoneFindNodeIdByName(const char *name);
+unsigned int BoneFindIdByName(const char *name);
+BoneInfo *BoneFindInfo(unsigned int id);
+void BoneShutdown(void);
+void BoneInit(int arg0, int arg1, int arg2, int arg3);
+void BoneUnload(unsigned int id);
+unsigned int BoneLoadPack(void *file, void (*release)(void *));
+unsigned int BoneLoadData(BoneData *bones, void (*release)(void *));
+int BoneRegisterPack(BonePack *pack);
+int BoneExtractBaseName(char *name, const char *path);
+void BoneUnregisterNodeTree(BoneData *bones, BoneNode *node);
+void BoneRelocateNodeTree(BoneData *bones, BoneNode *node);
 
 #ifdef __cplusplus
 }

@@ -7,8 +7,8 @@
 #include "Game/Singleton.h"
 #include "layout_check.h"
 
-/* An entry of EventPackList: the id of a pack that PackLoadEntry registered. The member is declared
- * int although PackLoadEntry returns unsigned int: ReleaseAll's zero test (USA (GUPE8P) 0x802DFBF0)
+/* An entry of EventPackList: the id of a pack that BoneLoadData registered. The member is declared
+ * int although BoneLoadData returns unsigned int: ReleaseAll's zero test (USA (GUPE8P) 0x802DFBF0)
  * is cmpwi, and an unsigned member compiles to cmplwi there. The test gives the same result for
  * either type. */
 struct EventPackListEntry {
@@ -39,14 +39,14 @@ class EventPackList {
      * has none (name inferred). name must be a valid string. A member: its callers pass the
      * instance and the name, although it reads nothing of the instance. */
     const char *SkipEbn(const char *name);
-    /* Registers entry with PackLoadEntry (release callback FreeMemory), appends the returned id and
-     * returns it (name inferred; the caller at USA 0x801702C0 stores the result, and the int return
-     * type is inferred from the entry's member). entry is passed on unchecked. When the list must
-     * grow past the allocator's limit, or the allocation fails, the library prints its message and
-     * calls abort. */
-    int Add(PackEntry *entry);
-    /* Passes every nonzero id to PackUnload and empties the list, erasing the first entry each
-     * time (name inferred). The storage is kept. */
+    /* Registers the bones with BoneLoadData (release callback FreeMemory), appends the returned id
+     * and returns it (name inferred; the caller at USA 0x801702C0 stores the result, and the int
+     * return type is inferred from the entry's member). bones is passed on unchecked. When the list
+     * must grow past the allocator's limit, or the allocation fails, the library prints its message
+     * and calls abort. */
+    int Add(BoneData *bones);
+    /* Passes every nonzero id to BoneUnload and empties the list, erasing the first entry each time
+     * (name inferred). The storage is kept. */
     void ReleaseAll();
 
     /* 0x0 */ std::vector<EventPackListEntry> m_entries;
