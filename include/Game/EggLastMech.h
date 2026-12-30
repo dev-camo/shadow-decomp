@@ -4,6 +4,7 @@
 #include <cstdint>
 #include "Game/CharaColliAttack.h"
 #include "Game/CountdownTimer.h"
+#include "Game/EggLastMechSlotDisp2D.h"
 #include "Game/EffectKage.h"
 #include "Game/EnemyCharInfo.h"
 #include "Game/Task.h"
@@ -89,7 +90,6 @@ enum EffectMode {
     EFFECT_MODE_4,
     EFFECT_MODE_5
 };
-enum SlotSide { SLOT_SIDE_PLAYER = 0, SLOT_SIDE_BOSS = 1 };
 enum SlotReaction {
     SLOT_REACTION_NONE = -2,
     SLOT_REACTION_PENDING = -1,
@@ -101,14 +101,6 @@ enum SlotReaction {
     SLOT_REACTION_SHADOW = 5,
     SLOT_REACTION_RING = 6,
     SLOT_REACTION_BREAK_TIME = 7
-};
-enum SlotMark {
-    SLOT_MARK_NONE = -1,
-    SLOT_MARK_PAWN = 0,
-    SLOT_MARK_SHADOW = 1,
-    SLOT_MARK_MISSILE = 2,
-    SLOT_MARK_RING = 3,
-    SLOT_MARK_BOMB = 4
 };
 
 /* EggLastMech::EggLastMechAIStateBase (class name from RTTI): the base of the boss's AI states
@@ -173,36 +165,6 @@ class StateMachine {
     /* 0x10 */ bool m_updating;
 };
 CHECK_SIZEOF(StateMachine, 0x14);
-
-/* EggLastMech::EggLastMechSlotDisp2D (class name from the RTTI name of its shared pointer's
- * counter, USA (GUPE8P) 0x8050EF18; Game/EggLastMechSlotDisp2D.cpp): the slot machine's 2D
- * display, which SlotManager holds in a shared pointer. Its members forward to the implementation
- * (class name from the RTTI name of its draw callback's bind type, USA 0x8050EA84), defined in the
- * display's file, without testing m_impl: the constructor's allocation must have succeeded. Method
- * names are inferred from EggLastMechSlotDisp2D.cpp. */
-class EggLastMechSlotDisp2D {
-  public:
-    class Impl;
-
-    EggLastMechSlotDisp2D();
-    ~EggLastMechSlotDisp2D();
-
-    /* Returns a new EggLastMechSlotDisp2D in a shared pointer (when allocation fails it skips the
-     * constructor and returns a shared pointer holding null, USA (GUPE8P) 0x8032D764). */
-    static boost::shared_ptr<EggLastMechSlotDisp2D> Create();
-    /* Loads and unloads the shared CsdFiles/EggBoss project (called by the gadget's Initialize and
-     * Finalize hooks, and UnloadProject also by AIState::End). */
-    static void LoadProject();
-    static void UnloadProject();
-
-    void Hide();
-    void Open();
-    void SetReelPosition(int slot, float value);
-    void ShowResult(SlotMark mark, SlotSide side);
-
-    /* 0x00 */ boost::scoped_ptr<Impl> m_impl;
-};
-CHECK_SIZEOF(EggLastMechSlotDisp2D, 0x4);
 
 /* EggLastMech::SlotSwitch (class name from the RTTI name of its damage callback's bind type, USA
  * (GUPE8P) 0x8050F044; Game/EggLastMechSlotSwitch.cpp): one of the three switches that SlotManager

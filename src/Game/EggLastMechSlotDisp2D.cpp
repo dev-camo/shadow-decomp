@@ -1,15 +1,14 @@
-/* EggLastMech::EggLastMechSlotDisp2D (Game/EggLastMech.h), the 2D display of the boss's slot
- * machine, and its implementation class Impl, which draws a copy of the CSD project
+/* EggLastMech::EggLastMechSlotDisp2D (Game/EggLastMechSlotDisp2D.h), the 2D display of the boss's
+ * slot machine, and its implementation class Impl, which draws a copy of the CSD project
  * CsdFiles/EggBoss through a draw layer. File name inferred from the class name in RTTI. Method,
  * member, static and local names are inferred. Definitions are in reverse address order (deferred
  * inlining emits functions last-defined first).
  *
  * The draw callback is a boost::function built with boost::bind(&Impl::OnDraw, this, _1);
  * its manager, invoker and copy functions come from the boost headers. */
-#include "Game/EggLastMech.h"
+#include "Game/EggLastMechSlotDisp2D.h"
 #include "Game/CSD/csdmProject.h"
 #include "Game/CSD/csdmScene.h"
-#include "Game/EggLastMechTask.h"
 #include "Game/Render.h"
 #include "Game/TCsdSystem.h"
 #include "boost/bind.hpp"
