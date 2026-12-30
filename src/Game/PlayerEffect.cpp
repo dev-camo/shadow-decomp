@@ -13,7 +13,7 @@
 #include "Game/EffectElement.h"
 #include "Game/EffectLauncher.h"
 #include "Game/EffectManagerPJS.h"
-#include "Game/ExternalCameraRequest.h"
+#include "Game/StageCameraSystem.h"
 #include "Game/CameraRequest.h"
 #include "Game/KeyFrameMotion.h"
 #include "Game/PJSCameraIds.h"

@@ -33,6 +33,7 @@
 #include "Game/ResourceRequest.h"
 #include "Game/ScoreData.h"
 #include "Game/SoundId.h"
+#include "Game/StageCameraSystem.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 

@@ -24,6 +24,7 @@
 #include "Game/Random.h"
 #include "Game/TaskManager.h"
 #include "Game/SoundId.h"
+#include "Game/StageCameraSystem.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
 #include "rw/rwcore.h"

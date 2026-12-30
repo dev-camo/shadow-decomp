@@ -10,7 +10,7 @@
 #include "Game/CameraModeUser.h"
 #include "Game/CameraUtility.h"
 #include "Game/ScreenMode.h"
-#include "Game/ExternalCameraRequest.h"
+#include "Game/StageCameraSystem.h"
 #include "Game/PJSCameraIds.h"
 #include "Game/CameraManager.h"
 #include "Game/BirdPathFollower.h"

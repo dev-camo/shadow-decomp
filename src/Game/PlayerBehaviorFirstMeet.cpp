@@ -15,6 +15,7 @@
 #include "Game/StageActionManager.h"
 #include "Game/ResourceManager.h"
 #include "Game/Geometry.h"
+#include "Game/StageCameraSystem.h"
 #include "boost/bind.hpp"
 
 using PJSCamera::CreateExternalCameraRequest;
