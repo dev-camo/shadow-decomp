@@ -125,7 +125,7 @@ void LandManager::FreePart(BlockPart *part) {
                 TTextureChangeManagerSingleton::Instance()->FinishTextureChange(model->handle);
             }
             if (model->world != NULL) {
-                fn_80043A64(model->world, __FILE__, 300);
+                TDestroyManager::DestroyWorld(model->world, __FILE__, 300);
                 model->world = NULL;
             }
             if (model->texIndex != 0) {
@@ -133,7 +133,7 @@ void LandManager::FreePart(BlockPart *part) {
             }
         }
         if (part->collisionWorld != NULL) {
-            fn_80043A64(part->collisionWorld, __FILE__, 313);
+            TDestroyManager::DestroyWorld(part->collisionWorld, __FILE__, 313);
             part->collisionWorld = NULL;
         }
         part->state = BLOCK_PART_FREE;
@@ -320,7 +320,7 @@ RwTexDictionary *LandManager::LoadTexDict(const char *path, const char *dictName
 
 void LandManager::FreeBlockDict() {
     if (m_blockDict != NULL) {
-        fn_80043A40(m_blockDict, __FILE__, 785);
+        TDestroyManager::DestroyTexDictionary(m_blockDict, __FILE__, 785);
         m_blockDict = NULL;
     }
 }
@@ -330,7 +330,7 @@ void LandManager::ReleaseTexDict(int index) {
         s_texDicts[index].count--;
         if (s_texDicts[index].count == 0) {
             if (s_texDicts[index].dict != NULL) {
-                fn_80043A40(s_texDicts[index].dict, __FILE__, 803);
+                TDestroyManager::DestroyTexDictionary(s_texDicts[index].dict, __FILE__, 803);
             }
             s_texDicts[index].dict = NULL;
         }

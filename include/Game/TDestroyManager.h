@@ -11,12 +11,13 @@ struct RwTexDictionary;
 
 /* The task that destroys queued RenderWare objects (class name from RTTI; its task name is
  * "TDestoryManager", as spelled in the game). Each update destroys the first queued entry; the
- * destructor destroys all of them. The game's code has no function that adds an entry. Defined in
- * Game/TDestroyManager.cpp. */
+ * destructor destroys all of them. On the GameCube nothing adds an entry, because
+ * DestroyTexDictionary does without the queue. Defined in Game/TDestroyManager.cpp. */
 class TDestroyManager : public Task {
   public:
-    /* One queued object (placeholder name): the first non-null pointer is destroyed. The field
-     * names are inferred from the functions DestroyNext passes them to. */
+    /* One queued object: the first non-null pointer is destroyed. "Entry" is the word of the text
+     * for DestroyTexDictionary. The field names are inferred from the functions DestroyNext passes
+     * them to. */
     struct Entry {
         /* 0x0 */ RpWorld *world;
         /* 0x4 */ RpClump *clump;
@@ -34,6 +35,14 @@ class TDestroyManager : public Task {
     /* When the manager exists, destroys all entries and returns true; otherwise returns false
      * (name inferred from its body). */
     static bool DestroyAll();
+    /* Destroy an object that is not null (unchecked; the callers test it) and return true. Nothing
+     * reads the file and the line of the call. The names are inferred, and so is that they belong
+     * to the class: in the PS2 release (SLUS-21261) and the North American Xbox release
+     * DestroyTexDictionary (0x463C10, 0x19290) uses s_instance and m_entries. There it only queues
+     * the dictionary, or destroys it at once and returns false when there is no manager. A text for
+     * that case says that no entry for the release could be made. */
+    static bool DestroyWorld(RpWorld *world, const char *file, int line);
+    static bool DestroyTexDictionary(RwTexDictionary *texDict, const char *file, int line);
 
     /* The one manager (name inferred): set by the constructor, cleared by the destructor. */
     static TDestroyManager *s_instance;
@@ -42,15 +51,5 @@ class TDestroyManager : public Task {
 };
 CHECK_SIZEOF(TDestroyManager::Entry, 0xC);
 CHECK_SIZEOF(TDestroyManager, 0x38);
-
-extern "C" {
-/* Destroys txd with RasterCacheDestroyTexDictionary at once and returns true (behaviour from its
- * body). The callers in LandManager.cpp also pass their file name and line, which this function
- * ignores; the bool return type is inferred. txd must not be null (the callers check). */
-bool fn_80043A40(RwTexDictionary *txd, const char *file, int line);
-/* Destroys world with RpWorldDestroy at once and returns true, ignoring file and line, as
- * fn_80043A40 does. world must not be null (the callers check). */
-bool fn_80043A64(RpWorld *world, const char *file, int line);
-}
 
 #endif

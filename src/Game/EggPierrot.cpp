@@ -321,7 +321,7 @@ void PierrotBall::Explode() {
         level = 1;
     }
     const Vector3 &center = m_owner->GetPosition() + Vector3(0.0f, m_radius, 0.0f);
-    fn_801DD0BC(&center, level, 3, 1.0f);
+    CreateCommonBomb(&center, level, 3, 1.0f);
     CameraManager::Instance()->StartShake(0.5f,
                                           level == 2
                                               ? SonicteamUSA::System::Camera::CAMERA_SHAKE_MEDIUM

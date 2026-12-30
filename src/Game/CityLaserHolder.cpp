@@ -60,8 +60,8 @@ struct CityLaserParams {
 };
 CHECK_SIZEOF(CityLaserParams, 0xC);
 
-/* Two words per mode (names inferred): the mask that the laser passes to fn_801DD0BC for each bomb,
- * and whether STATE_FIRING plays the model's particle effects. */
+/* Two words per mode (names inferred): the mask that the laser passes to CreateCommonBomb for each
+ * bomb, and whether STATE_FIRING plays the model's particle effects. */
 struct CityLaserConfig {
     /* (name inferred): a bit mask that the CommonBomb task tests against the category of the
      * character that is hit */
@@ -105,7 +105,7 @@ class CityLaser {
      * info position is read through the out-of-line operator->, as in the original. Revisit if
      * the original's helper is found. */
     void SpawnBomb(const Vector3 *position) {
-        fn_801DD0BC(position, 1, m_config->bombFlags, 1.0f);
+        CreateCommonBomb(position, 1, m_config->bombFlags, 1.0f);
     }
 
     /* 0x00 */ CityLaserHolder *m_holder;

@@ -90,7 +90,7 @@ void BAMine::UpdateBody(float dt) {
         break;
 
     case STATE_EXPLODE:
-        fn_801DD0BC(&m_charInfo->m_position, 1, 7, 1.0f);
+        CreateCommonBomb(&m_charInfo->m_position, 1, 7, 1.0f);
         AudioManager::Instance()->Play(SE_Z9052_EXPLOSION, &m_charInfo->m_position, 0,
                                        SE_OPTION_POSITION);
         Deactivate();

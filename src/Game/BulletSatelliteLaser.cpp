@@ -86,7 +86,7 @@ void SatelliteLaser::Explode() {
         break;
     }
 
-    fn_801DD040(m_owner, &m_position, type, mask, value);
+    CreateCommonBomb(m_owner, &m_position, type, mask, value);
     AudioManager::Instance()->Play(SE_SY40_HUGELASER2, &m_position, 0, SE_OPTION_POSITION);
     Vibration::Start(7, Vibration::PAD_ALL);
 }

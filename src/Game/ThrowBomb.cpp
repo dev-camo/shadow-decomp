@@ -158,9 +158,8 @@ class ThrowBombImpl : public ThrowBomb, public boost::enable_shared_from_this<Th
     void Update(float dt);
     /* Finishes the task when it still exists. */
     void Kill();
-    /* Explodes the bomb once: the blast (fn_801DD040 with the owner's weak pointer while the owner
-     * exists, otherwise fn_801DD0BC), a camera shake within 200 units of the camera, effect 8 and
-     * SE_EN057_BOMB. */
+    /* Explodes the bomb once: the blast (CreateCommonBomb, with the owner while it exists), a
+     * camera shake within 200 units of the camera, effect 8 and SE_EN057_BOMB. */
     void Explode();
     /* The damage callback: while the bomb flies, an explosion sets it off
      * (ATTACK_RESULT_DESTROYED). ATTACK_RESULT_BLOCKED is stored last in every case, so it replaces
@@ -798,10 +797,10 @@ void ThrowBombImpl::Explode() {
     if (!m_exploded) {
         m_exploded = true;
         if (!m_owner.expired()) {
-            fn_801DD040(GetExternalOption(m_owner), &m_charInfo->m_position, m_explosionType, 7,
-                        m_explosionRadius);
+            CreateCommonBomb(GetExternalOption(m_owner), &m_charInfo->m_position, m_explosionType,
+                             7, m_explosionRadius);
         } else {
-            fn_801DD0BC(&m_charInfo->m_position, m_explosionType, 7, m_explosionRadius);
+            CreateCommonBomb(&m_charInfo->m_position, m_explosionType, 7, m_explosionRadius);
         }
         const Vector3 &camera = CameraManager::Instance()->GetEye(0);
 

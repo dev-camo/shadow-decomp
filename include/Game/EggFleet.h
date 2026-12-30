@@ -71,7 +71,8 @@ class EggCannonBullet : public Task {
      * its direction times s_bulletSpeed a second. They enter STATE_HIT when the distance flown
      * exceeds s_bulletMaxDistance, or on a hit that is neither the shell's own probe nor a
      * collision with any bit of 0x40018 in its flags. STATE_HIT, on the next update, removes the
-     * collision, makes an explosion (fn_801DD0BC) and finishes the task (behaviour inferred). */
+     * collision, makes an explosion (CreateCommonBomb) and finishes the task (behaviour
+     * inferred). */
     virtual void Update(float dt);
 
     /* Collision callback of the shell's model: enters STATE_HIT. */

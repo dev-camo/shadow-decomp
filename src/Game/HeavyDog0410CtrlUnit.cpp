@@ -174,9 +174,9 @@ HeavyDog0410CtrlUnit_Mine::~HeavyDog0410CtrlUnit_Mine() {
  *   Until then the colour for the models gets alpha 0 while the number of whole tenths in m_time is
  *   even, and SE_ZD056_COUNTDOWN is passed to AudioManager::Play at the mine's position in the
  *   update where that number turns even.
- * - STATE_EXPLODE: requests a CommonBomb at the mine's position (fn_801DD0BC with 0, 1 and 1.0),
- *   releases the Target and the probe when they exist and becomes STATE_WAIT_REMOVE. This change
- *   does not clear m_time.
+ * - STATE_EXPLODE: creates a CommonBomb at the mine's position (with 0, 1 and 1.0), releases the
+ *   Target and the probe when they exist and becomes STATE_WAIT_REMOVE. This change does not clear
+ *   m_time.
  * - STATE_WAIT_REMOVE: the colour gets alpha 0. Once m_time is above m_mineRemoveDelay the function
  *   returns true at once, without the steps below; until then the mine does not move. The colour,
  *   white with alpha 255 unless the state changed it, is then passed to SetClumpRenderColor for
@@ -217,7 +217,7 @@ bool HeavyDog0410CtrlUnit_Mine::Update(float arg) {
         }
         break;
     case STATE_EXPLODE:
-        fn_801DD0BC(&m_position, 0, 1, 1.0f);
+        CreateCommonBomb(&m_position, 0, 1, 1.0f);
         if (m_target) {
             m_target.reset();
         }
