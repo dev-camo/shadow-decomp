@@ -1,5 +1,5 @@
-#ifndef GAME_FN_802285A0_H
-#define GAME_FN_802285A0_H
+#ifndef GAME_CHARACTERTABLE_H
+#define GAME_CHARACTERTABLE_H
 
 #include "Game/MissionType.h"
 #include "Game/UnkCharacterId.h"
@@ -7,9 +7,9 @@
 #include "layout_check.h"
 
 /* What tells the characters apart, 0x2C bytes (struct name inferred): a record of g_characterTable,
- * which Game/fn_802285A0.cpp defines. Except for the mission, only the files of the player's module
- * read it; the names of the members are inferred from them. In the PS2 release (SLUS-21261), the
- * records keep the same 0x2C-byte layout with a 4-byte mission word. */
+ * which Game/CharacterTable.cpp defines (file name inferred). Except for the mission, player and
+ * NPC files read it; the names of the members are inferred from them. In the PS2 release
+ * (SLUS-21261), the records keep the same 0x2C-byte layout with a 4-byte mission word. */
 struct CharacterRecord {
     /* The mission that the character belongs to. */
     /* 0x00 */ Mission::Type::Id mission;
@@ -44,7 +44,8 @@ extern const CharacterRecord g_characterTable[20];
 
 /* Lookups in the character tables (names inferred; behaviour from their bodies). In the North
  * American Xbox release, both are free cdecl functions (0x91B60 and 0x91B30, where the name lookup
- * asserts kind < 20). The SET_CHARACTOR gadget uses them with its "Characotr" parameter. */
+ * tests kind < 20 and passes a message to the retail ret stub at 0xE53B0). The SET_CHARACTOR
+ * gadget uses them with its "Characotr" parameter. */
 
 /* Returns the character's mission from the table, except that it returns Mission::Type::Hero for
  * CHARACTER_EGG_MONITOR while g_gameState.currentStage.stageNumber is 402. The gadget looks the

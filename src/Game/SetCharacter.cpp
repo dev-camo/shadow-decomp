@@ -12,7 +12,7 @@
 #include "Game/GameState.h"
 #include "Game/StageActionManager.h"
 #include "Game/PlayerUtility.h"
-#include "Game/fn_802285A0.h"
+#include "Game/CharacterTable.h"
 #include "Game/Geometry.h"
 #include "Game/NpcManage.h"
 #include "Game/NpcSpawn.h"

@@ -9,7 +9,7 @@
 #include "Game/CharCommonCommand.h"
 #include "Game/PlayerHistory.h"
 #include "Game/HideDistantNpc.h"
-#include "Game/fn_802285A0.h"
+#include "Game/CharacterTable.h"
 #include "Game/Geometry.h"
 #include "boost/weak_ptr.hpp"
 #include "layout_check.h"

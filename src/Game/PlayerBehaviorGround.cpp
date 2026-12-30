@@ -19,7 +19,7 @@
 #include "Game/MotionUtility.h"
 #include "Game/NearZero.h"
 #include "Game/SafeAcos.h"
-#include "Game/fn_802285A0.h"
+#include "Game/CharacterTable.h"
 #include "Game/Geometry.h"
 #include <cmath>
 

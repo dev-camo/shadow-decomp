@@ -12,7 +12,7 @@
 #include "Game/PlayerExecuter.h"
 #include "Game/PlayerMotion.h"
 #include "Game/SoundBase.h"
-#include "Game/fn_802285A0.h"
+#include "Game/CharacterTable.h"
 #include "boost/bind.hpp"
 
 namespace Player {
