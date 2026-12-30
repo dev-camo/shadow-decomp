@@ -67,7 +67,7 @@ BatteryArmy::~BatteryArmy() {
     if (!m_effect.expired()) {
         boost::shared_ptr<EffectElement> effect = m_effect.lock();
 
-        effect->ClearFlags(Effect::System::ELEMENT_ACTIVE);
+        effect->Deactivate();
         m_effect.reset();
     }
 
@@ -310,7 +310,7 @@ void BatteryArmy::StopDriving() {
     if (!m_effect.expired()) {
         boost::shared_ptr<EffectElement> effect = m_effect.lock();
 
-        effect->ClearFlags(Effect::System::ELEMENT_ACTIVE);
+        effect->Deactivate();
         m_effect.reset();
     }
 
@@ -358,13 +358,13 @@ void BatteryArmy::UpdateAimEffect() {
             if (!m_effect.expired()) {
                 boost::shared_ptr<EffectElement> effect = m_effect.lock();
 
-                effect->ClearFlags(Effect::System::ELEMENT_HIDDEN);
+                effect->Show();
                 effect->SetBasePosition(result.m_position);
             }
         } else if (!m_effect.expired()) {
             boost::shared_ptr<EffectElement> effect = m_effect.lock();
 
-            effect->SetFlags(Effect::System::ELEMENT_HIDDEN);
+            effect->Hide();
         }
     }
 }

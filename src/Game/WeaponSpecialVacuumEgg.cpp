@@ -205,9 +205,9 @@ void VacuumEgg::Update(float dt) {
 
     if (!m_effect.expired()) {
         if (m_hidden) {
-            m_effect.lock()->SetFlags(Effect::System::ELEMENT_HIDDEN);
+            m_effect.lock()->Hide();
         } else {
-            m_effect.lock()->ClearFlags(Effect::System::ELEMENT_HIDDEN);
+            m_effect.lock()->Show();
         }
     }
 }
@@ -287,13 +287,13 @@ void VacuumEgg::StartEffect() {
     m_effect =
         Weapon::PlayEffectFollowing(m_model->GetFrameMatrix(0), COMMON_EFFECT_BK_VACUUM_A, m_owner);
     if (m_hidden && !m_effect.expired()) {
-        m_effect.lock()->SetFlags(Effect::System::ELEMENT_HIDDEN);
+        m_effect.lock()->Hide();
     }
 }
 
 void VacuumEgg::StopEffect() {
     if (!m_effect.expired()) {
-        m_effect.lock()->SetFlags(Effect::System::ELEMENT_STOP_REQUESTED);
+        m_effect.lock()->SetStopRequested();
         m_effect.reset();
     }
 }

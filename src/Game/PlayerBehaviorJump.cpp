@@ -195,7 +195,7 @@ void Jump::Finalize(Type::Id) {
     boost::weak_ptr< ::Effect::System::EffectElement> &effect =
         m_player->m_motion->m_effects[PlayerMotion::EFFECT_SLOT_JUMP];
     if (!effect.expired()) {
-        effect.lock()->SetFlags(::Effect::System::ELEMENT_STOP_REQUESTED);
+        effect.lock()->SetStopRequested();
     }
 }
 

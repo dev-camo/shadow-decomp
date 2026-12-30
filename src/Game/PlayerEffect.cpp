@@ -636,14 +636,14 @@ Belt::Belt(Task *parent, const boost::shared_ptr<PlayerBase> &player, float widt
     if (motion != 0) {
         boost::weak_ptr<EffectElement> &effect = motion->m_effects[PlayerMotion::EFFECT_SLOT_BELT];
         if (!effect.expired()) {
-            effect.lock()->ClearFlags(Effect::System::ELEMENT_ACTIVE);
+            effect.lock()->Deactivate();
         }
         effect = m_player->m_effect->LaunchEffectFollowingNode(PlayerMotion::NODE_EFFECT,
                                                                character->beltEffectId);
         if (m_player->IsHidden()) {
             boost::shared_ptr<EffectElement> element = effect.lock();
             if (element.get() != 0) {
-                element->SetFlags(Effect::System::ELEMENT_HIDDEN);
+                element->Hide();
             }
         }
     }
@@ -657,7 +657,7 @@ Belt::~Belt() {
     if (motion != 0) {
         boost::weak_ptr<EffectElement> &effect = motion->m_effects[PlayerMotion::EFFECT_SLOT_BELT];
         if (!effect.expired()) {
-            effect.lock()->SetFlags(Effect::System::ELEMENT_STOP_REQUESTED);
+            effect.lock()->SetStopRequested();
         }
     }
 }
@@ -881,7 +881,7 @@ Awake::Awake(Task *parent, const boost::shared_ptr<PlayerBase> &player, Awake **
     if (motion != 0) {
         boost::weak_ptr<EffectElement> &effect = motion->m_effects[PlayerMotion::EFFECT_SLOT_AWAKE];
         if (!effect.expired()) {
-            effect.lock()->ClearFlags(Effect::System::ELEMENT_ACTIVE);
+            effect.lock()->Deactivate();
         }
         effect = m_player->m_effect->LaunchEffectFollowingNode(PlayerMotion::NODE_PLAYER,
                                                                params->startEffect);
@@ -904,7 +904,7 @@ Awake::~Awake() {
     if (motion != 0) {
         boost::weak_ptr<EffectElement> &effect = motion->m_effects[PlayerMotion::EFFECT_SLOT_AWAKE];
         if (!effect.expired()) {
-            effect.lock()->SetFlags(Effect::System::ELEMENT_STOP_REQUESTED);
+            effect.lock()->SetStopRequested();
         }
     }
     const AwakeParams *params = &s_awakeParams[m_type];
@@ -945,7 +945,7 @@ void Awake::Update(float) {
                 boost::weak_ptr<EffectElement> &effect =
                     motion->m_effects[PlayerMotion::EFFECT_SLOT_AWAKE];
                 if (!effect.expired()) {
-                    effect.lock()->ClearFlags(Effect::System::ELEMENT_ACTIVE);
+                    effect.lock()->Deactivate();
                 }
                 effect = m_player->m_effect->LaunchEffectFollowingNode(
                     PlayerMotion::NODE_PLAYER, s_awakeParams[m_type].activeEffect);
@@ -1139,9 +1139,9 @@ void Footmark::Update(float) {
             element->SetBasePosition(position);
             element->SetBaseRotation(Vector3(angles.x, angles.y, 0.0f));
             if (m_player->IsHidden()) {
-                element->SetFlags(Effect::System::ELEMENT_HIDDEN);
+                element->Hide();
             } else {
-                element->ClearFlags(Effect::System::ELEMENT_HIDDEN);
+                element->Show();
             }
         }
     } else if (element.get() != 0) {
@@ -1186,7 +1186,7 @@ void RangeEffect::Update(float) {
     for (int i = 0; i < 3; i++) {
         element = m_entries[i].m_effect.lock();
         if (element.get() != 0) {
-            if (!element->HasFlags(Effect::System::ELEMENT_ACTIVE)) {
+            if (!element->IsActive()) {
                 m_entries[i].m_effect.reset();
             } else if (!m_entries[i].m_active) {
                 element->RequestStop();
@@ -1215,9 +1215,9 @@ void RangeEffect::UpdateEffect(int index) {
         PlayerMotionNode *node = m_player->m_motion->GetNode(s_rangeEffects[index].node);
         element->SetBaseMatrix(*node->matrix);
         if (m_player->IsHidden()) {
-            element->SetFlags(Effect::System::ELEMENT_HIDDEN);
+            element->Hide();
         } else {
-            element->ClearFlags(Effect::System::ELEMENT_HIDDEN);
+            element->Show();
         }
     }
 }

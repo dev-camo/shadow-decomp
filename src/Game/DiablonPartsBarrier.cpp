@@ -50,7 +50,7 @@ Barrier::Barrier(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon, M
 Barrier::~Barrier() {
     DestroyCollision();
     if (!m_effect.expired()) {
-        m_effect.lock()->ClearFlags(::Effect::System::ELEMENT_ACTIVE);
+        m_effect.lock()->Deactivate();
     }
 }
 

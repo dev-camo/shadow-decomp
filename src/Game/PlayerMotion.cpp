@@ -66,7 +66,7 @@ PlayerMotion::~PlayerMotion() {
     m_owner->m_motion = 0;
     for (int i = 0; i < EFFECT_SLOT_MAX; ++i) {
         if (!m_effects[i].expired()) {
-            m_effects[i].lock()->ClearFlags(::Effect::System::ELEMENT_ACTIVE);
+            m_effects[i].lock()->Deactivate();
         }
     }
 }
@@ -89,9 +89,9 @@ void PlayerMotion::Update(float dt) {
         boost::shared_ptr< ::Effect::System::EffectElement> effect(m_effects[slots[i]].lock());
         if (effect) {
             if (hidden) {
-                effect->SetFlags(::Effect::System::ELEMENT_HIDDEN);
+                effect->Hide();
             } else {
-                effect->ClearFlags(::Effect::System::ELEMENT_HIDDEN);
+                effect->Show();
             }
         }
     }

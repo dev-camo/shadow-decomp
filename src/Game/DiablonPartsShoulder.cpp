@@ -44,13 +44,13 @@ Shoulder::Shoulder(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon,
  * be non-null then), then runs EnterBarrierOff, so m_diablon must still be live. */
 Shoulder::~Shoulder() {
     if (!m_effect.expired()) {
-        m_effect.lock()->ClearFlags(::Effect::System::ELEMENT_ACTIVE);
+        m_effect.lock()->Deactivate();
     }
     if (!m_barrierEffect1.expired()) {
-        m_barrierEffect1.lock()->ClearFlags(::Effect::System::ELEMENT_ACTIVE);
+        m_barrierEffect1.lock()->Deactivate();
     }
     if (!m_barrierEffect2.expired()) {
-        m_barrierEffect2.lock()->ClearFlags(::Effect::System::ELEMENT_ACTIVE);
+        m_barrierEffect2.lock()->Deactivate();
     }
     EnterBarrierOff();
 }

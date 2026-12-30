@@ -17,7 +17,7 @@ EffectLocusUSA::EffectLocusUSA(::Effect::System::EffectElementDefinition *defini
     : ::Effect::RW3::EffectLocusRW3(definition, info, manager) {
     m_size -= sizeof(::Effect::RW3::EffectLocusRW3);
     m_size += sizeof(EffectLocusUSA);
-    if ((m_flags & ::Effect::System::ELEMENT_ACTIVE) == 0) {
+    if (!IsActive()) {
         return;
     }
     const ::Effect::System::EffectLocusDefinition *data =
@@ -40,8 +40,7 @@ EffectLocusUSA::EffectLocusUSA(::Effect::System::EffectElementDefinition *defini
 
 void EffectLocusUSA::Update(float dt) {
     ::Effect::RW3::EffectLocusRW3::Update(dt);
-    if ((m_flags & ::Effect::System::ELEMENT_ACTIVE) != 0 &&
-        (m_flags & ::Effect::System::ELEMENT_PAUSED) == 0) {
+    if (IsActive() && !IsPaused()) {
         if ((m_commandFlags & ::Effect::System::COMMAND_GLARE_CHANGED) != 0) {
             if ((m_commandFlags & ::Effect::System::COMMAND_GLARE_ENABLED) != 0) {
                 if (m_renderGroup != ::Effect::System::RENDER_GROUP_GLARE) {

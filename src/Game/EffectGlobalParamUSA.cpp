@@ -20,7 +20,7 @@ EffectGlobalParamUSA::EffectGlobalParamUSA(::Effect::System::EffectElementDefini
     : ::Effect::RW3::EffectGlobalParamRW3(definition, info, manager) {
     m_size -= sizeof(::Effect::RW3::EffectGlobalParamRW3);
     m_size += sizeof(EffectGlobalParamUSA);
-    if ((m_flags & ::Effect::System::ELEMENT_ACTIVE) == 0) {
+    if (!IsActive()) {
         return;
     }
     EffectManagerUSA *usaManager = dynamic_cast<EffectManagerUSA *>(m_manager);
@@ -72,10 +72,10 @@ EffectGlobalParamUSA::~EffectGlobalParamUSA() {
  * initial * (1 - m_progress). m_add and alpha are passed on unchanged. */
 void EffectGlobalParamUSA::Update(float dt) {
     ::Effect::RW3::EffectGlobalParamRW3::Update(dt);
-    if ((m_flags & ::Effect::System::ELEMENT_ACTIVE) == 0) {
+    if (!IsActive()) {
         return;
     }
-    if ((m_flags & ::Effect::System::ELEMENT_PAUSED) != 0) {
+    if (IsPaused()) {
         return;
     }
     EffectManagerUSA *manager = dynamic_cast<EffectManagerUSA *>(m_manager);

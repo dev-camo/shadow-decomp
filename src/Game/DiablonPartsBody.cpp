@@ -138,7 +138,7 @@ Body::Body(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon, Matrix3
 Body::~Body() {
     StopEffects();
     if (!m_defeatEffect.expired()) {
-        m_defeatEffect.lock()->ClearFlags(::Effect::System::ELEMENT_ACTIVE);
+        m_defeatEffect.lock()->Deactivate();
     }
 }
 

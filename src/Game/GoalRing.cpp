@@ -75,7 +75,7 @@ GoalRing::~GoalRing() {
         boost::shared_ptr<Effect::System::EffectElement> effect(m_colorEffect.lock());
 
         if (effect.get() != 0) {
-            effect->ClearFlags(Effect::System::ELEMENT_ACTIVE);
+            effect->Deactivate();
         }
 
         m_colorEffect.reset();
@@ -85,7 +85,7 @@ GoalRing::~GoalRing() {
         boost::shared_ptr<Effect::System::EffectElement> effect(m_effect.lock());
 
         if (effect.get() != 0) {
-            effect->ClearFlags(Effect::System::ELEMENT_ACTIVE);
+            effect->Deactivate();
         }
 
         m_effect.reset();
@@ -175,7 +175,7 @@ void GoalRing::SetColorEffect(int color) {
             boost::shared_ptr<Effect::System::EffectElement> effect(m_colorEffect.lock());
 
             if (effect.get() != 0) {
-                effect->ClearFlags(Effect::System::ELEMENT_ACTIVE);
+                effect->Deactivate();
             }
         }
 

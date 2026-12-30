@@ -589,7 +589,7 @@ EggMecaCtrlUnit_IronBall::~EggMecaCtrlUnit_IronBall() {
 
     boost::shared_ptr<EffectElement> effect(m_effect0.lock());
     if (effect) {
-        effect->ClearFlags(Effect::System::ELEMENT_ACTIVE);
+        effect->Deactivate();
         effect.reset();
     }
     effect = m_effect1.lock();
@@ -748,7 +748,7 @@ bool EggMecaCtrlUnit_IronBall::Update(float arg) {
             m_time = m_eggMecaParam->m_params.ironBallFadeTime;
             boost::shared_ptr<EffectElement> effect(m_effect0.lock());
             if (effect) {
-                effect->ClearFlags(Effect::System::ELEMENT_ACTIVE);
+                effect->Deactivate();
                 effect.reset();
             }
             AudioManager::Instance()->Play(
@@ -881,7 +881,7 @@ EggMecaCtrlUnit_Laser::~EggMecaCtrlUnit_Laser() {
 void EggMecaCtrlUnit_Laser::StopEffects() {
     boost::shared_ptr<EffectElement> effect(m_beamEffect.lock());
     if (effect) {
-        effect->ClearFlags(Effect::System::ELEMENT_ACTIVE);
+        effect->Deactivate();
         effect.reset();
     }
     effect = m_hitEffect.lock();
@@ -1133,7 +1133,7 @@ EggMecaCtrlUnit_Bomb::EggMecaCtrlUnit_Bomb(EggMecaVarParam *param, Vector3 cente
 EggMecaCtrlUnit_Bomb::~EggMecaCtrlUnit_Bomb() {
     boost::shared_ptr<EffectElement> effect(m_effect.lock());
     if (effect) {
-        effect->ClearFlags(Effect::System::ELEMENT_ACTIVE);
+        effect->Deactivate();
         effect.reset();
     }
 }

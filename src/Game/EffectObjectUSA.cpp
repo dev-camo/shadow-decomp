@@ -28,7 +28,7 @@ EffectObjectUSA::EffectObjectUSA(::Effect::System::EffectElementDefinition *defi
     : ::Effect::RW3::EffectObjectRW3(definition, info, manager), m_materialParam() {
     m_size -= sizeof(::Effect::RW3::EffectObjectRW3);
     m_size += sizeof(EffectObjectUSA);
-    if ((m_flags & ::Effect::System::ELEMENT_ACTIVE) == 0) {
+    if (!IsActive()) {
         return;
     }
     const ::Effect::System::EffectObjectDefinition *data =
@@ -45,7 +45,7 @@ EffectObjectUSA::EffectObjectUSA(::Effect::System::EffectElementDefinition *defi
             m_clump = RpClumpClone(static_cast<RpClump *>(infoUSA->m_resource->GetData(fileName)));
         }
         if (m_clump == 0) {
-            m_flags &= ~::Effect::System::ELEMENT_ACTIVE;
+            Deactivate();
             return;
         }
     }
@@ -69,8 +69,7 @@ EffectObjectUSA::EffectObjectUSA(::Effect::System::EffectElementDefinition *defi
  * 60.0f. */
 void EffectObjectUSA::Update(float deltaTime) {
     ::Effect::RW3::EffectObjectRW3::Update(deltaTime);
-    if ((m_flags & ::Effect::System::ELEMENT_ACTIVE) != 0 &&
-        (m_flags & ::Effect::System::ELEMENT_PAUSED) == 0 && m_clump != 0) {
+    if (IsActive() && !IsPaused() && m_clump != 0) {
         RwRGBA color;
         color.red = (m_color[0] >> ::Effect::System::MATERIAL_FRACTION_BITS) & 0xFF;
         color.green = (m_color[1] >> ::Effect::System::MATERIAL_FRACTION_BITS) & 0xFF;

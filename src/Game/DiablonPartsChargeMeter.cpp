@@ -49,7 +49,7 @@ ChargeMeter::ChargeMeter(PartsBase *parent, const boost::shared_ptr<Diablon> &di
  * then). */
 ChargeMeter::~ChargeMeter() {
     if (!m_effect.expired()) {
-        m_effect.lock()->ClearFlags(::Effect::System::ELEMENT_ACTIVE);
+        m_effect.lock()->Deactivate();
     }
 }
 
@@ -65,7 +65,7 @@ void ChargeMeter::Update(float dt) {
     if (m_level != level) {
         m_level = level;
         if (!m_effect.expired()) {
-            m_effect.lock()->SetFlags(::Effect::System::ELEMENT_STOP_REQUESTED);
+            m_effect.lock()->SetStopRequested();
             m_effect.reset();
         }
         Matrix34 *matrix = GetRootMatrix();

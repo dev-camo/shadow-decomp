@@ -155,7 +155,7 @@ CandleStick::~CandleStick() {
         boost::shared_ptr<Effect::System::EffectElement> effect(m_effect.lock());
 
         if (effect.get() != 0) {
-            effect->ClearFlags(Effect::System::ELEMENT_ACTIVE);
+            effect->Deactivate();
         }
 
         m_effect.reset();
@@ -232,7 +232,7 @@ void CandleStick::ResetFromOwner(SetAdapter *owner) {
             boost::shared_ptr<Effect::System::EffectElement> effect(m_effect.lock());
 
             if (effect.get() != 0) {
-                effect->ClearFlags(Effect::System::ELEMENT_ACTIVE);
+                effect->Deactivate();
             }
 
             m_effect.reset();

@@ -87,7 +87,7 @@ ArkLaser::~ArkLaser() {
         boost::shared_ptr<EffectElement> effect = m_effect.lock();
 
         if (effect) {
-            effect->ClearFlags(Effect::System::ELEMENT_ACTIVE);
+            effect->Deactivate();
         }
         m_effect.reset();
     }

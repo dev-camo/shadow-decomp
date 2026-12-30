@@ -42,13 +42,13 @@ Beam::Beam(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon, Matrix3
 
 Beam::~Beam() {
     if (!m_beamEffect.expired()) {
-        m_beamEffect.lock()->ClearFlags(::Effect::System::ELEMENT_ACTIVE);
+        m_beamEffect.lock()->Deactivate();
     }
     if (!m_chargeEffect.expired()) {
-        m_chargeEffect.lock()->ClearFlags(::Effect::System::ELEMENT_ACTIVE);
+        m_chargeEffect.lock()->Deactivate();
     }
     if (!m_hitEffect.expired()) {
-        m_hitEffect.lock()->ClearFlags(::Effect::System::ELEMENT_ACTIVE);
+        m_hitEffect.lock()->Deactivate();
     }
 }
 

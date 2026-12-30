@@ -185,7 +185,7 @@ GunBeetleBase::~GunBeetleBase() {
     }
     boost::shared_ptr<Effect::System::EffectElement> effect = m_effect.lock();
     if (effect) {
-        effect->ClearFlags(Effect::System::ELEMENT_ACTIVE);
+        effect->Deactivate();
     }
     if (m_flySound.m_owner != 0) {
         m_flySound.Stop();
@@ -280,7 +280,7 @@ void GunBeetleBase::UpdateDisplay(float dt) {
             Matrix34 *frame = GetNodeMatrix(GunBeetleNode::ROOT);
             m_effect = LaunchEnemyEffectFollowingMatrix(frame, COMMON_EFFECT_GUN_THUNDER);
             if (boost::shared_ptr<Effect::System::EffectElement> effect = m_effect.lock()) {
-                effect->ClearFlags(Effect::System::ELEMENT_PAUSED);
+                effect->Resume();
             }
             if (m_sparkSound.m_owner == 0) {
                 m_sparkSound = PlayLoopSound(SE_EN058_KUMISPARK);

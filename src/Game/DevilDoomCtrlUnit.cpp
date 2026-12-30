@@ -345,11 +345,11 @@ bool DevilDoomCtrlUnit_AdjustEye::Update(float arg) {
     boost::shared_ptr<EffectElement> effect = m_effect.lock();
     if (effect) {
         if (m_devilDoomParam->m_fadeOut) {
-            effect->SetFlags(Effect::System::ELEMENT_HIDDEN);
+            effect->Hide();
         } else if (m_devilDoomParam->m_eyeOpen[0] || m_devilDoomParam->m_eyeOpen[1]) {
-            effect->ClearFlags(Effect::System::ELEMENT_HIDDEN);
+            effect->Show();
         } else {
-            effect->SetFlags(Effect::System::ELEMENT_HIDDEN);
+            effect->Hide();
         }
     }
     return false;

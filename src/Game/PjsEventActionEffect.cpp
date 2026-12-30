@@ -80,8 +80,8 @@ void PjsEventActionEffect::StopEffects() {
             effect->RequestStop();
             /* RequestStop already sets this flag; the original sets it a second time here (two
              * read-modify-writes of the flags, USA (GUPE8P) 0x803283E8 and 0x80328408). */
-            effect->SetFlags(Effect::System::ELEMENT_STOP_REQUESTED);
-            effect->ClearFlags(Effect::System::ELEMENT_ACTIVE);
+            effect->SetStopRequested();
+            effect->Deactivate();
         }
 
         s_pool[i].effect.reset();

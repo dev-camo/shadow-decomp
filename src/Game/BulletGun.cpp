@@ -173,7 +173,7 @@ void BulletGun::StartEffect(int effectId) {
 void BulletGun::StopEffect() {
     boost::shared_ptr<EffectElement> effect(m_effect.lock());
     if (effect.get() != 0) {
-        effect->ClearFlags(Effect::System::ELEMENT_ACTIVE);
+        effect->Deactivate();
         m_effect.reset();
     }
 }

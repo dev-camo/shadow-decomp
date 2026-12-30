@@ -128,7 +128,7 @@ void ControlCannon::CreateAimEffect() {
         }
         m_aimEffect = Weapon::CreateEffect(id, boost::weak_ptr<CharInfo>(g_noCharInfo));
         if (!m_aimEffect.expired()) {
-            m_aimEffect.lock()->SetFlags(Effect::System::ELEMENT_HIDDEN);
+            m_aimEffect.lock()->Hide();
         }
     }
 }
@@ -144,7 +144,7 @@ void ControlCannon::UpdateAimEffect() {
     }
 
     boost::shared_ptr<Effect::System::EffectElement> effect = m_aimEffect.lock();
-    effect->SetFlags(Effect::System::ELEMENT_HIDDEN);
+    effect->Hide();
 
     if (m_owner->m_owner->m_status.Test(Player::PlayerStatus::Drive)) {
         boost::shared_ptr<Vehicle::TVehicleBase> vehicle = m_owner->m_owner->m_vehicle.lock();
@@ -163,7 +163,7 @@ void ControlCannon::UpdateAimEffect() {
             Vector3 rotation(angles.x, angles.y, 0.0f);
             effect->SetBasePosition(hit.m_position);
             effect->SetBaseRotation(rotation);
-            effect->ClearFlags(Effect::System::ELEMENT_HIDDEN);
+            effect->Show();
         }
     }
 }

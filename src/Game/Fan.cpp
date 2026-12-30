@@ -130,7 +130,7 @@ Fan::Fan(Task *parent, SetAdapter *owner, ResourceKey modelKey) : Gadget(parent,
 Fan::~Fan() {
     if (!m_effect.expired()) {
         if (boost::shared_ptr<Effect::System::EffectElement> effect = m_effect.lock()) {
-            effect->ClearFlags(Effect::System::ELEMENT_ACTIVE);
+            effect->Deactivate();
         }
 
         m_effect.reset();
@@ -413,7 +413,7 @@ void Fan::UpdateRunning(float dt) {
     } else {
         if (!m_effect.expired()) {
             if (boost::shared_ptr<Effect::System::EffectElement> effect = m_effect.lock()) {
-                effect->ClearFlags(Effect::System::ELEMENT_ACTIVE);
+                effect->Deactivate();
             }
 
             m_effect.reset();

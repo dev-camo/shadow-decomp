@@ -147,7 +147,7 @@ void Torch::Show() {
         m_trail->Show();
     }
     if (!m_flame.expired()) {
-        m_flame.lock()->ClearFlags(Effect::System::ELEMENT_HIDDEN);
+        m_flame.lock()->Show();
     }
     m_hidden = false;
 }
@@ -160,7 +160,7 @@ void Torch::Hide() {
         m_trail->Hide();
     }
     if (!m_flame.expired()) {
-        m_flame.lock()->SetFlags(Effect::System::ELEMENT_HIDDEN);
+        m_flame.lock()->Hide();
     }
     m_hidden = true;
 }

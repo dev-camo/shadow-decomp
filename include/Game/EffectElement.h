@@ -22,7 +22,7 @@ enum {
     ELEMENT_UPDATED = 2,          /* set after the first update; the time runs from the second on */
     ELEMENT_PAUSED = 4,           /* the time of the effect stands still */
     ELEMENT_HIDDEN = 8,           /* Render draws nothing */
-    ELEMENT_STOP_REQUESTED = 0x10 /* set by RequestStop */
+    ELEMENT_STOP_REQUESTED = 0x10 /* set by RequestStop or SetStopRequested */
 };
 
 /* Render groups stored in EffectElement::m_renderGroup and passed to EffectManager::Render (names
@@ -62,11 +62,16 @@ class EffectElement {
     }
 
     /* Inline flag and state accessors present in the North American Xbox release:
-     * IsActive (0x4A0E0), Deactivate (0x4AB90), IsPaused (0x4A260), Pause (0x317A40),
-     * Resume (0x52660), IsHidden (0x314D40), Hide (0x69000), Show (0x69010),
-     * IsStopRequested (0x3132A0), RequestStop (0x52670), GetTimeScale (0x317500),
-     * SetTimeScale (0x52680) and SetMatrixSource (0xBF7C0); names are inferred, and the three
-     * remaining source setters below are inferred from callers. Calling these through
+     * IsActive (0x4A0E0), Deactivate (0x4AB90; PS2 SLUS-21261 0x3CD4A0), IsPaused (0x4A260),
+     * Pause (0x317A40), Resume (0x52660), IsHidden (0x314D40), Hide (0x69000), Show (0x69010),
+     * IsStopRequested (0x3132A0), RequestStop (0x52670; PS2 SLUS-21261 0x3CD6E0), GetTimeScale
+     * (0x317500), SetTimeScale (0x52680) and SetMatrixSource (0xBF7C0); names are inferred.
+     * SetStopRequested (sets ELEMENT_STOP_REQUESTED without clearing the transform sources) and
+     * the three remaining source setters below are inferred from callers: no standalone copy of
+     * SetStopRequested is known (expanded in North American Xbox callers such as 0x6907C and
+     * 0x1459A1), and the kept boost::shared_ptr<EffectElement>::operator-> calls across 14 sites
+     * (including PjsEventActionEffect::StopEffects at USA (GUPE8P) 0x80328400, right between
+     * RequestStop and Deactivate) show an inline member function. Calling these through
      * boost::shared_ptr<EffectElement> also keeps shared_ptr::operator-> out of line, as in the
      * GameCube releases. The four flag queries are non-const: with const, GC/2.7 reloads m_flags
      * in Deactivate after IsActive/IsPaused in EffectObjectRW3::Update (0x31E470 in that
@@ -98,6 +103,9 @@ class EffectElement {
     bool IsStopRequested() {
         return (m_flags & ELEMENT_STOP_REQUESTED) != 0;
     }
+    void SetStopRequested() {
+        m_flags |= ELEMENT_STOP_REQUESTED;
+    }
     void RequestStop() {
         m_flags |= ELEMENT_STOP_REQUESTED;
         m_matrixSource = 0;
@@ -123,18 +131,6 @@ class EffectElement {
     }
     void SetTimeScaleSource(const float *source) {
         m_timeScaleSource = source;
-    }
-
-    /* Bitmask shims retained for callers outside Effect::System until they migrate to the
-     * zero-argument accessors above. */
-    bool HasFlags(u32 mask) const {
-        return (m_flags & mask) != 0;
-    }
-    void SetFlags(u32 mask) {
-        m_flags |= mask;
-    }
-    void ClearFlags(u32 mask) {
-        m_flags &= ~mask;
     }
 
     /* Member functions (each takes this in ecx in the North American Xbox release); names inferred.
