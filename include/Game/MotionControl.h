@@ -50,8 +50,8 @@ enum {
  * MotionPlayer.requestedMotionId (name inferred), and by stMtnPrepareBlendWithTarget;
  * stMtnRequestMotion also sets MOTION_PLAYER_STATE_8000 (meaning unknown). */
 #define MOTION_PLAYER_REQUEST_MOTION 0x100
-/* Makes stMtnRequestBlendRatio try the first ratio of the blend (it falls back to the second when
- * the first type is neither ST_MTN_BLEND_TYPE_SYNC nor ST_MTN_BLEND_TYPE_PARA). */
+/* Makes stMtnRequestBlendRatio try the ratio of the requested blend (it falls back to the present
+ * one when the requested type is neither ST_MTN_BLEND_TYPE_SYNC nor ST_MTN_BLEND_TYPE_PARA). */
 #define MOTION_PLAYER_BLEND_FIRST 0x200
 /* Additional state bits used by the request handlers (original names unknown). */
 #define MOTION_PLAYER_STATE_2 0x2
@@ -79,12 +79,12 @@ enum {
 /* The motion starts again when it reaches its end (MotionAdvancePlayers). */
 #define MOTION_PLAYER_LOOP 0x2
 /* stMtnGetEvent, stMtnGetEventData, stMtnGetMotionId and stMtnGetRange use a player only when this
- * bit is set, and UpdatePlayers copies the current frame of the range to MotionPlayer.unknown12C
+ * bit is set, and UpdatePlayers copies the current frame of the range to MotionPlayer.previousFrame
  * only when it is still set after MotionSyncBlendRequest (meaning inferred). stMtnDestroyPlayWork
  * gives the motion of every listed player that has it back to the resource functions. */
 #define MOTION_PLAYER_ACTIVE 0x4
-/* The motion is mirrored: after running the non-null first callbacks across the player's tracks,
- * MotionEvaluateTracks runs a second pass calling each track's non-null second callback. */
+/* The motion is mirrored: MotionEvaluateTracks calls the mirror callbacks of the player's tracks
+ * after their evaluate callbacks. */
 #define MOTION_PLAYER_MIRROR 0x8
 /* Additional player flag bits (original names unknown). */
 #define MOTION_PLAYER_FLAG_10 0x10
@@ -100,8 +100,9 @@ enum {
 /* The current frame reached the limit that the speed moves towards (endFrame for a non-negative
  * speed, startFrame otherwise), also when a looping motion starts again there
  * (MotionAdvancePlayers). Unless MOTION_PLAYER_ZERO_SPEED is set, the speed of the range then
- * becomes currentFrame - unknown12C; with MOTION_PLAYER_LOOP it grows by MOTION_LIMIT_EPSILON in
- * its own direction instead, when MotionPlayer.unknown12C is within that distance of the limit. */
+ * becomes currentFrame - previousFrame; with MOTION_PLAYER_LOOP it grows by MOTION_LIMIT_EPSILON in
+ * its own direction instead, when MotionPlayer.previousFrame is within that distance of the
+ * limit. */
 #define MOTION_PLAYER_FLAG_400000 0x400000
 
 /* Bits of _stMtnPlayWork.flags. */
@@ -118,28 +119,32 @@ enum {
 /* Changes the player that stMtnPrepareBlendWithTarget takes (described there). */
 #define MOTION_CONTROL_PUSH_ALL 0x1000000
 
-/* The distance within which stMtnGetEvent and stMtnGetEventData treat unknown12C as being at a
- * limit, and the amount by which they then grow the speed (one .sdata2 constant, 0.0001f, serves
- * both). MotionApplyRangeRequest compares speeds, and the product of two speeds, with the same
- * value: a speed below it counts as not moving forwards and one above its negation as not moving
- * backwards (inferred). */
+/* The distance within which stMtnGetEvent and stMtnGetEventData treat MotionPlayer.previousFrame as
+ * being at a limit, and the amount by which they then grow the speed (one .sdata2 constant,
+ * 0.0001f, serves both). MotionApplyRangeRequest compares speeds, and the product of two speeds,
+ * with the same value: a speed below it counts as not moving forwards and one above its negation as
+ * not moving backwards (inferred). */
 #define MOTION_LIMIT_EPSILON 0.0001f
 
 /* A vector followed by a word that this code does not use (only the 0x10 stride is known). */
 typedef struct MotionWorkVector {
     /* 0x00 */ Vector3 value;
-    /* 0x0C */ float unknown0C;
+    /* 0x0C */ float field_0x0C;
 } MotionWorkVector;
 CHECK_SIZEOF(MotionWorkVector, 0x10);
 
-/* The step callbacks receive the second matrix and its scale together (name inferred). */
+/* A node in the snapshot that a blend can start from (see MotionCaptureBlendSnapshot; name
+ * inferred): its matrix relative to its parent, without the scale of the step for
+ * MOTION_NODE_TRACK_400, and that scale, which is 1 for a node without the step. The step callbacks
+ * receive it. */
 typedef struct MotionTransformState {
     /* 0x00 */ Matrix34 matrix;
-    /* 0x30 */ MotionWorkVector unknown30;
+    /* 0x30 */ MotionWorkVector scale;
 } MotionTransformState;
 CHECK_SIZEOF(MotionTransformState, 0x40);
 
-/* A transform of a control: the traversals write both matrices and the scale of the second. */
+/* A transform of a control: the matrix that the last step has given a node, and its state in the
+ * snapshot. */
 typedef struct MotionTransform {
     /* 0x00 */ Matrix34 matrix;
     /* 0x30 */ MotionTransformState state;
@@ -158,7 +163,7 @@ typedef struct MotionNodeEntry {
     /* 0x0C */ float ratioOffset;
     /* 0x10 */ float requestedRatioFactor;
     /* 0x14 */ float requestedRatioOffset;
-    /* 0x18 */ unsigned char unknown18[8];
+    /* 0x18 */ unsigned char field_0x18[8];
 } MotionNodeEntry;
 CHECK_SIZEOF(MotionNodeEntry, 0x20);
 
@@ -176,16 +181,17 @@ CHECK_SIZEOF(_stMtnCallbackParam, 0xC);
 
 typedef void (*MotionNodeCallback)(_stMtnCallbackParam *data);
 
-/* A node of the tree of a control: the functions that search or walk the tree follow its two child
- * links recursively. Its definition is the node of the pack that the tree is built from
+/* A node of the tree of a control: the functions that search or walk the tree go to the first child
+ * of a node, which stands on the matrix of the node, and then to its next sibling, which stands on
+ * the matrix of the same parent. Its definition is the node of the pack that the tree is built from
  * (MotionCreatePlayWorkFromPack starts at the root node of the pack entry and MotionInitNodes
- * stores each pack node here while it follows the links of the pack nodes); the functions here
- * read its id, and stMtnTranslate compares values[0] with 1 and tests the low three bits of
- * values[1] (MOTION_NODE_SCALED_TRACK). The flags of the node select its steps (see
- * MotionNodeStep), with the bits of values[1] that select the tracks. */
+ * stores each pack node here while it follows the links of the pack nodes); the functions here read
+ * its id, and stMtnTranslate compares values[0] with 1 and tests the low three bits of values[1]
+ * (MOTION_NODE_SCALED_TRACK). The flags of the node select its steps (see MotionNodeStep), with the
+ * bits of values[1] that select the tracks. */
 typedef struct MotionNode {
     /* 0x00 */ unsigned int flags;
-    /* 0x04 */ unsigned char unknown04[4];
+    /* 0x04 */ unsigned char field_0x04[4];
     /* 0x08 */ struct MotionNodeStep *steps;
     /* 0x0C */ PackNode *definition;
     /* 0x10 */ MotionTransform *transform;
@@ -193,11 +199,11 @@ typedef struct MotionNode {
     /* 0x18 */ MotionNodeEntry *entries;
     /* 0x1C */ MotionNodeCallback callback;
     /* 0x20 */ void *callbackArgument;
-    /* 0x24 */ struct MotionNode *first;
-    /* 0x28 */ struct MotionNode *second;
-    /* 0x2C */ unsigned char unknown2C[8];
+    /* 0x24 */ struct MotionNode *child;
+    /* 0x28 */ struct MotionNode *sibling;
+    /* 0x2C */ unsigned char field_0x2C[8];
 } MotionNode;
-CHECK_OFFSETOF(MotionNode, second, 0x28);
+CHECK_OFFSETOF(MotionNode, sibling, 0x28);
 CHECK_SIZEOF(MotionNode, 0x34);
 
 #define MOTION_BLEND_FLAG_1 0x1
@@ -223,65 +229,73 @@ typedef enum MotionBlendType {
  * each player. */
 typedef struct MotionBlend {
     /* 0x00 */ unsigned int flags;
-    /* 0x04 */ MotionBlendType typeFirst;
-    /* 0x08 */ MotionBlendType typeSecond;
-    /* 0x0C */ float ratioFirst;
-    /* 0x10 */ float ratioSecond;
-    /* 0x14 */ unsigned char unknown14[4];
-    /* 0x18 */ float frames;
-    /* 0x1C */ float speed;
-    /* 0x20 */ float unknown20;
-    /* 0x24 */ unsigned char unknown24[8];
+    /* 0x04 */ MotionBlendType requestedType; /* for the blend that starts with the next step */
+    /* 0x08 */ MotionBlendType type;
+    /* 0x0C */ float requestedRatio;
+    /* 0x10 */ float ratio; /* 1 for the player's motion alone, 0 for what is there without it */
+    /* 0x14 */ unsigned char field_0x14[4];
+    /* 0x18 */ float frames; /* the length of a blend of the type TRANS */
+    /* 0x1C */ float speed;  /* what a step adds to elapsedFrames, times the speed factor */
+    /* 0x20 */ float elapsedFrames;
+    /* 0x24 */ unsigned char field_0x24[8];
 } MotionBlend;
 CHECK_OFFSETOF(MotionBlend, speed, 0x1C);
 CHECK_SIZEOF(MotionBlend, 0x2C);
 
-/* A node of the chain of tracks of a player: two optional callbacks, the link to the next node,
- * and the data of the track, which follows the node. MotionEvaluateTracks walks the chain once to
- * call every non-null first callback and, when the player has MOTION_PLAYER_MIRROR, walks it a
- * second time to call every non-null second callback (null slots are skipped, such as vector
- * tracks or tracks cleared by MotionLinkMirrorTracks). */
+/* A node of the chain of tracks of a player: two callbacks, the link to the next node, and the data
+ * of the track, which follows the node. MotionEvaluateTracks walks the chain once to call evaluate,
+ * which reads the curves of the track, and, when the player has MOTION_PLAYER_MIRROR, a second time
+ * to call mirror, which turns the result into that of the mirrored motion. A callback may be null:
+ * mirror is for a MotionVectorTrack and where MotionLinkMirrorTracks clears it. */
 typedef struct MotionTrackNode {
-    /* 0x00 */ void (*first)(void *data);
-    /* 0x04 */ void (*second)(void *data);
+    /* 0x00 */ void (*evaluate)(void *data);
+    /* 0x04 */ void (*mirror)(void *data);
     /* 0x08 */ struct MotionTrackNode *next;
-    /* 0x0C */ unsigned int unknown0C;
+    /* 0x0C */ unsigned int field_0x0C;
 } MotionTrackNode;
 CHECK_SIZEOF(MotionTrackNode, 0x10);
 
-/* A player: the state of one motion in a control. */
+/* A player: the state of one motion in a control. The matrix is the one that the root node of the
+ * tree stands on when the player plays its motion alone. MotionUpdateTransforms makes it one of the
+ * world, and MotionFinalizeStep turns it back into one relative to the position and the rotation of
+ * the control. There the rotation of savedMatrix also replaces its own, except in a step with
+ * MOTION_PLAYER_FLAG_1000000, which saves the matrix (probably so that the errors of the
+ * calculation do not add up). */
 typedef struct MotionPlayer {
-    /* 0x00 */ Matrix34 unknown00;
-    /* 0x30 */ Matrix34 unknown30;
-    /* 0x60 */ Matrix34 unknown60;
+    /* 0x00 */ Matrix34 matrix;
+    /* 0x30 */ Matrix34 savedMatrix;
+    /* 0x60 */ Matrix34 startMatrix; /* the rotation that the motion starts with */
     /* 0x90 */ unsigned int flags;
     /* 0x94 */ unsigned int stateFlags;
     /* 0x98 */ float firstFrame;
     /* 0x9C */ float lastFrame;
     /* 0xA0 */ MotionRange range;
-    /* 0xB0 */ MotionWorkVector unknownB0;
-    /* 0xC0 */ MotionWorkVector unknownC0;
-    /* 0xD0 */ MotionWorkVector unknownD0;
-    /* 0xE0 */ MotionWorkVector unknownE0;
-    /* 0xF0 */ MotionWorkVector unknownF0;
+    /* 0xB0 */ MotionWorkVector startPosition;
+    /* 0xC0 */ MotionWorkVector startRotation;    /* the angles of startMatrix, or 0 */
+    /* 0xD0 */ MotionWorkVector lastRootPosition; /* rootPosition in the last step */
+    /* 0xE0 */ MotionWorkVector rootPosition;     /* the translation of the root in the motion */
+    /* 0xF0 */ MotionWorkVector rootMovement;     /* the difference of the two */
     /* 0x100 */ MotionRange requestedRange; /* stored by the stMtnRequest frame and speed setters */
     /* 0x110 */ unsigned short requestedMotionId;
-    /* 0x112 */ unsigned char unknown112[0xE];
+    /* 0x112 */ unsigned char field_0x112[0xE];
     /* 0x120 */ MotionBlend *blend;
     /* 0x124 */ MotionTrackNode *tracks;
     /* 0x128 */ unsigned short motionId;
-    /* 0x12A */ unsigned char unknown12A[2];
-    /* 0x12C */ float unknown12C;
+    /* 0x12A */ unsigned char field_0x12A[2];
+    /* 0x12C */ float previousFrame; /* the current frame of the range before the step */
 } MotionPlayer;
 CHECK_SIZEOF(MotionPlayer, 0x130);
 
-/* The step callbacks receive this block at control+0x20. The list and its two index maps are
- * shared by every step of the control (name inferred). */
+/* The players of a control in three lists of indices; -1 stands for no player. The step callbacks
+ * receive this block (name inferred). listedIndices has the players that are in use, in the order
+ * in which their motions are blended. blendTargets has the player that a player is blended into, or
+ * -1 for the result of all: at the index of the player for its blend and count places further on
+ * for the one that is requested. */
 typedef struct MotionPlayerList {
     /* 0x00 */ int count;
-    /* 0x04 */ int *listedIndices;
+    /* 0x04 */ int *listedIndices; /* 2 * count entries, as in blendTargets */
     /* 0x08 */ int *playerIndexOfId;
-    /* 0x0C */ int *unknown0C;
+    /* 0x0C */ int *blendTargets;
 } MotionPlayerList;
 CHECK_SIZEOF(MotionPlayerList, 0x10);
 
@@ -296,10 +310,10 @@ typedef struct _stMtnPlayWork {
     /* 0x0C */ MotionNode *rootNode;
     /* 0x10 */ MotionPlayer *players;
     /* 0x14 */ unsigned int flags;
-    /* 0x18 */ unsigned char unknown18[8];
+    /* 0x18 */ unsigned char field_0x18[8];
     /* 0x20 */ MotionPlayerList playerList;
-    /* 0x30 */ Matrix34 unknown30;
-    /* 0x60 */ Matrix34 unknown60;
+    /* 0x30 */ Matrix34 snapshotMatrix;        /* what the first listed player is blended with */
+    /* 0x60 */ Matrix34 savedSnapshotMatrix;   /* see MotionPlayer.savedMatrix */
     /* 0x90 */ Matrix34 matrix;                /* the rotation that the motion is placed with */
     /* 0xC0 */ Matrix34 lastMatrix;            /* the same at the end of the last step */
     /* 0xF0 */ MotionWorkVector position;      /* where the motion stands; a step moves it */
@@ -348,7 +362,7 @@ typedef void (*MotionCurveBothEvaluator)(float *value, float *slope, MotionKeyCu
  * into. */
 typedef struct MotionVectorTrack {
     /* 0x00 */ Vector3 value;
-    /* 0x0C */ float unknown0C;
+    /* 0x0C */ float field_0x0C;
     /* 0x10 */ MotionKeyCursor curves[3];
 } MotionVectorTrack;
 CHECK_SIZEOF(MotionVectorTrack, 0xD0);
@@ -382,20 +396,19 @@ CHECK_SIZEOF(MotionVectorTrack, 0xD0);
 
 /* The mirror of a node (names inferred): for a node with bit 0x8000 of values[3],
  * MotionLinkMirrorTracks copies the name of the node, replaces the "l" of its first "_l" with "r"
- * and looks up the node of that name. In the node's scaled track, and in its reflected track
- * unless either node has bit 0x40 of values[1], it stores the mirror node (mirrorOptions) and the
- * mirror's corresponding track node (mirrorTrackNode, whose data follows it), installs
- * MotionSwapMirrorScaledVectorTrack (scaled) or MotionSwapMirrorReflectedVectorTrack (reflected)
- * as the second callback of the track and clears the second callback of the mirror's track node.
- * Those callbacks use the mirror's track only when the mirror node has a track of the same
- * kind. */
+ * and looks up the node of that name. In the node's scaled track, and in its reflected track unless
+ * either node has bit 0x40 of values[1], it stores the mirror node (mirrorOptions) and the mirror's
+ * corresponding track node (mirrorTrackNode, whose data follows it), installs
+ * MotionSwapMirrorScaledVectorTrack (scaled) or MotionSwapMirrorReflectedVectorTrack (reflected) as
+ * the mirror callback of the track and clears that of the mirror's track node. Those callbacks use
+ * the mirror's track only when the mirror node has a track of the same kind. */
 
 /* The track of MotionEvalScaledVectorTrack and MotionMirrorScaledVectorTrack (name inferred): a
  * factor at 0x10 that scales the vector when it is positive, and the options that
  * MotionMirrorScaledVectorTrack negates the vector by at 0x14. */
 typedef struct MotionScaledVectorTrack {
     /* 0x00 */ Vector3 value;
-    /* 0x0C */ float unknown0C;
+    /* 0x0C */ float field_0x0C;
     /* 0x10 */ float scale;
     /* 0x14 */ PackNode *options;
     /* 0x18 */ PackNode *mirrorOptions;
@@ -411,11 +424,11 @@ CHECK_SIZEOF(MotionScaledVectorTrack, 0xE0);
  * and MotionMirrorEmptyTrack. */
 typedef struct MotionReflectedVectorTrack {
     /* 0x00 */ Vector3 value;
-    /* 0x0C */ float unknown0C;
+    /* 0x0C */ float field_0x0C;
     /* 0x10 */ PackNode *options;
     /* 0x14 */ PackNode *mirrorOptions;
     /* 0x18 */ MotionTrackNode *mirrorTrackNode;
-    /* 0x1C */ unsigned char unknown1C[4];
+    /* 0x1C */ unsigned char field_0x1C[4];
     /* 0x20 */ MotionKeyCursor curves[3];
 } MotionReflectedVectorTrack;
 CHECK_OFFSETOF(MotionReflectedVectorTrack, options, 0x10);
@@ -472,7 +485,7 @@ CHECK_OFFSETOF(MotionNodeStep, data, 0x08);
 CHECK_SIZEOF(MotionNodeStep, 0x18);
 
 /* The two-word header is shared by fixed and per-player steps. Fixed steps store one pack-row
- * pointer; dynamic steps store the player list, second matrix, and one track per player. */
+ * pointer; dynamic steps store the player list, the state of the node, and one track per player. */
 typedef struct MotionStaticStep {
     /* 0x00 */ void (*apply)(void *data);
     /* 0x04 */ MotionNodeStep *next;
@@ -480,11 +493,13 @@ typedef struct MotionStaticStep {
 } MotionStaticStep;
 CHECK_SIZEOF(MotionStaticStep, 0xC);
 
-/* Only the translation step of a type-4 pack node has this trailer, after its player tracks. */
+/* Only the translation step of a type-4 pack node has this trailer, after its player tracks: the
+ * translations of the node's child and, when that is of type 4 too, of the child's own child.
+ * Nothing in the game reads it. */
 typedef struct MotionStepExtra {
     /* 0x00 */ MotionTransform *transform;
-    /* 0x04 */ const float *first;
-    /* 0x08 */ const float *second;
+    /* 0x04 */ const float *childOffset;
+    /* 0x08 */ const float *grandchildOffset;
 } MotionStepExtra;
 CHECK_SIZEOF(MotionStepExtra, 0xC);
 

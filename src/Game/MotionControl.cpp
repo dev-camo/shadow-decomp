@@ -170,8 +170,8 @@ void MotionMirrorScaledVectorTrack(void *data) {
     }
 }
 
-/* The second callback of a scaled track whose node has a mirror: negates the vector of the track
- * as MotionMirrorScaledVectorTrack does, and when the mirror node has a track of the same kind,
+/* The mirror callback of a scaled track whose node has a mirror: negates the vector of the track as
+ * MotionMirrorScaledVectorTrack does, and when the mirror node has a track of the same kind,
  * negates the mirror's vector as its options say and exchanges the two vectors. */
 void MotionSwapMirrorScaledVectorTrack(void *data) {
     MotionScaledVectorTrack *track = (MotionScaledVectorTrack *)data;
@@ -224,9 +224,9 @@ void MotionMirrorReflectedVectorTrack(void *data) {
     }
 }
 
-/* The second callback of a track whose node has a mirror: when the mirror node has a track of the
- * same kind, moves each of the two vectors to the other node and exchanges them; otherwise reflects
- * the vector of the track as MotionMirrorReflectedVectorTrack does. */
+/* The mirror callback of a reflected track whose node has a mirror: when the mirror node has a
+ * track of the same kind, moves each of the two vectors to the other node and exchanges them;
+ * otherwise reflects the vector of the track as MotionMirrorReflectedVectorTrack does. */
 void MotionSwapMirrorReflectedVectorTrack(void *data) {
     MotionReflectedVectorTrack *track = (MotionReflectedVectorTrack *)data;
 
@@ -337,7 +337,7 @@ void MotionStepSingleStaticScale(void *data) {
  * (index * 2 + 1). The original calculates the number and then its offset in bytes (0x8041D7B0 in
  * the USA release: addi, slwi, lwzx); ((type **)pointers)[number] would add the 1 to the offset of
  * the load. */
-#define MOTION_POINTER(type, pointers, number) \
+#define MOTION_POINTER(type, pointers, number)                                                     \
     (*(type **)((char *)(pointers) + (number) * sizeof(void *)))
 
 void MotionStepSingleDynamicTranslate(void *data) {
@@ -446,23 +446,23 @@ void MotionStepBlendMatrixStaticScale(void *data) {
     }
 }
 
-/* The callbacks from here to MotionStepBlendDynamicPreScale, which MotionInstallBlendSteps
- * installs for steps with tracks, combine the values that the listed players have for the step and
- * apply the result to the matrix on the stack (behaviour inferred). MotionStepBlendDynamicPreScale
- * and MotionStepBlendDynamicScale do so with a scale, MotionStepBlendDynamicRotate with a rotation
- * and MotionStepBlendDynamicTranslate with a translation. A node with 1 in values[0] and a bit of
+/* The callbacks from here to MotionStepBlendDynamicPreScale, which MotionInstallBlendSteps installs
+ * for steps with tracks, combine the values that the listed players have for the step and apply the
+ * result to the matrix on the stack (behaviour inferred). MotionStepBlendDynamicPreScale and
+ * MotionStepBlendDynamicScale do so with a scale, MotionStepBlendDynamicRotate with a rotation and
+ * MotionStepBlendDynamicTranslate with a translation. A node with 1 in values[0] and a bit of
  * MOTION_NODE_SCALED_TRACK in values[1] gets the other four: MotionStepBlendMatrixDynamicPreScale
  * and MotionStepBlendMatrixDynamicScale also scale the matrices of the players in s_matrices;
  * MotionStepBlendMatrixDynamicTranslate and MotionStepBlendMatrixDynamicRotate first move or turn
- * those matrices, combine their translations or rotations, and put the result in place of that
- * part of the matrix on the stack.
+ * those matrices, combine their translations or rotations, and put the result in place of that part
+ * of the matrix on the stack.
  *
- * The value of a player goes into the value of the player that its unknown0C names, or into the
- * result when that is -1. With MOTION_BLEND_FLAG_1 it is blended with what is there, by its ratio
- * in s_ratios; the first listed player is blended with the value in the state of the step, or in
- * the last entry of s_matrices, instead. Without the flag it replaces what is there. A player
- * waits (s_isWaiting) while a later one in the list still has to go into it; behind a waiting
- * player, those with -1 in unknown0C wait as well. The passes repeat until none has to wait.
+ * The value of a player goes into the value of its blend target (MotionPlayerList.blendTargets), or
+ * into the result when it has none. With MOTION_BLEND_FLAG_1 it is blended with what is there, by
+ * its ratio in s_ratios; the first listed player is blended with the value in the state of the
+ * step, or in the last entry of s_matrices, instead. Without the flag it replaces what is there. A
+ * player waits (s_isWaiting) while a later one in the list still has to go into it; behind a
+ * waiting player, those without a target wait as well. The passes repeat until none has to wait.
  * s_isDone marks the players that are done, s_hasBlended those with a value in the work array
  * (s_blendedVectors or s_blendedMatrices). */
 void MotionStepBlendMatrixDynamicTranslate(void *data) {
@@ -521,7 +521,7 @@ void MotionStepBlendMatrixDynamicTranslate(void *data) {
             if (index == -1) {
                 break;
             }
-            if (pending && players->unknown0C[index] == -1) {
+            if (pending && players->blendTargets[index] == -1) {
                 s_isWaiting[index] = 1;
                 continue;
             }
@@ -533,7 +533,7 @@ void MotionStepBlendMatrixDynamicTranslate(void *data) {
                 if (s_isDone[otherIndex] != 0) {
                     continue;
                 }
-                if (players->unknown0C[otherIndex] == index) {
+                if (players->blendTargets[otherIndex] == index) {
                     s_isWaiting[index] = 1;
                     pending = 1;
                     break;
@@ -563,7 +563,7 @@ void MotionStepBlendMatrixDynamicTranslate(void *data) {
             Vector3 *value;
             Vector3 *destination;
             Vector3 *previous;
-            otherIndex = players->unknown0C[index];
+            otherIndex = players->blendTargets[index];
             if (otherIndex == -1) {
                 destination = previous = &result;
             } else {
@@ -660,7 +660,7 @@ void MotionStepBlendMatrixDynamicRotate(void *data) {
             if (index == -1) {
                 break;
             }
-            if (pending && players->unknown0C[index] == -1) {
+            if (pending && players->blendTargets[index] == -1) {
                 s_isWaiting[index] = 1;
                 continue;
             }
@@ -672,7 +672,7 @@ void MotionStepBlendMatrixDynamicRotate(void *data) {
                 if (s_isDone[otherIndex] != 0) {
                     continue;
                 }
-                if (players->unknown0C[otherIndex] == index) {
+                if (players->blendTargets[otherIndex] == index) {
                     s_isWaiting[index] = 1;
                     pending = 1;
                     break;
@@ -698,7 +698,7 @@ void MotionStepBlendMatrixDynamicRotate(void *data) {
             Matrix34 *value;
             Matrix34 *destination;
             Matrix34 *previous;
-            otherIndex = players->unknown0C[index];
+            otherIndex = players->blendTargets[index];
             if (otherIndex == -1) {
                 destination = previous = &result;
             } else {
@@ -752,7 +752,7 @@ void MotionStepBlendMatrixDynamicScale(void *data) {
             if (index == -1) {
                 break;
             }
-            if (pending && players->unknown0C[index] == -1) {
+            if (pending && players->blendTargets[index] == -1) {
                 s_isWaiting[index] = 1;
                 continue;
             }
@@ -764,7 +764,7 @@ void MotionStepBlendMatrixDynamicScale(void *data) {
                 if (s_isDone[otherIndex] != 0) {
                     continue;
                 }
-                if (players->unknown0C[otherIndex] == index) {
+                if (players->blendTargets[otherIndex] == index) {
                     s_isWaiting[index] = 1;
                     pending = 1;
                     break;
@@ -791,7 +791,7 @@ void MotionStepBlendMatrixDynamicScale(void *data) {
             Vector3 *value;
             Vector3 *destination;
             Vector3 *previous;
-            otherIndex = players->unknown0C[index];
+            otherIndex = players->blendTargets[index];
             if (otherIndex == -1) {
                 destination = previous = &result;
             } else {
@@ -858,7 +858,7 @@ void MotionStepBlendMatrixDynamicPreScale(void *data) {
             if (index == -1) {
                 break;
             }
-            if (pending && players->unknown0C[index] == -1) {
+            if (pending && players->blendTargets[index] == -1) {
                 s_isWaiting[index] = 1;
                 continue;
             }
@@ -870,7 +870,7 @@ void MotionStepBlendMatrixDynamicPreScale(void *data) {
                 if (s_isDone[otherIndex] != 0) {
                     continue;
                 }
-                if (players->unknown0C[otherIndex] == index) {
+                if (players->blendTargets[otherIndex] == index) {
                     s_isWaiting[index] = 1;
                     pending = 1;
                     break;
@@ -897,7 +897,7 @@ void MotionStepBlendMatrixDynamicPreScale(void *data) {
             Vector3 *value;
             Vector3 *destination;
             Vector3 *previous;
-            otherIndex = players->unknown0C[index];
+            otherIndex = players->blendTargets[index];
             if (otherIndex == -1) {
                 destination = previous = &result;
             } else {
@@ -912,7 +912,7 @@ void MotionStepBlendMatrixDynamicPreScale(void *data) {
             MotionBlend *blend = MOTION_POINTER(MotionBlend, data, index * 2 + 1);
             if (blend->flags & MOTION_BLEND_FLAG_1) {
                 if (i == 0) {
-                    previous = &state->unknown30.value;
+                    previous = &state->scale.value;
                 }
                 InterpolateVector(destination, value, previous, s_ratios[index]);
             } else {
@@ -1003,7 +1003,7 @@ void MotionStepBlendDynamicTranslate(void *data) {
             if (index == -1) {
                 break;
             }
-            if (pending && players->unknown0C[index] == -1) {
+            if (pending && players->blendTargets[index] == -1) {
                 s_isWaiting[index] = 1;
                 continue;
             }
@@ -1015,7 +1015,7 @@ void MotionStepBlendDynamicTranslate(void *data) {
                 if (s_isDone[otherIndex] != 0) {
                     continue;
                 }
-                if (players->unknown0C[otherIndex] == index) {
+                if (players->blendTargets[otherIndex] == index) {
                     s_isWaiting[index] = 1;
                     pending = 1;
                     break;
@@ -1042,7 +1042,7 @@ void MotionStepBlendDynamicTranslate(void *data) {
             Vector3 *value;
             Vector3 *destination;
             Vector3 *previous;
-            otherIndex = players->unknown0C[index];
+            otherIndex = players->blendTargets[index];
             if (otherIndex == -1) {
                 destination = previous = &result;
             } else {
@@ -1084,9 +1084,9 @@ void MotionStepBlendDynamicRotate(void *data) {
     Matrix34 current;
     Matrix34 result;
 
-    //! @bug The original uses result unset when every listed player has a player in unknown0C (or
-    //! none is listed), and when the first one has and a later one is blended into result. Portable
-    //! builds start with the value that leaves the matrix on the stack unchanged. The same holds
+    //! @bug The original uses result unset when every listed player has a blend target (or none is
+    //! listed), and when the first one has and a later one is blended into result. Portable builds
+    //! start with the value that leaves the matrix on the stack unchanged. The same holds
     //! for MotionStepBlendDynamicTranslate, MotionStepBlendMatrixDynamicRotate and
     //! MotionStepBlendMatrixDynamicTranslate.
 #ifndef SHADOW_MATCHING
@@ -1108,7 +1108,7 @@ void MotionStepBlendDynamicRotate(void *data) {
             if (index == -1) {
                 break;
             }
-            if (pending && players->unknown0C[index] == -1) {
+            if (pending && players->blendTargets[index] == -1) {
                 s_isWaiting[index] = 1;
                 continue;
             }
@@ -1120,7 +1120,7 @@ void MotionStepBlendDynamicRotate(void *data) {
                 if (s_isDone[otherIndex] != 0) {
                     continue;
                 }
-                if (players->unknown0C[otherIndex] == index) {
+                if (players->blendTargets[otherIndex] == index) {
                     s_isWaiting[index] = 1;
                     pending = 1;
                     break;
@@ -1161,7 +1161,7 @@ void MotionStepBlendDynamicRotate(void *data) {
             Matrix34 *value;
             Matrix34 *destination;
             Matrix34 *previous;
-            otherIndex = players->unknown0C[index];
+            otherIndex = players->blendTargets[index];
             if (otherIndex == -1) {
                 destination = previous = &result;
             } else {
@@ -1226,7 +1226,7 @@ void MotionStepBlendDynamicScale(void *data) {
             if (index == -1) {
                 break;
             }
-            if (pending && players->unknown0C[index] == -1) {
+            if (pending && players->blendTargets[index] == -1) {
                 s_isWaiting[index] = 1;
                 continue;
             }
@@ -1238,7 +1238,7 @@ void MotionStepBlendDynamicScale(void *data) {
                 if (s_isDone[otherIndex] != 0) {
                     continue;
                 }
-                if (players->unknown0C[otherIndex] == index) {
+                if (players->blendTargets[otherIndex] == index) {
                     s_isWaiting[index] = 1;
                     pending = 1;
                     break;
@@ -1265,7 +1265,7 @@ void MotionStepBlendDynamicScale(void *data) {
             Vector3 *value;
             Vector3 *destination;
             Vector3 *previous;
-            otherIndex = players->unknown0C[index];
+            otherIndex = players->blendTargets[index];
             if (otherIndex == -1) {
                 destination = previous = &result;
             } else {
@@ -1321,7 +1321,7 @@ void MotionStepBlendDynamicPreScale(void *data) {
             if (index == -1) {
                 break;
             }
-            if (pending && players->unknown0C[index] == -1) {
+            if (pending && players->blendTargets[index] == -1) {
                 s_isWaiting[index] = 1;
                 continue;
             }
@@ -1333,7 +1333,7 @@ void MotionStepBlendDynamicPreScale(void *data) {
                 if (s_isDone[otherIndex] != 0) {
                     continue;
                 }
-                if (players->unknown0C[otherIndex] == index) {
+                if (players->blendTargets[otherIndex] == index) {
                     s_isWaiting[index] = 1;
                     pending = 1;
                     break;
@@ -1360,7 +1360,7 @@ void MotionStepBlendDynamicPreScale(void *data) {
             Vector3 *value;
             Vector3 *destination;
             Vector3 *previous;
-            otherIndex = players->unknown0C[index];
+            otherIndex = players->blendTargets[index];
             if (otherIndex == -1) {
                 destination = previous = &result;
             } else {
@@ -1375,7 +1375,7 @@ void MotionStepBlendDynamicPreScale(void *data) {
             MotionBlend *blend = MOTION_POINTER(MotionBlend, data, index * 2 + 1);
             if (blend->flags & MOTION_BLEND_FLAG_1) {
                 if (i == 0) {
-                    previous = &state->unknown30.value;
+                    previous = &state->scale.value;
                 }
                 InterpolateVector(destination, value, previous, s_ratios[index]);
             } else {
@@ -1394,14 +1394,14 @@ MotionNode *MotionFindNode(MotionNode *node, unsigned int nodeId) {
     if (nodeId == node->definition->id) {
         return node;
     }
-    if (node->first != 0) {
-        found = MotionFindNode(node->first, nodeId);
+    if (node->child != 0) {
+        found = MotionFindNode(node->child, nodeId);
         if (found != 0) {
             return found;
         }
     }
-    if (node->second != 0) {
-        found = MotionFindNode(node->second, nodeId);
+    if (node->sibling != 0) {
+        found = MotionFindNode(node->sibling, nodeId);
         if (found != 0) {
             return found;
         }
@@ -1442,14 +1442,14 @@ MotionTransform *MotionFindNodeTransform(const MotionNode *node, unsigned int no
     if (nodeId == node->definition->id) {
         return node->transform;
     }
-    if (node->first != 0) {
-        transform = MotionFindNodeTransform(node->first, nodeId);
+    if (node->child != 0) {
+        transform = MotionFindNodeTransform(node->child, nodeId);
         if (transform != 0) {
             return transform;
         }
     }
-    if (node->second != 0) {
-        transform = MotionFindNodeTransform(node->second, nodeId);
+    if (node->sibling != 0) {
+        transform = MotionFindNodeTransform(node->sibling, nodeId);
         if (transform != 0) {
             return transform;
         }
@@ -1464,13 +1464,13 @@ int MotionSetNodeCallback(MotionNode *node, unsigned int nodeId, MotionNodeCallb
         node->callbackArgument = argument;
         return 1;
     }
-    if (node->first != 0) {
-        if (MotionSetNodeCallback(node->first, nodeId, callback, argument)) {
+    if (node->child != 0) {
+        if (MotionSetNodeCallback(node->child, nodeId, callback, argument)) {
             return 1;
         }
     }
-    if (node->second != 0) {
-        if (MotionSetNodeCallback(node->second, nodeId, callback, argument)) {
+    if (node->sibling != 0) {
+        if (MotionSetNodeCallback(node->sibling, nodeId, callback, argument)) {
             return 1;
         }
     }
@@ -1485,13 +1485,13 @@ int MotionRequestNodeBlendRatio(const MotionNode *node, int playerIndex, unsigne
         node->entries[playerIndex].isRatioRequested = 1;
         return 1;
     }
-    if (node->first != 0) {
-        if (MotionRequestNodeBlendRatio(node->first, playerIndex, nodeId, factor, offset)) {
+    if (node->child != 0) {
+        if (MotionRequestNodeBlendRatio(node->child, playerIndex, nodeId, factor, offset)) {
             return 1;
         }
     }
-    if (node->second != 0) {
-        if (MotionRequestNodeBlendRatio(node->second, playerIndex, nodeId, factor, offset)) {
+    if (node->sibling != 0) {
+        if (MotionRequestNodeBlendRatio(node->sibling, playerIndex, nodeId, factor, offset)) {
             return 1;
         }
     }
@@ -1506,11 +1506,11 @@ void MotionApplyNodeBlendRatios(const MotionNode *node, int playerIndex) {
         node->entries[playerIndex].ratioFactor = node->entries[playerIndex].requestedRatioFactor;
         node->entries[playerIndex].ratioOffset = node->entries[playerIndex].requestedRatioOffset;
     }
-    if (node->first != 0) {
-        MotionApplyNodeBlendRatios(node->first, playerIndex);
+    if (node->child != 0) {
+        MotionApplyNodeBlendRatios(node->child, playerIndex);
     }
-    if (node->second != 0) {
-        MotionApplyNodeBlendRatios(node->second, playerIndex);
+    if (node->sibling != 0) {
+        MotionApplyNodeBlendRatios(node->sibling, playerIndex);
     }
 }
 
@@ -1519,11 +1519,11 @@ void MotionResetRequestedNodeBlendRatios(const MotionNode *node, int playerIndex
     node->entries[playerIndex].isRatioRequested = 0;
     node->entries[playerIndex].requestedRatioFactor = 1.0f;
     node->entries[playerIndex].requestedRatioOffset = 0.0f;
-    if (node->first != 0) {
-        MotionResetRequestedNodeBlendRatios(node->first, playerIndex);
+    if (node->child != 0) {
+        MotionResetRequestedNodeBlendRatios(node->child, playerIndex);
     }
-    if (node->second != 0) {
-        MotionResetRequestedNodeBlendRatios(node->second, playerIndex);
+    if (node->sibling != 0) {
+        MotionResetRequestedNodeBlendRatios(node->sibling, playerIndex);
     }
 }
 
@@ -1535,11 +1535,11 @@ void MotionResetNodeBlendRatios(const MotionNode *node, int playerIndex) {
     node->entries[playerIndex].ratioOffset = 0.0f;
     node->entries[playerIndex].requestedRatioFactor = 1.0f;
     node->entries[playerIndex].requestedRatioOffset = 0.0f;
-    if (node->first != 0) {
-        MotionResetNodeBlendRatios(node->first, playerIndex);
+    if (node->child != 0) {
+        MotionResetNodeBlendRatios(node->child, playerIndex);
     }
-    if (node->second != 0) {
-        MotionResetNodeBlendRatios(node->second, playerIndex);
+    if (node->sibling != 0) {
+        MotionResetNodeBlendRatios(node->sibling, playerIndex);
     }
 }
 
@@ -1612,7 +1612,7 @@ void MotionCalcTreeSizes(int *trackBytes, int *nodeBytes, int *transformCount, i
 
 void MotionInitTracks(MotionTrackNode **next, MotionTrackNode **last, PackNode *node) {
     if (node->values[1] & MOTION_NODE_TRACK_400) {
-        (*next)->first = MotionEvalReciprocalVectorTrack;
+        (*next)->evaluate = MotionEvalReciprocalVectorTrack;
         MotionTrackNode *nextTrack = (MotionTrackNode *)((MotionVectorTrackStorage *)*next + 1);
         (*next)->next = 0;
         if (*last != 0) {
@@ -1622,8 +1622,8 @@ void MotionInitTracks(MotionTrackNode **next, MotionTrackNode **last, PackNode *
         *next = nextTrack;
     }
     if (node->values[1] & MOTION_NODE_SCALED_TRACK) {
-        (*next)->first = MotionEvalScaledVectorTrack;
-        (*next)->second = MotionMirrorScaledVectorTrack;
+        (*next)->evaluate = MotionEvalScaledVectorTrack;
+        (*next)->mirror = MotionMirrorScaledVectorTrack;
         (*next)->next = 0;
         MotionTrackNode *nextTrack = (MotionTrackNode *)((MotionScaledTrackStorage *)*next + 1);
         ((MotionScaledTrackStorage *)*next)->data.options = node;
@@ -1634,8 +1634,8 @@ void MotionInitTracks(MotionTrackNode **next, MotionTrackNode **last, PackNode *
         *next = nextTrack;
     }
     if (node->values[1] & MOTION_NODE_TRACK_40) {
-        (*next)->first = MotionEvalEmptyTrack;
-        (*next)->second = MotionMirrorEmptyTrack;
+        (*next)->evaluate = MotionEvalEmptyTrack;
+        (*next)->mirror = MotionMirrorEmptyTrack;
         (*next)->next = 0;
         MotionTrackNode *nextTrack = (MotionTrackNode *)((MotionReflectedTrackStorage *)*next + 1);
         ((MotionReflectedTrackStorage *)*next)->data.options = node;
@@ -1645,8 +1645,8 @@ void MotionInitTracks(MotionTrackNode **next, MotionTrackNode **last, PackNode *
         *last = *next;
         *next = nextTrack;
     } else if (node->values[1] & MOTION_NODE_REFLECTED_TRACK) {
-        (*next)->first = MotionEvalReflectedVectorTrack;
-        (*next)->second = MotionMirrorReflectedVectorTrack;
+        (*next)->evaluate = MotionEvalReflectedVectorTrack;
+        (*next)->mirror = MotionMirrorReflectedVectorTrack;
         (*next)->next = 0;
         MotionTrackNode *nextTrack = (MotionTrackNode *)((MotionReflectedTrackStorage *)*next + 1);
         ((MotionReflectedTrackStorage *)*next)->data.options = node;
@@ -1657,7 +1657,7 @@ void MotionInitTracks(MotionTrackNode **next, MotionTrackNode **last, PackNode *
         *next = nextTrack;
     }
     if (node->values[1] & MOTION_NODE_TRACK_380) {
-        (*next)->first = MotionEvalVectorTrack;
+        (*next)->evaluate = MotionEvalVectorTrack;
         (*next)->next = 0;
         MotionTrackNode *nextTrack = (MotionTrackNode *)((MotionVectorTrackStorage *)*next + 1);
         if (*last != 0) {
@@ -1730,8 +1730,8 @@ void MotionLinkMirrorTracks(PackNode *node, PackNode *root, MotionTrackNode **tr
                 MotionScaledTrackStorage *storage = (MotionScaledTrackStorage *)(*track);
                 storage->data.mirrorOptions = mirror;
                 storage->data.mirrorTrackNode = mirrorTrack;
-                (*track)->second = MotionSwapMirrorScaledVectorTrack;
-                mirrorTrack->second = 0;
+                (*track)->mirror = MotionSwapMirrorScaledVectorTrack;
+                mirrorTrack->mirror = 0;
                 if (mirror->values[1] & MOTION_NODE_SCALED_TRACK) {
                     mirrorTrack = mirrorTrack->next;
                 }
@@ -1751,8 +1751,8 @@ void MotionLinkMirrorTracks(PackNode *node, PackNode *root, MotionTrackNode **tr
                 MotionReflectedTrackStorage *storage = (MotionReflectedTrackStorage *)(*track);
                 storage->data.mirrorOptions = mirror;
                 storage->data.mirrorTrackNode = mirrorTrack;
-                (*track)->second = MotionSwapMirrorReflectedVectorTrack;
-                mirrorTrack->second = 0;
+                (*track)->mirror = MotionSwapMirrorReflectedVectorTrack;
+                mirrorTrack->mirror = 0;
                 if (mirror->values[1] & MOTION_NODE_REFLECTED_TRACK) {
                     mirrorTrack = mirrorTrack->next;
                 }
@@ -1881,13 +1881,13 @@ void MotionInitNodes(_stMtnPlayWork *control, MotionNode **nextNode, MotionBlend
             MotionStepExtra *extra = (MotionStepExtra *)work;
             if (definition->first.node->values[0] == 4) {
                 extra->transform = *nextTransform;
-                extra->first = definition->first.node->rows[0];
-                extra->second = definition->first.node->first.node->rows[0];
+                extra->childOffset = definition->first.node->rows[0];
+                extra->grandchildOffset = definition->first.node->first.node->rows[0];
                 work = extra + 1;
             } else {
                 extra->transform = 0;
-                extra->first = definition->first.node->rows[0];
-                extra->second = 0;
+                extra->childOffset = definition->first.node->rows[0];
+                extra->grandchildOffset = 0;
                 work = extra + 1;
             }
         }
@@ -1967,12 +1967,12 @@ void MotionInitNodes(_stMtnPlayWork *control, MotionNode **nextNode, MotionBlend
     step->next = 0;
     *nextNode = (MotionNode *)work;
     if (definition->first.node != 0) {
-        node->first = *nextNode;
+        node->child = *nextNode;
         MotionInitNodes(control, nextNode, blends, nextEntries, nextTransform, tracks,
                         definition->first.node);
     }
     if (definition->second.node != 0) {
-        node->second = *nextNode;
+        node->sibling = *nextNode;
         MotionInitNodes(control, nextNode, blends, nextEntries, nextTransform, tracks,
                         definition->second.node);
     }
@@ -2036,11 +2036,11 @@ _stMtnPlayWork *MotionCreatePlayWorkFromPack(PackEntryInfo *info, int playerCoun
     work = (char *)work + playerCount * sizeof(int) * 2;
     control->playerList.playerIndexOfId = (int *)work;
     work = (char *)work + playerCount * sizeof(int);
-    control->playerList.unknown0C = (int *)work;
+    control->playerList.blendTargets = (int *)work;
     work = (char *)work + playerCount * sizeof(int) * 2;
     for (i = 0; i < playerCount * 2; i++) {
         control->playerList.listedIndices[i] = -1;
-        control->playerList.unknown0C[i] = -1;
+        control->playerList.blendTargets[i] = -1;
     }
     for (i = 0; i < playerCount; i++) {
         control->playerList.playerIndexOfId[i] = -1;
@@ -2074,12 +2074,12 @@ _stMtnPlayWork *MotionCreatePlayWorkFromPack(PackEntryInfo *info, int playerCoun
     }
     control->matrix = *g_motionMatrixStack->GetTop();
     control->lastMatrix = *g_motionMatrixStack->GetTop();
-    control->unknown30 = *g_motionMatrixStack->GetTop();
-    control->unknown60 = *g_motionMatrixStack->GetTop();
+    control->snapshotMatrix = *g_motionMatrixStack->GetTop();
+    control->savedSnapshotMatrix = *g_motionMatrixStack->GetTop();
     for (i = 0; i < playerCount; i++) {
-        control->players[i].unknown30 = *g_motionMatrixStack->GetTop();
-        control->players[i].unknown00 = *g_motionMatrixStack->GetTop();
-        control->players[i].unknown60 = *g_motionMatrixStack->GetTop();
+        control->players[i].savedMatrix = *g_motionMatrixStack->GetTop();
+        control->players[i].matrix = *g_motionMatrixStack->GetTop();
+        control->players[i].startMatrix = *g_motionMatrixStack->GetTop();
     }
     g_motionMatrixStack->Pop();
     for (i = 0; i < playerCount; i++) {
@@ -2132,7 +2132,7 @@ void stMtnDestroyPlayWork(_stMtnPlayWork *control) {
 
 /* For the tracks of a player in the steps of every node of the tree below (and including) a node:
  * sets the vector of the track of MOTION_NODE_TRACK_400 to 1 and the vectors of the other tracks to
- * rows 0, 1 and 2 of the node's definition (all four values of row 1, the fourth into unknown0C),
+ * rows 0, 1 and 2 of the node's definition (all four values of row 1, the fourth into field_0x0C),
  * and runs MotionKeyCursorClear on all their curves. */
 void MotionResetPlayerTracks(MotionNode *node, int playerIndex) {
     MotionNodeStep *step = node->steps;
@@ -2184,11 +2184,11 @@ void MotionResetPlayerTracks(MotionNode *node, int playerIndex) {
         MotionKeyCursorClear(&curves[1]);
         MotionKeyCursorClear(&curves[2]);
     }
-    if (node->first != 0) {
-        MotionResetPlayerTracks(node->first, playerIndex);
+    if (node->child != 0) {
+        MotionResetPlayerTracks(node->child, playerIndex);
     }
-    if (node->second != 0) {
-        MotionResetPlayerTracks(node->second, playerIndex);
+    if (node->sibling != 0) {
+        MotionResetPlayerTracks(node->sibling, playerIndex);
     }
 }
 
@@ -2446,11 +2446,11 @@ void MotionResetNodeCurves(MotionNode *node, int playerIndex) {
 /* Runs MotionResetNodeCurves for every node of the tree below (and including) a node. */
 void MotionResetTreeCurves(MotionNode *node, int playerIndex) {
     MotionResetNodeCurves(node, playerIndex);
-    if (node->first != 0) {
-        MotionResetTreeCurves(node->first, playerIndex);
+    if (node->child != 0) {
+        MotionResetTreeCurves(node->child, playerIndex);
     }
-    if (node->second != 0) {
-        MotionResetTreeCurves(node->second, playerIndex);
+    if (node->sibling != 0) {
+        MotionResetTreeCurves(node->sibling, playerIndex);
     }
 }
 
@@ -2549,14 +2549,14 @@ void MotionSyncBlendRequest(_stMtnPlayWork *control, int index) {
     if (control->playerList.count == 1) {
         return;
     }
-    int otherIndex = control->playerList.unknown0C[index];
+    int otherIndex = control->playerList.blendTargets[index];
     if (otherIndex == -1) {
         return;
     }
     if (player->stateFlags & MOTION_PLAYER_BLEND_FIRST) {
-        type = player->blend->typeFirst;
+        type = player->blend->requestedType;
     } else if (player->blend->flags & MOTION_BLEND_FLAG_1) {
-        type = player->blend->typeSecond;
+        type = player->blend->type;
     }
     if (type == ST_MTN_BLEND_TYPE_SYNC &&
         ((player->stateFlags & MOTION_PLAYER_REQUEST_SPEED) ||
@@ -2655,7 +2655,7 @@ void MotionCaptureNodeStates(_stMtnPlayWork *control, MotionNode *node) {
         }
         if (node->entries[index].isRatioChanged != 0) {
             ratios[index] = s_ratios[index];
-            s_ratios[index] = node->blends[index].ratioSecond * node->entries[index].ratioFactor +
+            s_ratios[index] = node->blends[index].ratio * node->entries[index].ratioFactor +
                               node->entries[index].ratioOffset;
             changedRatios = 1;
         }
@@ -2665,7 +2665,7 @@ void MotionCaptureNodeStates(_stMtnPlayWork *control, MotionNode *node) {
             g_motionMatrixStack->GetTop()->SetIdentity();
         }
         if (node->flags & MOTION_NODE_TRACK_400) {
-            Vector3 *scale = &step->data.state->unknown30.value;
+            Vector3 *scale = &step->data.state->scale.value;
             g_motionMatrixStack->Push();
             g_motionMatrixStack->GetTop()->SetIdentity();
             if (step->apply != 0) {
@@ -2677,9 +2677,9 @@ void MotionCaptureNodeStates(_stMtnPlayWork *control, MotionNode *node) {
             step = step->next;
         } else {
             MotionTransformState *state = step->data.state;
-            state->unknown30.value.x = 1.0f;
-            state->unknown30.value.y = 1.0f;
-            state->unknown30.value.z = 1.0f;
+            state->scale.value.x = 1.0f;
+            state->scale.value.y = 1.0f;
+            state->scale.value.z = 1.0f;
         }
         for (; step != 0; step = step->next) {
             if (step->apply != 0) {
@@ -2697,8 +2697,8 @@ void MotionCaptureNodeStates(_stMtnPlayWork *control, MotionNode *node) {
             node->transform->state.matrix = *g_motionMatrixStack->GetTop();
         }
     }
-    if (node->first != 0) {
-        MotionCaptureNodeStates(control, node->first);
+    if (node->child != 0) {
+        MotionCaptureNodeStates(control, node->child);
     }
     if (changedRatios) {
         for (int i = 0; i < control->playerList.count; i++) {
@@ -2709,8 +2709,8 @@ void MotionCaptureNodeStates(_stMtnPlayWork *control, MotionNode *node) {
             s_ratios[index] = ratios[index];
         }
     }
-    if (node->second != 0) {
-        MotionCaptureNodeStates(control, node->second);
+    if (node->sibling != 0) {
+        MotionCaptureNodeStates(control, node->sibling);
     }
 }
 
@@ -2728,7 +2728,7 @@ void MotionCaptureBlendSnapshot(_stMtnPlayWork *control) {
             break;
         }
         if (!(control->players[index].flags & MOTION_PLAYER_ACTIVE) ||
-            control->players[index].blend->typeSecond == ST_MTN_BLEND_TYPE_TRANS) {
+            control->players[index].blend->type == ST_MTN_BLEND_TYPE_TRANS) {
             break;
         }
     }
@@ -2740,9 +2740,9 @@ void MotionCaptureBlendSnapshot(_stMtnPlayWork *control) {
         }
         MotionPlayer *player = &control->players[index];
         if (i == 0 && (player->blend->flags & MOTION_BLEND_FLAG_1)) {
-            s_matrices[4] = control->unknown30;
+            s_matrices[4] = control->snapshotMatrix;
         }
-        s_matrices[i] = player->unknown00;
+        s_matrices[i] = player->matrix;
     }
     for (i = 0; i < control->playerList.count; i++) {
         index = control->playerList.listedIndices[i];
@@ -2758,7 +2758,7 @@ void MotionCaptureBlendSnapshot(_stMtnPlayWork *control) {
             if (index == -1) {
                 break;
             }
-            if (pending && control->playerList.unknown0C[index] == -1) {
+            if (pending && control->playerList.blendTargets[index] == -1) {
                 s_isWaiting[index] = 1;
                 continue;
             }
@@ -2770,7 +2770,7 @@ void MotionCaptureBlendSnapshot(_stMtnPlayWork *control) {
                 if (s_isDone[otherIndex] != 0) {
                     continue;
                 }
-                if (control->playerList.unknown0C[otherIndex] == index) {
+                if (control->playerList.blendTargets[otherIndex] == index) {
                     s_isWaiting[index] = 1;
                     pending = 1;
                     break;
@@ -2788,7 +2788,7 @@ void MotionCaptureBlendSnapshot(_stMtnPlayWork *control) {
             MotionPlayer *player = &control->players[index];
             if (s_isWaiting[index] != 0) {
                 if (s_hasBlended[index] == 0) {
-                    s_blendedMatrices[index] = player->unknown00;
+                    s_blendedMatrices[index] = player->matrix;
                     s_hasBlended[index] = 1;
                 }
                 continue;
@@ -2797,9 +2797,9 @@ void MotionCaptureBlendSnapshot(_stMtnPlayWork *control) {
             Matrix34 *value;
             Matrix34 *destination;
             Matrix34 *previous;
-            otherIndex = control->playerList.unknown0C[index];
+            otherIndex = control->playerList.blendTargets[index];
             if (otherIndex == -1) {
-                destination = previous = &control->unknown30;
+                destination = previous = &control->snapshotMatrix;
             } else {
                 destination = previous = &s_blendedMatrices[otherIndex];
                 s_hasBlended[otherIndex] = 1;
@@ -2807,11 +2807,11 @@ void MotionCaptureBlendSnapshot(_stMtnPlayWork *control) {
             if (s_hasBlended[index] != 0) {
                 value = &s_blendedMatrices[index];
             } else {
-                value = &player->unknown00;
+                value = &player->matrix;
             }
             if (player->blend->flags & MOTION_BLEND_FLAG_1) {
                 if (i == 0) {
-                    previous = &control->unknown30;
+                    previous = &control->snapshotMatrix;
                 }
                 MotionBlendMatrix(destination, value, previous, s_ratios[index]);
             } else {
@@ -2826,10 +2826,10 @@ void MotionCaptureBlendSnapshot(_stMtnPlayWork *control) {
         if (index == -1) {
             break;
         }
-        s_ratios[index] = control->players[index].blend->ratioSecond;
+        s_ratios[index] = control->players[index].blend->ratio;
     }
     g_motionMatrixStack->Push();
-    *g_motionMatrixStack->GetTop() = control->unknown30;
+    *g_motionMatrixStack->GetTop() = control->snapshotMatrix;
     MotionCaptureNodeStates(control, control->rootNode);
     g_motionMatrixStack->Pop();
     control->playerList.count = playerCount;
@@ -2861,15 +2861,17 @@ void MotionProcessBlendTransitions(_stMtnPlayWork *control) {
                     if (j > i) {
                         if (!(control->players[listedIndex].flags & MOTION_PLAYER_ACTIVE)) {
                             position = j;
-                        } else if (control->players[listedIndex].blend->typeSecond ==
+                        } else if (control->players[listedIndex].blend->type ==
                                    ST_MTN_BLEND_TYPE_TRANS) {
                             position = j;
                         }
                     }
                     if (position == -1) {
-                        control->playerList.unknown0C[listedIndex] =
-                            control->playerList.unknown0C[listedIndex + control->playerList.count];
-                        control->playerList.unknown0C[listedIndex + control->playerList.count] = -1;
+                        control->playerList.blendTargets[listedIndex] =
+                            control->playerList
+                                .blendTargets[listedIndex + control->playerList.count];
+                        control->playerList.blendTargets[listedIndex + control->playerList.count] =
+                            -1;
                         control->players[listedIndex].blend->flags &= ~MOTION_BLEND_FLAG_2;
                         if (!(control->players[listedIndex].stateFlags &
                               MOTION_PLAYER_NOTMOVE_CHANGED)) {
@@ -2898,7 +2900,7 @@ void MotionProcessBlendTransitions(_stMtnPlayWork *control) {
         } else if (player->stateFlags & MOTION_PLAYER_REQUESTED) {
             if (player->stateFlags & MOTION_PLAYER_BLEND_FIRST) {
                 int blend = 1;
-                switch (player->blend->typeFirst) {
+                switch (player->blend->requestedType) {
                 case ST_MTN_BLEND_TYPE_SYNC:
                 case ST_MTN_BLEND_TYPE_PARA:
                     break;
@@ -2913,15 +2915,15 @@ void MotionProcessBlendTransitions(_stMtnPlayWork *control) {
                     player->requestedMotionId = 1;
                 }
                 if (blend) {
-                    player->blend->typeSecond = player->blend->typeFirst;
-                    player->blend->ratioSecond = player->blend->ratioFirst;
-                    switch (player->blend->typeSecond) {
+                    player->blend->type = player->blend->requestedType;
+                    player->blend->ratio = player->blend->requestedRatio;
+                    switch (player->blend->type) {
                     case ST_MTN_BLEND_TYPE_SYNC:
                     case ST_MTN_BLEND_TYPE_PARA:
                         break;
                     case ST_MTN_BLEND_TYPE_TRANS:
                     default:
-                        player->blend->unknown20 = 0.0f;
+                        player->blend->elapsedFrames = 0.0f;
                         break;
                     }
                     player->blend->flags |= MOTION_BLEND_FLAG_1;
@@ -2975,7 +2977,7 @@ void MotionProcessBlendTransitions(_stMtnPlayWork *control) {
                                 }
                             }
                         }
-                        control->playerList.unknown0C[listedIndex] = -1;
+                        control->playerList.blendTargets[listedIndex] = -1;
                         control->players[listedIndex].blend->flags &= ~MOTION_BLEND_FLAG_1;
                     }
                     control->playerList.listedIndices[j] = -1;
@@ -3006,7 +3008,7 @@ static void UpdatePlayers(_stMtnPlayWork *control) {
         if (!(player->flags & MOTION_PLAYER_ACTIVE)) {
             continue;
         }
-        player->unknown12C = player->range.currentFrame;
+        player->previousFrame = player->range.currentFrame;
     }
     MotionProcessBlendTransitions(control);
 }
@@ -3019,15 +3021,15 @@ void MotionStartRequestedMotion(_stMtnPlayWork *control, int playerIndex) {
         MotionResourceReleaseInstance(player->motionId);
     }
     /* cppcheck-suppress memsetClassFloat ; 0.0f is all zero bits */
-    memset(&player->unknownD0.value, 0, sizeof(Vector3));
+    memset(&player->lastRootPosition.value, 0, sizeof(Vector3));
     if (!(player->stateFlags & MOTION_PLAYER_STATE_2)) {
-        player->unknownB0.value = control->position.value;
+        player->startPosition.value = control->position.value;
     } else {
         player->flags |= MOTION_PLAYER_FLAG_100000;
     }
     if (!(player->stateFlags & MOTION_PLAYER_STATE_4)) {
-        player->unknownC0.value = control->rotation.value;
-        player->unknown60 = control->matrix;
+        player->startRotation.value = control->rotation.value;
+        player->startMatrix = control->matrix;
     } else {
         player->flags |= MOTION_PLAYER_FLAG_200000;
     }
@@ -3142,11 +3144,11 @@ void MotionEvalRootTrack(Vector3 *result, MotionPlayer *player, MotionRange *ran
 void MotionSyncBlendRootOffset(_stMtnPlayWork *control, int playerIndex) {
     MotionPlayer *player = &control->players[playerIndex];
 
-    switch (player->blend->typeSecond) {
+    switch (player->blend->type) {
     case ST_MTN_BLEND_TYPE_TRANS:
         break;
     case ST_MTN_BLEND_TYPE_SYNC: {
-        int otherIndex = control->playerList.unknown0C[playerIndex];
+        int otherIndex = control->playerList.blendTargets[playerIndex];
         if (otherIndex != -1) {
             MotionPlayer *other = &control->players[otherIndex];
             if (other->flags & MOTION_PLAYER_ACTIVE) {
@@ -3158,37 +3160,37 @@ void MotionSyncBlendRootOffset(_stMtnPlayWork *control, int playerIndex) {
                                       ((otherRange->currentFrame - otherRange->startFrame) /
                                        (otherRange->endFrame - otherRange->startFrame));
                 if (other->flags & MOTION_PLAYER_FLAG_80000) {
-                    MotionEvalRootTrack(&other->unknownD0.value, other, otherRange, 0);
-                    MotionEvalRootTrack(&player->unknownD0.value, player, &range, 0);
+                    MotionEvalRootTrack(&other->lastRootPosition.value, other, otherRange, 0);
+                    MotionEvalRootTrack(&player->lastRootPosition.value, player, &range, 0);
                     if ((other->flags & MOTION_PLAYER_NOTMOVE) ||
                         (other->stateFlags & MOTION_PLAYER_PLACE)) {
-                        player->unknownB0.value = other->unknownB0.value;
+                        player->startPosition.value = other->startPosition.value;
                     } else {
                         g_motionMatrixStack->Push();
                         g_motionMatrixStack->GetTop()->SetIdentity();
-                        g_motionMatrixStack->GetTop()->Translate(other->unknownB0.value);
-                        g_motionMatrixStack->GetTop()->Multiply(other->unknown60);
-                        g_motionMatrixStack->GetTop()->Translate(other->unknownD0.value);
-                        offset.x = -player->unknownD0.value.x;
-                        offset.y = -player->unknownD0.value.y;
-                        offset.z = -player->unknownD0.value.z;
+                        g_motionMatrixStack->GetTop()->Translate(other->startPosition.value);
+                        g_motionMatrixStack->GetTop()->Multiply(other->startMatrix);
+                        g_motionMatrixStack->GetTop()->Translate(other->lastRootPosition.value);
+                        offset.x = -player->lastRootPosition.value.x;
+                        offset.y = -player->lastRootPosition.value.y;
+                        offset.z = -player->lastRootPosition.value.z;
                         g_motionMatrixStack->GetTop()->Translate(offset);
-                        MotionMatrixGetTranslation(&player->unknownB0.value, 0);
+                        MotionMatrixGetTranslation(&player->startPosition.value, 0);
                         g_motionMatrixStack->Pop();
                     }
-                    player->unknownC0.value = other->unknownC0.value;
-                    player->unknown60 = other->unknown60;
+                    player->startRotation.value = other->startRotation.value;
+                    player->startMatrix = other->startMatrix;
                 } else {
                     g_motionMatrixStack->Push();
-                    *g_motionMatrixStack->GetTop() = other->unknown00;
+                    *g_motionMatrixStack->GetTop() = other->matrix;
                     MotionEvalRootTrack(&offset, other, &other->range, 0);
                     g_motionMatrixStack->GetTop()->Translate(offset);
-                    MotionEvalRootTrack(&player->unknownD0.value, player, &range, 0);
-                    offset.x = -player->unknownD0.value.x;
-                    offset.y = -player->unknownD0.value.y;
-                    offset.z = -player->unknownD0.value.z;
+                    MotionEvalRootTrack(&player->lastRootPosition.value, player, &range, 0);
+                    offset.x = -player->lastRootPosition.value.x;
+                    offset.y = -player->lastRootPosition.value.y;
+                    offset.z = -player->lastRootPosition.value.z;
                     g_motionMatrixStack->GetTop()->Translate(offset);
-                    player->unknown00 = *g_motionMatrixStack->GetTop();
+                    player->matrix = *g_motionMatrixStack->GetTop();
                     g_motionMatrixStack->Pop();
                     player->flags &= ~MOTION_PLAYER_FLAG_80000;
                 }
@@ -3226,11 +3228,11 @@ void MotionInstallSingleSteps(MotionNode *node) {
     } else {
         step->apply = MotionStepSingleStaticScale;
     }
-    if (node->first != 0) {
-        MotionInstallSingleSteps(node->first);
+    if (node->child != 0) {
+        MotionInstallSingleSteps(node->child);
     }
-    if (node->second != 0) {
-        MotionInstallSingleSteps(node->second);
+    if (node->sibling != 0) {
+        MotionInstallSingleSteps(node->sibling);
     }
 }
 
@@ -3286,11 +3288,11 @@ void MotionInstallBlendSteps(MotionNode *node) {
             step->apply = MotionStepBlendStaticScale;
         }
     }
-    if (node->first != 0) {
-        MotionInstallBlendSteps(node->first);
+    if (node->child != 0) {
+        MotionInstallBlendSteps(node->child);
     }
-    if (node->second != 0) {
-        MotionInstallBlendSteps(node->second);
+    if (node->sibling != 0) {
+        MotionInstallBlendSteps(node->sibling);
     }
 }
 
@@ -3324,7 +3326,7 @@ void MotionApplyPlayerRequests(_stMtnPlayWork *control) {
                     player->flags |= MOTION_PLAYER_FLAG_10;
                 }
                 if (player->flags & MOTION_PLAYER_FLAG_10000) {
-                    MotionEvalRootTrack(&player->unknownD0.value, player, &player->range, 0);
+                    MotionEvalRootTrack(&player->lastRootPosition.value, player, &player->range, 0);
                     if (player->blend->flags & MOTION_BLEND_FLAG_1) {
                         MotionSyncBlendRootOffset(control, index);
                     }
@@ -3363,19 +3365,19 @@ void MotionAdvancePlayers(_stMtnPlayWork *control) {
         resetCurves = 0;
         MotionRange *range = &player->range;
         if (player->blend->flags & MOTION_BLEND_FLAG_1) {
-            switch (player->blend->typeSecond) {
+            switch (player->blend->type) {
             default:
-                if (player->blend->ratioSecond < 0.0f) {
-                    player->blend->ratioSecond = 0.0f;
+                if (player->blend->ratio < 0.0f) {
+                    player->blend->ratio = 0.0f;
                 }
-                if (player->blend->ratioSecond > 1.0f) {
-                    player->blend->ratioSecond = 1.0f;
+                if (player->blend->ratio > 1.0f) {
+                    player->blend->ratio = 1.0f;
                 }
                 break;
             case ST_MTN_BLEND_TYPE_TRANS:
-                player->blend->unknown20 += player->blend->speed * s_speedFactor;
-                player->blend->ratioSecond = player->blend->unknown20 / player->blend->frames;
-                if (player->blend->ratioSecond > 0.9999f) {
+                player->blend->elapsedFrames += player->blend->speed * s_speedFactor;
+                player->blend->ratio = player->blend->elapsedFrames / player->blend->frames;
+                if (player->blend->ratio > 0.9999f) {
                     player->flags |= MOTION_PLAYER_FLAG_800000;
                     for (j = 0, position = -1; j < control->playerList.count; j++) {
                         listedIndex = control->playerList.listedIndices[j];
@@ -3413,7 +3415,7 @@ void MotionAdvancePlayers(_stMtnPlayWork *control) {
                                     }
                                 }
                             }
-                            control->playerList.unknown0C[listedIndex] = -1;
+                            control->playerList.blendTargets[listedIndex] = -1;
                             control->players[listedIndex].blend->flags &= ~MOTION_BLEND_FLAG_1;
                         }
                         control->playerList.listedIndices[j] = -1;
@@ -3428,13 +3430,13 @@ void MotionAdvancePlayers(_stMtnPlayWork *control) {
                 }
                 break;
             case ST_MTN_BLEND_TYPE_SYNC: {
-                if (player->blend->ratioSecond < 0.0f) {
-                    player->blend->ratioSecond = 0.0f;
+                if (player->blend->ratio < 0.0f) {
+                    player->blend->ratio = 0.0f;
                 }
-                if (player->blend->ratioSecond > 1.0f) {
-                    player->blend->ratioSecond = 1.0f;
+                if (player->blend->ratio > 1.0f) {
+                    player->blend->ratio = 1.0f;
                 }
-                int otherIndex = control->playerList.unknown0C[index];
+                int otherIndex = control->playerList.blendTargets[index];
                 if (otherIndex == -1) {
                     break;
                 }
@@ -3507,13 +3509,14 @@ void MotionAdvancePlayers(_stMtnPlayWork *control) {
                                 offset.y = 0.0f;
                             }
                             g_motionMatrixStack->Push();
-                            *g_motionMatrixStack->GetTop() = player->unknown00;
+                            *g_motionMatrixStack->GetTop() = player->matrix;
                             while (range->currentFrame >= range->endFrame) {
                                 range->currentFrame -= range->endFrame - range->startFrame;
-                                player->unknownD0.value = player->unknownD0.value - offset;
+                                player->lastRootPosition.value =
+                                    player->lastRootPosition.value - offset;
                                 g_motionMatrixStack->GetTop()->Translate(offset);
                             }
-                            player->unknown00 = *g_motionMatrixStack->GetTop();
+                            player->matrix = *g_motionMatrixStack->GetTop();
                             g_motionMatrixStack->Pop();
                         } else {
                             while (range->currentFrame >= range->endFrame) {
@@ -3537,13 +3540,14 @@ void MotionAdvancePlayers(_stMtnPlayWork *control) {
                                 offset.y = 0.0f;
                             }
                             g_motionMatrixStack->Push();
-                            *g_motionMatrixStack->GetTop() = player->unknown00;
+                            *g_motionMatrixStack->GetTop() = player->matrix;
                             while (range->currentFrame <= range->startFrame) {
                                 range->currentFrame += range->endFrame - range->startFrame;
-                                player->unknownD0.value = player->unknownD0.value - offset;
+                                player->lastRootPosition.value =
+                                    player->lastRootPosition.value - offset;
                                 g_motionMatrixStack->GetTop()->Translate(offset);
                             }
-                            player->unknown00 = *g_motionMatrixStack->GetTop();
+                            player->matrix = *g_motionMatrixStack->GetTop();
                             g_motionMatrixStack->Pop();
                         } else {
                             while (range->currentFrame <= range->startFrame) {
@@ -3608,14 +3612,14 @@ void MotionEvaluateTracks(_stMtnPlayWork *control) {
             }
 
             for (track = player->tracks; track != 0; track = track->next) {
-                if (track->first != 0) {
-                    track->first(track + 1);
+                if (track->evaluate != 0) {
+                    track->evaluate(track + 1);
                 }
             }
             if (player->flags & MOTION_PLAYER_MIRROR) {
                 for (track = player->tracks; track != 0; track = track->next) {
-                    if (track->second != 0) {
-                        track->second(track + 1);
+                    if (track->mirror != 0) {
+                        track->mirror(track + 1);
                     }
                 }
             }
@@ -3634,7 +3638,7 @@ void MotionEvaluateNodes(_stMtnPlayWork *control, MotionNode *node) {
     memcpy(ratios, s_ratios, sizeof(ratios));
 #endif
 
-    if (node->second != 0) {
+    if (node->sibling != 0) {
         g_motionMatrixStack->Push();
     }
     for (int i = 0; i < control->playerList.count; i++) {
@@ -3644,7 +3648,7 @@ void MotionEvaluateNodes(_stMtnPlayWork *control, MotionNode *node) {
         }
         if (node->entries[index].isRatioChanged != 0) {
             ratios[index] = s_ratios[index];
-            s_ratios[index] = node->blends[index].ratioSecond * node->entries[index].ratioFactor +
+            s_ratios[index] = node->blends[index].ratio * node->entries[index].ratioFactor +
                               node->entries[index].ratioOffset;
             changedRatios = 1;
         }
@@ -3665,12 +3669,12 @@ void MotionEvaluateNodes(_stMtnPlayWork *control, MotionNode *node) {
         node->transform->matrix = *g_motionMatrixStack->GetTop();
     }
     if (control->flags & MOTION_CONTROL_CALCMAT_SKIP) {
-        if (node->second != 0) {
+        if (node->sibling != 0) {
             g_motionMatrixStack->Pop();
         }
     } else {
-        if (node->first != 0) {
-            MotionEvaluateNodes(control, node->first);
+        if (node->child != 0) {
+            MotionEvaluateNodes(control, node->child);
         }
         if (changedRatios) {
             for (int i = 0; i < control->playerList.count; i++) {
@@ -3681,9 +3685,9 @@ void MotionEvaluateNodes(_stMtnPlayWork *control, MotionNode *node) {
                 s_ratios[index] = ratios[index];
             }
         }
-        if (node->second != 0) {
+        if (node->sibling != 0) {
             g_motionMatrixStack->Pop();
-            MotionEvaluateNodes(control, node->second);
+            MotionEvaluateNodes(control, node->sibling);
         }
     }
 }
@@ -3713,34 +3717,35 @@ void MotionUpdateTransforms(_stMtnPlayWork *control) {
                     changedRotation = 1;
                 }
                 MotionScaledVectorTrack *track = (MotionScaledVectorTrack *)(player->tracks + 1);
-                player->unknownE0.value = track->value;
+                player->rootPosition.value = track->value;
                 if ((player->flags & MOTION_PLAYER_NOTMOVE) ||
                     (player->stateFlags & MOTION_PLAYER_PLACE)) {
                     g_motionMatrixStack->Push();
                     if (player->flags & MOTION_PLAYER_FLAG_80000) {
-                        offset.x = -player->unknownE0.value.x;
+                        offset.x = -player->rootPosition.value.x;
                         if (control->flags & MOTION_CONTROL_Y_MOVE) {
-                            offset.y = -player->unknownE0.value.y;
+                            offset.y = -player->rootPosition.value.y;
                         } else {
                             offset.y = 0.0f;
                         }
-                        offset.z = -player->unknownE0.value.z;
+                        offset.z = -player->rootPosition.value.z;
                         g_motionMatrixStack->GetTop()->SetIdentity();
-                        g_motionMatrixStack->GetTop()->Translate(player->unknownB0.value);
-                        g_motionMatrixStack->GetTop()->Multiply(player->unknown60);
+                        g_motionMatrixStack->GetTop()->Translate(player->startPosition.value);
+                        g_motionMatrixStack->GetTop()->Multiply(player->startMatrix);
                         g_motionMatrixStack->GetTop()->Translate(offset);
-                        MotionMatrixGetTranslation(&player->unknownB0.value, 0);
+                        MotionMatrixGetTranslation(&player->startPosition.value, 0);
                     } else {
-                        offset.x = player->unknownD0.value.x - player->unknownE0.value.x;
+                        offset.x = player->lastRootPosition.value.x - player->rootPosition.value.x;
                         if (control->flags & MOTION_CONTROL_Y_MOVE) {
-                            offset.y = player->unknownD0.value.y - player->unknownE0.value.y;
+                            offset.y =
+                                player->lastRootPosition.value.y - player->rootPosition.value.y;
                         } else {
                             offset.y = 0.0f;
                         }
-                        offset.z = player->unknownD0.value.z - player->unknownE0.value.z;
-                        *g_motionMatrixStack->GetTop() = player->unknown00;
+                        offset.z = player->lastRootPosition.value.z - player->rootPosition.value.z;
+                        *g_motionMatrixStack->GetTop() = player->matrix;
                         g_motionMatrixStack->GetTop()->Translate(offset);
-                        player->unknown00 = *g_motionMatrixStack->GetTop();
+                        player->matrix = *g_motionMatrixStack->GetTop();
                     }
                     g_motionMatrixStack->Pop();
                 }
@@ -3757,8 +3762,8 @@ void MotionUpdateTransforms(_stMtnPlayWork *control) {
                 g_motionMatrixStack->Push();
                 if (player->flags & MOTION_PLAYER_FLAG_80000) {
                     g_motionMatrixStack->GetTop()->SetIdentity();
-                    g_motionMatrixStack->GetTop()->Translate(player->unknownB0.value);
-                    g_motionMatrixStack->GetTop()->Multiply(player->unknown60);
+                    g_motionMatrixStack->GetTop()->Translate(player->startPosition.value);
+                    g_motionMatrixStack->GetTop()->Multiply(player->startMatrix);
                 } else {
                     if (changedPosition || changedRotation) {
                         Matrix34 matrix;
@@ -3781,10 +3786,10 @@ void MotionUpdateTransforms(_stMtnPlayWork *control) {
                         }
                         *g_motionMatrixStack->GetTop() = matrix;
                     }
-                    g_motionMatrixStack->GetTop()->Multiply(player->unknown00);
+                    g_motionMatrixStack->GetTop()->Multiply(player->matrix);
                 }
-                player->unknown00 = *g_motionMatrixStack->GetTop();
-                result = player->unknown00;
+                player->matrix = *g_motionMatrixStack->GetTop();
+                result = player->matrix;
                 s_matrices[i] = result;
                 g_motionMatrixStack->Pop();
                 if (i == 0) {
@@ -3810,15 +3815,15 @@ void MotionUpdateTransforms(_stMtnPlayWork *control) {
                             }
                             *g_motionMatrixStack->GetTop() = matrix;
                         }
-                        g_motionMatrixStack->GetTop()->Multiply(control->unknown30);
-                        control->unknown30 = *g_motionMatrixStack->GetTop();
-                        s_matrices[4] = control->unknown30;
+                        g_motionMatrixStack->GetTop()->Multiply(control->snapshotMatrix);
+                        control->snapshotMatrix = *g_motionMatrixStack->GetTop();
+                        s_matrices[4] = control->snapshotMatrix;
                         g_motionMatrixStack->Pop();
-                        MotionBlendMatrix(&result, &result, &control->unknown30,
-                                          player->blend->ratioSecond);
+                        MotionBlendMatrix(&result, &result, &control->snapshotMatrix,
+                                          player->blend->ratio);
                     }
                 } else {
-                    MotionBlendMatrix(&result, &result, &previous, player->blend->ratioSecond);
+                    MotionBlendMatrix(&result, &result, &previous, player->blend->ratio);
                 }
                 previous = result;
             }
@@ -3830,7 +3835,7 @@ void MotionUpdateTransforms(_stMtnPlayWork *control) {
         if (index == -1) {
             break;
         }
-        s_ratios[index] = control->players[index].blend->ratioSecond;
+        s_ratios[index] = control->players[index].blend->ratio;
     }
     MotionEvaluateNodes(control, control->rootNode);
 }
@@ -3877,43 +3882,49 @@ void MotionFinalizeStep(_stMtnPlayWork *control) {
             continue;
         }
         g_motionMatrixStack->Push();
-        g_motionMatrixStack->GetTop()->Multiply(player->unknown00);
-        player->unknown00 = *g_motionMatrixStack->GetTop();
+        g_motionMatrixStack->GetTop()->Multiply(player->matrix);
+        player->matrix = *g_motionMatrixStack->GetTop();
         g_motionMatrixStack->Pop();
         if (player->flags & MOTION_PLAYER_FLAG_1000000) {
-            player->unknown30 = player->unknown00;
+            player->savedMatrix = player->matrix;
         } else {
-            MotionMatrixCopyUpper3x3(&player->unknown00, &player->unknown30);
+            MotionMatrixCopyUpper3x3(&player->matrix, &player->savedMatrix);
         }
         if (control->rootNode->definition->values[0] == 1 &&
             (control->rootNode->definition->values[1] & MOTION_NODE_SCALED_TRACK)) {
             if (control->flags & MOTION_CONTROL_Y_MOVE) {
-                player->unknownF0.value.x = player->unknownE0.value.x - player->unknownD0.value.x;
-                player->unknownF0.value.y = player->unknownE0.value.y - player->unknownD0.value.y;
-                player->unknownF0.value.z = player->unknownE0.value.z - player->unknownD0.value.z;
+                player->rootMovement.value.x =
+                    player->rootPosition.value.x - player->lastRootPosition.value.x;
+                player->rootMovement.value.y =
+                    player->rootPosition.value.y - player->lastRootPosition.value.y;
+                player->rootMovement.value.z =
+                    player->rootPosition.value.z - player->lastRootPosition.value.z;
             } else {
-                player->unknownF0.value.x = player->unknownE0.value.x - player->unknownD0.value.x;
-                player->unknownF0.value.y = 0.0f;
-                player->unknownF0.value.z = player->unknownE0.value.z - player->unknownD0.value.z;
+                player->rootMovement.value.x =
+                    player->rootPosition.value.x - player->lastRootPosition.value.x;
+                player->rootMovement.value.y = 0.0f;
+                player->rootMovement.value.z =
+                    player->rootPosition.value.z - player->lastRootPosition.value.z;
             }
-            player->unknownD0.value = player->unknownE0.value;
+            player->lastRootPosition.value = player->rootPosition.value;
         }
         if (player->blend->flags & MOTION_BLEND_FLAG_1) {
             if (i == 0) {
                 g_motionMatrixStack->Push();
-                g_motionMatrixStack->GetTop()->Multiply(control->unknown30);
-                control->unknown30 = *g_motionMatrixStack->GetTop();
+                g_motionMatrixStack->GetTop()->Multiply(control->snapshotMatrix);
+                control->snapshotMatrix = *g_motionMatrixStack->GetTop();
                 g_motionMatrixStack->Pop();
                 if (control->flags & 0x10000) {
-                    control->unknown60 = control->unknown30;
+                    control->savedSnapshotMatrix = control->snapshotMatrix;
                 } else {
-                    MotionMatrixCopyUpper3x3(&control->unknown30, &control->unknown60);
+                    MotionMatrixCopyUpper3x3(&control->snapshotMatrix,
+                                             &control->savedSnapshotMatrix);
                 }
             }
             /* The case without statements is in the original too: the PS2 release compares the type
              * with 2 (0x1868E8), and the GameCube releases have a branch of its own for it
              * (0x80417924 in the USA release). */
-            switch (player->blend->typeSecond) {
+            switch (player->blend->type) {
             case ST_MTN_BLEND_TYPE_PARA:
             default:
                 break;
@@ -3925,7 +3936,7 @@ void MotionFinalizeStep(_stMtnPlayWork *control) {
                 }
                 break;
             case ST_MTN_BLEND_TYPE_SYNC: {
-                int targetIndex = control->playerList.unknown0C[listedIndex];
+                int targetIndex = control->playerList.blendTargets[listedIndex];
                 if (targetIndex == -1) {
                     break;
                 }
@@ -3937,26 +3948,26 @@ void MotionFinalizeStep(_stMtnPlayWork *control) {
                 Vector3 b;
                 Vector3 offset;
                 MotionNodeEntry *entry = &control->rootNode->entries[listedIndex];
-                float ratio = player->blend->ratioSecond;
+                float ratio = player->blend->ratio;
                 if (entry->isRatioChanged != 0) {
                     ratio = ratio * entry->ratioFactor + entry->ratioOffset;
                 }
-                a = target->unknownF0.value;
-                b = player->unknownF0.value;
+                a = target->rootMovement.value;
+                b = player->rootMovement.value;
                 g_motionMatrixStack->Push();
-                *g_motionMatrixStack->GetTop() = target->unknown00;
+                *g_motionMatrixStack->GetTop() = target->matrix;
                 offset.x = ratio * (b.x - a.x);
                 offset.y = ratio * (b.y - a.y);
                 offset.z = ratio * (b.z - a.z);
                 g_motionMatrixStack->GetTop()->Translate(offset);
-                target->unknown00 = *g_motionMatrixStack->GetTop();
-                *g_motionMatrixStack->GetTop() = player->unknown00;
+                target->matrix = *g_motionMatrixStack->GetTop();
+                *g_motionMatrixStack->GetTop() = player->matrix;
                 ratio = 1.0f - ratio;
                 offset.x = ratio * (a.x - b.x);
                 offset.y = ratio * (a.y - b.y);
                 offset.z = ratio * (a.z - b.z);
                 g_motionMatrixStack->GetTop()->Translate(offset);
-                player->unknown00 = *g_motionMatrixStack->GetTop();
+                player->matrix = *g_motionMatrixStack->GetTop();
                 g_motionMatrixStack->Pop();
                 player->range.speed =
                     (target->range.speed * (player->range.endFrame - player->range.startFrame)) /
@@ -3978,8 +3989,8 @@ void MotionFinalizeStep(_stMtnPlayWork *control) {
         movement = control->movement.value;
         MotionMatrixTransformDirection(&movement, 0, &movement);
         //! @bug The original does not set reference before the last loop, which reads it unset when
-        //! the first active player there has a player in unknown0C. Portable builds then leave the
-        //! matrix of that player unchanged.
+        //! the first active player there has a blend target. Portable builds then leave the matrix
+        //! of that player unchanged.
 #ifndef SHADOW_MATCHING
         reference = movement;
 #endif
@@ -3999,7 +4010,7 @@ void MotionFinalizeStep(_stMtnPlayWork *control) {
                 if (index == -1) {
                     break;
                 }
-                if (pending && players->unknown0C[index] == -1) {
+                if (pending && players->blendTargets[index] == -1) {
                     s_isWaiting[index] = 1;
                     continue;
                 }
@@ -4011,7 +4022,7 @@ void MotionFinalizeStep(_stMtnPlayWork *control) {
                     if (s_isDone[otherIndex] != 0) {
                         continue;
                     }
-                    if (players->unknown0C[otherIndex] == index) {
+                    if (players->blendTargets[otherIndex] == index) {
                         s_isWaiting[index] = 1;
                         pending = 1;
                         break;
@@ -4027,8 +4038,8 @@ void MotionFinalizeStep(_stMtnPlayWork *control) {
                     continue;
                 }
                 player = &control->players[index];
-                offset = player->unknownF0.value;
-                *g_motionMatrixStack->GetTop() = player->unknown00;
+                offset = player->rootMovement.value;
+                *g_motionMatrixStack->GetTop() = player->matrix;
                 MotionMatrixTransformDirection(&offset, 0, &offset);
                 if (s_isWaiting[index] != 0) {
                     if (s_hasBlended[index] == 0) {
@@ -4041,7 +4052,7 @@ void MotionFinalizeStep(_stMtnPlayWork *control) {
                 Vector3 *value;
                 Vector3 *destination;
                 Vector3 *previous;
-                otherIndex = players->unknown0C[index];
+                otherIndex = players->blendTargets[index];
                 if (otherIndex == -1) {
                     destination = previous = &s_blendedVectors[index];
                 } else {
@@ -4055,7 +4066,7 @@ void MotionFinalizeStep(_stMtnPlayWork *control) {
                 }
                 if ((player->blend->flags & MOTION_BLEND_FLAG_1) && otherIndex != -1) {
                     MotionNodeEntry *entry = &control->rootNode->entries[index];
-                    float ratio = player->blend->ratioSecond;
+                    float ratio = player->blend->ratio;
                     if (entry->isRatioChanged != 0) {
                         ratio = ratio * entry->ratioFactor + entry->ratioOffset;
                     }
@@ -4077,10 +4088,10 @@ void MotionFinalizeStep(_stMtnPlayWork *control) {
             if (i == 0) {
                 g_motionMatrixStack->GetTop()->SetIdentity();
                 g_motionMatrixStack->GetTop()->Translate(movement);
-                g_motionMatrixStack->GetTop()->Multiply(control->unknown30);
-                control->unknown30 = *g_motionMatrixStack->GetTop();
+                g_motionMatrixStack->GetTop()->Multiply(control->snapshotMatrix);
+                control->snapshotMatrix = *g_motionMatrixStack->GetTop();
             }
-            if (control->playerList.unknown0C[listedIndex] == -1) {
+            if (control->playerList.blendTargets[listedIndex] == -1) {
                 reference = s_blendedVectors[listedIndex];
             }
             offset.x = movement.x - reference.x;
@@ -4088,8 +4099,8 @@ void MotionFinalizeStep(_stMtnPlayWork *control) {
             offset.z = movement.z - reference.z;
             g_motionMatrixStack->GetTop()->SetIdentity();
             g_motionMatrixStack->GetTop()->Translate(offset);
-            g_motionMatrixStack->GetTop()->Multiply(player->unknown00);
-            player->unknown00 = *g_motionMatrixStack->GetTop();
+            g_motionMatrixStack->GetTop()->Multiply(player->matrix);
+            player->matrix = *g_motionMatrixStack->GetTop();
         }
         g_motionMatrixStack->Pop();
     }
@@ -4426,8 +4437,8 @@ void stMtnRequestFrameSpeed(_stMtnPlayWork *control, int id, float speed) {
  * in this way, and the group then ends only before a player with MOTION_PLAYER_BLEND_FIRST.
  *
  * A blend of the type TRANS is listed at the end. The other types blend into the player of the id
- * target (its index goes to unknown0C), and the player is listed behind the one of the id last: the
- * target itself, or a player that is blended into it already. Returns whether a player was
+ * target (its index goes to blendTargets), and the player is listed behind the one of the id last:
+ * the target itself, or a player that is blended into it already. Returns whether a player was
  * taken. */
 int stMtnPrepareBlendWithTarget(_stMtnPlayWork *control, MotionBlendType type, int target,
                                 int last) {
@@ -4493,7 +4504,7 @@ int stMtnPrepareBlendWithTarget(_stMtnPlayWork *control, MotionBlendType type, i
         if (last == -1) {
             return 0;
         }
-        if (target != last && target != control->playerList.unknown0C[last]) {
+        if (target != last && target != control->playerList.blendTargets[last]) {
             return 0;
         }
         if (index == -1) {
@@ -4526,7 +4537,7 @@ int stMtnPrepareBlendWithTarget(_stMtnPlayWork *control, MotionBlendType type, i
                     /* The original tests the flag again, here and in three places below: the Xbox
                      * release has both tests (0x36CF5B and 0x36CF70). */
                     if ((player->blend->flags & MOTION_BLEND_FLAG_1) &&
-                        player->blend->typeSecond == ST_MTN_BLEND_TYPE_TRANS) {
+                        player->blend->type == ST_MTN_BLEND_TYPE_TRANS) {
                         break;
                     }
                 }
@@ -4539,7 +4550,7 @@ int stMtnPrepareBlendWithTarget(_stMtnPlayWork *control, MotionBlendType type, i
                 if (!(player->blend->flags & MOTION_BLEND_FLAG_1)) {
                     found = 1;
                 } else if ((player->blend->flags & MOTION_BLEND_FLAG_1) &&
-                           player->blend->typeSecond == ST_MTN_BLEND_TYPE_TRANS) {
+                           player->blend->type == ST_MTN_BLEND_TYPE_TRANS) {
                     found = 1;
                 }
                 if (found && i == position) {
@@ -4574,7 +4585,7 @@ int stMtnPrepareBlendWithTarget(_stMtnPlayWork *control, MotionBlendType type, i
                         break;
                     }
                     if ((player->blend->flags & MOTION_BLEND_FLAG_1) &&
-                        player->blend->typeSecond == ST_MTN_BLEND_TYPE_TRANS) {
+                        player->blend->type == ST_MTN_BLEND_TYPE_TRANS) {
                         break;
                     }
                 }
@@ -4590,7 +4601,7 @@ int stMtnPrepareBlendWithTarget(_stMtnPlayWork *control, MotionBlendType type, i
             } else if (!(player->blend->flags & MOTION_BLEND_FLAG_1)) {
                 found = 1;
             } else if ((player->blend->flags & MOTION_BLEND_FLAG_1) &&
-                       player->blend->typeSecond == ST_MTN_BLEND_TYPE_TRANS) {
+                       player->blend->type == ST_MTN_BLEND_TYPE_TRANS) {
                 found = 1;
             }
             if (found) {
@@ -4646,9 +4657,9 @@ int stMtnPrepareBlendWithTarget(_stMtnPlayWork *control, MotionBlendType type, i
         }
         player = &control->players[target];
         if (player->stateFlags & MOTION_PLAYER_BLEND_FIRST) {
-            playerType = player->blend->typeFirst;
+            playerType = player->blend->requestedType;
         } else if (player->blend->flags & MOTION_BLEND_FLAG_1) {
-            playerType = player->blend->typeSecond;
+            playerType = player->blend->type;
         }
         if (playerType == ST_MTN_BLEND_TYPE_SYNC) {
             return 0;
@@ -4664,13 +4675,13 @@ int stMtnPrepareBlendWithTarget(_stMtnPlayWork *control, MotionBlendType type, i
             }
             playerType = ST_MTN_BLEND_TYPE_NONE;
             if (player->stateFlags & MOTION_PLAYER_BLEND_FIRST) {
-                if (control->playerList.unknown0C[listedIndex + control->playerList.count] ==
+                if (control->playerList.blendTargets[listedIndex + control->playerList.count] ==
                     target) {
-                    playerType = player->blend->typeFirst;
+                    playerType = player->blend->requestedType;
                 }
             } else if (player->blend->flags & MOTION_BLEND_FLAG_1) {
-                if (control->playerList.unknown0C[listedIndex] == target) {
-                    playerType = player->blend->typeSecond;
+                if (control->playerList.blendTargets[listedIndex] == target) {
+                    playerType = player->blend->type;
                 }
             }
             if (playerType == ST_MTN_BLEND_TYPE_SYNC) {
@@ -4702,9 +4713,9 @@ int stMtnPrepareBlendWithTarget(_stMtnPlayWork *control, MotionBlendType type, i
             }
         }
         if (reusePlayer) {
-            control->playerList.unknown0C[index + control->playerList.count] = target;
+            control->playerList.blendTargets[index + control->playerList.count] = target;
         } else {
-            control->playerList.unknown0C[index] = target;
+            control->playerList.blendTargets[index] = target;
         }
         break;
     case ST_MTN_BLEND_TYPE_TRANS:
@@ -4715,9 +4726,9 @@ int stMtnPrepareBlendWithTarget(_stMtnPlayWork *control, MotionBlendType type, i
             }
         }
         if (reusePlayer) {
-            control->playerList.unknown0C[index + control->playerList.count] = -1;
+            control->playerList.blendTargets[index + control->playerList.count] = -1;
         } else {
-            control->playerList.unknown0C[index] = -1;
+            control->playerList.blendTargets[index] = -1;
         }
         break;
     }
@@ -4731,7 +4742,7 @@ int stMtnPrepareBlendWithTarget(_stMtnPlayWork *control, MotionBlendType type, i
         }
     }
     player = &control->players[index];
-    player->blend->typeFirst = type;
+    player->blend->requestedType = type;
     player->blend->frames = 0.0f;
     player->blend->speed = 1.0f;
     player->stateFlags |= MOTION_PLAYER_REQUESTED;
@@ -4757,9 +4768,9 @@ int stMtnAbortBlend(_stMtnPlayWork *control, int id) {
     }
     player = &control->players[index];
     if (player->stateFlags & MOTION_PLAYER_BLEND_FIRST) {
-        type = player->blend->typeFirst;
+        type = player->blend->requestedType;
     } else if (player->blend->flags & MOTION_BLEND_FLAG_1) {
-        type = player->blend->typeSecond;
+        type = player->blend->type;
     }
     for (i = 0, position = -1; i < control->playerList.count * 2; i++) {
         listedIndex = control->playerList.listedIndices[i];
@@ -4782,7 +4793,7 @@ int stMtnAbortBlend(_stMtnPlayWork *control, int id) {
         if (player->stateFlags & MOTION_PLAYER_BLEND_FIRST) {
             player->stateFlags &= ~MOTION_PLAYER_REQUEST_MOTION;
             player->stateFlags &= ~MOTION_PLAYER_BLEND_FIRST;
-            control->playerList.unknown0C[index + control->playerList.count] = -1;
+            control->playerList.blendTargets[index + control->playerList.count] = -1;
         } else if (player->blend->flags & MOTION_BLEND_FLAG_1) {
             player->flags &= ~MOTION_PLAYER_ACTIVE;
             player->flags &= ~MOTION_PLAYER_NOTMOVE;
@@ -4796,7 +4807,7 @@ int stMtnAbortBlend(_stMtnPlayWork *control, int id) {
             if (player->motionId != 0) {
                 MotionResourceReleaseInstance(player->motionId);
             }
-            control->playerList.unknown0C[index] = -1;
+            control->playerList.blendTargets[index] = -1;
         }
         for (i = 0; i < control->playerList.count * 2; i++) {
             listedIndex = control->playerList.listedIndices[i];
@@ -4910,9 +4921,9 @@ void stMtnRequestBlendSpeed(_stMtnPlayWork *control, int id, float speed) {
     player->blend->speed = speed;
 }
 
-/* Sets the ratio of the blend of a player, limited to 0..1 (names inferred): the first ratio when
- * the first blend is in use and is ST_MTN_BLEND_TYPE_SYNC or ST_MTN_BLEND_TYPE_PARA, otherwise the
- * second one when the second blend is one of these. */
+/* Sets the ratio of the blend of a player, limited to 0..1 (names inferred): that of the requested
+ * blend when there is one of the type SYNC or PARA, otherwise that of the present blend when it has
+ * one of these types. */
 void stMtnRequestBlendRatio(_stMtnPlayWork *control, int id, float ratio) {
     MotionPlayer *player;
 
@@ -4925,23 +4936,23 @@ void stMtnRequestBlendRatio(_stMtnPlayWork *control, int id, float ratio) {
     }
 
     if ((player->stateFlags & MOTION_PLAYER_BLEND_FIRST) &&
-        (player->blend->typeFirst == ST_MTN_BLEND_TYPE_SYNC ||
-         player->blend->typeFirst == ST_MTN_BLEND_TYPE_PARA)) {
-        player->blend->ratioFirst = ratio;
-        if (player->blend->ratioFirst < 0.0f) {
-            player->blend->ratioFirst = 0.0f;
+        (player->blend->requestedType == ST_MTN_BLEND_TYPE_SYNC ||
+         player->blend->requestedType == ST_MTN_BLEND_TYPE_PARA)) {
+        player->blend->requestedRatio = ratio;
+        if (player->blend->requestedRatio < 0.0f) {
+            player->blend->requestedRatio = 0.0f;
         }
-        if (player->blend->ratioFirst > 1.0f) {
-            player->blend->ratioFirst = 1.0f;
+        if (player->blend->requestedRatio > 1.0f) {
+            player->blend->requestedRatio = 1.0f;
         }
-    } else if (player->blend->typeSecond == ST_MTN_BLEND_TYPE_SYNC ||
-               player->blend->typeSecond == ST_MTN_BLEND_TYPE_PARA) {
-        player->blend->ratioSecond = ratio;
-        if (player->blend->ratioSecond < 0.0f) {
-            player->blend->ratioSecond = 0.0f;
+    } else if (player->blend->type == ST_MTN_BLEND_TYPE_SYNC ||
+               player->blend->type == ST_MTN_BLEND_TYPE_PARA) {
+        player->blend->ratio = ratio;
+        if (player->blend->ratio < 0.0f) {
+            player->blend->ratio = 0.0f;
         }
-        if (player->blend->ratioSecond > 1.0f) {
-            player->blend->ratioSecond = 1.0f;
+        if (player->blend->ratio > 1.0f) {
+            player->blend->ratio = 1.0f;
         }
     }
 }
@@ -5111,16 +5122,16 @@ int stMtnGetEventData(_stMtnPlayWork *control, int id, unsigned short eventId, v
     } else if (player->flags & MOTION_PLAYER_FLAG_400000) {
         if (player->flags & MOTION_PLAYER_LOOP) {
             if (range.speed >= 0.0f) {
-                if (std::fabs(player->unknown12C - range.endFrame) < MOTION_LIMIT_EPSILON) {
+                if (std::fabs(player->previousFrame - range.endFrame) < MOTION_LIMIT_EPSILON) {
                     range.speed += MOTION_LIMIT_EPSILON;
                 }
             } else {
-                if (std::fabs(player->unknown12C - range.startFrame) < MOTION_LIMIT_EPSILON) {
+                if (std::fabs(player->previousFrame - range.startFrame) < MOTION_LIMIT_EPSILON) {
                     range.speed -= MOTION_LIMIT_EPSILON;
                 }
             }
         } else {
-            range.speed = range.currentFrame - player->unknown12C;
+            range.speed = range.currentFrame - player->previousFrame;
         }
     }
 
@@ -5170,16 +5181,16 @@ int stMtnGetEvent(_stMtnPlayWork *control, int id, unsigned short *eventId, void
     } else if (player->flags & MOTION_PLAYER_FLAG_400000) {
         if (player->flags & MOTION_PLAYER_LOOP) {
             if (range.speed >= 0.0f) {
-                if (std::fabs(player->unknown12C - range.endFrame) < MOTION_LIMIT_EPSILON) {
+                if (std::fabs(player->previousFrame - range.endFrame) < MOTION_LIMIT_EPSILON) {
                     range.speed += MOTION_LIMIT_EPSILON;
                 }
             } else {
-                if (std::fabs(player->unknown12C - range.startFrame) < MOTION_LIMIT_EPSILON) {
+                if (std::fabs(player->previousFrame - range.startFrame) < MOTION_LIMIT_EPSILON) {
                     range.speed -= MOTION_LIMIT_EPSILON;
                 }
             }
         } else {
-            range.speed = range.currentFrame - player->unknown12C;
+            range.speed = range.currentFrame - player->previousFrame;
         }
     }
 
