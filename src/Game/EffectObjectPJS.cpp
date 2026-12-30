@@ -9,13 +9,13 @@
 #include "Game/TextureUVAnimManager.h"
 #include "Game/LandManager.h"
 #include "Game/ClumpAttribute.h"
-#include "libc/uppercase.h"
 #include "rw/rpworld.h"
 #ifndef __MWERKS__
 #include <cinttypes>
 #endif
 #include <cstdio>
 #include <cstring>
+#include <extras.h>
 
 namespace Effect {
 namespace PJS {
@@ -50,7 +50,7 @@ EffectObjectPJS::EffectObjectPJS(System::EffectElementDefinition *definition,
         char buf[0x30]; /* size inferred from the 0x28..0x5C stack frame */
         std::strcpy(buf, data->model->name);
         std::strcat(buf, ".uva");
-        fn_803B1F68(buf);
+        strupr(buf);
         m_uvAnimFile = infoUSA->m_resource->GetData(buf);
         if (m_uvAnimFile != 0 && m_clump != 0) {
             /* MSL lacks PRIxPTR. The registry key must include the full clump address. */

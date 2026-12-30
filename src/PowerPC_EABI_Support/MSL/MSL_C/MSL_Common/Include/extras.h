@@ -1,7 +1,6 @@
 #ifndef _MSL_COMMON_EXTRAS_H
 #define _MSL_COMMON_EXTRAS_H
 
-#include "libc/uppercase.h"
 #include <cstddef>
 
 #ifdef __cplusplus
@@ -10,6 +9,7 @@ extern "C" {
 
 int strnicmp(const char *str1, const char *str2, int n);
 int stricmp(const char *str1, const char *str2);
+char *strupr(char *string);
 size_t wcslen(const wchar_t *s);
 
 #ifdef __cplusplus

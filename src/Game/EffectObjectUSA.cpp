@@ -7,9 +7,9 @@
 #include "Game/ResourceOneFile.h"
 #include "Game/EffectFileData.h"
 #include "Game/ClumpUtility.h"
-#include "libc/uppercase.h"
 #include "rw/rpworld.h"
 #include <cstring>
+#include <extras.h>
 
 namespace SonicteamUSA {
 namespace System {
@@ -41,7 +41,7 @@ EffectObjectUSA::EffectObjectUSA(::Effect::System::EffectElementDefinition *defi
             m_renderGroup = ::Effect::System::RENDER_GROUP_OPAQ;
             std::strcpy(fileName, modelName);
             std::strcat(fileName, ".dff");
-            fn_803B1F68(fileName);
+            strupr(fileName);
             m_clump = RpClumpClone(static_cast<RpClump *>(infoUSA->m_resource->GetData(fileName)));
         }
         if (m_clump == 0) {
