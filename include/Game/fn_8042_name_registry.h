@@ -2,7 +2,7 @@
 #define GAME_FN_8042_NAME_REGISTRY_H
 
 /* The name registry, byte-order and ARAM helpers and the start-up and shut-down wrappers at
- * 0x80420C30-0x804215C4. Their callers include the loader of the bones in fn_80410630.c and the
+ * 0x80420C30-0x804215C4. Their callers include the loader of the bones in Bone.cpp and the
  * resource groups in fn_80411714.cpp. The original names and types are unknown; all names and
  * descriptions here are inferred from the code. */
 

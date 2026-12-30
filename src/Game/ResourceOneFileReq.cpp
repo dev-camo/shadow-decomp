@@ -14,7 +14,7 @@
 #include "Game/VertexFormats.h"
 #include "Game/ClumpUtility.h"
 #include "Game/ResourceRequest.h"
-#include "Game/fn_80410630_pack.h"
+#include "Game/Bone.h"
 #include "Game/fn_80411714_resource_groups.h"
 #include "rw/rpdmorph.h"
 #include "rw/rpmatfx.h"

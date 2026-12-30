@@ -2038,24 +2038,10 @@ config.libs = [
             ),
             # The library code at 0x80410630-0x8042166C is built with one flag set (-O4,s,
             # -use_lmw_stmw on, -str reuse,readonly, -inline auto,level=1), taken as the
-            # library's own build settings rather than per-unit workarounds. The transform helpers,
-            # the resource groups, the control of motions, the quaternions and the byte reversal
-            # also defer inlining. Game/fn_804110EC.c omits the set: its object is identical with
-            # or without it.
-            # Loader of packs of named nodes. Inlining is automatic but one level deep: the
-            # recursive node functions expand once, as in the original (with unlimited depth
-            # fn_80410C7C grows from 0xC4 to 0x304 bytes).
-            Object(
-                Matching,
-                "Game/fn_80410630.c",
-                extra_cflags=[
-                    "-Cpp_exceptions on",
-                    "-O4,s",
-                    "-use_lmw_stmw on",
-                    "-str reuse,readonly",
-                    "-inline auto,level=1",
-                ],
-            ),
+            # library's own build settings rather than per-unit workarounds. The files with
+            # cflags_library, the resource groups, the quaternions and the byte reversal also defer
+            # inlining. Game/fn_804110EC.c omits the set: its object is identical with or without it.
+            Object(Matching, "Game/Bone.cpp", cflags=cflags_library),
             # Replaceable memory functions of the library code at 0x80410630-0x8042166C.
             Object(Matching, "Game/fn_804110EC.c", extra_cflags=["-Cpp_exceptions on"]),
             # Transform helpers over the current matrix stack.
@@ -2077,8 +2063,8 @@ config.libs = [
                     "-inline auto,level=1,deferred",
                 ],
             ),
-            # Reading of animation curves. The flags follow the library code (fn_80410630.c,
-            # where the inline depth is shown); with level=1 the key reader must be a macro.
+            # Reading of animation curves. The flags follow the library code; with level=1 the key
+            # reader must be a macro.
             Object(
                 Matching,
                 "Game/fn_80413B30.c",

@@ -1,7 +1,7 @@
 #ifndef GAME_EVENTPACKLIST_H
 #define GAME_EVENTPACKLIST_H
 
-#include "Game/fn_80410630_pack.h"
+#include "Game/Bone.h"
 #include <dolphin/types.h>
 #include <vector>
 #include "Game/Singleton.h"

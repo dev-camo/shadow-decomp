@@ -15,7 +15,7 @@
 #include "Game/ClumpUtility.h"
 #include "Game/LandManager.h"
 #include "Game/ClumpAttribute.h"
-#include "Game/fn_80410630_pack.h"
+#include "Game/Bone.h"
 #include "Game/MotionControl.h"
 #include "Game/MotionUtility.h"
 #include "rw/rpworld.h"

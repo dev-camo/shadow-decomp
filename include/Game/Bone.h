@@ -1,23 +1,22 @@
-#ifndef GAME_FN_80410630_PACK_H
-#define GAME_FN_80410630_PACK_H
+#ifndef GAME_BONE_H
+#define GAME_BONE_H
 
-#include "Game/fn_8042_name_registry.h"
 #include "layout_check.h"
 
 /* The bones of a model: a tree of named nodes. A .BON file has the bones of one model, a .BOP file
  * those of several (the discs have no .BOP file). The messages of MotionControl.cpp call the data
  * "bone data" and its kind "bonetype"; every other name here is inferred, from the loader in
- * fn_80410630.c, from the motion control and from the files. The files are written in either byte
- * order, and the loader reverses the values of the opposite one in place. */
+ * Bone.cpp, from the motion control and from the files. The files are written in either byte order,
+ * and the loader reverses the values of the opposite one in place. */
 
 struct BoneNode;
 
 /* A link between nodes. The file stores the offset of the target from the start of its BoneData;
  * the loader replaces it by the address. */
-typedef union BoneNodeLink {
+union BoneNodeLink {
     unsigned int offset;
-    struct BoneNode *node;
-} BoneNodeLink;
+    BoneNode *node;
+};
 CHECK_SIZEOF(BoneNodeLink, 0x4);
 
 /* BoneNode.type (name inferred): the root of a tree. All other nodes of the files on the discs have
@@ -65,7 +64,7 @@ CHECK_SIZEOF(BoneNodeLink, 0x4);
 
 /* A node. The three vectors are its values without a motion, relative to its parent; their fourth
  * values are 0 in the files. */
-typedef struct BoneNode {
+struct BoneNode {
     /* 0x00 */ unsigned int id;
     /* 0x04 */ unsigned short type;
     /* 0x06 */ unsigned short curveFlags;
@@ -79,7 +78,7 @@ typedef struct BoneNode {
     /* 0x48 */ BoneNodeLink child;
     /* 0x4C */ BoneNodeLink sibling;
     /* 0x50 */ char name[32];
-} BoneNode;
+};
 CHECK_SIZEOF(BoneNode, 0x70);
 
 /* The part of the bone data that BoneFindInfo returns; the root node follows it. All files have the
@@ -88,65 +87,66 @@ CHECK_SIZEOF(BoneNode, 0x70);
  * root above the ground; the files skip lengths up to 0.0004 and store 0 when none is longer. The
  * translations of a motion that was made for other bones are scaled by the ratio of the two
  * lengths, unless one is close to 0 (MotionBindMotion). */
-typedef struct BoneInfo {
+struct BoneInfo {
     /* 0x00 */ unsigned int id;
     /* 0x04 */ unsigned short boneType;
     /* 0x06 */ unsigned short nodeCount;
     /* 0x08 */ float referenceLength;
     /* 0x0C */ char name[32];
-} BoneInfo;
+};
 CHECK_SIZEOF(BoneInfo, 0x2C);
 
 /* The bones of a model, a .BON file: this header and its nodes, with the root first. */
-typedef struct BoneData {
+struct BoneData {
     /* 0x00 */ unsigned char version; /* 4 in the files, the lowest that the loader takes */
     /* 0x01 */ unsigned char byteOrderFlag;
     /* 0x04 */ BoneInfo info;
-} BoneData;
+};
 CHECK_SIZEOF(BoneData, 0x30);
 
 /* The bones in a pack: the file stores their offset from the start of the pack, and the loader
  * replaces it by the address. */
-typedef union BoneDataLink {
+union BoneDataLink {
     unsigned int offset;
     BoneData *data;
-} BoneDataLink;
+};
 CHECK_SIZEOF(BoneDataLink, 0x4);
 
 /* The header of a .BOP file, which the loader links into the list of the loaded packs. The loader
  * allocates one for a .BON file. */
-typedef struct BonePack {
+struct BonePack {
     /* 0x00 */ int count;
     /* 0x04 */ unsigned int id; /* that of its last bones */
     /* 0x08 */ unsigned char ownsHeader;
     /* 0x09 */ unsigned char byteOrderFlag;
     /* 0x0C */ void (*release)(void *);
     /* 0x10 */ BoneDataLink bones;
-    /* 0x14 */ struct BonePack *next;
+    /* 0x14 */ BonePack *next;
     /* 0x18 */ unsigned char field_0x18[8];
-} BonePack;
+};
 CHECK_SIZEOF(BonePack, 0x20);
 
-#ifdef __cplusplus
 extern "C" {
-#endif
 
-unsigned int BoneFindIdByPath(const char *path);
-unsigned int BoneFindNodeIdByName(const char *name);
-unsigned int BoneFindIdByName(const char *name);
-BoneInfo *BoneFindInfo(unsigned int id);
-void BoneShutdown(void);
+/* The two tables of the names. The game passes four numbers that the function does not use. */
 void BoneInit(int arg0, int arg1, int arg2, int arg3);
-void BoneUnload(unsigned int id);
-unsigned int BoneLoadPack(void *file, void (*release)(void *));
-unsigned int BoneLoadData(BoneData *bones, void (*release)(void *));
-int BoneRegisterPack(BonePack *pack);
-int BoneExtractBaseName(char *name, const char *path);
-void BoneUnregisterNodeTree(BoneData *bones, BoneNode *node);
-void BoneRelocateNodeTree(BoneData *bones, BoneNode *node);
+void BoneShutdown();
 
-#ifdef __cplusplus
+/* Takes the contents of a .BON file. Returns the id of the bones, or 0. BoneUnload gives the
+ * contents to the release function. */
+unsigned int BoneLoadData(BoneData *bones, void (*release)(void *));
+/* Takes the contents of a .BOP file. Returns the id of the last bones in it, or 0. */
+unsigned int BoneLoadPack(void *file, void (*release)(void *));
+/* Takes the id that one of the two functions returned. */
+void BoneUnload(unsigned int id);
+
+BoneInfo *BoneFindInfo(unsigned int id);
+unsigned int BoneFindIdByName(const char *name);
+unsigned int BoneFindNodeIdByName(const char *name);
+/* The name is that of the file without folders, up to the first "." or "_". */
+unsigned int BoneFindIdByPath(const char *path);
+/* Writes that name. Returns 0 if it does not fit into 32 characters with the final 0. */
+int BoneExtractBaseName(char *name, const char *path);
 }
-#endif
 
 #endif

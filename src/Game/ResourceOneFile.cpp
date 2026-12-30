@@ -20,7 +20,7 @@
 #include "Game/RasterCache.h"
 #include "Game/RelocatableFile.h"
 #include "Game/VertexFormats.h"
-#include "Game/fn_80410630_pack.h"
+#include "Game/Bone.h"
 #include "Game/fn_80411714_resource_groups.h"
 #include "Game/ClumpUtility.h"
 #include "rw/rpuvanim.h"
