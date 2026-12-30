@@ -13,6 +13,7 @@
 #include "Game/GadgetStageData.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/MetersToUnits.h"
+#include "Game/StageEffectId.h"
 #include "Game/Task.h"
 #include "Game/ResourceKey.h"
 #include "Game/WeaponModel.h"
@@ -39,9 +40,6 @@ using SonicteamUSA::System::CharaColli::CharaColliManager;
 static const float s_flameRadius = MetersToUnits(1.0f);
 
 namespace {
-
-/* The flame effect of the torch and its item. */
-const int kFlameEffect = 0x19;
 
 /* Torch (class name from RTTI): a stick weapon whose tip (model frame 1) burns. The flame effect
  * follows the tip, and a capsule collision between the tip's last two positions attacks what the
@@ -219,7 +217,7 @@ void Torch::UpdateEffect() {
 void Torch::StartEffect() {
     if (m_flame.expired()) {
         Vector3 direction(0.0f, 1.0f, 0.0f);
-        m_flame = PlayStageEffect(&m_flamePosition, &direction, kFlameEffect);
+        m_flame = PlayStageEffect(&m_flamePosition, &direction, STAGE_EFFECT_BLUE_FIRE_MIDIUM);
     }
 }
 
@@ -328,7 +326,7 @@ void TorchItem::UpdateEffect() {
 void TorchItem::StartEffect() {
     if (m_flame.expired()) {
         Vector3 direction(0.0f, 1.0f, 0.0f);
-        m_flame = PlayStageEffect(&m_flamePosition, &direction, kFlameEffect);
+        m_flame = PlayStageEffect(&m_flamePosition, &direction, STAGE_EFFECT_BLUE_FIRE_MIDIUM);
     }
 }
 

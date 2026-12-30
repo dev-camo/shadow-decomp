@@ -29,8 +29,8 @@ class Sight {
     /* Bit indices in m_flags (name inferred from Show and Hide). */
     enum Flag { FLAG_HIDDEN = 3 };
 
-    /* Copies the position and tries to start effect 0x6A at it (the original passes the argument,
-     * not the copy, to PlayStageEffect); when the effect exists, it follows the copy. */
+    /* Copies the position and tries to start STAGE_EFFECT_TARGET_1 at it (the original passes the
+     * argument, not the copy, to PlayStageEffect); when the effect exists, it follows the copy. */
     Sight(const Vector3 *position);
     /* Stops the effect when it still exists. */
     ~Sight();
@@ -38,12 +38,12 @@ class Sight {
     /* Stops the current effect when it still exists, then tries to start effect id at the
      * position; when the new effect exists, it follows the position. */
     void SetEffect(int id);
-    /* Switches to effect 0x6A (SetEffect), the one the gadget shows while it searches, and calls
-     * Hide again when FLAG_HIDDEN is set. */
+    /* Switches to STAGE_EFFECT_TARGET_1 (SetEffect), the one the gadget shows while it searches,
+     * and calls Hide again when FLAG_HIDDEN is set. */
     void SetSearchEffect();
-    /* Switches to effect 0x6F (SetEffect), the one the gadget shows after CanSeeTarget has returned
-     * true in STATE_SEARCHING (also when there was no target to test), and calls Hide again when
-     * FLAG_HIDDEN is set. */
+    /* Switches to STAGE_EFFECT_TARGET_2 (SetEffect), the one the gadget shows after CanSeeTarget
+     * has returned true in STATE_SEARCHING (also when there was no target to test), and calls Hide
+     * again when FLAG_HIDDEN is set. */
     void SetFoundEffect();
     /* Show or hide the effect when it still exists. Show clears FLAG_HIDDEN and Hide sets it. */
     void Show();

@@ -16,6 +16,7 @@
 #include "Game/MotionControl.h"
 #include "Game/ResourceRequest.h"
 #include "Game/Geometry.h"
+#include "Game/StageEffectId.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
@@ -224,7 +225,8 @@ void ArkLaser::OnStateChange(State previous, State next) {
     switch (next) {
     case STATE_CHARGE:
         if (m_effect.expired()) {
-            m_effect = PlayStageEffect(&m_charInfo->m_position, &s_effectDirection, 0x27);
+            m_effect = PlayStageEffect(&m_charInfo->m_position, &s_effectDirection,
+                                       STAGE_EFFECT_CITY_LASER_PRE);
 
             boost::shared_ptr<EffectElement> effect = m_effect.lock();
 

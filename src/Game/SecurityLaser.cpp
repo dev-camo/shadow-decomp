@@ -19,6 +19,7 @@
 #include "Game/CollisionManager.h"
 #include "Game/ResourceRequest.h"
 #include "Game/Geometry.h"
+#include "Game/StageEffectId.h"
 #include "Game/TaskManager.h"
 #include "boost/bind.hpp"
 #include "boost/function.hpp"
@@ -87,7 +88,7 @@ SetSecurityLaser::SetSecurityLaser(Task *parent, SetAdapter *owner)
 
         Vector3 direction(0.0f, 0.0f, -1.0f);
 
-        m_effect = PlayStageEffect(&position, &direction, 0x4D);
+        m_effect = PlayStageEffect(&position, &direction, STAGE_EFFECT_LASEER_FX);
     }
 
     FindLoopSound();

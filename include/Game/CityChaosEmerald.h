@@ -10,10 +10,11 @@
 #include "layout_check.h"
 
 /* CityChaosEmerald (class name from RTTI): a gadget that shows the model CITYCHAOSEMERALD.BIN and
- * plays a sound at its position. When a player touches the model, it starts effect 0xC at its
- * position, plays SE_SY23_GETKEY, sets g_gameState.currentStage.goalTouched to 1 and the state of
- * its com id to 1, calls SetAdapter::DeactivateAndKeepState on its owner and marks itself finished
- * (behaviour inferred). Method and member names are inferred. */
+ * plays a sound at its position. When a player touches the model, it starts
+ * STAGE_EFFECT_CHAOS_EMERALD at its position, plays SE_SY23_GETKEY, sets
+ * g_gameState.currentStage.goalTouched to 1 and the state of its com id to 1, calls
+ * SetAdapter::DeactivateAndKeepState on its owner and marks itself finished (behaviour inferred).
+ * Method and member names are inferred. */
 class CityChaosEmerald : public Gadget {
   public:
     CityChaosEmerald(Task *parent, SetAdapter *owner);

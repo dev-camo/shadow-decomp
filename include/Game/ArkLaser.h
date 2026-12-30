@@ -46,7 +46,7 @@ class ArkLaser : public Gadget {
      * labels "ShotSec"/"WaitSec", and the motions in A10503ARKLASER.MTP). */
     enum State {
         STATE_INIT,   /* initial value before SetState(STATE_CHARGE) */
-        STATE_CHARGE, /* plays SE_Z7055_ENERGYBEAM1 and effect 0x27 for one second */
+        STATE_CHARGE, /* plays SE_Z7055_ENERGYBEAM1 and the effect for one second */
         STATE_OPEN,   /* creates the model and plays motion 1 ("a10503arklaser_shot") */
         /* Enables the laser attack and SE_Z7056_ENERGYBEAM2_LP until timer reaches shotSeconds. */
         STATE_SHOT,
@@ -106,12 +106,13 @@ class ArkLaser : public Gadget {
     /* What the model and the effect do when the state changes (name inferred). For the previous
      * STATE_CHARGE, it calls RequestStop on m_effect if it locks, and resets m_effect either way;
      * for the previous STATE_CLOSE, it calls the model's ReleaseAllMotions and DeleteAllModels.
-     * Then, for the next STATE_CHARGE, only when m_effect has expired, it creates effect 0x27 at
-     * the character info's position with the direction (0, 0, -1) (PlayStageEffect) and, if the new
-     * effect locks, passes it the beam's matrix (SetBaseMatrix); for STATE_OPEN, it calls the
-     * model's CreateModel(0, 0), SetupMotion(0) and RequestMotion(0, 1) and places the model
-     * (UpdateModelMatrix); for STATE_CLOSE, it calls the model's RequestMotion(0, 2); for
-     * STATE_RESET, it calls the model's ReleaseAllMotions and DeleteAllModels. */
+     * Then, for the next STATE_CHARGE, only when m_effect has expired, it creates
+     * STAGE_EFFECT_CITY_LASER_PRE (PlayStageEffect) at the character info's position with the
+     * direction (0, 0, -1) and, if the new effect locks, passes it the beam's matrix
+     * (SetBaseMatrix); for STATE_OPEN, it calls the model's CreateModel(0, 0), SetupMotion(0) and
+     * RequestMotion(0, 1) and places the model (UpdateModelMatrix); for STATE_CLOSE, it calls the
+     * model's RequestMotion(0, 2); for STATE_RESET, it calls the model's ReleaseAllMotions and
+     * DeleteAllModels. */
     void OnStateChange(State previous, State next);
     /* Passes the beam's matrix (see MakeBeamMatrix in ArkLaser.cpp) to the model's SetMatrix (name
      * inferred). */
@@ -129,8 +130,8 @@ class ArkLaser : public Gadget {
     /* 0x44 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* The probe that the constructor creates with CreateCylinder. */
     /* 0x4C */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_probe;
-    /* Effect 0x27: created for STATE_CHARGE and asked to stop when STATE_CHARGE is left (see
-     * OnStateChange). */
+    /* STAGE_EFFECT_CITY_LASER_PRE: created for STATE_CHARGE and asked to stop when STATE_CHARGE is
+     * left (see OnStateChange). */
     /* 0x54 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;
     /* 0x5C */ State m_state;
     /* The seconds that STATE_CHARGE, STATE_SHOT and STATE_WAIT count. The constructor does not

@@ -15,6 +15,7 @@
 #include "Game/GadgetTypeInfo.h"
 #include "Game/FrameRotationAxes.h"
 #include "Game/GadgetCollision.h"
+#include "Game/StageEffectId.h"
 #include "Game/Vine.h"
 #include "Game/AdjustAngle.h"
 #include "Game/AngleConversion.h"
@@ -706,7 +707,7 @@ FireBallBlast::FireBallBlast(Task *parent, const Vector3 *position) : Task(paren
 
     Vector3 direction(0.0f, 1.0f, 0.0f);
 
-    PlayStageEffect(&m_position, &direction, 0x1A);
+    PlayStageEffect(&m_position, &direction, STAGE_EFFECT_FIREBALL_EXP);
     m_state = STATE_START;
     m_timer = 0.0f;
     m_radius = 0.0f;

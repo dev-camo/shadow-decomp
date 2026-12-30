@@ -22,13 +22,13 @@ CHECK_SIZEOF(GravityChangeSwitchParams, 0x4);
 /* GravityChangeSwitch (class name from RTTI): a gadget with a switch model
  * (GRAVITYCHANGESWITCH.BIN, whose two models are named SwitchEnable and SwitchDisable). An update
  * that finds FLAG_TOUCHED set in m_hitFlags (OnCollision sets it when a player touches the model)
- * tries to start effect 0xE at the gadget (only when the previous effect has expired), passes the
- * index in GRAVITY to SetStageGravityDirection (which sets the stage's gravity direction when its
- * state object exists), tries to play SE_Z7059_CHANGEGRAVITY, makes the pads vibrate and, when the
- * gadget has a com id, sets that id's state to 1; that update leaves the state as it is. Every
- * other update puts the gadget in STATE_DISABLED while GetStageGravityDirection returns the index
- * in GRAVITY and in STATE_ENABLED while it does not (behaviour inferred). Method and member names
- * are inferred. */
+ * tries to start STAGE_EFFECT_GRAVITY_HIT at the gadget (only when the previous effect has
+ * expired), passes the index in GRAVITY to SetStageGravityDirection (which sets the stage's gravity
+ * direction when its state object exists), tries to play SE_Z7059_CHANGEGRAVITY, makes the pads
+ * vibrate and, when the gadget has a com id, sets that id's state to 1; that update leaves the
+ * state as it is. Every other update puts the gadget in STATE_DISABLED while
+ * GetStageGravityDirection returns the index in GRAVITY and in STATE_ENABLED while it does not
+ * (behaviour inferred). Method and member names are inferred. */
 class GravityChangeSwitch : public Gadget {
   public:
     /* m_state values (names inferred from UpdateState, SetState and GRAVITYCHANGESWITCH.BIN). */

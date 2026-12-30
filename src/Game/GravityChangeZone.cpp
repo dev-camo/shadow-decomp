@@ -13,6 +13,7 @@
 #include "Game/GadgetStageData.h"
 #include "Game/GadgetTypeInfo.h"
 #include "Game/GadgetUtility.h"
+#include "Game/StageEffectId.h"
 #include "Game/StageGravity.h"
 #include "Game/SwitchManager.h"
 #include "Game/VibrationRequest.h"
@@ -103,7 +104,8 @@ void GravityChangeZone::UpdateBody(float dt) {
 
     if (m_hitFlags.Test(FLAG_TOUCHED)) {
         if (m_effect.expired()) {
-            m_effect = PlayStageEffect(&m_charInfo->m_position, &s_effectDirection, 0xE);
+            m_effect = PlayStageEffect(&m_charInfo->m_position, &s_effectDirection,
+                                       STAGE_EFFECT_GRAVITY_HIT);
         }
 
         SetStageGravityDirection(m_params.gravity);
