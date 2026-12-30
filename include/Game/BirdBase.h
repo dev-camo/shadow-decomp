@@ -67,11 +67,15 @@ class BirdModelBase {
     /* What the model plays (names inferred). An enum: the state takes four bytes here and one byte
      * in the PS2 release (SLUS-21261), where Impl::ChangeState stores it at 0x5B3740. */
     enum State {
-        STATE_IDLE = 0,  /* motion 0 */
-        STATE_FLY = 1,   /* motion 1, 2 or 3, by the climb of the owner's velocity */
-        STATE_CLIMB = 2, /* motion 2, the one for a climb; no caller sets this state */
-        STATE_DAMAGE = 3 /* motion 4, then STATE_FLY */
+        STATE_IDLE = 0,  /* MOTION_IDLE */
+        STATE_FLY = 1,   /* MOTION_FLY, _CLIMB or _DIVE, by the climb of the owner's velocity */
+        STATE_CLIMB = 2, /* MOTION_CLIMB; no caller sets this state */
+        STATE_DAMAGE = 3 /* MOTION_DAMAGE, then STATE_FLY */
     };
+
+    /* The motions: the rows of the descriptors' two motion tables (names inferred from the code
+     * that plays them). */
+    enum Motion { MOTION_IDLE, MOTION_FLY, MOTION_CLIMB, MOTION_DIVE, MOTION_DAMAGE, MOTION_COUNT };
 
     /* Allocates the 0x14-byte Impl and stores it in m_impl (null if allocation fails). Impl's
      * constructor allocates a 0x4-byte inner model wrapper (USA (GUPE8P) 0x8022F058), which

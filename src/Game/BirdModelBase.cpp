@@ -145,7 +145,7 @@ void BirdModelBase::Impl::UpdateIdle(float dt) {
     (void)dt;
     switch (m_substate) {
     case 0:
-        m_model->SetMotion(0, 0.0f);
+        m_model->SetMotion(MOTION_IDLE, 0.0f);
         NextStep();
         break;
     }
@@ -165,19 +165,19 @@ void BirdModelBase::Impl::UpdateFly(float dt) {
     }
     if (m_substate != substate) {
         m_substate = substate;
-        int anim;
+        Motion motion;
         switch (m_substate) {
         case 1:
-            anim = 1;
+            motion = MOTION_FLY;
             break;
         case 2:
-            anim = 2;
+            motion = MOTION_CLIMB;
             break;
         case 3:
-            anim = 3;
+            motion = MOTION_DIVE;
             break;
         }
-        m_model->SetMotion(anim, 30.0f);
+        m_model->SetMotion(motion, 30.0f);
     }
 }
 
@@ -185,7 +185,7 @@ void BirdModelBase::Impl::UpdateClimb(float dt) {
     (void)dt;
     switch (m_substate) {
     case 0:
-        m_model->SetMotion(2, 30.0f);
+        m_model->SetMotion(MOTION_CLIMB, 30.0f);
         NextStep();
         break;
     }
@@ -195,7 +195,7 @@ void BirdModelBase::Impl::UpdateDamage(float dt) {
     (void)dt;
     switch (m_substate) {
     case 0:
-        m_model->SetMotion(4, 0.0f);
+        m_model->SetMotion(MOTION_DAMAGE, 0.0f);
         NextStep();
         break;
     case 1:

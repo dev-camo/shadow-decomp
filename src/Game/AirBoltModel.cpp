@@ -3,23 +3,40 @@
 #include "Game/AirBoltModel.h"
 #include "Game/ResourceRequest.h"
 #include "Game/VehicleFile.h"
+#include "Game/VehicleMotionId.h"
 #include <dolphin/types.h>
 #include "layout_check.h"
 
+using Vehicle::BirdBase::BirdModelBase;
+
 /* Descriptor tables (names inferred). */
-static const ExternalMotion s_motionCommands[5] = {
-    {0x86, 0x74, 0x7D}, {0x86, 0x74, 0x7D}, {0x88, 0x76, 0x7F},
-    {0x83, 0x71, 0x7A}, {0x80, 0x6E, 0x77},
+static const ExternalMotion s_motionCommands[BirdModelBase::MOTION_COUNT] = {
+    /* MOTION_IDLE */
+    {SH_FLY_WING, LTE_FLY_WING, RTE_FLY_WING},
+    /* MOTION_FLY */
+    {SH_FLY_WING, LTE_FLY_WING, RTE_FLY_WING},
+    /* MOTION_CLIMB */
+    {SH_UP_WING, LTE_UP_WING, RTE_UP_WING},
+    /* MOTION_DIVE */
+    {SH_FLY_FW, LTE_FLY_FW, RTE_FLY_FW},
+    /* MOTION_DAMAGE */
+    {SH_DAM_F_WING, LTE_DAM_F_WING, RTE_DAM_F_WING},
 };
 
-static const VehicleModelMotionDesc s_bodyMotions[5] = {
-    {VehicleFile::AIRWING_MTP, 7, 0}, {VehicleFile::AIRWING_MTP, 6, 1},
-    {VehicleFile::AIRWING_MTP, 9, 2}, {VehicleFile::AIRWING_MTP, 3, 3},
-    {VehicleFile::AIRWING_MTP, 0, 4},
+static const VehicleModelMotionDesc s_bodyMotions[BirdModelBase::MOTION_COUNT] = {
+    {VehicleFile::AIRWING_MTP, AW_IDLE - VEHICLE_MOTION_BASE, BirdModelBase::MOTION_IDLE},
+    {VehicleFile::AIRWING_MTP, AW_FLY_WING - VEHICLE_MOTION_BASE, BirdModelBase::MOTION_FLY},
+    {VehicleFile::AIRWING_MTP, AW_UP_WING - VEHICLE_MOTION_BASE, BirdModelBase::MOTION_CLIMB},
+    {VehicleFile::AIRWING_MTP, AW_FLY_FW - VEHICLE_MOTION_BASE, BirdModelBase::MOTION_DIVE},
+    {VehicleFile::AIRWING_MTP, AW_DAM_F_WING - VEHICLE_MOTION_BASE, BirdModelBase::MOTION_DAMAGE},
 };
 
 static const VehicleModelPartDesc s_part = {
-    -1, VehicleFile::WINGBKTHUNDERBOLT_DFF, VehicleFile::AW_BON, s_bodyMotions, 5,
+    -1,
+    VehicleFile::WINGBKTHUNDERBOLT_DFF,
+    VehicleFile::AW_BON,
+    s_bodyMotions,
+    BirdModelBase::MOTION_COUNT,
 };
 
 static const u32 s_nodeIds[7] = {
@@ -27,7 +44,7 @@ static const u32 s_nodeIds[7] = {
 };
 
 static const VehicleModelDesc s_desc = {
-    &s_part, 1, s_nodeIds, 7, s_motionCommands, VehicleFile::AIRWING_MTP, 0x64,
+    &s_part, 1, s_nodeIds, 7, s_motionCommands, VehicleFile::AIRWING_MTP, VEHICLE_MOTION_BASE,
 };
 
 namespace Vehicle {
