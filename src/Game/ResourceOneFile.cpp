@@ -120,13 +120,13 @@ Resource::LoadState ResourceOneFile::GetLoadState() {
 
 void *ResourceOneFile::GetData(int index) {
     if (m_records != NULL) {
-        if (m_records[index - 2].type == Record::TYPE_PTB_CCL) {
-            return m_records[index - 2].relocatableFile->m_data;
+        if (m_records[index - TOneFile::FIRST_FILE].type == Record::TYPE_PTB_CCL) {
+            return m_records[index - TOneFile::FIRST_FILE].relocatableFile->m_data;
         }
-        if (m_records[index - 2].type == Record::TYPE_ADB) {
-            return m_records[index - 2].node;
+        if (m_records[index - TOneFile::FIRST_FILE].type == Record::TYPE_ADB) {
+            return m_records[index - TOneFile::FIRST_FILE].node;
         }
-        return m_records[index - 2].data;
+        return m_records[index - TOneFile::FIRST_FILE].data;
     }
     return NULL;
 }
@@ -149,14 +149,14 @@ void *ResourceOneFile::GetData(const char *name) {
 int ResourceOneFile::GetIndex(const char *name) {
     for (int i = m_recordCount - 1; i >= 0; i--) {
         if (strcmp(m_records[i].name, name) == 0) {
-            return i + 2;
+            return i + TOneFile::FIRST_FILE;
         }
     }
     return -1;
 }
 
 unsigned int ResourceOneFile::GetBoneId(int index) {
-    int i = index - 2;
+    int i = index - TOneFile::FIRST_FILE;
     if (m_records != NULL && m_records[i].type == Record::TYPE_BON_BOP) {
         return m_records[i].boneId;
     }
@@ -173,7 +173,7 @@ unsigned int ResourceOneFile::GetBoneId(const char *name) {
 }
 
 unsigned int ResourceOneFile::GetMotionId(int index) {
-    int i = index - 2;
+    int i = index - TOneFile::FIRST_FILE;
     if (m_records != NULL && m_records[i].type == Record::TYPE_MTN_MTP) {
         return m_records[i].motionId;
     }
@@ -190,7 +190,7 @@ unsigned int ResourceOneFile::GetMotionId(const char *name) {
 }
 
 KeyFrameMotion *ResourceOneFile::GetCameraMotion(int index) {
-    int i = index - 2;
+    int i = index - TOneFile::FIRST_FILE;
     if (m_records != NULL && m_records[i].data != NULL) {
         return GetKeyFrameMotion(static_cast<KeyFrameFile *>(m_records[i].data),
                                  KeyFrameMotion::TYPE_CAMERA);
@@ -214,7 +214,7 @@ KeyFrameMotion *ResourceOneFile::GetCameraMotion(const char *name) {
 
 u32 ResourceOneFile::GetDataSize(int index) {
     if (m_records != NULL) {
-        return m_records[index - 2].size;
+        return m_records[index - TOneFile::FIRST_FILE].size;
     }
     return 0;
 }
@@ -247,7 +247,7 @@ bool ResourceOneFile::LoadFiles(TOneFile *file) {
     m_records = new Record[m_recordCount];
 
     for (int i = 0; i < m_recordCount; i++) {
-        index = i + 2;
+        index = i + TOneFile::FIRST_FILE;
         entry = file->GetEntry(index);
         if (entry != NULL && nFileName::CheckFileExt(entry->name, ".TXD")) {
             RwTexDictionary *textures = file->OneFileLoadTextureDictionay(index, NULL, NULL);
@@ -264,7 +264,7 @@ bool ResourceOneFile::LoadFiles(TOneFile *file) {
     }
 
     for (int i = 0; i < m_recordCount; i++) {
-        index = i + 2;
+        index = i + TOneFile::FIRST_FILE;
         entry = file->GetEntry(index);
         if (entry == NULL) {
             continue;

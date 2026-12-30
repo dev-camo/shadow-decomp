@@ -235,16 +235,16 @@ Resource::LoadState ResourceOneFileReq::GetLoadState() {
 
 void *ResourceOneFileReq::GetData(int index) {
     if (m_records != NULL) {
-        if (m_records[index - 2].type == Record::TYPE_BIN) {
-            return m_records[index - 2].relocatableFile->Find("SCENE");
+        if (m_records[index - TOneFile::FIRST_FILE].type == Record::TYPE_BIN) {
+            return m_records[index - TOneFile::FIRST_FILE].relocatableFile->Find("SCENE");
         }
-        if (m_records[index - 2].type == Record::TYPE_PTB_CCL) {
-            return m_records[index - 2].relocatableFile->m_data;
+        if (m_records[index - TOneFile::FIRST_FILE].type == Record::TYPE_PTB_CCL) {
+            return m_records[index - TOneFile::FIRST_FILE].relocatableFile->m_data;
         }
-        if (m_records[index - 2].type == Record::TYPE_ADB) {
-            return m_records[index - 2].node;
+        if (m_records[index - TOneFile::FIRST_FILE].type == Record::TYPE_ADB) {
+            return m_records[index - TOneFile::FIRST_FILE].node;
         }
-        return m_records[index - 2].data;
+        return m_records[index - TOneFile::FIRST_FILE].data;
     }
     return NULL;
 }
@@ -252,7 +252,7 @@ void *ResourceOneFileReq::GetData(int index) {
 void *ResourceOneFileReq::GetData(const char *name) {
     for (int i = 0; i < m_recordCount; i++) {
         if (strcmp(m_records[i].name, name) == 0) {
-            return GetData(i + 2);
+            return GetData(i + TOneFile::FIRST_FILE);
         }
     }
     return NULL;
@@ -261,15 +261,15 @@ void *ResourceOneFileReq::GetData(const char *name) {
 int ResourceOneFileReq::GetIndex(const char *name) {
     for (int i = 0; i < m_recordCount; i++) {
         if (strcmp(m_records[i].name, name) == 0) {
-            return i + 2;
+            return i + TOneFile::FIRST_FILE;
         }
     }
     return -1;
 }
 
 unsigned int ResourceOneFileReq::GetBoneId(int index) {
-    if (m_records != NULL && m_records[index - 2].type == Record::TYPE_BON_BOP) {
-        return m_records[index - 2].boneId;
+    if (m_records != NULL && m_records[index - TOneFile::FIRST_FILE].type == Record::TYPE_BON_BOP) {
+        return m_records[index - TOneFile::FIRST_FILE].boneId;
     }
     return 0;
 }
@@ -284,8 +284,8 @@ unsigned int ResourceOneFileReq::GetBoneId(const char *name) {
 }
 
 unsigned int ResourceOneFileReq::GetMotionId(int index) {
-    if (m_records != NULL && m_records[index - 2].type == Record::TYPE_MTN_MTP) {
-        return m_records[index - 2].motionId;
+    if (m_records != NULL && m_records[index - TOneFile::FIRST_FILE].type == Record::TYPE_MTN_MTP) {
+        return m_records[index - TOneFile::FIRST_FILE].motionId;
     }
     return 0;
 }
@@ -309,7 +309,7 @@ KeyFrameMotion *ResourceOneFileReq::GetCameraMotion(const char *name) {
 
 u32 ResourceOneFileReq::GetDataSize(int index) {
     if (m_records != NULL) {
-        return m_records[index - 2].size;
+        return m_records[index - TOneFile::FIRST_FILE].size;
     }
     return 0;
 }
@@ -317,7 +317,7 @@ u32 ResourceOneFileReq::GetDataSize(int index) {
 u32 ResourceOneFileReq::GetDataSize(const char *name) {
     for (int i = 0; i < m_recordCount; i++) {
         if (strcmp(m_records[i].name, name) == 0) {
-            return GetDataSize(i + 2);
+            return GetDataSize(i + TOneFile::FIRST_FILE);
         }
     }
     return 0;
@@ -328,7 +328,7 @@ bool ResourceOneFileReq::LoadFiles(TOneFile *file) {
     int index;
     OneFileEntry *entry;
     for (int i = 0; i < m_recordCount; i++) {
-        index = i + 2;
+        index = i + TOneFile::FIRST_FILE;
         entry = file->GetEntry(index);
         if (entry != NULL && nFileName::CheckFileExt(entry->name, ".TXD")) {
             RwTexDictionary *textures = file->OneFileLoadTextureDictionay(index, NULL, NULL);
@@ -359,7 +359,7 @@ bool ResourceOneFileReq::LoadFiles(TOneFile *file) {
         if (entry == NULL) {
             continue;
         }
-        int i = index - 2;
+        int i = index - TOneFile::FIRST_FILE;
         memset(m_records[i].name, 0, sizeof(m_records[i].name));
         strncpy(m_records[i].name, entry->name, sizeof(m_records[i].name) - 1);
 
@@ -469,7 +469,7 @@ bool ResourceOneFileReq::LoadBinRequests(TOneFile *file) {
         if (entry == NULL) {
             continue;
         }
-        int i = index - 2;
+        int i = index - TOneFile::FIRST_FILE;
         strncpy(m_records[i].name, entry->name, sizeof(m_records[i].name) - 1);
         if (nFileName::CheckFileExt(entry->name, ".BIN")) {
             void *buf = AllocateMemory(entry->size, HEAP_ETC);

@@ -54,6 +54,10 @@ typedef void (*OneFileCallback)(void *data, void *user);
  * begin with OneFileLoad, except OneFileLoadData. All other names are inferred. */
 class TOneFile {
   public:
+    /* The index of an archive's first file: the functions count the files with the entries of the
+     * header, whose first two are empty (names inferred). */
+    enum FileIndex { FIRST_FILE = 2 };
+
     /* Takes the memory for archives from heap, or from AllocateMemory when heap is null, and loads
      * the archive called name when name is not null. */
     TOneFile(const char *name, Sonicteam::System::IHeap *heap);
@@ -79,8 +83,8 @@ class TOneFile {
      * free. Returns true. */
     bool SetOneFile(void *buffer, u32 size);
 
-    /* Returns the entry at index, or null when no archive is loaded or index is not that of a file
-     * (2 is the index of the first file). */
+    /* Returns the entry at index, or null when no archive is loaded or index is not that of a
+     * file. */
     OneFileEntry *GetEntry(int index) const;
     /* Returns the index of the file called name, whose letters can be small, or -1 when there is
      * none. */
