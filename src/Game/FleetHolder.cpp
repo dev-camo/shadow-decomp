@@ -95,7 +95,7 @@ static EggFleetConfig s_battleFleetConfig = {
     SE_Z3072_EGSHIPEXPLOSION,
     &s_battleFleetMissionTargetOffset,
     s_battleFleetMissionTargetFarDistance,
-    0,
+    GiMissionTarget::ORIENTATION_UPRIGHT,
 };
 static EggFleetConfig s_motherShipConfig = {
     &s_motherShipHealth,
@@ -111,7 +111,7 @@ static EggFleetConfig s_motherShipConfig = {
     SE_Z3072_EGSHIPEXPLOSION,
     &s_motherShipMissionTargetOffset,
     s_motherShipMissionTargetFarDistance,
-    1,
+    GiMissionTarget::ORIENTATION_UPSIDE_DOWN,
 };
 EggFleetConfig g_eggFleetConfigs[] = {s_battleFleetConfig, s_motherShipConfig};
 
@@ -516,7 +516,7 @@ EggFleet::EggFleet(FleetHolder *holder, SetAdapter *owner)
     m_target = Target::Create(Target::Status::Weapon);
     m_target->SetFlags(Target::Status::Enabled);
     m_missionTarget =
-        GiMissionTarget::Create(Mission::Type::Dark, m_config->m_missionTargetUpsideDown);
+        GiMissionTarget::Create(Mission::Type::Dark, m_config->m_missionTargetOrientation);
     m_missionTarget->SetFarDistance(m_config->m_missionTargetFarDistance);
     m_missionTarget->SetVisible(true);
     UpdateModelMatrix();

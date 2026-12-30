@@ -34,7 +34,8 @@ MissionClearCollision::MissionClearCollision(Task *parent, SetAdapter *owner)
     CopyFromOwner(owner);
 
     if (m_params.type != Mission::Type::Normal) {
-        m_missionTarget = GiMissionTarget::Create(static_cast<Mission::Type::Id>(m_params.type), 0);
+        m_missionTarget = GiMissionTarget::Create(static_cast<Mission::Type::Id>(m_params.type),
+                                                  GiMissionTarget::ORIENTATION_UPRIGHT);
         m_missionTarget->SetVisible(true);
 
         Vector3 offset(0.0f, s_missionTargetHeight, 0.0f);

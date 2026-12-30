@@ -42,7 +42,8 @@ SecretDisk::SecretDisk(Task *parent, SetAdapter *owner) : Gadget(parent, owner) 
     m_model->SetupMotion(0);
     m_model->EnableMotionYMove();
     m_model->RequestMotion(0, 1);
-    m_missionTarget = GiMissionTarget::Create(Mission::Type::Hero, 0);
+    m_missionTarget =
+        GiMissionTarget::Create(Mission::Type::Hero, GiMissionTarget::ORIENTATION_UPRIGHT);
     m_missionTarget->SetVisible(true);
     UpdateModelMatrix();
 }

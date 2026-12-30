@@ -59,7 +59,8 @@ SetSuperComputer::SetSuperComputer(Task *parent, SetAdapter *owner) : Gadget(par
             AttackCallback(boost::bind(&SetSuperComputer::OnDamage, this, _1));
     }
 
-    m_missionTarget = GiMissionTarget::Create(Mission::Type::Dark, 0);
+    m_missionTarget =
+        GiMissionTarget::Create(Mission::Type::Dark, GiMissionTarget::ORIENTATION_UPRIGHT);
     m_missionTarget->SetVisible(true);
     m_target = Target::Create(Target::Status::Weapon);
     UpdateModelMatrix();

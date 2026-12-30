@@ -36,15 +36,15 @@ static RpClump *s_models[2] = {0, 0};
  * layer. */
 class GiMissionTargetImpl {
   public:
-    GiMissionTargetImpl(Mission::Type::Id missionType, int upsideDown);
+    GiMissionTargetImpl(Mission::Type::Id missionType, GiMissionTarget::Orientation orientation);
     ~GiMissionTargetImpl();
 
     /* The draw layer's callback. Does nothing unless g_gameState.displayFlags.isShown[0] is set,
      * the target is visible, its mission is selected (MissionManager::m_selected) and it has a
      * model. It moves the model to the position and, when the projected depth is between the near
-     * and far distances, turns it to face the camera (with its up axis downwards when m_upsideDown
-     * is set), scales it up beyond 200 units of depth so that it keeps its size on the screen and
-     * renders it. */
+     * and far distances, turns it to face the camera (with its up axis downwards for
+     * ORIENTATION_UPSIDE_DOWN), scales it up beyond 200 units of depth so that it keeps its size on
+     * the screen and renders it. */
     void OnDraw(RednerDrawArgs &args);
 
     /* Out-of-line copy at USA (GUPE8P) 0x802B44EC (name inferred, matching GiHPGaugeEnemyImpl):
@@ -57,7 +57,7 @@ class GiMissionTargetImpl {
     /* 0x00 */ RpClump *m_model;
     /* 0x04 */ RwFrame *m_frame;
     /* 0x08 */ boost::shared_ptr<Render> m_layer;
-    /* 0x10 */ int m_upsideDown;
+    /* 0x10 */ GiMissionTarget::Orientation m_orientation;
     /* 0x14 */ bool m_visible;
     /* 0x18 */ Mission::Type::Id m_missionType;
     /* 0x1C */ float m_nearDistance; /* the target is not drawn below this depth */
@@ -67,8 +67,9 @@ class GiMissionTargetImpl {
 };
 CHECK_SIZEOF(GiMissionTargetImpl, 0x34);
 
-GiMissionTargetImpl::GiMissionTargetImpl(Mission::Type::Id missionType, int upsideDown) {
-    m_upsideDown = upsideDown;
+GiMissionTargetImpl::GiMissionTargetImpl(Mission::Type::Id missionType,
+                                         GiMissionTarget::Orientation orientation) {
+    m_orientation = orientation;
     m_missionType = missionType;
     m_visible = false;
     m_nearDistance = 40.0f;
@@ -152,7 +153,8 @@ void GiMissionTargetImpl::OnDraw(RednerDrawArgs &args) {
         matrix->at.z = camera.z - matrix->pos.z;
         RwV3dNormalize(&matrix->at, &matrix->at);
 
-        RwV3d up = {0.0f, m_upsideDown == 0 ? 1.0f : -1.0f, 0.0f};
+        RwV3d up = {0.0f, m_orientation == GiMissionTarget::ORIENTATION_UPRIGHT ? 1.0f : -1.0f,
+                    0.0f};
         matrix->right.x = up.y * matrix->at.z - up.z * matrix->at.y;
         matrix->right.y = up.z * matrix->at.x - up.x * matrix->at.z;
         matrix->right.z = up.x * matrix->at.y - up.y * matrix->at.x;
@@ -174,8 +176,8 @@ void GiMissionTargetImpl::OnDraw(RednerDrawArgs &args) {
     }
 }
 
-GiMissionTarget::GiMissionTarget(Mission::Type::Id missionType, int upsideDown)
-    : m_impl(new GiMissionTargetImpl(missionType, upsideDown)) {}
+GiMissionTarget::GiMissionTarget(Mission::Type::Id missionType, Orientation orientation)
+    : m_impl(new GiMissionTargetImpl(missionType, orientation)) {}
 
 GiMissionTarget::~GiMissionTarget() {}
 
@@ -203,9 +205,9 @@ GiMissionTargetImpl *GiMissionTarget::GetImpl() const {
 }
 
 boost::shared_ptr<GiMissionTarget> GiMissionTarget::Create(Mission::Type::Id missionType,
-                                                           int upsideDown) {
+                                                           Orientation orientation) {
     if (missionType == Mission::Type::Hero || missionType == Mission::Type::Dark) {
-        boost::shared_ptr<GiMissionTarget> target(new GiMissionTarget(missionType, upsideDown));
+        boost::shared_ptr<GiMissionTarget> target(new GiMissionTarget(missionType, orientation));
 
         return target;
     }

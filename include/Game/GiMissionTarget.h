@@ -27,11 +27,15 @@ class GiMissionTargetImpl;
  * stored pointer). */
 class GiMissionTarget {
   public:
+    /* How the model stands. The draw callback turns the model's up axis downwards for
+     * ORIENTATION_UPSIDE_DOWN, which the escape plane and the mother ship use for their markers
+     * below them (names inferred). */
+    enum Orientation { ORIENTATION_UPRIGHT, ORIENTATION_UPSIDE_DOWN };
+
     /* Requires a live RenderLevelManager::Instance() and a layer from CreateRender for the draw
      * callback. missionType is Mission::Type::Dark or Mission::Type::Hero (Create creates no
-     * other); upsideDown is inferred from the draw callback, which turns the model's up axis
-     * downwards when it is nonzero. */
-    GiMissionTarget(Mission::Type::Id missionType, int upsideDown);
+     * other). */
+    GiMissionTarget(Mission::Type::Id missionType, Orientation orientation);
     ~GiMissionTarget();
 
     /* Returns the visibility flag that SetVisible sets (the draw callback's other conditions can
@@ -50,7 +54,8 @@ class GiMissionTarget {
 
     /* Returns a new target for the dark or the hero mission and an empty pointer for any other
      * (argument names inferred from the constructor). */
-    static boost::shared_ptr<GiMissionTarget> Create(Mission::Type::Id missionType, int upsideDown);
+    static boost::shared_ptr<GiMissionTarget> Create(Mission::Type::Id missionType,
+                                                     Orientation orientation);
     /* Loads the shared model of the dark or the hero mission from its file (through
      * RsPathnameCreate); the normal mission has none. Unchecked contract: a model already loaded
      * for that mission is not released first. */

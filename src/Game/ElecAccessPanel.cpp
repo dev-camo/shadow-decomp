@@ -76,7 +76,8 @@ ElecAccessPanel::ElecAccessPanel(Task *parent, SetAdapter *owner) : Gadget(paren
 
     m_model = new GadgetModelInfo(RESOURCE_STAGE_GADGET, "ACCESS.BIN");
     m_model->CreateModel(0, 0);
-    m_missionTarget = GiMissionTarget::Create(Mission::Type::Hero, 0);
+    m_missionTarget =
+        GiMissionTarget::Create(Mission::Type::Hero, GiMissionTarget::ORIENTATION_UPRIGHT);
     m_missionTarget->SetFarDistance(1200.0f);
     m_missionTarget->SetVisible(true);
     m_model->EnableMaterialSetting("mat"); /* applies the "mat" entry; the result is unused */

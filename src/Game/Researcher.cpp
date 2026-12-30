@@ -57,7 +57,8 @@ Researcher::Researcher(Task *parent, SetAdapter *owner)
     m_target = Target::Create(boost::weak_ptr<CharInfo>(m_charInfo),
                               Target::Status::LookAt | Target::Status::GroupNone);
 
-    m_missionTarget = GiMissionTarget::Create(Mission::Type::Hero, 0);
+    m_missionTarget =
+        GiMissionTarget::Create(Mission::Type::Hero, GiMissionTarget::ORIENTATION_UPRIGHT);
     m_missionTarget->SetFarDistance(s_missionTargetFarDistance);
     m_missionTarget->SetVisible(true);
 

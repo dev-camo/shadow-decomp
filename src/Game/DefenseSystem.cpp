@@ -77,7 +77,8 @@ DefenseSystem::DefenseSystem(Task *parent, SetAdapter *owner)
             Target::Create(m_charInfo, Target::Status::Weapon | Target::Status::GroupNone));
     }
 
-    m_missionTarget = GiMissionTarget::Create(Mission::Type::Dark, 0);
+    m_missionTarget =
+        GiMissionTarget::Create(Mission::Type::Dark, GiMissionTarget::ORIENTATION_UPRIGHT);
     m_missionTarget->SetFarDistance(s_missionTargetFarDistance);
     m_missionTarget->SetVisible(true);
 

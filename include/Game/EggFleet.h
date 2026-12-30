@@ -8,6 +8,7 @@
 #include "Game/BitSet.h"
 #include "Game/AudioLoopHandle.h"
 #include "Game/Geometry.h"
+#include "Game/GiMissionTarget.h"
 #include "boost/shared_ptr.hpp"
 #include <vector>
 #include "layout_check.h"
@@ -29,7 +30,6 @@ namespace GadgetParticle {
 class GadgetParticleCtrl;
 }
 class Target;
-class GiMissionTarget;
 /* One of the two fleet configurations (g_eggFleetConfigs, one per kind; names inferred). The static
  * initialiser copies them from s_battleFleetConfig and s_motherShipConfig. */
 struct EggFleetConfig {
@@ -53,7 +53,7 @@ struct EggFleetConfig {
     /* Far distance of the mission target (GiMissionTarget::SetFarDistance): 1000 plus
      * |m_missionTargetOffset->z|. */
     /* 0x2C */ float m_missionTargetFarDistance;
-    /* 0x30 */ int m_missionTargetUpsideDown; /* passed to GiMissionTarget::Create */
+    /* 0x30 */ GiMissionTarget::Orientation m_missionTargetOrientation;
 };
 CHECK_SIZEOF(EggFleetConfig, 0x34);
 

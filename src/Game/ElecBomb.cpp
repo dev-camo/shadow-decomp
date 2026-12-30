@@ -65,7 +65,8 @@ ElecBomb::ElecBomb(Task *parent, SetAdapter *owner) : Gadget(parent, owner) {
         }
         m_model->ForAllParts(SetPartVisibility, reinterpret_cast<void *>(0x4));
         m_model->ForAllParts(SetPartVisibility, reinterpret_cast<void *>(0x8003));
-        m_missionTarget = GiMissionTarget::Create(Mission::Type::Dark, 0);
+        m_missionTarget =
+            GiMissionTarget::Create(Mission::Type::Dark, GiMissionTarget::ORIENTATION_UPRIGHT);
         m_missionTarget->SetFarDistance(1200.0f);
         m_missionTarget->SetVisible(true);
     } else {
