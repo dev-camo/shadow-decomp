@@ -40,9 +40,20 @@ EffectArranger::~EffectArranger() {
     EffectCommandExec *command = m_commandHead;
     while (command != 0) {
         EffectCommandExec *next = command->m_next;
-        /* The original returns only type 0x11 to the launch pool; timed launches (0x12)
-         * are released through the command pool. */
+        //! @bug ParseCommands allocates both COMMAND_LAUNCH and COMMAND_TIMED_LAUNCH from
+        //! m_launchPool and UpdateLaunchCommands releases both through m_launchPool, but the
+        //! original destructor only selects m_launchPool for COMMAND_LAUNCH, putting live
+        //! COMMAND_TIMED_LAUNCH executors on m_commandPool's free list and potentially leaving
+        //! m_commandPool->m_usedCount negative while m_launchPool->m_usedCount stays positive.
+        //! Shipped SSHADOWEFFECT.EFD arrangers (CSshoot, CSshootMAX, ChaosSpearMAX, CSHit,
+        //! CSHitMAX) use COMMAND_TIMED_LAUNCH. Builds without SHADOW_MATCHING select m_launchPool
+        //! for both launch command types.
+#ifdef SHADOW_MATCHING
         if (command->m_command->type == COMMAND_LAUNCH) {
+#else
+        if (command->m_command->type == COMMAND_LAUNCH ||
+            command->m_command->type == COMMAND_TIMED_LAUNCH) {
+#endif
             EffectSystem::GetInstance()->SetPool(m_launchPool);
         } else {
             EffectSystem::GetInstance()->SetPool(m_commandPool);
