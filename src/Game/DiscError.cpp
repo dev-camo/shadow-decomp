@@ -483,18 +483,19 @@ s32 InitDiscErrorDisplay(void) {
             DCStoreRange(g_effectPoolBuffer, g_discErrorFontBufferSize);
             g_discErrorFontBuffer = g_effectPoolBuffer;
         } else {
-            g_discErrorFontBuffer =
-                (void *)(((std::uintptr_t)OSGetArenaHi() - g_discErrorFontBufferSize - 1) & ~0x1F);
+            g_discErrorFontBuffer = reinterpret_cast<void *>(
+                (reinterpret_cast<std::uintptr_t>(OSGetArenaHi()) - g_discErrorFontBufferSize - 1) &
+                ~0x1F);
         }
         g_discErrorAramBusy = 1;
         ARQPostRequest(&request, 0, ARQ_TYPE_MRAM_TO_ARAM, ARQ_PRIORITY_HIGH,
-                       (std::uintptr_t)g_discErrorFontBuffer, g_discErrorAramBlock,
-                       g_discErrorFontBufferSize, DiscErrorAramCallback);
+                       reinterpret_cast<std::uintptr_t>(g_discErrorFontBuffer),
+                       g_discErrorAramBlock, g_discErrorFontBufferSize, DiscErrorAramCallback);
         while (g_discErrorAramBusy != 0) {
         }
         DCInvalidateRange(g_discErrorFontBuffer, g_discErrorFontBufferSize);
     }
-    g_discErrorFontHeader = (OSFontHeader *)g_discErrorFontBuffer;
+    g_discErrorFontHeader = static_cast<OSFontHeader *>(g_discErrorFontBuffer);
     OSInitFont(g_discErrorFontHeader);
 
     RwGameCubeGetXFBs(&g_discErrorXfb0, &g_discErrorXfb1);
@@ -553,8 +554,8 @@ void ShutdownDiscErrorDisplay(void) {
         DCInvalidateRange(g_discErrorFontBuffer, g_discErrorFontBufferSize);
         g_discErrorAramBusy = 1;
         ARQPostRequest(&request, 0, ARQ_TYPE_ARAM_TO_MRAM, ARQ_PRIORITY_HIGH, g_discErrorAramBlock,
-                       (std::uintptr_t)g_discErrorFontBuffer, g_discErrorFontBufferSize,
-                       DiscErrorAramCallback);
+                       reinterpret_cast<std::uintptr_t>(g_discErrorFontBuffer),
+                       g_discErrorFontBufferSize, DiscErrorAramCallback);
         while (g_discErrorAramBusy != 0) {
         }
         DCFlushRange(g_discErrorFontBuffer, g_discErrorFontBufferSize);

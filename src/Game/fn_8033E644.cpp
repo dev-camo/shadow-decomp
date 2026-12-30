@@ -34,18 +34,18 @@ void SpawnContainerDebris(boost::shared_ptr<GadgetModelInfo> model, int modelInd
     if (model.get() != 0) {
         GadgetBuilder::ModelPartInfo *partInfo = model->GetPartInfo(modelIndex + 1000);
         if (partInfo != 0) {
-            clumps[0] = (RpClump *)ResourceManager::Instance()->GetData(RESOURCE_COMMON_GADGET,
-                                                                        partInfo->clumpFile);
+            clumps[0] = static_cast<RpClump *>(
+                ResourceManager::Instance()->GetData(RESOURCE_COMMON_GADGET, partInfo->clumpFile));
         }
         partInfo = model->GetPartInfo(modelIndex + 2000);
         if (partInfo != 0) {
-            clumps[1] = (RpClump *)ResourceManager::Instance()->GetData(RESOURCE_COMMON_GADGET,
-                                                                        partInfo->clumpFile);
+            clumps[1] = static_cast<RpClump *>(
+                ResourceManager::Instance()->GetData(RESOURCE_COMMON_GADGET, partInfo->clumpFile));
         }
         partInfo = model->GetPartInfo(modelIndex + 3000);
         if (partInfo != 0) {
-            clumps[2] = (RpClump *)ResourceManager::Instance()->GetData(RESOURCE_COMMON_GADGET,
-                                                                        partInfo->clumpFile);
+            clumps[2] = static_cast<RpClump *>(
+                ResourceManager::Instance()->GetData(RESOURCE_COMMON_GADGET, partInfo->clumpFile));
         }
     }
 

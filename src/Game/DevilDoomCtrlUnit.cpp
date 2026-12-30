@@ -1119,8 +1119,8 @@ DevilDoomCtrlUnit_Cloud::DevilDoomCtrlUnit_Cloud(DevilDoomVarParam *param)
         m_motions[i] = 0;
         m_motionBindings[i] = 0;
 
-        RpClump *source = (RpClump *)ResourceManager::Instance()->GetData(
-            RESOURCE_BOSS, DevilDoomFile::CT0710CLOUDHIGH_DFF + i);
+        RpClump *source = static_cast<RpClump *>(ResourceManager::Instance()->GetData(
+            RESOURCE_BOSS, DevilDoomFile::CT0710CLOUDHIGH_DFF + i));
         if (source == 0) {
             continue;
         }
@@ -1238,8 +1238,8 @@ DevilDoomCtrlUnit_DoomsEye::DevilDoomCtrlUnit_DoomsEye(DevilDoomVarParam *param,
     : BossCtrlUnit(param), DevilDoomCtrlUnit(param) {
     m_phase = PHASE_AFTER_CTRL;
 
-    RpClump *source = (RpClump *)ResourceManager::Instance()->GetData(
-        RESOURCE_BOSS, DevilDoomFile::DOOMSEYE0710_DFF);
+    RpClump *source = static_cast<RpClump *>(
+        ResourceManager::Instance()->GetData(RESOURCE_BOSS, DevilDoomFile::DOOMSEYE0710_DFF));
     m_clump = 0;
     if (source != 0) {
         m_clump = RpClumpClone(source);

@@ -94,7 +94,7 @@ void CameraScreenManager::SetView(int unitIndex) {
         Vector2 viewWindow;
         GetViewWindow(&viewWindow, angles);
         /* Vector2 and RwV2d are both two floats. */
-        RwCameraSetViewWindow(m_camera, (const RwV2d *)&viewWindow);
+        RwCameraSetViewWindow(m_camera, reinterpret_cast<const RwV2d *>(&viewWindow));
         m_viewAngles.x = angles.x;
         m_viewAngles.y = angles.y;
     }
