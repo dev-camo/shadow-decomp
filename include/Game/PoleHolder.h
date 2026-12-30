@@ -43,6 +43,88 @@ struct PoleHolderParams {
 };
 CHECK_SIZEOF(PoleHolderParams, 0x2C);
 
+/* StonePole (class name from RTTI, with no bases): the pole of the STONE_POLE gadget (model file
+ * STONEPOLE.BIN, motion of the holder's type) with its five stones (behaviour inferred). It falls
+ * when the character nearest to it in three dimensions is within its range (only that character is
+ * tested, so a farther character inside the range does not trigger it), or when an attack whose
+ * damage has a magnitude of at least 0.0001 hits it; StonePoleFlat, StonePoleSlope and StonePoleAir
+ * (class names from RTTI) give the stones' motion nodes and their roll velocity (their tables
+ * s_stoneNodes and s_rollVelocity have inferred names). The slots named UnkSlot are empty in every
+ * class here. Method names marked "(name inferred)" are not original. */
+class StonePole {
+  public:
+    /* The values of m_state (names inferred from Fall and Update). */
+    enum State { STATE_STANDING = 0, STATE_FALLING = 1, STATE_FALLEN = 3 };
+
+    StonePole(PoleHolder *holder, SetAdapter *owner);
+    virtual ~StonePole();
+    /* The motion node that stone index follows (name inferred). */
+    virtual u32 GetStoneNode(u32 index) = 0;
+    /* How far the stones roll per second after the fall (name inferred). */
+    virtual const Vector3 *GetRollVelocity() = 0;
+    /* Called at the end of each Update (name inferred). */
+    virtual void UpdateSound(float dt) {}
+    virtual void UnkSlot4() {}
+    virtual void UnkSlot5() {}
+    virtual void UnkSlot6() {}
+    virtual void UnkSlot7() {}
+    /* Called when the fall motion has ended (name inferred). */
+    virtual void OnFallEnd() {}
+
+    /* Builds the collision object and installs its damage callback, unless it exists already (name
+     * inferred). */
+    void CreateCollision();
+    /* Queues a debug cylinder of the range (name inferred). */
+    void DrawRange();
+    /* Whether the character nearest to the pole (chosen in three dimensions, before the range test)
+     * is within rangeRadius horizontally and within rangeHeight (half the RANGE_HEIGHT parameter)
+     * above or below it; other characters are not tested (name inferred). */
+    int IsCharacterInRange();
+    /* The attack object's callback (behaviour inferred): an attack starts the fall of a standing
+     * pole unless its damage is 0 (IsZero). */
+    void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
+    /* Starts the fall: the stones' OnFallStart, the sound, the motion and the particle control
+     * (name inferred). */
+    void Fall();
+    /* Removes the stone with the given index from the list (name inferred). */
+    void RemoveStone(u32 index);
+    /* Removes the stones whose removal is queued (name inferred). */
+    void RemoveQueuedStones();
+    /* Builds the five stones again (name inferred). */
+    void CreateStones();
+    /* Places the model at the character info's position, rotated about y, and the collision object
+     * at half of s_collisionHeight (PoleHolder.cpp) above it (name inferred). */
+    void UpdateModelMatrix();
+    /* Puts the motion and the collision object back to the start (name inferred). */
+    void Reset();
+    void ReadOwner(SetAdapter *owner);
+    void ResetFromOwner(SetAdapter *owner);
+    void Update(float dt);
+    /* The stone with the given index, or null (name inferred). */
+    FallingStone *FindStone(u32 index);
+    void QueueStoneRemoval(u32 index);
+    bool IsStoneRemovalQueued(u32 index);
+
+    /* 0x04 */ boost::shared_ptr<GadgetModelInfo> m_model;
+    /* 0x0C */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
+    /* 0x14 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_collision;
+    /* 0x1C */ boost::weak_ptr<_stMtnPlayWork> m_motion;
+    /* Set when UpdateSound has played its sound (name inferred). */
+    /* 0x24 */ bool m_soundPlayed;
+    /* 0x28 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
+    /* 0x30 */ std::list<boost::shared_ptr<FallingStone> > m_stones;
+    /* 0x3C */ PoleHolder *m_holder;
+    /* 0x40 */ SetAdapter *m_owner;
+    /* The indices of the stones that RemoveQueuedStones removes next (name inferred). */
+    /* 0x44 */ std::vector<u32> m_removalQueue;
+    /* 0x50 */ State m_state;
+    /* Set once the soft stones have been broken during the fall (name inferred). */
+    /* 0x54 */ bool m_softStonesBroken;
+    /* Set while the motion of the holder's type is paused. */
+    /* 0x55 */ bool m_motionPaused;
+};
+CHECK_SIZEOF(StonePole, 0x58);
+
 /* FallingStone (class name from RTTI, with no bases): one of the five stones of a stone pole
  * (behaviour inferred). It follows a node of the pole's motion until the pole has fallen; then,
  * unless the pole is flat, it rolls on by the pole's roll velocity and is removed after the
@@ -70,14 +152,14 @@ class FallingStone {
     /* Places the model at the character info's position, rotated about z, x and y in that order
      * (name inferred). */
     void UpdateModelMatrix();
-    /* Before the pole has fallen (poleState other than 3) copies the position and the rotation of
-     * the stone's node in the pole's motion; after it, unless the pole is flat, rolls the stone on
-     * by the pole's roll velocity times dt and queues its removal once it has rolled the rolling
-     * distance (name inferred). */
-    void UpdatePosition(s32 poleState, float dt);
+    /* Before the pole has fallen (poleState other than STATE_FALLEN) copies the position and the
+     * rotation of the stone's node in the pole's motion; after it, unless the pole is flat, rolls
+     * the stone on by the pole's roll velocity times dt and queues its removal once it has rolled
+     * the rolling distance (name inferred). */
+    void UpdatePosition(StonePole::State poleState, float dt);
     /* Places the stone again after the owner's settings changed (name inferred). */
     void ResetFromOwner();
-    void Update(s32 poleState, float dt);
+    void Update(StonePole::State poleState, float dt);
 
     /* 0x04 */ u32 m_index; /* 0 to 4, the index of the stone's STEP parameter */
     /* 0x08 */ StonePole *m_pole;
@@ -138,86 +220,6 @@ class FallingStoneHard : public FallingStone {
     /* 0x38 */ AudioLoopHandle m_sound;
 };
 CHECK_SIZEOF(FallingStoneHard, 0x54);
-
-/* StonePole (class name from RTTI, with no bases): the pole of the STONE_POLE gadget (model file
- * STONEPOLE.BIN, motion of the holder's type) with its five stones (behaviour inferred). It falls
- * when the character nearest to it in three dimensions is within its range (only that character
- * is tested, so a farther character inside the range does not trigger it), or when an attack whose
- * damage has a magnitude of at least 0.0001 hits it; StonePoleFlat, StonePoleSlope and
- * StonePoleAir (class names from RTTI) give the stones' motion nodes and their roll velocity
- * (their tables s_stoneNodes and s_rollVelocity have inferred names). The slots named UnkSlot are
- * empty in every class here. Method names marked "(name inferred)" are not original. */
-class StonePole {
-  public:
-    StonePole(PoleHolder *holder, SetAdapter *owner);
-    virtual ~StonePole();
-    /* The motion node that stone index follows (name inferred). */
-    virtual u32 GetStoneNode(u32 index) = 0;
-    /* How far the stones roll per second after the fall (name inferred). */
-    virtual const Vector3 *GetRollVelocity() = 0;
-    /* Called at the end of each Update (name inferred). */
-    virtual void UpdateSound(float dt) {}
-    virtual void UnkSlot4() {}
-    virtual void UnkSlot5() {}
-    virtual void UnkSlot6() {}
-    virtual void UnkSlot7() {}
-    /* Called when the fall motion has ended (name inferred). */
-    virtual void OnFallEnd() {}
-
-    /* Builds the collision object and installs its damage callback, unless it exists already (name
-     * inferred). */
-    void CreateCollision();
-    /* Queues a debug cylinder of the range (name inferred). */
-    void DrawRange();
-    /* Whether the character nearest to the pole (chosen in three dimensions, before the range
-     * test) is within rangeRadius horizontally and within rangeHeight (half the RANGE_HEIGHT
-     * parameter) above or below it; other characters are not tested (name inferred). */
-    int IsCharacterInRange();
-    /* The attack object's callback (behaviour inferred): an attack starts the fall of a standing
-     * pole unless its damage is 0 (IsZero). */
-    void OnDamage(SonicteamUSA::System::CharaColli::AttackCallbackParam &param);
-    /* Starts the fall: the stones' OnFallStart, the sound, the motion and the particle control
-     * (name inferred). */
-    void Fall();
-    /* Removes the stone with the given index from the list (name inferred). */
-    void RemoveStone(u32 index);
-    /* Removes the stones whose removal is queued (name inferred). */
-    void RemoveQueuedStones();
-    /* Builds the five stones again (name inferred). */
-    void CreateStones();
-    /* Places the model at the character info's position, rotated about y, and the collision
-     * object at half of s_collisionHeight (PoleHolder.cpp) above it (name inferred). */
-    void UpdateModelMatrix();
-    /* Puts the motion and the collision object back to the start (name inferred). */
-    void Reset();
-    void ReadOwner(SetAdapter *owner);
-    void ResetFromOwner(SetAdapter *owner);
-    void Update(float dt);
-    /* The stone with the given index, or null (name inferred). */
-    FallingStone *FindStone(u32 index);
-    void QueueStoneRemoval(u32 index);
-    bool IsStoneRemovalQueued(u32 index);
-
-    /* 0x04 */ boost::shared_ptr<GadgetModelInfo> m_model;
-    /* 0x0C */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
-    /* 0x14 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliBase> m_collision;
-    /* 0x1C */ boost::weak_ptr<_stMtnPlayWork> m_motion;
-    /* Set when UpdateSound has played its sound (name inferred). */
-    /* 0x24 */ bool m_soundPlayed;
-    /* 0x28 */ boost::shared_ptr<GadgetParticle::GadgetParticleCtrl> m_particleCtrl;
-    /* 0x30 */ std::list<boost::shared_ptr<FallingStone> > m_stones;
-    /* 0x3C */ PoleHolder *m_holder;
-    /* 0x40 */ SetAdapter *m_owner;
-    /* The indices of the stones that RemoveQueuedStones removes next (name inferred). */
-    /* 0x44 */ std::vector<u32> m_removalQueue;
-    /* 0 standing, 1 falling, 3 fallen (values from Fall and Update). */
-    /* 0x50 */ s32 m_state;
-    /* Set once the soft stones have been broken during the fall (name inferred). */
-    /* 0x54 */ bool m_softStonesBroken;
-    /* Set while the motion of the holder's type is paused. */
-    /* 0x55 */ bool m_motionPaused;
-};
-CHECK_SIZEOF(StonePole, 0x58);
 
 /* StonePoleFlat (class name from RTTI, derived from StonePole): a pole whose stones stay where the
  * fall leaves them (FallingStone::UpdatePosition does not roll the stones of TYPE_FLAT, and its

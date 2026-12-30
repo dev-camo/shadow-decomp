@@ -26,8 +26,8 @@ struct RpHAnimHierarchy;
  * rest and disappear. The namespace GadgetCrash3D and its four classes have their names from RTTI.
  * An unstripped PS2 binary of Sonic Heroes has an older version of these tasks, in which the values
  * of the two parameter records are arguments of the functions. The names SetEffectCrash3D,
- * SetEffectCrash3D_R, Crash3DObjs, SetPosition, SearchNodeFrameFromNodeID and SearchAtomicFromFrame
- * are from there. The other names are inferred. */
+ * SetEffectCrash3D_R, Crash3DObjs, ENUM_EFF_CRASH3D_TYPE, SetPosition, SearchNodeFrameFromNodeID
+ * and SearchAtomicFromFrame are from there. The other names are inferred. */
 
 /* How many pieces a TObjEffCrash3D makes of a clump. */
 struct Crash3DObjs {
@@ -35,6 +35,10 @@ struct Crash3DObjs {
     /* 0x04 */ int count;
 };
 CHECK_SIZEOF(Crash3DObjs, 0x8);
+
+/* How the pieces of a TObjEffCrash3D start (see the constructor of TObjEffCrash3DChildObj). The
+ * names of the values are unknown, so they are numbered. */
+enum ENUM_EFF_CRASH3D_TYPE { EFF_CRASH3D_TYPE_0 = 0, EFF_CRASH3D_TYPE_1 = 1 };
 
 /* What a TObjEffCrash3D is made from. */
 struct EffectCrash3DParams {
@@ -57,9 +61,9 @@ struct EffectCrash3DParams {
     /* 0x00 */ Task *parent;
     /* 0x04 */ Vector3 position;
     /* 0x10 */ Vector3 rotation;
-    /* 0x1C */ float speed;      /* the speed with which the pieces start, away from position */
-    /* 0x20 */ int type;         /* 0 and 1: the pieces start at random points around position */
-    /* 0x24 */ float radius;     /* the distance of these points from position */
+    /* 0x1C */ float speed; /* the speed with which the pieces start, away from position */
+    /* 0x20 */ ENUM_EFF_CRASH3D_TYPE type;
+    /* 0x24 */ float radius;     /* the distance from position at which the pieces start */
     /* 0x28 */ float groundY;    /* the height at which the pieces bounce */
     /* 0x2C */ RpClump **clumps; /* one for each entry of objs; null ones are skipped */
     /* 0x30 */ Crash3DObjs *objs;
@@ -91,9 +95,12 @@ struct EffectCrash3DRParams {
     /* 0x1C */ Vector3 velocity; /* added to the velocity with which each piece starts */
     /* 0x28 */ Vector3 scale;
     /* 0x34 */ float speed; /* the speed with which the pieces start, away from position */
-    /* Nothing reads the next two. They stand where EffectCrash3DParams has its type and radius. */
-    /* 0x38 */ u32 field_0x38;
-    /* 0x3C */ float field_0x3C;
+    /* An assignment copies the next two with the rest, but TObjEffCrash3DR does not use them. They
+     * stand where EffectCrash3DParams has its type and radius, and the PS2 release (SLUS-21261)
+     * stores the first in a single byte in both structures (0x2E1008 and 0x2E129C), as it does with
+     * enumerations. */
+    /* 0x38 */ ENUM_EFF_CRASH3D_TYPE type;
+    /* 0x3C */ float radius;
     /* 0x40 */ float groundY; /* the height at which the pieces bounce, if they do */
     /* 0x44 */ RpClump *clump;
     /* 0x48 */ s16 lightNum; /* the entry of the light table (CLIGHT) for the clump */
@@ -113,6 +120,9 @@ namespace GadgetCrash3D {
  * spun by Update. */
 class TObjEffCrash3DRChildObj : public Task {
   public:
+    /* The values of m_state (names inferred from Update). */
+    enum State { STATE_MOVING = 1, STATE_BLINKING = 2, STATE_FINISHED = 3 };
+
     TObjEffCrash3DRChildObj(Task *parent, const Vector3 *origin, const Vector3 *rotation,
                             Vector3 *velocityOffset, const Vector3 *scale, float speed,
                             RwFrame *frame, RpAtomic *atomic, float groundY, u8 bounce, s16 time,
@@ -137,7 +147,7 @@ class TObjEffCrash3DRChildObj : public Task {
     /* 0x70 */ RpAtomic *m_atomic;
     /* 0x74 */ u8 field_0x74;
     /* 0x75 */ u8 m_bounce; /* nonzero: the piece bounces on m_groundY */
-    /* 0x78 */ int m_state; /* 1 moving, 2 blinking, 3 finished */
+    /* 0x78 */ State m_state;
     /* 0x7C */ s16 m_time;
     /* 0x7E */ s16 m_blinkTime;
     /* SetPosition calls the rotations of the frame in the order of the letters, and each comes in
@@ -175,13 +185,16 @@ class TObjEffCrash3DR : public Task {
 };
 CHECK_SIZEOF(TObjEffCrash3DR, 0x58);
 
-/* One piece of a TObjEffCrash3D: a clone of one of its clumps, thrown from the origin or, for the
- * types 0 and 1, from a random point around it. */
+/* One piece of a TObjEffCrash3D: a clone of one of its clumps, thrown from a random point around
+ * the origin, or from the origin itself when the type is neither of the two. */
 class TObjEffCrash3DChildObj : public Task {
   public:
+    /* The values of m_state (names inferred from Update). */
+    enum State { STATE_MOVING = 1, STATE_STOPPED = 2, STATE_FINISHED = 3 };
+
     TObjEffCrash3DChildObj(Task *parent, const Vector3 *origin, const Vector3 *rotation,
-                           float speed, RpClump *clump, int type, float radius, float groundY,
-                           s16 lightNum, RotateOrder rotateOrder);
+                           float speed, RpClump *clump, ENUM_EFF_CRASH3D_TYPE type, float radius,
+                           float groundY, s16 lightNum, RotateOrder rotateOrder);
     virtual ~TObjEffCrash3DChildObj();
     virtual void Update(float dt);
 
@@ -198,7 +211,7 @@ class TObjEffCrash3DChildObj : public Task {
     /* 0x58 */ float field_0x58; /* 1 from the constructor; Update ends the piece when <= 0 */
     /* 0x5C */ float m_groundY;
     /* 0x60 */ RpClump *m_clump;
-    /* 0x64 */ int m_state; /* 1 moving, 2 stopped, 3 finished */
+    /* 0x64 */ State m_state;
     /* 0x68 */ s16 m_time;
     /* 0x6C */ RotateOrder m_rotateOrder; /* as TObjEffCrash3DRChildObj's in SetPosition */
 };

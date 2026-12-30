@@ -65,6 +65,13 @@ class BulletGun : public BulletBase {
         STATE_END
     };
 
+    /* The values of m_hitResult (names inferred). An enumeration in the original, as HitKind is
+     * (SLUS-21261, 0x3120F4). */
+    enum HitResult {
+        HIT_RESULT_STOPPED = 1, /* the attack has stopped the bullet */
+        HIT_RESULT_NONE = 2     /* before each test of the flight */
+    };
+
     BulletGun(const BulletParam &params, int effectId, float damage, float range, float speed,
               HitKind::Id hitKind);
     virtual ~BulletGun();
@@ -101,9 +108,7 @@ class BulletGun : public BulletBase {
     /* 0x3C */ int m_state; /* a State */
     /* 0x40 */ float m_range;
     /* 0x44 */ float m_speed;
-    /* 2 before each test of the flight, 1 when the attack has stopped the bullet; nothing reads it.
-     * An enumeration in the original, as HitKind is (SLUS-21261, 0x3120F4). */
-    /* 0x48 */ int m_hitResult;
+    /* 0x48 */ HitResult m_hitResult; /* nothing reads it */
     /* 0x4C */ HitKind::Id m_hitKind;
     /* 0x50 */ boost::shared_ptr<SonicteamUSA::System::CharaColli::CharaColliAttack> m_attack;
     /* 0x58 */ boost::weak_ptr<Effect::System::EffectElement> m_effect;

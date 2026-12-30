@@ -81,7 +81,7 @@ void BulletGun::Update(float dt) {
 void BulletGun::UpdateFly(float dt) {
     Weapon::Bullet::BulletPosition next(AdvanceMotion(m_motion, dt));
     m_distance += Distance(next.position, m_motion.position);
-    m_hitResult = 2;
+    m_hitResult = HIT_RESULT_NONE;
 
     BulletHit hit(TestHit(m_cullingGroup, &m_motion.position, &next.position, m_attack));
     if (hit.m_isHit) {
@@ -154,7 +154,7 @@ void BulletGun::OnHitAfter(AttackCallbackParam &param) {
     case ATTACK_RESULT_DAMAGED:
     case ATTACK_RESULT_DESTROYED:
     case ATTACK_RESULT_BLOCKED:
-        m_hitResult = 1;
+        m_hitResult = HIT_RESULT_STOPPED;
         result->m_isHit = true;
         break;
     case ATTACK_RESULT_IGNORED:

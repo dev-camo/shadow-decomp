@@ -78,7 +78,7 @@ EffectCrash3DParams::EffectCrash3DParams() {
     position.Clear();
     rotation.Clear();
     speed = 0.0f;
-    type = 0;
+    type = EFF_CRASH3D_TYPE_0;
     radius = 0.0f;
     groundY = 0.0f;
     clumps = 0;
@@ -136,8 +136,8 @@ EffectCrash3DRParams::EffectCrash3DRParams() {
     velocity.Clear();
     scale.x = scale.y = scale.z = 1.0f;
     speed = 0.0f;
-    field_0x38 = 0;
-    field_0x3C = 0.0f;
+    type = EFF_CRASH3D_TYPE_0;
+    radius = 0.0f;
     groundY = 0.0f;
     clump = 0;
     lightNum = 0;
@@ -157,8 +157,8 @@ EffectCrash3DRParams::EffectCrash3DRParams(boost::shared_ptr<CharInfo> charInfo)
     velocity.Clear();
     scale.x = scale.y = scale.z = 1.0f;
     speed = 0.0f;
-    field_0x38 = 0;
-    field_0x3C = 0.0f;
+    type = EFF_CRASH3D_TYPE_0;
+    radius = 0.0f;
     groundY = charInfo->m_position.y;
     clump = 0;
     lightNum = 0;
@@ -237,17 +237,17 @@ void TObjEffCrash3D::Update(float) {
     }
 }
 
-/* Starts the piece with a random spin. For type 0 and type 1 it gives the piece a random rotation
- * and moves it to (0, radius, 0) in a frame at the origin that is turned about y by the rotation's
- * y and then about y and about x by random angles (the two types use different ranges); any other
- * type keeps the rotation and stays at the origin. The velocity points away from the origin with
- * length speed (zero at the origin). Then it clones clump, puts the clone in its world and passes
- * lightNum to objRpClumpForAllAtomicsToSetRenderCallbackToUseLight for it; without a clone the task
- * finishes at once. */
+/* Starts the piece with a random spin. For the two types it gives the piece a random rotation and
+ * moves it to (0, radius, 0) in a frame at the origin that is turned about y by the rotation's y
+ * and then about y and about x by random angles (the types use different ranges); any other value
+ * keeps the rotation and stays at the origin. The velocity points away from the origin with length
+ * speed (zero at the origin). Then it clones clump, puts the clone in its world and passes lightNum
+ * to objRpClumpForAllAtomicsToSetRenderCallbackToUseLight for it; without a clone the task finishes
+ * at once. */
 TObjEffCrash3DChildObj::TObjEffCrash3DChildObj(Task *parent, const Vector3 *origin,
                                                const Vector3 *rotation, float speed, RpClump *clump,
-                                               int type, float radius, float groundY, s16 lightNum,
-                                               RotateOrder rotateOrder)
+                                               ENUM_EFF_CRASH3D_TYPE type, float radius,
+                                               float groundY, s16 lightNum, RotateOrder rotateOrder)
     : Task(parent) {
     m_name = s_name;
     m_position = *origin;
@@ -265,7 +265,7 @@ TObjEffCrash3DChildObj::TObjEffCrash3DChildObj(Task *parent, const Vector3 *orig
     m_angularVelocity.z = 0.05f * (random - 0.5f) * (g_pi / 180.0f);
 
     switch (type) {
-    case 1: {
+    case EFF_CRASH3D_TYPE_1: {
         random = s_random->NextFloat();
         m_rotation.x = 90.0f * (36.0f * (2.0f * (random - 0.5f))) * (g_pi / 180.0f);
         random = s_random->NextFloat();
@@ -288,7 +288,7 @@ TObjEffCrash3DChildObj::TObjEffCrash3DChildObj(Task *parent, const Vector3 *orig
         m_position = matrix * offset;
         break;
     }
-    case 0: {
+    case EFF_CRASH3D_TYPE_0: {
         random = s_random->NextFloat();
         m_rotation.x = 360.0f * (2.0f * (random - 0.5f)) * (g_pi / 180.0f);
         random = s_random->NextFloat();
@@ -310,7 +310,7 @@ TObjEffCrash3DChildObj::TObjEffCrash3DChildObj(Task *parent, const Vector3 *orig
     float length = direction.Length();
     direction *= length > 0.0f ? speed / length : 0.0f;
     m_velocity = direction;
-    m_state = 1;
+    m_state = STATE_MOVING;
 
     m_clump = RpClumpClone(clump);
     if (m_clump == 0) {
@@ -364,9 +364,9 @@ void TObjEffCrash3DChildObj::SetPosition() {
 }
 
 /* Moves and spins the piece with drag and gravity. At m_groundY it bounces back up, and below a
- * vertical speed of 0.445 it stops bouncing and spinning. Once its speed is below 0.01 (state 2),
- * its time is cut to at most s_blinkTime. When the time or field_0x58 runs out it enters state 3,
- * and the next update marks the task finished. */
+ * vertical speed of 0.445 it stops bouncing and spinning. Once its speed is below 0.01 it enters
+ * STATE_STOPPED, and its time is cut to at most s_blinkTime. When the time or field_0x58 runs out
+ * it enters STATE_FINISHED, and the next update marks the task finished. */
 void TObjEffCrash3DChildObj::Update(float) {
     m_position += m_velocity;
     if (m_groundY >= m_position.y) {
@@ -391,22 +391,22 @@ void TObjEffCrash3DChildObj::Update(float) {
     m_angularVelocity *= 0.989f;
 
     switch (m_state) {
-    case 1:
-    case 2:
+    case STATE_MOVING:
+    case STATE_STOPPED:
         m_time--;
-        if (m_state != 2 && std::fabs(m_velocity.Length()) < 0.01f) {
-            m_state = 2;
+        if (m_state != STATE_STOPPED && std::fabs(m_velocity.Length()) < 0.01f) {
+            m_state = STATE_STOPPED;
             if (m_time >= s_blinkTime) {
                 m_time = s_blinkTime;
             }
         }
         if (field_0x58 <= 0.0f || m_time <= 0) {
-            m_state = 3;
+            m_state = STATE_FINISHED;
             m_time = 0;
         }
         SetPosition();
         break;
-    case 3:
+    case STATE_FINISHED:
         Finish();
         break;
     }
@@ -550,7 +550,7 @@ TObjEffCrash3DRChildObj::TObjEffCrash3DRChildObj(Task *parent, const Vector3 *or
     m_scale = *scale;
     m_bounce = bounce;
     m_rotateOrder = rotateOrder;
-    m_state = 1;
+    m_state = STATE_MOVING;
     if (time == 0) {
         float random = s_random->NextFloat();
         m_time = s_moveTime + (int)(random * s_moveTimeRnd);
@@ -646,9 +646,9 @@ void TObjEffCrash3DRChildObj::SetPosition() {
 
 /* As TObjEffCrash3DChildObj::Update, with these differences: the piece meets m_groundY only when
  * m_bounce is set (without it the piece keeps falling); with m_bounce its time is cut to
- * m_blinkTime when it has almost stopped, and without it the piece enters state 2 once its time is
- * down to m_blinkTime; in state 2 its atomic is drawn only when bit 1 of its time is clear; when it
- * enters state 3 its atomic is hidden. */
+ * m_blinkTime when it has almost stopped, and without it the piece enters STATE_BLINKING once its
+ * time is down to m_blinkTime; in STATE_BLINKING its atomic is drawn only when bit 1 of its time is
+ * clear; when it enters STATE_FINISHED its atomic is hidden. */
 void TObjEffCrash3DRChildObj::Update(float) {
     m_position += m_velocity;
     if (m_bounce != 0 && m_groundY >= m_position.y) {
@@ -673,25 +673,25 @@ void TObjEffCrash3DRChildObj::Update(float) {
     m_angularVelocity *= 0.989f;
 
     switch (m_state) {
-    case 1:
-    case 2:
+    case STATE_MOVING:
+    case STATE_BLINKING:
         m_time--;
         if (m_bounce != 0) {
-            if (m_state != 2 && std::fabs(m_velocity.Length()) < 0.01f) {
-                m_state = 2;
+            if (m_state != STATE_BLINKING && std::fabs(m_velocity.Length()) < 0.01f) {
+                m_state = STATE_BLINKING;
                 if (m_time >= m_blinkTime) {
                     m_time = m_blinkTime;
                 }
             }
-        } else if (m_state != 2 && m_time <= m_blinkTime) {
-            m_state = 2;
+        } else if (m_state != STATE_BLINKING && m_time <= m_blinkTime) {
+            m_state = STATE_BLINKING;
         }
         if (field_0x64 <= 0.0f || m_time <= 0) {
-            m_state = 3;
+            m_state = STATE_FINISHED;
             RpAtomicSetFlags(m_atomic, RpAtomicGetFlags(m_atomic) & ~rpATOMICRENDER);
             m_time = 0;
         }
-        if (m_state == 2) {
+        if (m_state == STATE_BLINKING) {
             if (m_time & 2) {
                 RpAtomicSetFlags(m_atomic, RpAtomicGetFlags(m_atomic) & ~rpATOMICRENDER);
             } else {
@@ -700,7 +700,7 @@ void TObjEffCrash3DRChildObj::Update(float) {
         }
         SetPosition();
         break;
-    case 3:
+    case STATE_FINISHED:
         Finish();
         break;
     }

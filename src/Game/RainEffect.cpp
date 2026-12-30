@@ -46,6 +46,9 @@ CHECK_SIZEOF(RainEffectParams, 0xC);
 
 class RainEffect : public Gadget {
   public:
+    /* The values of m_state (names inferred): whether the probe touches the camera's position. */
+    enum State { STATE_OFF = 0, STATE_RAINING = 1 };
+
     RainEffect(Task *parent, SetAdapter *owner);
     virtual ~RainEffect();
     virtual void UpdateBody(float dt);
@@ -74,7 +77,7 @@ class RainEffect : public Gadget {
     /* 0x48 */ boost::shared_ptr<CharaColliBase> m_probe;
     /* 0x50 */ boost::shared_ptr<GadgetModelInfo> m_model;
     /* The names of the members below are inferred. */
-    /* 0x58 */ s32 m_state; /* 1 while the probe touches the camera's position, otherwise 0 */
+    /* 0x58 */ State m_state;
     /* 0x5C */ RainEffectParams m_params;
     /* 0x68 */ float m_timer; /* seconds until the next sound (inferred) */
     /* 0x6C */ AudioLoopHandle m_sound;
@@ -85,7 +88,8 @@ const char *RainEffect::s_name = "RainEffect";
 
 /* The owner must provide the pose and parameters. The model is used immediately and the
  * probe must be live when ResetFromOwner updates it. */
-RainEffect::RainEffect(Task *parent, SetAdapter *owner) : Gadget(parent, owner), m_state(0) {
+RainEffect::RainEffect(Task *parent, SetAdapter *owner)
+    : Gadget(parent, owner), m_state(STATE_OFF) {
     m_name = s_name;
     m_model = CreateGadgetModelInfo(RESOURCE_STAGE_GADGET, "RAINEFFECT.BIN");
     m_model->CreateModel(0, 0);
@@ -117,11 +121,11 @@ void RainEffect::UpdateBody(float dt) {
     Sphere sphere(&CameraManager::Instance()->GetEye(0), 0.0f);
 
     if (CharaColliManagerSingleton::Instance()->IsHit(&sphere, m_probe, 0)) {
-        if (m_state == 0) {
+        if (m_state == STATE_OFF) {
             m_model->Show();
             m_sound = PlayLoop(SE_Z3062_WIND1, this);
             m_timer = RandomRange(3.0f, 6.0f);
-            m_state = 1;
+            m_state = STATE_RAINING;
         } else {
             m_timer -= dt;
 
@@ -132,13 +136,13 @@ void RainEffect::UpdateBody(float dt) {
                 m_timer = RandomRange(3.0f, 6.0f);
             }
         }
-    } else if (m_state == 1) {
+    } else if (m_state == STATE_RAINING) {
         m_model->Hide();
         m_sound.Stop();
-        m_state = 0;
+        m_state = STATE_OFF;
     }
 
-    if (m_state == 1) {
+    if (m_state == STATE_RAINING) {
         UpdateModelMatrix();
     }
 
