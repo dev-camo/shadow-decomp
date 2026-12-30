@@ -24,6 +24,8 @@ class EffectParticleExecUnit {
     virtual ~EffectParticleExecUnit();
 
     void ParseCommands();
+    /* Member function in the North American Xbox release (0x390860); name inferred. */
+    void UpdateCommands(float deltaTime);
 
     /* The node allocation and constructor-cleanup paths use the allocator's current pool. */
     static void *operator new(size_t size) throw() {
@@ -86,6 +88,10 @@ class EffectParticle : public EffectElement {
     /* 0x130 */ EffectCommandExec *m_commandTail;
     /* 0x134 */ EffectPool *m_commandPool;
     /* 0x138 */ EffectPool *m_particlePool;
+
+  private:
+    /* Member function in the North American Xbox release (0x391770); name inferred. */
+    void UpdateCommands(float deltaTime);
 };
 CHECK_SIZEOF(EffectParticle, 0x13C);
 
