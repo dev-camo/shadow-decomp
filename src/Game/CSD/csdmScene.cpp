@@ -269,7 +269,7 @@ void CScene::Update(f32 step) {
 
     if (m_paused == 0) {
         m_lastFrame = m_frame;
-        m_frame += step * (m_speed * GetData()->frameRate);
+        m_frame += m_speed * GetData()->frameRate * step;
         if (m_frame > m_endFrame) {
             m_frame = m_endFrame;
         } else if (m_frame < m_startFrame) {
