@@ -55,11 +55,9 @@ CHECK_SIZEOF(EnemyAttackParams, 0x18);
  * object stops calling back. The callbacks are bound to a raw this: the EnemyAttack must stay alive
  * and at one address for every call they get, including calls after a release while another owner
  * still holds the attack object. It is not copyable (a copy would share the probe and the callbacks
- * bound to the original); the user at 0x802ABE8C embeds one at 0x2A8 of its object. */
+ * bound to the original). In USA (GUPE8P), BkChaos constructs one at +0x2A8 (0x802B0C50). */
 class EnemyAttack {
   public:
-    /* Leaves m_requested uninitialised, as the original does: a Request must come before the
-     * first Update unless the storage is known to be zeroed. */
     EnemyAttack();
     ~EnemyAttack();
 
