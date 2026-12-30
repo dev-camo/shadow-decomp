@@ -37,10 +37,10 @@ using Chao::CSD::RCPtr;
  *   passed to the number displays as it is.
  * - The draw callback holds the raw `this`: the layer must not draw after the object is destroyed,
  *   so nothing else may keep the layer drawing once m_layer is released.
- * - In matching builds, the constructor leaves the windows' field_0x14 unset, as the original does:
- *   Update reads it to add the frame time, so it can be read before UpdateWindow first resets it.
- *   Portable builds initialize both field_0x14 timers to 0.0f. No other code uses the accumulated
- *   value.
+ * - In matching builds, the constructor leaves the windows' pausedTime unset, as the original does:
+ *   Update reads both to add the frame time (even in single-player mode, where only m_windows[0]
+ *   reaches UpdateWindow), so it can be read before UpdateWindow first resets it. Portable builds
+ *   initialize both pausedTime timers to 0.0f. No other code uses the accumulated value.
  * - Update and the draw callback require a live StageStatus::Instance(). In two-player play both
  *   projects must be non-null; otherwise player 0 and project 0 are used. Update reads the window
  *   scenes "Weapon" and "Car_BCom" only after checking them, but the scenes "CarMeter" and the
@@ -91,9 +91,10 @@ class TGiCommandWindowImpl {
          * constructor fills both in one loop). */
         /* 0x00 */ Patterns patterns[2];
         /* 0x10 */ bool open;
-        /* Set to 0 while the window scene plays; Update adds the frame time to it. No other code
-         * uses the accumulated value. */
-        /* 0x14 */ float field_0x14;
+        /* Frame time accumulated in Update for both windows (even in single-player mode, where only
+         * m_windows[0] reaches UpdateWindow); UpdateWindow resets it to 0 while the "Window" scene
+         * is missing or playing. No other code uses the accumulated value. */
+        /* 0x14 */ float pausedTime;
     };
 
     TGiCommandWindowImpl();
@@ -132,13 +133,13 @@ TGiCommandWindowImpl::TGiCommandWindowImpl() {
             m_windows[i].patterns[j].button = BUTTON_NONE;
         }
         m_windows[i].open = false;
-        //! @bug The constructor leaves both windows' field_0x14 uninitialized (no +0x24 or +0x3C
+        //! @bug The constructor leaves both windows' pausedTime uninitialized (no +0x24 or +0x3C
         //! store in USA (GUPE8P) 0x801FF47C, Japan (GUPJ8P) 0x801FF798, or PAL (GUPP8P)
         //! 0x801FF78C), and Update reads and adds dt to both on the first frame (USA 0x801FEC04,
         //! Japan 0x801FEF20, PAL 0x801FEF14) before UpdateWindow can clear them. Portable builds
-        //! initialize field_0x14 to 0.0f.
+        //! initialize pausedTime to 0.0f.
 #ifndef SHADOW_MATCHING
-        m_windows[i].field_0x14 = 0.0f;
+        m_windows[i].pausedTime = 0.0f;
 #endif
     }
 
@@ -205,8 +206,8 @@ void TGiCommandWindowImpl::InitScenes(CProject *project) {
 }
 
 void TGiCommandWindowImpl::Update(float dt) {
-    m_windows[0].field_0x14 += dt;
-    m_windows[1].field_0x14 += dt;
+    m_windows[0].pausedTime += dt;
+    m_windows[1].pausedTime += dt;
 
     if (g_gameState.currentStage.isTwoPlayer) {
         UpdateWindow(m_projects[1], StageStatus::Instance()->GetPlayer(0), &m_windows[0]);
@@ -362,7 +363,7 @@ void TGiCommandWindowImpl::UpdateWindow(CProject *project, PlayerStageStatus *pl
 
     scene = project->GetScene("Window");
     if (!scene || !scene->IsPaused()) {
-        window->field_0x14 = 0.0f;
+        window->pausedTime = 0.0f;
         return;
     }
 

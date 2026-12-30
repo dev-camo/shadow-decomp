@@ -17,7 +17,7 @@ class BossRootTask : public Task {
   public:
     /* Stores owner in m_owner and registers the task with it (SetAdapter::AttachTask) only when
      * owner is not null; when it is null, the constructor does not write m_owner. */
-    BossRootTask(Task *parent, SetAdapter *owner, bool flag, BossVarParam *varParam);
+    BossRootTask(Task *parent, SetAdapter *owner, bool startInWait, BossVarParam *varParam);
     /* When m_owner is not null, releases the task from it (SetAdapter::DetachTask) and clears
      * m_owner. */
     virtual ~BossRootTask();
@@ -45,7 +45,10 @@ class BossRootTask : public Task {
     /* 0x28 */ SetAdapter *m_owner;
     /* 0x2C */ BossVarParam *m_param;
     /* 0x30 */ bool m_initialized; /* name inferred */
-    /* 0x31 */ bool field_0x31;    /* the constructor's flag */
+    /* Copied from the constructor's startInWait (name inferred); derived bosses' Init starts in
+     * MODE_WAIT when set (and sets m_battleActive = 1 in EggMeca310, EggMeca411 and EggMeca511)
+     * and in MODE_START otherwise. All nine recovered Create hooks pass false. */
+    /* 0x31 */ bool m_startInWait;
 };
 CHECK_SIZEOF(BossRootTask, 0x38);
 

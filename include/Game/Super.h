@@ -13,8 +13,8 @@ namespace Behavior {
 /* Player::Behavior::Super (class name from RTTI, with Player::Behavior::Behavior as its base): the
  * player behaviour. In STATE_WAIT_LOADED each update calls UpdateWaitLoaded, which changes to
  * STATE_ACTIVE once CharacterResourceManager::IsLoaded returns true for KIND_SUPER_SHADOW; in
- * STATE_ACTIVE each update calls UpdateActive. The fn_ and field_ names are placeholders; the other
- * member, method and parameter names and the pointer spellings are inferred. */
+ * STATE_ACTIVE each update calls UpdateActive. The member, method and parameter names and the
+ * pointer spellings are inferred. */
 class Super : public Behavior {
   public:
     /* The PS2 release (SLUS-21261) keeps the state in one byte (0x5EDADC), so it is an enumeration.
@@ -26,7 +26,7 @@ class Super : public Behavior {
     /* Returns true. */
     virtual bool CanInitialize(Type::Id previousId, const InitializeArgs &args);
     /* Calls CharacterResourceManager::AddRef for KIND_SUPER_SHADOW, sets the abilities
-     * HomingAttack, UseWeapon and WaitTalking, clears m_accel and field_0x28 and sets
+     * HomingAttack, UseWeapon and WaitTalking, clears m_accel and m_turnRate and sets
      * STATE_WAIT_LOADED. */
     virtual void Initialize(Type::Id previousId, const InitializeArgs &args);
     /* Calls CharacterResourceManager::Release for KIND_SUPER_SHADOW and resets the abilities
@@ -70,7 +70,9 @@ class Super : public Behavior {
      * increments it. */
     /* 0x20 */ int m_subState;
     /* 0x24 */ float m_accel;
-    /* 0x28 */ float field_0x28;
+    /* Multiplied by dt and passed as the rate to TurnToDirection (15 while ParallelMove is set) or
+     * TurnToMoveDirection (4 at speeds up to 150, 2 above 300, linear in between). */
+    /* 0x28 */ float m_turnRate;
 };
 CHECK_SIZEOF(Super, 0x2C);
 

@@ -72,7 +72,10 @@ class ElecCircuitEntrance : public Gadget {
     /* 0x30 */ boost::shared_ptr<GadgetCharInfo> m_charInfo;
     /* 0x38 */ u8 m_comId; /* the owner's com id (SetAdapter::GetComId) */
     /* 0x3C */ boost::shared_ptr<GadgetCharCollision> m_charCollision;
-    /* 0x44 */ boost::weak_ptr<CharInfo> field_0x44;
+    /* Last qualifying player stored when touching the entrance while already in an electric
+     * circuit (name inferred): OnHitChar ignores the currently stored player, overwrites it when
+     * another qualifying player hits, and OnCollisionEnd clears the last live pointer. */
+    /* 0x44 */ boost::weak_ptr<CharInfo> m_ignoredPlayer;
     /* 0x4C */ u32 field_0x4C;
 };
 CHECK_SIZEOF(ElecCircuitEntrance, 0x50);
@@ -84,16 +87,16 @@ const char *ElecCircuitEntrance::s_name = "ElecCircuitEntrance";
 static Angle3 s_probeRotation(0.5f * g_pi, 0.0f, 0.0f);
 
 /* The touch of a player itself (ID_PLAYER), not of its option or vehicle (name inferred). A player
- * that field_0x44 holds is ignored, and one that is in an electric circuit is only stored there.
- * Any other player is sent into the circuit along the path nearest to the gadget
+ * that m_ignoredPlayer holds is ignored, and one that is in an electric circuit is only stored
+ * there. Any other player is sent into the circuit along the path nearest to the gadget
  * (Player::ElectricCircuitCommand), and the switch of the gadget's com id is turned on; without a
  * path nothing happens. */
 static void OnHitChar(boost::shared_ptr<CharInfo> hit, void *arg) {
     ElecCircuitEntranceHitContext *context = static_cast<ElecCircuitEntranceHitContext *>(arg);
 
     if (hit.get() != 0 && context != 0 && hit->GetId() == CharInfo::ID_PLAYER) {
-        if (!context->m_owner->field_0x44.expired()) {
-            boost::shared_ptr<CharInfo> current(context->m_owner->field_0x44);
+        if (!context->m_owner->m_ignoredPlayer.expired()) {
+            boost::shared_ptr<CharInfo> current(context->m_owner->m_ignoredPlayer);
 
             if (current == hit) {
                 return;
@@ -101,7 +104,7 @@ static void OnHitChar(boost::shared_ptr<CharInfo> hit, void *arg) {
         }
 
         if (IsPlayerInElectricCircuit(hit)) {
-            context->m_owner->field_0x44 = hit;
+            context->m_owner->m_ignoredPlayer = hit;
             return;
         }
 
@@ -189,11 +192,11 @@ void ElecCircuitEntrance::OnCollision(ColliDetectArgs &args) {
 }
 
 void ElecCircuitEntrance::OnCollisionEnd(ColliDetectArgs &args) {
-    if (!field_0x44.expired()) {
-        boost::shared_ptr<CharInfo> current(field_0x44);
+    if (!m_ignoredPlayer.expired()) {
+        boost::shared_ptr<CharInfo> current(m_ignoredPlayer);
 
         if (current.get() != 0) {
-            field_0x44.reset();
+            m_ignoredPlayer.reset();
         }
     }
 }

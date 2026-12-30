@@ -66,8 +66,8 @@ void BlackDoom::Finalize() {
     g_bossEffectLaunchInfo.reset();
 }
 
-BlackDoom::BlackDoom(Task *parent, SetAdapter *owner, bool flag)
-    : BossRootTask(parent, owner, flag, &m_varParam) {}
+BlackDoom::BlackDoom(Task *parent, SetAdapter *owner, bool startInWait)
+    : BossRootTask(parent, owner, startInWait, &m_varParam) {}
 
 void BlackDoom::Create(SetAdapter *owner) {
     new BlackDoom(TaskManager::Instance()->GetTaskRoot(TaskRoot::Enemy), owner, false);
@@ -133,7 +133,7 @@ void BlackDoom::Init() {
     m_varParam.AddCtrlUnit(new BlackDoomCtrlUnit_DispEye(&m_varParam));
     m_varParam.AddCtrlUnit(new BlackDoomCtrlUnit_DispAura(&m_varParam));
 
-    if (field_0x31) {
+    if (m_startInWait) {
         m_varParam.m_nextMode = BlackDoomCtrlUnit::MODE_WAIT;
     } else {
         m_varParam.m_nextMode = BlackDoomCtrlUnit::MODE_START;

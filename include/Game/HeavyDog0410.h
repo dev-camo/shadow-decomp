@@ -11,8 +11,8 @@ class SetAdapter;
  * type "HEAVY_DOG_0410". It owns its variables, a HeavyDog0410VarParam. */
 class HeavyDog0410 : public BossRootTask {
   public:
-    HeavyDog0410(Task *parent, SetAdapter *owner, bool flag)
-        : BossRootTask(parent, owner, flag, &m_varParam) {}
+    HeavyDog0410(Task *parent, SetAdapter *owner, bool startInWait)
+        : BossRootTask(parent, owner, startInWait, &m_varParam) {}
     virtual ~HeavyDog0410();
     virtual void Init();
 

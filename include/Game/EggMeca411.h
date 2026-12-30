@@ -11,7 +11,7 @@ class SetAdapter;
  * "EGG_MECA_0411". It owns its variables, an EggMecaVarParam. */
 class EggMeca411 : public BossRootTask {
   public:
-    EggMeca411(Task *parent, SetAdapter *owner, bool flag);
+    EggMeca411(Task *parent, SetAdapter *owner, bool startInWait);
     virtual ~EggMeca411();
     virtual void Init();
 

@@ -39,8 +39,8 @@ void DevilDoom::Finalize() {
     g_bossEffectLaunchInfo.reset();
 }
 
-DevilDoom::DevilDoom(Task *parent, SetAdapter *owner, bool flag)
-    : BossRootTask(parent, owner, flag, &m_varParam) {}
+DevilDoom::DevilDoom(Task *parent, SetAdapter *owner, bool startInWait)
+    : BossRootTask(parent, owner, startInWait, &m_varParam) {}
 
 void DevilDoom::Create(SetAdapter *owner) {
     new DevilDoom(TaskManager::Instance()->GetTaskRoot(TaskRoot::Enemy), owner, false);
@@ -124,7 +124,7 @@ void DevilDoom::Init() {
     m_varParam.AddCtrlUnit(new DevilDoomCtrlUnit_CheckMotionAttribute(&m_varParam));
     m_varParam.AddCtrlUnit(new DevilDoomCtrlUnit_AdjustTarget(&m_varParam));
 
-    if (field_0x31) {
+    if (m_startInWait) {
         m_varParam.m_nextMode = DevilDoomModeCtrlUnit::MODE_WAIT;
     } else {
         m_varParam.m_nextMode = DevilDoomModeCtrlUnit::MODE_START;

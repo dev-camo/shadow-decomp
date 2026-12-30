@@ -81,7 +81,7 @@ EggLastMech::EggLastMech(Task *task)
     m_player = PlayerManager::Instance()->GetPlayer(g_player1Id);
     m_hasTakenDamage = false;
     m_slotSelectedThisFrame = false;
-    field_0x114 = 0.0f;
+    m_hitCancelTimer = 0.0f;
 }
 
 EggLastMech::~EggLastMech() {
@@ -176,8 +176,8 @@ void EggLastMech::Update(float dt) {
     m_timer.Update(GetDeltaTime());
     /* Compared in the assignment: as a separate statement the field is loaded again for the test
      * (one more instruction than the original). */
-    if ((field_0x114 -= dt) < 0.0f) {
-        field_0x114 = 0.0f;
+    if ((m_hitCancelTimer -= dt) < 0.0f) {
+        m_hitCancelTimer = 0.0f;
     }
     if (m_arenaGrid != 0) {
         m_arenaGrid->Update();
@@ -354,13 +354,13 @@ void EggLastMech::InitCollision() {
 }
 
 /* Locks the owner (m_owner) of the attack object that param.m_attacker locks to (that lock is used
- * without a test). When the owner still exists, sets param.m_isCancelled if field_0x114 > 0 and the
- * owner's category is CATEGORY_PLAYER, and stores param.m_point minus the owner's position in
- * param.m_direction; otherwise zeroes param.m_direction (Vector3::Clear). */
+ * without a test). When the owner still exists, sets param.m_isCancelled if m_hitCancelTimer > 0
+ * and the owner's category is CATEGORY_PLAYER, and stores param.m_point minus the owner's position
+ * in param.m_direction; otherwise zeroes param.m_direction (Vector3::Clear). */
 void EggLastMech::OnHitBefore(AttackCallbackParam &param) {
     boost::shared_ptr<CharInfo> owner = param.m_attacker.lock()->m_owner.lock();
     if (owner) {
-        if (field_0x114 > 0.0f && owner->GetCategory() == CharInfo::CATEGORY_PLAYER) {
+        if (m_hitCancelTimer > 0.0f && owner->GetCategory() == CharInfo::CATEGORY_PLAYER) {
             param.m_isCancelled = true;
         }
         param.m_direction = param.m_point - owner->m_position;
