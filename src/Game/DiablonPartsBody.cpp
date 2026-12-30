@@ -85,8 +85,8 @@ Body::Body(PartsBase *parent, const boost::shared_ptr<Diablon> &diablon, Matrix3
     : ModelBase(parent, "Body", diablon, &s_modelDesc, rootMatrix) {
     field_0x1C = 1;
     CreateHead(this, diablon, GetFrameMatrix(0), GetFrameMatrix(6));
-    CreateChargeMeter0(this, diablon, GetFrameMatrix(1));
-    CreateChargeMeter1(this, diablon, GetFrameMatrix(2));
+    CreateLeftChargeMeter(this, diablon, GetFrameMatrix(1));
+    CreateRightChargeMeter(this, diablon, GetFrameMatrix(2));
     CreateShoulder(this, diablon, GetFrameMatrix(3));
     CreateShoulder(this, diablon, GetFrameMatrix(4));
     CreateCharge(this, diablon, GetFrameMatrix(7));
