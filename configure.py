@@ -330,7 +330,7 @@ cflags_guarded = (
 # Matching workaround: the cflags_library counterpart of cflags_guarded. The matrix functions index
 # each row on its own in portable builds. The control of motions saves all ratios before it
 # overrides any of them, and gives its blended values a start value. The reversal of 32-bit values
-# copies bytes.
+# and the half-float conversion copy bytes.
 cflags_library_guarded = (
     cflags_library if config.non_matching else [*cflags_library, "-DSHADOW_MATCHING"]
 )
@@ -344,7 +344,6 @@ cflags_library_guarded = (
 # The GameCube effect writer clears the padding byte at the end of its configuration header.
 # The delta morph pipeline packs only morphed streams into the portable vertex buffer.
 # The line reader uses memmove for overlapping ranges in portable builds.
-# The half-float conversion uses byte copies in portable builds.
 # The packer of single pixels stores 0 for the raster formats that it does not support.
 # Revisit if a common form reproduces the original bytes.
 cflags_game_guarded = (
@@ -2062,20 +2061,7 @@ config.libs = [
                     "-inline auto,level=1,deferred",
                 ],
             ),
-            # Reading of animation curves. The flags follow the library code; with level=1 the key
-            # reader must be a macro.
-            Object(
-                Matching,
-                "Game/fn_80413B30.c",
-                cflags=cflags_game_guarded,
-                extra_cflags=[
-                    "-Cpp_exceptions on",
-                    "-O4,s",
-                    "-use_lmw_stmw on",
-                    "-str reuse,readonly",
-                    "-inline auto,level=1",
-                ],
-            ),
+            Object(Matching, "Game/MotionCurve.cpp", cflags=cflags_library_guarded),
             # The control of motions. Ten of its functions reach the work arrays through one base
             # register, which the compiler does only for arrays of the same file.
             Object(Matching, "Game/MotionControl.cpp", cflags=cflags_library_guarded),
