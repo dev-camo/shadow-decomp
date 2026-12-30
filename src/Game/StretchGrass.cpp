@@ -115,7 +115,7 @@ static void CatchOrLaunchChar(boost::shared_ptr<CharInfo> hit, void *arg) {
     if (context->m_state->m_mode == StretchGrass::StretchGrassState::MODE_WAITING) {
         context->m_state->m_mode = StretchGrass::StretchGrassState::MODE_STRETCHING;
         context->m_state->m_speed = 0.063f;
-        context->m_state->field_0x28 = 0;
+        context->m_state->m_released = false;
         s_activeState = context->m_state;
         hit->ReceiveCommand(new Player::StartExternalControlCommand(
             boost::weak_ptr<CharInfo>(context->m_charInfo), context->m_launchPosition,
@@ -127,7 +127,7 @@ static void CatchOrLaunchChar(boost::shared_ptr<CharInfo> hit, void *arg) {
         /* Stretching or holding: the grass already carries a character. The original tests these
          * two modes before MODE_SPRINGING_BACK although nothing happens for them. */
     } else if (context->m_state->m_mode == StretchGrass::StretchGrassState::MODE_SPRINGING_BACK &&
-               !context->m_state->field_0x28) {
+               !context->m_state->m_released) {
         hit->ReceiveCommand(new Player::IgnoreInputCommand(Player::IgnoreInputCommand::KIND_INPUT,
                                                            context->m_params->sec));
         hit->ReceiveCommand(new ClrVelocityCommand(4));
@@ -165,7 +165,7 @@ static void CatchOrLaunchChar(boost::shared_ptr<CharInfo> hit, void *arg) {
 
         GadgetUtility::StartVibration(boost::weak_ptr<CharInfo>(hit), 5);
 
-        context->m_state->field_0x28 = 1;
+        context->m_state->m_released = true;
     }
 }
 
@@ -252,7 +252,7 @@ void SetStretchGrass::UpdateBody(float dt) {
     case StretchGrassState::MODE_HOLDING:
         m_state.m_timer -= dt;
         /* The original keeps both arms, each with its own sound call and mode store. */
-        if (m_state.field_0x28) {
+        if (m_state.m_released) {
             AudioManager::Instance()->Play(SE_Z5050_GRASSCONTRACTION, 0, 0);
             m_state.m_mode = StretchGrassState::MODE_SPRINGING_BACK;
         } else if (m_state.m_timer <= 0.0f) {
@@ -391,7 +391,7 @@ void SetStretchGrass::OnDraw(RednerDrawArgs &args) {
 void SetStretchGrass::OnCommand(CharCommand &command) {
     switch (command.m_type) {
     case CharCommand::TYPE_LEAVE:
-        m_state.field_0x28 = 1;
+        m_state.m_released = true;
         break;
     }
 }

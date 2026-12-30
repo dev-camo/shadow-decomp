@@ -109,36 +109,35 @@ static void OnCollision(CommandCollision::Args &args) {
                 switch (params->m_type) {
                 case TYPE_MOVE:
                     charInfo->ReceiveCommand(
-                        new GadgetCommand::MoveStartCommand(params->field_0x10, 4));
+                        new GadgetCommand::MoveStartCommand(params->m_time, 4));
                     break;
 
                 case TYPE_STOP:
-                    charInfo->ReceiveCommand(
-                        new GadgetCommand::MoveEndCommand(params->field_0x10, 4));
+                    charInfo->ReceiveCommand(new GadgetCommand::MoveEndCommand(params->m_time, 4));
                     break;
 
                 case TYPE_RIGHT_GUN_ATTACK:
                     charInfo->ReceiveCommand(new GadgetCommand::AttackStartCommand(
-                        GadgetCommand::AttackStartCommand::KIND_RIGHT_GUN, params->field_0x10,
-                        params->field_0x14, 4));
+                        GadgetCommand::AttackStartCommand::KIND_RIGHT_GUN, params->m_time,
+                        params->m_value, 4));
                     break;
 
                 case TYPE_LEFT_GUN_ATTACK:
                     charInfo->ReceiveCommand(new GadgetCommand::AttackStartCommand(
-                        GadgetCommand::AttackStartCommand::KIND_LEFT_GUN, params->field_0x10,
-                        params->field_0x14, 4));
+                        GadgetCommand::AttackStartCommand::KIND_LEFT_GUN, params->m_time,
+                        params->m_value, 4));
                     break;
 
                 case TYPE_BOMB_ATTACK:
                     charInfo->ReceiveCommand(new GadgetCommand::AttackStartCommand(
-                        GadgetCommand::AttackStartCommand::KIND_BOMB, params->field_0x10,
-                        params->field_0x14, 4));
+                        GadgetCommand::AttackStartCommand::KIND_BOMB, params->m_time,
+                        params->m_value, 4));
                     break;
 
                 case TYPE_FAN_ATTACK:
                     charInfo->ReceiveCommand(new GadgetCommand::AttackStartCommand(
-                        GadgetCommand::AttackStartCommand::KIND_FAN, params->field_0x10,
-                        params->field_0x14, 4));
+                        GadgetCommand::AttackStartCommand::KIND_FAN, params->m_time,
+                        params->m_value, 4));
                     break;
 
                 case TYPE_STOP_ATTACK:
@@ -147,15 +146,16 @@ static void OnCollision(CommandCollision::Args &args) {
 
                 case TYPE_ACCELERATE:
                     charInfo->ReceiveCommand(
-                        new AccelerateCommand(Vector3(params->field_0x14, 0.0f, 0.0f), 4));
+                        new AccelerateCommand(Vector3(params->m_value, 0.0f, 0.0f), 4));
                     break;
 
                 case TYPE_SET_POS: {
-                    /* Stored member by member before the allocation, as in BKTankColi.cpp. */
+                    /* A route and a place on it from 0 to 1. Stored member by member before the
+                     * allocation, as in BKTankColi.cpp. */
                     Vector3 position;
 
-                    position.x = params->field_0x10;
-                    position.y = params->field_0x14;
+                    position.x = params->m_time;
+                    position.y = params->m_value;
                     position.z = 0.0f;
 
                     charInfo->ReceiveCommand(new SetPositionCommand(position, 4));

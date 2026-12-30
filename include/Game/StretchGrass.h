@@ -35,7 +35,7 @@ CHECK_SIZEOF(StretchGrassParams, 0x14);
 struct StretchGrassState {
     StretchGrassState()
         : m_mode(MODE_NEW), m_stretch(0.0f), m_speed(0.0f), m_position(0.0f, 0.0f, 0.0f),
-          m_timer(0.0f), field_0x28(0) {}
+          m_timer(0.0f), m_released(false) {}
 
     /* The values of m_mode (names inferred from the code that sets each value): MODE_NEW after
      * construction, MODE_WAITING for a character, MODE_STRETCHING with a character on it,
@@ -56,9 +56,10 @@ struct StretchGrassState {
     /* 0x0C */ Vector3 m_position;
     /* 0x18 */ Angle3 m_rotation; /* radians */
     /* 0x24 */ float m_timer;     /* counts the "charge" time down while the grass is held */
-    /* Cleared when a character starts the stretch, set when the grass launches it or receives a
-     * LeaveCommand; while it is set the grass stops holding and launches nobody else. */
-    /* 0x28 */ u8 field_0x28;
+    /* The character that the grass caught is not on it any more (name inferred): the grass has
+     * launched it or has received a LeaveCommand. A released grass stops holding and launches
+     * nobody. */
+    /* 0x28 */ bool m_released;
 };
 CHECK_SIZEOF(StretchGrassState, 0x2C);
 

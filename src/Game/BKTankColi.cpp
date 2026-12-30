@@ -70,11 +70,11 @@ void Finalize() {}
  * with ID_BK_TANK_CONTROLLER (that of a BKTankController::Controller). When there is such an entry
  * and its character info still exists, it sends that one a command chosen by the parameter "type":
  * TYPE_MOVE a GadgetCommand::MoveStartCommand and TYPE_STOP a GadgetCommand::MoveEndCommand with
- * the fifth parameter, TYPE_SPEED an AccelerateCommand with the vector (sixth parameter, 0, fifth
- * parameter) and TYPE_SET_POS a SetPositionCommand with the vector (fifth parameter, sixth
- * parameter, 0); other types send nothing. Whether or not a command was sent, it then sets
- * CommandCollision::FLAG_TRIGGERED in the CommandCollision's flags, and the CommandCollision does
- * not call it while that bit is set. Without such a touch it does nothing. */
+ * m_time, TYPE_SPEED an AccelerateCommand with the vector (m_value, 0, m_time) and TYPE_SET_POS a
+ * SetPositionCommand with the vector (m_time, m_value, 0), which the controller reads as a route
+ * and a place on it from 0 to 1; other types send nothing. Whether or not a command was sent, it
+ * then sets CommandCollision::FLAG_TRIGGERED in the CommandCollision's flags, and the
+ * CommandCollision does not call it while that bit is set. Without such a touch it does nothing. */
 static void OnCollision(CommandCollision::Args &args) {
     ColliDetectArgs *detectArgs = args.m_detectArgs;
     CommandCollision::Params *params = args.m_params;
@@ -96,26 +96,25 @@ static void OnCollision(CommandCollision::Args &args) {
                 switch (params->m_type) {
                 case TYPE_MOVE:
                     charInfo->ReceiveCommand(
-                        new GadgetCommand::MoveStartCommand(params->field_0x10, 4));
+                        new GadgetCommand::MoveStartCommand(params->m_time, 4));
                     break;
 
                 case TYPE_STOP:
-                    charInfo->ReceiveCommand(
-                        new GadgetCommand::MoveEndCommand(params->field_0x10, 4));
+                    charInfo->ReceiveCommand(new GadgetCommand::MoveEndCommand(params->m_time, 4));
                     break;
 
                 case TYPE_SPEED:
-                    charInfo->ReceiveCommand(new AccelerateCommand(
-                        Vector3(params->field_0x14, 0.0f, params->field_0x10), 4));
+                    charInfo->ReceiveCommand(
+                        new AccelerateCommand(Vector3(params->m_value, 0.0f, params->m_time), 4));
                     break;
 
                 case TYPE_SET_POS: {
-                    /* Stored member by member: the original stores x before it reads the sixth
-                     * parameter (0x80321234-0x8032124C). */
+                    /* Stored member by member: the original stores x before it reads m_value
+                     * (0x80321234-0x8032124C). */
                     Vector3 position;
 
-                    position.x = params->field_0x10;
-                    position.y = params->field_0x14;
+                    position.x = params->m_time;
+                    position.y = params->m_value;
                     position.z = 0.0f;
 
                     charInfo->ReceiveCommand(new SetPositionCommand(position, 4));

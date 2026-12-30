@@ -283,8 +283,8 @@ void SavePoint::OnCollision(ColliDetectArgs &args) {
 }
 
 void SavePoint::OnSelect(SavePointSelect::Args &args) {
-    if (args.field_0x0 != -1) {
-        Vector3 position = StageStatus::Instance()->m_savePoints.GetPosition(args.field_0x0, 0);
+    if (args.savePointId != -1) {
+        Vector3 position = StageStatus::Instance()->m_savePoints.GetPosition(args.savePointId, 0);
         boost::weak_ptr<CharInfo> player = PlayerManager::Instance()->GetPlayer(g_player1Id);
 
         if (boost::shared_ptr<CharInfo> info = player.lock()) {
