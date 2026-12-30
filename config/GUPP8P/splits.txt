@@ -4798,8 +4798,11 @@ Game/fn_8026EE9C.cpp:
 	.text       start:0x8026F290 end:0x8026F838
 	.sdata2     start:0x805F8EF8 end:0x805F8F18
 
+Game/Stg0502.cpp:
+	.text       start:0x802737B8 end:0x80273848
+
 Game/EggBalloonColi.cpp:
-	.text       start:0x802737B8 end:0x80273F8C
+	.text       start:0x80273848 end:0x80273F8C
 	.rodata     start:0x804F7B68 end:0x804F7D08
 	.data       start:0x8054DDD8 end:0x8054E0A8
 	.sdata      start:0x805EBA50 end:0x805EBA88
@@ -4986,8 +4989,14 @@ Game/BlackDoomModeCtrlUnit.cpp:
 	.sdata      start:0x805EBE00 end:0x805EBE80
 	.sdata2     start:0x805F92D0 end:0x805F9338
 
-Game/fn_80286D4C.cpp:
-	.text       start:0x80287140 end:0x802872C8
+Game/Stg0710.cpp:
+	.text       start:0x80287140 end:0x802871B8
+
+Game/Stg0403.cpp:
+	.text       start:0x802871B8 end:0x80287240
+
+Game/Stg0200.cpp:
+	.text       start:0x80287240 end:0x802872C8
 
 Game/CameraTargetInfo.cpp:
 	.text       start:0x802872C8 end:0x80287320

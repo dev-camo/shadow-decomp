@@ -44,7 +44,7 @@ class Controller : public Task {
     virtual void Update(float dt);
 
     /* Calls the object's UnkSlot8 when the object pointer is not null (name inferred from
-     * EggBalloon::OnStageResume). */
+     * OnJungleStageResume). */
     void Resume();
 
     /* The command handler of m_charInfo:

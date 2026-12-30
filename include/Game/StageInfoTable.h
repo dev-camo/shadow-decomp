@@ -86,6 +86,12 @@ bool OnPracticeStageStartOver();
 bool OnPracticeStageResume();
 bool OnPracticeStageInitialize();
 
+/* Stage 200, defined in Game/Stg0200.cpp. */
+bool OnCircuitStageFinish();
+bool OnCircuitStageStartOver();
+bool OnCircuitStageResume();
+bool OnCircuitStageInitialize();
+
 /* Stage 202, defined in Game/Stg0202.cpp. */
 bool OnHighwayStageFinish();
 bool OnHighwayStageStartOver();
@@ -104,11 +110,23 @@ bool OnCanyon2StageStartOver();
 bool OnCanyon2StageResume();
 bool OnCanyon2StageInitialize();
 
+/* Stage 403, defined in Game/Stg0403.cpp. */
+bool OnEWorldStageFinish();
+bool OnEWorldStageStartOver();
+bool OnEWorldStageResume();
+bool OnEWorldStageInitialize();
+
 /* Stage 501, defined in Game/Stg0501.cpp. */
 bool OnSkyStageFinish();
 bool OnSkyStageStartOver();
 bool OnSkyStageResume();
 bool OnSkyStageInitialize();
+
+/* Stage 502, defined in Game/Stg0502.cpp. */
+bool OnJungleStageFinish();
+bool OnJungleStageStartOver();
+bool OnJungleStageResume();
+bool OnJungleStageInitialize();
 
 /* Stage 503, defined in Game/Stg0503.cpp. */
 bool OnSpaceStageFinish();
@@ -134,27 +152,11 @@ bool OnEggmansBaseStageStartOver();
 bool OnEggmansBaseStageResume();
 bool OnEggmansBaseStageInitialize();
 
-/* Stage 502, defined in Game/EggBalloonColi.cpp. */
-namespace EggBalloon {
-bool OnStageFinish();
-bool OnStageStartOver();
-bool OnStageResume();
-bool OnStageInitialize();
-} // namespace EggBalloon
-
-/* Stages 710, 403 and 200, defined in Game/fn_80286D4C.cpp. */
+/* Stage 710, defined in Game/Stg0710.cpp. */
 bool OnBossLastStageFinish();
 bool OnBossLastStageStartOver();
 bool OnBossLastStageResume();
 bool OnBossLastStageInitialize();
-bool OnEWorldStageFinish();
-bool OnEWorldStageStartOver();
-bool OnEWorldStageResume();
-bool OnEWorldStageInitialize();
-bool OnCircuitStageFinish();
-bool OnCircuitStageStartOver();
-bool OnCircuitStageResume();
-bool OnCircuitStageInitialize();
 
 /* The table of the stages (name inferred; the class has no RTTI). It is empty by inference: the
  * accessor constructs nothing and no function reads the object. The names of the methods are
